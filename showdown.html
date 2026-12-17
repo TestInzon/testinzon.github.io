@@ -443,15 +443,24 @@ const MP_LOBBY_TIMEOUT_MESSAGE = "This lobby closed — no game was started with
 // at 1:20 leaves everyone else 0:40 from that moment; a first
 // finish at 3:00 leaves 1:30. At expiry the unfinished are
 // auto-submitted with whatever they have.
+// v2.9.0 (the guard, from the v2.8.0 live test): a five-word
+// submission at 0:13 started that countdown and cut an Easy bot
+// off mid-recitation — a token submission is not a finish. The
+// grace now starts only on a REAL attempt (isRealAttempt, in the
+// session block: at least half the passage's graded words actually
+// attempted), and when it does start it never runs shorter than
+// MP_GRACE_MIN_MS, however quick the first finisher was.
 const MP_GRACE_FRACTION = 0.5;
+const MP_GRACE_MIN_MS = 20000;
 function graceMsFor(firstDurationMs){
-  return Math.round(Math.max(0, firstDurationMs || 0) * MP_GRACE_FRACTION);
+  return Math.max(MP_GRACE_MIN_MS, Math.round(Math.max(0, firstDurationMs || 0) * MP_GRACE_FRACTION));
 }
-function mpStartGraceTimer(firstDurationMs){
+function mpStartGraceTimer(submission){
   if (!mpState.roomRef) return Promise.resolve();
+  if (!submission || !isRealAttempt(submission.correct, submission.wrong, submission.total)) return Promise.resolve();
   return mpState.roomRef.child("graceEndsAt").transaction(function(current){
-    if (typeof current === "number") return; // already running — the first submission set it
-    return Date.now() + graceMsFor(firstDurationMs);
+    if (typeof current === "number") return; // already running — the first real attempt set it
+    return Date.now() + graceMsFor(submission.durationMs);
   }).catch(function(){});
 }
 function mpLobbyDeadline(){ return Date.now() + MP_LOBBY_TTL_MS; }
@@ -590,7 +599,7 @@ function mpRenderLeaderboard(room){
     if (entry.missed) details.push(entry.missed + " missed");
     if (!details.length) details.push("No mistakes");
     const target = targetTimeMs(entry.total || 0, roomTargetMode);
-    if (target > 0 && (entry.durationMs || 0) < target) details.push("⏱ Under target time");
+    if (target > 0 && (entry.durationMs || 0) < target && isRealAttempt(entry.correct, entry.wrong, entry.total)) details.push("⏱ Under target time");
     const rec = sp[entry.playerId];
     const awarded = rec && rec.titleRound === round;
     if (awarded && rec.lastPoints) details.push("+" + rec.lastPoints + " pts");
@@ -602,6 +611,18 @@ function mpRenderLeaderboard(room){
       "<td>" + escapeHTML(details.join(" · ")) + "</td><td>" + mpFormatDuration(entry.durationMs) + "</td></tr>";
   }).join("");
   $("leaderboardPanel").classList.remove("hidden");
+  mpBankOwnTitle(room);
+}
+// v2.9.0: the title I earned becomes a profile achievement the
+// first time it is ever earned (RRG.unlockAchievement is
+// idempotent — repeats write nothing and show nothing). Signed-in
+// players only: guests and bots never bank. Called from the
+// results render and the session board, so a title earned by a
+// Continue press (the Watchman) banks too.
+function mpBankOwnTitle(room){
+  if (!RRG.user || typeof RRG.unlockAchievement !== "function") return;
+  const rec = room && room.session && room.session.players && room.session.players[mpState.playerId];
+  if (rec && rec.titleKey) RRG.unlockAchievement("showdown_" + rec.titleKey);
 }
 function mpCancelDisconnect(){
   (mpState.discRefs || []).forEach(function(r){
@@ -1194,7 +1215,7 @@ function mpSubmitResult(grade, text){
   }, mpAccountFields());
   mpSetGameStatus("Sending your result…");
   mpState.roomRef.child("submissions/" + mpState.playerId).set(submission)
-    .then(function(){ return mpStartGraceTimer(submission.durationMs); })
+    .then(function(){ return mpStartGraceTimer(submission); })
     .then(function(){ return mpState.roomRef.child("players/" + mpState.playerId + "/submitted").set(true); })
     .then(function(){ mpSetGameStatus("✅ Your result is in. Waiting for the other players to finish…"); })
     .catch(function(){
@@ -1218,6 +1239,18 @@ function targetTimeMs(wordCount, inputMode){
   const wpm = inputMode === "speaking" ? TARGET_TIME_WPM.speaking : TARGET_TIME_WPM.typing;
   if (!(wordCount > 0)) return 0;
   return Math.round((wordCount / wpm) * 60) * 1000;
+}
+// v2.9.0: a REAL attempt — at least half the passage's graded
+// words actually attempted, where attempted = correct + wrong
+// (the words the grader aligned to the passage; missed words
+// were never attempted). The finish-line grace and the
+// under-target-time bonus both engage only for a real attempt,
+// so a token submission can neither rush the room nor farm the
+// bonus (the v2.8.0 live test: five words at 0:13 did both).
+const REAL_ATTEMPT_FRACTION = 0.5;
+function isRealAttempt(correct, wrong, total){
+  if (!(total > 0)) return false;
+  return ((correct || 0) + (wrong || 0)) >= total * REAL_ATTEMPT_FRACTION;
 }
 const SESSION_LADDER = [100, 60, 40, 30, 20];
 const SESSION_FINISH_POINTS = 10;
@@ -1309,7 +1342,9 @@ function sessionAwardRound(prevSession, entries, ctx){
     let pts = p.place <= SESSION_LADDER.length ? SESSION_LADDER[p.place - 1] : SESSION_FINISH_POINTS;
     const target = targetTimeMs(entry.total || (ctx && ctx.wordCount) || 0, ctx && ctx.inputMode);
     if (entry.pct === 100) pts += SESSION_BONUS_PERFECT;
-    if (target > 0 && (entry.durationMs || 0) < target) pts += SESSION_BONUS_UNDER_TARGET;
+    // v2.9.0: the under-target bonus needs a real attempt too —
+    // a near-empty sheet handed in instantly is not "under target".
+    if (target > 0 && (entry.durationMs || 0) < target && isRealAttempt(entry.correct, entry.wrong, entry.total)) pts += SESSION_BONUS_UNDER_TARGET;
     rec.points = (rec.points || 0) + pts;
     rec.games = (rec.games || 0) + 1;
     if (p.place === 1) rec.wins = (rec.wins || 0) + 1;
@@ -1541,6 +1576,7 @@ function mpRenderSessionBoard(room){
       "<span class=\"session-points\">" + (r.rec.points || 0) + " pts" + ((r.rec.wins || 0) > 0 ? " · 🏆 " + r.rec.wins : "") + "</span></span>" +
       (def ? "<span class=\"title-line\">" + def.emoji + " " + escapeHTML(def.text) + "</span>" : "") + "</li>";
   }).join("");
+  mpBankOwnTitle(room);
 }
 // ── The click-a-player menu (v2.8.0) ──
 // Tapping a player in the lobby opens this small menu; the
@@ -1903,7 +1939,7 @@ function botSubmit(botId){
     submittedAt: firebase.database.ServerValue.TIMESTAMP
   };
   mpState.roomRef.child("submissions/" + botId).set(submission)
-    .then(function(){ return mpStartGraceTimer(Math.round(sim.durationMs)); })
+    .then(function(){ return mpStartGraceTimer(submission); })
     .then(function(){
       return mpState.roomRef.child("players/" + botId).update({ submitted: true, progressWords: sim.totalWords });
     })
@@ -2903,7 +2939,7 @@ function showResult(grade, saidText){
   const targetMs = targetTimeMs(grade.total || 0, mode === "speak" ? "speaking" : "typing");
   $("targetLine").textContent = targetMs > 0 && lastRoundDurationMs != null
     ? "⏱ Your time " + mpFormatDuration(lastRoundDurationMs) + " · Target time " + mpFormatDuration(targetMs) +
-      (lastRoundDurationMs < targetMs ? " — ⏱ Under target time!" : "")
+      (lastRoundDurationMs < targetMs && isRealAttempt(grade.correct, grade.wrong, grade.total) ? " — ⏱ Under target time!" : "")
     : "";
   let html = "", lastKey = null, lastChapter = null;
   p.tokens.forEach(function(t, idx){

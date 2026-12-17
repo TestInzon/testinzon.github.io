@@ -532,6 +532,7 @@ function createCarousel(container, options){
 // to load, RRG.available stays false and every page degrades gracefully.
 const RRG = {
   available: false, ready: false, user: null, profile: null, stats: null,
+  achievements: null, _achPending: {}, _toastTimer: null,
   saveError: "",
   friends: {}, friendInfo: {}, invites: {},
   dmUnreadTotal: 0,
@@ -630,6 +631,7 @@ function rrgDetachUserListeners(){
     try { refs.profileRef.off("value", refs.profileCb); } catch(e){}
     try { refs.presenceRef.off("value", refs.presenceCb); } catch(e){}
     try { refs.trackersRef.off("value", refs.trackersCb); } catch(e){}
+    try { refs.achievementsRef.off("value", refs.achievementsCb); } catch(e){}
   });
   RRG._friendRefs = {};
   rrgDmDetach();
@@ -642,6 +644,7 @@ function rrgSyncFriendListeners(){
       try { refs.profileRef.off("value", refs.profileCb); } catch(e){}
       try { refs.presenceRef.off("value", refs.presenceCb); } catch(e){}
       try { refs.trackersRef.off("value", refs.trackersCb); } catch(e){}
+      try { refs.achievementsRef.off("value", refs.achievementsCb); } catch(e){}
       delete RRG._friendRefs[fuid];
       delete RRG.friendInfo[fuid];
     }
@@ -657,6 +660,10 @@ function rrgSyncFriendListeners(){
     // counts on the small public "trackers" node, and each renders
     // only when its owner allows it (trackerVisibleFor).
     const trackersRef = db.ref("users/" + fuid + "/trackers");
+    // v2.9.0: a friend's achievements (public node) feed the
+    // achievements section on their profile card; the visibility
+    // switch itself rides on the profile (showAchievements).
+    const achievementsRef = db.ref("users/" + fuid + "/achievements");
     const profileCb = function(snapshot){
       const value = snapshot.val() || {};
       const info = RRG.friendInfo[fuid] || (RRG.friendInfo[fuid] = {});
@@ -666,6 +673,7 @@ function rrgSyncFriendListeners(){
       info.showCounters = value.showCounters;
       info.showVerses = value.showVerses;
       info.showWords = value.showWords;
+      info.showAchievements = value.showAchievements;
       rrgEmit();
     };
     const presenceCb = function(snapshot){
@@ -679,10 +687,16 @@ function rrgSyncFriendListeners(){
       info.trackers = { verses: value.verses || 0, words: value.words || 0 };
       rrgEmit();
     };
-    RRG._friendRefs[fuid] = { profileRef: profileRef, profileCb: profileCb, presenceRef: presenceRef, presenceCb: presenceCb, trackersRef: trackersRef, trackersCb: trackersCb };
+    const achievementsCb = function(snapshot){
+      const info = RRG.friendInfo[fuid] || (RRG.friendInfo[fuid] = {});
+      info.achievements = snapshot.val() || {};
+      rrgEmit();
+    };
+    RRG._friendRefs[fuid] = { profileRef: profileRef, profileCb: profileCb, presenceRef: presenceRef, presenceCb: presenceCb, trackersRef: trackersRef, trackersCb: trackersCb, achievementsRef: achievementsRef, achievementsCb: achievementsCb };
     profileRef.on("value", profileCb, function(){});
     presenceRef.on("value", presenceCb, function(){});
     trackersRef.on("value", trackersCb, function(){});
+    achievementsRef.on("value", achievementsCb, function(){});
   });
 }
 function rrgAttachUserListeners(){
@@ -719,6 +733,15 @@ function rrgAttachUserListeners(){
   rrgListen(db.ref("users/" + uid + "/prefs/showMsgBadge"), function(snapshot){
     rrgMsgBadgeAdoptAccount(snapshot.val());
   });
+  // v2.9.0: my achievements (for the profile section + the
+  // idempotent unlock check) and the achievements-visibility pref.
+  rrgListen(db.ref("users/" + uid + "/achievements"), function(snapshot){
+    RRG.achievements = snapshot.val() || {};
+    rrgEmit();
+  });
+  rrgListen(db.ref("users/" + uid + "/prefs/showAchievements"), function(snapshot){
+    rrgAchievementsAdoptAccount(snapshot.val());
+  });
   // Direct messages (v2.4.0): the dmIndex listener drives the
   // per-conversation meta listeners behind the sidebar unread badge.
   rrgDmAttachIndex();
@@ -753,6 +776,165 @@ function rrgMsgBadgeAdoptAccount(value){
   if (typeof value !== "boolean") return;
   lsSet(MSG_BADGE_KEY, value ? "on" : "off");
   rrgRenderDmBadge();
+}
+// ── Achievements (v2.9.0 — Paul, 18 Dec 2026, ~2:55 AM AEDT:
+// "add Achievements in the public profile list (with a way to see
+// when they achieved it and in which program which for now is
+// probably Showdown, and a subtle achievement unlocked feature
+// that entices them to collect it). Like those little titles we
+// had before if they received it it will show on their public
+// profile. Also let this be something they can also hide from
+// public view") ──
+// The Showdown session titles become collectable, and Origin
+// gains a set of its own (Paul's names, 18 Dec 2026 ~3:00 AM:
+// "12 blessings!", "Rv 22:18-19!", 또 다른 방언!, 🍇 Firstfruits!).
+// Earning one banks it at users/<uid>/achievements/<id> =
+// { ts, program } — publicly readable like the profile and the
+// trackers, writable only by the owner (database.rules.json).
+// The registry below is the ONE source; Origin carries a mirror
+// of its own subset (it is a standalone page) and the test suite
+// holds the two identical.
+const ACHIEVEMENT_DEFS = [
+  // 🎮 Showdown — the 14 session titles, verbatim (v2.8.0).
+  { id: "showdown_perfect",       emoji: "💎", name: "Perfect scroll!",            program: "showdown" },
+  { id: "showdown_noAddSubtract", emoji: "🎯", name: "Does not add or subtract!",  program: "showdown" },
+  { id: "showdown_haste",         emoji: "⚡", name: "Eats in haste!",             program: "showdown" },
+  { id: "showdown_tongue",        emoji: "🔥", name: "Tongue of fire!",            program: "showdown" },
+  { id: "showdown_star",          emoji: "🌟", name: "Shining like a star!",       program: "showdown" },
+  { id: "showdown_growing",       emoji: "🌱", name: "Growing in the Word!",       program: "showdown" },
+  { id: "showdown_fruit",         emoji: "🍇", name: "Bearing fruit!",             program: "showdown" },
+  { id: "showdown_race",          emoji: "🏁", name: "Finished the race!",         program: "showdown" },
+  { id: "showdown_diligent",      emoji: "🐜", name: "Diligent as the ant!",       program: "showdown" },
+  { id: "showdown_rooted",        emoji: "🌻", name: "Rooted and built up!",       program: "showdown" },
+  { id: "showdown_watchman",      emoji: "🌅", name: "Watchman on the wall!",      program: "showdown" },
+  { id: "showdown_sowed",         emoji: "🌾", name: "Sowed in tears!",            program: "showdown" },
+  { id: "showdown_seed",          emoji: "🌰", name: "Planted a seed!",            program: "showdown" },
+  { id: "showdown_pressed",       emoji: "💪", name: "Pressed on!",                program: "showdown" },
+  // 📖 Origin — Paul's set (18 Dec 2026, ~2:55–3:03 AM AEDT).
+  { id: "origin_first_light",        emoji: "✨", name: "First light!",        program: "origin" },
+  { id: "origin_words_100",          emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "100 words revealed",   milestone: 100 },
+  { id: "origin_words_500",          emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "500 words revealed",   milestone: 500 },
+  { id: "origin_words_1000",         emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "1,000 words revealed", milestone: 1000 },
+  { id: "origin_words_5000",         emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "5,000 words revealed", milestone: 5000 },
+  { id: "origin_first_chapter",      emoji: "🍇", name: "Firstfruits!",        program: "origin" },
+  { id: "origin_letters",            emoji: "🎁", name: "12 blessings!",       program: "origin" },
+  { id: "origin_blackout",           emoji: "🙈", name: "Hidden in my heart!", program: "origin" },
+  { id: "origin_all_chapters",       emoji: "📜", name: "Rv 22:18-19!",        program: "origin" },
+  { id: "origin_second_translation", emoji: "🌏", name: "또 다른 방언!",        program: "origin" }
+];
+const ACHIEVEMENT_BY_ID = {};
+ACHIEVEMENT_DEFS.forEach(function(def){ ACHIEVEMENT_BY_ID[def.id] = def; });
+function achievementDef(id){ return ACHIEVEMENT_BY_ID[id] || null; }
+RRG.achievementDef = achievementDef;
+RRG.ACHIEVEMENT_DEFS = ACHIEVEMENT_DEFS;
+// Can this profile's achievements be seen by OTHER players?
+// The switch lives on the profile (showAchievements, default ON),
+// readable by friends exactly like showVerses / showWords.
+function achievementsVisibleFor(profileLike){
+  if (!profileLike) return true;
+  return profileLike.showAchievements !== false;
+}
+RRG.achievementsVisibleFor = achievementsVisibleFor;
+// The achievements section for a profile: the whole registry,
+// grouped by program. Earned entries carry the date and the
+// program tag; unearned sit greyed with "Not yet" — the quiet
+// pull to collect them all. Callers decide visibility (the owner
+// always sees their own; friends see it only when the owner
+// allows — achievementsVisibleFor).
+function achievementsHTML(earned){
+  const got = earned || {};
+  let html = '<div class="ach-section"><div class="ach-title">🏅 Achievements</div>';
+  ["showdown", "origin"].forEach(function(program){
+    const defs = ACHIEVEMENT_DEFS.filter(function(d){ return d.program === program; });
+    html += '<div class="ach-group">' + (program === "showdown" ? "🎮 Showdown" : "📖 Origin") + "</div>";
+    defs.forEach(function(def){
+      const rec = got[def.id];
+      const label = escapeHTML(def.name) + (def.detail ? ' <span class="ach-detail">' + escapeHTML(def.detail) + "</span>" : "");
+      if (rec){
+        const when = typeof rec.ts === "number" && rec.ts > 0
+          ? new Date(rec.ts).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }) : "";
+        html += '<div class="ach-item"><span class="ach-emoji">' + def.emoji + '</span><span class="ach-main">' + label +
+          '<span class="ach-meta">' + (when ? when + " · " : "") + (program === "showdown" ? "🎮 Showdown" : "📖 Origin") + "</span></span></div>";
+      } else {
+        html += '<div class="ach-item locked"><span class="ach-emoji">' + def.emoji + '</span><span class="ach-main">' + label +
+          '<span class="ach-meta">Not yet</span></span></div>';
+      }
+    });
+  });
+  return html + "</div>";
+}
+RRG.achievementsHTML = achievementsHTML;
+// Bank an achievement: the first earning writes
+// { ts: server time, program } and shows the unlock toast; a
+// repeat earning writes nothing and shows nothing. Signed-in
+// players only — guests and bots never bank (their callers check
+// too; this is the backstop).
+RRG.unlockAchievement = function(id){
+  const def = achievementDef(id);
+  if (!def || !RRG.user || !RRG._db) return false;
+  if (RRG.achievements && RRG.achievements[id]) return false;
+  if (RRG._achPending[id]) return false;
+  RRG._achPending[id] = true;
+  try {
+    RRG._db.ref("users/" + RRG.user.uid + "/achievements/" + id)
+      .set({ ts: firebase.database.ServerValue.TIMESTAMP, program: def.program })
+      .then(function(){
+        RRG.toast("🏅 Achievement unlocked — " + def.emoji + " " + def.name + (def.detail ? " (" + def.detail + ")" : ""));
+      })
+      .catch(function(){ delete RRG._achPending[id]; });
+  } catch(e){ delete RRG._achPending[id]; return false; }
+  return true;
+};
+// ── Toast (v2.9.0) ──
+// One small shared toast: a Muse-blue pill that fades in at the
+// bottom centre of the screen and dismisses itself. Fixed
+// position, so it can never move the page (no snapping); a second
+// call replaces the message and restarts the timer.
+RRG.toast = function(msg){
+  try {
+    let el = document.getElementById("rrgToast");
+    if (!el){
+      el = document.createElement("div");
+      el.id = "rrgToast";
+      el.className = "rrg-toast";
+      el.setAttribute("role", "status");
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    void el.offsetWidth; // restart the fade if it was mid-dismiss
+    el.classList.add("show");
+    if (RRG._toastTimer) clearTimeout(RRG._toastTimer);
+    RRG._toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3600);
+  } catch(e){}
+};
+// ── Achievements visibility preference (v2.9.0) ──
+// showAchievements, default ON — the msgBadge pattern (device
+// mirror in localStorage tp_show_achievements; the account value
+// at users/<uid>/prefs/showAchievements wins on sign-in), PLUS
+// the public mirror on the profile (showAchievements, like
+// showVerses/showWords) so friends' clients can honour it: prefs
+// are owner-only reading, a profile field is not. The toggle
+// lives in the big Settings page, beside the tracker switches.
+const ACH_VIS_KEY = "tp_show_achievements";
+function achievementsPref(){ return lsGet(ACH_VIS_KEY) !== "off"; }
+RRG.achievementsPref = achievementsPref;
+RRG.setAchievementsVisible = function(on){
+  lsSet(ACH_VIS_KEY, on ? "on" : "off");
+  if (RRG.user && RRG._db){
+    try { RRG._db.ref("users/" + RRG.user.uid + "/prefs/showAchievements").set(!!on); } catch(e){}
+    try { RRG._db.ref("users/" + RRG.user.uid + "/profile/showAchievements").set(!!on); } catch(e){}
+  }
+  rrgEmit();
+  return true;
+};
+function rrgAchievementsAdoptAccount(value){
+  if (typeof value !== "boolean") return;
+  lsSet(ACH_VIS_KEY, value ? "on" : "off");
+  // Keep the public mirror in step with the account value.
+  if (RRG.user && RRG._db && (!RRG.profile || RRG.profile.showAchievements !== value)){
+    try { RRG._db.ref("users/" + RRG.user.uid + "/profile/showAchievements").set(value); } catch(e){}
+  }
+  rrgEmit();
 }
 // ── Direct messages (v2.4.0 — Paul, 16 Dec 2026: "definitely only
 // between friends", and the messages live in "a Messages TAB within

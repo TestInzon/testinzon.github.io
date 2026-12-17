@@ -128,6 +128,9 @@
         <a href="settings.html"><button type="button">⚙️ Settings</button></a>
       </div>
     </div>
+    <!-- v2.9.0: my achievements — the owner always sees their own
+         section; guests never bank, so for them it stays empty. -->
+    <div id="profileAchievements"></div>
     <div id="profileEditor" class="setup-box hidden">
       <h2>✏️ Edit profile</h2>
       <div class="row" style="margin-top:10px;">
@@ -246,12 +249,16 @@ function renderProfile(){
     $("profileGuestNote").classList.add("hidden");
     $("signOutBtn").classList.remove("hidden");
     $("guestLeaveBtn").classList.add("hidden");
+    // v2.9.0: the owner always sees their own achievements,
+    // whatever the public-visibility switch says.
+    $("profileAchievements").innerHTML = RRG.achievementsHTML(RRG.achievements);
   } else {
     $("profileCounters").innerHTML = "📖 " + guestVersesCount() + " verses memorised <span class=\"note\">(this session only)</span>";
     $("profileCodeWrap").classList.add("hidden");
     $("profileGuestNote").classList.remove("hidden");
     $("signOutBtn").classList.add("hidden");
     $("guestLeaveBtn").classList.remove("hidden");
+    $("profileAchievements").innerHTML = "";
   }
 }
 function renderStats(){
@@ -344,10 +351,14 @@ function renderFriendProfileCard(){
   // The friend-facing render (v2.2.0): only the two personal-tracker
   // numbers can appear here, each only if that friend allows it. Game
   // stats and match history are owner-only and are not even fetched.
+  // v2.9.0: the friend's achievements — only when the friend
+  // allows them to be seen (showAchievements, default on); when
+  // the switch is off the section is absent entirely.
+  const achHTML = RRG.achievementsVisibleFor(info) ? RRG.achievementsHTML(info.achievements) : "";
   box.innerHTML = profilePreviewHTML(
     { name: info.name || "Player", avatarId: info.avatarId, description: info.description || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
     { trackers: info.trackers, online: online }
-  ) + '<button type="button" class="ob-textbtn" id="friendProfileClose">Close</button>';
+  ) + achHTML + '<button type="button" class="ob-textbtn" id="friendProfileClose">Close</button>';
   box.classList.remove("hidden");
   $("friendProfileClose").addEventListener("click", function(){
     home.viewingUid = "";
