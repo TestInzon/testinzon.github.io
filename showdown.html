@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>13 Pages Showdown — 13 Pages Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+<script>
+// ── Pre-paint theme (v2.3.0, Paul's no-snapping rule) ──
+// The Project theme preference (localStorage tp_theme:
+// light | dark | auto — shared with 13 Pages Origin on this
+// origin) is resolved and put on <html> before first paint, so a
+// dark-theme player never sees a flash of light. This snippet is
+// identical in every hub page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_theme");
+    if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
+    var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint sidebar state (v2.1.0, Paul's no-snapping rule) ──
+// The remembered sidebar state (expanded / hidden — the mini state
+// was retired in v2.5.6; a stored "mini" loads as expanded) is put
+// on <html> before first paint, so the layout — content margin
+// included — is final from the first frame and never snaps.
+(function(){
+  try {
+    var v = window.localStorage.getItem("rrgSidebar");
+    if (v !== "hidden") v = "expanded";
+    document.documentElement.classList.add("sb-" + v);
+  } catch(e){ document.documentElement.classList.add("sb-expanded"); }
+})();
+</script>
+</head>
+<body>
+<canvas id="projBg" aria-hidden="true"></canvas>
+<div id="topbar"></div>
+<div id="sidebar"></div>
+<div class="roundbar" id="roundbar"><span class="round-label" id="roundLabel">🎯 Round in progress</span><button type="button" class="round-exit" id="roundMuteBtn" aria-label="Mute or unmute the music">🔊</button><button type="button" class="round-exit" id="roundExitBtn" aria-label="Exit round">✕</button></div>
+<!-- v2.2.9 (Paul: "let's do the same for the showdown with the word
+     Showdown under it"): the hero band replaces the old brand header,
+     mirroring the sign-in page (v2.2.6) and Origin (v2.8.7) — the
+     lockup bare and centred, the word Showdown letterspaced under
+     it. The header's tagline survives verbatim as the slim line, and
+     its Home backlink stays under that. -->
+<div class="logo-band with-word"><img src="assets/logo-full.png" alt="13 Pages — Alpha and Omega over an open book" width="1323" height="983"><span class="logo-band-word">Showdown</span></div>
+<p class="home-tagline">Pick your verses — they can span chapters now — hide the text, and recite from memory, by typing or by speaking.</p>
+<div style="text-align:center;"><a class="backlink" href="home.html">← Home</a></div>
+
+<div class="panel" id="setupPanel">
+  <h2>1 · Choose your verses</h2>
+  <div class="row">
+    <div class="field"><label for="versionSel">Version</label>
+      <select id="versionSel">
+        <option value="niv2011">NIV 2011</option>
+        <option value="niv1984">NIV 1984</option>
+        <option value="korean">개역한글 (Korean)</option>
+      </select></div>
+  </div>
+  <!-- v2.2.7 (Paul: "make a clear distinction between where the user
+       can select the from chapter and verse and the to chapter and
+       verse"): the From selects and the To selects each get their own
+       labelled, tinted block with a directional arrow between them.
+       Styling and structure only — the selects, their ids and all the
+       picker logic below are unchanged. -->
+  <div class="range-picker">
+    <div class="range-block range-from">
+      <p class="range-title">📖 From — start of passage</p>
+      <div class="row">
+        <div class="field"><label for="chapterSel">From chapter</label><select id="chapterSel"></select></div>
+        <div class="field"><label for="fromSel">From verse</label><select id="fromSel"></select></div>
+      </div>
+    </div>
+    <div class="range-arrow" aria-hidden="true">→</div>
+    <div class="range-block range-to">
+      <p class="range-title">🏁 To — end of passage</p>
+      <div class="row">
+        <div class="field"><label for="endChapterSel">To chapter</label><select id="endChapterSel"></select></div>
+        <div class="field"><label for="toSel">To verse</label><select id="toSel"></select></div>
+      </div>
+    </div>
+  </div>
+  <p class="note" id="passageMeta"></p>
+  <!-- v2.2.8 (Paul: "Also allow them to play by themselves"): solo
+       play always existed, but the only way in was the study panel's
+       Hide button further down the page. This button starts a solo
+       round with the passage selected above, using the exact same
+       flow — no room, no code, no waiting. -->
+  <div class="btn-row"><button id="soloBtn" class="primary">▶ Play by yourself</button></div>
+  <p class="note">No room, no code, no waiting — a solo round with the verses above. Playing with friends is in the multiplayer panel below.</p>
+</div>
+
+<div class="panel" id="multiplayerPanel">
+  <h2>👥 Multiplayer · 2–10 players</h2>
+  <p class="note" id="identityLine" style="margin:0 0 10px;"></p>
+  <div class="row">
+    <div class="field"><label for="mpNameInput">Your display name</label>
+      <input type="text" id="mpNameInput" maxlength="24" placeholder="e.g. Paul" autocomplete="name"></div>
+  </div>
+  <div class="btn-row">
+    <button id="mpCreateBtn" class="primary">🏠 Create a match</button>
+  </div>
+  <div class="row" style="margin-top:14px;">
+    <div class="field"><label for="mpRoomCodeInput">Room code</label>
+      <input type="text" id="mpRoomCodeInput" maxlength="6" placeholder="ABC234" autocomplete="off"></div>
+    <div class="field"><button id="mpJoinBtn">🔑 Join with code</button></div>
+  </div>
+  <p class="note" id="mpStatus">Checking multiplayer…</p>
+  <p class="note">The host creates a match from the verses selected above. Friends can join from another computer, network or country with the six-character code. Solo play always remains available.</p>
+</div>
+
+<div class="panel hidden" id="lobbyPanel">
+  <h2 id="mpLobbyTitle">👥 Match lobby</h2>
+  <p>Room code</p>
+  <div class="room-code" id="roomCodeBig">------</div>
+  <p class="note" id="roomPassage"></p>
+  <ul class="mp-list" id="mpPlayerList"></ul>
+  <p class="note" id="mpGameStatus"></p>
+  <div class="chat-wrap" id="chatWrap">
+    <div class="chat-title">💬 Lobby chat</div>
+    <div class="chat-box" id="chatMessages"></div>
+    <div class="chat-row">
+      <input type="text" id="chatInput" maxlength="300" placeholder="Message the lobby…" autocomplete="off">
+      <button id="chatSendBtn" class="primary">Send</button>
+    </div>
+    <p class="note" id="chatNote"></p>
+  </div>
+  <div class="btn-row">
+    <button id="mpReadyBtn">Mark me ready</button>
+    <button id="mpStartBtn" class="primary hidden">▶️ Start match</button>
+    <button id="mpInviteBtn" class="hidden">📋 Copy invite</button>
+    <button id="mpInviteFriendsBtn" class="hidden">👥 Invite friends</button>
+    <button id="mpRejoinBtn" class="hidden">↩ Back to the round</button>
+    <button id="mpMuteBtn" class="mute-btn" aria-label="Mute or unmute the music">🔊</button>
+    <button id="mpLeaveBtn">🚪 Leave room</button>
+  </div>
+  <div id="inviteFriendsPanel" class="hidden">
+    <p class="note" style="font-style:normal;"><b>Invite friends to this room</b> — tick the friends to invite, then send. They'll see the invite on their homepage.</p>
+    <div class="invite-list" id="inviteFriendsList"></div>
+    <div class="btn-row">
+      <button id="inviteSendBtn" class="primary">📨 Send invites</button>
+      <button id="inviteCancelBtn">Cancel</button>
+    </div>
+    <p class="note" id="inviteFriendsNote"></p>
+  </div>
+</div>
+
+<div class="panel hidden" id="leaderboardPanel">
+  <h2>🏁 Leaderboard</h2>
+  <div class="winner-banner" id="winnerBanner"></div>
+  <table class="leaderboard">
+    <thead><tr><th>#</th><th>Player</th><th>Score</th><th>Correct</th><th>Details</th><th>Time</th></tr></thead>
+    <tbody id="leaderboardBody"></tbody>
+  </table>
+  <div class="btn-row">
+    <button id="mpRematchBtn" class="primary hidden">🔁 Rematch — same verses</button>
+    <button id="mpLeaveBtn2">🚪 Leave room</button>
+  </div>
+</div>
+
+<div class="panel" id="studyPanel">
+  <h2>2 · Read &amp; memorise</h2>
+  <div id="studyText"></div>
+  <div class="btn-row"><button id="hideBtn" class="primary">🙈 Hide the text — start the test</button></div>
+</div>
+
+<div class="panel hidden" id="testPanel">
+  <h2>3 · Recite from memory</h2>
+  <div class="modes">
+    <button id="modeType" class="active">⌨️ Typing</button>
+    <button id="modeSpeak">🎤 Speaking</button>
+  </div>
+
+  <div id="typeBox">
+    <textarea id="typeInput" placeholder="Type the passage from memory, word for word…"></textarea>
+    <div class="btn-row">
+      <button id="gradeTypeBtn" class="primary">✅ Grade me</button>
+      <button id="peekBtn">👀 Peek at the text</button>
+    </div>
+    <p class="note">Punctuation doesn't count — only the words matter. Capital letters don't matter either.</p>
+  </div>
+
+  <div id="speakBox" class="hidden">
+    <div class="btn-row" style="margin:0 0 12px;">
+      <button id="micBtn" type="button">🎤 Enable microphone</button>
+    </div>
+    <div id="micHelp" class="hidden"></div>
+    <div id="liveTranscript">Your words will appear here as you speak…</div>
+    <div class="btn-row">
+      <button id="recBtn" class="primary">🎤 Start reciting</button>
+      <button id="gradeSpeakBtn" class="primary">✅ Grade me</button>
+      <button id="peekBtn2">👀 Peek at the text</button>
+    </div>
+    <p class="note">Speaking needs Chrome, Edge or Safari and microphone permission. If the mic doesn't start, tap Enable microphone — your browser will pop up and ask for access. Speak steadily, verse by verse.</p>
+  </div>
+</div>
+
+<div class="panel hidden" id="resultPanel">
+  <h2>Your result</h2>
+  <div class="score-wrap">
+    <div class="score-big" id="scoreBig">–</div>
+    <div class="counts" id="countsBox"></div>
+  </div>
+  <div id="resultText" style="margin-top:14px;"></div>
+  <div class="extras" id="extrasBox"></div>
+  <p class="legend">🔴 <b>red</b> = word missed &nbsp;·&nbsp; 🟠 <b>orange</b> = word misspelt (typing) &nbsp;·&nbsp; 🔴 <b>red wavy underline</b> = wrong word in that spot (hover/tap a marked word to see what you put)</p>
+  <div class="btn-row">
+    <button id="retryBtn" class="primary">🔁 Try again</button>
+    <button id="changeBtn">📖 Choose different verses</button>
+  </div>
+</div>
+
+<footer class="credits">
+  <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
+</footer>
+
+<script src="translations-niv2011.js"></script>
+<script src="translations-niv1984.js"></script>
+<script src="translations-korean.js"></script>
+<script src="firebase-config.js"></script>
+<script src="app-common.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script>
+"use strict";
+const TRANSLATIONS = window.__TRANS_PARTS;
+//__PURE_START__
+function normWord(w){
+  return w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+}
+function tokeniseWords(text){
+  // v2.5.18 (Paul, 17 Dec 2026 — standing rule): a word counts as
+  // correct as long as it is included in what is written, so a
+  // dash-joined token counts as its separate words — "saw—that" in
+  // the text is the two words "saw" + "that", and a player who
+  // writes "saw that" has them both. The split happens here, in the
+  // ONE tokeniser, so it applies to both sides (the passage and the
+  // player's typing/speech transcript) and to every counter fed by
+  // these tokens. Split characters: hyphen-minus, en dash, em dash.
+  const tokens = [];
+  text.split(/\s+/).forEach(function(w){
+    w.split(/[-–—]+/).forEach(function(part){
+      const t = { raw: part, norm: normWord(part) };
+      if (t.norm.length > 0) tokens.push(t);
+    });
+  });
+  return tokens;
+}
+function lev(a, b){
+  const n = a.length, m = b.length;
+  if (!n) return m; if (!m) return n;
+  let prev = new Array(m + 1), cur = new Array(m + 1);
+  for (let j = 0; j <= m; j++) prev[j] = j;
+  for (let i = 1; i <= n; i++){
+    cur[0] = i;
+    for (let j = 1; j <= m; j++){
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i-1] === b[j-1] ? 0 : 1));
+    }
+    const t = prev; prev = cur; cur = t;
+  }
+  return prev[m];
+}
+function isMisspelt(targetNorm, saidNorm){
+  if (targetNorm === saidNorm) return false;
+  const d = lev(targetNorm, saidNorm);
+  const limit = targetNorm.length <= 4 ? 1 : (targetNorm.length <= 8 ? 2 : 3);
+  return d <= limit;
+}
+function alignWords(targetNorms, saidNorms){
+  const n = targetNorms.length, m = saidNorms.length;
+  const dp = [];
+  for (let i = 0; i <= n; i++){ dp.push(new Array(m + 1).fill(0)); dp[i][0] = i; }
+  for (let j = 0; j <= m; j++) dp[0][j] = j;
+  for (let i = 1; i <= n; i++){
+    for (let j = 1; j <= m; j++){
+      const cost = targetNorms[i-1] === saidNorms[j-1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i-1][j-1] + cost, dp[i-1][j] + 1, dp[i][j-1] + 1);
+    }
+  }
+  const ops = [];
+  let i = n, j = m;
+  while (i > 0 || j > 0){
+    if (i > 0 && j > 0){
+      const cost = targetNorms[i-1] === saidNorms[j-1] ? 0 : 1;
+      if (dp[i][j] === dp[i-1][j-1] + cost){
+        ops.push(cost === 0 ? { type: "match", t: i-1, s: j-1 } : { type: "sub", t: i-1, s: j-1 });
+        i--; j--; continue;
+      }
+    }
+    if (i > 0 && dp[i][j] === dp[i-1][j] + 1){ ops.push({ type: "miss", t: i-1 }); i--; continue; }
+    ops.push({ type: "extra", s: j-1 }); j--;
+  }
+  return ops.reverse();
+}
+function gradeRecitation(targetTokens, saidTokens, mode){
+  const ops = alignWords(targetTokens.map(t => t.norm), saidTokens.map(t => t.norm));
+  const marks = targetTokens.map(function(){ return { status: "missed", said: null }; });
+  const extras = [];
+  let correct = 0, misspelt = 0, wrong = 0;
+  ops.forEach(function(op){
+    if (op.type === "match"){ marks[op.t] = { status: "correct", said: null }; correct++; }
+    else if (op.type === "sub"){
+      const tw = targetTokens[op.t].norm, sw = saidTokens[op.s].norm;
+      if (mode === "type" && isMisspelt(tw, sw)){ marks[op.t] = { status: "misspelt", said: saidTokens[op.s].raw }; misspelt++; }
+      else { marks[op.t] = { status: "wrong", said: saidTokens[op.s].raw }; wrong++; }
+    }
+    else if (op.type === "extra"){ extras.push(saidTokens[op.s].raw); }
+  });
+  const total = targetTokens.length;
+  const missed = total - correct - misspelt - wrong;
+  const pct = total ? Math.round(100 * correct / total) : 0;
+  return { marks: marks, extras: extras, correct: correct, misspelt: misspelt, wrong: wrong, missed: missed, total: total, pct: pct };
+}
+//__PURE_END__
+
+// ── Multiplayer (Firebase Realtime Database, free Spark plan) ──
+// Solo play never depends on this section. If firebase-config.js still has
+// placeholder values, multiplayer stays off and shows a friendly notice.
+const MP_MAX_PLAYERS = 10;
+const MP_CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+// v2.5.2 (Paul): a lobby that never starts a game closes itself
+// after 30 minutes. The deadline lives in the room record
+// (lobbyExpiresAt) so every client agrees on it; a player joining
+// restarts it, leaving does not, and starting the game clears it.
+// The timer is invisible — nothing in the lobby UI changes.
+const MP_LOBBY_TTL_MS = 30 * 60 * 1000;
+const MP_LOBBY_TIMEOUT_MESSAGE = "This lobby closed — no game was started within 30 minutes.";
+function mpLobbyDeadline(){ return Date.now() + MP_LOBBY_TTL_MS; }
+let mpState = {
+  enabled: false, db: null, roomRef: null, roomCode: "", playerId: "",
+  playerName: "", isHost: false, active: false, room: null, submitted: false,
+  playingRound: null, lobbyRound: null, appliedPassageKey: "",
+  roundStartedAt: 0, finishRequestedRound: null, leaving: false,
+  lobbyTimer: null
+};
+function isFirebaseConfigured(cfg){
+  if (!cfg) return false;
+  const required = ["apiKey", "authDomain", "databaseURL", "projectId", "appId"];
+  return required.every(function(key){
+    const value = cfg[key];
+    return typeof value === "string" && value.trim().length > 0 &&
+      value.indexOf("YOUR_") === -1 && value.indexOf("example") === -1;
+  }) && /^https:\/\//.test(cfg.databaseURL);
+}
+function initAnalytics(){
+  const code = typeof window.GOATCOUNTER_CODE === "string" ? window.GOATCOUNTER_CODE.trim() : "";
+  // Empty means no analytics script is requested at all. A code is only the
+  // subdomain label for this game's own, separate GoatCounter site.
+  if (!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(code)) return;
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = "https://gc.zgo.at/count.js";
+  script.setAttribute("data-goatcounter", "https://" + code + ".goatcounter.com/count");
+  document.head.appendChild(script);
+}
+function mpMakeId(prefix){
+  return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+}
+function makeRoomCode(){
+  let code = "";
+  const values = new Uint32Array(6);
+  if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(values);
+  for (let i = 0; i < 6; i++){
+    const n = window.crypto && window.crypto.getRandomValues ? values[i] : Math.floor(Math.random() * 4294967296);
+    code += MP_CODE_CHARS[n % MP_CODE_CHARS.length];
+  }
+  return code;
+}
+function mpSortSubmissions(submissions){
+  return Object.keys(submissions || {}).map(function(playerId){
+    const entry = Object.assign({}, submissions[playerId]);
+    entry.playerId = playerId;
+    return entry;
+  }).sort(function(a, b){
+    if (b.pct !== a.pct) return b.pct - a.pct;
+    if (b.correct !== a.correct) return b.correct - a.correct;
+    return (a.durationMs || 0) - (b.durationMs || 0);
+  });
+}
+function mpFormatDuration(ms){
+  const totalSeconds = Math.max(0, Math.round((ms || 0) / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return minutes + ":" + String(seconds).padStart(2, "0");
+}
+function mpSetStatus(message){ const el = $("mpStatus"); if (el) el.textContent = message || ""; }
+function mpSetGameStatus(message){ const el = $("mpGameStatus"); if (el) el.textContent = message || ""; }
+function mpCleanName(){
+  const name = $("mpNameInput").value.trim().replace(/\s+/g, " ").slice(0, 24);
+  if (!name) $("mpNameInput").focus();
+  return name;
+}
+function mpSetPassageLocked(locked){
+  ["versionSel", "chapterSel", "endChapterSel", "fromSel", "toSel"].forEach(function(id){ $(id).disabled = locked; });
+  // v2.2.8: the solo start locks too while a room is live — a solo
+  // round and a match never run at once.
+  const soloBtn = $("soloBtn"); if (soloBtn) soloBtn.disabled = locked;
+}
+function mpApplyPassage(passage){
+  if (!passage) return;
+  const endCh = passage.endChapter || passage.chapter;
+  const key = [passage.ver, passage.chapter, passage.from, endCh, passage.to].join("|");
+  if (mpState.appliedPassageKey === key) return;
+  mpState.appliedPassageKey = key;
+  $("versionSel").value = passage.ver;
+  buildSelectors();
+  $("chapterSel").value = String(passage.chapter);
+  $("endChapterSel").value = String(endCh);
+  buildVerseSelectors();
+  $("fromSel").value = String(passage.from);
+  $("toSel").value = String(passage.to);
+  renderStudy();
+}
+function mpPlayerEntries(room){
+  const players = room && room.players ? room.players : {};
+  return Object.keys(players).map(function(id){
+    return Object.assign({ playerId: id }, players[id]);
+  }).sort(function(a, b){
+    if (!!b.isHost !== !!a.isHost) return b.isHost ? 1 : -1;
+    if ((a.joinedAt || 0) !== (b.joinedAt || 0)) return (a.joinedAt || 0) - (b.joinedAt || 0);
+    return String(a.name || "").localeCompare(String(b.name || ""));
+  });
+}
+function mpAllSubmitted(room){
+  const players = room && room.players ? room.players : {};
+  const submissions = room && room.submissions ? room.submissions : {};
+  const relevantIds = Object.keys(players).filter(function(id){
+    return players[id].online !== false || !!submissions[id];
+  });
+  return relevantIds.length > 0 && relevantIds.every(function(id){ return !!submissions[id]; });
+}
+function mpRenderLeaderboard(room){
+  const entries = mpSortSubmissions(room.submissions || {});
+  if (!entries.length) return;
+  const top = entries[0];
+  const tied = entries.filter(function(entry){
+    return entry.pct === top.pct && entry.correct === top.correct &&
+      (entry.durationMs || 0) === (top.durationMs || 0);
+  });
+  if (entries.length === 1){
+    // v2.2.8: a one-player room (solo start) has no winner to crown —
+    // the banner is simply that player's score.
+    $("winnerBanner").innerHTML = "🏁 " + avatarHTML(top) + " <b>" + escapeHTML(top.name || "Player") + "</b> — " + top.pct + "%";
+  } else if (tied.length > 1){
+    $("winnerBanner").textContent = "🤝 It's a tie! " + tied.map(function(e){ return e.name || "Player"; }).join(" and ") + " — " + top.pct + "%";
+  } else {
+    $("winnerBanner").innerHTML = "🏆 Winner: " + avatarHTML(top) + " <b>" + escapeHTML(top.name || "Player") + "</b> — " + top.pct + "%";
+  }
+  $("leaderboardBody").innerHTML = entries.map(function(entry, index){
+    const details = [];
+    if (entry.misspelt) details.push(entry.misspelt + " misspelt");
+    if (entry.wrong) details.push(entry.wrong + " wrong");
+    if (entry.missed) details.push(entry.missed + " missed");
+    if (!details.length) details.push("No mistakes");
+    return "<tr><td>" + (index + 1) + "</td><td>" + avatarHTML(entry) + " <b>" + escapeHTML(entry.name || "Player") + "</b>" + acctAddButtonHTML(entry) +
+      (entry.description ? "<span class=\"desc-line\">" + escapeHTML(entry.description) + "</span>" : "") + "</td>" +
+      "<td><b>" + entry.pct + "%</b></td><td>" + entry.correct + " / " + entry.total + "</td>" +
+      "<td>" + escapeHTML(details.join(" · ")) + "</td><td>" + mpFormatDuration(entry.durationMs) + "</td></tr>";
+  }).join("");
+  $("mpRematchBtn").classList.toggle("hidden", !mpState.isHost);
+  $("leaderboardPanel").classList.remove("hidden");
+}
+function mpRegisterDisconnect(){
+  if (!mpState.roomRef || !mpState.playerId) return;
+  const playerRef = mpState.roomRef.child("players/" + mpState.playerId);
+  try {
+    playerRef.onDisconnect().cancel();
+    if (mpState.room && mpState.room.status === "playing"){
+      playerRef.onDisconnect().update({ online: false });
+    } else if (mpState.isHost){
+      // A host tab closing in the lobby closes the unstarted room cleanly.
+      mpState.roomRef.onDisconnect().remove();
+    } else {
+      playerRef.onDisconnect().remove();
+    }
+  } catch(e){}
+}
+function mpClearLobbyTimer(){
+  if (mpState.lobbyTimer){ clearTimeout(mpState.lobbyTimer); mpState.lobbyTimer = null; }
+}
+// Arms (or clears) the invisible lobby-deadline watch for the room
+// just rendered. Only the host's client ever closes the room — every
+// other client simply reacts to the "closed" status through the room
+// listener, exactly as it reacts to the host leaving today.
+function mpArmLobbyTimer(room){
+  mpClearLobbyTimer();
+  if (!room || room.status !== "lobby" || !room.lobbyExpiresAt) return;
+  if (!mpState.isHost) return;
+  const delay = room.lobbyExpiresAt - Date.now();
+  if (delay <= 0){ mpExpireLobby(); return; }
+  mpState.lobbyTimer = setTimeout(function(){
+    mpState.lobbyTimer = null;
+    if (mpState.active && mpState.room && mpState.room.status === "lobby") mpExpireLobby();
+  }, delay + 250);
+}
+// Closes an expired lobby. The status flip is a transaction guarded
+// on "still in the lobby AND the deadline has really passed", so a
+// join that refreshed the deadline first — or another host tab that
+// fired first — makes this a no-op: the close can only happen once.
+async function mpExpireLobby(){
+  if (!mpState.roomRef || !mpState.isHost) return;
+  const ref = mpState.roomRef;
+  let closed = null;
+  try {
+    const result = await ref.transaction(function(room){
+      if (!room || room.status !== "lobby") return;
+      if (!room.lobbyExpiresAt || Date.now() < room.lobbyExpiresAt) return;
+      room.status = "closed";
+      room.closeReason = "lobby-timeout";
+      return room;
+    });
+    if (result && result.committed && result.snapshot) closed = result.snapshot.val();
+  } catch(e){}
+  if (closed && closed.status === "closed"){
+    // Give every client a moment to receive the closed status (and
+    // its reason) before the room node disappears for good.
+    setTimeout(function(){ ref.remove().catch(function(){}); }, 5000);
+  }
+}
+function mpRenderRoom(room){
+  mpState.room = room;
+  mpArmLobbyTimer(room);
+  musicOnRoomUpdate(room);
+  chatOnRoomUpdate(room);
+  const players = mpPlayerEntries(room);
+  const own = (room.players || {})[mpState.playerId] || {};
+  mpState.isHost = room.hostId === mpState.playerId;
+  $("lobbyPanel").classList.remove("hidden");
+  $("roomCodeBig").textContent = mpState.roomCode;
+  $("roomPassage").textContent = "Passage: " + (room.passage && room.passage.label ? room.passage.label : "") +
+    " · Round " + (room.round || 1) + " · " + players.length + " / " + MP_MAX_PLAYERS + " players";
+  $("mpLobbyTitle").textContent = room.status === "playing" ? "🎮 Match in progress" :
+    room.status === "finished" ? "🏁 Match finished" : "👥 Match lobby";
+  $("mpPlayerList").innerHTML = players.map(function(player){
+    let state;
+    if (room.submissions && room.submissions[player.playerId]) state = "🏁 Finished";
+    else if (room.status === "playing") state = "🎮 Reciting";
+    else state = player.ready ? "✅ Ready" : "⏳ Not ready";
+    if (player.online === false) state += " · offline";
+    return "<li><span class=\"player-line\">" + avatarHTML(player) + " <b>" + escapeHTML(player.name || "Player") + "</b>" +
+      (player.isHost ? " 👑 Host" : "") + " — " + state + acctAddButtonHTML(player) + "</span>" +
+      (player.description ? "<span class=\"desc-line\">" + escapeHTML(player.description) + "</span>" : "") + "</li>";
+  }).join("");
+  $("mpReadyBtn").textContent = own.ready ? "✅ Ready — tap to undo" : "Mark me ready";
+  $("mpStartBtn").classList.toggle("hidden", !mpState.isHost || room.status !== "lobby");
+  // v2.2.8 (Paul: "Also allow them to play by themselves"): the host
+  // may start alone — the gate is one player (the host), not two.
+  $("mpStartBtn").disabled = !(mpState.isHost && players.length >= 1 && room.status === "lobby");
+  $("mpRejoinBtn").classList.toggle("hidden", !(room.status === "playing" && !mpState.submitted));
+
+  if (room.status === "lobby"){
+    if (mpState.lobbyRound !== (room.round || 1)){
+      mpState.lobbyRound = room.round || 1;
+      mpState.playingRound = null;
+      mpState.finishRequestedRound = null;
+      mpState.submitted = false;
+      mpApplyPassage(room.passage);
+      $("studyPanel").classList.remove("hidden");
+      $("testPanel").classList.add("hidden");
+      $("resultPanel").classList.add("hidden");
+      $("leaderboardPanel").classList.add("hidden");
+      exitRoundChrome();
+      mpSetGameStatus(players.length >= 2 ? "Share the code, mark yourselves ready, and the host can start." : "You can start now, or wait for friends to join.");
+    }
+    mpRegisterDisconnect();
+    return;
+  }
+
+  if (room.status === "playing"){
+    if (mpState.playingRound !== (room.round || 1)){
+      mpState.playingRound = room.round || 1;
+      mpState.lobbyRound = null;
+      mpState.finishRequestedRound = null;
+      mpState.submitted = !!((room.submissions || {})[mpState.playerId]);
+      mpState.roundStartedAt = typeof room.startedAt === "number" ? room.startedAt : Date.now();
+      mpApplyPassage(room.passage);
+      if (!mpState.submitted){
+        $("typeInput").value = "";
+        finalTranscript = ""; interimTranscript = ""; wantListening = false;
+        if (recognising && recognition) recognition.stop();
+        $("liveTranscript").textContent = "Your words will appear here as you speak…";
+      }
+      $("studyPanel").classList.add("hidden");
+      $("resultPanel").classList.add("hidden");
+      $("leaderboardPanel").classList.add("hidden");
+      $("testPanel").classList.remove("hidden");
+      enterRoundChrome();
+      $("testPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      mpSetGameStatus("Recite the passage in typing or speaking mode, then tap Grade me to submit your result.");
+    }
+    mpRegisterDisconnect();
+    if (mpAllSubmitted(room)){
+      mpRenderLeaderboard(room);
+      acctMaybeRecordWin(room);
+      mpSetGameStatus("Everyone has finished — here are the results.");
+      if (mpState.isHost && mpState.finishRequestedRound !== (room.round || 1)){
+        mpState.finishRequestedRound = room.round || 1;
+        mpState.roomRef.update({ status: "finished" }).catch(function(){});
+      }
+    } else if (mpState.submitted){
+      mpSetGameStatus("✅ Your result is in. Waiting for the other players to finish…");
+    }
+    return;
+  }
+
+  if (room.status === "finished"){
+    $("testPanel").classList.add("hidden");
+    exitRoundChrome();
+    mpRenderLeaderboard(room);
+    acctMaybeRecordWin(room);
+    mpSetGameStatus("Match finished. The host can start a rematch with the same verses.");
+  }
+}
+function mpResetLocal(message){
+  if (mpState.roomRef){
+    try { mpState.roomRef.off("value", mpOnRoomValue); } catch(e){}
+  }
+  mpState.roomRef = null; mpState.roomCode = ""; mpState.playerId = "";
+  mpState.isHost = false; mpState.active = false; mpState.room = null;
+  mpState.submitted = false; mpState.playingRound = null; mpState.lobbyRound = null;
+  mpState.appliedPassageKey = ""; mpState.roundStartedAt = 0;
+  mpState.finishRequestedRound = null; mpState.leaving = false;
+  mpClearLobbyTimer();
+  rrgSessionClear();
+  mpSetPassageLocked(false);
+  chatDetach();
+  musicOnLeaveRoom();
+  exitRoundChrome();
+  acctRefreshInvite();
+  $("lobbyPanel").classList.add("hidden");
+  $("leaderboardPanel").classList.add("hidden");
+  $("multiplayerPanel").classList.remove("hidden");
+  renderStudy();
+  if (message) mpSetStatus(message);
+}
+function mpOnRoomValue(snapshot){
+  if (!snapshot.exists()){
+    if (!mpState.leaving) mpResetLocal("The host closed this room, so the match has ended. Solo play is available as normal.");
+    return;
+  }
+  const room = snapshot.val();
+  if (room && room.status === "closed"){
+    // v2.5.2: a room closed by the lobby deadline says so honestly;
+    // any other close reads as the host closing the room, as before.
+    if (!mpState.leaving){
+      mpResetLocal(room.closeReason === "lobby-timeout"
+        ? MP_LOBBY_TIMEOUT_MESSAGE
+        : "The host closed this room, so the match has ended. Solo play is available as normal.");
+    }
+    return;
+  }
+  mpRenderRoom(room);
+}
+function mpAttachRoom(ref, code, isHost, name){
+  mpState.roomRef = ref; mpState.roomCode = code; mpState.isHost = isHost;
+  mpState.playerName = name; mpState.active = true; mpState.leaving = false;
+  mpState.lobbyRound = null; mpState.playingRound = null;
+  // Item 4: record the live session so every other page's top bar can
+  // offer "↩ Return to Session". Cleared in mpResetLocal.
+  rrgSessionSet({ code: code, playerId: mpState.playerId, name: name, isHost: !!isHost, ts: Date.now() });
+  mpSetPassageLocked(true);
+  acctRefreshInvite();
+  $("multiplayerPanel").classList.add("hidden");
+  $("lobbyPanel").classList.remove("hidden");
+  mpRegisterDisconnect();
+  chatAttach(ref);
+  chatPushEvent(name + " joined the room 🎉");
+  ref.on("value", mpOnRoomValue, function(error){
+    mpSetGameStatus("Multiplayer connection problem: " + (error && error.message ? error.message : "please check your connection."));
+  });
+}
+async function mpCreateRoom(){
+  if (!mpState.enabled){ mpSetStatus("Multiplayer isn’t switched on yet — solo play works as normal."); return; }
+  const name = mpCleanName();
+  if (!name) { mpSetStatus("Please enter your display name first."); return; }
+  if (containsProfanity(name)){ mpSetStatus("That name isn’t allowed — please choose another."); $("mpNameInput").focus(); return; }
+  const passage = getPassage();
+  const passageData = { ver: passage.ver, chapter: passage.chapter, endChapter: passage.endChapter, from: passage.from, to: passage.to, label: refLabel(passage) };
+  const playerId = mpMakeId("player");
+  mpState.playerId = playerId;
+  let attached = false;
+  $("mpCreateBtn").disabled = true;
+  for (let attempt = 0; attempt < 8 && !attached; attempt++){
+    const code = makeRoomCode();
+    const ref = mpState.db.ref("rooms/" + code);
+    const room = {
+      createdAt: Date.now(), hostId: playerId, status: "lobby", round: 1,
+      lobbyExpiresAt: mpLobbyDeadline(),
+      passage: passageData,
+      players: {}, submissions: {}
+    };
+    room.players[playerId] = Object.assign({ name: name, isHost: true, ready: false, online: true, joinedAt: Date.now() }, mpAccountFields());
+    try {
+      const result = await ref.transaction(function(current){ return current === null ? room : undefined; });
+      if (result && result.committed){
+        mpAttachRoom(ref, code, true, name);
+        attached = true;
+      }
+    } catch(e){}
+  }
+  $("mpCreateBtn").disabled = false;
+  if (!attached) mpSetStatus("A room could not be created just then. Please check your connection and try again.");
+}
+async function mpJoinRoom(){
+  if (!mpState.enabled){ mpSetStatus("Multiplayer isn’t switched on yet — solo play works as normal."); return; }
+  const name = mpCleanName();
+  if (!name) { mpSetStatus("Please enter your display name first."); return; }
+  if (containsProfanity(name)){ mpSetStatus("That name isn’t allowed — please choose another."); $("mpNameInput").focus(); return; }
+  const code = $("mpRoomCodeInput").value.trim().toUpperCase();
+  if (!/^[A-Z2-9]{6}$/.test(code) || code.split("").some(function(ch){ return MP_CODE_CHARS.indexOf(ch) === -1; })){
+    mpSetStatus("Please enter the six-character room code exactly as the host gave it to you.");
+    return;
+  }
+  const ref = mpState.db.ref("rooms/" + code);
+  $("mpJoinBtn").disabled = true;
+  try {
+    const snapshot = await ref.once("value");
+    if (!snapshot.exists()){ mpSetStatus("That room code was not found. Check the code and try again."); return; }
+    const room = snapshot.val();
+    if (room.status === "closed"){ mpSetStatus(MP_LOBBY_TIMEOUT_MESSAGE); return; }
+    if (room.status !== "lobby"){ mpSetStatus("That match has already started, so new players can’t join this round."); return; }
+    if (Object.keys(room.players || {}).length >= MP_MAX_PLAYERS){
+      mpSetStatus("That room is full — it already has 10 players. Ask the host to create a new match.");
+      return;
+    }
+    const playerId = mpMakeId("player");
+    const result = await ref.child("players").transaction(function(players){
+      players = players || {};
+      if (players[playerId]) return players;
+      if (Object.keys(players).length >= MP_MAX_PLAYERS) return;
+      players[playerId] = Object.assign({ name: name, isHost: false, ready: false, online: true, joinedAt: Date.now() }, mpAccountFields());
+      return players;
+    });
+    if (!result || !result.committed){
+      mpSetStatus("That room is full — it already has 10 players. Ask the host to create a new match.");
+      return;
+    }
+    // v2.5.2: joining restarts the lobby's invisible 30-minute
+    // deadline. The reset is a transaction guarded on the room still
+    // being in its lobby — if the deadline fired while this join was
+    // in flight, the reset aborts and the join backs out instead of
+    // seating a player in a closed room.
+    let resetFailed = false, roomAfterReset = null;
+    try {
+      const reset = await ref.transaction(function(current){
+        if (!current || current.status !== "lobby") return;
+        current.lobbyExpiresAt = mpLobbyDeadline();
+        return current;
+      });
+      if (reset && reset.snapshot) roomAfterReset = reset.snapshot.val();
+      else resetFailed = true;
+    } catch(e){ resetFailed = true; }
+    if (!resetFailed && (!roomAfterReset || roomAfterReset.status !== "lobby")){
+      try { await ref.child("players/" + playerId).remove(); } catch(e){}
+      mpSetStatus(MP_LOBBY_TIMEOUT_MESSAGE);
+      return;
+    }
+    mpState.playerId = playerId;
+    mpAttachRoom(ref, code, false, name);
+  } catch(e){
+    mpSetStatus("That room could not be joined just then. Please check the code and your connection, then try again.");
+  } finally {
+    $("mpJoinBtn").disabled = false;
+  }
+}
+async function mpToggleReady(){
+  if (!mpState.roomRef || !mpState.playerId || !mpState.room) return;
+  const own = (mpState.room.players || {})[mpState.playerId] || {};
+  try { await mpState.roomRef.child("players/" + mpState.playerId + "/ready").set(!own.ready); }
+  catch(e){ mpSetGameStatus("Your ready state could not be saved. Please check your connection."); }
+}
+async function mpStartMatch(){
+  if (!mpState.roomRef || !mpState.room || !mpState.isHost) return;
+  // v2.2.8: relaxed from two players to one — a host alone in the
+  // room can start (Paul: "Also allow them to play by themselves").
+  if (Object.keys(mpState.room.players || {}).length < 1){
+    mpSetGameStatus("The match can't start without any players in the room.");
+    return;
+  }
+  try {
+    await mpState.roomRef.update({ status: "playing", startedAt: Date.now(), submissions: null, lobbyExpiresAt: null });
+  } catch(e){ mpSetGameStatus("The match could not be started. Please check your connection and try again."); }
+}
+async function mpRematch(){
+  if (!mpState.roomRef || !mpState.room || !mpState.isHost) return;
+  const nextRound = (mpState.room.round || 1) + 1;
+  const updates = { status: "lobby", round: nextRound, startedAt: null, submissions: null, lobbyExpiresAt: mpLobbyDeadline() };
+  Object.keys(mpState.room.players || {}).forEach(function(id){
+    updates["players/" + id + "/ready"] = false;
+    updates["players/" + id + "/submitted"] = false;
+    updates["players/" + id + "/online"] = true;
+  });
+  try { await mpState.roomRef.update(updates); }
+  catch(e){ mpSetGameStatus("The rematch could not be set up. Please check your connection and try again."); }
+}
+async function mpLeaveRoom(){
+  if (!mpState.active || !mpState.roomRef) { mpResetLocal("You left the match. Solo play is available as normal."); return; }
+  const ref = mpState.roomRef;
+  const playerRef = ref.child("players/" + mpState.playerId);
+  const wasHost = mpState.isHost;
+  mpState.leaving = true;
+  chatPushEvent(mpState.playerName + " left the room 👋");
+  try { ref.off("value", mpOnRoomValue); } catch(e){}
+  try { if (wasHost) await ref.remove(); else await playerRef.remove(); } catch(e){}
+  mpResetLocal("You left the match. Solo play is available as normal.");
+}
+function mpSubmitResult(grade, text){
+  if (!mpState.active || !mpState.roomRef || mpState.submitted) return;
+  if (!mpState.room || mpState.room.status !== "playing") return;
+  mpState.submitted = true;
+  const submission = Object.assign({
+    name: mpState.playerName,
+    transcript: text,
+    pct: grade.pct,
+    correct: grade.correct,
+    misspelt: grade.misspelt,
+    wrong: grade.wrong,
+    missed: grade.missed,
+    total: grade.total,
+    durationMs: mpState.roundStartedAt ? Math.max(0, Date.now() - mpState.roundStartedAt) : 0,
+    submittedAt: firebase.database.ServerValue.TIMESTAMP
+  }, mpAccountFields());
+  mpSetGameStatus("Sending your result…");
+  mpState.roomRef.child("submissions/" + mpState.playerId).set(submission)
+    .then(function(){ return mpState.roomRef.child("players/" + mpState.playerId + "/submitted").set(true); })
+    .then(function(){ mpSetGameStatus("✅ Your result is in. Waiting for the other players to finish…"); })
+    .catch(function(){
+      mpState.submitted = false;
+      mpSetGameStatus("Your result could not be sent. Check your connection, then tap Grade me again to retry.");
+    });
+}
+function mpInit(){
+  // The Firebase app is initialised once by the shared RRG core
+  // (app-common.js); multiplayer simply reuses its database.
+  const db = RRG.db();
+  if (!db){
+    mpState.enabled = false;
+    mpSetStatus(RRG.available
+      ? "Multiplayer couldn’t load its free Firebase service in this browser. Solo play works exactly as normal."
+      : "Multiplayer isn’t switched on yet — this test copy still needs its free Firebase settings. Solo play works exactly as normal.");
+    $("mpCreateBtn").disabled = true;
+    $("mpJoinBtn").disabled = true;
+    return;
+  }
+  mpState.db = db;
+  mpState.enabled = true;
+  mpSetStatus("Multiplayer is ready: create a match, or join one with a room code.");
+}
+
+// ── Account glue (v2.0.0) ──
+// Profiles, friends and stats now live in app-common.js (the RRG core), so
+// every page of the site shares one implementation. These adapters keep
+// the multiplayer code working exactly as it did in v1.2.0, and publish the
+// player's identity (never their email) onto room records: signed-in
+// players publish uid + username + friend code; guests publish only their
+// chosen character and description.
+function mpAccountFields(){
+  const fields = {};
+  const idn = RRG.identity();
+  if (RRG.user){
+    fields.uid = RRG.user.uid;
+    if (idn){
+      fields.avatarId = idn.avatarId || "";
+      if (idn.name) fields.username = idn.name;
+      if (idn.friendCode) fields.friendCode = idn.friendCode;
+      if (idn.description) fields.description = idn.description;
+    }
+  } else if (idn){
+    fields.avatarId = idn.avatarId || "";
+    if (idn.description) fields.description = idn.description;
+  }
+  return fields;
+}
+function acctAddButtonHTML(record){ return rrgAddButtonHTML(record); }
+function acctRefreshInvite(){
+  const btn = $("mpInviteBtn");
+  if (btn) btn.classList.toggle("hidden", !(RRG.user && mpState.active));
+  const friendsBtn = $("mpInviteFriendsBtn");
+  if (friendsBtn) friendsBtn.classList.toggle("hidden", !(RRG.user && mpState.active));
+  if (!mpState.active) $("inviteFriendsPanel").classList.add("hidden");
+}
+// ── Return to Session restore (v2.2.0, item 4) ──
+// Landing on the game page with a live session flag puts the player
+// back in their room: reattached as the same player when their seat
+// still exists (mid-match, or a host's lobby), or rejoined as a fresh
+// player when the room is still in its lobby. A room that's gone (or
+// full, or mid-match without their seat) clears the flag and the
+// normal menu shows — exactly what Paul asked for.
+let mpRestoreTried = false;
+async function mpRestoreSession(){
+  if (mpRestoreTried || mpState.active || !mpState.enabled) return;
+  mpRestoreTried = true;
+  // An accepted homepage invite (item 7) outranks a stale session.
+  let inviteCode = "";
+  try { inviteCode = window.sessionStorage.getItem("rrgJoinInvite") || ""; window.sessionStorage.removeItem("rrgJoinInvite"); } catch(e){}
+  if (inviteCode){
+    $("mpRoomCodeInput").value = inviteCode;
+    await mpJoinRoom();
+    return;
+  }
+  const s = rrgSessionGet();
+  if (!s) return;
+  let snap = null;
+  try { snap = await mpState.db.ref("rooms/" + s.code).once("value"); } catch(e){}
+  if (!snap || !snap.exists()){ rrgSessionClear(); return; }
+  const room = snap.val();
+  const players = room.players || {};
+  if (s.playerId && players[s.playerId]){
+    mpState.playerId = s.playerId;
+    mpAttachRoom(mpState.db.ref("rooms/" + s.code), s.code, room.hostId === s.playerId, s.name || players[s.playerId].name || "Player");
+    mpSetStatus("Welcome back — you're in room " + s.code + " again. 🎉");
+    return;
+  }
+  if (room.status === "lobby" && Object.keys(players).length < MP_MAX_PLAYERS){
+    $("mpRoomCodeInput").value = s.code;
+    if (s.name && !$("mpNameInput").value) $("mpNameInput").value = s.name;
+    rrgSessionClear();
+    await mpJoinRoom();
+    return;
+  }
+  rrgSessionClear();
+}
+// ── Invite friends (v2.2.0, item 7) ──
+// From the lobby: tick friends (online first), send, and an invite
+// record lands under each friend's users/<uid>/invites/<roomCode>.
+// Their homepage shows it as a card with Join / Dismiss; joining
+// clears the record and brings them here into the room. Friends who
+// are already in the room are listed but can't be ticked.
+function openInviteFriends(){
+  const panel = $("inviteFriendsPanel");
+  if (!RRG.user){ mpSetGameStatus("Invites need a signed-in account — guests can share the room code instead."); return; }
+  const inRoom = {};
+  mpPlayerEntries(mpState.room).forEach(function(p){ if (p.uid) inRoom[p.uid] = true; });
+  const fuids = Object.keys(RRG.friends || {});
+  const rows = fuids.map(function(fuid){
+    const info = RRG.friendInfo[fuid] || {};
+    return { fuid: fuid, name: info.name || "Player", avatarId: info.avatarId, online: !!(info.presence && info.presence.online === true), here: !!inRoom[fuid] };
+  }).sort(function(a, b){
+    if (a.online !== b.online) return a.online ? -1 : 1;
+    return a.name.localeCompare(b.name);
+  });
+  $("inviteFriendsList").innerHTML = rows.length
+    ? rows.map(function(r){
+        return '<label class="invite-row"><input type="checkbox" data-invite-friend="' + escapeHTML(r.fuid) + '"' + (r.here ? " disabled" : "") + '>' +
+          avatarHTML({ avatarId: r.avatarId }) +
+          '<span class="friend-main"><b>' + escapeHTML(r.name) + '</b> <span class="note">' +
+          (r.here ? "· already in this room" : (r.online ? "· online 🟢" : "· offline")) + "</span></span></label>";
+      }).join("")
+    : '<p class="note">No friends yet — add friends from the homepage first, then invite them here.</p>';
+  $("inviteFriendsNote").textContent = "";
+  panel.classList.remove("hidden");
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+async function sendInvites(){
+  if (!RRG.user || !mpState.active || !mpState.roomCode) return;
+  const boxes = $("inviteFriendsList").querySelectorAll("input[data-invite-friend]:checked");
+  const targets = [];
+  boxes.forEach(function(b){ targets.push(b.getAttribute("data-invite-friend")); });
+  if (!targets.length){ $("inviteFriendsNote").textContent = "Tick at least one friend to invite."; return; }
+  const me = RRG.identity();
+  const myName = (me && me.name) || mpState.playerName || "A friend";
+  const writes = targets.map(function(fuid){
+    return mpState.db.ref("users/" + fuid + "/invites/" + mpState.roomCode).set({
+      from: myName, fromUid: RRG.user.uid, code: mpState.roomCode, ts: Date.now()
+    }).catch(function(){});
+  });
+  await Promise.all(writes);
+  $("inviteFriendsNote").textContent = "📨 Invites sent to " + targets.length + (targets.length === 1 ? " friend" : " friends") + " — they'll see it on their homepage.";
+  mpSetGameStatus("Invites sent 🎉");
+}
+function recordStats(grade, modePlayed, won){
+  // Signed-in players record into their saved stats (which also feeds the
+  // verses-memorised counter at ≥90%). Guests get the session-only verse
+  // count instead. A multiplayer win is added separately once the final
+  // standings are known (see acctMaybeRecordWin).
+  const p = getPassage();
+  const passageInfo = {
+    translation: p.ver, chapter: p.chapter, endChapter: p.endChapter, from: p.from, to: p.to,
+    label: refLabel(p),
+    verseKeys: p.verses.map(function(v){ return v[2] + ":" + v[0]; })
+  };
+  if (!RRG.user){
+    guestVerseAdd(passageInfo.verseKeys, grade.pct);
+    return Promise.resolve(false);
+  }
+  return RRG.recordGame(grade, modePlayed, passageInfo);
+}
+const winTrack = { key: "" };
+function acctMaybeRecordWin(room){
+  if (!RRG.user || !RRG.available || !room) return;
+  if (!mpAllSubmitted(room)) return;
+  const key = (mpState.roomCode || "") + "|" + (room.round || 1);
+  if (winTrack.key === key) return;
+  winTrack.key = key;
+  const entries = mpSortSubmissions(room.submissions || {});
+  if (!entries.length) return;
+  // v2.2.8: a win needs an opponent. A one-player room (solo start)
+  // still records the game itself at submission time, but no win.
+  if (entries.length < 2) return;
+  const top = entries[0];
+  let ownEntry = null;
+  entries.forEach(function(entry){ if (entry.playerId === mpState.playerId) ownEntry = entry; });
+  if (!ownEntry) return;
+  // A tie for first place counts as a win (same tie the leaderboard banner
+  // recognises). Wins are recorded separately from the per-game stats,
+  // which are written at submission time in recordStats.
+  const won = ownEntry.pct === top.pct && ownEntry.correct === top.correct &&
+    (ownEntry.durationMs || 0) === (top.durationMs || 0);
+  if (!won) return;
+  try {
+    RRG.db().ref("users/" + RRG.user.uid + "/stats/wins").transaction(function(current){
+      return (current || 0) + 1;
+    }).catch(function(){});
+  } catch(e){}
+}
+function gameOnAccountChange(){
+  renderShell();
+  // Fall back to the cached identity so the "Playing as" line is right
+  // from the first paint, before Firebase answers (no-snapping rule).
+  const idn = RRG.identity() || rrgCachedIdentity();
+  const line = $("identityLine");
+  if (line){
+    if (idn && idn.name && !idn.guest){
+      line.innerHTML = "Playing as " + avatarHTML(idn) + " <b>" + escapeHTML(idn.name) + "</b> — your stats and personal trackers are being saved.";
+    } else if (idn && idn.guest && idn.name){
+      line.innerHTML = "Playing as guest " + avatarHTML(idn) + " <b>" + escapeHTML(idn.name) + "</b> — progress on this device only.";
+    } else {
+      line.textContent = "";
+    }
+  }
+  if (idn && idn.name && !$("mpNameInput").value.trim()) $("mpNameInput").value = idn.name;
+  acctRefreshInvite();
+  // Once the account state is known (so the display name is ready),
+  // restore a waiting session or an accepted invite (items 4 + 7).
+  if (RRG.ready && mpState.enabled) mpRestoreSession();
+  if (mpState.room){ try { mpRenderRoom(mpState.room); } catch(e){} }
+  // The site is sign-in-first: with accounts available, a visitor with no
+  // identity yet is sent to the sign-in page to make one. With accounts
+  // unavailable (placeholder config) the game simply degrades, as before.
+  if (RRG.ready && RRG.available && !RRG.user && !guestComplete()) rrgGo("index.html");
+  if (RRG.ready && RRG.user && !RRG.profileComplete()) rrgGo("index.html");
+}
+
+function mpCopyInvite(){
+  // The room invite text lives with the account glue because it mentions
+  // the player's friend code when they have one.
+  if (!mpState.roomCode) return;
+  const code = (RRG.profile && RRG.profile.friendCode) || "";
+  const lines = [
+    "🎮 Join my 13 Pages Showdown match!",
+    "Room code: " + mpState.roomCode,
+    "Open the game, tap Join a match, and enter the code."
+  ];
+  if (code) lines.push("Afterwards, add me as a friend with my friend code: " + code);
+  copyText(lines.join("\n")).then(function(ok){
+    mpSetGameStatus(ok ? "📋 Invite copied — paste it anywhere to share." :
+      "Couldn't copy automatically — the room code is " + mpState.roomCode + ".");
+  });
+}
+
+// ── Round chrome (research-nav.md: Duolingo lesson mode) ──
+// During an active reciting round the shared top bar and tab bar hide —
+// just the round label and a ✕ that exits back to the lobby (multiplayer)
+// or the study panel (solo). CSS does the hiding via body.in-round.
+function enterRoundChrome(){
+  document.body.classList.add("in-round");
+  const label = $("roundLabel");
+  if (label){
+    try { label.textContent = "🎯 " + refLabel(getPassage()) + " — reciting from memory"; } catch(e){}
+  }
+}
+function exitRoundChrome(){ document.body.classList.remove("in-round"); }
+function roundExit(){
+  exitRoundChrome();
+  if (mpState.active) musicSetSoloDuck(false); else musicSoloRoundEnd();
+  if (mpState.active){
+    $("testPanel").classList.add("hidden");
+    $("resultPanel").classList.add("hidden");
+    $("lobbyPanel").classList.remove("hidden");
+    $("lobbyPanel").scrollIntoView({ behavior: "smooth" });
+  } else {
+    $("testPanel").classList.add("hidden");
+    $("resultPanel").classList.add("hidden");
+    $("studyPanel").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+// ── Lobby chat (v2.0.0) ──
+// Paul's decision: lobby chat only — no private DMs. Messages live under
+// the room (rooms/<code>/chat), which the test rules already leave open,
+// so no rules change is needed. One continuous chat surface: it sits in
+// the lobby, stays visible through the match, and its input pauses while
+// a round is being recited (skribbl.io keeps chat in one place the same
+// way). Join/leave events are announced in the chat. The profanity filter
+// guards sending, like every other name/text in the game.
+const chat = { ref: null, query: null, cb: null, seen: {} };
+function chatAttach(ref){
+  chatDetach();
+  chat.seen = {};
+  const box = $("chatMessages");
+  if (box) box.innerHTML = "";
+  chat.ref = ref.child("chat");
+  chat.query = chat.ref.limitToLast(50);
+  chat.cb = function(snapshot){ chatRender(snapshot.key, snapshot.val()); };
+  chat.query.on("child_added", chat.cb);
+}
+function chatDetach(){
+  if (chat.query && chat.cb){
+    try { chat.query.off("child_added", chat.cb); } catch(e){}
+  }
+  chat.ref = null; chat.query = null; chat.cb = null; chat.seen = {};
+}
+function chatRender(key, msg){
+  if (!msg || chat.seen[key]) return;
+  chat.seen[key] = true;
+  const box = $("chatMessages");
+  if (!box) return;
+  const div = document.createElement("div");
+  if (msg.kind === "event"){
+    div.className = "chat-event";
+    div.textContent = msg.text || "";
+  } else {
+    div.className = "chat-msg";
+    div.innerHTML = avatarHTML(msg) + '<span><span class="chat-name">' + escapeHTML(msg.name || "Player") + ":</span> " + escapeHTML(msg.text || "") + "</span>";
+  }
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function chatPush(payload){
+  if (!chat.ref) return;
+  try { chat.ref.push(payload); } catch(e){}
+}
+function chatPushEvent(text){
+  chatPush({ kind: "event", text: text, at: firebase.database.ServerValue.TIMESTAMP });
+}
+function chatSend(){
+  const input = $("chatInput");
+  if (!input) return;
+  const text = input.value.trim().replace(/\s+/g, " ").slice(0, 300);
+  if (!text) return;
+  if (containsProfanity(text)){
+    $("chatNote").textContent = "That message isn't allowed — please reword it.";
+    return;
+  }
+  $("chatNote").textContent = "";
+  const fields = mpAccountFields();
+  chatPush({
+    kind: "msg", name: mpState.playerName || "Player",
+    avatarId: fields.avatarId || "", text: text,
+    at: firebase.database.ServerValue.TIMESTAMP
+  });
+  input.value = "";
+}
+function chatOnRoomUpdate(room){
+  const input = $("chatInput"), btn = $("chatSendBtn"), note = $("chatNote");
+  if (!input || !btn) return;
+  const playing = !!(room && room.status === "playing");
+  input.disabled = playing;
+  btn.disabled = playing;
+  if (note && playing) note.textContent = "💬 Chat pauses while the round is on — it re-opens when the round ends.";
+  else if (note && note.textContent.indexOf("pauses") !== -1) note.textContent = "";
+}
+
+// ── Background music (game page only) ──
+// v2.2.0 (Paul, items 13+14): the music got quieter in every sense.
+// There is NO music on the game menu or the solo setup screens, and
+// no music card/picker on this page at all — the only in-game control
+// is one small mute button. When a lobby is made or joined, the music
+// FADES IN over ~2 seconds; in solo play it fades in when the round
+// starts. The room-track concept is retired: every player hears their
+// OWN track — the one chosen in Settings (or the default) — so a
+// match can sound different in every player's ears, by their choice.
+// Ducking (music dips to ~20% while anyone recites) is unchanged.
+// Browsers block audio before a first interaction, so playback
+// unlocks on the first tap/keypress.
+//
+// Seamless looping (v2.0.4): two audio elements alternate. As the
+// playing element nears the end of the track, the SAME track restarts
+// on the other element and the two crossfade over MUSIC_LOOP_FADE
+// seconds — the music never hard-restarts. Each element's volume is
+// always level × share, where level is the player's volume (× 0.2
+// while ducked, 0 while muted, 0 outside a lobby/round) — so volume,
+// mute and ducking apply to the combined output, mid-crossfade too.
+const MUSIC_LOOP_FADE = 2.5;
+const MUSIC_SWITCH_FADE = 1.0;
+const MUSIC_FADE_IN_MS = 2000;
+const music = {
+  els: [null, null], shares: [1, 0], currentIdx: 0, cross: null, crossTimer: null,
+  level: 0, levelTimer: null, unlocked: false,
+  ducked: false, soloDuck: false, soloLive: false, currentId: ""
+};
+// Music is only ever audible inside a Showdown session (in a room) or
+// a live solo round. Everywhere else on this page: silence.
+function musicInContext(){
+  return !!((mpState.active && mpState.room) || music.soloLive);
+}
+function musicEffectiveTrack(){
+  if (!musicPrefEnabled()) return "";
+  // The player's own Settings pick, or the default. (v2.2.0: a stale
+  // pick — a track id that no longer exists — falls back too.)
+  const own = musicPrefTrack();
+  return musicTrackById(own) ? own : MUSIC_DEFAULT_TRACK;
+}
+function musicTargetVolume(){
+  if (musicPrefMuted()) return 0;
+  const duck = (music.ducked || music.soloDuck) && musicPrefDucking();
+  return musicPrefVolume() * (duck ? 0.2 : 1);
+}
+// musicMix is the ONLY writer of element volumes: combined output is
+// level (volume × ducking, 0 when muted) distributed by crossfade share.
+function musicMix(){
+  for (let i = 0; i < 2; i++){
+    const el = music.els[i];
+    if (el) el.volume = Math.min(1, Math.max(0, music.level * music.shares[i]));
+  }
+}
+function musicLevelTo(target, durMs, onDone){
+  if (music.levelTimer) clearInterval(music.levelTimer);
+  const start = music.level, t0 = Date.now(), dur = Math.max(30, durMs || 240);
+  music.level = start;
+  musicMix();
+  music.levelTimer = setInterval(function(){
+    const k = Math.min(1, (Date.now() - t0) / dur);
+    music.level = start + (target - start) * k;
+    musicMix();
+    if (k >= 1){
+      clearInterval(music.levelTimer);
+      music.levelTimer = null;
+      if (onDone) onDone();
+    }
+  }, 30);
+}
+function musicEnsureEls(){
+  for (let i = 0; i < 2; i++){
+    if (music.els[i]) continue;
+    const el = new Audio();
+    el.loop = false; // looping is done by crossfade, never a hard restart
+    el.preload = "auto";
+    if (el.addEventListener){
+      (function(idx){
+        el.addEventListener("timeupdate", function(){ musicOnTimeUpdate(idx); });
+        el.addEventListener("ended", function(){ musicOnEnded(idx); });
+      })(i);
+    }
+    music.els[i] = el;
+  }
+}
+function musicStartCrossfade(src, fadeSec){
+  musicEnsureEls();
+  const fromIdx = music.currentIdx, toIdx = 1 - music.currentIdx;
+  const to = music.els[toIdx];
+  try { to.pause(); } catch(e){}
+  to.src = src;
+  try { to.currentTime = 0; } catch(e){}
+  if (music.unlocked){
+    const p = to.play();
+    if (p && p.catch) p.catch(function(){});
+  }
+  if (music.crossTimer) clearInterval(music.crossTimer);
+  music.cross = { from: fromIdx, to: toIdx, t0: Date.now(), dur: Math.max(200, fadeSec * 1000) };
+  music.currentIdx = toIdx;
+  music.crossTimer = setInterval(musicCrossTick, 50);
+  musicCrossTick();
+}
+function musicCrossTick(){
+  const cross = music.cross;
+  if (!cross){
+    if (music.crossTimer){ clearInterval(music.crossTimer); music.crossTimer = null; }
+    return;
+  }
+  const k = Math.min(1, (Date.now() - cross.t0) / cross.dur);
+  music.shares[cross.from] = 1 - k;
+  music.shares[cross.to] = k;
+  musicMix();
+  if (k >= 1){
+    const from = music.els[cross.from];
+    if (from){ try { from.pause(); } catch(e){} }
+    music.shares[cross.from] = 0;
+    music.shares[cross.to] = 1;
+    music.cross = null;
+    clearInterval(music.crossTimer);
+    music.crossTimer = null;
+    musicMix();
+  }
+}
+function musicOnTimeUpdate(idx){
+  // The loop point: crossfade into the same track restarting on the
+  // other element, so the music continues without a jarring restart.
+  if (music.cross || idx !== music.currentIdx) return;
+  const el = music.els[idx];
+  if (!el) return;
+  const d = el.duration;
+  if (!d || !isFinite(d)) return;
+  const remaining = d - el.currentTime;
+  const fade = Math.min(MUSIC_LOOP_FADE, d / 3);
+  if (remaining <= fade && remaining > 0){
+    const track = musicTrackById(music.currentId);
+    if (track) musicStartCrossfade(track.src, fade);
+  }
+}
+function musicOnEnded(idx){
+  // Backstop: if an element ran out without a crossfade (timers can be
+  // throttled in a background tab), restart it rather than going silent.
+  if (music.cross || idx !== music.currentIdx || !music.currentId) return;
+  const el = music.els[idx];
+  if (!el) return;
+  try { el.currentTime = 0; } catch(e){}
+  if (music.unlocked){
+    const p = el.play();
+    if (p && p.catch) p.catch(function(){});
+  }
+}
+function musicStopAll(){
+  for (let i = 0; i < 2; i++){
+    const el = music.els[i];
+    if (el){ try { el.pause(); } catch(e){} }
+  }
+  music.cross = null;
+  if (music.crossTimer){ clearInterval(music.crossTimer); music.crossTimer = null; }
+  music.shares = [1, 0];
+  music.currentIdx = 0;
+}
+function musicApply(){
+  musicSyncMuteButtons();
+  if (!musicInContext() || !musicPrefEnabled()){
+    // Out of session (or music switched off): fade out, then stop the
+    // elements so nothing hums away on the menu screens.
+    if (music.currentId || music.level > 0){
+      musicLevelTo(0, 450, function(){ musicStopAll(); music.currentId = ""; });
+    } else {
+      musicStopAll();
+      music.currentId = "";
+    }
+    return;
+  }
+  const id = musicEffectiveTrack();
+  const track = musicTrackById(id);
+  if (!track){
+    musicStopAll();
+    music.currentId = "";
+    return;
+  }
+  musicEnsureEls();
+  // Starting from silence gets the long, gentle fade-in Paul asked
+  // for (item 13); changes while already audible stay quick.
+  const fromSilence = !music.currentId && music.level === 0;
+  if (music.currentId !== id){
+    const current = music.els[music.currentIdx];
+    const wasPlaying = !!music.currentId && !!current && !current.paused;
+    music.currentId = id;
+    if (wasPlaying || (music.cross && music.unlocked)){
+      // A track switch crossfades too — no hard cut.
+      musicStartCrossfade(track.src, MUSIC_SWITCH_FADE);
+    } else {
+      const el = music.els[music.currentIdx];
+      music.shares = [0, 0];
+      music.shares[music.currentIdx] = 1;
+      el.src = track.src;
+      try { el.currentTime = 0; } catch(e){}
+      if (music.unlocked){
+        const p = el.play();
+        if (p && p.catch) p.catch(function(){});
+      }
+      musicMix();
+    }
+  } else if (music.unlocked && !music.cross){
+    const el = music.els[music.currentIdx];
+    if (el && el.paused){
+      const p = el.play();
+      if (p && p.catch) p.catch(function(){});
+    }
+  }
+  musicLevelTo(musicTargetVolume(), fromSilence ? MUSIC_FADE_IN_MS : 240);
+}
+function musicSetSoloDuck(on){
+  music.soloDuck = !!on;
+  musicApply();
+}
+// Solo round lifecycle (item 13): the music exists only while a round
+// is live — it fades in at "Hide the words" and out when the player
+// leaves the round back to the setup screens.
+function musicSoloRoundStart(){
+  music.soloLive = true;
+  music.soloDuck = true;
+  musicApply();
+}
+function musicSoloRoundEnd(){
+  music.soloLive = false;
+  music.soloDuck = false;
+  musicApply();
+}
+function musicOnRoomUpdate(room){
+  music.ducked = !!(room && room.status === "playing");
+  musicApply();
+}
+function musicOnLeaveRoom(){
+  music.ducked = false;
+  music.soloDuck = false;
+  musicApply();
+}
+// The one minimalist music control left on this page (item 14): a
+// mute/unmute icon button, in the lobby row and the round bar.
+function musicSyncMuteButtons(){
+  const label = musicPrefMuted() ? "🔇" : "🔊";
+  ["mpMuteBtn", "roundMuteBtn"].forEach(function(id){
+    const btn = $(id);
+    if (btn){ btn.textContent = label; btn.setAttribute("aria-pressed", musicPrefMuted() ? "true" : "false"); }
+  });
+}
+function musicToggleMute(){
+  musicPrefSet({ muted: !musicPrefMuted() });
+  musicApply();
+}
+// Profile-panel hooks (items 11+12): on the Showdown page only, the
+// expanding profile panel shows this compact music block — a mute
+// switch, the current track, and the way to Settings for the picker.
+window.__rrgPanelMusicHTML = function(){
+  const track = musicTrackById(musicEffectiveTrack());
+  return '<label class="switch-row pp-switch"><input type="checkbox" id="ppMusicMute"' + (musicPrefMuted() ? " checked" : "") + '> 🔇 Muted</label>' +
+    '<div class="pp-music-row"><span class="track-sub">♪ ' + (musicPrefEnabled() ? escapeHTML(track ? track.title : "") : "Off in Settings") + '</span></div>' +
+    '<a class="pp-action" href="settings.html">🎵 Choose music in Settings</a>';
+};
+window.__rrgPanelMusicMute = function(muted){
+  musicPrefSet({ muted: !!muted });
+  musicApply();
+};
+function musicInit(){
+  // No picker lives here any more (v2.2.0, item 14) — Settings owns
+  // the track choice. Browsers block audio before a first interaction,
+  // so playback unlocks on the first tap/keypress; if a lobby already
+  // exists by then, musicApply fades the music in.
+  const unlock = function(){
+    if (music.unlocked) return;
+    music.unlocked = true;
+    musicApply();
+  };
+  document.addEventListener("pointerdown", unlock);
+  document.addEventListener("keydown", unlock);
+  musicApply();
+}
+
+// ── UI ──
+// $ is provided by app-common.js.
+let mode = "type";
+let recognition = null, recognising = false, wantListening = false, finalTranscript = "", interimTranscript = "";
+let micGranted = false;
+
+function chaptersFor(ver){ return TRANSLATIONS[ver] || []; }
+function versesFor(ver, chNum){
+  const ch = chaptersFor(ver).find(function(c){ return c.chapter === chNum; });
+  return ch ? ch.verses : [];
+}
+function buildSelectors(){
+  const ver = $("versionSel").value;
+  const chSel = $("chapterSel"), endSel = $("endChapterSel");
+  chSel.innerHTML = ""; endSel.innerHTML = "";
+  chaptersFor(ver).forEach(function(c){
+    const o = document.createElement("option");
+    o.value = c.chapter; o.textContent = "Revelation " + c.chapter;
+    chSel.appendChild(o);
+    const o2 = document.createElement("option");
+    o2.value = c.chapter; o2.textContent = "Revelation " + c.chapter;
+    endSel.appendChild(o2);
+  });
+  buildVerseSelectors();
+}
+function fillVerseOptions(sel, ver, chNum, preferred){
+  const verses = versesFor(ver, chNum);
+  sel.innerHTML = "";
+  verses.forEach(function(v){
+    const o = document.createElement("option"); o.value = v[0]; o.textContent = "Verse " + v[0];
+    sel.appendChild(o);
+  });
+  if (verses.length){
+    const wanted = preferred != null ? String(preferred) : String(verses[0][0]);
+    sel.value = verses.some(function(v){ return String(v[0]) === wanted; }) ? wanted : String(verses[0][0]);
+  }
+  return verses;
+}
+function buildVerseSelectors(){
+  // From-verse options come from the start chapter, To-verse options
+  // from the end chapter (v2.2.0, item 5). The end chapter never sits
+  // before the start chapter: moving the start past the end pulls the
+  // end along (the end-chapter control pulls the start back instead —
+  // see its change listener).
+  const ver = $("versionSel").value;
+  const fromSel = $("fromSel"), toSel = $("toSel");
+  let startCh = parseInt($("chapterSel").value, 10);
+  let endCh = parseInt($("endChapterSel").value, 10);
+  if (!(endCh >= startCh)){ endCh = startCh; $("endChapterSel").value = String(endCh); }
+  const hadTo = toSel.value !== "";
+  const fromVerses = fillVerseOptions(fromSel, ver, startCh, fromSel.value);
+  const toVerses = fillVerseOptions(toSel, ver, endCh, toSel.value);
+  if (!hadTo && toVerses.length){
+    // First build: keep the long-standing default of a three-verse
+    // opening selection.
+    toSel.value = String(toVerses[Math.min(2, toVerses.length - 1)][0]);
+  }
+  if (endCh === startCh && fromVerses.length){
+    // Same chapter: the old guard — To never sits before From.
+    if (parseInt(toSel.value, 10) < parseInt(fromSel.value, 10)) toSel.value = fromSel.value;
+  }
+  renderStudy();
+}
+// ── Cross-chapter passages (v2.2.0, item 5 — Paul: "Showdown should
+// allow selecting between chapters, not just within 1 chapter") ──
+// The picker is a range: From chapter+verse → To chapter+verse. A
+// single-chapter selection is the special case where both chapters
+// are equal and behaves exactly as before. Verses are concatenated
+// across the boundary from the same translation data; every token
+// carries its chapter AND verse, so grading, the ≥90% memorised keys
+// ("chapter:verse") and the lobby label all handle the range.
+function getPassage(){
+  const ver = $("versionSel").value;
+  const startCh = parseInt($("chapterSel").value, 10);
+  let endCh = parseInt($("endChapterSel").value, 10);
+  if (!(endCh >= startCh)) endCh = startCh;
+  const from = parseInt($("fromSel").value, 10);
+  const to = parseInt($("toSel").value, 10);
+  const verses = [];
+  for (let ch = startCh; ch <= endCh; ch++){
+    versesFor(ver, ch).forEach(function(v){
+      if (ch === startCh && v[0] < from) return;
+      if (ch === endCh && v[0] > to) return;
+      verses.push([v[0], v[1], ch]);
+    });
+  }
+  const tokens = [];
+  verses.forEach(function(v){
+    tokeniseWords(v[1]).forEach(function(t){ tokens.push({ raw: t.raw, norm: t.norm, verse: v[0], chapter: v[2] }); });
+  });
+  return { ver: ver, chapter: startCh, endChapter: endCh, from: from, to: to, verses: verses, tokens: tokens };
+}
+function passageHTML(passage){
+  let html = "", lastKey = null, lastChapter = null;
+  passage.tokens.forEach(function(t){
+    const key = t.chapter + ":" + t.verse;
+    if (key !== lastKey){
+      // At a chapter change the marker shows the full "chapter:verse"
+      // so a cross-chapter passage stays readable; within a chapter
+      // it is the plain verse number, exactly as before.
+      const label = (lastKey !== null && t.chapter !== lastChapter) ? t.chapter + ":" + t.verse : t.verse;
+      html += '<span class="vnum">' + label + "</span> ";
+      lastKey = key; lastChapter = t.chapter;
+    }
+    html += escapeHTML(t.raw) + " ";
+  });
+  return html;
+}
+function escapeHTML(s){
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function refLabel(p){
+  const endCh = p.endChapter || p.chapter;
+  if (endCh !== p.chapter) return "Revelation " + p.chapter + ":" + p.from + " – " + endCh + ":" + p.to;
+  return "Revelation " + p.chapter + ":" + p.from + (p.to !== p.from ? "–" + p.to : "");
+}
+function renderStudy(){
+  const p = getPassage();
+  $("studyText").innerHTML = passageHTML(p);
+  $("passageMeta").textContent = refLabel(p) + " · " + p.tokens.length + " words";
+  $("studyPanel").classList.remove("hidden");
+  $("testPanel").classList.add("hidden");
+  $("resultPanel").classList.add("hidden");
+}
+function setMode(m){
+  mode = m;
+  $("modeType").classList.toggle("active", m === "type");
+  $("modeSpeak").classList.toggle("active", m === "speak");
+  $("typeBox").classList.toggle("hidden", m !== "type");
+  $("speakBox").classList.toggle("hidden", m !== "speak");
+  if (m === "speak") checkMicState();
+}
+function showResult(grade, saidText){
+  const p = getPassage();
+  $("scoreBig").textContent = grade.pct + "%";
+  let counts = '<span><span class="dot" style="background:var(--green)"></span>Correct: <b>' + grade.correct + "</b></span>" +
+    '<span><span class="dot" style="background:var(--red)"></span>Missed: <b>' + grade.missed + "</b></span>";
+  if (grade.misspelt) counts += '<span><span class="dot" style="background:var(--orange)"></span>Misspelt: <b>' + grade.misspelt + "</b></span>";
+  if (grade.wrong) counts += '<span><span class="dot" style="background:var(--red)"></span>Wrong word: <b>' + grade.wrong + "</b></span>";
+  counts += "<span>Total words: <b>" + grade.total + "</b></span>";
+  $("countsBox").innerHTML = counts;
+  let html = "", lastKey = null, lastChapter = null;
+  p.tokens.forEach(function(t, idx){
+    const key = t.chapter + ":" + t.verse;
+    if (key !== lastKey){
+      const label = (lastKey !== null && t.chapter !== lastChapter) ? t.chapter + ":" + t.verse : t.verse;
+      html += '<span class="vnum">' + label + "</span> ";
+      lastKey = key; lastChapter = t.chapter;
+    }
+    const mk = grade.marks[idx];
+    if (mk.status === "correct") html += escapeHTML(t.raw) + " ";
+    else if (mk.status === "missed") html += '<span class="w-missed">' + escapeHTML(t.raw) + "</span> ";
+    else if (mk.status === "misspelt") html += '<span class="w-misspelt" title="You typed: ' + escapeHTML(mk.said || "") + '">' + escapeHTML(t.raw) + "</span> ";
+    else html += '<span class="w-wrong" title="You put: ' + escapeHTML(mk.said || "") + '">' + escapeHTML(t.raw) + "</span> ";
+  });
+  $("resultText").innerHTML = html;
+  if (grade.extras.length){
+    $("extrasBox").innerHTML = "Extra words you added: " + grade.extras.map(function(w){ return '<span class="chip">' + escapeHTML(w) + "</span>"; }).join("");
+  } else $("extrasBox").innerHTML = "";
+  $("resultPanel").classList.remove("hidden");
+  musicSetSoloDuck(false);
+  $("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function gradeFromText(text){
+  const p = getPassage();
+  const said = tokeniseWords(text || "");
+  if (!said.length){ alert("Nothing to grade yet — recite the passage first."); return null; }
+  const grade = gradeRecitation(p.tokens, said, mode);
+  showResult(grade, text);
+  mpSubmitResult(grade, text);
+  // Saved stats (signed-in players only): one shared recording path for solo
+  // tests and multiplayer submissions. A multiplayer win is added separately
+  // once the final standings are known (see acctMaybeRecordWin).
+  const inMpRound = !!(mpState.active && mpState.room && mpState.room.status === "playing");
+  recordStats(grade, inMpRound ? "multiplayer" : "solo", false);
+  return grade;
+}
+// Microphone access: ask through getUserMedia so the browser itself pops up
+// its permission prompt on phone, tablet and desktop alike. If access was
+// previously blocked, the browser won't ask again — show the exact steps to
+// unblock it for whichever browser the person is using.
+function showMicHelp(html){ const h = $("micHelp"); h.innerHTML = html; h.classList.remove("hidden"); }
+function hideMicHelp(){ $("micHelp").classList.add("hidden"); }
+function micBlockedHelp(){
+  return "<b>🎤 The microphone is blocked for this page.</b> Your browser won't ask again until you allow it in its settings:<br>" +
+  "• <b>Chrome (computer):</b> click the tune/lock icon at the left of the address bar → Site settings → Microphone → Allow, then reload this page.<br>" +
+  "• <b>Chrome (Android phone/tablet):</b> tap the lock icon in the address bar → Permissions → Microphone → Allow, then reload.<br>" +
+  "• <b>Safari (iPhone/iPad):</b> tap the AA icon in the address bar → Website Settings → Microphone → Allow, then reload.<br>" +
+  "• <b>Safari (Mac):</b> Safari menu → Settings → Websites → Microphone → set this site to Allow, then reload.<br>" +
+  "Then tap <b>🎤 Enable microphone</b> again.";
+}
+async function requestMicAccess(){
+  if (micGranted) return true;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    showMicHelp("<b>🎤 This viewer can't ask for the microphone.</b> Open this page directly in Chrome, Edge or Safari (not inside another app's built-in viewer), then tap Enable microphone and your browser will pop up and ask for access.");
+    return true; // let speech recognition make its own attempt
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(function(t){ t.stop(); });
+    micGranted = true;
+    hideMicHelp();
+    $("micBtn").textContent = "🎤 Microphone ready ✅";
+    return true;
+  } catch(e){
+    const name = e && e.name ? e.name : "";
+    if (name === "NotAllowedError" || name === "SecurityError"){ showMicHelp(micBlockedHelp()); }
+    else if (name === "NotFoundError" || name === "OverconstrainedError"){ showMicHelp("<b>🎤 No microphone was found.</b> Plug in or enable a microphone, then tap Enable microphone again."); }
+    else if (name === "NotReadableError"){ showMicHelp("<b>🎤 The microphone is busy.</b> Another app is using it — close that app, then tap Enable microphone again."); }
+    else { showMicHelp("<b>🎤 Microphone access failed" + (name ? " (" + name + ")" : "") + ".</b> Check your browser's microphone settings, then tap Enable microphone again."); }
+    return false;
+  }
+}
+async function checkMicState(){
+  if (!navigator.permissions || !navigator.permissions.query) return;
+  try {
+    const st = await navigator.permissions.query({ name: "microphone" });
+    const update = function(){
+      if (st.state === "granted"){ micGranted = true; hideMicHelp(); $("micBtn").textContent = "🎤 Microphone ready ✅"; }
+      else if (st.state === "denied"){ showMicHelp(micBlockedHelp()); }
+    };
+    if (st.addEventListener) st.addEventListener("change", update); else st.onchange = update;
+    update();
+  } catch(e){}
+}
+// Speech
+function setupSpeech(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){ $("recBtn").textContent = "🎤 Voice not supported in this viewer"; $("liveTranscript").textContent = "Speaking isn't available in this viewer. Open this page in Chrome and allow the microphone to recite by voice — or use Type mode, which works everywhere."; return; }
+  recognition = new SR();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.onresult = function(ev){
+    let interim = "";
+    for (let i = ev.resultIndex; i < ev.results.length; i++){
+      if (ev.results[i].isFinal) finalTranscript += ev.results[i][0].transcript + " ";
+      else interim += ev.results[i][0].transcript;
+    }
+    interimTranscript = interim;
+    $("liveTranscript").textContent = (finalTranscript + interim).trim() || "Listening…";
+  };
+  recognition.onend = function(){
+    recognising = false;
+    if (wantListening){
+      try { recognition.start(); recognising = true; return; } catch(e){}
+    }
+    $("recBtn").textContent = "🎤 Start reciting";
+    $("recBtn").classList.remove("recording");
+  };
+  recognition.onerror = function(ev){
+    recognising = false;
+    const err = ev && ev.error ? ev.error : "";
+    if (err === "not-allowed" || err === "service-not-allowed"){
+      wantListening = false;
+      showMicHelp(micBlockedHelp());
+      $("liveTranscript").textContent = "🎤 The microphone is blocked — follow the steps above to allow it, then tap Start reciting again. Speaking works best in Chrome.";
+      $("recBtn").textContent = "🎤 Start reciting";
+      $("recBtn").classList.remove("recording");
+    } else if (err === "no-speech" || err === "aborted"){
+      // brief silence or our own stop — onend handles restart/reset
+    } else if (err){
+      wantListening = false;
+      $("liveTranscript").textContent = "🎤 Listening hit a problem (" + err + "). Tap Start reciting to try again — Chrome works best for speaking.";
+      $("recBtn").textContent = "🎤 Start reciting";
+      $("recBtn").classList.remove("recording");
+    }
+  };
+}
+async function toggleRec(){
+  if (!recognition){
+    $("liveTranscript").textContent = "Speaking isn't available in this viewer. Open this page in Chrome and allow the microphone to recite by voice — or use Type mode, which works everywhere.";
+    return;
+  }
+  if (wantListening){ wantListening = false; if (recognising) recognition.stop(); return; }
+  const micOk = await requestMicAccess();
+  if (!micOk){
+    $("liveTranscript").textContent = "Microphone access is needed before reciting — follow the steps above, then tap Start reciting.";
+    return;
+  }
+  wantListening = true;
+  finalTranscript = ""; interimTranscript = "";
+  $("liveTranscript").textContent = "Listening…";
+  recognition.lang = $("versionSel").value === "korean" ? "ko-KR" : "en-US";
+  try { recognition.start(); recognising = true; $("recBtn").textContent = "⏹ Stop"; $("recBtn").classList.add("recording"); } catch(e){}
+}
+// Wire up
+$("versionSel").addEventListener("change", buildSelectors);
+$("chapterSel").addEventListener("change", buildVerseSelectors);
+$("endChapterSel").addEventListener("change", function(){
+  // Choosing an end chapter before the start chapter pulls the START
+  // back to meet it (the start control does the mirror image).
+  if (parseInt($("endChapterSel").value, 10) < parseInt($("chapterSel").value, 10)){
+    $("chapterSel").value = $("endChapterSel").value;
+  }
+  buildVerseSelectors();
+});
+$("fromSel").addEventListener("change", function(){
+  if ($("chapterSel").value === $("endChapterSel").value && parseInt($("toSel").value,10) < parseInt($("fromSel").value,10)) $("toSel").value = $("fromSel").value;
+  renderStudy();
+});
+$("toSel").addEventListener("change", function(){
+  if ($("chapterSel").value === $("endChapterSel").value && parseInt($("toSel").value,10) < parseInt($("fromSel").value,10)) $("fromSel").value = $("toSel").value;
+  renderStudy();
+});
+// The one solo-round start, shared by the study panel's Hide button
+// and (v2.2.8) the setup panel's "▶ Play by yourself" button: hide
+// the text, open the test panel, bring the music in.
+function startSoloRound(){
+  $("studyPanel").classList.add("hidden");
+  $("testPanel").classList.remove("hidden");
+  // Item 13: a solo round starting is what brings the music in
+  // (fading up); in a match the lobby already started it, and the
+  // round just ducks it while you recite.
+  if (mpState.active) musicSetSoloDuck(true); else musicSoloRoundStart();
+  enterRoundChrome();
+  $("testPanel").scrollIntoView({ behavior: "smooth" });
+}
+$("hideBtn").addEventListener("click", startSoloRound);
+$("soloBtn").addEventListener("click", startSoloRound);
+$("peekBtn").addEventListener("click", function(){ $("studyPanel").classList.remove("hidden"); $("studyPanel").scrollIntoView({ behavior: "smooth" }); });
+$("peekBtn2").addEventListener("click", function(){ $("studyPanel").classList.remove("hidden"); $("studyPanel").scrollIntoView({ behavior: "smooth" }); });
+$("modeType").addEventListener("click", function(){ setMode("type"); });
+$("modeSpeak").addEventListener("click", function(){ setMode("speak"); });
+$("gradeTypeBtn").addEventListener("click", function(){ gradeFromText($("typeInput").value); });
+$("gradeSpeakBtn").addEventListener("click", function(){
+  const text = (finalTranscript + " " + interimTranscript).trim();
+  if (!text){ $("liveTranscript").textContent = "Nothing captured yet — tap Start reciting and say the verses first, or switch to Type mode and type them."; return; }
+  wantListening = false;
+  if (recognising && recognition) recognition.stop();
+  gradeFromText(text);
+});
+$("recBtn").addEventListener("click", toggleRec);
+$("micBtn").addEventListener("click", function(){ requestMicAccess(); });
+$("retryBtn").addEventListener("click", function(){
+  if (mpState.active && mpState.submitted){
+    $("resultPanel").classList.add("hidden");
+    exitRoundChrome();
+    $("lobbyPanel").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  $("resultPanel").classList.add("hidden");
+  $("typeInput").value = ""; finalTranscript = "";
+  $("liveTranscript").textContent = "Your words will appear here as you speak…";
+  interimTranscript = ""; wantListening = false;
+  $("testPanel").scrollIntoView({ behavior: "smooth" });
+});
+$("changeBtn").addEventListener("click", function(){
+  if (mpState.active){ $("lobbyPanel").scrollIntoView({ behavior: "smooth" }); return; }
+  musicSoloRoundEnd(); exitRoundChrome();
+  renderStudy(); window.scrollTo({ top: 0, behavior: "smooth" });
+});
+$("mpCreateBtn").addEventListener("click", mpCreateRoom);
+$("mpJoinBtn").addEventListener("click", mpJoinRoom);
+$("mpReadyBtn").addEventListener("click", mpToggleReady);
+$("mpStartBtn").addEventListener("click", mpStartMatch);
+$("mpRematchBtn").addEventListener("click", mpRematch);
+$("mpLeaveBtn").addEventListener("click", mpLeaveRoom);
+$("mpLeaveBtn2").addEventListener("click", mpLeaveRoom);
+$("mpInviteBtn").addEventListener("click", mpCopyInvite);
+// ── v2.0.0 wiring: friends add buttons, chat, music, round chrome ──
+function rrgAddFriendClick(ev){
+  const target = ev.target;
+  const btn = target && target.closest ? target.closest("[data-addfriend]") : null;
+  if (!btn || btn.disabled) return;
+  const code = btn.getAttribute("data-addfriend");
+  btn.disabled = true;
+  btn.textContent = "Adding…";
+  RRG.addFriendByCode(code).then(function(result){
+    mpSetGameStatus(result.msg);
+    btn.textContent = result.ok ? "✓ Friends" : "Couldn't add";
+    if (mpState.room) mpRenderRoom(mpState.room);
+  });
+}
+$("mpPlayerList").addEventListener("click", rrgAddFriendClick);
+$("leaderboardBody").addEventListener("click", rrgAddFriendClick);
+$("chatSendBtn").addEventListener("click", chatSend);
+$("chatInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter") chatSend(); });
+$("mpMuteBtn").addEventListener("click", musicToggleMute);
+$("roundMuteBtn").addEventListener("click", musicToggleMute);
+$("mpInviteFriendsBtn").addEventListener("click", openInviteFriends);
+$("inviteCancelBtn").addEventListener("click", function(){ $("inviteFriendsPanel").classList.add("hidden"); });
+$("inviteSendBtn").addEventListener("click", sendInvites);
+$("roundExitBtn").addEventListener("click", roundExit);
+$("mpRejoinBtn").addEventListener("click", function(){
+  $("testPanel").classList.remove("hidden");
+  enterRoundChrome();
+  $("testPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+// ── Page init ──
+renderShell();
+buildSelectors();
+setupSpeech();
+initAnalytics();
+RRG.init();
+RRG.onChange(gameOnAccountChange);
+mpInit();
+musicInit();
+
+
+</script>
+</body>
+</html>

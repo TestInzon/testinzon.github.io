@@ -1,0 +1,930 @@
+/* Revelation Reciting Game — shared Muse theme (v2.0.0)
+   One stylesheet for index.html (sign-in), home.html (homepage hub),
+   showdown.html (the game) and settings.html. Extracted from the v1.2.0
+   single-page theme and extended for the multi-page site. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* Scrollbars (v2.5.7, audit D19 — Origin was ahead: it styled its
+   scrollbars and the hub left the browser default). Ported verbatim
+   from Origin (13pages-test): 8px, track var(--parchment), thumb
+   var(--rule) at radius 4px. The hub's variables resolve to the same
+   surface/rule tones (#FFFFFF / #131D27 track, #DCE5EE / #263646
+   thumb). */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--parchment); }
+::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 4px; }
+/* v2.5.10 (Paul's rendered-equality standing rule, 17 Dec 2026):
+   reserve the scrollbar gutter on EVERY page, scrolling or not.
+   The fixed .topbar spans the initial containing block, whose width
+   shrinks by the 8px scrollbar on pages that scroll — so on
+   messages.html (the one page that never scrolls: its panes scroll
+   internally and its layout is capped at 100dvh) the right-anchored
+   profile chip rendered 8px further right than on the other four
+   pages (measured live at 1920×959: chip x 1760 vs 1752). With the
+   gutter always reserved, the bar's width — and every right-anchored
+   pill in it — is identical on all five pages. On pages that already
+   scroll nothing changes: the gutter was already occupied. */
+html{ scrollbar-gutter: stable; }
+:root{
+  --paper:#F7FAFC; --paper-2:#EFF5FB; --ink:#101418; --ink-mid:#3D4C5C; --ink-light:#5B6B7B;
+  --border:#DCE5EE; --border-strong:#C9D6E4; --inset:#EAF1F8; --inset-2:#EFF5FB;
+  --accent:#0064D1; --accent-hover:#0053AE;
+  --accent-tint:#EFF5FB; --accent-border:#BFD9F2;
+  --red:#D92D20; --orange:#DC6803; --green:#12805C;
+  --green-tint:#E8F7EE; --green-border:#A9DFC0;
+  --gold:#0064D1; --gold-light:#4C9AFF; --parchment:#FFFFFF; --parchment-dark:#EAF1F8;
+  --panel:#FFFFFF; --rule:#DCE5EE;
+  --surface:#FFFFFF; --field-bg:#FFFFFF; --hairline:#E7EEF5;
+  --pill-bg:rgba(255,255,255,.96);
+  --pill-shadow:0 2px 6px rgba(16,42,80,.07), 0 10px 28px rgba(16,42,80,.09);
+  --danger-tint:#FFF7F5; --danger-tint-2:#FFF4F2; --danger-border:#F3C6C0;
+  --shadow:0 1px 3px rgba(16,42,80,.06), 0 8px 24px rgba(16,42,80,.06);
+}
+/* ── Dark theme (v2.3.0 — Paul: "make the dark mode part of the
+   settings and mini settings", and take it away from the Origin
+   toolbar) ──
+   ONE Project-wide theme preference (localStorage tp_theme:
+   light | dark | auto, synced to users/<uid>/prefs/theme when
+   signed in) drives data-theme="dark" on <html> across every hub
+   page; Origin reads the same key on the same origin. The palette
+   is adopted from Origin's proven dark theme (13pages-test):
+   page #0D141B, surfaces #131D27, fields #1B2A3A, rules #263646,
+   ink #EAF1F8, and the accent flipping to #4C9AFF — the shared
+   contract's dark anchors (the floating pills' surface
+   rgba(19,29,39,.96) included). The
+   shell and core surfaces route through these variables, so this
+   one block is the whole dark mode; anything still hard-coded is
+   listed in SHELL-SPEC.md. */
+[data-theme="dark"]{
+  --paper:#0D141B; --paper-2:#131D27; --ink:#EAF1F8; --ink-mid:#B9C9D8; --ink-light:#8496A8;
+  --border:#263646; --border-strong:#354B63; --inset:#1B2A3A; --inset-2:#131D27;
+  --accent:#4C9AFF; --accent-hover:#8FC1FF;
+  --accent-tint:#16283C; --accent-border:#2C4A6B;
+  --red:#F97066; --orange:#F79009; --green:#4CC38A;
+  --green-tint:#122E24; --green-border:#1F4D3A;
+  --gold:#4C9AFF; --gold-light:#8FC1FF; --parchment:#131D27; --parchment-dark:#1B2A3A;
+  --panel:#131D27; --rule:#263646;
+  --surface:#131D27; --field-bg:#1B2A3A; --hairline:#22303F;
+  --pill-bg:rgba(19,29,39,.96);
+  --pill-shadow:0 2px 6px rgba(0,0,0,.50), 0 10px 28px rgba(0,0,0,.42);
+  --danger-tint:#2E1A17; --danger-tint-2:#331D19; --danger-border:#5C2E28;
+  --shadow:0 1px 3px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+}
+/* Origin parity: on the light-blue dark accent, the sign-in pill's
+   label flips dark — Origin's own [data-theme="dark"] .tb-signin. */
+[data-theme="dark"] .tb-signin{ color:#0D141B; }
+body{ font-family:'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background:var(--paper); color:var(--ink);
+      --cw:860px; /* content column width (the v2.1.0 sidebar shift used it; since v2.5.3 it simply caps the centred column) */
+      max-width:860px; margin:0 auto; padding:72px 16px 64px; font-size:17px; line-height:1.55; }
+body.narrow{ max-width:620px; --cw:620px; }
+header{ text-align:center; border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:20px; }
+h1{ font-weight:700; font-size:2rem; letter-spacing:-.02em; color:var(--ink); }
+h1 .gold{ color:var(--accent); }
+.tagline{ color:var(--ink-light); margin-top:5px; }
+/* Homescreen orientation line (v2.2.6): home.html's "📖 13 Pages" H1
+   is gone — it repeated a brand the top bar already carries — and its
+   tagline stays on its own as one slim, centred, muted line. */
+.home-tagline{ text-align:center; color:var(--ink-light); font-size:.93rem; margin:4px 0 18px; }
+.backlink{ display:inline-block; margin:8px 6px 0; color:var(--accent); text-decoration:none; font-size:.95rem; font-weight:600; }
+.backlink:hover{ text-decoration:underline; }
+.topnav{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+.topnav a{ color:var(--accent); text-decoration:none; font-weight:600; font-size:.95rem;
+  border:1px solid var(--border); background:var(--surface); border-radius:999px; padding:5px 16px; }
+.topnav a:hover{ border-color:var(--accent); background:var(--inset-2); }
+.topnav a.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+/* Sign-in page logo band (v2.0.4, Paul): the 13 Pages logo lockup.
+   v2.2.6 (Paul's declutter, from his screenshot): the pale-blue tile
+   behind the logo is gone — the transparent lockup sits directly on
+   the page — and the logo itself is ~1.5× bigger (88px → 132px).
+   Heights stay fixed and the img carries its aspect-ratio, so the
+   space is reserved before the image loads — nothing shifts. */
+.logo-band{ height:160px; display:flex; align-items:center; justify-content:center;
+  margin:14px 0 6px; }
+.logo-band img{ height:132px; width:auto; aspect-ratio:1323 / 983; animation:bandfade .45s ease both; }
+@keyframes bandfade{ from{ opacity:0; } to{ opacity:1; } }
+@media (max-width:640px){ .logo-band{ height:130px; } .logo-band img{ height:102px; } }
+/* Showdown hero wordmark (v2.2.9, Paul: "let's do the same for the
+   showdown with the word Showdown under it"): game.html's band
+   carries the word "Showdown" under the lockup, mirroring the word
+   Origin's band carries (its v2.8.7). The plain .logo-band above
+   stays exactly as the sign-in page uses it; the .with-word variant
+   turns the band into a column and adds the height the word's line
+   needs — locked at 188px (156px small), like the base band, and
+   the img keeps its aspect-ratio, so the space is reserved before
+   anything loads and nothing shifts.
+   v2.3.1 (live-verification fix): on the live page the word rendered
+   BESIDE the lockup in body ink — the pre-v2.2.9 stylesheet in effect
+   there (base row band, no wordmark rule at all) produced exactly
+   that, and the variant as written silently degraded to it: the
+   stacking hung on ONE modifier property (flex-direction) layered
+   over a row-direction base, and the word's colour/centring lived in
+   a single separate rule. The fix ports Origin's proven approach —
+   Origin's band carries its full layout in its base rule — by making
+   this variant SELF-CONTAINED (the complete declaration set on the
+   variant itself) and giving the word its own full-width, centred
+   line, so the word is underneath and blue by construction, not by
+   one property surviving. check-v231.js asserts the COMPUTED styles
+   (real cascade), not the rule text, and includes the stripped-CSS
+   negative control that reproduces the live failure.
+   v2.5.17: home.html carries this same variant with the word
+   "Home" under the lockup (Paul, 17 Dec 2026) — the rules below
+   are the ONE shared set for both pages; there is no home-only
+   copy of any band rule. */
+.logo-band.with-word{ display:flex; flex-direction:column; align-items:center; justify-content:center; height:188px; }
+.logo-band-word{ display:block; width:100%; text-align:center; margin-top:4px; font-size:1.08rem; font-weight:600;
+  letter-spacing:.42em; text-indent:.42em; color:var(--gold); line-height:1.3;
+  animation:bandfade .45s ease both; }
+@media (max-width:640px){ .logo-band.with-word{ height:156px; } .logo-band-word{ font-size:.98rem; } }
+.panel{ background:var(--panel); border:1px solid var(--border); border-radius:20px;
+        padding:22px 24px; margin-bottom:18px; box-shadow:var(--shadow); }
+.panel h2{ font-size:1.02rem; font-weight:600; letter-spacing:-.01em; margin-bottom:12px; color:var(--ink); }
+.panel h3{ font-size:.95rem; font-weight:600; margin:14px 0 8px; color:var(--ink); }
+.row{ display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; }
+.field{ display:flex; flex-direction:column; gap:4px; }
+.field label{ font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-light); }
+/* Passage range picker (v2.2.7, Paul: "make a clear distinction
+   between where the user can select the from chapter and verse and
+   the to chapter and verse"). The From selects and the To selects
+   each sit in their own labelled block: From takes the pale
+   blue-grey inset with the Muse-blue heading, To takes the
+   palette's soft green "finish" tint with a green heading, and a
+   directional arrow sits between them (pointing down once the
+   blocks stack on narrow screens). Both blocks are always in the
+   layout — nothing appears, disappears or resizes as the picker is
+   used, so there is no layout shift (no-snapping rule). */
+.range-picker{ display:flex; align-items:stretch; gap:10px; margin-top:14px; }
+.range-block{ flex:1 1 0; min-width:0; border:1px solid var(--border-strong); border-radius:16px; padding:12px 14px 14px; }
+.range-from{ background:var(--inset); border-color:var(--accent-border); }
+.range-to{ background:var(--green-tint); border-color:var(--green-border); }
+.range-title{ font-size:.8rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin-bottom:10px; }
+.range-from .range-title{ color:var(--accent); }
+.range-to .range-title{ color:var(--green); }
+.range-arrow{ flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+  font-size:1.35rem; font-weight:700; color:var(--ink-light); }
+@media (max-width:640px){
+  .range-picker{ flex-direction:column; }
+  .range-arrow{ transform:rotate(90deg); line-height:1; }
+}
+select, textarea, input[type="text"], input[type="email"]{ font-family:inherit; font-size:1rem; color:var(--ink); background:var(--field-bg);
+  border:1px solid var(--border-strong); border-radius:12px; padding:9px 12px; }
+select:focus, textarea:focus, input[type="text"]:focus, input[type="email"]:focus{
+  outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,100,209,.18); }
+button.small{ padding:3px 14px; font-size:.8rem; margin-left:8px; }
+.acct-stats{ font-size:1rem; color:var(--ink-mid); margin-top:6px; }
+.acct-stats span{ display:inline-block; margin-right:14px; }
+.friend-code{ font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight:700; letter-spacing:.14em; color:var(--accent); }
+.setup-box{ border:1px solid var(--accent-border); border-radius:16px; padding:16px 18px; margin-top:14px; background:var(--accent-tint); }
+.setup-box h2{ margin-bottom:6px; }
+.field-error{ color:var(--red); font-size:.92rem; min-height:1.15em; margin-top:4px; }
+.counter{ font-size:.82rem; color:var(--ink-light); text-align:right; margin-top:2px; }
+.counter.over{ color:var(--red); font-weight:700; }
+.avatar-grid{ display:flex; flex-wrap:wrap; gap:10px; margin:10px 0 4px; }
+.avatar-pick{ display:flex; flex-direction:column; align-items:center; gap:5px; padding:9px 10px 7px;
+  border-radius:16px; border:1.5px solid var(--border); background:var(--surface); cursor:pointer; font-family:inherit;
+  transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease, background .25s ease; }
+.avatar-pick:hover{ background:var(--inset-2); color:inherit; border-color:var(--border-strong);
+  transform:translateY(-3px); box-shadow:0 8px 18px rgba(16,42,80,.12); }
+.avatar-pick.selected{ border-color:var(--accent); background:var(--accent-tint); box-shadow:0 0 0 2px rgba(0,100,209,.35); }
+.avatar-pick .avatar-img{ width:52px; height:52px; }
+.avatar-name{ font-size:.72rem; font-weight:600; color:var(--ink-light); }
+.avatar-pick.selected .avatar-name{ color:var(--accent); }
+/* Avatar rendering standard (v2.0.5): every avatar everywhere — shell chip,
+   profile card, friends rows, lobby, leaderboard, chat, pickers, carousel —
+   is a fixed-size circle with object-fit:cover and object-position:center,
+   so a face can never drift within its frame. Per-context rules below only
+   override the size. */
+.avatar-img{ width:32px; height:32px; border-radius:50%; object-fit:cover; object-position:center; vertical-align:-9px;
+  border:1px solid var(--border); background:var(--inset); }
+.profile-head{ font-size:1.3rem; margin-top:10px; display:flex; align-items:center; gap:11px; }
+.profile-head .avatar-img{ width:46px; height:46px; vertical-align:middle; }
+textarea{ width:100%; min-height:130px; resize:vertical; line-height:1.6; }
+textarea.small-area{ min-height:64px; }
+button{ font-family:inherit; font-size:.95rem; font-weight:600; letter-spacing:.01em; cursor:pointer;
+  background:var(--field-bg); color:var(--ink); border:1px solid var(--border-strong); border-radius:999px;
+  padding:9px 20px; transition:background .15s, border-color .15s, color .15s, box-shadow .15s; }
+button:hover{ background:var(--inset-2); border-color:var(--accent); color:var(--ink); }
+button.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+button.primary:hover{ background:var(--accent-hover); border-color:var(--accent-hover); color:#fff; }
+button.danger{ background:var(--red); border-color:var(--red); color:#fff; }
+button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
+button:disabled{ opacity:.45; cursor:not-allowed; }
+.modes{ display:flex; gap:10px; margin-bottom:12px; }
+.modes button.active{ background:var(--accent); border-color:var(--accent); color:#fff; }
+#studyText{ font-size:1.12rem; line-height:1.8; background:var(--inset); border:1px solid var(--border);
+  border-radius:14px; padding:18px 20px; }
+#studyText .vnum, #resultText .vnum{ font-size:.68em; color:var(--accent); vertical-align:super; font-weight:700; margin:0 1px; }
+.hidden{ display:none !important; }
+#resultText{ font-size:1.12rem; line-height:1.85; background:var(--inset); border:1px solid var(--border);
+  border-radius:14px; padding:18px 20px; }
+.w-missed{ color:var(--red); font-weight:700; }
+.w-misspelt{ color:var(--orange); font-weight:700; border-bottom:2px dotted var(--orange); }
+.w-wrong{ color:var(--red); font-weight:700; text-decoration:underline wavy var(--red) 1.5px; text-underline-offset:3px; }
+.score-wrap{ display:flex; align-items:center; gap:22px; flex-wrap:wrap; }
+.score-big{ font-size:3.1rem; font-weight:800; letter-spacing:-.03em; color:var(--accent); line-height:1; }
+.counts{ font-size:1rem; }
+.counts span{ display:inline-block; margin-right:14px; }
+.dot{ display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:5px; vertical-align:baseline; }
+.extras{ margin-top:10px; font-size:.95rem; color:var(--ink-mid); }
+.extras .chip{ display:inline-block; background:var(--inset); border:1px solid var(--border);
+  border-radius:999px; padding:1px 10px; margin:2px 3px 2px 0; text-decoration:line-through; }
+.legend{ font-size:.9rem; color:var(--ink-light); margin-top:10px; }
+.note{ font-size:.92rem; color:var(--ink-light); margin-top:8px; }
+#liveTranscript{ min-height:56px; background:var(--inset); border:1px solid var(--border); border-radius:12px;
+  padding:10px 12px; font-size:1.02rem; color:var(--ink-mid); }
+#micHelp{ background:var(--accent-tint); border:1px solid var(--accent-border); border-radius:12px;
+  padding:10px 14px; font-size:.95rem; line-height:1.6; margin-bottom:12px; color:var(--ink-mid); }
+.recording{ color:var(--red); font-weight:700; }
+.btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+.room-code{ font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:2rem; font-weight:700; letter-spacing:.18em; color:var(--accent); }
+.mp-list{ list-style:none; margin-top:8px; }
+.mp-list li{ padding:8px 0; border-bottom:1px solid var(--hairline); }
+.mp-list li:last-child{ border-bottom:none; }
+.winner-banner{ font-size:1.18rem; font-weight:600; color:var(--ink); background:var(--green-tint); border:1px solid var(--green-border); border-radius:14px; padding:12px 14px; margin-bottom:12px; }
+.leaderboard{ width:100%; border-collapse:collapse; font-size:.98rem; }
+.leaderboard th, .leaderboard td{ padding:8px 6px; border-bottom:1px solid var(--hairline); text-align:left; vertical-align:top; }
+.leaderboard th{ font-size:.78rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-light); background:var(--inset-2); }
+#mpRoomCodeInput{ text-transform:uppercase; letter-spacing:.12em; }
+.credits{ text-align:center; font-size:.8rem; color:var(--ink-light); padding:10px 8px 0; line-height:1.6; }
+.credits a{ color:var(--accent); }
+
+/* ── Presence avatars & description lines (v2.0.0) ── */
+.avatar-wrap{ position:relative; display:inline-block; flex:none; line-height:0; }
+.avatar-wrap .avatar-img{ vertical-align:middle; }
+.pdot{ position:absolute; right:-1px; bottom:-1px; width:11px; height:11px; border-radius:50%;
+  background:#B7C5D3; border:2px solid #fff; }
+.pdot.on{ background:#22A06B; }
+.pdot.big{ width:14px; height:14px; }
+.desc-line{ display:block; font-size:.86rem; color:var(--ink-light); white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+.player-line{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+/* ── Sign-in / profile flow (index.html) — the v1.2.0 onboarding design,
+      now a full page ── */
+.ob-card{ position:relative; background:var(--surface); border:1px solid var(--border); border-radius:22px;
+  box-shadow:0 24px 60px rgba(13,42,86,.14); width:100%; max-width:520px; margin:0 auto;
+  padding:30px 28px 26px; }
+.ob-card.shake{ animation:obShake .4s ease; }
+@keyframes obShake{ 0%,100%{ transform:translateX(0); } 20%{ transform:translateX(-7px); }
+  40%{ transform:translateX(6px); } 60%{ transform:translateX(-4px); } 80%{ transform:translateX(3px); } }
+.ob-step{ animation:obSlide .32s ease both; }
+@keyframes obSlide{ from{ opacity:0; transform:translateX(14px); } to{ opacity:1; transform:translateX(0); } }
+.ob-dots{ display:flex; gap:7px; justify-content:center; margin:2px 0 16px; }
+.ob-dot{ width:8px; height:8px; border-radius:50%; background:#D5E1EE; transition:background .3s, transform .3s; }
+.ob-dot.on{ background:var(--accent); transform:scale(1.2); }
+.ob-card h2{ font-size:1.35rem; font-weight:700; letter-spacing:-.01em; text-align:center; margin-bottom:8px; color:var(--ink); }
+.ob-sub{ text-align:center; color:var(--ink-light); font-size:.98rem; }
+.ob-glow{ position:relative; padding:16px 4px 6px; margin-bottom:6px; }
+.ob-glow::before{ content:""; position:absolute; left:6%; right:6%; top:0; height:118px; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(0,100,209,.22), rgba(0,100,209,0)); }
+.ob-hero{ position:relative; display:flex; justify-content:center; gap:7px; }
+.ob-hero img{ width:54px; height:54px; border-radius:50%; object-fit:cover; object-position:center; background:var(--inset);
+  border:2px solid #fff; box-shadow:0 6px 16px rgba(16,42,80,.18); }
+.ob-benefits{ list-style:none; margin:16px 0 4px; }
+.ob-benefits li{ background:var(--inset-2); border:1px solid var(--border); border-radius:12px;
+  padding:9px 13px; margin-bottom:8px; font-size:.97rem; }
+.ob-wide{ width:100%; margin-top:10px; padding:12px 18px; font-size:1rem; }
+/* Google sign-in (v2.5.16): the standard white pill with the
+   multicolour G — white in BOTH themes, per Google's own button
+   guidance, so it reads as "the Google button" at a glance. */
+.ob-google{ display:flex; align-items:center; justify-content:center; gap:10px;
+  background:#fff; color:#1f1f1f; border:1px solid var(--border-strong); }
+.ob-google:hover{ background:#f5f8fc; border-color:var(--border-strong); color:#1f1f1f; }
+.ob-google svg{ flex:none; display:block; }
+.ob-divider{ display:flex; align-items:center; gap:12px; margin:20px 0 2px;
+  color:var(--ink-light); font-size:.85rem; font-weight:500; }
+.ob-divider::before, .ob-divider::after{ content:""; flex:1; border-top:1px solid var(--border); }
+.ob-textbtn{ display:block; margin:12px auto 0; background:none; border:none; padding:4px 8px;
+  color:var(--accent); font-size:.95rem; font-weight:600; cursor:pointer; }
+.ob-textbtn:hover{ background:none; border:none; text-decoration:underline; color:var(--accent-hover); }
+.ob-note{ text-align:center; font-size:.88rem; color:var(--ink-light); margin-top:12px; }
+.ob-field{ margin-top:14px; }
+.ob-field label{ display:block; font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-light); margin-bottom:4px; }
+.ob-field input{ width:100%; }
+.ob-mail{ font-size:2.7rem; text-align:center; line-height:1.1; }
+.ob-pulse{ display:flex; gap:6px; justify-content:center; margin:16px 0 4px; }
+.ob-pulse span{ width:9px; height:9px; border-radius:50%; background:var(--accent); animation:obPulse 1.2s ease-in-out infinite; }
+.ob-pulse span:nth-child(2){ animation-delay:.15s; }
+.ob-pulse span:nth-child(3){ animation-delay:.3s; }
+@keyframes obPulse{ 0%,100%{ transform:scale(.6); opacity:.4; } 50%{ transform:scale(1); opacity:1; } }
+.ob-checks{ list-style:none; margin:10px 0 2px; font-size:.92rem; }
+.ob-checks li{ position:relative; color:var(--ink-light); padding:2px 0 2px 24px; transition:color .2s; }
+.ob-checks li::before{ content:"•"; position:absolute; left:7px; font-weight:700; }
+.ob-checks li.ok{ color:var(--green); }
+.ob-checks li.ok::before{ content:"✓"; }
+.ob-checks li.bad{ color:var(--red); }
+.ob-checks li.bad::before{ content:"✗"; }
+.ob-done-avatar{ text-align:center; margin-bottom:6px; }
+.ob-done-avatar .avatar-img{ width:84px; height:84px; border-width:2px; }
+.ob-done-code{ text-align:center; font-size:1.05rem; margin-top:8px; }
+
+/* ── Live profile preview card ── */
+.preview-wrap{ margin-top:18px; }
+.preview-label{ font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em;
+  color:var(--ink-light); text-align:center; margin-bottom:6px; }
+.preview-card{ display:flex; align-items:center; gap:12px; background:var(--inset-2);
+  border:1px dashed var(--accent-border); border-radius:16px; padding:12px 16px; }
+.preview-card .avatar-img{ width:48px; height:48px; }
+.preview-main{ min-width:0; flex:1; }
+.preview-main b{ font-size:1.05rem; }
+
+/* ── 3D character carousel (v2.0.0 addendum) ── */
+.car-wrap{ margin:10px 0 2px; }
+.car-stage{ position:relative; height:218px; perspective:900px; overflow:hidden;
+  border-radius:18px; background:radial-gradient(closest-side at 50% 42%, rgba(0,100,209,.13), rgba(0,100,209,0) 75%), var(--inset-2);
+  border:1px solid var(--border); touch-action:pan-y; }
+.car-card{ position:absolute; left:50%; top:50%; width:128px; margin-left:-64px; margin-top:-86px;
+  display:flex; flex-direction:column; align-items:center; gap:7px; padding:14px 8px 11px;
+  background:var(--surface); border:1.5px solid var(--border); border-radius:18px; cursor:pointer;
+  font-family:inherit; transform-style:preserve-3d; will-change:transform, opacity;
+  transition:transform .38s cubic-bezier(.22,.9,.3,1.05), opacity .38s ease, box-shadow .38s ease, border-color .38s ease; }
+.car-card img{ width:84px; height:84px; border-radius:50%; object-fit:cover; object-position:center; background:var(--inset);
+  border:1px solid var(--border); pointer-events:none; }
+.car-card .avatar-name{ font-size:.82rem; color:var(--ink-light); }
+.car-card.front{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,100,209,.3), 0 18px 34px rgba(16,42,80,.22); }
+.car-card.front .avatar-name{ color:var(--accent); font-size:.95rem; }
+.car-nav{ display:flex; align-items:center; justify-content:center; gap:14px; margin-top:10px; }
+.car-arrow{ width:42px; height:42px; padding:0; border-radius:50%; font-size:1.15rem; line-height:1; }
+.car-front-name{ font-weight:700; font-size:1.08rem; min-width:110px; text-align:center; }
+
+/* ── Homepage hub (home.html) ── */
+.profile-card{ display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; }
+.profile-card .avatar-img{ width:74px; height:74px; }
+.profile-main{ flex:1; min-width:200px; }
+.profile-name{ font-size:1.35rem; font-weight:700; letter-spacing:-.01em; }
+.counters-line{ margin-top:6px; font-size:1.02rem; color:var(--ink-mid); }
+.counters-line b{ color:var(--accent); }
+/* ── Homepage game shelf (v2.1.0) ──
+   Paul: game selection front and centre as launcher cards — "a card with
+   the icon of the game and the name of the game and a description of it",
+   "kind of like a modern animated shelf". Cards keep a reserved size
+   (min-height), rise in with a gentle stagger on load, and lift on
+   hover. fill-mode backwards, so the hover lift still owns the
+   transform once the entrance is done. */
+.game-tiles{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.game-tile{ display:flex; flex-direction:column; text-decoration:none; color:var(--ink);
+  background:var(--inset-2); border:1px solid var(--border); border-radius:18px;
+  padding:18px; min-height:236px;
+  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  animation:shelfRise .5s ease backwards; }
+.game-tile:nth-child(2){ animation-delay:.09s; }
+.game-tile:hover{ transform:translateY(-3px); border-color:var(--accent); box-shadow:0 12px 26px rgba(16,42,80,.13); }
+@keyframes shelfRise{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+@media (prefers-reduced-motion: reduce){ .game-tile{ animation:none; } }
+.game-tile .tile-visual{ height:96px; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+.game-tile .tile-visual img{ height:96px; width:auto; max-width:100%; }
+.game-tile .tile-visual img.tile-avatar{ width:96px; height:96px; border-radius:50%; object-fit:cover; object-position:center;
+  border:2px solid #fff; box-shadow:0 6px 16px rgba(16,42,80,.16); background:var(--inset); }
+.game-tile .tile-emoji{ font-size:1.7rem; }
+.game-tile .tile-title{ font-weight:700; font-size:1.12rem; margin-top:4px; }
+.game-tile .tile-sub{ font-size:.9rem; color:var(--ink-light); margin-top:2px; }
+.game-tile .tile-cta{ margin-top:auto; padding-top:12px; }
+.game-tile .tile-cta span{ display:inline-block; background:var(--accent); color:#fff; font-weight:600;
+  font-size:.92rem; padding:7px 16px; border-radius:999px; }
+.game-tile:hover .tile-cta span{ background:var(--accent-hover); }
+
+/* ── Friends list (research patterns: uniform rows, presence groups) ── */
+.group-label{ font-size:.76rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em;
+  color:var(--ink-light); margin:14px 0 4px; }
+.friend-row{ display:flex; align-items:center; gap:11px; padding:9px 4px; min-height:56px;
+  border-bottom:1px solid var(--hairline); position:relative; }
+.friend-row:last-child{ border-bottom:none; }
+.friend-row .avatar-img{ width:42px; height:42px; }
+.friend-main{ flex:1; min-width:0; }
+.friend-main b{ font-size:1rem; }
+.kebab{ flex:none; width:36px; height:36px; padding:0; border-radius:50%; font-size:1.05rem; line-height:1; }
+.row-menu{ position:absolute; right:4px; top:48px; z-index:5; background:var(--surface); border:1px solid var(--border);
+  border-radius:12px; box-shadow:0 12px 28px rgba(16,42,80,.18); padding:6px; min-width:170px; }
+.row-menu button{ display:block; width:100%; text-align:left; border:none; border-radius:8px; padding:8px 10px; }
+.row-menu button:hover{ border:none; }
+.confirm-box{ background:var(--danger-tint-2); border:1px solid var(--danger-border); border-radius:12px; padding:10px 12px;
+  font-size:.93rem; flex:1; }
+.empty-state{ background:var(--inset-2); border:1px dashed var(--accent-border); border-radius:14px;
+  padding:14px 16px; text-align:center; }
+.empty-state .friend-code{ font-size:1.25rem; }
+
+/* ── Lobby chat (showdown.html) ── */
+.chat-wrap{ margin-top:16px; border-top:1px solid var(--border); padding-top:12px; }
+.chat-title{ font-size:.95rem; font-weight:600; margin-bottom:8px; }
+.chat-box{ height:210px; overflow-y:auto; background:var(--inset-2); border:1px solid var(--border);
+  border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:7px; }
+.chat-msg{ display:flex; gap:8px; align-items:flex-start; font-size:.95rem; }
+.chat-msg .avatar-img{ width:24px; height:24px; vertical-align:middle; }
+.chat-msg .chat-name{ font-weight:700; }
+.chat-event{ text-align:center; font-size:.85rem; color:var(--ink-light); font-style:italic; }
+.chat-row{ display:flex; gap:8px; margin-top:8px; }
+.chat-row input{ flex:1; }
+.chat-row input:disabled{ background:var(--inset); color:var(--ink-light); }
+
+/* ── Background music (showdown.html + settings.html) ── */
+.track-list{ display:flex; flex-direction:column; gap:8px; margin-top:6px; }
+.track-row{ display:flex; align-items:center; gap:10px; background:var(--inset-2);
+  border:1px solid var(--border); border-radius:14px; padding:9px 12px; }
+.track-row.current{ border-color:var(--accent); background:var(--accent-tint); box-shadow:0 0 0 2px rgba(0,100,209,.25); }
+.track-art-wrap{ flex:none; width:40px; height:40px; border-radius:10px; overflow:hidden;
+  background:var(--inset); display:flex; align-items:center; justify-content:center; font-size:1.25rem; }
+.track-art{ width:100%; height:100%; object-fit:cover; display:block; image-rendering:pixelated; }
+.track-main{ flex:1; min-width:0; }
+.track-title{ font-weight:600; font-size:.97rem; }
+.track-sub{ font-size:.83rem; color:var(--ink-light); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.track-row .badge{ font-size:.75rem; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.05em; }
+/* Collapsible tail of a music picker (v2.0.4): rows beyond the first
+   three live in .track-more and expand with a smooth height animation —
+   never a sudden jump (Paul's no-snapping rule). */
+.track-more{ display:flex; flex-direction:column; gap:8px; overflow:hidden;
+  /* v2.1.0 bleed fix: as a flex item of .track-list, the automatic
+     minimum size (min-height:auto) could hold this box open at content
+     height despite max-height:0, so the "hidden" rows showed through
+     over the controls below. min-height:0 lets it truly collapse, and
+     .is-collapsed also visibility-hides the rows once the glide ends. */
+  min-height:0; max-height:0; transition:max-height .45s ease, visibility 0s linear 0s; }
+.track-more.is-collapsed{ visibility:hidden; transition:max-height .45s ease, visibility 0s linear .45s; }
+.track-more-btn{ align-self:center; border:none; background:var(--inset-2); color:var(--accent);
+  font-weight:600; font-size:.9rem; padding:7px 16px; border-radius:999px; cursor:pointer; }
+.track-more-btn:hover{ background:var(--inset); border:none; }
+.music-controls{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:12px; }
+.music-controls input[type="range"]{ width:150px; accent-color:var(--accent); }
+.switch-row{ display:flex; align-items:center; gap:9px; font-size:.97rem; cursor:pointer; }
+.switch-row input[type="checkbox"]{ width:19px; height:19px; accent-color:var(--accent); cursor:pointer; }
+
+/* ── Settings (settings.html) ── */
+.setting-row{ display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding:11px 0; border-bottom:1px solid var(--hairline); }
+.setting-row:last-child{ border-bottom:none; }
+.setting-row .setting-text{ flex:1; min-width:0; }
+.setting-row .setting-text b{ display:block; font-size:.99rem; }
+.setting-row .setting-text span{ font-size:.87rem; color:var(--ink-light); }
+.danger-zone{ border:1px solid var(--danger-border); background:var(--danger-tint); border-radius:16px; padding:16px 18px; margin-top:14px; }
+.danger-zone h3{ color:var(--red); margin-top:0; }
+input[type="text"].confirm-input{ letter-spacing:.1em; text-transform:uppercase; }
+
+@media (max-width:560px){
+  body{ padding:68px 10px 48px; font-size:16px; }
+  .panel{ padding:16px; border-radius:18px; }
+  h1{ font-size:1.55rem; }
+  .score-big{ font-size:2.4rem; }
+  .avatar-pick .avatar-img{ width:44px; height:44px; }
+  .room-code{ font-size:1.6rem; }
+  .ob-card{ padding:24px 18px 20px; }
+  .ob-hero img{ width:44px; height:44px; }
+  .game-tiles{ grid-template-columns:1fr; }
+  .car-stage{ height:196px; }
+  .car-card{ width:112px; margin-left:-56px; }
+  .car-card img{ width:72px; height:72px; }
+  .chat-box{ height:170px; }
+  .leaderboard{ font-size:.9rem; }
+}
+
+/* ── Shared shell (v2.1.0): minimal top bar + collapsible left sidebar ──
+   Paul's bible.com-inspired rework: the top bar is almost abandoned —
+   logo top-left, account top-right — and navigation lives in a left
+   sidebar that can be hidden or shown. The sidebar state
+   (sb-expanded / sb-hidden; sb-mini retired in v2.5.6) is set on <html> by each page's
+   pre-paint bootstrap, so the first frame already has the final layout;
+   the content margin glides when the state changes. Under 900px the
+   sidebar is an overlay drawer (body.sb-drawer-open).
+   v2.2.2 (Paul: "I like the bible.com implementation of top bar and
+   collapsible nav bar. that it runs whole way through the top"): the
+   bar is now FIXED across the FULL viewport width at the very top,
+   above the sidebar in z-order (bar 70 > sidebar 60; profile panel 80);
+   the sidebar starts BELOW the bar (top:54px) and slides/collapses in
+   the space under it. The body's top padding (72px; 68px on small
+   screens) reserves exactly the bar's 54px + the old 18px/14px gap,
+   so content sits where it always did — nothing snaps. Anchored
+   panels get a scroll margin so #friends / #edit land below the bar.
+   The sidebar's own « / Hide buttons are gone (Paul) — the top-bar
+   menu button shows / hides it on its own (the mini state it used
+   to cycle through was retired in v2.5.6).
+   v2.2.6: the sidebar head (logo + wordmark) is gone as well — with
+   the sidebar open it duplicated the top bar's mark right beside it
+   (Paul: "Yes, declutter the sidebar head"). The nav now starts at
+   the top of the sidebar, under its existing 14px top padding — the
+   sidebar's outer box never changes size, so nothing shifts.
+   v2.5.3 (Paul: "maybe the sidebar on the left can follow the popup
+   of the right pill"): the sidebar is a FLOATING CARD now, mirroring
+   the profile panel's popup (.pp-panel: top:62px, inset 12px,
+   rounded, shadowed) on the left — position:fixed at top:62px /
+   left:12px / bottom:12px, border-radius:20px, the pill surface
+   (--pill-bg + blur + border + --pill-shadow). It OVERLAYS the
+   content at every width: the old --sbw push-aside maths is gone,
+   the content column is centred on the full viewport width in every
+   sidebar state, and opening / hiding the panel never moves the
+   content by a pixel (no-snapping). The ≤899px drawer is the same
+   floating card (same insets + radius), not a flush slab.
+   v2.5.6 (Paul: "make the top left pill's popup box appear the same
+   way as the top right pill ... and no need for the mini version of
+   the top left pill's popup, just show or hide"): TWO changes. The
+   panel now APPEARS the way the profile panel does — it materialises
+   in place with the panel's own fade + slight rise/settle
+   (translateY(-6px) scale(.985) → none, .22s ease, transform-origin
+   at its anchor corner: top left here, top right for .pp-panel),
+   instead of sliding in from the screen edge. And the mini state is
+   ABOLISHED: the hamburger is a plain show/hide toggle (html classes
+   sb-expanded / sb-hidden only); a stored "mini" from before loads
+   as shown and is re-persisted as "expanded" (see app-common.js). */
+/* (The --sbw variables retired in v2.5.3: nothing reserves space for
+   the sidebar any more. The html state classes below — sb-expanded /
+   sb-hidden (sb-mini retired in v2.5.6), still set pre-paint by each
+   page's bootstrap — now drive only the floating panel's visibility.) */
+.panel[id]{ scroll-margin-top:70px; }
+/* ── Floating pill top bar (v2.5.0 — Paul, 16 Dec 2026: "make the
+   whole top left (hamburger button and 13 pages project text) into
+   a pill shape, and making the inbetween parts transparent so it
+   looks clean" — approved as: float BOTH sides as pills) ──
+   The bar itself is now just a fixed, transparent 54px ZONE: no
+   background, no bottom border, no blur, and pointer-events:none so
+   the gaps between the pills are truly open (the page and its dot
+   background show through, and clicks pass through the gaps). The
+   surface the bar used to carry — translucent fill, blur, border
+   colour — moved ONTO the pills: the left cluster (menu + mark) is
+   one pill (.tb-pill-left), and on the right the Return to Session
+   pill, the profile chip and the Sign in pill each float as their
+   own pill with the same treatment (the Sign in pill keeps its
+   accent fill — its identity — and gains the shared pill shadow).
+   The reserved zone is UNCHANGED: still 54px tall, same horizontal
+   padding, the sidebar still hangs below it, body top padding is
+   untouched — nothing on any page moves by a pixel (no-snapping
+   rule). Pill surface routes through --pill-bg / --pill-shadow,
+   defined in both themes above. SHELL-SPEC.md carries the spec. */
+.topbar{ position:fixed; top:0; left:0; right:0; z-index:70; display:flex; align-items:center; gap:12px;
+  height:54px; padding:0 12px; margin:0; background:transparent;
+  pointer-events:none; }
+/* v2.5.9 (Paul: "make the padding here more appealing and even",
+   then "let's do it sitewide for these elements"): ONE spacing
+   system for the whole shell family, on a 4 / 8 / 12 / 16 scale —
+   panel padding identical on all sides, item rows on the same
+   rhythm, and every pill's two end spaces balanced as a matched
+   pair. The bar's own padding is 12px so the pills' outer edges
+   align with the floating panels' 12px screen insets (sidebar
+   left:12px, profile panel right:12px). SHELL-SPEC.md carries the
+   table; check-shell-contract.js pins every value.
+   The left pill's end spaces are a matched pair at 13px: the
+   hamburger disc sits 1px border + 12px padding from the pill's
+   left edge, and the wordmark sits the mark's 10px right padding
+   (pinned by the v2.5.5 highlight containment — it does not move)
+   + 2px + 1px border from the right edge. (Before v2.5.9 the pair
+   was 5px against 23px — the disc nearly touched the edge while
+   the wordmark floated in space.) Vertical padding is untouched:
+   the pill is still 50px tall. */
+.tb-pill-left{ flex:none; display:flex; align-items:center; gap:4px;
+  padding:3px 2px 3px 12px; border-radius:999px; background:var(--pill-bg);
+  border:1px solid var(--border); backdrop-filter:blur(6px); box-shadow:var(--pill-shadow);
+  pointer-events:auto; }
+/* v2.5.7 (audit D1): the menu button's surface is declared HERE, on
+   the shell part itself — it used to be painted only by the global
+   `button` rule below, which is exactly how it drifted from Origin's
+   explicit values. These are the values the cascade already resolved
+   to (background var(--field-bg): #FFFFFF / #1B2A3A; border
+   var(--border-strong): #C9D6E4 / #354B63), now explicit so the
+   shell contract test can pin them and no global rule can quietly
+   repaint a shell part again. The global rule's :hover still
+   applies on top, as before. */
+.tb-menu{ flex:none; width:40px; height:40px; padding:0; border-radius:50%; font-size:1.05rem;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--field-bg); border:1px solid var(--border-strong); }
+/* v2.5.5: padding-left 4px → 12px so the mark's :hover highlight (its
+   background, clipped to the 999px radius) fully contains the logo.
+   The mark is 44px tall, so the cap radius is 22px; the 36px-tall
+   logo's left corners sit ±18px from centre, where the cap's boundary
+   is inset 22 − √(22² − 18²) ≈ 9.35px — at 4px the corners poked
+   ≈5.4px past the highlight. 12px clears the curve by ≈2.6px.
+   Height unchanged (mark 44px, pill 50px); mirrored on Origin as
+   v2.8.13 with the same values — see SHELL-SPEC.md. */
+.tb-mark{ display:flex; align-items:center; gap:9px; text-decoration:none; color:var(--ink);
+  font-size:1.02rem; padding:4px 10px 4px 12px; border-radius:999px; }
+.tb-mark:hover{ background:var(--inset-2); }
+.tb-logo{ height:36px; width:auto; display:block; }
+.tb-word b{ color:var(--accent); }
+.tb-signin{ margin-left:auto; text-decoration:none; color:#fff; background:var(--accent);
+  font-weight:600; font-size:.93rem; padding:8px 16px; border-radius:999px;
+  /* v2.5.0: a floating pill in its own right — the accent fill is
+     its identity, so it takes the shared pill shadow (no surface
+     fill / blur of its own) and re-enables pointer events inside
+     the bar's click-through gaps. */
+  box-shadow:var(--pill-shadow); pointer-events:auto; }
+.tb-signin:hover{ background:var(--accent-hover); }
+.tb-chip{ margin-left:auto; display:flex; align-items:center; gap:8px; text-decoration:none;
+  color:var(--ink); font-weight:600; font-size:.93rem; padding:4px 10px;
+  border:1px solid var(--border); border-radius:999px; background:var(--pill-bg);
+  backdrop-filter:blur(6px); box-shadow:var(--pill-shadow); pointer-events:auto;
+  /* Fixed slot from first paint (v2.0.4, no-snapping rule): the chip is
+     rendered at its final size immediately — from the cached profile if
+     Firebase hasn't answered yet — and its contents crossfade in. */
+  min-width:132px; min-height:40px; box-sizing:border-box; }
+.tb-chip span{ transition:opacity .3s ease; }
+.tb-chip:hover{ border-color:var(--accent); background:var(--inset-2); }
+.tb-chip .avatar-img{ width:30px; height:30px; vertical-align:middle; }
+.sidebar{ position:fixed; top:62px; left:12px; bottom:12px; width:280px; z-index:60;
+  background:var(--pill-bg); border:1px solid var(--border); border-radius:20px;
+  backdrop-filter:blur(6px); box-shadow:var(--pill-shadow);
+  display:flex; flex-direction:column; padding:16px;
+  /* Appearance (v2.5.6): the panel materialises the way the profile
+     panel (.pp-panel) does — closed is opacity 0, lifted 6px and
+     scaled .985 toward its anchor corner (transform-origin: top
+     left; the profile panel's is top right), visibility dropped
+     only after the .22s fade so the hidden nav can never take
+     keyboard focus. The open states below flip it with the same
+     .22s ease. No edge slide, no width glide (the mini state is
+     gone). Content is never involved — the panel floats.
+     v2.5.9 spacing: the padding is 16px on ALL FOUR sides (it was
+     14/10/12 — visibly uneven in Paul's screenshot). 16 is the top
+     step of the shell's 4/8/12/16 scale and, with the items'
+     12px horizontal padding, puts every label 28px from the
+     card's edge — the same text inset as the profile panel's
+     action rows (16 + 12), so the two popups share one rhythm.
+     Items: padding 8px 12px (was 9px 10px), icon-to-text gap
+     12px (was 11px); the badge's right inset inside an item is
+     the same 12px as the icon's left inset.
+     v2.5.11 (Paul, 17 Dec 2026, 11:14 AM): width 236px → 280px.
+     Paul chose to widen BOTH popups to Origin's old width so no
+     label truncates: at 236px a label had 144px and "13 Pages
+     Showdown" ellipsised; at 280px it has 188px and fits (see
+     CHANGELOG v2.5.11 for the fit arithmetic). The ≤899px drawer
+     cap below follows: min(280px, calc(100vw - 24px)). */
+  opacity:0; transform:translateY(-6px) scale(.985); transform-origin:top left;
+  visibility:hidden; pointer-events:none;
+  transition:opacity .22s ease, transform .22s ease, visibility 0s linear .22s; }
+@media (prefers-reduced-motion: reduce){ .sidebar{ transition:none; } }
+/* v2.5.15: while the shell re-syncs a stale painted sidebar state
+   on pageshow (rrgResyncSidebarOnShow in app-common.js), the
+   correction must not ANIMATE — the panel was never "opened" by
+   the user on this page; it is being set right, so it appears in
+   its corrected state outright. The class lives on <html> only
+   for the duration of that one re-application. */
+html.sb-resync .sidebar{ transition:none !important; }
+.sb-nav{ display:flex; flex-direction:column; gap:4px; }
+.sb-item{ display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink-mid);
+  font-weight:600; font-size:.96rem; padding:8px 12px; border-radius:12px; white-space:nowrap; }
+.sb-item:hover{ background:var(--inset-2); color:var(--ink); }
+.sb-item.active{ background:var(--accent); color:#fff; }
+.sb-icon{ flex:none; width:24px; text-align:center; font-size:1.08rem; }
+.sb-label{ overflow:hidden; text-overflow:ellipsis; }
+/* v2.5.14: there are NO .sb-backdrop rules any more — the element
+   and the page dim behind the menu card are deleted at every width
+   (Paul, 17 Dec 2026, 2:41 PM AEDT: "the grey tint that encompasses
+   the page once that top left pill is selected"). Origin deleted
+   its backdrop in its v2.8.20; the hub's ≤899px dim was the last
+   one in the Project. Closing the drawer by tapping elsewhere is
+   the shell's observing pointerdown handler now (app-common.js),
+   which never swallows the tap. */
+@media (min-width:900px){
+  html.sb-expanded .sidebar{ transform:none; opacity:1; visibility:visible;
+    pointer-events:auto; transition:opacity .22s ease, transform .22s ease, visibility 0s; }
+  /* v2.5.3: the content column centres on the FULL viewport width in
+     every sidebar state — no --sbw offset, and no transition on the
+     body: the floating panel opens and hides over the content
+     without the content ever moving. */
+  body{ max-width:min(var(--cw), calc(100vw - 32px)); }
+}
+@media (max-width:899px){
+  /* The drawer is the same floating card (v2.5.3): same top/left/
+     bottom insets and radius — only its width is capped so the card
+     plus its 12px insets always fit a narrow screen. */
+  .sidebar{ width:min(280px, calc(100vw - 24px)); }
+  body.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:visible; pointer-events:auto;
+    transition:opacity .22s ease, transform .22s ease, visibility 0s; }
+}
+body.in-round .sidebar{ display:none !important; }
+.roundbar{ display:none; align-items:center; gap:12px; height:54px; padding:0 14px;
+  position:fixed; top:0; left:0; right:0; z-index:70; margin:0;
+  background:var(--surface); border-bottom:1px solid var(--border); }
+.roundbar .round-label{ flex:1; font-weight:600; font-size:.97rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.roundbar .round-exit{ flex:none; width:38px; height:38px; padding:0; border-radius:50%; font-size:1rem; }
+body.in-round .topbar{ display:none !important; }
+body.in-round .roundbar{ display:flex; }
+@media (max-width:560px){
+  .topbar{ padding:0 12px; gap:8px; }
+  .tb-word{ display:none; } /* the logo mark alone carries the brand on small screens */
+  /* v2.5.13: the ≤560px bottom tab bar (Home / Read / Play) is gone
+     entirely — Paul: "remove the Home Read Play bar at the bottom
+     globally" (17 Dec 2026) — and with it the body padding-bottom:92px
+     that existed only to clear it; the base 64px bottom padding now
+     applies at this width like every other. */
+}
+
+/* ── 13 Pages Project background (shared pattern, adopted v2.1.0;
+   wave motion + scroll stability v2.1.1) ──
+   The animated halftone dot wave first built for the reading page
+   (13pages-test v2.7.6): a fixed canvas behind everything paints a
+   very light, slow dot-wave so the place feels alive. Fixed position
+   + negative z-index: it can never shift layout, and it fades in
+   gently rather than popping. v2.1.1: the layer is sized to the
+   LARGE viewport (100lvh) and GPU-promoted, so a mobile URL bar
+   showing/hiding while scrolling can no longer resize it — that
+   resize was the twitch Paul saw on his Fold8. v2.2.2: the parallax
+   is a DRAWN offset inside the pattern (see initProjectBackground) —
+   this layer itself still never moves, resizes or scrolls. */
+#projBg{ position:fixed; inset:0; width:100%; height:100%; height:100lvh; display:block; z-index:-1;
+  pointer-events:none; transform:translateZ(0); will-change:transform; opacity:0; transition:opacity 1.6s ease; }
+#projBg.proj-bg-on{ opacity:1; }
+@media (prefers-reduced-motion: reduce){ #projBg{ transition:none; } }
+
+/* ── Return to Session pill (v2.2.0, item 4) ──
+   Paul's exact styling: an orange-outlined pill in the top bar while a
+   Showdown session is waiting on another page. The slot is always in
+   the bar's flex row (fixed height, right-anchored chip), so the pill
+   fading in never moves anything. */
+.tb-session-slot{ display:flex; align-items:center; min-height:34px; }
+.tb-session{ border:1.5px solid #E8590C; color:#E8590C; background:var(--pill-bg);
+  backdrop-filter:blur(6px); box-shadow:var(--pill-shadow); pointer-events:auto;
+  text-decoration:none; font-weight:700; font-size:.88rem; white-space:nowrap;
+  padding:8px 16px; border-radius:999px; animation:sessionIn .3s ease both; }
+.tb-session:hover{ background:rgba(232,89,12,.08); }
+@keyframes sessionIn{ from{ opacity:0; } to{ opacity:1; } }
+@media (max-width:560px){ .tb-session{ font-size:.8rem; padding:4px 12px; } }
+
+/* ── Profile panel (v2.2.0, items 11+12) ──
+   The chip at top right expands into this overlay panel — a tight
+   version of Settings (profile, tracker switches, account), anchored
+   under the chip. Overlay positioning: the page layout never moves.
+   Opens with a quick fade + slight rise (~220ms).
+   v2.5.9 spacing: the panel's 16px padding was already even and
+   now heads the shell's spacing scale; inside it, everything
+   steps by 12s and 8s — head gap 12 (was 11), head margin and
+   section rhythm 12/12 (section padding-top was 10), section
+   title margin 8 (was 7), action rows 8px 12px with 8px tops
+   (were 9px 12px / 6px), music row gap 12 (was 9). */
+.pp-panel{ position:fixed; top:62px; right:12px; z-index:80; width:min(332px, calc(100vw - 24px));
+  background:var(--surface); border:1px solid var(--border); border-radius:18px;
+  box-shadow:0 22px 48px rgba(16,42,80,.20); padding:16px;
+  opacity:0; transform:translateY(-6px) scale(.985); transform-origin:top right;
+  pointer-events:none; visibility:hidden;
+  transition:opacity .22s ease, transform .22s ease, visibility 0s linear .22s; }
+.pp-panel.pp-open{ opacity:1; transform:none; pointer-events:auto; visibility:visible;
+  transition:opacity .22s ease, transform .22s ease, visibility 0s; }
+@media (prefers-reduced-motion: reduce){ .pp-panel{ transition:none; } }
+.pp-head{ display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.pp-head .avatar-img{ width:46px; height:46px; }
+.pp-head-main{ flex:1; min-width:0; }
+.pp-head-main b{ font-size:1.05rem; }
+.pp-section{ border-top:1px solid var(--hairline); padding-top:12px; margin-top:12px; }
+.pp-section-title{ font-size:.76rem; font-weight:700; text-transform:uppercase;
+  letter-spacing:.07em; color:var(--ink-light); margin-bottom:8px; }
+.pp-switch{ display:flex; padding:4px 0; font-size:.95rem; }
+/* v2.5.19: line-height is EXPLICIT on .pp-action. The class is
+   rendered by both <button> and <a> (Edit profile is a button on
+   the hub, a link on Origin; the Account rows mix the two on both
+   sides), and the two elements did not agree: a button takes the
+   UA line-height `normal` (Lexend → a 19px line box at .95rem →
+   a 37px row), a link inherits the panel's 1.55 (→ 23.56px →
+   41.56px). 1.25 × 15.2px (.95rem) = the same 19px line box the
+   button already rendered, so button rows are pixel-identical
+   and link rows join them at 37px — the row height is now the
+   class's own, independent of the element wearing it. (The
+   rendered-geometry gate's first catch, 17 Dec 2026; Origin's
+   half is its v2.8.23, same value.) */
+.pp-action{ display:block; width:100%; text-align:left; margin-top:8px;
+  background:var(--inset-2); border:1px solid var(--border); border-radius:12px;
+  padding:8px 12px; font-size:.95rem; font-weight:600; color:var(--ink);
+  line-height:1.25;
+  text-decoration:none; cursor:pointer; font-family:inherit; }
+.pp-action:hover{ border-color:var(--accent); background:var(--inset); color:var(--ink); }
+.pp-action.pp-danger{ color:var(--red); }
+.pp-music-row{ display:flex; align-items:center; gap:12px; font-size:.95rem; }
+.pp-music-row .track-sub{ flex:1; }
+
+/* ── Theme control (v2.3.0) ──
+   The one segmented Light / Dark / Auto control, shared by the
+   Settings page and the profile panel's mini settings. Its .on
+   state is driven from the tp_theme preference by the theme engine
+   in app-common.js (themeSyncControls) — the markup is identical in
+   both homes, so the two can never drift apart. */
+.theme-seg{ display:inline-flex; gap:4px; background:var(--inset); border:1px solid var(--border);
+  border-radius:999px; padding:4px; }
+.theme-seg-btn{ border:1px solid transparent; background:transparent; color:var(--ink-mid);
+  padding:8px 16px; font-size:.92rem; }
+.theme-seg-btn.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+[data-theme="dark"] .theme-seg-btn.on{ color:#0D141B; }
+.pp-theme .theme-seg{ display:flex; }
+.pp-theme .theme-seg-btn{ flex:1; padding:8px 0; }
+
+/* ── Showdown invites (v2.2.0, item 7) ── */
+.invite-card{ display:flex; align-items:center; gap:12px; background:var(--accent-tint);
+  border:1px solid var(--accent-border); border-radius:14px; padding:12px 14px; margin-bottom:10px; }
+.invite-card .invite-main{ flex:1; min-width:0; font-size:.97rem; }
+.invite-list{ display:flex; flex-direction:column; gap:2px; margin-top:8px; }
+.invite-row{ display:flex; align-items:center; gap:10px; padding:7px 6px; border-radius:10px; cursor:pointer; }
+.invite-row:hover{ background:var(--inset-2); }
+.invite-row input[type="checkbox"]{ width:19px; height:19px; accent-color:var(--accent); cursor:pointer; }
+.invite-row .avatar-img{ width:34px; height:34px; }
+.invite-row .friend-main b{ font-size:.98rem; }
+
+/* Minimal music chrome (v2.2.0, item 14): one quiet mute button. */
+.mute-btn{ flex:none; display:inline-flex; align-items:center; justify-content:center;
+  gap:6px; font-size:.92rem; padding:7px 13px; }
+
+/* ── Button tap highlight (v2.2.0, item 16) ──
+   Paul: pressed buttons "light up blue briefly" beyond their graphic
+   on mobile. That flash is the browser's tap highlight — an overlay
+   painted over the element's whole box (and it reads as spilling past
+   pill graphics). It is switched off for the project's interactive
+   elements, :active feedback is confined to each element's own box,
+   and keyboard focus keeps a visible ring drawn INSIDE the bounds
+   (negative outline offset) so nothing ever paints outside a button.
+   No global * reset — form fields keep their own focus treatment. */
+button, a, select, input, textarea, label,
+.sb-item, .game-tile, .car-card, .avatar-pick, .track-row, .invite-row, .kebab{
+  -webkit-tap-highlight-color: transparent; }
+button, a{ touch-action:manipulation; }
+button:active, .sb-item:active, .game-tile:active, .avatar-pick:active,
+.tb-chip:active, .tb-session:active{ box-shadow:none; }
+button:focus-visible, a:focus-visible{
+  outline:2px solid var(--accent); outline-offset:-2px; }
+
+/* ── Smooth loading (v2.0.4 — Paul's standing no-snapping rule) ──
+   Pages paint from the locally cached profile in their final layout and
+   refresh silently; anything that genuinely has to wait crossfades. */
+.avatar-img{ aspect-ratio:1 / 1; }
+#homeMain{ transition:opacity .35s ease; }
+#homeMain.boot-fade{ opacity:0; }
+#homeMain.boot-fade.shown{ opacity:1; }
+html.rrg-booted #homeLoading{ display:none; }
+html.rrg-booted #homeMain.hidden{ display:block !important; }
+/* Skeleton friend rows: exactly the final row height (56px), so the real
+   rows replace them with no height change — only an opacity crossfade. */
+.skel-row{ height:56px; border-bottom:1px solid var(--hairline); display:flex; align-items:center; gap:11px; padding:9px 4px; box-sizing:border-box; }
+.skel-dot{ flex:none; width:42px; height:42px; border-radius:50%; background:var(--inset); animation:skelPulse 1.15s ease-in-out infinite; }
+.skel-line{ height:12px; border-radius:6px; background:var(--inset); animation:skelPulse 1.15s ease-in-out infinite; }
+@keyframes skelPulse{ 0%,100%{ opacity:.5; } 50%{ opacity:1; } }
+.fade-swap{ transition:opacity .3s ease; }
+/* Username availability note (Edit profile, v2.0.4). */
+.avail-note{ font-size:.9rem; min-height:1.15em; margin-top:4px; }
+.avail-note.ok{ color:var(--green, #1E9E6A); }
+.avail-note.taken{ color:var(--red); }
+
+/* ── Direct messages (v2.4.0 — Paul: friends-only DMs in a Messages
+   tab in the navigation, Discord-style) ──
+   The sidebar badge is a fixed-size pill (min-width + centred text),
+   so a count arriving never widens the nav item; at zero it is
+   hidden, and the item's box doesn't change either way (the pill is
+   the last flex child with a reserved slot via margin-left:auto —
+   hiding it leaves the label exactly where it was). (v2.5.6: the
+   mini sidebar's badge-on-the-icon-corner variant went away with
+   the mini state itself — this in-item pill is the only form.) */
+.sb-badge{ margin-left:auto; flex:none; min-width:22px; height:22px; padding:0 6px;
+  border-radius:999px; background:var(--red); color:#fff; font-size:.76rem; font-weight:700;
+  display:inline-flex; align-items:center; justify-content:center; line-height:1; }
+.sb-badge[hidden]{ display:none; }
+/* The Messages page is the one wide page: two panes need the room.
+   --cw caps the centred column, so widening is one class. */
+body.wide{ max-width:1060px; --cw:1060px; }
+.dm-layout{ display:flex; background:var(--panel); border:1px solid var(--border);
+  border-radius:20px; box-shadow:var(--shadow); overflow:hidden;
+  height:min(660px, calc(100dvh - 168px)); min-height:440px; }
+.dm-list-pane{ flex:none; width:300px; border-right:1px solid var(--border);
+  display:flex; flex-direction:column; background:var(--paper-2); min-height:0; }
+.dm-list-head{ flex:none; font-size:.76rem; font-weight:700; text-transform:uppercase;
+  letter-spacing:.07em; color:var(--ink-light); padding:14px 16px 6px; }
+.dm-scroll{ overflow-y:auto; min-height:0; padding-bottom:10px; }
+.dm-row{ display:flex; align-items:center; gap:11px; width:100%; text-align:left;
+  background:none; border:none; border-bottom:1px solid var(--hairline);
+  padding:10px 14px; min-height:64px; cursor:pointer; font:inherit; color:inherit; }
+.dm-row:hover{ background:var(--inset-2); }
+.dm-row.on{ background:var(--accent-tint); }
+.dm-row .avatar-img{ width:42px; height:42px; flex:none; }
+.dm-row-main{ flex:1; min-width:0; }
+.dm-row-top{ display:flex; align-items:baseline; gap:8px; }
+.dm-row-name{ font-weight:600; font-size:.98rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dm-row-time{ margin-left:auto; flex:none; font-size:.74rem; color:var(--ink-light); }
+.dm-row-preview{ font-size:.86rem; color:var(--ink-light); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dm-row.unread .dm-row-name{ color:var(--ink); }
+.dm-row.unread .dm-row-preview{ color:var(--ink); font-weight:600; }
+.dm-unread-pill{ flex:none; min-width:21px; height:21px; padding:0 6px; border-radius:999px;
+  background:var(--red); color:#fff; font-size:.72rem; font-weight:700;
+  display:inline-flex; align-items:center; justify-content:center; }
+.dm-empty-note{ padding:8px 16px 12px; font-size:.9rem; color:var(--ink-light); }
+.skel-row.dm-skel{ height:64px; border-bottom:1px solid var(--hairline); }
+.dm-thread-pane{ flex:1; min-width:0; display:flex; flex-direction:column; min-height:0; }
+.dm-thread-empty{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:8px; text-align:center; padding:24px; color:var(--ink-light); }
+.dm-thread-empty .big{ font-size:2.2rem; }
+.dm-thread{ flex:1; display:flex; flex-direction:column; min-height:0; }
+.dm-thread-head{ flex:none; display:flex; align-items:center; gap:11px;
+  padding:10px 16px; border-bottom:1px solid var(--border); background:var(--surface); }
+.dm-thread-head .avatar-img{ width:38px; height:38px; }
+.dm-thread-head-main{ flex:1; min-width:0; }
+.dm-thread-name{ font-weight:700; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dm-thread-sub{ font-size:.8rem; color:var(--ink-light); }
+.dm-back{ display:none; flex:none; width:38px; height:38px; padding:0; border-radius:50%;
+  align-items:center; justify-content:center; font-size:1.05rem; }
+.dm-messages{ flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:8px; min-height:0; }
+.dm-msg{ max-width:74%; padding:8px 13px; border-radius:17px; font-size:.96rem; line-height:1.45;
+  overflow-wrap:break-word; }
+.dm-msg .dm-msg-time{ display:block; font-size:.7rem; margin-top:3px; opacity:.75; }
+.dm-msg.mine{ align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:5px; }
+.dm-msg.theirs{ align-self:flex-start; background:var(--inset); color:var(--ink); border-bottom-left-radius:5px; }
+.dm-day{ align-self:center; font-size:.74rem; font-weight:600; color:var(--ink-light);
+  background:var(--inset-2); border:1px solid var(--hairline); padding:2px 11px; border-radius:999px; margin:6px 0 2px; }
+.dm-composer{ flex:none; display:flex; gap:9px; padding:12px 14px; border-top:1px solid var(--border);
+  background:var(--surface); }
+.dm-composer input{ flex:1; min-width:0; }
+.dm-note{ flex:none; padding:0 16px 10px; margin:0; background:var(--surface); }
+.dm-readonly{ flex:none; margin:0; padding:12px 16px; border-top:1px solid var(--border);
+  background:var(--accent-tint); font-size:.92rem; }
+@media (max-width:700px){
+  .dm-layout{ height:calc(100dvh - 150px); min-height:400px; }
+  .dm-list-pane{ width:100%; border-right:none; }
+  .dm-thread-pane{ display:none; }
+  .dm-layout.show-thread .dm-list-pane{ display:none; }
+  .dm-layout.show-thread .dm-thread-pane{ display:flex; }
+  .dm-back{ display:inline-flex; }
+}

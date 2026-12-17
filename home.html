@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>13 Pages Project — Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+<script>
+// ── Pre-paint theme (v2.3.0, Paul's no-snapping rule) ──
+// The Project theme preference (localStorage tp_theme:
+// light | dark | auto — shared with 13 Pages Origin on this
+// origin) is resolved and put on <html> before first paint, so a
+// dark-theme player never sees a flash of light. This snippet is
+// identical in every hub page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_theme");
+    if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
+    var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint boot data (v2.0.4, Paul's no-snapping rule) ──
+// Reads the locally cached account / guest profile before first paint
+// so the page can render in its final layout immediately and refresh
+// silently from Firebase — no loading swap, no layout shift.
+(function(){
+  window.__rrgBoot = { account: null, guest: false };
+  try {
+    var raw = window.localStorage.getItem("rrgAccountCache");
+    if (raw){
+      var c = JSON.parse(raw);
+      if (c && c.profile && (c.profile.username || c.profile.displayName)) window.__rrgBoot.account = c;
+    }
+    var gRaw = window.localStorage.getItem("rrgGuestProfile");
+    if (gRaw){
+      var g = JSON.parse(gRaw);
+      var avatars = { eagle: 1, tiger: 1, lion: 1, chick: 1, sheep: 1 };
+      if (g && g.name && avatars[g.avatarId]) window.__rrgBoot.guest = true;
+    }
+    if (window.__rrgBoot.account || window.__rrgBoot.guest){
+      document.documentElement.classList.add("rrg-booted");
+    }
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint sidebar state (v2.1.0, Paul's no-snapping rule) ──
+// The remembered sidebar state (expanded / hidden — the mini state
+// was retired in v2.5.6; a stored "mini" loads as expanded) is put
+// on <html> before first paint, so the layout — content margin
+// included — is final from the first frame and never snaps.
+(function(){
+  try {
+    var v = window.localStorage.getItem("rrgSidebar");
+    if (v !== "hidden") v = "expanded";
+    document.documentElement.classList.add("sb-" + v);
+  } catch(e){ document.documentElement.classList.add("sb-expanded"); }
+})();
+</script>
+</head>
+<body>
+<canvas id="projBg" aria-hidden="true"></canvas>
+<div id="topbar"></div>
+<div id="sidebar"></div>
+<!-- v2.5.17 (Paul: "Add the hero logo to Home, with "Home" under
+     it"): Home was the only page in the family without the hero
+     band — the sign-in page carries the bare lockup (v2.2.6),
+     game.html the lockup with "Showdown" under it (v2.2.9), Origin
+     its own with "Origin" (its v2.8.7). The band below is
+     game.html's exact arrangement — the same shared .logo-band
+     .with-word rules from app.css, no home-only copy — and the
+     tagline survives verbatim as the slim line under it. The band
+     height is locked (188px / 156px small) and the img carries its
+     dimensions + aspect-ratio, so the space is reserved before the
+     logo loads and nothing shifts. -->
+<div class="logo-band with-word"><img src="assets/logo-full.png" alt="13 Pages — Alpha and Omega over an open book" width="1323" height="983"><span class="logo-band-word">Home</span></div>
+<p class="home-tagline">Your profile, friends, and every part of your 13PP in one place.</p>
+
+<p class="note" id="homeLoading" style="text-align:center;">Loading your homepage…</p>
+
+<div id="homeMain" class="hidden">
+  <div class="panel" id="gamesPanel">
+    <h2>🧭 The 13 Pages Project</h2>
+    <div class="game-tiles">
+      <a class="game-tile" href="origin.html">
+        <div class="tile-visual"><img src="assets/logo-icon.png" alt=""></div>
+        <div class="tile-title">13 Pages Origin</div>
+        <div class="tile-sub">The main part of the Project: read Revelation and hide the words as you learn them.</div>
+        <div class="tile-cta"><span>📖 Open 13 Pages Origin</span></div>
+      </a>
+      <a class="game-tile" href="showdown.html">
+        <div class="tile-visual"><img class="tile-avatar" src="avatars/lion.png" alt=""></div>
+        <div class="tile-title">13 Pages Showdown</div>
+        <div class="tile-sub">Recite verses from memory — solo or in multiplayer matches with friends, up to 10 players.</div>
+        <div class="tile-cta"><span>🎮 Play</span></div>
+      </a>
+    </div>
+  </div>
+
+  <div class="panel" id="profilePanel">
+    <h2>👤 Your profile</h2>
+    <div id="profileView">
+      <div class="profile-card">
+        <span id="profileAvatar"></span>
+        <div class="profile-main">
+          <div class="profile-name" id="profileName">Player</div>
+          <span class="desc-line" id="profileDesc" style="white-space:normal;"></span>
+          <div class="counters-line" id="profileCounters"></div>
+          <p id="profileCodeWrap" style="margin-top:8px;">Your friend code: <span class="friend-code" id="profileCode">------</span>
+            <button type="button" class="small" id="copyCodeBtn">📋 Copy</button></p>
+          <p class="note hidden" id="profileGuestNote">You're playing as a guest — this profile lives on this device only.</p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="editProfileBtn">✏️ Edit profile</button>
+        <button id="signOutBtn" class="hidden">🚪 Sign out</button>
+        <button id="guestLeaveBtn" class="hidden">Leave guest mode</button>
+        <a href="settings.html"><button type="button">⚙️ Settings</button></a>
+      </div>
+    </div>
+    <div id="profileEditor" class="setup-box hidden">
+      <h2>✏️ Edit profile</h2>
+      <div class="row" style="margin-top:10px;">
+        <div class="field"><label for="edNameInput">Username</label>
+          <input type="text" id="edNameInput" maxlength="20" placeholder="e.g. PaulInzon"></div>
+      </div>
+      <p class="avail-note" id="edNameAvail"></p>
+      <p class="field-error" id="edNameError"></p>
+      <div class="field"><label>Your character</label>
+        <div id="edCarousel"></div>
+      </div>
+      <div class="field" style="margin-top:10px;"><label for="edDescInput">Description</label>
+        <textarea id="edDescInput" class="small-area" placeholder="One short line under your name"></textarea>
+        <div class="counter" id="edDescCount">0 / 100</div>
+      </div>
+      <p class="field-error" id="edDescError"></p>
+      <div class="preview-wrap">
+        <div class="preview-label">This is how friends will see you</div>
+        <div id="edPreview"></div>
+      </div>
+      <div class="btn-row">
+        <button id="edSaveBtn" class="primary">💾 Save profile</button>
+        <button id="edCancelBtn">Cancel</button>
+      </div>
+    </div>
+    <p class="note" id="profileStatus"></p>
+  </div>
+
+  <div class="panel" id="statsPanel">
+    <h2>📊 My stats</h2>
+    <div id="statsMain">
+      <div class="acct-stats" id="statsBox">No games recorded yet.</div>
+      <div id="statsHistoryBox"></div>
+    </div>
+    <p class="note hidden" id="statsGuestNote">🔒 Sign in to save your stats and personal trackers between visits. As a guest, this session's memorised verses are counted below your profile — just for this session.</p>
+  </div>
+
+  <div class="panel hidden" id="invitesPanel">
+    <h2>🎮 Showdown invites</h2>
+    <div id="invitesList"></div>
+    <p class="note" id="invitesStatus"></p>
+  </div>
+
+  <div class="panel" id="friendsPanel">
+    <h2>👥 Friends</h2>
+    <div id="friendsMain">
+      <div class="row">
+        <div class="field"><label for="friendCodeInput">Friend code</label>
+          <input type="text" id="friendCodeInput" maxlength="6" placeholder="ABC234" autocomplete="off" style="text-transform:uppercase; letter-spacing:.12em;"></div>
+        <div class="field"><button id="addFriendBtn">➕ Add friend</button></div>
+      </div>
+      <p class="note" id="friendsStatus"></p>
+      <div id="friendProfileCard" class="hidden" style="margin-top:10px;"></div>
+      <div id="friendsEmpty" class="empty-state hidden">
+        <p>No friends yet — here's your code:</p>
+        <p style="margin:6px 0;"><span class="friend-code" id="emptyStateCode">------</span>
+          <button type="button" class="small" id="emptyCopyBtn">📋 Copy</button></p>
+        <p class="note" style="font-style:normal;">Share your code, or add someone after a match.</p>
+      </div>
+      <div id="friendsGroups">
+        <div class="group-label" id="onlineGroupLabel">Online</div>
+        <div id="friendsOnlineList"></div>
+        <div class="group-label" id="offlineGroupLabel">Offline</div>
+        <div id="friendsOfflineList"></div>
+      </div>
+    </div>
+    <p class="note hidden" id="friendsGuestNote">🔒 Sign in to keep a friends list — guests can't save friends yet. Your name and character still show up properly in every match.</p>
+  </div>
+
+</div>
+
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="app-common.js"></script>
+<script>
+"use strict";
+// ── Homepage hub ──
+// The landing page after sign-in/guest, every visit: profile card (clean
+// view + Edit profile), counters, stats, the friends list built to the
+// research patterns, and the project's parts as big cards. Anyone with no
+// identity yet is sent back to the sign-in page to make one.
+const home = { routed: false, editing: false, carousel: null, menuUid: "", confirmUid: "", viewingUid: "", bootMode: false };
+function setProfileStatus(msg){ $("profileStatus").textContent = msg || ""; }
+function setFriendsStatus(msg){ $("friendsStatus").textContent = msg || ""; }
+function guardRoute(){
+  if (!RRG.ready || home.routed) return true;
+  if (RRG.user && !RRG.profileComplete()){ home.routed = true; markBounce(); rrgGo("index.html"); return false; }
+  if (!RRG.user && !guestComplete()){ home.routed = true; markBounce(); rrgGo("index.html"); return false; }
+  // We have a real identity — the sign-in page may auto-forward again.
+  try { window.sessionStorage.removeItem("rrgNoAutoHome"); } catch(e){}
+  return true;
+}
+// When home.html bounces a visitor to the sign-in page, it leaves this
+// flag so the sign-in page's pre-paint bootstrap doesn't bounce them
+// straight back on a stale cache (loop-breaker, v2.0.4).
+function markBounce(){
+  try { window.sessionStorage.setItem("rrgNoAutoHome", "1"); } catch(e){}
+}
+function renderProfile(){
+  const idn = RRG.identity();
+  if (!idn) return;
+  $("profileAvatar").innerHTML = avatarPresenceHTML(idn, true);
+  $("profileAvatar").querySelector(".avatar-img").style.width = "74px";
+  $("profileAvatar").querySelector(".avatar-img").style.height = "74px";
+  $("profileName").textContent = idn.name || "Player";
+  $("profileDesc").textContent = idn.description || "No description yet — tap Edit profile to add one.";
+  // The owner always sees their own counters here, whatever the privacy
+  // toggle says — the toggle only governs what friends see.
+  if (RRG.user){
+    $("profileCounters").innerHTML = countersText(RRG.stats);
+    $("profileCounters").classList.remove("hidden");
+    $("profileCode").textContent = idn.friendCode || "------";
+    $("profileCodeWrap").classList.remove("hidden");
+    $("profileGuestNote").classList.add("hidden");
+    $("signOutBtn").classList.remove("hidden");
+    $("guestLeaveBtn").classList.add("hidden");
+  } else {
+    $("profileCounters").innerHTML = "📖 " + guestVersesCount() + " verses memorised <span class=\"note\">(this session only)</span>";
+    $("profileCodeWrap").classList.add("hidden");
+    $("profileGuestNote").classList.remove("hidden");
+    $("signOutBtn").classList.add("hidden");
+    $("guestLeaveBtn").classList.remove("hidden");
+  }
+}
+function renderStats(){
+  const signedIn = !!RRG.user || home.bootMode;
+  $("statsMain").classList.toggle("hidden", !signedIn);
+  $("statsGuestNote").classList.toggle("hidden", signedIn);
+  if (!signedIn) return;
+  const box = $("statsBox");
+  const s = RRG.stats;
+  if (!s || !s.gamesPlayed){
+    box.textContent = "No games recorded yet.";
+    $("statsHistoryBox").innerHTML = "";
+    return;
+  }
+  const avg = Math.round((s.totalPctSum || 0) / s.gamesPlayed);
+  box.innerHTML = "<span>🎮 Games: <b>" + s.gamesPlayed + "</b></span>" +
+    "<span>🏆 Wins: <b>" + (s.wins || 0) + "</b></span>" +
+    "<span>⭐ Best: <b>" + (s.bestPct || 0) + "%</b></span>" +
+    "<span>📈 Average: <b>" + avg + "%</b></span>" +
+    "<span>🔤 Words correct: <b>" + (s.totalWordsCorrect || 0) + " / " + (s.totalWords || 0) + "</b></span>";
+  let history = [];
+  if (Array.isArray(s.history)) history = s.history;
+  else if (s.history && typeof s.history === "object") history = Object.keys(s.history).sort().map(function(k){ return s.history[k]; }).reverse();
+  $("statsHistoryBox").innerHTML = history.length ? '<ul class="mp-list">' + history.map(function(h){
+    const when = h.at ? new Date(h.at).toLocaleDateString() : "";
+    const label = h.passage && h.passage.label ? h.passage.label : "";
+    return "<li>" + (h.mode === "multiplayer" ? "👥" : "🎯") + " <b>" + h.pct + "%</b> — " +
+      escapeHTML(label) + " · " + h.correct + "/" + h.total + " words · " + escapeHTML(when) + "</li>";
+  }).join("") + "</ul>" : "";
+}
+function friendRowHTML(fuid){
+  const info = RRG.friendInfo[fuid] || {};
+  const entry = RRG.friends[fuid] || {};
+  const name = info.name || entry.name || "Player";
+  const online = !!(info.presence && info.presence.online === true);
+  if (home.confirmUid === fuid){
+    return '<div class="friend-row"><div class="confirm-box">Remove ' + escapeHTML(name) +
+      "? You'll both disappear from each other's lists." +
+      ' <button type="button" class="small" data-remove-confirm="' + fuid + '">Remove</button>' +
+      ' <button type="button" class="small" data-remove-cancel="1">Cancel</button></div></div>';
+  }
+  let html = '<div class="friend-row" data-friend-row="' + fuid + '">' +
+    avatarPresenceHTML(info, online) +
+    '<div class="friend-main"><b>' + escapeHTML(name) + "</b>" +
+    '<span class="desc-line">' + escapeHTML(info.description || "No description yet") + "</span></div>" +
+    '<button type="button" class="kebab" data-menu="' + fuid + '" aria-label="Friend options">⋯</button>';
+  if (home.menuUid === fuid){
+    html += '<div class="row-menu"><button type="button" data-view-profile="' + fuid + '">👤 View profile</button>' +
+      '<button type="button" data-remove="' + fuid + '">🗑️ Remove friend</button></div>';
+  }
+  return html + "</div>";
+}
+function renderFriends(){
+  const signedIn = !!RRG.user || home.bootMode;
+  $("friendsMain").classList.toggle("hidden", !signedIn);
+  $("friendsGuestNote").classList.toggle("hidden", signedIn);
+  if (!signedIn) return;
+  const ids = Object.keys(RRG.friends || {});
+  $("friendsEmpty").classList.toggle("hidden", ids.length > 0);
+  $("friendsGroups").classList.toggle("hidden", ids.length === 0);
+  if (!ids.length){
+    $("emptyStateCode").textContent = (RRG.profile && RRG.profile.friendCode) || "------";
+    return;
+  }
+  const byName = function(a, b){
+    const na = (RRG.friendInfo[a] && RRG.friendInfo[a].name) || "";
+    const nb = (RRG.friendInfo[b] && RRG.friendInfo[b].name) || "";
+    return na.localeCompare(nb);
+  };
+  const online = ids.filter(function(fuid){
+    const info = RRG.friendInfo[fuid] || {};
+    return info.presence && info.presence.online === true;
+  }).sort(byName);
+  const offline = ids.filter(function(fuid){
+    const info = RRG.friendInfo[fuid] || {};
+    return !(info.presence && info.presence.online === true);
+  }).sort(byName);
+  $("onlineGroupLabel").textContent = "Online · " + online.length;
+  $("offlineGroupLabel").textContent = "Offline · " + offline.length;
+  $("friendsOnlineList").innerHTML = online.length ? online.map(friendRowHTML).join("") : '<p class="note">No friends online right now.</p>';
+  $("friendsOfflineList").innerHTML = offline.length ? offline.map(friendRowHTML).join("") : '<p class="note">Everyone is online 🎉</p>';
+  renderFriendProfileCard();
+}
+function renderFriendProfileCard(){
+  const box = $("friendProfileCard");
+  const fuid = home.viewingUid;
+  if (!fuid || !RRG.friends[fuid]){ box.classList.add("hidden"); box.innerHTML = ""; return; }
+  const info = RRG.friendInfo[fuid] || {};
+  const online = !!(info.presence && info.presence.online === true);
+  // The friend-facing render (v2.2.0): only the two personal-tracker
+  // numbers can appear here, each only if that friend allows it. Game
+  // stats and match history are owner-only and are not even fetched.
+  box.innerHTML = profilePreviewHTML(
+    { name: info.name || "Player", avatarId: info.avatarId, description: info.description || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
+    { trackers: info.trackers, online: online }
+  ) + '<button type="button" class="ob-textbtn" id="friendProfileClose">Close</button>';
+  box.classList.remove("hidden");
+  $("friendProfileClose").addEventListener("click", function(){
+    home.viewingUid = "";
+    renderFriendProfileCard();
+  });
+}
+function revealHome(){
+  // Returning players (booted from cache) are already visible — nothing
+  // to reveal. A genuinely cold first visit fades in, never snaps.
+  $("homeLoading").classList.add("hidden");
+  const main = $("homeMain");
+  if (!main.classList.contains("hidden")) return;
+  if (document.documentElement.classList.contains("rrg-booted")){
+    main.classList.remove("hidden");
+    return;
+  }
+  main.classList.add("boot-fade");
+  main.classList.remove("hidden");
+  void main.offsetWidth;
+  main.classList.add("shown");
+}
+// ── Showdown invites (v2.2.0, item 7) ──
+// Friends invite each other from the Showdown lobby; the invite lands
+// here as a card. Join clears the invite and hands the room code to
+// the game page (sessionStorage), which joins the room on arrival.
+// Dismiss just clears it. A stale invite (room already closed) is
+// cleaned up by the game page's "room not found" path, which sends
+// the player back here.
+function renderInvites(){
+  const codes = Object.keys(RRG.invites || {});
+  const panel = $("invitesPanel");
+  panel.classList.toggle("hidden", !RRG.user || codes.length === 0);
+  if (!RRG.user || !codes.length){ $("invitesList").innerHTML = ""; return; }
+  $("invitesList").innerHTML = codes.map(function(code){
+    const inv = RRG.invites[code] || {};
+    return '<div class="invite-card"><div class="invite-main">🎮 <b>' + escapeHTML(inv.from || "A friend") +
+      '</b> invited you to a 13 Pages Showdown room<br><span class="note">Room code: <span class="friend-code">' +
+      escapeHTML(code) + '</span></span></div>' +
+      '<button type="button" class="primary" data-join-invite="' + escapeHTML(code) + '">Join</button>' +
+      '<button type="button" data-dismiss-invite="' + escapeHTML(code) + '">Dismiss</button></div>';
+  }).join("");
+}
+$("invitesPanel").addEventListener("click", function(ev){
+  const target = ev.target;
+  if (!target || !target.closest) return;
+  const joinBtn = target.closest("[data-join-invite]");
+  if (joinBtn){
+    const code = joinBtn.getAttribute("data-join-invite");
+    if (RRG.user && RRG.db()){
+      try { RRG.db().ref("users/" + RRG.user.uid + "/invites/" + code).remove(); } catch(e){}
+    }
+    try { window.sessionStorage.setItem("rrgJoinInvite", code); } catch(e){}
+    rrgGo("showdown.html");
+    return;
+  }
+  const dismissBtn = target.closest("[data-dismiss-invite]");
+  if (dismissBtn){
+    const code = dismissBtn.getAttribute("data-dismiss-invite");
+    if (RRG.user && RRG.db()){
+      RRG.db().ref("users/" + RRG.user.uid + "/invites/" + code).remove()
+        .then(function(){ $("invitesStatus").textContent = "Invite dismissed."; })
+        .catch(function(){});
+    }
+  }
+});
+// Deep links into the homepage: the sidebar's Friends entry lands on
+// #friends, and the profile panel's Edit profile lands on #edit. Each
+// is honoured once, when the page first renders with an identity.
+function handleHomeHash(){
+  if (home.hashHandled) return;
+  home.hashHandled = true;
+  if (window.location.hash === "#friends"){
+    const panel = $("friendsPanel");
+    if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (window.location.hash === "#edit"){
+    openEditor();
+    try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch(e){}
+  }
+}
+function renderAll(){
+  if (!guardRoute()) return;
+  home.bootMode = false;
+  revealHome();
+  renderProfile();
+  renderStats();
+  renderInvites();
+  renderFriends();
+  if (home.editing) renderEditorPreview();
+  handleHomeHash();
+}
+// ── Instant first paint from the local cache (v2.0.4) ──
+// Runs before Firebase answers: the profile card, stats and friends are
+// painted from the cache in their final layout; the live render that
+// follows only updates values in place. On a cold cache the friends
+// list shows skeleton rows of exactly the final height instead.
+function paintCachedProfile(acct){
+  const p = acct.profile || {};
+  const idn = {
+    name: p.username || p.displayName || "", avatarId: p.avatarId || "",
+    description: p.description || "", showCounters: p.showCounters,
+    friendCode: p.friendCode || "", guest: false
+  };
+  $("profileAvatar").innerHTML = avatarPresenceHTML(idn, true);
+  const img = $("profileAvatar").querySelector(".avatar-img");
+  if (img){ img.style.width = "74px"; img.style.height = "74px"; }
+  $("profileName").textContent = idn.name || "Player";
+  $("profileDesc").textContent = idn.description || "No description yet — tap Edit profile to add one.";
+  $("profileCounters").innerHTML = countersText(acct.stats);
+  $("profileCounters").classList.remove("hidden");
+  $("profileCode").textContent = idn.friendCode || "------";
+  $("profileCodeWrap").classList.remove("hidden");
+  $("profileGuestNote").classList.add("hidden");
+  $("signOutBtn").classList.remove("hidden");
+  $("guestLeaveBtn").classList.add("hidden");
+}
+function showFriendsSkeleton(){
+  const row = '<div class="skel-row"><span class="skel-dot"></span><span class="skel-line" style="width:45%"></span></div>';
+  $("friendsOnlineList").innerHTML = row + row + row;
+  $("friendsOfflineList").innerHTML = "";
+}
+function paintFromCache(){
+  const boot = window.__rrgBoot || {};
+  if (boot.account){
+    home.bootMode = true;
+    RRG.stats = boot.account.stats || null;
+    RRG.friends = boot.account.friends || {};
+    RRG.friendInfo = boot.account.friendInfo || {};
+    paintCachedProfile(boot.account);
+    renderStats();
+    renderFriends();
+    return;
+  }
+  if (boot.guest){
+    // Guest data is all on-device already — paint it straight away.
+    renderProfile();
+    renderStats();
+    renderFriends();
+    return;
+  }
+  showFriendsSkeleton();
+}
+function renderEditorPreview(){
+  const idn = {
+    name: $("edNameInput").value.trim().replace(/\s+/g, " "),
+    avatarId: home.carousel ? home.carousel.getSelected() : "",
+    description: $("edDescInput").value.trim().replace(/\s+/g, " ")
+  };
+  $("edPreview").innerHTML = profilePreviewHTML(idn, {});
+}
+function updateEdDescCount(){
+  const len = $("edDescInput").value.trim().replace(/\s+/g, " ").length;
+  const el = $("edDescCount");
+  el.textContent = len + " / " + DESCRIPTION_MAX;
+  el.classList.toggle("over", len > DESCRIPTION_MAX);
+}
+function openEditor(){
+  const idn = RRG.identity();
+  if (!idn) return;
+  home.editing = true;
+  $("edNameInput").value = idn.name || "";
+  $("edDescInput").value = idn.description || "";
+  $("edNameError").textContent = "";
+  $("edNameAvail").textContent = "";
+  $("edNameAvail").className = "avail-note";
+  $("edDescError").textContent = "";
+  if (!home.carousel){
+    home.carousel = createCarousel($("edCarousel"), {
+      selectedId: idn.avatarId || DEFAULT_AVATAR_ID,
+      onSelect: function(){ renderEditorPreview(); }
+    });
+  } else {
+    home.carousel.setSelected(idn.avatarId || DEFAULT_AVATAR_ID);
+  }
+  updateEdDescCount();
+  renderEditorPreview();
+  $("profileEditor").classList.remove("hidden");
+  $("profileView").classList.add("hidden");
+}
+function closeEditor(){
+  home.editing = false;
+  $("profileEditor").classList.add("hidden");
+  $("profileView").classList.remove("hidden");
+}
+$("editProfileBtn").addEventListener("click", openEditor);
+$("edCancelBtn").addEventListener("click", closeEditor);
+// Live username-availability check (v2.0.4): advisory while typing — the
+// save-time claim in RRG.saveProfile is the enforcement.
+const edNameChecker = createUsernameAvailabilityChecker(function(result){
+  const el = $("edNameAvail");
+  if (result.state === "taken"){
+    el.textContent = "✗ That username is taken — please choose another.";
+    el.className = "avail-note taken";
+  } else if (result.state === "available"){
+    el.textContent = "✓ That name is available.";
+    el.className = "avail-note ok";
+  } else if (result.state === "own"){
+    el.textContent = "✓ That's your current name.";
+    el.className = "avail-note ok";
+  } else {
+    el.textContent = "";
+    el.className = "avail-note";
+  }
+});
+$("edNameInput").addEventListener("input", function(){
+  renderEditorPreview();
+  edNameChecker.check($("edNameInput").value, RRG.user ? RRG.username() : "");
+});
+$("edDescInput").addEventListener("input", function(){ updateEdDescCount(); renderEditorPreview(); });
+$("edSaveBtn").addEventListener("click", async function(){
+  const nameCheck = validateUsername($("edNameInput").value);
+  if (!nameCheck.ok){ $("edNameError").textContent = nameCheck.error; $("edNameInput").focus(); return; }
+  $("edNameError").textContent = "";
+  const descCheck = validateDescription($("edDescInput").value);
+  if (!descCheck.ok){ $("edDescError").textContent = descCheck.error; return; }
+  $("edDescError").textContent = "";
+  const saved = await RRG.saveProfile({
+    username: nameCheck.name,
+    avatarId: home.carousel ? home.carousel.getSelected() : undefined,
+    description: descCheck.description
+  });
+  if (saved){
+    setProfileStatus("✅ Profile saved.");
+    closeEditor();
+    renderProfile();
+  } else if (RRG.saveError){
+    $("edNameError").textContent = RRG.saveError;
+    setProfileStatus(RRG.saveError);
+    $("edNameInput").focus();
+  } else {
+    setProfileStatus("Your profile couldn't be saved just then. Please check your connection and try again.");
+  }
+});
+$("copyCodeBtn").addEventListener("click", function(){
+  const code = (RRG.profile && RRG.profile.friendCode) || "";
+  if (code) copyText(code).then(function(){ setProfileStatus("📋 Friend code copied."); });
+});
+$("emptyCopyBtn").addEventListener("click", function(){
+  const code = (RRG.profile && RRG.profile.friendCode) || "";
+  if (code) copyText(code).then(function(){ setFriendsStatus("📋 Friend code copied — send it to a friend."); });
+});
+$("signOutBtn").addEventListener("click", async function(){
+  await RRG.signOut();
+  rrgGo("index.html");
+});
+$("guestLeaveBtn").addEventListener("click", function(){
+  guestClear();
+  rrgGo("index.html");
+});
+$("addFriendBtn").addEventListener("click", async function(){
+  const result = await RRG.addFriendByCode($("friendCodeInput").value);
+  setFriendsStatus(result.msg);
+  if (result.ok) $("friendCodeInput").value = "";
+});
+$("friendsPanel").addEventListener("click", function(ev){
+  const target = ev.target;
+  if (!target || !target.closest) return;
+  const confirmBtn = target.closest("[data-remove-confirm]");
+  if (confirmBtn){
+    const fuid = confirmBtn.getAttribute("data-remove-confirm");
+    home.confirmUid = "";
+    home.menuUid = "";
+    if (home.viewingUid === fuid) home.viewingUid = "";
+    RRG.removeFriend(fuid).then(function(result){
+      setFriendsStatus(result.msg);
+      renderFriends();
+    });
+    return;
+  }
+  if (target.closest("[data-remove-cancel]")){ home.confirmUid = ""; renderFriends(); return; }
+  const viewBtn = target.closest("[data-view-profile]");
+  if (viewBtn){
+    home.viewingUid = viewBtn.getAttribute("data-view-profile");
+    home.menuUid = "";
+    renderFriends();
+    return;
+  }
+  const removeBtn = target.closest("[data-remove]");
+  if (removeBtn){
+    home.confirmUid = removeBtn.getAttribute("data-remove");
+    home.menuUid = "";
+    renderFriends();
+    return;
+  }
+  const kebab = target.closest("[data-menu]");
+  if (kebab){
+    const fuid = kebab.getAttribute("data-menu");
+    home.menuUid = home.menuUid === fuid ? "" : fuid;
+    renderFriends();
+    return;
+  }
+  if (home.menuUid && !target.closest(".row-menu")){ home.menuUid = ""; renderFriends(); }
+});
+renderShell();
+paintFromCache();
+initAnalytics();
+RRG.init();
+RRG.onChange(function(){ renderShell(); renderAll(); });
+</script>
+</body>
+</html>
