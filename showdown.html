@@ -92,6 +92,19 @@
     </div>
   </div>
   <p class="note" id="passageMeta"></p>
+  <!-- v2.8.0 (the owner, 18 Dec 2026, 2:38 AM AEDT): passage source —
+       the chosen passage, or a 🎲 Random draw: at match start the
+       game draws 1–2 verses from inside the range above, the same
+       draw for everyone, revealed when the round begins. -->
+  <div class="row">
+    <div class="field"><label>Passage source</label>
+      <div class="modes" style="margin-bottom:0;">
+        <button id="passSourceChosen" type="button" class="active">📖 Chosen passage</button>
+        <button id="passSourceRandom" type="button">🎲 Random draw</button>
+      </div>
+    </div>
+  </div>
+  <p class="note hidden" id="passSourceNote">🎲 Random draw: the range above is the pool. When the match starts, 1–2 verses are drawn from it — the same for everyone — and revealed as the round begins.</p>
   <!-- v2.2.8 (the owner: "Also allow them to play by themselves"): solo
        play always existed, but the only way in was the study panel's
        Hide button further down the page. This button starts a solo
@@ -107,6 +120,18 @@
   <div class="row">
     <div class="field"><label for="mpNameInput">Your display name</label>
       <input type="text" id="mpNameInput" maxlength="24" placeholder="e.g. Grace" autocomplete="name"></div>
+  </div>
+  <!-- v2.8.0 (the owner, 17–18 Dec 2026): rooms are mode-locked — the
+       host picks ⌨️ Typing or 🎤 Speaking when creating the match,
+       everyone in the room plays that way, and the host or a
+       co-host can switch it later in the lobby. -->
+  <div class="row">
+    <div class="field"><label>Match mode — everyone in the room plays this way</label>
+      <div class="modes" style="margin-bottom:0;">
+        <button id="mpCreateModeType" type="button" class="active">⌨️ Typing</button>
+        <button id="mpCreateModeSpeak" type="button">🎤 Speaking</button>
+      </div>
+    </div>
   </div>
   <div class="btn-row">
     <button id="mpCreateBtn" class="primary">🏠 Create a match</button>
@@ -125,8 +150,26 @@
   <p>Room code</p>
   <div class="room-code" id="roomCodeBig">------</div>
   <p class="note" id="roomPassage"></p>
+  <!-- v2.8.0: the room's mode, as a badge for everyone and a
+       switch for the host / co-hosts (lobby only). Every switch is
+       announced in the lobby chat. -->
+  <div class="lobby-mode-row">
+    <span class="mode-badge" id="lobbyModeBadge">⌨️ Typing room</span>
+    <span class="modes mode-switch hidden" id="lobbyModeSwitch" style="margin-bottom:0;">
+      <button id="lobbyModeTypeBtn" type="button">⌨️ Typing</button>
+      <button id="lobbyModeSpeakBtn" type="button">🎤 Speaking</button>
+    </span>
+  </div>
   <ul class="mp-list" id="mpPlayerList"></ul>
   <p class="note" id="mpGameStatus"></p>
+  <!-- v2.8.0: the session leaderboard — points earned in THIS
+       room, kept across games until the room closes, with each
+       player's current title under their name. -->
+  <div id="sessionBoardWrap">
+    <div class="chat-title">🏆 Session leaderboard</div>
+    <ul class="mp-list" id="sessionBoard"></ul>
+  </div>
+  <div id="playerMenu" class="player-menu hidden" role="menu"></div>
   <!-- v2.7.0 (the owner, 17 Dec 2026, 11:37 PM AEDT): "how about it can
        be a feature when making a lobby to add bots? and they would
        pretend like being another person in the room with a Bible
@@ -159,6 +202,7 @@
   <div class="btn-row">
     <button id="mpReadyBtn">Mark me ready</button>
     <button id="mpStartBtn" class="primary hidden">▶️ Start match</button>
+    <button id="mpCancelStartBtn" class="danger hidden">✖ Cancel start</button>
     <button id="mpInviteBtn" class="hidden">📋 Copy invite</button>
     <button id="mpInviteFriendsBtn" class="hidden">👥 Invite friends</button>
     <button id="mpRejoinBtn" class="hidden">↩ Back to the round</button>
@@ -184,7 +228,11 @@
     <tbody id="leaderboardBody"></tbody>
   </table>
   <div class="btn-row">
-    <button id="mpRematchBtn" class="primary hidden">🔁 Rematch — same verses</button>
+    <!-- v2.8.0 (the owner): after a game each player chooses ▶ Continue
+         playing (back to the lobby, session points kept, marked
+         ready) or Leave. The host's Continue reopens the lobby —
+         it does the old Rematch button's job. -->
+    <button id="mpContinueBtn" class="primary">▶ Continue playing</button>
     <button id="mpLeaveBtn2">🚪 Leave room</button>
   </div>
 </div>
@@ -192,11 +240,42 @@
 <div class="panel" id="studyPanel">
   <h2>2 · Read &amp; memorise</h2>
   <div id="studyText"></div>
+  <!-- v2.8.0 (the owner; corrected 18 Dec 2026, 2:43 AM AEDT): the
+       hide % is a ROOM setting in a match — the host or a
+       co-host sets it in the lobby and it applies to everyone
+       in the round; solo, it is simply your own. Showdown's hide
+       mechanic is all-or-nothing (hide the text, peek if stuck),
+       so the % is applied as a scaffold line in the test phase:
+       that share of the words is blanked, the rest stays visible
+       as prompts. At 100% the round is exactly the game as it
+       has always been — nothing shown.
+       The owner's minimalism rule (18 Dec 2026, 2:45 AM AEDT): the
+       hide-% control belongs to Random draw only — in Chosen
+       passage it does not appear at all, so the whole block
+       starts hidden and is revealed only for a random draw. -->
+  <div id="hidePctWrap" class="hidden">
+  <div class="row" style="margin-top:12px;">
+    <div class="field"><label for="hidePctRange">🙈 Hide while reciting: <b id="hidePctLabel">100%</b> of the words</label>
+      <input type="range" id="hidePctRange" min="0" max="100" step="5" value="100">
+    </div>
+  </div>
+  <p class="note">The scaffold level for the round — lower it while a passage is being learned. 100% hides everything, as usual. In a room, the host or a co-host sets this for everyone.</p>
+  </div>
   <div class="btn-row"><button id="hideBtn" class="primary">🙈 Hide the text — start the test</button></div>
 </div>
 
 <div class="panel hidden" id="testPanel">
   <h2>3 · Recite from memory</h2>
+  <!-- v2.8.0 (the owner): the target time — roughly how long an average
+       reciter would take for this passage, from its word count.
+       The bar fills toward it; passing it only changes the colour.
+       No cutoff, no penalty — accuracy is still what wins. -->
+  <div id="targetBar" class="target-bar hidden">
+    <div class="target-line"><span id="targetTimeLabel">⏱ Target time –</span><span id="targetElapsed">0:00</span></div>
+    <div class="target-track"><div id="targetFill" class="target-fill"></div></div>
+  </div>
+  <p class="note grace-line hidden" id="graceLine"></p>
+  <div id="scaffoldText" class="scaffold-text hidden"></div>
   <div class="modes">
     <button id="modeType" class="active">⌨️ Typing</button>
     <button id="modeSpeak">🎤 Speaking</button>
@@ -232,6 +311,7 @@
     <div class="score-big" id="scoreBig">–</div>
     <div class="counts" id="countsBox"></div>
   </div>
+  <p class="note" id="targetLine"></p>
   <div id="resultText" style="margin-top:14px;"></div>
   <div class="extras" id="extrasBox"></div>
   <p class="legend">🔴 <b>red</b> = word missed &nbsp;·&nbsp; 🟠 <b>orange</b> = word misspelt (typing) &nbsp;·&nbsp; 🔴 <b>red wavy underline</b> = wrong word in that spot (hover/tap a marked word to see what you put)</p>
@@ -357,13 +437,31 @@ const MP_CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 // The timer is invisible — nothing in the lobby UI changes.
 const MP_LOBBY_TTL_MS = 30 * 60 * 1000;
 const MP_LOBBY_TIMEOUT_MESSAGE = "This lobby closed — no game was started within 30 minutes.";
+// v2.8.0 (the owner, corrected 18 Dec 2026, 2:43 AM AEDT): once the
+// FIRST player submits, the remaining players' leftover time is
+// HALF of that first finisher's completion time — a first finish
+// at 1:20 leaves everyone else 0:40 from that moment; a first
+// finish at 3:00 leaves 1:30. At expiry the unfinished are
+// auto-submitted with whatever they have.
+const MP_GRACE_FRACTION = 0.5;
+function graceMsFor(firstDurationMs){
+  return Math.round(Math.max(0, firstDurationMs || 0) * MP_GRACE_FRACTION);
+}
+function mpStartGraceTimer(firstDurationMs){
+  if (!mpState.roomRef) return Promise.resolve();
+  return mpState.roomRef.child("graceEndsAt").transaction(function(current){
+    if (typeof current === "number") return; // already running — the first submission set it
+    return Date.now() + graceMsFor(firstDurationMs);
+  }).catch(function(){});
+}
 function mpLobbyDeadline(){ return Date.now() + MP_LOBBY_TTL_MS; }
 let mpState = {
   enabled: false, db: null, roomRef: null, roomCode: "", playerId: "",
   playerName: "", isHost: false, active: false, room: null, submitted: false,
   playingRound: null, lobbyRound: null, appliedPassageKey: "",
   roundStartedAt: 0, finishRequestedRound: null, leaving: false,
-  lobbyTimer: null, bots: {}
+  lobbyTimer: null, bots: {}, discRefs: [],
+  startTimers: [], startFlipFor: null, studiedRound: null, graceAutoRound: null
 };
 function isFirebaseConfigured(cfg){
   if (!cfg) return false;
@@ -478,32 +576,73 @@ function mpRenderLeaderboard(room){
   } else {
     $("winnerBanner").innerHTML = "🏆 Winner: " + avatarHTML(top) + " <b>" + escapeHTML(top.name || "Player") + "</b> — " + top.pct + "%";
   }
+  // v2.8.0: each finisher's title for this round and the session
+  // points they earned sit with their row, once the session
+  // engine has awarded the round (it lands a moment after the
+  // submissions; the room listener re-renders when it does).
+  const round = room.round || 1;
+  const sp = (room.session && room.session.players) || {};
+  const roomTargetMode = mpRoomInputMode(room);
   $("leaderboardBody").innerHTML = entries.map(function(entry, index){
     const details = [];
     if (entry.misspelt) details.push(entry.misspelt + " misspelt");
     if (entry.wrong) details.push(entry.wrong + " wrong");
     if (entry.missed) details.push(entry.missed + " missed");
     if (!details.length) details.push("No mistakes");
+    const target = targetTimeMs(entry.total || 0, roomTargetMode);
+    if (target > 0 && (entry.durationMs || 0) < target) details.push("⏱ Under target time");
+    const rec = sp[entry.playerId];
+    const awarded = rec && rec.titleRound === round;
+    if (awarded && rec.lastPoints) details.push("+" + rec.lastPoints + " pts");
+    const def = awarded && rec.titleKey ? titleDef(rec.titleKey) : null;
     return "<tr><td>" + (index + 1) + "</td><td>" + avatarHTML(entry) + " <b>" + escapeHTML(entry.name || "Player") + "</b>" + acctAddButtonHTML(entry) +
-      (entry.description ? "<span class=\"desc-line\">" + escapeHTML(entry.description) + "</span>" : "") + "</td>" +
+      (entry.description ? "<span class=\"desc-line\">" + escapeHTML(entry.description) + "</span>" : "") +
+      (def ? "<span class=\"title-line\">" + def.emoji + " " + escapeHTML(def.text) + "</span>" : "") + "</td>" +
       "<td><b>" + entry.pct + "%</b></td><td>" + entry.correct + " / " + entry.total + "</td>" +
       "<td>" + escapeHTML(details.join(" · ")) + "</td><td>" + mpFormatDuration(entry.durationMs) + "</td></tr>";
   }).join("");
-  $("mpRematchBtn").classList.toggle("hidden", !mpState.isHost);
   $("leaderboardPanel").classList.remove("hidden");
+}
+function mpCancelDisconnect(){
+  (mpState.discRefs || []).forEach(function(r){
+    try { r.onDisconnect().cancel(); } catch(e){}
+  });
+  mpState.discRefs = [];
 }
 function mpRegisterDisconnect(){
   if (!mpState.roomRef || !mpState.playerId) return;
-  const playerRef = mpState.roomRef.child("players/" + mpState.playerId);
+  const ref = mpState.roomRef;
+  const playerRef = ref.child("players/" + mpState.playerId);
+  // v2.8.0: cancel EVERY registration made last time before
+  // re-registering — the heir, the status and even whether this
+  // player is still host may all have changed since (the old code
+  // cancelled only the player ref, so a room-removal registered
+  // in the lobby could survive into the match it was meant for).
+  mpCancelDisconnect();
+  const room = mpState.room;
   try {
-    playerRef.onDisconnect().cancel();
-    if (mpState.room && mpState.room.status === "playing"){
+    if (room && room.status === "playing"){
       playerRef.onDisconnect().update({ online: false });
+      mpState.discRefs.push(playerRef);
     } else if (mpState.isHost){
-      // A host tab closing in the lobby closes the unstarted room cleanly.
-      mpState.roomRef.onDisconnect().remove();
+      // A host tab closing outside a round hands the room to the
+      // longest-serving co-host when there is one (v2.8.0); with
+      // no co-host it closes the room cleanly, as before.
+      const heir = room ? mpPickHeir(room, mpState.playerId) : null;
+      if (heir){
+        const hostIdRef = ref.child("hostId");
+        const heirRef = ref.child("players/" + heir);
+        hostIdRef.onDisconnect().set(heir);
+        heirRef.onDisconnect().update({ isHost: true, isCoHost: false, coHostSince: null });
+        playerRef.onDisconnect().remove();
+        mpState.discRefs.push(hostIdRef, heirRef, playerRef);
+      } else {
+        ref.onDisconnect().remove();
+        mpState.discRefs.push(ref);
+      }
     } else {
       playerRef.onDisconnect().remove();
+      mpState.discRefs.push(playerRef);
     }
   } catch(e){}
 }
@@ -557,12 +696,44 @@ function mpRenderRoom(room){
   const players = mpPlayerEntries(room);
   const own = (room.players || {})[mpState.playerId] || {};
   mpState.isHost = room.hostId === mpState.playerId;
+  const canManage = mpState.isHost || !!own.isCoHost;
+  // v2.8.0: a player the host removed sees their seat vanish —
+  // they leave with an honest message instead of a ghost lobby.
+  if (mpState.playerId && mpState.active && !mpState.leaving && room.status === "lobby" &&
+      !(room.players || {})[mpState.playerId]){
+    mpResetLocal("You were removed from the room by the host.");
+    return;
+  }
   $("lobbyPanel").classList.remove("hidden");
   $("roomCodeBig").textContent = mpState.roomCode;
   $("roomPassage").textContent = "Passage: " + (room.passage && room.passage.label ? room.passage.label : "") +
     " · Round " + (room.round || 1) + " · " + players.length + " / " + MP_MAX_PLAYERS + " players";
   $("mpLobbyTitle").textContent = room.status === "playing" ? "🎮 Match in progress" :
-    room.status === "finished" ? "🏁 Match finished" : "👥 Match lobby";
+    room.status === "finished" ? "🏁 Match finished" :
+    room.status === "starting" ? "⏳ Match starting…" : "👥 Match lobby";
+  // v2.8.0: the room mode badge, and its switch for the host /
+  // co-hosts while the room is in its lobby.
+  const roomMode = mpRoomInputMode(room);
+  $("lobbyModeBadge").textContent = roomMode === "speaking" ? "🎤 Speaking room" : "⌨️ Typing room";
+  $("lobbyModeSwitch").classList.toggle("hidden", !(canManage && room.status === "lobby"));
+  $("lobbyModeTypeBtn").classList.toggle("active", roomMode === "typing");
+  $("lobbyModeSpeakBtn").classList.toggle("active", roomMode === "speaking");
+  // v2.8.0: the hide % is the room's setting — the slider shows
+  // it, and only the host / co-hosts can move it (and only in
+  // the lobby). Solo, the slider is simply the player's own.
+  // Minimalism rule: the whole control exists only in a
+  // random-draw room — a chosen-passage room never shows it.
+  const hideWrap = $("hidePctWrap");
+  if (hideWrap) hideWrap.classList.toggle("hidden", room.passageSource !== "random");
+  const slider = $("hidePctRange");
+  if (slider){
+    const roomPct = typeof room.hidePct === "number" ? room.hidePct : 100;
+    if (document.activeElement !== slider && Number(slider.value) !== roomPct){
+      slider.value = String(roomPct);
+      $("hidePctLabel").textContent = roomPct + "%";
+    }
+    slider.disabled = !(room.status === "lobby" && canManage);
+  }
   $("mpPlayerList").innerHTML = players.map(function(player){
     let state;
     if (room.submissions && room.submissions[player.playerId]) state = "🏁 Finished";
@@ -578,33 +749,57 @@ function mpRenderRoom(room){
     // v2.7.0: the host can remove a bot while the room is in its
     // lobby. The button is the host's own management control — the
     // bot's row itself carries no bot label (the owner's design).
-    const removeBtn = mpState.isHost && room.status === "lobby" && player.isBot
+    // v2.8.0: co-hosts share the control.
+    const removeBtn = canManage && room.status === "lobby" && player.isBot
       ? " <button type=\"button\" class=\"bot-remove\" data-remove-bot=\"" + escapeHTML(player.playerId) + "\" title=\"Remove " + escapeHTML(player.name || "this player") + "\" style=\"margin-left:auto;padding:2px 10px;\">✕</button>"
       : "";
-    return "<li><span class=\"player-line\">" + avatarHTML(player) + " <b>" + escapeHTML(player.name || "Player") + "</b>" +
-      (player.isHost ? " 👑 Host" : "") + " — " + state + acctAddButtonHTML(player) + removeBtn + "</span>" +
+    // v2.8.0 (the owner): a ready player wears a small green dot on
+    // their avatar's corner, wherever the avatar appears here.
+    const avatar = player.ready ? avatarPresenceHTML(player, true) : avatarHTML(player);
+    return "<li data-player-row=\"" + escapeHTML(player.playerId) + "\"><span class=\"player-line\">" + avatar + " <b>" + escapeHTML(player.name || "Player") + "</b>" +
+      (player.isHost ? " 👑 Host" : (player.isCoHost ? " ⭐ Co-host" : "")) + " — " + state + acctAddButtonHTML(player) + removeBtn + "</span>" +
       (player.description ? "<span class=\"desc-line\">" + escapeHTML(player.description) + "</span>" : "") + "</li>";
   }).join("");
+  mpRenderSessionBoard(room);
   $("mpReadyBtn").textContent = own.ready ? "✅ Ready — tap to undo" : "Mark me ready";
-  $("mpStartBtn").classList.toggle("hidden", !mpState.isHost || room.status !== "lobby");
+  $("mpStartBtn").classList.toggle("hidden", !canManage || room.status !== "lobby");
   // v2.2.8 (the owner: "Also allow them to play by themselves"): the host
   // may start alone — the gate is one player (the host), not two.
-  $("mpStartBtn").disabled = !(mpState.isHost && players.length >= 1 && room.status === "lobby");
+  $("mpStartBtn").disabled = !(canManage && players.length >= 1 && room.status === "lobby");
+  // v2.8.0 (the owner): the start control shows the ready count. Ready
+  // is a courtesy signal only — it never blocks the start.
+  const readyCount = players.filter(function(p){ return !!p.ready; }).length;
+  $("mpStartBtn").textContent = "▶️ Start match · " + readyCount + "/" + players.length + " ready";
+  $("mpCancelStartBtn").classList.toggle("hidden", !(canManage && room.status === "starting"));
   botSyncPanel(room, players);
   $("mpRejoinBtn").classList.toggle("hidden", !(room.status === "playing" && !mpState.submitted));
+  mpSyncModeLock();
 
-  if (room.status === "lobby"){
+  if (room.status === "lobby" || room.status === "starting"){
     botStopAll();
-    if (mpState.lobbyRound !== (room.round || 1)){
+    if (room.status === "starting"){
+      mpSetGameStatus("⏳ Starting in a moment — the countdown is in the lobby chat.");
+      // The starter's own timer normally flips the room to
+      // "playing" at the count's end; if their tab faltered, any
+      // manager whose clock says "go" does it instead — the
+      // update is the same one, so it can only land once.
+      if (canManage && typeof room.startAt === "number" && Date.now() >= room.startAt + 400 &&
+          mpState.startFlipFor !== (room.round || 1)){
+        mpState.startFlipFor = room.round || 1;
+        mpCompleteStart(room);
+      }
+    } else if (mpState.lobbyRound !== (room.round || 1)){
       mpState.lobbyRound = room.round || 1;
       mpState.playingRound = null;
       mpState.finishRequestedRound = null;
       mpState.submitted = false;
+      mpState.studiedRound = null;
       mpApplyPassage(room.passage);
       $("studyPanel").classList.remove("hidden");
       $("testPanel").classList.add("hidden");
       $("resultPanel").classList.add("hidden");
       $("leaderboardPanel").classList.add("hidden");
+      targetHide();
       exitRoundChrome();
       mpSetGameStatus(players.length >= 2 ? "Share the code, mark yourselves ready, and the host can start." : "You can start now, or wait for friends to join.");
     }
@@ -619,6 +814,7 @@ function mpRenderRoom(room){
       mpState.finishRequestedRound = null;
       mpState.submitted = !!((room.submissions || {})[mpState.playerId]);
       mpState.roundStartedAt = typeof room.startedAt === "number" ? room.startedAt : Date.now();
+      mpState.graceAutoRound = null;
       mpApplyPassage(room.passage);
       botStartRound(room);
       if (!mpState.submitted){
@@ -627,16 +823,31 @@ function mpRenderRoom(room){
         if (recognising && recognition) recognition.stop();
         $("liveTranscript").textContent = "Your words will appear here as you speak…";
       }
-      $("studyPanel").classList.add("hidden");
+      // v2.8.0: the round forces the room's mode on everyone, and
+      // the target-time clock starts from the room's startedAt
+      // (the countdown's "go" moment, so nobody's clock runs
+      // during the count).
+      setMode(mpRoomGradeMode(room));
+      targetShow(mpState.roundStartedAt, targetTimeMs(getPassage().tokens.length, roomMode));
+      renderScaffold();
       $("resultPanel").classList.add("hidden");
       $("leaderboardPanel").classList.add("hidden");
-      $("testPanel").classList.remove("hidden");
+      // v2.8.0: a random-draw round is revealed only now — the
+      // drawn passage gets a study step before the test opens.
+      const needsStudy = room.passageSource === "random" && !mpState.submitted &&
+        mpState.studiedRound !== (room.round || 1);
+      $("studyPanel").classList.toggle("hidden", !needsStudy);
+      $("testPanel").classList.toggle("hidden", needsStudy);
+      if (needsStudy) $("studyPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      else $("testPanel").scrollIntoView({ behavior: "smooth", block: "start" });
       enterRoundChrome();
-      $("testPanel").scrollIntoView({ behavior: "smooth", block: "start" });
-      mpSetGameStatus("Recite the passage in typing or speaking mode, then tap Grade me to submit your result.");
+      mpSetGameStatus(needsStudy
+        ? "🎲 The draw is revealed above — read it, then hide the text to start your test."
+        : "Recite the passage in the room's mode, then tap Grade me to submit your result.");
     }
     mpRegisterDisconnect();
     if (mpAllSubmitted(room)){
+      mpAwardRoundPoints(room);
       mpRenderLeaderboard(room);
       acctMaybeRecordWin(room);
       mpSetGameStatus("Everyone has finished — here are the results.");
@@ -653,21 +864,33 @@ function mpRenderRoom(room){
   if (room.status === "finished"){
     botStopAll();
     $("testPanel").classList.add("hidden");
+    targetHide();
     exitRoundChrome();
+    mpAwardRoundPoints(room);
     mpRenderLeaderboard(room);
     acctMaybeRecordWin(room);
-    mpSetGameStatus("Match finished. The host can start a rematch with the same verses.");
+    mpSetGameStatus("Match finished. Press ▶ Continue playing to head back to the lobby for the next game.");
   }
 }
+
 function mpResetLocal(message){
   if (mpState.roomRef){
     try { mpState.roomRef.off("value", mpOnRoomValue); } catch(e){}
   }
+  mpCancelDisconnect();
+  mpClearStartTimers();
   mpState.roomRef = null; mpState.roomCode = ""; mpState.playerId = "";
   mpState.isHost = false; mpState.active = false; mpState.room = null;
   mpState.submitted = false; mpState.playingRound = null; mpState.lobbyRound = null;
   mpState.appliedPassageKey = ""; mpState.roundStartedAt = 0;
   mpState.finishRequestedRound = null; mpState.leaving = false;
+  mpState.startFlipFor = null; mpState.studiedRound = null; mpState.graceAutoRound = null;
+  mpClosePlayerMenu();
+  targetHide();
+  const sliderReset = $("hidePctRange");
+  if (sliderReset) sliderReset.disabled = false;
+  const wrapReset = $("hidePctWrap");
+  if (wrapReset) wrapReset.classList.toggle("hidden", passageSource !== "random");
   mpClearLobbyTimer();
   botStopAll();
   mpState.bots = {};
@@ -736,6 +959,17 @@ async function mpCreateRoom(){
     const room = {
       createdAt: Date.now(), hostId: playerId, status: "lobby", round: 1,
       lobbyExpiresAt: mpLobbyDeadline(),
+      // v2.8.0: the room's mode (chosen above, switchable in the
+      // lobby) and the session ledger (points + titles, awarded
+      // per round by the session engine).
+      inputMode: mpPendingInputMode,
+      // v2.8.0: the passage source chosen in the setup panel; a
+      // random-draw room also keeps its range for fresh draws.
+      passageSource: passageSource,
+      passageRange: passageSource === "random" ? passageData : null,
+      // The creator's hide % becomes the room's setting.
+      hidePct: hidePct,
+      session: { lastRound: 0 },
       passage: passageData,
       players: {}, submissions: {}
     };
@@ -819,27 +1053,88 @@ async function mpToggleReady(){
   try { await mpState.roomRef.child("players/" + mpState.playerId + "/ready").set(!own.ready); }
   catch(e){ mpSetGameStatus("Your ready state could not be saved. Please check your connection."); }
 }
+function mpClearStartTimers(){
+  (mpState.startTimers || []).forEach(function(t){ clearTimeout(t); });
+  mpState.startTimers = [];
+}
+function mpStillStarting(){
+  return !!(mpState.active && mpState.room && mpState.room.status === "starting");
+}
 async function mpStartMatch(){
-  if (!mpState.roomRef || !mpState.room || !mpState.isHost) return;
+  if (!mpState.roomRef || !mpState.room || !mpCanManage()) return;
+  if (mpState.room.status !== "lobby") return;
   // v2.2.8: relaxed from two players to one — a host alone in the
   // room can start (the owner: "Also allow them to play by themselves").
   if (Object.keys(mpState.room.players || {}).length < 1){
     mpSetGameStatus("The match can't start without any players in the room.");
     return;
   }
+  // v2.8.0: a random-draw room draws now, from its range; the
+  // drawn passage rides on the room (drawnPassage) and is only
+  // revealed — applied as the room's passage — when the round
+  // begins. Passage and mode selections are untouched by a
+  // cancelled start.
+  const startAt = Date.now() + 3000;
   try {
-    await mpState.roomRef.update({ status: "playing", startedAt: Date.now(), submissions: null, lobbyExpiresAt: null });
+    const updates = { status: "starting", startAt: startAt, lobbyExpiresAt: null };
+    if (mpState.room.passageSource === "random"){
+      const drawn = drawFromRange(mpState.room.passageRange || mpState.room.passage);
+      if (drawn) updates.drawnPassage = drawn;
+    }
+    await mpState.roomRef.update(updates);
+  } catch(e){ mpSetGameStatus("The match could not be started. Please check your connection and try again."); return; }
+  // The countdown (the owner, 18 Dec 2026: 3-2-1) runs as system lines
+  // in the lobby chat, one per second, driven by the starter's
+  // client. Every step re-checks the room is still starting, so
+  // a cancel from any manager stops the count cold. The round's
+  // startedAt is the pre-announced startAt — every clock in the
+  // room (target time included) starts at "go".
+  mpClearStartTimers();
+  chatPushEvent("⏳ Starting in 3…");
+  mpState.startTimers.push(setTimeout(function(){ if (mpStillStarting()) chatPushEvent("⏳ Starting in 2…"); }, 1000));
+  mpState.startTimers.push(setTimeout(function(){ if (mpStillStarting()) chatPushEvent("⏳ Starting in 1…"); }, 2000));
+  mpState.startTimers.push(setTimeout(function(){
+    if (mpStillStarting() && mpState.room) mpCompleteStart(mpState.room);
+  }, 3000));
+}
+async function mpCompleteStart(room){
+  if (!mpState.roomRef) return;
+  const updates = {
+    status: "playing",
+    startedAt: typeof room.startAt === "number" ? room.startAt : Date.now(),
+    submissions: null, graceEndsAt: null, startAt: null, drawnPassage: null
+  };
+  if (room.drawnPassage) updates.passage = room.drawnPassage;
+  try {
+    await mpState.roomRef.update(updates);
+    chatPushEvent("🎮 The match has started!");
   } catch(e){ mpSetGameStatus("The match could not be started. Please check your connection and try again."); }
+}
+async function mpCancelStart(){
+  if (!mpState.roomRef || !mpState.room || mpState.room.status !== "starting") return;
+  if (!mpCanManage()) return;
+  mpClearStartTimers();
+  try {
+    await mpState.roomRef.update({ status: "lobby", startAt: null, drawnPassage: null, lobbyExpiresAt: mpLobbyDeadline() });
+    chatPushEvent("Start cancelled");
+  } catch(e){ mpSetGameStatus("The start could not be cancelled just then. Please check your connection."); }
 }
 async function mpRematch(){
   if (!mpState.roomRef || !mpState.room || !mpState.isHost) return;
   const nextRound = (mpState.room.round || 1) + 1;
-  const updates = { status: "lobby", round: nextRound, startedAt: null, submissions: null, lobbyExpiresAt: mpLobbyDeadline() };
+  const updates = { status: "lobby", round: nextRound, startedAt: null, submissions: null, lobbyExpiresAt: mpLobbyDeadline(), graceEndsAt: null, startAt: null, drawnPassage: null };
+  // v2.8.0: a random-draw room goes back to its RANGE in the
+  // lobby — the next start draws fresh from it.
+  if (mpState.room.passageSource === "random" && mpState.room.passageRange) updates.passage = mpState.room.passageRange;
   Object.keys(mpState.room.players || {}).forEach(function(id){
     // v2.7.0: bots persist across a rematch unless the host removes
     // them, and a bot is always ready — it doesn't sit on "not ready"
     // while the humans re-ready themselves.
     updates["players/" + id + "/ready"] = !!(mpState.room.players[id] && mpState.room.players[id].isBot);
+    // v2.8.0: a player who pressed ▶ Continue playing is marked
+    // ready for the next game, as promised.
+    if (mpState.room.players[id] && mpState.room.players[id].continued) updates["players/" + id + "/ready"] = true;
+    updates["players/" + id + "/continued"] = null;
     updates["players/" + id + "/submitted"] = false;
     updates["players/" + id + "/online"] = true;
     updates["players/" + id + "/progressWords"] = null;
@@ -850,12 +1145,33 @@ async function mpRematch(){
 async function mpLeaveRoom(){
   if (!mpState.active || !mpState.roomRef) { mpResetLocal("You left the match. Solo play is available as normal."); return; }
   const ref = mpState.roomRef;
-  const playerRef = ref.child("players/" + mpState.playerId);
   const wasHost = mpState.isHost;
+  const room = mpState.room;
+  const myId = mpState.playerId;
   mpState.leaving = true;
   chatPushEvent(mpState.playerName + " left the room 👋");
   try { ref.off("value", mpOnRoomValue); } catch(e){}
-  try { if (wasHost) await ref.remove(); else await playerRef.remove(); } catch(e){}
+  // My disconnect registrations must not outlive me — above all
+  // a room-removal registered before a co-host existed.
+  mpCancelDisconnect();
+  mpClearStartTimers();
+  try {
+    if (wasHost){
+      // v2.8.0 (the owner): the longest-serving co-host inherits the
+      // room instead of it closing on everyone. With no co-host,
+      // the host leaving closes the room, as before.
+      const heir = room ? mpPickHeir(room, myId) : null;
+      if (heir){
+        await ref.update(mpHostTransferUpdates(room, heir, null, Date.now()));
+        chatPushEvent("👑 " + ((room.players[heir] || {}).name || "Player") + " is now the host");
+        await ref.child("players/" + myId).remove();
+      } else {
+        await ref.remove();
+      }
+    } else {
+      await ref.child("players/" + myId).remove();
+    }
+  } catch(e){}
   mpResetLocal("You left the match. Solo play is available as normal.");
 }
 function mpSubmitResult(grade, text){
@@ -871,17 +1187,437 @@ function mpSubmitResult(grade, text){
     wrong: grade.wrong,
     missed: grade.missed,
     total: grade.total,
+    // v2.8.0: the submission records the room's mode.
+    inputMode: mpRoomInputMode(mpState.room),
     durationMs: mpState.roundStartedAt ? Math.max(0, Date.now() - mpState.roundStartedAt) : 0,
     submittedAt: firebase.database.ServerValue.TIMESTAMP
   }, mpAccountFields());
   mpSetGameStatus("Sending your result…");
   mpState.roomRef.child("submissions/" + mpState.playerId).set(submission)
+    .then(function(){ return mpStartGraceTimer(submission.durationMs); })
     .then(function(){ return mpState.roomRef.child("players/" + mpState.playerId + "/submitted").set(true); })
     .then(function(){ mpSetGameStatus("✅ Your result is in. Waiting for the other players to finish…"); })
     .catch(function(){
       mpState.submitted = false;
       mpSetGameStatus("Your result could not be sent. Check your connection, then tap Grade me again to retry.");
     });
+}
+
+// ── Session engine (v2.8.0 — the owner's lobby session design,
+// 17 Dec 2026 11:55 PM – 18 Dec 2026 2:31 AM AEDT) ──
+// Mode-locked rooms, the target time, co-hosts and the click-a-
+// player menu, session points with Continue / Leave, and a title
+// for every finisher. The pure logic lives between the markers so
+// the test suite can run it exactly as shipped; the Firebase and
+// DOM glue follows it.
+// Player-facing wording: this feature is the "target time",
+// never "par" (the owner, 18 Dec 2026).
+//__SESSION_PURE_START__
+const TARGET_TIME_WPM = { typing: 30, speaking: 90 };
+function targetTimeMs(wordCount, inputMode){
+  const wpm = inputMode === "speaking" ? TARGET_TIME_WPM.speaking : TARGET_TIME_WPM.typing;
+  if (!(wordCount > 0)) return 0;
+  return Math.round((wordCount / wpm) * 60) * 1000;
+}
+const SESSION_LADDER = [100, 60, 40, 30, 20];
+const SESSION_FINISH_POINTS = 10;
+const SESSION_BONUS_PERFECT = 20;
+const SESSION_BONUS_UNDER_TARGET = 10;
+// The title pool, in priority order (the owner, 18 Dec 2026: everyone
+// receives a title, emoji included; "Good and faithful servant"
+// replaced by "Rooted and built up!"). One title per finisher per
+// round — the highest-priority one they earned.
+const TITLE_DEFS = [
+  { key: "perfect",       emoji: "💎", text: "Perfect scroll!" },
+  { key: "noAddSubtract", emoji: "🎯", text: "Does not add or subtract!" },
+  { key: "haste",         emoji: "⚡", text: "Eats in haste!" },
+  { key: "tongue",        emoji: "🔥", text: "Tongue of fire!" },
+  { key: "star",          emoji: "🌟", text: "Shining like a star!" },
+  { key: "growing",       emoji: "🌱", text: "Growing in the Word!" },
+  { key: "fruit",         emoji: "🍇", text: "Bearing fruit!" },
+  { key: "race",          emoji: "🏁", text: "Finished the race!" },
+  { key: "diligent",      emoji: "🐜", text: "Diligent as the ant!" },
+  { key: "rooted",        emoji: "🌻", text: "Rooted and built up!" },
+  { key: "watchman",      emoji: "🌅", text: "Watchman on the wall!" },
+  { key: "sowed",         emoji: "🌾", text: "Sowed in tears!" },
+  { key: "seed",          emoji: "🌰", text: "Planted a seed!" },
+  { key: "pressed",       emoji: "💪", text: "Pressed on!" }
+];
+const TITLE_RANK = {};
+TITLE_DEFS.forEach(function(def, i){ TITLE_RANK[def.key] = i + 1; });
+function titleDef(key){
+  for (let i = 0; i < TITLE_DEFS.length; i++) if (TITLE_DEFS[i].key === key) return TITLE_DEFS[i];
+  return null;
+}
+function sessionEmptyPlayer(){
+  return { points: 0, wins: 0, games: 0, roundsSeen: 0, bestPct: 0,
+    lastPct: null, over80: 0, titleKey: "", titleRound: 0, lastPoints: 0 };
+}
+function sessionAlreadyAwarded(session, round){
+  return !!(session && session.lastRound === round);
+}
+// The session board's order: points, then wins, then best accuracy.
+function sessionComparePlayers(a, b){
+  if ((b.points || 0) !== (a.points || 0)) return (b.points || 0) - (a.points || 0);
+  if ((b.wins || 0) !== (a.wins || 0)) return (b.wins || 0) - (a.wins || 0);
+  return (b.bestPct || 0) - (a.bestPct || 0);
+}
+// Awards one finished round: placement points (ties share the
+// higher placement's points — the same pct/correct/time triple
+// the leaderboard calls a tie), the +20 perfect and +10 under-
+// target-time bonuses (they stack), and exactly one title per
+// finisher. entries are the round's submissions in leaderboard
+// order (mpSortSubmissions), each carrying playerId. Pure: the
+// caller guards against awarding the same round twice.
+function sessionAwardRound(prevSession, entries, ctx){
+  const session = prevSession ? JSON.parse(JSON.stringify(prevSession)) : { lastRound: 0, players: {} };
+  if (!session.players) session.players = {};
+  const sp = session.players;
+  const present = (ctx && ctx.playersPresent) || [];
+  present.forEach(function(id){
+    if (!sp[id]) sp[id] = sessionEmptyPlayer();
+    sp[id].roundsSeen = (sp[id].roundsSeen || 0) + 1;
+  });
+  // Competition ranking: a finisher's place only advances past
+  // the finishers strictly ahead of them (1, 1, 3 — not 1, 1, 2).
+  let place = 0;
+  const placed = (entries || []).map(function(entry, i){
+    const prev = entries[i - 1];
+    if (i === 0 || !(prev && entry.pct === prev.pct && entry.correct === prev.correct &&
+        (entry.durationMs || 0) === (prev.durationMs || 0))) place = i + 1;
+    return { entry: entry, place: place };
+  });
+  // The round's fastest qualifying finisher: in a typing room the
+  // "Eats in haste!" line (90% or better); in a speaking room its
+  // twin "Tongue of fire!" (85% or better).
+  const speaking = ctx && ctx.inputMode === "speaking";
+  const fastFloor = speaking ? 85 : 90;
+  let fastest = null;
+  placed.forEach(function(p){
+    if (p.entry.pct >= fastFloor && (!fastest || (p.entry.durationMs || 0) < (fastest.durationMs || 0))) fastest = p.entry;
+  });
+  const topPct = placed.length ? placed[0].entry.pct : 0;
+  let bestGain = 0;
+  placed.forEach(function(p){
+    const rec = sp[p.entry.playerId];
+    if (rec && rec.lastPct != null) bestGain = Math.max(bestGain, p.entry.pct - rec.lastPct);
+  });
+  const results = {};
+  placed.forEach(function(p){
+    const entry = p.entry;
+    const rec = sp[entry.playerId] || (sp[entry.playerId] = sessionEmptyPlayer());
+    let pts = p.place <= SESSION_LADDER.length ? SESSION_LADDER[p.place - 1] : SESSION_FINISH_POINTS;
+    const target = targetTimeMs(entry.total || (ctx && ctx.wordCount) || 0, ctx && ctx.inputMode);
+    if (entry.pct === 100) pts += SESSION_BONUS_PERFECT;
+    if (target > 0 && (entry.durationMs || 0) < target) pts += SESSION_BONUS_UNDER_TARGET;
+    rec.points = (rec.points || 0) + pts;
+    rec.games = (rec.games || 0) + 1;
+    if (p.place === 1) rec.wins = (rec.wins || 0) + 1;
+    if (entry.pct > (rec.bestPct || 0)) rec.bestPct = entry.pct;
+    if (entry.pct >= 80) rec.over80 = (rec.over80 || 0) + 1;
+    rec.lastPoints = pts;
+    results[entry.playerId] = { points: pts, titleKey: "" };
+  });
+  // The session leader(s) once this game's points are in.
+  const leaderIds = {};
+  {
+    const ids = present.filter(function(id){ return !!sp[id]; });
+    const sorted = ids.slice().sort(function(x, y){ return sessionComparePlayers(sp[x], sp[y]); });
+    if (sorted.length){
+      const top = sp[sorted[0]];
+      sorted.forEach(function(id){
+        const rec = sp[id];
+        if ((rec.points || 0) === (top.points || 0) && (rec.wins || 0) === (top.wins || 0) &&
+            (rec.bestPct || 0) === (top.bestPct || 0)) leaderIds[id] = true;
+      });
+    }
+  }
+  placed.forEach(function(p){
+    const entry = p.entry;
+    const rec = sp[entry.playerId];
+    const cands = [];
+    if (entry.pct === 100) cands.push("perfect");
+    if (entry.pct === topPct && entry.pct >= 95 && entry.pct < 100) cands.push("noAddSubtract");
+    if (fastest && fastest.playerId === entry.playerId) cands.push(speaking ? "tongue" : "haste");
+    if (leaderIds[entry.playerId]) cands.push("star");
+    if (rec.lastPct != null && bestGain > 0 && (entry.pct - rec.lastPct) === bestGain) cands.push("growing");
+    if ((rec.over80 || 0) >= 2) cands.push("fruit");
+    if ((entry.total || 0) >= 100) cands.push("race");
+    if ((rec.games || 0) >= 3) cands.push("diligent");
+    if ((rec.roundsSeen || 0) >= 3) cands.push("rooted");
+    if (entry.pct < 70) cands.push("sowed");
+    if ((rec.games || 0) === 1) cands.push("seed");
+    cands.push("pressed");
+    cands.sort(function(a, b){ return TITLE_RANK[a] - TITLE_RANK[b]; });
+    rec.titleKey = cands[0];
+    rec.titleRound = ctx.round;
+    results[entry.playerId].titleKey = cands[0];
+  });
+  placed.forEach(function(p){ sp[p.entry.playerId].lastPct = p.entry.pct; });
+  session.lastRound = ctx.round;
+  return { session: session, results: results };
+}
+// The first ▶ Continue press of a round earns the presser the
+// Watchman title — unless the title they already hold from this
+// round outranks it, in which case they keep the better one.
+// Returns the updated session, or null when the press changes
+// nothing (no awarded round, or someone pressed first).
+function sessionApplyContinue(session, round, playerId){
+  if (!session || session.lastRound !== round) return null;
+  if (session.firstContinue && session.firstContinue.round === round) return null;
+  const next = JSON.parse(JSON.stringify(session));
+  next.firstContinue = { round: round, playerId: playerId };
+  const rec = next.players && next.players[playerId];
+  if (rec && rec.titleRound === round && (TITLE_RANK[rec.titleKey] || 99) > TITLE_RANK.watchman){
+    rec.titleKey = "watchman";
+  }
+  return next;
+}
+// The click-a-player menu's action matrix, as data so the rules
+// are testable exactly as shipped: host-only management for
+// people, remove-only for bots, nothing on yourself, and plain
+// players / co-hosts get no people actions at all.
+function mpMenuActions(room, viewerId, targetId){
+  const players = (room && room.players) || {};
+  const viewer = players[viewerId], target = players[targetId];
+  if (!room || !viewer || !target) return [];
+  const viewerIsHost = room.hostId === viewerId;
+  const viewerManages = viewerIsHost || !!viewer.isCoHost;
+  if (target.isBot) return viewerManages ? ["removeBot"] : [];
+  if (targetId === viewerId) return [];
+  if (!viewerIsHost) return [];
+  const actions = [target.isCoHost ? "removeCoHost" : "makeCoHost", "promoteHost", "removePlayer"];
+  return actions;
+}
+// The longest-serving co-host inherits when the host leaves
+// (the owner: the room should not close on everyone). Bots and the
+// departing host are never eligible. Null when there is none.
+function mpPickHeir(room, excludeId){
+  const players = (room && room.players) || {};
+  let best = null;
+  Object.keys(players).forEach(function(id){
+    const p = players[id];
+    if (id === excludeId || !p || p.isBot || !p.isCoHost) return;
+    if (!best || (p.coHostSince || 0) < (players[best].coHostSince || 0)) best = id;
+  });
+  return best;
+}
+// The multi-path update that hands the host role over: the
+// target becomes host (and stops being a co-host); when
+// demoteSelf is set, the current host steps down to co-host —
+// The owner's "Promote to Host" (18 Dec 2026).
+function mpHostTransferUpdates(room, targetId, demoteSelfId, now){
+  const updates = {};
+  updates["hostId"] = targetId;
+  updates["players/" + targetId + "/isHost"] = true;
+  updates["players/" + targetId + "/isCoHost"] = false;
+  updates["players/" + targetId + "/coHostSince"] = null;
+  if (demoteSelfId){
+    updates["players/" + demoteSelfId + "/isHost"] = false;
+    updates["players/" + demoteSelfId + "/isCoHost"] = true;
+    updates["players/" + demoteSelfId + "/coHostSince"] = now;
+  }
+  return updates;
+}
+//__SESSION_PURE_END__
+function mpRoomInputMode(room){
+  return room && room.inputMode === "speaking" ? "speaking" : "typing";
+}
+function mpRoomGradeMode(room){
+  return mpRoomInputMode(room) === "speaking" ? "speak" : "type";
+}
+function mpIsCoHost(room, playerId){
+  const p = (room && room.players || {})[playerId];
+  return !!(p && p.isCoHost && !p.isBot);
+}
+function mpCanManage(){
+  // Host and co-hosts run the room day to day (start matches, add
+  // and remove bots, switch the mode); the host alone promotes
+  // and demotes, removes people and closes the room.
+  return !!(mpState.room && (mpState.isHost || mpIsCoHost(mpState.room, mpState.playerId)));
+}
+let mpPendingInputMode = "typing";
+function mpSetPendingMode(m){
+  mpPendingInputMode = m === "speaking" ? "speaking" : "typing";
+  $("mpCreateModeType").classList.toggle("active", mpPendingInputMode === "typing");
+  $("mpCreateModeSpeak").classList.toggle("active", mpPendingInputMode === "speaking");
+}
+async function mpSetRoomMode(newMode){
+  if (!mpState.roomRef || !mpState.room || mpState.room.status !== "lobby") return;
+  if (!mpCanManage()) return;
+  if (newMode !== "typing" && newMode !== "speaking") return;
+  if (mpRoomInputMode(mpState.room) === newMode) return;
+  try {
+    await mpState.roomRef.update({ inputMode: newMode });
+    chatPushEvent(newMode === "speaking" ? "🎤 Mode changed to Speaking" : "⌨️ Mode changed to Typing");
+  } catch(e){ mpSetGameStatus("The mode could not be changed just then. Please check your connection."); }
+}
+// Awards the round's session points and titles, exactly once:
+// the write is a transaction on the session node guarded by
+// lastRound, so whichever client in the room notices first does
+// it and every other client's attempt aborts. The committer
+// announces the points in the lobby chat.
+let mpAwardInFlight = "";
+async function mpAwardRoundPoints(room){
+  if (!mpState.roomRef || !room || !room.submissions) return;
+  if (!mpAllSubmitted(room)) return;
+  const round = room.round || 1;
+  if (sessionAlreadyAwarded(room.session, round)) return;
+  const flightKey = mpState.roomCode + "|" + round;
+  if (mpAwardInFlight === flightKey) return;
+  const entries = mpSortSubmissions(room.submissions);
+  if (!entries.length) return;
+  const ctx = {
+    round: round,
+    inputMode: mpRoomInputMode(room),
+    wordCount: entries[0].total || 0,
+    playersPresent: Object.keys(room.players || {})
+  };
+  mpAwardInFlight = flightKey;
+  try {
+    const result = await mpState.roomRef.child("session").transaction(function(current){
+      if (sessionAlreadyAwarded(current, round)) return;
+      return sessionAwardRound(current || null, entries, ctx).session;
+    });
+    if (result && result.committed && result.snapshot){
+      const session = result.snapshot.val();
+      const names = {};
+      Object.keys(room.players || {}).forEach(function(id){ names[id] = (room.players[id] || {}).name || "Player"; });
+      Object.keys(room.submissions || {}).forEach(function(id){ if (!names[id]) names[id] = (room.submissions[id] || {}).name || "Player"; });
+      const parts = [];
+      entries.forEach(function(entry){
+        const rec = session && session.players && session.players[entry.playerId];
+        if (rec && rec.titleRound === round) parts.push((names[entry.playerId] || "Player") + " +" + (rec.lastPoints || 0));
+      });
+      if (parts.length) chatPushEvent("🏆 Round " + round + " points: " + parts.join(" · "));
+    }
+  } catch(e){}
+  if (mpAwardInFlight === flightKey) mpAwardInFlight = "";
+}
+// ▶ Continue playing (the owner): back to the lobby with the session
+// points kept, marked ready for the next game. The host's
+// Continue also reopens the lobby (the rematch transition). The
+// first press of the round earns the Watchman title.
+async function mpContinuePlaying(){
+  if (!mpState.roomRef || !mpState.room) return;
+  const room = mpState.room;
+  if (room.status !== "finished" && !(room.status === "playing" && mpAllSubmitted(room))) return;
+  const round = room.round || 1;
+  try {
+    await mpState.roomRef.child("session").transaction(function(current){
+      const next = sessionApplyContinue(current || null, round, mpState.playerId);
+      return next === null ? undefined : next;
+    });
+  } catch(e){}
+  try { await mpState.roomRef.child("players/" + mpState.playerId).update({ continued: true, ready: true }); }
+  catch(e){ mpSetGameStatus("Your Continue could not be saved just then. Please check your connection."); return; }
+  if (mpState.isHost){ mpRematch(); }
+  else mpSetGameStatus("✅ You're in for the next game — the host will reopen the lobby in a moment.");
+}
+// The session leaderboard in the lobby: this room's points table,
+// sorted by points, then wins, then best accuracy, with each
+// player's current title under their name.
+function mpRenderSessionBoard(room){
+  const board = $("sessionBoard");
+  if (!board) return;
+  const players = (room && room.players) || {};
+  const sp = (room && room.session && room.session.players) || {};
+  const rows = Object.keys(players).map(function(id){
+    return { id: id, player: players[id], rec: sp[id] || sessionEmptyPlayer() };
+  }).sort(function(a, b){
+    const byPoints = sessionComparePlayers(a.rec, b.rec);
+    if (byPoints) return byPoints;
+    return String(a.player.name || "").localeCompare(String(b.player.name || ""));
+  });
+  const anyPoints = rows.some(function(r){ return (r.rec.points || 0) > 0; });
+  if (!anyPoints){
+    board.innerHTML = '<li><span class="note">No games finished yet — session points and titles appear here after the first match.</span></li>';
+    return;
+  }
+  board.innerHTML = rows.map(function(r){
+    const def = r.rec.titleKey ? titleDef(r.rec.titleKey) : null;
+    return "<li><span class=\"player-line\">" + avatarHTML(r.player) + " <b>" + escapeHTML(r.player.name || "Player") + "</b>" +
+      (r.player.isHost ? " 👑 Host" : (r.player.isCoHost ? " ⭐ Co-host" : "")) +
+      "<span class=\"session-points\">" + (r.rec.points || 0) + " pts" + ((r.rec.wins || 0) > 0 ? " · 🏆 " + r.rec.wins : "") + "</span></span>" +
+      (def ? "<span class=\"title-line\">" + def.emoji + " " + escapeHTML(def.text) + "</span>" : "") + "</li>";
+  }).join("");
+}
+// ── The click-a-player menu (v2.8.0) ──
+// Tapping a player in the lobby opens this small menu; the
+// actions it offers come from mpMenuActions (the pure matrix).
+const playerMenu = { playerId: "" };
+function mpClosePlayerMenu(){
+  const menu = $("playerMenu");
+  if (menu){ menu.classList.add("hidden"); menu.innerHTML = ""; }
+  playerMenu.playerId = "";
+}
+function mpOpenPlayerMenu(playerId, x, y){
+  const room = mpState.room;
+  if (!room || room.status !== "lobby") return;
+  const target = (room.players || {})[playerId];
+  const menu = $("playerMenu");
+  if (!target || !menu) return;
+  const labels = {
+    makeCoHost: "⭐ Make co-host", removeCoHost: "⭐ Remove co-host",
+    promoteHost: "👑 Promote to Host", removePlayer: "🚪 Remove from room",
+    removeBot: "🚪 Remove from room"
+  };
+  const actions = mpMenuActions(room, mpState.playerId, playerId);
+  const role = target.isBot ? "" : (target.isHost ? " 👑 Host" : (target.isCoHost ? " ⭐ Co-host" : ""));
+  menu.innerHTML = '<div class="player-menu-head">' + avatarHTML(target) + " <b>" + escapeHTML(target.name || "Player") + "</b>" + role + "</div>" +
+    (actions.length
+      ? actions.map(function(a){
+          return '<button type="button" data-menu-action="' + a + '">' + labels[a] + "</button>";
+        }).join("")
+      : '<p class="note" style="margin:2px 0 0;">No actions available.</p>');
+  menu.classList.remove("hidden");
+  menu.style.left = Math.max(8, Math.min(x, window.innerWidth - 248)) + "px";
+  menu.style.top = Math.max(8, Math.min(y, window.innerHeight - 260)) + "px";
+  playerMenu.playerId = playerId;
+}
+async function mpMakeCoHost(playerId){
+  if (!mpState.isHost || !mpState.roomRef || !mpState.room) return;
+  const target = (mpState.room.players || {})[playerId];
+  if (!target || target.isBot || target.isHost || playerId === mpState.playerId) return;
+  try {
+    await mpState.roomRef.child("players/" + playerId).update({ isCoHost: true, coHostSince: Date.now() });
+    chatPushEvent("⭐ " + (target.name || "Player") + " is now a co-host");
+  } catch(e){ mpSetGameStatus("That change could not be saved just then. Please check your connection."); }
+}
+async function mpRemoveCoHost(playerId){
+  if (!mpState.isHost || !mpState.roomRef || !mpState.room) return;
+  const target = (mpState.room.players || {})[playerId];
+  if (!target || target.isBot || !target.isCoHost) return;
+  try {
+    await mpState.roomRef.child("players/" + playerId).update({ isCoHost: false, coHostSince: null });
+    chatPushEvent("⭐ " + (target.name || "Player") + " is no longer a co-host");
+  } catch(e){ mpSetGameStatus("That change could not be saved just then. Please check your connection."); }
+}
+async function mpPromoteHost(playerId){
+  if (!mpState.isHost || !mpState.roomRef || !mpState.room) return;
+  const target = (mpState.room.players || {})[playerId];
+  if (!target || target.isBot || playerId === mpState.playerId) return;
+  try {
+    await mpState.roomRef.update(mpHostTransferUpdates(mpState.room, playerId, mpState.playerId, Date.now()));
+    chatPushEvent("👑 " + (target.name || "Player") + " is now the host");
+  } catch(e){ mpSetGameStatus("The host change could not be saved just then. Please check your connection."); }
+}
+async function mpRemovePlayer(playerId){
+  if (!mpState.isHost || !mpState.roomRef || !mpState.room) return;
+  const target = (mpState.room.players || {})[playerId];
+  if (!target || target.isBot || playerId === mpState.playerId) return;
+  try {
+    await mpState.roomRef.child("players/" + playerId).remove();
+    chatPushEvent((target.name || "Player") + " was removed from the room.");
+  } catch(e){ mpSetGameStatus("That player could not be removed just then. Please check your connection."); }
+}
+function mpMenuDispatch(action, playerId){
+  mpClosePlayerMenu();
+  if (action === "makeCoHost") mpMakeCoHost(playerId);
+  else if (action === "removeCoHost") mpRemoveCoHost(playerId);
+  else if (action === "promoteHost") mpPromoteHost(playerId);
+  else if (action === "removePlayer") mpRemovePlayer(playerId);
+  else if (action === "removeBot") mpRemoveBot(playerId);
 }
 
 // ── Bots (v2.7.0 — the owner, 17 Dec 2026, 11:37 PM AEDT) ──
@@ -907,9 +1643,15 @@ function mpSubmitResult(grade, text){
 //    corruptions per difficulty, then graded by the EXISTING
 //    gradeRecitation/tokeniseWords (the v2.5.18 dash rule included)
 //    — there is no separate bot grader.
-//  • If the host leaves or their tab closes mid-game, the bots
-//    simply stop progressing (the host-leave flow already governs
-//    the room: a host leaving removes it). Documented v1 limit.
+//  • v2.8.0: speeds are per-mode (typing 25/40/60 wpm, speaking
+//    70/100/135) and the attempt is graded as the room's mode.
+//    Co-hosts may add and remove bots too (the simulation still
+//    runs on the host's client alone). A bot's arrival/departure
+//    is announced in the lobby chat by the managing client, like
+//    anyone's — a bot itself still never authors a chat message.
+//    If the host leaves, the room passes to a co-host when there
+//    is one (the v2.8.0 inheritance); the bots stop progressing
+//    only if the room itself closes.
 //__BOT_PURE_START__
 const BOT_NAME_POOL = [
   "Ezra", "Lydia", "Barnabas", "Silas", "Priscilla", "Aquila",
@@ -919,10 +1661,18 @@ const BOT_NAME_POOL = [
   "Nathan", "Joel", "Anna", "Simeon", "Martha"
 ];
 const BOT_DIFFICULTIES = {
-  easy:   { label: "Easy",   minAcc: 0.70, maxAcc: 0.84, wpm: 45 },
-  medium: { label: "Medium", minAcc: 0.85, maxAcc: 0.93, wpm: 75 },
-  hard:   { label: "Hard",   minAcc: 0.95, maxAcc: 0.99, wpm: 115 }
+  // v2.8.0: speeds are per-mode pairs now. One table for both
+  // modes was unfair once rooms became mode-locked (the owner's design
+  // pass, 17–18 Dec 2026): 115 wpm is beyond typing from memory,
+  // yet slower than ordinary speech. Accuracy bands are unchanged.
+  easy:   { label: "Easy",   minAcc: 0.70, maxAcc: 0.84, wpm: { typing: 25, speaking: 70 } },
+  medium: { label: "Medium", minAcc: 0.85, maxAcc: 0.93, wpm: { typing: 40, speaking: 100 } },
+  hard:   { label: "Hard",   minAcc: 0.95, maxAcc: 0.99, wpm: { typing: 60, speaking: 135 } }
 };
+function botWpm(difficultyKey, inputMode){
+  const diff = BOT_DIFFICULTIES[difficultyKey] || BOT_DIFFICULTIES.medium;
+  return inputMode === "speaking" ? diff.wpm.speaking : diff.wpm.typing;
+}
 // Plausible wrong words a bot can land on — ordinary Bible-vocabulary
 // words, so a substitution reads like a memory slip, not gibberish.
 const BOT_SUB_WORDS = [
@@ -968,9 +1718,11 @@ function botGenerateAttempt(tokens, difficultyKey, rand){
   }
   return words.join(" ");
 }
-function botDurationMs(totalWords, difficultyKey){
-  const diff = BOT_DIFFICULTIES[difficultyKey] || BOT_DIFFICULTIES.medium;
-  return totalWords > 0 ? (totalWords / diff.wpm) * 60000 : 0;
+function botDurationMs(totalWords, difficultyKey, inputMode){
+  // v2.8.0: the duration runs at the bot's speed for the ROOM's
+  // mode; callers that don't pass a mode get the typing pace
+  // (the legacy default, as before).
+  return totalWords > 0 ? Math.round((totalWords / botWpm(difficultyKey, inputMode)) * 60000) : 0;
 }
 // Picks a pool name not already used in the room (usedNames are the
 // display names of everyone present, humans and bots alike — the
@@ -1000,7 +1752,8 @@ function botRandomAvatarId(rand){
 function botSyncPanel(room, players){
   const panel = $("botPanel");
   if (!panel) return;
-  const show = !!(mpState.isHost && room && room.status === "lobby");
+  // v2.8.0: co-hosts share the day-to-day controls with the host.
+  const show = !!(mpCanManage() && room && room.status === "lobby");
   panel.classList.toggle("hidden", !show);
   if (!show){
     $("botDifficultyRow").classList.add("hidden");
@@ -1014,7 +1767,7 @@ function botSyncPanel(room, players){
     : "Bots join as ordinary players with a Bible name and a character picture. Pick a difficulty for each one.";
 }
 async function mpAddBot(difficultyKey){
-  if (!mpState.active || !mpState.roomRef || !mpState.isHost) return;
+  if (!mpState.active || !mpState.roomRef || !mpCanManage()) return;
   if (!BOT_DIFFICULTIES[difficultyKey]) return;
   const room = mpState.room;
   if (!room || room.status !== "lobby") return;
@@ -1039,6 +1792,9 @@ async function mpAddBot(difficultyKey){
   mpState.bots[botId] = { name: name, diff: difficultyKey, timer: null, done: false };
   try {
     await mpState.roomRef.child("players/" + botId).set(record);
+    // v2.8.0 (the owner): lobby status changes are announced in the
+    // chat — a bot arriving is announced like anyone arriving.
+    chatPushEvent(name + " joined the room 🎉");
     mpSetGameStatus(name + " (" + BOT_DIFFICULTIES[difficultyKey].label + ") is in the room.");
   } catch(e){
     delete mpState.bots[botId];
@@ -1046,13 +1802,16 @@ async function mpAddBot(difficultyKey){
   }
 }
 async function mpRemoveBot(botId){
-  if (!mpState.active || !mpState.roomRef || !mpState.isHost) return;
+  if (!mpState.active || !mpState.roomRef || !mpCanManage()) return;
   if (!mpState.room || mpState.room.status !== "lobby") return;
   const rec = (mpState.room.players || {})[botId];
   if (!rec || !rec.isBot) return;
   botStopOne(botId);
   delete mpState.bots[botId];
-  try { await mpState.roomRef.child("players/" + botId).remove(); }
+  try {
+    await mpState.roomRef.child("players/" + botId).remove();
+    chatPushEvent((rec.name || "A player") + " left the room 👋");
+  }
   catch(e){ mpSetGameStatus("That bot could not be removed just then. Please check your connection."); }
 }
 function botStopOne(botId){
@@ -1082,7 +1841,11 @@ function botStartRound(room){
     sim.tokens = tokens;
     sim.attemptText = botGenerateAttempt(tokens, diff, null);
     sim.totalWords = tokens.length;
-    sim.durationMs = botDurationMs(tokens.length, diff);
+    // v2.8.0: the bot runs at its speed for the ROOM's mode, and
+    // its attempt is graded as that mode too.
+    sim.inputMode = mpRoomInputMode(room);
+    sim.gradeMode = mpRoomGradeMode(room);
+    sim.durationMs = botDurationMs(tokens.length, diff, sim.inputMode);
     sim.round = room.round || 1;
     sim.done = false;
     sim.lastWords = -1;
@@ -1098,12 +1861,21 @@ function botTick(botId){
     botStopOne(botId);
     return;
   }
-  const diff = BOT_DIFFICULTIES[sim.diff] || BOT_DIFFICULTIES.medium;
   const elapsed = Date.now() - (mpState.roundStartedAt || Date.now());
-  const words = Math.max(0, Math.min(sim.totalWords, Math.floor((elapsed / 60000) * diff.wpm)));
+  const words = Math.max(0, Math.min(sim.totalWords, Math.floor((elapsed / 60000) * botWpm(sim.diff, sim.inputMode))));
   if (words !== sim.lastWords){
     sim.lastWords = words;
     mpState.roomRef.child("players/" + botId + "/progressWords").set(words).catch(function(){});
+  }
+  // v2.8.0: the finish-line grace timer cuts a slow bot off at
+  // expiry — it hands in the words it had reached, no more, and
+  // its time is the time it was actually given.
+  const graceEndsAt = mpState.room && typeof mpState.room.graceEndsAt === "number" ? mpState.room.graceEndsAt : null;
+  if (graceEndsAt !== null && Date.now() >= graceEndsAt){
+    sim.attemptText = sim.attemptText.split(/\s+/).filter(Boolean).slice(0, sim.lastWords < 0 ? words : sim.lastWords).join(" ");
+    sim.durationMs = elapsed;
+    botSubmit(botId);
+    return;
   }
   if (elapsed >= sim.durationMs) botSubmit(botId);
 }
@@ -1114,7 +1886,8 @@ function botSubmit(botId){
   botStopOne(botId);
   if (!mpState.roomRef) return;
   const rec = (mpState.room && mpState.room.players || {})[botId] || {};
-  const grade = gradeRecitation(sim.tokens, tokeniseWords(sim.attemptText), "type");
+  // v2.8.0: graded as the room's mode, and the submission says so.
+  const grade = gradeRecitation(sim.tokens, tokeniseWords(sim.attemptText), sim.gradeMode || "type");
   const submission = {
     name: sim.name || rec.name || "Player",
     avatarId: rec.avatarId || "",
@@ -1125,10 +1898,12 @@ function botSubmit(botId){
     wrong: grade.wrong,
     missed: grade.missed,
     total: grade.total,
+    inputMode: sim.inputMode || "typing",
     durationMs: Math.round(sim.durationMs),
     submittedAt: firebase.database.ServerValue.TIMESTAMP
   };
   mpState.roomRef.child("submissions/" + botId).set(submission)
+    .then(function(){ return mpStartGraceTimer(Math.round(sim.durationMs)); })
     .then(function(){
       return mpState.roomRef.child("players/" + botId).update({ submitted: true, progressWords: sim.totalWords });
     })
@@ -1377,6 +2152,7 @@ function enterRoundChrome(){
 function exitRoundChrome(){ document.body.classList.remove("in-round"); }
 function roundExit(){
   exitRoundChrome();
+  targetHide();
   if (mpState.active) musicSetSoloDuck(false); else musicSoloRoundEnd();
   if (mpState.active){
     $("testPanel").classList.add("hidden");
@@ -1389,6 +2165,169 @@ function roundExit(){
     $("studyPanel").classList.remove("hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+}
+
+// ── Target time + finish-line grace (v2.8.0 — the owner) ──
+// The target time is a guide computed from the passage's word
+// count (typing 30 wpm, speaking 90 wpm — reciting from memory,
+// not copying). The bar fills toward it; passing it changes the
+// colour only. The grace line is separate: once the first player
+// in a room submits, everyone else gets leftover time equal to
+// half that first finisher's completion time, shown here, and
+// at expiry an unfinished player is auto-submitted with
+// whatever they have so far.
+const targetUi = { timer: null, startedAt: 0, targetMs: 0, frozenMs: null };
+let soloRoundStartedAt = 0;
+function targetShow(startedAt, targetMs){
+  targetStopTimer();
+  targetUi.startedAt = startedAt || Date.now();
+  targetUi.targetMs = targetMs || 0;
+  targetUi.frozenMs = null;
+  const bar = $("targetBar");
+  if (!bar) return;
+  bar.classList.remove("hidden");
+  targetTick();
+  targetUi.timer = setInterval(targetTick, 250);
+}
+function targetTick(){
+  const bar = $("targetBar");
+  if (!bar) return;
+  const elapsed = targetUi.frozenMs != null ? targetUi.frozenMs : Math.max(0, Date.now() - targetUi.startedAt);
+  $("targetElapsed").textContent = mpFormatDuration(elapsed);
+  $("targetTimeLabel").textContent = "⏱ Target time " + mpFormatDuration(targetUi.targetMs);
+  const pct = targetUi.targetMs > 0 ? Math.min(100, (elapsed / targetUi.targetMs) * 100) : 100;
+  $("targetFill").style.width = pct + "%";
+  const over = targetUi.targetMs > 0 && elapsed > targetUi.targetMs;
+  $("targetFill").classList.toggle("over", over);
+  bar.classList.toggle("over", over);
+  graceTick();
+}
+function targetFreeze(durationMs){
+  targetUi.frozenMs = Math.max(0, durationMs || 0);
+  targetTick();
+  targetStopTimer();
+}
+function targetStopTimer(){
+  if (targetUi.timer){ clearInterval(targetUi.timer); targetUi.timer = null; }
+}
+function targetHide(){
+  targetStopTimer();
+  const bar = $("targetBar");
+  if (bar) bar.classList.add("hidden");
+  const line = $("graceLine");
+  if (line){ line.classList.add("hidden"); line.textContent = ""; }
+}
+// The grace countdown lives on the room (graceEndsAt), set by
+// the first submission of the round. It never applies before
+// that first submission — nobody is rushed while everyone is
+// still reciting.
+function graceTick(){
+  const line = $("graceLine");
+  if (!line) return;
+  const room = mpState.room;
+  const active = !!(mpState.active && room && room.status === "playing" &&
+    typeof room.graceEndsAt === "number" && !mpState.submitted);
+  if (!active){
+    line.classList.add("hidden");
+    return;
+  }
+  const remaining = room.graceEndsAt - Date.now();
+  if (remaining > 0){
+    line.textContent = "⏳ " + mpFormatDuration(remaining) + " left to finish — the first result is in.";
+    line.classList.remove("hidden");
+    return;
+  }
+  line.classList.add("hidden");
+  // Expiry: hand in whatever I have, exactly as it stands.
+  if (mpState.graceAutoRound !== (room.round || 1)){
+    mpState.graceAutoRound = room.round || 1;
+    mpAutoSubmit();
+  }
+}
+// Auto-submit at grace expiry: the current input, graded as-is.
+// An empty input grades as an empty submission (everything
+// missed) — the round then closes into results as normal.
+function mpAutoSubmit(){
+  if (!mpState.active || mpState.submitted) return;
+  if (!mpState.room || mpState.room.status !== "playing") return;
+  const text = mode === "speak"
+    ? (finalTranscript + " " + interimTranscript).trim()
+    : $("typeInput").value;
+  wantListening = false;
+  if (recognising && recognition) recognition.stop();
+  const p = getPassage();
+  const grade = gradeRecitation(p.tokens, tokeniseWords(text || ""), mode);
+  lastRoundDurationMs = mpState.roundStartedAt ? Date.now() - mpState.roundStartedAt : 0;
+  showResult(grade, text);
+  targetFreeze(lastRoundDurationMs);
+  mpSubmitResult(grade, text);
+  recordStats(grade, "multiplayer", false);
+  mpSetGameStatus("⏳ Time — your recitation was handed in as it stood.");
+}
+// ── The hide-% scaffold (v2.8.0) ──
+// Showdown's hide mechanic is binary (the text hides; Peek is
+// the way back), so the hide % is applied as a scaffold line in
+// the test phase: that share of the passage's words is blanked,
+// the rest stays visible as prompts. In a room the % is the
+// ROOM's setting — set by the host or a co-host in the lobby,
+// the same for everyone — and the blanking itself is seeded by
+// round + passage, so every player in the room sees the same
+// scaffold. At 100% nothing is shown — the round is the game
+// as it has always been.
+let hidePct = 100;
+try {
+  const savedHide = parseInt(window.localStorage.getItem("tp_hide_pct") || "100", 10);
+  if (savedHide >= 0 && savedHide <= 100) hidePct = savedHide;
+} catch(e){}
+function effectiveHidePct(){
+  if (mpState.active && mpState.room && typeof mpState.room.hidePct === "number") return mpState.room.hidePct;
+  return hidePct;
+}
+function effectivePassageSource(){
+  if (mpState.active && mpState.room) return mpState.room.passageSource === "random" ? "random" : "chosen";
+  return passageSource;
+}
+function scaffoldHiddenIndexes(total, pct, seedText){
+  const hidden = {};
+  if (pct >= 100){ for (let i = 0; i < total; i++) hidden[i] = true; return hidden; }
+  if (pct <= 0) return hidden;
+  let seed = 0;
+  for (let i = 0; i < seedText.length; i++) seed = (seed * 31 + seedText.charCodeAt(i)) >>> 0;
+  const order = [];
+  for (let i = 0; i < total; i++) order.push(i);
+  let s = seed || 1;
+  const rnd = function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  for (let i = order.length - 1; i > 0; i--){
+    const j = Math.floor(rnd() * (i + 1));
+    const t = order[i]; order[i] = order[j]; order[j] = t;
+  }
+  const countHidden = Math.round(total * pct / 100);
+  for (let i = 0; i < countHidden; i++) hidden[order[i]] = true;
+  return hidden;
+}
+function renderScaffold(){
+  const box = $("scaffoldText");
+  if (!box) return;
+  const pct = effectiveHidePct();
+  // The scaffold belongs to Random draw (the only place the
+  // hide-% setting exists) — a chosen-passage round never
+  // shows it, whatever a stale % might say.
+  if (effectivePassageSource() !== "random" || pct >= 100){ box.classList.add("hidden"); box.innerHTML = ""; return; }
+  const p = getPassage();
+  const seedText = (mpState.active && mpState.room ? "room-round-" + (mpState.room.round || 1) : "solo") + "|" + refLabel(p);
+  const hidden = scaffoldHiddenIndexes(p.tokens.length, pct, seedText);
+  let html = "", lastKey = null, lastChapter = null;
+  p.tokens.forEach(function(t, idx){
+    const key = t.chapter + ":" + t.verse;
+    if (key !== lastKey){
+      const label = (lastKey !== null && t.chapter !== lastChapter) ? t.chapter + ":" + t.verse : t.verse;
+      html += '<span class="vnum">' + label + "</span> ";
+      lastKey = key; lastChapter = t.chapter;
+    }
+    html += hidden[idx] ? '<span class="w-blank">▁▁▁▁</span> ' : escapeHTML(t.raw) + " ";
+  });
+  box.innerHTML = html;
+  box.classList.remove("hidden");
 }
 
 // ── Lobby chat (v2.0.0) ──
@@ -1816,6 +2755,64 @@ function buildVerseSelectors(){
 // across the boundary from the same translation data; every token
 // carries its chapter AND verse, so grading, the ≥90% memorised keys
 // ("chapter:verse") and the lobby label all handle the range.
+// ── Random draw (v2.8.0 — the owner, 18 Dec 2026, 2:38 AM AEDT) ──
+// The draw picks a consecutive run of 1–2 verses from inside
+// the chosen range — the same drawn passage for everyone in
+// the room, revealed when the round begins.
+let passageSource = "chosen";
+let soloDrawn = false;
+function pickerPassageData(){
+  const fromParts = $("fromSel").value.split(":");
+  const toParts = $("toSel").value.split(":");
+  const data = {
+    ver: verSel.value,
+    chapter: parseInt(fromParts[0], 10), from: parseInt(fromParts[1], 10),
+    endChapter: parseInt(toParts[0], 10), to: parseInt(toParts[1], 10),
+    label: ""
+  };
+  data.label = refLabel(data);
+  return data;
+}
+function applyDrawnToPickers(d){
+  verSel.value = d.ver;
+  chapterSel.value = String(d.chapter);
+  buildChapterButtons();
+  fillVerses(false);
+  endChapterSel.value = String(d.endChapter);
+  fillVerses(true);
+  $("fromSel").value = d.chapter + ":" + d.from;
+  $("toSel").value = d.endChapter + ":" + d.to;
+  updateMeta();
+}
+function drawRandomVerses(verses, rand){
+  const rng = rand || Math.random;
+  const n = (verses || []).length;
+  if (!n) return null;
+  const len = n === 1 ? 1 : (rng() < 0.5 ? 1 : 2);
+  const start = Math.floor(rng() * (n - len + 1));
+  return verses.slice(start, start + len);
+}
+function versesInRange(range){
+  const verses = [];
+  const endCh = range.endChapter || range.chapter;
+  for (let ch = range.chapter; ch <= endCh; ch++){
+    versesFor(range.ver, ch).forEach(function(v){
+      if (ch === range.chapter && v[0] < range.from) return;
+      if (ch === endCh && v[0] > range.to) return;
+      verses.push([v[0], v[1], ch]);
+    });
+  }
+  return verses;
+}
+function drawFromRange(range){
+  if (!range) return null;
+  const drawn = drawRandomVerses(versesInRange(range), null);
+  if (!drawn || !drawn.length) return null;
+  const first = drawn[0], last = drawn[drawn.length - 1];
+  const data = { ver: range.ver, chapter: first[2], endChapter: last[2], from: first[0], to: last[0], label: "" };
+  data.label = refLabel(data);
+  return data;
+}
 function getPassage(){
   const ver = $("versionSel").value;
   const startCh = parseInt($("chapterSel").value, 10);
@@ -1870,13 +2867,29 @@ function renderStudy(){
   $("resultPanel").classList.add("hidden");
 }
 function setMode(m){
+  // v2.8.0: in a room round the room's mode is forced — the
+  // player's own toggle cannot move it until the round is over.
+  if (mpState.active && mpState.room && mpState.room.status === "playing") m = mpRoomGradeMode(mpState.room);
   mode = m;
   $("modeType").classList.toggle("active", m === "type");
   $("modeSpeak").classList.toggle("active", m === "speak");
   $("typeBox").classList.toggle("hidden", m !== "type");
   $("speakBox").classList.toggle("hidden", m !== "speak");
+  mpSyncModeLock();
   if (m === "speak") checkMicState();
 }
+function mpSyncModeLock(){
+  // The owner's minimalism rule (v2.8.0): during a room round the
+  // mode is the room's, so the mode toggle does not appear at
+  // all — hidden, not greyed out. The inactive mode's controls
+  // (type box / speak box with its mic controls) are likewise
+  // hidden by setMode, as they always have been.
+  const locked = !!(mpState.active && mpState.room && mpState.room.status === "playing");
+  const t = $("modeType"), s = $("modeSpeak");
+  if (t) t.classList.toggle("hidden", locked);
+  if (s) s.classList.toggle("hidden", locked);
+}
+let lastRoundDurationMs = null;
 function showResult(grade, saidText){
   const p = getPassage();
   $("scoreBig").textContent = grade.pct + "%";
@@ -1886,6 +2899,12 @@ function showResult(grade, saidText){
   if (grade.wrong) counts += '<span><span class="dot" style="background:var(--red)"></span>Wrong word: <b>' + grade.wrong + "</b></span>";
   counts += "<span>Total words: <b>" + grade.total + "</b></span>";
   $("countsBox").innerHTML = counts;
+  // v2.8.0: my time against the round's target time.
+  const targetMs = targetTimeMs(grade.total || 0, mode === "speak" ? "speaking" : "typing");
+  $("targetLine").textContent = targetMs > 0 && lastRoundDurationMs != null
+    ? "⏱ Your time " + mpFormatDuration(lastRoundDurationMs) + " · Target time " + mpFormatDuration(targetMs) +
+      (lastRoundDurationMs < targetMs ? " — ⏱ Under target time!" : "")
+    : "";
   let html = "", lastKey = null, lastChapter = null;
   p.tokens.forEach(function(t, idx){
     const key = t.chapter + ":" + t.verse;
@@ -1913,6 +2932,10 @@ function gradeFromText(text){
   const said = tokeniseWords(text || "");
   if (!said.length){ alert("Nothing to grade yet — recite the passage first."); return null; }
   const grade = gradeRecitation(p.tokens, said, mode);
+  lastRoundDurationMs = mpState.active
+    ? (mpState.roundStartedAt ? Date.now() - mpState.roundStartedAt : 0)
+    : (soloRoundStartedAt ? Date.now() - soloRoundStartedAt : 0);
+  targetFreeze(lastRoundDurationMs);
   showResult(grade, text);
   mpSubmitResult(grade, text);
   // Saved stats (signed-in players only): one shared recording path for solo
@@ -2053,16 +3076,53 @@ $("toSel").addEventListener("change", function(){
 // and (v2.2.8) the setup panel's "▶ Play by yourself" button: hide
 // the text, open the test panel, bring the music in.
 function startSoloRound(){
+  // v2.8.0: a random-draw solo round draws FIRST and shows the
+  // drawn passage to memorise — the next Hide press starts the
+  // test on it, exactly as a room round reveals its draw at go.
+  if (!mpState.active && passageSource === "random" && !soloDrawn){
+    const drawn = drawFromRange(pickerPassageData());
+    if (drawn){
+      applyDrawnToPickers(drawn);
+      soloDrawn = true;
+      renderStudy();
+      $("setupStatus").textContent = "🎲 Drew " + drawn.label + " — read it in the study panel, memorise it, then hide the text to start your test.";
+      $("studyPanel").scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+  }
+  if (!mpState.active) soloDrawn = false;
   $("studyPanel").classList.add("hidden");
   $("testPanel").classList.remove("hidden");
   // Item 13: a solo round starting is what brings the music in
   // (fading up); in a match the lobby already started it, and the
   // round just ducks it while you recite.
   if (mpState.active) musicSetSoloDuck(true); else musicSoloRoundStart();
+  // v2.8.0: solo rounds run against the target time too, and the
+  // hide-% scaffold applies. (Room rounds get both from the room
+  // render instead — the room's mode and settings rule there.)
+  if (!mpState.active){
+    soloRoundStartedAt = Date.now();
+    targetShow(soloRoundStartedAt, targetTimeMs(getPassage().tokens.length, mode === "speak" ? "speaking" : "typing"));
+    renderScaffold();
+  }
   enterRoundChrome();
   $("testPanel").scrollIntoView({ behavior: "smooth" });
 }
-$("hideBtn").addEventListener("click", startSoloRound);
+$("hideBtn").addEventListener("click", function(){
+  // v2.8.0: in a random-draw room round the study panel is the
+  // reveal of the draw — this button means "I've read it" and
+  // opens my test panel. My time still runs from the round's
+  // shared start; everyone recites against the same clock.
+  if (mpState.active && mpState.room && mpState.room.status === "playing" &&
+      mpState.room.passageSource === "random" && !mpState.submitted){
+    mpState.studiedRound = mpState.room.round || 1;
+    $("studyPanel").classList.add("hidden");
+    $("testPanel").classList.remove("hidden");
+    $("testPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  startSoloRound();
+});
 $("soloBtn").addEventListener("click", startSoloRound);
 $("peekBtn").addEventListener("click", function(){ $("studyPanel").classList.remove("hidden"); $("studyPanel").scrollIntoView({ behavior: "smooth" }); });
 $("peekBtn2").addEventListener("click", function(){ $("studyPanel").classList.remove("hidden"); $("studyPanel").scrollIntoView({ behavior: "smooth" }); });
@@ -2100,7 +3160,8 @@ $("mpCreateBtn").addEventListener("click", mpCreateRoom);
 $("mpJoinBtn").addEventListener("click", mpJoinRoom);
 $("mpReadyBtn").addEventListener("click", mpToggleReady);
 $("mpStartBtn").addEventListener("click", mpStartMatch);
-$("mpRematchBtn").addEventListener("click", mpRematch);
+$("mpCancelStartBtn").addEventListener("click", mpCancelStart);
+$("mpContinueBtn").addEventListener("click", mpContinuePlaying);
 $("mpLeaveBtn").addEventListener("click", mpLeaveRoom);
 $("mpLeaveBtn2").addEventListener("click", mpLeaveRoom);
 $("mpInviteBtn").addEventListener("click", mpCopyInvite);
@@ -2145,6 +3206,51 @@ $("mpRejoinBtn").addEventListener("click", function(){
   enterRoundChrome();
   $("testPanel").scrollIntoView({ behavior: "smooth", block: "start" });
 });
+// ── v2.8.0 wiring: room mode, passage source, hide %, player menu ──
+$("mpCreateModeType").addEventListener("click", function(){ mpSetPendingMode("typing"); });
+$("mpCreateModeSpeak").addEventListener("click", function(){ mpSetPendingMode("speaking"); });
+$("lobbyModeTypeBtn").addEventListener("click", function(){ mpSetRoomMode("typing"); });
+$("lobbyModeSpeakBtn").addEventListener("click", function(){ mpSetRoomMode("speaking"); });
+function passSourceSet(source){
+  passageSource = source === "random" ? "random" : "chosen";
+  $("passSourceChosen").classList.toggle("active", passageSource === "chosen");
+  $("passSourceRandom").classList.toggle("active", passageSource === "random");
+  $("passSourceNote").classList.toggle("hidden", passageSource !== "random");
+  // Minimalism rule: the hide-% control appears only for a
+  // random draw. (In a room, the room's own source rules — the
+  // room render drives the wrap there.)
+  if (!mpState.active) $("hidePctWrap").classList.toggle("hidden", passageSource !== "random");
+}
+$("passSourceChosen").addEventListener("click", function(){ passSourceSet("chosen"); });
+$("passSourceRandom").addEventListener("click", function(){ passSourceSet("random"); });
+$("hidePctRange").addEventListener("input", function(){
+  const value = Math.max(0, Math.min(100, parseInt(this.value, 10) || 0));
+  hidePct = value;
+  $("hidePctLabel").textContent = value + "%";
+  try { window.localStorage.setItem("tp_hide_pct", String(value)); } catch(e){}
+  // In a room the slider IS the room setting (host / co-hosts,
+  // lobby only — the render keeps it disabled otherwise).
+  if (mpState.active && mpState.roomRef && mpState.room && mpState.room.status === "lobby" && mpCanManage()){
+    mpState.roomRef.child("hidePct").set(value).catch(function(){});
+  }
+});
+$("hidePctRange").value = String(hidePct);
+$("hidePctLabel").textContent = hidePct + "%";
+$("mpPlayerList").addEventListener("click", function(ev){
+  if (!ev.target || !ev.target.closest) return;
+  if (ev.target.closest("button")) return; // buttons in a row keep their own jobs
+  const row = ev.target.closest("[data-player-row]");
+  if (row) mpOpenPlayerMenu(row.getAttribute("data-player-row"), ev.clientX || 0, ev.clientY || 0);
+});
+$("playerMenu").addEventListener("click", function(ev){
+  const btn = ev.target && ev.target.closest ? ev.target.closest("[data-menu-action]") : null;
+  if (btn) mpMenuDispatch(btn.getAttribute("data-menu-action"));
+});
+document.addEventListener("pointerdown", function(ev){
+  if (playerMenu.openFor && ev.target && ev.target.closest &&
+      !ev.target.closest("#playerMenu") && !ev.target.closest("[data-player-row]")) mpClosePlayerMenu();
+});
+document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") mpClosePlayerMenu(); });
 
 // ── Page init ──
 renderShell();
