@@ -95,6 +95,10 @@
     <div class="setting-text"><b>🔎 Words revealed</b><span>Friends can see how many words you've revealed in 13 Pages Origin.</span></div>
     <label class="switch-row"><input type="checkbox" id="setShowWords"> On</label>
   </div>
+  <div class="setting-row">
+    <div class="setting-text"><b>🏅 Achievements</b><span>Friends can see your achievements on your profile.</span></div>
+    <label class="switch-row"><input type="checkbox" id="setShowAchievements"> On</label>
+  </div>
   <p class="note" id="privacyStatus"></p>
 </div>
 
@@ -283,6 +287,19 @@ async function saveTrackerToggle(){
 }
 $("setShowVerses").addEventListener("change", saveTrackerToggle);
 $("setShowWords").addEventListener("change", saveTrackerToggle);
+// v2.9.0: the achievements-visibility switch — its own pref
+// (prefs/showAchievements) plus the public profile mirror, both
+// written by RRG.setAchievementsVisible.
+function renderAchievementsSetting(){
+  if (document.activeElement !== $("setShowAchievements")) $("setShowAchievements").checked = RRG.achievementsPref();
+}
+$("setShowAchievements").addEventListener("change", function(){
+  const on = $("setShowAchievements").checked;
+  RRG.setAchievementsVisible(on);
+  $("privacyStatus").textContent = on
+    ? "✅ Saved — friends can see your achievements."
+    : "✅ Saved — your achievements are hidden from friends. You always see your own.";
+});
 function renderMsgBadgeSetting(){
   if (document.activeElement !== $("setShowMsgBadge")) $("setShowMsgBadge").checked = RRG.msgBadgePref();
 }
@@ -340,9 +357,10 @@ document.addEventListener("click", function(ev){
 renderShell();
 renderMusicSettings();
 renderMsgBadgeSetting();
+renderAchievementsSetting();
 initAnalytics();
 RRG.init();
-RRG.onChange(function(){ renderShell(); renderAccount(); renderPrivacy(); renderMsgBadgeSetting(); });
+RRG.onChange(function(){ renderShell(); renderAccount(); renderPrivacy(); renderMsgBadgeSetting(); renderAchievementsSetting(); });
 </script>
 </body>
 </html>

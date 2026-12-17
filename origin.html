@@ -828,6 +828,33 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   pointer-events: auto;
 }
 
+/* v2.9.0: the achievement-unlock toast — the hub toast's shape
+   (app.css .rrg-toast): a fixed bottom-centre pill that fades in
+   and out and never moves the page. */
+#achToast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translate(-50%, 8px);
+  z-index: 420;
+  background: #FFFFFF;
+  color: #101418;
+  border: 1px solid #0064D1;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(16,42,80,.07), 0 10px 28px rgba(16,42,80,.09);
+  padding: 10px 18px;
+  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  max-width: 92vw;
+  text-align: center;
+}
+#achToast.show { opacity: 1; transform: translate(-50%, 0); }
+html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-color: #4C9AFF; }
+
 .kb-toast-title {
   font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.74rem;
@@ -3702,6 +3729,9 @@ init();
       if (!pending.stats && !pending.trackers && !flying.stats && !flying.trackers) wrFailed = false;
       renderSync();
       if (pending[kind]) scheduleFlush(0);
+      /* v2.9.0: a stats flush the server has just acknowledged is
+         the moment a words-revealed milestone may have been crossed. */
+      if (kind === "stats") tpCheckWordAchievements();
     }
     function fail(){
       flying[kind] = false;
@@ -3747,6 +3777,9 @@ init();
       var sp = e.target && e.target.closest ? e.target.closest(".blank") : null;
       if (!sp || !track.contains(sp)) return;
       if (!sp.classList.contains("revealed") || sp.classList.contains("not-hidden")) return;
+      /* v2.9.0: every reveal can complete a chapter — check the
+         chapter facts (debounced) alongside the word counting. */
+      tpCheckChapterFacts();
       var keys = sp.dataset.words ? sp.dataset.words.split(",") : [sp.dataset.v + "-" + sp.dataset.w];
       var fresh = 0;
       keys.forEach(function(k){
@@ -3769,6 +3802,153 @@ init();
   window.addEventListener("beforeunload", flushOnHide);
   renderCount();
   /* __WR_COUNTER_END__ */
+
+  /* ── Achievements (v2.9.0) ──
+     Origin's half of the Project achievements (the owner, 18 Dec 2026,
+     ~2:55–3:03 AM AEDT). The registry's ONE source is app-common.js
+     on the hub; Origin is a standalone page, so — exactly like the
+     shell — it carries a mirror of its own subset here, and
+     tests/check-v2900.js holds the two identical (id, emoji, name,
+     program, detail). Earned achievements bank at
+     users/<uid>/achievements/<id> = { ts, program } — public-read,
+     owner-write (database.rules.json) — and show the same unlock
+     toast as the hub's.
+     The facts the unlock checks need beyond the live reading
+     state live at users/<uid>/originProgress (owner-only):
+       { chapters: { <translationKey>: { "<chapter>": true } },
+         blackout: { <translationKey>: { "<chapter>": true } } }
+     They must persist server-side because the local reading state
+     resets whenever the hide % changes — a completed chapter
+     would otherwise be forgotten the moment the reader re-hides.
+     Facts are derived from the live state (allStates) and merged
+     in, never removed: a completion, once true, stays true. */
+  var TP_ACHIEVEMENTS = [
+    { id: "origin_first_light",        emoji: "✨", name: "First light!",        program: "origin" },
+    { id: "origin_words_100",          emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "100 words revealed",   milestone: 100 },
+    { id: "origin_words_500",          emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "500 words revealed",   milestone: 500 },
+    { id: "origin_words_1000",         emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "1,000 words revealed", milestone: 1000 },
+    { id: "origin_words_5000",         emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "5,000 words revealed", milestone: 5000 },
+    { id: "origin_first_chapter",      emoji: "🍇", name: "Firstfruits!",        program: "origin" },
+    { id: "origin_letters",            emoji: "🎁", name: "12 blessings!",       program: "origin" },
+    { id: "origin_blackout",           emoji: "🙈", name: "Hidden in my heart!", program: "origin" },
+    { id: "origin_all_chapters",       emoji: "📜", name: "Rv 22:18-19!",        program: "origin" },
+    { id: "origin_second_translation", emoji: "🌏", name: "또 다른 방언!",        program: "origin" }
+  ];
+  var tpAchHeld = {}, tpAchPending = {}, tpAchRef = null, tpAchCb = null;
+  var tpProgress = { chapters: {}, blackout: {} };
+  var tpProgressRef = null, tpProgressCb = null, tpProgressLoaded = false;
+  var tpAchTimer = null, tpToastTimer = null;
+  function tpToast(msg){
+    var el = document.getElementById("achToast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "achToast";
+      el.setAttribute("role", "status");
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    void el.offsetWidth;
+    el.classList.add("show");
+    if (tpToastTimer) clearTimeout(tpToastTimer);
+    tpToastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3600);
+  }
+  function tpUnlock(id){
+    if (!uid || tpAchHeld[id] || tpAchPending[id]) return;
+    var def = null;
+    for (var i = 0; i < TP_ACHIEVEMENTS.length; i++) if (TP_ACHIEVEMENTS[i].id === id) def = TP_ACHIEVEMENTS[i];
+    if (!def) return;
+    tpAchPending[id] = true;
+    try {
+      firebase.database().ref("users/" + uid + "/achievements/" + id)
+        .set({ ts: firebase.database.ServerValue.TIMESTAMP, program: "origin" })
+        .then(function(){ tpToast("🏅 Achievement unlocked — " + def.emoji + " " + def.name + (def.detail ? " (" + def.detail + ")" : "")); })
+        .catch(function(){ delete tpAchPending[id]; });
+    } catch(e){ delete tpAchPending[id]; }
+  }
+  /* Words: the counter's acknowledged total drives First light
+     and the Every-word-counts ladder. Called when a stats flush
+     is acked, when my achievements land, and after the sign-in
+     adoption of the server total. */
+  function tpCheckWordAchievements(){
+    if (!uid) return;
+    if (total > 0) tpUnlock("origin_first_light");
+    TP_ACHIEVEMENTS.forEach(function(def){
+      if (def.milestone && total >= def.milestone) tpUnlock(def.id);
+    });
+  }
+  /* Chapters: derived from the reading engine's live state.
+     A chapter (translation tk, index ci) is complete when it has
+     hidden words and every hidden word has been revealed; it is a
+     BLACKOUT completion when every word of the chapter was hidden
+     (the 100% hide — Origin's blackout mode). */
+  function tpChapterComplete(tk, ci){
+    if (typeof allStates === "undefined" || !allStates[tk]) return false;
+    var st = allStates[tk][ci];
+    if (!st || !st.hiddenSet || !st.hiddenSet.size || !st.revealedSet) return false;
+    var done = true;
+    st.hiddenSet.forEach(function(k){ if (!st.revealedSet.has(k)) done = false; });
+    return done;
+  }
+  function tpChapterWordTotal(tk, ci){
+    try {
+      var ch = typeof TRANSLATIONS !== "undefined" && TRANSLATIONS[tk] ? TRANSLATIONS[tk].chapters[ci] : null;
+      if (!ch) return 0;
+      var w = 0;
+      ch.verses.forEach(function(v){ tokenize(v[1]).forEach(function(t){ if (t.t === "w") w++; }); });
+      return w;
+    } catch(e){ return 0; }
+  }
+  function tpDeriveChapterFacts(){
+    var facts = { chapters: {}, blackout: {} };
+    if (typeof allStates === "undefined" || typeof TRANSLATIONS === "undefined") return facts;
+    Object.keys(allStates).forEach(function(tk){
+      if (!TRANSLATIONS[tk]) return;
+      var byCh = allStates[tk] || {};
+      Object.keys(byCh).forEach(function(ciKey){
+        var ci = parseInt(ciKey, 10);
+        if (isNaN(ci) || !tpChapterComplete(tk, ci)) return;
+        (facts.chapters[tk] = facts.chapters[tk] || {})[String(ci + 1)] = true;
+        if (byCh[ciKey].hiddenSet.size >= tpChapterWordTotal(tk, ci))
+          (facts.blackout[tk] = facts.blackout[tk] || {})[String(ci + 1)] = true;
+      });
+    });
+    return facts;
+  }
+  function tpMergeFacts(dst, src){
+    ["chapters", "blackout"].forEach(function(kind){
+      Object.keys((src && src[kind]) || {}).forEach(function(tk){
+        dst[kind][tk] = dst[kind][tk] || {};
+        Object.keys(src[kind][tk] || {}).forEach(function(ch){ if (src[kind][tk][ch]) dst[kind][tk][ch] = true; });
+      });
+    });
+  }
+  function tpEvaluateChapterAchievements(){
+    var ch = tpProgress.chapters, anyFirst = false, translationsUsed = 0, letters = false, all22 = false, anyBlackout = false;
+    Object.keys(ch).forEach(function(tk){
+      if (Object.keys(ch[tk] || {}).length) { anyFirst = true; translationsUsed++; }
+      if (ch[tk] && ch[tk]["2"] && ch[tk]["3"]) letters = true;
+      var full = true;
+      for (var n = 1; n <= 22; n++) if (!ch[tk] || !ch[tk][String(n)]) full = false;
+      if (full) all22 = true;
+    });
+    Object.keys(tpProgress.blackout).forEach(function(tk){ if (Object.keys(tpProgress.blackout[tk] || {}).length) anyBlackout = true; });
+    if (anyFirst) tpUnlock("origin_first_chapter");
+    if (letters) tpUnlock("origin_letters");
+    if (anyBlackout) tpUnlock("origin_blackout");
+    if (all22) tpUnlock("origin_all_chapters");
+    if (translationsUsed >= 2) tpUnlock("origin_second_translation");
+  }
+  function tpSyncChapterFacts(){
+    if (!uid || !tpProgressRef || !tpProgressLoaded) return;
+    var before = JSON.stringify(tpProgress);
+    tpMergeFacts(tpProgress, tpDeriveChapterFacts());
+    if (JSON.stringify(tpProgress) !== before) { try { tpProgressRef.set(tpProgress); } catch(e){} }
+    tpEvaluateChapterAchievements();
+  }
+  function tpCheckChapterFacts(){
+    if (tpAchTimer) clearTimeout(tpAchTimer);
+    tpAchTimer = setTimeout(tpSyncChapterFacts, 600);
+  }
 
   /* ── Return to Session pill (v2.8.0, item 4) ──
      Same origin as the hub, so the hub's session flag in localStorage
@@ -4474,9 +4654,25 @@ init();
             tpAdoptAccountTheme();
             /* v2.8.15 (D4/D5): the Messages unread badge machinery. */
             dmAttach();
+            /* v2.9.0: my achievements (the idempotent unlock check)
+               and my Origin progress (chapter facts) — live
+               listeners, detached on sign-out below. */
+            tpAchRef = db.ref("users/" + uid + "/achievements");
+            tpAchCb = function(snap){ tpAchHeld = snap.val() || {}; tpCheckWordAchievements(); };
+            tpAchRef.on("value", tpAchCb, function(){});
+            tpProgressRef = db.ref("users/" + uid + "/originProgress");
+            tpProgressLoaded = false;
+            tpProgressCb = function(snap){
+              var v = snap.val() || {};
+              tpMergeFacts(tpProgress, { chapters: v.chapters || {}, blackout: v.blackout || {} });
+              tpProgressLoaded = true;
+              tpSyncChapterFacts();
+            };
+            tpProgressRef.on("value", tpProgressCb, function(){});
             statsRef.child("wordsRevealed").once("value").then(function(snap){
               var v = snap.val();
               if (typeof v === "number" && v > total) { total = v; renderCount(); persistLocal(); }
+              tpCheckWordAchievements();
               if (pending.stats || pending.trackers) scheduleFlush(0);
             }).catch(function(){});
           } else {
@@ -4486,6 +4682,11 @@ init();
                or, with none, to the Sign-in pill. */
             if (tpProfileRef && tpProfileCb) { try { tpProfileRef.off("value", tpProfileCb); } catch(e){} }
             tpProfileRef = null; tpProfileCb = null;
+            if (tpAchRef && tpAchCb) { try { tpAchRef.off("value", tpAchCb); } catch(e){} }
+            tpAchRef = null; tpAchCb = null; tpAchHeld = {}; tpAchPending = {};
+            if (tpProgressRef && tpProgressCb) { try { tpProgressRef.off("value", tpProgressCb); } catch(e){} }
+            tpProgressRef = null; tpProgressCb = null; tpProgressLoaded = false;
+            tpProgress = { chapters: {}, blackout: {} };
             dmDetach();
             uid = null; statsRef = null; trackersRef = null;
             renderSync();
