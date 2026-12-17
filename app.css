@@ -928,3 +928,32 @@ body.wide{ max-width:1060px; --cw:1060px; }
   .dm-layout.show-thread .dm-thread-pane{ display:flex; }
   .dm-back{ display:inline-flex; }
 }
+
+/* ── v2.8.0 — Showdown lobby session release (Paul, 18 Dec 2026) ──
+   New classes only; nothing above is modified. Kept spare and
+   tasteful per Paul's minimalism rule. */
+/* Target time: a slim bar with reserved height, so the round UI
+   never jumps when it appears. */
+.target-bar{ margin:0 0 10px; }
+.target-line{ display:flex; justify-content:space-between; gap:12px; font-size:.85rem; color:var(--ink-light); margin-bottom:4px; }
+.target-track{ height:6px; border-radius:999px; background:var(--inset); overflow:hidden; }
+.target-fill{ height:100%; width:0%; border-radius:999px; background:var(--accent); transition:width .25s linear; }
+.target-fill.over{ background:var(--orange); }
+.target-line .over-label{ color:var(--orange); }
+/* The finish-line grace countdown line. */
+.grace-line{ color:var(--orange); font-weight:600; }
+/* The random-draw scaffold: visible prompt words with blanks. */
+.scaffold-text{ font-size:1.05rem; line-height:1.9; margin:0 0 12px; }
+.scaffold-text .w-blank{ color:var(--ink-light); letter-spacing:.08em; }
+/* Lobby mode row + badge. */
+.lobby-mode-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0 4px; }
+.mode-badge{ display:inline-block; padding:3px 12px; border-radius:999px; background:var(--accent-tint); border:1px solid var(--accent-border); color:var(--accent); font-size:.85rem; font-weight:600; }
+/* Session board points + titles. */
+.session-points{ font-weight:700; color:var(--accent); white-space:nowrap; }
+.title-line{ display:block; font-size:.85rem; color:var(--ink-mid); margin-top:2px; }
+/* Click-a-player menu. */
+.mp-list li[data-player-row]{ cursor:pointer; }
+.player-menu{ position:fixed; z-index:1200; width:232px; background:var(--panel); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); padding:6px; }
+.player-menu-head{ padding:8px 10px 6px; font-size:.92rem; }
+.player-menu button{ display:block; width:100%; text-align:left; background:none; border:none; box-shadow:none; padding:9px 10px; border-radius:9px; color:var(--ink); font:inherit; cursor:pointer; }
+.player-menu button:hover{ background:var(--inset); }
