@@ -2597,3 +2597,152 @@ function initProjectBackground(){
     start();
   }
 }
+
+// ── Game title cards (v2.10.0 — the owner, 18 Dec 2026) ──
+// The games-launcher pattern the owner asked for: selecting a game
+// (sidebar, menu or a Home tile) opens a big title card FIRST —
+// cover art, the game's icon and title, one short description
+// and a ▶ Play now button — and Play is what navigates. The card
+// is an overlay, so nothing about the shell moves (no snapping):
+// it is fixed-position, its cover box reserves the art's aspect
+// ratio before the image lands, and the three covers are
+// preloaded (home.html carries <link rel="preload"> tags; every
+// other page warms the same files through Image() below, behind
+// the same Save-Data / 2g guard as the page preloads), so the
+// card opens instantly with its art already in hand. ✕, a
+// backdrop press and Esc all dismiss it. The owner's minimalism rule:
+// a control that doesn't apply is HIDDEN, never disabled — the
+// new game (working title "Impostor"; the owner hasn't settled the
+// name) has no page yet, so its card shows an "In development"
+// note INSTEAD of a Play button. No dead links anywhere.
+const GAME_CARDS = {
+  origin: {
+    title: "13 Pages Origin",
+    url: "origin.html",
+    cover: "assets/covers/cover-origin-jojo.jpg",
+    icon: "assets/icons/icon-origin.jpg",
+    desc: "Read the words of Revelation, hide them, and let them rise back to you."
+  },
+  showdown: {
+    title: "13 Pages Showdown",
+    url: "showdown.html",
+    cover: "assets/covers/cover-showdown-jojo.jpg",
+    icon: "assets/icons/icon-showdown.jpg",
+    desc: "Recite the passage from memory — fastest and most faithful wins."
+  },
+  impostor: {
+    title: "Impostor",
+    url: null,
+    cover: "assets/covers/cover-impostor-jojo.jpg",
+    icon: "assets/icons/icon-impostor.jpg",
+    desc: "Everyone knows the word but one. Find the pretender."
+  }
+};
+RRG.GAME_CARDS = GAME_CARDS;
+let rrgGameCardTimer = null;
+function rrgGameCardEl(){
+  let el = document.getElementById("gameCard");
+  if (el) return el;
+  el = document.createElement("div");
+  el.id = "gameCard";
+  el.className = "tc-backdrop";
+  el.hidden = true;
+  el.innerHTML =
+    '<div class="tc-card" role="dialog" aria-modal="true" aria-labelledby="tcTitle">' +
+      '<button type="button" class="tc-close" id="tcClose" aria-label="Close">✕</button>' +
+      '<div class="tc-cover"><img id="tcCover" alt=""></div>' +
+      '<div class="tc-body">' +
+        '<div class="tc-head"><img class="tc-icon" id="tcIcon" alt=""><h2 class="tc-title" id="tcTitle"></h2></div>' +
+        '<p class="tc-desc" id="tcDesc"></p>' +
+        '<button type="button" class="tc-play" id="tcPlay">▶ Play now</button>' +
+        '<p class="tc-soon" id="tcSoon" hidden>🚧 In development</p>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(el);
+  el.addEventListener("pointerdown", function(ev){ if (ev.target === el) RRG.closeGameCard(); });
+  el.querySelector("#tcClose").addEventListener("click", function(){ RRG.closeGameCard(); });
+  el.querySelector("#tcPlay").addEventListener("click", function(){
+    const def = GAME_CARDS[el._gameKey];
+    if (def && def.url) window.location.href = def.url;
+  });
+  return el;
+}
+RRG.openGameCard = function(key){
+  const def = GAME_CARDS[key];
+  if (!def) return false;
+  const el = rrgGameCardEl();
+  el._gameKey = key;
+  if (rrgGameCardTimer){ clearTimeout(rrgGameCardTimer); rrgGameCardTimer = null; }
+  el.querySelector("#tcCover").src = def.cover;
+  el.querySelector("#tcIcon").src = def.icon;
+  el.querySelector("#tcTitle").textContent = def.title;
+  el.querySelector("#tcDesc").textContent = def.desc;
+  // Minimalism: Play exists only where a game page exists; the
+  // in-development note takes its place, never a dead button.
+  el.querySelector("#tcPlay").hidden = !def.url;
+  el.querySelector("#tcSoon").hidden = !!def.url;
+  el.hidden = false;
+  void el.offsetWidth; // let the fade start from the hidden state
+  el.classList.add("show");
+  const play = el.querySelector("#tcPlay");
+  try { (def.url ? play : el.querySelector("#tcClose")).focus({ preventScroll: true }); } catch(e){}
+  return true;
+};
+RRG.closeGameCard = function(){
+  const el = document.getElementById("gameCard");
+  if (!el || el.hidden) return;
+  el.classList.remove("show");
+  if (rrgGameCardTimer) clearTimeout(rrgGameCardTimer);
+  rrgGameCardTimer = setTimeout(function(){ el.hidden = true; rrgGameCardTimer = null; }, 200);
+};
+// Which game a link points at: an explicit data-game wins;
+// otherwise the two game pages by their exact relative href (the
+// sidebar's Origin item is READ_URL, "origin.html"; the Home
+// tiles carry the same hrefs).
+function rrgGameKeyForLink(a){
+  const marked = a.getAttribute("data-game");
+  if (marked && GAME_CARDS[marked]) return marked;
+  if (a.tagName !== "A") return null;
+  const href = a.getAttribute("href") || "";
+  if (href === "origin.html") return "origin";
+  if (href === "showdown.html") return "showdown";
+  return null;
+}
+let rrgGameCardsWired = false;
+function rrgWireGameCards(){
+  if (rrgGameCardsWired) return;
+  rrgGameCardsWired = true;
+  // Warm the art so the card opens instantly on every page, not
+  // just Home (which preloads through <link> tags) — behind the
+  // same data-saver guard as the page preloads.
+  if (rrgPreloadAllowed()){
+    Object.keys(GAME_CARDS).forEach(function(k){
+      const cover = new Image(); cover.src = GAME_CARDS[k].cover;
+      const icon = new Image(); icon.src = GAME_CARDS[k].icon;
+    });
+  }
+  document.addEventListener("click", function(ev){
+    if (ev.defaultPrevented) return;
+    // Modified clicks keep their native meaning (new tab, etc.).
+    if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    const t = ev.target;
+    const a = t && t.closest ? t.closest("a, [data-game]") : null;
+    if (!a) return;
+    const key = rrgGameKeyForLink(a);
+    if (!key) return;
+    ev.preventDefault();
+    RRG.openGameCard(key);
+  });
+  // The data-game tile that is not a link (Impostor, on Home)
+  // still answers the keyboard like a button.
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape"){ RRG.closeGameCard(); return; }
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    const t = ev.target;
+    if (!t || !t.getAttribute || t.tagName === "A" || t.tagName === "BUTTON") return;
+    const key = t.getAttribute("data-game");
+    if (key && GAME_CARDS[key]){ ev.preventDefault(); RRG.openGameCard(key); }
+  });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", rrgWireGameCards);
+else rrgWireGameCards();
