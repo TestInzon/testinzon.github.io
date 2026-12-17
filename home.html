@@ -12,6 +12,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="app.css">
+<!-- v2.10.0: the three game covers are preloaded so a title card
+     opens with its art already in hand — instant, no pop-in. -->
+<link rel="preload" as="image" href="assets/covers/cover-origin-jojo.jpg">
+<link rel="preload" as="image" href="assets/covers/cover-showdown-jojo.jpg">
+<link rel="preload" as="image" href="assets/covers/cover-impostor-jojo.jpg">
 <script>
 // ── Pre-paint theme (v2.3.0, Paul's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -93,16 +98,26 @@
     <h2>🧭 The 13 Pages Project</h2>
     <div class="game-tiles">
       <a class="game-tile" href="origin.html">
-        <div class="tile-visual"><img src="assets/logo-icon.png" alt=""></div>
+        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-origin.jpg" alt=""></div>
         <div class="tile-title">13 Pages Origin</div>
         <div class="tile-sub">The main part of the Project: read Revelation and hide the words as you learn them.</div>
         <div class="tile-cta"><span>📖 Open 13 Pages Origin</span></div>
       </a>
       <a class="game-tile" href="showdown.html">
-        <div class="tile-visual"><img class="tile-avatar" src="avatars/lion.png" alt=""></div>
+        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-showdown.jpg" alt=""></div>
         <div class="tile-title">13 Pages Showdown</div>
         <div class="tile-sub">Recite verses from memory — solo or in multiplayer matches with friends, up to 10 players.</div>
         <div class="tile-cta"><span>🎮 Play</span></div>
+      </a>
+      <!-- v2.10.0: the third game joins the shelf before it has a
+           page — its tile carries data-game (no href, no dead
+           link) and opens its title card, which shows the
+           in-development note instead of a Play button. -->
+      <a class="game-tile" data-game="impostor" role="button" tabindex="0">
+        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-impostor.jpg" alt=""></div>
+        <div class="tile-title">Impostor</div>
+        <div class="tile-sub">Everyone knows the word but one. Find the pretender.</div>
+        <div class="tile-cta"><span>🚧 In development</span></div>
       </a>
     </div>
   </div>
