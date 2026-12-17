@@ -1010,3 +1010,34 @@ body.wide{ max-width:1060px; --cw:1060px; }
    so it takes its cursor (and its icon rounding) from here. */
 .game-tile[data-game]{ cursor:pointer; }
 .game-tile .tile-visual img.tile-icon{ border-radius:18px; }
+/* ── Impostor (v2.11.0) ──
+   The round's public furniture: the word grid, the private card,
+   the clue ledger, the vote buttons. Appended only — the shell
+   above is untouched, so the geometry gate is unaffected. */
+.imp-phase{ font-weight:700; font-size:1.05rem; margin:14px 0 4px; }
+.imp-grid{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; }
+.imp-chip{ display:inline-block; padding:7px 12px; border:1px solid var(--border);
+  border-radius:999px; background:var(--inset); color:var(--ink); font-weight:600; font-size:.92rem; }
+button.imp-chip{ font:inherit; cursor:pointer; }
+button.imp-chip:hover{ border-color:var(--accent); }
+.imp-chip.picked{ background:var(--accent); color:#fff; border-color:var(--accent); }
+.imp-chip:disabled{ opacity:.55; cursor:default; }
+.imp-reveal{ border:1px solid var(--border); border-radius:16px; background:var(--inset);
+  padding:12px 14px; margin:14px 0; }
+.imp-reveal-body{ text-align:center; padding:10px 4px 2px; }
+.imp-role{ font-size:1.05rem; margin:4px 0; }
+.imp-word{ font-size:1.7rem; font-weight:800; letter-spacing:.02em; margin:2px 0 6px; color:var(--accent); }
+.imp-clue-list{ list-style:none; margin:6px 0 10px; padding:0; }
+.imp-clue-list li{ padding:7px 10px; border:1px solid var(--border); border-radius:12px;
+  background:var(--panel); margin:0 0 6px; }
+.imp-clue-list li.imp-pending{ color:var(--ink-mid); border-style:dashed; }
+.imp-debate-line{ font-weight:600; margin:12px 0 6px; }
+#impDebateTimer{ color:var(--accent); font-weight:800; }
+.imp-vote-list{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.imp-vote-btn{ display:inline-flex; align-items:center; gap:8px; padding:8px 14px 8px 8px;
+  border:1px solid var(--border); border-radius:999px; background:var(--panel); color:var(--ink);
+  font:inherit; font-weight:600; cursor:pointer; }
+.imp-vote-btn:hover{ border-color:var(--accent); }
+.imp-vote-btn .avatar-img{ width:30px; height:30px; vertical-align:middle; }
+.imp-toggle{ display:flex; align-items:center; gap:8px; font-weight:600; margin:10px 0; cursor:pointer; }
+.imp-toggle input{ width:18px; height:18px; accent-color:var(--accent); }
