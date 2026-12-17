@@ -109,15 +109,14 @@
         <div class="tile-sub">Recite verses from memory — solo or in multiplayer matches with friends, up to 10 players.</div>
         <div class="tile-cta"><span>🎮 Play</span></div>
       </a>
-      <!-- v2.10.0: the third game joins the shelf before it has a
-           page — its tile carries data-game (no href, no dead
-           link) and opens its title card, which shows the
-           in-development note instead of a Play button. -->
-      <a class="game-tile" data-game="impostor" role="button" tabindex="0">
+      <!-- v2.11.0: the Impostor MVP has its page — the tile is a
+           real link like its siblings; data-game still routes
+           the tap through its title card first. -->
+      <a class="game-tile" href="impostor.html" data-game="impostor">
         <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-impostor.jpg" alt=""></div>
         <div class="tile-title">Impostor</div>
         <div class="tile-sub">Everyone knows the word but one. Find the pretender.</div>
-        <div class="tile-cta"><span>🚧 In development</span></div>
+        <div class="tile-cta"><span>🎭 Play</span></div>
       </a>
     </div>
   </div>

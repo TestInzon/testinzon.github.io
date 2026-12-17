@@ -2611,10 +2611,12 @@ function initProjectBackground(){
 // the same Save-Data / 2g guard as the page preloads), so the
 // card opens instantly with its art already in hand. ✕, a
 // backdrop press and Esc all dismiss it. The owner's minimalism rule:
-// a control that doesn't apply is HIDDEN, never disabled — the
-// new game (working title "Impostor"; the owner hasn't settled the
-// name) has no page yet, so its card shows an "In development"
-// note INSTEAD of a Play button. No dead links anywhere.
+// a control that doesn't apply is HIDDEN, never disabled — while
+// the new game (working title "Impostor"; the owner hasn't settled
+// the name) had no page, its card showed an "In development"
+// note INSTEAD of a Play button; since the v2.11.0 MVP gave it
+// impostor.html, its url below is live and Play shows. No dead
+// links anywhere.
 const GAME_CARDS = {
   origin: {
     title: "13 Pages Origin",
@@ -2632,7 +2634,7 @@ const GAME_CARDS = {
   },
   impostor: {
     title: "Impostor",
-    url: null,
+    url: "impostor.html",
     cover: "assets/covers/cover-impostor-jojo.jpg",
     icon: "assets/icons/icon-impostor.jpg",
     desc: "Everyone knows the word but one. Find the pretender."

@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impostor — 13 Pages Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+<script>
+// ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
+// The Project theme preference (localStorage tp_theme:
+// light | dark | auto — shared with 13 Pages Origin on this
+// origin) is resolved and put on <html> before first paint, so a
+// dark-theme player never sees a flash of light. This snippet is
+// identical in every hub page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_theme");
+    if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
+    var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint sidebar state (v2.1.0, the owner's no-snapping rule) ──
+// The remembered sidebar state (expanded / hidden — the mini state
+// was retired in v2.5.6; a stored "mini" loads as expanded) is put
+// on <html> before first paint, so the layout — content margin
+// included — is final from the first frame and never snaps.
+(function(){
+  try {
+    var v = window.localStorage.getItem("rrgSidebar");
+    if (v !== "hidden") v = "expanded";
+    document.documentElement.classList.add("sb-" + v);
+  } catch(e){ document.documentElement.classList.add("sb-expanded"); }
+})();
+</script>
+</head>
+<body>
+<canvas id="projBg" aria-hidden="true"></canvas>
+<div id="topbar"></div>
+<div id="sidebar"></div>
+<!-- v2.11.0: the Impostor game (the owner's idea, voice call 18 Dec
+     2026 ~3:07 AM AEDT; design: ~/workspace/impostor/DRAFT.md,
+     RESEARCH.md, BOT-IMPOSTOR.md). The hero band mirrors
+     Showdown's — the lockup bare and centred, the game's word
+     letterspaced under it, the owner's one-line description as the
+     slim line (the same words as its title card). -->
+<div class="logo-band with-word"><img src="assets/logo-full.png" alt="13 Pages — Alpha and Omega over an open book" width="1323" height="983"><span class="logo-band-word">Impostor</span></div>
+<p class="home-tagline">Everyone knows the word but one. Find the pretender.</p>
+<div style="text-align:center;"><a class="backlink" href="home.html">← Home</a></div>
+
+<div class="panel" id="impSetupPanel">
+  <h2>🕵️ Play Impostor · 3–10 players</h2>
+  <p class="note" id="impIdentityLine" style="margin:0 0 10px;"></p>
+  <div class="row">
+    <div class="field"><label for="impNameInput">Your display name</label>
+      <input type="text" id="impNameInput" maxlength="24" placeholder="e.g. Grace" autocomplete="name"></div>
+  </div>
+  <div class="btn-row">
+    <button id="impCreateBtn" class="primary">🏠 Create a room</button>
+  </div>
+  <div class="row" style="margin-top:14px;">
+    <div class="field"><label for="impRoomCodeInput">Room code</label>
+      <input type="text" id="impRoomCodeInput" maxlength="6" placeholder="ABC234" autocomplete="off"></div>
+    <div class="field"><button id="impJoinBtn">🔑 Join with code</button></div>
+  </div>
+  <p class="note" id="impStatus">Checking multiplayer…</p>
+  <p class="note">One player is secretly the impostor: everyone else sees the round's word, the impostor sees only the grid of twelve. Give one careful clue each, debate, then vote — and if you catch the impostor, they get one last guess at the word. Joining while a round is on makes you a spectator until the next round.</p>
+</div>
+
+<div class="panel hidden" id="impLobbyPanel">
+  <h2 id="impLobbyTitle">🕵️ Impostor room</h2>
+  <p>Room code</p>
+  <div class="room-code" id="impRoomCodeBig">------</div>
+  <ul class="mp-list" id="impPlayerList"></ul>
+  <p class="note" id="impGameStatus"></p>
+  <div id="impSessionWrap">
+    <div class="chat-title">🏆 Session tally</div>
+    <ul class="mp-list" id="impSessionBoard"></ul>
+  </div>
+
+  <!-- Host round setup (lobby only): the category, the
+       bots-can-be-impostor toggle (BOT-IMPOSTOR.md guardrail 2,
+       default ON) and the start control. -->
+  <div id="impHostSetup" class="hidden">
+    <div class="row">
+      <div class="field"><label for="impCategorySel">Category for the next round</label>
+        <select id="impCategorySel"></select></div>
+    </div>
+    <label class="imp-toggle"><input type="checkbox" id="impBotsImpToggle" checked> 🤖 Bots can be the impostor</label>
+    <div class="btn-row">
+      <button id="impStartBtn" class="primary">▶️ Start round</button>
+    </div>
+    <p class="note" id="impStartNote"></p>
+  </div>
+
+  <!-- Host-only Add-a-bot control (the Showdown v2.7.0 pattern):
+       bots join as ordinary players with a Bible name and a
+       character picture — no bot label, the owner's design. -->
+  <div id="impBotPanel" class="hidden">
+    <div class="btn-row">
+      <button id="impAddBotBtn" type="button">🤖 Add a bot</button>
+    </div>
+    <div id="impBotDifficultyRow" class="btn-row hidden">
+      <button type="button" data-imp-bot-difficulty="easy">🟢 Easy</button>
+      <button type="button" data-imp-bot-difficulty="medium">🟡 Medium</button>
+      <button type="button" data-imp-bot-difficulty="hard">🔴 Hard</button>
+    </div>
+    <p class="note" id="impBotNote"></p>
+  </div>
+
+  <!-- The round itself. Everything public lives here — the grid,
+       the clues, the votes. The private card is the one box whose
+       contents come from the player's OWN reveal node and nowhere
+       else (RESEARCH.md §6: the make-or-break detail). -->
+  <div id="impRoundArea" class="hidden">
+    <p class="imp-phase" id="impPhaseLabel"></p>
+    <p class="note" id="impCategoryLine"></p>
+    <div class="imp-grid" id="impGrid"></div>
+
+    <div class="imp-reveal" id="impRevealBox">
+      <div class="btn-row" style="margin:0;">
+        <button id="impRevealBtn" type="button">👁 Show my card</button>
+      </div>
+      <div class="imp-reveal-body hidden" id="impRevealBody"></div>
+      <p class="note">Your card is private — it hides itself when you switch tabs, and nobody else's card is ever sent to your screen.</p>
+    </div>
+
+    <div id="impClueArea" class="hidden">
+      <div class="chat-title">✍️ Clues</div>
+      <ul class="imp-clue-list" id="impClueList"></ul>
+      <p class="note" id="impTurnLabel"></p>
+      <div class="chat-row" id="impClueRow">
+        <input type="text" id="impClueInput" maxlength="60" placeholder="Your clue — up to five words…" autocomplete="off">
+        <button id="impClueBtn" class="primary">Give clue</button>
+      </div>
+      <p class="note" id="impClueNote"></p>
+    </div>
+
+    <div id="impDebateArea" class="hidden">
+      <p class="imp-debate-line">💬 Debate — <span id="impDebateTimer">1:30</span> left. Talk it out in the chat below, then everyone votes.</p>
+      <div class="btn-row hidden" id="impEndDebateRow">
+        <button id="impEndDebateBtn" type="button">⏭ End debate — vote now</button>
+      </div>
+    </div>
+
+    <div id="impVoteArea" class="hidden">
+      <div class="chat-title">🗳️ Who is the impostor?</div>
+      <div id="impVoteList" class="imp-vote-list"></div>
+      <p class="note" id="impVoteNote"></p>
+      <div id="impTieArea" class="hidden">
+        <p class="note">It's a tie — host, pick who the group accuses:</p>
+        <div id="impTieList" class="imp-vote-list"></div>
+      </div>
+    </div>
+
+    <div id="impStealArea" class="hidden">
+      <div class="chat-title">🎭 Caught!</div>
+      <p class="note" id="impStealNote"></p>
+      <div id="impStealPicks" class="imp-grid"></div>
+    </div>
+
+    <div id="impResultArea" class="hidden">
+      <div class="winner-banner" id="impResultBanner"></div>
+      <div id="impResultBody"></div>
+      <div class="btn-row hidden" id="impNextRoundRow">
+        <button id="impNextRoundBtn" class="primary">▶️ Back to the lobby — next round</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-wrap" id="impChatWrap">
+    <div class="chat-title">💬 Room chat</div>
+    <div class="chat-box" id="impChatMessages"></div>
+    <div class="chat-row">
+      <input type="text" id="impChatInput" maxlength="300" placeholder="Message the room…" autocomplete="off">
+      <button id="impChatSendBtn" class="primary">Send</button>
+    </div>
+    <p class="note" id="impChatNote"></p>
+  </div>
+  <div class="btn-row">
+    <button id="impLeaveBtn">🚪 Leave room</button>
+  </div>
+</div>
+
+<script src="firebase-config.js"></script>
+<script src="app-common.js"></script>
+<script src="impostor-bank.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script>
+"use strict";
+//__IMPOSTOR_PURE_START__
+// ── Impostor — pure logic (no DOM, no Firebase) ──
+// Everything in this block is exercised headlessly by
+// tests/check-v2110.js, including full simulated rounds and the
+// bot-impostor fairness invariant (BOT-IMPOSTOR.md §5).
+const IMP_MIN_PLAYERS = 3;
+const IMP_MAX_PLAYERS = 10;
+const IMP_CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const IMP_MAX_CLUE_WORDS = 5;      // RESEARCH.md §2: hard-capped clues
+const IMP_DEBATE_MS = 90 * 1000;   // the debate clock (RESEARCH.md §3)
+// TUNABLE scoring (the owner's draft values, DRAFT.md; the genre ratios
+// in RESEARCH.md §5 sit behind these numbers — change them here
+// and nowhere else):
+const IMP_SCORES = { faithfulCatch: 30, impostorEscape: 60, steal: 30, correctVote: 10 };
+const IMP_BOT_DIFFICULTIES = {
+  easy:   { label: "Easy" },
+  medium: { label: "Medium" },
+  hard:   { label: "Hard" }
+};
+// Vote error rates by difficulty (BOT-IMPOSTOR.md §1d/§2): the
+// chance a bot ignores its own analysis and votes at random.
+const IMP_BOT_VOTE_ERROR = { easy: 0.40, medium: 0.15, hard: 0.0 };
+const IMP_BOT_FAITHFUL_VOTE_ERROR = { easy: 0.40, medium: 0.15, hard: 0.05 };
+const IMP_BOT_NAMES = [
+  "Ezra", "Lydia", "Barnabas", "Silas", "Priscilla", "Aquila",
+  "Apollos", "Phoebe", "Timothy", "Cornelius", "Tabitha", "Deborah",
+  "Caleb", "Ruth", "Josiah", "Miriam", "Hezekiah", "Titus",
+  "Eunice", "Nehemiah", "Esther", "Boaz", "Gideon", "Hannah",
+  "Nathan", "Joel", "Anna", "Simeon", "Martha"
+];
+function impNorm(s){
+  return String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function impTokens(s){
+  const n = impNorm(s);
+  return n ? n.split(" ") : [];
+}
+// The tokens of the word that a clue may not touch: its substance
+// words (3+ letters, minus the function words — "and"/"of"/"the"
+// in a title are grammar, not the giveaway).
+const IMP_WORD_STOPWORDS = { the: true, and: true, of: true, a: true, an: true };
+function impWordTokens(word){
+  return impTokens(word).filter(function(t){ return t.length >= 3 && !IMP_WORD_STOPWORDS[t]; });
+}
+// The anti-giveaway check (RESEARCH.md §2: a clue may not contain
+// the word or any part of it). Returns an error string, or null
+// when the clue is legal. A clue token offends when it equals a
+// word token, or when either is a prefix of the other and the
+// shorter has 4+ letters ("gold" for "Golden…", "glassy" for
+// "glass"). Prior clues: an exact repeat is rejected too
+// (RESEARCH.md §7 — digitally we can do better than the table).
+function impClueError(clue, word, priorClues){
+  const text = String(clue == null ? "" : clue).trim().replace(/\s+/g, " ");
+  if (!text) return "Write a clue first.";
+  const toks = impTokens(text);
+  if (!toks.length) return "Write a clue first.";
+  if (toks.length > IMP_MAX_CLUE_WORDS) return "Clues are at most " + IMP_MAX_CLUE_WORDS + " words — keep it short.";
+  if (word){
+    if (impNorm(text).indexOf(impNorm(word)) !== -1) return "Your clue gives the word away — it can't use the word itself.";
+    const wts = impWordTokens(word);
+    for (let i = 0; i < toks.length; i++){
+      for (let j = 0; j < wts.length; j++){
+        const ct = toks[i], wt = wts[j];
+        if (ct === wt) return "Your clue gives the word away — it can't use part of the word.";
+        if (wt.length >= 4 && ct.indexOf(wt) === 0) return "Your clue gives the word away — it can't use part of the word.";
+        if (ct.length >= 4 && wt.indexOf(ct) === 0) return "Your clue gives the word away — it can't use part of the word.";
+      }
+    }
+  }
+  const n = impNorm(text);
+  const priors = priorClues || [];
+  for (let i = 0; i < priors.length; i++){
+    const p = priors[i];
+    const pt = typeof p === "string" ? p : (p && p.text) || "";
+    if (impNorm(pt) === n) return "That clue's already been given — try another.";
+  }
+  return null;
+}
+// Plurality tally (RESEARCH.md §3): most votes is accused, the
+// host breaks ties — so a tie returns its leaders and no accused.
+function impTallyVotes(votes, seatedIds){
+  const counts = {};
+  (seatedIds || []).forEach(function(id){ counts[id] = 0; });
+  Object.keys(votes || {}).forEach(function(voter){
+    const target = votes[voter];
+    if (Object.prototype.hasOwnProperty.call(counts, target)) counts[target]++;
+  });
+  let top = 0;
+  Object.keys(counts).forEach(function(id){ if (counts[id] > top) top = counts[id]; });
+  const leaders = Object.keys(counts).filter(function(id){ return counts[id] === top && top > 0; });
+  return { counts: counts, top: top, leaders: leaders, accused: leaders.length === 1 ? leaders[0] : null };
+}
+// The Chameleon's small-game compensation (RESEARCH.md §3): a
+// caught impostor at exactly 3 players gets two guesses.
+function impStealAllowance(seatedCount){
+  return seatedCount === 3 ? 2 : 1;
+}
+// One round's points (DRAFT.md scoring; TUNABLE via IMP_SCORES).
+// A correct locked vote pays its discernment bonus whether or not
+// the group as a whole caught the impostor.
+function impScoreRound(round){
+  const points = {};
+  (round.seatedIds || []).forEach(function(id){ points[id] = 0; });
+  const impostorId = round.impostorId;
+  const caught = !!round.accusedId && round.accusedId === impostorId;
+  const votes = round.votes || {};
+  (round.seatedIds || []).forEach(function(id){
+    if (id === impostorId) return;
+    if (votes[id] === impostorId) points[id] += IMP_SCORES.correctVote;
+    if (caught) points[id] += IMP_SCORES.faithfulCatch;
+  });
+  if (!caught) points[impostorId] = (points[impostorId] || 0) + IMP_SCORES.impostorEscape;
+  else if (round.stealSuccess) points[impostorId] = (points[impostorId] || 0) + IMP_SCORES.steal;
+  return { points: points, caught: caught, escaped: !caught };
+}
+// Rotates a join-ordered id list so it starts at startId
+// (RESEARCH.md §7: the first-clue disadvantage is shared — the
+// previous round's impostor starts the next round).
+function impRotateOrder(ids, startId){
+  const list = (ids || []).slice();
+  const i = list.indexOf(startId);
+  if (i <= 0) return list;
+  return list.slice(i).concat(list.slice(0, i));
+}
+function impCategoryById(bank, categoryId){
+  const cats = (bank && bank.categories) || [];
+  for (let i = 0; i < cats.length; i++) if (cats[i].id === categoryId) return cats[i];
+  return null;
+}
+function impEntryFor(bank, categoryId, word){
+  const cat = impCategoryById(bank, categoryId);
+  if (!cat) return null;
+  for (let i = 0; i < cat.words.length; i++) if (cat.words[i].w === word) return cat.words[i];
+  return null;
+}
+// The clue→word matcher (BOT-IMPOSTOR.md §1c/§1e): how well a
+// clue fits a bank entry. Attribute tags are the strong signal;
+// the entry's own clue vocabulary is the weak one; naming the
+// word itself is strongest of all (a human clue can do that only
+// by accident — in play the validator forbids it — but for
+// scoring other players' clues it is still information).
+function impClueWordScore(clueText, entry){
+  if (!entry) return 0;
+  const toks = impTokens(clueText);
+  if (!toks.length) return 0;
+  const tagSet = {};
+  (entry.tags || []).forEach(function(t){ tagSet[impNorm(t)] = true; });
+  const clueVocab = {};
+  (entry.clues || []).forEach(function(c){
+    impTokens(c.t).forEach(function(t){ clueVocab[t] = true; });
+  });
+  const wordToks = {};
+  impTokens(entry.w).forEach(function(t){ wordToks[t] = true; });
+  let score = 0;
+  toks.forEach(function(t){
+    if (tagSet[t]) score += 2;
+    if (wordToks[t]) score += 2;
+    else if (clueVocab[t]) score += 1;
+  });
+  return score;
+}
+// Scores every grid entry against a round's clues (later clues
+// weigh slightly more — they were given with more information,
+// BOT-IMPOSTOR.md §1e). clues: [{ text, by }] in the order given.
+function impScoreWords(entries, clues){
+  const scores = {};
+  (entries || []).forEach(function(e){ scores[e.w] = 0; });
+  (clues || []).forEach(function(c, idx){
+    const weight = 1 + idx * 0.1;
+    (entries || []).forEach(function(e){
+      scores[e.w] += impClueWordScore(c.text, e) * weight;
+    });
+  });
+  return scores;
+}
+function impPickRandom(list, rand){
+  if (!list || !list.length) return null;
+  const rng = rand || Math.random;
+  return list[Math.floor(rng() * list.length)];
+}
+// A legal clue from an entry's bank: not already given this round
+// and passing the anti-giveaway validator against the entry's own
+// word (bank hygiene makes this a formality — the filter is the
+// belt to the bank's braces).
+function impLegalClues(entry, givenClues){
+  const given = {};
+  (givenClues || []).forEach(function(c){ given[impNorm(typeof c === "string" ? c : c.text)] = true; });
+  return (entry.clues || []).filter(function(c){
+    return !given[impNorm(c.t)] && !impClueError(c.t, entry.w, givenClues);
+  });
+}
+// How many OTHER grid entries a clue plausibly fits — its cover
+// (BOT-IMPOSTOR.md §1b: the bridge-clue measure).
+function impClueCover(clueText, entry, entries){
+  let cover = 0;
+  (entries || []).forEach(function(e){
+    if (e.w !== entry.w && impClueWordScore(clueText, e) > 0) cover++;
+  });
+  return cover;
+}
+// ── The bot brain (BOT-IMPOSTOR.md §1) ──
+// Decoy scoring: neighbour density (grid-mates sharing attribute
+// tags) is the big lever; Hard also prefers median familiarity.
+function impBotDecoyScores(entries){
+  return (entries || []).map(function(e){
+    let density = 0, shared = 0;
+    (entries || []).forEach(function(o){
+      if (o.w === e.w) return;
+      let sh = 0;
+      (e.tags || []).forEach(function(t){ if ((o.tags || []).indexOf(t) !== -1) sh++; });
+      if (sh > 0) density++;
+      shared += sh;
+    });
+    return { w: e.w, density: density, shared: shared, tier: e.tier || 2 };
+  });
+}
+function impBotChooseDecoy(entries, difficulty, rand){
+  const rng = rand || Math.random;
+  if (!entries || !entries.length) return null;
+  if (difficulty === "easy") return impPickRandom(entries, rng);
+  const scored = impBotDecoyScores(entries).slice().sort(function(a, b){
+    if (b.density !== a.density) return b.density - a.density;
+    return b.shared - a.shared;
+  });
+  let top = scored.slice(0, 3);
+  if (difficulty === "hard"){
+    const mid = top.filter(function(s){ return s.tier === 2; });
+    if (mid.length) top = mid;
+  }
+  const byWord = {};
+  entries.forEach(function(e){ byWord[e.w] = e; });
+  const pick = impPickRandom(top, rng);
+  return pick ? byWord[pick.w] : null;
+}
+// The impostor's clue: from the decoy's bank, maximising cover —
+// a bridge clue that also fits other grid words (BOT-IMPOSTOR.md
+// §1b). Easy bots take a generic clue at random instead.
+function impBotPickClue(decoyEntry, entries, difficulty, givenClues, rand){
+  const rng = rand || Math.random;
+  if (!decoyEntry) return null;
+  const legal = impLegalClues(decoyEntry, givenClues);
+  if (!legal.length) return null;
+  if (difficulty === "easy"){
+    const generic = legal.filter(function(c){ return c.s === 1; });
+    const pick = impPickRandom(generic.length ? generic : legal, rng);
+    return pick ? pick.t : null;
+  }
+  const scored = legal.map(function(c){
+    return { c: c, cover: impClueCover(c.t, decoyEntry, entries) };
+  });
+  const maxCover = Math.max.apply(null, scored.map(function(s){ return s.cover; }));
+  let best = scored.filter(function(s){ return s.cover === maxCover; });
+  if (difficulty === "medium"){
+    const mid = best.filter(function(s){ return s.c.s <= 2; });
+    if (mid.length) best = mid;
+  }
+  const pick = impPickRandom(best, rng);
+  return pick ? pick.c.t : null;
+}
+// A faithful bot's clue: from the real word's bank, at the
+// difficulty's register (Easy generic, Medium mid, Hard specific
+// allowed) — the same bank a human's knowledge is modelled with.
+function impBotFaithfulClue(entry, difficulty, givenClues, rand){
+  const rng = rand || Math.random;
+  if (!entry) return null;
+  const legal = impLegalClues(entry, givenClues);
+  if (!legal.length) return null;
+  let pool = legal;
+  if (difficulty === "easy") pool = legal.filter(function(c){ return c.s === 1; });
+  else if (difficulty === "medium") pool = legal.filter(function(c){ return c.s === 2; });
+  else pool = legal.filter(function(c){ return c.s >= 2; });
+  const pick = impPickRandom(pool.length ? pool : legal, rng);
+  return pick ? pick.t : null;
+}
+// A faithful bot votes for the player whose clue fits the known
+// word least (the machinery of BOT-IMPOSTOR.md §1d, reused), with
+// the difficulty's error rate.
+function impBotFaithfulVote(wordEntry, cluesByPid, selfId, difficulty, rand){
+  const rng = rand || Math.random;
+  const others = Object.keys(cluesByPid || {}).filter(function(pid){ return pid !== selfId; });
+  if (!others.length) return null;
+  const err = IMP_BOT_FAITHFUL_VOTE_ERROR[difficulty] || 0.15;
+  if (rng() < err) return impPickRandom(others, rng);
+  let worst = null, worstFit = Infinity;
+  others.forEach(function(pid){
+    const fit = impClueWordScore(cluesByPid[pid], wordEntry);
+    if (fit < worstFit){ worstFit = fit; worst = pid; }
+  });
+  return worst || impPickRandom(others, rng);
+}
+// The steal guess (BOT-IMPOSTOR.md §1e): argmax over the grid
+// against all the clues it is given, ties leaning to the more
+// familiar word. Easy just takes the most familiar word.
+function impBotStealWords(entries, clues, difficulty, rand, count){
+  const rng = rand || Math.random;
+  const n = Math.max(1, count || 1);
+  if (!entries || !entries.length) return [];
+  if (difficulty === "easy"){
+    const byFame = entries.slice().sort(function(a, b){ return (a.tier || 2) - (b.tier || 2); });
+    const bestTier = byFame[0].tier || 2;
+    const famous = byFame.filter(function(e){ return (e.tier || 2) === bestTier; });
+    const first = impPickRandom(famous, rng);
+    const out = [first.w];
+    for (let i = 0; i < byFame.length && out.length < n; i++){
+      if (out.indexOf(byFame[i].w) === -1) out.push(byFame[i].w);
+    }
+    return out;
+  }
+  const scores = impScoreWords(entries, clues || []);
+  const ranked = entries.slice().sort(function(a, b){
+    if (scores[b.w] !== scores[a.w]) return scores[b.w] - scores[a.w];
+    return (a.tier || 2) - (b.tier || 2);
+  });
+  return ranked.slice(0, n).map(function(e){ return e.w; });
+}
+// The impostor brain as one object (BOT-IMPOSTOR.md §0/§3): it is
+// built from a view that carries ONLY the public grid entries —
+// the round's hidden word and the role list are never passed to
+// it, by construction, and check-v2110.js pins that boundary with
+// a source scan of this factory plus behavioural tests. Its
+// strategy state (the decoy) lives in this closure — host-client
+// memory only, never the database.
+function impMakeImpostorBrain(view, difficulty, rand){
+  const rng = rand || Math.random;
+  const entries = (view && view.entries) || [];
+  let decoy = null;
+  function ensureDecoy(){
+    if (!decoy) decoy = impBotChooseDecoy(entries, difficulty, rng);
+    return decoy;
+  }
+  return {
+    decoyWord: function(){
+      const d = ensureDecoy();
+      return d ? d.w : null;
+    },
+    giveClue: function(cluesSoFar){
+      const d = ensureDecoy();
+      if (!d) return null;
+      return impBotPickClue(d, entries, difficulty, cluesSoFar || [], rng);
+    },
+    vote: function(cluesByPid, selfId){
+      const others = Object.keys(cluesByPid || {}).filter(function(pid){ return pid !== selfId; });
+      if (!others.length) return null;
+      const err = IMP_BOT_VOTE_ERROR[difficulty] || 0.15;
+      if (rng() < err) return impPickRandom(others, rng);
+      const clues = others.map(function(pid){ return { text: cluesByPid[pid], by: pid }; });
+      const scores = impScoreWords(entries, clues);
+      let peak = null, peakScore = -1;
+      Object.keys(scores).forEach(function(w){
+        if (scores[w] > peakScore){ peakScore = scores[w]; peak = w; }
+      });
+      const peakEntry = entries.filter(function(e){ return e.w === peak; })[0] || null;
+      let worst = null, worstFit = Infinity;
+      others.forEach(function(pid){
+        const fit = peakEntry ? impClueWordScore(cluesByPid[pid], peakEntry) : 0;
+        if (fit < worstFit){ worstFit = fit; worst = pid; }
+      });
+      return worst || impPickRandom(others, rng);
+    },
+    steal: function(clues, selfId, count){
+      const others = (clues || []).filter(function(c){ return c.by !== selfId; });
+      return impBotStealWords(entries, others, difficulty, rng, count || 1);
+    }
+  };
+}
+// Picks a bot persona name not already used in the room
+// (case-insensitive, humans and bots alike) — Showdown's rule.
+function impBotPickName(usedNames, rand){
+  const rng = rand || Math.random;
+  const used = {};
+  (usedNames || []).forEach(function(name){
+    used[String(name || "").trim().toLowerCase()] = true;
+  });
+  const free = IMP_BOT_NAMES.filter(function(name){ return !used[name.toLowerCase()]; });
+  if (!free.length) return null;
+  return free[Math.floor(rng() * free.length)];
+}
+function impBotRandomAvatarId(rand){
+  const rng = rand || Math.random;
+  const ids = (typeof AVATARS !== "undefined" && AVATARS && AVATARS.length)
+    ? AVATARS.map(function(a){ return a.id; })
+    : ["eagle", "tiger", "lion", "chick", "sheep"];
+  return ids[Math.floor(rng() * ids.length)];
+}
+//__IMPOSTOR_PURE_END__
+
+// ── Impostor — page glue (DOM + Firebase) ──
+// Mirrors Showdown's multiplayer chassis (room codes, presence,
+// lobby chat, host-run bot simulation). The one structural
+// difference is the point of the game: the round's hidden word
+// and the impostor's identity live ONLY in the host's client
+// memory (impState.deal) and in each player's own reveal node —
+// never in the shared room state every client downloads
+// (RESEARCH.md §6).
+const IMP_LOBBY_TTL_MS = 30 * 60 * 1000;
+const impState = {
+  db: null, code: null, playerId: null, room: null, roomRef: null,
+  roomCb: null, revealCb: null, myReveal: null, revealShown: false,
+  seenRound: 0,
+  deal: null, lastImpostorId: null, hostProcessed: {}, botBrains: {}, botDebateRound: 0,
+  chatRef: null, chatCb: null, chatSeen: {},
+  lobbyTimer: null, lastNudgeAt: 0, stealSel: []
+};
+function impSetStatus(msg){ $("impStatus").textContent = msg; }
+function impSetGameStatus(msg){ $("impGameStatus").textContent = msg; }
+function impMakeId(prefix){
+  impMakeId.counter = (impMakeId.counter || 0) + 1;
+  return prefix + Date.now().toString(36) + impMakeId.counter.toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+}
+function impMakeCode(){
+  let code = "";
+  for (let i = 0; i < 6; i++) code += IMP_CODE_CHARS.charAt(Math.floor(Math.random() * IMP_CODE_CHARS.length));
+  return code;
+}
+function impCleanName(raw){
+  let name = String(raw || "").trim().replace(/\s+/g, " ").slice(0, 24);
+  if (typeof RRG !== "undefined" && RRG && typeof RRG.cleanName === "function") name = RRG.cleanName(name);
+  return name;
+}
+function impIsHost(){
+  return !!(impState.room && impState.playerId && impState.room.hostId === impState.playerId);
+}
+function impPlayerOrder(room){
+  const players = (room && room.players) || {};
+  return Object.keys(players).sort(function(a, b){
+    return (players[a].joinedAt || 0) - (players[b].joinedAt || 0);
+  });
+}
+function impSeatedIds(room){
+  return impPlayerOrder(room).filter(function(pid){
+    return !(room.players[pid] && room.players[pid].spectator);
+  });
+}
+function impPlayerName(room, pid){
+  const p = room && room.players ? room.players[pid] : null;
+  return p ? (p.name || "Player") : "Player";
+}
+function impAccountFields(){
+  const id = (typeof RRG !== "undefined" && RRG && RRG.identity) ? RRG.identity() : null;
+  if (id && id.type === "account" && id.uid){
+    return { uid: id.uid, username: id.name || null, friendCode: id.friendCode || null, avatarId: id.avatarId || DEFAULT_AVATAR_ID, description: id.description || "" };
+  }
+  if (id && id.avatarId) return { avatarId: id.avatarId, description: id.description || "" };
+  return { avatarId: DEFAULT_AVATAR_ID, description: "" };
+}
+function impInit(){
+  if (typeof firebase === "undefined" || !window.FIREBASE_CONFIG){
+    impSetStatus("Multiplayer is unavailable in this browser right now.");
+    return;
+  }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
+    impState.db = firebase.database();
+    impSetStatus("Create a room, or join one with a friend's code.");
+  } catch(e){
+    impSetStatus("Multiplayer is unavailable in this browser right now.");
+  }
+}
+function impOnAccountChange(){
+  const id = (typeof RRG !== "undefined" && RRG && RRG.identity) ? RRG.identity() : null;
+  const line = $("impIdentityLine");
+  const nameInput = $("impNameInput");
+  if (id && id.type === "account"){
+    line.innerHTML = "Playing as " + avatarHTML(id) + " <b>" + escapeHTML(id.name || "") + "</b> — signed in, so the room sees your profile name, picture and description.";
+    if (nameInput && (!nameInput.value || nameInput.dataset.autofilled === "1")){
+      nameInput.value = id.name || "";
+      nameInput.dataset.autofilled = "1";
+    }
+  } else if (id && id.type === "guest"){
+    line.innerHTML = "Playing as " + avatarHTML(id) + " <b>" + escapeHTML(id.name || "") + "</b> — your guest profile from the hub.";
+    if (nameInput && (!nameInput.value || nameInput.dataset.autofilled === "1")){
+      nameInput.value = id.name || "";
+      nameInput.dataset.autofilled = "1";
+    }
+  } else {
+    line.textContent = "Playing as a one-off guest — type any display name below, or set up your profile on the Home page and it will be used here automatically.";
+  }
+}
+function impCreateRoom(){
+  if (!impState.db){ impSetStatus("Multiplayer is unavailable in this browser right now."); return; }
+  const name = impCleanName($("impNameInput").value);
+  if (!name){ impSetStatus("Give yourself a display name first — that's how the room will know you."); return; }
+  if (containsProfanity(name)){ impSetStatus("That name can't be used — please choose a kinder one."); return; }
+  const code = impMakeCode();
+  const playerId = impMakeId("p");
+  const now = Date.now();
+  const room = {
+    game: "impostor",
+    hostId: playerId, status: "lobby", round: 0,
+    createdAt: now, lobbyExpiresAt: now + IMP_LOBBY_TTL_MS,
+    players: {}, chat: {},
+    imp: { phase: "lobby", botsCanImpostor: true, session: { scores: {}, lastRound: 0 } }
+  };
+  room.players[playerId] = Object.assign(
+    { name: name, isHost: true, ready: true, online: true, joinedAt: now, spectator: false },
+    impAccountFields());
+  impSetStatus("Creating your room…");
+  impState.db.ref("rooms/" + code).transaction(function(current){
+    if (current !== null) return; // code collision — abort, retry with a fresh code
+    return room;
+  }, function(err, committed){
+    if (err || !committed){ impSetStatus("That room code just got taken — tap Create again for a new one."); return; }
+    impState.code = code;
+    impState.playerId = playerId;
+    impAttachRoom();
+    impChatPushEvent("🏠 " + name + " created the room.");
+  });
+}
+function impJoinRoom(){
+  if (!impState.db){ impSetStatus("Multiplayer is unavailable in this browser right now."); return; }
+  const name = impCleanName($("impNameInput").value);
+  if (!name){ impSetStatus("Give yourself a display name first — that's how the room will know you."); return; }
+  if (containsProfanity(name)){ impSetStatus("That name can't be used — please choose a kinder one."); return; }
+  const code = String($("impRoomCodeInput").value || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{6}$/.test(code)){ impSetStatus("Room codes are six letters and numbers — check the code and try again."); return; }
+  const ref = impState.db.ref("rooms/" + code);
+  impSetStatus("Looking for room " + code + "…");
+  ref.once("value").then(function(snap){
+    const room = snap.val();
+    if (!room){ impSetStatus("No room with that code — check it and try again."); return; }
+    if (room.game && room.game !== "impostor"){ impSetStatus("That code belongs to a different game room — this is the Impostor page."); return; }
+    if (room.status === "closed"){ impSetStatus("That room has closed."); return; }
+    if (Object.keys(room.players || {}).length >= IMP_MAX_PLAYERS){ impSetStatus("That room is full (10 players)."); return; }
+    const playerId = impMakeId("p");
+    const inRound = room.status === "playing";
+    const rec = Object.assign(
+      { name: name, isHost: false, ready: true, online: true, joinedAt: Date.now(), spectator: inRound },
+      impAccountFields());
+    ref.child("players/" + playerId).set(rec).then(function(){
+      impState.code = code;
+      impState.playerId = playerId;
+      impAttachRoom();
+      impChatPushEvent("👋 " + name + (inRound
+        ? " joined as a spectator — they'll play from the next round."
+        : " joined the room."));
+    }).catch(function(){ impSetStatus("Couldn't join that room — try again."); });
+  }).catch(function(){ impSetStatus("Couldn't look that room up — try again."); });
+}
+function impAttachRoom(){
+  impState.roomRef = impState.db.ref("rooms/" + impState.code);
+  impState.roomCb = function(snap){ impOnRoomValue(snap); };
+  impState.roomRef.on("value", impState.roomCb);
+  // My own reveal node — the ONLY private read in the game. No
+  // client ever attaches to another player's reveal.
+  const revealRef = impState.roomRef.child("reveals/" + impState.playerId);
+  impState.revealCb = function(snap){
+    impState.myReveal = snap.val();
+    if (impState.room) impRenderRound();
+  };
+  revealRef.on("value", impState.revealCb);
+  impState.revealRef = revealRef;
+  impChatAttach();
+  impRegisterDisconnect();
+  // A host who refreshed mid-round recovers their deal from this
+  // tab's session storage (same device, same tab session).
+  try {
+    const saved = sessionStorage.getItem("impDeal:" + impState.code);
+    if (saved) impState.deal = JSON.parse(saved);
+  } catch(e){}
+}
+function impDetachRoom(){
+  if (impState.roomRef && impState.roomCb) impState.roomRef.off("value", impState.roomCb);
+  if (impState.revealRef && impState.revealCb) impState.revealRef.off("value", impState.revealCb);
+  impState.roomCb = null; impState.revealCb = null; impState.revealRef = null;
+  impChatDetach();
+  if (impState.lobbyTimer){ clearTimeout(impState.lobbyTimer); impState.lobbyTimer = null; }
+}
+function impOnRoomValue(snap){
+  const room = snap.val();
+  if (!room){ impLeaveLocal("That room has closed."); return; }
+  impState.room = room;
+  if (room.status === "closed"){
+    impLeaveLocal(room.closedReason === "expired"
+      ? "This lobby closed — no round was started within 30 minutes."
+      : "The host closed this room.");
+    return;
+  }
+  impArmLobbyTimer(room);
+  impRenderRoom();
+  if (impIsHost()) impHostWatch(room);
+}
+// The lobby deadline (Showdown v2.5.2's pattern): 30 minutes from
+// creation; starting a round clears it. The host's client writes
+// the expiry; every client renders the closed room and leaves.
+function impArmLobbyTimer(room){
+  if (impState.lobbyTimer){ clearTimeout(impState.lobbyTimer); impState.lobbyTimer = null; }
+  if (!room || room.status !== "lobby" || !room.lobbyExpiresAt) return;
+  const ms = room.lobbyExpiresAt - Date.now();
+  if (ms <= 0){ impExpireLobby(); return; }
+  impState.lobbyTimer = setTimeout(impExpireLobby, ms);
+}
+function impExpireLobby(){
+  const room = impState.room;
+  if (!room || room.status !== "lobby" || !impState.roomRef) return;
+  if (impIsHost()){
+    impState.roomRef.update({ status: "closed", closedReason: "expired" });
+    impChatPushEvent("⌛ This lobby closed — no round was started within 30 minutes.");
+  }
+}
+// Presence (Showdown's pattern): registrations are fully
+// cancelled before re-registering, so a rejoin never leaves a
+// stale mark behind. A host disconnect closes the room — the MVP
+// has no host heir (Showdown's co-host inheritance is the known
+// upgrade path).
+function impRegisterDisconnect(){
+  const ref = impState.roomRef;
+  if (!ref || !impState.playerId) return;
+  impCancelDisconnect();
+  if (impIsHost()){
+    ref.child("status").onDisconnect().set("closed");
+    ref.child("closedReason").onDisconnect().set("host-left");
+  }
+  ref.child("players/" + impState.playerId + "/online").onDisconnect().set(false);
+}
+function impCancelDisconnect(){
+  const ref = impState.roomRef;
+  if (!ref || !impState.playerId) return;
+  try { ref.child("status").onDisconnect().cancel(); } catch(e){}
+  try { ref.child("closedReason").onDisconnect().cancel(); } catch(e){}
+  try { ref.child("players/" + impState.playerId + "/online").onDisconnect().cancel(); } catch(e){}
+}
+function impLeaveLocal(msg){
+  impDetachRoom();
+  impState.code = null; impState.playerId = null; impState.room = null;
+  impState.roomRef = null; impState.myReveal = null; impState.deal = null;
+  impState.lastImpostorId = null;
+  impState.hostProcessed = {}; impState.botBrains = {}; impState.stealSel = [];
+  $("impLobbyPanel").classList.add("hidden");
+  $("impSetupPanel").classList.remove("hidden");
+  if (msg) impSetStatus(msg);
+}
+function impLeaveRoom(){
+  const ref = impState.roomRef, pid = impState.playerId, room = impState.room;
+  const name = room ? impPlayerName(room, pid) : "A player";
+  const wasHost = impIsHost();
+  impCancelDisconnect();
+  impDetachRoom();
+  if (ref && pid){
+    if (wasHost) ref.update({ status: "closed", closedReason: "host-left" });
+    else {
+      ref.child("players/" + pid).remove();
+      impChatPushEventDirect(ref, "👋 " + name + " left the room.");
+    }
+  }
+  impLeaveLocal(wasHost ? "You closed the room." : "You left the room.");
+}
+// ── Rendering ──
+function impRenderRoom(){
+  const room = impState.room;
+  if (!room) return;
+  $("impSetupPanel").classList.add("hidden");
+  $("impLobbyPanel").classList.remove("hidden");
+  $("impRoomCodeBig").textContent = impState.code || "------";
+  const imp = room.imp || {};
+  const inLobby = room.status === "lobby";
+  impRenderPlayers(room, imp, inLobby);
+  impRenderSession(room);
+  $("impHostSetup").classList.toggle("hidden", !(inLobby && impIsHost()));
+  $("impBotPanel").classList.toggle("hidden", !(inLobby && impIsHost()));
+  if (inLobby && impIsHost()){
+    $("impBotsImpToggle").checked = imp.botsCanImpostor !== false;
+    const seated = impSeatedIds(room).length;
+    const total = Object.keys(room.players || {}).length;
+    $("impStartBtn").disabled = seated < IMP_MIN_PLAYERS;
+    $("impStartNote").textContent = seated < IMP_MIN_PLAYERS
+      ? "You need at least " + IMP_MIN_PLAYERS + " players to start a round — " + seated + " seated. Add a bot or wait for friends."
+      : seated + " players seated — pick a category and start the round.";
+    $("impAddBotBtn").disabled = total >= IMP_MAX_PLAYERS;
+    $("impBotNote").textContent = total >= IMP_MAX_PLAYERS ? "The room is full." : "";
+  }
+  if (inLobby){
+    impSetGameStatus("Share the code with your friends. The host picks a category and starts — everyone else just needs to be here.");
+  }
+  $("impRoundArea").classList.toggle("hidden", inLobby);
+  if (!inLobby) impRenderRound();
+  impRenderChatGate(room, imp, inLobby);
+}
+function impRenderPlayers(room, imp, inLobby){
+  const list = $("impPlayerList");
+  const order = impPlayerOrder(room);
+  const session = (imp && imp.session && imp.session.scores) || {};
+  let html = "";
+  order.forEach(function(pid){
+    const p = room.players[pid];
+    const isMe = pid === impState.playerId;
+    let badges = "";
+    if (p.isHost) badges += " 👑 Host";
+    if (isMe) badges += " · You";
+    if (p.spectator) badges += " · 👀 Spectating";
+    if (p.online === false) badges += " · offline";
+    const pts = session[pid] ? session[pid].points : null;
+    html += "<li>" + avatarHTML(p) + " <span><b>" + escapeHTML(p.name || "Player") + "</b>" + badges +
+      (pts !== null ? " · 🏆 " + pts : "") + "</span>";
+    if (impIsHost() && inLobby && !isMe){
+      html += " <button type=\"button\" class=\"danger\" data-imp-remove=\"" + pid + "\">✕</button>";
+    }
+    html += "</li>";
+  });
+  list.innerHTML = html || "<li>No players yet.</li>";
+}
+function impRenderSession(room){
+  const imp = room.imp || {};
+  const scores = (imp.session && imp.session.scores) || {};
+  const ids = Object.keys(scores);
+  const board = $("impSessionBoard");
+  if (!ids.length){
+    board.innerHTML = "<li>Points land here as rounds finish — they live for this room only.</li>";
+    return;
+  }
+  ids.sort(function(a, b){
+    const sa = scores[a], sb = scores[b];
+    if (sb.points !== sa.points) return sb.points - sa.points;
+    return (sa.name || "").localeCompare(sb.name || "");
+  });
+  board.innerHTML = ids.map(function(pid, i){
+    const s = scores[pid];
+    return "<li><span>" + (i + 1) + ". <b>" + escapeHTML(s.name || "Player") + "</b> — " + s.points +
+      " pts · " + (s.rounds || 0) + " round" + (s.rounds === 1 ? "" : "s") + "</span></li>";
+  }).join("");
+}
+function impPriorClueTexts(imp){
+  const out = [];
+  const clues = (imp && imp.clues) || {};
+  ((imp && imp.turnOrder) || []).forEach(function(pid){
+    if (clues[pid] && clues[pid].text) out.push(clues[pid].text);
+  });
+  return out;
+}
+function impRenderRound(){
+  const room = impState.room;
+  if (!room || room.status === "lobby") return;
+  const imp = room.imp || {};
+  const phase = imp.phase || "clues";
+  if (impState.seenRound !== room.round){
+    impState.seenRound = room.round;
+    impState.revealShown = false;
+    impState.stealSel = [];
+  }
+  const phaseLabels = {
+    clues: "✍️ Round " + room.round + " — the clue round",
+    debate: "💬 Round " + room.round + " — debate",
+    vote: "🗳️ Round " + room.round + " — the vote",
+    steal: "🎭 Round " + room.round + " — caught!",
+    results: "🏁 Round " + room.round + " — the reveal"
+  };
+  $("impPhaseLabel").textContent = phaseLabels[phase] || "";
+  $("impCategoryLine").textContent = "Category: " + (imp.categoryName || "") + " — the word is one of these twelve:";
+  $("impGrid").innerHTML = (imp.grid || []).map(function(w){
+    return "<span class=\"imp-chip\">" + escapeHTML(w) + "</span>";
+  }).join("");
+  impRenderReveal(room, imp, phase);
+  impRenderClues(room, imp, phase);
+  $("impDebateArea").classList.toggle("hidden", phase !== "debate");
+  $("impEndDebateRow").classList.toggle("hidden", !(phase === "debate" && impIsHost()));
+  impRenderVote(room, imp, phase);
+  impRenderSteal(room, imp, phase);
+  impRenderResults(room, imp, phase);
+  if (phase === "debate") impTickDebate();
+}
+function impRenderReveal(room, imp, phase){
+  const me = room.players ? room.players[impState.playerId] : null;
+  const box = $("impRevealBox");
+  if (!me || me.spectator){ box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  const body = $("impRevealBody");
+  body.classList.toggle("hidden", !impState.revealShown);
+  $("impRevealBtn").textContent = impState.revealShown ? "🙈 Hide my card" : "👁 Show my card";
+  if (!impState.revealShown) return;
+  const rev = impState.myReveal;
+  if (!rev || rev.round !== room.round){
+    body.innerHTML = "<p>Your card is on its way…</p>";
+  } else if (rev.role === "impostor"){
+    body.innerHTML = "<p class=\"imp-role\">🎭 You are the <b>impostor</b>.</p>" +
+      "<p>You don't know the word. Listen to the clues, blend in, and work it out from the grid.</p>";
+  } else {
+    body.innerHTML = "<p class=\"imp-role\">The word is</p>" +
+      "<p class=\"imp-word\">" + escapeHTML(rev.word || "") + "</p>" +
+      "<p>Give a clue that proves you know it — without ever saying it.</p>";
+  }
+}
+function impRenderClues(room, imp, phase){
+  const area = $("impClueArea");
+  area.classList.remove("hidden");
+  const clues = imp.clues || {};
+  const order = imp.turnOrder || [];
+  $("impClueList").innerHTML = order.map(function(pid){
+    const c = clues[pid];
+    const name = escapeHTML(impPlayerName(room, pid));
+    if (c && c.text) return "<li><b>" + name + ":</b> " + escapeHTML(c.text) + "</li>";
+    if (phase === "clues") return "<li class=\"imp-pending\"><b>" + name + ":</b> …</li>";
+    return "";
+  }).join("");
+  const myTurn = phase === "clues" && imp.turnPid === impState.playerId;
+  $("impClueRow").classList.toggle("hidden", !myTurn);
+  $("impTurnLabel").textContent = phase !== "clues" ? ""
+    : myTurn ? "Your clue — one careful clue, up to five words. It can't use the word itself or any part of it."
+    : "Waiting for " + impPlayerName(room, imp.turnPid) + "'s clue…";
+  const nudge = imp.clueNudge;
+  if (nudge && nudge.pid === impState.playerId && nudge.at > impState.lastNudgeAt){
+    impState.lastNudgeAt = nudge.at;
+    $("impClueNote").textContent = nudge.msg || "";
+    if (myTurn) $("impClueInput").focus();
+  }
+}
+function impRenderVote(room, imp, phase){
+  const area = $("impVoteArea");
+  area.classList.toggle("hidden", phase !== "vote");
+  if (phase !== "vote") return;
+  const me = room.players ? room.players[impState.playerId] : null;
+  const seated = impSeatedIds(room);
+  const votes = imp.votes || {};
+  const cast = seated.filter(function(pid){ return !!votes[pid]; }).length;
+  const myVote = votes[impState.playerId];
+  const list = $("impVoteList");
+  if (!me || me.spectator){
+    list.innerHTML = "";
+    $("impVoteNote").textContent = "Spectators watch the vote — " + cast + " of " + seated.length + " in.";
+  } else if (myVote){
+    list.innerHTML = "";
+    $("impVoteNote").textContent = "🔒 Your vote is locked in for " + impPlayerName(room, myVote) + ". " + cast + " of " + seated.length + " votes in.";
+  } else {
+    list.innerHTML = seated.filter(function(pid){ return pid !== impState.playerId; }).map(function(pid){
+      const p = room.players[pid];
+      return "<button type=\"button\" class=\"imp-vote-btn\" data-imp-vote=\"" + pid + "\">" +
+        avatarHTML(p) + " <span>" + escapeHTML(p.name || "Player") + "</span></button>";
+    }).join("");
+    $("impVoteNote").textContent = "Tap who you think the impostor is — votes are secret and lock the moment you cast. " + cast + " of " + seated.length + " in.";
+  }
+  const tieArea = $("impTieArea");
+  if (imp.tie && impIsHost() && !imp.tiePick){
+    tieArea.classList.remove("hidden");
+    $("impTieList").innerHTML = (imp.tie.leaders || []).map(function(pid){
+      const p = room.players[pid];
+      return "<button type=\"button\" class=\"imp-vote-btn\" data-imp-tie=\"" + pid + "\">" +
+        avatarHTML(p || {}) + " <span>" + escapeHTML(p ? (p.name || "Player") : "Player") + "</span></button>";
+    }).join("");
+  } else {
+    tieArea.classList.add("hidden");
+    $("impTieList").innerHTML = "";
+  }
+}
+function impRenderSteal(room, imp, phase){
+  const area = $("impStealArea");
+  area.classList.toggle("hidden", phase !== "steal");
+  if (phase !== "steal") return;
+  const result = imp.result || {};
+  const accusedId = result.accusedId;
+  const allowance = impStealAllowance(impSeatedIds(room).length);
+  const picks = imp.stealPicks || [];
+  if (accusedId === impState.playerId){
+    $("impStealNote").textContent = "You were caught! Guess the word from the grid — " +
+      (allowance > 1 ? "you get " + allowance + " guesses at this player count. " : "one guess only. ") +
+      (picks.length ? "Locked in: " + picks.join(", ") : "Tap " + (allowance > 1 ? "your words" : "the word") + ".");
+    $("impStealPicks").innerHTML = (imp.grid || []).map(function(w){
+      const picked = impState.stealSel.indexOf(w) !== -1 || picks.indexOf(w) !== -1;
+      return "<button type=\"button\" class=\"imp-chip imp-pick" + (picked ? " picked" : "") +
+        "\" data-imp-steal=\"" + escapeHTML(w) + "\"" + (picks.length ? " disabled" : "") + ">" + escapeHTML(w) + "</button>";
+    }).join("");
+  } else {
+    $("impStealNote").textContent = impPlayerName(room, accusedId) + " was caught — they're guessing the word now. A correct guess still earns them points…";
+    $("impStealPicks").innerHTML = "";
+  }
+}
+function impRenderResults(room, imp, phase){
+  const area = $("impResultArea");
+  area.classList.toggle("hidden", phase !== "results");
+  if (phase !== "results") return;
+  const r = imp.result || {};
+  const impName = impPlayerName(room, r.impostorId);
+  $("impResultBanner").textContent = r.caught
+    ? (r.stealSuccess
+        ? "🎭 Caught — but " + impName + " guessed the word and stole points back!"
+        : "🎉 Caught! " + impName + " was the impostor.")
+    : "🎭 " + impName + " was the impostor — and got away with it!";
+  let html = "<p>The word was <b>" + escapeHTML(r.word || "") + "</b> (" + escapeHTML(r.categoryName || "") + ").</p>";
+  html += "<ul class=\"mp-list\">";
+  impSeatedIds(room).forEach(function(pid){
+    const pts = (r.points || {})[pid] || 0;
+    html += "<li><span><b>" + escapeHTML(impPlayerName(room, pid)) + "</b>" +
+      (pid === r.impostorId ? " 🎭" : "") + " — +" + pts + " pts</span></li>";
+  });
+  html += "</ul>";
+  $("impResultBody").innerHTML = html;
+  $("impNextRoundRow").classList.toggle("hidden", !impIsHost());
+}
+function impTickDebate(){
+  const room = impState.room;
+  if (!room || !room.imp || room.imp.phase !== "debate") return;
+  const left = Math.max(0, (room.imp.debateEndsAt || 0) - Date.now());
+  const s = Math.ceil(left / 1000);
+  $("impDebateTimer").textContent = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+  if (left <= 0 && impIsHost()){
+    const key = "tovote:" + room.round;
+    if (!impState.hostProcessed[key]){ impState.hostProcessed[key] = true; impAdvanceToVote(); }
+  }
+}
+// ── Room chat (Showdown's pattern; the debate runs on it) ──
+// Chat is open in the lobby, the debate and the results — and
+// paused while clues are being given, votes cast and the steal
+// guessed, so the structured phases stay clean (RESEARCH.md §7:
+// the clue round is the equaliser; the chat can't leak into it).
+function impChatAttach(){
+  if (!impState.roomRef) return;
+  impState.chatSeen = {};
+  impState.chatRef = impState.roomRef.child("chat");
+  impState.chatCb = function(snap){ impChatRender(snap.val() || {}); };
+  impState.chatRef.on("value", impState.chatCb);
+}
+function impChatDetach(){
+  if (impState.chatRef && impState.chatCb) impState.chatRef.off("value", impState.chatCb);
+  impState.chatRef = null; impState.chatCb = null; impState.chatSeen = {};
+}
+function impChatOpen(room, imp, inLobby){
+  if (inLobby) return true;
+  const phase = (imp && imp.phase) || "lobby";
+  return phase === "debate" || phase === "results";
+}
+function impRenderChatGate(room, imp, inLobby){
+  const open = impChatOpen(room, imp, inLobby);
+  $("impChatInput").disabled = !open;
+  $("impChatSendBtn").disabled = !open;
+  $("impChatNote").textContent = open
+    ? (inLobby ? "" : (imp.phase === "debate" ? "Debate time — say what you think, then vote." : ""))
+    : "Chat pauses while clues and votes are happening — it reopens for the debate.";
+}
+function impChatRender(chat){
+  const box = $("impChatMessages");
+  const ids = Object.keys(chat).sort(function(a, b){
+    return (chat[a].at || 0) - (chat[b].at || 0);
+  });
+  box.innerHTML = ids.map(function(id){
+    const m = chat[id];
+    if (m.event) return "<div class=\"chat-msg chat-event\">" + escapeHTML(m.text || "") + "</div>";
+    return "<div class=\"chat-msg\"><b>" + escapeHTML(m.name || "Player") + ":</b> " + escapeHTML(m.text || "") + "</div>";
+  }).join("");
+  const fresh = ids.filter(function(id){ return !impState.chatSeen[id]; });
+  ids.forEach(function(id){ impState.chatSeen[id] = true; });
+  if (fresh.length) box.scrollTop = box.scrollHeight;
+}
+function impChatPush(text, asEvent, fromId, fromName){
+  if (!impState.roomRef) return;
+  const room = impState.room;
+  const pid = fromId || impState.playerId;
+  const name = fromName || (room ? impPlayerName(room, pid) : "Player");
+  impState.roomRef.child("chat").push({
+    from: pid, name: name, text: String(text).slice(0, 300), at: Date.now(), event: !!asEvent
+  });
+}
+function impChatPushEvent(text){ impChatPush(text, true); }
+function impChatPushEventDirect(ref, text){
+  ref.child("chat").push({ from: "system", name: "", text: String(text).slice(0, 300), at: Date.now(), event: true });
+}
+function impChatSend(){
+  const room = impState.room;
+  if (!room || !impChatOpen(room, room.imp || {}, room.status === "lobby")) return;
+  const input = $("impChatInput");
+  const text = input.value.trim().replace(/\s+/g, " ").slice(0, 300);
+  if (!text) return;
+  if (containsProfanity(text)){ $("impChatNote").textContent = "That message can't be sent — please keep it kind."; return; }
+  impChatPush(text, false);
+  input.value = "";
+  input.focus();
+}
+// ── The round flow (host-driven; every client renders) ──
+function impHostDeal(){
+  if (impState.deal) return impState.deal;
+  try {
+    const saved = sessionStorage.getItem("impDeal:" + impState.code);
+    if (saved){ impState.deal = JSON.parse(saved); return impState.deal; }
+  } catch(e){}
+  return null;
+}
+function impDealRound(){
+  const room = impState.room;
+  if (!room || !impIsHost() || room.status !== "lobby") return;
+  const cat = impCategoryById(window.IMPOSTOR_BANK, $("impCategorySel").value);
+  if (!cat) return;
+  const seated = impSeatedIds(room);
+  if (seated.length < IMP_MIN_PLAYERS) return;
+  const past = (room.imp && room.imp.pastSecrets) || [];
+  let pool = cat.words.map(function(e){ return e.w; }).filter(function(w){ return past.indexOf(w) === -1; });
+  if (!pool.length) pool = cat.words.map(function(e){ return e.w; });
+  const word = pool[Math.floor(Math.random() * pool.length)];
+  let eligible = seated.slice();
+  if (room.imp && room.imp.botsCanImpostor === false){
+    const humans = eligible.filter(function(pid){ return !(room.players[pid] && room.players[pid].isBot); });
+    if (humans.length) eligible = humans;
+  }
+  const impostorId = eligible[Math.floor(Math.random() * eligible.length)];
+  const prevImp = impState.lastImpostorId;
+  const startId = (prevImp && seated.indexOf(prevImp) !== -1) ? prevImp : room.hostId;
+  const order = impRotateOrder(seated, startId);
+  const roundNo = (room.round || 0) + 1;
+  impState.deal = { round: roundNo, word: word, impostorId: impostorId, categoryId: cat.id };
+  try { sessionStorage.setItem("impDeal:" + impState.code, JSON.stringify(impState.deal)); } catch(e){}
+  impState.botBrains = {};
+  // The reveals: one node per player, written by the host's
+  // client at deal time. The impostor's node carries no word —
+  // and the shared room update below carries neither the word
+  // nor the impostor's identity.
+  const reveals = {};
+  seated.forEach(function(pid){
+    reveals[pid] = pid === impostorId
+      ? { round: roundNo, role: "impostor" }
+      : { round: roundNo, role: "faithful", word: word };
+  });
+  const updates = {
+    status: "playing", round: roundNo, lobbyExpiresAt: null,
+    "imp/phase": "clues", "imp/categoryId": cat.id, "imp/categoryName": cat.name,
+    "imp/grid": cat.words.map(function(e){ return e.w; }),
+    "imp/turnOrder": order, "imp/turnPid": order[0],
+    "imp/clues": null, "imp/votes": null, "imp/result": null,
+    "imp/stealPicks": null, "imp/tie": null, "imp/tiePick": null,
+    "imp/clueNudge": null, "imp/debateEndsAt": null
+  };
+  impState.roomRef.update(updates).then(function(){
+    return impState.roomRef.child("reveals").set(reveals);
+  }).then(function(){
+    impChatPushEvent("🕵️ Round " + roundNo + " — " + cat.name + ". Check your card, then give your clues in order.");
+  });
+}
+function impSubmitClue(){
+  const room = impState.room;
+  const imp = room && room.imp;
+  if (!room || !imp || imp.phase !== "clues" || imp.turnPid !== impState.playerId) return;
+  const text = $("impClueInput").value.trim().replace(/\s+/g, " ");
+  const myWord = (impState.myReveal && impState.myReveal.round === room.round && impState.myReveal.role === "faithful")
+    ? impState.myReveal.word : null;
+  const err = impClueError(text, myWord, impPriorClueTexts(imp));
+  if (err){ $("impClueNote").textContent = err; return; }
+  $("impClueNote").textContent = "";
+  impState.roomRef.child("imp/clues/" + impState.playerId).set({ text: text, at: Date.now() }).then(function(){
+    $("impClueInput").value = "";
+  });
+}
+function impSubmitVote(targetPid){
+  const room = impState.room;
+  const imp = room && room.imp;
+  if (!room || !imp || imp.phase !== "vote") return;
+  if (targetPid === impState.playerId) return;
+  const me = room.players[impState.playerId];
+  if (!me || me.spectator) return;
+  // Locked once cast: the transaction refuses to overwrite.
+  impState.roomRef.child("imp/votes/" + impState.playerId).transaction(function(current){
+    if (current !== null && current !== undefined) return;
+    return targetPid;
+  });
+}
+function impStealPick(word){
+  const room = impState.room;
+  const imp = room && room.imp;
+  if (!room || !imp || imp.phase !== "steal") return;
+  if (!imp.result || imp.result.accusedId !== impState.playerId) return;
+  if ((imp.stealPicks || []).length) return;
+  const allowance = impStealAllowance(impSeatedIds(room).length);
+  const i = impState.stealSel.indexOf(word);
+  if (i !== -1) impState.stealSel.splice(i, 1);
+  else {
+    impState.stealSel.push(word);
+    if (impState.stealSel.length > allowance) impState.stealSel.shift();
+  }
+  if (impState.stealSel.length >= allowance){
+    impState.roomRef.child("imp/stealPicks").set(impState.stealSel.slice());
+  } else {
+    impRenderRound();
+  }
+}
+function impAdvanceClueTurn(room, imp){
+  const order = imp.turnOrder || [];
+  const idx = order.indexOf(imp.turnPid);
+  const next = order[idx + 1];
+  if (next){
+    impState.roomRef.update({ "imp/turnPid": next });
+  } else {
+    impState.roomRef.update({
+      "imp/turnPid": null, "imp/phase": "debate",
+      "imp/debateEndsAt": Date.now() + IMP_DEBATE_MS
+    });
+    impChatPushEvent("💬 All clues are in — debate! You have 90 seconds.");
+  }
+}
+function impAdvanceToVote(){
+  if (!impState.roomRef) return;
+  impState.roomRef.update({ "imp/phase": "vote", "imp/debateEndsAt": null });
+  impChatPushEvent("🗳️ Debate over — everyone votes now. Votes lock the moment they're cast.");
+}
+function impResolveWithAccused(room, imp, deal, accusedId){
+  const caught = accusedId === deal.impostorId;
+  if (caught){
+    const allowance = impStealAllowance(impSeatedIds(room).length);
+    impState.roomRef.update({
+      "imp/result": { accusedId: accusedId },
+      "imp/phase": "steal"
+    });
+    impChatPushEvent("🎭 Caught! " + impPlayerName(room, accusedId) + " was the impostor — they get " +
+      allowance + (allowance > 1 ? " guesses" : " guess") + " at the word.");
+  } else {
+    impFinishRound(room, imp, deal, accusedId, []);
+  }
+}
+function impFinishRound(room, imp, deal, accusedId, stealPicks){
+  const seated = impSeatedIds(room);
+  const caught = accusedId === deal.impostorId;
+  const stealSuccess = caught && (stealPicks || []).indexOf(deal.word) !== -1;
+  const scored = impScoreRound({
+    seatedIds: seated, impostorId: deal.impostorId, accusedId: accusedId,
+    votes: imp.votes || {}, stealSuccess: stealSuccess
+  });
+  const result = {
+    accusedId: accusedId, impostorId: deal.impostorId, word: deal.word,
+    categoryName: imp.categoryName || "", caught: scored.caught,
+    stealPicks: stealPicks || [], stealSuccess: stealSuccess, points: scored.points
+  };
+  // The session tally moves exactly once per round, however many
+  // times this runs (Showdown's guarded-transaction pattern).
+  impState.roomRef.child("imp/session").transaction(function(cur){
+    cur = cur || { scores: {}, lastRound: 0 };
+    if ((cur.lastRound || 0) >= room.round) return;
+    cur.lastRound = room.round;
+    cur.scores = cur.scores || {};
+    seated.forEach(function(pid){
+      const s = cur.scores[pid] || { name: impPlayerName(room, pid), points: 0, rounds: 0 };
+      s.name = impPlayerName(room, pid);
+      s.points += scored.points[pid] || 0;
+      s.rounds += 1;
+      cur.scores[pid] = s;
+    });
+    return cur;
+  }, function(){
+    const past = ((room.imp && room.imp.pastSecrets) || []).slice();
+    if (past.indexOf(deal.word) === -1) past.push(deal.word);
+    impState.roomRef.update({
+      "imp/result": result, "imp/phase": "results", "imp/pastSecrets": past
+    });
+    impChatPushEvent(scored.caught
+      ? "🏁 The word was \"" + deal.word + "\" — the impostor was caught" + (stealSuccess ? ", but stole points back with a correct guess!" : "!")
+      : "🏁 The word was \"" + deal.word + "\" — the impostor got away with it!");
+    impBotReactions(room);
+  });
+}
+function impNextRound(){
+  const room = impState.room;
+  if (!room || !impIsHost()) return;
+  const updates = {
+    status: "lobby", lobbyExpiresAt: Date.now() + IMP_LOBBY_TTL_MS,
+    "imp/phase": "lobby", "imp/categoryId": null, "imp/categoryName": null,
+    "imp/grid": null, "imp/turnOrder": null, "imp/turnPid": null,
+    "imp/clues": null, "imp/votes": null, "imp/result": null,
+    "imp/stealPicks": null, "imp/tie": null, "imp/tiePick": null,
+    "imp/clueNudge": null, "imp/debateEndsAt": null
+  };
+  // Spectators take their seats for the next round.
+  impPlayerOrder(room).forEach(function(pid){
+    if (room.players[pid] && room.players[pid].spectator) updates["players/" + pid + "/spectator"] = false;
+  });
+  if (impState.deal) impState.lastImpostorId = impState.deal.impostorId;
+  impState.deal = null;
+  impState.botBrains = {};
+  try { sessionStorage.removeItem("impDeal:" + impState.code); } catch(e){}
+  impState.roomRef.child("reveals").remove();
+  impState.roomRef.update(updates);
+  impChatPushEvent("↩️ Back in the lobby — the session tally carries over. Host, start the next round when you're ready.");
+}
+function impRemovePlayer(pid){
+  const room = impState.room;
+  if (!room || !impIsHost() || room.status !== "lobby") return;
+  const p = room.players[pid];
+  if (!p || pid === impState.playerId) return;
+  impState.roomRef.child("players/" + pid).remove();
+  if (p.isBot) delete impState.botBrains[pid];
+  impChatPushEvent("🚪 " + (p.name || "A player") + " was removed from the room.");
+}
+// ── The host conductor ──
+// Runs on every room update on the host's client only: validates
+// clues against the word (the one check the impostor's own
+// client cannot make), advances the phases, drives the bots and
+// resolves the vote. Every step is keyed so a re-render never
+// repeats it.
+function impHostWatch(room){
+  if (!impIsHost() || room.status !== "playing") return;
+  const imp = room.imp || {};
+  const phase = imp.phase;
+  const deal = impHostDeal();
+  if (phase === "clues"){
+    const turnPid = imp.turnPid;
+    if (!turnPid) return;
+    const clueRec = imp.clues && imp.clues[turnPid];
+    const turnPlayer = room.players[turnPid];
+    if (clueRec && clueRec.text){
+      const key = "clue:" + room.round + ":" + turnPid + ":" + clueRec.text;
+      if (!impState.hostProcessed[key]){
+        impState.hostProcessed[key] = true;
+        const priors = [];
+        (imp.turnOrder || []).forEach(function(pid){
+          if (pid !== turnPid && imp.clues[pid] && imp.clues[pid].text) priors.push(imp.clues[pid].text);
+        });
+        const err = deal ? impClueError(clueRec.text, deal.word, priors) : null;
+        if (err){
+          impState.roomRef.child("imp/clues/" + turnPid).remove();
+          impState.roomRef.child("imp/clueNudge").set({
+            pid: turnPid, msg: "That clue gives too much away — try another.", at: Date.now()
+          });
+        } else {
+          impAdvanceClueTurn(room, imp);
+        }
+      }
+    } else if (turnPlayer && turnPlayer.isBot){
+      const key = "botclue:" + room.round + ":" + turnPid;
+      if (!impState.hostProcessed[key]){
+        impState.hostProcessed[key] = true;
+        impBotGiveClue(turnPid);
+      }
+    }
+  }
+  if (phase === "debate" && impState.botDebateRound !== room.round){
+    impState.botDebateRound = room.round;
+    impBotDebateLines(room, imp);
+  }
+  if (phase === "vote"){
+    impSeatedIds(room).forEach(function(pid){
+      const p = room.players[pid];
+      if (p && p.isBot && !(imp.votes && imp.votes[pid])){
+        const key = "botvote:" + room.round + ":" + pid;
+        if (!impState.hostProcessed[key]){
+          impState.hostProcessed[key] = true;
+          impBotCastVote(pid);
+        }
+      }
+    });
+    const seated = impSeatedIds(room);
+    const votes = imp.votes || {};
+    const cast = seated.filter(function(pid){ return !!votes[pid]; }).length;
+    if (deal && seated.length && cast >= seated.length){
+      const tally = impTallyVotes(votes, seated);
+      if (tally.accused){
+        const key = "resolve:" + room.round;
+        if (!impState.hostProcessed[key]){
+          impState.hostProcessed[key] = true;
+          impResolveWithAccused(room, imp, deal, tally.accused);
+        }
+      } else if (!imp.tie){
+        impState.roomRef.child("imp/tie").set({ leaders: tally.leaders });
+        impChatPushEvent("🤝 It's a tie — the host breaks it.");
+      } else if (imp.tiePick && tally.leaders.indexOf(imp.tiePick) !== -1){
+        const key2 = "resolve:" + room.round;
+        if (!impState.hostProcessed[key2]){
+          impState.hostProcessed[key2] = true;
+          impResolveWithAccused(room, imp, deal, imp.tiePick);
+        }
+      }
+    }
+  }
+  if (phase === "steal" && deal){
+    const accusedId = imp.result && imp.result.accusedId;
+    const ip = accusedId ? room.players[accusedId] : null;
+    if (ip && ip.isBot){
+      const key = "botsteal:" + room.round;
+      if (!impState.hostProcessed[key]){
+        impState.hostProcessed[key] = true;
+        impBotDoSteal(accusedId);
+      }
+    }
+    const picks = imp.stealPicks || [];
+    if (picks.length >= impStealAllowance(impSeatedIds(room).length)){
+      const key2 = "final:" + room.round;
+      if (!impState.hostProcessed[key2]){
+        impState.hostProcessed[key2] = true;
+        impFinishRound(room, imp, deal, accusedId, picks);
+      }
+    }
+  }
+}
+// ── Bots (host-simulated, Showdown's chassis) ──
+// A bot is an ordinary player record with isBot + difficulty and
+// no account fields. The host's client authors its clues, votes
+// and steal guesses at humanised delays. The impostor bot's brain
+// is built ONLY from the public grid entries — see the pure
+// block's fairness note.
+function impGridEntries(imp){
+  const cat = impCategoryById(window.IMPOSTOR_BANK, imp.categoryId);
+  if (!cat) return [];
+  const byWord = {};
+  cat.words.forEach(function(e){ byWord[e.w] = e; });
+  return (imp.grid || []).map(function(w){ return byWord[w]; }).filter(Boolean);
+}
+function impBotBrainFor(botId, entries, difficulty){
+  if (!impState.botBrains[botId]){
+    impState.botBrains[botId] = impMakeImpostorBrain({ entries: entries }, difficulty, Math.random);
+  }
+  return impState.botBrains[botId];
+}
+function impAddBot(difficultyKey){
+  const room = impState.room;
+  if (!room || !impIsHost() || room.status !== "lobby") return;
+  const diff = IMP_BOT_DIFFICULTIES[difficultyKey] ? difficultyKey : "medium";
+  if (Object.keys(room.players || {}).length >= IMP_MAX_PLAYERS){
+    $("impBotNote").textContent = "The room is full.";
+    return;
+  }
+  const usedNames = impPlayerOrder(room).map(function(pid){ return room.players[pid].name; });
+  const name = impBotPickName(usedNames, Math.random);
+  if (!name){ $("impBotNote").textContent = "No bot names left for this room."; return; }
+  const botId = impMakeId("bot");
+  impState.roomRef.child("players/" + botId).set({
+    name: name, avatarId: impBotRandomAvatarId(Math.random), description: "",
+    isHost: false, ready: true, online: true, joinedAt: Date.now(),
+    spectator: false, isBot: true, difficulty: diff
+  });
+  $("impBotDifficultyRow").classList.add("hidden");
+  impChatPushEvent("👋 " + name + " joined the room.");
+}
+function impBotClueFallback(deal, priors){
+  const options = ["promised", "holy", "from above", "in the word", "well known"];
+  for (let i = 0; i < options.length; i++){
+    if (!impClueError(options[i], deal ? deal.word : null, priors)) return options[i];
+  }
+  return "promised";
+}
+function impBotGiveClue(botId){
+  const delay = 1800 + Math.random() * 4500;
+  setTimeout(function(){
+    const room = impState.room;
+    if (!room || !impIsHost() || room.status !== "playing") return;
+    const imp = room.imp || {};
+    if (imp.phase !== "clues" || imp.turnPid !== botId) return;
+    const deal = impHostDeal();
+    if (!deal) return;
+    const bot = room.players[botId];
+    if (!bot) return;
+    const priors = impPriorClueTexts(imp);
+    let text = null;
+    if (botId === deal.impostorId){
+      const brain = impBotBrainFor(botId, impGridEntries(imp), bot.difficulty || "medium");
+      text = brain.giveClue(priors);
+    } else {
+      const entry = impEntryFor(window.IMPOSTOR_BANK, imp.categoryId, deal.word);
+      text = impBotFaithfulClue(entry, bot.difficulty || "medium", priors, Math.random);
+    }
+    if (!text || impClueError(text, deal.word, priors)) text = impBotClueFallback(deal, priors);
+    impState.roomRef.child("imp/clues/" + botId).set({ text: text, at: Date.now(), bot: true });
+  }, delay);
+}
+function impBotCastVote(botId){
+  const delay = 2000 + Math.random() * 4000;
+  setTimeout(function(){
+    const room = impState.room;
+    if (!room || !impIsHost() || room.status !== "playing") return;
+    const imp = room.imp || {};
+    if (imp.phase !== "vote" || (imp.votes && imp.votes[botId])) return;
+    const deal = impHostDeal();
+    if (!deal) return;
+    const bot = room.players[botId];
+    if (!bot) return;
+    const cluesByPid = {};
+    (imp.turnOrder || []).forEach(function(pid){
+      if (imp.clues && imp.clues[pid]) cluesByPid[pid] = imp.clues[pid].text;
+    });
+    let target = null;
+    if (botId === deal.impostorId){
+      const brain = impBotBrainFor(botId, impGridEntries(imp), bot.difficulty || "medium");
+      target = brain.vote(cluesByPid, botId);
+    } else {
+      const entry = impEntryFor(window.IMPOSTOR_BANK, imp.categoryId, deal.word);
+      target = impBotFaithfulVote(entry, cluesByPid, botId, bot.difficulty || "medium", Math.random);
+    }
+    if (target && target !== botId){
+      impState.roomRef.child("imp/votes/" + botId).transaction(function(current){
+        if (current !== null && current !== undefined) return;
+        return target;
+      });
+    }
+  }, delay);
+}
+function impBotDoSteal(botId){
+  const delay = 3000 + Math.random() * 4000;
+  setTimeout(function(){
+    const room = impState.room;
+    if (!room || !impIsHost() || room.status !== "playing") return;
+    const imp = room.imp || {};
+    if (imp.phase !== "steal") return;
+    const deal = impHostDeal();
+    if (!deal) return;
+    const bot = room.players[botId];
+    if (!bot) return;
+    const brain = impBotBrainFor(botId, impGridEntries(imp), bot.difficulty || "medium");
+    const clues = (imp.turnOrder || []).map(function(pid){
+      return { text: imp.clues && imp.clues[pid] ? imp.clues[pid].text : "", by: pid };
+    });
+    const allowance = impStealAllowance(impSeatedIds(room).length);
+    const picks = brain.steal(clues, botId, allowance);
+    if (picks && picks.length) impState.roomRef.child("imp/stealPicks").set(picks);
+  }, delay);
+}
+const IMP_BOT_AGREE = ["yeah, that's the one I was thinking of", "that fits mine too", "same here", "I reckon so too", "that clue makes sense to me"];
+const IMP_BOT_SUSPECT = ["hmm, {name}'s clue felt off to me", "not sure about {name}'s clue", "{name}'s one didn't sit right"];
+const IMP_BOT_REACT = ["I knew it!", "well played!", "so close!", "good round everyone", "I had no idea!"];
+function impBotDebateLines(room, imp){
+  const deal = impHostDeal();
+  if (!deal) return;
+  const entries = impGridEntries(imp);
+  impSeatedIds(room).forEach(function(pid){
+    const p = room.players[pid];
+    if (!p || !p.isBot) return;
+    const diff = p.difficulty || "medium";
+    let line = null, chance = 0;
+    if (pid === deal.impostorId){
+      const brain = impBotBrainFor(pid, entries, diff);
+      if (diff === "medium"){ chance = 0.35; line = impPickRandom(IMP_BOT_AGREE, Math.random); }
+      else if (diff === "hard"){
+        chance = 0.8;
+        // A Hard bot sometimes deflects onto the weakest-fitting
+        // faithful player (BOT-IMPOSTOR.md §1c's steal-prep).
+        const cluesByPid = {};
+        (imp.turnOrder || []).forEach(function(cp){
+          if (imp.clues && imp.clues[cp]) cluesByPid[cp] = imp.clues[cp].text;
+        });
+        const target = brain.vote(cluesByPid, pid);
+        if (target && Math.random() < 0.5){
+          line = impPickRandom(IMP_BOT_SUSPECT, Math.random).replace("{name}", impPlayerName(room, target));
+        } else {
+          line = impPickRandom(IMP_BOT_AGREE, Math.random);
+        }
+      }
+    } else {
+      chance = 0.3;
+      line = impPickRandom(IMP_BOT_AGREE, Math.random);
+    }
+    if (line && Math.random() < chance){
+      const at = 8000 + Math.random() * 30000;
+      const botName = p.name, botPid = pid;
+      setTimeout(function(){
+        const r = impState.room;
+        if (!r || !r.imp || r.imp.phase !== "debate") return;
+        impChatPush(line, false, botPid, botName);
+      }, at);
+    }
+  });
+}
+function impBotReactions(room){
+  impSeatedIds(room).forEach(function(pid){
+    const p = room.players[pid];
+    if (!p || !p.isBot || Math.random() > 0.3) return;
+    const line = impPickRandom(IMP_BOT_REACT, Math.random);
+    const botName = p.name, botPid = pid;
+    setTimeout(function(){ impChatPush(line, false, botPid, botName); }, 2500 + Math.random() * 6000);
+  });
+}
+// ── Wiring ──
+(function impWire(){
+  const cats = (window.IMPOSTOR_BANK && window.IMPOSTOR_BANK.categories) || [];
+  $("impCategorySel").innerHTML = cats.map(function(c){
+    return "<option value=\"" + c.id + "\">" + escapeHTML(c.name) + "</option>";
+  }).join("");
+  $("impCreateBtn").addEventListener("click", impCreateRoom);
+  $("impJoinBtn").addEventListener("click", impJoinRoom);
+  $("impRoomCodeInput").addEventListener("keydown", function(e){ if (e.key === "Enter") impJoinRoom(); });
+  $("impNameInput").addEventListener("input", function(){ delete $("impNameInput").dataset.autofilled; });
+  $("impLeaveBtn").addEventListener("click", impLeaveRoom);
+  $("impStartBtn").addEventListener("click", impDealRound);
+  $("impNextRoundBtn").addEventListener("click", impNextRound);
+  $("impEndDebateBtn").addEventListener("click", function(){
+    const room = impState.room;
+    if (room && room.imp && room.imp.phase === "debate" && impIsHost()) impAdvanceToVote();
+  });
+  $("impRevealBtn").addEventListener("click", function(){
+    impState.revealShown = !impState.revealShown;
+    impRenderRound();
+  });
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden && impState.revealShown){
+      impState.revealShown = false;
+      impRenderRound();
+    }
+  });
+  $("impClueBtn").addEventListener("click", impSubmitClue);
+  $("impClueInput").addEventListener("keydown", function(e){ if (e.key === "Enter") impSubmitClue(); });
+  $("impChatSendBtn").addEventListener("click", impChatSend);
+  $("impChatInput").addEventListener("keydown", function(e){ if (e.key === "Enter") impChatSend(); });
+  $("impBotsImpToggle").addEventListener("change", function(){
+    if (impState.roomRef && impIsHost()){
+      impState.roomRef.update({ "imp/botsCanImpostor": $("impBotsImpToggle").checked });
+    }
+  });
+  $("impAddBotBtn").addEventListener("click", function(){
+    $("impBotDifficultyRow").classList.toggle("hidden");
+  });
+  $("impBotDifficultyRow").addEventListener("click", function(e){
+    const btn = e.target.closest("[data-imp-bot-difficulty]");
+    if (btn) impAddBot(btn.getAttribute("data-imp-bot-difficulty"));
+  });
+  $("impPlayerList").addEventListener("click", function(e){
+    const btn = e.target.closest("[data-imp-remove]");
+    if (btn) impRemovePlayer(btn.getAttribute("data-imp-remove"));
+  });
+  $("impVoteList").addEventListener("click", function(e){
+    const btn = e.target.closest("[data-imp-vote]");
+    if (btn) impSubmitVote(btn.getAttribute("data-imp-vote"));
+  });
+  $("impTieList").addEventListener("click", function(e){
+    const btn = e.target.closest("[data-imp-tie]");
+    if (btn && impIsHost()) impState.roomRef.update({ "imp/tiePick": btn.getAttribute("data-imp-tie") });
+  });
+  $("impStealPicks").addEventListener("click", function(e){
+    const btn = e.target.closest("[data-imp-steal]");
+    if (btn) impStealPick(btn.getAttribute("data-imp-steal"));
+  });
+  setInterval(impTickDebate, 250);
+  renderShell();
+  impInit();
+  RRG.init();
+  RRG.onChange(function(){
+    renderShell();
+    impOnAccountChange();
+  });
+})();
+</script>
+</body>
+</html>
