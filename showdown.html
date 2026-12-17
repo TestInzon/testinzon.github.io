@@ -127,6 +127,26 @@
   <p class="note" id="roomPassage"></p>
   <ul class="mp-list" id="mpPlayerList"></ul>
   <p class="note" id="mpGameStatus"></p>
+  <!-- v2.7.0 (Paul, 17 Dec 2026, 11:37 PM AEDT): "how about it can
+       be a feature when making a lobby to add bots? and they would
+       pretend like being another person in the room with a Bible
+       related name and their own profile picture as well randomised.
+       and the bot can have their difficulties selected, easy, medium,
+       hard" — the host-only Add-a-bot control. It lives only in the
+       lobby, only for the host; the bots themselves appear in the
+       player list and results as ordinary players (no bot label —
+       Paul's design). The engine is the BOT section further down. -->
+  <div id="botPanel" class="hidden">
+    <div class="btn-row">
+      <button id="mpAddBotBtn" type="button">🤖 Add a bot</button>
+    </div>
+    <div id="botDifficultyRow" class="btn-row hidden">
+      <button type="button" data-bot-difficulty="easy">🟢 Easy</button>
+      <button type="button" data-bot-difficulty="medium">🟡 Medium</button>
+      <button type="button" data-bot-difficulty="hard">🔴 Hard</button>
+    </div>
+    <p class="note" id="botNote"></p>
+  </div>
   <div class="chat-wrap" id="chatWrap">
     <div class="chat-title">💬 Lobby chat</div>
     <div class="chat-box" id="chatMessages"></div>
@@ -343,7 +363,7 @@ let mpState = {
   playerName: "", isHost: false, active: false, room: null, submitted: false,
   playingRound: null, lobbyRound: null, appliedPassageKey: "",
   roundStartedAt: 0, finishRequestedRound: null, leaving: false,
-  lobbyTimer: null
+  lobbyTimer: null, bots: {}
 };
 function isFirebaseConfigured(cfg){
   if (!cfg) return false;
@@ -546,11 +566,23 @@ function mpRenderRoom(room){
   $("mpPlayerList").innerHTML = players.map(function(player){
     let state;
     if (room.submissions && room.submissions[player.playerId]) state = "🏁 Finished";
-    else if (room.status === "playing") state = "🎮 Reciting";
+    else if (room.status === "playing"){
+      // v2.7.0: a bot's live word count (written by the host's client
+      // as it "types") shows here, so the room watches it recite.
+      state = typeof player.progressWords === "number"
+        ? "🎮 Reciting · " + player.progressWords + " words"
+        : "🎮 Reciting";
+    }
     else state = player.ready ? "✅ Ready" : "⏳ Not ready";
     if (player.online === false) state += " · offline";
+    // v2.7.0: the host can remove a bot while the room is in its
+    // lobby. The button is the host's own management control — the
+    // bot's row itself carries no bot label (Paul's design).
+    const removeBtn = mpState.isHost && room.status === "lobby" && player.isBot
+      ? " <button type=\"button\" class=\"bot-remove\" data-remove-bot=\"" + escapeHTML(player.playerId) + "\" title=\"Remove " + escapeHTML(player.name || "this player") + "\" style=\"margin-left:auto;padding:2px 10px;\">✕</button>"
+      : "";
     return "<li><span class=\"player-line\">" + avatarHTML(player) + " <b>" + escapeHTML(player.name || "Player") + "</b>" +
-      (player.isHost ? " 👑 Host" : "") + " — " + state + acctAddButtonHTML(player) + "</span>" +
+      (player.isHost ? " 👑 Host" : "") + " — " + state + acctAddButtonHTML(player) + removeBtn + "</span>" +
       (player.description ? "<span class=\"desc-line\">" + escapeHTML(player.description) + "</span>" : "") + "</li>";
   }).join("");
   $("mpReadyBtn").textContent = own.ready ? "✅ Ready — tap to undo" : "Mark me ready";
@@ -558,9 +590,11 @@ function mpRenderRoom(room){
   // v2.2.8 (Paul: "Also allow them to play by themselves"): the host
   // may start alone — the gate is one player (the host), not two.
   $("mpStartBtn").disabled = !(mpState.isHost && players.length >= 1 && room.status === "lobby");
+  botSyncPanel(room, players);
   $("mpRejoinBtn").classList.toggle("hidden", !(room.status === "playing" && !mpState.submitted));
 
   if (room.status === "lobby"){
+    botStopAll();
     if (mpState.lobbyRound !== (room.round || 1)){
       mpState.lobbyRound = room.round || 1;
       mpState.playingRound = null;
@@ -586,6 +620,7 @@ function mpRenderRoom(room){
       mpState.submitted = !!((room.submissions || {})[mpState.playerId]);
       mpState.roundStartedAt = typeof room.startedAt === "number" ? room.startedAt : Date.now();
       mpApplyPassage(room.passage);
+      botStartRound(room);
       if (!mpState.submitted){
         $("typeInput").value = "";
         finalTranscript = ""; interimTranscript = ""; wantListening = false;
@@ -616,6 +651,7 @@ function mpRenderRoom(room){
   }
 
   if (room.status === "finished"){
+    botStopAll();
     $("testPanel").classList.add("hidden");
     exitRoundChrome();
     mpRenderLeaderboard(room);
@@ -633,6 +669,8 @@ function mpResetLocal(message){
   mpState.appliedPassageKey = ""; mpState.roundStartedAt = 0;
   mpState.finishRequestedRound = null; mpState.leaving = false;
   mpClearLobbyTimer();
+  botStopAll();
+  mpState.bots = {};
   rrgSessionClear();
   mpSetPassageLocked(false);
   chatDetach();
@@ -798,9 +836,13 @@ async function mpRematch(){
   const nextRound = (mpState.room.round || 1) + 1;
   const updates = { status: "lobby", round: nextRound, startedAt: null, submissions: null, lobbyExpiresAt: mpLobbyDeadline() };
   Object.keys(mpState.room.players || {}).forEach(function(id){
-    updates["players/" + id + "/ready"] = false;
+    // v2.7.0: bots persist across a rematch unless the host removes
+    // them, and a bot is always ready — it doesn't sit on "not ready"
+    // while the humans re-ready themselves.
+    updates["players/" + id + "/ready"] = !!(mpState.room.players[id] && mpState.room.players[id].isBot);
     updates["players/" + id + "/submitted"] = false;
     updates["players/" + id + "/online"] = true;
+    updates["players/" + id + "/progressWords"] = null;
   });
   try { await mpState.roomRef.update(updates); }
   catch(e){ mpSetGameStatus("The rematch could not be set up. Please check your connection and try again."); }
@@ -840,6 +882,257 @@ function mpSubmitResult(grade, text){
       mpState.submitted = false;
       mpSetGameStatus("Your result could not be sent. Check your connection, then tap Grade me again to retry.");
     });
+}
+
+// ── Bots (v2.7.0 — Paul, 17 Dec 2026, 11:37 PM AEDT) ──
+// "how about it can be a feature when making a lobby to add bots?
+// and they would pretend like being another person in the room with
+// a Bible related name and their own profile picture as well
+// randomised. and the bot can have their difficulties selected,
+// easy, medium, hard" — then: "can we try to add that in now".
+// Design, as built:
+//  • The HOST adds bots from the lobby (difficulty chosen per bot),
+//    can add until the room is full (10 total), and can remove a bot
+//    while the room is in its lobby. Bots persist across a rematch.
+//  • Each bot presents as an ordinary player — a randomised Bible
+//    name and one of the five character avatars, no bot label in the
+//    lobby or the results. Internally its player record carries
+//    isBot + difficulty; the name is display-only (never written to
+//    the usernames index or friendCodes) and a bot never chats.
+//  • Only the HOST's client simulates bots — no Firebase Auth
+//    accounts, no server. The bot's player record, live word-count
+//    progress and result are written through the same room nodes a
+//    human's would be, so everyone in the room watches it play.
+//  • A bot's attempt is generated from the passage with controlled
+//    corruptions per difficulty, then graded by the EXISTING
+//    gradeRecitation/tokeniseWords (the v2.5.18 dash rule included)
+//    — there is no separate bot grader.
+//  • If the host leaves or their tab closes mid-game, the bots
+//    simply stop progressing (the host-leave flow already governs
+//    the room: a host leaving removes it). Documented v1 limit.
+//__BOT_PURE_START__
+const BOT_NAME_POOL = [
+  "Ezra", "Lydia", "Barnabas", "Silas", "Priscilla", "Aquila",
+  "Apollos", "Phoebe", "Timothy", "Cornelius", "Tabitha", "Deborah",
+  "Caleb", "Ruth", "Josiah", "Miriam", "Hezekiah", "Titus",
+  "Eunice", "Nehemiah", "Esther", "Boaz", "Gideon", "Hannah",
+  "Nathan", "Joel", "Anna", "Simeon", "Martha"
+];
+const BOT_DIFFICULTIES = {
+  easy:   { label: "Easy",   minAcc: 0.70, maxAcc: 0.84, wpm: 45 },
+  medium: { label: "Medium", minAcc: 0.85, maxAcc: 0.93, wpm: 75 },
+  hard:   { label: "Hard",   minAcc: 0.95, maxAcc: 0.99, wpm: 115 }
+};
+// Plausible wrong words a bot can land on — ordinary Bible-vocabulary
+// words, so a substitution reads like a memory slip, not gibberish.
+const BOT_SUB_WORDS = [
+  "lord", "god", "king", "angel", "heaven", "earth", "spirit",
+  "word", "son", "father", "life", "light", "world", "people",
+  "hand", "voice", "book", "city", "sea", "fire", "blood",
+  "heart", "day", "night", "man", "woman", "house", "land",
+  "name", "time", "way", "throne", "temple", "altar", "stone"
+];
+function botSubstitutionWord(excludeNorm, rand){
+  const pool = BOT_SUB_WORDS.filter(function(w){ return w !== excludeNorm; });
+  return pool[Math.floor(rand() * pool.length)];
+}
+// Generates a bot's recitation of the passage: exactly enough words
+// are corrupted (dropped or substituted) to aim the graded accuracy
+// inside the difficulty's band, so the result is graded — by the
+// real grader, at submit time — the same as anyone's. rand is
+// injectable for tests; production passes nothing (Math.random).
+function botGenerateAttempt(tokens, difficultyKey, rand){
+  const diff = BOT_DIFFICULTIES[difficultyKey] || BOT_DIFFICULTIES.medium;
+  const rng = rand || Math.random;
+  const n = tokens.length;
+  if (!n) return "";
+  const targetAcc = diff.minAcc + rng() * (diff.maxAcc - diff.minAcc);
+  const corrupt = Math.min(n, Math.round((1 - targetAcc) * n));
+  const order = tokens.map(function(_, i){ return i; });
+  for (let i = order.length - 1; i > 0; i--){
+    const j = Math.floor(rng() * (i + 1));
+    const t = order[i]; order[i] = order[j]; order[j] = t;
+  }
+  const bad = {};
+  order.slice(0, corrupt).forEach(function(i){ bad[i] = true; });
+  const words = [];
+  tokens.forEach(function(tok, i){
+    if (!bad[i]){ words.push(tok.raw); return; }
+    if (rng() < 0.45) return; // dropped word — graded as missed
+    words.push(botSubstitutionWord(tok.norm, rng));
+  });
+  // Occasionally one extra word slips in, as a human's would.
+  if (n >= 8 && rng() < 0.15){
+    const pos = Math.floor(rng() * (words.length + 1));
+    words.splice(pos, 0, botSubstitutionWord("", rng));
+  }
+  return words.join(" ");
+}
+function botDurationMs(totalWords, difficultyKey){
+  const diff = BOT_DIFFICULTIES[difficultyKey] || BOT_DIFFICULTIES.medium;
+  return totalWords > 0 ? (totalWords / diff.wpm) * 60000 : 0;
+}
+// Picks a pool name not already used in the room (usedNames are the
+// display names of everyone present, humans and bots alike — the
+// comparison is case-insensitive). Returns null when the pool is
+// exhausted against this room.
+function botPickName(usedNames, rand){
+  const rng = rand || Math.random;
+  const used = {};
+  (usedNames || []).forEach(function(name){
+    used[String(name || "").trim().toLowerCase()] = true;
+  });
+  const free = BOT_NAME_POOL.filter(function(name){ return !used[name.toLowerCase()]; });
+  if (!free.length) return null;
+  return free[Math.floor(rng() * free.length)];
+}
+//__BOT_PURE_END__
+const BOT_AVATAR_FALLBACK = ["eagle", "tiger", "lion", "chick", "sheep"];
+function botRandomAvatarId(rand){
+  const rng = rand || Math.random;
+  const ids = (typeof AVATARS !== "undefined" && AVATARS && AVATARS.length)
+    ? AVATARS.map(function(a){ return a.id; }) : BOT_AVATAR_FALLBACK;
+  return ids[Math.floor(rng() * ids.length)];
+}
+// Shows/hides the host's Add-a-bot control and reflects the
+// room-full state. Called on every room render; it never touches the
+// difficulty row while the panel is open (the host may be mid-pick).
+function botSyncPanel(room, players){
+  const panel = $("botPanel");
+  if (!panel) return;
+  const show = !!(mpState.isHost && room && room.status === "lobby");
+  panel.classList.toggle("hidden", !show);
+  if (!show){
+    $("botDifficultyRow").classList.add("hidden");
+    return;
+  }
+  const full = (players || []).length >= MP_MAX_PLAYERS;
+  $("mpAddBotBtn").disabled = full;
+  $("botDifficultyRow").querySelectorAll("button").forEach(function(b){ b.disabled = full; });
+  $("botNote").textContent = full
+    ? "The room is full — " + MP_MAX_PLAYERS + " players is the limit."
+    : "Bots join as ordinary players with a Bible name and a character picture. Pick a difficulty for each one.";
+}
+async function mpAddBot(difficultyKey){
+  if (!mpState.active || !mpState.roomRef || !mpState.isHost) return;
+  if (!BOT_DIFFICULTIES[difficultyKey]) return;
+  const room = mpState.room;
+  if (!room || room.status !== "lobby") return;
+  const players = room.players || {};
+  if (Object.keys(players).length >= MP_MAX_PLAYERS){
+    mpSetGameStatus("The room is full — " + MP_MAX_PLAYERS + " players is the limit.");
+    return;
+  }
+  const usedNames = Object.keys(players).map(function(id){ return players[id].name; });
+  Object.keys(mpState.bots).forEach(function(id){ usedNames.push(mpState.bots[id].name); });
+  const name = botPickName(usedNames, null);
+  if (!name){
+    mpSetGameStatus("No bot names left for this room — every name in the pool is taken.");
+    return;
+  }
+  const botId = mpMakeId("bot");
+  const record = {
+    name: name, avatarId: botRandomAvatarId(null), isHost: false,
+    ready: true, online: true, joinedAt: Date.now(),
+    isBot: true, difficulty: difficultyKey
+  };
+  mpState.bots[botId] = { name: name, diff: difficultyKey, timer: null, done: false };
+  try {
+    await mpState.roomRef.child("players/" + botId).set(record);
+    mpSetGameStatus(name + " (" + BOT_DIFFICULTIES[difficultyKey].label + ") is in the room.");
+  } catch(e){
+    delete mpState.bots[botId];
+    mpSetGameStatus("The bot could not be added just then. Please check your connection and try again.");
+  }
+}
+async function mpRemoveBot(botId){
+  if (!mpState.active || !mpState.roomRef || !mpState.isHost) return;
+  if (!mpState.room || mpState.room.status !== "lobby") return;
+  const rec = (mpState.room.players || {})[botId];
+  if (!rec || !rec.isBot) return;
+  botStopOne(botId);
+  delete mpState.bots[botId];
+  try { await mpState.roomRef.child("players/" + botId).remove(); }
+  catch(e){ mpSetGameStatus("That bot could not be removed just then. Please check your connection."); }
+}
+function botStopOne(botId){
+  const sim = mpState.bots[botId];
+  if (sim && sim.timer){ clearInterval(sim.timer); sim.timer = null; }
+}
+function botStopAll(){
+  Object.keys(mpState.bots).forEach(botStopOne);
+}
+// Starts (or, on a host reattach, resumes) the simulation for every
+// bot in the room that hasn't submitted yet. Host's client only —
+// every other client just watches the room nodes change.
+function botStartRound(room){
+  if (!mpState.isHost || !mpState.roomRef) return;
+  const players = room.players || {};
+  const submissions = room.submissions || {};
+  const passage = getPassage();
+  const tokens = passage.tokens || [];
+  if (!tokens.length) return;
+  Object.keys(players).forEach(function(botId){
+    const rec = players[botId];
+    if (!rec || !rec.isBot || submissions[botId]) return;
+    botStopOne(botId);
+    const diff = BOT_DIFFICULTIES[rec.difficulty] ? rec.difficulty : "medium";
+    const sim = mpState.bots[botId] || (mpState.bots[botId] = { name: rec.name, diff: diff });
+    sim.name = rec.name; sim.diff = diff;
+    sim.tokens = tokens;
+    sim.attemptText = botGenerateAttempt(tokens, diff, null);
+    sim.totalWords = tokens.length;
+    sim.durationMs = botDurationMs(tokens.length, diff);
+    sim.round = room.round || 1;
+    sim.done = false;
+    sim.lastWords = -1;
+    sim.timer = setInterval(function(){ botTick(botId); }, 900);
+    botTick(botId);
+  });
+}
+function botTick(botId){
+  const sim = mpState.bots[botId];
+  if (!sim || sim.done) return;
+  if (!mpState.active || !mpState.room || mpState.room.status !== "playing" ||
+      (mpState.room.round || 1) !== sim.round){
+    botStopOne(botId);
+    return;
+  }
+  const diff = BOT_DIFFICULTIES[sim.diff] || BOT_DIFFICULTIES.medium;
+  const elapsed = Date.now() - (mpState.roundStartedAt || Date.now());
+  const words = Math.max(0, Math.min(sim.totalWords, Math.floor((elapsed / 60000) * diff.wpm)));
+  if (words !== sim.lastWords){
+    sim.lastWords = words;
+    mpState.roomRef.child("players/" + botId + "/progressWords").set(words).catch(function(){});
+  }
+  if (elapsed >= sim.durationMs) botSubmit(botId);
+}
+function botSubmit(botId){
+  const sim = mpState.bots[botId];
+  if (!sim || sim.done) return;
+  sim.done = true;
+  botStopOne(botId);
+  if (!mpState.roomRef) return;
+  const rec = (mpState.room && mpState.room.players || {})[botId] || {};
+  const grade = gradeRecitation(sim.tokens, tokeniseWords(sim.attemptText), "type");
+  const submission = {
+    name: sim.name || rec.name || "Player",
+    avatarId: rec.avatarId || "",
+    transcript: sim.attemptText,
+    pct: grade.pct,
+    correct: grade.correct,
+    misspelt: grade.misspelt,
+    wrong: grade.wrong,
+    missed: grade.missed,
+    total: grade.total,
+    durationMs: Math.round(sim.durationMs),
+    submittedAt: firebase.database.ServerValue.TIMESTAMP
+  };
+  mpState.roomRef.child("submissions/" + botId).set(submission)
+    .then(function(){
+      return mpState.roomRef.child("players/" + botId).update({ submitted: true, progressWords: sim.totalWords });
+    })
+    .catch(function(){});
 }
 function mpInit(){
   // The Firebase app is initialised once by the shared RRG core
@@ -1832,6 +2125,18 @@ $("chatInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter")
 $("mpMuteBtn").addEventListener("click", musicToggleMute);
 $("roundMuteBtn").addEventListener("click", musicToggleMute);
 $("mpInviteFriendsBtn").addEventListener("click", openInviteFriends);
+// v2.7.0: Add-a-bot wiring — the toggle reveals the difficulty
+// choices; each difficulty button adds one bot at that level; the
+// ✕ on a bot's lobby row (host only) removes it.
+$("mpAddBotBtn").addEventListener("click", function(){ $("botDifficultyRow").classList.toggle("hidden"); });
+$("botDifficultyRow").addEventListener("click", function(ev){
+  const btn = ev.target && ev.target.closest ? ev.target.closest("[data-bot-difficulty]") : null;
+  if (btn) mpAddBot(btn.getAttribute("data-bot-difficulty"));
+});
+$("mpPlayerList").addEventListener("click", function(ev){
+  const btn = ev.target && ev.target.closest ? ev.target.closest("[data-remove-bot]") : null;
+  if (btn) mpRemoveBot(btn.getAttribute("data-remove-bot"));
+});
 $("inviteCancelBtn").addEventListener("click", function(){ $("inviteFriendsPanel").classList.add("hidden"); });
 $("inviteSendBtn").addEventListener("click", sendInvites);
 $("roundExitBtn").addEventListener("click", roundExit);
