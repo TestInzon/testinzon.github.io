@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>13 Pages Project — Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+<script>
+// ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
+// The Project theme preference (localStorage tp_theme:
+// light | dark | auto — shared with 13 Pages Origin on this
+// origin) is resolved and put on <html> before first paint, so a
+// dark-theme player never sees a flash of light. This snippet is
+// identical in every hub page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_theme");
+    if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
+    var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint routing (v2.0.4, the owner's no-snapping rule) ──
+// A returning player with a complete profile — read from the local
+// cache before anything renders — goes straight to the homepage, so
+// they never see this page's loading step flash and swap. An email
+// sign-in link landing here is NEVER redirected: it must be completed
+// on this page first. home.html sets rrgNoAutoHome when it bounces a
+// visitor back here, which breaks any redirect loop.
+(function(){
+  try {
+    if (/[?&](oobCode|mode=signIn)/.test(window.location.search)) return;
+    if (window.sessionStorage && window.sessionStorage.getItem("rrgNoAutoHome")) return;
+    var go = false;
+    var raw = window.localStorage.getItem("rrgAccountCache");
+    if (raw){
+      var c = JSON.parse(raw);
+      if (c && c.profile && (c.profile.username || c.profile.displayName)) go = true;
+    }
+    if (!go){
+      var gRaw = window.localStorage.getItem("rrgGuestProfile");
+      if (gRaw){
+        var g = JSON.parse(gRaw);
+        var avatars = { eagle: 1, tiger: 1, lion: 1, chick: 1, sheep: 1 };
+        if (g && g.name && avatars[g.avatarId]) go = true;
+      }
+    }
+    if (go) window.location.replace("home.html");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint sidebar state (v2.1.0, the owner's no-snapping rule) ──
+// The remembered sidebar state (expanded / hidden — the mini state
+// was retired in v2.5.6; a stored "mini" loads as expanded) is put
+// on <html> before first paint, so the layout — content margin
+// included — is final from the first frame and never snaps.
+(function(){
+  try {
+    var v = window.localStorage.getItem("rrgSidebar");
+    if (v !== "hidden") v = "expanded";
+    document.documentElement.classList.add("sb-" + v);
+  } catch(e){ document.documentElement.classList.add("sb-expanded"); }
+})();
+</script>
+</head>
+<body class="narrow">
+<canvas id="projBg" aria-hidden="true"></canvas>
+<div id="topbar"></div>
+<div id="sidebar"></div>
+<div class="logo-band"><img src="assets/logo-full.png" alt="13 Pages — Alpha and Omega over an open book" width="1323" height="983"></div>
+<p class="home-tagline">Read it. Hide it. Recite it. Welcome to the 13 Pages Project.</p>
+
+<div class="ob-card" id="flowCard">
+  <div class="ob-step" id="stepLoading">
+    <p class="ob-sub">Loading…</p>
+  </div>
+
+  <div class="ob-step hidden" id="stepChoice">
+    <div class="ob-glow"><div class="ob-hero">
+      <img src="avatars/eagle.png" alt="Eagle"><img src="avatars/tiger.png" alt="Pink Tiger"><img src="avatars/lion.png" alt="Blue Lion"><img src="avatars/chick.png" alt="Chick"><img src="avatars/sheep.png" alt="Sheep">
+    </div></div>
+    <h2>Play together — and keep your progress</h2>
+    <p class="ob-sub">Reading and reciting are free for everyone. An account simply remembers you between visits.</p>
+    <ul class="ob-benefits">
+      <li>📊 <b>Save your stats</b> — every score, your best %, and your history</li>
+      <li>📖 <b>Your personal trackers</b> — verses memorised and words revealed, growing with you</li>
+      <li>👥 <b>Keep your friends</b> — add them once, play together any time</li>
+      <li>✨ <b>Your name &amp; character</b> — recognised everywhere in the project</li>
+    </ul>
+    <button type="button" class="primary ob-wide" id="choiceSignInBtn">🔑 Sign in / Create account</button>
+    <button type="button" class="ob-wide" id="choiceGuestBtn">Continue as guest</button>
+    <p class="ob-note">Guests play in full — just no saved stats, friends or personal trackers. You can sign in any time.</p>
+    <p class="field-error hidden" id="acctOffNote" style="text-align:center;">Accounts are unavailable right now — you can still continue as a guest.</p>
+  </div>
+
+  <div class="ob-step hidden" id="stepEmail">
+    <h2>Sign in</h2>
+    <p class="ob-sub">The quick way in — no email to wait for.</p>
+    <button type="button" class="ob-google ob-wide" id="googleBtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> Continue with Google</button>
+    <p class="field-error" id="googleError"></p>
+    <div class="ob-divider"><span>or use an email link</span></div>
+    <p class="ob-sub">No password to remember — we email you a magic sign-in link. Tap it and you're in.</p>
+    <div class="ob-field">
+      <label for="emailInput">Email</label>
+      <input type="email" id="emailInput" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <p class="field-error" id="emailError"></p>
+    <button type="button" class="primary ob-wide" id="sendLinkBtn">📧 Email me a sign-in link</button>
+    <p class="ob-note">📧 The link is emailed from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
+    <button type="button" class="ob-textbtn" id="emailBackBtn">← Back</button>
+  </div>
+
+  <div class="ob-step hidden" id="stepSent">
+    <div class="ob-mail">📬</div>
+    <h2>Check your email</h2>
+    <p class="ob-sub">We sent a sign-in link to <b id="sentEmail"></b>.<br>Open it — on this device, if you can — to finish signing in.</p>
+    <p class="ob-note">📧 It comes from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
+    <div class="ob-pulse"><span></span><span></span><span></span></div>
+    <button type="button" class="ob-wide" id="resendBtn">↻ Resend the link</button>
+    <button type="button" class="ob-textbtn" id="sentBackBtn">Use a different email</button>
+  </div>
+
+  <div class="ob-step hidden" id="stepLinkGoogle">
+    <h2>That email already has an account</h2>
+    <p class="ob-sub"><b id="linkGoogleEmail">Your email</b> already signs in with an email link — so Google can't simply be added as a second, separate account (you'd end up with two accounts, and your progress lives in the first one).</p>
+    <p class="ob-sub">Instead: sign in once with an email link, and we'll connect Google to this same account automatically. From then on, either way in works — same name, same progress.</p>
+    <button type="button" class="primary ob-wide" id="linkGoogleSendBtn">📧 Email me a sign-in link</button>
+    <p class="ob-note">📧 The link is emailed from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
+    <button type="button" class="ob-textbtn" id="linkGoogleBackBtn">← Back</button>
+  </div>
+
+  <div id="profileFlow" class="hidden">
+    <div class="ob-dots" id="pfDots"><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot"></span></div>
+
+    <div class="ob-step hidden" id="stepName">
+      <h2>Choose your name</h2>
+      <p class="ob-sub">This is the name other players will see in matches, leaderboards and friends lists.</p>
+      <div class="ob-field">
+        <label for="pfNameInput">Your name</label>
+        <input type="text" id="pfNameInput" maxlength="20" placeholder="e.g. Grace" autocomplete="off">
+      </div>
+      <ul class="ob-checks">
+        <li id="pfCheckLen">2–20 characters</li>
+        <li id="pfCheckChars">Letters, numbers, spaces, _ and - only</li>
+        <li id="pfCheckClean">Friendly — nothing rude</li>
+        <li id="pfCheckUnique">Not taken by another player</li>
+      </ul>
+      <p class="field-error" id="pfNameError"></p>
+      <div class="preview-wrap">
+        <div class="preview-label">This is how friends will see you</div>
+        <div class="pf-preview"></div>
+      </div>
+      <button type="button" class="primary ob-wide" id="pfNameNextBtn">Continue</button>
+    </div>
+
+    <div class="ob-step hidden" id="stepAvatar">
+      <h2>Choose your character</h2>
+      <p class="ob-sub">Spin the carousel — tap a character, use the arrows, or swipe. Your character appears next to your name everywhere you play.</p>
+      <div id="pfCarousel"></div>
+      <p class="field-error" id="pfAvatarError"></p>
+      <div class="preview-wrap">
+        <div class="preview-label">This is how friends will see you</div>
+        <div class="pf-preview"></div>
+      </div>
+      <button type="button" class="primary ob-wide" id="pfAvatarNextBtn">Continue</button>
+      <button type="button" class="ob-textbtn" id="pfAvatarBackBtn">← Back</button>
+    </div>
+
+    <div class="ob-step hidden" id="stepDesc">
+      <h2>Add a description</h2>
+      <p class="ob-sub">One short line under your name, so friends know it's you. You can skip this and add it later.</p>
+      <div class="ob-field">
+        <label for="pfDescInput">Description</label>
+        <textarea id="pfDescInput" class="small-area" placeholder="e.g. Learning Revelation one verse at a time 📖"></textarea>
+        <div class="counter" id="pfDescCount">0 / 100</div>
+      </div>
+      <p class="field-error" id="pfDescError"></p>
+      <div class="preview-wrap">
+        <div class="preview-label">This is how friends will see you</div>
+        <div class="pf-preview"></div>
+      </div>
+      <button type="button" class="primary ob-wide" id="pfDescNextBtn">Continue</button>
+      <button type="button" class="ob-textbtn" id="pfDescSkipBtn">Skip for now</button>
+      <button type="button" class="ob-textbtn" id="pfDescBackBtn">← Back</button>
+    </div>
+  </div>
+
+  <div class="ob-step hidden" id="stepDone">
+    <div class="ob-done-avatar" id="doneAvatar"></div>
+    <h2 id="doneTitle">You're all set!</h2>
+    <p class="ob-sub" id="doneSub">Your stats, personal trackers and friends will now be saved every time you play.</p>
+    <p class="ob-done-code" id="doneCodeWrap">Your friend code: <span class="friend-code" id="doneCode">------</span></p>
+    <p class="ob-note" id="doneCodeNote">Share your friend code so friends can add you.</p>
+    <p class="ob-note hidden" id="doneGuestNote">You're playing as a guest — this profile lives on this device only. Sign in any time to save it forever.</p>
+    <button type="button" class="primary ob-wide" id="doneHomeBtn">🏠 Go to your homepage</button>
+  </div>
+
+  <p class="note" id="flowStatus" style="text-align:center;"></p>
+</div>
+
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="app-common.js"></script>
+<script>
+"use strict";
+// ── Sign-in / entry page ──
+// Signed-out visitors land here: the Arc-style flow as a full page —
+// welcome/choice → email link (with the animated check-email state) →
+// profile creation for new accounts. "Continue as guest" always stays,
+// and guests must pick a name AND a character before continuing. Signed-in
+// players with a complete profile go straight to home.html; a returning
+// signed-in player is never asked for email again (Firebase persistence).
+const flow = {
+  mode: "account", step: "loading", profileStarted: false,
+  suppressRoute: false, routed: false, carousel: null
+};
+function setStatus(msg){ $("flowStatus").textContent = msg || ""; }
+function shake(){
+  const card = $("flowCard");
+  card.classList.remove("shake");
+  void card.offsetWidth;
+  card.classList.add("shake");
+}
+const STEP_IDS = ["stepLoading", "stepChoice", "stepEmail", "stepSent", "stepLinkGoogle", "stepName", "stepAvatar", "stepDesc", "stepDone"];
+function showStep(step){
+  flow.step = step;
+  STEP_IDS.forEach(function(id){ $(id).classList.toggle("hidden", id !== "step" + step.charAt(0).toUpperCase() + step.slice(1)); });
+  $("profileFlow").classList.toggle("hidden", ["name", "avatar", "desc"].indexOf(step) === -1);
+  const dots = $("pfDots");
+  if (dots){
+    const active = step === "name" ? 1 : step === "avatar" ? 2 : step === "desc" ? 3 : 0;
+    Array.prototype.forEach.call(dots.children, function(dot, i){ dot.classList.toggle("on", i < active); });
+  }
+  if (step === "avatar" && !flow.carousel){
+    flow.carousel = createCarousel($("pfCarousel"), {
+      selectedId: flow.draftAvatar(),
+      onSelect: function(){ updatePreviews(); }
+    });
+  }
+  if (step === "avatar" && flow.carousel) flow.carousel.setSelected(flow.draftAvatar());
+  updatePreviews();
+}
+flow.draftAvatar = function(){
+  if (flow.carousel) return flow.carousel.getSelected();
+  return flow._avatar || DEFAULT_AVATAR_ID;
+};
+function updatePreviews(){
+  const identity = {
+    name: $("pfNameInput").value.trim().replace(/\s+/g, " "),
+    avatarId: flow.draftAvatar(),
+    description: $("pfDescInput").value.trim().replace(/\s+/g, " ")
+  };
+  const html = profilePreviewHTML(identity, {});
+  Array.prototype.forEach.call(document.querySelectorAll(".pf-preview"), function(el){ el.innerHTML = html; });
+}
+// Live username-availability state (v2.0.4): "taken" blocks the name
+// step, and the save-time claim in RRG.saveProfile enforces it for real.
+flow.nameTaken = false;
+const pfNameChecker = createUsernameAvailabilityChecker(function(result){
+  const set = function(state){
+    const li = $("pfCheckUnique");
+    if (!li) return;
+    li.classList.toggle("ok", state === "ok");
+    li.classList.toggle("bad", state === "bad");
+  };
+  flow.nameTaken = result.state === "taken";
+  if (result.state === "taken") set("bad");
+  else if (result.state === "available" || result.state === "own") set("ok");
+  else set("");
+});
+function updateNameChecks(){
+  const name = $("pfNameInput").value.trim().replace(/\s+/g, " ");
+  const set = function(id, state){
+    const li = $(id);
+    li.classList.toggle("ok", state === "ok");
+    li.classList.toggle("bad", state === "bad");
+  };
+  if (!name){ set("pfCheckLen", ""); set("pfCheckChars", ""); set("pfCheckClean", ""); set("pfCheckUnique", ""); pfNameChecker.cancel(); flow.nameTaken = false; return; }
+  set("pfCheckLen", name.length >= 2 && name.length <= 20 ? "ok" : "bad");
+  set("pfCheckChars", /^[A-Za-z0-9 _-]+$/.test(name) ? "ok" : "bad");
+  set("pfCheckClean", containsProfanity(name) ? "bad" : "ok");
+  // Availability is checked against the username index (debounced).
+  // Signed-in players editing an existing name keep their own; guests
+  // and new accounts check every name against the index.
+  pfNameChecker.check(name, flow.mode === "account" ? RRG.username() : "");
+}
+function updateDescCount(){
+  const len = $("pfDescInput").value.trim().replace(/\s+/g, " ").length;
+  const el = $("pfDescCount");
+  el.textContent = len + " / " + DESCRIPTION_MAX;
+  el.classList.toggle("over", len > DESCRIPTION_MAX);
+}
+function startProfileFlow(mode){
+  if (flow.profileStarted) return;
+  flow.profileStarted = true;
+  flow.mode = mode;
+  if (mode === "account" && RRG.profile){
+    $("pfNameInput").value = RRG.username() || "";
+    $("pfDescInput").value = RRG.profile.description || "";
+    flow._avatar = RRG.profile.avatarId || DEFAULT_AVATAR_ID;
+  } else {
+    const g = guestGet() || {};
+    $("pfNameInput").value = g.name || "";
+    $("pfDescInput").value = g.description || "";
+    flow._avatar = g.avatarId || DEFAULT_AVATAR_ID;
+  }
+  updateNameChecks();
+  updateDescCount();
+  showStep("name");
+}
+function refreshChoice(){
+  const off = !RRG.available;
+  $("choiceSignInBtn").disabled = off;
+  $("acctOffNote").classList.toggle("hidden", !off);
+}
+function route(){
+  if (!RRG.ready || flow.routed || flow.suppressRoute) return;
+  if (RRG.user && RRG.profileComplete()){
+    flow.routed = true;
+    rrgGo("home.html");
+    return;
+  }
+  if (!RRG.user && guestComplete()){
+    flow.routed = true;
+    rrgGo("home.html");
+    return;
+  }
+  if (RRG.user && !RRG.profileComplete()){
+    startProfileFlow("account");
+    return;
+  }
+  if (flow.step === "loading") showStep("choice");
+  refreshChoice();
+}
+async function sendLink(){
+  const email = $("emailInput").value.trim();
+  const errorEl = $("emailError");
+  if (!RRG.validEmail(email)){
+    errorEl.textContent = "Please enter your email address.";
+    $("emailInput").focus();
+    return;
+  }
+  errorEl.textContent = "";
+  $("sendLinkBtn").disabled = true;
+  try {
+    await RRG.sendLink(email);
+    $("sentEmail").textContent = email;
+    showStep("sent");
+  } catch(e){
+    errorEl.textContent = "The sign-in email couldn't be sent just then. Please check the address and try again.";
+    // The account-exists panel sends through this same function; its
+    // error field lives on the (hidden) email step, so mirror the
+    // failure to the status line where the player can see it.
+    if (flow.step === "linkGoogle") setStatus("The sign-in email couldn't be sent just then. Please check the address and try again.");
+  } finally {
+    $("sendLinkBtn").disabled = false;
+  }
+}
+async function finishProfile(){
+  const nameCheck = validateUsername($("pfNameInput").value);
+  if (!nameCheck.ok){
+    showStep("name");
+    $("pfNameError").textContent = nameCheck.error;
+    shake();
+    return;
+  }
+  const descCheck = validateDescription($("pfDescInput").value);
+  if (!descCheck.ok){
+    showStep("desc");
+    $("pfDescError").textContent = descCheck.error;
+    shake();
+    return;
+  }
+  const data = { username: nameCheck.name, avatarId: flow.draftAvatar(), description: descCheck.description };
+  flow.suppressRoute = true;
+  if (flow.mode === "guest"){
+    // Guests never claim a name, but an account-owned name is refused
+    // (checked live too — this is the save-time enforcement).
+    const guestTaken = await RRG.usernameTakenByOther(data.username);
+    if (guestTaken === true){
+      flow.suppressRoute = false;
+      showStep("name");
+      $("pfNameError").textContent = "That username is taken — please choose another.";
+      shake();
+      return;
+    }
+    guestSet({ name: data.username, avatarId: data.avatarId, description: data.description });
+    $("doneAvatar").innerHTML = avatarHTML(data);
+    $("doneTitle").textContent = "You're all set, " + data.username + "!";
+    $("doneSub").textContent = "Your character and name are ready — jump in and play.";
+    $("doneCodeWrap").classList.add("hidden");
+    $("doneCodeNote").classList.add("hidden");
+    $("doneGuestNote").classList.remove("hidden");
+    showStep("done");
+    return;
+  }
+  const saved = await RRG.saveProfile(data);
+  if (!saved){
+    flow.suppressRoute = false;
+    if (RRG.saveError){
+      showStep("name");
+      $("pfNameError").textContent = RRG.saveError;
+    } else {
+      setStatus("Your profile couldn't be saved just then. Please check your connection and try again.");
+    }
+    shake();
+    return;
+  }
+  $("doneAvatar").innerHTML = avatarHTML(RRG.profile || data);
+  $("doneTitle").textContent = "You're all set, " + data.username + "!";
+  $("doneSub").textContent = "Your stats, personal trackers and friends will now be saved every time you play.";
+  $("doneCode").textContent = (RRG.profile && RRG.profile.friendCode) || "------";
+  $("doneCodeWrap").classList.remove("hidden");
+  $("doneCodeNote").classList.remove("hidden");
+  $("doneGuestNote").classList.add("hidden");
+  showStep("done");
+}
+// ── Google sign-in (v2.5.16) ──
+// The button hands off to RRG.signInWithGoogle; a success needs
+// nothing here (onAuthStateChanged → route() is the one post-sign-in
+// path for every method). Only the account-exists answer needs page
+// UI: the panel that explains the email-link detour and sends it.
+function showLinkGooglePanel(email){
+  if (email){
+    $("linkGoogleEmail").textContent = email;
+    $("emailInput").value = email;
+  }
+  showStep("linkGoogle");
+}
+async function googleSignIn(){
+  const errorEl = $("googleError");
+  errorEl.textContent = "";
+  $("googleBtn").disabled = true;
+  try {
+    const result = await RRG.signInWithGoogle();
+    if (result.status === "account-exists"){
+      showLinkGooglePanel(result.email);
+    } else if (result.status === "error"){
+      errorEl.textContent = result.message;
+      shake();
+    }
+    // "cancelled": the player closed the popup — stay quiet.
+    // "redirect": the browser is leaving for Google.
+    // "signed-in": route() takes it from here.
+  } finally {
+    $("googleBtn").disabled = false;
+  }
+}
+$("choiceSignInBtn").addEventListener("click", function(){ showStep("email"); });
+$("choiceGuestBtn").addEventListener("click", function(){ startProfileFlow("guest"); });
+$("emailBackBtn").addEventListener("click", function(){ showStep("choice"); });
+$("googleBtn").addEventListener("click", googleSignIn);
+$("linkGoogleSendBtn").addEventListener("click", sendLink);
+$("linkGoogleBackBtn").addEventListener("click", function(){ showStep("email"); });
+$("sendLinkBtn").addEventListener("click", sendLink);
+$("resendBtn").addEventListener("click", sendLink);
+$("sentBackBtn").addEventListener("click", function(){ showStep("email"); });
+$("pfNameInput").addEventListener("input", function(){ updateNameChecks(); updatePreviews(); });
+$("pfNameNextBtn").addEventListener("click", function(){
+  const check = validateUsername($("pfNameInput").value);
+  if (!check.ok){
+    $("pfNameError").textContent = check.error;
+    updateNameChecks();
+    shake();
+    $("pfNameInput").focus();
+    return;
+  }
+  if (flow.nameTaken){
+    $("pfNameError").textContent = "That username is taken — please choose another.";
+    shake();
+    $("pfNameInput").focus();
+    return;
+  }
+  $("pfNameError").textContent = "";
+  showStep("avatar");
+});
+$("pfAvatarBackBtn").addEventListener("click", function(){ showStep("name"); });
+$("pfAvatarNextBtn").addEventListener("click", function(){
+  flow._avatar = flow.draftAvatar();
+  showStep("desc");
+});
+$("pfDescInput").addEventListener("input", function(){ updateDescCount(); updatePreviews(); });
+$("pfDescBackBtn").addEventListener("click", function(){ showStep("avatar"); });
+$("pfDescSkipBtn").addEventListener("click", function(){ $("pfDescInput").value = ""; finishProfile(); });
+$("pfDescNextBtn").addEventListener("click", finishProfile);
+$("doneHomeBtn").addEventListener("click", function(){ rrgGo("home.html"); });
+renderShell();
+initAnalytics();
+RRG.init();
+RRG.onChange(function(){ renderShell(); route(); });
+// Google redirect fallback (v2.5.16): if a popup-blocked sign-in
+// went through signInWithRedirect, its refusal — above all the
+// account-exists one — only surfaces here. A success routes itself
+// through onAuthStateChanged like everything else.
+RRG.resolveGoogleRedirect().then(function(result){
+  if (result === "account-exists"){
+    const stash = RRG.pendingGoogleLink();
+    showLinkGooglePanel(stash ? stash.email : "");
+  } else if (result === "error"){
+    setStatus("Google sign-in didn't finish — please try again, or use an email link.");
+    if (flow.step === "loading") showStep("choice");
+    refreshChoice();
+  }
+});
+if (RRG.isEmailLink()){
+  // Routing is held while the link completes AND any stashed Google
+  // credential is linked (v2.5.16): onAuthStateChanged fires the
+  // moment the link signs in, and without the hold the page would
+  // route away before the linking — and its outcome note — landed.
+  flow.suppressRoute = true;
+  setStatus("Completing your sign-in…");
+  RRG.completeEmailLink().then(async function(){
+    let note = "";
+    try {
+      const linkResult = await RRG.consumePendingGoogleLink();
+      if (linkResult === "linked") note = "✓ Google is now connected to your account — from here on, either way in works.";
+      else if (linkResult === "failed") note = "You're signed in ✓ — Google couldn't be connected this time, but nothing is lost: you can try connecting it again from this page whenever you like.";
+    } catch(e){}
+    flow.suppressRoute = false;
+    if (note){
+      setStatus(note);
+      // A short pause so the outcome is actually read before the
+      // routing below carries the player on.
+      setTimeout(function(){ route(); }, 2600);
+    } else {
+      setStatus("");
+      route();
+    }
+  }).catch(function(){
+    flow.suppressRoute = false;
+    setStatus("That sign-in link didn't work — it may have expired or already been used. Request a fresh link below.");
+    if (flow.step === "loading") showStep("choice");
+    refreshChoice();
+  });
+}
+</script>
+</body>
+</html>

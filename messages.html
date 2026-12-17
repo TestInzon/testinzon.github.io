@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>13 Pages Project — Messages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+<script>
+// ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
+// The Project theme preference (localStorage tp_theme:
+// light | dark | auto — shared with 13 Pages Origin on this
+// origin) is resolved and put on <html> before first paint, so a
+// dark-theme player never sees a flash of light. This snippet is
+// identical in every hub page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_theme");
+    if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
+    var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint sidebar state (v2.1.0, the owner's no-snapping rule) ──
+// The remembered sidebar state (expanded / hidden — the mini state
+// was retired in v2.5.6; a stored "mini" loads as expanded) is put
+// on <html> before first paint, so the layout — content margin
+// included — is final from the first frame and never snaps.
+(function(){
+  try {
+    var v = window.localStorage.getItem("rrgSidebar");
+    if (v !== "hidden") v = "expanded";
+    document.documentElement.classList.add("sb-" + v);
+  } catch(e){ document.documentElement.classList.add("sb-expanded"); }
+})();
+</script>
+</head>
+<body class="wide">
+<canvas id="projBg" aria-hidden="true"></canvas>
+<div id="topbar"></div>
+<div id="sidebar"></div>
+<header>
+  <h1>💬 <span class="gold">Messages</span></h1>
+  <p class="tagline">Share a word of encouragement among friends?</p>
+</header>
+
+<p class="note" id="dmLoading" style="text-align:center;">Loading your messages…</p>
+
+<div class="panel hidden" id="dmGate">
+  <h2>🔒 Messages are for signed-in friends</h2>
+  <p class="note" id="dmGateText" style="font-style:normal;">Direct messages are private chats between friends on the 13 Pages Project, so they need an account — guests can't send or receive them. <a href="index.html">Sign in</a>, add a friend from the Home page, and you'll be able to message them here.</p>
+</div>
+
+<div class="dm-layout hidden" id="dmLayout">
+  <section class="dm-list-pane" aria-label="Conversations">
+    <div class="dm-list-head">Conversations</div>
+    <div class="dm-scroll">
+      <div id="dmConvList">
+        <div class="skel-row dm-skel"><span class="skel-dot"></span><span class="skel-line" style="width:55%;"></span></div>
+        <div class="skel-row dm-skel"><span class="skel-dot"></span><span class="skel-line" style="width:40%;"></span></div>
+        <div class="skel-row dm-skel"><span class="skel-dot"></span><span class="skel-line" style="width:48%;"></span></div>
+      </div>
+      <div class="dm-list-head">New message</div>
+      <div id="dmNewList"></div>
+      <p class="dm-empty-note hidden" id="dmNoFriends">You don't have any friends yet — messages are between friends. Share your friend code from the <a href="home.html">Home page</a>, or add a friend with theirs, and they'll appear here.</p>
+    </div>
+  </section>
+  <section class="dm-thread-pane" aria-label="Conversation">
+    <div class="dm-thread-empty" id="dmThreadEmpty">
+      <span class="big">💬</span>
+      <p><b>Pick a conversation</b></p>
+      <p>Choose a friend on the left to read your chat, or start a new one under “New message”.</p>
+    </div>
+    <div class="dm-thread hidden" id="dmThread">
+      <div class="dm-thread-head">
+        <button type="button" class="dm-back" id="dmBackBtn" aria-label="Back to conversations">←</button>
+        <span id="dmThreadAvatar"></span>
+        <div class="dm-thread-head-main">
+          <div class="dm-thread-name" id="dmThreadName">Player</div>
+          <div class="dm-thread-sub" id="dmThreadSub"></div>
+        </div>
+      </div>
+      <div class="dm-messages" id="dmMessages"></div>
+      <p class="dm-readonly hidden" id="dmReadonly"></p>
+      <form class="dm-composer" id="dmComposer">
+        <input type="text" id="dmInput" maxlength="1000" placeholder="Message your friend…" autocomplete="off">
+        <button type="submit" class="primary" id="dmSendBtn">Send</button>
+      </form>
+      <p class="note dm-note hidden" id="dmNote"></p>
+    </div>
+  </section>
+</div>
+
+
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="app-common.js"></script>
+<script>
+"use strict";
+/* ── Messages page (v2.4.0) ──
+   Discord-style two-pane direct messages, friends only. The data
+   plumbing (convKey, send, mark-read, the dmIndex + meta listeners
+   behind the sidebar badge) lives in app-common.js; this script is
+   the page: the conversation list, the open thread, the composer.
+   A friendship that ends leaves the thread readable but closes
+   the composer — history is never deleted. */
+const dmPage = {
+  openKey: "", openUid: "",
+  threadQuery: null, threadCb: null,
+  profiles: {}, hashOpened: false
+};
+function dmOnline(uid){
+  const info = RRG.friendInfo[uid] || {};
+  return !!(info.presence && info.presence.online);
+}
+function dmRecord(uid){
+  const info = RRG.friendInfo[uid] || {};
+  const entry = (RRG.friends || {})[uid] || {};
+  const fetched = dmPage.profiles[uid] || {};
+  return {
+    name: info.name || entry.name || fetched.name || "Player",
+    avatarId: info.avatarId || fetched.avatarId || ""
+  };
+}
+// A conversation partner who is no longer a friend drops out of
+// friendInfo, so their name/character is fetched once from their
+// public profile instead (profiles are public-read by design).
+function dmEnsureProfile(uid){
+  if (!uid || !RRG.db() || RRG.friends[uid] || dmPage.profiles[uid]) return;
+  dmPage.profiles[uid] = { name: "Player", avatarId: "" };
+  RRG.db().ref("users/" + uid + "/profile").once("value").then(function(snap){
+    const v = snap.val() || {};
+    dmPage.profiles[uid] = { name: v.username || v.displayName || "Player", avatarId: v.avatarId || "" };
+    renderDm();
+  }).catch(function(){});
+}
+function dmFmtListTime(ts){
+  if (!ts) return "";
+  const d = new Date(ts), now = new Date();
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const yest = new Date(now.getTime() - 86400000);
+  if (d.toDateString() === yest.toDateString()) return "Yesterday";
+  if (d.getFullYear() === now.getFullYear()) return d.toLocaleDateString([], { day: "numeric", month: "short" });
+  return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+}
+function dmFmtMsgTime(ts){
+  return new Date(ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+function dmDayLabel(ts){
+  const d = new Date(ts), now = new Date();
+  if (d.toDateString() === now.toDateString()) return "Today";
+  const yest = new Date(now.getTime() - 86400000);
+  if (d.toDateString() === yest.toDateString()) return "Yesterday";
+  const opts = { weekday: "short", day: "numeric", month: "short" };
+  if (d.getFullYear() !== now.getFullYear()) opts.year = "numeric";
+  return d.toLocaleDateString([], opts);
+}
+function dmRowHTML(uid, meta){
+  const rec = dmRecord(uid);
+  const me = RRG.user.uid;
+  const unread = (meta && meta.unread && typeof meta.unread[me] === "number") ? meta.unread[me] : 0;
+  return '<button type="button" class="dm-row' + (unread ? " unread" : "") + (dmPage.openUid === uid ? " on" : "") +
+    '" data-dm-open="' + escapeHTML(uid) + '">' +
+    avatarPresenceHTML(rec, dmOnline(uid)) +
+    '<span class="dm-row-main"><span class="dm-row-top"><span class="dm-row-name">' + escapeHTML(rec.name) + "</span>" +
+    '<span class="dm-row-time">' + escapeHTML(dmFmtListTime(meta && meta.lastTs)) + "</span></span>" +
+    '<span class="dm-row-preview">' + escapeHTML(meta ? (meta.lastText || "") : "Start a conversation") + "</span></span>" +
+    (unread ? '<span class="dm-unread-pill">' + (unread > 99 ? "99+" : unread) + "</span>" : "") +
+    "</button>";
+}
+function renderDmList(){
+  if (!RRG.user) return;
+  const me = RRG.user.uid;
+  const keys = Object.keys(RRG._dmMetas).filter(function(k){ return !!RRG._dmMetas[k]; });
+  keys.sort(function(a, b){ return ((RRG._dmMetas[b].lastTs || 0) - (RRG._dmMetas[a].lastTs || 0)); });
+  const convList = $("dmConvList");
+  if (!keys.length){
+    convList.innerHTML = '<p class="dm-empty-note">No conversations yet — pick a friend under “New message” to say hello. 👋</p>';
+  } else {
+    convList.innerHTML = keys.map(function(key){
+      const uid = RRG.dmOtherUid(key, me);
+      dmEnsureProfile(uid);
+      return dmRowHTML(uid, RRG._dmMetas[key]);
+    }).join("");
+  }
+  const friendUids = Object.keys(RRG.friends || {});
+  const fresh = friendUids.filter(function(uid){ return !RRG._dmMetas[RRG.dmConvKey(me, uid)]; });
+  fresh.sort(function(a, b){ return dmRecord(a).name.localeCompare(dmRecord(b).name); });
+  $("dmNewList").innerHTML = fresh.map(function(uid){ return dmRowHTML(uid, null); }).join("");
+  $("dmNoFriends").classList.toggle("hidden", friendUids.length > 0);
+}
+function renderThreadHead(){
+  const uid = dmPage.openUid;
+  if (!uid) return;
+  const rec = dmRecord(uid);
+  dmEnsureProfile(uid);
+  $("dmThreadAvatar").innerHTML = avatarPresenceHTML(rec, dmOnline(uid));
+  $("dmThreadName").textContent = rec.name;
+  $("dmThreadSub").textContent = dmOnline(uid) ? "Online now" : "A friend on the 13 Pages Project";
+  const isFriend = RRG.dmIsFriend(uid);
+  $("dmComposer").classList.toggle("hidden", !isFriend);
+  $("dmNote").classList.toggle("hidden", !isFriend || !$("dmNote").textContent);
+  const ro = $("dmReadonly");
+  ro.classList.toggle("hidden", isFriend);
+  if (!isFriend){
+    ro.textContent = "You and " + rec.name + " aren't friends anymore, so this conversation is read-only — your history stays here. Re-add them from the Friends list on the Home page to keep chatting.";
+  }
+}
+function renderThreadMessages(msgs){
+  const box = $("dmMessages");
+  if (!box) return;
+  const me = RRG.user ? RRG.user.uid : "";
+  const ids = Object.keys(msgs || {});
+  ids.sort(function(a, b){ return ((msgs[a].ts || 0) - (msgs[b].ts || 0)); });
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
+  let html = "", lastDay = "";
+  ids.forEach(function(id){
+    const m = msgs[id];
+    if (!m || typeof m.text !== "string") return;
+    const day = dmDayLabel(m.ts || 0);
+    if (day !== lastDay){ html += '<div class="dm-day">' + escapeHTML(day) + "</div>"; lastDay = day; }
+    html += '<div class="dm-msg ' + (m.from === me ? "mine" : "theirs") + '">' + escapeHTML(m.text) +
+      '<span class="dm-msg-time">' + escapeHTML(dmFmtMsgTime(m.ts || 0)) + "</span></div>";
+  });
+  box.innerHTML = html || '<p class="dm-empty-note" style="text-align:center;">No messages yet — say hello! 👋</p>';
+  if (nearBottom || !dmPage.threadSeen){
+    box.scrollTop = box.scrollHeight;
+    dmPage.threadSeen = true;
+  }
+}
+function dmCloseThreadListener(){
+  if (dmPage.threadQuery && dmPage.threadCb){
+    try { dmPage.threadQuery.off("value", dmPage.threadCb); } catch(e){}
+  }
+  dmPage.threadQuery = null; dmPage.threadCb = null;
+}
+function openThread(uid){
+  if (!RRG.user || !RRG.db() || !uid) return;
+  dmCloseThreadListener();
+  dmPage.openUid = uid;
+  dmPage.openKey = RRG.dmConvKey(RRG.user.uid, uid);
+  dmPage.threadSeen = false;
+  $("dmLayout").classList.add("show-thread");
+  $("dmThreadEmpty").classList.add("hidden");
+  $("dmThread").classList.remove("hidden");
+  $("dmMessages").innerHTML = "";
+  $("dmNote").textContent = "";
+  renderThreadHead();
+  renderDmList();
+  const query = RRG.db().ref("dms/" + dmPage.openKey + "/messages").limitToLast(100);
+  dmPage.threadQuery = query;
+  dmPage.threadCb = function(snap){
+    renderThreadMessages(snap.val() || {});
+    RRG.dmMarkRead(dmPage.openKey);
+  };
+  query.on("value", dmPage.threadCb, function(){});
+  RRG.dmMarkRead(dmPage.openKey);
+}
+function renderDm(){
+  const loading = $("dmLoading"), gate = $("dmGate"), app = $("dmLayout");
+  if (!RRG.ready){
+    loading.classList.remove("hidden");
+    gate.classList.add("hidden");
+    app.classList.add("hidden");
+    return;
+  }
+  loading.classList.add("hidden");
+  if (!RRG.user){
+    gate.classList.remove("hidden");
+    app.classList.add("hidden");
+    if (!RRG.available){
+      $("dmGateText").textContent = "Accounts are unavailable right now, so messages can't load. Please try again later.";
+    }
+    return;
+  }
+  gate.classList.add("hidden");
+  app.classList.remove("hidden");
+  renderDmList();
+  if (dmPage.openUid) renderThreadHead();
+  // Deep link: messages.html#<friendUid> opens that thread once.
+  if (!dmPage.hashOpened){
+    dmPage.hashOpened = true;
+    const h = (window.location.hash || "").replace(/^#/, "");
+    if (h && (RRG.friends[h] || RRG._dmMetas[RRG.dmConvKey(RRG.user.uid, h)])) openThread(h);
+  }
+}
+$("dmComposer").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  const input = $("dmInput");
+  const btn = $("dmSendBtn");
+  btn.disabled = true;
+  const res = await RRG.dmSend(dmPage.openUid, input.value);
+  btn.disabled = false;
+  if (res.ok){
+    input.value = "";
+    $("dmNote").textContent = "";
+    $("dmNote").classList.add("hidden");
+    input.focus();
+  } else {
+    $("dmNote").textContent = res.msg;
+    $("dmNote").classList.remove("hidden");
+  }
+});
+document.addEventListener("click", function(ev){
+  const t = ev.target;
+  if (!t || !t.closest) return;
+  const row = t.closest("[data-dm-open]");
+  if (row){ openThread(row.getAttribute("data-dm-open")); return; }
+  if (t.closest("#dmBackBtn")){ $("dmLayout").classList.remove("show-thread"); }
+});
+renderShell();
+initAnalytics();
+RRG.init();
+RRG.onChange(function(){ renderShell(); renderDm(); });
+</script>
+</body>
+</html>

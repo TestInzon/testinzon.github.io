@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>13 Pages Project — Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+<script>
+// ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
+// The Project theme preference (localStorage tp_theme:
+// light | dark | auto — shared with 13 Pages Origin on this
+// origin) is resolved and put on <html> before first paint, so a
+// dark-theme player never sees a flash of light. This snippet is
+// identical in every hub page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_theme");
+    if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
+    var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint sidebar state (v2.1.0, the owner's no-snapping rule) ──
+// The remembered sidebar state (expanded / hidden — the mini state
+// was retired in v2.5.6; a stored "mini" loads as expanded) is put
+// on <html> before first paint, so the layout — content margin
+// included — is final from the first frame and never snaps.
+(function(){
+  try {
+    var v = window.localStorage.getItem("rrgSidebar");
+    if (v !== "hidden") v = "expanded";
+    document.documentElement.classList.add("sb-" + v);
+  } catch(e){ document.documentElement.classList.add("sb-expanded"); }
+})();
+</script>
+</head>
+<body class="narrow">
+<canvas id="projBg" aria-hidden="true"></canvas>
+<div id="topbar"></div>
+<div id="sidebar"></div>
+<header>
+  <h1>⚙️ <span class="gold">Settings</span></h1>
+  <p class="tagline">Your music, your privacy, your account — for the whole 13 Pages Project.</p>
+</header>
+
+
+<div class="panel" id="appearancePanel">
+  <h2>🌗 Appearance</h2>
+  <p class="note" style="font-style:normal;">One theme for the whole 13 Pages Project — the hub, 13 Pages Showdown and 13 Pages Origin all follow it. Auto follows your device's light/dark setting. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
+  <div class="theme-seg" role="group" aria-label="Theme">
+    <button type="button" class="theme-seg-btn" data-theme-value="light">☀️ Light</button>
+    <button type="button" class="theme-seg-btn" data-theme-value="dark">🌙 Dark</button>
+    <button type="button" class="theme-seg-btn" data-theme-value="auto">Auto</button>
+  </div>
+  <p class="note" id="themeStatus"></p>
+</div>
+
+<div class="panel" id="musicSettingsPanel">
+  <h2>🎵 Music</h2>
+  <p class="note" style="font-style:normal;">Background music plays in 13 Pages Showdown only — it fades in when you make or join a lobby. The track you choose here is the one you hear; there's no separate picker in the game any more (just a mute button there).</p>
+  <div class="track-list" id="setTrackList"></div>
+  <div class="music-controls">
+    <div class="field"><label for="setVolume">Volume</label>
+      <input type="range" id="setVolume" min="0" max="100" step="1"></div>
+    <span class="note" id="setVolumeLabel" style="margin-top:0;"></span>
+  </div>
+  <div class="setting-row">
+    <div class="setting-text"><b>Music on/off</b><span>Turn all background music off, everywhere in the game.</span></div>
+    <label class="switch-row"><input type="checkbox" id="setMusicEnabled"> On</label>
+  </div>
+  <div class="setting-row">
+    <div class="setting-text"><b>Quiet while reciting (ducking)</b><span>Music automatically dips to 20% while anyone is reciting a verse.</span></div>
+    <label class="switch-row"><input type="checkbox" id="setDucking"> On</label>
+  </div>
+  <p class="note" id="musicSettingsStatus"></p>
+</div>
+
+<div class="panel" id="privacyPanel">
+  <h2>🔎 Personal trackers</h2>
+  <p class="note" style="font-style:normal;">Choose which of your personal trackers friends can see on your profile — each one separately. Your game stats and match history are never shown to friends. Off means only you can see that tracker.</p>
+  <div class="setting-row">
+    <div class="setting-text"><b>📖 Verses memorised</b><span>Friends can see how many verses you've memorised.</span></div>
+    <label class="switch-row"><input type="checkbox" id="setShowVerses"> On</label>
+  </div>
+  <div class="setting-row">
+    <div class="setting-text"><b>🔎 Words revealed</b><span>Friends can see how many words you've revealed in 13 Pages Origin.</span></div>
+    <label class="switch-row"><input type="checkbox" id="setShowWords"> On</label>
+  </div>
+  <p class="note" id="privacyStatus"></p>
+</div>
+
+<div class="panel" id="messagesPanel">
+  <h2>💬 Messages</h2>
+  <p class="note" style="font-style:normal;">The little red count that sits on the Messages item in the sidebar (and in 13 Pages Origin's menu) when friends have written to you. Turning it off only hides the count — your unread messages are still counted underneath, and the true total comes back the moment you turn it on again. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
+  <div class="setting-row">
+    <div class="setting-text"><b>💬 Messages badge</b><span>Show the unread count on the Messages item.</span></div>
+    <label class="switch-row"><input type="checkbox" id="setShowMsgBadge"> On</label>
+  </div>
+  <p class="note" id="msgBadgeStatus"></p>
+</div>
+
+<div class="panel" id="accountPanel">
+  <h2>👤 Account</h2>
+  <p class="note hidden" id="acctOffNote">Accounts are unavailable right now — your music and privacy settings above still work on this device.</p>
+  <div id="acctGuestNote" class="hidden">
+    <p class="note" style="font-style:normal;">🔒 Account controls need an account. You're playing as a guest, so there's nothing to sign out of or delete — your guest profile lives only on this device. Sign in from the <a href="index.html">sign-in page</a> to get account controls.</p>
+  </div>
+  <div id="acctMain" class="hidden">
+    <p>Signed in as <b id="acctEmailText"></b></p>
+    <div class="btn-row">
+      <button id="signOutBtn">🚪 Sign out</button>
+    </div>
+    <h3>➕ Add / switch account</h3>
+    <p class="note" style="font-style:normal;">Enter another email address and we'll send it a sign-in link. Opening that link switches this device to that account.</p>
+    <div class="row" style="margin-top:8px;">
+      <div class="field"><label for="switchEmailInput">Another email</label>
+        <input type="email" id="switchEmailInput" placeholder="other@example.com" autocomplete="email"></div>
+      <div class="field"><button id="switchSendBtn" class="primary">📧 Email a sign-in link</button></div>
+    </div>
+    <p class="note" id="switchStatus"></p>
+    <div class="danger-zone">
+      <h3>⚠️ Danger zone — delete account</h3>
+      <p class="note" style="font-style:normal;">Deleting your account removes your profile, stats, personal trackers and friend code, and takes you out of every friend's list. This cannot be undone. To confirm, type <b>DELETE</b> below.</p>
+      <div class="row" style="margin-top:10px;">
+        <div class="field"><label for="deleteConfirmInput">Type DELETE to confirm</label>
+          <input type="text" class="confirm-input" id="deleteConfirmInput" placeholder="DELETE" autocomplete="off"></div>
+        <div class="field"><button id="deleteBtn" class="danger" disabled>🗑️ Delete my account</button></div>
+      </div>
+      <p class="note" id="deleteStatus"></p>
+    </div>
+  </div>
+</div>
+
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="app-common.js"></script>
+<script>
+"use strict";
+// ── Settings ──
+// Music preferences are per player and live in localStorage (shared with
+// the game page). The counters privacy toggle lives in the player's
+// profile (signed-in) or guest profile (this device). Account controls
+// need a signed-in account; guests see music + privacy only.
+const setState = { previewId: "", previewAudio: null, accountRendered: false, tracksExpanded: null };
+function setMusicStatus(msg){ $("musicSettingsStatus").textContent = msg || ""; }
+function settingsTrackRow(track, own){
+  const isOwn = own === track.id;
+  const previewing = setState.previewId === track.id;
+  return '<div class="track-row' + (isOwn ? " current" : "") + '">' +
+    '<span class="track-art-wrap"><img class="track-art" src="' + track.art + '" alt="" loading="lazy" onerror="this.remove()"></span>' +
+    '<div class="track-main"><div class="track-title">' + escapeHTML(track.title) + "</div>" +
+    '<div class="track-sub">' + escapeHTML(track.by) + " · " + escapeHTML(track.mood) + "</div></div>" +
+    '<button type="button" class="small" data-preview-track="' + track.id + '">' + (previewing ? "⏸ Stop" : "▶ Preview") + "</button>" +
+    (isOwn ? '<span class="badge">♪ Yours</span>' : '<button type="button" class="small" data-set-track="' + track.id + '">Use</button>') +
+    "</div>";
+}
+function renderTrackList(){
+  const own = musicPrefTrack();
+  // Collapsible picker (v2.0.4): first three tracks, then "Show all
+  // music" — starting expanded when the player's own pick is further
+  // down, so their pick is never hidden. The Automatic row stays
+  // pinned above the collapsible list.
+  if (setState.tracksExpanded === null) setState.tracksExpanded = musicPickerInitialExpanded(own);
+  const expanded = setState.tracksExpanded;
+  let html = '<div class="track-row' + (own === "" ? " current" : "") + '">' +
+    '<span class="track-art-wrap">🎲</span>' +
+    '<div class="track-main"><div class="track-title">🎲 Automatic</div>' +
+    '<div class="track-sub">' + escapeHTML(musicTrackById(MUSIC_DEFAULT_TRACK).title) + ' — the friendly default</div></div>' +
+    (own === "" ? '<span class="badge">♪ Yours</span>' : '<button type="button" class="small" data-set-track="">Use</button>') +
+    "</div>";
+  html += MUSIC_TRACKS.slice(0, MUSIC_PICKER_FIRST).map(function(track){ return settingsTrackRow(track, own); }).join("");
+  html += '<div class="track-more' + (expanded ? "" : " is-collapsed") + '" id="setTrackMore">' +
+    MUSIC_TRACKS.slice(MUSIC_PICKER_FIRST).map(function(track){ return settingsTrackRow(track, own); }).join("") + "</div>";
+  html += '<button type="button" class="track-more-btn" data-more-toggle="1">' + (expanded ? "Show less ▴" : "Show all music ▾") + "</button>";
+  $("setTrackList").innerHTML = html;
+  const more = $("setTrackMore");
+  if (more) more.style.maxHeight = expanded ? more.scrollHeight + "px" : "0px";
+}
+function stopPreview(){
+  if (setState.previewAudio){ try { setState.previewAudio.pause(); } catch(e){} }
+  setState.previewId = "";
+}
+function togglePreview(trackId){
+  if (setState.previewId === trackId){
+    stopPreview();
+    renderTrackList();
+    return;
+  }
+  stopPreview();
+  const track = musicTrackById(trackId);
+  if (!track) return;
+  if (!setState.previewAudio) setState.previewAudio = new Audio();
+  setState.previewAudio.src = track.src;
+  setState.previewAudio.volume = musicPrefMuted() ? 0 : musicPrefVolume();
+  setState.previewId = trackId;
+  const p = setState.previewAudio.play();
+  if (p && p.catch) p.catch(function(){});
+  renderTrackList();
+}
+function renderMusicSettings(){
+  renderTrackList();
+  $("setVolume").value = String(Math.round(musicPrefVolume() * 100));
+  $("setVolumeLabel").textContent = Math.round(musicPrefVolume() * 100) + "%";
+  $("setMusicEnabled").checked = musicPrefEnabled();
+  $("setDucking").checked = musicPrefDucking();
+}
+function renderPrivacy(){
+  const idn = RRG.identity();
+  if (document.activeElement !== $("setShowVerses")) $("setShowVerses").checked = trackerVisibleFor(idn, "verses");
+  if (document.activeElement !== $("setShowWords")) $("setShowWords").checked = trackerVisibleFor(idn, "words");
+}
+function renderAccount(){
+  const off = !RRG.available;
+  $("acctOffNote").classList.toggle("hidden", !off);
+  if (off){ $("acctMain").classList.add("hidden"); $("acctGuestNote").classList.add("hidden"); return; }
+  if (RRG.user){
+    $("acctMain").classList.remove("hidden");
+    $("acctGuestNote").classList.add("hidden");
+    $("acctEmailText").textContent = RRG.user.email || "";
+  } else {
+    $("acctMain").classList.add("hidden");
+    $("acctGuestNote").classList.remove("hidden");
+  }
+}
+$("setTrackList").addEventListener("click", function(ev){
+  const target = ev.target;
+  if (!target || !target.closest) return;
+  const moreBtn = target.closest("[data-more-toggle]");
+  if (moreBtn){
+    // Animate the live element (no re-render) so the expansion glides.
+    setState.tracksExpanded = !setState.tracksExpanded;
+    const more = $("setTrackMore");
+    if (more){
+      more.style.maxHeight = setState.tracksExpanded ? more.scrollHeight + "px" : "0px";
+      more.classList.toggle("is-collapsed", !setState.tracksExpanded);
+    }
+    moreBtn.textContent = setState.tracksExpanded ? "Show less ▴" : "Show all music ▾";
+    return;
+  }
+  const previewBtn = target.closest("[data-preview-track]");
+  if (previewBtn){ togglePreview(previewBtn.getAttribute("data-preview-track")); return; }
+  const useBtn = target.closest("[data-set-track]");
+  if (useBtn){
+    musicPrefSet({ track: useBtn.getAttribute("data-set-track") || "" });
+    setMusicStatus("✅ Saved — that's the track you'll hear.");
+    renderTrackList();
+  }
+});
+$("setVolume").addEventListener("input", function(){
+  musicPrefSet({ volume: parseInt($("setVolume").value, 10) / 100 });
+  $("setVolumeLabel").textContent = $("setVolume").value + "%";
+  if (setState.previewAudio) setState.previewAudio.volume = musicPrefMuted() ? 0 : musicPrefVolume();
+});
+$("setMusicEnabled").addEventListener("change", function(){
+  musicPrefSet({ enabled: $("setMusicEnabled").checked });
+  setMusicStatus($("setMusicEnabled").checked ? "✅ Music on." : "✅ Music off — the game will stay silent for you.");
+});
+$("setDucking").addEventListener("change", function(){
+  musicPrefSet({ ducking: $("setDucking").checked });
+  setMusicStatus("✅ Saved.");
+});
+async function saveTrackerToggle(){
+  // Per-tracker switches (v2.2.0, item 3). The legacy showCounters
+  // master is kept in step — it reads as "at least one tracker is
+  // visible" — so older builds still honour the owner's choice.
+  const verses = $("setShowVerses").checked;
+  const words = $("setShowWords").checked;
+  const saved = await RRG.saveProfile({ showVerses: verses, showWords: words, showCounters: verses || words });
+  $("privacyStatus").textContent = saved
+    ? "✅ Saved — 📖 verses " + (verses ? "shown" : "hidden") + ", 🔎 words " + (words ? "shown" : "hidden") + "."
+    : "That couldn't be saved just then. Please check your connection and try again.";
+}
+$("setShowVerses").addEventListener("change", saveTrackerToggle);
+$("setShowWords").addEventListener("change", saveTrackerToggle);
+function renderMsgBadgeSetting(){
+  if (document.activeElement !== $("setShowMsgBadge")) $("setShowMsgBadge").checked = RRG.msgBadgePref();
+}
+$("setShowMsgBadge").addEventListener("change", function(){
+  const on = $("setShowMsgBadge").checked;
+  RRG.setMsgBadge(on);
+  $("msgBadgeStatus").textContent = on
+    ? "✅ Saved — the unread count will show on the Messages item."
+    : "✅ Saved — the badge is hidden. Your unread messages are still being counted.";
+});
+$("signOutBtn").addEventListener("click", async function(){
+  await RRG.signOut();
+  rrgGo("index.html");
+});
+$("switchSendBtn").addEventListener("click", async function(){
+  const email = $("switchEmailInput").value.trim();
+  if (!RRG.validEmail(email)){
+    $("switchStatus").textContent = "Please enter the other email address first.";
+    return;
+  }
+  const indexUrl = window.location.href.split(/[?#]/)[0].replace(/settings\.html$/, "index.html");
+  $("switchSendBtn").disabled = true;
+  try {
+    await RRG.sendLink(email, indexUrl);
+    $("switchStatus").textContent = "📧 Sign-in link sent to " + email + ". Open it on this device to switch to that account.";
+  } catch(e){
+    $("switchStatus").textContent = "The sign-in email couldn't be sent just then. Please try again.";
+  } finally {
+    $("switchSendBtn").disabled = false;
+  }
+});
+$("deleteConfirmInput").addEventListener("input", function(){
+  const el = $("deleteConfirmInput");
+  el.value = el.value.toUpperCase();
+  $("deleteBtn").disabled = el.value.trim() !== "DELETE";
+});
+$("deleteBtn").addEventListener("click", async function(){
+  const typed = $("deleteConfirmInput").value.trim();
+  $("deleteBtn").disabled = true;
+  const result = await RRG.deleteAccount(typed);
+  if (result.ok){
+    $("deleteStatus").textContent = "Your account has been deleted. Taking you to the sign-in page…";
+    rrgGo("index.html");
+  } else {
+    $("deleteStatus").textContent = result.msg;
+    $("deleteBtn").disabled = $("deleteConfirmInput").value.trim() !== "DELETE";
+  }
+});
+document.addEventListener("click", function(ev){
+  const t = ev.target;
+  if (!t || !t.closest) return;
+  const btn = t.closest("#appearancePanel [data-theme-value]");
+  if (btn) $("themeStatus").textContent = "✅ Theme saved — " + btn.getAttribute("data-theme-value") + " it is, across the whole Project.";
+});
+renderShell();
+renderMusicSettings();
+renderMsgBadgeSetting();
+initAnalytics();
+RRG.init();
+RRG.onChange(function(){ renderShell(); renderAccount(); renderPrivacy(); renderMsgBadgeSetting(); });
+</script>
+</body>
+</html>
