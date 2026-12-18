@@ -40,8 +40,17 @@
   try {
     if (/[?&](oobCode|mode=signIn)/.test(window.location.search)) return;
     if (window.sessionStorage && window.sessionStorage.getItem("rrgNoAutoHome")) return;
+    // v2.13.0: an Add account in flight must never be bounced home
+    // by the ACTIVE account's cached profile — this page is signing
+    // in a different account, in its own slot.
+    if (window.localStorage.getItem("tp_add_slot")) return;
     var go = false;
-    var raw = window.localStorage.getItem("rrgAccountCache");
+    // v2.13.0: the account cache is per slot; slot 0 keeps the
+    // legacy key (see rrgAccountCacheKey in app-common.js).
+    var cacheKey = "rrgAccountCache";
+    var activeSlot = parseInt(window.localStorage.getItem("tp_active_slot") || "0", 10);
+    if (activeSlot > 0 && activeSlot < 5) cacheKey = "rrgAccountCache_acct" + activeSlot;
+    var raw = window.localStorage.getItem(cacheKey);
     if (raw){
       var c = JSON.parse(raw);
       if (c && c.profile && (c.profile.username || c.profile.displayName)) go = true;
@@ -81,6 +90,11 @@
 <p class="home-tagline">Read it. Hide it. Recite it. Welcome to the 13 Pages Project.</p>
 
 <div class="ob-card" id="flowCard">
+  <div id="addModeBar" class="hidden">
+    <p class="ob-sub">➕ <b>Adding another account</b> — sign in with the new account below. Your current account stays signed in on this device.</p>
+    <button type="button" class="ob-textbtn" id="addCancelBtn">← Cancel adding an account</button>
+  </div>
+
   <div class="ob-step" id="stepLoading">
     <p class="ob-sub">Loading…</p>
   </div>
@@ -99,7 +113,7 @@
     </ul>
     <button type="button" class="primary ob-wide" id="choiceSignInBtn">🔑 Sign in / Create account</button>
     <button type="button" class="ob-wide" id="choiceGuestBtn">Continue as guest</button>
-    <p class="ob-note">Guests play in full — just no saved stats, friends or personal trackers. You can sign in any time.</p>
+    <p class="ob-note" id="guestNote">Guests play in full — just no saved stats, friends or personal trackers. You can sign in any time.</p>
     <p class="field-error hidden" id="acctOffNote" style="text-align:center;">Accounts are unavailable right now — you can still continue as a guest.</p>
   </div>
 
@@ -226,6 +240,20 @@ const flow = {
   mode: "account", step: "loading", profileStarted: false,
   suppressRoute: false, routed: false, carousel: null
 };
+// ── Add-account mode (v2.13.0) ──
+// Settings' "Add account" stashes tp_add_slot and sends the player
+// here; app-common.js has booted THAT slot's Firebase instance (see
+// rrgBootSlot), so every flow below — email link, Google, profile
+// creation — acts on the new account's slot, alongside the active
+// account rather than replacing it. The guest path is hidden: a
+// guest is not an account. Completion finalises through
+// RRG.finishAdd() (the add slot becomes the active slot).
+const ADD_MODE = RRG.addSlot() !== null;
+if (ADD_MODE){
+  $("addModeBar").classList.remove("hidden");
+  $("choiceGuestBtn").classList.add("hidden");
+  $("guestNote").classList.add("hidden");
+}
 function setStatus(msg){ $("flowStatus").textContent = msg || ""; }
 function shake(){
   const card = $("flowCard");
@@ -329,10 +357,11 @@ function route(){
   if (!RRG.ready || flow.routed || flow.suppressRoute) return;
   if (RRG.user && RRG.profileComplete()){
     flow.routed = true;
+    RRG.finishAdd(); // v2.13.0: no-op outside add-mode
     rrgGo("home.html");
     return;
   }
-  if (!RRG.user && guestComplete()){
+  if (!ADD_MODE && !RRG.user && guestComplete()){
     flow.routed = true;
     rrgGo("home.html");
     return;
@@ -459,7 +488,8 @@ async function googleSignIn(){
   }
 }
 $("choiceSignInBtn").addEventListener("click", function(){ showStep("email"); });
-$("choiceGuestBtn").addEventListener("click", function(){ startProfileFlow("guest"); });
+$("choiceGuestBtn").addEventListener("click", function(){ if (ADD_MODE) return; startProfileFlow("guest"); });
+$("addCancelBtn").addEventListener("click", function(){ RRG.cancelAdd(); rrgGo("home.html"); });
 $("emailBackBtn").addEventListener("click", function(){ showStep("choice"); });
 $("googleBtn").addEventListener("click", googleSignIn);
 $("linkGoogleSendBtn").addEventListener("click", sendLink);
@@ -495,7 +525,7 @@ $("pfDescInput").addEventListener("input", function(){ updateDescCount(); update
 $("pfDescBackBtn").addEventListener("click", function(){ showStep("avatar"); });
 $("pfDescSkipBtn").addEventListener("click", function(){ $("pfDescInput").value = ""; finishProfile(); });
 $("pfDescNextBtn").addEventListener("click", finishProfile);
-$("doneHomeBtn").addEventListener("click", function(){ rrgGo("home.html"); });
+$("doneHomeBtn").addEventListener("click", function(){ RRG.finishAdd(); rrgGo("home.html"); });
 renderShell();
 initAnalytics();
 RRG.init();
@@ -524,7 +554,10 @@ if (RRG.isEmailLink()){
   RRG.completeEmailLink().then(async function(){
     let note = "";
     try {
-      const linkResult = await RRG.consumePendingGoogleLink();
+      // v2.13.0: in add-mode the v2.5.16 Google-linking step is
+      // skipped — the stash belongs to slot 0's linking story and
+      // is left untouched for its next ordinary sign-in.
+      const linkResult = ADD_MODE ? "none" : await RRG.consumePendingGoogleLink();
       if (linkResult === "linked") note = "✓ Google is now connected to your account — from here on, either way in works.";
       else if (linkResult === "failed") note = "You're signed in ✓ — Google couldn't be connected this time, but nothing is lost: you can try connecting it again from this page whenever you like.";
     } catch(e){}

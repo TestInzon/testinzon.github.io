@@ -123,8 +123,15 @@
     <div class="btn-row">
       <button id="signOutBtn">🚪 Sign out</button>
     </div>
-    <h3>➕ Add / switch account</h3>
-    <p class="note" style="font-style:normal;">Enter another email address and we'll send it a sign-in link. Opening that link switches this device to that account.</p>
+    <h3>👥 Accounts on this device</h3>
+    <p class="note" style="font-style:normal;">Accounts you add stay signed in on this device, side by side — Switch moves between them without signing in again. Removing an account signs it out of this device only; the account itself is untouched.</p>
+    <div id="deviceAccountsList"></div>
+    <div class="btn-row">
+      <button id="addAccountBtn">➕ Add account</button>
+    </div>
+    <p class="note" id="accountsStatus"></p>
+    <h3>📧 Switch by email link</h3>
+    <p class="note" style="font-style:normal;">Enter another email address and we'll send it a sign-in link. Opening that link switches this device to that account — it replaces the account above as the active one. To keep both accounts on this device instead, use Add account.</p>
     <div class="row" style="margin-top:8px;">
       <div class="field"><label for="switchEmailInput">Another email</label>
         <input type="email" id="switchEmailInput" placeholder="other@example.com" autocomplete="email"></div>
@@ -232,6 +239,7 @@ function renderAccount(){
     $("acctMain").classList.remove("hidden");
     $("acctGuestNote").classList.add("hidden");
     $("acctEmailText").textContent = RRG.user.email || "";
+    renderDeviceAccounts();
   } else {
     $("acctMain").classList.add("hidden");
     $("acctGuestNote").classList.remove("hidden");
@@ -358,6 +366,31 @@ $("setShowMsgBadge").addEventListener("change", function(){
     ? "✅ Saved — the unread count will show on the Messages item."
     : "✅ Saved — the badge is hidden. Your unread messages are still being counted.";
 });
+// ── Accounts on this device (v2.13.0) ──
+// The switcher list: every account in the device registry
+// (app-common.js owns the registry; this renders it). The active
+// account's entry is refreshed from live data first, so the list
+// never shows a stale name. Switch reloads the page into the other
+// account (its session never ended); Remove signs that slot out
+// of this device — a two-tap confirm, no modal.
+function renderDeviceAccounts(){
+  const wrap = $("deviceAccountsList");
+  if (!wrap) return;
+  RRG.refreshActiveAccountEntry();
+  const list = RRG.accountsList();
+  const active = (typeof RRG._slot === "number") ? RRG._slot : 0;
+  wrap.innerHTML = list.map(function(e){
+    const isActive = e.slot === active;
+    return '<div class="acct-row">' + avatarHTML({ avatarId: e.avatarId || "" }) +
+      '<div class="acct-row-main"><b>' + escapeHTML(e.username || e.email || "Account") + '</b>' +
+      '<span>' + escapeHTML(e.email || "") + '</span></div>' +
+      (isActive
+        ? '<span class="acct-active-tag">● Active</span>'
+        : '<button type="button" data-acct-switch="' + e.slot + '">Switch</button>' +
+          '<button type="button" data-acct-remove="' + e.slot + '">Remove</button>') +
+      '</div>';
+  }).join("");
+}
 $("signOutBtn").addEventListener("click", async function(){
   await RRG.signOut();
   rrgGo("index.html");
@@ -378,6 +411,27 @@ $("switchSendBtn").addEventListener("click", async function(){
   } finally {
     $("switchSendBtn").disabled = false;
   }
+});
+$("deviceAccountsList").addEventListener("click", async function(ev){
+  const t = ev.target;
+  if (!t || !t.closest) return;
+  const sw = t.closest("[data-acct-switch]");
+  if (sw){ RRG.switchAccount(parseInt(sw.getAttribute("data-acct-switch"), 10)); return; }
+  const rm = t.closest("[data-acct-remove]");
+  if (rm){
+    if (rm.getAttribute("data-armed") === "1"){
+      await RRG.removeAccount(parseInt(rm.getAttribute("data-acct-remove"), 10));
+      $("accountsStatus").textContent = "Account removed from this device.";
+      renderDeviceAccounts();
+    } else {
+      rm.setAttribute("data-armed", "1");
+      rm.textContent = "Remove? Tap again";
+    }
+  }
+});
+$("addAccountBtn").addEventListener("click", function(){
+  const res = RRG.beginAddAccount();
+  if (res && !res.ok) $("accountsStatus").textContent = res.msg;
 });
 $("deleteConfirmInput").addEventListener("input", function(){
   const el = $("deleteConfirmInput");

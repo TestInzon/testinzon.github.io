@@ -41,7 +41,12 @@
 (function(){
   window.__rrgBoot = { account: null, guest: false };
   try {
-    var raw = window.localStorage.getItem("rrgAccountCache");
+    // v2.13.0: the account cache is per slot; slot 0 keeps the
+    // legacy key (see rrgAccountCacheKey in app-common.js).
+    var cacheKey = "rrgAccountCache";
+    var activeSlot = parseInt(window.localStorage.getItem("tp_active_slot") || "0", 10);
+    if (activeSlot > 0 && activeSlot < 5) cacheKey = "rrgAccountCache_acct" + activeSlot;
+    var raw = window.localStorage.getItem(cacheKey);
     if (raw){
       var c = JSON.parse(raw);
       if (c && c.profile && (c.profile.username || c.profile.displayName)) window.__rrgBoot.account = c;

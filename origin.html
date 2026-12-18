@@ -3863,7 +3863,7 @@ init();
     if (!def) return;
     tpAchPending[id] = true;
     try {
-      firebase.database().ref("users/" + uid + "/achievements/" + id)
+      tpDB().ref("users/" + uid + "/achievements/" + id)
         .set({ ts: firebase.database.ServerValue.TIMESTAMP, program: "origin" })
         .then(function(){ tpToast("🏅 Achievement unlocked — " + def.emoji + " " + def.name + (def.detail ? " (" + def.detail + ")" : "")); })
         .catch(function(){ delete tpAchPending[id]; });
@@ -4241,13 +4241,13 @@ init();
     try { localStorage.setItem("tp_theme", p); } catch(e){}
     tpApplyShared();
     if (uid && window.firebase) {
-      try { firebase.database().ref("users/" + uid + "/prefs/theme").set(p); } catch(e){}
+      try { tpDB().ref("users/" + uid + "/prefs/theme").set(p); } catch(e){}
     }
   }
   function tpAdoptAccountTheme(){
     if (!uid || !window.firebase) return;
     try {
-      firebase.database().ref("users/" + uid + "/prefs/theme").once("value").then(function(snap){
+      tpDB().ref("users/" + uid + "/prefs/theme").once("value").then(function(snap){
         var v = snap.val();
         if (v === "light" || v === "dark" || v === "auto") {
           try { localStorage.setItem("tp_theme", v); } catch(e){}
@@ -4317,14 +4317,14 @@ init();
     if (uid && window.firebase) {
       try {
         var patch = {}; patch[which] = !!checked;
-        firebase.database().ref("users/" + uid + "/profile").update(patch);
+        tpDB().ref("users/" + uid + "/profile").update(patch);
       } catch(e){}
     }
   }
   function tpSignOut(){
     tpClosePanel();
     if (window.firebase && firebase.auth) {
-      try { firebase.auth().signOut(); } catch(e){}
+      try { tpAuth().signOut(); } catch(e){}
     }
   }
   function tpLeaveGuest(){
@@ -4370,6 +4370,8 @@ init();
       panel.addEventListener("click", function(ev){
         var t = ev.target;
         if (!t || !t.closest) return;
+        var sw = t.closest("[data-switch-slot]");
+        if (sw) { tpSwitchAccount(parseInt(sw.getAttribute("data-switch-slot"), 10)); return; }
         if (t.closest("#ppSignOutBtn")) { tpSignOut(); return; }
         if (t.closest("#ppGuestLeaveBtn")) { tpLeaveGuest(); return; }
         var seg = t.closest("[data-theme-value]");
@@ -4424,6 +4426,10 @@ init();
         '<a class="pp-action" href="' + HUB_SETTINGS + '#account">➕ Add / switch account</a>' +
         '<a class="pp-action" href="' + HUB_SETTINGS + '">⚙️ All settings</a>' +
         '<a class="pp-action pp-danger" href="' + HUB_SETTINGS + '">🗑️ Delete account…</a>';
+      /* v2.13.0: the other accounts on this device, one tap to
+         switch — the hub panel's rows, mirrored (tpAccountRowHTML). */
+      var tpOthers = tpAccountsList().filter(function(e){ return e.slot !== tpActiveSlot(); });
+      for (var oi = 0; oi < tpOthers.length; oi++) html += tpAccountRowHTML(tpOthers[oi]);
     }
     html += "</div>";
     panel.innerHTML = html;
@@ -4497,7 +4503,7 @@ init();
   }
   function dmSyncMetas(index){
     if (!uid || !window.firebase) return;
-    var db = firebase.database();
+    var db = tpDB();
     var wanted = index || {};
     Object.keys(dmRefs).forEach(function(key){
       if (!wanted[key]) {
@@ -4521,7 +4527,7 @@ init();
   function dmAttach(){
     if (!uid || !window.firebase) return;
     try {
-      var db = firebase.database();
+      var db = tpDB();
       dmIndexRef = db.ref("users/" + uid + "/dmIndex");
       dmIndexCb = function(snap){ dmSyncMetas(snap.val() || {}); };
       dmIndexRef.on("value", dmIndexCb, function(){});
@@ -4622,17 +4628,81 @@ init();
   var fbReady = false;
   var tpProfileRef = null, tpProfileCb = null;
   var tpBootDone = false;
+  /* ── Account slots (v2.13.0 — mirrors app-common.js's slot layer;
+     see ACCOUNT-SLOTS-DESIGN.md) ──
+     Each account on this device lives in its own Firebase app
+     instance ("slot"); slot 0 is the default app. Origin never
+     runs add-mode (the sign-in page is the hub's index.html) — it
+     simply binds the ACTIVE slot, so the trackers, achievements,
+     progress, theme prefs and DM badge below all read and write
+     the active account's data. With slot 0 active, tpAuth()/tpDB()
+     return the identical default-app services this page used
+     before v2.13.0. */
+  var tpApp = null;
+  function tpActiveSlot(){
+    var n = parseInt(localStorage.getItem("tp_active_slot") || "0", 10);
+    return (isFinite(n) && n >= 0 && n < 5) ? n : 0;
+  }
+  function tpSlotApp(){
+    var slot = tpActiveSlot();
+    var apps = firebase.apps || [];
+    var i;
+    if (slot === 0){
+      for (i = 0; i < apps.length; i++) if (apps[i] && apps[i].name === "[DEFAULT]") return apps[i];
+      return firebase.initializeApp(FIREBASE_CONFIG);
+    }
+    var name = "acct" + slot;
+    for (i = 0; i < apps.length; i++) if (apps[i] && apps[i].name === name) return apps[i];
+    return firebase.initializeApp(FIREBASE_CONFIG, name);
+  }
+  function tpAuth(){ return firebase.auth(tpApp || tpSlotApp()); }
+  function tpDB(){ return firebase.database(tpApp || tpSlotApp()); }
+  /* The device account registry (localStorage tp_accounts) is a
+     UI mirror owned by the hub; Origin only reads it, for the
+     panel's switch rows, and hub boots reconcile it. */
+  function tpAccountsList(){
+    try {
+      var raw = localStorage.getItem("tp_accounts");
+      var list = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(list)) return [];
+      var seen = {};
+      return list.filter(function(e){ return e && typeof e === "object"; })
+        .map(function(e){
+          var n = parseInt(e.slot, 10);
+          return { slot: (isFinite(n) && n >= 0 && n < 5) ? n : 0,
+            email: String(e.email || ""), uid: String(e.uid || ""),
+            username: String(e.username || ""), avatarId: String(e.avatarId || "") };
+        })
+        .filter(function(e){ if (seen[e.slot]) return false; seen[e.slot] = true; return true; })
+        .sort(function(a, b){ return a.slot - b.slot; });
+    } catch(e){ return []; }
+  }
+  /* The hub's rrgAccountRowHTML(), mirrored — the rendered row is
+     byte-identical to the hub panel's. */
+  function tpAccountRowHTML(entry){
+    return '<button type="button" class="pp-action pp-acct" data-switch-slot="' + entry.slot + '">' +
+      tpAvatarHTML({ avatarId: entry.avatarId || "" }) +
+      '<span class="pp-acct-name">' + tpEsc(entry.username || entry.email || "Account") + '</span></button>';
+  }
+  function tpSwitchAccount(slot){
+    try {
+      localStorage.removeItem("tp_add_slot");
+      if (slot === 0) localStorage.removeItem("tp_active_slot");
+      else localStorage.setItem("tp_active_slot", String(slot));
+    } catch(e){}
+    window.location.reload();
+  }
   function tpBootFirebase(){
     if (tpBootDone) return;
     tpBootDone = true;
     try {
       if (window.firebase) {
-        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        tpApp = tpSlotApp();
         fbReady = true;
-        firebase.auth().onAuthStateChanged(function(user){
+        tpAuth().onAuthStateChanged(function(user){
           if (user) {
             uid = user.uid;
-            var db = firebase.database();
+            var db = tpDB();
             statsRef = db.ref("users/" + uid + "/stats");
             trackersRef = db.ref("users/" + uid + "/trackers");
             /* v2.8.9: re-flush any outbox a previous dropped session
