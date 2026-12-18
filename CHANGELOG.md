@@ -14,9 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔤 [2.12.5] — 2026-12-18 AEDT — Hero logo: the G repaired
+## 🎨 [2.12.6] — 2026-12-18 AEDT — New logo set: the owner's ChatGPT render
 
 **Status: 🔨 BUILT, NOT YET DEPLOYED**
+
+- 🎨 **A whole new logo set, rendered by ChatGPT at the owner's direction** (the owner, 18 Dec 2026: *"let's use these instead"*): vivid royal-blue A/Ω and book with bright brushed-silver figure and wordmark — richer and cleaner than the Firefly artwork it replaces. The hero logo and the symbol are swapped in, and the favicon set is regenerated from the new symbol. The new artwork's **G is native and solid**, so this supersedes the v2.12.5 interim G repair, and also the two Firefly candidate sets the owner tried the same evening (the "shiny" and "bright" renders), which he passed on. Transparency was cleaned locally from the owner's supplied renders (background removed, artwork untouched).
+- 📐 **New canvas, exact aspect kept:** the artwork arrives at **1397×1126** (was 1152×928), so the `aspect-ratio` pin becomes `1397 / 1126` in `app.css` and Origin's inline copy, and the five hero `<img>` placements (index, Home, Showdown, Origin, Impostor) carry `width="1397" height="1126"` — the no-distortion guarantee stays exact, and the reserved space still prevents any shift before the image loads.
+- 🔷 **Symbol re-trimmed:** `assets/logo-icon.png` is trimmed to the new symbol's tight alpha bounding box (**1372×874**; was 1104×627). The new mark's proportions are taller, so at its full 36px topbar height it renders narrower and the left pill hugs it: the rendered-geometry gate measures **280.31px on every page equally** (cross-page equality intact), and the SHELL-SPEC reference is reconciled 287.19 → 280.31 with the full value history annotated (286 → 288.13 → 268.5 → 287.19 → 280.31).
+- ✅ **Tests:** check-v2120 **73/73**, check-v2600 **77/77**, rendered-geometry gate **26/26**, 0 page errors.
+
+📂 **Files:** `assets/logo-full.png`, `assets/logo-icon.png`, `assets/favicon-16.png`, `assets/favicon-32.png`, `assets/favicon-48.png`, `assets/favicon-192.png`, `assets/favicon-512.png`, `assets/apple-touch-icon.png`, `assets/favicon.ico`, `app.css`, `index.html`, `home.html`, `showdown.html`, `origin.html`, `impostor.html`, `SHELL-SPEC.md`, `CHANGELOG.md`.
+
+## 🔤 [2.12.5] — 2026-12-18 AEDT — Hero logo: the G repaired
+
+**Status: 🚀 DEPLOYED + VERIFIED LIVE on Test — 18 Dec 2026** (commits 3f73b22 + 455c5ab; the G verified solid on the live home page and the direct logo file)
 
 - 🔤 **The transparent notch in the G of "13 PAGES" is repaired** (the owner spotted it 18 Dec 2026: *"The G needs to be fixed and nothing else... it's obvious in dark mode and not at all in light mode"* — the white part of the G had been accidentally alpha'd out of his Firefly source, so on dark pages the page showed through the letter). The repair repaints only the notch in the letter's own silver, working from the hero logo source file: **624 pixels changed out of 1,069,056**, every other pixel bit-identical, same 1152×928 canvas. All five hero placements (index, home, Origin, Showdown, Impostor) load the one `assets/logo-full.png`, so the single swap fixes every page; the symbol and favicon set carry no wordmark and are untouched. No dark-mode variant or plaque needed — the repaired logo reads cleanly on both themes. (the owner also asked to try ChatGPT for a perfect G texture first; its uploads were capped for ~20 hours on his account, so this surgical fix ships now and the ChatGPT polish can still be grafted later if he wants it.)
 
