@@ -14,9 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🎨 [2.12.4] — 2026-12-18 AEDT — Icon backgrounds: pale blue-grey with depth
+## 🔤 [2.12.5] — 2026-12-18 AEDT — Hero logo: the G repaired
 
 **Status: 🔨 BUILT, NOT YET DEPLOYED**
+
+- 🔤 **The transparent notch in the G of "13 PAGES" is repaired** (Paul spotted it 18 Dec 2026: *"The G needs to be fixed and nothing else... it's obvious in dark mode and not at all in light mode"* — the white part of the G had been accidentally alpha'd out of his Firefly source, so on dark pages the page showed through the letter). The repair repaints only the notch in the letter's own silver, working from the hero logo source file: **624 pixels changed out of 1,069,056**, every other pixel bit-identical, same 1152×928 canvas. All five hero placements (index, home, Origin, Showdown, Impostor) load the one `assets/logo-full.png`, so the single swap fixes every page; the symbol and favicon set carry no wordmark and are untouched. No dark-mode variant or plaque needed — the repaired logo reads cleanly on both themes. (Paul also asked to try ChatGPT for a perfect G texture first; its uploads were capped for ~20 hours on his account, so this surgical fix ships now and the ChatGPT polish can still be grafted later if he wants it.)
+
+📂 **Files:** `assets/logo-full.png`, `CHANGELOG.md`.
+
+## 🎨 [2.12.4] — 2026-12-18 AEDT — Icon backgrounds: pale blue-grey with depth
+
+**Status: 🚀 DEPLOYED + VERIFIED LIVE on Test — 18 Dec 2026** (commits 96afebb + 4dca798; all three Games shelf tiles verified on the pale blue-grey depth background)
 
 - 🎨 **All three game icons regenerated on a pale blue-grey background with a depth effect** (Paul asked for a background other than black that fits the site theme, 18 Dec 2026; Momo suggested pale blue-grey in the site's panel family with a gentle radial glow, and Paul approved: *"Pale blue grey sounds good. With a depth effect you suggested too?"*): the background is lightest directly behind each symbol and deepens toward the edges, with a soft drop shadow so the symbols float. Symbols unchanged — Origin's open book with bright light pouring from the whole middle of its pages, Showdown's crossed trumpet and sword, Impostor's wolf mask — still metallic silver and blue to match the hero logo. The black-background versions are kept in the artwork folder as alternates. Same filenames, watermark-cropped as standard.
 
