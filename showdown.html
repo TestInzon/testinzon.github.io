@@ -645,24 +645,24 @@ function mpRegisterDisconnect(){
     if (room && room.status === "playing"){
       playerRef.onDisconnect().update({ online: false });
       mpState.discRefs.push(playerRef);
-    } else if (mpState.isHost){
-      // A host tab closing outside a round hands the room to the
-      // longest-serving co-host when there is one (v2.8.0); with
-      // no co-host it closes the room cleanly, as before.
-      const heir = room ? mpPickHeir(room, mpState.playerId) : null;
-      if (heir){
-        const hostIdRef = ref.child("hostId");
-        const heirRef = ref.child("players/" + heir);
-        hostIdRef.onDisconnect().set(heir);
-        heirRef.onDisconnect().update({ isHost: true, isCoHost: false, coHostSince: null });
-        playerRef.onDisconnect().remove();
-        mpState.discRefs.push(hostIdRef, heirRef, playerRef);
-      } else {
-        ref.onDisconnect().remove();
-        mpState.discRefs.push(ref);
-      }
     } else {
-      playerRef.onDisconnect().remove();
+      // v2.13.3: a dropped connection now only MARKS this player
+      // offline, with the moment stamped — for the host too. It
+      // no longer deletes the seat, hands the room over or
+      // deletes the room on the spot. Those instant reactions
+      // fired on ANY connection drop — a phone backgrounding the
+      // tab, a network handover, a refresh whose old socket
+      // closed after the new page had already rejoined — and the
+      // player vanished from the lobby a moment after joining
+      // (Paul's friend test, 19 Dec 2026: "I appeared in their
+      // lobby for a millisecond then disappeared"), to be told,
+      // wrongly, that the host had removed them. A player who
+      // is really gone is cleared a minute later by the grace
+      // sweep (mpSweepOffline below), and a player who comes
+      // back heals their own seat on the next render
+      // (mpHealOwnSeat). A deliberate Leave is unchanged: it
+      // still hands over / closes instantly (mpLeaveRoom).
+      playerRef.onDisconnect().update({ online: false, offlineSince: firebase.database.ServerValue.TIMESTAMP });
       mpState.discRefs.push(playerRef);
     }
   } catch(e){}
@@ -709,6 +709,125 @@ async function mpExpireLobby(){
     setTimeout(function(){ ref.remove().catch(function(){}); }, 5000);
   }
 }
+// ── v2.13.3: the offline grace (heal + sweep) ──
+// The other half of the new disconnect contract. A seat marked
+// offline is given a full minute to come back — a refresh, an
+// app switch, a network handover all fit inside it — before
+// anyone treats the player as gone.
+const MP_OFFLINE_GRACE_MS = 60000;
+let mpSweepBusy = false;
+let mpSweepTimer = null;
+function mpOfflineStale(p){
+  return !!(p && !p.isBot && p.online === false && typeof p.offlineSince === "number" &&
+    (Date.now() - p.offlineSince) > MP_OFFLINE_GRACE_MS);
+}
+// If the room says I'm offline but my client is here rendering
+// it, the mark came from a superseded connection — the socket
+// my refresh replaced, a second tab sharing this seat, a
+// connection the phone recycled. Mark myself back online at
+// once: the sweep re-checks inside its transactions, so this
+// heal always wins the race that used to delete the seat.
+function mpHealOwnSeat(room){
+  if (!mpState.active || mpState.leaving || !mpState.roomRef || !mpState.playerId) return;
+  const own = (room.players || {})[mpState.playerId];
+  if (own && own.online === false){
+    try {
+      const p = mpState.roomRef.child("players/" + mpState.playerId).update({ online: true, offlineSince: null });
+      if (p && typeof p.catch === "function") p.catch(function(){});
+    } catch(e){}
+  }
+}
+function mpArmSweepTimer(){
+  if (mpSweepTimer) return;
+  mpSweepTimer = setInterval(function(){
+    if (!mpState.active || !mpState.room || (mpState.room.status !== "lobby" && mpState.room.status !== "starting")){
+      mpClearSweepTimer();
+      return;
+    }
+    mpSweepOffline(mpState.room);
+  }, 15000);
+}
+function mpClearSweepTimer(){
+  if (mpSweepTimer){ clearInterval(mpSweepTimer); mpSweepTimer = null; }
+}
+async function mpSweepOffline(room){
+  if (mpSweepBusy || !mpState.active || !mpState.roomRef || !room) return;
+  if (room.status !== "lobby" && room.status !== "starting") return;
+  const players = room.players || {};
+  const own = players[mpState.playerId] || {};
+  const iAmHost = room.hostId === mpState.playerId;
+  mpSweepBusy = true;
+  try {
+    // The host has been offline past the grace: hand the room
+    // over (or close it) exactly once — whichever remaining
+    // client gets there first, the transaction decides.
+    if (!iAmHost && mpOfflineStale(players[room.hostId])){
+      const heir = mpPickHeir(room, room.hostId);
+      if (!heir || heir === mpState.playerId || own.isCoHost) await mpSweepHostGone(room, heir);
+      return;
+    }
+    if (!iAmHost) return;
+    // An offline seat with no stamp (its drop was registered
+    // mid-round, before stamps) gets stamped once, so its
+    // grace clock can start.
+    for (const id of Object.keys(players)){
+      const p = players[id];
+      if (id !== mpState.playerId && p && !p.isBot && p.online === false && typeof p.offlineSince !== "number"){
+        try { await mpState.roomRef.child("players/" + id + "/offlineSince").set(firebase.database.ServerValue.TIMESTAMP); } catch(e){}
+      }
+    }
+    // Guest seats still offline past the grace are removed —
+    // the old instant removal, a minute later and re-checked
+    // inside the transaction at the moment it lands.
+    for (const id of Object.keys(players)){
+      if (id === mpState.playerId) continue;
+      if (mpOfflineStale(players[id])){
+        try {
+          await mpState.roomRef.child("players/" + id).transaction(function(cur){
+            if (!mpOfflineStale(cur)) return;
+            return null;
+          });
+        } catch(e){}
+      }
+    }
+  } catch(e){}
+  finally { mpSweepBusy = false; }
+}
+async function mpSweepHostGone(room, heir){
+  const ref = mpState.roomRef;
+  if (!ref) return;
+  let outcome = null;
+  try {
+    const result = await ref.transaction(function(current){
+      if (!current || (current.status !== "lobby" && current.status !== "starting")) return;
+      const hp = (current.players || {})[current.hostId];
+      if (!mpOfflineStale(hp)) return;
+      if (heir){
+        if (!current.players[heir]) return;
+        const oldHostId = current.hostId;
+        current.hostId = heir;
+        current.players[heir].isHost = true;
+        current.players[heir].isCoHost = false;
+        delete current.players[heir].coHostSince;
+        delete current.players[oldHostId];
+        return current;
+      }
+      current.status = "closed";
+      current.closeReason = "host-left";
+      return current;
+    });
+    if (result && result.committed && result.snapshot) outcome = result.snapshot.val();
+  } catch(e){}
+  if (!outcome) return;
+  if (heir && outcome.hostId === heir){
+    chatPushEvent("👑 " + (((outcome.players || {})[heir] || {}).name || "Player") + " is now the host");
+    if (heir === mpState.playerId) mpSetGameStatus("The host has gone, so you are now the host. 👑");
+  } else if (!heir && outcome.status === "closed"){
+    // The same courtesy pause as the lobby deadline: let every
+    // client receive the closed status before the node goes.
+    setTimeout(function(){ ref.remove().catch(function(){}); }, 5000);
+  }
+}
 function mpRenderRoom(room){
   mpState.room = room;
   mpArmLobbyTimer(room);
@@ -716,11 +835,14 @@ function mpRenderRoom(room){
   chatOnRoomUpdate(room);
   const players = mpPlayerEntries(room);
   const own = (room.players || {})[mpState.playerId] || {};
+  mpHealOwnSeat(room);
   mpState.isHost = room.hostId === mpState.playerId;
   const canManage = mpState.isHost || !!own.isCoHost;
   // v2.8.0: a player the host removed sees their seat vanish —
   // they leave with an honest message instead of a ghost lobby.
-  if (mpState.playerId && mpState.active && !mpState.leaving && room.status === "lobby" &&
+  // v2.13.3: the same check covers "starting" — a seat swept
+  // during the countdown leaves its owner in the same limbo.
+  if (mpState.playerId && mpState.active && !mpState.leaving && (room.status === "lobby" || room.status === "starting") &&
       !(room.players || {})[mpState.playerId]){
     mpResetLocal("You were removed from the room by the host.");
     return;
@@ -825,6 +947,11 @@ function mpRenderRoom(room){
       mpSetGameStatus(players.length >= 2 ? "Share the code, mark yourselves ready, and the host can start." : "You can start now, or wait for friends to join.");
     }
     mpRegisterDisconnect();
+    // v2.13.3: clear seats that stayed offline past the grace,
+    // and keep a slow watch so the ageing is noticed even when
+    // nothing else in the room changes.
+    mpSweepOffline(room);
+    mpArmSweepTimer();
     return;
   }
 
@@ -913,6 +1040,7 @@ function mpResetLocal(message){
   const wrapReset = $("hidePctWrap");
   if (wrapReset) wrapReset.classList.toggle("hidden", passageSource !== "random");
   mpClearLobbyTimer();
+  mpClearSweepTimer();
   botStopAll();
   mpState.bots = {};
   rrgSessionClear();
