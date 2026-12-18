@@ -2485,7 +2485,10 @@ function musicEffectiveTrack(){
 function musicTargetVolume(){
   if (musicPrefMuted()) return 0;
   const duck = (music.ducked || music.soloDuck) && musicPrefDucking();
-  return musicPrefVolume() * (duck ? 0.2 : 1);
+  // v2.13.2 (Paul): ducking fades the music all the way to silent
+  // (was down to 20%). The fade itself is musicLevelTo's ramp —
+  // musicApply re-targets through it on every duck change.
+  return musicPrefVolume() * (duck ? 0 : 1);
 }
 // musicMix is the ONLY writer of element volumes: combined output is
 // level (volume × ducking, 0 when muted) distributed by crossfade share.
