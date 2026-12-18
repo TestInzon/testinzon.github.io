@@ -14,11 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🎨 [2.12.6] — 2026-12-18 AEDT — New logo set: Paul's ChatGPT render
+## 🎨 [2.12.7] — 2026-12-18 AEDT — Logo refined: Paul's re-render at the original canvas
 
 **Status: 🔨 BUILT, NOT YET DEPLOYED**
 
-- 🎨 **A whole new logo set, rendered by ChatGPT at Paul's direction** (Paul, 18 Dec 2026: *"let's use these instead"*): vivid royal-blue A/Ω and book with bright brushed-silver figure and wordmark — richer and cleaner than the Firefly artwork it replaces. The hero logo and the symbol are swapped in, and the favicon set is regenerated from the new symbol. The new artwork's **G is native and solid**, so this supersedes the v2.12.5 interim G repair, and also the two Firefly candidate sets Paul tried the same evening (the "shiny" and "bright" renders), which he passed on. Transparency was cleaned locally from Paul's supplied renders (background removed, artwork untouched).
+- 🎨 **Paul's refined re-render of the new logo installed** (Paul, 18 Dec 2026: *"updates to favicon and icon"*): the same ChatGPT design as v2.12.6 — vivid royal-blue A/Ω and book, bright brushed-silver figure and wordmark — with a smoother finish, supplied back at the **original 1152×928 canvas**. The hero logo and the symbol are swapped in and the favicon set is regenerated from the new symbol; the artwork's **G is native and solid**. Paul's renders came with transparency already, cleaned locally, artwork untouched.
+- 📐 **Canvas back to the original size, exact aspect kept:** the `aspect-ratio` pin returns to `1152 / 928` in `app.css` and Origin's inline copy (was `1397 / 1126` for one release), and the five hero `<img>` placements (index, Home, Showdown, Origin, Impostor) carry `width="1152" height="928"` again — no reference to the 1397×1126 canvas remains.
+- 🔷 **Symbol re-trimmed:** `assets/logo-icon.png` is trimmed to the new symbol's tight alpha bounding box (**1152×684**; was 1372×874). The new mark's proportions are wider/shorter, so at its full 36px topbar height it renders wider and the left pill hugs it: the rendered-geometry gate measures **284.44px on every page equally** (cross-page equality intact), and the SHELL-SPEC reference is reconciled 280.31 → 284.44 with the full value history annotated (286 → 288.13 → 268.5 → 287.19 → 280.31 → 284.44).
+- ✅ **Tests:** check-v2120 **73/73**, check-v2600 **77/77**, rendered-geometry gate **26/26**, 0 page errors.
+
+📂 **Files:** `assets/logo-full.png`, `assets/logo-icon.png`, `assets/favicon-16.png`, `assets/favicon-32.png`, `assets/favicon-48.png`, `assets/favicon-192.png`, `assets/favicon-512.png`, `assets/apple-touch-icon.png`, `assets/favicon.ico`, `app.css`, `index.html`, `home.html`, `showdown.html`, `origin.html`, `impostor.html`, `SHELL-SPEC.md`, `CHANGELOG.md`.
+
+## 🎨 [2.12.6] — 2026-12-18 AEDT — New logo set: Paul's ChatGPT render
+
+**Status: 🚀 DEPLOYED + VERIFIED LIVE on Test — 18 Dec 2026** (commits d6bed75 + 4fd8cf5; the new logo verified undistorted in the live hero band, the new symbol in the topbar pill, favicon-512 and the direct logo file confirmed as the new artwork)
+
+- 🎨 **A whole new logo set, rendered by ChatGPT at Paul's direction** (Paul, 18 Dec 2026: *"let's use these instead"*): vivid royal-blue A/Ω and book with bright brushed-silver figure and wordmark — richer and cleaner than the Firefly artwork it replaces. The hero logo and the symbol are swapped in, and the favicon set is regenerated from the new symbol. The new artwork's **G is native and solid**, so this supersedes the v2.12.5 interim G repair, and also the two Firefly candidate sets Paul tried the same evening (the "shiny" and "bright" renders), which he passed on. Paul's renders came with transparency already; 118 stray edge specks were cleaned locally, artwork untouched.
 - 📐 **New canvas, exact aspect kept:** the artwork arrives at **1397×1126** (was 1152×928), so the `aspect-ratio` pin becomes `1397 / 1126` in `app.css` and Origin's inline copy, and the five hero `<img>` placements (index, Home, Showdown, Origin, Impostor) carry `width="1397" height="1126"` — the no-distortion guarantee stays exact, and the reserved space still prevents any shift before the image loads.
 - 🔷 **Symbol re-trimmed:** `assets/logo-icon.png` is trimmed to the new symbol's tight alpha bounding box (**1372×874**; was 1104×627). The new mark's proportions are taller, so at its full 36px topbar height it renders narrower and the left pill hugs it: the rendered-geometry gate measures **280.31px on every page equally** (cross-page equality intact), and the SHELL-SPEC reference is reconciled 287.19 → 280.31 with the full value history annotated (286 → 288.13 → 268.5 → 287.19 → 280.31).
 - ✅ **Tests:** check-v2120 **73/73**, check-v2600 **77/77**, rendered-geometry gate **26/26**, 0 page errors.
