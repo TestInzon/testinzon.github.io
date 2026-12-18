@@ -59,7 +59,8 @@ Implementations of this spec:
    - otherwise (and not on the sign-in page): `a.tb-signin` "Sign in" → sign-in page.
 
 Sidebar markup (hub `renderShell()`): `aside.sidebar#projSidebar` → `nav.sb-nav` with six `a.sb-item` in this order:
-🏠 Home · 👥 Friends · 💬 Messages · 📖 13 Pages Origin · 🎮 13 Pages Showdown · ⚙️ Settings
+🏠 Home · 👥 Friends · 💬 Messages · 📖 Origin · 🎮 Showdown · ⚙️ Settings
+(the two game labels lost their "13 Pages" prefix in v2.12.0 — Paul: the apps can just be "Origin" and "Showdown")
 (each = `span.sb-icon` + `span.sb-label`). **No sidebar head/logo block**
 (v2.2.6 declutter — the bar carries the brand). **No backdrop element**
 (v2.5.14 — the dim behind the card is deleted at every width; see
@@ -312,8 +313,8 @@ next time?"):
 - **Nav list (both popups):** exactly six items, in this order, with
   these hrefs — 🏠 Home → `home.html` · 👥 Friends →
   `home.html#friends` · 💬 Messages → `messages.html` (carrying
-  `span.sb-badge#sbMsgBadge`) · 📖 13 Pages Origin → `origin.html` ·
-  🎮 13 Pages Showdown → `showdown.html` · ⚙️ Settings → `settings.html`.
+  `span.sb-badge#sbMsgBadge`) · 📖 Origin → `origin.html` ·
+  🎮 Showdown → `showdown.html` · ⚙️ Settings → `settings.html`.
   Each item is `span.sb-icon` + `span.sb-label`.
 - **Active item:** the current page's item carries `.active` AND
   `aria-current="page"` — exactly one per nav. Friends is active in
@@ -438,7 +439,7 @@ viewport for every page in one comparison):
 
 | Element | Reference rect |
 |---|---|
-| Left pill (`.tb-pill-left`) | **288×50 @ (13, 2)** (width reconciled 17 Dec 2026 to check-rendered-geometry measurements — border-box 288.13; was: screenshot-derived v2.5.10 value 286) |
+| Left pill (`.tb-pill-left`) | **287.19×50 @ (13, 2)** (width reconciled 18 Dec 2026 to check-rendered-geometry measurements after Paul ruled "adjust everything to prioritise the size and aspect ratio of the new logo" — logo-icon.png was trimmed to the symbol's tight bounding box (1104×627), so the topbar mark now fills its full 36px height and the pill hugs the wider mark box, reading 287.19 on every page equally, cross-page equality intact; was: 268.5, reconciled 18 Dec 2026 to measurements after Paul's updated icon (padded icon box); before that: 288, reconciled 17 Dec 2026 to border-box 288.13; before that: screenshot-derived v2.5.10 value 286) |
 | Sidebar panel (`.sidebar`, open) | **x 13, y 62, width 278** (border-box; 280 declared − borders) (y reconciled 17 Dec 2026 to check-rendered-geometry measurements — the CSS declares `top: 62px`; was: screenshot-derived v2.5.10 value 65) |
 | Profile chip (`.tb-chip`) | **147×38**, same x on all five pages |
 | Sidebar item (`.sb-item`) | **43 high** (computed 42.78px — fractional; integer readings of 42 or 43 are both the same height) |
