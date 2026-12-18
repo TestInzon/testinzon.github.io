@@ -2684,21 +2684,21 @@ const GAME_CARDS = {
     title: "Origin",
     url: "origin.html",
     cover: "assets/covers/cover-origin-jojo.jpg",
-    icon: "assets/icons/icon-origin.jpg",
+    icon: "assets/icons/icon-origin.png",
     desc: "Read the words of Revelation, hide them, and let them rise back to you."
   },
   showdown: {
     title: "Showdown",
     url: "showdown.html",
     cover: "assets/covers/cover-showdown-jojo.jpg",
-    icon: "assets/icons/icon-showdown.jpg",
+    icon: "assets/icons/icon-showdown.png",
     desc: "Recite the passage from memory — fastest and most faithful wins."
   },
   impostor: {
     title: "Impostor",
     url: "impostor.html",
     cover: "assets/covers/cover-impostor-jojo.jpg",
-    icon: "assets/icons/icon-impostor.jpg",
+    icon: "assets/icons/icon-impostor.png",
     desc: "Everyone knows the word but one. Find the pretender."
   }
 };
