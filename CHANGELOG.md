@@ -14,9 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.12.4] — 2026-12-18 AEDT — Icon backgrounds: pale blue-grey with depth
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED**
+
+- 🎨 **All three game icons regenerated on a pale blue-grey background with a depth effect** (Paul asked for a background other than black that fits the site theme, 18 Dec 2026; Momo suggested pale blue-grey in the site's panel family with a gentle radial glow, and Paul approved: *"Pale blue grey sounds good. With a depth effect you suggested too?"*): the background is lightest directly behind each symbol and deepens toward the edges, with a soft drop shadow so the symbols float. Symbols unchanged — Origin's open book with bright light pouring from the whole middle of its pages, Showdown's crossed trumpet and sword, Impostor's wolf mask — still metallic silver and blue to match the hero logo. The black-background versions are kept in the artwork folder as alternates. Same filenames, watermark-cropped as standard.
+
+📂 **Files:** `assets/icons/icon-origin.jpg`, `assets/icons/icon-showdown.jpg`, `assets/icons/icon-impostor.jpg`, `CHANGELOG.md`.
+
 ## 📖 [2.12.3] — 2026-12-18 AEDT — Origin icon: open book with light
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** (follows v2.12.2 in the same review round).
+**Status: 🚀 DEPLOYED + VERIFIED LIVE on Test — 18 Dec 2026** (commits 90a31d2 + c8dea53; the Origin tile shows the open book with bright light pouring from the middle of its pages).
 
 - 🎨 **Origin's icon refined to an open book with light coming out of it** (Paul, 18 Dec 2026, minutes after the closed Bible: *"Maybe an open book though with a light coming out of it"*): brushed-silver pages fanning open over a deep blue cover, with bright, bright golden light pouring out of the whole middle of the pages (Paul's refinement, same round: the light spreads across the entire centre spread, the brightest element in the image) — metallic to match the hero logo and the other two icons; no figure, no star, no lettering. The closed-Bible version from v2.12.2 is kept in the artwork folder as an alternate. Same filename (`assets/icons/icon-origin.jpg`), watermark-cropped as standard.
 
@@ -24,7 +32,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ## 📖 [2.12.2] — 2026-12-18 AEDT — Origin icon: a Bible
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** (follows v2.12.1 in the same review round).
+**Status: 🚀 DEPLOYED + VERIFIED LIVE on Test — 18 Dec 2026** (commits d6b9635 + 847bd48; superseded by v2.12.3 within the hour at Paul's direction — the closed Bible is kept as an alternate).
 
 - 🎨 **Origin's icon is now a Bible** (Paul, 18 Dec 2026: *"Redo that Origin icon let's just do a bible"* — replacing the opening-scroll icon from earlier the same day): a closed Bible in brushed metallic silver with deep blue edging, an embossed cross on the cover, page edges and a blue ribbon bookmark, generated in Grok to match the hero logo and the other two metallic icons; no lettering, and it does not copy the Project logo. Same filename (`assets/icons/icon-origin.jpg`), watermark-cropped as standard.
 
@@ -32,7 +40,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ## 🖼️ [2.12.1] — 2026-12-18 AEDT — Bigger hero logo
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** (built 18 Dec 2026 AEDT; local build only — the parent deploys it). Paul's request, 18 Dec 2026 (~1:35 PM AEDT): *"Should we make the hero logo show a bit bigger on the pages (not the pills)"* — the hero band logo grows; the topbar/pill logo is explicitly out of scope and untouched.
+**Status: 🚀 DEPLOYED + VERIFIED LIVE on Test — 18 Dec 2026 (commits 80bf55d + e5a8268 + 2c1032e)** (built 18 Dec 2026 AEDT; local build only — the parent deploys it). Paul's request, 18 Dec 2026 (~1:35 PM AEDT): *"Should we make the hero logo show a bit bigger on the pages (not the pills)"* — the hero band logo grows; the topbar/pill logo is explicitly out of scope and untouched.
 
 - 🖼️ **Hero logo 132px → 160px** (≤640px: 102px → 124px): `.logo-band img` in `app.css` and Origin's inline copy of the rule, changed identically in both — width stays `auto` and the `aspect-ratio:1152 / 928` pin stays, so the lockup renders undistorted at its natural shape (160px tall ≈ 198.6px wide).
 - 📐 **Band heights grow by the same delta, so the balance is unchanged:** without it the plain band's logo would fill its container edge-to-edge and the with-word band would keep ~1.5px of slack. Plain band 160px → 188px (small 130px → 152px); with-word band — Home, Showdown, Impostor — 188px → 216px (small 156px → 178px); Origin's band, which mirrors the with-word numbers, 188px → 216px (small 156px → 178px). The whitespace around the logo is exactly what it was; only the band is taller. Band heights stay locked and the img keeps its aspect-ratio, so the space is still reserved before anything loads — no snapping.
