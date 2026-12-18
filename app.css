@@ -1016,7 +1016,7 @@ body.wide{ max-width:1060px; --cw:1060px; }
 .tc-cover img{ position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; }
 .tc-body{ flex:none; padding:16px 18px 18px; }
 .tc-head{ display:flex; align-items:center; gap:12px; }
-.tc-icon{ width:52px; height:52px; flex:none; filter:drop-shadow(0 10px 16px rgba(23,43,66,.25)); }
+.tc-icon{ width:52px; height:52px; flex:none; position:relative; z-index:1; filter:drop-shadow(0 3px 6px rgba(23,43,66,.18)); }
 .tc-title{ margin:0; font-size:1.3rem; }
 .tc-desc{ color:var(--ink-mid); margin:10px 0 16px; }
 .tc-play{ width:100%; padding:12px 20px; border:none; border-radius:999px; cursor:pointer;
@@ -1030,7 +1030,59 @@ body.wide{ max-width:1060px; --cw:1060px; }
    the img (that would cut the fade) — instead a drop shadow that
    follows the alpha silhouette, so each icon hovers over the card. */
 .game-tile[data-game]{ cursor:pointer; }
-.game-tile .tile-visual img.tile-icon{ filter:drop-shadow(0 10px 16px rgba(23,43,66,.25)); }
+.game-tile .tile-visual img.tile-icon{ position:relative; z-index:1; filter:drop-shadow(0 3px 6px rgba(23,43,66,.18)); }
+/* ── v2.12.11: the fluffy ground shadow (the owner, 19 Dec 2026:
+   "put a code generated fluffy shadow underneath each icon to
+   make them look floaty") ──
+   A soft blurred radial-gradient ellipse sits UNDER each cutout
+   game icon — pure CSS, no image files — so the icon reads as
+   hovering over its card. It lives on an ::after of the icon's
+   wrapper (.tile-visual on the Home tiles, .tc-head on the title
+   card), absolutely positioned, so it can never shift layout
+   (the no-snapping rule); the img itself carries position +
+   z-index so it paints above its shadow.
+   ONE spec, scaled per surface: the ellipse is ~70% of the
+   ARTWORK's width and ~15% of the icon box's height, dark
+   blue-grey (rgba(23,43,66,.36) at the core, fading out by
+   70%), blurred for fluff (2px at the 96px tile size, 1px at
+   the 52px card size). Its centre lands ~3px (tile) / ~2px
+   (card) below the artwork's base. The three artworks occupy
+   their square canvases differently — measured from the PNGs'
+   alpha: Origin's book spans x 5–95%, y 20–80% of its canvas;
+   Showdown y 0–98%; Impostor y 1–99.5% — so the vertical
+   landing is set per icon through --fluff-b (and --fluff-w
+   trims Origin's narrower art), keyed off the img's src so
+   the treatment follows the artwork wherever it renders.
+   On dark theme the blue-grey would vanish into the dark
+   surfaces, so the core deepens to black at higher alpha.
+   The old silhouette drop-shadow (0 10px 16px at .25, the
+   v2.12.8 float cue) is softened above to a whisper
+   (0 3px 6px at .18): it now only gives the metal a hint of
+   contact shading — the ground ellipse does the floating, and
+   the two together at full strength read as a double shadow. */
+.game-tile .tile-visual:has(> img.tile-icon){ position:relative; }
+.game-tile .tile-visual:has(> img.tile-icon)::after{
+  content:""; position:absolute; left:50%; bottom:var(--fluff-b, -8px);
+  width:var(--fluff-w, 65px); height:14px; transform:translateX(-50%);
+  border-radius:50%; pointer-events:none;
+  background:radial-gradient(ellipse at center, rgba(23,43,66,.36) 0%, rgba(23,43,66,.17) 45%, rgba(23,43,66,0) 70%);
+  filter:blur(2px); }
+.game-tile .tile-visual:has(> img[src$="icon-origin.png"])::after{ --fluff-w:60px; --fluff-b:9px; }
+.game-tile .tile-visual:has(> img[src$="icon-showdown.png"])::after{ --fluff-b:-8px; }
+.game-tile .tile-visual:has(> img[src$="icon-impostor.png"])::after{ --fluff-b:-10px; }
+.tc-head:has(> img.tc-icon){ position:relative; }
+.tc-head:has(> img.tc-icon)::after{
+  content:""; position:absolute; left:26px; bottom:var(--fluff-b, -5px);
+  width:var(--fluff-w, 35px); height:8px; transform:translateX(-50%);
+  border-radius:50%; pointer-events:none;
+  background:radial-gradient(ellipse at center, rgba(23,43,66,.36) 0%, rgba(23,43,66,.17) 45%, rgba(23,43,66,0) 70%);
+  filter:blur(1px); }
+.tc-head:has(> img[src$="icon-origin.png"])::after{ --fluff-w:33px; --fluff-b:4px; }
+.tc-head:has(> img[src$="icon-showdown.png"])::after{ --fluff-b:-5px; }
+.tc-head:has(> img[src$="icon-impostor.png"])::after{ --fluff-b:-6px; }
+[data-theme="dark"] .game-tile .tile-visual:has(> img.tile-icon)::after,
+[data-theme="dark"] .tc-head:has(> img.tc-icon)::after{
+  background:radial-gradient(ellipse at center, rgba(0,0,0,.55) 0%, rgba(0,0,0,.26) 45%, rgba(0,0,0,0) 70%); }
 /* ── Impostor (v2.11.0) ──
    The round's public furniture: the word grid, the private card,
    the clue ledger, the vote buttons. Appended only — the shell
