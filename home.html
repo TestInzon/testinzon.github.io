@@ -88,7 +88,7 @@
      height is locked (188px / 156px small) and the img carries its
      dimensions + aspect-ratio, so the space is reserved before the
      logo loads and nothing shifts. -->
-<div class="logo-band with-word"><img src="assets/logo-full.png" alt="13 Pages — Alpha and Omega over an open book" width="1323" height="983"><span class="logo-band-word">Home</span></div>
+<div class="logo-band with-word"><img src="assets/logo-full.png" alt="13 Pages — Alpha and Omega over an open book" width="1152" height="928"><span class="logo-band-word">Home</span></div>
 <p class="home-tagline">Your profile, friends, and every part of your 13PP in one place.</p>
 
 <p class="note" id="homeLoading" style="text-align:center;">Loading your homepage…</p>
@@ -99,13 +99,13 @@
     <div class="game-tiles">
       <a class="game-tile" href="origin.html">
         <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-origin.jpg" alt=""></div>
-        <div class="tile-title">13 Pages Origin</div>
+        <div class="tile-title">Origin</div>
         <div class="tile-sub">The main part of the Project: read Revelation and hide the words as you learn them.</div>
-        <div class="tile-cta"><span>📖 Open 13 Pages Origin</span></div>
+        <div class="tile-cta"><span>📖 Open Origin</span></div>
       </a>
       <a class="game-tile" href="showdown.html">
         <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-showdown.jpg" alt=""></div>
-        <div class="tile-title">13 Pages Showdown</div>
+        <div class="tile-title">Showdown</div>
         <div class="tile-sub">Recite verses from memory — solo or in multiplayer matches with friends, up to 10 players.</div>
         <div class="tile-cta"><span>🎮 Play</span></div>
       </a>
@@ -266,6 +266,9 @@ function renderProfile(){
     // v2.9.0: the owner always sees their own achievements,
     // whatever the public-visibility switch says.
     $("profileAchievements").innerHTML = RRG.achievementsHTML(RRG.achievements);
+    // v2.12.0: collapse each achievements group to two rows,
+    // with a Show more button only where a group overflows.
+    if (RRG.enhanceAchievements) RRG.enhanceAchievements($("profileAchievements"));
   } else {
     $("profileCounters").innerHTML = "📖 " + guestVersesCount() + " verses memorised <span class=\"note\">(this session only)</span>";
     $("profileCodeWrap").classList.add("hidden");
@@ -374,6 +377,8 @@ function renderFriendProfileCard(){
     { trackers: info.trackers, online: online }
   ) + achHTML + '<button type="button" class="ob-textbtn" id="friendProfileClose">Close</button>';
   box.classList.remove("hidden");
+  // v2.12.0: same two-row achievements collapse as the profile.
+  if (RRG.enhanceAchievements) RRG.enhanceAchievements(box);
   $("friendProfileClose").addEventListener("click", function(){
     home.viewingUid = "";
     renderFriendProfileCard();
@@ -445,13 +450,79 @@ function handleHomeHash(){
   if (home.hashHandled) return;
   home.hashHandled = true;
   if (window.location.hash === "#friends"){
-    const panel = $("friendsPanel");
-    if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToFriendsPanel();
   } else if (window.location.hash === "#edit"){
     openEditor();
     try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch(e){}
   }
 }
+// ── Friends routing (v2.12.0 — the owner, 18 Dec 2026: "sometimes when
+// clicking 'Friends' in the popup it doesn't send me to the Friends
+// section immediately") ──
+// Three holes let that tap go nowhere, or go late:
+// (1) Already ON Home, the Friends item changes only the hash. No
+//     load happens, renderAll never re-runs, and there is no element
+//     with id "friends" for the browser's own fragment jump (the
+//     panel is friendsPanel) — the only hashchange listener, in
+//     app-common.js, just repaints the sidebar highlight. The popup
+//     closed, the item lit, and the page never moved.
+// (2) A second tap while the hash is ALREADY #friends changes
+//     nothing at all — no navigation, no hashchange — so no event
+//     exists to answer it. The tap itself is hooked below.
+// (3) Arriving from another page, the scroll waited for Firebase:
+//     handleHomeHash is called only from renderAll, and #homeMain
+//     (the panel's container) stays hidden until renderAll runs —
+//     after auth resolves and, for signed-in players, after the
+//     account record loads. On a prerendered copy the wait was
+//     longer still (the boot itself is deferred to activation).
+//     Whether the tap "worked" raced the network — hence
+//     "sometimes".
+function scrollToFriendsPanel(){
+  const panel = $("friendsPanel");
+  if (!panel) return;
+  // While #homeMain is still hidden the panel has no box to scroll
+  // to. That case is owned by the reveal path: handleHomeHash runs
+  // from renderAll the moment the page is revealed, with the hash
+  // still reading #friends.
+  if ($("homeMain").classList.contains("hidden")) return;
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+// The shown-page arrival route: a player with a cached identity
+// (the pre-paint rrg-booted mark — account cache or a guest profile)
+// does not need the network to know where they land. When the page
+// is SHOWN with #friends — a normal load, or a prerendered copy's
+// activation (pageshow fires for both, prerenderingchange at
+// activation; NEITHER fires while a prerender is still in the
+// background, and the document.prerendering guard below is the
+// belt to those braces) — reveal from the cache and put the panel
+// at the top in the same beat, before Firebase answers. Instant,
+// not smooth: the first visible frame is already at Friends,
+// which is the opposite of a snap. renderAll's handleHomeHash
+// later re-affirms the same spot against live data, and
+// guardRoute still runs there as before. A cold first visit (no
+// cache) keeps the old behaviour — there is no identity to reveal
+// yet, and the page may still bounce to sign-in.
+function routeFriendsOnShow(){
+  if (document.prerendering) return;
+  if (window.location.hash !== "#friends") return;
+  if (!document.documentElement.classList.contains("rrg-booted")) return;
+  revealHome();
+  const panel = $("friendsPanel");
+  if (panel) panel.scrollIntoView({ behavior: "auto", block: "start" });
+}
+window.addEventListener("pageshow", routeFriendsOnShow);
+document.addEventListener("prerenderingchange", routeFriendsOnShow);
+// The on-Home taps (holes 1 and 2 above): a hash change to #friends
+// re-routes, and a tap on the Friends link itself re-routes even
+// when the hash was already #friends and nothing else would fire.
+window.addEventListener("hashchange", function(){
+  if (window.location.hash === "#friends") scrollToFriendsPanel();
+});
+document.addEventListener("click", function(ev){
+  const t = ev.target;
+  if (!t || !t.closest) return;
+  if (t.closest('a[href="home.html#friends"]')) scrollToFriendsPanel();
+});
 function renderAll(){
   if (!guardRoute()) return;
   home.bootMode = false;

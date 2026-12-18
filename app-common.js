@@ -841,29 +841,91 @@ RRG.achievementsVisibleFor = achievementsVisibleFor;
 // pull to collect them all. Callers decide visibility (the owner
 // always sees their own; friends see it only when the owner
 // allows — achievementsVisibleFor).
+// v2.12.0 (the owner, reviewing on his phone, 18 Dec 2026): the
+// entries are TILES in a responsive grid now (more than one per
+// row, uniform height), and each program group collapses to
+// exactly TWO rows behind a "Show more" button — the button is
+// revealed by RRG.enhanceAchievements only when the group
+// actually overflows two rows at the current width.
 function achievementsHTML(earned){
   const got = earned || {};
   let html = '<div class="ach-section"><div class="ach-title">🏅 Achievements</div>';
   ["showdown", "origin"].forEach(function(program){
     const defs = ACHIEVEMENT_DEFS.filter(function(d){ return d.program === program; });
-    html += '<div class="ach-group">' + (program === "showdown" ? "🎮 Showdown" : "📖 Origin") + "</div>";
+    const programLabel = program === "showdown" ? "🎮 Showdown" : "📖 Origin";
+    html += '<div class="ach-group">' + programLabel + "</div>";
+    html += '<div class="ach-collapsible"><div class="ach-clip"><div class="ach-grid">';
     defs.forEach(function(def){
       const rec = got[def.id];
       const label = escapeHTML(def.name) + (def.detail ? ' <span class="ach-detail">' + escapeHTML(def.detail) + "</span>" : "");
       if (rec){
         const when = typeof rec.ts === "number" && rec.ts > 0
           ? new Date(rec.ts).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }) : "";
-        html += '<div class="ach-item"><span class="ach-emoji">' + def.emoji + '</span><span class="ach-main">' + label +
-          '<span class="ach-meta">' + (when ? when + " · " : "") + (program === "showdown" ? "🎮 Showdown" : "📖 Origin") + "</span></span></div>";
+        html += '<div class="ach-tile"><span class="ach-emoji">' + def.emoji + '</span><span class="ach-name">' + label + "</span>" +
+          '<span class="ach-meta">' + (when ? when + " · " : "") + programLabel + "</span></div>";
       } else {
-        html += '<div class="ach-item locked"><span class="ach-emoji">' + def.emoji + '</span><span class="ach-main">' + label +
-          '<span class="ach-meta">Not yet</span></span></div>';
+        html += '<div class="ach-tile locked"><span class="ach-emoji">' + def.emoji + '</span><span class="ach-name">' + label + "</span>" +
+          '<span class="ach-meta">Not yet</span></div>';
       }
     });
+    html += "</div></div>" +
+      '<button type="button" class="ach-more" aria-expanded="false">Show more</button></div>';
   });
   return html + "</div>";
 }
 RRG.achievementsHTML = achievementsHTML;
+// v2.12.0: measure each rendered achievements group once it is
+// on screen. A group whose grid fits inside two rows loses the
+// cap and never shows its button (the .ach-fits / .ach-ready
+// classes in app.css carry the visuals); a taller group keeps
+// the cap and gains the button. Measurement waits a frame so a
+// section rendered during boot is measured once revealed, and a
+// group that cannot be measured yet (still hidden) is simply
+// left for the next pass — resize re-runs the whole document.
+// A group the player has already expanded is left alone.
+RRG.enhanceAchievements = function(scope){
+  const root = scope || document;
+  const run = function(){
+    if (!root.querySelectorAll) return;
+    root.querySelectorAll(".ach-collapsible").forEach(function(col){
+      if (col.classList.contains("ach-open")) return;
+      const grid = col.querySelector(".ach-grid");
+      const tile = grid ? grid.querySelector(".ach-tile") : null;
+      if (!grid || !tile || !grid.offsetHeight || !tile.offsetHeight) return;
+      const gap = parseFloat(window.getComputedStyle(grid).rowGap) || 8;
+      const twoRows = tile.offsetHeight * 2 + gap;
+      const fits = grid.offsetHeight <= twoRows + 1;
+      col.classList.toggle("ach-fits", fits);
+      col.classList.toggle("ach-ready", !fits);
+    });
+  };
+  if (window.requestAnimationFrame) window.requestAnimationFrame(run);
+  else run();
+};
+// The Show more / Show less toggle + a resize re-measure, wired
+// once however often sections re-render (delegated, like the
+// game-card wiring below).
+let rrgAchWired = false;
+function rrgWireAchievements(){
+  if (rrgAchWired) return;
+  rrgAchWired = true;
+  document.addEventListener("click", function(ev){
+    const t = ev.target;
+    const btn = t && t.closest ? t.closest(".ach-more") : null;
+    if (!btn) return;
+    const col = btn.closest(".ach-collapsible");
+    if (!col) return;
+    const open = col.classList.toggle("ach-open");
+    btn.textContent = open ? "Show less" : "Show more";
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  let achResizeTimer = null;
+  window.addEventListener("resize", function(){
+    if (achResizeTimer) clearTimeout(achResizeTimer);
+    achResizeTimer = setTimeout(function(){ achResizeTimer = null; RRG.enhanceAchievements(document); }, 150);
+  });
+}
+rrgWireAchievements();
 // Bank an achievement: the first earning writes
 // { ts: server time, program } and shows the unlock toast; a
 // repeat earning writes nothing and shows nothing. Signed-in
@@ -2074,8 +2136,8 @@ function renderShell(){
           item("home.html", "🏠", "Home", "home") +
           item("home.html#friends", "👥", "Friends", "friends") +
           item("messages.html", "💬", "Messages", "messages") +
-          item(READ_URL, "📖", "13 Pages Origin", "read") +
-          item("showdown.html", "🎮", "13 Pages Showdown", "game") +
+          item(READ_URL, "📖", "Origin", "read") +
+          item("showdown.html", "🎮", "Showdown", "game") +
           item("settings.html", "⚙️", "Settings", "settings") +
         "</nav>" +
       "</aside>";
@@ -2619,14 +2681,14 @@ function initProjectBackground(){
 // links anywhere.
 const GAME_CARDS = {
   origin: {
-    title: "13 Pages Origin",
+    title: "Origin",
     url: "origin.html",
     cover: "assets/covers/cover-origin-jojo.jpg",
     icon: "assets/icons/icon-origin.jpg",
     desc: "Read the words of Revelation, hide them, and let them rise back to you."
   },
   showdown: {
-    title: "13 Pages Showdown",
+    title: "Showdown",
     url: "showdown.html",
     cover: "assets/covers/cover-showdown-jojo.jpg",
     icon: "assets/icons/icon-showdown.jpg",
@@ -2683,6 +2745,13 @@ RRG.openGameCard = function(key){
   // in-development note takes its place, never a dead button.
   el.querySelector("#tcPlay").hidden = !def.url;
   el.querySelector("#tcSoon").hidden = !!def.url;
+  // v2.12.0 (the owner, 18 Dec 2026): lock the page scroll while the
+  // card is open, so the page's own scrollbar never shows beside
+  // the popup. html already reserves its gutter
+  // (scrollbar-gutter: stable in app.css), so hiding the
+  // scrollbar cannot shift anything — no snapping.
+  document.documentElement.classList.add("tc-open");
+  if (document.body) document.body.classList.add("tc-open");
   el.hidden = false;
   void el.offsetWidth; // let the fade start from the hidden state
   el.classList.add("show");
@@ -2695,7 +2764,12 @@ RRG.closeGameCard = function(){
   if (!el || el.hidden) return;
   el.classList.remove("show");
   if (rrgGameCardTimer) clearTimeout(rrgGameCardTimer);
-  rrgGameCardTimer = setTimeout(function(){ el.hidden = true; rrgGameCardTimer = null; }, 200);
+  rrgGameCardTimer = setTimeout(function(){
+    el.hidden = true; rrgGameCardTimer = null;
+    // v2.12.0: release the scroll lock with the card.
+    document.documentElement.classList.remove("tc-open");
+    if (document.body) document.body.classList.remove("tc-open");
+  }, 200);
 };
 // Which game a link points at: an explicit data-game wins;
 // otherwise the two game pages by their exact relative href (the
