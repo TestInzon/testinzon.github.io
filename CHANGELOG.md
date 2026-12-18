@@ -14,7 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.12.10] — 2026-12-18 AEDT — Game icons: the owner's new renders
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (prep only — deployment follows separately)
+
+- ✨ **All three game icons replaced with the owner's own new renders** (supplied by the owner on the night of 18 Dec 2026, cut out locally with edge-flood background removal and verified on panel, dark and checkerboard composites): **Origin** is a brand-new open book — bright light in the centre of the pages and **no rays** above it, so nothing semi-transparent complicates the cutout; **Showdown** is a brand-new crossed trumpet and sword with **every interior gap transparent** — inside the trumpet's loop and between the weapons alike, nothing filled in behind the metal; **Impostor** changes artwork entirely — a **wolf in sheep's clothing** (Mt 7:15) with amber eyes and a clawed paw over the wool, replacing the wolf mask. The presentation is unchanged from v2.12.8/v2.12.9: the same CSS `filter: drop-shadow(…)` traces each new alpha silhouette so the icons still hover over the cards, and the file names and paths are unchanged (`assets/icons/icon-*.png`, 800×800 downscaled with Lanczos from the owner's 1536×1536 / 1254×1254 / 1279×1279 cutout masters), so no reference or CSS changed. Post-resize visual check: alpha intact on all three, no fringe on dark, Impostor's wool edges clean. Tile sizing checked: the tiles render the square canvas at 96px height with proportional width and no clipping anywhere, so the wider-than-tall Origin book and the bust-shaped Impostor both display whole.
+- 📌 **Backups:** the outgoing v2.12.9 trial cutouts (800×800, exactly as deployed) are saved at `~/workspace/characters/icons-chatgpt/deployed-800-v2129/`; the squircle-fade set remains the other backup (masters in `~/workspace/characters/icons-squircle/`, deployed-size copies in its `deployed-800/`). Reverting to either set is a single small deployment of three PNGs plus a changelog entry, on the owner's word.
+- ✅ **Tests:** check-v2600 **77/77**, check-v2700 **78/78**, check-v2800 **174/174**, check-v2900 **66/66**, check-v2100 **58/58**, check-v2110 **71/71**, check-v2120 **73/73**, rendered-geometry gate **PASSED — 26/26** with 0 page errors. No pin moved — the icon paths are unchanged, only the image content inside them.
+
+📂 **Files:** `assets/icons/icon-origin.png`, `assets/icons/icon-showdown.png`, `assets/icons/icon-impostor.png`, `CHANGELOG.md`.
+
 ## ✨ [2.12.9] — 2026-12-18 AEDT — Game icons: ChatGPT cutouts on trial
+
+**Status: 🚀 DEPLOYED + VERIFIED LIVE** — 18 Dec 2026 ~10:46 PM AEDT (commits c3b13a4 + 1d8dbc6; Pages run #42 success; live check: all three Games tiles show the pure cutout silhouettes floating over the cards — book with rays, weapons with no glow behind them, wolf mask — and the Origin title card's header icon is the cutout book)
 
 **Status: 🔨 BUILT, NOT YET DEPLOYED** (prep only — deployment follows separately)
 
