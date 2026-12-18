@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📖 [2.12.3] — 2026-12-18 AEDT — Origin icon: open book with light
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (follows v2.12.2 in the same review round).
+
+- 🎨 **Origin's icon refined to an open book with light coming out of it** (Paul, 18 Dec 2026, minutes after the closed Bible: *"Maybe an open book though with a light coming out of it"*): brushed-silver pages fanning open over a deep blue cover, with bright, bright golden light pouring out of the whole middle of the pages (Paul's refinement, same round: the light spreads across the entire centre spread, the brightest element in the image) — metallic to match the hero logo and the other two icons; no figure, no star, no lettering. The closed-Bible version from v2.12.2 is kept in the artwork folder as an alternate. Same filename (`assets/icons/icon-origin.jpg`), watermark-cropped as standard.
+
+📂 **Files:** `assets/icons/icon-origin.jpg`, `CHANGELOG.md`.
+
 ## 📖 [2.12.2] — 2026-12-18 AEDT — Origin icon: a Bible
 
 **Status: 🔨 BUILT, NOT YET DEPLOYED** (follows v2.12.1 in the same review round).
