@@ -203,15 +203,19 @@ button { letter-spacing: .01em; }
    Muse blue accent (--gold — the accent the Project wordmark uses),
    Lexend, letterspaced. The band height is locked and includes the
    word's line, and the img carries its aspect-ratio, so the space
-   is reserved before anything loads — nothing shifts. */
-.logo-band{ height:188px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+   is reserved before anything loads — nothing shifts.
+   v2.12.1 (the owner, 18 Dec 2026): hero logo bigger — img 132px →
+   160px (102px → 124px small), band height grown by the same
+   delta (188px → 216px; small 156px → 178px), mirroring app.css
+   exactly. The topbar/pill logo is untouched. */
+.logo-band{ height:216px; display:flex; flex-direction:column; align-items:center; justify-content:center;
   margin:14px 0 6px; }
-.logo-band img{ height:132px; width:auto; aspect-ratio:1152 / 928; animation:bandfade .45s ease both; }
+.logo-band img{ height:160px; width:auto; aspect-ratio:1152 / 928; animation:bandfade .45s ease both; }
 .logo-band-word{ display:block; margin-top:4px; font-size:1.08rem; font-weight:600;
   letter-spacing:0.42em; text-indent:0.42em; color:var(--gold); line-height:1.3;
   animation:bandfade .45s ease both; }
 @keyframes bandfade{ from{ opacity:0; } to{ opacity:1; } }
-@media (max-width:640px){ .logo-band{ height:156px; } .logo-band img{ height:102px; } .logo-band-word{ font-size:0.98rem; } }
+@media (max-width:640px){ .logo-band{ height:178px; } .logo-band img{ height:124px; } .logo-band-word{ font-size:0.98rem; } }
 
 /* ── HEADER ──
    v2.8.4: the page's own banner header is gone — the only top bar on
