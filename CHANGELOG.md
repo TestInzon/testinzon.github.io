@@ -14,9 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.12.8] — 2026-12-18 AEDT — Game icons: squircle-fade overlays
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (prep only — deployment follows separately)
+
+- ✨ **The three game icons lose their square tiles and hover over the cards** (the owner, 18 Dec 2026: the tiled icons *"look a bit aggressive over the rest of the theme"* and everything should *"blend together well"*): Origin's open book, Showdown's crossed trumpet and sword and Impostor's wolf mask keep their metallic artwork exactly as it was, but the blue-grey background is now masked inside a soft **squircle** whose edges fade smoothly into the card, with a gentle drop shadow following the icon's silhouette so each one floats over the surface. The owner was shown both a circle fade and a squircle fade and **chose the squircle** (18 Dec 2026: *"Ship the squircle-fade icons on Test"*) — it matches the cards' own rounded-rectangle shape, where the circle cropped more of each symbol. The shadow is a CSS `filter: drop-shadow(…)` on the icon image, so it traces the transparent silhouette rather than a box; the old `border-radius` clipping on the tile icon is gone (it would have cut the fade), and the title card's small header icon gets the same treatment (its `object-fit: cover` crop and rounding removed). Title cards still show the cover art — covers are untouched.
+- 🔧 **Icon files changed from JPG to transparent PNG, all references updated:** `assets/icons/icon-origin.png`, `icon-showdown.png`, `icon-impostor.png` (800×800, downscaled from the 1323×1323 masters — still 4× the largest display size, fade verified smooth after the resize). References updated in `app-common.js` (the GAME_CARDS registry, which also feeds the title card) and `home.html` (the three Games tiles). **The old JPGs are removed** from the repo.
+- ✅ **Tests:** check-v2600 **77/77**, check-v2700 **78/78**, check-v2800 **174/174**, check-v2900 **66/66**, check-v2100 **58/58** (its icon-path pins moved .jpg → .png — registry paths, the three Home tile `<img>` pins and the §5 art-file list; no other pin moved), check-v2110 **71/71**, check-v2120 **73/73**, rendered-geometry gate **26/26** with 0 page errors — the shell is untouched, so the pill and chip measure exactly as before (chip 149.34×40).
+
+📂 **Files:** `assets/icons/icon-origin.png` (new), `assets/icons/icon-showdown.png` (new), `assets/icons/icon-impostor.png` (new), `assets/icons/icon-origin.jpg` (deleted), `assets/icons/icon-showdown.jpg` (deleted), `assets/icons/icon-impostor.jpg` (deleted), `app-common.js`, `home.html`, `app.css`, `CHANGELOG.md`.
+
 ## 🎨 [2.12.7] — 2026-12-18 AEDT — Logo refined: the owner's re-render at the original canvas
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED**
+**Status: 🚀 DEPLOYED + VERIFIED LIVE on Test — 18 Dec 2026** (commits b8ae742 + f7c5f72; the refined logo verified undistorted in the live hero band, the new symbol in the topbar pill, favicon-512 and the direct logo file confirmed as the refined artwork)
 
 - 🎨 **the owner's refined re-render of the new logo installed** (the owner, 18 Dec 2026: *"updates to favicon and icon"*): the same ChatGPT design as v2.12.6 — vivid royal-blue A/Ω and book, bright brushed-silver figure and wordmark — with a smoother finish, supplied back at the **original 1152×928 canvas**. The hero logo and the symbol are swapped in and the favicon set is regenerated from the new symbol; the artwork's **G is native and solid**. The owner's renders came with transparency already, cleaned locally, artwork untouched.
 - 📐 **Canvas back to the original size, exact aspect kept:** the `aspect-ratio` pin returns to `1152 / 928` in `app.css` and Origin's inline copy (was `1397 / 1126` for one release), and the five hero `<img>` placements (index, Home, Showdown, Origin, Impostor) carry `width="1152" height="928"` again — no reference to the 1397×1126 canvas remains.
