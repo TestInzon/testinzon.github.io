@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📖 [2.12.2] — 2026-12-18 AEDT — Origin icon: a Bible
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (follows v2.12.1 in the same review round).
+
+- 🎨 **Origin's icon is now a Bible** (Paul, 18 Dec 2026: *"Redo that Origin icon let's just do a bible"* — replacing the opening-scroll icon from earlier the same day): a closed Bible in brushed metallic silver with deep blue edging, an embossed cross on the cover, page edges and a blue ribbon bookmark, generated in Grok to match the hero logo and the other two metallic icons; no lettering, and it does not copy the Project logo. Same filename (`assets/icons/icon-origin.jpg`), watermark-cropped as standard.
+
+📂 **Files:** `assets/icons/icon-origin.jpg`, `CHANGELOG.md`.
+
 ## 🖼️ [2.12.1] — 2026-12-18 AEDT — Bigger hero logo
 
 **Status: 🔨 BUILT, NOT YET DEPLOYED** (built 18 Dec 2026 AEDT; local build only — the parent deploys it). Paul's request, 18 Dec 2026 (~1:35 PM AEDT): *"Should we make the hero logo show a bit bigger on the pages (not the pills)"* — the hero band logo grows; the topbar/pill logo is explicitly out of scope and untouched.
