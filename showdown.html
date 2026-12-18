@@ -3207,14 +3207,34 @@ $("mpInviteBtn").addEventListener("click", mpCopyInvite);
 // ── v2.0.0 wiring: friends add buttons, chat, music, round chrome ──
 function rrgAddFriendClick(ev){
   const target = ev.target;
-  const btn = target && target.closest ? target.closest("[data-addfriend]") : null;
+  if (!target || !target.closest) return;
+  // v2.14.0: the inline Accept / Decline on a "📩 Requested you"
+  // lobby row (rrgAddButtonHTML renders them with the uid).
+  const acceptBtn = target.closest("[data-reqaccept]");
+  if (acceptBtn){
+    acceptBtn.disabled = true;
+    RRG.acceptFriendRequest(acceptBtn.getAttribute("data-reqaccept")).then(function(result){
+      mpSetGameStatus(result.msg);
+      if (mpState.room) mpRenderRoom(mpState.room);
+    });
+    return;
+  }
+  const declineBtn = target.closest("[data-reqdecline]");
+  if (declineBtn){
+    declineBtn.disabled = true;
+    RRG.declineFriendRequest(declineBtn.getAttribute("data-reqdecline")).then(function(){
+      if (mpState.room) mpRenderRoom(mpState.room);
+    });
+    return;
+  }
+  const btn = target.closest("[data-addfriend]");
   if (!btn || btn.disabled) return;
   const code = btn.getAttribute("data-addfriend");
   btn.disabled = true;
-  btn.textContent = "Adding…";
-  RRG.addFriendByCode(code).then(function(result){
+  btn.textContent = "Sending…";
+  RRG.sendFriendRequest(code).then(function(result){
     mpSetGameStatus(result.msg);
-    btn.textContent = result.ok ? "✓ Friends" : "Couldn't add";
+    btn.textContent = result.ok ? "✓ Request sent" : "Couldn't send";
     if (mpState.room) mpRenderRoom(mpState.room);
   });
 }

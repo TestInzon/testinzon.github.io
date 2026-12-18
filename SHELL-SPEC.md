@@ -89,6 +89,17 @@ underneath never stops, so re-enabling shows the true total at
 once. The owner also ruled the Messages LINK and the badge both belong
 in Origin's drawer — see Known differences, item 5.
 
+**Friend-request badge (v2.14.0):** the Friends item additionally
+carries `span.sb-badge#sbFriendBadge` — the count of INCOMING friend
+requests (from the `users/<uid>/friendRequests/in` listener in
+`app-common.js`; Origin's drawer mirrors it with its own listener on
+the same node). Same pill, same rules as the Messages badge: hidden
+at zero, capped display "99+", fixed size so a count arriving never
+changes the item's box. Outgoing requests never badge (not
+actionable), and there is NO visibility setting in v1 — this badge
+is always on. Both copies change together, like every shell
+element.
+
 ## Exact CSS values — shared property set
 
 Resolved values (variables resolved; light / dark). Dark is
@@ -312,7 +323,7 @@ next time?"):
 
 - **Nav list (both popups):** exactly six items, in this order, with
   these hrefs — 🏠 Home → `home.html` · 👥 Friends →
-  `home.html#friends` · 💬 Messages → `messages.html` (carrying
+  `home.html#friends` (carrying `span.sb-badge#sbFriendBadge`) · 💬 Messages → `messages.html` (carrying
   `span.sb-badge#sbMsgBadge`) · 📖 Origin → `origin.html` ·
   🎮 Showdown → `showdown.html` · ⚙️ Settings → `settings.html`.
   Each item is `span.sb-icon` + `span.sb-label`.

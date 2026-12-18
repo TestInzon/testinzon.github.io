@@ -1714,7 +1714,7 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px r
 <aside class="sidebar" id="projSidebar" aria-label="13 Pages Project">
   <nav class="sb-nav">
     <a class="sb-item" href="home.html"><span class="sb-icon">🏠</span><span class="sb-label">Home</span></a>
-    <a class="sb-item" href="home.html#friends"><span class="sb-icon">👥</span><span class="sb-label">Friends</span></a>
+    <a class="sb-item" href="home.html#friends"><span class="sb-icon">👥</span><span class="sb-label">Friends</span><span class="sb-badge" id="sbFriendBadge" hidden>0</span></a>
     <a class="sb-item" href="messages.html"><span class="sb-icon">💬</span><span class="sb-label">Messages</span><span class="sb-badge" id="sbMsgBadge" hidden>0</span></a>
     <a class="sb-item active" href="origin.html" aria-current="page"><span class="sb-icon">📖</span><span class="sb-label">Origin</span></a>
     <a class="sb-item" href="showdown.html"><span class="sb-icon">🎮</span><span class="sb-label">Showdown</span></a>
@@ -4541,6 +4541,8 @@ init();
       };
       msgBadgeRef.on("value", msgBadgeCb, function(){});
     } catch(e){}
+    // v2.14.0: the friend-request badge shares this lifecycle.
+    friendReqAttach();
   }
   function dmDetach(){
     if (dmIndexRef && dmIndexCb) { try { dmIndexRef.off("value", dmIndexCb); } catch(e){} }
@@ -4551,6 +4553,42 @@ init();
     });
     dmRefs = {}; dmMetas = {}; dmTotal = 0;
     renderDmBadge();
+    friendReqDetach();
+  }
+
+  /* ── Friend-request badge (v2.14.0) ──
+     The drawer's Friends item carries span.sb-badge#sbFriendBadge —
+     the incoming friend-request count, the hub's rrgRenderFriendBadge
+     mirrored (hub v2.14.0): a live listener on the signed-in player's
+     OWN users/<uid>/friendRequests/in (owner-read, like the prefs
+     node above), count = number of keys, hidden at zero, "99+"
+     capped. No visibility setting in v1 — unlike the Messages
+     badge this one is always on. It attaches and detaches with the
+     DM badge beside it, so the two badges share one lifecycle. */
+  var friendReqRef = null, friendReqCb = null, friendReqTotal = 0;
+  function renderFriendBadge(){
+    var badge = document.getElementById("sbFriendBadge");
+    if (!badge) return;
+    badge.textContent = friendReqTotal > 99 ? "99+" : String(friendReqTotal);
+    badge.hidden = friendReqTotal <= 0;
+  }
+  function friendReqAttach(){
+    if (!uid || !window.firebase) return;
+    try {
+      var db = tpDB();
+      friendReqRef = db.ref("users/" + uid + "/friendRequests/in");
+      friendReqCb = function(snap){
+        var v = snap.val() || {};
+        friendReqTotal = Object.keys(v).length;
+        renderFriendBadge();
+      };
+      friendReqRef.on("value", friendReqCb, function(){});
+    } catch(e){}
+  }
+  function friendReqDetach(){
+    if (friendReqRef && friendReqCb) { try { friendReqRef.off("value", friendReqCb); } catch(e){} }
+    friendReqRef = null; friendReqCb = null; friendReqTotal = 0;
+    renderFriendBadge();
   }
 
   /* ── Identity chip (project bar) ──
