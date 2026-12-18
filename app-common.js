@@ -411,7 +411,9 @@ function musicTrackById(id){
   for (let i = 0; i < MUSIC_TRACKS.length; i++) if (MUSIC_TRACKS[i].id === id) return MUSIC_TRACKS[i];
   return null;
 }
-function musicPrefEnabled(){ return lsGet("rrgMusicEnabled") !== "0"; }
+// v2.13.2 (the owner): music defaults to OFF — only an explicit "1" (the
+// player turned it on in Settings) enables it. Before, unset meant on.
+function musicPrefEnabled(){ return lsGet("rrgMusicEnabled") === "1"; }
 function musicPrefTrack(){
   const id = lsGet("rrgMusicTrack") || "";
   // A preference saved against an older catalogue (e.g. a v2.0.0 track
@@ -420,7 +422,9 @@ function musicPrefTrack(){
 }
 function musicPrefVolume(){
   const v = parseFloat(lsGet("rrgMusicVol"));
-  return isNaN(v) ? 0.7 : Math.min(1, Math.max(0, v));
+  // v2.13.2 (the owner): the unset fallback is 5% (was 70%). A stored
+  // volume always wins, exactly as the player set it.
+  return isNaN(v) ? 0.05 : Math.min(1, Math.max(0, v));
 }
 function musicPrefMuted(){ return lsGet("rrgMusicMuted") === "1"; }
 function musicPrefDucking(){ return lsGet("rrgDucking") !== "0"; }
