@@ -199,10 +199,18 @@
       <div class="row">
         <div class="field"><label for="friendCodeInput">Friend code</label>
           <input type="text" id="friendCodeInput" maxlength="6" placeholder="ABC234" autocomplete="off" style="text-transform:uppercase; letter-spacing:.12em;"></div>
-        <div class="field"><button id="addFriendBtn">➕ Add friend</button></div>
+        <div class="field"><button id="addFriendBtn">📨 Send friend request</button></div>
       </div>
       <p class="note" id="friendsStatus"></p>
       <div id="friendProfileCard" class="hidden" style="margin-top:10px;"></div>
+      <div id="friendRequestsWrap" class="hidden">
+        <div class="group-label" id="friendRequestsLabel">📩 Friend requests</div>
+        <div id="friendRequestsList"></div>
+      </div>
+      <div id="sentRequestsWrap" class="hidden">
+        <div class="group-label" id="sentRequestsLabel">📤 Sent</div>
+        <div id="sentRequestsList"></div>
+      </div>
       <div id="friendsEmpty" class="empty-state hidden">
         <p>No friends yet — here's your code:</p>
         <p style="margin:6px 0;"><span class="friend-code" id="emptyStateCode">------</span>
@@ -333,13 +341,72 @@ function friendRowHTML(fuid){
   }
   return html + "</div>";
 }
+// ── Friend requests (v2.14.0) ──
+// Two sections above the friends groups, each rendered ONLY when
+// non-empty (the Project's minimalism rule): incoming requests
+// with ✓ Accept / ✖ Decline, then my sent requests with ✖ Cancel.
+// Rows hydrate name/avatar/presence from RRG.friendReqInfo exactly
+// like friend rows; the entry snapshot is the fallback. Decline
+// and cancel are silent on the other side — no status message is
+// ever sent to them; the row simply disappears.
+function friendRequestRowHTML(ruid){
+  const entry = ((RRG.friendRequests || {}).in || {})[ruid] || {};
+  const info = RRG.friendReqInfo[ruid] || {};
+  const name = info.name || entry.name || "Player";
+  const online = !!(info.presence && info.presence.online === true);
+  return '<div class="friend-row">' +
+    avatarPresenceHTML(info, online) +
+    '<div class="friend-main"><b>' + escapeHTML(name) + "</b>" +
+    '<span class="desc-line">' + (entry.ts ? escapeHTML(RRG.timeAgo(entry.ts)) : "") + "</span></div>" +
+    '<button type="button" class="small" data-req-accept="' + ruid + '">✓ Accept</button>' +
+    '<button type="button" class="small" data-req-decline="' + ruid + '">✖ Decline</button></div>';
+}
+function sentRequestRowHTML(ruid){
+  const entry = ((RRG.friendRequests || {}).out || {})[ruid] || {};
+  const info = RRG.friendReqInfo[ruid] || {};
+  const name = info.name || entry.name || "Player";
+  const online = !!(info.presence && info.presence.online === true);
+  return '<div class="friend-row">' +
+    avatarPresenceHTML(info, online) +
+    '<div class="friend-main"><b>' + escapeHTML(name) + "</b>" +
+    '<span class="desc-line">' + (entry.ts ? escapeHTML(RRG.timeAgo(entry.ts)) : "") + "</span></div>" +
+    '<button type="button" class="small" data-req-cancel="' + ruid + '">✖ Cancel</button></div>';
+}
+function renderFriendRequests(){
+  const req = RRG.friendRequests || { in: {}, out: {} };
+  const inIds = Object.keys(req.in || {}).sort(function(a, b){
+    return ((req.in[a] || {}).ts || 0) - ((req.in[b] || {}).ts || 0);
+  });
+  const outIds = Object.keys(req.out || {}).sort(function(a, b){
+    return ((req.out[a] || {}).ts || 0) - ((req.out[b] || {}).ts || 0);
+  });
+  $("friendRequestsWrap").classList.toggle("hidden", inIds.length === 0);
+  $("sentRequestsWrap").classList.toggle("hidden", outIds.length === 0);
+  if (inIds.length){
+    $("friendRequestsLabel").textContent = "📩 Friend requests · " + inIds.length;
+    $("friendRequestsList").innerHTML = inIds.map(friendRequestRowHTML).join("");
+  } else {
+    $("friendRequestsList").innerHTML = "";
+  }
+  if (outIds.length){
+    $("sentRequestsLabel").textContent = "📤 Sent · " + outIds.length;
+    $("sentRequestsList").innerHTML = outIds.map(sentRequestRowHTML).join("");
+  } else {
+    $("sentRequestsList").innerHTML = "";
+  }
+  return inIds.length + outIds.length;
+}
 function renderFriends(){
   const signedIn = !!RRG.user || home.bootMode;
   $("friendsMain").classList.toggle("hidden", !signedIn);
   $("friendsGuestNote").classList.toggle("hidden", signedIn);
   if (!signedIn) return;
   const ids = Object.keys(RRG.friends || {});
-  $("friendsEmpty").classList.toggle("hidden", ids.length > 0);
+  // v2.14.0: the request sections render even with zero friends —
+  // and while any request is pending the panel isn't "empty", so
+  // the no-friends empty state steps aside for them.
+  const reqCount = renderFriendRequests();
+  $("friendsEmpty").classList.toggle("hidden", ids.length > 0 || reqCount > 0);
   $("friendsGroups").classList.toggle("hidden", ids.length === 0);
   if (!ids.length){
     $("emptyStateCode").textContent = (RRG.profile && RRG.profile.friendCode) || "------";
@@ -698,13 +765,37 @@ $("guestLeaveBtn").addEventListener("click", function(){
   rrgGo("index.html");
 });
 $("addFriendBtn").addEventListener("click", async function(){
-  const result = await RRG.addFriendByCode($("friendCodeInput").value);
+  const result = await RRG.sendFriendRequest($("friendCodeInput").value);
   setFriendsStatus(result.msg);
   if (result.ok) $("friendCodeInput").value = "";
 });
 $("friendsPanel").addEventListener("click", function(ev){
   const target = ev.target;
   if (!target || !target.closest) return;
+  // v2.14.0: friend-request rows — accept announces itself (the
+  // 🎉 status), decline and cancel stay silent on the other side
+  // by design; the rows re-render from the listener either way.
+  const acceptBtn = target.closest("[data-req-accept]");
+  if (acceptBtn){
+    RRG.acceptFriendRequest(acceptBtn.getAttribute("data-req-accept")).then(function(result){
+      if (result.msg) setFriendsStatus(result.msg);
+      renderFriends();
+    });
+    return;
+  }
+  const declineBtn = target.closest("[data-req-decline]");
+  if (declineBtn){
+    RRG.declineFriendRequest(declineBtn.getAttribute("data-req-decline")).then(function(){ renderFriends(); });
+    return;
+  }
+  const cancelBtn = target.closest("[data-req-cancel]");
+  if (cancelBtn){
+    RRG.cancelFriendRequest(cancelBtn.getAttribute("data-req-cancel")).then(function(result){
+      if (result.msg) setFriendsStatus(result.msg);
+      renderFriends();
+    });
+    return;
+  }
   const confirmBtn = target.closest("[data-remove-confirm]");
   if (confirmBtn){
     const fuid = confirmBtn.getAttribute("data-remove-confirm");

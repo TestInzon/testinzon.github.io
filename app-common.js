@@ -552,9 +552,13 @@ const RRG = {
   achievements: null, _achPending: {}, _toastTimer: null,
   saveError: "",
   friends: {}, friendInfo: {}, invites: {},
+  // v2.14.0: friend requests (see the friend-request block below).
+  // { in: {uid: {name, code, ts}}, out: {uid: {name, code, ts}} } —
+  // a request exists = pending; there is no status field.
+  friendRequests: { in: {}, out: {} }, friendReqInfo: {},
   dmUnreadTotal: 0,
   _auth: null, _db: null, _started: false,
-  _cbs: [], _listeners: [], _friendRefs: {}, _presenceRef: null,
+  _cbs: [], _listeners: [], _friendRefs: {}, _reqRefs: {}, _presenceRef: null,
   _dmRefs: {}, _dmMetas: {}
 };
 function rrgEmit(){
@@ -658,6 +662,13 @@ function rrgDetachUserListeners(){
     try { refs.achievementsRef.off("value", refs.achievementsCb); } catch(e){}
   });
   RRG._friendRefs = {};
+  // v2.14.0: the request-counterparty hydration listeners go too.
+  Object.keys(RRG._reqRefs).forEach(function(ruid){
+    const refs = RRG._reqRefs[ruid];
+    try { refs.profileRef.off("value", refs.profileCb); } catch(e){}
+    try { refs.presenceRef.off("value", refs.presenceCb); } catch(e){}
+  });
+  RRG._reqRefs = {};
   rrgDmDetach();
 }
 function rrgSyncFriendListeners(){
@@ -723,6 +734,48 @@ function rrgSyncFriendListeners(){
     achievementsRef.on("value", achievementsCb, function(){});
   });
 }
+// v2.14.0: the same hydration for friend-request counterparties, so
+// request rows render with live names / avatars / presence exactly
+// like friend rows (the {name, code, ts} snapshot on the entry is the
+// fallback). Profile + presence only — a pending request unlocks
+// nothing else (no trackers, no achievements, no DMs).
+function rrgSyncRequestListeners(){
+  const db = RRG._db;
+  if (!db) return;
+  const wanted = {};
+  Object.keys((RRG.friendRequests && RRG.friendRequests.in) || {}).forEach(function(ruid){ wanted[ruid] = true; });
+  Object.keys((RRG.friendRequests && RRG.friendRequests.out) || {}).forEach(function(ruid){ wanted[ruid] = true; });
+  Object.keys(RRG._reqRefs).forEach(function(ruid){
+    if (!wanted[ruid]){
+      const refs = RRG._reqRefs[ruid];
+      try { refs.profileRef.off("value", refs.profileCb); } catch(e){}
+      try { refs.presenceRef.off("value", refs.presenceCb); } catch(e){}
+      delete RRG._reqRefs[ruid];
+      delete RRG.friendReqInfo[ruid];
+    }
+  });
+  Object.keys(wanted).forEach(function(ruid){
+    if (RRG._reqRefs[ruid]) return;
+    RRG.friendReqInfo[ruid] = RRG.friendReqInfo[ruid] || {};
+    const profileRef = db.ref("users/" + ruid + "/profile");
+    const presenceRef = db.ref("presence/" + ruid);
+    const profileCb = function(snapshot){
+      const value = snapshot.val() || {};
+      const info = RRG.friendReqInfo[ruid] || (RRG.friendReqInfo[ruid] = {});
+      info.name = value.username || value.displayName || info.name || "Player";
+      if (value.avatarId) info.avatarId = value.avatarId;
+      rrgEmit();
+    };
+    const presenceCb = function(snapshot){
+      const info = RRG.friendReqInfo[ruid] || (RRG.friendReqInfo[ruid] = {});
+      info.presence = snapshot.val();
+      rrgEmit();
+    };
+    RRG._reqRefs[ruid] = { profileRef: profileRef, profileCb: profileCb, presenceRef: presenceRef, presenceCb: presenceCb };
+    profileRef.on("value", profileCb, function(){});
+    presenceRef.on("value", presenceCb, function(){});
+  });
+}
 function rrgAttachUserListeners(){
   const db = RRG._db, uid = RRG.user.uid;
   rrgListen(db.ref("users/" + uid + "/profile"), function(snapshot){
@@ -742,6 +795,19 @@ function rrgAttachUserListeners(){
   // users/<uid>/invites/<roomCode>; the homepage shows them as cards.
   rrgListen(db.ref("users/" + uid + "/invites"), function(snapshot){
     RRG.invites = snapshot.val() || {};
+    rrgEmit();
+  });
+  // Friend requests (v2.14.0): users/<uid>/friendRequests/{in,out},
+  // mirrored entries written by both sides (see the friend-request
+  // block near RRG.sendFriendRequest). The listener keeps the local
+  // state, hydrates the counterparties, runs the cross-request
+  // self-heal and refreshes the sidebar Friends badge.
+  rrgListen(db.ref("users/" + uid + "/friendRequests"), function(snapshot){
+    const value = snapshot.val() || {};
+    RRG.friendRequests = { in: value.in || {}, out: value.out || {} };
+    rrgSyncRequestListeners();
+    rrgHealFriendRequests();
+    rrgRenderFriendBadge();
     rrgEmit();
   });
   // Theme sync (v2.3.0): the account's stored theme wins on sign-in
@@ -1083,6 +1149,22 @@ function rrgRenderDmBadge(){
   // is off — the count itself keeps updating underneath either way.
   badge.hidden = !msgBadgePref() || total <= 0;
 }
+// v2.14.0: the Friends item's incoming-request badge — the same
+// pill, the same in-place update pattern as the Messages badge
+// above, driven by the friendRequests listener. Incoming count
+// only (outgoing requests are not actionable, so they never
+// badge); no visibility setting in v1.
+function rrgFriendRequestCount(){
+  return Object.keys((RRG.friendRequests && RRG.friendRequests.in) || {}).length;
+}
+function rrgRenderFriendBadge(){
+  const badge = $("sbFriendBadge");
+  if (!badge) return;
+  const total = rrgFriendRequestCount();
+  badge.textContent = total > 99 ? "99+" : String(total);
+  badge.hidden = total <= 0;
+}
+RRG.friendRequestCount = rrgFriendRequestCount;
 function rrgDmSyncMetaListeners(index){
   const db = RRG._db;
   if (!db || !RRG.user) return;
@@ -1573,6 +1655,7 @@ RRG.init = function(){
       rrgDetachUserListeners();
       RRG.user = null; RRG.profile = null; RRG.stats = null;
       RRG.friends = {}; RRG.friendInfo = {}; RRG.invites = {}; RRG._presenceRef = null;
+      RRG.friendRequests = { in: {}, out: {} }; RRG.friendReqInfo = {};
       RRG.ready = true;
       rrgEmit();
     }
@@ -1937,8 +2020,171 @@ RRG.signOut = async function(){
   } catch(e){}
   try { await RRG._auth.signOut(); } catch(e){}
 };
-RRG.addFriendByCode = async function(codeRaw){
-  if (!RRG.user) return { ok: false, msg: "Sign in first, then you can add friends." };
+// ── Friend requests (v2.14.0 — Paul, 19 Dec 2026) ──────────────
+// Adding a friend is a REQUEST now, not an instant mutual add
+// (design: ~/workspace/friend-requests/DESIGN.md — Discord's one
+// Pending home, Facebook's silent decline, Steam's checkable
+// pending state). Requests live under each user, mirroring the
+// friends/invites shapes:
+//   users/<me>/friendRequests/out/<them> = { name, code, ts }
+//   users/<them>/friendRequests/in/<me>  = { name, code, ts }
+// A request exists = pending — there is no status field and no
+// terminal state; accept, decline and cancel are deletions (plus,
+// for accept, the old mutual friends write, verbatim). Decline is
+// SILENT: the sender is never told; their Sent row simply
+// disappears, indistinguishable from never-seen. Re-requesting
+// after a decline or cancel is allowed immediately. Sending to
+// someone who already asked YOU completes the friendship (the
+// cross-request rule), and the listener self-heals the
+// simultaneous-send race the same way. A pending request unlocks
+// nothing — DMs stay friends-only (dmIsFriend reads friends only).
+function rrgTimeAgo(ts){
+  const s = Math.max(0, Math.floor((Date.now() - (ts || 0)) / 1000));
+  if (s < 60) return "just now";
+  const m = Math.floor(s / 60); if (m < 60) return m + "m ago";
+  const h = Math.floor(m / 60); if (h < 24) return h + "h ago";
+  const d = Math.floor(h / 24); if (d < 7) return d + "d ago";
+  const w = Math.floor(d / 7); if (w < 5) return w + "w ago";
+  return Math.floor(d / 30) + "mo ago";
+}
+RRG.timeAgo = rrgTimeAgo;
+// The one source of truth for "where do I stand with this player" —
+// every surface (lobby button, code form, Friends panel) renders
+// from it, so they can never disagree.
+RRG.friendState = function(uid){
+  if (!uid) return "stranger";
+  if (RRG.user && uid === RRG.user.uid) return "self";
+  if (RRG.friends && RRG.friends[uid]) return "friends";
+  const req = RRG.friendRequests || { in: {}, out: {} };
+  if (req.in && req.in[uid]) return "in";
+  if (req.out && req.out[uid]) return "out";
+  return "stranger";
+};
+RRG.friendStateForCode = function(code){
+  // Room records always carry a uid; this is the fallback for any
+  // surface that only has a friend code (the pre-v2.14.0 lobby
+  // button checked friendship by code the same way).
+  if (!code) return "stranger";
+  if (RRG.profile && code === RRG.profile.friendCode) return "self";
+  const lists = [RRG.friends || {}, (RRG.friendRequests || {}).in || {}, (RRG.friendRequests || {}).out || {}];
+  const states = ["friends", "in", "out"];
+  for (let i = 0; i < lists.length; i++){
+    const hit = Object.keys(lists[i]).some(function(uid){ return lists[i][uid] && lists[i][uid].code === code; });
+    if (hit) return states[i];
+  }
+  return "stranger";
+};
+// The accept transition as one multi-path update: the old mutual
+// add, verbatim, plus every request entry between the pair deleted
+// (all four keys, so no race leaves a dangling half). theirEntry
+// is the snapshot from my in/out list — it carries THEIR name and
+// code; my side of their friends list carries my live profile.
+function rrgFriendshipUpdates(theirUid, theirEntry){
+  const me = RRG.user.uid;
+  const now = Date.now();
+  const entry = theirEntry || {};
+  const updates = {};
+  updates["users/" + me + "/friends/" + theirUid] = { name: entry.name || "Player", code: entry.code || "", addedAt: now };
+  updates["users/" + theirUid + "/friends/" + me] = { name: RRG.username() || "Player", code: (RRG.profile && RRG.profile.friendCode) || "", addedAt: now };
+  updates["users/" + me + "/friendRequests/in/" + theirUid] = null;
+  updates["users/" + me + "/friendRequests/out/" + theirUid] = null;
+  updates["users/" + theirUid + "/friendRequests/in/" + me] = null;
+  updates["users/" + theirUid + "/friendRequests/out/" + me] = null;
+  return updates;
+}
+function rrgRequestCleanupUpdates(theirUid){
+  // Deletions only — used when the friendship already exists and a
+  // request pair is somehow still lying around (self-heal).
+  const me = RRG.user.uid;
+  const updates = {};
+  updates["users/" + me + "/friendRequests/in/" + theirUid] = null;
+  updates["users/" + me + "/friendRequests/out/" + theirUid] = null;
+  updates["users/" + theirUid + "/friendRequests/in/" + me] = null;
+  updates["users/" + theirUid + "/friendRequests/out/" + me] = null;
+  return updates;
+}
+RRG.acceptFriendRequest = async function(theirUid){
+  if (!RRG.user || !theirUid) return { ok: false, msg: "That request isn't there any more." };
+  const req = RRG.friendRequests || { in: {}, out: {} };
+  const entry = (req.in || {})[theirUid] || (req.out || {})[theirUid];
+  if (!entry) return { ok: false, msg: "That request isn't there any more." };
+  const info = RRG.friendReqInfo[theirUid] || {};
+  const name = info.name || entry.name || "Player";
+  try {
+    const updates = (RRG.friends && RRG.friends[theirUid])
+      ? rrgRequestCleanupUpdates(theirUid)
+      : rrgFriendshipUpdates(theirUid, entry);
+    await RRG._db.ref().update(updates);
+    return { ok: true, msg: "🎉 You and " + name + " are now friends.", name: name };
+  } catch(e){
+    return { ok: false, msg: "That request couldn't be accepted just then. Please try again.", name: name };
+  }
+};
+RRG.declineFriendRequest = async function(theirUid){
+  // Silent by design (Facebook/Discord semantics): deletions only,
+  // no message to the sender — their Sent row simply disappears.
+  if (!RRG.user || !theirUid) return { ok: false };
+  try {
+    const updates = {};
+    updates["users/" + RRG.user.uid + "/friendRequests/in/" + theirUid] = null;
+    updates["users/" + theirUid + "/friendRequests/out/" + RRG.user.uid] = null;
+    await RRG._db.ref().update(updates);
+    return { ok: true };
+  } catch(e){
+    return { ok: false };
+  }
+};
+RRG.cancelFriendRequest = async function(theirUid){
+  // The sender's mirror-image cleanup — also silent on the other
+  // side: their Incoming row simply isn't there next time.
+  if (!RRG.user || !theirUid) return { ok: false };
+  const entry = ((RRG.friendRequests || {}).out || {})[theirUid] || {};
+  const info = RRG.friendReqInfo[theirUid] || {};
+  const name = info.name || entry.name || "Player";
+  try {
+    const updates = {};
+    updates["users/" + RRG.user.uid + "/friendRequests/out/" + theirUid] = null;
+    updates["users/" + theirUid + "/friendRequests/in/" + RRG.user.uid] = null;
+    await RRG._db.ref().update(updates);
+    return { ok: true, msg: "Friend request to " + name + " cancelled.", name: name };
+  } catch(e){
+    return { ok: false, msg: "That request couldn't be cancelled just then. Please try again.", name: name };
+  }
+};
+// Self-heal (design §2.6): whenever the same uid sits in BOTH my
+// in and out lists — we asked each other, possibly in the same
+// instant — the pair completes into a friendship; and any request
+// pair left dangling next to an existing friendship is cleaned.
+// Runs from the friendRequests listener; idempotent, and the
+// re-entry guard keeps a slow write from stacking a second pass.
+function rrgHealFriendRequests(){
+  if (!RRG.user || !RRG._db || RRG._healingRequests) return;
+  const req = RRG.friendRequests || { in: {}, out: {} };
+  const inR = req.in || {}, outR = req.out || {};
+  const targets = [];
+  Object.keys(inR).forEach(function(uid){
+    if (outR[uid] || (RRG.friends && RRG.friends[uid])) targets.push(uid);
+  });
+  Object.keys(outR).forEach(function(uid){
+    if (!inR[uid] && RRG.friends && RRG.friends[uid]) targets.push(uid);
+  });
+  if (!targets.length) return;
+  RRG._healingRequests = true;
+  (async function(){
+    try {
+      for (let i = 0; i < targets.length; i++){
+        const uid = targets[i];
+        const updates = (RRG.friends && RRG.friends[uid])
+          ? rrgRequestCleanupUpdates(uid)
+          : rrgFriendshipUpdates(uid, inR[uid] || outR[uid]);
+        await RRG._db.ref().update(updates);
+      }
+    } catch(e){}
+    RRG._healingRequests = false;
+  })();
+}
+RRG.sendFriendRequest = async function(codeRaw){
+  if (!RRG.user) return { ok: false, msg: "Sign in first, then you can send friend requests." };
   const code = String(codeRaw || "").trim().toUpperCase();
   if (!validCodeFormat(code)) return { ok: false, msg: "Please enter a six-character friend code." };
   if (RRG.profile && code === RRG.profile.friendCode){
@@ -1960,17 +2206,30 @@ RRG.addFriendByCode = async function(codeRaw){
     const profileSnapshot = await db.ref("users/" + friendUid + "/profile").once("value");
     const theirProfile = profileSnapshot.val() || {};
     const theirName = theirProfile.username || theirProfile.displayName || "Player";
+    // Cross-request rule: they already asked me — sending back IS
+    // accepting, and we land straight in the friendship.
+    if (((RRG.friendRequests || {}).in || {})[friendUid]){
+      const accepted = await RRG.acceptFriendRequest(friendUid);
+      if (accepted.ok) return { ok: true, msg: "🎉 You and " + theirName + " are now friends.", name: theirName };
+      return accepted;
+    }
+    // Duplicate send refused (Steam's pattern): the pending state
+    // is a first-class, checkable thing, not a fire-and-forget.
+    if (((RRG.friendRequests || {}).out || {})[friendUid]){
+      return { ok: false, msg: "⏳ Your request to " + theirName + " is still waiting — you can cancel it below." };
+    }
     const myName = RRG.username() || "Player";
     const now = Date.now();
     const updates = {};
-    // Mutual add: one code entry befriends both ways. The rules let a
-    // signed-in player write their own entry in someone else's list.
-    updates["users/" + RRG.user.uid + "/friends/" + friendUid] = { name: theirName, code: code, addedAt: now };
-    updates["users/" + friendUid + "/friends/" + RRG.user.uid] = { name: myName, code: (RRG.profile && RRG.profile.friendCode) || "", addedAt: now };
+    // Mirrored entries, one multi-path update: mine says who I
+    // asked, theirs says who asked them. The rules let each side
+    // write the entry keyed by their own uid in the other's list.
+    updates["users/" + RRG.user.uid + "/friendRequests/out/" + friendUid] = { name: theirName, code: code, ts: now };
+    updates["users/" + friendUid + "/friendRequests/in/" + RRG.user.uid] = { name: myName, code: (RRG.profile && RRG.profile.friendCode) || "", ts: now };
     await db.ref().update(updates);
-    return { ok: true, msg: "🎉 You and " + theirName + " are now friends.", name: theirName };
+    return { ok: true, msg: "📨 Friend request sent to " + theirName + " — they'll show up here once they accept.", name: theirName };
   } catch(e){
-    return { ok: false, msg: "That friend couldn't be added just then. Please check your connection and try again." };
+    return { ok: false, msg: "That request couldn't be sent just then. Please check your connection and try again." };
   }
 };
 RRG.removeFriend = async function(friendUid){
@@ -1983,6 +2242,13 @@ RRG.removeFriend = async function(friendUid){
     // Mutual removal: clear my entry in their list and their entry in mine.
     updates["users/" + RRG.user.uid + "/friends/" + friendUid] = null;
     updates["users/" + friendUid + "/friends/" + RRG.user.uid] = null;
+    // v2.14.0: no dangling request entries between the pair either
+    // (there shouldn't be any — you can't request a friend — but a
+    // race shouldn't get to leave one behind).
+    updates["users/" + RRG.user.uid + "/friendRequests/in/" + friendUid] = null;
+    updates["users/" + RRG.user.uid + "/friendRequests/out/" + friendUid] = null;
+    updates["users/" + friendUid + "/friendRequests/in/" + RRG.user.uid] = null;
+    updates["users/" + friendUid + "/friendRequests/out/" + RRG.user.uid] = null;
     await RRG._db.ref().update(updates);
     return { ok: true, msg: "🗑️ " + name + " removed from your friends.", name: name };
   } catch(e){
@@ -2059,6 +2325,18 @@ RRG.deleteAccount = async function(typed){
     for (let i = 0; i < friendUids.length; i++){
       try { await db.ref("users/" + friendUids[i] + "/friends/" + uid).remove(); } catch(e){}
     }
+    // v2.14.0: the same sweep for friend requests, both directions —
+    // every counterparty in my in + out lists loses the entry keyed
+    // by my uid (the rules permit it), so no request is left
+    // pointing at a deleted account.
+    const reqUids = {};
+    Object.keys((RRG.friendRequests || {}).in || {}).forEach(function(u){ reqUids[u] = true; });
+    Object.keys((RRG.friendRequests || {}).out || {}).forEach(function(u){ reqUids[u] = true; });
+    const reqUidList = Object.keys(reqUids);
+    for (let i = 0; i < reqUidList.length; i++){
+      try { await db.ref("users/" + reqUidList[i] + "/friendRequests/in/" + uid).remove(); } catch(e){}
+      try { await db.ref("users/" + reqUidList[i] + "/friendRequests/out/" + uid).remove(); } catch(e){}
+    }
     if (myCode){ try { await db.ref("friendCodes/" + myCode).remove(); } catch(e){} }
     // Free the username so someone else can take it later.
     await RRG.releaseUsername(RRG.username());
@@ -2075,24 +2353,30 @@ RRG.deleteAccount = async function(typed){
   return { ok: true, msg: "Account deleted." };
 };
 function rrgAddButtonHTML(record){
-  // The lobby / leaderboard "Add friend" button (in the lobby since
+  // The lobby / leaderboard friend button (in the lobby since
   // v2.0.0; verified and hardened in v2.2.0, item 6). It renders only
   // when the VIEWER is signed in (guests never see it) and the other
   // player is signed in too (only they publish a uid + friend code).
-  // Friendship is checked by uid first — room records carry it — and
-  // by friend code as a fallback. Adding uses the established mutual
-  // add-by-code path (RRG.addFriendByCode).
+  // v2.14.0: the button renders the RRG.friendState for the other
+  // player — friends ✓ / request received (Accept + Decline inline)
+  // / request sent / stranger (📨 Send request) — so the lobby can
+  // never disagree with the Friends panel. State is checked by uid
+  // first — room records carry it — and by friend code as a
+  // fallback (RRG.friendStateForCode), as the friendship check was
+  // before. Sending uses RRG.sendFriendRequest; the Accept/Decline
+  // buttons carry the uid for the page's click handler.
   if (!RRG.user || !RRG.profile || !record || !record.friendCode) return "";
   if (record.uid && record.uid === RRG.user.uid) return "";
   if (record.friendCode === RRG.profile.friendCode) return "";
-  let isFriend = !!(record.uid && RRG.friends && RRG.friends[record.uid]);
-  if (!isFriend){
-    isFriend = Object.keys(RRG.friends || {}).some(function(uid){
-      return RRG.friends[uid] && RRG.friends[uid].code === record.friendCode;
-    });
+  const state = record.uid ? RRG.friendState(record.uid) : RRG.friendStateForCode(record.friendCode);
+  if (state === "friends") return ' <span class="note">· friends ✓</span>';
+  if (state === "in" && record.uid){
+    return ' <span class="note">📩 Requested you — </span>' +
+      '<button type="button" class="small" data-reqaccept="' + escapeHTML(record.uid) + '">✓ Accept</button> ' +
+      '<button type="button" class="small" data-reqdecline="' + escapeHTML(record.uid) + '">✖ Decline</button>';
   }
-  if (isFriend) return ' <span class="note">· friends ✓</span>';
-  return ' <button type="button" class="small" data-addfriend="' + escapeHTML(record.friendCode) + '">➕ Add friend</button>';
+  if (state === "out") return ' <span class="note">⏳ Request sent</span>';
+  return ' <button type="button" class="small" data-addfriend="' + escapeHTML(record.friendCode) + '">📨 Send request</button>';
 }
 
 // ── Shared shell (v2.1.0): minimal top bar + collapsible left sidebar ──
@@ -2340,6 +2624,13 @@ function renderShell(){
       const badge = key === "messages"
         ? '<span class="sb-badge" id="sbMsgBadge"' + (msgBadgePref() && (RRG.dmUnreadTotal || 0) > 0 ? "" : " hidden") + ">" +
           ((RRG.dmUnreadTotal || 0) > 99 ? "99+" : String(RRG.dmUnreadTotal || 0)) + "</span>"
+        : key === "friends"
+        // v2.14.0: the Friends item carries the incoming friend-
+        // request count (rrgRenderFriendBadge keeps it live in
+        // place, exactly like the Messages badge above; Origin's
+        // drawer carries the identical span — shell rule).
+        ? '<span class="sb-badge" id="sbFriendBadge"' + (rrgFriendRequestCount() > 0 ? "" : " hidden") + ">" +
+          (rrgFriendRequestCount() > 99 ? "99+" : String(rrgFriendRequestCount())) + "</span>"
         : "";
       // v2.5.7 (audit D9): one active-state rule with Origin — the
       // active item carries aria-current="page", and the Friends
