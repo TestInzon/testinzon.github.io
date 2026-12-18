@@ -97,12 +97,17 @@ h1 .gold{ color:var(--accent); }
    behind the logo is gone — the transparent lockup sits directly on
    the page — and the logo itself is ~1.5× bigger (88px → 132px).
    Heights stay fixed and the img carries its aspect-ratio, so the
-   space is reserved before the image loads — nothing shifts. */
-.logo-band{ height:160px; display:flex; align-items:center; justify-content:center;
+   space is reserved before the image loads — nothing shifts.
+   v2.12.1 (Paul, 18 Dec 2026): hero logo bigger again — img
+   132px → 160px (102px → 124px small); each band's locked height
+   grows by the same delta so the whitespace balance is unchanged
+   (plain 160px → 188px, with-word 188px → 216px; small 130px →
+   152px, 156px → 178px). The topbar/pill logo is untouched. */
+.logo-band{ height:188px; display:flex; align-items:center; justify-content:center;
   margin:14px 0 6px; }
-.logo-band img{ height:132px; width:auto; aspect-ratio:1152 / 928; animation:bandfade .45s ease both; }
+.logo-band img{ height:160px; width:auto; aspect-ratio:1152 / 928; animation:bandfade .45s ease both; }
 @keyframes bandfade{ from{ opacity:0; } to{ opacity:1; } }
-@media (max-width:640px){ .logo-band{ height:130px; } .logo-band img{ height:102px; } }
+@media (max-width:640px){ .logo-band{ height:152px; } .logo-band img{ height:124px; } }
 /* Showdown hero wordmark (v2.2.9, Paul: "let's do the same for the
    showdown with the word Showdown under it"): game.html's band
    carries the word "Showdown" under the lockup, mirroring the word
@@ -129,12 +134,14 @@ h1 .gold{ color:var(--accent); }
    v2.5.17: home.html carries this same variant with the word
    "Home" under the lockup (Paul, 17 Dec 2026) — the rules below
    are the ONE shared set for both pages; there is no home-only
-   copy of any band rule. */
-.logo-band.with-word{ display:flex; flex-direction:column; align-items:center; justify-content:center; height:188px; }
+   copy of any band rule.
+   v2.12.1: this variant's heights grew with the bigger hero logo
+   (188px → 216px; small 156px → 178px) — see the base band note. */
+.logo-band.with-word{ display:flex; flex-direction:column; align-items:center; justify-content:center; height:216px; }
 .logo-band-word{ display:block; width:100%; text-align:center; margin-top:4px; font-size:1.08rem; font-weight:600;
   letter-spacing:.42em; text-indent:.42em; color:var(--gold); line-height:1.3;
   animation:bandfade .45s ease both; }
-@media (max-width:640px){ .logo-band.with-word{ height:156px; } .logo-band-word{ font-size:.98rem; } }
+@media (max-width:640px){ .logo-band.with-word{ height:178px; } .logo-band-word{ font-size:.98rem; } }
 .panel{ background:var(--panel); border:1px solid var(--border); border-radius:20px;
         padding:22px 24px; margin-bottom:18px; box-shadow:var(--shadow); }
 .panel h2{ font-size:1.02rem; font-weight:600; letter-spacing:-.01em; margin-bottom:12px; color:var(--ink); }
@@ -979,28 +986,35 @@ body.wide{ max-width:1060px; --cw:1060px; }
 
 /* ── Game title cards (v2.10.0) ──
    New classes only; nothing above is modified. The overlay is
-   fixed-position and its cover box reserves the art's aspect
-   ratio, so opening a card can never shift the page (Paul's
-   no-snapping rule); it fades, like the toast. */
+   fixed-position, so opening a card can never shift the page
+   (Paul's no-snapping rule); it fades, like the toast.
+   v2.12.1 (Paul, 18 Dec 2026: the whole card — cover, title,
+   description and button — must show on ONE screen, no
+   scrolling): the card is a flex column capped at the
+   viewport; the cover keeps the art's aspect ratio as its
+   preferred size and flexes inside the cap (the image crops
+   a little on short screens, it never scrolls), while the
+   body keeps its natural size below it. The flex layout
+   fixes the card's final geometry before the art lands, so
+   the image arriving changes nothing — no jump. */
 .tc-backdrop{ position:fixed; inset:0; z-index:1400; background:rgba(148,163,184,.10);
   backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
   display:flex; align-items:center; justify-content:center; padding:18px;
   opacity:0; transition:opacity .2s ease; }
 .tc-backdrop[hidden]{ display:none; }
 .tc-backdrop.show{ opacity:1; }
-.tc-card{ position:relative; width:min(420px, 100%); max-height:calc(100dvh - 36px); overflow:auto;
-  scrollbar-width:none;
+.tc-card{ position:relative; width:min(420px, 100%); max-height:calc(100dvh - 36px); overflow:hidden;
+  display:flex; flex-direction:column;
   background:var(--panel); color:var(--ink); border:1px solid var(--border); border-radius:22px;
   box-shadow:var(--shadow); transform:translateY(10px); transition:transform .2s ease; }
-.tc-card::-webkit-scrollbar{ display:none; }
 .tc-backdrop.show .tc-card{ transform:none; }
 .tc-close{ position:absolute; top:10px; right:10px; z-index:2; width:38px; height:38px; flex:none;
   display:flex; align-items:center; justify-content:center; padding:0;
   border-radius:50%; border:1px solid var(--border); background:var(--panel); color:var(--ink);
   font:inherit; font-size:.95rem; line-height:1; cursor:pointer; box-shadow:var(--pill-shadow); }
-.tc-cover{ aspect-ratio:1152 / 1624; background:var(--inset); }
-.tc-cover img{ display:block; width:100%; height:100%; object-fit:cover; }
-.tc-body{ padding:16px 18px 18px; }
+.tc-cover{ position:relative; flex:1 1 auto; min-height:0; aspect-ratio:1152 / 1624; background:var(--inset); }
+.tc-cover img{ position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; }
+.tc-body{ flex:none; padding:16px 18px 18px; }
 .tc-head{ display:flex; align-items:center; gap:12px; }
 .tc-icon{ width:52px; height:52px; border-radius:14px; object-fit:cover; flex:none; }
 .tc-title{ margin:0; font-size:1.3rem; }
