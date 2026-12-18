@@ -2434,7 +2434,7 @@ function renderProfilePanel(){
       '<button type="button" class="pp-action" id="ppGuestLeaveBtn">Leave guest mode</button>';
   } else {
     html += '<button type="button" class="pp-action" id="ppSignOutBtn">🚪 Sign out</button>' +
-      '<a class="pp-action" href="settings.html">➕ Add / switch account</a>' +
+      '<a class="pp-action" href="settings.html#account">➕ Add / switch account</a>' +
       '<a class="pp-action" href="settings.html">⚙️ All settings</a>' +
       '<a class="pp-action pp-danger" href="settings.html">🗑️ Delete account…</a>';
   }
