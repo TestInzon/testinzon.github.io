@@ -786,6 +786,21 @@ body.in-round .roundbar{ display:flex; }
   text-decoration:none; cursor:pointer; font-family:inherit; }
 .pp-action:hover{ border-color:var(--accent); background:var(--inset); color:var(--ink); }
 .pp-action.pp-danger{ color:var(--red); }
+/* ── Account switcher rows (v2.13.0) ──
+   The profile panel's other-account rows (avatar + name, one tap
+   to switch) and the Settings device-account list. */
+.pp-acct{ display:flex; align-items:center; gap:9px; }
+.pp-acct .avatar-img{ width:26px; height:26px; vertical-align:middle; }
+.pp-acct-name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.acct-row{ display:flex; align-items:center; gap:10px; padding:9px 0;
+  border-top:1px solid var(--border); }
+.acct-row:first-child{ border-top:none; padding-top:2px; }
+.acct-row .avatar-img{ width:34px; height:34px; }
+.acct-row-main{ flex:1; min-width:0; }
+.acct-row-main b{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.acct-row-main span{ display:block; color:var(--ink-mid); font-size:.85rem;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.acct-active-tag{ font-size:.8rem; font-weight:700; color:var(--accent); white-space:nowrap; }
 .pp-music-row{ display:flex; align-items:center; gap:12px; font-size:.95rem; }
 .pp-music-row .track-sub{ flex:1; }
 

@@ -552,22 +552,29 @@ function rrgEmit(){
 // The <head> bootstraps on index.html / home.html read the same keys
 // directly (they run before this file loads).
 const ACCOUNT_CACHE_KEY = "rrgAccountCache";
+// v2.13.0: the cache is per slot, so switching accounts never
+// paints the previous account's profile for a frame. Slot 0 keeps
+// the legacy key byte-for-byte; named slots suffix it.
+function rrgAccountCacheKey(){
+  const slot = (typeof RRG._slot === "number") ? RRG._slot : rrgBootSlot();
+  return slot === 0 ? ACCOUNT_CACHE_KEY : ACCOUNT_CACHE_KEY + "_acct" + slot;
+}
 function rrgCacheAccount(){
   try {
     if (RRG.user && RRG.profile && RRG.username()){
-      lsSet(ACCOUNT_CACHE_KEY, JSON.stringify({
+      lsSet(rrgAccountCacheKey(), JSON.stringify({
         profile: RRG.profile, stats: RRG.stats,
         friends: RRG.friends, friendInfo: RRG.friendInfo,
         savedAt: Date.now()
       }));
     } else if (!RRG.user && RRG.ready){
-      lsSet(ACCOUNT_CACHE_KEY, "");
+      lsSet(rrgAccountCacheKey(), "");
     }
   } catch(e){}
 }
 function rrgCachedAccount(){
   try {
-    const raw = lsGet(ACCOUNT_CACHE_KEY);
+    const raw = lsGet(rrgAccountCacheKey());
     const c = raw ? JSON.parse(raw) : null;
     return c && c.profile ? c : null;
   } catch(e){ return null; }
@@ -1286,6 +1293,179 @@ async function rrgLoadAccount(user){
   rrgSetPresence();
   rrgAttachUserListeners();
 }
+// ── Account slots & the device registry (v2.13.0 — the owner, 19 Dec 2026:
+// "make it into a proper add account feature rather than just
+// switching… it seems to only allow 1 account at once") ──
+// Firebase Auth holds ONE current user per app instance, so each
+// account on this device gets its own app instance — a "slot".
+// Slot 0 is the default app, exactly as before this version; slots
+// 1–4 are named instances ("acct1"…"acct4"), each with its own Auth
+// persistence namespace, so their sessions survive side by side and
+// switching is a reload, never a fresh sign-in. The registry below
+// is a UI mirror only (which accounts exist here, for the switcher
+// lists); each slot's Auth state is the truth, and RRG.init
+// reconciles the mirror at every boot. The full design note is
+// ACCOUNT-SLOTS-DESIGN.md in this repo.
+const ACCOUNTS_KEY = "tp_accounts";
+const ACTIVE_SLOT_KEY = "tp_active_slot";
+const ADD_SLOT_KEY = "tp_add_slot";
+const MAX_ACCOUNTS = 5;
+function rrgNormalizeSlot(value){
+  const n = parseInt(value, 10);
+  return (isFinite(n) && n >= 0 && n < MAX_ACCOUNTS) ? n : 0;
+}
+function rrgActiveSlot(){ return rrgNormalizeSlot(lsGet(ACTIVE_SLOT_KEY)); }
+function rrgBootSlot(){
+  // The boot slot is the active slot everywhere — EXCEPT on the
+  // sign-in page while an Add account is in flight: there the page
+  // must talk to the ADD slot's Auth, so the new account signs in
+  // alongside the active one instead of replacing it.
+  if (rrgIsSigninPage()){
+    const add = lsGet(ADD_SLOT_KEY);
+    if (add !== null && add !== "") return rrgNormalizeSlot(add);
+  }
+  return rrgActiveSlot();
+}
+function rrgSetActiveSlot(slot){
+  slot = rrgNormalizeSlot(slot);
+  lsSet(ACTIVE_SLOT_KEY, slot === 0 ? "" : String(slot));
+}
+function rrgSlotApp(slot){
+  // The app instance for a slot, initialised on first use. Slot 0
+  // resolves to the default app — the very object the pre-v2.13.0
+  // init initialised — so slot 0's behaviour is unchanged.
+  const cfg = window.FIREBASE_CONFIG;
+  const apps = firebase.apps || [];
+  slot = rrgNormalizeSlot(slot);
+  if (slot === 0){
+    for (let i = 0; i < apps.length; i++) if (apps[i] && apps[i].name === "[DEFAULT]") return apps[i];
+    return firebase.initializeApp(cfg);
+  }
+  const name = "acct" + slot;
+  for (let i = 0; i < apps.length; i++) if (apps[i] && apps[i].name === name) return apps[i];
+  return firebase.initializeApp(cfg, name);
+}
+function rrgAccountsRead(){
+  try {
+    const raw = lsGet(ACCOUNTS_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(list)) return [];
+    const seen = {};
+    return list.filter(function(e){ return e && typeof e === "object"; })
+      .map(function(e){
+        return { slot: rrgNormalizeSlot(e.slot), email: String(e.email || ""), uid: String(e.uid || ""),
+          username: String(e.username || ""), avatarId: String(e.avatarId || "") };
+      })
+      .filter(function(e){ if (seen[e.slot]) return false; seen[e.slot] = true; return true; })
+      .sort(function(a, b){ return a.slot - b.slot; });
+  } catch(e){ return []; }
+}
+function rrgAccountsWrite(list){
+  try { lsSet(ACCOUNTS_KEY, list.length ? JSON.stringify(list) : ""); } catch(e){}
+}
+RRG.accountsList = function(){ return rrgAccountsRead(); };
+function rrgAccountsUpsert(entry){
+  // An account lives in exactly one slot: an entry holding the same
+  // uid in another slot is displaced, and that slot is signed out so
+  // the mirror never promises a session that has moved.
+  const displaced = rrgAccountsRead().filter(function(e){
+    return e.slot !== entry.slot && entry.uid && e.uid === entry.uid;
+  });
+  const list = rrgAccountsRead().filter(function(e){
+    return e.slot !== entry.slot && (!entry.uid || e.uid !== entry.uid);
+  });
+  list.push(entry);
+  list.sort(function(a, b){ return a.slot - b.slot; });
+  rrgAccountsWrite(list);
+  displaced.forEach(function(e){
+    try {
+      if (typeof firebase !== "undefined" && firebase.auth) firebase.auth(rrgSlotApp(e.slot)).signOut();
+    } catch(err){}
+  });
+}
+function rrgAccountsDrop(slot){
+  rrgAccountsWrite(rrgAccountsRead().filter(function(e){ return e.slot !== slot; }));
+}
+// Refresh the boot slot's registry entry from the live user +
+// profile (called once the account has loaded, and by Settings
+// before it renders the switcher list).
+RRG.refreshActiveAccountEntry = function(){
+  if (!RRG.user) return;
+  rrgAccountsUpsert({
+    slot: (typeof RRG._slot === "number" ? RRG._slot : rrgBootSlot()),
+    email: RRG.user.email || "", uid: RRG.user.uid,
+    username: RRG.username() || "", avatarId: (RRG.profile && RRG.profile.avatarId) || ""
+  });
+};
+// The slot an in-flight Add account is signing into, or null.
+RRG.addSlot = function(){
+  const add = lsGet(ADD_SLOT_KEY);
+  return (add === null || add === "") ? null : rrgNormalizeSlot(add);
+};
+// Add account: claim the next free slot and hand over to the
+// sign-in page, which boots that slot (see rrgBootSlot).
+RRG.beginAddAccount = function(){
+  const list = rrgAccountsRead();
+  const used = {};
+  list.forEach(function(e){ used[e.slot] = true; });
+  used[rrgActiveSlot()] = true;
+  let slot = -1;
+  for (let i = 1; i < MAX_ACCOUNTS; i++) if (!used[i]){ slot = i; break; }
+  if (list.length >= MAX_ACCOUNTS || slot === -1){
+    return { ok: false, msg: "This device already has " + MAX_ACCOUNTS + " accounts — remove one before adding another." };
+  }
+  lsSet(ADD_SLOT_KEY, String(slot));
+  rrgGo("index.html");
+  return { ok: true, slot: slot };
+};
+// Add-mode completion (called by the sign-in page): the add slot
+// becomes the active slot and the flag clears.
+RRG.finishAdd = function(){
+  const add = RRG.addSlot();
+  if (add === null) return false;
+  lsSet(ADD_SLOT_KEY, "");
+  rrgSetActiveSlot(add);
+  return true;
+};
+RRG.cancelAdd = function(){ lsSet(ADD_SLOT_KEY, ""); };
+// Switch the active account. Nothing is signed out: the chosen
+// slot's persisted session signs in on its own after the reload —
+// no fresh link, no Google prompt. The old account's presence ref
+// carries an onDisconnect (rrgSetPresence), so it is marked
+// offline as this page's connection closes.
+RRG.switchAccount = function(slot){
+  slot = rrgNormalizeSlot(slot);
+  const hadAdd = RRG.addSlot() !== null;
+  lsSet(ADD_SLOT_KEY, ""); // switching abandons any in-flight add
+  if (!hadAdd && slot === rrgActiveSlot()) return;
+  rrgSetActiveSlot(slot);
+  rrgGo(window.location.href);
+};
+// Remove an account from this device: sign that slot's Auth out
+// and drop its registry entry. Slot 0 is never removed here — it
+// leaves through the ordinary Sign out, exactly as before.
+RRG.removeAccount = async function(slot){
+  slot = rrgNormalizeSlot(slot);
+  if (slot === 0) return false;
+  try {
+    if (typeof firebase !== "undefined" && firebase.auth && isFirebaseConfigured(window.FIREBASE_CONFIG)){
+      await firebase.auth(rrgSlotApp(slot)).signOut();
+    }
+  } catch(e){}
+  rrgAccountsDrop(slot);
+  if (slot === rrgActiveSlot()){
+    rrgSetActiveSlot(0);
+    rrgGo(window.location.href);
+  }
+  return true;
+};
+// One switcher row, shared by the profile panel here and (mirrored)
+// by Origin's panel, so the two can never drift in shape.
+function rrgAccountRowHTML(entry){
+  return '<button type="button" class="pp-action pp-acct" data-switch-slot="' + entry.slot + '">' +
+    avatarHTML({ avatarId: entry.avatarId || "" }) +
+    '<span class="pp-acct-name">' + escapeHTML(entry.username || entry.email || "Account") + '</span></button>';
+}
 RRG.init = function(){
   if (RRG._started) return;
   // v2.5.4 (preloading): a page the browser is PRERENDERING in the
@@ -1308,6 +1488,7 @@ RRG.init = function(){
     return;
   }
   RRG._started = true;
+  RRG._slot = rrgBootSlot();
   const cfg = window.FIREBASE_CONFIG;
   if (!isFirebaseConfigured(cfg) || typeof firebase === "undefined" || !firebase.auth || !firebase.database){
     RRG.available = false;
@@ -1316,9 +1497,12 @@ RRG.init = function(){
     return;
   }
   try {
-    if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(cfg);
-    RRG._db = firebase.database();
-    RRG._auth = firebase.auth();
+    // v2.13.0: bind the BOOT slot's app instance. For slot 0 that is
+    // the default app — the identical database/auth objects the
+    // pre-slot init produced.
+    RRG._app = rrgSlotApp(RRG._slot);
+    RRG._db = firebase.database(RRG._app);
+    RRG._auth = firebase.auth(RRG._app);
     RRG.available = true;
   } catch(e){
     RRG.available = false;
@@ -1338,10 +1522,16 @@ RRG.init = function(){
   RRG._auth.onAuthStateChanged(function(user){
     if (user){
       rrgLoadAccount(user).then(function(){
+        // v2.13.0: reconcile the device registry with this slot's
+        // live account (the mirror the switcher lists render from).
+        RRG.refreshActiveAccountEntry();
         RRG.ready = true;
         rrgEmit();
       });
     } else {
+      // v2.13.0: this slot's Auth says nobody is signed in, so any
+      // registry entry for it is stale — drop it.
+      rrgAccountsDrop(RRG._slot);
       rrgDetachUserListeners();
       RRG.user = null; RRG.profile = null; RRG.stats = null;
       RRG.friends = {}; RRG.friendInfo = {}; RRG.invites = {}; RRG._presenceRef = null;
@@ -2358,6 +2548,12 @@ function rrgEnsureProfilePanel(){
     panel.addEventListener("click", function(ev){
       const t = ev.target;
       if (!t || !t.closest) return;
+      const switchRow = t.closest("[data-switch-slot]");
+      if (switchRow){
+        rrgCloseProfilePanel();
+        RRG.switchAccount(parseInt(switchRow.getAttribute("data-switch-slot"), 10));
+        return;
+      }
       if (t.closest("#ppEditBtn")){
         rrgCloseProfilePanel();
         if (rrgPageName() === "home"){
@@ -2437,6 +2633,10 @@ function renderProfilePanel(){
       '<a class="pp-action" href="settings.html#account">➕ Add / switch account</a>' +
       '<a class="pp-action" href="settings.html">⚙️ All settings</a>' +
       '<a class="pp-action pp-danger" href="settings.html">🗑️ Delete account…</a>';
+    // v2.13.0: the other accounts on this device, one tap to
+    // switch — shown only when there ARE others (minimalism rule).
+    RRG.accountsList().filter(function(e){ return e.slot !== (RRG._slot || 0); })
+      .forEach(function(e){ html += rrgAccountRowHTML(e); });
   }
   html += "</div>";
   panel.innerHTML = html;

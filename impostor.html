@@ -650,8 +650,16 @@ function impInit(){
     return;
   }
   try {
-    if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
-    impState.db = firebase.database();
+    // v2.13.0: bind the BOOT slot's app (via app-common.js), so the
+    // room database carries the active account's auth — the reveals
+    // rules key off it. Falls back to the default app if the slot
+    // helpers are somehow absent.
+    if (typeof rrgSlotApp === "function" && typeof rrgBootSlot === "function"){
+      impState.db = firebase.database(rrgSlotApp(rrgBootSlot()));
+    } else {
+      if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
+      impState.db = firebase.database();
+    }
     impSetStatus("Create a room, or join one with a friend's code.");
   } catch(e){
     impSetStatus("Multiplayer is unavailable in this browser right now.");
