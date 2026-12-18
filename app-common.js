@@ -33,6 +33,19 @@ function rrgGo(url){
   if (typeof window.__rrgTestGo === "function"){ window.__rrgTestGo(url); return; }
   window.location.replace(url);
 }
+function rrgReload(){
+  // A forced reload of THIS page (account switch, active-slot
+  // removal). Navigating to the current URL with rrgGo is NOT a
+  // reload: when the URL carries a fragment — settings.html#account,
+  // home.html#friends, the normal places to switch from —
+  // location.replace to the identical URL is a same-document
+  // navigation and the page never re-runs (v2.13.1 — Paul's live
+  // report: Switch appeared to do nothing until a manual refresh).
+  // The test harness hooks window.__rrgTestGo with the
+  // distinguishable marker "reload".
+  if (typeof window.__rrgTestGo === "function"){ window.__rrgTestGo("reload"); return; }
+  window.location.reload();
+}
 function copyText(text){
   function fallback(){
     if (typeof window.prompt === "function"){ window.prompt("Copy this:", text); return true; }
@@ -1439,23 +1452,44 @@ RRG.switchAccount = function(slot){
   lsSet(ADD_SLOT_KEY, ""); // switching abandons any in-flight add
   if (!hadAdd && slot === rrgActiveSlot()) return;
   rrgSetActiveSlot(slot);
-  rrgGo(window.location.href);
+  // v2.13.1: a genuine reload, on the spot — rrgGo(current URL) was a
+  // same-document no-op whenever the URL carried a fragment.
+  rrgReload();
 };
 // Remove an account from this device: sign that slot's Auth out
 // and drop its registry entry. Slot 0 is never removed here — it
 // leaves through the ordinary Sign out, exactly as before.
+// v2.13.1 (Paul's live report: Remove "didn't work" — the account
+// stayed listed and switchable): the sign-out is now VERIFIED. A
+// freshly initialised named instance restores its persisted user
+// asynchronously, so an immediate signOut() can resolve before the
+// session has even loaded — a no-op that leaves the account signed
+// in. This waits for the slot Auth's first auth-state fire, signs
+// out, then checks currentUser really is null; the registry entry
+// is dropped only on that proof. Any failure keeps the entry and
+// returns false, so the caller can say so instead of claiming a
+// removal that never happened.
 RRG.removeAccount = async function(slot){
   slot = rrgNormalizeSlot(slot);
   if (slot === 0) return false;
-  try {
-    if (typeof firebase !== "undefined" && firebase.auth && isFirebaseConfigured(window.FIREBASE_CONFIG)){
-      await firebase.auth(rrgSlotApp(slot)).signOut();
-    }
-  } catch(e){}
+  if (typeof firebase !== "undefined" && firebase.auth && isFirebaseConfigured(window.FIREBASE_CONFIG)){
+    try {
+      const auth = firebase.auth(rrgSlotApp(slot));
+      // Wait for the instance's initial auth state — the moment its
+      // persisted session (if any) has actually loaded.
+      await new Promise(function(resolve){
+        let unsub = null, done = false;
+        const finish = function(){ if (done) return; done = true; try { if (unsub) unsub(); } catch(e){} resolve(); };
+        unsub = auth.onAuthStateChanged(finish, finish);
+      });
+      await auth.signOut();
+      if (auth.currentUser) return false; // still signed in — not removed
+    } catch(e){ return false; }
+  }
   rrgAccountsDrop(slot);
   if (slot === rrgActiveSlot()){
     rrgSetActiveSlot(0);
-    rrgGo(window.location.href);
+    rrgReload(); // v2.13.1: same forced reload as switch (was a same-URL no-op)
   }
   return true;
 };

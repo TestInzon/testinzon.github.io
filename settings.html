@@ -373,21 +373,33 @@ $("setShowMsgBadge").addEventListener("change", function(){
 // never shows a stale name. Switch reloads the page into the other
 // account (its session never ended); Remove signs that slot out
 // of this device — a two-tap confirm, no modal.
+// v2.13.1: the Remove arm lives in this variable, NOT on the DOM
+// button. renderAccount() re-renders this list on every RRG change
+// event, and a re-render between the two taps used to rebuild the
+// button unarmed — the second tap only re-armed, so Remove never
+// fired (Paul's live report). The render now derives the armed
+// state from the variable, so the arm survives re-renders.
+let armedRemoveSlot = -1;
 function renderDeviceAccounts(){
   const wrap = $("deviceAccountsList");
   if (!wrap) return;
   RRG.refreshActiveAccountEntry();
   const list = RRG.accountsList();
   const active = (typeof RRG._slot === "number") ? RRG._slot : 0;
+  // typeof-guarded so this function still runs when a test harness
+  // extracts it without the page's top-level state.
+  const armedSlot = (typeof armedRemoveSlot !== "undefined") ? armedRemoveSlot : -1;
   wrap.innerHTML = list.map(function(e){
     const isActive = e.slot === active;
+    const isArmed = e.slot === armedSlot;
     return '<div class="acct-row">' + avatarHTML({ avatarId: e.avatarId || "" }) +
       '<div class="acct-row-main"><b>' + escapeHTML(e.username || e.email || "Account") + '</b>' +
       '<span>' + escapeHTML(e.email || "") + '</span></div>' +
       (isActive
         ? '<span class="acct-active-tag">● Active</span>'
         : '<button type="button" data-acct-switch="' + e.slot + '">Switch</button>' +
-          '<button type="button" data-acct-remove="' + e.slot + '">Remove</button>') +
+          '<button type="button" data-acct-remove="' + e.slot + '"' + (isArmed ? ' data-armed="1"' : '') + '>' +
+          (isArmed ? 'Remove? Tap again' : 'Remove') + '</button>') +
       '</div>';
   }).join("");
 }
@@ -412,23 +424,30 @@ $("switchSendBtn").addEventListener("click", async function(){
     $("switchSendBtn").disabled = false;
   }
 });
-$("deviceAccountsList").addEventListener("click", async function(ev){
+async function onDeviceAccountsClick(ev){
   const t = ev.target;
   if (!t || !t.closest) return;
   const sw = t.closest("[data-acct-switch]");
   if (sw){ RRG.switchAccount(parseInt(sw.getAttribute("data-acct-switch"), 10)); return; }
   const rm = t.closest("[data-acct-remove]");
   if (rm){
-    if (rm.getAttribute("data-armed") === "1"){
-      await RRG.removeAccount(parseInt(rm.getAttribute("data-acct-remove"), 10));
-      $("accountsStatus").textContent = "Account removed from this device.";
+    const slot = parseInt(rm.getAttribute("data-acct-remove"), 10);
+    if (armedRemoveSlot === slot){
+      armedRemoveSlot = -1; // disarm before the await, so a mid-flight re-render can't show a stale arm
+      // v2.13.1: removeAccount now verifies the sign-out — report
+      // what actually happened instead of always claiming success.
+      const removed = await RRG.removeAccount(parseInt(rm.getAttribute("data-acct-remove"), 10));
+      $("accountsStatus").textContent = removed
+        ? "Account removed from this device."
+        : "⚠️ That account is still signed in on this device, so it hasn't been removed — please try again.";
       renderDeviceAccounts();
     } else {
-      rm.setAttribute("data-armed", "1");
-      rm.textContent = "Remove? Tap again";
+      armedRemoveSlot = slot;
+      renderDeviceAccounts(); // re-render derives the armed button from the variable
     }
   }
-});
+}
+$("deviceAccountsList").addEventListener("click", onDeviceAccountsClick);
 $("addAccountBtn").addEventListener("click", function(){
   const res = RRG.beginAddAccount();
   if (res && !res.ok) $("accountsStatus").textContent = res.msg;
