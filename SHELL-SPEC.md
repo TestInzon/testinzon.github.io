@@ -439,7 +439,7 @@ viewport for every page in one comparison):
 
 | Element | Reference rect |
 |---|---|
-| Left pill (`.tb-pill-left`) | **287.19×50 @ (13, 2)** (width reconciled 18 Dec 2026 to check-rendered-geometry measurements after Paul ruled "adjust everything to prioritise the size and aspect ratio of the new logo" — logo-icon.png was trimmed to the symbol's tight bounding box (1104×627), so the topbar mark now fills its full 36px height and the pill hugs the wider mark box, reading 287.19 on every page equally, cross-page equality intact; was: 268.5, reconciled 18 Dec 2026 to measurements after Paul's updated icon (padded icon box); before that: 288, reconciled 17 Dec 2026 to border-box 288.13; before that: screenshot-derived v2.5.10 value 286) |
+| Left pill (`.tb-pill-left`) | **280.31×50 @ (13, 2)** (width reconciled 18 Dec 2026 to check-rendered-geometry measurements after Paul's new ChatGPT-rendered logo set (v2.12.6) — logo-icon.png was re-trimmed to the new symbol's tight bounding box (1372×874), whose proportions are taller/narrower than the previous mark, so the topbar mark at its full 36px height is narrower and the pill hugs it, reading 280.31 on every page equally, cross-page equality intact; was: 287.19, reconciled 18 Dec 2026 to measurements after Paul ruled "adjust everything to prioritise the size and aspect ratio of the new logo" — the previous logo-icon.png was trimmed to its symbol's tight bounding box (1104×627) and the pill read 287.19; before that: 268.5, reconciled 18 Dec 2026 to measurements after Paul's updated icon (padded icon box); before that: 288, reconciled 17 Dec 2026 to border-box 288.13; before that: screenshot-derived v2.5.10 value 286) |
 | Sidebar panel (`.sidebar`, open) | **x 13, y 62, width 278** (border-box; 280 declared − borders) (y reconciled 17 Dec 2026 to check-rendered-geometry measurements — the CSS declares `top: 62px`; was: screenshot-derived v2.5.10 value 65) |
 | Profile chip (`.tb-chip`) | **147×38**, same x on all five pages |
 | Sidebar item (`.sb-item`) | **43 high** (computed 42.78px — fractional; integer readings of 42 or 43 are both the same height) |
@@ -538,7 +538,7 @@ one shared rule set in `app.css`, used by every page that carries
 it — never a per-page copy.
 
 - **Markup:** `<div class="logo-band with-word">` holding the
-  `assets/logo-full.png` lockup (`width="1323" height="983"`, alt
+  `assets/logo-full.png` lockup (`width="1397" height="1126"`, alt
   "13 Pages — Alpha and Omega over an open book") and a
   `<span class="logo-band-word">` carrying the page's word. The
   page's `.home-tagline` follows verbatim as the slim line under

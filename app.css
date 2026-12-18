@@ -105,7 +105,7 @@ h1 .gold{ color:var(--accent); }
    152px, 156px → 178px). The topbar/pill logo is untouched. */
 .logo-band{ height:188px; display:flex; align-items:center; justify-content:center;
   margin:14px 0 6px; }
-.logo-band img{ height:160px; width:auto; aspect-ratio:1152 / 928; animation:bandfade .45s ease both; }
+.logo-band img{ height:160px; width:auto; aspect-ratio:1397 / 1126; animation:bandfade .45s ease both; }
 @keyframes bandfade{ from{ opacity:0; } to{ opacity:1; } }
 @media (max-width:640px){ .logo-band{ height:152px; } .logo-band img{ height:124px; } }
 /* Showdown hero wordmark (v2.2.9, Paul: "let's do the same for the
