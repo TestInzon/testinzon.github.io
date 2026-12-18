@@ -156,7 +156,7 @@
 // the game page). The counters privacy toggle lives in the player's
 // profile (signed-in) or guest profile (this device). Account controls
 // need a signed-in account; guests see music + privacy only.
-const setState = { previewId: "", previewAudio: null, accountRendered: false, tracksExpanded: null };
+const setState = { previewId: "", previewAudio: null, accountRendered: false, tracksExpanded: null, accountHashHandled: false };
 function setMusicStatus(msg){ $("musicSettingsStatus").textContent = msg || ""; }
 function settingsTrackRow(track, own){
   const isOwn = own === track.id;
@@ -237,6 +237,54 @@ function renderAccount(){
     $("acctGuestNote").classList.remove("hidden");
   }
 }
+// ── Account deep link (v2.12.12 — Paul, 19 Dec 2026: the profile
+// panel's "➕ Add / switch account" should lead to the bottom of
+// Settings, where Sign out and the switch form are — not the top
+// of the page) ──
+// Both profile panels (app-common.js and Origin's mirror) now link
+// to settings.html#account. There is no element with id "account"
+// for the browser's own fragment jump (the panel is accountPanel),
+// so the scroll is done here, in code — the same shape as the
+// v2.12.0 Friends fix on home.html: one scroll helper, a
+// shown-page arrival route (pageshow + prerenderingchange), a
+// one-shot re-affirm once auth first renders, and hashchange +
+// click hooks for taps made while already on this page (a tap at
+// an unchanged hash fires no event at all). Two differences from
+// Home, both in the panel's favour: nothing hides this panel — it
+// is static HTML, rendered from the first frame, so there is no
+// reveal to wait for and no cached-identity gate; and the only
+// part that waits for auth, #acctMain, grows BELOW the panel's
+// top edge when it appears, so the landing never moves. The
+// panel's scroll-margin comes from the shared .panel[id] rule in
+// app.css (70px — the same rule that clears the floating pill bar
+// for Home's Friends panel). Arriving with no hash, or any other
+// hash, behaves exactly as before: the top of the page.
+function scrollToAccountPanel(){
+  const panel = $("accountPanel");
+  if (!panel) return;
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function routeAccountOnShow(){
+  if (document.prerendering) return;
+  if (window.location.hash !== "#account") return;
+  const panel = $("accountPanel");
+  if (panel) panel.scrollIntoView({ behavior: "auto", block: "start" });
+}
+window.addEventListener("pageshow", routeAccountOnShow);
+document.addEventListener("prerenderingchange", routeAccountOnShow);
+function handleSettingsHash(){
+  if (setState.accountHashHandled) return;
+  setState.accountHashHandled = true;
+  if (window.location.hash === "#account") scrollToAccountPanel();
+}
+window.addEventListener("hashchange", function(){
+  if (window.location.hash === "#account") scrollToAccountPanel();
+});
+document.addEventListener("click", function(ev){
+  const t = ev.target;
+  if (!t || !t.closest) return;
+  if (t.closest('a[href="settings.html#account"]')) scrollToAccountPanel();
+});
 $("setTrackList").addEventListener("click", function(ev){
   const target = ev.target;
   if (!target || !target.closest) return;
@@ -360,7 +408,7 @@ renderMsgBadgeSetting();
 renderAchievementsSetting();
 initAnalytics();
 RRG.init();
-RRG.onChange(function(){ renderShell(); renderAccount(); renderPrivacy(); renderMsgBadgeSetting(); renderAchievementsSetting(); });
+RRG.onChange(function(){ renderShell(); renderAccount(); renderPrivacy(); renderMsgBadgeSetting(); renderAchievementsSetting(); handleSettingsHash(); });
 </script>
 </body>
 </html>
