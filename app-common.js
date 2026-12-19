@@ -571,6 +571,8 @@ const RRG = {
   dmUnreadTotal: 0,
   _auth: null, _db: null, _started: false,
   _cbs: [], _listeners: [], _friendRefs: {}, _reqRefs: {}, _presenceRef: null,
+  // v2.24.1: per-connection presence state (see rrgSetPresence).
+  _presenceConnRef: null, _presenceConnId: null, _presenceWatch: false, _presenceOff: false,
   _dmRefs: {}, _dmMetas: {}
 };
 function rrgEmit(){
@@ -660,16 +662,170 @@ async function rrgClaimFriendCode(uid){
   }
   return "";
 }
-function rrgSetPresence(){
-  if (!RRG.user || !RRG._db) return;
+// ── Presence (v2.24.1 — defect-hunt F7 + F8 + PR3: presence
+// done properly) ─────────────────────────────────────────────
+// The record at presence/<uid> is PER-CONNECTION now:
+//   presence/<uid>/conns/<connId> = <server ts the conn registered>
+//   presence/<uid>/online         = the legacy mirror (below)
+//   presence/<uid>/lastSeen       = server ts of the last register / disconnect
+//   presence/<uid>/pv             = 2 — this record is conns-era
+// Each page instance mints ONE connId for its life,
+//   <browserInstance>-<pageInstance>
+// (joined with a hyphen: a Firebase key may not contain
+// '.', and the connId IS a key)
+// where browserInstance is a random id kept in localStorage —
+// shared by every tab of this browser profile, hub pages and
+// Origin alike (Origin mints/reads the same key) — and
+// pageInstance is random per page load. A conn registers
+// itself on sign-in and on every (re)connect (.info/connected
+// — PR3: presence follows the CONNECTION, not the page load,
+// so a socket blip heals itself with no reload), and its own
+// onDisconnect removes exactly its own entry. Closing one of
+// two tabs therefore removes one entry and the person stays
+// online (F7 — the old single node had one onDisconnect, and
+// EITHER tab's close marked the person offline everywhere).
+//
+// THE READER RULE (rrgPresenceOnline — the one place a raw
+// record is interpreted; the friend / request listeners store
+// only the normalised { online, lastSeen } it produces):
+//   ONLINE iff the record has at least one conns entry; OR —
+//   for a record with NO pv marker (written by a pre-v2.24.1
+//   client, which knows no conns) — legacy online === true
+//   with a lastSeen no more than PRESENCE_LEGACY_FRESH_MS old
+//   in SERVER time (RRG.serverNow; while the offset is still
+//   unknown the legacy flag is taken at face value — the
+//   pre-v2.24.1 behaviour — for that brief boot window). A
+//   conns-era record (pv === 2) with no live conns is OFFLINE,
+//   full stop: the legacy fields on it are a mirror for old
+//   readers, never evidence. The mirror is maintained in the
+//   safe direction only: registering writes online:true +
+//   lastSeen (a writer holding a live conn knows at least one
+//   conn exists); nothing but an explicit sign-out ever writes
+//   online:false, and it does so by transaction, only when no
+//   conns remain (rrgPresenceLeave) — one connection must
+//   never speak for the others.
+// Hiding (showStatus, v2.21.1) is untouched by all of this:
+// it stays a display gate on the reader's side
+// (statusVisibleFor), exactly as before.
+const PRESENCE_LEGACY_FRESH_MS = 10 * 60 * 1000;
+const BROWSER_INSTANCE_KEY = "tp_browser_instance";
+function rrgBrowserInstanceId(){
+  let id = null;
+  try { id = window.localStorage.getItem(BROWSER_INSTANCE_KEY); } catch(e){}
+  if (!id){
+    id = "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    try { window.localStorage.setItem(BROWSER_INSTANCE_KEY, id); } catch(e){}
+  }
+  return id;
+}
+RRG.browserInstanceId = rrgBrowserInstanceId;
+function rrgPresenceConnId(){
+  if (!RRG._presenceConnId){
+    RRG._presenceConnId = rrgBrowserInstanceId() + "-" +
+      "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  }
+  return RRG._presenceConnId;
+}
+function rrgPresenceRegister(){
+  if (!RRG.user || !RRG._db || RRG._presenceOff) return;
   try {
-    const ref = RRG._db.ref("presence/" + RRG.user.uid);
-    RRG._presenceRef = ref;
-    ref.set({ online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP });
-    try { ref.onDisconnect().cancel(); } catch(e){}
-    ref.onDisconnect().update({ online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP });
+    const base = RRG._db.ref("presence/" + RRG.user.uid);
+    RRG._presenceRef = base;
+    const connRef = base.child("conns/" + rrgPresenceConnId());
+    RRG._presenceConnRef = connRef;
+    // Cancel first (a cancel covers this location AND its
+    // children): it clears any stale ops an earlier register
+    // queued on this connection, so the two ops below are the
+    // only ones this page carries.
+    try { base.onDisconnect().cancel(); } catch(e){}
+    // This connection's departure removes exactly its own
+    // entry, and stamps the base's lastSeen as it goes.
+    connRef.onDisconnect().remove();
+    base.onDisconnect().update({ lastSeen: firebase.database.ServerValue.TIMESTAMP });
+    connRef.set(firebase.database.ServerValue.TIMESTAMP);
+    base.update({ online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP, pv: 2 });
   } catch(e){}
 }
+function rrgSetPresence(){
+  if (!RRG.user || !RRG._db) return;
+  RRG._presenceOff = false;
+  rrgPresenceRegister();
+  // PR3: registered once per page — presence follows the
+  // connection. A blip fires this conn's onDisconnect (the
+  // entry goes), the socket reconnects, .info/connected lands
+  // true again and the conn re-registers: the person is back
+  // online with no page load involved. Before this, nothing
+  // re-marked presence after a blip — a blipped user showed
+  // offline until their next page load.
+  if (RRG._presenceWatch) return;
+  RRG._presenceWatch = true;
+  try {
+    RRG._db.ref(".info/connected").on("value", function(snap){
+      if (snap && snap.val() === true) rrgPresenceRegister();
+    });
+  } catch(e){}
+}
+// Sign-out, from this browser: remove this page's conn, then
+// every conn THIS BROWSER minted (its other tabs share the
+// sign-out — Firebase Auth is per browser profile, so signing
+// out here signs them out too, and their conns must not
+// linger), and flip the legacy mirror offline ONLY if no
+// conns remain — another device's conns are untouched and
+// keep the person online. Runs while this client is still
+// authed, so the writes are allowed on its own node.
+async function rrgPresenceLeave(){
+  RRG._presenceOff = true;
+  const base = RRG._presenceRef;
+  if (!base) return;
+  try { if (RRG._presenceConnRef) await RRG._presenceConnRef.remove(); } catch(e){}
+  try { await base.update({ lastSeen: firebase.database.ServerValue.TIMESTAMP }); } catch(e){}
+  try {
+    const prefix = rrgBrowserInstanceId();
+    await base.transaction(function(cur){
+      if (!cur || typeof cur !== "object") return cur;
+      if (cur.conns && typeof cur.conns === "object"){
+        Object.keys(cur.conns).forEach(function(k){
+          if (k.indexOf(prefix) === 0) delete cur.conns[k];
+        });
+        if (!Object.keys(cur.conns).length) delete cur.conns;
+      }
+      if (!cur.conns) cur.online = false;
+      return cur;
+    });
+  } catch(e){}
+}
+function rrgPresenceOnline(raw){
+  if (!raw || typeof raw !== "object") return false;
+  const conns = raw.conns;
+  if (conns && typeof conns === "object" && Object.keys(conns).length) return true;
+  // A conns-era record with no live conns is offline — its
+  // legacy fields are a mirror for old readers, not evidence.
+  if (raw.pv === 2) return false;
+  // A pre-v2.24.1 record: the legacy flag, trusted only while
+  // its lastSeen is fresh in server time (an old client that
+  // vanished without its onDisconnect firing ages out instead
+  // of haunting the friends list forever).
+  if (raw.online !== true) return false;
+  const ls = typeof raw.lastSeen === "number" ? raw.lastSeen : null;
+  if (ls === null) return false;
+  const now = RRG.serverNow();
+  if (now === null) return true;
+  const age = now - ls;
+  return age <= PRESENCE_LEGACY_FRESH_MS && age >= -60000;
+}
+RRG.presenceOnline = rrgPresenceOnline;
+// The shape every surface already reads: { online, lastSeen }.
+// info.presence is ALWAYS this normalised object now (never
+// the raw record), so the display expressions keep their
+// exact v2.21.1 meaning on every surface.
+function rrgNormalizePresence(raw){
+  if (!raw || typeof raw !== "object") return { online: false, lastSeen: null };
+  return {
+    online: rrgPresenceOnline(raw),
+    lastSeen: typeof raw.lastSeen === "number" ? raw.lastSeen : null
+  };
+}
+RRG.normalizePresence = rrgNormalizePresence;
 function rrgListen(ref, callback){
   const wrapped = function(snapshot){ callback(snapshot); };
   RRG._listeners.push({ ref: ref, callback: wrapped });
@@ -745,7 +901,9 @@ function rrgSyncFriendListeners(){
     };
     const presenceCb = function(snapshot){
       const info = RRG.friendInfo[fuid] || (RRG.friendInfo[fuid] = {});
-      info.presence = snapshot.val();
+      // v2.24.1: store the NORMALISED presence (the reader
+      // rule lives in rrgPresenceOnline), never the raw record.
+      info.presence = rrgNormalizePresence(snapshot.val());
       rrgEmit();
     };
     const trackersCb = function(snapshot){
@@ -805,7 +963,8 @@ function rrgSyncRequestListeners(){
     };
     const presenceCb = function(snapshot){
       const info = RRG.friendReqInfo[ruid] || (RRG.friendReqInfo[ruid] = {});
-      info.presence = snapshot.val();
+      // v2.24.1: normalised, exactly as the friend listener's.
+      info.presence = rrgNormalizePresence(snapshot.val());
       rrgEmit();
     };
     RRG._reqRefs[ruid] = { profileRef: profileRef, profileCb: profileCb, presenceRef: presenceRef, presenceCb: presenceCb };
@@ -1010,9 +1169,9 @@ RRG.achievementsVisibleFor = achievementsVisibleFor;
 // well.") The switch lives on the profile (showStatus, default
 // ON), readable by friends exactly like showAchievements.
 // Hiding is a DISPLAY rule only: presence itself keeps being
-// written exactly as before (rrgSetPresence — rooms and games
-// rely on the record); every surface that would SHOW someone's
-// status consults this and renders no status at all for them.
+// written (rrgSetPresence — rooms and games rely on the
+// record); every surface that would SHOW someone's status
+// consults this and renders no status at all for them.
 function statusVisibleFor(profileLike){
   if (!profileLike) return true;
   return profileLike.showStatus !== false;
@@ -3685,9 +3844,9 @@ RRG.finishAdd = function(){
 RRG.cancelAdd = function(){ lsSet(ADD_SLOT_KEY, ""); };
 // Switch the active account. Nothing is signed out: the chosen
 // slot's persisted session signs in on its own after the reload —
-// no fresh link, no Google prompt. The old account's presence ref
-// carries an onDisconnect (rrgSetPresence), so it is marked
-// offline as this page's connection closes.
+// no fresh link, no Google prompt. The old account's presence
+// conn carries its own onDisconnect (rrgSetPresence), so its
+// entry is removed as this page's connection closes.
 RRG.switchAccount = function(slot){
   slot = rrgNormalizeSlot(slot);
   const hadAdd = RRG.addSlot() !== null;
@@ -3818,6 +3977,7 @@ RRG.init = function(){
       rrgDetachUserListeners();
       RRG.user = null; RRG.profile = null; RRG.stats = null;
       RRG.friends = {}; RRG.friendInfo = {}; RRG.invites = {}; RRG._presenceRef = null;
+      RRG._presenceConnRef = null;
       RRG.friendRequests = { in: {}, out: {} }; RRG.friendReqInfo = {};
       RRG.ready = true;
       rrgEmit();
@@ -4347,9 +4507,13 @@ RRG.consumePendingGoogleLink = async function(){
 RRG.signOut = async function(){
   RRG.clearPendingGoogleLink();
   if (!RRG._auth) return;
-  try {
-    if (RRG._presenceRef) await RRG._presenceRef.update({ online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP });
-  } catch(e){}
+  // v2.24.1: presence leaves properly first (per-connection —
+  // rrgPresenceLeave removes this browser's conns and flips
+  // the legacy mirror only if none remain), while this client
+  // is still authed and allowed to write its own node. The
+  // old line wrote { online: false } from whichever tab
+  // signed out — F7's bug in its purest form.
+  try { await rrgPresenceLeave(); } catch(e){}
   try { await RRG._auth.signOut(); } catch(e){}
 };
 // ── Friend requests (v2.14.0 — the owner, 19 Dec 2026) ──────────────

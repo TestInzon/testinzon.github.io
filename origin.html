@@ -4640,7 +4640,14 @@ init();
   function tpSignOut(){
     tpClosePanel();
     if (window.firebase && firebase.auth) {
-      try { tpAuth().signOut(); } catch(e){}
+      /* v2.24.1: presence leaves first (tpPresenceLeave —
+         this browser's conns go, the mirror flips only if
+         none remain), while this client is still authed and
+         allowed to write its own presence node; then the
+         sign-out itself. */
+      tpPresenceLeave().then(function(){
+        try { tpAuth().signOut(); } catch(e){}
+      });
     }
   }
   function tpLeaveGuest(){
@@ -5573,6 +5580,100 @@ init();
     } catch(e){}
     window.location.reload();
   }
+  /* ── Presence (v2.24.1 — defect-hunt F8 + PR3; the hub's
+     rrgSetPresence discipline in Origin's idiom) ──
+     Origin never wrote presence before this: a signed-in
+     reader showed OFFLINE to their friends for the whole
+     reading session, because the hub page that had marked
+     them online was gone and nothing here replaced it. The
+     record is the hub's exact shape — presence/<uid> with
+     per-connection entries under conns/<connId>, the legacy
+     { online, lastSeen } mirror and the pv: 2 marker — kept
+     under the same discipline: this page's conn registers on
+     sign-in and on every (re)connect (.info/connected —
+     PR3, presence follows the connection, not the page
+     load), its own onDisconnect removes exactly its own
+     entry, and sign-out (tpPresenceLeave) removes this
+     browser's conns and flips the mirror only when none
+     remain. The connId is <browserInstance>-<pageInstance>
+     (a hyphen: a Firebase key may not contain '.'), the
+     browser instance read from / minted into the SAME
+     localStorage key the hub uses (tp_browser_instance), so
+     a hub tab and an Origin tab of one browser are one
+     browser to the sign-out sweep — exactly as they are to
+     Firebase Auth. Readers (all on hub pages) interpret the
+     record through the one reader rule, RRG.presenceOnline. */
+  var tpPresenceConnId = null;
+  var tpPresenceWatch = false;
+  var tpPresenceOff = false;
+  var tpPresenceRef = null;
+  var tpPresenceConnRef = null;
+  function tpBrowserInstanceId(){
+    var id = null;
+    try { id = localStorage.getItem("tp_browser_instance"); } catch(e){}
+    if (!id){
+      id = "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      try { localStorage.setItem("tp_browser_instance", id); } catch(e){}
+    }
+    return id;
+  }
+  function tpPresenceRegister(){
+    if (!uid || !window.firebase || tpPresenceOff) return;
+    try {
+      var db = tpDB();
+      var base = db.ref("presence/" + uid);
+      tpPresenceRef = base;
+      if (!tpPresenceConnId){
+        tpPresenceConnId = tpBrowserInstanceId() + "-" +
+          "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      }
+      var connRef = base.child("conns/" + tpPresenceConnId);
+      tpPresenceConnRef = connRef;
+      try { base.onDisconnect().cancel(); } catch(e){}
+      connRef.onDisconnect().remove();
+      base.onDisconnect().update({ lastSeen: firebase.database.ServerValue.TIMESTAMP });
+      connRef.set(firebase.database.ServerValue.TIMESTAMP);
+      base.update({ online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP, pv: 2 });
+    } catch(e){}
+  }
+  function tpSetPresence(){
+    if (!uid || !window.firebase) return;
+    tpPresenceOff = false;
+    tpPresenceRegister();
+    if (tpPresenceWatch) return;
+    tpPresenceWatch = true;
+    try {
+      tpDB().ref(".info/connected").on("value", function(snap){
+        if (snap && snap.val() === true) tpPresenceRegister();
+      });
+    } catch(e){}
+  }
+  function tpPresenceLeave(){
+    tpPresenceOff = true;
+    var base = tpPresenceRef;
+    if (!base) return Promise.resolve();
+    var prefix = tpBrowserInstanceId();
+    var cr = tpPresenceConnRef;
+    var chain = Promise.resolve();
+    if (cr) chain = chain.then(function(){ return cr.remove(); }).catch(function(){});
+    chain = chain.then(function(){
+      return base.update({ lastSeen: firebase.database.ServerValue.TIMESTAMP });
+    }).catch(function(){});
+    chain = chain.then(function(){
+      return base.transaction(function(cur){
+        if (!cur || typeof cur !== "object") return cur;
+        if (cur.conns && typeof cur.conns === "object"){
+          Object.keys(cur.conns).forEach(function(k){
+            if (k.indexOf(prefix) === 0) delete cur.conns[k];
+          });
+          if (!Object.keys(cur.conns).length) delete cur.conns;
+        }
+        if (!cur.conns) cur.online = false;
+        return cur;
+      });
+    }).catch(function(){});
+    return chain;
+  }
   function tpBootFirebase(){
     if (tpBootDone) return;
     tpBootDone = true;
@@ -5583,6 +5684,10 @@ init();
         tpAuth().onAuthStateChanged(function(user){
           if (user) {
             uid = user.uid;
+            /* v2.24.1 (F8): Origin writes presence too — the
+               reader is online from here, not just from hub
+               pages. */
+            tpSetPresence();
             var db = tpDB();
             statsRef = db.ref("users/" + uid + "/stats");
             trackersRef = db.ref("users/" + uid + "/trackers");
@@ -5644,6 +5749,11 @@ init();
             tpProgressRef = null; tpProgressCb = null; tpProgressLoaded = false;
             tpProgress = { chapters: {}, blackout: {} };
             dmDetach();
+            /* v2.24.1: this page's conn is either removed by
+               the sign-out path (tpPresenceLeave) or by its
+               own onDisconnect when the socket closes; just
+               drop the local handles. */
+            tpPresenceRef = null; tpPresenceConnRef = null;
             uid = null; statsRef = null; trackersRef = null;
             renderSync();
             var g = guestIdentity();
