@@ -370,7 +370,11 @@ a backdrop sat at 55; the element and its layer went together.)
   click, Esc, or a second chip click. The panel is an overlay: page layout
   never moves.
 - **Return to Session pill:** shows in its reserved slot on every page except
-  Showdown itself, only while a session flag exists.
+  the session's own game page, only while a session flag exists. The stored
+  session record names its game (v2.23.0; records from before the field
+  existed are Showdown's): a Showdown session routes to showdown.html, an
+  Impostor session to impostor.html, each with its own title string, and
+  each game page's pill hides only for its own game's session.
 - **Floating pills (v2.5.0):** the bar container carries no surface and
   no pointer events; each pill carries its own surface (fill + blur +
   border + shadow) and `pointer-events:auto`. Content scrolling under

@@ -796,6 +796,10 @@ function rrgSyncRequestListeners(){
       const info = RRG.friendReqInfo[ruid] || (RRG.friendReqInfo[ruid] = {});
       info.name = value.username || value.displayName || info.name || "Player";
       if (value.avatarId) info.avatarId = value.avatarId;
+      // v2.23.0 (finding 6): the requester's description rides
+      // along too, so the profile card opened from a request
+      // row can show who they are, not just their name.
+      if (value.description !== undefined) info.description = value.description;
       info.showStatus = value.showStatus;
       rrgEmit();
     };
@@ -1974,6 +1978,41 @@ RRG.clearGameInvitesForRoom = function(code){
   });
   if (changed) rrgSentInvitesWrite(ledger);
 };
+// ── Sent-invite visibility + cancel (v2.23.0 — audit finding 3) ──
+// Until this release the ledger above was write-only bookkeeping:
+// a host who had invited a friend could neither SEE the invite
+// still standing nor withdraw it. The lobbies now render one
+// "Waiting for {friend} — Cancel invite" line per ledger entry
+// for their room (filtered there against the room's seats, so a
+// friend who has joined stops being "waited for"), and Cancel
+// performs exactly the removal RRG.writeGameInvite performs on
+// a re-invite: the record goes from the friend's invites node
+// and the ledger entry goes with it. The ledger stays the only
+// source — an inviter still cannot read a friend's invites
+// node (owner-read), so a friend who DISMISSED an invite leaves
+// a line standing until the room closes (clearGameInvitesForRoom
+// then sweeps the ledger); the line's Cancel stays harmless
+// either way, removing a record that is no longer there.
+RRG.sentInvitesForRoom = function(code){
+  if (!code) return [];
+  const ledger = rrgSentInvitesRead();
+  return Object.keys(ledger).filter(function(key){ return ledger[key] === code; }).map(function(key){
+    const parts = key.split("|");
+    return { friendUid: parts[0], game: parts[1] || "showdown" };
+  });
+};
+RRG.cancelGameInvite = async function(friendUid, game, code){
+  if (!RRG.user || !RRG._db || !friendUid || !code) return false;
+  try { await RRG._db.ref("users/" + friendUid + "/invites/" + code).remove(); }
+  catch(e){ return false; }
+  const ledger = rrgSentInvitesRead();
+  const key = friendUid + "|" + game;
+  if (ledger[key] === code){
+    delete ledger[key];
+    rrgSentInvitesWrite(ledger);
+  }
+  return true;
+};
 // ── Start a game invite from a friends surface (v2.19.0; the
 // implementation LIFTED here in v2.22.3 so every menu that
 // offers 🎮 Invite to a game — Home's friend ⋯ menu, the
@@ -2350,6 +2389,9 @@ const RRG_STRINGS = {
   "shell.menuWaiting": { en: "Show or hide the sidebar — {n} waiting", ko: "사이드바 열기/닫기 — {n}개 대기 중" },
   "shell.session":   { en: "↩ Return to Session", ko: "↩ 세션으로 돌아가기" },
   "shell.sessionTitle": { en: "You have a Showdown session waiting", ko: "Showdown 세션이 기다리고 있어요" },
+  /* v2.23.0: the session record names its game; an Impostor
+     session's pill carries its own title (see rrgRenderSessionPill). */
+  "shell.sessionTitleImp": { en: "You have an Impostor session waiting", ko: "Impostor 세션이 기다리고 있어요" },
   /* ── theme + language controls ── */
   "theme.label":     { en: "Theme", ko: "테마" },
   "theme.light":     { en: "☀️ Light", ko: "☀️ 라이트" },
@@ -2526,6 +2568,9 @@ const RRG_STRINGS = {
   "banner.ended":      { en: "That game has ended", ko: "그 게임은 종료됐어요" },
   /* ── game invites ── */
   "invite.fromFallback": { en: "A friend", ko: "친구" },
+  /* v2.23.0: the lobby's sent-invite lines (audit finding 3) */
+  "invite.waitingFor":   { en: "Waiting for {name}", ko: "{name} 님을 기다리고 있어요" },
+  "invite.cancelInvite": { en: "Cancel invite", ko: "초대 취소" },
   /* ── accounts ── */
   "acct.maxReached": { en: "This device already has {n} accounts — remove one before adding another.", ko: "이 기기에는 이미 계정이 {n}개 있어요 — 추가하려면 하나를 먼저 삭제해 주세요." },
   "del.signInFirst": { en: "You need to be signed in to delete an account.", ko: "계정을 삭제하려면 로그인해야 해요." },
@@ -2995,6 +3040,10 @@ const RRG_STRINGS = {
   "sd.roomCreatedInvited": { en: "Room created — your friend has been invited 🎉 They'll see it on their homepage.", ko: "방을 만들었어요 — 친구를 초대했어요 🎉 상대 홈페이지에 보일 거예요." },
   "sd.roomCreatedShare": { en: "Room created 🎉 The invite couldn't be sent just then — share the room code instead: {code}", ko: "방을 만들었어요 🎉 방금 초대를 보내지 못했어요 — 대신 방 코드를 공유하세요: {code}" },
   "sd.sessionOtherTab": { en: "That session belongs to another tab — this tab can't pick it up. If the room is still open, join again with its code: {code}", ko: "그 세션은 다른 탭의 것이에요 — 이 탭에서는 이어받을 수 없어요. 방이 아직 열려 있으면 코드로 다시 참가하세요: {code}" },
+  /* v2.23.0 (defect-hunt AC3): the account-switch refusal — the
+     seat is a signed-in seat and this tab now holds a DIFFERENT
+     account, so the token alone must not hand the seat over. */
+  "sd.sessionOtherAccount": { en: "That session belongs to a different account — this account can't pick it up. If the room is still open, join again with its code: {code}", ko: "그 세션은 다른 계정의 것이에요 — 이 계정에서는 이어받을 수 없어요. 방이 아직 열려 있으면 코드로 다시 참가하세요: {code}" },
   "sd.welcomeBack":    { en: "Welcome back — you're in room {code} again. 🎉", ko: "다시 오신 것을 환영해요 — {code} 방에 다시 들어왔어요. 🎉" },
   "sd.invitesNeedAccount": { en: "Invites need a signed-in account — guests can share the room code instead.", ko: "초대는 로그인한 계정이 필요해요 — 게스트는 방 코드를 공유하세요." },
   "sd.alreadyInRoom":  { en: "· already in this room", ko: "· 이미 이 방에 있어요" },
@@ -3056,6 +3105,11 @@ const RRG_STRINGS = {
   "imp.tagline":       { en: "Everyone knows the word but one. Find the pretender.", ko: "한 사람만 단어를 몰라요. 가짜를 찾아내세요." },
   "imp.setupH":        { en: "🕵️ Play Impostor · 3–10 players", ko: "🕵️ Impostor 플레이 · 3–10명" },
   "imp.createRoom":    { en: "🏠 Create a room", ko: "🏠 방 만들기" },
+  /* v2.23.0: Impostor's own copy-invite lines (the shared lines
+     2 + 4 stay sd.inviteLine2 / sd.inviteLine4 — they are
+     game-neutral; lines 1 + 3 name the game and its join button). */
+  "imp.inviteLine1":   { en: "🎭 Join my 13 Pages Impostor game!", ko: "🎭 내 13페이지 Impostor 게임에 들어와요!" },
+  "imp.inviteLine3":   { en: "Open the game, tap Join with code, and enter the code.", ko: "게임을 열고 코드로 참가를 눌러 코드를 입력하세요." },
   "imp.introNote":     { en: "One player is secretly the impostor: everyone else sees the round's word, the impostor sees only the grid of twelve. Give one careful clue each, debate, then vote — and if you catch the impostor, they get one last guess at the word. Joining while a round is on makes you a spectator until the next round.", ko: "한 명이 비밀리에 Impostor예요: 나머지는 라운드의 단어를 보고, Impostor는 열둘의 격자만 봐요. 각자 신중한 단서 하나씩을 주고, 토론한 뒤 투표하세요 — Impostor를 잡으면 단어 맞히기 기회가 한 번 주어져요. 라운드 중에 들어오면 다음 라운드까지 관중이에요." },
   "imp.lobbyTitle":    { en: "🕵️ Impostor room", ko: "🕵️ Impostor 방" },
   "imp.sessionTally":  { en: "🏆 Session tally", ko: "🏆 세션 점수" },
@@ -3207,7 +3261,8 @@ const RRG_STRINGS = {
   "org.syncSaving":    { en: "Saving words…", ko: "단어 저장 중…" },
   "org.syncSaved":     { en: "✓ Words saved", ko: "✓ 단어 저장됨" },
   "org.returnToSession": { en: "↩ Return to Session", ko: "↩ 세션으로 돌아가기" },
-  "org.sessionWaiting": { en: "You have a Showdown session waiting", ko: "기다리고 있는 Showdown 세션이 있어요" }
+  "org.sessionWaiting": { en: "You have a Showdown session waiting", ko: "기다리고 있는 Showdown 세션이 있어요" },
+  "org.sessionWaitingImp": { en: "You have an Impostor session waiting", ko: "기다리고 있는 Impostor 세션이 있어요" }
 };
 
 function langPref(){
@@ -5124,19 +5179,26 @@ function rrgInstallPreloads(){
   document.addEventListener("pointerdown", arm, true);
 }
 
-// ── Return to Session pill (v2.2.0, item 4) ──
+// ── Return to Session pill (v2.2.0, item 4; per-game v2.23.0) ──
 // Lives in a reserved slot in the top bar (the slot is always in the
 // DOM, so the pill fading in can never move the mark or the chip —
 // the bar's height is fixed and the chip is right-anchored). It shows
-// on every page EXCEPT the game page itself, and only while a session
-// flag exists.
+// on every page EXCEPT the session's own game page, and only while a
+// session flag exists. The record names its game since v2.23.0
+// (game: "showdown" | "impostor"; a record without the field is a
+// Showdown one — every record written before this release was
+// Showdown's), and the pill routes to that game's page.
 function rrgRenderSessionPill(){
   const slot = $("tbSessionSlot");
   if (!slot) return;
-  const s = rrgPageName() !== "game" ? rrgSessionGet() : null;
-  slot.innerHTML = s
-    ? '<a class="tb-session" href="showdown.html" title="' + rrgT("shell.sessionTitle") + '">' + rrgT("shell.session") + '</a>'
-    : "";
+  const s = rrgSessionGet();
+  const game = s && s.code ? (s.game === "impostor" ? "impostor" : "showdown") : "";
+  const here = window.location.pathname.split("/").pop().toLowerCase();
+  const onOwnPage = (game === "impostor" && here === "impostor.html") || (game === "showdown" && here === "showdown.html");
+  if (!s || !game || onOwnPage){ slot.innerHTML = ""; return; }
+  slot.innerHTML = game === "impostor"
+    ? '<a class="tb-session" href="impostor.html" title="' + rrgT("shell.sessionTitleImp") + '">' + rrgT("shell.session") + '</a>'
+    : '<a class="tb-session" href="showdown.html" title="' + rrgT("shell.sessionTitle") + '">' + rrgT("shell.session") + '</a>';
 }
 
 // ── Profile panel (v2.2.0, items 11+12) ──
@@ -5690,7 +5752,7 @@ function rrgFpHTML(fuid){
       // want it.
       '<button type="button" class="tc-play fp-invite" data-fp-invite="' + fuid + '">' + RRG.t("home.inviteToGame") + '</button>';
   return profilePreviewHTML(
-    { name: info.name || (fb && fb.name) || RRG.t("shell.player"), avatarId: info.avatarId || (fb && fb.avatarId) || "", description: info.description || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
+    { name: info.name || (fb && fb.name) || RRG.t("shell.player"), avatarId: info.avatarId || (fb && fb.avatarId) || "", description: info.description || ((RRG.friendReqInfo || {})[fuid] || {}).description || (fb && fb.description) || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
     { trackers: info.trackers, online: online }
   ) + achHTML + actions;
 }

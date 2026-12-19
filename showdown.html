@@ -239,6 +239,7 @@
     </div>
     <p class="note" id="inviteFriendsNote"></p>
   </div>
+  <div id="mpSentInvites"></div>
 </div>
 
 <div class="panel hidden" id="leaderboardPanel">
@@ -1083,6 +1084,10 @@ function mpRenderRoom(room){
       mpSetGameStatus(players.length >= 2 ? RRG.t("sd.shareCode") : RRG.t("sd.startNowOrWait"));
     }
     mpRegisterDisconnect();
+    // v2.23.0: the host's sent-invite lines ride the room
+    // render (a friend joining is a room change, so the
+    // "Waiting for" line vanishes on the same pass).
+    mpRenderSentInvites();
     // v2.13.3: clear seats that stayed offline past the grace,
     // and keep a slow watch so the ageing is noticed even when
     // nothing else in the room changes.
@@ -1224,7 +1229,7 @@ function mpAttachRoom(ref, code, isHost, name){
   // record also carries this tab's seat token (see the seat-token
   // block at mpRestoreSession) — the copy in the shared record is only
   // ever matched against the per-tab copy, never trusted on its own.
-  rrgSessionSet({ code: code, playerId: mpState.playerId, name: name, isHost: !!isHost, ts: Date.now(), seat: mpState.seatToken || "" });
+  rrgSessionSet({ code: code, playerId: mpState.playerId, name: name, isHost: !!isHost, ts: Date.now(), seat: mpState.seatToken || "", game: "showdown" });
   mpSetPassageLocked(true);
   acctRefreshInvite();
   $("multiplayerPanel").classList.add("hidden");
@@ -1243,6 +1248,13 @@ async function mpCreateRoom(){
   if (containsProfanity(name)){ mpSetStatus(RRG.t("sd.nameNotAllowed")); $("mpNameInput").focus(); return; }
   const passage = getPassage();
   const passageData = { ver: passage.ver, chapter: passage.chapter, endChapter: passage.endChapter, from: passage.from, to: passage.to, label: refLabel(passage) };
+  // v2.23.0 (the owner's lobby-switching rule): creating a room while
+  // seated in another first leaves that room properly — this
+  // tab's live room through the normal Leave path, or a room
+  // only the stored session record remembers (another page of
+  // this tab visited since) through the remote departure.
+  if (mpState.active) await mpLeaveRoom();
+  await mpDepartOtherRoom(null);
   const playerId = mpMakeId("player");
   mpState.playerId = playerId;
   let attached = false;
@@ -1293,6 +1305,13 @@ async function mpJoinRoom(){
     mpSetStatus(RRG.t("sd.enterCode"));
     return;
   }
+  // v2.23.0 (the owner's lobby-switching rule): joining from inside
+  // a live room of THIS tab first leaves that room properly —
+  // unless the code names the room we're already in.
+  if (mpState.active){
+    if (mpState.roomCode === code) return;
+    await mpLeaveRoom();
+  }
   const ref = mpState.db.ref("rooms/" + code);
   $("mpJoinBtn").disabled = true;
   try {
@@ -1312,6 +1331,12 @@ async function mpJoinRoom(){
       mpSetStatus(RRG.t("sd.roomFull10"));
       return;
     }
+    // v2.23.0: the target room takes us — now leave the room
+    // the stored session record remembers (a seat held from
+    // another page of this tab), with full succession if we
+    // host it. A record we could not prove is ours (token /
+    // account gate) is left exactly as found.
+    await mpDepartOtherRoom(code);
     const playerId = mpMakeId("player");
     const result = await ref.child("players").transaction(function(players){
       players = players || {};
@@ -1467,9 +1492,13 @@ async function mpLeaveRoom(){
   try {
     if (wasHost){
       // v2.8.0 (the owner): the longest-serving co-host inherits the
-      // room instead of it closing on everyone. With no co-host,
-      // the host leaving closes the room, as before.
-      const heir = room ? mpPickHeir(room, myId) : null;
+      // room instead of it closing on everyone. v2.23.0 (the owner's
+      // lobby-switching rule, 19 Dec 2026): a DELIBERATE leave
+      // now falls through to the longest-serving PLAYER when
+      // there is no co-host (mpPickSuccessor) — the room closes
+      // only when it would be left empty. The accident sweep
+      // keeps the co-host-only mpPickHeir (v2.13.3).
+      const heir = room ? mpPickSuccessor(room, myId) : null;
       if (heir){
         await ref.update(mpHostTransferUpdates(room, heir, null, Date.now()));
         chatPushEvent(RRG.t("sd.nowHost", { name: ((room.players[heir] || {}).name || RRG.t("shell.player")) }));
@@ -1486,6 +1515,61 @@ async function mpLeaveRoom(){
     }
   } catch(e){}
   mpResetLocal(RRG.t("sd.leftMatch"));
+}
+// ── Deliberate departure from a room this tab is NOT attached
+// to (v2.23.0 — the owner's lobby-switching rule, 19 Dec 2026) ──
+// Joining or creating a room while the stored session record
+// still names another room (the player visited Home or another
+// page mid-lobby, then followed an invite) must leave that room
+// PROPERLY — as if Leave had been tapped there: a player's seat
+// goes at once; a host's departure runs mpPickSuccessor and the
+// room closes only when it would be left empty. The seat is
+// departed only when it is provably THIS tab's: the same seat
+// token + account-uid gates that guard reattach (mpSeatToken-
+// Matches / mpSeatUidAllowed). A record that fails either gate
+// is not ours to dismantle and is left exactly as found — the
+// accident machinery (v2.13.3 grace) owns abandoned seats.
+async function mpDepartRemoteSeat(ref, room, playerId){
+  const out = { closed: false, heir: null };
+  const seat = (room.players || {})[playerId];
+  if (!seat) return out;
+  if (room.hostId === playerId){
+    const heir = mpPickSuccessor(room, playerId);
+    if (heir){
+      await ref.update(mpHostTransferUpdates(room, heir, null, Date.now()));
+      try {
+        await ref.child("chat").push({ kind: "event", text: RRG.t("sd.nowHost", { name: ((room.players[heir] || {}).name || RRG.t("shell.player")) }), at: firebase.database.ServerValue.TIMESTAMP });
+      } catch(e){}
+      await ref.child("players/" + playerId).remove();
+      out.heir = heir;
+    } else {
+      await ref.remove();
+      out.closed = true;
+    }
+  } else {
+    await ref.child("players/" + playerId).remove();
+  }
+  return out;
+}
+async function mpDepartOtherRoom(exceptCode){
+  const s = rrgSessionGet();
+  if (!s || !s.code || s.code === exceptCode) return;
+  if (s.game && s.game !== "showdown") return;
+  if (!mpState.db) return;
+  let snap = null;
+  try { snap = await mpState.db.ref("rooms/" + s.code).once("value"); } catch(e){ return; }
+  if (!snap || !snap.exists()){ rrgSessionClear(); mpSeatTokenClear(); return; }
+  const room = snap.val();
+  if (!room || room.game === "impostor") return;
+  const seat = (room.players || {})[s.playerId];
+  if (!seat){ rrgSessionClear(); mpSeatTokenClear(); return; }
+  if (!mpSeatTokenMatches(s) || !mpSeatUidAllowed(seat)) return;
+  try {
+    const out = await mpDepartRemoteSeat(mpState.db.ref("rooms/" + s.code), room, s.playerId);
+    if (out.closed && RRG.user) RRG.clearGameInvitesForRoom(s.code);
+  } catch(e){}
+  rrgSessionClear();
+  mpSeatTokenClear();
 }
 function mpSubmitResult(grade, text){
   if (!mpState.active || !mpState.roomRef || mpState.submitted) return;
@@ -1701,19 +1785,26 @@ function sessionApplyContinue(session, round, playerId){
   return next;
 }
 // The click-a-player menu's action matrix, as data so the rules
-// are testable exactly as shipped: host-only management for
-// people, remove-only for bots, nothing on yourself, and plain
-// players / co-hosts get no people actions at all.
-function mpMenuActions(room, viewerId, targetId){
+// are testable exactly as shipped. v2.23.0 (audit finding 7 — the
+// old matrix dead-ended for everyone but the host): every viewer
+// now gets View profile on every other player, and Send friend
+// request when both sides are signed-in non-friends — the caller
+// computes that as canRequest (it needs account state the pure
+// matrix must not read). Host/co-host management stays, BELOW
+// those two: remove-only for bots, host-only people management,
+// nothing on yourself.
+function mpMenuActions(room, viewerId, targetId, canRequest){
   const players = (room && room.players) || {};
   const viewer = players[viewerId], target = players[targetId];
   if (!room || !viewer || !target) return [];
+  if (targetId === viewerId) return [];
   const viewerIsHost = room.hostId === viewerId;
   const viewerManages = viewerIsHost || !!viewer.isCoHost;
-  if (target.isBot) return viewerManages ? ["removeBot"] : [];
-  if (targetId === viewerId) return [];
-  if (!viewerIsHost) return [];
-  const actions = [target.isCoHost ? "removeCoHost" : "makeCoHost", "promoteHost", "removePlayer"];
+  if (target.isBot) return viewerManages ? ["viewProfile", "removeBot"] : ["viewProfile"];
+  const actions = ["viewProfile"];
+  if (canRequest) actions.push("sendFriendRequest");
+  if (!viewerIsHost) return actions;
+  actions.push(target.isCoHost ? "removeCoHost" : "makeCoHost", "promoteHost", "removePlayer");
   return actions;
 }
 // The longest-serving co-host inherits when the host leaves
@@ -1726,6 +1817,26 @@ function mpPickHeir(room, excludeId){
     const p = players[id];
     if (id === excludeId || !p || p.isBot || !p.isCoHost) return;
     if (!best || (p.coHostSince || 0) < (players[best].coHostSince || 0)) best = id;
+  });
+  return best;
+}
+// The owner's lobby-switching rule (19 Dec 2026): a host who
+// DELIBERATELY leaves (Leave tapped, or switching to another
+// lobby) hands the room to the longest-serving co-host first,
+// then to the longest-serving PLAYER — the room closes only
+// when nobody is left. This deliberately widens mpPickHeir,
+// which stays co-host-only for the v2.13.3 ACCIDENT sweep (a
+// vanished host's room is a different question from a host who
+// chose to go). Bots are never eligible in either.
+function mpPickSuccessor(room, excludeId){
+  const heir = mpPickHeir(room, excludeId);
+  if (heir) return heir;
+  const players = (room && room.players) || {};
+  let best = null;
+  Object.keys(players).forEach(function(id){
+    const p = players[id];
+    if (id === excludeId || !p || p.isBot) return;
+    if (!best || (p.joinedAt || 0) < (players[best].joinedAt || 0)) best = id;
   });
   return best;
 }
@@ -1890,11 +2001,17 @@ function mpOpenPlayerMenu(playerId, x, y){
   const menu = $("playerMenu");
   if (!target || !menu) return;
   const labels = {
+    viewProfile: RRG.t("home.viewProfile"), sendFriendRequest: RRG.t("fr.sendRequest"),
     makeCoHost: RRG.t("sd.menuMakeCoHost"), removeCoHost: RRG.t("sd.menuRemoveCoHost"),
     promoteHost: RRG.t("sd.menuPromoteHost"), removePlayer: RRG.t("sd.menuRemovePlayer"),
     removeBot: RRG.t("sd.menuRemovePlayer")
   };
-  const actions = mpMenuActions(room, mpState.playerId, playerId);
+  // v2.23.0 (finding 7): Send friend request shows only when
+  // both sides are signed in and not already connected — the
+  // same friendState gate the room's inline button has always
+  // used (rrgAddButtonHTML).
+  const canRequest = !!(RRG.user && target.uid && target.friendCode && RRG.friendState(target.uid) === "stranger");
+  const actions = mpMenuActions(room, mpState.playerId, playerId, canRequest);
   const role = target.isBot ? "" : (target.isHost ? " 👑 Host" : (target.isCoHost ? " ⭐ Co-host" : ""));
   menu.innerHTML = '<div class="player-menu-head">' + avatarHTML(target) + " <b>" + escapeHTML(target.name || "Player") + "</b>" + role + "</div>" +
     (actions.length
@@ -1945,11 +2062,35 @@ async function mpRemovePlayer(playerId){
 }
 function mpMenuDispatch(action, playerId){
   mpClosePlayerMenu();
-  if (action === "makeCoHost") mpMakeCoHost(playerId);
+  if (action === "viewProfile") mpViewPlayerProfile(playerId);
+  else if (action === "sendFriendRequest"){
+    const target = ((mpState.room || {}).players || {})[playerId];
+    if (target && target.friendCode){
+      RRG.sendFriendRequest(target.friendCode).then(function(r){ mpSetGameStatus(r.msg); });
+    }
+  }
+  else if (action === "makeCoHost") mpMakeCoHost(playerId);
   else if (action === "removeCoHost") mpRemoveCoHost(playerId);
   else if (action === "promoteHost") mpPromoteHost(playerId);
   else if (action === "removePlayer") mpRemovePlayer(playerId);
   else if (action === "removeBot") mpRemoveBot(playerId);
+}
+// v2.23.0 (finding 7): the room player's profile card — the
+// shared modal in its no-actions form. A signed-in player opens
+// under their account uid (full public profile, achievements
+// included, exactly as a friend's card); a bot or an
+// account-less guest has no profile node, so the card is keyed
+// by their room player id and shows their ROOM identity from
+// the fallback (name, avatar, description). The card lives
+// exactly as long as the player is still in this room.
+function mpViewPlayerProfile(playerId){
+  const target = ((mpState.room || {}).players || {})[playerId];
+  if (!target) return;
+  RRG.openFriendProfile(target.uid || playerId, {
+    actions: false,
+    fallback: { name: target.name || "Player", avatarId: target.avatarId || "", description: target.description || "", online: null },
+    valid: function(){ return !!(((mpState.room || {}).players || {})[playerId]); }
+  });
 }
 
 // ── Bots (v2.7.0 — the owner, 17 Dec 2026, 11:37 PM AEDT) ──
@@ -2339,6 +2480,19 @@ function mpSeatTokenMatches(session){
   const t = mpSeatTokenRead();
   return !!t && t.code === session.code && t.playerId === session.playerId && t.token === session.seat;
 }
+// v2.23.0 (defect-hunt AC3 — the hypothesis was REAL): the token
+// gate alone proves this TAB minted the seat, but the tab can
+// change ACCOUNT (the v2.13.0 switcher reloads in place, keeping
+// sessionStorage and localStorage), and the previous account's
+// seat would then be reattached under the new account. A seat
+// that carries an account uid reattaches only when the CURRENT
+// account is that same uid; a seat with no uid (a guest's) is
+// the token's alone to prove. Null-safe by construction: with
+// no signed-in user, a uid-carrying seat is refused.
+function mpSeatUidAllowed(seatRec){
+  if (!seatRec || !seatRec.uid) return true;
+  return !!(typeof RRG !== "undefined" && RRG && RRG.user && RRG.user.uid === seatRec.uid);
+}
 // ── Return to Session restore (v2.2.0, item 4) ──
 // Landing on the game page with a live session flag puts the player
 // back in their room: reattached as the same player when their seat
@@ -2387,6 +2541,12 @@ async function mpRestoreSession(){
   }
   const s = rrgSessionGet();
   if (!s) return;
+  // v2.23.0: the shared record names its game — a record that
+  // belongs to Impostor is left exactly as found (its own page
+  // restores it; clearing or consuming it here would strand
+  // that seat). Records written before the field existed are
+  // Showdown's, as they always were.
+  if (s.game && s.game !== "showdown") return;
   let snap = null;
   try { snap = await mpState.db.ref("rooms/" + s.code).once("value"); } catch(e){}
   if (!snap || !snap.exists()){ rrgSessionClear(); return; }
@@ -2403,6 +2563,18 @@ async function mpRestoreSession(){
       rrgSessionClear();
       mpSeatTokenClear();
       mpSetStatus(RRG.t("sd.sessionOtherTab", { code: codeWas }));
+      return;
+    }
+    // v2.23.0 (AC3): the token matched, but if the seat belongs
+    // to a signed-in account and this tab now holds a DIFFERENT
+    // account (an in-tab switch), the seat is not this account's
+    // to pick up — same refusal shape, its own honest wording.
+    // The seat itself stays untouched, exactly as above.
+    if (!mpSeatUidAllowed(players[s.playerId])){
+      const codeWas = s.code;
+      rrgSessionClear();
+      mpSeatTokenClear();
+      mpSetStatus(RRG.t("sd.sessionOtherAccount", { code: codeWas }));
       return;
     }
     mpState.playerId = s.playerId;
@@ -2472,6 +2644,39 @@ async function sendInvites(){
   await Promise.all(writes);
   $("inviteFriendsNote").textContent = RRG.t("sd.invitesSentTo", { n: targets.length, noun: RRG.t(targets.length === 1 ? "sd.friendNoun1" : "sd.friendNounN") });
   mpSetGameStatus(RRG.t("sd.invitesSent"));
+  mpRenderSentInvites();
+}
+// ── Sent invites, visible + cancellable (v2.23.0 — finding 3) ──
+// Host only: one line per invite the ledger says is still out
+// for THIS room — "Waiting for {friend} — Cancel invite". The
+// line is filtered against the room's seats: a friend who has
+// joined is no longer waited for (their record was consumed on
+// join anyway). Cancel runs RRG.cancelGameInvite, the exact
+// removal a re-invite performs. A friend who dismissed their
+// invite leaves a line standing (their invites node is theirs
+// alone to read) — Cancel clears it harmlessly.
+function mpRenderSentInvites(){
+  const box = $("mpSentInvites");
+  if (!box) return;
+  if (!RRG.user || !mpState.isHost || !mpState.roomCode || !mpState.room || mpState.room.status !== "lobby"){
+    box.innerHTML = "";
+    return;
+  }
+  const inRoom = {};
+  Object.keys(mpState.room.players || {}).forEach(function(pid){
+    const p = mpState.room.players[pid];
+    if (p && p.uid) inRoom[p.uid] = true;
+  });
+  const lines = RRG.sentInvitesForRoom(mpState.roomCode).filter(function(entry){
+    return entry.game === "showdown" && !inRoom[entry.friendUid];
+  });
+  box.innerHTML = lines.map(function(entry){
+    const info = (RRG.friendInfo || {})[entry.friendUid] || {};
+    const name = info.name || RRG.t("invite.fromFallback");
+    return '<p class="note">' + escapeHTML(RRG.t("invite.waitingFor", { name: name })) +
+      ' — <button type="button" class="linklike" data-cancel-invite="' + escapeHTML(entry.friendUid) + '">' +
+      escapeHTML(RRG.t("invite.cancelInvite")) + "</button></p>";
+  }).join("");
 }
 function recordStats(grade, modePlayed, won){
   // Signed-in players record into their saved stats (which also feeds the
@@ -3667,6 +3872,15 @@ $("mpPlayerList").addEventListener("click", function(ev){
 });
 $("inviteCancelBtn").addEventListener("click", function(){ $("inviteFriendsPanel").classList.add("hidden"); });
 $("inviteSendBtn").addEventListener("click", sendInvites);
+// v2.23.0: cancelling one of the host's sent invites.
+$("mpSentInvites").addEventListener("click", function(ev){
+  const btn = ev.target && ev.target.closest ? ev.target.closest("[data-cancel-invite]") : null;
+  if (!btn || btn.disabled) return;
+  btn.disabled = true;
+  RRG.cancelGameInvite(btn.getAttribute("data-cancel-invite"), "showdown", mpState.roomCode).then(function(){
+    mpRenderSentInvites();
+  });
+});
 $("roundExitBtn").addEventListener("click", roundExit);
 $("mpRejoinBtn").addEventListener("click", function(){
   $("testPanel").classList.remove("hidden");
@@ -3712,7 +3926,12 @@ $("mpPlayerList").addEventListener("click", function(ev){
 });
 $("playerMenu").addEventListener("click", function(ev){
   const btn = ev.target && ev.target.closest ? ev.target.closest("[data-menu-action]") : null;
-  if (btn) mpMenuDispatch(btn.getAttribute("data-menu-action"));
+  // v2.23.0: the dispatch needs the player the menu was opened
+  // for — it was previously called with the action alone, so
+  // every menu action silently received an undefined playerId
+  // and did nothing (latent until finding 7 gave the menu
+  // actions every viewer uses).
+  if (btn) mpMenuDispatch(btn.getAttribute("data-menu-action"), playerMenu.playerId);
 });
 document.addEventListener("pointerdown", function(ev){
   if (playerMenu.openFor && ev.target && ev.target.closest &&

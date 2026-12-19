@@ -2074,7 +2074,8 @@ var TP_STRINGS = {
   "org.syncSaving": { en: "Saving words…", ko: "단어 저장 중…" },
   "org.syncSaved": { en: "✓ Words saved", ko: "✓ 단어 저장됨" },
   "org.returnToSession": { en: "↩ Return to Session", ko: "↩ 세션으로 돌아가기" },
-  "org.sessionWaiting": { en: "You have a Showdown session waiting", ko: "기다리고 있는 Showdown 세션이 있어요" }
+  "org.sessionWaiting": { en: "You have a Showdown session waiting", ko: "기다리고 있는 Showdown 세션이 있어요" },
+  "org.sessionWaitingImp": { en: "You have an Impostor session waiting", ko: "기다리고 있는 Impostor 세션이 있어요" }
 };
   function tpLangPref(){
     try {
@@ -4253,11 +4254,14 @@ init();
       s = raw ? JSON.parse(raw) : null;
     } catch(e){}
     if (s && s.code) {
+      /* v2.23.0: the record names its game (a record without the
+         field is a Showdown one) — the pill routes to that game's
+         page, with its own waiting title. */
       var a = document.createElement("a");
       a.className = "tb-session";
-      a.href = HUB + "showdown.html";
+      a.href = HUB + (s.game === "impostor" ? "impostor.html" : "showdown.html");
       a.textContent = tpT("org.returnToSession");
-      a.title = tpT("org.sessionWaiting");
+      a.title = tpT(s.game === "impostor" ? "org.sessionWaitingImp" : "org.sessionWaiting");
       sessionSlot.innerHTML = ""; sessionSlot.appendChild(a);
     } else {
       sessionSlot.innerHTML = "";
