@@ -6,7 +6,7 @@
 <title>13 Pages Project — Settings</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -25,6 +25,27 @@
     if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
     var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
     if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint language (v2.21.0, the owner's no-snapping rule) ──
+// The Project language preference (localStorage tp_lang:
+// en | ko — shared with 13 Pages Origin on this origin) is
+// resolved and put on <html lang> before first paint, so a
+// Korean player never sees a flash of English chrome. With no
+// stored choice, a Korean device (navigator.language ko-*)
+// preselects Korean for this page only — nothing is stored
+// until the player picks a language. This snippet is identical
+// in every page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_lang");
+    if (v !== "en" && v !== "ko"){
+      v = /^ko/i.test(window.navigator.language || "") ? "ko" : "en";
+      window.__tpLang = v;
+    }
+    if (v === "ko") document.documentElement.setAttribute("lang", "ko");
   } catch(e){}
 })();
 </script>
@@ -48,113 +69,119 @@
 <div id="topbar"></div>
 <div id="sidebar"></div>
 <header>
-  <h1>⚙️ <span class="gold">Settings</span></h1>
-  <p class="tagline">Your music, your privacy, your account — for the whole 13 Pages Project.</p>
+  <h1>⚙️ <span class="gold" data-i18n="set.title">Settings</span></h1>
+  <p class="tagline" data-i18n="set.tagline">Your music, your privacy, your account — for the whole 13 Pages Project.</p>
 </header>
 
 
 <div class="panel" id="appearancePanel">
-  <h2>🌗 Appearance</h2>
-  <p class="note" style="font-style:normal;">One theme for the whole 13 Pages Project — the hub, 13 Pages Showdown and 13 Pages Origin all follow it. Auto follows your device's light/dark setting. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
-  <div class="theme-seg" role="group" aria-label="Theme">
-    <button type="button" class="theme-seg-btn" data-theme-value="light">☀️ Light</button>
-    <button type="button" class="theme-seg-btn" data-theme-value="dark">🌙 Dark</button>
-    <button type="button" class="theme-seg-btn" data-theme-value="auto">Auto</button>
+  <h2 data-i18n="set.appearanceH">🌗 Appearance</h2>
+  <p class="note" style="font-style:normal;" data-i18n="set.themeNote">One theme for the whole 13 Pages Project — the hub, 13 Pages Showdown and 13 Pages Origin all follow it. Auto follows your device's light/dark setting. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
+  <div class="theme-seg" role="group" aria-label="Theme" data-i18n-aria="theme.label">
+    <button type="button" class="theme-seg-btn" data-theme-value="light" data-i18n="theme.light">☀️ Light</button>
+    <button type="button" class="theme-seg-btn" data-theme-value="dark" data-i18n="theme.dark">🌙 Dark</button>
+    <button type="button" class="theme-seg-btn" data-theme-value="auto" data-i18n="theme.auto">Auto</button>
   </div>
-  <p class="note" id="themeStatus"></p>
+    <p class="note" id="themeStatus"></p>
+  <p class="note" style="font-style:normal;" data-i18n="set.langNote">One language for the whole Project's buttons, menus and messages — the Bible text itself already carries both languages in the games. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
+  <div class="theme-seg lang-seg" role="group" aria-label="Language" data-i18n-aria="lang.label">
+    <button type="button" class="theme-seg-btn" data-lang-value="en">English</button>
+    <button type="button" class="theme-seg-btn" data-lang-value="ko">한국어</button>
+  </div>
+  <p class="note" id="langStatus"></p>
 </div>
 
 <div class="panel" id="musicSettingsPanel">
-  <h2>🎵 Music</h2>
-  <p class="note" style="font-style:normal;">Background music plays in 13 Pages Showdown only — it fades in when you make or join a lobby. The track you choose here is the one you hear; there's no separate picker in the game any more (just a mute button there).</p>
+  <h2 data-i18n="set.musicH">🎵 Music</h2>
+  <p class="note" style="font-style:normal;" data-i18n="set.musicNote">Background music plays in 13 Pages Showdown only — it fades in when you make or join a lobby. The track you choose here is the one you hear; there's no separate picker in the game any more (just a mute button there).</p>
   <div class="track-list" id="setTrackList"></div>
   <div class="music-controls">
-    <div class="field"><label for="setVolume">Volume</label>
+    <div class="field"><label for="setVolume" data-i18n="set.volume">Volume</label>
       <input type="range" id="setVolume" min="0" max="100" step="1"></div>
     <span class="note" id="setVolumeLabel" style="margin-top:0;"></span>
   </div>
   <div class="setting-row">
-    <div class="setting-text"><b>Music on/off</b><span>Turn all background music off, everywhere in the game.</span></div>
-    <label class="switch-row"><input type="checkbox" id="setMusicEnabled"> On</label>
+    <div class="setting-text"><b data-i18n="set.musicOnOff">Music on/off</b><span data-i18n="set.musicOnOffSub">Turn all background music off, everywhere in the game.</span></div>
+    <label class="switch-row"><input type="checkbox" id="setMusicEnabled"> <span data-i18n="set.on">On</span></label>
   </div>
   <div class="setting-row">
-    <div class="setting-text"><b>Quiet while reciting (ducking)</b><span>Music automatically fades out completely while anyone is reciting a verse.</span></div>
-    <label class="switch-row"><input type="checkbox" id="setDucking"> On</label>
+    <div class="setting-text"><b data-i18n="set.ducking">Quiet while reciting (ducking)</b><span data-i18n="set.duckingSub">Music automatically fades out completely while anyone is reciting a verse.</span></div>
+    <label class="switch-row"><input type="checkbox" id="setDucking"> <span data-i18n="set.on">On</span></label>
   </div>
   <p class="note" id="musicSettingsStatus"></p>
 </div>
 
 <div class="panel" id="privacyPanel">
-  <h2>🔎 Personal trackers</h2>
-  <p class="note" style="font-style:normal;">Choose which of your personal trackers friends can see on your profile — each one separately. Your game stats and match history are never shown to friends. Off means only you can see that tracker.</p>
+  <h2 data-i18n="set.privacyH">🔎 Personal trackers</h2>
+  <p class="note" style="font-style:normal;" data-i18n="set.privacyNote">Choose which of your personal trackers friends can see on your profile — each one separately. Your game stats and match history are never shown to friends. Off means only you can see that tracker.</p>
   <div class="setting-row">
-    <div class="setting-text"><b>📖 Verses memorised</b><span>Friends can see how many verses you've memorised.</span></div>
-    <label class="switch-row"><input type="checkbox" id="setShowVerses"> On</label>
+    <div class="setting-text"><b data-i18n="set.versesT">📖 Verses memorised</b><span data-i18n="set.versesSub">Friends can see how many verses you've memorised.</span></div>
+    <label class="switch-row"><input type="checkbox" id="setShowVerses"> <span data-i18n="set.on">On</span></label>
   </div>
   <div class="setting-row">
-    <div class="setting-text"><b>🔎 Words revealed</b><span>Friends can see how many words you've revealed in 13 Pages Origin.</span></div>
-    <label class="switch-row"><input type="checkbox" id="setShowWords"> On</label>
+    <div class="setting-text"><b data-i18n="set.wordsT">🔎 Words revealed</b><span data-i18n="set.wordsSub">Friends can see how many words you've revealed in 13 Pages Origin.</span></div>
+    <label class="switch-row"><input type="checkbox" id="setShowWords"> <span data-i18n="set.on">On</span></label>
   </div>
   <div class="setting-row">
-    <div class="setting-text"><b>🏅 Achievements</b><span>Friends can see your achievements on your profile.</span></div>
-    <label class="switch-row"><input type="checkbox" id="setShowAchievements"> On</label>
+    <div class="setting-text"><b data-i18n="set.achT">🏅 Achievements</b><span data-i18n="set.achSub">Friends can see your achievements on your profile.</span></div>
+    <label class="switch-row"><input type="checkbox" id="setShowAchievements"> <span data-i18n="set.on">On</span></label>
   </div>
   <p class="note" id="privacyStatus"></p>
 </div>
 
 <div class="panel" id="messagesPanel">
-  <h2>💬 Messages</h2>
-  <p class="note" style="font-style:normal;">The little red count that sits on the Messages item in the sidebar (and in 13 Pages Origin's menu) when friends have written to you. Turning it off only hides the count — your unread messages are still counted underneath, and the true total comes back the moment you turn it on again. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
+  <h2 data-i18n="set.messagesH">💬 Messages</h2>
+  <p class="note" style="font-style:normal;" data-i18n="set.msgNote">The little red count that sits on the Messages item in the sidebar (and in 13 Pages Origin's menu) when friends have written to you. Turning it off only hides the count — your unread messages are still counted underneath, and the true total comes back the moment you turn it on again. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
   <div class="setting-row">
-    <div class="setting-text"><b>💬 Messages badge</b><span>Show the unread count on the Messages item.</span></div>
-    <label class="switch-row"><input type="checkbox" id="setShowMsgBadge"> On</label>
+    <div class="setting-text"><b data-i18n="set.msgBadgeT">💬 Messages badge</b><span data-i18n="set.msgBadgeSub">Show the unread count on the Messages item.</span></div>
+    <label class="switch-row"><input type="checkbox" id="setShowMsgBadge"> <span data-i18n="set.on">On</span></label>
   </div>
   <p class="note" id="msgBadgeStatus"></p>
 </div>
 
 <div class="panel" id="notifyPanel">
-  <h2>🔔 Notifications</h2>
-  <p class="note" style="font-style:normal;">Get a pop-up on this device when a friend sends you a message, a friend request, or an invite to a game. The pop-ups work while the site is open in a tab — if the browser is fully closed, nothing pops, and the badges will be waiting when you next open the site. On an iPhone, adding the site to your Home Screen gives the best result. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device. Turning the switch on asks your browser for permission — if the browser says no, the switch turns back off and tells you how to allow it.</p>
+  <h2 data-i18n="set.notifyH">🔔 Notifications</h2>
+  <p class="note" style="font-style:normal;" data-i18n="set.notifyNote">Get a pop-up on this device when a friend sends you a message, a friend request, or an invite to a game. The pop-ups work while the site is open in a tab — if the browser is fully closed, nothing pops, and the badges will be waiting when you next open the site. On an iPhone, adding the site to your Home Screen gives the best result. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device. Turning the switch on asks your browser for permission — if the browser says no, the switch turns back off and tells you how to allow it.</p>
   <div class="setting-row">
-    <div class="setting-text"><b>🔔 Device notifications</b><span>Pop up on this device for new messages, friend requests and game invites.</span></div>
-    <label class="switch-row"><input type="checkbox" id="setDeviceNotify"> On</label>
+    <div class="setting-text"><b data-i18n="set.notifyT">🔔 Device notifications</b><span data-i18n="set.notifySub">Pop up on this device for new messages, friend requests and game invites.</span></div>
+    <label class="switch-row"><input type="checkbox" id="setDeviceNotify"> <span data-i18n="set.on">On</span></label>
   </div>
   <p class="note" id="notifyStatus"></p>
 </div>
 
 <div class="panel" id="accountPanel">
-  <h2>👤 Account</h2>
-  <p class="note hidden" id="acctOffNote">Accounts are unavailable right now — your music and privacy settings above still work on this device.</p>
+  <h2 data-i18n="set.accountH">👤 Account</h2>
+  <p class="note hidden" id="acctOffNote" data-i18n="set.acctOff">Accounts are unavailable right now — your music and privacy settings above still work on this device.</p>
   <div id="acctGuestNote" class="hidden">
-    <p class="note" style="font-style:normal;">🔒 Account controls need an account. You're playing as a guest, so there's nothing to sign out of or delete — your guest profile lives only on this device. Sign in from the <a href="index.html">sign-in page</a> to get account controls.</p>
+    <p class="note" style="font-style:normal;" data-i18n-html="set.acctGuest">🔒 Account controls need an account. You're playing as a guest, so there's nothing to sign out of or delete — your guest profile lives only on this device. Sign in from the <a href="index.html">sign-in page</a> to get account controls.</p>
   </div>
   <div id="acctMain" class="hidden">
-    <p>Signed in as <b id="acctEmailText"></b></p>
+    <p><span data-i18n="set.signedInAs">Signed in as </span><b id="acctEmailText"></b></p>
     <div class="btn-row">
-      <button id="signOutBtn">🚪 Sign out</button>
+      <button id="signOutBtn" data-i18n="home.signOut">🚪 Sign out</button>
     </div>
-    <h3>👥 Accounts on this device</h3>
-    <p class="note" style="font-style:normal;">Accounts you add stay signed in on this device, side by side — Switch moves between them without signing in again. Removing an account signs it out of this device only; the account itself is untouched.</p>
+    <h3 data-i18n="set.devicesH">👥 Accounts on this device</h3>
+    <p class="note" style="font-style:normal;" data-i18n="set.devicesNote">Accounts you add stay signed in on this device, side by side — Switch moves between them without signing in again. Removing an account signs it out of this device only; the account itself is untouched.</p>
     <div id="deviceAccountsList"></div>
     <div class="btn-row">
-      <button id="addAccountBtn">➕ Add account</button>
+      <button id="addAccountBtn" data-i18n="set.addAccount">➕ Add account</button>
     </div>
     <p class="note" id="accountsStatus"></p>
-    <h3>📧 Switch by email link</h3>
-    <p class="note" style="font-style:normal;">Enter another email address and we'll send it a sign-in link. Opening that link switches this device to that account — it replaces the account above as the active one. To keep both accounts on this device instead, use Add account.</p>
+    <h3 data-i18n="set.switchH">📧 Switch by email link</h3>
+    <p class="note" style="font-style:normal;" data-i18n="set.switchNote">Enter another email address and we'll send it a sign-in link. Opening that link switches this device to that account — it replaces the account above as the active one. To keep both accounts on this device instead, use Add account.</p>
     <div class="row" style="margin-top:8px;">
-      <div class="field"><label for="switchEmailInput">Another email</label>
+      <div class="field"><label for="switchEmailInput" data-i18n="set.anotherEmail">Another email</label>
         <input type="email" id="switchEmailInput" placeholder="other@example.com" autocomplete="email"></div>
-      <div class="field"><button id="switchSendBtn" class="primary">📧 Email a sign-in link</button></div>
+      <div class="field"><button id="switchSendBtn" class="primary" data-i18n="set.emailLinkBtn">📧 Email a sign-in link</button></div>
     </div>
     <p class="note" id="switchStatus"></p>
     <div class="danger-zone">
-      <h3>⚠️ Danger zone — delete account</h3>
-      <p class="note" style="font-style:normal;">Deleting your account removes your profile, stats, personal trackers and friend code, and takes you out of every friend's list. This cannot be undone. To confirm, type <b>DELETE</b> below.</p>
+      <h3 data-i18n="set.dangerH">⚠️ Danger zone — delete account</h3>
+      <p class="note" style="font-style:normal;" data-i18n-html="set.dangerNote">Deleting your account removes your profile, stats, personal trackers and friend code, and takes you out of every friend's list. This cannot be undone. To confirm, type <b>DELETE</b> below.</p>
       <div class="row" style="margin-top:10px;">
-        <div class="field"><label for="deleteConfirmInput">Type DELETE to confirm</label>
+        <div class="field"><label for="deleteConfirmInput" data-i18n="set.typeDelete">Type DELETE to confirm</label>
           <input type="text" class="confirm-input" id="deleteConfirmInput" placeholder="DELETE" autocomplete="off"></div>
-        <div class="field"><button id="deleteBtn" class="danger" disabled>🗑️ Delete my account</button></div>
+        <div class="field"><button id="deleteBtn" class="danger" disabled data-i18n="set.deleteBtn">🗑️ Delete my account</button></div>
       </div>
       <p class="note" id="deleteStatus"></p>
     </div>
@@ -182,8 +209,8 @@ function settingsTrackRow(track, own){
     '<span class="track-art-wrap"><img class="track-art" src="' + track.art + '" alt="" loading="lazy" onerror="this.remove()"></span>' +
     '<div class="track-main"><div class="track-title">' + escapeHTML(track.title) + "</div>" +
     '<div class="track-sub">' + escapeHTML(track.by) + " · " + escapeHTML(track.mood) + "</div></div>" +
-    '<button type="button" class="small" data-preview-track="' + track.id + '">' + (previewing ? "⏸ Stop" : "▶ Preview") + "</button>" +
-    (isOwn ? '<span class="badge">♪ Yours</span>' : '<button type="button" class="small" data-set-track="' + track.id + '">Use</button>') +
+    '<button type="button" class="small" data-preview-track="' + track.id + '">' + (previewing ? RRG.t("set.stop") : RRG.t("set.preview")) + "</button>" +
+    (isOwn ? '<span class="badge">' + RRG.t("set.yours") + '</span>' : '<button type="button" class="small" data-set-track="' + track.id + '">' + RRG.t("set.use") + '</button>') +
     "</div>";
 }
 function renderTrackList(){
@@ -196,14 +223,14 @@ function renderTrackList(){
   const expanded = setState.tracksExpanded;
   let html = '<div class="track-row' + (own === "" ? " current" : "") + '">' +
     '<span class="track-art-wrap">🎲</span>' +
-    '<div class="track-main"><div class="track-title">🎲 Automatic</div>' +
-    '<div class="track-sub">' + escapeHTML(musicTrackById(MUSIC_DEFAULT_TRACK).title) + ' — the friendly default</div></div>' +
-    (own === "" ? '<span class="badge">♪ Yours</span>' : '<button type="button" class="small" data-set-track="">Use</button>') +
+    '<div class="track-main"><div class="track-title">' + RRG.t("set.automatic") + '</div>' +
+    '<div class="track-sub">' + escapeHTML(RRG.t("set.autoSub", { title: musicTrackById(MUSIC_DEFAULT_TRACK).title })) + '</div></div>' +
+    (own === "" ? '<span class="badge">' + RRG.t("set.yours") + '</span>' : '<button type="button" class="small" data-set-track="">' + RRG.t("set.use") + '</button>') +
     "</div>";
   html += MUSIC_TRACKS.slice(0, MUSIC_PICKER_FIRST).map(function(track){ return settingsTrackRow(track, own); }).join("");
   html += '<div class="track-more' + (expanded ? "" : " is-collapsed") + '" id="setTrackMore">' +
     MUSIC_TRACKS.slice(MUSIC_PICKER_FIRST).map(function(track){ return settingsTrackRow(track, own); }).join("") + "</div>";
-  html += '<button type="button" class="track-more-btn" data-more-toggle="1">' + (expanded ? "Show less ▴" : "Show all music ▾") + "</button>";
+  html += '<button type="button" class="track-more-btn" data-more-toggle="1">' + (expanded ? RRG.t("set.showLess") : RRG.t("set.showAllMusic")) + "</button>";
   $("setTrackList").innerHTML = html;
   const more = $("setTrackMore");
   if (more) more.style.maxHeight = expanded ? more.scrollHeight + "px" : "0px";
@@ -315,7 +342,7 @@ $("setTrackList").addEventListener("click", function(ev){
       more.style.maxHeight = setState.tracksExpanded ? more.scrollHeight + "px" : "0px";
       more.classList.toggle("is-collapsed", !setState.tracksExpanded);
     }
-    moreBtn.textContent = setState.tracksExpanded ? "Show less ▴" : "Show all music ▾";
+    moreBtn.textContent = setState.tracksExpanded ? RRG.t("set.showLess") : RRG.t("set.showAllMusic");
     return;
   }
   const previewBtn = target.closest("[data-preview-track]");
@@ -323,7 +350,7 @@ $("setTrackList").addEventListener("click", function(ev){
   const useBtn = target.closest("[data-set-track]");
   if (useBtn){
     musicPrefSet({ track: useBtn.getAttribute("data-set-track") || "" });
-    setMusicStatus("✅ Saved — that's the track you'll hear.");
+    setMusicStatus(RRG.t("set.trackSaved"));
     renderTrackList();
   }
 });
@@ -334,11 +361,11 @@ $("setVolume").addEventListener("input", function(){
 });
 $("setMusicEnabled").addEventListener("change", function(){
   musicPrefSet({ enabled: $("setMusicEnabled").checked });
-  setMusicStatus($("setMusicEnabled").checked ? "✅ Music on." : "✅ Music off — the game will stay silent for you.");
+  setMusicStatus($("setMusicEnabled").checked ? RRG.t("set.musicOn") : RRG.t("set.musicOff"));
 });
 $("setDucking").addEventListener("change", function(){
   musicPrefSet({ ducking: $("setDucking").checked });
-  setMusicStatus("✅ Saved.");
+  setMusicStatus(RRG.t("set.saved"));
 });
 async function saveTrackerToggle(){
   // Per-tracker switches (v2.2.0, item 3). The legacy showCounters
@@ -348,8 +375,8 @@ async function saveTrackerToggle(){
   const words = $("setShowWords").checked;
   const saved = await RRG.saveProfile({ showVerses: verses, showWords: words, showCounters: verses || words });
   $("privacyStatus").textContent = saved
-    ? "✅ Saved — 📖 verses " + (verses ? "shown" : "hidden") + ", 🔎 words " + (words ? "shown" : "hidden") + "."
-    : "That couldn't be saved just then. Please check your connection and try again.";
+    ? RRG.t("set.trackersSaved", { verses: RRG.t(verses ? "set.shown" : "set.hiddenW"), words: RRG.t(words ? "set.shown" : "set.hiddenW") })
+    : RRG.t("set.saveFailed");
 }
 $("setShowVerses").addEventListener("change", saveTrackerToggle);
 $("setShowWords").addEventListener("change", saveTrackerToggle);
@@ -363,8 +390,8 @@ $("setShowAchievements").addEventListener("change", function(){
   const on = $("setShowAchievements").checked;
   RRG.setAchievementsVisible(on);
   $("privacyStatus").textContent = on
-    ? "✅ Saved — friends can see your achievements."
-    : "✅ Saved — your achievements are hidden from friends. You always see your own.";
+    ? RRG.t("set.achShown")
+    : RRG.t("set.achHidden");
 });
 function renderMsgBadgeSetting(){
   if (document.activeElement !== $("setShowMsgBadge")) $("setShowMsgBadge").checked = RRG.msgBadgePref();
@@ -373,8 +400,8 @@ $("setShowMsgBadge").addEventListener("change", function(){
   const on = $("setShowMsgBadge").checked;
   RRG.setMsgBadge(on);
   $("msgBadgeStatus").textContent = on
-    ? "✅ Saved — the unread count will show on the Messages item."
-    : "✅ Saved — the badge is hidden. Your unread messages are still being counted.";
+    ? RRG.t("set.badgeOn")
+    : RRG.t("set.badgeOff");
 });
 // v2.20.0: the device-notifications switch — its own pref
 // (prefs/deviceNotifications, default OFF: opt-in). Turning it
@@ -388,19 +415,19 @@ $("setDeviceNotify").addEventListener("change", async function(){
   const on = $("setDeviceNotify").checked;
   if (!on){
     RRG.setDeviceNotifications(false);
-    $("notifyStatus").textContent = "✅ Saved — device notifications are off. The badges still count as always.";
+    $("notifyStatus").textContent = RRG.t("set.notifyOffStatus");
     return;
   }
   const res = await RRG.enableDeviceNotifications();
   if (res === "on"){
-    $("notifyStatus").textContent = "✅ Saved — this device will pop up for new messages, friend requests and game invites while the site is open.";
+    $("notifyStatus").textContent = RRG.t("set.notifyOnStatus");
   } else {
     $("setDeviceNotify").checked = false;
     $("notifyStatus").textContent = res === "denied"
-      ? "🚫 Your browser blocked notifications for this site, so the switch stays off. To allow them, open the site settings from your browser's address bar, set Notifications to Allow, then turn this switch on again."
+      ? RRG.t("set.notifyDenied")
       : res === "unsupported"
-        ? "🚫 This browser doesn't support notifications, so there is nothing to turn on here."
-        : "The browser didn't answer the permission ask just then — please try the switch again.";
+        ? RRG.t("set.notifyUnsupported")
+        : RRG.t("set.notifyNoAnswer");
   }
 });
 // ── Accounts on this device (v2.13.0) ──
@@ -430,13 +457,13 @@ function renderDeviceAccounts(){
     const isActive = e.slot === active;
     const isArmed = e.slot === armedSlot;
     return '<div class="acct-row">' + avatarHTML({ avatarId: e.avatarId || "" }) +
-      '<div class="acct-row-main"><b>' + escapeHTML(e.username || e.email || "Account") + '</b>' +
+      '<div class="acct-row-main"><b>' + escapeHTML(e.username || e.email || RRG.t("set.account")) + '</b>' +
       '<span>' + escapeHTML(e.email || "") + '</span></div>' +
       (isActive
-        ? '<span class="acct-active-tag">● Active</span>'
-        : '<button type="button" data-acct-switch="' + e.slot + '">Switch</button>' +
+        ? '<span class="acct-active-tag">' + RRG.t("set.active") + '</span>'
+        : '<button type="button" data-acct-switch="' + e.slot + '">' + RRG.t("set.switch") + '</button>' +
           '<button type="button" data-acct-remove="' + e.slot + '"' + (isArmed ? ' data-armed="1"' : '') + '>' +
-          (isArmed ? 'Remove? Tap again' : 'Remove') + '</button>') +
+          (isArmed ? RRG.t("set.removeArm") : RRG.t("set.remove")) + '</button>') +
       '</div>';
   }).join("");
 }
@@ -447,16 +474,16 @@ $("signOutBtn").addEventListener("click", async function(){
 $("switchSendBtn").addEventListener("click", async function(){
   const email = $("switchEmailInput").value.trim();
   if (!RRG.validEmail(email)){
-    $("switchStatus").textContent = "Please enter the other email address first.";
+    $("switchStatus").textContent = RRG.t("set.enterOtherEmail");
     return;
   }
   const indexUrl = window.location.href.split(/[?#]/)[0].replace(/settings\.html$/, "index.html");
   $("switchSendBtn").disabled = true;
   try {
     await RRG.sendLink(email, indexUrl);
-    $("switchStatus").textContent = "📧 Sign-in link sent to " + email + ". Open it on this device to switch to that account.";
+    $("switchStatus").textContent = RRG.t("set.linkSentTo", { email: email });
   } catch(e){
-    $("switchStatus").textContent = "The sign-in email couldn't be sent just then. Please try again.";
+    $("switchStatus").textContent = RRG.t("set.sendFailed");
   } finally {
     $("switchSendBtn").disabled = false;
   }
@@ -475,8 +502,8 @@ async function onDeviceAccountsClick(ev){
       // what actually happened instead of always claiming success.
       const removed = await RRG.removeAccount(parseInt(rm.getAttribute("data-acct-remove"), 10));
       $("accountsStatus").textContent = removed
-        ? "Account removed from this device."
-        : "⚠️ That account is still signed in on this device, so it hasn't been removed — please try again.";
+        ? RRG.t("set.removedOk")
+        : RRG.t("set.removedFail");
       renderDeviceAccounts();
     } else {
       armedRemoveSlot = slot;
@@ -499,7 +526,7 @@ $("deleteBtn").addEventListener("click", async function(){
   $("deleteBtn").disabled = true;
   const result = await RRG.deleteAccount(typed);
   if (result.ok){
-    $("deleteStatus").textContent = "Your account has been deleted. Taking you to the sign-in page…";
+    $("deleteStatus").textContent = RRG.t("set.deleted");
     rrgGo("index.html");
   } else {
     $("deleteStatus").textContent = result.msg;
@@ -510,9 +537,17 @@ document.addEventListener("click", function(ev){
   const t = ev.target;
   if (!t || !t.closest) return;
   const btn = t.closest("#appearancePanel [data-theme-value]");
-  if (btn) $("themeStatus").textContent = "✅ Theme saved — " + btn.getAttribute("data-theme-value") + " it is, across the whole Project.";
+  if (btn) $("themeStatus").textContent = RRG.t("set.themeSaved", { name: RRG.t("theme." + btn.getAttribute("data-theme-value")) });
 });
 renderShell();
+RRG.applyI18n(document);
+document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); renderTrackList(); if (RRG.accountsList) renderDeviceAccounts(); });
+document.addEventListener("click", function(ev){
+  const t = ev.target;
+  if (!t || !t.closest) return;
+  const lb = t.closest("#appearancePanel [data-lang-value]");
+  if (lb) $("langStatus").textContent = RRG.t("set.langSaved", { name: lb.getAttribute("data-lang-value") === "ko" ? "한국어" : "English" });
+});
 renderMusicSettings();
 renderMsgBadgeSetting();
 renderNotifySetting();

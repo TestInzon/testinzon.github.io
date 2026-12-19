@@ -1234,3 +1234,12 @@ html.tc-open, body.tc-open{ overflow:hidden; }
 .fp-invite{ margin-top:10px; }
 .fp-back{ margin-top:10px; }
 .fp-choose-note{ margin:0 0 2px; }
+
+/* ── v2.21.0 — Hangul fallback stack (the owner's prevention rule 3c):
+   Lexend carries NO Hangul glyphs, so Korean text falls through
+   to Noto Sans KR (loaded by every page head), then the system
+   sans. Latin text is unaffected — Lexend still wins for it.
+   Korean prose wraps by word (keep-all) instead of breaking
+   mid-word the way Latin text may. ── */
+body{ font-family:'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+html[lang="ko"] body{ word-break:keep-all; }

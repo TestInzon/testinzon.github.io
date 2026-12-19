@@ -6,7 +6,7 @@
 <title>13 Pages Project — Messages</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -25,6 +25,27 @@
     if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
     var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
     if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint language (v2.21.0, the owner's no-snapping rule) ──
+// The Project language preference (localStorage tp_lang:
+// en | ko — shared with 13 Pages Origin on this origin) is
+// resolved and put on <html lang> before first paint, so a
+// Korean player never sees a flash of English chrome. With no
+// stored choice, a Korean device (navigator.language ko-*)
+// preselects Korean for this page only — nothing is stored
+// until the player picks a language. This snippet is identical
+// in every page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_lang");
+    if (v !== "en" && v !== "ko"){
+      v = /^ko/i.test(window.navigator.language || "") ? "ko" : "en";
+      window.__tpLang = v;
+    }
+    if (v === "ko") document.documentElement.setAttribute("lang", "ko");
   } catch(e){}
 })();
 </script>
@@ -48,40 +69,40 @@
 <div id="topbar"></div>
 <div id="sidebar"></div>
 <header>
-  <h1>💬 <span class="gold">Messages</span></h1>
-  <p class="tagline">Share a word of encouragement among friends?</p>
+  <h1>💬 <span class="gold" data-i18n="msg.title">Messages</span></h1>
+  <p class="tagline" data-i18n="msg.subtitle">Share a word of encouragement among friends?</p>
 </header>
 
-<p class="note" id="dmLoading" style="text-align:center;">Loading your messages…</p>
+<p class="note" id="dmLoading" style="text-align:center;" data-i18n="msg.loading">Loading your messages…</p>
 
 <div class="panel hidden" id="dmGate">
-  <h2>🔒 Messages are for signed-in friends</h2>
-  <p class="note" id="dmGateText" style="font-style:normal;">Direct messages are private chats between friends on the 13 Pages Project, so they need an account — guests can't send or receive them. <a href="index.html">Sign in</a>, add a friend from the Home page, and you'll be able to message them here.</p>
+  <h2 data-i18n="msg.gateH">🔒 Messages are for signed-in friends</h2>
+  <p class="note" id="dmGateText" style="font-style:normal;" data-i18n-html="msg.gateText">Direct messages are private chats between friends on the 13 Pages Project, so they need an account — guests can't send or receive them. <a href="index.html">Sign in</a>, add a friend from the Home page, and you'll be able to message them here.</p>
 </div>
 
 <div class="dm-layout hidden" id="dmLayout">
-  <section class="dm-list-pane" aria-label="Conversations">
-    <div class="dm-list-head">Conversations</div>
+  <section class="dm-list-pane" aria-label="Conversations" data-i18n-aria="msg.conversations">
+    <div class="dm-list-head" data-i18n="msg.conversations">Conversations</div>
     <div class="dm-scroll">
       <div id="dmConvList">
         <div class="skel-row dm-skel"><span class="skel-dot"></span><span class="skel-line" style="width:55%;"></span></div>
         <div class="skel-row dm-skel"><span class="skel-dot"></span><span class="skel-line" style="width:40%;"></span></div>
         <div class="skel-row dm-skel"><span class="skel-dot"></span><span class="skel-line" style="width:48%;"></span></div>
       </div>
-      <div class="dm-list-head">New message</div>
+      <div class="dm-list-head" data-i18n="msg.newMessage">New message</div>
       <div id="dmNewList"></div>
-      <p class="dm-empty-note hidden" id="dmNoFriends">You don't have any friends yet — messages are between friends. Share your friend code from the <a href="home.html">Home page</a>, or add a friend with theirs, and they'll appear here.</p>
+      <p class="dm-empty-note hidden" id="dmNoFriends" data-i18n-html="msg.noFriends">You don't have any friends yet — messages are between friends. Share your friend code from the <a href="home.html">Home page</a>, or add a friend with theirs, and they'll appear here.</p>
     </div>
   </section>
-  <section class="dm-thread-pane" aria-label="Conversation">
+  <section class="dm-thread-pane" aria-label="Conversation" data-i18n-aria="msg.threadAria">
     <div class="dm-thread-empty" id="dmThreadEmpty">
       <span class="big">💬</span>
-      <p><b>Pick a conversation</b></p>
-      <p>Choose a friend on the left to read your chat, or start a new one under “New message”.</p>
+      <p><b data-i18n="msg.pickH">Pick a conversation</b></p>
+      <p data-i18n="msg.pickSub">Choose a friend on the left to read your chat, or start a new one under “New message”.</p>
     </div>
     <div class="dm-thread hidden" id="dmThread">
       <div class="dm-thread-head">
-        <button type="button" class="dm-back" id="dmBackBtn" aria-label="Back to conversations">←</button>
+        <button type="button" class="dm-back" id="dmBackBtn" aria-label="Back to conversations" data-i18n-aria="msg.backAria">←</button>
         <span id="dmThreadAvatar"></span>
         <div class="dm-thread-head-main">
           <div class="dm-thread-name" id="dmThreadName">Player</div>
@@ -91,8 +112,8 @@
       <div class="dm-messages" id="dmMessages"></div>
       <p class="dm-readonly hidden" id="dmReadonly"></p>
       <form class="dm-composer" id="dmComposer">
-        <input type="text" id="dmInput" maxlength="1000" placeholder="Message your friend…" autocomplete="off">
-        <button type="submit" class="primary" id="dmSendBtn">Send</button>
+        <input type="text" id="dmInput" maxlength="1000" placeholder="Message your friend…" data-i18n-ph="msg.inputPh" autocomplete="off">
+        <button type="submit" class="primary" id="dmSendBtn" data-i18n="msg.send">Send</button>
       </form>
       <p class="note dm-note hidden" id="dmNote"></p>
     </div>
@@ -128,7 +149,7 @@ function dmRecord(uid){
   const entry = (RRG.friends || {})[uid] || {};
   const fetched = dmPage.profiles[uid] || {};
   return {
-    name: info.name || entry.name || fetched.name || "Player",
+    name: info.name || entry.name || fetched.name || RRG.t("shell.player"),
     avatarId: info.avatarId || fetched.avatarId || ""
   };
 }
@@ -137,33 +158,33 @@ function dmRecord(uid){
 // public profile instead (profiles are public-read by design).
 function dmEnsureProfile(uid){
   if (!uid || !RRG.db() || RRG.friends[uid] || dmPage.profiles[uid]) return;
-  dmPage.profiles[uid] = { name: "Player", avatarId: "" };
+  dmPage.profiles[uid] = { name: RRG.t("shell.player"), avatarId: "" };
   RRG.db().ref("users/" + uid + "/profile").once("value").then(function(snap){
     const v = snap.val() || {};
-    dmPage.profiles[uid] = { name: v.username || v.displayName || "Player", avatarId: v.avatarId || "" };
+    dmPage.profiles[uid] = { name: v.username || v.displayName || RRG.t("shell.player"), avatarId: v.avatarId || "" };
     renderDm();
   }).catch(function(){});
 }
 function dmFmtListTime(ts){
   if (!ts) return "";
   const d = new Date(ts), now = new Date();
-  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  if (d.toDateString() === now.toDateString()) return new Intl.DateTimeFormat(RRG.locale(), { hour: "numeric", minute: "2-digit" }).format(d);
   const yest = new Date(now.getTime() - 86400000);
-  if (d.toDateString() === yest.toDateString()) return "Yesterday";
-  if (d.getFullYear() === now.getFullYear()) return d.toLocaleDateString([], { day: "numeric", month: "short" });
-  return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+  if (d.toDateString() === yest.toDateString()) return RRG.t("msg.yesterday");
+  if (d.getFullYear() === now.getFullYear()) return RRG.fmtDate(ts, { day: "numeric", month: "short" });
+  return RRG.fmtDate(ts);
 }
 function dmFmtMsgTime(ts){
-  return new Date(ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return new Intl.DateTimeFormat(RRG.locale(), { hour: "numeric", minute: "2-digit" }).format(new Date(ts));
 }
 function dmDayLabel(ts){
   const d = new Date(ts), now = new Date();
-  if (d.toDateString() === now.toDateString()) return "Today";
+  if (d.toDateString() === now.toDateString()) return RRG.t("msg.today");
   const yest = new Date(now.getTime() - 86400000);
-  if (d.toDateString() === yest.toDateString()) return "Yesterday";
+  if (d.toDateString() === yest.toDateString()) return RRG.t("msg.yesterday");
   const opts = { weekday: "short", day: "numeric", month: "short" };
   if (d.getFullYear() !== now.getFullYear()) opts.year = "numeric";
-  return d.toLocaleDateString([], opts);
+  return RRG.fmtDate(ts, opts);
 }
 function dmRowHTML(uid, meta){
   const rec = dmRecord(uid);
@@ -174,7 +195,7 @@ function dmRowHTML(uid, meta){
     avatarPresenceHTML(rec, dmOnline(uid)) +
     '<span class="dm-row-main"><span class="dm-row-top"><span class="dm-row-name">' + escapeHTML(rec.name) + "</span>" +
     '<span class="dm-row-time">' + escapeHTML(dmFmtListTime(meta && meta.lastTs)) + "</span></span>" +
-    '<span class="dm-row-preview">' + escapeHTML(meta ? (meta.lastText || "") : "Start a conversation") + "</span></span>" +
+    '<span class="dm-row-preview">' + escapeHTML(meta ? (meta.lastText || "") : RRG.t("msg.startConvo")) + "</span></span>" +
     (unread ? '<span class="dm-unread-pill">' + (unread > 99 ? "99+" : unread) + "</span>" : "") +
     "</button>";
 }
@@ -185,7 +206,7 @@ function renderDmList(){
   keys.sort(function(a, b){ return ((RRG._dmMetas[b].lastTs || 0) - (RRG._dmMetas[a].lastTs || 0)); });
   const convList = $("dmConvList");
   if (!keys.length){
-    convList.innerHTML = '<p class="dm-empty-note">No conversations yet — pick a friend under “New message” to say hello. 👋</p>';
+    convList.innerHTML = '<p class="dm-empty-note">' + RRG.t("msg.emptyList") + '</p>';
   } else {
     convList.innerHTML = keys.map(function(key){
       const uid = RRG.dmOtherUid(key, me);
@@ -206,14 +227,14 @@ function renderThreadHead(){
   dmEnsureProfile(uid);
   $("dmThreadAvatar").innerHTML = avatarPresenceHTML(rec, dmOnline(uid));
   $("dmThreadName").textContent = rec.name;
-  $("dmThreadSub").textContent = dmOnline(uid) ? "Online now" : "A friend on the 13 Pages Project";
+  $("dmThreadSub").textContent = dmOnline(uid) ? RRG.t("msg.onlineNow") : RRG.t("msg.threadSub");
   const isFriend = RRG.dmIsFriend(uid);
   $("dmComposer").classList.toggle("hidden", !isFriend);
   $("dmNote").classList.toggle("hidden", !isFriend || !$("dmNote").textContent);
   const ro = $("dmReadonly");
   ro.classList.toggle("hidden", isFriend);
   if (!isFriend){
-    ro.textContent = "You and " + rec.name + " aren't friends anymore, so this conversation is read-only — your history stays here. Re-add them from the Friends list on the Home page to keep chatting.";
+    ro.textContent = RRG.t("msg.readonly", { name: rec.name });
   }
 }
 function renderThreadMessages(msgs){
@@ -232,7 +253,7 @@ function renderThreadMessages(msgs){
     html += '<div class="dm-msg ' + (m.from === me ? "mine" : "theirs") + '">' + escapeHTML(m.text) +
       '<span class="dm-msg-time">' + escapeHTML(dmFmtMsgTime(m.ts || 0)) + "</span></div>";
   });
-  box.innerHTML = html || '<p class="dm-empty-note" style="text-align:center;">No messages yet — say hello! 👋</p>';
+  box.innerHTML = html || '<p class="dm-empty-note" style="text-align:center;">' + RRG.t("msg.emptyThread") + '</p>';
   if (nearBottom || !dmPage.threadSeen){
     box.scrollTop = box.scrollHeight;
     dmPage.threadSeen = true;
@@ -283,7 +304,7 @@ function renderDm(){
     gate.classList.remove("hidden");
     app.classList.add("hidden");
     if (!RRG.available){
-      $("dmGateText").textContent = "Accounts are unavailable right now, so messages can't load. Please try again later.";
+      $("dmGateText").textContent = RRG.t("msg.gateOff");
     }
     return;
   }
@@ -336,6 +357,8 @@ window.addEventListener("hashchange", function(){
       (RRG.friends[h] || RRG._dmMetas[RRG.dmConvKey(RRG.user.uid, h)])) openThread(h);
 });
 renderShell();
+RRG.applyI18n(document);
+document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); renderDm(); });
 initAnalytics();
 RRG.init();
 RRG.onChange(function(){ renderShell(); renderDm(); });

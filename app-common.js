@@ -48,7 +48,7 @@ function rrgReload(){
 }
 function copyText(text){
   function fallback(){
-    if (typeof window.prompt === "function"){ window.prompt("Copy this:", text); return true; }
+    if (typeof window.prompt === "function"){ window.prompt(rrgT("common.copyThis"), text); return true; }
     return false;
   }
   if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText){
@@ -178,11 +178,11 @@ function containsProfanity(name){
 }
 function validateUsername(raw){
   const name = String(raw || "").trim().replace(/\s+/g, " ");
-  if (!name) return { ok: false, error: "Please choose a username." };
-  if (name.length < 2) return { ok: false, error: "Your username needs at least 2 characters." };
-  if (name.length > 20) return { ok: false, error: "Your username can be at most 20 characters." };
-  if (!/^[A-Za-z0-9 _-]+$/.test(name)) return { ok: false, error: "Usernames can use letters, numbers, spaces, _ and - only." };
-  if (containsProfanity(name)) return { ok: false, error: "That name isn’t allowed — please choose another." };
+  if (!name) return { ok: false, error: rrgT("val.choose") };
+  if (name.length < 2) return { ok: false, error: rrgT("val.min") };
+  if (name.length > 20) return { ok: false, error: rrgT("val.max") };
+  if (!/^[A-Za-z0-9 _-]+$/.test(name)) return { ok: false, error: rrgT("val.chars") };
+  if (containsProfanity(name)) return { ok: false, error: rrgT("val.notAllowed") };
   return { ok: true, name: name };
 }
 // Descriptions: the short line under a player's name (friends lists, lobby,
@@ -193,10 +193,10 @@ const DESCRIPTION_MAX = 100;
 function validateDescription(raw){
   const description = String(raw || "").trim().replace(/\s+/g, " ");
   if (description.length > DESCRIPTION_MAX){
-    return { ok: false, error: "Your description can be at most " + DESCRIPTION_MAX + " characters.", description: description };
+    return { ok: false, error: rrgT("val.descMax", { n: DESCRIPTION_MAX }), description: description };
   }
   if (description && containsProfanity(description)){
-    return { ok: false, error: "That description isn’t allowed — please reword it.", description: description };
+    return { ok: false, error: rrgT("val.descNotAllowed"), description: description };
   }
   return { ok: true, description: description };
 }
@@ -221,7 +221,7 @@ function avatarById(id){
 }
 function avatarHTML(record){
   const av = avatarById(record && record.avatarId) || avatarById(DEFAULT_AVATAR_ID);
-  return '<img class="avatar-img" src="' + av.src + '" alt="' + av.name + '">';
+  return '<img class="avatar-img" src="' + av.src + '" alt="' + escapeHTML(avatarName(av)) + '">';
 }
 function avatarPresenceHTML(record, online){
   return '<span class="avatar-wrap">' + avatarHTML(record) +
@@ -318,7 +318,7 @@ function versesMemorisedCount(stats){
 }
 function wordsRevealedCount(stats){ return (stats && stats.wordsRevealed) || 0; }
 function countersText(stats){
-  return "📖 " + versesMemorisedCount(stats) + " verses memorised · 🔎 " + wordsRevealedCount(stats) + " words revealed";
+  return rrgT("trackers.verses", { n: RRG.fmtNum(versesMemorisedCount(stats)) }) + " · " + rrgT("trackers.words", { n: RRG.fmtNum(wordsRevealedCount(stats)) });
 }
 // ── Per-tracker privacy (v2.2.0 — the owner: "allow hiding specific account
 // trackers, not just all or nothing", and "game stats… I think better
@@ -347,8 +347,8 @@ function countersVisibleFor(profileLike){
 function trackersText(trackers, profileLike){
   if (!trackers) return "";
   const parts = [];
-  if (trackerVisibleFor(profileLike, "verses")) parts.push("📖 " + (trackers.verses || 0) + " verses memorised");
-  if (trackerVisibleFor(profileLike, "words")) parts.push("🔎 " + (trackers.words || 0) + " words revealed");
+  if (trackerVisibleFor(profileLike, "verses")) parts.push(rrgT("trackers.verses", { n: RRG.fmtNum(trackers.verses || 0) }));
+  if (trackerVisibleFor(profileLike, "words")) parts.push(rrgT("trackers.words", { n: RRG.fmtNum(trackers.words || 0) }));
   return parts.join(" · ");
 }
 function profilePreviewHTML(identity, opts){
@@ -359,8 +359,8 @@ function profilePreviewHTML(identity, opts){
   // the homepage. Game stats and match history never appear here.
   opts = opts || {};
   let html = '<div class="preview-card">' + avatarPresenceHTML(identity, opts.online !== false) +
-    '<div class="preview-main"><b>' + escapeHTML(identity.name || "Your name") + "</b>" +
-    '<span class="desc-line">' + escapeHTML(identity.description || "No description yet") + "</span>";
+    '<div class="preview-main"><b>' + escapeHTML(identity.name || rrgT("common.yourName")) + "</b>" +
+    '<span class="desc-line">' + escapeHTML(identity.description || rrgT("common.noDesc")) + "</span>";
   if (opts.trackers){
     const line = trackersText(opts.trackers, identity);
     if (line) html += '<div class="counters-line">' + line + "</div>";
@@ -460,8 +460,8 @@ function createCarousel(container, options){
     b.type = "button";
     b.className = "car-card";
     b.setAttribute("data-avatar", av.id);
-    b.setAttribute("aria-label", "Choose " + av.name);
-    b.innerHTML = '<img src="' + av.src + '" alt="' + av.name + '"><span class="avatar-name">' + av.name + "</span>";
+    b.setAttribute("aria-label", rrgT("carousel.choose", { name: avatarName(av) }));
+    b.innerHTML = '<img src="' + av.src + '" alt="' + escapeHTML(avatarName(av)) + '"><span class="avatar-name">' + escapeHTML(avatarName(av)) + "</span>";
     b.addEventListener("click", function(){ select(av.id, true); });
     stage.appendChild(b);
     return b;
@@ -469,9 +469,9 @@ function createCarousel(container, options){
   container.appendChild(stage);
   const nav = document.createElement("div");
   nav.className = "car-nav";
-  nav.innerHTML = '<button type="button" class="car-arrow" data-car-prev aria-label="Previous character">‹</button>' +
+  nav.innerHTML = '<button type="button" class="car-arrow" data-car-prev aria-label="' + rrgT("carousel.prev") + '">‹</button>' +
     '<span class="car-front-name"></span>' +
-    '<button type="button" class="car-arrow" data-car-next aria-label="Next character">›</button>';
+    '<button type="button" class="car-arrow" data-car-next aria-label="' + rrgT("carousel.next") + '">›</button>';
   container.appendChild(nav);
   const nameEl = nav.querySelector(".car-front-name");
   function offsetFor(i){
@@ -508,7 +508,7 @@ function createCarousel(container, options){
       card.style.opacity = String(1 - a * 0.18);
       card.classList.toggle("front", off === 0);
     });
-    nameEl.textContent = AVATARS[selIdx].name;
+    nameEl.textContent = avatarName(AVATARS[selIdx]);
   }
   function select(id, fire){
     const idx = indexOf(id);
@@ -835,6 +835,12 @@ function rrgAttachUserListeners(){
   rrgListen(db.ref("users/" + uid + "/prefs/theme"), function(snapshot){
     rrgThemeAdoptAccount(snapshot.val());
   });
+  // Language sync (v2.21.0): the theme pattern again — the
+  // account's stored language wins on sign-in (see
+  // rrgLangAdoptAccount). Same prefs node, no rules change.
+  rrgListen(db.ref("users/" + uid + "/prefs/lang"), function(snapshot){
+    rrgLangAdoptAccount(snapshot.val());
+  });
   // Messages badge preference (v2.5.7): same prefs node, same
   // pattern — the account's stored value wins on sign-in and is
   // mirrored into localStorage (see rrgMsgBadgeAdoptAccount).
@@ -971,7 +977,7 @@ RRG.achievementsVisibleFor = achievementsVisibleFor;
 // registry order, so the layout is stable.
 function achievementsHTML(earned){
   const got = earned || {};
-  let html = '<div class="ach-section"><div class="ach-title">🏅 Achievements</div>';
+  let html = '<div class="ach-section"><div class="ach-title">' + rrgT("ach.title") + '</div>';
   ["showdown", "origin"].forEach(function(program){
     const defs = ACHIEVEMENT_DEFS.filter(function(d){ return d.program === program; });
     const ordered = defs.map(function(def, i){ return { def: def, i: i }; }).sort(function(a, b){
@@ -989,10 +995,10 @@ function achievementsHTML(earned){
     html += '<div class="ach-collapsible"><div class="ach-clip"><div class="ach-grid">';
     ordered.forEach(function(def){
       const rec = got[def.id];
-      const label = escapeHTML(def.name) + (def.detail ? ' <span class="ach-detail">' + escapeHTML(def.detail) + "</span>" : "");
+      const label = escapeHTML(achName(def)) + (def.detail ? ' <span class="ach-detail">' + escapeHTML(achDetail(def)) + "</span>" : "");
       if (rec){
         const when = typeof rec.ts === "number" && rec.ts > 0
-          ? new Date(rec.ts).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }) : "";
+          ? RRG.fmtDate(rec.ts) : "";
         // v2.17.0: the data-ach* attributes are the detail
         // popover's whole contract (which achievement, earned?,
         // when?) — the popover reads nothing else off the tile.
@@ -1000,11 +1006,11 @@ function achievementsHTML(earned){
           '<span class="ach-meta">' + (when ? when + " · " : "") + programLabel + "</span></div>";
       } else {
         html += '<div class="ach-tile locked" data-ach="' + def.id + '"><span class="ach-emoji">' + def.emoji + '</span><span class="ach-name">' + label + "</span>" +
-          '<span class="ach-meta">Not yet</span></div>';
+          '<span class="ach-meta">' + rrgT("ach.notYet") + '</span></div>';
       }
     });
     html += "</div></div>" +
-      '<button type="button" class="ach-more" aria-expanded="false">Show more</button></div>';
+      '<button type="button" class="ach-more" aria-expanded="false">' + rrgT("ach.showMore") + '</button></div>';
   });
   return html + "</div>";
 }
@@ -1051,7 +1057,7 @@ function rrgWireAchievements(){
     const col = btn.closest(".ach-collapsible");
     if (!col) return;
     const open = col.classList.toggle("ach-open");
-    btn.textContent = open ? "Show less" : "Show more";
+    btn.textContent = open ? rrgT("ach.showLess") : rrgT("ach.showMore");
     btn.setAttribute("aria-expanded", open ? "true" : "false");
   });
   let achResizeTimer = null;
@@ -1086,9 +1092,9 @@ function achPopProgramLabel(program){ return program === "showdown" ? "🎮 Show
 function achPopContent(def, earned, when){
   return {
     emoji: def.emoji,
-    name: def.name + (def.detail ? " (" + def.detail + ")" : ""),
-    how: def.howto || "",
-    meta: earned ? "🏅 Earned" + (when ? " " + when : "") + " · " + achPopProgramLabel(def.program) : "Not yet earned"
+    name: achName(def) + (def.detail ? " (" + achDetail(def) + ")" : ""),
+    how: achHowto(def),
+    meta: earned ? rrgT("ach.earned") + (when ? " " + when : "") + " · " + achPopProgramLabel(def.program) : rrgT("ach.notYetEarned")
   };
 }
 // Where the popover goes for a tile rect, as data (stub-tested):
@@ -1108,9 +1114,9 @@ function achPopEnsure(){
   el.className = "ach-pop";
   el.id = "achPop";
   el.setAttribute("role", "dialog");
-  el.setAttribute("aria-label", "Achievement details");
+  el.setAttribute("aria-label", rrgT("ach.details"));
   el.innerHTML =
-    '<button type="button" class="ach-pop-x" aria-label="Close">✕</button>' +
+    '<button type="button" class="ach-pop-x" aria-label="' + rrgT("common.close") + '">✕</button>' +
     '<div class="ach-pop-head"><span class="ach-pop-emoji"></span><span class="ach-pop-name"></span></div>' +
     '<div class="ach-pop-how"></div>' +
     '<div class="ach-pop-meta"></div>';
@@ -1257,7 +1263,7 @@ RRG.unlockAchievement = function(id){
     RRG._db.ref("users/" + RRG.user.uid + "/achievements/" + id)
       .set({ ts: firebase.database.ServerValue.TIMESTAMP, program: def.program })
       .then(function(){
-        RRG.toast("🏅 Achievement unlocked — " + def.emoji + " " + def.name + (def.detail ? " (" + def.detail + ")" : ""));
+        RRG.toast(rrgT("ach.unlocked", { label: def.emoji + " " + achName(def) + (def.detail ? " (" + achDetail(def) + ")" : "") }));
       })
       .catch(function(){ delete RRG._achPending[id]; });
   } catch(e){ delete RRG._achPending[id]; return false; }
@@ -1424,7 +1430,7 @@ function rrgDoorBadgeCount(){
     Object.keys(RRG.invites || {}).length;
 }
 function rrgDoorBadgeLabel(total){
-  return "Show or hide the sidebar" + (total > 0 ? " — " + total + " waiting" : "");
+  return total > 0 ? rrgT("shell.menuWaiting", { n: total }) : rrgT("shell.menu");
 }
 function rrgRenderDoorBadge(){
   const total = rrgDoorBadgeCount();
@@ -1688,7 +1694,7 @@ function rrgNotifyObserveDm(convKey, meta){
       const info = (RRG.friendInfo && RRG.friendInfo[otherUid]) || {};
       rrgNotifyFire({
         kind: "dm", tag: "dm:" + convKey,
-        title: info.name || "A friend",
+        title: info.name || rrgT("notify.aFriend"),
         body: rrgNotifySnippet(meta.lastText),
         url: "messages.html#" + otherUid,
         viewing: rrgNotifyViewingDm(otherUid)
@@ -1712,11 +1718,11 @@ function rrgNotifyObserveFriendRequests(){
     notifySeen.frTs[uid] = (inMap[uid] && inMap[uid].ts) || 0;
     const entry = inMap[uid] || {};
     const info = (RRG.friendReqInfo && RRG.friendReqInfo[uid]) || {};
-    const name = info.name || entry.name || "Someone";
+    const name = info.name || entry.name || rrgT("notify.someone");
     rrgNotifyFire({
       kind: "fr", tag: "fr:" + uid,
       title: name,
-      body: "Sent you a friend request",
+      body: rrgT("notify.requestBody"),
       url: "home.html#friends",
       viewing: rrgNotifyViewingRequests()
     });
@@ -1741,12 +1747,12 @@ function rrgNotifyObserveInvites(){
     if (code in notifySeen.invTs) return;
     notifySeen.invTs[code] = (map[code] && map[code].ts) || 0;
     const entry = map[code] || {};
-    const name = entry.from || "A friend";
+    const name = entry.from || rrgT("notify.aFriend");
     const game = entry.game === "impostor" ? "Impostor" : "Showdown";
     rrgNotifyFire({
       kind: "inv", tag: "inv:" + code,
       title: name,
-      body: "Invited you to a game of " + game,
+      body: rrgT("notify.inviteBody", { game: game }),
       url: "home.html#invitesPanel",
       viewing: rrgNotifyViewingInvites()
     });
@@ -1794,7 +1800,7 @@ function rrgSentInvitesWrite(map){
 RRG.writeGameInvite = async function(friendUid, game, code){
   if (!RRG.user || !RRG._db || !friendUid || !code) return false;
   const me = RRG.identity();
-  const myName = (me && me.name) || "A friend";
+  const myName = (me && me.name) || rrgT("invite.fromFallback");
   const key = friendUid + "|" + game;
   const ledger = rrgSentInvitesRead();
   const prev = ledger[key];
@@ -1880,11 +1886,11 @@ function rrgDmDetach(){
 // entries land together or not at all. The sender's own unread
 // for the conversation zeroes: replying means you've seen it.
 RRG.dmSend = async function(friendUid, rawText){
-  if (!RRG.user || !RRG._db) return { ok: false, msg: "Sign in first, then you can message friends." };
-  if (!dmIsFriend(friendUid)) return { ok: false, msg: "You can only message people on your friends list." };
+  if (!RRG.user || !RRG._db) return { ok: false, msg: rrgT("dm.signInFirst") };
+  if (!dmIsFriend(friendUid)) return { ok: false, msg: rrgT("dm.onlyFriends") };
   const text = String(rawText || "").trim().replace(/\s+/g, " ").slice(0, DM_MAX_LEN);
-  if (!text) return { ok: false, msg: "Write a message first." };
-  if (containsProfanity(text)) return { ok: false, msg: "That message isn't allowed — please reword it." };
+  if (!text) return { ok: false, msg: rrgT("dm.writeFirst") };
+  if (containsProfanity(text)) return { ok: false, msg: rrgT("dm.notAllowed") };
   const me = RRG.user.uid;
   const key = dmConvKey(me, friendUid);
   const db = RRG._db;
@@ -1907,7 +1913,7 @@ RRG.dmSend = async function(friendUid, rawText){
     await db.ref().update(updates);
     return { ok: true, key: key };
   } catch(e){
-    return { ok: false, msg: "That message couldn't be sent just then. Please check your connection and try again." };
+    return { ok: false, msg: rrgT("dm.sendFailed") };
   }
 };
 // Zero my unread count for one conversation (opening the thread,
@@ -1927,6 +1933,1040 @@ RRG.dmMarkRead = function(convKey){
 RRG.dmConvKey = dmConvKey;
 RRG.dmOtherUid = dmOtherUid;
 RRG.dmIsFriend = dmIsFriend;
+
+// ── Language (v2.21.0 — the owner, commissioned 18 Dec 2026: a Korean
+// global language selector for the whole Project) ──
+// ONE language preference for the whole 13 Pages Project, following
+// the theme contract's shape exactly: localStorage "tp_lang" holds
+// "en" | "ko"; signed-in players sync through Firebase
+// users/<uid>/prefs/lang (the stored account value wins on sign-in
+// and is mirrored into localStorage; changing the setting writes
+// both stores). With NO stored choice anywhere, a Korean device
+// language (navigator.language starting "ko") PRESELECTS Korean —
+// a preselection only, never written as a stored choice until the
+// player picks a language themselves. The resolved language is on
+// <html lang> before first paint: every page's <head> carries the
+// identical pre-paint snippet (it also stashes the resolution on
+// window.__tpLang for this engine), and this engine keeps it live
+// afterwards. Origin is a standalone page: it mirrors this engine
+// and the slice of the table it uses (tpT / TP_STRINGS there), and
+// the test suite holds the mirror identical for shared keys.
+// UI CHROME ONLY: Bible texts already ship their own Korean
+// translation and are untouched, and user-generated content (names,
+// descriptions, chat, DMs) is NEVER translated — only the strings
+// in the table below, looked up through the ONE lookup, RRG.t.
+// Dates, times and numbers render through Intl in the selected
+// language (RRG.fmtDate / RRG.fmtTime / RRG.fmtNum).
+const LANG_KEY = "tp_lang";
+const LANG_VALUES = ["en", "ko"];
+const RRG_STRINGS = {
+  /* ── shared shell ── */
+  "nav.home":        { en: "Home", ko: "홈" },
+  "nav.friends":     { en: "Friends", ko: "친구" },
+  "nav.messages":    { en: "Messages", ko: "메시지" },
+  "nav.origin":      { en: "Origin", ko: "Origin" },
+  "nav.showdown":    { en: "Showdown", ko: "Showdown" },
+  "nav.settings":    { en: "Settings", ko: "설정" },
+  "shell.signin":    { en: "Sign in", ko: "로그인" },
+  "shell.guest":     { en: "Guest", ko: "게스트" },
+  "shell.player":    { en: "Player", ko: "플레이어" },
+  "shell.account":   { en: "Account", ko: "계정" },
+  "shell.menu":      { en: "Show or hide the sidebar", ko: "사이드바 열기/닫기" },
+  "shell.menuWaiting": { en: "Show or hide the sidebar — {n} waiting", ko: "사이드바 열기/닫기 — {n}개 대기 중" },
+  "shell.session":   { en: "↩ Return to Session", ko: "↩ 세션으로 돌아가기" },
+  "shell.sessionTitle": { en: "You have a Showdown session waiting", ko: "Showdown 세션이 기다리고 있어요" },
+  /* ── theme + language controls ── */
+  "theme.label":     { en: "Theme", ko: "테마" },
+  "theme.light":     { en: "☀️ Light", ko: "☀️ 라이트" },
+  "theme.dark":      { en: "🌙 Dark", ko: "🌙 다크" },
+  "theme.auto":      { en: "Auto", ko: "자동" },
+  "theme.section":   { en: "🌗 Theme", ko: "🌗 테마" },
+  "lang.label":      { en: "Language", ko: "언어" },
+  "lang.section":    { en: "🌐 Language", ko: "🌐 언어" },
+  /* ── profile panel (mini settings) ── */
+  "panel.title":     { en: "Profile and mini settings", ko: "프로필과 빠른 설정" },
+  "panel.edit":      { en: "✏️ Edit profile", ko: "✏️ 프로필 편집" },
+  "panel.trackers":  { en: "📊 Personal trackers — who can see them", ko: "📊 개인 기록 — 공개 범위" },
+  "panel.verses":    { en: "📖 Verses memorised", ko: "📖 외운 구절" },
+  "panel.words":     { en: "🔎 Words revealed", ko: "🔎 드러낸 단어" },
+  "panel.music":     { en: "🎵 Music", ko: "🎵 음악" },
+  "panel.account":   { en: "👤 Account", ko: "👤 계정" },
+  "panel.guestNote": { en: "You're playing as a guest — this profile lives on this device only.", ko: "게스트로 플레이 중이에요 — 이 프로필은 이 기기에만 저장돼요." },
+  "panel.signin":    { en: "🔑 Sign in / create account", ko: "🔑 로그인 / 계정 만들기" },
+  "panel.leaveGuest": { en: "Leave guest mode", ko: "게스트 모드 나가기" },
+  "panel.signout":   { en: "🚪 Sign out", ko: "🚪 로그아웃" },
+  "panel.addSwitch": { en: "➕ Add / switch account", ko: "➕ 계정 추가 / 전환" },
+  "panel.allSettings": { en: "⚙️ All settings", ko: "⚙️ 전체 설정" },
+  "panel.delete":    { en: "🗑️ Delete account…", ko: "🗑️ 계정 삭제…" },
+  /* ── common bits ── */
+  "common.close":    { en: "Close", ko: "닫기" },
+  "common.cancel":   { en: "Cancel", ko: "취소" },
+  "common.back":       { en: "← Back", ko: "← 뒤로" },
+  "common.backCancel": { en: "← Cancel", ko: "← 취소" },
+  "common.yourName": { en: "Your name", ko: "내 이름" },
+  "common.noDesc":   { en: "No description yet", ko: "아직 소개가 없어요" },
+  "common.friendCode": { en: "Your friend code:", ko: "내 친구 코드:" },
+  "common.copy":     { en: "📋 Copy", ko: "📋 복사" },
+  "common.copyThis": { en: "Copy this:", ko: "복사하세요:" },
+  "common.copied":   { en: "📋 Friend code copied.", ko: "📋 친구 코드를 복사했어요." },
+  "common.copiedSend": { en: "📋 Friend code copied — send it to a friend.", ko: "📋 친구 코드를 복사했어요 — 친구에게 보내세요." },
+  "common.online":   { en: "Online", ko: "온라인" },
+  "common.offline":  { en: "Offline", ko: "오프라인" },
+  "common.accountsUnavailable": { en: "Accounts are unavailable right now.", ko: "지금은 계정을 쓸 수 없어요." },
+  /* ── trackers ── */
+  "trackers.verses": { en: "📖 {n} verses memorised", ko: "📖 외운 구절 {n}개" },
+  "trackers.words":  { en: "🔎 {n} words revealed", ko: "🔎 드러낸 단어 {n}개" },
+  /* ── validation ── */
+  "val.choose":      { en: "Please choose a username.", ko: "사용자 이름을 정해 주세요." },
+  "val.min":         { en: "Your username needs at least 2 characters.", ko: "사용자 이름은 2자 이상이어야 해요." },
+  "val.max":         { en: "Your username can be at most 20 characters.", ko: "사용자 이름은 20자까지 가능해요." },
+  "val.chars":       { en: "Usernames can use letters, numbers, spaces, _ and - only.", ko: "사용자 이름에는 글자, 숫자, 공백, _와 -만 쓸 수 있어요." },
+  "val.notAllowed":  { en: "That name isn’t allowed — please choose another.", ko: "사용할 수 없는 이름이에요 — 다른 이름을 정해 주세요." },
+  "val.descMax":     { en: "Your description can be at most {n} characters.", ko: "소개는 {n}자까지 가능해요." },
+  "val.descNotAllowed": { en: "That description isn’t allowed — please reword it.", ko: "사용할 수 없는 소개예요 — 다르게 적어 주세요." },
+  "val.taken":       { en: "That username is taken — please choose another.", ko: "이미 쓰이고 있는 이름이에요 — 다른 이름을 정해 주세요." },
+  /* ── avatars + carousel ── */
+  "avatar.eagle":    { en: "Eagle", ko: "독수리" },
+  "avatar.tiger":    { en: "Pink Tiger", ko: "분홍 호랑이" },
+  "avatar.lion":     { en: "Blue Lion", ko: "파란 사자" },
+  "avatar.chick":    { en: "Chick", ko: "병아리" },
+  "avatar.sheep":    { en: "Sheep", ko: "양" },
+  "carousel.choose": { en: "Choose {name}", ko: "{name} 선택" },
+  "carousel.prev":   { en: "Previous character", ko: "이전 캐릭터" },
+  "carousel.next":   { en: "Next character", ko: "다음 캐릭터" },
+  /* ── music track taglines (titles + artist are proper names) ── */
+  "track.pixelland.tag": { en: "Whimsical · retro-game chiptune", ko: "발랄한 · 레트로 게임 칩튠" },
+  "track.bitquest.tag": { en: "Bouncy · 8-bit adventure", ko: "통통 튀는 · 8비트 모험" },
+  "track.fluffingduck.tag": { en: "Silly · the famous duck strut", ko: "엉뚱한 · 유명한 오리 걸음" },
+  "track.bitshift.tag": { en: "Happy · swingin' 8-bit bleeps", ko: "즐거운 · 경쾌한 8비트 소리" },
+  "track.kawaikitsune.tag": { en: "Cute · gentle bleeps and bloops", ko: "귀여운 · 부드러운 전자음" },
+  "track.blipstream.tag": { en: "Playful · a stream of 8-bit blips", ko: "장난스러운 · 8비트 소리의 흐름" },
+  /* ── achievements: section chrome ── */
+  "ach.title":       { en: "🏅 Achievements", ko: "🏅 업적" },
+  "ach.notYet":      { en: "Not yet", ko: "아직" },
+  "ach.showMore":    { en: "Show more", ko: "더 보기" },
+  "ach.showLess":    { en: "Show less", ko: "접기" },
+  "ach.earned":      { en: "🏅 Earned", ko: "🏅 획득함" },
+  "ach.notYetEarned": { en: "Not yet earned", ko: "아직 획득 전" },
+  "ach.details":     { en: "Achievement details", ko: "업적 상세" },
+  "ach.unlocked":    { en: "🏅 Achievement unlocked — {label}", ko: "🏅 업적을 달성했어요 — {label}" },
+  /* ── achievements: the 24 names + how-tos (en = ACHIEVEMENT_DEFS) ── */
+  "ach.showdown_perfect.name": { en: "Perfect scroll!", ko: "완벽한 두루마리!" },
+  "ach.showdown_perfect.howto": { en: "Score 100% in a Showdown game.", ko: "Showdown 게임에서 100%를 기록하세요." },
+  "ach.showdown_noAddSubtract.name": { en: "Does not add or subtract!", ko: "더하지도 빼지도 않는다!" },
+  "ach.showdown_noAddSubtract.howto": { en: "Finish a Showdown game with the round's best score, 95% or more.", ko: "Showdown 게임에서 95% 이상으로 라운드 최고 점수를 받으세요." },
+  "ach.showdown_haste.name": { en: "Eats in haste!", ko: "급히 먹는다!" },
+  "ach.showdown_haste.howto": { en: "Be the fastest finisher in a typing game, scoring 90% or more.", ko: "타이핑 게임에서 90% 이상으로 가장 빨리 끝내세요." },
+  "ach.showdown_tongue.name": { en: "Tongue of fire!", ko: "불의 혀!" },
+  "ach.showdown_tongue.howto": { en: "Be the fastest finisher in a speaking game, scoring 85% or more.", ko: "말하기 게임에서 85% 이상으로 가장 빨리 끝내세요." },
+  "ach.showdown_star.name": { en: "Shining like a star!", ko: "별처럼 빛난다!" },
+  "ach.showdown_star.howto": { en: "Be leading the session board after a Showdown game.", ko: "Showdown 게임 뒤 세션 순위 맨 위에 오르세요." },
+  "ach.showdown_growing.name": { en: "Growing in the Word!", ko: "말씀 안에서 자란다!" },
+  "ach.showdown_growing.howto": { en: "Make the biggest score jump from your previous game in a Showdown session.", ko: "Showdown 세션에서 지난 게임보다 점수가 가장 크게 오르세요." },
+  "ach.showdown_fruit.name": { en: "Bearing fruit!", ko: "열매를 맺는다!" },
+  "ach.showdown_fruit.howto": { en: "Score 80% or more in two games in one Showdown session.", ko: "한 Showdown 세션에서 80% 이상을 두 번 기록하세요." },
+  "ach.showdown_race.name": { en: "Finished the race!", ko: "경주를 마쳤다!" },
+  "ach.showdown_race.howto": { en: "Finish a Showdown game on a passage of 100 words or more.", ko: "100단어 이상의 본문으로 Showdown 게임을 끝내세요." },
+  "ach.showdown_diligent.name": { en: "Diligent as the ant!", ko: "개미처럼 부지런하다!" },
+  "ach.showdown_diligent.howto": { en: "Finish three games in one Showdown session.", ko: "한 Showdown 세션에서 게임 세 번을 끝내세요." },
+  "ach.showdown_rooted.name": { en: "Rooted and built up!", ko: "뿌리가 박히고 세워진다!" },
+  "ach.showdown_rooted.howto": { en: "Stay for three rounds in one Showdown session.", ko: "한 Showdown 세션에서 세 라운드 동안 함께하세요." },
+  "ach.showdown_watchman.name": { en: "Watchman on the wall!", ko: "성벽 위의 파수꾼!" },
+  "ach.showdown_watchman.howto": { en: "Be the first to press Continue after a Showdown game.", ko: "Showdown 게임 뒤 계속하기를 가장 먼저 누르세요." },
+  "ach.showdown_sowed.name": { en: "Sowed in tears!", ko: "눈물로 씨를 뿌린다!" },
+  "ach.showdown_sowed.howto": { en: "Finish a Showdown game under 70% — every attempt counts.", ko: "Showdown 게임을 70% 미만으로 끝내세요 — 모든 시도가 소중해요." },
+  "ach.showdown_seed.name": { en: "Planted a seed!", ko: "씨를 심었다!" },
+  "ach.showdown_seed.howto": { en: "Finish your first game of a Showdown session.", ko: "Showdown 세션의 첫 게임을 끝내세요." },
+  "ach.showdown_pressed.name": { en: "Pressed on!", ko: "끝까지 달렸다!" },
+  "ach.showdown_pressed.howto": { en: "Finish any Showdown game.", ko: "Showdown 게임을 끝내세요." },
+  "ach.origin_first_light.name": { en: "First light!", ko: "첫 빛!" },
+  "ach.origin_first_light.howto": { en: "Reveal your first word in Origin.", ko: "Origin에서 첫 단어를 드러내세요." },
+  "ach.origin_words_100.name": { en: "Every word counts!", ko: "모든 단어가 소중하다!" },
+  "ach.origin_words_100.detail": { en: "100 words revealed", ko: "단어 100개 드러냄" },
+  "ach.origin_words_100.howto": { en: "Reveal 100 words in Origin.", ko: "Origin에서 단어 100개를 드러내세요." },
+  "ach.origin_words_500.name": { en: "Every word counts!", ko: "모든 단어가 소중하다!" },
+  "ach.origin_words_500.detail": { en: "500 words revealed", ko: "단어 500개 드러냄" },
+  "ach.origin_words_500.howto": { en: "Reveal 500 words in Origin.", ko: "Origin에서 단어 500개를 드러내세요." },
+  "ach.origin_words_1000.name": { en: "Every word counts!", ko: "모든 단어가 소중하다!" },
+  "ach.origin_words_1000.detail": { en: "1,000 words revealed", ko: "단어 1,000개 드러냄" },
+  "ach.origin_words_1000.howto": { en: "Reveal 1,000 words in Origin.", ko: "Origin에서 단어 1,000개를 드러내세요." },
+  "ach.origin_words_5000.name": { en: "Every word counts!", ko: "모든 단어가 소중하다!" },
+  "ach.origin_words_5000.detail": { en: "5,000 words revealed", ko: "단어 5,000개 드러냄" },
+  "ach.origin_words_5000.howto": { en: "Reveal 5,000 words in Origin.", ko: "Origin에서 단어 5,000개를 드러내세요." },
+  "ach.origin_first_chapter.name": { en: "Firstfruits!", ko: "첫 열매!" },
+  "ach.origin_first_chapter.howto": { en: "Finish a whole chapter in Origin — reveal every hidden word in it.", ko: "Origin에서 한 장을 끝까지 드러내세요." },
+  "ach.origin_letters.name": { en: "12 blessings!", ko: "12가지 복!" },
+  "ach.origin_letters.howto": { en: "Finish chapters 2 and 3 in one translation in Origin — the seven letters.", ko: "Origin에서 한 번역본으로 2장과 3장을 끝내세요 — 일곱 편지예요." },
+  "ach.origin_blackout.name": { en: "Hidden in my heart!", ko: "마음에 숨겼다!" },
+  "ach.origin_blackout.howto": { en: "Finish a chapter in Origin with every word hidden.", ko: "Origin에서 모든 단어를 숨긴 채 한 장을 끝내세요." },
+  "ach.origin_all_chapters.name": { en: "Rv 22:18-19!", ko: "계 22:18-19!" },
+  "ach.origin_all_chapters.howto": { en: "Finish all 22 chapters in one translation in Origin.", ko: "Origin에서 한 번역본으로 22장을 모두 끝내세요." },
+  "ach.origin_second_translation.name": { en: "또 다른 방언!", ko: "또 다른 방언!" },
+  "ach.origin_second_translation.howto": { en: "Finish a chapter in a second translation in Origin.", ko: "Origin에서 두 번째 번역본으로 한 장을 끝내세요." },
+  /* ── relative time ── */
+  "time.justNow":    { en: "just now", ko: "방금" },
+  "time.minutes":    { en: "{n}m ago", ko: "{n}분 전" },
+  "time.hours":      { en: "{n}h ago", ko: "{n}시간 전" },
+  "time.days":       { en: "{n}d ago", ko: "{n}일 전" },
+  "time.weeks":      { en: "{n}w ago", ko: "{n}주 전" },
+  "time.months":     { en: "{n}mo ago", ko: "{n}개월 전" },
+  /* ── friend requests ── */
+  "fr.friendsNote":  { en: "· friends ✓", ko: "· 친구 ✓" },
+  "fr.requestedYou": { en: "📩 Requested you — ", ko: "📩 나에게 요청함 — " },
+  "fr.accept":       { en: "✓ Accept", ko: "✓ 수락" },
+  "fr.decline":      { en: "✖ Decline", ko: "✖ 거절" },
+  "fr.requestSent":  { en: "⏳ Request sent", ko: "⏳ 요청 보냄" },
+  "fr.sendRequest":  { en: "📨 Send request", ko: "📨 요청 보내기" },
+  "fr.requestGone":  { en: "That request isn't there any more.", ko: "그 요청은 더 이상 없어요." },
+  "fr.nowFriends":   { en: "🎉 You and {name} are now friends.", ko: "🎉 {name}님과 친구가 됐어요." },
+  "fr.acceptFailed": { en: "That request couldn't be accepted just then. Please try again.", ko: "요청을 수락하지 못했어요. 다시 시도해 주세요." },
+  "fr.cancelled":    { en: "Friend request to {name} cancelled.", ko: "{name}님에게 보낸 친구 요청을 취소했어요." },
+  "fr.cancelFailed": { en: "That request couldn't be cancelled just then. Please try again.", ko: "요청을 취소하지 못했어요. 다시 시도해 주세요." },
+  "fr.signInFirst":  { en: "Sign in first, then you can send friend requests.", ko: "먼저 로그인하면 친구 요청을 보낼 수 있어요." },
+  "fr.enterCode":    { en: "Please enter a six-character friend code.", ko: "여섯 글자 친구 코드를 입력해 주세요." },
+  "fr.ownCode":      { en: "That's your own friend code — give it to a friend so they can add you.", ko: "내 친구 코드예요 — 친구에게 주면 나를 추가할 수 있어요." },
+  "fr.codeNotFound": { en: "That friend code wasn't found. Check the code and try again.", ko: "그 친구 코드를 찾을 수 없어요. 코드를 확인하고 다시 시도해 주세요." },
+  "fr.alreadyFriends": { en: "You're already friends with them. ✓", ko: "이미 친구예요. ✓" },
+  "fr.stillWaiting": { en: "⏳ Your request to {name} is still waiting — you can cancel it below.", ko: "⏳ {name}님에게 보낸 요청이 아직 대기 중이에요 — 아래에서 취소할 수 있어요." },
+  "fr.sent":         { en: "📨 Friend request sent to {name} — they'll show up here once they accept.", ko: "📨 {name}님에게 친구 요청을 보냈어요 — 수락하면 여기에 나타나요." },
+  "fr.sendFailed":   { en: "That request couldn't be sent just then. Please check your connection and try again.", ko: "요청을 보내지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
+  "fr.removeFailedShort": { en: "That friend couldn't be removed just then.", ko: "그 친구를 삭제하지 못했어요." },
+  "fr.removed":      { en: "🗑️ {name} removed from your friends.", ko: "🗑️ {name}님을 친구에서 삭제했어요." },
+  "fr.removeFailed": { en: "That friend couldn't be removed just then. Please check your connection and try again.", ko: "그 친구를 삭제하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
+  /* ── direct messages (engine messages) ── */
+  "dm.signInFirst":  { en: "Sign in first, then you can message friends.", ko: "먼저 로그인하면 친구에게 메시지를 보낼 수 있어요." },
+  "dm.onlyFriends":  { en: "You can only message people on your friends list.", ko: "친구 목록에 있는 사람에게만 메시지를 보낼 수 있어요." },
+  "dm.writeFirst":   { en: "Write a message first.", ko: "먼저 메시지를 적어 주세요." },
+  "dm.notAllowed":   { en: "That message isn't allowed — please reword it.", ko: "사용할 수 없는 메시지예요 — 다르게 적어 주세요." },
+  "dm.sendFailed":   { en: "That message couldn't be sent just then. Please check your connection and try again.", ko: "메시지를 보내지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
+  /* ── device notifications ── */
+  "notify.aFriend":  { en: "A friend", ko: "친구" },
+  "notify.someone":  { en: "Someone", ko: "누군가" },
+  "notify.requestBody": { en: "Sent you a friend request", ko: "친구 요청을 보냈어요" },
+  "notify.inviteBody": { en: "Invited you to a game of {game}", ko: "{game} 게임에 초대했어요" },
+  /* ── game invites ── */
+  "invite.fromFallback": { en: "A friend", ko: "친구" },
+  /* ── accounts ── */
+  "acct.maxReached": { en: "This device already has {n} accounts — remove one before adding another.", ko: "이 기기에는 이미 계정이 {n}개 있어요 — 추가하려면 하나를 먼저 삭제해 주세요." },
+  "del.signInFirst": { en: "You need to be signed in to delete an account.", ko: "계정을 삭제하려면 로그인해야 해요." },
+  "del.typeDelete":  { en: "Type DELETE to confirm first.", ko: "먼저 확인을 위해 DELETE라고 입력해 주세요." },
+  "del.reauth":      { en: "For safety, Firebase needs a fresh sign-in before deleting. Sign out, sign in again, then delete straight away.", ko: "안전을 위해 삭제 전에 새 로그인이 필요해요. 로그아웃했다가 다시 로그인한 뒤 바로 삭제해 주세요." },
+  "del.failed":      { en: "The account couldn't be fully deleted just then ({err}). Some data may already have been removed.", ko: "계정을 완전히 삭제하지 못했어요 ({err}). 일부 데이터는 이미 지워졌을 수 있어요." },
+  "del.done":        { en: "Account deleted.", ko: "계정을 삭제했어요." },
+  /* ── email-link errors (v2.15.0) + hand-off (v2.18.0) ── */
+  "linkErr.generic.title": { en: "That sign-in link didn't work", ko: "로그인 링크가 작동하지 않았어요" },
+  "linkErr.generic.body": { en: "Something went wrong while finishing your sign-in. Send yourself a fresh link below and try again.", ko: "로그인을 마치는 중에 문제가 생겼어요. 아래에서 새 링크를 받아 다시 시도해 주세요." },
+  "linkErr.expired.title": { en: "That sign-in link has expired", ko: "로그인 링크가 만료됐어요" },
+  "linkErr.expired.body": { en: "Sign-in links only stay valid for a while, and this one has run out of time. Send yourself a fresh link below — and open it soon after it arrives.", ko: "로그인 링크는 잠시만 유효한데, 이 링크는 시간이 지났어요. 아래에서 새 링크를 받고, 도착하면 바로 열어 주세요." },
+  "linkErr.invalid.title": { en: "That sign-in link can't be used", ko: "이 로그인 링크는 쓸 수 없어요" },
+  "linkErr.invalid.body": { en: "This link has already been used, or it didn't arrive complete (some email apps change or shorten long links). Send yourself a fresh link below and open the new one instead.", ko: "이미 사용된 링크이거나, 도착할 때 온전하지 않았어요 (일부 메일 앱이 긴 링크를 바꾸거나 줄이기도 해요). 아래에서 새 링크를 받아 새 링크를 열어 주세요." },
+  "linkErr.mismatch.title": { en: "That email doesn't match this link", ko: "이메일이 이 링크와 맞지 않아요" },
+  "linkErr.mismatch.body": { en: "The email address doesn't match the one this sign-in link was sent to, so it can't finish the sign-in. Check the address for typos — or, if the link went to a different address, use “Use a different email” below to start again with the right one.", ko: "이메일 주소가 이 로그인 링크를 받은 주소와 달라서 로그인을 마칠 수 없어요. 오타가 없는지 확인하세요 — 다른 주소로 링크를 받았다면 아래의 '다른 이메일 사용하기'로 맞는 주소로 다시 시작하세요." },
+  "linkErr.network.title": { en: "The connection dropped", ko: "연결이 끊겼어요" },
+  "linkErr.network.body": { en: "Your sign-in couldn't be finished because the connection failed. Check you're online, then send yourself a fresh link below and try again.", ko: "연결에 실패해서 로그인을 마칠 수 없었어요. 온라인인지 확인하고, 아래에서 새 링크를 받아 다시 시도해 주세요." },
+  "linkErr.disabled.title": { en: "This account has been disabled", ko: "이 계정은 비활성화됐어요" },
+  "linkErr.disabled.body": { en: "The account for that email address has been disabled, so it can't sign in. Please get in touch if you think this is a mistake.", ko: "그 이메일 주소의 계정이 비활성화되어 로그인할 수 없어요. 잘못된 것 같으면 문의해 주세요." },
+  "linkErr.tooMany.title": { en: "Too many attempts just now", ko: "방금 시도가 너무 많았어요" },
+  "linkErr.tooMany.body": { en: "There have been a lot of sign-in attempts in a short time, so new ones are paused briefly. Wait a few minutes, then send yourself a fresh link below.", ko: "짧은 시간에 로그인 시도가 많아서 새 시도가 잠시 멈췄어요. 몇 분 기다린 뒤 아래에서 새 링크를 받아 주세요." },
+  "linkErr.handoff.title": { en: "That hand-off took too long", ko: "기기 간 연결이 너무 오래 걸렸어요" },
+  "linkErr.handoff.body": { en: "Your other device verified the link, but more than 10 minutes had passed by the time this device came to use it, so the hand-off was dropped. Send yourself a fresh link below and open it sooner.", ko: "다른 기기에서 링크를 확인했지만, 이 기기가 사용하러 왔을 때는 이미 10분이 지나 연결이 취소됐어요. 아래에서 새 링크를 받고 더 빨리 열어 주세요." },
+  "google.failed":   { en: "Google sign-in didn't work just then. Please try again, or use an email link.", ko: "Google 로그인이 방금 실패했어요. 다시 시도하거나 이메일 링크를 사용해 주세요." },
+  /* ── game title cards ── */
+  "game.origin.desc": { en: "Read the words of Revelation, hide them, and let them rise back to you.", ko: "계시록의 말씀을 읽고, 숨기고, 다시 떠오르게 하세요." },
+  "game.showdown.desc": { en: "Recite the passage from memory — fastest and most faithful wins.", ko: "본문을 외워서 암송하세요 — 가장 빠르고 정확하게 외우는 사람이 이겨요." },
+  "game.impostor.desc": { en: "Everyone knows the word but one. Find the pretender.", ko: "한 사람만 단어를 몰라요. 가짜를 찾아내세요." },
+  "game.playNow":    { en: "▶ Play now", ko: "▶ 지금 플레이" },
+  "game.soon":       { en: "🚧 In development", ko: "🚧 개발 중" },
+  /* ── sign-in page (index.html) ── */
+  "signin.tagline":    { en: "Read it. Hide it. Recite it. Welcome to the 13 Pages Project.", ko: "읽고, 숨기고, 암송하세요. 13페이지 프로젝트에 오신 것을 환영합니다." },
+  "signin.logoAlt":    { en: "13 Pages — Alpha and Omega over an open book", ko: "13페이지 — 열린 책 위의 알파와 오메가" },
+  "signin.addMode":    { en: "➕ <b>Adding another account</b> — sign in with the new account below. Your current account stays signed in on this device.", ko: "➕ <b>다른 계정 추가 중</b> — 아래에서 새 계정으로 로그인하세요. 현재 계정은 이 기기에 그대로 로그인되어 있어요." },
+  "signin.addCancel":  { en: "← Cancel adding an account", ko: "← 계정 추가 취소" },
+  "signin.loading":    { en: "Loading…", ko: "불러오는 중…" },
+  "signin.welcomeH":   { en: "Play together — and keep your progress", ko: "함께 플레이하고, 기록은 그대로" },
+  "signin.welcomeSub": { en: "Reading and reciting are free for everyone. An account simply remembers you between visits.", ko: "읽기와 암송은 누구나 무료예요. 계정은 다음에 왔을 때 나를 기억해 줄 뿐이에요." },
+  "signin.benefit1":   { en: "📊 <b>Save your stats</b> — every score, your best %, and your history", ko: "📊 <b>내 기록 저장</b> — 모든 점수, 최고 기록 %와 플레이 내역" },
+  "signin.benefit2":   { en: "📖 <b>Your personal trackers</b> — verses memorised and words revealed, growing with you", ko: "📖 <b>나만의 진도표</b> — 외운 구절과 드러낸 단어가 나와 함께 자라요" },
+  "signin.benefit3":   { en: "👥 <b>Keep your friends</b> — add them once, play together any time", ko: "👥 <b>친구 유지</b> — 한 번 추가하면 언제든 함께 플레이" },
+  "signin.benefit4":   { en: "✨ <b>Your name & character</b> — recognised everywhere in the project", ko: "✨ <b>내 이름과 캐릭터</b> — 프로젝트 어디서든 알아볼 수 있어요" },
+  "signin.signInCreate": { en: "🔑 Sign in / Create account", ko: "🔑 로그인 / 계정 만들기" },
+  "signin.guest":      { en: "Continue as guest", ko: "게스트로 계속하기" },
+  "signin.guestNote":  { en: "Guests play in full — just no saved stats, friends or personal trackers. You can sign in any time.", ko: "게스트도 온전히 플레이할 수 있어요 — 다만 기록, 친구, 진도표는 저장되지 않아요. 언제든 로그인할 수 있어요." },
+  "signin.acctOff":    { en: "Accounts are unavailable right now — you can still continue as a guest.", ko: "지금은 계정을 쓸 수 없어요 — 게스트로 계속할 수 있어요." },
+  "signin.signInH":    { en: "Sign in", ko: "로그인" },
+  "signin.quickWay":   { en: "The quick way in — no email to wait for.", ko: "가장 빠른 길 — 기다릴 이메일이 없어요." },
+  "signin.google":     { en: "Continue with Google", ko: "Google로 계속하기" },
+  "signin.orEmail":    { en: "or use an email link", ko: "또는 이메일 링크로" },
+  "signin.magicSub":   { en: "No password to remember — we email you a magic sign-in link. Tap it and you're in.", ko: "기억할 비밀번호가 없어요 — 로그인 링크를 이메일로 보내 드려요. 누르면 바로 들어와요." },
+  "signin.email":      { en: "Email", ko: "이메일" },
+  "signin.sendLink":   { en: "📧 Email me a sign-in link", ko: "📧 로그인 링크 받기" },
+  "signin.spamNote":   { en: "📧 The link is emailed from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.", ko: "📧 링크는 noreply@thirteen-pages-project.firebaseapp.com에서 발송돼요 — 받은편지함에 없으면 스팸함을 확인해 주세요." },
+  "signin.checkEmail": { en: "Check your email", ko: "이메일을 확인하세요" },
+  "signin.sentToPre":  { en: "We sent a sign-in link to ", ko: "로그인 링크를 " },
+  "signin.sentToPost": { en: ".", ko: "로 보냈어요." },
+  "signin.openAnyDevice": { en: "Open it on any device — that device will just verify, and <b>this screen will sign you in</b>.", ko: "어느 기기에서든 여세요 — 그 기기는 인증만 하고, <b>이 화면에서 로그인돼요</b>." },
+  "signin.waiting":    { en: "Waiting for you to open the link…", ko: "링크를 열기를 기다리는 중…" },
+  "signin.plainNote":  { en: "Open it — on this device, if you can — to finish signing in.", ko: "로그인을 마치려면, 가능하면 이 기기에서 여세요." },
+  "signin.resend":     { en: "↻ Resend the link", ko: "↻ 링크 다시 보내기" },
+  "signin.diffEmail":  { en: "Use a different email", ko: "다른 이메일 사용하기" },
+  "signin.verifiedH":  { en: "Verified!", ko: "인증 완료!" },
+  "signin.verifiedSub": { en: "You may now close this tab — your other device is being signed in.", ko: "이 탭을 닫으셔도 돼요 — 다른 기기가 로그인 중이에요." },
+  "signin.linkGoogleH": { en: "That email already has an account", ko: "이미 계정이 있는 이메일이에요" },
+  "signin.linkGooglePost": { en: " already signs in with an email link — so Google can't simply be added as a second, separate account (you'd end up with two accounts, and your progress lives in the first one).", ko: " 계정은 이미 이메일 링크로 로그인해요 — 그래서 Google을 두 번째 별도 계정으로 그냥 추가할 수는 없어요 (계정이 두 개가 되고, 기록은 첫 번째 계정에 남거든요)." },
+  "signin.linkGoogleP2": { en: "Instead: sign in once with an email link, and we'll connect Google to this same account automatically. From then on, either way in works — same name, same progress.", ko: "대신 이메일 링크로 한 번 로그인하면, Google이 같은 계정에 자동으로 연결돼요. 그다음부터는 어느 쪽으로 들어와도 돼요 — 이름도 기록도 같아요." },
+  "signin.sendFresh":  { en: "📧 Send a fresh link", ko: "📧 새 링크 보내기" },
+  "signin.freshPre":   { en: "The fresh link goes to ", ko: "새 링크는 " },
+  "signin.freshPost":  { en: ". Open it in this browser if you can — it finishes here, with no extra step.", ko: "로 가요. 가능하면 이 브라우저에서 여세요 — 추가 단계 없이 여기서 끝나요." },
+  "signin.confirmH":   { en: "Confirm your email", ko: "이메일 확인" },
+  "signin.confirmSub": { en: "You opened your sign-in link in a different browser or app than the one you asked for it in — that's normal on a phone. Type the email address the link was sent to, and we'll finish signing you in.", ko: "로그인 링크를 요청한 브라우저나 앱이 아닌 곳에서 여셨네요 — 휴대폰에서는 흔한 일이에요. 링크를 받은 이메일 주소를 입력하면 로그인을 마쳐 드릴게요." },
+  "signin.continue":   { en: "Continue", ko: "계속" },
+  "signin.problemH":   { en: "That sign-in link didn't work", ko: "로그인 링크가 안 됐어요" },
+  "signin.errorCode":  { en: "Error code: {code}", ko: "오류 코드: {code}" },
+  "signin.chooseName": { en: "Choose your name", ko: "이름 정하기" },
+  "signin.nameSub":    { en: "This is the name other players will see in matches, leaderboards and friends lists.", ko: "다른 플레이어가 경기, 순위표, 친구 목록에서 보게 될 이름이에요." },
+  "signin.yourName":   { en: "Your name", ko: "내 이름" },
+  "signin.namePh":     { en: "e.g. Grace", ko: "예: 은혜" },
+  "signin.checkLen":   { en: "2–20 characters", ko: "2–20자" },
+  "signin.checkChars": { en: "Letters, numbers, spaces, _ and - only", ko: "영문, 숫자, 공백, _ 와 - 만 가능" },
+  "signin.checkClean": { en: "Friendly — nothing rude", ko: "친근하게 — 무례한 표현은 안 돼요" },
+  "signin.checkUnique": { en: "Not taken by another player", ko: "다른 플레이어가 쓰지 않는 이름" },
+  "signin.chooseChar": { en: "Choose your character", ko: "캐릭터 고르기" },
+  "signin.charSub":    { en: "Spin the carousel — tap a character, use the arrows, or swipe. Your character appears next to your name everywhere you play.", ko: "캐러셀을 돌려 보세요 — 캐릭터를 누르거나, 화살표를 쓰거나, 밀어서 고르세요. 캐릭터는 플레이하는 모든 곳에서 이름 옆에 함께해요." },
+  "signin.addDesc":    { en: "Add a description", ko: "소개 추가하기" },
+  "signin.descSub":    { en: "One short line under your name, so friends know it's you. You can skip this and add it later.", ko: "이름 아래 한 줄 소개로 친구들이 나를 알아볼 수 있게 하세요. 건너뛰고 나중에 추가해도 돼요." },
+  "signin.descLabel":  { en: "Description", ko: "소개" },
+  "signin.descPh":     { en: "e.g. Learning Revelation one verse at a time 📖", ko: "예: 한 구절씩 계시록을 배우는 중 📖" },
+  "signin.seeYou":     { en: "This is how friends will see you", ko: "친구들에게 이렇게 보여요" },
+  "signin.skip":       { en: "Skip for now", ko: "나중에 하기" },
+  "signin.allSet":     { en: "You're all set!", ko: "준비 완료!" },
+  "signin.allSetName": { en: "You're all set, {name}!", ko: "{name}님, 준비 완료!" },
+  "signin.doneSubAcct": { en: "Your stats, personal trackers and friends will now be saved every time you play.", ko: "이제 플레이할 때마다 기록, 진도표, 친구가 저장돼요." },
+  "signin.doneSubGuest": { en: "Your character and name are ready — jump in and play.", ko: "캐릭터와 이름이 준비됐어요 — 바로 플레이하세요." },
+  "signin.friendCodeLine": { en: "Your friend code: ", ko: "내 친구 코드: " },
+  "signin.doneCodeNote": { en: "Share your friend code so friends can add you.", ko: "친구 코드를 공유하면 친구가 나를 추가할 수 있어요." },
+  "signin.doneGuestNote": { en: "You're playing as a guest — this profile lives on this device only. Sign in any time to save it forever.", ko: "게스트로 플레이 중이에요 — 이 프로필은 이 기기에만 있어요. 언제든 로그인하면 영원히 저장돼요." },
+  "signin.goHome":     { en: "🏠 Go to your homepage", ko: "🏠 홈으로 가기" },
+  "signin.enterEmail": { en: "Please enter your email address.", ko: "이메일 주소를 입력해 주세요." },
+  "signin.enterEmailSentTo": { en: "Please enter the email address the link was sent to.", ko: "링크를 받은 이메일 주소를 입력해 주세요." },
+  "signin.sendFailed": { en: "The sign-in email couldn't be sent just then. Please check the address and try again.", ko: "방금 로그인 이메일을 보내지 못했어요. 주소를 확인하고 다시 시도해 주세요." },
+  "signin.freshFailed": { en: "The fresh link couldn't be sent just then — please check your connection and try again.", ko: "새 링크를 보내지 못했어요 — 연결을 확인하고 다시 시도해 주세요." },
+  "signin.profileSaveFailed": { en: "Your profile couldn't be saved just then. Please check your connection and try again.", ko: "프로필을 저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
+  "signin.completing": { en: "Completing your sign-in…", ko: "로그인 완료 중…" },
+  "signin.verifying":  { en: "Verifying your link…", ko: "링크 확인 중…" },
+  "signin.googleLinked": { en: "✓ Google is now connected to your account — from here on, either way in works.", ko: "✓ Google이 계정에 연결됐어요 — 이제 어느 쪽으로 들어와도 돼요." },
+  "signin.googleLinkFailed": { en: "You're signed in ✓ — Google couldn't be connected this time, but nothing is lost: you can try connecting it again from this page whenever you like.", ko: "로그인됐어요 ✓ — 이번에는 Google을 연결하지 못했지만, 잃은 것은 없어요. 이 페이지에서 언제든 다시 연결할 수 있어요." },
+  "signin.googleDidntFinish": { en: "Google sign-in didn't finish — please try again, or use an email link.", ko: "Google 로그인이 끝나지 않았어요 — 다시 시도하거나 이메일 링크를 이용해 주세요." },
+  "signin.stillWaiting": { en: "Still waiting — the link doesn't seem to have been opened yet. If you did open it and saw “Verified!”, give this screen a moment. Otherwise, check your email and open the link, or send a fresh one.", ko: "아직 기다리는 중이에요 — 링크가 아직 열리지 않은 것 같아요. 열었는데 “인증 완료!”가 보였다면, 이 화면에 잠시 시간을 주세요. 아니라면 이메일을 확인해 링크를 열거나, 새 링크를 보내세요." },
+  /* ── home page (home.html) ── */
+  "home.tagline":      { en: "Your profile, friends, and every part of your 13PP in one place.", ko: "내 프로필, 친구, 13PP의 모든 것을 한곳에서." },
+  "home.logoWord":     { en: "Home", ko: "홈" },
+  "home.loading":      { en: "Loading your homepage…", ko: "홈페이지를 불러오는 중…" },
+  "home.tileOriginSub": { en: "The main part of the Project: read Revelation and hide the words as you learn them.", ko: "프로젝트의 중심: 계시록을 읽고, 배우면서 단어를 숨겨 보세요." },
+  "home.tileShowdownSub": { en: "Recite verses from memory — solo or in multiplayer matches with friends, up to 10 players.", ko: "기억한 구절을 암송하세요 — 혼자서도, 친구들과 최대 10명까지 함께도." },
+  "home.tileImpostorSub": { en: "Everyone knows the word but one. Find the pretender.", ko: "한 사람만 단어를 몰라요. 가짜를 찾아내세요." },
+  "home.openOrigin":   { en: "📖 Open Origin", ko: "📖 Origin 열기" },
+  "home.play":         { en: "🎮 Play", ko: "🎮 플레이" },
+  "home.playImp":      { en: "🎭 Play", ko: "🎭 플레이" },
+  "home.profileH":     { en: "👤 Your profile", ko: "👤 내 프로필" },
+  "home.copy":         { en: "📋 Copy", ko: "📋 복사" },
+  "home.guestNote":    { en: "You're playing as a guest — this profile lives on this device only.", ko: "게스트로 플레이 중이에요 — 이 프로필은 이 기기에만 있어요." },
+  "home.editProfile":  { en: "✏️ Edit profile", ko: "✏️ 프로필 편집" },
+  "home.signOut":      { en: "🚪 Sign out", ko: "🚪 로그아웃" },
+  "home.leaveGuest":   { en: "Leave guest mode", ko: "게스트 모드 종료" },
+  "home.settings":     { en: "⚙️ Settings", ko: "⚙️ 설정" },
+  "home.username":     { en: "Username", ko: "사용자 이름" },
+  "home.yourChar":     { en: "Your character", ko: "내 캐릭터" },
+  "home.descPh":       { en: "One short line under your name", ko: "이름 아래 한 줄 소개" },
+  "home.saveProfile":  { en: "💾 Save profile", ko: "💾 프로필 저장" },
+  "home.statsH":       { en: "📊 My stats", ko: "📊 내 기록" },
+  "home.noGames":      { en: "No games recorded yet.", ko: "아직 기록된 게임이 없어요." },
+  "home.statsGuestNote": { en: "🔒 Sign in to save your stats and personal trackers between visits. As a guest, this session's memorised verses are counted below your profile — just for this session.", ko: "🔒 로그인하면 기록과 진도표가 방문할 때마다 저장돼요. 게스트인 동안은 이번 세션에 외운 구절만 프로필 아래에 표시돼요." },
+  "home.invitesH":     { en: "🎮 Game invites", ko: "🎮 게임 초대" },
+  "home.friendsH":     { en: "👥 Friends", ko: "👥 친구" },
+  "home.friendCode":   { en: "Friend code", ko: "친구 코드" },
+  "home.sendRequest":  { en: "📨 Send friend request", ko: "📨 친구 요청 보내기" },
+  "home.requestsLabel": { en: "📩 Friend requests", ko: "📩 친구 요청" },
+  "home.sentLabel":    { en: "📤 Sent", ko: "📤 보낸 요청" },
+  "home.noFriendsYet": { en: "No friends yet — here's your code:", ko: "아직 친구가 없어요 — 내 코드는 이거예요:" },
+  "home.shareCode":    { en: "Share your code, or add someone after a match.", ko: "코드를 공유하거나, 경기가 끝난 뒤 상대를 추가하세요." },
+  "home.guestCounters": { en: "📖 {n} verses memorised <span class=\"note\">(this session only)</span>", ko: "📖 외운 구절 {n}개 <span class=\"note\">(이번 세션만)</span>" },
+  "home.noDescEdit":   { en: "No description yet — tap Edit profile to add one.", ko: "아직 소개가 없어요 — 프로필 편집을 눌러 추가하세요." },
+  "home.noDesc":       { en: "No description yet", ko: "아직 소개가 없어요" },
+  "home.statGames":    { en: "🎮 Games: ", ko: "🎮 게임: " },
+  "home.statWins":     { en: "🏆 Wins: ", ko: "🏆 승리: " },
+  "home.statBest":     { en: "⭐ Best: ", ko: "⭐ 최고: " },
+  "home.statAvg":      { en: "📈 Average: ", ko: "📈 평균: " },
+  "home.statWords":    { en: "🔤 Words correct: ", ko: "🔤 맞힌 단어: " },
+  "home.historyWords": { en: " words", ko: " 단어" },
+  "home.removeQ":      { en: "Remove {name}? You'll both disappear from each other's lists.", ko: "{name}님을 삭제할까요? 서로의 목록에서 사라져요." },
+  "home.remove":       { en: "Remove", ko: "삭제" },
+  "home.friendOptions": { en: "Friend options", ko: "친구 옵션" },
+  "home.sendMessage":  { en: "💬 Send message", ko: "💬 메시지 보내기" },
+  "home.inviteToGame": { en: "🎮 Invite to a game", ko: "🎮 게임에 초대" },
+  "home.viewProfile":  { en: "👤 View profile", ko: "👤 프로필 보기" },
+  "home.removeFriend": { en: "🗑️ Remove friend", ko: "🗑️ 친구 삭제" },
+  "home.pickShowdown": { en: "🎮 Showdown", ko: "🎮 Showdown" },
+  "home.pickImpostor": { en: "🎭 Impostor", ko: "🎭 Impostor" },
+  "home.requestsCount": { en: "📩 Friend requests · {n}", ko: "📩 친구 요청 · {n}" },
+  "home.sentCount":    { en: "📤 Sent · {n}", ko: "📤 보낸 요청 · {n}" },
+  "home.onlineCount":  { en: "Online · {n}", ko: "온라인 · {n}" },
+  "home.offlineCount": { en: "Offline · {n}", ko: "오프라인 · {n}" },
+  "home.noneOnline":   { en: "No friends online right now.", ko: "지금 온라인인 친구가 없어요." },
+  "home.allOnline":    { en: "Everyone is online 🎉", ko: "모두 온라인이에요 🎉" },
+  "home.inviteNote":   { en: "Invite {name} to a game — a lobby opens with you as host, and the invite lands on their homepage.", ko: "{name}님을 게임에 초대하세요 — 내가 호스트인 로비가 열리고, 초대가 상대 홈페이지에 도착해요." },
+  "home.invitedYou":   { en: "<b>{from}</b> invited you to a 13 Pages {game} room", ko: "<b>{from}</b>님이 13페이지 {game} 방에 초대했어요" },
+  "home.roomCodeLine": { en: "Room code: ", ko: "방 코드: " },
+  "home.join":         { en: "Join", ko: "참가" },
+  "home.dismiss":      { en: "Dismiss", ko: "닫기" },
+  "home.inviteDismissed": { en: "Invite dismissed.", ko: "초대를 닫았어요." },
+  "home.availTaken":   { en: "✗ That username is taken — please choose another.", ko: "✗ 이미 쓰이고 있는 이름이에요 — 다른 이름을 정해 주세요." },
+  "home.availOk":      { en: "✓ That name is available.", ko: "✓ 쓸 수 있는 이름이에요." },
+  "home.availOwn":     { en: "✓ That's your current name.", ko: "✓ 지금 내 이름이에요." },
+  "home.profileSaved": { en: "✅ Profile saved.", ko: "✅ 프로필을 저장했어요." },
+  "home.fpAria":       { en: "Friend profile", ko: "친구 프로필" },
+  "home.friendsGuestNote": { en: "🔒 Sign in to keep a friends list — guests can't save friends yet. Your name and character still show up properly in every match.", ko: "🔒 로그인하면 친구 목록을 유지할 수 있어요 — 게스트는 아직 친구를 저장할 수 없어요. 이름과 캐릭터는 모든 경기에서 제대로 표시돼요." },
+  /* ── messages page (messages.html) ── */
+  "msg.title":         { en: "Messages", ko: "메시지" },
+  "msg.subtitle":      { en: "Share a word of encouragement among friends?", ko: "친구들과 격려의 말을 나눠 볼까요?" },
+  "msg.loading":       { en: "Loading your messages…", ko: "메시지를 불러오는 중…" },
+  "msg.gateH":         { en: "🔒 Messages are for signed-in friends", ko: "🔒 메시지는 로그인한 친구끼리만" },
+  "msg.gateText":      { en: "Direct messages are private chats between friends on the 13 Pages Project, so they need an account — guests can't send or receive them. <a href=\"index.html\">Sign in</a>, add a friend from the Home page, and you'll be able to message them here.", ko: "다이렉트 메시지는 13페이지 프로젝트에서 친구끼리 나누는 비공개 대화라 계정이 필요해요 — 게스트는 보낼 수도 받을 수도 없어요. <a href=\"index.html\">로그인</a>하고 홈에서 친구를 추가하면 여기서 메시지를 보낼 수 있어요." },
+  "msg.gateOff":       { en: "Accounts are unavailable right now, so messages can't load. Please try again later.", ko: "지금은 계정을 쓸 수 없어 메시지를 불러올 수 없어요. 나중에 다시 시도해 주세요." },
+  "msg.conversations": { en: "Conversations", ko: "대화" },
+  "msg.newMessage":    { en: "New message", ko: "새 메시지" },
+  "msg.noFriends":     { en: "You don't have any friends yet — messages are between friends. Share your friend code from the <a href=\"home.html\">Home page</a>, or add a friend with theirs, and they'll appear here.", ko: "아직 친구가 없어요 — 메시지는 친구끼리 나누는 거예요. <a href=\"home.html\">홈</a>에서 내 친구 코드를 공유하거나 친구의 코드로 추가하면 여기에 나타나요." },
+  "msg.threadAria":    { en: "Conversation", ko: "대화 내용" },
+  "msg.pickH":         { en: "Pick a conversation", ko: "대화를 고르세요" },
+  "msg.pickSub":       { en: "Choose a friend on the left to read your chat, or start a new one under “New message”.", ko: "왼쪽에서 친구를 골라 대화를 읽거나, “새 메시지”에서 새 대화를 시작하세요." },
+  "msg.backAria":      { en: "Back to conversations", ko: "대화 목록으로" },
+  "msg.inputPh":       { en: "Message your friend…", ko: "친구에게 메시지…" },
+  "msg.send":          { en: "Send", ko: "보내기" },
+  "msg.yesterday":     { en: "Yesterday", ko: "어제" },
+  "msg.today":         { en: "Today", ko: "오늘" },
+  "msg.startConvo":    { en: "Start a conversation", ko: "대화 시작하기" },
+  "msg.emptyList":     { en: "No conversations yet — pick a friend under “New message” to say hello. 👋", ko: "아직 대화가 없어요 — “새 메시지”에서 친구를 골라 인사해 보세요. 👋" },
+  "msg.onlineNow":     { en: "Online now", ko: "지금 온라인" },
+  "msg.threadSub":     { en: "A friend on the 13 Pages Project", ko: "13페이지 프로젝트의 친구" },
+  "msg.readonly":      { en: "You and {name} aren't friends anymore, so this conversation is read-only — your history stays here. Re-add them from the Friends list on the Home page to keep chatting.", ko: "{name}님과 더 이상 친구가 아니라 이 대화는 읽기 전용이에요 — 기록은 그대로 남아요. 계속 대화하려면 홈의 친구 목록에서 다시 추가하세요." },
+  "msg.emptyThread":   { en: "No messages yet — say hello! 👋", ko: "아직 메시지가 없어요 — 인사해 보세요! 👋" },
+  /* ── settings page (settings.html) ── */
+  "set.title":         { en: "Settings", ko: "설정" },
+  "set.tagline":       { en: "Your music, your privacy, your account — for the whole 13 Pages Project.", ko: "내 음악, 내 개인정보, 내 계정 — 13페이지 프로젝트 전체에 적용돼요." },
+  "set.appearanceH":   { en: "🌗 Appearance", ko: "🌗 화면" },
+  "set.themeNote":     { en: "One theme for the whole 13 Pages Project — the hub, 13 Pages Showdown and 13 Pages Origin all follow it. Auto follows your device's light/dark setting. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.", ko: "13페이지 프로젝트 전체에 하나의 테마 — 허브, 13페이지 Showdown, 13페이지 Origin이 모두 따라요. 자동은 기기의 라이트/다크 설정을 따라요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
+  "set.langNote":      { en: "One language for the whole Project's buttons, menus and messages — the Bible text itself already carries both languages in the games. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.", ko: "프로젝트 전체의 버튼, 메뉴, 메시지에 하나의 언어 — 성경 본문 자체는 게임 안에 이미 두 언어로 들어 있어요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
+  "set.themeSaved":    { en: "✅ Theme saved — {name} it is, across the whole Project.", ko: "✅ 테마를 저장했어요 — 프로젝트 전체가 {name} 모드예요." },
+  "set.langSaved":     { en: "✅ Language saved — {name} it is, across the whole Project.", ko: "✅ 언어를 저장했어요 — 프로젝트 전체가 {name}로 표시돼요." },
+  "set.musicH":        { en: "🎵 Music", ko: "🎵 음악" },
+  "set.musicNote":     { en: "Background music plays in 13 Pages Showdown only — it fades in when you make or join a lobby. The track you choose here is the one you hear; there's no separate picker in the game any more (just a mute button there).", ko: "배경 음악은 13페이지 Showdown에서만 흘러요 — 로비를 만들거나 들어갈 때 서서히 시작돼요. 여기서 고른 곡이 그대로 흘러나와요. 게임 안에는 별도 곡 선택이 없고 음소거 버튼만 있어요." },
+  "set.volume":        { en: "Volume", ko: "음량" },
+  "set.on":            { en: "On", ko: "켜짐" },
+  "set.musicOnOff":    { en: "Music on/off", ko: "음악 켜기/끄기" },
+  "set.musicOnOffSub": { en: "Turn all background music off, everywhere in the game.", ko: "게임 전체의 배경 음악을 꺼요." },
+  "set.ducking":       { en: "Quiet while reciting (ducking)", ko: "암송 중에는 조용히 (덕킹)" },
+  "set.duckingSub":    { en: "Music automatically fades out completely while anyone is reciting a verse.", ko: "누군가 구절을 암송하는 동안 음악이 완전히 사라져요." },
+  "set.stop":          { en: "⏸ Stop", ko: "⏸ 정지" },
+  "set.preview":       { en: "▶ Preview", ko: "▶ 미리 듣기" },
+  "set.yours":         { en: "♪ Yours", ko: "♪ 내 곡" },
+  "set.use":           { en: "Use", ko: "사용" },
+  "set.automatic":     { en: "🎲 Automatic", ko: "🎲 자동" },
+  "set.autoSub":       { en: "{title} — the friendly default", ko: "{title} — 친근한 기본 곡" },
+  "set.showLess":      { en: "Show less ▴", ko: "접기 ▴" },
+  "set.showAllMusic":  { en: "Show all music ▾", ko: "모든 음악 보기 ▾" },
+  "set.trackSaved":    { en: "✅ Saved — that's the track you'll hear.", ko: "✅ 저장했어요 — 이 곡이 흘러나와요." },
+  "set.musicOn":       { en: "✅ Music on.", ko: "✅ 음악을 켰어요." },
+  "set.musicOff":      { en: "✅ Music off — the game will stay silent for you.", ko: "✅ 음악을 껐어요 — 게임이 조용해요." },
+  "set.saved":         { en: "✅ Saved.", ko: "✅ 저장했어요." },
+  "set.privacyH":      { en: "🔎 Personal trackers", ko: "🔎 개인 진도표" },
+  "set.privacyNote":   { en: "Choose which of your personal trackers friends can see on your profile — each one separately. Your game stats and match history are never shown to friends. Off means only you can see that tracker.", ko: "내 프로필에서 친구가 볼 수 있는 개인 진도표를 각각 고르세요. 게임 기록과 경기 내역은 친구에게 절대 보이지 않아요. 끄면 그 진도표는 나만 볼 수 있어요." },
+  "set.versesT":       { en: "📖 Verses memorised", ko: "📖 외운 구절" },
+  "set.versesSub":     { en: "Friends can see how many verses you've memorised.", ko: "친구가 내가 외운 구절 수를 볼 수 있어요." },
+  "set.wordsT":        { en: "🔎 Words revealed", ko: "🔎 드러낸 단어" },
+  "set.wordsSub":      { en: "Friends can see how many words you've revealed in 13 Pages Origin.", ko: "친구가 13페이지 Origin에서 내가 드러낸 단어 수를 볼 수 있어요." },
+  "set.achT":          { en: "🏅 Achievements", ko: "🏅 업적" },
+  "set.achSub":        { en: "Friends can see your achievements on your profile.", ko: "친구가 내 프로필에서 업적을 볼 수 있어요." },
+  "set.shown":         { en: "shown", ko: "보임" },
+  "set.hiddenW":       { en: "hidden", ko: "숨김" },
+  "set.trackersSaved": { en: "✅ Saved — 📖 verses {verses}, 🔎 words {words}.", ko: "✅ 저장했어요 — 📖 구절 {verses}, 🔎 단어 {words}." },
+  "set.saveFailed":    { en: "That couldn't be saved just then. Please check your connection and try again.", ko: "방금 저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
+  "set.achShown":      { en: "✅ Saved — friends can see your achievements.", ko: "✅ 저장했어요 — 친구가 내 업적을 볼 수 있어요." },
+  "set.achHidden":     { en: "✅ Saved — your achievements are hidden from friends. You always see your own.", ko: "✅ 저장했어요 — 업적이 친구에게 숨겨져요. 내 업적은 항상 내가 볼 수 있어요." },
+  "set.messagesH":     { en: "💬 Messages", ko: "💬 메시지" },
+  "set.msgNote":       { en: "The little red count that sits on the Messages item in the sidebar (and in 13 Pages Origin's menu) when friends have written to you. Turning it off only hides the count — your unread messages are still counted underneath, and the true total comes back the moment you turn it on again. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.", ko: "친구가 메시지를 보내면 사이드바의 메시지 항목(그리고 13페이지 Origin의 메뉴)에 붙는 작은 빨간 숫자예요. 꺼도 숫자가 숨겨질 뿐 안 읽은 메시지는 계속 세어지고, 다시 켜면 실제 합계가 바로 돌아와요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
+  "set.msgBadgeT":     { en: "💬 Messages badge", ko: "💬 메시지 배지" },
+  "set.msgBadgeSub":   { en: "Show the unread count on the Messages item.", ko: "메시지 항목에 안 읽은 수를 표시해요." },
+  "set.badgeOn":       { en: "✅ Saved — the unread count will show on the Messages item.", ko: "✅ 저장했어요 — 안 읽은 수가 메시지 항목에 표시돼요." },
+  "set.badgeOff":      { en: "✅ Saved — the badge is hidden. Your unread messages are still being counted.", ko: "✅ 저장했어요 — 배지는 숨겨져요. 안 읽은 메시지는 계속 세고 있어요." },
+  "set.notifyH":       { en: "🔔 Notifications", ko: "🔔 알림" },
+  "set.notifyNote":    { en: "Get a pop-up on this device when a friend sends you a message, a friend request, or an invite to a game. The pop-ups work while the site is open in a tab — if the browser is fully closed, nothing pops, and the badges will be waiting when you next open the site. On an iPhone, adding the site to your Home Screen gives the best result. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device. Turning the switch on asks your browser for permission — if the browser says no, the switch turns back off and tells you how to allow it.", ko: "친구가 메시지, 친구 요청, 게임 초대를 보내면 이 기기에 팝업으로 알려요. 팝업은 사이트가 탭에 열려 있을 때만 작동해요 — 브라우저가 완전히 닫혀 있으면 팝업은 없고, 다음에 사이트를 열면 배지가 기다리고 있어요. iPhone에서는 사이트를 홈 화면에 추가하면 가장 좋아요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요. 스위치를 켜면 브라우저에 권한을 물어요 — 브라우저가 거절하면 스위치가 다시 꺼지고 허용 방법이 안내돼요." },
+  "set.notifyT":       { en: "🔔 Device notifications", ko: "🔔 기기 알림" },
+  "set.notifySub":     { en: "Pop up on this device for new messages, friend requests and game invites.", ko: "새 메시지, 친구 요청, 게임 초대가 오면 이 기기에 팝업으로 알려요." },
+  "set.notifyOffStatus": { en: "✅ Saved — device notifications are off. The badges still count as always.", ko: "✅ 저장했어요 — 기기 알림이 꺼져 있어요. 배지는 평소처럼 계속 세요." },
+  "set.notifyOnStatus": { en: "✅ Saved — this device will pop up for new messages, friend requests and game invites while the site is open.", ko: "✅ 저장했어요 — 사이트가 열려 있는 동안 새 메시지, 친구 요청, 게임 초대를 이 기기에 팝업으로 알려요." },
+  "set.notifyDenied":  { en: "🚫 Your browser blocked notifications for this site, so the switch stays off. To allow them, open the site settings from your browser's address bar, set Notifications to Allow, then turn this switch on again.", ko: "🚫 브라우저가 이 사이트의 알림을 막아서 스위치가 꺼진 채로 있어요. 허용하려면 브라우저 주소창에서 사이트 설정을 열고 알림을 허용으로 바꾼 뒤, 이 스위치를 다시 켜세요." },
+  "set.notifyUnsupported": { en: "🚫 This browser doesn't support notifications, so there is nothing to turn on here.", ko: "🚫 이 브라우저는 알림을 지원하지 않아 여기서 켤 수 없어요." },
+  "set.notifyNoAnswer": { en: "The browser didn't answer the permission ask just then — please try the switch again.", ko: "브라우저가 방금 권한 요청에 답하지 않았어요 — 스위치를 다시 켜 보세요." },
+  "set.accountH":      { en: "👤 Account", ko: "👤 계정" },
+  "set.acctOff":       { en: "Accounts are unavailable right now — your music and privacy settings above still work on this device.", ko: "지금은 계정을 쓸 수 없어요 — 위의 음악과 개인정보 설정은 이 기기에서 그대로 작동해요." },
+  "set.acctGuest":     { en: "🔒 Account controls need an account. You're playing as a guest, so there's nothing to sign out of or delete — your guest profile lives only on this device. Sign in from the <a href=\"index.html\">sign-in page</a> to get account controls.", ko: "🔒 계정 관리는 계정이 필요해요. 게스트로 플레이 중이라 로그아웃하거나 삭제할 것이 없어요 — 게스트 프로필은 이 기기에만 있어요. <a href=\"index.html\">로그인 페이지</a>에서 로그인하면 계정을 관리할 수 있어요." },
+  "set.signedInAs":    { en: "Signed in as ", ko: "로그인 계정: " },
+  "set.devicesH":      { en: "👥 Accounts on this device", ko: "👥 이 기기의 계정" },
+  "set.devicesNote":   { en: "Accounts you add stay signed in on this device, side by side — Switch moves between them without signing in again. Removing an account signs it out of this device only; the account itself is untouched.", ko: "추가한 계정은 이 기기에 나란히 로그인된 채로 있어요 — 전환하면 다시 로그인할 필요 없이 오갈 수 있어요. 계정을 삭제하면 이 기기에서만 로그아웃되고, 계정 자체는 그대로예요." },
+  "set.addAccount":    { en: "➕ Add account", ko: "➕ 계정 추가" },
+  "set.account":       { en: "Account", ko: "계정" },
+  "set.active":        { en: "● Active", ko: "● 사용 중" },
+  "set.switch":        { en: "Switch", ko: "전환" },
+  "set.remove":        { en: "Remove", ko: "삭제" },
+  "set.removeArm":     { en: "Remove? Tap again", ko: "삭제할까요? 다시 누르세요" },
+  "set.removedOk":     { en: "Account removed from this device.", ko: "이 기기에서 계정을 삭제했어요." },
+  "set.removedFail":   { en: "⚠️ That account is still signed in on this device, so it hasn't been removed — please try again.", ko: "⚠️ 그 계정이 아직 이 기기에 로그인되어 있어 삭제되지 않았어요 — 다시 시도해 주세요." },
+  "set.switchH":       { en: "📧 Switch by email link", ko: "📧 이메일 링크로 전환" },
+  "set.switchNote":    { en: "Enter another email address and we'll send it a sign-in link. Opening that link switches this device to that account — it replaces the account above as the active one. To keep both accounts on this device instead, use Add account.", ko: "다른 이메일 주소를 입력하면 로그인 링크를 보내요. 그 링크를 열면 이 기기가 그 계정으로 전환돼요 — 위의 계정을 대신해 활성 계정이 돼요. 두 계정을 모두 이 기기에 두려면 계정 추가를 쓰세요." },
+  "set.anotherEmail":  { en: "Another email", ko: "다른 이메일" },
+  "set.emailLinkBtn":  { en: "📧 Email a sign-in link", ko: "📧 로그인 링크 보내기" },
+  "set.enterOtherEmail": { en: "Please enter the other email address first.", ko: "먼저 다른 이메일 주소를 입력해 주세요." },
+  "set.linkSentTo":    { en: "📧 Sign-in link sent to {email}. Open it on this device to switch to that account.", ko: "📧 {email}로 로그인 링크를 보냈어요. 이 기기에서 열면 그 계정으로 전환돼요." },
+  "set.sendFailed":    { en: "The sign-in email couldn't be sent just then. Please try again.", ko: "방금 로그인 이메일을 보내지 못했어요. 다시 시도해 주세요." },
+  "set.dangerH":       { en: "⚠️ Danger zone — delete account", ko: "⚠️ 위험 구역 — 계정 삭제" },
+  "set.dangerNote":    { en: "Deleting your account removes your profile, stats, personal trackers and friend code, and takes you out of every friend's list. This cannot be undone. To confirm, type <b>DELETE</b> below.", ko: "계정을 삭제하면 프로필, 기록, 개인 진도표, 친구 코드가 사라지고 모든 친구의 목록에서도 빠져요. 되돌릴 수 없어요. 확인하려면 아래에 <b>DELETE</b>를 입력하세요." },
+  "set.typeDelete":    { en: "Type DELETE to confirm", ko: "확인하려면 DELETE를 입력하세요" },
+  "set.deleteBtn":     { en: "🗑️ Delete my account", ko: "🗑️ 내 계정 삭제" },
+  "set.deleted":       { en: "Your account has been deleted. Taking you to the sign-in page…", ko: "계정이 삭제됐어요. 로그인 페이지로 이동합니다…" },
+  /* ── showdown page (showdown.html) ── */
+  "sd.roundInProgress": { en: "🎯 Round in progress", ko: "🎯 라운드 진행 중" },
+  "sd.muteAria":       { en: "Mute or unmute the music", ko: "음악 음소거 켜기/끄기" },
+  "sd.exitAria":       { en: "Exit round", ko: "라운드 나가기" },
+  "sd.tagline":        { en: "Pick your verses — they can span chapters now — hide the text, and recite from memory, by typing or by speaking.", ko: "구절을 고르세요 — 이제 여러 장에 걸쳐 고를 수 있어요 — 본문을 숨기고, 타이핑이나 말하기로 기억해서 암송하세요." },
+  "sd.backHome":       { en: "← Home", ko: "← 홈" },
+  "sd.setupH":         { en: "1 · Choose your verses", ko: "1 · 구절 고르기" },
+  "sd.version":        { en: "Version", ko: "역본" },
+  "sd.fromTitle":      { en: "📖 From — start of passage", ko: "📖 시작 — 본문의 처음" },
+  "sd.fromChapter":    { en: "From chapter", ko: "시작 장" },
+  "sd.fromVerse":      { en: "From verse", ko: "시작 절" },
+  "sd.toTitle":        { en: "🏁 To — end of passage", ko: "🏁 끝 — 본문의 마지막" },
+  "sd.toChapter":      { en: "To chapter", ko: "끝 장" },
+  "sd.toVerse":        { en: "To verse", ko: "끝 절" },
+  "sd.passageSource":  { en: "Passage source", ko: "본문 정하기" },
+  "sd.chosenPassage":  { en: "📖 Chosen passage", ko: "📖 고른 본문" },
+  "sd.randomDraw":     { en: "🎲 Random draw", ko: "🎲 랜덤 뽑기" },
+  "sd.randomNote":     { en: "🎲 Random draw: the range above is the pool. When the match starts, 1–2 verses are drawn from it — the same for everyone — and revealed as the round begins.", ko: "🎲 랜덤 뽑기: 위 범위가 뽑기 풀이에요. 경기가 시작되면 그 안에서 1–2절이 모두에게 똑같이 뽑혀 라운드 시작과 함께 공개돼요." },
+  "sd.playSolo":       { en: "▶ Play by yourself", ko: "▶ 혼자 플레이" },
+  "sd.soloNote":       { en: "No room, no code, no waiting — a solo round with the verses above. Playing with friends is in the multiplayer panel below.", ko: "방도, 코드도, 대기도 없이 — 위 구절로 혼자 라운드를 해요. 친구와 함께 하려면 아래 멀티플레이 패널에서." },
+  "sd.mpH":            { en: "👥 Multiplayer · 2–10 players", ko: "👥 멀티플레이 · 2–10명" },
+  "sd.displayName":    { en: "Your display name", ko: "표시 이름" },
+  "sd.namePh":         { en: "e.g. Grace", ko: "예: 은혜" },
+  "sd.matchMode":      { en: "Match mode — everyone in the room plays this way", ko: "경기 방식 — 방의 모두가 이 방식으로 플레이해요" },
+  "sd.typing":         { en: "⌨️ Typing", ko: "⌨️ 타이핑" },
+  "sd.speaking":       { en: "🎤 Speaking", ko: "🎤 말하기" },
+  "sd.createMatch":    { en: "🏠 Create a match", ko: "🏠 경기 만들기" },
+  "sd.roomCode":       { en: "Room code", ko: "방 코드" },
+  "sd.joinWithCode":   { en: "🔑 Join with code", ko: "🔑 코드로 참가" },
+  "sd.checkingMp":     { en: "Checking multiplayer…", ko: "멀티플레이 확인 중…" },
+  "sd.mpNote":         { en: "The host creates a match from the verses selected above. Friends can join from another computer, network or country with the six-character code. Solo play always remains available.", ko: "호스트가 위에서 고른 구절로 경기를 만들어요. 친구는 다른 컴퓨터, 네트워크, 나라에서도 여섯 자리 코드로 들어올 수 있어요. 혼자 플레이는 언제나 가능해요." },
+  "sd.lobbyH":         { en: "👥 Match lobby", ko: "👥 경기 로비" },
+  "sd.sessionBoard":   { en: "🏆 Session leaderboard", ko: "🏆 세션 순위표" },
+  "sd.addBot":         { en: "🤖 Add a bot", ko: "🤖 봇 추가" },
+  "sd.botEasy":        { en: "🟢 Easy", ko: "🟢 쉬움" },
+  "sd.botMedium":      { en: "🟡 Medium", ko: "🟡 보통" },
+  "sd.botHard":        { en: "🔴 Hard", ko: "🔴 어려움" },
+  "sd.lobbyChat":      { en: "💬 Lobby chat", ko: "💬 로비 채팅" },
+  "sd.chatPh":         { en: "Message the lobby…", ko: "로비에 메시지…" },
+  "sd.markReady":      { en: "Mark me ready", ko: "준비 완료로 표시" },
+  "sd.startMatch":     { en: "▶️ Start match", ko: "▶️ 경기 시작" },
+  "sd.cancelStart":    { en: "✖ Cancel start", ko: "✖ 시작 취소" },
+  "sd.copyInvite":     { en: "📋 Copy invite", ko: "📋 초대 복사" },
+  "sd.inviteFriends":  { en: "👥 Invite friends", ko: "👥 친구 초대" },
+  "sd.backToRound":    { en: "↩ Back to the round", ko: "↩ 라운드로 돌아가기" },
+  "sd.leaveRoom":      { en: "🚪 Leave room", ko: "🚪 방 나가기" },
+  "sd.invitePanelNote": { en: "<b>Invite friends to this room</b> — tick the friends to invite, then send. They'll see the invite on their homepage.", ko: "<b>이 방에 친구 초대</b> — 초대할 친구를 체크하고 보내세요. 상대 홈페이지에 초대가 떠요." },
+  "sd.sendInvites":    { en: "📨 Send invites", ko: "📨 초대 보내기" },
+  "sd.leaderboardH":   { en: "🏁 Leaderboard", ko: "🏁 순위표" },
+  "sd.thPlayer":       { en: "Player", ko: "플레이어" },
+  "sd.thScore":        { en: "Score", ko: "점수" },
+  "sd.thCorrect":      { en: "Correct", ko: "맞힘" },
+  "sd.thDetails":      { en: "Details", ko: "상세" },
+  "sd.thTime":         { en: "Time", ko: "시간" },
+  "sd.continuePlaying": { en: "▶ Continue playing", ko: "▶ 계속 플레이" },
+  "sd.studyH":         { en: "2 · Read & memorise", ko: "2 · 읽고 외우기" },
+  "sd.hidePre":        { en: "🙈 Hide while reciting: ", ko: "🙈 암송할 때 숨기기: " },
+  "sd.hidePost":       { en: " of the words", ko: "의 단어" },
+  "sd.hideNote":       { en: "The scaffold level for the round — lower it while a passage is being learned. 100% hides everything, as usual. In a room, the host or a co-host sets this for everyone.", ko: "이 라운드의 도움 수준 — 본문을 익히는 동안 낮춰 보세요. 100%는 평소처럼 전부 숨겨요. 방에서는 호스트나 공동 호스트가 모두를 위해 정해요." },
+  "sd.hideBtn":        { en: "🙈 Hide the text — start the test", ko: "🙈 본문 숨기기 — 테스트 시작" },
+  "sd.testH":          { en: "3 · Recite from memory", ko: "3 · 기억해서 암송하기" },
+  "sd.targetTime":     { en: "⏱ Target time {t}", ko: "⏱ 목표 시간 {t}" },
+  "sd.targetTimeDash": { en: "⏱ Target time –", ko: "⏱ 목표 시간 –" },
+  "sd.typePh":         { en: "Type the passage from memory, word for word…", ko: "기억한 본문을 한 단어씩 입력하세요…" },
+  "sd.gradeMe":        { en: "✅ Grade me", ko: "✅ 채점하기" },
+  "sd.peek":           { en: "👀 Peek at the text", ko: "👀 본문 엿보기" },
+  "sd.typeNote":       { en: "Punctuation doesn't count — only the words matter. Capital letters don't matter either.", ko: "구두점은 세지 않아요 — 단어만 중요해요. 대소문자도 상관없어요." },
+  "sd.enableMic":      { en: "🎤 Enable microphone", ko: "🎤 마이크 켜기" },
+  "sd.speakPlaceholder": { en: "Your words will appear here as you speak…", ko: "말하는 대로 여기에 나타나요…" },
+  "sd.startReciting":  { en: "🎤 Start reciting", ko: "🎤 암송 시작" },
+  "sd.speakNote":      { en: "Speaking needs Chrome, Edge or Safari and microphone permission. If the mic doesn't start, tap Enable microphone — your browser will pop up and ask for access. Speak steadily, verse by verse.", ko: "말하기는 Chrome, Edge, Safari와 마이크 권한이 필요해요. 마이크가 시작되지 않으면 마이크 켜기를 누르세요 — 브라우저가 권한을 물어요. 한 절씩 차분히 말하세요." },
+  "sd.resultH":        { en: "Your result", ko: "내 결과" },
+  "sd.legend":         { en: "🔴 <b>red</b> = word missed &nbsp;·&nbsp; 🟠 <b>orange</b> = word misspelt (typing) &nbsp;·&nbsp; 🔴 <b>red wavy underline</b> = wrong word in that spot (hover/tap a marked word to see what you put)", ko: "🔴 <b>빨강</b> = 놓친 단어 &nbsp;·&nbsp; 🟠 <b>주황</b> = 오타 (타이핑) &nbsp;·&nbsp; 🔴 <b>빨간 물결 밑줄</b> = 그 자리의 틀린 단어 (표시된 단어를 누르면 내가 넣은 단어가 보여요)" },
+  "sd.tryAgain":       { en: "🔁 Try again", ko: "🔁 다시 하기" },
+  "sd.changeVerses":   { en: "📖 Choose different verses", ko: "📖 다른 구절 고르기" },
+  "sd.winnerPre":      { en: "🏆 Winner: ", ko: "🏆 우승: " },
+  "sd.soloScorePre":   { en: "🏁 ", ko: "🏁 " },
+  "sd.tiePre":         { en: "🤝 It's a tie! ", ko: "🤝 동점이에요! " },
+  "sd.tieJoin":        { en: " and ", ko: ", " },
+  "sd.detMisspelt":    { en: "{n} misspelt", ko: "{n}개 오타" },
+  "sd.detWrong":       { en: "{n} wrong", ko: "{n}개 틀림" },
+  "sd.detMissed":      { en: "{n} missed", ko: "{n}개 놓침" },
+  "sd.noMistakes":     { en: "No mistakes", ko: "실수 없음" },
+  "sd.underTarget":    { en: "⏱ Under target time", ko: "⏱ 목표 시간 안에" },
+  "sd.pts":            { en: "+{n} pts", ko: "+{n}점" },
+  "sd.removedByHost":  { en: "You were removed from the room by the host.", ko: "호스트가 나를 방에서 내보냈어요." },
+  "sd.hostGone":       { en: "The host has gone, so you are now the host. 👑", ko: "호스트가 나갔어요 — 이제 내가 호스트예요. 👑" },
+  "sd.roomPassage":    { en: "Passage: {label} · Round {round} · {n} / {max} players", ko: "본문: {label} · 라운드 {round} · {n} / {max}명" },
+  "sd.matchInProgress": { en: "🎮 Match in progress", ko: "🎮 경기 진행 중" },
+  "sd.matchFinished":  { en: "🏁 Match finished", ko: "🏁 경기 종료" },
+  "sd.matchStarting":  { en: "⏳ Match starting…", ko: "⏳ 경기 시작 중…" },
+  "sd.matchLobby":     { en: "👥 Match lobby", ko: "👥 경기 로비" },
+  "sd.speakingRoom":   { en: "🎤 Speaking room", ko: "🎤 말하기 방" },
+  "sd.typingRoom":     { en: "⌨️ Typing room", ko: "⌨️ 타이핑 방" },
+  "sd.finishedState":  { en: "🏁 Finished", ko: "🏁 완료" },
+  "sd.recitingWords":  { en: "🎮 Reciting · {n} words", ko: "🎮 암송 중 · {n}단어" },
+  "sd.reciting":       { en: "🎮 Reciting", ko: "🎮 암송 중" },
+  "sd.readyState":     { en: "✅ Ready", ko: "✅ 준비 완료" },
+  "sd.notReadyState":  { en: "⏳ Not ready", ko: "⏳ 준비 안 됨" },
+  "sd.offlineSuffix":  { en: " · offline", ko: " · 오프라인" },
+  "sd.removePlayerTitle": { en: "Remove {name}", ko: "{name} 내보내기" },
+  "sd.thisPlayer":     { en: "this player", ko: "이 플레이어" },
+  "sd.hostTag":        { en: " 👑 Host", ko: " 👑 호스트" },
+  "sd.coHostTag":      { en: " ⭐ Co-host", ko: " ⭐ 공동 호스트" },
+  "sd.readyUndo":      { en: "✅ Ready — tap to undo", ko: "✅ 준비 완료 — 누르면 취소" },
+  "sd.startWithCount": { en: "▶️ Start match · {ready}/{total} ready", ko: "▶️ 경기 시작 · {ready}/{total}명 준비" },
+  "sd.startingSoon":   { en: "⏳ Starting in a moment — the countdown is in the lobby chat.", ko: "⏳ 곧 시작해요 — 카운트다운은 로비 채팅에 있어요." },
+  "sd.shareCode":      { en: "Share the code, mark yourselves ready, and the host can start.", ko: "코드를 공유하고 준비를 표시하면 호스트가 시작할 수 있어요." },
+  "sd.startNowOrWait": { en: "You can start now, or wait for friends to join.", ko: "지금 시작해도 되고, 친구가 들어오길 기다려도 돼요." },
+  "sd.drawRevealed":   { en: "🎲 The draw is revealed above — read it, then hide the text to start your test.", ko: "🎲 뽑힌 본문이 위에 공개됐어요 — 읽고, 본문을 숨겨 테스트를 시작하세요." },
+  "sd.reciteInMode":   { en: "Recite the passage in the room's mode, then tap Grade me to submit your result.", ko: "방의 방식으로 본문을 암송한 뒤 채점하기를 눌러 결과를 제출하세요." },
+  "sd.everyoneFinished": { en: "Everyone has finished — here are the results.", ko: "모두 끝났어요 — 결과예요." },
+  "sd.resultIn":       { en: "✅ Your result is in. Waiting for the other players to finish…", ko: "✅ 내 결과가 들어갔어요. 다른 플레이어가 끝나길 기다리는 중…" },
+  "sd.matchFinishedNote": { en: "Match finished. Press ▶ Continue playing to head back to the lobby for the next game.", ko: "경기가 끝났어요. ▶ 계속 플레이를 눌러 로비로 돌아가 다음 경기를 하세요." },
+  "sd.hostClosed":     { en: "The host closed this room, so the match has ended. Solo play is available as normal.", ko: "호스트가 이 방을 닫아 경기가 끝났어요. 혼자 플레이는 평소처럼 할 수 있어요." },
+  "sd.lobbyTimeout":   { en: "This lobby closed — no game was started within 30 minutes.", ko: "이 로비는 닫혔어요 — 30분 안에 경기가 시작되지 않았어요." },
+  "sd.connProblem":    { en: "Multiplayer connection problem: {msg}", ko: "멀티플레이 연결 문제: {msg}" },
+  "sd.connFallback":   { en: "please check your connection.", ko: "연결을 확인해 주세요." },
+  "sd.joinedRoom":     { en: "{name} joined the room 🎉", ko: "{name}님이 방에 들어왔어요 🎉" },
+  "sd.leftRoom":       { en: "{name} left the room 👋", ko: "{name}님이 방을 나갔어요 👋" },
+  "sd.nowHost":        { en: "👑 {name} is now the host", ko: "👑 {name}님이 이제 호스트예요" },
+  "sd.nowCoHost":      { en: "⭐ {name} is now a co-host", ko: "⭐ {name}님이 이제 공동 호스트예요" },
+  "sd.noLongerCoHost": { en: "⭐ {name} is no longer a co-host", ko: "⭐ {name}님은 이제 공동 호스트가 아니에요" },
+  "sd.removedFromRoom": { en: "{name} was removed from the room.", ko: "{name}님이 방에서 내보내졌어요." },
+  "sd.mpNotOn":        { en: "Multiplayer isn’t switched on yet — solo play works as normal.", ko: "멀티플레이가 아직 켜지지 않았어요 — 혼자 플레이는 평소처럼 돼요." },
+  "sd.enterName":      { en: "Please enter your display name first.", ko: "먼저 표시 이름을 입력해 주세요." },
+  "sd.nameNotAllowed": { en: "That name isn’t allowed — please choose another.", ko: "쓸 수 없는 이름이에요 — 다른 이름을 정해 주세요." },
+  "sd.createFailed":   { en: "A room could not be created just then. Please check your connection and try again.", ko: "방금 방을 만들지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
+  "sd.enterCode":      { en: "Please enter the six-character room code exactly as the host gave it to you.", ko: "호스트가 알려 준 여섯 자리 방 코드를 정확히 입력해 주세요." },
+  "sd.codeNotFound":   { en: "That room code was not found. Check the code and try again.", ko: "그 방 코드를 찾을 수 없어요. 코드를 확인하고 다시 시도해 주세요." },
+  "sd.alreadyStarted": { en: "That match has already started, so new players can’t join this round.", ko: "그 경기는 이미 시작해서 이번 라운드에는 들어갈 수 없어요." },
+  "sd.roomFull10":     { en: "That room is full — it already has 10 players. Ask the host to create a new match.", ko: "그 방은 가득 찼어요 — 이미 10명이에요. 호스트에게 새 경기를 만들어 달라고 하세요." },
+  "sd.joinFailed":     { en: "That room could not be joined just then. Please check the code and your connection, then try again.", ko: "방금 그 방에 들어가지 못했어요. 코드와 연결을 확인하고 다시 시도해 주세요." },
+  "sd.readySaveFailed": { en: "Your ready state could not be saved. Please check your connection.", ko: "준비 상태를 저장하지 못했어요. 연결을 확인해 주세요." },
+  "sd.noPlayers":      { en: "The match can't start without any players in the room.", ko: "방에 아무도 없으면 경기를 시작할 수 없어요." },
+  "sd.startFailed":    { en: "The match could not be started. Please check your connection and try again.", ko: "경기를 시작하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
+  "sd.startingIn":     { en: "⏳ Starting in {n}…", ko: "⏳ {n}초 뒤 시작…" },
+  "sd.matchStarted":   { en: "🎮 The match has started!", ko: "🎮 경기가 시작됐어요!" },
+  "sd.startCancelled": { en: "Start cancelled", ko: "시작이 취소됐어요" },
+  "sd.cancelFailed":   { en: "The start could not be cancelled just then. Please check your connection.", ko: "방금 시작을 취소하지 못했어요. 연결을 확인해 주세요." },
+  "sd.rematchFailed":  { en: "The rematch could not be set up. Please check your connection and try again.", ko: "다음 경기를 준비하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
+  "sd.leftMatch":      { en: "You left the match. Solo play is available as normal.", ko: "경기에서 나왔어요. 혼자 플레이는 평소처럼 할 수 있어요." },
+  "sd.sendingResult":  { en: "Sending your result…", ko: "결과를 보내는 중…" },
+  "sd.resultSendFailed": { en: "Your result could not be sent. Check your connection, then tap Grade me again to retry.", ko: "결과를 보내지 못했어요. 연결을 확인하고 채점하기를 다시 눌러 재시도하세요." },
+  "sd.modeToSpeaking": { en: "🎤 Mode changed to Speaking", ko: "🎤 말하기 방식으로 바뀌었어요" },
+  "sd.modeToTyping":   { en: "⌨️ Mode changed to Typing", ko: "⌨️ 타이핑 방식으로 바뀌었어요" },
+  "sd.modeChangeFailed": { en: "The mode could not be changed just then. Please check your connection.", ko: "방식을 바꾸지 못했어요. 연결을 확인해 주세요." },
+  "sd.roundPoints":    { en: "🏆 Round {round} points: {parts}", ko: "🏆 라운드 {round} 점수: {parts}" },
+  "sd.continueFailed": { en: "Your Continue could not be saved just then. Please check your connection.", ko: "계속하기를 저장하지 못했어요. 연결을 확인해 주세요." },
+  "sd.inForNext":      { en: "✅ You're in for the next game — the host will reopen the lobby in a moment.", ko: "✅ 다음 경기에 들어갔어요 — 호스트가 곧 로비를 다시 열어요." },
+  "sd.noGamesYet":     { en: "No games finished yet — session points and titles appear here after the first match.", ko: "아직 끝난 경기가 없어요 — 첫 경기가 끝나면 세션 점수와 칭호가 여기에 나타나요." },
+  "sd.sessionPts":     { en: "{n} pts", ko: "{n}점" },
+  "sd.menuMakeCoHost": { en: "⭐ Make co-host", ko: "⭐ 공동 호스트로" },
+  "sd.menuRemoveCoHost": { en: "⭐ Remove co-host", ko: "⭐ 공동 호스트 해제" },
+  "sd.menuPromoteHost": { en: "👑 Promote to Host", ko: "👑 호스트로 승격" },
+  "sd.menuRemovePlayer": { en: "🚪 Remove from room", ko: "🚪 방에서 내보내기" },
+  "sd.noActions":      { en: "No actions available.", ko: "할 수 있는 일이 없어요." },
+  "sd.changeSaveFailed": { en: "That change could not be saved just then. Please check your connection.", ko: "그 변경을 저장하지 못했어요. 연결을 확인해 주세요." },
+  "sd.hostChangeFailed": { en: "The host change could not be saved just then. Please check your connection.", ko: "호스트 변경을 저장하지 못했어요. 연결을 확인해 주세요." },
+  "sd.removePlayerFailed": { en: "That player could not be removed just then. Please check your connection.", ko: "그 플레이어를 내보내지 못했어요. 연결을 확인해 주세요." },
+  "sd.roomFullNote":   { en: "The room is full — {max} players is the limit.", ko: "방이 가득 찼어요 — {max}명이 한계예요." },
+  "sd.botNote":        { en: "Bots join as ordinary players with a Bible name and a character picture. Pick a difficulty for each one.", ko: "봇은 성경 이름과 캐릭터 사진으로 보통 플레이어처럼 들어와요. 봇마다 난이도를 고르세요." },
+  "sd.botInRoom":      { en: "{name} ({label}) is in the room.", ko: "{name} ({label})이(가) 방에 들어왔어요." },
+  "sd.diff.easy":      { en: "Easy", ko: "쉬움" },
+  "sd.diff.medium":    { en: "Medium", ko: "보통" },
+  "sd.diff.hard":      { en: "Hard", ko: "어려움" },
+  "sd.botAddFailed":   { en: "The bot could not be added just then. Please check your connection and try again.", ko: "봇을 추가하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
+  "sd.noBotNames":     { en: "No bot names left for this room — every name in the pool is taken.", ko: "이 방에 쓸 봇 이름이 남지 않았어요 — 풀의 모든 이름이 쓰이고 있어요." },
+  "sd.botRemoveFailed": { en: "That bot could not be removed just then. Please check your connection.", ko: "그 봇을 내보내지 못했어요. 연결을 확인해 주세요." },
+  "sd.aPlayer":        { en: "A player", ko: "어떤 플레이어" },
+  "sd.mpLoadFailed":   { en: "Multiplayer couldn’t load its free Firebase service in this browser. Solo play works exactly as normal.", ko: "이 브라우저에서 멀티플레이용 무료 Firebase 서비스를 불러오지 못했어요. 혼자 플레이는 평소처럼 정확히 돼요." },
+  "sd.mpNotConfigured": { en: "Multiplayer isn’t switched on yet — this test copy still needs its free Firebase settings. Solo play works exactly as normal.", ko: "멀티플레이가 아직 켜지지 않았어요 — 이 테스트 사본에는 아직 무료 Firebase 설정이 필요해요. 혼자 플레이는 평소처럼 돼요." },
+  "sd.mpReady":        { en: "Multiplayer is ready: create a match, or join one with a room code.", ko: "멀티플레이 준비 완료: 경기를 만들거나 방 코드로 참가하세요." },
+  "sd.roomCreatedInvited": { en: "Room created — your friend has been invited 🎉 They'll see it on their homepage.", ko: "방을 만들었어요 — 친구를 초대했어요 🎉 상대 홈페이지에 보일 거예요." },
+  "sd.roomCreatedShare": { en: "Room created 🎉 The invite couldn't be sent just then — share the room code instead: {code}", ko: "방을 만들었어요 🎉 방금 초대를 보내지 못했어요 — 대신 방 코드를 공유하세요: {code}" },
+  "sd.sessionOtherTab": { en: "That session belongs to another tab — this tab can't pick it up. If the room is still open, join again with its code: {code}", ko: "그 세션은 다른 탭의 것이에요 — 이 탭에서는 이어받을 수 없어요. 방이 아직 열려 있으면 코드로 다시 참가하세요: {code}" },
+  "sd.welcomeBack":    { en: "Welcome back — you're in room {code} again. 🎉", ko: "다시 오신 것을 환영해요 — {code} 방에 다시 들어왔어요. 🎉" },
+  "sd.invitesNeedAccount": { en: "Invites need a signed-in account — guests can share the room code instead.", ko: "초대는 로그인한 계정이 필요해요 — 게스트는 방 코드를 공유하세요." },
+  "sd.alreadyInRoom":  { en: "· already in this room", ko: "· 이미 이 방에 있어요" },
+  "sd.onlineDot":      { en: "· online 🟢", ko: "· 온라인 🟢" },
+  "sd.offlineDot":     { en: "· offline", ko: "· 오프라인" },
+  "sd.noFriendsInvite": { en: "No friends yet — add friends from the homepage first, then invite them here.", ko: "아직 친구가 없어요 — 홈페이지에서 친구를 먼저 추가한 뒤 여기서 초대하세요." },
+  "sd.tickFriend":     { en: "Tick at least one friend to invite.", ko: "초대할 친구를 한 명 이상 체크하세요." },
+  "sd.invitesSentTo":  { en: "📨 Invites sent to {n} {noun} — they'll see it on their homepage.", ko: "📨 {n}명에게 초대를 보냈어요 — 상대 홈페이지에 보일 거예요." },
+  "sd.friendNoun1":    { en: "friend", ko: "friend" },
+  "sd.friendNounN":    { en: "friends", ko: "friends" },
+  "sd.invitesSent":    { en: "Invites sent 🎉", ko: "초대를 보냈어요 🎉" },
+  "sd.playingAs":      { en: "Playing as {avatar} <b>{name}</b> — your stats and personal trackers are being saved.", ko: "지금 {avatar} <b>{name}</b>로 플레이 중이에요 — 기록과 개인 진도표가 저장되고 있어요." },
+  "sd.playingAsGuest": { en: "Playing as guest {avatar} <b>{name}</b> — progress on this device only.", ko: "게스트 {avatar} <b>{name}</b>로 플레이 중이에요 — 기록은 이 기기에만 남아요." },
+  "sd.inviteLine1":    { en: "🎮 Join my 13 Pages Showdown match!", ko: "🎮 내 13페이지 Showdown 경기에 들어와요!" },
+  "sd.inviteLine2":    { en: "Room code: {code}", ko: "방 코드: {code}" },
+  "sd.inviteLine3":    { en: "Open the game, tap Join a match, and enter the code.", ko: "게임을 열고 경기 참가를 눌러 코드를 입력하세요." },
+  "sd.inviteLine4":    { en: "Afterwards, add me as a friend with my friend code: {code}", ko: "그리고 내 친구 코드로 친구를 추가해요: {code}" },
+  "sd.inviteCopied":   { en: "📋 Invite copied — paste it anywhere to share.", ko: "📋 초대를 복사했어요 — 어디에든 붙여넣어 공유하세요." },
+  "sd.copyFailed":     { en: "Couldn't copy automatically — the room code is {code}.", ko: "자동으로 복사하지 못했어요 — 방 코드는 {code}예요." },
+  "sd.roundLabel":     { en: "🎯 {label} — reciting from memory", ko: "🎯 {label} — 기억해서 암송 중" },
+  "sd.graceLeft":      { en: "⏳ {t} left to finish — the first result is in.", ko: "⏳ 마칠 때까지 {t} 남았어요 — 첫 결과가 들어왔어요." },
+  "sd.timeHandedIn":   { en: "⏳ Time — your recitation was handed in as it stood.", ko: "⏳ 시간 종료 — 지금까지의 암송이 그대로 제출됐어요." },
+  "sd.chatNotAllowed": { en: "That message isn't allowed — please reword it.", ko: "쓸 수 없는 메시지예요 — 다르게 써 주세요." },
+  "sd.chatPauses":     { en: "💬 Chat pauses while the round is on — it re-opens when the round ends.", ko: "💬 라운드 중에는 채팅이 멈춰요 — 라운드가 끝나면 다시 열려요." },
+  "sd.muted":          { en: "🔇 Muted", ko: "🔇 음소거" },
+  "sd.offInSettings":  { en: "Off in Settings", ko: "설정에서 꺼짐" },
+  "sd.chooseMusic":    { en: "🎵 Choose music in Settings", ko: "🎵 설정에서 음악 고르기" },
+  "sd.chapterOpt":     { en: "Revelation {n}", ko: "Revelation {n}" },
+  "sd.verseOpt":       { en: "Verse {n}", ko: "Verse {n}" },
+  "sd.metaWords":      { en: "{label} · {n} words", ko: "{label} · {n}단어" },
+  "sd.countCorrect":   { en: "Correct", ko: "맞힘" },
+  "sd.countMissed":    { en: "Missed", ko: "놓침" },
+  "sd.countMisspelt":  { en: "Misspelt", ko: "오타" },
+  "sd.countWrong":     { en: "Wrong word", ko: "틀린 단어" },
+  "sd.countTotal":     { en: "Total words", ko: "전체 단어" },
+  "sd.yourTime":       { en: "⏱ Your time {t} · Target time {target}{suffix}", ko: "⏱ 내 시간 {t} · 목표 시간 {target}{suffix}" },
+  "sd.underTargetBang": { en: " — ⏱ Under target time!", ko: " — ⏱ 목표 시간 안에!" },
+  "sd.youTyped":       { en: "You typed: ", ko: "입력한 것: " },
+  "sd.youPut":         { en: "You put: ", ko: "넣은 것: " },
+  "sd.extrasLabel":    { en: "Extra words you added: ", ko: "내가 더한 단어: " },
+  "sd.nothingToGrade": { en: "Nothing to grade yet — recite the passage first.", ko: "아직 채점할 게 없어요 — 먼저 본문을 암송하세요." },
+  "sd.micBlockedHelp": { en: "<b>🎤 The microphone is blocked for this page.</b> Your browser won't ask again until you allow it in its settings:<br>• <b>Chrome (computer):</b> click the tune/lock icon at the left of the address bar → Site settings → Microphone → Allow, then reload this page.<br>• <b>Chrome (Android phone/tablet):</b> tap the lock icon in the address bar → Permissions → Microphone → Allow, then reload.<br>• <b>Safari (iPhone/iPad):</b> tap the AA icon in the address bar → Website Settings → Microphone → Allow, then reload.<br>• <b>Safari (Mac):</b> Safari menu → Settings → Websites → Microphone → set this site to Allow, then reload.<br>Then tap <b>🎤 Enable microphone</b> again.", ko: "<b>🎤 이 페이지에서 마이크가 막혀 있어요.</b> 설정에서 허용하기 전에는 브라우저가 다시 묻지 않아요:<br>• <b>Chrome (컴퓨터):</b> 주소창 왼쪽의 조정/자물쇠 아이콘 클릭 → 사이트 설정 → 마이크 → 허용, 그 뒤 이 페이지를 새로고침하세요.<br>• <b>Chrome (Android 휴대폰/태블릿):</b> 주소창의 자물쇠 아이콘 누르기 → 권한 → 마이크 → 허용, 그 뒤 새로고침하세요.<br>• <b>Safari (iPhone/iPad):</b> 주소창의 AA 아이콘 누르기 → 웹사이트 설정 → 마이크 → 허용, 그 뒤 새로고침하세요.<br>• <b>Safari (Mac):</b> Safari 메뉴 → 설정 → 웹사이트 → 마이크 → 이 사이트를 허용으로, 그 뒤 새로고침하세요.<br>그 뒤 <b>🎤 마이크 켜기</b>를 다시 누르세요." },
+  "sd.micViewerHelp":  { en: "<b>🎤 This viewer can't ask for the microphone.</b> Open this page directly in Chrome, Edge or Safari (not inside another app's built-in viewer), then tap Enable microphone and your browser will pop up and ask for access.", ko: "<b>🎤 이 뷰어는 마이크 권한을 물을 수 없어요.</b> 이 페이지를 Chrome, Edge, Safari에서 직접 열고 (다른 앱 안의 뷰어가 아니라) 마이크 켜기를 누르면 브라우저가 권한을 물어요." },
+  "sd.micReady":       { en: "🎤 Microphone ready ✅", ko: "🎤 마이크 준비 완료 ✅" },
+  "sd.micNone":        { en: "<b>🎤 No microphone was found.</b> Plug in or enable a microphone, then tap Enable microphone again.", ko: "<b>🎤 마이크를 찾지 못했어요.</b> 마이크를 연결하거나 켠 뒤 마이크 켜기를 다시 누르세요." },
+  "sd.micBusy":        { en: "<b>🎤 The microphone is busy.</b> Another app is using it — close that app, then tap Enable microphone again.", ko: "<b>🎤 마이크가 사용 중이에요.</b> 다른 앱이 쓰고 있어요 — 그 앱을 닫고 마이크 켜기를 다시 누르세요." },
+  "sd.micFailed":      { en: "<b>🎤 Microphone access failed{name}.</b> Check your browser's microphone settings, then tap Enable microphone again.", ko: "<b>🎤 마이크 접근에 실패했어요{name}.</b> 브라우저의 마이크 설정을 확인하고 마이크 켜기를 다시 누르세요." },
+  "sd.voiceUnsupported": { en: "🎤 Voice not supported in this viewer", ko: "🎤 이 뷰어에서는 음성이 안 돼요" },
+  "sd.speakUnavailable": { en: "Speaking isn't available in this viewer. Open this page in Chrome and allow the microphone to recite by voice — or use Type mode, which works everywhere.", ko: "이 뷰어에서는 말하기를 쓸 수 없어요. Chrome에서 이 페이지를 열고 마이크를 허용하면 목소리로 암송할 수 있어요 — 아니면 어디서든 되는 타이핑 방식을 쓰세요." },
+  "sd.listening":      { en: "Listening…", ko: "듣는 중…" },
+  "sd.micBlockedLive": { en: "🎤 The microphone is blocked — follow the steps above to allow it, then tap Start reciting again. Speaking works best in Chrome.", ko: "🎤 마이크가 막혀 있어요 — 위 단계대로 허용한 뒤 암송 시작을 다시 누르세요. 말하기는 Chrome에서 가장 잘 돼요." },
+  "sd.listeningProblem": { en: "🎤 Listening hit a problem ({err}). Tap Start reciting to try again — Chrome works best for speaking.", ko: "🎤 듣는 중 문제가 생겼어요 ({err}). 암송 시작을 눌러 다시 시도하세요 — 말하기는 Chrome이 가장 좋아요." },
+  "sd.micNeeded":      { en: "Microphone access is needed before reciting — follow the steps above, then tap Start reciting.", ko: "암송하려면 마이크 권한이 필요해요 — 위 단계를 따른 뒤 암송 시작을 누르세요." },
+  "sd.stop":           { en: "⏹ Stop", ko: "⏹ 정지" },
+  "sd.soloDrew":       { en: "🎲 Drew {label} — read it in the study panel, memorise it, then hide the text to start your test.", ko: "🎲 {label}을(를) 뽑았어요 — 공부 패널에서 읽고 외운 뒤, 본문을 숨겨 테스트를 시작하세요." },
+  "sd.nothingCaptured": { en: "Nothing captured yet — tap Start reciting and say the verses first, or switch to Type mode and type them.", ko: "아직 녹음된 게 없어요 — 암송 시작을 눌러 구절을 먼저 말하거나, 타이핑 방식으로 바꿔 입력하세요." },
+  "sd.couldntSend":    { en: "Couldn't send", ko: "보내지 못했어요" },
+  /* ── impostor page (impostor.html) ── */
+  "imp.tagline":       { en: "Everyone knows the word but one. Find the pretender.", ko: "한 사람만 단어를 몰라요. 가짜를 찾아내세요." },
+  "imp.setupH":        { en: "🕵️ Play Impostor · 3–10 players", ko: "🕵️ Impostor 플레이 · 3–10명" },
+  "imp.createRoom":    { en: "🏠 Create a room", ko: "🏠 방 만들기" },
+  "imp.introNote":     { en: "One player is secretly the impostor: everyone else sees the round's word, the impostor sees only the grid of twelve. Give one careful clue each, debate, then vote — and if you catch the impostor, they get one last guess at the word. Joining while a round is on makes you a spectator until the next round.", ko: "한 명이 비밀리에 Impostor예요: 나머지는 라운드의 단어를 보고, Impostor는 열둘의 격자만 봐요. 각자 신중한 단서 하나씩을 주고, 토론한 뒤 투표하세요 — Impostor를 잡으면 단어 맞히기 기회가 한 번 주어져요. 라운드 중에 들어오면 다음 라운드까지 관중이에요." },
+  "imp.lobbyTitle":    { en: "🕵️ Impostor room", ko: "🕵️ Impostor 방" },
+  "imp.sessionTally":  { en: "🏆 Session tally", ko: "🏆 세션 점수" },
+  "imp.categoryLabel": { en: "Category for the next round", ko: "다음 라운드 카테고리" },
+  "imp.botsCanImp":    { en: "🤖 Bots can be the impostor", ko: "🤖 봇도 Impostor가 될 수 있어요" },
+  "imp.startRound":    { en: "▶️ Start round", ko: "▶️ 라운드 시작" },
+  "imp.showCard":      { en: "👁 Show my card", ko: "👁 내 카드 보기" },
+  "imp.hideCard":      { en: "🙈 Hide my card", ko: "🙈 내 카드 숨기기" },
+  "imp.cardPrivate":   { en: "Your card is private — it hides itself when you switch tabs, and nobody else's card is ever sent to your screen.", ko: "내 카드는 비밀이에요 — 탭을 바꾸면 자동으로 숨고, 다른 사람의 카드는 내 화면에 절대 오지 않아요." },
+  "imp.cluesH":        { en: "✍️ Clues", ko: "✍️ 단서" },
+  "imp.cluePh":        { en: "Your clue — up to five words…", ko: "내 단서 — 다섯 단어까지…" },
+  "imp.giveClue":      { en: "Give clue", ko: "단서 주기" },
+  "imp.debatePre":     { en: "💬 Debate — ", ko: "💬 토론 — " },
+  "imp.debatePost":    { en: " left. Talk it out in the chat below, then everyone votes.", ko: " 남았어요. 아래 채팅에서 토론한 뒤 모두 투표하세요." },
+  "imp.endDebate":     { en: "⏭ End debate — vote now", ko: "⏭ 토론 끝 — 지금 투표" },
+  "imp.voteH":         { en: "🗳️ Who is the impostor?", ko: "🗳️ 누가 Impostor일까요?" },
+  "imp.tieNote":       { en: "It's a tie — host, pick who the group accuses:", ko: "동점이에요 — 호스트가 그룹이 지목할 사람을 고르세요:" },
+  "imp.caughtH":       { en: "🎭 Caught!", ko: "🎭 잡혔어요!" },
+  "imp.nextRound":     { en: "▶️ Back to the lobby — next round", ko: "▶️ 로비로 — 다음 라운드" },
+  "imp.roomChat":      { en: "💬 Room chat", ko: "💬 방 채팅" },
+  "imp.chatPh":        { en: "Message the room…", ko: "방에 메시지…" },
+  "imp.unavailable":   { en: "Multiplayer is unavailable in this browser right now.", ko: "지금 이 브라우저에서는 멀티플레이를 쓸 수 없어요." },
+  "imp.ready":         { en: "Create a room, or join one with a friend's code.", ko: "방을 만들거나 친구의 코드로 참가하세요." },
+  "imp.playingAsSigned": { en: "Playing as {avatar} <b>{name}</b> — signed in, so the room sees your profile name, picture and description.", ko: "지금 {avatar} <b>{name}</b>로 플레이 중 — 로그인해서 방에서는 내 프로필 이름, 사진, 설명이 보여요." },
+  "imp.playingAsGuestProfile": { en: "Playing as {avatar} <b>{name}</b> — your guest profile from the hub.", ko: "지금 {avatar} <b>{name}</b>로 플레이 중 — 허브의 게스트 프로필이에요." },
+  "imp.playingAsOneOff": { en: "Playing as a one-off guest — type any display name below, or set up your profile on the Home page and it will be used here automatically.", ko: "일회성 게스트로 플레이 중 — 아래에 표시 이름을 입력하거나, 홈 페이지에서 프로필을 만들면 여기서 자동으로 쓰여요." },
+  "imp.giveName":      { en: "Give yourself a display name first — that's how the room will know you.", ko: "먼저 표시 이름을 정하세요 — 방에서는 그 이름으로 알아요." },
+  "imp.nameKinder":    { en: "That name can't be used — please choose a kinder one.", ko: "쓸 수 없는 이름이에요 — 더 다정한 이름을 골라 주세요." },
+  "imp.creating":      { en: "Creating your room…", ko: "방을 만드는 중…" },
+  "imp.codeTaken":     { en: "That room code just got taken — tap Create again for a new one.", ko: "그 방 코드를 방금 누가 썼어요 — 만들기를 다시 눌러 새 코드를 받으세요." },
+  "imp.codeFormat":    { en: "Room codes are six letters and numbers — check the code and try again.", ko: "방 코드는 여섯 자리 영문과 숫자예요 — 코드를 확인하고 다시 시도하세요." },
+  "imp.looking":       { en: "Looking for room {code}…", ko: "{code} 방을 찾는 중…" },
+  "imp.noRoom":        { en: "No room with that code — check it and try again.", ko: "그 코드의 방이 없어요 — 확인하고 다시 시도하세요." },
+  "imp.wrongGame":     { en: "That code belongs to a different game room — this is the Impostor page.", ko: "그 코드는 다른 게임 방의 것이에요 — 여기는 Impostor 페이지예요." },
+  "imp.roomClosed":    { en: "That room has closed.", ko: "그 방은 닫혔어요." },
+  "imp.roomFull":      { en: "That room is full (10 players).", ko: "그 방은 가득 찼어요 (10명)." },
+  "imp.joinFailed":    { en: "Couldn't join that room — try again.", ko: "그 방에 들어가지 못했어요 — 다시 시도하세요." },
+  "imp.lookupFailed":  { en: "Couldn't look that room up — try again.", ko: "그 방을 찾지 못했어요 — 다시 시도하세요." },
+  "imp.lobbyExpired":  { en: "This lobby closed — no round was started within 30 minutes.", ko: "이 로비는 닫혔어요 — 30분 안에 라운드가 시작되지 않았어요." },
+  "imp.hostClosedRoom": { en: "The host closed this room.", ko: "호스트가 이 방을 닫았어요." },
+  "imp.youClosed":     { en: "You closed the room.", ko: "내가 방을 닫았어요." },
+  "imp.youLeft":       { en: "You left the room.", ko: "방을 나갔어요." },
+  "imp.eventJoined":   { en: "👋 {name} joined the room.", ko: "👋 {name}님이 방에 들어왔어요." },
+  "imp.eventJoinedSpectator": { en: "👋 {name} joined as a spectator — they'll play from the next round.", ko: "👋 {name}님이 관중으로 들어왔어요 — 다음 라운드부터 플레이해요." },
+  "imp.eventLeft":     { en: "👋 {name} left the room.", ko: "👋 {name}님이 방을 나갔어요." },
+  "imp.eventRemoved":  { en: "🚪 {name} was removed from the room.", ko: "🚪 {name}님이 방에서 내보내졌어요." },
+  "imp.startNeed":     { en: "You need at least {min} players to start a round — {seated} seated. Add a bot or wait for friends.", ko: "라운드를 시작하려면 최소 {min}명이 필요해요 — 지금 {seated}명 앉아 있어요. 봇을 추가하거나 친구를 기다리세요." },
+  "imp.startReady":    { en: "{seated} players seated — pick a category and start the round.", ko: "{seated}명이 앉아 있어요 — 카테고리를 고르고 라운드를 시작하세요." },
+  "imp.roomFullShort": { en: "The room is full.", ko: "방이 가득 찼어요." },
+  "imp.shareCode":     { en: "Share the code with your friends. The host picks a category and starts — everyone else just needs to be here.", ko: "친구와 코드를 공유하세요. 호스트가 카테고리를 고르고 시작해요 — 나머지는 여기 있기만 하면 돼요." },
+  "imp.noPlayersYet":  { en: "No players yet.", ko: "아직 플레이어가 없어요." },
+  "imp.tallyEmpty":    { en: "Points land here as rounds finish — they live for this room only.", ko: "라운드가 끝날 때마다 점수가 여기에 쌓여요 — 이 방에서만 유효해요." },
+  "imp.youTag":        { en: " · You", ko: " · 나" },
+  "imp.spectatingTag": { en: " · 👀 Spectating", ko: " · 👀 관전 중" },
+  "imp.sessionLine":   { en: "{points} pts · {rounds} {noun}", ko: "{points}점 · {rounds}라운드" },
+  "imp.roundNoun1":    { en: "round", ko: "round" },
+  "imp.roundNounN":    { en: "rounds", ko: "rounds" },
+  "imp.noBotNames":    { en: "No bot names left for this room.", ko: "이 방에 쓸 봇 이름이 남지 않았어요." },
+  "imp.phaseClues":    { en: "✍️ Round {round} — the clue round", ko: "✍️ 라운드 {round} — 단서 라운드" },
+  "imp.phaseDebate":   { en: "💬 Round {round} — debate", ko: "💬 라운드 {round} — 토론" },
+  "imp.phaseVote":     { en: "🗳️ Round {round} — the vote", ko: "🗳️ 라운드 {round} — 투표" },
+  "imp.phaseSteal":    { en: "🎭 Round {round} — caught!", ko: "🎭 라운드 {round} — 잡혔어요!" },
+  "imp.phaseResults":  { en: "🏁 Round {round} — the reveal", ko: "🏁 라운드 {round} — 공개" },
+  "imp.categoryLine":  { en: "Category: {name} — the word is one of these twelve:", ko: "카테고리: {name} — 단어는 이 열둘 중 하나예요:" },
+  "imp.cardOnWay":     { en: "Your card is on its way…", ko: "카드가 오는 중이에요…" },
+  "imp.youAreImpRole": { en: "<p class=\"imp-role\">🎭 You are the <b>impostor</b>.</p>", ko: "<p class=\"imp-role\">🎭 나는 <b>Impostor</b>예요.</p>" },
+  "imp.youAreImpNote": { en: "<p>You don't know the word. Listen to the clues, blend in, and work it out from the grid.</p>", ko: "<p>단어를 몰라요. 단서를 듣고, 티 안 나게 섞여서, 격자에서 단어를 알아내세요.</p>" },
+  "imp.theWordIs":     { en: "<p class=\"imp-role\">The word is</p>", ko: "<p class=\"imp-role\">단어는</p>" },
+  "imp.faithfulNote":  { en: "<p>Give a clue that proves you know it — without ever saying it.</p>", ko: "<p>단어를 안다는 걸 보여 주는 단서를 주세요 — 단어를 직접 말하지 말고요.</p>" },
+  "imp.turnMine":      { en: "Your clue — one careful clue, up to five words. It can't use the word itself or any part of it.", ko: "내 차례 — 신중한 단서 하나, 다섯 단어까지. 단어 자체나 일부는 쓸 수 없어요." },
+  "imp.turnWaiting":   { en: "Waiting for {name}'s clue…", ko: "{name}님의 단서를 기다리는 중…" },
+  "imp.clueWriteFirst": { en: "Write a clue first.", ko: "먼저 단서를 쓰세요." },
+  "imp.clueTooLong":   { en: "Clues are at most {n} words — keep it short.", ko: "단서는 최대 {n}단어까지 — 짧게 쓰세요." },
+  "imp.clueGivesWord": { en: "Your clue gives the word away — it can't use the word itself.", ko: "그 단서는 단어를 드러내요 — 단어 자체를 쓸 수 없어요." },
+  "imp.clueGivesPart": { en: "Your clue gives the word away — it can't use part of the word.", ko: "그 단서는 단어를 드러내요 — 단어의 일부도 쓸 수 없어요." },
+  "imp.clueDup":       { en: "That clue's already been given — try another.", ko: "이미 나온 단서예요 — 다른 단서를 써 보세요." },
+  "imp.nudgeTooMuch":  { en: "That clue gives too much away — try another.", ko: "그 단서는 너무 많이 드러내요 — 다른 단서를 써 보세요." },
+  "imp.voteSpectators": { en: "Spectators watch the vote — {cast} of {total} in.", ko: "관중은 투표를 지켜봐요 — {total}명 중 {cast}명 투표." },
+  "imp.voteLocked":    { en: "🔒 Your vote is locked in for {name}. {cast} of {total} votes in.", ko: "🔒 {name}에게 투표가 확정됐어요. {total}명 중 {cast}명 투표." },
+  "imp.voteTap":       { en: "Tap who you think the impostor is — votes are secret and lock the moment you cast. {cast} of {total} in.", ko: "Impostor라고 생각하는 사람을 누르세요 — 투표는 비밀이고 누르는 순간 확정돼요. {total}명 중 {cast}명 투표." },
+  "imp.stealSelfPre":  { en: "You were caught! Guess the word from the grid — ", ko: "잡혔어요! 격자에서 단어를 맞혀 보세요 — " },
+  "imp.stealGuessesN": { en: "you get {n} guesses at this player count. ", ko: "이 인원에서는 {n}번 맞힐 수 있어요. " },
+  "imp.stealGuessOne": { en: "one guess only. ", ko: "기회는 한 번뿐이에요. " },
+  "imp.stealLockedIn": { en: "Locked in: {picks}", ko: "확정: {picks}" },
+  "imp.stealTapN":     { en: "Tap your words.", ko: "단어들을 누르세요." },
+  "imp.stealTapOne":   { en: "Tap the word.", ko: "단어를 누르세요." },
+  "imp.stealOther":    { en: "{name} was caught — they're guessing the word now. A correct guess still earns them points…", ko: "{name}님이 잡혔어요 — 지금 단어를 맞히는 중이에요. 맞히면 그래도 점수를 얻어요…" },
+  "imp.resultCaughtSteal": { en: "🎭 Caught — but {name} guessed the word and stole points back!", ko: "🎭 잡혔어요 — 하지만 {name}님이 단어를 맞혀 점수를 되찾았어요!" },
+  "imp.resultCaught":  { en: "🎉 Caught! {name} was the impostor.", ko: "🎉 잡았어요! {name}님이 Impostor였어요." },
+  "imp.resultAway":    { en: "🎭 {name} was the impostor — and got away with it!", ko: "🎭 {name}님이 Impostor였어요 — 그리고 빠져나갔어요!" },
+  "imp.resultWordLine": { en: "<p>The word was <b>{word}</b> ({category}).</p>", ko: "<p>단어는 <b>{word}</b> ({category})였어요.</p>" },
+  "imp.resultRowPts":  { en: " — +{n} pts", ko: " — +{n}점" },
+  "imp.chatDebate":    { en: "Debate time — say what you think, then vote.", ko: "토론 시간 — 생각을 말한 뒤 투표하세요." },
+  "imp.chatPausesImp": { en: "Chat pauses while clues and votes are happening — it reopens for the debate.", ko: "단서와 투표 중에는 채팅이 멈춰요 — 토론 때 다시 열려요." },
+  "imp.chatKind":      { en: "That message can't be sent — please keep it kind.", ko: "그 메시지는 보낼 수 없어요 — 다정하게 써 주세요." },
+  "imp.eventAllClues": { en: "💬 All clues are in — debate! You have 90 seconds.", ko: "💬 단서가 다 모였어요 — 토론 시간! 90초가 있어요." },
+  "imp.eventVoteNow":  { en: "🗳️ Debate over — everyone votes now. Votes lock the moment they're cast.", ko: "🗳️ 토론 끝 — 이제 모두 투표하세요. 투표는 누르는 순간 확정돼요." },
+  "imp.eventCaught":   { en: "🎭 Caught! {name} was the impostor — they get {n} {noun} at the word.", ko: "🎭 잡혔어요! {name}님이 Impostor였어요 — 단어 맞히기 기회가 {n}번 있어요." },
+  "imp.guessNoun1":    { en: "guess", ko: "guess" },
+  "imp.guessNounN":    { en: "guesses", ko: "guesses" },
+  "imp.eventResultCaught": { en: "🏁 The word was \"{word}\" — the impostor was caught!", ko: "🏁 단어는 \"{word}\"였어요 — Impostor가 잡혔어요!" },
+  "imp.eventResultSteal": { en: "🏁 The word was \"{word}\" — the impostor was caught, but stole points back with a correct guess!", ko: "🏁 단어는 \"{word}\"였어요 — Impostor가 잡혔지만, 단어를 맞혀 점수를 되찾았어요!" },
+  "imp.eventResultAway": { en: "🏁 The word was \"{word}\" — the impostor got away with it!", ko: "🏁 단어는 \"{word}\"였어요 — Impostor가 빠져나갔어요!" },
+  "imp.eventTie":      { en: "🤝 It's a tie — the host breaks it.", ko: "🤝 동점이에요 — 호스트가 정해요." },
+  "imp.eventCreated":  { en: "🏠 {name} created the room.", ko: "🏠 {name}님이 방을 만들었어요." },
+  "imp.eventLobbyClosed": { en: "⌛ This lobby closed — no round was started within 30 minutes.", ko: "⌛ 이 로비는 닫혔어요 — 30분 안에 라운드가 시작되지 않았어요." },
+  "imp.eventRoundStart": { en: "🕵️ Round {round} — {category}. Check your card, then give your clues in order.", ko: "🕵️ 라운드 {round} — {category}. 카드를 확인하고, 순서대로 단서를 주세요." },
+  "imp.botAgree1":     { en: "yeah, that's the one I was thinking of", ko: "응, 나도 그거 생각했어" },
+  "imp.botAgree2":     { en: "that fits mine too", ko: "내 거랑도 맞아" },
+  "imp.botAgree3":     { en: "same here", ko: "나도 같아" },
+  "imp.botAgree4":     { en: "I reckon so too", ko: "나도 그렇게 생각해" },
+  "imp.botAgree5":     { en: "that clue makes sense to me", ko: "그 단서, 말이 돼" },
+  "imp.botSuspect1":   { en: "hmm, {name}'s clue felt off to me", ko: "흠, {name}님의 단서가 좀 이상했어" },
+  "imp.botSuspect2":   { en: "not sure about {name}'s clue", ko: "{name}님의 단서가 확실치 않아" },
+  "imp.botSuspect3":   { en: "{name}'s one didn't sit right", ko: "{name}님 단서가 마음에 걸려" },
+  /* ── origin page (origin.html; mirrored in its TP_STRINGS) ── */
+  "org.level":         { en: "Level", ko: "레벨" },
+  "org.chapter":       { en: "Chapter", ko: "장" },
+  "org.wordCount":     { en: "Word Count", ko: "단어 수" },
+  "org.closeTooltip":  { en: "Close tooltip", ko: "툴팁 닫기" },
+  "org.zoomOut":       { en: "Decrease text size", ko: "글자 줄이기" },
+  "org.zoomIn":        { en: "Increase text size", ko: "글자 키우기" },
+  "org.prevChapter":   { en: "Previous chapter", ko: "이전 장" },
+  "org.nextChapter":   { en: "Next chapter", ko: "다음 장" },
+  "org.randomiseChapter": { en: "Randomise chapter", ko: "무작위 장" },
+  "org.kbShortcuts":   { en: "Keyboard shortcuts", ko: "키보드 단축키" },
+  "org.undoReveal":    { en: "Undo last reveal", ko: "마지막 드러내기 되돌리기" },
+  "org.revealNext":    { en: "Reveal next word", ko: "다음 단어 드러내기" },
+  "org.hintClick":     { en: "Click blacked-out words to reveal", ko: "검게 가린 단어를 눌러 드러내세요" },
+  "org.hintNext":      { en: "next", ko: "다음" },
+  "org.hintUndo":      { en: "undo", ko: "되돌리기" },
+  "org.hintRandomise": { en: "randomise", ko: "무작위" },
+  "org.kbRevealNext":  { en: "Reveal next word/phrase", ko: "다음 단어/구 드러내기" },
+  "org.kbRandomise":   { en: "Randomise the chapter", ko: "장을 무작위로" },
+  "org.kbPrevNext":    { en: "Previous/Next chapter", ko: "이전/다음 장" },
+  "org.kbBegin":       { en: "✊ Let’s begin!", ko: "✊ 시작해요!" },
+  "org.kbFootPre":     { en: "Press ", ko: "다시 보려면 " },
+  "org.kbFootPost":    { en: " to see this again", ko: "를 누르세요" },
+  "org.saved":         { en: "✓ Saved", ko: "✓ 저장됨" },
+  "org.sealedBtn":     { en: "❤️Sealed", ko: "❤️Sealed" },
+  "org.randomiseBtn":  { en: "Randomise", ko: "무작위" },
+  "org.lvl":           { en: "Lvl {id}", ko: "레벨 {id}" },
+  "org.wcOn":          { en: "Currently <b>showing</b> number of words behind the black bars if more than 1 word", ko: "현재 검은 막대 뒤 단어 수를 보여줘요 (1단어보다 많을 때)" },
+  "org.wcOff":         { en: "Currently <b>not showing</b> number of words behind the black bars", ko: "현재 검은 막대 뒤 단어 수를 보여주지 않아요" },
+  "org.sealedExam":    { en: "Sealed Mode is <b>Activated</b> for this exam level.<br><br>Word Count is hidden and settings are locked until you leave the level.", ko: "이 시험 레벨에서는 Sealed 모드가 <b>활성화</b>돼 있어요.<br><br>단어 수가 숨겨지고 레벨을 나가기 전까지 설정이 잠겨요." },
+  "org.sealedOn":      { en: "Sealed Mode sets hidden setting to 100%<br><br>Currently <b>Activated</b>, you got this!", ko: "Sealed 모드는 숨김 설정을 100%로 맞춰요<br><br>현재 <b>활성화</b>됨, 할 수 있어요!" },
+  "org.sealedOff":     { en: "Sealed Mode sets hidden setting to 100%<br><br>Currently <b>Deactivated</b>, keep at it!", ko: "Sealed 모드는 숨김 설정을 100%로 맞춰요<br><br>현재 <b>비활성화</b>됨, 계속 힘내세요!" },
+  "org.syncRetry":     { en: "⚠ Words not saved yet — retrying…", ko: "⚠ 단어가 아직 저장되지 않았어요 — 다시 시도 중…" },
+  "org.syncSaving":    { en: "Saving words…", ko: "단어 저장 중…" },
+  "org.syncSaved":     { en: "✓ Words saved", ko: "✓ 단어 저장됨" },
+  "org.returnToSession": { en: "↩ Return to Session", ko: "↩ 세션으로 돌아가기" },
+  "org.sessionWaiting": { en: "You have a Showdown session waiting", ko: "기다리고 있는 Showdown 세션이 있어요" }
+};
+
+function langPref(){
+  let v = null;
+  try { v = lsGet(LANG_KEY); } catch(e){}
+
+  if (LANG_VALUES.indexOf(v) >= 0) return v;
+  // No stored choice: the pre-paint snippet's resolution (which
+  // itself preselects Korean on a Korean device) is the fallback.
+  if (typeof window !== "undefined" && window.__tpLang) return window.__tpLang === "ko" ? "ko" : "en";
+  try { return /^ko/i.test((window.navigator && navigator.language) || "") ? "ko" : "en"; } catch(e){ return "en"; }
+}
+// The ONE lookup. {name}-style placeholders interpolate from the
+// params object; a missing key or language falls back to English,
+// then to the key itself, so a gap can never blank a label.
+function rrgT(key, params){
+  const entry = RRG_STRINGS[key];
+  let s = entry ? (entry[langPref()] || entry.en || "") : key;
+  if (params){
+    Object.keys(params).forEach(function(k){
+      s = s.split("{" + k + "}").join(String(params[k]));
+    });
+  }
+  return s;
+}
+RRG.t = rrgT;
+RRG.strings = RRG_STRINGS;
+RRG.langPref = langPref;
+function rrgLocale(){ return langPref() === "ko" ? "ko-KR" : "en-AU"; }
+RRG.locale = rrgLocale;
+RRG.fmtNum = function(n){
+  try { return new Intl.NumberFormat(rrgLocale()).format(n); } catch(e){ return String(n); }
+};
+RRG.fmtDate = function(ts, opts){
+  try { return new Date(ts).toLocaleDateString(rrgLocale(), opts || { day: "numeric", month: "short", year: "numeric" }); } catch(e){ return ""; }
+};
+RRG.fmtTime = function(ts, opts){
+  try { return new Date(ts).toLocaleTimeString(rrgLocale(), opts || { hour: "numeric", minute: "2-digit" }); } catch(e){ return ""; }
+};
+// Achievement display text from the table (the defs keep the
+// English as their source of truth; the suite holds table-en and
+// def in step, so the two can never drift).
+function achName(def){ return rrgT("ach." + def.id + ".name"); }
+function achDetail(def){ return def.detail ? rrgT("ach." + def.id + ".detail") : ""; }
+function achHowto(def){ return rrgT("ach." + def.id + ".howto"); }
+function avatarName(av){ return av ? rrgT("avatar." + av.id) : ""; }
+function trackTag(track){ return track ? rrgT("track." + track.id + ".tag") : ""; }
+// Static-markup translation: elements carry data-i18n (text),
+// data-i18n-html (markup), data-i18n-ph (placeholder) or
+// data-i18n-aria (aria-label); the English stays in the markup as
+// the no-JS / first-paint text and this pass swaps it when the
+// language is Korean. Re-run on every language change.
+function rrgApplyI18n(root){
+  const r = root || document;
+  if (!r || !r.querySelectorAll) return;
+  r.querySelectorAll("[data-i18n]").forEach(function(el){
+    const k = el.getAttribute("data-i18n");
+    if (k) el.textContent = rrgT(k);
+  });
+  r.querySelectorAll("[data-i18n-html]").forEach(function(el){
+    const k = el.getAttribute("data-i18n-html");
+    if (k) el.innerHTML = rrgT(k);
+  });
+  r.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+    const k = el.getAttribute("data-i18n-ph");
+    if (k) el.setAttribute("placeholder", rrgT(k));
+  });
+  r.querySelectorAll("[data-i18n-aria]").forEach(function(el){
+    const k = el.getAttribute("data-i18n-aria");
+    if (k) el.setAttribute("aria-label", rrgT(k));
+  });
+  r.querySelectorAll("[data-i18n-alt]").forEach(function(el){
+    const k = el.getAttribute("data-i18n-alt");
+    if (k) el.setAttribute("alt", rrgT(k));
+  });
+}
+RRG.applyI18n = rrgApplyI18n;
+// The language segmented control — the theme control's sibling:
+// same .theme-seg shell, two buttons whose labels are each
+// language's own name (English / 한국어 — never translated).
+// Built here once for the profile panel; settings.html carries
+// the identical static markup. One delegated click handler
+// (langInit, below) serves both, exactly like the theme control.
+function langSegHTML(){
+  return '<div class="theme-seg lang-seg" role="group" aria-label="' + rrgT("lang.label") + '">' +
+    '<button type="button" class="theme-seg-btn" data-lang-value="en">English</button>' +
+    '<button type="button" class="theme-seg-btn" data-lang-value="ko">한국어</button>' +
+    "</div>";
+}
+RRG.langSegHTML = langSegHTML;
+function langSyncControls(){
+  const pref = langPref();
+  const btns = document.querySelectorAll("[data-lang-value]");
+  for (let i = 0; i < btns.length; i++){
+    const on = btns[i].getAttribute("data-lang-value") === pref;
+    btns[i].classList.toggle("on", on);
+    btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+  }
+}
+function langApply(){
+  try { document.documentElement.setAttribute("lang", langPref()); } catch(e){}
+  langSyncControls();
+  rrgApplyI18n(document);
+}
+let langWired = false;
+function langInit(){
+  langApply();
+  if (langWired) return;
+  langWired = true;
+  document.addEventListener("click", function(ev){
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    const btn = t.closest("[data-lang-value]");
+    if (btn) RRG.setLang(btn.getAttribute("data-lang-value"));
+  });
+}
+RRG.setLang = function(value){
+  if (LANG_VALUES.indexOf(value) < 0) return false;
+  const changed = value !== langPref();
+  lsSet(LANG_KEY, value);
+  if (RRG.user && RRG._db){
+    try { RRG._db.ref("users/" + RRG.user.uid + "/prefs/lang").set(value); } catch(e){}
+  }
+  langApply();
+  if (changed){
+    // Pages re-render their dynamic content off this event (and
+    // off RRG's own change emit, which renderShell rides on).
+    try { document.dispatchEvent(new CustomEvent("tp-lang-change", { detail: { lang: value } })); } catch(e){}
+    rrgEmit();
+  }
+  return true;
+};
+// The account's stored language wins on sign-in: the prefs
+// listener in rrgAttachUserListeners feeds every value through
+// here. A stored value is mirrored into localStorage, so the
+// pre-paint snippet agrees on the next load — on this site and
+// on Origin. No stored value leaves the device choice untouched.
+function rrgLangAdoptAccount(value){
+  if (LANG_VALUES.indexOf(value) < 0) return;
+  if (value !== langPref()){
+    lsSet(LANG_KEY, value);
+    langApply();
+    try { document.dispatchEvent(new CustomEvent("tp-lang-change", { detail: { lang: value } })); } catch(e){}
+    rrgEmit();
+  }
+}
 
 // ── Project theme (v2.3.0 — the owner: "make the dark mode part of the
 // settings and mini settings", "and take it away from the 13 pages
@@ -1977,10 +3017,10 @@ function themeSyncControls(){
 // the profile panel; settings.html carries the identical static
 // markup. One click handler (delegated, below) serves both.
 function themeSegHTML(){
-  return '<div class="theme-seg" role="group" aria-label="Theme">' +
-    '<button type="button" class="theme-seg-btn" data-theme-value="light">\u2600\uFE0F Light</button>' +
-    '<button type="button" class="theme-seg-btn" data-theme-value="dark">\uD83C\uDF19 Dark</button>' +
-    '<button type="button" class="theme-seg-btn" data-theme-value="auto">Auto</button>' +
+  return '<div class="theme-seg" role="group" aria-label="' + rrgT("theme.label") + '">' +
+    '<button type="button" class="theme-seg-btn" data-theme-value="light">' + rrgT("theme.light") + '</button>' +
+    '<button type="button" class="theme-seg-btn" data-theme-value="dark">' + rrgT("theme.dark") + '</button>' +
+    '<button type="button" class="theme-seg-btn" data-theme-value="auto">' + rrgT("theme.auto") + '</button>' +
     "</div>";
 }
 let themeWired = false;
@@ -2179,7 +3219,7 @@ RRG.beginAddAccount = function(){
   let slot = -1;
   for (let i = 1; i < MAX_ACCOUNTS; i++) if (!used[i]){ slot = i; break; }
   if (list.length >= MAX_ACCOUNTS || slot === -1){
-    return { ok: false, msg: "This device already has " + MAX_ACCOUNTS + " accounts — remove one before adding another." };
+    return { ok: false, msg: rrgT("acct.maxReached", { n: MAX_ACCOUNTS }) };
   }
   lsSet(ADD_SLOT_KEY, String(slot));
   rrgGo("index.html");
@@ -2252,7 +3292,7 @@ RRG.removeAccount = async function(slot){
 function rrgAccountRowHTML(entry){
   return '<button type="button" class="pp-action pp-acct" data-switch-slot="' + entry.slot + '">' +
     avatarHTML({ avatarId: entry.avatarId || "" }) +
-    '<span class="pp-acct-name">' + escapeHTML(entry.username || entry.email || "Account") + '</span></button>';
+    '<span class="pp-acct-name">' + escapeHTML(entry.username || entry.email || rrgT("shell.account")) + '</span></button>';
 }
 RRG.init = function(){
   if (RRG._started) return;
@@ -2470,7 +3510,7 @@ RRG.saveProfile = async function(data){
     if (updates.username){
       const claim = await RRG.claimUsername(updates.username);
       if (!claim.ok){
-        RRG.saveError = "That username is taken — please choose another.";
+        RRG.saveError = rrgT("val.taken");
         return false;
       }
     }
@@ -2489,7 +3529,7 @@ RRG.saveProfile = async function(data){
   if (updates.username){
     const taken = await RRG.usernameTakenByOther(updates.username);
     if (taken === true){
-      RRG.saveError = "That username is taken — please choose another.";
+      RRG.saveError = rrgT("val.taken");
       return false;
     }
   }
@@ -2505,7 +3545,7 @@ RRG.saveProfile = async function(data){
   return true;
 };
 RRG.sendLink = async function(email, returnUrl){
-  if (!RRG._auth) throw new Error("Accounts are unavailable right now.");
+  if (!RRG._auth) throw new Error(rrgT("common.accountsUnavailable"));
   const url = returnUrl || window.location.href.split(/[?#]/)[0];
   await RRG._auth.sendSignInLinkToEmail(email, { url: url, handleCodeInApp: true });
   lsSet("rrgSignInEmail", email);
@@ -2551,31 +3591,31 @@ RRG.completeEmailLink = async function(confirmedEmail){
 // step shows it in small text) instead of swallowing it.
 RRG.emailLinkErrorInfo = function(err){
   const code = (err && err.code) || "";
-  let title = "That sign-in link didn't work";
-  let message = "Something went wrong while finishing your sign-in. Send yourself a fresh link below and try again.";
+  let title = rrgT("linkErr.generic.title");
+  let message = rrgT("linkErr.generic.body");
   if (code === "auth/expired-action-code"){
-    title = "That sign-in link has expired";
-    message = "Sign-in links only stay valid for a while, and this one has run out of time. Send yourself a fresh link below — and open it soon after it arrives.";
+    title = rrgT("linkErr.expired.title");
+    message = rrgT("linkErr.expired.body");
   } else if (code === "auth/invalid-action-code"){
-    title = "That sign-in link can't be used";
-    message = "This link has already been used, or it didn't arrive complete (some email apps change or shorten long links). Send yourself a fresh link below and open the new one instead.";
+    title = rrgT("linkErr.invalid.title");
+    message = rrgT("linkErr.invalid.body");
   } else if (code === "auth/invalid-email" || code === "auth/user-mismatch" || code === "auth/invalid-credential"){
-    title = "That email doesn't match this link";
-    message = "The email address doesn't match the one this sign-in link was sent to, so it can't finish the sign-in. Check the address for typos — or, if the link went to a different address, use “Use a different email” below to start again with the right one.";
+    title = rrgT("linkErr.mismatch.title");
+    message = rrgT("linkErr.mismatch.body");
   } else if (code === "auth/network-request-failed"){
-    title = "The connection dropped";
-    message = "Your sign-in couldn't be finished because the connection failed. Check you're online, then send yourself a fresh link below and try again.";
+    title = rrgT("linkErr.network.title");
+    message = rrgT("linkErr.network.body");
   } else if (code === "auth/user-disabled"){
-    title = "This account has been disabled";
-    message = "The account for that email address has been disabled, so it can't sign in. Please get in touch if you think this is a mistake.";
+    title = rrgT("linkErr.disabled.title");
+    message = rrgT("linkErr.disabled.body");
   } else if (code === "auth/too-many-requests"){
-    title = "Too many attempts just now";
-    message = "There have been a lot of sign-in attempts in a short time, so new ones are paused briefly. Wait a few minutes, then send yourself a fresh link below.";
+    title = rrgT("linkErr.tooMany.title");
+    message = rrgT("linkErr.tooMany.body");
   } else if (code === "handoff/expired"){
     // v2.18.0: not a Firebase code — the sign-in page raises it when
     // a cross-device hand-off record arrives too stale to claim.
-    title = "That hand-off took too long";
-    message = "Your other device verified the link, but more than 10 minutes had passed by the time this device came to use it, so the hand-off was dropped. Send yourself a fresh link below and open it sooner.";
+    title = rrgT("linkErr.handoff.title");
+    message = rrgT("linkErr.handoff.body");
   }
   return { title: title, message: message, code: code };
 };
@@ -2649,7 +3689,7 @@ RRG.sendLinkHandoff = async function(email){
 // Deliberately NO signInWithEmailLink here — the link stays live
 // for the requesting device to use.
 RRG.handoffVerify = async function(handoffId){
-  if (!RRG._db) throw new Error("Accounts are unavailable right now.");
+  if (!RRG._db) throw new Error(rrgT("common.accountsUnavailable"));
   await RRG._db.ref("linkHandoffs/" + handoffId).set({
     link: window.location.href,
     ts: firebase.database.ServerValue.TIMESTAMP
@@ -2681,7 +3721,7 @@ RRG.handoffRecordFresh = function(rec, nowMs){
 // throws with the attempted email attached (err.linkEmail) so the
 // page lands on its recovery step with the real reason.
 RRG.completeHandoffLink = async function(email, linkUrl){
-  if (!RRG._auth) throw new Error("Accounts are unavailable right now.");
+  if (!RRG._auth) throw new Error(rrgT("common.accountsUnavailable"));
   try {
     await RRG._auth.signInWithEmailLink(email, linkUrl);
   } catch(e){
@@ -2760,7 +3800,7 @@ RRG.pendingGoogleCredential = function(stash){
   } catch(e){ return null; }
 };
 RRG.signInWithGoogle = async function(){
-  if (!RRG._auth) return { status: "error", message: "Accounts are unavailable right now." };
+  if (!RRG._auth) return { status: "error", message: rrgT("common.accountsUnavailable") };
   const provider = new firebase.auth.GoogleAuthProvider();
   // The owner has more than one Google account; always offer the chooser.
   provider.setCustomParameters({ prompt: "select_account" });
@@ -2789,10 +3829,10 @@ RRG.signInWithGoogle = async function(){
         return { status: "redirect" };
       } catch(e3){
         try { lsSet(GOOGLE_REDIRECT_KEY, ""); } catch(e4){}
-        return { status: "error", message: "Google sign-in didn't work just then. Please try again, or use an email link." };
+        return { status: "error", message: rrgT("google.failed") };
       }
     }
-    return { status: "error", message: "Google sign-in didn't work just then. Please try again, or use an email link." };
+    return { status: "error", message: rrgT("google.failed") };
   }
 };
 RRG.resolveGoogleRedirect = async function(){
@@ -2873,12 +3913,12 @@ RRG.signOut = async function(){
 // nothing — DMs stay friends-only (dmIsFriend reads friends only).
 function rrgTimeAgo(ts){
   const s = Math.max(0, Math.floor((Date.now() - (ts || 0)) / 1000));
-  if (s < 60) return "just now";
-  const m = Math.floor(s / 60); if (m < 60) return m + "m ago";
-  const h = Math.floor(m / 60); if (h < 24) return h + "h ago";
-  const d = Math.floor(h / 24); if (d < 7) return d + "d ago";
-  const w = Math.floor(d / 7); if (w < 5) return w + "w ago";
-  return Math.floor(d / 30) + "mo ago";
+  if (s < 60) return rrgT("time.justNow");
+  const m = Math.floor(s / 60); if (m < 60) return rrgT("time.minutes", { n: m });
+  const h = Math.floor(m / 60); if (h < 24) return rrgT("time.hours", { n: h });
+  const d = Math.floor(h / 24); if (d < 7) return rrgT("time.days", { n: d });
+  const w = Math.floor(d / 7); if (w < 5) return rrgT("time.weeks", { n: w });
+  return rrgT("time.months", { n: Math.floor(d / 30) });
 }
 RRG.timeAgo = rrgTimeAgo;
 // The one source of truth for "where do I stand with this player" —
@@ -2937,10 +3977,10 @@ function rrgRequestCleanupUpdates(theirUid){
   return updates;
 }
 RRG.acceptFriendRequest = async function(theirUid){
-  if (!RRG.user || !theirUid) return { ok: false, msg: "That request isn't there any more." };
+  if (!RRG.user || !theirUid) return { ok: false, msg: rrgT("fr.requestGone") };
   const req = RRG.friendRequests || { in: {}, out: {} };
   const entry = (req.in || {})[theirUid] || (req.out || {})[theirUid];
-  if (!entry) return { ok: false, msg: "That request isn't there any more." };
+  if (!entry) return { ok: false, msg: rrgT("fr.requestGone") };
   const info = RRG.friendReqInfo[theirUid] || {};
   const name = info.name || entry.name || "Player";
   try {
@@ -2948,9 +3988,9 @@ RRG.acceptFriendRequest = async function(theirUid){
       ? rrgRequestCleanupUpdates(theirUid)
       : rrgFriendshipUpdates(theirUid, entry);
     await RRG._db.ref().update(updates);
-    return { ok: true, msg: "🎉 You and " + name + " are now friends.", name: name };
+    return { ok: true, msg: rrgT("fr.nowFriends", { name: name }), name: name };
   } catch(e){
-    return { ok: false, msg: "That request couldn't be accepted just then. Please try again.", name: name };
+    return { ok: false, msg: rrgT("fr.acceptFailed"), name: name };
   }
 };
 RRG.declineFriendRequest = async function(theirUid){
@@ -2979,9 +4019,9 @@ RRG.cancelFriendRequest = async function(theirUid){
     updates["users/" + RRG.user.uid + "/friendRequests/out/" + theirUid] = null;
     updates["users/" + theirUid + "/friendRequests/in/" + RRG.user.uid] = null;
     await RRG._db.ref().update(updates);
-    return { ok: true, msg: "Friend request to " + name + " cancelled.", name: name };
+    return { ok: true, msg: rrgT("fr.cancelled", { name: name }), name: name };
   } catch(e){
-    return { ok: false, msg: "That request couldn't be cancelled just then. Please try again.", name: name };
+    return { ok: false, msg: rrgT("fr.cancelFailed"), name: name };
   }
 };
 // Self-heal (design §2.6): whenever the same uid sits in BOTH my
@@ -3017,24 +4057,24 @@ function rrgHealFriendRequests(){
   })();
 }
 RRG.sendFriendRequest = async function(codeRaw){
-  if (!RRG.user) return { ok: false, msg: "Sign in first, then you can send friend requests." };
+  if (!RRG.user) return { ok: false, msg: rrgT("fr.signInFirst") };
   const code = String(codeRaw || "").trim().toUpperCase();
-  if (!validCodeFormat(code)) return { ok: false, msg: "Please enter a six-character friend code." };
+  if (!validCodeFormat(code)) return { ok: false, msg: rrgT("fr.enterCode") };
   if (RRG.profile && code === RRG.profile.friendCode){
-    return { ok: false, msg: "That's your own friend code — give it to a friend so they can add you." };
+    return { ok: false, msg: rrgT("fr.ownCode") };
   }
   try {
     const db = RRG._db;
     const snapshot = await db.ref("friendCodes/" + code).once("value");
     const friendUid = snapshot.val();
     if (!friendUid || typeof friendUid !== "string"){
-      return { ok: false, msg: "That friend code wasn't found. Check the code and try again." };
+      return { ok: false, msg: rrgT("fr.codeNotFound") };
     }
     if (friendUid === RRG.user.uid){
-      return { ok: false, msg: "That's your own friend code — give it to a friend so they can add you." };
+      return { ok: false, msg: rrgT("fr.ownCode") };
     }
     if (RRG.friends && RRG.friends[friendUid]){
-      return { ok: false, msg: "You're already friends with them. ✓" };
+      return { ok: false, msg: rrgT("fr.alreadyFriends") };
     }
     const profileSnapshot = await db.ref("users/" + friendUid + "/profile").once("value");
     const theirProfile = profileSnapshot.val() || {};
@@ -3043,13 +4083,13 @@ RRG.sendFriendRequest = async function(codeRaw){
     // accepting, and we land straight in the friendship.
     if (((RRG.friendRequests || {}).in || {})[friendUid]){
       const accepted = await RRG.acceptFriendRequest(friendUid);
-      if (accepted.ok) return { ok: true, msg: "🎉 You and " + theirName + " are now friends.", name: theirName };
+      if (accepted.ok) return { ok: true, msg: rrgT("fr.nowFriends", { name: theirName }), name: theirName };
       return accepted;
     }
     // Duplicate send refused (Steam's pattern): the pending state
     // is a first-class, checkable thing, not a fire-and-forget.
     if (((RRG.friendRequests || {}).out || {})[friendUid]){
-      return { ok: false, msg: "⏳ Your request to " + theirName + " is still waiting — you can cancel it below." };
+      return { ok: false, msg: rrgT("fr.stillWaiting", { name: theirName }) };
     }
     const myName = RRG.username() || "Player";
     const now = Date.now();
@@ -3060,13 +4100,13 @@ RRG.sendFriendRequest = async function(codeRaw){
     updates["users/" + RRG.user.uid + "/friendRequests/out/" + friendUid] = { name: theirName, code: code, ts: now };
     updates["users/" + friendUid + "/friendRequests/in/" + RRG.user.uid] = { name: myName, code: (RRG.profile && RRG.profile.friendCode) || "", ts: now };
     await db.ref().update(updates);
-    return { ok: true, msg: "📨 Friend request sent to " + theirName + " — they'll show up here once they accept.", name: theirName };
+    return { ok: true, msg: rrgT("fr.sent", { name: theirName }), name: theirName };
   } catch(e){
-    return { ok: false, msg: "That request couldn't be sent just then. Please check your connection and try again." };
+    return { ok: false, msg: rrgT("fr.sendFailed") };
   }
 };
 RRG.removeFriend = async function(friendUid){
-  if (!RRG.user || !friendUid) return { ok: false, msg: "That friend couldn't be removed just then." };
+  if (!RRG.user || !friendUid) return { ok: false, msg: rrgT("fr.removeFailedShort") };
   const info = RRG.friendInfo[friendUid] || {};
   const entry = (RRG.friends || {})[friendUid] || {};
   const name = info.name || entry.name || "Player";
@@ -3083,9 +4123,9 @@ RRG.removeFriend = async function(friendUid){
     updates["users/" + friendUid + "/friendRequests/in/" + RRG.user.uid] = null;
     updates["users/" + friendUid + "/friendRequests/out/" + RRG.user.uid] = null;
     await RRG._db.ref().update(updates);
-    return { ok: true, msg: "🗑️ " + name + " removed from your friends.", name: name };
+    return { ok: true, msg: rrgT("fr.removed", { name: name }), name: name };
   } catch(e){
-    return { ok: false, msg: "That friend couldn't be removed just then. Please check your connection and try again.", name: name };
+    return { ok: false, msg: rrgT("fr.removeFailed"), name: name };
   }
 };
 RRG.recordGame = function(grade, modePlayed, passageInfo){
@@ -3147,8 +4187,8 @@ RRG.recordGame = function(grade, modePlayed, passageInfo){
 RRG.deleteAccount = async function(typed){
   // Danger zone (Settings). Gated twice: the Settings page only enables
   // its button when "DELETE" has been typed, and this function re-checks.
-  if (!RRG.user) return { ok: false, msg: "You need to be signed in to delete an account." };
-  if (typed !== "DELETE") return { ok: false, msg: "Type DELETE to confirm first." };
+  if (!RRG.user) return { ok: false, msg: rrgT("del.signInFirst") };
+  if (typed !== "DELETE") return { ok: false, msg: rrgT("del.typeDelete") };
   const user = RRG.user, uid = user.uid, db = RRG._db;
   const myCode = RRG.profile && RRG.profile.friendCode;
   try {
@@ -3178,12 +4218,12 @@ RRG.deleteAccount = async function(typed){
     await user.delete();
   } catch(e){
     if (e && e.code === "auth/requires-recent-login"){
-      return { ok: false, msg: "For safety, Firebase needs a fresh sign-in before deleting. Sign out, sign in again, then delete straight away." };
+      return { ok: false, msg: rrgT("del.reauth") };
     }
-    return { ok: false, msg: "The account couldn't be fully deleted just then (" + (e && e.message ? e.message : "unknown error") + "). Some data may already have been removed." };
+    return { ok: false, msg: rrgT("del.failed", { err: (e && e.message ? e.message : "unknown error") }) };
   }
   try { await RRG._auth.signOut(); } catch(e){}
-  return { ok: true, msg: "Account deleted." };
+  return { ok: true, msg: rrgT("del.done") };
 };
 function rrgAddButtonHTML(record){
   // The lobby / leaderboard friend button (in the lobby since
@@ -3202,14 +4242,14 @@ function rrgAddButtonHTML(record){
   if (record.uid && record.uid === RRG.user.uid) return "";
   if (record.friendCode === RRG.profile.friendCode) return "";
   const state = record.uid ? RRG.friendState(record.uid) : RRG.friendStateForCode(record.friendCode);
-  if (state === "friends") return ' <span class="note">· friends ✓</span>';
+  if (state === "friends") return ' <span class="note">' + rrgT("fr.friendsNote") + '</span>';
   if (state === "in" && record.uid){
-    return ' <span class="note">📩 Requested you — </span>' +
-      '<button type="button" class="small" data-reqaccept="' + escapeHTML(record.uid) + '">✓ Accept</button> ' +
-      '<button type="button" class="small" data-reqdecline="' + escapeHTML(record.uid) + '">✖ Decline</button>';
+    return ' <span class="note">' + rrgT("fr.requestedYou") + '</span>' +
+      '<button type="button" class="small" data-reqaccept="' + escapeHTML(record.uid) + '">' + rrgT("fr.accept") + '</button> ' +
+      '<button type="button" class="small" data-reqdecline="' + escapeHTML(record.uid) + '">' + rrgT("fr.decline") + '</button>';
   }
-  if (state === "out") return ' <span class="note">⏳ Request sent</span>';
-  return ' <button type="button" class="small" data-addfriend="' + escapeHTML(record.friendCode) + '">📨 Send request</button>';
+  if (state === "out") return ' <span class="note">' + rrgT("fr.requestSent") + '</span>';
+  return ' <button type="button" class="small" data-addfriend="' + escapeHTML(record.friendCode) + '">' + rrgT("fr.sendRequest") + '</button>';
 }
 
 // ── Shared shell (v2.1.0): minimal top bar + collapsible left sidebar ──
@@ -3412,7 +4452,7 @@ function renderShell(){
   // — no placeholder swelling into place (smooth-loading rule).
   const idn = RRG.identity() || rrgCachedIdentity();
   const hasId = !!(idn && (idn.name || idn.avatarId));
-  const chipName = idn ? (idn.name || (idn.guest ? "Guest" : "Player")) : "";
+  const chipName = idn ? (idn.name || (idn.guest ? rrgT("shell.guest") : rrgT("shell.player"))) : "";
   const chipAv = idn ? idn.avatarId : "";
   const bar = $("topbar");
   if (bar){
@@ -3445,7 +4485,7 @@ function renderShell(){
       '<span class="tb-session-slot" id="tbSessionSlot"></span>' +
       (hasId
         ? '<button type="button" class="tb-chip" id="profileChipBtn" aria-haspopup="dialog" aria-expanded="false">' + avatarHTML({ avatarId: chipAv }) + "<span>" + escapeHTML(chipName) + "</span></button>"
-        : (page === "signin" ? "" : '<a class="tb-signin" href="index.html">Sign in</a>'));
+        : (page === "signin" ? "" : '<a class="tb-signin" href="index.html">' + rrgT("shell.signin") + '</a>'));
     const toggle = $("sbToggleBtn");
     if (toggle) toggle.addEventListener("click", rrgToggleSidebar);
     rrgSyncMenuAria();
@@ -3495,12 +4535,12 @@ function renderShell(){
       // both sides now expose the same DOM hook to the contract test.
       '<aside class="sidebar" id="projSidebar" aria-label="13 Pages Project">' +
         '<nav class="sb-nav">' +
-          item("home.html", "🏠", "Home", "home") +
-          item("home.html#friends", "👥", "Friends", "friends") +
-          item("messages.html", "💬", "Messages", "messages") +
-          item(READ_URL, "📖", "Origin", "read") +
-          item("showdown.html", "🎮", "Showdown", "game") +
-          item("settings.html", "⚙️", "Settings", "settings") +
+          item("home.html", "🏠", rrgT("nav.home"), "home") +
+          item("home.html#friends", "👥", rrgT("nav.friends"), "friends") +
+          item("messages.html", "💬", rrgT("nav.messages"), "messages") +
+          item(READ_URL, "📖", rrgT("nav.origin"), "read") +
+          item("showdown.html", "🎮", rrgT("nav.showdown"), "game") +
+          item("settings.html", "⚙️", rrgT("nav.settings"), "settings") +
         "</nav>" +
       "</aside>";
     // v2.2.2: the sidebar carries no buttons of its own (the owner: "i dont
@@ -3561,6 +4601,7 @@ function renderShell(){
   // apply to mobile AND desktop unless specified). The sidebar is
   // the way around now; the pages' #tabbar placeholders went with it.
   themeInit();
+  langInit();
   rrgInstallPreloads();
   initProjectBackground();
 }
@@ -3685,7 +4726,7 @@ function rrgRenderSessionPill(){
   if (!slot) return;
   const s = rrgPageName() !== "game" ? rrgSessionGet() : null;
   slot.innerHTML = s
-    ? '<a class="tb-session" href="showdown.html" title="You have a Showdown session waiting">↩ Return to Session</a>'
+    ? '<a class="tb-session" href="showdown.html" title="' + rrgT("shell.sessionTitle") + '">' + rrgT("shell.session") + '</a>'
     : "";
 }
 
@@ -3713,7 +4754,7 @@ function rrgEnsureProfilePanel(){
   panel.setAttribute("role", "dialog");
   // v2.5.7 (audit D17): Origin's label, adopted — the panel is the
   // profile AND the mini settings on both sides now.
-  panel.setAttribute("aria-label", "Profile and mini settings");
+  panel.setAttribute("aria-label", rrgT("panel.title"));
   document.body.appendChild(panel);
   if (!profilePanelWired){
     profilePanelWired = true;
@@ -3781,30 +4822,32 @@ function renderProfilePanel(){
   const page = rrgPageName();
   let html =
     '<div class="pp-head">' + avatarHTML(idn) +
-      '<div class="pp-head-main"><b>' + escapeHTML(idn.name || (idn.guest ? "Guest" : "Player")) + "</b>" +
-      '<span class="desc-line">' + escapeHTML(idn.description || "No description yet") + "</span></div></div>" +
-    '<button type="button" class="pp-action" id="ppEditBtn">✏️ Edit profile</button>' +
-    '<div class="pp-section"><div class="pp-section-title">📊 Personal trackers — who can see them</div>' +
-      '<label class="switch-row pp-switch"><input type="checkbox" id="ppShowVerses"' + (trackerVisibleFor(idn, "verses") ? " checked" : "") + '> 📖 Verses memorised</label>' +
-      '<label class="switch-row pp-switch"><input type="checkbox" id="ppShowWords"' + (trackerVisibleFor(idn, "words") ? " checked" : "") + '> 🔎 Words revealed</label>' +
+      '<div class="pp-head-main"><b>' + escapeHTML(idn.name || (idn.guest ? rrgT("shell.guest") : rrgT("shell.player"))) + "</b>" +
+      '<span class="desc-line">' + escapeHTML(idn.description || rrgT("common.noDesc")) + "</span></div></div>" +
+    '<button type="button" class="pp-action" id="ppEditBtn">' + rrgT("panel.edit") + '</button>' +
+    '<div class="pp-section"><div class="pp-section-title">' + rrgT("panel.trackers") + '</div>' +
+      '<label class="switch-row pp-switch"><input type="checkbox" id="ppShowVerses"' + (trackerVisibleFor(idn, "verses") ? " checked" : "") + '> ' + rrgT("panel.verses") + '</label>' +
+      '<label class="switch-row pp-switch"><input type="checkbox" id="ppShowWords"' + (trackerVisibleFor(idn, "words") ? " checked" : "") + '> ' + rrgT("panel.words") + '</label>' +
     "</div>";
-  html += '<div class="pp-section"><div class="pp-section-title">\uD83C\uDF17 Theme</div>' +
+  html += '<div class="pp-section"><div class="pp-section-title">' + rrgT("theme.section") + '</div>' +
     '<div class="pp-theme">' + themeSegHTML() + "</div></div>";
+  html += '<div class="pp-section"><div class="pp-section-title">' + rrgT("lang.section") + '</div>' +
+    '<div class="pp-lang">' + langSegHTML() + "</div></div>";
   // Music belongs to Showdown only (the owner, item 11): the game page
   // fills this block through its hook; everywhere else it stays out.
   if (page === "game" && typeof window.__rrgPanelMusicHTML === "function"){
-    html += '<div class="pp-section"><div class="pp-section-title">🎵 Music</div>' + window.__rrgPanelMusicHTML() + "</div>";
+    html += '<div class="pp-section"><div class="pp-section-title">' + rrgT("panel.music") + '</div>' + window.__rrgPanelMusicHTML() + "</div>";
   }
-  html += '<div class="pp-section"><div class="pp-section-title">👤 Account</div>';
+  html += '<div class="pp-section"><div class="pp-section-title">' + rrgT("panel.account") + '</div>';
   if (idn.guest){
-    html += '<p class="note" style="margin:0 0 8px;">You\'re playing as a guest — this profile lives on this device only.</p>' +
-      '<a class="pp-action" href="index.html">🔑 Sign in / create account</a>' +
-      '<button type="button" class="pp-action" id="ppGuestLeaveBtn">Leave guest mode</button>';
+    html += '<p class="note" style="margin:0 0 8px;">' + rrgT("panel.guestNote") + '</p>' +
+      '<a class="pp-action" href="index.html">' + rrgT("panel.signin") + '</a>' +
+      '<button type="button" class="pp-action" id="ppGuestLeaveBtn">' + rrgT("panel.leaveGuest") + '</button>';
   } else {
-    html += '<button type="button" class="pp-action" id="ppSignOutBtn">🚪 Sign out</button>' +
-      '<a class="pp-action" href="settings.html#account">➕ Add / switch account</a>' +
-      '<a class="pp-action" href="settings.html">⚙️ All settings</a>' +
-      '<a class="pp-action pp-danger" href="settings.html">🗑️ Delete account…</a>';
+    html += '<button type="button" class="pp-action" id="ppSignOutBtn">' + rrgT("panel.signout") + '</button>' +
+      '<a class="pp-action" href="settings.html#account">' + rrgT("panel.addSwitch") + '</a>' +
+      '<a class="pp-action" href="settings.html">' + rrgT("panel.allSettings") + '</a>' +
+      '<a class="pp-action pp-danger" href="settings.html">' + rrgT("panel.delete") + '</a>';
     // v2.13.0: the other accounts on this device, one tap to
     // switch — shown only when there ARE others (minimalism rule).
     RRG.accountsList().filter(function(e){ return e.slot !== (RRG._slot || 0); })
@@ -3813,6 +4856,7 @@ function renderProfilePanel(){
   html += "</div>";
   panel.innerHTML = html;
   themeSyncControls();
+  langSyncControls();
 }
 function rrgOpenProfilePanel(){
   const panel = rrgEnsureProfilePanel();
@@ -4085,13 +5129,13 @@ function rrgGameCardEl(){
   el.hidden = true;
   el.innerHTML =
     '<div class="tc-card" role="dialog" aria-modal="true" aria-labelledby="tcTitle">' +
-      '<button type="button" class="tc-close" id="tcClose" aria-label="Close">✕</button>' +
+      '<button type="button" class="tc-close" id="tcClose" aria-label="' + rrgT("common.close") + '">✕</button>' +
       '<div class="tc-cover"><img id="tcCover" alt=""></div>' +
       '<div class="tc-body">' +
         '<div class="tc-head"><img class="tc-icon" id="tcIcon" alt=""><h2 class="tc-title" id="tcTitle"></h2></div>' +
         '<p class="tc-desc" id="tcDesc"></p>' +
-        '<button type="button" class="tc-play" id="tcPlay">▶ Play now</button>' +
-        '<p class="tc-soon" id="tcSoon" hidden>🚧 In development</p>' +
+        '<button type="button" class="tc-play" id="tcPlay">' + rrgT("game.playNow") + '</button>' +
+        '<p class="tc-soon" id="tcSoon" hidden>' + rrgT("game.soon") + '</p>' +
       '</div>' +
     '</div>';
   document.body.appendChild(el);
@@ -4112,7 +5156,7 @@ RRG.openGameCard = function(key){
   el.querySelector("#tcCover").src = def.cover;
   el.querySelector("#tcIcon").src = def.icon;
   el.querySelector("#tcTitle").textContent = def.title;
-  el.querySelector("#tcDesc").textContent = def.desc;
+  el.querySelector("#tcDesc").textContent = rrgT("game." + key + ".desc");
   // Minimalism: Play exists only where a game page exists; the
   // in-development note takes its place, never a dead button.
   el.querySelector("#tcPlay").hidden = !def.url;
