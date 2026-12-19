@@ -437,6 +437,40 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
   border-radius:var(--radius-3); box-shadow:var(--shadow-2); padding:6px; min-width:170px; }
 .row-menu button{ display:block; width:100%; text-align:left; border:none; border-radius:var(--radius-2); padding:var(--space-2) 10px; }
 .row-menu button:hover{ border:none; }
+/* v2.25.1 — menu rows rest PLAIN; the highlight arrives on
+   hover / focus / press, never before (the owner, 20 Dec 2026,
+   from his phone in dark mode: every row of the Messages
+   conversation menu sat grey, "in a perpetual state of
+   being hovered", and hovering REMOVED the grey). Root
+   cause: these rules never set a background, so menu rows
+   inherited the global pill-button pair — rest
+   background:var(--field-bg), hover background:
+   var(--inset-2). That pair is tuned for standalone pills
+   on the page background. On this menu (background:
+   var(--surface)) it reads correctly in LIGHT only by
+   accident (field-bg #FFFFFF == surface #FFFFFF, so rest
+   is invisible; inset-2 #EFF5FB tints on hover). In DARK
+   it inverts: field-bg #1B2A3A is one step LIGHTER than
+   surface #131D27, so every row rests filled — looking
+   pre-selected, and on touch, where no hover exists,
+   permanently so — while inset-2 #131D27 EQUALS surface,
+   so a real hover makes the fill vanish. The fix pins
+   the states to the menu itself, scoped to the row
+   buttons (direct children — the confirm box's .small
+   pills nested inside keep the global pill styling):
+   rest transparent (the menu's own surface shows
+   through), and the highlight is var(--inset) — the one
+   tint that reads as a highlight against --surface in
+   BOTH themes (#EAF1F8 on #FFFFFF; #1B2A3A on #131D27)
+   and the very token the sibling .player-menu already
+   hovers with. --inset-2 can never be this menu's hover:
+   in dark it equals the surface, which is half the bug.
+   :active carries the same tint, so a touch press gets
+   the feedback hover gives a mouse. */
+.row-menu > button{ background:transparent; }
+.row-menu > button:hover{ background:var(--inset); }
+.row-menu > button:focus-visible{ background:var(--inset); }
+.row-menu > button:active{ background:var(--inset); }
 .confirm-box{ background:var(--danger-tint-2); border:1px solid var(--danger-border); border-radius:var(--radius-3); padding:10px var(--space-3);
   font-size:.93rem; flex:1; }
 .empty-state{ background:var(--inset-2); border:1px dashed var(--accent-border); border-radius:var(--radius-4);
@@ -1083,6 +1117,15 @@ body.wide{ max-width:1060px; --cw:1060px; }
 .player-menu-head{ padding:var(--space-2) 10px 6px; font-size:.92rem; }
 .player-menu button{ display:block; width:100%; text-align:left; background:none; border:none; box-shadow:none; padding:9px 10px; border-radius:var(--radius-2); color:var(--ink); font:inherit; cursor:pointer; }
 .player-menu button:hover{ background:var(--inset); }
+/* v2.25.1 parity: this menu's rest / hover were already
+   the right way round (background:none, hover adds
+   var(--inset)) — it never shared the .row-menu
+   inversion. Its keyboard and touch states now match
+   the corrected .row-menu pattern exactly, so every
+   menu on the site answers focus and press the same
+   way hover answers a mouse. */
+.player-menu button:focus-visible{ background:var(--inset); }
+.player-menu button:active{ background:var(--inset); }
 /* ── Achievements + toast (v2.9.0) ── */
 /* The shared unlock toast: fixed bottom-centre pill, fades in
    and out, never touches the layout (no snapping). */
