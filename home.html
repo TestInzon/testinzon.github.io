@@ -336,7 +336,11 @@ function friendRowHTML(fuid){
     '<span class="desc-line">' + escapeHTML(info.description || "No description yet") + "</span></div>" +
     '<button type="button" class="kebab" data-menu="' + fuid + '" aria-label="Friend options">⋯</button>';
   if (home.menuUid === fuid){
-    html += '<div class="row-menu"><button type="button" data-view-profile="' + fuid + '">👤 View profile</button>' +
+    // v2.18.2: 💬 Send message leads the menu (Paul's request) —
+    // the friendly action first, the destructive one last. It
+    // rides the v2.4.0 DM deep link, messages.html#<friendUid>.
+    html += '<div class="row-menu"><button type="button" data-send-message="' + fuid + '">💬 Send message</button>' +
+      '<button type="button" data-view-profile="' + fuid + '">👤 View profile</button>' +
       '<button type="button" data-remove="' + fuid + '">🗑️ Remove friend</button></div>';
   }
   return html + "</div>";
@@ -814,6 +818,15 @@ $("friendsPanel").addEventListener("click", function(ev){
     home.viewingUid = viewBtn.getAttribute("data-view-profile");
     home.menuUid = "";
     renderFriends();
+    return;
+  }
+  // v2.18.2: 💬 Send message — close the menu, then ride the
+  // v2.4.0 deep link into the conversation with this friend.
+  const msgBtn = target.closest("[data-send-message]");
+  if (msgBtn){
+    const msgUid = msgBtn.getAttribute("data-send-message");
+    home.menuUid = "";
+    rrgGo("messages.html#" + msgUid);
     return;
   }
   const removeBtn = target.closest("[data-remove]");
