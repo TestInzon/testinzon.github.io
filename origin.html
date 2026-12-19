@@ -4556,6 +4556,8 @@ init();
     } catch(e){}
     // v2.14.0: the friend-request badge shares this lifecycle.
     friendReqAttach();
+    // v2.19.0: the game-invite count shares it too.
+    invitesAttach();
   }
   function dmDetach(){
     if (dmIndexRef && dmIndexCb) { try { dmIndexRef.off("value", dmIndexCb); } catch(e){} }
@@ -4601,7 +4603,11 @@ init();
      " — N waiting" while the count is non-zero. */
   function doorBadgeCount(){
     if (!uid) return 0;
-    return (msgBadgeOn() ? dmTotal : 0) + friendReqTotal;
+    // v2.19.0: pending game invites join the combined count,
+    // from invitesTotal below — the hub's rrgDoorBadgeCount
+    // extension, mirrored (invites have no visibility pref,
+    // like friend requests, so they always count).
+    return (msgBadgeOn() ? dmTotal : 0) + friendReqTotal + invitesTotal;
   }
   function renderDoorBadge(){
     var total = doorBadgeCount();
@@ -4630,6 +4636,35 @@ init();
     if (friendReqRef && friendReqCb) { try { friendReqRef.off("value", friendReqCb); } catch(e){} }
     friendReqRef = null; friendReqCb = null; friendReqTotal = 0;
     renderFriendBadge();
+    invitesDetach();
+  }
+  /* ── Game invites, door-badge component (v2.19.0) ──
+     The hub counts pending game invites in its door badge
+     from RRG.invites (the app-common listener behind the
+     homepage invite cards); Origin has no invite cards, so
+     the mirror keeps only the count: a live listener on the
+     signed-in player's OWN users/<uid>/invites (owner-read,
+     like the friendRequests node above), count = number of
+     keys, feeding renderDoorBadge and nothing else. It
+     attaches and detaches with the friend-request badge
+     beside it, sharing its lifecycle. */
+  var invitesRef = null, invitesCb = null, invitesTotal = 0;
+  function invitesAttach(){
+    if (!uid || !window.firebase) return;
+    try {
+      var db = tpDB();
+      invitesRef = db.ref("users/" + uid + "/invites");
+      invitesCb = function(snap){
+        invitesTotal = Object.keys(snap.val() || {}).length;
+        renderDoorBadge();
+      };
+      invitesRef.on("value", invitesCb, function(){});
+    } catch(e){}
+  }
+  function invitesDetach(){
+    if (invitesRef && invitesCb) { try { invitesRef.off("value", invitesCb); } catch(e){} }
+    invitesRef = null; invitesCb = null; invitesTotal = 0;
+    renderDoorBadge();
   }
 
   /* ── Identity chip (project bar) ──

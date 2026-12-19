@@ -665,6 +665,55 @@ function impInit(){
     impSetStatus("Multiplayer is unavailable in this browser right now.");
   }
 }
+// ── Homepage invite hand-offs (v2.19.0) ──
+// Two one-shot sessionStorage intents land here from
+// home.html: rrgCreateInvite (the friends-list "Invite to a
+// game" — create the room, write the invite, land the host
+// in the lobby) and rrgJoinInvite (an accepted invite card —
+// join that room; Showdown has honoured it since v2.2.0, and
+// Impostor rooms only gained invites in this release). Each
+// is consumed once, and only when an identity is ready to
+// supply the display name — before that, the next account
+// change simply runs this again.
+let impIntentTried = false;
+function impConsumeIntents(){
+  if (impIntentTried || !impState.db || impState.code) return;
+  const id = (typeof RRG !== "undefined" && RRG && RRG.identity) ? RRG.identity() : null;
+  if (!id || !id.name) return;
+  impIntentTried = true;
+  let createIntent = null;
+  try {
+    const raw = sessionStorage.getItem("rrgCreateInvite");
+    if (raw){
+      const parsed = JSON.parse(raw);
+      // Only this game's intent is consumed (and removed);
+      // anything else is left exactly as it was found.
+      if (parsed && parsed.game === "impostor"){ sessionStorage.removeItem("rrgCreateInvite"); createIntent = parsed; }
+    }
+  } catch(e){}
+  if (createIntent && createIntent.friendUid){
+    const friendUid = createIntent.friendUid;
+    impCreateRoom(function(code){
+      if (typeof RRG !== "undefined" && RRG && RRG.user){
+        RRG.writeGameInvite(friendUid, "impostor", code).then(function(sent){
+          impSetGameStatus(sent
+            ? "Room created — your friend has been invited 🎉 They'll see it on their homepage."
+            : "Room created 🎉 The invite couldn't be sent just then — share the room code instead: " + code);
+        });
+      }
+    });
+    return;
+  }
+  let joinCode = "";
+  try {
+    joinCode = sessionStorage.getItem("rrgJoinInvite") || "";
+    if (joinCode) sessionStorage.removeItem("rrgJoinInvite");
+  } catch(e){}
+  if (joinCode){
+    $("impRoomCodeInput").value = joinCode;
+    impJoinRoom();
+  }
+}
 function impOnAccountChange(){
   const id = (typeof RRG !== "undefined" && RRG && RRG.identity) ? RRG.identity() : null;
   const line = $("impIdentityLine");
@@ -684,8 +733,11 @@ function impOnAccountChange(){
   } else {
     line.textContent = "Playing as a one-off guest — type any display name below, or set up your profile on the Home page and it will be used here automatically.";
   }
+  // v2.19.0: consume any homepage invite hand-off now the
+  // identity (and the autofilled name) is in place.
+  impConsumeIntents();
 }
-function impCreateRoom(){
+function impCreateRoom(onCreated){
   if (!impState.db){ impSetStatus("Multiplayer is unavailable in this browser right now."); return; }
   const name = impCleanName($("impNameInput").value);
   if (!name){ impSetStatus("Give yourself a display name first — that's how the room will know you."); return; }
@@ -713,6 +765,9 @@ function impCreateRoom(){
     impState.playerId = playerId;
     impAttachRoom();
     impChatPushEvent("🏠 " + name + " created the room.");
+    // v2.19.0: the friends-list invite flow passes a callback
+    // so it can write the invite the moment the room exists.
+    if (typeof onCreated === "function") onCreated(code);
   });
 }
 function impJoinRoom(){
@@ -804,6 +859,8 @@ function impExpireLobby(){
   if (impIsHost()){
     impState.roomRef.update({ status: "closed", closedReason: "expired" });
     impChatPushEvent("⌛ This lobby closed — no round was started within 30 minutes.");
+    // v2.19.0: an expired lobby's invites die with it.
+    if (typeof RRG !== "undefined" && RRG && RRG.user) RRG.clearGameInvitesForRoom(impState.code);
   }
 }
 // Presence (Showdown's pattern): registrations are fully
@@ -845,7 +902,11 @@ function impLeaveRoom(){
   impCancelDisconnect();
   impDetachRoom();
   if (ref && pid){
-    if (wasHost) ref.update({ status: "closed", closedReason: "host-left" });
+    if (wasHost){
+      ref.update({ status: "closed", closedReason: "host-left" });
+      // v2.19.0: the host closing the room clears its invites.
+      if (typeof RRG !== "undefined" && RRG && RRG.user) RRG.clearGameInvitesForRoom(impState.code);
+    }
     else {
       ref.child("players/" + pid).remove();
       impChatPushEventDirect(ref, "👋 " + name + " left the room.");

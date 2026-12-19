@@ -797,6 +797,10 @@ function rrgAttachUserListeners(){
   // users/<uid>/invites/<roomCode>; the homepage shows them as cards.
   rrgListen(db.ref("users/" + uid + "/invites"), function(snapshot){
     RRG.invites = snapshot.val() || {};
+    // v2.19.0: pending game invites are a door-badge component,
+    // so the badge re-renders from inside this listener too —
+    // the same piggyback pattern as the two sidebar badges.
+    rrgRenderDoorBadge();
     rrgEmit();
   });
   // Friend requests (v2.14.0): users/<uid>/friendRequests/{in,out},
@@ -1393,7 +1397,13 @@ RRG.friendRequestCount = rrgFriendRequestCount;
 // tech through the button's label instead (rrgDoorBadgeLabel).
 function rrgDoorBadgeCount(){
   if (!RRG.user) return 0;
-  return (msgBadgePref() ? (RRG.dmUnreadTotal || 0) : 0) + rrgFriendRequestCount();
+  // v2.19.0: pending game invites join the combined count. The
+  // invites state is the same RRG.invites the listener above
+  // maintains for the homepage cards — still one mirror, never
+  // a second counter — and, like friend requests, invites have
+  // no visibility pref, so they always count.
+  return (msgBadgePref() ? (RRG.dmUnreadTotal || 0) : 0) + rrgFriendRequestCount() +
+    Object.keys(RRG.invites || {}).length;
 }
 function rrgDoorBadgeLabel(total){
   return "Show or hide the sidebar" + (total > 0 ? " — " + total + " waiting" : "");
@@ -1409,6 +1419,75 @@ function rrgRenderDoorBadge(){
   if (btn) btn.setAttribute("aria-label", rrgDoorBadgeLabel(total));
 }
 RRG.doorBadgeCount = rrgDoorBadgeCount;
+// ── Game invites (v2.19.0 — Paul, 19 Dec 2026: "Invite friend
+// to a game… a lobby is automatically created with that
+// friend") ──
+// The invite record keeps the v2.2.0 shape — {from, fromUid,
+// code, ts} under users/<friendUid>/invites/<roomCode> — plus
+// one field, game ("showdown" | "impostor"; a record without
+// it is a Showdown invite, as every pre-v2.19.0 record is).
+// The database rules place no field validation on the invites
+// node, so the extension needs no rules change. Every invite
+// written anywhere (the friends-list flow, Showdown's in-lobby
+// panel) goes through RRG.writeGameInvite, which also keeps
+// the one-live-invite-per-(friend, game) promise: an inviter
+// cannot READ a friend's invites node (owner-read), so the
+// inviter's own device keeps a small ledger — localStorage
+// rrgSentInvites, "<friendUid>|<game>" → roomCode — of the
+// invites it has live. Re-inviting removes the previous
+// record for that pair before writing the new one; when a
+// room the ledger points at closes, RRG.clearGameInvitesForRoom
+// removes its records, so an invite lives and dies with its
+// lobby. (A room closed by someone else's client, or after
+// the inviter's device is gone, can leave a record behind;
+// the receiving side covers that — the homepage card's Join
+// removes the record first, and the game page says plainly
+// when the room is gone or closed.)
+const RRG_SENT_INVITES_KEY = "rrgSentInvites";
+function rrgSentInvitesRead(){
+  try {
+    const v = JSON.parse(window.localStorage.getItem(RRG_SENT_INVITES_KEY) || "{}");
+    return (v && typeof v === "object") ? v : {};
+  } catch(e){ return {}; }
+}
+function rrgSentInvitesWrite(map){
+  try { window.localStorage.setItem(RRG_SENT_INVITES_KEY, JSON.stringify(map)); } catch(e){}
+}
+RRG.writeGameInvite = async function(friendUid, game, code){
+  if (!RRG.user || !RRG._db || !friendUid || !code) return false;
+  const me = RRG.identity();
+  const myName = (me && me.name) || "A friend";
+  const key = friendUid + "|" + game;
+  const ledger = rrgSentInvitesRead();
+  const prev = ledger[key];
+  if (prev && prev !== code){
+    try { await RRG._db.ref("users/" + friendUid + "/invites/" + prev).remove(); } catch(e){}
+  }
+  try {
+    await RRG._db.ref("users/" + friendUid + "/invites/" + code).set({
+      from: myName, fromUid: RRG.user.uid, game: game, code: code, ts: Date.now()
+    });
+  } catch(e){ return false; }
+  ledger[key] = code;
+  rrgSentInvitesWrite(ledger);
+  return true;
+};
+RRG.clearGameInvitesForRoom = function(code){
+  if (!RRG.user || !RRG._db || !code) return;
+  const ledger = rrgSentInvitesRead();
+  let changed = false;
+  Object.keys(ledger).forEach(function(key){
+    if (ledger[key] !== code) return;
+    const friendUid = key.split("|")[0];
+    try {
+      const p = RRG._db.ref("users/" + friendUid + "/invites/" + code).remove();
+      if (p && p.catch) p.catch(function(){});
+    } catch(e){}
+    delete ledger[key];
+    changed = true;
+  });
+  if (changed) rrgSentInvitesWrite(ledger);
+};
 function rrgDmSyncMetaListeners(index){
   const db = RRG._db;
   if (!db || !RRG.user) return;

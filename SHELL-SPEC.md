@@ -136,6 +136,18 @@ copies (hub shell + Origin mirror) change together, like every
 shell element; Impostor carries the hub shell via `renderShell()`
 and gets the badge with it.
 
+**Door badge, extended (v2.19.0):** pending **game invites**
+join the combined count — the hub sums `RRG.invites` (the
+app-common listener behind the homepage invite cards, which
+now also re-renders the door badge from inside itself) and
+Origin mirrors it with its own count-only listener on
+`users/<uid>/invites` (`invitesTotal`, attached and detached
+with the friend-request badge). Invites have no visibility
+setting — like friend requests, they always count, and
+`showMsgBadge` still governs only the Messages component.
+The badge's markup, geometry and display rules are exactly
+as above; only the sum gained a third component.
+
 ## Exact CSS values — shared property set
 
 Resolved values (variables resolved; light / dark). Dark is
