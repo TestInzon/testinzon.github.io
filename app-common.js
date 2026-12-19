@@ -1974,6 +1974,26 @@ RRG.clearGameInvitesForRoom = function(code){
   });
   if (changed) rrgSentInvitesWrite(ledger);
 };
+// ── Start a game invite from a friends surface (v2.19.0; the
+// implementation LIFTED here in v2.22.3 so every menu that
+// offers 🎮 Invite to a game — Home's friend ⋯ menu, the
+// friend profile modal, and now the Messages conversation
+// menu — calls THIS one, never a fork) ──
+// The intent route: room creation lives on the game pages,
+// not on the surface the player is standing on, so the tap
+// plants a one-shot intent in sessionStorage (per-tab, like
+// the v2.2.0 join hand-off) and navigates; the game page
+// consumes it on arrival, creates the room with this player
+// as host, writes the invite through RRG.writeGameInvite and
+// lands the host in the lobby. The friend's homepage card
+// does the rest.
+RRG.startGameInvite = function(fuid, game){
+  if (!RRG.user || !RRG.friends[fuid]) return;
+  try {
+    window.sessionStorage.setItem("rrgCreateInvite", JSON.stringify({ game: game, friendUid: fuid, ts: Date.now() }));
+  } catch(e){}
+  rrgGo(game === "impostor" ? "impostor.html" : "showdown.html");
+};
 // ── Invite liveness sweep + the invite banner (v2.22.1 — Paul,
 // 19 Dec 2026: invited to a game, he saw the red door badge "1"
 // with "no where to trace it to"; and "game invites should
@@ -2694,6 +2714,7 @@ const RRG_STRINGS = {
   "msg.gateText":      { en: "Direct messages are private chats between friends on the 13 Pages Project, so they need an account — guests can't send or receive them. <a href=\"index.html\">Sign in</a>, add a friend from the Home page, and you'll be able to message them here.", ko: "다이렉트 메시지는 13페이지 프로젝트에서 친구끼리 나누는 비공개 대화라 계정이 필요해요 — 게스트는 보낼 수도 받을 수도 없어요. <a href=\"index.html\">로그인</a>하고 홈에서 친구를 추가하면 여기서 메시지를 보낼 수 있어요." },
   "msg.gateOff":       { en: "Accounts are unavailable right now, so messages can't load. Please try again later.", ko: "지금은 계정을 쓸 수 없어 메시지를 불러올 수 없어요. 나중에 다시 시도해 주세요." },
   "msg.conversations": { en: "Conversations", ko: "대화" },
+  "msg.options":       { en: "Conversation options", ko: "대화 옵션" },
   "msg.newMessage":    { en: "New message", ko: "새 메시지" },
   "msg.noFriends":     { en: "You don't have any friends yet — messages are between friends. Share your friend code from the <a href=\"home.html\">Home page</a>, or add a friend with theirs, and they'll appear here.", ko: "아직 친구가 없어요 — 메시지는 친구끼리 나누는 거예요. <a href=\"home.html\">홈</a>에서 내 친구 코드를 공유하거나 친구의 코드로 추가하면 여기에 나타나요." },
   "msg.threadAria":    { en: "Conversation", ko: "대화 내용" },
@@ -5463,6 +5484,351 @@ function initProjectBackground(){
     start();
   }
 }
+
+// ── Press-and-hold (v2.22.3) ──
+// A small shared helper carrying the v2.17.0 achievement
+// popover's hold mechanics EXACTLY, generalised to any
+// element a page registers: a press held for 450 ms fires;
+// a press that moves more than 10 px is a scroll and
+// cancels; a press lifted early is a tap and cancels; the
+// click that follows a fired hold is swallowed ONCE (capture
+// phase, so the element's own click handler never sees it);
+// and the context menu is suppressed on registered elements,
+// so a touch hold never summons the native menu or — with
+// the page's -webkit-touch-callout CSS — the iOS callout.
+// One difference from the popover, deliberate: the popover
+// arms only for touch/pen because the mouse has hover there;
+// a hold-opened MENU has no hover equivalent, so this helper
+// arms for every pointer type (a mouse hold is Paul's
+// "click-and-hold" on desktop; right-click and the ⋯ button
+// remain the other two ways in).
+const RRG_HOLD_MS = 450;
+const rrgHoldSubs = [];
+let rrgHoldPress = null, rrgHoldFiredAt = 0, rrgHoldFiredEl = null, rrgHoldWired = false;
+RRG.onPressHold = function(selector, fn){
+  rrgHoldSubs.push({ selector: selector, fn: fn });
+  rrgWirePressHold();
+};
+function rrgHoldMatch(target){
+  if (!target || !target.closest) return null;
+  for (let i = 0; i < rrgHoldSubs.length; i++){
+    const el = target.closest(rrgHoldSubs[i].selector);
+    if (el) return { sub: rrgHoldSubs[i], el: el };
+  }
+  return null;
+}
+function rrgHoldCancel(){
+  if (rrgHoldPress){ clearTimeout(rrgHoldPress.timer); rrgHoldPress = null; }
+}
+function rrgWirePressHold(){
+  if (rrgHoldWired) return;
+  rrgHoldWired = true;
+  document.addEventListener("pointerdown", function(ev){
+    const m = rrgHoldMatch(ev.target);
+    rrgHoldCancel();
+    if (!m) return;
+    const press = { sub: m.sub, el: m.el, x: ev.clientX, y: ev.clientY, timer: null };
+    press.timer = setTimeout(function(){
+      if (rrgHoldPress !== press) return;
+      rrgHoldPress = null;
+      rrgHoldFiredAt = Date.now();
+      rrgHoldFiredEl = press.el;
+      try { press.sub.fn(press.el); } catch(e){}
+    }, RRG_HOLD_MS);
+    rrgHoldPress = press;
+  });
+  document.addEventListener("pointermove", function(ev){
+    if (!rrgHoldPress) return;
+    if (Math.abs(ev.clientX - rrgHoldPress.x) > 10 || Math.abs(ev.clientY - rrgHoldPress.y) > 10) rrgHoldCancel();
+  });
+  document.addEventListener("pointerup", rrgHoldCancel);
+  document.addEventListener("pointercancel", rrgHoldCancel);
+  // A hold must not summon the long-press context menu (the
+  // iOS callout is off in the registering page's CSS).
+  document.addEventListener("contextmenu", function(ev){
+    if (rrgHoldMatch(ev.target)) ev.preventDefault();
+  });
+  // The click that follows a fired hold is swallowed once,
+  // in the capture phase, before the element's own handlers.
+  document.addEventListener("click", function(ev){
+    if (!rrgHoldFiredAt || Date.now() - rrgHoldFiredAt >= 600) return;
+    const el = rrgHoldFiredEl;
+    rrgHoldFiredAt = 0;
+    rrgHoldFiredEl = null;
+    if (el && ev.target && ev.target.closest && (ev.target === el || el.contains(ev.target))){
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+  }, true);
+}
+
+// ── Friend profile modal (v2.18.4; LIFTED into shared code
+// in v2.22.3 — Paul approved the Messages conversation menu
+// on 19 Dec 2026, whose 👤 View profile must open the SAME
+// modal Home's friends list opens; one implementation in
+// app-common.js, so a fix lands for both pages at once,
+// forever — the shared-UI consistency rule) ──
+// Paul (19 Dec 2026, v2.18.4): the old inline card blended
+// into the page — "would be good for the view profile
+// button to have clearer distinction between the new
+// information being shown to me regarding their profile and
+// what was on the page before I clicked that button. should
+// we do a popup modal?" Muse recommended the game title
+// cards' overlay language; Paul approved ("do as
+// recommended"). So the friend profile is a MODAL: a
+// separate overlay element that SHARES the v2.10.0 title
+// cards' classes — .tc-backdrop over the page, a .tc-card,
+// the .tc-close ✕, the .tc-play pill for its actions — while
+// the game-card element itself (#gameCard, above) is
+// untouched. Only two new classes exist, both in app.css:
+// .fp-body (the card's scrolling region — the title card
+// never scrolls by design, a profile must) and .fp-send
+// (the Send button's top margin). Paul's own Home profile
+// is unchanged; this is only the FRIEND view.
+// The element is created on first use (the game cards'
+// rrgGameCardEl pattern), so pages that never open a
+// profile never carry it. Dismissal is the title cards'
+// set: ✕, a press on the backdrop outside the card, Esc.
+// The v2.17.0 achievement popover rides ABOVE the card
+// (.ach-pop z-index 1450 over the backdrop's 1400), so a
+// friend's tiles keep their hover / press-and-hold popovers
+// inside the modal — and the popover outranks the modal:
+// while one is open, Esc and a backdrop press close the
+// POPOVER only. The two guards in rrgFpWire listen on
+// window in the capture phase for exactly that reason:
+// app-common's popover handlers sit on document (bubble for
+// Esc, capture for the outside press), so a window-capture
+// listener always reads the popover's state as the gesture
+// begins, before the popover's own handler can change it.
+// Opening state (all caller-set, via RRG.openFriendProfile):
+//   uid      — whose profile is open ("" = closed).
+//   fallback — { name, avatarId, online } for a person whose
+//              friendInfo hydration doesn't exist (a Messages
+//              conversation partner who is no longer a
+//              friend); friendInfo always wins where present.
+//   actions  — true (default), false, or a function(uid) —
+//              whether the 💬/🎮 action pills render. Home
+//              never restricts them (its modal only opens
+//              for friends); Messages suppresses them for an
+//              ex-friend, whose card is a look, not a door.
+//   valid    — function(uid): may this profile stay open?
+//              Default (Home's v2.18.4 semantics): the
+//              person is still in my friends list — a friend
+//              who leaves the list closes the modal.
+//              Messages widens it to an existing conversation.
+const rrgFp = {
+  uid: "", inviteUid: "", fallback: null, actions: true,
+  valid: null, html: "", timer: null, returnEl: null
+};
+function rrgFpDefaultValid(uid){ return !!RRG.friends[uid]; }
+function rrgFpPopoverOpen(){
+  const p = document.getElementById("achPop");
+  return !!(p && p.classList.contains("show"));
+}
+function rrgFpEl(){
+  let el = document.getElementById("friendProfileModal");
+  if (!el){
+    el = document.createElement("div");
+    el.id = "friendProfileModal";
+    el.className = "tc-backdrop";
+    el.hidden = true;
+    el.innerHTML =
+      '<div class="tc-card" role="dialog" aria-modal="true" aria-label="' + rrgT("home.fpAria") + '" data-i18n-aria="home.fpAria">' +
+        '<button type="button" class="tc-close" id="fpClose" aria-label="' + rrgT("common.close") + '" data-i18n-aria="common.close">✕</button>' +
+        '<div class="fp-body" id="fpBody"></div>' +
+      '</div>';
+    document.body.appendChild(el);
+  }
+  if (!el._rrgFpWired){ el._rrgFpWired = true; rrgFpWire(el); }
+  return el;
+}
+function rrgFpHTML(fuid){
+  const info = RRG.friendInfo[fuid] || {};
+  // Hydrated = the friend listeners have a record for this
+  // uid (they create the entry the moment the friendship is
+  // seen, so every friend Home can open is hydrated; only a
+  // non-friend — Messages' ex-friend rows — is not).
+  const hydrated = Object.prototype.hasOwnProperty.call(RRG.friendInfo, fuid);
+  const fb = (rrgFp.fallback && rrgFp.uid === fuid) ? rrgFp.fallback : null;
+  // v2.21.1: hidden status → online: null → the preview card
+  // renders no presence dot at all (see profilePreviewHTML).
+  // Unhydrated (an ex-friend): the caller's fallback carries
+  // the surface's own tri-state (Messages' dmPresence).
+  const online = hydrated
+    ? (!RRG.statusVisibleFor(info) ? null : !!(info.presence && info.presence.online === true))
+    : (fb && "online" in fb ? fb.online : false);
+  // The friend-facing render (v2.2.0): only the two personal-
+  // tracker numbers can appear here, each only if that friend
+  // allows it. Game stats and match history are owner-only
+  // and are not even fetched. v2.9.0: the friend's
+  // achievements — only when the friend allows them to be
+  // seen (showAchievements, default on); when the switch is
+  // off the section is absent entirely. An unhydrated person
+  // has no achievements record to show, so the section is
+  // absent for them too (never a wall of locked tiles built
+  // on no data).
+  const achHTML = (hydrated && RRG.achievementsVisibleFor(info)) ? RRG.achievementsHTML(info.achievements) : "";
+  // v2.19.0: the modal carries 🎮 Invite to a game beside
+  // 💬 Send message; tapping it swaps the two actions for
+  // the game chooser (the same two lobby games as the ⋯
+  // menu's chooser — Origin is solo, never offered). The
+  // mode rides rrgFp.inviteUid, the modal's own chooser
+  // state; the surfaces that offer a chooser are never open
+  // at once. v2.22.3: the actions render only where the
+  // opening surface allows them (see the state note above).
+  const showActions = (typeof rrgFp.actions === "function") ? !!rrgFp.actions(fuid) : rrgFp.actions !== false;
+  const choosing = (rrgFp.inviteUid === fuid);
+  const actions = !showActions ? "" : choosing
+    ? '<p class="note fp-choose-note">' + RRG.t("home.inviteNote", { name: escapeHTML(info.name || (fb && fb.name) || RRG.t("shell.player")) }) + '</p>' +
+      '<button type="button" class="tc-play fp-send" data-fp-invite-pick="showdown" data-fp-invite-friend="' + fuid + '">' + RRG.t("home.pickShowdown") + '</button>' +
+      '<button type="button" class="tc-play fp-invite" data-fp-invite-pick="impostor" data-fp-invite-friend="' + fuid + '">' + RRG.t("home.pickImpostor") + '</button>' +
+      '<button type="button" class="small fp-back" data-fp-invite-back="1">' + RRG.t("common.back") + '</button>'
+    : '<button type="button" class="tc-play fp-send" data-fp-message="' + fuid + '">' + RRG.t("home.sendMessage") + '</button>' +
+      // 💬 Send message inside the card (the v2.18.2 route —
+      // the v2.4.0 DM deep link). You're looking at the
+      // person; this is the moment you're most likely to
+      // want it.
+      '<button type="button" class="tc-play fp-invite" data-fp-invite="' + fuid + '">' + RRG.t("home.inviteToGame") + '</button>';
+  return profilePreviewHTML(
+    { name: info.name || (fb && fb.name) || RRG.t("shell.player"), avatarId: info.avatarId || (fb && fb.avatarId) || "", description: info.description || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
+    { trackers: info.trackers, online: online }
+  ) + achHTML + actions;
+}
+function rrgFpRender(){
+  const fuid = rrgFp.uid;
+  const valid = rrgFp.valid || rrgFpDefaultValid;
+  if (!fuid || !valid(fuid)){ rrgFpClose(); return; }
+  const modal = rrgFpEl();
+  if (modal.hidden){
+    if (rrgFp.timer){ clearTimeout(rrgFp.timer); rrgFp.timer = null; }
+    // Scroll lock, exactly the title cards' (v2.12.0): html
+    // reserves its gutter (scrollbar-gutter: stable), so
+    // hiding the page scrollbar shifts nothing — no snapping.
+    document.documentElement.classList.add("tc-open");
+    if (document.body) document.body.classList.add("tc-open");
+    modal.hidden = false;
+    void modal.offsetWidth; // let the fade start from the hidden state
+    modal.classList.add("show");
+    try { $("fpClose").focus({ preventScroll: true }); } catch(e){}
+  }
+  // Refresh in place while open (friend info and achievements
+  // hydrate after the first paint), but only when the words
+  // actually changed — a no-op rewrite would reset the card's
+  // scroll and churn an open popover for nothing.
+  const html = rrgFpHTML(fuid);
+  if (html !== rrgFp.html){
+    rrgFp.html = html;
+    const body = $("fpBody");
+    body.innerHTML = html;
+    // v2.12.0: same two-row achievements collapse as the profile.
+    if (RRG.enhanceAchievements) RRG.enhanceAchievements(body);
+  }
+}
+function rrgFpClose(){
+  const uid = rrgFp.uid;
+  rrgFp.uid = "";
+  rrgFp.inviteUid = "";
+  rrgFp.fallback = null;
+  rrgFp.html = "";
+  const modal = document.getElementById("friendProfileModal");
+  if (!modal || modal.hidden) return;
+  modal.classList.remove("show");
+  if (rrgFp.timer) clearTimeout(rrgFp.timer);
+  rrgFp.timer = setTimeout(function(){
+    rrgFp.timer = null;
+    modal.hidden = true;
+    // v2.12.0: release the scroll lock with the card.
+    document.documentElement.classList.remove("tc-open");
+    if (document.body) document.body.classList.remove("tc-open");
+    const body = $("fpBody");
+    if (body) body.innerHTML = "";
+    // Focus returns to the control that led here. The View
+    // profile item itself is gone with its menu by now, so
+    // the stable control that opened the flow takes it: the
+    // friend's ⋯ button on Home, the conversation's ⋯
+    // button on Messages, else whatever held focus when the
+    // profile was opened. (If none of them is on the page
+    // any more, focus simply stays put.)
+    if (uid){
+      const k = document.querySelector('[data-menu="' + uid + '"]') ||
+                document.querySelector('[data-dm-menu="' + uid + '"]') ||
+                (rrgFp.returnEl && document.contains(rrgFp.returnEl) ? rrgFp.returnEl : null);
+      if (k){ try { k.focus({ preventScroll: true }); } catch(e){} }
+    }
+    rrgFp.returnEl = null;
+  }, 200);
+}
+function rrgFpWire(el){
+  $("fpClose").addEventListener("click", function(){ rrgFpClose(); });
+  // 💬 Send message: close the modal, then ride the deep link.
+  // (rrgGo replaces the page, so the close's fade and focus
+  // return simply never land — the navigation supersedes them.)
+  el.addEventListener("click", function(ev){
+    if (!ev.target || !ev.target.closest) return;
+    // v2.19.0: the invite chooser — 🎮 Invite swaps the
+    // actions, ← Back restores them, a game pick starts the
+    // invite (the modal closes behind the navigation).
+    const pick = ev.target.closest("[data-fp-invite-pick]");
+    if (pick){
+      const pickUid = pick.getAttribute("data-fp-invite-friend");
+      const pickGame = pick.getAttribute("data-fp-invite-pick");
+      rrgFp.uid = "";
+      rrgFp.inviteUid = "";
+      RRG.startGameInvite(pickUid, pickGame);
+      return;
+    }
+    if (ev.target.closest("[data-fp-invite-back]")){
+      rrgFp.inviteUid = "";
+      rrgFpRender();
+      return;
+    }
+    const inv = ev.target.closest("[data-fp-invite]");
+    if (inv){
+      rrgFp.inviteUid = inv.getAttribute("data-fp-invite");
+      rrgFpRender();
+      return;
+    }
+    const b = ev.target.closest("[data-fp-message]");
+    if (!b) return;
+    const uid = b.getAttribute("data-fp-message");
+    rrgFpClose();
+    rrgGo("messages.html#" + uid);
+  });
+  // Backdrop press: only a press whose target IS the backdrop
+  // (never the card or anything inside it), and never while an
+  // achievement popover is open — that press is the popover's
+  // own dismissal, handled by the popover's handlers.
+  window.addEventListener("pointerdown", function(ev){
+    const modal = document.getElementById("friendProfileModal");
+    if (!modal || modal.hidden || ev.target !== modal) return;
+    if (rrgFpPopoverOpen()) return;
+    rrgFpClose();
+  }, true);
+  // Esc: same precedence — an open popover takes the first
+  // Esc (its own handler closes it); the modal takes the next.
+  window.addEventListener("keydown", function(ev){
+    if (ev.key !== "Escape" && ev.key !== "Esc") return;
+    const modal = document.getElementById("friendProfileModal");
+    if (!modal || modal.hidden) return;
+    if (rrgFpPopoverOpen()) return;
+    rrgFpClose();
+  }, true);
+}
+RRG.openFriendProfile = function(uid, opts){
+  if (!uid) return;
+  opts = opts || {};
+  rrgFp.uid = uid;
+  rrgFp.inviteUid = "";
+  rrgFp.fallback = opts.fallback || null;
+  rrgFp.actions = (opts.actions === undefined) ? true : opts.actions;
+  rrgFp.valid = (typeof opts.valid === "function") ? opts.valid : null;
+  const ae = (typeof document !== "undefined") ? document.activeElement : null;
+  rrgFp.returnEl = (ae && ae !== document.body) ? ae : null;
+  rrgFpRender();
+};
+RRG.renderFriendProfile = rrgFpRender;
+RRG.closeFriendProfile = rrgFpClose;
+RRG.friendProfileUid = function(){ return rrgFp.uid || ""; };
 
 // ── Game title cards (v2.10.0 — Paul, 18 Dec 2026) ──
 // The games-launcher pattern Paul asked for: selecting a game

@@ -138,7 +138,10 @@
 const dmPage = {
   openKey: "", openUid: "",
   threadQuery: null, threadCb: null,
-  profiles: {}, hashOpened: false
+  profiles: {}, hashOpened: false,
+  // v2.22.3: the conversation ⋯ menu's state (see the menu
+  // block below renderDmList).
+  menuUid: "", menuView: "main"
 };
 // Presence as THREE states (v2.21.1 — Paul: the thread
 // subtitle "can be the status… Like 'Offline' or 'Online'",
@@ -202,14 +205,24 @@ function dmRowHTML(uid, meta){
   const rec = dmRecord(uid);
   const me = RRG.user.uid;
   const unread = (meta && meta.unread && typeof meta.unread[me] === "number") ? meta.unread[me] : 0;
-  return '<button type="button" class="dm-row' + (unread ? " unread" : "") + (dmPage.openUid === uid ? " on" : "") +
+  // v2.22.3: the row rides in a .dm-row-wrap so it can carry
+  // a sibling ⋯ button (a button cannot nest in the row's
+  // own <button>). The row's right padding permanently
+  // reserves the ⋯ button's space (see .dm-kebab in
+  // app.css), so the time and the unread pill sit in their
+  // final places whether the button is quiet or lit — the
+  // row's geometry never moves (Paul's no-snapping rule).
+  return '<div class="dm-row-wrap" data-dm-wrap="' + escapeHTML(uid) + '">' +
+    '<button type="button" class="dm-row' + (unread ? " unread" : "") + (dmPage.openUid === uid ? " on" : "") +
     '" data-dm-open="' + escapeHTML(uid) + '">' +
     avatarPresenceHTML(rec, dmPresence(uid)) +
     '<span class="dm-row-main"><span class="dm-row-top"><span class="dm-row-name">' + escapeHTML(rec.name) + "</span>" +
     '<span class="dm-row-time">' + escapeHTML(dmFmtListTime(meta && meta.lastTs)) + "</span></span>" +
     '<span class="dm-row-preview">' + escapeHTML(meta ? (meta.lastText || "") : RRG.t("msg.startConvo")) + "</span></span>" +
     (unread ? '<span class="dm-unread-pill">' + (unread > 99 ? "99+" : unread) + "</span>" : "") +
-    "</button>";
+    "</button>" +
+    '<button type="button" class="dm-kebab" data-dm-menu="' + escapeHTML(uid) + '" aria-label="' + RRG.t("msg.options") + '">⋯</button>' +
+    "</div>";
 }
 function renderDmList(){
   if (!RRG.user) return;
@@ -231,6 +244,161 @@ function renderDmList(){
   fresh.sort(function(a, b){ return dmRecord(a).name.localeCompare(dmRecord(b).name); });
   $("dmNewList").innerHTML = fresh.map(function(uid){ return dmRowHTML(uid, null); }).join("");
   $("dmNoFriends").classList.toggle("hidden", friendUids.length > 0);
+  // v2.22.3: the rows were just rebuilt — an open conversation
+  // menu re-anchors to its row's new wrap (or closes if the
+  // row is gone), with its items rebuilt for the row's
+  // current state.
+  renderDmMenu();
+}
+// ── The conversation menu (v2.22.3 — Paul, 19 Dec 2026:
+// click-and-hold on a friend's card in Messages, plus a
+// tastefully placed ⋯ menu) ──
+// ONE menu element for the whole list (only one menu can be
+// open at a time), styled with the Friends ⋯ menu's own
+// .row-menu and fixed-positioned from its row's rect — an
+// overlay, so it never pushes layout. Three ways in, all
+// landing in openDmMenu: the row's ⋯ button (tap), a
+// right-click on the row, and a press-and-hold on the row
+// (app-common's RRG.onPressHold — the v2.17.0 mechanics).
+// The menu is the LEAN three items: 👤 View profile ·
+// 🎮 Invite to a game · 🗑️ Remove friend. Inside Messages
+// the row tap itself IS Send message, so there is no 💬
+// item (Paul approved the leaner set). 🎮 swaps the menu
+// for the same game chooser the Friends menu offers, and
+// a pick calls the ONE RRG.startGameInvite. 🗑️ swaps the
+// menu for the Friends menu's own inline confirm (the
+// .confirm-box, same words), and confirming calls the same
+// RRG.removeFriend; the thread then stays in place,
+// read-only, per the page's existing behaviour.
+// The menu only offers what the row's state allows: an
+// ex-friend (a read-only thread's partner) — or a friend
+// whose data hasn't loaded — gets 👤 View profile only.
+// Dismissal is the site's row-menu pattern: an outside
+// press, Esc, or an item tap.
+function dmMenuEl(){
+  let el = document.getElementById("dmMenu");
+  if (el) return el;
+  el = document.createElement("div");
+  el.id = "dmMenu";
+  el.className = "row-menu dm-menu";
+  el.hidden = true;
+  document.body.appendChild(el);
+  el.addEventListener("click", dmMenuClick);
+  return el;
+}
+function dmMenuItemsHTML(uid){
+  const eu = escapeHTML(uid);
+  const isFriend = !!RRG.friends[uid];
+  if (isFriend && dmPage.menuView === "invite"){
+    return '<button type="button" data-dm-invite-pick="showdown" data-dm-invite-friend="' + eu + '">' + RRG.t("home.pickShowdown") + '</button>' +
+      '<button type="button" data-dm-invite-pick="impostor" data-dm-invite-friend="' + eu + '">' + RRG.t("home.pickImpostor") + '</button>' +
+      '<button type="button" data-dm-menu-back="1">' + RRG.t("common.back") + '</button>';
+  }
+  if (isFriend && dmPage.menuView === "confirm"){
+    return '<div class="confirm-box">' + RRG.t("home.removeQ", { name: escapeHTML(dmRecord(uid).name) }) +
+      ' <button type="button" class="small" data-dm-remove-confirm="' + eu + '">' + RRG.t("home.remove") + '</button>' +
+      ' <button type="button" class="small" data-dm-menu-back="1">' + RRG.t("common.cancel") + '</button></div>';
+  }
+  let html = '<button type="button" data-dm-view-profile="' + eu + '">' + RRG.t("home.viewProfile") + '</button>';
+  if (isFriend){
+    html += '<button type="button" data-dm-invite-game="' + eu + '">' + RRG.t("home.inviteToGame") + '</button>' +
+      '<button type="button" data-dm-remove="' + eu + '">' + RRG.t("home.removeFriend") + '</button>';
+  }
+  return html;
+}
+function placeDmMenu(wrap){
+  const el = dmMenuEl();
+  const r = wrap.getBoundingClientRect();
+  const w = el.offsetWidth, h = el.offsetHeight;
+  let left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+  let top = r.bottom + 4;
+  if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 4);
+  el.style.left = left + "px";
+  el.style.top = top + "px";
+}
+function renderDmMenu(){
+  const uid = dmPage.menuUid;
+  if (!uid){
+    const el = document.getElementById("dmMenu");
+    if (el) el.hidden = true;
+    return;
+  }
+  const wrap = document.querySelector('[data-dm-wrap="' + uid + '"]');
+  if (!wrap){ closeDmMenu(); return; }
+  const el = dmMenuEl();
+  el.innerHTML = dmMenuItemsHTML(uid);
+  // Measure with the menu painted but invisible, then place
+  // it — it never flashes at the wrong spot or shifts a row.
+  el.style.visibility = "hidden";
+  el.hidden = false;
+  placeDmMenu(wrap);
+  el.style.visibility = "";
+}
+function openDmMenu(uid, wrap){
+  if (!uid) return;
+  dmPage.menuUid = uid;
+  dmPage.menuView = "main";
+  renderDmMenu();
+}
+function closeDmMenu(){
+  dmPage.menuUid = "";
+  dmPage.menuView = "main";
+  const el = document.getElementById("dmMenu");
+  if (el) el.hidden = true;
+}
+// The profile the menu opens: the SHARED modal (app-common),
+// with this surface's knowledge riding along — the row's own
+// name/character and status as the fallback for a partner
+// whose friendInfo is gone (an ex-friend), the action pills
+// only for a current friend, and a validity rule that keeps
+// the card open while the conversation exists (Home's
+// default — still in the friends list — would close an
+// ex-friend's card on the spot here).
+function dmProfileOpts(uid){
+  const rec = dmRecord(uid);
+  return {
+    fallback: { name: rec.name, avatarId: rec.avatarId, online: dmPresence(uid) },
+    actions: function(u){ return !!RRG.friends[u]; },
+    valid: function(u){
+      if (!RRG.user) return false;
+      return !!RRG.friends[u] || !!(RRG._dmMetas && RRG._dmMetas[RRG.dmConvKey(RRG.user.uid, u)]);
+    }
+  };
+}
+function dmMenuClick(ev){
+  const t = ev.target;
+  if (!t || !t.closest) return;
+  const pick = t.closest("[data-dm-invite-pick]");
+  if (pick){
+    const fuid = pick.getAttribute("data-dm-invite-friend");
+    const game = pick.getAttribute("data-dm-invite-pick");
+    closeDmMenu();
+    RRG.startGameInvite(fuid, game);
+    return;
+  }
+  if (t.closest("[data-dm-menu-back]")){ dmPage.menuView = "main"; renderDmMenu(); return; }
+  const inv = t.closest("[data-dm-invite-game]");
+  if (inv){ dmPage.menuView = "invite"; renderDmMenu(); return; }
+  const view = t.closest("[data-dm-view-profile]");
+  if (view){
+    const uid = view.getAttribute("data-dm-view-profile");
+    closeDmMenu();
+    RRG.openFriendProfile(uid, dmProfileOpts(uid));
+    return;
+  }
+  const rem = t.closest("[data-dm-remove]");
+  if (rem){ dmPage.menuView = "confirm"; renderDmMenu(); return; }
+  const conf = t.closest("[data-dm-remove-confirm]");
+  if (conf){
+    const uid = conf.getAttribute("data-dm-remove-confirm");
+    closeDmMenu();
+    // The one removal path (the Friends menu's own): mutual,
+    // with the request pair swept too. The re-render that
+    // follows flips this thread read-only in place and the
+    // row's menu down to 👤 View profile only.
+    RRG.removeFriend(uid).then(function(){ renderDm(); });
+    return;
+  }
 }
 function renderThreadHead(){
   const uid = dmPage.openUid;
@@ -287,6 +455,7 @@ function dmCloseThreadListener(){
 }
 function openThread(uid){
   if (!RRG.user || !RRG.db() || !uid) return;
+  closeDmMenu();
   dmCloseThreadListener();
   dmPage.openUid = uid;
   // v2.20.0: the notification engine's already-looking-at-it
@@ -332,6 +501,9 @@ function renderDm(){
   app.classList.remove("hidden");
   renderDmList();
   if (dmPage.openUid) renderThreadHead();
+  // v2.22.3: the shared friend profile modal refreshes on
+  // this page's render cycle too, exactly as Home's does.
+  RRG.renderFriendProfile();
   // Deep link: messages.html#<friendUid> opens that thread once
   // at load; the hashchange listener below covers a link that
   // lands while this page is already open (v2.18.2).
@@ -361,10 +533,71 @@ $("dmComposer").addEventListener("submit", async function(ev){
 document.addEventListener("click", function(ev){
   const t = ev.target;
   if (!t || !t.closest) return;
+  // v2.22.3: the row's ⋯ button toggles its conversation
+  // menu (a fresh menu always opens on its main contents).
+  const kebab = t.closest("[data-dm-menu]");
+  if (kebab){
+    const uid = kebab.getAttribute("data-dm-menu");
+    if (dmPage.menuUid === uid) closeDmMenu();
+    else openDmMenu(uid, kebab.closest("[data-dm-wrap]"));
+    return;
+  }
   const row = t.closest("[data-dm-open]");
   if (row){ openThread(row.getAttribute("data-dm-open")); return; }
   if (t.closest("#dmBackBtn")){ $("dmLayout").classList.remove("show-thread"); }
 });
+// v2.22.3: right-click on a conversation row opens its menu
+// (the press-and-hold helper in app-common suppresses the
+// native menu on the row itself; this handler gives the
+// gesture its meaning). A right-click on the ⋯ button too.
+document.addEventListener("contextmenu", function(ev){
+  const t = ev.target;
+  if (!t || !t.closest) return;
+  const row = t.closest("[data-dm-open]");
+  const kebab = t.closest("[data-dm-menu]");
+  if (!row && !kebab) return;
+  ev.preventDefault();
+  const uid = row ? row.getAttribute("data-dm-open") : kebab.getAttribute("data-dm-menu");
+  openDmMenu(uid, t.closest("[data-dm-wrap]"));
+});
+// v2.22.3: press-and-hold on a conversation row opens its
+// menu — app-common's shared helper carries the v2.17.0
+// mechanics (450 ms, move cancels, early lift cancels, the
+// following click swallowed once, so the row does NOT also
+// open the thread).
+if (RRG.onPressHold){
+  RRG.onPressHold("[data-dm-open]", function(el){
+    openDmMenu(el.getAttribute("data-dm-open"), el.closest("[data-dm-wrap]"));
+  });
+}
+// v2.22.3 menu dismissal: a press anywhere outside the menu
+// (and not on a ⋯ button, whose own click toggles) closes
+// it — capture phase, before the press does its own work,
+// the row-menu pattern. Esc closes it too. Scrolling the
+// list re-places it against its row (the achievement
+// popover's trick); a resize closes it rather than leaving
+// it over a reflowed list.
+document.addEventListener("pointerdown", function(ev){
+  if (!dmPage.menuUid) return;
+  const t = ev.target;
+  if (t && t.closest && (t.closest("#dmMenu") || t.closest("[data-dm-menu]"))) return;
+  closeDmMenu();
+}, true);
+document.addEventListener("keydown", function(ev){
+  if ((ev.key === "Escape" || ev.key === "Esc") && dmPage.menuUid) closeDmMenu();
+});
+let dmMenuScrollRaf = 0;
+window.addEventListener("scroll", function(){
+  if (!dmPage.menuUid || dmMenuScrollRaf) return;
+  dmMenuScrollRaf = requestAnimationFrame(function(){
+    dmMenuScrollRaf = 0;
+    if (!dmPage.menuUid) return;
+    const wrap = document.querySelector('[data-dm-wrap="' + dmPage.menuUid + '"]');
+    if (!wrap){ closeDmMenu(); return; }
+    placeDmMenu(wrap);
+  });
+}, { capture: true, passive: true });
+window.addEventListener("resize", function(){ if (dmPage.menuUid) closeDmMenu(); });
 // v2.18.2: already ON this page when a deep link lands (a
 // 💬 Send message tap that arrives on a prerendered copy, a
 // history hop) — the hash changes under us, so switch the open
