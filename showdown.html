@@ -602,6 +602,10 @@ function mpAllSubmitted(room){
   const players = room && room.players ? room.players : {};
   const submissions = room && room.submissions ? room.submissions : {};
   const relevantIds = Object.keys(players).filter(function(id){
+    // v2.24.0 (F6): a seat held out of this round (offline when
+    // it began) is not part of the round at all — it can no
+    // more block completion than a spectator can.
+    if (players[id].heldOut) return false;
     return players[id].online !== false || !!submissions[id];
   });
   return relevantIds.length > 0 && relevantIds.every(function(id){ return !!submissions[id]; });
@@ -681,7 +685,13 @@ function mpRegisterDisconnect(){
   const room = mpState.room;
   try {
     if (room && room.status === "playing"){
-      playerRef.onDisconnect().update({ online: false });
+      // v2.24.0 (F5): the mid-round mark carries its server
+      // moment too, exactly like the lobby mark below — without
+      // a stamp the in-round sweep (mpSweepPlaying) could never
+      // judge the seat stale, so a player who died mid-round
+      // stayed "maybe coming back" forever, and the round
+      // stayed blocked with them.
+      playerRef.onDisconnect().update({ online: false, offlineSince: firebase.database.ServerValue.TIMESTAMP });
       mpState.discRefs.push(playerRef);
     } else {
       // v2.13.3: a dropped connection now only MARKS this player
@@ -858,7 +868,7 @@ function mpHealOwnSeat(room){
 function mpArmSweepTimer(){
   if (mpSweepTimer) return;
   mpSweepTimer = setInterval(function(){
-    if (!mpState.active || !mpState.room || (mpState.room.status !== "lobby" && mpState.room.status !== "starting")){
+    if (!mpState.active || !mpState.room || (mpState.room.status !== "lobby" && mpState.room.status !== "starting" && mpState.room.status !== "playing")){
       mpClearSweepTimer();
       return;
     }
@@ -870,7 +880,7 @@ function mpClearSweepTimer(){
 }
 async function mpSweepOffline(room){
   if (mpSweepBusy || !mpState.active || !mpState.roomRef || !room) return;
-  if (room.status !== "lobby" && room.status !== "starting") return;
+  if (room.status !== "lobby" && room.status !== "starting" && room.status !== "playing") return;
   const players = room.players || {};
   const own = players[mpState.playerId] || {};
   const iAmHost = room.hostId === mpState.playerId;
@@ -884,6 +894,11 @@ async function mpSweepOffline(room){
       const sp = players[seenId];
       if (!sp || sp.online !== false || sp.offlineSince !== mpState.sweepSeen[seenId]) delete mpState.sweepSeen[seenId];
     }
+    // v2.24.0 (F5): a round in progress sweeps by its own rules
+    // (mpSweepPlaying, below) — seats are never deleted
+    // mid-round, but a dead host is replaced and a dead seat is
+    // handed in, so the round can always complete.
+    if (room.status === "playing"){ await mpSweepPlaying(room, players, iAmHost, own); return; }
     // The host has been offline past the grace: hand the room
     // over (or close it) exactly once — whichever remaining
     // client gets there first, the transaction decides. v2.22.2:
@@ -958,6 +973,128 @@ async function mpSweepHostGone(room, heir){
     // client receive the closed status before the node goes.
     setTimeout(function(){ ref.remove().catch(function(){}); }, 5000);
   }
+}
+// ── v2.24.0 — "an absent player can never block a round" ──
+// The rule this release hangs on, stated once for every future
+// feature to inherit: a player whose connection is gone past
+// the absence grace (MP_OFFLINE_GRACE_MS — judged in SERVER
+// time, and never on a single observation) can never keep a
+// round from completing, in either game. Showdown's half: the
+// grace sweep runs during play too (mpSweepPlaying); a host
+// who dies mid-round is replaced by a present player
+// (mpPickRoundHeir), so the bot sims and the finish move to a
+// live client; and when the finish-line grace expires, the
+// host hands in an empty attempt for every seat absent past
+// the grace (mpAutoSubmitAbsent), so completion never waits
+// on a client that no longer exists.
+async function mpSweepPlaying(room, players, iAmHost, own){
+  // Host gone past the grace, mid-round: migrate the room to a
+  // present player — whichever remaining client gets there
+  // first, the transaction decides (same discipline as the
+  // lobby sweep).
+  if (!iAmHost && mpOfflineStale(players[room.hostId]) &&
+      mpStaleConfirmed(room.hostId, (players[room.hostId] || {}).offlineSince)){
+    const heir = mpPickRoundHeir(room, room.hostId);
+    if (!heir || heir === mpState.playerId || own.isCoHost) await mpSweepHostGoneRound(room, heir);
+    return;
+  }
+  if (!iAmHost) return;
+  // An offline seat with no stamp gets stamped once, so its
+  // grace clock can start (the same backfill as the lobby
+  // sweep — a mid-round mark written before F5's stamp, say).
+  for (const id of Object.keys(players)){
+    const p = players[id];
+    if (id !== mpState.playerId && p && !p.isBot && p.online === false && typeof p.offlineSince !== "number"){
+      try { await mpState.roomRef.child("players/" + id + "/offlineSince").set(firebase.database.ServerValue.TIMESTAMP); } catch(e){}
+    }
+  }
+  // Absent seats are handed in when the finish-line grace
+  // expires — never before (a seat still inside its absence
+  // grace may return and hand in for real), and only on the
+  // double observation, like every other sweep action.
+  if (typeof room.graceEndsAt !== "number" || Date.now() < room.graceEndsAt) return;
+  const subs = room.submissions || {};
+  for (const id of Object.keys(players)){
+    const p = players[id];
+    if (!p || p.isBot || id === mpState.playerId || subs[id]) continue;
+    if (!mpOfflineStale(p)) continue;
+    if (!mpStaleConfirmed(id, p.offlineSince)) continue;
+    mpAutoSubmitAbsent(room, id, p);
+  }
+}
+// The mid-round host-gone transaction. One deliberate
+// difference from the lobby sweep (mpSweepHostGone): the old
+// host's seat is KEPT — they step down to an ordinary absent
+// player, any submission of theirs stands, the sweep hands
+// them in like anyone else absent, and a return heals them
+// back into the seat. Deleting the seat mid-round (right in
+// the lobby) would erase a player from a round they may
+// already have finished.
+async function mpSweepHostGoneRound(room, heir){
+  const ref = mpState.roomRef;
+  if (!ref) return;
+  let outcome = null;
+  try {
+    const result = await ref.transaction(function(current){
+      if (!current || current.status !== "playing") return;
+      const hp = (current.players || {})[current.hostId];
+      if (!mpOfflineStale(hp)) return;
+      if (heir){
+        if (!current.players[heir]) return;
+        const oldHostId = current.hostId;
+        current.hostId = heir;
+        current.players[heir].isHost = true;
+        current.players[heir].isCoHost = false;
+        delete current.players[heir].coHostSince;
+        current.players[oldHostId].isHost = false;
+        return current;
+      }
+      current.status = "closed";
+      current.closeReason = "host-left";
+      return current;
+    });
+    if (result && result.committed && result.snapshot) outcome = result.snapshot.val();
+  } catch(e){}
+  if (!outcome) return;
+  if (heir && outcome.hostId === heir){
+    chatPushEvent(RRG.t("sd.nowHost", { name: (((outcome.players || {})[heir] || {}).name || RRG.t("shell.player")) }));
+    if (heir === mpState.playerId) mpSetGameStatus(RRG.t("sd.hostGone"));
+  } else if (!heir && outcome.status === "closed"){
+    setTimeout(function(){ ref.remove().catch(function(){}); }, 5000);
+  }
+}
+// F5(d): the host hands in an absent seat's attempt when the
+// finish-line grace expires — the absent player's own client
+// would have auto-submitted at the same moment had it lived
+// (graceTick). Nothing of theirs is reachable from here: no
+// keystrokes ever left their device, so the hand-in is an
+// honest empty attempt, graded exactly like one (0%) and
+// recorded under their name, so the results tell the truth
+// about who finished and who was gone.
+function mpAutoSubmitAbsent(room, id, seatRec){
+  if (!mpState.roomRef) return;
+  const passage = getPassage();
+  const grade = gradeRecitation(passage.tokens, [], mpRoomGradeMode(room));
+  const sub = {
+    name: seatRec.name || "Player",
+    avatarId: seatRec.avatarId || "",
+    transcript: "",
+    pct: grade.pct,
+    correct: grade.correct,
+    misspelt: grade.misspelt,
+    wrong: grade.wrong,
+    missed: grade.missed,
+    total: grade.total,
+    inputMode: mpRoomInputMode(room),
+    durationMs: Math.max(0, Date.now() - (room.startedAt || Date.now())),
+    submittedAt: firebase.database.ServerValue.TIMESTAMP
+  };
+  mpState.roomRef.child("submissions/" + id).set(sub)
+    .then(function(){ return mpStartGraceTimer(sub); })
+    .then(function(){
+      return mpState.roomRef.child("players/" + id).update({ submitted: true, progressWords: grade.total });
+    })
+    .catch(function(){});
 }
 function mpRenderRoom(room){
   mpState.room = room;
@@ -1052,7 +1189,7 @@ function mpRenderRoom(room){
   $("mpStartBtn").textContent = RRG.t("sd.startWithCount", { ready: readyCount, total: players.length });
   $("mpCancelStartBtn").classList.toggle("hidden", !(canManage && room.status === "starting"));
   botSyncPanel(room, players);
-  $("mpRejoinBtn").classList.toggle("hidden", !(room.status === "playing" && !mpState.submitted));
+  $("mpRejoinBtn").classList.toggle("hidden", !(room.status === "playing" && !mpState.submitted && !own.heldOut));
   mpSyncModeLock();
 
   if (room.status === "lobby" || room.status === "starting"){
@@ -1134,7 +1271,23 @@ function mpRenderRoom(room){
         ? RRG.t("sd.drawRevealed")
         : RRG.t("sd.reciteInMode"));
     }
+    // v2.24.0 (F6): a seat held out of this round (it was
+    // offline when the round began) spectates — no test panel,
+    // no hand-in; it's back in from the next lobby.
+    if (own.heldOut){
+      $("testPanel").classList.add("hidden");
+      mpSetGameStatus(RRG.t("sd.heldOutNote"));
+    }
+    // v2.24.0 (F5): bot sims live on the host's client, so a
+    // host who inherited the room mid-round picks them up here
+    // (botStartRound leaves sims already running for this round
+    // untouched). The grace sweep likewise runs during play
+    // now — it used to stop at the lobby door, so a host who
+    // died mid-round froze the bots and the round with them.
+    botStartRound(room);
     mpRegisterDisconnect();
+    mpSweepOffline(room);
+    mpArmSweepTimer();
     if (mpAllSubmitted(room)){
       mpAwardRoundPoints(room);
       mpRenderLeaderboard(room);
@@ -1439,6 +1592,14 @@ async function mpCompleteStart(room){
     submissions: null, graceEndsAt: null, startAt: null, drawnPassage: null
   };
   if (room.drawnPassage) updates.passage = room.drawnPassage;
+  // v2.24.0 (F6): seats offline as the round begins are held
+  // OUT of it — spectators for this round, their seat kept in
+  // the room — instead of being dealt in as ghosts the round
+  // would wait on forever. mpRematch carries the twin rule.
+  Object.keys(room.players || {}).forEach(function(id){
+    updates["players/" + id + "/heldOut"] =
+      (room.players[id] && room.players[id].online === false) ? true : null;
+  });
   try {
     await mpState.roomRef.update(updates);
     chatPushEvent(RRG.t("sd.matchStarted"));
@@ -1470,7 +1631,21 @@ async function mpRematch(){
     if (mpState.room.players[id] && mpState.room.players[id].continued) updates["players/" + id + "/ready"] = true;
     updates["players/" + id + "/continued"] = null;
     updates["players/" + id + "/submitted"] = false;
-    updates["players/" + id + "/online"] = true;
+    // v2.24.0 (F6): a rematch must not resurrect the departed.
+    // This write used to set online:true for EVERY seat and
+    // never cleared offlineSince, so a player who had gone was
+    // carried into the next round as a permanent ghost — the
+    // sweep requires online===false, so nothing could ever
+    // prune them or hand them in, and the round could never
+    // complete (the defect hunt's SD3). Only a seat's own
+    // client may mark it online (mpHealOwnSeat); an offline
+    // seat keeps its mark and its stamp here, and
+    // mpCompleteStart holds it out of the round instead of
+    // dealing it in.
+    if (!(mpState.room.players[id] && mpState.room.players[id].online === false)){
+      updates["players/" + id + "/online"] = true;
+    }
+    updates["players/" + id + "/heldOut"] = null;
     updates["players/" + id + "/progressWords"] = null;
   });
   try { await mpState.roomRef.update(updates); }
@@ -1574,6 +1749,9 @@ async function mpDepartOtherRoom(exceptCode){
 function mpSubmitResult(grade, text){
   if (!mpState.active || !mpState.roomRef || mpState.submitted) return;
   if (!mpState.room || mpState.room.status !== "playing") return;
+  // v2.24.0 (F6): a held-out seat spectates — it cannot hand in.
+  const ownSeat = (mpState.room.players || {})[mpState.playerId];
+  if (ownSeat && ownSeat.heldOut) return;
   mpState.submitted = true;
   const submission = Object.assign({
     name: mpState.playerName,
@@ -1839,6 +2017,25 @@ function mpPickSuccessor(room, excludeId){
     if (!best || (p.joinedAt || 0) < (players[best].joinedAt || 0)) best = id;
   });
   return best;
+}
+// v2.24.0 (F5) — the MID-ROUND heir. When the host dies during
+// a round, the room must land on someone who is actually here
+// to run it (the bot sims and the finish live on the host's
+// client), so unlike mpPickHeir / mpPickSuccessor this picker
+// only considers seats NOT marked offline: co-hosts first
+// (longest-serving), then players (longest-serving). Bots and
+// the departed host are never eligible; null when nobody
+// present remains — the round then closes honestly.
+function mpPickRoundHeir(room, excludeId){
+  const players = (room && room.players) || {};
+  let bestCo = null, bestPlayer = null;
+  Object.keys(players).forEach(function(id){
+    const p = players[id];
+    if (id === excludeId || !p || p.isBot || p.online === false) return;
+    if (p.isCoHost && (!bestCo || (p.coHostSince || 0) < (players[bestCo].coHostSince || 0))) bestCo = id;
+    if (!bestPlayer || (p.joinedAt || 0) < (players[bestPlayer].joinedAt || 0)) bestPlayer = id;
+  });
+  return bestCo || bestPlayer;
 }
 // The multi-path update that hands the host role over: the
 // target becomes host (and stops being a co-host); when
@@ -2307,6 +2504,14 @@ function botStartRound(room){
   Object.keys(players).forEach(function(botId){
     const rec = players[botId];
     if (!rec || !rec.isBot || submissions[botId]) return;
+    // v2.24.0 (F5): botStartRound is now also called on every
+    // room render during play, so a host who inherits the room
+    // mid-round picks the sims up. A bot already simulating
+    // THIS round keeps its sim — restarting it would regenerate
+    // its attempt text and reset its clock.
+    const existingSim = mpState.bots[botId];
+    if (existingSim && existingSim.timer && !existingSim.done &&
+        existingSim.round === (room.round || 1)) return;
     botStopOne(botId);
     const diff = BOT_DIFFICULTIES[rec.difficulty] ? rec.difficulty : "medium";
     const sim = mpState.bots[botId] || (mpState.bots[botId] = { name: rec.name, diff: diff });
@@ -2881,6 +3086,10 @@ function graceTick(){
 function mpAutoSubmit(){
   if (!mpState.active || mpState.submitted) return;
   if (!mpState.room || mpState.room.status !== "playing") return;
+  // v2.24.0 (F6): a held-out seat spectates — the grace clock
+  // never hands in for it, not even locally.
+  const ownSeat = (mpState.room.players || {})[mpState.playerId];
+  if (ownSeat && ownSeat.heldOut) return;
   const text = mode === "speak"
     ? (finalTranscript + " " + interimTranscript).trim()
     : $("typeInput").value;
@@ -3766,7 +3975,8 @@ $("hideBtn").addEventListener("click", function(){
   // opens my test panel. My time still runs from the round's
   // shared start; everyone recites against the same clock.
   if (mpState.active && mpState.room && mpState.room.status === "playing" &&
-      mpState.room.passageSource === "random" && !mpState.submitted){
+      mpState.room.passageSource === "random" && !mpState.submitted &&
+      !(((mpState.room.players || {})[mpState.playerId] || {}).heldOut)){
     mpState.studiedRound = mpState.room.round || 1;
     $("studyPanel").classList.add("hidden");
     $("testPanel").classList.remove("hidden");
@@ -3883,6 +4093,10 @@ $("mpSentInvites").addEventListener("click", function(ev){
 });
 $("roundExitBtn").addEventListener("click", roundExit);
 $("mpRejoinBtn").addEventListener("click", function(){
+  // v2.24.0 (F6): a held-out seat spectates this round — the
+  // test panel stays closed to it until the next lobby.
+  const mySeat = mpState.room && mpState.room.players ? mpState.room.players[mpState.playerId] : null;
+  if (mySeat && mySeat.heldOut) return;
   $("testPanel").classList.remove("hidden");
   enterRoundChrome();
   $("testPanel").scrollIntoView({ behavior: "smooth", block: "start" });
