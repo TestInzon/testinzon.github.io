@@ -112,6 +112,16 @@
   <p class="note" id="msgBadgeStatus"></p>
 </div>
 
+<div class="panel" id="notifyPanel">
+  <h2>🔔 Notifications</h2>
+  <p class="note" style="font-style:normal;">Get a pop-up on this device when a friend sends you a message, a friend request, or an invite to a game. The pop-ups work while the site is open in a tab — if the browser is fully closed, nothing pops, and the badges will be waiting when you next open the site. On an iPhone, adding the site to your Home Screen gives the best result. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device. Turning the switch on asks your browser for permission — if the browser says no, the switch turns back off and tells you how to allow it.</p>
+  <div class="setting-row">
+    <div class="setting-text"><b>🔔 Device notifications</b><span>Pop up on this device for new messages, friend requests and game invites.</span></div>
+    <label class="switch-row"><input type="checkbox" id="setDeviceNotify"> On</label>
+  </div>
+  <p class="note" id="notifyStatus"></p>
+</div>
+
 <div class="panel" id="accountPanel">
   <h2>👤 Account</h2>
   <p class="note hidden" id="acctOffNote">Accounts are unavailable right now — your music and privacy settings above still work on this device.</p>
@@ -366,6 +376,33 @@ $("setShowMsgBadge").addEventListener("change", function(){
     ? "✅ Saved — the unread count will show on the Messages item."
     : "✅ Saved — the badge is hidden. Your unread messages are still being counted.";
 });
+// v2.20.0: the device-notifications switch — its own pref
+// (prefs/deviceNotifications, default OFF: opt-in). Turning it
+// on asks the browser for permission inside the tap itself
+// (RRG.enableDeviceNotifications); a refusal drops the switch
+// back off and the note below says how to re-allow it.
+function renderNotifySetting(){
+  if (document.activeElement !== $("setDeviceNotify")) $("setDeviceNotify").checked = RRG.notifyPref();
+}
+$("setDeviceNotify").addEventListener("change", async function(){
+  const on = $("setDeviceNotify").checked;
+  if (!on){
+    RRG.setDeviceNotifications(false);
+    $("notifyStatus").textContent = "✅ Saved — device notifications are off. The badges still count as always.";
+    return;
+  }
+  const res = await RRG.enableDeviceNotifications();
+  if (res === "on"){
+    $("notifyStatus").textContent = "✅ Saved — this device will pop up for new messages, friend requests and game invites while the site is open.";
+  } else {
+    $("setDeviceNotify").checked = false;
+    $("notifyStatus").textContent = res === "denied"
+      ? "🚫 Your browser blocked notifications for this site, so the switch stays off. To allow them, open the site settings from your browser's address bar, set Notifications to Allow, then turn this switch on again."
+      : res === "unsupported"
+        ? "🚫 This browser doesn't support notifications, so there is nothing to turn on here."
+        : "The browser didn't answer the permission ask just then — please try the switch again.";
+  }
+});
 // ── Accounts on this device (v2.13.0) ──
 // The switcher list: every account in the device registry
 // (app-common.js owns the registry; this renders it). The active
@@ -478,10 +515,11 @@ document.addEventListener("click", function(ev){
 renderShell();
 renderMusicSettings();
 renderMsgBadgeSetting();
+renderNotifySetting();
 renderAchievementsSetting();
 initAnalytics();
 RRG.init();
-RRG.onChange(function(){ renderShell(); renderAccount(); renderPrivacy(); renderMsgBadgeSetting(); renderAchievementsSetting(); handleSettingsHash(); });
+RRG.onChange(function(){ renderShell(); renderAccount(); renderPrivacy(); renderMsgBadgeSetting(); renderNotifySetting(); renderAchievementsSetting(); handleSettingsHash(); });
 </script>
 </body>
 </html>

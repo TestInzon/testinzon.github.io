@@ -652,6 +652,9 @@ function rrgListen(ref, callback){
   ref.on("value", wrapped, function(){});
 }
 function rrgDetachUserListeners(){
+  // v2.20.0: the notification ledger dies with the session, so
+  // the next sign-in baselines afresh.
+  rrgNotifyReset();
   RRG._listeners.forEach(function(entry){
     try { entry.ref.off("value", entry.callback); } catch(e){}
   });
@@ -779,6 +782,9 @@ function rrgSyncRequestListeners(){
   });
 }
 function rrgAttachUserListeners(){
+  // v2.20.0: a fresh sign-in starts a fresh notification ledger
+  // (baselines land with each listener's first sync below).
+  rrgNotifyReset();
   const db = RRG._db, uid = RRG.user.uid;
   rrgListen(db.ref("users/" + uid + "/profile"), function(snapshot){
     const value = snapshot.val();
@@ -801,6 +807,9 @@ function rrgAttachUserListeners(){
     // so the badge re-renders from inside this listener too —
     // the same piggyback pattern as the two sidebar badges.
     rrgRenderDoorBadge();
+    // v2.20.0: a genuinely new invite may also pop a device
+    // notification (the engine baselines the first sync).
+    rrgNotifyObserveInvites();
     rrgEmit();
   });
   // Friend requests (v2.14.0): users/<uid>/friendRequests/{in,out},
@@ -814,6 +823,9 @@ function rrgAttachUserListeners(){
     rrgSyncRequestListeners();
     rrgHealFriendRequests();
     rrgRenderFriendBadge();
+    // v2.20.0: a genuinely new incoming request may also pop a
+    // device notification (the engine baselines the first sync).
+    rrgNotifyObserveFriendRequests();
     rrgEmit();
   });
   // Theme sync (v2.3.0): the account's stored theme wins on sign-in
@@ -837,6 +849,12 @@ function rrgAttachUserListeners(){
   });
   rrgListen(db.ref("users/" + uid + "/prefs/showAchievements"), function(snapshot){
     rrgAchievementsAdoptAccount(snapshot.val());
+  });
+  // Device notifications preference (v2.20.0): same prefs node,
+  // same pattern — the account's stored value wins on sign-in
+  // and is mirrored into localStorage (see rrgNotifyAdoptAccount).
+  rrgListen(db.ref("users/" + uid + "/prefs/deviceNotifications"), function(snapshot){
+    rrgNotifyAdoptAccount(snapshot.val());
   });
   // Direct messages (v2.4.0): the dmIndex listener drives the
   // per-conversation meta listeners behind the sidebar unread badge.
@@ -1419,6 +1437,326 @@ function rrgRenderDoorBadge(){
   if (btn) btn.setAttribute("aria-label", rrgDoorBadgeLabel(total));
 }
 RRG.doorBadgeCount = rrgDoorBadgeCount;
+// ── Device notifications (v2.20.0 — Paul, 19 Dec 2026: "allow
+// users to receive notifications on their desktop / phone device
+// when receiving message or friend request?"; Muse laid out
+// two tiers and Paul chose: "free is best") ──
+// The FREE tier only: the standard Notification API, fired from
+// this open page. No service worker, no web push, no backend —
+// so a pop-up can only appear while the site is open in a tab
+// on the device (a background tab counts; a fully closed
+// browser hears nothing until the site is next opened). The
+// Blaze / true-push tier stays parked by Paul's decision.
+// The preference follows the msgBadge pattern with the default
+// FLIPPED — notifications are opt-in, default OFF: the device
+// mirror is localStorage tp_device_notifications ("on" | "off";
+// unset = off) and signed-in players sync through Firebase
+// users/<uid>/prefs/deviceNotifications (the account value wins
+// on sign-in; changing the setting writes both). The toggle
+// lives in the big Settings page; turning it on asks the
+// browser for permission inside that same tap
+// (RRG.enableDeviceNotifications), and a refusal turns the
+// pref back off with the switch, plus a note under it.
+// The engine is fed by the SAME listeners that feed the badges
+// — the dmIndex/meta listeners (DMs), the friendRequests
+// listener, the invites listener — and keeps a per-session
+// "seen" ledger per kind, baselined on each listener's first
+// sync after sign-in: pre-existing items NEVER pop, a reconnect
+// re-sync cannot re-pop (the ledger only ever advances), and
+// the ledger advances whether or not a pop-up fires, so turning
+// the pref on mid-session never replays the backlog. One
+// pop-up per arrival; repeats from the same conversation /
+// person / room share a Notification tag, so the system
+// replaces rather than stacks them.
+const NOTIFY_KEY = "tp_device_notifications";
+const NOTIFY_LEASE_KEY = "tp_notify_lease";
+function notifyPref(){ return lsGet(NOTIFY_KEY) === "on"; }
+RRG.notifyPref = notifyPref;
+RRG.setDeviceNotifications = function(on){
+  lsSet(NOTIFY_KEY, on ? "on" : "off");
+  if (RRG.user && RRG._db){
+    try { RRG._db.ref("users/" + RRG.user.uid + "/prefs/deviceNotifications").set(!!on); } catch(e){}
+  }
+  return true;
+};
+// The account's stored value wins on sign-in (the prefs listener
+// in rrgAttachUserListeners feeds values through here). A
+// non-boolean (nothing stored yet) leaves the device preference
+// untouched — unlike the badges, unset means OFF here.
+function rrgNotifyAdoptAccount(value){
+  if (typeof value !== "boolean") return;
+  lsSet(NOTIFY_KEY, value ? "on" : "off");
+}
+function notifySupported(){
+  try { return typeof window !== "undefined" && "Notification" in window; } catch(e){ return false; }
+}
+function notifyPermission(){
+  if (!notifySupported()) return "unsupported";
+  try { return window.Notification.permission || "default"; } catch(e){ return "unsupported"; }
+}
+RRG.notifyPermission = notifyPermission;
+// Turn the preference on, asking the browser first — call this
+// from the Settings toggle's change handler, so the permission
+// ask rides the player's own tap. Resolves "on" | "denied" |
+// "unsupported" | "default" (the browser gave no answer). Any
+// outcome other than granted leaves the preference OFF.
+RRG.enableDeviceNotifications = function(){
+  if (!notifySupported()){ RRG.setDeviceNotifications(false); return Promise.resolve("unsupported"); }
+  const ask = function(){
+    return new Promise(function(resolve){
+      let settled = false;
+      const done = function(p){ if (!settled){ settled = true; resolve(p); } };
+      try {
+        const r = window.Notification.requestPermission(function(p){ done(p); });
+        if (r && typeof r.then === "function") r.then(function(p){ done(p); }, function(){ done("default"); });
+      } catch(e){ done("default"); }
+    });
+  };
+  const current = notifyPermission();
+  const asked = current === "default" ? ask() : Promise.resolve(current);
+  return asked.then(function(perm){
+    if (perm === "granted"){ RRG.setDeviceNotifications(true); return "on"; }
+    RRG.setDeviceNotifications(false);
+    return perm === "denied" ? "denied" : "default";
+  });
+};
+// ── The arrival ledger + the one-tab lease ──
+// notifySeen is rebuilt on every sign-in (rrgNotifyReset, from
+// rrgAttachUserListeners) and dropped on sign-out (from
+// rrgDetachUserListeners); an account switch mid-session is
+// caught by the uid check in every observe function.
+const notifyTabId = "tab-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const notifySeen = {
+  uid: null,
+  dmBase: null, dmTs: {},
+  frBase: false, frTs: {},
+  invBase: false, invTs: {}
+};
+let notifyLeaseTimer = null, notifyLeaseHeld = false, notifyInitDone = false;
+function rrgNotifyReset(){
+  notifySeen.uid = RRG.user ? RRG.user.uid : null;
+  notifySeen.dmBase = null;
+  notifySeen.dmTs = {};
+  notifySeen.frBase = false; notifySeen.frTs = {};
+  notifySeen.invBase = false; notifySeen.invTs = {};
+}
+RRG.notifyReset = rrgNotifyReset;
+function rrgNotifyInit(){
+  if (notifyInitDone) return;
+  notifyInitDone = true;
+  try {
+    window.addEventListener("beforeunload", function(){
+      // A closing leader hands the lease over at once, instead
+      // of leaving the other tabs mute until it goes stale.
+      try {
+        const lease = JSON.parse(lsGet(NOTIFY_LEASE_KEY) || "null");
+        if (lease && lease.tab === notifyTabId) lsSet(NOTIFY_LEASE_KEY, "");
+      } catch(e){}
+    });
+  } catch(e){}
+}
+// The lease: localStorage tp_notify_lease = { tab, ts }, beaten
+// every 5 s by its holder. A tab may pop only while it holds
+// the lease, so two open tabs never double-pop for one arrival;
+// a lease untouched for 12 s is stale and the next tab to look
+// takes it over. (If localStorage itself is unavailable the
+// lease cannot be shared and every tab believes it leads —
+// the one residual double-pop case, accepted and recorded in
+// the changelog.)
+function rrgNotifyBeat(){
+  rrgNotifyInit();
+  let held = false;
+  try {
+    const raw = lsGet(NOTIFY_LEASE_KEY);
+    const lease = raw ? JSON.parse(raw) : null;
+    if (!lease || lease.tab === notifyTabId || (Date.now() - (lease.ts || 0)) > 12000){
+      lsSet(NOTIFY_LEASE_KEY, JSON.stringify({ tab: notifyTabId, ts: Date.now() }));
+      held = true;
+    } else held = lease.tab === notifyTabId;
+  } catch(e){ held = true; }
+  notifyLeaseHeld = held;
+  if (!notifyLeaseTimer){
+    try { notifyLeaseTimer = setInterval(rrgNotifyBeat, 5000); } catch(e){}
+  }
+}
+function rrgNotifyIsLeader(){ rrgNotifyBeat(); return notifyLeaseHeld; }
+// ── Already-looking-at-it checks ──
+// A pop-up is for what the player is NOT already seeing:
+//   DM — suppressed only when this tab is visible AND the
+//     Messages page has THIS conversation open (the deep-link
+//     hash, or the page's open-thread hook — messages.html sets
+//     window.__rrgOpenDmUid in openThread, which also covers a
+//     thread opened from the list, where the hash never moves).
+//     Other conversations still pop; a hidden tab always pops.
+//   Friend request — suppressed when this tab is visible AND
+//     the homepage's friends view is the one addressed
+//     (home.html#friends).
+//   Game invite — suppressed when this tab is visible AND the
+//     homepage is on screen (the invites panel lives there).
+function rrgNotifyPageIs(re){
+  try { return re.test(window.location.pathname || ""); } catch(e){ return false; }
+}
+function rrgNotifyViewingDm(otherUid){
+  try {
+    if (typeof document === "undefined" || document.visibilityState !== "visible") return false;
+    if (!rrgNotifyPageIs(/(^|\/)messages\.html$/)) return false;
+    if (window.__rrgOpenDmUid) return window.__rrgOpenDmUid === otherUid;
+    return (window.location.hash || "").replace(/^#/, "") === otherUid;
+  } catch(e){ return false; }
+}
+function rrgNotifyViewingRequests(){
+  try {
+    if (typeof document === "undefined" || document.visibilityState !== "visible") return false;
+    if (!rrgNotifyPageIs(/(^|\/)home\.html$/)) return false;
+    return (window.location.hash || "") === "#friends";
+  } catch(e){ return false; }
+}
+function rrgNotifyViewingInvites(){
+  try {
+    if (typeof document === "undefined" || document.visibilityState !== "visible") return false;
+    return rrgNotifyPageIs(/(^|\/)home\.html$/);
+  } catch(e){ return false; }
+}
+// The one gate every pop-up passes through, in order: signed
+// in (guests never), the opt-in pref on, the browser's
+// permission granted, this tab holding the lease, and the
+// player not already looking at the very thing that arrived.
+function rrgNotifyDecide(evt){
+  if (!RRG.user) return false;
+  if (!notifyPref()) return false;
+  if (notifyPermission() !== "granted") return false;
+  if (!rrgNotifyIsLeader()) return false;
+  if (evt && evt.viewing) return false;
+  return true;
+}
+RRG.notifyDecide = rrgNotifyDecide;
+function rrgNotifyFire(evt){
+  if (!rrgNotifyDecide(evt)) return false;
+  try {
+    const n = new window.Notification(evt.title, { body: evt.body, tag: evt.tag, icon: "assets/logo-icon.png" });
+    n.onclick = function(){
+      try { window.focus(); } catch(e){}
+      rrgGo(evt.url);
+      try { n.close(); } catch(e){}
+    };
+    return true;
+  } catch(e){ return false; }
+}
+RRG.notifyFire = rrgNotifyFire;
+function rrgNotifySnippet(text){
+  const t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+  return t.length > 90 ? t.slice(0, 90) + "…" : t;
+}
+// The dmIndex baseline: the FIRST index snapshot after sign-in
+// records which conversations already exist; their first meta
+// snapshots baseline too (below), so nothing that predates
+// this session ever pops.
+function rrgNotifyObserveDmIndex(index){
+  if (!RRG.user) return;
+  if (notifySeen.uid !== RRG.user.uid) rrgNotifyReset();
+  if (notifySeen.dmBase) return;
+  const base = {};
+  Object.keys(index || {}).forEach(function(key){ base[key] = true; });
+  notifySeen.dmBase = base;
+}
+function rrgNotifyObserveDm(convKey, meta){
+  if (!RRG.user || !convKey || !meta) return;
+  if (notifySeen.uid !== RRG.user.uid) rrgNotifyReset();
+  rrgNotifyBeat();
+  const me = RRG.user.uid;
+  const lastTs = typeof meta.lastTs === "number" ? meta.lastTs : 0;
+  const seen = notifySeen.dmTs[convKey];
+  if (seen === undefined){
+    // First snapshot for this conversation in this session.
+    // A baseline conversation (or any conversation seen before
+    // the baseline landed) is recorded, never popped; a
+    // conversation that appeared AFTER the baseline is itself
+    // the arrival — fall through to the pop-up check.
+    if (!notifySeen.dmBase || notifySeen.dmBase[convKey]){
+      notifySeen.dmTs[convKey] = lastTs;
+      return;
+    }
+  }
+  const myUnread = meta.unread && typeof meta.unread[me] === "number" ? meta.unread[me] : 0;
+  if (lastTs > (seen || 0)){
+    // The ledger advances whether or not a pop-up fires (pref
+    // off, permission missing, already looking) — an arrival
+    // is considered exactly once.
+    notifySeen.dmTs[convKey] = lastTs;
+    if (myUnread > 0){
+      const otherUid = dmOtherUid(convKey, me);
+      const info = (RRG.friendInfo && RRG.friendInfo[otherUid]) || {};
+      rrgNotifyFire({
+        kind: "dm", tag: "dm:" + convKey,
+        title: info.name || "A friend",
+        body: rrgNotifySnippet(meta.lastText),
+        url: "messages.html#" + otherUid,
+        viewing: rrgNotifyViewingDm(otherUid)
+      });
+    }
+  }
+}
+RRG.notifyObserveDm = rrgNotifyObserveDm;
+function rrgNotifyObserveFriendRequests(){
+  if (!RRG.user) return;
+  if (notifySeen.uid !== RRG.user.uid) rrgNotifyReset();
+  rrgNotifyBeat();
+  const inMap = (RRG.friendRequests && RRG.friendRequests.in) || {};
+  if (!notifySeen.frBase){
+    notifySeen.frBase = true;
+    Object.keys(inMap).forEach(function(uid){ notifySeen.frTs[uid] = (inMap[uid] && inMap[uid].ts) || 0; });
+    return;
+  }
+  Object.keys(inMap).forEach(function(uid){
+    if (uid in notifySeen.frTs) return;
+    notifySeen.frTs[uid] = (inMap[uid] && inMap[uid].ts) || 0;
+    const entry = inMap[uid] || {};
+    const info = (RRG.friendReqInfo && RRG.friendReqInfo[uid]) || {};
+    const name = info.name || entry.name || "Someone";
+    rrgNotifyFire({
+      kind: "fr", tag: "fr:" + uid,
+      title: name,
+      body: "Sent you a friend request",
+      url: "home.html#friends",
+      viewing: rrgNotifyViewingRequests()
+    });
+  });
+  // A request that leaves (accepted, declined, withdrawn) is
+  // forgotten, so a later re-send counts as a new arrival.
+  Object.keys(notifySeen.frTs).forEach(function(uid){
+    if (!(uid in inMap)) delete notifySeen.frTs[uid];
+  });
+}
+function rrgNotifyObserveInvites(){
+  if (!RRG.user) return;
+  if (notifySeen.uid !== RRG.user.uid) rrgNotifyReset();
+  rrgNotifyBeat();
+  const map = RRG.invites || {};
+  if (!notifySeen.invBase){
+    notifySeen.invBase = true;
+    Object.keys(map).forEach(function(code){ notifySeen.invTs[code] = (map[code] && map[code].ts) || 0; });
+    return;
+  }
+  Object.keys(map).forEach(function(code){
+    if (code in notifySeen.invTs) return;
+    notifySeen.invTs[code] = (map[code] && map[code].ts) || 0;
+    const entry = map[code] || {};
+    const name = entry.from || "A friend";
+    const game = entry.game === "impostor" ? "Impostor" : "Showdown";
+    rrgNotifyFire({
+      kind: "inv", tag: "inv:" + code,
+      title: name,
+      body: "Invited you to a game of " + game,
+      url: "home.html#invitesPanel",
+      viewing: rrgNotifyViewingInvites()
+    });
+  });
+  // An invite that leaves (joined, room closed) is forgotten,
+  // so a fresh invite to a new room always counts as new.
+  Object.keys(notifySeen.invTs).forEach(function(code){
+    if (!(code in map)) delete notifySeen.invTs[code];
+  });
+}
 // ── Game invites (v2.19.0 — Paul, 19 Dec 2026: "Invite friend
 // to a game… a lobby is automatically created with that
 // friend") ──
@@ -1506,6 +1844,9 @@ function rrgDmSyncMetaListeners(index){
       RRG._dmMetas[key] = snapshot.val() || null;
       rrgDmRecount();
       rrgRenderDmBadge();
+      // v2.20.0: a genuinely new incoming message in this
+      // conversation may pop a device notification.
+      rrgNotifyObserveDm(key, RRG._dmMetas[key]);
       rrgEmit();
     };
     RRG._dmRefs[key] = { ref: ref, cb: cb };
@@ -1517,6 +1858,10 @@ function rrgDmSyncMetaListeners(index){
 function rrgDmAttachIndex(){
   if (!RRG.user || !RRG._db) return;
   rrgListen(RRG._db.ref("users/" + RRG.user.uid + "/dmIndex"), function(snapshot){
+    // v2.20.0: the first index snapshot after sign-in is the
+    // notification baseline — record it BEFORE the meta
+    // listeners attach, so pre-existing conversations baseline.
+    rrgNotifyObserveDmIndex(snapshot.val() || {});
     rrgDmSyncMetaListeners(snapshot.val() || {});
   });
 }
