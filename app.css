@@ -1359,3 +1359,31 @@ html[lang="ko"] body{ word-break:keep-all; }
 .invite-banner .ib-text{ margin-bottom:10px; }
 .invite-banner .ib-actions{ display:flex; gap:8px; }
 .invite-banner .ib-more{ display:inline-block; margin-top:10px; font-size:.88rem; font-weight:600; color:var(--accent); }
+
+/* ── v2.22.3: the Messages conversation menu ──
+   The conversation row rides in a .dm-row-wrap so it can
+   carry a sibling ⋯ button (a button cannot nest inside
+   the row's own <button>). The row's right padding grows
+   once, permanently, to reserve the button's space — the
+   time and the unread pill sit in their final places
+   whether the button is quiet or lit, so nothing about
+   the row ever moves (the owner's no-snapping rule). The ⋯ is
+   quiet at rest on desktop, full opacity on hover/focus,
+   and always fully visible on touch. The menu itself is
+   the Friends ⋯ menu's .row-menu, fixed-positioned by
+   messages.html from its row's rect (an overlay — it
+   never pushes layout), layered above page content and
+   under the modals. The press-and-hold that can open it
+   needs the iOS callout off on the row. */
+.dm-row-wrap{ position:relative; }
+.dm-row{ padding-right:52px; -webkit-touch-callout:none; }
+.dm-row-wrap:hover .dm-row:not(.on){ background:var(--inset-2); }
+.dm-kebab{ position:absolute; right:8px; top:50%; transform:translateY(-50%);
+  width:36px; height:36px; padding:0; border:none; border-radius:var(--radius-round);
+  background:none; color:var(--ink-light); font-size:1.05rem; line-height:1;
+  cursor:pointer; opacity:.45; }
+.dm-row-wrap:hover .dm-kebab, .dm-kebab:focus-visible{ opacity:1; }
+.dm-kebab:hover{ background:var(--inset-2); color:var(--ink); }
+@media (hover:none){ .dm-kebab{ opacity:1; } }
+.dm-menu{ position:fixed; right:auto; z-index:1200; }
+.dm-menu .confirm-box button{ display:inline-block; width:auto; }

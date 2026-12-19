@@ -663,8 +663,18 @@ function impPlayerName(room, pid){
 }
 function impAccountFields(){
   const id = (typeof RRG !== "undefined" && RRG && RRG.identity) ? RRG.identity() : null;
-  if (id && id.type === "account" && id.uid){
-    return { uid: id.uid, username: id.name || null, friendCode: id.friendCode || null, avatarId: id.avatarId || DEFAULT_AVATAR_ID, description: id.description || "" };
+  // v2.22.3 FIX — the dead identity contract (found by the
+  // v2.22.3 simulation): RRG.identity() has NEVER carried a
+  // `type` field or a uid — it returns { guest: boolean },
+  // and the account's uid lives on RRG.user (Showdown's
+  // mpAccountFields reads it exactly this way). The old
+  // 'account'-type-plus-uid branch could never
+  // match, so Impostor player records never carried
+  // uid/username/friendCode. Regression-pinned in
+  // check-v2223 ("the dead identity contract").
+  const uid = (typeof RRG !== "undefined" && RRG && RRG.user) ? RRG.user.uid : "";
+  if (id && !id.guest && uid){
+    return { uid: uid, username: id.name || null, friendCode: id.friendCode || null, avatarId: id.avatarId || DEFAULT_AVATAR_ID, description: id.description || "" };
   }
   if (id && id.avatarId) return { avatarId: id.avatarId, description: id.description || "" };
   return { avatarId: DEFAULT_AVATAR_ID, description: "" };
@@ -751,13 +761,21 @@ function impOnAccountChange(){
   const id = (typeof RRG !== "undefined" && RRG && RRG.identity) ? RRG.identity() : null;
   const line = $("impIdentityLine");
   const nameInput = $("impNameInput");
-  if (id && id.type === "account"){
+  // v2.22.3 FIX — the dead identity contract (see
+  // impAccountFields): identity() speaks { guest: boolean },
+  // never a `type` field, so neither branch here could EVER
+  // match — the identity line always fell through to the
+  // one-off wording and the name input never autofilled,
+  // which silently broke room creation (it reads the
+  // input) and with it the v2.19.0 invite-to-Impostor
+  // flow for anyone who had not typed their name by hand.
+  if (id && !id.guest){
     line.innerHTML = RRG.t("imp.playingAsSigned", { avatar: avatarHTML(id), name: escapeHTML(id.name || "") });
     if (nameInput && (!nameInput.value || nameInput.dataset.autofilled === "1")){
       nameInput.value = id.name || "";
       nameInput.dataset.autofilled = "1";
     }
-  } else if (id && id.type === "guest"){
+  } else if (id && id.guest){
     line.innerHTML = RRG.t("imp.playingAsGuestProfile", { avatar: avatarHTML(id), name: escapeHTML(id.name || "") });
     if (nameInput && (!nameInput.value || nameInput.dataset.autofilled === "1")){
       nameInput.value = id.name || "";
