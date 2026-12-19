@@ -1322,6 +1322,30 @@ RRG.toast = function(msg){
     RRG._toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3600);
   } catch(e){}
 };
+// ── Slider fill paint (v2.22.0) ──
+// The owned slider (app.css, UI clean-up phase 1) draws its
+// filled portion from the --p custom property. This paints --p
+// from a range input's own value — it READS the value, never
+// writes it, so no pref, handler or downstream behaviour
+// changes; it exists only so the hub's two range inputs
+// (Settings' volume, Showdown's hide-%) show their fill. Live
+// drags are covered by the delegated listeners below; a page
+// that sets a value in code calls RRG.paintRange afterwards.
+RRG.paintRange = function(el){
+  if (!el || !el.style) return;
+  const min = parseFloat(el.min) || 0, max = parseFloat(el.max) || 100, v = parseFloat(el.value);
+  const p = (isNaN(v) || max <= min) ? 0 : Math.min(100, Math.max(0, (v - min) / (max - min) * 100));
+  el.style.setProperty("--p", p + "%");
+};
+document.addEventListener("input", function(e){
+  if (e.target && e.target.matches && e.target.matches('input[type="range"]')) RRG.paintRange(e.target);
+});
+document.addEventListener("change", function(e){
+  if (e.target && e.target.matches && e.target.matches('input[type="range"]')) RRG.paintRange(e.target);
+});
+window.addEventListener("load", function(){
+  document.querySelectorAll('input[type="range"]').forEach(function(el){ RRG.paintRange(el); });
+});
 // ── Achievements visibility preference (v2.9.0) ──
 // showAchievements, default ON — the msgBadge pattern (device
 // mirror in localStorage tp_show_achievements; the account value

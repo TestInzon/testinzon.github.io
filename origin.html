@@ -146,6 +146,23 @@
      the hub's --pill-bg / --pill-shadow, values verbatim). */
   --pill-bg: rgba(255,255,255,.96);
   --pill-shadow: 0 2px 6px rgba(16,42,80,.07), 0 10px 28px rgba(16,42,80,.09);
+  /* v2.22.0 design-token scales (UI clean-up phase 1): the same
+     scale names as the hub's app.css. The radius and spacing
+     values are the Project's shared steps; the shadow steps are
+     Origin's own proven values (this page's shadows were
+     theme-invariant literals, so its steps are defined once
+     here and not redefined in dark), and every rule that
+     consumes them computed to the same value before — the few
+     exceptions are the deliberate normalisations listed in the
+     v2.22.0 CHANGELOG entry. The shell-mirrored rules further
+     down keep their verbatim values, as always. */
+  --radius-1: 6px; --radius-2: 10px; --radius-3: 12px; --radius-4: 16px; --radius-5: 20px;
+  --radius-pill: 999px; --radius-round: 50%;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  --shadow-1: 0 1px 2px rgba(16, 42, 80, 0.12);
+  --shadow-2: 0 2px 10px rgba(16, 42, 80, 0.14);
+  --shadow-3: 0 4px 16px rgba(16, 42, 80, 0.14), 0 1px 3px rgba(16, 42, 80, 0.08);
+  --ring-focus: 0 0 0 3px rgba(0,100,209,.18);
 }
 
 [data-theme="dark"] {
@@ -253,7 +270,7 @@ button { letter-spacing: .01em; }
   font-size: 0.8rem;
   color: var(--ink-light);
   font-style: italic;
-  padding: 0.55rem 1rem 0.1rem;
+  padding: 0.55rem var(--space-4) 0.1rem;
 }
 .kb-hint { display: none; }
 body.has-kb .kb-hint { display: inline; }
@@ -266,7 +283,7 @@ body.has-kb .kb-hint { display: inline; }
   justify-content: center;
   gap: 0.6rem;
   flex-wrap: wrap;
-  padding: 0.5rem 1rem 0.6rem;
+  padding: var(--space-2) var(--space-4) 0.6rem;
 }
 
 .control-group {
@@ -288,7 +305,7 @@ select, .ctrl-btn {
   font-size: 0.8rem;
   padding: 3px 8px;
   border: 1px solid var(--btn-border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--btn-bg);
   color: var(--btn-text);
   cursor: pointer;
@@ -307,6 +324,19 @@ select {
   color: var(--select-text);
   padding-right: 18px;
   transition: background 0.35s, color 0.35s, border-color 0.35s;
+  /* v2.22.0: the owned SELECT (UI clean-up phase 1) — the native
+     arrow is replaced by the Project's one chevron, the same
+     inline SVG the hub's selects carry, sized for this page's
+     compact pill controls. Declared after the background
+     shorthand above so the image survives it. */
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%235B6B7B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 5px center;
+}
+[data-theme="dark"] select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%238496A8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 @media (hover: hover) {
@@ -340,7 +370,7 @@ select {
   width: 100%;
   max-width: 680px;
   margin: 0 auto;
-  padding: 1.2rem 2rem 4rem;
+  padding: 1.2rem var(--space-6) 4rem;
   box-sizing: border-box;
 }
 
@@ -362,7 +392,7 @@ select {
   transform: translateY(-50%);
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 1px solid var(--rule);
   background: var(--arrow-bg);
   color: var(--ink-light);
@@ -386,7 +416,7 @@ select {
 
 .chapter-num-header {
   text-align: center;
-  padding: 1rem 0 0.8rem;
+  padding: var(--space-4) 0 0.8rem;
 }
 .chapter-num-header .ch-label {
   font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -407,8 +437,8 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0 0 1rem;
+  gap: var(--space-2);
+  padding: 0 0 var(--space-4);
   flex-wrap: wrap;
 }
 
@@ -431,7 +461,7 @@ select {
   font-size: 0.78rem;
   padding: 3px 14px;
   border: 1px solid var(--btn-border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--btn-bg);
   color: var(--btn-text);
   cursor: pointer;
@@ -456,10 +486,10 @@ select {
   font-weight: 400;
   font-style: italic;
   color: var(--ink-light);
-  margin: 1.5rem 0 0.4rem;
+  margin: var(--space-5) 0 0.4rem;
   line-height: 1.3;
 }
-.section-heading:first-of-type { margin-top: 0.5rem; }
+.section-heading:first-of-type { margin-top: var(--space-2); }
 
 /* Verse */
 .verse {
@@ -530,7 +560,7 @@ select {
   height: calc(13px * var(--read-scale));
   line-height: calc(13px * var(--read-scale));
   text-align: center;
-  border-radius: 7px;
+  border-radius: var(--radius-1);
   padding: 0 2px;
   pointer-events: none;
 }
@@ -563,7 +593,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   background: linear-gradient(180deg, #ffffff 0%, #EFF5FB 100%);
   color: #101418;
   border: 1px solid #BFD9F2;
-  border-radius: 14px;
+  border-radius: var(--radius-4);
   padding: 10px 28px 10px 14px;
   font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.85rem;
@@ -572,7 +602,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   width: max-content;
   max-width: 240px;
   white-space: normal;
-  box-shadow: 0 4px 16px rgba(16, 42, 80, 0.14), 0 1px 3px rgba(16, 42, 80, 0.08);
+  box-shadow: var(--shadow-3);
   z-index: 300;
   pointer-events: auto;
   opacity: 0;
@@ -615,7 +645,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   cursor: pointer;
   padding: 0;
   display: none;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
 }
 @media (hover: hover) {
   .tooltip-close:hover { color: #101418; background: rgba(191, 217, 242, 0.35); }
@@ -648,7 +678,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   z-index: 200;
   background: var(--bottom-bar-bg);
   border-top: 1px solid var(--bottom-bar-border);
-  padding: 0.6rem 1rem;
+  padding: 0.6rem var(--space-4);
   align-items: center;
   justify-content: space-between;
   transition: background 0.35s, border-color 0.35s, transform 0.3s ease;
@@ -704,11 +734,11 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
 .float-zoom {
   display: none;              /* desktop uses the controls-row buttons */
   flex-direction: column;
-  border-radius: 22px;
+  border-radius: var(--radius-5);
   overflow: hidden;
   border: 1px solid var(--btn-border);
   background: var(--panel-bg);
-  box-shadow: 0 2px 10px rgba(16, 42, 80, 0.14);
+  box-shadow: var(--shadow-2);
 }
 .float-zbtn {
   width: 42px;   /* +1px border each side on .float-zoom = 44px outer, matching the circle */
@@ -730,7 +760,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
 .float-randomise {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -740,7 +770,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   border: 1px solid var(--btn-border);
   background: var(--panel-bg);
   color: var(--btn-text);
-  box-shadow: 0 2px 10px rgba(16, 42, 80, 0.14);
+  box-shadow: var(--shadow-2);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   opacity: 0;
@@ -782,7 +812,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   padding: 0;
   line-height: 1;
 }
@@ -839,8 +869,8 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   background: linear-gradient(180deg, #ffffff 0%, #EFF5FB 100%);
   color: #101418;
   border: 1px solid #BFD9F2;
-  border-radius: 14px;
-  box-shadow: 0 4px 16px rgba(16, 42, 80, 0.14), 0 1px 3px rgba(16, 42, 80, 0.08);
+  border-radius: var(--radius-4);
+  box-shadow: var(--shadow-3);
   font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.96);
@@ -865,8 +895,8 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   background: #FFFFFF;
   color: #101418;
   border: 1px solid #0064D1;
-  border-radius: 999px;
-  box-shadow: 0 2px 6px rgba(16,42,80,.07), 0 10px 28px rgba(16,42,80,.09);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--pill-shadow);
   padding: 10px 18px;
   font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-weight: 600;
@@ -887,7 +917,7 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
   text-transform: uppercase;
   color: #0064D1;
   text-align: center;
-  padding-bottom: 0.75rem;
+  padding-bottom: var(--space-3);
   margin-bottom: 0.85rem;
   border-bottom: 1px solid rgba(191, 217, 242, 0.7);
 }
@@ -902,8 +932,7 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
   color: #101418;
 }
 .kb-toast-row + .kb-toast-row { margin-top: 0.55rem; }
-.kbd-pair { display: inline-flex; gap: 0.25rem; flex: 0 0 auto; }
-.kbd-map { font-style: normal; font-weight: 700; color: #0064D1; }
+.kbd-pair { display: inline-flex; gap: var(--space-1); flex: 0 0 auto; }
 
 /* Fixed square caps so every key reads identically whatever the glyph */
 .kb-toast kbd {
@@ -920,8 +949,8 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
   color: #0064D1;
   background: linear-gradient(180deg, #ffffff 0%, #EAF1F8 100%);
   border: 1px solid #BFD9F2;
-  border-radius: 7px;
-  box-shadow: 0 1px 2px rgba(16, 42, 80, 0.12);
+  border-radius: var(--radius-1);
+  box-shadow: var(--shadow-1);
 }
 .kb-toast kbd svg { width: 15px; height: 15px; display: block; fill: currentColor; }
 .kbd-pair kbd svg { width: 13px; height: 13px; }
@@ -939,7 +968,7 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
   width: 22px;
   height: 22px;
   font-size: 0.72rem;
-  border-radius: 5px;
+  border-radius: var(--radius-1);
   vertical-align: middle;
   margin: 0 0.15rem;
 }
@@ -953,7 +982,7 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
   color: #0064D1;
   background: linear-gradient(180deg, #ffffff 0%, #EAF1F8 100%);
   border: 1px solid #BFD9F2;
-  border-radius: 10px;
+  border-radius: var(--radius-2);
   cursor: pointer;
   transition: background 0.15s;
 }
@@ -986,7 +1015,7 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
    and fade to nothing at the rim, following the pill outline. */
 .rs-layer {
   position: absolute;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   pointer-events: none;
 }
 .rs-l1 { inset: 0px; -webkit-backdrop-filter: blur(0.6px); backdrop-filter: blur(0.6px); }
@@ -1010,17 +1039,17 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
   bottom: 72px;
   z-index: 250;
   flex-direction: row;
-  border-radius: 21px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--btn-border);
   background: var(--panel-bg);
-  box-shadow: 0 2px 10px rgba(16, 42, 80, 0.14);
+  box-shadow: var(--shadow-2);
   transition: bottom 0.3s ease;
 }
 .reveal-pad.bb-away { bottom: 20px; }
 .reveal-btn {
   width: 40px;
   height: 42px;
-  border-radius: 21px 0 0 21px;
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1033,7 +1062,7 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
 }
 .reveal-btn + .reveal-btn {
   border-left: 1px solid var(--rule);
-  border-radius: 0 21px 21px 0;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
 }
 /* Invisible margin so a slightly-off tap still counts as the button.
    Only ever outward: overlapping margins would steal taps from the
@@ -1065,7 +1094,7 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
   background: var(--panel-bg);
   border: 1px solid var(--rule);
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   opacity: 0;
   transition: opacity 0.3s, bottom 0.3s ease;
   pointer-events: none;
@@ -1083,7 +1112,7 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
   background: var(--panel-bg);
   border: 1px solid var(--rule);
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   opacity: 0;
   transition: opacity 0.3s;
   pointer-events: none;
@@ -1108,7 +1137,7 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
   background: var(--panel-bg);
   border: 1px solid var(--rule);
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   opacity: 0;
   transition: opacity 0.3s;
   pointer-events: none;
@@ -1129,12 +1158,12 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
    by its ~54px and the chapter bar sits at bottom: 0. */
 @media (max-width: 1024px) {
   .kb-hints-line { font-size: 0.7rem; }
-  .global-controls { gap: 0.45rem 0.5rem; padding: 0.4rem 0.6rem 0.5rem; }
+  .global-controls { gap: 0.45rem var(--space-2); padding: 0.4rem 0.6rem var(--space-2); }
   .control-label { display: none; }
   .wc-label-full { display: none; }
   .wc-label-short { display: inline; }
   select, .ctrl-btn { font-size: 0.72rem; padding: 3px 8px; }
-  .chapter-panel { padding: 1.2rem 1rem 5rem; }
+  .chapter-panel { padding: 1.2rem var(--space-4) 5rem; }
   .side-arrow { display: none; }
   .bottom-bar { display: flex; bottom: 0; }
   .verse { font-size: calc(1rem * var(--read-scale)); line-height: 1.9; }
@@ -1665,7 +1694,26 @@ html.sb-resyncing .sidebar { transition: none !important; }
    (An earlier draft of this build tried 12px; reverted when the
    hub's values landed.) */
 .switch-row { display: flex; align-items: center; gap: 9px; font-size: .97rem; cursor: pointer; }
-.switch-row input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--gold); cursor: pointer; }
+/* v2.22.0: the owned SWITCH, mirrored from app.css (the hub's
+   .switch-row input rule) — the real checkbox visually
+   replaced by the pill track + sliding thumb, values identical
+   to the hub's (this page's accent variable is --gold, its
+   border-strong tone is the literal the dark shell overrides
+   below already use). */
+.switch-row input[type="checkbox"] { -webkit-appearance: none; appearance: none; flex: none; margin: 0;
+  width: 40px; height: 22px; border-radius: var(--radius-pill);
+  background: #C9D6E4; position: relative; cursor: pointer;
+  transition: background .18s ease; }
+.switch-row input[type="checkbox"]::after { content: ""; position: absolute; top: 2px; left: 2px;
+  width: 18px; height: 18px; border-radius: var(--radius-round); background: #fff;
+  box-shadow: var(--shadow-1); transition: transform .18s ease; }
+.switch-row input[type="checkbox"]:checked { background: var(--gold); }
+.switch-row input[type="checkbox"]:checked::after { transform: translateX(18px); }
+.switch-row input[type="checkbox"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+[data-theme="dark"] .switch-row input[type="checkbox"] { background: #354B63; }
+[data-theme="dark"] .switch-row input[type="checkbox"]:checked { background: var(--gold); }
+@media (prefers-reduced-motion: reduce) {
+  .switch-row input[type="checkbox"], .switch-row input[type="checkbox"]::after { transition: none; } }
 .pp-switch { display: flex; padding: 4px 0; font-size: .95rem; }
 .note { font-size: .92rem; color: var(--ink-light); margin-top: 8px; }
 
@@ -1697,7 +1745,7 @@ button, a { touch-action: manipulation; }
 button:focus-visible, a:focus-visible {
   outline: 2px solid var(--gold); outline-offset: -2px;
 }
-select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(0,100,209,.18); }
+select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-focus); }
 
 /* ── 13 PAGES PROJECT BACKGROUND (v2.7.6; wave motion + scroll stability
    v2.7.7) — animated halftone dot wave ──
