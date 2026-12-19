@@ -942,15 +942,30 @@ RRG.achievementsVisibleFor = achievementsVisibleFor;
 // exactly TWO rows behind a "Show more" button — the button is
 // revealed by RRG.enhanceAchievements only when the group
 // actually overflows two rows at the current width.
+// v2.18.1 (Paul, 19 Dec 2026): most recent at the top — within
+// each program group, EARNED tiles come first, newest unlock
+// first; the ones still to earn keep their registry order
+// underneath. Ties (and dateless records) fall back to
+// registry order, so the layout is stable.
 function achievementsHTML(earned){
   const got = earned || {};
   let html = '<div class="ach-section"><div class="ach-title">🏅 Achievements</div>';
   ["showdown", "origin"].forEach(function(program){
     const defs = ACHIEVEMENT_DEFS.filter(function(d){ return d.program === program; });
+    const ordered = defs.map(function(def, i){ return { def: def, i: i }; }).sort(function(a, b){
+      const ra = got[a.def.id], rb = got[b.def.id];
+      if (!!ra !== !!rb) return ra ? -1 : 1;
+      if (ra && rb){
+        const ta = typeof ra.ts === "number" && ra.ts > 0 ? ra.ts : 0;
+        const tb = typeof rb.ts === "number" && rb.ts > 0 ? rb.ts : 0;
+        if (ta !== tb) return tb - ta;
+      }
+      return a.i - b.i;
+    }).map(function(x){ return x.def; });
     const programLabel = program === "showdown" ? "🎮 Showdown" : "📖 Origin";
     html += '<div class="ach-group">' + programLabel + "</div>";
     html += '<div class="ach-collapsible"><div class="ach-clip"><div class="ach-grid">';
-    defs.forEach(function(def){
+    ordered.forEach(function(def){
       const rec = got[def.id];
       const label = escapeHTML(def.name) + (def.detail ? ' <span class="ach-detail">' + escapeHTML(def.detail) + "</span>" : "");
       if (rec){
