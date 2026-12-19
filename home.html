@@ -188,7 +188,7 @@
   </div>
 
   <div class="panel hidden" id="invitesPanel">
-    <h2>🎮 Showdown invites</h2>
+    <h2>🎮 Game invites</h2>
     <div id="invitesList"></div>
     <p class="note" id="invitesStatus"></p>
   </div>
@@ -252,7 +252,7 @@
 // view + Edit profile), counters, stats, the friends list built to the
 // research patterns, and the project's parts as big cards. Anyone with no
 // identity yet is sent back to the sign-in page to make one.
-const home = { routed: false, editing: false, carousel: null, menuUid: "", confirmUid: "", viewingUid: "", bootMode: false };
+const home = { routed: false, editing: false, carousel: null, menuUid: "", confirmUid: "", viewingUid: "", inviteUid: "", bootMode: false };
 function setProfileStatus(msg){ $("profileStatus").textContent = msg || ""; }
 function setFriendsStatus(msg){ $("friendsStatus").textContent = msg || ""; }
 function guardRoute(){
@@ -346,15 +346,45 @@ function friendRowHTML(fuid){
     '<div class="friend-main"><b>' + escapeHTML(name) + "</b>" +
     '<span class="desc-line">' + escapeHTML(info.description || "No description yet") + "</span></div>" +
     '<button type="button" class="kebab" data-menu="' + fuid + '" aria-label="Friend options">⋯</button>';
-  if (home.menuUid === fuid){
+  if (home.menuUid === fuid && home.inviteUid === fuid){
+    // v2.19.0: the game chooser — the 🎮 Invite item below
+    // swaps the menu's contents for the two lobby games.
+    // (Origin is solo reading; there is no lobby to invite
+    // anyone into, so it is never offered.) Picking one
+    // starts the invite (see startGameInvite); ← Back and
+    // the menu's own outside-click close both leave it.
+    html += '<div class="row-menu"><button type="button" data-invite-pick="showdown" data-invite-friend="' + fuid + '">🎮 Showdown</button>' +
+      '<button type="button" data-invite-pick="impostor" data-invite-friend="' + fuid + '">🎭 Impostor</button>' +
+      '<button type="button" data-invite-back="1">← Back</button></div>';
+  } else if (home.menuUid === fuid){
     // v2.18.2: 💬 Send message leads the menu (the owner's request) —
     // the friendly action first, the destructive one last. It
     // rides the v2.4.0 DM deep link, messages.html#<friendUid>.
+    // v2.19.0: 🎮 Invite to a game sits directly under it.
     html += '<div class="row-menu"><button type="button" data-send-message="' + fuid + '">💬 Send message</button>' +
+      '<button type="button" data-invite-game="' + fuid + '">🎮 Invite to a game</button>' +
       '<button type="button" data-view-profile="' + fuid + '">👤 View profile</button>' +
       '<button type="button" data-remove="' + fuid + '">🗑️ Remove friend</button></div>';
   }
   return html + "</div>";
+}
+// ── Invite a friend to a game (v2.19.0) ──
+// The intent route: room creation lives on the game pages,
+// not here, so the tap plants a one-shot intent in
+// sessionStorage (per-tab, like the v2.2.0 join hand-off) and
+// navigates; the game page consumes it on arrival, creates
+// the room with this player as host, writes the invite
+// through RRG.writeGameInvite and lands the host in the
+// lobby. The friend's homepage card does the rest.
+function startGameInvite(fuid, game){
+  if (!RRG.user || !RRG.friends[fuid]) return;
+  try {
+    window.sessionStorage.setItem("rrgCreateInvite", JSON.stringify({ game: game, friendUid: fuid, ts: Date.now() }));
+  } catch(e){}
+  home.menuUid = "";
+  home.inviteUid = "";
+  if (home.viewingUid === fuid) home.viewingUid = "";
+  rrgGo(game === "impostor" ? "impostor.html" : "showdown.html");
 }
 // ── Friend requests (v2.14.0) ──
 // Two sections above the friends groups, each rendered ONLY when
@@ -493,14 +523,27 @@ function friendProfileHTML(fuid){
   // allows them to be seen (showAchievements, default on); when
   // the switch is off the section is absent entirely.
   const achHTML = RRG.achievementsVisibleFor(info) ? RRG.achievementsHTML(info.achievements) : "";
+  // v2.19.0: the modal carries 🎮 Invite to a game beside
+  // 💬 Send message; tapping it swaps the two actions for
+  // the game chooser (the same two lobby games as the ⋯
+  // menu's chooser — Origin is solo, never offered). The
+  // mode rides home.inviteUid, the menu chooser's state;
+  // the two surfaces are never open at once.
+  const choosing = (typeof home !== "undefined" && home.inviteUid === fuid);
+  const actions = choosing
+    ? '<p class="note fp-choose-note">Invite ' + escapeHTML(info.name || "Player") + ' to a game — a lobby opens with you as host, and the invite lands on their homepage.</p>' +
+      '<button type="button" class="tc-play fp-send" data-fp-invite-pick="showdown" data-fp-invite-friend="' + fuid + '">🎮 Showdown</button>' +
+      '<button type="button" class="tc-play fp-invite" data-fp-invite-pick="impostor" data-fp-invite-friend="' + fuid + '">🎭 Impostor</button>' +
+      '<button type="button" class="small fp-back" data-fp-invite-back="1">← Back</button>'
+    : '<button type="button" class="tc-play fp-send" data-fp-message="' + fuid + '">💬 Send message</button>' +
+      // v2.18.4: 💬 Send message inside the card (the v2.18.2
+      // route — the v2.4.0 DM deep link). You're looking at the
+      // person; this is the moment you're most likely to want it.
+      '<button type="button" class="tc-play fp-invite" data-fp-invite="' + fuid + '">🎮 Invite to a game</button>';
   return profilePreviewHTML(
     { name: info.name || "Player", avatarId: info.avatarId, description: info.description || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
     { trackers: info.trackers, online: online }
-  ) + achHTML +
-  // v2.18.4: 💬 Send message inside the card (the v2.18.2
-  // route — the v2.4.0 DM deep link). You're looking at the
-  // person; this is the moment you're most likely to want it.
-  '<button type="button" class="tc-play fp-send" data-fp-message="' + fuid + '">💬 Send message</button>';
+  ) + achHTML + actions;
 }
 function renderFriendProfile(){
   const modal = $("friendProfileModal");
@@ -536,6 +579,7 @@ function closeFriendProfile(){
   if (!modal || modal.hidden) return;
   const uid = home.viewingUid;
   home.viewingUid = "";
+  home.inviteUid = "";
   fpHtml = "";
   modal.classList.remove("show");
   if (fpTimer) clearTimeout(fpTimer);
@@ -563,7 +607,27 @@ function wireFriendProfileModal(){
   // (rrgGo replaces the page, so the close's fade and focus
   // return simply never land — the navigation supersedes them.)
   $("friendProfileModal").addEventListener("click", function(ev){
-    const b = ev.target && ev.target.closest ? ev.target.closest("[data-fp-message]") : null;
+    if (!ev.target || !ev.target.closest) return;
+    // v2.19.0: the invite chooser — 🎮 Invite swaps the
+    // actions, ← Back restores them, a game pick starts the
+    // invite (the modal closes behind the navigation).
+    const pick = ev.target.closest("[data-fp-invite-pick]");
+    if (pick){
+      startGameInvite(pick.getAttribute("data-fp-invite-friend"), pick.getAttribute("data-fp-invite-pick"));
+      return;
+    }
+    if (ev.target.closest("[data-fp-invite-back]")){
+      home.inviteUid = "";
+      renderFriendProfile();
+      return;
+    }
+    const inv = ev.target.closest("[data-fp-invite]");
+    if (inv){
+      home.inviteUid = inv.getAttribute("data-fp-invite");
+      renderFriendProfile();
+      return;
+    }
+    const b = ev.target.closest("[data-fp-message]");
     if (!b) return;
     const uid = b.getAttribute("data-fp-message");
     closeFriendProfile();
@@ -605,13 +669,18 @@ function revealHome(){
   void main.offsetWidth;
   main.classList.add("shown");
 }
-// ── Showdown invites (v2.2.0, item 7) ──
-// Friends invite each other from the Showdown lobby; the invite lands
-// here as a card. Join clears the invite and hands the room code to
-// the game page (sessionStorage), which joins the room on arrival.
-// Dismiss just clears it. A stale invite (room already closed) is
-// cleaned up by the game page's "room not found" path, which sends
-// the player back here.
+// ── Game invites (v2.2.0, item 7; v2.19.0 for both games) ──
+// Friends invite each other from the Showdown lobby or, since
+// v2.19.0, straight from the friends list (which creates the
+// lobby first); the invite lands here as a card. The record's
+// game field says which game the room belongs to — a record
+// without one is a Showdown invite, as every pre-v2.19.0
+// record is. Join clears the invite and hands the room code
+// to that game's page (sessionStorage), which joins the room
+// on arrival. Dismiss just clears it. A stale invite (room
+// already closed) is cleaned up by the game page's own
+// "room not found / has closed" path, which says so plainly
+// and leaves the player on a working page.
 function renderInvites(){
   const codes = Object.keys(RRG.invites || {});
   const panel = $("invitesPanel");
@@ -619,8 +688,9 @@ function renderInvites(){
   if (!RRG.user || !codes.length){ $("invitesList").innerHTML = ""; return; }
   $("invitesList").innerHTML = codes.map(function(code){
     const inv = RRG.invites[code] || {};
-    return '<div class="invite-card"><div class="invite-main">🎮 <b>' + escapeHTML(inv.from || "A friend") +
-      '</b> invited you to a 13 Pages Showdown room<br><span class="note">Room code: <span class="friend-code">' +
+    const isImp = inv.game === "impostor";
+    return '<div class="invite-card"><div class="invite-main">' + (isImp ? "🎭" : "🎮") + ' <b>' + escapeHTML(inv.from || "A friend") +
+      '</b> invited you to a 13 Pages ' + (isImp ? "Impostor" : "Showdown") + ' room<br><span class="note">Room code: <span class="friend-code">' +
       escapeHTML(code) + '</span></span></div>' +
       '<button type="button" class="primary" data-join-invite="' + escapeHTML(code) + '">Join</button>' +
       '<button type="button" data-dismiss-invite="' + escapeHTML(code) + '">Dismiss</button></div>';
@@ -632,11 +702,12 @@ $("invitesPanel").addEventListener("click", function(ev){
   const joinBtn = target.closest("[data-join-invite]");
   if (joinBtn){
     const code = joinBtn.getAttribute("data-join-invite");
+    const inv = (RRG.invites || {})[code] || {};
     if (RRG.user && RRG.db()){
       try { RRG.db().ref("users/" + RRG.user.uid + "/invites/" + code).remove(); } catch(e){}
     }
     try { window.sessionStorage.setItem("rrgJoinInvite", code); } catch(e){}
-    rrgGo("showdown.html");
+    rrgGo(inv.game === "impostor" ? "impostor.html" : "showdown.html");
     return;
   }
   const dismissBtn = target.closest("[data-dismiss-invite]");
@@ -966,9 +1037,31 @@ $("friendsPanel").addEventListener("click", function(ev){
     renderFriends();
     return;
   }
+  // v2.19.0: 🎮 Invite to a game swaps the menu for the game
+  // chooser; ← Back restores it; a pick starts the invite.
+  const inviteBtn = target.closest("[data-invite-game]");
+  if (inviteBtn){
+    home.inviteUid = inviteBtn.getAttribute("data-invite-game");
+    renderFriends();
+    return;
+  }
+  const inviteBack = target.closest("[data-invite-back]");
+  if (inviteBack){
+    home.inviteUid = "";
+    renderFriends();
+    return;
+  }
+  const invitePick = target.closest("[data-invite-pick]");
+  if (invitePick){
+    startGameInvite(invitePick.getAttribute("data-invite-friend"), invitePick.getAttribute("data-invite-pick"));
+    return;
+  }
   const kebab = target.closest("[data-menu]");
   if (kebab){
     const fuid = kebab.getAttribute("data-menu");
+    // A fresh menu always opens on its main contents, never
+    // on a chooser left over from an earlier tap.
+    home.inviteUid = "";
     home.menuUid = home.menuUid === fuid ? "" : fuid;
     renderFriends();
     return;

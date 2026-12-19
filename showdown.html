@@ -705,6 +705,8 @@ async function mpExpireLobby(){
     if (result && result.committed && result.snapshot) closed = result.snapshot.val();
   } catch(e){}
   if (closed && closed.status === "closed"){
+    // v2.19.0: an expired lobby's invites die with it.
+    if (RRG.user) RRG.clearGameInvitesForRoom(mpState.roomCode);
     // Give every client a moment to receive the closed status (and
     // its reason) before the room node disappears for good.
     setTimeout(function(){ ref.remove().catch(function(){}); }, 5000);
@@ -1324,6 +1326,10 @@ async function mpLeaveRoom(){
         await ref.child("players/" + myId).remove();
       } else {
         await ref.remove();
+        // v2.19.0: the room is gone, so its invites die with
+        // it (a handover above keeps the room — and its
+        // invites — alive under the new host).
+        if (RRG.user) RRG.clearGameInvitesForRoom(mpState.roomCode);
       }
     } else {
       await ref.child("players/" + myId).remove();
@@ -2181,6 +2187,33 @@ let mpRestoreTried = false;
 async function mpRestoreSession(){
   if (mpRestoreTried || mpState.active || !mpState.enabled) return;
   mpRestoreTried = true;
+  // v2.19.0: a friends-list "Invite to a game" intent outranks
+  // everything else on this page — it is the freshest deliberate
+  // action the player took. Create the room (the setup panel's
+  // current passage/mode choices, changeable in the lobby as
+  // always), then write the invite and land the host inside.
+  let createIntent = null;
+  try {
+    const raw = window.sessionStorage.getItem("rrgCreateInvite");
+    if (raw){
+      const parsed = JSON.parse(raw);
+      // Only this game's intent is consumed (and removed);
+      // anything else is left exactly as it was found.
+      if (parsed && parsed.game === "showdown"){ window.sessionStorage.removeItem("rrgCreateInvite"); createIntent = parsed; }
+    }
+  } catch(e){}
+  if (createIntent && createIntent.game === "showdown" && createIntent.friendUid){
+    await mpCreateRoom();
+    if (mpState.active && mpState.roomCode){
+      const sent = RRG.user
+        ? await RRG.writeGameInvite(createIntent.friendUid, "showdown", mpState.roomCode)
+        : false;
+      mpSetGameStatus(sent
+        ? "Room created — your friend has been invited 🎉 They'll see it on their homepage."
+        : "Room created 🎉 The invite couldn't be sent just then — share the room code instead: " + mpState.roomCode);
+    }
+    return;
+  }
   // An accepted homepage invite (item 7) outranks a stale session.
   let inviteCode = "";
   try { inviteCode = window.sessionStorage.getItem("rrgJoinInvite") || ""; window.sessionStorage.removeItem("rrgJoinInvite"); } catch(e){}
@@ -2261,12 +2294,12 @@ async function sendInvites(){
   const targets = [];
   boxes.forEach(function(b){ targets.push(b.getAttribute("data-invite-friend")); });
   if (!targets.length){ $("inviteFriendsNote").textContent = "Tick at least one friend to invite."; return; }
-  const me = RRG.identity();
-  const myName = (me && me.name) || mpState.playerName || "A friend";
+  // v2.19.0: every invite now goes through the one writer in
+  // app-common.js — it stamps the game field and keeps the
+  // one-live-invite-per-(friend, game) ledger, so a re-invite
+  // replaces the old record instead of stacking.
   const writes = targets.map(function(fuid){
-    return mpState.db.ref("users/" + fuid + "/invites/" + mpState.roomCode).set({
-      from: myName, fromUid: RRG.user.uid, code: mpState.roomCode, ts: Date.now()
-    }).catch(function(){});
+    return RRG.writeGameInvite(fuid, "showdown", mpState.roomCode);
   });
   await Promise.all(writes);
   $("inviteFriendsNote").textContent = "📨 Invites sent to " + targets.length + (targets.length === 1 ? " friend" : " friends") + " — they'll see it on their homepage.";
