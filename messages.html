@@ -287,7 +287,9 @@ function renderDm(){
   app.classList.remove("hidden");
   renderDmList();
   if (dmPage.openUid) renderThreadHead();
-  // Deep link: messages.html#<friendUid> opens that thread once.
+  // Deep link: messages.html#<friendUid> opens that thread once
+  // at load; the hashchange listener below covers a link that
+  // lands while this page is already open (v2.18.2).
   if (!dmPage.hashOpened){
     dmPage.hashOpened = true;
     const h = (window.location.hash || "").replace(/^#/, "");
@@ -317,6 +319,17 @@ document.addEventListener("click", function(ev){
   const row = t.closest("[data-dm-open]");
   if (row){ openThread(row.getAttribute("data-dm-open")); return; }
   if (t.closest("#dmBackBtn")){ $("dmLayout").classList.remove("show-thread"); }
+});
+// v2.18.2: already ON this page when a deep link lands (a
+// 💬 Send message tap that arrives on a prerendered copy, a
+// history hop) — the hash changes under us, so switch the open
+// conversation with the same friend-or-existing-thread check
+// the load-time latch makes.
+window.addEventListener("hashchange", function(){
+  if (!RRG.user || !RRG.db()) return;
+  const h = (window.location.hash || "").replace(/^#/, "");
+  if (h && h !== dmPage.openUid &&
+      (RRG.friends[h] || RRG._dmMetas[RRG.dmConvKey(RRG.user.uid, h)])) openThread(h);
 });
 renderShell();
 initAnalytics();
