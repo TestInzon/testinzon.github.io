@@ -1352,6 +1352,7 @@ function rrgRenderDmBadge(){
   // v2.5.7: the badge also hides while Paul's showMsgBadge setting
   // is off — the count itself keeps updating underneath either way.
   badge.hidden = !msgBadgePref() || total <= 0;
+  rrgRenderDoorBadge();
 }
 // v2.14.0: the Friends item's incoming-request badge — the same
 // pill, the same in-place update pattern as the Messages badge
@@ -1367,8 +1368,47 @@ function rrgRenderFriendBadge(){
   const total = rrgFriendRequestCount();
   badge.textContent = total > 99 ? "99+" : String(total);
   badge.hidden = total <= 0;
+  rrgRenderDoorBadge();
 }
 RRG.friendRequestCount = rrgFriendRequestCount;
+// v2.18.3: the DOOR badge (Paul, 19 Dec 2026: a waiting count
+// must show on the persistent UI, "not just when unfolding the
+// hamburger menu" — and for a friend request too, "not just
+// message"). span.tb-badge#sbDoorBadge rides the menu button
+// itself — the one shell control visible on every page without
+// opening anything — and shows the COMBINED count: unread DMs +
+// incoming friend requests. It is a MIRROR, never a second
+// counter: the sum is computed here from the same state the two
+// sidebar badges render from (RRG.dmUnreadTotal, fed by the
+// dmIndex/meta listeners; rrgFriendRequestCount(), fed by the
+// friendRequests listener), and it re-renders from inside those
+// badges' own renderers above, so it can never drift from them.
+// Guests have no account, no DMs and no requests: always zero,
+// never a badge. The Messages component obeys showMsgBadge
+// exactly as the sidebar Messages badge does — a player who
+// turned message badges off wants no message count anywhere —
+// while friend requests have no pref, so they always count.
+// (The sidebar badges' own behaviour is untouched.) The badge
+// itself is aria-hidden duplication; the count reaches assistive
+// tech through the button's label instead (rrgDoorBadgeLabel).
+function rrgDoorBadgeCount(){
+  if (!RRG.user) return 0;
+  return (msgBadgePref() ? (RRG.dmUnreadTotal || 0) : 0) + rrgFriendRequestCount();
+}
+function rrgDoorBadgeLabel(total){
+  return "Show or hide the sidebar" + (total > 0 ? " — " + total + " waiting" : "");
+}
+function rrgRenderDoorBadge(){
+  const total = rrgDoorBadgeCount();
+  const badge = $("sbDoorBadge");
+  if (badge){
+    badge.textContent = total > 99 ? "99+" : String(total);
+    badge.hidden = total <= 0;
+  }
+  const btn = $("sbToggleBtn");
+  if (btn) btn.setAttribute("aria-label", rrgDoorBadgeLabel(total));
+}
+RRG.doorBadgeCount = rrgDoorBadgeCount;
 function rrgDmSyncMetaListeners(index){
   const db = RRG._db;
   if (!db || !RRG.user) return;
@@ -2953,6 +2993,11 @@ function renderShell(){
   const bar = $("topbar");
   if (bar){
     bar.className = "topbar";
+    // v2.18.3: the door badge's first paint comes from the live
+    // counters, exactly like the sidebar badges below — the pill
+    // is written into the button here and kept live in place by
+    // rrgRenderDoorBadge from the two badge listeners.
+    const doorTotal = rrgDoorBadgeCount();
     bar.innerHTML =
       // v2.5.0: the menu button + mark travel inside ONE floating pill
       // (.tb-pill-left) — the bar itself is transparent now and the
@@ -2964,7 +3009,12 @@ function renderShell(){
       // to the true state (the drawer's open class at ≤899px, the
       // remembered sidebar state on desktop), not a hard-coded
       // placeholder that a later sync has to correct.
-      '<button type="button" class="tb-menu" id="sbToggleBtn" aria-label="Show or hide the sidebar" aria-controls="projSidebar" aria-expanded="' + (rrgMenuOpenNow() ? "true" : "false") + '">☰</button>' +
+      '<button type="button" class="tb-menu" id="sbToggleBtn" aria-label="' + rrgDoorBadgeLabel(doorTotal) + '" aria-controls="projSidebar" aria-expanded="' + (rrgMenuOpenNow() ? "true" : "false") + '">☰' +
+      // v2.18.3: the door badge — the combined waiting count on
+      // the button itself (see rrgDoorBadgeCount). aria-hidden:
+      // the button's label carries the count for assistive tech.
+      '<span class="tb-badge" id="sbDoorBadge" aria-hidden="true"' + (doorTotal > 0 ? "" : " hidden") + ">" +
+      (doorTotal > 99 ? "99+" : String(doorTotal)) + "</span></button>" +
       '<a class="tb-mark" href="home.html"><img class="tb-logo" src="assets/logo-icon.png" alt="">' +
       '<span class="tb-word">13 Pages <b>Project</b></span></a>' +
       '</span>' +

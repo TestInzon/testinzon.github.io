@@ -586,7 +586,7 @@ input[type="text"].confirm-input{ letter-spacing:.1em; text-transform:uppercase;
    repaint a shell part again. The global rule's :hover still
    applies on top, as before. */
 .tb-menu{ flex:none; width:40px; height:40px; padding:0; border-radius:50%; font-size:1.05rem;
-  display:flex; align-items:center; justify-content:center;
+  display:flex; align-items:center; justify-content:center; position:relative;
   background:var(--field-bg); border:1px solid var(--border-strong); }
 /* v2.5.5: padding-left 4px → 12px so the mark's :hover highlight (its
    background, clipped to the 999px radius) fully contains the logo.
@@ -886,6 +886,23 @@ html.rrg-booted #homeMain.hidden{ display:block !important; }
   border-radius:999px; background:var(--red); color:#fff; font-size:.76rem; font-weight:700;
   display:inline-flex; align-items:center; justify-content:center; line-height:1; }
 .sb-badge[hidden]{ display:none; }
+/* v2.18.3: the DOOR badge — Paul (19 Dec 2026): a waiting count
+   must show on the persistent UI, "not just when unfolding the
+   hamburger menu". The .sb-badge pill's values verbatim,
+   re-anchored onto the menu button itself: absolutely positioned
+   straddling the button's TOP-LEFT corner (the top-right corner
+   belongs to the mark that sits beside the button inside the
+   pill), on the now position:relative .tb-menu. It is the COMBINED
+   count — unread messages + incoming friend requests — mirrored
+   from the same state that drives the two in-menu badges (see
+   rrgDoorBadgeCount in app-common.js). Absolute + pointer-events
+   none: it never moves the button, the pill or anything else,
+   never takes a click from the button, and [hidden] hides it at
+   zero exactly as on .sb-badge. Mirrored in origin.html. */
+.tb-badge{ position:absolute; top:-6px; left:-6px; min-width:22px; height:22px; padding:0 6px;
+  border-radius:999px; background:var(--red); color:#fff; font-size:.76rem; font-weight:700;
+  display:inline-flex; align-items:center; justify-content:center; line-height:1; pointer-events:none; }
+.tb-badge[hidden]{ display:none; }
 /* The Messages page is the one wide page: two panes need the room.
    --cw caps the centred column, so widening is one class. */
 body.wide{ max-width:1060px; --cw:1060px; }
