@@ -888,31 +888,34 @@ function rrgMsgBadgeAdoptAccount(value){
 // holds the two identical.
 const ACHIEVEMENT_DEFS = [
   // 🎮 Showdown — the 14 session titles, verbatim (v2.8.0).
-  { id: "showdown_perfect",       emoji: "💎", name: "Perfect scroll!",            program: "showdown" },
-  { id: "showdown_noAddSubtract", emoji: "🎯", name: "Does not add or subtract!",  program: "showdown" },
-  { id: "showdown_haste",         emoji: "⚡", name: "Eats in haste!",             program: "showdown" },
-  { id: "showdown_tongue",        emoji: "🔥", name: "Tongue of fire!",            program: "showdown" },
-  { id: "showdown_star",          emoji: "🌟", name: "Shining like a star!",       program: "showdown" },
-  { id: "showdown_growing",       emoji: "🌱", name: "Growing in the Word!",       program: "showdown" },
-  { id: "showdown_fruit",         emoji: "🍇", name: "Bearing fruit!",             program: "showdown" },
-  { id: "showdown_race",          emoji: "🏁", name: "Finished the race!",         program: "showdown" },
-  { id: "showdown_diligent",      emoji: "🐜", name: "Diligent as the ant!",       program: "showdown" },
-  { id: "showdown_rooted",        emoji: "🌻", name: "Rooted and built up!",       program: "showdown" },
-  { id: "showdown_watchman",      emoji: "🌅", name: "Watchman on the wall!",      program: "showdown" },
-  { id: "showdown_sowed",         emoji: "🌾", name: "Sowed in tears!",            program: "showdown" },
-  { id: "showdown_seed",          emoji: "🌰", name: "Planted a seed!",            program: "showdown" },
-  { id: "showdown_pressed",       emoji: "💪", name: "Pressed on!",                program: "showdown" },
+  // v2.17.0: every entry also carries a "howto" — one short,
+  // plain sentence for the tile popover, drafted from the real
+  // trigger in the awarding code (the owner can reword any of them).
+  { id: "showdown_perfect",       emoji: "💎", name: "Perfect scroll!",            program: "showdown", howto: "Score 100% in a Showdown game." },
+  { id: "showdown_noAddSubtract", emoji: "🎯", name: "Does not add or subtract!",  program: "showdown", howto: "Finish a Showdown game with the round's best score, 95% or more." },
+  { id: "showdown_haste",         emoji: "⚡", name: "Eats in haste!",             program: "showdown", howto: "Be the fastest finisher in a typing game, scoring 90% or more." },
+  { id: "showdown_tongue",        emoji: "🔥", name: "Tongue of fire!",            program: "showdown", howto: "Be the fastest finisher in a speaking game, scoring 85% or more." },
+  { id: "showdown_star",          emoji: "🌟", name: "Shining like a star!",       program: "showdown", howto: "Be leading the session board after a Showdown game." },
+  { id: "showdown_growing",       emoji: "🌱", name: "Growing in the Word!",       program: "showdown", howto: "Make the biggest score jump from your previous game in a Showdown session." },
+  { id: "showdown_fruit",         emoji: "🍇", name: "Bearing fruit!",             program: "showdown", howto: "Score 80% or more in two games in one Showdown session." },
+  { id: "showdown_race",          emoji: "🏁", name: "Finished the race!",         program: "showdown", howto: "Finish a Showdown game on a passage of 100 words or more." },
+  { id: "showdown_diligent",      emoji: "🐜", name: "Diligent as the ant!",       program: "showdown", howto: "Finish three games in one Showdown session." },
+  { id: "showdown_rooted",        emoji: "🌻", name: "Rooted and built up!",       program: "showdown", howto: "Stay for three rounds in one Showdown session." },
+  { id: "showdown_watchman",      emoji: "🌅", name: "Watchman on the wall!",      program: "showdown", howto: "Be the first to press Continue after a Showdown game." },
+  { id: "showdown_sowed",         emoji: "🌾", name: "Sowed in tears!",            program: "showdown", howto: "Finish a Showdown game under 70% — every attempt counts." },
+  { id: "showdown_seed",          emoji: "🌰", name: "Planted a seed!",            program: "showdown", howto: "Finish your first game of a Showdown session." },
+  { id: "showdown_pressed",       emoji: "💪", name: "Pressed on!",                program: "showdown", howto: "Finish any Showdown game." },
   // 📖 Origin — the owner's set (18 Dec 2026, ~2:55–3:03 AM AEDT).
-  { id: "origin_first_light",        emoji: "✨", name: "First light!",        program: "origin" },
-  { id: "origin_words_100",          emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "100 words revealed",   milestone: 100 },
-  { id: "origin_words_500",          emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "500 words revealed",   milestone: 500 },
-  { id: "origin_words_1000",         emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "1,000 words revealed", milestone: 1000 },
-  { id: "origin_words_5000",         emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "5,000 words revealed", milestone: 5000 },
-  { id: "origin_first_chapter",      emoji: "🍇", name: "Firstfruits!",        program: "origin" },
-  { id: "origin_letters",            emoji: "🎁", name: "12 blessings!",       program: "origin" },
-  { id: "origin_blackout",           emoji: "🙈", name: "Hidden in my heart!", program: "origin" },
-  { id: "origin_all_chapters",       emoji: "📜", name: "Rv 22:18-19!",        program: "origin" },
-  { id: "origin_second_translation", emoji: "🌏", name: "또 다른 방언!",        program: "origin" }
+  { id: "origin_first_light",        emoji: "✨", name: "First light!",        program: "origin", howto: "Reveal your first word in Origin." },
+  { id: "origin_words_100",          emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "100 words revealed",   milestone: 100,   howto: "Reveal 100 words in Origin." },
+  { id: "origin_words_500",          emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "500 words revealed",   milestone: 500,   howto: "Reveal 500 words in Origin." },
+  { id: "origin_words_1000",         emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "1,000 words revealed", milestone: 1000,  howto: "Reveal 1,000 words in Origin." },
+  { id: "origin_words_5000",         emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "5,000 words revealed", milestone: 5000,  howto: "Reveal 5,000 words in Origin." },
+  { id: "origin_first_chapter",      emoji: "🍇", name: "Firstfruits!",        program: "origin", howto: "Finish a whole chapter in Origin — reveal every hidden word in it." },
+  { id: "origin_letters",            emoji: "🎁", name: "12 blessings!",       program: "origin", howto: "Finish chapters 2 and 3 in one translation in Origin — the seven letters." },
+  { id: "origin_blackout",           emoji: "🙈", name: "Hidden in my heart!", program: "origin", howto: "Finish a chapter in Origin with every word hidden." },
+  { id: "origin_all_chapters",       emoji: "📜", name: "Rv 22:18-19!",        program: "origin", howto: "Finish all 22 chapters in one translation in Origin." },
+  { id: "origin_second_translation", emoji: "🌏", name: "또 다른 방언!",        program: "origin", howto: "Finish a chapter in a second translation in Origin." }
 ];
 const ACHIEVEMENT_BY_ID = {};
 ACHIEVEMENT_DEFS.forEach(function(def){ ACHIEVEMENT_BY_ID[def.id] = def; });
@@ -953,10 +956,13 @@ function achievementsHTML(earned){
       if (rec){
         const when = typeof rec.ts === "number" && rec.ts > 0
           ? new Date(rec.ts).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }) : "";
-        html += '<div class="ach-tile"><span class="ach-emoji">' + def.emoji + '</span><span class="ach-name">' + label + "</span>" +
+        // v2.17.0: the data-ach* attributes are the detail
+        // popover's whole contract (which achievement, earned?,
+        // when?) — the popover reads nothing else off the tile.
+        html += '<div class="ach-tile" data-ach="' + def.id + '" data-ach-earned="1"' + (when ? ' data-ach-when="' + when + '"' : "") + '><span class="ach-emoji">' + def.emoji + '</span><span class="ach-name">' + label + "</span>" +
           '<span class="ach-meta">' + (when ? when + " · " : "") + programLabel + "</span></div>";
       } else {
-        html += '<div class="ach-tile locked"><span class="ach-emoji">' + def.emoji + '</span><span class="ach-name">' + label + "</span>" +
+        html += '<div class="ach-tile locked" data-ach="' + def.id + '"><span class="ach-emoji">' + def.emoji + '</span><span class="ach-name">' + label + "</span>" +
           '<span class="ach-meta">Not yet</span></div>';
       }
     });
@@ -1018,6 +1024,187 @@ function rrgWireAchievements(){
   });
 }
 rrgWireAchievements();
+// ── Achievement detail popover (v2.17.0) ──
+// The owner (19 Dec 2026): the grid "would be good to hover over and
+// see how to achieve it. And for mobile if I click and hold.
+// Then for the modal to go away using the best UX for both."
+// So: ONE shared popover element, reused for every tile. Hover
+// opens it on a fine pointer (leaving the tile closes it after a
+// short grace, so moving tile → popover doesn't flicker it); a
+// ~450 ms press-and-hold opens it PINNED on touch — a finger
+// that moves is scrolling and cancels, a finger lifted early is
+// a tap and cancels. Dismissal is the standard set on both
+// platforms: the ✕, a press anywhere outside it, or Esc. It is
+// fixed-positioned and measured BEFORE it fades in, so it can
+// never shift the page (no snapping), and its placement clamps
+// and flips to stay inside the viewport at phone widths.
+// Locked tiles open it too — reading how to earn a greyed tile
+// is the whole point. Visibility follows the tiles exactly:
+// this only ever decorates tiles achievementsHTML rendered.
+const ACH_POP_HOLD_MS = 450, ACH_POP_GRACE_MS = 250;
+let achPopEl = null, achPopTile = null, achPopPinned = false;
+let achPopCloseTimer = null, achPopPress = null, achPopHoldAt = 0;
+function achPopProgramLabel(program){ return program === "showdown" ? "🎮 Showdown" : "📖 Origin"; }
+// The popover's words for one achievement, as data (stub-tested).
+function achPopContent(def, earned, when){
+  return {
+    emoji: def.emoji,
+    name: def.name + (def.detail ? " (" + def.detail + ")" : ""),
+    how: def.howto || "",
+    meta: earned ? "🏅 Earned" + (when ? " " + when : "") + " · " + achPopProgramLabel(def.program) : "Not yet earned"
+  };
+}
+// Where the popover goes for a tile rect, as data (stub-tested):
+// centred on the tile, above it when there is room, below when
+// there isn't, clamped inside the viewport with an 8px margin.
+function achPopCoords(r, w, h, vw, vh){
+  let left = r.left + r.width / 2 - w / 2;
+  left = Math.max(8, Math.min(left, vw - w - 8));
+  let top = r.top - h - 8;
+  if (top < 8) top = r.bottom + 8;
+  if (top + h > vh - 8) top = Math.max(8, vh - h - 8);
+  return { left: Math.round(left), top: Math.round(top) };
+}
+function achPopEnsure(){
+  if (achPopEl) return achPopEl;
+  const el = document.createElement("div");
+  el.className = "ach-pop";
+  el.id = "achPop";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-label", "Achievement details");
+  el.innerHTML =
+    '<button type="button" class="ach-pop-x" aria-label="Close">✕</button>' +
+    '<div class="ach-pop-head"><span class="ach-pop-emoji"></span><span class="ach-pop-name"></span></div>' +
+    '<div class="ach-pop-how"></div>' +
+    '<div class="ach-pop-meta"></div>';
+  document.body.appendChild(el);
+  el.querySelector(".ach-pop-x").addEventListener("click", function(){ achPopClose(); });
+  el.addEventListener("mouseenter", achPopCancelClose);
+  el.addEventListener("mouseleave", function(){ if (!achPopPinned) achPopScheduleClose(); });
+  achPopEl = el;
+  return el;
+}
+function achPopCancelClose(){ if (achPopCloseTimer){ clearTimeout(achPopCloseTimer); achPopCloseTimer = null; } }
+function achPopScheduleClose(){
+  achPopCancelClose();
+  achPopCloseTimer = setTimeout(achPopClose, ACH_POP_GRACE_MS);
+}
+function achPopOpen(tile, pinned){
+  const def = tile ? ACHIEVEMENT_BY_ID[tile.getAttribute("data-ach")] : null;
+  if (!def) return;
+  const el = achPopEnsure();
+  const c = achPopContent(def, tile.hasAttribute("data-ach-earned"), tile.getAttribute("data-ach-when") || "");
+  el.querySelector(".ach-pop-emoji").textContent = c.emoji;
+  el.querySelector(".ach-pop-name").textContent = c.name;
+  el.querySelector(".ach-pop-how").textContent = c.how;
+  el.querySelector(".ach-pop-meta").textContent = c.meta;
+  achPopTile = tile;
+  achPopPinned = !!pinned;
+  achPopCancelClose();
+  achPopPlace();
+  el.classList.add("show");
+}
+function achPopPlace(){
+  if (!achPopEl || !achPopTile) return;
+  if (!document.contains(achPopTile)){ achPopClose(); return; }
+  const r = achPopTile.getBoundingClientRect();
+  const pos = achPopCoords(r, achPopEl.offsetWidth, achPopEl.offsetHeight, window.innerWidth, window.innerHeight);
+  achPopEl.style.left = pos.left + "px";
+  achPopEl.style.top = pos.top + "px";
+}
+function achPopClose(){
+  achPopCancelClose();
+  achPopTile = null;
+  achPopPinned = false;
+  if (achPopEl) achPopEl.classList.remove("show");
+}
+function achPopPressCancel(){
+  if (achPopPress){ clearTimeout(achPopPress.timer); achPopPress = null; }
+}
+let rrgAchPopWired = false;
+function rrgWireAchPop(){
+  if (rrgAchPopWired) return;
+  rrgAchPopWired = true;
+  const fineHover = function(){
+    return !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  };
+  // Desktop: hovering a tile opens its popover; leaving the
+  // tile starts the grace timer (entering the popover, or
+  // another tile, cancels it — the new open replaces the old).
+  document.addEventListener("mouseover", function(ev){
+    if (!fineHover()) return;
+    const tile = ev.target && ev.target.closest ? ev.target.closest(".ach-tile") : null;
+    if (!tile) return;
+    if (tile === achPopTile && achPopEl && achPopEl.classList.contains("show")){ achPopCancelClose(); return; }
+    achPopOpen(tile, false);
+  });
+  document.addEventListener("mouseout", function(ev){
+    if (!achPopTile || achPopPinned) return;
+    const from = ev.target && ev.target.closest ? ev.target.closest(".ach-tile") : null;
+    if (!from || from !== achPopTile) return;
+    const to = ev.relatedTarget;
+    if (to && to.closest && (to.closest(".ach-tile") === achPopTile || to.closest(".ach-pop") === achPopEl)) return;
+    achPopScheduleClose();
+  });
+  // Touch: press-and-hold. The press that opens a pinned
+  // popover starts ON the tile, so the outside-press dismissal
+  // below can never kill the popover it just opened; the click
+  // that follows a hold is swallowed once instead of acting.
+  document.addEventListener("pointerdown", function(ev){
+    if (ev.pointerType !== "touch" && ev.pointerType !== "pen") return;
+    const tile = ev.target && ev.target.closest ? ev.target.closest(".ach-tile") : null;
+    achPopPressCancel();
+    if (!tile) return;
+    const press = { tile: tile, x: ev.clientX, y: ev.clientY, timer: null };
+    press.timer = setTimeout(function(){
+      if (achPopPress !== press) return;
+      achPopPress = null;
+      achPopHoldAt = Date.now();
+      achPopOpen(press.tile, true);
+    }, ACH_POP_HOLD_MS);
+    achPopPress = press;
+  });
+  document.addEventListener("pointermove", function(ev){
+    if (!achPopPress) return;
+    if (Math.abs(ev.clientX - achPopPress.x) > 10 || Math.abs(ev.clientY - achPopPress.y) > 10) achPopPressCancel();
+  });
+  document.addEventListener("pointerup", achPopPressCancel);
+  document.addEventListener("pointercancel", achPopPressCancel);
+  // A hold must not summon the long-press context menu or the
+  // iOS callout (the callout is also off in CSS).
+  document.addEventListener("contextmenu", function(ev){
+    if (ev.target && ev.target.closest && ev.target.closest(".ach-tile")) ev.preventDefault();
+  });
+  // Dismissal: a press anywhere outside the popover and its own
+  // tile closes it (capture, so it lands before page handlers).
+  document.addEventListener("pointerdown", function(ev){
+    if (!achPopTile) return;
+    const t = ev.target;
+    if (t && t.closest && (t.closest(".ach-pop") || t.closest(".ach-tile") === achPopTile)) return;
+    achPopClose();
+  }, true);
+  document.addEventListener("click", function(ev){
+    if (!achPopHoldAt || Date.now() - achPopHoldAt >= 600) return;
+    achPopHoldAt = 0;
+    if (ev.target && ev.target.closest && ev.target.closest(".ach-tile")){
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+  }, true);
+  document.addEventListener("keydown", function(ev){
+    if ((ev.key === "Escape" || ev.key === "Esc") && achPopTile) achPopClose();
+  });
+  // Scrolling keeps the popover glued to its tile (it also
+  // self-closes if a re-render took the tile away); a resize
+  // closes it rather than leaving it over a reflowed grid.
+  let achPopScrollRaf = 0;
+  window.addEventListener("scroll", function(){
+    if (!achPopTile || achPopScrollRaf) return;
+    achPopScrollRaf = requestAnimationFrame(function(){ achPopScrollRaf = 0; achPopPlace(); });
+  }, { capture: true, passive: true });
+  window.addEventListener("resize", function(){ if (achPopTile) achPopClose(); });
+}
+rrgWireAchPop();
 // Bank an achievement: the first earning writes
 // { ts: server time, program } and shows the unlock toast; a
 // repeat earning writes nothing and shows nothing. Signed-in
