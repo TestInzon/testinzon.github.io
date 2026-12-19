@@ -75,9 +75,84 @@
      lockup bare and centred, the word Showdown letterspaced under
      it. The header's tagline survives verbatim as the slim line, and
      its Home backlink stays under that. -->
+<div id="sdHero">
 <div class="logo-band with-word"><img src="assets/logo-full.png" alt="13 Pages — Alpha and Omega over an open book" width="1152" height="928"><span class="logo-band-word">Showdown</span></div>
 <p class="home-tagline" data-i18n="sd.tagline">Pick your verses — they can span chapters now — hide the text, and recite from memory, by typing or by speaking.</p>
 <div class="u-center"><a class="backlink" href="home.html" data-i18n="sd.backHome">← Home</a></div>
+</div>
+
+<!-- v2.25.0 — the staged flow (DESIGN.md, adopted by Paul
+     19 Dec 2026): the page is one stage at a time — Choose,
+     Lobby, Countdown, Round, Results (solo: Choose, Study,
+     Recite, Result). The stage engine at the bottom of this
+     file keeps exactly the current stage's panels inside
+     #stageRoot; every other panel waits in #stageStore
+     (display:none — absent from the stage, unreachable, out
+     of the tab order). The chat box, the player list and the
+     session board are single nodes that TRAVEL between their
+     homes (the lobby panel, the desktop rail, the phone
+     sheet) — moved, never copied, so chat scroll, half-typed
+     input and listeners survive every move. -->
+<script>
+/* v2.25.0 (C11): a saved session means the page is RESTORING —
+   paint the neutral holding state and nothing else until the
+   first room snapshot derives the real stage. The class is set
+   here, before the stage markup below is parsed, so no guessed
+   stage is ever painted (the no-snapping rule). */
+try {
+  var __sdSess = JSON.parse(localStorage.getItem("rrgActiveSession") || "null");
+  if (__sdSess && (!__sdSess.game || __sdSess.game === "showdown"))
+    document.documentElement.classList.add("sd-restoring");
+} catch (e) {}
+</script>
+<div id="stageRoot" data-stage="choose" data-layout="single" data-rail="open">
+  <div id="stageMain"></div>
+  <aside id="sdRail" class="sd-rail" hidden>
+    <div class="sd-rail-strip">
+      <div class="sd-strip-avatars" id="railStripAvatars"></div>
+      <button type="button" class="sd-strip-chat" id="railStripChatBtn" aria-label="Open chat" data-i18n-aria="sd.openChat">💬<span class="sd-badge-count" id="railUnread" hidden>0</span></button>
+    </div>
+    <div class="sd-rail-body">
+      <div class="sd-rail-head"><span class="sd-rail-title" id="railTitle" data-i18n="sd.playersTab">Players</span><span class="sd-rail-code" id="railCode"></span><button type="button" class="sd-rail-toggle" id="railToggleBtn" aria-label="Collapse the side panel">›</button></div>
+      <div class="sd-rail-players" id="railPlayersSlot"></div>
+      <div class="sd-rail-chat" id="railChatSlot"></div>
+    </div>
+  </aside>
+</div>
+<div class="panel" id="sdHold"><p class="note" data-i18n="sd.gettingMatchBack">Getting your match back…</p></div>
+<div id="stageStore" class="stage-store" aria-hidden="true"></div>
+<button type="button" id="sdChatPill" class="sd-chat-pill" hidden>💬<span class="sd-pill-count" id="sdChatPillCount" hidden>0</span></button>
+<div id="sdSheet" class="sd-sheet" hidden>
+  <div class="sd-sheet-grab" id="sheetGrab"></div>
+  <div class="sd-sheet-tabs">
+    <button type="button" class="sd-tab" id="sheetTabPlayers" data-i18n="sd.playersTab">Players</button>
+    <button type="button" class="sd-tab active" id="sheetTabChat" data-i18n="sd.chatTab">Chat</button>
+    <button type="button" class="sd-sheet-close" id="sheetCloseBtn" aria-label="Close chat">✕</button>
+  </div>
+  <div class="sd-sheet-slot" id="sheetPlayersSlot" hidden></div>
+  <div class="sd-sheet-slot" id="sheetChatSlot"></div>
+</div>
+<div id="sdAnnounce" class="sd-announce" hidden><canvas class="sd-announce-canvas" id="sdAnnounceCloud" width="380" height="260"></canvas><div class="sd-announce-content" id="sdAnnounceContent"></div></div>
+<div id="peekOverlay" class="peek-overlay" hidden>
+  <div class="peek-card">
+    <div class="peek-head"><b data-i18n="sd.peek">👀 Peek at the text</b><button type="button" class="sd-sheet-close" id="peekCloseBtn" aria-label="Close" data-i18n-aria="common.close">✕</button></div>
+    <div id="peekText"></div>
+  </div>
+</div>
+
+<div class="panel hidden" id="countdownPanel">
+  <div class="cd-wrap">
+    <canvas class="cd-cloud" id="cdCloud" width="320" height="210"></canvas>
+    <p class="cd-ready" data-i18n="sd.getReady">Get ready…</p>
+    <p class="note cd-ref" id="countRef"></p>
+    <div class="cd-num" id="countNum">3</div>
+  </div>
+</div>
+
+<div class="panel hidden" id="waitingPanel">
+  <h2 data-i18n="sd.waitingTitle">⏳ Waiting for the others…</h2>
+  <p class="note" id="waitingLine"></p>
+</div>
 
 <div class="panel" id="setupPanel">
   <h2 data-i18n="sd.setupH">1 · Choose your verses</h2>
@@ -181,12 +256,12 @@
       <button id="lobbyModeSpeakBtn" type="button" data-i18n="sd.speaking">🎤 Speaking</button>
     </span>
   </div>
-  <ul class="mp-list" id="mpPlayerList"></ul>
+  <span id="playersAnchor" class="hidden"></span><ul class="mp-list" id="mpPlayerList"></ul>
   <p class="note" id="mpGameStatus"></p>
   <!-- v2.8.0: the session leaderboard — points earned in THIS
        room, kept across games until the room closes, with each
        player's current title under their name. -->
-  <div id="sessionBoardWrap">
+  <span id="sessionBoardAnchor" class="hidden"></span><div id="sessionBoardWrap">
     <div class="chat-title" data-i18n="sd.sessionBoard">🏆 Session leaderboard</div>
     <ul class="mp-list" id="sessionBoard"></ul>
   </div>
@@ -211,7 +286,7 @@
     </div>
     <p class="note" id="botNote"></p>
   </div>
-  <div class="chat-wrap" id="chatWrap">
+  <span id="chatAnchor" class="hidden"></span><div class="chat-wrap" id="chatWrap">
     <div class="chat-title" data-i18n="sd.lobbyChat">💬 Lobby chat</div>
     <div class="chat-box" id="chatMessages"></div>
     <div class="chat-row">
@@ -300,8 +375,23 @@
     <div class="target-line"><span id="targetTimeLabel" data-i18n="sd.targetTimeDash">⏱ Target time –</span><span id="targetElapsed">0:00</span></div>
     <div class="target-track"><div id="targetFill" class="target-fill"></div></div>
   </div>
-  <p class="note grace-line hidden" id="graceLine"></p>
+  <p class="note" id="roundStatus"></p>
+  <!-- v2.25.0: the finish-line grace as a shrinking ring beside
+       its line — the text stays the exact record; the ring is
+       the glanceable version of the same clock. -->
+  <div class="grace-wrap" id="graceWrap" hidden>
+    <svg class="grace-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="gr-bg" cx="18" cy="18" r="16"></circle><circle class="gr-fg" id="graceRingFg" cx="18" cy="18" r="16"></circle></svg>
+    <p class="note grace-line" id="graceLine"></p>
+  </div>
   <div id="scaffoldText" class="scaffold-text hidden"></div>
+  <!-- v2.25.0 (character pass): live grading feedback AROUND
+       the passage, never on top of it — running counts and a
+       streak flame, computed by the same pure grader. -->
+  <div class="live-grade" id="liveGrade" hidden>
+    <span class="lg-chip ok" id="lgCorrect"></span>
+    <span class="lg-chip bad" id="lgWrong"></span>
+    <span class="lg-chip streak" id="lgStreak" hidden></span>
+  </div>
   <div class="modes">
     <button id="modeType" class="active" data-i18n="sd.typing">⌨️ Typing</button>
     <button id="modeSpeak" data-i18n="sd.speaking">🎤 Speaking</button>
@@ -338,6 +428,7 @@
     <div class="counts" id="countsBox"></div>
   </div>
   <p class="note" id="targetLine"></p>
+  <p class="best-line" id="bestLine" hidden></p>
   <div id="resultText" style="margin-top:14px;"></div>
   <div class="extras" id="extrasBox"></div>
   <p class="legend" data-i18n-html="sd.legend">🔴 <b>red</b> = word missed &nbsp;·&nbsp; 🟠 <b>orange</b> = word misspelt (typing) &nbsp;·&nbsp; 🔴 <b>red wavy underline</b> = wrong word in that spot (hover/tap a marked word to see what you put)</p>
@@ -561,7 +652,15 @@ function mpFormatDuration(ms){
   return minutes + ":" + String(seconds).padStart(2, "0");
 }
 function mpSetStatus(message){ const el = $("mpStatus"); if (el) el.textContent = message || ""; }
-function mpSetGameStatus(message){ const el = $("mpGameStatus"); if (el) el.textContent = message || ""; }
+function mpSetGameStatus(message){
+  const el = $("mpGameStatus"); if (el) el.textContent = message || "";
+  // v2.25.0: in the staged flow the lobby panel is off-stage
+  // during a round, so the round frame carries its own status
+  // line — the same words, mirrored (and the study panel's own
+  // line carries them during the Reveal beat).
+  const rs = $("roundStatus"); if (rs) rs.textContent = message || "";
+  const ss = $("studyStatus"); if (ss && mpState.active && mpState.room && mpState.room.status === "playing") ss.textContent = message || "";
+}
 function mpCleanName(){
   const name = $("mpNameInput").value.trim().replace(/\s+/g, " ").slice(0, 24);
   if (!name) $("mpNameInput").focus();
@@ -648,10 +747,15 @@ function mpRenderLeaderboard(room){
     const def = awarded && rec.titleKey ? titleDef(rec.titleKey) : null;
     return "<tr><td>" + (index + 1) + "</td><td>" + avatarHTML(entry) + " <b>" + escapeHTML(entry.name || RRG.t("shell.player")) + "</b>" + acctAddButtonHTML(entry) +
       (entry.description ? "<span class=\"desc-line\">" + escapeHTML(entry.description) + "</span>" : "") +
-      (def ? "<span class=\"title-line\">" + def.emoji + " " + escapeHTML(sdTitleText(def.key)) + "</span>" : "") + "</td>" +
+      (def ? "<span class=\"title-line title-fly" + (def.key === "perfect" ? " title-fly-grand" : "") + "\" data-title-for=\"" + escapeHTML(entry.playerId) + "\">" + def.emoji + " " + escapeHTML(sdTitleText(def.key)) + "</span>" : "") + "</td>" +
       "<td><b>" + entry.pct + "%</b></td><td>" + entry.correct + " / " + entry.total + "</td>" +
       "<td>" + escapeHTML(details.join(" · ")) + "</td><td>" + mpFormatDuration(entry.durationMs) + "</td></tr>";
   }).join("");
+  // v2.25.0 (character pass): the winner's row rises under a
+  // soft light burst on the banner — only when one player was
+  // actually crowned (a tie and a solo score get neither).
+  const topRowEl = $("leaderboardBody").querySelector("tr");
+  if (topRowEl && tied.length <= 1 && entries.length > 1) topRowEl.classList.add("winner-row");
   $("leaderboardPanel").classList.remove("hidden");
   mpBankOwnTitle(room);
 }
@@ -1105,6 +1209,10 @@ function mpRenderRoom(room){
   // it the moment the round ends.
   window.__rrgRoundActive = room.status === "playing";
   if (typeof RRG !== "undefined" && RRG.inviteBannerSync) RRG.inviteBannerSync();
+  // v2.25.0: the first snapshot ends the restore holding state —
+  // from here the stage is derived, never guessed.
+  sdStage.restoring = false;
+  document.documentElement.classList.remove("sd-restoring");
   mpArmLobbyTimer(room);
   musicOnRoomUpdate(room);
   chatOnRoomUpdate(room);
@@ -1173,10 +1281,24 @@ function mpRenderRoom(room){
     // v2.8.0 (Paul): a ready player wears a small green dot on
     // their avatar's corner, wherever the avatar appears here.
     const avatar = player.ready ? avatarPresenceHTML(player, true) : avatarHTML(player);
-    return "<li data-player-row=\"" + escapeHTML(player.playerId) + "\"><span class=\"player-line\">" + avatar + " <b>" + escapeHTML(player.name || RRG.t("shell.player")) + "</b>" +
+    // v2.25.0 (character pass — lobby life): a row that just
+    // appeared pops in; a Ready that just flipped stamps its
+    // check; a row that just became the host settles its crown.
+    // The render diffs against the previous pass (sdStage.
+    // prevPlayers) — the classes are in the row HTML, so the
+    // animation plays once, on the render where the change
+    // lands, and never replays on later re-renders.
+    const prevRow = sdStage.prevPlayers[player.playerId];
+    let rowCls = "";
+    if (!prevRow) rowCls += " row-pop";
+    if (player.ready && prevRow && !prevRow.ready) rowCls += " row-ready";
+    if (player.isHost && prevRow && !prevRow.isHost) rowCls += " row-crown";
+    return "<li class=\"" + rowCls.trim() + "\" data-player-row=\"" + escapeHTML(player.playerId) + "\"><span class=\"player-line\">" + avatar + " <b>" + escapeHTML(player.name || RRG.t("shell.player")) + "</b>" +
       (player.isHost ? RRG.t("sd.hostTag") : (player.isCoHost ? RRG.t("sd.coHostTag") : "")) + " — " + state + acctAddButtonHTML(player) + removeBtn + "</span>" +
       (player.description ? "<span class=\"desc-line\">" + escapeHTML(player.description) + "</span>" : "") + "</li>";
   }).join("");
+  sdStage.prevPlayers = {};
+  players.forEach(function(p){ sdStage.prevPlayers[p.playerId] = { ready: !!p.ready, isHost: !!p.isHost }; });
   mpRenderSessionBoard(room);
   $("mpReadyBtn").textContent = own.ready ? RRG.t("sd.readyUndo") : RRG.t("sd.markReady");
   $("mpStartBtn").classList.toggle("hidden", !canManage || room.status !== "lobby");
@@ -1230,6 +1352,7 @@ function mpRenderRoom(room){
     // nothing else in the room changes.
     mpSweepOffline(room);
     mpArmSweepTimer();
+    sdApplyStage();
     return;
   }
 
@@ -1264,9 +1387,16 @@ function mpRenderRoom(room){
         mpState.studiedRound !== (room.round || 1);
       $("studyPanel").classList.toggle("hidden", !needsStudy);
       $("testPanel").classList.toggle("hidden", needsStudy);
-      if (needsStudy) $("studyPanel").scrollIntoView({ behavior: "smooth", block: "start" });
-      else $("testPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      // v2.25.0: the stage engine places the right panel — the
+      // old scroll-into-view calls are retired (the stage change
+      // itself is the movement; a stage never scrolls a panel
+      // that is no longer on it).
       enterRoundChrome();
+      sdLiveGradeReset();
+      sdStage.graceSeenAt = 0;
+      sdStage.firstToastRound = null;
+      sdStage.winnerAnnouncedRound = null;
+      sdStage.myTitleAnnouncedRound = null;
       mpSetGameStatus(needsStudy
         ? RRG.t("sd.drawRevealed")
         : RRG.t("sd.reciteInMode"));
@@ -1288,6 +1418,25 @@ function mpRenderRoom(room){
     mpRegisterDisconnect();
     mpSweepOffline(room);
     mpArmSweepTimer();
+    // v2.25.0 (character pass): anchor the grace ring's clock the
+    // first time this client sees the deadline, and mark the
+    // first finisher's moment — a toast for everyone still
+    // reciting, once per round.
+    if (typeof room.graceEndsAt === "number" && !sdStage.graceSeenAt) sdStage.graceSeenAt = Date.now();
+    const subsNow = room.submissions || {};
+    const subCountNow = Object.keys(subsNow).length;
+    if (subCountNow > 0 && !mpState.submitted && sdStage.firstToastRound !== (room.round || 1)){
+      sdStage.firstToastRound = room.round || 1;
+      let firstId = null, firstAt = Infinity;
+      Object.keys(subsNow).forEach(function(id){
+        const at = (subsNow[id] || {}).submittedAt;
+        if (typeof at === "number" && at < firstAt){ firstAt = at; firstId = id; }
+      });
+      if (firstId && firstId !== mpState.playerId){
+        const fp = (room.players || {})[firstId];
+        if (fp) RRG.toast(RRG.t("sd.firstFinished", { name: fp.name || RRG.t("shell.player") }));
+      }
+    }
     if (mpAllSubmitted(room)){
       mpAwardRoundPoints(room);
       mpRenderLeaderboard(room);
@@ -1300,6 +1449,7 @@ function mpRenderRoom(room){
     } else if (mpState.submitted){
       mpSetGameStatus(RRG.t("sd.resultIn"));
     }
+    sdApplyStage();
     return;
   }
 
@@ -1313,6 +1463,7 @@ function mpRenderRoom(room){
     acctMaybeRecordWin(room);
     mpSetGameStatus(RRG.t("sd.matchFinishedNote"));
   }
+  sdApplyStage();
 }
 
 function mpResetLocal(message){
@@ -1354,6 +1505,14 @@ function mpResetLocal(message){
   $("multiplayerPanel").classList.remove("hidden");
   renderStudy();
   if (message) mpSetStatus(message);
+  // v2.25.0: no room means the Choose stage, whatever the
+  // render left behind.
+  sdStage.restoring = false;
+  sdStage.roundExited = false;
+  sdStage.soloPhase = "choose";
+  sdStage.prevPlayers = {};
+  sdStage.boardPoints = {};
+  sdApplyStage();
 }
 function mpOnRoomValue(snapshot){
   if (!snapshot.exists()){
@@ -1570,16 +1729,20 @@ async function mpStartMatch(){
     }
     await mpState.roomRef.update(updates);
   } catch(e){ mpSetGameStatus(RRG.t("sd.startFailed")); return; }
-  // The countdown (Paul, 18 Dec 2026: 3-2-1) runs as system lines
-  // in the lobby chat, one per second, driven by the starter's
-  // client. Every step re-checks the room is still starting, so
-  // a cancel from any manager stops the count cold. The round's
-  // startedAt is the pre-announced startAt — every clock in the
-  // room (target time included) starts at "go".
+  // The countdown (Paul, 18 Dec 2026: 3-2-1). v2.25.0 (DESIGN.md
+  // D3): the count itself is now a full-stage beat — every client
+  // derives the numeral from the room's pre-announced startAt, so
+  // a refresh mid-count lands on the right digit and no client
+  // can restart or skip it. The chat keeps ONE line ("Match
+  // starting…"); the per-second chat lines are retired. What the
+  // starter's client still owns is the flip to "playing" at "go"
+  // (with the render path's manager fallback behind it) — its
+  // timer re-checks the room is still starting, so a cancel from
+  // any manager stops the flip cold. The round's startedAt is the
+  // pre-announced startAt — every clock in the room (target time
+  // included) starts at "go".
   mpClearStartTimers();
-  chatPushEvent(RRG.t("sd.startingIn", { n: 3 }));
-  mpState.startTimers.push(setTimeout(function(){ if (mpStillStarting()) chatPushEvent(RRG.t("sd.startingIn", { n: 2 })); }, 1000));
-  mpState.startTimers.push(setTimeout(function(){ if (mpStillStarting()) chatPushEvent(RRG.t("sd.startingIn", { n: 1 })); }, 2000));
+  chatPushEvent(RRG.t("sd.startingChatLine"));
   mpState.startTimers.push(setTimeout(function(){
     if (mpStillStarting() && mpState.room) mpCompleteStart(mpState.room);
   }, 3000));
@@ -2177,9 +2340,22 @@ function mpRenderSessionBoard(room){
     const def = r.rec.titleKey ? titleDef(r.rec.titleKey) : null;
     return "<li><span class=\"player-line\">" + avatarHTML(r.player) + " <b>" + escapeHTML(r.player.name || RRG.t("shell.player")) + "</b>" +
       (r.player.isHost ? RRG.t("sd.hostTag") : (r.player.isCoHost ? RRG.t("sd.coHostTag") : "")) +
-      "<span class=\"session-points\">" + escapeHTML(RRG.t("sd.sessionPts", { n: (r.rec.points || 0) })) + ((r.rec.wins || 0) > 0 ? " · 🏆 " + r.rec.wins : "") + "</span></span>" +
-      (def ? "<span class=\"title-line\">" + def.emoji + " " + escapeHTML(sdTitleText(def.key)) + "</span>" : "") + "</li>";
+      "<span class=\"session-points\" data-points=\"" + (r.rec.points || 0) + "\" data-pid=\"" + escapeHTML(r.id) + "\" data-wins=\"" + (r.rec.wins || 0) + "\">" + escapeHTML(RRG.t("sd.sessionPts", { n: (r.rec.points || 0) })) + ((r.rec.wins || 0) > 0 ? " · 🏆 " + r.rec.wins : "") + "</span></span>" +
+      (def ? "<span class=\"title-line title-fly" + (def.key === "perfect" ? " title-fly-grand" : "") + "\" data-title-for=\"" + escapeHTML(r.id) + "\">" + def.emoji + " " + escapeHTML(sdTitleText(def.key)) + "</span>" : "") + "</li>";
   }).join("");
+  // v2.25.0 (character pass): session points count UP to their
+  // true value when they grow — cosmetic only; the rendered
+  // text is always the exact final figure (and reduced motion
+  // gets the figure instantly).
+  if (!sdReducedMotion()){
+    board.querySelectorAll(".session-points").forEach(function(el){
+      const pid = el.getAttribute("data-pid");
+      const now = parseInt(el.getAttribute("data-points"), 10) || 0;
+      const was = sdStage.boardPoints[pid];
+      sdStage.boardPoints[pid] = now;
+      if (typeof was === "number" && now > was) sdCountUp(el, was, now);
+    });
+  }
   mpBankOwnTitle(room);
 }
 // ── The click-a-player menu (v2.8.0) ──
@@ -2948,7 +3124,14 @@ function gameOnAccountChange(){
   acctRefreshInvite();
   // Once the account state is known (so the display name is ready),
   // restore a waiting session or an accepted invite (items 4 + 7).
-  if (RRG.ready && mpState.enabled) mpRestoreSession();
+  if (RRG.ready && mpState.enabled){
+    const restoreP = mpRestoreSession();
+    // v2.25.0: when the restore settles WITHOUT attaching (no
+    // record, a stale record, a refused seat), the holding state
+    // ends and the stage is derived honestly — the Choose stage.
+    // A successful attach clears it in the first room render.
+    if (restoreP && restoreP.then) restoreP.then(sdRestoreSettle, sdRestoreSettle);
+  }
   if (mpState.room){ try { mpRenderRoom(mpState.room); } catch(e){} }
   // The site is sign-in-first: with accounts available, a visitor with no
   // identity yet is sent to the sign-in page to make one. With accounts
@@ -2993,12 +3176,18 @@ function roundExit(){
   if (mpState.active){
     $("testPanel").classList.add("hidden");
     $("resultPanel").classList.add("hidden");
-    $("lobbyPanel").classList.remove("hidden");
-    $("lobbyPanel").scrollIntoView({ behavior: "smooth" });
+    // v2.25.0: stepping out of a live round is the stage
+    // engine's roundExited override — the stage reads as the
+    // Lobby (players, chat, session board) while the room
+    // keeps playing, and Back to the round clears it.
+    sdStage.roundExited = true;
+    sdApplyStage();
   } else {
     $("testPanel").classList.add("hidden");
     $("resultPanel").classList.add("hidden");
     $("studyPanel").classList.remove("hidden");
+    sdStage.soloPhase = "study";
+    sdApplyStage();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
@@ -3051,7 +3240,10 @@ function targetHide(){
   const bar = $("targetBar");
   if (bar) bar.classList.add("hidden");
   const line = $("graceLine");
-  if (line){ line.classList.add("hidden"); line.textContent = ""; }
+  if (line) line.textContent = "";
+  const wrap = $("graceWrap");
+  if (wrap) wrap.hidden = true;
+  if (typeof sdStage !== "undefined") sdStage.graceSeenAt = 0;
 }
 // The grace countdown lives on the room (graceEndsAt), set by
 // the first submission of the round. It never applies before
@@ -3063,18 +3255,33 @@ function graceTick(){
   const room = mpState.room;
   const active = !!(mpState.active && room && room.status === "playing" &&
     typeof room.graceEndsAt === "number" && !mpState.submitted);
+  const wrap = $("graceWrap");
   if (!active){
-    line.classList.add("hidden");
+    if (wrap) wrap.hidden = true;
+    line.textContent = "";
     return;
   }
   const remaining = room.graceEndsAt - Date.now();
   if (remaining > 0){
     line.textContent = RRG.t("sd.graceLeft", { t: mpFormatDuration(remaining) });
-    line.classList.remove("hidden");
+    if (wrap) wrap.hidden = false;
+    // v2.25.0: the ring shrinks with the same clock the text
+    // counts — its full length is the grace as first observed
+    // on this client, so the fraction is honest locally.
+    const ring = $("graceRingFg");
+    if (ring && typeof sdStage !== "undefined"){
+      if (!sdStage.graceSeenAt) sdStage.graceSeenAt = Date.now();
+      const total = Math.max(1, room.graceEndsAt - sdStage.graceSeenAt);
+      const frac = Math.max(0, Math.min(1, remaining / total));
+      ring.style.strokeDasharray = (100.53 * frac).toFixed(1) + " 100.6";
+    }
     return;
   }
-  line.classList.add("hidden");
-  // Expiry: hand in whatever I have, exactly as it stands.
+  if (wrap) wrap.hidden = true;
+  line.textContent = "";
+  // Expiry: hand in whatever I have, exactly as it stands —
+  // INSTANT, as always (DESIGN.md §5.3): no animation touches
+  // the auto-submit.
   if (mpState.graceAutoRound !== (room.round || 1)){
     mpState.graceAutoRound = room.round || 1;
     mpAutoSubmit();
@@ -3174,20 +3381,29 @@ function renderScaffold(){
 // Paul's decision: lobby chat only — no private DMs. Messages live under
 // the room (rooms/<code>/chat), which the test rules already leave open,
 // so no rules change is needed. One continuous chat surface: it sits in
-// the lobby, stays visible through the match, and its input pauses while
-// a round is being recited (skribbl.io keeps chat in one place the same
-// way). Join/leave events are announced in the chat. The profanity filter
-// guards sending, like every other name/text in the game.
-const chat = { ref: null, query: null, cb: null, seen: {} };
+// the lobby, stays visible through the match, and (v2.25.0, DESIGN.md
+// D2) stays LIVE through the round — in the rail on desktop, in the
+// bottom sheet on a phone; only the countdown holds it read-only.
+// The surface is ONE node (#chatWrap) that travels between those
+// homes; rendering writes into #chatMessages by id, so a moved
+// node is still the node every render finds. Join/leave events
+// are announced in the chat. The profanity filter guards
+// sending, like every other name/text in the game.
+const chat = { ref: null, query: null, cb: null, seen: {}, unread: 0, countFrom: 0 };
 function chatAttach(ref){
   chatDetach();
   chat.seen = {};
+  chat.unread = 0;
+  // The attach replays the recent history as child_added — that
+  // burst is not "arriving", so unread counting starts after it.
+  chat.countFrom = Date.now() + 600;
   const box = $("chatMessages");
   if (box) box.innerHTML = "";
   chat.ref = ref.child("chat");
   chat.query = chat.ref.limitToLast(50);
   chat.cb = function(snapshot){ chatRender(snapshot.key, snapshot.val()); };
   chat.query.on("child_added", chat.cb);
+  sdRenderChatBadges();
 }
 function chatDetach(){
   if (chat.query && chat.cb){
@@ -3210,6 +3426,24 @@ function chatRender(key, msg){
   }
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
+  // v2.25.0: the unread rule (DESIGN.md §4.4) — a player message
+  // counts when it arrives while the chat is not visible (rail
+  // collapsed, sheet closed, a stage with no chat on it). System
+  // lines never count; a host event while the rail is collapsed
+  // earns the strip one pulse instead.
+  if (Date.now() >= chat.countFrom && !sdChatVisible()){
+    if (msg.kind === "msg"){
+      chat.unread++;
+      sdRenderChatBadges();
+    } else if (msg.kind === "event"){
+      const rail = $("sdRail");
+      if (rail && $("stageRoot").getAttribute("data-rail") === "collapsed"){
+        rail.classList.remove("pulse-once");
+        void rail.offsetWidth;
+        rail.classList.add("pulse-once");
+      }
+    }
+  }
 }
 function chatPush(payload){
   if (!chat.ref) return;
@@ -3239,11 +3473,15 @@ function chatSend(){
 function chatOnRoomUpdate(room){
   const input = $("chatInput"), btn = $("chatSendBtn"), note = $("chatNote");
   if (!input || !btn) return;
-  const playing = !!(room && room.status === "playing");
-  input.disabled = playing;
-  btn.disabled = playing;
-  if (note && playing) note.textContent = RRG.t("sd.chatPauses");
-  else if (note && note.textContent === RRG.t("sd.chatPauses")) note.textContent = "";
+  // v2.25.0 (DESIGN.md D2, adopted by Paul 19 Dec 2026): the
+  // chat is LIVE during a round — it sits in the rail / sheet
+  // and never pauses. The one read-only moment is the countdown
+  // (DESIGN.md §4.3: the chat keeps its single "Match starting…"
+  // line and nothing else is pressed mid-count).
+  const starting = !!(room && room.status === "starting");
+  input.disabled = starting;
+  btn.disabled = starting;
+  if (note && note.textContent === RRG.t("sd.chatPauses")) note.textContent = "";
 }
 
 // ── Background music (game page only) ──
@@ -3768,9 +4006,31 @@ function showResult(grade, saidText){
   if (grade.extras.length){
     $("extrasBox").innerHTML = escapeHTML(RRG.t("sd.extrasLabel")) + grade.extras.map(function(w){ return '<span class="chip">' + escapeHTML(w) + "</span>"; }).join("");
   } else $("extrasBox").innerHTML = "";
+  // v2.25.0 (character pass): a personal-best callout when this
+  // grade beats my own record for this passage + mode. The
+  // record is device-local (localStorage), keyed by the
+  // passage label and the mode; the first grade of a passage
+  // sets the baseline silently — the callout is earned, never
+  // announced for a first attempt.
+  const bestEl = $("bestLine");
+  if (bestEl){
+    const pbKey = "tp_pb|" + p.label + "|" + (mode === "speak" ? "speaking" : "typing");
+    let prev = null;
+    try { prev = JSON.parse(localStorage.getItem(pbKey) || "null"); } catch(e){}
+    const beat = !!(prev && (grade.pct > prev.pct ||
+      (grade.pct === prev.pct && lastRoundDurationMs != null && prev.ms != null && lastRoundDurationMs < prev.ms)));
+    bestEl.hidden = !beat;
+    if (beat) bestEl.textContent = RRG.t("sd.newBest");
+    try {
+      if (!prev || grade.pct > prev.pct || (grade.pct === prev.pct && lastRoundDurationMs != null && (prev.ms == null || lastRoundDurationMs < prev.ms)))
+        localStorage.setItem(pbKey, JSON.stringify({ pct: grade.pct, ms: lastRoundDurationMs }));
+    } catch(e){}
+  }
   $("resultPanel").classList.remove("hidden");
   musicSetSoloDuck(false);
-  $("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  // v2.25.0: the stage engine owns placement now (the Result
+  // beat of the Round stage / the solo Result stage) — the old
+  // scroll-into-view is retired.
 }
 function gradeFromText(text){
   const p = getPassage();
@@ -3793,6 +4053,12 @@ function gradeFromText(text){
   // in a lobby could farm solo results. Solo stats require no
   // active room; multiplayer stats require a playing round.
   if (!mpState.active || inMpRound) recordStats(grade, inMpRound ? "multiplayer" : "solo", false);
+  // v2.25.0: solo grading lands on the Result stage; in a room
+  // the beat follows mpState.submitted (mpSubmitResult set it)
+  // and the room render that follows re-derives the stage.
+  // (Guarded like the page's other optional collaborators: the
+  // check suites stub-run this function outside the page.)
+  if (!mpState.active && typeof sdStage !== "undefined"){ sdStage.soloPhase = "result"; sdApplyStage(); }
   return grade;
 }
 // Microphone access: ask through getUserMedia so the browser itself pops up
@@ -3853,6 +4119,8 @@ function setupSpeech(){
     }
     interimTranscript = interim;
     $("liveTranscript").textContent = (finalTranscript + interim).trim() || RRG.t("sd.listening");
+    // v2.25.0: live grading follows the spoken words too.
+    sdLiveGradeSoon();
   };
   recognition.onend = function(){
     recognising = false;
@@ -3947,7 +4215,9 @@ function startSoloRound(){
       // at this line and skipped the scroll below. Its real home
       // is the study panel's own status line, #studyStatus.
       $("studyStatus").textContent = RRG.t("sd.soloDrew", { label: drawn.label });
-      $("studyPanel").scrollIntoView({ behavior: "smooth" });
+      // v2.25.0: the draw lands on the Study stage.
+      sdStage.soloPhase = "study";
+      sdApplyStage();
       return;
     }
   }
@@ -3967,7 +4237,28 @@ function startSoloRound(){
     renderScaffold();
   }
   enterRoundChrome();
-  $("testPanel").scrollIntoView({ behavior: "smooth" });
+  // v2.25.0: the solo Recite stage (the study panel has left
+  // the stage; the test panel is the whole stage now).
+  sdStage.soloPhase = "recite";
+  sdLiveGradeReset();
+  sdApplyStage();
+}
+// v2.25.0: the solo flow walks the same frames as a match —
+// Choose → Study → Recite → Result. The study panel's button
+// therefore STOPS at Study first (the passage is read there,
+// and its Hide button starts the recitation); pressing it
+// while already studying starts the round, as before.
+function sdSoloStart(){
+  if (mpState.active) return;
+  // A random draw has nothing to study until it is drawn —
+  // startSoloRound's draw branch does that and lands on Study.
+  if (sdStage.soloPhase === "choose" && !(passageSource === "random" && !soloDrawn)){
+    renderStudy();
+    sdStage.soloPhase = "study";
+    sdApplyStage();
+    return;
+  }
+  startSoloRound();
 }
 $("hideBtn").addEventListener("click", function(){
   // v2.8.0: in a random-draw room round the study panel is the
@@ -3980,14 +4271,20 @@ $("hideBtn").addEventListener("click", function(){
     mpState.studiedRound = mpState.room.round || 1;
     $("studyPanel").classList.add("hidden");
     $("testPanel").classList.remove("hidden");
-    $("testPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    // v2.25.0: the beat flips from Reveal to Recite.
+    sdApplyStage();
     return;
   }
   startSoloRound();
 });
-$("soloBtn").addEventListener("click", startSoloRound);
-$("peekBtn").addEventListener("click", function(){ $("studyPanel").classList.remove("hidden"); $("studyPanel").scrollIntoView({ behavior: "smooth" }); });
-$("peekBtn2").addEventListener("click", function(){ $("studyPanel").classList.remove("hidden"); $("studyPanel").scrollIntoView({ behavior: "smooth" }); });
+$("soloBtn").addEventListener("click", sdSoloStart);
+// v2.25.0: Peek is an OVERLAY inside the Round stage now — the
+// passage floats over the round and closes back into it; the
+// study panel itself never leaves its own stage for a peek
+// (before, peeking unhid the study panel mid-round and left
+// both panels on the page).
+$("peekBtn").addEventListener("click", sdOpenPeek);
+$("peekBtn2").addEventListener("click", sdOpenPeek);
 $("modeType").addEventListener("click", function(){ setMode("type"); });
 $("modeSpeak").addEventListener("click", function(){ setMode("speak"); });
 $("gradeTypeBtn").addEventListener("click", function(){ gradeFromText($("typeInput").value); });
@@ -4004,19 +4301,33 @@ $("retryBtn").addEventListener("click", function(){
   if (mpState.active && mpState.submitted){
     $("resultPanel").classList.add("hidden");
     exitRoundChrome();
-    $("lobbyPanel").scrollIntoView({ behavior: "smooth" });
+    // v2.25.0: back to the Lobby stage view of the live room.
+    sdStage.roundExited = true;
+    sdApplyStage();
     return;
   }
   $("resultPanel").classList.add("hidden");
   $("typeInput").value = ""; finalTranscript = "";
   $("liveTranscript").textContent = RRG.t("sd.speakPlaceholder");
   interimTranscript = ""; wantListening = false;
-  $("testPanel").scrollIntoView({ behavior: "smooth" });
+  // v2.25.0: solo retry re-enters the Recite stage.
+  sdStage.soloPhase = "recite";
+  sdLiveGradeReset();
+  sdApplyStage();
 });
 $("changeBtn").addEventListener("click", function(){
-  if (mpState.active){ $("lobbyPanel").scrollIntoView({ behavior: "smooth" }); return; }
+  if (mpState.active){
+    // v2.25.0: back to the Lobby stage view of the live room.
+    sdStage.roundExited = true;
+    sdApplyStage();
+    return;
+  }
   musicSoloRoundEnd(); exitRoundChrome();
-  renderStudy(); window.scrollTo({ top: 0, behavior: "smooth" });
+  renderStudy();
+  // v2.25.0: solo "change passage" returns to the Choose stage.
+  sdStage.soloPhase = "choose";
+  sdApplyStage();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 $("mpCreateBtn").addEventListener("click", mpCreateRoom);
 $("mpJoinBtn").addEventListener("click", mpJoinRoom);
@@ -4099,7 +4410,9 @@ $("mpRejoinBtn").addEventListener("click", function(){
   if (mySeat && mySeat.heldOut) return;
   $("testPanel").classList.remove("hidden");
   enterRoundChrome();
-  $("testPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  // v2.25.0: clearing the override returns the Round stage.
+  sdStage.roundExited = false;
+  sdApplyStage();
 });
 // ── v2.8.0 wiring: room mode, passage source, hide %, player menu ──
 $("mpCreateModeType").addEventListener("click", function(){ mpSetPendingMode("typing"); });
@@ -4153,6 +4466,619 @@ document.addEventListener("pointerdown", function(ev){
 });
 document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") mpClosePlayerMenu(); });
 
+// ── v2.25.0: the stage engine ──
+// "Showdown, one step at a time" (DESIGN.md; adopted by Paul
+// 19 Dec 2026, decisions D1–D5 + the character pass). The page
+// shows ONE stage at a time. The stage is a pure derivation of
+// room state (mpDeriveStage below reads mpState + the solo
+// phase and nothing else), so a refresh at any moment lands
+// back in the right stage: Choose → Lobby → Countdown → Round
+// (beats: Reveal / Recite / Waiting) → Results; solo runs
+// Choose → Study → Recite → Result through the same frames.
+// Panels that are not on the current stage wait in #stageStore
+// (display:none) — absent from the stage, unreachable and out
+// of the tab order, while staying in the document so every
+// renderer that addresses them by id keeps working unchanged.
+// The travellers (the player list, the session board, the chat
+// box, and the round's own panels) are MOVED between homes,
+// never copied: FLIP glides them, and chat scroll + half-typed
+// input survive every move because the nodes themselves move.
+// Motion: 300ms, cubic-bezier(0.22,0.61,0.21,1), transform and
+// opacity only; animation never gates a control or a clock;
+// prefers-reduced-motion cuts cleanly with the model unchanged.
+const sdStage = {
+  soloPhase: "choose",        // choose | study | recite | result
+  restoring: document.documentElement.classList.contains("sd-restoring"),
+  roundExited: false,         // stepped out of a live round (Lobby view)
+  sheetOpen: false,
+  sheetTab: "chat",
+  key: "",                    // last applied stage:beat:layout signature
+  gen: 0,                     // leave-animation generation guard
+  prevPlayers: {},            // lobby-life render diff
+  boardPoints: {},            // session-points count-up memory
+  graceSeenAt: 0,             // first local sighting of graceEndsAt
+  firstToastRound: null,
+  winnerAnnouncedRound: null,
+  myTitleAnnouncedRound: null,
+  cdTimer: null, cdShown: null, goShownFor: null,
+  chatSeenAt: 0
+};
+function sdReducedMotion(){
+  try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return false; }
+}
+function sdIsDesktop(){ return window.innerWidth >= 1100; }
+function mpDeriveStage(){
+  if (sdStage.restoring) return { stage: "holding", beat: "" };
+  const room = mpState.room;
+  if (mpState.active && room){
+    if (room.status === "lobby") return { stage: "lobby", beat: "" };
+    if (room.status === "starting") return { stage: "countdown", beat: "" };
+    if (room.status === "playing"){
+      if (sdStage.roundExited && !mpState.submitted) return { stage: "lobby", beat: "" };
+      const me = (room.players || {})[mpState.playerId] || {};
+      if (me.heldOut) return { stage: "round", beat: "waiting" };
+      if (mpState.submitted) return { stage: "round", beat: "waiting" };
+      if (room.passageSource === "random" && mpState.studiedRound !== (room.round || 1))
+        return { stage: "round", beat: "reveal" };
+      return { stage: "round", beat: "recite" };
+    }
+    if (room.status === "finished") return { stage: "results", beat: "" };
+    return { stage: "lobby", beat: "" };
+  }
+  return { stage: sdStage.soloPhase, beat: "" };
+}
+// Where each panel lives on each stage (DESIGN.md §4 + Appendix
+// A). "main" = the centre column; "railPlayers"/"railChat" = the
+// desktop rail's slots; "sheetPlayers"/"sheetChat" = the phone
+// sheet's slots; anything unlisted waits in the store.
+function sdPlacements(stage, beat, desktop){
+  const P = {};
+  const put = function(id, home){ P[id] = home; };
+  if (stage === "choose"){
+    put("sdHero", "main"); put("setupPanel", "main"); put("multiplayerPanel", "main");
+  } else if (stage === "study"){
+    put("studyPanel", "main");
+  } else if (stage === "recite"){
+    put("testPanel", "main");
+  } else if (stage === "result"){
+    put("resultPanel", "main");
+  } else if (stage === "lobby"){
+    put("lobbyPanel", "main"); put("studyPanel", "main");
+    if (desktop){ put("mpPlayerList", "railPlayers"); put("sessionBoardWrap", "railPlayers"); put("chatWrap", "railChat"); }
+  } else if (stage === "countdown"){
+    put("countdownPanel", "main");
+    if (desktop){ put("mpPlayerList", "railPlayers"); put("sessionBoardWrap", "railPlayers"); put("chatWrap", "railChat"); }
+  } else if (stage === "round"){
+    if (beat === "reveal") put("studyPanel", "main");
+    else if (beat === "recite") put("testPanel", "main");
+    else { put("waitingPanel", "main"); put("resultPanel", "main"); }
+    if (desktop){ put("mpPlayerList", "railPlayers"); put("chatWrap", "railChat"); }
+    else { put("mpPlayerList", "sheetPlayers"); put("chatWrap", "sheetChat"); }
+  } else if (stage === "results"){
+    put("leaderboardPanel", "main"); put("resultPanel", "main"); put("sessionBoardWrap", "main");
+    if (desktop){ put("mpPlayerList", "railPlayers"); put("chatWrap", "railChat"); }
+    else { put("mpPlayerList", "sheetPlayers"); put("chatWrap", "sheetChat"); }
+  }
+  return P;
+}
+const SD_STAGE_IDS = ["sdHero", "setupPanel", "multiplayerPanel", "lobbyPanel", "studyPanel",
+  "testPanel", "resultPanel", "leaderboardPanel", "sessionBoardWrap", "countdownPanel", "waitingPanel",
+  "mpPlayerList", "chatWrap"];
+function sdHomeEl(home){
+  if (home === "main") return $("stageMain");
+  if (home === "railPlayers") return $("railPlayersSlot");
+  if (home === "railChat") return $("railChatSlot");
+  if (home === "sheetPlayers") return $("sheetPlayersSlot");
+  if (home === "sheetChat") return $("sheetChatSlot");
+  return $("stageStore");
+}
+// FLIP: record the traveller's box, let the caller move it,
+// then glide it from the old box to the new one. Returns a
+// cleanup that must run once the glide ends (or immediately).
+function sdFlipRecord(el){
+  if (!el || !el.getBoundingClientRect) return null;
+  const r = el.getBoundingClientRect();
+  if (!r.width && !r.height) return null;
+  return { el: el, x: r.left, y: r.top, w: r.width };
+}
+function sdFlipPlay(rec){
+  if (!rec) return;
+  const el = rec.el;
+  const r = el.getBoundingClientRect();
+  if (!r.width && !r.height) return;
+  const dx = rec.x - r.left, dy = rec.y - r.top;
+  const sx = rec.w && r.width ? Math.max(0.2, Math.min(1, rec.w / r.width)) : 1;
+  if (!dx && !dy && sx === 1) return;
+  if (sdReducedMotion()) return;
+  el.style.transformOrigin = "top left";
+  el.style.transform = "translate(" + dx + "px," + dy + "px) scaleX(" + sx + ")";
+  el.classList.add("sd-travelling");
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      el.style.transform = "";
+      setTimeout(function(){
+        el.classList.remove("sd-travelling");
+        el.style.transformOrigin = "";
+      }, 340);
+    });
+  });
+}
+function sdApplyStage(){
+  const root = $("stageRoot");
+  if (!root) return;
+  const d = mpDeriveStage();
+  const desktop = sdIsDesktop();
+  const layout = (mpState.active && desktop && (d.stage === "lobby" || d.stage === "countdown" || d.stage === "round" || d.stage === "results")) ? "rail" : "single";
+  const key = d.stage + ":" + d.beat + ":" + layout;
+  const first = !sdStage.key;
+  if (key === sdStage.key && !first){ sdSyncStageChrome(d); return; }
+  const prevStage = sdStage.key ? sdStage.key.split(":")[0] : "";
+  sdStage.key = key;
+  sdStage.gen++;
+  const gen = sdStage.gen;
+  root.setAttribute("data-stage", d.stage);
+  root.setAttribute("data-beat", d.beat || "");
+  root.setAttribute("data-layout", layout);
+  const place = sdPlacements(d.stage, d.beat, desktop);
+  const main = $("stageMain"), store = $("stageStore");
+  // Record the travellers before anything moves.
+  const flips = [];
+  ["chatWrap", "mpPlayerList", "sessionBoardWrap", "studyPanel", "testPanel", "resultPanel", "leaderboardPanel"].forEach(function(id){
+    const el = $(id);
+    if (el && el.parentNode && el.parentNode !== store) flips.push(sdFlipRecord(el));
+  });
+  // Leaving blocks fade out (120ms) and then retire to the
+  // store; entering blocks rise in. Reduced motion: straight
+  // moves, no fades.
+  const reduced = sdReducedMotion();
+  const entered = [];
+  SD_STAGE_IDS.forEach(function(id){
+    const el = $(id);
+    if (!el) return;
+    const home = place[id];
+    const target = home ? sdHomeEl(home) : store;
+    if (el.parentNode === target) return;
+    if (!home && !reduced && el.parentNode && el.parentNode !== store && el.offsetParent !== null){
+      el.classList.add("stage-leave");
+      setTimeout(function(){
+        el.classList.remove("stage-leave");
+        // Retire only if this pass still owns the element and
+        // the lobby-panel anchor did not claim it meanwhile.
+        if (gen === sdStage.gen && !place[id] && el.parentNode && el.parentNode.id !== "lobbyPanel")
+          store.appendChild(el);
+      }, 130);
+    } else {
+      el.classList.remove("stage-leave");
+      target.appendChild(el);
+      if (home === "main" && !first) entered.push(el);
+    }
+  });
+  entered.forEach(function(el){
+    el.classList.remove("stage-enter");
+    void el.offsetWidth;
+    el.classList.add("stage-enter");
+  });
+  // Slot order inside the rail / sheet: the player list first,
+  // the session board under it (Appendix A).
+  [["mpPlayerList", "railPlayers"], ["sessionBoardWrap", "railPlayers"],
+   ["mpPlayerList", "sheetPlayers"]].forEach(function(pair){
+    const el = $(pair[0]);
+    if (el && place[pair[0]] === pair[1]) sdHomeEl(pair[1]).appendChild(el);
+  });
+  // Travellers that changed parent glide home (FLIP).
+  flips.forEach(function(rec){
+    if (!rec) return;
+    const home = place[rec.el.id];
+    if (home && rec.el.parentNode === sdHomeEl(home)) sdFlipPlay(rec);
+  });
+  // The session board's anchor inside the lobby panel: when the
+  // board is home (lobby/results), keep it exactly where it sat.
+  sdRestoreAnchor("sessionBoardWrap", "sessionBoardAnchor");
+  sdRestoreAnchor("mpPlayerList", "playersAnchor");
+  sdRestoreAnchor("chatWrap", "chatAnchor");
+  sdSyncStageChrome(d);
+  sdStageTick(d);
+  // GO! bursts once, on the countdown → round edge only.
+  if (d.stage === "round") sdMaybeGo(prevStage);
+  // Character-pass announcements ride the Results entry.
+  if (d.stage === "results") sdAnnounceResults();
+}
+// An element that belongs inside the lobby panel returns to its
+// anchor when its stage home is that panel again.
+function sdRestoreAnchor(id, anchorId){
+  const el = $(id), anchor = $(anchorId);
+  if (!el || !anchor || !anchor.parentNode) return;
+  if (el.parentNode === $("stageMain") || el.parentNode === $("stageStore")){
+    // Only the Results stage parks the board in the main column;
+    // the list and chat return to the panel whenever the stage
+    // is the lobby (their placement map says so via the anchor).
+    if (id !== "sessionBoardWrap" || $("stageRoot").getAttribute("data-stage") === "lobby")
+      anchor.parentNode.insertBefore(el, anchor.nextSibling);
+  }
+}
+function sdSyncStageChrome(d){
+  const root = $("stageRoot");
+  const rail = $("sdRail"), pill = $("sdChatPill"), sheet = $("sdSheet");
+  const inRoom = !!mpState.active;
+  const desktop = sdIsDesktop();
+  const railStages = d.stage === "lobby" || d.stage === "countdown" || d.stage === "round" || d.stage === "results";
+  if (rail) rail.hidden = !(inRoom && desktop && railStages);
+  const sheetStages = d.stage === "round" || d.stage === "results";
+  if (pill) pill.hidden = !(inRoom && !desktop && sheetStages);
+  if (sheet && (!inRoom || desktop || !sheetStages) && sdStage.sheetOpen) sdSheetSet(false);
+  if (rail){
+    const slim = d.stage === "countdown";
+    rail.classList.toggle("slim", slim);
+    $("railChatSlot").style.display = slim ? "none" : "";
+    $("railTitle").textContent = slim ? RRG.t("sd.playersTab") : RRG.t("sd.playersTab") + " · " + RRG.t("sd.chatTab");
+    $("railCode").textContent = mpState.roomCode ? "#" + mpState.roomCode : "";
+    // The collapsed choice is the player's, remembered for the
+    // session; the width default only applies when they have
+    // not chosen (DESIGN.md §4.4).
+    let collapsed = null;
+    try { const v = sessionStorage.getItem("tp_rail_collapsed"); if (v !== null) collapsed = v === "1"; } catch(e){}
+    if (collapsed === null) collapsed = window.innerWidth < 1280;
+    root.setAttribute("data-rail", collapsed ? "collapsed" : "open");
+    $("railToggleBtn").textContent = collapsed ? "‹" : "›";
+    $("railToggleBtn").setAttribute("aria-label", RRG.t(collapsed ? "sd.expandRail" : "sd.collapseRail"));
+    // The strip's avatar stack mirrors the room.
+    const stack = $("railStripAvatars");
+    if (stack && mpState.room){
+      stack.innerHTML = mpPlayerEntries(mpState.room).slice(0, 5).map(function(p){ return avatarHTML(p); }).join("");
+    }
+  }
+  // Result panel buttons that duplicate the standings' own
+  // controls hide in a match context (DESIGN.md §4.5).
+  const rp = $("resultPanel");
+  if (rp){
+    const inMatch = inRoom && d.stage === "results";
+    $("retryBtn").style.display = inMatch ? "none" : "";
+    $("changeBtn").style.display = inMatch ? "none" : "";
+  }
+  // The Waiting beat's line tracks the room on every render,
+  // not just on the stage change that opened the beat.
+  if (d.stage === "round" && d.beat === "waiting") sdRenderWaiting();
+  sdRenderChatBadges();
+}
+function sdChatVisible(){
+  const root = $("stageRoot");
+  const stage = root.getAttribute("data-stage");
+  const chatEl = $("chatWrap");
+  if (!chatEl) return false;
+  if (sdIsDesktop()){
+    if (!(stage === "lobby" || stage === "round" || stage === "results")) return false;
+    return root.getAttribute("data-rail") !== "collapsed" && chatEl.parentNode === $("railChatSlot");
+  }
+  if (stage === "lobby") return chatEl.parentNode !== $("stageStore") && chatEl.parentNode !== $("sheetChatSlot");
+  if (stage === "round" || stage === "results")
+    return sdStage.sheetOpen && sdStage.sheetTab === "chat" && chatEl.parentNode === $("sheetChatSlot");
+  return false;
+}
+function sdRenderChatBadges(){
+  const n = chat.unread || 0;
+  const rail = $("railUnread"), pillCount = $("sdChatPillCount");
+  if (rail){ rail.hidden = n === 0; rail.textContent = n > 99 ? "99+" : String(n); }
+  if (pillCount){ pillCount.hidden = n === 0; pillCount.textContent = n > 99 ? "99+" : String(n); }
+  if (n > 0 && sdChatVisible()){
+    chat.unread = 0;
+    if (rail) rail.hidden = true;
+    if (pillCount) pillCount.hidden = true;
+  }
+}
+// The restore holding state ends: the stage derives from
+// whatever state actually exists (in practice, Choose).
+function sdRestoreSettle(){
+  if (!sdStage.restoring) return;
+  sdStage.restoring = false;
+  document.documentElement.classList.remove("sd-restoring");
+  sdStage.key = "";
+  sdApplyStage();
+}
+function sdSheetSet(open, tab){
+  const sheet = $("sdSheet");
+  if (!sheet) return;
+  sdStage.sheetOpen = !!open;
+  if (tab) sdStage.sheetTab = tab;
+  $("sheetPlayersSlot").hidden = sdStage.sheetTab !== "players";
+  $("sheetChatSlot").hidden = sdStage.sheetTab !== "chat";
+  $("sheetTabPlayers").classList.toggle("active", sdStage.sheetTab === "players");
+  $("sheetTabChat").classList.toggle("active", sdStage.sheetTab === "chat");
+  if (open){
+    sheet.hidden = false;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ sheet.classList.add("open"); }); });
+  } else {
+    sheet.classList.remove("open");
+    setTimeout(function(){ if (!sdStage.sheetOpen) sheet.hidden = true; }, sdReducedMotion() ? 0 : 260);
+  }
+  sdRenderChatBadges();
+}
+// ── The countdown driver + the pixel cloud ──
+// The numeral is derived from the room's startAt on a 100ms
+// tick; the DIGIT swaps instantly (never fades or slides —
+// DESIGN.md §5.3) and lands with the slam settle + the cloud.
+function sdStageTick(d){
+  const wantCd = d.stage === "countdown";
+  if (wantCd && !sdStage.cdTimer){
+    sdStage.cdShown = null;
+    sdStage.cdTimer = setInterval(sdCountdownTick, 100);
+    sdCountdownTick();
+  } else if (!wantCd && sdStage.cdTimer){
+    clearInterval(sdStage.cdTimer);
+    sdStage.cdTimer = null;
+    sdCloudStop("cdCloud");
+  }
+}
+function sdCountdownTick(){
+  const room = mpState.room;
+  const numEl = $("countNum");
+  if (!room || typeof room.startAt !== "number" || !numEl) return;
+  $("countRef").textContent = room.passage ? (room.passage.label || "") : "";
+  const n = Math.max(1, Math.min(3, Math.ceil((room.startAt - Date.now()) / 1000)));
+  if (n !== sdStage.cdShown){
+    sdStage.cdShown = n;
+    numEl.textContent = String(n);
+    numEl.classList.remove("slam");
+    void numEl.offsetWidth;
+    numEl.classList.add("slam");
+    sdCloudBurst("cdCloud", 26);
+  }
+}
+// GO! — the burst that clears: shown once, when the round stage
+// is entered from the countdown (never on a refresh mid-round).
+function sdMaybeGo(prevStage){
+  const room = mpState.room;
+  if (!room) return;
+  const round = room.round || 1;
+  if (prevStage !== "countdown" || sdStage.goShownFor === round) return;
+  sdStage.goShownFor = round;
+  sdAnnounce(RRG.t("sd.go"), null, 650);
+}
+// Pixel clouds: small drifting squares in the Project palette
+// (Muse blue from --accent, silver, white) behind the announced
+// element only. Canvas, transform-free, skipped entirely under
+// reduced motion.
+const sdClouds = {};
+function sdCloudColors(){
+  let accent = "#0064D1";
+  try { accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || accent; } catch(e){}
+  return [accent, "#C0CBD6", "#FFFFFF", accent];
+}
+function sdCloudBurst(canvasId, count){
+  const cv = $(canvasId);
+  if (!cv || sdReducedMotion()) return;
+  const ctx = cv.getContext("2d");
+  if (!ctx) return;
+  const colors = sdCloudColors();
+  const parts = [];
+  for (let i = 0; i < (count || 30); i++){
+    parts.push({
+      x: cv.width / 2 + (Math.random() - 0.5) * cv.width * 0.55,
+      y: cv.height / 2 + (Math.random() - 0.5) * cv.height * 0.5,
+      s: 3 + Math.random() * 5,
+      vx: (Math.random() - 0.5) * 0.5, vy: -0.2 - Math.random() * 0.5,
+      a: 0.35 + Math.random() * 0.55, c: colors[i % colors.length]
+    });
+  }
+  const old = sdClouds[canvasId];
+  if (old) cancelAnimationFrame(old.raf);
+  const cloud = sdClouds[canvasId] = { raf: 0, until: performance.now() + 1400 };
+  const step = function(now){
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (now > cloud.until){ delete sdClouds[canvasId]; return; }
+    parts.forEach(function(p){
+      p.x += p.vx; p.y += p.vy; p.a -= 0.006;
+      if (p.a <= 0) return;
+      ctx.globalAlpha = Math.max(0, p.a);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(p.x, p.y, p.s, p.s);
+    });
+    ctx.globalAlpha = 1;
+    cloud.raf = requestAnimationFrame(step);
+  };
+  cloud.raf = requestAnimationFrame(step);
+}
+function sdCloudStop(canvasId){
+  const cloud = sdClouds[canvasId];
+  if (cloud){ cancelAnimationFrame(cloud.raf); delete sdClouds[canvasId]; }
+  const cv = $(canvasId);
+  if (cv){ const ctx = cv.getContext("2d"); if (ctx) ctx.clearRect(0, 0, cv.width, cv.height); }
+}
+// ── Announcements (ADOPTED.md): an element appears LARGE at
+// centre screen inside the pixel cloud, then zooms back out to
+// its real home slot — one travelling element (FLIP), landing
+// exactly in its real slot. With no home (GO!, the winner
+// line), it bursts and fades where it stands.
+function sdAnnounce(html, targetEl, holdMs){
+  const layer = $("sdAnnounce"), content = $("sdAnnounceContent");
+  if (!layer || !content) return;
+  content.innerHTML = html;
+  layer.hidden = false;
+  layer.classList.remove("flying");
+  layer.classList.add("pop");
+  content.style.transform = "";
+  content.style.opacity = "";
+  sdCloudBurst("sdAnnounceCloud", 34);
+  const finish = function(){ layer.hidden = true; layer.classList.remove("pop", "flying"); };
+  setTimeout(function(){
+    if (layer.hidden) return;
+    if (targetEl && targetEl.getBoundingClientRect){
+      const t = targetEl.getBoundingClientRect();
+      const c = content.getBoundingClientRect();
+      if (t.width && c.width){
+        const dx = (t.left + t.width / 2) - (c.left + c.width / 2);
+        const dy = (t.top + t.height / 2) - (c.top + c.height / 2);
+        const s = Math.max(0.25, Math.min(1, t.width / c.width));
+        targetEl.style.visibility = "hidden";
+        layer.classList.add("flying");
+        content.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + s + ")";
+        content.style.opacity = "0.9";
+        setTimeout(function(){
+          targetEl.style.visibility = "";
+          finish();
+        }, sdReducedMotion() ? 60 : 470);
+        return;
+      }
+    }
+    content.style.opacity = "0";
+    layer.classList.add("flying");
+    setTimeout(finish, sdReducedMotion() ? 60 : 300);
+  }, holdMs || 900);
+}
+// The Results announcements: the winner line bursts at centre
+// and flies home to the banner; MY OWN title does the same to
+// its line under my name. Once per round each (render passes
+// repeat; announcements must not).
+function sdAnnounceResults(){
+  const room = mpState.room;
+  if (!room || room.status !== "finished") return;
+  const round = room.round || 1;
+  const entries = mpSortSubmissions(room.submissions || {});
+  if (sdStage.winnerAnnouncedRound !== round && entries.length > 1){
+    const top = entries[0];
+    const tied = entries.filter(function(e){ return e.pct === top.pct && e.correct === top.correct && (e.durationMs || 0) === (top.durationMs || 0); });
+    if (tied.length <= 1){
+      sdStage.winnerAnnouncedRound = round;
+      const banner = $("winnerBanner");
+      banner.classList.remove("burst"); void banner.offsetWidth; banner.classList.add("burst");
+      sdAnnounce(banner.innerHTML, banner, 1000);
+    }
+  }
+  if (sdStage.myTitleAnnouncedRound !== round){
+    const rec = (room.session && room.session.players || {})[mpState.playerId];
+    if (rec && rec.titleKey && rec.titleRound === round){
+      sdStage.myTitleAnnouncedRound = round;
+      const mine = document.querySelector('[data-title-for="' + mpState.playerId + '"]');
+      if (mine){
+        const def = titleDef(rec.titleKey);
+        setTimeout(function(){
+          sdAnnounce((def ? def.emoji + " " : "") + escapeHTML(sdTitleText(rec.titleKey)), mine, 1000);
+        }, 1300);
+      }
+    }
+  }
+}
+// ── The Waiting beat's line: who is still out there ──
+function sdRenderWaiting(){
+  const room = mpState.room;
+  const line = $("waitingLine");
+  if (!room || !line) return;
+  const players = room.players || {};
+  const subs = room.submissions || {};
+  const still = Object.keys(players).filter(function(id){
+    const p = players[id];
+    return p && !p.isBot && !subs[id] && !p.heldOut && p.online !== false;
+  }).map(function(id){ return players[id].name || RRG.t("shell.player"); });
+  line.textContent = still.length ? RRG.t("sd.stillReciting", { names: still.join(", ") }) : "";
+}
+// ── Live grading feedback (character pass) ──
+// The pure grader re-runs on the current input (typing: the
+// text box; speaking: the transcript so far) and the chips show
+// the running counts — effects AROUND the passage, never on
+// top of the Bible text. A streak flame appears at 10+ correct
+// in a row (trailing correct marks among attempted words).
+const sdLive = { correct: 0, wrong: 0, raf: 0 };
+function sdLiveGradeReset(){
+  sdLive.correct = 0; sdLive.wrong = 0;
+  const wrap = $("liveGrade");
+  if (wrap) wrap.hidden = true;
+}
+function sdLiveGrade(){
+  const wrap = $("liveGrade");
+  if (!wrap) return;
+  const text = mode === "speak"
+    ? (finalTranscript + " " + interimTranscript)
+    : $("typeInput").value;
+  const said = tokeniseWords(text || "");
+  if (!said.length){ wrap.hidden = true; return; }
+  const g = gradeRecitation(getPassage().tokens, said, mode);
+  const wrong = (g.wrong || 0) + (g.misspelt || 0);
+  wrap.hidden = false;
+  const cEl = $("lgCorrect"), wEl = $("lgWrong"), sEl = $("lgStreak");
+  cEl.textContent = RRG.t("sd.liveCorrect", { n: g.correct });
+  wEl.textContent = RRG.t("sd.liveWrong", { n: wrong });
+  if (g.correct > sdLive.correct){ cEl.classList.remove("settle"); void cEl.offsetWidth; cEl.classList.add("settle"); }
+  if (wrong > sdLive.wrong){ wEl.classList.remove("shake"); void wEl.offsetWidth; wEl.classList.add("shake"); }
+  sdLive.correct = g.correct; sdLive.wrong = wrong;
+  let streak = 0;
+  for (let i = g.marks.length - 1; i >= 0; i--){
+    const st = g.marks[i].status;
+    if (st === "pending") continue;
+    if (st === "correct") streak++;
+    else break;
+  }
+  if (streak >= 10){ sEl.hidden = false; sEl.textContent = RRG.t("sd.liveStreak", { n: streak }); }
+  else sEl.hidden = true;
+}
+function sdLiveGradeSoon(){
+  if (sdLive.raf) return;
+  sdLive.raf = requestAnimationFrame(function(){ sdLive.raf = 0; sdLiveGrade(); });
+}
+// Session points count-up (cosmetic): the span's final text is
+// always the exact rendered figure; the animation only walks
+// the number up to it.
+function sdCountUp(el, from, to){
+  const wins = parseInt(el.getAttribute("data-wins"), 10) || 0;
+  const tail = wins > 0 ? " · 🏆 " + wins : "";
+  const t0 = performance.now();
+  const step = function(now){
+    const f = Math.min(1, (now - t0) / 600);
+    const v = Math.round(from + (to - from) * f);
+    el.textContent = RRG.t("sd.sessionPts", { n: v }) + tail;
+    if (f < 1 && el.isConnected) requestAnimationFrame(step);
+    else el.textContent = RRG.t("sd.sessionPts", { n: to }) + tail;
+  };
+  requestAnimationFrame(step);
+}
+// Peek: the passage as an overlay inside the Round stage.
+function sdOpenPeek(){
+  $("peekText").innerHTML = passageHTML(getPassage());
+  $("peekOverlay").hidden = false;
+}
+// Stage chrome wiring (rail, sheet, pill, peek).
+$("railToggleBtn").addEventListener("click", function(){
+  const root = $("stageRoot");
+  const collapsed = root.getAttribute("data-rail") !== "collapsed";
+  try { sessionStorage.setItem("tp_rail_collapsed", collapsed ? "1" : "0"); } catch(e){}
+  sdStage.key = "";
+  sdApplyStage();
+});
+$("railStripChatBtn").addEventListener("click", function(){
+  try { sessionStorage.setItem("tp_rail_collapsed", "0"); } catch(e){}
+  sdStage.key = "";
+  sdApplyStage();
+});
+$("sdChatPill").addEventListener("click", function(){ sdSheetSet(true, "chat"); });
+$("sheetTabPlayers").addEventListener("click", function(){ sdSheetSet(true, "players"); });
+$("sheetTabChat").addEventListener("click", function(){ sdSheetSet(true, "chat"); });
+$("sheetCloseBtn").addEventListener("click", function(){ sdSheetSet(false); });
+(function(){
+  const grab = $("sheetGrab");
+  if (!grab) return;
+  let startY = null;
+  grab.addEventListener("pointerdown", function(ev){ startY = ev.clientY; });
+  grab.addEventListener("pointermove", function(ev){
+    if (startY !== null && ev.clientY - startY > 60){ startY = null; sdSheetSet(false); }
+  });
+  grab.addEventListener("pointerup", function(){ startY = null; });
+})();
+$("peekCloseBtn").addEventListener("click", function(){ $("peekOverlay").hidden = true; });
+$("peekOverlay").addEventListener("click", function(ev){ if (ev.target === this) this.hidden = true; });
+document.addEventListener("keydown", function(ev){
+  if (ev.key === "Escape" && !$("peekOverlay").hidden) $("peekOverlay").hidden = true;
+});
+$("typeInput").addEventListener("input", sdLiveGradeSoon);
+let sdResizeTimer = null;
+window.addEventListener("resize", function(){
+  if (sdResizeTimer) clearTimeout(sdResizeTimer);
+  sdResizeTimer = setTimeout(function(){
+    // Crossing the desktop/phone line re-derives the layout;
+    // within one layout a resize changes nothing on stage.
+    const layoutNow = (mpState.active && sdIsDesktop()) ? "rail" : "single";
+    const applied = $("stageRoot").getAttribute("data-layout");
+    if (layoutNow !== applied){ sdStage.key = ""; sdApplyStage(); }
+  }, 180);
+});
+
 // ── Page init ──
 renderShell();
 RRG.applyI18n(document);
@@ -4169,6 +5095,18 @@ RRG.init();
 RRG.onChange(gameOnAccountChange);
 mpInit();
 musicInit();
+// v2.25.0: the first stage placement — the Choose stage (or
+// the restore holding state, when a saved session exists and
+// the pre-paint script marked the page as restoring).
+sdApplyStage();
+// The holding state's fail-safe: if no room ever materialises
+// (Firebase unreachable, a restore that never settles), the
+// page falls back to the honest Choose stage rather than
+// holding forever. A real attach clears the flag in its first
+// render, long before this can fire.
+setTimeout(function(){
+  if (sdStage.restoring && !mpState.active) sdRestoreSettle();
+}, 6000);
 
 
 </script>
