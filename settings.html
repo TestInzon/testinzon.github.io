@@ -264,7 +264,7 @@ function renderMusicSettings(){
   renderTrackList();
   $("setVolume").value = String(Math.round(musicPrefVolume() * 100));
   $("setVolumeLabel").textContent = Math.round(musicPrefVolume() * 100) + "%";
-  if (window.RRG && RRG.paintRange) RRG.paintRange($("setVolume"));
+  if (typeof RRG !== "undefined" && RRG.paintRange) RRG.paintRange($("setVolume"));
   $("setMusicEnabled").checked = musicPrefEnabled();
   $("setDucking").checked = musicPrefDucking();
 }

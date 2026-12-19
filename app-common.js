@@ -665,6 +665,8 @@ function rrgDetachUserListeners(){
   // v2.20.0: the notification ledger dies with the session, so
   // the next sign-in baselines afresh.
   rrgNotifyReset();
+  // v2.22.1: the invite banner dies with the session too.
+  rrgInviteBannerReset();
   RRG._listeners.forEach(function(entry){
     try { entry.ref.off("value", entry.callback); } catch(e){}
   });
@@ -819,9 +821,18 @@ function rrgAttachUserListeners(){
     // so the badge re-renders from inside this listener too —
     // the same piggyback pattern as the two sidebar badges.
     rrgRenderDoorBadge();
+    // v2.22.1: the Home item's own invite badge rides the same
+    // piggyback (the door count's invites component is traceable
+    // to exactly one badged menu item — see SHELL-SPEC).
+    rrgRenderHomeBadge();
     // v2.20.0: a genuinely new invite may also pop a device
     // notification (the engine baselines the first sync).
     rrgNotifyObserveInvites();
+    // v2.22.1: a genuinely new invite also raises the in-page
+    // invite banner, and every delivery re-checks the pending
+    // records against their rooms (the liveness sweep).
+    rrgInviteBannerObserve();
+    rrgSweepDeadInvites();
     rrgEmit();
   });
   // Friend requests (v2.14.0): users/<uid>/friendRequests/{in,out},
@@ -1487,6 +1498,26 @@ function rrgRenderFriendBadge(){
   rrgRenderDoorBadge();
 }
 RRG.friendRequestCount = rrgFriendRequestCount;
+// v2.22.1: the Home item's invite badge — the owner (19 Dec 2026),
+// invited to a game, saw the door badge's "1" with "no where to
+// trace it to": game invites had NO badged menu item. The Home
+// item now carries span.sb-badge#sbHomeBadge with the pending
+// invite count — the same RRG.invites state behind the door
+// badge's third component and the homepage cards — rendered in
+// place from inside the invites listener, exactly like the two
+// badges above (SHELL-SPEC's traceability rule: every door
+// component maps to exactly one badged menu item). The count is
+// live invites only in effect: the v2.22.1 liveness sweep
+// removes dead records from the node, so they leave this count
+// with everything else. Guests have no invites node: always 0.
+function rrgRenderHomeBadge(){
+  const badge = $("sbHomeBadge");
+  if (!badge) return;
+  const total = RRG.user ? Object.keys(RRG.invites || {}).length : 0;
+  badge.textContent = total > 99 ? "99+" : String(total);
+  badge.hidden = total <= 0;
+}
+RRG.renderHomeBadge = rrgRenderHomeBadge;
 // v2.18.3: the DOOR badge (the owner, 19 Dec 2026: a waiting count
 // must show on the persistent UI, "not just when unfolding the
 // hamburger menu" — and for a friend request too, "not just
@@ -1686,7 +1717,12 @@ function rrgNotifyIsLeader(){ rrgNotifyBeat(); return notifyLeaseHeld; }
 //     the homepage's friends view is the one addressed
 //     (home.html#friends).
 //   Game invite — suppressed when this tab is visible AND the
-//     homepage is on screen (the invites panel lives there).
+//     homepage's invites panel is actually in the viewport
+//     (v2.22.1: home.html publishes window.__rrgInvitesVisible
+//     from an IntersectionObserver on the panel — before that,
+//     ANYWHERE on home.html suppressed the pop, even with the
+//     panel far off-screen, which is how an invite could arrive
+//     in silence at the top of the page).
 function rrgNotifyPageIs(re){
   try { return re.test(window.location.pathname || ""); } catch(e){ return false; }
 }
@@ -1708,7 +1744,11 @@ function rrgNotifyViewingRequests(){
 function rrgNotifyViewingInvites(){
   try {
     if (typeof document === "undefined" || document.visibilityState !== "visible") return false;
-    return rrgNotifyPageIs(/(^|\/)home\.html$/);
+    if (!rrgNotifyPageIs(/(^|\/)home\.html$/)) return false;
+    // v2.22.1: only the panel itself counts as "already looking
+    // at it" — home.html keeps window.__rrgInvitesVisible true
+    // exactly while the panel intersects the viewport.
+    return window.__rrgInvitesVisible === true;
   } catch(e){ return false; }
 }
 // The one gate every pop-up passes through, in order: signed
@@ -1920,6 +1960,219 @@ RRG.clearGameInvitesForRoom = function(code){
   });
   if (changed) rrgSentInvitesWrite(ledger);
 };
+// ── Invite liveness sweep + the invite banner (v2.22.1 — the owner,
+// 19 Dec 2026: invited to a game, he saw the red door badge "1"
+// with "no where to trace it to"; and "game invites should
+// expire when that lobby is closed") ──
+// The host-side cleanup above only runs on the HOST's client.
+// When a room dies any other way — closed by another client,
+// the inviter's device gone — the recipient's record used to
+// linger, and the door badge, the panel and (now) the Home
+// badge kept counting a dead invite. The sweep below is the
+// recipient-side half: whenever the invites listener delivers
+// records (and whenever home.html renders the panel), each
+// pending record's room is read once (rooms/<code> is
+// world-readable); a room that is gone — or already "closed" —
+// means the record is removed from the recipient's OWN invites
+// node (users/<uid> is owner-write, so the removal is
+// permitted; database.rules.json is untouched). The removal
+// re-fires the listener, so every surface that counts invites
+// — door badge, Home badge, panel, banner — drops the dead
+// invite on the same sync. A failed room read keeps the record
+// (a network wobble must never delete a live invite).
+const rrgSweepInFlight = {};
+function rrgSweepDeadInvites(){
+  if (!RRG.user || !RRG._db) return;
+  const uid = RRG.user.uid, db = RRG._db;
+  Object.keys(RRG.invites || {}).forEach(function(code){
+    if (rrgSweepInFlight[code]) return;
+    rrgSweepInFlight[code] = true;
+    let ref;
+    try { ref = db.ref("rooms/" + code); }
+    catch(e){ delete rrgSweepInFlight[code]; return; }
+    ref.once("value").then(function(snap){
+      delete rrgSweepInFlight[code];
+      const room = snap && snap.exists() ? snap.val() : null;
+      if (room && room.status !== "closed") return; // still live
+      if (!RRG.user || RRG.user.uid !== uid) return;
+      if (!(RRG.invites && RRG.invites[code])) return;
+      try {
+        const p = db.ref("users/" + uid + "/invites/" + code).remove();
+        if (p && p.catch) p.catch(function(){});
+      } catch(e){}
+      // The banner hears about it from the sweep — the one
+      // path that KNOWS the room ended (a record that simply
+      // vanished, via the panel or another tab, is not "ended").
+      rrgInviteBannerRoomEnded(code);
+    }, function(){ delete rrgSweepInFlight[code]; });
+  });
+}
+RRG.sweepDeadInvites = rrgSweepDeadInvites;
+// The banner: when a game invite ARRIVES, a persistent corner
+// card says who and which game, with Join and Dismiss — the
+// in-page companion to the v2.20.0 device notification, on
+// every hub page (Origin mirrors it). It follows the notify
+// engine's baseline rule: the first invites sync after sign-in
+// is the baseline, so a pre-existing invite never raises it
+// (the badges and the panel already carry those); only a
+// genuinely new arrival does. One card at a time — the newest
+// arrival; if more are waiting, the card says so and links to
+// the invites panel. Join walks the panel card's own path
+// (clear the record, hand the code over in sessionStorage,
+// navigate to the game). Dismiss does exactly what the panel
+// card's Dismiss does: remove the record. The card is a fixed
+// overlay — it shifts nothing — and it NEVER covers a round in
+// progress: while Showdown/Impostor reports an active round
+// (window.__rrgRoundActive, published by the game pages), an
+// arriving invite queues and the card appears when the round
+// ends. If the shown invite's room ends first, the sweep flips
+// the card to "That game has ended" and it fades on its own.
+// Guests never see it (no account, no invites listener).
+const inviteBannerState = {
+  uid: null, base: false, known: {},
+  queue: [], shown: null, endedCode: null, endedTimer: null
+};
+function rrgInviteBannerReset(){
+  inviteBannerState.uid = RRG.user ? RRG.user.uid : null;
+  inviteBannerState.base = false;
+  inviteBannerState.known = {};
+  inviteBannerState.queue = [];
+  inviteBannerState.shown = null;
+  inviteBannerState.endedCode = null;
+  if (inviteBannerState.endedTimer){ clearTimeout(inviteBannerState.endedTimer); inviteBannerState.endedTimer = null; }
+  rrgInviteBannerHide();
+}
+function rrgInviteBannerEl(){
+  let el = document.getElementById("inviteBanner");
+  if (el) return el;
+  el = document.createElement("div");
+  el.id = "inviteBanner";
+  el.className = "invite-banner";
+  el.setAttribute("role", "status");
+  el.hidden = true;
+  el.addEventListener("click", function(ev){
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    const join = t.closest("[data-ib-join]");
+    if (join){ rrgInviteBannerJoin(join.getAttribute("data-ib-join")); return; }
+    const dis = t.closest("[data-ib-dismiss]");
+    if (dis){ rrgInviteBannerDismiss(dis.getAttribute("data-ib-dismiss")); }
+  });
+  document.body.appendChild(el);
+  return el;
+}
+function rrgInviteBannerHide(){
+  const el = document.getElementById("inviteBanner");
+  if (el){ el.classList.remove("show"); el.hidden = true; }
+}
+function rrgInviteBannerObserve(){
+  const st = inviteBannerState;
+  if (!RRG.user){ if (st.uid !== null) rrgInviteBannerReset(); return; }
+  if (st.uid !== RRG.user.uid) rrgInviteBannerReset();
+  const map = RRG.invites || {};
+  if (!st.base){
+    // First sync after sign-in: everything already here is the
+    // baseline — known, but never bannered.
+    st.base = true;
+    Object.keys(map).forEach(function(code){ st.known[code] = true; });
+    return;
+  }
+  Object.keys(map).forEach(function(code){
+    if (st.known[code]) return;
+    st.known[code] = true;
+    st.queue.push(code);
+  });
+  // A record that left (joined, dismissed, swept) is forgotten,
+  // so a fresh invite always counts as a new arrival — the
+  // notify ledger's rule, mirrored.
+  Object.keys(st.known).forEach(function(code){
+    if (!map[code]) delete st.known[code];
+  });
+  st.queue = st.queue.filter(function(code){ return !!map[code]; });
+  rrgInviteBannerSync();
+}
+function rrgInviteBannerSync(){
+  const st = inviteBannerState;
+  if (!RRG.user){ rrgInviteBannerHide(); return; }
+  if (st.endedCode) return; // the ended state owns the card until it fades
+  st.queue = st.queue.filter(function(code){ return !!(RRG.invites && RRG.invites[code]); });
+  if (window.__rrgRoundActive === true){
+    // A round is being played: the invite waits. The game page
+    // calls RRG.inviteBannerSync again when the round ends.
+    st.shown = null;
+    rrgInviteBannerHide();
+    return;
+  }
+  const code = st.queue.length ? st.queue[st.queue.length - 1] : null;
+  if (!code){ st.shown = null; rrgInviteBannerHide(); return; }
+  const inv = RRG.invites[code] || {};
+  const isImp = inv.game === "impostor";
+  const others = st.queue.length - 1;
+  const el = rrgInviteBannerEl();
+  el.innerHTML =
+    '<div class="ib-text">' + (isImp ? "🎭" : "🎮") + " " +
+      rrgT("banner.invited", { name: escapeHTML(inv.from || rrgT("notify.aFriend")), game: isImp ? "Impostor" : "Showdown" }) + "</div>" +
+    '<div class="ib-actions">' +
+      '<button type="button" class="primary" data-ib-join="' + escapeHTML(code) + '">' + rrgT("banner.join") + "</button>" +
+      '<button type="button" data-ib-dismiss="' + escapeHTML(code) + '">' + rrgT("banner.dismiss") + "</button>" +
+    "</div>" +
+    (others > 0 ? '<a class="ib-more" href="home.html#invitesPanel">' + rrgT("banner.more", { n: others }) + "</a>" : "");
+  st.shown = code;
+  el.hidden = false;
+  void el.offsetWidth; // restart the fade-in if it was mid-dismiss
+  el.classList.add("show");
+}
+RRG.inviteBannerSync = rrgInviteBannerSync;
+function rrgInviteBannerJoin(code){
+  const st = inviteBannerState;
+  const inv = (RRG.invites || {})[code] || {};
+  st.queue = st.queue.filter(function(c){ return c !== code; });
+  if (st.shown === code) st.shown = null;
+  // The invites panel card's Join path, verbatim in effect:
+  // clear the record, hand the code to the game page in
+  // sessionStorage, navigate (the game page joins on arrival).
+  if (RRG.user && RRG._db){
+    try { RRG._db.ref("users/" + RRG.user.uid + "/invites/" + code).remove(); } catch(e){}
+  }
+  try { window.sessionStorage.setItem("rrgJoinInvite", code); } catch(e){}
+  rrgInviteBannerHide();
+  rrgGo(inv.game === "impostor" ? "impostor.html" : "showdown.html");
+}
+function rrgInviteBannerDismiss(code){
+  const st = inviteBannerState;
+  st.queue = st.queue.filter(function(c){ return c !== code; });
+  if (st.shown === code) st.shown = null;
+  // Exactly what the panel card's Dismiss does: remove the
+  // record from the player's own invites node.
+  if (RRG.user && RRG._db){
+    try {
+      const p = RRG._db.ref("users/" + RRG.user.uid + "/invites/" + code).remove();
+      if (p && p.catch) p.catch(function(){});
+    } catch(e){}
+  }
+  rrgInviteBannerSync();
+}
+function rrgInviteBannerRoomEnded(code){
+  const st = inviteBannerState;
+  st.queue = st.queue.filter(function(c){ return c !== code; });
+  if (st.shown !== code) return; // queued-but-unseen dies silently
+  st.shown = null;
+  st.endedCode = code;
+  const el = rrgInviteBannerEl();
+  el.innerHTML = '<div class="ib-text">🎮 ' + rrgT("banner.ended") + "</div>";
+  el.hidden = false;
+  el.classList.add("show");
+  if (st.endedTimer) clearTimeout(st.endedTimer);
+  st.endedTimer = setTimeout(function(){
+    st.endedTimer = null;
+    st.endedCode = null;
+    rrgInviteBannerHide();
+    rrgInviteBannerSync();
+  }, 4000);
+}
+// A language switch re-renders the card in the new language,
+// like every other surface (pages re-render on tp-lang-change).
+document.addEventListener("tp-lang-change", function(){ rrgInviteBannerSync(); });
 function rrgDmSyncMetaListeners(index){
   const db = RRG._db;
   if (!db || !RRG.user) return;
@@ -2232,6 +2485,11 @@ const RRG_STRINGS = {
   "notify.someone":  { en: "Someone", ko: "누군가" },
   "notify.requestBody": { en: "Sent you a friend request", ko: "친구 요청을 보냈어요" },
   "notify.inviteBody": { en: "Invited you to a game of {game}", ko: "{game} 게임에 초대했어요" },
+  "banner.invited":    { en: "{name} invited you to a game of {game}", ko: "{name}님이 {game} 게임에 초대했어요" },
+  "banner.join":       { en: "Join", ko: "참가" },
+  "banner.dismiss":    { en: "Dismiss", ko: "닫기" },
+  "banner.more":       { en: "{n} more waiting — see all invites", ko: "{n}개 더 대기 중 — 모든 초대 보기" },
+  "banner.ended":      { en: "That game has ended", ko: "그 게임은 종료됐어요" },
   /* ── game invites ── */
   "invite.fromFallback": { en: "A friend", ko: "친구" },
   /* ── accounts ── */
@@ -4589,6 +4847,9 @@ function renderShell(){
   }
   const sb = $("sidebar");
   if (sb){
+    // v2.22.1: the Home item's first-paint invite count, from
+    // the same state rrgRenderHomeBadge keeps live in place.
+    const homeInviteTotal = RRG.user ? Object.keys(RRG.invites || {}).length : 0;
     const item = function(href, icon, label, key){
       // v2.4.0: the Messages item carries the unread badge (total
       // across conversations, hidden at zero). renderShell rebuilds
@@ -4607,6 +4868,14 @@ function renderShell(){
         // drawer carries the identical span — shell rule).
         ? '<span class="sb-badge" id="sbFriendBadge"' + (rrgFriendRequestCount() > 0 ? "" : " hidden") + ">" +
           (rrgFriendRequestCount() > 99 ? "99+" : String(rrgFriendRequestCount())) + "</span>"
+        : key === "home"
+        // v2.22.1: the Home item carries the pending game-invite
+        // count (rrgRenderHomeBadge keeps it live in place;
+        // Origin's drawer carries the identical span — shell
+        // rule). Invites live on Home, so Home is where their
+        // badge belongs (SHELL-SPEC traceability rule).
+        ? '<span class="sb-badge" id="sbHomeBadge"' + (homeInviteTotal > 0 ? "" : " hidden") + ">" +
+          (homeInviteTotal > 99 ? "99+" : String(homeInviteTotal)) + "</span>"
         : "";
       // v2.5.7 (audit D9): one active-state rule with Origin — the
       // active item carries aria-current="page", and the Friends

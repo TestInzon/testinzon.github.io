@@ -1779,6 +1779,23 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
 }
   /* v2.21.0: Korean word-break — keep Hangul phrases whole. */
   html[lang="ko"] body { word-break: keep-all; }
+  /* v2.22.1: the invite banner — the hub's .invite-banner
+     (app.css) mirrored with this page's literal palette: a
+     fixed corner card, overlay-only, fading in like the
+     toast. Values match the hub's tokens (panel surface,
+     accent border, radius-4, shadow-3) in both themes. */
+  .invite-banner { position: fixed; right: 16px; bottom: 16px; z-index: 1300; width: min(340px, calc(100vw - 32px)); background: #FFFFFF; color: #101418; border: 1px solid #BFD9F2; border-radius: 16px; box-shadow: 0 24px 60px rgba(16,42,80,.14); padding: 14px 16px; opacity: 0; transform: translateY(8px); transition: opacity .25s ease, transform .25s ease; pointer-events: none; }
+  .invite-banner.show { opacity: 1; transform: none; pointer-events: auto; }
+  .invite-banner[hidden] { display: none; }
+  html[data-theme="dark"] .invite-banner { background: #131D27; color: #EAF1F8; border-color: #2C4A6B; box-shadow: 0 24px 60px rgba(0,0,0,.50); }
+  .invite-banner .ib-text { margin-bottom: 10px; }
+  .invite-banner .ib-actions { display: flex; gap: 8px; }
+  .invite-banner .ib-join { background: #0064D1; border: 1px solid #0064D1; color: #fff; border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+  .invite-banner .ib-dismiss { background: transparent; border: 1px solid #BFD9F2; color: inherit; border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+  html[data-theme="dark"] .invite-banner .ib-join { background: #4C9AFF; border-color: #4C9AFF; color: #0D141B; }
+  html[data-theme="dark"] .invite-banner .ib-dismiss { border-color: #2C4A6B; }
+  .invite-banner .ib-more { display: inline-block; margin-top: 10px; font-size: .88rem; font-weight: 600; color: #0064D1; }
+  html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 </head>
 <body>
@@ -1796,7 +1813,7 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
 
 <aside class="sidebar" id="projSidebar" aria-label="13 Pages Project">
   <nav class="sb-nav">
-    <a class="sb-item" href="home.html"><span class="sb-icon">🏠</span><span class="sb-label" data-i18n="nav.home">Home</span></a>
+    <a class="sb-item" href="home.html"><span class="sb-icon">🏠</span><span class="sb-label" data-i18n="nav.home">Home</span><span class="sb-badge" id="sbHomeBadge" hidden>0</span></a>
     <a class="sb-item" href="home.html#friends"><span class="sb-icon">👥</span><span class="sb-label" data-i18n="nav.friends">Friends</span><span class="sb-badge" id="sbFriendBadge" hidden>0</span></a>
     <a class="sb-item" href="messages.html"><span class="sb-icon">💬</span><span class="sb-label" data-i18n="nav.messages">Messages</span><span class="sb-badge" id="sbMsgBadge" hidden>0</span></a>
     <a class="sb-item active" href="origin.html" aria-current="page"><span class="sb-icon">📖</span><span class="sb-label" data-i18n="nav.origin">Origin</span></a>
@@ -2015,6 +2032,11 @@ var TP_STRINGS = {
   "notify.someone": { en: "Someone", ko: "누군가" },
   "notify.requestBody": { en: "Sent you a friend request", ko: "친구 요청을 보냈어요" },
   "notify.inviteBody": { en: "Invited you to a game of {game}", ko: "{game} 게임에 초대했어요" },
+  "banner.invited":    { en: "{name} invited you to a game of {game}", ko: "{name}님이 {game} 게임에 초대했어요" },
+  "banner.join":       { en: "Join", ko: "참가" },
+  "banner.dismiss":    { en: "Dismiss", ko: "닫기" },
+  "banner.more":       { en: "{n} more waiting — see all invites", ko: "{n}개 더 대기 중 — 모든 초대 보기" },
+  "banner.ended":      { en: "That game has ended", ko: "그 게임은 종료됐어요" },
   "sd.version": { en: "Version", ko: "역본" },
   "sd.backHome": { en: "← Home", ko: "← 홈" },
   "org.level": { en: "Level", ko: "레벨" },
@@ -4952,36 +4974,218 @@ init();
     renderFriendBadge();
     invitesDetach();
   }
+  /* ── Home invite badge (v2.22.1 — the hub's
+     rrgRenderHomeBadge, mirrored) ──
+     The drawer's Home item carries span.sb-badge#sbHomeBadge —
+     the pending game-invite count, so the door badge's invites
+     component is traceable to exactly one badged menu item
+     (SHELL-SPEC's traceability rule). Same lifecycle as the
+     friend-request badge beside it. */
+  function renderHomeBadge(){
+    var badge = document.getElementById("sbHomeBadge");
+    if (!badge) return;
+    badge.textContent = invitesTotal > 99 ? "99+" : String(invitesTotal);
+    badge.hidden = !(uid && invitesTotal > 0);
+  }
   /* ── Game invites, door-badge component (v2.19.0) ──
      The hub counts pending game invites in its door badge
      from RRG.invites (the app-common listener behind the
      homepage invite cards); Origin has no invite cards, so
-     the mirror keeps only the count: a live listener on the
-     signed-in player's OWN users/<uid>/invites (owner-read,
-     like the friendRequests node above), count = number of
-     keys, feeding renderDoorBadge and nothing else. It
-     attaches and detaches with the friend-request badge
-     beside it, sharing its lifecycle. */
-  var invitesRef = null, invitesCb = null, invitesTotal = 0;
+     the mirror keeps the map and the count: a live listener
+     on the signed-in player's OWN users/<uid>/invites
+     (owner-read, like the friendRequests node above), count =
+     number of keys, feeding renderDoorBadge. It attaches and
+     detaches with the friend-request badge beside it, sharing
+     its lifecycle.
+     v2.22.1: the same listener also feeds the Home badge
+     (above), the invite banner and the liveness sweep
+     (below) — the hub's three consumers, mirrored. */
+  var invitesRef = null, invitesCb = null, invitesTotal = 0, invitesMap = {};
   function invitesAttach(){
     if (!uid || !window.firebase) return;
     try {
       var db = tpDB();
       invitesRef = db.ref("users/" + uid + "/invites");
       invitesCb = function(snap){
-        invitesTotal = Object.keys(snap.val() || {}).length;
+        invitesMap = snap.val() || {};
+        invitesTotal = Object.keys(invitesMap).length;
         renderDoorBadge();
+        renderHomeBadge();
         // v2.20.0: a genuinely new invite may pop a device
         // notification (the engine baselines first).
-        rrgNotifyObserveInvites(snap.val() || {});
+        rrgNotifyObserveInvites(invitesMap);
+        // v2.22.1: a genuinely new invite also raises the
+        // invite banner, and every delivery re-checks the
+        // pending records against their rooms (the sweep).
+        tpInviteBannerObserve();
+        tpSweepDeadInvites();
       };
       invitesRef.on("value", invitesCb, function(){});
     } catch(e){}
   }
   function invitesDetach(){
     if (invitesRef && invitesCb) { try { invitesRef.off("value", invitesCb); } catch(e){} }
-    invitesRef = null; invitesCb = null; invitesTotal = 0;
+    invitesRef = null; invitesCb = null; invitesTotal = 0; invitesMap = {};
     renderDoorBadge();
+    renderHomeBadge();
+    tpInviteBannerReset();
+  }
+  /* ── Invite liveness sweep (v2.22.1 — the hub's
+     rrgSweepDeadInvites, mirrored) ──
+     Each pending record's room is read once per delivery
+     (rooms/<code> is world-readable); a room that is gone —
+     or already "closed" — means the record is removed from
+     the player's OWN invites node (owner-write, permitted),
+     so the badges and the banner stop counting a dead invite.
+     A failed read keeps the record. */
+  var tpSweepInFlight = {};
+  function tpSweepDeadInvites(){
+    if (!uid || !window.firebase) return;
+    var db = tpDB(), myUid = uid;
+    Object.keys(invitesMap).forEach(function(code){
+      if (tpSweepInFlight[code]) return;
+      tpSweepInFlight[code] = true;
+      db.ref("rooms/" + code).once("value").then(function(snap){
+        delete tpSweepInFlight[code];
+        var room = snap && snap.exists() ? snap.val() : null;
+        if (room && room.status !== "closed") return; // still live
+        if (uid !== myUid || !invitesMap[code]) return;
+        try {
+          var p = db.ref("users/" + myUid + "/invites/" + code).remove();
+          if (p && p.catch) p.catch(function(){});
+        } catch(e){}
+        tpInviteBannerRoomEnded(code);
+      }, function(){ delete tpSweepInFlight[code]; });
+    });
+  }
+  /* ── Invite banner (v2.22.1 — the hub's banner in
+     app-common.js, mirrored) ──
+     When a game invite ARRIVES (never for the sign-in
+     baseline), a persistent corner card names the inviter
+     and the game, with Join and Dismiss. Join walks the
+     homepage card's path: clear the record, hand the code
+     over in sessionStorage, navigate (location.replace —
+     this page has no rrgGo). Dismiss removes the record,
+     exactly like the panel card's Dismiss. If the shown
+     invite's room ends first, the sweep flips the card to
+     "That game has ended" and it fades. Origin is never in
+     a round, so the hub's round hold never engages here;
+     the check is kept for parity. Guests never see it. */
+  var tpBanner = { base: false, known: {}, queue: [], shown: null, endedCode: null, endedTimer: null };
+  function tpEsc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function tpInviteBannerReset(){
+    tpBanner.base = false; tpBanner.known = {}; tpBanner.queue = [];
+    tpBanner.shown = null; tpBanner.endedCode = null;
+    if (tpBanner.endedTimer){ clearTimeout(tpBanner.endedTimer); tpBanner.endedTimer = null; }
+    tpInviteBannerHide();
+  }
+  function tpInviteBannerEl(){
+    var el = document.getElementById("inviteBanner");
+    if (el) return el;
+    el = document.createElement("div");
+    el.id = "inviteBanner";
+    el.className = "invite-banner";
+    el.setAttribute("role", "status");
+    el.hidden = true;
+    el.addEventListener("click", function(ev){
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var join = t.closest("[data-ib-join]");
+      if (join){ tpInviteBannerJoin(join.getAttribute("data-ib-join")); return; }
+      var dis = t.closest("[data-ib-dismiss]");
+      if (dis){ tpInviteBannerDismiss(dis.getAttribute("data-ib-dismiss")); }
+    });
+    document.body.appendChild(el);
+    return el;
+  }
+  function tpInviteBannerHide(){
+    var el = document.getElementById("inviteBanner");
+    if (el){ el.classList.remove("show"); el.hidden = true; }
+  }
+  function tpInviteBannerObserve(){
+    if (!uid){ tpInviteBannerReset(); return; }
+    if (!tpBanner.base){
+      tpBanner.base = true;
+      Object.keys(invitesMap).forEach(function(code){ tpBanner.known[code] = true; });
+      return;
+    }
+    Object.keys(invitesMap).forEach(function(code){
+      if (tpBanner.known[code]) return;
+      tpBanner.known[code] = true;
+      tpBanner.queue.push(code);
+    });
+    Object.keys(tpBanner.known).forEach(function(code){
+      if (!invitesMap[code]) delete tpBanner.known[code];
+    });
+    tpBanner.queue = tpBanner.queue.filter(function(code){ return !!invitesMap[code]; });
+    tpInviteBannerSync();
+  }
+  function tpInviteBannerSync(){
+    if (!uid){ tpInviteBannerHide(); return; }
+    if (tpBanner.endedCode) return;
+    tpBanner.queue = tpBanner.queue.filter(function(code){ return !!invitesMap[code]; });
+    if (window.__rrgRoundActive === true){ tpBanner.shown = null; tpInviteBannerHide(); return; }
+    var code = tpBanner.queue.length ? tpBanner.queue[tpBanner.queue.length - 1] : null;
+    if (!code){ tpBanner.shown = null; tpInviteBannerHide(); return; }
+    var inv = invitesMap[code] || {};
+    var isImp = inv.game === "impostor";
+    var others = tpBanner.queue.length - 1;
+    var el = tpInviteBannerEl();
+    el.innerHTML =
+      '<div class="ib-text">' + (isImp ? "🎭" : "🎮") + " " +
+        tpT("banner.invited", { name: tpEsc(inv.from || tpT("notify.aFriend")), game: isImp ? "Impostor" : "Showdown" }) + "</div>" +
+      '<div class="ib-actions">' +
+        '<button type="button" class="ib-join" data-ib-join="' + tpEsc(code) + '">' + tpT("banner.join") + "</button>" +
+        '<button type="button" class="ib-dismiss" data-ib-dismiss="' + tpEsc(code) + '">' + tpT("banner.dismiss") + "</button>" +
+      "</div>" +
+      (others > 0 ? '<a class="ib-more" href="home.html#invitesPanel">' + tpT("banner.more", { n: others }) + "</a>" : "");
+    tpBanner.shown = code;
+    el.hidden = false;
+    void el.offsetWidth;
+    el.classList.add("show");
+  }
+  function tpInviteBannerJoin(code){
+    var inv = invitesMap[code] || {};
+    tpBanner.queue = tpBanner.queue.filter(function(c){ return c !== code; });
+    if (tpBanner.shown === code) tpBanner.shown = null;
+    if (uid && window.firebase){
+      try { tpDB().ref("users/" + uid + "/invites/" + code).remove(); } catch(e){}
+    }
+    try { window.sessionStorage.setItem("rrgJoinInvite", code); } catch(e){}
+    tpInviteBannerHide();
+    try { window.location.replace(inv.game === "impostor" ? "impostor.html" : "showdown.html"); } catch(e){}
+  }
+  function tpInviteBannerDismiss(code){
+    tpBanner.queue = tpBanner.queue.filter(function(c){ return c !== code; });
+    if (tpBanner.shown === code) tpBanner.shown = null;
+    if (uid && window.firebase){
+      try {
+        var p = tpDB().ref("users/" + uid + "/invites/" + code).remove();
+        if (p && p.catch) p.catch(function(){});
+      } catch(e){}
+    }
+    tpInviteBannerSync();
+  }
+  function tpInviteBannerRoomEnded(code){
+    tpBanner.queue = tpBanner.queue.filter(function(c){ return c !== code; });
+    if (tpBanner.shown !== code) return; // queued-but-unseen dies silently
+    tpBanner.shown = null;
+    tpBanner.endedCode = code;
+    var el = tpInviteBannerEl();
+    el.innerHTML = '<div class="ib-text">🎮 ' + tpT("banner.ended") + "</div>";
+    el.hidden = false;
+    el.classList.add("show");
+    if (tpBanner.endedTimer) clearTimeout(tpBanner.endedTimer);
+    tpBanner.endedTimer = setTimeout(function(){
+      tpBanner.endedTimer = null;
+      tpBanner.endedCode = null;
+      tpInviteBannerHide();
+      tpInviteBannerSync();
+    }, 4000);
   }
 
   /* ── Device notifications (v2.20.0) — the hub's engine in
@@ -5088,7 +5292,12 @@ init();
   function rrgNotifyViewingInvites(){
     try {
       if (typeof document === "undefined" || document.visibilityState !== "visible") return false;
-      return rrgNotifyPageIs(/(^|\/)home\.html$/);
+      if (!rrgNotifyPageIs(/(^|\/)home\.html$/)) return false;
+      // v2.22.1: the hub's narrowing, mirrored — only the
+      // invites panel actually in the viewport counts (this
+      // page is never the homepage, so it still never
+      // suppresses here; the flag is home.html's to publish).
+      return window.__rrgInvitesVisible === true;
     } catch(e){ return false; }
   }
   function rrgNotifyDecide(evt){

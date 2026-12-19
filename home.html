@@ -120,6 +120,21 @@
 <p class="note u-center" id="homeLoading" data-i18n="home.loading">Loading your homepage…</p>
 
 <div id="homeMain" class="hidden">
+  <!-- v2.22.1: the invites panel leads the page (the owner, 19 Dec
+       2026: "should we put game invites at the top of the home
+       page in a distinct colour?" — yes): a waiting lobby is the
+       most time-sensitive thing here, so when it is non-empty it
+       renders FIRST, above the Games shelf, in the accent tint
+       (.invites-panel in app.css). At zero invites it stays
+       hidden and the page order below is exactly as it was. The
+       div simply moved up in the markup — renderInvites and the
+       renderAll order are position-independent. -->
+  <div class="panel invites-panel hidden" id="invitesPanel">
+    <h2 data-i18n="home.invitesH">🎮 Game invites</h2>
+    <div id="invitesList"></div>
+    <p class="note" id="invitesStatus"></p>
+  </div>
+
   <div class="panel" id="gamesPanel">
     <h2>🧭 The 13 Pages Project</h2>
     <div class="game-tiles">
@@ -208,12 +223,6 @@
     <p class="note hidden" id="statsGuestNote" data-i18n="home.statsGuestNote">🔒 Sign in to save your stats and personal trackers between visits. As a guest, this session's memorised verses are counted below your profile — just for this session.</p>
   </div>
 
-  <div class="panel hidden" id="invitesPanel">
-    <h2 data-i18n="home.invitesH">🎮 Game invites</h2>
-    <div id="invitesList"></div>
-    <p class="note" id="invitesStatus"></p>
-  </div>
-
   <div class="panel" id="friendsPanel">
     <h2 data-i18n="home.friendsH">👥 Friends</h2>
     <div id="friendsMain">
@@ -273,7 +282,7 @@
 // view + Edit profile), counters, stats, the friends list built to the
 // research patterns, and the project's parts as big cards. Anyone with no
 // identity yet is sent back to the sign-in page to make one.
-const home = { routed: false, editing: false, carousel: null, menuUid: "", confirmUid: "", viewingUid: "", inviteUid: "", bootMode: false };
+const home = { routed: false, editing: false, carousel: null, menuUid: "", confirmUid: "", viewingUid: "", inviteUid: "", bootMode: false, invitesRoutePending: false };
 function setProfileStatus(msg){ $("profileStatus").textContent = msg || ""; }
 function setFriendsStatus(msg){ $("friendsStatus").textContent = msg || ""; }
 function guardRoute(){
@@ -714,10 +723,25 @@ function revealHome(){
 // "room not found / has closed" path, which says so plainly
 // and leaves the player on a working page.
 function renderInvites(){
+  // v2.22.1: every panel render also re-checks the pending
+  // records against their rooms (app-common's liveness sweep) —
+  // a record whose room has closed is removed, and the removal
+  // re-renders this panel without it on the same sync.
+  // (Bare RRG, like everywhere else on this page: RRG is a
+  // const global, so window.RRG is undefined — a window.RRG
+  // guard here silently disabled the sweep until the v2.22.1
+  // two-user simulation caught it; check-v2221 §4 pins this.)
+  if (RRG.sweepDeadInvites) RRG.sweepDeadInvites();
   const codes = Object.keys(RRG.invites || {});
   const panel = $("invitesPanel");
   panel.classList.toggle("hidden", !RRG.user || codes.length === 0);
   if (!RRG.user || !codes.length){ $("invitesList").innerHTML = ""; return; }
+  // v2.22.1: a #invitesPanel arrival that raced the listener
+  // (the panel was still hidden) lands now that it has a card.
+  if (home.invitesRoutePending && window.location.hash === "#invitesPanel"){
+    home.invitesRoutePending = false;
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   $("invitesList").innerHTML = codes.map(function(code){
     const inv = RRG.invites[code] || {};
     const isImp = inv.game === "impostor";
@@ -760,6 +784,8 @@ function handleHomeHash(){
   home.hashHandled = true;
   if (window.location.hash === "#friends"){
     scrollToFriendsPanel();
+  } else if (window.location.hash === "#invitesPanel"){
+    scrollToInvitesPanel();
   } else if (window.location.hash === "#edit"){
     openEditor();
     try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch(e){}
@@ -826,12 +852,67 @@ document.addEventListener("prerenderingchange", routeFriendsOnShow);
 // when the hash was already #friends and nothing else would fire.
 window.addEventListener("hashchange", function(){
   if (window.location.hash === "#friends") scrollToFriendsPanel();
+  else if (window.location.hash === "#invitesPanel") scrollToInvitesPanel();
 });
 document.addEventListener("click", function(ev){
   const t = ev.target;
   if (!t || !t.closest) return;
   if (t.closest('a[href="home.html#friends"]')) scrollToFriendsPanel();
+  if (t.closest('a[href="home.html#invitesPanel"]')) scrollToInvitesPanel();
 });
+// ── Invites routing (v2.22.1) ──
+// The invites equivalent of the Friends kit above, for the same
+// three holes: the v2.20.0 notification click, the invite
+// banner's "see all invites" link and any future #invitesPanel
+// arrival must LAND on the panel — a hash with no matching
+// element id (the panel's id IS invitesPanel, but a bare browser
+// fragment jump can't be trusted while #homeMain is gated), a
+// repeat tap with the hash already set, and a prerendered or
+// still-gated arrival all included. Same shapes, same reasons.
+function scrollToInvitesPanel(){
+  const panel = $("invitesPanel");
+  if (!panel) return;
+  // While #homeMain is still hidden the panel has no box to
+  // scroll to; handleHomeHash re-runs this from renderAll the
+  // moment the page is revealed, with the hash still set.
+  if ($("homeMain").classList.contains("hidden")) return;
+  // An empty panel is hidden — nothing to land on YET. The
+  // arrival may simply be racing the invites listener: remember
+  // the intent, and renderInvites honours it the moment the
+  // panel gains a card (below).
+  if (panel.classList.contains("hidden")){ home.invitesRoutePending = true; return; }
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function routeInvitesOnShow(){
+  if (document.prerendering) return;
+  if (window.location.hash !== "#invitesPanel") return;
+  if (!document.documentElement.classList.contains("rrg-booted")) return;
+  revealHome();
+  const panel = $("invitesPanel");
+  if (!panel) return;
+  if (panel.classList.contains("hidden")){ home.invitesRoutePending = true; return; }
+  panel.scrollIntoView({ behavior: "auto", block: "start" });
+}
+window.addEventListener("pageshow", routeInvitesOnShow);
+document.addEventListener("prerenderingchange", routeInvitesOnShow);
+// ── Invites panel visibility (v2.22.1) ──
+// app-common's notification gate reads window.__rrgInvitesVisible
+// (the window.__rrgOpenDmUid precedent): an invite pop-up is
+// suppressed only while the panel itself is in the viewport —
+// not for merely being somewhere on the homepage. A hidden
+// (empty) or still-gated panel never intersects, so the flag is
+// simply false then, which is the honest answer.
+window.__rrgInvitesVisible = false;
+if ("IntersectionObserver" in window){
+  const invPanelWatch = $("invitesPanel");
+  if (invPanelWatch){
+    new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.target === invPanelWatch) window.__rrgInvitesVisible = !!en.isIntersecting;
+      });
+    }).observe(invPanelWatch);
+  }
+}
 function renderAll(){
   if (!guardRoute()) return;
   home.bootMode = false;

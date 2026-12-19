@@ -103,6 +103,18 @@ actionable), and there is NO visibility setting in v1 — this badge
 is always on. Both copies change together, like every shell
 element.
 
+**Home invite badge (v2.22.1):** the Home item additionally
+carries `span.sb-badge#sbHomeBadge` — the count of pending game
+invites (from the same `users/<uid>/invites` listener in
+`app-common.js` that feeds the door badge's third component and
+the homepage invite cards; Origin's drawer mirrors it with its
+own listener on the same node, `renderHomeBadge`). Same pill,
+same rules as the two badges above: hidden at zero, capped
+display "99+", no visibility setting. It exists so the door
+badge's invites component is traceable — see the traceability
+rule in the door-badge section below. Both copies change
+together, like every shell element.
+
 **Door badge (v2.18.3 — the owner, 19 Dec 2026: a waiting count must
 show on the persistent UI, "not just when unfolding the hamburger
 menu", and for friend requests too, "not just message"):** the
@@ -147,6 +159,19 @@ setting — like friend requests, they always count, and
 `showMsgBadge` still governs only the Messages component.
 The badge's markup, geometry and display rules are exactly
 as above; only the sum gained a third component.
+
+**Traceability rule (v2.22.1 — the owner, 19 Dec 2026: the door
+badge showed "1" with "no where to trace it to"):** every
+component of the door badge's combined count maps to exactly
+ONE badged menu item — unread DMs → the Messages item's
+`sbMsgBadge`, incoming friend requests → the Friends item's
+`sbFriendBadge`, pending game invites → the Home item's
+`sbHomeBadge` (invites live on Home). A door component
+without a badged item is a spec violation, and a new
+component may join the count only with its item badge in
+the same change, in both shells. (Before v2.22.1 the invites
+component had no item badge — the violation this rule now
+forbids.)
 
 ## Exact CSS values — shared property set
 

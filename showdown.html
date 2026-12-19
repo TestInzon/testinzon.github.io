@@ -854,6 +854,13 @@ async function mpSweepHostGone(room, heir){
 }
 function mpRenderRoom(room){
   mpState.room = room;
+  // v2.22.1: publish the round state for the invite banner's
+  // hold (app-common): while a round is being played the banner
+  // waits in its queue, so it can never cover the passage or
+  // the recitation area; the sync call below is what releases
+  // it the moment the round ends.
+  window.__rrgRoundActive = room.status === "playing";
+  if (typeof RRG !== "undefined" && RRG.inviteBannerSync) RRG.inviteBannerSync();
   mpArmLobbyTimer(room);
   musicOnRoomUpdate(room);
   chatOnRoomUpdate(room);
@@ -1068,6 +1075,10 @@ function mpResetLocal(message){
   mpState.bots = {};
   mpState.seatToken = "";
   mpSeatTokenClear();
+  // v2.22.1: leaving the room ends any round hold on the
+  // invite banner (app-common).
+  window.__rrgRoundActive = false;
+  if (typeof RRG !== "undefined" && RRG.inviteBannerSync) RRG.inviteBannerSync();
   rrgSessionClear();
   mpSetPassageLocked(false);
   chatDetach();
@@ -3539,7 +3550,7 @@ $("hidePctRange").addEventListener("input", function(){
   }
 });
 $("hidePctRange").value = String(hidePct);
-if (window.RRG && RRG.paintRange) RRG.paintRange($("hidePctRange"));
+if (typeof RRG !== "undefined" && RRG.paintRange) RRG.paintRange($("hidePctRange"));
 $("hidePctLabel").textContent = hidePct + "%";
 $("mpPlayerList").addEventListener("click", function(ev){
   if (!ev.target || !ev.target.closest) return;
