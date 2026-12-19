@@ -204,7 +204,11 @@ function dmDayLabel(ts){
 function dmRowHTML(uid, meta){
   const rec = dmRecord(uid);
   const me = RRG.user.uid;
-  const unread = (meta && meta.unread && typeof meta.unread[me] === "number") ? meta.unread[me] : 0;
+  // v2.24.2 (F9): a closed conversation (the other side is no
+  // longer a friend) shows no unread pill — the same derivation
+  // app-common's rrgDmRecount applies to the badges, so the
+  // list, the sidebar and the door badge can never disagree.
+  const unread = (meta && meta.unread && typeof meta.unread[me] === "number" && RRG.dmIsFriend(uid)) ? meta.unread[me] : 0;
   // v2.22.3: the row rides in a .dm-row-wrap so it can carry
   // a sibling ⋯ button (a button cannot nest in the row's
   // own <button>). The row's right padding permanently
