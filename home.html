@@ -124,7 +124,7 @@
        2026: "should we put game invites at the top of the home
        page in a distinct colour?" — yes): a waiting lobby is the
        most time-sensitive thing here, so when it is non-empty it
-       renders FIRST, above the Games shelf, in the accent tint
+       renders FIRST, above the Activities shelf, in the accent tint
        (.invites-panel in app.css). At zero invites it stays
        hidden and the page order below is exactly as it was. The
        div simply moved up in the markup — renderInvites and the
@@ -136,7 +136,12 @@
   </div>
 
   <div class="panel" id="gamesPanel">
-    <h2>🧭 The 13 Pages Project</h2>
+    <!-- v2.22.2: the trio's umbrella label is "Activities"
+         (Paul, 19 Dec 2026: Origin is not a game, so the shelf
+         the three tiles live on is not "Games"). The heading now
+         runs through the string table (home.activitiesH) — it was
+         the panel's last hardcoded heading. -->
+    <h2 data-i18n="home.activitiesH">🧭 Activities</h2>
     <div class="game-tiles">
       <a class="game-tile" href="origin.html">
         <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-origin.png" alt=""></div>
