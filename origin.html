@@ -85,9 +85,30 @@
   } catch(e){}
 })();
 </script>
+<script>
+// ── Pre-paint language (v2.21.0, Paul's no-snapping rule) ──
+// The Project language preference (localStorage tp_lang:
+// en | ko — shared with 13 Pages Origin on this origin) is
+// resolved and put on <html lang> before first paint, so a
+// Korean player never sees a flash of English chrome. With no
+// stored choice, a Korean device (navigator.language ko-*)
+// preselects Korean for this page only — nothing is stored
+// until the player picks a language. This snippet is identical
+// in every page; the live engine is mirrored on this page (tpT).
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_lang");
+    if (v !== "en" && v !== "ko"){
+      v = /^ko/i.test(window.navigator.language || "") ? "ko" : "en";
+      window.__tpLang = v;
+    }
+    if (v === "ko") document.documentElement.setAttribute("lang", "ko");
+  } catch(e){}
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -161,7 +182,7 @@ html { scroll-behavior: smooth; overflow-x: hidden; }
 body {
   background: var(--parchment);
   color: var(--ink);
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 17px;
   line-height: 1.0;
   min-height: 100vh;
@@ -255,7 +276,7 @@ body.has-kb .kb-hint { display: inline; }
 }
 
 .control-label {
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.62rem;
   letter-spacing: 0.06em;
   color: var(--ink-light);
@@ -263,7 +284,7 @@ body.has-kb .kb-hint { display: inline; }
 }
 
 select, .ctrl-btn {
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.8rem;
   padding: 3px 8px;
   border: 1px solid var(--btn-border);
@@ -368,14 +389,14 @@ select {
   padding: 1rem 0 0.8rem;
 }
 .chapter-num-header .ch-label {
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.75rem;
   letter-spacing: 0.15em;
   color: var(--gold);
   text-transform: uppercase;
 }
 .chapter-num-header .ch-num {
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: calc(clamp(2.5rem, 6vw, 3.5rem) * var(--read-scale));
   font-weight: 700;
   color: var(--heading-color);
@@ -406,7 +427,7 @@ select {
 }
 
 .randomise-btn {
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.78rem;
   padding: 3px 14px;
   border: 1px solid var(--btn-border);
@@ -430,7 +451,7 @@ select {
 
 /* Section heading */
 .section-heading {
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: calc(1.1rem * var(--read-scale));
   font-weight: 400;
   font-style: italic;
@@ -450,7 +471,7 @@ select {
 }
 
 .vnum {
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: calc(0.55rem * var(--read-scale));
   font-weight: 600;
   vertical-align: super;
@@ -500,7 +521,7 @@ select {
   position: absolute;
   top: -8px;
   right: -4px;
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: calc(0.5rem * var(--read-scale));
   font-weight: 700;
   background: var(--gold);
@@ -544,7 +565,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   border: 1px solid #BFD9F2;
   border-radius: 14px;
   padding: 10px 28px 10px 14px;
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.85rem;
   font-style: italic;
   line-height: 1.35;
@@ -655,7 +676,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
 .bottom-bar .bb-arrow.disabled { opacity: 0.25; pointer-events: none; }
 
 .bottom-bar .bb-title {
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--ink);
@@ -695,7 +716,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   border: none;
   background: transparent;
   color: var(--btn-text);
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
@@ -713,7 +734,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 1.5rem;
   line-height: 1;
   border: 1px solid var(--btn-border);
@@ -820,7 +841,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   border: 1px solid #BFD9F2;
   border-radius: 14px;
   box-shadow: 0 4px 16px rgba(16, 42, 80, 0.14), 0 1px 3px rgba(16, 42, 80, 0.08);
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.96);
   pointer-events: none;
@@ -847,7 +868,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   border-radius: 999px;
   box-shadow: 0 2px 6px rgba(16,42,80,.07), 0 10px 28px rgba(16,42,80,.09);
   padding: 10px 18px;
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-weight: 600;
   font-size: 0.95rem;
   opacity: 0;
@@ -860,7 +881,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
 html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-color: #4C9AFF; }
 
 .kb-toast-title {
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.74rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -892,7 +913,7 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.8rem;
   font-style: normal;
   font-weight: 600;
@@ -927,7 +948,7 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
   display: block;
   margin: 0.95rem auto 0;
   padding: 5px 22px;
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.82rem;
   color: #0064D1;
   background: linear-gradient(180deg, #ffffff 0%, #EAF1F8 100%);
@@ -1037,7 +1058,7 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
   bottom: 16px;
   left: 16px;
   z-index: 260;
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.78rem;
   letter-spacing: 0.05em;
   color: var(--gold);
@@ -1056,7 +1077,7 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
   position: fixed;
   bottom: 16px;
   right: 16px;
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.78rem;
   color: var(--gold);
   background: var(--panel-bg);
@@ -1081,7 +1102,7 @@ html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-
   position: fixed;
   bottom: 52px;
   right: 16px;
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.78rem;
   color: var(--gold);
   background: var(--panel-bg);
@@ -1157,7 +1178,7 @@ body.ce-mode .chapter-num-header { display: none !important; }
 .ce-title {
   display: none;
   text-align: center;
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: calc(0.95rem * var(--read-scale));
   letter-spacing: 0.06em;
   color: var(--gold);
@@ -1708,6 +1729,8 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px r
 @media (prefers-reduced-motion: reduce) {
   #projBg { transition: none; }
 }
+  /* v2.21.0: Korean word-break — keep Hangul phrases whole. */
+  html[lang="ko"] body { word-break: keep-all; }
 </style>
 </head>
 <body>
@@ -1716,31 +1739,31 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px r
 
 <header class="topbar">
   <span class="tb-pill-left">
-  <button type="button" class="tb-menu" id="sbToggleBtn" aria-label="Show or hide the sidebar" aria-expanded="false" aria-controls="projSidebar">☰<span class="tb-badge" id="sbDoorBadge" aria-hidden="true" hidden>0</span></button>
+  <button type="button" class="tb-menu" id="sbToggleBtn" aria-label="Show or hide the sidebar" data-i18n-aria="shell.menu" aria-expanded="false" aria-controls="projSidebar">☰<span class="tb-badge" id="sbDoorBadge" aria-hidden="true" hidden>0</span></button>
   <a class="tb-mark" href="home.html"><img class="tb-logo" src="assets/logo-icon.png" alt=""><span class="tb-word">13 Pages <b>Project</b></span></a>
   </span>
   <span class="tb-session-slot" id="projSession"></span>
-  <a class="tb-signin" href="index.html">Sign in</a>
+  <a class="tb-signin" href="index.html" data-i18n="shell.signin">Sign in</a>
 </header>
 
 <aside class="sidebar" id="projSidebar" aria-label="13 Pages Project">
   <nav class="sb-nav">
-    <a class="sb-item" href="home.html"><span class="sb-icon">🏠</span><span class="sb-label">Home</span></a>
-    <a class="sb-item" href="home.html#friends"><span class="sb-icon">👥</span><span class="sb-label">Friends</span><span class="sb-badge" id="sbFriendBadge" hidden>0</span></a>
-    <a class="sb-item" href="messages.html"><span class="sb-icon">💬</span><span class="sb-label">Messages</span><span class="sb-badge" id="sbMsgBadge" hidden>0</span></a>
-    <a class="sb-item active" href="origin.html" aria-current="page"><span class="sb-icon">📖</span><span class="sb-label">Origin</span></a>
-    <a class="sb-item" href="showdown.html"><span class="sb-icon">🎮</span><span class="sb-label">Showdown</span></a>
-    <a class="sb-item" href="settings.html"><span class="sb-icon">⚙️</span><span class="sb-label">Settings</span></a>
+    <a class="sb-item" href="home.html"><span class="sb-icon">🏠</span><span class="sb-label" data-i18n="nav.home">Home</span></a>
+    <a class="sb-item" href="home.html#friends"><span class="sb-icon">👥</span><span class="sb-label" data-i18n="nav.friends">Friends</span><span class="sb-badge" id="sbFriendBadge" hidden>0</span></a>
+    <a class="sb-item" href="messages.html"><span class="sb-icon">💬</span><span class="sb-label" data-i18n="nav.messages">Messages</span><span class="sb-badge" id="sbMsgBadge" hidden>0</span></a>
+    <a class="sb-item active" href="origin.html" aria-current="page"><span class="sb-icon">📖</span><span class="sb-label" data-i18n="nav.origin">Origin</span></a>
+    <a class="sb-item" href="showdown.html"><span class="sb-icon">🎮</span><span class="sb-label" data-i18n="nav.showdown">Showdown</span></a>
+    <a class="sb-item" href="settings.html"><span class="sb-icon">⚙️</span><span class="sb-label" data-i18n="nav.settings">Settings</span></a>
   </nav>
 </aside>
 
 <div class="logo-band"><img src="assets/logo-full.png" alt="13 Pages — Alpha and Omega over an open book" width="1152" height="928"><span class="logo-band-word">Origin</span></div>
 
-<p class="kb-hints-line">Click blacked-out words to reveal<span class="kb-hint"><span class="kb-sep">·</span> <b>→</b> next <span class="kb-sep">·</span> <b>←</b> undo <span class="kb-sep">·</span> <b>R</b> randomise</span></p>
+<p class="kb-hints-line"><span data-i18n="org.hintClick">Click blacked-out words to reveal</span><span class="kb-hint"><span class="kb-sep">·</span> <b>→</b> <span data-i18n="org.hintNext">next</span> <span class="kb-sep">·</span> <b>←</b> <span data-i18n="org.hintUndo">undo</span> <span class="kb-sep">·</span> <b>R</b> <span data-i18n="org.hintRandomise">randomise</span></span></p>
 
   <div class="global-controls">
     <div class="control-group">
-      <span class="control-label">Version</span>
+      <span class="control-label" data-i18n="sd.version">Version</span>
       <select id="translationSel">
         <option value="niv2011">NIV 2011</option>
         <option value="niv1984">NIV 1984</option>
@@ -1753,59 +1776,59 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px r
       </select>
     </div>
     <div class="control-group" id="levelGroup">
-      <span class="control-label">Level</span>
+      <span class="control-label" data-i18n="org.level">Level</span>
       <select id="globalPct"></select>
     </div>
     <div class="control-group" id="chapterGroup">
-      <span class="control-label">Chapter</span>
+      <span class="control-label" data-i18n="org.chapter">Chapter</span>
       <select id="chapterSel"></select>
     </div>
     <span class="tip-host" id="wcHost">
-      <button class="ctrl-btn" id="wordCountToggle"><span class="wc-label-full">Word Count</span><span class="wc-label-short">123</span></button>
-      <span class="tooltip-cloud" id="wcTooltip"><button class="tooltip-close" aria-label="Close tooltip">&#10005;</button><span id="wcTooltipText"></span></span>
+      <button class="ctrl-btn" id="wordCountToggle"><span class="wc-label-full" data-i18n="org.wordCount">Word Count</span><span class="wc-label-short">123</span></button>
+      <span class="tooltip-cloud" id="wcTooltip"><button class="tooltip-close" aria-label="Close tooltip" data-i18n-aria="org.closeTooltip">&#10005;</button><span id="wcTooltipText"></span></span>
     </span>
     <span class="zoom-group zoom-desktop">
-      <button class="ctrl-btn zoom-btn" id="zoomOut" aria-label="Decrease text size"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="2" rx="1"/></svg></button>
-      <button class="ctrl-btn zoom-btn" id="zoomIn" aria-label="Increase text size"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="2" rx="1"/><rect x="11" y="5" width="2" height="14" rx="1"/></svg></button>
+      <button class="ctrl-btn zoom-btn" id="zoomOut" aria-label="Decrease text size" data-i18n-aria="org.zoomOut"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="2" rx="1"/></svg></button>
+      <button class="ctrl-btn zoom-btn" id="zoomIn" aria-label="Increase text size" data-i18n-aria="org.zoomIn"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="2" rx="1"/><rect x="11" y="5" width="2" height="14" rx="1"/></svg></button>
     </span>
     <span class="ctrl-pair">
       <span class="tip-host">
-        <button class="ctrl-btn" id="sealedToggle">❤️Sealed</button>
-        <span class="tooltip-cloud" id="sealedTooltip"><button class="tooltip-close" aria-label="Close tooltip">&#10005;</button><span id="sealedTooltipText"></span></span>
+        <button class="ctrl-btn" id="sealedToggle" data-i18n="org.sealedBtn">❤️Sealed</button>
+        <span class="tooltip-cloud" id="sealedTooltip"><button class="tooltip-close" aria-label="Close tooltip" data-i18n-aria="org.closeTooltip">&#10005;</button><span id="sealedTooltipText"></span></span>
       </span>
-      <button class="ctrl-btn help-btn" id="helpToggle" aria-label="Keyboard shortcuts"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.05a3.05 3.05 0 1 1 4.05 2.88c-.65.23-1.05.84-1.05 1.53v.79" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17.35" r="1.2"/></svg></button>
+      <button class="ctrl-btn help-btn" id="helpToggle" aria-label="Keyboard shortcuts" data-i18n-aria="org.kbShortcuts"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.05a3.05 3.05 0 1 1 4.05 2.88c-.65.23-1.05.84-1.05 1.53v.79" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17.35" r="1.2"/></svg></button>
     </span>
   </div>
 
-<button class="side-arrow left" id="arrowLeft" aria-label="Previous chapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.9 6.2 9.1 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-<button class="side-arrow right" id="arrowRight" aria-label="Next chapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 6.2 14.9 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button class="side-arrow left" id="arrowLeft" aria-label="Previous chapter" data-i18n-aria="org.prevChapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.9 6.2 9.1 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button class="side-arrow right" id="arrowRight" aria-label="Next chapter" data-i18n-aria="org.nextChapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 6.2 14.9 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
-<div class="home-link-wrap"><a class="home-link" href="home.html">← Home</a></div>
+<div class="home-link-wrap"><a class="home-link" href="home.html" data-i18n="sd.backHome">← Home</a></div>
 
 <div class="reading-area" id="readingArea" tabindex="-1">
   <div class="swipe-track" id="swipeTrack"></div>
 </div>
 
 <div class="bottom-bar" id="bottomBar">
-  <button class="bb-arrow" id="bbLeft" aria-label="Previous chapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.9 6.2 9.1 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="bb-arrow" id="bbLeft" aria-label="Previous chapter" data-i18n-aria="org.prevChapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.9 6.2 9.1 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <span class="bb-title" id="bbTitle">Revelation 1</span>
-  <button class="bb-arrow" id="bbRight" aria-label="Next chapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 6.2 14.9 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="bb-arrow" id="bbRight" aria-label="Next chapter" data-i18n-aria="org.nextChapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 6.2 14.9 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 
 <div class="float-cluster" id="floatCluster">
-<button class="float-randomise" id="floatRandomise" aria-label="Randomise chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.48,23.16C18.21,22.69 17.85,22.31 17.69,22.31C17.28,22.31 15.95,22.68 15.39,22.94C14.77,23.24 9.15,23.23 8.79,22.94C8.65,22.81 8.13,22.61 7.64,22.49C7.15,22.37 6.75,22.21 6.75,22.13C6.75,22.06 6.41,21.89 6,21.75C5.59,21.61 5.25,21.43 5.25,21.34C5.25,21.25 5.04,21.1 4.79,21C4.2,20.78 0.24,16.96 0.08,16.46C-0.16,15.71 0.3,15.72 1.77,16.5C2.58,16.92 3.6,17.31 4.06,17.38C4.51,17.44 4.93,17.56 4.98,17.65C5.11,17.86 8.5,17.86 8.73,17.65C8.83,17.56 9.43,17.38 10.08,17.25C10.72,17.12 11.25,16.94 11.25,16.86C11.25,16.77 11.55,16.65 11.91,16.58C12.27,16.51 12.63,16.36 12.71,16.23C12.78,16.11 13.12,15.9 13.45,15.76C14.03,15.53 14.28,15.19 13.88,15.19C13.78,15.19 13.64,14.98 13.58,14.73C13.52,14.47 13.34,14.17 13.2,14.05C12.73,13.66 12.87,12.81 13.42,12.67C13.96,12.54 17.85,12.92 18,13.12C18.05,13.19 18.96,13.35 20.03,13.48C23.03,13.84 23.76,14.5 23.22,16.35C23.09,16.79 22.93,17.2 22.87,17.25C22.81,17.3 22.64,17.75 22.51,18.24C22.37,18.73 22.19,19.18 22.1,19.23C22.02,19.28 21.86,19.68 21.75,20.12C21.64,20.55 21.41,21.2 21.25,21.56C20.81,22.52 20.49,23.3 20.37,23.67C20.13,24.4 19.03,24.09 18.48,23.16ZM7.69,11.2C6.81,11.1 6.05,10.96 6,10.88C5.95,10.81 5.04,10.65 3.97,10.52C0.97,10.16 0.24,9.5 0.78,7.65C0.91,7.21 1.07,6.8 1.13,6.75C1.19,6.7 1.36,6.25 1.49,5.76C1.63,5.27 1.81,4.82 1.9,4.77C1.98,4.72 2.14,4.32 2.25,3.88C2.36,3.45 2.59,2.8 2.75,2.44C3.19,1.48 3.51,0.7 3.63,0.33C3.87,-0.4 4.97,-0.09 5.52,0.84C5.79,1.31 6.15,1.69 6.31,1.69C6.72,1.69 8.05,1.32 8.61,1.06C9.23,0.76 14.85,0.77 15.21,1.06C15.35,1.19 15.87,1.39 16.36,1.51C16.85,1.63 17.25,1.79 17.25,1.87C17.25,1.94 17.59,2.11 18,2.25C18.41,2.39 18.75,2.57 18.75,2.66C18.75,2.75 18.96,2.9 19.21,3C19.8,3.22 23.76,7.04 23.92,7.54C24.16,8.29 23.7,8.28 22.23,7.5C21.42,7.08 20.4,6.69 19.94,6.62C19.49,6.56 19.07,6.44 19.02,6.35C18.89,6.14 15.5,6.14 15.27,6.35C15.17,6.44 14.57,6.62 13.92,6.75C13.28,6.88 12.75,7.06 12.75,7.14C12.75,7.23 12.45,7.35 12.09,7.42C11.73,7.49 11.37,7.64 11.29,7.77C11.22,7.89 10.88,8.1 10.55,8.24C9.97,8.47 9.72,8.81 10.12,8.81C10.22,8.81 10.36,9.02 10.42,9.27C10.48,9.53 10.66,9.83 10.8,9.95C10.94,10.07 11.06,10.4 11.06,10.69C11.06,11.48 10.65,11.54 7.69,11.2Z"/></svg></button>
-<div class="float-zoom" id="floatZoom"><button class="float-zbtn" id="fzIn" aria-label="Increase text size">+</button><button class="float-zbtn" id="fzOut" aria-label="Decrease text size">−</button></div>
+<button class="float-randomise" id="floatRandomise" aria-label="Randomise chapter" data-i18n-aria="org.randomiseChapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.48,23.16C18.21,22.69 17.85,22.31 17.69,22.31C17.28,22.31 15.95,22.68 15.39,22.94C14.77,23.24 9.15,23.23 8.79,22.94C8.65,22.81 8.13,22.61 7.64,22.49C7.15,22.37 6.75,22.21 6.75,22.13C6.75,22.06 6.41,21.89 6,21.75C5.59,21.61 5.25,21.43 5.25,21.34C5.25,21.25 5.04,21.1 4.79,21C4.2,20.78 0.24,16.96 0.08,16.46C-0.16,15.71 0.3,15.72 1.77,16.5C2.58,16.92 3.6,17.31 4.06,17.38C4.51,17.44 4.93,17.56 4.98,17.65C5.11,17.86 8.5,17.86 8.73,17.65C8.83,17.56 9.43,17.38 10.08,17.25C10.72,17.12 11.25,16.94 11.25,16.86C11.25,16.77 11.55,16.65 11.91,16.58C12.27,16.51 12.63,16.36 12.71,16.23C12.78,16.11 13.12,15.9 13.45,15.76C14.03,15.53 14.28,15.19 13.88,15.19C13.78,15.19 13.64,14.98 13.58,14.73C13.52,14.47 13.34,14.17 13.2,14.05C12.73,13.66 12.87,12.81 13.42,12.67C13.96,12.54 17.85,12.92 18,13.12C18.05,13.19 18.96,13.35 20.03,13.48C23.03,13.84 23.76,14.5 23.22,16.35C23.09,16.79 22.93,17.2 22.87,17.25C22.81,17.3 22.64,17.75 22.51,18.24C22.37,18.73 22.19,19.18 22.1,19.23C22.02,19.28 21.86,19.68 21.75,20.12C21.64,20.55 21.41,21.2 21.25,21.56C20.81,22.52 20.49,23.3 20.37,23.67C20.13,24.4 19.03,24.09 18.48,23.16ZM7.69,11.2C6.81,11.1 6.05,10.96 6,10.88C5.95,10.81 5.04,10.65 3.97,10.52C0.97,10.16 0.24,9.5 0.78,7.65C0.91,7.21 1.07,6.8 1.13,6.75C1.19,6.7 1.36,6.25 1.49,5.76C1.63,5.27 1.81,4.82 1.9,4.77C1.98,4.72 2.14,4.32 2.25,3.88C2.36,3.45 2.59,2.8 2.75,2.44C3.19,1.48 3.51,0.7 3.63,0.33C3.87,-0.4 4.97,-0.09 5.52,0.84C5.79,1.31 6.15,1.69 6.31,1.69C6.72,1.69 8.05,1.32 8.61,1.06C9.23,0.76 14.85,0.77 15.21,1.06C15.35,1.19 15.87,1.39 16.36,1.51C16.85,1.63 17.25,1.79 17.25,1.87C17.25,1.94 17.59,2.11 18,2.25C18.41,2.39 18.75,2.57 18.75,2.66C18.75,2.75 18.96,2.9 19.21,3C19.8,3.22 23.76,7.04 23.92,7.54C24.16,8.29 23.7,8.28 22.23,7.5C21.42,7.08 20.4,6.69 19.94,6.62C19.49,6.56 19.07,6.44 19.02,6.35C18.89,6.14 15.5,6.14 15.27,6.35C15.17,6.44 14.57,6.62 13.92,6.75C13.28,6.88 12.75,7.06 12.75,7.14C12.75,7.23 12.45,7.35 12.09,7.42C11.73,7.49 11.37,7.64 11.29,7.77C11.22,7.89 10.88,8.1 10.55,8.24C9.97,8.47 9.72,8.81 10.12,8.81C10.22,8.81 10.36,9.02 10.42,9.27C10.48,9.53 10.66,9.83 10.8,9.95C10.94,10.07 11.06,10.4 11.06,10.69C11.06,11.48 10.65,11.54 7.69,11.2Z"/></svg></button>
+<div class="float-zoom" id="floatZoom"><button class="float-zbtn" id="fzIn" aria-label="Increase text size" data-i18n-aria="org.zoomIn">+</button><button class="float-zbtn" id="fzOut" aria-label="Decrease text size" data-i18n-aria="org.zoomOut">−</button></div>
 </div>
 
 <div class="kb-backdrop" id="kbBackdrop"></div>
 <div class="kb-toast" id="kbToast" role="dialog" aria-labelledby="kbToastTitle">
-  <div class="kb-toast-title" id="kbToastTitle">Keyboard shortcuts</div>
-  <div class="kb-toast-row"><kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 5.4a1 1 0 0 0-1.4 1.42L15.37 11H4.6a1 1 0 1 0 0 2h10.77l-3.57 3.58a1 1 0 1 0 1.4 1.42l5.3-5.3a1 1 0 0 0 0-1.4Z"/></svg></kbd><span>Reveal next word/phrase</span></div>
-  <div class="kb-toast-row"><kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 5.4a1 1 0 0 1 1.4 1.42L8.63 11H19.4a1 1 0 1 1 0 2H8.63l3.57 3.58a1 1 0 1 1-1.4 1.42l-5.3-5.3a1 1 0 0 1 0-1.4Z"/></svg></kbd><span>Undo last reveal</span></div>
-  <div class="kb-toast-row"><kbd>R</kbd><span>Randomise the chapter</span></div>
-  <div class="kb-toast-row"><span class="kbd-pair"><kbd><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.9 10.6a2.1 2.1 0 1 0-2.02 2.72c.5 0 .78.15.62.62-.2.6-.72 1.2-1.3 1.58-.5.33-.13 1 .42.78 1.5-.6 2.6-2.1 2.6-4.1a4.4 4.4 0 0 0-.32-1.6Z"/></svg></kbd><kbd><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.1"/></svg></kbd></span><span>Previous/Next chapter</span></div>
-  <button class="kb-toast-dismiss" id="kbToastGo">✊ Let’s begin!</button>
-  <div class="kb-toast-foot">Press <kbd>?</kbd> to see this again</div>
+  <div class="kb-toast-title" id="kbToastTitle" data-i18n="org.kbShortcuts">Keyboard shortcuts</div>
+  <div class="kb-toast-row"><kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 5.4a1 1 0 0 0-1.4 1.42L15.37 11H4.6a1 1 0 1 0 0 2h10.77l-3.57 3.58a1 1 0 1 0 1.4 1.42l5.3-5.3a1 1 0 0 0 0-1.4Z"/></svg></kbd><span data-i18n="org.kbRevealNext">Reveal next word/phrase</span></div>
+  <div class="kb-toast-row"><kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 5.4a1 1 0 0 1 1.4 1.42L8.63 11H19.4a1 1 0 1 1 0 2H8.63l3.57 3.58a1 1 0 1 1-1.4 1.42l-5.3-5.3a1 1 0 0 1 0-1.4Z"/></svg></kbd><span data-i18n="org.undoReveal">Undo last reveal</span></div>
+  <div class="kb-toast-row"><kbd>R</kbd><span data-i18n="org.kbRandomise">Randomise the chapter</span></div>
+  <div class="kb-toast-row"><span class="kbd-pair"><kbd><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.9 10.6a2.1 2.1 0 1 0-2.02 2.72c.5 0 .78.15.62.62-.2.6-.72 1.2-1.3 1.58-.5.33-.13 1 .42.78 1.5-.6 2.6-2.1 2.6-4.1a4.4 4.4 0 0 0-.32-1.6Z"/></svg></kbd><kbd><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.1"/></svg></kbd></span><span data-i18n="org.kbPrevNext">Previous/Next chapter</span></div>
+  <button class="kb-toast-dismiss" id="kbToastGo" data-i18n="org.kbBegin">✊ Let’s begin!</button>
+  <div class="kb-toast-foot"><span data-i18n="org.kbFootPre">Press </span><kbd>?</kbd><span data-i18n="org.kbFootPost"> to see this again</span></div>
 </div>
 <div class="reveal-shield" id="revealShield" aria-hidden="true">
   <span class="rs-layer rs-l1"></span>
@@ -1819,11 +1842,11 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px r
   <span class="rs-layer rs-l9"></span>
 </div>
 <div class="reveal-pad" id="revealPad">
-  <button class="reveal-btn" id="rpBack" aria-label="Undo last reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(-0.807 0.246)"><path d="M10.8 5.4a1 1 0 0 1 1.4 1.42L8.63 11H19.4a1 1 0 1 1 0 2H8.63l3.57 3.58a1 1 0 1 1-1.4 1.42l-5.3-5.3a1 1 0 0 1 0-1.4Z"/></g></svg></button>
-  <button class="reveal-btn" id="rpNext" aria-label="Reveal next word"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(0.175 0.246)"><path d="M13.2 5.4a1 1 0 0 0-1.4 1.42L15.37 11H4.6a1 1 0 1 0 0 2h10.77l-3.57 3.58a1 1 0 1 0 1.4 1.42l5.3-5.3a1 1 0 0 0 0-1.4Z"/></g></svg></button>
+  <button class="reveal-btn" id="rpBack" aria-label="Undo last reveal" data-i18n-aria="org.undoReveal"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(-0.807 0.246)"><path d="M10.8 5.4a1 1 0 0 1 1.4 1.42L8.63 11H19.4a1 1 0 1 1 0 2H8.63l3.57 3.58a1 1 0 1 1-1.4 1.42l-5.3-5.3a1 1 0 0 1 0-1.4Z"/></g></svg></button>
+  <button class="reveal-btn" id="rpNext" aria-label="Reveal next word" data-i18n-aria="org.revealNext"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(0.175 0.246)"><path d="M13.2 5.4a1 1 0 0 0-1.4 1.42L15.37 11H4.6a1 1 0 1 0 0 2h10.77l-3.57 3.58a1 1 0 1 0 1.4 1.42l5.3-5.3a1 1 0 0 0 0-1.4Z"/></g></svg></button>
 </div>
 <div class="zoom-readout" id="zoomReadout">100%</div>
-<div class="save-indicator" id="saveIndicator">&#10003; Saved</div>
+<div class="save-indicator" id="saveIndicator" data-i18n="org.saved">&#10003; Saved</div>
 <div class="wr-sync-indicator" id="wrSyncIndicator" role="status"></div>
 
 <script>
@@ -1870,6 +1893,183 @@ HEADINGS[103]={'12':'\uc694\ud55c\uacc4\uc2dc\ub85d 3:12\u201313','10':'\uc694\u
 
 // ── Keywords ──
 const KW=new Set(['god','lord','jesus','christ','lamb','spirit','angel','angels','throne','heaven','heavens','earth','temple','altar','church','churches','kingdom','glory','power','authority','judgment','judgments','wrath','salvation','blood','death','life','holy','righteous','faithful','true','almighty','alpha','omega','amen','hallelujah','blessed','worthy','eternal','seal','seals','trumpet','trumpets','bowl','bowls','plague','plagues','beast','dragon','satan','devil','serpent','demons','false','babylon','jerusalem','zion','abyss','hades','fire','smoke','sulfur','lightning','thunder','earthquake','hailstorm','hailstones','sword','sickle','crown','crowns','robe','robes','scepter','prophecy','prophets','testimony','witness','witnesses','covenant','worship','worshiped','worshipped','praise','pray','prayers','sin','sins','repent','repentance','forgive','redeem','redeemed','tribes','nation','nations','peoples','tribe','language','slain','kill','killed','conquer','war','victory','victorious','triumphed','sign','signs','wonder','miracle','miracles','bride','bridegroom','wedding','prostitute','star','stars','sun','moon','river','sea','water','waters','spring','springs','tree','fruit','harvest','vine','winepress','white','scarlet','gold','golden','pearl','pearls','jewel','book','scroll','name','names','number','mark','thousand','144','666','twelve','seven','ten','twenty-four','michael','moses','david','balaam','jezebel','new','first','last','second','third','great','mighty','coming','soon','reign','reigns','judge','rewarding','destroying','crucified','resurrection','risen','lamp','lampstand','lampstands','light','darkness','dark','eyes','face','hand','hands','feet','mouth','voice','fear','terror','woe','mourn','mourning','weep','love','mercy','grace','peace','hope','faith','faithfulness','creation','created','creator','beginning','end','door','gate','gates','wall','walls','foundation','foundations','elders','creatures','living','sackcloth','incense','censer','harp','harps','iron','bronze','silver','ivory','marble','captivity','prison','chains','bound','deceived','deceive','astray','lies','liars','falsehood','patient','endurance','perseverance','overcome','morning','evening','night','day','hour','time','times','measure','measured','measuring','hurled','thrown','cast','fell','fallen','opened','sealed','shut','locked','prophesy','prophesying','proclaim','devour','devours','swallowing','consumed','torment','tormented','agony','suffering','hundred','pounds','stadia','cubits','eagle','lion','ox','leopard','bear','horse','horses','locusts','scorpions','frogs','birds','healing','healed','wound','dwell','dwelling','tabernacle','shepherd','flock','tears','cry','crying','pain','prepared','appointed','chosen','called','clothed','dressed','naked','linen','rich','poor','free','slave','buy','sell','merchants','cargoes','wealth','armageddon','euphrates','patmos','nicolaitans','antipas','abaddon','apollyon','wormwood','ephesus','smyrna','pergamum','thyatira','sardis','philadelphia','laodicea','sodom','egypt','gog','magog']);
+  /* __TP_LANG_BEGIN__ ── Shared Project language (v2.21.0) ──
+     Mirror of app-common.js's language engine (the hub's RRG.t).
+     It lives in THIS script because the reading engine below
+     already renders strings through tpT at first paint; the
+     shell script's account hook (window.tpLangPersistAccount)
+     and tpAdoptAccountLang complete the account half.
+     the preference is localStorage "tp_lang" ("en" | "ko"), put on
+     <html lang> before first paint by the head snippet
+     (window.__tpLang holds a device preselect, never a stored
+     choice); signed in, Firebase users/<uid>/prefs/lang wins and
+     is adopted on sign-in; every change writes both stores.
+     TP_STRINGS is a verbatim subset of the hub's RRG_STRINGS —
+     tests/check-v2210.js holds the two identical. */
+  var TP_LANG_KEY = "tp_lang";
+var TP_STRINGS = {
+  "nav.home": { en: "Home", ko: "홈" },
+  "nav.friends": { en: "Friends", ko: "친구" },
+  "nav.messages": { en: "Messages", ko: "메시지" },
+  "nav.origin": { en: "Origin", ko: "Origin" },
+  "nav.showdown": { en: "Showdown", ko: "Showdown" },
+  "nav.settings": { en: "Settings", ko: "설정" },
+  "shell.signin": { en: "Sign in", ko: "로그인" },
+  "shell.menu": { en: "Show or hide the sidebar", ko: "사이드바 열기/닫기" },
+  "shell.menuWaiting": { en: "Show or hide the sidebar — {n} waiting", ko: "사이드바 열기/닫기 — {n}개 대기 중" },
+  "shell.guest": { en: "Guest", ko: "게스트" },
+  "shell.player": { en: "Player", ko: "플레이어" },
+  "shell.account": { en: "Account", ko: "계정" },
+  "panel.title": { en: "Profile and mini settings", ko: "프로필과 빠른 설정" },
+  "panel.edit": { en: "✏️ Edit profile", ko: "✏️ 프로필 편집" },
+  "panel.trackers": { en: "📊 Personal trackers — who can see them", ko: "📊 개인 기록 — 공개 범위" },
+  "panel.verses": { en: "📖 Verses memorised", ko: "📖 외운 구절" },
+  "panel.words": { en: "🔎 Words revealed", ko: "🔎 드러낸 단어" },
+  "panel.guestNote": { en: "You're playing as a guest — this profile lives on this device only.", ko: "게스트로 플레이 중이에요 — 이 프로필은 이 기기에만 저장돼요." },
+  "panel.signin": { en: "🔑 Sign in / create account", ko: "🔑 로그인 / 계정 만들기" },
+  "panel.leaveGuest": { en: "Leave guest mode", ko: "게스트 모드 나가기" },
+  "panel.signout": { en: "🚪 Sign out", ko: "🚪 로그아웃" },
+  "panel.addSwitch": { en: "➕ Add / switch account", ko: "➕ 계정 추가 / 전환" },
+  "panel.allSettings": { en: "⚙️ All settings", ko: "⚙️ 전체 설정" },
+  "panel.delete": { en: "🗑️ Delete account…", ko: "🗑️ 계정 삭제…" },
+  "panel.account": { en: "👤 Account", ko: "👤 계정" },
+  "theme.section": { en: "🌗 Theme", ko: "🌗 테마" },
+  "theme.label": { en: "Theme", ko: "테마" },
+  "theme.light": { en: "☀️ Light", ko: "☀️ 라이트" },
+  "theme.dark": { en: "🌙 Dark", ko: "🌙 다크" },
+  "theme.auto": { en: "Auto", ko: "자동" },
+  "lang.section": { en: "🌐 Language", ko: "🌐 언어" },
+  "lang.label": { en: "Language", ko: "언어" },
+  "trackers.verses": { en: "📖 {n} verses memorised", ko: "📖 외운 구절 {n}개" },
+  "trackers.words": { en: "🔎 {n} words revealed", ko: "🔎 드러낸 단어 {n}개" },
+  "common.noDesc": { en: "No description yet", ko: "아직 소개가 없어요" },
+  "avatar.eagle": { en: "Eagle", ko: "독수리" },
+  "avatar.tiger": { en: "Pink Tiger", ko: "분홍 호랑이" },
+  "avatar.lion": { en: "Blue Lion", ko: "파란 사자" },
+  "avatar.chick": { en: "Chick", ko: "병아리" },
+  "avatar.sheep": { en: "Sheep", ko: "양" },
+  "ach.unlocked": { en: "🏅 Achievement unlocked — {label}", ko: "🏅 업적을 달성했어요 — {label}" },
+  "ach.origin_first_light.name": { en: "First light!", ko: "첫 빛!" },
+  "ach.origin_words_100.name": { en: "Every word counts!", ko: "모든 단어가 소중하다!" },
+  "ach.origin_words_100.detail": { en: "100 words revealed", ko: "단어 100개 드러냄" },
+  "ach.origin_words_500.name": { en: "Every word counts!", ko: "모든 단어가 소중하다!" },
+  "ach.origin_words_500.detail": { en: "500 words revealed", ko: "단어 500개 드러냄" },
+  "ach.origin_words_1000.name": { en: "Every word counts!", ko: "모든 단어가 소중하다!" },
+  "ach.origin_words_1000.detail": { en: "1,000 words revealed", ko: "단어 1,000개 드러냄" },
+  "ach.origin_words_5000.name": { en: "Every word counts!", ko: "모든 단어가 소중하다!" },
+  "ach.origin_words_5000.detail": { en: "5,000 words revealed", ko: "단어 5,000개 드러냄" },
+  "ach.origin_first_chapter.name": { en: "Firstfruits!", ko: "첫 열매!" },
+  "ach.origin_letters.name": { en: "12 blessings!", ko: "12가지 복!" },
+  "ach.origin_blackout.name": { en: "Hidden in my heart!", ko: "마음에 숨겼다!" },
+  "ach.origin_all_chapters.name": { en: "Rv 22:18-19!", ko: "계 22:18-19!" },
+  "ach.origin_second_translation.name": { en: "또 다른 방언!", ko: "또 다른 방언!" },
+  "notify.aFriend": { en: "A friend", ko: "친구" },
+  "notify.someone": { en: "Someone", ko: "누군가" },
+  "notify.requestBody": { en: "Sent you a friend request", ko: "친구 요청을 보냈어요" },
+  "notify.inviteBody": { en: "Invited you to a game of {game}", ko: "{game} 게임에 초대했어요" },
+  "sd.version": { en: "Version", ko: "역본" },
+  "sd.backHome": { en: "← Home", ko: "← 홈" },
+  "org.level": { en: "Level", ko: "레벨" },
+  "org.chapter": { en: "Chapter", ko: "장" },
+  "org.wordCount": { en: "Word Count", ko: "단어 수" },
+  "org.closeTooltip": { en: "Close tooltip", ko: "툴팁 닫기" },
+  "org.zoomOut": { en: "Decrease text size", ko: "글자 줄이기" },
+  "org.zoomIn": { en: "Increase text size", ko: "글자 키우기" },
+  "org.prevChapter": { en: "Previous chapter", ko: "이전 장" },
+  "org.nextChapter": { en: "Next chapter", ko: "다음 장" },
+  "org.randomiseChapter": { en: "Randomise chapter", ko: "무작위 장" },
+  "org.kbShortcuts": { en: "Keyboard shortcuts", ko: "키보드 단축키" },
+  "org.undoReveal": { en: "Undo last reveal", ko: "마지막 드러내기 되돌리기" },
+  "org.revealNext": { en: "Reveal next word", ko: "다음 단어 드러내기" },
+  "org.hintClick": { en: "Click blacked-out words to reveal", ko: "검게 가린 단어를 눌러 드러내세요" },
+  "org.hintNext": { en: "next", ko: "다음" },
+  "org.hintUndo": { en: "undo", ko: "되돌리기" },
+  "org.hintRandomise": { en: "randomise", ko: "무작위" },
+  "org.kbRevealNext": { en: "Reveal next word/phrase", ko: "다음 단어/구 드러내기" },
+  "org.kbRandomise": { en: "Randomise the chapter", ko: "장을 무작위로" },
+  "org.kbPrevNext": { en: "Previous/Next chapter", ko: "이전/다음 장" },
+  "org.kbBegin": { en: "✊ Let’s begin!", ko: "✊ 시작해요!" },
+  "org.kbFootPre": { en: "Press ", ko: "다시 보려면 " },
+  "org.kbFootPost": { en: " to see this again", ko: "를 누르세요" },
+  "org.saved": { en: "✓ Saved", ko: "✓ 저장됨" },
+  "org.sealedBtn": { en: "❤️Sealed", ko: "❤️Sealed" },
+  "org.randomiseBtn": { en: "Randomise", ko: "무작위" },
+  "org.lvl": { en: "Lvl {id}", ko: "레벨 {id}" },
+  "org.wcOn": { en: "Currently <b>showing</b> number of words behind the black bars if more than 1 word", ko: "현재 검은 막대 뒤 단어 수를 보여줘요 (1단어보다 많을 때)" },
+  "org.wcOff": { en: "Currently <b>not showing</b> number of words behind the black bars", ko: "현재 검은 막대 뒤 단어 수를 보여주지 않아요" },
+  "org.sealedExam": { en: "Sealed Mode is <b>Activated</b> for this exam level.<br><br>Word Count is hidden and settings are locked until you leave the level.", ko: "이 시험 레벨에서는 Sealed 모드가 <b>활성화</b>돼 있어요.<br><br>단어 수가 숨겨지고 레벨을 나가기 전까지 설정이 잠겨요." },
+  "org.sealedOn": { en: "Sealed Mode sets hidden setting to 100%<br><br>Currently <b>Activated</b>, you got this!", ko: "Sealed 모드는 숨김 설정을 100%로 맞춰요<br><br>현재 <b>활성화</b>됨, 할 수 있어요!" },
+  "org.sealedOff": { en: "Sealed Mode sets hidden setting to 100%<br><br>Currently <b>Deactivated</b>, keep at it!", ko: "Sealed 모드는 숨김 설정을 100%로 맞춰요<br><br>현재 <b>비활성화</b>됨, 계속 힘내세요!" },
+  "org.syncRetry": { en: "⚠ Words not saved yet — retrying…", ko: "⚠ 단어가 아직 저장되지 않았어요 — 다시 시도 중…" },
+  "org.syncSaving": { en: "Saving words…", ko: "단어 저장 중…" },
+  "org.syncSaved": { en: "✓ Words saved", ko: "✓ 단어 저장됨" },
+  "org.returnToSession": { en: "↩ Return to Session", ko: "↩ 세션으로 돌아가기" },
+  "org.sessionWaiting": { en: "You have a Showdown session waiting", ko: "기다리고 있는 Showdown 세션이 있어요" }
+};
+  function tpLangPref(){
+    try {
+      var v = localStorage.getItem(TP_LANG_KEY);
+      if (v === "en" || v === "ko") return v;
+    } catch(e){}
+    if (window.__tpLang === "ko" || window.__tpLang === "en") return window.__tpLang;
+    try { if (/^ko/i.test(window.navigator.language || "")) return "ko"; } catch(e){}
+    return "en";
+  }
+  function tpT(key, params){
+    var e = TP_STRINGS[key];
+    var s = e ? (tpLangPref() === "ko" && e.ko ? e.ko : e.en) : key;
+    if (params){
+      Object.keys(params).forEach(function(k){
+        s = s.split("{" + k + "}").join(String(params[k]));
+      });
+    }
+    return s;
+  }
+  function tpApplyI18n(root){
+    var r = root || document;
+    if (!r || !r.querySelectorAll) return;
+    var i, el, k;
+    var a = r.querySelectorAll("[data-i18n]");
+    for (i = 0; i < a.length; i++){ el = a[i]; k = el.getAttribute("data-i18n"); if (k) el.textContent = tpT(k); }
+    var b = r.querySelectorAll("[data-i18n-html]");
+    for (i = 0; i < b.length; i++){ el = b[i]; k = el.getAttribute("data-i18n-html"); if (k) el.innerHTML = tpT(k); }
+    var c = r.querySelectorAll("[data-i18n-ph]");
+    for (i = 0; i < c.length; i++){ el = c[i]; k = el.getAttribute("data-i18n-ph"); if (k) el.setAttribute("placeholder", tpT(k)); }
+    var d = r.querySelectorAll("[data-i18n-aria]");
+    for (i = 0; i < d.length; i++){ el = d[i]; k = el.getAttribute("data-i18n-aria"); if (k) el.setAttribute("aria-label", tpT(k)); }
+    var f = r.querySelectorAll("[data-i18n-alt]");
+    for (i = 0; i < f.length; i++){ el = f[i]; k = el.getAttribute("data-i18n-alt"); if (k) el.setAttribute("alt", tpT(k)); }
+  }
+  function tpLangSegHTML(){
+    return '<div class="theme-seg lang-seg" role="group" aria-label="' + tpT("lang.label") + '">' +
+      '<button type="button" class="theme-seg-btn" data-lang-value="en">English</button>' +
+      '<button type="button" class="theme-seg-btn" data-lang-value="ko">한국어</button>' +
+      "</div>";
+  }
+  function tpSyncLangSeg(){
+    var panel = document.getElementById("profilePanelPop");
+    if (!panel) return;
+    var p = tpLangPref();
+    var btns = panel.querySelectorAll("[data-lang-value]");
+    for (var i = 0; i < btns.length; i++){
+      var on = btns[i].getAttribute("data-lang-value") === p;
+      btns[i].classList.toggle("on", on);
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+  function tpLangApply(){
+    try { document.documentElement.setAttribute("lang", tpLangPref()); } catch(e){}
+    tpApplyI18n(document);
+    tpSyncLangSeg();
+  }
+  function tpSetLang(v){
+    if (v !== "en" && v !== "ko") return;
+    try { localStorage.setItem(TP_LANG_KEY, v); } catch(e){}
+    try { if (typeof window.tpLangPersistAccount === "function") window.tpLangPersistAccount(v); } catch(e){}
+    tpLangApply();
+    try { document.dispatchEvent(new CustomEvent("tp-lang-change", { detail: { lang: v } })); } catch(e){}
+  }
+
 function isKw(w){const c=w.toLowerCase().replace(/[^a-z0-9'-]/g,'');if(KW.has(c))return true;for(const k of KW){if(k.length>3&&c.includes(k))return true;}return false;}
 
 // ── State ──
@@ -2600,7 +2800,7 @@ let hasKeyboard=false;
 const ICON_RANDOMISE='<svg class="gi rand-ico" viewBox="0 0 24 24" aria-hidden="true">'
   +'<path d="M18.48,23.16C18.21,22.69 17.85,22.31 17.69,22.31C17.28,22.31 15.95,22.68 15.39,22.94C14.77,23.24 9.15,23.23 8.79,22.94C8.65,22.81 8.13,22.61 7.64,22.49C7.15,22.37 6.75,22.21 6.75,22.13C6.75,22.06 6.41,21.89 6,21.75C5.59,21.61 5.25,21.43 5.25,21.34C5.25,21.25 5.04,21.1 4.79,21C4.2,20.78 0.24,16.96 0.08,16.46C-0.16,15.71 0.3,15.72 1.77,16.5C2.58,16.92 3.6,17.31 4.06,17.38C4.51,17.44 4.93,17.56 4.98,17.65C5.11,17.86 8.5,17.86 8.73,17.65C8.83,17.56 9.43,17.38 10.08,17.25C10.72,17.12 11.25,16.94 11.25,16.86C11.25,16.77 11.55,16.65 11.91,16.58C12.27,16.51 12.63,16.36 12.71,16.23C12.78,16.11 13.12,15.9 13.45,15.76C14.03,15.53 14.28,15.19 13.88,15.19C13.78,15.19 13.64,14.98 13.58,14.73C13.52,14.47 13.34,14.17 13.2,14.05C12.73,13.66 12.87,12.81 13.42,12.67C13.96,12.54 17.85,12.92 18,13.12C18.05,13.19 18.96,13.35 20.03,13.48C23.03,13.84 23.76,14.5 23.22,16.35C23.09,16.79 22.93,17.2 22.87,17.25C22.81,17.3 22.64,17.75 22.51,18.24C22.37,18.73 22.19,19.18 22.1,19.23C22.02,19.28 21.86,19.68 21.75,20.12C21.64,20.55 21.41,21.2 21.25,21.56C20.81,22.52 20.49,23.3 20.37,23.67C20.13,24.4 19.03,24.09 18.48,23.16ZM7.69,11.2C6.81,11.1 6.05,10.96 6,10.88C5.95,10.81 5.04,10.65 3.97,10.52C0.97,10.16 0.24,9.5 0.78,7.65C0.91,7.21 1.07,6.8 1.13,6.75C1.19,6.7 1.36,6.25 1.49,5.76C1.63,5.27 1.81,4.82 1.9,4.77C1.98,4.72 2.14,4.32 2.25,3.88C2.36,3.45 2.59,2.8 2.75,2.44C3.19,1.48 3.51,0.7 3.63,0.33C3.87,-0.4 4.97,-0.09 5.52,0.84C5.79,1.31 6.15,1.69 6.31,1.69C6.72,1.69 8.05,1.32 8.61,1.06C9.23,0.76 14.85,0.77 15.21,1.06C15.35,1.19 15.87,1.39 16.36,1.51C16.85,1.63 17.25,1.79 17.25,1.87C17.25,1.94 17.59,2.11 18,2.25C18.41,2.39 18.75,2.57 18.75,2.66C18.75,2.75 18.96,2.9 19.21,3C19.8,3.22 23.76,7.04 23.92,7.54C24.16,8.29 23.7,8.28 22.23,7.5C21.42,7.08 20.4,6.69 19.94,6.62C19.49,6.56 19.07,6.44 19.02,6.35C18.89,6.14 15.5,6.14 15.27,6.35C15.17,6.44 14.57,6.62 13.92,6.75C13.28,6.88 12.75,7.06 12.75,7.14C12.75,7.23 12.45,7.35 12.09,7.42C11.73,7.49 11.37,7.64 11.29,7.77C11.22,7.89 10.88,8.1 10.55,8.24C9.97,8.47 9.72,8.81 10.12,8.81C10.22,8.81 10.36,9.02 10.42,9.27C10.48,9.53 10.66,9.83 10.8,9.95C10.94,10.07 11.06,10.4 11.06,10.69C11.06,11.48 10.65,11.54 7.69,11.2Z"/></svg>';
 function randomiseLabel(){
-  return ICON_RANDOMISE+'<span>Randomise'+(hasKeyboard?' (R)':'')+'</span>';
+  return ICON_RANDOMISE+'<span>'+tpT("org.randomiseBtn")+(hasKeyboard?' (R)':'')+'</span>';
 }
 function markKeyboard(){
   if(hasKeyboard)return;
@@ -3358,7 +3558,7 @@ function buildPctOptions(){
   LEVELS.forEach(l=>{
     const o=document.createElement('option');
     o.value='exam:'+l.id;
-    o.textContent=wide?l.id:('Lvl '+l.id);
+    o.textContent=wide?l.id:tpT("org.lvl", { id: l.id });
     if(globalPct==='exam'&&examLevel===l.id)o.selected=true;
     pSel.appendChild(o);
   });
@@ -3390,6 +3590,11 @@ function applyTheme(){
 }
 /* Follow shared-theme changes live (mini-settings panel, the hub's
    Settings, or the device flipping while the preference is Auto). */
+document.addEventListener('tp-lang-change',function(){
+  if (typeof applyWordCount === 'function') applyWordCount();
+  if (typeof applySealedMode === 'function') applySealedMode();
+  document.querySelectorAll('.randomise-btn').forEach(b=>{b.innerHTML=randomiseLabel();});
+});
 window.addEventListener('tp-theme-change',function(){
   const d=document.documentElement.getAttribute('data-theme')==='dark';
   if(d!==darkMode){ darkMode=d; applyTheme(); }
@@ -3403,8 +3608,8 @@ function applyWordCount(){
   const tipText=document.getElementById('wcTooltipText');
   if(tipText){
     tipText.innerHTML=on
-      ?'Currently <b>showing</b> number of words behind the black bars if more than 1 word'
-      :'Currently <b>not showing</b> number of words behind the black bars';
+      ? tpT("org.wcOn")
+      : tpT("org.wcOff");
   }
 }
 
@@ -3428,12 +3633,9 @@ function applySealedMode(){
   const tipText=document.getElementById('sealedTooltipText');
   if(tipText){
     if(examOn){
-      tipText.innerHTML='Sealed Mode is <b>Activated</b> for this exam level.'
-        +'<br><br>Word Count is hidden and settings are locked until you leave the level.';
+      tipText.innerHTML=tpT("org.sealedExam");
     }else{
-      tipText.innerHTML='Sealed Mode sets hidden setting to 100%<br><br>'
-        +(sealedMode?'Currently <b>Activated</b>, you got this!'
-                    :'Currently <b>Deactivated</b>, keep at it!');
+      tipText.innerHTML=sealedMode?tpT("org.sealedOn"):tpT("org.sealedOff");
     }
   }
 }
@@ -3716,13 +3918,13 @@ init();
     if (!uid) { syncEl.classList.remove("show"); return; }
     if (syncHideTimer) { clearTimeout(syncHideTimer); syncHideTimer = null; }
     if (wrFailed) {
-      syncEl.textContent = "⚠ Words not saved yet — retrying…";
+      syncEl.textContent = tpT("org.syncRetry");
       syncEl.classList.add("error"); syncEl.classList.add("show");
     } else if (flying.stats || flying.trackers || pending.stats || pending.trackers) {
-      syncEl.textContent = "Saving words…";
+      syncEl.textContent = tpT("org.syncSaving");
       syncEl.classList.remove("error"); syncEl.classList.add("show");
     } else {
-      syncEl.textContent = "✓ Words saved";
+      syncEl.textContent = tpT("org.syncSaved");
       syncEl.classList.remove("error"); syncEl.classList.add("show");
       syncHideTimer = setTimeout(function(){ syncEl.classList.remove("show"); }, 1500);
     }
@@ -3877,7 +4079,7 @@ init();
     try {
       tpDB().ref("users/" + uid + "/achievements/" + id)
         .set({ ts: firebase.database.ServerValue.TIMESTAMP, program: "origin" })
-        .then(function(){ tpToast("🏅 Achievement unlocked — " + def.emoji + " " + def.name + (def.detail ? " (" + def.detail + ")" : "")); })
+        .then(function(){ tpToast(tpT("ach.unlocked", { label: def.emoji + " " + tpT("ach." + def.id + ".name") + (def.detail ? " (" + tpT("ach." + def.id + ".detail") + ")" : "") })); })
         .catch(function(){ delete tpAchPending[id]; });
     } catch(e){ delete tpAchPending[id]; }
   }
@@ -3984,8 +4186,8 @@ init();
       var a = document.createElement("a");
       a.className = "tb-session";
       a.href = HUB + "showdown.html";
-      a.textContent = "↩ Return to Session";
-      a.title = "You have a Showdown session waiting";
+      a.textContent = tpT("org.returnToSession");
+      a.title = tpT("org.sessionWaiting");
       sessionSlot.innerHTML = ""; sessionSlot.appendChild(a);
     } else {
       sessionSlot.innerHTML = "";
@@ -4232,6 +4434,34 @@ init();
     } catch(e){}
   })();
 
+
+  /* Language account half (v2.21.0): the engine itself lives in
+     the reading script above (tpT and friends are globals there);
+     these two need the shell's uid/tpDB, so they stay here. */
+  window.tpLangPersistAccount = function(v){
+    if (uid && window.firebase) {
+      try { tpDB().ref("users/" + uid + "/prefs/lang").set(v); } catch(e){}
+    }
+  };
+  function tpAdoptAccountLang(){
+    if (!uid || !window.firebase) return;
+    try {
+      tpDB().ref("users/" + uid + "/prefs/lang").once("value").then(function(snap){
+        var v = snap.val();
+        if (v === "en" || v === "ko") {
+          try { localStorage.setItem(TP_LANG_KEY, v); } catch(e){}
+          tpLangApply();
+        }
+      }).catch(function(){});
+    } catch(e){}
+  }
+  /* __TP_LANG_END__ */
+  document.addEventListener("tp-lang-change", function(){
+    tpApplyI18n(document);
+    if (panelOpen) tpRenderPanel();
+    renderSessionPill();
+  });
+
   /* __TP_THEME_BEGIN__ ── Shared Project theme (v2.8.8) ──
      The contract lives in the head script (window.__tpTheme): the
      preference is localStorage "tp_theme" ("light" | "dark" |
@@ -4284,10 +4514,10 @@ init();
   }
   /* The hub's themeSegHTML(), verbatim strings. */
   function tpThemeSegHTML(){
-    return '<div class="theme-seg" role="group" aria-label="Theme">' +
-      '<button type="button" class="theme-seg-btn" data-theme-value="light">\u2600\uFE0F Light</button>' +
-      '<button type="button" class="theme-seg-btn" data-theme-value="dark">\uD83C\uDF19 Dark</button>' +
-      '<button type="button" class="theme-seg-btn" data-theme-value="auto">Auto</button>' +
+    return '<div class="theme-seg" role="group" aria-label="' + tpT("theme.label") + '" data-i18n-aria="theme.label">' +
+      '<button type="button" class="theme-seg-btn" data-theme-value="light" data-i18n="theme.light">\u2600\uFE0F Light</button>' +
+      '<button type="button" class="theme-seg-btn" data-theme-value="dark" data-i18n="theme.dark">\uD83C\uDF19 Dark</button>' +
+      '<button type="button" class="theme-seg-btn" data-theme-value="auto" data-i18n="theme.auto">Auto</button>' +
       "</div>";
   }
   /* __TP_THEME_END__ */
@@ -4296,7 +4526,7 @@ init();
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
   var TP_AVATAR_NAMES = { eagle: "Eagle", tiger: "Pink Tiger", lion: "Blue Lion", chick: "Chick", sheep: "Sheep" };
-  function tpAvatarName(avatarId){ return TP_AVATAR_NAMES[avatarId] || "Blue Lion"; }
+  function tpAvatarName(avatarId){ return TP_STRINGS["avatar." + avatarId] ? tpT("avatar." + avatarId) : tpT("avatar.lion"); }
   function tpAvatarHTML(idn){
     var id = AVATAR_IDS.indexOf(idn && idn.avatarId) >= 0 ? idn.avatarId : "lion";
     return '<img class="avatar-img" src="' + HUB + "avatars/" + id + '.png" alt="' + tpAvatarName(id) + '">';
@@ -4375,7 +4605,8 @@ init();
     panel.id = "profilePanelPop";
     panel.className = "pp-panel";
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "Profile and mini settings");
+    panel.setAttribute("aria-label", tpT("panel.title"));
+    panel.setAttribute("data-i18n-aria", "panel.title");
     document.body.appendChild(panel);
     if (!panelWired) {
       panelWired = true;
@@ -4388,6 +4619,8 @@ init();
         if (t.closest("#ppGuestLeaveBtn")) { tpLeaveGuest(); return; }
         var seg = t.closest("[data-theme-value]");
         if (seg) { tpSetTheme(seg.getAttribute("data-theme-value")); return; }
+        var lseg = t.closest("[data-lang-value]");
+        if (lseg) { tpSetLang(lseg.getAttribute("data-lang-value")); return; }
       });
       panel.addEventListener("change", function(ev){
         var t = ev.target;
@@ -4419,25 +4652,27 @@ init();
        hub's off-home branch (home.html#edit). */
     var html =
       '<div class="pp-head">' + tpAvatarHTML(idn) +
-        '<div class="pp-head-main"><b>' + tpEsc(idn.name || (idn.guest ? "Guest" : "Player")) + "</b>" +
-        '<span class="desc-line">' + tpEsc(idn.description || "No description yet") + "</span></div></div>" +
-      '<a class="pp-action" href="' + HUB + 'home.html#edit">✏️ Edit profile</a>' +
-      '<div class="pp-section"><div class="pp-section-title">📊 Personal trackers — who can see them</div>' +
-        '<label class="switch-row pp-switch"><input type="checkbox" id="ppShowVerses"' + (tpTrackerVisible(idn, "verses") ? " checked" : "") + '> 📖 Verses memorised</label>' +
-        '<label class="switch-row pp-switch"><input type="checkbox" id="ppShowWords"' + (tpTrackerVisible(idn, "words") ? " checked" : "") + '> 🔎 Words revealed</label>' +
+        '<div class="pp-head-main"><b>' + tpEsc(idn.name || (idn.guest ? tpT("shell.guest") : tpT("shell.player"))) + "</b>" +
+        '<span class="desc-line">' + tpEsc(idn.description || tpT("common.noDesc")) + "</span></div></div>" +
+      '<a class="pp-action" href="' + HUB + 'home.html#edit">' + tpT("panel.edit") + '</a>' +
+      '<div class="pp-section"><div class="pp-section-title">' + tpT("panel.trackers") + '</div>' +
+        '<label class="switch-row pp-switch"><input type="checkbox" id="ppShowVerses"' + (tpTrackerVisible(idn, "verses") ? " checked" : "") + '> ' + tpT("panel.verses") + '</label>' +
+        '<label class="switch-row pp-switch"><input type="checkbox" id="ppShowWords"' + (tpTrackerVisible(idn, "words") ? " checked" : "") + '> ' + tpT("panel.words") + '</label>' +
       "</div>" +
-      '<div class="pp-section"><div class="pp-section-title">\uD83C\uDF17 Theme</div>' +
+      '<div class="pp-section"><div class="pp-section-title">' + tpT("theme.section") + '</div>' +
       '<div class="pp-theme">' + tpThemeSegHTML() + "</div></div>" +
-      '<div class="pp-section"><div class="pp-section-title">👤 Account</div>';
+      '<div class="pp-section"><div class="pp-section-title">' + tpT("lang.section") + '</div>' +
+      '<div class="pp-theme">' + tpLangSegHTML() + "</div></div>" +
+      '<div class="pp-section"><div class="pp-section-title">' + tpT("panel.account") + '</div>';
     if (idn.guest) {
-      html += '<p class="note" style="margin:0 0 8px;">You\'re playing as a guest — this profile lives on this device only.</p>' +
-        '<a class="pp-action" href="' + HUB + 'index.html">🔑 Sign in / create account</a>' +
-        '<button type="button" class="pp-action" id="ppGuestLeaveBtn">Leave guest mode</button>';
+      html += '<p class="note" style="margin:0 0 8px;">' + tpEsc(tpT("panel.guestNote")) + '</p>' +
+        '<a class="pp-action" href="' + HUB + 'index.html">' + tpT("panel.signin") + '</a>' +
+        '<button type="button" class="pp-action" id="ppGuestLeaveBtn">' + tpT("panel.leaveGuest") + '</button>';
     } else {
-      html += '<button type="button" class="pp-action" id="ppSignOutBtn">🚪 Sign out</button>' +
-        '<a class="pp-action" href="' + HUB_SETTINGS + '#account">➕ Add / switch account</a>' +
-        '<a class="pp-action" href="' + HUB_SETTINGS + '">⚙️ All settings</a>' +
-        '<a class="pp-action pp-danger" href="' + HUB_SETTINGS + '">🗑️ Delete account…</a>';
+      html += '<button type="button" class="pp-action" id="ppSignOutBtn">' + tpT("panel.signout") + '</button>' +
+        '<a class="pp-action" href="' + HUB_SETTINGS + '#account">' + tpT("panel.addSwitch") + '</a>' +
+        '<a class="pp-action" href="' + HUB_SETTINGS + '">' + tpT("panel.allSettings") + '</a>' +
+        '<a class="pp-action pp-danger" href="' + HUB_SETTINGS + '">' + tpT("panel.delete") + '</a>';
       /* v2.13.0: the other accounts on this device, one tap to
          switch — the hub panel's rows, mirrored (tpAccountRowHTML). */
       var tpOthers = tpAccountsList().filter(function(e){ return e.slot !== tpActiveSlot(); });
@@ -4446,6 +4681,7 @@ init();
     html += "</div>";
     panel.innerHTML = html;
     tpSyncSeg();
+    tpSyncLangSeg();
   }
   function tpOpenPanel(){
     var panel = tpEnsurePanel();
@@ -4644,7 +4880,7 @@ init();
       badge.hidden = total <= 0;
     }
     var btn = document.getElementById("sbToggleBtn");
-    if (btn) btn.setAttribute("aria-label", "Show or hide the sidebar" + (total > 0 ? " — " + total + " waiting" : ""));
+    if (btn) btn.setAttribute("aria-label", total > 0 ? tpT("shell.menuWaiting", { n: total }) : tpT("shell.menu"));
   }
   function friendReqAttach(){
     if (!uid || !window.firebase) return;
@@ -4839,7 +5075,7 @@ init();
     return "";
   }
   function notifyFetchName(otherUid, cb){
-    var fallback = "A friend";
+    var fallback = tpT("notify.aFriend");
     if (!otherUid || !window.firebase){ cb(fallback); return; }
     try {
       tpDB().ref("users/" + otherUid + "/profile").once("value").then(function(snap){
@@ -4896,11 +5132,11 @@ init();
       if (u in notifySeen.frTs) return;
       notifySeen.frTs[u] = (inMap[u] && inMap[u].ts) || 0;
       var entry = inMap[u] || {};
-      var name = entry.name || "Someone";
+      var name = entry.name || tpT("notify.someone");
       rrgNotifyFire({
         kind: "fr", tag: "fr:" + u,
         title: name,
-        body: "Sent you a friend request",
+        body: tpT("notify.requestBody"),
         url: "home.html#friends",
         viewing: rrgNotifyViewingRequests()
       });
@@ -4922,12 +5158,12 @@ init();
       if (code in notifySeen.invTs) return;
       notifySeen.invTs[code] = (map[code] && map[code].ts) || 0;
       var entry = map[code] || {};
-      var name = entry.from || "A friend";
+      var name = entry.from || tpT("notify.aFriend");
       var game = entry.game === "impostor" ? "Impostor" : "Showdown";
       rrgNotifyFire({
         kind: "inv", tag: "inv:" + code,
         title: name,
-        body: "Invited you to a game of " + game,
+        body: tpT("notify.inviteBody", { game: game }),
         url: "home.html#invitesPanel",
         viewing: rrgNotifyViewingInvites()
       });
@@ -4957,7 +5193,7 @@ init();
       var a = document.createElement("a");
       a.className = "tb-signin";
       a.href = HUB + "index.html";
-      a.textContent = "Sign in";
+      a.textContent = tpT("shell.signin");
       bar.appendChild(a);
     }
   }
@@ -5066,7 +5302,7 @@ init();
   function tpAccountRowHTML(entry){
     return '<button type="button" class="pp-action pp-acct" data-switch-slot="' + entry.slot + '">' +
       tpAvatarHTML({ avatarId: entry.avatarId || "" }) +
-      '<span class="pp-acct-name">' + tpEsc(entry.username || entry.email || "Account") + '</span></button>';
+      '<span class="pp-acct-name">' + tpEsc(entry.username || entry.email || tpT("shell.account")) + '</span></button>';
   }
   function tpSwitchAccount(slot){
     try {
@@ -5110,6 +5346,7 @@ init();
             tpProfileRef.on("value", tpProfileCb, function(){});
             /* Shared theme contract: on sign-in the account value wins. */
             tpAdoptAccountTheme();
+            tpAdoptAccountLang();
             /* v2.8.15 (D4/D5): the Messages unread badge machinery. */
             dmAttach();
             /* v2.9.0: my achievements (the idempotent unlock check)
@@ -5194,6 +5431,9 @@ init();
   } else {
     tpBootFirebase();
   }
+  /* v2.21.0: first language pass over the static chrome (the head
+     snippet already set <html lang> pre-paint). */
+  tpApplyI18n(document);
 })();
 </script>
 <script>

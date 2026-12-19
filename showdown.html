@@ -6,7 +6,7 @@
 <title>13 Pages Showdown — 13 Pages Project</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -29,6 +29,27 @@
 })();
 </script>
 <script>
+// ── Pre-paint language (v2.21.0, Paul's no-snapping rule) ──
+// The Project language preference (localStorage tp_lang:
+// en | ko — shared with 13 Pages Origin on this origin) is
+// resolved and put on <html lang> before first paint, so a
+// Korean player never sees a flash of English chrome. With no
+// stored choice, a Korean device (navigator.language ko-*)
+// preselects Korean for this page only — nothing is stored
+// until the player picks a language. This snippet is identical
+// in every page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_lang");
+    if (v !== "en" && v !== "ko"){
+      v = /^ko/i.test(window.navigator.language || "") ? "ko" : "en";
+      window.__tpLang = v;
+    }
+    if (v === "ko") document.documentElement.setAttribute("lang", "ko");
+  } catch(e){}
+})();
+</script>
+<script>
 // ── Pre-paint sidebar state (v2.1.0, Paul's no-snapping rule) ──
 // The remembered sidebar state (expanded / hidden — the mini state
 // was retired in v2.5.6; a stored "mini" loads as expanded) is put
@@ -47,7 +68,7 @@
 <canvas id="projBg" aria-hidden="true"></canvas>
 <div id="topbar"></div>
 <div id="sidebar"></div>
-<div class="roundbar" id="roundbar"><span class="round-label" id="roundLabel">🎯 Round in progress</span><button type="button" class="round-exit" id="roundMuteBtn" aria-label="Mute or unmute the music">🔊</button><button type="button" class="round-exit" id="roundExitBtn" aria-label="Exit round">✕</button></div>
+<div class="roundbar" id="roundbar"><span class="round-label" id="roundLabel" data-i18n="sd.roundInProgress">🎯 Round in progress</span><button type="button" class="round-exit" id="roundMuteBtn" aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria">🔊</button><button type="button" class="round-exit" id="roundExitBtn" aria-label="Exit round" data-i18n-aria="sd.exitAria">✕</button></div>
 <!-- v2.2.9 (Paul: "let's do the same for the showdown with the word
      Showdown under it"): the hero band replaces the old brand header,
      mirroring the sign-in page (v2.2.6) and Origin (v2.8.7) — the
@@ -55,13 +76,13 @@
      it. The header's tagline survives verbatim as the slim line, and
      its Home backlink stays under that. -->
 <div class="logo-band with-word"><img src="assets/logo-full.png" alt="13 Pages — Alpha and Omega over an open book" width="1152" height="928"><span class="logo-band-word">Showdown</span></div>
-<p class="home-tagline">Pick your verses — they can span chapters now — hide the text, and recite from memory, by typing or by speaking.</p>
-<div style="text-align:center;"><a class="backlink" href="home.html">← Home</a></div>
+<p class="home-tagline" data-i18n="sd.tagline">Pick your verses — they can span chapters now — hide the text, and recite from memory, by typing or by speaking.</p>
+<div style="text-align:center;"><a class="backlink" href="home.html" data-i18n="sd.backHome">← Home</a></div>
 
 <div class="panel" id="setupPanel">
-  <h2>1 · Choose your verses</h2>
+  <h2 data-i18n="sd.setupH">1 · Choose your verses</h2>
   <div class="row">
-    <div class="field"><label for="versionSel">Version</label>
+    <div class="field"><label for="versionSel" data-i18n="sd.version">Version</label>
       <select id="versionSel">
         <option value="niv2011">NIV 2011</option>
         <option value="niv1984">NIV 1984</option>
@@ -76,18 +97,18 @@
        picker logic below are unchanged. -->
   <div class="range-picker">
     <div class="range-block range-from">
-      <p class="range-title">📖 From — start of passage</p>
+      <p class="range-title" data-i18n="sd.fromTitle">📖 From — start of passage</p>
       <div class="row">
-        <div class="field"><label for="chapterSel">From chapter</label><select id="chapterSel"></select></div>
-        <div class="field"><label for="fromSel">From verse</label><select id="fromSel"></select></div>
+        <div class="field"><label for="chapterSel" data-i18n="sd.fromChapter">From chapter</label><select id="chapterSel"></select></div>
+        <div class="field"><label for="fromSel" data-i18n="sd.fromVerse">From verse</label><select id="fromSel"></select></div>
       </div>
     </div>
     <div class="range-arrow" aria-hidden="true">→</div>
     <div class="range-block range-to">
-      <p class="range-title">🏁 To — end of passage</p>
+      <p class="range-title" data-i18n="sd.toTitle">🏁 To — end of passage</p>
       <div class="row">
-        <div class="field"><label for="endChapterSel">To chapter</label><select id="endChapterSel"></select></div>
-        <div class="field"><label for="toSel">To verse</label><select id="toSel"></select></div>
+        <div class="field"><label for="endChapterSel" data-i18n="sd.toChapter">To chapter</label><select id="endChapterSel"></select></div>
+        <div class="field"><label for="toSel" data-i18n="sd.toVerse">To verse</label><select id="toSel"></select></div>
       </div>
     </div>
   </div>
@@ -97,67 +118,67 @@
        game draws 1–2 verses from inside the range above, the same
        draw for everyone, revealed when the round begins. -->
   <div class="row">
-    <div class="field"><label>Passage source</label>
+    <div class="field"><label data-i18n="sd.passageSource">Passage source</label>
       <div class="modes" style="margin-bottom:0;">
-        <button id="passSourceChosen" type="button" class="active">📖 Chosen passage</button>
-        <button id="passSourceRandom" type="button">🎲 Random draw</button>
+        <button id="passSourceChosen" type="button" class="active" data-i18n="sd.chosenPassage">📖 Chosen passage</button>
+        <button id="passSourceRandom" type="button" data-i18n="sd.randomDraw">🎲 Random draw</button>
       </div>
     </div>
   </div>
-  <p class="note hidden" id="passSourceNote">🎲 Random draw: the range above is the pool. When the match starts, 1–2 verses are drawn from it — the same for everyone — and revealed as the round begins.</p>
+  <p class="note hidden" id="passSourceNote" data-i18n="sd.randomNote">🎲 Random draw: the range above is the pool. When the match starts, 1–2 verses are drawn from it — the same for everyone — and revealed as the round begins.</p>
   <!-- v2.2.8 (Paul: "Also allow them to play by themselves"): solo
        play always existed, but the only way in was the study panel's
        Hide button further down the page. This button starts a solo
        round with the passage selected above, using the exact same
        flow — no room, no code, no waiting. -->
-  <div class="btn-row"><button id="soloBtn" class="primary">▶ Play by yourself</button></div>
-  <p class="note">No room, no code, no waiting — a solo round with the verses above. Playing with friends is in the multiplayer panel below.</p>
+  <div class="btn-row"><button id="soloBtn" class="primary" data-i18n="sd.playSolo">▶ Play by yourself</button></div>
+  <p class="note" data-i18n="sd.soloNote">No room, no code, no waiting — a solo round with the verses above. Playing with friends is in the multiplayer panel below.</p>
 </div>
 
 <div class="panel" id="multiplayerPanel">
-  <h2>👥 Multiplayer · 2–10 players</h2>
+  <h2 data-i18n="sd.mpH">👥 Multiplayer · 2–10 players</h2>
   <p class="note" id="identityLine" style="margin:0 0 10px;"></p>
   <div class="row">
-    <div class="field"><label for="mpNameInput">Your display name</label>
-      <input type="text" id="mpNameInput" maxlength="24" placeholder="e.g. Paul" autocomplete="name"></div>
+    <div class="field"><label for="mpNameInput" data-i18n="sd.displayName">Your display name</label>
+      <input type="text" id="mpNameInput" maxlength="24" placeholder="e.g. Paul" data-i18n-ph="sd.namePh" autocomplete="name"></div>
   </div>
   <!-- v2.8.0 (Paul, 17–18 Dec 2026): rooms are mode-locked — the
        host picks ⌨️ Typing or 🎤 Speaking when creating the match,
        everyone in the room plays that way, and the host or a
        co-host can switch it later in the lobby. -->
   <div class="row">
-    <div class="field"><label>Match mode — everyone in the room plays this way</label>
+    <div class="field"><label data-i18n="sd.matchMode">Match mode — everyone in the room plays this way</label>
       <div class="modes" style="margin-bottom:0;">
-        <button id="mpCreateModeType" type="button" class="active">⌨️ Typing</button>
-        <button id="mpCreateModeSpeak" type="button">🎤 Speaking</button>
+        <button id="mpCreateModeType" type="button" class="active" data-i18n="sd.typing">⌨️ Typing</button>
+        <button id="mpCreateModeSpeak" type="button" data-i18n="sd.speaking">🎤 Speaking</button>
       </div>
     </div>
   </div>
   <div class="btn-row">
-    <button id="mpCreateBtn" class="primary">🏠 Create a match</button>
+    <button id="mpCreateBtn" class="primary" data-i18n="sd.createMatch">🏠 Create a match</button>
   </div>
   <div class="row" style="margin-top:14px;">
-    <div class="field"><label for="mpRoomCodeInput">Room code</label>
+    <div class="field"><label for="mpRoomCodeInput" data-i18n="sd.roomCode">Room code</label>
       <input type="text" id="mpRoomCodeInput" maxlength="6" placeholder="ABC234" autocomplete="off"></div>
-    <div class="field"><button id="mpJoinBtn">🔑 Join with code</button></div>
+    <div class="field"><button id="mpJoinBtn" data-i18n="sd.joinWithCode">🔑 Join with code</button></div>
   </div>
-  <p class="note" id="mpStatus">Checking multiplayer…</p>
-  <p class="note">The host creates a match from the verses selected above. Friends can join from another computer, network or country with the six-character code. Solo play always remains available.</p>
+  <p class="note" id="mpStatus" data-i18n="sd.checkingMp">Checking multiplayer…</p>
+  <p class="note" data-i18n="sd.mpNote">The host creates a match from the verses selected above. Friends can join from another computer, network or country with the six-character code. Solo play always remains available.</p>
 </div>
 
 <div class="panel hidden" id="lobbyPanel">
-  <h2 id="mpLobbyTitle">👥 Match lobby</h2>
-  <p>Room code</p>
+  <h2 id="mpLobbyTitle" data-i18n="sd.lobbyH">👥 Match lobby</h2>
+  <p data-i18n="sd.roomCode">Room code</p>
   <div class="room-code" id="roomCodeBig">------</div>
   <p class="note" id="roomPassage"></p>
   <!-- v2.8.0: the room's mode, as a badge for everyone and a
        switch for the host / co-hosts (lobby only). Every switch is
        announced in the lobby chat. -->
   <div class="lobby-mode-row">
-    <span class="mode-badge" id="lobbyModeBadge">⌨️ Typing room</span>
+    <span class="mode-badge" id="lobbyModeBadge" data-i18n="sd.typingRoom">⌨️ Typing room</span>
     <span class="modes mode-switch hidden" id="lobbyModeSwitch" style="margin-bottom:0;">
-      <button id="lobbyModeTypeBtn" type="button">⌨️ Typing</button>
-      <button id="lobbyModeSpeakBtn" type="button">🎤 Speaking</button>
+      <button id="lobbyModeTypeBtn" type="button" data-i18n="sd.typing">⌨️ Typing</button>
+      <button id="lobbyModeSpeakBtn" type="button" data-i18n="sd.speaking">🎤 Speaking</button>
     </span>
   </div>
   <ul class="mp-list" id="mpPlayerList"></ul>
@@ -166,7 +187,7 @@
        room, kept across games until the room closes, with each
        player's current title under their name. -->
   <div id="sessionBoardWrap">
-    <div class="chat-title">🏆 Session leaderboard</div>
+    <div class="chat-title" data-i18n="sd.sessionBoard">🏆 Session leaderboard</div>
     <ul class="mp-list" id="sessionBoard"></ul>
   </div>
   <div id="playerMenu" class="player-menu hidden" role="menu"></div>
@@ -181,50 +202,50 @@
        Paul's design). The engine is the BOT section further down. -->
   <div id="botPanel" class="hidden">
     <div class="btn-row">
-      <button id="mpAddBotBtn" type="button">🤖 Add a bot</button>
+      <button id="mpAddBotBtn" type="button" data-i18n="sd.addBot">🤖 Add a bot</button>
     </div>
     <div id="botDifficultyRow" class="btn-row hidden">
-      <button type="button" data-bot-difficulty="easy">🟢 Easy</button>
-      <button type="button" data-bot-difficulty="medium">🟡 Medium</button>
-      <button type="button" data-bot-difficulty="hard">🔴 Hard</button>
+      <button type="button" data-bot-difficulty="easy" data-i18n="sd.botEasy">🟢 Easy</button>
+      <button type="button" data-bot-difficulty="medium" data-i18n="sd.botMedium">🟡 Medium</button>
+      <button type="button" data-bot-difficulty="hard" data-i18n="sd.botHard">🔴 Hard</button>
     </div>
     <p class="note" id="botNote"></p>
   </div>
   <div class="chat-wrap" id="chatWrap">
-    <div class="chat-title">💬 Lobby chat</div>
+    <div class="chat-title" data-i18n="sd.lobbyChat">💬 Lobby chat</div>
     <div class="chat-box" id="chatMessages"></div>
     <div class="chat-row">
-      <input type="text" id="chatInput" maxlength="300" placeholder="Message the lobby…" autocomplete="off">
-      <button id="chatSendBtn" class="primary">Send</button>
+      <input type="text" id="chatInput" maxlength="300" placeholder="Message the lobby…" data-i18n-ph="sd.chatPh" autocomplete="off">
+      <button id="chatSendBtn" class="primary" data-i18n="msg.send">Send</button>
     </div>
     <p class="note" id="chatNote"></p>
   </div>
   <div class="btn-row">
-    <button id="mpReadyBtn">Mark me ready</button>
-    <button id="mpStartBtn" class="primary hidden">▶️ Start match</button>
-    <button id="mpCancelStartBtn" class="danger hidden">✖ Cancel start</button>
-    <button id="mpInviteBtn" class="hidden">📋 Copy invite</button>
-    <button id="mpInviteFriendsBtn" class="hidden">👥 Invite friends</button>
-    <button id="mpRejoinBtn" class="hidden">↩ Back to the round</button>
-    <button id="mpMuteBtn" class="mute-btn" aria-label="Mute or unmute the music">🔊</button>
-    <button id="mpLeaveBtn">🚪 Leave room</button>
+    <button id="mpReadyBtn" data-i18n="sd.markReady">Mark me ready</button>
+    <button id="mpStartBtn" class="primary hidden" data-i18n="sd.startMatch">▶️ Start match</button>
+    <button id="mpCancelStartBtn" class="danger hidden" data-i18n="sd.cancelStart">✖ Cancel start</button>
+    <button id="mpInviteBtn" class="hidden" data-i18n="sd.copyInvite">📋 Copy invite</button>
+    <button id="mpInviteFriendsBtn" class="hidden" data-i18n="sd.inviteFriends">👥 Invite friends</button>
+    <button id="mpRejoinBtn" class="hidden" data-i18n="sd.backToRound">↩ Back to the round</button>
+    <button id="mpMuteBtn" class="mute-btn" aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria">🔊</button>
+    <button id="mpLeaveBtn" data-i18n="sd.leaveRoom">🚪 Leave room</button>
   </div>
   <div id="inviteFriendsPanel" class="hidden">
-    <p class="note" style="font-style:normal;"><b>Invite friends to this room</b> — tick the friends to invite, then send. They'll see the invite on their homepage.</p>
+    <p class="note" style="font-style:normal;" data-i18n-html="sd.invitePanelNote"><b>Invite friends to this room</b> — tick the friends to invite, then send. They'll see the invite on their homepage.</p>
     <div class="invite-list" id="inviteFriendsList"></div>
     <div class="btn-row">
-      <button id="inviteSendBtn" class="primary">📨 Send invites</button>
-      <button id="inviteCancelBtn">Cancel</button>
+      <button id="inviteSendBtn" class="primary" data-i18n="sd.sendInvites">📨 Send invites</button>
+      <button id="inviteCancelBtn" data-i18n="common.cancel">Cancel</button>
     </div>
     <p class="note" id="inviteFriendsNote"></p>
   </div>
 </div>
 
 <div class="panel hidden" id="leaderboardPanel">
-  <h2>🏁 Leaderboard</h2>
+  <h2 data-i18n="sd.leaderboardH">🏁 Leaderboard</h2>
   <div class="winner-banner" id="winnerBanner"></div>
   <table class="leaderboard">
-    <thead><tr><th>#</th><th>Player</th><th>Score</th><th>Correct</th><th>Details</th><th>Time</th></tr></thead>
+    <thead><tr><th>#</th><th data-i18n="sd.thPlayer">Player</th><th data-i18n="sd.thScore">Score</th><th data-i18n="sd.thCorrect">Correct</th><th data-i18n="sd.thDetails">Details</th><th data-i18n="sd.thTime">Time</th></tr></thead>
     <tbody id="leaderboardBody"></tbody>
   </table>
   <div class="btn-row">
@@ -232,13 +253,13 @@
          playing (back to the lobby, session points kept, marked
          ready) or Leave. The host's Continue reopens the lobby —
          it does the old Rematch button's job. -->
-    <button id="mpContinueBtn" class="primary">▶ Continue playing</button>
-    <button id="mpLeaveBtn2">🚪 Leave room</button>
+    <button id="mpContinueBtn" class="primary" data-i18n="sd.continuePlaying">▶ Continue playing</button>
+    <button id="mpLeaveBtn2" data-i18n="sd.leaveRoom">🚪 Leave room</button>
   </div>
 </div>
 
 <div class="panel" id="studyPanel">
-  <h2>2 · Read &amp; memorise</h2>
+  <h2 data-i18n="sd.studyH">2 · Read &amp; memorise</h2>
   <div id="studyText"></div>
   <!-- v2.8.0 (Paul; corrected 18 Dec 2026, 2:43 AM AEDT): the
        hide % is a ROOM setting in a match — the host or a
@@ -255,58 +276,58 @@
        starts hidden and is revealed only for a random draw. -->
   <div id="hidePctWrap" class="hidden">
   <div class="row" style="margin-top:12px;">
-    <div class="field"><label for="hidePctRange">🙈 Hide while reciting: <b id="hidePctLabel">100%</b> of the words</label>
+    <div class="field"><label for="hidePctRange"><span data-i18n="sd.hidePre">🙈 Hide while reciting: </span><b id="hidePctLabel">100%</b><span data-i18n="sd.hidePost"> of the words</span></label>
       <input type="range" id="hidePctRange" min="0" max="100" step="5" value="100">
     </div>
   </div>
-  <p class="note">The scaffold level for the round — lower it while a passage is being learned. 100% hides everything, as usual. In a room, the host or a co-host sets this for everyone.</p>
+  <p class="note" data-i18n="sd.hideNote">The scaffold level for the round — lower it while a passage is being learned. 100% hides everything, as usual. In a room, the host or a co-host sets this for everyone.</p>
   </div>
   <div class="btn-row"><button id="hideBtn" class="primary">🙈 Hide the text — start the test</button></div>
 </div>
 
 <div class="panel hidden" id="testPanel">
-  <h2>3 · Recite from memory</h2>
+  <h2 data-i18n="sd.testH">3 · Recite from memory</h2>
   <!-- v2.8.0 (Paul): the target time — roughly how long an average
        reciter would take for this passage, from its word count.
        The bar fills toward it; passing it only changes the colour.
        No cutoff, no penalty — accuracy is still what wins. -->
   <div id="targetBar" class="target-bar hidden">
-    <div class="target-line"><span id="targetTimeLabel">⏱ Target time –</span><span id="targetElapsed">0:00</span></div>
+    <div class="target-line"><span id="targetTimeLabel" data-i18n="sd.targetTimeDash">⏱ Target time –</span><span id="targetElapsed">0:00</span></div>
     <div class="target-track"><div id="targetFill" class="target-fill"></div></div>
   </div>
   <p class="note grace-line hidden" id="graceLine"></p>
   <div id="scaffoldText" class="scaffold-text hidden"></div>
   <div class="modes">
-    <button id="modeType" class="active">⌨️ Typing</button>
-    <button id="modeSpeak">🎤 Speaking</button>
+    <button id="modeType" class="active" data-i18n="sd.typing">⌨️ Typing</button>
+    <button id="modeSpeak" data-i18n="sd.speaking">🎤 Speaking</button>
   </div>
 
   <div id="typeBox">
-    <textarea id="typeInput" placeholder="Type the passage from memory, word for word…"></textarea>
+    <textarea id="typeInput" placeholder="Type the passage from memory, word for word…" data-i18n-ph="sd.typePh"></textarea>
     <div class="btn-row">
-      <button id="gradeTypeBtn" class="primary">✅ Grade me</button>
-      <button id="peekBtn">👀 Peek at the text</button>
+      <button id="gradeTypeBtn" class="primary" data-i18n="sd.gradeMe">✅ Grade me</button>
+      <button id="peekBtn" data-i18n="sd.peek">👀 Peek at the text</button>
     </div>
-    <p class="note">Punctuation doesn't count — only the words matter. Capital letters don't matter either.</p>
+    <p class="note" data-i18n="sd.typeNote">Punctuation doesn't count — only the words matter. Capital letters don't matter either.</p>
   </div>
 
   <div id="speakBox" class="hidden">
     <div class="btn-row" style="margin:0 0 12px;">
-      <button id="micBtn" type="button">🎤 Enable microphone</button>
+      <button id="micBtn" type="button" data-i18n="sd.enableMic">🎤 Enable microphone</button>
     </div>
     <div id="micHelp" class="hidden"></div>
-    <div id="liveTranscript">Your words will appear here as you speak…</div>
+    <div id="liveTranscript" data-i18n="sd.speakPlaceholder">Your words will appear here as you speak…</div>
     <div class="btn-row">
-      <button id="recBtn" class="primary">🎤 Start reciting</button>
-      <button id="gradeSpeakBtn" class="primary">✅ Grade me</button>
-      <button id="peekBtn2">👀 Peek at the text</button>
+      <button id="recBtn" class="primary" data-i18n="sd.startReciting">🎤 Start reciting</button>
+      <button id="gradeSpeakBtn" class="primary" data-i18n="sd.gradeMe">✅ Grade me</button>
+      <button id="peekBtn2" data-i18n="sd.peek">👀 Peek at the text</button>
     </div>
-    <p class="note">Speaking needs Chrome, Edge or Safari and microphone permission. If the mic doesn't start, tap Enable microphone — your browser will pop up and ask for access. Speak steadily, verse by verse.</p>
+    <p class="note" data-i18n="sd.speakNote">Speaking needs Chrome, Edge or Safari and microphone permission. If the mic doesn't start, tap Enable microphone — your browser will pop up and ask for access. Speak steadily, verse by verse.</p>
   </div>
 </div>
 
 <div class="panel hidden" id="resultPanel">
-  <h2>Your result</h2>
+  <h2 data-i18n="sd.resultH">Your result</h2>
   <div class="score-wrap">
     <div class="score-big" id="scoreBig">–</div>
     <div class="counts" id="countsBox"></div>
@@ -314,10 +335,10 @@
   <p class="note" id="targetLine"></p>
   <div id="resultText" style="margin-top:14px;"></div>
   <div class="extras" id="extrasBox"></div>
-  <p class="legend">🔴 <b>red</b> = word missed &nbsp;·&nbsp; 🟠 <b>orange</b> = word misspelt (typing) &nbsp;·&nbsp; 🔴 <b>red wavy underline</b> = wrong word in that spot (hover/tap a marked word to see what you put)</p>
+  <p class="legend" data-i18n-html="sd.legend">🔴 <b>red</b> = word missed &nbsp;·&nbsp; 🟠 <b>orange</b> = word misspelt (typing) &nbsp;·&nbsp; 🔴 <b>red wavy underline</b> = wrong word in that spot (hover/tap a marked word to see what you put)</p>
   <div class="btn-row">
-    <button id="retryBtn" class="primary">🔁 Try again</button>
-    <button id="changeBtn">📖 Choose different verses</button>
+    <button id="retryBtn" class="primary" data-i18n="sd.tryAgain">🔁 Try again</button>
+    <button id="changeBtn" data-i18n="sd.changeVerses">📖 Choose different verses</button>
   </div>
 </div>
 
@@ -580,11 +601,11 @@ function mpRenderLeaderboard(room){
   if (entries.length === 1){
     // v2.2.8: a one-player room (solo start) has no winner to crown —
     // the banner is simply that player's score.
-    $("winnerBanner").innerHTML = "🏁 " + avatarHTML(top) + " <b>" + escapeHTML(top.name || "Player") + "</b> — " + top.pct + "%";
+    $("winnerBanner").innerHTML = RRG.t("sd.soloScorePre") + avatarHTML(top) + " <b>" + escapeHTML(top.name || RRG.t("shell.player")) + "</b> — " + top.pct + "%";
   } else if (tied.length > 1){
-    $("winnerBanner").textContent = "🤝 It's a tie! " + tied.map(function(e){ return e.name || "Player"; }).join(" and ") + " — " + top.pct + "%";
+    $("winnerBanner").textContent = RRG.t("sd.tiePre") + tied.map(function(e){ return e.name || RRG.t("shell.player"); }).join(RRG.t("sd.tieJoin")) + " — " + top.pct + "%";
   } else {
-    $("winnerBanner").innerHTML = "🏆 Winner: " + avatarHTML(top) + " <b>" + escapeHTML(top.name || "Player") + "</b> — " + top.pct + "%";
+    $("winnerBanner").innerHTML = RRG.t("sd.winnerPre") + avatarHTML(top) + " <b>" + escapeHTML(top.name || RRG.t("shell.player")) + "</b> — " + top.pct + "%";
   }
   // v2.8.0: each finisher's title for this round and the session
   // points they earned sit with their row, once the session
@@ -595,19 +616,19 @@ function mpRenderLeaderboard(room){
   const roomTargetMode = mpRoomInputMode(room);
   $("leaderboardBody").innerHTML = entries.map(function(entry, index){
     const details = [];
-    if (entry.misspelt) details.push(entry.misspelt + " misspelt");
-    if (entry.wrong) details.push(entry.wrong + " wrong");
-    if (entry.missed) details.push(entry.missed + " missed");
-    if (!details.length) details.push("No mistakes");
+    if (entry.misspelt) details.push(RRG.t("sd.detMisspelt", { n: entry.misspelt }));
+    if (entry.wrong) details.push(RRG.t("sd.detWrong", { n: entry.wrong }));
+    if (entry.missed) details.push(RRG.t("sd.detMissed", { n: entry.missed }));
+    if (!details.length) details.push(RRG.t("sd.noMistakes"));
     const target = targetTimeMs(entry.total || 0, roomTargetMode);
-    if (target > 0 && (entry.durationMs || 0) < target && isRealAttempt(entry.correct, entry.wrong, entry.total)) details.push("⏱ Under target time");
+    if (target > 0 && (entry.durationMs || 0) < target && isRealAttempt(entry.correct, entry.wrong, entry.total)) details.push(RRG.t("sd.underTarget"));
     const rec = sp[entry.playerId];
     const awarded = rec && rec.titleRound === round;
-    if (awarded && rec.lastPoints) details.push("+" + rec.lastPoints + " pts");
+    if (awarded && rec.lastPoints) details.push(RRG.t("sd.pts", { n: rec.lastPoints }));
     const def = awarded && rec.titleKey ? titleDef(rec.titleKey) : null;
-    return "<tr><td>" + (index + 1) + "</td><td>" + avatarHTML(entry) + " <b>" + escapeHTML(entry.name || "Player") + "</b>" + acctAddButtonHTML(entry) +
+    return "<tr><td>" + (index + 1) + "</td><td>" + avatarHTML(entry) + " <b>" + escapeHTML(entry.name || RRG.t("shell.player")) + "</b>" + acctAddButtonHTML(entry) +
       (entry.description ? "<span class=\"desc-line\">" + escapeHTML(entry.description) + "</span>" : "") +
-      (def ? "<span class=\"title-line\">" + def.emoji + " " + escapeHTML(def.text) + "</span>" : "") + "</td>" +
+      (def ? "<span class=\"title-line\">" + def.emoji + " " + escapeHTML(sdTitleText(def.key)) + "</span>" : "") + "</td>" +
       "<td><b>" + entry.pct + "%</b></td><td>" + entry.correct + " / " + entry.total + "</td>" +
       "<td>" + escapeHTML(details.join(" · ")) + "</td><td>" + mpFormatDuration(entry.durationMs) + "</td></tr>";
   }).join("");
@@ -823,8 +844,8 @@ async function mpSweepHostGone(room, heir){
   } catch(e){}
   if (!outcome) return;
   if (heir && outcome.hostId === heir){
-    chatPushEvent("👑 " + (((outcome.players || {})[heir] || {}).name || "Player") + " is now the host");
-    if (heir === mpState.playerId) mpSetGameStatus("The host has gone, so you are now the host. 👑");
+    chatPushEvent(RRG.t("sd.nowHost", { name: (((outcome.players || {})[heir] || {}).name || RRG.t("shell.player")) }));
+    if (heir === mpState.playerId) mpSetGameStatus(RRG.t("sd.hostGone"));
   } else if (!heir && outcome.status === "closed"){
     // The same courtesy pause as the lobby deadline: let every
     // client receive the closed status before the node goes.
@@ -847,20 +868,19 @@ function mpRenderRoom(room){
   // during the countdown leaves its owner in the same limbo.
   if (mpState.playerId && mpState.active && !mpState.leaving && (room.status === "lobby" || room.status === "starting") &&
       !(room.players || {})[mpState.playerId]){
-    mpResetLocal("You were removed from the room by the host.");
+    mpResetLocal(RRG.t("sd.removedByHost"));
     return;
   }
   $("lobbyPanel").classList.remove("hidden");
   $("roomCodeBig").textContent = mpState.roomCode;
-  $("roomPassage").textContent = "Passage: " + (room.passage && room.passage.label ? room.passage.label : "") +
-    " · Round " + (room.round || 1) + " · " + players.length + " / " + MP_MAX_PLAYERS + " players";
-  $("mpLobbyTitle").textContent = room.status === "playing" ? "🎮 Match in progress" :
-    room.status === "finished" ? "🏁 Match finished" :
-    room.status === "starting" ? "⏳ Match starting…" : "👥 Match lobby";
+  $("roomPassage").textContent = RRG.t("sd.roomPassage", { label: (room.passage && room.passage.label ? room.passage.label : ""), round: (room.round || 1), n: players.length, max: MP_MAX_PLAYERS });
+  $("mpLobbyTitle").textContent = room.status === "playing" ? RRG.t("sd.matchInProgress") :
+    room.status === "finished" ? RRG.t("sd.matchFinished") :
+    room.status === "starting" ? RRG.t("sd.matchStarting") : RRG.t("sd.matchLobby");
   // v2.8.0: the room mode badge, and its switch for the host /
   // co-hosts while the room is in its lobby.
   const roomMode = mpRoomInputMode(room);
-  $("lobbyModeBadge").textContent = roomMode === "speaking" ? "🎤 Speaking room" : "⌨️ Typing room";
+  $("lobbyModeBadge").textContent = roomMode === "speaking" ? RRG.t("sd.speakingRoom") : RRG.t("sd.typingRoom");
   $("lobbyModeSwitch").classList.toggle("hidden", !(canManage && room.status === "lobby"));
   $("lobbyModeTypeBtn").classList.toggle("active", roomMode === "typing");
   $("lobbyModeSpeakBtn").classList.toggle("active", roomMode === "speaking");
@@ -882,32 +902,32 @@ function mpRenderRoom(room){
   }
   $("mpPlayerList").innerHTML = players.map(function(player){
     let state;
-    if (room.submissions && room.submissions[player.playerId]) state = "🏁 Finished";
+    if (room.submissions && room.submissions[player.playerId]) state = RRG.t("sd.finishedState");
     else if (room.status === "playing"){
       // v2.7.0: a bot's live word count (written by the host's client
       // as it "types") shows here, so the room watches it recite.
       state = typeof player.progressWords === "number"
-        ? "🎮 Reciting · " + player.progressWords + " words"
-        : "🎮 Reciting";
+        ? RRG.t("sd.recitingWords", { n: player.progressWords })
+        : RRG.t("sd.reciting");
     }
-    else state = player.ready ? "✅ Ready" : "⏳ Not ready";
-    if (player.online === false) state += " · offline";
+    else state = player.ready ? RRG.t("sd.readyState") : RRG.t("sd.notReadyState");
+    if (player.online === false) state += RRG.t("sd.offlineSuffix");
     // v2.7.0: the host can remove a bot while the room is in its
     // lobby. The button is the host's own management control — the
     // bot's row itself carries no bot label (Paul's design).
     // v2.8.0: co-hosts share the control.
     const removeBtn = canManage && room.status === "lobby" && player.isBot
-      ? " <button type=\"button\" class=\"bot-remove\" data-remove-bot=\"" + escapeHTML(player.playerId) + "\" title=\"Remove " + escapeHTML(player.name || "this player") + "\" style=\"margin-left:auto;padding:2px 10px;\">✕</button>"
+      ? " <button type=\"button\" class=\"bot-remove\" data-remove-bot=\"" + escapeHTML(player.playerId) + "\" title=\"" + escapeHTML(RRG.t("sd.removePlayerTitle", { name: player.name || RRG.t("sd.thisPlayer") })) + "\" style=\"margin-left:auto;padding:2px 10px;\">✕</button>"
       : "";
     // v2.8.0 (Paul): a ready player wears a small green dot on
     // their avatar's corner, wherever the avatar appears here.
     const avatar = player.ready ? avatarPresenceHTML(player, true) : avatarHTML(player);
-    return "<li data-player-row=\"" + escapeHTML(player.playerId) + "\"><span class=\"player-line\">" + avatar + " <b>" + escapeHTML(player.name || "Player") + "</b>" +
-      (player.isHost ? " 👑 Host" : (player.isCoHost ? " ⭐ Co-host" : "")) + " — " + state + acctAddButtonHTML(player) + removeBtn + "</span>" +
+    return "<li data-player-row=\"" + escapeHTML(player.playerId) + "\"><span class=\"player-line\">" + avatar + " <b>" + escapeHTML(player.name || RRG.t("shell.player")) + "</b>" +
+      (player.isHost ? RRG.t("sd.hostTag") : (player.isCoHost ? RRG.t("sd.coHostTag") : "")) + " — " + state + acctAddButtonHTML(player) + removeBtn + "</span>" +
       (player.description ? "<span class=\"desc-line\">" + escapeHTML(player.description) + "</span>" : "") + "</li>";
   }).join("");
   mpRenderSessionBoard(room);
-  $("mpReadyBtn").textContent = own.ready ? "✅ Ready — tap to undo" : "Mark me ready";
+  $("mpReadyBtn").textContent = own.ready ? RRG.t("sd.readyUndo") : RRG.t("sd.markReady");
   $("mpStartBtn").classList.toggle("hidden", !canManage || room.status !== "lobby");
   // v2.2.8 (Paul: "Also allow them to play by themselves"): the host
   // may start alone — the gate is one player (the host), not two.
@@ -915,7 +935,7 @@ function mpRenderRoom(room){
   // v2.8.0 (Paul): the start control shows the ready count. Ready
   // is a courtesy signal only — it never blocks the start.
   const readyCount = players.filter(function(p){ return !!p.ready; }).length;
-  $("mpStartBtn").textContent = "▶️ Start match · " + readyCount + "/" + players.length + " ready";
+  $("mpStartBtn").textContent = RRG.t("sd.startWithCount", { ready: readyCount, total: players.length });
   $("mpCancelStartBtn").classList.toggle("hidden", !(canManage && room.status === "starting"));
   botSyncPanel(room, players);
   $("mpRejoinBtn").classList.toggle("hidden", !(room.status === "playing" && !mpState.submitted));
@@ -924,7 +944,7 @@ function mpRenderRoom(room){
   if (room.status === "lobby" || room.status === "starting"){
     botStopAll();
     if (room.status === "starting"){
-      mpSetGameStatus("⏳ Starting in a moment — the countdown is in the lobby chat.");
+      mpSetGameStatus(RRG.t("sd.startingSoon"));
       // The starter's own timer normally flips the room to
       // "playing" at the count's end; if their tab faltered, any
       // manager whose clock says "go" does it instead — the
@@ -947,7 +967,7 @@ function mpRenderRoom(room){
       $("leaderboardPanel").classList.add("hidden");
       targetHide();
       exitRoundChrome();
-      mpSetGameStatus(players.length >= 2 ? "Share the code, mark yourselves ready, and the host can start." : "You can start now, or wait for friends to join.");
+      mpSetGameStatus(players.length >= 2 ? RRG.t("sd.shareCode") : RRG.t("sd.startNowOrWait"));
     }
     mpRegisterDisconnect();
     // v2.13.3: clear seats that stayed offline past the grace,
@@ -972,7 +992,7 @@ function mpRenderRoom(room){
         $("typeInput").value = "";
         finalTranscript = ""; interimTranscript = ""; wantListening = false;
         if (recognising && recognition) recognition.stop();
-        $("liveTranscript").textContent = "Your words will appear here as you speak…";
+        $("liveTranscript").textContent = RRG.t("sd.speakPlaceholder");
       }
       // v2.8.0: the round forces the room's mode on everyone, and
       // the target-time clock starts from the room's startedAt
@@ -993,21 +1013,21 @@ function mpRenderRoom(room){
       else $("testPanel").scrollIntoView({ behavior: "smooth", block: "start" });
       enterRoundChrome();
       mpSetGameStatus(needsStudy
-        ? "🎲 The draw is revealed above — read it, then hide the text to start your test."
-        : "Recite the passage in the room's mode, then tap Grade me to submit your result.");
+        ? RRG.t("sd.drawRevealed")
+        : RRG.t("sd.reciteInMode"));
     }
     mpRegisterDisconnect();
     if (mpAllSubmitted(room)){
       mpAwardRoundPoints(room);
       mpRenderLeaderboard(room);
       acctMaybeRecordWin(room);
-      mpSetGameStatus("Everyone has finished — here are the results.");
+      mpSetGameStatus(RRG.t("sd.everyoneFinished"));
       if (mpState.isHost && mpState.finishRequestedRound !== (room.round || 1)){
         mpState.finishRequestedRound = room.round || 1;
         mpState.roomRef.update({ status: "finished" }).catch(function(){});
       }
     } else if (mpState.submitted){
-      mpSetGameStatus("✅ Your result is in. Waiting for the other players to finish…");
+      mpSetGameStatus(RRG.t("sd.resultIn"));
     }
     return;
   }
@@ -1020,7 +1040,7 @@ function mpRenderRoom(room){
     mpAwardRoundPoints(room);
     mpRenderLeaderboard(room);
     acctMaybeRecordWin(room);
-    mpSetGameStatus("Match finished. Press ▶ Continue playing to head back to the lobby for the next game.");
+    mpSetGameStatus(RRG.t("sd.matchFinishedNote"));
   }
 }
 
@@ -1062,7 +1082,7 @@ function mpResetLocal(message){
 }
 function mpOnRoomValue(snapshot){
   if (!snapshot.exists()){
-    if (!mpState.leaving) mpResetLocal("The host closed this room, so the match has ended. Solo play is available as normal.");
+    if (!mpState.leaving) mpResetLocal(RRG.t("sd.hostClosed"));
     return;
   }
   const room = snapshot.val();
@@ -1071,8 +1091,8 @@ function mpOnRoomValue(snapshot){
     // any other close reads as the host closing the room, as before.
     if (!mpState.leaving){
       mpResetLocal(room.closeReason === "lobby-timeout"
-        ? MP_LOBBY_TIMEOUT_MESSAGE
-        : "The host closed this room, so the match has ended. Solo play is available as normal.");
+        ? RRG.t("sd.lobbyTimeout")
+        : RRG.t("sd.hostClosed"));
     }
     return;
   }
@@ -1094,16 +1114,16 @@ function mpAttachRoom(ref, code, isHost, name){
   $("lobbyPanel").classList.remove("hidden");
   mpRegisterDisconnect();
   chatAttach(ref);
-  chatPushEvent(name + " joined the room 🎉");
+  chatPushEvent(RRG.t("sd.joinedRoom", { name: name }));
   ref.on("value", mpOnRoomValue, function(error){
-    mpSetGameStatus("Multiplayer connection problem: " + (error && error.message ? error.message : "please check your connection."));
+    mpSetGameStatus(RRG.t("sd.connProblem", { msg: (error && error.message ? error.message : RRG.t("sd.connFallback")) }));
   });
 }
 async function mpCreateRoom(){
-  if (!mpState.enabled){ mpSetStatus("Multiplayer isn’t switched on yet — solo play works as normal."); return; }
+  if (!mpState.enabled){ mpSetStatus(RRG.t("sd.mpNotOn")); return; }
   const name = mpCleanName();
-  if (!name) { mpSetStatus("Please enter your display name first."); return; }
-  if (containsProfanity(name)){ mpSetStatus("That name isn’t allowed — please choose another."); $("mpNameInput").focus(); return; }
+  if (!name) { mpSetStatus(RRG.t("sd.enterName")); return; }
+  if (containsProfanity(name)){ mpSetStatus(RRG.t("sd.nameNotAllowed")); $("mpNameInput").focus(); return; }
   const passage = getPassage();
   const passageData = { ver: passage.ver, chapter: passage.chapter, endChapter: passage.endChapter, from: passage.from, to: passage.to, label: refLabel(passage) };
   const playerId = mpMakeId("player");
@@ -1141,28 +1161,28 @@ async function mpCreateRoom(){
     } catch(e){}
   }
   $("mpCreateBtn").disabled = false;
-  if (!attached) mpSetStatus("A room could not be created just then. Please check your connection and try again.");
+  if (!attached) mpSetStatus(RRG.t("sd.createFailed"));
 }
 async function mpJoinRoom(){
-  if (!mpState.enabled){ mpSetStatus("Multiplayer isn’t switched on yet — solo play works as normal."); return; }
+  if (!mpState.enabled){ mpSetStatus(RRG.t("sd.mpNotOn")); return; }
   const name = mpCleanName();
-  if (!name) { mpSetStatus("Please enter your display name first."); return; }
-  if (containsProfanity(name)){ mpSetStatus("That name isn’t allowed — please choose another."); $("mpNameInput").focus(); return; }
+  if (!name) { mpSetStatus(RRG.t("sd.enterName")); return; }
+  if (containsProfanity(name)){ mpSetStatus(RRG.t("sd.nameNotAllowed")); $("mpNameInput").focus(); return; }
   const code = $("mpRoomCodeInput").value.trim().toUpperCase();
   if (!/^[A-Z2-9]{6}$/.test(code) || code.split("").some(function(ch){ return MP_CODE_CHARS.indexOf(ch) === -1; })){
-    mpSetStatus("Please enter the six-character room code exactly as the host gave it to you.");
+    mpSetStatus(RRG.t("sd.enterCode"));
     return;
   }
   const ref = mpState.db.ref("rooms/" + code);
   $("mpJoinBtn").disabled = true;
   try {
     const snapshot = await ref.once("value");
-    if (!snapshot.exists()){ mpSetStatus("That room code was not found. Check the code and try again."); return; }
+    if (!snapshot.exists()){ mpSetStatus(RRG.t("sd.codeNotFound")); return; }
     const room = snapshot.val();
-    if (room.status === "closed"){ mpSetStatus(MP_LOBBY_TIMEOUT_MESSAGE); return; }
-    if (room.status !== "lobby"){ mpSetStatus("That match has already started, so new players can’t join this round."); return; }
+    if (room.status === "closed"){ mpSetStatus(RRG.t("sd.lobbyTimeout")); return; }
+    if (room.status !== "lobby"){ mpSetStatus(RRG.t("sd.alreadyStarted")); return; }
     if (Object.keys(room.players || {}).length >= MP_MAX_PLAYERS){
-      mpSetStatus("That room is full — it already has 10 players. Ask the host to create a new match.");
+      mpSetStatus(RRG.t("sd.roomFull10"));
       return;
     }
     const playerId = mpMakeId("player");
@@ -1174,7 +1194,7 @@ async function mpJoinRoom(){
       return players;
     });
     if (!result || !result.committed){
-      mpSetStatus("That room is full — it already has 10 players. Ask the host to create a new match.");
+      mpSetStatus(RRG.t("sd.roomFull10"));
       return;
     }
     // v2.5.2: joining restarts the lobby's invisible 30-minute
@@ -1194,14 +1214,14 @@ async function mpJoinRoom(){
     } catch(e){ resetFailed = true; }
     if (!resetFailed && (!roomAfterReset || roomAfterReset.status !== "lobby")){
       try { await ref.child("players/" + playerId).remove(); } catch(e){}
-      mpSetStatus(MP_LOBBY_TIMEOUT_MESSAGE);
+      mpSetStatus(RRG.t("sd.lobbyTimeout"));
       return;
     }
     mpState.seatToken = mpSeatTokenMint(code, playerId);
     mpState.playerId = playerId;
     mpAttachRoom(ref, code, false, name);
   } catch(e){
-    mpSetStatus("That room could not be joined just then. Please check the code and your connection, then try again.");
+    mpSetStatus(RRG.t("sd.joinFailed"));
   } finally {
     $("mpJoinBtn").disabled = false;
   }
@@ -1210,7 +1230,7 @@ async function mpToggleReady(){
   if (!mpState.roomRef || !mpState.playerId || !mpState.room) return;
   const own = (mpState.room.players || {})[mpState.playerId] || {};
   try { await mpState.roomRef.child("players/" + mpState.playerId + "/ready").set(!own.ready); }
-  catch(e){ mpSetGameStatus("Your ready state could not be saved. Please check your connection."); }
+  catch(e){ mpSetGameStatus(RRG.t("sd.readySaveFailed")); }
 }
 function mpClearStartTimers(){
   (mpState.startTimers || []).forEach(function(t){ clearTimeout(t); });
@@ -1225,7 +1245,7 @@ async function mpStartMatch(){
   // v2.2.8: relaxed from two players to one — a host alone in the
   // room can start (Paul: "Also allow them to play by themselves").
   if (Object.keys(mpState.room.players || {}).length < 1){
-    mpSetGameStatus("The match can't start without any players in the room.");
+    mpSetGameStatus(RRG.t("sd.noPlayers"));
     return;
   }
   // v2.8.0: a random-draw room draws now, from its range; the
@@ -1241,7 +1261,7 @@ async function mpStartMatch(){
       if (drawn) updates.drawnPassage = drawn;
     }
     await mpState.roomRef.update(updates);
-  } catch(e){ mpSetGameStatus("The match could not be started. Please check your connection and try again."); return; }
+  } catch(e){ mpSetGameStatus(RRG.t("sd.startFailed")); return; }
   // The countdown (Paul, 18 Dec 2026: 3-2-1) runs as system lines
   // in the lobby chat, one per second, driven by the starter's
   // client. Every step re-checks the room is still starting, so
@@ -1249,9 +1269,9 @@ async function mpStartMatch(){
   // startedAt is the pre-announced startAt — every clock in the
   // room (target time included) starts at "go".
   mpClearStartTimers();
-  chatPushEvent("⏳ Starting in 3…");
-  mpState.startTimers.push(setTimeout(function(){ if (mpStillStarting()) chatPushEvent("⏳ Starting in 2…"); }, 1000));
-  mpState.startTimers.push(setTimeout(function(){ if (mpStillStarting()) chatPushEvent("⏳ Starting in 1…"); }, 2000));
+  chatPushEvent(RRG.t("sd.startingIn", { n: 3 }));
+  mpState.startTimers.push(setTimeout(function(){ if (mpStillStarting()) chatPushEvent(RRG.t("sd.startingIn", { n: 2 })); }, 1000));
+  mpState.startTimers.push(setTimeout(function(){ if (mpStillStarting()) chatPushEvent(RRG.t("sd.startingIn", { n: 1 })); }, 2000));
   mpState.startTimers.push(setTimeout(function(){
     if (mpStillStarting() && mpState.room) mpCompleteStart(mpState.room);
   }, 3000));
@@ -1266,8 +1286,8 @@ async function mpCompleteStart(room){
   if (room.drawnPassage) updates.passage = room.drawnPassage;
   try {
     await mpState.roomRef.update(updates);
-    chatPushEvent("🎮 The match has started!");
-  } catch(e){ mpSetGameStatus("The match could not be started. Please check your connection and try again."); }
+    chatPushEvent(RRG.t("sd.matchStarted"));
+  } catch(e){ mpSetGameStatus(RRG.t("sd.startFailed")); }
 }
 async function mpCancelStart(){
   if (!mpState.roomRef || !mpState.room || mpState.room.status !== "starting") return;
@@ -1275,8 +1295,8 @@ async function mpCancelStart(){
   mpClearStartTimers();
   try {
     await mpState.roomRef.update({ status: "lobby", startAt: null, drawnPassage: null, lobbyExpiresAt: mpLobbyDeadline() });
-    chatPushEvent("Start cancelled");
-  } catch(e){ mpSetGameStatus("The start could not be cancelled just then. Please check your connection."); }
+    chatPushEvent(RRG.t("sd.startCancelled"));
+  } catch(e){ mpSetGameStatus(RRG.t("sd.cancelFailed")); }
 }
 async function mpRematch(){
   if (!mpState.roomRef || !mpState.room || !mpState.isHost) return;
@@ -1299,16 +1319,16 @@ async function mpRematch(){
     updates["players/" + id + "/progressWords"] = null;
   });
   try { await mpState.roomRef.update(updates); }
-  catch(e){ mpSetGameStatus("The rematch could not be set up. Please check your connection and try again."); }
+  catch(e){ mpSetGameStatus(RRG.t("sd.rematchFailed")); }
 }
 async function mpLeaveRoom(){
-  if (!mpState.active || !mpState.roomRef) { mpResetLocal("You left the match. Solo play is available as normal."); return; }
+  if (!mpState.active || !mpState.roomRef) { mpResetLocal(RRG.t("sd.leftMatch")); return; }
   const ref = mpState.roomRef;
   const wasHost = mpState.isHost;
   const room = mpState.room;
   const myId = mpState.playerId;
   mpState.leaving = true;
-  chatPushEvent(mpState.playerName + " left the room 👋");
+  chatPushEvent(RRG.t("sd.leftRoom", { name: mpState.playerName }));
   try { ref.off("value", mpOnRoomValue); } catch(e){}
   // My disconnect registrations must not outlive me — above all
   // a room-removal registered before a co-host existed.
@@ -1322,7 +1342,7 @@ async function mpLeaveRoom(){
       const heir = room ? mpPickHeir(room, myId) : null;
       if (heir){
         await ref.update(mpHostTransferUpdates(room, heir, null, Date.now()));
-        chatPushEvent("👑 " + ((room.players[heir] || {}).name || "Player") + " is now the host");
+        chatPushEvent(RRG.t("sd.nowHost", { name: ((room.players[heir] || {}).name || RRG.t("shell.player")) }));
         await ref.child("players/" + myId).remove();
       } else {
         await ref.remove();
@@ -1335,7 +1355,7 @@ async function mpLeaveRoom(){
       await ref.child("players/" + myId).remove();
     }
   } catch(e){}
-  mpResetLocal("You left the match. Solo play is available as normal.");
+  mpResetLocal(RRG.t("sd.leftMatch"));
 }
 function mpSubmitResult(grade, text){
   if (!mpState.active || !mpState.roomRef || mpState.submitted) return;
@@ -1355,14 +1375,14 @@ function mpSubmitResult(grade, text){
     durationMs: mpState.roundStartedAt ? Math.max(0, Date.now() - mpState.roundStartedAt) : 0,
     submittedAt: firebase.database.ServerValue.TIMESTAMP
   }, mpAccountFields());
-  mpSetGameStatus("Sending your result…");
+  mpSetGameStatus(RRG.t("sd.sendingResult"));
   mpState.roomRef.child("submissions/" + mpState.playerId).set(submission)
     .then(function(){ return mpStartGraceTimer(submission); })
     .then(function(){ return mpState.roomRef.child("players/" + mpState.playerId + "/submitted").set(true); })
-    .then(function(){ mpSetGameStatus("✅ Your result is in. Waiting for the other players to finish…"); })
+    .then(function(){ mpSetGameStatus(RRG.t("sd.resultIn")); })
     .catch(function(){
       mpState.submitted = false;
-      mpSetGameStatus("Your result could not be sent. Check your connection, then tap Grade me again to retry.");
+      mpSetGameStatus(RRG.t("sd.resultSendFailed"));
     });
 }
 
@@ -1597,6 +1617,10 @@ function mpHostTransferUpdates(room, targetId, demoteSelfId, now){
   return updates;
 }
 //__SESSION_PURE_END__
+// v2.21.0: session titles display through the string table (the pure
+// TITLE_DEFS data stays untouched; the achievement table carries the
+// same English text, so display is identical in English).
+function sdTitleText(key){ return RRG.t("ach.showdown_" + key + ".name"); }
 function mpRoomInputMode(room){
   return room && room.inputMode === "speaking" ? "speaking" : "typing";
 }
@@ -1626,8 +1650,8 @@ async function mpSetRoomMode(newMode){
   if (mpRoomInputMode(mpState.room) === newMode) return;
   try {
     await mpState.roomRef.update({ inputMode: newMode });
-    chatPushEvent(newMode === "speaking" ? "🎤 Mode changed to Speaking" : "⌨️ Mode changed to Typing");
-  } catch(e){ mpSetGameStatus("The mode could not be changed just then. Please check your connection."); }
+    chatPushEvent(newMode === "speaking" ? RRG.t("sd.modeToSpeaking") : RRG.t("sd.modeToTyping"));
+  } catch(e){ mpSetGameStatus(RRG.t("sd.modeChangeFailed")); }
 }
 // Awards the round's session points and titles, exactly once:
 // the write is a transaction on the session node guarded by
@@ -1666,7 +1690,7 @@ async function mpAwardRoundPoints(room){
         const rec = session && session.players && session.players[entry.playerId];
         if (rec && rec.titleRound === round) parts.push((names[entry.playerId] || "Player") + " +" + (rec.lastPoints || 0));
       });
-      if (parts.length) chatPushEvent("🏆 Round " + round + " points: " + parts.join(" · "));
+      if (parts.length) chatPushEvent(RRG.t("sd.roundPoints", { round: round, parts: parts.join(" · ") }));
     }
   } catch(e){}
   if (mpAwardInFlight === flightKey) mpAwardInFlight = "";
@@ -1687,9 +1711,9 @@ async function mpContinuePlaying(){
     });
   } catch(e){}
   try { await mpState.roomRef.child("players/" + mpState.playerId).update({ continued: true, ready: true }); }
-  catch(e){ mpSetGameStatus("Your Continue could not be saved just then. Please check your connection."); return; }
+  catch(e){ mpSetGameStatus(RRG.t("sd.continueFailed")); return; }
   if (mpState.isHost){ mpRematch(); }
-  else mpSetGameStatus("✅ You're in for the next game — the host will reopen the lobby in a moment.");
+  else mpSetGameStatus(RRG.t("sd.inForNext"));
 }
 // The session leaderboard in the lobby: this room's points table,
 // sorted by points, then wins, then best accuracy, with each
@@ -1708,15 +1732,15 @@ function mpRenderSessionBoard(room){
   });
   const anyPoints = rows.some(function(r){ return (r.rec.points || 0) > 0; });
   if (!anyPoints){
-    board.innerHTML = '<li><span class="note">No games finished yet — session points and titles appear here after the first match.</span></li>';
+    board.innerHTML = '<li><span class="note">' + escapeHTML(RRG.t("sd.noGamesYet")) + '</span></li>';
     return;
   }
   board.innerHTML = rows.map(function(r){
     const def = r.rec.titleKey ? titleDef(r.rec.titleKey) : null;
-    return "<li><span class=\"player-line\">" + avatarHTML(r.player) + " <b>" + escapeHTML(r.player.name || "Player") + "</b>" +
-      (r.player.isHost ? " 👑 Host" : (r.player.isCoHost ? " ⭐ Co-host" : "")) +
-      "<span class=\"session-points\">" + (r.rec.points || 0) + " pts" + ((r.rec.wins || 0) > 0 ? " · 🏆 " + r.rec.wins : "") + "</span></span>" +
-      (def ? "<span class=\"title-line\">" + def.emoji + " " + escapeHTML(def.text) + "</span>" : "") + "</li>";
+    return "<li><span class=\"player-line\">" + avatarHTML(r.player) + " <b>" + escapeHTML(r.player.name || RRG.t("shell.player")) + "</b>" +
+      (r.player.isHost ? RRG.t("sd.hostTag") : (r.player.isCoHost ? RRG.t("sd.coHostTag") : "")) +
+      "<span class=\"session-points\">" + escapeHTML(RRG.t("sd.sessionPts", { n: (r.rec.points || 0) })) + ((r.rec.wins || 0) > 0 ? " · 🏆 " + r.rec.wins : "") + "</span></span>" +
+      (def ? "<span class=\"title-line\">" + def.emoji + " " + escapeHTML(sdTitleText(def.key)) + "</span>" : "") + "</li>";
   }).join("");
   mpBankOwnTitle(room);
 }
@@ -1736,9 +1760,9 @@ function mpOpenPlayerMenu(playerId, x, y){
   const menu = $("playerMenu");
   if (!target || !menu) return;
   const labels = {
-    makeCoHost: "⭐ Make co-host", removeCoHost: "⭐ Remove co-host",
-    promoteHost: "👑 Promote to Host", removePlayer: "🚪 Remove from room",
-    removeBot: "🚪 Remove from room"
+    makeCoHost: RRG.t("sd.menuMakeCoHost"), removeCoHost: RRG.t("sd.menuRemoveCoHost"),
+    promoteHost: RRG.t("sd.menuPromoteHost"), removePlayer: RRG.t("sd.menuRemovePlayer"),
+    removeBot: RRG.t("sd.menuRemovePlayer")
   };
   const actions = mpMenuActions(room, mpState.playerId, playerId);
   const role = target.isBot ? "" : (target.isHost ? " 👑 Host" : (target.isCoHost ? " ⭐ Co-host" : ""));
@@ -1747,7 +1771,7 @@ function mpOpenPlayerMenu(playerId, x, y){
       ? actions.map(function(a){
           return '<button type="button" data-menu-action="' + a + '">' + labels[a] + "</button>";
         }).join("")
-      : '<p class="note" style="margin:2px 0 0;">No actions available.</p>');
+      : '<p class="note" style="margin:2px 0 0;">' + escapeHTML(RRG.t("sd.noActions")) + '</p>');
   menu.classList.remove("hidden");
   menu.style.left = Math.max(8, Math.min(x, window.innerWidth - 248)) + "px";
   menu.style.top = Math.max(8, Math.min(y, window.innerHeight - 260)) + "px";
@@ -1759,8 +1783,8 @@ async function mpMakeCoHost(playerId){
   if (!target || target.isBot || target.isHost || playerId === mpState.playerId) return;
   try {
     await mpState.roomRef.child("players/" + playerId).update({ isCoHost: true, coHostSince: Date.now() });
-    chatPushEvent("⭐ " + (target.name || "Player") + " is now a co-host");
-  } catch(e){ mpSetGameStatus("That change could not be saved just then. Please check your connection."); }
+    chatPushEvent(RRG.t("sd.nowCoHost", { name: (target.name || RRG.t("shell.player")) }));
+  } catch(e){ mpSetGameStatus(RRG.t("sd.changeSaveFailed")); }
 }
 async function mpRemoveCoHost(playerId){
   if (!mpState.isHost || !mpState.roomRef || !mpState.room) return;
@@ -1768,8 +1792,8 @@ async function mpRemoveCoHost(playerId){
   if (!target || target.isBot || !target.isCoHost) return;
   try {
     await mpState.roomRef.child("players/" + playerId).update({ isCoHost: false, coHostSince: null });
-    chatPushEvent("⭐ " + (target.name || "Player") + " is no longer a co-host");
-  } catch(e){ mpSetGameStatus("That change could not be saved just then. Please check your connection."); }
+    chatPushEvent(RRG.t("sd.noLongerCoHost", { name: (target.name || RRG.t("shell.player")) }));
+  } catch(e){ mpSetGameStatus(RRG.t("sd.changeSaveFailed")); }
 }
 async function mpPromoteHost(playerId){
   if (!mpState.isHost || !mpState.roomRef || !mpState.room) return;
@@ -1777,8 +1801,8 @@ async function mpPromoteHost(playerId){
   if (!target || target.isBot || playerId === mpState.playerId) return;
   try {
     await mpState.roomRef.update(mpHostTransferUpdates(mpState.room, playerId, mpState.playerId, Date.now()));
-    chatPushEvent("👑 " + (target.name || "Player") + " is now the host");
-  } catch(e){ mpSetGameStatus("The host change could not be saved just then. Please check your connection."); }
+    chatPushEvent(RRG.t("sd.nowHost", { name: (target.name || RRG.t("shell.player")) }));
+  } catch(e){ mpSetGameStatus(RRG.t("sd.hostChangeFailed")); }
 }
 async function mpRemovePlayer(playerId){
   if (!mpState.isHost || !mpState.roomRef || !mpState.room) return;
@@ -1786,8 +1810,8 @@ async function mpRemovePlayer(playerId){
   if (!target || target.isBot || playerId === mpState.playerId) return;
   try {
     await mpState.roomRef.child("players/" + playerId).remove();
-    chatPushEvent((target.name || "Player") + " was removed from the room.");
-  } catch(e){ mpSetGameStatus("That player could not be removed just then. Please check your connection."); }
+    chatPushEvent(RRG.t("sd.removedFromRoom", { name: (target.name || RRG.t("shell.player")) }));
+  } catch(e){ mpSetGameStatus(RRG.t("sd.removePlayerFailed")); }
 }
 function mpMenuDispatch(action, playerId){
   mpClosePlayerMenu();
@@ -1941,8 +1965,8 @@ function botSyncPanel(room, players){
   $("mpAddBotBtn").disabled = full;
   $("botDifficultyRow").querySelectorAll("button").forEach(function(b){ b.disabled = full; });
   $("botNote").textContent = full
-    ? "The room is full — " + MP_MAX_PLAYERS + " players is the limit."
-    : "Bots join as ordinary players with a Bible name and a character picture. Pick a difficulty for each one.";
+    ? RRG.t("sd.roomFullNote", { max: MP_MAX_PLAYERS })
+    : RRG.t("sd.botNote");
 }
 async function mpAddBot(difficultyKey){
   if (!mpState.active || !mpState.roomRef || !mpCanManage()) return;
@@ -1951,14 +1975,14 @@ async function mpAddBot(difficultyKey){
   if (!room || room.status !== "lobby") return;
   const players = room.players || {};
   if (Object.keys(players).length >= MP_MAX_PLAYERS){
-    mpSetGameStatus("The room is full — " + MP_MAX_PLAYERS + " players is the limit.");
+    mpSetGameStatus(RRG.t("sd.roomFullNote", { max: MP_MAX_PLAYERS }));
     return;
   }
   const usedNames = Object.keys(players).map(function(id){ return players[id].name; });
   Object.keys(mpState.bots).forEach(function(id){ usedNames.push(mpState.bots[id].name); });
   const name = botPickName(usedNames, null);
   if (!name){
-    mpSetGameStatus("No bot names left for this room — every name in the pool is taken.");
+    mpSetGameStatus(RRG.t("sd.noBotNames"));
     return;
   }
   const botId = mpMakeId("bot");
@@ -1972,11 +1996,11 @@ async function mpAddBot(difficultyKey){
     await mpState.roomRef.child("players/" + botId).set(record);
     // v2.8.0 (Paul): lobby status changes are announced in the
     // chat — a bot arriving is announced like anyone arriving.
-    chatPushEvent(name + " joined the room 🎉");
-    mpSetGameStatus(name + " (" + BOT_DIFFICULTIES[difficultyKey].label + ") is in the room.");
+    chatPushEvent(RRG.t("sd.joinedRoom", { name: name }));
+    mpSetGameStatus(RRG.t("sd.botInRoom", { name: name, label: RRG.t("sd.diff." + difficultyKey) }));
   } catch(e){
     delete mpState.bots[botId];
-    mpSetGameStatus("The bot could not be added just then. Please check your connection and try again.");
+    mpSetGameStatus(RRG.t("sd.botAddFailed"));
   }
 }
 async function mpRemoveBot(botId){
@@ -1988,9 +2012,9 @@ async function mpRemoveBot(botId){
   delete mpState.bots[botId];
   try {
     await mpState.roomRef.child("players/" + botId).remove();
-    chatPushEvent((rec.name || "A player") + " left the room 👋");
+    chatPushEvent(RRG.t("sd.leftRoom", { name: (rec.name || RRG.t("sd.aPlayer")) }));
   }
-  catch(e){ mpSetGameStatus("That bot could not be removed just then. Please check your connection."); }
+  catch(e){ mpSetGameStatus(RRG.t("sd.botRemoveFailed")); }
 }
 function botStopOne(botId){
   const sim = mpState.bots[botId];
@@ -2094,15 +2118,15 @@ function mpInit(){
   if (!db){
     mpState.enabled = false;
     mpSetStatus(RRG.available
-      ? "Multiplayer couldn’t load its free Firebase service in this browser. Solo play works exactly as normal."
-      : "Multiplayer isn’t switched on yet — this test copy still needs its free Firebase settings. Solo play works exactly as normal.");
+      ? RRG.t("sd.mpLoadFailed")
+      : RRG.t("sd.mpNotConfigured"));
     $("mpCreateBtn").disabled = true;
     $("mpJoinBtn").disabled = true;
     return;
   }
   mpState.db = db;
   mpState.enabled = true;
-  mpSetStatus("Multiplayer is ready: create a match, or join one with a room code.");
+  mpSetStatus(RRG.t("sd.mpReady"));
 }
 
 // ── Account glue (v2.0.0) ──
@@ -2209,8 +2233,8 @@ async function mpRestoreSession(){
         ? await RRG.writeGameInvite(createIntent.friendUid, "showdown", mpState.roomCode)
         : false;
       mpSetGameStatus(sent
-        ? "Room created — your friend has been invited 🎉 They'll see it on their homepage."
-        : "Room created 🎉 The invite couldn't be sent just then — share the room code instead: " + mpState.roomCode);
+        ? RRG.t("sd.roomCreatedInvited")
+        : RRG.t("sd.roomCreatedShare", { code: mpState.roomCode }));
     }
     return;
   }
@@ -2239,13 +2263,13 @@ async function mpRestoreSession(){
       const codeWas = s.code;
       rrgSessionClear();
       mpSeatTokenClear();
-      mpSetStatus("That session belongs to another tab — this tab can't pick it up. If the room is still open, join again with its code: " + codeWas);
+      mpSetStatus(RRG.t("sd.sessionOtherTab", { code: codeWas }));
       return;
     }
     mpState.playerId = s.playerId;
     mpState.seatToken = s.seat;
     mpAttachRoom(mpState.db.ref("rooms/" + s.code), s.code, room.hostId === s.playerId, s.name || players[s.playerId].name || "Player");
-    mpSetStatus("Welcome back — you're in room " + s.code + " again. 🎉");
+    mpSetStatus(RRG.t("sd.welcomeBack", { code: s.code }));
     return;
   }
   if (room.status === "lobby" && Object.keys(players).length < MP_MAX_PLAYERS){
@@ -2265,13 +2289,13 @@ async function mpRestoreSession(){
 // are already in the room are listed but can't be ticked.
 function openInviteFriends(){
   const panel = $("inviteFriendsPanel");
-  if (!RRG.user){ mpSetGameStatus("Invites need a signed-in account — guests can share the room code instead."); return; }
+  if (!RRG.user){ mpSetGameStatus(RRG.t("sd.invitesNeedAccount")); return; }
   const inRoom = {};
   mpPlayerEntries(mpState.room).forEach(function(p){ if (p.uid) inRoom[p.uid] = true; });
   const fuids = Object.keys(RRG.friends || {});
   const rows = fuids.map(function(fuid){
     const info = RRG.friendInfo[fuid] || {};
-    return { fuid: fuid, name: info.name || "Player", avatarId: info.avatarId, online: !!(info.presence && info.presence.online === true), here: !!inRoom[fuid] };
+    return { fuid: fuid, name: info.name || RRG.t("shell.player"), avatarId: info.avatarId, online: !!(info.presence && info.presence.online === true), here: !!inRoom[fuid] };
   }).sort(function(a, b){
     if (a.online !== b.online) return a.online ? -1 : 1;
     return a.name.localeCompare(b.name);
@@ -2281,9 +2305,9 @@ function openInviteFriends(){
         return '<label class="invite-row"><input type="checkbox" data-invite-friend="' + escapeHTML(r.fuid) + '"' + (r.here ? " disabled" : "") + '>' +
           avatarHTML({ avatarId: r.avatarId }) +
           '<span class="friend-main"><b>' + escapeHTML(r.name) + '</b> <span class="note">' +
-          (r.here ? "· already in this room" : (r.online ? "· online 🟢" : "· offline")) + "</span></span></label>";
+          (r.here ? RRG.t("sd.alreadyInRoom") : (r.online ? RRG.t("sd.onlineDot") : RRG.t("sd.offlineDot"))) + "</span></span></label>";
       }).join("")
-    : '<p class="note">No friends yet — add friends from the homepage first, then invite them here.</p>';
+    : '<p class="note">' + escapeHTML(RRG.t("sd.noFriendsInvite")) + '</p>';
   $("inviteFriendsNote").textContent = "";
   panel.classList.remove("hidden");
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -2293,7 +2317,7 @@ async function sendInvites(){
   const boxes = $("inviteFriendsList").querySelectorAll("input[data-invite-friend]:checked");
   const targets = [];
   boxes.forEach(function(b){ targets.push(b.getAttribute("data-invite-friend")); });
-  if (!targets.length){ $("inviteFriendsNote").textContent = "Tick at least one friend to invite."; return; }
+  if (!targets.length){ $("inviteFriendsNote").textContent = RRG.t("sd.tickFriend"); return; }
   // v2.19.0: every invite now goes through the one writer in
   // app-common.js — it stamps the game field and keeps the
   // one-live-invite-per-(friend, game) ledger, so a re-invite
@@ -2302,8 +2326,8 @@ async function sendInvites(){
     return RRG.writeGameInvite(fuid, "showdown", mpState.roomCode);
   });
   await Promise.all(writes);
-  $("inviteFriendsNote").textContent = "📨 Invites sent to " + targets.length + (targets.length === 1 ? " friend" : " friends") + " — they'll see it on their homepage.";
-  mpSetGameStatus("Invites sent 🎉");
+  $("inviteFriendsNote").textContent = RRG.t("sd.invitesSentTo", { n: targets.length, noun: RRG.t(targets.length === 1 ? "sd.friendNoun1" : "sd.friendNounN") });
+  mpSetGameStatus(RRG.t("sd.invitesSent"));
 }
 function recordStats(grade, modePlayed, won){
   // Signed-in players record into their saved stats (which also feeds the
@@ -2359,9 +2383,9 @@ function gameOnAccountChange(){
   const line = $("identityLine");
   if (line){
     if (idn && idn.name && !idn.guest){
-      line.innerHTML = "Playing as " + avatarHTML(idn) + " <b>" + escapeHTML(idn.name) + "</b> — your stats and personal trackers are being saved.";
+      line.innerHTML = RRG.t("sd.playingAs", { avatar: avatarHTML(idn), name: escapeHTML(idn.name) });
     } else if (idn && idn.guest && idn.name){
-      line.innerHTML = "Playing as guest " + avatarHTML(idn) + " <b>" + escapeHTML(idn.name) + "</b> — progress on this device only.";
+      line.innerHTML = RRG.t("sd.playingAsGuest", { avatar: avatarHTML(idn), name: escapeHTML(idn.name) });
     } else {
       line.textContent = "";
     }
@@ -2385,14 +2409,14 @@ function mpCopyInvite(){
   if (!mpState.roomCode) return;
   const code = (RRG.profile && RRG.profile.friendCode) || "";
   const lines = [
-    "🎮 Join my 13 Pages Showdown match!",
-    "Room code: " + mpState.roomCode,
-    "Open the game, tap Join a match, and enter the code."
+    RRG.t("sd.inviteLine1"),
+    RRG.t("sd.inviteLine2", { code: mpState.roomCode }),
+    RRG.t("sd.inviteLine3")
   ];
-  if (code) lines.push("Afterwards, add me as a friend with my friend code: " + code);
+  if (code) lines.push(RRG.t("sd.inviteLine4", { code: code }));
   copyText(lines.join("\n")).then(function(ok){
-    mpSetGameStatus(ok ? "📋 Invite copied — paste it anywhere to share." :
-      "Couldn't copy automatically — the room code is " + mpState.roomCode + ".");
+    mpSetGameStatus(ok ? RRG.t("sd.inviteCopied") :
+      RRG.t("sd.copyFailed", { code: mpState.roomCode }));
   });
 }
 
@@ -2404,7 +2428,7 @@ function enterRoundChrome(){
   document.body.classList.add("in-round");
   const label = $("roundLabel");
   if (label){
-    try { label.textContent = "🎯 " + refLabel(getPassage()) + " — reciting from memory"; } catch(e){}
+    try { label.textContent = RRG.t("sd.roundLabel", { label: refLabel(getPassage()) }); } catch(e){}
   }
 }
 function exitRoundChrome(){ document.body.classList.remove("in-round"); }
@@ -2452,7 +2476,7 @@ function targetTick(){
   if (!bar) return;
   const elapsed = targetUi.frozenMs != null ? targetUi.frozenMs : Math.max(0, Date.now() - targetUi.startedAt);
   $("targetElapsed").textContent = mpFormatDuration(elapsed);
-  $("targetTimeLabel").textContent = "⏱ Target time " + mpFormatDuration(targetUi.targetMs);
+  $("targetTimeLabel").textContent = RRG.t("sd.targetTime", { t: mpFormatDuration(targetUi.targetMs) });
   const pct = targetUi.targetMs > 0 ? Math.min(100, (elapsed / targetUi.targetMs) * 100) : 100;
   $("targetFill").style.width = pct + "%";
   const over = targetUi.targetMs > 0 && elapsed > targetUi.targetMs;
@@ -2491,7 +2515,7 @@ function graceTick(){
   }
   const remaining = room.graceEndsAt - Date.now();
   if (remaining > 0){
-    line.textContent = "⏳ " + mpFormatDuration(remaining) + " left to finish — the first result is in.";
+    line.textContent = RRG.t("sd.graceLeft", { t: mpFormatDuration(remaining) });
     line.classList.remove("hidden");
     return;
   }
@@ -2520,7 +2544,7 @@ function mpAutoSubmit(){
   targetFreeze(lastRoundDurationMs);
   mpSubmitResult(grade, text);
   recordStats(grade, "multiplayer", false);
-  mpSetGameStatus("⏳ Time — your recitation was handed in as it stood.");
+  mpSetGameStatus(RRG.t("sd.timeHandedIn"));
 }
 // ── The hide-% scaffold (v2.8.0) ──
 // Showdown's hide mechanic is binary (the text hides; Peek is
@@ -2642,7 +2666,7 @@ function chatSend(){
   const text = input.value.trim().replace(/\s+/g, " ").slice(0, 300);
   if (!text) return;
   if (containsProfanity(text)){
-    $("chatNote").textContent = "That message isn't allowed — please reword it.";
+    $("chatNote").textContent = RRG.t("sd.chatNotAllowed");
     return;
   }
   $("chatNote").textContent = "";
@@ -2660,8 +2684,8 @@ function chatOnRoomUpdate(room){
   const playing = !!(room && room.status === "playing");
   input.disabled = playing;
   btn.disabled = playing;
-  if (note && playing) note.textContent = "💬 Chat pauses while the round is on — it re-opens when the round ends.";
-  else if (note && note.textContent.indexOf("pauses") !== -1) note.textContent = "";
+  if (note && playing) note.textContent = RRG.t("sd.chatPauses");
+  else if (note && note.textContent === RRG.t("sd.chatPauses")) note.textContent = "";
 }
 
 // ── Background music (game page only) ──
@@ -2922,9 +2946,9 @@ function musicToggleMute(){
 // switch, the current track, and the way to Settings for the picker.
 window.__rrgPanelMusicHTML = function(){
   const track = musicTrackById(musicEffectiveTrack());
-  return '<label class="switch-row pp-switch"><input type="checkbox" id="ppMusicMute"' + (musicPrefMuted() ? " checked" : "") + '> 🔇 Muted</label>' +
-    '<div class="pp-music-row"><span class="track-sub">♪ ' + (musicPrefEnabled() ? escapeHTML(track ? track.title : "") : "Off in Settings") + '</span></div>' +
-    '<a class="pp-action" href="settings.html">🎵 Choose music in Settings</a>';
+  return '<label class="switch-row pp-switch"><input type="checkbox" id="ppMusicMute"' + (musicPrefMuted() ? " checked" : "") + '> ' + escapeHTML(RRG.t("sd.muted")) + '</label>' +
+    '<div class="pp-music-row"><span class="track-sub">♪ ' + (musicPrefEnabled() ? escapeHTML(track ? track.title : "") : escapeHTML(RRG.t("sd.offInSettings"))) + '</span></div>' +
+    '<a class="pp-action" href="settings.html">' + escapeHTML(RRG.t("sd.chooseMusic")) + '</a>';
 };
 window.__rrgPanelMusicMute = function(muted){
   musicPrefSet({ muted: !!muted });
@@ -2962,10 +2986,10 @@ function buildSelectors(){
   chSel.innerHTML = ""; endSel.innerHTML = "";
   chaptersFor(ver).forEach(function(c){
     const o = document.createElement("option");
-    o.value = c.chapter; o.textContent = "Revelation " + c.chapter;
+    o.value = c.chapter; o.textContent = RRG.t("sd.chapterOpt", { n: c.chapter });
     chSel.appendChild(o);
     const o2 = document.createElement("option");
-    o2.value = c.chapter; o2.textContent = "Revelation " + c.chapter;
+    o2.value = c.chapter; o2.textContent = RRG.t("sd.chapterOpt", { n: c.chapter });
     endSel.appendChild(o2);
   });
   buildVerseSelectors();
@@ -2974,7 +2998,7 @@ function fillVerseOptions(sel, ver, chNum, preferred){
   const verses = versesFor(ver, chNum);
   sel.innerHTML = "";
   verses.forEach(function(v){
-    const o = document.createElement("option"); o.value = v[0]; o.textContent = "Verse " + v[0];
+    const o = document.createElement("option"); o.value = v[0]; o.textContent = RRG.t("sd.verseOpt", { n: v[0] });
     sel.appendChild(o);
   });
   if (verses.length){
@@ -3122,7 +3146,7 @@ function refLabel(p){
 function renderStudy(){
   const p = getPassage();
   $("studyText").innerHTML = passageHTML(p);
-  $("passageMeta").textContent = refLabel(p) + " · " + p.tokens.length + " words";
+  $("passageMeta").textContent = RRG.t("sd.metaWords", { label: refLabel(p), n: p.tokens.length });
   $("studyPanel").classList.remove("hidden");
   $("testPanel").classList.add("hidden");
   $("resultPanel").classList.add("hidden");
@@ -3154,17 +3178,16 @@ let lastRoundDurationMs = null;
 function showResult(grade, saidText){
   const p = getPassage();
   $("scoreBig").textContent = grade.pct + "%";
-  let counts = '<span><span class="dot" style="background:var(--green)"></span>Correct: <b>' + grade.correct + "</b></span>" +
-    '<span><span class="dot" style="background:var(--red)"></span>Missed: <b>' + grade.missed + "</b></span>";
-  if (grade.misspelt) counts += '<span><span class="dot" style="background:var(--orange)"></span>Misspelt: <b>' + grade.misspelt + "</b></span>";
-  if (grade.wrong) counts += '<span><span class="dot" style="background:var(--red)"></span>Wrong word: <b>' + grade.wrong + "</b></span>";
-  counts += "<span>Total words: <b>" + grade.total + "</b></span>";
+  let counts = '<span><span class="dot" style="background:var(--green)"></span>' + RRG.t("sd.countCorrect") + ': <b>' + grade.correct + "</b></span>" +
+    '<span><span class="dot" style="background:var(--red)"></span>' + RRG.t("sd.countMissed") + ': <b>' + grade.missed + "</b></span>";
+  if (grade.misspelt) counts += '<span><span class="dot" style="background:var(--orange)"></span>' + RRG.t("sd.countMisspelt") + ': <b>' + grade.misspelt + "</b></span>";
+  if (grade.wrong) counts += '<span><span class="dot" style="background:var(--red)"></span>' + RRG.t("sd.countWrong") + ': <b>' + grade.wrong + "</b></span>";
+  counts += "<span>" + RRG.t("sd.countTotal") + ": <b>" + grade.total + "</b></span>";
   $("countsBox").innerHTML = counts;
   // v2.8.0: my time against the round's target time.
   const targetMs = targetTimeMs(grade.total || 0, mode === "speak" ? "speaking" : "typing");
   $("targetLine").textContent = targetMs > 0 && lastRoundDurationMs != null
-    ? "⏱ Your time " + mpFormatDuration(lastRoundDurationMs) + " · Target time " + mpFormatDuration(targetMs) +
-      (lastRoundDurationMs < targetMs && isRealAttempt(grade.correct, grade.wrong, grade.total) ? " — ⏱ Under target time!" : "")
+    ? RRG.t("sd.yourTime", { t: mpFormatDuration(lastRoundDurationMs), target: mpFormatDuration(targetMs), suffix: (lastRoundDurationMs < targetMs && isRealAttempt(grade.correct, grade.wrong, grade.total) ? RRG.t("sd.underTargetBang") : "") })
     : "";
   let html = "", lastKey = null, lastChapter = null;
   p.tokens.forEach(function(t, idx){
@@ -3177,12 +3200,12 @@ function showResult(grade, saidText){
     const mk = grade.marks[idx];
     if (mk.status === "correct") html += escapeHTML(t.raw) + " ";
     else if (mk.status === "missed") html += '<span class="w-missed">' + escapeHTML(t.raw) + "</span> ";
-    else if (mk.status === "misspelt") html += '<span class="w-misspelt" title="You typed: ' + escapeHTML(mk.said || "") + '">' + escapeHTML(t.raw) + "</span> ";
-    else html += '<span class="w-wrong" title="You put: ' + escapeHTML(mk.said || "") + '">' + escapeHTML(t.raw) + "</span> ";
+    else if (mk.status === "misspelt") html += '<span class="w-misspelt" title="' + escapeHTML(RRG.t("sd.youTyped")) + escapeHTML(mk.said || "") + '">' + escapeHTML(t.raw) + "</span> ";
+    else html += '<span class="w-wrong" title="' + escapeHTML(RRG.t("sd.youPut")) + escapeHTML(mk.said || "") + '">' + escapeHTML(t.raw) + "</span> ";
   });
   $("resultText").innerHTML = html;
   if (grade.extras.length){
-    $("extrasBox").innerHTML = "Extra words you added: " + grade.extras.map(function(w){ return '<span class="chip">' + escapeHTML(w) + "</span>"; }).join("");
+    $("extrasBox").innerHTML = escapeHTML(RRG.t("sd.extrasLabel")) + grade.extras.map(function(w){ return '<span class="chip">' + escapeHTML(w) + "</span>"; }).join("");
   } else $("extrasBox").innerHTML = "";
   $("resultPanel").classList.remove("hidden");
   musicSetSoloDuck(false);
@@ -3191,7 +3214,7 @@ function showResult(grade, saidText){
 function gradeFromText(text){
   const p = getPassage();
   const said = tokeniseWords(text || "");
-  if (!said.length){ alert("Nothing to grade yet — recite the passage first."); return null; }
+  if (!said.length){ alert(RRG.t("sd.nothingToGrade")); return null; }
   const grade = gradeRecitation(p.tokens, said, mode);
   lastRoundDurationMs = mpState.active
     ? (mpState.roundStartedAt ? Date.now() - mpState.roundStartedAt : 0)
@@ -3213,17 +3236,12 @@ function gradeFromText(text){
 function showMicHelp(html){ const h = $("micHelp"); h.innerHTML = html; h.classList.remove("hidden"); }
 function hideMicHelp(){ $("micHelp").classList.add("hidden"); }
 function micBlockedHelp(){
-  return "<b>🎤 The microphone is blocked for this page.</b> Your browser won't ask again until you allow it in its settings:<br>" +
-  "• <b>Chrome (computer):</b> click the tune/lock icon at the left of the address bar → Site settings → Microphone → Allow, then reload this page.<br>" +
-  "• <b>Chrome (Android phone/tablet):</b> tap the lock icon in the address bar → Permissions → Microphone → Allow, then reload.<br>" +
-  "• <b>Safari (iPhone/iPad):</b> tap the AA icon in the address bar → Website Settings → Microphone → Allow, then reload.<br>" +
-  "• <b>Safari (Mac):</b> Safari menu → Settings → Websites → Microphone → set this site to Allow, then reload.<br>" +
-  "Then tap <b>🎤 Enable microphone</b> again.";
+  return RRG.t("sd.micBlockedHelp");
 }
 async function requestMicAccess(){
   if (micGranted) return true;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    showMicHelp("<b>🎤 This viewer can't ask for the microphone.</b> Open this page directly in Chrome, Edge or Safari (not inside another app's built-in viewer), then tap Enable microphone and your browser will pop up and ask for access.");
+    showMicHelp(RRG.t("sd.micViewerHelp"));
     return true; // let speech recognition make its own attempt
   }
   try {
@@ -3231,14 +3249,14 @@ async function requestMicAccess(){
     stream.getTracks().forEach(function(t){ t.stop(); });
     micGranted = true;
     hideMicHelp();
-    $("micBtn").textContent = "🎤 Microphone ready ✅";
+    $("micBtn").textContent = RRG.t("sd.micReady");
     return true;
   } catch(e){
     const name = e && e.name ? e.name : "";
     if (name === "NotAllowedError" || name === "SecurityError"){ showMicHelp(micBlockedHelp()); }
-    else if (name === "NotFoundError" || name === "OverconstrainedError"){ showMicHelp("<b>🎤 No microphone was found.</b> Plug in or enable a microphone, then tap Enable microphone again."); }
-    else if (name === "NotReadableError"){ showMicHelp("<b>🎤 The microphone is busy.</b> Another app is using it — close that app, then tap Enable microphone again."); }
-    else { showMicHelp("<b>🎤 Microphone access failed" + (name ? " (" + name + ")" : "") + ".</b> Check your browser's microphone settings, then tap Enable microphone again."); }
+    else if (name === "NotFoundError" || name === "OverconstrainedError"){ showMicHelp(RRG.t("sd.micNone")); }
+    else if (name === "NotReadableError"){ showMicHelp(RRG.t("sd.micBusy")); }
+    else { showMicHelp(RRG.t("sd.micFailed", { name: (name ? " (" + name + ")" : "") })); }
     return false;
   }
 }
@@ -3247,7 +3265,7 @@ async function checkMicState(){
   try {
     const st = await navigator.permissions.query({ name: "microphone" });
     const update = function(){
-      if (st.state === "granted"){ micGranted = true; hideMicHelp(); $("micBtn").textContent = "🎤 Microphone ready ✅"; }
+      if (st.state === "granted"){ micGranted = true; hideMicHelp(); $("micBtn").textContent = RRG.t("sd.micReady"); }
       else if (st.state === "denied"){ showMicHelp(micBlockedHelp()); }
     };
     if (st.addEventListener) st.addEventListener("change", update); else st.onchange = update;
@@ -3257,7 +3275,7 @@ async function checkMicState(){
 // Speech
 function setupSpeech(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR){ $("recBtn").textContent = "🎤 Voice not supported in this viewer"; $("liveTranscript").textContent = "Speaking isn't available in this viewer. Open this page in Chrome and allow the microphone to recite by voice — or use Type mode, which works everywhere."; return; }
+  if (!SR){ $("recBtn").textContent = RRG.t("sd.voiceUnsupported"); $("liveTranscript").textContent = RRG.t("sd.speakUnavailable"); return; }
   recognition = new SR();
   recognition.continuous = true;
   recognition.interimResults = true;
@@ -3268,14 +3286,14 @@ function setupSpeech(){
       else interim += ev.results[i][0].transcript;
     }
     interimTranscript = interim;
-    $("liveTranscript").textContent = (finalTranscript + interim).trim() || "Listening…";
+    $("liveTranscript").textContent = (finalTranscript + interim).trim() || RRG.t("sd.listening");
   };
   recognition.onend = function(){
     recognising = false;
     if (wantListening){
       try { recognition.start(); recognising = true; return; } catch(e){}
     }
-    $("recBtn").textContent = "🎤 Start reciting";
+    $("recBtn").textContent = RRG.t("sd.startReciting");
     $("recBtn").classList.remove("recording");
   };
   recognition.onerror = function(ev){
@@ -3284,35 +3302,35 @@ function setupSpeech(){
     if (err === "not-allowed" || err === "service-not-allowed"){
       wantListening = false;
       showMicHelp(micBlockedHelp());
-      $("liveTranscript").textContent = "🎤 The microphone is blocked — follow the steps above to allow it, then tap Start reciting again. Speaking works best in Chrome.";
-      $("recBtn").textContent = "🎤 Start reciting";
+      $("liveTranscript").textContent = RRG.t("sd.micBlockedLive");
+      $("recBtn").textContent = RRG.t("sd.startReciting");
       $("recBtn").classList.remove("recording");
     } else if (err === "no-speech" || err === "aborted"){
       // brief silence or our own stop — onend handles restart/reset
     } else if (err){
       wantListening = false;
-      $("liveTranscript").textContent = "🎤 Listening hit a problem (" + err + "). Tap Start reciting to try again — Chrome works best for speaking.";
-      $("recBtn").textContent = "🎤 Start reciting";
+      $("liveTranscript").textContent = RRG.t("sd.listeningProblem", { err: err });
+      $("recBtn").textContent = RRG.t("sd.startReciting");
       $("recBtn").classList.remove("recording");
     }
   };
 }
 async function toggleRec(){
   if (!recognition){
-    $("liveTranscript").textContent = "Speaking isn't available in this viewer. Open this page in Chrome and allow the microphone to recite by voice — or use Type mode, which works everywhere.";
+    $("liveTranscript").textContent = RRG.t("sd.speakUnavailable");
     return;
   }
   if (wantListening){ wantListening = false; if (recognising) recognition.stop(); return; }
   const micOk = await requestMicAccess();
   if (!micOk){
-    $("liveTranscript").textContent = "Microphone access is needed before reciting — follow the steps above, then tap Start reciting.";
+    $("liveTranscript").textContent = RRG.t("sd.micNeeded");
     return;
   }
   wantListening = true;
   finalTranscript = ""; interimTranscript = "";
-  $("liveTranscript").textContent = "Listening…";
+  $("liveTranscript").textContent = RRG.t("sd.listening");
   recognition.lang = $("versionSel").value === "korean" ? "ko-KR" : "en-US";
-  try { recognition.start(); recognising = true; $("recBtn").textContent = "⏹ Stop"; $("recBtn").classList.add("recording"); } catch(e){}
+  try { recognition.start(); recognising = true; $("recBtn").textContent = RRG.t("sd.stop"); $("recBtn").classList.add("recording"); } catch(e){}
 }
 // Wire up
 $("versionSel").addEventListener("change", buildSelectors);
@@ -3346,7 +3364,7 @@ function startSoloRound(){
       applyDrawnToPickers(drawn);
       soloDrawn = true;
       renderStudy();
-      $("setupStatus").textContent = "🎲 Drew " + drawn.label + " — read it in the study panel, memorise it, then hide the text to start your test.";
+      $("setupStatus").textContent = RRG.t("sd.soloDrew", { label: drawn.label });
       $("studyPanel").scrollIntoView({ behavior: "smooth" });
       return;
     }
@@ -3392,7 +3410,7 @@ $("modeSpeak").addEventListener("click", function(){ setMode("speak"); });
 $("gradeTypeBtn").addEventListener("click", function(){ gradeFromText($("typeInput").value); });
 $("gradeSpeakBtn").addEventListener("click", function(){
   const text = (finalTranscript + " " + interimTranscript).trim();
-  if (!text){ $("liveTranscript").textContent = "Nothing captured yet — tap Start reciting and say the verses first, or switch to Type mode and type them."; return; }
+  if (!text){ $("liveTranscript").textContent = RRG.t("sd.nothingCaptured"); return; }
   wantListening = false;
   if (recognising && recognition) recognition.stop();
   gradeFromText(text);
@@ -3408,7 +3426,7 @@ $("retryBtn").addEventListener("click", function(){
   }
   $("resultPanel").classList.add("hidden");
   $("typeInput").value = ""; finalTranscript = "";
-  $("liveTranscript").textContent = "Your words will appear here as you speak…";
+  $("liveTranscript").textContent = RRG.t("sd.speakPlaceholder");
   interimTranscript = ""; wantListening = false;
   $("testPanel").scrollIntoView({ behavior: "smooth" });
 });
@@ -3453,10 +3471,10 @@ function rrgAddFriendClick(ev){
   if (!btn || btn.disabled) return;
   const code = btn.getAttribute("data-addfriend");
   btn.disabled = true;
-  btn.textContent = "Sending…";
+  btn.textContent = RRG.t("fr.sending");
   RRG.sendFriendRequest(code).then(function(result){
     mpSetGameStatus(result.msg);
-    btn.textContent = result.ok ? "✓ Request sent" : "Couldn't send";
+    btn.textContent = result.ok ? RRG.t("fr.sent") : RRG.t("sd.couldntSend");
     if (mpState.room) mpRenderRoom(mpState.room);
   });
 }
@@ -3535,6 +3553,13 @@ document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") mpCl
 
 // ── Page init ──
 renderShell();
+RRG.applyI18n(document);
+document.addEventListener("tp-lang-change", function(){
+  RRG.applyI18n(document);
+  buildSelectors();
+  if (typeof mpState !== "undefined" && mpState.room) mpRenderRoom(mpState.room);
+  if (typeof gameOnAccountChange === "function") gameOnAccountChange();
+});
 buildSelectors();
 setupSpeech();
 initAnalytics();

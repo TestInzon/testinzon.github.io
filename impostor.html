@@ -6,7 +6,7 @@
 <title>Impostor — 13 Pages Project</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -25,6 +25,27 @@
     if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
     var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
     if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint language (v2.21.0, Paul's no-snapping rule) ──
+// The Project language preference (localStorage tp_lang:
+// en | ko — shared with 13 Pages Origin on this origin) is
+// resolved and put on <html lang> before first paint, so a
+// Korean player never sees a flash of English chrome. With no
+// stored choice, a Korean device (navigator.language ko-*)
+// preselects Korean for this page only — nothing is stored
+// until the player picks a language. This snippet is identical
+// in every page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_lang");
+    if (v !== "en" && v !== "ko"){
+      v = /^ko/i.test(window.navigator.language || "") ? "ko" : "en";
+      window.__tpLang = v;
+    }
+    if (v === "ko") document.documentElement.setAttribute("lang", "ko");
   } catch(e){}
 })();
 </script>
@@ -54,36 +75,36 @@
      letterspaced under it, Paul's one-line description as the
      slim line (the same words as its title card). -->
 <div class="logo-band with-word"><img src="assets/logo-full.png" alt="13 Pages — Alpha and Omega over an open book" width="1152" height="928"><span class="logo-band-word">Impostor</span></div>
-<p class="home-tagline">Everyone knows the word but one. Find the pretender.</p>
-<div style="text-align:center;"><a class="backlink" href="home.html">← Home</a></div>
+<p class="home-tagline" data-i18n="imp.tagline">Everyone knows the word but one. Find the pretender.</p>
+<div style="text-align:center;"><a class="backlink" href="home.html" data-i18n="sd.backHome">← Home</a></div>
 
 <div class="panel" id="impSetupPanel">
-  <h2>🕵️ Play Impostor · 3–10 players</h2>
+  <h2 data-i18n="imp.setupH">🕵️ Play Impostor · 3–10 players</h2>
   <p class="note" id="impIdentityLine" style="margin:0 0 10px;"></p>
   <div class="row">
-    <div class="field"><label for="impNameInput">Your display name</label>
-      <input type="text" id="impNameInput" maxlength="24" placeholder="e.g. Paul" autocomplete="name"></div>
+    <div class="field"><label for="impNameInput" data-i18n="sd.displayName">Your display name</label>
+      <input type="text" id="impNameInput" maxlength="24" placeholder="e.g. Paul" data-i18n-ph="sd.namePh" autocomplete="name"></div>
   </div>
   <div class="btn-row">
-    <button id="impCreateBtn" class="primary">🏠 Create a room</button>
+    <button id="impCreateBtn" class="primary" data-i18n="imp.createRoom">🏠 Create a room</button>
   </div>
   <div class="row" style="margin-top:14px;">
-    <div class="field"><label for="impRoomCodeInput">Room code</label>
+    <div class="field"><label for="impRoomCodeInput" data-i18n="sd.roomCode">Room code</label>
       <input type="text" id="impRoomCodeInput" maxlength="6" placeholder="ABC234" autocomplete="off"></div>
-    <div class="field"><button id="impJoinBtn">🔑 Join with code</button></div>
+    <div class="field"><button id="impJoinBtn" data-i18n="sd.joinWithCode">🔑 Join with code</button></div>
   </div>
-  <p class="note" id="impStatus">Checking multiplayer…</p>
-  <p class="note">One player is secretly the impostor: everyone else sees the round's word, the impostor sees only the grid of twelve. Give one careful clue each, debate, then vote — and if you catch the impostor, they get one last guess at the word. Joining while a round is on makes you a spectator until the next round.</p>
+  <p class="note" id="impStatus" data-i18n="sd.checkingMp">Checking multiplayer…</p>
+  <p class="note" data-i18n="imp.introNote">One player is secretly the impostor: everyone else sees the round's word, the impostor sees only the grid of twelve. Give one careful clue each, debate, then vote — and if you catch the impostor, they get one last guess at the word. Joining while a round is on makes you a spectator until the next round.</p>
 </div>
 
 <div class="panel hidden" id="impLobbyPanel">
-  <h2 id="impLobbyTitle">🕵️ Impostor room</h2>
-  <p>Room code</p>
+  <h2 id="impLobbyTitle" data-i18n="imp.lobbyTitle">🕵️ Impostor room</h2>
+  <p data-i18n="sd.roomCode">Room code</p>
   <div class="room-code" id="impRoomCodeBig">------</div>
   <ul class="mp-list" id="impPlayerList"></ul>
   <p class="note" id="impGameStatus"></p>
   <div id="impSessionWrap">
-    <div class="chat-title">🏆 Session tally</div>
+    <div class="chat-title" data-i18n="imp.sessionTally">🏆 Session tally</div>
     <ul class="mp-list" id="impSessionBoard"></ul>
   </div>
 
@@ -92,12 +113,12 @@
        default ON) and the start control. -->
   <div id="impHostSetup" class="hidden">
     <div class="row">
-      <div class="field"><label for="impCategorySel">Category for the next round</label>
+      <div class="field"><label for="impCategorySel" data-i18n="imp.categoryLabel">Category for the next round</label>
         <select id="impCategorySel"></select></div>
     </div>
-    <label class="imp-toggle"><input type="checkbox" id="impBotsImpToggle" checked> 🤖 Bots can be the impostor</label>
+    <label class="imp-toggle"><input type="checkbox" id="impBotsImpToggle" checked> <span data-i18n="imp.botsCanImp">🤖 Bots can be the impostor</span></label>
     <div class="btn-row">
-      <button id="impStartBtn" class="primary">▶️ Start round</button>
+      <button id="impStartBtn" class="primary" data-i18n="imp.startRound">▶️ Start round</button>
     </div>
     <p class="note" id="impStartNote"></p>
   </div>
@@ -107,12 +128,12 @@
        character picture — no bot label, Paul's design. -->
   <div id="impBotPanel" class="hidden">
     <div class="btn-row">
-      <button id="impAddBotBtn" type="button">🤖 Add a bot</button>
+      <button id="impAddBotBtn" type="button" data-i18n="sd.addBot">🤖 Add a bot</button>
     </div>
     <div id="impBotDifficultyRow" class="btn-row hidden">
-      <button type="button" data-imp-bot-difficulty="easy">🟢 Easy</button>
-      <button type="button" data-imp-bot-difficulty="medium">🟡 Medium</button>
-      <button type="button" data-imp-bot-difficulty="hard">🔴 Hard</button>
+      <button type="button" data-imp-bot-difficulty="easy" data-i18n="sd.botEasy">🟢 Easy</button>
+      <button type="button" data-imp-bot-difficulty="medium" data-i18n="sd.botMedium">🟡 Medium</button>
+      <button type="button" data-imp-bot-difficulty="hard" data-i18n="sd.botHard">🔴 Hard</button>
     </div>
     <p class="note" id="impBotNote"></p>
   </div>
@@ -128,42 +149,42 @@
 
     <div class="imp-reveal" id="impRevealBox">
       <div class="btn-row" style="margin:0;">
-        <button id="impRevealBtn" type="button">👁 Show my card</button>
+        <button id="impRevealBtn" type="button" data-i18n="imp.showCard">👁 Show my card</button>
       </div>
       <div class="imp-reveal-body hidden" id="impRevealBody"></div>
-      <p class="note">Your card is private — it hides itself when you switch tabs, and nobody else's card is ever sent to your screen.</p>
+      <p class="note" data-i18n="imp.cardPrivate">Your card is private — it hides itself when you switch tabs, and nobody else's card is ever sent to your screen.</p>
     </div>
 
     <div id="impClueArea" class="hidden">
-      <div class="chat-title">✍️ Clues</div>
+      <div class="chat-title" data-i18n="imp.cluesH">✍️ Clues</div>
       <ul class="imp-clue-list" id="impClueList"></ul>
       <p class="note" id="impTurnLabel"></p>
       <div class="chat-row" id="impClueRow">
-        <input type="text" id="impClueInput" maxlength="60" placeholder="Your clue — up to five words…" autocomplete="off">
-        <button id="impClueBtn" class="primary">Give clue</button>
+        <input type="text" id="impClueInput" maxlength="60" placeholder="Your clue — up to five words…" data-i18n-ph="imp.cluePh" autocomplete="off">
+        <button id="impClueBtn" class="primary" data-i18n="imp.giveClue">Give clue</button>
       </div>
       <p class="note" id="impClueNote"></p>
     </div>
 
     <div id="impDebateArea" class="hidden">
-      <p class="imp-debate-line">💬 Debate — <span id="impDebateTimer">1:30</span> left. Talk it out in the chat below, then everyone votes.</p>
+      <p class="imp-debate-line"><span data-i18n="imp.debatePre">💬 Debate — </span><span id="impDebateTimer">1:30</span><span data-i18n="imp.debatePost"> left. Talk it out in the chat below, then everyone votes.</span></p>
       <div class="btn-row hidden" id="impEndDebateRow">
-        <button id="impEndDebateBtn" type="button">⏭ End debate — vote now</button>
+        <button id="impEndDebateBtn" type="button" data-i18n="imp.endDebate">⏭ End debate — vote now</button>
       </div>
     </div>
 
     <div id="impVoteArea" class="hidden">
-      <div class="chat-title">🗳️ Who is the impostor?</div>
+      <div class="chat-title" data-i18n="imp.voteH">🗳️ Who is the impostor?</div>
       <div id="impVoteList" class="imp-vote-list"></div>
       <p class="note" id="impVoteNote"></p>
       <div id="impTieArea" class="hidden">
-        <p class="note">It's a tie — host, pick who the group accuses:</p>
+        <p class="note" data-i18n="imp.tieNote">It's a tie — host, pick who the group accuses:</p>
         <div id="impTieList" class="imp-vote-list"></div>
       </div>
     </div>
 
     <div id="impStealArea" class="hidden">
-      <div class="chat-title">🎭 Caught!</div>
+      <div class="chat-title" data-i18n="imp.caughtH">🎭 Caught!</div>
       <p class="note" id="impStealNote"></p>
       <div id="impStealPicks" class="imp-grid"></div>
     </div>
@@ -172,22 +193,22 @@
       <div class="winner-banner" id="impResultBanner"></div>
       <div id="impResultBody"></div>
       <div class="btn-row hidden" id="impNextRoundRow">
-        <button id="impNextRoundBtn" class="primary">▶️ Back to the lobby — next round</button>
+        <button id="impNextRoundBtn" class="primary" data-i18n="imp.nextRound">▶️ Back to the lobby — next round</button>
       </div>
     </div>
   </div>
 
   <div class="chat-wrap" id="impChatWrap">
-    <div class="chat-title">💬 Room chat</div>
+    <div class="chat-title" data-i18n="imp.roomChat">💬 Room chat</div>
     <div class="chat-box" id="impChatMessages"></div>
     <div class="chat-row">
-      <input type="text" id="impChatInput" maxlength="300" placeholder="Message the room…" autocomplete="off">
-      <button id="impChatSendBtn" class="primary">Send</button>
+      <input type="text" id="impChatInput" maxlength="300" placeholder="Message the room…" data-i18n-ph="imp.chatPh" autocomplete="off">
+      <button id="impChatSendBtn" class="primary" data-i18n="msg.send">Send</button>
     </div>
     <p class="note" id="impChatNote"></p>
   </div>
   <div class="btn-row">
-    <button id="impLeaveBtn">🚪 Leave room</button>
+    <button id="impLeaveBtn" data-i18n="sd.leaveRoom">🚪 Leave room</button>
   </div>
 </div>
 
@@ -646,7 +667,7 @@ function impAccountFields(){
 }
 function impInit(){
   if (typeof firebase === "undefined" || !window.FIREBASE_CONFIG){
-    impSetStatus("Multiplayer is unavailable in this browser right now.");
+    impSetStatus(RRG.t("imp.unavailable"));
     return;
   }
   try {
@@ -660,9 +681,9 @@ function impInit(){
       if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
       impState.db = firebase.database();
     }
-    impSetStatus("Create a room, or join one with a friend's code.");
+    impSetStatus(RRG.t("imp.ready"));
   } catch(e){
-    impSetStatus("Multiplayer is unavailable in this browser right now.");
+    impSetStatus(RRG.t("imp.unavailable"));
   }
 }
 // ── Homepage invite hand-offs (v2.19.0) ──
@@ -719,29 +740,29 @@ function impOnAccountChange(){
   const line = $("impIdentityLine");
   const nameInput = $("impNameInput");
   if (id && id.type === "account"){
-    line.innerHTML = "Playing as " + avatarHTML(id) + " <b>" + escapeHTML(id.name || "") + "</b> — signed in, so the room sees your profile name, picture and description.";
+    line.innerHTML = RRG.t("imp.playingAsSigned", { avatar: avatarHTML(id), name: escapeHTML(id.name || "") });
     if (nameInput && (!nameInput.value || nameInput.dataset.autofilled === "1")){
       nameInput.value = id.name || "";
       nameInput.dataset.autofilled = "1";
     }
   } else if (id && id.type === "guest"){
-    line.innerHTML = "Playing as " + avatarHTML(id) + " <b>" + escapeHTML(id.name || "") + "</b> — your guest profile from the hub.";
+    line.innerHTML = RRG.t("imp.playingAsGuestProfile", { avatar: avatarHTML(id), name: escapeHTML(id.name || "") });
     if (nameInput && (!nameInput.value || nameInput.dataset.autofilled === "1")){
       nameInput.value = id.name || "";
       nameInput.dataset.autofilled = "1";
     }
   } else {
-    line.textContent = "Playing as a one-off guest — type any display name below, or set up your profile on the Home page and it will be used here automatically.";
+    line.textContent = RRG.t("imp.playingAsOneOff");
   }
   // v2.19.0: consume any homepage invite hand-off now the
   // identity (and the autofilled name) is in place.
   impConsumeIntents();
 }
 function impCreateRoom(onCreated){
-  if (!impState.db){ impSetStatus("Multiplayer is unavailable in this browser right now."); return; }
+  if (!impState.db){ impSetStatus(RRG.t("imp.unavailable")); return; }
   const name = impCleanName($("impNameInput").value);
-  if (!name){ impSetStatus("Give yourself a display name first — that's how the room will know you."); return; }
-  if (containsProfanity(name)){ impSetStatus("That name can't be used — please choose a kinder one."); return; }
+  if (!name){ impSetStatus(RRG.t("imp.giveName")); return; }
+  if (containsProfanity(name)){ impSetStatus(RRG.t("imp.nameKinder")); return; }
   const code = impMakeCode();
   const playerId = impMakeId("p");
   const now = Date.now();
@@ -755,36 +776,36 @@ function impCreateRoom(onCreated){
   room.players[playerId] = Object.assign(
     { name: name, isHost: true, ready: true, online: true, joinedAt: now, spectator: false },
     impAccountFields());
-  impSetStatus("Creating your room…");
+  impSetStatus(RRG.t("imp.creating"));
   impState.db.ref("rooms/" + code).transaction(function(current){
     if (current !== null) return; // code collision — abort, retry with a fresh code
     return room;
   }, function(err, committed){
-    if (err || !committed){ impSetStatus("That room code just got taken — tap Create again for a new one."); return; }
+    if (err || !committed){ impSetStatus(RRG.t("imp.codeTaken")); return; }
     impState.code = code;
     impState.playerId = playerId;
     impAttachRoom();
-    impChatPushEvent("🏠 " + name + " created the room.");
+    impChatPushEvent(RRG.t("imp.eventCreated", { name: name }));
     // v2.19.0: the friends-list invite flow passes a callback
     // so it can write the invite the moment the room exists.
     if (typeof onCreated === "function") onCreated(code);
   });
 }
 function impJoinRoom(){
-  if (!impState.db){ impSetStatus("Multiplayer is unavailable in this browser right now."); return; }
+  if (!impState.db){ impSetStatus(RRG.t("imp.unavailable")); return; }
   const name = impCleanName($("impNameInput").value);
-  if (!name){ impSetStatus("Give yourself a display name first — that's how the room will know you."); return; }
-  if (containsProfanity(name)){ impSetStatus("That name can't be used — please choose a kinder one."); return; }
+  if (!name){ impSetStatus(RRG.t("imp.giveName")); return; }
+  if (containsProfanity(name)){ impSetStatus(RRG.t("imp.nameKinder")); return; }
   const code = String($("impRoomCodeInput").value || "").trim().toUpperCase();
-  if (!/^[A-Z0-9]{6}$/.test(code)){ impSetStatus("Room codes are six letters and numbers — check the code and try again."); return; }
+  if (!/^[A-Z0-9]{6}$/.test(code)){ impSetStatus(RRG.t("imp.codeFormat")); return; }
   const ref = impState.db.ref("rooms/" + code);
-  impSetStatus("Looking for room " + code + "…");
+  impSetStatus(RRG.t("imp.looking", { code: code }));
   ref.once("value").then(function(snap){
     const room = snap.val();
-    if (!room){ impSetStatus("No room with that code — check it and try again."); return; }
-    if (room.game && room.game !== "impostor"){ impSetStatus("That code belongs to a different game room — this is the Impostor page."); return; }
-    if (room.status === "closed"){ impSetStatus("That room has closed."); return; }
-    if (Object.keys(room.players || {}).length >= IMP_MAX_PLAYERS){ impSetStatus("That room is full (10 players)."); return; }
+    if (!room){ impSetStatus(RRG.t("imp.noRoom")); return; }
+    if (room.game && room.game !== "impostor"){ impSetStatus(RRG.t("imp.wrongGame")); return; }
+    if (room.status === "closed"){ impSetStatus(RRG.t("imp.roomClosed")); return; }
+    if (Object.keys(room.players || {}).length >= IMP_MAX_PLAYERS){ impSetStatus(RRG.t("imp.roomFull")); return; }
     const playerId = impMakeId("p");
     const inRound = room.status === "playing";
     const rec = Object.assign(
@@ -794,11 +815,11 @@ function impJoinRoom(){
       impState.code = code;
       impState.playerId = playerId;
       impAttachRoom();
-      impChatPushEvent("👋 " + name + (inRound
-        ? " joined as a spectator — they'll play from the next round."
-        : " joined the room."));
-    }).catch(function(){ impSetStatus("Couldn't join that room — try again."); });
-  }).catch(function(){ impSetStatus("Couldn't look that room up — try again."); });
+      impChatPushEvent(inRound
+        ? RRG.t("imp.eventJoinedSpectator", { name: name })
+        : RRG.t("imp.eventJoined", { name: name }));
+    }).catch(function(){ impSetStatus(RRG.t("imp.joinFailed")); });
+  }).catch(function(){ impSetStatus(RRG.t("imp.lookupFailed")); });
 }
 function impAttachRoom(){
   impState.roomRef = impState.db.ref("rooms/" + impState.code);
@@ -831,12 +852,12 @@ function impDetachRoom(){
 }
 function impOnRoomValue(snap){
   const room = snap.val();
-  if (!room){ impLeaveLocal("That room has closed."); return; }
+  if (!room){ impLeaveLocal(RRG.t("imp.roomClosed")); return; }
   impState.room = room;
   if (room.status === "closed"){
     impLeaveLocal(room.closedReason === "expired"
-      ? "This lobby closed — no round was started within 30 minutes."
-      : "The host closed this room.");
+      ? RRG.t("imp.lobbyExpired")
+      : RRG.t("imp.hostClosedRoom"));
     return;
   }
   impArmLobbyTimer(room);
@@ -858,7 +879,7 @@ function impExpireLobby(){
   if (!room || room.status !== "lobby" || !impState.roomRef) return;
   if (impIsHost()){
     impState.roomRef.update({ status: "closed", closedReason: "expired" });
-    impChatPushEvent("⌛ This lobby closed — no round was started within 30 minutes.");
+    impChatPushEvent(RRG.t("imp.eventLobbyClosed"));
     // v2.19.0: an expired lobby's invites die with it.
     if (typeof RRG !== "undefined" && RRG && RRG.user) RRG.clearGameInvitesForRoom(impState.code);
   }
@@ -909,10 +930,10 @@ function impLeaveRoom(){
     }
     else {
       ref.child("players/" + pid).remove();
-      impChatPushEventDirect(ref, "👋 " + name + " left the room.");
+      impChatPushEventDirect(ref, RRG.t("imp.eventLeft", { name: name }));
     }
   }
-  impLeaveLocal(wasHost ? "You closed the room." : "You left the room.");
+  impLeaveLocal(wasHost ? RRG.t("imp.youClosed") : RRG.t("imp.youLeft"));
 }
 // ── Rendering ──
 function impRenderRoom(){
@@ -933,13 +954,13 @@ function impRenderRoom(){
     const total = Object.keys(room.players || {}).length;
     $("impStartBtn").disabled = seated < IMP_MIN_PLAYERS;
     $("impStartNote").textContent = seated < IMP_MIN_PLAYERS
-      ? "You need at least " + IMP_MIN_PLAYERS + " players to start a round — " + seated + " seated. Add a bot or wait for friends."
-      : seated + " players seated — pick a category and start the round.";
+      ? RRG.t("imp.startNeed", { min: IMP_MIN_PLAYERS, seated: seated })
+      : RRG.t("imp.startReady", { seated: seated });
     $("impAddBotBtn").disabled = total >= IMP_MAX_PLAYERS;
-    $("impBotNote").textContent = total >= IMP_MAX_PLAYERS ? "The room is full." : "";
+    $("impBotNote").textContent = total >= IMP_MAX_PLAYERS ? RRG.t("imp.roomFullShort") : "";
   }
   if (inLobby){
-    impSetGameStatus("Share the code with your friends. The host picks a category and starts — everyone else just needs to be here.");
+    impSetGameStatus(RRG.t("imp.shareCode"));
   }
   $("impRoundArea").classList.toggle("hidden", inLobby);
   if (!inLobby) impRenderRound();
@@ -954,19 +975,19 @@ function impRenderPlayers(room, imp, inLobby){
     const p = room.players[pid];
     const isMe = pid === impState.playerId;
     let badges = "";
-    if (p.isHost) badges += " 👑 Host";
-    if (isMe) badges += " · You";
-    if (p.spectator) badges += " · 👀 Spectating";
-    if (p.online === false) badges += " · offline";
+    if (p.isHost) badges += RRG.t("sd.hostTag");
+    if (isMe) badges += RRG.t("imp.youTag");
+    if (p.spectator) badges += RRG.t("imp.spectatingTag");
+    if (p.online === false) badges += RRG.t("sd.offlineSuffix");
     const pts = session[pid] ? session[pid].points : null;
-    html += "<li>" + avatarHTML(p) + " <span><b>" + escapeHTML(p.name || "Player") + "</b>" + badges +
+    html += "<li>" + avatarHTML(p) + " <span><b>" + escapeHTML(p.name || RRG.t("shell.player")) + "</b>" + badges +
       (pts !== null ? " · 🏆 " + pts : "") + "</span>";
     if (impIsHost() && inLobby && !isMe){
       html += " <button type=\"button\" class=\"danger\" data-imp-remove=\"" + pid + "\">✕</button>";
     }
     html += "</li>";
   });
-  list.innerHTML = html || "<li>No players yet.</li>";
+  list.innerHTML = html || "<li>" + escapeHTML(RRG.t("imp.noPlayersYet")) + "</li>";
 }
 function impRenderSession(room){
   const imp = room.imp || {};
@@ -974,7 +995,7 @@ function impRenderSession(room){
   const ids = Object.keys(scores);
   const board = $("impSessionBoard");
   if (!ids.length){
-    board.innerHTML = "<li>Points land here as rounds finish — they live for this room only.</li>";
+    board.innerHTML = "<li>" + escapeHTML(RRG.t("imp.tallyEmpty")) + "</li>";
     return;
   }
   ids.sort(function(a, b){
@@ -984,8 +1005,7 @@ function impRenderSession(room){
   });
   board.innerHTML = ids.map(function(pid, i){
     const s = scores[pid];
-    return "<li><span>" + (i + 1) + ". <b>" + escapeHTML(s.name || "Player") + "</b> — " + s.points +
-      " pts · " + (s.rounds || 0) + " round" + (s.rounds === 1 ? "" : "s") + "</span></li>";
+    return "<li><span>" + (i + 1) + ". <b>" + escapeHTML(s.name || RRG.t("shell.player")) + "</b> — " + escapeHTML(RRG.t("imp.sessionLine", { points: s.points, rounds: (s.rounds || 0), noun: RRG.t((s.rounds || 0) === 1 ? "imp.roundNoun1" : "imp.roundNounN") })) + "</span></li>";
   }).join("");
 }
 function impPriorClueTexts(imp){
@@ -1007,14 +1027,14 @@ function impRenderRound(){
     impState.stealSel = [];
   }
   const phaseLabels = {
-    clues: "✍️ Round " + room.round + " — the clue round",
-    debate: "💬 Round " + room.round + " — debate",
-    vote: "🗳️ Round " + room.round + " — the vote",
-    steal: "🎭 Round " + room.round + " — caught!",
-    results: "🏁 Round " + room.round + " — the reveal"
+    clues: RRG.t("imp.phaseClues", { round: room.round }),
+    debate: RRG.t("imp.phaseDebate", { round: room.round }),
+    vote: RRG.t("imp.phaseVote", { round: room.round }),
+    steal: RRG.t("imp.phaseSteal", { round: room.round }),
+    results: RRG.t("imp.phaseResults", { round: room.round })
   };
   $("impPhaseLabel").textContent = phaseLabels[phase] || "";
-  $("impCategoryLine").textContent = "Category: " + (imp.categoryName || "") + " — the word is one of these twelve:";
+  $("impCategoryLine").textContent = RRG.t("imp.categoryLine", { name: (imp.categoryName || "") });
   $("impGrid").innerHTML = (imp.grid || []).map(function(w){
     return "<span class=\"imp-chip\">" + escapeHTML(w) + "</span>";
   }).join("");
@@ -1034,19 +1054,29 @@ function impRenderReveal(room, imp, phase){
   box.classList.remove("hidden");
   const body = $("impRevealBody");
   body.classList.toggle("hidden", !impState.revealShown);
-  $("impRevealBtn").textContent = impState.revealShown ? "🙈 Hide my card" : "👁 Show my card";
+  $("impRevealBtn").textContent = impState.revealShown ? RRG.t("imp.hideCard") : RRG.t("imp.showCard");
   if (!impState.revealShown) return;
   const rev = impState.myReveal;
   if (!rev || rev.round !== room.round){
-    body.innerHTML = "<p>Your card is on its way…</p>";
+    body.innerHTML = "<p>" + escapeHTML(RRG.t("imp.cardOnWay")) + "</p>";
   } else if (rev.role === "impostor"){
-    body.innerHTML = "<p class=\"imp-role\">🎭 You are the <b>impostor</b>.</p>" +
-      "<p>You don't know the word. Listen to the clues, blend in, and work it out from the grid.</p>";
+    body.innerHTML = RRG.t("imp.youAreImpRole") + RRG.t("imp.youAreImpNote");
   } else {
-    body.innerHTML = "<p class=\"imp-role\">The word is</p>" +
+    body.innerHTML = RRG.t("imp.theWordIs") +
       "<p class=\"imp-word\">" + escapeHTML(rev.word || "") + "</p>" +
-      "<p>Give a clue that proves you know it — without ever saying it.</p>";
+      RRG.t("imp.faithfulNote");
   }
+}
+function impClueErrText(err){
+  // v2.21.0: the pure validator returns canonical English error
+  // strings (pinned by check-v2110); display maps them to the table.
+  if (!err) return "";
+  if (err === "Write a clue first.") return RRG.t("imp.clueWriteFirst");
+  if (err.indexOf("Clues are at most") === 0) return RRG.t("imp.clueTooLong", { n: IMP_MAX_CLUE_WORDS });
+  if (err.indexOf("it can't use the word itself") !== -1) return RRG.t("imp.clueGivesWord");
+  if (err.indexOf("part of the word") !== -1) return RRG.t("imp.clueGivesPart");
+  if (err.indexOf("already been given") !== -1) return RRG.t("imp.clueDup");
+  return err;
 }
 function impRenderClues(room, imp, phase){
   const area = $("impClueArea");
@@ -1063,8 +1093,8 @@ function impRenderClues(room, imp, phase){
   const myTurn = phase === "clues" && imp.turnPid === impState.playerId;
   $("impClueRow").classList.toggle("hidden", !myTurn);
   $("impTurnLabel").textContent = phase !== "clues" ? ""
-    : myTurn ? "Your clue — one careful clue, up to five words. It can't use the word itself or any part of it."
-    : "Waiting for " + impPlayerName(room, imp.turnPid) + "'s clue…";
+    : myTurn ? RRG.t("imp.turnMine")
+    : RRG.t("imp.turnWaiting", { name: impPlayerName(room, imp.turnPid) });
   const nudge = imp.clueNudge;
   if (nudge && nudge.pid === impState.playerId && nudge.at > impState.lastNudgeAt){
     impState.lastNudgeAt = nudge.at;
@@ -1084,17 +1114,17 @@ function impRenderVote(room, imp, phase){
   const list = $("impVoteList");
   if (!me || me.spectator){
     list.innerHTML = "";
-    $("impVoteNote").textContent = "Spectators watch the vote — " + cast + " of " + seated.length + " in.";
+    $("impVoteNote").textContent = RRG.t("imp.voteSpectators", { cast: cast, total: seated.length });
   } else if (myVote){
     list.innerHTML = "";
-    $("impVoteNote").textContent = "🔒 Your vote is locked in for " + impPlayerName(room, myVote) + ". " + cast + " of " + seated.length + " votes in.";
+    $("impVoteNote").textContent = RRG.t("imp.voteLocked", { name: impPlayerName(room, myVote), cast: cast, total: seated.length });
   } else {
     list.innerHTML = seated.filter(function(pid){ return pid !== impState.playerId; }).map(function(pid){
       const p = room.players[pid];
       return "<button type=\"button\" class=\"imp-vote-btn\" data-imp-vote=\"" + pid + "\">" +
-        avatarHTML(p) + " <span>" + escapeHTML(p.name || "Player") + "</span></button>";
+        avatarHTML(p) + " <span>" + escapeHTML(p.name || RRG.t("shell.player")) + "</span></button>";
     }).join("");
-    $("impVoteNote").textContent = "Tap who you think the impostor is — votes are secret and lock the moment you cast. " + cast + " of " + seated.length + " in.";
+    $("impVoteNote").textContent = RRG.t("imp.voteTap", { cast: cast, total: seated.length });
   }
   const tieArea = $("impTieArea");
   if (imp.tie && impIsHost() && !imp.tiePick){
@@ -1102,7 +1132,7 @@ function impRenderVote(room, imp, phase){
     $("impTieList").innerHTML = (imp.tie.leaders || []).map(function(pid){
       const p = room.players[pid];
       return "<button type=\"button\" class=\"imp-vote-btn\" data-imp-tie=\"" + pid + "\">" +
-        avatarHTML(p || {}) + " <span>" + escapeHTML(p ? (p.name || "Player") : "Player") + "</span></button>";
+        avatarHTML(p || {}) + " <span>" + escapeHTML(p ? (p.name || RRG.t("shell.player")) : RRG.t("shell.player")) + "</span></button>";
     }).join("");
   } else {
     tieArea.classList.add("hidden");
@@ -1118,16 +1148,16 @@ function impRenderSteal(room, imp, phase){
   const allowance = impStealAllowance(impSeatedIds(room).length);
   const picks = imp.stealPicks || [];
   if (accusedId === impState.playerId){
-    $("impStealNote").textContent = "You were caught! Guess the word from the grid — " +
-      (allowance > 1 ? "you get " + allowance + " guesses at this player count. " : "one guess only. ") +
-      (picks.length ? "Locked in: " + picks.join(", ") : "Tap " + (allowance > 1 ? "your words" : "the word") + ".");
+    $("impStealNote").textContent = RRG.t("imp.stealSelfPre") +
+      (allowance > 1 ? RRG.t("imp.stealGuessesN", { n: allowance }) : RRG.t("imp.stealGuessOne")) +
+      (picks.length ? RRG.t("imp.stealLockedIn", { picks: picks.join(", ") }) : (allowance > 1 ? RRG.t("imp.stealTapN") : RRG.t("imp.stealTapOne")));
     $("impStealPicks").innerHTML = (imp.grid || []).map(function(w){
       const picked = impState.stealSel.indexOf(w) !== -1 || picks.indexOf(w) !== -1;
       return "<button type=\"button\" class=\"imp-chip imp-pick" + (picked ? " picked" : "") +
         "\" data-imp-steal=\"" + escapeHTML(w) + "\"" + (picks.length ? " disabled" : "") + ">" + escapeHTML(w) + "</button>";
     }).join("");
   } else {
-    $("impStealNote").textContent = impPlayerName(room, accusedId) + " was caught — they're guessing the word now. A correct guess still earns them points…";
+    $("impStealNote").textContent = RRG.t("imp.stealOther", { name: impPlayerName(room, accusedId) });
     $("impStealPicks").innerHTML = "";
   }
 }
@@ -1139,15 +1169,15 @@ function impRenderResults(room, imp, phase){
   const impName = impPlayerName(room, r.impostorId);
   $("impResultBanner").textContent = r.caught
     ? (r.stealSuccess
-        ? "🎭 Caught — but " + impName + " guessed the word and stole points back!"
-        : "🎉 Caught! " + impName + " was the impostor.")
-    : "🎭 " + impName + " was the impostor — and got away with it!";
-  let html = "<p>The word was <b>" + escapeHTML(r.word || "") + "</b> (" + escapeHTML(r.categoryName || "") + ").</p>";
+        ? RRG.t("imp.resultCaughtSteal", { name: impName })
+        : RRG.t("imp.resultCaught", { name: impName }))
+    : RRG.t("imp.resultAway", { name: impName });
+  let html = RRG.t("imp.resultWordLine", { word: escapeHTML(r.word || ""), category: escapeHTML(r.categoryName || "") });
   html += "<ul class=\"mp-list\">";
   impSeatedIds(room).forEach(function(pid){
     const pts = (r.points || {})[pid] || 0;
     html += "<li><span><b>" + escapeHTML(impPlayerName(room, pid)) + "</b>" +
-      (pid === r.impostorId ? " 🎭" : "") + " — +" + pts + " pts</span></li>";
+      (pid === r.impostorId ? " 🎭" : "") + escapeHTML(RRG.t("imp.resultRowPts", { n: pts })) + "</span></li>";
   });
   html += "</ul>";
   $("impResultBody").innerHTML = html;
@@ -1190,8 +1220,8 @@ function impRenderChatGate(room, imp, inLobby){
   $("impChatInput").disabled = !open;
   $("impChatSendBtn").disabled = !open;
   $("impChatNote").textContent = open
-    ? (inLobby ? "" : (imp.phase === "debate" ? "Debate time — say what you think, then vote." : ""))
-    : "Chat pauses while clues and votes are happening — it reopens for the debate.";
+    ? (inLobby ? "" : (imp.phase === "debate" ? RRG.t("imp.chatDebate") : ""))
+    : RRG.t("imp.chatPausesImp");
 }
 function impChatRender(chat){
   const box = $("impChatMessages");
@@ -1226,7 +1256,7 @@ function impChatSend(){
   const input = $("impChatInput");
   const text = input.value.trim().replace(/\s+/g, " ").slice(0, 300);
   if (!text) return;
-  if (containsProfanity(text)){ $("impChatNote").textContent = "That message can't be sent — please keep it kind."; return; }
+  if (containsProfanity(text)){ $("impChatNote").textContent = RRG.t("imp.chatKind"); return; }
   impChatPush(text, false);
   input.value = "";
   input.focus();
@@ -1286,7 +1316,7 @@ function impDealRound(){
   impState.roomRef.update(updates).then(function(){
     return impState.roomRef.child("reveals").set(reveals);
   }).then(function(){
-    impChatPushEvent("🕵️ Round " + roundNo + " — " + cat.name + ". Check your card, then give your clues in order.");
+    impChatPushEvent(RRG.t("imp.eventRoundStart", { round: roundNo, category: cat.name }));
   });
 }
 function impSubmitClue(){
@@ -1297,7 +1327,7 @@ function impSubmitClue(){
   const myWord = (impState.myReveal && impState.myReveal.round === room.round && impState.myReveal.role === "faithful")
     ? impState.myReveal.word : null;
   const err = impClueError(text, myWord, impPriorClueTexts(imp));
-  if (err){ $("impClueNote").textContent = err; return; }
+  if (err){ $("impClueNote").textContent = impClueErrText(err); return; }
   $("impClueNote").textContent = "";
   impState.roomRef.child("imp/clues/" + impState.playerId).set({ text: text, at: Date.now() }).then(function(){
     $("impClueInput").value = "";
@@ -1346,13 +1376,13 @@ function impAdvanceClueTurn(room, imp){
       "imp/turnPid": null, "imp/phase": "debate",
       "imp/debateEndsAt": Date.now() + IMP_DEBATE_MS
     });
-    impChatPushEvent("💬 All clues are in — debate! You have 90 seconds.");
+    impChatPushEvent(RRG.t("imp.eventAllClues"));
   }
 }
 function impAdvanceToVote(){
   if (!impState.roomRef) return;
   impState.roomRef.update({ "imp/phase": "vote", "imp/debateEndsAt": null });
-  impChatPushEvent("🗳️ Debate over — everyone votes now. Votes lock the moment they're cast.");
+  impChatPushEvent(RRG.t("imp.eventVoteNow"));
 }
 function impResolveWithAccused(room, imp, deal, accusedId){
   const caught = accusedId === deal.impostorId;
@@ -1362,8 +1392,7 @@ function impResolveWithAccused(room, imp, deal, accusedId){
       "imp/result": { accusedId: accusedId },
       "imp/phase": "steal"
     });
-    impChatPushEvent("🎭 Caught! " + impPlayerName(room, accusedId) + " was the impostor — they get " +
-      allowance + (allowance > 1 ? " guesses" : " guess") + " at the word.");
+    impChatPushEvent(RRG.t("imp.eventCaught", { name: impPlayerName(room, accusedId), n: allowance, noun: RRG.t(allowance > 1 ? "imp.guessNounN" : "imp.guessNoun1") }));
   } else {
     impFinishRound(room, imp, deal, accusedId, []);
   }
@@ -1403,8 +1432,8 @@ function impFinishRound(room, imp, deal, accusedId, stealPicks){
       "imp/result": result, "imp/phase": "results", "imp/pastSecrets": past
     });
     impChatPushEvent(scored.caught
-      ? "🏁 The word was \"" + deal.word + "\" — the impostor was caught" + (stealSuccess ? ", but stole points back with a correct guess!" : "!")
-      : "🏁 The word was \"" + deal.word + "\" — the impostor got away with it!");
+      ? (stealSuccess ? RRG.t("imp.eventResultSteal", { word: deal.word }) : RRG.t("imp.eventResultCaught", { word: deal.word }))
+      : RRG.t("imp.eventResultAway", { word: deal.word }));
     impBotReactions(room);
   });
 }
@@ -1438,7 +1467,7 @@ function impRemovePlayer(pid){
   if (!p || pid === impState.playerId) return;
   impState.roomRef.child("players/" + pid).remove();
   if (p.isBot) delete impState.botBrains[pid];
-  impChatPushEvent("🚪 " + (p.name || "A player") + " was removed from the room.");
+  impChatPushEvent(RRG.t("imp.eventRemoved", { name: (p.name || RRG.t("sd.aPlayer")) }));
 }
 // ── The host conductor ──
 // Runs on every room update on the host's client only: validates
@@ -1468,7 +1497,7 @@ function impHostWatch(room){
         if (err){
           impState.roomRef.child("imp/clues/" + turnPid).remove();
           impState.roomRef.child("imp/clueNudge").set({
-            pid: turnPid, msg: "That clue gives too much away — try another.", at: Date.now()
+            pid: turnPid, msg: RRG.t("imp.nudgeTooMuch"), at: Date.now()
           });
         } else {
           impAdvanceClueTurn(room, imp);
@@ -1510,7 +1539,7 @@ function impHostWatch(room){
         }
       } else if (!imp.tie){
         impState.roomRef.child("imp/tie").set({ leaders: tally.leaders });
-        impChatPushEvent("🤝 It's a tie — the host breaks it.");
+        impChatPushEvent(RRG.t("imp.eventTie"));
       } else if (imp.tiePick && tally.leaders.indexOf(imp.tiePick) !== -1){
         const key2 = "resolve:" + room.round;
         if (!impState.hostProcessed[key2]){
@@ -1564,12 +1593,12 @@ function impAddBot(difficultyKey){
   if (!room || !impIsHost() || room.status !== "lobby") return;
   const diff = IMP_BOT_DIFFICULTIES[difficultyKey] ? difficultyKey : "medium";
   if (Object.keys(room.players || {}).length >= IMP_MAX_PLAYERS){
-    $("impBotNote").textContent = "The room is full.";
+    $("impBotNote").textContent = RRG.t("imp.roomFullShort");
     return;
   }
   const usedNames = impPlayerOrder(room).map(function(pid){ return room.players[pid].name; });
   const name = impBotPickName(usedNames, Math.random);
-  if (!name){ $("impBotNote").textContent = "No bot names left for this room."; return; }
+  if (!name){ $("impBotNote").textContent = RRG.t("imp.noBotNames"); return; }
   const botId = impMakeId("bot");
   impState.roomRef.child("players/" + botId).set({
     name: name, avatarId: impBotRandomAvatarId(Math.random), description: "",
@@ -1577,7 +1606,7 @@ function impAddBot(difficultyKey){
     spectator: false, isBot: true, difficulty: diff
   });
   $("impBotDifficultyRow").classList.add("hidden");
-  impChatPushEvent("👋 " + name + " joined the room.");
+  impChatPushEvent(RRG.t("imp.eventJoined", { name: name }));
 }
 function impBotClueFallback(deal, priors){
   const options = ["promised", "holy", "from above", "in the word", "well known"];
@@ -1661,8 +1690,8 @@ function impBotDoSteal(botId){
     if (picks && picks.length) impState.roomRef.child("imp/stealPicks").set(picks);
   }, delay);
 }
-const IMP_BOT_AGREE = ["yeah, that's the one I was thinking of", "that fits mine too", "same here", "I reckon so too", "that clue makes sense to me"];
-const IMP_BOT_SUSPECT = ["hmm, {name}'s clue felt off to me", "not sure about {name}'s clue", "{name}'s one didn't sit right"];
+function impBotAgreeLines(){ return [RRG.t("imp.botAgree1"), RRG.t("imp.botAgree2"), RRG.t("imp.botAgree3"), RRG.t("imp.botAgree4"), RRG.t("imp.botAgree5")]; }
+function impBotSuspectLines(){ return [RRG.t("imp.botSuspect1"), RRG.t("imp.botSuspect2"), RRG.t("imp.botSuspect3")]; }
 const IMP_BOT_REACT = ["I knew it!", "well played!", "so close!", "good round everyone", "I had no idea!"];
 function impBotDebateLines(room, imp){
   const deal = impHostDeal();
@@ -1675,7 +1704,7 @@ function impBotDebateLines(room, imp){
     let line = null, chance = 0;
     if (pid === deal.impostorId){
       const brain = impBotBrainFor(pid, entries, diff);
-      if (diff === "medium"){ chance = 0.35; line = impPickRandom(IMP_BOT_AGREE, Math.random); }
+      if (diff === "medium"){ chance = 0.35; line = impPickRandom(impBotAgreeLines(), Math.random); }
       else if (diff === "hard"){
         chance = 0.8;
         // A Hard bot sometimes deflects onto the weakest-fitting
@@ -1686,14 +1715,14 @@ function impBotDebateLines(room, imp){
         });
         const target = brain.vote(cluesByPid, pid);
         if (target && Math.random() < 0.5){
-          line = impPickRandom(IMP_BOT_SUSPECT, Math.random).replace("{name}", impPlayerName(room, target));
+          line = impPickRandom(impBotSuspectLines(), Math.random).replace("{name}", impPlayerName(room, target));
         } else {
-          line = impPickRandom(IMP_BOT_AGREE, Math.random);
+          line = impPickRandom(impBotAgreeLines(), Math.random);
         }
       }
     } else {
       chance = 0.3;
-      line = impPickRandom(IMP_BOT_AGREE, Math.random);
+      line = impPickRandom(impBotAgreeLines(), Math.random);
     }
     if (line && Math.random() < chance){
       const at = 8000 + Math.random() * 30000;
@@ -1776,6 +1805,12 @@ function impBotReactions(room){
   });
   setInterval(impTickDebate, 250);
   renderShell();
+  RRG.applyI18n(document);
+  document.addEventListener("tp-lang-change", function(){
+    RRG.applyI18n(document);
+    if (impState.room) impRenderRoom();
+    impOnAccountChange();
+  });
   impInit();
   RRG.init();
   RRG.onChange(function(){

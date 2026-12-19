@@ -6,7 +6,7 @@
 <title>13 Pages Project — Sign in</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -25,6 +25,27 @@
     if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
     var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
     if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint language (v2.21.0, Paul's no-snapping rule) ──
+// The Project language preference (localStorage tp_lang:
+// en | ko — shared with 13 Pages Origin on this origin) is
+// resolved and put on <html lang> before first paint, so a
+// Korean player never sees a flash of English chrome. With no
+// stored choice, a Korean device (navigator.language ko-*)
+// preselects Korean for this page only — nothing is stored
+// until the player picks a language. This snippet is identical
+// in every page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_lang");
+    if (v !== "en" && v !== "ko"){
+      v = /^ko/i.test(window.navigator.language || "") ? "ko" : "en";
+      window.__tpLang = v;
+    }
+    if (v === "ko") document.documentElement.setAttribute("lang", "ko");
   } catch(e){}
 })();
 </script>
@@ -86,170 +107,170 @@
 <canvas id="projBg" aria-hidden="true"></canvas>
 <div id="topbar"></div>
 <div id="sidebar"></div>
-<div class="logo-band"><img src="assets/logo-full.png" alt="13 Pages — Alpha and Omega over an open book" width="1152" height="928"></div>
-<p class="home-tagline">Read it. Hide it. Recite it. Welcome to the 13 Pages Project.</p>
+<div class="logo-band"><img src="assets/logo-full.png" data-i18n-alt="signin.logoAlt" alt="13 Pages — Alpha and Omega over an open book" width="1152" height="928"></div>
+<p class="home-tagline" data-i18n="signin.tagline">Read it. Hide it. Recite it. Welcome to the 13 Pages Project.</p>
 
 <div class="ob-card" id="flowCard">
   <div id="addModeBar" class="hidden">
-    <p class="ob-sub">➕ <b>Adding another account</b> — sign in with the new account below. Your current account stays signed in on this device.</p>
-    <button type="button" class="ob-textbtn" id="addCancelBtn">← Cancel adding an account</button>
+    <p class="ob-sub" data-i18n-html="signin.addMode">➕ <b>Adding another account</b> — sign in with the new account below. Your current account stays signed in on this device.</p>
+    <button type="button" class="ob-textbtn" id="addCancelBtn" data-i18n="signin.addCancel">← Cancel adding an account</button>
   </div>
 
   <div class="ob-step" id="stepLoading">
-    <p class="ob-sub">Loading…</p>
+    <p class="ob-sub" data-i18n="signin.loading">Loading…</p>
   </div>
 
   <div class="ob-step hidden" id="stepChoice">
     <div class="ob-glow"><div class="ob-hero">
-      <img src="avatars/eagle.png" alt="Eagle"><img src="avatars/tiger.png" alt="Pink Tiger"><img src="avatars/lion.png" alt="Blue Lion"><img src="avatars/chick.png" alt="Chick"><img src="avatars/sheep.png" alt="Sheep">
+      <img src="avatars/eagle.png" data-i18n-alt="avatar.eagle" alt="Eagle"><img src="avatars/tiger.png" data-i18n-alt="avatar.tiger" alt="Pink Tiger"><img src="avatars/lion.png" data-i18n-alt="avatar.lion" alt="Blue Lion"><img src="avatars/chick.png" data-i18n-alt="avatar.chick" alt="Chick"><img src="avatars/sheep.png" data-i18n-alt="avatar.sheep" alt="Sheep">
     </div></div>
-    <h2>Play together — and keep your progress</h2>
-    <p class="ob-sub">Reading and reciting are free for everyone. An account simply remembers you between visits.</p>
+    <h2 data-i18n="signin.welcomeH">Play together — and keep your progress</h2>
+    <p class="ob-sub" data-i18n="signin.welcomeSub">Reading and reciting are free for everyone. An account simply remembers you between visits.</p>
     <ul class="ob-benefits">
-      <li>📊 <b>Save your stats</b> — every score, your best %, and your history</li>
-      <li>📖 <b>Your personal trackers</b> — verses memorised and words revealed, growing with you</li>
-      <li>👥 <b>Keep your friends</b> — add them once, play together any time</li>
-      <li>✨ <b>Your name &amp; character</b> — recognised everywhere in the project</li>
+      <li data-i18n-html="signin.benefit1">📊 <b>Save your stats</b> — every score, your best %, and your history</li>
+      <li data-i18n-html="signin.benefit2">📖 <b>Your personal trackers</b> — verses memorised and words revealed, growing with you</li>
+      <li data-i18n-html="signin.benefit3">👥 <b>Keep your friends</b> — add them once, play together any time</li>
+      <li data-i18n-html="signin.benefit4">✨ <b>Your name &amp; character</b> — recognised everywhere in the project</li>
     </ul>
-    <button type="button" class="primary ob-wide" id="choiceSignInBtn">🔑 Sign in / Create account</button>
-    <button type="button" class="ob-wide" id="choiceGuestBtn">Continue as guest</button>
-    <p class="ob-note" id="guestNote">Guests play in full — just no saved stats, friends or personal trackers. You can sign in any time.</p>
-    <p class="field-error hidden" id="acctOffNote" style="text-align:center;">Accounts are unavailable right now — you can still continue as a guest.</p>
+    <button type="button" class="primary ob-wide" id="choiceSignInBtn" data-i18n="signin.signInCreate">🔑 Sign in / Create account</button>
+    <button type="button" class="ob-wide" id="choiceGuestBtn" data-i18n="signin.guest">Continue as guest</button>
+    <p class="ob-note" id="guestNote" data-i18n="signin.guestNote">Guests play in full — just no saved stats, friends or personal trackers. You can sign in any time.</p>
+    <p class="field-error hidden" id="acctOffNote" style="text-align:center;" data-i18n="signin.acctOff">Accounts are unavailable right now — you can still continue as a guest.</p>
   </div>
 
   <div class="ob-step hidden" id="stepEmail">
-    <h2>Sign in</h2>
-    <p class="ob-sub">The quick way in — no email to wait for.</p>
-    <button type="button" class="ob-google ob-wide" id="googleBtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> Continue with Google</button>
+    <h2 data-i18n="signin.signInH">Sign in</h2>
+    <p class="ob-sub" data-i18n="signin.quickWay">The quick way in — no email to wait for.</p>
+    <button type="button" class="ob-google ob-wide" id="googleBtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> <span data-i18n="signin.google">Continue with Google</span></button>
     <p class="field-error" id="googleError"></p>
-    <div class="ob-divider"><span>or use an email link</span></div>
-    <p class="ob-sub">No password to remember — we email you a magic sign-in link. Tap it and you're in.</p>
+    <div class="ob-divider"><span data-i18n="signin.orEmail">or use an email link</span></div>
+    <p class="ob-sub" data-i18n="signin.magicSub">No password to remember — we email you a magic sign-in link. Tap it and you're in.</p>
     <div class="ob-field">
-      <label for="emailInput">Email</label>
+      <label for="emailInput" data-i18n="signin.email">Email</label>
       <input type="email" id="emailInput" placeholder="you@example.com" autocomplete="email">
     </div>
     <p class="field-error" id="emailError"></p>
-    <button type="button" class="primary ob-wide" id="sendLinkBtn">📧 Email me a sign-in link</button>
-    <p class="ob-note">📧 The link is emailed from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
-    <button type="button" class="ob-textbtn" id="emailBackBtn">← Back</button>
+    <button type="button" class="primary ob-wide" id="sendLinkBtn" data-i18n="signin.sendLink">📧 Email me a sign-in link</button>
+    <p class="ob-note" data-i18n="signin.spamNote">📧 The link is emailed from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
+    <button type="button" class="ob-textbtn" id="emailBackBtn" data-i18n="common.back">← Back</button>
   </div>
 
   <div class="ob-step hidden" id="stepSent">
     <div class="ob-mail">📬</div>
-    <h2>Check your email</h2>
-    <p class="ob-sub">We sent a sign-in link to <b id="sentEmail"></b>.</p>
+    <h2 data-i18n="signin.checkEmail">Check your email</h2>
+    <p class="ob-sub"><span data-i18n="signin.sentToPre">We sent a sign-in link to </span><b id="sentEmail"></b><span data-i18n="signin.sentToPost">.</span></p>
     <div id="sentWaitBlock" class="hidden">
-      <p class="ob-sub">Open it on any device — that device will just verify, and <b>this screen will sign you in</b>.</p>
+      <p class="ob-sub" data-i18n-html="signin.openAnyDevice">Open it on any device — that device will just verify, and <b>this screen will sign you in</b>.</p>
       <div class="ob-pulse"><span></span><span></span><span></span></div>
-      <p class="ob-note" id="waitStatus">Waiting for you to open the link…</p>
-      <button type="button" class="ob-textbtn" id="waitCancelBtn">Cancel</button>
+      <p class="ob-note" id="waitStatus" data-i18n="signin.waiting">Waiting for you to open the link…</p>
+      <button type="button" class="ob-textbtn" id="waitCancelBtn" data-i18n="common.cancel">Cancel</button>
     </div>
-    <p class="ob-sub hidden" id="sentPlainNote">Open it — on this device, if you can — to finish signing in.</p>
+    <p class="ob-sub hidden" id="sentPlainNote" data-i18n="signin.plainNote">Open it — on this device, if you can — to finish signing in.</p>
     <p class="ob-note">📧 It comes from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
-    <button type="button" class="ob-wide" id="resendBtn">↻ Resend the link</button>
-    <button type="button" class="ob-textbtn" id="sentBackBtn">Use a different email</button>
+    <button type="button" class="ob-wide" id="resendBtn" data-i18n="signin.resend">↻ Resend the link</button>
+    <button type="button" class="ob-textbtn" id="sentBackBtn" data-i18n="signin.diffEmail">Use a different email</button>
   </div>
 
   <div class="ob-step hidden" id="stepVerified">
     <div class="ob-mail">✅</div>
-    <h2>Verified!</h2>
-    <p class="ob-sub">You may now close this tab — your other device is being signed in.</p>
+    <h2 data-i18n="signin.verifiedH">Verified!</h2>
+    <p class="ob-sub" data-i18n="signin.verifiedSub">You may now close this tab — your other device is being signed in.</p>
   </div>
 
   <div class="ob-step hidden" id="stepLinkGoogle">
-    <h2>That email already has an account</h2>
-    <p class="ob-sub"><b id="linkGoogleEmail">Your email</b> already signs in with an email link — so Google can't simply be added as a second, separate account (you'd end up with two accounts, and your progress lives in the first one).</p>
-    <p class="ob-sub">Instead: sign in once with an email link, and we'll connect Google to this same account automatically. From then on, either way in works — same name, same progress.</p>
-    <button type="button" class="primary ob-wide" id="linkGoogleSendBtn">📧 Email me a sign-in link</button>
-    <p class="ob-note">📧 The link is emailed from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
-    <button type="button" class="ob-textbtn" id="linkGoogleBackBtn">← Back</button>
+    <h2 data-i18n="signin.linkGoogleH">That email already has an account</h2>
+    <p class="ob-sub"><b id="linkGoogleEmail">Your email</b><span data-i18n="signin.linkGooglePost"> already signs in with an email link — so Google can't simply be added as a second, separate account (you'd end up with two accounts, and your progress lives in the first one).</span></p>
+    <p class="ob-sub" data-i18n="signin.linkGoogleP2">Instead: sign in once with an email link, and we'll connect Google to this same account automatically. From then on, either way in works — same name, same progress.</p>
+    <button type="button" class="primary ob-wide" id="linkGoogleSendBtn" data-i18n="signin.sendLink">📧 Email me a sign-in link</button>
+    <p class="ob-note" data-i18n="signin.spamNote">📧 The link is emailed from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
+    <button type="button" class="ob-textbtn" id="linkGoogleBackBtn" data-i18n="common.back">← Back</button>
   </div>
 
   <div class="ob-step hidden" id="stepConfirmEmail">
-    <h2>Confirm your email</h2>
-    <p class="ob-sub">You opened your sign-in link in a different browser or app than the one you asked for it in — that's normal on a phone. Type the email address the link was sent to, and we'll finish signing you in.</p>
+    <h2 data-i18n="signin.confirmH">Confirm your email</h2>
+    <p class="ob-sub" data-i18n="signin.confirmSub">You opened your sign-in link in a different browser or app than the one you asked for it in — that's normal on a phone. Type the email address the link was sent to, and we'll finish signing you in.</p>
     <div class="ob-field">
-      <label for="confirmEmailInput">Email</label>
+      <label for="confirmEmailInput" data-i18n="signin.email">Email</label>
       <input type="email" id="confirmEmailInput" placeholder="you@example.com" autocomplete="email">
     </div>
     <p class="field-error" id="confirmEmailError"></p>
-    <button type="button" class="primary ob-wide" id="confirmEmailBtn">Continue</button>
-    <button type="button" class="ob-textbtn" id="confirmEmailCancelBtn">← Cancel</button>
+    <button type="button" class="primary ob-wide" id="confirmEmailBtn" data-i18n="signin.continue">Continue</button>
+    <button type="button" class="ob-textbtn" id="confirmEmailCancelBtn" data-i18n="common.backCancel">← Cancel</button>
   </div>
 
   <div class="ob-step hidden" id="stepLinkProblem">
-    <h2 id="linkProblemTitle">That sign-in link didn't work</h2>
+    <h2 id="linkProblemTitle" data-i18n="signin.problemH">That sign-in link didn't work</h2>
     <p class="ob-sub" id="linkProblemMsg"></p>
-    <button type="button" class="primary ob-wide" id="linkProblemResendBtn">📧 Send a fresh link</button>
-    <p class="ob-note">The fresh link goes to <b id="linkProblemEmail"></b>. Open it in this browser if you can — it finishes here, with no extra step.</p>
+    <button type="button" class="primary ob-wide" id="linkProblemResendBtn" data-i18n="signin.sendFresh">📧 Send a fresh link</button>
+    <p class="ob-note"><span data-i18n="signin.freshPre">The fresh link goes to </span><b id="linkProblemEmail"></b><span data-i18n="signin.freshPost">. Open it in this browser if you can — it finishes here, with no extra step.</span></p>
     <p class="ob-note" id="linkProblemCodeWrap"><small id="linkProblemCode"></small></p>
-    <button type="button" class="ob-textbtn" id="linkProblemEmailBtn">Use a different email</button>
+    <button type="button" class="ob-textbtn" id="linkProblemEmailBtn" data-i18n="signin.diffEmail">Use a different email</button>
   </div>
 
   <div id="profileFlow" class="hidden">
     <div class="ob-dots" id="pfDots"><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot"></span></div>
 
     <div class="ob-step hidden" id="stepName">
-      <h2>Choose your name</h2>
-      <p class="ob-sub">This is the name other players will see in matches, leaderboards and friends lists.</p>
+      <h2 data-i18n="signin.chooseName">Choose your name</h2>
+      <p class="ob-sub" data-i18n="signin.nameSub">This is the name other players will see in matches, leaderboards and friends lists.</p>
       <div class="ob-field">
-        <label for="pfNameInput">Your name</label>
-        <input type="text" id="pfNameInput" maxlength="20" placeholder="e.g. PaulInzon" autocomplete="off">
+        <label for="pfNameInput" data-i18n="signin.yourName">Your name</label>
+        <input type="text" id="pfNameInput" maxlength="20" placeholder="e.g. PaulInzon" data-i18n-ph="signin.namePh" autocomplete="off">
       </div>
       <ul class="ob-checks">
-        <li id="pfCheckLen">2–20 characters</li>
-        <li id="pfCheckChars">Letters, numbers, spaces, _ and - only</li>
-        <li id="pfCheckClean">Friendly — nothing rude</li>
-        <li id="pfCheckUnique">Not taken by another player</li>
+        <li id="pfCheckLen" data-i18n="signin.checkLen">2–20 characters</li>
+        <li id="pfCheckChars" data-i18n="signin.checkChars">Letters, numbers, spaces, _ and - only</li>
+        <li id="pfCheckClean" data-i18n="signin.checkClean">Friendly — nothing rude</li>
+        <li id="pfCheckUnique" data-i18n="signin.checkUnique">Not taken by another player</li>
       </ul>
       <p class="field-error" id="pfNameError"></p>
       <div class="preview-wrap">
-        <div class="preview-label">This is how friends will see you</div>
+        <div class="preview-label" data-i18n="signin.seeYou">This is how friends will see you</div>
         <div class="pf-preview"></div>
       </div>
-      <button type="button" class="primary ob-wide" id="pfNameNextBtn">Continue</button>
+      <button type="button" class="primary ob-wide" id="pfNameNextBtn" data-i18n="signin.continue">Continue</button>
     </div>
 
     <div class="ob-step hidden" id="stepAvatar">
-      <h2>Choose your character</h2>
-      <p class="ob-sub">Spin the carousel — tap a character, use the arrows, or swipe. Your character appears next to your name everywhere you play.</p>
+      <h2 data-i18n="signin.chooseChar">Choose your character</h2>
+      <p class="ob-sub" data-i18n="signin.charSub">Spin the carousel — tap a character, use the arrows, or swipe. Your character appears next to your name everywhere you play.</p>
       <div id="pfCarousel"></div>
       <p class="field-error" id="pfAvatarError"></p>
       <div class="preview-wrap">
-        <div class="preview-label">This is how friends will see you</div>
+        <div class="preview-label" data-i18n="signin.seeYou">This is how friends will see you</div>
         <div class="pf-preview"></div>
       </div>
-      <button type="button" class="primary ob-wide" id="pfAvatarNextBtn">Continue</button>
-      <button type="button" class="ob-textbtn" id="pfAvatarBackBtn">← Back</button>
+      <button type="button" class="primary ob-wide" id="pfAvatarNextBtn" data-i18n="signin.continue">Continue</button>
+      <button type="button" class="ob-textbtn" id="pfAvatarBackBtn" data-i18n="common.back">← Back</button>
     </div>
 
     <div class="ob-step hidden" id="stepDesc">
-      <h2>Add a description</h2>
-      <p class="ob-sub">One short line under your name, so friends know it's you. You can skip this and add it later.</p>
+      <h2 data-i18n="signin.addDesc">Add a description</h2>
+      <p class="ob-sub" data-i18n="signin.descSub">One short line under your name, so friends know it's you. You can skip this and add it later.</p>
       <div class="ob-field">
-        <label for="pfDescInput">Description</label>
-        <textarea id="pfDescInput" class="small-area" placeholder="e.g. Learning Revelation one verse at a time 📖"></textarea>
+        <label for="pfDescInput" data-i18n="signin.descLabel">Description</label>
+        <textarea id="pfDescInput" class="small-area" placeholder="e.g. Learning Revelation one verse at a time 📖" data-i18n-ph="signin.descPh"></textarea>
         <div class="counter" id="pfDescCount">0 / 100</div>
       </div>
       <p class="field-error" id="pfDescError"></p>
       <div class="preview-wrap">
-        <div class="preview-label">This is how friends will see you</div>
+        <div class="preview-label" data-i18n="signin.seeYou">This is how friends will see you</div>
         <div class="pf-preview"></div>
       </div>
-      <button type="button" class="primary ob-wide" id="pfDescNextBtn">Continue</button>
-      <button type="button" class="ob-textbtn" id="pfDescSkipBtn">Skip for now</button>
-      <button type="button" class="ob-textbtn" id="pfDescBackBtn">← Back</button>
+      <button type="button" class="primary ob-wide" id="pfDescNextBtn" data-i18n="signin.continue">Continue</button>
+      <button type="button" class="ob-textbtn" id="pfDescSkipBtn" data-i18n="signin.skip">Skip for now</button>
+      <button type="button" class="ob-textbtn" id="pfDescBackBtn" data-i18n="common.back">← Back</button>
     </div>
   </div>
 
   <div class="ob-step hidden" id="stepDone">
     <div class="ob-done-avatar" id="doneAvatar"></div>
-    <h2 id="doneTitle">You're all set!</h2>
-    <p class="ob-sub" id="doneSub">Your stats, personal trackers and friends will now be saved every time you play.</p>
-    <p class="ob-done-code" id="doneCodeWrap">Your friend code: <span class="friend-code" id="doneCode">------</span></p>
-    <p class="ob-note" id="doneCodeNote">Share your friend code so friends can add you.</p>
-    <p class="ob-note hidden" id="doneGuestNote">You're playing as a guest — this profile lives on this device only. Sign in any time to save it forever.</p>
-    <button type="button" class="primary ob-wide" id="doneHomeBtn">🏠 Go to your homepage</button>
+    <h2 id="doneTitle" data-i18n="signin.allSet">You're all set!</h2>
+    <p class="ob-sub" id="doneSub" data-i18n="signin.doneSubAcct">Your stats, personal trackers and friends will now be saved every time you play.</p>
+    <p class="ob-done-code" id="doneCodeWrap"><span data-i18n="signin.friendCodeLine">Your friend code: </span><span class="friend-code" id="doneCode">------</span></p>
+    <p class="ob-note" id="doneCodeNote" data-i18n="signin.doneCodeNote">Share your friend code so friends can add you.</p>
+    <p class="ob-note hidden" id="doneGuestNote" data-i18n="signin.doneGuestNote">You're playing as a guest — this profile lives on this device only. Sign in any time to save it forever.</p>
+    <button type="button" class="primary ob-wide" id="doneHomeBtn" data-i18n="signin.goHome">🏠 Go to your homepage</button>
   </div>
 
   <p class="note" id="flowStatus" style="text-align:center;"></p>
@@ -415,14 +436,14 @@ function showSent(email, waiting){
   $("sentEmail").textContent = email;
   $("sentWaitBlock").classList.toggle("hidden", !waiting);
   $("sentPlainNote").classList.toggle("hidden", waiting);
-  if (waiting) $("waitStatus").textContent = "Waiting for you to open the link…";
+  if (waiting) $("waitStatus").textContent = RRG.t("signin.waiting");
   showStep("sent");
 }
 async function sendLink(){
   const email = $("emailInput").value.trim();
   const errorEl = $("emailError");
   if (!RRG.validEmail(email)){
-    errorEl.textContent = "Please enter your email address.";
+    errorEl.textContent = RRG.t("signin.enterEmail");
     $("emailInput").focus();
     return;
   }
@@ -445,10 +466,10 @@ async function sendLink(){
       startHandoffWait();
     }
   } catch(e){
-    errorEl.textContent = "The sign-in email couldn't be sent just then. Please check the address and try again.";
+    errorEl.textContent = RRG.t("signin.sendFailed");
     // A failed RESEND happens on the (hidden-field) sent step: say
     // it where the player is looking, in the waiting line.
-    if (flow.step === "sent") $("waitStatus").textContent = "The fresh link couldn't be sent just then — please check your connection and try again.";
+    if (flow.step === "sent") $("waitStatus").textContent = RRG.t("signin.freshFailed");
   } finally {
     $("sendLinkBtn").disabled = false;
   }
@@ -461,7 +482,7 @@ async function sendLinkPlain(){
   const email = $("emailInput").value.trim();
   const errorEl = $("emailError");
   if (!RRG.validEmail(email)){
-    errorEl.textContent = "Please enter your email address.";
+    errorEl.textContent = RRG.t("signin.enterEmail");
     $("emailInput").focus();
     return;
   }
@@ -470,11 +491,11 @@ async function sendLinkPlain(){
     await RRG.sendLink(email);
     showSent(email, false);
   } catch(e){
-    errorEl.textContent = "The sign-in email couldn't be sent just then. Please check the address and try again.";
+    errorEl.textContent = RRG.t("signin.sendFailed");
     // The account-exists panel's error field lives on the (hidden)
     // email step, so mirror the failure to the status line where
     // the player can see it.
-    setStatus("The sign-in email couldn't be sent just then. Please check the address and try again.");
+    setStatus(RRG.t("signin.sendFailed"));
   }
 }
 async function finishProfile(){
@@ -501,14 +522,14 @@ async function finishProfile(){
     if (guestTaken === true){
       flow.suppressRoute = false;
       showStep("name");
-      $("pfNameError").textContent = "That username is taken — please choose another.";
+      $("pfNameError").textContent = RRG.t("val.taken");
       shake();
       return;
     }
     guestSet({ name: data.username, avatarId: data.avatarId, description: data.description });
     $("doneAvatar").innerHTML = avatarHTML(data);
-    $("doneTitle").textContent = "You're all set, " + data.username + "!";
-    $("doneSub").textContent = "Your character and name are ready — jump in and play.";
+    $("doneTitle").textContent = RRG.t("signin.allSetName", { name: data.username });
+    $("doneSub").textContent = RRG.t("signin.doneSubGuest");
     $("doneCodeWrap").classList.add("hidden");
     $("doneCodeNote").classList.add("hidden");
     $("doneGuestNote").classList.remove("hidden");
@@ -522,14 +543,14 @@ async function finishProfile(){
       showStep("name");
       $("pfNameError").textContent = RRG.saveError;
     } else {
-      setStatus("Your profile couldn't be saved just then. Please check your connection and try again.");
+      setStatus(RRG.t("signin.profileSaveFailed"));
     }
     shake();
     return;
   }
   $("doneAvatar").innerHTML = avatarHTML(RRG.profile || data);
-  $("doneTitle").textContent = "You're all set, " + data.username + "!";
-  $("doneSub").textContent = "Your stats, personal trackers and friends will now be saved every time you play.";
+  $("doneTitle").textContent = RRG.t("signin.allSetName", { name: data.username });
+  $("doneSub").textContent = RRG.t("signin.doneSubAcct");
   $("doneCode").textContent = (RRG.profile && RRG.profile.friendCode) || "------";
   $("doneCodeWrap").classList.remove("hidden");
   $("doneCodeNote").classList.remove("hidden");
@@ -590,7 +611,7 @@ $("waitCancelBtn").addEventListener("click", function(){
 $("confirmEmailBtn").addEventListener("click", function(){
   const email = $("confirmEmailInput").value.trim();
   if (!RRG.validEmail(email)){
-    $("confirmEmailError").textContent = "Please enter the email address the link was sent to.";
+    $("confirmEmailError").textContent = RRG.t("signin.enterEmailSentTo");
     $("confirmEmailInput").focus();
     return;
   }
@@ -618,7 +639,7 @@ $("linkProblemResendBtn").addEventListener("click", async function(){
     $("sentEmail").textContent = flow.linkEmail;
     showStep("sent");
   } catch(e){
-    $("linkProblemMsg").textContent = "The fresh link couldn't be sent just then — please check your connection and try again.";
+    $("linkProblemMsg").textContent = RRG.t("signin.freshFailed");
   } finally {
     btn.disabled = false;
   }
@@ -635,7 +656,7 @@ $("pfNameNextBtn").addEventListener("click", function(){
     return;
   }
   if (flow.nameTaken){
-    $("pfNameError").textContent = "That username is taken — please choose another.";
+    $("pfNameError").textContent = RRG.t("val.taken");
     shake();
     $("pfNameInput").focus();
     return;
@@ -654,6 +675,8 @@ $("pfDescSkipBtn").addEventListener("click", function(){ $("pfDescInput").value 
 $("pfDescNextBtn").addEventListener("click", finishProfile);
 $("doneHomeBtn").addEventListener("click", function(){ RRG.finishAdd(); rrgGo("home.html"); });
 renderShell();
+RRG.applyI18n(document);
+document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); });
 initAnalytics();
 RRG.init();
 RRG.onChange(function(){ renderShell(); route(); });
@@ -666,7 +689,7 @@ RRG.resolveGoogleRedirect().then(function(result){
     const stash = RRG.pendingGoogleLink();
     showLinkGooglePanel(stash ? stash.email : "");
   } else if (result === "error"){
-    setStatus("Google sign-in didn't finish — please try again, or use an email link.");
+    setStatus(RRG.t("signin.googleDidntFinish"));
     if (flow.step === "loading") showStep("choice");
     refreshChoice();
   }
@@ -682,7 +705,7 @@ function showLinkProblem(err){
   $("linkProblemTitle").textContent = info.title;
   $("linkProblemMsg").textContent = info.message;
   $("linkProblemEmail").textContent = flow.linkEmail || "";
-  $("linkProblemCode").textContent = info.code ? "Error code: " + info.code : "";
+  $("linkProblemCode").textContent = info.code ? RRG.t("signin.errorCode", { code: info.code }) : "";
   $("linkProblemCodeWrap").classList.toggle("hidden", !info.code);
   setStatus("");
   showStep("linkProblem");
@@ -694,7 +717,7 @@ function attemptEmailLink(confirmedEmail){
   // moment the link signs in, and without the hold the page would
   // route away before the linking — and its outcome note — landed.
   flow.suppressRoute = true;
-  setStatus("Completing your sign-in…");
+  setStatus(RRG.t("signin.completing"));
   RRG.completeEmailLink(confirmedEmail).then(async function(result){
     if (result && result.status === "needs-email"){
       // The link was opened in a different browser (the normal
@@ -716,8 +739,8 @@ function attemptEmailLink(confirmedEmail){
       // skipped — the stash belongs to slot 0's linking story and
       // is left untouched for its next ordinary sign-in.
       const linkResult = ADD_MODE ? "none" : await RRG.consumePendingGoogleLink();
-      if (linkResult === "linked") note = "✓ Google is now connected to your account — from here on, either way in works.";
-      else if (linkResult === "failed") note = "You're signed in ✓ — Google couldn't be connected this time, but nothing is lost: you can try connecting it again from this page whenever you like.";
+      if (linkResult === "linked") note = RRG.t("signin.googleLinked");
+      else if (linkResult === "failed") note = RRG.t("signin.googleLinkFailed");
     } catch(e){}
     flow.suppressRoute = false;
     if (note){
@@ -768,7 +791,7 @@ async function pollHandoff(){
     // stranded on a dead wait.
     stopHandoffWait(false);
     flow.handoff = null;
-    $("waitStatus").textContent = "Still waiting — the link doesn't seem to have been opened yet. If you did open it and saw “Verified!”, give this screen a moment. Otherwise, check your email and open the link, or send a fresh one.";
+    $("waitStatus").textContent = RRG.t("signin.stillWaiting");
     return;
   }
   let rec = null;
@@ -796,13 +819,13 @@ function claimHandoff(email, link){
   // consume, its outcome note, then route) — a claimed hand-off is
   // an ordinary sign-in from this point on.
   flow.suppressRoute = true;
-  setStatus("Completing your sign-in…");
+  setStatus(RRG.t("signin.completing"));
   RRG.completeHandoffLink(email, link).then(async function(){
     let note = "";
     try {
       const linkResult = ADD_MODE ? "none" : await RRG.consumePendingGoogleLink();
-      if (linkResult === "linked") note = "✓ Google is now connected to your account — from here on, either way in works.";
-      else if (linkResult === "failed") note = "You're signed in ✓ — Google couldn't be connected this time, but nothing is lost: you can try connecting it again from this page whenever you like.";
+      if (linkResult === "linked") note = RRG.t("signin.googleLinked");
+      else if (linkResult === "failed") note = RRG.t("signin.googleLinkFailed");
     } catch(e){}
     flow.suppressRoute = false;
     if (note){
@@ -825,7 +848,7 @@ function claimHandoff(email, link){
 // never stranded.
 function attemptHandoffVerify(handoffId){
   flow.suppressRoute = true;
-  setStatus("Verifying your link…");
+  setStatus(RRG.t("signin.verifying"));
   RRG.handoffVerify(handoffId).then(function(){
     setStatus("");
     showStep("verified");

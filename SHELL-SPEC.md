@@ -454,6 +454,47 @@ next time?"):
   page background #0D141B; surfaces #131D27; fields #1B2A3A; rules #263646;
   ink #EAF1F8 (adopted from Origin's existing dark theme).
 
+## Language contract (v2.21.0)
+
+- localStorage key **`tp_lang`**, values `"en" | "ko"` (unset = English;
+  a Korean device — `navigator.language` starting with `ko` — preselects
+  Korean for display only; the preselect is **never stored** until the
+  player picks a language). Same origin ⇒ the same key serves the hub
+  and Origin.
+- Signed-in sync: Firebase **`users/<uid>/prefs/lang`** (same values). On
+  sign-in the stored account value wins and is written to localStorage;
+  changing the setting writes both. No database-rules change was needed:
+  `users/<uid>` is already owner-write.
+- Applied as `lang="ko"` on `<html>` (English = `lang="en"`), decided
+  **before first paint** by a byte-identical pre-paint snippet in every
+  page's `<head>` (the snippet also exposes its resolution as
+  `window.__tpLang`); the live engine is `app-common.js`
+  (`langPref` / `rrgT` / `RRG.t` / `RRG.setLang`). Origin mirrors the
+  engine in its own idiom (`tpT` + `TP_STRINGS`, a byte-identical subset
+  of the hub's `RRG_STRINGS`; its account write goes through the shell
+  hook `window.tpLangPersistAccount`).
+- Controls: Settings page → Appearance panel; profile panel → Language
+  section beside Theme. Both are the same segmented English / 한국어
+  control (`langSegHTML()` / `.theme-seg` styles; the language names are
+  never themselves translated). Origin's mirrored panel carries the
+  same section.
+- Every user-visible UI string lives in the ONE table `RRG_STRINGS`
+  (en + ko per key) and renders through the single lookup; dynamic
+  strings interpolate `{placeholder}` values. User-generated content
+  (names, descriptions, chat, DMs) is never translated. Bible texts
+  already ship Korean and are untouched.
+- Fonts: Lexend has no Hangul — the stack is Lexend → "Noto Sans KR" →
+  system sans on every page, and `html[lang="ko"] body` sets
+  `word-break: keep-all` so Korean wraps by word. Dates, times and
+  numbers format through `Intl` in the active locale (`RRG.fmtDate` /
+  `RRG.fmtTime` / `RRG.fmtNum`; en-AU | ko-KR).
+- The rendered-geometry gate carries a **Korean pass**: every page is
+  also measured with `tp_lang=ko` at 1920×959 (the shell must agree
+  across pages in Korean exactly as in English) and at 390×844 in both
+  languages, with an overflow scan (any text-bearing element whose
+  scrollWidth exceeds its clientWidth is flagged for the build report;
+  a document-level sideways scroll fails the gate).
+
 ## Preloading (v2.5.4)
 
 Paul: "any way to make things preload so there's no need to change
@@ -513,6 +554,7 @@ viewport for every page in one comparison):
 | Sidebar panel (`.sidebar`, open) | **x 13, y 62, width 278** (border-box; 280 declared − borders) (y reconciled 17 Dec 2026 to check-rendered-geometry measurements — the CSS declares `top: 62px`; was: screenshot-derived v2.5.10 value 65) |
 | Profile chip (`.tb-chip`) | **147×38**, same x on all five pages |
 | Sidebar item (`.sb-item`) | **43 high** (computed 42.78px — fractional; integer readings of 42 or 43 are both the same height) |
+| Profile panel (`.profile-panel`, open) | **height 651.56** on home / settings / messages / Origin (content-sized; the panel carries the Language section since v2.21.0 — was 550.73 before it; in Korean it reads 634.73, Origin 632.73, because the Korean guest line wraps shorter — cross-page agreement is what is gated, in both languages) |
 | Top-bar gap | **9** (reconciled 17 Dec 2026 to check-rendered-geometry measurements; was: screenshot-derived v2.5.10 value 13) |
 
 Verify after ANY shell change, on the live pages: open the popup on
