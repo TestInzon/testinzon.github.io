@@ -48,7 +48,10 @@ Implementations of this spec:
 ## Markup order (bar contents, left → right)
 
 1. `span.tb-pill-left` — the floating left pill (v2.5.0), containing:
-   - `button.tb-menu#sbToggleBtn` — "☰", `aria-label="Show or hide the sidebar"`.
+   - `button.tb-menu#sbToggleBtn` — "☰", `aria-label="Show or hide the sidebar"`
+     (the label gains a waiting suffix while anything waits — see the
+     Door badge below), carrying as its last child
+     `span.tb-badge#sbDoorBadge` (v2.18.3, the door badge).
    - `a.tb-mark` → hub home — `img.tb-logo` (`assets/logo-icon.png`, alt "")
      + `span.tb-word` = `13 Pages <b>Project</b>`.
 2. `span.tb-session-slot#tbSessionSlot` — the Return to Session pill slot;
@@ -100,6 +103,39 @@ actionable), and there is NO visibility setting in v1 — this badge
 is always on. Both copies change together, like every shell
 element.
 
+**Door badge (v2.18.3 — the owner, 19 Dec 2026: a waiting count must
+show on the persistent UI, "not just when unfolding the hamburger
+menu", and for friend requests too, "not just message"):** the
+menu button itself carries `span.tb-badge#sbDoorBadge` — the
+`.sb-badge` pill's values verbatim, re-anchored: the button is
+`position:relative` and the badge is absolutely positioned
+straddling its **top-left** corner (`top:-6px; left:-6px` — the
+top-right corner belongs to the mark beside the button inside the
+pill). It shows the **combined** count — unread DMs + incoming
+friend requests — as ONE number: a mirror of the two in-menu
+badges' sum, computed from the same state by the same render paths
+(the hub's `rrgDoorBadgeCount`/`rrgRenderDoorBadge`, re-rendered
+from inside `rrgRenderDmBadge` and `rrgRenderFriendBadge`; Origin's
+`doorBadgeCount`/`renderDoorBadge` mirror them from `renderDmBadge`
+and `renderFriendBadge`). Never a second counter, no new reads, no
+polling. Same display rules: hidden at zero, capped "99+", fixed
+size, and — being absolutely positioned with `pointer-events:none`
+— it never changes the button's, the pill's or any other box, in
+any state (the rendered-geometry reference values are unchanged).
+Guests never see it (no account ⇒ the count is always zero). The
+**`showMsgBadge`** pref governs the Messages component here too:
+off ⇒ unread DMs contribute 0 to the door count (a player who
+turned message badges off wants no message count anywhere), while
+friend requests — which have no pref — always count; the sidebar
+Messages badge's own behaviour is untouched. The badge span is
+`aria-hidden` (it duplicates the menu items' badges); the count
+reaches assistive tech through the button's `aria-label`, which
+becomes `"Show or hide the sidebar — N waiting"` while the
+combined count N is non-zero and the plain label at zero. Both
+copies (hub shell + Origin mirror) change together, like every
+shell element; Impostor carries the hub shell via `renderShell()`
+and gets the badge with it.
+
 ## Exact CSS values — shared property set
 
 Resolved values (variables resolved; light / dark). Dark is
@@ -126,6 +162,12 @@ Resolved values (variables resolved; light / dark). Dark is
 | `.tb-menu` | width / height / border-radius | 40px / 40px / 50% | same |
 | `.tb-menu` | font-size | 1.05rem | same |
 | `.tb-menu` | background / border (v2.5.7, audit D1) | #FFFFFF / 1px solid #C9D6E4 | #1B2A3A / 1px solid #354B63 |
+| `.tb-menu` | position (v2.18.3 — the door badge's anchor) | relative | same |
+| `.tb-badge` | position / top / left | absolute / -6px / -6px | same |
+| `.tb-badge` | min-width / height / padding | 22px / 22px / 0 6px | same |
+| `.tb-badge` | background / color / font-size / font-weight / radius | #D92D20 / #FFFFFF / .76rem / 700 / 999px | #F97066 / #FFFFFF / same |
+| `.tb-badge` | display / align-items / justify-content / line-height / pointer-events | inline-flex / center / center / 1 / none | same |
+| `.tb-badge[hidden]` | display | none | none |
 | `.tb-mark` | display / align-items / gap | flex / center / 9px | same |
 | `.tb-mark` | padding / border-radius / font-size | 4px 10px 4px 12px / 999px / 1.02rem | same |
 | `.tb-mark` | color | #101418 | #EAF1F8 |
@@ -337,6 +379,11 @@ next time?"):
   `aria-expanded` INITIALISED to the true state at render — the
   drawer's open class at ≤899px, the remembered sidebar state on
   desktop — then kept in sync on every toggle/close path (D3).
+  Since **v2.18.3** the label gains the suffix ` — N waiting`
+  while the door badge's combined count N is non-zero, and returns
+  to the plain string at zero (see Door badge above) — the badge
+  span itself is `aria-hidden`, so the label is the count's one
+  accessible voice.
 - **Sidebar persistence:** `localStorage rrgSidebar`, values
   `"expanded" | "hidden"` (a legacy `"mini"` loads as shown and is
   re-persisted), applied pre-paint by the identical snippet in

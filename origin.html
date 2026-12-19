@@ -1253,7 +1253,7 @@ sup.vnum:empty { display: none; }
   border: 1px solid var(--rule); backdrop-filter: blur(6px);
   box-shadow: var(--pill-shadow); pointer-events: auto; }
 .tb-menu { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 1.05rem;
-  display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: center; justify-content: center; position: relative;
   font-family: inherit; font-weight: 600; letter-spacing: .01em; cursor: pointer;
   background: #fff; color: var(--ink); border: 1px solid #C9D6E4;
   /* v2.8.16 (pill forensic alignment): the hub's button carries the
@@ -1498,6 +1498,18 @@ html.sb-resyncing .sidebar { transition: none !important; }
   display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
 [data-theme="dark"] .sb-badge { background: #F97066; }
 .sb-badge[hidden] { display: none; }
+/* v2.18.3 (shell — the hub's door badge, mirrored verbatim): the
+   same pill riding the menu button's top-left corner, showing the
+   combined waiting count (unread messages + incoming friend
+   requests) on the persistent bar. The hub's .tb-badge values,
+   with this page's literal badge colours as on .sb-badge above.
+   Absolute + pointer-events none: it never moves the button or
+   the pill, and [hidden] hides it at zero. */
+.tb-badge { position: absolute; top: -6px; left: -6px; min-width: 22px; height: 22px; padding: 0 6px;
+  border-radius: 999px; background: #D92D20; color: #fff; font-size: .76rem; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1; pointer-events: none; }
+[data-theme="dark"] .tb-badge { background: #F97066; }
+.tb-badge[hidden] { display: none; }
 /* v2.8.20: the .sb-backdrop rules that stood here are DELETED
    with the element itself — opening the drawer no longer
    darkens the screen at any width (the owner, 17 Dec 2026). The
@@ -1704,7 +1716,7 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px r
 
 <header class="topbar">
   <span class="tb-pill-left">
-  <button type="button" class="tb-menu" id="sbToggleBtn" aria-label="Show or hide the sidebar" aria-expanded="false" aria-controls="projSidebar">☰</button>
+  <button type="button" class="tb-menu" id="sbToggleBtn" aria-label="Show or hide the sidebar" aria-expanded="false" aria-controls="projSidebar">☰<span class="tb-badge" id="sbDoorBadge" aria-hidden="true" hidden>0</span></button>
   <a class="tb-mark" href="home.html"><img class="tb-logo" src="assets/logo-icon.png" alt=""><span class="tb-word">13 Pages <b>Project</b></span></a>
   </span>
   <span class="tb-session-slot" id="projSession"></span>
@@ -4489,6 +4501,7 @@ init();
     if (!badge) return;
     badge.textContent = dmTotal > 99 ? "99+" : String(dmTotal);
     badge.hidden = !(msgBadgeOn() && dmTotal > 0);
+    renderDoorBadge();
   }
   function dmRecount(){
     var t = 0;
@@ -4571,6 +4584,34 @@ init();
     if (!badge) return;
     badge.textContent = friendReqTotal > 99 ? "99+" : String(friendReqTotal);
     badge.hidden = friendReqTotal <= 0;
+    renderDoorBadge();
+  }
+  /* ── Door badge (v2.18.3 — the hub's rrgDoorBadgeCount /
+     rrgRenderDoorBadge, mirrored) ──
+     span.tb-badge#sbDoorBadge rides the menu button: the COMBINED
+     waiting count (unread messages + incoming friend requests),
+     summed from the same two counters that drive the drawer
+     badges above (dmTotal, friendReqTotal) and re-rendered from
+     inside their renderers, so it can never drift from them. The
+     Messages component obeys the shared showMsgBadge pref via
+     msgBadgeOn(), exactly as the drawer badge does; requests
+     always count. No account (uid null — a guest) is always
+     zero. The badge is aria-hidden; the count reaches assistive
+     tech through the button's aria-label, which gains
+     " — N waiting" while the count is non-zero. */
+  function doorBadgeCount(){
+    if (!uid) return 0;
+    return (msgBadgeOn() ? dmTotal : 0) + friendReqTotal;
+  }
+  function renderDoorBadge(){
+    var total = doorBadgeCount();
+    var badge = document.getElementById("sbDoorBadge");
+    if (badge) {
+      badge.textContent = total > 99 ? "99+" : String(total);
+      badge.hidden = total <= 0;
+    }
+    var btn = document.getElementById("sbToggleBtn");
+    if (btn) btn.setAttribute("aria-label", "Show or hide the sidebar" + (total > 0 ? " — " + total + " waiting" : ""));
   }
   function friendReqAttach(){
     if (!uid || !window.firebase) return;
