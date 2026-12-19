@@ -470,7 +470,8 @@ let mpState = {
   playingRound: null, lobbyRound: null, appliedPassageKey: "",
   roundStartedAt: 0, finishRequestedRound: null, leaving: false,
   lobbyTimer: null, bots: {}, discRefs: [],
-  startTimers: [], startFlipFor: null, studiedRound: null, graceAutoRound: null
+  startTimers: [], startFlipFor: null, studiedRound: null, graceAutoRound: null,
+  seatToken: ""
 };
 function isFirebaseConfigured(cfg){
   if (!cfg) return false;
@@ -1043,6 +1044,8 @@ function mpResetLocal(message){
   mpClearSweepTimer();
   botStopAll();
   mpState.bots = {};
+  mpState.seatToken = "";
+  mpSeatTokenClear();
   rrgSessionClear();
   mpSetPassageLocked(false);
   chatDetach();
@@ -1078,8 +1081,11 @@ function mpAttachRoom(ref, code, isHost, name){
   mpState.playerName = name; mpState.active = true; mpState.leaving = false;
   mpState.lobbyRound = null; mpState.playingRound = null;
   // Item 4: record the live session so every other page's top bar can
-  // offer "↩ Return to Session". Cleared in mpResetLocal.
-  rrgSessionSet({ code: code, playerId: mpState.playerId, name: name, isHost: !!isHost, ts: Date.now() });
+  // offer "↩ Return to Session". Cleared in mpResetLocal. v2.16.0: the
+  // record also carries this tab's seat token (see the seat-token
+  // block at mpRestoreSession) — the copy in the shared record is only
+  // ever matched against the per-tab copy, never trusted on its own.
+  rrgSessionSet({ code: code, playerId: mpState.playerId, name: name, isHost: !!isHost, ts: Date.now(), seat: mpState.seatToken || "" });
   mpSetPassageLocked(true);
   acctRefreshInvite();
   $("multiplayerPanel").classList.add("hidden");
@@ -1126,6 +1132,7 @@ async function mpCreateRoom(){
     try {
       const result = await ref.transaction(function(current){ return current === null ? room : undefined; });
       if (result && result.committed){
+        mpState.seatToken = mpSeatTokenMint(code, playerId);
         mpAttachRoom(ref, code, true, name);
         attached = true;
       }
@@ -1188,6 +1195,7 @@ async function mpJoinRoom(){
       mpSetStatus(MP_LOBBY_TIMEOUT_MESSAGE);
       return;
     }
+    mpState.seatToken = mpSeatTokenMint(code, playerId);
     mpState.playerId = playerId;
     mpAttachRoom(ref, code, false, name);
   } catch(e){
@@ -2123,6 +2131,45 @@ function acctRefreshInvite(){
   if (friendsBtn) friendsBtn.classList.toggle("hidden", !(RRG.user && mpState.active));
   if (!mpState.active) $("inviteFriendsPanel").classList.add("hidden");
 }
+// ── Seat token (v2.16.0 — Paul approved the fix, 19 Dec 2026) ──
+// The stored session record lives in localStorage, which every tab
+// and window of this browser shares. The two-window lobby test
+// (19 Dec 2026) showed what that means: a second window restored
+// the host's room view from the shared record and operated the
+// host's seat — its Leave click closed the host's room. A seat now
+// carries a random token minted by the tab that created the seat:
+// one copy rides in the stored session record, the other lives in
+// sessionStorage, which is per-tab (it survives THIS tab's refresh
+// and same-tab navigation, and is never visible to another tab or
+// window). Reattaching as an EXISTING seat requires the two copies
+// to match. A missing or mismatched token means this tab never
+// owned the seat: restore refuses, clears the stored session, and
+// lands on the multiplayer form with the room code in the note so
+// the player can join fresh. The room and the seat in the database
+// are never touched by a refusal — v2.13.3's grace sweep clears an
+// abandoned seat in its own time. Sessions stored before v2.16.0
+// carry no token and are refused the same way, once.
+const MP_SEAT_TOKEN_KEY = "rrgSeatToken";
+function mpSeatTokenRead(){
+  try {
+    const raw = window.sessionStorage.getItem(MP_SEAT_TOKEN_KEY);
+    const t = raw ? JSON.parse(raw) : null;
+    return t && t.token ? t : null;
+  } catch(e){ return null; }
+}
+function mpSeatTokenMint(code, playerId){
+  const token = mpMakeId("seat");
+  try { window.sessionStorage.setItem(MP_SEAT_TOKEN_KEY, JSON.stringify({ code: code, playerId: playerId, token: token })); } catch(e){}
+  return token;
+}
+function mpSeatTokenClear(){
+  try { window.sessionStorage.removeItem(MP_SEAT_TOKEN_KEY); } catch(e){}
+}
+function mpSeatTokenMatches(session){
+  if (!session || !session.seat) return false;
+  const t = mpSeatTokenRead();
+  return !!t && t.code === session.code && t.playerId === session.playerId && t.token === session.seat;
+}
 // ── Return to Session restore (v2.2.0, item 4) ──
 // Landing on the game page with a live session flag puts the player
 // back in their room: reattached as the same player when their seat
@@ -2150,7 +2197,20 @@ async function mpRestoreSession(){
   const room = snap.val();
   const players = room.players || {};
   if (s.playerId && players[s.playerId]){
+    // v2.16.0: reattaching as an existing seat is gated on this
+    // tab's seat token (see the seat-token block above). Without a
+    // match, this tab never owned the seat — refuse, clear the
+    // stored session, and land on the form with the code handy.
+    // The room and the seat itself stay untouched in the database.
+    if (!mpSeatTokenMatches(s)){
+      const codeWas = s.code;
+      rrgSessionClear();
+      mpSeatTokenClear();
+      mpSetStatus("That session belongs to another tab — this tab can't pick it up. If the room is still open, join again with its code: " + codeWas);
+      return;
+    }
     mpState.playerId = s.playerId;
+    mpState.seatToken = s.seat;
     mpAttachRoom(mpState.db.ref("rooms/" + s.code), s.code, room.hostId === s.playerId, s.name || players[s.playerId].name || "Player");
     mpSetStatus("Welcome back — you're in room " + s.code + " again. 🎉");
     return;
@@ -2214,7 +2274,8 @@ async function sendInvites(){
 }
 function recordStats(grade, modePlayed, won){
   // Signed-in players record into their saved stats (which also feeds the
-  // verses-memorised counter at ≥90%). Guests get the session-only verse
+  // verses-memorised counter — 100% only since v2.16.0, Paul's ruling).
+  // Guests get the session-only verse
   // count instead. A multiplayer win is added separately once the final
   // standings are known (see acctMaybeRecordWin).
   const p = getPassage();
@@ -2920,7 +2981,7 @@ function buildVerseSelectors(){
 // single-chapter selection is the special case where both chapters
 // are equal and behaves exactly as before. Verses are concatenated
 // across the boundary from the same translation data; every token
-// carries its chapter AND verse, so grading, the ≥90% memorised keys
+// carries its chapter AND verse, so grading, the 100%-only memorised keys
 // ("chapter:verse") and the lobby label all handle the range.
 // ── Random draw (v2.8.0 — Paul, 18 Dec 2026, 2:38 AM AEDT) ──
 // The draw picks a consecutive run of 1–2 verses from inside

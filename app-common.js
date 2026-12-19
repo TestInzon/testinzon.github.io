@@ -285,7 +285,8 @@ function guestComplete(){
 }
 // Guest "verses memorised" is a session-only count (Paul addendum, 16 Dec
 // 2026): kept in sessionStorage, gone when the tab closes, and labelled as
-// session-only wherever it is shown. Same ≥90% rule as signed-in players.
+// session-only wherever it is shown. Same rule as signed-in players:
+// 100% only (Paul's ruling, 19 Dec 2026 — was ≥90% before v2.16.0).
 const GUEST_VERSES_KEY = "rrgGuestVerses";
 function guestVersesGet(){
   try {
@@ -298,7 +299,7 @@ function guestVerseAdd(verseKeys, pct){
   // verseKeys are "chapter:verse" strings (v2.2.0: a passage can span
   // chapters, so callers pass the full key of every verse, not one
   // chapter + verse numbers).
-  if (pct < 90 || !verseKeys || !verseKeys.length) return;
+  if (pct < 100 || !verseKeys || !verseKeys.length) return;
   const o = guestVersesGet();
   verseKeys.forEach(function(k){ o[k] = true; });
   try { ssSet(GUEST_VERSES_KEY, JSON.stringify(o)); } catch(e){}
@@ -307,7 +308,8 @@ function guestVersesCount(){ return Object.keys(guestVersesGet()).length; }
 
 // ── Counters (verses memorised · words revealed) ──
 // versesMemorised lives in the signed-in user's stats as an object keyed
-// "chapter:verse" (written by RRG.recordGame at ≥90%). wordsRevealed is a
+// "chapter:verse" (written by RRG.recordGame at 100% only — Paul's ruling,
+// 19 Dec 2026; ≥90% before v2.16.0). wordsRevealed is a
 // plain number in the same stats node, written by the 13 Pages site build
 // (blackout-mode words uncovered there) — this side only reads it.
 function versesMemorisedCount(stats){
@@ -2332,7 +2334,7 @@ RRG.recordGame = function(grade, modePlayed, passageInfo){
       stats.totalWordsCorrect = (stats.totalWordsCorrect || 0) + grade.correct;
       stats.totalWords = (stats.totalWords || 0) + grade.total;
       stats.lastPlayed = Date.now();
-      if (grade.pct >= 90 && verseKeys.length){
+      if (grade.pct >= 100 && verseKeys.length){
         stats.versesMemorised = stats.versesMemorised || {};
         verseKeys.forEach(function(k){ stats.versesMemorised[k] = true; });
       }
