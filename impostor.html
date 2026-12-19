@@ -207,10 +207,29 @@
     </div>
     <p class="note" id="impChatNote"></p>
   </div>
+  <!-- v2.23.0 (audit findings 3 + 4): the lobby invite area —
+       Showdown's panel, in this page's idiom: copy the invite,
+       invite friends through the one writer, and see (and
+       cancel) the invites still outstanding for this room. -->
+  <div class="btn-row">
+    <button id="impCopyInviteBtn" class="hidden" data-i18n="sd.copyInvite">📋 Copy invite</button>
+    <button id="impInviteFriendsBtn" class="hidden" data-i18n="sd.inviteFriends">👥 Invite friends</button>
+  </div>
+  <div id="impSentInvites"></div>
+  <div id="impInviteFriendsPanel" class="hidden">
+    <p class="note u-flat" data-i18n-html="sd.invitePanelNote"><b>Invite friends to this room</b> — tick the friends to invite, then send. They'll see the invite on their homepage.</p>
+    <div class="invite-list" id="impInviteFriendsList"></div>
+    <div class="btn-row">
+      <button id="impInviteSendBtn" class="primary" data-i18n="sd.sendInvites">📨 Send invites</button>
+      <button id="impInviteCancelBtn" data-i18n="common.cancel">Cancel</button>
+    </div>
+    <p class="note" id="impInviteFriendsNote"></p>
+  </div>
   <div class="btn-row">
     <button id="impLeaveBtn" data-i18n="sd.leaveRoom">🚪 Leave room</button>
   </div>
 </div>
+<div id="impPlayerMenu" class="player-menu hidden" role="menu"></div>
 
 <script src="firebase-config.js"></script>
 <script src="app-common.js"></script>
@@ -625,7 +644,13 @@ const impState = {
   // v2.22.2 (parity with Showdown): the server-clock offset for
   // the lobby deadline's server-time judgement (impServerNow) —
   // null until `.info/serverTimeOffset` first lands.
-  serverOffsetMs: null
+  serverOffsetMs: null,
+  // v2.23.0 (finding 5): the seat token + the name the session
+  // record carries — Showdown's v2.16.0 pattern, below.
+  seatToken: "", playerName: "",
+  // v2.23.0: the stale-close hold (impOnRoomValue) — the moment
+  // a non-expiry close was first seen, 0 while none is pending.
+  closeHoldAt: 0
 };
 function impSetStatus(msg){ $("impStatus").textContent = msg; }
 function impSetGameStatus(msg){ $("impGameStatus").textContent = msg; }
@@ -655,6 +680,20 @@ function impPlayerOrder(room){
 function impSeatedIds(room){
   return impPlayerOrder(room).filter(function(pid){
     return !(room.players[pid] && room.players[pid].spectator);
+  });
+}
+// v2.23.0 (defect-hunt F4): the DEAL's seated set. impSeatedIds
+// stays the round's full seated set (vote tallies, steal
+// allowance and scoring all read it), but a seat whose
+// connection is gone (online === false) must never be dealt a
+// reveal and never be chosen as impostor — its owner is not
+// there to play. The deal uses this set, and marks each ghost
+// a spectator in the same update, so a player who returns
+// mid-round spectates and re-seats at the next round like any
+// late joiner.
+function impDealSeatedIds(room){
+  return impSeatedIds(room).filter(function(pid){
+    return !((room.players || {})[pid] && room.players[pid].online === false);
   });
 }
 function impPlayerName(room, pid){
@@ -719,6 +758,10 @@ function impInit(){
 // supply the display name — before that, the next account
 // change simply runs this again.
 let impIntentTried = false;
+// v2.23.0: restore (below) must never race an intent this page
+// load already consumed — the intent IS the player's freshest
+// deliberate action.
+let impIntentConsumed = false;
 function impConsumeIntents(){
   if (impIntentTried || !impState.db || impState.code) return;
   const id = (typeof RRG !== "undefined" && RRG && RRG.identity) ? RRG.identity() : null;
@@ -735,6 +778,7 @@ function impConsumeIntents(){
     }
   } catch(e){}
   if (createIntent && createIntent.friendUid){
+    impIntentConsumed = true;
     const friendUid = createIntent.friendUid;
     impCreateRoom(function(code){
       if (typeof RRG !== "undefined" && RRG && RRG.user){
@@ -753,9 +797,114 @@ function impConsumeIntents(){
     if (joinCode) sessionStorage.removeItem("rrgJoinInvite");
   } catch(e){}
   if (joinCode){
+    impIntentConsumed = true;
     $("impRoomCodeInput").value = joinCode;
     impJoinRoom();
   }
+}
+// ── Session restore (v2.23.0 — finding 5) ──
+// Landing on this page with a live Impostor session record puts
+// the player back in their seat: reattached as the SAME player
+// when the seat still exists and this tab can prove the seat is
+// its own (seat token + the AC3 account-uid veto), or rejoined
+// fresh when the room is still in its lobby and the seat is
+// gone. Refusals never touch the room or the seat.
+// One wrinkle this game's disconnect discipline creates: the
+// host's armed onDisconnect close (impRegisterDisconnect) can
+// land AFTER the host's refreshed page has already reattached —
+// the old socket's teardown is noticed late. The close it wrote
+// is then stale: the host is demonstrably back (same tab token,
+// same account, seat present, and the ONLY writer of a
+// host-left close is the host's own disconnect or a deliberate
+// leave — and a deliberate leave clears this record first, so
+// it can never meet the gate). impReviveStaleClose undoes
+// exactly that close, in restore and in the room listener.
+function impStaleCloseGate(s, room){
+  if (!s || !room || room.status !== "closed" || room.closedReason !== "host-left") return false;
+  if (room.hostId !== s.playerId) return false;
+  const seat = (room.players || {})[s.playerId];
+  if (!seat) return false;
+  return impSeatTokenMatches(s) && impSeatUidAllowed(seat);
+}
+function impReviveRoom(ref, room){
+  const phase = (room.imp && room.imp.phase) || "lobby";
+  const updates = { closedReason: null };
+  if (phase === "lobby"){
+    updates.status = "lobby";
+    updates.lobbyStamp = firebase.database.ServerValue.TIMESTAMP;
+    updates.lobbyExpiresAt = Date.now() + IMP_LOBBY_TTL_MS;
+  } else {
+    updates.status = "playing";
+  }
+  return ref.update(updates);
+}
+let impRestoreTried = false;
+async function impRestoreSession(){
+  if (impRestoreTried || impIntentConsumed || impState.code || !impState.db) return;
+  // The uid veto needs the account settled — RRG.ready is that
+  // signal; until then, leave the latch unset and let the next
+  // account change run this again.
+  if (typeof RRG === "undefined" || !RRG || !RRG.ready) return;
+  impRestoreTried = true;
+  const s = (typeof rrgSessionGet === "function") ? rrgSessionGet() : null;
+  if (!s || !s.code) return;
+  if (s.game && s.game !== "impostor") return;
+  let snap = null;
+  try { snap = await impState.db.ref("rooms/" + s.code).once("value"); } catch(e){}
+  if (!snap || !snap.exists()){ rrgSessionClear(); impSeatTokenClear(); return; }
+  let room = snap.val();
+  if (!room || room.game !== "impostor"){ rrgSessionClear(); impSeatTokenClear(); return; }
+  if (room.status === "closed"){
+    if (impStaleCloseGate(s, room)){
+      try { await impReviveRoom(impState.db.ref("rooms/" + s.code), room); } catch(e){}
+      const again = await impState.db.ref("rooms/" + s.code).once("value").catch(function(){ return null; });
+      room = again ? again.val() : null;
+      if (!room || room.status === "closed"){ rrgSessionClear(); impSeatTokenClear(); return; }
+    } else {
+      rrgSessionClear(); impSeatTokenClear(); return;
+    }
+  }
+  const players = room.players || {};
+  if (s.playerId && players[s.playerId]){
+    if (!impSeatTokenMatches(s)){
+      const codeWas = s.code;
+      rrgSessionClear();
+      impSeatTokenClear();
+      impSetStatus(RRG.t("sd.sessionOtherTab", { code: codeWas }));
+      return;
+    }
+    if (!impSeatUidAllowed(players[s.playerId])){
+      const codeWas = s.code;
+      rrgSessionClear();
+      impSeatTokenClear();
+      impSetStatus(RRG.t("sd.sessionOtherAccount", { code: codeWas }));
+      return;
+    }
+    impState.code = s.code;
+    impState.playerId = s.playerId;
+    impState.playerName = s.name || players[s.playerId].name || "";
+    impState.seatToken = s.seat || "";
+    impAttachRoom(room.hostId === s.playerId);
+    // The reclaim itself: my disconnect mark may already have
+    // landed — the seat is online again because I am here.
+    try { impState.roomRef.child("players/" + s.playerId).update({ online: true }); } catch(e){}
+    impSetStatus(RRG.t("sd.welcomeBack", { code: s.code }));
+    return;
+  }
+  if (room.status === "lobby" && Object.keys(players).length < IMP_MAX_PLAYERS){
+    $("impRoomCodeInput").value = s.code;
+    const nameInput = $("impNameInput");
+    if (s.name && (!nameInput.value || nameInput.dataset.autofilled === "1")){
+      nameInput.value = s.name;
+      nameInput.dataset.autofilled = "1";
+    }
+    rrgSessionClear();
+    impSeatTokenClear();
+    impJoinRoom();
+    return;
+  }
+  rrgSessionClear();
+  impSeatTokenClear();
 }
 function impOnAccountChange(){
   const id = (typeof RRG !== "undefined" && RRG && RRG.identity) ? RRG.identity() : null;
@@ -787,12 +936,25 @@ function impOnAccountChange(){
   // v2.19.0: consume any homepage invite hand-off now the
   // identity (and the autofilled name) is in place.
   impConsumeIntents();
+  // v2.23.0: then restore a waiting session, if any (it
+  // self-gates on intents, readiness and the latch).
+  impRestoreSession();
+  impRefreshInviteUI();
 }
 function impCreateRoom(onCreated){
   if (!impState.db){ impSetStatus(RRG.t("imp.unavailable")); return; }
   const name = impCleanName($("impNameInput").value);
   if (!name){ impSetStatus(RRG.t("imp.giveName")); return; }
   if (containsProfanity(name)){ impSetStatus(RRG.t("imp.nameKinder")); return; }
+  // v2.23.0 (Paul's lobby-switching rule): creating a room
+  // while seated in another first leaves that room properly —
+  // this tab's live room through the normal Leave path, or a
+  // room only the stored session record remembers through the
+  // remote departure.
+  if (impState.code) impLeaveRoom();
+  impDepartOtherRoom(null).then(function(){ impCreateRoomNow(name, onCreated); });
+}
+function impCreateRoomNow(name, onCreated){
   const code = impMakeCode();
   const playerId = impMakeId("p");
   const now = Date.now();
@@ -817,7 +979,9 @@ function impCreateRoom(onCreated){
     if (err || !committed){ impSetStatus(RRG.t("imp.codeTaken")); return; }
     impState.code = code;
     impState.playerId = playerId;
-    impAttachRoom();
+    impState.playerName = name;
+    impState.seatToken = impSeatTokenMint(code, playerId);
+    impAttachRoom(true);
     impChatPushEvent(RRG.t("imp.eventCreated", { name: name }));
     // v2.19.0: the friends-list invite flow passes a callback
     // so it can write the invite the moment the room exists.
@@ -831,6 +995,17 @@ function impJoinRoom(){
   if (containsProfanity(name)){ impSetStatus(RRG.t("imp.nameKinder")); return; }
   const code = String($("impRoomCodeInput").value || "").trim().toUpperCase();
   if (!/^[A-Z0-9]{6}$/.test(code)){ impSetStatus(RRG.t("imp.codeFormat")); return; }
+  // v2.23.0 (Paul's lobby-switching rule): joining from inside
+  // a live room of this tab first leaves that room properly;
+  // then the stored-record departure runs (a seat held from
+  // another page of this tab), and only then the join itself.
+  if (impState.code){
+    if (impState.code === code){ impSetStatus(RRG.t("imp.looking", { code: code })); return; }
+    impLeaveRoom();
+  }
+  impDepartOtherRoom(code).then(function(){ impJoinRoomNow(name, code); });
+}
+function impJoinRoomNow(name, code){
   const ref = impState.db.ref("rooms/" + code);
   impSetStatus(RRG.t("imp.looking", { code: code }));
   ref.once("value").then(function(snap){
@@ -847,15 +1022,59 @@ function impJoinRoom(){
     ref.child("players/" + playerId).set(rec).then(function(){
       impState.code = code;
       impState.playerId = playerId;
-      impAttachRoom();
+      impState.playerName = name;
+      impState.seatToken = impSeatTokenMint(code, playerId);
+      impAttachRoom(false);
       impChatPushEvent(inRound
         ? RRG.t("imp.eventJoinedSpectator", { name: name })
         : RRG.t("imp.eventJoined", { name: name }));
     }).catch(function(){ impSetStatus(RRG.t("imp.joinFailed")); });
   }).catch(function(){ impSetStatus(RRG.t("imp.lookupFailed")); });
 }
-function impAttachRoom(){
+// ── Seat token + session record (v2.23.0 — audit finding 5) ──
+// Showdown's v2.16.0 discipline, in this page's idiom: the
+// shared session record (app-common's rrgSessionSet) names its
+// game, and a per-tab seat token — minted by the tab that
+// created the seat, one copy in the record, one in this tab's
+// sessionStorage under the SAME key Showdown uses (one tab
+// holds one seat across the Project) — gates reattaching as an
+// existing seat. A refreshed or returning player RECLAIMS their
+// seat instead of minting a duplicate; a tab that never owned
+// the seat (another window, or this tab under a different
+// account — the AC3 uid veto) is refused without the room or
+// the seat being touched.
+const IMP_SEAT_TOKEN_KEY = "rrgSeatToken";
+function impSeatTokenRead(){
+  try {
+    const raw = window.sessionStorage.getItem(IMP_SEAT_TOKEN_KEY);
+    const t = raw ? JSON.parse(raw) : null;
+    return t && t.token ? t : null;
+  } catch(e){ return null; }
+}
+function impSeatTokenMint(code, playerId){
+  const token = impMakeId("seat");
+  try { window.sessionStorage.setItem(IMP_SEAT_TOKEN_KEY, JSON.stringify({ code: code, playerId: playerId, token: token })); } catch(e){}
+  return token;
+}
+function impSeatTokenClear(){
+  try { window.sessionStorage.removeItem(IMP_SEAT_TOKEN_KEY); } catch(e){}
+}
+function impSeatTokenMatches(session){
+  if (!session || !session.seat) return false;
+  const t = impSeatTokenRead();
+  return !!t && t.code === session.code && t.playerId === session.playerId && t.token === session.seat;
+}
+function impSeatUidAllowed(seatRec){
+  if (!seatRec || !seatRec.uid) return true;
+  return !!(typeof RRG !== "undefined" && RRG && RRG.user && RRG.user.uid === seatRec.uid);
+}
+function impAttachRoom(isHost){
   impState.roomRef = impState.db.ref("rooms/" + impState.code);
+  // The shared session record — the Return to Session pill
+  // routes by its game field, and restore below reads it back.
+  if (typeof rrgSessionSet === "function"){
+    rrgSessionSet({ code: impState.code, playerId: impState.playerId, name: impState.playerName || "", isHost: !!isHost, ts: Date.now(), seat: impState.seatToken || "", game: "impostor" });
+  }
   impState.roomCb = function(snap){ impOnRoomValue(snap); };
   impState.roomRef.on("value", impState.roomCb);
   // My own reveal node — the ONLY private read in the game. No
@@ -893,11 +1112,43 @@ function impOnRoomValue(snap){
   window.__rrgRoundActive = room.status === "playing";
   if (typeof RRG !== "undefined" && RRG.inviteBannerSync) RRG.inviteBannerSync();
   if (room.status === "closed"){
-    impLeaveLocal(room.closedReason === "expired"
-      ? RRG.t("imp.lobbyExpired")
-      : RRG.t("imp.hostClosedRoom"));
+    if (room.closedReason === "expired"){
+      impLeaveLocal(RRG.t("imp.lobbyExpired"));
+      return;
+    }
+    // v2.23.0: a non-expiry close is held briefly before anyone
+    // leaves. Two of the host's disconnect writes land as
+    // separate values (status, then closedReason), and a stale
+    // host-left close — the refreshed host's old socket noticed
+    // late — is undone by the host's revive the moment its
+    // reason lands (impStaleCloseGate). The hold gives both
+    // orderings time to resolve; a close that is still standing
+    // when it expires is real, and everyone leaves as before.
+    const sNow = (typeof rrgSessionGet === "function") ? rrgSessionGet() : null;
+    const mineNow = (sNow && sNow.code === impState.code && sNow.playerId === impState.playerId) ? sNow : null;
+    if (mineNow && impStaleCloseGate(mineNow, room)){
+      impReviveRoom(impState.roomRef, room).catch(function(){});
+      return;
+    }
+    if (!impState.closeHoldAt){
+      impState.closeHoldAt = Date.now();
+      setTimeout(function(){
+        impState.closeHoldAt = 0;
+        const r = impState.room;
+        if (!r || r.status !== "closed" || !impState.code || !impState.roomRef) return;
+        if (r.closedReason === "expired"){ impLeaveLocal(RRG.t("imp.lobbyExpired")); return; }
+        const s2 = (typeof rrgSessionGet === "function") ? rrgSessionGet() : null;
+        const mine2 = (s2 && s2.code === impState.code && s2.playerId === impState.playerId) ? s2 : null;
+        if (mine2 && impStaleCloseGate(mine2, r)){
+          impReviveRoom(impState.roomRef, r).catch(function(){});
+          return;
+        }
+        impLeaveLocal(RRG.t("imp.hostClosedRoom"));
+      }, 3000);
+    }
     return;
   }
+  impState.closeHoldAt = 0;
   impArmLobbyTimer(room);
   impRenderRoom();
   if (impIsHost()) impHostWatch(room);
@@ -998,34 +1249,306 @@ function impLeaveLocal(msg){
   impState.code = null; impState.playerId = null; impState.room = null;
   impState.roomRef = null; impState.myReveal = null; impState.deal = null;
   impState.lastImpostorId = null;
+  // v2.23.0: leaving ends the session record and the seat
+  // token with it (Showdown's mpResetLocal does the same) —
+  // this is also what makes a DELIBERATE host close
+  // un-revivable: the record the stale-close gate needs is
+  // already gone.
+  if (typeof rrgSessionClear === "function") rrgSessionClear();
+  impSeatTokenClear();
+  impState.seatToken = ""; impState.playerName = ""; impState.closeHoldAt = 0;
   impState.hostProcessed = {}; impState.botBrains = {}; impState.stealSel = [];
   $("impLobbyPanel").classList.add("hidden");
   $("impSetupPanel").classList.remove("hidden");
   if (msg) impSetStatus(msg);
 }
+// ── Deliberate departure + succession (v2.23.0 — Paul's
+// lobby-switching rule, 19 Dec 2026; Impostor gains succession
+// for the first time) ──
+// A host who DELIBERATELY leaves a lobby hands the room to the
+// longest-serving player — online players first (this game's
+// host is its round engine: deal, clue validation, bots — a
+// ghost heir would stall the room; Showdown's heir is
+// backstopped by its grace sweep, this game has none yet), then
+// any player. The room closes only when it would be left
+// empty. One documented limit: a host who leaves MID-ROUND
+// still closes the room — the deal lives only in the departing
+// host's client memory and in per-player reveal nodes an heir
+// cannot read (RESEARCH.md §6), so a round in progress cannot
+// be conducted by anyone else. The v2.13.3-style accident case
+// is unchanged: a host whose connection dies closes the room
+// via the disconnect ops (impRegisterDisconnect).
+function impPickSuccessor(room, excludeId){
+  const players = (room && room.players) || {};
+  const ids = Object.keys(players).filter(function(id){
+    const p = players[id];
+    return id !== excludeId && p && !p.isBot;
+  });
+  const byJoin = function(a, b){ return (players[a].joinedAt || 0) - (players[b].joinedAt || 0); };
+  const online = ids.filter(function(id){ return players[id].online !== false; }).sort(byJoin);
+  if (online.length) return online[0];
+  const any = ids.slice().sort(byJoin);
+  return any.length ? any[0] : null;
+}
+function impDepartSeat(ref, room, pid){
+  const out = { closed: false, heir: null };
+  const seat = (room.players || {})[pid];
+  if (!seat) return out;
+  if (room.hostId !== pid){
+    ref.child("players/" + pid).remove();
+    impChatPushEventDirect(ref, RRG.t("imp.eventLeft", { name: impPlayerName(room, pid) }));
+    return out;
+  }
+  if (room.status === "lobby"){
+    const heir = impPickSuccessor(room, pid);
+    if (heir){
+      const updates = { hostId: heir };
+      updates["players/" + heir + "/isHost"] = true;
+      updates["players/" + pid + "/isHost"] = false;
+      ref.update(updates);
+      ref.child("players/" + pid).remove();
+      impChatPushEventDirect(ref, RRG.t("sd.nowHost", { name: impPlayerName(room, heir) }));
+      out.heir = heir;
+      return out;
+    }
+  }
+  ref.update({ status: "closed", closedReason: "host-left" });
+  out.closed = true;
+  return out;
+}
 function impLeaveRoom(){
   const ref = impState.roomRef, pid = impState.playerId, room = impState.room;
-  const name = room ? impPlayerName(room, pid) : "A player";
   const wasHost = impIsHost();
   impCancelDisconnect();
   impDetachRoom();
+  let closed = false;
   if (ref && pid){
-    if (wasHost){
+    if (room){
+      closed = impDepartSeat(ref, room, pid).closed;
+    } else if (wasHost){
       ref.update({ status: "closed", closedReason: "host-left" });
-      // v2.19.0: the host closing the room clears its invites.
-      if (typeof RRG !== "undefined" && RRG && RRG.user) RRG.clearGameInvitesForRoom(impState.code);
+      closed = true;
     }
-    else {
-      ref.child("players/" + pid).remove();
-      impChatPushEventDirect(ref, RRG.t("imp.eventLeft", { name: name }));
+    // v2.19.0: a room that closes takes its invites with it (a
+    // handover keeps the room — and its invites — alive).
+    if (closed && typeof RRG !== "undefined" && RRG && RRG.user) RRG.clearGameInvitesForRoom(impState.code);
+  }
+  impLeaveLocal(closed ? RRG.t("imp.youClosed") : RRG.t("imp.youLeft"));
+}
+// The stored-record twin (Paul's switching rule): leaving a
+// room this tab is not attached to — the player visited another
+// page mid-lobby, then followed an invite or created a room.
+// The seat is departed only when it is provably this tab's
+// (the same token + uid gates as reattach); a record that
+// fails either is left exactly as found.
+async function impDepartOtherRoom(exceptCode){
+  const s = (typeof rrgSessionGet === "function") ? rrgSessionGet() : null;
+  if (!s || !s.code || s.code === exceptCode) return;
+  if (s.game && s.game !== "impostor") return;
+  if (!impState.db) return;
+  let snap = null;
+  try { snap = await impState.db.ref("rooms/" + s.code).once("value"); } catch(e){ return; }
+  if (!snap || !snap.exists()){ rrgSessionClear(); impSeatTokenClear(); return; }
+  const room = snap.val();
+  if (!room || room.game !== "impostor") return;
+  const seat = (room.players || {})[s.playerId];
+  if (!seat){ rrgSessionClear(); impSeatTokenClear(); return; }
+  if (!impSeatTokenMatches(s) || !impSeatUidAllowed(seat)) return;
+  try {
+    const out = impDepartSeat(impState.db.ref("rooms/" + s.code), room, s.playerId);
+    if (out.closed && typeof RRG !== "undefined" && RRG && RRG.user) RRG.clearGameInvitesForRoom(s.code);
+  } catch(e){}
+  rrgSessionClear();
+  impSeatTokenClear();
+}
+// ── Lobby invites (v2.23.0 — audit findings 3 + 4) ──
+// Showdown's in-lobby invite panel, in this page's idiom: the
+// same component behaviour (copy invite, tick friends online
+// first with hidden-status friends unsuffixed, one writer in
+// app-common) writing game: "impostor" invites, plus the host's
+// sent-invite lines. Until this release Impostor rooms could
+// only be joined by a hand-shared code or the friends-list
+// hand-off — the lobby itself had no invite surface at all.
+function impCopyInvite(){
+  if (!impState.code) return;
+  const code = (RRG.profile && RRG.profile.friendCode) || "";
+  const lines = [
+    RRG.t("imp.inviteLine1"),
+    RRG.t("sd.inviteLine2", { code: impState.code }),
+    RRG.t("imp.inviteLine3")
+  ];
+  if (code) lines.push(RRG.t("sd.inviteLine4", { code: code }));
+  copyText(lines.join("\n")).then(function(ok){
+    impSetGameStatus(ok ? RRG.t("sd.inviteCopied") : RRG.t("sd.copyFailed", { code: impState.code }));
+  });
+}
+function impRefreshInviteUI(){
+  const signed = (typeof RRG !== "undefined" && RRG && !!RRG.user);
+  const copyBtn = $("impCopyInviteBtn"), friendsBtn = $("impInviteFriendsBtn");
+  if (copyBtn) copyBtn.classList.toggle("hidden", !impState.code);
+  if (friendsBtn) friendsBtn.classList.toggle("hidden", !(signed && impState.code));
+  if (!impState.code) $("impInviteFriendsPanel").classList.add("hidden");
+}
+function impOpenInviteFriends(){
+  const panel = $("impInviteFriendsPanel");
+  if (!RRG.user){ impSetGameStatus(RRG.t("sd.invitesNeedAccount")); return; }
+  const room = impState.room || {};
+  const inRoom = {};
+  Object.keys(room.players || {}).forEach(function(pid){
+    const p = room.players[pid];
+    if (p && p.uid) inRoom[p.uid] = true;
+  });
+  const fuids = Object.keys(RRG.friends || {});
+  const rows = fuids.map(function(fuid){
+    const info = RRG.friendInfo[fuid] || {};
+    // v2.21.1 parity: a friend who hides their status gets NO
+    // online/offline suffix here and does not sort as online.
+    const hidden = !RRG.statusVisibleFor(info);
+    return { fuid: fuid, name: info.name || RRG.t("shell.player"), avatarId: info.avatarId, online: !hidden && !!(info.presence && info.presence.online === true), hidden: hidden, here: !!inRoom[fuid] };
+  }).sort(function(a, b){
+    if (a.online !== b.online) return a.online ? -1 : 1;
+    return a.name.localeCompare(b.name);
+  });
+  $("impInviteFriendsList").innerHTML = rows.length
+    ? rows.map(function(r){
+        return '<label class="invite-row"><input type="checkbox" data-imp-invite-friend="' + escapeHTML(r.fuid) + '"' + (r.here ? " disabled" : "") + '>' +
+          avatarHTML({ avatarId: r.avatarId }) +
+          '<span class="friend-main"><b>' + escapeHTML(r.name) + '</b> <span class="note">' +
+          (r.here ? RRG.t("sd.alreadyInRoom") : (r.hidden ? "" : (r.online ? RRG.t("sd.onlineDot") : RRG.t("sd.offlineDot")))) + "</span></span></label>";
+      }).join("")
+    : '<p class="note">' + escapeHTML(RRG.t("sd.noFriendsInvite")) + '</p>';
+  $("impInviteFriendsNote").textContent = "";
+  panel.classList.remove("hidden");
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+async function impSendInvites(){
+  if (!RRG.user || !impState.code) return;
+  const boxes = $("impInviteFriendsList").querySelectorAll("input[data-imp-invite-friend]:checked");
+  const targets = [];
+  boxes.forEach(function(b){ targets.push(b.getAttribute("data-imp-invite-friend")); });
+  if (!targets.length){ $("impInviteFriendsNote").textContent = RRG.t("sd.tickFriend"); return; }
+  const writes = targets.map(function(fuid){
+    return RRG.writeGameInvite(fuid, "impostor", impState.code);
+  });
+  await Promise.all(writes);
+  $("impInviteFriendsNote").textContent = RRG.t("sd.invitesSentTo", { n: targets.length, noun: RRG.t(targets.length === 1 ? "sd.friendNoun1" : "sd.friendNounN") });
+  impSetGameStatus(RRG.t("sd.invitesSent"));
+  impRenderSentInvites();
+}
+// The host's sent-invite lines (finding 3) — the same rule as
+// Showdown's: ledger entries for THIS room, minus anyone
+// already seated in it.
+function impRenderSentInvites(){
+  const box = $("impSentInvites");
+  if (!box) return;
+  if (!RRG.user || !impIsHost() || !impState.code || !impState.room || impState.room.status !== "lobby"){
+    box.innerHTML = "";
+    return;
+  }
+  const inRoom = {};
+  Object.keys(impState.room.players || {}).forEach(function(pid){
+    const p = impState.room.players[pid];
+    if (p && p.uid) inRoom[p.uid] = true;
+  });
+  const lines = RRG.sentInvitesForRoom(impState.code).filter(function(entry){
+    return entry.game === "impostor" && !inRoom[entry.friendUid];
+  });
+  box.innerHTML = lines.map(function(entry){
+    const info = (RRG.friendInfo || {})[entry.friendUid] || {};
+    const name = info.name || RRG.t("invite.fromFallback");
+    return '<p class="note">' + escapeHTML(RRG.t("invite.waitingFor", { name: name })) +
+      ' — <button type="button" class="linklike" data-imp-cancel-invite="' + escapeHTML(entry.friendUid) + '">' +
+      escapeHTML(RRG.t("invite.cancelInvite")) + "</button></p>";
+  }).join("");
+}
+// ── Click-a-player menu (v2.23.0 — audit finding 7) ──
+// Impostor had no player menu at all (the host's row ✕ was the
+// only interaction). It gains Showdown's minimal one: View
+// profile for every viewer on every other player, Send friend
+// request when both sides are signed-in non-friends (computed
+// by the caller as canRequest, like Showdown's matrix), and the
+// host's removals BELOW those — bots via removeBot, people via
+// removePlayer, both lobby-only, exactly the reach the ✕ had.
+// The ✕ itself stays, untouched.
+function impMenuActions(room, viewerId, targetId, canRequest){
+  const players = (room && room.players) || {};
+  const viewer = players[viewerId], target = players[targetId];
+  if (!room || !viewer || !target) return [];
+  if (targetId === viewerId) return [];
+  const viewerIsHost = room.hostId === viewerId;
+  if (target.isBot) return viewerIsHost ? ["viewProfile", "removeBot"] : ["viewProfile"];
+  const actions = ["viewProfile"];
+  if (canRequest) actions.push("sendFriendRequest");
+  if (viewerIsHost) actions.push("removePlayer");
+  return actions;
+}
+const impPlayerMenu = { playerId: "" };
+function impClosePlayerMenu(){
+  const menu = $("impPlayerMenu");
+  if (menu){ menu.classList.add("hidden"); menu.innerHTML = ""; }
+  impPlayerMenu.playerId = "";
+}
+function impOpenPlayerMenu(playerId, x, y){
+  const room = impState.room;
+  if (!room || room.status !== "lobby") return;
+  const target = (room.players || {})[playerId];
+  const menu = $("impPlayerMenu");
+  if (!target || !menu) return;
+  const labels = {
+    viewProfile: RRG.t("home.viewProfile"), sendFriendRequest: RRG.t("fr.sendRequest"),
+    removePlayer: RRG.t("sd.menuRemovePlayer"), removeBot: RRG.t("sd.menuRemovePlayer")
+  };
+  const canRequest = !!(RRG.user && target.uid && target.friendCode && RRG.friendState(target.uid) === "stranger");
+  const actions = impMenuActions(room, impState.playerId, playerId, canRequest);
+  const role = target.isBot ? "" : (target.isHost ? " 👑 Host" : "");
+  menu.innerHTML = '<div class="player-menu-head">' + avatarHTML(target) + " <b>" + escapeHTML(target.name || "Player") + "</b>" + role + "</div>" +
+    actions.map(function(a){
+      return '<button type="button" data-imp-menu-action="' + a + '">' + labels[a] + "</button>";
+    }).join("");
+  menu.classList.remove("hidden");
+  menu.style.left = Math.max(8, Math.min(x, window.innerWidth - 248)) + "px";
+  menu.style.top = Math.max(8, Math.min(y, window.innerHeight - 260)) + "px";
+  impPlayerMenu.playerId = playerId;
+}
+function impViewPlayerProfile(playerId){
+  const target = ((impState.room || {}).players || {})[playerId];
+  if (!target) return;
+  RRG.openFriendProfile(target.uid || playerId, {
+    actions: false,
+    fallback: { name: target.name || "Player", avatarId: target.avatarId || "", description: target.description || "", online: null },
+    valid: function(){ return !!(((impState.room || {}).players || {})[playerId]); }
+  });
+}
+function impMenuDispatch(action, playerId){
+  impClosePlayerMenu();
+  if (action === "viewProfile") impViewPlayerProfile(playerId);
+  else if (action === "sendFriendRequest"){
+    const target = ((impState.room || {}).players || {})[playerId];
+    if (target && target.friendCode){
+      RRG.sendFriendRequest(target.friendCode).then(function(r){ impSetGameStatus(r.msg); });
     }
   }
-  impLeaveLocal(wasHost ? RRG.t("imp.youClosed") : RRG.t("imp.youLeft"));
+  else if (action === "removePlayer" || action === "removeBot") impRemovePlayer(playerId);
 }
 // ── Rendering ──
 function impRenderRoom(){
   const room = impState.room;
   if (!room) return;
+  // v2.23.0 (defect-hunt F1): re-register the disconnect ops on
+  // every room render — Showdown's mpRegisterDisconnect
+  // discipline. The attach-time call alone ran while
+  // impState.room was still null, so impIsHost() was false and
+  // the host's close ops NEVER armed; here the room is known,
+  // so a dead host's lobby actually closes.
+  impRegisterDisconnect();
+  // v2.23.0: seat self-heal (Showdown's mpHealOwnSeat parity) —
+  // a seat my own disconnect marked offline while I am in fact
+  // here (a recycled socket, a reclaimed refresh) goes back
+  // online, so succession and the deal never see me as a ghost.
+  const mySeat = (room.players || {})[impState.playerId];
+  if (mySeat && mySeat.online === false && impState.roomRef){
+    impState.roomRef.child("players/" + impState.playerId).update({ online: true }).catch(function(){});
+  }
   $("impSetupPanel").classList.add("hidden");
   $("impLobbyPanel").classList.remove("hidden");
   $("impRoomCodeBig").textContent = impState.code || "------";
@@ -1037,7 +1560,9 @@ function impRenderRoom(){
   $("impBotPanel").classList.toggle("hidden", !(inLobby && impIsHost()));
   if (inLobby && impIsHost()){
     $("impBotsImpToggle").checked = imp.botsCanImpostor !== false;
-    const seated = impSeatedIds(room).length;
+    // v2.23.0 (F4): the start gate counts who can actually be
+    // dealt in — an offline ghost seat does not count.
+    const seated = impDealSeatedIds(room).length;
     const total = Object.keys(room.players || {}).length;
     $("impStartBtn").disabled = seated < IMP_MIN_PLAYERS;
     $("impStartNote").textContent = seated < IMP_MIN_PLAYERS
@@ -1052,6 +1577,12 @@ function impRenderRoom(){
   $("impRoundArea").classList.toggle("hidden", inLobby);
   if (!inLobby) impRenderRound();
   impRenderChatGate(room, imp, inLobby);
+  // v2.23.0: the invite area rides the room render — the
+  // buttons' visibility follows the account + room, and a
+  // friend joining is a room change, so their "Waiting for"
+  // line vanishes on the same pass.
+  impRefreshInviteUI();
+  impRenderSentInvites();
 }
 function impRenderPlayers(room, imp, inLobby){
   const list = $("impPlayerList");
@@ -1067,7 +1598,7 @@ function impRenderPlayers(room, imp, inLobby){
     if (p.spectator) badges += RRG.t("imp.spectatingTag");
     if (p.online === false) badges += RRG.t("sd.offlineSuffix");
     const pts = session[pid] ? session[pid].points : null;
-    html += "<li>" + avatarHTML(p) + " <span><b>" + escapeHTML(p.name || RRG.t("shell.player")) + "</b>" + badges +
+    html += "<li data-imp-player-row=\"" + pid + "\">" + avatarHTML(p) + " <span><b>" + escapeHTML(p.name || RRG.t("shell.player")) + "</b>" + badges +
       (pts !== null ? " · 🏆 " + pts : "") + "</span>";
     if (impIsHost() && inLobby && !isMe){
       html += " <button type=\"button\" class=\"danger\" data-imp-remove=\"" + pid + "\">✕</button>";
@@ -1362,8 +1893,10 @@ function impDealRound(){
   if (!room || !impIsHost() || room.status !== "lobby") return;
   const cat = impCategoryById(window.IMPOSTOR_BANK, $("impCategorySel").value);
   if (!cat) return;
-  const seated = impSeatedIds(room);
+  // v2.23.0 (F4): deal only to players who are actually here.
+  const seated = impDealSeatedIds(room);
   if (seated.length < IMP_MIN_PLAYERS) return;
+  const ghostIds = impSeatedIds(room).filter(function(pid){ return seated.indexOf(pid) === -1; });
   const past = (room.imp && room.imp.pastSecrets) || [];
   let pool = cat.words.map(function(e){ return e.w; }).filter(function(w){ return past.indexOf(w) === -1; });
   if (!pool.length) pool = cat.words.map(function(e){ return e.w; });
@@ -1400,6 +1933,8 @@ function impDealRound(){
     "imp/stealPicks": null, "imp/tie": null, "imp/tiePick": null,
     "imp/clueNudge": null, "imp/debateEndsAt": null
   };
+  // v2.23.0 (F4): ghost seats sit this round out as spectators.
+  ghostIds.forEach(function(pid){ updates["players/" + pid + "/spectator"] = true; });
   impState.roomRef.update(updates).then(function(){
     return impState.roomRef.child("reveals").set(reveals);
   }).then(function(){
@@ -1876,7 +2411,35 @@ function impBotReactions(room){
   });
   $("impPlayerList").addEventListener("click", function(e){
     const btn = e.target.closest("[data-imp-remove]");
-    if (btn) impRemovePlayer(btn.getAttribute("data-imp-remove"));
+    if (btn){ impRemovePlayer(btn.getAttribute("data-imp-remove")); return; }
+    // v2.23.0 (finding 7): a row tap opens the player menu
+    // (lobby only — impOpenPlayerMenu gates on it).
+    const row = e.target.closest("[data-imp-player-row]");
+    if (row) impOpenPlayerMenu(row.getAttribute("data-imp-player-row"), e.clientX || 0, e.clientY || 0);
+  });
+  // v2.23.0: the invite area + player menu wiring.
+  $("impCopyInviteBtn").addEventListener("click", impCopyInvite);
+  $("impInviteFriendsBtn").addEventListener("click", impOpenInviteFriends);
+  $("impInviteSendBtn").addEventListener("click", impSendInvites);
+  $("impInviteCancelBtn").addEventListener("click", function(){ $("impInviteFriendsPanel").classList.add("hidden"); });
+  $("impSentInvites").addEventListener("click", function(e){
+    const btn = e.target.closest("[data-imp-cancel-invite]");
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    RRG.cancelGameInvite(btn.getAttribute("data-imp-cancel-invite"), "impostor", impState.code).then(function(){
+      impRenderSentInvites();
+    });
+  });
+  $("impPlayerMenu").addEventListener("click", function(e){
+    const btn = e.target.closest("[data-imp-menu-action]");
+    if (btn) impMenuDispatch(btn.getAttribute("data-imp-menu-action"), impPlayerMenu.playerId);
+  });
+  document.addEventListener("click", function(e){
+    const menu = $("impPlayerMenu");
+    if (menu && !menu.classList.contains("hidden") && !menu.contains(e.target) &&
+        !(e.target.closest && e.target.closest("[data-imp-player-row]"))){
+      impClosePlayerMenu();
+    }
   });
   $("impVoteList").addEventListener("click", function(e){
     const btn = e.target.closest("[data-imp-vote]");

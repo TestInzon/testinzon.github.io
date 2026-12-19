@@ -423,9 +423,14 @@ function friendRequestRowHTML(ruid){
   const name = info.name || entry.name || RRG.t("shell.player");
   // v2.21.1: hidden status → no dot (null), as on friend rows.
   const online = !RRG.statusVisibleFor(info) ? null : !!(info.presence && info.presence.online === true);
+  // v2.23.0 (audit finding 6): the avatar/name carries
+  // data-req-profile — tapping it opens the requester's profile
+  // card (the handler lives in the panel delegation below), so
+  // who someone is can be seen before Accept / Decline. The
+  // buttons themselves are untouched.
   return '<div class="friend-row">' +
-    avatarPresenceHTML(info, online) +
-    '<div class="friend-main"><b>' + escapeHTML(name) + "</b>" +
+    '<span data-req-profile="' + ruid + '">' + avatarPresenceHTML(info, online) + "</span>" +
+    '<div class="friend-main" data-req-profile="' + ruid + '"><b>' + escapeHTML(name) + "</b>" +
     '<span class="desc-line">' + (entry.ts ? escapeHTML(RRG.timeAgo(entry.ts)) : "") + "</span></div>" +
     '<button type="button" class="small" data-req-accept="' + ruid + '">' + RRG.t("fr.accept") + '</button>' +
     '<button type="button" class="small" data-req-decline="' + ruid + '">' + RRG.t("fr.decline") + '</button></div>';
@@ -914,6 +919,32 @@ $("friendsPanel").addEventListener("click", function(ev){
   // v2.14.0: friend-request rows — accept announces itself (the
   // 🎉 status), decline and cancel stay silent on the other side
   // by design; the rows re-render from the listener either way.
+  // v2.23.0 (finding 6): a request row's avatar/name opens the
+  // requester's profile card — the shared modal in its
+  // no-actions form, hydrated from RRG.friendReqInfo exactly as
+  // the row itself is. The card stays valid while the request
+  // stands OR the two are friends (accepting upgrades it in
+  // place through the normal hydration); declining removes
+  // both, and the modal closes itself.
+  const reqProfile = target.closest("[data-req-profile]");
+  if (reqProfile){
+    const ruid = reqProfile.getAttribute("data-req-profile");
+    const entry = ((RRG.friendRequests || {}).in || {})[ruid] || {};
+    const info = RRG.friendReqInfo[ruid] || {};
+    RRG.openFriendProfile(ruid, {
+      actions: false,
+      fallback: {
+        name: info.name || entry.name || RRG.t("shell.player"),
+        avatarId: info.avatarId || "",
+        description: info.description || "",
+        online: !RRG.statusVisibleFor(info) ? null : !!(info.presence && info.presence.online === true)
+      },
+      valid: function(uid){
+        return !!RRG.friends[uid] || !!(((RRG.friendRequests || {}).in || {})[uid]);
+      }
+    });
+    return;
+  }
   const acceptBtn = target.closest("[data-req-accept]");
   if (acceptBtn){
     RRG.acceptFriendRequest(acceptBtn.getAttribute("data-req-accept")).then(function(result){
