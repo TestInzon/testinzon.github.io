@@ -153,6 +153,27 @@
     <button type="button" class="ob-textbtn" id="linkGoogleBackBtn">← Back</button>
   </div>
 
+  <div class="ob-step hidden" id="stepConfirmEmail">
+    <h2>Confirm your email</h2>
+    <p class="ob-sub">You opened your sign-in link in a different browser or app than the one you asked for it in — that's normal on a phone. Type the email address the link was sent to, and we'll finish signing you in.</p>
+    <div class="ob-field">
+      <label for="confirmEmailInput">Email</label>
+      <input type="email" id="confirmEmailInput" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <p class="field-error" id="confirmEmailError"></p>
+    <button type="button" class="primary ob-wide" id="confirmEmailBtn">Continue</button>
+    <button type="button" class="ob-textbtn" id="confirmEmailCancelBtn">← Cancel</button>
+  </div>
+
+  <div class="ob-step hidden" id="stepLinkProblem">
+    <h2 id="linkProblemTitle">That sign-in link didn't work</h2>
+    <p class="ob-sub" id="linkProblemMsg"></p>
+    <button type="button" class="primary ob-wide" id="linkProblemResendBtn">📧 Send a fresh link</button>
+    <p class="ob-note">The fresh link goes to <b id="linkProblemEmail"></b>. Open it in this browser if you can — it finishes here, with no extra step.</p>
+    <p class="ob-note" id="linkProblemCodeWrap"><small id="linkProblemCode"></small></p>
+    <button type="button" class="ob-textbtn" id="linkProblemEmailBtn">Use a different email</button>
+  </div>
+
   <div id="profileFlow" class="hidden">
     <div class="ob-dots" id="pfDots"><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot"></span></div>
 
@@ -238,7 +259,7 @@
 // signed-in player is never asked for email again (Firebase persistence).
 const flow = {
   mode: "account", step: "loading", profileStarted: false,
-  suppressRoute: false, routed: false, carousel: null
+  suppressRoute: false, routed: false, carousel: null, linkEmail: ""
 };
 // ── Add-account mode (v2.13.0) ──
 // Settings' "Add account" stashes tp_add_slot and sends the player
@@ -261,7 +282,7 @@ function shake(){
   void card.offsetWidth;
   card.classList.add("shake");
 }
-const STEP_IDS = ["stepLoading", "stepChoice", "stepEmail", "stepSent", "stepLinkGoogle", "stepName", "stepAvatar", "stepDesc", "stepDone"];
+const STEP_IDS = ["stepLoading", "stepChoice", "stepEmail", "stepSent", "stepLinkGoogle", "stepConfirmEmail", "stepLinkProblem", "stepName", "stepAvatar", "stepDesc", "stepDone"];
 function showStep(step){
   flow.step = step;
   STEP_IDS.forEach(function(id){ $(id).classList.toggle("hidden", id !== "step" + step.charAt(0).toUpperCase() + step.slice(1)); });
@@ -497,6 +518,44 @@ $("linkGoogleBackBtn").addEventListener("click", function(){ showStep("email"); 
 $("sendLinkBtn").addEventListener("click", sendLink);
 $("resendBtn").addEventListener("click", sendLink);
 $("sentBackBtn").addEventListener("click", function(){ showStep("email"); });
+// ── Email-link confirm + recovery steps (v2.15.0) ──
+$("confirmEmailBtn").addEventListener("click", function(){
+  const email = $("confirmEmailInput").value.trim();
+  if (!RRG.validEmail(email)){
+    $("confirmEmailError").textContent = "Please enter the email address the link was sent to.";
+    $("confirmEmailInput").focus();
+    return;
+  }
+  $("confirmEmailError").textContent = "";
+  flow.linkEmail = email;
+  attemptEmailLink(email);
+});
+$("confirmEmailCancelBtn").addEventListener("click", function(){
+  // Nothing was consumed — the link itself is untouched. Release
+  // the routing hold and return to the ordinary sign-in choices.
+  flow.suppressRoute = false;
+  setStatus("");
+  showStep("choice");
+  refreshChoice();
+});
+$("linkProblemResendBtn").addEventListener("click", async function(){
+  if (!flow.linkEmail){ showStep("email"); return; }
+  const btn = $("linkProblemResendBtn");
+  btn.disabled = true;
+  try {
+    // RRG.sendLink stores the email too, so the fresh link — opened
+    // in this same browser — completes with no confirm step.
+    await RRG.sendLink(flow.linkEmail);
+    $("emailInput").value = flow.linkEmail;
+    $("sentEmail").textContent = flow.linkEmail;
+    showStep("sent");
+  } catch(e){
+    $("linkProblemMsg").textContent = "The fresh link couldn't be sent just then — please check your connection and try again.";
+  } finally {
+    btn.disabled = false;
+  }
+});
+$("linkProblemEmailBtn").addEventListener("click", function(){ showStep("email"); });
 $("pfNameInput").addEventListener("input", function(){ updateNameChecks(); updatePreviews(); });
 $("pfNameNextBtn").addEventListener("click", function(){
   const check = validateUsername($("pfNameInput").value);
@@ -544,14 +603,39 @@ RRG.resolveGoogleRedirect().then(function(result){
     refreshChoice();
   }
 });
-if (RRG.isEmailLink()){
+// ── Email-link completion driver (v2.15.0) ──
+// The recovery step: the REAL reason the link failed, in friendly
+// words (RRG.emailLinkErrorInfo), the raw error code in small text,
+// and a one-tap fresh link to the email that was attempted. The
+// player is never dropped back on the choices with no explanation.
+function showLinkProblem(err){
+  const info = RRG.emailLinkErrorInfo(err);
+  if (err && err.linkEmail) flow.linkEmail = err.linkEmail;
+  $("linkProblemTitle").textContent = info.title;
+  $("linkProblemMsg").textContent = info.message;
+  $("linkProblemEmail").textContent = flow.linkEmail || "";
+  $("linkProblemCode").textContent = info.code ? "Error code: " + info.code : "";
+  $("linkProblemCodeWrap").classList.toggle("hidden", !info.code);
+  setStatus("");
+  showStep("linkProblem");
+  refreshChoice();
+}
+function attemptEmailLink(confirmedEmail){
   // Routing is held while the link completes AND any stashed Google
   // credential is linked (v2.5.16): onAuthStateChanged fires the
   // moment the link signs in, and without the hold the page would
   // route away before the linking — and its outcome note — landed.
   flow.suppressRoute = true;
   setStatus("Completing your sign-in…");
-  RRG.completeEmailLink().then(async function(){
+  RRG.completeEmailLink(confirmedEmail).then(async function(result){
+    if (result && result.status === "needs-email"){
+      // The link was opened in a different browser (the normal
+      // phone case): nothing consumed, nothing failed — ask for
+      // the email in-page and complete with it on Continue.
+      setStatus("");
+      showStep("confirmEmail");
+      return;
+    }
     let note = "";
     try {
       // v2.13.0: in add-mode the v2.5.16 Google-linking step is
@@ -571,12 +655,13 @@ if (RRG.isEmailLink()){
       setStatus("");
       route();
     }
-  }).catch(function(){
+  }).catch(function(err){
     flow.suppressRoute = false;
-    setStatus("That sign-in link didn't work — it may have expired or already been used. Request a fresh link below.");
-    if (flow.step === "loading") showStep("choice");
-    refreshChoice();
+    showLinkProblem(err);
   });
+}
+if (RRG.isEmailLink()){
+  attemptEmailLink(null);
 }
 </script>
 </body>
