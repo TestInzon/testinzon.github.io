@@ -202,7 +202,6 @@
         <div class="field"><button id="addFriendBtn">📨 Send friend request</button></div>
       </div>
       <p class="note" id="friendsStatus"></p>
-      <div id="friendProfileCard" class="hidden" style="margin-top:10px;"></div>
       <div id="friendRequestsWrap" class="hidden">
         <div class="group-label" id="friendRequestsLabel">📩 Friend requests</div>
         <div id="friendRequestsList"></div>
@@ -227,6 +226,18 @@
     <p class="note hidden" id="friendsGuestNote">🔒 Sign in to keep a friends list — guests can't save friends yet. Your name and character still show up properly in every match.</p>
   </div>
 
+</div>
+
+<!-- v2.18.4: the friend profile as a modal in the game title
+     cards' overlay language — a separate overlay element that
+     shares their classes (see renderFriendProfile below and
+     the .fp-* note in app.css). The game card itself (#gameCard,
+     built by app-common.js) is untouched. -->
+<div id="friendProfileModal" class="tc-backdrop" hidden>
+  <div class="tc-card" role="dialog" aria-modal="true" aria-label="Friend profile">
+    <button type="button" class="tc-close" id="fpClose" aria-label="Close">✕</button>
+    <div class="fp-body" id="fpBody"></div>
+  </div>
 </div>
 
 <script src="firebase-config.js"></script>
@@ -433,12 +444,46 @@ function renderFriends(){
   $("offlineGroupLabel").textContent = "Offline · " + offline.length;
   $("friendsOnlineList").innerHTML = online.length ? online.map(friendRowHTML).join("") : '<p class="note">No friends online right now.</p>';
   $("friendsOfflineList").innerHTML = offline.length ? offline.map(friendRowHTML).join("") : '<p class="note">Everyone is online 🎉</p>';
-  renderFriendProfileCard();
+  renderFriendProfile();
 }
-function renderFriendProfileCard(){
-  const box = $("friendProfileCard");
-  const fuid = home.viewingUid;
-  if (!fuid || !RRG.friends[fuid]){ box.classList.add("hidden"); box.innerHTML = ""; return; }
+// ── Friend profile modal (v2.18.4) ──
+// Paul (19 Dec 2026): the old inline card blended into the
+// page — "would be good for the view profile button to have
+// clearer distinction between the new information being shown
+// to me regarding their profile and what was on the page
+// before I clicked that button. should we do a popup modal?"
+// Muse recommended the game title cards' overlay language;
+// Paul approved ("do as recommended"). So the friend profile
+// is now a MODAL: a separate overlay element (#friendProfileModal
+// in the markup above) that SHARES the v2.10.0 title cards'
+// classes — .tc-backdrop over the page, a .tc-card, the
+// .tc-close ✕, the .tc-play pill for its action — while the
+// game-card element itself (#gameCard, app-common.js) is
+// untouched. Only two new classes exist, both in app.css:
+// .fp-body (the card's scrolling region — the title card
+// never scrolls by design, a profile must) and .fp-send
+// (the Send button's top margin). Paul's own Home profile
+// is unchanged; this is only the FRIEND view, and the old
+// inline rendering path is gone — this is the one path.
+// Dismissal is the title cards' set: ✕, a press on the
+// backdrop outside the card, Esc. The v2.17.0 achievement
+// popover rides ABOVE the card (.ach-pop z-index 1450 over
+// the backdrop's 1400), so a friend's tiles keep their
+// hover / press-and-hold popovers inside the modal — and
+// the popover outranks the modal: while one is open, Esc
+// and a backdrop press close the POPOVER only. The two
+// guards in wireFriendProfileModal listen on window in the
+// capture phase for exactly that reason: app-common's
+// popover handlers sit on document (bubble for Esc, capture
+// for the outside press), so a window-capture listener
+// always reads the popover's state as the gesture begins,
+// before the popover's own handler can change it.
+let fpTimer = null, fpHtml = "";
+function fpPopoverOpen(){
+  const p = document.getElementById("achPop");
+  return !!(p && p.classList.contains("show"));
+}
+function friendProfileHTML(fuid){
   const info = RRG.friendInfo[fuid] || {};
   const online = !!(info.presence && info.presence.online === true);
   // The friend-facing render (v2.2.0): only the two personal-tracker
@@ -448,18 +493,103 @@ function renderFriendProfileCard(){
   // allows them to be seen (showAchievements, default on); when
   // the switch is off the section is absent entirely.
   const achHTML = RRG.achievementsVisibleFor(info) ? RRG.achievementsHTML(info.achievements) : "";
-  box.innerHTML = profilePreviewHTML(
+  return profilePreviewHTML(
     { name: info.name || "Player", avatarId: info.avatarId, description: info.description || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
     { trackers: info.trackers, online: online }
-  ) + achHTML + '<button type="button" class="ob-textbtn" id="friendProfileClose">Close</button>';
-  box.classList.remove("hidden");
-  // v2.12.0: same two-row achievements collapse as the profile.
-  if (RRG.enhanceAchievements) RRG.enhanceAchievements(box);
-  $("friendProfileClose").addEventListener("click", function(){
-    home.viewingUid = "";
-    renderFriendProfileCard();
-  });
+  ) + achHTML +
+  // v2.18.4: 💬 Send message inside the card (the v2.18.2
+  // route — the v2.4.0 DM deep link). You're looking at the
+  // person; this is the moment you're most likely to want it.
+  '<button type="button" class="tc-play fp-send" data-fp-message="' + fuid + '">💬 Send message</button>';
 }
+function renderFriendProfile(){
+  const modal = $("friendProfileModal");
+  const fuid = home.viewingUid;
+  if (!fuid || !RRG.friends[fuid]){ closeFriendProfile(); return; }
+  if (modal.hidden){
+    if (fpTimer){ clearTimeout(fpTimer); fpTimer = null; }
+    // Scroll lock, exactly the title cards' (v2.12.0): html
+    // reserves its gutter (scrollbar-gutter: stable), so
+    // hiding the page scrollbar shifts nothing — no snapping.
+    document.documentElement.classList.add("tc-open");
+    if (document.body) document.body.classList.add("tc-open");
+    modal.hidden = false;
+    void modal.offsetWidth; // let the fade start from the hidden state
+    modal.classList.add("show");
+    try { $("fpClose").focus({ preventScroll: true }); } catch(e){}
+  }
+  // Refresh in place while open (friend info and achievements
+  // hydrate after the first paint), but only when the words
+  // actually changed — a no-op rewrite would reset the card's
+  // scroll and churn an open popover for nothing.
+  const html = friendProfileHTML(fuid);
+  if (html !== fpHtml){
+    fpHtml = html;
+    const body = $("fpBody");
+    body.innerHTML = html;
+    // v2.12.0: same two-row achievements collapse as the profile.
+    if (RRG.enhanceAchievements) RRG.enhanceAchievements(body);
+  }
+}
+function closeFriendProfile(){
+  const modal = $("friendProfileModal");
+  if (!modal || modal.hidden) return;
+  const uid = home.viewingUid;
+  home.viewingUid = "";
+  fpHtml = "";
+  modal.classList.remove("show");
+  if (fpTimer) clearTimeout(fpTimer);
+  fpTimer = setTimeout(function(){
+    fpTimer = null;
+    modal.hidden = true;
+    // v2.12.0: release the scroll lock with the card.
+    document.documentElement.classList.remove("tc-open");
+    if (document.body) document.body.classList.remove("tc-open");
+    $("fpBody").innerHTML = "";
+    // Focus returns to the control that led here. The View
+    // profile item itself is gone with its menu by now, so
+    // the friend's ⋯ button — the stable control that opened
+    // the flow — takes it. (If the friend has left the list
+    // there is no button, and focus simply stays put.)
+    if (uid){
+      const k = document.querySelector('[data-menu="' + uid + '"]');
+      if (k){ try { k.focus({ preventScroll: true }); } catch(e){} }
+    }
+  }, 200);
+}
+function wireFriendProfileModal(){
+  $("fpClose").addEventListener("click", function(){ closeFriendProfile(); });
+  // 💬 Send message: close the modal, then ride the deep link.
+  // (rrgGo replaces the page, so the close's fade and focus
+  // return simply never land — the navigation supersedes them.)
+  $("friendProfileModal").addEventListener("click", function(ev){
+    const b = ev.target && ev.target.closest ? ev.target.closest("[data-fp-message]") : null;
+    if (!b) return;
+    const uid = b.getAttribute("data-fp-message");
+    closeFriendProfile();
+    rrgGo("messages.html#" + uid);
+  });
+  // Backdrop press: only a press whose target IS the backdrop
+  // (never the card or anything inside it), and never while an
+  // achievement popover is open — that press is the popover's
+  // own dismissal, handled by app-common.
+  window.addEventListener("pointerdown", function(ev){
+    const modal = $("friendProfileModal");
+    if (!modal || modal.hidden || ev.target !== modal) return;
+    if (fpPopoverOpen()) return;
+    closeFriendProfile();
+  }, true);
+  // Esc: same precedence — an open popover takes the first
+  // Esc (its own handler closes it); the modal takes the next.
+  window.addEventListener("keydown", function(ev){
+    if (ev.key !== "Escape" && ev.key !== "Esc") return;
+    const modal = $("friendProfileModal");
+    if (!modal || modal.hidden) return;
+    if (fpPopoverOpen()) return;
+    closeFriendProfile();
+  }, true);
+}
+wireFriendProfileModal();
 function revealHome(){
   // Returning players (booted from cache) are already visible — nothing
   // to reveal. A genuinely cold first visit fades in, never snaps.

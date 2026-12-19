@@ -1197,3 +1197,28 @@ html.tc-open, body.tc-open{ overflow:hidden; }
 .ach-pop-how{ margin-top:5px; font-size:.9rem; line-height:1.4; color:var(--ink-mid); }
 .ach-pop-meta{ margin-top:7px; font-size:.8rem; color:var(--ink-light); }
 @media (prefers-reduced-motion: reduce){ .ach-pop{ transition:none; } }
+/* ── v2.18.4: the friend profile modal (.fp-body / .fp-send) ──
+   Paul (19 Dec 2026): the friend profile, rendered inline in
+   the Friends panel, blended into the page; he asked for a
+   popup modal and approved Muse's recommended design — the
+   game title cards' overlay language. The modal (markup in
+   home.html) therefore REUSES the title cards' classes
+   verbatim — .tc-backdrop, .tc-card, .tc-close, .tc-play —
+   on its own separate overlay element, so the two overlays
+   can never drift apart; #gameCard itself is untouched.
+   Only two rules are new:
+   .fp-body is the card's scrolling region. The title card
+   fits one screen and never scrolls (v2.12.1) because its
+   body is fixed copy under a flexing cover; a profile
+   carries trackers plus up to 24 achievement tiles, which
+   cannot fit, so the body scrolls INSIDE the capped card
+   while the backdrop and the page never move. Its flex
+   values mirror .tc-cover's (the card's other flexing
+   region) and its padding is .tc-body's, verbatim.
+   .fp-send is just the Send button's breathing room.
+   The v2.17.0 achievement popover (z-index 1450) rides
+   above the backdrop (1400), so tiles inside the modal
+   keep their popovers — see home.html for the Esc /
+   backdrop-press precedence that follows from that. */
+.fp-body{ flex:1 1 auto; min-height:0; overflow-y:auto; padding:16px 18px 18px; }
+.fp-send{ margin-top:16px; }
