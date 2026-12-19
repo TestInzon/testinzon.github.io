@@ -77,7 +77,7 @@
      its Home backlink stays under that. -->
 <div class="logo-band with-word"><img src="assets/logo-full.png" alt="13 Pages — Alpha and Omega over an open book" width="1152" height="928"><span class="logo-band-word">Showdown</span></div>
 <p class="home-tagline" data-i18n="sd.tagline">Pick your verses — they can span chapters now — hide the text, and recite from memory, by typing or by speaking.</p>
-<div style="text-align:center;"><a class="backlink" href="home.html" data-i18n="sd.backHome">← Home</a></div>
+<div class="u-center"><a class="backlink" href="home.html" data-i18n="sd.backHome">← Home</a></div>
 
 <div class="panel" id="setupPanel">
   <h2 data-i18n="sd.setupH">1 · Choose your verses</h2>
@@ -119,7 +119,7 @@
        draw for everyone, revealed when the round begins. -->
   <div class="row">
     <div class="field"><label data-i18n="sd.passageSource">Passage source</label>
-      <div class="modes" style="margin-bottom:0;">
+      <div class="modes u-mb0">
         <button id="passSourceChosen" type="button" class="active" data-i18n="sd.chosenPassage">📖 Chosen passage</button>
         <button id="passSourceRandom" type="button" data-i18n="sd.randomDraw">🎲 Random draw</button>
       </div>
@@ -148,7 +148,7 @@
        co-host can switch it later in the lobby. -->
   <div class="row">
     <div class="field"><label data-i18n="sd.matchMode">Match mode — everyone in the room plays this way</label>
-      <div class="modes" style="margin-bottom:0;">
+      <div class="modes u-mb0">
         <button id="mpCreateModeType" type="button" class="active" data-i18n="sd.typing">⌨️ Typing</button>
         <button id="mpCreateModeSpeak" type="button" data-i18n="sd.speaking">🎤 Speaking</button>
       </div>
@@ -176,7 +176,7 @@
        announced in the lobby chat. -->
   <div class="lobby-mode-row">
     <span class="mode-badge" id="lobbyModeBadge" data-i18n="sd.typingRoom">⌨️ Typing room</span>
-    <span class="modes mode-switch hidden" id="lobbyModeSwitch" style="margin-bottom:0;">
+    <span class="modes mode-switch hidden u-mb0" id="lobbyModeSwitch">
       <button id="lobbyModeTypeBtn" type="button" data-i18n="sd.typing">⌨️ Typing</button>
       <button id="lobbyModeSpeakBtn" type="button" data-i18n="sd.speaking">🎤 Speaking</button>
     </span>
@@ -231,7 +231,7 @@
     <button id="mpLeaveBtn" data-i18n="sd.leaveRoom">🚪 Leave room</button>
   </div>
   <div id="inviteFriendsPanel" class="hidden">
-    <p class="note" style="font-style:normal;" data-i18n-html="sd.invitePanelNote"><b>Invite friends to this room</b> — tick the friends to invite, then send. They'll see the invite on their homepage.</p>
+    <p class="note u-flat" data-i18n-html="sd.invitePanelNote"><b>Invite friends to this room</b> — tick the friends to invite, then send. They'll see the invite on their homepage.</p>
     <div class="invite-list" id="inviteFriendsList"></div>
     <div class="btn-row">
       <button id="inviteSendBtn" class="primary" data-i18n="sd.sendInvites">📨 Send invites</button>
@@ -3219,7 +3219,7 @@ function showResult(grade, saidText){
 function gradeFromText(text){
   const p = getPassage();
   const said = tokeniseWords(text || "");
-  if (!said.length){ alert(RRG.t("sd.nothingToGrade")); return null; }
+  if (!said.length){ RRG.toast(RRG.t("sd.nothingToGrade")); return null; }
   const grade = gradeRecitation(p.tokens, said, mode);
   lastRoundDurationMs = mpState.active
     ? (mpState.roundStartedAt ? Date.now() - mpState.roundStartedAt : 0)
@@ -3539,6 +3539,7 @@ $("hidePctRange").addEventListener("input", function(){
   }
 });
 $("hidePctRange").value = String(hidePct);
+if (window.RRG && RRG.paintRange) RRG.paintRange($("hidePctRange"));
 $("hidePctLabel").textContent = hidePct + "%";
 $("mpPlayerList").addEventListener("click", function(ev){
   if (!ev.target || !ev.target.closest) return;
