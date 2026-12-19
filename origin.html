@@ -4531,6 +4531,9 @@ init();
       var cb = function(snap){
         dmMetas[key] = snap.val() || null;
         dmRecount();
+        // v2.20.0: a genuinely new incoming message may pop a
+        // device notification (the engine baselines first).
+        rrgNotifyObserveDm(key, dmMetas[key]);
       };
       dmRefs[key] = { ref: ref, cb: cb };
       ref.on("value", cb, function(){});
@@ -4539,10 +4542,18 @@ init();
   }
   function dmAttach(){
     if (!uid || !window.firebase) return;
+    // v2.20.0: a fresh sign-in starts a fresh notification
+    // ledger (baselines land with each listener's first sync).
+    rrgNotifyReset();
     try {
       var db = tpDB();
       dmIndexRef = db.ref("users/" + uid + "/dmIndex");
-      dmIndexCb = function(snap){ dmSyncMetas(snap.val() || {}); };
+      dmIndexCb = function(snap){
+        // v2.20.0: the first index snapshot after sign-in is
+        // the notification baseline (see the engine below).
+        rrgNotifyObserveDmIndex(snap.val() || {});
+        dmSyncMetas(snap.val() || {});
+      };
       dmIndexRef.on("value", dmIndexCb, function(){});
       msgBadgeRef = db.ref("users/" + uid + "/prefs/showMsgBadge");
       msgBadgeCb = function(snap){
@@ -4553,6 +4564,18 @@ init();
         }
       };
       msgBadgeRef.on("value", msgBadgeCb, function(){});
+      // v2.20.0: the device-notifications pref, adopted exactly
+      // like showMsgBadge above — the account's boolean wins
+      // while signed in and is mirrored into the shared
+      // localStorage key the hub's Settings writes.
+      notifyPrefRef = db.ref("users/" + uid + "/prefs/deviceNotifications");
+      notifyPrefCb = function(snap){
+        var v = snap.val();
+        if (typeof v === "boolean") {
+          try { localStorage.setItem(NOTIFY_KEY, v ? "on" : "off"); } catch(e){}
+        }
+      };
+      notifyPrefRef.on("value", notifyPrefCb, function(){});
     } catch(e){}
     // v2.14.0: the friend-request badge shares this lifecycle.
     friendReqAttach();
@@ -4562,7 +4585,11 @@ init();
   function dmDetach(){
     if (dmIndexRef && dmIndexCb) { try { dmIndexRef.off("value", dmIndexCb); } catch(e){} }
     if (msgBadgeRef && msgBadgeCb) { try { msgBadgeRef.off("value", msgBadgeCb); } catch(e){} }
+    if (notifyPrefRef && notifyPrefCb) { try { notifyPrefRef.off("value", notifyPrefCb); } catch(e){} }
     dmIndexRef = null; dmIndexCb = null; msgBadgeRef = null; msgBadgeCb = null;
+    notifyPrefRef = null; notifyPrefCb = null;
+    // v2.20.0: the notification ledger dies with the session.
+    rrgNotifyReset();
     Object.keys(dmRefs).forEach(function(key){
       try { dmRefs[key].ref.off("value", dmRefs[key].cb); } catch(e){}
     });
@@ -4628,6 +4655,9 @@ init();
         var v = snap.val() || {};
         friendReqTotal = Object.keys(v).length;
         renderFriendBadge();
+        // v2.20.0: a genuinely new incoming request may pop a
+        // device notification (the engine baselines first).
+        rrgNotifyObserveFriendRequests(v);
       };
       friendReqRef.on("value", friendReqCb, function(){});
     } catch(e){}
@@ -4657,6 +4687,9 @@ init();
       invitesCb = function(snap){
         invitesTotal = Object.keys(snap.val() || {}).length;
         renderDoorBadge();
+        // v2.20.0: a genuinely new invite may pop a device
+        // notification (the engine baselines first).
+        rrgNotifyObserveInvites(snap.val() || {});
       };
       invitesRef.on("value", invitesCb, function(){});
     } catch(e){}
@@ -4665,6 +4698,243 @@ init();
     if (invitesRef && invitesCb) { try { invitesRef.off("value", invitesCb); } catch(e){} }
     invitesRef = null; invitesCb = null; invitesTotal = 0;
     renderDoorBadge();
+  }
+
+  /* ── Device notifications (v2.20.0) — the hub's engine in
+     app-common.js, mirrored ──
+     The owner (19 Dec 2026) asked for device notifications on a
+     message or a friend request and chose the free tier
+     ("free is best"): the standard Notification API from this
+     open page — no service worker, no web push, no backend.
+     The rules are the hub's, verbatim: the shared opt-in pref
+     (localStorage tp_device_notifications, default OFF, synced
+     through users/<uid>/prefs/deviceNotifications — adopted by
+     the listener in dmAttach above); a per-session seen ledger
+     baselined on each listener's first sync, so pre-existing
+     items never pop and re-syncs never re-pop; one pop-up per
+     arrival, tagged per conversation / person / room so
+     repeats replace rather than stack; the already-looking
+     checks (this page is never the Messages page or the
+     homepage, so here they simply never suppress); and the
+     one-tab lease on tp_notify_lease, shared with the hub, so
+     two open tabs never double-pop. Two honest differences
+     from the hub copy: Origin keeps no friend-name cache, so
+     a DM pop-up resolves the sender's name with a one-off
+     profile read at arrival time (notifyFetchName; the gate
+     runs when the name lands), and a friend request's name
+     comes from the request entry itself, the only name this
+     page holds for a non-friend. The click handler navigates
+     with location.replace — the hub's rrgGo, which this page
+     does not load. */
+  var NOTIFY_KEY = "tp_device_notifications";
+  var NOTIFY_LEASE_KEY = "tp_notify_lease";
+  var notifyPrefRef = null, notifyPrefCb = null;
+  function notifyLsGet(key){ try { return localStorage.getItem(key); } catch(e){ return null; } }
+  function notifyLsSet(key, value){
+    try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch(e){}
+  }
+  function notifyPref(){ return notifyLsGet(NOTIFY_KEY) === "on"; }
+  function notifySupported(){
+    try { return typeof window !== "undefined" && "Notification" in window; } catch(e){ return false; }
+  }
+  function notifyPermission(){
+    if (!notifySupported()) return "unsupported";
+    try { return window.Notification.permission || "default"; } catch(e){ return "unsupported"; }
+  }
+  var notifyTabId = "tab-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  var notifySeen = {
+    dmBase: null, dmTs: {},
+    frBase: false, frTs: {},
+    invBase: false, invTs: {}
+  };
+  var notifyLeaseTimer = null, notifyLeaseHeld = false, notifyInitDone = false;
+  function rrgNotifyReset(){
+    notifySeen.dmBase = null;
+    notifySeen.dmTs = {};
+    notifySeen.frBase = false; notifySeen.frTs = {};
+    notifySeen.invBase = false; notifySeen.invTs = {};
+  }
+  function rrgNotifyInit(){
+    if (notifyInitDone) return;
+    notifyInitDone = true;
+    try {
+      window.addEventListener("beforeunload", function(){
+        try {
+          var lease = JSON.parse(notifyLsGet(NOTIFY_LEASE_KEY) || "null");
+          if (lease && lease.tab === notifyTabId) notifyLsSet(NOTIFY_LEASE_KEY, "");
+        } catch(e){}
+      });
+    } catch(e){}
+  }
+  function rrgNotifyBeat(){
+    rrgNotifyInit();
+    var held = false;
+    try {
+      var raw = notifyLsGet(NOTIFY_LEASE_KEY);
+      var lease = raw ? JSON.parse(raw) : null;
+      if (!lease || lease.tab === notifyTabId || (Date.now() - (lease.ts || 0)) > 12000){
+        notifyLsSet(NOTIFY_LEASE_KEY, JSON.stringify({ tab: notifyTabId, ts: Date.now() }));
+        held = true;
+      } else held = lease.tab === notifyTabId;
+    } catch(e){ held = true; }
+    notifyLeaseHeld = held;
+    if (!notifyLeaseTimer){
+      try { notifyLeaseTimer = setInterval(rrgNotifyBeat, 5000); } catch(e){}
+    }
+  }
+  function rrgNotifyIsLeader(){ rrgNotifyBeat(); return notifyLeaseHeld; }
+  function rrgNotifyPageIs(re){
+    try { return re.test(window.location.pathname || ""); } catch(e){ return false; }
+  }
+  function rrgNotifyViewingDm(otherUid){
+    try {
+      if (typeof document === "undefined" || document.visibilityState !== "visible") return false;
+      if (!rrgNotifyPageIs(/(^|\/)messages\.html$/)) return false;
+      if (window.__rrgOpenDmUid) return window.__rrgOpenDmUid === otherUid;
+      return (window.location.hash || "").replace(/^#/, "") === otherUid;
+    } catch(e){ return false; }
+  }
+  function rrgNotifyViewingRequests(){
+    try {
+      if (typeof document === "undefined" || document.visibilityState !== "visible") return false;
+      if (!rrgNotifyPageIs(/(^|\/)home\.html$/)) return false;
+      return (window.location.hash || "") === "#friends";
+    } catch(e){ return false; }
+  }
+  function rrgNotifyViewingInvites(){
+    try {
+      if (typeof document === "undefined" || document.visibilityState !== "visible") return false;
+      return rrgNotifyPageIs(/(^|\/)home\.html$/);
+    } catch(e){ return false; }
+  }
+  function rrgNotifyDecide(evt){
+    if (!uid) return false;
+    if (!notifyPref()) return false;
+    if (notifyPermission() !== "granted") return false;
+    if (!rrgNotifyIsLeader()) return false;
+    if (evt && evt.viewing) return false;
+    return true;
+  }
+  function rrgNotifyFire(evt){
+    if (!rrgNotifyDecide(evt)) return false;
+    try {
+      var n = new window.Notification(evt.title, { body: evt.body, tag: evt.tag, icon: "assets/logo-icon.png" });
+      n.onclick = function(){
+        try { window.focus(); } catch(e){}
+        try { window.location.replace(evt.url); } catch(e){}
+        try { n.close(); } catch(e){}
+      };
+      return true;
+    } catch(e){ return false; }
+  }
+  function rrgNotifySnippet(text){
+    var t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+    return t.length > 90 ? t.slice(0, 90) + "…" : t;
+  }
+  function notifyOtherUid(convKey){
+    var parts = String(convKey || "").split("__");
+    if (parts.length !== 2) return "";
+    if (parts[0] === uid) return parts[1];
+    if (parts[1] === uid) return parts[0];
+    return "";
+  }
+  function notifyFetchName(otherUid, cb){
+    var fallback = "A friend";
+    if (!otherUid || !window.firebase){ cb(fallback); return; }
+    try {
+      tpDB().ref("users/" + otherUid + "/profile").once("value").then(function(snap){
+        var v = snap.val() || {};
+        cb(v.username || v.displayName || fallback);
+      }, function(){ cb(fallback); });
+    } catch(e){ cb(fallback); }
+  }
+  function rrgNotifyObserveDmIndex(index){
+    if (!uid) return;
+    if (notifySeen.dmBase) return;
+    var base = {};
+    Object.keys(index || {}).forEach(function(key){ base[key] = true; });
+    notifySeen.dmBase = base;
+  }
+  function rrgNotifyObserveDm(convKey, meta){
+    if (!uid || !convKey || !meta) return;
+    rrgNotifyBeat();
+    var lastTs = typeof meta.lastTs === "number" ? meta.lastTs : 0;
+    var seen = notifySeen.dmTs[convKey];
+    if (seen === undefined){
+      if (!notifySeen.dmBase || notifySeen.dmBase[convKey]){
+        notifySeen.dmTs[convKey] = lastTs;
+        return;
+      }
+    }
+    var myUnread = meta.unread && typeof meta.unread[uid] === "number" ? meta.unread[uid] : 0;
+    if (lastTs > (seen || 0)){
+      notifySeen.dmTs[convKey] = lastTs;
+      if (myUnread > 0){
+        var otherUid = notifyOtherUid(convKey);
+        var body = rrgNotifySnippet(meta.lastText);
+        notifyFetchName(otherUid, function(name){
+          rrgNotifyFire({
+            kind: "dm", tag: "dm:" + convKey,
+            title: name, body: body,
+            url: "messages.html#" + otherUid,
+            viewing: rrgNotifyViewingDm(otherUid)
+          });
+        });
+      }
+    }
+  }
+  function rrgNotifyObserveFriendRequests(inMap){
+    if (!uid) return;
+    rrgNotifyBeat();
+    inMap = inMap || {};
+    if (!notifySeen.frBase){
+      notifySeen.frBase = true;
+      Object.keys(inMap).forEach(function(u){ notifySeen.frTs[u] = (inMap[u] && inMap[u].ts) || 0; });
+      return;
+    }
+    Object.keys(inMap).forEach(function(u){
+      if (u in notifySeen.frTs) return;
+      notifySeen.frTs[u] = (inMap[u] && inMap[u].ts) || 0;
+      var entry = inMap[u] || {};
+      var name = entry.name || "Someone";
+      rrgNotifyFire({
+        kind: "fr", tag: "fr:" + u,
+        title: name,
+        body: "Sent you a friend request",
+        url: "home.html#friends",
+        viewing: rrgNotifyViewingRequests()
+      });
+    });
+    Object.keys(notifySeen.frTs).forEach(function(u){
+      if (!(u in inMap)) delete notifySeen.frTs[u];
+    });
+  }
+  function rrgNotifyObserveInvites(map){
+    if (!uid) return;
+    rrgNotifyBeat();
+    map = map || {};
+    if (!notifySeen.invBase){
+      notifySeen.invBase = true;
+      Object.keys(map).forEach(function(code){ notifySeen.invTs[code] = (map[code] && map[code].ts) || 0; });
+      return;
+    }
+    Object.keys(map).forEach(function(code){
+      if (code in notifySeen.invTs) return;
+      notifySeen.invTs[code] = (map[code] && map[code].ts) || 0;
+      var entry = map[code] || {};
+      var name = entry.from || "A friend";
+      var game = entry.game === "impostor" ? "Impostor" : "Showdown";
+      rrgNotifyFire({
+        kind: "inv", tag: "inv:" + code,
+        title: name,
+        body: "Invited you to a game of " + game,
+        url: "home.html#invitesPanel",
+        viewing: rrgNotifyViewingInvites()
+      });
+    });
+    Object.keys(notifySeen.invTs).forEach(function(code){
+      if (!(code in map)) delete notifySeen.invTs[code];
+    });
   }
 
   /* ── Identity chip (project bar) ──

@@ -248,6 +248,10 @@ function openThread(uid){
   if (!RRG.user || !RRG.db() || !uid) return;
   dmCloseThreadListener();
   dmPage.openUid = uid;
+  // v2.20.0: the notification engine's already-looking-at-it
+  // check reads this hook — a thread opened from the list
+  // never moves the hash, so the hash alone can't speak for it.
+  window.__rrgOpenDmUid = uid;
   dmPage.openKey = RRG.dmConvKey(RRG.user.uid, uid);
   dmPage.threadSeen = false;
   $("dmLayout").classList.add("show-thread");
