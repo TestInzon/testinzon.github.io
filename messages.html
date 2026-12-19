@@ -140,8 +140,20 @@ const dmPage = {
   threadQuery: null, threadCb: null,
   profiles: {}, hashOpened: false
 };
-function dmOnline(uid){
+// Presence as THREE states (v2.21.1 — the owner: the thread
+// subtitle "can be the status… Like 'Offline' or 'Online'",
+// and "maybe we allow to hide status as well"): true = online,
+// false = offline, null = NO status to show — either the person
+// isn't a friend any more (nobody here tracks their presence)
+// or they hide their status (profile/showStatus, honoured via
+// RRG.statusVisibleFor). The owner's condition — no doubling up —
+// is kept per surface: the conversation LIST carries status as
+// the avatar dot, the thread HEADER carries it as the subtitle
+// text, and the header avatar wears no dot.
+function dmPresence(uid){
+  if (!RRG.friends[uid]) return null;
   const info = RRG.friendInfo[uid] || {};
+  if (!RRG.statusVisibleFor(info)) return null;
   return !!(info.presence && info.presence.online);
 }
 function dmRecord(uid){
@@ -192,7 +204,7 @@ function dmRowHTML(uid, meta){
   const unread = (meta && meta.unread && typeof meta.unread[me] === "number") ? meta.unread[me] : 0;
   return '<button type="button" class="dm-row' + (unread ? " unread" : "") + (dmPage.openUid === uid ? " on" : "") +
     '" data-dm-open="' + escapeHTML(uid) + '">' +
-    avatarPresenceHTML(rec, dmOnline(uid)) +
+    avatarPresenceHTML(rec, dmPresence(uid)) +
     '<span class="dm-row-main"><span class="dm-row-top"><span class="dm-row-name">' + escapeHTML(rec.name) + "</span>" +
     '<span class="dm-row-time">' + escapeHTML(dmFmtListTime(meta && meta.lastTs)) + "</span></span>" +
     '<span class="dm-row-preview">' + escapeHTML(meta ? (meta.lastText || "") : RRG.t("msg.startConvo")) + "</span></span>" +
@@ -225,9 +237,17 @@ function renderThreadHead(){
   if (!uid) return;
   const rec = dmRecord(uid);
   dmEnsureProfile(uid);
-  $("dmThreadAvatar").innerHTML = avatarPresenceHTML(rec, dmOnline(uid));
+  // v2.21.1: the header avatar carries NO dot — the subtitle is
+  // this surface's one carrier of status (the owner: no doubling up).
+  $("dmThreadAvatar").innerHTML = avatarHTML(rec);
   $("dmThreadName").textContent = rec.name;
-  $("dmThreadSub").textContent = dmOnline(uid) ? RRG.t("msg.onlineNow") : RRG.t("msg.threadSub");
+  // The subtitle IS the friend's live status (the owner, v2.21.1):
+  // Online / Offline, flipping live as presence changes (this
+  // renderer re-runs on every RRG change event, and the
+  // presence listener emits). No status to show (hidden, or no
+  // longer a friend) falls back to the pre-v2.21.1 filler line.
+  const st = dmPresence(uid);
+  $("dmThreadSub").textContent = st === null ? RRG.t("msg.threadSub") : RRG.t(st ? "status.online" : "status.offline");
   const isFriend = RRG.dmIsFriend(uid);
   $("dmComposer").classList.toggle("hidden", !isFriend);
   $("dmNote").classList.toggle("hidden", !isFriend || !$("dmNote").textContent);

@@ -126,6 +126,10 @@
     <div class="setting-text"><b data-i18n="set.achT">🏅 Achievements</b><span data-i18n="set.achSub">Friends can see your achievements on your profile.</span></div>
     <label class="switch-row"><input type="checkbox" id="setShowAchievements"> <span data-i18n="set.on">On</span></label>
   </div>
+  <div class="setting-row">
+    <div class="setting-text"><b data-i18n="set.statusT">🟢 Online status</b><span data-i18n="set.statusSub">Friends can see when you're online.</span></div>
+    <label class="switch-row"><input type="checkbox" id="setShowStatus"> <span data-i18n="set.on">On</span></label>
+  </div>
   <p class="note" id="privacyStatus"></p>
 </div>
 
@@ -393,6 +397,20 @@ $("setShowAchievements").addEventListener("change", function(){
     ? RRG.t("set.achShown")
     : RRG.t("set.achHidden");
 });
+// v2.21.1: the online-status switch — its own pref
+// (prefs/showStatus) plus the public profile mirror, both
+// written by RRG.setStatusVisible (the showAchievements
+// pattern). Display-only: presence itself is still written.
+function renderStatusSetting(){
+  if (document.activeElement !== $("setShowStatus")) $("setShowStatus").checked = RRG.statusPref();
+}
+$("setShowStatus").addEventListener("change", function(){
+  const on = $("setShowStatus").checked;
+  RRG.setStatusVisible(on);
+  $("privacyStatus").textContent = on
+    ? RRG.t("set.statusShown")
+    : RRG.t("set.statusHidden");
+});
 function renderMsgBadgeSetting(){
   if (document.activeElement !== $("setShowMsgBadge")) $("setShowMsgBadge").checked = RRG.msgBadgePref();
 }
@@ -552,9 +570,10 @@ renderMusicSettings();
 renderMsgBadgeSetting();
 renderNotifySetting();
 renderAchievementsSetting();
+renderStatusSetting();
 initAnalytics();
 RRG.init();
-RRG.onChange(function(){ renderShell(); renderAccount(); renderPrivacy(); renderMsgBadgeSetting(); renderNotifySetting(); renderAchievementsSetting(); handleSettingsHash(); });
+RRG.onChange(function(){ renderShell(); renderAccount(); renderPrivacy(); renderMsgBadgeSetting(); renderNotifySetting(); renderAchievementsSetting(); renderStatusSetting(); handleSettingsHash(); });
 </script>
 </body>
 </html>

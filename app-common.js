@@ -224,6 +224,13 @@ function avatarHTML(record){
   return '<img class="avatar-img" src="' + av.src + '" alt="' + escapeHTML(avatarName(av)) + '">';
 }
 function avatarPresenceHTML(record, online){
+  // v2.21.1: online === null renders the wrap with NO dot at all —
+  // "no presence information to show" (the person hides their
+  // status, or this client doesn't track their presence). A
+  // boolean keeps the long-standing meaning: true = green dot,
+  // false = grey dot. Callers pick ONE carrier of status per
+  // surface (the owner: no doubling up) — dot here, or text there.
+  if (online === null) return '<span class="avatar-wrap">' + avatarHTML(record) + "</span>";
   return '<span class="avatar-wrap">' + avatarHTML(record) +
     '<span class="pdot' + (online ? " on" : "") + '"></span></span>';
 }
@@ -358,7 +365,10 @@ function profilePreviewHTML(identity, opts){
   // preview in profile creation and for viewing a friend's profile on
   // the homepage. Game stats and match history never appear here.
   opts = opts || {};
-  let html = '<div class="preview-card">' + avatarPresenceHTML(identity, opts.online !== false) +
+  // opts.online: true/false = the presence dot on/off-state;
+  // null (v2.21.1) = no dot at all — the person hides their
+  // status, so the card shows no presence information.
+  let html = '<div class="preview-card">' + avatarPresenceHTML(identity, opts.online === null ? null : opts.online !== false) +
     '<div class="preview-main"><b>' + escapeHTML(identity.name || rrgT("common.yourName")) + "</b>" +
     '<span class="desc-line">' + escapeHTML(identity.description || rrgT("common.noDesc")) + "</span>";
   if (opts.trackers){
@@ -714,6 +724,7 @@ function rrgSyncFriendListeners(){
       info.showVerses = value.showVerses;
       info.showWords = value.showWords;
       info.showAchievements = value.showAchievements;
+      info.showStatus = value.showStatus;
       rrgEmit();
     };
     const presenceCb = function(snapshot){
@@ -769,6 +780,7 @@ function rrgSyncRequestListeners(){
       const info = RRG.friendReqInfo[ruid] || (RRG.friendReqInfo[ruid] = {});
       info.name = value.username || value.displayName || info.name || "Player";
       if (value.avatarId) info.avatarId = value.avatarId;
+      info.showStatus = value.showStatus;
       rrgEmit();
     };
     const presenceCb = function(snapshot){
@@ -855,6 +867,11 @@ function rrgAttachUserListeners(){
   });
   rrgListen(db.ref("users/" + uid + "/prefs/showAchievements"), function(snapshot){
     rrgAchievementsAdoptAccount(snapshot.val());
+  });
+  // Online-status visibility preference (v2.21.1): same prefs
+  // node, same pattern (see rrgStatusAdoptAccount).
+  rrgListen(db.ref("users/" + uid + "/prefs/showStatus"), function(snapshot){
+    rrgStatusAdoptAccount(snapshot.val());
   });
   // Device notifications preference (v2.20.0): same prefs node,
   // same pattern — the account's stored value wins on sign-in
@@ -958,6 +975,20 @@ function achievementsVisibleFor(profileLike){
   return profileLike.showAchievements !== false;
 }
 RRG.achievementsVisibleFor = achievementsVisibleFor;
+// Can this profile's ONLINE STATUS be seen by OTHER players?
+// (v2.21.1 — the owner: the Messages thread subtitle becomes the
+// friend's status, "and maybe we allow to hide status as
+// well.") The switch lives on the profile (showStatus, default
+// ON), readable by friends exactly like showAchievements.
+// Hiding is a DISPLAY rule only: presence itself keeps being
+// written exactly as before (rrgSetPresence — rooms and games
+// rely on the record); every surface that would SHOW someone's
+// status consults this and renders no status at all for them.
+function statusVisibleFor(profileLike){
+  if (!profileLike) return true;
+  return profileLike.showStatus !== false;
+}
+RRG.statusVisibleFor = statusVisibleFor;
 // The achievements section for a profile: the whole registry,
 // grouped by program. Earned entries carry the date and the
 // program tag; unearned sit greyed with "Not yet" — the quiet
@@ -1317,6 +1348,39 @@ function rrgAchievementsAdoptAccount(value){
   // Keep the public mirror in step with the account value.
   if (RRG.user && RRG._db && (!RRG.profile || RRG.profile.showAchievements !== value)){
     try { RRG._db.ref("users/" + RRG.user.uid + "/profile/showAchievements").set(value); } catch(e){}
+  }
+  rrgEmit();
+}
+// ── Online-status visibility preference (v2.21.1) ──
+// showStatus, default ON — the showAchievements pattern exactly:
+// device mirror in localStorage tp_show_status; the account
+// value at users/<uid>/prefs/showStatus wins on sign-in; PLUS
+// the public mirror on the profile (profile/showStatus — the
+// rules already allow it: profile is public-read and owner-write
+// with no field validation, the same door showAchievements
+// walks through, so NO rules change) so friends' clients can
+// honour it through statusVisibleFor. The toggle lives in the
+// big Settings page, in the privacy panel beside the
+// achievements switch. Presence WRITES never change (see
+// statusVisibleFor) — hiding suppresses display only.
+const STATUS_VIS_KEY = "tp_show_status";
+function statusPref(){ return lsGet(STATUS_VIS_KEY) !== "off"; }
+RRG.statusPref = statusPref;
+RRG.setStatusVisible = function(on){
+  lsSet(STATUS_VIS_KEY, on ? "on" : "off");
+  if (RRG.user && RRG._db){
+    try { RRG._db.ref("users/" + RRG.user.uid + "/prefs/showStatus").set(!!on); } catch(e){}
+    try { RRG._db.ref("users/" + RRG.user.uid + "/profile/showStatus").set(!!on); } catch(e){}
+  }
+  rrgEmit();
+  return true;
+};
+function rrgStatusAdoptAccount(value){
+  if (typeof value !== "boolean") return;
+  lsSet(STATUS_VIS_KEY, value ? "on" : "off");
+  // Keep the public mirror in step with the account value.
+  if (RRG.user && RRG._db && (!RRG.profile || RRG.profile.showStatus !== value)){
+    try { RRG._db.ref("users/" + RRG.user.uid + "/profile/showStatus").set(value); } catch(e){}
   }
   rrgEmit();
 }
@@ -2345,8 +2409,9 @@ const RRG_STRINGS = {
   "msg.today":         { en: "Today", ko: "오늘" },
   "msg.startConvo":    { en: "Start a conversation", ko: "대화 시작하기" },
   "msg.emptyList":     { en: "No conversations yet — pick a friend under “New message” to say hello. 👋", ko: "아직 대화가 없어요 — “새 메시지”에서 친구를 골라 인사해 보세요. 👋" },
-  "msg.onlineNow":     { en: "Online now", ko: "지금 온라인" },
   "msg.threadSub":     { en: "A friend on the 13 Pages Project", ko: "13페이지 프로젝트의 친구" },
+  "status.online":     { en: "Online", ko: "온라인" },
+  "status.offline":    { en: "Offline", ko: "오프라인" },
   "msg.readonly":      { en: "You and {name} aren't friends anymore, so this conversation is read-only — your history stays here. Re-add them from the Friends list on the Home page to keep chatting.", ko: "{name}님과 더 이상 친구가 아니라 이 대화는 읽기 전용이에요 — 기록은 그대로 남아요. 계속 대화하려면 홈의 친구 목록에서 다시 추가하세요." },
   "msg.emptyThread":   { en: "No messages yet — say hello! 👋", ko: "아직 메시지가 없어요 — 인사해 보세요! 👋" },
   /* ── settings page (settings.html) ── */
@@ -2391,6 +2456,10 @@ const RRG_STRINGS = {
   "set.saveFailed":    { en: "That couldn't be saved just then. Please check your connection and try again.", ko: "방금 저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
   "set.achShown":      { en: "✅ Saved — friends can see your achievements.", ko: "✅ 저장했어요 — 친구가 내 업적을 볼 수 있어요." },
   "set.achHidden":     { en: "✅ Saved — your achievements are hidden from friends. You always see your own.", ko: "✅ 저장했어요 — 업적이 친구에게 숨겨져요. 내 업적은 항상 내가 볼 수 있어요." },
+  "set.statusT":       { en: "🟢 Online status", ko: "🟢 온라인 상태" },
+  "set.statusSub":     { en: "Friends can see when you're online.", ko: "친구가 내가 온라인인지 볼 수 있어요." },
+  "set.statusShown":   { en: "✅ Saved — friends can see when you're online.", ko: "✅ 저장했어요 — 친구가 내가 온라인인지 볼 수 있어요." },
+  "set.statusHidden":  { en: "✅ Saved — your online status is hidden. Friends can't see whether you're online or offline.", ko: "✅ 저장했어요 — 온라인 상태가 숨겨져요. 친구는 내가 온라인인지 오프라인인지 볼 수 없어요." },
   "set.messagesH":     { en: "💬 Messages", ko: "💬 메시지" },
   "set.msgNote":       { en: "The little red count that sits on the Messages item in the sidebar (and in 13 Pages Origin's menu) when friends have written to you. Turning it off only hides the count — your unread messages are still counted underneath, and the true total comes back the moment you turn it on again. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.", ko: "친구가 메시지를 보내면 사이드바의 메시지 항목(그리고 13페이지 Origin의 메뉴)에 붙는 작은 빨간 숫자예요. 꺼도 숫자가 숨겨질 뿐 안 읽은 메시지는 계속 세어지고, 다시 켜면 실제 합계가 바로 돌아와요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
   "set.msgBadgeT":     { en: "💬 Messages badge", ko: "💬 메시지 배지" },

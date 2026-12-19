@@ -2295,7 +2295,12 @@ function openInviteFriends(){
   const fuids = Object.keys(RRG.friends || {});
   const rows = fuids.map(function(fuid){
     const info = RRG.friendInfo[fuid] || {};
-    return { fuid: fuid, name: info.name || RRG.t("shell.player"), avatarId: info.avatarId, online: !!(info.presence && info.presence.online === true), here: !!inRoom[fuid] };
+    // v2.21.1: a friend who hides their status gets NO
+    // online/offline suffix here and does not sort as online —
+    // this panel may not show their status either. "Already in
+    // the room" is room state, not status, and still shows.
+    const hidden = !RRG.statusVisibleFor(info);
+    return { fuid: fuid, name: info.name || RRG.t("shell.player"), avatarId: info.avatarId, online: !hidden && !!(info.presence && info.presence.online === true), hidden: hidden, here: !!inRoom[fuid] };
   }).sort(function(a, b){
     if (a.online !== b.online) return a.online ? -1 : 1;
     return a.name.localeCompare(b.name);
@@ -2305,7 +2310,7 @@ function openInviteFriends(){
         return '<label class="invite-row"><input type="checkbox" data-invite-friend="' + escapeHTML(r.fuid) + '"' + (r.here ? " disabled" : "") + '>' +
           avatarHTML({ avatarId: r.avatarId }) +
           '<span class="friend-main"><b>' + escapeHTML(r.name) + '</b> <span class="note">' +
-          (r.here ? RRG.t("sd.alreadyInRoom") : (r.online ? RRG.t("sd.onlineDot") : RRG.t("sd.offlineDot"))) + "</span></span></label>";
+          (r.here ? RRG.t("sd.alreadyInRoom") : (r.hidden ? "" : (r.online ? RRG.t("sd.onlineDot") : RRG.t("sd.offlineDot")))) + "</span></span></label>";
       }).join("")
     : '<p class="note">' + escapeHTML(RRG.t("sd.noFriendsInvite")) + '</p>';
   $("inviteFriendsNote").textContent = "";

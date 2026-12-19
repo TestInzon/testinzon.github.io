@@ -355,7 +355,10 @@ function friendRowHTML(fuid){
   const info = RRG.friendInfo[fuid] || {};
   const entry = RRG.friends[fuid] || {};
   const name = info.name || entry.name || RRG.t("shell.player");
-  const online = !!(info.presence && info.presence.online === true);
+  // v2.21.1: a friend who hides their status (showStatus)
+  // renders with NO dot at all (null) — no surface may show
+  // their Online/Offline. The dot is this surface's carrier.
+  const online = !RRG.statusVisibleFor(info) ? null : !!(info.presence && info.presence.online === true);
   if (home.confirmUid === fuid){
     return '<div class="friend-row"><div class="confirm-box">' + RRG.t("home.removeQ", { name: escapeHTML(name) }) +
       ' <button type="button" class="small" data-remove-confirm="' + fuid + '">' + RRG.t("home.remove") + '</button>' +
@@ -418,7 +421,8 @@ function friendRequestRowHTML(ruid){
   const entry = ((RRG.friendRequests || {}).in || {})[ruid] || {};
   const info = RRG.friendReqInfo[ruid] || {};
   const name = info.name || entry.name || RRG.t("shell.player");
-  const online = !!(info.presence && info.presence.online === true);
+  // v2.21.1: hidden status → no dot (null), as on friend rows.
+  const online = !RRG.statusVisibleFor(info) ? null : !!(info.presence && info.presence.online === true);
   return '<div class="friend-row">' +
     avatarPresenceHTML(info, online) +
     '<div class="friend-main"><b>' + escapeHTML(name) + "</b>" +
@@ -430,7 +434,8 @@ function sentRequestRowHTML(ruid){
   const entry = ((RRG.friendRequests || {}).out || {})[ruid] || {};
   const info = RRG.friendReqInfo[ruid] || {};
   const name = info.name || entry.name || RRG.t("shell.player");
-  const online = !!(info.presence && info.presence.online === true);
+  // v2.21.1: hidden status → no dot (null), as on friend rows.
+  const online = !RRG.statusVisibleFor(info) ? null : !!(info.presence && info.presence.online === true);
   return '<div class="friend-row">' +
     avatarPresenceHTML(info, online) +
     '<div class="friend-main"><b>' + escapeHTML(name) + "</b>" +
@@ -482,13 +487,18 @@ function renderFriends(){
     const nb = (RRG.friendInfo[b] && RRG.friendInfo[b].name) || "";
     return na.localeCompare(nb);
   };
+  // v2.21.1: the Online group holds only friends who are
+  // online AND show their status. A friend who hides it lands
+  // in the second group with no dot — indistinguishable there
+  // from a truly offline friend, which is exactly the privacy
+  // the switch promises; no per-person marker names their state.
   const online = ids.filter(function(fuid){
     const info = RRG.friendInfo[fuid] || {};
-    return info.presence && info.presence.online === true;
+    return RRG.statusVisibleFor(info) && info.presence && info.presence.online === true;
   }).sort(byName);
   const offline = ids.filter(function(fuid){
     const info = RRG.friendInfo[fuid] || {};
-    return !(info.presence && info.presence.online === true);
+    return !(RRG.statusVisibleFor(info) && info.presence && info.presence.online === true);
   }).sort(byName);
   $("onlineGroupLabel").textContent = RRG.t("home.onlineCount", { n: online.length });
   $("offlineGroupLabel").textContent = RRG.t("home.offlineCount", { n: offline.length });
@@ -535,7 +545,9 @@ function fpPopoverOpen(){
 }
 function friendProfileHTML(fuid){
   const info = RRG.friendInfo[fuid] || {};
-  const online = !!(info.presence && info.presence.online === true);
+  // v2.21.1: hidden status → online: null → the preview card
+  // renders no presence dot at all (see profilePreviewHTML).
+  const online = !RRG.statusVisibleFor(info) ? null : !!(info.presence && info.presence.online === true);
   // The friend-facing render (v2.2.0): only the two personal-tracker
   // numbers can appear here, each only if that friend allows it. Game
   // stats and match history are owner-only and are not even fetched.
