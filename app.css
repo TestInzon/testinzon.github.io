@@ -1157,3 +1157,26 @@ html.tc-open, body.tc-open{ overflow:hidden; }
   background:var(--panel); color:var(--accent); font:inherit; font-weight:600; cursor:pointer; }
 .ach-collapsible.ach-ready .ach-more, .ach-collapsible.ach-open .ach-more{ display:inline-block; }
 @media (prefers-reduced-motion: reduce){ .ach-clip{ transition:none; } }
+/* ── v2.17.0: the achievement detail popover (.ach-pop, wired
+   in app-common.js) — one shared card that fades in beside a
+   tile: emoji + name, the how-to sentence, and the earned line.
+   Fixed positioning, placed before it is shown, so it never
+   moves the page; its width caps at the viewport so the JS
+   clamp keeps it fully on screen at phone widths. Tiles lose
+   the iOS long-press callout so a hold reads as a hold. */
+.ach-tile{ -webkit-touch-callout:none; }
+.ach-pop{ position:fixed; z-index:1450; width:min(280px, calc(100vw - 16px));
+  background:var(--panel); color:var(--ink); border:1px solid var(--border); border-radius:14px;
+  box-shadow:var(--shadow); padding:12px 32px 12px 14px; text-align:left;
+  opacity:0; transform:translateY(3px); pointer-events:none;
+  transition:opacity .18s ease, transform .18s ease; }
+.ach-pop.show{ opacity:1; transform:translateY(0); pointer-events:auto; }
+.ach-pop-x{ position:absolute; top:6px; right:6px; width:26px; height:26px; padding:0;
+  border:none; border-radius:50%; background:transparent; color:var(--ink-light);
+  font:inherit; font-size:.78rem; line-height:1; cursor:pointer; }
+.ach-pop-x:hover{ background:var(--inset); color:var(--ink); }
+.ach-pop-head{ display:flex; align-items:baseline; gap:8px; font-weight:700; font-size:.98rem; }
+.ach-pop-emoji{ font-size:1.25rem; line-height:1.2; }
+.ach-pop-how{ margin-top:5px; font-size:.9rem; line-height:1.4; color:var(--ink-mid); }
+.ach-pop-meta{ margin-top:7px; font-size:.8rem; color:var(--ink-light); }
+@media (prefers-reduced-motion: reduce){ .ach-pop{ transition:none; } }
