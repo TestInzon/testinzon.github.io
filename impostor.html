@@ -854,6 +854,11 @@ function impOnRoomValue(snap){
   const room = snap.val();
   if (!room){ impLeaveLocal(RRG.t("imp.roomClosed")); return; }
   impState.room = room;
+  // v2.22.1: publish the round state for the invite banner's
+  // hold (app-common), Showdown's mpRenderRoom pattern: while
+  // a round is being played the banner waits in its queue.
+  window.__rrgRoundActive = room.status === "playing";
+  if (typeof RRG !== "undefined" && RRG.inviteBannerSync) RRG.inviteBannerSync();
   if (room.status === "closed"){
     impLeaveLocal(room.closedReason === "expired"
       ? RRG.t("imp.lobbyExpired")
@@ -907,6 +912,10 @@ function impCancelDisconnect(){
   try { ref.child("players/" + impState.playerId + "/online").onDisconnect().cancel(); } catch(e){}
 }
 function impLeaveLocal(msg){
+  // v2.22.1: leaving the room ends any round hold on the
+  // invite banner (app-common).
+  window.__rrgRoundActive = false;
+  if (typeof RRG !== "undefined" && RRG.inviteBannerSync) RRG.inviteBannerSync();
   impDetachRoom();
   impState.code = null; impState.playerId = null; impState.room = null;
   impState.roomRef = null; impState.myReveal = null; impState.deal = null;
