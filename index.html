@@ -137,11 +137,23 @@
   <div class="ob-step hidden" id="stepSent">
     <div class="ob-mail">📬</div>
     <h2>Check your email</h2>
-    <p class="ob-sub">We sent a sign-in link to <b id="sentEmail"></b>.<br>Open it — on this device, if you can — to finish signing in.</p>
+    <p class="ob-sub">We sent a sign-in link to <b id="sentEmail"></b>.</p>
+    <div id="sentWaitBlock" class="hidden">
+      <p class="ob-sub">Open it on any device — that device will just verify, and <b>this screen will sign you in</b>.</p>
+      <div class="ob-pulse"><span></span><span></span><span></span></div>
+      <p class="ob-note" id="waitStatus">Waiting for you to open the link…</p>
+      <button type="button" class="ob-textbtn" id="waitCancelBtn">Cancel</button>
+    </div>
+    <p class="ob-sub hidden" id="sentPlainNote">Open it — on this device, if you can — to finish signing in.</p>
     <p class="ob-note">📧 It comes from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
-    <div class="ob-pulse"><span></span><span></span><span></span></div>
     <button type="button" class="ob-wide" id="resendBtn">↻ Resend the link</button>
     <button type="button" class="ob-textbtn" id="sentBackBtn">Use a different email</button>
+  </div>
+
+  <div class="ob-step hidden" id="stepVerified">
+    <div class="ob-mail">✅</div>
+    <h2>Verified!</h2>
+    <p class="ob-sub">You may now close this tab — your other device is being signed in.</p>
   </div>
 
   <div class="ob-step hidden" id="stepLinkGoogle">
@@ -259,7 +271,8 @@
 // signed-in player is never asked for email again (Firebase persistence).
 const flow = {
   mode: "account", step: "loading", profileStarted: false,
-  suppressRoute: false, routed: false, carousel: null, linkEmail: ""
+  suppressRoute: false, routed: false, carousel: null, linkEmail: "",
+  handoff: null
 };
 // ── Add-account mode (v2.13.0) ──
 // Settings' "Add account" stashes tp_add_slot and sends the player
@@ -282,7 +295,7 @@ function shake(){
   void card.offsetWidth;
   card.classList.add("shake");
 }
-const STEP_IDS = ["stepLoading", "stepChoice", "stepEmail", "stepSent", "stepLinkGoogle", "stepConfirmEmail", "stepLinkProblem", "stepName", "stepAvatar", "stepDesc", "stepDone"];
+const STEP_IDS = ["stepLoading", "stepChoice", "stepEmail", "stepSent", "stepVerified", "stepLinkGoogle", "stepConfirmEmail", "stepLinkProblem", "stepName", "stepAvatar", "stepDesc", "stepDone"];
 function showStep(step){
   flow.step = step;
   STEP_IDS.forEach(function(id){ $(id).classList.toggle("hidden", id !== "step" + step.charAt(0).toUpperCase() + step.slice(1)); });
@@ -394,6 +407,17 @@ function route(){
   if (flow.step === "loading") showStep("choice");
   refreshChoice();
 }
+// The Check-your-email step in its two shapes (v2.18.0): WAITING —
+// the main flow's hand-off send, polling for the other device's
+// verification — or PLAIN, for sends whose link carries no hand-off
+// and signs in wherever it is opened.
+function showSent(email, waiting){
+  $("sentEmail").textContent = email;
+  $("sentWaitBlock").classList.toggle("hidden", !waiting);
+  $("sentPlainNote").classList.toggle("hidden", waiting);
+  if (waiting) $("waitStatus").textContent = "Waiting for you to open the link…";
+  showStep("sent");
+}
 async function sendLink(){
   const email = $("emailInput").value.trim();
   const errorEl = $("emailError");
@@ -405,17 +429,52 @@ async function sendLink(){
   errorEl.textContent = "";
   $("sendLinkBtn").disabled = true;
   try {
-    await RRG.sendLink(email);
-    $("sentEmail").textContent = email;
-    showStep("sent");
+    if (ADD_MODE){
+      // v2.18.0: add-account keeps the plain send — no hand-off, no
+      // waiting step. The add slot's story stays exactly v2.13.0's:
+      // the link completes against the add slot in this browser,
+      // and anywhere else against the default slot, as documented.
+      await RRG.sendLink(email);
+      showSent(email, false);
+    } else {
+      // A resend replaces the hand-off it interrupts: stop the old
+      // wait (its record is deleted) before the new link goes out.
+      stopHandoffWait(true);
+      await RRG.sendLinkHandoff(email);
+      showSent(email, true);
+      startHandoffWait();
+    }
   } catch(e){
     errorEl.textContent = "The sign-in email couldn't be sent just then. Please check the address and try again.";
-    // The account-exists panel sends through this same function; its
-    // error field lives on the (hidden) email step, so mirror the
-    // failure to the status line where the player can see it.
-    if (flow.step === "linkGoogle") setStatus("The sign-in email couldn't be sent just then. Please check the address and try again.");
+    // A failed RESEND happens on the (hidden-field) sent step: say
+    // it where the player is looking, in the waiting line.
+    if (flow.step === "sent") $("waitStatus").textContent = "The fresh link couldn't be sent just then — please check your connection and try again.";
   } finally {
     $("sendLinkBtn").disabled = false;
+  }
+}
+// The account-exists panel's send (v2.5.16's detour): a PLAIN link,
+// exactly as before v2.18.0 — its job is to sign THIS browser in so
+// the stashed Google credential can be linked onto the account, so
+// it deliberately carries no hand-off.
+async function sendLinkPlain(){
+  const email = $("emailInput").value.trim();
+  const errorEl = $("emailError");
+  if (!RRG.validEmail(email)){
+    errorEl.textContent = "Please enter your email address.";
+    $("emailInput").focus();
+    return;
+  }
+  errorEl.textContent = "";
+  try {
+    await RRG.sendLink(email);
+    showSent(email, false);
+  } catch(e){
+    errorEl.textContent = "The sign-in email couldn't be sent just then. Please check the address and try again.";
+    // The account-exists panel's error field lives on the (hidden)
+    // email step, so mirror the failure to the status line where
+    // the player can see it.
+    setStatus("The sign-in email couldn't be sent just then. Please check the address and try again.");
   }
 }
 async function finishProfile(){
@@ -513,11 +572,20 @@ $("choiceGuestBtn").addEventListener("click", function(){ if (ADD_MODE) return; 
 $("addCancelBtn").addEventListener("click", function(){ RRG.cancelAdd(); rrgGo("home.html"); });
 $("emailBackBtn").addEventListener("click", function(){ showStep("choice"); });
 $("googleBtn").addEventListener("click", googleSignIn);
-$("linkGoogleSendBtn").addEventListener("click", sendLink);
+$("linkGoogleSendBtn").addEventListener("click", sendLinkPlain);
 $("linkGoogleBackBtn").addEventListener("click", function(){ showStep("email"); });
 $("sendLinkBtn").addEventListener("click", sendLink);
 $("resendBtn").addEventListener("click", sendLink);
-$("sentBackBtn").addEventListener("click", function(){ showStep("email"); });
+$("sentBackBtn").addEventListener("click", function(){ stopHandoffWait(true); showStep("email"); });
+$("waitCancelBtn").addEventListener("click", function(){
+  // Cancel the hand-off wait: stop polling, delete the hand-off
+  // record and the local pending note, and return to the choices.
+  stopHandoffWait(true);
+  flow.suppressRoute = false;
+  setStatus("");
+  showStep("choice");
+  refreshChoice();
+});
 // ── Email-link confirm + recovery steps (v2.15.0) ──
 $("confirmEmailBtn").addEventListener("click", function(){
   const email = $("confirmEmailInput").value.trim();
@@ -636,6 +704,12 @@ function attemptEmailLink(confirmedEmail){
       showStep("confirmEmail");
       return;
     }
+    // v2.18.0: this device signed in with a link directly, so any
+    // hand-off it was still waiting on is moot — retire it (record
+    // deleted, pending note cleared) rather than leaving it behind.
+    const staleHandoff = RRG.handoffPendingGet();
+    if (staleHandoff) RRG.handoffDelete(staleHandoff.id);
+    RRG.handoffPendingClear();
     let note = "";
     try {
       // v2.13.0: in add-mode the v2.5.16 Google-linking step is
@@ -660,8 +734,117 @@ function attemptEmailLink(confirmedEmail){
     showLinkProblem(err);
   });
 }
+// ── Cross-device hand-off: the wait, the claim, the verify (v2.18.0) ──
+// The requesting device polls linkHandoffs/<id> on a light interval
+// while the Check-your-email step shows its waiting shape. The wait
+// ends one of four ways: the record lands (claim it below), the
+// 10-minute freshness window runs out (plain words + the step's own
+// Resend / Cancel), the player cancels or backs out (record and
+// pending note deleted), or a resend replaces the hand-off.
+let handoffTimer = null;
+function stopHandoffWait(clearPending){
+  if (handoffTimer){ clearInterval(handoffTimer); handoffTimer = null; }
+  if (clearPending){
+    const pending = RRG.handoffPendingGet();
+    if (pending) RRG.handoffDelete(pending.id);
+    RRG.handoffPendingClear();
+    flow.handoff = null;
+  }
+}
+function startHandoffWait(){
+  const pending = RRG.handoffPendingGet();
+  if (!pending) return;
+  flow.handoff = pending;
+  stopHandoffWait(false);
+  handoffTimer = setInterval(pollHandoff, 3000);
+  pollHandoff();
+}
+async function pollHandoff(){
+  const pending = flow.handoff;
+  if (!pending){ stopHandoffWait(false); return; }
+  if (Date.now() - pending.ts > RRG.HANDOFF_TTL_MS){
+    // Ten minutes, no verification: say so plainly and stop. The
+    // step's Resend and Cancel stay live, so the player is never
+    // stranded on a dead wait.
+    stopHandoffWait(false);
+    flow.handoff = null;
+    $("waitStatus").textContent = "Still waiting — the link doesn't seem to have been opened yet. If you did open it and saw “Verified!”, give this screen a moment. Otherwise, check your email and open the link, or send a fresh one.";
+    return;
+  }
+  let rec = null;
+  try { rec = await RRG.handoffFetch(pending.id); } catch(e){ return; }
+  if (!rec) return; // not verified yet — keep waiting
+  stopHandoffWait(false);
+  flow.handoff = null;
+  if (!RRG.handoffRecordFresh(rec, Date.now())){
+    // The record arrived too stale to trust: drop it and land on
+    // the recovery step with the expired-hand-off reason.
+    RRG.handoffDelete(pending.id);
+    RRG.handoffPendingClear();
+    const err = { code: "handoff/expired" };
+    err.linkEmail = pending.email;
+    showLinkProblem(err);
+    return;
+  }
+  // Claim: delete the single-use record first, then complete the
+  // sign-in here with the handed-back link.
+  await RRG.handoffDelete(pending.id);
+  claimHandoff(pending.email, rec.link);
+}
+function claimHandoff(email, link){
+  // The same success tail as attemptEmailLink's (the Google-link
+  // consume, its outcome note, then route) — a claimed hand-off is
+  // an ordinary sign-in from this point on.
+  flow.suppressRoute = true;
+  setStatus("Completing your sign-in…");
+  RRG.completeHandoffLink(email, link).then(async function(){
+    let note = "";
+    try {
+      const linkResult = ADD_MODE ? "none" : await RRG.consumePendingGoogleLink();
+      if (linkResult === "linked") note = "✓ Google is now connected to your account — from here on, either way in works.";
+      else if (linkResult === "failed") note = "You're signed in ✓ — Google couldn't be connected this time, but nothing is lost: you can try connecting it again from this page whenever you like.";
+    } catch(e){}
+    flow.suppressRoute = false;
+    if (note){
+      setStatus(note);
+      setTimeout(function(){ route(); }, 2600);
+    } else {
+      setStatus("");
+      route();
+    }
+  }).catch(function(err){
+    flow.suppressRoute = false;
+    showLinkProblem(err);
+  });
+}
+// The opening device's driver (the owner's rule): verify ONLY — write
+// the link back and show the dead-end Verified step. This path
+// never signs in here and never consumes the link. If
+// the write itself fails (connection, rules), fall back to the
+// ordinary v2.15.0 completion on this device so the player is
+// never stranded.
+function attemptHandoffVerify(handoffId){
+  flow.suppressRoute = true;
+  setStatus("Verifying your link…");
+  RRG.handoffVerify(handoffId).then(function(){
+    setStatus("");
+    showStep("verified");
+  }).catch(function(){
+    attemptEmailLink(null);
+  });
+}
 if (RRG.isEmailLink()){
-  attemptEmailLink(null);
+  const handoffId = RRG.handoffIdFromUrl(window.location.href);
+  const pending = RRG.handoffPendingGet();
+  if (handoffId && !(pending && pending.id === handoffId)){
+    // A hand-off link opened on a device that did NOT request it:
+    // verify-only. (A device whose pending record matches the ID
+    // requested this very link — its open is the ordinary v2.15.0
+    // completion below.)
+    attemptHandoffVerify(handoffId);
+  } else {
+    attemptEmailLink(null);
+  }
 }
 </script>
 </body>
