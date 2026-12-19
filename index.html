@@ -799,7 +799,15 @@ async function pollHandoff(){
   if (!rec) return; // not verified yet — keep waiting
   stopHandoffWait(false);
   flow.handoff = null;
-  if (!RRG.handoffRecordFresh(rec, Date.now())){
+  // v2.22.2: the record's ts is a SERVER timestamp (written by the
+  // verifying device via ServerValue.TIMESTAMP), so its freshness
+  // is judged in SERVER time (RRG.serverNow) — never this device's
+  // raw clock, which could run minutes fast and call a fresh
+  // verification "expired" (the clock-skew rule). While the offset
+  // is still unknown the local clock stands in, as before; the
+  // poller's next pass three seconds later will have it.
+  const handoffNow = (typeof RRG.serverNow === "function") ? RRG.serverNow() : null;
+  if (!RRG.handoffRecordFresh(rec, handoffNow === null ? Date.now() : handoffNow)){
     // The record arrived too stale to trust: drop it and land on
     // the recovery step with the expired-hand-off reason.
     RRG.handoffDelete(pending.id);

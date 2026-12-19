@@ -261,6 +261,10 @@
 <div class="panel" id="studyPanel">
   <h2 data-i18n="sd.studyH">2 · Read &amp; memorise</h2>
   <div id="studyText"></div>
+  <!-- v2.22.2 (C12): the study panel's own status line — home of
+       the solo random-draw note (sd.soloDrew), which used to be
+       written to a non-existent #setupStatus and throw. -->
+  <p class="note" id="studyStatus"></p>
   <!-- v2.8.0 (the owner; corrected 18 Dec 2026, 2:43 AM AEDT): the
        hide % is a ROOM setting in a match — the host or a
        co-host sets it in the lobby and it applies to everyone
@@ -492,7 +496,18 @@ let mpState = {
   roundStartedAt: 0, finishRequestedRound: null, leaving: false,
   lobbyTimer: null, bots: {}, discRefs: [],
   startTimers: [], startFlipFor: null, studiedRound: null, graceAutoRound: null,
-  seatToken: ""
+  seatToken: "",
+  // v2.22.2: the Firebase server clock's offset from this device's
+  // clock (`.info/serverTimeOffset`), null until the first value
+  // lands. Every staleness/expiry judgement over a server-written
+  // timestamp is made in server time via mpServerNow() — see the
+  // SERVER TIME FOR STALENESS rule (the clock-skew join-vanish).
+  serverOffsetMs: null,
+  // v2.22.2: the double-observation guard's notebook — playerId →
+  // the offlineSince stamp this client has already SEEN stale
+  // once. A sweep may only act on a seat whose stamp it has now
+  // observed stale on two separate passes (see mpStaleConfirmed).
+  sweepSeen: {}
 };
 function isFirebaseConfigured(cfg){
   if (!cfg) return false;
@@ -692,15 +707,59 @@ function mpRegisterDisconnect(){
 function mpClearLobbyTimer(){
   if (mpState.lobbyTimer){ clearTimeout(mpState.lobbyTimer); mpState.lobbyTimer = null; }
 }
+// v2.22.2 — the lobby deadline in SERVER time. Before this
+// release the deadline was a bare number written from whichever
+// client's LOCAL clock last touched it (creator, joining player,
+// rematch) and judged by the host's local clock: a joiner whose
+// clock ran 25 minutes slow dragged the deadline 25 minutes
+// earlier by the act of joining (reproduced in simulation), and
+// the host would have closed the lobby early with a genuine
+// "lobby-timeout". The deadline is now anchored on
+// `lobbyStamp` — a SERVER timestamp (ServerValue.TIMESTAMP)
+// written at creation and at every reset — and judged against
+// mpServerNow(), failing toward keeping the lobby while the
+// offset is unknown. `lobbyExpiresAt` is still written alongside
+// (from the writer's clock) for any older reader, and a room
+// written before this release (stamp absent) is judged by the
+// old local rule — such rooms live at most 30 minutes anyway.
+function mpLobbyExpired(room){
+  if (!room) return false;
+  if (typeof room.lobbyStamp === "number"){
+    const now = mpServerNow();
+    if (now === null) return false; // offset unknown — fail toward keeping the lobby
+    return (now - room.lobbyStamp) > MP_LOBBY_TTL_MS;
+  }
+  if (typeof room.lobbyExpiresAt === "number") return Date.now() >= room.lobbyExpiresAt;
+  return false;
+}
+function mpLobbyRemainingMs(room){
+  if (!room) return null;
+  if (typeof room.lobbyStamp === "number"){
+    const now = mpServerNow();
+    if (now === null) return null; // cannot judge yet — the arm retries shortly
+    return (room.lobbyStamp + MP_LOBBY_TTL_MS) - now;
+  }
+  if (typeof room.lobbyExpiresAt === "number") return room.lobbyExpiresAt - Date.now();
+  return null;
+}
 // Arms (or clears) the invisible lobby-deadline watch for the room
 // just rendered. Only the host's client ever closes the room — every
 // other client simply reacts to the "closed" status through the room
 // listener, exactly as it reacts to the host leaving today.
 function mpArmLobbyTimer(room){
   mpClearLobbyTimer();
-  if (!room || room.status !== "lobby" || !room.lobbyExpiresAt) return;
+  if (!room || room.status !== "lobby" || (!room.lobbyExpiresAt && typeof room.lobbyStamp !== "number")) return;
   if (!mpState.isHost) return;
-  const delay = room.lobbyExpiresAt - Date.now();
+  const delay = mpLobbyRemainingMs(room);
+  if (delay === null){
+    // The server-clock offset has not landed yet: check again in
+    // a few seconds rather than judging by the local clock.
+    mpState.lobbyTimer = setTimeout(function(){
+      mpState.lobbyTimer = null;
+      if (mpState.active && mpState.room && mpState.room.status === "lobby") mpArmLobbyTimer(mpState.room);
+    }, 5000);
+    return;
+  }
   if (delay <= 0){ mpExpireLobby(); return; }
   mpState.lobbyTimer = setTimeout(function(){
     mpState.lobbyTimer = null;
@@ -718,7 +777,9 @@ async function mpExpireLobby(){
   try {
     const result = await ref.transaction(function(room){
       if (!room || room.status !== "lobby") return;
-      if (!room.lobbyExpiresAt || Date.now() < room.lobbyExpiresAt) return;
+      // v2.22.2: the guard judges in server time (mpLobbyExpired)
+      // — never the local clock against the deadline stamp.
+      if (!mpLobbyExpired(room)) return;
       room.status = "closed";
       room.closeReason = "lobby-timeout";
       return room;
@@ -741,9 +802,41 @@ async function mpExpireLobby(){
 const MP_OFFLINE_GRACE_MS = 60000;
 let mpSweepBusy = false;
 let mpSweepTimer = null;
+// v2.22.2 — SERVER TIME FOR STALENESS (the clock-skew join-vanish,
+// The owner's live report 19 Dec 2026, reproduced in simulation): the
+// v2.13.3 sweep compared `offlineSince` — a SERVER timestamp,
+// written by the onDisconnect stamp — against the sweeping
+// client's own `Date.now()`. A host whose clock ran more than a
+// minute fast saw every fresh offline mark as already stale and
+// its own sweep deleted the joiner's seat within a second of
+// their phone's routine socket recycle. Judgements over
+// server-written stamps are therefore made in server time:
+// mpServerNow() is this device's best estimate of the server's
+// clock, and while the offset is still unknown it returns null
+// and every judgement fails toward KEEPING the seat/lobby.
+function mpServerNow(){
+  return (typeof mpState.serverOffsetMs === "number" && isFinite(mpState.serverOffsetMs))
+    ? Date.now() + mpState.serverOffsetMs
+    : null;
+}
 function mpOfflineStale(p){
-  return !!(p && !p.isBot && p.online === false && typeof p.offlineSince === "number" &&
-    (Date.now() - p.offlineSince) > MP_OFFLINE_GRACE_MS);
+  if (!p || p.isBot || p.online !== false || typeof p.offlineSince !== "number") return false;
+  const now = mpServerNow();
+  if (now === null) return false; // offset unknown — fail toward keeping the seat
+  return (now - p.offlineSince) > MP_OFFLINE_GRACE_MS;
+}
+// The double-observation guard: the first pass that finds a seat
+// stale only RECORDS the stamp it saw; a later pass may act only
+// if the stamp is unchanged (the player never healed, never
+// re-dropped). Even if a clock estimate were somehow still
+// wrong, a transient mark can never be deleted on a single
+// observation. Pruning a genuinely-gone player costs one extra
+// sweep pass — immaterial next to the 60-second grace.
+function mpStaleConfirmed(id, stamp){
+  if (!id || typeof stamp !== "number") return false;
+  if (mpState.sweepSeen[id] === stamp) return true;
+  mpState.sweepSeen[id] = stamp;
+  return false;
 }
 // If the room says I'm offline but my client is here rendering
 // it, the mark came from a superseded connection — the socket
@@ -782,10 +875,21 @@ async function mpSweepOffline(room){
   const iAmHost = room.hostId === mpState.playerId;
   mpSweepBusy = true;
   try {
+    // v2.22.2: forget double-observation notes for seats that are
+    // no longer offline with that exact stamp (healed, re-dropped
+    // with a fresh stamp, or gone) — a confirmation only ever
+    // counts against the stamp it was recorded for.
+    for (const seenId of Object.keys(mpState.sweepSeen)){
+      const sp = players[seenId];
+      if (!sp || sp.online !== false || sp.offlineSince !== mpState.sweepSeen[seenId]) delete mpState.sweepSeen[seenId];
+    }
     // The host has been offline past the grace: hand the room
     // over (or close it) exactly once — whichever remaining
-    // client gets there first, the transaction decides.
-    if (!iAmHost && mpOfflineStale(players[room.hostId])){
+    // client gets there first, the transaction decides. v2.22.2:
+    // the double-observation guard applies here too — the first
+    // stale sighting only records the stamp.
+    if (!iAmHost && mpOfflineStale(players[room.hostId]) &&
+        mpStaleConfirmed(room.hostId, (players[room.hostId] || {}).offlineSince)){
       const heir = mpPickHeir(room, room.hostId);
       if (!heir || heir === mpState.playerId || own.isCoHost) await mpSweepHostGone(room, heir);
       return;
@@ -802,10 +906,12 @@ async function mpSweepOffline(room){
     }
     // Guest seats still offline past the grace are removed —
     // the old instant removal, a minute later and re-checked
-    // inside the transaction at the moment it lands.
+    // inside the transaction at the moment it lands. v2.22.2:
+    // only on the SECOND observation of the same stamp
+    // (mpStaleConfirmed) — a single sighting never deletes.
     for (const id of Object.keys(players)){
       if (id === mpState.playerId) continue;
-      if (mpOfflineStale(players[id])){
+      if (mpOfflineStale(players[id]) && mpStaleConfirmed(id, players[id].offlineSince)){
         try {
           await mpState.roomRef.child("players/" + id).transaction(function(cur){
             if (!mpOfflineStale(cur)) return;
@@ -1147,6 +1253,9 @@ async function mpCreateRoom(){
     const room = {
       createdAt: Date.now(), hostId: playerId, status: "lobby", round: 1,
       lobbyExpiresAt: mpLobbyDeadline(),
+      // v2.22.2: the deadline's anchor is a SERVER timestamp;
+      // lobbyExpiresAt rides along for older readers only.
+      lobbyStamp: firebase.database.ServerValue.TIMESTAMP,
       // v2.8.0: the room's mode (chosen above, switchable in the
       // lobby) and the session ledger (points + titles, awarded
       // per round by the session engine).
@@ -1190,7 +1299,14 @@ async function mpJoinRoom(){
     const snapshot = await ref.once("value");
     if (!snapshot.exists()){ mpSetStatus(RRG.t("sd.codeNotFound")); return; }
     const room = snapshot.val();
-    if (room.status === "closed"){ mpSetStatus(RRG.t("sd.lobbyTimeout")); return; }
+    // v2.22.2: a closed room says WHY it closed. Before this
+    // release ANY closed room was reported here as the 30-minute
+    // timeout — so a room the clock-skew sweep had closed as
+    // "host-left" greeted the next joiner with the owner's incognito
+    // message ("This lobby closed — no game was started within
+    // 30 minutes") even though no deadline had ever fired
+    // (reproduced in simulation, scenario DG3).
+    if (room.status === "closed"){ mpSetStatus(room.closeReason === "host-left" ? RRG.t("sd.hostClosed") : RRG.t("sd.lobbyTimeout")); return; }
     if (room.status !== "lobby"){ mpSetStatus(RRG.t("sd.alreadyStarted")); return; }
     if (Object.keys(room.players || {}).length >= MP_MAX_PLAYERS){
       mpSetStatus(RRG.t("sd.roomFull10"));
@@ -1218,6 +1334,9 @@ async function mpJoinRoom(){
       const reset = await ref.transaction(function(current){
         if (!current || current.status !== "lobby") return;
         current.lobbyExpiresAt = mpLobbyDeadline();
+        // v2.22.2: re-anchor the deadline on the SERVER clock —
+        // the joining player's own clock no longer moves it.
+        current.lobbyStamp = firebase.database.ServerValue.TIMESTAMP;
         return current;
       });
       if (reset && reset.snapshot) roomAfterReset = reset.snapshot.val();
@@ -1266,7 +1385,7 @@ async function mpStartMatch(){
   // cancelled start.
   const startAt = Date.now() + 3000;
   try {
-    const updates = { status: "starting", startAt: startAt, lobbyExpiresAt: null };
+    const updates = { status: "starting", startAt: startAt, lobbyExpiresAt: null, lobbyStamp: null };
     if (mpState.room.passageSource === "random"){
       const drawn = drawFromRange(mpState.room.passageRange || mpState.room.passage);
       if (drawn) updates.drawnPassage = drawn;
@@ -1305,14 +1424,14 @@ async function mpCancelStart(){
   if (!mpCanManage()) return;
   mpClearStartTimers();
   try {
-    await mpState.roomRef.update({ status: "lobby", startAt: null, drawnPassage: null, lobbyExpiresAt: mpLobbyDeadline() });
+    await mpState.roomRef.update({ status: "lobby", startAt: null, drawnPassage: null, lobbyExpiresAt: mpLobbyDeadline(), lobbyStamp: firebase.database.ServerValue.TIMESTAMP });
     chatPushEvent(RRG.t("sd.startCancelled"));
   } catch(e){ mpSetGameStatus(RRG.t("sd.cancelFailed")); }
 }
 async function mpRematch(){
   if (!mpState.roomRef || !mpState.room || !mpState.isHost) return;
   const nextRound = (mpState.room.round || 1) + 1;
-  const updates = { status: "lobby", round: nextRound, startedAt: null, submissions: null, lobbyExpiresAt: mpLobbyDeadline(), graceEndsAt: null, startAt: null, drawnPassage: null };
+  const updates = { status: "lobby", round: nextRound, startedAt: null, submissions: null, lobbyExpiresAt: mpLobbyDeadline(), lobbyStamp: firebase.database.ServerValue.TIMESTAMP, graceEndsAt: null, startAt: null, drawnPassage: null };
   // v2.8.0: a random-draw room goes back to its RANGE in the
   // lobby — the next start draws fresh from it.
   if (mpState.room.passageSource === "random" && mpState.room.passageRange) updates.passage = mpState.room.passageRange;
@@ -2137,6 +2256,15 @@ function mpInit(){
   }
   mpState.db = db;
   mpState.enabled = true;
+  // v2.22.2: keep the server-clock offset fresh for the rest of
+  // the multiplayer session (mpServerNow). `.info/serverTimeOffset`
+  // is the SDK's own estimate of (server time − device time).
+  try {
+    db.ref(".info/serverTimeOffset").on("value", function(snap){
+      const v = snap && typeof snap.val === "function" ? snap.val() : null;
+      mpState.serverOffsetMs = (typeof v === "number" && isFinite(v)) ? v : null;
+    });
+  } catch(e){}
   mpSetStatus(RRG.t("sd.mpReady"));
 }
 
@@ -3162,6 +3290,9 @@ function refLabel(p){
 function renderStudy(){
   const p = getPassage();
   $("studyText").innerHTML = passageHTML(p);
+  // v2.22.2 (C12): a fresh study render clears the draw note —
+  // startSoloRound sets it again after this call on a draw.
+  $("studyStatus").textContent = "";
   $("passageMeta").textContent = RRG.t("sd.metaWords", { label: refLabel(p), n: p.tokens.length });
   $("studyPanel").classList.remove("hidden");
   $("testPanel").classList.add("hidden");
@@ -3242,7 +3373,12 @@ function gradeFromText(text){
   // tests and multiplayer submissions. A multiplayer win is added separately
   // once the final standings are known (see acctMaybeRecordWin).
   const inMpRound = !!(mpState.active && mpState.room && mpState.room.status === "playing");
-  recordStats(grade, inMpRound ? "multiplayer" : "solo", false);
+  // v2.22.2 (C2, the banking half): a grade produced while seated
+  // in a room that is NOT playing a round banks NOTHING — before
+  // this guard it was recorded as a solo game, so a player idling
+  // in a lobby could farm solo results. Solo stats require no
+  // active room; multiplayer stats require a playing round.
+  if (!mpState.active || inMpRound) recordStats(grade, inMpRound ? "multiplayer" : "solo", false);
   return grade;
 }
 // Microphone access: ask through getUserMedia so the browser itself pops up
@@ -3371,6 +3507,17 @@ $("toSel").addEventListener("change", function(){
 // and (v2.2.8) the setup panel's "▶ Play by yourself" button: hide
 // the text, open the test panel, bring the music in.
 function startSoloRound(){
+  // v2.22.2 (DESIGN §2.3, C2 — "grade yourself inside a match
+  // lobby and bank a solo result"): while this player is seated
+  // in a room there is no solo round to start. Before this guard
+  // the study panel's 🙈 button fell through to here from a
+  // lobby (the room branch in the Hide handler only catches a
+  // playing random-draw round), opened the recite panel mid-lobby
+  // and let Grade me bank a SOLO stat from inside the match. The
+  // random-draw reveal in a playing room is handled by the Hide
+  // handler itself and never reaches this function. Solo play
+  // starts only when no room is active.
+  if (mpState.active) return;
   // v2.8.0: a random-draw solo round draws FIRST and shows the
   // drawn passage to memorise — the next Hide press starts the
   // test on it, exactly as a room round reveals its draw at go.
@@ -3380,7 +3527,12 @@ function startSoloRound(){
       applyDrawnToPickers(drawn);
       soloDrawn = true;
       renderStudy();
-      $("setupStatus").textContent = RRG.t("sd.soloDrew", { label: drawn.label });
+      // v2.22.2 (DESIGN §2.3, C12): this note used to be written
+      // to $("setupStatus") — an element that does not exist
+      // anywhere in the tree — so every solo random draw threw
+      // at this line and skipped the scroll below. Its real home
+      // is the study panel's own status line, #studyStatus.
+      $("studyStatus").textContent = RRG.t("sd.soloDrew", { label: drawn.label });
       $("studyPanel").scrollIntoView({ behavior: "smooth" });
       return;
     }
@@ -3389,9 +3541,9 @@ function startSoloRound(){
   $("studyPanel").classList.add("hidden");
   $("testPanel").classList.remove("hidden");
   // Item 13: a solo round starting is what brings the music in
-  // (fading up); in a match the lobby already started it, and the
-  // round just ducks it while you recite.
-  if (mpState.active) musicSetSoloDuck(true); else musicSoloRoundStart();
+  // (fading up). (v2.22.2: this function is solo-only now — the
+  // C2 guard above — so the old in-match duck branch is gone.)
+  musicSoloRoundStart();
   // v2.8.0: solo rounds run against the target time too, and the
   // hide-% scaffold applies. (Room rounds get both from the room
   // render instead — the room's mode and settings rule there.)

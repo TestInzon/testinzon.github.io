@@ -629,6 +629,20 @@ RRG.onChange = function(cb){
 };
 RRG.db = function(){ return RRG._db; };
 RRG.auth = function(){ return RRG._auth; };
+// v2.22.2 — SERVER TIME FOR STALENESS (the clock-skew rule): the
+// Firebase server clock's offset from this device's clock, fed by
+// `.info/serverTimeOffset` from the moment the database exists.
+// RRG.serverNow() is this device's best estimate of the server's
+// clock, or null while the offset is unknown — any judgement over
+// a server-written timestamp must use it (and fail safe on null),
+// never the raw local clock. Showdown's mpServerNow is the same
+// primitive in the game page's own idiom.
+RRG._serverOffsetMs = null;
+RRG.serverNow = function(){
+  return (typeof RRG._serverOffsetMs === "number" && isFinite(RRG._serverOffsetMs))
+    ? Date.now() + RRG._serverOffsetMs
+    : null;
+};
 function rrgIsSigninPage(){
   const p = window.location.pathname || "";
   return /(^|\/)index\.html$/.test(p) || /(^|\/)$/.test(p);
@@ -2607,6 +2621,7 @@ const RRG_STRINGS = {
   "home.tagline":      { en: "Your profile, friends, and every part of your 13PP in one place.", ko: "내 프로필, 친구, 13PP의 모든 것을 한곳에서." },
   "home.logoWord":     { en: "Home", ko: "홈" },
   "home.loading":      { en: "Loading your homepage…", ko: "홈페이지를 불러오는 중…" },
+  "home.activitiesH":  { en: "🧭 Activities", ko: "🧭 활동" },
   "home.tileOriginSub": { en: "The main part of the Project: read Revelation and hide the words as you learn them.", ko: "프로젝트의 중심: 계시록을 읽고, 배우면서 단어를 숨겨 보세요." },
   "home.tileShowdownSub": { en: "Recite verses from memory — solo or in multiplayer matches with friends, up to 10 players.", ko: "기억한 구절을 암송하세요 — 혼자서도, 친구들과 최대 10명까지 함께도." },
   "home.tileImpostorSub": { en: "Everyone knows the word but one. Find the pretender.", ko: "한 사람만 단어를 몰라요. 가짜를 찾아내세요." },
@@ -3683,6 +3698,13 @@ RRG.init = function(){
     RRG._db = firebase.database(RRG._app);
     RRG._auth = firebase.auth(RRG._app);
     RRG.available = true;
+    // v2.22.2: keep the server-clock offset fresh (RRG.serverNow).
+    try {
+      RRG._db.ref(".info/serverTimeOffset").on("value", function(snap){
+        const v = snap && typeof snap.val === "function" ? snap.val() : null;
+        RRG._serverOffsetMs = (typeof v === "number" && isFinite(v)) ? v : null;
+      });
+    } catch(e){}
   } catch(e){
     RRG.available = false;
     RRG.ready = true;
@@ -4057,9 +4079,13 @@ RRG.handoffDelete = async function(handoffId){
   return true;
 };
 // Fresh = a real record whose server timestamp is at most the TTL
-// old. A small negative age is allowed: the record's clock is the
-// server's, the reader's is the device's, and the two can disagree
-// by a little without anything being wrong.
+// old. A small negative age is allowed for estimation slack.
+// v2.22.2: the caller (index.html's poller) passes SERVER time
+// (RRG.serverNow) as nowMs — the record's ts is a server stamp, so
+// it is judged on the server's clock, not the device's (the
+// clock-skew rule); the local clock is only the stand-in while
+// the offset is unknown. This function stays a pure check on the
+// two numbers it is handed.
 RRG.handoffRecordFresh = function(rec, nowMs){
   if (!rec || typeof rec !== "object") return false;
   if (typeof rec.link !== "string" || !rec.link) return false;

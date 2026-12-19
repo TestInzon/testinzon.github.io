@@ -621,7 +621,11 @@ const impState = {
   seenRound: 0,
   deal: null, lastImpostorId: null, hostProcessed: {}, botBrains: {}, botDebateRound: 0,
   chatRef: null, chatCb: null, chatSeen: {},
-  lobbyTimer: null, lastNudgeAt: 0, stealSel: []
+  lobbyTimer: null, lastNudgeAt: 0, stealSel: [],
+  // v2.22.2 (parity with Showdown): the server-clock offset for
+  // the lobby deadline's server-time judgement (impServerNow) —
+  // null until `.info/serverTimeOffset` first lands.
+  serverOffsetMs: null
 };
 function impSetStatus(msg){ $("impStatus").textContent = msg; }
 function impSetGameStatus(msg){ $("impGameStatus").textContent = msg; }
@@ -681,6 +685,14 @@ function impInit(){
       if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
       impState.db = firebase.database();
     }
+    // v2.22.2 (parity): keep the server-clock offset fresh for
+    // the lobby deadline (impServerNow / impLobbyExpired).
+    try {
+      impState.db.ref(".info/serverTimeOffset").on("value", function(snap){
+        const v = snap && typeof snap.val === "function" ? snap.val() : null;
+        impState.serverOffsetMs = (typeof v === "number" && isFinite(v)) ? v : null;
+      });
+    } catch(e){}
     impSetStatus(RRG.t("imp.ready"));
   } catch(e){
     impSetStatus(RRG.t("imp.unavailable"));
@@ -770,6 +782,9 @@ function impCreateRoom(onCreated){
     game: "impostor",
     hostId: playerId, status: "lobby", round: 0,
     createdAt: now, lobbyExpiresAt: now + IMP_LOBBY_TTL_MS,
+    // v2.22.2: the deadline's anchor is a SERVER timestamp;
+    // lobbyExpiresAt rides along for older readers only.
+    lobbyStamp: firebase.database.ServerValue.TIMESTAMP,
     players: {}, chat: {},
     imp: { phase: "lobby", botsCanImpostor: true, session: { scores: {}, lastRound: 0 } }
   };
@@ -872,16 +887,61 @@ function impOnRoomValue(snap){
 // The lobby deadline (Showdown v2.5.2's pattern): 30 minutes from
 // creation; starting a round clears it. The host's client writes
 // the expiry; every client renders the closed room and leaves.
+// v2.22.2 (parity with Showdown's deadline fix — the SERVER
+// TIME FOR STALENESS rule): the deadline is anchored on
+// `lobbyStamp`, a SERVER timestamp written at creation and at
+// each return to the lobby, and judged against impServerNow() —
+// never a local clock against the stamp. While the offset is
+// unknown the judgement fails toward keeping the lobby. Rooms
+// written before this release carry no stamp and are judged by
+// the old local rule; they live at most 30 minutes anyway.
+// (Impostor has no joiner-side deadline reset — its stamp is
+// only ever written by the host — but the pattern is fixed the
+// same way so the two games cannot drift apart on it.)
+function impServerNow(){
+  return (typeof impState.serverOffsetMs === "number" && isFinite(impState.serverOffsetMs))
+    ? Date.now() + impState.serverOffsetMs
+    : null;
+}
+function impLobbyExpired(room){
+  if (!room) return false;
+  if (typeof room.lobbyStamp === "number"){
+    const now = impServerNow();
+    if (now === null) return false;
+    return (now - room.lobbyStamp) > IMP_LOBBY_TTL_MS;
+  }
+  if (typeof room.lobbyExpiresAt === "number") return Date.now() >= room.lobbyExpiresAt;
+  return false;
+}
+function impLobbyRemainingMs(room){
+  if (!room) return null;
+  if (typeof room.lobbyStamp === "number"){
+    const now = impServerNow();
+    if (now === null) return null;
+    return (room.lobbyStamp + IMP_LOBBY_TTL_MS) - now;
+  }
+  if (typeof room.lobbyExpiresAt === "number") return room.lobbyExpiresAt - Date.now();
+  return null;
+}
 function impArmLobbyTimer(room){
   if (impState.lobbyTimer){ clearTimeout(impState.lobbyTimer); impState.lobbyTimer = null; }
-  if (!room || room.status !== "lobby" || !room.lobbyExpiresAt) return;
-  const ms = room.lobbyExpiresAt - Date.now();
+  if (!room || room.status !== "lobby" || (!room.lobbyExpiresAt && typeof room.lobbyStamp !== "number")) return;
+  const ms = impLobbyRemainingMs(room);
+  if (ms === null){
+    // Offset not landed yet — re-check shortly instead of
+    // judging by the local clock.
+    impState.lobbyTimer = setTimeout(function(){ impArmLobbyTimer(impState.room); }, 5000);
+    return;
+  }
   if (ms <= 0){ impExpireLobby(); return; }
   impState.lobbyTimer = setTimeout(impExpireLobby, ms);
 }
 function impExpireLobby(){
   const room = impState.room;
   if (!room || room.status !== "lobby" || !impState.roomRef) return;
+  // v2.22.2: the close itself re-judges in server time — the
+  // timer is only a prompt, never the proof.
+  if (!impLobbyExpired(room)) return;
   if (impIsHost()){
     impState.roomRef.update({ status: "closed", closedReason: "expired" });
     impChatPushEvent(RRG.t("imp.eventLobbyClosed"));
@@ -1314,7 +1374,7 @@ function impDealRound(){
       : { round: roundNo, role: "faithful", word: word };
   });
   const updates = {
-    status: "playing", round: roundNo, lobbyExpiresAt: null,
+    status: "playing", round: roundNo, lobbyExpiresAt: null, lobbyStamp: null,
     "imp/phase": "clues", "imp/categoryId": cat.id, "imp/categoryName": cat.name,
     "imp/grid": cat.words.map(function(e){ return e.w; }),
     "imp/turnOrder": order, "imp/turnPid": order[0],
@@ -1450,7 +1510,7 @@ function impNextRound(){
   const room = impState.room;
   if (!room || !impIsHost()) return;
   const updates = {
-    status: "lobby", lobbyExpiresAt: Date.now() + IMP_LOBBY_TTL_MS,
+    status: "lobby", lobbyExpiresAt: Date.now() + IMP_LOBBY_TTL_MS, lobbyStamp: firebase.database.ServerValue.TIMESTAMP,
     "imp/phase": "lobby", "imp/categoryId": null, "imp/categoryName": null,
     "imp/grid": null, "imp/turnOrder": null, "imp/turnPid": null,
     "imp/clues": null, "imp/votes": null, "imp/result": null,
