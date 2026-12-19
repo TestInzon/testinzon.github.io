@@ -988,6 +988,13 @@ function rrgAttachUserListeners(){
   rrgListen(db.ref("users/" + uid + "/friends"), function(snapshot){
     RRG.friends = snapshot.val() || {};
     rrgSyncFriendListeners();
+    // v2.24.2 (F9): the DM unread total derives which
+    // conversations are closed from THIS node (rrgDmRecount),
+    // so a removal — or a re-friending — re-derives the total
+    // and the badges that mirror it, without waiting for the
+    // next message to land.
+    rrgDmRecount();
+    rrgRenderDmBadge();
     rrgEmit();
   });
   // Showdown invites (v2.2.0, item 7): friends write invitations into
@@ -1642,7 +1649,22 @@ function rrgDmRecount(){
     const uid = RRG.user.uid;
     Object.keys(RRG._dmMetas).forEach(function(key){
       const meta = RRG._dmMetas[key];
-      if (meta && meta.unread && typeof meta.unread[uid] === "number") total += meta.unread[uid];
+      if (!meta || !meta.unread || typeof meta.unread[uid] !== "number") return;
+      // v2.24.2 (defect hunt F9): a conversation whose other side
+      // is no longer a friend is CLOSED — the thread stays
+      // readable in place, read-only, exactly as it always has,
+      // but its stored unread NEVER counts: not in this total,
+      // and so not in the sidebar badge or the door badge that
+      // mirror it. A message that somehow lands in a closed
+      // conversation (a send already queued while the friendship
+      // ended — see the dmSend server gate) arrives as history,
+      // not as a fresh DM. Closedness is DERIVED from the friends
+      // node — the same source of truth that closes the composer
+      // — so it can never go stale: re-friending reopens the
+      // count with the friendship, no stamp to un-write.
+      const other = dmOtherUid(key, uid);
+      if (other && !dmIsFriend(other)) return;
+      total += meta.unread[uid];
     });
   }
   RRG.dmUnreadTotal = total;
@@ -1996,6 +2018,14 @@ function rrgNotifyObserveDm(convKey, meta){
     notifySeen.dmTs[convKey] = lastTs;
     if (myUnread > 0){
       const otherUid = dmOtherUid(convKey, me);
+      // v2.24.2 (F9): a message that lands in a CLOSED
+      // conversation (the sender is no longer a friend) is
+      // ledgered above — considered exactly once, so a later
+      // re-friending never pops it retroactively — but it
+      // never pops itself: it is history in a read-only
+      // thread, not a fresh DM (the same derivation
+      // rrgDmRecount applies to the badges).
+      if (otherUid && !dmIsFriend(otherUid)) return;
       const info = (RRG.friendInfo && RRG.friendInfo[otherUid]) || {};
       rrgNotifyFire({
         kind: "dm", tag: "dm:" + convKey,
@@ -2467,6 +2497,30 @@ RRG.dmSend = async function(friendUid, rawText){
   const me = RRG.user.uid;
   const key = dmConvKey(me, friendUid);
   const db = RRG._db;
+  // v2.24.2 (defect hunt F9): the local check above reads THIS
+  // client's last-heard friends state — a send fired inside the
+  // unfriend race window (or composed against a stale snapshot)
+  // passed it while the friendship was already gone on the
+  // server, and the unconditional write below landed the message
+  // in a thread the recipient had just closed, unread badge and
+  // all. The gate is now re-proven against the SERVER before
+  // anything is written: a transaction on my OWN friends entry
+  // for this person (owner-read, owner-write — the published
+  // rules already allow both, no rules change) whose update
+  // function only OBSERVES the current value and writes it back
+  // unchanged. If the entry is gone, the send refuses with the
+  // same honest answer the local check gives; if the gate
+  // itself cannot run, the send fails as a send failure rather
+  // than slipping through ungated.
+  let gateState = "error";
+  try {
+    await db.ref("users/" + me + "/friends/" + friendUid).transaction(function(cur){
+      gateState = cur ? "friends" : "gone";
+      return cur;
+    });
+  } catch(e){ gateState = "error"; }
+  if (gateState === "gone") return { ok: false, msg: rrgT("dm.onlyFriends") };
+  if (gateState !== "friends") return { ok: false, msg: rrgT("dm.sendFailed") };
   const now = firebase.database.ServerValue.TIMESTAMP;
   const meta = RRG._dmMetas[key] || null;
   const theirUnread = (meta && meta.unread && typeof meta.unread[friendUid] === "number") ? meta.unread[friendUid] : 0;
@@ -4745,6 +4799,25 @@ RRG.removeFriend = async function(friendUid){
     updates["users/" + RRG.user.uid + "/friendRequests/out/" + friendUid] = null;
     updates["users/" + friendUid + "/friendRequests/in/" + RRG.user.uid] = null;
     updates["users/" + friendUid + "/friendRequests/out/" + RRG.user.uid] = null;
+    // v2.24.2 (F9): closing the friendship closes the
+    // conversation — zero MY unread for it inside the same
+    // update, so the stored count is already clean before a
+    // late-arriving write can bump it again (and rrgDmRecount
+    // derives closed conversations out of the total from here
+    // on, whatever lands). Only when a conversation meta is
+    // actually loaded: writing the child into a conversation
+    // that does not exist would create a partial meta the
+    // rules' validation refuses — and take this whole removal
+    // update down with it. (The stamp is a zeroed child, not a
+    // new meta field: the published meta validation admits no
+    // extra children, and a sender's next full-meta write
+    // would wipe a flag anyway — closedness lives in the
+    // friends node, derived at every counting surface.)
+    const dmKey = dmConvKey(RRG.user.uid, friendUid);
+    const dmMeta = (RRG._dmMetas || {})[dmKey];
+    if (dmMeta && dmMeta.unread && dmMeta.unread[RRG.user.uid]){
+      updates["dms/" + dmKey + "/meta/unread/" + RRG.user.uid] = 0;
+    }
     await RRG._db.ref().update(updates);
     return { ok: true, msg: rrgT("fr.removed", { name: name }), name: name };
   } catch(e){

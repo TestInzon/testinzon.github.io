@@ -3963,16 +3963,79 @@ init();
   /* __WR_COUNTER_BEGIN__ */
   var counted = new Set();
   var total = 0, flushTimer = null, retryTimer = null, wrFailed = false;
+  /* v2.24.2 (defect hunt F10): the v2.8.9 outbox was ONE
+     localStorage key shared by every tab, but each tab kept its
+     own in-memory copy and persisted ABSOLUTE values — two tabs
+     overwrote each other (the hunt watched 25 of 40 revealed
+     words vanish from the trackers counter), and a second tab
+     booting while the first tab's outbox was unflushed re-sent
+     the same deltas through the crash-recovery flush (the
+     mirror-image double-count). The outbox is PER-TAB now:
+       · each tab instance owns exactly one outbox key,
+         "tpWordsPending:<tabId>", and persists / decrements /
+         flushes ONLY its own deltas;
+       · the tabId lives in sessionStorage, so a reload of the
+         same tab keeps its identity (and its outbox), while a
+         new tab mints a fresh one;
+       · a tab heartbeats a liveness stamp ("tpWordsAlive:<tabId>",
+         every 5 s, the notify lease's rhythm); an outbox whose
+         stamp is missing or older than WR_STALE_MS belongs to a
+         closed or crashed tab and is ADOPTED — merged into the
+         adopter's own outbox, claim-and-clear in one synchronous
+         step — at boot and on a slow scan thereafter, so two
+         tabs booting together can take an orphan exactly once
+         between them, and a live tab's outbox is never touched;
+       · the pre-v2.24.2 shared key is ownerless by definition
+         and is adopted (and retired) by the first new-era tab
+         that boots, its deltas migrating into that tab's own
+         outbox — no user's pending words are lost in the move;
+       · the displayed total is DERIVED, never stored per tab:
+         this tab's knowledge of the server-acknowledged count
+         plus the pending stats deltas of EVERY outbox in
+         localStorage. Another tab's ack drains its outbox, and
+         the storage event that drain fires here converts the
+         drained amount into acknowledged knowledge — so the
+         display is continuous across acks, its own and other
+         tabs' alike, and no shared counter is ever written
+         absolutely by anyone (the failure mode this fix removes
+         cannot reappear one level up).
+     The v2.8.9 guarantees hold per tab, unchanged: a delta is
+     persisted before it can be acked, decremented only on ack,
+     and the unload flush still fires. Server writes remain
+     atomic increments, so per-tab ownership is exactly-once. */
   var LS_PENDING = "tpWordsPending";
+  var LS_PENDING_PREFIX = "tpWordsPending:";
+  var LS_ALIVE_PREFIX = "tpWordsAlive:";
+  var WR_TAB_KEY = "tpWordsTabId";
+  var WR_STALE_MS = 12000;
+  var wrTabId = null;
+  try {
+    wrTabId = sessionStorage.getItem(WR_TAB_KEY);
+    if (!wrTabId) {
+      wrTabId = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      sessionStorage.setItem(WR_TAB_KEY, wrTabId);
+    }
+  } catch(e){
+    wrTabId = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+  var LS_MY_PENDING = LS_PENDING_PREFIX + wrTabId;
+  var LS_MY_ALIVE = LS_ALIVE_PREFIX + wrTabId;
   var pending = { stats: 0, trackers: 0 };
   var flying = { stats: false, trackers: false };
+  /* This tab's knowledge of the server-acknowledged count,
+     seeded at boot from the persisted display total minus every
+     pending delta (the total has always counted acked + pending
+     together, in the shared-outbox era and now), then kept
+     current by the sign-in read (a floor, via max), by this
+     tab's own stats acks, and by the storage-event inference
+     below. It is per-tab memory, never a shared stored value. */
+  var serverKnown = 0;
   /* v2.8.16 (prerender gate): set when a flush knocks while this
      page is being prerendered in the background — the send is held
      (see flushWr) and released by the boot gate on activation. */
   var wrFlushHeld = false;
-  try { total = parseInt(localStorage.getItem(LS_TOTAL) || "0", 10) || 0; } catch(e){}
   try {
-    var savedOutbox = JSON.parse(localStorage.getItem(LS_PENDING) || "null");
+    var savedOutbox = JSON.parse(localStorage.getItem(LS_MY_PENDING) || "null");
     if (savedOutbox) {
       if (typeof savedOutbox.stats === "number" && savedOutbox.stats > 0) pending.stats = Math.floor(savedOutbox.stats);
       if (typeof savedOutbox.trackers === "number" && savedOutbox.trackers > 0) pending.trackers = Math.floor(savedOutbox.trackers);
@@ -3983,7 +4046,102 @@ init();
   var syncHideTimer = null;
   function renderCount(){ if (countEl) countEl.textContent = total; }
   function persistLocal(){ try { localStorage.setItem(LS_TOTAL, String(total)); } catch(e){} }
-  function persistPending(){ try { localStorage.setItem(LS_PENDING, JSON.stringify(pending)); } catch(e){} }
+  function persistPending(){ try { localStorage.setItem(LS_MY_PENDING, JSON.stringify(pending)); } catch(e){} }
+  function wrBeat(){ try { localStorage.setItem(LS_MY_ALIVE, String(Date.now())); } catch(e){} }
+  function wrPendingSum(){
+    var sum = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(LS_PENDING_PREFIX) !== 0) continue;
+        var o = JSON.parse(localStorage.getItem(k) || "null");
+        if (o && typeof o.stats === "number" && o.stats > 0) sum += Math.floor(o.stats);
+      }
+    } catch(e){}
+    return sum;
+  }
+  var wrLastSum = 0;
+  function wrRefreshTotal(){
+    var sum = wrPendingSum();
+    wrLastSum = sum;
+    total = serverKnown + sum;
+    renderCount(); persistLocal();
+  }
+  /* Adoption: merge every DEAD tab's outbox into mine. An
+     outbox is dead when its liveness stamp is missing or older
+     than WR_STALE_MS; a live tab's stamp is at most one beat
+     (5 s) old, so a live tab is never adopted. Each orphan is
+     claimed and cleared inside the same synchronous step —
+     remove first, merge second — so two tabs scanning at the
+     same moment cannot both take it: whoever removes it owns
+     it, and the other's read finds nothing. The legacy shared
+     key has no owner and no stamp: it is adopted the same way. */
+  function wrAdoptOrphans(){
+    var adopted = false;
+    try {
+      var now = Date.now();
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k && k.indexOf(LS_PENDING_PREFIX) === 0 && k !== LS_MY_PENDING) keys.push(k);
+      }
+      keys.forEach(function(k){
+        var stamp = localStorage.getItem(LS_ALIVE_PREFIX + k.slice(LS_PENDING_PREFIX.length));
+        var aliveAt = stamp ? (parseInt(stamp, 10) || 0) : 0;
+        if (aliveAt && (now - aliveAt) < WR_STALE_MS) return;
+        var o = JSON.parse(localStorage.getItem(k) || "null");
+        localStorage.removeItem(k);
+        localStorage.removeItem(LS_ALIVE_PREFIX + k.slice(LS_PENDING_PREFIX.length));
+        if (o && ((typeof o.stats === "number" && o.stats > 0) || (typeof o.trackers === "number" && o.trackers > 0))){
+          pending.stats += Math.floor(o.stats || 0);
+          pending.trackers += Math.floor(o.trackers || 0);
+          adopted = true;
+        }
+      });
+      var legacy = JSON.parse(localStorage.getItem(LS_PENDING) || "null");
+      if (legacy){
+        localStorage.removeItem(LS_PENDING);
+        if ((typeof legacy.stats === "number" && legacy.stats > 0) || (typeof legacy.trackers === "number" && legacy.trackers > 0)){
+          pending.stats += Math.floor(legacy.stats || 0);
+          pending.trackers += Math.floor(legacy.trackers || 0);
+          adopted = true;
+        }
+      }
+    } catch(e){}
+    if (adopted) persistPending();
+    return adopted;
+  }
+  wrBeat();
+  setInterval(wrBeat, 5000);
+  wrAdoptOrphans();
+  /* Boot seed for serverKnown: the persisted display total has
+     always counted acknowledged + pending together, so the
+     acknowledged part is what remains once every outbox now in
+     the store (mine, live tabs', freshly adopted orphans') is
+     subtracted back out. */
+  try {
+    var persistedTotal = parseInt(localStorage.getItem(LS_TOTAL) || "0", 10) || 0;
+    serverKnown = Math.max(0, persistedTotal - wrPendingSum());
+  } catch(e){}
+  setInterval(function(){
+    if (wrAdoptOrphans()){
+      wrRefreshTotal(); renderSync();
+      if (uid) scheduleFlush(0);
+    }
+  }, 10000);
+  /* Another tab's outbox moved: my display derives from the
+     sum of all of them, so recompute — and if the sum DROPPED,
+     the drained amount was acknowledged on the server by that
+     tab's flush, so it joins this tab's serverKnown (my own
+     writes never fire this event in my own tab; the browser
+     delivers it only to the OTHER tabs, which is exactly the
+     audience that needs the conversion). */
+  window.addEventListener("storage", function(ev){
+    if (ev.key && ev.key.indexOf(LS_PENDING_PREFIX) !== 0) return;
+    var sum = wrPendingSum();
+    if (sum < wrLastSum) serverKnown += (wrLastSum - sum);
+    wrRefreshTotal();
+  });
   function renderSync(){
     if (!syncEl) return;
     if (!uid) { syncEl.classList.remove("show"); return; }
@@ -4015,6 +4173,13 @@ init();
       flying[kind] = false;
       pending[kind] -= n; if (pending[kind] < 0) pending[kind] = 0;
       persistPending();
+      /* v2.24.2 (F10): an acked stats delta moves from my
+         outbox into this tab's server-acknowledged knowledge —
+         the derived display total is unchanged by the move,
+         and every other tab converts the same drain into its
+         own knowledge from the storage event. */
+      if (kind === "stats" && n > 0) serverKnown += n;
+      wrRefreshTotal();
       if (!pending.stats && !pending.trackers && !flying.stats && !flying.trackers) wrFailed = false;
       renderSync();
       if (pending[kind]) scheduleFlush(0);
@@ -4050,8 +4215,8 @@ init();
     flushTarget("trackers");
   }
   function addReveals(n){
-    total += n; pending.stats += n; pending.trackers += n;
-    renderCount(); persistLocal(); persistPending(); renderSync(); scheduleFlush();
+    pending.stats += n; pending.trackers += n;
+    persistPending(); wrRefreshTotal(); renderSync(); scheduleFlush();
   }
   var track = document.getElementById("swipeTrack");
   if (track && window.MutationObserver) {
@@ -4079,17 +4244,19 @@ init();
     }, false);
   }
   function flushOnHide(){
-    /* Synchronous first: persistPending has already put the outbox in
-       localStorage, so even if the browser kills this tab before the
-       async update lands, the reveals are re-flushed on the next
-       load / sign-in. Then a best-effort immediate send. */
+    /* Synchronous first: persistPending has already put MY outbox
+       in localStorage, so even if the browser kills this tab
+       before the async update lands, the reveals are re-flushed
+       on this tab's next load / sign-in — or adopted by another
+       tab once this tab's liveness stamp goes stale (v2.24.2).
+       Then a best-effort immediate send. */
     persistPending();
     flushWr();
   }
   document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "hidden") flushOnHide(); });
   window.addEventListener("pagehide", flushOnHide);
   window.addEventListener("beforeunload", flushOnHide);
-  renderCount();
+  wrRefreshTotal();
   /* __WR_COUNTER_END__ */
 
   /* ── Achievements (v2.9.0) ──
@@ -4820,12 +4987,31 @@ init();
     badge.hidden = !(msgBadgeOn() && dmTotal > 0);
     renderDoorBadge();
   }
+  /* v2.24.2 (F9, the hub's rrgDmRecount derivation mirrored):
+     a conversation whose other side is no longer a friend is
+     CLOSED — its stored unread never counts here either, so
+     Origin's drawer badge and door badge agree with the hub's.
+     The key set comes from the friends listener dmAttach adds
+     below; before its first delivery the set is empty and the
+     count reads zero, exactly as it does while the metas
+     themselves are still loading. */
+  var dmFriends = {}, dmFriendsRef = null, dmFriendsCb = null;
+  function dmOtherOf(key){
+    var parts = String(key || "").split("__");
+    if (parts.length !== 2) return "";
+    if (parts[0] === uid) return parts[1];
+    if (parts[1] === uid) return parts[0];
+    return "";
+  }
   function dmRecount(){
     var t = 0;
     if (uid) {
       Object.keys(dmMetas).forEach(function(key){
         var meta = dmMetas[key];
-        if (meta && meta.unread && typeof meta.unread[uid] === "number") t += meta.unread[uid];
+        if (!meta || !meta.unread || typeof meta.unread[uid] !== "number") return;
+        var other = dmOtherOf(key);
+        if (other && !dmFriends[other]) return;
+        t += meta.unread[uid];
       });
     }
     dmTotal = t;
@@ -4872,6 +5058,11 @@ init();
         dmSyncMetas(snap.val() || {});
       };
       dmIndexRef.on("value", dmIndexCb, function(){});
+      // v2.24.2 (F9 mirror): the friends key set the recount
+      // and the notification engine derive closedness from.
+      dmFriendsRef = db.ref("users/" + uid + "/friends");
+      dmFriendsCb = function(snap){ dmFriends = snap.val() || {}; dmRecount(); };
+      dmFriendsRef.on("value", dmFriendsCb, function(){});
       msgBadgeRef = db.ref("users/" + uid + "/prefs/showMsgBadge");
       msgBadgeCb = function(snap){
         var v = snap.val();
@@ -4901,9 +5092,11 @@ init();
   }
   function dmDetach(){
     if (dmIndexRef && dmIndexCb) { try { dmIndexRef.off("value", dmIndexCb); } catch(e){} }
+    if (dmFriendsRef && dmFriendsCb) { try { dmFriendsRef.off("value", dmFriendsCb); } catch(e){} }
     if (msgBadgeRef && msgBadgeCb) { try { msgBadgeRef.off("value", msgBadgeCb); } catch(e){} }
     if (notifyPrefRef && notifyPrefCb) { try { notifyPrefRef.off("value", notifyPrefCb); } catch(e){} }
     dmIndexRef = null; dmIndexCb = null; msgBadgeRef = null; msgBadgeCb = null;
+    dmFriendsRef = null; dmFriendsCb = null; dmFriends = {};
     notifyPrefRef = null; notifyPrefCb = null;
     // v2.20.0: the notification ledger dies with the session.
     rrgNotifyReset();
@@ -5375,6 +5568,11 @@ init();
       notifySeen.dmTs[convKey] = lastTs;
       if (myUnread > 0){
         var otherUid = notifyOtherUid(convKey);
+        // v2.24.2 (F9 mirror): a message that lands in a
+        // CLOSED conversation is ledgered above but never
+        // pops — the hub's rrgNotifyObserveDm derivation,
+        // mirrored.
+        if (otherUid && !dmFriends[otherUid]) return;
         var body = rrgNotifySnippet(meta.lastText);
         notifyFetchName(otherUid, function(name){
           rrgNotifyFire({
@@ -5732,7 +5930,14 @@ init();
             tpProgressRef.on("value", tpProgressCb, function(){});
             statsRef.child("wordsRevealed").once("value").then(function(snap){
               var v = snap.val();
-              if (typeof v === "number" && v > total) { total = v; renderCount(); persistLocal(); }
+              /* v2.24.2 (F10): the server value is the
+                 ACKNOWLEDGED total — it raises this tab's
+                 serverKnown floor, and the display re-derives
+                 as serverKnown + every tab's pending. (The old
+                 code raised the display total itself, which
+                 double-counted any outbox a tab was still
+                 holding when the read landed.) */
+              if (typeof v === "number" && v > serverKnown) { serverKnown = v; wrRefreshTotal(); }
               tpCheckWordAchievements();
               if (pending.stats || pending.trackers) scheduleFlush(0);
             }).catch(function(){});
