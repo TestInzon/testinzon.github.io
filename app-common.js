@@ -2092,8 +2092,126 @@ RRG.emailLinkErrorInfo = function(err){
   } else if (code === "auth/too-many-requests"){
     title = "Too many attempts just now";
     message = "There have been a lot of sign-in attempts in a short time, so new ones are paused briefly. Wait a few minutes, then send yourself a fresh link below.";
+  } else if (code === "handoff/expired"){
+    // v2.18.0: not a Firebase code — the sign-in page raises it when
+    // a cross-device hand-off record arrives too stale to claim.
+    title = "That hand-off took too long";
+    message = "Your other device verified the link, but more than 10 minutes had passed by the time this device came to use it, so the hand-off was dropped. Send yourself a fresh link below and open it sooner.";
   }
   return { title: title, message: message, code: code };
+};
+// ── Cross-device email-link hand-off (v2.18.0 — Paul, 19 Dec 2026) ──
+// Paul's ask: "sign in via email on desktop but verify using a
+// different device that has that email." An email link signs in
+// whichever device OPENS it — so the requesting device now plants a
+// long random hand-off ID in the link's continue URL, and the device
+// that opens the link (Paul's simplification: it ONLY verifies — it
+// never signs in there and is never offered a choice) writes the
+// full link URL to linkHandoffs/<id> in the database and shows a
+// dead-end "Verified!" page. The requesting device polls that key;
+// when the record lands it completes the sign-in LOCALLY with the
+// stored link, deletes the record, and routes as normal. The ID is
+// the secret: 24 characters from the friend-code alphabet (~119
+// bits), never listed (the rules grant access by exact key only).
+// A link with NO handoff parameter — every link sent before this
+// version, and every plain RRG.sendLink send (Settings' switch-by-
+// email, the recovery resend) — behaves exactly as v2.15.0.
+RRG.HANDOFF_TTL_MS = 10 * 60 * 1000;
+RRG.makeHandoffId = function(){
+  let id = "";
+  const values = new Uint32Array(24);
+  if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(values);
+  for (let i = 0; i < 24; i++){
+    const n = window.crypto && window.crypto.getRandomValues ? values[i] : Math.floor(Math.random() * 4294967296);
+    id += CODE_CHARS[n % CODE_CHARS.length];
+  }
+  return id;
+};
+RRG.validHandoffId = function(id){
+  return typeof id === "string" && /^[A-Z2-9]{20,}$/.test(id) &&
+    id.split("").every(function(ch){ return CODE_CHARS.indexOf(ch) !== -1; });
+};
+RRG.handoffIdFromUrl = function(url){
+  const m = /[?&]handoff=([A-Za-z0-9]+)/.exec(String(url || ""));
+  return m && RRG.validHandoffId(m[1]) ? m[1] : "";
+};
+// The requesting device's local note of the hand-off it is waiting
+// on. Its presence (with a matching ID) is also how a device knows a
+// landing link is its OWN request — the same-browser open keeps the
+// v2.15.0 silent completion — while a landing link whose ID matches
+// no local pending record belongs to another device's request and
+// takes the verify-only path.
+RRG.handoffPendingGet = function(){
+  try {
+    const raw = lsGet("rrgPendingHandoff");
+    const rec = raw ? JSON.parse(raw) : null;
+    if (!rec || typeof rec !== "object") return null;
+    if (!RRG.validHandoffId(rec.id) || typeof rec.email !== "string" || typeof rec.ts !== "number") return null;
+    return rec;
+  } catch(e){ return null; }
+};
+RRG.handoffPendingSet = function(rec){
+  try { lsSet("rrgPendingHandoff", JSON.stringify(rec || {})); } catch(e){}
+};
+RRG.handoffPendingClear = function(){ lsSet("rrgPendingHandoff", ""); };
+// Send a sign-in link whose continue URL carries a fresh hand-off
+// ID, and remember the pending hand-off locally. RRG.sendLink itself
+// is untouched (it also stores the email, which is what keeps the
+// same-browser open silent). The pending record is written only
+// after the send succeeds — a failed send leaves nothing waiting.
+RRG.sendLinkHandoff = async function(email){
+  const id = RRG.makeHandoffId();
+  const base = window.location.href.split(/[?#]/)[0];
+  await RRG.sendLink(email, base + "?handoff=" + id);
+  RRG.handoffPendingSet({ id: id, email: email, ts: Date.now() });
+  return id;
+};
+// The opening device's whole job: hand the link back, unconsumed.
+// Deliberately NO signInWithEmailLink here — the link stays live
+// for the requesting device to use.
+RRG.handoffVerify = async function(handoffId){
+  if (!RRG._db) throw new Error("Accounts are unavailable right now.");
+  await RRG._db.ref("linkHandoffs/" + handoffId).set({
+    link: window.location.href,
+    ts: firebase.database.ServerValue.TIMESTAMP
+  });
+  return true;
+};
+RRG.handoffFetch = async function(handoffId){
+  if (!RRG._db) return null;
+  const snap = await RRG._db.ref("linkHandoffs/" + handoffId).once("value");
+  return snap && typeof snap.val === "function" ? snap.val() : null;
+};
+RRG.handoffDelete = async function(handoffId){
+  try { if (RRG._db) await RRG._db.ref("linkHandoffs/" + handoffId).remove(); } catch(e){}
+  return true;
+};
+// Fresh = a real record whose server timestamp is at most the TTL
+// old. A small negative age is allowed: the record's clock is the
+// server's, the reader's is the device's, and the two can disagree
+// by a little without anything being wrong.
+RRG.handoffRecordFresh = function(rec, nowMs){
+  if (!rec || typeof rec !== "object") return false;
+  if (typeof rec.link !== "string" || !rec.link) return false;
+  if (typeof rec.ts !== "number") return false;
+  const age = nowMs - rec.ts;
+  return age <= RRG.HANDOFF_TTL_MS && age >= -60000;
+};
+// The requesting device completes the sign-in with the handed-back
+// link. Same failure contract as completeEmailLink: a refusal
+// throws with the attempted email attached (err.linkEmail) so the
+// page lands on its recovery step with the real reason.
+RRG.completeHandoffLink = async function(email, linkUrl){
+  if (!RRG._auth) throw new Error("Accounts are unavailable right now.");
+  try {
+    await RRG._auth.signInWithEmailLink(email, linkUrl);
+  } catch(e){
+    if (e && typeof e === "object") e.linkEmail = email;
+    throw e;
+  }
+  lsSet("rrgSignInEmail", "");
+  RRG.handoffPendingClear();
+  return { status: "signed-in", email: email };
 };
 // ── Google sign-in (v2.5.16 — Paul, 17 Dec 2026) ──
 // A second way in beside the email link, added after the 16–17 Dec
