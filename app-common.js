@@ -1848,16 +1848,63 @@ RRG.isEmailLink = function(){
   try { return !!(RRG._auth && RRG._auth.isSignInWithEmailLink(window.location.href)); }
   catch(e){ return false; }
 };
-RRG.completeEmailLink = async function(){
-  if (!RRG.isEmailLink()) return false;
+// ── Email-link completion (v2.15.0 — the owner's report, 19 Dec 2026) ──
+// The old version fell back to a native prompt dialog for the email when
+// the stored one was missing — the normal phone case, where the
+// mail app opens the link in its own browser, so this device never
+// stored it — and a failure dropped the player back on the sign-up
+// choices with the real Firebase error swallowed by the caller's
+// catch, so the player saw "nothing happen". Now the contract is:
+//   stored email present  → complete silently, exactly as before;
+//   no email anywhere     → { status: "needs-email" }, NOTHING is
+//     consumed, and the sign-in page shows its in-page
+//     Confirm-your-email step and calls back with the typed email;
+//   Firebase refuses      → the error THROWS with the attempted
+//     email attached (err.linkEmail), so the page lands on its
+//     recovery step with the real reason (RRG.emailLinkErrorInfo)
+//     and a one-tap fresh link to that same email.
+RRG.completeEmailLink = async function(confirmedEmail){
+  if (!RRG.isEmailLink()) return { status: "not-a-link" };
   let email = lsGet("rrgSignInEmail");
-  if (!email && typeof window.prompt === "function"){
-    email = window.prompt("Please confirm the email address you used to request the sign-in link:");
+  if (!email && confirmedEmail) email = String(confirmedEmail).trim();
+  if (!email) return { status: "needs-email" };
+  try {
+    await RRG._auth.signInWithEmailLink(email, window.location.href);
+  } catch(e){
+    if (e && typeof e === "object") e.linkEmail = email;
+    throw e;
   }
-  if (!email) return false;
-  await RRG._auth.signInWithEmailLink(email, window.location.href);
   lsSet("rrgSignInEmail", "");
-  return true;
+  return { status: "signed-in", email: email };
+};
+// The friendly face of a Firebase email-link error: a plain-words
+// title + explanation for every code the completion can realistically
+// throw, and a fallback that still names the raw code (the recovery
+// step shows it in small text) instead of swallowing it.
+RRG.emailLinkErrorInfo = function(err){
+  const code = (err && err.code) || "";
+  let title = "That sign-in link didn't work";
+  let message = "Something went wrong while finishing your sign-in. Send yourself a fresh link below and try again.";
+  if (code === "auth/expired-action-code"){
+    title = "That sign-in link has expired";
+    message = "Sign-in links only stay valid for a while, and this one has run out of time. Send yourself a fresh link below — and open it soon after it arrives.";
+  } else if (code === "auth/invalid-action-code"){
+    title = "That sign-in link can't be used";
+    message = "This link has already been used, or it didn't arrive complete (some email apps change or shorten long links). Send yourself a fresh link below and open the new one instead.";
+  } else if (code === "auth/invalid-email" || code === "auth/user-mismatch" || code === "auth/invalid-credential"){
+    title = "That email doesn't match this link";
+    message = "The email address doesn't match the one this sign-in link was sent to, so it can't finish the sign-in. Check the address for typos — or, if the link went to a different address, use “Use a different email” below to start again with the right one.";
+  } else if (code === "auth/network-request-failed"){
+    title = "The connection dropped";
+    message = "Your sign-in couldn't be finished because the connection failed. Check you're online, then send yourself a fresh link below and try again.";
+  } else if (code === "auth/user-disabled"){
+    title = "This account has been disabled";
+    message = "The account for that email address has been disabled, so it can't sign in. Please get in touch if you think this is a mistake.";
+  } else if (code === "auth/too-many-requests"){
+    title = "Too many attempts just now";
+    message = "There have been a lot of sign-in attempts in a short time, so new ones are paused briefly. Wait a few minutes, then send yourself a fresh link below.";
+  }
+  return { title: title, message: message, code: code };
 };
 // ── Google sign-in (v2.5.16 — the owner, 17 Dec 2026) ──
 // A second way in beside the email link, added after the 16–17 Dec
