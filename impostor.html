@@ -78,6 +78,43 @@
 <p class="home-tagline" data-i18n="imp.tagline">Everyone knows the word but one. Find the pretender.</p>
 <div class="u-center"><a class="backlink" href="home.html" data-i18n="sd.backHome">← Home</a></div>
 
+<!-- v2.25.0 — Impostor parity with the staged flow: the same
+     stage language as Showdown (one stage at a time, the chat
+     and the players/tally travelling into a rail on desktop /
+     a bottom sheet on a phone during rounds, announcements in
+     the pixel cloud). Impostor's own phase staging inside the
+     round was already one-phase-at-a-time; this build brings
+     its CHROME up to the shared language without touching its
+     flow or its chat gate. -->
+<div id="impStageRoot" data-stage="setup" data-layout="single" data-rail="open">
+  <div id="impStageMain"></div>
+  <aside id="impRail" class="sd-rail" hidden>
+    <div class="sd-rail-strip">
+      <div class="sd-strip-avatars" id="impRailStripAvatars"></div>
+      <button type="button" class="sd-strip-chat" id="impRailStripChatBtn" aria-label="Open chat" data-i18n-aria="sd.openChat">💬<span class="sd-badge-count" id="impRailUnread" hidden>0</span></button>
+    </div>
+    <div class="sd-rail-body">
+      <div class="sd-rail-head"><span class="sd-rail-title" id="impRailTitle" data-i18n="sd.playersTab">Players</span><span class="sd-rail-code" id="impRailCode"></span><button type="button" class="sd-rail-toggle" id="impRailToggleBtn" aria-label="Collapse the side panel">›</button></div>
+      <div class="sd-rail-players" id="impRailPlayersSlot"></div>
+      <div id="impRailSessionSlot"></div>
+      <div class="sd-rail-chat" id="impRailChatSlot"></div>
+    </div>
+  </aside>
+</div>
+<div id="impStageStore" class="stage-store" aria-hidden="true"></div>
+<button type="button" id="impChatPill" class="sd-chat-pill" hidden>💬<span class="sd-pill-count" id="impChatPillCount" hidden>0</span></button>
+<div id="impSheet" class="sd-sheet" hidden>
+  <div class="sd-sheet-grab" id="impSheetGrab"></div>
+  <div class="sd-sheet-tabs">
+    <button type="button" class="sd-tab" id="impSheetTabPlayers" data-i18n="sd.playersTab">Players</button>
+    <button type="button" class="sd-tab active" id="impSheetTabChat" data-i18n="sd.chatTab">Chat</button>
+    <button type="button" class="sd-sheet-close" id="impSheetCloseBtn" aria-label="Close chat">✕</button>
+  </div>
+  <div class="sd-sheet-slot" id="impSheetPlayersSlot" hidden></div>
+  <div class="sd-sheet-slot" id="impSheetChatSlot"></div>
+</div>
+<div id="impAnnounce" class="sd-announce" hidden><canvas class="sd-announce-canvas" id="impAnnounceCloud" width="380" height="260"></canvas><div class="sd-announce-content" id="impAnnounceContent"></div></div>
+
 <div class="panel" id="impSetupPanel">
   <h2 data-i18n="imp.setupH">🕵️ Play Impostor · 3–10 players</h2>
   <p class="note" id="impIdentityLine" style="margin:0 0 10px;"></p>
@@ -101,9 +138,9 @@
   <h2 id="impLobbyTitle" data-i18n="imp.lobbyTitle">🕵️ Impostor room</h2>
   <p data-i18n="sd.roomCode">Room code</p>
   <div class="room-code" id="impRoomCodeBig">------</div>
-  <ul class="mp-list" id="impPlayerList"></ul>
+  <span id="impPlayersAnchor" class="hidden"></span><ul class="mp-list" id="impPlayerList"></ul>
   <p class="note" id="impGameStatus"></p>
-  <div id="impSessionWrap">
+  <span id="impSessionAnchor" class="hidden"></span><div id="impSessionWrap">
     <div class="chat-title" data-i18n="imp.sessionTally">🏆 Session tally</div>
     <ul class="mp-list" id="impSessionBoard"></ul>
   </div>
@@ -198,7 +235,7 @@
     </div>
   </div>
 
-  <div class="chat-wrap" id="impChatWrap">
+  <span id="impChatAnchor" class="hidden"></span><div class="chat-wrap" id="impChatWrap">
     <div class="chat-title" data-i18n="imp.roomChat">💬 Room chat</div>
     <div class="chat-box" id="impChatMessages"></div>
     <div class="chat-row">
@@ -1358,6 +1395,11 @@ function impLeaveLocal(msg){
   $("impLobbyPanel").classList.add("hidden");
   $("impSetupPanel").classList.remove("hidden");
   if (msg) impSetStatus(msg);
+  // v2.25.0: no room means the Setup stage again.
+  impStage.lastPhase = null;
+  impStage.unmaskRound = null;
+  impStage.unread = 0;
+  impApplyStage();
 }
 // ── Deliberate departure + succession (v2.23.0 — the owner's
 // lobby-switching rule, 19 Dec 2026; Impostor gains succession
@@ -1683,6 +1725,9 @@ function impRenderRoom(){
   // line vanishes on the same pass.
   impRefreshInviteUI();
   impRenderSentInvites();
+  // v2.25.0: the stage engine runs last in the render — the
+  // stage is derived from the room state this render just drew.
+  impApplyStage();
 }
 function impRenderPlayers(room, imp, inLobby){
   const list = $("impPlayerList");
@@ -1739,6 +1784,18 @@ function impRenderRound(){
   if (!room || room.status === "lobby") return;
   const imp = room.imp || {};
   const phase = imp.phase || "clues";
+  // v2.25.0 (parity — the shared morph language): a phase
+  // change fades the round area up into its new shape. The one
+  // exception is the debate → vote edge: the debate timer's
+  // expiry is an honest, instant beat (DESIGN.md §5.3), so the
+  // vote phase never morphs in.
+  if (impStage.lastPhase !== null && impStage.lastPhase !== phase && phase !== "vote"){
+    const area = $("impRoundArea");
+    area.classList.remove("imp-phase-in");
+    void area.offsetWidth;
+    area.classList.add("imp-phase-in");
+  }
+  impStage.lastPhase = phase;
   if (impState.seenRound !== room.round){
     impState.seenRound = room.round;
     impState.revealShown = false;
@@ -1864,6 +1921,10 @@ function impRenderSteal(room, imp, phase){
   const area = $("impStealArea");
   area.classList.toggle("hidden", phase !== "steal");
   if (phase !== "steal") return;
+  // v2.25.0 (character pass): the steal clock pulses while the
+  // table waits on the accused — suspense, in the chrome only.
+  const clock = $("impStealClock");
+  if (clock) clock.classList.add("imp-steal-suspense");
   const result = imp.result || {};
   const accusedId = result.accusedId;
   const allowance = impStealAllowance(impSeatedIds(room).length);
@@ -1893,6 +1954,14 @@ function impRenderResults(room, imp, phase){
         ? RRG.t("imp.resultCaughtSteal", { name: impName })
         : RRG.t("imp.resultCaught", { name: impName }))
     : RRG.t("imp.resultAway", { name: impName });
+  // v2.25.0 (parity — the announcement treatment): the
+  // unmasking plays ONCE per round — the mask card flips to the
+  // wolf at centre screen inside the pixel cloud, then the
+  // whole announcement zooms home to the result banner.
+  if (impStage.unmaskRound !== room.round){
+    impStage.unmaskRound = room.round;
+    impAnnounceUnmask($("impResultBanner").textContent);
+  }
   let html = RRG.t("imp.resultWordLine", { word: escapeHTML(r.word || ""), category: escapeHTML(r.categoryName || "") });
   html += "<ul class=\"mp-list\">";
   impSeatedIds(room).forEach(function(pid){
@@ -2014,6 +2083,10 @@ function impPassClueTurn(room, imp){
 function impChatAttach(){
   if (!impState.roomRef) return;
   impState.chatSeen = {};
+  // v2.25.0: a fresh attach replays history first — unread
+  // counting primes again, and any old room's count is gone.
+  impStage.chatPrimed = false;
+  impStage.unread = 0;
   impState.chatRef = impState.roomRef.child("chat");
   impState.chatCb = function(snap){ impChatRender(snap.val() || {}); };
   impState.chatRef.on("value", impState.chatCb);
@@ -2048,6 +2121,18 @@ function impChatRender(chat){
   const fresh = ids.filter(function(id){ return !impState.chatSeen[id]; });
   ids.forEach(function(id){ impState.chatSeen[id] = true; });
   if (fresh.length) box.scrollTop = box.scrollHeight;
+  // v2.25.0: unread, Showdown's rule — a fresh PLAYER message
+  // counts while the chat is not visible (rail collapsed, sheet
+  // closed); system/event lines never count. The first render
+  // after an attach is the history replay, not arrivals.
+  if (impStage.chatPrimed && !impChatVisible()){
+    const arrivals = fresh.filter(function(id){ return !chat[id].event; });
+    if (arrivals.length){
+      impStage.unread += arrivals.length;
+      impRenderChatBadges();
+    }
+  }
+  impStage.chatPrimed = true;
 }
 function impChatPush(text, asEvent, fromId, fromName){
   if (!impState.roomRef) return;
@@ -2651,6 +2736,359 @@ function impBotReactions(room){
   });
 }
 // ── Wiring ──
+// ── v2.25.0: the stage engine (Impostor parity) ──
+// The same stage language as Showdown's, in this page's own
+// idiom (the Origin-mirror pattern): three stages — Setup,
+// Lobby, Round (beats = the round's own phases) — derived from
+// room state on every render, so a refresh lands back in the
+// right stage. During a round the player list, the session
+// tally and the chat TRAVEL into the desktop rail (or the phone
+// sheet behind the 💬 pill) — the same nodes, moved, so chat
+// scroll and drafts survive. The debate phase is Impostor's
+// chat-driven phase: the rail defaults EXPANDED while it runs
+// (and the phone sheet opens to the chat), once per round.
+// Impostor's chat GATE (impChatOpen — lobby / debate / results)
+// is the game's own design and does not change; only the
+// chrome moves. There is no restore holding state here:
+// Impostor never auto-attaches on load (the Return to Session
+// pill on the Setup stage is the re-entry), so the Setup stage
+// is always the honest first paint.
+const impStage = {
+  key: "", gen: 0,
+  sheetOpen: false, sheetTab: "chat",
+  unread: 0, chatPrimed: false,
+  lastPhase: null, unmaskRound: null,
+  debateBoostRound: null, userClosedDebateRound: null
+};
+function impReducedMotion(){
+  try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return false; }
+}
+function impIsDesktop(){ return window.innerWidth >= 1100; }
+function impDeriveStage(){
+  const room = impState.room;
+  if (!room) return { stage: "setup", beat: "" };
+  if (room.status === "lobby") return { stage: "lobby", beat: "" };
+  return { stage: "round", beat: (room.imp || {}).phase || "clues" };
+}
+function impStageHome(home){
+  if (home === "main") return $("impStageMain");
+  if (home === "railPlayers") return $("impRailPlayersSlot");
+  if (home === "railSession") return $("impRailSessionSlot");
+  if (home === "railChat") return $("impRailChatSlot");
+  if (home === "sheetPlayers") return $("impSheetPlayersSlot");
+  if (home === "sheetChat") return $("impSheetChatSlot");
+  return $("impStageStore");
+}
+function impPlacements(stage, desktop){
+  const P = {};
+  if (stage === "setup"){ P.impSetupPanel = "main"; }
+  else if (stage === "lobby"){ P.impLobbyPanel = "main"; }
+  else {
+    P.impLobbyPanel = "main";
+    if (desktop){ P.impPlayerList = "railPlayers"; P.impSessionWrap = "railSession"; P.impChatWrap = "railChat"; }
+    else { P.impPlayerList = "sheetPlayers"; P.impSessionWrap = "sheetPlayers"; P.impChatWrap = "sheetChat"; }
+  }
+  return P;
+}
+const IMP_STAGE_IDS = ["impSetupPanel", "impLobbyPanel", "impPlayerList", "impSessionWrap", "impChatWrap"];
+function impFlipRecord(el){
+  if (!el || !el.getBoundingClientRect) return null;
+  const r = el.getBoundingClientRect();
+  if (!r.width && !r.height) return null;
+  return { el: el, x: r.left, y: r.top, w: r.width };
+}
+function impFlipPlay(rec){
+  if (!rec || impReducedMotion()) return;
+  const el = rec.el;
+  const r = el.getBoundingClientRect();
+  if (!r.width && !r.height) return;
+  const dx = rec.x - r.left, dy = rec.y - r.top;
+  const sx = rec.w && r.width ? Math.max(0.2, Math.min(1, rec.w / r.width)) : 1;
+  if (!dx && !dy && sx === 1) return;
+  el.style.transformOrigin = "top left";
+  el.style.transform = "translate(" + dx + "px," + dy + "px) scaleX(" + sx + ")";
+  el.classList.add("sd-travelling");
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      el.style.transform = "";
+      setTimeout(function(){ el.classList.remove("sd-travelling"); el.style.transformOrigin = ""; }, 340);
+    });
+  });
+}
+function impApplyStage(){
+  const root = $("impStageRoot");
+  if (!root) return;
+  const d = impDeriveStage();
+  const desktop = impIsDesktop();
+  const layout = (d.stage === "round" && desktop) ? "rail" : "single";
+  const key = d.stage + ":" + d.beat + ":" + layout;
+  if (key === impStage.key){ impSyncStageChrome(d); return; }
+  const first = !impStage.key;
+  impStage.key = key;
+  impStage.gen++;
+  const gen = impStage.gen;
+  root.setAttribute("data-stage", d.stage);
+  root.setAttribute("data-beat", d.beat || "");
+  root.setAttribute("data-layout", layout);
+  const place = impPlacements(d.stage, desktop);
+  const store = $("impStageStore");
+  const flips = [];
+  ["impChatWrap", "impPlayerList", "impSessionWrap"].forEach(function(id){
+    const el = $(id);
+    if (el && el.parentNode && el.parentNode !== store) flips.push(impFlipRecord(el));
+  });
+  const reduced = impReducedMotion();
+  const entered = [];
+  IMP_STAGE_IDS.forEach(function(id){
+    const el = $(id);
+    if (!el) return;
+    const home = place[id];
+    const target = home ? impStageHome(home) : store;
+    if (el.parentNode === target) return;
+    if (!home && !reduced && el.parentNode && el.parentNode !== store && el.offsetParent !== null){
+      el.classList.add("stage-leave");
+      setTimeout(function(){
+        el.classList.remove("stage-leave");
+        if (gen === impStage.gen && !place[id] && el.parentNode && el.parentNode.id !== "impLobbyPanel")
+          store.appendChild(el);
+      }, 130);
+    } else {
+      el.classList.remove("stage-leave");
+      target.appendChild(el);
+      if (home === "main" && !first) entered.push(el);
+    }
+  });
+  entered.forEach(function(el){
+    el.classList.remove("stage-enter");
+    void el.offsetWidth;
+    el.classList.add("stage-enter");
+  });
+  // Slot order on the phone sheet: list first, tally under it.
+  if (place.impPlayerList === "sheetPlayers"){
+    $("impSheetPlayersSlot").appendChild($("impPlayerList"));
+    if (place.impSessionWrap === "sheetPlayers") $("impSheetPlayersSlot").appendChild($("impSessionWrap"));
+  }
+  flips.forEach(function(rec){
+    if (!rec) return;
+    const home = place[rec.el.id];
+    if (home && rec.el.parentNode === impStageHome(home)) impFlipPlay(rec);
+  });
+  impRestoreAnchor("impPlayerList", "impPlayersAnchor");
+  impRestoreAnchor("impSessionWrap", "impSessionAnchor");
+  impRestoreAnchor("impChatWrap", "impChatAnchor");
+  impSyncStageChrome(d);
+  impDebateBoost(d);
+}
+function impRestoreAnchor(id, anchorId){
+  const el = $(id), anchor = $(anchorId);
+  if (!el || !anchor || !anchor.parentNode) return;
+  if (el.parentNode === $("impStageMain") || el.parentNode === $("impStageStore"))
+    anchor.parentNode.insertBefore(el, anchor.nextSibling);
+}
+function impSyncStageChrome(d){
+  const root = $("impStageRoot");
+  const rail = $("impRail"), pill = $("impChatPill"), sheet = $("impSheet");
+  const desktop = impIsDesktop();
+  const inRound = d.stage === "round";
+  if (rail) rail.hidden = !(inRound && desktop);
+  if (pill) pill.hidden = !(inRound && !desktop);
+  if (sheet && (!inRound || desktop) && impStage.sheetOpen) impSheetSet(false);
+  if (rail && inRound){
+    $("impRailCode").textContent = impState.code ? "#" + impState.code : "";
+    let collapsed = null;
+    try { const v = sessionStorage.getItem("tp_rail_collapsed_imp"); if (v !== null) collapsed = v === "1"; } catch(e){}
+    if (collapsed === null) collapsed = window.innerWidth < 1280;
+    root.setAttribute("data-rail", collapsed ? "collapsed" : "open");
+    $("impRailToggleBtn").textContent = collapsed ? "‹" : "›";
+    $("impRailToggleBtn").setAttribute("aria-label", RRG.t(collapsed ? "sd.expandRail" : "sd.collapseRail"));
+    const stack = $("impRailStripAvatars");
+    if (stack && impState.room){
+      stack.innerHTML = impPlayerOrder(impState.room).slice(0, 5).map(function(pid){
+        return avatarHTML(impState.room.players[pid]);
+      }).join("");
+    }
+  }
+  impRenderChatBadges();
+}
+// The debate boost: at debate entry, once per round, the rail
+// expands / the phone sheet opens to the chat — unless the
+// player themselves closed it during this round's debate.
+function impDebateBoost(d){
+  const room = impState.room;
+  if (!room || d.stage !== "round") return;
+  const round = room.round || 1;
+  if (d.beat !== "debate" || impStage.debateBoostRound === round) return;
+  impStage.debateBoostRound = round;
+  if (impStage.userClosedDebateRound === round) return;
+  if (impIsDesktop()){
+    try { sessionStorage.setItem("tp_rail_collapsed_imp", "0"); } catch(e){}
+    impStage.key = "";
+    impApplyStage();
+  } else {
+    impSheetSet(true, "chat");
+  }
+}
+function impChatVisible(){
+  const root = $("impStageRoot");
+  const stage = root.getAttribute("data-stage");
+  const chatEl = $("impChatWrap");
+  if (!chatEl) return false;
+  if (stage === "lobby" || stage === "setup")
+    return chatEl.parentNode !== $("impStageStore") && chatEl.parentNode !== $("impSheetChatSlot") && chatEl.parentNode !== $("impRailChatSlot");
+  if (impIsDesktop())
+    return root.getAttribute("data-rail") !== "collapsed" && chatEl.parentNode === $("impRailChatSlot");
+  return impStage.sheetOpen && impStage.sheetTab === "chat" && chatEl.parentNode === $("impSheetChatSlot");
+}
+function impRenderChatBadges(){
+  const n = impStage.unread || 0;
+  const rail = $("impRailUnread"), pillCount = $("impChatPillCount");
+  if (rail){ rail.hidden = n === 0; rail.textContent = n > 99 ? "99+" : String(n); }
+  if (pillCount){ pillCount.hidden = n === 0; pillCount.textContent = n > 99 ? "99+" : String(n); }
+  if (n > 0 && impChatVisible()){
+    impStage.unread = 0;
+    if (rail) rail.hidden = true;
+    if (pillCount) pillCount.hidden = true;
+  }
+}
+function impSheetSet(open, tab){
+  const sheet = $("impSheet");
+  if (!sheet) return;
+  if (!open && impStage.debateBoostRound === ((impState.room || {}).round || 1) &&
+      impDeriveStage().beat === "debate")
+    impStage.userClosedDebateRound = (impState.room || {}).round || 1;
+  impStage.sheetOpen = !!open;
+  if (tab) impStage.sheetTab = tab;
+  $("impSheetPlayersSlot").hidden = impStage.sheetTab !== "players";
+  $("impSheetChatSlot").hidden = impStage.sheetTab !== "chat";
+  $("impSheetTabPlayers").classList.toggle("active", impStage.sheetTab === "players");
+  $("impSheetTabChat").classList.toggle("active", impStage.sheetTab === "chat");
+  if (open){
+    sheet.hidden = false;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ sheet.classList.add("open"); }); });
+  } else {
+    sheet.classList.remove("open");
+    setTimeout(function(){ if (!impStage.sheetOpen) sheet.hidden = true; }, impReducedMotion() ? 0 : 260);
+  }
+  impRenderChatBadges();
+}
+// The pixel cloud (this page's copy of the shared helper, the
+// Origin-mirror pattern): drifting squares in the Project
+// palette behind the announced element only.
+const impClouds = {};
+function impCloudBurst(canvasId, count){
+  const cv = $(canvasId);
+  if (!cv || impReducedMotion()) return;
+  const ctx = cv.getContext("2d");
+  if (!ctx) return;
+  let accent = "#0064D1";
+  try { accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || accent; } catch(e){}
+  const colors = [accent, "#C0CBD6", "#FFFFFF", accent];
+  const parts = [];
+  for (let i = 0; i < (count || 30); i++){
+    parts.push({
+      x: cv.width / 2 + (Math.random() - 0.5) * cv.width * 0.55,
+      y: cv.height / 2 + (Math.random() - 0.5) * cv.height * 0.5,
+      s: 3 + Math.random() * 5,
+      vx: (Math.random() - 0.5) * 0.5, vy: -0.2 - Math.random() * 0.5,
+      a: 0.35 + Math.random() * 0.55, c: colors[i % colors.length]
+    });
+  }
+  const old = impClouds[canvasId];
+  if (old) cancelAnimationFrame(old.raf);
+  const cloud = impClouds[canvasId] = { raf: 0, until: performance.now() + 1400 };
+  const step = function(now){
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (now > cloud.until){ delete impClouds[canvasId]; return; }
+    parts.forEach(function(p){
+      p.x += p.vx; p.y += p.vy; p.a -= 0.006;
+      if (p.a <= 0) return;
+      ctx.globalAlpha = Math.max(0, p.a);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(p.x, p.y, p.s, p.s);
+    });
+    ctx.globalAlpha = 1;
+    cloud.raf = requestAnimationFrame(step);
+  };
+  cloud.raf = requestAnimationFrame(step);
+}
+// The unmasking announcement: the mask card flips to the wolf
+// at centre screen inside the cloud, under the result line —
+// then the whole announcement zooms home to the result banner.
+function impAnnounceUnmask(bannerText){
+  const layer = $("impAnnounce"), content = $("impAnnounceContent");
+  if (!layer || !content) return;
+  content.innerHTML =
+    '<div class="imp-unmask-card"><div class="imp-unmask-inner">' +
+    '<div class="imp-unmask-face">🎭</div>' +
+    '<div class="imp-unmask-face back">🐺</div>' +
+    "</div></div>" + escapeHTML(bannerText || "");
+  layer.hidden = false;
+  layer.classList.remove("flying");
+  layer.classList.add("pop");
+  content.style.transform = "";
+  content.style.opacity = "";
+  impCloudBurst("impAnnounceCloud", 34);
+  const target = $("impResultBanner");
+  setTimeout(function(){
+    if (layer.hidden) return;
+    const finish = function(){ layer.hidden = true; layer.classList.remove("pop", "flying"); };
+    if (target && target.getBoundingClientRect){
+      const t = target.getBoundingClientRect();
+      const c = content.getBoundingClientRect();
+      if (t.width && c.width){
+        const dx = (t.left + t.width / 2) - (c.left + c.width / 2);
+        const dy = (t.top + t.height / 2) - (c.top + c.height / 2);
+        const s = Math.max(0.2, Math.min(1, t.width / c.width));
+        target.style.visibility = "hidden";
+        layer.classList.add("flying");
+        content.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + s + ")";
+        content.style.opacity = "0.9";
+        setTimeout(function(){ target.style.visibility = ""; finish(); }, impReducedMotion() ? 60 : 470);
+        return;
+      }
+    }
+    content.style.opacity = "0";
+    layer.classList.add("flying");
+    setTimeout(finish, impReducedMotion() ? 60 : 300);
+  }, 1500);
+}
+// Stage chrome wiring + the first placement (Setup stage).
+function impStageBoot(){
+  impApplyStage();
+  $("impRailToggleBtn").addEventListener("click", function(){
+    const collapsed = $("impStageRoot").getAttribute("data-rail") !== "collapsed";
+    try { sessionStorage.setItem("tp_rail_collapsed_imp", collapsed ? "1" : "0"); } catch(e){}
+    impStage.key = "";
+    impApplyStage();
+  });
+  $("impRailStripChatBtn").addEventListener("click", function(){
+    try { sessionStorage.setItem("tp_rail_collapsed_imp", "0"); } catch(e){}
+    impStage.key = "";
+    impApplyStage();
+  });
+  $("impChatPill").addEventListener("click", function(){ impSheetSet(true, "chat"); });
+  $("impSheetTabPlayers").addEventListener("click", function(){ impSheetSet(true, "players"); });
+  $("impSheetTabChat").addEventListener("click", function(){ impSheetSet(true, "chat"); });
+  $("impSheetCloseBtn").addEventListener("click", function(){ impSheetSet(false); });
+  const grab = $("impSheetGrab");
+  if (grab){
+    let startY = null;
+    grab.addEventListener("pointerdown", function(ev){ startY = ev.clientY; });
+    grab.addEventListener("pointermove", function(ev){
+      if (startY !== null && ev.clientY - startY > 60){ startY = null; impSheetSet(false); }
+    });
+    grab.addEventListener("pointerup", function(){ startY = null; });
+  }
+  let resizeTimer = null;
+  window.addEventListener("resize", function(){
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      const layoutNow = (impDeriveStage().stage === "round" && impIsDesktop()) ? "rail" : "single";
+      if (layoutNow !== $("impStageRoot").getAttribute("data-layout")){ impStage.key = ""; impApplyStage(); }
+    }, 180);
+  });
+}
+
 (function impWire(){
   const cats = (window.IMPOSTOR_BANK && window.IMPOSTOR_BANK.categories) || [];
   $("impCategorySel").innerHTML = cats.map(function(c){
@@ -2739,6 +3177,7 @@ function impBotReactions(room){
   });
   setInterval(impTickDebate, 250);
   setInterval(impTickClues, 250);
+  impStageBoot();
   renderShell();
   RRG.applyI18n(document);
   document.addEventListener("tp-lang-change", function(){
