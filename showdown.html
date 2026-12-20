@@ -1664,11 +1664,26 @@ async function mpJoinRoom(){
     // v2.5.2: joining restarts the lobby's invisible 30-minute
     // deadline. The reset is a transaction guarded on the room still
     // being in its lobby — if the deadline fired while this join was
-    // in flight, the reset aborts and the join backs out instead of
-    // seating a player in a closed room.
-    let resetFailed = false, roomAfterReset = null;
+    // in flight, the reset aborts and writes nothing.
+    // v2.25.3 ("9XVBV3: the 11-second host"): the reset's RESULT is
+    // no longer read as evidence about the room. An RTDB
+    // transaction's update function first runs against THIS
+    // client's local cache; a first-time joiner's cache holds
+    // nothing for this room (or a partial object with no status
+    // field — the entry read above is not guaranteed to be
+    // retained, and the players transaction retains only that
+    // subtree), so the guard aborts on a room it cannot see, and
+    // the aborted snapshot was read as "the room left its lobby":
+    // the seat was removed and the 30-minute timeout text shown,
+    // though the server was never asked and the room was healthy
+    // (Paul, room 9XVBV3, 20 Dec 2026 — reproduced in sim-v2253).
+    // The transaction keeps its real job — the write-guard — and
+    // the join is judged ONLY on the fresh server read below.
+    // Do NOT "fix" the guard instead: returning a value for an
+    // unseen room would fabricate one; returning null would
+    // delete the real one.
     try {
-      const reset = await ref.transaction(function(current){
+      await ref.transaction(function(current){
         if (!current || current.status !== "lobby") return;
         current.lobbyExpiresAt = mpLobbyDeadline();
         // v2.22.2: re-anchor the deadline on the SERVER clock —
@@ -1676,12 +1691,39 @@ async function mpJoinRoom(){
         current.lobbyStamp = firebase.database.ServerValue.TIMESTAMP;
         return current;
       });
-      if (reset && reset.snapshot) roomAfterReset = reset.snapshot.val();
-      else resetFailed = true;
-    } catch(e){ resetFailed = true; }
-    if (!resetFailed && (!roomAfterReset || roomAfterReset.status !== "lobby")){
+    } catch(e){}
+    // The verification read: positive evidence only, with the
+    // close reason mapped EXACTLY as the entry check above maps
+    // it, so the two gates can never word the same record
+    // differently. A join is never gated on the host's presence
+    // or the deadline — a genuinely-gone host is handled after
+    // the join by the standing absence machinery (the grace in
+    // server time + double observation → mpSweepHostGone).
+    const unseat = async function(){
       try { await ref.child("players/" + playerId).remove(); } catch(e){}
-      mpSetStatus(RRG.t("sd.lobbyTimeout"));
+    };
+    let verifySnap = null, verifyFailed = false;
+    try { verifySnap = await ref.once("value"); }
+    catch(e){ verifyFailed = true; }
+    if (verifyFailed){
+      await unseat();
+      mpSetStatus(RRG.t("sd.joinFailed"));
+      return;
+    }
+    if (!verifySnap.exists()){
+      await unseat();
+      mpSetStatus(RRG.t("sd.codeNotFound"));
+      return;
+    }
+    const verifyRoom = verifySnap.val();
+    if (verifyRoom.status === "closed"){
+      await unseat();
+      mpSetStatus(verifyRoom.closeReason === "host-left" ? RRG.t("sd.hostClosed") : RRG.t("sd.lobbyTimeout"));
+      return;
+    }
+    if (verifyRoom.status !== "lobby"){
+      await unseat();
+      mpSetStatus(RRG.t("sd.alreadyStarted"));
       return;
     }
     mpState.seatToken = mpSeatTokenMint(code, playerId);
