@@ -1627,7 +1627,7 @@ function impClosePlayerMenu(){
   if (menu){ menu.classList.add("hidden"); menu.innerHTML = ""; }
   impPlayerMenu.playerId = "";
 }
-function impOpenPlayerMenu(playerId, x, y){
+function impOpenPlayerMenu(playerId, rowEl){
   const room = impState.room;
   if (!room || room.status !== "lobby") return;
   const target = (room.players || {})[playerId];
@@ -1645,8 +1645,28 @@ function impOpenPlayerMenu(playerId, x, y){
       return '<button type="button" data-imp-menu-action="' + a + '">' + labels[a] + "</button>";
     }).join("");
   menu.classList.remove("hidden");
-  menu.style.left = Math.max(8, Math.min(x, window.innerWidth - 248)) + "px";
-  menu.style.top = Math.max(8, Math.min(y, window.innerHeight - 260)) + "px";
+  // v2.26.1 (Item 5 — parity with Showdown's fix): the menu
+  // is anchored to the ROW that was tapped, in the site's one
+  // placement pattern (the Messages ⋯ menu's placeDmMenu,
+  // mirrored exactly): right-aligned under the row, flipped
+  // above near the viewport's bottom, 8px clamps, measured
+  // from the menu's real box. It replaces the same defect
+  // Showdown had — the menu's top-left went to the raw click
+  // point against a guessed 248×260 box, which in the desktop
+  // rail dropped it at the far right of the screen, detached
+  // from its row.
+  const r = rowEl && rowEl.getBoundingClientRect ? rowEl.getBoundingClientRect() : null;
+  const w = menu.offsetWidth, h = menu.offsetHeight;
+  let left = 8, top = 8;
+  if (r){
+    left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+    top = r.bottom + 4;
+    if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 4);
+  } else {
+    left = Math.max(8, Math.min(0, window.innerWidth - w - 8));
+  }
+  menu.style.left = left + "px";
+  menu.style.top = top + "px";
   impPlayerMenu.playerId = playerId;
 }
 function impViewPlayerProfile(playerId){
@@ -3137,7 +3157,7 @@ function impStageBoot(){
     // v2.23.0 (finding 7): a row tap opens the player menu
     // (lobby only — impOpenPlayerMenu gates on it).
     const row = e.target.closest("[data-imp-player-row]");
-    if (row) impOpenPlayerMenu(row.getAttribute("data-imp-player-row"), e.clientX || 0, e.clientY || 0);
+    if (row) impOpenPlayerMenu(row.getAttribute("data-imp-player-row"), row);
   });
   // v2.23.0: the invite area + player menu wiring.
   $("impCopyInviteBtn").addEventListener("click", impCopyInvite);

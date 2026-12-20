@@ -135,7 +135,7 @@ try {
 <div id="sdAnnounce" class="sd-announce" hidden><canvas class="sd-announce-canvas" id="sdAnnounceCloud" width="380" height="260"></canvas><div class="sd-announce-content" id="sdAnnounceContent"></div></div>
 <div id="peekOverlay" class="peek-overlay" hidden>
   <div class="peek-card">
-    <div class="peek-head"><b data-i18n="sd.peek">👀 Peek at the text</b><button type="button" class="sd-sheet-close" id="peekCloseBtn" aria-label="Close" data-i18n-aria="common.close">✕</button></div>
+    <div class="peek-head"><b id="peekTitle" data-i18n="sd.peek">👀 Peek at the text</b><button type="button" class="sd-sheet-close" id="peekCloseBtn" aria-label="Close" data-i18n-aria="common.close">✕</button></div>
     <div id="peekText"></div>
   </div>
 </div>
@@ -167,6 +167,26 @@ try {
     <span data-i18n="sd.endRoundAsk">End the round for everyone?</span>
     <button type="button" id="endRoundYes" data-i18n="sd.endRound">⏹ End round</button>
     <button type="button" id="endRoundNo" data-i18n="common.cancel">Cancel</button>
+  </div>
+</div>
+
+<!-- v2.26.1 (Paul, 20 Dec 2026: "Allow host to close the
+     game (in case accidentally started)" + "and just go back
+     to the lobby yeah"): the host's Close game control — End
+     round's sterner sibling. Where End round FINISHES the
+     match (everyone graded as they stand, points land), Close
+     game ABORTS it: nothing is recorded, everyone returns to
+     the lobby, and the round number is not consumed. Same
+     placement discipline: the stage engine puts it in the
+     round stage only, its renderer shows it to the host alone
+     while a room round is playing, and the confirm swaps in
+     place. -->
+<div class="end-round-wrap" id="closeGameWrap" hidden>
+  <button type="button" id="closeGameBtn" data-i18n="sd.closeGame">✖ Close game</button>
+  <div class="confirm-box" id="closeGameConfirm" hidden>
+    <span data-i18n="sd.closeGameAsk">Close this game? It won't be recorded.</span>
+    <button type="button" id="closeGameYes" data-i18n="sd.closeGame">✖ Close game</button>
+    <button type="button" id="closeGameNo" data-i18n="common.cancel">Cancel</button>
   </div>
 </div>
 
@@ -204,6 +224,13 @@ try {
     </div>
   </div>
   <p class="note" id="passageMeta"></p>
+  <!-- v2.26.1 (Item 1 — Paul: the passage preview belongs in
+       Choose, where the verses are picked): the actual text of
+       the picked range, in the picked translation, in the same
+       peek overlay the round uses — one rendering for every
+       preview (sdOpenPeek reads the selectors, which ARE the
+       pick on this stage). -->
+  <div class="btn-row"><button id="choosePeekBtn" type="button" data-i18n="sd.previewPassage">👀 Preview passage</button></div>
   <!-- v2.8.0 (Paul, 18 Dec 2026, 2:38 AM AEDT): passage source —
        the chosen passage, or a 🎲 Random draw: at match start the
        game draws 1–2 verses from inside the range above, the same
@@ -262,6 +289,15 @@ try {
   <p data-i18n="sd.roomCode">Room code</p>
   <div class="room-code" id="roomCodeBig">------</div>
   <p class="note" id="roomPassage"></p>
+  <!-- v2.26.1 (Item 1): the lobby's passage peek — the study
+       panel has left the lobby (Paul's ruling), so the room's
+       text is one tap away instead of a wall under the lobby:
+       the same peek overlay, read-only, for host and joiners
+       alike. The selectors carry the room's passage on this
+       stage (mpApplyPassage), so sdOpenPeek shows exactly the
+       room's text in the room's translation (for a random-draw
+       room, the pool range — the draw is not known yet). -->
+  <div class="btn-row"><button id="lobbyPeekBtn" type="button" data-i18n="sd.previewPassage">👀 Preview passage</button></div>
   <!-- v2.8.0: the room's mode, as a badge for everyone and a
        switch for the host / co-hosts (lobby only). Every switch is
        announced in the lobby chat. -->
@@ -272,6 +308,13 @@ try {
       <button id="lobbyModeSpeakBtn" type="button" data-i18n="sd.speaking">🎤 Speaking</button>
     </span>
   </div>
+  <!-- v2.26.1: the hide-% block's lobby home. The block itself
+       lives in the study panel (its solo home, below), but it
+       is a ROOM setting made in the lobby — with the study
+       panel gone from this stage, sdPlaceHidePct parks the
+       block here while a room is in its lobby, and takes it
+       home for solo study and the reveal beat. -->
+  <span id="hidePctLobbyAnchor" class="hidden"></span>
   <span id="playersAnchor" class="hidden"></span><ul class="mp-list" id="mpPlayerList"></ul>
   <p class="note" id="mpGameStatus"></p>
   <!-- v2.8.0: the session leaderboard — points earned in THIS
@@ -281,7 +324,12 @@ try {
     <div class="chat-title" data-i18n="sd.sessionBoard">🏆 Session leaderboard</div>
     <ul class="mp-list" id="sessionBoard"></ul>
   </div>
-  <div id="playerMenu" class="player-menu hidden" role="menu"></div>
+  <!-- v2.26.1: the click-a-player menu (#playerMenu) used to
+       live here, inside the lobby panel — which waits in the
+       stage store (display:none) outside the lobby stage, so a
+       menu opened mid-round would have rendered inside a
+       hidden subtree. It now sits at body level, after this
+       panel (Impostor's has always lived there). -->
   <!-- v2.7.0 (Paul, 17 Dec 2026, 11:37 PM AEDT): "how about it can
        be a feature when making a lobby to add bots? and they would
        pretend like being another person in the room with a Bible
@@ -333,6 +381,11 @@ try {
   <div id="mpSentInvites"></div>
 </div>
 
+<!-- v2.26.1: the click-a-player menu lives at body level
+     (position:fixed, row-anchored — see mpOpenPlayerMenu), so
+     it can open over any stage, the round included. -->
+<div id="playerMenu" class="player-menu hidden" role="menu"></div>
+
 <div class="panel hidden" id="leaderboardPanel">
   <h2 data-i18n="sd.leaderboardH">🏁 Leaderboard</h2>
   <div class="winner-banner" id="winnerBanner"></div>
@@ -370,7 +423,7 @@ try {
        hide-% control belongs to Random draw only — in Chosen
        passage it does not appear at all, so the whole block
        starts hidden and is revealed only for a random draw. -->
-  <div id="hidePctWrap" class="hidden">
+  <span id="hidePctAnchor" class="hidden"></span><div id="hidePctWrap" class="hidden">
   <div class="row" style="margin-top:12px;">
     <div class="field"><label for="hidePctRange"><span data-i18n="sd.hidePre">🙈 Hide while reciting: </span><b id="hidePctLabel">100%</b><span data-i18n="sd.hidePost"> of the words</span></label>
       <input type="range" id="hidePctRange" min="0" max="100" step="5" value="100">
@@ -606,6 +659,12 @@ let mpState = {
   // ended via End round — the exactly-once guard for the
   // chat line and the grace write.
   endRoundFor: null,
+  // v2.26.1: the round this client (as host) has already
+  // closed via Close game — the exactly-once guard for the
+  // claim, the cleanup and the chat line; the render loop's
+  // finish write is gated on it too, so an abort and a
+  // natural finish can never both land for one round.
+  closeGameFor: null,
   lobbyTimer: null, bots: {}, discRefs: [],
   startTimers: [], startFlipFor: null, studiedRound: null, graceAutoRound: null,
   seatToken: "",
@@ -1287,6 +1346,89 @@ async function mpEndRound(){
   // the host ended it — no fake timeout, no silent cut.
   chatPushEvent(RRG.t("sd.hostEndedRound"));
 }
+// ── v2.26.1: the host closes the game (Paul, 20 Dec 2026:
+// "Allow host to close the game (in case accidentally
+// started)" + "and just go back to the lobby yeah") ──
+// End round's sterner sibling: where End round FINISHES the
+// match (graded as it stands, points land), Close game
+// ABORTS it — a match started by accident simply never
+// happened. Nothing is recorded: no results, no session
+// points, no titles; the attempts are discarded; everyone
+// returns to the lobby; and the round number is NOT consumed
+// (an aborted round 1 leaves the next start as round 1).
+// Host-only, like End round, under the same discipline: the
+// control renders only for the host of a playing room round,
+// the confirm re-checks host identity at the moment it is
+// pressed, and the abort itself rides the room-state
+// machinery — a status return to "lobby" with the round
+// state cleared, in the shape mpCancelStart and mpRematch
+// already write — rather than a parallel teardown.
+function sdRenderCloseGame(room){
+  const wrap = $("closeGameWrap");
+  if (!wrap) return;
+  const show = !!(mpState.active && room && room.status === "playing" && mpState.isHost);
+  wrap.hidden = !show;
+  if (!show){
+    const c = $("closeGameConfirm"); if (c) c.hidden = true;
+    const b = $("closeGameBtn"); if (b) b.hidden = false;
+  }
+}
+async function mpCloseGame(){
+  // Re-checked at the moment of the confirm (mpEndRound's
+  // discipline): an active room, still playing, and THIS
+  // client the room's host.
+  if (!mpState.active || !mpState.roomRef || !mpState.room) return;
+  if (mpState.room.status !== "playing") return;
+  if (!mpState.isHost || mpState.room.hostId !== mpState.playerId) return;
+  const round = mpState.room.round || 1;
+  const room = mpState.room;
+  const c = $("closeGameConfirm"); if (c) c.hidden = true;
+  const b = $("closeGameBtn"); if (b) b.hidden = false;
+  // Exactly once per round: a second confirm changes nothing.
+  if (mpState.closeGameFor === round) return;
+  mpState.closeGameFor = round;
+  // The claim: a transaction on the status child alone. If a
+  // natural finish has already landed (status "finished"),
+  // the claim aborts and the results stand; if the claim
+  // lands, the room is a lobby from that instant — the render
+  // loop's finish write is gated on closeGameFor as well, and
+  // the next snapshot derives the Lobby stage, so no finish
+  // can follow the abort. Exactly one outcome, either way.
+  let claimed = false;
+  try {
+    const res = await mpState.roomRef.child("status").transaction(function(current){
+      return current === "playing" ? "lobby" : undefined;
+    });
+    claimed = !!(res && res.committed);
+  } catch(e){}
+  if (!claimed){
+    // The finish won the race — this round stands as played.
+    // Release the guard so nothing about the NEXT round is
+    // affected by an abort that never happened.
+    mpState.closeGameFor = null;
+    return;
+  }
+  // The cleanup, in mpRematch's shape minus the round
+  // increment and the ready handling: the round state clears,
+  // a random-draw room takes its range back, the lobby gets a
+  // fresh deadline, and every seat's per-round marks clear.
+  const updates = {
+    startedAt: null, submissions: null,
+    lobbyExpiresAt: mpLobbyDeadline(), lobbyStamp: firebase.database.ServerValue.TIMESTAMP,
+    graceEndsAt: null, startAt: null, drawnPassage: null
+  };
+  if (room.passageSource === "random" && room.passageRange) updates.passage = room.passageRange;
+  Object.keys(room.players || {}).forEach(function(id){
+    updates["players/" + id + "/submitted"] = false;
+    updates["players/" + id + "/heldOut"] = null;
+    updates["players/" + id + "/progressWords"] = null;
+  });
+  try { await mpState.roomRef.update(updates); } catch(e){}
+  // Everyone is told, honestly: the host closed the game and
+  // it won't be recorded. (The lobby render that follows the
+  // snapshot stops the bots with the room, as it always does.)
+  chatPushEvent(RRG.t("sd.hostClosedGame"));
+}
 function mpRenderRoom(room){
   mpState.room = room;
   // v2.22.1: publish the round state for the invite banner's
@@ -1303,6 +1445,19 @@ function mpRenderRoom(room){
   mpArmLobbyTimer(room);
   musicOnRoomUpdate(room);
   chatOnRoomUpdate(room);
+  // v2.26.1: the Close game guard covers only the round it
+  // claimed, and only while that round is playing. Once the
+  // room is out of the playing state — the abort landed, or
+  // a finish did — the guard is spent: an aborted round's
+  // number is NOT consumed, so the next start replays the
+  // SAME number, and a guard keyed to it would otherwise
+  // block that round's finish write forever (the render
+  // loop's gate below). Clearing it here, on the first
+  // non-playing snapshot, keeps the abort window intact (the
+  // claim and its cleanup land while the room still reads
+  // "playing" or has just left it, and mpCloseGame's own
+  // exactly-once is already spent by then).
+  if (room.status !== "playing" && mpState.closeGameFor === (room.round || 1)) mpState.closeGameFor = null;
   const players = mpPlayerEntries(room);
   const own = (room.players || {})[mpState.playerId] || {};
   mpHealOwnSeat(room);
@@ -1310,12 +1465,20 @@ function mpRenderRoom(room){
   // v2.26.0: the End round control follows the host identity
   // this render just synced (host only, playing only).
   sdRenderEndRound(room);
+  // v2.26.1: Close game rides beside it, same discipline.
+  sdRenderCloseGame(room);
   const canManage = mpState.isHost || !!own.isCoHost;
   // v2.8.0: a player the host removed sees their seat vanish —
   // they leave with an honest message instead of a ghost lobby.
   // v2.13.3: the same check covers "starting" — a seat swept
   // during the countdown leaves its owner in the same limbo.
-  if (mpState.playerId && mpState.active && !mpState.leaving && (room.status === "lobby" || room.status === "starting") &&
+  // v2.26.1 (Item 4): "playing" joins the list — during a round
+  // a seat can only vanish out from under its owner by the
+  // host's mid-game kick (the accident sweep never deletes a
+  // playing seat; deliberate leave sets mpState.leaving; host
+  // close ends the room "closed", which is not in this list),
+  // so the kicked player leaves with the same honest line.
+  if (mpState.playerId && mpState.active && !mpState.leaving && (room.status === "lobby" || room.status === "starting" || room.status === "playing") &&
       !(room.players || {})[mpState.playerId]){
     mpResetLocal(RRG.t("sd.removedByHost"));
     return;
@@ -1365,23 +1528,28 @@ function mpRenderRoom(room){
     // lobby. The button is the host's own management control — the
     // bot's row itself carries no bot label (Paul's design).
     // v2.8.0: co-hosts share the control.
-    const removeBtn = canManage && room.status === "lobby" && player.isBot
+    // v2.26.1 (Item 4): the ✕ also renders mid-game — bot
+    // removal is deliberate in both stages now (mpRemoveBot
+    // discards the bot's submission with the seat).
+    const removeBtn = canManage && (room.status === "lobby" || room.status === "playing") && player.isBot
       ? " <button type=\"button\" class=\"bot-remove\" data-remove-bot=\"" + escapeHTML(player.playerId) + "\" title=\"" + escapeHTML(RRG.t("sd.removePlayerTitle", { name: player.name || RRG.t("sd.thisPlayer") })) + "\" style=\"margin-left:auto;padding:2px 10px;\">✕</button>"
       : "";
     // v2.8.0 (Paul): a ready player wears a small green dot on
     // their avatar's corner, wherever the avatar appears here.
     const avatar = player.ready ? avatarPresenceHTML(player, true) : avatarHTML(player);
     // v2.25.0 (character pass — lobby life): a row that just
-    // appeared pops in; a Ready that just flipped stamps its
-    // check; a row that just became the host settles its crown.
-    // The render diffs against the previous pass (sdStage.
-    // prevPlayers) — the classes are in the row HTML, so the
-    // animation plays once, on the render where the change
-    // lands, and never replays on later re-renders.
+    // appeared pops in; a row that just became the host
+    // settles its crown. The render diffs against the previous
+    // pass (sdStage.prevPlayers) — the classes are in the row
+    // HTML, so the animation plays once, on the render where
+    // the change lands, and never replays on later re-renders.
+    // (v2.26.1: the Ready-flip stamp — its class and the ✓ at
+    // the row's corner — is gone, Paul's ruling; the flip is
+    // signalled by the state text, the avatar dot and Start's
+    // ready count. The diff keeps its other two jobs.)
     const prevRow = sdStage.prevPlayers[player.playerId];
     let rowCls = "";
     if (!prevRow) rowCls += " row-pop";
-    if (player.ready && prevRow && !prevRow.ready) rowCls += " row-ready";
     if (player.isHost && prevRow && !prevRow.isHost) rowCls += " row-crown";
     return "<li class=\"" + rowCls.trim() + "\" data-player-row=\"" + escapeHTML(player.playerId) + "\"><span class=\"player-line\">" + avatar + " <b>" + escapeHTML(player.name || RRG.t("shell.player")) + "</b>" +
       (player.isHost ? RRG.t("sd.hostTag") : (player.isCoHost ? RRG.t("sd.coHostTag") : "")) + " — " + state + acctAddButtonHTML(player) + removeBtn + "</span>" +
@@ -1532,7 +1700,11 @@ function mpRenderRoom(room){
       mpRenderLeaderboard(room);
       acctMaybeRecordWin(room);
       mpSetGameStatus(RRG.t("sd.everyoneFinished"));
-      if (mpState.isHost && mpState.finishRequestedRound !== (room.round || 1)){
+      // v2.26.1: a host who has claimed this round for Close
+      // game never also writes its finish — the abort and the
+      // natural finish are exactly one outcome (mpCloseGame).
+      if (mpState.isHost && mpState.finishRequestedRound !== (room.round || 1) &&
+          mpState.closeGameFor !== (room.round || 1)){
         mpState.finishRequestedRound = room.round || 1;
         mpState.roomRef.update({ status: "finished" }).catch(function(){});
       }
@@ -1568,7 +1740,9 @@ function mpResetLocal(message){
   mpState.appliedPassageKey = ""; mpState.roundStartedAt = 0;
   mpState.finishRequestedRound = null; mpState.leaving = false;
   mpState.endRoundFor = null;
+  mpState.closeGameFor = null;
   sdRenderEndRound(null);
+  sdRenderCloseGame(null);
   mpState.startFlipFor = null; mpState.studiedRound = null; mpState.graceAutoRound = null;
   mpClosePlayerMenu();
   targetHide();
@@ -2279,7 +2453,17 @@ function mpMenuActions(room, viewerId, targetId, canRequest){
   const actions = ["viewProfile"];
   if (canRequest) actions.push("sendFriendRequest");
   if (!viewerIsHost) return actions;
-  actions.push(target.isCoHost ? "removeCoHost" : "makeCoHost", "promoteHost", "removePlayer");
+  actions.push(target.isCoHost ? "removeCoHost" : "makeCoHost");
+  // v2.26.1 (Item 4): Promote to Host is a LOBBY decision —
+  // the matrix omits it while a round is playing. The host's
+  // own client runs the bot sims and the finish convergence,
+  // so a mid-flight host swap risks the round itself; a host
+  // who must leave mid-game is covered by the deliberate-
+  // departure succession instead. (A room with no status —
+  // the lobby-shaped fixtures of the older suites — is not
+  // playing, so the lobby's reach is unchanged there.)
+  if (room.status !== "playing") actions.push("promoteHost");
+  actions.push("removePlayer");
   return actions;
 }
 // The longest-serving co-host inherits when the host leaves
@@ -2493,17 +2677,22 @@ function mpRenderSessionBoard(room){
   mpBankOwnTitle(room);
 }
 // ── The click-a-player menu (v2.8.0) ──
-// Tapping a player in the lobby opens this small menu; the
-// actions it offers come from mpMenuActions (the pure matrix).
+// Tapping a player in the lobby — or, since v2.26.1, in the
+// rail mid-round — opens this small menu; the actions it
+// offers come from mpMenuActions (the pure matrix).
 const playerMenu = { playerId: "" };
 function mpClosePlayerMenu(){
   const menu = $("playerMenu");
   if (menu){ menu.classList.add("hidden"); menu.innerHTML = ""; }
   playerMenu.playerId = "";
 }
-function mpOpenPlayerMenu(playerId, x, y){
+function mpOpenPlayerMenu(playerId, rowEl){
   const room = mpState.room;
-  if (!room || room.status !== "lobby") return;
+  // v2.26.1 (Item 4): the menu now opens in the lobby AND
+  // mid-round (the rail rows are tappable in both) — what it
+  // OFFERS is stage-shaped by the matrix (no Promote to Host
+  // during play). Every other status keeps it closed.
+  if (!room || (room.status !== "lobby" && room.status !== "playing")) return;
   const target = (room.players || {})[playerId];
   const menu = $("playerMenu");
   if (!target || !menu) return;
@@ -2527,8 +2716,34 @@ function mpOpenPlayerMenu(playerId, x, y){
         }).join("")
       : '<p class="note" style="margin:2px 0 0;">' + escapeHTML(RRG.t("sd.noActions")) + '</p>');
   menu.classList.remove("hidden");
-  menu.style.left = Math.max(8, Math.min(x, window.innerWidth - 248)) + "px";
-  menu.style.top = Math.max(8, Math.min(y, window.innerHeight - 260)) + "px";
+  // v2.26.1 (Item 5 — Paul, live on desktop: the menu "seems
+  // really far off on desktop and hard to see — way to the
+  // right"): the menu is anchored to the ROW that was tapped,
+  // in the site's one menu-placement pattern — the Messages
+  // ⋯ menu's placeDmMenu, mirrored exactly. Right-aligned
+  // under the row, flipped above it when the viewport's
+  // bottom is near, clamped inside the viewport with an 8px
+  // margin, and measured from the menu's REAL box now that
+  // it is unhidden. What it replaces: the menu's top-left
+  // corner went to the raw click point (left = clientX,
+  // clamped only by a guessed 248px width and a guessed
+  // 260px height) — in the desktop rail, where the rows live
+  // at the screen's right edge, that dropped the menu at the
+  // far right of the screen, detached from its row; and a
+  // tall menu (a host's five actions) could run past the
+  // bottom the guess had promised to protect.
+  const r = rowEl && rowEl.getBoundingClientRect ? rowEl.getBoundingClientRect() : null;
+  const w = menu.offsetWidth, h = menu.offsetHeight;
+  let left = 8, top = 8;
+  if (r){
+    left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+    top = r.bottom + 4;
+    if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 4);
+  } else {
+    left = Math.max(8, Math.min(0, window.innerWidth - w - 8));
+  }
+  menu.style.left = left + "px";
+  menu.style.top = top + "px";
   playerMenu.playerId = playerId;
 }
 async function mpMakeCoHost(playerId){
@@ -2563,6 +2778,19 @@ async function mpRemovePlayer(playerId){
   const target = (mpState.room.players || {})[playerId];
   if (!target || target.isBot || playerId === mpState.playerId) return;
   try {
+    // v2.26.1 (Item 4): a MID-GAME removal takes the seat's
+    // submission with it. The kicked player is out of the
+    // match entirely — no result, no session points, no title
+    // from this round — and because the round's completion
+    // check (mpAllSubmitted) reads seats and submissions, the
+    // round stops waiting on the seat at once, grace or no
+    // grace, in the absent-player machinery's own idiom. The
+    // kicked client sees its seat vanish mid-round and leaves
+    // with the same honest removed-by-host line as a lobby
+    // removal (the seat-vanish check in mpRenderRoom now
+    // covers the playing status too).
+    if (mpState.room.status === "playing")
+      await mpState.roomRef.child("submissions/" + playerId).remove();
     await mpState.roomRef.child("players/" + playerId).remove();
     chatPushEvent(RRG.t("sd.removedFromRoom", { name: (target.name || RRG.t("shell.player")) }));
   } catch(e){ mpSetGameStatus(RRG.t("sd.removePlayerFailed")); }
@@ -2783,12 +3011,18 @@ async function mpAddBot(difficultyKey){
 }
 async function mpRemoveBot(botId){
   if (!mpState.active || !mpState.roomRef || !mpCanManage()) return;
-  if (!mpState.room || mpState.room.status !== "lobby") return;
+  // v2.26.1 (Item 4): bot removal works mid-game too (it was
+  // lobby-only) — same rule as a human kick: the bot's
+  // submission for this round goes with the seat, so the
+  // round stops counting it at once.
+  if (!mpState.room || (mpState.room.status !== "lobby" && mpState.room.status !== "playing")) return;
   const rec = (mpState.room.players || {})[botId];
   if (!rec || !rec.isBot) return;
   botStopOne(botId);
   delete mpState.bots[botId];
   try {
+    if (mpState.room.status === "playing")
+      await mpState.roomRef.child("submissions/" + botId).remove();
     await mpState.roomRef.child("players/" + botId).remove();
     chatPushEvent(RRG.t("sd.leftRoom", { name: (rec.name || RRG.t("sd.aPlayer")) }));
   }
@@ -4583,7 +4817,7 @@ $("mpPlayerList").addEventListener("click", function(ev){
   if (!ev.target || !ev.target.closest) return;
   if (ev.target.closest("button")) return; // buttons in a row keep their own jobs
   const row = ev.target.closest("[data-player-row]");
-  if (row) mpOpenPlayerMenu(row.getAttribute("data-player-row"), ev.clientX || 0, ev.clientY || 0);
+  if (row) mpOpenPlayerMenu(row.getAttribute("data-player-row"), row);
 });
 $("playerMenu").addEventListener("click", function(ev){
   const btn = ev.target && ev.target.closest ? ev.target.closest("[data-menu-action]") : null;
@@ -4677,7 +4911,16 @@ function sdPlacements(stage, beat, desktop){
   } else if (stage === "result"){
     put("resultPanel", "main");
   } else if (stage === "lobby"){
-    put("lobbyPanel", "main"); put("studyPanel", "main");
+    // v2.26.1 (Item 1 — Paul: "Remove it + a lobby peek
+    // button"): the study panel no longer rides the lobby
+    // stage. The passage wall and its solo "start the test"
+    // button are gone from the lobby; the room's text is the
+    // 👀 Preview passage peek beside the passage line, and
+    // the hide-% block (a room setting made here) parks in
+    // the lobby panel itself (sdPlaceHidePct). The study
+    // panel's remaining homes are solo Study and the round's
+    // Reveal beat — both untouched.
+    put("lobbyPanel", "main");
     if (desktop){ put("mpPlayerList", "railPlayers"); put("sessionBoardWrap", "railPlayers"); put("chatWrap", "railChat"); }
   } else if (stage === "countdown"){
     put("countdownPanel", "main");
@@ -4690,6 +4933,8 @@ function sdPlacements(stage, beat, desktop){
     // panel in every beat of the round stage (its own renderer
     // decides whether the host actually sees it).
     put("endRoundWrap", "main");
+    // v2.26.1: Close game rides beside it, same discipline.
+    put("closeGameWrap", "main");
     if (desktop){ put("mpPlayerList", "railPlayers"); put("chatWrap", "railChat"); }
     else { put("mpPlayerList", "sheetPlayers"); put("chatWrap", "sheetChat"); }
   } else if (stage === "results"){
@@ -4701,7 +4946,7 @@ function sdPlacements(stage, beat, desktop){
 }
 const SD_STAGE_IDS = ["sdHero", "setupPanel", "multiplayerPanel", "lobbyPanel", "studyPanel",
   "testPanel", "resultPanel", "leaderboardPanel", "sessionBoardWrap", "countdownPanel", "waitingPanel",
-  "endRoundWrap", "mpPlayerList", "chatWrap"];
+  "endRoundWrap", "closeGameWrap", "mpPlayerList", "chatWrap"];
 function sdHomeEl(home){
   if (home === "main") return $("stageMain");
   if (home === "railPlayers") return $("railPlayersSlot");
@@ -4740,6 +4985,21 @@ function sdFlipPlay(rec){
       }, 340);
     });
   });
+}
+// v2.26.1: the hide-% block (#hidePctWrap) has two homes —
+// the study panel (solo Study, the Reveal beat) and, while a
+// room is in its lobby, the lobby panel itself, because the
+// hide % is a room setting made in the lobby and the study
+// panel no longer rides that stage. The move is a plain
+// re-parent at the anchor, done only when the block is not
+// already parked there, and it always happens while at most
+// one of the two panels is on stage — nothing visible shifts.
+function sdPlaceHidePct(inLobby){
+  const wrap = $("hidePctWrap");
+  const anchor = $(inLobby ? "hidePctLobbyAnchor" : "hidePctAnchor");
+  if (!wrap || !anchor || !anchor.parentNode) return;
+  if (wrap.parentNode === anchor.parentNode && wrap.previousSibling === anchor) return;
+  anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
 }
 function sdApplyStage(){
   const root = $("stageRoot");
@@ -4836,6 +5096,10 @@ function sdRestoreAnchor(id, anchorId){
 }
 function sdSyncStageChrome(d){
   const root = $("stageRoot");
+  // v2.26.1: the hide-% block parks with the stage (see
+  // sdPlaceHidePct) — the lobby panel for the lobby and the
+  // countdown, the study panel everywhere else.
+  sdPlaceHidePct(d.stage === "lobby" || d.stage === "countdown");
   const rail = $("sdRail"), pill = $("sdChatPill"), sheet = $("sdSheet");
   const inRoom = !!mpState.active;
   const desktop = sdIsDesktop();
@@ -5180,7 +5444,16 @@ function sdCountUp(el, from, to){
   requestAnimationFrame(step);
 }
 // Peek: the passage as an overlay inside the Round stage.
-function sdOpenPeek(){
+// v2.26.1 (Item 1): the same overlay and the same rendering
+// (passageHTML(getPassage())) now also serve the two previews
+// Paul asked for — the Choose stage's picked text and the
+// lobby's room text — which differ only in the heading they
+// open under (sd.previewPassage instead of sd.peek) and in
+// what the selectors hold on those stages (the pick in
+// Choose; the room's passage in the lobby, via mpApplyPassage).
+function sdOpenPeek(heading){
+  const title = $("peekTitle");
+  if (title) title.textContent = heading || RRG.t("sd.peek");
   $("peekText").innerHTML = passageHTML(getPassage());
   $("peekOverlay").hidden = false;
 }
@@ -5205,6 +5478,22 @@ $("endRoundNo").addEventListener("click", function(){
   $("endRoundBtn").hidden = false;
 });
 $("endRoundYes").addEventListener("click", function(){ mpEndRound(); });
+// v2.26.1: Close game — the same two-step, the sterner
+// question (mpCloseGame does the abort itself).
+$("closeGameBtn").addEventListener("click", function(){
+  $("closeGameBtn").hidden = true;
+  $("closeGameConfirm").hidden = false;
+});
+$("closeGameNo").addEventListener("click", function(){
+  $("closeGameConfirm").hidden = true;
+  $("closeGameBtn").hidden = false;
+});
+$("closeGameYes").addEventListener("click", function(){ mpCloseGame(); });
+// v2.26.1 (Item 1): the two passage previews — Choose's pick
+// and the lobby's room text — open the one peek overlay under
+// the preview heading.
+$("choosePeekBtn").addEventListener("click", function(){ sdOpenPeek(RRG.t("sd.previewPassage")); });
+$("lobbyPeekBtn").addEventListener("click", function(){ sdOpenPeek(RRG.t("sd.previewPassage")); });
 // Stage chrome wiring (rail, sheet, pill, peek).
 $("railToggleBtn").addEventListener("click", function(){
   const root = $("stageRoot");

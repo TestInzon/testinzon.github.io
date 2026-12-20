@@ -546,6 +546,21 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .chat-row{ display:flex; gap:var(--space-2); margin-top:var(--space-2); }
 .chat-row input{ flex:1; }
 .chat-row input:disabled{ background:var(--inset); color:var(--ink-light); }
+/* v2.26.1 (the D7F7U4 investigation, Finding 2): every chat
+   composer in the Project — Showdown's .chat-row, Impostor's
+   .chat-row (the same node in rail and sheet) and Messages'
+   .dm-composer — pairs the global input (16px) with the global
+   button (15.2px), whose boxes used to match only because
+   flex stretch papered over two different intrinsic heights.
+   The pair's height is now ONE declared value for both
+   elements, and the buttons' line-height is pinned at 1 so
+   their labels centre identically in every engine (the
+   v2.5.19 lesson: pin it, don't inherit it). Radii and fills
+   are untouched. Guarded by check-rail-geometry.js ("Chat
+   pairs share their edges"). */
+.chat-row input, .chat-row button,
+.dm-composer input, .dm-composer button{ height:44px; }
+.chat-row button, .dm-composer button{ line-height:1; }
 
 /* ── Background music (showdown.html + settings.html) ── */
 .track-list{ display:flex; flex-direction:column; gap:var(--space-2); margin-top:6px; }
@@ -1642,9 +1657,16 @@ html.sd-restoring #stageRoot, html.sd-restoring #sdHero{ visibility:hidden; }
 .grace-ring .gr-fg{ fill:none; stroke:var(--orange); stroke-width:3.5; stroke-linecap:round; }
 .mp-list li.row-pop{ animation:sdPop .35s cubic-bezier(0.22,0.61,0.21,1); }
 @keyframes sdPop{ 0%{ opacity:0; transform:scale(.92); } 60%{ transform:scale(1.03); } 100%{ opacity:1; transform:scale(1); } }
-.mp-list li.row-ready{ position:relative; }
-.mp-list li.row-ready::after{ content:"✓"; position:absolute; right:4px; top:2px; color:var(--green); font-weight:800; animation:sdStamp .3s ease-out; }
-@keyframes sdStamp{ 0%{ transform:scale(2.1); opacity:0; } 100%{ transform:scale(1); opacity:1; } }
+/* v2.26.1 (Paul, 20 Dec 2026 — the D7F7U4 investigation):
+   the v2.25.0 "ready stamp" (a ✓ pseudo-element stamped at
+   the player ROW's top-right corner on a ready flip) is
+   REMOVED entirely, keyframes and all. It anchored to the
+   row's corner rather than the words it celebrated, nothing
+   ever removed it (it lingered until the next room snapshot),
+   and it carried no information the ⏳→✅ state text, the
+   avatar's green dot and Start's ready count don't already
+   give. The regression lives in check-rail-geometry.js as
+   "D7F7U4: the stray tick". */
 .mp-list li.row-crown .player-line{ display:block; animation:sdSettle .45s ease-out; }
 .title-line.title-fly{ animation:sdTitleFly .55s cubic-bezier(0.22,0.61,0.21,1); transform-origin:left center; }
 .title-line.title-fly-grand{ animation:sdTitleFlyGrand .75s cubic-bezier(0.22,0.61,0.21,1); }
@@ -1724,7 +1746,7 @@ html.sd-restoring #stageRoot, html.sd-restoring #sdHero{ visibility:hidden; }
 .imp-steal-suspense{ display:inline-block; font-weight:700; animation:sdPulse 1s ease-in-out infinite; }
 /* ── Reduced motion: clean cuts, the model unchanged ── */
 @media (prefers-reduced-motion: reduce){
-  .stage-enter, .mp-list li.row-pop, .mp-list li.row-ready::after, .mp-list li.row-crown .player-line,
+  .stage-enter, .mp-list li.row-pop, .mp-list li.row-crown .player-line,
   .title-line.title-fly, .title-line.title-fly-grand, .cd-num.slam, .imp-unmask-inner,
   .lg-chip.settle, .lg-chip.shake, .leaderboard tr.winner-row td, .winner-banner.burst,
   .imp-phase-in, .imp-steal-suspense, .sd-announce.pop .sd-announce-content, .sd-rail.pulse-once .sd-rail-strip{ animation:none !important; }

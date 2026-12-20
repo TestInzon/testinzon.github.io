@@ -3193,6 +3193,7 @@ const RRG_STRINGS = {
   "sd.typePh":         { en: "Type the passage from memory, word for word…", ko: "기억한 본문을 한 단어씩 입력하세요…" },
   "sd.gradeMe":        { en: "✅ Grade me", ko: "✅ 채점하기" },
   "sd.peek":           { en: "👀 Peek at the text", ko: "👀 본문 엿보기" },
+  "sd.previewPassage": { en: "👀 Preview passage", ko: "👀 본문 미리보기" },
   "sd.typeNote":       { en: "Punctuation doesn't count — only the words matter. Capital letters don't matter either.", ko: "구두점은 세지 않아요 — 단어만 중요해요. 대소문자도 상관없어요." },
   "sd.enableMic":      { en: "🎤 Enable microphone", ko: "🎤 마이크 켜기" },
   "sd.speakPlaceholder": { en: "Your words will appear here as you speak…", ko: "말하는 대로 여기에 나타나요…" },
@@ -3387,6 +3388,9 @@ const RRG_STRINGS = {
   "sd.endRound":       { en: "⏹ End round", ko: "⏹ 라운드 종료" },
   "sd.endRoundAsk":    { en: "End the round for everyone?", ko: "모두의 라운드를 종료할까요?" },
   "sd.hostEndedRound": { en: "The host ended the round.", ko: "방장이 라운드를 종료했어요." },
+  "sd.closeGame":      { en: "✖ Close game", ko: "✖ 게임 닫기" },
+  "sd.closeGameAsk":   { en: "Close this game? It won't be recorded.", ko: "이 게임을 닫을까요? 기록되지 않아요." },
+  "sd.hostClosedGame": { en: "The host closed the game — it won't be recorded.", ko: "방장이 게임을 닫았어요 — 이 게임은 기록되지 않아요." },
   /* ── impostor page (impostor.html) ── */
   "imp.tagline":       { en: "Everyone knows the word but one. Find the pretender.", ko: "한 사람만 단어를 몰라요. 가짜를 찾아내세요." },
   "imp.setupH":        { en: "🕵️ Play Impostor · 3–10 players", ko: "🕵️ Impostor 플레이 · 3–10명" },
