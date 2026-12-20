@@ -28,8 +28,32 @@ html{ scrollbar-gutter: stable; }
   --paper:#F7FAFC; --paper-2:#EFF5FB; --ink:#101418; --ink-mid:#3D4C5C; --ink-light:#5B6B7B;
   --border:#DCE5EE; --border-strong:#C9D6E4; --inset:#EAF1F8; --inset-2:#EFF5FB;
   --accent:#0064D1; --accent-hover:#0053AE;
-  --accent-tint:#EFF5FB; --accent-border:#BFD9F2;
+  --accent-tint:#DFEDFA; --accent-border:#BFD9F2;
   --red:#D92D20; --orange:#DC6803; --green:#12805C;
+  /* ── v2.25.2 (theme-audit fix batch, Paul approved 20 Dec
+     2026) ──
+     --on-accent: the text colour that sits ON an accent fill
+     (audit F3). Light's accent is deep enough for white
+     (5.61:1); dark's #4C9AFF is not (2.85:1, and 1.87:1 on
+     the hover step), so dark flips to the page ink — the
+     pattern .tb-signin, .theme-seg-btn.on and Origin's
+     chapter buttons already used one by one; now it is one
+     token applied to every accent fill.
+     --orange-text: the orange for TEXT (audit F12). The
+     bright --orange stays for fills and graphics (the
+     target-fill, the grace ring); as text on pale surfaces
+     it read 3.49:1 in light, so the text step deepens.
+     Dark's orange text was already strong (7.90:1) and
+     keeps the bright value.
+     --burst: the winner banner's burst ring (audit F14) —
+     the light green in light, the dark theme's green in
+     dark, instead of one hard-coded light rgba.
+     Light --accent-tint steps down from #EFF5FB to #DFEDFA
+     (audit F6): it was IDENTICAL to --paper-2, so a
+     selected Messages row had no fill distinction in
+     light at all. */
+  --on-accent:#FFFFFF; --orange-text:#B54708; --burst:rgba(18,128,92,.45);
+  color-scheme:light;
   --green-tint:#E8F7EE; --green-border:#A9DFC0;
   --gold:#0064D1; --gold-light:#4C9AFF; --parchment:#FFFFFF; --parchment-dark:#EAF1F8;
   --panel:#FFFFFF; --rule:#DCE5EE;
@@ -79,10 +103,22 @@ html{ scrollbar-gutter: stable; }
    listed in SHELL-SPEC.md. */
 [data-theme="dark"]{
   --paper:#0D141B; --paper-2:#131D27; --ink:#EAF1F8; --ink-mid:#B9C9D8; --ink-light:#8496A8;
-  --border:#263646; --border-strong:#354B63; --inset:#1B2A3A; --inset-2:#131D27;
+  --border:#263646; --border-strong:#354B63; --inset:#1B2A3A;
+  /* v2.25.2 (audit F1/F5/F7): --inset-2 steps OFF the panel
+     colour. At #131D27 it WAS --panel/--surface, so in dark
+     mode every hover that landed on it REMOVED the element's
+     fill (plain buttons, the hamburger, game tiles, segment
+     buttons) and every surface resting on it (chat boxes,
+     track rows, preview cards) vanished into the panel
+     behind it. #182635 sits one step above the panel and
+     one below the field, mirroring light, where --inset-2
+     #EFF5FB sits between white surfaces and the page. */
+  --inset-2:#182635;
   --accent:#4C9AFF; --accent-hover:#8FC1FF;
   --accent-tint:#16283C; --accent-border:#2C4A6B;
   --red:#F97066; --orange:#F79009; --green:#4CC38A;
+  --on-accent:#0D141B; --orange-text:#F79009; --burst:rgba(76,195,138,.5);
+  color-scheme:dark;
   --green-tint:#122E24; --green-border:#1F4D3A;
   --gold:#4C9AFF; --gold-light:#8FC1FF; --parchment:#131D27; --parchment-dark:#1B2A3A;
   --panel:#131D27; --rule:#263646;
@@ -201,6 +237,15 @@ select, textarea, input[type="text"], input[type="email"]{ font-family:inherit; 
   border:1px solid var(--border-strong); border-radius:var(--radius-3); padding:9px var(--space-3); }
 select:focus, textarea:focus, input[type="text"]:focus, input[type="email"]:focus{
   outline:none; border-color:var(--accent); box-shadow:var(--ring-focus); }
+/* v2.25.2 (audit F9/F10): placeholder text takes the theme's
+   lightest ink instead of the browser's fixed grey (#757575
+   was 3.17:1 on a dark field; --ink-light computes 5.6:1
+   there, 5.0:1+ on light fields). Opacity is pinned to 1 —
+   some browsers dim placeholders on top of the colour.
+   color-scheme itself is declared with the tokens above
+   (:root light, [data-theme="dark"] dark) so native
+   dropdowns, autofill and scrollbars follow the theme. */
+::placeholder{ color:var(--ink-light); opacity:1; }
 /* ── Owned control 3 of 3: the SELECT (v2.22.0, audit finding
    4 — every select was an unstyled native). The shared field
    chrome above (border, --radius-3 corners, field background)
@@ -237,13 +282,18 @@ button{ font-family:inherit; font-size:.95rem; font-weight:600; letter-spacing:.
   background:var(--field-bg); color:var(--ink); border:1px solid var(--border-strong); border-radius:var(--radius-pill);
   padding:9px 20px; transition:background .15s, border-color .15s, color .15s, box-shadow .15s; }
 button:hover{ background:var(--inset-2); border-color:var(--accent); color:var(--ink); }
-button.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
-button.primary:hover{ background:var(--accent-hover); border-color:var(--accent-hover); color:#fff; }
+button.primary{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+button.primary:hover{ background:var(--accent-hover); border-color:var(--accent-hover); color:var(--on-accent); }
 button.danger{ background:var(--red); border-color:var(--red); color:#fff; }
 button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
+/* v2.25.2 (audit F4): in dark the resting danger red deepens
+   behind its white text — white on dark --red #F97066 was
+   2.79:1; on #D92D20 it is 4.83:1. Origin's .wc-badge set
+   the pattern; the badges below follow it. */
+[data-theme="dark"] button.danger{ background:#D92D20; border-color:#D92D20; }
 button:disabled{ opacity:.45; cursor:not-allowed; }
 .modes{ display:flex; gap:10px; margin-bottom:var(--space-3); }
-.modes button.active{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.modes button.active{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 #studyText{ font-size:1.12rem; line-height:1.8; background:var(--inset); border:1px solid var(--border);
   border-radius:var(--radius-4); padding:18px 20px; }
 #studyText .vnum, #resultText .vnum{ font-size:.68em; color:var(--accent); vertical-align:super; font-weight:700; margin:0 1px; }
@@ -251,7 +301,7 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 #resultText{ font-size:1.12rem; line-height:1.85; background:var(--inset); border:1px solid var(--border);
   border-radius:var(--radius-4); padding:18px 20px; }
 .w-missed{ color:var(--red); font-weight:700; }
-.w-misspelt{ color:var(--orange); font-weight:700; border-bottom:2px dotted var(--orange); }
+.w-misspelt{ color:var(--orange-text); font-weight:700; border-bottom:2px dotted var(--orange); }
 .w-wrong{ color:var(--red); font-weight:700; text-decoration:underline wavy var(--red) 1.5px; text-underline-offset:3px; }
 .score-wrap{ display:flex; align-items:center; gap:22px; flex-wrap:wrap; }
 .score-big{ font-size:3.1rem; font-weight:800; letter-spacing:-.03em; color:var(--accent); line-height:1; }
@@ -295,7 +345,7 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .avatar-wrap{ position:relative; display:inline-block; flex:none; line-height:0; }
 .avatar-wrap .avatar-img{ vertical-align:middle; }
 .pdot{ position:absolute; right:-1px; bottom:-1px; width:11px; height:11px; border-radius:var(--radius-round);
-  background:#B7C5D3; border:2px solid #fff; }
+  background:#B7C5D3; border:2px solid var(--panel); }
 .pdot.on{ background:#22A06B; }
 .pdot.big{ width:14px; height:14px; }
 .desc-line{ display:block; font-size:.86rem; color:var(--ink-light); white-space:nowrap;
@@ -313,7 +363,7 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .ob-step{ animation:obSlide .32s ease both; }
 @keyframes obSlide{ from{ opacity:0; transform:translateX(14px); } to{ opacity:1; transform:translateX(0); } }
 .ob-dots{ display:flex; gap:7px; justify-content:center; margin:2px 0 var(--space-4); }
-.ob-dot{ width:8px; height:8px; border-radius:var(--radius-round); background:#D5E1EE; transition:background .3s, transform .3s; }
+.ob-dot{ width:8px; height:8px; border-radius:var(--radius-round); background:var(--border-strong); transition:background .3s, transform .3s; }
 .ob-dot.on{ background:var(--accent); transform:scale(1.2); }
 .ob-card h2{ font-size:1.35rem; font-weight:700; letter-spacing:-.01em; text-align:center; margin-bottom:var(--space-2); color:var(--ink); }
 .ob-sub{ text-align:center; color:var(--ink-light); font-size:.98rem; }
@@ -322,7 +372,7 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
   background:radial-gradient(closest-side, rgba(0,100,209,.22), rgba(0,100,209,0)); }
 .ob-hero{ position:relative; display:flex; justify-content:center; gap:7px; }
 .ob-hero img{ width:54px; height:54px; border-radius:var(--radius-round); object-fit:cover; object-position:center; background:var(--inset);
-  border:2px solid #fff; box-shadow:var(--shadow-2); }
+  border:2px solid var(--surface); box-shadow:var(--shadow-2); }
 .ob-benefits{ list-style:none; margin:var(--space-4) 0 var(--space-1); }
 .ob-benefits li{ background:var(--inset-2); border:1px solid var(--border); border-radius:var(--radius-3);
   padding:9px 13px; margin-bottom:var(--space-2); font-size:.97rem; }
@@ -385,6 +435,7 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
   border:1px solid var(--border); pointer-events:none; }
 .car-card .avatar-name{ font-size:.82rem; color:var(--ink-light); }
 .car-card.front{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,100,209,.3), var(--shadow-3); }
+[data-theme="dark"] .car-card.front{ box-shadow:0 0 0 3px rgba(76,154,255,.4), var(--shadow-3); }
 .car-card.front .avatar-name{ color:var(--accent); font-size:.95rem; }
 .car-nav{ display:flex; align-items:center; justify-content:center; gap:14px; margin-top:10px; }
 .car-arrow{ width:42px; height:42px; padding:0; border-radius:var(--radius-round); font-size:1.15rem; line-height:1; }
@@ -419,7 +470,7 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .game-tile .tile-title{ font-weight:700; font-size:1.12rem; margin-top:var(--space-1); }
 .game-tile .tile-sub{ font-size:.9rem; color:var(--ink-light); margin-top:2px; }
 .game-tile .tile-cta{ margin-top:auto; padding-top:var(--space-3); }
-.game-tile .tile-cta span{ display:inline-block; background:var(--accent); color:#fff; font-weight:600;
+.game-tile .tile-cta span{ display:inline-block; background:var(--accent); color:var(--on-accent); font-weight:600;
   font-size:.92rem; padding:7px var(--space-4); border-radius:var(--radius-pill); }
 .game-tile:hover .tile-cta span{ background:var(--accent-hover); }
 
@@ -495,6 +546,13 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .track-row{ display:flex; align-items:center; gap:10px; background:var(--inset-2);
   border:1px solid var(--border); border-radius:var(--radius-4); padding:9px var(--space-3); }
 .track-row.current{ border-color:var(--accent); background:var(--accent-tint); box-shadow:0 0 0 2px rgba(0,100,209,.25); }
+/* v2.25.2 (audit F14): the current-row ring and the front
+   carousel card's ring were hard-coded in the LIGHT accent's
+   rgba, so dark mode ringed them in light blue while their
+   borders correctly flipped. The base (light) rules keep
+   their literals; dark gets the same rings in the dark
+   accent's rgba. */
+[data-theme="dark"] .track-row.current{ box-shadow:0 0 0 2px rgba(76,154,255,.35); }
 .track-art-wrap{ flex:none; width:40px; height:40px; border-radius:var(--radius-2); overflow:hidden;
   background:var(--inset); display:flex; align-items:center; justify-content:center; font-size:1.25rem; }
 .track-art{ width:100%; height:100%; object-fit:cover; display:block; image-rendering:pixelated; }
@@ -785,7 +843,7 @@ html.sb-resync .sidebar{ transition:none !important; }
 .sb-item{ display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink-mid);
   font-weight:600; font-size:.96rem; padding:8px 12px; border-radius:12px; white-space:nowrap; }
 .sb-item:hover{ background:var(--inset-2); color:var(--ink); }
-.sb-item.active{ background:var(--accent); color:#fff; }
+.sb-item.active{ background:var(--accent); color:var(--on-accent); }
 .sb-icon{ flex:none; width:24px; text-align:center; font-size:1.08rem; }
 .sb-label{ overflow:hidden; text-overflow:ellipsis; }
 /* v2.5.14: there are NO .sb-backdrop rules any more — the element
@@ -875,7 +933,7 @@ body.in-round .roundbar{ display:flex; }
    (were 9px 12px / 6px), music row gap 12 (was 9). */
 .pp-panel{ position:fixed; top:62px; right:12px; z-index:80; width:min(332px, calc(100vw - 24px));
   background:var(--surface); border:1px solid var(--border); border-radius:18px;
-  box-shadow:0 22px 48px rgba(16,42,80,.20); padding:16px;
+  box-shadow:var(--shadow-3); padding:16px;
   opacity:0; transform:translateY(-6px) scale(.985); transform-origin:top right;
   pointer-events:none; visibility:hidden;
   transition:opacity .22s ease, transform .22s ease, visibility 0s linear .22s; }
@@ -1025,6 +1083,19 @@ html.rrg-booted #homeMain.hidden{ display:block !important; }
   border-radius:999px; background:var(--red); color:#fff; font-size:.76rem; font-weight:700;
   display:inline-flex; align-items:center; justify-content:center; line-height:1; pointer-events:none; }
 .tb-badge[hidden]{ display:none; }
+/* v2.25.2 (audit F4): the badges keep white counts, so in
+   dark their red deepens to the light theme's red — white
+   on #F97066 was 2.79:1, on #D92D20 it is 4.83:1. The base
+   rules stay on var(--red) (light is untouched); this is
+   Origin's .wc-badge dark-override pattern, applied to
+   every white-on-red count: the sidebar badges, the door
+   badge, the Messages unread pill and the Showdown rail /
+   sheet counts. */
+[data-theme="dark"] .sb-badge,
+[data-theme="dark"] .tb-badge,
+[data-theme="dark"] .dm-unread-pill,
+[data-theme="dark"] .sd-badge-count,
+[data-theme="dark"] .sd-pill-count{ background:#D92D20; }
 /* The Messages page is the one wide page: two panes need the room.
    --cw caps the centred column, so widening is one class. */
 body.wide{ max-width:1060px; --cw:1060px; }
@@ -1039,7 +1110,7 @@ body.wide{ max-width:1060px; --cw:1060px; }
 .dm-row{ display:flex; align-items:center; gap:11px; width:100%; text-align:left;
   background:none; border:none; border-bottom:1px solid var(--hairline);
   padding:10px 14px; min-height:64px; cursor:pointer; font:inherit; color:inherit; }
-.dm-row:hover{ background:var(--inset-2); }
+.dm-row:hover{ background:var(--inset); }
 .dm-row.on{ background:var(--accent-tint); }
 .dm-row .avatar-img{ width:42px; height:42px; flex:none; }
 .dm-row-main{ flex:1; min-width:0; }
@@ -1071,7 +1142,13 @@ body.wide{ max-width:1060px; --cw:1060px; }
 .dm-msg{ max-width:74%; padding:var(--space-2) 13px; border-radius:var(--radius-4); font-size:.96rem; line-height:1.45;
   overflow-wrap:break-word; }
 .dm-msg .dm-msg-time{ display:block; font-size:.7rem; margin-top:3px; opacity:.75; }
-.dm-msg.mine{ align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:var(--radius-1); }
+.dm-msg.mine{ align-self:flex-end; background:var(--accent); color:var(--on-accent); border-bottom-right-radius:var(--radius-1); }
+/* v2.25.2 (audit F3): a "mine" timestamp rides at reduced
+   opacity over the accent fill; at .75 the effective pair
+   fell under 4.5:1 in dark, so own timestamps sit at .85 —
+   still visibly secondary, back over the line in both
+   themes (verified rendered in check-v2252). */
+.dm-msg.mine .dm-msg-time{ opacity:.85; }
 .dm-msg.theirs{ align-self:flex-start; background:var(--inset); color:var(--ink); border-bottom-left-radius:var(--radius-1); }
 .dm-day{ align-self:center; font-size:.74rem; font-weight:600; color:var(--ink-light);
   background:var(--inset-2); border:1px solid var(--hairline); padding:2px 11px; border-radius:var(--radius-pill); margin:6px 0 2px; }
@@ -1101,7 +1178,7 @@ body.wide{ max-width:1060px; --cw:1060px; }
 .target-fill{ height:100%; width:0%; border-radius:var(--radius-pill); background:var(--accent); transition:width .25s linear; }
 .target-fill.over{ background:var(--orange); }
 /* The finish-line grace countdown line. */
-.grace-line{ color:var(--orange); font-weight:600; }
+.grace-line{ color:var(--orange-text); font-weight:600; }
 /* The random-draw scaffold: visible prompt words with blanks. */
 .scaffold-text{ font-size:1.05rem; line-height:1.9; margin:0 0 var(--space-3); }
 .scaffold-text .w-blank{ color:var(--ink-light); letter-spacing:.08em; }
@@ -1179,8 +1256,8 @@ body.wide{ max-width:1060px; --cw:1060px; }
 .tc-title{ margin:0; font-size:1.3rem; }
 .tc-desc{ color:var(--ink-mid); margin:10px 0 var(--space-4); }
 .tc-play{ width:100%; padding:var(--space-3) 20px; border:none; border-radius:999px; cursor:pointer;
-  background:var(--accent); color:#fff; font:inherit; font-weight:700; }
-.tc-play:hover{ background:var(--accent-hover); }
+  background:var(--accent); color:var(--on-accent); font:inherit; font-weight:700; }
+.tc-play:hover{ background:var(--accent-hover); color:var(--on-accent); }
 .tc-soon{ margin:var(--space-1) 0 2px; text-align:center; font-weight:600; color:var(--ink-mid); }
 @media (prefers-reduced-motion: reduce){ .tc-backdrop, .tc-card{ transition:none; } }
 /* The Home Games tiles: the in-development tile is not a link,
@@ -1252,7 +1329,7 @@ body.wide{ max-width:1060px; --cw:1060px; }
   border-radius:var(--radius-pill); background:var(--inset); color:var(--ink); font-weight:600; font-size:.92rem; }
 button.imp-chip{ font:inherit; cursor:pointer; }
 button.imp-chip:hover{ border-color:var(--accent); }
-.imp-chip.picked{ background:var(--accent); color:#fff; border-color:var(--accent); }
+.imp-chip.picked{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
 .imp-chip:disabled{ opacity:.55; cursor:default; }
 .imp-reveal{ border:1px solid var(--border); border-radius:var(--radius-4); background:var(--inset);
   padding:var(--space-3) 14px; margin:14px 0; }
@@ -1420,7 +1497,7 @@ html[lang="ko"] body{ word-break:keep-all; }
    needs the iOS callout off on the row. */
 .dm-row-wrap{ position:relative; }
 .dm-row{ padding-right:52px; -webkit-touch-callout:none; }
-.dm-row-wrap:hover .dm-row:not(.on){ background:var(--inset-2); }
+.dm-row-wrap:hover .dm-row:not(.on){ background:var(--inset); }
 .dm-kebab{ position:absolute; right:8px; top:50%; transform:translateY(-50%);
   width:36px; height:36px; padding:0; border:none; border-radius:var(--radius-round);
   background:none; color:var(--ink-light); font-size:1.05rem; line-height:1;
@@ -1501,7 +1578,7 @@ html.sd-restoring #stageRoot, html.sd-restoring #sdHero{ visibility:hidden; }
 @keyframes sdPulse{ 50%{ transform:scale(1.1); } }
 /* ── The phone sheet + pill ── */
 .sd-chat-pill{ position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:1100;
-  border:none; border-radius:var(--radius-pill); background:var(--accent); color:#fff; cursor:pointer;
+  border:none; border-radius:var(--radius-pill); background:var(--accent); color:var(--on-accent); cursor:pointer;
   padding:12px 18px; font-size:1.05rem; font-weight:600; box-shadow:var(--shadow-2); }
 .sd-chat-pill[hidden]{ display:none; }
 .sd-pill-count{ background:var(--red); color:#fff; border-radius:var(--radius-pill); font-size:.75rem;
@@ -1516,7 +1593,7 @@ html.sd-restoring #stageRoot, html.sd-restoring #sdHero{ visibility:hidden; }
 .sd-sheet-grab{ width:44px; height:5px; border-radius:var(--radius-pill); background:var(--border-strong); margin:0 auto var(--space-2); flex:none; touch-action:none; cursor:grab; }
 .sd-sheet-tabs{ display:flex; gap:var(--space-2); align-items:center; margin-bottom:var(--space-2); flex:none; }
 .sd-sheet-tabs .sd-tab{ border-radius:var(--radius-pill); padding:6px 14px; font-weight:600; }
-.sd-sheet-tabs .sd-tab.active{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.sd-sheet-tabs .sd-tab.active{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 .sd-sheet-close{ margin-left:auto; width:34px; height:34px; padding:0; border-radius:var(--radius-round); line-height:1; }
 .sd-sheet-slot{ flex:1; min-height:0; display:flex; flex-direction:column; overflow-y:auto; }
 .sd-sheet-slot[hidden]{ display:none; }
@@ -1546,7 +1623,7 @@ html.sd-restoring #stageRoot, html.sd-restoring #sdHero{ visibility:hidden; }
 .lg-chip{ font-size:.85rem; font-weight:700; padding:3px 11px; border-radius:var(--radius-pill); background:var(--inset); color:var(--ink-mid); }
 .lg-chip.ok{ background:var(--green-tint); color:var(--green); }
 .lg-chip.bad{ background:var(--danger-tint); color:var(--red); }
-.lg-chip.streak{ background:var(--accent-tint); color:var(--orange); }
+.lg-chip.streak{ background:var(--accent-tint); color:var(--orange-text); }
 .lg-chip.settle{ animation:sdSettle .3s ease-out; }
 .lg-chip.shake{ animation:sdShake .3s ease-in-out; }
 @keyframes sdSettle{ 0%{ transform:scale(1.2); } 100%{ transform:scale(1); } }
@@ -1570,8 +1647,8 @@ html.sd-restoring #stageRoot, html.sd-restoring #sdHero{ visibility:hidden; }
 .leaderboard tr.winner-row td{ background:var(--green-tint); animation:sdWinnerRise .6s cubic-bezier(0.22,0.61,0.21,1); }
 @keyframes sdWinnerRise{ 0%{ transform:translateY(7px); opacity:.4; } 100%{ transform:none; opacity:1; } }
 .winner-banner.burst{ animation:sdBurst .7s ease-out; }
-@keyframes sdBurst{ 0%{ box-shadow:0 0 0 0 rgba(18,128,92,.45); } 100%{ box-shadow:0 0 0 22px rgba(18,128,92,0); } }
-.best-line{ font-weight:700; color:var(--orange); margin-top:6px; }
+@keyframes sdBurst{ 0%{ box-shadow:0 0 0 0 var(--burst); } 100%{ box-shadow:0 0 0 22px rgba(18,128,92,0); } }
+.best-line{ font-weight:700; color:var(--orange-text); margin-top:6px; }
 .best-line[hidden]{ display:none; }
 /* ── Peek: the passage as an overlay inside the Round stage ── */
 .peek-overlay{ position:fixed; inset:0; z-index:1300; background:rgba(148,163,184,.10);
