@@ -53,6 +53,11 @@ html{ scrollbar-gutter: stable; }
      selected Messages row had no fill distinction in
      light at all. */
   --on-accent:#FFFFFF; --orange-text:#B54708; --burst:rgba(18,128,92,.45);
+  /* v2.26.0: the match-in-progress glow (Showdown's live
+     pulse) — the accent as a soft ring around the round
+     panel, per theme so the dark accent glows in its own
+     step too. */
+  --live-glow:rgba(0,100,209,.16); --live-glow-soft:rgba(0,100,209,.13);
   color-scheme:light;
   --green-tint:#E8F7EE; --green-border:#A9DFC0;
   --gold:#0064D1; --gold-light:#4C9AFF; --parchment:#FFFFFF; --parchment-dark:#EAF1F8;
@@ -118,6 +123,7 @@ html{ scrollbar-gutter: stable; }
   --accent-tint:#16283C; --accent-border:#2C4A6B;
   --red:#F97066; --orange:#F79009; --green:#4CC38A;
   --on-accent:#0D141B; --orange-text:#F79009; --burst:rgba(76,195,138,.5);
+  --live-glow:rgba(76,154,255,.30); --live-glow-soft:rgba(76,154,255,.20);
   color-scheme:dark;
   --green-tint:#122E24; --green-border:#1F4D3A;
   --gold:#4C9AFF; --gold-light:#8FC1FF; --parchment:#131D27; --parchment-dark:#1B2A3A;
@@ -1650,6 +1656,54 @@ html.sd-restoring #stageRoot, html.sd-restoring #sdHero{ visibility:hidden; }
 @keyframes sdBurst{ 0%{ box-shadow:0 0 0 0 var(--burst); } 100%{ box-shadow:0 0 0 22px rgba(18,128,92,0); } }
 .best-line{ font-weight:700; color:var(--orange-text); margin-top:6px; }
 .best-line[hidden]{ display:none; }
+/* ── v2.26.0: "a match is in progress" — the dot-matrix pulse
+   (Paul, 20 Dec 2026: "make it clearer a match is in
+   progress, maybe make something wave dot matrix style
+   pulsate the modal a certain colour?") ──
+   A row of small dots along the TOP of the round stage,
+   rippling in a staggered wave in Muse blue (--accent)
+   ONLY — green and red stay reserved for correct/wrong —
+   with the round panel's edge breathing in the same blue.
+   The strip is the round stage's own furniture: it renders
+   exactly while the stage is the round stage (a room round
+   playing, or the solo recite), from stage entry to the
+   results stage, so its space is part of the stage — the
+   wave starting or settling never moves anything (the
+   no-snapping rule). The wave is opacity/transform only
+   and gates nothing. Reduced motion: the dots stand still
+   but lit — the "we are live" marker without the motion —
+   and the panel does not breathe. Showdown only: Impostor
+   parity is Paul's follow-up call (v2.26.0 CHANGELOG). */
+.live-pulse{ display:none; }
+#stageRoot[data-stage="round"] .live-pulse,
+#stageRoot[data-stage="recite"] .live-pulse{
+  display:flex; align-items:center; justify-content:space-between;
+  height:14px; padding:0 12px; margin:0 2px 10px; }
+.lp-dot{ width:6px; height:6px; border-radius:50%; background:var(--accent); opacity:.3; flex:none; }
+#stageRoot[data-stage="round"] .lp-dot,
+#stageRoot[data-stage="recite"] .lp-dot{
+  animation:sdDotWave 1.5s ease-in-out infinite;
+  animation-delay:calc(var(--i, 0) * 36ms); }
+@keyframes sdDotWave{
+  0%, 100%{ opacity:.28; transform:scale(.62); }
+  50%{ opacity:1; transform:scale(1.25); } }
+#stageRoot[data-stage="round"] #stageMain > .panel,
+#stageRoot[data-stage="recite"] #stageMain > .panel{
+  animation:sdLiveGlow 2.8s ease-in-out infinite; }
+@keyframes sdLiveGlow{
+  0%, 100%{ box-shadow:var(--shadow), 0 0 0 0 rgba(0,100,209,0), 0 0 0 0 rgba(0,100,209,0); }
+  50%{ box-shadow:var(--shadow), 0 0 0 3px var(--live-glow), 0 0 22px 2px var(--live-glow-soft); } }
+/* ── v2.26.0: the host's End round wrap — a quiet centred row
+   under the round panel, on stage only during a room round
+   and rendered only for the host (hidden for everyone else;
+   it never exists in solo or in any other stage). The
+   confirm swaps in place, the .confirm-box pattern the
+   menus use. */
+.end-round-wrap{ display:flex; justify-content:center; margin:0 0 18px; }
+.end-round-wrap[hidden]{ display:none; }
+.end-round-wrap .confirm-box{ display:flex; align-items:center; gap:var(--space-2); flex-wrap:wrap; justify-content:center; }
+.end-round-wrap .confirm-box[hidden]{ display:none; }
+#endRoundBtn[hidden]{ display:none; }
 /* ── Peek: the passage as an overlay inside the Round stage ── */
 .peek-overlay{ position:fixed; inset:0; z-index:1300; background:rgba(148,163,184,.10);
   backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); overflow-y:auto;
@@ -1675,4 +1729,9 @@ html.sd-restoring #stageRoot, html.sd-restoring #sdHero{ visibility:hidden; }
   .lg-chip.settle, .lg-chip.shake, .leaderboard tr.winner-row td, .winner-banner.burst,
   .imp-phase-in, .imp-steal-suspense, .sd-announce.pop .sd-announce-content, .sd-rail.pulse-once .sd-rail-strip{ animation:none !important; }
   .sd-sheet, .sd-travelling, .stage-leave, .sd-announce.flying .sd-announce-content{ transition:none !important; }
+  /* v2.26.0: the live pulse stands still but lit (the marker
+     without the motion), and the round panel does not breathe. */
+  .lp-dot{ animation:none !important; opacity:.9; }
+  #stageRoot[data-stage="round"] #stageMain > .panel,
+  #stageRoot[data-stage="recite"] #stageMain > .panel{ animation:none !important; }
 }
