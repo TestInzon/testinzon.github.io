@@ -202,13 +202,13 @@ Resolved values (variables resolved; light / dark). Dark is
 | `.tb-menu` | position (v2.18.3 — the door badge's anchor) | relative | same |
 | `.tb-badge` | position / top / left | absolute / -6px / -6px | same |
 | `.tb-badge` | min-width / height / padding | 22px / 22px / 0 6px | same |
-| `.tb-badge` | background / color / font-size / font-weight / radius | #D92D20 / #FFFFFF / .76rem / 700 / 999px | #F97066 / #FFFFFF / same |
+| `.tb-badge` | background / color / font-size / font-weight / radius | #D92D20 / #FFFFFF / .76rem / 700 / 999px | #D92D20 / #FFFFFF / same |
 | `.tb-badge` | display / align-items / justify-content / line-height / pointer-events | inline-flex / center / center / 1 / none | same |
 | `.tb-badge[hidden]` | display | none | none |
 | `.tb-mark` | display / align-items / gap | flex / center / 9px | same |
 | `.tb-mark` | padding / border-radius / font-size | 4px 10px 4px 12px / 999px / 1.02rem | same |
 | `.tb-mark` | color | #101418 | #EAF1F8 |
-| `.tb-mark:hover` | background | #EFF5FB | #131D27 |
+| `.tb-mark:hover` | background | #EFF5FB | #182635 |
 | `.tb-logo` | height | 36px | 36px |
 | `.tb-word b` | color | #0064D1 | #4C9AFF |
 | `.tb-signin` | background | #0064D1 | #4C9AFF |
@@ -244,17 +244,17 @@ Resolved values (variables resolved; light / dark). Dark is
 | Selector | Property | Light | Dark |
 |---|---|---|---|
 | `.tb-signin:hover` | background | #0053AE | #8FC1FF |
-| `.sb-item:hover` | background / color | #EFF5FB / #101418 | #131D27 / #EAF1F8 |
-| `.tb-chip:hover` | background | #EFF5FB | #131D27 |
+| `.sb-item:hover` | background / color | #EFF5FB / #101418 | #182635 / #EAF1F8 |
+| `.tb-chip:hover` | background | #EFF5FB | #182635 |
 | `.sb-badge` | margin-left / min-width / height / padding | auto / 22px / 22px / 0 6px | same |
-| `.sb-badge` | background / color / font-size / font-weight / radius | #D92D20 / #FFFFFF / .76rem / 700 / 999px | #F97066 / #FFFFFF / same |
+| `.sb-badge` | background / color / font-size / font-weight / radius | #D92D20 / #FFFFFF / .76rem / 700 / 999px | #D92D20 / #FFFFFF / same |
 | `.sb-badge[hidden]` | display | none | none |
 | `.pp-panel` | position / top / right / z-index / width | fixed / 62px / 12px / 80 / min(332px, 100vw − 24px) | same |
 | `.pp-panel` | background / border / radius / padding | #FFFFFF / 1px solid #DCE5EE / 18px / 16px | #131D27 / 1px solid #263646 / same |
-| `.pp-panel` | box-shadow | 0 22px 48px rgba(16,42,80,.20) | same |
+| `.pp-panel` | box-shadow | 0 24px 60px rgba(16,42,80,.14) (var(--shadow-3), v2.25.2) | 0 24px 60px rgba(0,0,0,.50) (var(--shadow-3)) |
 | `.pp-panel` | closed state / transition | opacity 0; translateY(-6px) scale(.985); origin top right; visibility hidden / opacity .22s ease, transform .22s ease, visibility 0s linear .22s | same |
 | `.pp-section` | border-top | 1px solid #E7EEF5 | 1px solid #22303F |
-| `.pp-action` | background / border / radius / padding | #EFF5FB / 1px solid #DCE5EE / 12px / 8px 12px | #131D27 / 1px solid #263646 / same |
+| `.pp-action` | background / border / radius / padding | #EFF5FB / 1px solid #DCE5EE / 12px / 8px 12px | #182635 / 1px solid #263646 / same |
 | `.pp-action:hover` | background / border-color | #EAF1F8 / #0064D1 | #1B2A3A / #4C9AFF |
 | `.pp-action.pp-danger` | color | #D92D20 | #F97066 |
 | `.sb-nav` | gap | 4px | same |
@@ -482,6 +482,15 @@ next time?"):
 - Dark anchors: pill surface rgba(19,29,39,.96); accent #4C9AFF;
   page background #0D141B; surfaces #131D27; fields #1B2A3A; rules #263646;
   ink #EAF1F8 (adopted from Origin's existing dark theme).
+- v2.25.2 (theme-audit fix batch, the owner approved 20 Dec 2026): dark
+  `--inset-2` (Origin: `--parchment-dark`) steps from #131D27 to
+  **#182635** — it previously EQUALLED the surface colour, so dark
+  hovers removed fills and inset surfaces vanished; the badge reds'
+  dark value steps from #F97066 to **#D92D20** behind their white
+  counts (2.79:1 → 4.83:1); text on accent fills routes through
+  `--on-accent` (#FFFFFF light / #0D141B dark); `.pp-panel`'s shadow
+  routes through `--shadow-3`. The reference rows above carry the
+  new resolved values.
 
 ## Language contract (v2.21.0)
 

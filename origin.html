@@ -113,6 +113,9 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
+  /* v2.25.2 (audit F10): native UI follows the theme —
+     the hub declares the same pair in app.css. */
+  color-scheme: light;
   --gold: #0064D1;
   --gold-light: #4C9AFF;
   --gold-dim: #0053AE;
@@ -170,7 +173,15 @@
   --gold-light: #8FC1FF;
   --gold-dim: #0064D1;
   --parchment: #0D141B;
-  --parchment-dark: #131D27;
+  /* v2.25.2 (audit F1/F5/F7, hub parity): --parchment-dark
+     is Origin's --inset-2 (SHELL-SPEC's token mapping) and
+     steps with it, #131D27 → #182635, so Origin's shell
+     hovers and panel action rows read in dark exactly as
+     the hub's now do. Every consumer of this token is
+     shell furniture (topbar hovers, the avatar placeholder,
+     profile-panel actions) — no reading surface uses it. */
+  --parchment-dark: #182635;
+  color-scheme: dark;
   --ink: #EAF1F8;
   --ink-mid: #B9C9D8;
   --ink-light: #8496A8;
@@ -339,10 +350,15 @@ select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%238496A8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
+/* v2.25.2 (audit F9): placeholder text in the theme's
+   lightest ink, as in app.css — never the browser's fixed
+   grey. */
+::placeholder { color: var(--ink-light); opacity: 1; }
+
 @media (hover: hover) {
   .ctrl-btn:hover {
     background: var(--gold);
-    color: #fff;
+    color: var(--chapter-btn-active-text);
     border-color: var(--gold);
   }
 }
@@ -576,7 +592,12 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
 .ctrl-btn.locked { opacity: 0.4; cursor: default; }
 .ctrl-btn.toggle-active {
   background: var(--gold);
-  color: #fff;
+  /* v2.25.2 (audit F3): the text on the accent fill takes
+     the theme's on-accent step — white in light (5.61:1),
+     #0D141B in dark, where white on the dark accent was
+     2.85:1. --chapter-btn-active-text is Origin's existing
+     token for exactly this pairing. */
+  color: var(--chapter-btn-active-text);
   border-color: var(--gold);
 }
 
@@ -909,6 +930,30 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
 }
 #achToast.show { opacity: 1; transform: translate(-50%, 0); }
 html[data-theme="dark"] #achToast { background: #131D27; color: #EAF1F8; border-color: #4C9AFF; }
+
+/* v2.25.2 (audit F8 — the owner ruled 20 Dec 2026: the white
+   "cloud" cards are a theme leak, not a motif): the
+   tooltip cloud and the keyboard-shortcuts card flip to
+   dark with the rest of the page, mirroring #achToast
+   above — surface #131D27, ink #EAF1F8, accent border.
+   Their children carry their own hard-coded light colours
+   (the title's blue, the rows' ink, the key caps, the
+   dismiss button), so each flips with its parent. */
+html[data-theme="dark"] .tooltip-cloud { background: #131D27; color: #EAF1F8; border-color: #4C9AFF; }
+html[data-theme="dark"] .tooltip-cloud::before { background: #131D27; border-left-color: #4C9AFF; border-top-color: #4C9AFF; }
+html[data-theme="dark"] .tooltip-close { color: #8496A8; }
+@media (hover: hover) {
+  html[data-theme="dark"] .tooltip-close:hover { color: #EAF1F8; background: rgba(76, 154, 255, 0.18); }
+}
+html[data-theme="dark"] .kb-toast { background: #131D27; color: #EAF1F8; border-color: #4C9AFF; }
+html[data-theme="dark"] .kb-toast-title { color: #4C9AFF; border-bottom-color: rgba(76, 154, 255, 0.35); }
+html[data-theme="dark"] .kb-toast-row { color: #EAF1F8; }
+html[data-theme="dark"] .kb-toast kbd { color: #4C9AFF; background: #1B2A3A; border-color: #2C4A6B; }
+html[data-theme="dark"] .kb-toast-foot { color: #8496A8; border-top-color: rgba(76, 154, 255, 0.35); }
+html[data-theme="dark"] .kb-toast-dismiss { color: #4C9AFF; background: #1B2A3A; border-color: #2C4A6B; }
+@media (hover: hover) {
+  html[data-theme="dark"] .kb-toast-dismiss:hover { background: #16283C; }
+}
 
 .kb-toast-title {
   font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -1535,8 +1580,12 @@ html.sb-resyncing .sidebar { transition: none !important; }
    --parchment-dark token resolves to #EAF1F8 in light, but the hub's
    --inset-2 is #EFF5FB there (dark agreed at #131D27). */
 .sb-item:hover { background: #EFF5FB; color: var(--ink); }
-[data-theme="dark"] .sb-item:hover { background: #131D27; }
+[data-theme="dark"] .sb-item:hover { background: var(--parchment-dark); }
 .sb-item.active { background: var(--gold); color: #fff; }
+/* v2.25.2 (audit F3): the active item's text flips to the
+   on-accent ink in dark, as the hub's .sb-item.active does
+   through --on-accent and as .tb-signin below already did. */
+[data-theme="dark"] .sb-item.active { color: #0D141B; }
 .sb-icon { flex: none; width: 24px; text-align: center; font-size: 1.08rem; }
 .sb-label { overflow: hidden; text-overflow: ellipsis; }
 /* v2.8.15 (audit D5): the Messages unread badge — the hub's .sb-badge
@@ -1546,7 +1595,7 @@ html.sb-resyncing .sidebar { transition: none !important; }
 .sb-badge { margin-left: auto; flex: none; min-width: 22px; height: 22px; padding: 0 6px;
   border-radius: 999px; background: #D92D20; color: #fff; font-size: .76rem; font-weight: 700;
   display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
-[data-theme="dark"] .sb-badge { background: #F97066; }
+[data-theme="dark"] .sb-badge { background: #D92D20; }
 .sb-badge[hidden] { display: none; }
 /* v2.18.3 (shell — the hub's door badge, mirrored verbatim): the
    same pill riding the menu button's top-left corner, showing the
@@ -1558,7 +1607,7 @@ html.sb-resyncing .sidebar { transition: none !important; }
 .tb-badge { position: absolute; top: -6px; left: -6px; min-width: 22px; height: 22px; padding: 0 6px;
   border-radius: 999px; background: #D92D20; color: #fff; font-size: .76rem; font-weight: 700;
   display: inline-flex; align-items: center; justify-content: center; line-height: 1; pointer-events: none; }
-[data-theme="dark"] .tb-badge { background: #F97066; }
+[data-theme="dark"] .tb-badge { background: #D92D20; }
 .tb-badge[hidden] { display: none; }
 /* v2.8.20: the .sb-backdrop rules that stood here are DELETED
    with the element itself — opening the drawer no longer
