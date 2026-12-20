@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>13 Pages Showdown — 13 Pages Project</title>
+<title>Fast &amp; Victorious — 13 Pages Project</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -72,11 +72,14 @@
 <!-- v2.2.9 (Paul: "let's do the same for the showdown with the word
      Showdown under it"): the hero band replaces the old brand header,
      mirroring the sign-in page (v2.2.6) and Origin (v2.8.7) — the
-     lockup bare and centred, the word Showdown letterspaced under
+     lockup bare and centred, the game's word letterspaced under
      it. The header's tagline survives verbatim as the slim line, and
-     its Home backlink stays under that. -->
+     its Home backlink stays under that.
+     v2.27.0: the word under the lockup is the game's new name,
+     Fast & Victorious (Paul, 21 Dec 2026) — display text only;
+     this file is still showdown.html and every id stays. -->
 <div id="sdHero">
-<div class="logo-band with-word"><img src="assets/logo-full.png" alt="13 Pages — Alpha and Omega over an open book" width="1152" height="928"><span class="logo-band-word">Showdown</span></div>
+<div class="logo-band with-word"><img src="assets/logo-full.png" alt="13 Pages — Alpha and Omega over an open book" width="1152" height="928"><span class="logo-band-word">Fast &amp; Victorious</span></div>
 <p class="home-tagline" data-i18n="sd.tagline">Pick your verses — they can span chapters now — hide the text, and recite from memory, by typing or by speaking.</p>
 <div class="u-center"><a class="backlink" href="home.html" data-i18n="sd.backHome">← Home</a></div>
 </div>
@@ -2947,7 +2950,10 @@ function botPickName(usedNames, rand){
   return free[Math.floor(rng() * free.length)];
 }
 //__BOT_PURE_END__
-const BOT_AVATAR_FALLBACK = ["eagle", "tiger", "lion", "chick", "sheep"];
+/* v2.27.0: the fallback cast follows the registry — the
+   Aussie seven (only used if AVATARS somehow failed to load;
+   bots never wear the hidden old cast). */
+const BOT_AVATAR_FALLBACK = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra"];
 function botRandomAvatarId(rand){
   const rng = rand || Math.random;
   const ids = (typeof AVATARS !== "undefined" && AVATARS && AVATARS.length)

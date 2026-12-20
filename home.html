@@ -12,11 +12,12 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="app.css">
-<!-- v2.10.0: the three game covers are preloaded so a title card
-     opens with its art already in hand — instant, no pop-in. -->
+<!-- v2.10.0: the game covers are preloaded so a title card
+     opens with its art already in hand — instant, no pop-in.
+     v2.27.0: the Impostor cover's preload leaves with the game
+     itself (hidden for now, Paul, 21 Dec 2026). -->
 <link rel="preload" as="image" href="assets/covers/cover-origin-jojo.jpg">
 <link rel="preload" as="image" href="assets/covers/cover-showdown-jojo.jpg">
-<link rel="preload" as="image" href="assets/covers/cover-impostor-jojo.jpg">
 <script>
 // ── Pre-paint theme (v2.3.0, Paul's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -75,7 +76,11 @@
     var gRaw = window.localStorage.getItem("rrgGuestProfile");
     if (gRaw){
       var g = JSON.parse(gRaw);
-      var avatars = { eagle: 1, tiger: 1, lion: 1, chick: 1, sheep: 1 };
+      /* v2.27.0: the valid-pick set follows the registry —
+         the Aussie seven (an old-cast guest id is no longer
+         a completed pick, matching guestComplete()'s
+         avatarById gate in app-common.js). */
+      var avatars = { dolphin: 1, wombat: 1, turtle: 1, cockatoo: 1, koala: 1, platypus: 1, kookaburra: 1 };
       if (g && g.name && avatars[g.avatarId]) window.__rrgBoot.guest = true;
     }
     if (window.__rrgBoot.account || window.__rrgBoot.guest){
@@ -124,7 +129,7 @@
        2026: "should we put game invites at the top of the home
        page in a distinct colour?" — yes): a waiting lobby is the
        most time-sensitive thing here, so when it is non-empty it
-       renders FIRST, above the Activities shelf, in the accent tint
+       renders FIRST, above the Study/Games shelves, in the accent tint
        (.invites-panel in app.css). At zero invites it stays
        hidden and the page order below is exactly as it was. The
        div simply moved up in the markup — renderInvites and the
@@ -135,13 +140,18 @@
     <p class="note" id="invitesStatus"></p>
   </div>
 
-  <div class="panel" id="gamesPanel">
-    <!-- v2.22.2: the trio's umbrella label is "Activities"
-         (Paul, 19 Dec 2026: Origin is not a game, so the shelf
-         the three tiles live on is not "Games"). The heading now
-         runs through the string table (home.activitiesH) — it was
-         the panel's last hardcoded heading. -->
-    <h2 data-i18n="home.activitiesH">🧭 Activities</h2>
+  <!-- v2.27.0 (Paul, 21 Dec 2026): the shelf SPLITS, retiring
+       the v2.22.2 "Activities" umbrella. Origin sits alone
+       under 📖 Study; the games sit under 🎮 Games. Three
+       display changes ride along: Showdown is renamed Fast &
+       Victorious (the tile title here; the file and every
+       internal name stay), Impostor's tile is GONE (the game
+       is hidden for now — no placeholder tile: Paul's
+       minimalism rule hides what doesn't exist yet, so Stamp
+       the Word joins this panel only when it ships), and the
+       headings run through the string table as before. -->
+  <div class="panel" id="studyPanel">
+    <h2 data-i18n="home.studyH">📖 Study</h2>
     <div class="game-tiles">
       <a class="game-tile" href="origin.html">
         <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-origin.png" alt=""></div>
@@ -149,20 +159,17 @@
         <div class="tile-sub" data-i18n="home.tileOriginSub">The main part of the Project: read Revelation and hide the words as you learn them.</div>
         <div class="tile-cta"><span data-i18n="home.openOrigin">📖 Open Origin</span></div>
       </a>
+    </div>
+  </div>
+
+  <div class="panel" id="gamesPanel">
+    <h2 data-i18n="home.gamesH">🎮 Games</h2>
+    <div class="game-tiles">
       <a class="game-tile" href="showdown.html">
         <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-showdown.png" alt=""></div>
-        <div class="tile-title">Showdown</div>
+        <div class="tile-title">Fast &amp; Victorious</div>
         <div class="tile-sub" data-i18n="home.tileShowdownSub">Recite verses from memory — solo or in multiplayer matches with friends, up to 10 players.</div>
         <div class="tile-cta"><span data-i18n="home.play">🎮 Play</span></div>
-      </a>
-      <!-- v2.11.0: the Impostor MVP has its page — the tile is a
-           real link like its siblings; data-game still routes
-           the tap through its title card first. -->
-      <a class="game-tile" href="impostor.html" data-game="impostor">
-        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-impostor.png" alt=""></div>
-        <div class="tile-title">Impostor</div>
-        <div class="tile-sub" data-i18n="home.tileImpostorSub">Everyone knows the word but one. Find the pretender.</div>
-        <div class="tile-cta"><span data-i18n="home.playImp">🎭 Play</span></div>
       </a>
     </div>
   </div>
@@ -380,21 +387,22 @@ function friendRowHTML(fuid){
     '<button type="button" class="kebab" data-menu="' + fuid + '" aria-label="' + RRG.t("home.friendOptions") + '">⋯</button>';
   if (home.menuUid === fuid && home.inviteUid === fuid){
     // v2.19.0: the game chooser — the 🎮 Invite item below
-    // swaps the menu's contents for the two lobby games.
+    // swaps the menu's contents for the lobby games on offer.
     // (Origin is solo reading; there is no lobby to invite
     // anyone into, so it is never offered.) Picking one
     // starts the invite (see RRG.startGameInvite); ← Back and
     // the menu's own outside-click close both leave it.
+    // v2.27.0: the chooser offers Fast & Victorious ONLY —
+    // Impostor is hidden for now (Paul, 21 Dec 2026).
     html += '<div class="row-menu"><button type="button" data-invite-pick="showdown" data-invite-friend="' + fuid + '">' + RRG.t("home.pickShowdown") + '</button>' +
-      '<button type="button" data-invite-pick="impostor" data-invite-friend="' + fuid + '">' + RRG.t("home.pickImpostor") + '</button>' +
       '<button type="button" data-invite-back="1">' + RRG.t("common.back") + '</button></div>';
   } else if (home.menuUid === fuid){
-    // v2.18.2: 💬 Send message leads the menu (Paul's request) —
-    // the friendly action first, the destructive one last. It
-    // rides the v2.4.0 DM deep link, messages.html#<friendUid>.
-    // v2.19.0: 🎮 Invite to a game sits directly under it.
-    html += '<div class="row-menu"><button type="button" data-send-message="' + fuid + '">' + RRG.t("home.sendMessage") + '</button>' +
-      '<button type="button" data-invite-game="' + fuid + '">' + RRG.t("home.inviteToGame") + '</button>' +
+    // v2.27.0: 💬 Send message LEAVES the menu (it led it
+    // since v2.18.2) — Messages is hidden outside lobbies,
+    // so the item's deep link led nowhere reachable. 🎮
+    // Invite to a game now leads; the destructive item stays
+    // last, as it always has.
+    html += '<div class="row-menu"><button type="button" data-invite-game="' + fuid + '">' + RRG.t("home.inviteToGame") + '</button>' +
       '<button type="button" data-view-profile="' + fuid + '">' + RRG.t("home.viewProfile") + '</button>' +
       '<button type="button" data-remove="' + fuid + '">' + RRG.t("home.removeFriend") + '</button></div>';
   }
@@ -571,7 +579,7 @@ function renderInvites(){
   $("invitesList").innerHTML = codes.map(function(code){
     const inv = RRG.invites[code] || {};
     const isImp = inv.game === "impostor";
-    return '<div class="invite-card"><div class="invite-main">' + (isImp ? "🎭" : "🎮") + ' ' + RRG.t("home.invitedYou", { from: escapeHTML(inv.from || RRG.t("invite.fromFallback")), game: isImp ? "Impostor" : "Showdown" }) +
+    return '<div class="invite-card"><div class="invite-main">' + (isImp ? "🎭" : "🎮") + ' ' + RRG.t("home.invitedYou", { from: escapeHTML(inv.from || RRG.t("invite.fromFallback")), game: isImp ? "Impostor" : "Fast & Victorious" }) +
       '<br><span class="note">' + RRG.t("home.roomCodeLine") + '<span class="friend-code">' +
       escapeHTML(code) + '</span></span></div>' +
       '<button type="button" class="primary" data-join-invite="' + escapeHTML(code) + '">' + RRG.t("home.join") + '</button>' +
@@ -986,15 +994,9 @@ $("friendsPanel").addEventListener("click", function(ev){
     renderFriends();
     return;
   }
-  // v2.18.2: 💬 Send message — close the menu, then ride the
-  // v2.4.0 deep link into the conversation with this friend.
-  const msgBtn = target.closest("[data-send-message]");
-  if (msgBtn){
-    const msgUid = msgBtn.getAttribute("data-send-message");
-    home.menuUid = "";
-    rrgGo("messages.html#" + msgUid);
-    return;
-  }
+  // v2.27.0: the Send-message branch (v2.18.2's 💬 item,
+  // riding the Messages deep link) leaves with the item
+  // itself — Messages is hidden outside lobbies.
   const removeBtn = target.closest("[data-remove]");
   if (removeBtn){
     home.confirmUid = removeBtn.getAttribute("data-remove");

@@ -723,7 +723,7 @@ function impBotRandomAvatarId(rand){
   const rng = rand || Math.random;
   const ids = (typeof AVATARS !== "undefined" && AVATARS && AVATARS.length)
     ? AVATARS.map(function(a){ return a.id; })
-    : ["eagle", "tiger", "lion", "chick", "sheep"];
+    : ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra"]; /* v2.27.0: fallback cast follows the registry */
   return ids[Math.floor(rng() * ids.length)];
 }
 //__IMPOSTOR_PURE_END__
