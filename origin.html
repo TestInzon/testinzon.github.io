@@ -1864,9 +1864,13 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   <nav class="sb-nav">
     <a class="sb-item" href="home.html"><span class="sb-icon">🏠</span><span class="sb-label" data-i18n="nav.home">Home</span><span class="sb-badge" id="sbHomeBadge" hidden>0</span></a>
     <a class="sb-item" href="home.html#friends"><span class="sb-icon">👥</span><span class="sb-label" data-i18n="nav.friends">Friends</span><span class="sb-badge" id="sbFriendBadge" hidden>0</span></a>
-    <a class="sb-item" href="messages.html"><span class="sb-icon">💬</span><span class="sb-label" data-i18n="nav.messages">Messages</span><span class="sb-badge" id="sbMsgBadge" hidden>0</span></a>
+    <!-- v2.27.0 (the owner, 21 Dec 2026): the drawer's Messages item
+         is GONE, mirroring the hub sidebar in the same commit
+         (Messages hidden outside lobbies; SHELL-SPEC's list
+         changed alongside). renderDmBadge below now finds no
+         #sbMsgBadge and returns at its guard. -->
     <a class="sb-item active" href="origin.html" aria-current="page"><span class="sb-icon">📖</span><span class="sb-label" data-i18n="nav.origin">Origin</span></a>
-    <a class="sb-item" href="showdown.html"><span class="sb-icon">🎮</span><span class="sb-label" data-i18n="nav.showdown">Showdown</span></a>
+    <a class="sb-item" href="showdown.html"><span class="sb-icon">🎮</span><span class="sb-label" data-i18n="nav.showdown">Fast &amp; Victorious</span></a>
     <a class="sb-item" href="settings.html"><span class="sb-icon">⚙️</span><span class="sb-label" data-i18n="nav.settings">Settings</span></a>
   </nav>
 </aside>
@@ -2026,7 +2030,7 @@ var TP_STRINGS = {
   "nav.friends": { en: "Friends", ko: "친구" },
   "nav.messages": { en: "Messages", ko: "메시지" },
   "nav.origin": { en: "Origin", ko: "Origin" },
-  "nav.showdown": { en: "Showdown", ko: "Showdown" },
+  "nav.showdown": { en: "Fast & Victorious", ko: "빠른 승리" },
   "nav.settings": { en: "Settings", ko: "설정" },
   "shell.signin": { en: "Sign in", ko: "로그인" },
   "shell.menu": { en: "Show or hide the sidebar", ko: "사이드바 열기/닫기" },
@@ -2057,11 +2061,13 @@ var TP_STRINGS = {
   "trackers.verses": { en: "📖 {n} verses memorised", ko: "📖 외운 구절 {n}개" },
   "trackers.words": { en: "🔎 {n} words revealed", ko: "🔎 드러낸 단어 {n}개" },
   "common.noDesc": { en: "No description yet", ko: "아직 소개가 없어요" },
-  "avatar.eagle": { en: "Eagle", ko: "독수리" },
-  "avatar.tiger": { en: "Pink Tiger", ko: "분홍 호랑이" },
-  "avatar.lion": { en: "Blue Lion", ko: "파란 사자" },
-  "avatar.chick": { en: "Chick", ko: "병아리" },
-  "avatar.sheep": { en: "Sheep", ko: "양" },
+  "avatar.dolphin": { en: "Finn", ko: "핀" },
+  "avatar.wombat": { en: "Wommy", ko: "워미" },
+  "avatar.turtle": { en: "Lumi", ko: "루미" },
+  "avatar.cockatoo": { en: "Koki", ko: "코키" },
+  "avatar.koala": { en: "Koda", ko: "코다" },
+  "avatar.platypus": { en: "Paddy", ko: "패디" },
+  "avatar.kookaburra": { en: "Kiki", ko: "키키" },
   "ach.unlocked": { en: "🏅 Achievement unlocked — {label}", ko: "🏅 업적을 달성했어요 — {label}" },
   "ach.origin_first_light.name": { en: "First light!", ko: "첫 빛!" },
   "ach.origin_words_100.name": { en: "Every word counts!", ko: "모든 단어가 소중하다!" },
@@ -2123,7 +2129,7 @@ var TP_STRINGS = {
   "org.syncSaving": { en: "Saving words…", ko: "단어 저장 중…" },
   "org.syncSaved": { en: "✓ Words saved", ko: "✓ 단어 저장됨" },
   "org.returnToSession": { en: "↩ Return to Session", ko: "↩ 세션으로 돌아가기" },
-  "org.sessionWaiting": { en: "You have a Showdown session waiting", ko: "기다리고 있는 Showdown 세션이 있어요" },
+  "org.sessionWaiting": { en: "You have a Fast & Victorious session waiting", ko: "기다리고 있는 빠른 승리 세션이 있어요" },
   "org.sessionWaitingImp": { en: "You have an Impostor session waiting", ko: "기다리고 있는 Impostor 세션이 있어요" }
 };
   function tpLangPref(){
@@ -3988,7 +3994,10 @@ init();
   "use strict";
   var HUB = "";
   var HUB_SETTINGS = HUB + "settings.html";
-  var AVATAR_IDS = ["eagle", "tiger", "lion", "chick", "sheep"];
+  /* v2.27.0: the Aussie cast, mirroring the hub's AVATARS —
+     an id outside this list (an old-cast pick) renders as the
+     Dolphin, the same render-mapping the hub applies. */
+  var AVATAR_IDS = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra"];
   var LS_TOTAL = "tpWordsRevealed";
   var LS_GUEST = "rrgGuestProfile"; /* written by the game hub on this origin */
 
@@ -4677,12 +4686,14 @@ init();
      Save-Data or a slow (2G-class) connection, and the whole
      block is best-effort: any failure is silent by design. */
   (function(){
+    /* v2.27.0: messages.html leaves the list with the
+       Messages item itself — a dormant page is not prepared
+       for a tap that can no longer happen. */
     var PREFETCH_URLS = [
       HUB + "index.html",
       HUB + "home.html",
       HUB + "showdown.html",
-      HUB + "settings.html",
-      HUB + "messages.html"
+      HUB + "settings.html"
     ];
     try {
       var conn = navigator.connection || null;
@@ -4815,10 +4826,10 @@ init();
   function tpEsc(s){
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
-  var TP_AVATAR_NAMES = { eagle: "Eagle", tiger: "Pink Tiger", lion: "Blue Lion", chick: "Chick", sheep: "Sheep" };
-  function tpAvatarName(avatarId){ return TP_STRINGS["avatar." + avatarId] ? tpT("avatar." + avatarId) : tpT("avatar.lion"); }
+  var TP_AVATAR_NAMES = { dolphin: "Finn", wombat: "Wommy", turtle: "Lumi", cockatoo: "Koki", koala: "Koda", platypus: "Paddy", kookaburra: "Kiki" };
+  function tpAvatarName(avatarId){ return TP_STRINGS["avatar." + avatarId] ? tpT("avatar." + avatarId) : tpT("avatar.dolphin"); }
   function tpAvatarHTML(idn){
-    var id = AVATAR_IDS.indexOf(idn && idn.avatarId) >= 0 ? idn.avatarId : "lion";
+    var id = AVATAR_IDS.indexOf(idn && idn.avatarId) >= 0 ? idn.avatarId : "dolphin";
     return '<img class="avatar-img" src="' + HUB + "avatars/" + id + '.png" alt="' + tpAvatarName(id) + '">';
   }
   /* The hub's trackerVisibleFor(), verbatim semantics: the legacy
@@ -5193,7 +5204,12 @@ init();
     // from invitesTotal below — the hub's rrgDoorBadgeCount
     // extension, mirrored (invites have no visibility pref,
     // like friend requests, so they always count).
-    return (msgBadgeOn() ? dmTotal : 0) + friendReqTotal + invitesTotal;
+    // v2.27.0 (the hub's change, mirrored): the DM component
+    // LEAVES the sum — Messages is hidden outside lobbies and
+    // every counted component must trace to a badged menu
+    // item (SHELL-SPEC's traceability rule). dmTotal keeps
+    // counting underneath; it surfaces nowhere while hidden.
+    return friendReqTotal + invitesTotal;
   }
   function renderDoorBadge(){
     var total = doorBadgeCount();
@@ -5390,7 +5406,7 @@ init();
     var el = tpInviteBannerEl();
     el.innerHTML =
       '<div class="ib-text">' + (isImp ? "🎭" : "🎮") + " " +
-        tpT("banner.invited", { name: tpEsc(inv.from || tpT("notify.aFriend")), game: isImp ? "Impostor" : "Showdown" }) + "</div>" +
+        tpT("banner.invited", { name: tpEsc(inv.from || tpT("notify.aFriend")), game: isImp ? "Impostor" : "Fast & Victorious" }) + "</div>" +
       '<div class="ib-actions">' +
         '<button type="button" class="ib-join" data-ib-join="' + tpEsc(code) + '">' + tpT("banner.join") + "</button>" +
         '<button type="button" class="ib-dismiss" data-ib-dismiss="' + tpEsc(code) + '">' + tpT("banner.dismiss") + "</button>" +
@@ -5612,26 +5628,15 @@ init();
         return;
       }
     }
-    var myUnread = meta.unread && typeof meta.unread[uid] === "number" ? meta.unread[uid] : 0;
     if (lastTs > (seen || 0)){
       notifySeen.dmTs[convKey] = lastTs;
-      if (myUnread > 0){
-        var otherUid = notifyOtherUid(convKey);
-        // v2.24.2 (F9 mirror): a message that lands in a
-        // CLOSED conversation is ledgered above but never
-        // pops — the hub's rrgNotifyObserveDm derivation,
-        // mirrored.
-        if (otherUid && !dmFriends[otherUid]) return;
-        var body = rrgNotifySnippet(meta.lastText);
-        notifyFetchName(otherUid, function(name){
-          rrgNotifyFire({
-            kind: "dm", tag: "dm:" + convKey,
-            title: name, body: body,
-            url: "messages.html#" + otherUid,
-            viewing: rrgNotifyViewingDm(otherUid)
-          });
-        });
-      }
+      // v2.27.0 (the hub's rrgNotifyObserveDm change, mirrored):
+      // DM arrivals NO LONGER POP — Messages is hidden outside
+      // lobbies, so a pop-up would announce a place the player
+      // cannot go. The ledger still advances (including the
+      // v2.24.2 F9 closed-conversation bookkeeping, now moot),
+      // so nothing replays if Messages ever returns. Friend-
+      // request and game-invite pop-ups are untouched.
     }
   }
   function rrgNotifyObserveFriendRequests(inMap){
@@ -5674,7 +5679,7 @@ init();
       notifySeen.invTs[code] = (map[code] && map[code].ts) || 0;
       var entry = map[code] || {};
       var name = entry.from || tpT("notify.aFriend");
-      var game = entry.game === "impostor" ? "Impostor" : "Showdown";
+      var game = entry.game === "impostor" ? "Impostor" : "Fast & Victorious";
       rrgNotifyFire({
         kind: "inv", tag: "inv:" + code,
         title: name,
@@ -5698,7 +5703,7 @@ init();
      hub. */
   var chipIdentity = null; /* the identity object — feeds the panel */
   function chipAvatarSrc(avatarId){
-    return HUB + "avatars/" + (AVATAR_IDS.indexOf(avatarId) >= 0 ? avatarId : "lion") + ".png";
+    return HUB + "avatars/" + (AVATAR_IDS.indexOf(avatarId) >= 0 ? avatarId : "dolphin") + ".png";
   }
   function tpShowSignIn(){
     var bar = document.querySelector(".topbar");

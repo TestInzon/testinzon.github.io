@@ -80,7 +80,11 @@
       var gRaw = window.localStorage.getItem("rrgGuestProfile");
       if (gRaw){
         var g = JSON.parse(gRaw);
-        var avatars = { eagle: 1, tiger: 1, lion: 1, chick: 1, sheep: 1 };
+        /* v2.27.0: the valid-pick set follows the registry
+           (the Aussie seven) — a returning guest is carried
+           home only with a current-cast pick, exactly as
+           guestComplete() judges it on home.html. */
+        var avatars = { dolphin: 1, wombat: 1, turtle: 1, cockatoo: 1, koala: 1, platypus: 1, kookaburra: 1 };
         if (g && g.name && avatars[g.avatarId]) go = true;
       }
     }
@@ -122,7 +126,10 @@
 
   <div class="ob-step hidden" id="stepChoice">
     <div class="ob-glow"><div class="ob-hero">
-      <img src="avatars/eagle.png" data-i18n-alt="avatar.eagle" alt="Eagle"><img src="avatars/tiger.png" data-i18n-alt="avatar.tiger" alt="Pink Tiger"><img src="avatars/lion.png" data-i18n-alt="avatar.lion" alt="Blue Lion"><img src="avatars/chick.png" data-i18n-alt="avatar.chick" alt="Chick"><img src="avatars/sheep.png" data-i18n-alt="avatar.sheep" alt="Sheep">
+      <!-- v2.27.0: the hero strip shows the current cast —
+           The owner's Aussie seven replaced the original five
+           (whose files stay in avatars/, hidden). -->
+      <img src="avatars/dolphin.png" data-i18n-alt="avatar.dolphin" alt="Finn"><img src="avatars/wombat.png" data-i18n-alt="avatar.wombat" alt="Wommy"><img src="avatars/turtle.png" data-i18n-alt="avatar.turtle" alt="Lumi"><img src="avatars/cockatoo.png" data-i18n-alt="avatar.cockatoo" alt="Koki"><img src="avatars/koala.png" data-i18n-alt="avatar.koala" alt="Koda"><img src="avatars/platypus.png" data-i18n-alt="avatar.platypus" alt="Paddy"><img src="avatars/kookaburra.png" data-i18n-alt="avatar.kookaburra" alt="Kiki">
     </div></div>
     <h2 data-i18n="signin.welcomeH">Play together — and keep your progress</h2>
     <p class="ob-sub" data-i18n="signin.welcomeSub">Reading and reciting are free for everyone. An account simply remembers you between visits.</p>
