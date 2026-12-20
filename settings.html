@@ -76,7 +76,7 @@
 
 <div class="panel" id="appearancePanel">
   <h2 data-i18n="set.appearanceH">🌗 Appearance</h2>
-  <p class="note u-flat" data-i18n="set.themeNote">One theme for the whole 13 Pages Project — the hub, 13 Pages Showdown and 13 Pages Origin all follow it. Auto follows your device's light/dark setting. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
+  <p class="note u-flat" data-i18n="set.themeNote">One theme for the whole 13 Pages Project — the hub, Fast & Victorious and 13 Pages Origin all follow it. Auto follows your device's light/dark setting. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
   <div class="theme-seg" role="group" aria-label="Theme" data-i18n-aria="theme.label">
     <button type="button" class="theme-seg-btn" data-theme-value="light" data-i18n="theme.light">☀️ Light</button>
     <button type="button" class="theme-seg-btn" data-theme-value="dark" data-i18n="theme.dark">🌙 Dark</button>
@@ -93,7 +93,7 @@
 
 <div class="panel" id="musicSettingsPanel">
   <h2 data-i18n="set.musicH">🎵 Music</h2>
-  <p class="note u-flat" data-i18n="set.musicNote">Background music plays in 13 Pages Showdown only — it fades in when you make or join a lobby. The track you choose here is the one you hear; there's no separate picker in the game any more (just a mute button there).</p>
+  <p class="note u-flat" data-i18n="set.musicNote">Background music plays in Fast & Victorious only — it fades in when you make or join a lobby. The track you choose here is the one you hear; there's no separate picker in the game any more (just a mute button there).</p>
   <div class="track-list" id="setTrackList"></div>
   <div class="music-controls">
     <div class="field"><label for="setVolume" data-i18n="set.volume">Volume</label>
@@ -133,7 +133,12 @@
   <p class="note" id="privacyStatus"></p>
 </div>
 
-<div class="panel" id="messagesPanel">
+<!-- v2.27.0 (Paul, 21 Dec 2026): the Messages panel is HIDDEN
+     with Messages itself (hidden outside lobbies for now). The
+     markup and its wiring stay exactly as they were — the
+     showMsgBadge pref stays stored and inert, and the panel
+     returns by removing this one class when Messages does. -->
+<div class="panel hidden" id="messagesPanel" aria-hidden="true">
   <h2 data-i18n="set.messagesH">💬 Messages</h2>
   <p class="note u-flat" data-i18n="set.msgNote">The little red count that sits on the Messages item in the sidebar (and in 13 Pages Origin's menu) when friends have written to you. Turning it off only hides the count — your unread messages are still counted underneath, and the true total comes back the moment you turn it on again. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
   <div class="setting-row">
@@ -147,7 +152,7 @@
   <h2 data-i18n="set.gameplayH">🎮 Gameplay</h2>
   <p class="note u-flat" data-i18n="set.gameplayNote">How the games feel while you play them. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
   <div class="setting-row">
-    <div class="setting-text"><b data-i18n="set.liveCounterT">📊 Live score counter</b><span data-i18n="set.liveCounterSub">Show the running ✓ correct and ✗ wrong counts above the passage while you recite in 13 Pages Showdown.</span></div>
+    <div class="setting-text"><b data-i18n="set.liveCounterT">📊 Live score counter</b><span data-i18n="set.liveCounterSub">Show the running ✓ correct and ✗ wrong counts above the passage while you recite in Fast & Victorious.</span></div>
     <label class="switch-row"><input type="checkbox" id="setLiveCounter"></label>
   </div>
   <p class="note" id="liveCounterStatus"></p>
