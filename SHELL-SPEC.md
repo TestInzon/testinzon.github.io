@@ -61,16 +61,29 @@ Implementations of this spec:
      (avatar img 30px + name span), `aria-haspopup="dialog"`;
    - otherwise (and not on the sign-in page): `a.tb-signin` "Sign in" → sign-in page.
 
-Sidebar markup (hub `renderShell()`): `aside.sidebar#projSidebar` → `nav.sb-nav` with six `a.sb-item` in this order:
-🏠 Home · 👥 Friends · 💬 Messages · 📖 Origin · 🎮 Showdown · ⚙️ Settings
+Sidebar markup (hub `renderShell()`): `aside.sidebar#projSidebar` → `nav.sb-nav` with five `a.sb-item` in this order:
+🏠 Home · 👥 Friends · 📖 Origin · 🎮 Fast & Victorious · ⚙️ Settings
 (the two game labels lost their "13 Pages" prefix in v2.12.0 — the owner: the apps can just be "Origin" and "Showdown")
 (each = `span.sb-icon` + `span.sb-label`). **No sidebar head/logo block**
 (v2.2.6 declutter — the bar carries the brand). **No backdrop element**
 (v2.5.14 — the dim behind the card is deleted at every width; see
 Behaviours, "Outside press closes the menu card").
 
-**Messages unread badge (v2.4.0):** the Messages item additionally
-carries `span.sb-badge#sbMsgBadge` — the total unread direct-message
+> **v2.27.0 changes to this section (the owner's ruling, 21 Dec 2026):**
+> the sidebar carries FIVE items, not six — the 💬 Messages item is
+> removed (direct messages are hidden outside lobbies for now;
+> `messages.html` stays in the repo, unlinked and dormant, and no
+> DM data is touched), and the 🎮 item's label is the game's new
+> name, **Fast & Victorious** (the href is still `showdown.html`;
+> display text only). The Messages unread badge below is RETIRED
+> with its item — the `sbMsgBadge` span no longer exists in either
+> shell, the door badge's DM component leaves its sum (see the
+> door-badge sections), and the `showMsgBadge` preference stays
+> stored and inert. Origin's drawer mirrors all of it in the same
+> commit. The v2.4.0–v2.26.x text below is kept as history.
+
+**Messages unread badge (v2.4.0; retired v2.27.0, above):** the Messages item additionally
+carried `span.sb-badge#sbMsgBadge` — the total unread direct-message
 count across all conversations (from the `dms/<convKey>/meta` unread
 counts, via the `users/<uid>/dmIndex` listeners in `app-common.js`).
 Hidden at zero; capped display "99+"; a fixed-size pill
@@ -79,7 +92,10 @@ item's box. (The mini sidebar's corner variant went away with the
 mini state in v2.5.6 — this in-item pill is the only form.)
 
 **Badge visibility setting (v2.5.7 — the owner, 16 Dec 2026: the badge is
-wanted, "but can be disabled in the big settings"):** the preference
+wanted, "but can be disabled in the big settings"; v2.27.0: the
+Settings panel that carries this toggle is hidden while Messages
+is hidden — the preference stays stored, inert, and returns with
+the panel):** the preference
 **`showMsgBadge`**, default ON, lives in the big Settings page only
 (💬 Messages panel — never in the profile panel). Storage mirrors the
 theme pref exactly: localStorage `tp_msg_badge` ("on" | "off";
@@ -160,13 +176,27 @@ setting — like friend requests, they always count, and
 The badge's markup, geometry and display rules are exactly
 as above; only the sum gained a third component.
 
+**Door badge, reduced (v2.27.0 — the owner, 21 Dec 2026):** the
+DM component LEAVES the combined count in both shells. The
+count is now incoming friend requests + pending game
+invites. Unread DMs are still counted underneath
+(`RRG.dmUnreadTotal` / Origin's `dmTotal` keep their
+listeners) but surface nowhere — no item badge, no door
+component, no notification pop — while Messages is hidden.
+The badge's markup, geometry and display rules are exactly
+as above; only the sum lost a component. This is the
+traceability rule below applied in reverse: a component
+whose badged item leaves must leave the count in the same
+change.
+
 **Traceability rule (v2.22.1 — the owner, 19 Dec 2026: the door
 badge showed "1" with "no where to trace it to"):** every
 component of the door badge's combined count maps to exactly
-ONE badged menu item — unread DMs → the Messages item's
-`sbMsgBadge`, incoming friend requests → the Friends item's
+ONE badged menu item — incoming friend requests → the Friends item's
 `sbFriendBadge`, pending game invites → the Home item's
-`sbHomeBadge` (invites live on Home). A door component
+`sbHomeBadge` (invites live on Home). (Until v2.27.0 a third
+component, unread DMs → the Messages item's `sbMsgBadge`,
+stood in this list; it left with its item, above.) A door component
 without a badged item is a spec violation, and a new
 component may join the count only with its item badge in
 the same change, in both shells. (Before v2.22.1 the invites
@@ -404,12 +434,14 @@ behaviour. Those are contract too, and
 prevention the owner asked for: "how can we prevent this mistake from
 next time?"):
 
-- **Nav list (both popups):** exactly six items, in this order, with
+- **Nav list (both popups):** exactly five items, in this order, with
   these hrefs — 🏠 Home → `home.html` · 👥 Friends →
-  `home.html#friends` (carrying `span.sb-badge#sbFriendBadge`) · 💬 Messages → `messages.html` (carrying
-  `span.sb-badge#sbMsgBadge`) · 📖 Origin → `origin.html` ·
-  🎮 Showdown → `showdown.html` · ⚙️ Settings → `settings.html`.
+  `home.html#friends` (carrying `span.sb-badge#sbFriendBadge`) · 📖 Origin → `origin.html` ·
+  🎮 Fast & Victorious → `showdown.html` · ⚙️ Settings → `settings.html`.
   Each item is `span.sb-icon` + `span.sb-label`.
+  (Six items until v2.27.0, when the owner's ruling of 21 Dec 2026
+  removed the 💬 Messages item and renamed the game item —
+  see the sidebar section at the top of this spec.)
 - **Active item:** the current page's item carries `.active` AND
   `aria-current="page"` — exactly one per nav. Friends is active in
   the Home page's `#friends` state; Home is active in every other
@@ -764,6 +796,11 @@ Markup/behaviour-level differences the CSS property set does not cover
    badge is wanted on both, "but can be disabled in the big
    settings" (the `showMsgBadge` preference above, whose hub side —
    Settings toggle, storage, badge wiring — landed in v2.5.7).
+   **Superseded again by the owner's ruling of 21 Dec 2026 (v2.27.0):**
+   the Messages item and its badge are removed from BOTH shells
+   while Messages is hidden outside lobbies — see the sidebar
+   section at the top of this spec. This item's history stands;
+   its end state no longer does.
 6. **Closed (Origin v2.8.11):** the floating-pill port landed on
    Origin — `.tb-pill-left` exists there and the bar properties match.
    (While it was pending, the cross-page check reported exactly those

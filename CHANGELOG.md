@@ -14,9 +14,58 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.27.0] — 2026-12-21 AEDT — Fast & Victorious, the Study/Games split, Impostor and Messages hidden, and the Aussie cast moves in
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** — built and verified in the local master; deployment to Test follows after verification.
+**Files:** index.html, home.html, settings.html, showdown.html, impostor.html, origin.html, app-common.js, app.css, SHELL-SPEC.md, CHANGELOG.md, avatars/ (seven new crops added; the old five stay on disk). No database-rules change. Tests stay local: check-v2270.js, sim-v2270.js.
+
+Six items from the owner's brief of 21 Dec 2026 (~7:17 AM AEDT), plan + avatar crops approved ~8:04 AM, the three remaining character sheets (~8:12 AM) joining the same release by amendment.
+
+### ✨ Item 1 — Showdown is now "Fast & Victorious" (the owner: "13 pages Showdown name --> Fast & Victorious")
+
+- The new name stands on every player-facing surface: the Home shelf tile, the title card, the invite banner and invites-panel cards, the lobby logo band and page title, the 🎮 invite chooser labels (friend menu + profile modal), the session pill, the achievement program tags and how-tos, and the Settings notes that named the game. Origin's drawer mirror carries it too.
+- **Korean: 빠른 승리** — a name-style noun-phrase translation ("fast victory"), recorded here as a **translation draft** like v2.21.0's, native proofread still owed. The brief's draft clause 빠르고 승리하리라 was not used: it is a sentence fragment ("…will surely win"), the wrong register for a game's name, and a full transliteration would have been unwieldy in the sidebar.
+- Internal identifiers deliberately stay: the file is still `showdown.html`, the `sd-*` classes/ids and string KEYS are unchanged, rooms still stamp `game: "showdown"`, and achievement ids stay `showdown_*` — display text only, so nothing already stored needed migrating.
+
+### ✨ Item 2 — The shelf splits: 📖 Study and 🎮 Games
+
+- The "Activities" heading (adopted 19 Dec) retires after two days. Home now carries two sections: **📖 Study** (`home.studyH`) holding Origin alone, and **🎮 Games** (`home.gamesH`) holding Fast & Victorious alone. Stamp the Word joins Games in the next build — there is **no placeholder tile** (the owner's minimalism rule: hide what doesn't exist yet). Section labels are strings, en + ko, and the title cards keep working for both tiles.
+
+### 🔧 Item 3 — Impostor hidden (the owner: "hide impostor game for now")
+
+- Its shelf tile, its 🎮 chooser picks (friend menu + profile modal) and its GAME_CARDS registration are gone. `impostor.html` itself **stays in the repo, unlinked and dormant** — the page, its data and its code are untouched and undeleted, and legacy impostor invite records still display honestly where they already exist. Nothing links to it from any live surface (pinned in check-v2270 §3).
+
+### 🔧 Item 4 — Messages hidden outside lobbies (the owner: "remove Messages function for now outside of Lobbies")
+
+- Gone: the sidebar Messages item on every hub page **and** Origin's drawer mirror (parity — SHELL-SPEC's sidebar list changed in the same commit, annotated as the owner's ruling; the sidebar carries five items now); the 💬 Send message item in the friend ⋯ menu and the friend profile modal; the **DM component of the door badge** — the badge now counts friend requests + game invites only, keeping SHELL-SPEC's traceability rule true (every counted component maps to exactly one badged menu item); DM pops in the foreground notification engine (friend-request and invite notifications untouched; the DM observer still ledgers every arrival exactly as before, so nothing can replay if Messages returns); and the Settings "show unread message badge" panel (hidden — the `showMsgBadge` pref stays stored and inert, and returns with the panel if Messages does).
+- `messages.html` stays in the repo, unlinked and dormant. **No data is deleted or migrated** — the `dms` and `dmIndex` nodes are untouched, and lobby chat in both games is a different thing and stays exactly as it was. Dormancy is pinned: check-v2270 §4 asserts no sidebar/menu path reaches messages.html, and stub-runs the badge (5 unread DMs + 1 friend request + 0 invites → **1**).
+
+### ✨ Item 5 — The avatar swap: the owner's Aussie seven
+
+- The registry is now **seven**, all from the owner's character sheets: **dolphin "Finn"** (the default), **wombat "Wommy"**, **turtle "Lumi"**, **cockatoo "Koki"**, **koala "Koda"**, **platypus "Paddy"**, **kookaburra "Kiki"** — 256×256 crops in `avatars/`, approved visually by the owner. The picker shows **character name + species**. Korean names/species are drafts (핀/워미/루미/코키/코다/패디/키키; 돌고래/웜뱃/바다거북/유황앵무/코알라/오리너구리/쿠카부라), recorded here for the owed proofread.
+- The old five leave the registry and the picker everywhere, Origin's mirror included — but their image files **stay in avatars/**, hidden, per the owner's "hide the previous avatars until further instructions".
+- **Display rule:** any stored avatarId outside the new registry (an old-cast pick, or anything unknown) **renders as Finn the Dolphin** everywhere avatars render — profile, friends, lobbies, bots, Origin — **without rewriting the stored profile**. The stored value stays what it was; only the render maps. When the user next saves a profile with a new pick, that pick is theirs. Bots draw from the new cast only (both games' fallback lists follow the registry too). The sign-in page's hero strip shows the seven new faces.
+- 🐛 **Two bugs the simulation caught in this build, fixed in this release:**
+  - **"The seven-card fan"** — the avatar carousel's fan table was tuned for five characters (offsets 0–2). With seven, the fan reaches offset ±3, the missing table entry made the render throw, and the picker half-painted: front name blank, taps dead, the editor's Save unreachable. The table gains a fourth step continuing the tuck (further out, deeper, smaller), pinned by name in check-v2270 §5 and walked end-to-end in sim-v2270 (P).
+  - **The guest boot maps** — the pre-paint boot snippets in index.html and home.html hardcoded the old cast as the valid-pick set for a returning guest. A new guest (whose only possible picks are the seven) was not recognised as complete at boot, while an old-cast guest was waved through to a bounce. Both maps follow the registry now, matching `guestComplete()`'s own gate (pinned in check-v2270 §5).
+
+### 🔧 Item 6 — Strings + spec
+
+- Every new/changed string landed en + ko in RRG_STRINGS (net +10 keys: 836 → 846 — seven names + seven species + two section labels, minus the five old avatar keys and `home.activitiesH`); Origin's TP_STRINGS subset stays byte-consistent with the master (97 → 99 keys), suite-enforced. SHELL-SPEC records the five-item sidebar, the retired Messages badge and the reduced door badge, each annotated with the owner's ruling and date.
+
+### 🧪 Test record
+
+- **check-v2270: 85/85** — per-item pins, including by name: the rename sweep (no player-facing "Showdown" in any string value, text node, title or alt on the live pages), the shelf sections, impostor dormancy, messages dormancy with the staged badge count, the registry of exactly seven with the dolphin default, the render-mapping pin (*a seeded profile with avatarId "lion" renders the dolphin image*), the seven-card fan pin, and the boot-map pin.
+- **sim-v2270: 28/28 steps** — a guest (new-cast pick) and a signed-in user with a stored "lion" walked across Home (sections, dolphin-mapped avatars, stored value untouched, badge 1 against 5 unread DMs), the title card, the friend menu + profile modal (no 💬 anywhere, choosers offering Fast & Victorious only), Origin (five drawer items, dolphin-mapped chip), the picker (seven cards, Finn in front for an old stored id, Koki picked → saved → rendered), and a Fast & Victorious lobby (new-cast bot, invite panel, and the invite card on the friend's Home naming the new game).
+- **Full battery:** every established suite green at its established count; the geometry gate **en 26/26 + ko 15/15** with references unchanged; check-rail-geometry 17/17. Regression sims: v2221 11/11, v2223 17/17, v2242 33/33, v2250 37/37, v2253 25/25, v2260 34/34, v2261 59/59.
+- **Flakes, recorded honestly (two families, neither implicates this build's code):** (1) In an early battery run, check-v2120's rendered phone card check failed once under full-battery load — the suite then passed standalone at 101/101 and again in the final battery run on the finished tree. (2) sim-v2230 and sim-v2240 produced no clean full pass this session: their failures rotated through delivery/storage-timing steps (the invite-intent hop, a seat-gone sample, a ghost mark, the Impostor Start gate, a rejoin delivery), never the same step twice, and the S6 steal-forfeit step that failed in the batch passed on re-run. **The control experiment settles it:** the same sims run against a pristine PRE-BUILD copy of the tree failed at the same rotating points — including one abort at the identical line (sim-v2230's Impostor Start gate, main:791) — while also passing cleanly on other runs (31/31). v2.27.0 touches none of those code paths (its only Impostor change is the bot-avatar fallback list); the machine ran hot throughout (load ~2–3 on 1.5 shared CPUs). Recorded as rig flakes, with the pre-build comparison as the evidence — the same discipline as sim-v2241's known load-sensitive step.
+- **Pins moved, each annotated in place (meanings preserved or the change explained):** check-v2120 §4 + program tag (the rename; the Impostor card is gone), check-v2130 (harness stub cast follows the registry), check-v2170 (how-to + program tag), check-v2182 §1–§3 (the 💬 suite now pins the removal + surviving menu shape; §4 stands — messages.html is untouched), check-v2183 §3–§4 (badge components), check-v2184 §3–§4 (modal pills/chooser), check-v2190 §1/§2/§4 (chooser + badge sums), check-v2221 (banner game name), check-v2222 §6 (activitiesH → studyH/gamesH), check-v2223 (modal pills/chooser), check-v2230 (session pill title), check-v2242 (DM arrivals never pop now; the ledger pins stand), check-v2251 (menu anchor item), check-v2600 (session title string), check-v2700 (bot avatar pool), check-v2900 (program tag); and three sim expectations: sim-v2221 (the banner's game name), sim-v2223 (the modal's pills), sim-v2242 (the door badge + DM-pop expectations, reversed to the new rule). No other pin moved; the stale v25xx/v28xx suites sit at exactly their pre-existing failure counts.
+
+---
+
 ## 🏠 [2.26.1] — 2026-12-20 AEDT — The lobby slimmed, the host can close a game, the rail measured straight, and the player menu brought home
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** (local master only; deployment follows the owner's verification, per the standing rule — nothing reaches Test or Live from this entry yet.)
+**Status: 🚀 DEPLOYED + VERIFIED LIVE** — 20 Dec 2026, commit `a6abee3`, Pages run #80 (served app.css carries no sdStamp; served showdown.html carries the lobby peek button).
 **Files:** showdown.html, impostor.html, app-common.js, app.css, CHANGELOG.md. No database-rules change (pinned by check-v2261 §7). Tests stay local: check-v2261.js, sim-v2261.js, check-rail-geometry.js.
 
 Five items, all the owner's rulings of 20 Dec 2026 — the first four from the afternoon session, the fifth added the same evening from his live desktop.

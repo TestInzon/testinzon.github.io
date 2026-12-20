@@ -376,7 +376,10 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .ob-glow{ position:relative; padding:var(--space-4) var(--space-1) 6px; margin-bottom:6px; }
 .ob-glow::before{ content:""; position:absolute; left:6%; right:6%; top:0; height:118px; border-radius:50%;
   background:radial-gradient(closest-side, rgba(0,100,209,.22), rgba(0,100,209,0)); }
-.ob-hero{ position:relative; display:flex; justify-content:center; gap:7px; }
+.ob-hero{ position:relative; display:flex; justify-content:center; gap:7px; flex-wrap:wrap; }
+/* v2.27.0: the strip carries seven faces now (the Aussie cast
+   replaced the original five) — wrapping keeps the row inside
+   the card on a narrow phone instead of squeezing the faces. */
 .ob-hero img{ width:54px; height:54px; border-radius:var(--radius-round); object-fit:cover; object-position:center; background:var(--inset);
   border:2px solid var(--surface); box-shadow:var(--shadow-2); }
 .ob-benefits{ list-style:none; margin:var(--space-4) 0 var(--space-1); }
@@ -440,6 +443,8 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .car-card img{ width:84px; height:84px; border-radius:var(--radius-round); object-fit:cover; object-position:center; background:var(--inset);
   border:1px solid var(--border); pointer-events:none; }
 .car-card .avatar-name{ font-size:.82rem; color:var(--ink-light); }
+.car-card .avatar-species{ font-size:.68rem; color:var(--ink-light); margin-top:-5px; }
+.car-card.front .avatar-species{ color:var(--ink-mid); }
 .car-card.front{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,100,209,.3), var(--shadow-3); }
 [data-theme="dark"] .car-card.front{ box-shadow:0 0 0 3px rgba(76,154,255,.4), var(--shadow-3); }
 .car-card.front .avatar-name{ color:var(--accent); font-size:.95rem; }

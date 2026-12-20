@@ -202,18 +202,32 @@ function validateDescription(raw){
 }
 
 // ── Character avatars ──
-// Five characters from a picture the owner supplied (15 Dec 2026), kept as
-// avatars/*.png next to these pages. There are no emoji avatars: a player
-// who hasn't chosen one yet — and every new guest — starts on the default
-// character, the Blue Lion (DEFAULT_AVATAR_ID). Paths are relative so they
-// work under the GitHub Pages subpath.
-const DEFAULT_AVATAR_ID = "lion";
+// v2.27.0 (the owner, 21 Dec 2026): the cast is REPLACED. The five
+// original characters (Eagle, Pink Tiger, Blue Lion, Chick,
+// Sheep) are hidden until further instructions — their image
+// files stay in avatars/ but no registry entry points at them —
+// and the picker now offers the owner's Aussie cast of seven, from
+// the character sheets he supplied the same morning: Finn the
+// Dolphin (Sydney), Wommy the Wombat (Tasmania), Lumi the Sea
+// Turtle (Samoa), Koki the Cockatoo (Wollongong), Koda the
+// Koala, Paddy the Platypus and Kiki the Kookaburra.
+// There are no emoji avatars: a player who hasn't chosen one
+// yet — and every new guest — starts on the default character,
+// Finn the Dolphin (DEFAULT_AVATAR_ID). A stored avatarId that
+// is not in this registry (an old-cast pick, or anything
+// unknown) RENDERS as the Dolphin everywhere via the fallback
+// in avatarHTML below — the stored profile is never rewritten;
+// only the render maps. Paths are relative so they work under
+// the GitHub Pages subpath.
+const DEFAULT_AVATAR_ID = "dolphin";
 const AVATARS = [
-  { id: "eagle", name: "Eagle", src: "avatars/eagle.png" },
-  { id: "tiger", name: "Pink Tiger", src: "avatars/tiger.png" },
-  { id: "lion", name: "Blue Lion", src: "avatars/lion.png" },
-  { id: "chick", name: "Chick", src: "avatars/chick.png" },
-  { id: "sheep", name: "Sheep", src: "avatars/sheep.png" }
+  { id: "dolphin", name: "Finn", src: "avatars/dolphin.png" },
+  { id: "wombat", name: "Wommy", src: "avatars/wombat.png" },
+  { id: "turtle", name: "Lumi", src: "avatars/turtle.png" },
+  { id: "cockatoo", name: "Koki", src: "avatars/cockatoo.png" },
+  { id: "koala", name: "Koda", src: "avatars/koala.png" },
+  { id: "platypus", name: "Paddy", src: "avatars/platypus.png" },
+  { id: "kookaburra", name: "Kiki", src: "avatars/kookaburra.png" }
 ];
 function avatarById(id){
   for (let i = 0; i < AVATARS.length; i++) if (AVATARS[i].id === id) return AVATARS[i];
@@ -458,7 +472,9 @@ function createCarousel(container, options){
   options = options || {};
   function indexOf(id){
     for (let i = 0; i < AVATARS.length; i++) if (AVATARS[i].id === id) return i;
-    return 2; // Blue Lion
+    return 0; // Finn the Dolphin (the default) — also where an
+    // old-cast or unknown stored id lands in the picker: the
+    // render-mapping rule, applied to the carousel too.
   }
   let selIdx = indexOf(options.selectedId || DEFAULT_AVATAR_ID);
   container.innerHTML = "";
@@ -471,7 +487,10 @@ function createCarousel(container, options){
     b.className = "car-card";
     b.setAttribute("data-avatar", av.id);
     b.setAttribute("aria-label", rrgT("carousel.choose", { name: avatarName(av) }));
-    b.innerHTML = '<img src="' + av.src + '" alt="' + escapeHTML(avatarName(av)) + '"><span class="avatar-name">' + escapeHTML(avatarName(av)) + "</span>";
+    // v2.27.0: the picker shows character name + species (the owner's
+    // cast have names of their own now — Finn, Wommy, Lumi,
+    // Koki — where the old cast were named by species alone).
+    b.innerHTML = '<img src="' + av.src + '" alt="' + escapeHTML(avatarName(av)) + '"><span class="avatar-name">' + escapeHTML(avatarName(av)) + '</span><span class="avatar-species">' + escapeHTML(avatarSpecies(av)) + "</span>";
     b.addEventListener("click", function(){ select(av.id, true); });
     stage.appendChild(b);
     return b;
@@ -505,7 +524,14 @@ function createCarousel(container, options){
   const FAN = [
     { tx: 0,  rot: 0,  tz: 0,  sc: 1    },
     { tx: 48, rot: 40, tz: 78, sc: 0.85 },
-    { tx: 73, rot: 44, tz: 81, sc: 0.74 }
+    { tx: 73, rot: 44, tz: 81, sc: 0.74 },
+    /* v2.27.0: a FOURTH step — with seven characters the fan
+       reaches |offset| 3, and FAN[3] being undefined threw
+       inside render() (the carousel half-painted, its name
+       never landed, taps died on the same throw). The step
+       continues the tuck: a little further out, a little
+       deeper, a little smaller than ±2, peeking behind it. */
+    { tx: 86, rot: 46, tz: 83, sc: 0.67 }
   ];
   function render(){
     cards.forEach(function(card, i){
@@ -518,7 +544,7 @@ function createCarousel(container, options){
       card.style.opacity = String(1 - a * 0.18);
       card.classList.toggle("front", off === 0);
     });
-    nameEl.textContent = avatarName(AVATARS[selIdx]);
+    nameEl.textContent = avatarName(AVATARS[selIdx]) + " · " + avatarSpecies(AVATARS[selIdx]);
   }
   function select(id, fire){
     const idx = indexOf(id);
@@ -1175,20 +1201,20 @@ const ACHIEVEMENT_DEFS = [
   // v2.17.0: every entry also carries a "howto" — one short,
   // plain sentence for the tile popover, drafted from the real
   // trigger in the awarding code (the owner can reword any of them).
-  { id: "showdown_perfect",       emoji: "💎", name: "Perfect scroll!",            program: "showdown", howto: "Score 100% in a Showdown game." },
-  { id: "showdown_noAddSubtract", emoji: "🎯", name: "Does not add or subtract!",  program: "showdown", howto: "Finish a Showdown game with the round's best score, 95% or more." },
+  { id: "showdown_perfect",       emoji: "💎", name: "Perfect scroll!",            program: "showdown", howto: "Score 100% in a Fast & Victorious game." },
+  { id: "showdown_noAddSubtract", emoji: "🎯", name: "Does not add or subtract!",  program: "showdown", howto: "Finish a Fast & Victorious game with the round's best score, 95% or more." },
   { id: "showdown_haste",         emoji: "⚡", name: "Eats in haste!",             program: "showdown", howto: "Be the fastest finisher in a typing game, scoring 90% or more." },
   { id: "showdown_tongue",        emoji: "🔥", name: "Tongue of fire!",            program: "showdown", howto: "Be the fastest finisher in a speaking game, scoring 85% or more." },
-  { id: "showdown_star",          emoji: "🌟", name: "Shining like a star!",       program: "showdown", howto: "Be leading the session board after a Showdown game." },
-  { id: "showdown_growing",       emoji: "🌱", name: "Growing in the Word!",       program: "showdown", howto: "Make the biggest score jump from your previous game in a Showdown session." },
-  { id: "showdown_fruit",         emoji: "🍇", name: "Bearing fruit!",             program: "showdown", howto: "Score 80% or more in two games in one Showdown session." },
-  { id: "showdown_race",          emoji: "🏁", name: "Finished the race!",         program: "showdown", howto: "Finish a Showdown game on a passage of 100 words or more." },
-  { id: "showdown_diligent",      emoji: "🐜", name: "Diligent as the ant!",       program: "showdown", howto: "Finish three games in one Showdown session." },
-  { id: "showdown_rooted",        emoji: "🌻", name: "Rooted and built up!",       program: "showdown", howto: "Stay for three rounds in one Showdown session." },
-  { id: "showdown_watchman",      emoji: "🌅", name: "Watchman on the wall!",      program: "showdown", howto: "Be the first to press Continue after a Showdown game." },
-  { id: "showdown_sowed",         emoji: "🌾", name: "Sowed in tears!",            program: "showdown", howto: "Finish a Showdown game under 70% — every attempt counts." },
-  { id: "showdown_seed",          emoji: "🌰", name: "Planted a seed!",            program: "showdown", howto: "Finish your first game of a Showdown session." },
-  { id: "showdown_pressed",       emoji: "💪", name: "Pressed on!",                program: "showdown", howto: "Finish any Showdown game." },
+  { id: "showdown_star",          emoji: "🌟", name: "Shining like a star!",       program: "showdown", howto: "Be leading the session board after a Fast & Victorious game." },
+  { id: "showdown_growing",       emoji: "🌱", name: "Growing in the Word!",       program: "showdown", howto: "Make the biggest score jump from your previous game in a Fast & Victorious session." },
+  { id: "showdown_fruit",         emoji: "🍇", name: "Bearing fruit!",             program: "showdown", howto: "Score 80% or more in two games in one Fast & Victorious session." },
+  { id: "showdown_race",          emoji: "🏁", name: "Finished the race!",         program: "showdown", howto: "Finish a Fast & Victorious game on a passage of 100 words or more." },
+  { id: "showdown_diligent",      emoji: "🐜", name: "Diligent as the ant!",       program: "showdown", howto: "Finish three games in one Fast & Victorious session." },
+  { id: "showdown_rooted",        emoji: "🌻", name: "Rooted and built up!",       program: "showdown", howto: "Stay for three rounds in one Fast & Victorious session." },
+  { id: "showdown_watchman",      emoji: "🌅", name: "Watchman on the wall!",      program: "showdown", howto: "Be the first to press Continue after a Fast & Victorious game." },
+  { id: "showdown_sowed",         emoji: "🌾", name: "Sowed in tears!",            program: "showdown", howto: "Finish a Fast & Victorious game under 70% — every attempt counts." },
+  { id: "showdown_seed",          emoji: "🌰", name: "Planted a seed!",            program: "showdown", howto: "Finish your first game of a Fast & Victorious session." },
+  { id: "showdown_pressed",       emoji: "💪", name: "Pressed on!",                program: "showdown", howto: "Finish any Fast & Victorious game." },
   // 📖 Origin — the owner's set (18 Dec 2026, ~2:55–3:03 AM AEDT).
   { id: "origin_first_light",        emoji: "✨", name: "First light!",        program: "origin", howto: "Reveal your first word in Origin." },
   { id: "origin_words_100",          emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "100 words revealed",   milestone: 100,   howto: "Reveal 100 words in Origin." },
@@ -1260,7 +1286,7 @@ function achievementsHTML(earned){
       }
       return a.i - b.i;
     }).map(function(x){ return x.def; });
-    const programLabel = program === "showdown" ? "🎮 Showdown" : "📖 Origin";
+    const programLabel = program === "showdown" ? "🎮 Fast & Victorious" : "📖 Origin";
     html += '<div class="ach-group">' + programLabel + "</div>";
     html += '<div class="ach-collapsible"><div class="ach-clip"><div class="ach-grid">';
     ordered.forEach(function(def){
@@ -1357,7 +1383,7 @@ rrgWireAchievements();
 const ACH_POP_HOLD_MS = 450, ACH_POP_GRACE_MS = 250;
 let achPopEl = null, achPopTile = null, achPopPinned = false;
 let achPopCloseTimer = null, achPopPress = null, achPopHoldAt = 0;
-function achPopProgramLabel(program){ return program === "showdown" ? "🎮 Showdown" : "📖 Origin"; }
+function achPopProgramLabel(program){ return program === "showdown" ? "🎮 Fast & Victorious" : "📖 Origin"; }
 // The popover's words for one achievement, as data (stub-tested).
 function achPopContent(def, earned, when){
   return {
@@ -1778,7 +1804,10 @@ RRG.renderHomeBadge = rrgRenderHomeBadge;
 // exactly as the sidebar Messages badge does — a player who
 // turned message badges off wants no message count anywhere —
 // while friend requests have no pref, so they always count.
-// (The sidebar badges' own behaviour is untouched.) The badge
+// (The sidebar badges' own behaviour is untouched.)
+// v2.27.0: the DM component is removed from the sum (see
+// rrgDoorBadgeCount) — the paragraph above describes the
+// v2.18.3–v2.26.x behaviour, kept as history. The badge
 // itself is aria-hidden duplication; the count reaches assistive
 // tech through the button's label instead (rrgDoorBadgeLabel).
 function rrgDoorBadgeCount(){
@@ -1788,7 +1817,14 @@ function rrgDoorBadgeCount(){
   // maintains for the homepage cards — still one mirror, never
   // a second counter — and, like friend requests, invites have
   // no visibility pref, so they always count.
-  return (msgBadgePref() ? (RRG.dmUnreadTotal || 0) : 0) + rrgFriendRequestCount() +
+  // v2.27.0 (the owner, 21 Dec 2026): the DM component LEAVES the
+  // sum — Messages is hidden outside lobbies, and SHELL-SPEC's
+  // traceability rule says every counted component maps to
+  // exactly one badged menu item; with no Messages item there
+  // is nothing for a DM count to trace to. Unread DMs are
+  // still counted underneath (RRG.dmUnreadTotal keeps its
+  // listeners) — they simply surface nowhere while hidden.
+  return rrgFriendRequestCount() +
     Object.keys(RRG.invites || {}).length;
 }
 function rrgDoorBadgeLabel(total){
@@ -2054,31 +2090,20 @@ function rrgNotifyObserveDm(convKey, meta){
       return;
     }
   }
-  const myUnread = meta.unread && typeof meta.unread[me] === "number" ? meta.unread[me] : 0;
   if (lastTs > (seen || 0)){
     // The ledger advances whether or not a pop-up fires (pref
     // off, permission missing, already looking) — an arrival
     // is considered exactly once.
     notifySeen.dmTs[convKey] = lastTs;
-    if (myUnread > 0){
-      const otherUid = dmOtherUid(convKey, me);
-      // v2.24.2 (F9): a message that lands in a CLOSED
-      // conversation (the sender is no longer a friend) is
-      // ledgered above — considered exactly once, so a later
-      // re-friending never pops it retroactively — but it
-      // never pops itself: it is history in a read-only
-      // thread, not a fresh DM (the same derivation
-      // rrgDmRecount applies to the badges).
-      if (otherUid && !dmIsFriend(otherUid)) return;
-      const info = (RRG.friendInfo && RRG.friendInfo[otherUid]) || {};
-      rrgNotifyFire({
-        kind: "dm", tag: "dm:" + convKey,
-        title: info.name || rrgT("notify.aFriend"),
-        body: rrgNotifySnippet(meta.lastText),
-        url: "messages.html#" + otherUid,
-        viewing: rrgNotifyViewingDm(otherUid)
-      });
-    }
+    // v2.27.0 (the owner, 21 Dec 2026): DM arrivals NO LONGER POP.
+    // Messages is hidden outside lobbies, so a pop-up would
+    // announce a place the player cannot go (its url was the
+    // messages.html deep link). The ledger above still
+    // advances exactly as it did — including the v2.24.2 (F9)
+    // closed-conversation rule, which is now moot but harmless
+    // — so if Messages ever returns, nothing that arrived
+    // while it was hidden replays as a fresh pop. Friend-
+    // request and game-invite pop-ups are untouched.
   }
 }
 RRG.notifyObserveDm = rrgNotifyObserveDm;
@@ -2127,7 +2152,7 @@ function rrgNotifyObserveInvites(){
     notifySeen.invTs[code] = (map[code] && map[code].ts) || 0;
     const entry = map[code] || {};
     const name = entry.from || rrgT("notify.aFriend");
-    const game = entry.game === "impostor" ? "Impostor" : "Showdown";
+    const game = entry.game === "impostor" ? "Impostor" : "Fast & Victorious";
     rrgNotifyFire({
       kind: "inv", tag: "inv:" + code,
       title: name,
@@ -2417,7 +2442,7 @@ function rrgInviteBannerSync(){
   const el = rrgInviteBannerEl();
   el.innerHTML =
     '<div class="ib-text">' + (isImp ? "🎭" : "🎮") + " " +
-      rrgT("banner.invited", { name: escapeHTML(inv.from || rrgT("notify.aFriend")), game: isImp ? "Impostor" : "Showdown" }) + "</div>" +
+      rrgT("banner.invited", { name: escapeHTML(inv.from || rrgT("notify.aFriend")), game: isImp ? "Impostor" : "Fast & Victorious" }) + "</div>" +
     '<div class="ib-actions">' +
       '<button type="button" class="primary" data-ib-join="' + escapeHTML(code) + '">' + rrgT("banner.join") + "</button>" +
       '<button type="button" data-ib-dismiss="' + escapeHTML(code) + '">' + rrgT("banner.dismiss") + "</button>" +
@@ -2636,7 +2661,7 @@ const RRG_STRINGS = {
   "nav.friends":     { en: "Friends", ko: "친구" },
   "nav.messages":    { en: "Messages", ko: "메시지" },
   "nav.origin":      { en: "Origin", ko: "Origin" },
-  "nav.showdown":    { en: "Showdown", ko: "Showdown" },
+  "nav.showdown":    { en: "Fast & Victorious", ko: "빠른 승리" },
   "nav.settings":    { en: "Settings", ko: "설정" },
   "shell.signin":    { en: "Sign in", ko: "로그인" },
   "shell.guest":     { en: "Guest", ko: "게스트" },
@@ -2645,7 +2670,7 @@ const RRG_STRINGS = {
   "shell.menu":      { en: "Show or hide the sidebar", ko: "사이드바 열기/닫기" },
   "shell.menuWaiting": { en: "Show or hide the sidebar — {n} waiting", ko: "사이드바 열기/닫기 — {n}개 대기 중" },
   "shell.session":   { en: "↩ Return to Session", ko: "↩ 세션으로 돌아가기" },
-  "shell.sessionTitle": { en: "You have a Showdown session waiting", ko: "Showdown 세션이 기다리고 있어요" },
+  "shell.sessionTitle": { en: "You have a Fast & Victorious session waiting", ko: "빠른 승리 세션이 기다리고 있어요" },
   /* v2.23.0: the session record names its game; an Impostor
      session's pill carries its own title (see rrgRenderSessionPill). */
   "shell.sessionTitleImp": { en: "You have an Impostor session waiting", ko: "Impostor 세션이 기다리고 있어요" },
@@ -2700,11 +2725,25 @@ const RRG_STRINGS = {
   "val.descNotAllowed": { en: "That description isn’t allowed — please reword it.", ko: "사용할 수 없는 소개예요 — 다르게 적어 주세요." },
   "val.taken":       { en: "That username is taken — please choose another.", ko: "이미 쓰이고 있는 이름이에요 — 다른 이름을 정해 주세요." },
   /* ── avatars + carousel ── */
-  "avatar.eagle":    { en: "Eagle", ko: "독수리" },
-  "avatar.tiger":    { en: "Pink Tiger", ko: "분홍 호랑이" },
-  "avatar.lion":     { en: "Blue Lion", ko: "파란 사자" },
-  "avatar.chick":    { en: "Chick", ko: "병아리" },
-  "avatar.sheep":    { en: "Sheep", ko: "양" },
+  /* v2.27.0: the Aussie cast — character names (proper nouns,
+     ko transliterations are drafts, like all v2.21.0 ko) plus a
+     species line the picker shows under the name. The old
+     cast's keys (avatar.eagle/tiger/lion/chick/sheep) leave
+     the table with the cast itself. */
+  "avatar.dolphin":    { en: "Finn", ko: "핀" },
+  "avatar.dolphin.species": { en: "Dolphin", ko: "돌고래" },
+  "avatar.wombat":     { en: "Wommy", ko: "워미" },
+  "avatar.wombat.species": { en: "Wombat", ko: "웜뱃" },
+  "avatar.turtle":     { en: "Lumi", ko: "루미" },
+  "avatar.turtle.species": { en: "Sea turtle", ko: "바다거북" },
+  "avatar.cockatoo":   { en: "Koki", ko: "코키" },
+  "avatar.cockatoo.species": { en: "Cockatoo", ko: "유황앵무" },
+  "avatar.koala":      { en: "Koda", ko: "코다" },
+  "avatar.koala.species": { en: "Koala", ko: "코알라" },
+  "avatar.platypus":   { en: "Paddy", ko: "패디" },
+  "avatar.platypus.species": { en: "Platypus", ko: "오리너구리" },
+  "avatar.kookaburra": { en: "Kiki", ko: "키키" },
+  "avatar.kookaburra.species": { en: "Kookaburra", ko: "쿠카부라" },
   "carousel.choose": { en: "Choose {name}", ko: "{name} 선택" },
   "carousel.prev":   { en: "Previous character", ko: "이전 캐릭터" },
   "carousel.next":   { en: "Next character", ko: "다음 캐릭터" },
@@ -2726,33 +2765,33 @@ const RRG_STRINGS = {
   "ach.unlocked":    { en: "🏅 Achievement unlocked — {label}", ko: "🏅 업적을 달성했어요 — {label}" },
   /* ── achievements: the 24 names + how-tos (en = ACHIEVEMENT_DEFS) ── */
   "ach.showdown_perfect.name": { en: "Perfect scroll!", ko: "완벽한 두루마리!" },
-  "ach.showdown_perfect.howto": { en: "Score 100% in a Showdown game.", ko: "Showdown 게임에서 100%를 기록하세요." },
+  "ach.showdown_perfect.howto": { en: "Score 100% in a Fast & Victorious game.", ko: "빠른 승리 게임에서 100%를 기록하세요." },
   "ach.showdown_noAddSubtract.name": { en: "Does not add or subtract!", ko: "더하지도 빼지도 않는다!" },
-  "ach.showdown_noAddSubtract.howto": { en: "Finish a Showdown game with the round's best score, 95% or more.", ko: "Showdown 게임에서 95% 이상으로 라운드 최고 점수를 받으세요." },
+  "ach.showdown_noAddSubtract.howto": { en: "Finish a Fast & Victorious game with the round's best score, 95% or more.", ko: "빠른 승리 게임에서 95% 이상으로 라운드 최고 점수를 받으세요." },
   "ach.showdown_haste.name": { en: "Eats in haste!", ko: "급히 먹는다!" },
   "ach.showdown_haste.howto": { en: "Be the fastest finisher in a typing game, scoring 90% or more.", ko: "타이핑 게임에서 90% 이상으로 가장 빨리 끝내세요." },
   "ach.showdown_tongue.name": { en: "Tongue of fire!", ko: "불의 혀!" },
   "ach.showdown_tongue.howto": { en: "Be the fastest finisher in a speaking game, scoring 85% or more.", ko: "말하기 게임에서 85% 이상으로 가장 빨리 끝내세요." },
   "ach.showdown_star.name": { en: "Shining like a star!", ko: "별처럼 빛난다!" },
-  "ach.showdown_star.howto": { en: "Be leading the session board after a Showdown game.", ko: "Showdown 게임 뒤 세션 순위 맨 위에 오르세요." },
+  "ach.showdown_star.howto": { en: "Be leading the session board after a Fast & Victorious game.", ko: "빠른 승리 게임 뒤 세션 순위 맨 위에 오르세요." },
   "ach.showdown_growing.name": { en: "Growing in the Word!", ko: "말씀 안에서 자란다!" },
-  "ach.showdown_growing.howto": { en: "Make the biggest score jump from your previous game in a Showdown session.", ko: "Showdown 세션에서 지난 게임보다 점수가 가장 크게 오르세요." },
+  "ach.showdown_growing.howto": { en: "Make the biggest score jump from your previous game in a Fast & Victorious session.", ko: "빠른 승리 세션에서 지난 게임보다 점수가 가장 크게 오르세요." },
   "ach.showdown_fruit.name": { en: "Bearing fruit!", ko: "열매를 맺는다!" },
-  "ach.showdown_fruit.howto": { en: "Score 80% or more in two games in one Showdown session.", ko: "한 Showdown 세션에서 80% 이상을 두 번 기록하세요." },
+  "ach.showdown_fruit.howto": { en: "Score 80% or more in two games in one Fast & Victorious session.", ko: "한 빠른 승리 세션에서 80% 이상을 두 번 기록하세요." },
   "ach.showdown_race.name": { en: "Finished the race!", ko: "경주를 마쳤다!" },
-  "ach.showdown_race.howto": { en: "Finish a Showdown game on a passage of 100 words or more.", ko: "100단어 이상의 본문으로 Showdown 게임을 끝내세요." },
+  "ach.showdown_race.howto": { en: "Finish a Fast & Victorious game on a passage of 100 words or more.", ko: "100단어 이상의 본문으로 빠른 승리 게임을 끝내세요." },
   "ach.showdown_diligent.name": { en: "Diligent as the ant!", ko: "개미처럼 부지런하다!" },
-  "ach.showdown_diligent.howto": { en: "Finish three games in one Showdown session.", ko: "한 Showdown 세션에서 게임 세 번을 끝내세요." },
+  "ach.showdown_diligent.howto": { en: "Finish three games in one Fast & Victorious session.", ko: "한 빠른 승리 세션에서 게임 세 번을 끝내세요." },
   "ach.showdown_rooted.name": { en: "Rooted and built up!", ko: "뿌리가 박히고 세워진다!" },
-  "ach.showdown_rooted.howto": { en: "Stay for three rounds in one Showdown session.", ko: "한 Showdown 세션에서 세 라운드 동안 함께하세요." },
+  "ach.showdown_rooted.howto": { en: "Stay for three rounds in one Fast & Victorious session.", ko: "한 빠른 승리 세션에서 세 라운드 동안 함께하세요." },
   "ach.showdown_watchman.name": { en: "Watchman on the wall!", ko: "성벽 위의 파수꾼!" },
-  "ach.showdown_watchman.howto": { en: "Be the first to press Continue after a Showdown game.", ko: "Showdown 게임 뒤 계속하기를 가장 먼저 누르세요." },
+  "ach.showdown_watchman.howto": { en: "Be the first to press Continue after a Fast & Victorious game.", ko: "빠른 승리 게임 뒤 계속하기를 가장 먼저 누르세요." },
   "ach.showdown_sowed.name": { en: "Sowed in tears!", ko: "눈물로 씨를 뿌린다!" },
-  "ach.showdown_sowed.howto": { en: "Finish a Showdown game under 70% — every attempt counts.", ko: "Showdown 게임을 70% 미만으로 끝내세요 — 모든 시도가 소중해요." },
+  "ach.showdown_sowed.howto": { en: "Finish a Fast & Victorious game under 70% — every attempt counts.", ko: "빠른 승리 게임을 70% 미만으로 끝내세요 — 모든 시도가 소중해요." },
   "ach.showdown_seed.name": { en: "Planted a seed!", ko: "씨를 심었다!" },
-  "ach.showdown_seed.howto": { en: "Finish your first game of a Showdown session.", ko: "Showdown 세션의 첫 게임을 끝내세요." },
+  "ach.showdown_seed.howto": { en: "Finish your first game of a Fast & Victorious session.", ko: "빠른 승리 세션의 첫 게임을 끝내세요." },
   "ach.showdown_pressed.name": { en: "Pressed on!", ko: "끝까지 달렸다!" },
-  "ach.showdown_pressed.howto": { en: "Finish any Showdown game.", ko: "Showdown 게임을 끝내세요." },
+  "ach.showdown_pressed.howto": { en: "Finish any Fast & Victorious game.", ko: "빠른 승리 게임을 끝내세요." },
   "ach.origin_first_light.name": { en: "First light!", ko: "첫 빛!" },
   "ach.origin_first_light.howto": { en: "Reveal your first word in Origin.", ko: "Origin에서 첫 단어를 드러내세요." },
   "ach.origin_words_100.name": { en: "Every word counts!", ko: "모든 단어가 소중하다!" },
@@ -2943,7 +2982,12 @@ const RRG_STRINGS = {
   "home.tagline":      { en: "Your profile, friends, and every part of your 13PP in one place.", ko: "내 프로필, 친구, 13PP의 모든 것을 한곳에서." },
   "home.logoWord":     { en: "Home", ko: "홈" },
   "home.loading":      { en: "Loading your homepage…", ko: "홈페이지를 불러오는 중…" },
-  "home.activitiesH":  { en: "🧭 Activities", ko: "🧭 활동" },
+  /* v2.27.0: the shelf splits (the owner, 21 Dec 2026) — Origin
+     sits alone under Study; the games sit under Games. The
+     v2.22.2 umbrella key home.activitiesH retires with the
+     "Activities" label it carried. */
+  "home.studyH":       { en: "📖 Study", ko: "📖 공부" },
+  "home.gamesH":       { en: "🎮 Games", ko: "🎮 게임" },
   "home.tileOriginSub": { en: "The main part of the Project: read Revelation and hide the words as you learn them.", ko: "프로젝트의 중심: 계시록을 읽고, 배우면서 단어를 숨겨 보세요." },
   "home.tileShowdownSub": { en: "Recite verses from memory — solo or in multiplayer matches with friends, up to 10 players.", ko: "기억한 구절을 암송하세요 — 혼자서도, 친구들과 최대 10명까지 함께도." },
   "home.tileImpostorSub": { en: "Everyone knows the word but one. Find the pretender.", ko: "한 사람만 단어를 몰라요. 가짜를 찾아내세요." },
@@ -2988,7 +3032,7 @@ const RRG_STRINGS = {
   "home.inviteToGame": { en: "🎮 Invite to a game", ko: "🎮 게임에 초대" },
   "home.viewProfile":  { en: "👤 View profile", ko: "👤 프로필 보기" },
   "home.removeFriend": { en: "🗑️ Remove friend", ko: "🗑️ 친구 삭제" },
-  "home.pickShowdown": { en: "🎮 Showdown", ko: "🎮 Showdown" },
+  "home.pickShowdown": { en: "🎮 Fast & Victorious", ko: "🎮 빠른 승리" },
   "home.pickImpostor": { en: "🎭 Impostor", ko: "🎭 Impostor" },
   "home.requestsCount": { en: "📩 Friend requests · {n}", ko: "📩 친구 요청 · {n}" },
   "home.sentCount":    { en: "📤 Sent · {n}", ko: "📤 보낸 요청 · {n}" },
@@ -3038,12 +3082,12 @@ const RRG_STRINGS = {
   "set.title":         { en: "Settings", ko: "설정" },
   "set.tagline":       { en: "Your music, your privacy, your account — for the whole 13 Pages Project.", ko: "내 음악, 내 개인정보, 내 계정 — 13페이지 프로젝트 전체에 적용돼요." },
   "set.appearanceH":   { en: "🌗 Appearance", ko: "🌗 화면" },
-  "set.themeNote":     { en: "One theme for the whole 13 Pages Project — the hub, 13 Pages Showdown and 13 Pages Origin all follow it. Auto follows your device's light/dark setting. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.", ko: "13페이지 프로젝트 전체에 하나의 테마 — 허브, 13페이지 Showdown, 13페이지 Origin이 모두 따라요. 자동은 기기의 라이트/다크 설정을 따라요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
+  "set.themeNote":     { en: "One theme for the whole 13 Pages Project — the hub, Fast & Victorious and 13 Pages Origin all follow it. Auto follows your device's light/dark setting. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.", ko: "13페이지 프로젝트 전체에 하나의 테마 — 허브, 빠른 승리, 13페이지 Origin이 모두 따라요. 자동은 기기의 라이트/다크 설정을 따라요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
   "set.langNote":      { en: "One language for the whole Project's buttons, menus and messages — the Bible text itself already carries both languages in the games. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.", ko: "프로젝트 전체의 버튼, 메뉴, 메시지에 하나의 언어 — 성경 본문 자체는 게임 안에 이미 두 언어로 들어 있어요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
   "set.themeSaved":    { en: "✅ Theme saved — {name} it is, across the whole Project.", ko: "✅ 테마를 저장했어요 — 프로젝트 전체가 {name} 모드예요." },
   "set.langSaved":     { en: "✅ Language saved — {name} it is, across the whole Project.", ko: "✅ 언어를 저장했어요 — 프로젝트 전체가 {name}로 표시돼요." },
   "set.musicH":        { en: "🎵 Music", ko: "🎵 음악" },
-  "set.musicNote":     { en: "Background music plays in 13 Pages Showdown only — it fades in when you make or join a lobby. The track you choose here is the one you hear; there's no separate picker in the game any more (just a mute button there).", ko: "배경 음악은 13페이지 Showdown에서만 흘러요 — 로비를 만들거나 들어갈 때 서서히 시작돼요. 여기서 고른 곡이 그대로 흘러나와요. 게임 안에는 별도 곡 선택이 없고 음소거 버튼만 있어요." },
+  "set.musicNote":     { en: "Background music plays in Fast & Victorious only — it fades in when you make or join a lobby. The track you choose here is the one you hear; there's no separate picker in the game any more (just a mute button there).", ko: "배경 음악은 빠른 승리에서만 흘러요 — 로비를 만들거나 들어갈 때 서서히 시작돼요. 여기서 고른 곡이 그대로 흘러나와요. 게임 안에는 별도 곡 선택이 없고 음소거 버튼만 있어요." },
   "set.volume":        { en: "Volume", ko: "음량" },
   "set.on":            { en: "On", ko: "켜짐" },
   "set.musicOnOff":    { en: "Music on/off", ko: "음악 켜기/끄기" },
@@ -3089,7 +3133,7 @@ const RRG_STRINGS = {
   "set.gameplayH":     { en: "🎮 Gameplay", ko: "🎮 게임플레이" },
   "set.gameplayNote":  { en: "How the games feel while you play them. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.", ko: "플레이하는 동안 게임이 어떻게 보일지예요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
   "set.liveCounterT":  { en: "📊 Live score counter", ko: "📊 실시간 점수 카운터" },
-  "set.liveCounterSub": { en: "Show the running ✓ correct and ✗ wrong counts above the passage while you recite in 13 Pages Showdown.", ko: "13페이지 Showdown에서 암송하는 동안 본문 위에 ✓ 맞은 수와 ✗ 틀린 수를 실시간으로 표시해요." },
+  "set.liveCounterSub": { en: "Show the running ✓ correct and ✗ wrong counts above the passage while you recite in Fast & Victorious.", ko: "빠른 승리에서 암송하는 동안 본문 위에 ✓ 맞은 수와 ✗ 틀린 수를 실시간으로 표시해요." },
   "set.liveCounterOn": { en: "✅ Saved — the live counter will show while you recite.", ko: "✅ 저장했어요 — 암송하는 동안 실시간 카운터가 표시돼요." },
   "set.liveCounterOff": { en: "✅ Saved — the live counter is hidden. Your words are still graded exactly the same.", ko: "✅ 저장했어요 — 실시간 카운터가 숨겨져요. 채점은 똑같이 이뤄져요." },
   "set.notifyH":       { en: "🔔 Notifications", ko: "🔔 알림" },
@@ -3322,7 +3366,7 @@ const RRG_STRINGS = {
   "sd.invitesSent":    { en: "Invites sent 🎉", ko: "초대를 보냈어요 🎉" },
   "sd.playingAs":      { en: "Playing as {avatar} <b>{name}</b> — your stats and personal trackers are being saved.", ko: "지금 {avatar} <b>{name}</b>로 플레이 중이에요 — 기록과 개인 진도표가 저장되고 있어요." },
   "sd.playingAsGuest": { en: "Playing as guest {avatar} <b>{name}</b> — progress on this device only.", ko: "게스트 {avatar} <b>{name}</b>로 플레이 중이에요 — 기록은 이 기기에만 남아요." },
-  "sd.inviteLine1":    { en: "🎮 Join my 13 Pages Showdown match!", ko: "🎮 내 13페이지 Showdown 경기에 들어와요!" },
+  "sd.inviteLine1":    { en: "🎮 Join my Fast & Victorious match!", ko: "🎮 내 빠른 승리 경기에 들어와요!" },
   "sd.inviteLine2":    { en: "Room code: {code}", ko: "방 코드: {code}" },
   "sd.inviteLine3":    { en: "Open the game, tap Join a match, and enter the code.", ko: "게임을 열고 경기 참가를 눌러 코드를 입력하세요." },
   "sd.inviteLine4":    { en: "Afterwards, add me as a friend with my friend code: {code}", ko: "그리고 내 친구 코드로 친구를 추가해요: {code}" },
@@ -3556,7 +3600,7 @@ const RRG_STRINGS = {
   "org.syncSaving":    { en: "Saving words…", ko: "단어 저장 중…" },
   "org.syncSaved":     { en: "✓ Words saved", ko: "✓ 단어 저장됨" },
   "org.returnToSession": { en: "↩ Return to Session", ko: "↩ 세션으로 돌아가기" },
-  "org.sessionWaiting": { en: "You have a Showdown session waiting", ko: "기다리고 있는 Showdown 세션이 있어요" },
+  "org.sessionWaiting": { en: "You have a Fast & Victorious session waiting", ko: "기다리고 있는 빠른 승리 세션이 있어요" },
   "org.sessionWaitingImp": { en: "You have an Impostor session waiting", ko: "기다리고 있는 Impostor 세션이 있어요" }
 };
 
@@ -3604,6 +3648,7 @@ function achName(def){ return rrgT("ach." + def.id + ".name"); }
 function achDetail(def){ return def.detail ? rrgT("ach." + def.id + ".detail") : ""; }
 function achHowto(def){ return rrgT("ach." + def.id + ".howto"); }
 function avatarName(av){ return av ? rrgT("avatar." + av.id) : ""; }
+function avatarSpecies(av){ return av ? rrgT("avatar." + av.id + ".species") : ""; }
 function trackTag(track){ return track ? rrgT("track." + track.id + ".tag") : ""; }
 // Static-markup translation: elements carry data-i18n (text),
 // data-i18n-html (markup), data-i18n-ph (placeholder) or
@@ -5277,12 +5322,13 @@ function renderShell(){
       // the sidebar on every RRG change, so the badge is written
       // from the live total here; rrgRenderDmBadge also updates it
       // in place the moment a meta lands.
-      // v2.5.7: the badge is also hidden while the showMsgBadge
-      // setting (Settings page) is off — see msgBadgePref.
-      const badge = key === "messages"
-        ? '<span class="sb-badge" id="sbMsgBadge"' + (msgBadgePref() && (RRG.dmUnreadTotal || 0) > 0 ? "" : " hidden") + ">" +
-          ((RRG.dmUnreadTotal || 0) > 99 ? "99+" : String(RRG.dmUnreadTotal || 0)) + "</span>"
-        : key === "friends"
+      // v2.27.0: the Messages item (and with it the sbMsgBadge
+      // branch that lived here) is removed — see the nav list
+      // below. rrgRenderDmBadge now finds no #sbMsgBadge and
+      // returns at its guard; DM arrivals no longer touch any
+      // badge, because DMs no longer count anywhere (the door
+      // badge below is requests + invites only).
+      const badge = key === "friends"
         // v2.14.0: the Friends item carries the incoming friend-
         // request count (rrgRenderFriendBadge keeps it live in
         // place, exactly like the Messages badge above; Origin's
@@ -5320,7 +5366,12 @@ function renderShell(){
         '<nav class="sb-nav">' +
           item("home.html", "🏠", rrgT("nav.home"), "home") +
           item("home.html#friends", "👥", rrgT("nav.friends"), "friends") +
-          item("messages.html", "💬", rrgT("nav.messages"), "messages") +
+          // v2.27.0 (the owner, 21 Dec 2026): the Messages item is
+          // GONE — direct messages are hidden outside lobbies
+          // for now. messages.html stays in the repo, unlinked
+          // and dormant; no DM data is touched. Lobby chat in
+          // the games is a different thing and stays. (SHELL-
+          // SPEC's sidebar list changed in the same commit.)
           item(READ_URL, "📖", rrgT("nav.origin"), "read") +
           item("showdown.html", "🎮", rrgT("nav.showdown"), "game") +
           item("settings.html", "⚙️", rrgT("nav.settings"), "settings") +
@@ -5428,11 +5479,15 @@ function renderShell(){
 // prerendering (see RRG.init), so a prerender can never write
 // presence, backfill trackers or claim a username before it is
 // activated.
-const PRELOAD_PAGES = ["index.html", "home.html", "showdown.html", "settings.html", "messages.html"];
+// v2.27.0: messages.html leaves the preload list with the
+// Messages item itself — prerendering a dormant page would
+// boot its DM code invisibly in the background for a page
+// nothing links to (the shell skill's preload gate).
+const PRELOAD_PAGES = ["index.html", "home.html", "showdown.html", "settings.html"];
 let rrgPreloadsInstalled = false;
 function rrgPreloadTargets(){
   const self = { signin: "index.html", home: "home.html", game: "showdown.html",
-    settings: "settings.html", messages: "messages.html" }[rrgPageName()] || "index.html";
+    settings: "settings.html" }[rrgPageName()] || "index.html";
   return PRELOAD_PAGES.filter(function(p){ return p !== self; });
 }
 function rrgPreloadAllowed(){
@@ -6059,17 +6114,17 @@ function rrgFpHTML(fuid){
   // opening surface allows them (see the state note above).
   const showActions = (typeof rrgFp.actions === "function") ? !!rrgFp.actions(fuid) : rrgFp.actions !== false;
   const choosing = (rrgFp.inviteUid === fuid);
+  // v2.27.0 (the owner, 21 Dec 2026): the 💬 Send message pill is
+  // GONE (Messages hidden outside lobbies — the pill's deep
+  // link led to a page nothing links to any more), and the
+  // chooser offers Fast & Victorious only (Impostor hidden).
+  // What remains is the 🎮 Invite pill and its one-game
+  // chooser.
   const actions = !showActions ? "" : choosing
     ? '<p class="note fp-choose-note">' + RRG.t("home.inviteNote", { name: escapeHTML(info.name || (fb && fb.name) || RRG.t("shell.player")) }) + '</p>' +
       '<button type="button" class="tc-play fp-send" data-fp-invite-pick="showdown" data-fp-invite-friend="' + fuid + '">' + RRG.t("home.pickShowdown") + '</button>' +
-      '<button type="button" class="tc-play fp-invite" data-fp-invite-pick="impostor" data-fp-invite-friend="' + fuid + '">' + RRG.t("home.pickImpostor") + '</button>' +
       '<button type="button" class="small fp-back" data-fp-invite-back="1">' + RRG.t("common.back") + '</button>'
-    : '<button type="button" class="tc-play fp-send" data-fp-message="' + fuid + '">' + RRG.t("home.sendMessage") + '</button>' +
-      // 💬 Send message inside the card (the v2.18.2 route —
-      // the v2.4.0 DM deep link). You're looking at the
-      // person; this is the moment you're most likely to
-      // want it.
-      '<button type="button" class="tc-play fp-invite" data-fp-invite="' + fuid + '">' + RRG.t("home.inviteToGame") + '</button>';
+    : '<button type="button" class="tc-play fp-invite" data-fp-invite="' + fuid + '">' + RRG.t("home.inviteToGame") + '</button>';
   return profilePreviewHTML(
     { name: info.name || (fb && fb.name) || RRG.t("shell.player"), avatarId: info.avatarId || (fb && fb.avatarId) || "", description: info.description || ((RRG.friendReqInfo || {})[fuid] || {}).description || (fb && fb.description) || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
     { trackers: info.trackers, online: online }
@@ -6141,9 +6196,9 @@ function rrgFpClose(){
 }
 function rrgFpWire(el){
   $("fpClose").addEventListener("click", function(){ rrgFpClose(); });
-  // 💬 Send message: close the modal, then ride the deep link.
-  // (rrgGo replaces the page, so the close's fade and focus
-  // return simply never land — the navigation supersedes them.)
+  // The card's action clicks (the 🎮 chooser below). Until
+  // v2.27.0 a 💬 Send message branch also lived here, riding
+  // the messages.html deep link; it left with the pill.
   el.addEventListener("click", function(ev){
     if (!ev.target || !ev.target.closest) return;
     // v2.19.0: the invite chooser — 🎮 Invite swaps the
@@ -6169,11 +6224,8 @@ function rrgFpWire(el){
       rrgFpRender();
       return;
     }
-    const b = ev.target.closest("[data-fp-message]");
-    if (!b) return;
-    const uid = b.getAttribute("data-fp-message");
-    rrgFpClose();
-    rrgGo("messages.html#" + uid);
+    // v2.27.0: the Send-message branch that rode the
+    // messages.html deep link leaves with the 💬 pill itself.
   });
   // Backdrop press: only a press whose target IS the backdrop
   // (never the card or anything inside it), and never while an
@@ -6218,7 +6270,7 @@ RRG.friendProfileUid = function(){ return rrgFp.uid || ""; };
 // and a ▶ Play now button — and Play is what navigates. The card
 // is an overlay, so nothing about the shell moves (no snapping):
 // it is fixed-position, its cover box reserves the art's aspect
-// ratio before the image lands, and the three covers are
+// ratio before the image lands, and the covers are
 // preloaded (home.html carries <link rel="preload"> tags; every
 // other page warms the same files through Image() below, behind
 // the same Save-Data / 2g guard as the page preloads), so the
@@ -6230,6 +6282,12 @@ RRG.friendProfileUid = function(){ return rrgFp.uid || ""; };
 // note INSTEAD of a Play button; since the v2.11.0 MVP gave it
 // impostor.html, its url below is live and Play shows. No dead
 // links anywhere.
+// v2.27.0 (the owner, 21 Dec 2026): two display changes — the game
+// The owner knew as Showdown is renamed Fast & Victorious (title
+// only; the key, the url and every internal identifier stay),
+// and Impostor is HIDDEN for now: its registration leaves this
+// table, so no card, tile or link routes to impostor.html.
+// The page itself stays in the repo, dormant, like its data.
 const GAME_CARDS = {
   origin: {
     title: "Origin",
@@ -6239,18 +6297,11 @@ const GAME_CARDS = {
     desc: "Read the words of Revelation, hide them, and let them rise back to you."
   },
   showdown: {
-    title: "Showdown",
+    title: "Fast & Victorious",
     url: "showdown.html",
     cover: "assets/covers/cover-showdown-jojo.jpg",
     icon: "assets/icons/icon-showdown.png",
     desc: "Recite the passage from memory — fastest and most faithful wins."
-  },
-  impostor: {
-    title: "Impostor",
-    url: "impostor.html",
-    cover: "assets/covers/cover-impostor-jojo.jpg",
-    icon: "assets/icons/icon-impostor.png",
-    desc: "Everyone knows the word but one. Find the pretender."
   }
 };
 RRG.GAME_CARDS = GAME_CARDS;
