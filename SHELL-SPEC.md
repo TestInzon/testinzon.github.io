@@ -399,6 +399,17 @@ a backdrop sat at 55; the element and its layer went together.)
   music block on the Showdown page only, account actions. Closes on outside
   click, Esc, or a second chip click. The panel is an overlay: page layout
   never moves.
+- **Edit profile landing (v2.29.3):** the panel's Edit profile opens Home's
+  editor AND lands on it — `#profileEditor` scrolled to its
+  scroll-margin-adjusted top (70px, clearing the floating top bar; the
+  editor, not its panel, is the target). Already on Home, the tap
+  proxy-clicks Home's Edit button and the landing scrolls smoothly; from
+  every other shell page — and from Origin's mirrored panel, whose Edit
+  profile is a plain link — the route is `home.html#edit`, and the landing
+  is instant on the shown page, never a visible travel after paint, at
+  mobile and desktop widths alike. The `#edit` intent is consumed only
+  once the editor is open and landed; an arrival that beats the identity
+  leaves it pending for the next render.
 - **Return to Session pill:** shows in its reserved slot on every page except
   the session's own game page, only while a session flag exists. The stored
   session record names its game (v2.23.0; records from before the field

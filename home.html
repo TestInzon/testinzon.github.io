@@ -300,7 +300,7 @@
 // view + Edit profile), counters, stats, the friends list built to the
 // research patterns, and the project's parts as big cards. Anyone with no
 // identity yet is sent back to the sign-in page to make one.
-const home = { routed: false, editing: false, carousel: null, menuUid: "", confirmUid: "", inviteUid: "", bootMode: false, invitesRoutePending: false };
+const home = { routed: false, editing: false, carousel: null, menuUid: "", confirmUid: "", inviteUid: "", bootMode: false, invitesRoutePending: false, editRoutePending: false };
 function setProfileStatus(msg){ $("profileStatus").textContent = msg || ""; }
 function setFriendsStatus(msg){ $("friendsStatus").textContent = msg || ""; }
 function guardRoute(){
@@ -623,17 +623,29 @@ $("invitesPanel").addEventListener("click", function(ev){
 });
 // Deep links into the homepage: the sidebar's Friends entry lands on
 // #friends, and the profile panel's Edit profile lands on #edit. Each
-// is honoured once, when the page first renders with an identity.
+// is honoured once, when the page first renders with an identity —
+// except #edit, whose hash is consumed only once the landing has
+// actually happened (v2.29.3, the Edit routing kit below): an
+// arrival that beats the identity leaves the hash and the pending
+// flag in place, and the next renderAll retries rather than
+// discarding the only cross-page intent half-done.
 function handleHomeHash(){
   if (home.hashHandled) return;
-  home.hashHandled = true;
   if (window.location.hash === "#friends"){
+    home.hashHandled = true;
     scrollToFriendsPanel();
   } else if (window.location.hash === "#invitesPanel"){
+    home.hashHandled = true;
     scrollToInvitesPanel();
   } else if (window.location.hash === "#edit"){
-    openEditor();
-    try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch(e){}
+    if (scrollToEditProfile("auto")){
+      home.hashHandled = true;
+      try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch(e){}
+    } else {
+      home.editRoutePending = true;
+    }
+  } else {
+    home.hashHandled = true;
   }
 }
 // ── Friends routing (v2.12.0 — the owner, 18 Dec 2026: "sometimes when
@@ -695,15 +707,18 @@ document.addEventListener("prerenderingchange", routeFriendsOnShow);
 // The on-Home taps (holes 1 and 2 above): a hash change to #friends
 // re-routes, and a tap on the Friends link itself re-routes even
 // when the hash was already #friends and nothing else would fire.
+// (#edit joins both hooks in v2.29.3, with its own kit below.)
 window.addEventListener("hashchange", function(){
   if (window.location.hash === "#friends") scrollToFriendsPanel();
   else if (window.location.hash === "#invitesPanel") scrollToInvitesPanel();
+  else if (window.location.hash === "#edit") scrollToEditProfile("smooth");
 });
 document.addEventListener("click", function(ev){
   const t = ev.target;
   if (!t || !t.closest) return;
   if (t.closest('a[href="home.html#friends"]')) scrollToFriendsPanel();
   if (t.closest('a[href="home.html#invitesPanel"]')) scrollToInvitesPanel();
+  if (t.closest('a[href="home.html#edit"]')) scrollToEditProfile("smooth");
 });
 // ── Invites routing (v2.22.1) ──
 // The invites equivalent of the Friends kit above, for the same
@@ -740,6 +755,68 @@ function routeInvitesOnShow(){
 }
 window.addEventListener("pageshow", routeInvitesOnShow);
 document.addEventListener("prerenderingchange", routeInvitesOnShow);
+// ── Edit profile routing (v2.29.3 — the owner, 21 Dec 2026: "Pressing
+// edit profile from the top right pill doesn't automatically
+// scroll me down to the edit profile section at least on
+// mobile") ──
+// The panel's Edit profile always OPENED the editor — on Home by
+// proxy-clicking #editProfileBtn, from every other page by
+// navigating to home.html#edit — but nothing ever SCROLLED to
+// it: there is no element with id "edit" for the browser's own
+// fragment jump, openEditor() only unhides, and handleHomeHash
+// stripped the hash without landing. The editor sits ~1,460px
+// down the page, so the tap looked like it did nothing. The
+// Friends/Invites kits above are the established shape for
+// exactly this; #edit now carries the same kit: open FIRST (a
+// hidden editor has no box to scroll to), then land on
+// #profileEditor itself — its scroll-margin-top in app.css
+// clears the floating top bar, and the panel above it is NOT
+// the target (a signed-in player's achievements render inside
+// #profilePanel above the editor, so a panel-top landing could
+// still leave the editor off-screen). Smooth for a tap made
+// while Home is already visible; instant for a navigation
+// landing; the intent stays pending until the identity and the
+// layout can honour it.
+function scrollToEditProfile(behavior){
+  const editor = $("profileEditor");
+  if (!editor) return false;
+  // While #homeMain is still hidden the editor has no box to
+  // scroll to. That case is owned by the reveal path:
+  // handleHomeHash runs from renderAll the moment the page is
+  // revealed, with the hash still reading #edit.
+  if ($("homeMain").classList.contains("hidden")){ home.editRoutePending = true; return false; }
+  if (!home.editing) openEditor();
+  // openEditor() no-ops without an identity — the editor then
+  // stays hidden, and the intent stays pending for the next
+  // render instead of being consumed half-done.
+  if (editor.classList.contains("hidden")){ home.editRoutePending = true; return false; }
+  editor.scrollIntoView({ behavior: behavior, block: "start" });
+  home.editRoutePending = false;
+  return true;
+}
+// The shown-page arrival route, the Friends/Invites shape: a
+// player with a cached identity (the pre-paint rrg-booted mark)
+// does not need the network to know where they land. When the
+// page is SHOWN with #edit — a normal load, or a prerendered
+// copy's activation — reveal and land in the same beat,
+// instantly: the first visible frame is already at the editor,
+// which is the opposite of a snap. The editor needs an identity
+// to open: a guest carries theirs on-device, so it is here
+// already; a signed-in player's arrives with Firebase, and
+// that case stays gated (nothing painted yet) until renderAll
+// reveals and handleHomeHash lands it in one synchronous beat.
+// A cold first visit (no cache) keeps the reveal path too —
+// there is no identity to open the editor with yet.
+function routeEditOnShow(){
+  if (document.prerendering) return;
+  if (window.location.hash !== "#edit") return;
+  if (!document.documentElement.classList.contains("rrg-booted")) return;
+  if (!RRG.identity()){ home.editRoutePending = true; return; }
+  revealHome();
+  scrollToEditProfile("auto");
+}
+window.addEventListener("pageshow", routeEditOnShow);
+document.addEventListener("prerenderingchange", routeEditOnShow);
 // ── Invites panel visibility (v2.22.1) ──
 // app-common's notification gate reads window.__rrgInvitesVisible
 // (the window.__rrgOpenDmUid precedent): an invite pop-up is
@@ -862,7 +939,12 @@ function closeEditor(){
   $("profileEditor").classList.add("hidden");
   $("profileView").classList.remove("hidden");
 }
-$("editProfileBtn").addEventListener("click", openEditor);
+// A tap on Edit profile OPENS the editor and LANDS on it
+// (v2.29.3): the shared profile panel's on-Home branch
+// proxy-clicks this very button (app-common.js), so the
+// top-right pill tap is fixed by the same wrapper — no fork
+// in the shell handler.
+$("editProfileBtn").addEventListener("click", function(){ scrollToEditProfile("smooth"); });
 $("edCancelBtn").addEventListener("click", closeEditor);
 // Live username-availability check (v2.0.4): advisory while typing — the
 // save-time claim in RRG.saveProfile is the enforcement.
