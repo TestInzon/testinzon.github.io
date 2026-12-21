@@ -3422,6 +3422,9 @@ const RRG_STRINGS = {
   "sd.chapterOpt":     { en: "Revelation {n}", ko: "Revelation {n}" },
   "sd.verseOpt":       { en: "Verse {n}", ko: "Verse {n}" },
   "sd.metaWords":      { en: "{label} · {n} words", ko: "{label} · {n}단어" },
+  /* ── v2.29.4: the Bible-data recovery (the NaN pickers bug) ── */
+  "sd.transLoading":   { en: "📖 Loading the Word…", ko: "📖 말씀을 불러오는 중…" },
+  "sd.transLoadFailed": { en: "⚠️ The Bible text couldn't load — check your connection, then reload the page.", ko: "⚠️ 성경 본문을 불러오지 못했어요 — 연결을 확인한 뒤 페이지를 새로고침하세요." },
   "sd.countCorrect":   { en: "Correct", ko: "맞힘" },
   "sd.countMissed":    { en: "Missed", ko: "놓침" },
   "sd.countMisspelt":  { en: "Misspelt", ko: "오타" },

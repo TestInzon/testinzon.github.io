@@ -568,7 +568,11 @@ try {
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
-const TRANSLATIONS = window.__TRANS_PARTS;
+// v2.29.4: if EVERY data script failed, __TRANS_PARTS itself
+// is absent — still hand the page an object (the same one a
+// late-arriving data file will register onto), so the
+// pickers degrade to the recovery path instead of throwing.
+const TRANSLATIONS = window.__TRANS_PARTS || (window.__TRANS_PARTS = {});
 //__PURE_START__
 function normWord(w){
   return w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
@@ -1935,6 +1939,7 @@ function mpAttachRoom(ref, code, isHost, name){
 }
 async function mpCreateRoom(){
   if (!mpState.enabled){ mpSetStatus(RRG.t("sd.mpNotOn")); return; }
+  if (transGateBlock()) return;
   const name = mpCleanName();
   if (!name) { mpSetStatus(RRG.t("sd.enterName")); return; }
   if (containsProfanity(name)){ mpSetStatus(RRG.t("sd.nameNotAllowed")); $("mpNameInput").focus(); return; }
@@ -1996,6 +2001,7 @@ async function mpCreateRoom(){
 }
 async function mpJoinRoom(){
   if (!mpState.enabled){ mpSetStatus(RRG.t("sd.mpNotOn")); return; }
+  if (transGateBlock()) return;
   const name = mpCleanName();
   if (!name) { mpSetStatus(RRG.t("sd.enterName")); return; }
   if (containsProfanity(name)){ mpSetStatus(RRG.t("sd.nameNotAllowed")); $("mpNameInput").focus(); return; }
@@ -4394,6 +4400,88 @@ function musicInit(){
 
 // ── UI ──
 // $ is provided by app-common.js.
+// ── Bible-data recovery (v2.29.4 — the NaN pickers bug) ──
+// The three data scripts above are ordinary synchronous
+// scripts: if one fails to arrive (network failure, a
+// truncated download, a bad cached copy), its part is simply
+// absent from __TRANS_PARTS, the pickers build empty, every
+// picker value reads NaN and the meta line printed
+// "Revelation NaN:NaN – NaN:NaN · 0 words" — and nothing
+// ever retried, so the dead state lasted the whole session
+// (found live during the v2.29.2 deployment verification;
+// investigation: ~/workspace/agents/stamp-nan-pickers/).
+// The recovery: when the SELECTED version's part is missing
+// — checked at init and on every buildSelectors (version
+// change, language change, a room passage applied) — load
+// that one file again dynamically (a retry query defeats a
+// bad cached copy) and rebuild on arrival. Bounded: three
+// attempts with a short backoff, never a reload loop. While
+// the data is absent the meta line says so honestly (never
+// the NaN string) and Create / Join / Play-by-yourself are
+// gated, so an empty passage can never be written into a
+// room or a solo round.
+const TRANS_DATA_FILES = { niv2011: "translations-niv2011.js", niv1984: "translations-niv1984.js", korean: "translations-korean.js" };
+const TRANS_LOAD_MAX = 3;
+const transLoadState = {};
+function transPartMissing(ver){ return !(TRANSLATIONS[ver] && TRANSLATIONS[ver].length); }
+function transSelectedMissing(){ return transPartMissing($("versionSel").value); }
+function transGaveUp(ver){ const st = transLoadState[ver]; return !!(st && st.gaveUp); }
+function ensureTransData(ver){
+  if (!ver || !TRANS_DATA_FILES[ver] || !transPartMissing(ver)) return;
+  let st = transLoadState[ver];
+  if (!st) st = transLoadState[ver] = { tries: 0, flying: false, gaveUp: false };
+  if (st.flying || st.gaveUp) return;
+  if (st.tries >= TRANS_LOAD_MAX){ st.gaveUp = true; syncTransGate(); return; }
+  st.flying = true;
+  st.tries += 1;
+  const s = document.createElement("script");
+  s.src = TRANS_DATA_FILES[ver] + "?transRetry=" + st.tries;
+  s.onload = function(){
+    st.flying = false;
+    if (!transPartMissing(ver)) buildSelectors();
+    else { transRetryLater(ver, st); renderStudy(); }
+    syncTransGate();
+  };
+  s.onerror = function(){
+    st.flying = false;
+    transRetryLater(ver, st);
+    renderStudy();
+    syncTransGate();
+  };
+  document.head.appendChild(s);
+}
+function transRetryLater(ver, st){
+  if (st.tries >= TRANS_LOAD_MAX){ st.gaveUp = true; return; }
+  setTimeout(function(){ ensureTransData(ver); }, 600 * st.tries);
+}
+function syncTransGate(){
+  // Disable Create / Join / Play-by-yourself while the
+  // selected version has no data. The gate only ever
+  // re-enables a button it disabled itself (marked
+  // data-trans-gate): a button another lock already holds
+  // (Firebase down, a room live) is left exactly as that
+  // lock set it.
+  const blocked = transSelectedMissing();
+  ["mpCreateBtn", "mpJoinBtn", "soloBtn"].forEach(function(id){
+    const b = document.getElementById(id);
+    if (!b) return;
+    if (blocked){
+      if (!b.disabled){ b.disabled = true; b.setAttribute("data-trans-gate", "1"); }
+    } else if (b.getAttribute("data-trans-gate")){
+      b.removeAttribute("data-trans-gate");
+      b.disabled = false;
+    }
+  });
+}
+function transGateBlock(){
+  // The action-level backstop behind the disabled buttons:
+  // the invite/restore paths reach mpCreateRoom / mpJoinRoom
+  // without a button tap, so the functions themselves refuse
+  // while the selected version's data is missing.
+  if (!transSelectedMissing()) return false;
+  mpSetStatus(RRG.t(transGaveUp($("versionSel").value) ? "sd.transLoadFailed" : "sd.transLoading"));
+  return true;
+}
 let mode = "type";
 let recognition = null, recognising = false, wantListening = false, finalTranscript = "", interimTranscript = "";
 let micGranted = false;
@@ -4405,6 +4493,10 @@ function versesFor(ver, chNum){
 }
 function buildSelectors(){
   const ver = $("versionSel").value;
+  // v2.29.4: a missing data part starts its recovery load
+  // here, so init, version change, language change and a
+  // room-applied passage all heal the same way.
+  ensureTransData(ver);
   const chSel = $("chapterSel"), endSel = $("endChapterSel");
   chSel.innerHTML = ""; endSel.innerHTML = "";
   chaptersFor(ver).forEach(function(c){
@@ -4596,7 +4688,15 @@ function renderStudy(){
   // v2.22.2 (C12): a fresh study render clears the draw note —
   // startSoloRound sets it again after this call on a draw.
   $("studyStatus").textContent = "";
-  $("passageMeta").textContent = RRG.t("sd.metaWords", { label: refLabel(p), n: p.tokens.length });
+  // v2.29.4: while the selected version's data is missing
+  // the meta line says so honestly — refLabel of an empty
+  // passage is the NaN string, which never renders again.
+  if (transPartMissing(p.ver)){
+    $("passageMeta").textContent = RRG.t(transGaveUp(p.ver) ? "sd.transLoadFailed" : "sd.transLoading");
+  } else {
+    $("passageMeta").textContent = RRG.t("sd.metaWords", { label: refLabel(p), n: p.tokens.length });
+  }
+  syncTransGate();
   $("studyPanel").classList.remove("hidden");
   $("testPanel").classList.add("hidden");
   $("resultPanel").classList.add("hidden");
@@ -4920,6 +5020,7 @@ function startSoloRound(){
 // while already studying starts the round, as before.
 function sdSoloStart(){
   if (mpState.active) return;
+  if (transGateBlock()) return;
   // v2.28.0: starting from Choose begins a fresh solo match —
   // its rounds count comes from the setup panel's stepper.
   if (sdStage.soloPhase === "choose"){
