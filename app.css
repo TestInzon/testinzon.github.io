@@ -1761,4 +1761,39 @@ html.sd-restoring #stageRoot, html.sd-restoring #sdHero{ visibility:hidden; }
   .lp-dot{ animation:none !important; opacity:.9; }
   #stageRoot[data-stage="round"] #stageMain > .panel,
   #stageRoot[data-stage="recite"] #stageMain > .panel{ animation:none !important; }
+  /* v2.28.0: Stamp's stamp-pop, shake and race-fill cut
+     clean too — kept in this one block so the Project has
+     a single reduced-motion home. */
+  .st-pop{ animation:none; }
+  .st-shake{ animation:none; }
+  .st-race-fill{ transition:none; }
 }
+
+/* ── Stamp the Word (v2.28.0) ──
+   The verse scaffold, the ink-stamp pop, the live race and
+   the settings blocks. Motion is transform/opacity only and
+   cuts clean under reduced motion, like the rest of the
+   Project. The composer pair (.chat-row) already carries the
+   shared 44px pin, so the Stamp input row inherits it. */
+.st-verse{ font-size:1.25rem; line-height:2.1; padding:14px 16px; background:var(--field-bg); border:1px solid var(--border); border-radius:12px; min-height:120px; }
+.st-verse-ref{ font-size:.8rem; font-weight:700; letter-spacing:.04em; color:var(--ink-light); margin-bottom:6px; }
+.st-word{ }
+.st-filled{ color:var(--accent); font-weight:700; display:inline-block; }
+.st-pop{ animation:stStampPop .28s ease-out; }
+@keyframes stStampPop{ 0%{ transform:scale(1.45) rotate(-4deg); opacity:.4; } 60%{ transform:scale(.94); opacity:1; } 100%{ transform:scale(1) rotate(0deg); opacity:1; } }
+.st-blank{ color:var(--ink-light); border-bottom:3px dashed var(--border); padding:0 .15em; letter-spacing:.1em; }
+.st-blank.st-active{ border-bottom-color:var(--accent); color:var(--accent); }
+.st-input-row input{ flex:1; }
+.st-shake{ animation:stShake .3s ease-in-out; }
+@keyframes stShake{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-6px); } 75%{ transform:translateX(6px); } }
+.st-race{ display:flex; flex-direction:column; gap:6px; min-height:38px; margin:10px 0; }
+.st-race-row{ display:flex; align-items:center; gap:8px; height:38px; }
+.st-race-row .avatar{ width:30px; height:30px; flex:none; }
+.st-race-name{ flex:0 1 110px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; font-size:.9rem; }
+.st-race-track{ flex:1; height:12px; border-radius:999px; background:var(--inset); overflow:hidden; }
+.st-race-fill{ display:block; height:100%; border-radius:999px; background:var(--accent); transition:width .35s ease-out; }
+.st-race-pts{ font-weight:700; min-width:64px; text-align:right; }
+.st-race-total{ color:var(--ink-light); font-weight:400; font-size:.85em; }
+.st-settings{ margin-top:14px; }
+.st-round-line{ font-weight:700; margin:4px 0 8px; }
+.st-feedback{ min-height:1.4em; font-weight:600; color:var(--accent); }
