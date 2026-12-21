@@ -3931,12 +3931,15 @@ $("toSel").addEventListener("change", function(){
 // passage record; versesInRange expands a passage record into
 // its verses, in order — Stamp's rounds race the whole range.
 function pickerPassageData(){
-  const fromParts = $("fromSel").value.split(":");
-  const toParts = $("toSel").value.split(":");
+  // v2.29.1: the pickers are chapter selects + verse-only
+  // selects (the same design getPassage reads) — the carried
+  // "ch:v" split misread verse numbers as chapters and left
+  // the verse bounds NaN, so the range silently became whole
+  // unfiltered chapters. Read them the way getPassage does.
   const data = {
-    ver: verSel.value,
-    chapter: parseInt(fromParts[0], 10), from: parseInt(fromParts[1], 10),
-    endChapter: parseInt(toParts[0], 10), to: parseInt(toParts[1], 10),
+    ver: $("versionSel").value,
+    chapter: parseInt($("chapterSel").value, 10), from: parseInt($("fromSel").value, 10),
+    endChapter: parseInt($("endChapterSel").value, 10), to: parseInt($("toSel").value, 10),
     label: ""
   };
   data.label = refLabel(data);

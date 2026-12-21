@@ -4484,27 +4484,37 @@ function soloNextRound(){
   sdApplyStage();
 }
 function pickerPassageData(){
-  const fromParts = $("fromSel").value.split(":");
-  const toParts = $("toSel").value.split(":");
+  // v2.29.1: the pickers are chapter selects + verse-only
+  // selects (the same design getPassage reads) — the carried
+  // "ch:v" split misread verse numbers as chapters and left
+  // the verse bounds NaN, so the range silently became whole
+  // unfiltered chapters. Read them the way getPassage does.
   const data = {
-    ver: verSel.value,
-    chapter: parseInt(fromParts[0], 10), from: parseInt(fromParts[1], 10),
-    endChapter: parseInt(toParts[0], 10), to: parseInt(toParts[1], 10),
+    ver: $("versionSel").value,
+    chapter: parseInt($("chapterSel").value, 10), from: parseInt($("fromSel").value, 10),
+    endChapter: parseInt($("endChapterSel").value, 10), to: parseInt($("toSel").value, 10),
     label: ""
   };
   data.label = refLabel(data);
   return data;
 }
 function applyDrawnToPickers(d){
-  verSel.value = d.ver;
-  chapterSel.value = String(d.chapter);
-  buildChapterButtons();
-  fillVerses(false);
-  endChapterSel.value = String(d.endChapter);
-  fillVerses(true);
-  $("fromSel").value = d.chapter + ":" + d.from;
-  $("toSel").value = d.endChapter + ":" + d.to;
-  updateMeta();
+  // v2.29.1: the carried body called three helpers that
+  // exist nowhere on this page (the old chapter-button,
+  // verse-fill and meta-update names) and wrote "ch:v"
+  // strings into verse-only selects. Land the draw with
+  // the page's real machinery:
+  // rebuild the selectors for the drawn version, set the
+  // chapter selects, rebuild the verse selects, set the
+  // verses, and let renderStudy read it back via getPassage.
+  $("versionSel").value = d.ver;
+  buildSelectors();
+  $("chapterSel").value = String(d.chapter);
+  $("endChapterSel").value = String(d.endChapter);
+  buildVerseSelectors();
+  $("fromSel").value = String(d.from);
+  $("toSel").value = String(d.to);
+  renderStudy();
 }
 function drawRandomVerses(verses, rand){
   const rng = rand || Math.random;
