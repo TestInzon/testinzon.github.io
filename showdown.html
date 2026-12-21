@@ -254,6 +254,11 @@ try {
        flow — no room, no code, no waiting. -->
   <div class="btn-row"><button id="soloBtn" class="primary" data-i18n="sd.playSolo">▶ Play by yourself</button></div>
   <p class="note" data-i18n="sd.soloNote">No room, no code, no waiting — a solo round with the verses above. Playing with friends is in the multiplayer panel below.</p>
+  <!-- v2.28.0: solo matches can run several rounds too (the
+       same rounds setting as a room match; default 1 = one
+       round, exactly as before). -->
+  <label for="soloRoundsRange" style="display:block; margin-top:12px;"><span data-i18n="sd.roundsSetting">🔁 Rounds in this match</span>: <b id="soloRoundsLabel">1</b></label>
+  <input type="range" id="soloRoundsRange" min="1" max="10" step="1" value="1">
 </div>
 
 <div class="panel" id="multiplayerPanel">
@@ -273,6 +278,15 @@ try {
         <button id="mpCreateModeType" type="button" class="active" data-i18n="sd.typing">⌨️ Typing</button>
         <button id="mpCreateModeSpeak" type="button" data-i18n="sd.speaking">🎤 Speaking</button>
       </div>
+    </div>
+  </div>
+  <!-- v2.28.0: the match's rounds count, chosen at creation
+       and changeable in the lobby (host / co-hosts). Default 1
+       = a single round, exactly as before this release. -->
+  <div class="row">
+    <div class="field"><label for="mpRoundsRange"><span data-i18n="sd.roundsSetting">🔁 Rounds in this match</span>: <b id="mpRoundsLabel">1</b></label>
+      <input type="range" id="mpRoundsRange" min="1" max="10" step="1" value="1">
+      <p class="note" data-i18n="sd.roundsNote">With more than one round, the scoreboard pauses between rounds, then the next round starts on its own.</p>
     </div>
   </div>
   <div class="btn-row">
@@ -318,6 +332,12 @@ try {
        block here while a room is in its lobby, and takes it
        home for solo study and the reveal beat. -->
   <span id="hidePctLobbyAnchor" class="hidden"></span>
+  <!-- v2.28.0: the match's rounds count, editable in the
+       lobby by the host / co-hosts. -->
+  <div class="lobby-rounds-row">
+    <label for="lobbyRoundsRange"><span data-i18n="sd.roundsSetting">🔁 Rounds in this match</span>: <b id="lobbyRoundsLabel">1</b></label>
+    <input type="range" id="lobbyRoundsRange" min="1" max="10" step="1" value="1">
+  </div>
   <span id="playersAnchor" class="hidden"></span><ul class="mp-list" id="mpPlayerList"></ul>
   <p class="note" id="mpGameStatus"></p>
   <!-- v2.8.0: the session leaderboard — points earned in THIS
@@ -396,6 +416,15 @@ try {
     <thead><tr><th>#</th><th data-i18n="sd.thPlayer">Player</th><th data-i18n="sd.thScore">Score</th><th data-i18n="sd.thCorrect">Correct</th><th data-i18n="sd.thDetails">Details</th><th data-i18n="sd.thTime">Time</th></tr></thead>
     <tbody id="leaderboardBody"></tbody>
   </table>
+  <!-- v2.28.0: between rounds of a multi-round match the
+       scoreboard holds for the beat (4s per seated player,
+       capped at 10s) or until the host / a co-host starts the
+       next round. After the final round this line names the
+       match winner and the buttons below are the way on. -->
+  <p class="note" id="sdBeatLine"></p>
+  <div class="btn-row">
+    <button id="mpNextRoundBtn" class="primary hidden" type="button" data-i18n="sd.nextRound">▶ Next round</button>
+  </div>
   <div class="btn-row">
     <!-- v2.8.0 (Paul): after a game each player chooses ▶ Continue
          playing (back to the lobby, session points kept, marked
@@ -507,6 +536,7 @@ try {
   <div class="btn-row">
     <button id="retryBtn" class="primary" data-i18n="sd.tryAgain">🔁 Try again</button>
     <button id="changeBtn" data-i18n="sd.changeVerses">📖 Choose different verses</button>
+    <button id="soloNextRoundBtn" class="primary hidden" type="button" data-i18n="sd.soloNextRound">▶ Next round</button>
   </div>
 </div>
 
@@ -668,6 +698,10 @@ let mpState = {
   // finish write is gated on it too, so an abort and a
   // natural finish can never both land for one round.
   closeGameFor: null,
+  // v2.28.0: the scoreboard beat — the round this client has
+  // already advanced (exactly-once for the flip) and the
+  // local beat watcher.
+  beatFlipFor: null, beatTimer: null,
   lobbyTimer: null, bots: {}, discRefs: [],
   startTimers: [], startFlipFor: null, studiedRound: null, graceAutoRound: null,
   seatToken: "",
@@ -1418,7 +1452,10 @@ async function mpCloseGame(){
   const updates = {
     startedAt: null, submissions: null,
     lobbyExpiresAt: mpLobbyDeadline(), lobbyStamp: firebase.database.ServerValue.TIMESTAMP,
-    graceEndsAt: null, startAt: null, drawnPassage: null
+    graceEndsAt: null, startAt: null, drawnPassage: null,
+    // v2.28.0: closing a game mid-match clears the match's
+    // round progress too (the rounds setting itself is kept).
+    matchRound: 1, beatEndsAt: null
   };
   if (room.passageSource === "random" && room.passageRange) updates.passage = room.passageRange;
   Object.keys(room.players || {}).forEach(function(id){
@@ -1488,7 +1525,8 @@ function mpRenderRoom(room){
   }
   $("lobbyPanel").classList.remove("hidden");
   $("roomCodeBig").textContent = mpState.roomCode;
-  $("roomPassage").textContent = RRG.t("sd.roomPassage", { label: (room.passage && room.passage.label ? room.passage.label : ""), round: (room.round || 1), n: players.length, max: MP_MAX_PLAYERS });
+  $("roomPassage").textContent = RRG.t("sd.roomPassage", { label: (room.passage && room.passage.label ? room.passage.label : ""), round: (room.round || 1), n: players.length, max: MP_MAX_PLAYERS }) +
+    ((room.matchRounds || 1) > 1 ? " · " + RRG.t("sd.roundOfMatch", { x: room.matchRound || 1, n: room.matchRounds }) : "");
   $("mpLobbyTitle").textContent = room.status === "playing" ? RRG.t("sd.matchInProgress") :
     room.status === "finished" ? RRG.t("sd.matchFinished") :
     room.status === "starting" ? RRG.t("sd.matchStarting") : RRG.t("sd.matchLobby");
@@ -1499,6 +1537,16 @@ function mpRenderRoom(room){
   $("lobbyModeSwitch").classList.toggle("hidden", !(canManage && room.status === "lobby"));
   $("lobbyModeTypeBtn").classList.toggle("active", roomMode === "typing");
   $("lobbyModeSpeakBtn").classList.toggle("active", roomMode === "speaking");
+  // v2.28.0: the lobby rounds stepper mirrors the room's
+  // matchRounds (host / co-hosts edit it in the lobby only).
+  const lr = $("lobbyRoundsRange");
+  if (lr){
+    if (document.activeElement !== lr){
+      lr.value = String(room.matchRounds || 1);
+      $("lobbyRoundsLabel").textContent = String(room.matchRounds || 1);
+    }
+    lr.disabled = !(canManage && room.status === "lobby");
+  }
   // v2.8.0: the hide % is the room's setting — the slider shows
   // it, and only the host / co-hosts can move it (and only in
   // the lobby). Solo, the slider is simply the player's own.
@@ -1709,7 +1757,17 @@ function mpRenderRoom(room){
       if (mpState.isHost && mpState.finishRequestedRound !== (room.round || 1) &&
           mpState.closeGameFor !== (room.round || 1)){
         mpState.finishRequestedRound = room.round || 1;
-        mpState.roomRef.update({ status: "finished" }).catch(function(){});
+        // v2.28.0: a multi-round match's scoreboard beat is
+        // armed with the finish — its deadline is a
+        // server-time stamp every client derives from
+        // (RRG.beatMs: 4s per seated player, capped at 10s).
+        // A single-round match writes no beatEndsAt and the
+        // results are exactly as they always were.
+        const finUpdates = { status: "finished" };
+        if ((room.matchRound || 1) < (room.matchRounds || 1)){
+          finUpdates.beatEndsAt = (mpServerNow() || Date.now()) + RRG.beatMs(players.length);
+        }
+        mpState.roomRef.update(finUpdates).catch(function(){});
       }
     } else if (mpState.submitted){
       mpSetGameStatus(RRG.t("sd.resultIn"));
@@ -1727,6 +1785,8 @@ function mpRenderRoom(room){
     mpRenderLeaderboard(room);
     acctMaybeRecordWin(room);
     mpSetGameStatus(RRG.t("sd.matchFinishedNote"));
+    sdBeatRender(room);
+    sdBeatArm(room);
   }
   sdApplyStage();
 }
@@ -1744,6 +1804,8 @@ function mpResetLocal(message){
   mpState.finishRequestedRound = null; mpState.leaving = false;
   mpState.endRoundFor = null;
   mpState.closeGameFor = null;
+  sdBeatArm(null);
+  mpState.beatFlipFor = null;
   sdRenderEndRound(null);
   sdRenderCloseGame(null);
   mpState.startFlipFor = null; mpState.studiedRound = null; mpState.graceAutoRound = null;
@@ -1853,6 +1915,13 @@ async function mpCreateRoom(){
       // lobby) and the session ledger (points + titles, awarded
       // per round by the session engine).
       inputMode: mpPendingInputMode,
+      // v2.28.0: the match's rounds (host-set at creation,
+      // changeable in the lobby); matchRound is the round in
+      // play. Rooms from before this release carry neither —
+      // every reader defaults them to 1, so they behave
+      // exactly as single-round matches always have.
+      matchRounds: mpPendingRounds,
+      matchRound: 1,
       // v2.8.0: the passage source chosen in the setup panel; a
       // random-draw room also keeps its range for fresh draws.
       passageSource: passageSource,
@@ -2033,7 +2102,7 @@ async function mpStartMatch(){
   // cancelled start.
   const startAt = Date.now() + 3000;
   try {
-    const updates = { status: "starting", startAt: startAt, lobbyExpiresAt: null, lobbyStamp: null };
+    const updates = { status: "starting", startAt: startAt, lobbyExpiresAt: null, lobbyStamp: null, matchRound: 1, beatEndsAt: null };
     if (mpState.room.passageSource === "random"){
       const drawn = drawFromRange(mpState.room.passageRange || mpState.room.passage);
       if (drawn) updates.drawnPassage = drawn;
@@ -2088,10 +2157,106 @@ async function mpCancelStart(){
     chatPushEvent(RRG.t("sd.startCancelled"));
   } catch(e){ mpSetGameStatus(RRG.t("sd.cancelFailed")); }
 }
+// ── The scoreboard beat + multi-round matches (v2.28.0 —
+// Paul's brief, 21 Dec 2026) ──
+// One shared pattern with Stamp the Word: between rounds the
+// results hold for RRG.beatMs(seated players) — 4 seconds
+// per player, capped at 10 — counted down from a server-time
+// deadline in the room record (beatEndsAt), or until the
+// host / a co-host presses Next round. Session points keep
+// accumulating across the match's rounds on the existing
+// ladder; after the final round the results are the match
+// result and Continue / Leave work exactly as before.
+function sdBeatRender(room){
+  const total = (room && room.matchRounds) || 1;
+  const mr = (room && room.matchRound) || 1;
+  const inBeat = !!room && room.status === "finished" && mr < total;
+  const btn = $("mpNextRoundBtn");
+  if (btn) btn.classList.toggle("hidden", !(inBeat && mpCanManage()));
+  const line = $("sdBeatLine");
+  if (!line) return;
+  if (inBeat) return; // the watcher owns the countdown text
+  if (room && room.status === "finished" && total > 1 && mr >= total){
+    // The match-end screen additionally names the match
+    // winner by total session points (kept to this one line —
+    // the session board below already carries the standings).
+    const sp = (room.session && room.session.players) || {};
+    let bestId = null, bestPts = -1;
+    Object.keys(sp).forEach(function(id){
+      const pts = (sp[id] && sp[id].points) || 0;
+      if (pts > bestPts){ bestPts = pts; bestId = id; }
+    });
+    const rec = bestId ? (room.players || {})[bestId] : null;
+    line.textContent = rec ? RRG.t("sd.matchWinner", { name: rec.name || RRG.t("shell.player"), n: bestPts }) : "";
+  } else line.textContent = "";
+}
+function sdBeatArm(room){
+  if (mpState.beatTimer){ clearInterval(mpState.beatTimer); mpState.beatTimer = null; }
+  if (!room || room.status !== "finished") return;
+  if ((room.matchRound || 1) >= (room.matchRounds || 1)) return;
+  if (typeof room.beatEndsAt !== "number") return;
+  mpState.beatTimer = setInterval(function(){
+    const r = mpState.room;
+    if (!r || r.status !== "finished" || (r.matchRound || 1) >= (r.matchRounds || 1)){ sdBeatArm(null); return; }
+    const remain = Math.max(0, (r.beatEndsAt || 0) - (mpServerNow() || Date.now()));
+    const line = $("sdBeatLine");
+    if (line) line.textContent = RRG.t("sd.beatLine", { s: Math.ceil(remain / 1000) });
+    if (remain <= 0){
+      sdBeatArm(null);
+      if (mpCanManage()) mpNextRound();
+    }
+  }, 250);
+}
+async function mpNextRound(){
+  const room = mpState.room;
+  if (!mpState.roomRef || !room || room.status !== "finished" || !mpCanManage()) return;
+  if ((room.matchRound || 1) >= (room.matchRounds || 1)) return;
+  const key = mpState.roomCode + "|" + (room.round || 1);
+  if (mpState.beatFlipFor === key) return;
+  mpState.beatFlipFor = key;
+  // The rematch's reset, pointed at the next round instead of
+  // the lobby: same seat handling (everyone marked ready and
+  // in for the next game, submissions cleared, a random-draw
+  // room takes its range back for a fresh draw), then the
+  // ordinary countdown flip begins the round.
+  const nextRound = (room.round || 1) + 1;
+  const isRandomRoom = room.passageSource === "random";
+  const updates = {
+    status: "starting",
+    startAt: Date.now() + 3000,
+    matchRound: (room.matchRound || 1) + 1,
+    round: nextRound, submissions: null, startedAt: null,
+    drawnPassage: null, graceEndsAt: null, graceDeadline: null,
+    beatEndsAt: null,
+    lobbyExpiresAt: null, lobbyStamp: null
+  };
+  Object.keys(room.players || {}).forEach(function(playerId){
+    updates["players/" + playerId + "/ready"] = true;
+    updates["players/" + playerId + "/submitted"] = null;
+    updates["players/" + playerId + "/progressWords"] = null;
+    updates["players/" + playerId + "/continued"] = true;
+  });
+  if (isRandomRoom && room.passageRange) updates.passage = room.passageRange;
+  try {
+    await mpState.roomRef.update(updates);
+    chatPushEvent(RRG.t("sd.startingChatLine"));
+    mpClearStartTimers();
+    mpState.startTimers.push(setTimeout(function(){
+      if (mpStillStarting() && mpState.room) mpCompleteStart(mpState.room);
+    }, 3000));
+  } catch(e){
+    mpState.beatFlipFor = null;
+    mpSetGameStatus(RRG.t("sd.startFailed"));
+  }
+}
 async function mpRematch(){
   if (!mpState.roomRef || !mpState.room || !mpState.isHost) return;
   const nextRound = (mpState.room.round || 1) + 1;
   const updates = { status: "lobby", round: nextRound, startedAt: null, submissions: null, lobbyExpiresAt: mpLobbyDeadline(), lobbyStamp: firebase.database.ServerValue.TIMESTAMP, graceEndsAt: null, startAt: null, drawnPassage: null };
+  // v2.28.0: Continue begins a new match — the rounds count
+  // (matchRounds) is kept, the match's round progress is not.
+  updates.matchRound = 1;
+  updates.beatEndsAt = null;
   // v2.8.0: a random-draw room goes back to its RANGE in the
   // lobby — the next start draws fresh from it.
   if (mpState.room.passageSource === "random" && mpState.room.passageRange) updates.passage = mpState.room.passageRange;
@@ -2560,6 +2725,15 @@ function mpCanManage(){
   return !!(mpState.room && (mpState.isHost || mpIsCoHost(mpState.room, mpState.playerId)));
 }
 let mpPendingInputMode = "typing";
+// v2.28.0: the rounds count chosen in the create panel
+// (default 1 = a single-round match, today's behaviour).
+let mpPendingRounds = 1;
+function mpSetPendingRounds(n){
+  mpPendingRounds = Math.max(1, Math.min(10, n || 1));
+  $("mpRoundsLabel").textContent = String(mpPendingRounds);
+  const slider = $("mpRoundsRange");
+  if (slider && document.activeElement !== slider) slider.value = String(mpPendingRounds);
+}
 function mpSetPendingMode(m){
   mpPendingInputMode = m === "speaking" ? "speaking" : "typing";
   $("mpCreateModeType").classList.toggle("active", mpPendingInputMode === "typing");
@@ -4216,6 +4390,20 @@ function buildVerseSelectors(){
 // the room, revealed when the round begins.
 let passageSource = "chosen";
 let soloDrawn = false;
+// v2.28.0: the solo match in play ({ round, total, timer }) —
+// null outside a solo match; total 1 is the historic solo.
+let soloMatch = null;
+function soloNextRound(){
+  if (!soloMatch) return;
+  if (soloMatch.timer){ clearTimeout(soloMatch.timer); soloMatch.timer = null; }
+  soloMatch.round++;
+  const nb = $("soloNextRoundBtn");
+  if (nb) nb.classList.add("hidden");
+  if (passageSource === "random"){ soloDrawn = false; startSoloRound(); return; }
+  renderStudy();
+  sdStage.soloPhase = "study";
+  sdApplyStage();
+}
 function pickerPassageData(){
   const fromParts = $("fromSel").value.split(":");
   const toParts = $("toSel").value.split(":");
@@ -4399,6 +4587,20 @@ function showResult(grade, saidText){
       if (!prev || grade.pct > prev.pct || (grade.pct === prev.pct && lastRoundDurationMs != null && (prev.ms == null || lastRoundDurationMs < prev.ms)))
         localStorage.setItem(pbKey, JSON.stringify({ pct: grade.pct, ms: lastRoundDurationMs }));
     } catch(e){}
+  }
+  // v2.28.0: a multi-round solo match pauses on its results
+  // for the same beat (1 player = 4s) or until Next round is
+  // pressed; a single-round solo shows no trace of it.
+  const soloNb = $("soloNextRoundBtn");
+  if (soloNb){
+    const more = !!(soloMatch && soloMatch.round < soloMatch.total);
+    soloNb.classList.toggle("hidden", !more);
+    if (more){
+      const countsEl = $("resultCounts");
+      if (countsEl) countsEl.textContent += " · " + RRG.t("sd.roundOfMatch", { x: soloMatch.round, n: soloMatch.total });
+      if (soloMatch.timer) clearTimeout(soloMatch.timer);
+      soloMatch.timer = setTimeout(function(){ if (sdStage.soloPhase === "result") soloNextRound(); }, RRG.beatMs(1));
+    }
   }
   $("resultPanel").classList.remove("hidden");
   musicSetSoloDuck(false);
@@ -4624,6 +4826,11 @@ function startSoloRound(){
 // while already studying starts the round, as before.
 function sdSoloStart(){
   if (mpState.active) return;
+  // v2.28.0: starting from Choose begins a fresh solo match —
+  // its rounds count comes from the setup panel's stepper.
+  if (sdStage.soloPhase === "choose"){
+    soloMatch = { round: 1, total: Math.max(1, Math.min(10, parseInt(($("soloRoundsRange") || {}).value, 10) || 1)), timer: null };
+  }
   // A random draw has nothing to study until it is drawn —
   // startSoloRound's draw branch does that and lands on Study.
   if (sdStage.soloPhase === "choose" && !(passageSource === "random" && !soloDrawn)){
@@ -4790,6 +4997,16 @@ $("mpRejoinBtn").addEventListener("click", function(){
 });
 // ── v2.8.0 wiring: room mode, passage source, hide %, player menu ──
 $("mpCreateModeType").addEventListener("click", function(){ mpSetPendingMode("typing"); });
+$("mpRoundsRange").addEventListener("input", function(){ mpSetPendingRounds(parseInt(this.value, 10) || 1); });
+$("lobbyRoundsRange").addEventListener("input", function(){
+  $("lobbyRoundsLabel").textContent = this.value;
+  if (mpState.active && mpState.roomRef && mpState.room && mpState.room.status === "lobby" && mpCanManage()){
+    mpState.roomRef.child("matchRounds").set(Math.max(1, Math.min(10, parseInt(this.value, 10) || 1))).catch(function(){});
+  }
+});
+$("soloRoundsRange").addEventListener("input", function(){ $("soloRoundsLabel").textContent = this.value; });
+$("mpNextRoundBtn").addEventListener("click", function(){ mpNextRound(); });
+$("soloNextRoundBtn").addEventListener("click", function(){ soloNextRound(); });
 $("mpCreateModeSpeak").addEventListener("click", function(){ mpSetPendingMode("speaking"); });
 $("lobbyModeTypeBtn").addEventListener("click", function(){ mpSetRoomMode("typing"); });
 $("lobbyModeSpeakBtn").addEventListener("click", function(){ mpSetRoomMode("speaking"); });

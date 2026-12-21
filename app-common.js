@@ -2152,7 +2152,7 @@ function rrgNotifyObserveInvites(){
     notifySeen.invTs[code] = (map[code] && map[code].ts) || 0;
     const entry = map[code] || {};
     const name = entry.from || rrgT("notify.aFriend");
-    const game = entry.game === "impostor" ? "Impostor" : "Fast & Victorious";
+    const game = RRG.gameName(entry.game);
     rrgNotifyFire({
       kind: "inv", tag: "inv:" + code,
       title: name,
@@ -2289,7 +2289,32 @@ RRG.startGameInvite = function(fuid, game){
   try {
     window.sessionStorage.setItem("rrgCreateInvite", JSON.stringify({ game: game, friendUid: fuid, ts: Date.now() }));
   } catch(e){}
-  rrgGo(game === "impostor" ? "impostor.html" : "showdown.html");
+  rrgGo(RRG.gameUrl(game));
+};
+// ── Game display names + routes (v2.28.0) ──
+// One mapping for the three lobby games, so every surface
+// that names or routes to a game — the notification engine,
+// the invite banner, the invites panel, the session pill,
+// the choosers — agrees. Stamp the Word (game: "stamp") is
+// the third entry; a record without a game field is a
+// Fast & Victorious invite, as every pre-v2.19.0 record is.
+RRG.gameName = function(game){
+  return game === "impostor" ? "Impostor" : game === "stamp" ? "Stamp the Word" : "Fast & Victorious";
+};
+RRG.gameUrl = function(game){
+  return game === "impostor" ? "impostor.html" : game === "stamp" ? "stamp.html" : "showdown.html";
+};
+// v2.28.0: Paul's scoreboard-beat formula, shared by Stamp
+// the Word and Fast & Victorious so the two games can never
+// drift apart: the scoreboard shows for 4 seconds per seated
+// player, capped at 10 seconds (or until the host / a
+// co-host starts the next round).
+RRG.beatMs = function(playerCount){
+  const n = Math.max(1, playerCount || 1);
+  return Math.min(10, 4 * n) * 1000;
+};
+RRG.gameEmoji = function(game){
+  return game === "impostor" ? "🎭" : game === "stamp" ? "🖊" : "🎮";
 };
 // ── Invite liveness sweep + the invite banner (v2.22.1 — Paul,
 // 19 Dec 2026: invited to a game, he saw the red door badge "1"
@@ -2437,12 +2462,11 @@ function rrgInviteBannerSync(){
   const code = st.queue.length ? st.queue[st.queue.length - 1] : null;
   if (!code){ st.shown = null; rrgInviteBannerHide(); return; }
   const inv = RRG.invites[code] || {};
-  const isImp = inv.game === "impostor";
   const others = st.queue.length - 1;
   const el = rrgInviteBannerEl();
   el.innerHTML =
-    '<div class="ib-text">' + (isImp ? "🎭" : "🎮") + " " +
-      rrgT("banner.invited", { name: escapeHTML(inv.from || rrgT("notify.aFriend")), game: isImp ? "Impostor" : "Fast & Victorious" }) + "</div>" +
+    '<div class="ib-text">' + RRG.gameEmoji(inv.game) + " " +
+      rrgT("banner.invited", { name: escapeHTML(inv.from || rrgT("notify.aFriend")), game: RRG.gameName(inv.game) }) + "</div>" +
     '<div class="ib-actions">' +
       '<button type="button" class="primary" data-ib-join="' + escapeHTML(code) + '">' + rrgT("banner.join") + "</button>" +
       '<button type="button" data-ib-dismiss="' + escapeHTML(code) + '">' + rrgT("banner.dismiss") + "</button>" +
@@ -2467,7 +2491,7 @@ function rrgInviteBannerJoin(code){
   }
   try { window.sessionStorage.setItem("rrgJoinInvite", code); } catch(e){}
   rrgInviteBannerHide();
-  rrgGo(inv.game === "impostor" ? "impostor.html" : "showdown.html");
+  rrgGo(RRG.gameUrl(inv.game));
 }
 function rrgInviteBannerDismiss(code){
   const st = inviteBannerState;
@@ -2674,6 +2698,8 @@ const RRG_STRINGS = {
   /* v2.23.0: the session record names its game; an Impostor
      session's pill carries its own title (see rrgRenderSessionPill). */
   "shell.sessionTitleImp": { en: "You have an Impostor session waiting", ko: "Impostor 세션이 기다리고 있어요" },
+  /* v2.28.0: a Stamp the Word session's pill carries its own title. */
+  "shell.sessionTitleStamp": { en: "You have a Stamp the Word session waiting", ko: "Stamp the Word 세션이 기다리고 있어요" },
   /* ── theme + language controls ── */
   "theme.label":     { en: "Theme", ko: "테마" },
   "theme.light":     { en: "☀️ Light", ko: "☀️ 라이트" },
@@ -2896,6 +2922,8 @@ const RRG_STRINGS = {
   "game.origin.desc": { en: "Read the words of Revelation, hide them, and let them rise back to you.", ko: "계시록의 말씀을 읽고, 숨기고, 다시 떠오르게 하세요." },
   "game.showdown.desc": { en: "Recite the passage from memory — fastest and most faithful wins.", ko: "본문을 외워서 암송하세요 — 가장 빠르고 정확하게 외우는 사람이 이겨요." },
   "game.impostor.desc": { en: "Everyone knows the word but one. Find the pretender.", ko: "한 사람만 단어를 몰라요. 가짜를 찾아내세요." },
+  /* v2.28.0: Stamp the Word joins the cards (Paul, 21 Dec 2026). */
+  "game.stamp.desc": { en: "The verse is there — with words missing. Stamp them in and race the clock.", ko: "구절은 있지만 단어가 빠져 있어요. 단어를 찍어 넣고 시계와 겨루세요." },
   "game.playNow":    { en: "▶ Play now", ko: "▶ 지금 플레이" },
   "game.soon":       { en: "🚧 In development", ko: "🚧 개발 중" },
   /* ── sign-in page (index.html) ── */
@@ -3034,6 +3062,9 @@ const RRG_STRINGS = {
   "home.removeFriend": { en: "🗑️ Remove friend", ko: "🗑️ 친구 삭제" },
   "home.pickShowdown": { en: "🎮 Fast & Victorious", ko: "🎮 빠른 승리" },
   "home.pickImpostor": { en: "🎭 Impostor", ko: "🎭 Impostor" },
+  /* v2.28.0: the chooser offers Stamp the Word beside Fast & Victorious. */
+  "home.pickStamp":    { en: "🖊 Stamp the Word", ko: "🖊 Stamp the Word" },
+  "home.tileStampSub": { en: "Verses with words missing — stamp them in against the clock, solo or with friends, up to 10 players.", ko: "단어가 빠진 구절 — 시계와 겨루며 단어를 찍어 넣으세요. 혼자서도, 친구들과 최대 10명까지 함께도." },
   "home.requestsCount": { en: "📩 Friend requests · {n}", ko: "📩 친구 요청 · {n}" },
   "home.sentCount":    { en: "📤 Sent · {n}", ko: "📤 보낸 요청 · {n}" },
   "home.onlineCount":  { en: "Online · {n}", ko: "온라인 · {n}" },
@@ -3435,6 +3466,59 @@ const RRG_STRINGS = {
   "sd.closeGame":      { en: "✖ Close game", ko: "✖ 게임 닫기" },
   "sd.closeGameAsk":   { en: "Close this game? It won't be recorded.", ko: "이 게임을 닫을까요? 기록되지 않아요." },
   "sd.hostClosedGame": { en: "The host closed the game — it won't be recorded.", ko: "방장이 게임을 닫았어요 — 이 게임은 기록되지 않아요." },
+  /* ── v2.28.0: the multi-round match (Paul, 21 Dec 2026 — the
+     round system he designed for Stamp the Word, ported here):
+     a match is N rounds with the scoreboard beat between them. ── */
+  "sd.roundsSetting":  { en: "🔁 Rounds in this match", ko: "🔁 이 경기의 라운드 수" },
+  "sd.roundsNote":     { en: "The match runs this many rounds back to back, with a short scoreboard pause between them. Session points add up across the match.", ko: "경기는 이 라운드 수만큼 이어서 진행되고, 라운드 사이에는 짧은 점수판 휴식이 있어요. 세션 점수는 경기 내내 쌓여요." },
+  "sd.roundOfMatch":   { en: "Round {x} of {n}", ko: "{n}라운드 중 {x}라운드" },
+  "sd.nextRound":      { en: "▶ Next round", ko: "▶ 다음 라운드" },
+  "sd.beatLine":       { en: "Next round in {s}s — or the host or a co-host can start it now.", ko: "다음 라운드까지 {s}초 — 방장이나 공동 방장이 지금 시작할 수도 있어요." },
+  "sd.matchWinner":    { en: "🏆 Match winner: {name} — {n} session pts", ko: "🏆 경기 우승: {name} — 세션 {n}점" },
+  "sd.soloNextRound":  { en: "▶ Next round", ko: "▶ 다음 라운드" },
+  /* ── Stamp the Word (v2.28.0 — Paul, 21 Dec 2026). Stamp's
+     page reuses the shared sd.* lobby strings for everything
+     the two games say identically (joins, leaves, menus, chat);
+     the keys below are Stamp's own. Korean is a draft, like
+     v2.21.0's, native proofread still owed. ── */
+  "st.tagline":        { en: "The verse is on the page — with some words missing. Stamp in the missing words, race the clock, and pile up the points.", ko: "구절은 페이지에 있지만 단어가 빠져 있어요. 빠진 단어를 찍어 넣고, 시계와 겨루며, 점수를 쌓으세요." },
+  "st.roundInProgress": { en: "🖊 Round in progress", ko: "🖊 라운드 진행 중" },
+  "st.mpH":            { en: "👥 Multiplayer · 1–10 players", ko: "👥 멀티플레이어 · 1–10명" },
+  "st.mpNote":         { en: "The host creates a match from the verses and settings above. Friends can join from another computer, network or country with the six-character code. Solo play always remains available.", ko: "방장은 위의 구절과 설정으로 경기를 만들어요. 친구들은 여섯 자리 코드로 다른 컴퓨터, 네트워크, 나라에서도 들어올 수 있어요. 혼자 플레이는 언제나 가능해요." },
+  "st.soloNote":       { en: "No room, no code, no waiting — a solo match with the verses and settings above. Playing with friends is in the multiplayer panel below.", ko: "방도, 코드도, 기다림도 없이 — 위의 구절과 설정으로 혼자 경기를 해요. 친구들과의 플레이는 아래 멀티플레이어 패널에 있어요." },
+  "st.settingsH":      { en: "⚙️ Stamp settings", ko: "⚙️ Stamp 설정" },
+  "st.hidePre":        { en: "🙈 Hide: ", ko: "🙈 숨기기: " },
+  "st.hidePost":       { en: " of the words", ko: "의 단어" },
+  "st.hideNote":       { en: "How much of each verse is blanked out. Everyone in the room sees the same blanks. In a room, the host or a co-host sets this for everyone.", ko: "각 구절에서 얼마나 비워 둘지 정해요. 방 안의 모두가 같은 빈칸을 봐요. 방에서는 방장이나 공동 방장이 모두를 위해 설정해요." },
+  "st.lenLabel":       { en: "⏱ Round length", ko: "⏱ 라운드 길이" },
+  "st.roundsLabel":    { en: "🔁 Rounds", ko: "🔁 라운드 수" },
+  "st.roundsNote":     { en: "How many rounds the match runs. Points add up across rounds.", ko: "경기가 몇 라운드로 진행될지 정해요. 점수는 라운드마다 쌓여요." },
+  "st.lobbySettings":  { en: "🙈 {pct}% hidden · ⏱ {sec}s a round · 🔁 {rounds} rounds", ko: "🙈 {pct}% 숨김 · ⏱ 라운드당 {sec}초 · 🔁 {rounds}라운드" },
+  "st.roundOf":        { en: "Round {x} of {n}", ko: "{n}라운드 중 {x}라운드" },
+  "st.matchBoard":     { en: "🏆 Match points", ko: "🏆 경기 점수" },
+  "st.noPointsYet":    { en: "No points yet — the board fills as the rounds land.", ko: "아직 점수가 없어요 — 라운드가 끝나면 게시판이 채워져요." },
+  "st.roundH":         { en: "🖊 Stamp the words", ko: "🖊 단어를 찍으세요" },
+  "st.inputPh":        { en: "Type the missing word…", ko: "빠진 단어를 입력하세요…" },
+  "st.stampBtn":       { en: "🖊 Stamp", ko: "🖊 찍기" },
+  "st.skipBtn":        { en: "⏭ Skip verse", ko: "⏭ 구절 건너뛰기" },
+  "st.firstStamp":     { en: "⚡ {name} stamped that verse first!", ko: "⚡ {name}님이 그 구절을 가장 먼저 완성했어요!" },
+  "st.sequenceDone":   { en: "🏁 You finished the verse sequence!", ko: "🏁 구절 순서를 모두 마쳤어요!" },
+  "st.spectating":     { en: "👀 You're watching this round — you'll be seated from the next round.", ko: "👀 이번 라운드는 관전 중이에요 — 다음 라운드부터 자리에 앉아요." },
+  "st.standingsH":     { en: "🏆 Scoreboard", ko: "🏆 점수판" },
+  "st.thRound":        { en: "Round", ko: "라운드" },
+  "st.thTotal":        { en: "Total", ko: "합계" },
+  "st.nextRound":      { en: "▶ Next round", ko: "▶ 다음 라운드" },
+  "st.beatLine":       { en: "Next round in {s}s — or the host or a co-host can start it now.", ko: "다음 라운드까지 {s}초 — 방장이나 공동 방장이 지금 시작할 수도 있어요." },
+  "st.finalLine":      { en: "🏁 That was the final round.", ko: "🏁 마지막 라운드였어요." },
+  "st.matchWinner":    { en: "🏆 {name} wins the match with {n} pts!", ko: "🏆 {name}님이 {n}점으로 경기에서 이겼어요!" },
+  "st.matchTie":       { en: "🤝 It's a tie at the top — {n} pts each!", ko: "🤝 꼭대기가 동점이에요 — 각 {n}점!" },
+  "st.yourScore":      { en: "Your score", ko: "내 점수" },
+  "st.soloFinal":      { en: "🏁 Final score: {n} pts", ko: "🏁 최종 점수: {n}점" },
+  "st.soloRoundScore": { en: "Round {x} of {n} — {pts} pts", ko: "{n}라운드 중 {x}라운드 — {pts}점" },
+  "st.timeUp":         { en: "⏰ Time! The round is over.", ko: "⏰ 시간 끝! 라운드가 끝났어요." },
+  "st.waitingNext":    { en: "⏳ Waiting for the next round…", ko: "⏳ 다음 라운드를 기다리는 중…" },
+  "st.raceYou":        { en: "You", ko: "나" },
+  "st.pointsBanked":   { en: "+{n} pts banked", ko: "+{n}점 적립" },
   /* ── impostor page (impostor.html) ── */
   "imp.tagline":       { en: "Everyone knows the word but one. Find the pretender.", ko: "한 사람만 단어를 몰라요. 가짜를 찾아내세요." },
   "imp.setupH":        { en: "🕵️ Play Impostor · 3–10 players", ko: "🕵️ Impostor 플레이 · 3–10명" },
@@ -5566,12 +5650,14 @@ function rrgRenderSessionPill(){
   const slot = $("tbSessionSlot");
   if (!slot) return;
   const s = rrgSessionGet();
-  const game = s && s.code ? (s.game === "impostor" ? "impostor" : "showdown") : "";
+  const game = s && s.code ? (s.game === "impostor" ? "impostor" : s.game === "stamp" ? "stamp" : "showdown") : "";
   const here = window.location.pathname.split("/").pop().toLowerCase();
-  const onOwnPage = (game === "impostor" && here === "impostor.html") || (game === "showdown" && here === "showdown.html");
+  const onOwnPage = (game === "impostor" && here === "impostor.html") || (game === "showdown" && here === "showdown.html") || (game === "stamp" && here === "stamp.html");
   if (!s || !game || onOwnPage){ slot.innerHTML = ""; return; }
   slot.innerHTML = game === "impostor"
     ? '<a class="tb-session" href="impostor.html" title="' + rrgT("shell.sessionTitleImp") + '">' + rrgT("shell.session") + '</a>'
+    : game === "stamp"
+    ? '<a class="tb-session" href="stamp.html" title="' + rrgT("shell.sessionTitleStamp") + '">' + rrgT("shell.session") + '</a>'
     : '<a class="tb-session" href="showdown.html" title="' + rrgT("shell.sessionTitle") + '">' + rrgT("shell.session") + '</a>';
 }
 
@@ -6123,6 +6209,7 @@ function rrgFpHTML(fuid){
   const actions = !showActions ? "" : choosing
     ? '<p class="note fp-choose-note">' + RRG.t("home.inviteNote", { name: escapeHTML(info.name || (fb && fb.name) || RRG.t("shell.player")) }) + '</p>' +
       '<button type="button" class="tc-play fp-send" data-fp-invite-pick="showdown" data-fp-invite-friend="' + fuid + '">' + RRG.t("home.pickShowdown") + '</button>' +
+      '<button type="button" class="tc-play fp-send" data-fp-invite-pick="stamp" data-fp-invite-friend="' + fuid + '">' + RRG.t("home.pickStamp") + '</button>' +
       '<button type="button" class="small fp-back" data-fp-invite-back="1">' + RRG.t("common.back") + '</button>'
     : '<button type="button" class="tc-play fp-invite" data-fp-invite="' + fuid + '">' + RRG.t("home.inviteToGame") + '</button>';
   return profilePreviewHTML(
@@ -6302,6 +6389,18 @@ const GAME_CARDS = {
     cover: "assets/covers/cover-showdown-jojo.jpg",
     icon: "assets/icons/icon-showdown.png",
     desc: "Recite the passage from memory — fastest and most faithful wins."
+  },
+  /* v2.28.0 (Paul, 21 Dec 2026): Stamp the Word ships. Its
+     art is a hand-drawn SVG (blue/silver, the Project family)
+     — the v1 draft icon; Paul may commission a ChatGPT twin
+     later, as he did for the other two games. Cover and icon
+     are the same stamp artwork at two crops. */
+  stamp: {
+    title: "Stamp the Word",
+    url: "stamp.html",
+    cover: "assets/covers/cover-stamp.svg",
+    icon: "assets/icons/icon-stamp.svg",
+    desc: "The verse is there — with words missing. Stamp them in and race the clock."
   }
 };
 RRG.GAME_CARDS = GAME_CARDS;
@@ -6384,6 +6483,7 @@ function rrgGameKeyForLink(a){
   const href = a.getAttribute("href") || "";
   if (href === "origin.html") return "origin";
   if (href === "showdown.html") return "showdown";
+  if (href === "stamp.html") return "stamp";
   return null;
 }
 let rrgGameCardsWired = false;

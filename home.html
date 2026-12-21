@@ -18,6 +18,7 @@
      itself (hidden for now, Paul, 21 Dec 2026). -->
 <link rel="preload" as="image" href="assets/covers/cover-origin-jojo.jpg">
 <link rel="preload" as="image" href="assets/covers/cover-showdown-jojo.jpg">
+<link rel="preload" as="image" href="assets/covers/cover-stamp.svg">
 <script>
 // ── Pre-paint theme (v2.3.0, Paul's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -169,6 +170,16 @@
         <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-showdown.png" alt=""></div>
         <div class="tile-title">Fast &amp; Victorious</div>
         <div class="tile-sub" data-i18n="home.tileShowdownSub">Recite verses from memory — solo or in multiplayer matches with friends, up to 10 players.</div>
+        <div class="tile-cta"><span data-i18n="home.play">🎮 Play</span></div>
+      </a>
+      <!-- v2.28.0 (Paul, 21 Dec 2026): Stamp the Word joins
+           🎮 Games beside Fast & Victorious. Its icon is the
+           v1 hand-drawn SVG stamp (assets/icons/icon-stamp.svg),
+           wearing the same tile treatment as the other icons. -->
+      <a class="game-tile" href="stamp.html">
+        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-stamp.svg" alt=""></div>
+        <div class="tile-title">Stamp the Word</div>
+        <div class="tile-sub" data-i18n="home.tileStampSub">Verses with words missing — stamp them in against the clock, solo or with friends, up to 10 players.</div>
         <div class="tile-cta"><span data-i18n="home.play">🎮 Play</span></div>
       </a>
     </div>
@@ -395,6 +406,7 @@ function friendRowHTML(fuid){
     // v2.27.0: the chooser offers Fast & Victorious ONLY —
     // Impostor is hidden for now (Paul, 21 Dec 2026).
     html += '<div class="row-menu"><button type="button" data-invite-pick="showdown" data-invite-friend="' + fuid + '">' + RRG.t("home.pickShowdown") + '</button>' +
+      '<button type="button" data-invite-pick="stamp" data-invite-friend="' + fuid + '">' + RRG.t("home.pickStamp") + '</button>' +
       '<button type="button" data-invite-back="1">' + RRG.t("common.back") + '</button></div>';
   } else if (home.menuUid === fuid){
     // v2.27.0: 💬 Send message LEAVES the menu (it led it
@@ -578,8 +590,7 @@ function renderInvites(){
   }
   $("invitesList").innerHTML = codes.map(function(code){
     const inv = RRG.invites[code] || {};
-    const isImp = inv.game === "impostor";
-    return '<div class="invite-card"><div class="invite-main">' + (isImp ? "🎭" : "🎮") + ' ' + RRG.t("home.invitedYou", { from: escapeHTML(inv.from || RRG.t("invite.fromFallback")), game: isImp ? "Impostor" : "Fast & Victorious" }) +
+    return '<div class="invite-card"><div class="invite-main">' + RRG.gameEmoji(inv.game) + ' ' + RRG.t("home.invitedYou", { from: escapeHTML(inv.from || RRG.t("invite.fromFallback")), game: RRG.gameName(inv.game) }) +
       '<br><span class="note">' + RRG.t("home.roomCodeLine") + '<span class="friend-code">' +
       escapeHTML(code) + '</span></span></div>' +
       '<button type="button" class="primary" data-join-invite="' + escapeHTML(code) + '">' + RRG.t("home.join") + '</button>' +
@@ -597,7 +608,7 @@ $("invitesPanel").addEventListener("click", function(ev){
       try { RRG.db().ref("users/" + RRG.user.uid + "/invites/" + code).remove(); } catch(e){}
     }
     try { window.sessionStorage.setItem("rrgJoinInvite", code); } catch(e){}
-    rrgGo(inv.game === "impostor" ? "impostor.html" : "showdown.html");
+    rrgGo(RRG.gameUrl(inv.game));
     return;
   }
   const dismissBtn = target.closest("[data-dismiss-invite]");
