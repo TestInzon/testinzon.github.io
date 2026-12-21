@@ -1444,8 +1444,16 @@ function mpResetLocal(message){
   }
   sdStage.soloPhase = "choose";
   const wasActive = mpState.active;
-  mpDetachChat();
-  mpDetachPresence();
+  // v2.29.2: this reset used to call mpDetachChat() /
+  // mpDetachPresence() and write chatState.roomCode — names from
+  // an early chassis draft that never existed on this page, so
+  // the first call threw and the whole reset below never ran.
+  // The real chassis calls are chatDetach() (which also clears
+  // the chat object's room binding — there is no chatState) and
+  // mpCancelDisconnect() (the presence/disconnect cleanup, the
+  // same pair Fast & Victorious's reset uses).
+  chatDetach();
+  mpCancelDisconnect();
   mpClearLobbyTimer();
   mpClearSweepTimer();
   mpClearStartTimers();
@@ -1465,10 +1473,13 @@ function mpResetLocal(message){
   window.__rrgRoundActive = false;
   if (typeof RRG !== "undefined" && RRG.inviteBannerSync) RRG.inviteBannerSync();
   rrgSessionClear();
-  chatState.roomCode = "";
-  $("chatLog").innerHTML = "";
-  $("chatStatus").textContent = "";
-  $("mpJoinCode").value = "";
+  // v2.29.2: the chat surface is #chatMessages, its note line is
+  // #chatNote, and the join-code input is #mpRoomCodeInput — the
+  // old lines named chatLog / chatStatus / mpJoinCode, elements
+  // that never existed here, and would have thrown next.
+  $("chatMessages").innerHTML = "";
+  $("chatNote").textContent = "";
+  $("mpRoomCodeInput").value = "";
   $("roomCodeBig").textContent = "——————";
   $("roomPassage").textContent = "";
   $("mpPlayerList").innerHTML = "";
