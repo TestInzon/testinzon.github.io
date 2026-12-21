@@ -1282,7 +1282,15 @@ body.wide{ max-width:1060px; --cw:1060px; }
   display:flex; align-items:center; justify-content:center; padding:0;
   border-radius:50%; border:1px solid var(--border); background:var(--panel); color:var(--ink);
   font:inherit; font-size:.95rem; line-height:1; cursor:pointer; box-shadow:var(--pill-shadow); }
-.tc-cover{ position:relative; flex:1 1 auto; min-height:0; aspect-ratio:1152 / 1624; background:var(--inset); }
+/* v2.30.1 (the owner, 22 Dec 2026): the reserved ratio follows the
+   art — the owner's crowned rebuilt covers are landscape 16:9
+   (2048×1152 masters, served at 1280×720), where the v2.10.0
+   JoJo drafts were portrait 1152×1624. The box still reserves
+   the art's own aspect ratio before the image lands, so the
+   card geometry is final first and the art changes nothing
+   when it arrives (no snapping); on a short screen the cover
+   flexes and the image crops a little, exactly as before. */
+.tc-cover{ position:relative; flex:1 1 auto; min-height:0; aspect-ratio:2048 / 1152; background:var(--inset); }
 .tc-cover img{ position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; }
 .tc-body{ flex:none; padding:16px 18px 18px; }
 .tc-head{ display:flex; align-items:center; gap:var(--space-3); }

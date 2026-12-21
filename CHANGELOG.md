@@ -14,9 +14,39 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.30.0] — 2026-12-22 AEDT — ✨ The cast grows to TEN: Maggie, Roo and Wally join, and Koki gets his re-cut
+## 🔨 [2.30.1] — 2026-12-22 AEDT — 🎨 The crowned rebuilt covers land on the title cards
 
 **Status: 🔨 BUILT, NOT YET DEPLOYED** — built 22 Dec 2026 in the local master; deployment is a separate step, on the owner's word.
+**Files:** app-common.js, home.html, app.css, assets/covers/cover-origin-rebuilt.webp (NEW), assets/covers/cover-showdown-rebuilt.webp (NEW), assets/covers/cover-stamp-rebuilt.webp (NEW), assets/covers/cover-origin-jojo.jpg (REMOVED), assets/covers/cover-showdown-jojo.jpg (REMOVED), assets/covers/cover-stamp.svg (REMOVED), CHANGELOG.md. **No database-rules change.** Tests stay local: check-v2301.js + sim-v2301.js (NEW); pin moves annotated in place in check-v2100.js, check-v2120.js, check-v2280.js, check-v2295.js, check-v2296.js.
+
+### 🎨 The change
+
+The owner, in the Mr. Git chat, 22 Dec 2026: after iterating the rebuilt covers with Muse's image generator and crowning the set (**"looks good!"**, 9:49 AM AEDT) — **"Integrate all three covers into the site now"**. The title cards now carry the crowned rebuilt set, all 2D JoJo-anime with Hangul-only wording:
+
+- **Origin** ← `cover-origin-rebuilt-v7.webp` (Finn, Lumi and Koki reading the Bible in the library; 말씀을 마음에 새기자!)
+- **Fast & Victorious** ← `cover-fv-rebuilt-v1.webp` (Koda, Wommy, Paddy and Roo racing; 말씀으로 달려 이기자! with 할 수 있다! from the other racers)
+- **Stamp the Word** ← `cover-stamp-rebuilt-v1.webp` (the gold seal slam with Kiki, Maggie and Wally; 찍고 또 찍자! answered by 더하지도 빼지도 말자!)
+
+Sources live in `~/workspace/characters/covers-rebuilt/` (2048×1152 WebP masters, unchanged). The installed files are web conversions of those masters (resize to **1280×720**, WebP quality 82): **329 KB / 256 KB / 267 KB** — 1280 wide is 3.7× the card slot's 344 CSS px, crisp past 3× retina at a quarter of the masters' bytes. Perceptual equivalence proven at build time (16×16 average-hash distance 0/256, 1/256, 0/256; mean absolute pixel difference ≤0.84 of 255); check-v2301 §3 pins the dimensions parsed from the VP8 headers plus each installed file's MD5 as the fingerprint of the verified conversion.
+
+### 📐 The shape change (the one real design fact)
+
+- The v2.10.0 JoJo draft covers were **portrait 1152×1624**; the rebuilt covers are **landscape 16:9**. `.tc-cover` has always reserved *the art's own* aspect ratio before the image lands, so its ratio follows the art: `aspect-ratio:1152 / 1624` → **`aspect-ratio:2048 / 1152`** in app.css. Nothing else about the card moves — same width, same body, same flex design.
+- **Measured rendered at phone width 390×844 (guest, both themes):** cover box 344×484.94 → **344×193.5** (exactly its natural 16:9 height — the full art shows, **no crop at any tested viewport**; the portrait art had to flex and crop on short screens, the landscape art never does). Card 346×697.33 → **346×405.89** (Origin and Fast & Victorious), 346×722.13 → **346×430.69** (Stamp, longer description). Removing the cover `<img>` after load moves the card by **0px** — the geometry is still final before the art lands (no snapping).
+- The old three files are **removed**: a full-tree sweep found them referenced only by GAME_CARDS and Home's preloads, both moved here (the v2.29.5 precedent — the replaced art leaves with its change). They are backed up in the build folder. **Impostor is untouched:** unregistered since v2.27.0, its page and `cover-impostor-jojo.jpg` are byte-identical (MD5s pinned in check-v2301 §4).
+
+### ✅ Verification
+
+- **check-v2301: 35/35** — registry paths, preloads, the warm-up loop, the slot ratio, the installed files (exist, 1280×720, 16:9, MD5 fingerprints, crowned sources unchanged), the old files gone with zero stale references, Impostor byte-identical.
+- **sim-v2301: 42/42** — a guest opens all three cards in light AND dark: right rebuilt file per game, image loads at 1280×720, full art at natural aspect, card fits one screen, no jump when the image is removed.
+- **Full check battery:** every suite's result identical to the pre-change baseline (the only new line is check-v2301 itself); the pin-moved suites verified individually — check-v2100 **64/64**, check-v2120 **118/118** (its rendered §7 included), check-v2280 **73/73**, check-v2295 **16/16**, check-v2296 **17/17** · check-rail-geometry **20/20** · check-rendered-geometry **GATE PASSED** (en 26/26, ko 15/15).
+- Rendered previews of all three cards, light + dark, at phone width are in the build folder (`~/workspace/agents/v2301-build/preview-v2301-cards.png` + the per-card shots and before/after measurements).
+
+---
+
+## 🚀 [2.30.0] — 2026-12-22 AEDT — ✨ The cast grows to TEN: Maggie, Roo and Wally join, and Koki gets his re-cut
+
+**Status: 🚀 DEPLOYED + VERIFIED LIVE** — deployed 22 Dec 2026 (commits 9c04c58 root files + d05b976 avatars/, Pages run #96 success; the #95 run was superseded as expected). Live verification: CHANGELOG carries 2.30.0, the three new avatar files serve at 256×256, and a guest's Edit profile picker offered all TEN avatars in cast order, Maggie, Roo, Wally and the re-cut Koki included.
 **Files:** app-common.js, index.html, home.html, origin.html, showdown.html, stamp.html, impostor.html, avatars/magpie.png (NEW), avatars/kangaroo.png (NEW), avatars/wallaby.png (NEW), avatars/cockatoo.png (REPLACED — the Koki re-cut), CHANGELOG.md. **No database-rules change.** Tests stay local: check-v2300.js + sim-v2300.js (NEW); pin moves annotated in place in check-v2270.js, check-v2130.js, check-v2700.js, sim-v2270.js, sim-v2280.js.
 
 ### ✨ The change
