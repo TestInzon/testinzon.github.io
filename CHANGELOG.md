@@ -14,9 +14,45 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.29.5] — 2026-12-21 AEDT — ✨ The Stamp the Word icon is the owner's crowned rectangular seal
+## 🔨 [2.29.6] — 2026-12-21 AEDT — ✨ The Stamp the Word icon is the owner's UPDATED seal (the taller-handle design)
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED**
+**Status: 🔨 BUILT, NOT YET DEPLOYED** — built 21 Dec 2026, late evening, on the owner's upload of the same night (~11:53 PM AEDT). Deployment follows separately on the usual pattern.
+**Files:** assets/icons/icon-stamp.png (REPLACED — same path, new artwork), CHANGELOG.md. **No reference changes** (v2.29.5 already pointed everything at the PNG), **no database-rules change.** Tests stay local: check-v2296.js (NEW); pin moves annotated in place in check-v2295.js.
+
+### ✨ The change
+
+Hours after v2.29.5 shipped his crowned rectangular seal, the owner sent an **updated design**: a taller, more elegant stamp — a rounded knob handle on a narrow neck flaring to the rectangular base, angled to show the glowing gold underside with the open-Bible outline, in the same silver-blue metallic + gold family. It supersedes the v5 seal at the same path. The new design is portrait, so at the family's **800px height** (the dimension the tiles size icons by) it lands at **651px wide** — narrower than v5's 805, expected and correct.
+
+### 🔧 The cutout (the upload arrived white-backed)
+
+The owner's upload (1241×1268) was **RGB with a pure-white background — no alpha channel**, despite looking transparent. It was cut out locally per the logo_icon_cutouts skill:
+
+- **Edge-connected removal only** — flood fill from the edges over near-white pixels (min-channel ≥ 235). No global brightness/colour key, so the artwork's enclosed bright silver specular highlights stay solid, exactly as the skill requires.
+- **The glowing gold base survives intact, soft edges included** — across the anti-aliased fringe, alpha ramps with whiteness and the white is un-blended back out of the colour, so the glow's edge pixels became semi-transparent gold instead of being deleted or left as a white halo. A 3px band on the foreground side of the boundary got the same ramp so no fringe pixel stayed opaque-white.
+- **Alpha audit** (white / black / checkerboard / white card / dark surface #131D27 / pale page, full size and working size, plus zoomed crops of the base and the knob, plus the alpha channel itself): a single clean silhouette, corners fully transparent, no halo or fringe on any surface, the base glow and its under-glow fully intact. The audit also found and removed **358 tiny background-noise components of 1–18 px** (faint off-white specks in the upload's white) — none touching the artwork. Final asset: **651×800 RGBA, 8,860 semi-transparent pixels (1.70%)**, 661 KB.
+- **Backups kept:** the v5-based asset is preserved in the build folder (`~/workspace/agents/v2296-build/backup/`) and the owner's upload is untouched in `~/workspace/characters/icons-stamp/`.
+
+The **cover** (assets/covers/cover-stamp.svg) is untouched — a separate artwork decision, as in v2.29.5.
+
+### 📌 Why
+
+The owner iterated his seal once more after v2.29.5 went live and sent the design he wants. An icon the site shows should be the icon the owner picked — so the swap is this patch, the same evening. Nothing else about Stamp changes — no game logic, no other artwork.
+
+### 🧪 Verification (all local, this build)
+
+- **check-v2296: 17/17** (NEW) — the asset decodes as 8-bit RGBA with real used alpha (min 0, max 255), is exactly 651×800, has all four corners fully transparent, and carries a sane semi-transparent share (8,860 px, 1.70% — the soft edges + glow); every reference still points at the PNG and no icon-stamp.svg reference exists anywhere.
+- **check-v2295: 16/16** with its §1 asset pins re-pointed at the new file in this change (width 805 → 651; the semi-transparent threshold re-based on this cutout's measured count) — annotated in place; §2's reference pins are unchanged.
+- **Full check battery: every live suite green at its established count** (incl. check-v2100 64/64, check-v2252 146/146, check-v2280 73/73, check-v2290 99/99, check-v2294 60/60) · **check-rail-geometry 20/20** · **check-rendered-geometry GATE PASSED (en 26/26, ko 15/15, 0 page errors)**.
+- **Sim spot-suites: sim-v2270 28/28 · sim-v2280 32/32 · sim-v2293 34/34 · sim-v2290 28/28** (see the flake note below).
+- **Rendered preview** (headless Chromium, the real home.html, guest): the Stamp tile and the Stamp title card captured in light and dark — the new seal renders centred and undistorted at working size in both, and the layout boxes are **identical** before/after (tile 382×293.56, visual slot 344×96, card 420×806.28, card icon 52×52); the tile img stays height-locked at 96px, its width now following the portrait seal's true aspect (78.11px) inside the same slot. **No layout shift.**
+- ⚠️ **Flake note (proven, not assumed):** sim-v2290's first run on the new tree failed one step — "Choose stage: exactly one visible filled primary (Create a match)", 27/28. It then passed **28/28 on re-run against the new tree** and **28/28 against the pre-change (v5) asset** with the tree restored and check-v2296 re-run green afterwards. The step asserts a transient rendered state in Stamp's Choose-stage button paint, in code this change does not touch (this build changes PNG bytes only — no HTML/CSS/JS), so it is recorded as a one-in-three timing flake, not a regression.
+- **Pre-existing failures, unchanged in kind and count:** the stale frozen-tree sets fail exactly as proven in v2.29.5 (check-v2510 51/5, v2511 42/1, v2512 31/6, v2513 43/1, v2519 30/1, v2818 27/5, v2819 27/2, v2820 48/1) — they read only the frozen pre-consolidation trees, never this master.
+
+---
+
+## 🚀 [2.29.5] — 2026-12-21 AEDT — ✨ The Stamp the Word icon is the owner's crowned rectangular seal
+
+**Status: 🚀 DEPLOYED + VERIFIED LIVE** — deployed 21 Dec 2026, 11:41 PM AEDT, commits 3388c8f (root files), 2bd2b68 (icon-stamp.png) and 20b34d0 (placeholder SVG deletion), final Pages run #92 (success; runs #90/#91 were superseded by the following pushes). Verified live: icon-stamp.png serves at 805×800 and the old icon-stamp.svg returns 404; a live guest saw the new seal on the Stamp the Word tile and as the title card's icon.
 **Files:** assets/icons/icon-stamp.png (NEW), assets/icons/icon-stamp.svg (REMOVED), app-common.js, home.html, CHANGELOG.md. **No database-rules change.** Tests stay local: check-v2295.js (NEW); pin moves annotated in place in check-v2100.js and check-v2280.js.
 
 ### ✨ The change
