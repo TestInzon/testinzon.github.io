@@ -1797,3 +1797,113 @@ html.sd-restoring #stageRoot, html.sd-restoring #sdHero{ visibility:hidden; }
 .st-settings{ margin-top:14px; }
 .st-round-line{ font-weight:700; margin:4px 0 8px; }
 .st-feedback{ min-height:1.4em; font-weight:600; color:var(--accent); }
+
+/* ── v2.29.0 — R1–R4 + the arcade treatment, inside the game
+   stages only (the owner adopted the game-UI research's top four
+   patterns + the arcade art direction, 20 Dec 2026; build
+   order approved 21 Dec 2026). ARCADE LEADS: bright, punchy,
+   joyful pixel, clarity first — pixel display type (Press
+   Start 2P, loaded only by the two game pages) for game
+   headings, room codes and big numbers; Lexend stays for
+   body, chat and reading text. Every rule in this section is
+   scoped to body.game-page, a class only showdown.html and
+   stamp.html carry: the shared shell, the hub pages, Origin
+   and the dormant Impostor keep the calm Muse look exactly
+   (the Impostor spread of these patterns is the recorded
+   parity boundary — it happens if Impostor returns). All
+   colours ride the theme tokens, both themes. Dimensions
+   that late data could move are reserved (caption slot, card
+   min-height, banner min-height) — no snapping. */
+body.game-page{ --font-pixel:"Press Start 2P", "Noto Sans KR", monospace; }
+
+/* Pixel display type: stage headings, the countdown, the big
+   score numerals, the round clock, the race points. */
+body.game-page .px-h{ font-family:var(--font-pixel); font-size:1rem; line-height:1.6; letter-spacing:.01em; }
+body.game-page .cd-ready{ font-family:var(--font-pixel); }
+body.game-page .cd-num{ font-family:var(--font-pixel); font-size:4.6rem; letter-spacing:0; }
+body.game-page .score-big{ font-family:var(--font-pixel); font-size:2rem; letter-spacing:0; }
+body.game-page #stClock{ font-family:var(--font-pixel); font-size:.8rem; }
+body.game-page .st-race-pts{ font-family:var(--font-pixel); font-size:.72rem; font-weight:400; }
+@media (max-width:700px){
+  body.game-page .score-big{ font-size:1.55rem; }
+  body.game-page .cd-num{ font-size:3.6rem; }
+}
+
+/* R1 — ONE filled primary per stage: a selected mode segment
+   is a tint chip (the .mode-badge treatment), never a second
+   filled blue. Scoped, so Impostor's segments keep the filled
+   active state they shipped with. The Choose / lobby / chat /
+   invite-panel halves of R1 are markup (the extra primaries
+   lost the class) — see the v2.29.0 changelog. */
+body.game-page .modes button.active{ background:var(--accent-tint); border-color:var(--accent-border); color:var(--accent); }
+body.game-page .modes button.active:hover{ background:var(--accent-tint); border-color:var(--accent-border); color:var(--accent); }
+
+/* R2 — THE SHARE BLOCK: room code + tap-to-copy + Invite
+   friends in one block at the top of the lobby. The code
+   itself is the copy target; the caption slot under it is
+   reserved at two lines so the "✓ Copied" confirmation swaps
+   in place and nothing below the block moves. */
+body.game-page .share-block{ margin-top:var(--space-3); padding:14px 16px; text-align:center;
+  background:var(--accent-tint); border:1px solid var(--accent-border); border-radius:var(--radius-4);
+  box-shadow:4px 4px 0 var(--accent-border); }
+body.game-page .share-label{ display:block; font-size:.78rem; font-weight:700; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--accent); }
+body.game-page .share-code{ display:inline-block; margin-top:2px; padding:6px 12px;
+  background:none; border:none; border-radius:var(--radius-3); cursor:pointer;
+  font-family:var(--font-pixel); font-size:1.5rem; line-height:1.3; letter-spacing:.08em; color:var(--accent); }
+body.game-page .share-code:hover{ background:var(--inset-2); border:none; color:var(--accent); }
+body.game-page .share-block.copied .share-code{ color:var(--green); }
+body.game-page .share-caption{ margin-top:2px; font-size:.92rem; line-height:1.4; min-height:2.8em; color:var(--ink-mid); }
+body.game-page .share-actions{ margin-top:4px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+
+/* R4 — STATE AS A HEADLINE: the room's state line is a
+   full-width tinted banner with a reserved height, never a
+   grey footnote under the player list. data-kind carries the
+   state (waiting / ready / starting); the tint follows it. */
+body.game-page .game-status{ margin:var(--space-3) 0 0; padding:10px 14px; min-height:47px;
+  display:flex; align-items:center; border-radius:var(--radius-3);
+  background:var(--accent-tint); border:1px solid var(--accent-border);
+  color:var(--ink); font-size:1rem; font-weight:600; line-height:1.4; }
+body.game-page .game-status[data-kind="ready"]{ background:var(--green-tint); border-color:var(--green-border); }
+body.game-page .game-status[data-kind="starting"]{ border-color:var(--accent); }
+
+/* R3 — PLAYERS AS SEATS: lobby/round player rows are cards —
+   40px avatar, a name column that truncates instead of
+   wrapping, the state as a coloured pill that never wraps
+   (Korean labels sized for), the whole card tinting green
+   when ready. The border is 1px in every state, so a ready
+   flip recolours the card without moving its box; the card's
+   min-height is reserved before the first row lands. */
+body.game-page #mpPlayerList li.seat-card{ padding:8px 10px; margin-top:8px; min-height:58px;
+  border:1px solid var(--border); border-radius:var(--radius-3); background:var(--surface); }
+body.game-page #mpPlayerList li.seat-card:first-child{ margin-top:0; }
+body.game-page #mpPlayerList li.seat-card.is-ready{ background:var(--green-tint); border-color:var(--green-border); }
+body.game-page #mpPlayerList li.seat-card.is-offline{ opacity:.55; }
+body.game-page .seat-card .player-line{ flex-wrap:nowrap; width:100%; }
+body.game-page .seat-card .avatar-img{ width:40px; height:40px; }
+body.game-page .seat-main{ flex:1 1 auto; min-width:0; }
+body.game-page .seat-card .avatar-wrap, body.game-page .seat-card .avatar-img{ flex:none; }
+/* The passive friend-state notes ("· friends ✓", "⏳ Request
+   sent") do not ride in seat cards: in the rail's 274px the
+   note wrapped to a state-dependent number of lines and the
+   card's height changed when the pill's width changed (the
+   v2.29.0 sim measured 94.4px → 71.6px across a ready flip).
+   The card's content is the avatar, the name and the pill
+   (the R3 spec); the ACTIONABLE friend buttons (Send
+   request / Accept / Decline) still show. The notes still
+   render in the session board's rows, which are not cards. */
+body.game-page .seat-card .note{ display:none; }
+body.game-page .seat-name{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+body.game-page .seat-pill{ flex:none; margin-left:auto; padding:3px 10px; white-space:nowrap;
+  font-size:.8rem; font-weight:700; line-height:1.35;
+  border-radius:var(--radius-pill); border:1px solid var(--border); }
+body.game-page .seat-pill.pill-ready{ background:var(--green-tint); border-color:var(--green-border); color:var(--green); }
+body.game-page .seat-pill.pill-wait{ background:var(--inset); color:var(--ink-light); }
+body.game-page .seat-pill.pill-live{ background:var(--accent-tint); border-color:var(--accent-border); color:var(--accent); }
+body.game-page .seat-pill.pill-done{ background:var(--inset-2); border-color:var(--border-strong); color:var(--ink); }
+/* The crown settle on a seat card: the shared crown rule
+   drops .player-line to display:block, which a card's flex
+   row cannot take — on cards the line stays flex and only
+   the transform plays (the rail-geometry gate's crown pin:
+   the layout box never moves). */
+body.game-page #mpPlayerList li.seat-card.row-crown .player-line{ display:flex; animation:sdSettle .45s ease-out; }

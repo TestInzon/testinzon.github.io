@@ -6,7 +6,7 @@
 <title>Stamp the Word — 13 Pages Project</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -64,7 +64,7 @@
 })();
 </script>
 </head>
-<body>
+<body class="game-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
 <div id="topbar"></div>
 <div id="sidebar"></div>
@@ -153,7 +153,7 @@ try {
 </div>
 
 <div class="panel hidden" id="waitingPanel">
-  <h2 data-i18n="sd.waitingTitle">⏳ Waiting for the others…</h2>
+  <h2 class="px-h" data-i18n="sd.waitingTitle">⏳ Waiting for the others…</h2>
   <p class="note" id="waitingLine"></p>
 </div>
 
@@ -194,7 +194,7 @@ try {
 </div>
 
 <div class="panel" id="setupPanel">
-  <h2 data-i18n="sd.setupH">1 · Choose your verses</h2>
+  <h2 class="px-h" data-i18n="sd.setupH">1 · Choose your verses</h2>
   <div class="row">
     <div class="field"><label for="versionSel" data-i18n="sd.version">Version</label>
       <select id="versionSel">
@@ -266,12 +266,12 @@ try {
        Hide button further down the page. This button starts a solo
        round with the passage selected above, using the exact same
        flow — no room, no code, no waiting. -->
-  <div class="btn-row"><button id="soloBtn" class="primary" data-i18n="sd.playSolo">▶ Play by yourself</button></div>
+  <div class="btn-row"><button id="soloBtn" data-i18n="sd.playSolo">▶ Play by yourself</button></div>
   <p class="note" data-i18n="st.soloNote">No room, no code, no waiting — a solo match with the verses and settings above. Playing with friends is in the multiplayer panel below.</p>
 </div>
 
 <div class="panel" id="multiplayerPanel">
-  <h2 data-i18n="st.mpH">👥 Multiplayer · 1–10 players</h2>
+  <h2 class="px-h" data-i18n="st.mpH">👥 Multiplayer · 1–10 players</h2>
   <p class="note" id="identityLine" style="margin:0 0 10px;"></p>
   <div class="row">
     <div class="field"><label for="mpNameInput" data-i18n="sd.displayName">Your display name</label>
@@ -290,9 +290,21 @@ try {
 </div>
 
 <div class="panel hidden" id="lobbyPanel">
-  <h2 id="mpLobbyTitle" data-i18n="sd.lobbyH">👥 Match lobby</h2>
-  <p data-i18n="sd.roomCode">Room code</p>
-  <div class="room-code" id="roomCodeBig">------</div>
+  <h2 class="px-h" id="mpLobbyTitle" data-i18n="sd.lobbyH">👥 Match lobby</h2>
+  <!-- v2.29.0 (R2 + R4, as in Fast & Victorious): the share
+       block at the top of the lobby — the code is the copy
+       target, the caption slot is height-reserved for the
+       "✓ Copied" swap, Invite friends rides in the block —
+       and the state banner directly under it. -->
+  <div class="share-block" id="shareBlock">
+    <span class="share-label" data-i18n="sd.roomCode">Room code</span>
+    <button type="button" class="share-code" id="roomCodeBig" data-i18n-aria="sd.copyInvite" aria-label="📋 Copy invite">------</button>
+    <p class="share-caption" id="shareCaption" data-i18n="sd.shareCaption">Tap the code to copy it — friends join with this code.</p>
+    <div class="share-actions">
+      <button id="mpInviteFriendsBtn" class="hidden" data-i18n="sd.inviteFriends">👥 Invite friends</button>
+    </div>
+  </div>
+  <p class="game-status" id="mpGameStatus" data-kind="waiting"></p>
   <p class="note" id="roomPassage"></p>
   <!-- v2.26.1 (Item 1): the lobby's passage peek — the study
        panel has left the lobby (the owner's ruling), so the room's
@@ -329,7 +341,6 @@ try {
     </div>
   </div>
   <span id="playersAnchor" class="hidden"></span><ul class="mp-list" id="mpPlayerList"></ul>
-  <p class="note" id="mpGameStatus"></p>
   <!-- v2.8.0: the session leaderboard — points earned in THIS
        room, kept across games until the room closes, with each
        player's current title under their name. -->
@@ -368,7 +379,7 @@ try {
     <div class="chat-box" id="chatMessages"></div>
     <div class="chat-row">
       <input type="text" id="chatInput" maxlength="300" placeholder="Message the lobby…" data-i18n-ph="sd.chatPh" autocomplete="off">
-      <button id="chatSendBtn" class="primary" data-i18n="msg.send">Send</button>
+      <button id="chatSendBtn" data-i18n="msg.send">Send</button>
     </div>
     <p class="note" id="chatNote"></p>
   </div>
@@ -376,8 +387,6 @@ try {
     <button id="mpReadyBtn" data-i18n="sd.markReady">☑️ Mark me ready</button>
     <button id="mpStartBtn" class="primary hidden" data-i18n="sd.startMatch">▶️ Start match</button>
     <button id="mpCancelStartBtn" class="danger hidden" data-i18n="sd.cancelStart">✖ Cancel start</button>
-    <button id="mpInviteBtn" class="hidden" data-i18n="sd.copyInvite">📋 Copy invite</button>
-    <button id="mpInviteFriendsBtn" class="hidden" data-i18n="sd.inviteFriends">👥 Invite friends</button>
     <button id="mpRejoinBtn" class="hidden" data-i18n="sd.backToRound">↩ Back to the round</button>
     <button id="mpMuteBtn" class="mute-btn" aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria">🔊</button>
     <button id="mpLeaveBtn" data-i18n="sd.leaveRoom">🚪 Leave room</button>
@@ -386,7 +395,7 @@ try {
     <p class="note u-flat" data-i18n-html="sd.invitePanelNote"><b>Invite friends to this room</b> — tick the friends to invite, then send. They'll see the invite on their homepage.</p>
     <div class="invite-list" id="inviteFriendsList"></div>
     <div class="btn-row">
-      <button id="inviteSendBtn" class="primary" data-i18n="sd.sendInvites">📨 Send invites</button>
+      <button id="inviteSendBtn" data-i18n="sd.sendInvites">📨 Send invites</button>
       <button id="inviteCancelBtn" data-i18n="common.cancel">Cancel</button>
     </div>
     <p class="note" id="inviteFriendsNote"></p>
@@ -400,7 +409,7 @@ try {
 <div id="playerMenu" class="player-menu hidden" role="menu"></div>
 
 <div class="panel hidden" id="leaderboardPanel">
-  <h2 data-i18n="st.standingsH">🏆 Scoreboard</h2>
+  <h2 class="px-h" data-i18n="st.standingsH">🏆 Scoreboard</h2>
   <div class="winner-banner" id="winnerBanner"></div>
   <table class="leaderboard">
     <thead><tr><th>#</th><th data-i18n="sd.thPlayer">Player</th><th data-i18n="st.thRound">Round</th><th data-i18n="st.thTotal">Total</th></tr></thead>
@@ -424,7 +433,7 @@ try {
 </div>
 
 <div class="panel hidden" id="testPanel">
-  <h2 data-i18n="st.roundH">🖊 Stamp the words</h2>
+  <h2 class="px-h" data-i18n="st.roundH">🖊 Stamp the words</h2>
   <p class="note" id="stRoundLine"></p>
   <!-- The round clock: the round is time-boxed in server
        time (stampRound.endsAt); the bar and the figures are
@@ -449,7 +458,7 @@ try {
 </div>
 
 <div class="panel hidden" id="resultPanel">
-  <h2 data-i18n="st.yourScore">Your score</h2>
+  <h2 class="px-h" data-i18n="st.yourScore">Your score</h2>
   <div class="score-wrap">
     <div class="score-big" id="stSoloBig">–</div>
     <div class="counts" id="stSoloCounts"></div>
@@ -1300,26 +1309,45 @@ function mpRenderRoom(room){
   const prevPlayers = sdStage.prevPlayers || {};
   $("mpPlayerList").innerHTML = players.map(function(p){
     const isMe = p.playerId === mpState.playerId;
-    let state = "";
+    // v2.29.0 (R3 — players as seats, parity with Fast &
+    // Victorious): the row is a card and the state rides in a
+    // coloured pill. The rewrite also closes the dead-key
+    // family this renderer shipped with in v2.28.0: it read
+    // sd.ready / sd.notReady, which do not exist (rrgT falls
+    // back to the key itself, so the lobby showed the raw key
+    // text) — the real keys are sd.readyState / sd.notReadyState,
+    // the same ones Fast & Victorious uses. The unstyled
+    // .ready-dot span (no CSS for it exists anywhere) is gone:
+    // the pill and the card's ready tint carry the signal now.
+    // A held-out player's pill uses the short st.watchingPill —
+    // the full st.spectating sentence stays in the round panel.
+    let state = "", pillCls = "pill-wait";
     if (room.status === "lobby" || room.status === "starting"){
-      state = p.ready ? RRG.t("sd.ready") : RRG.t("sd.notReady");
+      if (p.ready){ state = RRG.t("sd.readyState"); pillCls = "pill-ready"; }
+      else { state = RRG.t("sd.notReadyState"); pillCls = "pill-wait"; }
     } else if (room.status === "playing"){
-      state = p.heldOut ? RRG.t("st.spectating") : RRG.t("sd.sessionPts", { n: p.stRound || 0 });
+      if (p.heldOut){ state = RRG.t("st.watchingPill"); pillCls = "pill-wait"; }
+      else { state = RRG.t("sd.sessionPts", { n: p.stRound || 0 }); pillCls = "pill-live"; }
     } else {
       state = RRG.t("sd.sessionPts", { n: (room.totals || {})[p.playerId] || 0 });
+      pillCls = "pill-done";
     }
     if (p.online === false && !p.isBot) state += " " + RRG.t("sd.offlineSuffix");
     const showBotRemove = canManage && p.isBot && (room.status === "lobby" || room.status === "playing");
     const pop = prevPlayers[p.playerId] === undefined && (room.status === "lobby");
-    return '<li data-pid="' + escapeHTML(p.playerId) + '"' + (pop ? ' class="row-pop"' : "") + '><span class="player-line">' +
-      avatarHTML(p) + " <b>" + escapeHTML(p.name || RRG.t("shell.player")) + "</b>" +
-      (p.isHost ? RRG.t("sd.hostTag") : (p.isCoHost ? RRG.t("sd.coHostTag") : "")) +
-      (room.status === "lobby" && p.ready ? ' <span class="ready-dot" aria-hidden="true"></span>' : "") +
-      ' <span class="note">' + escapeHTML(state) + "</span></span>" +
+    let rowCls = "seat-card";
+    if (p.ready) rowCls += " is-ready";
+    if (p.online === false && !p.isBot) rowCls += " is-offline";
+    if (pop) rowCls += " row-pop";
+    return '<li data-pid="' + escapeHTML(p.playerId) + '" class="' + rowCls + '"><span class="player-line">' +
+      avatarHTML(p) +
+      '<span class="seat-main"><span class="seat-name"><b>' + escapeHTML(p.name || RRG.t("shell.player")) + "</b>" +
+      (p.isHost ? RRG.t("sd.hostTag") : (p.isCoHost ? RRG.t("sd.coHostTag") : "")) + "</span></span>" +
+      '<span class="seat-pill ' + pillCls + '">' + escapeHTML(state) + "</span>" +
       acctAddButtonHTML(p) +
       (showBotRemove ? '<button type="button" class="bot-remove" data-bot-remove="' + escapeHTML(p.playerId) + '" aria-label="' + escapeHTML(RRG.t("sd.removeBot")) + '">✕</button>' : "") +
       (isMe ? "" : '<button type="button" class="row-menu-btn" data-menu-for="' + escapeHTML(p.playerId) + '" aria-label="' + escapeHTML(RRG.t("sd.playerOptions")) + '">⋯</button>') +
-      "</li>";
+      "</span></li>";
   }).join("");
   sdStage.prevPlayers = {};
   players.forEach(function(p){ sdStage.prevPlayers[p.playerId] = true; });
@@ -1337,6 +1365,10 @@ function mpRenderRoom(room){
     botStopAll();
     stStopClock(); stStopBeat(); stUnwatchClaims();
     if (room.status === "starting"){
+      // v2.29.0 (R4): the starting line Fast & Victorious has
+      // always set — Stamp's branch never wrote one, so its
+      // banner kept the lobby text through the countdown.
+      mpSetGameStatus(RRG.t("sd.startingSoon"));
       if (canManage && typeof room.startAt === "number" && Date.now() > room.startAt + 400 && mpState.startFlipFor !== room.round){
         mpState.startFlipFor = room.round;
         mpCompleteStart(room);
@@ -1347,6 +1379,17 @@ function mpRenderRoom(room){
       stPlay = null;
       mpApplyPassage(room);
       mpSetGameStatus(RRG.t("sd.inLobby", { code: mpState.roomCode }));
+    }
+    // v2.29.0 (R4): the banner's tint follows the room's state
+    // on every lobby render (waiting / ready / starting), as
+    // in Fast & Victorious.
+    const statusEl = $("mpGameStatus");
+    if (statusEl){
+      if (room.status === "starting") statusEl.dataset.kind = "starting";
+      else {
+        const allReady = players.length >= 2 && players.every(function(p){ return !!p.ready; });
+        statusEl.dataset.kind = allReady ? "ready" : "waiting";
+      }
     }
     mpRegisterDisconnect();
     mpRenderSentInvites();
@@ -2730,6 +2773,12 @@ function stSoloEndRound(){
   $("stSoloLine").textContent = final ? RRG.t("st.soloFinal", { n: stSolo.total }) : RRG.t("st.beatLine", { s: 4 });
   const next = $("stSoloNextBtn");
   if (next) next.classList.toggle("hidden", final);
+  // v2.29.0 (R1): the solo result's one filled action — while
+  // Next round is offered, Try again steps back; it returns
+  // on the final round's result (the Fast & Victorious solo
+  // pair follows the same rule).
+  const retryB = $("retryBtn");
+  if (retryB) retryB.classList.toggle("hidden", !final);
   musicSoloRoundEnd();
   if (!final){
     if (stSolo.beatTimer) clearTimeout(stSolo.beatTimer);
@@ -3050,8 +3099,10 @@ function mpAccountFields(){
 }
 function acctAddButtonHTML(record){ return rrgAddButtonHTML(record); }
 function acctRefreshInvite(){
-  const btn = $("mpInviteBtn");
-  if (btn) btn.classList.toggle("hidden", !(RRG.user && mpState.active));
+  // v2.29.0 (R2): as in Fast & Victorious — the Copy invite
+  // button is gone (the share block's code is the copy target,
+  // for everyone in the lobby); Invite friends keeps its
+  // signed-in gate.
   const friendsBtn = $("mpInviteFriendsBtn");
   if (friendsBtn) friendsBtn.classList.toggle("hidden", !(RRG.user && mpState.active));
   if (!mpState.active) $("inviteFriendsPanel").classList.add("hidden");
@@ -3328,6 +3379,23 @@ function gameOnAccountChange(){
   if (RRG.ready && RRG.user && !RRG.profileComplete()) rrgGo("index.html");
 }
 
+// v2.29.0 (R2): the copy confirmation lives on the share
+// block's caption, exactly as in Fast & Victorious (the
+// caption slot is height-reserved, so the swap moves
+// nothing; the banner no longer doubles as copy feedback).
+let shareCaptionTimer = null;
+function shareCaptionFlash(text){
+  const cap = $("shareCaption");
+  if (!cap) return;
+  cap.textContent = text;
+  const block = $("shareBlock");
+  if (block) block.classList.add("copied");
+  if (shareCaptionTimer) clearTimeout(shareCaptionTimer);
+  shareCaptionTimer = setTimeout(function(){
+    cap.textContent = RRG.t("sd.shareCaption");
+    if (block) block.classList.remove("copied");
+  }, 2400);
+}
 function mpCopyInvite(){
   // The room invite text lives with the account glue because it mentions
   // the player's friend code when they have one.
@@ -3340,7 +3408,7 @@ function mpCopyInvite(){
   ];
   if (code) lines.push(RRG.t("sd.inviteLine4", { code: code }));
   copyText(lines.join("\n")).then(function(ok){
-    mpSetGameStatus(ok ? RRG.t("sd.inviteCopied") :
+    shareCaptionFlash(ok ? RRG.t("sd.copiedCode") :
       RRG.t("sd.copyFailed", { code: mpState.roomCode }));
   });
 }
@@ -3947,7 +4015,7 @@ $("mpCancelStartBtn").addEventListener("click", mpCancelStart);
 $("mpContinueBtn").addEventListener("click", mpContinuePlaying);
 $("mpLeaveBtn").addEventListener("click", mpLeaveRoom);
 $("mpLeaveBtn2").addEventListener("click", mpLeaveRoom);
-$("mpInviteBtn").addEventListener("click", mpCopyInvite);
+$("roomCodeBig").addEventListener("click", mpCopyInvite);
 // ── v2.0.0 wiring: friends add buttons, chat, music, round chrome ──
 function rrgAddFriendClick(ev){
   const target = ev.target;

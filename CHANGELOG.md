@@ -14,9 +14,77 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔨 [2.29.0] — 2026-12-21 AEDT — R1–R4 + the arcade treatment inside the two live games
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** — built and verified locally 21 Dec 2026; deployment follows separately on the usual pattern.
+**Files:** showdown.html, stamp.html, app-common.js, app.css, CHANGELOG.md. **No database-rules change.** Tests stay local: check-v2290.js (NEW), sim-v2290.js (NEW). **No earlier suite's pin needed to move** — every live check suite passes at its established count against the new tree.
+
+The owner adopted the game-UI research's top four patterns (R1–R4) plus the arcade art direction on 20 Dec 2026 ("arcade leads — bright, punchy, joyful pixel, clarity/legibility first; Pokémon/Stardew warmth and Octopath depth supporting, inside the game stages only"); the build order A → B → this vibe build was approved 21 Dec 2026. Scope: Fast & Victorious (showdown.html) and Stamp the Word (stamp.html). **Impostor is NOT restyled** — it is hidden/dormant; that is the deliberate parity boundary, recorded here so the omission is a decision: the spread happens if Impostor returns. The shared shell, hub pages and Origin keep the calm Muse look — every new CSS rule is scoped to `body.game-page`, a class only the two game pages carry, and the pixel font is loaded by those two pages alone (check-v2290 §7 pins the boundary; impostor.html, origin.html, home.html, index.html, settings.html, messages.html and database.rules.json are byte-identical to before the build).
+
+### ✨ The arcade treatment (inside the game stages only)
+
+- **Pixel display type** (Press Start 2P, via the one font link the two game pages already load) for game headings (`.px-h`), the room code, the countdown ("Get ready…" + numerals), the big score numerals, Stamp's round clock and the race-bar points. **Lexend stays for body, chat and reading text** — the Bible passage and chat are never pixel-typed (pinned in check-v2290 §7, measured in sim-v2290). Korean headings fall back to Noto Sans KR in the same stack.
+- Colours ride the theme tokens in both themes — the v2.29.0 CSS section hard-codes no colour (pinned). Motion discipline unchanged: nothing new animates; state changes are colour/text swaps in reserved space.
+
+### ✨ R1 — One filled primary per stage
+
+- **Mode segments are tint chips now** on the game pages: a selected segment wears the accent tint + border + accent text (the `.mode-badge` treatment) instead of a second filled blue. The rule is scoped — Impostor's segments keep the filled active state they shipped with.
+- **Choose stage:** ▶ Play by yourself lost its fill; Create a match stands alone (rendered audit in sim-v2290: exactly one visible filled primary).
+- **Lobby:** chat **Send** lost its fill in both games; **Start match** stands alone. The invite panel's Send invites lost its fill too (it was a second primary hiding in a sub-panel).
+- **The beat:** while a multi-round beat runs, **Next round is the results stage's one filled action and Continue steps back** until the final round — in Fast & Victorious this is a parity port of the rule Stamp's scoreboard shipped with in v2.28.0. The same rule on the solo result pair (Next round offered → Try again steps back) in both games. Leave remains available throughout as the way out.
+- Left as they are, deliberately: the study stage's Hide-the-text and the round stage's Grade me / Stamp it are each their stage's sole primary already. The speaking box keeps Record + Grade me both filled — they are sequential steps of one action (record, then grade), outside R1's adopted enumeration; flagged here rather than silently changed.
+
+### ✨ R2 — The share block
+
+Room code + tap-to-copy + Invite friends are **one block at the TOP of the lobby** in both games: a tinted arcade card (accent tokens, hard offset shadow) carrying the "Room code" label, **the code itself as the copy target** (a pixel-type button — tapping it runs the same mpCopyInvite invite text as before), the join instruction written on the block ("Tap the code to copy it — friends join with this code."), and the Invite friends button inside it. **The copy confirmation lives on the block**: the caption swaps to "✓ Copied — send the invite to your friends." (or the couldn't-copy line naming the code) and the code tints green, then the resting caption returns — the caption slot is height-reserved at two lines, so the swap moves nothing below it (sim-v2290 clicks it and measures). The old Copy invite button is gone from the lobby button row; the code-as-target also works for guests (the code is the room's, not the account's — Copy invite used to be signed-in only). Invite friends keeps its signed-in gate (it needs the account's friend list). **No QR** — the owner hasn't ruled on the garnish.
+
+### ✨ R3 — Players as seats
+
+Lobby/round player rows are **seat cards** in both games: 40px avatar (never shrinks), a name column that truncates instead of wrapping (host/co-host tag in the name line, description under it in F&V), and the state as a **coloured pill that never wraps** (✅ Ready green / ⏳ Waiting grey / 🎮 Reciting… blue / 🏁 Finished dark — Korean labels sized for). The whole card **tints green while the player is ready** and dims while they're offline. The border is 1px in every state and the card's min-height is reserved, so a ready flip recolours the card without moving its box — sim-v2290 measures the joiner's card layout box identical before and after readying (offsets, the rail gate's own instrument), and check-rail-geometry's crown-stability assertion passes on the cards to the exact pixel. The bot ✕, the friend-action buttons and Stamp's ⋯ menu ride at the card's end as before. **One content call, flagged:** the passive friend-state notes ("· friends ✓", "⏳ Request sent") no longer ride inside seat cards — in the rail's 274px the note wrapped to a state-dependent number of lines and the card's height changed when the pill's width changed (the sim measured it); the actionable buttons (Send request / Accept / Decline) still show, and the notes still render in the session board's rows, which are not cards.
+
+### ✨ R4 — State as a headline
+
+The room's state line is a **full-width tinted status banner** directly under the share block in both games (it used to sit as a small grey note under the player list): reserved height, the room's standing line as its text, and a `data-kind` tint that follows the state on every lobby render — waiting (accent tint) / **ready (green tint)** / starting (accent border). In Fast & Victorious the standing text also tracks readiness: when every seated player is ready the banner says so ("✅ Everyone's ready — the host can start."). The refresh only ever swaps between the standing messages, so an error line set through mpSetGameStatus is never overwritten by it.
+
+### 🔧 The room-flow headings (the owner's delegation, 21 Dec 2026)
+
+The owner, shown that the flow headings read "1 · Choose" / "3 · Recite" with no visible "2 ·" since v2.26.1 moved the study panel out of the lobby: **"Adjust the room flow headings as you see fit for now."** The call, recorded here: the learning journey is two numbered steps — **"1 · Choose your verses"** stays, **"3 · Recite from memory" → "2 · Recite from memory"** (en + ko), and the study heading drops its number entirely ("Read & memorise" / "읽고 외우기") — the lobby is a waiting room, not a numbered step, so nothing numbered sits between them. Pinned in check-v2290 §5 so the numbering can't drift back. Stamp parity: its staged flow carries only the shared step-1 heading (verified — no study/test headings of its own), so nothing else moves.
+
+### 🐛 The dead-key family Stamp's lobby shipped with (v2.28.0), closed
+
+The R3/R4 work surfaced a family of string keys Stamp referenced that **do not exist** in RRG_STRINGS — and rrgT falls back to returning the key itself, so these rendered as raw key text on the live Test site: the lobby state pills read `sd.ready` / `sd.notReady`, the banner read `sd.inLobby`, the bot-remove and ⋯ aria-labels read `sd.removeBot` / `sd.playerOptions`, a chat event read `sd.backToLobby`, and both games' friend-request button read `fr.sending`. Fixes: the renderer now reads the real keys (`sd.readyState` / `sd.notReadyState` — the same ones F&V uses), and the five missing strings were written (en + ko drafts). Stamp's banner also finally gets its starting line (sd.startingSoon — F&V always set one; Stamp's branch never wrote one). Stamp's unstyled `.ready-dot` span (no CSS for it exists anywhere — it rendered as nothing) is gone; the pill and the card tint carry the signal. **The general fix, pinned:** check-v2290 §6 sweeps every literal `RRG.t("…")` key in both game pages and fails if any doesn't resolve — the family can't silently return. sim-v2290 proves the rendered side: the joiner's Korean pill reads "⏳ 준비 안 됨", never a raw key.
+
+### 🧪 Verification (all local, this build)
+
+- **check-v2290: 99/99** — R1–R4 structural pins, the heading pins, the dead-key sweep, the boundary pins (pixel font loaded by the two game pages only; every pixel-font CSS rule scoped under body.game-page; Impostor carries none of the new furniture).
+- **sim-v2290: 28/28** — full F&V and Stamp matches walked on the restyled stages from host (light desktop) + joiner (dark, Korean, phone) screens: Choose one-primary audit + tint-chip measurement, share-block copy click with the in-place caption swap and return, banner text/kind/width/height in both languages, seat-card rect identical across the ready flip (layout offsets), the everyone's-ready banner, the 2-round beat (Next the one filled primary, Continue hidden) and the final (Continue back), Stamp's real banner line + real pill words + points pills + beat + final. Screenshots in `~/workspace/agents/v2290-shots/`. Two harness lessons are recorded in the sim's own comments: copyText's fallback is a `window.prompt`, which blocks a headless page forever unless the harness answers dialogs (the first run hung on the share-code click — the harness now accepts dialogs, as a user tapping OK would); and stage audits sample the steady state (a leaving panel is visible mid-crossfade by design) with layout offsets, not transform-conflated rects.
+- **check-rail-geometry: 20/20** (crown stability exact on the new cards; Impostor's own assertions untouched and green) · **check-rendered-geometry: GATE PASSED** (en 26/26, ko 15/15 — the shell references did not move; game-stage furniture is outside the shell gate's set, as expected).
+- **Static battery:** every live check suite green at its established count (check-v2100…v2900 family, incl. check-v2823 18/18). The pre-existing stale failures are unchanged in kind and count — check-v2510/2511/2512/2513/2519 (#tabbar pins against long-gone components) and check-v2818/2819/2820 (the Origin standalone shell-CSS question flagged at v2.28.0; origin.html is byte-identical here and the geometry gate passes its measured panel) — both left as they were, for the owner's separate call.
+- **Regression sims:** sim-v2221 11/11 · sim-v2223 17/17 · sim-v2230 31/31 · sim-v2242 33/33 · sim-v2250 37/37 · sim-v2253 25/25 · sim-v2260 34/34 · sim-v2261 59/59 · sim-v2270 28/28 · sim-v2280 32/32 (its one batch failure — the verse-mask step — passed on re-run; a publish-timing flake). sim-v2240's batch failures were Impostor-phase timing steps that **rotated between runs** (batch: clue-list/steal/blip at 41/44; first re-run: a different steal/stamp pair at 35/37) on a byte-identical impostor.html, with the shared-file diffs unable to reach it (string-table text + game-page-scoped CSS) — and the third run passed **48/48 in full** on the same tree, confirming a rig flake per the established discipline, not a build defect.
+
+---
+
+## 🚀 [2.28.2] — 2026-12-21 AEDT — The corrected Aussie avatar set
+
+**Status: 🚀 DEPLOYED + VERIFIED LIVE** — 21 Dec 2026, commit `30cf98e`, Pages run #84 (all five avatar files — cockatoo, platypus, wombat, koala, kookaburra — verified served).
+**Files:** avatars/cockatoo.png, avatars/platypus.png, avatars/wombat.png, avatars/koala.png, avatars/kookaburra.png.
+
+Avatar files only — the corrected Aussie set under the avatar-crop spec (margin + circle-safety: the silhouette must clear the circle mask, not just sit "in frame"): **Koki re-cropped** (crest clear of the circle mask), **Paddy re-cropped** (width margins), **Wommy re-cropped** (~2% looser, head radius inside the limit), **Koda + Kiki background-unified to #EFF0F4** (Koda's crop itself unchanged — the owner's picked middle crop from v2.28.1), **Finn + Lumi untouched**. Verified by the avatar gate: 6/7 pass; Koda is the documented exception by the owner's ruling (mask-safe). (Entry written as part of the v2.29.0 build's changelog work, per the paperwork note — the micro-release shipped while that build was in progress.)
+
+---
+
+## 🚀 [2.28.1] — 2026-12-21 AEDT — Koda's middle crop (the owner's pick)
+
+**Status: 🚀 DEPLOYED + VERIFIED LIVE** — 21 Dec 2026, commit `ee0c5c7`, Pages run #83.
+**Files:** avatars/koala.png.
+
+The owner's ruling on the three-way crop comparison: the tight zoom of the original with the ears visibly unclipped — the "middle" crop. avatars/koala.png replaced with that crop (tight zoom, ears clear of the frame edges). (Entry written as part of the v2.29.0 build's changelog work, per the paperwork note — the micro-release shipped while that build was in progress.)
+
+---
+
 ## 🔨 [2.28.0] — 2026-12-21 AEDT — Stamp the Word (a new game) + the multi-round match system in Fast & Victorious
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** — built and fully verified locally 21 Dec 2026; deployment to Test is the parent step after this report.
+**Status: 🚀 DEPLOYED + VERIFIED LIVE** — 21 Dec 2026, commit `126d585`, Pages run #82 (served home.html carries the Stamp the Word card; stamp.html live). The upload also carried the uniform re-crops of koala/platypus/kookaburra; Koda's ear-margin re-crop (local master, md5 `615665ce…`) follows in a micro-upload once the owner rules on its smaller-face trade-off.
 **Files:** stamp.html (NEW), showdown.html, home.html, app-common.js, app.css, assets/icons/icon-stamp.svg (NEW), assets/covers/cover-stamp.svg (NEW), CHANGELOG.md. **No database-rules change** (rooms stay open read/write by code, as with the other games). Tests stay local: check-v2280.js, sim-v2280.js, check-rail-geometry.js (extended), check-rendered-geometry.js (extended); pin moves annotated in place in check-v2100.js, check-v2190.js, check-v2200.js, check-v2221.js, check-v2223.js, check-v2261.js, check-v2270.js and sim-v2270.js.
 
 The owner's brief of 21 Dec 2026 (~7:17 AM AEDT) plus the gameplay proposal he approved at 8:04 AM ("Approve — build in that order"). Build B of the restructure programme; the R1–R4 arcade build follows separately.
