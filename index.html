@@ -83,8 +83,10 @@
         /* v2.27.0: the valid-pick set follows the registry
            (the Aussie seven) — a returning guest is carried
            home only with a current-cast pick, exactly as
-           guestComplete() judges it on home.html. */
-        var avatars = { dolphin: 1, wombat: 1, turtle: 1, cockatoo: 1, koala: 1, platypus: 1, kookaburra: 1 };
+           guestComplete() judges it on home.html.
+           v2.30.0: the set follows the registry again — the
+           cast of ten (magpie, kangaroo, wallaby joined). */
+        var avatars = { dolphin: 1, wombat: 1, turtle: 1, cockatoo: 1, koala: 1, platypus: 1, kookaburra: 1, magpie: 1, kangaroo: 1, wallaby: 1 };
         if (g && g.name && avatars[g.avatarId]) go = true;
       }
     }
@@ -128,8 +130,9 @@
     <div class="ob-glow"><div class="ob-hero">
       <!-- v2.27.0: the hero strip shows the current cast —
            The owner's Aussie seven replaced the original five
-           (whose files stay in avatars/, hidden). -->
-      <img src="avatars/dolphin.png" data-i18n-alt="avatar.dolphin" alt="Finn"><img src="avatars/wombat.png" data-i18n-alt="avatar.wombat" alt="Wommy"><img src="avatars/turtle.png" data-i18n-alt="avatar.turtle" alt="Lumi"><img src="avatars/cockatoo.png" data-i18n-alt="avatar.cockatoo" alt="Koki"><img src="avatars/koala.png" data-i18n-alt="avatar.koala" alt="Koda"><img src="avatars/platypus.png" data-i18n-alt="avatar.platypus" alt="Paddy"><img src="avatars/kookaburra.png" data-i18n-alt="avatar.kookaburra" alt="Kiki">
+           (whose files stay in avatars/, hidden).
+           v2.30.0: the strip shows the cast of ten. -->
+      <img src="avatars/dolphin.png" data-i18n-alt="avatar.dolphin" alt="Finn"><img src="avatars/wombat.png" data-i18n-alt="avatar.wombat" alt="Wommy"><img src="avatars/turtle.png" data-i18n-alt="avatar.turtle" alt="Lumi"><img src="avatars/cockatoo.png" data-i18n-alt="avatar.cockatoo" alt="Koki"><img src="avatars/koala.png" data-i18n-alt="avatar.koala" alt="Koda"><img src="avatars/platypus.png" data-i18n-alt="avatar.platypus" alt="Paddy"><img src="avatars/kookaburra.png" data-i18n-alt="avatar.kookaburra" alt="Kiki"><img src="avatars/magpie.png" data-i18n-alt="avatar.magpie" alt="Maggie"><img src="avatars/kangaroo.png" data-i18n-alt="avatar.kangaroo" alt="Roo"><img src="avatars/wallaby.png" data-i18n-alt="avatar.wallaby" alt="Wally">
     </div></div>
     <h2 data-i18n="signin.welcomeH">Play together — and keep your progress</h2>
     <p class="ob-sub" data-i18n="signin.welcomeSub">Reading and reciting are free for everyone. An account simply remembers you between visits.</p>

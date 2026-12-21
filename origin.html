@@ -2068,6 +2068,9 @@ var TP_STRINGS = {
   "avatar.koala": { en: "Koda", ko: "코다" },
   "avatar.platypus": { en: "Paddy", ko: "패디" },
   "avatar.kookaburra": { en: "Kiki", ko: "키키" },
+  "avatar.magpie": { en: "Maggie", ko: "매기" },
+  "avatar.kangaroo": { en: "Roo", ko: "루" },
+  "avatar.wallaby": { en: "Wally", ko: "월리" },
   "ach.unlocked": { en: "🏅 Achievement unlocked — {label}", ko: "🏅 업적을 달성했어요 — {label}" },
   "ach.origin_first_light.name": { en: "First light!", ko: "첫 빛!" },
   "ach.origin_words_100.name": { en: "Every word counts!", ko: "모든 단어가 소중하다!" },
@@ -3996,8 +3999,10 @@ init();
   var HUB_SETTINGS = HUB + "settings.html";
   /* v2.27.0: the Aussie cast, mirroring the hub's AVATARS —
      an id outside this list (an old-cast pick) renders as the
-     Dolphin, the same render-mapping the hub applies. */
-  var AVATAR_IDS = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra"];
+     Dolphin, the same render-mapping the hub applies.
+     v2.30.0: the cast of ten (magpie, kangaroo, wallaby
+     joined), still mirroring the hub's AVATARS. */
+  var AVATAR_IDS = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "magpie", "kangaroo", "wallaby"];
   var LS_TOTAL = "tpWordsRevealed";
   var LS_GUEST = "rrgGuestProfile"; /* written by the game hub on this origin */
 
@@ -4826,7 +4831,7 @@ init();
   function tpEsc(s){
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
-  var TP_AVATAR_NAMES = { dolphin: "Finn", wombat: "Wommy", turtle: "Lumi", cockatoo: "Koki", koala: "Koda", platypus: "Paddy", kookaburra: "Kiki" };
+  var TP_AVATAR_NAMES = { dolphin: "Finn", wombat: "Wommy", turtle: "Lumi", cockatoo: "Koki", koala: "Koda", platypus: "Paddy", kookaburra: "Kiki", magpie: "Maggie", kangaroo: "Roo", wallaby: "Wally" };
   function tpAvatarName(avatarId){ return TP_STRINGS["avatar." + avatarId] ? tpT("avatar." + avatarId) : tpT("avatar.dolphin"); }
   function tpAvatarHTML(idn){
     var id = AVATAR_IDS.indexOf(idn && idn.avatarId) >= 0 ? idn.avatarId : "dolphin";

@@ -211,6 +211,13 @@ function validateDescription(raw){
 // Dolphin (Sydney), Wommy the Wombat (Tasmania), Lumi the Sea
 // Turtle (Samoa), Koki the Cockatoo (Wollongong), Koda the
 // Koala, Paddy the Platypus and Kiki the Kookaburra.
+// v2.30.0 (the owner, 22 Dec 2026 — "let's do all 10 avatars"):
+// the cast grows to TEN — Maggie the Magpie, Roo the Kangaroo
+// and Wally the Wallaby join (crops by Sir Art, gate-passed
+// under AVATAR-CROP-SPEC; Maggie's head height 0.44 is the
+// recorded margin-wins deviation), and Koki's crop is Sir
+// Art's re-cut (face +15%). Blue the Emu is NOT in the cast —
+// The owner's decision (22 Dec 2026): concept art only.
 // There are no emoji avatars: a player who hasn't chosen one
 // yet — and every new guest — starts on the default character,
 // Finn the Dolphin (DEFAULT_AVATAR_ID). A stored avatarId that
@@ -227,7 +234,10 @@ const AVATARS = [
   { id: "cockatoo", name: "Koki", src: "avatars/cockatoo.png" },
   { id: "koala", name: "Koda", src: "avatars/koala.png" },
   { id: "platypus", name: "Paddy", src: "avatars/platypus.png" },
-  { id: "kookaburra", name: "Kiki", src: "avatars/kookaburra.png" }
+  { id: "kookaburra", name: "Kiki", src: "avatars/kookaburra.png" },
+  { id: "magpie", name: "Maggie", src: "avatars/magpie.png" },
+  { id: "kangaroo", name: "Roo", src: "avatars/kangaroo.png" },
+  { id: "wallaby", name: "Wally", src: "avatars/wallaby.png" }
 ];
 function avatarById(id){
   for (let i = 0; i < AVATARS.length; i++) if (AVATARS[i].id === id) return AVATARS[i];
@@ -531,7 +541,19 @@ function createCarousel(container, options){
        never landed, taps died on the same throw). The step
        continues the tuck: a little further out, a little
        deeper, a little smaller than ±2, peeking behind it. */
-    { tx: 86, rot: 46, tz: 83, sc: 0.67 }
+    { tx: 86, rot: 46, tz: 83, sc: 0.67 },
+    /* v2.30.0: a FIFTH and SIXTH step, same lesson — with
+       ten characters the ring reaches |offset| 5, and an
+       undefined FAN[4]/FAN[5] would throw in render()
+       exactly as FAN[3] did at seven. Both steps continue
+       the tuck's shrinking deltas (tx +8/+5, rot +1/+1,
+       tz +1/+1, sc −0.05/−0.03): further out, deeper,
+       smaller, dimmer (render()'s opacity reaches 0.10 at
+       |offset| 5 — the far side of the ring is a ghost
+       behind the ±3 cards, reached by arrow, swipe or tap
+       as it comes around). */
+    { tx: 94, rot: 47, tz: 84, sc: 0.62 },
+    { tx: 99, rot: 48, tz: 85, sc: 0.59 }
   ];
   function render(){
     cards.forEach(function(card, i){
@@ -2770,6 +2792,14 @@ const RRG_STRINGS = {
   "avatar.platypus.species": { en: "Platypus", ko: "오리너구리" },
   "avatar.kookaburra": { en: "Kiki", ko: "키키" },
   "avatar.kookaburra.species": { en: "Kookaburra", ko: "쿠카부라" },
+  /* v2.30.0: the three newcomers (ko names + species are
+     drafts, same status as the seven's). */
+  "avatar.magpie":     { en: "Maggie", ko: "매기" },
+  "avatar.magpie.species": { en: "Magpie", ko: "까치" },
+  "avatar.kangaroo":   { en: "Roo", ko: "루" },
+  "avatar.kangaroo.species": { en: "Kangaroo", ko: "캥거루" },
+  "avatar.wallaby":    { en: "Wally", ko: "월리" },
+  "avatar.wallaby.species": { en: "Wallaby", ko: "왈라비" },
   "carousel.choose": { en: "Choose {name}", ko: "{name} 선택" },
   "carousel.prev":   { en: "Previous character", ko: "이전 캐릭터" },
   "carousel.next":   { en: "Next character", ko: "다음 캐릭터" },

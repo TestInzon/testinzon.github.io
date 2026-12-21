@@ -3188,8 +3188,10 @@ function botPickName(usedNames, rand){
 //__BOT_PURE_END__
 /* v2.27.0: the fallback cast follows the registry — the
    Aussie seven (only used if AVATARS somehow failed to load;
-   bots never wear the hidden old cast). */
-const BOT_AVATAR_FALLBACK = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra"];
+   bots never wear the hidden old cast).
+   v2.30.0: the fallback follows the registry again — the
+   cast of ten. */
+const BOT_AVATAR_FALLBACK = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "magpie", "kangaroo", "wallaby"];
 function botRandomAvatarId(rand){
   const rng = rand || Math.random;
   const ids = (typeof AVATARS !== "undefined" && AVATARS && AVATARS.length)

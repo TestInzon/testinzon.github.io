@@ -14,9 +14,42 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.29.6] — 2026-12-21 AEDT — ✨ The Stamp the Word icon is the owner's UPDATED seal (the taller-handle design)
+## 🔨 [2.30.0] — 2026-12-22 AEDT — ✨ The cast grows to TEN: Maggie, Roo and Wally join, and Koki gets his re-cut
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** — built 21 Dec 2026, late evening, on the owner's upload of the same night (~11:53 PM AEDT). Deployment follows separately on the usual pattern.
+**Status: 🔨 BUILT, NOT YET DEPLOYED** — built 22 Dec 2026 in the local master; deployment is a separate step, on the owner's word.
+**Files:** app-common.js, index.html, home.html, origin.html, showdown.html, stamp.html, impostor.html, avatars/magpie.png (NEW), avatars/kangaroo.png (NEW), avatars/wallaby.png (NEW), avatars/cockatoo.png (REPLACED — the Koki re-cut), CHANGELOG.md. **No database-rules change.** Tests stay local: check-v2300.js + sim-v2300.js (NEW); pin moves annotated in place in check-v2270.js, check-v2130.js, check-v2700.js, sim-v2270.js, sim-v2280.js.
+
+### ✨ The change
+
+The owner, in the Mr. Git chat, 22 Dec 2026 8:53 AM AEDT: **"let's do all 10 avatars"**. The picker cast grows from seven to ten:
+
+- **Maggie the Magpie** (`magpie`), **Roo the Kangaroo** (`kangaroo`) and **Wally the Wallaby** (`wallaby`) join the registry, appended after the existing seven so nobody's picker positions move. The crops are Sir Art's, prepared under AVATAR-CROP-SPEC and the 22 Dec CHARACTER-SHEET-QA gate, and re-gated over the full shipped set of ten in this build (parity rule — the whole set gated in the same round): magpie **L48/R49/T68, radius 117.5** (head height 0.44 is the recorded deviation — her body is wider than her head, so the margin won, per spec), kangaroo **L40/R47/T44, radius 116.7**, wallaby **L42/R45/T41, radius 117.4** (rebuilt from the owner's hero-render screenshot — the tall upright ears are the correct render). All three are 256×256 on the set's one background, #EFF0F4.
+- **Koki's crop is replaced by Sir Art's re-cut** (same id `cockatoo`): L57/R55/T23, radius 111.0, face +15%. The outgoing crop is backed up in the build folder.
+- **The gate over the shipped ten: 9/10 PASS.** The one FAIL is Koda (L10/R11, radius 124.6) — the owner's picked middle crop and his recorded ruled exception, left exactly as it is.
+- **📌 Blue the Emu is NOT in the cast.** The owner's decision, 22 Dec 2026: his sheet is concept art only. No registry entry, no asset, no string key, no consumer list carries him — check-v2300 §4 pins the absence, and sim-v2300 walks a user whose stored avatarId is "emu": he renders as Finn everywhere and his stored value is never rewritten.
+- **Strings, en + ko**, following the existing entries' shape exactly: names Maggie/Roo/Wally, species Magpie/Kangaroo/Wallaby. The Korean is Muse's draft, same status as the existing seven's: 매기 (Maggie), 루 (Roo), 월리 (Wally); 까치 (Magpie), 캥거루 (Kangaroo), 왈라비 (Wallaby). Native proofread still owed.
+- **Every consumer swept and carried to ten:** the app-common.js registry + strings, the profile-editor carousel (shared by guest and signed-in), the boot snippets' guest valid-pick maps (index.html + home.html — a guest whose saved pick is a newcomer is recognised, not bounced), the sign-in hero strip, Origin's AVATAR_IDS + TP_AVATAR_NAMES + TP_STRINGS subset, both games' BOT_AVATAR_FALLBACK lists, and Impostor's dormant fallback list (parity — the page is hidden, the pattern is not). SHELL-SPEC does not name the cast; settings.html and messages.html hold no cast list. `DEFAULT_AVATAR_ID` stays "dolphin", and any stored avatarId outside the registry still renders as Finn without the stored profile being rewritten.
+
+### 🐛 The ten-card fan (found by the gate, fixed in this same change)
+
+Ten characters push the picker carousel's ring to |offset| 5, but the FAN table — the per-offset transform steps — had only four entries, the fourth added in v2.27.0 when the cast went to seven. FAN[4]/FAN[5] would have been undefined and `render()` would have thrown on **every** picker open: the exact v2.27.0 "seven-card fan" bug class, one size up. check-v2270's generic fan pin (steps ≥ floor(n/2)+1) is what forced the issue before anything shipped. The table grows two steps continuing the established tuck's shrinking deltas (tx +8/+5, rot +1/+1, tz +1/+1, sc −0.05/−0.03); at |offset| 4–5 the ring's far side is a ghost behind the near cards by design (render opacity 0.28/0.10). The owner's eye may still tune the two deep steps visually — the correctness property (no throw, front card correct, near cards tappable) is what the suites pin.
+
+### 🧪 Verification (all local, this build)
+
+- **Avatar gate** (`check-avatar-crops.py`) over the ten as they sit in `avatars/`: **9/10 PASS** (the four touched crops pass with the numbers above; Finn, Wommy, Lumi, Paddy, Kiki pass untouched), set background consistent at #EFF0F4; Koda FAIL is the ruled exception, unchanged.
+- **check-v2300: 46/46** (NEW) — the registry holds exactly the ten ids in order; the four touched assets exist, are 256×256 on #EFF0F4, and byte-match Sir Art's source crops; the Finn fallback for unknown/old/"emu" ids is unchanged; Blue appears nowhere; every consumer carries the ten; the six new strings resolve en + ko and Origin's subset matches the master.
+- **Moved-pin suites green:** check-v2270 **94/94**, check-v2130 **110/110**, check-v2700 **78/78**.
+- **Full check battery (63 suites): every live suite green at its established count** · **check-rail-geometry 20/20** · **check-rendered-geometry GATE PASSED (en 26/26, ko 15/15, 0 page errors)**.
+- **Sim regression set — all 18 suites green:** sim-v2300 **39/39** (run twice) · sim-v2270 28/28 · sim-v2280 32/32 · sim-v2293 34/34 · sim-v2294 28/28 · sim-v2290 28/28 · sim-v2292 20/20 · sim-v2291 16/16 · sim-v2260 34/34 · sim-v2253 25/25 · sim-v2250 37/37 · sim-v2242 33/33 · sim-v2240 48/48 · sim-v2241 24/24 · sim-v2223 17/17 · sim-v2221 11/11 · sim-v2230 31/31 · sim-v2261 59/59.
+- **sim-v2300's walk, as each user saw it:** a guest saw all ten cards in cast order, picked Koki, Roo, Wally and Maggie — each saving to her guest profile and rendering on it — and after a full reload still landed on Home as Maggie (the boot maps recognise the newcomers). A signed-in user with a stored old-cast id ("lion") saw Finn fronted in the picker with her stored profile untouched, then picked Maggie, Roo, Wally and Koki, each saving to the shared store; her Fast & Victorious lobby seat card wore Koki, and a bot she added drew a newcomer (wallaby) from the ten. A user stored as "emu" rendered as Finn with his stored value intact. Under Korean, the newcomers' cards read 매기 · 까치, 루 · 캥거루, 월리 · 왈라비.
+- ⚠️ **Flake notes (proven, not assumed):** sim-v2230's first run went 29/31 and sim-v2261's 58/59 (a Close-game replay step) — both suites passed in full on re-run against the identical tree (31/31, 59/59), and neither walks code this change alters beyond a bot-avatar list. sim-v2300's own first run caught two defects **in the sim itself** (a guest-seed script that re-ran on reload and overwrote the saved pick, and an editor-open click fired before the panel rendered); both were repaired suite-side with the reasoning recorded in the file, a probe proved the Korean page sound (10 cards, Korean labels, no errors), and the suite then ran 39/39 twice.
+- **Pre-existing failures, unchanged in kind and count:** the stale frozen-tree sets fail exactly as proven in v2.29.5/v2.29.6 (check-v2510 51/5, v2511 42/1, v2512 31/6, v2513 43/1, v2519 30/1, v2818 27/5, v2819 27/2, v2820 48/1) — they read only the frozen pre-consolidation trees, never this master.
+
+---
+
+## 🚀 [2.29.6] — 2026-12-21 AEDT — ✨ The Stamp the Word icon is the owner's UPDATED seal (the taller-handle design)
+
+**Status: 🚀 DEPLOYED + VERIFIED LIVE** — deployed 22 Dec 2026, 12:20 AM AEDT, commits 708c580 (icon-stamp.png) and bdab97b (CHANGELOG.md), final Pages run #94 (success; run #93 was superseded by the second commit). Verified live: icon-stamp.png serves at 651×800; a live guest saw the new tall seal on the Stamp the Word tile and as the title card's icon.
 **Files:** assets/icons/icon-stamp.png (REPLACED — same path, new artwork), CHANGELOG.md. **No reference changes** (v2.29.5 already pointed everything at the PNG), **no database-rules change.** Tests stay local: check-v2296.js (NEW); pin moves annotated in place in check-v2295.js.
 
 ### ✨ The change
