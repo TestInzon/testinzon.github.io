@@ -61,8 +61,8 @@ Implementations of this spec:
      (avatar img 30px + name span), `aria-haspopup="dialog"`;
    - otherwise (and not on the sign-in page): `a.tb-signin` "Sign in" → sign-in page.
 
-Sidebar markup (hub `renderShell()`): `aside.sidebar#projSidebar` → `nav.sb-nav` with five `a.sb-item` in this order:
-🏠 Home · 👥 Friends · 📖 Origin · 🎮 Fast & Victorious · ⚙️ Settings
+Sidebar markup (hub `renderShell()`): `aside.sidebar#projSidebar` → `nav.sb-nav` with six `a.sb-item` in this order:
+🏠 Home · 👥 Friends · 📖 Origin · 🎮 Fast & Victorious · 🖊 Stamp the Word · ⚙️ Settings
 (the two game labels lost their "13 Pages" prefix in v2.12.0 — the owner: the apps can just be "Origin" and "Showdown")
 (each = `span.sb-icon` + `span.sb-label`). **No sidebar head/logo block**
 (v2.2.6 declutter — the bar carries the brand). **No backdrop element**
@@ -81,6 +81,15 @@ Behaviours, "Outside press closes the menu card").
 > door-badge sections), and the `showMsgBadge` preference stays
 > stored and inert. Origin's drawer mirrors all of it in the same
 > commit. The v2.4.0–v2.26.x text below is kept as history.
+
+> **v2.30.2 change to this section (the owner's ruling, 22 Dec 2026):**
+> the sidebar carries SIX items again — the 🖊 **Stamp the Word**
+> item (`stamp.html`) joins directly after Fast & Victorious.
+> Stamp shipped in v2.28.0 without ever being added to the menu;
+> The owner found it missing from the hamburger menus himself. The
+> item lights on stamp.html via rrgPageName's new "stamp" page
+> name, as 🎮 lights on showdown.html via "game". Origin's
+> drawer mirrors it in the same commit.
 
 **Messages unread badge (v2.4.0; retired v2.27.0, above):** the Messages item additionally
 carried `span.sb-badge#sbMsgBadge` — the total unread direct-message
@@ -445,14 +454,17 @@ behaviour. Those are contract too, and
 prevention the owner asked for: "how can we prevent this mistake from
 next time?"):
 
-- **Nav list (both popups):** exactly five items, in this order, with
+- **Nav list (both popups):** exactly six items, in this order, with
   these hrefs — 🏠 Home → `home.html` · 👥 Friends →
   `home.html#friends` (carrying `span.sb-badge#sbFriendBadge`) · 📖 Origin → `origin.html` ·
-  🎮 Fast & Victorious → `showdown.html` · ⚙️ Settings → `settings.html`.
+  🎮 Fast & Victorious → `showdown.html` · 🖊 Stamp the Word → `stamp.html` · ⚙️ Settings → `settings.html`.
   Each item is `span.sb-icon` + `span.sb-label`.
   (Six items until v2.27.0, when the owner's ruling of 21 Dec 2026
   removed the 💬 Messages item and renamed the game item —
-  see the sidebar section at the top of this spec.)
+  see the sidebar section at the top of this spec. Five items
+  from v2.27.0 until v2.30.2, when the owner's ruling of 22 Dec 2026
+  added the 🖊 Stamp the Word item — the game had shipped in
+  v2.28.0 without one.)
 - **Active item:** the current page's item carries `.active` AND
   `aria-current="page"` — exactly one per nav. Friends is active in
   the Home page's `#friends` state; Home is active in every other

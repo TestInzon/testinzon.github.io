@@ -2262,7 +2262,16 @@ function sdBeatArm(room){
     if (!r || r.status !== "finished" || (r.matchRound || 1) >= (r.matchRounds || 1)){ sdBeatArm(null); return; }
     const remain = Math.max(0, (r.beatEndsAt || 0) - (mpServerNow() || Date.now()));
     const line = $("sdBeatLine");
-    if (line) line.textContent = RRG.t("sd.beatLine", { s: Math.ceil(remain / 1000) });
+    if (line){
+      // v2.30.2: the beat line carries the round beside its
+      // countdown when the match has rounds — the results a
+      // player is looking at say which round they belong to
+      // (Stamp's scoreboard banner has carried st.roundOf
+      // since v2.28.0; this is the parity port).
+      const total = r.matchRounds || 1;
+      line.textContent = (total > 1 ? RRG.t("sd.roundOfMatch", { x: r.matchRound || 1, n: total }) + " · " : "") +
+        RRG.t("sd.beatLine", { s: Math.ceil(remain / 1000) });
+    }
     if (remain <= 0){
       sdBeatArm(null);
       if (mpCanManage()) mpNextRound();
@@ -4791,9 +4800,22 @@ function showResult(grade, saidText){
     // steps back; it returns on the final round's result.
     const retryB = $("retryBtn");
     if (retryB) retryB.classList.toggle("hidden", more);
+    // v2.30.2 (the owner's ruling, 22 Dec 2026: Fast & Victorious
+    // results DO announce the round): the suffix used to
+    // write to a "resultCounts" element — an id that has
+    // never existed on this page — so it silently never showed.
+    // It now appends a span to the counts row that does
+    // exist (#countsBox; a textContent append would flatten
+    // the chips' markup), on EVERY result of a multi-round
+    // solo match, the final round included. Solo only: a
+    // stale soloMatch from an earlier solo game must never
+    // annotate a room result, and a 1-round solo keeps the
+    // v2.28.0 no-trace shape.
+    if (!mpState.active && soloMatch && soloMatch.total > 1){
+      const countsBoxEl = $("countsBox");
+      if (countsBoxEl) countsBoxEl.insertAdjacentHTML("beforeend", "<span> · " + escapeHTML(RRG.t("sd.roundOfMatch", { x: soloMatch.round, n: soloMatch.total })) + "</span>");
+    }
     if (more){
-      const countsEl = $("resultCounts");
-      if (countsEl) countsEl.textContent += " · " + RRG.t("sd.roundOfMatch", { x: soloMatch.round, n: soloMatch.total });
       if (soloMatch.timer) clearTimeout(soloMatch.timer);
       soloMatch.timer = setTimeout(function(){ if (sdStage.soloPhase === "result") soloNextRound(); }, RRG.beatMs(1));
     }

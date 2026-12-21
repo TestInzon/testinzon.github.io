@@ -2708,6 +2708,12 @@ const RRG_STRINGS = {
   "nav.messages":    { en: "Messages", ko: "메시지" },
   "nav.origin":      { en: "Origin", ko: "Origin" },
   "nav.showdown":    { en: "Fast & Victorious", ko: "빠른 승리" },
+  /* v2.30.2: Stamp the Word joins the sidebar (the owner, 22 Dec
+     2026 — it was never added when the game shipped). The ko
+     keeps the game's name in Latin script, the table's own
+     precedent for this name (home.pickStamp,
+     shell.sessionTitleStamp) and for nav.origin. */
+  "nav.stamp":       { en: "Stamp the Word", ko: "Stamp the Word" },
   "nav.settings":    { en: "Settings", ko: "설정" },
   "shell.signin":    { en: "Sign in", ko: "로그인" },
   "shell.guest":     { en: "Guest", ko: "게스트" },
@@ -5233,6 +5239,13 @@ function rrgSessionClear(){ rrgSessionSet(null); }
 function rrgPageName(){
   const p = window.location.pathname || "";
   if (/showdown\.html$/.test(p)) return "game";
+  // v2.30.2: stamp.html gets its own page name so its new
+  // sidebar item lights there, exactly as "game" lights the
+  // Fast & Victorious item on showdown.html. (Before this,
+  // stamp.html fell through to "signin", which also kept
+  // the top bar's sign-in link suppressed there; the game
+  // pages now behave alike.)
+  if (/stamp\.html$/.test(p)) return "stamp";
   if (/messages\.html$/.test(p)) return "messages";
   if (/settings\.html$/.test(p)) return "settings";
   if (/home\.html$/.test(p)) return "home";
@@ -5500,6 +5513,13 @@ function renderShell(){
           // SPEC's sidebar list changed in the same commit.)
           item(READ_URL, "📖", rrgT("nav.origin"), "read") +
           item("showdown.html", "🎮", rrgT("nav.showdown"), "game") +
+          // v2.30.2 (the owner, 22 Dec 2026): the Stamp item joins
+          // the menu — "the Stamp the Word page is not in the
+          // context menu from the top left hamburger menus".
+          // It was never added when the game shipped in
+          // v2.28.0. SHELL-SPEC's sidebar list changed in the
+          // same commit; Origin's drawer mirrors it.
+          item("stamp.html", "🖊", rrgT("nav.stamp"), "stamp") +
           item("settings.html", "⚙️", rrgT("nav.settings"), "settings") +
         "</nav>" +
       "</aside>";
