@@ -14,9 +14,31 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔨 [2.29.5] — 2026-12-21 AEDT — ✨ The Stamp the Word icon is the owner's crowned rectangular seal
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED**
+**Files:** assets/icons/icon-stamp.png (NEW), assets/icons/icon-stamp.svg (REMOVED), app-common.js, home.html, CHANGELOG.md. **No database-rules change.** Tests stay local: check-v2295.js (NEW); pin moves annotated in place in check-v2100.js and check-v2280.js.
+
+### ✨ The change
+
+The Stamp tile and title card now carry **the owner's own crowned design** — the rectangular silver-blue seal from his ChatGPT iterations (try 5, 21 Dec 2026): a rectangular Chinese-seal-style stamp in silver-blue metallic with gold accents, angled to show its underside, the glowing gold base carrying an open-Bible outline. The owner crowned it on the voice call, 21 Dec 2026 ~11:12 PM AEDT ("The latest one which I think is the rectangular one"). It replaces the v1 hand-drawn SVG placeholder Muse drafted for the v2.28.0 launch. The asset is prepared from the owner's source render (1254×1254 RGBA, transparency already verified): trimmed to the alpha content bounding box and scaled to **800px height** — the height its siblings icon-origin.png / icon-showdown.png carry, and the dimension the tiles size by — with the alpha preserved exactly (premultiplied resize, so the glow's soft edges keep their colour). Audited per the cutout skill on white, black, checkerboard and the actual light/dark surfaces: the glowing gold base survives intact, no halo, no eaten glow. The **cover** (assets/covers/cover-stamp.svg) is untouched — a separate artwork decision, not part of this swap.
+
+### 📌 Why
+
+The owner looked for the new Stamp icon on the site tonight and could not see it — because it had never shipped. His icon iterations were **parked at his own word** on 21 Dec afternoon ("that's it for the stamp for now"), so the site kept showing the placeholder SVG; once he crowned the rectangular seal, the swap became this patch. Nothing else about Stamp changes — no game logic, no other artwork.
+
+### 🧪 Verification (all local, this build)
+
+- **check-v2295: 16/16** (NEW) — the PNG exists, decodes as 8-bit RGBA, is exactly 805×800 (800px height parity with both sibling icons), and its alpha is real and used (fully transparent and fully opaque pixels both present, >10k semi-transparent pixels — the gold glow); GAME_CARDS and the Home tile point at the PNG; the placeholder SVG file is gone and **no live reference to icon-stamp.svg remains in any site code file** (its mentions in this changelog's v2.28.0 entry are history, not references).
+- **Pin moves:** check-v2100 (GAME_CARDS icon path, the Home tile img, the §5 art-file list — the icon now takes the raster size bar) and check-v2280 (icon file existence, Home wiring, GAME_CARDS registration) — both annotated in place; the cover pins still name the SVG, unchanged.
+- **Rendered preview** (headless Chromium, the real home.html, guest): the Stamp tile and the Stamp title card captured in light and dark — the seal renders centred and undistorted at working size in both, and the before/after boxes are **identical** (tile 382×293.56, visual slot 344×96, card 420×806.28, card icon 52×52); the tile img stays height-locked at 96px, its width now following the seal's true aspect (96.59px) inside the same slot. No layout shift.
+- **Check battery + geometry gates:** see the build report for the full counts (check-v2295, the full live check set, sim spot-suites over the cards/home, check-rail-geometry, check-rendered-geometry en + ko).
+
+---
+
 ## 🔨 [2.29.4] — 2026-12-21 AEDT — The NaN pickers bug: a failed Bible-data file heals itself, and can never start an empty game
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** — built 21 Dec 2026 on the owner's approval of the same evening ("Build the data-load fix now (v2.29.4, both games)"). Deployment follows separately on the usual pattern.
+**Status: 🚀 DEPLOYED + VERIFIED LIVE** — deployed 21 Dec 2026, 11:12 PM AEDT, commit 853e2b5d4012061f2ba402b9b7fc1a67de5f53bf, Pages run #89 (success). Verified live: stamp.html and showdown.html sources contain ensureTransData; a live guest on Stamp the Word saw "Revelation 1:1–3 · 81 words" with no NaN and started a solo round; a live guest on Fast & Victorious saw the same real reference with all pickers populated.
 **Files:** stamp.html, showdown.html, app-common.js (two new strings), CHANGELOG.md. **No database-rules change.** Tests stay local: check-v2294.js (NEW), sim-v2294.js (NEW). **No earlier suite's pin needed to move** — every live check suite passes at its established count against the new tree (the known stale sets unchanged in kind and count — they read only the frozen pre-consolidation trees, never this master).
 
 ### 🐛 The bug (met live by the v2.29.2 deployment verifier; investigation: `~/workspace/agents/stamp-nan-pickers/`)

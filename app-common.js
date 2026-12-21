@@ -6402,16 +6402,18 @@ const GAME_CARDS = {
     icon: "assets/icons/icon-showdown.png",
     desc: "Recite the passage from memory — fastest and most faithful wins."
   },
-  /* v2.28.0 (the owner, 21 Dec 2026): Stamp the Word ships. Its
-     art is a hand-drawn SVG (blue/silver, the Project family)
-     — the v1 draft icon; the owner may commission a ChatGPT twin
-     later, as he did for the other two games. Cover and icon
-     are the same stamp artwork at two crops. */
+  /* v2.28.0 (the owner, 21 Dec 2026): Stamp the Word ships; its
+     cover is the hand-drawn SVG stamp (blue/silver, the
+     Project family). v2.29.5 (the owner, 21 Dec 2026): the ICON
+     is now the owner's own crowned design — the rectangular
+     silver-blue seal with the glowing gold base (his
+     ChatGPT try 5) — replacing the v1 placeholder SVG,
+     which never shipped as his pick. */
   stamp: {
     title: "Stamp the Word",
     url: "stamp.html",
     cover: "assets/covers/cover-stamp.svg",
-    icon: "assets/icons/icon-stamp.svg",
+    icon: "assets/icons/icon-stamp.png",
     desc: "The verse is there — with words missing. Stamp them in and race the clock."
   }
 };
