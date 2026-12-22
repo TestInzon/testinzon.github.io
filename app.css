@@ -59,6 +59,13 @@ html{ scrollbar-gutter: stable; }
      panel, per theme so the dark accent glows in its own
      step too. */
   --live-glow:rgba(0,100,209,.16); --live-glow-soft:rgba(0,100,209,.13);
+  /* v2.33.0: the arcade lobby buttons' cabinet colours — a
+     saturated face and a darker "cabinet edge" step per colour,
+     per theme, so the press-down depth is a theme token like
+     everything else (no hard-coded colour in the button rules). */
+  --arcade-blue:#0064D1; --arcade-blue-edge:#004A9E; --on-arcade-blue:#FFFFFF;
+  --arcade-green:#12805C; --arcade-green-edge:#0A4A34; --on-arcade-green:#FFFFFF;
+  --arcade-red:#D92D20; --arcade-red-edge:#8F1D13; --on-arcade-red:#FFFFFF;
   color-scheme:light;
   --green-tint:#E8F7EE; --green-border:#A9DFC0;
   --gold:#0064D1; --gold-light:#4C9AFF; --parchment:#FFFFFF; --parchment-dark:#EAF1F8;
@@ -125,6 +132,12 @@ html{ scrollbar-gutter: stable; }
   --red:#F97066; --orange:#F79009; --green:#4CC38A;
   --on-accent:#0D141B; --orange-text:#F79009; --burst:rgba(76,195,138,.5);
   --live-glow:rgba(76,154,255,.30); --live-glow-soft:rgba(76,154,255,.20);
+  /* v2.33.0: dark steps of the arcade cabinet colours (the red
+     face follows button.danger's dark step — white text needs
+     the deepened red here too). */
+  --arcade-blue:#4C9AFF; --arcade-blue-edge:#2B6CB8; --on-arcade-blue:#0D141B;
+  --arcade-green:#4CC38A; --arcade-green-edge:#2A7D58; --on-arcade-green:#0D141B;
+  --arcade-red:#D92D20; --arcade-red-edge:#8F1D13; --on-arcade-red:#FFFFFF;
   color-scheme:dark;
   --green-tint:#122E24; --green-border:#1F4D3A;
   --gold:#4C9AFF; --gold-light:#8FC1FF; --parchment:#131D27; --parchment-dark:#1B2A3A;
@@ -223,12 +236,22 @@ h1 .gold{ color:var(--accent); }
    each sit in their own labelled block: From takes the pale
    blue-grey inset with the Muse-blue heading, To takes the
    palette's soft green "finish" tint with a green heading, and a
-   directional arrow sits between them (pointing down once the
-   blocks stack on narrow screens). Both blocks are always in the
-   layout — nothing appears, disappears or resizes as the picker is
-   used, so there is no layout shift (no-snapping rule). */
+   directional arrow sits between them. Both blocks are always in
+   the layout — nothing appears, disappears or resizes as the
+   picker is used, so there is no layout shift (no-snapping rule).
+   v2.33.0 (the owner, 22 Dec 2026, with a screenshot of the stacked
+   cards): the panes are DUAL — left → right — at EVERY width,
+   because reading a range start-to-end feels natural that way.
+   The old ≤640px full-stack is gone; on phone widths the two
+   panes stay side by side and each pane stacks its own chapter
+   and verse selects inside itself. The chapter options carry
+   The owner's "Rev" abbreviation (sd.chapterOpt), which is what makes
+   the slim panes fit — measured rendered at 390px and 360px in
+   sim-v2330 (no truncated labels, no page overflow). */
 .range-picker{ display:flex; align-items:stretch; gap:10px; margin-top:14px; }
 .range-block{ flex:1 1 0; min-width:0; border:1px solid var(--border-strong); border-radius:var(--radius-4); padding:var(--space-3) 14px 14px; }
+.range-block .field{ flex:1 1 0; min-width:0; }
+.range-block select{ width:100%; }
 .range-from{ background:var(--inset); border-color:var(--accent-border); }
 .range-to{ background:var(--green-tint); border-color:var(--green-border); }
 .range-title{ font-size:.8rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin-bottom:10px; }
@@ -237,8 +260,11 @@ h1 .gold{ color:var(--accent); }
 .range-arrow{ flex:0 0 auto; display:flex; align-items:center; justify-content:center;
   font-size:1.35rem; font-weight:700; color:var(--ink-light); }
 @media (max-width:640px){
-  .range-picker{ flex-direction:column; }
-  .range-arrow{ transform:rotate(90deg); line-height:1; }
+  .range-picker{ gap:8px; }
+  .range-block{ padding:10px 10px 12px; }
+  .range-block .row{ flex-direction:column; align-items:stretch; gap:8px; }
+  .range-title{ font-size:.68rem; letter-spacing:.03em; }
+  .range-arrow{ font-size:1.05rem; }
 }
 select, textarea, input[type="text"], input[type="email"]{ font-family:inherit; font-size:1rem; color:var(--ink); background:var(--field-bg);
   border:1px solid var(--border-strong); border-radius:var(--radius-3); padding:9px var(--space-3); }
@@ -357,6 +383,13 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .pdot.big{ width:14px; height:14px; }
 .desc-line{ display:block; font-size:.86rem; color:var(--ink-light); white-space:nowrap;
   overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+/* v2.33.0 (the owner, 22 Dec 2026): the bot badge inside a bot's
+   OPENED profile card ("🟢 Easy Bot" — the Add-a-bot colour
+   language). Only the game pages' profile caller ever supplies
+   it, and only for a bot; the lobby list shows no bot label. */
+.bot-badge{ display:inline-block; margin-top:3px; padding:2px 10px; font-size:.8rem; font-weight:700;
+  line-height:1.4; color:var(--ink); background:var(--accent-tint);
+  border:1px solid var(--accent-border); border-radius:var(--radius-pill); }
 .player-line{ display:flex; align-items:center; gap:var(--space-2); flex-wrap:wrap; }
 
 /* ── Sign-in / profile flow (index.html) — the v1.2.0 onboarding design,
@@ -1924,3 +1957,71 @@ body.game-page .seat-pill.pill-done{ background:var(--inset-2); border-color:var
    the transform plays (the rail-geometry gate's crown pin:
    the layout box never moves). */
 body.game-page #mpPlayerList li.seat-card.row-crown .player-line{ display:flex; animation:sdSettle .45s ease-out; }
+
+/* ── v2.33.0 — the calm-setup + lobby-polish release (the owner,
+   22 Dec 2026): (1) the Choose stage asks ONE question at a
+   time; (2) the lobby's passage scope is editable; (6) the
+   lobby action buttons go full arcade. All inside the game
+   stages, per the arcade-leads rule. ── */
+
+/* (1) Mode-first Choose staging. The stage engine puts the
+   mode panel and both setup panels on the Choose stage
+   together; which of them SHOWS is the step, carried on
+   #stageRoot as data-choosestep and switched by CSS alone —
+   panels never move in the DOM when the step changes, so
+   nothing can snap. The incoming panel rises in on the house
+   curve (transform/opacity only); reduced motion cuts it. */
+#stageRoot[data-stage="choose"][data-choosestep="mode"] #setupPanel,
+#stageRoot[data-stage="choose"][data-choosestep="mode"] #multiplayerPanel,
+#stageRoot[data-stage="choose"][data-choosestep="solo"] #modePanel,
+#stageRoot[data-stage="choose"][data-choosestep="solo"] #multiplayerPanel,
+#stageRoot[data-stage="choose"][data-choosestep="multi"] #modePanel{ display:none; }
+#stageRoot[data-stage="choose"][data-choosestep="multi"] #setupPanel .solo-only{ display:none; }
+body.game-page .choose-enter{ animation:chooseRise .3s cubic-bezier(0.22,0.61,0.21,1) both; }
+@keyframes chooseRise{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce){
+  body.game-page .choose-enter{ animation:none; }
+}
+body.game-page .mode-choices{ display:flex; gap:12px; margin-top:6px; }
+body.game-page .mode-choice{ flex:1 1 0; min-height:76px; padding:18px 12px;
+  font-size:1.06rem; font-weight:700; line-height:1.35; border-radius:var(--radius-4);
+  background:var(--inset); border:1px solid var(--border-strong); color:var(--ink); }
+body.game-page .mode-choice:hover{ background:var(--accent-tint); border-color:var(--accent); color:var(--ink); }
+@media (max-width:640px){
+  body.game-page .mode-choices{ flex-direction:column; }
+  body.game-page .mode-choice{ min-height:64px; }
+}
+body.game-page .change-step{ margin-bottom:10px; padding:5px 14px; font-size:.86rem; }
+
+/* (6) ARCADE LOBBY BUTTONS (the owner: "go ham and cheese on the
+   colours font and arcade button sizes"): chunky cabinet
+   buttons — Press Start 2P type, saturated theme-token faces,
+   a darker cabinet edge under each, and a real press: the
+   button travels down onto its edge when hit. Sizes are tap
+   targets first (min-height 56px). The hierarchy survives the
+   ham: Start is the hero (the deepest edge, the only glow),
+   Ready is the strong green secondary whose READY state sits
+   visibly HELD DOWN (travelled, edge nearly eaten, face
+   darkened to its edge step), and Leave is the chunky red
+   exit. Labels are untouched — styling only. */
+body.game-page .btn-row.arc-row{ gap:12px; }
+body.game-page .arc-btn{ font-family:var(--font-pixel); font-size:.78rem; font-weight:400;
+  line-height:1.55; letter-spacing:.01em; min-height:56px; padding:14px 20px;
+  border-radius:14px; border:2px solid transparent;
+  flex:1 1 180px; transition:transform .06s ease, box-shadow .06s ease, background .15s; }
+body.game-page .arc-btn:active{ transform:translateY(4px); }
+body.game-page .arc-start{ background:var(--arcade-blue); border-color:var(--arcade-blue-edge);
+  color:var(--on-arcade-blue); box-shadow:0 6px 0 var(--arcade-blue-edge), 0 10px 22px var(--live-glow); }
+body.game-page .arc-start:hover{ background:var(--arcade-blue); border-color:var(--arcade-blue-edge); color:var(--on-arcade-blue); }
+body.game-page .arc-start:active{ box-shadow:0 2px 0 var(--arcade-blue-edge), 0 4px 10px var(--live-glow); }
+body.game-page .arc-ready{ background:var(--arcade-green); border-color:var(--arcade-green-edge);
+  color:var(--on-arcade-green); box-shadow:0 5px 0 var(--arcade-green-edge); }
+body.game-page .arc-ready:hover{ background:var(--arcade-green); border-color:var(--arcade-green-edge); color:var(--on-arcade-green); }
+body.game-page .arc-ready:active{ box-shadow:0 1px 0 var(--arcade-green-edge); }
+body.game-page .arc-ready.is-ready{ transform:translateY(4px); background:var(--arcade-green-edge);
+  box-shadow:0 1px 0 var(--arcade-green-edge), inset 0 2px 6px rgba(0,0,0,.28); }
+body.game-page .arc-leave{ background:var(--arcade-red); border-color:var(--arcade-red-edge);
+  color:var(--on-arcade-red); box-shadow:0 5px 0 var(--arcade-red-edge); }
+body.game-page .arc-leave:hover{ background:var(--arcade-red); border-color:var(--arcade-red-edge); color:var(--on-arcade-red); }
+body.game-page .arc-leave:active{ box-shadow:0 1px 0 var(--arcade-red-edge); }
+body.game-page .arc-btn:disabled{ opacity:.45; box-shadow:none; transform:none; }

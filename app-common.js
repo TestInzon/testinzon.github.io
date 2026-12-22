@@ -394,6 +394,12 @@ function profilePreviewHTML(identity, opts){
   // status, so the card shows no presence information.
   let html = '<div class="preview-card">' + avatarPresenceHTML(identity, opts.online === null ? null : opts.online !== false) +
     '<div class="preview-main"><b>' + escapeHTML(identity.name || rrgT("common.yourName")) + "</b>" +
+    // v2.33.0 (the owner, 22 Dec 2026): a caller-supplied badge line —
+    // the game pages pass it for a BOT's profile only ("🟢 Easy
+    // Bot"), so a bot introduces itself honestly when its
+    // profile is opened, while the lobby list keeps no bot
+    // label (the standing rule). Human callers never pass it.
+    (identity.badge ? '<span class="bot-badge">' + escapeHTML(identity.badge) + "</span>" : "") +
     '<span class="desc-line">' + escapeHTML(identity.description || rrgT("common.noDesc")) + "</span>";
   if (opts.trackers){
     const line = trackersText(opts.trackers, identity);
@@ -3275,7 +3281,11 @@ const RRG_STRINGS = {
   "sd.exitAria":       { en: "Exit round", ko: "라운드 나가기" },
   "sd.tagline":        { en: "Pick your verses — they can span chapters now — hide the text, and recite from memory, by typing or by speaking.", ko: "구절을 고르세요 — 이제 여러 장에 걸쳐 고를 수 있어요 — 본문을 숨기고, 타이핑이나 말하기로 기억해서 암송하세요." },
   "sd.backHome":       { en: "← Home", ko: "← 홈" },
-  "sd.setupH":         { en: "1 · Choose your verses", ko: "1 · 구절 고르기" },
+  "sd.setupH":         { en: "2 · Choose your verses", ko: "2 · 구절 고르기" },
+  "sd.modeH":          { en: "1 · How do you want to play?", ko: "1 · 어떻게 플레이할까요?" },
+  "sd.modeSolo":       { en: "🧍 Single player", ko: "🧍 혼자 플레이" },
+  "sd.modeMulti":      { en: "👥 Multiplayer", ko: "👥 멀티플레이어" },
+  "sd.changeStep":     { en: "← Change", ko: "← 변경" },
   "sd.version":        { en: "Version", ko: "역본" },
   "sd.fromTitle":      { en: "📖 From — start of passage", ko: "📖 시작 — 본문의 처음" },
   "sd.fromChapter":    { en: "From chapter", ko: "시작 장" },
@@ -3329,7 +3339,7 @@ const RRG_STRINGS = {
   "sd.hidePost":       { en: " of the words", ko: "의 단어" },
   "sd.hideNote":       { en: "The scaffold level for the round — lower it while a passage is being learned. 100% hides everything, as usual. In a room, the host or a co-host sets this for everyone.", ko: "이 라운드의 도움 수준 — 본문을 익히는 동안 낮춰 보세요. 100%는 평소처럼 전부 숨겨요. 방에서는 호스트나 공동 호스트가 모두를 위해 정해요." },
   "sd.hideBtn":        { en: "🙈 Hide the text — start the test", ko: "🙈 본문 숨기기 — 테스트 시작" },
-  "sd.testH":          { en: "2 · Recite from memory", ko: "2 · 기억해서 암송하기" },
+  "sd.testH":          { en: "3 · Recite from memory", ko: "3 · 기억해서 암송하기" },
   "sd.targetTime":     { en: "⏱ Target time {t}", ko: "⏱ 목표 시간 {t}" },
   "sd.targetTimeDash": { en: "⏱ Target time –", ko: "⏱ 목표 시간 –" },
   "sd.typePh":         { en: "Type the passage from memory, word for word…", ko: "기억한 본문을 한 단어씩 입력하세요…" },
@@ -3491,7 +3501,15 @@ const RRG_STRINGS = {
   "sd.muted":          { en: "🔇 Muted", ko: "🔇 음소거" },
   "sd.offInSettings":  { en: "Off in Settings", ko: "설정에서 꺼짐" },
   "sd.chooseMusic":    { en: "🎵 Choose music in Settings", ko: "🎵 설정에서 음악 고르기" },
-  "sd.chapterOpt":     { en: "Revelation {n}", ko: "Revelation {n}" },
+  "sd.chapterOpt":     { en: "Rev {n}", ko: "Rev {n}" },
+  "sd.changePassage":  { en: "✏️ Change passage", ko: "✏️ 본문 변경" },
+  "sd.setPassage":     { en: "Set passage", ko: "본문 설정" },
+  "sd.scopeNote":      { en: "Takes effect from the next round started.", ko: "다음에 시작하는 라운드부터 적용됩니다." },
+  "sd.passageChanged": { en: "📖 {name} changed the passage to {label}.", ko: "📖 {name} 님이 본문을 {label} 로 바꿨습니다." },
+  "sd.passageChangeFailed": { en: "Couldn't save the new passage — please try again.", ko: "새 본문을 저장하지 못했습니다 — 다시 시도해 주세요." },
+  "sd.botBadge.easy":   { en: "🟢 Easy Bot", ko: "🟢 쉬운 봇" },
+  "sd.botBadge.medium": { en: "🟡 Medium Bot", ko: "🟡 보통 봇" },
+  "sd.botBadge.hard":   { en: "🔴 Hard Bot", ko: "🔴 어려운 봇" },
   "sd.verseOpt":       { en: "Verse {n}", ko: "Verse {n}" },
   "sd.metaWords":      { en: "{label} · {n} words", ko: "{label} · {n}단어" },
   /* ── v2.29.4: the Bible-data recovery (the NaN pickers bug) ── */
@@ -6355,7 +6373,7 @@ function rrgFpHTML(fuid){
       '<button type="button" class="small fp-back" data-fp-invite-back="1">' + RRG.t("common.back") + '</button>'
     : '<button type="button" class="tc-play fp-invite" data-fp-invite="' + fuid + '">' + RRG.t("home.inviteToGame") + '</button>';
   return profilePreviewHTML(
-    { name: info.name || (fb && fb.name) || RRG.t("shell.player"), avatarId: info.avatarId || (fb && fb.avatarId) || "", description: info.description || ((RRG.friendReqInfo || {})[fuid] || {}).description || (fb && fb.description) || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
+    { name: info.name || (fb && fb.name) || RRG.t("shell.player"), avatarId: info.avatarId || (fb && fb.avatarId) || "", description: info.description || ((RRG.friendReqInfo || {})[fuid] || {}).description || (fb && fb.description) || "", badge: (fb && fb.badge) || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
     { trackers: info.trackers, online: online }
   ) + achHTML + actions;
 }

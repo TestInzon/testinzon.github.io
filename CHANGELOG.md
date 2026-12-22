@@ -14,9 +14,58 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔨 [2.33.0] — 2026-12-22 AEDT — 🕹️ The calm setup + the arcade lobby: one question at a time, a dual-pane picker, lobby re-scoping, the menu dismissal fixed, bot badges, cabinet buttons
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** — built 22 Dec 2026 in the local master; deployment is a separate step on the owner's word, as always. Every item below is the owner's own call, made 22 Dec 2026 in the Mr. Git chat.
+**Files:** fast-victorious.html, stamp.html, app-common.js, app.css, CHANGELOG.md. **No data-model change, no database-rules change** — the one new write is `rooms/<code>/passage` (and `passageRange` in a random-draw room), a field the room already carries, written by the same managers the rules already trust. Tests stay local: check-v2330.js + sim-v2330.js (NEW); pin moves annotated in place in check-v2290.js and check-v2260.js; driver repairs annotated in sim-v2290.js, sim-v2291.js, sim-v2294.js, sim-v2302.js and sim-v2310.js.
+
+### ✨ 1 · Choose asks ONE question at a time (the owner's design)
+
+- The Choose stage of both games opens on the mode choice alone — two large options, **🧍 Single player** and **👥 Multiplayer** — with no verse pickers, no forms and no other controls competing. Picking one swaps which setup shows: solo → its verse range, rounds and Start; multiplayer → Create / Join. A small **← Change** at the top of the setup returns to the question. Nothing about the underlying create / join / solo logic changed — this is staging of the same controls.
+- The showing is done by CSS on the stage root (`data-choosestep`), so no panel ever moves and nothing can snap; the incoming panel rises in on the house motion curve (transform/opacity, cut entirely under reduced motion). The step is remembered for the page's life only — a fresh load asks again; leaving a room returns to the step you were on.
+- The step headings renumber honestly to the staging: **1 · How do you want to play?** → **2 · Choose your verses** → **3 · Recite from memory** (the study peek's heading stays unnumbered — the lobby is a waiting room, not a step). check-v2290 §5's pins moved with the renumber, annotated there.
+
+### ✨ 2 · The verse picker stands side by side — and says "Rev" (the owner, with a screenshot of the stacked cards)
+
+- The From/To range picker is now two panes LEFT → RIGHT at **every** width: truly side by side on desktop, and on phones the panes stay side by side (measured 152px each at 390px) with each pane stacking its own chapter and verse selects inside itself. The old phone layout — one card stacked on the other, the arrow rotated — is gone.
+- In the picker's select options, "Revelation" is abbreviated **"Rev"** ("Rev 1") — the owner's ruling to save width. It applies to the picker selects ONLY: passage headings, labels and the lobby's passage line keep the full "Revelation".
+- The picker is one shared shape, and the lobby editor (item 3) is built from the same dual-pane form.
+
+### ✨ 3 · Hosts and co-hosts can re-scope the passage in the lobby (the owner)
+
+- A new **✏️ Change passage** control in both games' lobbies, shown to the host and co-hosts only — everyone else sees the current scope as a fact on the passage line, never a control. The editor is the dual-pane picker over its own select set, seeded from the room's current scope (the room's translation; the version is not the lobby's to change).
+- Applying writes the room's passage and **announces it in the lobby chat** — "📖 {name} changed the passage to Revelation 1:1–5." — on the mode-switch pattern. The new scope takes effect from the **next round started**, never mid-round, and persists across the rounds of a match. In a random-draw Fast & Victorious room the draw pool moves with the scope. In Stamp, the next round's verse sequence is built from the new range, in order, as always.
+
+### 🐛 4 · The player menu closes on tap-away now — and two Stamp defects found beside it (the owner's phone report)
+
+- **Root cause:** the outside-tap dismissal guarded on a property the menu's state object never had (`openFor`; the state carries `playerId`) — the dismissal was dead code in BOTH games, so the menu only ever closed by picking an action or pressing Esc. It reads the real field now; a tap anywhere outside the menu and the rows closes it, a tap on another row retargets it, Esc still closes it. Pinned in check-v2330 §4 and walked with real taps in sim-v2330.
+- **The parity sweep** of the sibling menus — the friend ⋯ menu (and its game chooser), the profile panel, the friend-profile modal, the title card, the sidebar drawer — found every one of them dismissing correctly; their working guards are pinned in check-v2330 §4 so the family can't drift apart again, and sim-v2330 taps each one closed.
+- **🐛 Found on the way (Stamp, pre-existing):** Stamp's seat rows carried `data-pid` but not the `data-player-row` its own menu handler looks for — since the v2.29.0 seat-card rewrite, **tapping a player row in Stamp could never open the player menu at all** (no View Profile, no co-host tools). The rows carry both attributes now, F&V-shaped. Also **Stamp's leave-room reset never un-hid the multiplayer panel** its room-attach hides (Fast & Victorious's twin line, missing since the chassis port) — after leaving a room, Stamp's multiplayer panel could never reappear under the new Choose staging; the line is restored. Both repairs are pinned in check-v2330 §3/§4 and walked in sim-v2330 (the Stamp menu now opens, dismisses, and its scope edit plays).
+
+### ✨ 5 · A bot's profile says what it is (the owner)
+
+- "View Profile" on a bot now shows a difficulty badge inside the opened profile, in the Add-a-bot colour language: **🟢 Easy Bot** / **🟡 Medium Bot** / **🔴 Hard Bot**. Scope discipline held exactly as ruled: the badge renders inside the profile card only — **the lobby list keeps NO visible bot label** (the standing rule, pinned as an absence in check-v2330 §5 and sim-v2330), and human profiles are unchanged (no other caller supplies a badge).
+
+### ✨ 6 · Arcade lobby buttons (the owner: "go ham and cheese on the colours font and arcade button sizes")
+
+- **Mark me ready**, **Start match** and **Leave room** are now chunky arcade-cabinet buttons in both games: Press Start 2P pixel type, saturated colours, a hard press-down edge (6px on the hero), 90px rendered height in the desktop lobby — and the solo Start buttons (and Fast & Victorious's Hide the text) wear the same hero dress. Labels are word-for-word unchanged.
+- The hierarchy survives the volume: **Start match** is THE hero (the deepest edge plus the live-glow halo), **Ready** is the strong green secondary and sits **visibly held down** — pressed 4px in, face darkened to its edge colour — for as long as you are ready, and **Leave room** is prominent in exit red.
+- Theme discipline kept: every cabinet colour is a theme token with a dark step (the hero face steps from Muse blue #0064D1 to the dark accent #4C9AFF, exactly as the ordinary primary does), so nothing hard-coded breaks the dark theme — verified rendered in both themes in sim-v2330.
+
+### Tests
+
+- **check-v2330.js — 68/68:** the staging markup/CSS/wiring and heading strings, the Rev abbreviation with full-name labels preserved, the picker CSS (panes never stack; selects stack inside a pane), the scope editor's gates and announcement in both games plus the two Stamp parity repairs, the dismissal guard (and the dead property's absence) plus the sibling pins, the badge strings/plumbing and its lobby-list absence, the arcade classes/tokens/hierarchy.
+- **sim-v2330.js — 46/46 steps:** a guest walks the mode staging on a 390px phone (mode → solo → back → multi → back → solo start); the picker is measured rendered at 1280px and 390px in both games (panes side by side at both widths, "Rev 1" options, no overflow); a co-host re-scopes an F&V lobby (announcement in chat, a plain player sees the fact not the control, the started round plays Revelation 1:1–5); real outside taps close the player menu in both games and each swept sibling; an Easy bot's profile shows 🟢 Easy Bot while its lobby row and a human's profile show none; the arcade buttons measure in light and dark, and Ready's held-down state is rendered, not just classed.
+- **Full check battery green** (the eight frozen pre-consolidation archives fail at exactly their established counts, unchanged); check-rail-geometry 20/20; check-rendered-geometry gate passed (en 26 comparisons, ko 15, zero failing rows).
+- **Pin moves, annotated in place:** check-v2290 (§5 heading numbers; §1 R1 primaries — the staging makes the solo step's Play its own primary now, and Start/Hide keep the fill under their longer class strings; the keyframes slice bounded at this release's section) and check-v2260 (the reduced-motion pin now reads the block that owns the live-pulse rule — this release added a later reduced-motion block of its own; the Ready tag pin carries its arcade classes, text unchanged).
+- **Driver repairs, annotated in place (assertions untouched):** sim-v2290, sim-v2291, sim-v2294, sim-v2302 and sim-v2310 walks that press the solo Start (or the 🎲 segment) now pick Single player first, the mode question being asked first by design. sim-v2310's bare-redirect step also re-enters once on the sign-in gate's documented first-entry guest bounce — a race proven present on the pre-v2.33.0 tree (1 of 3 probe runs bounced there), not a regression.
+- **Known-flaky, unchanged:** sim-v2230 aborted at a different timing wait on each of three runs across both trees (its own log names the file:// localStorage session-record flake), and sim-v2241 hit its documented bimodal presence limitation (the owner's standing KEEP decision, 21 Dec 2026). Every other regression sim is green, including sim-v2280 (Stamp + rounds), sim-v2320 (the declutter), sim-v2261 and sim-v2270.
+
+---
+
 ## 🔨 [2.32.0] — 2026-12-22 AEDT — 🧹 Home slimmed: Friends and Profile & stats get pages of their own
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** — built 22 Dec 2026 in the local master only. The owner's calls, all in the Mr. Git chat that afternoon: **"Start now"** on the declutter research's P1 (2:40 PM, right after the sketch), extended minutes later (2:42 PM) — *"Maybe move my profile and stats as well to a page of its own"* — then the Home tagline's removal (2:46 PM), the "Playing as" line's removal (2:54 PM, with a screenshot) and the guest-variant ruling (2:56 PM).
+**Status: 🚀 DEPLOYED + VERIFIED LIVE** — deployed 22 Dec 2026 ~3:25 PM AEDT via browser upload (commit `be5a5af`, Pages run #106 success); live checks passed: CHANGELOG carries 2.32.0; guest Home shows the shelves with no Friends panel and no tagline; profile.html loads with its sections; the hamburger Friends item links to friends.html; friends.html loads and is sign-in-gated as designed (the signed-in surface was proven end-to-end in sim-v2320). The status-line flip is local and rides with the next deployment.
 **Files:** friends.html (NEW), profile.html (NEW), home.html, app-common.js, origin.html, fast-victorious.html, stamp.html, SHELL-SPEC.md, CHANGELOG.md. **No data-model change, no database-rules change** — every node is read and written exactly as before. Tests stay local: check-v2320.js + sim-v2320.js (NEW); pin moves annotated in place across the battery (below).
 
 ### ✨ Friends is its own page — `friends.html` (declutter P1)

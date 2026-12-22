@@ -110,7 +110,7 @@ try {
     document.documentElement.classList.add("sd-restoring");
 } catch (e) {}
 </script>
-<div id="stageRoot" data-stage="choose" data-layout="single" data-rail="open">
+<div id="stageRoot" data-stage="choose" data-choosestep="mode" data-layout="single" data-rail="open">
   <div id="stageMain"><!-- v2.26.0: the match-in-progress dot-matrix strip — the round stage's own furniture, rendered by CSS exactly while the stage is the round stage (see app.css); its dots are built once at boot. --><div class="live-pulse" id="livePulse" aria-hidden="true"></div></div>
   <aside id="sdRail" class="sd-rail" hidden>
     <div class="sd-rail-strip">
@@ -195,8 +195,24 @@ try {
   </div>
 </div>
 
+<!-- v2.33.0 (the owner, 22 Dec 2026 — the calm-setup release,
+     parity with Fast & Victorious): the Choose stage asks
+     ONE question at a time. This panel is the whole stage
+     until the player answers it: Single player or
+     Multiplayer, nothing else competing. The step lives on
+     #stageRoot as data-choosestep and CSS alone shows/hides
+     the panels — see sdSetChooseStep and app.css. -->
+<div class="panel" id="modePanel">
+  <h2 class="px-h" data-i18n="sd.modeH">1 · How do you want to play?</h2>
+  <div class="mode-choices">
+    <button type="button" class="mode-choice" id="modeSoloBtn" data-i18n="sd.modeSolo">🧍 Single player</button>
+    <button type="button" class="mode-choice" id="modeMultiBtn" data-i18n="sd.modeMulti">👥 Multiplayer</button>
+  </div>
+</div>
+
 <div class="panel" id="setupPanel">
-  <h2 class="px-h" data-i18n="sd.setupH">1 · Choose your verses</h2>
+  <button type="button" class="change-step" id="changeStepBtn" data-i18n="sd.changeStep">← Change</button>
+  <h2 class="px-h" data-i18n="sd.setupH">2 · Choose your verses</h2>
   <div class="row">
     <div class="field"><label for="versionSel" data-i18n="sd.version">Version</label>
       <select id="versionSel">
@@ -268,8 +284,12 @@ try {
        Hide button further down the page. This button starts a solo
        round with the passage selected above, using the exact same
        flow — no room, no code, no waiting. -->
-  <div class="btn-row"><button id="soloBtn" data-i18n="sd.playSolo">▶ Play by yourself</button></div>
-  <p class="note" data-i18n="st.soloNote">No room, no code, no waiting — a solo match with the verses and settings above. Playing with friends is in the multiplayer panel below.</p>
+  <!-- v2.33.0: the solo start and its note wear .solo-only —
+       hidden in the Multiplayer step (the Stamp settings
+       above them serve both paths and stay). The solo start
+       takes the arcade hero treatment (item 6). -->
+  <div class="btn-row solo-only"><button id="soloBtn" class="primary arc-btn arc-start" data-i18n="sd.playSolo">▶ Play by yourself</button></div>
+  <p class="note solo-only" data-i18n="st.soloNote">No room, no code, no waiting — a solo match with the verses and settings above. Playing with friends is in the multiplayer panel below.</p>
 </div>
 
 <div class="panel" id="multiplayerPanel">
@@ -321,6 +341,43 @@ try {
        room's text in the room's translation (for a random-draw
        room, the pool range — the draw is not known yet). -->
   <div class="btn-row"><button id="lobbyPeekBtn" type="button" data-i18n="sd.previewPassage">👀 Preview passage</button></div>
+  <!-- v2.33.0 (the owner, 22 Dec 2026): the passage scope is a
+       lobby setting too — the host / co-hosts can change the
+       verse range mid-lobby, with the same dual-pane picker
+       as Choose (its own select set, filled from the room).
+       The change is announced in the lobby chat and takes
+       effect from the next round started (mpCompleteStart
+       and the between-rounds start both build the round
+       from room.passage), never mid-round. Everyone else
+       keeps the #roomPassage fact line above — the editor
+       wrap renders for managers in the lobby only. -->
+  <div id="lobbyScopeWrap" class="hidden">
+    <div class="btn-row"><button id="lobbyScopeBtn" type="button" data-i18n="sd.changePassage">✏️ Change passage</button></div>
+    <div id="lobbyScopeEditor" class="hidden">
+      <div class="range-picker">
+        <div class="range-block range-from">
+          <p class="range-title" data-i18n="sd.fromTitle">📖 From — start of passage</p>
+          <div class="row">
+            <div class="field"><label for="lbChapterSel" data-i18n="sd.fromChapter">From chapter</label><select id="lbChapterSel"></select></div>
+            <div class="field"><label for="lbFromSel" data-i18n="sd.fromVerse">From verse</label><select id="lbFromSel"></select></div>
+          </div>
+        </div>
+        <div class="range-arrow" aria-hidden="true">→</div>
+        <div class="range-block range-to">
+          <p class="range-title" data-i18n="sd.toTitle">🏁 To — end of passage</p>
+          <div class="row">
+            <div class="field"><label for="lbEndChapterSel" data-i18n="sd.toChapter">To chapter</label><select id="lbEndChapterSel"></select></div>
+            <div class="field"><label for="lbToSel" data-i18n="sd.toVerse">To verse</label><select id="lbToSel"></select></div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="lobbyScopeApply" type="button" class="primary" data-i18n="sd.setPassage">Set passage</button>
+        <button id="lobbyScopeCancel" type="button" data-i18n="common.cancel">Cancel</button>
+      </div>
+      <p class="note" data-i18n="sd.scopeNote">Takes effect from the next round started.</p>
+    </div>
+  </div>
   <!-- v2.28.0: the room's Stamp settings. The host and
        co-hosts get the controls (in the lobby only, like
        Fast & Victorious' room settings); everyone else gets
@@ -389,13 +446,18 @@ try {
     </div>
     <p class="note" id="chatNote"></p>
   </div>
-  <div class="btn-row">
-    <button id="mpReadyBtn" data-i18n="sd.markReady">☑️ Mark me ready</button>
-    <button id="mpStartBtn" class="primary hidden" data-i18n="sd.startMatch">▶️ Start match</button>
+  <!-- v2.33.0 (the owner, 22 Dec 2026): the three lobby actions go
+       FULL ARCADE, exactly as in Fast & Victorious — chunky
+       cabinet buttons (.arc-btn in app.css); Start the hero,
+       Ready the green secondary (held down while ready),
+       Leave the red exit. Labels word-for-word unchanged. -->
+  <div class="btn-row arc-row">
+    <button id="mpReadyBtn" class="arc-btn arc-ready" data-i18n="sd.markReady">☑️ Mark me ready</button>
+    <button id="mpStartBtn" class="primary arc-btn arc-start hidden" data-i18n="sd.startMatch">▶️ Start match</button>
     <button id="mpCancelStartBtn" class="danger hidden" data-i18n="sd.cancelStart">✖ Cancel start</button>
     <button id="mpRejoinBtn" class="hidden" data-i18n="sd.backToRound">↩ Back to the round</button>
     <button id="mpMuteBtn" class="mute-btn" aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria">🔊</button>
-    <button id="mpLeaveBtn" data-i18n="sd.leaveRoom">🚪 Leave room</button>
+    <button id="mpLeaveBtn" class="arc-btn arc-leave" data-i18n="sd.leaveRoom">🚪 Leave room</button>
   </div>
   <div id="inviteFriendsPanel" class="hidden">
     <p class="note u-flat" data-i18n-html="sd.invitePanelNote"><b>Invite friends to this room</b> — tick the friends to invite, then send. They'll see the invite on their homepage.</p>
@@ -1253,6 +1315,9 @@ async function mpCloseGame(){
 function stRenderReadyStart(room, canManage, players){
   const own = (room.players || {})[mpState.playerId] || {};
   $("mpReadyBtn").textContent = own.ready ? RRG.t("sd.readyUndo") : RRG.t("sd.markReady");
+  // v2.33.0: the arcade Ready button sits visibly HELD DOWN
+  // while you are ready (.arc-ready.is-ready in app.css).
+  $("mpReadyBtn").classList.toggle("is-ready", !!own.ready);
   $("mpStartBtn").classList.toggle("hidden", !canManage || room.status !== "lobby");
   $("mpStartBtn").disabled = !(canManage && players.length >= 1 && room.status === "lobby");
   // v2.8.0 (the owner): the start control shows the ready count.
@@ -1349,7 +1414,16 @@ function mpRenderRoom(room){
     if (p.ready) rowCls += " is-ready";
     if (p.online === false && !p.isBot) rowCls += " is-offline";
     if (pop) rowCls += " row-pop";
-    return '<li data-pid="' + escapeHTML(p.playerId) + '" class="' + rowCls + '"><span class="player-line">' +
+    // v2.33.0 parity repair (found by this build's item-4
+    // sweep): the row ALSO carries data-player-row, the
+    // attribute the menu's open handler and the outside-tap
+    // guard both look for — Fast & Victorious's rows have
+    // always carried it, but Stamp's seat-card rewrite
+    // (v2.29.0) shipped data-pid only, so in Stamp a row tap
+    // could never open the player menu at all (no View
+    // Profile, no co-host tools, nothing). data-pid stays
+    // for the session-points reader.
+    return '<li data-pid="' + escapeHTML(p.playerId) + '" data-player-row="' + escapeHTML(p.playerId) + '" class="' + rowCls + '"><span class="player-line">' +
       avatarHTML(p) +
       '<span class="seat-main"><span class="seat-name"><b>' + escapeHTML(p.name || RRG.t("shell.player")) + "</b>" +
       (p.isHost ? RRG.t("sd.hostTag") : (p.isCoHost ? RRG.t("sd.coHostTag") : "")) + "</span></span>" +
@@ -1489,6 +1563,13 @@ function mpResetLocal(message){
   // that never existed here, and would have thrown next.
   $("chatMessages").innerHTML = "";
   $("chatNote").textContent = "";
+  // v2.33.0 (parity repair): mpAttachRoom hides the
+  // multiplayer panel, and Fast & Victorious's reset has
+  // always un-hidden it on the way out — Stamp's twin line
+  // was missing, so after leaving a room the panel stayed
+  // .hidden (display:none !important) under the Choose
+  // stage's own staging. Restored to match.
+  $("multiplayerPanel").classList.remove("hidden");
   $("mpRoomCodeInput").value = "";
   $("roomCodeBig").textContent = "——————";
   $("roomPassage").textContent = "";
@@ -2246,9 +2327,17 @@ function mpMenuDispatch(action, playerId){
 function mpViewPlayerProfile(playerId){
   const target = ((mpState.room || {}).players || {})[playerId];
   if (!target) return;
+  // v2.33.0 (the owner, 22 Dec 2026): a bot's opened profile says
+  // what it is — the difficulty badge in the Add-a-bot colour
+  // language ("🟢 Easy Bot"). The badge renders inside the
+  // profile card only; the lobby list keeps no bot label
+  // (the standing rule), and a human's card never carries one.
+  const badge = target.isBot
+    ? RRG.t("sd.botBadge." + (BOT_DIFFICULTIES[target.difficulty] ? target.difficulty : "medium"))
+    : "";
   RRG.openFriendProfile(target.uid || playerId, {
     actions: false,
-    fallback: { name: target.name || "Player", avatarId: target.avatarId || "", description: target.description || "", online: null },
+    fallback: { name: target.name || "Player", avatarId: target.avatarId || "", description: target.description || "", badge: badge, online: null },
     valid: function(){ return !!(((mpState.room || {}).players || {})[playerId]); }
   });
 }
@@ -2734,7 +2823,114 @@ function stRenderLobbySettings(room, canManage){
   document.querySelectorAll("#stLobbyLenModes [data-st-len-lobby]").forEach(function(b){
     b.classList.toggle("active", parseInt(b.getAttribute("data-st-len-lobby"), 10) === s.roundLenSec);
   });
+  // v2.33.0: the passage-scope editor is a manager's control
+  // and a lobby one — when it doesn't apply, the whole wrap
+  // hides and the editor folds away with it.
+  const scopeWrap = $("lobbyScopeWrap");
+  if (scopeWrap){
+    const showScope = canManage && room.status === "lobby";
+    scopeWrap.classList.toggle("hidden", !showScope);
+    if (!showScope) $("lobbyScopeEditor").classList.add("hidden");
+  }
 }
+// ── v2.33.0: the lobby passage-scope editor (the owner, 22 Dec
+// 2026 — parity with Fast & Victorious) ──
+// The host / co-hosts can change the verse range mid-lobby.
+// The editor is the Choose picker's twin — the same dual-pane
+// shape, the same fill and clamp rules — over its own select
+// set (lb*), seeded from the ROOM's passage (the room's
+// translation; the version is not the lobby's to change).
+// Applying writes room.passage and announces the change in
+// the lobby chat like a mode switch; the write is gated to
+// the lobby status, and every round start (mpCompleteStart,
+// the between-rounds start) builds its verse sequence from
+// room.passage, so the new scope takes effect from the next
+// round started and persists across the match's rounds —
+// a round in play is never touched.
+function sdScopeFillVerses(){
+  const room = mpState.room;
+  const ver = (room && room.passage && room.passage.ver) || $("versionSel").value;
+  let startCh = parseInt($("lbChapterSel").value, 10);
+  let endCh = parseInt($("lbEndChapterSel").value, 10);
+  if (!(endCh >= startCh)){ endCh = startCh; $("lbEndChapterSel").value = String(endCh); }
+  const fromVerses = fillVerseOptions($("lbFromSel"), ver, startCh, $("lbFromSel").value);
+  fillVerseOptions($("lbToSel"), ver, endCh, $("lbToSel").value);
+  if (endCh === startCh && fromVerses.length &&
+      parseInt($("lbToSel").value, 10) < parseInt($("lbFromSel").value, 10))
+    $("lbToSel").value = $("lbFromSel").value;
+}
+function sdOpenScopeEditor(){
+  const room = mpState.room;
+  if (!room || !room.passage) return;
+  const ver = room.passage.ver || $("versionSel").value;
+  ensureTransData(ver);
+  const chSel = $("lbChapterSel"), endSel = $("lbEndChapterSel");
+  chSel.innerHTML = ""; endSel.innerHTML = "";
+  chaptersFor(ver).forEach(function(c){
+    const o = document.createElement("option");
+    o.value = c.chapter; o.textContent = RRG.t("sd.chapterOpt", { n: c.chapter });
+    chSel.appendChild(o);
+    const o2 = document.createElement("option");
+    o2.value = c.chapter; o2.textContent = RRG.t("sd.chapterOpt", { n: c.chapter });
+    endSel.appendChild(o2);
+  });
+  chSel.value = String(room.passage.chapter);
+  endSel.value = String(room.passage.endChapter || room.passage.chapter);
+  sdScopeFillVerses();
+  $("lbFromSel").value = String(room.passage.from);
+  $("lbToSel").value = String(room.passage.to);
+  $("lobbyScopeEditor").classList.remove("hidden");
+}
+function sdCloseScopeEditor(){
+  $("lobbyScopeEditor").classList.add("hidden");
+}
+async function mpSetLobbyPassage(){
+  if (!mpState.roomRef || !mpState.room || mpState.room.status !== "lobby") return;
+  if (!mpCanManage()) return;
+  const room = mpState.room;
+  const p = {
+    ver: (room.passage && room.passage.ver) || $("versionSel").value,
+    chapter: parseInt($("lbChapterSel").value, 10),
+    endChapter: parseInt($("lbEndChapterSel").value, 10),
+    from: parseInt($("lbFromSel").value, 10),
+    to: parseInt($("lbToSel").value, 10)
+  };
+  if (!p.chapter || !p.from || !p.to) return;
+  const data = { ver: p.ver, chapter: p.chapter, endChapter: p.endChapter, from: p.from, to: p.to, label: refLabel(p) };
+  const cur = room.passage || {};
+  if (cur.ver === data.ver && cur.chapter === data.chapter &&
+      (cur.endChapter || cur.chapter) === data.endChapter && cur.from === data.from && cur.to === data.to){
+    sdCloseScopeEditor();
+    return;
+  }
+  try {
+    await mpState.roomRef.update({ passage: data });
+    const me = (room.players || {})[mpState.playerId] || {};
+    chatPushEvent(RRG.t("sd.passageChanged", { name: me.name || RRG.t("shell.player"), label: data.label }));
+    sdCloseScopeEditor();
+  } catch(e){ mpSetGameStatus(RRG.t("sd.passageChangeFailed")); }
+}
+$("lobbyScopeBtn").addEventListener("click", function(){
+  if ($("lobbyScopeEditor").classList.contains("hidden")) sdOpenScopeEditor();
+  else sdCloseScopeEditor();
+});
+$("lobbyScopeCancel").addEventListener("click", sdCloseScopeEditor);
+$("lobbyScopeApply").addEventListener("click", mpSetLobbyPassage);
+$("lbChapterSel").addEventListener("change", sdScopeFillVerses);
+$("lbEndChapterSel").addEventListener("change", function(){
+  if (parseInt($("lbEndChapterSel").value, 10) < parseInt($("lbChapterSel").value, 10))
+    $("lbChapterSel").value = $("lbEndChapterSel").value;
+  sdScopeFillVerses();
+});
+$("lbFromSel").addEventListener("change", function(){
+  if ($("lbChapterSel").value === $("lbEndChapterSel").value &&
+      parseInt($("lbToSel").value, 10) < parseInt($("lbFromSel").value, 10)) $("lbToSel").value = $("lbFromSel").value;
+});
+$("lbToSel").addEventListener("change", function(){
+  if ($("lbChapterSel").value === $("lbEndChapterSel").value &&
+      parseInt($("lbToSel").value, 10) < parseInt($("lbFromSel").value, 10)) $("lbFromSel").value = $("lbToSel").value;
+});
+
 // ── Solo (the same loop, no room) ──
 let stSolo = null;
 function sdSoloStart(){
@@ -4223,7 +4419,13 @@ $("playerMenu").addEventListener("click", function(ev){
   if (btn) mpMenuDispatch(btn.getAttribute("data-menu-action"), playerMenu.playerId);
 });
 document.addEventListener("pointerdown", function(ev){
-  if (playerMenu.openFor && ev.target && ev.target.closest &&
+  // v2.33.0 (the owner's phone report, 22 Dec 2026): this guard
+  // used to read an "openFor" property the menu's state
+  // object never had (the state carries playerId) — so the
+  // outside-tap dismissal was DEAD and the menu only ever
+  // closed by picking an action or pressing Esc. It reads
+  // the real field now; the pin lives in check-v2330 §4.
+  if (playerMenu.playerId && ev.target && ev.target.closest &&
       !ev.target.closest("#playerMenu") && !ev.target.closest("[data-player-row]")) mpClosePlayerMenu();
 });
 document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") mpClosePlayerMenu(); });
@@ -4249,6 +4451,7 @@ document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") mpCl
 // opacity only; animation never gates a control or a clock;
 // prefers-reduced-motion cuts cleanly with the model unchanged.
 const sdStage = {
+  chooseStep: "mode",         // v2.33.0: the Choose stage's step — mode | solo | multi
   soloPhase: "choose",        // choose | study | recite | result
   restoring: document.documentElement.classList.contains("sd-restoring"),
   roundExited: false,         // stepped out of a live round (Lobby view)
@@ -4295,7 +4498,7 @@ function sdPlacements(stage, beat, desktop){
   const P = {};
   const put = function(id, home){ P[id] = home; };
   if (stage === "choose"){
-    put("sdHero", "main"); put("setupPanel", "main"); put("multiplayerPanel", "main");
+    put("sdHero", "main"); put("modePanel", "main"); put("setupPanel", "main"); put("multiplayerPanel", "main");
   } else if (stage === "countdown"){
     put("countdownPanel", "main");
     if (mpState.active && desktop){ put("mpPlayerList", "railPlayers"); put("chatWrap", "railChat"); }
@@ -4321,7 +4524,7 @@ function sdPlacements(stage, beat, desktop){
   }
   return P;
 }
-const SD_STAGE_IDS = ["sdHero", "setupPanel", "multiplayerPanel", "lobbyPanel",
+const SD_STAGE_IDS = ["sdHero", "modePanel", "setupPanel", "multiplayerPanel", "lobbyPanel",
   "testPanel", "resultPanel", "leaderboardPanel", "sessionBoardWrap", "countdownPanel", "waitingPanel",
   "endRoundWrap", "closeGameWrap", "mpPlayerList", "chatWrap"];
 function sdHomeEl(home){
@@ -4809,6 +5012,43 @@ $("closeGameYes").addEventListener("click", function(){ mpCloseGame(); });
 // the preview heading.
 $("choosePeekBtn").addEventListener("click", function(){ sdOpenPeek(RRG.t("sd.previewPassage")); });
 $("lobbyPeekBtn").addEventListener("click", function(){ sdOpenPeek(RRG.t("sd.previewPassage")); });
+
+// ── v2.33.0: the Choose stage's steps (the owner, 22 Dec 2026 —
+// parity with Fast & Victorious) ──
+// One question at a time: the stage opens on the mode choice
+// alone; picking Single player or Multiplayer swaps which
+// setup shows, and "← Change" in the setup panel comes back.
+// The step is carried on #stageRoot (data-choosestep) and CSS
+// does the showing — no panel moves, so nothing can snap; the
+// incoming panel just rises in (.choose-enter, transform and
+// opacity, cut entirely under reduced motion). The step is
+// remembered for the page's life only: a fresh page load asks
+// the question again, while leaving a room returns to the
+// step you were on. Nothing about create / join / solo
+// changes — this is staging of the same controls.
+function sdSetChooseStep(step){
+  if (step !== "mode" && step !== "solo" && step !== "multi") return;
+  sdStage.chooseStep = step;
+  const root = $("stageRoot");
+  if (root) root.setAttribute("data-choosestep", step);
+  const shown = step === "mode" ? $("modePanel") : $("setupPanel");
+  if (shown && !sdReducedMotion()){
+    shown.classList.remove("choose-enter");
+    void shown.offsetWidth;
+    shown.classList.add("choose-enter");
+  }
+  if (step === "multi"){
+    const mp = $("multiplayerPanel");
+    if (mp && !sdReducedMotion()){
+      mp.classList.remove("choose-enter");
+      void mp.offsetWidth;
+      mp.classList.add("choose-enter");
+    }
+  }
+}
+$("modeSoloBtn").addEventListener("click", function(){ sdSetChooseStep("solo"); });
+$("modeMultiBtn").addEventListener("click", function(){ sdSetChooseStep("multi"); });
+$("changeStepBtn").addEventListener("click", function(){ sdSetChooseStep("mode"); });
 // Stage chrome wiring (rail, sheet, pill, peek).
 $("railToggleBtn").addEventListener("click", function(){
   const root = $("stageRoot");
