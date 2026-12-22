@@ -37,7 +37,7 @@ function rrgReload(){
   // A forced reload of THIS page (account switch, active-slot
   // removal). Navigating to the current URL with rrgGo is NOT a
   // reload: when the URL carries a fragment — settings.html#account,
-  // home.html#friends, the normal places to switch from —
+  // profile.html#edit, the normal places to switch from —
   // location.replace to the identical URL is a same-document
   // navigation and the page never re-runs (v2.13.1 — the owner's live
   // report: Switch appeared to do nothing until a manual refresh).
@@ -2015,8 +2015,9 @@ function rrgNotifyIsLeader(){ rrgNotifyBeat(); return notifyLeaseHeld; }
 //     thread opened from the list, where the hash never moves).
 //     Other conversations still pop; a hidden tab always pops.
 //   Friend request — suppressed when this tab is visible AND
-//     the homepage's friends view is the one addressed
-//     (home.html#friends).
+//     the Friends page is the one addressed (friends.html;
+//     home.html#friends until v2.32.0, when Friends became a
+//     page of its own).
 //   Game invite — suppressed when this tab is visible AND the
 //     homepage's invites panel is actually in the viewport
 //     (v2.22.1: home.html publishes window.__rrgInvitesVisible
@@ -2038,8 +2039,11 @@ function rrgNotifyViewingDm(otherUid){
 function rrgNotifyViewingRequests(){
   try {
     if (typeof document === "undefined" || document.visibilityState !== "visible") return false;
-    if (!rrgNotifyPageIs(/(^|\/)home\.html$/)) return false;
-    return (window.location.hash || "") === "#friends";
+    // v2.32.0: the requests live on friends.html now — being
+    // anywhere on that page is "already looking at it" (the
+    // requests section renders at the top of the surface and is
+    // never folded; §4 of the declutter research).
+    return rrgNotifyPageIs(/(^|\/)friends\.html$/);
   } catch(e){ return false; }
 }
 function rrgNotifyViewingInvites(){
@@ -2149,7 +2153,7 @@ function rrgNotifyObserveFriendRequests(){
       kind: "fr", tag: "fr:" + uid,
       title: name,
       body: rrgT("notify.requestBody"),
-      url: "home.html#friends",
+      url: "friends.html",
       viewing: rrgNotifyViewingRequests()
     });
   });
@@ -2743,6 +2747,7 @@ const RRG_STRINGS = {
   /* ── profile panel (mini settings) ── */
   "panel.title":     { en: "Profile and mini settings", ko: "프로필과 빠른 설정" },
   "panel.edit":      { en: "✏️ Edit profile", ko: "✏️ 프로필 편집" },
+  "panel.profileStats": { en: "👤 Profile & stats", ko: "👤 프로필 및 기록" },
   "panel.trackers":  { en: "📊 Personal trackers — who can see them", ko: "📊 개인 기록 — 공개 범위" },
   "panel.verses":    { en: "📖 Verses memorised", ko: "📖 외운 구절" },
   "panel.words":     { en: "🔎 Words revealed", ko: "🔎 드러낸 단어" },
@@ -3048,7 +3053,12 @@ const RRG_STRINGS = {
   "signin.googleDidntFinish": { en: "Google sign-in didn't finish — please try again, or use an email link.", ko: "Google 로그인이 끝나지 않았어요 — 다시 시도하거나 이메일 링크를 이용해 주세요." },
   "signin.stillWaiting": { en: "Still waiting — the link doesn't seem to have been opened yet. If you did open it and saw “Verified!”, give this screen a moment. Otherwise, check your email and open the link, or send a fresh one.", ko: "아직 기다리는 중이에요 — 링크가 아직 열리지 않은 것 같아요. 열었는데 “인증 완료!”가 보였다면, 이 화면에 잠시 시간을 주세요. 아니라면 이메일을 확인해 링크를 열거나, 새 링크를 보내세요." },
   /* ── home page (home.html) ── */
-  "home.tagline":      { en: "Your profile, friends, and every part of your 13PP in one place.", ko: "내 프로필, 친구, 13PP의 모든 것을 한곳에서." },
+  // v2.32.0: "home.tagline" is REMOVED with the line itself —
+  // The owner's call, 22 Dec 2026: with Profile and Friends on pages
+  // of their own the line was no longer true, and Home doesn't
+  // need it. Dead key removed with its element (the codebase's
+  // dead-key discipline); the other pages' taglines (signin /
+  // sd / st / imp) are separate keys and stay.
   "home.logoWord":     { en: "Home", ko: "홈" },
   "home.loading":      { en: "Loading your homepage…", ko: "홈페이지를 불러오는 중…" },
   /* v2.27.0: the shelf splits (the owner, 21 Dec 2026) — Origin
@@ -3083,7 +3093,11 @@ const RRG_STRINGS = {
   "home.sendRequest":  { en: "📨 Send friend request", ko: "📨 친구 요청 보내기" },
   "home.requestsLabel": { en: "📩 Friend requests", ko: "📩 친구 요청" },
   "home.sentLabel":    { en: "📤 Sent", ko: "📤 보낸 요청" },
-  "home.noFriendsYet": { en: "No friends yet — here's your code:", ko: "아직 친구가 없어요 — 내 코드는 이거예요:" },
+  // v2.32.0: the empty state's wording shortens — the code it
+  // used to introduce now sits in the Friends page's own-code
+  // card directly above, so the line no longer points at a code
+  // that isn't under it.
+  "home.noFriendsYet": { en: "No friends yet.", ko: "아직 친구가 없어요." },
   "home.shareCode":    { en: "Share your code, or add someone after a match.", ko: "코드를 공유하거나, 경기가 끝난 뒤 상대를 추가하세요." },
   "home.guestCounters": { en: "📖 {n} verses memorised <span class=\"note\">(this session only)</span>", ko: "📖 외운 구절 {n}개 <span class=\"note\">(이번 세션만)</span>" },
   "home.noDescEdit":   { en: "No description yet — tap Edit profile to add one.", ko: "아직 소개가 없어요 — 프로필 편집을 눌러 추가하세요." },
@@ -3124,6 +3138,18 @@ const RRG_STRINGS = {
   "home.profileSaved": { en: "✅ Profile saved.", ko: "✅ 프로필을 저장했어요." },
   "home.fpAria":       { en: "Friend profile", ko: "친구 프로필" },
   "home.friendsGuestNote": { en: "🔒 Sign in to keep a friends list — guests can't save friends yet. Your name and character still show up properly in every match.", ko: "🔒 로그인하면 친구 목록을 유지할 수 있어요 — 게스트는 아직 친구를 저장할 수 없어요. 이름과 캐릭터는 모든 경기에서 제대로 표시돼요." },
+  /* ── friends + profile pages (v2.32.0) ──
+     The Friends surface and the profile/stats blocks moved off
+     Home onto pages of their own; most of their strings keep
+     their home.* keys above (the table's names are not UI), and
+     only the genuinely new furniture gets keys here. */
+  "friends.tagline":   { en: "Your friends, your requests and your friend code — all in one place.", ko: "친구, 요청, 친구 코드를 한곳에서." },
+  "friends.loading":   { en: "Loading your friends…", ko: "친구를 불러오는 중…" },
+  "friends.searchPh":  { en: "Search friends", ko: "친구 검색" },
+  "friends.noMatch":   { en: "No friends match your search.", ko: "검색과 일치하는 친구가 없어요." },
+  "profile.title":     { en: "👤 Profile & stats", ko: "👤 프로필 및 기록" },
+  "profile.tagline":   { en: "Your profile, your editor and your numbers — all in one place.", ko: "내 프로필, 편집, 기록을 한곳에서." },
+  "profile.loading":   { en: "Loading your profile…", ko: "프로필을 불러오는 중…" },
   /* ── messages page (messages.html) ── */
   "msg.title":         { en: "Messages", ko: "메시지" },
   "msg.subtitle":      { en: "Share a word of encouragement among friends?", ko: "친구들과 격려의 말을 나눠 볼까요?" },
@@ -3443,8 +3469,14 @@ const RRG_STRINGS = {
   "sd.friendNoun1":    { en: "friend", ko: "friend" },
   "sd.friendNounN":    { en: "friends", ko: "friends" },
   "sd.invitesSent":    { en: "Invites sent 🎉", ko: "초대를 보냈어요 🎉" },
-  "sd.playingAs":      { en: "Playing as {avatar} <b>{name}</b> — your stats and personal trackers are being saved.", ko: "지금 {avatar} <b>{name}</b>로 플레이 중이에요 — 기록과 개인 진도표가 저장되고 있어요." },
-  "sd.playingAsGuest": { en: "Playing as guest {avatar} <b>{name}</b> — progress on this device only.", ko: "게스트 {avatar} <b>{name}</b>로 플레이 중이에요 — 기록은 이 기기에만 남아요." },
+  // v2.32.0: the "sd.playingAs" and "sd.playingAsGuest" keys are
+  // REMOVED (the owner, 22 Dec 2026: "Dont need this area") — the
+  // "Playing as …" line at the top of the games' multiplayer
+  // panel is gone in both variants. No replacement was needed
+  // for the guest half: the sign-in page's guest choice already
+  // tells a visitor, at the moment of choosing, that guests get
+  // "no saved stats, friends or personal trackers"
+  // (signin.guestNote, under the Continue as guest button).
   "sd.inviteLine1":    { en: "🎮 Join my Fast & Victorious match!", ko: "🎮 내 빠른 승리 경기에 들어와요!" },
   "sd.inviteLine2":    { en: "Room code: {code}", ko: "방 코드: {code}" },
   "sd.inviteLine3":    { en: "Open the game, tap Join a match, and enter the code.", ko: "게임을 열고 경기 참가를 눌러 코드를 입력하세요." },
@@ -5253,6 +5285,15 @@ function rrgPageName(){
   // the top bar's sign-in link suppressed there; the game
   // pages now behave alike.)
   if (/stamp\.html$/.test(p)) return "stamp";
+  // v2.32.0: Friends and Profile are pages of their own (the owner's
+  // declutter P1 + his extension, 22 Dec 2026) — each gets its
+  // own page name so its sidebar state and top-bar treatment are
+  // first-class, exactly as "stamp" got one in v2.30.2. Before
+  // this, friends.html fell through to "signin" (which would
+  // have shown the top bar's sign-in link there) and the
+  // Friends item lit only through Home's #friends hash state.
+  if (/friends\.html$/.test(p)) return "friends";
+  if (/profile\.html$/.test(p)) return "profile";
   if (/messages\.html$/.test(p)) return "messages";
   if (/settings\.html$/.test(p)) return "settings";
   if (/home\.html$/.test(p)) return "home";
@@ -5495,8 +5536,14 @@ function renderShell(){
       // item CAN be active: it is the Home page in its #friends
       // state (its old key matched no page name, so it never lit).
       // Home is active on the Home page in every other state.
-      const friendsHere = page === "home" && window.location.hash === "#friends";
-      const active = key === "friends" ? friendsHere : (key === "home" ? (page === "home" && !friendsHere) : page === key);
+      // v2.32.0: Friends is a page now, so the rule is the plain
+      // one — the Friends item is active on friends.html, Home on
+      // home.html; the #friends hash state is retired (Home keeps
+      // a redirect shim for old bookmarks). Profile has no sidebar
+      // item (it is reached through the profile chip), so on
+      // profile.html no item is active — the same as any page the
+      // nav does not name.
+      const active = page === key;
       return '<a class="sb-item' + (active ? " active" : "") + '" href="' + href + '"' + (active ? ' aria-current="page"' : "") + ">" +
         '<span class="sb-icon">' + icon + '</span><span class="sb-label">' + label + "</span>" + badge + "</a>";
     };
@@ -5511,7 +5558,10 @@ function renderShell(){
       '<aside class="sidebar" id="projSidebar" aria-label="13 Pages Project">' +
         '<nav class="sb-nav">' +
           item("home.html", "🏠", rrgT("nav.home"), "home") +
-          item("home.html#friends", "👥", rrgT("nav.friends"), "friends") +
+          // v2.32.0: the Friends item points at the Friends page
+          // itself (it was home.html#friends until this release —
+          // a scroll position wearing a nav item's clothes).
+          item("friends.html", "👥", rrgT("nav.friends"), "friends") +
           // v2.27.0 (the owner, 21 Dec 2026): the Messages item is
           // GONE — direct messages are hidden outside lobbies
           // for now. messages.html stays in the repo, unlinked
@@ -5550,6 +5600,10 @@ function renderShell(){
       // the URL hash (home.html#friends), and following that link
       // from the Home page itself changes only the hash — re-render
       // the shell so the highlight (and aria-current) follows.
+      // v2.32.0: the Friends item is page-driven now (friends.html),
+      // so no hash drives an active state any more; the listener
+      // stays as the shell's general hash re-sync — harmless, and
+      // it keeps any future hash state honest the same way.
       window.addEventListener("hashchange", function(){ renderShell(); });
     }
     // v2.5.12: the outside-press close (rrgSidebarOutsideDown) —
@@ -5636,11 +5690,16 @@ function renderShell(){
 // Messages item itself — prerendering a dormant page would
 // boot its DM code invisibly in the background for a page
 // nothing links to (the shell skill's preload gate).
-const PRELOAD_PAGES = ["index.html", "home.html", "fast-victorious.html", "settings.html"];
+// v2.32.0: friends.html and profile.html JOIN the list — they
+// are hub pages now, reached from the sidebar and the profile
+// chip on every page, so they prerender like the rest. (Their
+// boots carry the same prerendering gate as every hub page:
+// RRG.init defers while document.prerendering.)
+const PRELOAD_PAGES = ["index.html", "home.html", "fast-victorious.html", "settings.html", "friends.html", "profile.html"];
 let rrgPreloadsInstalled = false;
 function rrgPreloadTargets(){
   const self = { signin: "index.html", home: "home.html", game: "fast-victorious.html",
-    settings: "settings.html" }[rrgPageName()] || "index.html";
+    settings: "settings.html", friends: "friends.html", profile: "profile.html" }[rrgPageName()] || "index.html";
   return PRELOAD_PAGES.filter(function(p){ return p !== self; });
 }
 function rrgPreloadAllowed(){
@@ -5769,13 +5828,20 @@ function rrgEnsureProfilePanel(){
       }
       if (t.closest("#ppEditBtn")){
         rrgCloseProfilePanel();
-        if (rrgPageName() === "home"){
+        // v2.32.0: the editor lives on profile.html now (it was
+        // Home's until this release) — on the Profile page itself
+        // the tap proxy-clicks the page's own Edit button (the
+        // v2.29.3 open-and-land wrapper); everywhere else it
+        // navigates to profile.html#edit, whose routing kit
+        // lands the same way.
+        if (rrgPageName() === "profile"){
           const btn = $("editProfileBtn");
           if (btn){ btn.click(); return; }
         }
-        rrgGo("home.html#edit");
+        rrgGo("profile.html#edit");
         return;
       }
+
       if (t.closest("#ppSignOutBtn")){
         rrgCloseProfilePanel();
         RRG.signOut().then(function(){ rrgGo("index.html"); });
@@ -5825,6 +5891,13 @@ function renderProfilePanel(){
       '<div class="pp-head-main"><b>' + escapeHTML(idn.name || (idn.guest ? rrgT("shell.guest") : rrgT("shell.player"))) + "</b>" +
       '<span class="desc-line">' + escapeHTML(idn.description || rrgT("common.noDesc")) + "</span></div></div>" +
     '<button type="button" class="pp-action" id="ppEditBtn">' + rrgT("panel.edit") + '</button>' +
+    // v2.32.0: the way through to the full Profile page — an
+    // anchor row in the panel's own grammar (the Add/switch and
+    // All settings rows below are the same shape). The panel's
+    // other contents are deliberately unchanged in this release
+    // (the declutter research's P3 slimming is a separate,
+    // unapproved move).
+    '<a class="pp-action" href="profile.html">' + rrgT("panel.profileStats") + '</a>' +
     '<div class="pp-section"><div class="pp-section-title">' + rrgT("panel.trackers") + '</div>' +
       '<label class="switch-row pp-switch"><input type="checkbox" id="ppShowVerses"' + (trackerVisibleFor(idn, "verses") ? " checked" : "") + '> ' + rrgT("panel.verses") + '</label>' +
       '<label class="switch-row pp-switch"><input type="checkbox" id="ppShowWords"' + (trackerVisibleFor(idn, "words") ? " checked" : "") + '> ' + rrgT("panel.words") + '</label>' +

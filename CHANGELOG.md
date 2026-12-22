@@ -14,9 +14,54 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔨 [2.32.0] — 2026-12-22 AEDT — 🧹 Home slimmed: Friends and Profile & stats get pages of their own
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** — built 22 Dec 2026 in the local master only. The owner's calls, all in the Mr. Git chat that afternoon: **"Start now"** on the declutter research's P1 (2:40 PM, right after the sketch), extended minutes later (2:42 PM) — *"Maybe move my profile and stats as well to a page of its own"* — then the Home tagline's removal (2:46 PM), the "Playing as" line's removal (2:54 PM, with a screenshot) and the guest-variant ruling (2:56 PM).
+**Files:** friends.html (NEW), profile.html (NEW), home.html, app-common.js, origin.html, fast-victorious.html, stamp.html, SHELL-SPEC.md, CHANGELOG.md. **No data-model change, no database-rules change** — every node is read and written exactly as before. Tests stay local: check-v2320.js + sim-v2320.js (NEW); pin moves annotated in place across the battery (below).
+
+### ✨ Friends is its own page — `friends.html` (declutter P1)
+
+- The full Friends surface that lived as a panel at the bottom of Home — the friends list with its ⋯ menu (🎮 Invite to a game, 👤 View profile, 🗑️ Remove friend), incoming and outgoing friend requests (accept / decline / cancel), add-a-friend by code, and the player's own friend code — now lives on **friends.html**, as the approved sketch showed. Same data nodes, same shared code in app-common.js; this is a relocation, not a rewrite. The surface's script was carried over verbatim but for its state object's name (`home.*` → `fr.*`).
+- **🔍 Search, new:** a search field at the top of the page filters the friends list by name as you type (the WhatsApp/Messenger shape the research recommended). Requests, the sent list and the add-by-code row are never filtered; a search with no match says so plainly ("No friends match your search."), and clearing restores the full list.
+- The own friend code sits in its own row at the top of the page (label, code, Copy) — visible even when the player has friends, where Home only showed it inside the empty state. The empty state's own code row retired with it; its line now reads "No friends yet." (the code is one glance up).
+- **Every shell Friends link points at the page now:** the hub sidebar item and Origin's drawer item (`friends.html`, not `home.html#friends`), and the notification engine follows — a friend-request pop routes to `friends.html`, and "already looking at it" suppression now tests whether the player is ON `friends.html` (it keyed on Home's `#friends` hash before). The **door badge is unchanged**: it still counts incoming friend requests + game invites.
+- **Legacy arrivals land:** a stale `home.html#friends` link or bookmark is shimmed forward to `friends.html` at Home's boot, before anything renders.
+
+### 👤 Profile & stats is its own page — `profile.html` (the owner's extension)
+
+- Everything profile-and-stats that lived on Home — the profile summary/identity block, the whole Edit profile editor, the stats/trackers panel, the match history, and the achievements (they rendered inside the profile panel, so they moved with it) — now lives on **profile.html**, lifted whole: same markup, same ids, same shared code paths. The profile block's own friend-code row (`profileCodeWrap`) moved with its block, as briefed; the Friends surface keeps its own code row too.
+- **The v2.29.3 Edit-profile landing works exactly as before, on its new page:** the whole routing kit moved with the editor (open first, land on `#profileEditor` at its 70px scroll-margin clearance, intent pending until the identity can honour it) — proven rendered at phone and desktop in sim-v2293, re-walked against the new page.
+- **Getting there:** the top-bar profile chip's panel gains a **👤 Profile & stats** row (an anchor to `profile.html`, in the panel's existing row grammar, right under Edit profile), and the panel's Edit profile routes to `profile.html#edit` from every other page. **The panel's other contents are deliberately unchanged** — the research's P3 popover slimming is a separate, unapproved move and was NOT done. The sidebar **keeps its six items**: Profile is reached via the chip, not a new sidebar item (📌 recorded choice).
+- A stale `home.html#edit` link is shimmed forward to `profile.html#edit` at Home's boot, editor open on arrival.
+- Viewing OTHER people's profiles (the shared friend-profile modal) is untouched.
+
+### 🏠 Home after both moves
+
+- Home keeps **only** the game-invites panel and the **📖 Study / 🎮 Games** shelves — the front door, and nothing else. The invites panel **stays on Home** deliberately: invites are time-sensitive and on the research's do-not-hide list.
+- **The tagline is removed** (the owner, 2:46 PM): "Your profile, friends, and every part of your 13PP in one place." is gone from home.html entirely, no replacement copy — with the moves it was no longer true, and Home doesn't need it. Its string key (`home.tagline`) left the table in the same commit, per the dead-key discipline; the `.home-tagline` CSS rule stays in app.css (the other pages' taglines still wear it).
+
+### 🧹 The "Playing as" line is removed too (the owner, 2:54 PM + 2:56 PM)
+
+- The line at the top of the games' multiplayer panel — *"Playing as [avatar] TesterB — your stats and personal trackers are being saved."* — is **removed, both variants**: the signed-in line and the guest line ("…progress on this device only") go together, element and rendering, from Fast & Victorious and Stamp the Word; both string keys (`sd.playingAs`, `sd.playingAsGuest`) left the table. The owner: *"Dont need this area"* and *"No need to tell guests their stats aren't saved I think."*
+- **No replacement line was needed:** the information already lives at the decision point — the sign-in page's guest choice has always carried `signin.guestNote` ("Guests play in full — just no saved stats, friends or personal trackers. You can sign in any time.") directly under the Continue as guest button, so it is read at the moment of choosing. Nothing was duplicated.
+- Impostor's own, differently-worded "Playing as" lines are a different line on a shelved page — untouched.
+
+### 📌 Boundaries kept
+
+No Firebase rules change; no data migration; guest behaviour on both new pages matches the other hub pages (guests see the sign-in notes, the editor works on-device); both new pages are full shell-family members (identical top bar/sidebar per SHELL-SPEC.md, which now lists them; same theme/language contracts; both joined the prerender preload list); the rendered-geometry gate covers both new pages in English and Korean.
+
+### 🧪 Tests
+
+- **check-v2320.js (NEW) — 92/92.** §1 friends.html carries the full surface + search; §2 profile.html carries editor + stats + history + achievements + the #edit kit; §3 Home contains neither panel, nor the tagline, and `home.tagline` is out of the table; §4 every shell Friends link targets friends.html and the shell knows both pages (rrgPageName, PRELOAD_PAGES); §5 the panel's new row + Edit route, hub and Origin mirror alike, panel otherwise unchanged; §6 the notification engine + the legacy shims; §7 SHELL-SPEC lists both pages; §8 the "Playing as" removal (both variants, both games, keys gone) + the decision-point guest note.
+- **sim-v2320.js (NEW) — 18/18.** Two signed-in users, isolated contexts, one shared stub backend: the request loop runs ON friends.html (send by code → arrives live → door badge counts 1 → accept there → both lists update, no reload); search filters, no-match note, clear restores; the ⋯ menu's Invite to a game from friends.html writes the invite and B joins from Home's invites panel into A's lobby; Home renders with no panels and no tagline, shelves standing; profile.html renders identity/stats/history/achievements from the backend, the editor opens and saves there (avatar change persists across reload), the panel's Profile & stats row lands on the page, and both stale hashes shim forward.
+- **The v2.29.3 landing, re-proven on its new page:** check-v2293 36/36, sim-v2293 34/34 (all six walks — on-page tap, Settings tap, direct #edit arrival, Origin tap; phone + desktop; editor top at the 70px clearance, no snap-back, zero exceptions).
+- **Pin moves, annotated in place:** check-v2120 (§3/§6 — the retired #friends scroll kit's pins replaced by the shim's; the #edit behaviour block re-pointed at profile.html; count 118 → 113), check-v2140, check-v2182, check-v2184, check-v2190, check-v2200 (suppression context is the Friends page now; the invite half keeps its own Home context), check-v2211, check-v2221, check-v2223, check-v2230, check-v2251, check-v2280, check-v2900, check-v2293; sim-v2221 + sim-v2310 (the invite helper starts from the Friends page — renamed `inviteFromFriends`), sim-v2270 (menu driven on friends.html, picker on profile.html), sim-v2300 (picker walks on profile.html), sim-v2302 (picker walk on profile.html), sim-v2241 (F's friend-row views read on friends.html).
+- **Full battery:** every live check suite green at its established count (check-v2120 at its new 113, above); **check-rail-geometry 20/20**; **check-rendered-geometry GATE PASSED** (en 26 comparisons, ko 15, 0 errors — with friends.html and profile.html measured as shell pages). The only red suites are the eight frozen-tree archives (v2510 51/5, v2511 42/1, v2512 31/6, v2513 43/1, v2519 30/1, v2818 27/5, v2819 27/2, v2820 48/1), at identical counts on the pre-change tree — pre-existing, untouched.
+- **Sims re-proven after the moves:** sim-v2221 11/11, sim-v2310 24/24, sim-v2270 28/28, sim-v2302 34/34, sim-v2300 39/39, sim-v2241 24/24, sim-v2290 28/28, sim-v2294 28/28. ⚠️ Two one-off flakes, both green on re-run with no change made: sim-v2300's guest-reload step sampled the avatar a beat early once (39/39 on re-run), and sim-v2241 aborted once on its known bimodal offline-row read (24/24 on re-run — the suite's documented environment limitation, the owner's kept-port ruling of 21 Dec stands).
+
 ## 🔨 [2.31.1] — 2026-12-22 AEDT — 🔴 Red-letter text in Origin, on the owner's YouVersion list
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** — built 22 Dec 2026 in the local master; deployment is a separate step, on the owner's word.
+**Status: 🚀 DEPLOYED + VERIFIED LIVE** — deployed 22 Dec 2026 ~11:55 AM AEDT via browser upload (commit `25207ee`, Pages run #105 success); live checks passed: CHANGELOG carries 2.31.1; on the live Origin (NIV 2011) Rv 1:8 renders red with vv1–7 black, Rv 21 is entirely black, and Rv 22:7, 22:12 and 22:13 render red. The status-line flip is local and rides with the next deployment.
 **Files:** origin.html (the `RED_LETTER` data + its ruling comment; one CSS comment refreshed). **No other site file changed** — the Bible text data files, both games and every tracker are byte-identical to v2.31.0 (hash-pinned in the new suite). **No database-rules change.** Tests stay local: check-v2311.js + sim-v2311.js (NEW).
 
 ### 🔴 The change

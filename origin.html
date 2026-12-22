@@ -1689,7 +1689,8 @@ html.sb-resyncing .sidebar { transition: none !important; }
    v2.5.9's landed values. */
 /* v2.8.23 (gate catch 2): line-height 1.25, added — the panel's
    first .pp-action (Edit profile) is an <a> here (it links to
-   home.html#edit, by design) but a <button> on the hub. The <a>
+   profile.html#edit — home.html#edit until v2.32.0 — by design)
+   but a <button> on the hub. The <a>
    inherited the panel's 1.55 line-height → a 41.56px row; the
    hub's button sits on the UA `normal` line-height → 37px, and
    the gate measured Origin's panel 4.56px taller for exactly
@@ -1863,7 +1864,11 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
 <aside class="sidebar" id="projSidebar" aria-label="13 Pages Project">
   <nav class="sb-nav">
     <a class="sb-item" href="home.html"><span class="sb-icon">🏠</span><span class="sb-label" data-i18n="nav.home">Home</span><span class="sb-badge" id="sbHomeBadge" hidden>0</span></a>
-    <a class="sb-item" href="home.html#friends"><span class="sb-icon">👥</span><span class="sb-label" data-i18n="nav.friends">Friends</span><span class="sb-badge" id="sbFriendBadge" hidden>0</span></a>
+    <!-- v2.32.0 (the owner, 22 Dec 2026): the drawer's Friends item
+         points at the Friends page itself, mirroring the hub
+         sidebar in the same commit (it was home.html#friends —
+         a scroll into Home — until Friends became a page). -->
+    <a class="sb-item" href="friends.html"><span class="sb-icon">👥</span><span class="sb-label" data-i18n="nav.friends">Friends</span><span class="sb-badge" id="sbFriendBadge" hidden>0</span></a>
     <!-- v2.27.0 (the owner, 21 Dec 2026): the drawer's Messages item
          is GONE, mirroring the hub sidebar in the same commit
          (Messages hidden outside lobbies; SHELL-SPEC's list
@@ -2045,6 +2050,7 @@ var TP_STRINGS = {
   "shell.account": { en: "Account", ko: "계정" },
   "panel.title": { en: "Profile and mini settings", ko: "프로필과 빠른 설정" },
   "panel.edit": { en: "✏️ Edit profile", ko: "✏️ 프로필 편집" },
+  "panel.profileStats": { en: "👤 Profile & stats", ko: "👤 프로필 및 기록" },
   "panel.trackers": { en: "📊 Personal trackers — who can see them", ko: "📊 개인 기록 — 공개 범위" },
   "panel.verses": { en: "📖 Verses memorised", ko: "📖 외운 구절" },
   "panel.words": { en: "🔎 Words revealed", ko: "🔎 드러낸 단어" },
@@ -4915,13 +4921,14 @@ init();
      mirror of the hub's profile panel (renderProfilePanel in the
      hub's app-common.js) — same sections, same order, same
      controls, same behaviour: profile head → ✏️ Edit profile →
+     👤 Profile & stats (v2.32.0, the hub's new row, mirrored) →
      📊 Personal trackers switches → 🌗 Theme (the hub's own
      .theme-seg, D13) → 👤 Account, with the hub's guest variant.
      The reduced v2.8.8 mini-settings panel (Theme + two links) is
      gone. Two page-context adaptations, both flagged in the build
-     report: Edit profile follows the hub's own off-home branch
-     (it links to the hub's home.html#edit, where the editor
-     lives), and Sign out / Leave guest mode act in place — the
+     report: Edit profile follows the hub's own off-page branch
+     (it links to the hub's profile.html#edit, where the editor
+     lives — home.html#edit until v2.32.0), and Sign out / Leave guest mode act in place — the
      account changes immediately and the chip re-renders — rather
      than navigating away from the book to the hub's sign-in page.
      The hub's 🎵 Music section is Showdown-page-only by the hub's
@@ -4980,14 +4987,18 @@ init();
     if (!chipIdentity) { panel.innerHTML = ""; return; }
     var idn = chipIdentity;
     /* The hub's renderProfilePanel() markup, section for section:
-       head → Edit profile → trackers → Theme → Account. Links that
-       live on the hub carry the hub's URLs; Edit profile takes the
-       hub's off-home branch (home.html#edit). */
+       head → Edit profile → Profile & stats → trackers → Theme →
+       Account. Links that live on the hub carry the hub's URLs;
+       Edit profile takes the hub's off-page branch
+       (profile.html#edit — home.html#edit until v2.32.0, when the
+       editor moved to the Profile page), and the Profile & stats
+       row (v2.32.0) links to profile.html itself. */
     var html =
       '<div class="pp-head">' + tpAvatarHTML(idn) +
         '<div class="pp-head-main"><b>' + tpEsc(idn.name || (idn.guest ? tpT("shell.guest") : tpT("shell.player"))) + "</b>" +
         '<span class="desc-line">' + tpEsc(idn.description || tpT("common.noDesc")) + "</span></div></div>" +
-      '<a class="pp-action" href="' + HUB + 'home.html#edit">' + tpT("panel.edit") + '</a>' +
+      '<a class="pp-action" href="' + HUB + 'profile.html#edit">' + tpT("panel.edit") + '</a>' +
+      '<a class="pp-action" href="' + HUB + 'profile.html">' + tpT("panel.profileStats") + '</a>' +
       '<div class="pp-section"><div class="pp-section-title">' + tpT("panel.trackers") + '</div>' +
         '<label class="switch-row pp-switch"><input type="checkbox" id="ppShowVerses"' + (tpTrackerVisible(idn, "verses") ? " checked" : "") + '> ' + tpT("panel.verses") + '</label>' +
         '<label class="switch-row pp-switch"><input type="checkbox" id="ppShowWords"' + (tpTrackerVisible(idn, "words") ? " checked" : "") + '> ' + tpT("panel.words") + '</label>' +
@@ -5579,8 +5590,10 @@ init();
   function rrgNotifyViewingRequests(){
     try {
       if (typeof document === "undefined" || document.visibilityState !== "visible") return false;
-      if (!rrgNotifyPageIs(/(^|\/)home\.html$/)) return false;
-      return (window.location.hash || "") === "#friends";
+      // v2.32.0, the hub's narrowing mirrored: the requests live
+      // on friends.html now (this page is never the Friends page,
+      // so it still never suppresses here).
+      return rrgNotifyPageIs(/(^|\/)friends\.html$/);
     } catch(e){ return false; }
   }
   function rrgNotifyViewingInvites(){
@@ -5682,7 +5695,7 @@ init();
         kind: "fr", tag: "fr:" + u,
         title: name,
         body: tpT("notify.requestBody"),
-        url: "home.html#friends",
+        url: "friends.html",
         viewing: rrgNotifyViewingRequests()
       });
     });

@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>13 Pages Project — Friends</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+<script>
+// ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
+// The Project theme preference (localStorage tp_theme:
+// light | dark | auto — shared with 13 Pages Origin on this
+// origin) is resolved and put on <html> before first paint, so a
+// dark-theme player never sees a flash of light. This snippet is
+// identical in every hub page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_theme");
+    if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
+    var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint language (v2.21.0, the owner's no-snapping rule) ──
+// The Project language preference (localStorage tp_lang:
+// en | ko — shared with 13 Pages Origin on this origin) is
+// resolved and put on <html lang> before first paint, so a
+// Korean player never sees a flash of English chrome. With no
+// stored choice, a Korean device (navigator.language ko-*)
+// preselects Korean for this page only — nothing is stored
+// until the player picks a language. This snippet is identical
+// in every page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_lang");
+    if (v !== "en" && v !== "ko"){
+      v = /^ko/i.test(window.navigator.language || "") ? "ko" : "en";
+      window.__tpLang = v;
+    }
+    if (v === "ko") document.documentElement.setAttribute("lang", "ko");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint boot data (v2.0.4, the owner's no-snapping rule) ──
+// Reads the locally cached account / guest profile before first paint
+// so the page can render in its final layout immediately and refresh
+// silently from Firebase — no loading swap, no layout shift.
+(function(){
+  window.__rrgBoot = { account: null, guest: false };
+  try {
+    // v2.13.0: the account cache is per slot; slot 0 keeps the
+    // legacy key (see rrgAccountCacheKey in app-common.js).
+    var cacheKey = "rrgAccountCache";
+    var activeSlot = parseInt(window.localStorage.getItem("tp_active_slot") || "0", 10);
+    if (activeSlot > 0 && activeSlot < 5) cacheKey = "rrgAccountCache_acct" + activeSlot;
+    var raw = window.localStorage.getItem(cacheKey);
+    if (raw){
+      var c = JSON.parse(raw);
+      if (c && c.profile && (c.profile.username || c.profile.displayName)) window.__rrgBoot.account = c;
+    }
+    var gRaw = window.localStorage.getItem("rrgGuestProfile");
+    if (gRaw){
+      var g = JSON.parse(gRaw);
+      /* v2.27.0: the valid-pick set follows the registry —
+         the Aussie seven (an old-cast guest id is no longer
+         a completed pick, matching guestComplete()'s
+         avatarById gate in app-common.js).
+         v2.30.0: the set follows the registry again — the
+         cast of ten (magpie, kangaroo, wallaby joined). */
+      var avatars = { dolphin: 1, wombat: 1, turtle: 1, cockatoo: 1, koala: 1, platypus: 1, kookaburra: 1, magpie: 1, kangaroo: 1, wallaby: 1 };
+      if (g && g.name && avatars[g.avatarId]) window.__rrgBoot.guest = true;
+    }
+    if (window.__rrgBoot.account || window.__rrgBoot.guest){
+      document.documentElement.classList.add("rrg-booted");
+    }
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint sidebar state (v2.1.0, the owner's no-snapping rule) ──
+// The remembered sidebar state (expanded / hidden — the mini state
+// was retired in v2.5.6; a stored "mini" loads as expanded) is put
+// on <html> before first paint, so the layout — content margin
+// included — is final from the first frame and never snaps.
+(function(){
+  try {
+    var v = window.localStorage.getItem("rrgSidebar");
+    if (v !== "hidden") v = "expanded";
+    document.documentElement.classList.add("sb-" + v);
+  } catch(e){ document.documentElement.classList.add("sb-expanded"); }
+})();
+</script>
+</head>
+<body class="narrow">
+<canvas id="projBg" aria-hidden="true"></canvas>
+<div id="topbar"></div>
+<div id="sidebar"></div>
+<!-- v2.32.0 (the owner's declutter P1, 22 Dec 2026): Friends is a
+     page of its own. The surface below is the Friends panel
+     that lived at the bottom of home.html until this release —
+     same markup, same ids, same shared code paths in
+     app-common.js; the page furniture (header, own-code row,
+     search field) is the new part, shaped like the people
+     pages in the apps members already use. -->
+<header>
+  <h1 data-i18n="home.friendsH">👥 Friends</h1>
+  <p class="tagline" data-i18n="friends.tagline">Your friends, your requests and your friend code — all in one place.</p>
+</header>
+
+<p class="note u-center" id="friendsLoading" data-i18n="friends.loading">Loading your friends…</p>
+
+<div id="friendsWrap" class="hidden">
+  <div class="panel" id="friendsPanel">
+    <div id="friendsMain">
+      <!-- v2.32.0: your own code, at the top where the people
+           apps put it — one row, the same shape the profile
+           block uses (label, code, Copy). Until this release
+           the code lived in Home's profile block and in the
+           empty state below; the empty state's copy of the row
+           is retired so the code is told once on this page. -->
+      <p id="ownCodeWrap"><span data-i18n="signin.friendCodeLine">Your friend code: </span><span class="friend-code" id="ownCode">------</span>
+        <button type="button" class="small" id="ownCopyBtn" data-i18n="home.copy">📋 Copy</button></p>
+      <!-- v2.32.0: search — the familiar people-page shape.
+           A client-side filter over the rendered friends list
+           (name match, case-insensitive). It filters ONLY the
+           two friend groups below: the requests, the sent list
+           and the add-by-code row stay visible whatever is
+           typed (the declutter research's do-not-hide list). -->
+      <div class="field"><label for="friendSearchInput" data-i18n="friends.searchPh">Search friends</label>
+        <input type="text" id="friendSearchInput" placeholder="Search friends" data-i18n-ph="friends.searchPh" autocomplete="off"></div>
+      <div class="row">
+        <div class="field"><label for="friendCodeInput" data-i18n="home.friendCode">Friend code</label>
+          <input type="text" id="friendCodeInput" maxlength="6" placeholder="ABC234" autocomplete="off" style="text-transform:uppercase; letter-spacing:.12em;"></div>
+        <div class="field"><button id="addFriendBtn" data-i18n="home.sendRequest">📨 Send friend request</button></div>
+      </div>
+      <p class="note" id="friendsStatus"></p>
+      <div id="friendRequestsWrap" class="hidden">
+        <div class="group-label" id="friendRequestsLabel" data-i18n="home.requestsLabel">📩 Friend requests</div>
+        <div id="friendRequestsList"></div>
+      </div>
+      <div id="sentRequestsWrap" class="hidden">
+        <div class="group-label" id="sentRequestsLabel" data-i18n="home.sentLabel">📤 Sent</div>
+        <div id="sentRequestsList"></div>
+      </div>
+      <div id="friendsEmpty" class="empty-state hidden">
+        <p data-i18n="home.noFriendsYet">No friends yet.</p>
+        <p class="note u-flat" data-i18n="home.shareCode">Share your code, or add someone after a match.</p>
+      </div>
+      <p class="note hidden" id="friendsNoMatch" data-i18n="friends.noMatch">No friends match your search.</p>
+      <div id="friendsGroups">
+        <div class="group-label" id="onlineGroupLabel" data-i18n="common.online">Online</div>
+        <div id="friendsOnlineList"></div>
+        <div class="group-label" id="offlineGroupLabel" data-i18n="common.offline">Offline</div>
+        <div id="friendsOfflineList"></div>
+      </div>
+    </div>
+    <p class="note hidden" id="friendsGuestNote" data-i18n="home.friendsGuestNote">🔒 Sign in to keep a friends list — guests can't save friends yet. Your name and character still show up properly in every match.</p>
+  </div>
+</div>
+
+<!-- v2.18.4: the friend profile as a modal in the game title
+     cards' overlay language. v2.22.3: the modal is SHARED
+     code — app-common.js creates #friendProfileModal on
+     first use (RRG.openFriendProfile), so this page opens the
+     one implementation. No markup lives here.
+     (This comment rode with the surface from home.html in
+     v2.32.0 — the modal's remaining hub user is this page.) -->
+
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="app-common.js"></script>
+<script>
+"use strict";
+// ── Friends page ──
+// v2.32.0 (the owner's declutter P1, 22 Dec 2026): the whole Friends
+// surface — list, requests in and out, own code, add-by-code —
+// lifted from home.html, where it was the last and largest
+// panel, onto a page of its own. The data nodes, the listeners
+// and every action run through the same shared code in
+// app-common.js as before; this script is the surface's own
+// rendering, carried over from Home's with its state renamed
+// (home.* → fr.*) and one addition: the search filter.
+const fr = { routed: false, menuUid: "", confirmUid: "", inviteUid: "", bootMode: false, query: "" };
+function setFriendsStatus(msg){ $("friendsStatus").textContent = msg || ""; }
+function guardRoute(){
+  if (!RRG.ready || fr.routed) return true;
+  if (RRG.user && !RRG.profileComplete()){ fr.routed = true; markBounce(); rrgGo("index.html"); return false; }
+  if (!RRG.user && !guestComplete()){ fr.routed = true; markBounce(); rrgGo("index.html"); return false; }
+  // We have a real identity — the sign-in page may auto-forward again.
+  try { window.sessionStorage.removeItem("rrgNoAutoHome"); } catch(e){}
+  return true;
+}
+// When this page bounces a visitor to the sign-in page, it leaves this
+// flag so the sign-in page's pre-paint bootstrap doesn't bounce them
+// straight back on a stale cache (loop-breaker, v2.0.4).
+function markBounce(){
+  try { window.sessionStorage.setItem("rrgNoAutoHome", "1"); } catch(e){}
+}
+function friendRowHTML(fuid){
+  const info = RRG.friendInfo[fuid] || {};
+  const entry = RRG.friends[fuid] || {};
+  const name = info.name || entry.name || RRG.t("shell.player");
+  // v2.21.1: a friend who hides their status (showStatus)
+  // renders with NO dot at all (null) — no surface may show
+  // their Online/Offline. The dot is this surface's carrier.
+  const online = !RRG.statusVisibleFor(info) ? null : !!(info.presence && info.presence.online === true);
+  if (fr.confirmUid === fuid){
+    return '<div class="friend-row"><div class="confirm-box">' + RRG.t("home.removeQ", { name: escapeHTML(name) }) +
+      ' <button type="button" class="small" data-remove-confirm="' + fuid + '">' + RRG.t("home.remove") + '</button>' +
+      ' <button type="button" class="small" data-remove-cancel="1">' + RRG.t("common.cancel") + '</button></div></div>';
+  }
+  let html = '<div class="friend-row" data-friend-row="' + fuid + '">' +
+    avatarPresenceHTML(info, online) +
+    '<div class="friend-main"><b>' + escapeHTML(name) + "</b>" +
+    '<span class="desc-line">' + escapeHTML(info.description || RRG.t("home.noDesc")) + "</span></div>" +
+    '<button type="button" class="kebab" data-menu="' + fuid + '" aria-label="' + RRG.t("home.friendOptions") + '">⋯</button>';
+  if (fr.menuUid === fuid && fr.inviteUid === fuid){
+    // v2.19.0: the game chooser — the 🎮 Invite item below
+    // swaps the menu's contents for the lobby games on offer.
+    // (Origin is solo reading; there is no lobby to invite
+    // anyone into, so it is never offered.) Picking one
+    // starts the invite (see RRG.startGameInvite); ← Back and
+    // the menu's own outside-click close both leave it.
+    // v2.27.0: the chooser offers Fast & Victorious ONLY —
+    // Impostor is hidden for now (the owner, 21 Dec 2026).
+    html += '<div class="row-menu"><button type="button" data-invite-pick="showdown" data-invite-friend="' + fuid + '">' + RRG.t("home.pickShowdown") + '</button>' +
+      '<button type="button" data-invite-pick="stamp" data-invite-friend="' + fuid + '">' + RRG.t("home.pickStamp") + '</button>' +
+      '<button type="button" data-invite-back="1">' + RRG.t("common.back") + '</button></div>';
+  } else if (fr.menuUid === fuid){
+    // v2.27.0: 💬 Send message LEAVES the menu (it led it
+    // since v2.18.2) — Messages is hidden outside lobbies,
+    // so the item's deep link led nowhere reachable. 🎮
+    // Invite to a game now leads; the destructive item stays
+    // last, as it always has.
+    html += '<div class="row-menu"><button type="button" data-invite-game="' + fuid + '">' + RRG.t("home.inviteToGame") + '</button>' +
+      '<button type="button" data-view-profile="' + fuid + '">' + RRG.t("home.viewProfile") + '</button>' +
+      '<button type="button" data-remove="' + fuid + '">' + RRG.t("home.removeFriend") + '</button></div>';
+  }
+  return html + "</div>";
+}
+// ── Invite a friend to a game (v2.19.0) ──
+// The one implementation is RRG.startGameInvite in
+// app-common.js (lifted there in v2.22.3, so the Messages
+// conversation menu calls the same code — never a fork):
+// it plants the one-shot rrgCreateInvite intent and
+// navigates to the game page, which creates the room with
+// this player as host and writes the invite through
+// RRG.writeGameInvite. The call sites below clear this
+// page's own menu state first, as they always did.
+// ── Friend requests (v2.14.0) ──
+// Two sections above the friends groups, each rendered ONLY when
+// non-empty (the Project's minimalism rule): incoming requests
+// with ✓ Accept / ✖ Decline, then my sent requests with ✖ Cancel.
+// Rows hydrate name/avatar/presence from RRG.friendReqInfo exactly
+// like friend rows; the entry snapshot is the fallback. Decline
+// and cancel are silent on the other side — no status message is
+// ever sent to them; the row simply disappears.
+function friendRequestRowHTML(ruid){
+  const entry = ((RRG.friendRequests || {}).in || {})[ruid] || {};
+  const info = RRG.friendReqInfo[ruid] || {};
+  const name = info.name || entry.name || RRG.t("shell.player");
+  // v2.21.1: hidden status → no dot (null), as on friend rows.
+  const online = !RRG.statusVisibleFor(info) ? null : !!(info.presence && info.presence.online === true);
+  // v2.23.0 (audit finding 6): the avatar/name carries
+  // data-req-profile — tapping it opens the requester's profile
+  // card (the handler lives in the panel delegation below), so
+  // who someone is can be seen before Accept / Decline. The
+  // buttons themselves are untouched.
+  return '<div class="friend-row">' +
+    '<span data-req-profile="' + ruid + '">' + avatarPresenceHTML(info, online) + "</span>" +
+    '<div class="friend-main" data-req-profile="' + ruid + '"><b>' + escapeHTML(name) + "</b>" +
+    '<span class="desc-line">' + (entry.ts ? escapeHTML(RRG.timeAgo(entry.ts)) : "") + "</span></div>" +
+    '<button type="button" class="small" data-req-accept="' + ruid + '">' + RRG.t("fr.accept") + '</button>' +
+    '<button type="button" class="small" data-req-decline="' + ruid + '">' + RRG.t("fr.decline") + '</button></div>';
+}
+function sentRequestRowHTML(ruid){
+  const entry = ((RRG.friendRequests || {}).out || {})[ruid] || {};
+  const info = RRG.friendReqInfo[ruid] || {};
+  const name = info.name || entry.name || RRG.t("shell.player");
+  // v2.21.1: hidden status → no dot (null), as on friend rows.
+  const online = !RRG.statusVisibleFor(info) ? null : !!(info.presence && info.presence.online === true);
+  return '<div class="friend-row">' +
+    avatarPresenceHTML(info, online) +
+    '<div class="friend-main"><b>' + escapeHTML(name) + "</b>" +
+    '<span class="desc-line">' + (entry.ts ? escapeHTML(RRG.timeAgo(entry.ts)) : "") + "</span></div>" +
+    '<button type="button" class="small" data-req-cancel="' + ruid + '">' + RRG.t("fr.cancelSent") + '</button></div>';
+}
+function renderFriendRequests(){
+  const req = RRG.friendRequests || { in: {}, out: {} };
+  const inIds = Object.keys(req.in || {}).sort(function(a, b){
+    return ((req.in[a] || {}).ts || 0) - ((req.in[b] || {}).ts || 0);
+  });
+  const outIds = Object.keys(req.out || {}).sort(function(a, b){
+    return ((req.out[a] || {}).ts || 0) - ((req.out[b] || {}).ts || 0);
+  });
+  $("friendRequestsWrap").classList.toggle("hidden", inIds.length === 0);
+  $("sentRequestsWrap").classList.toggle("hidden", outIds.length === 0);
+  if (inIds.length){
+    $("friendRequestsLabel").textContent = RRG.t("home.requestsCount", { n: inIds.length });
+    $("friendRequestsList").innerHTML = inIds.map(friendRequestRowHTML).join("");
+  } else {
+    $("friendRequestsList").innerHTML = "";
+  }
+  if (outIds.length){
+    $("sentRequestsLabel").textContent = RRG.t("home.sentCount", { n: outIds.length });
+    $("sentRequestsList").innerHTML = outIds.map(sentRequestRowHTML).join("");
+  } else {
+    $("sentRequestsList").innerHTML = "";
+  }
+  return inIds.length + outIds.length;
+}
+// v2.32.0: the search filter — a friend shows when the typed
+// text appears in the name this surface knows them by (the
+// hydrated profile name, falling back to the list entry's
+// snapshot — the same name friendRowHTML prints).
+function friendMatchesSearch(fuid){
+  if (!fr.query) return true;
+  const info = RRG.friendInfo[fuid] || {};
+  const entry = RRG.friends[fuid] || {};
+  const name = (info.name || entry.name || "").toLowerCase();
+  return name.indexOf(fr.query) !== -1;
+}
+function renderFriends(){
+  const signedIn = !!RRG.user || fr.bootMode;
+  $("friendsMain").classList.toggle("hidden", !signedIn);
+  $("friendsGuestNote").classList.toggle("hidden", signedIn);
+  if (!signedIn) return;
+  $("ownCode").textContent = (RRG.profile && RRG.profile.friendCode) || "------";
+  const ids = Object.keys(RRG.friends || {});
+  // v2.14.0: the request sections render even with zero friends —
+  // and while any request is pending the panel isn't "empty", so
+  // the no-friends empty state steps aside for them.
+  const reqCount = renderFriendRequests();
+  $("friendsEmpty").classList.toggle("hidden", ids.length > 0 || reqCount > 0);
+  if (!ids.length){
+    $("friendsGroups").classList.add("hidden");
+    $("friendsNoMatch").classList.add("hidden");
+    return;
+  }
+  const byName = function(a, b){
+    const na = (RRG.friendInfo[a] && RRG.friendInfo[a].name) || "";
+    const nb = (RRG.friendInfo[b] && RRG.friendInfo[b].name) || "";
+    return na.localeCompare(nb);
+  };
+  // v2.21.1: the Online group holds only friends who are
+  // online AND show their status. A friend who hides it lands
+  // in the second group with no dot — indistinguishable there
+  // from a truly offline friend, which is exactly the privacy
+  // the switch promises; no per-person marker names their state.
+  let online = ids.filter(function(fuid){
+    const info = RRG.friendInfo[fuid] || {};
+    return RRG.statusVisibleFor(info) && info.presence && info.presence.online === true;
+  }).sort(byName);
+  let offline = ids.filter(function(fuid){
+    const info = RRG.friendInfo[fuid] || {};
+    return !(RRG.statusVisibleFor(info) && info.presence && info.presence.online === true);
+  }).sort(byName);
+  // v2.32.0: the search filter narrows the two groups (and
+  // their counts) to the matching friends. With no query the
+  // lists are exactly what they were before this page existed.
+  if (fr.query){
+    online = online.filter(friendMatchesSearch);
+    offline = offline.filter(friendMatchesSearch);
+  }
+  const shown = online.length + offline.length;
+  $("friendsNoMatch").classList.toggle("hidden", !(fr.query && shown === 0));
+  $("friendsGroups").classList.toggle("hidden", fr.query && shown === 0);
+  if (!(fr.query && shown === 0)){
+    $("onlineGroupLabel").textContent = RRG.t("home.onlineCount", { n: online.length });
+    $("offlineGroupLabel").textContent = RRG.t("home.offlineCount", { n: offline.length });
+    $("friendsOnlineList").innerHTML = online.length ? online.map(friendRowHTML).join("") : '<p class="note">' + RRG.t("home.noneOnline") + '</p>';
+    $("friendsOfflineList").innerHTML = offline.length ? offline.map(friendRowHTML).join("") : '<p class="note">' + RRG.t("home.allOnline") + '</p>';
+  }
+  RRG.renderFriendProfile();
+}
+// ── Friend profile modal (v2.18.4) ──
+// LIFTED into app-common.js in v2.22.3 (RRG.openFriendProfile
+// / RRG.renderFriendProfile / RRG.closeFriendProfile): the
+// Messages conversation menu opens the SAME modal, so the
+// implementation lives in shared code — one source of truth,
+// and a fix lands for both pages at once. This page's cycle
+// keeps it fresh: renderFriends calls RRG.renderFriendProfile()
+// above, the 👤 View profile handler opens it through
+// RRG.openFriendProfile, and the remove-confirm handler
+// closes it through RRG.closeFriendProfile.
+function revealFriends(){
+  // Returning players (booted from cache) are already visible — nothing
+  // to reveal. A genuinely cold first visit fades in, never snaps.
+  $("friendsLoading").classList.add("hidden");
+  const main = $("friendsWrap");
+  if (!main.classList.contains("hidden")) return;
+  if (document.documentElement.classList.contains("rrg-booted")){
+    main.classList.remove("hidden");
+    return;
+  }
+  main.classList.add("boot-fade");
+  main.classList.remove("hidden");
+  void main.offsetWidth;
+  main.classList.add("shown");
+}
+function renderAll(){
+  if (!guardRoute()) return;
+  fr.bootMode = false;
+  revealFriends();
+  renderFriends();
+}
+// ── Instant first paint from the local cache (v2.0.4) ──
+// Runs before Firebase answers: the friends list is painted
+// from the cache in its final layout; the live render that
+// follows only updates values in place. On a cold cache the
+// list shows skeleton rows of exactly the final height instead.
+function showFriendsSkeleton(){
+  const row = '<div class="skel-row"><span class="skel-dot"></span><span class="skel-line" style="width:45%"></span></div>';
+  $("friendsOnlineList").innerHTML = row + row + row;
+  $("friendsOfflineList").innerHTML = "";
+}
+function paintFromCache(){
+  const boot = window.__rrgBoot || {};
+  if (boot.account){
+    fr.bootMode = true;
+    RRG.friends = boot.account.friends || {};
+    RRG.friendInfo = boot.account.friendInfo || {};
+    renderFriends();
+    return;
+  }
+  if (boot.guest){
+    // Guest data is all on-device already — paint it straight away.
+    renderFriends();
+    return;
+  }
+  showFriendsSkeleton();
+}
+$("ownCopyBtn").addEventListener("click", function(){
+  const code = (RRG.profile && RRG.profile.friendCode) || "";
+  if (code) copyText(code).then(function(){ setFriendsStatus(RRG.t("common.copiedSend")); });
+});
+$("addFriendBtn").addEventListener("click", async function(){
+  const result = await RRG.sendFriendRequest($("friendCodeInput").value);
+  setFriendsStatus(result.msg);
+  if (result.ok) $("friendCodeInput").value = "";
+});
+// The search field filters on every keystroke. The input lives
+// OUTSIDE the two lists renderFriends rebuilds, so typing never
+// loses the caret or the focus.
+$("friendSearchInput").addEventListener("input", function(){
+  fr.query = $("friendSearchInput").value.trim().toLowerCase();
+  renderFriends();
+});
+$("friendsPanel").addEventListener("click", function(ev){
+  const target = ev.target;
+  if (!target || !target.closest) return;
+  // v2.14.0: friend-request rows — accept announces itself (the
+  // 🎉 status), decline and cancel stay silent on the other side
+  // by design; the rows re-render from the listener either way.
+  // v2.23.0 (finding 6): a request row's avatar/name opens the
+  // requester's profile card — the shared modal in its
+  // no-actions form, hydrated from RRG.friendReqInfo exactly as
+  // the row itself is. The card stays valid while the request
+  // stands OR the two are friends (accepting upgrades it in
+  // place through the normal hydration); declining removes
+  // both, and the modal closes itself.
+  const reqProfile = target.closest("[data-req-profile]");
+  if (reqProfile){
+    const ruid = reqProfile.getAttribute("data-req-profile");
+    const entry = ((RRG.friendRequests || {}).in || {})[ruid] || {};
+    const info = RRG.friendReqInfo[ruid] || {};
+    RRG.openFriendProfile(ruid, {
+      actions: false,
+      fallback: {
+        name: info.name || entry.name || RRG.t("shell.player"),
+        avatarId: info.avatarId || "",
+        description: info.description || "",
+        online: !RRG.statusVisibleFor(info) ? null : !!(info.presence && info.presence.online === true)
+      },
+      valid: function(uid){
+        return !!RRG.friends[uid] || !!(((RRG.friendRequests || {}).in || {})[uid]);
+      }
+    });
+    return;
+  }
+  const acceptBtn = target.closest("[data-req-accept]");
+  if (acceptBtn){
+    RRG.acceptFriendRequest(acceptBtn.getAttribute("data-req-accept")).then(function(result){
+      if (result.msg) setFriendsStatus(result.msg);
+      renderFriends();
+    });
+    return;
+  }
+  const declineBtn = target.closest("[data-req-decline]");
+  if (declineBtn){
+    RRG.declineFriendRequest(declineBtn.getAttribute("data-req-decline")).then(function(){ renderFriends(); });
+    return;
+  }
+  const cancelBtn = target.closest("[data-req-cancel]");
+  if (cancelBtn){
+    RRG.cancelFriendRequest(cancelBtn.getAttribute("data-req-cancel")).then(function(result){
+      if (result.msg) setFriendsStatus(result.msg);
+      renderFriends();
+    });
+    return;
+  }
+  const confirmBtn = target.closest("[data-remove-confirm]");
+  if (confirmBtn){
+    const fuid = confirmBtn.getAttribute("data-remove-confirm");
+    fr.confirmUid = "";
+    fr.menuUid = "";
+    if (RRG.friendProfileUid() === fuid) RRG.closeFriendProfile();
+    RRG.removeFriend(fuid).then(function(result){
+      setFriendsStatus(result.msg);
+      renderFriends();
+    });
+    return;
+  }
+  if (target.closest("[data-remove-cancel]")){ fr.confirmUid = ""; renderFriends(); return; }
+  const viewBtn = target.closest("[data-view-profile]");
+  if (viewBtn){
+    RRG.openFriendProfile(viewBtn.getAttribute("data-view-profile"));
+    fr.menuUid = "";
+    renderFriends();
+    return;
+  }
+  // v2.27.0: the Send-message branch (v2.18.2's 💬 item,
+  // riding the Messages deep link) leaves with the item
+  // itself — Messages is hidden outside lobbies.
+  const removeBtn = target.closest("[data-remove]");
+  if (removeBtn){
+    fr.confirmUid = removeBtn.getAttribute("data-remove");
+    fr.menuUid = "";
+    renderFriends();
+    return;
+  }
+  // v2.19.0: 🎮 Invite to a game swaps the menu for the game
+  // chooser; ← Back restores it; a pick starts the invite.
+  const inviteBtn = target.closest("[data-invite-game]");
+  if (inviteBtn){
+    fr.inviteUid = inviteBtn.getAttribute("data-invite-game");
+    renderFriends();
+    return;
+  }
+  const inviteBack = target.closest("[data-invite-back]");
+  if (inviteBack){
+    fr.inviteUid = "";
+    renderFriends();
+    return;
+  }
+  const invitePick = target.closest("[data-invite-pick]");
+  if (invitePick){
+    const pickUid = invitePick.getAttribute("data-invite-friend");
+    fr.menuUid = "";
+    fr.inviteUid = "";
+    if (RRG.friendProfileUid() === pickUid) RRG.closeFriendProfile();
+    RRG.startGameInvite(pickUid, invitePick.getAttribute("data-invite-pick"));
+    return;
+  }
+  const kebab = target.closest("[data-menu]");
+  if (kebab){
+    const fuid = kebab.getAttribute("data-menu");
+    // A fresh menu always opens on its main contents, never
+    // on a chooser left over from an earlier tap.
+    fr.inviteUid = "";
+    fr.menuUid = fr.menuUid === fuid ? "" : fuid;
+    renderFriends();
+    return;
+  }
+  if (fr.menuUid && !target.closest(".row-menu")){ fr.menuUid = ""; renderFriends(); }
+});
+renderShell();
+RRG.applyI18n(document);
+document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); renderAll(); });
+paintFromCache();
+initAnalytics();
+RRG.init();
+RRG.onChange(function(){ renderShell(); renderAll(); });
+</script>
+</body>
+</html>

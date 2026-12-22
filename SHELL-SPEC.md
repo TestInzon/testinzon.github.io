@@ -40,7 +40,11 @@ Implementations of this spec:
   `app.css`. Pages: `index.html` (sign-in), `home.html`, `fast-victorious.html`
   (the game page — `showdown.html` until v2.31.0, which left a redirect
   stub at the old path),
-  `settings.html`, `messages.html` (Friends is a section of `home.html`).
+  `settings.html`, `messages.html`, `friends.html` and `profile.html`
+  (both added in **v2.32.0**: Friends and Profile & stats are pages of
+  their own — Friends was a section of `home.html` and the profile/stats
+  blocks lived on `home.html` until that release; Home keeps the game
+  invites panel and the Study/Games shelves).
 - **Origin** (`origin.html`, same tree): static markup + inline
   styles, ported from the hub. Token mapping (same resolved values):
   hub `--border` ↔ Origin `--rule`; hub `--accent` ↔ Origin `--gold`;
@@ -419,17 +423,22 @@ a backdrop sat at 55; the element and its layer went together.)
   music block on the Showdown page only, account actions. Closes on outside
   click, Esc, or a second chip click. The panel is an overlay: page layout
   never moves.
-- **Edit profile landing (v2.29.3):** the panel's Edit profile opens Home's
+- **Edit profile landing (v2.29.3):** the panel's Edit profile opens the
   editor AND lands on it — `#profileEditor` scrolled to its
   scroll-margin-adjusted top (70px, clearing the floating top bar; the
-  editor, not its panel, is the target). Already on Home, the tap
-  proxy-clicks Home's Edit button and the landing scrolls smoothly; from
-  every other shell page — and from Origin's mirrored panel, whose Edit
-  profile is a plain link — the route is `home.html#edit`, and the landing
+  editor, not its panel, is the target). Already on the editor's page,
+  the tap proxy-clicks the page's Edit button and the landing scrolls
+  smoothly; from every other shell page — and from Origin's mirrored
+  panel, whose Edit profile is a plain link — the route is
+  `profile.html#edit`, and the landing
   is instant on the shown page, never a visible travel after paint, at
   mobile and desktop widths alike. The `#edit` intent is consumed only
   once the editor is open and landed; an arrival that beats the identity
   leaves it pending for the next render.
+  (v2.32.0: the editor's page is `profile.html` — the route was
+  `home.html#edit` and the editor Home's until that release; Home keeps
+  a redirect shim for the old route. The landing behaviour itself is
+  unchanged.)
 - **Return to Session pill:** shows in its reserved slot on every page except
   the session's own game page, only while a session flag exists. The stored
   session record names its game (v2.23.0; records from before the field
@@ -468,8 +477,12 @@ next time?"):
 
 - **Nav list (both popups):** exactly six items, in this order, with
   these hrefs — 🏠 Home → `home.html` · 👥 Friends →
-  `home.html#friends` (carrying `span.sb-badge#sbFriendBadge`) · 📖 Origin → `origin.html` ·
+  `friends.html` (carrying `span.sb-badge#sbFriendBadge`) · 📖 Origin → `origin.html` ·
   🎮 Fast & Victorious → `fast-victorious.html` · 🖊 Stamp the Word → `stamp.html` · ⚙️ Settings → `settings.html`.
+  (The Friends href was `home.html#friends` until v2.32.0, when Friends
+  became a page of its own. Profile & stats — `profile.html`, also new
+  in v2.32.0 — is deliberately NOT a nav item: it is reached through
+  the profile chip's panel, and the list stays at six.)
   Each item is `span.sb-icon` + `span.sb-label`.
   (Six items until v2.27.0, when the owner's ruling of 21 Dec 2026
   removed the 💬 Messages item and renamed the game item —
@@ -478,10 +491,13 @@ next time?"):
   added the 🖊 Stamp the Word item — the game had shipped in
   v2.28.0 without one.)
 - **Active item:** the current page's item carries `.active` AND
-  `aria-current="page"` — exactly one per nav. Friends is active in
-  the Home page's `#friends` state; Home is active in every other
-  Home state. (Before v2.5.7 the Friends key matched no page and
-  could never light — audit D9.)
+  `aria-current="page"` — exactly one per nav. Friends is active on
+  `friends.html`; Home is active on `home.html`. (Before v2.5.7 the
+  Friends key matched no page and could never light — audit D9; from
+  v2.5.7 to v2.32.0 Friends lit in Home's `#friends` hash state, and
+  Home in every other Home state. On `profile.html` no item is
+  active — the nav does not name that page, as with any page it
+  doesn't list.)
 - **Menu button ARIA:** `aria-label="Show or hide the sidebar"`,
   `aria-controls="projSidebar"` (the aside's id on both sides), and
   `aria-expanded` INITIALISED to the true state at render — the
@@ -502,6 +518,9 @@ next time?"):
   recorded consequence of its by-design always-overlay drawer, B-2;
   the difference is now a stated contract, not an accident).
 - **Profile panel contents:** profile head → ✏️ Edit profile →
+  👤 Profile & stats (an anchor row to `profile.html`, added in
+  v2.32.0 — the way through to the full Profile page; the panel's
+  other contents are unchanged by that release) →
   📊 Personal trackers switches → 🌗 Theme (the shared `.theme-seg`)
   → 🎵 Music (Showdown page only) → 👤 Account (guest: sign-in link
   + Leave guest mode; signed-in: Sign out / Add-switch / All
@@ -517,7 +536,8 @@ next time?"):
   `<div id="sidebar">` and
   `<canvas id="projBg">`, plus the two pre-paint snippets (theme,
   sidebar state) byte-identical across all five pages. Page-specific
-  extra snippets (index's routing, home's boot-data) are per-page
+  extra snippets (index's routing, the boot-data snippet on
+  home.html, friends.html and profile.html) are per-page
   design, recorded here so they are not re-flagged (D24). The
   Messages page's missing `#tabbar` was D23 — closed in v2.5.7;
   the `#tabbar` placeholder itself was retired on all five pages in
@@ -611,8 +631,11 @@ multi-page; the browser does the work:
   page file carries anything for this feature).
 - **Speculation Rules** (browsers that support them): one
   dynamically inserted `<script type="speculationrules">` —
-  `prerender` the other four hub pages at **moderate** eagerness
+  `prerender` the other hub pages at **moderate** eagerness
   (intent only: hover/press — nothing is fetched on page load).
+  (The list is `PRELOAD_PAGES` in app-common.js: four pages until
+  v2.32.0, when friends.html and profile.html joined it as hub
+  pages in their own right — six in all.)
   Since **v2.5.8** the Origin URL is in the prerender list too
   (the owner: going to Origin still felt clunky while it was only
   prefetched); that is safe because Origin v2.8.16 defers its own
@@ -760,7 +783,9 @@ it — never a per-page copy.
   `<span class="logo-band-word">` carrying the page's word. The
   page's `.home-tagline` follows verbatim as the slim line under
   the band. The sign-in page (index.html) uses the plain
-  `.logo-band` — the bare lockup, no word.
+  `.logo-band` — the bare lockup, no word. (Home's own tagline
+  was removed in v2.32.0, on the owner's word — its band now stands
+  alone; the game pages keep theirs.)
 - **Geometry (locked, from the shared rules):** logo **132px**
   tall (**102px** at ≤640px); `.with-word` band height **188px**
   (**156px** at ≤640px); word set in `var(--gold)` (Muse blue),

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>13 Pages Project — Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+<script>
+// ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
+// The Project theme preference (localStorage tp_theme:
+// light | dark | auto — shared with 13 Pages Origin on this
+// origin) is resolved and put on <html> before first paint, so a
+// dark-theme player never sees a flash of light. This snippet is
+// identical in every hub page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_theme");
+    if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
+    var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint language (v2.21.0, the owner's no-snapping rule) ──
+// The Project language preference (localStorage tp_lang:
+// en | ko — shared with 13 Pages Origin on this origin) is
+// resolved and put on <html lang> before first paint, so a
+// Korean player never sees a flash of English chrome. With no
+// stored choice, a Korean device (navigator.language ko-*)
+// preselects Korean for this page only — nothing is stored
+// until the player picks a language. This snippet is identical
+// in every page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_lang");
+    if (v !== "en" && v !== "ko"){
+      v = /^ko/i.test(window.navigator.language || "") ? "ko" : "en";
+      window.__tpLang = v;
+    }
+    if (v === "ko") document.documentElement.setAttribute("lang", "ko");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint boot data (v2.0.4, the owner's no-snapping rule) ──
+// Reads the locally cached account / guest profile before first paint
+// so the page can render in its final layout immediately and refresh
+// silently from Firebase — no loading swap, no layout shift.
+(function(){
+  window.__rrgBoot = { account: null, guest: false };
+  try {
+    // v2.13.0: the account cache is per slot; slot 0 keeps the
+    // legacy key (see rrgAccountCacheKey in app-common.js).
+    var cacheKey = "rrgAccountCache";
+    var activeSlot = parseInt(window.localStorage.getItem("tp_active_slot") || "0", 10);
+    if (activeSlot > 0 && activeSlot < 5) cacheKey = "rrgAccountCache_acct" + activeSlot;
+    var raw = window.localStorage.getItem(cacheKey);
+    if (raw){
+      var c = JSON.parse(raw);
+      if (c && c.profile && (c.profile.username || c.profile.displayName)) window.__rrgBoot.account = c;
+    }
+    var gRaw = window.localStorage.getItem("rrgGuestProfile");
+    if (gRaw){
+      var g = JSON.parse(gRaw);
+      /* v2.27.0: the valid-pick set follows the registry —
+         the Aussie seven (an old-cast guest id is no longer
+         a completed pick, matching guestComplete()'s
+         avatarById gate in app-common.js).
+         v2.30.0: the set follows the registry again — the
+         cast of ten (magpie, kangaroo, wallaby joined). */
+      var avatars = { dolphin: 1, wombat: 1, turtle: 1, cockatoo: 1, koala: 1, platypus: 1, kookaburra: 1, magpie: 1, kangaroo: 1, wallaby: 1 };
+      if (g && g.name && avatars[g.avatarId]) window.__rrgBoot.guest = true;
+    }
+    if (window.__rrgBoot.account || window.__rrgBoot.guest){
+      document.documentElement.classList.add("rrg-booted");
+    }
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint sidebar state (v2.1.0, the owner's no-snapping rule) ──
+// The remembered sidebar state (expanded / hidden — the mini state
+// was retired in v2.5.6; a stored "mini" loads as expanded) is put
+// on <html> before first paint, so the layout — content margin
+// included — is final from the first frame and never snaps.
+(function(){
+  try {
+    var v = window.localStorage.getItem("rrgSidebar");
+    if (v !== "hidden") v = "expanded";
+    document.documentElement.classList.add("sb-" + v);
+  } catch(e){ document.documentElement.classList.add("sb-expanded"); }
+})();
+</script>
+</head>
+<body class="narrow">
+<canvas id="projBg" aria-hidden="true"></canvas>
+<div id="topbar"></div>
+<div id="sidebar"></div>
+<!-- v2.32.0 (the owner's extension of the declutter, 22 Dec 2026):
+     Profile & stats is a page of its own. The two panels below
+     are Home's profile panel and stats panel, lifted whole —
+     same markup, same ids, same shared code paths; the editor
+     and its #edit routing kit ride along below. Viewing OTHER
+     people's profiles (the shared friend-profile modal) is a
+     different surface and is untouched. -->
+<header>
+  <h1 data-i18n="profile.title">👤 Profile &amp; stats</h1>
+  <p class="tagline" data-i18n="profile.tagline">Your profile, your editor and your numbers — all in one place.</p>
+</header>
+
+<p class="note u-center" id="profileLoading" data-i18n="profile.loading">Loading your profile…</p>
+
+<div id="profileWrap" class="hidden">
+  <div class="panel" id="profilePanel">
+    <h2 data-i18n="home.profileH">👤 Your profile</h2>
+    <div id="profileView">
+      <div class="profile-card">
+        <span id="profileAvatar"></span>
+        <div class="profile-main">
+          <div class="profile-name" id="profileName">Player</div>
+          <span class="desc-line" id="profileDesc" style="white-space:normal;"></span>
+          <div class="counters-line" id="profileCounters"></div>
+          <p id="profileCodeWrap" style="margin-top:8px;"><span data-i18n="signin.friendCodeLine">Your friend code: </span><span class="friend-code" id="profileCode">------</span>
+            <button type="button" class="small" id="copyCodeBtn" data-i18n="home.copy">📋 Copy</button></p>
+          <p class="note hidden" id="profileGuestNote" data-i18n="home.guestNote">You're playing as a guest — this profile lives on this device only.</p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="editProfileBtn" data-i18n="home.editProfile">✏️ Edit profile</button>
+        <button id="signOutBtn" class="hidden" data-i18n="home.signOut">🚪 Sign out</button>
+        <button id="guestLeaveBtn" class="hidden" data-i18n="home.leaveGuest">Leave guest mode</button>
+        <a href="settings.html"><button type="button" data-i18n="home.settings">⚙️ Settings</button></a>
+      </div>
+    </div>
+    <!-- v2.9.0: my achievements — the owner always sees their own
+         section; guests never bank, so for them it stays empty. -->
+    <div id="profileAchievements"></div>
+    <div id="profileEditor" class="setup-box hidden">
+      <h2 data-i18n="home.editProfile">✏️ Edit profile</h2>
+      <div class="row" style="margin-top:10px;">
+        <div class="field"><label for="edNameInput" data-i18n="home.username">Username</label>
+          <input type="text" id="edNameInput" maxlength="20" placeholder="e.g. Grace" data-i18n-ph="signin.namePh"></div>
+      </div>
+      <p class="avail-note" id="edNameAvail"></p>
+      <p class="field-error" id="edNameError"></p>
+      <div class="field"><label data-i18n="home.yourChar">Your character</label>
+        <div id="edCarousel"></div>
+      </div>
+      <div class="field" style="margin-top:10px;"><label for="edDescInput" data-i18n="signin.descLabel">Description</label>
+        <textarea id="edDescInput" class="small-area" placeholder="One short line under your name" data-i18n-ph="home.descPh"></textarea>
+        <div class="counter" id="edDescCount">0 / 100</div>
+      </div>
+      <p class="field-error" id="edDescError"></p>
+      <div class="preview-wrap">
+        <div class="preview-label" data-i18n="signin.seeYou">This is how friends will see you</div>
+        <div id="edPreview"></div>
+      </div>
+      <div class="btn-row">
+        <button id="edSaveBtn" class="primary" data-i18n="home.saveProfile">💾 Save profile</button>
+        <button id="edCancelBtn" data-i18n="common.cancel">Cancel</button>
+      </div>
+    </div>
+    <p class="note" id="profileStatus"></p>
+  </div>
+
+  <div class="panel" id="statsPanel">
+    <h2 data-i18n="home.statsH">📊 My stats</h2>
+    <div id="statsMain">
+      <div class="acct-stats" id="statsBox" data-i18n="home.noGames">No games recorded yet.</div>
+      <div id="statsHistoryBox"></div>
+    </div>
+    <p class="note hidden" id="statsGuestNote" data-i18n="home.statsGuestNote">🔒 Sign in to save your stats and personal trackers between visits. As a guest, this session's memorised verses are counted below your profile — just for this session.</p>
+  </div>
+</div>
+
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="app-common.js"></script>
+<script>
+"use strict";
+// ── Profile & stats page ──
+// v2.32.0 (the owner, 22 Dec 2026): Home's profile panel and stats
+// panel, lifted whole onto a page of their own — profile card
+// (clean view + Edit profile), achievements, the editor, the
+// counters, the stats and the match history. Same data nodes,
+// same shared code in app-common.js; this script is the two
+// panels' own rendering, carried over from Home's with its
+// state renamed (home.* → prof.*). The page is reached through
+// the top-bar profile chip's panel (its Profile & stats row,
+// and Edit profile, which lands here at #edit) — the sidebar
+// keeps its six items by design.
+const prof = { routed: false, editing: false, carousel: null, bootMode: false, editRoutePending: false, hashHandled: false };
+function setProfileStatus(msg){ $("profileStatus").textContent = msg || ""; }
+function guardRoute(){
+  if (!RRG.ready || prof.routed) return true;
+  if (RRG.user && !RRG.profileComplete()){ prof.routed = true; markBounce(); rrgGo("index.html"); return false; }
+  if (!RRG.user && !guestComplete()){ prof.routed = true; markBounce(); rrgGo("index.html"); return false; }
+  // We have a real identity — the sign-in page may auto-forward again.
+  try { window.sessionStorage.removeItem("rrgNoAutoHome"); } catch(e){}
+  return true;
+}
+// When this page bounces a visitor to the sign-in page, it leaves this
+// flag so the sign-in page's pre-paint bootstrap doesn't bounce them
+// straight back on a stale cache (loop-breaker, v2.0.4).
+function markBounce(){
+  try { window.sessionStorage.setItem("rrgNoAutoHome", "1"); } catch(e){}
+}
+function renderProfile(){
+  const idn = RRG.identity();
+  if (!idn) return;
+  $("profileAvatar").innerHTML = avatarPresenceHTML(idn, true);
+  $("profileAvatar").querySelector(".avatar-img").style.width = "74px";
+  $("profileAvatar").querySelector(".avatar-img").style.height = "74px";
+  $("profileName").textContent = idn.name || RRG.t("shell.player");
+  $("profileDesc").textContent = idn.description || RRG.t("home.noDescEdit");
+  // The owner always sees their own counters here, whatever the privacy
+  // toggle says — the toggle only governs what friends see.
+  if (RRG.user){
+    $("profileCounters").innerHTML = countersText(RRG.stats);
+    $("profileCounters").classList.remove("hidden");
+    $("profileCode").textContent = idn.friendCode || "------";
+    $("profileCodeWrap").classList.remove("hidden");
+    $("profileGuestNote").classList.add("hidden");
+    $("signOutBtn").classList.remove("hidden");
+    $("guestLeaveBtn").classList.add("hidden");
+    // v2.9.0: the owner always sees their own achievements,
+    // whatever the public-visibility switch says.
+    $("profileAchievements").innerHTML = RRG.achievementsHTML(RRG.achievements);
+    // v2.12.0: collapse each achievements group to two rows,
+    // with a Show more button only where a group overflows.
+    if (RRG.enhanceAchievements) RRG.enhanceAchievements($("profileAchievements"));
+  } else {
+    $("profileCounters").innerHTML = RRG.t("home.guestCounters", { n: RRG.fmtNum(guestVersesCount()) });
+    $("profileCodeWrap").classList.add("hidden");
+    $("profileGuestNote").classList.remove("hidden");
+    $("signOutBtn").classList.add("hidden");
+    $("guestLeaveBtn").classList.remove("hidden");
+    $("profileAchievements").innerHTML = "";
+  }
+}
+function renderStats(){
+  const signedIn = !!RRG.user || prof.bootMode;
+  $("statsMain").classList.toggle("hidden", !signedIn);
+  $("statsGuestNote").classList.toggle("hidden", signedIn);
+  if (!signedIn) return;
+  const box = $("statsBox");
+  const s = RRG.stats;
+  if (!s || !s.gamesPlayed){
+    box.textContent = RRG.t("home.noGames");
+    $("statsHistoryBox").innerHTML = "";
+    return;
+  }
+  const avg = Math.round((s.totalPctSum || 0) / s.gamesPlayed);
+  box.innerHTML = "<span>" + RRG.t("home.statGames") + "<b>" + RRG.fmtNum(s.gamesPlayed) + "</b></span>" +
+    "<span>" + RRG.t("home.statWins") + "<b>" + RRG.fmtNum(s.wins || 0) + "</b></span>" +
+    "<span>" + RRG.t("home.statBest") + "<b>" + (s.bestPct || 0) + "%</b></span>" +
+    "<span>" + RRG.t("home.statAvg") + "<b>" + avg + "%</b></span>" +
+    "<span>" + RRG.t("home.statWords") + "<b>" + RRG.fmtNum(s.totalWordsCorrect || 0) + " / " + RRG.fmtNum(s.totalWords || 0) + "</b></span>";
+  let history = [];
+  if (Array.isArray(s.history)) history = s.history;
+  else if (s.history && typeof s.history === "object") history = Object.keys(s.history).sort().map(function(k){ return s.history[k]; }).reverse();
+  $("statsHistoryBox").innerHTML = history.length ? '<ul class="mp-list">' + history.map(function(h){
+    const when = h.at ? RRG.fmtDate(h.at) : "";
+    const label = h.passage && h.passage.label ? h.passage.label : "";
+    return "<li>" + (h.mode === "multiplayer" ? "👥" : "🎯") + " <b>" + h.pct + "%</b> — " +
+      escapeHTML(label) + " · " + h.correct + "/" + h.total + RRG.t("home.historyWords") + " · " + escapeHTML(when) + "</li>";
+  }).join("") + "</ul>" : "";
+}
+function revealProfile(){
+  // Returning players (booted from cache) are already visible — nothing
+  // to reveal. A genuinely cold first visit fades in, never snaps.
+  $("profileLoading").classList.add("hidden");
+  const main = $("profileWrap");
+  if (!main.classList.contains("hidden")) return;
+  if (document.documentElement.classList.contains("rrg-booted")){
+    main.classList.remove("hidden");
+    return;
+  }
+  main.classList.add("boot-fade");
+  main.classList.remove("hidden");
+  void main.offsetWidth;
+  main.classList.add("shown");
+}
+// Deep link into this page: the profile panel's Edit profile
+// lands on #edit. It is honoured once, when the page first
+// renders with an identity — and the hash is consumed only once
+// the landing has actually happened (v2.29.3): an arrival that
+// beats the identity leaves the hash and the pending flag in
+// place, and the next renderAll retries rather than discarding
+// the only cross-page intent half-done.
+function handleProfileHash(){
+  if (prof.hashHandled) return;
+  if (window.location.hash === "#edit"){
+    if (scrollToEditProfile("auto")){
+      prof.hashHandled = true;
+      try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch(e){}
+    } else {
+      prof.editRoutePending = true;
+    }
+  } else {
+    prof.hashHandled = true;
+  }
+}
+// ── Edit profile routing (v2.29.3 — the owner, 21 Dec 2026: "Pressing
+// edit profile from the top right pill doesn't automatically
+// scroll me down to the edit profile section at least on
+// mobile") ──
+// The kit below is Home's v2.29.3 kit, carried over unchanged
+// in v2.32.0 with the editor: the panel's Edit profile always
+// OPENED the editor — on this page by proxy-clicking
+// #editProfileBtn, from every other page by navigating to
+// profile.html#edit (home.html#edit until v2.32.0) — but
+// nothing ever SCROLLED to it: there is no element with id
+// "edit" for the browser's own fragment jump, openEditor()
+// only unhides, and the hash handler stripped the hash without
+// landing. The editor sits well down the page, so the tap
+// looked like it did nothing. The kit: open FIRST (a hidden
+// editor has no box to scroll to), then land on #profileEditor
+// itself — its scroll-margin-top in app.css clears the
+// floating top bar, and the panel above it is NOT the target
+// (a signed-in player's achievements render inside
+// #profilePanel above the editor, so a panel-top landing could
+// still leave the editor off-screen). Smooth for a tap made
+// while this page is already visible; instant for a navigation
+// landing; the intent stays pending until the identity and the
+// layout can honour it.
+function scrollToEditProfile(behavior){
+  const editor = $("profileEditor");
+  if (!editor) return false;
+  // While #profileWrap is still hidden the editor has no box to
+  // scroll to. That case is owned by the reveal path:
+  // handleProfileHash runs from renderAll the moment the page
+  // is revealed, with the hash still reading #edit.
+  if ($("profileWrap").classList.contains("hidden")){ prof.editRoutePending = true; return false; }
+  if (!prof.editing) openEditor();
+  // openEditor() no-ops without an identity — the editor then
+  // stays hidden, and the intent stays pending for the next
+  // render instead of being consumed half-done.
+  if (editor.classList.contains("hidden")){ prof.editRoutePending = true; return false; }
+  editor.scrollIntoView({ behavior: behavior, block: "start" });
+  prof.editRoutePending = false;
+  return true;
+}
+// The shown-page arrival route, the established shape: a
+// player with a cached identity (the pre-paint rrg-booted mark)
+// does not need the network to know where they land. When the
+// page is SHOWN with #edit — a normal load, or a prerendered
+// copy's activation — reveal and land in the same beat,
+// instantly: the first visible frame is already at the editor,
+// which is the opposite of a snap. The editor needs an identity
+// to open: a guest carries theirs on-device, so it is here
+// already; a signed-in player's arrives with Firebase, and
+// that case stays gated (nothing painted yet) until renderAll
+// reveals and handleProfileHash lands it in one synchronous
+// beat. A cold first visit (no cache) keeps the reveal path
+// too — there is no identity to open the editor with yet.
+function routeEditOnShow(){
+  if (document.prerendering) return;
+  if (window.location.hash !== "#edit") return;
+  if (!document.documentElement.classList.contains("rrg-booted")) return;
+  if (!RRG.identity()){ prof.editRoutePending = true; return; }
+  revealProfile();
+  scrollToEditProfile("auto");
+}
+window.addEventListener("pageshow", routeEditOnShow);
+document.addEventListener("prerenderingchange", routeEditOnShow);
+window.addEventListener("hashchange", function(){
+  if (window.location.hash === "#edit") scrollToEditProfile("smooth");
+});
+document.addEventListener("click", function(ev){
+  const t = ev.target;
+  if (!t || !t.closest) return;
+  if (t.closest('a[href="profile.html#edit"]')) scrollToEditProfile("smooth");
+});
+function renderAll(){
+  if (!guardRoute()) return;
+  prof.bootMode = false;
+  revealProfile();
+  renderProfile();
+  renderStats();
+  if (prof.editing) renderEditorPreview();
+  handleProfileHash();
+}
+// ── Instant first paint from the local cache (v2.0.4) ──
+// Runs before Firebase answers: the profile card and stats are
+// painted from the cache in their final layout; the live render
+// that follows only updates values in place.
+function paintCachedProfile(acct){
+  const p = acct.profile || {};
+  const idn = {
+    name: p.username || p.displayName || "", avatarId: p.avatarId || "",
+    description: p.description || "", showCounters: p.showCounters,
+    friendCode: p.friendCode || "", guest: false
+  };
+  $("profileAvatar").innerHTML = avatarPresenceHTML(idn, true);
+  const img = $("profileAvatar").querySelector(".avatar-img");
+  if (img){ img.style.width = "74px"; img.style.height = "74px"; }
+  $("profileName").textContent = idn.name || RRG.t("shell.player");
+  $("profileDesc").textContent = idn.description || RRG.t("home.noDescEdit");
+  $("profileCounters").innerHTML = countersText(acct.stats);
+  $("profileCounters").classList.remove("hidden");
+  $("profileCode").textContent = idn.friendCode || "------";
+  $("profileCodeWrap").classList.remove("hidden");
+  $("profileGuestNote").classList.add("hidden");
+  $("signOutBtn").classList.remove("hidden");
+  $("guestLeaveBtn").classList.add("hidden");
+}
+function paintFromCache(){
+  const boot = window.__rrgBoot || {};
+  if (boot.account){
+    prof.bootMode = true;
+    RRG.stats = boot.account.stats || null;
+    paintCachedProfile(boot.account);
+    renderStats();
+    return;
+  }
+  if (boot.guest){
+    // Guest data is all on-device already — paint it straight away.
+    renderProfile();
+    renderStats();
+    return;
+  }
+}
+function renderEditorPreview(){
+  const idn = {
+    name: $("edNameInput").value.trim().replace(/\s+/g, " "),
+    avatarId: prof.carousel ? prof.carousel.getSelected() : "",
+    description: $("edDescInput").value.trim().replace(/\s+/g, " ")
+  };
+  $("edPreview").innerHTML = profilePreviewHTML(idn, {});
+}
+function updateEdDescCount(){
+  const len = $("edDescInput").value.trim().replace(/\s+/g, " ").length;
+  const el = $("edDescCount");
+  el.textContent = len + " / " + DESCRIPTION_MAX;
+  el.classList.toggle("over", len > DESCRIPTION_MAX);
+}
+function openEditor(){
+  const idn = RRG.identity();
+  if (!idn) return;
+  prof.editing = true;
+  $("edNameInput").value = idn.name || "";
+  $("edDescInput").value = idn.description || "";
+  $("edNameError").textContent = "";
+  $("edNameAvail").textContent = "";
+  $("edNameAvail").className = "avail-note";
+  $("edDescError").textContent = "";
+  if (!prof.carousel){
+    prof.carousel = createCarousel($("edCarousel"), {
+      selectedId: idn.avatarId || DEFAULT_AVATAR_ID,
+      onSelect: function(){ renderEditorPreview(); }
+    });
+  } else {
+    prof.carousel.setSelected(idn.avatarId || DEFAULT_AVATAR_ID);
+  }
+  updateEdDescCount();
+  renderEditorPreview();
+  $("profileEditor").classList.remove("hidden");
+  $("profileView").classList.add("hidden");
+}
+function closeEditor(){
+  prof.editing = false;
+  $("profileEditor").classList.add("hidden");
+  $("profileView").classList.remove("hidden");
+}
+// A tap on Edit profile OPENS the editor and LANDS on it
+// (v2.29.3): the shared profile panel's on-this-page branch
+// proxy-clicks this very button (app-common.js), so the
+// top-right pill tap is fixed by the same wrapper — no fork
+// in the shell handler.
+$("editProfileBtn").addEventListener("click", function(){ scrollToEditProfile("smooth"); });
+$("edCancelBtn").addEventListener("click", closeEditor);
+// Live username-availability check (v2.0.4): advisory while typing — the
+// save-time claim in RRG.saveProfile is the enforcement.
+const edNameChecker = createUsernameAvailabilityChecker(function(result){
+  const el = $("edNameAvail");
+  if (result.state === "taken"){
+    el.textContent = RRG.t("home.availTaken");
+    el.className = "avail-note taken";
+  } else if (result.state === "available"){
+    el.textContent = RRG.t("home.availOk");
+    el.className = "avail-note ok";
+  } else if (result.state === "own"){
+    el.textContent = RRG.t("home.availOwn");
+    el.className = "avail-note ok";
+  } else {
+    el.textContent = "";
+    el.className = "avail-note";
+  }
+});
+$("edNameInput").addEventListener("input", function(){
+  renderEditorPreview();
+  edNameChecker.check($("edNameInput").value, RRG.user ? RRG.username() : "");
+});
+$("edDescInput").addEventListener("input", function(){ updateEdDescCount(); renderEditorPreview(); });
+$("edSaveBtn").addEventListener("click", async function(){
+  const nameCheck = validateUsername($("edNameInput").value);
+  if (!nameCheck.ok){ $("edNameError").textContent = nameCheck.error; $("edNameInput").focus(); return; }
+  $("edNameError").textContent = "";
+  const descCheck = validateDescription($("edDescInput").value);
+  if (!descCheck.ok){ $("edDescError").textContent = descCheck.error; return; }
+  $("edDescError").textContent = "";
+  const saved = await RRG.saveProfile({
+    username: nameCheck.name,
+    avatarId: prof.carousel ? prof.carousel.getSelected() : undefined,
+    description: descCheck.description
+  });
+  if (saved){
+    setProfileStatus(RRG.t("home.profileSaved"));
+    closeEditor();
+    renderProfile();
+  } else if (RRG.saveError){
+    $("edNameError").textContent = RRG.saveError;
+    setProfileStatus(RRG.saveError);
+    $("edNameInput").focus();
+  } else {
+    setProfileStatus(RRG.t("signin.profileSaveFailed"));
+  }
+});
+$("copyCodeBtn").addEventListener("click", function(){
+  const code = (RRG.profile && RRG.profile.friendCode) || "";
+  if (code) copyText(code).then(function(){ setProfileStatus(RRG.t("common.copied")); });
+});
+$("signOutBtn").addEventListener("click", async function(){
+  await RRG.signOut();
+  rrgGo("index.html");
+});
+$("guestLeaveBtn").addEventListener("click", function(){
+  guestClear();
+  rrgGo("index.html");
+});
+renderShell();
+RRG.applyI18n(document);
+document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); renderAll(); });
+paintFromCache();
+initAnalytics();
+RRG.init();
+RRG.onChange(function(){ renderShell(); renderAll(); });
+</script>
+</body>
+</html>

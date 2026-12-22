@@ -274,7 +274,11 @@ try {
 
 <div class="panel" id="multiplayerPanel">
   <h2 class="px-h" data-i18n="st.mpH">👥 Multiplayer · 1–10 players</h2>
-  <p class="note" id="identityLine" style="margin:0 0 10px;"></p>
+  <!-- v2.32.0 (the owner, 22 Dec 2026): the "Playing as … — your stats
+       and personal trackers are being saved." line that sat here
+       is REMOVED, both variants (signed-in and guest) — "Dont
+       need this area." The guest warning now lives at the guest
+       choice on the sign-in page instead. -->
   <div class="row">
     <div class="field"><label for="mpNameInput" data-i18n="sd.displayName">Your display name</label>
       <input type="text" id="mpNameInput" maxlength="24" placeholder="e.g. Grace" data-i18n-ph="sd.namePh" autocomplete="name"></div>
@@ -3368,19 +3372,11 @@ function mpRenderSentInvites(){
 }
 function gameOnAccountChange(){
   renderShell();
-  // Fall back to the cached identity so the "Playing as" line is right
+  // Fall back to the cached identity so the display name is right
   // from the first paint, before Firebase answers (no-snapping rule).
+  // (v2.32.0: this is also where the "Playing as" line was painted —
+  // removed on the owner's word, both variants; see the panel markup.)
   const idn = RRG.identity() || rrgCachedIdentity();
-  const line = $("identityLine");
-  if (line){
-    if (idn && idn.name && !idn.guest){
-      line.innerHTML = RRG.t("sd.playingAs", { avatar: avatarHTML(idn), name: escapeHTML(idn.name) });
-    } else if (idn && idn.guest && idn.name){
-      line.innerHTML = RRG.t("sd.playingAsGuest", { avatar: avatarHTML(idn), name: escapeHTML(idn.name) });
-    } else {
-      line.textContent = "";
-    }
-  }
   if (idn && idn.name && !$("mpNameInput").value.trim()) $("mpNameInput").value = idn.name;
   acctRefreshInvite();
   // Once the account state is known (so the display name is ready),
