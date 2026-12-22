@@ -353,8 +353,29 @@ try {
     <span class="share-label" data-i18n="sd.roomCode">Room code</span>
     <button type="button" class="share-code" id="roomCodeBig" data-i18n-aria="sd.copyInvite" aria-label="📋 Copy invite">------</button>
     <p class="share-caption" id="shareCaption" data-i18n="sd.shareCaption">Tap the code to copy it — friends join with this code.</p>
-    <div class="share-actions">
-      <button id="mpInviteFriendsBtn" class="hidden" data-i18n="sd.inviteFriends">👥 Invite friends</button>
+    <!-- v2.34.0 (the owner, 22 Dec 2026, from his screenshot of the
+         picker panel, then his approval of the shape): the
+         friend picker lives IN the share block now — the
+         Invite friends button and its separate panel are
+         gone, so both invite routes (the code above, the
+         friend list below) are visible in one area. The area
+         is a signed-in-in-a-room surface only; guests never
+         see it (acctRefreshInvite). The list is height-capped
+         in CSS (.invite-list) so a long friends list scrolls
+         inside the block, never down the lobby. The Send row
+         keeps its space at all times (the button fades via
+         visibility, never display) so nothing below the block
+         moves when it appears. Pending invites render inside
+         the block too (#mpSentInvites, the host's lines). -->
+    <div id="lobbyInviteArea" class="hidden">
+      <p class="note u-flat" data-i18n-html="sd.invitePanelNote"><b>Invite friends to this room</b> — tick the friends to invite, then send. They'll see the invite on their homepage.</p>
+      <div class="invite-list" id="inviteFriendsList"></div>
+      <p class="note hidden" id="inviteNoFriends"><a href="friends.html" data-i18n="sd.addFriendsToInvite">Add friends to invite them here</a></p>
+      <div class="btn-row invite-send-row">
+        <button id="inviteSendBtn" data-i18n="sd.sendInvites">📨 Send invites</button>
+      </div>
+      <p class="note" id="inviteFriendsNote"></p>
+      <div id="mpSentInvites"></div>
     </div>
   </div>
   <p class="game-status" id="mpGameStatus" data-kind="waiting"></p>
@@ -486,16 +507,6 @@ try {
     <button id="mpMuteBtn" class="mute-btn" aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria">🔊</button>
     <button id="mpLeaveBtn" class="arc-btn arc-leave" data-i18n="sd.leaveRoom">🚪 Leave room</button>
   </div>
-  <div id="inviteFriendsPanel" class="hidden">
-    <p class="note u-flat" data-i18n-html="sd.invitePanelNote"><b>Invite friends to this room</b> — tick the friends to invite, then send. They'll see the invite on their homepage.</p>
-    <div class="invite-list" id="inviteFriendsList"></div>
-    <div class="btn-row">
-      <button id="inviteSendBtn" data-i18n="sd.sendInvites">📨 Send invites</button>
-      <button id="inviteCancelBtn" data-i18n="common.cancel">Cancel</button>
-    </div>
-    <p class="note" id="inviteFriendsNote"></p>
-  </div>
-  <div id="mpSentInvites"></div>
 </div>
 
 <!-- v2.26.1: the click-a-player menu lives at body level
@@ -3639,15 +3650,18 @@ function mpAccountFields(){
 }
 function acctAddButtonHTML(record){ return rrgAddButtonHTML(record); }
 function acctRefreshInvite(){
-  // v2.29.0 (R2): the old Copy invite button is gone — the
-  // room code in the share block is the copy target now, and
-  // it works for everyone in the lobby, guests included (the
-  // code is the room's, not the account's). Invite friends
-  // still needs an account's friend list, so it keeps its
-  // signed-in gate.
-  const friendsBtn = $("mpInviteFriendsBtn");
-  if (friendsBtn) friendsBtn.classList.toggle("hidden", !(RRG.user && mpState.active));
-  if (!mpState.active) $("inviteFriendsPanel").classList.add("hidden");
+  // v2.34.0: the friend picker is embedded in the share block
+  // (see the markup note there) — there is no Invite friends
+  // button or popover panel left to gate. The whole area is a
+  // signed-in-in-a-room surface: guests and the not-in-a-room
+  // state hide it outright, and every refresh re-renders the
+  // list from the cached friends state (presence included)
+  // without disturbing ticks already made.
+  const area = $("lobbyInviteArea");
+  const show = !!(RRG.user && mpState.active);
+  if (area) area.classList.toggle("hidden", !show);
+  if (show) renderLobbyInvites();
+  else { const note = $("inviteFriendsNote"); if (note) note.textContent = ""; }
 }
 // ── Seat token (v2.16.0 — the owner approved the fix, 19 Dec 2026) ──
 // The stored session record lives in localStorage, which every tab
@@ -3806,17 +3820,30 @@ async function mpRestoreSession(){
 // Their homepage shows it as a card with Join / Dismiss; joining
 // clears the record and brings them here into the room. Friends who
 // are already in the room are listed but can't be ticked.
-function openInviteFriends(){
-  const panel = $("inviteFriendsPanel");
-  if (!RRG.user){ mpSetGameStatus(RRG.t("sd.invitesNeedAccount")); return; }
+// v2.34.0: the picker renders IN the share block, so this is
+// a render, not an opener — same rows, same sort, same
+// exclusions as the panel had (v2.21.1's hidden-status rule
+// included). It re-runs on every account/friends refresh, so
+// it preserves ticks already made and skips the DOM write
+// entirely when nothing it shows has changed (the signature
+// check) — a presence flicker elsewhere can never reset a
+// half-made selection or shift the layout. The zero-friends
+// state is one quiet line linking to the Friends page
+// (#inviteNoFriends), never an empty box.
+let inviteListSig = "";
+function renderLobbyInvites(){
+  const list = $("inviteFriendsList");
+  if (!list || !RRG.user) return;
   const inRoom = {};
   mpPlayerEntries(mpState.room).forEach(function(p){ if (p.uid) inRoom[p.uid] = true; });
+  const ticked = {};
+  list.querySelectorAll("input[data-invite-friend]:checked").forEach(function(b){ ticked[b.getAttribute("data-invite-friend")] = true; });
   const fuids = Object.keys(RRG.friends || {});
   const rows = fuids.map(function(fuid){
     const info = RRG.friendInfo[fuid] || {};
     // v2.21.1: a friend who hides their status gets NO
     // online/offline suffix here and does not sort as online —
-    // this panel may not show their status either. "Already in
+    // this list may not show their status either. "Already in
     // the room" is room state, not status, and still shows.
     const hidden = !RRG.statusVisibleFor(info);
     return { fuid: fuid, name: info.name || RRG.t("shell.player"), avatarId: info.avatarId, online: !hidden && !!(info.presence && info.presence.online === true), hidden: hidden, here: !!inRoom[fuid] };
@@ -3824,21 +3851,31 @@ function openInviteFriends(){
     if (a.online !== b.online) return a.online ? -1 : 1;
     return a.name.localeCompare(b.name);
   });
-  $("inviteFriendsList").innerHTML = rows.length
-    ? rows.map(function(r){
-        return '<label class="invite-row"><input type="checkbox" data-invite-friend="' + escapeHTML(r.fuid) + '"' + (r.here ? " disabled" : "") + '>' +
-          avatarHTML({ avatarId: r.avatarId }) +
-          '<span class="friend-main"><b>' + escapeHTML(r.name) + '</b> <span class="note">' +
-          (r.here ? RRG.t("sd.alreadyInRoom") : (r.hidden ? "" : (r.online ? RRG.t("sd.onlineDot") : RRG.t("sd.offlineDot")))) + "</span></span></label>";
-      }).join("")
-    : '<p class="note">' + escapeHTML(RRG.t("sd.noFriendsInvite")) + '</p>';
-  $("inviteFriendsNote").textContent = "";
-  panel.classList.remove("hidden");
-  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  $("inviteNoFriends").classList.toggle("hidden", rows.length > 0);
+  const sig = rows.map(function(r){
+    return r.fuid + "|" + r.name + "|" + (r.avatarId || "") + "|" + (r.online ? 1 : 0) + (r.hidden ? 1 : 0) + (r.here ? 1 : 0);
+  }).join(";");
+  if (sig !== inviteListSig){
+    inviteListSig = sig;
+    list.innerHTML = rows.map(function(r){
+      return '<label class="invite-row"><input type="checkbox" data-invite-friend="' + escapeHTML(r.fuid) + '"' + (r.here ? " disabled" : "") + (ticked[r.fuid] && !r.here ? " checked" : "") + '>' +
+        avatarHTML({ avatarId: r.avatarId }) +
+        '<span class="friend-main"><b>' + escapeHTML(r.name) + '</b> <span class="note">' +
+        (r.here ? RRG.t("sd.alreadyInRoom") : (r.hidden ? "" : (r.online ? RRG.t("sd.onlineDot") : RRG.t("sd.offlineDot")))) + "</span></span></label>";
+    }).join("");
+  }
+  inviteSyncSend();
+}
+// Send invites fades in (visibility — its row keeps the space
+// either way) once at least one friend is ticked.
+function inviteSyncSend(){
+  const list = $("inviteFriendsList"), btn = $("inviteSendBtn");
+  if (!list || !btn) return;
+  btn.classList.toggle("show", !!list.querySelector("input[data-invite-friend]:checked:not(:disabled)"));
 }
 async function sendInvites(){
   if (!RRG.user || !mpState.active || !mpState.roomCode) return;
-  const boxes = $("inviteFriendsList").querySelectorAll("input[data-invite-friend]:checked");
+  const boxes = $("inviteFriendsList").querySelectorAll("input[data-invite-friend]:checked:not(:disabled)");
   const targets = [];
   boxes.forEach(function(b){ targets.push(b.getAttribute("data-invite-friend")); });
   if (!targets.length){ $("inviteFriendsNote").textContent = RRG.t("sd.tickFriend"); return; }
@@ -5372,7 +5409,6 @@ $("chatSendBtn").addEventListener("click", chatSend);
 $("chatInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter") chatSend(); });
 $("mpMuteBtn").addEventListener("click", musicToggleMute);
 $("roundMuteBtn").addEventListener("click", musicToggleMute);
-$("mpInviteFriendsBtn").addEventListener("click", openInviteFriends);
 // v2.7.0: Add-a-bot wiring — the toggle reveals the difficulty
 // choices; each difficulty button adds one bot at that level; the
 // ✕ on a bot's lobby row (host only) removes it.
@@ -5385,7 +5421,9 @@ $("mpPlayerList").addEventListener("click", function(ev){
   const btn = ev.target && ev.target.closest ? ev.target.closest("[data-remove-bot]") : null;
   if (btn) mpRemoveBot(btn.getAttribute("data-remove-bot"));
 });
-$("inviteCancelBtn").addEventListener("click", function(){ $("inviteFriendsPanel").classList.add("hidden"); });
+// v2.34.0: the embedded picker has no Cancel — the list simply
+// sits in the share block; Send fades in on the first tick.
+$("inviteFriendsList").addEventListener("change", inviteSyncSend);
 $("inviteSendBtn").addEventListener("click", sendInvites);
 // v2.23.0: cancelling one of the host's sent invites.
 $("mpSentInvites").addEventListener("click", function(ev){

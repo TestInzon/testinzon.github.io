@@ -17,10 +17,12 @@
      v2.27.0: the Impostor cover's preload leaves with the game
      itself (hidden for now, the owner, 21 Dec 2026).
      v2.30.1: the preloads follow the covers to the owner's crowned
-     rebuilt set (1280×720 WebP, 22 Dec 2026). -->
-<link rel="preload" as="image" href="assets/covers/cover-origin-rebuilt.webp">
-<link rel="preload" as="image" href="assets/covers/cover-showdown-rebuilt.webp">
-<link rel="preload" as="image" href="assets/covers/cover-stamp-rebuilt.webp">
+     rebuilt set (1280×720 WebP, 22 Dec 2026).
+     v2.34.0: the covers are language-matched now (English UI →
+     English-worded covers, Korean UI → Hangul covers), so the
+     static links are gone — the script after the pre-paint
+     language snippet below injects the preloads for the
+     RESOLVED language only. The inactive set is never fetched. -->
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -55,6 +57,29 @@
       window.__tpLang = v;
     }
     if (v === "ko") document.documentElement.setAttribute("lang", "ko");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Cover preloads follow the language (v2.34.0) ──
+// The title-card covers are language-matched (app-common.js,
+// rrgGameCover): inject the <link rel="preload"> tags for the
+// language resolved above — the same resolution the engine
+// makes (stored tp_lang wins, then the snippet's preselection,
+// then the device language) — so Home still warms its covers
+// before first paint, but only ever the ACTIVE language's set.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_lang");
+    if (v !== "en" && v !== "ko") v = window.__tpLang || (/^ko/i.test(window.navigator.language || "") ? "ko" : "en");
+    var files = v === "ko"
+      ? ["cover-origin-rebuilt.webp", "cover-showdown-rebuilt.webp", "cover-stamp-rebuilt.webp"]
+      : ["cover-origin-rebuilt-en.webp", "cover-showdown-rebuilt-en.webp", "cover-stamp-rebuilt-en.webp"];
+    for (var i = 0; i < files.length; i++){
+      var l = document.createElement("link");
+      l.rel = "preload"; l.as = "image"; l.href = "assets/covers/" + files[i];
+      document.head.appendChild(l);
+    }
   } catch(e){}
 })();
 </script>

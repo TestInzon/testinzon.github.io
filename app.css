@@ -1073,6 +1073,18 @@ body.in-round .roundbar{ display:flex; }
   border:1px solid var(--accent-border); border-radius:var(--radius-4); padding:var(--space-3) 14px; margin-bottom:10px; }
 .invite-card .invite-main{ flex:1; min-width:0; font-size:.97rem; }
 .invite-list{ display:flex; flex-direction:column; gap:2px; margin-top:var(--space-2); }
+/* v2.34.0: in the lobby the picker is embedded in the share
+   block, so the list caps at four rows (4 x 48px rows + the
+   2px gaps between them) and scrolls inside its own area —
+   a long friends list can never bloat the lobby. */
+body.game-page .invite-list{ max-height:198px; overflow-y:auto; }
+body.game-page #lobbyInviteArea{ margin-top:12px; padding-top:10px; border-top:1px solid var(--accent-border); text-align:left; }
+body.game-page .invite-send-row{ justify-content:center; min-height:42px; margin-top:var(--space-2); }
+/* The Send button keeps its row's space at all times and
+   fades in on the first tick (visibility, never display),
+   so nothing below the block moves when it appears. */
+body.game-page #inviteSendBtn{ visibility:hidden; opacity:0; transition:opacity .18s ease, visibility .18s; }
+body.game-page #inviteSendBtn.show{ visibility:visible; opacity:1; }
 .invite-row{ display:flex; align-items:center; gap:10px; padding:7px 6px; border-radius:var(--radius-2); cursor:pointer; }
 .invite-row:hover{ background:var(--inset-2); }
 .invite-row input[type="checkbox"]{ width:19px; height:19px; accent-color:var(--accent); cursor:pointer; }
@@ -1904,7 +1916,6 @@ body.game-page .share-code{ display:inline-block; margin-top:2px; padding:6px 12
 body.game-page .share-code:hover{ background:var(--inset-2); border:none; color:var(--accent); }
 body.game-page .share-block.copied .share-code{ color:var(--green); }
 body.game-page .share-caption{ margin-top:2px; font-size:.92rem; line-height:1.4; min-height:2.8em; color:var(--ink-mid); }
-body.game-page .share-actions{ margin-top:4px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
 
 /* R4 — STATE AS A HEADLINE: the room's state line is a
    full-width tinted banner with a reserved height, never a

@@ -3474,6 +3474,12 @@ const RRG_STRINGS = {
   "sd.onlineDot":      { en: "· online 🟢", ko: "· 온라인 🟢" },
   "sd.offlineDot":     { en: "· offline", ko: "· 오프라인" },
   "sd.noFriendsInvite": { en: "No friends yet — add friends from the homepage first, then invite them here.", ko: "아직 친구가 없어요 — 홈페이지에서 친구를 먼저 추가한 뒤 여기서 초대하세요." },
+  // v2.34.0: the zero-friends line of the embedded lobby
+  // picker — one quiet link to the Friends page (the old
+  // sd.noFriendsInvite wording pointed at the homepage,
+  // which has not held the friends list since v2.32.0).
+  // ko is Muse's draft, awaiting a native proofread.
+  "sd.addFriendsToInvite": { en: "Add friends to invite them here", ko: "친구를 추가하면 여기서 초대할 수 있어요" },
   "sd.tickFriend":     { en: "Tick at least one friend to invite.", ko: "초대할 친구를 한 명 이상 체크하세요." },
   "sd.invitesSentTo":  { en: "📨 Invites sent to {n} {noun} — they'll see it on their homepage.", ko: "📨 {n}명에게 초대를 보냈어요 — 상대 홈페이지에 보일 거예요." },
   "sd.friendNoun1":    { en: "friend", ko: "friend" },
@@ -6547,11 +6553,29 @@ RRG.friendProfileUid = function(){ return rrgFp.uid || ""; };
 // own ratio — the geometry is final before the art lands).
 // The old three files leave the repo in this change;
 // Impostor's cover file is untouched (dormant, unregistered).
+// v2.34.0 (the owner, 22 Dec 2026): every cover now has an
+// ENGLISH-worded twin (coverEn below) — the same crowned art
+// with English popup wording (Origin en v1; Fast & Victorious
+// en v2, whose Roo bubble reads "IF WE DO IT!"; Stamp en v1 —
+// masters in ~/workspace/characters/covers-rebuilt/, converted
+// with the v2.30.1 recipe: 1280×720 WebP). The `cover` field
+// stays the Hangul-worded original. The card shows the cover
+// matching the CURRENT UI language (rrgGameCover, riding the
+// v2.21.0 language contract — tp_lang / langPref): English UI
+// → the English-worded covers, Korean UI → the Hangul covers,
+// and a language switch swaps an open card's cover live off
+// the tp-lang-change event. Only the ACTIVE language's set is
+// ever loaded or preloaded — the warm-up resolves through the
+// same function, and Home's preload links are injected for
+// the resolved language only (home.html). Both sets are the
+// same 16:9 art, so the reserved .tc-cover box never changes
+// size on a swap.
 const GAME_CARDS = {
   origin: {
     title: "Origin",
     url: "origin.html",
     cover: "assets/covers/cover-origin-rebuilt.webp",
+    coverEn: "assets/covers/cover-origin-rebuilt-en.webp",
     icon: "assets/icons/icon-origin.png",
     desc: "Read the words of Revelation, hide them, and let them rise back to you."
   },
@@ -6559,6 +6583,7 @@ const GAME_CARDS = {
     title: "Fast & Victorious",
     url: "fast-victorious.html",
     cover: "assets/covers/cover-showdown-rebuilt.webp",
+    coverEn: "assets/covers/cover-showdown-rebuilt-en.webp",
     icon: "assets/icons/icon-showdown.png",
     desc: "Recite the passage from memory — fastest and most faithful wins."
   },
@@ -6576,11 +6601,22 @@ const GAME_CARDS = {
     title: "Stamp the Word",
     url: "stamp.html",
     cover: "assets/covers/cover-stamp-rebuilt.webp",
+    coverEn: "assets/covers/cover-stamp-rebuilt-en.webp",
     icon: "assets/icons/icon-stamp.png",
     desc: "The verse is there — with words missing. Stamp them in and race the clock."
   }
 };
 RRG.GAME_CARDS = GAME_CARDS;
+// v2.34.0: the ONE cover resolver — the cover matching the
+// current UI language (see the GAME_CARDS note above). Every
+// cover read (card open, warm-up, the language-change swap)
+// goes through here, so the inactive language's set is never
+// requested.
+function rrgGameCover(def){
+  if (!def) return "";
+  return langPref() === "ko" ? def.cover : (def.coverEn || def.cover);
+}
+RRG.gameCover = rrgGameCover;
 let rrgGameCardTimer = null;
 function rrgGameCardEl(){
   let el = document.getElementById("gameCard");
@@ -6615,7 +6651,7 @@ RRG.openGameCard = function(key){
   const el = rrgGameCardEl();
   el._gameKey = key;
   if (rrgGameCardTimer){ clearTimeout(rrgGameCardTimer); rrgGameCardTimer = null; }
-  el.querySelector("#tcCover").src = def.cover;
+  el.querySelector("#tcCover").src = rrgGameCover(def);
   el.querySelector("#tcIcon").src = def.icon;
   el.querySelector("#tcTitle").textContent = def.title;
   el.querySelector("#tcDesc").textContent = rrgT("game." + key + ".desc");
@@ -6669,13 +6705,35 @@ function rrgWireGameCards(){
   rrgGameCardsWired = true;
   // Warm the art so the card opens instantly on every page, not
   // just Home (which preloads through <link> tags) — behind the
-  // same data-saver guard as the page preloads.
+  // same data-saver guard as the page preloads. v2.34.0: the
+  // warm-up resolves covers through rrgGameCover, so only the
+  // ACTIVE language's set is ever fetched.
+  function rrgWarmGameCovers(){
+    if (!rrgPreloadAllowed()) return;
+    Object.keys(GAME_CARDS).forEach(function(k){
+      const cover = new Image(); cover.src = rrgGameCover(GAME_CARDS[k]);
+    });
+  }
   if (rrgPreloadAllowed()){
     Object.keys(GAME_CARDS).forEach(function(k){
-      const cover = new Image(); cover.src = GAME_CARDS[k].cover;
       const icon = new Image(); icon.src = GAME_CARDS[k].icon;
     });
   }
+  rrgWarmGameCovers();
+  // v2.34.0: a language switch (RRG.setLang, or the account's
+  // stored language landing at sign-in — both dispatch
+  // tp-lang-change) swaps an OPEN card's cover live, no reload,
+  // and warms the newly active set so the next card opens
+  // instantly too. The cover box is aspect-reserved and both
+  // sets are the same 16:9 art, so the swap moves nothing.
+  document.addEventListener("tp-lang-change", function(){
+    const el = document.getElementById("gameCard");
+    if (el && !el.hidden && el._gameKey){
+      const def = GAME_CARDS[el._gameKey];
+      if (def) el.querySelector("#tcCover").src = rrgGameCover(def);
+    }
+    rrgWarmGameCovers();
+  });
   document.addEventListener("click", function(ev){
     if (ev.defaultPrevented) return;
     // Modified clicks keep their native meaning (new tab, etc.).
