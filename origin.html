@@ -1870,7 +1870,7 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
          changed alongside). renderDmBadge below now finds no
          #sbMsgBadge and returns at its guard. -->
     <a class="sb-item active" href="origin.html" aria-current="page"><span class="sb-icon">📖</span><span class="sb-label" data-i18n="nav.origin">Origin</span></a>
-    <a class="sb-item" href="showdown.html"><span class="sb-icon">🎮</span><span class="sb-label" data-i18n="nav.showdown">Fast &amp; Victorious</span></a>
+    <a class="sb-item" href="fast-victorious.html"><span class="sb-icon">🎮</span><span class="sb-label" data-i18n="nav.showdown">Fast &amp; Victorious</span></a>
     <!-- v2.30.2 (the owner, 22 Dec 2026): the drawer's Stamp item
          joins, mirroring the hub sidebar in the same commit
          (Stamp was missing from the hamburger menus). -->
@@ -4494,7 +4494,7 @@ init();
          page, with its own waiting title. */
       var a = document.createElement("a");
       a.className = "tb-session";
-      a.href = HUB + (s.game === "impostor" ? "impostor.html" : "showdown.html");
+      a.href = HUB + (s.game === "impostor" ? "impostor.html" : "fast-victorious.html");
       a.textContent = tpT("org.returnToSession");
       a.title = tpT(s.game === "impostor" ? "org.sessionWaitingImp" : "org.sessionWaiting");
       sessionSlot.innerHTML = ""; sessionSlot.appendChild(a);
@@ -4702,7 +4702,7 @@ init();
     var PREFETCH_URLS = [
       HUB + "index.html",
       HUB + "home.html",
-      HUB + "showdown.html",
+      HUB + "fast-victorious.html",
       HUB + "settings.html"
     ];
     try {
@@ -5436,7 +5436,7 @@ init();
     }
     try { window.sessionStorage.setItem("rrgJoinInvite", code); } catch(e){}
     tpInviteBannerHide();
-    try { window.location.replace(inv.game === "impostor" ? "impostor.html" : "showdown.html"); } catch(e){}
+    try { window.location.replace(inv.game === "impostor" ? "impostor.html" : "fast-victorious.html"); } catch(e){}
   }
   function tpInviteBannerDismiss(code){
     tpBanner.queue = tpBanner.queue.filter(function(c){ return c !== code; });

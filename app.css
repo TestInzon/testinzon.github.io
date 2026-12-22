@@ -1,6 +1,7 @@
 /* Revelation Reciting Game — shared Muse theme (v2.0.0)
    One stylesheet for index.html (sign-in), home.html (homepage hub),
-   showdown.html (the game) and settings.html. Extracted from the v1.2.0
+   fast-victorious.html (the game; showdown.html until v2.31.0) and
+   settings.html. Extracted from the v1.2.0
    single-page theme and extended for the multi-page site. */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 /* Scrollbars (v2.5.7, audit D19 — Origin was ahead: it styled its
@@ -539,7 +540,7 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
   padding:14px var(--space-4); text-align:center; }
 .empty-state .friend-code{ font-size:1.25rem; }
 
-/* ── Lobby chat (showdown.html) ── */
+/* ── Lobby chat (fast-victorious.html) ── */
 .chat-wrap{ margin-top:var(--space-4); border-top:1px solid var(--border); padding-top:var(--space-3); }
 .chat-title{ font-size:.95rem; font-weight:600; margin-bottom:var(--space-2); }
 .chat-box{ height:210px; overflow-y:auto; background:var(--inset-2); border:1px solid var(--border);
@@ -567,7 +568,7 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .dm-composer input, .dm-composer button{ height:44px; }
 .chat-row button, .dm-composer button{ line-height:1; }
 
-/* ── Background music (showdown.html + settings.html) ── */
+/* ── Background music (fast-victorious.html + settings.html) ── */
 .track-list{ display:flex; flex-direction:column; gap:var(--space-2); margin-top:6px; }
 .track-row{ display:flex; align-items:center; gap:10px; background:var(--inset-2);
   border:1px solid var(--border); border-radius:var(--radius-4); padding:9px var(--space-3); }
@@ -1561,7 +1562,7 @@ html[lang="ko"] body{ word-break:keep-all; }
 .mp-list li[data-imp-player-row]{ cursor:pointer; }
 
 /* ── v2.25.0 — Showdown, one step at a time: the staged flow ──
-   The stage engine (showdown.html / impostor.html) keeps ONE
+   The stage engine (fast-victorious.html / impostor.html) keeps ONE
    stage of the game in #stageRoot at a time; every other panel
    waits in the store below — display:none, unreachable, out of
    the tab order — which is what "the recite section does not
@@ -1822,7 +1823,7 @@ html.sd-restoring #stageRoot, html.sd-restoring #sdHero{ visibility:hidden; }
    Start 2P, loaded only by the two game pages) for game
    headings, room codes and big numbers; Lexend stays for
    body, chat and reading text. Every rule in this section is
-   scoped to body.game-page, a class only showdown.html and
+   scoped to body.game-page, a class only fast-victorious.html and
    stamp.html carry: the shared shell, the hub pages, Origin
    and the dormant Impostor keep the calm Muse look exactly
    (the Impostor spread of these patterns is the recorded

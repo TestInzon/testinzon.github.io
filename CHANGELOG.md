@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **Live test site:** https://testinzon.github.io/ (since v2.6.0 — one site at the root; before that, /revelation-reciting-game/ + /13pages-test/)
 - **Repository:** https://github.com/TestInzon/testinzon.github.io (branch: `main`)
 - **Owner account:** TestInzon (test account, Google sign-in via [owner's email])
-- **Status:** TEST ONLY — not linked from the live 13 Pages site. The shape mirrors the confirmed Live pattern for 13pages.github.io (the owner, 17 Dec 2026): / index, home.html, messages.html, showdown.html, settings.html, origin.html.
+- **Status:** TEST ONLY — not linked from the live 13 Pages site. The shape mirrors the confirmed Live pattern for 13pages.github.io (the owner, 17 Dec 2026): / index, home.html, messages.html, fast-victorious.html, settings.html, origin.html.
 - **Game spec (the owner, 11 Dec 2026):** Memorise Revelation verses of the user's choosing (verse range, not only whole chapters).
   - Typing mode: missed words marked red, misspelt words marked orange, punctuation has no penalty.
   - Speaking mode: incorrect words and missing words marked.
@@ -14,9 +14,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.30.2] — 2026-12-22 AEDT — 🦘 Roo's bust reaches the bottom, 🖊 Stamp joins the menu, 🎁 ruled, 🔢 the round is announced
+## 🔨 [2.31.0] — 2026-12-22 AEDT — 🔀 showdown.html becomes fast-victorious.html, renamed before Go Live
 
 **Status: 🔨 BUILT, NOT YET DEPLOYED** — built 22 Dec 2026 in the local master; deployment is a separate step, on the owner's word.
+**Files:** fast-victorious.html (NEW — the game page, moved), showdown.html (REPLACED — now the redirect stub), app-common.js, home.html, origin.html, stamp.html (header annotation only), app.css (comments only), SHELL-SPEC.md, CHANGELOG.md. **No database-rules change.** Tests stay local: check-v2310.js + sim-v2310.js (NEW); pin moves annotated in place across the suite battery (every suite that named the game page file).
+
+### 🔀 The change
+
+The owner, in the Mr. Git chat, 22 Dec 2026 10:56 AM AEDT: **"Rename it before Go Live, with a redirect stub"**. The game was renamed on every player-facing surface in v2.27.0, but the page file kept the old name — `showdown.html`. With the audience still only testers, the file now matches the game:
+
+- **The page moved, untouched.** `fast-victorious.html` is the old `showdown.html` carried over byte-for-byte except one header comment recording the rename — same markup, same scripts, same game.
+- **The old address is a redirect stub.** `showdown.html` is now a minimal page (no shell, no Firebase) whose script instantly `location.replace`s to `fast-victorious.html` **carrying the query string and the hash across verbatim** — room invites and session links travel in URLs, so an old link like `showdown.html?code=XXXX#lobby` lands in the same place on the new page. A meta refresh and a visible fallback link cover the no-script cases.
+- **Every live route was swept to the new name:** `RRG.gameUrl`, the GAME_CARDS entry, the sidebar 🎮 item, `PRELOAD_PAGES` and the preload self-map, `rrgPageName`, the Return-to-Session pill (hub and Origin's own copy), `rrgGameKeyForLink`, Home's game tile, Origin's drawer item, prefetch list and invite landing, and SHELL-SPEC's nav list. Historical changelog entries keep their old text — they are history.
+- **📌 The boundary, on record: internal identifiers are NOT renamed.** The `sd-*` classes and ids, the string keys, the room value `game:"showdown"`, the `showdown_*` achievement ids, function names and the localStorage keys are exactly as they were. This release changes the file/URL layer only, so nothing stored — rooms, sessions, achievements, invites already in flight — is disturbed.
+
+### ✅ Tests
+
+- **check-v2310.js (NEW) 54/54** — the moved page carries the game; the stub's query+hash-preserving redirect, meta refresh and fallback link, and its lack of shell/Firebase; every route in §3–§4 naming the new file; §5's absence pins (no live file routes to `showdown.html` any more); §6's boundary pins (identifiers unchanged).
+- **sim-v2310.js (NEW) 24/24** — walked as users meet it: (A) a true guest plays a solo round from the new URL; (B) a joiner opens an OLD `showdown.html?code=…#lobby` link, lands on `fast-victorious.html` with query and hash intact, and takes a seat through the normal join flow; (C) the three doors — sidebar item, Home tile → title card → Play, and a friend invite's banner Join — all land on `fast-victorious.html`; (D) Stamp, Origin and the bare old address are unaffected. Zero page exceptions across the walks.
+- **Pin moves:** every suite that named `showdown.html` as the game page moved in place with a v2.31.0 annotation (53 suite files — reads, navigations, expected hrefs, page lists); check-v2600's escaped-regex pin for `rrgPageName` was re-pointed by hand. Full battery re-run at established counts (see the build report).
+
+## 🚀 [2.30.2] — 2026-12-22 AEDT — 🦘 Roo's bust reaches the bottom, 🖊 Stamp joins the menu, 🎁 ruled, 🔢 the round is announced
+
+**Status: 🚀 DEPLOYED + VERIFIED LIVE** — deployed 22 Dec 2026 (commits f71a095 root files + b9fb246 avatars/kangaroo.png; Pages run #103 success). Live verification: CHANGELOG carries 2.30.2, kangaroo.png serves at 256×256 showing head and body, and a guest's hamburger menu listed all SIX items with Stamp the Word linking to stamp.html, while Roo's picker card showed his bust running off the bottom of the circle.
 **Files:** avatars/kangaroo.png (REPLACED — Sir Art's re-cut), app-common.js, origin.html, showdown.html, SHELL-SPEC.md, CHANGELOG.md. **No database-rules change.** Tests stay local: check-v2302.js + sim-v2302.js (NEW); pin moves annotated in place in check-v2300.js, check-v2270.js, sim-v2270.js.
 
 ### 🦘 1 — Roo's bust (the owner, 22 Dec 2026: "Roo's body is cropped off in the selector")

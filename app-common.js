@@ -2,8 +2,8 @@
 /* 13 Pages Project — shared code for the multi-page site (v2.0.0).
    (The game was renamed 13 Pages Showdown and the reading site
    13 Pages Origin in v2.2.0, the owner, 16 Dec 2026.)
-   Loaded by index.html (sign-in), home.html (hub), showdown.html (the game) and
-   settings.html. Holds the helpers every page needs: the profanity filter
+   Loaded by index.html (sign-in), home.html (hub), fast-victorious.html (the
+   game; showdown.html until v2.31.0) and settings.html. Holds the helpers every page needs: the profanity filter
    and name/description validation, the five character avatars, guest
    profiles, music preferences, the 3D character carousel, and the RRG
    account core (Firebase email-link auth, profiles, presence, friends,
@@ -1176,7 +1176,7 @@ function rrgMsgBadgeAdoptAccount(value){
 // public mirror: unlike showStatus/showAchievements, no other
 // client ever reads this — it only decides whether THIS
 // player's own .live-grade chip row renders during a Showdown
-// round (see sdLiveGrade in showdown.html). OFF hides the whole
+// round (see sdLiveGrade in fast-victorious.html). OFF hides the whole
 // row (the ✓/✗ counts AND the streak flame); the grading
 // itself, and the per-word feedback in the passage, never
 // change. The toggle lives in the big Settings page, in the
@@ -2320,11 +2320,15 @@ RRG.startGameInvite = function(fuid, game){
 // the choosers — agrees. Stamp the Word (game: "stamp") is
 // the third entry; a record without a game field is a
 // Fast & Victorious invite, as every pre-v2.19.0 record is.
+// v2.31.0 (the owner, 22 Dec 2026): the Fast & Victorious page file
+// is fast-victorious.html — renamed before Go Live, with a
+// redirect stub left at showdown.html. Only the URL changed:
+// the game value stays "showdown" everywhere it is stored.
 RRG.gameName = function(game){
   return game === "impostor" ? "Impostor" : game === "stamp" ? "Stamp the Word" : "Fast & Victorious";
 };
 RRG.gameUrl = function(game){
-  return game === "impostor" ? "impostor.html" : game === "stamp" ? "stamp.html" : "showdown.html";
+  return game === "impostor" ? "impostor.html" : game === "stamp" ? "stamp.html" : "fast-victorious.html";
 };
 // v2.28.0: the owner's scoreboard-beat formula, shared by Stamp
 // the Word and Fast & Victorious so the two games can never
@@ -3239,7 +3243,7 @@ const RRG_STRINGS = {
   "set.typeDelete":    { en: "Type DELETE to confirm", ko: "확인하려면 DELETE를 입력하세요" },
   "set.deleteBtn":     { en: "🗑️ Delete my account", ko: "🗑️ 내 계정 삭제" },
   "set.deleted":       { en: "Your account has been deleted. Taking you to the sign-in page…", ko: "계정이 삭제됐어요. 로그인 페이지로 이동합니다…" },
-  /* ── showdown page (showdown.html) ── */
+  /* ── showdown page (fast-victorious.html) ── */
   "sd.roundInProgress": { en: "🎯 Round in progress", ko: "🎯 라운드 진행 중" },
   "sd.muteAria":       { en: "Mute or unmute the music", ko: "음악 음소거 켜기/끄기" },
   "sd.exitAria":       { en: "Exit round", ko: "라운드 나가기" },
@@ -5238,10 +5242,13 @@ function rrgSessionSet(s){
 function rrgSessionClear(){ rrgSessionSet(null); }
 function rrgPageName(){
   const p = window.location.pathname || "";
-  if (/showdown\.html$/.test(p)) return "game";
+  // v2.31.0: the game page is fast-victorious.html now (the
+  // showdown.html path is only a redirect stub, which never
+  // boots the shell, so it needs no page name).
+  if (/fast-victorious\.html$/.test(p)) return "game";
   // v2.30.2: stamp.html gets its own page name so its new
   // sidebar item lights there, exactly as "game" lights the
-  // Fast & Victorious item on showdown.html. (Before this,
+  // Fast & Victorious item on fast-victorious.html. (Before this,
   // stamp.html fell through to "signin", which also kept
   // the top bar's sign-in link suppressed there; the game
   // pages now behave alike.)
@@ -5512,7 +5519,7 @@ function renderShell(){
           // the games is a different thing and stays. (SHELL-
           // SPEC's sidebar list changed in the same commit.)
           item(READ_URL, "📖", rrgT("nav.origin"), "read") +
-          item("showdown.html", "🎮", rrgT("nav.showdown"), "game") +
+          item("fast-victorious.html", "🎮", rrgT("nav.showdown"), "game") +
           // v2.30.2 (the owner, 22 Dec 2026): the Stamp item joins
           // the menu — "the Stamp the Word page is not in the
           // context menu from the top left hamburger menus".
@@ -5629,10 +5636,10 @@ function renderShell(){
 // Messages item itself — prerendering a dormant page would
 // boot its DM code invisibly in the background for a page
 // nothing links to (the shell skill's preload gate).
-const PRELOAD_PAGES = ["index.html", "home.html", "showdown.html", "settings.html"];
+const PRELOAD_PAGES = ["index.html", "home.html", "fast-victorious.html", "settings.html"];
 let rrgPreloadsInstalled = false;
 function rrgPreloadTargets(){
-  const self = { signin: "index.html", home: "home.html", game: "showdown.html",
+  const self = { signin: "index.html", home: "home.html", game: "fast-victorious.html",
     settings: "settings.html" }[rrgPageName()] || "index.html";
   return PRELOAD_PAGES.filter(function(p){ return p !== self; });
 }
@@ -5714,13 +5721,13 @@ function rrgRenderSessionPill(){
   const s = rrgSessionGet();
   const game = s && s.code ? (s.game === "impostor" ? "impostor" : s.game === "stamp" ? "stamp" : "showdown") : "";
   const here = window.location.pathname.split("/").pop().toLowerCase();
-  const onOwnPage = (game === "impostor" && here === "impostor.html") || (game === "showdown" && here === "showdown.html") || (game === "stamp" && here === "stamp.html");
+  const onOwnPage = (game === "impostor" && here === "impostor.html") || (game === "showdown" && here === "fast-victorious.html") || (game === "stamp" && here === "stamp.html");
   if (!s || !game || onOwnPage){ slot.innerHTML = ""; return; }
   slot.innerHTML = game === "impostor"
     ? '<a class="tb-session" href="impostor.html" title="' + rrgT("shell.sessionTitleImp") + '">' + rrgT("shell.session") + '</a>'
     : game === "stamp"
     ? '<a class="tb-session" href="stamp.html" title="' + rrgT("shell.sessionTitleStamp") + '">' + rrgT("shell.session") + '</a>'
-    : '<a class="tb-session" href="showdown.html" title="' + rrgT("shell.sessionTitle") + '">' + rrgT("shell.session") + '</a>';
+    : '<a class="tb-session" href="fast-victorious.html" title="' + rrgT("shell.sessionTitle") + '">' + rrgT("shell.session") + '</a>';
 }
 
 // ── Profile panel (v2.2.0, items 11+12) ──
@@ -6459,7 +6466,7 @@ const GAME_CARDS = {
   },
   showdown: {
     title: "Fast & Victorious",
-    url: "showdown.html",
+    url: "fast-victorious.html",
     cover: "assets/covers/cover-showdown-rebuilt.webp",
     icon: "assets/icons/icon-showdown.png",
     desc: "Recite the passage from memory — fastest and most faithful wins."
@@ -6561,7 +6568,7 @@ function rrgGameKeyForLink(a){
   if (a.tagName !== "A") return null;
   const href = a.getAttribute("href") || "";
   if (href === "origin.html") return "origin";
-  if (href === "showdown.html") return "showdown";
+  if (href === "fast-victorious.html") return "showdown";
   if (href === "stamp.html") return "stamp";
   return null;
 }
