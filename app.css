@@ -2360,6 +2360,23 @@ body.game-page .rb-name{ position:absolute; top:100%; left:0; margin-top:1px; ma
   color:#FFFFFF; text-shadow:0 1px 3px rgba(0,0,0,.8); transform:translateX(var(--ldx,0px)) translateY(var(--ldy,0px)); }
 body.game-page .rb-marker.lane-a .rb-name{ top:auto; bottom:100%; margin:0 0 1px; }
 body.game-page .rb-marker.is-me .rb-av{ border-color:var(--accent); }
+/* v2.62.1: each character drives a small themed 2D vehicle (fast-victorious.html
+   SD_VEHICLES); sdRaceAnim drives the lean, hop, squash and wheel roll. */
+body.game-page .rb-marker.rb-phys{ transition:none; }
+body.game-page .rb-rig{ position:relative; display:block; width:52px; height:36px; margin-left:-2px; }
+body.game-page .rb-body{ position:absolute; left:0; top:0; width:52px; height:36px; z-index:1; transform-origin:26px 30px;
+  transform:translateY(var(--by,0px)) rotate(var(--lean,0deg)) scale(var(--sx,1),var(--sy,1)); }
+body.game-page .rb-body svg{ position:absolute; left:0; top:0; overflow:visible; }
+body.game-page .rb-body .rb-vcowl{ z-index:2; }
+body.game-page .rb-rig .rb-av{ position:absolute; left:15px; top:2px; width:22px; height:22px; z-index:1; }
+body.game-page .rb-rig .rb-crown{ left:20px; top:-10px; z-index:3; }
+body.game-page .rb-w{ position:absolute; bottom:0; border-radius:50%; box-sizing:border-box; border:2.5px solid var(--tyre,#1F242B);
+  background:radial-gradient(circle,var(--hub,#EEE) 0 22%,transparent 26%), conic-gradient(#4A525D 0 25%,#9AA3AF 0 50%,#4A525D 0 75%,#9AA3AF 0);
+  box-shadow:0 1px 2px rgba(0,0,0,.5); transform:rotate(calc(var(--d,0) * var(--k,9) * 1deg)); }
+body.game-page .rb-w.near{ z-index:2; }
+body.game-page .rb-w.far{ bottom:3px; z-index:0; filter:brightness(.65); }
+body.game-page .rb-w.paddle{ bottom:6px; z-index:0; border-width:2px; background:conic-gradient(#8A5A3A 0 10%,transparent 0 25%,#8A5A3A 0 35%,transparent 0 50%,#8A5A3A 0 60%,transparent 0 75%,#8A5A3A 0 85%,transparent 0); }
+@media (prefers-reduced-motion: reduce){ body.game-page .rb-body, body.game-page .rb-w{ transform:none; } }
 
 /* (4) THE WAITING CENTREPIECE (note #19). Your result
    (the result panel, as always) plus the race and the

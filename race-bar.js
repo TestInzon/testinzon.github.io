@@ -1,0 +1,249 @@
+/* race-bar.js — the flat race bar shared by Fast & Victorious and Stamp the
+   Word (v2.62.1). Load after app-common.js (uses RRG, escapeHTML, avatarById,
+   DEFAULT_AVATAR_ID by name). rrgRaceBarPaint(shell, rows) paints one bar;
+   rows are { id, name, avatarId, p (0..1), finished, me, lane (0|1) }.
+   Fast & Victorious tries its 3D race first and falls back to this. */
+/* v2.62.1 (the owner, 23 Dec 2026): "instead of these wheels can they be put in
+   thematically accurate 2d vehicles (based on their avatars) that also
+   dynamically move based on wiggle physics and gravity". Each character
+   rides a small side-view vehicle themed like its 3D race car and the
+   kart art (koala's leafy green kart, wombat's log kart, platypus's blue
+   kart with a paddle wheel, kangaroo's orange kart). Facing right, 52x36:
+   the back layer sits behind the avatar, the cowl in front of its lower
+   half (so it looks seated), and the wheels roll on their own (sdRaceAnim). */
+const SD_VEHICLE_OF = { dolphin: "surf", wombat: "log", turtle: "canoe", cockatoo: "coast", koala: "leafy",
+  platypus: "paddle", kookaburra: "wing", magpie: "swoop", kangaroo: "roo", wallaby: "hopper" };
+const SD_VEHICLES = {
+  // back: behind the avatar; cowl: in front of it; w: [back x, front x, radius, tyre, hub]; extra wheels
+  surf:   { back: '<path d="M1 12 L15 7 L16 9 L2 14Z" fill="#FFFFFF" stroke="#1874B4" stroke-width="1"/><path d="M9 10 L10 19" stroke="#3A4250" stroke-width="2"/>',
+            cowl: '<path d="M4 18 H40 Q51 19 51 25 Q50 30 44 30 H6 Q2 30 2 25Z" fill="#2FA8EC"/><path d="M6 24 Q14 20 22 24 T38 24 T50 24" fill="none" stroke="#FFFFFF" stroke-width="1.6"/><path d="M4 28 H46" stroke="#1874B4" stroke-width="2"/><circle cx="49" cy="22" r="1.4" fill="#FFF6C8"/>',
+            w: [11, 41, 6.5, "#1F242B", "#F4F7FB"] },
+  log:    { back: '<path d="M3 15 Q1 12 4 11 L9 12 L8 18Z" fill="#69C04A"/>',
+            cowl: '<rect x="2" y="18" width="46" height="12" rx="6" fill="#8A5530"/><path d="M6 21 H40 M8 24.5 H44 M6 27.5 H38" stroke="#B07A4C" stroke-width="1.1"/><ellipse cx="47" cy="24" rx="4" ry="6" fill="#D9AE7C"/><ellipse cx="47" cy="24" rx="2.3" ry="3.6" fill="none" stroke="#A5733F" stroke-width="1"/><circle cx="47" cy="24" r="0.9" fill="#A5733F"/>',
+            w: [11, 40, 7, "#2A2420", "#C9A46E"] },
+  canoe:  { back: '<path d="M2 26 Q4 31 14 31 H40 Q48 31 51 26Z" fill="#C48A4C"/><path d="M12 25 V31 M38 25 V31" stroke="#8A5A3A" stroke-width="1.4"/>',
+            cowl: '<path d="M2 19 Q26 17 51 19 Q49 27 40 28 H12 Q4 27 2 19Z" fill="#27B3A6"/><path d="M4 22 Q26 24 49 22" stroke="#FF6F91" stroke-width="1.6" fill="none"/><g transform="translate(47 17)"><circle r="3" fill="#FF7AA2"/><circle r="1.1" fill="#D81B60"/></g>',
+            w: [12, 40, 6, "#1F242B", "#FFF3D6"] },
+  coast:  { back: '<path d="M3 17 Q2 7 9 4 Q6 11 9 17Z" fill="#FEE23D"/><path d="M8 17 Q8 9 14 7 Q11 12 13 17Z" fill="#FEE23D"/>',
+            cowl: '<path d="M3 19 H38 Q50 19 51 25 Q50 29 46 29 H5 Q2 29 2 25Z" fill="#2D92CE"/><path d="M5 27 H47" stroke="#FEE23D" stroke-width="1.8"/><path d="M30 20 Q34 23 38 20" stroke="#FFFFFF" stroke-width="1.2" fill="none"/><circle cx="49" cy="22" r="1.4" fill="#FFF6C8"/>',
+            w: [11, 41, 6.5, "#1F242B", "#F8EDE2"] },
+  leafy:  { back: '<path d="M2 16 Q3 6 12 6 Q10 12 6 17Z" fill="#3F9A3A"/><path d="M5 16 Q9 9 15 10 Q11 14 9 17Z" fill="#7CC35A"/>',
+            cowl: '<path d="M3 19 H40 Q50 20 50 25 Q49 30 44 30 H6 Q2 30 2 25Z" fill="#4CAF50"/><path d="M28 19 Q36 13 46 18 Q38 22 28 19Z" fill="#7CC35A"/><path d="M28 19 Q37 17 46 18" stroke="#2E7D32" stroke-width="0.8" fill="none"/><path d="M6 25 Q12 21 18 25 Q12 28 6 25Z" fill="#2E7D32"/>',
+            w: [11, 41, 6.5, "#1F242B", "#E8E8E8"] },
+  paddle: { back: '<path d="M8 18 L10 11 H14 L13 18Z" fill="#C0392B"/>',
+            cowl: '<path d="M8 19 H40 Q51 19 51 25 Q50 30 44 30 H10 Q7 30 7 25Z" fill="#FFFFFF"/><path d="M12 20 Q30 26 50 22 Q49 29 44 29 H12Z" fill="#3B7FA6"/><path d="M44 27 Q48 30 52 27" stroke="#F2C230" stroke-width="2" fill="none"/>',
+            w: [16, 42, 6, "#1F242B", "#F2C230"], paddle: true },
+  wing:   { back: '<path d="M2 15 Q12 11 22 15 Q12 19 2 15Z" fill="#4A90E2"/><path d="M8 15 Q15 12 22 15 Q15 18 8 15Z" fill="#A0522D"/>',
+            cowl: '<path d="M3 19 H36 Q44 19 46 22 L52 24 L46 27 Q44 29 38 29 H5 Q2 29 2 25Z" fill="#A0522D"/><path d="M46 22 L52 24 L46 27Z" fill="#333333"/><path d="M5 23 Q18 20 30 23 Q18 27 5 23Z" fill="#4A90E2"/><path d="M12 23 Q22 21 30 23 Q22 26 12 23Z" fill="#7a3f20"/>',
+            w: [11, 38, 6.5, "#1F242B", "#F8EDE2"] },
+  swoop:  { back: '<path d="M1 14 Q8 10 14 13 L12 18Z" fill="#1F2226"/><path d="M3 14 Q8 12 12 14" stroke="#F7F7F0" stroke-width="1.2" fill="none"/>',
+            cowl: '<path d="M3 20 H38 Q44 20 46 22 L50 24 L46 27 Q44 29 38 29 H5 Q2 29 2 25Z" fill="#1F2226"/><path d="M45 22 L51 24.5 L45 27Z" fill="#E9B83B"/><path d="M50 23.6 L52 24.5 L50 25.4Z" fill="#1F2226"/><path d="M6 25 H40" stroke="#F7F7F0" stroke-width="2.4"/>',
+            w: [11, 39, 6.5, "#101318", "#F7F7F0"] },
+  roo:    { back: '<path d="M3 11 H14 V13 H3Z" fill="#F3E3C4"/><path d="M6 13 V19 M11 13 V19" stroke="#3A4250" stroke-width="1.6"/>',
+            cowl: '<path d="M3 19 H38 L50 21 Q51 27 46 29 H5 Q2 29 2 25Z" fill="#E8772E"/><path d="M26 20 L49 22 L46 25 H28Z" fill="#F3E3C4"/><path d="M4 27 H46" stroke="#B5501A" stroke-width="1.6"/><rect x="47" y="21" width="3" height="3" fill="#FFE066"/>',
+            w: [11, 41, 7, "#1F242B", "#E8772E"] },
+  hopper: { back: '<path d="M8 20 l2 -2 l2 2 l2 -2 l2 2 M36 20 l2 -2 l2 2 l2 -2 l2 2" stroke="#C9CED6" stroke-width="1.2" fill="none"/><g fill="#F6D32D"><circle cx="5" cy="12" r="2"/><circle cx="8" cy="10" r="2"/><circle cx="4" cy="15" r="1.8"/></g><path d="M6 17 L9 12" stroke="#8A5A1E" stroke-width="1.4"/>',
+            cowl: '<rect x="3" y="17" width="46" height="11" rx="5.5" fill="#E2A33B"/><path d="M6 25 H46" stroke="#8A5A1E" stroke-width="1.6"/><circle cx="48" cy="21" r="1.4" fill="#FFF6C8"/>',
+            w: [11, 40, 6, "#1F242B", "#F8EDE2"] },
+  kart:   { back: '<path d="M3 12 H13 V14 H3Z" fill="#3A4250"/>',
+            cowl: '<path d="M3 19 H40 Q50 20 50 25 Q49 30 44 30 H6 Q2 30 2 25Z" fill="#E8414F"/>',
+            w: [11, 41, 6.5, "#1F242B", "#F4F7FB"] }
+};
+function sdWheel(cls, x, r, tyre, hub){
+  // a wheel span centred on (x, 36 - r): tyre ring, hub, two spokes (rotation shows)
+  const d = r * 2;
+  return '<i class="rb-w ' + cls + '" style="left:' + (x - r) + 'px;width:' + d + 'px;height:' + d + 'px;' +
+    '--tyre:' + tyre + ';--hub:' + hub + ';--k:' + (57.3 / r).toFixed(2) + '"></i>';
+}
+function sdVehicleHTML(k){
+  const v = SD_VEHICLES[k] || SD_VEHICLES.kart, w = v.w;
+  const svg = function(inner, cls){ return '<svg class="' + cls + '" viewBox="0 0 52 36" width="52" height="36" aria-hidden="true">' + inner + '</svg>'; };
+  return sdWheel("far back", w[0] + 3, w[2] * 0.82, w[3], w[4]) + sdWheel("far front", w[1] - 3, w[2] * 0.82, w[3], w[4]) +
+    '<span class="rb-body">' + svg(v.back, "rb-vback") +
+    '<img class="rb-av" alt=""><span class="rb-crown" aria-hidden="true" hidden>👑</span>' + svg(v.cowl, "rb-vcowl") + '</span>' +
+    (v.paddle ? sdWheel("near paddle", 6, 6.5, "#C0392B", "#8A5A3A") : "") +
+    sdWheel("near back", w[0], w[2], w[3], w[4]) + sdWheel("near front", w[1], w[2], w[3], w[4]);
+}
+/* v2.62.1 (the owner, 23 Dec 2026): "remove the racecar graphic, and just put
+   4 animated wheels on the avatar (two behind, two in front). Dynamically
+   wiggly animations and gravitationally bound still depending on how well
+   they are progressing/regressing." One small spring simulation per racer:
+   - the racer glides to its new progress on a spring (no CSS slide);
+   - the wheels stay on the road and turn exactly with the distance
+     travelled, forward on a gain and backward on a slip (the owner, 23 Dec);
+   - the body does the cartoon inertia on soft suspension: speeding up,
+     the nose lifts and it stretches; braking or slipping back, the nose
+     dips and it squashes; then it rocks and bounces to rest.
+   prefers-reduced-motion: no wobble, lean or hops; racers jump straight to
+   their progress. One rAF loop for every visible race bar, stopped when none
+   is showing. */
+const sdRaceAnim = (function(){
+  const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const shells = new Set();
+  let running = false, last = 0;
+  function st(m){
+    if (!m._ph) m._ph = { x: null, v: 0, tgt: 0, rot: 0, lean: 0, leanV: 0, by: 0, byV: 0, sq: 0, sqV: 0, t: Math.random() * 10 };
+    return m._ph;
+  }
+  function set(m, p){
+    const s = st(m);
+    s.tgt = Math.max(0, Math.min(1, p));
+    if (s.x === null || reduce){ s.x = s.tgt; s.v = 0; m.style.setProperty("--p", String(Math.round(s.x * 1000) / 1000)); }
+    if (!reduce) m.classList.add("rb-phys");
+  }
+  function watch(shell){
+    if (reduce) return;
+    shells.add(shell);
+    if (!running){ running = true; last = 0; requestAnimationFrame(tick); }
+  }
+  function step(m, dt, road){
+    const s = st(m);
+    const k = 26, c = 2 * Math.sqrt(k) * 0.85;           // the racer glides on a spring
+    const a = k * (s.tgt - s.x) - c * s.v;
+    s.v += a * dt; s.x += s.v * dt;
+    if (Math.abs(s.tgt - s.x) < 0.0004 && Math.abs(s.v) < 0.0004){ s.x = s.tgt; s.v = 0; }
+    const vpx = s.v * road, apx = a * road;
+    // Wheels never leave the road: they only turn, exactly with the distance
+    // travelled (forward on a gain, backward on a slip). --d is px travelled;
+    // each wheel turns d / r radians (its own --k = 57.3 / r).
+    s.rot += vpx * dt;
+    // The body does the cartoon inertia on soft suspension:
+    // speeding up, the nose lifts and the body stretches; braking or
+    // slipping back, the nose dips and the body squashes; then it rocks
+    // and bounces to rest.
+    const pitchT = Math.max(-12, Math.min(12, -apx * 0.011));   // deg; negative = nose up
+    const pa = 140 * (pitchT - s.lean) - 7 * s.leanV; s.leanV += pa * dt; s.lean += s.leanV * dt;
+    const sqT = Math.max(-0.14, Math.min(0.14, -apx * 0.00012));  // + squash, - stretch
+    const qa = 220 * (sqT - s.sq) - 9 * s.sqV; s.sqV += qa * dt; s.sq += s.sqV * dt;
+    const byT = Math.min(1.5, Math.abs(apx) * 0.0016);           // suspension sinks under load
+    const ba = 260 * (byT - s.by) - 10 * s.byV; s.byV += ba * dt; s.by += s.byV * dt;
+    if (s.by < -1.2){ s.by = -1.2; s.byV = 0; }                  // the body stays on its wheels
+    m.style.setProperty("--p", String(Math.round(s.x * 10000) / 10000));
+    m.style.setProperty("--d", s.rot.toFixed(2));
+    m.style.setProperty("--lean", s.lean.toFixed(2) + "deg");
+    m.style.setProperty("--by", s.by.toFixed(2) + "px");
+    m.style.setProperty("--sy", (1 - s.sq * 0.6).toFixed(3));
+    m.style.setProperty("--sx", (1 + s.sq * 0.45).toFixed(3));
+  }
+  function tick(now){
+    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now;
+    let any = false;
+    shells.forEach(function(shell){
+      if (shell.hidden || !shell.isConnected || !shell.offsetParent){ shells.delete(shell); return; }
+      const track = shell.querySelector(".rb-track"); if (!track) return;
+      const road = Math.max(1, track.clientWidth - 62);
+      Object.keys(shell._markers || {}).forEach(function(id){ step(shell._markers[id], dt, road); });
+      any = true;
+    });
+    if (any) requestAnimationFrame(tick); else running = false;
+  }
+  return { set: set, watch: watch };
+})();
+/* v2.59.2 (the owner, 23 Dec 2026: "fix overlapping names"): name labels are
+   placed by their real width in pixels, not by a progress gap. The old
+   rule (racers within 11% fan out) missed labels that are ~100px wide on
+   a ~330px phone road, so the owner · 62% and Kimberley · 83% ran together.
+   Per lane, leader first, each label takes the first free spot: its own
+   row first (sliding a label-width along the road, toward the emptier
+   end, then the other way), then one row further out from the road (the
+   track's margin is wide enough for two rows), and only then one row in
+   over the road. A spot is free when the label clears every label
+   already placed in that row by 4px and stays on the road. Never fully
+   free (a ten-seat pile-up): the least-overlapping spot. Same in every
+   language; tests/check-v2592.js holds it. */
+function sdRaceLabels(track, rows, markers){
+  const W = track.clientWidth;
+  if (!W) return;
+  const GAP = 4, ROW = 13, road = W - 62;
+  [0, 1].forEach(function(lane){
+    const inLane = rows.filter(function(r){ return (r.lane ? 1 : 0) === lane; })
+      .slice().sort(function(a, b){ return b.p - a.p; });
+    const placed = [];
+    inLane.forEach(function(r){
+      const m = markers[r.id]; if (!m) return;
+      const nm = m.querySelector(".rb-name"); if (!nm) return;
+      const w = nm.offsetWidth || 80;
+      const mx = 2 + Math.max(0, Math.min(1, r.p)) * road;
+      const flip = r.p > 0.8;
+      const x0 = flip ? mx + 48 - w : mx;
+      const dir = r.p > 0.5 ? -1 : 1;
+      const cols = [0, dir, 2 * dir, -dir, -2 * dir];
+      let best = null;
+      for (let row = 0; row < 3 && !(best && best.over === 0); row++){
+        for (let c = 0; c < cols.length; c++){
+          const dx = cols[c] * (w + GAP + 2), left = x0 + dx, right = left + w;
+          if (left < 0 || right > W) continue;
+          let over = 0;
+          placed.forEach(function(q){
+            if (q.row !== row) return;
+            over += Math.max(0, Math.min(right + GAP, q.right) - Math.max(left - GAP, q.left));
+          });
+          if (!best || over < best.over) best = { row: row, dx: dx, left: left, right: right, over: over };
+          if (over === 0) break;
+        }
+      }
+      if (!best) best = { row: 0, dx: 0, left: x0, right: x0 + w, over: 0 };
+      placed.push(best);
+      // row 1 steps away from the road (lane A up, lane B down) into the
+      // track's wider margin; row 2, the last resort, steps in over the road.
+      const out = lane === 0 ? -1 : 1, step = best.row === 1 ? out : best.row === 2 ? -out : 0;
+      nm.style.setProperty("--ldy", step * ROW + "px");
+      nm.style.setProperty("--ldx", best.dx + "px");
+      nm.dataset.row = best.row;
+    });
+  });
+}
+function rrgRaceBarPaint(shell, rows){
+  if (!shell) return;
+  if (!rows){ shell.hidden = true; return; }
+  shell.hidden = false;
+  if (!shell.firstChild){
+    shell.innerHTML = '<div class="rb-title">' + escapeHTML(RRG.t("sd.raceH")) + '</div>' +
+      '<div class="rb-track"><div class="rb-finish"></div></div>';
+  }
+  const track = shell.querySelector(".rb-track");
+  if (!track) return;
+  if (!shell._markers) shell._markers = {};
+  const seen = {};
+  // The leader: the highest progress; a finished seat
+  // leads until someone else also finishes ahead of it
+  // (rows arrive in seat order, so ties keep the crown
+  // with the earlier seat — stable, no flicker).
+  let leader = null;
+  rows.forEach(function(r){ if (!leader || r.p > leader.p) leader = r; });
+  rows.forEach(function(r){
+    seen[r.id] = true;
+    let m = shell._markers[r.id];
+    if (!m){
+      m = document.createElement("div");
+      m.className = "rb-marker";
+      m.innerHTML = '<span class="rb-cluster"><span class="rb-rig" aria-hidden="true"></span><span class="rb-name"></span></span>';
+      track.appendChild(m);
+      shell._markers[r.id] = m;
+    }
+    m.className = "rb-marker lane-" + (r.lane ? "b" : "a") + (r.me ? " is-me" : "");
+    // v2.62.1: each character drives its own little vehicle (built once per avatar)
+    const vk = SD_VEHICLE_OF[r.avatarId] || "kart";
+    if (m.dataset.veh !== vk){ m.querySelector(".rb-rig").innerHTML = sdVehicleHTML(vk); m.dataset.veh = vk; }
+    sdRaceAnim.set(m, r.p);
+    const av = m.querySelector(".rb-av");
+    const avRec = avatarById(r.avatarId) || avatarById(DEFAULT_AVATAR_ID);
+    if (avRec && av.getAttribute("src") !== avRec.src) av.setAttribute("src", avRec.src);
+    const crown = m.querySelector(".rb-crown");
+    if (crown) crown.hidden = !(leader && leader.id === r.id);
+    const avImg = m.querySelector(".rb-av");
+    const nm = m.querySelector(".rb-name");
+    const label = r.name + " · " + (r.finished ? "✅ " : "") + Math.round(r.p * 100) + "%";
+    if (nm.textContent !== label) nm.textContent = label;
+    /* Near the finish the label right-aligns to the
+       cluster instead of running off the road's edge. */
+    const flip = r.p > 0.8;
+    nm.style.left = flip ? "auto" : "0";
+    nm.style.right = flip ? "0" : "auto";
+  });
+  Object.keys(shell._markers).forEach(function(id){
+    if (!seen[id]){ shell._markers[id].remove(); delete shell._markers[id]; }
+  });
+  sdRaceLabels(track, rows, shell._markers);
+  sdRaceAnim.watch(shell);
+}

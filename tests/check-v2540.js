@@ -7,7 +7,8 @@ const fv = fs.readFileSync(path.join(root, "fast-victorious.html"), "utf8");
 const r3 = fs.readFileSync(path.join(root, "race3d.js"), "utf8");
 check("race3d.js is loaded as a module by Fast & Victorious", /<script type="module" src="race3d\.js\?v=[\d.]+"><\/script>/.test(fv));
 check("sdPaintRace hands the rows to the 3D race first", /if \(window\.Race3D && window\.Race3D\.ok && window\.Race3D\.paint\(shell, rows\)\) return;/.test(fv));
-check("the flat road still paints when 3D is not there (hook comes before it)", fv.indexOf("Race3D.paint(shell, rows)") < fv.indexOf('const track = shell.querySelector(".rb-track");'));
+// v2.62.0: the flat road lives in race-bar.js (rrgRaceBarPaint), called after the 3D hook
+check("the flat road still paints when 3D is not there (hook comes before it)", fv.indexOf("Race3D.paint(shell, rows)") > -1 && fv.indexOf("Race3D.paint(shell, rows)") < fv.indexOf("rrgRaceBarPaint(shell, rows);"));
 check("all ten avatars map to a car", ["dolphin","wombat","turtle","cockatoo","koala","platypus","kookaburra","magpie","kangaroo","wallaby"].every(a => new RegExp(a + ": '").test(r3.slice(r3.indexOf("CHAR_BY_AVATAR")))));
 check("Korean car names come from the game's own avatar names", /tr\('avatar\.' \+ AVATAR_OF\[ch\.key\]/.test(r3));
 check("Korean pit sign uses the game's own title", /tr\('nav\.showdown'/.test(r3));

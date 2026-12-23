@@ -7,8 +7,11 @@ let pass = 0, fail = 0;
 function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n); } }
 const fv = fs.readFileSync(path.join(root, "fast-victorious.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "app.css"), "utf8");
-const paint = fv.slice(fv.indexOf("function sdPaintRace("), fv.indexOf("function sdRenderRace("));
-const lab = fv.slice(fv.indexOf("function sdRaceLabels("), fv.indexOf("function sdPaintRace("));
+// v2.62.0: the flat bar moved to race-bar.js (shared with Stamp the Word)
+const rb = fs.readFileSync(path.join(root, "race-bar.js"), "utf8");
+const paint = rb.slice(rb.indexOf("function rrgRaceBarPaint("));
+const lab = rb.slice(rb.indexOf("function sdRaceLabels("), rb.indexOf("function rrgRaceBarPaint("));
+const fvPaint = fv.slice(fv.indexOf("function sdPaintRace("), fv.indexOf("function sdRenderRace("));
 check("sdPaintRace hands label placement to sdRaceLabels after painting", /sdRaceLabels\(track, rows, shell\._markers\);/.test(paint));
 check("the old 11%-gap rule is gone", !/>= 0\.11/.test(paint) && !/dy\[r\.id\]/.test(paint));
 check("labels are measured, not guessed from progress", /offsetWidth/.test(lab));
@@ -17,6 +20,6 @@ check("labels stay on the road", /left < 0 \|\| right > W/.test(lab));
 check("columns try both directions (middle of a narrow road)", /const cols = \[0, dir, 2 \* dir, -dir, -2 \* dir\];/.test(lab));
 check("second row steps away from the road, not over the pictures", /best\.row === 1 \? out/.test(lab));
 check("the track's margin holds two label rows", /body\.game-page \.rb-track\{ position:relative; height:106px; margin:30px 0;/.test(css));
-check("the 3D race still comes first", paint.indexOf("Race3D.paint(shell, rows)") > -1 && paint.indexOf("Race3D.paint(shell, rows)") < paint.indexOf("sdRaceLabels("));
+check("the 3D race still comes first", fvPaint.indexOf("Race3D.paint(shell, rows)") > -1 && fvPaint.indexOf("Race3D.paint(shell, rows)") < fvPaint.indexOf("rrgRaceBarPaint("));
 console.log("check-v2592: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.62.1] — 2026-12-23 AEDT — 🏁 Character vehicles on the flat race bar (Fast & Victorious and Stamp the Word)
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "Yes done both", to the vehicles on Test for both games; revert point 48b4825). **Files:** race-bar.js (NEW, shared), fast-victorious.html and stamp.html (use it; the race car and the truck are gone), app.css, the live pages (`?v=2.62.1`), tests/check-v2621.js (NEW), tests/check-v2592.js and check-v2540.js (now read race-bar.js / rrgRaceBarPaint).
+- **Who sees it:** Stamp the Word always; Fast & Victorious where the 3D race can't load.
+- **Vehicles (2D, side view, themed like the 3D cars and the kart art):** Finn surf kart, Wommy log kart, Lumi canoe with hibiscus, Koki coast roadster with crest feathers, Koda leafy green kart, Paddy blue-and-white kart with a turning paddle wheel, Kiki wing racer with a beak nose, Maggie black-and-white swooper, Roo orange-and-cream kart, Wally wattle-gold hopper. Unknown avatars get a plain red kart.
+- **Movement (the owner's notes):** wheels stay on the road and turn exactly with the distance travelled, forward on a gain and backward on a slip. The body does the cartoon inertia on soft suspension: nose up and stretch when speeding up, nose down and squash when braking or slipping back, then rocks and settles. Reduce motion: no animation, racers jump to place.
+- **One painter for both games:** the bar is now in race-bar.js (shared multiplayer code in one file), so Stamp the Word also gets the v2.59.2 name placement; its old 11% rule is gone.
+- **Checked in a browser:** both games, English and Korean, 320/390/1000px, six races: 0 name overlaps, none off the road.
+
+---
+
+
 ## 🚀 [2.62.0] — 2026-12-23 AEDT — 🧩 Consistency fixes, batch 1: invites, session pill, notification text, privacy switches, Korean wording
 
 **Status: 🚀 DEPLOYED to Test** (the owner, 23 Dec: "Yes can fix the bugs now", after the consistency audit; revert point 43678cc). **Files:** stamp.html, fast-victorious.html, app-common.js, settings.html, the 8 live pages (`?v=2.62.0`), tests/check-v2-consistency.js (163 checks).
