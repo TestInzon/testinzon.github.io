@@ -31,16 +31,21 @@
    n: true while it needs review, l: misses so far, t: last review ms }.
    Store: { v: 1, r: { "<ch:v>": record } }.
 
-   Signed-in players: their reviews will live in Firebase under
-   users/<uid>/stats/review, which waits for the owner's yes. Until then
-   RV_CLOUD is false and the Today card shows for guests only.
+   Signed-in players (v2.55.0, the owner's "yes", 23 Dec 2026): their
+   reviews live in Firebase at users/<uid>/stats/review/<ch:v>, the
+   player's own owner-only stats. Data is only ADDED there: memorised
+   verses (stats.versesMemorised) are read, never changed; a verse
+   joins with one update() of new children; a review writes its one
+   verse's record in a transaction. Nothing else in the account is
+   written, and guest reviews on the device are never merged into an
+   account (the v2.48.0 rule: guest progress stays separate).
 
    The grader between the PURE markers is a byte-for-byte copy of
    Fast & Victorious's (tests/check-v2520.js keeps the two identical),
    so a review marks words exactly the way the game does. */
 (function(){
 "use strict";
-var RV_CLOUD = false;
+var RV_CLOUD = true;
 //__PURE_START__
 function normWord(w){
   return w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
@@ -263,6 +268,8 @@ var RV_STR = {
   doneNext:    { en: "Your next review is on {date}.", ko: "다음 복습은 {date}에 있어요." },
   backHome:    { en: "Back to Home", ko: "홈으로" },
   loadFail:    { en: "The verses couldn't load. Check your connection and try again.", ko: "구절을 불러오지 못했어요. 연결을 확인하고 다시 해 보세요." },
+  saveFail:    { en: "This review couldn't be saved. Check your connection; the verse will come back so you can try again.", ko: "이번 복습을 저장하지 못했어요. 연결을 확인해 주세요. 구절이 다시 나와서 또 해 볼 수 있어요." },
+  loadingCard: { en: "Loading your reviews…", ko: "복습을 불러오는 중…" },
   ref:         { en: "Revelation {c}:{v}", ko: "계시록 {c}:{v}" },
   legend:      { en: "Red = missed or wrong · orange = misspelt (still a pass)", ko: "빨강 = 빠졌거나 틀린 단어 · 주황 = 철자 실수 (통과로 인정)" }
 };
@@ -317,23 +324,48 @@ function rvVerseText(chapters, key){
 }
 
 // ── The Today card on Home ──
-var rv = { store: null, today: 0, queue: [], i: 0, passed: 0, failed: 0, text: null, checked: false };
+var rv = { store: null, today: 0, queue: [], i: 0, passed: 0, failed: 0, text: null, checked: false, owner: null, gen: 0, saveFails: 0 };
+function rvOwner(){ return RRG.user ? "uid:" + RRG.user.uid : "guest"; }
 function rvActive(){
   if (!window.RRG || !RRG.ready) return false;
-  if (RRG.user) return RV_CLOUD;
+  if (RRG.user) return RV_CLOUD && !!RRG.available && !!RRG._db;
   return true;
 }
-function rvRefresh(){
+function rvStatsRef(uid){ return RRG._db.ref("users/" + uid + "/stats"); }
+// Loads this player's store (and enrols newly memorised verses).
+// Resolves { store, owner }; a signed-in load that a sign-out or
+// switch overtakes rejects, so it never lands on another account.
+function rvLoad(){
   rv.today = rvDay(Date.now());
-  rv.store = rvGuestLoad();
-  if (rvEnrol(rv.store, rvGuestSessionKeys(), rv.today)) rvGuestSave(rv.store);
+  var today = rv.today;
+  if (!RRG.user){
+    var g = rvGuestLoad();
+    if (rvEnrol(g, rvGuestSessionKeys(), today)) rvGuestSave(g);
+    return Promise.resolve({ store: g, owner: "guest" });
+  }
+  var uid = RRG.user.uid, base = rvStatsRef(uid);
+  return Promise.all([base.child("versesMemorised").once("value"), base.child("review").once("value")]).then(function(sn){
+    if (!RRG.user || RRG.user.uid !== uid) throw new Error("switched");
+    var mem = sn[0].val() || {}, raw = sn[1].val() || {};
+    var store = rvEmpty();
+    Object.keys(raw).forEach(function(k){
+      var r = raw[k];
+      if (rvValidKey(k) && r && typeof r === "object" && typeof r.d === "number") store.r[k] = r;
+    });
+    var had = {};
+    Object.keys(store.r).forEach(function(k){ had[k] = true; });
+    var joined = rvEnrol(store, Object.keys(mem).filter(function(k){ return mem[k]; }), today);
+    if (!joined) return { store: store, owner: "uid:" + uid };
+    var add = {};
+    Object.keys(store.r).forEach(function(k){ if (!had[k]) add[k] = store.r[k]; });
+    var done = { store: store, owner: "uid:" + uid };
+    // If the save is refused, still show the card (the new verses
+    // aren't due until tomorrow) with the note; the next visit retries.
+    return base.child("review").update(add).then(function(){ return done; }, function(){ rv.saveFails++; return done; });
+  });
 }
-function rvRenderCard(){
-  var panel = document.getElementById("todayPanel");
-  if (!panel) return;
-  if (!rvActive()){ panel.classList.add("hidden"); return; }
-  rvRefresh();
-  var c = rvCounts(rv.store, rv.today);
+function rvPaint(panel, store){
+  var c = rvCounts(store, rv.today);
   var total = c.memorised + c.needsReview;
   var html = '<h2>' + esc(rvT("todayH")) + '</h2>';
   if (!total){
@@ -343,17 +375,39 @@ function rvRenderCard(){
     if (c.due){
       html += '<p class="rv-lead rv-due">' + esc(c.due === 1 ? rvT("dueOne") : rvT("dueMany", { n: c.due })) + '</p>';
     } else {
-      var nd = rvNextDay(rv.store, rv.today);
+      var nd = rvNextDay(store, rv.today);
       html += '<p class="rv-lead">' + esc(rvT("caughtUp", { date: nd === null ? "" : rvFmtDay(nd) })) + '</p>';
     }
     html += '<p class="rv-counts">' + esc(c.needsReview ? rvT("counts", { m: c.memorised, r: c.needsReview }) : rvT("countsNone", { m: c.memorised })) + '</p>';
     if (c.due) html += '<div class="btn-row"><button type="button" class="primary" id="rvStart">' + esc(rvT("start")) + '</button></div>';
     if (!RRG.user) html += '<p class="note rv-device">' + esc(rvT("device")) + '</p>';
   }
+  if (rv.saveFails) html += '<p class="note rv-save-fail" role="alert">' + esc(rvT("saveFail")) + '</p>';
   panel.innerHTML = html;
   panel.classList.remove("hidden");
   var b = document.getElementById("rvStart");
   if (b) b.onclick = rvOpen;
+}
+function rvRenderCard(){
+  var panel = document.getElementById("todayPanel");
+  if (!panel) return Promise.resolve();
+  if (!rvActive()){ panel.classList.add("hidden"); rv.owner = null; return Promise.resolve(); }
+  var owner = rvOwner(), gen = ++rv.gen;
+  if (owner !== rv.owner){
+    // A different player: never show the last one's numbers.
+    rv.store = null; rv.saveFails = 0;
+    panel.innerHTML = '<h2>' + esc(rvT("todayH")) + '</h2><p class="rv-counts">' + esc(rvT("loadingCard")) + '</p>';
+    panel.classList.remove("hidden");
+  }
+  return rvLoad().then(function(res){
+    if (gen !== rv.gen || res.owner !== rvOwner()) return;
+    rv.store = res.store; rv.owner = res.owner;
+    rvPaint(panel, rv.store);
+  }).catch(function(){
+    if (gen !== rv.gen) return;
+    if (rv.store && rv.owner === rvOwner()) rvPaint(panel, rv.store);
+    else panel.classList.add("hidden");
+  });
 }
 
 // ── The review sheet ──
@@ -378,7 +432,8 @@ function rvSheet(){
   return el;
 }
 function rvOpen(){
-  rvRefresh();
+  if (!rv.store) return;
+  rv.today = rvDay(Date.now());
   rv.queue = rvDueKeys(rv.store, rv.today);
   if (!rv.queue.length) return;
   rv.i = 0; rv.passed = 0; rv.failed = 0; rv.checked = false;
@@ -432,6 +487,36 @@ function rvMarksHTML(targetTokens, grade){
     return '<span class="w-wrong" title="' + esc(mk.said || "") + '">' + esc(t.raw) + '</span>';
   }).join(" ");
 }
+// Saves one verse's result and returns its new record at once (the
+// sheet never waits on the network). Guests: the device store, re-read
+// first in case another tab reviewed. Signed in: a transaction on that
+// one verse's record; if it fails, the card says so and the verse stays
+// as it was on the server, so it simply comes back.
+function rvSave(key, ok){
+  var today = rvDay(Date.now()), now = Date.now();
+  if (!RRG.user){
+    rv.store = rvGuestLoad();
+    var rg = rvApply(rv.store, key, ok, today, now);
+    rvGuestSave(rv.store);
+    return rg;
+  }
+  var uid = RRG.user.uid;
+  var rec = rvApply(rv.store, key, ok, today, now);
+  try {
+    rvStatsRef(uid).child("review/" + key).transaction(function(cur){
+      var one = rvEmpty();
+      if (cur && typeof cur === "object") one.r[key] = cur;
+      return rvApply(one, key, ok, today, now);
+    }).then(function(res){
+      if (!res || !res.committed) throw new Error("not committed");
+    }).catch(function(){
+      rv.saveFails++;
+      var note = document.getElementById("rvResult");
+      if (note && rv.queue[rv.i] === key) note.insertAdjacentHTML("beforeend", '<p class="note rv-save-fail" role="alert">' + esc(rvT("saveFail")) + '</p>');
+    });
+  } catch(e){ rv.saveFails++; }
+  return rec;
+}
 function rvCheck(gaveUp){
   if (rv.checked) return;
   rv.checked = true;
@@ -442,10 +527,7 @@ function rvCheck(gaveUp){
   var target = tokeniseWords(text);
   var grade = gradeRecitation(target, tokeniseWords(typed), "type");
   var ok = !gaveUp && rvPassed(grade);
-  // Re-read the store first: another tab may have reviewed meanwhile.
-  rv.store = rvGuestLoad();
-  var rec = rvApply(rv.store, key, ok, rvDay(Date.now()), Date.now());
-  rvGuestSave(rv.store);
+  var rec = rvSave(key, ok);
   if (ok) rv.passed++; else rv.failed++;
   sfx(ok ? "correct" : "wrong");
   if (input) input.readOnly = true;
@@ -463,7 +545,7 @@ function rvCheck(gaveUp){
   try { nb.focus(); } catch(e){}
 }
 function rvDone(){
-  var store = rvGuestLoad(), today = rvDay(Date.now());
+  var store = rv.store || rvEmpty(), today = rvDay(Date.now());
   var nd = rvNextDay(store, today);
   var el = rvSheet();
   el.innerHTML = '<div class="rv-card">' + rvTop() +

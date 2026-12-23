@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.55.0] — 2026-12-23 AEDT — ☁️ Spaced review saves for signed-in players (Firebase, add-only)
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "yes all", including saving signed-in players' reviews to Firebase; revert point 753531c). **Files:** review.js (RV_CLOUD on, Firebase load and save, save-failure note in English and Korean), the 8 live pages (`?v=2.55.0`), tests/check-v2520.js (signed-in section with a fake database).
+- **Where it saves:** `users/<uid>/stats/review/<chapter:verse>` = `{ b, d, n, l, t }` (box, due day, needs review, misses, last review time). That is the player's own owner-only stats node; no database rules change.
+- **Add-only:** on Home, memorised verses (`stats.versesMemorised`, read only) that have no review record yet join with ONE `update()` that adds only those new children; each review writes ONE verse's record in a transaction. Nothing else is written: versesMemorised, trackers, profile, history and every other field stay exactly as they were. Guest reviews on the device are never merged into an account, and an account's never shows to a guest (v2.48.0 rule).
+- **The Today card for signed-in players:** same card as guests, without the "on this device" line. Existing memorised verses all join, spread at 10 a day from tomorrow, and none are lost.
+- **If Firebase refuses or can't be reached:** a refused review save shows a note in the sheet and on the card, and the verse stays as it was on the server, so it comes back; a refused first load hides the card rather than show wrong numbers.
+- **Not changed yet (needs the owner's yes, it changes existing numbers):** the public "verses memorised" tracker and the Profile count still count every verse that ever reached 100%; the Today card counts only verses holding up in review.
+- tests/check-v2520.js — 181/181: the signed-in walk checks the exact writes (one add, then one transaction per review), that every other field is byte-for-byte unchanged, a second visit writes nothing, refused writes and reads, and accounts and guests kept apart.
+
+---
+
 ## 🚀 [2.54.1] — 2026-12-23 AEDT — 🇰🇷 Korean checked against the English, site-wide
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "let's check the korean translation if it's all matching to the english well. Also whenever we build something in english always make the korean counterpart"; revert point 7641419). **Files:** app-common.js, origin.html, home.html, index.html, fast-victorious.html, stamp.html, the 8 live pages (`?v=2.54.1`), tests/check-v2541.js (NEW).

@@ -88,7 +88,12 @@ check("an empty verse never passes", R(`rvPassed({ total: 0, wrong: 0, missed: 0
 check("Home has the Today card above the Study shelf", home.indexOf('id="todayPanel"') > 0 && home.indexOf('id="todayPanel"') < home.indexOf('id="studyPanel"'));
 check("Home loads review.js after app-common.js", home.indexOf('src="review.js?v=') > home.indexOf('src="app-common.js?v='));
 check("Home loads review.css", /href="review\.css\?v=[\d.]+"/.test(home));
-check("no Firebase writes until the owner says yes", /var RV_CLOUD = false;/.test(rvSrc) && !/\.ref\(|\.set\(|\.update\(|\.transaction\(/.test(rvSrc));
+// v2.55.0 (the owner's yes): signed-in reviews save to Firebase, adding data only.
+check("signed-in saving is on", /var RV_CLOUD = true;/.test(rvSrc));
+check("no set() or remove() anywhere: nothing is overwritten or deleted", !/(?<!classList)\.(set|remove|setWithPriority)\(/.test(rvSrc));
+check("one update(), only adding verses under stats/review", (rvSrc.match(/\.update\(/g) || []).length === 1 && /base\.child\("review"\)\.update\(add\)/.test(rvSrc));
+check("one transaction(), on one verse's record", (rvSrc.match(/\.transaction\(/g) || []).length === 1 && /child\("review\/" \+ key\)\.transaction\(/.test(rvSrc));
+check("every database path is the player's own stats", (rvSrc.match(/\.ref\(/g) || []).length === 1 && /RRG\._db\.ref\("users\/" \+ uid \+ "\/stats"\)/.test(rvSrc));
 
 // ── 5. The card and the sheet, in a small fake page ──
 function fakePage(opts){
@@ -99,7 +104,7 @@ function fakePage(opts){
       classList: { set: new Set(), add(c){ this.set.add(c); }, remove(c){ this.set.delete(c); }, contains(c){ return this.set.has(c); }, toggle(c, on){ on ? this.set.add(c) : this.set.delete(c); } },
       setAttribute(k, v){ this.attrs[k] = v; }, getAttribute(k){ return this.attrs[k] ?? null; },
       addEventListener(t, f){ (this["_" + t] = this["_" + t] || []).push(f); },
-      appendChild(c){ this.children.push(c); if (c.id) els[c.id] = c; }, focus(){}, click(){ this.onclick && this.onclick(); } };
+      appendChild(c){ this.children.push(c); if (c.id) els[c.id] = c; }, insertAdjacentHTML(w, h){ this._html += h; }, focus(){}, click(){ this.onclick && this.onclick(); } };
     Object.defineProperty(e, "className", { set(v){ v.split(/\s+/).filter(Boolean).forEach(c => e.classList.add(c)); } });
     Object.defineProperty(e, "innerHTML", { get(){ return e._html; }, set(v){
       e._html = v;
@@ -115,7 +120,16 @@ function fakePage(opts){
   const window = { localStorage: { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)) },
     addEventListener(){}, __TRANS_PARTS: opts.trans || { niv2011: [{ chapter: 3, verses: [[20, verse]] }, { chapter: 1, verses: [[3, "Blessed is the one who reads aloud the words of this prophecy"]] }] } };
   const cbs = [];
-  const RRG = { ready: true, user: opts.user || null, langPref: () => opts.lang || "en", onChange(cb){ cbs.push(cb); cb(RRG); } };
+  const tree = opts.tree || {}, writes = [];
+  const getAt = pth => pth.split("/").filter(Boolean).reduce((o, k) => (o && typeof o === "object") ? o[k] : undefined, tree);
+  const setAt = (pth, v) => { const ks = pth.split("/").filter(Boolean); let o = tree; ks.slice(0, -1).forEach(k => { o[k] = o[k] || {}; o = o[k]; }); o[ks[ks.length - 1]] = JSON.parse(JSON.stringify(v)); };
+  function ref(pth){ return {
+    child: c => ref(pth + "/" + c),
+    once: () => opts.dbFail ? Promise.reject(new Error("denied")) : Promise.resolve({ val: () => { const v = getAt(pth); return v === undefined ? null : JSON.parse(JSON.stringify(v)); } }),
+    update: obj => { if (opts.writeFail) return Promise.reject(new Error("denied")); writes.push(["update", pth, obj]); Object.keys(obj).forEach(k => setAt(pth + "/" + k, obj[k])); return Promise.resolve(); },
+    transaction: fn => { if (opts.writeFail) return Promise.reject(new Error("denied")); const cur = getAt(pth); const nv = fn(cur === undefined ? null : JSON.parse(JSON.stringify(cur))); writes.push(["transaction", pth, nv]); setAt(pth, nv); return Promise.resolve({ committed: true }); }
+  }; }
+  const RRG = { ready: true, available: true, _db: { ref }, user: opts.user || null, langPref: () => opts.lang || "en", onChange(cb){ cbs.push(cb); cb(RRG); } };
   window.RRG = RRG;
   const now = opts.now;
   const FakeDate = class extends Date { constructor(...a){ a.length ? super(...a) : super(now); } static now(){ return now; } };
@@ -123,19 +137,20 @@ function fakePage(opts){
     guestVersesGet: () => JSON.parse(sess.get("rrgGuestVerses") || "{}") };
   vm.createContext(c);
   vm.runInContext(rvSrc, c);
-  return { els, store, panel, cbs, docEl, flush: () => new Promise(r => setImmediate(r)) };
+  return { els, store, panel, cbs, docEl, tree, writes, RRG, flush: () => new Promise(r => setImmediate(r)) };
 }
 (async function(){
   const day0 = new Date(2026, 11, 23, 10, 0).getTime(), day1 = new Date(2026, 11, 24, 10, 0).getTime();
   // A guest with nothing memorised sees how to start.
   let p = fakePage({ now: day0 });
+  await p.flush(); await p.flush();
   check("guest with no verses: the card shows", !p.panel.classList.contains("hidden"));
   check("guest with no verses: it says how to start", /Score 100%/.test(p.panel.innerHTML) && /fast-victorious\.html/.test(p.panel.innerHTML));
   // Signed in: hidden until reviews save to Firebase.
-  p = fakePage({ now: day0, user: { uid: "u1" } });
-  check("signed in: the card stays hidden for now", p.panel.classList.contains("hidden"));
+  // (signed-in players: section 7)
   // The guest memorised two verses this session (today).
   p = fakePage({ now: day0, session: { rrgGuestVerses: JSON.stringify({ "3:20": true, "1:3": true }) } });
+  await p.flush(); await p.flush();
   const saved = JSON.parse(p.store.get("rrgGuestReview"));
   check("this session's verses are kept on the device", Object.keys(saved.r).sort().join() === "1:3,3:20");
   check("the same day: nothing due, the card names tomorrow", /All caught up/.test(p.panel.innerHTML) && /Thu,? 24 Dec/.test(p.panel.innerHTML));
@@ -143,6 +158,7 @@ function fakePage(opts){
   check("the card says reviews stay on this device", /kept on this device/.test(p.panel.innerHTML));
   // Next day, new session: sessionStorage is gone, the device store isn't.
   p = fakePage({ now: day1, local: { rrgGuestReview: JSON.stringify(saved) } });
+  await p.flush(); await p.flush();
   check("next day: 2 verses due", /2 verses to review today/.test(p.panel.innerHTML) && !!p.els.rvStart);
   p.els.rvStart.click();
   await p.flush();
@@ -163,10 +179,63 @@ function fakePage(opts){
   const after = JSON.parse(p.store.get("rrgGuestReview"));
   check("saved: 1:3 box 2, due in 3 days", after.r["1:3"].b === 2 && after.r["1:3"].d - saved.r["1:3"].d === 3 && !after.r["1:3"].n);
   check("saved: 3:20 needs review, due tomorrow", after.r["3:20"].n === true && after.r["3:20"].d === saved.r["3:20"].d + 1);
-  p.els.rvBack.click();
+  p.els.rvBack.click(); await p.flush();
   check("closing returns to Home and the card updates", !p.docEl.classList.contains("rv-open") && /1 memorised · 1 need review/.test(p.panel.innerHTML));
   check("nothing more due today", !/to review today/.test(p.panel.innerHTML));
 
+
+  // ── 7. Signed in: reviews save to Firebase, adding data only ──
+  const before = { users: { uB: { stats: { gamesPlayed: 4, wordsRevealed: 5, versesMemorised: { "3:20": true, "1:3": true }, history: [{ pct: 100 }] }, trackers: { verses: 2, words: 5 }, profile: { name: "TesterB" } } } };
+  const snapshot = JSON.stringify(before);
+  p = fakePage({ now: day0, user: { uid: "uB" }, tree: before });
+  await p.flush(); await p.flush();
+  check("signed in: the card shows", !p.panel.classList.contains("hidden"));
+  check("signed in: both memorised verses join, due tomorrow", /2 memorised/.test(p.panel.innerHTML) && /All caught up/.test(p.panel.innerHTML));
+  check("signed in: no 'on this device' note", !/this device/.test(p.panel.innerHTML));
+  check("one write: an update adding the two verses under stats/review", p.writes.length === 1 && p.writes[0][0] === "update" && p.writes[0][1] === "users/uB/stats/review" && Object.keys(p.writes[0][2]).sort().join() === "1:3,3:20");
+  const after1 = JSON.parse(JSON.stringify(p.tree));
+  delete after1.users.uB.stats.review;
+  check("everything that was there before is unchanged", JSON.stringify(after1) === snapshot);
+  // A reload the same day adds nothing more.
+  const day0Tree = JSON.parse(JSON.stringify(p.tree));
+  p = fakePage({ now: day0, user: { uid: "uB" }, tree: JSON.parse(JSON.stringify(day0Tree)) });
+  await p.flush(); await p.flush();
+  check("a second visit writes nothing", p.writes.length === 0);
+  // Next day: review both, pass one and miss one.
+  p = fakePage({ now: day1, user: { uid: "uB" }, tree: JSON.parse(JSON.stringify(day0Tree)) });
+  await p.flush(); await p.flush();
+  check("next day: 2 due for the account", /2 verses to review today/.test(p.panel.innerHTML));
+  p.els.rvStart.click(); await p.flush();
+  p.els.rvInput.value = "Blessed is the one who reads aloud the words of this prophecy";
+  p.els.rvCheck.click(); await p.flush();
+  p.els.rvNext.click();
+  p.els.rvDontKnow.click(); await p.flush();
+  check("each review is one transaction on that verse's record", p.writes.length === 2 && p.writes.every(w => w[0] === "transaction") && p.writes.map(w => w[1]).join() === "users/uB/stats/review/1:3,users/uB/stats/review/3:20");
+  const rvB = p.tree.users.uB.stats.review;
+  check("saved: 1:3 passed (box 2, 3 days on)", rvB["1:3"].b === 2 && rvB["1:3"].n === false && rvB["1:3"].d === rvB["3:20"].d + 2);
+  check("saved: 3:20 needs review", rvB["3:20"].n === true && rvB["3:20"].l === 1);
+  check("versesMemorised is never changed", JSON.stringify(p.tree.users.uB.stats.versesMemorised) === '{"3:20":true,"1:3":true}');
+  check("trackers, profile and the rest are never changed", JSON.stringify(p.tree.users.uB.trackers) === '{"verses":2,"words":5}' && p.tree.users.uB.profile.name === "TesterB" && p.tree.users.uB.stats.gamesPlayed === 4);
+  check("the device's guest store is not touched by an account", !p.store.has("rrgGuestReview"));
+  p.els.rvNext.click(); p.els.rvBack.click(); await p.flush(); await p.flush();
+  check("signed in: card after review reads 1 memorised · 1 need review", /1 memorised · 1 need review/.test(p.panel.innerHTML));
+  // A refused write is reported, not hidden.
+  p = fakePage({ now: day1, user: { uid: "uB" }, tree: JSON.parse(JSON.stringify(day0Tree)), writeFail: true });
+  await p.flush(); await p.flush();
+  p.els.rvStart.click(); await p.flush();
+  p.els.rvDontKnow.click(); await p.flush(); await p.flush();
+  check("a refused save shows a note in the sheet", /couldn(&#39;|')t be saved/.test(p.els.rvResult.innerHTML));
+  p = fakePage({ now: day0, user: { uid: "uB" }, tree: JSON.parse(snapshot), writeFail: true });
+  await p.flush(); await p.flush();
+  check("a refused first save still shows the card, with the note", !p.panel.classList.contains("hidden") && /couldn(&#39;|')t be saved/.test(p.panel.innerHTML));
+  // A refused read hides the card rather than showing wrong numbers.
+  p = fakePage({ now: day1, user: { uid: "uB" }, tree: {}, dbFail: true });
+  await p.flush(); await p.flush();
+  check("a refused read hides the card", p.panel.classList.contains("hidden"));
+  // Guest data never shows for an account, and an account's never for a guest.
+  p = fakePage({ now: day1, user: { uid: "uC" }, tree: {}, local: { rrgGuestReview: JSON.stringify(saved) } });
+  await p.flush(); await p.flush();
+  check("an account with nothing memorised doesn't see the guest's verses", /Score 100%/.test(p.panel.innerHTML));
   // ── 6. Korean (the owner, 23 Dec 2026: every English build gets its Korean counterpart) ──
   const strSrc = rvSrc.match(/var RV_STR = (\{[\s\S]*?\n\});/);
   const STR = strSrc ? vm.runInNewContext("(" + strSrc[1] + ")") : {};
@@ -184,6 +253,7 @@ function fakePage(opts){
   const KO = (() => { const ctxK = { window: {} }; vm.createContext(ctxK); vm.runInContext(read("translations-korean.js"), ctxK); return ctxK.window.__TRANS_PARTS.korean; })();
   check("the Korean Bible file has 3:20 as tested", KO[2].verses[19][1] === KO320);
   p = fakePage({ now: day1, lang: "ko", trans: { korean: KO }, local: { rrgGuestReview: JSON.stringify(saved) } });
+  await p.flush(); await p.flush();
   check("Korean card: due count in Korean", /오늘 복습할 구절 2개/.test(p.panel.innerHTML) && /복습 시작/.test(p.panel.innerHTML));
   check("Korean card: no English sentence on it", !/[A-Za-z]{3,}/.test(p.panel.innerHTML.replace(/<[^>]+>/g, "")));
   p.els.rvStart.click();
