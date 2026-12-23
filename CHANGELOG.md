@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.48.2] — 2026-12-23 AEDT — ☰ The menu button animates on hover again
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "the hamburger button doesn't animate when hovered over"; revert point 4f76d13). **Files:** shell-pills.css, the 8 live pages (`?v=2.48.2`), tests/check-v2470.js (motion-only rules may span both modes), tests/check-v2482.js (NEW).
+- **Cause:** the frosted-glass rules (v2.47.0) are more specific than the site's button hover, so they wiped its hover change. My regression, from the pill restyle.
+- **Fix:** in both modes the menu disc now lifts and grows slightly, brightens, takes the accent edge and a soft glow, and settles back when pressed. With reduced motion it only changes colour.
+- **Prevention:** check-v2482 pins the hover rule after the glass rule, so a later restyle can't silently remove it again.
+
+---
+
 ## 🚀 [2.48.1] — 2026-12-23 AEDT — 🧊 Frosted corner pills in dark mode too
 
 **Status: 🚀 DEPLOYED to Test** (on the owner's "yes for darkmode too" and "yes upload to test as we go"; revert point c62d672). **Files:** shell-pills.css, the 8 live pages (`?v=2.48.1`), tests/check-v2470.js (rule scope now light or dark), tests/check-v2481.js (NEW), CHANGELOG.md.

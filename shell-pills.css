@@ -56,3 +56,37 @@ html[data-theme="dark"] .tb-menu{
   background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); box-shadow:none;
 }
 html[data-theme="dark"] .tb-chip:hover{ background:rgba(13,20,27,.86); border-color:rgba(255,255,255,.28); }
+
+/* v2.48.2 · the menu button answers a hover again
+   The owner, 23 Dec 2026: "the hamburger button doesn't animate when hovered
+   over". The glass rules above are more specific than the site's
+   button:hover, so they had wiped its hover change. Now, in both
+   modes, the disc lifts and grows a touch, brightens, takes the accent
+   edge and a soft accent glow; it settles back on press. Reduced
+   motion keeps the colour change without the movement. */
+html .tb-pill-left button, html .tb-menu{
+  transition:transform .18s cubic-bezier(.2,.8,.3,1.4), background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+html:not([data-theme="dark"]) .tb-pill-left button:hover,
+html:not([data-theme="dark"]) .tb-menu:hover{
+  background:rgba(255,255,255,.95); border-color:var(--accent, #1F6FEB);
+  box-shadow:0 0 0 3px rgba(31,111,235,.16), 0 4px 12px -4px rgba(8,28,70,.35);
+  transform:translateY(-1px) scale(1.08);
+}
+html[data-theme="dark"] .tb-pill-left button:hover,
+html[data-theme="dark"] .tb-menu:hover{
+  background:rgba(255,255,255,.16); border-color:#8FC1FF;
+  box-shadow:0 0 0 3px rgba(143,193,255,.18), 0 4px 12px -4px rgba(0,0,0,.6);
+  transform:translateY(-1px) scale(1.08);
+}
+html:not([data-theme="dark"]) .tb-pill-left button:active, html:not([data-theme="dark"]) .tb-menu:active,
+html[data-theme="dark"] .tb-pill-left button:active, html[data-theme="dark"] .tb-menu:active{
+  transform:scale(.96); box-shadow:none;
+}
+@media (prefers-reduced-motion: reduce){
+  html .tb-pill-left button, html .tb-menu{ transition:background-color .18s ease, border-color .18s ease; }
+  html:not([data-theme="dark"]) .tb-pill-left button:hover, html:not([data-theme="dark"]) .tb-menu:hover,
+  html[data-theme="dark"] .tb-pill-left button:hover, html[data-theme="dark"] .tb-menu:hover,
+  html:not([data-theme="dark"]) .tb-pill-left button:active, html:not([data-theme="dark"]) .tb-menu:active,
+  html[data-theme="dark"] .tb-pill-left button:active, html[data-theme="dark"] .tb-menu:active{ transform:none; }
+}
