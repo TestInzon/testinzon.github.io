@@ -2,7 +2,8 @@
 // Origin, the games pushed further. node tests/check-v2460.js
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.join(__dirname, "..");
-const read = f => fs.readFileSync(path.join(root, f), "utf8");
+// v2.46.2: pages link local files with ?v= cache-busters; the pins read them without.
+const read = f => { const t = fs.readFileSync(path.join(root, f), "utf8"); return /\.html$/.test(f) ? t.replace(/\?v=[\w.]+"/g, '"') : t; };
 let pass = 0, fail = 0;
 function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n); } }
 const head = p => { const h = read(p); return h.slice(0, h.indexOf("</head>")); };

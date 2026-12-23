@@ -5,7 +5,8 @@
 // Those pins moved to check-v2460.js.
 const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
-const read = f => fs.readFileSync(path.join(root, f), "utf8");
+// v2.46.2: pages link local files with ?v= cache-busters; the pins read them without.
+const read = f => { const t = fs.readFileSync(path.join(root, f), "utf8"); return /\.html$/.test(f) ? t.replace(/\?v=[\w.]+"/g, '"') : t; };
 let pass = 0, fail = 0;
 function check(name, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + name); } }
 const live = ["fast-victorious.html","stamp.html"];

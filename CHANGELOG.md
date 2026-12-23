@@ -14,9 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.46.1] — 2026-12-23 AEDT — 🌙 Two dark-theme fixes from the v2.46.0 walk
+## 🔨 [2.46.2] — 2026-12-23 AEDT — 🔄 Every deploy reaches browsers straight away
 
-**Status: 🔨 BUILT** (found on the v2.46.0 walk on Test). **Files:** comic.css, tests/check-v2460.js, CHANGELOG.md.
+**Status: 🔨 BUILT.** **Files:** the 8 live pages, tests/check-v24*.js, tests/check-v2462.js (NEW), CHANGELOG.md.
+- **Found on the v2.46.1 walk:** the test browser kept showing the v2.43.0 comic.css after two deploys, because the pages linked their own stylesheets and scripts with bare names, so a browser could keep an old copy. Players could have seen a half-old site after a deploy.
+- Every local stylesheet and script on the 8 live pages now carries `?v=2.46.2`, the same version as the newest CHANGELOG entry. A new version number makes every browser fetch the new files.
+- **To stop this happening again:** tests/check-v2462.js fails if any local stylesheet or script link is bare, if the pages disagree on the version, or if the version doesn't match the newest CHANGELOG entry. Each release bumps the `?v=` with its entry.
+
+---
+
+## 🚀 [2.46.1] — 2026-12-23 AEDT — 🌙 Two dark-theme fixes from the v2.46.0 walk
+
+**Status: 🚀 DEPLOYED to Test** (23 Dec 2026, Pages run #120, commit 354977b; revert point 1b6e475). Not yet seen in a browser: the walk browser held an old copy of comic.css (see v2.46.2). **Files:** comic.css, tests/check-v2460.js, CHANGELOG.md.
 - The game panels' headings ("1 · How do you want to play?", "2 · Choose your verses", "Your result") were black on the dark panel and almost invisible. They are white in the dark theme now. (This was already true since v2.43.0; the darker stage made it obvious.)
 - The verses between the first and last pick in the tap picker now carry a clearly visible blue tint and outline in both themes.
 
