@@ -14,6 +14,33 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.58.0] — 2026-12-23 AEDT — 🌅 Watchman removed; long achievement names scroll
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "Remove watchman achievement" and, for names cut off like "Watchman on the", "Scroll"; revert point 02af462). **Files:** app-common.js, app.css, fast-victorious.html, the 8 live pages (`?v=2.58.0`), tests/check-v2580.js (NEW).
+
+### 🔍 Root cause
+- v2.36.0 deleted the Continue button, the only way to earn 🌅 "Watchman on the wall!", but the achievement stayed listed, because nothing tied a listed achievement to the code that awards it.
+- Names were cut because each tile is a fixed 108 px tall and the name was allowed two lines: when the date line under it wrapped too ("21 Dec 2026 · 🎮 Fast & Victorious"), the name was squeezed to its first line with no sign that more was hidden.
+
+### 🔧 Changes
+- **Watchman is gone** from the achievement list, the Fast & Victorious title pool, and both languages' strings (Watchman on the wall! / 성벽 위의 파수꾼!). Fast & Victorious now lists 13.
+- **Stored records:** nothing in Firebase was touched. A saved `achievements/showdown_watchman` (the owner's, 21 Dec) is simply not shown: the grid draws the list, not the stored map, and an unlisted id can't be banked again. Nothing on the profile counts achievements, so no total changes.
+- **Long names:** each name sits on one line. A name wider than its tile waits 1 s, glides to its end, rests, and glides back, at the same gentle speed whatever its length (5 s per pass at least). A name that fits never moves. Measured in the browser on render, on resize, and once fonts load, so it works the same in English and Korean, light and dark, phone and desktop.
+- **Reduced motion:** with the device's reduce-motion setting on, nothing moves: the whole name wraps and the tiles grow to 132 px to hold it.
+- Session titles on the results, recap, podium and session board wrap rather than cut off, so they are unchanged.
+
+### ⚠️ For the owner
+- 🔥 "Tongue of fire!" can't be earned either: it was for the fastest finisher in a speaking room, and speaking rooms went in v2.36.0. It is still listed, waiting on your decision. The new check names it as parked.
+
+### 🛡️ Prevention — tests/check-v2580.js (223 checks)
+- Every Fast & Victorious achievement must match a title that the round awarding code can actually give, and every Origin achievement must have its own unlock call (or be a word milestone). A listed achievement with no way to earn it fails the check unless it is parked with its reason.
+- Every achievement has its name and how-to in English and Korean, Origin's copy matches the list, and no string is left behind for an achievement that is gone.
+- The grid is run on a stored map that still holds Watchman: no tile for it, one tile per listed achievement.
+- The scroll: one line, only a measured overflow moves, pauses at both ends, the reduced-motion fallback, and the timing maths.
+- The check fails on the code before this change.
+
+---
+
 ## 🚀 [2.57.0] — 2026-12-23 AEDT — 📖 Review each verse in the version it was learned in, with a one-tap switch
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "In the translation it was learned in (but have an indicator which version and an easy way to switch version in case they changed which version they remember)"; revert point e6339f8). **Files:** review.js, review.css, the 8 live pages (`?v=2.57.0`), tests/check-v2520.js.

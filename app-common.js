@@ -1228,7 +1228,14 @@ function rrgLiveCounterAdoptAccount(value){
 // of its own subset (it is a standalone page) and the test suite
 // holds the two identical.
 const ACHIEVEMENT_DEFS = [
-  // 🎮 Showdown — the 14 session titles, verbatim (v2.8.0).
+  // 🎮 Showdown — the session titles, verbatim (v2.8.0).
+  // v2.58.0 (the owner, 23 Dec 2026: "Remove watchman achievement"):
+  // 🌅 "Watchman on the wall!" (showdown_watchman) is gone — its
+  // only earning path, the Continue button, went in v2.36.0. A
+  // stored users/<uid>/achievements/showdown_watchman record is
+  // simply never shown: the grid draws this registry, not the
+  // stored map, and unlockAchievement refuses ids not listed here.
+  // tests/check-v2580.js holds every entry to an earning path.
   // v2.17.0: every entry also carries a "howto" — one short,
   // plain sentence for the tile popover, drafted from the real
   // trigger in the awarding code (the owner can reword any of them).
@@ -1242,7 +1249,6 @@ const ACHIEVEMENT_DEFS = [
   { id: "showdown_race",          emoji: "🏁", name: "Finished the race!",         program: "showdown", howto: "Finish a Fast & Victorious game on a passage of 100 words or more." },
   { id: "showdown_diligent",      emoji: "🐜", name: "Diligent as the ant!",       program: "showdown", howto: "Finish three games in one Fast & Victorious session." },
   { id: "showdown_rooted",        emoji: "🌻", name: "Rooted and built up!",       program: "showdown", howto: "Stay for three rounds in one Fast & Victorious session." },
-  { id: "showdown_watchman",      emoji: "🌅", name: "Watchman on the wall!",      program: "showdown", howto: "Be the first to press Continue after a Fast & Victorious game." },
   { id: "showdown_sowed",         emoji: "🌾", name: "Sowed in tears!",            program: "showdown", howto: "Finish a Fast & Victorious game under 70% — every attempt counts." },
   { id: "showdown_seed",          emoji: "🌰", name: "Planted a seed!",            program: "showdown", howto: "Finish your first game of a Fast & Victorious session." },
   { id: "showdown_pressed",       emoji: "💪", name: "Pressed on!",                program: "showdown", howto: "Finish any Fast & Victorious game." },
@@ -1329,10 +1335,10 @@ function achievementsHTML(earned){
         // v2.17.0: the data-ach* attributes are the detail
         // popover's whole contract (which achievement, earned?,
         // when?) — the popover reads nothing else off the tile.
-        html += '<div class="ach-tile" data-ach="' + def.id + '" data-ach-earned="1"' + (when ? ' data-ach-when="' + when + '"' : "") + '><span class="ach-emoji">' + def.emoji + '</span><span class="ach-name">' + label + "</span>" +
+        html += '<div class="ach-tile" data-ach="' + def.id + '" data-ach-earned="1"' + (when ? ' data-ach-when="' + when + '"' : "") + '><span class="ach-emoji">' + def.emoji + '</span><span class="ach-name"><span class="ach-name-run">' + label + "</span></span>" +
           '<span class="ach-meta">' + (when ? when + " · " : "") + programLabel + "</span></div>";
       } else {
-        html += '<div class="ach-tile locked" data-ach="' + def.id + '"><span class="ach-emoji">' + def.emoji + '</span><span class="ach-name">' + label + "</span>" +
+        html += '<div class="ach-tile locked" data-ach="' + def.id + '"><span class="ach-emoji">' + def.emoji + '</span><span class="ach-name"><span class="ach-name-run">' + label + "</span></span>" +
           '<span class="ach-meta">' + rrgT("ach.notYet") + '</span></div>';
       }
     });
@@ -1355,6 +1361,7 @@ RRG.enhanceAchievements = function(scope){
   const root = scope || document;
   const run = function(){
     if (!root.querySelectorAll) return;
+    achMarquee(root);
     root.querySelectorAll(".ach-collapsible").forEach(function(col){
       if (col.classList.contains("ach-open")) return;
       const grid = col.querySelector(".ach-grid");
@@ -1370,6 +1377,41 @@ RRG.enhanceAchievements = function(scope){
   if (window.requestAnimationFrame) window.requestAnimationFrame(run);
   else run();
 };
+// v2.58.0 (the owner, 23 Dec 2026, on "Watchman on the" being cut
+// off: long names should scroll). A tile's name sits on ONE line;
+// a name wider than its tile glides to its end and back, pausing
+// at each end, and a name that fits never moves. Measured here
+// (on render, on resize, and once web fonts land) because only
+// the browser knows a name's width in the current language and
+// font. With reduced motion asked for, app.css shows the whole
+// name wrapped instead and nothing moves.
+const ACH_SCROLL_PX_PER_S = 28, ACH_SCROLL_MIN_S = 5;
+function achMarqueeTiming(overflowPx){
+  // The glide takes 60% of one pass (the keyframes hold the ends
+  // for the other 40%), so the speed stays the same for any length.
+  const glide = Math.max(0, overflowPx) / ACH_SCROLL_PX_PER_S;
+  return Math.max(ACH_SCROLL_MIN_S, Math.round((glide / 0.6) * 10) / 10);
+}
+RRG.achMarqueeTiming = achMarqueeTiming;
+function achMarquee(root){
+  root.querySelectorAll(".ach-tile .ach-name").forEach(function(box){
+    const run = box.querySelector(".ach-name-run");
+    if (!run || !box.clientWidth) return;   // not on screen yet; the next pass measures it
+    const over = Math.ceil(run.scrollWidth - box.clientWidth);
+    if (over > 1){
+      box.classList.add("ach-scroll");
+      box.style.setProperty("--ach-shift", (-over) + "px");
+      box.style.setProperty("--ach-scroll-s", achMarqueeTiming(over) + "s");
+    } else {
+      box.classList.remove("ach-scroll");
+      box.style.removeProperty("--ach-shift");
+      box.style.removeProperty("--ach-scroll-s");
+    }
+  });
+}
+if (document.fonts && document.fonts.ready && document.fonts.ready.then){
+  document.fonts.ready.then(function(){ RRG.enhanceAchievements(document); });
+}
 // The Show more / Show less toggle + a resize re-measure, wired
 // once however often sections re-render (delegated, like the
 // game-card wiring below).
@@ -2904,8 +2946,6 @@ const RRG_STRINGS = {
   "ach.showdown_diligent.howto": { en: "Finish three games in one Fast & Victorious session.", ko: "한 빠른 승리 세션에서 게임 세 번을 끝내세요." },
   "ach.showdown_rooted.name": { en: "Rooted and built up!", ko: "뿌리가 박히고 세워진다!" },
   "ach.showdown_rooted.howto": { en: "Stay for three rounds in one Fast & Victorious session.", ko: "한 빠른 승리 세션에서 세 라운드 동안 함께하세요." },
-  "ach.showdown_watchman.name": { en: "Watchman on the wall!", ko: "성벽 위의 파수꾼!" },
-  "ach.showdown_watchman.howto": { en: "Be the first to press Continue after a Fast & Victorious game.", ko: "빠른 승리 게임 뒤 계속하기를 가장 먼저 누르세요." },
   "ach.showdown_sowed.name": { en: "Sowed in tears!", ko: "눈물로 씨를 뿌린다!" },
   "ach.showdown_sowed.howto": { en: "Finish a Fast & Victorious game under 70% — every attempt counts.", ko: "빠른 승리 게임을 70% 미만으로 끝내세요 — 모든 시도가 소중해요." },
   "ach.showdown_seed.name": { en: "Planted a seed!", ko: "씨를 심었다!" },
