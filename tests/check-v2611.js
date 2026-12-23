@@ -66,7 +66,7 @@ if (fns){
   check("Origin en/NIV: unchanged (Revelation, Rev 1, Revelation 1)", c.b() === "Revelation" && c.t({ title: "Revelation 1" }, true) === "Rev 1" && c.t({ title: "Revelation 1" }, false) === "Revelation 1");
   c = run("ko", "niv2011");
   check("Origin ko/NIV: 계시록, 계 1, 계시록 1", c.b() === "계시록" && c.t({ title: "Revelation 1" }, true) === "계 1" && c.t({ title: "Revelation 1" }, false) === "계시록 1");
-  check("Origin ko: the exam title reads 역량 시험", c.t({ title: "Competency Exam 2026 · NIV 2011" }, true) === "역량 시험 2026 · NIV 2011");
+  // v2.63.0: the Competency Exam sets were removed (the owner), so their 역량 시험 title check went with them.
   c = run("ko", "korean");
   check("Origin ko/개역한글: the Korean Bible's own titles", c.b() === "요한계시록" && c.t({ title: "요한계시록 1" }, false) === "요한계시록 1" && c.t({ title: "요한계시록 1" }, true) === "계 1");
   c = run("en", "korean");

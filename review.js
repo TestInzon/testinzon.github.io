@@ -278,8 +278,12 @@ var RV_STR = {
   dueMany:     { en: "{n} verses to review today", ko: "오늘 복습할 구절 {n}개" },
   caughtUp:    { en: "All caught up. Your next review is on {date}.", ko: "모두 마쳤어요. 다음 복습은 {date}에 있어요." },
   nothingYet:  { en: "Score 100% on a verse in Fast & Victorious, and it comes back here the next day for a quick review, so it stays memorised.", ko: "빠른 승리에서 구절을 100% 맞히면, 다음 날 여기에서 짧게 복습해서 계속 외운 상태로 남아요." },
-  counts:      { en: "📖 {m} memorised · {r} need review", ko: "📖 외운 구절 {m}개 · 복습 필요 {r}개", one: "📖 {m} memorised · {r} needs review", count: "r" },
-  countsNone:  { en: "📖 {m} memorised", ko: "📖 외운 구절 {m}개" },
+  // v2.63.0: Home counts the verses holding strong, the same number
+  // and name as Profile's second count (Profile's "memorised" is every
+  // verse ever memorised).
+  nothingDue:  { en: "Nothing to review today. Your next review is on {date}.", ko: "오늘은 복습할 구절이 없어요. 다음 복습은 {date}에 있어요." },
+  counts:      { en: "💪 {m} holding strong · {r} need review", ko: "💪 굳건한 구절 {m}개 · 복습 필요 {r}개", one: "💪 {m} holding strong · {r} needs review", count: "r" },
+  countsNone:  { en: "💪 {m} holding strong", ko: "💪 굳건한 구절 {m}개" },
   device:      { en: "Your reviews are kept on this device.", ko: "복습 기록은 이 기기에 저장돼요." },
   start:       { en: "Start review", ko: "복습 시작" },
   playFv:      { en: "🎮 Play Fast & Victorious", ko: "🎮 빠른 승리 플레이" },
@@ -431,7 +435,7 @@ function rvPaint(panel, store){
       html += '<p class="rv-lead rv-due">' + esc(c.due === 1 ? rvT("dueOne") : rvT("dueMany", { n: c.due })) + '</p>';
     } else {
       var nd = rvNextDay(store, rv.today);
-      html += '<p class="rv-lead">' + esc(rvT("caughtUp", { date: nd === null ? "" : rvFmtDay(nd) })) + '</p>';
+      html += '<p class="rv-lead">' + esc(rvT(c.needsReview ? "nothingDue" : "caughtUp", { date: nd === null ? "" : rvFmtDay(nd) })) + '</p>';
     }
     html += '<p class="rv-counts">' + esc(c.needsReview ? rvT("counts", { m: c.memorised, r: c.needsReview }) : rvT("countsNone", { m: c.memorised })) + '</p>';
     if (c.due) html += '<div class="btn-row"><button type="button" class="primary" id="rvStart">' + esc(rvT("start")) + '</button></div>';
@@ -607,6 +611,8 @@ function rvSave(key, ok, tr){
       return rvApply(one, key, ok, today, now, tr);
     }).then(function(res){
       if (!res || !res.committed) throw new Error("not committed");
+      // v2.63.0: keep the public holding-strong number in step.
+      try { if (RRG.syncTrackers) RRG.syncTrackers(); } catch(e){}
     }).catch(function(){
       rv.saveFails++;
       var note = document.getElementById("rvResult");

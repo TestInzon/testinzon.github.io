@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.62.1">
-<link rel="stylesheet" href="game-frame.css?v=2.62.1">
+<link rel="stylesheet" href="app.css?v=2.63.0">
+<link rel="stylesheet" href="game-frame.css?v=2.63.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,14 +66,14 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.62.1">
-<link rel="stylesheet" href="nav-groups.css?v=2.62.1">
-<script src="nav-groups.js?v=2.62.1" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.63.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.63.0">
+<script src="nav-groups.js?v=2.63.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.62.1">
-<script src="sfx.js?v=2.62.1"></script>
-<script src="conn.js?v=2.62.1"></script>
-<script src="liquid-glass.js?v=2.62.1" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.63.0">
+<script src="sfx.js?v=2.63.0"></script>
+<script src="conn.js?v=2.63.0"></script>
+<script src="liquid-glass.js?v=2.63.0" defer></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -815,12 +815,12 @@ try {
   <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.62.1"></script>
-<script src="translations-niv1984.js?v=2.62.1"></script>
-<script src="translations-korean.js?v=2.62.1"></script>
-<script src="firebase-config.js?v=2.62.1"></script>
-<script src="app-common.js?v=2.62.1"></script>
-<script src="race-bar.js?v=2.62.1"></script>
+<script src="translations-niv2011.js?v=2.63.0"></script>
+<script src="translations-niv1984.js?v=2.63.0"></script>
+<script src="translations-korean.js?v=2.63.0"></script>
+<script src="firebase-config.js?v=2.63.0"></script>
+<script src="app-common.js?v=2.63.0"></script>
+<script src="race-bar.js?v=2.63.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -4671,6 +4671,29 @@ function mpRenderSentInvites(){
       escapeHTML(RRG.t("invite.cancelInvite")) + "</button></p>";
   }).join("");
 }
+// v2.63.0 (the owner, 23 Dec 2026, on solo achievements: "No unless it's
+// reasonable"): a solo game earns the achievements that judge only the
+// player's own round, never those that compare players or need a
+// multiplayer session (their how-to lines now say "multiplayer").
+// Solo earns: 💎 Perfect scroll (100%), 🔥 Tongue of fire (the run
+// in a row), 🏁 Finished the race (100+ words), 🌾 Sowed in tears
+// (under 70%), 💪 Pressed on (any game). Every one that fits is
+// unlocked (unlock is idempotent). A round that left words showing
+// (hide below 100%) earns only Pressed on / Sowed in tears.
+const SOLO_TITLES = ["perfect", "tongue", "race", "sowed", "pressed"];
+function sdSoloTitleKeys(grade, passageInfo, allHidden){
+  const keys = ["pressed"];
+  if ((grade.pct || 0) < 70) keys.push("sowed");
+  if (!allHidden) return keys;
+  if (grade.pct === 100) keys.push("perfect");
+  if ((grade.total || 0) >= 100) keys.push("race");
+  if (sdBestRun(grade.marks) >= tongueRunFor(passageInfo && passageInfo.translation)) keys.push("tongue");
+  return keys;
+}
+function sdBankSoloAchievements(grade, passageInfo){
+  if (!RRG.user || typeof RRG.unlockAchievement !== "function") return;
+  sdSoloTitleKeys(grade, passageInfo, passageInfo.allHidden !== false).forEach(function(k){ RRG.unlockAchievement("showdown_" + k); });
+}
 function recordStats(grade, modePlayed, won){
   // Signed-in players record into their saved stats (which also feeds the
   // verses-memorised counter — 100% only since v2.16.0, the owner's ruling).
@@ -4681,10 +4704,13 @@ function recordStats(grade, modePlayed, won){
   const passageInfo = {
     translation: p.ver, chapter: p.chapter, endChapter: p.endChapter, from: p.from, to: p.to,
     label: refLabel(p),
-    verseKeys: p.verses.map(function(v){ return v[2] + ":" + v[0]; })
+    verseKeys: p.verses.map(function(v){ return v[2] + ":" + v[0]; }),
+    // v2.63.0 (the owner: "Yes all must be hidden"): verses are memorised
+    // only from a round with every word hidden.
+    allHidden: sdAllWordsHidden()
   };
   if (!RRG.user){
-    guestVerseAdd(passageInfo.verseKeys, grade.pct);
+    guestVerseAdd(passageInfo.verseKeys, grade.pct, { allHidden: passageInfo.allHidden, translation: passageInfo.translation });
     return Promise.resolve(false);
   }
   // v2.48.0: remember that THIS account's game in this room was saved —
@@ -4695,6 +4721,10 @@ function recordStats(grade, modePlayed, won){
     if (saved && roomAtHandIn && RRG.user && RRG.user.uid === uidAtHandIn){
       sdMarkSaved(roomAtHandIn, uidAtHandIn);
       try { mpBankOwnTitle(mpState.room); } catch(e){}
+    }
+    // v2.63.0: a saved solo game earns its solo achievements.
+    if (saved && modePlayed === "solo" && RRG.user && RRG.user.uid === uidAtHandIn){
+      try { sdBankSoloAchievements(grade, passageInfo); } catch(e){}
     }
     return saved;
   });
@@ -5121,6 +5151,12 @@ try {
 function effectiveHidePct(){
   if (mpState.active && mpState.room && typeof mpState.room.hidePct === "number") return mpState.room.hidePct;
   return hidePct;
+}
+// v2.63.0: true when the round hid every word — a chosen passage
+// always does; Random draw does only at hide 100% (below that the
+// scaffold shows some words on screen).
+function sdAllWordsHidden(){
+  return effectivePassageSource() !== "random" || effectiveHidePct() >= 100;
 }
 function effectivePassageSource(){
   if (mpState.active && mpState.room) return mpState.room.passageSource === "random" ? "random" : "chosen";
@@ -7617,6 +7653,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.62.1"></script>
+<script type="module" src="race3d.js?v=2.63.0"></script>
 </body>
 </html>

@@ -157,7 +157,7 @@ function fakePage(opts){
   const saved = JSON.parse(p.store.get("rrgGuestReview"));
   check("this session's verses are kept on the device", Object.keys(saved.r).sort().join() === "1:3,3:20");
   check("the same day: nothing due, the card names tomorrow", /All caught up/.test(p.panel.innerHTML) && /Thu,? 24 Dec/.test(p.panel.innerHTML));
-  check("the card counts 2 memorised", /2 memorised/.test(p.panel.innerHTML));
+  check("the card counts 2 holding strong (v2.63.0 name)", /2 holding strong/.test(p.panel.innerHTML));
   check("the card says reviews stay on this device", /kept on this device/.test(p.panel.innerHTML));
   // Next day, new session: sessionStorage is gone, the device store isn't.
   p = fakePage({ now: day1, local: { rrgGuestReview: JSON.stringify(saved) } });
@@ -183,8 +183,8 @@ function fakePage(opts){
   check("saved: 1:3 box 2, due in 3 days", after.r["1:3"].b === 2 && after.r["1:3"].d - saved.r["1:3"].d === 3 && !after.r["1:3"].n);
   check("saved: 3:20 needs review, due tomorrow", after.r["3:20"].n === true && after.r["3:20"].d === saved.r["3:20"].d + 1);
   p.els.rvBack.click(); await p.flush();
-  check("closing returns to Home and the card updates", !p.docEl.classList.contains("rv-open") && /1 memorised · 1 needs review/.test(p.panel.innerHTML));
-  check("nothing more due today", !/to review today/.test(p.panel.innerHTML));
+  check("closing returns to Home and the card updates", !p.docEl.classList.contains("rv-open") && /1 holding strong · 1 needs review/.test(p.panel.innerHTML));
+  check("nothing more due today, and the lead says so beside a needs-review count (v2.63.0)", !/verses? to review today/.test(p.panel.innerHTML) && /Nothing to review today/.test(p.panel.innerHTML) && !/All caught up/.test(p.panel.innerHTML));
 
 
   // ── 7. Signed in: reviews save to Firebase, adding data only ──
@@ -193,7 +193,7 @@ function fakePage(opts){
   p = fakePage({ now: day0, user: { uid: "uB" }, tree: before });
   await p.flush(); await p.flush();
   check("signed in: the card shows", !p.panel.classList.contains("hidden"));
-  check("signed in: both memorised verses join, due tomorrow", /2 memorised/.test(p.panel.innerHTML) && /All caught up/.test(p.panel.innerHTML));
+  check("signed in: both memorised verses join, due tomorrow", /2 holding strong/.test(p.panel.innerHTML) && /All caught up/.test(p.panel.innerHTML));
   check("signed in: no 'on this device' note", !/this device/.test(p.panel.innerHTML));
   check("one write: an update adding the two verses under stats/review", p.writes.length === 1 && p.writes[0][0] === "update" && p.writes[0][1] === "users/uB/stats/review" && Object.keys(p.writes[0][2]).sort().join() === "1:3,3:20");
   const after1 = JSON.parse(JSON.stringify(p.tree));
@@ -221,7 +221,7 @@ function fakePage(opts){
   check("trackers, profile and the rest are never changed", JSON.stringify(p.tree.users.uB.trackers) === '{"verses":2,"words":5}' && p.tree.users.uB.profile.name === "TesterB" && p.tree.users.uB.stats.gamesPlayed === 4);
   check("the device's guest store is not touched by an account", !p.store.has("rrgGuestReview"));
   p.els.rvNext.click(); p.els.rvBack.click(); await p.flush(); await p.flush();
-  check("signed in: card after review reads 1 memorised · 1 need review", /1 memorised · 1 needs review/.test(p.panel.innerHTML));
+  check("signed in: card after review reads 1 memorised · 1 need review", /1 holding strong · 1 needs review/.test(p.panel.innerHTML));
   // A refused write is reported, not hidden.
   p = fakePage({ now: day1, user: { uid: "uB" }, tree: JSON.parse(JSON.stringify(day0Tree)), writeFail: true });
   await p.flush(); await p.flush();

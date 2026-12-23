@@ -326,14 +326,51 @@ function guestVersesGet(){
     return o && typeof o === "object" ? o : {};
   } catch(e){ return {}; }
 }
-function guestVerseAdd(verseKeys, pct){
+function guestVerseAdd(verseKeys, pct, opts){
   // verseKeys are "chapter:verse" strings (v2.2.0: a passage can span
   // chapters, so callers pass the full key of every verse, not one
   // chapter + verse numbers).
-  if (pct < 100 || !verseKeys || !verseKeys.length) return;
+  // v2.63.0 (the owner, 23 Dec 2026: "Yes all must be hidden"): a round
+  // counts only when every word was hidden (opts.allHidden false =
+  // the hide setting left words showing).
+  opts = opts || {};
+  if (pct < 100 || !verseKeys || !verseKeys.length || opts.allHidden === false) return;
   const o = guestVersesGet();
   verseKeys.forEach(function(k){ o[k] = true; });
   try { ssSet(GUEST_VERSES_KEY, JSON.stringify(o)); } catch(e){}
+  guestReviewEnrol(verseKeys, opts.translation);
+}
+// v2.63.0 (consistency audit): a guest's memorised verse joins the
+// device's review store at once. Before, it reached review only if
+// Home was opened in the same tab (the session list is per tab), so a
+// new tab or a closed tab lost it. Same record shape and schedule as
+// review.js's enrol: box 1, due tomorrow, in the version it was
+// learned in.
+const GUEST_REVIEW_KEY = "rrgGuestReview";
+function guestReviewGet(){
+  try {
+    const st = JSON.parse(lsGet(GUEST_REVIEW_KEY) || "null");
+    return st && typeof st === "object" && st.r && typeof st.r === "object" ? st : { v: 1, r: {} };
+  } catch(e){ return { v: 1, r: {} }; }
+}
+function guestReviewEnrol(verseKeys, translation){
+  const st = guestReviewGet();
+  const now = Date.now(), d = new Date(now);
+  const today = Math.floor((now - d.getTimezoneOffset() * 60000) / 86400000);
+  let added = 0;
+  verseKeys.forEach(function(k){
+    if (!/^\d{1,2}:\d{1,2}$/.test(String(k)) || st.r[k]) return;
+    st.r[k] = { b: 1, d: today + 1, n: false, l: 0, t: 0 };
+    if (["niv2011", "niv1984", "korean"].indexOf(translation) >= 0) st.r[k].tr = translation;
+    added++;
+  });
+  if (added) try { lsSet(GUEST_REVIEW_KEY, JSON.stringify(st)); } catch(e){}
+}
+// Holding strong (the owner, 23 Dec 2026): memorised verses that are not
+// marked "needs review" — the same count Home's Today card shows.
+function guestHoldingCount(){
+  const st = guestReviewGet();
+  return Object.keys(st.r).filter(function(k){ return !(st.r[k] && st.r[k].n); }).length;
 }
 function guestVersesCount(){ return Object.keys(guestVersesGet()).length; }
 
@@ -348,8 +385,33 @@ function versesMemorisedCount(stats){
   return Object.keys(stats.versesMemorised).length;
 }
 function wordsRevealedCount(stats){ return (stats && stats.wordsRevealed) || 0; }
+// v2.63.0 (the owner, 23 Dec 2026: a second Profile count, "Holding
+// strong", friends see it): memorised verses whose review record
+// (stats.review, review.js) is not marked "needs review". So Home's
+// Today card and Profile now count the same thing under one name,
+// beside the ever-memorised number.
+function holdingStrongCount(stats){
+  if (!stats || !stats.versesMemorised || typeof stats.versesMemorised !== "object") return 0;
+  const rv = stats.review && typeof stats.review === "object" ? stats.review : {};
+  return Object.keys(stats.versesMemorised).filter(function(k){ return !(rv[k] && rv[k].n); }).length;
+}
+function trackersFromStats(st){
+  return { verses: versesMemorisedCount(st), holding: holdingStrongCount(st), words: wordsRevealedCount(st) };
+}
+RRG.holdingStrongCount = holdingStrongCount;
+// Re-sync the public trackers from the private stats (review.js calls
+// this after a review changes a verse's state).
+RRG.syncTrackers = function(){
+  if (!RRG.user || !RRG._db) return;
+  const uid = RRG.user.uid;
+  RRG._db.ref("users/" + uid + "/stats").once("value").then(function(snap){
+    if (!RRG.user || RRG.user.uid !== uid) return;
+    return RRG._db.ref("users/" + uid + "/trackers").set(trackersFromStats(snap.val() || {}));
+  }).catch(function(){});
+};
+RRG.trackersFromStats = trackersFromStats;
 function countersText(stats){
-  return rrgT("trackers.verses", { n: RRG.fmtNum(versesMemorisedCount(stats)) }) + " · " + rrgT("trackers.words", { n: RRG.fmtNum(wordsRevealedCount(stats)) });
+  return rrgT("trackers.verses", { n: RRG.fmtNum(versesMemorisedCount(stats)) }) + " · " + rrgT("trackers.holding", { n: RRG.fmtNum(holdingStrongCount(stats)) }) + " · " + rrgT("trackers.words", { n: RRG.fmtNum(wordsRevealedCount(stats)) });
 }
 // ── Per-tracker privacy (v2.2.0 — the owner: "allow hiding specific account
 // trackers, not just all or nothing", and "game stats… I think better
@@ -379,6 +441,9 @@ function trackersText(trackers, profileLike){
   if (!trackers) return "";
   const parts = [];
   if (trackerVisibleFor(profileLike, "verses")) parts.push(rrgT("trackers.verses", { n: RRG.fmtNum(trackers.verses || 0) }));
+  // v2.63.0: holding strong rides the verses switch; an account that
+  // hasn't synced since v2.63.0 has no number yet, so none is shown.
+  if (trackerVisibleFor(profileLike, "verses") && typeof trackers.holding === "number") parts.push(rrgT("trackers.holding", { n: RRG.fmtNum(trackers.holding) }));
   if (trackerVisibleFor(profileLike, "words")) parts.push(rrgT("trackers.words", { n: RRG.fmtNum(trackers.words || 0) }));
   return parts.join(" · ");
 }
@@ -967,6 +1032,7 @@ function rrgSyncFriendListeners(){
       const info = RRG.friendInfo[fuid] || (RRG.friendInfo[fuid] = {});
       const value = snapshot.val() || {};
       info.trackers = { verses: value.verses || 0, words: value.words || 0 };
+      if (typeof value.holding === "number") info.trackers.holding = value.holding;
       rrgEmit();
     };
     const achievementsCb = function(snapshot){
@@ -1200,17 +1266,17 @@ const ACHIEVEMENT_DEFS = [
   // plain sentence for the tile popover, drafted from the real
   // trigger in the awarding code (the owner can reword any of them).
   { id: "showdown_perfect",       emoji: "💎", name: "Perfect scroll!",            program: "showdown", howto: "Score 100% in a Fast & Victorious game." },
-  { id: "showdown_noAddSubtract", emoji: "🎯", name: "Does not add or subtract!",  program: "showdown", howto: "Finish a Fast & Victorious game with the round's best score, 95% or more." },
-  { id: "showdown_haste",         emoji: "⚡", name: "Eats in haste!",             program: "showdown", howto: "Be the fastest finisher in a typing game, scoring 90% or more." },
+  { id: "showdown_noAddSubtract", emoji: "🎯", name: "Does not add or subtract!",  program: "showdown", howto: "Finish a multiplayer Fast & Victorious game with the round's best score, 95% or more." },
+  { id: "showdown_haste",         emoji: "⚡", name: "Eats in haste!",             program: "showdown", howto: "Be the fastest finisher in a multiplayer Fast & Victorious game, scoring 90% or more." },
   { id: "showdown_tongue",        emoji: "🔥", name: "Tongue of fire!",            program: "showdown", howto: "Recite words in a row without a mistake in a Fast & Victorious game: 25 in the NIV, 15 in Korean." },
-  { id: "showdown_star",          emoji: "🌟", name: "Shining like a star!",       program: "showdown", howto: "Be leading the session board after a Fast & Victorious game." },
-  { id: "showdown_growing",       emoji: "🌱", name: "Growing in the Word!",       program: "showdown", howto: "Make the biggest score jump from your previous game in a Fast & Victorious session." },
-  { id: "showdown_fruit",         emoji: "🍇", name: "Bearing fruit!",             program: "showdown", howto: "Score 80% or more in two games in one Fast & Victorious session." },
+  { id: "showdown_star",          emoji: "🌟", name: "Shining like a star!",       program: "showdown", howto: "Be leading the session board after a multiplayer Fast & Victorious game." },
+  { id: "showdown_growing",       emoji: "🌱", name: "Growing in the Word!",       program: "showdown", howto: "Make the biggest score jump from your previous game in a multiplayer Fast & Victorious session." },
+  { id: "showdown_fruit",         emoji: "🍇", name: "Bearing fruit!",             program: "showdown", howto: "Score 80% or more in two games in one multiplayer Fast & Victorious session." },
   { id: "showdown_race",          emoji: "🏁", name: "Finished the race!",         program: "showdown", howto: "Finish a Fast & Victorious game on a passage of 100 words or more." },
-  { id: "showdown_diligent",      emoji: "🐜", name: "Diligent as the ant!",       program: "showdown", howto: "Finish three games in one Fast & Victorious session." },
-  { id: "showdown_rooted",        emoji: "🌻", name: "Rooted and built up!",       program: "showdown", howto: "Stay for three rounds in one Fast & Victorious session." },
+  { id: "showdown_diligent",      emoji: "🐜", name: "Diligent as the ant!",       program: "showdown", howto: "Finish three games in one multiplayer Fast & Victorious session." },
+  { id: "showdown_rooted",        emoji: "🌻", name: "Rooted and built up!",       program: "showdown", howto: "Stay for three rounds in one multiplayer Fast & Victorious session." },
   { id: "showdown_sowed",         emoji: "🌾", name: "Sowed in tears!",            program: "showdown", howto: "Finish a Fast & Victorious game under 70% — every attempt counts." },
-  { id: "showdown_seed",          emoji: "🌰", name: "Planted a seed!",            program: "showdown", howto: "Finish your first game of a Fast & Victorious session." },
+  { id: "showdown_seed",          emoji: "🌰", name: "Planted a seed!",            program: "showdown", howto: "Finish your first game of a multiplayer Fast & Victorious session." },
   { id: "showdown_pressed",       emoji: "💪", name: "Pressed on!",                program: "showdown", howto: "Finish any Fast & Victorious game." },
   // 📖 Origin — the owner's set (18 Dec 2026, ~2:55–3:03 AM AEDT).
   { id: "origin_first_light",        emoji: "✨", name: "First light!",        program: "origin", howto: "Reveal your first word in Origin." },
@@ -2844,6 +2910,7 @@ const RRG_STRINGS = {
   /* ── trackers ── */
   "trackers.verses": { en: "📖 {n} verses memorised", ko: "📖 외운 구절 {n}개", one: "📖 {n} verse memorised" },
   "trackers.words":  { en: "🔎 {n} words revealed", ko: "🔎 드러낸 단어 {n}개", one: "🔎 {n} word revealed" },
+  "trackers.holding": { en: "💪 {n} holding strong", ko: "💪 굳건한 구절 {n}개" },
   /* ── validation ── */
   "val.choose":      { en: "Please choose a username.", ko: "사용자 이름을 정해 주세요." },
   "val.min":         { en: "Your username needs at least 2 characters.", ko: "사용자 이름은 2자 이상이어야 해요." },
@@ -2904,27 +2971,27 @@ const RRG_STRINGS = {
   "ach.showdown_perfect.name": { en: "Perfect scroll!", ko: "완벽한 두루마리!" },
   "ach.showdown_perfect.howto": { en: "Score 100% in a Fast & Victorious game.", ko: "빠른 승리 게임에서 100%를 기록하세요." },
   "ach.showdown_noAddSubtract.name": { en: "Does not add or subtract!", ko: "더하지도 빼지도 않는다!" },
-  "ach.showdown_noAddSubtract.howto": { en: "Finish a Fast & Victorious game with the round's best score, 95% or more.", ko: "빠른 승리 게임에서 95% 이상으로 라운드 최고 점수를 받으세요." },
+  "ach.showdown_noAddSubtract.howto": { en: "Finish a multiplayer Fast & Victorious game with the round's best score, 95% or more.", ko: "빠른 승리 멀티플레이어 게임에서 95% 이상으로 라운드 최고 점수를 받으세요." },
   "ach.showdown_haste.name": { en: "Eats in haste!", ko: "급히 먹는다!" },
-  "ach.showdown_haste.howto": { en: "Be the fastest finisher in a typing game, scoring 90% or more.", ko: "타이핑 게임에서 90% 이상으로 가장 빨리 끝내세요." },
+  "ach.showdown_haste.howto": { en: "Be the fastest finisher in a multiplayer Fast & Victorious game, scoring 90% or more.", ko: "빠른 승리 멀티플레이어 게임에서 90% 이상으로 가장 빨리 끝내세요." },
   "ach.showdown_tongue.name": { en: "Tongue of fire!", ko: "불의 혀!" },
   "ach.showdown_tongue.howto": { en: "Recite words in a row without a mistake in a Fast & Victorious game: 25 in the NIV, 15 in Korean.", ko: "빠른 승리 게임에서 실수 없이 연속으로 맞히세요. 개역한글은 15단어, NIV는 25단어." },
   "ach.showdown_star.name": { en: "Shining like a star!", ko: "별처럼 빛난다!" },
-  "ach.showdown_star.howto": { en: "Be leading the session board after a Fast & Victorious game.", ko: "빠른 승리 게임 뒤 세션 순위 맨 위에 오르세요." },
+  "ach.showdown_star.howto": { en: "Be leading the session board after a multiplayer Fast & Victorious game.", ko: "빠른 승리 멀티플레이어 게임 뒤 세션 순위 맨 위에 오르세요." },
   "ach.showdown_growing.name": { en: "Growing in the Word!", ko: "말씀 안에서 자란다!" },
-  "ach.showdown_growing.howto": { en: "Make the biggest score jump from your previous game in a Fast & Victorious session.", ko: "빠른 승리 세션에서 지난 게임보다 점수가 가장 크게 오르세요." },
+  "ach.showdown_growing.howto": { en: "Make the biggest score jump from your previous game in a multiplayer Fast & Victorious session.", ko: "빠른 승리 멀티플레이어 세션에서 지난 게임보다 점수가 가장 크게 오르세요." },
   "ach.showdown_fruit.name": { en: "Bearing fruit!", ko: "열매를 맺는다!" },
-  "ach.showdown_fruit.howto": { en: "Score 80% or more in two games in one Fast & Victorious session.", ko: "한 빠른 승리 세션에서 80% 이상을 두 번 기록하세요." },
+  "ach.showdown_fruit.howto": { en: "Score 80% or more in two games in one multiplayer Fast & Victorious session.", ko: "한 빠른 승리 멀티플레이어 세션에서 80% 이상을 두 번 기록하세요." },
   "ach.showdown_race.name": { en: "Finished the race!", ko: "경주를 마쳤다!" },
   "ach.showdown_race.howto": { en: "Finish a Fast & Victorious game on a passage of 100 words or more.", ko: "100단어 이상의 본문으로 빠른 승리 게임을 끝내세요." },
   "ach.showdown_diligent.name": { en: "Diligent as the ant!", ko: "개미처럼 부지런하다!" },
-  "ach.showdown_diligent.howto": { en: "Finish three games in one Fast & Victorious session.", ko: "한 빠른 승리 세션에서 게임 세 번을 끝내세요." },
+  "ach.showdown_diligent.howto": { en: "Finish three games in one multiplayer Fast & Victorious session.", ko: "한 빠른 승리 멀티플레이어 세션에서 게임 세 번을 끝내세요." },
   "ach.showdown_rooted.name": { en: "Rooted and built up!", ko: "뿌리가 박히고 세워진다!" },
-  "ach.showdown_rooted.howto": { en: "Stay for three rounds in one Fast & Victorious session.", ko: "한 빠른 승리 세션에서 세 라운드 동안 함께하세요." },
+  "ach.showdown_rooted.howto": { en: "Stay for three rounds in one multiplayer Fast & Victorious session.", ko: "한 빠른 승리 멀티플레이어 세션에서 세 라운드 동안 함께하세요." },
   "ach.showdown_sowed.name": { en: "Sowed in tears!", ko: "눈물로 씨를 뿌린다!" },
   "ach.showdown_sowed.howto": { en: "Finish a Fast & Victorious game under 70% — every attempt counts.", ko: "빠른 승리 게임을 70% 미만으로 끝내세요 — 모든 시도가 소중해요." },
   "ach.showdown_seed.name": { en: "Planted a seed!", ko: "씨를 심었다!" },
-  "ach.showdown_seed.howto": { en: "Finish your first game of a Fast & Victorious session.", ko: "빠른 승리 세션의 첫 게임을 끝내세요." },
+  "ach.showdown_seed.howto": { en: "Finish your first game of a multiplayer Fast & Victorious session.", ko: "빠른 승리 멀티플레이어 세션의 첫 게임을 끝내세요." },
   "ach.showdown_pressed.name": { en: "Pressed on!", ko: "끝까지 달렸다!" },
   "ach.showdown_pressed.howto": { en: "Finish any Fast & Victorious game.", ko: "빠른 승리 게임을 끝내세요." },
   "ach.origin_first_light.name": { en: "First light!", ko: "첫 빛!" },
@@ -3165,7 +3232,7 @@ const RRG_STRINGS = {
   // that isn't under it.
   "home.noFriendsYet": { en: "No friends yet.", ko: "아직 친구가 없어요." },
   "home.shareCode":    { en: "Share your code, or add someone after a match.", ko: "코드를 공유하거나, 경기가 끝난 뒤 상대를 추가하세요." },
-  "home.guestCounters": { en: "📖 {n} verses memorised <span class=\"note\">(this session only)</span>", ko: "📖 외운 구절 {n}개 <span class=\"note\">(이번 세션만)</span>", one: "📖 {n} verse memorised <span class=\\\"note\\\">(this session only)</span>" },
+  "home.guestCounters": { en: "📖 {n} verses memorised <span class=\"note\">(this session only)</span>", ko: "📖 외운 구절 {n}개 <span class=\"note\">(이번 세션만)</span>", one: "📖 {n} verse memorised <span class=\"note\">(this session only)</span>" },
   /* v2.54.0: there is no Edit profile button any more — the
      hint names the Edit mode switch that is on the page. */
   "home.noDescEdit":   { en: "No description yet — turn on Edit mode to add one.", ko: "아직 소개가 없어요 — 편집 모드를 켜서 추가하세요." },
@@ -4315,9 +4382,7 @@ async function rrgLoadAccount(user){
     try {
       const statsSnap = await db.ref("users/" + uid + "/stats").once("value");
       const st = statsSnap.val() || {};
-      await db.ref("users/" + uid + "/trackers").set({
-        verses: versesMemorisedCount(st), words: wordsRevealedCount(st)
-      });
+      await db.ref("users/" + uid + "/trackers").set(trackersFromStats(st));
     } catch(e){}
   } catch(e){
     if (!RRG.profile) RRG.profile = {};
@@ -5424,7 +5489,10 @@ RRG.recordGame = function(grade, modePlayed, passageInfo){
       stats.totalWordsCorrect = (stats.totalWordsCorrect || 0) + grade.correct;
       stats.totalWords = (stats.totalWords || 0) + grade.total;
       stats.lastPlayed = Date.now();
-      if (grade.pct >= 100 && verseKeys.length){
+      // v2.63.0 (the owner: "Yes all must be hidden"): only a round with
+      // every word hidden memorises its verses (allHidden false = the
+      // hide setting left words on screen).
+      if (grade.pct >= 100 && verseKeys.length && passageInfo.allHidden !== false){
         stats.versesMemorised = stats.versesMemorised || {};
         verseKeys.forEach(function(k){ stats.versesMemorised[k] = true; });
       }
@@ -5440,9 +5508,7 @@ RRG.recordGame = function(grade, modePlayed, passageInfo){
       // if its owner allows it — and nothing else.
       try {
         const st = (result && result.snapshot && result.snapshot.val()) || {};
-        RRG._db.ref("users/" + uid + "/trackers").set({
-          verses: versesMemorisedCount(st), words: wordsRevealedCount(st)
-        }).catch(function(){});
+        RRG._db.ref("users/" + uid + "/trackers").set(trackersFromStats(st)).catch(function(){});
       } catch(e){}
       return true;
     }).catch(function(){ return false; });

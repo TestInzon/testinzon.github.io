@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.63.0] — 2026-12-23 AEDT — 🧩 Consistency fixes, batch 2: holding strong, fully hidden rounds, solo achievements, Competency Exams removed
+
+**Status: 🚀 DEPLOYED to Test** (the owner, 23 Dec: "Yes all must be hidden. No unless it's reasonable. Exam sets don't count, in fact remove those competency exams"; revert point 5815ee9). **Files:** app-common.js, fast-victorious.html, origin.html, review.js, profile.html, the 8 live pages (`?v=2.63.0`), tests/check-v2630.js (NEW, 84 checks), tests/check-v2520.js and check-v2611.js (wording).
+- **Holding strong:** Profile now shows 📖 verses memorised (ever) · 💪 holding strong (memorised and not marked "needs review") · 🔎 words. Home's Today card counts the same "holding strong" number by the same name, so Home and Profile no longer disagree. Friends see it under the Verses memorised switch (it appears once that friend's account has synced). Korean: 💪 굳건한 구절 {n}개.
+- **"Nothing to review today":** Home no longer says "All caught up" beside "1 needs review"; with a verse needing review it says "Nothing to review today. Your next review is on {date}." (오늘은 복습할 구절이 없어요.)
+- **Fully hidden rounds only:** a 100% round memorises its verses only when every word was hidden. A Random draw with hide below 100% (words shown as prompts) no longer counts, for accounts and guests.
+- **Guests' review:** a guest's memorised verse joins review on the device straight away, in the version it was learned in. Before, it reached review only if Home was opened in the same tab.
+- **Solo achievements:** a saved solo game now earns the five that judge only your own round: 💎 Perfect scroll, 🔥 Tongue of fire, 🏁 Finished the race, 🌾 Sowed in tears, 💪 Pressed on (all that fit, not just one). Perfect, Tongue and Race need every word hidden. The eight that compare players or need a session stay multiplayer, and their how-to lines now say so (멀티플레이어 in Korean); "Eats in haste!" no longer mentions a typing game.
+- **Competency Exams removed from Origin:** the three 🔖CE 2026 sets, their text, headings, styles and every CE-only branch are gone (the A–G exam levels stay). A reader last on a CE set opens on NIV 2011. Saved CE progress stays untouched on the device and in the account, but no longer earns Firstfruits!, 또 다른 방언! or Hidden in my heart!. Achievements already earned stay.
+- **Checks (check-v2630, 84):** fully hidden rule (account and guest), guest enrolment and version, one holding-strong count everywhere, solo titles per case (Korean run 15, NIV 25), how-to wording EN/KO, no CE remnant, old CE progress earns nothing.
+
+---
+
 ## 🚀 [2.62.1] — 2026-12-23 AEDT — 🏁 Character vehicles on the flat race bar (Fast & Victorious and Stamp the Word)
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "Yes done both", to the vehicles on Test for both games; revert point 48b4825). **Files:** race-bar.js (NEW, shared), fast-victorious.html and stamp.html (use it; the race car and the truck are gone), app.css, the live pages (`?v=2.62.1`), tests/check-v2621.js (NEW), tests/check-v2592.js and check-v2540.js (now read race-bar.js / rrgRaceBarPaint).
