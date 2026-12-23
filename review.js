@@ -254,7 +254,7 @@ var RV_STR = {
   dueMany:     { en: "{n} verses to review today", ko: "오늘 복습할 구절 {n}개" },
   caughtUp:    { en: "All caught up. Your next review is on {date}.", ko: "모두 마쳤어요. 다음 복습은 {date}에 있어요." },
   nothingYet:  { en: "Score 100% on a verse in Fast & Victorious, and it comes back here the next day for a quick review, so it stays memorised.", ko: "빠른 승리에서 구절을 100% 맞히면, 다음 날 여기에서 짧게 복습해서 계속 외운 상태로 남아요." },
-  counts:      { en: "📖 {m} memorised · {r} need review", ko: "📖 외운 구절 {m}개 · 복습 필요 {r}개" },
+  counts:      { en: "📖 {m} memorised · {r} need review", ko: "📖 외운 구절 {m}개 · 복습 필요 {r}개", one: "📖 {m} memorised · {r} needs review", count: "r" },
   countsNone:  { en: "📖 {m} memorised", ko: "📖 외운 구절 {m}개" },
   device:      { en: "Your reviews are kept on this device.", ko: "복습 기록은 이 기기에 저장돼요." },
   start:       { en: "Start review", ko: "복습 시작" },
@@ -267,10 +267,10 @@ var RV_STR = {
   dontKnow:    { en: "I don't remember", ko: "기억이 안 나요" },
   next:        { en: "Next verse", ko: "다음 구절" },
   finish:      { en: "See results", ko: "결과 보기" },
-  passed:      { en: "✅ Passed. It comes back in {n} days.", ko: "✅ 통과했어요. {n}일 뒤에 다시 나와요." },
+  passed:      { en: "✅ Passed. It comes back in {n} days.", ko: "✅ 통과했어요. {n}일 뒤에 다시 나와요.", one: "✅ Passed. It comes back in {n} day." },
   missedV:     { en: "This one needs review. It comes back tomorrow.", ko: "이 구절은 복습이 필요해요. 내일 다시 나와요." },
   doneH:       { en: "Review done", ko: "복습 완료" },
-  doneLine:    { en: "{p} passed · {r} need review", ko: "통과 {p}개 · 복습 필요 {r}개" },
+  doneLine:    { en: "{p} passed · {r} need review", ko: "통과 {p}개 · 복습 필요 {r}개", one: "{p} passed · {r} needs review", count: "r" },
   doneNext:    { en: "Your next review is on {date}.", ko: "다음 복습은 {date}에 있어요." },
   backHome:    { en: "Back to Home", ko: "홈으로" },
   loadFail:    { en: "The verses couldn't load. Check your connection and try again.", ko: "구절을 불러오지 못했어요. 연결을 확인하고 다시 해 보세요." },
@@ -288,6 +288,12 @@ function rvLang(){
 function rvT(key, params){
   var row = RV_STR[key] || {};
   var s = row[rvLang()] || row.en || key;
+  // v2.56.7: English singular for a count of exactly 1 ("1 needs
+  // review", "1 day"); Korean has no plural form.
+  if (row.one && rvLang() !== "ko" && params){
+    var cv = params[row.count || "n"];
+    if (cv !== undefined && cv !== null && Number(String(cv).replace(/,/g, "")) === 1) s = row.one;
+  }
   Object.keys(params || {}).forEach(function(p){ s = s.split("{" + p + "}").join(params[p]); });
   return s;
 }

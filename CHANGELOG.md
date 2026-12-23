@@ -14,6 +14,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.56.7] — 2026-12-23 AEDT — 🔢 "1 verse", not "1 verses": English counts read right everywhere
+
+**Status: 🚀 DEPLOYED to Test** (Profile showed "1 verses memorised"; the owner's rule to fix the cause and sweep the site; revert point 3514d1a). **Files:** app-common.js, origin.html, review.js, the 8 live pages (`?v=2.56.7`), tests/check-v2567.js (NEW), tests/check-v2520.js (expected wording corrected).
+
+### 🔍 Root cause
+- None of the site's three string lookups (app-common.js, Origin's own, and the spaced review's) had a singular form, so every "{count} + plural noun" line read wrong at 1: "1 verses", "1 words", "+1 pts", "1 need review", "1 rounds". The review check even expected "1 need review".
+
+### 🔧 Fixed everywhere it occurred (English; Korean has no plural, so it is unchanged)
+- **Profile and friends' cards (app-common and Origin):** 1 verse memorised · 1 word revealed; the guest counter too.
+- **Fast & Victorious:** +1 pt · 1 pt · Reciting · 1 word · {passage} · 1 word · Match winner … 1 session pt.
+- **Stamp the Word:** wins the match with 1 pt · 1 pt each · Final score: 1 pt · Round x of n — 1 pt · +1 pt banked · 🔁 1 round in the lobby settings line.
+- **Impostor:** +1 pt · 1 pt in the session line.
+- **Spaced review:** 1 needs review (Today card and results); "comes back in 1 day" if that gap is ever 1.
+- **How:** a string may carry an English wording for exactly 1, chosen from the count it names; numbers like 1,000 stay plural.
+
+### 🛡️ Prevention — tests/check-v2567.js (107 checks)
+- Every English string in all three dictionaries that puts a count before a plural noun must have its singular form, keeping every placeholder, unless the count can never be 1. Those 11 are listed with their reason, and the constants behind them (5 accounts, 3 Impostor players) are checked.
+- Each of the three lookups is run on 1, 2 and 1,000 in English and Korean. The check fails 25 of 44 on the old code.
+- Swept for counts built by joining text outside the dictionaries: none on screen.
+
+---
+
 ## 🚀 [2.56.6] — 2026-12-23 AEDT — 🎯 No "Round in progress" bar on the result screen
 
 **Status: 🚀 DEPLOYED to Test** (reported from the spaced-review work; revert point 8450d22). **Files:** fast-victorious.html, stamp.html, app-common.js (st.roundLabel, both languages), the live pages (`?v=2.56.6`), tests/check-v2566.js (NEW), tests/check-v2490.js, check-v2500.js, check-v2530.js (harnesses).

@@ -2825,8 +2825,8 @@ const RRG_STRINGS = {
   "common.offline":  { en: "Offline", ko: "오프라인" },
   "common.accountsUnavailable": { en: "Accounts are unavailable right now.", ko: "지금은 계정을 쓸 수 없어요." },
   /* ── trackers ── */
-  "trackers.verses": { en: "📖 {n} verses memorised", ko: "📖 외운 구절 {n}개" },
-  "trackers.words":  { en: "🔎 {n} words revealed", ko: "🔎 드러낸 단어 {n}개" },
+  "trackers.verses": { en: "📖 {n} verses memorised", ko: "📖 외운 구절 {n}개", one: "📖 {n} verse memorised" },
+  "trackers.words":  { en: "🔎 {n} words revealed", ko: "🔎 드러낸 단어 {n}개", one: "🔎 {n} word revealed" },
   /* ── validation ── */
   "val.choose":      { en: "Please choose a username.", ko: "사용자 이름을 정해 주세요." },
   "val.min":         { en: "Your username needs at least 2 characters.", ko: "사용자 이름은 2자 이상이어야 해요." },
@@ -3150,7 +3150,7 @@ const RRG_STRINGS = {
   // that isn't under it.
   "home.noFriendsYet": { en: "No friends yet.", ko: "아직 친구가 없어요." },
   "home.shareCode":    { en: "Share your code, or add someone after a match.", ko: "코드를 공유하거나, 경기가 끝난 뒤 상대를 추가하세요." },
-  "home.guestCounters": { en: "📖 {n} verses memorised <span class=\"note\">(this session only)</span>", ko: "📖 외운 구절 {n}개 <span class=\"note\">(이번 세션만)</span>" },
+  "home.guestCounters": { en: "📖 {n} verses memorised <span class=\"note\">(this session only)</span>", ko: "📖 외운 구절 {n}개 <span class=\"note\">(이번 세션만)</span>", one: "📖 {n} verse memorised <span class=\\\"note\\\">(this session only)</span>" },
   /* v2.54.0: there is no Edit profile button any more — the
      hint names the Edit mode switch that is on the page. */
   "home.noDescEdit":   { en: "No description yet — turn on Edit mode to add one.", ko: "아직 소개가 없어요 — 편집 모드를 켜서 추가하세요." },
@@ -3435,7 +3435,7 @@ const RRG_STRINGS = {
   "sd.detMissed":      { en: "{n} missed", ko: "{n}개 놓침" },
   "sd.noMistakes":     { en: "No mistakes", ko: "실수 없음" },
   "sd.underTarget":    { en: "⏱ Under target time", ko: "⏱ 목표 시간 안에" },
-  "sd.pts":            { en: "+{n} pts", ko: "+{n}점" },
+  "sd.pts":            { en: "+{n} pts", ko: "+{n}점", one: "+{n} pt" },
   "sd.removedByHost":  { en: "You were removed from the room by the host.", ko: "호스트가 나를 방에서 내보냈어요." },
   "sd.hostGone":       { en: "The host has gone, so you are now the host. 👑", ko: "호스트가 나갔어요 — 이제 내가 호스트예요. 👑" },
   "sd.heldOutNote":    { en: "👀 You're sitting this round out — you were offline when it began. You'll be back in from the next lobby.", ko: "👀 이번 라운드는 관전해요 — 라운드가 시작될 때 오프라인이었어요. 다음 로비부터 다시 플레이해요." },
@@ -3447,7 +3447,7 @@ const RRG_STRINGS = {
   "sd.speakingRoom":   { en: "🎤 Speaking room", ko: "🎤 말하기 방" },
   "sd.typingRoom":     { en: "⌨️ Typing room", ko: "⌨️ 타이핑 방" },
   "sd.finishedState":  { en: "🏁 Finished", ko: "🏁 완료" },
-  "sd.recitingWords":  { en: "🎮 Reciting · {n} words", ko: "🎮 암송 중 · {n}단어" },
+  "sd.recitingWords":  { en: "🎮 Reciting · {n} words", ko: "🎮 암송 중 · {n}단어", one: "🎮 Reciting · {n} word" },
   "sd.reciting":       { en: "🎮 Reciting", ko: "🎮 암송 중" },
   "sd.readyState":     { en: "✅ Ready", ko: "✅ 준비 완료" },
   "sd.notReadyState":  { en: "⏳ Not ready", ko: "⏳ 준비 안 됨" },
@@ -3511,7 +3511,7 @@ const RRG_STRINGS = {
   "sd.continueFailed": { en: "Your Continue could not be saved just then. Please check your connection.", ko: "계속하기를 저장하지 못했어요. 연결을 확인해 주세요." },
   "sd.inForNext":      { en: "✅ You're in for the next game — the host will reopen the lobby in a moment.", ko: "✅ 다음 경기에 들어갔어요 — 호스트가 곧 로비를 다시 열어요." },
   "sd.noGamesYet":     { en: "No games finished yet — session points and titles appear here after the first match.", ko: "아직 끝난 경기가 없어요 — 첫 경기가 끝나면 세션 점수와 칭호가 여기에 나타나요." },
-  "sd.sessionPts":     { en: "{n} pts", ko: "{n}점" },
+  "sd.sessionPts":     { en: "{n} pts", ko: "{n}점", one: "{n} pt" },
   "sd.menuMakeCoHost": { en: "⭐ Make co-host", ko: "⭐ 공동 호스트로" },
   "sd.menuRemoveCoHost": { en: "⭐ Remove co-host", ko: "⭐ 공동 호스트 해제" },
   "sd.menuPromoteHost": { en: "👑 Promote to Host", ko: "👑 호스트로 승격" },
@@ -3589,7 +3589,7 @@ const RRG_STRINGS = {
   "sd.botBadge.medium": { en: "🟡 Medium Bot", ko: "🟡 보통 봇" },
   "sd.botBadge.hard":   { en: "🔴 Hard Bot", ko: "🔴 어려운 봇" },
   "sd.verseOpt":       { en: "Verse {n}", ko: "{n}절" },
-  "sd.metaWords":      { en: "{label} · {n} words", ko: "{label} · {n}단어" },
+  "sd.metaWords":      { en: "{label} · {n} words", ko: "{label} · {n}단어", one: "{label} · {n} word" },
   /* ── v2.29.4: the Bible-data recovery (the NaN pickers bug) ── */
   "sd.transLoading":   { en: "📖 Loading the Word…", ko: "📖 말씀을 불러오는 중…" },
   "sd.transLoadFailed": { en: "⚠️ The Bible text couldn't load — check your connection, then reload the page.", ko: "⚠️ 성경 본문을 불러오지 못했어요 — 연결을 확인한 뒤 페이지를 새로고침하세요." },
@@ -3676,7 +3676,7 @@ const RRG_STRINGS = {
   "sd.nextRound":      { en: "▶ Next round", ko: "▶ 다음 라운드" },
   "sd.beatLine":       { en: "Next round in {s}s — or the host or a co-host can start it now.", ko: "다음 라운드까지 {s}초 — 방장이나 공동 방장이 지금 시작할 수도 있어요." },
   "sd.lobbyIn":        { en: "Back to the lobby in {s}s…", ko: "{s}초 후 로비로 돌아갑니다…" },
-  "sd.matchWinner":    { en: "🏆 Match winner: {name} — {n} session pts", ko: "🏆 경기 우승: {name} — 세션 {n}점" },
+  "sd.matchWinner":    { en: "🏆 Match winner: {name} — {n} session pts", ko: "🏆 경기 우승: {name} — 세션 {n}점", one: "🏆 Match winner: {name} — {n} session pt" },
   /* ── v2.40.0 (Wave 4c — the owner's testing note #20): the
      recaps. The Korean lines are Muse's drafts, as
      everywhere in this table. ── */
@@ -3703,7 +3703,7 @@ const RRG_STRINGS = {
   "st.lenLabel":       { en: "⏱ Round length", ko: "⏱ 라운드 길이" },
   "st.roundsLabel":    { en: "🔁 Rounds", ko: "🔁 라운드 수" },
   "st.roundsNote":     { en: "How many rounds the match runs. Points add up across rounds.", ko: "경기가 몇 라운드로 진행될지 정해요. 점수는 라운드마다 쌓여요." },
-  "st.lobbySettings":  { en: "🙈 {pct}% hidden · ⏱ {sec}s a round · 🔁 {rounds} rounds", ko: "🙈 {pct}% 숨김 · ⏱ 라운드당 {sec}초 · 🔁 {rounds}라운드" },
+  "st.lobbySettings":  { en: "🙈 {pct}% hidden · ⏱ {sec}s a round · 🔁 {rounds} rounds", ko: "🙈 {pct}% 숨김 · ⏱ 라운드당 {sec}초 · 🔁 {rounds}라운드", one: "🙈 {pct}% hidden · ⏱ {sec}s a round · 🔁 {rounds} round", count: "rounds" },
   /* v2.41.0 (Wave 4d — the owner's testing note #23): the word
      bank, a room setting ON by default. Korean is Muse's
      draft, as everywhere. */
@@ -3735,7 +3735,7 @@ const RRG_STRINGS = {
   "st.beatLine":       { en: "Next round in {s}s — or the host or a co-host can start it now.", ko: "다음 라운드까지 {s}초 — 방장이나 공동 방장이 지금 시작할 수도 있어요." },
   "st.finalLine":      { en: "🏁 That was the final round.", ko: "🏁 마지막 라운드였어요." },
   "st.lobbyIn":        { en: "Back to the lobby in {s}s…", ko: "{s}초 후 로비로 돌아갑니다…" },
-  "st.matchWinner":    { en: "🏆 {name} wins the match with {n} pts!", ko: "🏆 {name}님이 {n}점으로 경기에서 이겼어요!" },
+  "st.matchWinner":    { en: "🏆 {name} wins the match with {n} pts!", ko: "🏆 {name}님이 {n}점으로 경기에서 이겼어요!", one: "🏆 {name} wins the match with {n} pt!" },
   /* ── v2.40.0 (Wave 4c — the owner's testing note #20): the
      recaps, Stamp's own keys (its F&V twin reuses the
      sd.* set). Korean is a draft, as everywhere. ── */
@@ -3743,14 +3743,14 @@ const RRG_STRINGS = {
   "st.gameRecapH":     { en: "🏆 Game recap", ko: "🏆 게임 요약" },
   "st.recapYou":       { en: "You earned {pts} this round", ko: "이번 라운드에서 {pts}을 얻었어요" },
   "st.recapRunners":   { en: "Runners-up", ko: "다음 순위" },
-  "st.matchTie":       { en: "🤝 It's a tie at the top — {n} pts each!", ko: "🤝 꼭대기가 동점이에요 — 각 {n}점!" },
+  "st.matchTie":       { en: "🤝 It's a tie at the top — {n} pts each!", ko: "🤝 꼭대기가 동점이에요 — 각 {n}점!", one: "🤝 It's a tie at the top — {n} pt each!" },
   "st.yourScore":      { en: "Your score", ko: "내 점수" },
-  "st.soloFinal":      { en: "🏁 Final score: {n} pts", ko: "🏁 최종 점수: {n}점" },
-  "st.soloRoundScore": { en: "Round {x} of {n} — {pts} pts", ko: "{n}라운드 중 {x}라운드 — {pts}점" },
+  "st.soloFinal":      { en: "🏁 Final score: {n} pts", ko: "🏁 최종 점수: {n}점", one: "🏁 Final score: {n} pt" },
+  "st.soloRoundScore": { en: "Round {x} of {n} — {pts} pts", ko: "{n}라운드 중 {x}라운드 — {pts}점", one: "Round {x} of {n} — {pts} pt", count: "pts" },
   "st.timeUp":         { en: "⏰ Time! The round is over.", ko: "⏰ 시간 끝! 라운드가 끝났어요." },
   "st.waitingNext":    { en: "⏳ Waiting for the next round…", ko: "⏳ 다음 라운드를 기다리는 중…" },
   "st.raceYou":        { en: "You", ko: "나" },
-  "st.pointsBanked":   { en: "+{n} pts banked", ko: "+{n}점 적립" },
+  "st.pointsBanked":   { en: "+{n} pts banked", ko: "+{n}점 적립", one: "+{n} pt banked" },
   /* ── impostor page (impostor.html) ── */
   "imp.tagline":       { en: "Everyone knows the word but one. Find the pretender.", ko: "한 사람만 단어를 몰라요. 가짜를 찾아내세요." },
   "imp.setupH":        { en: "🕵️ Play Impostor · 3–10 players", ko: "🕵️ Impostor 플레이 · 3–10명" },
@@ -3814,7 +3814,7 @@ const RRG_STRINGS = {
   "imp.tallyEmpty":    { en: "Points land here as rounds finish — they live for this room only.", ko: "라운드가 끝날 때마다 점수가 여기에 쌓여요 — 이 방에서만 유효해요." },
   "imp.youTag":        { en: " · You", ko: " · 나" },
   "imp.spectatingTag": { en: " · 👀 Spectating", ko: " · 👀 관전 중" },
-  "imp.sessionLine":   { en: "{points} pts · {rounds} {noun}", ko: "{points}점 · {rounds}라운드" },
+  "imp.sessionLine":   { en: "{points} pts · {rounds} {noun}", ko: "{points}점 · {rounds}라운드", one: "{points} pt · {rounds} {noun}", count: "points" },
   "imp.roundNoun1":    { en: "round", ko: "라운드" },
   "imp.roundNounN":    { en: "rounds", ko: "라운드" },
   "imp.noBotNames":    { en: "No bot names left for this room.", ko: "이 방에 쓸 봇 이름이 남지 않았어요." },
@@ -3852,7 +3852,7 @@ const RRG_STRINGS = {
   "imp.resultCaught":  { en: "🎉 Caught! {name} was the impostor.", ko: "🎉 잡았어요! {name}님이 Impostor였어요." },
   "imp.resultAway":    { en: "🎭 {name} was the impostor — and got away with it!", ko: "🎭 {name}님이 Impostor였어요 — 그리고 빠져나갔어요!" },
   "imp.resultWordLine": { en: "<p>The word was <b>{word}</b> ({category}).</p>", ko: "<p>단어는 <b>{word}</b> ({category})였어요.</p>" },
-  "imp.resultRowPts":  { en: " — +{n} pts", ko: " — +{n}점" },
+  "imp.resultRowPts":  { en: " — +{n} pts", ko: " — +{n}점", one: " — +{n} pt" },
   "imp.chatDebate":    { en: "Debate time — say what you think, then vote.", ko: "토론 시간 — 생각을 말한 뒤 투표하세요." },
   "imp.chatPausesImp": { en: "Chat pauses while clues and votes are happening — it reopens for the debate.", ko: "단서와 투표 중에는 채팅이 멈춰요 — 토론 때 다시 열려요." },
   "imp.chatKind":      { en: "That message can't be sent — please keep it kind.", ko: "그 메시지는 보낼 수 없어요 — 다정하게 써 주세요." },
@@ -3933,9 +3933,19 @@ function langPref(){
 // The ONE lookup. {name}-style placeholders interpolate from the
 // params object; a missing key or language falls back to English,
 // then to the key itself, so a gap can never blank a label.
+function rrgIsOne(params, countKey){
+  if (!params) return false;
+  const v = params[countKey || "n"];
+  return v !== undefined && v !== null && Number(String(v).replace(/,/g, "")) === 1;
+}
 function rrgT(key, params){
   const entry = RRG_STRINGS[key];
   let s = entry ? (entry[langPref()] || entry.en || "") : key;
+  // v2.56.7: English singular. An entry may carry `one`, the
+  // English wording for a count of exactly 1 ("1 verse", "1 pt"),
+  // read from params[entry.count || "n"]. Korean has no plural
+  // form, so its own text serves every count.
+  if (entry && entry.one && langPref() !== "ko" && rrgIsOne(params, entry.count)) s = entry.one;
   if (params){
     Object.keys(params).forEach(function(k){
       s = s.split("{" + k + "}").join(String(params[k]));

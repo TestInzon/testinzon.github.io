@@ -1875,15 +1875,15 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.56.6">
-<script src="grand.js?v=2.56.6" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.56.6">
-<script src="nav-groups.js?v=2.56.6" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.56.7">
+<script src="grand.js?v=2.56.7" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.56.7">
+<script src="nav-groups.js?v=2.56.7" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.56.6">
-<script src="sfx.js?v=2.56.6"></script>
-<script src="conn.js?v=2.56.6"></script>
-<script src="liquid-glass.js?v=2.56.6" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.56.7">
+<script src="sfx.js?v=2.56.7"></script>
+<script src="conn.js?v=2.56.7"></script>
+<script src="liquid-glass.js?v=2.56.7" defer></script>
 </head>
 <body class="grand">
 
@@ -2135,8 +2135,8 @@ var TP_STRINGS = {
   "theme.auto": { en: "Auto", ko: "자동" },
   "lang.section": { en: "🌐 Language", ko: "🌐 언어" },
   "lang.label": { en: "Language", ko: "언어" },
-  "trackers.verses": { en: "📖 {n} verses memorised", ko: "📖 외운 구절 {n}개" },
-  "trackers.words": { en: "🔎 {n} words revealed", ko: "🔎 드러낸 단어 {n}개" },
+  "trackers.verses": { en: "📖 {n} verses memorised", ko: "📖 외운 구절 {n}개", one: "📖 {n} verse memorised" },
+  "trackers.words": { en: "🔎 {n} words revealed", ko: "🔎 드러낸 단어 {n}개", one: "🔎 {n} word revealed" },
   "common.noDesc": { en: "No description yet", ko: "아직 소개가 없어요" },
   "avatar.dolphin": { en: "Finn", ko: "핀" },
   "avatar.wombat": { en: "Wommy", ko: "워미" },
@@ -2224,6 +2224,12 @@ var TP_STRINGS = {
   function tpT(key, params){
     var e = TP_STRINGS[key];
     var s = e ? (tpLangPref() === "ko" && e.ko ? e.ko : e.en) : key;
+    // v2.56.7: English singular for a count of exactly 1 (same
+    // rule as app-common.js's rrgT; Korean has no plural form).
+    if (e && e.one && tpLangPref() !== "ko" && params){
+      var cv = params[e.count || "n"];
+      if (cv !== undefined && cv !== null && Number(String(cv).replace(/,/g, "")) === 1) s = e.one;
+    }
     if (params){
       Object.keys(params).forEach(function(k){
         s = s.split("{" + k + "}").join(String(params[k]));

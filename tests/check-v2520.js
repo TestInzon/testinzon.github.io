@@ -178,12 +178,12 @@ function fakePage(opts){
   check("I don't remember: needs review, back tomorrow", /needs review\. It comes back tomorrow/.test(p.els.rvResult.innerHTML));
   check("and it shows the verse in red", /w-missed/.test(p.els.rvResult.innerHTML));
   p.els.rvNext.click();
-  check("results: 1 passed, 1 needs review", /1 passed · 1 need review/.test(sheet().innerHTML));
+  check("results: 1 passed, 1 needs review", /1 passed · 1 needs review/.test(sheet().innerHTML));
   const after = JSON.parse(p.store.get("rrgGuestReview"));
   check("saved: 1:3 box 2, due in 3 days", after.r["1:3"].b === 2 && after.r["1:3"].d - saved.r["1:3"].d === 3 && !after.r["1:3"].n);
   check("saved: 3:20 needs review, due tomorrow", after.r["3:20"].n === true && after.r["3:20"].d === saved.r["3:20"].d + 1);
   p.els.rvBack.click(); await p.flush();
-  check("closing returns to Home and the card updates", !p.docEl.classList.contains("rv-open") && /1 memorised · 1 need review/.test(p.panel.innerHTML));
+  check("closing returns to Home and the card updates", !p.docEl.classList.contains("rv-open") && /1 memorised · 1 needs review/.test(p.panel.innerHTML));
   check("nothing more due today", !/to review today/.test(p.panel.innerHTML));
 
 
@@ -221,7 +221,7 @@ function fakePage(opts){
   check("trackers, profile and the rest are never changed", JSON.stringify(p.tree.users.uB.trackers) === '{"verses":2,"words":5}' && p.tree.users.uB.profile.name === "TesterB" && p.tree.users.uB.stats.gamesPlayed === 4);
   check("the device's guest store is not touched by an account", !p.store.has("rrgGuestReview"));
   p.els.rvNext.click(); p.els.rvBack.click(); await p.flush(); await p.flush();
-  check("signed in: card after review reads 1 memorised · 1 need review", /1 memorised · 1 need review/.test(p.panel.innerHTML));
+  check("signed in: card after review reads 1 memorised · 1 need review", /1 memorised · 1 needs review/.test(p.panel.innerHTML));
   // A refused write is reported, not hidden.
   p = fakePage({ now: day1, user: { uid: "uB" }, tree: JSON.parse(JSON.stringify(day0Tree)), writeFail: true });
   await p.flush(); await p.flush();
