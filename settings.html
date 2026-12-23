@@ -11,9 +11,17 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.73.0">
-<link rel="stylesheet" href="icons.css?v=2.73.0">
-<script src="icons.js?v=2.73.0"></script>
+<link rel="stylesheet" href="app.css?v=2.73.1">
+<link rel="stylesheet" href="icons.css?v=2.73.1">
+<script src="icons.js?v=2.73.1"></script>
+<script>
+// v2.73.1: old links to Settings' Account panel (settings.html#account,
+// from bookmarks or a cached page) go to the Account page's accounts
+// list before anything paints.
+(function(){
+  try { if (window.location.hash === "#account") window.location.replace("account.html#accounts"); } catch(e){}
+})();
+</script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -65,13 +73,13 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.73.0">
-<script src="nav-groups.js?v=2.73.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.73.1">
+<script src="nav-groups.js?v=2.73.1" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.73.0">
-<script src="sfx.js?v=2.73.0"></script>
-<script src="conn.js?v=2.73.0"></script>
-<script src="liquid-glass.js?v=2.73.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.73.1">
+<script src="sfx.js?v=2.73.1"></script>
+<script src="conn.js?v=2.73.1"></script>
+<script src="liquid-glass.js?v=2.73.1" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -176,51 +184,21 @@
   <p class="note" id="notifyStatus"></p>
 </div>
 
+<!-- v2.73.1 (the owner, 23 Dec 2026): account controls moved to their own
+     Account page (account.html); this panel only points there. -->
 <div class="panel" id="accountPanel">
   <h2 data-i18n="set.accountH">Account</h2>
-  <p class="note hidden" id="acctOffNote" data-i18n="set.acctOff">Accounts are unavailable right now — your music and privacy settings above still work on this device.</p>
-  <div id="acctGuestNote" class="hidden">
-    <p class="note u-flat" data-i18n-html="set.acctGuest">Account controls need an account. You're playing as a guest, so there's nothing to sign out of or delete — your guest profile lives only on this device. Sign in from the <a href="index.html">sign-in page</a> to get account controls.</p>
-  </div>
-  <div id="acctMain" class="hidden">
-    <p><span data-i18n="set.signedInAs">Signed in as </span><b id="acctEmailText"></b></p>
-    <p class="note u-flat" data-i18n="set.followNote">Your settings, stats, friends, review progress, last game setups, personal bests and 13 Pages Origin progress are saved to your account, so they follow you to any device you sign in on.</p>
-    <div class="btn-row">
-      <button id="signOutBtn" data-i18n="home.signOut">Sign out</button>
-    </div>
-    <h3 data-i18n="set.devicesH">Accounts on this device</h3>
-    <p class="note u-flat" data-i18n="set.devicesNote">Accounts you add stay signed in on this device, side by side — Switch moves between them without signing in again. Removing an account signs it out of this device only; the account itself is untouched.</p>
-    <div id="deviceAccountsList"></div>
-    <div class="btn-row">
-      <button id="addAccountBtn" data-i18n="set.addAccount">Add account</button>
-    </div>
-    <p class="note" id="accountsStatus"></p>
-    <h3 data-i18n="set.switchH">Switch by email link</h3>
-    <p class="note u-flat" data-i18n="set.switchNote">Enter another email address and we'll send it a sign-in link. Opening that link switches this device to that account — it replaces the account above as the active one. To keep both accounts on this device instead, use Add account.</p>
-    <div class="row" style="margin-top:8px;">
-      <div class="field"><label for="switchEmailInput" data-i18n="set.anotherEmail">Another email</label>
-        <input type="email" id="switchEmailInput" placeholder="other@example.com" autocomplete="email"></div>
-      <div class="field"><button id="switchSendBtn" class="primary" data-i18n="set.emailLinkBtn">Email a sign-in link</button></div>
-    </div>
-    <p class="note" id="switchStatus"></p>
-    <div class="danger-zone">
-      <h3 data-i18n="set.dangerH">Danger zone — delete account</h3>
-      <p class="note u-flat" data-i18n-html="set.dangerNote">Deleting your account removes your profile, stats, personal trackers and friend code, and takes you out of every friend's list. This cannot be undone. To confirm, type <b>DELETE</b> below.</p>
-      <div class="row" style="margin-top:10px;">
-        <div class="field"><label for="deleteConfirmInput" data-i18n="set.typeDelete">Type DELETE to confirm</label>
-          <input type="text" class="confirm-input" id="deleteConfirmInput" placeholder="DELETE" autocomplete="off"></div>
-        <div class="field"><button id="deleteBtn" class="danger" disabled data-i18n="set.deleteBtn">Delete my account</button></div>
-      </div>
-      <p class="note" id="deleteStatus"></p>
-    </div>
+  <p class="note u-flat" data-i18n="set.accountMoved">Adding and switching accounts, signing out and deleting your account are on the Account page.</p>
+  <div class="btn-row">
+    <button type="button" id="openAccountBtn" data-i18n="set.openAccount">Open Account</button>
   </div>
 </div>
 
-<script src="firebase-config.js?v=2.73.0"></script>
+<script src="firebase-config.js?v=2.73.1"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="app-common.js?v=2.73.0"></script>
+<script src="app-common.js?v=2.73.1"></script>
 <script>
 "use strict";
 // ── Settings ──
@@ -228,7 +206,7 @@
 // the game page). The counters privacy toggle lives in the player's
 // profile (signed-in) or guest profile (this device). Account controls
 // need a signed-in account; guests see music + privacy only.
-const setState = { previewId: "", previewAudio: null, accountRendered: false, tracksExpanded: null, accountHashHandled: false };
+const setState = { previewId: "", previewAudio: null, tracksExpanded: null };
 function setMusicStatus(msg){ $("musicSettingsStatus").textContent = msg || ""; }
 function settingsTrackRow(track, own){
   const isOwn = own === track.id;
@@ -316,68 +294,6 @@ function renderPrivacy(){
   if (document.activeElement !== $("setShowVerses")) $("setShowVerses").checked = trackerVisibleFor(idn, "verses");
   if (document.activeElement !== $("setShowWords")) $("setShowWords").checked = trackerVisibleFor(idn, "words");
 }
-function renderAccount(){
-  const off = !RRG.available;
-  $("acctOffNote").classList.toggle("hidden", !off);
-  if (off){ $("acctMain").classList.add("hidden"); $("acctGuestNote").classList.add("hidden"); return; }
-  if (RRG.user){
-    $("acctMain").classList.remove("hidden");
-    $("acctGuestNote").classList.add("hidden");
-    $("acctEmailText").textContent = RRG.user.email || "";
-    renderDeviceAccounts();
-  } else {
-    $("acctMain").classList.add("hidden");
-    $("acctGuestNote").classList.remove("hidden");
-  }
-}
-// ── Account deep link (v2.12.12 — the owner, 19 Dec 2026: the profile
-// panel's "➕ Add / switch account" should lead to the bottom of
-// Settings, where Sign out and the switch form are — not the top
-// of the page) ──
-// Both profile panels (app-common.js and Origin's mirror) now link
-// to settings.html#account. There is no element with id "account"
-// for the browser's own fragment jump (the panel is accountPanel),
-// so the scroll is done here, in code — the same shape as the
-// v2.12.0 Friends fix on home.html: one scroll helper, a
-// shown-page arrival route (pageshow + prerenderingchange), a
-// one-shot re-affirm once auth first renders, and hashchange +
-// click hooks for taps made while already on this page (a tap at
-// an unchanged hash fires no event at all). Two differences from
-// Home, both in the panel's favour: nothing hides this panel — it
-// is static HTML, rendered from the first frame, so there is no
-// reveal to wait for and no cached-identity gate; and the only
-// part that waits for auth, #acctMain, grows BELOW the panel's
-// top edge when it appears, so the landing never moves. The
-// panel's scroll-margin comes from the shared .panel[id] rule in
-// app.css (70px — the same rule that clears the floating pill bar
-// for Home's Friends panel). Arriving with no hash, or any other
-// hash, behaves exactly as before: the top of the page.
-function scrollToAccountPanel(){
-  const panel = $("accountPanel");
-  if (!panel) return;
-  panel.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-function routeAccountOnShow(){
-  if (document.prerendering) return;
-  if (window.location.hash !== "#account") return;
-  const panel = $("accountPanel");
-  if (panel) panel.scrollIntoView({ behavior: "auto", block: "start" });
-}
-window.addEventListener("pageshow", routeAccountOnShow);
-document.addEventListener("prerenderingchange", routeAccountOnShow);
-function handleSettingsHash(){
-  if (setState.accountHashHandled) return;
-  setState.accountHashHandled = true;
-  if (window.location.hash === "#account") scrollToAccountPanel();
-}
-window.addEventListener("hashchange", function(){
-  if (window.location.hash === "#account") scrollToAccountPanel();
-});
-document.addEventListener("click", function(ev){
-  const t = ev.target;
-  if (!t || !t.closest) return;
-  if (t.closest('a[href="settings.html#account"]')) scrollToAccountPanel();
-});
 $("setTrackList").addEventListener("click", function(ev){
   const target = ev.target;
   if (!target || !target.closest) return;
@@ -500,129 +416,17 @@ $("setDeviceNotify").addEventListener("change", async function(){
         : RRG.t("set.notifyNoAnswer");
   }
 });
-// ── Accounts on this device (v2.13.0) ──
-// The switcher list: every account in the device registry
-// (app-common.js owns the registry; this renders it). The active
-// account's entry is refreshed from live data first, so the list
-// never shows a stale name. Switch reloads the page into the other
-// account (its session never ended); Remove signs that slot out
-// of this device — a two-tap confirm, no modal.
-// v2.13.1: the Remove arm lives in this variable, NOT on the DOM
-// button. renderAccount() re-renders this list on every RRG change
-// event, and a re-render between the two taps used to rebuild the
-// button unarmed — the second tap only re-armed, so Remove never
-// fired (the owner's live report). The render now derives the armed
-// state from the variable, so the arm survives re-renders.
-let armedRemoveSlot = -1;
-function renderDeviceAccounts(){
-  const wrap = $("deviceAccountsList");
-  if (!wrap) return;
-  RRG.refreshActiveAccountEntry();
-  const list = RRG.accountsList();
-  const active = (typeof RRG._slot === "number") ? RRG._slot : 0;
-  // typeof-guarded so this function still runs when a test harness
-  // extracts it without the page's top-level state.
-  const armedSlot = (typeof armedRemoveSlot !== "undefined") ? armedRemoveSlot : -1;
-  wrap.innerHTML = list.map(function(e){
-    const isActive = e.slot === active;
-    const isArmed = e.slot === armedSlot;
-    return '<div class="acct-row">' + avatarHTML({ avatarId: e.avatarId || "" }) +
-      '<div class="acct-row-main"><b>' + escapeHTML(e.username || e.email || RRG.t("set.account")) + '</b>' +
-      '<span>' + escapeHTML(e.email || "") + '</span></div>' +
-      (isActive
-        ? '<span class="acct-active-tag">' + RRG.t("set.active") + '</span>'
-        : '<button type="button" data-acct-switch="' + e.slot + '">' + RRG.t("set.switch") + '</button>' +
-          '<button type="button" data-acct-remove="' + e.slot + '"' + (isArmed ? ' data-armed="1"' : '') + '>' +
-          (isArmed ? RRG.t("set.removeArm") : RRG.t("set.remove")) + '</button>') +
-      '</div>';
-  }).join("");
-}
-$("signOutBtn").addEventListener("click", async function(){
-  await RRG.signOut();
-  rrgGo("index.html");
-});
-$("switchSendBtn").addEventListener("click", async function(){
-  const email = $("switchEmailInput").value.trim();
-  if (!RRG.validEmail(email)){
-    $("switchStatus").textContent = RRG.t("set.enterOtherEmail");
-    return;
-  }
-  const indexUrl = window.location.href.split(/[?#]/)[0].replace(/settings\.html$/, "index.html");
-  $("switchSendBtn").disabled = true;
-  try {
-    await RRG.sendLink(email, indexUrl);
-    $("switchStatus").textContent = RRG.t("set.linkSentTo", { email: email });
-  } catch(e){
-    $("switchStatus").textContent = RRG.t("set.sendFailed");
-  } finally {
-    $("switchSendBtn").disabled = false;
-  }
-});
-async function onDeviceAccountsClick(ev){
-  const t = ev.target;
-  if (!t || !t.closest) return;
-  const sw = t.closest("[data-acct-switch]");
-  if (sw){ RRG.switchAccount(parseInt(sw.getAttribute("data-acct-switch"), 10)); return; }
-  const rm = t.closest("[data-acct-remove]");
-  if (rm){
-    const slot = parseInt(rm.getAttribute("data-acct-remove"), 10);
-    if (armedRemoveSlot === slot){
-      armedRemoveSlot = -1; // disarm before the await, so a mid-flight re-render can't show a stale arm
-      // v2.13.1: removeAccount now verifies the sign-out — report
-      // what actually happened instead of always claiming success.
-      const removed = await RRG.removeAccount(parseInt(rm.getAttribute("data-acct-remove"), 10));
-      $("accountsStatus").textContent = removed
-        ? RRG.t("set.removedOk")
-        : RRG.t("set.removedFail");
-      renderDeviceAccounts();
-    } else {
-      armedRemoveSlot = slot;
-      renderDeviceAccounts(); // re-render derives the armed button from the variable
-    }
-  }
-}
-$("deviceAccountsList").addEventListener("click", onDeviceAccountsClick);
-// v2.71.1: beginAddAccount is async (it proves the new account's slot
-// is empty first); the button waits, and a second tap meanwhile
-// does nothing.
-$("addAccountBtn").addEventListener("click", async function(){
-  const btn = $("addAccountBtn");
-  if (btn.disabled) return;
-  btn.disabled = true;
-  $("accountsStatus").textContent = "";
-  let res = null;
-  try { res = await RRG.beginAddAccount(); } catch(e){ res = { ok: false, msg: RRG.t("acct.addNotReady") }; }
-  if (!res || !res.ok){
-    btn.disabled = false;
-    if (res && res.msg) $("accountsStatus").textContent = res.msg;
-  }
-});
-$("deleteConfirmInput").addEventListener("input", function(){
-  const el = $("deleteConfirmInput");
-  el.value = el.value.toUpperCase();
-  $("deleteBtn").disabled = el.value.trim() !== "DELETE";
-});
-$("deleteBtn").addEventListener("click", async function(){
-  const typed = $("deleteConfirmInput").value.trim();
-  $("deleteBtn").disabled = true;
-  const result = await RRG.deleteAccount(typed);
-  if (result.ok){
-    $("deleteStatus").textContent = RRG.t("set.deleted");
-    rrgGo("index.html");
-  } else {
-    $("deleteStatus").textContent = result.msg;
-    $("deleteBtn").disabled = $("deleteConfirmInput").value.trim() !== "DELETE";
-  }
-});
 document.addEventListener("click", function(ev){
   const t = ev.target;
   if (!t || !t.closest) return;
   const btn = t.closest("#appearancePanel [data-theme-value]");
   if (btn) $("themeStatus").textContent = RRG.t("set.themeSaved", { name: RRG.t("theme." + btn.getAttribute("data-theme-value")) });
 });
+// v2.73.1: account controls live on account.html.
+$("openAccountBtn").addEventListener("click", function(){ window.location.href = "account.html"; });
 renderShell();
 RRG.applyI18n(document);
-document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); renderTrackList(); if (RRG.accountsList) renderDeviceAccounts(); });
+document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); renderTrackList(); });
 document.addEventListener("click", function(ev){
   const t = ev.target;
   if (!t || !t.closest) return;
@@ -638,7 +442,7 @@ initAnalytics();
 RRG.init();
 // v2.65.0: music / sound choices adopted from the account redraw here.
 document.addEventListener("tp-sound-change", function(){ try { renderMusicSettings(); } catch(e){} });
-RRG.onChange(function(){ renderShell(); renderAccount(); renderPrivacy(); renderMsgBadgeSetting(); renderNotifySetting(); renderAchievementsSetting(); renderStatusSetting(); handleSettingsHash(); });
+RRG.onChange(function(){ renderShell(); renderPrivacy(); renderMsgBadgeSetting(); renderNotifySetting(); renderAchievementsSetting(); renderStatusSetting(); });
 </script>
 </body>
 </html>

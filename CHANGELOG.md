@@ -14,6 +14,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.73.1] — 2026-12-23 AEDT — 👤 A separate Account page
+
+**Status: 🚀 DEPLOYED to Test** (revert point 748c6e5). **Files:** account.html (new), settings.html, app-common.js, icons.js, origin.html, the live pages (`?v=2.73.1`), tests/check-v2731.js, tests/check-v2680.js and tests/check-v2711.js (moved checks).
+
+### 🎯 Why
+- The owner (23 Dec): "put the Accounts page separate from Settings". He approved this layout: reached from the picture's panel, linked from Settings. It holds who you're signed in as, what follows you across devices, online status, accounts on this device, sign out, and delete account at the bottom.
+
+### 🔧 Changes
+- New account.html, in this order: Signed in (email + what follows you to any device), Online status (the shared picker, shown once that picker is on the page), Accounts on this device (switch, remove, Add account, switch by email link), Sign out, Danger zone (delete) last. Guests see the existing guest note.
+- Settings keeps Appearance, Music, Sound effects, Personal trackers and Notifications. Its Account panel now just says where things went, with an Open Account button. Old settings.html#account links go straight to the Account page's accounts list.
+- Profile panel (hub and Origin): Account page, Add / switch account (opens the accounts list), Sign out, Delete account… (opens the delete section).
+- English and Korean for every new line.
+
+### ✅ Checks
+- tests/check-v2731.js — 48 checks (sections and order, nothing left in Settings, no stale links, both panels, strings EN/KO, same shell as Settings).
+
+---
+
 ## 🚀 [2.73.0] — 2026-12-24 AEDT — 🎯 "Home" and "Origin" sit under the logo's figure
 
 **Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 23 Dec 2026 ("“Home” and “Origin” wordings under the Hero logo should align to the middle of the human in the logo"). **Files:** grand.css, comic.css, game-frame.css, the live pages (`?v=2.73.0`), tests/check-v2730.js (NEW).

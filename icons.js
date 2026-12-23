@@ -10,12 +10,12 @@
   var KEY = {
     // shell, profile panel, settings
     "panel.settings": "gear", "panel.gameMusic": "music", "panel.account": "user", "panel.signin": "key",
-    "panel.signout": "signout", "panel.addSwitch": "plus", "panel.delete": "trash",
+    "panel.signout": "signout", "panel.addSwitch": "plus", "panel.accountPage": "user", "panel.delete": "trash",
     "theme.section": "contrast", "theme.light": "sun", "theme.dark": "moon", "theme.auto": "contrast", "lang.section": "globe",
     "ach.title": "medal", "set.appearanceH": "contrast", "set.musicH": "music", "set.sfxH": "sound", "set.stop": "stop",
     "set.privacyH": "chart", "set.versesT": "book", "set.wordsT": "search", "set.achT": "medal",
     "set.statusT": "online", "set.messagesH": "chat", "set.msgBadgeT": "chat", "set.notifyH": "bell", "set.notifyT": "bell",
-    "set.accountH": "user", "set.devicesH": "users", "set.addAccount": "plus", "set.switchH": "mail", "set.emailLinkBtn": "mail",
+    "set.accountH": "user", "acct.statusH": "user", "acct.signOutH": "signout", "set.openAccount": "user", "set.devicesH": "users", "set.addAccount": "plus", "set.switchH": "mail", "set.emailLinkBtn": "mail",
     "set.dangerH": "warn", "set.deleteBtn": "trash",
     // sign-in
     "signin.benefit1": "chart", "signin.benefit2": "book", "signin.benefit3": "users", "signin.benefit4": "star",

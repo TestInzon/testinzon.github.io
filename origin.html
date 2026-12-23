@@ -1856,18 +1856,18 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.73.0">
-<script src="grand.js?v=2.73.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.73.0">
-<link rel="stylesheet" href="icons.css?v=2.73.0">
-<script src="icons.js?v=2.73.0"></script>
-<script src="nav-groups.js?v=2.73.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.73.1">
+<script src="grand.js?v=2.73.1" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.73.1">
+<link rel="stylesheet" href="icons.css?v=2.73.1">
+<script src="icons.js?v=2.73.1"></script>
+<script src="nav-groups.js?v=2.73.1" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.73.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.73.0">
-<script src="sfx.js?v=2.73.0"></script>
-<script src="conn.js?v=2.73.0"></script>
-<script src="liquid-glass.js?v=2.73.0" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.73.1">
+<link rel="stylesheet" href="shell-pills.css?v=2.73.1">
+<script src="sfx.js?v=2.73.1"></script>
+<script src="conn.js?v=2.73.1"></script>
+<script src="liquid-glass.js?v=2.73.1" defer></script>
 </head>
 <body class="grand">
 
@@ -2097,6 +2097,7 @@ var TP_STRINGS = {
   "panel.leaveGuest": { en: "Leave guest mode", ko: "게스트 모드 나가기" },
   "panel.signout": { en: "Sign out", ko: "로그아웃" },
   "panel.addSwitch": { en: "Add / switch account", ko: "계정 추가 / 전환" },
+  "panel.accountPage": { en: "Account page", ko: "계정 페이지" },
   "panel.delete": { en: "Delete account…", ko: "계정 삭제…" },
   "panel.account": { en: "Account", ko: "계정" },
   "theme.section": { en: "Theme", ko: "테마" },
@@ -4057,6 +4058,7 @@ init();
   "use strict";
   var HUB = "";
   var HUB_SETTINGS = HUB + "settings.html";
+  var HUB_ACCOUNT = HUB + "account.html";
   /* v2.27.0: the Aussie cast, mirroring the hub's AVATARS —
      an id outside this list (an old-cast pick) renders as the
      Dolphin, the same render-mapping the hub applies.
@@ -5262,9 +5264,11 @@ init();
         '<button type="button" class="pp-action" id="ppGuestSigninBtn">' + tpLabel("panel.signin") + '</button>' +
         '<button type="button" class="pp-action" id="ppGuestLeaveBtn">' + tpT("panel.leaveGuest") + '</button>';
     } else {
-      html += '<button type="button" class="pp-action" id="ppSignOutBtn">' + tpLabel("panel.signout") + '</button>' +
-        '<a class="pp-action" href="' + HUB_SETTINGS + '#account">' + tpLabel("panel.addSwitch") + '</a>' +
-        '<a class="pp-action pp-danger" href="' + HUB_SETTINGS + '">' + tpLabel("panel.delete") + '</a>';
+      /* v2.73.1: the hub's Account page, mirrored (account.html). */
+      html += '<a class="pp-action" href="' + HUB_ACCOUNT + '">' + tpLabel("panel.accountPage") + '</a>' +
+        '<a class="pp-action" href="' + HUB_ACCOUNT + '#accounts">' + tpLabel("panel.addSwitch") + '</a>' +
+        '<button type="button" class="pp-action" id="ppSignOutBtn">' + tpLabel("panel.signout") + '</button>' +
+        '<a class="pp-action pp-danger" href="' + HUB_ACCOUNT + '#delete">' + tpLabel("panel.delete") + '</a>';
       /* v2.13.0: the other accounts on this device, one tap to
          switch — the hub panel's rows, mirrored (tpAccountRowHTML). */
       var tpOthers = tpAccountsList().filter(function(e){ return e.slot !== tpActiveSlot(); });

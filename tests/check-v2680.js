@@ -142,7 +142,9 @@ check("Origin redraws from the adopted copy", /window\.tpOriginReapply=function\
 // ── Settings says what follows the account ──
 const m = /"set\.followNote":\s*\{ en: "([^"]+)", ko: "([^"]+)" \}/.exec(app);
 check("Settings note exists in English and Korean", !!m && /personal bests/.test(m[1]) && /Origin/.test(m[1]) && /개인 최고 기록/.test(m[2]) && /Origin/.test(m[2]));
-check("Settings shows the note to a signed-in player", !!m && set.indexOf('data-i18n="set.followNote">' + m[1] + "</p>") > 0 && set.indexOf("set.followNote") > set.indexOf('id="acctMain"'));
+// v2.73.1: the note moved with the account controls to the Account page.
+const acc = read("account.html");
+check("the Account page shows the note to a signed-in player", !!m && acc.indexOf('data-i18n="set.followNote">' + m[1] + "</p>") > 0 && acc.indexOf("set.followNote") > acc.indexOf('id="acctMain"'));
 
 console.log("check-v2680: " + pass + "/" + (pass + fail));
 if (fail) process.exit(1);

@@ -148,8 +148,9 @@ const X = { uid: "uX", email: "x@example.org" }, B = { uid: "uB", email: "b@exam
   check("7: no bare signOut() on a slot instance" + (bare.length ? " (lines " + bare.map(b => b[0]).join(", ") + ")" : ""), !bare.length);
   check("7: removeAccount uses the verified helper", /RRG\.removeAccount = async function[\s\S]{0,300}rrgSlotSignOutVerified\(slot\)/.test(app));
   check("7: beginAddAccount is async and checks each slot", /RRG\.beginAddAccount = async function[\s\S]{0,900}await rrgSlotSignOutVerified\(i\)/.test(app));
-  const settings = read("settings.html");
-  check("7: Settings awaits beginAddAccount", /await RRG\.beginAddAccount\(\)/.test(settings) && !/[^t] RRG\.beginAddAccount\(\)/.test(settings.replace(/await RRG\.beginAddAccount\(\)/g, "")));
+  // v2.73.1: the Add account button moved to the Account page.
+  const settings = read("account.html");
+  check("7: the Account page awaits beginAddAccount", /await RRG\.beginAddAccount\(\)/.test(settings) && !/[^t] RRG\.beginAddAccount\(\)/.test(settings.replace(/await RRG\.beginAddAccount\(\)/g, "")));
   check("7: acct.addNotReady has English and Korean", /"acct\.addNotReady":\s*\{ en: "[^"]+", ko: "[^"]*[\uac00-\ud7a3][^"]*" \}/.test(app));
   console.log("check-v2711: " + pass + "/" + (pass + fail));
   process.exit(fail ? 1 : 0);

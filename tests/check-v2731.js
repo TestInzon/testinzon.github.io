@@ -1,0 +1,70 @@
+// check-v2731 — the Account page is its own page (v2.73.1).
+// The owner, 23 Dec 2026: "put the Accounts page separate from Settings".
+// Approved layout: reached from the player's picture (profile panel),
+// with a link from Settings; it holds who you are signed in as, what
+// follows you across devices, online status (the shared picker, once
+// present), accounts on this device (add / switch / remove / switch by
+// email link), sign out, and delete account at the bottom. Settings
+// keeps appearance, music, sound, privacy and notifications.
+// Fails if: a section is missing or out of order; Settings still holds
+// an account control; any link still points at settings.html#account;
+// the profile panels (hub + Origin) don't reach the page; a new string
+// lacks English or Korean; a data-i18n key on the page has no string;
+// the page loads a different script set or version from Settings.
+// node tests/check-v2731.js
+const fs = require("fs"), path = require("path");
+const root = path.join(__dirname, "..");
+const read = f => fs.readFileSync(path.join(root, f), "utf8");
+let pass = 0, fail = 0;
+function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n); } }
+const acc = read("account.html"), set = read("settings.html"), app = read("app-common.js"), org = read("origin.html");
+
+// The page and its order.
+const order = ['id="youPanel"', 'id="statusPanel"', 'id="accounts"', 'id="signOutPanel"', 'id="delete"'].map(k => acc.indexOf(k));
+check("Account page has every section", order.every(i => i > 0));
+check("sections run: signed in, online status, accounts, sign out, delete last", order.every((v, i) => i === 0 || v > order[i - 1]));
+check("signed-in sections wait for the account (hidden until known)", /<div id="acctMain" class="hidden">/.test(acc) && acc.indexOf('id="acctMain"') < order[0]);
+check("guest and accounts-off notes exist", /id="acctGuestPanel"/.test(acc) && /id="acctOffPanel"/.test(acc));
+["signOutBtn", "deleteBtn", "deleteConfirmInput", "addAccountBtn", "deviceAccountsList", "switchSendBtn", "switchEmailInput", "acctEmailText"].forEach(id => {
+  check("Account page has #" + id + " and wires it", acc.indexOf('id="' + id + '"') > 0 && acc.indexOf('$("' + id + '")') > 0);
+  check("Settings no longer has #" + id, set.indexOf('id="' + id + '"') === -1 && set.indexOf('$("' + id + '")') === -1);
+});
+check("what follows you across devices is on the Account page", /data-i18n="set\.followNote"/.test(acc) && !/set\.followNote/.test(set));
+check("Switch by email link sends the link to the sign-in page", /replace\(\/account\\\.html\$\/, "index\.html"\)/.test(acc));
+
+// Online status: the shared picker, mounted when present; never an empty box.
+check("status panel starts hidden", /<div class="panel hidden" id="statusPanel">/.test(acc));
+check("status panel shows only once the shared picker mounts", /window\.TPStatusPicker/.test(acc) && /p\.mount\(mount\)/.test(acc) && /\$\("statusPanel"\)\.classList\.remove\("hidden"\)/.test(acc));
+
+// Settings keeps its own panels and points to the page.
+["appearancePanel", "musicSettingsPanel", "sfxPanel", "privacyPanel", "notifyPanel"].forEach(id => check("Settings keeps #" + id, set.indexOf('id="' + id + '"') > 0));
+check("Settings links to the Account page", /id="openAccountBtn"/.test(set) && /\$\("openAccountBtn"\)\.addEventListener\("click", function\(\)\{ window\.location\.href = "account\.html"; \}\)/.test(set));
+check("old settings.html#account links go to the accounts list before paint", /window\.location\.hash === "#account"\) window\.location\.replace\("account\.html#accounts"\)/.test(set) && set.indexOf("#account\") window.location.replace") < set.indexOf("<body"));
+
+// No stale links anywhere.
+const stale = fs.readdirSync(root).filter(f => /\.(html|js)$/.test(f)).filter(f => /settings\.html#account|HUB_SETTINGS \+ '#account'/.test(read(f).split("\n").filter(l => !/^\s*\/\//.test(l)).join("\n")));
+check("nothing links to settings.html#account any more" + (stale.length ? " (" + stale.join(", ") + ")" : ""), !stale.length);
+
+// The picture's panel reaches it — hub and Origin alike.
+check("hub panel: Account page, Add / switch (accounts list) and Delete (delete section)",
+  /href="account\.html">' \+ rrgLabel\("panel\.accountPage"\)/.test(app) && /href="account\.html#accounts">' \+ rrgLabel\("panel\.addSwitch"\)/.test(app) && /href="account\.html#delete">' \+ rrgLabel\("panel\.delete"\)/.test(app));
+check("Origin panel mirrors it", /var HUB_ACCOUNT = HUB \+ "account\.html";/.test(org) && /HUB_ACCOUNT \+ '">' \+ tpLabel\("panel\.accountPage"\)/.test(org) && /HUB_ACCOUNT \+ '#accounts">' \+ tpLabel\("panel\.addSwitch"\)/.test(org) && /HUB_ACCOUNT \+ '#delete">' \+ tpLabel\("panel\.delete"\)/.test(org));
+check("the page has its own page name and preloads", /if \(\/account\\\.html\$\/\.test\(p\)\) return "account";/.test(app) && /PRELOAD_PAGES = \[[^\]]*"account\.html"/.test(app));
+
+// Strings: every key the page uses exists; the new ones in English and Korean.
+const keys = [...acc.matchAll(/data-i18n(?:-html)?="([^"]+)"/g)].map(m => m[1]).concat([...set.matchAll(/data-i18n="(set\.(?:accountMoved|openAccount))"/g)].map(m => m[1]));
+const missing = [...new Set(keys)].filter(k => app.indexOf('"' + k + '":') === -1);
+check("every data-i18n key on the page has a string" + (missing.length ? " (" + missing.join(", ") + ")" : ""), !missing.length);
+const fresh = ["panel.accountPage", "set.accountMoved", "set.openAccount", "acct.pageTitle", "acct.youH", "acct.statusH", "acct.signOutH", "acct.signOutNote", "acct.off"];
+fresh.forEach(k => {
+  const m = new RegExp('"' + k.replace(/\./g, "\\.") + '":\\s*\\{ en: "([^"]+)", ko: "([^"]+)" \\}').exec(app);
+  check(k + " has English and Korean", !!m && /[\uac00-\ud7a3]/.test(m[2]));
+});
+check("Origin knows panel.accountPage in both languages", /"panel\.accountPage": \{ en: "Account page", ko: "계정 페이지" \}/.test(org));
+
+// Same shell as Settings: the same shared files at the same version.
+const assets = s => [...s.matchAll(/(?:src|href)="([a-z0-9-]+\.(?:js|css))\?v=([0-9.]+)"/g)].map(m => m[1] + "@" + m[2]).sort().join(",");
+check("the page loads the same shared files and version as Settings", assets(acc) === assets(set));
+check("no emoji labels on the page (drawn icons only)", !/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(acc.replace(/<!--[\s\S]*?-->/g, "")));
+console.log("check-v2731: " + pass + "/" + (pass + fail));
+process.exit(fail ? 1 : 0);

@@ -3023,6 +3023,7 @@ const RRG_STRINGS = {
   "panel.leaveGuest": { en: "Leave guest mode", ko: "게스트 모드 나가기" },
   "panel.signout":   { en: "Sign out", ko: "로그아웃" },
   "panel.addSwitch": { en: "Add / switch account", ko: "계정 추가 / 전환" },
+  "panel.accountPage": { en: "Account page", ko: "계정 페이지" },
   "panel.delete":    { en: "Delete account…", ko: "계정 삭제…" },
   /* ── common bits ── */
   "common.close":    { en: "Close", ko: "닫기" },
@@ -3512,7 +3513,15 @@ const RRG_STRINGS = {
   "set.notifyNoAnswer": { en: "The browser didn't answer the permission ask just then — please try the switch again.", ko: "브라우저가 방금 권한 요청에 답하지 않았어요 — 스위치를 다시 켜 보세요." },
   "set.accountH":      { en: "Account", ko: "계정" },
   "set.followNote":    { en: "Your settings, stats, friends, review progress, last game setups, personal bests and 13 Pages Origin progress are saved to your account, so they follow you to any device you sign in on.", ko: "설정, 기록, 친구, 복습 진도, 마지막 게임 설정, 개인 최고 기록, 13페이지 Origin 진도가 계정에 저장되어, 로그인하는 어느 기기에서나 그대로 이어져요." },
-  "set.acctOff":       { en: "Accounts are unavailable right now — your music and privacy settings above still work on this device.", ko: "지금은 계정을 쓸 수 없어요 — 위의 음악과 개인정보 설정은 이 기기에서 그대로 작동해요." },
+  "set.accountMoved":  { en: "Adding and switching accounts, signing out and deleting your account are on the Account page.", ko: "계정 추가와 전환, 로그아웃, 계정 삭제는 계정 페이지에 있어요." },
+  "set.openAccount":   { en: "Open Account", ko: "계정 열기" },
+  /* ── account page (account.html, v2.73.1) ── */
+  "acct.pageTitle":    { en: "Account", ko: "계정" },
+  "acct.youH":         { en: "Signed in", ko: "로그인 정보" },
+  "acct.statusH":      { en: "Online status", ko: "온라인 상태" },
+  "acct.signOutH":     { en: "Sign out", ko: "로그아웃" },
+  "acct.signOutNote":  { en: "Signs this account out of this device. Your progress stays saved to the account for next time.", ko: "이 기기에서 이 계정을 로그아웃해요. 진도는 계정에 저장되어 다음에도 그대로예요." },
+  "acct.off":          { en: "Accounts are unavailable right now. Your settings still work on this device.", ko: "지금은 계정을 쓸 수 없어요. 설정은 이 기기에서 그대로 작동해요." },
   "set.acctGuest":     { en: "Account controls need an account. You're playing as a guest, so there's nothing to sign out of or delete — your guest profile lives only on this device. Sign in from the <a href=\"index.html\">sign-in page</a> to get account controls.", ko: "계정 관리는 계정이 필요해요. 게스트로 플레이 중이라 로그아웃하거나 삭제할 것이 없어요 — 게스트 프로필은 이 기기에만 있어요. <a href=\"index.html\">로그인 페이지</a>에서 로그인하면 계정을 관리할 수 있어요." },
   "set.signedInAs":    { en: "Signed in as ", ko: "로그인 계정: " },
   "set.devicesH":      { en: "Accounts on this device", ko: "이 기기의 계정" },
@@ -5867,6 +5876,7 @@ function rrgPageName(){
   if (/profile\.html$/.test(p)) return "profile";
   if (/messages\.html$/.test(p)) return "messages";
   if (/settings\.html$/.test(p)) return "settings";
+  if (/account\.html$/.test(p)) return "account";   // v2.73.1: the Account page
   if (/home\.html$/.test(p)) return "home";
   if (/review\.html$/.test(p)) return "review";   // v2.70.0: the review summary page
   return "signin";
@@ -6297,11 +6307,11 @@ function renderShell(){
 // chip on every page, so they prerender like the rest. (Their
 // boots carry the same prerendering gate as every hub page:
 // RRG.init defers while document.prerendering.)
-const PRELOAD_PAGES = ["index.html", "home.html", "fast-victorious.html", "settings.html", "friends.html", "profile.html"];
+const PRELOAD_PAGES = ["index.html", "home.html", "fast-victorious.html", "settings.html", "account.html", "friends.html", "profile.html"];
 let rrgPreloadsInstalled = false;
 function rrgPreloadTargets(){
   const self = { signin: "index.html", home: "home.html", game: "fast-victorious.html",
-    settings: "settings.html", friends: "friends.html", profile: "profile.html" }[rrgPageName()] || "index.html";
+    settings: "settings.html", account: "account.html", friends: "friends.html", profile: "profile.html" }[rrgPageName()] || "index.html";
   return PRELOAD_PAGES.filter(function(p){ return p !== self; });
 }
 function rrgPreloadAllowed(){
@@ -6551,9 +6561,12 @@ function renderProfilePanel(){
       '<button type="button" class="pp-action" id="ppGuestSigninBtn">' + rrgLabel("panel.signin") + '</button>' +
       '<button type="button" class="pp-action" id="ppGuestLeaveBtn">' + rrgT("panel.leaveGuest") + '</button>';
   } else {
-    html += '<button type="button" class="pp-action" id="ppSignOutBtn">' + rrgLabel("panel.signout") + '</button>' +
-      '<a class="pp-action" href="settings.html#account">' + rrgLabel("panel.addSwitch") + '</a>' +
-      '<a class="pp-action pp-danger" href="settings.html">' + rrgLabel("panel.delete") + '</a>';
+    // v2.73.1: the account controls have their own page
+    // (account.html); its rows land on the matching section.
+    html += '<a class="pp-action" href="account.html">' + rrgLabel("panel.accountPage") + '</a>' +
+      '<a class="pp-action" href="account.html#accounts">' + rrgLabel("panel.addSwitch") + '</a>' +
+      '<button type="button" class="pp-action" id="ppSignOutBtn">' + rrgLabel("panel.signout") + '</button>' +
+      '<a class="pp-action pp-danger" href="account.html#delete">' + rrgLabel("panel.delete") + '</a>';
     // v2.13.0: the other accounts on this device, one tap to
     // switch — shown only when there ARE others (minimalism rule).
     RRG.accountsList().filter(function(e){ return e.slot !== (RRG._slot || 0); })

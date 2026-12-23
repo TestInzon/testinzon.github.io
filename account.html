@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>13 Pages Project — Account</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css?v=2.73.1">
+<link rel="stylesheet" href="icons.css?v=2.73.1">
+<script src="icons.js?v=2.73.1"></script>
+<script>
+// ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
+// The Project theme preference (localStorage tp_theme:
+// light | dark | auto — shared with 13 Pages Origin on this
+// origin) is resolved and put on <html> before first paint, so a
+// dark-theme player never sees a flash of light. This snippet is
+// identical in every hub page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_theme");
+    if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
+    var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint language (v2.21.0, the owner's no-snapping rule) ──
+// The Project language preference (localStorage tp_lang:
+// en | ko — shared with 13 Pages Origin on this origin) is
+// resolved and put on <html lang> before first paint, so a
+// Korean player never sees a flash of English chrome. With no
+// stored choice, a Korean device (navigator.language ko-*)
+// preselects Korean for this page only — nothing is stored
+// until the player picks a language. This snippet is identical
+// in every page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_lang");
+    if (v !== "en" && v !== "ko"){
+      v = /^ko/i.test(window.navigator.language || "") ? "ko" : "en";
+      window.__tpLang = v;
+    }
+    if (v === "ko") document.documentElement.setAttribute("lang", "ko");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint sidebar state (v2.1.0, the owner's no-snapping rule) ──
+// The remembered sidebar state (expanded / hidden — the mini state
+// was retired in v2.5.6; a stored "mini" loads as expanded) is put
+// on <html> before first paint, so the layout — content margin
+// included — is final from the first frame and never snaps.
+(function(){
+  try {
+    var v = window.localStorage.getItem("rrgSidebar");
+    if (v !== "hidden") v = "expanded";
+    document.documentElement.classList.add("sb-" + v);
+  } catch(e){ document.documentElement.classList.add("sb-expanded"); }
+})();
+</script>
+<link rel="stylesheet" href="nav-groups.css?v=2.73.1">
+<script src="nav-groups.js?v=2.73.1" defer></script>
+<!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
+<link rel="stylesheet" href="shell-pills.css?v=2.73.1">
+<script src="sfx.js?v=2.73.1"></script>
+<script src="conn.js?v=2.73.1"></script>
+<script src="liquid-glass.js?v=2.73.1" defer></script>
+</head>
+<body class="narrow">
+<canvas id="projBg" aria-hidden="true"></canvas>
+<div id="topbar"></div>
+<div id="sidebar"></div>
+<header>
+  <h1><span class="tp-ic tp-ic-user" aria-hidden="true"></span><span class="gold" data-i18n="acct.pageTitle">Account</span></h1>
+</header>
+
+<!-- v2.73.1 (the owner, 23 Dec 2026: "put the Accounts page separate from
+     Settings"): everything about WHICH account you are lives here;
+     Settings keeps how the Project looks, sounds and what friends see. -->
+<div class="panel hidden" id="acctOffPanel">
+  <p class="note u-flat" data-i18n="acct.off">Accounts are unavailable right now. Your settings still work on this device.</p>
+</div>
+<div class="panel hidden" id="acctGuestPanel">
+  <h2 data-i18n="set.accountH">Account</h2>
+  <p class="note u-flat" data-i18n-html="set.acctGuest">Account controls need an account. You're playing as a guest, so there's nothing to sign out of or delete — your guest profile lives only on this device. Sign in from the <a href="index.html">sign-in page</a> to get account controls.</p>
+</div>
+
+<div id="acctMain" class="hidden">
+  <div class="panel" id="youPanel">
+    <h2 data-i18n="acct.youH">Signed in</h2>
+    <p class="u-flat"><span data-i18n="set.signedInAs">Signed in as </span><b id="acctEmailText"></b></p>
+    <p class="note u-flat" data-i18n="set.followNote">Your settings, stats, friends, review progress, last game setups, personal bests and 13 Pages Origin progress are saved to your account, so they follow you to any device you sign in on.</p>
+  </div>
+
+  <!-- Online status: the picker is shared UI (built in its own
+       script); this panel shows only once that picker is on the
+       page, so it never shows an empty box. -->
+  <div class="panel hidden" id="statusPanel">
+    <h2 data-i18n="acct.statusH">Online status</h2>
+    <div id="statusPickerMount"></div>
+  </div>
+
+  <div class="panel" id="accounts">
+    <h2 data-i18n="set.devicesH">Accounts on this device</h2>
+    <p class="note u-flat" data-i18n="set.devicesNote">Accounts you add stay signed in on this device, side by side — Switch moves between them without signing in again. Removing an account signs it out of this device only; the account itself is untouched.</p>
+    <div id="deviceAccountsList"></div>
+    <div class="btn-row">
+      <button id="addAccountBtn" data-i18n="set.addAccount">Add account</button>
+    </div>
+    <p class="note" id="accountsStatus"></p>
+    <h3 data-i18n="set.switchH">Switch by email link</h3>
+    <p class="note u-flat" data-i18n="set.switchNote">Enter another email address and we'll send it a sign-in link. Opening that link switches this device to that account — it replaces the account above as the active one. To keep both accounts on this device instead, use Add account.</p>
+    <div class="row" style="margin-top:8px;">
+      <div class="field"><label for="switchEmailInput" data-i18n="set.anotherEmail">Another email</label>
+        <input type="email" id="switchEmailInput" placeholder="other@example.com" autocomplete="email"></div>
+      <div class="field"><button id="switchSendBtn" class="primary" data-i18n="set.emailLinkBtn">Email a sign-in link</button></div>
+    </div>
+    <p class="note" id="switchStatus"></p>
+  </div>
+
+  <div class="panel" id="signOutPanel">
+    <h2 data-i18n="acct.signOutH">Sign out</h2>
+    <p class="note u-flat" data-i18n="acct.signOutNote">Signs this account out of this device. Your progress stays saved to the account for next time.</p>
+    <div class="btn-row">
+      <button id="signOutBtn" data-i18n="home.signOut">Sign out</button>
+    </div>
+  </div>
+
+  <div class="panel" id="delete">
+    <div class="danger-zone" style="margin-top:0;">
+      <h3 data-i18n="set.dangerH">Danger zone — delete account</h3>
+      <p class="note u-flat" data-i18n-html="set.dangerNote">Deleting your account removes your profile, stats, personal trackers and friend code, and takes you out of every friend's list. This cannot be undone. To confirm, type <b>DELETE</b> below.</p>
+      <div class="row" style="margin-top:10px;">
+        <div class="field"><label for="deleteConfirmInput" data-i18n="set.typeDelete">Type DELETE to confirm</label>
+          <input type="text" class="confirm-input" id="deleteConfirmInput" placeholder="DELETE" autocomplete="off"></div>
+        <div class="field"><button id="deleteBtn" class="danger" disabled data-i18n="set.deleteBtn">Delete my account</button></div>
+      </div>
+      <p class="note" id="deleteStatus"></p>
+    </div>
+  </div>
+</div>
+
+<script src="firebase-config.js?v=2.73.1"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="app-common.js?v=2.73.1"></script>
+<script>
+"use strict";
+// ── Account page (v2.73.1) ──
+// Moved here from Settings' Account panel, unchanged in behaviour:
+// signed-in identity, what follows you across devices, the online
+// status picker (when present), accounts on this device (switch,
+// remove, add, switch by email link), sign out, delete account.
+// Deep links: account.html#accounts (the panel's Add / switch
+// account) and account.html#delete (Delete account…). The signed-in
+// panels wait for the account, so the jump runs once they show.
+const acctState = { hashHandled: false };
+function renderAccount(){
+  const off = !RRG.available;
+  $("acctOffPanel").classList.toggle("hidden", !off);
+  if (off){ $("acctMain").classList.add("hidden"); $("acctGuestPanel").classList.add("hidden"); return; }
+  if (!RRG.ready) return;
+  if (RRG.user){
+    $("acctMain").classList.remove("hidden");
+    $("acctGuestPanel").classList.add("hidden");
+    $("acctEmailText").textContent = RRG.user.email || "";
+    renderDeviceAccounts();
+    mountStatusPicker();
+    handleAccountHash();
+  } else {
+    $("acctMain").classList.add("hidden");
+    $("acctGuestPanel").classList.remove("hidden");
+  }
+}
+// The online status picker is a shared component; when its script
+// is loaded it exposes window.TPStatusPicker.mount(el). Until then
+// the panel stays hidden.
+function mountStatusPicker(){
+  const p = window.TPStatusPicker;
+  const mount = $("statusPickerMount");
+  if (!p || typeof p.mount !== "function" || !mount) return;
+  if (!mount.getAttribute("data-mounted")){
+    try { p.mount(mount); mount.setAttribute("data-mounted", "1"); } catch(e){ return; }
+  }
+  $("statusPanel").classList.remove("hidden");
+}
+function scrollToHashTarget(smooth){
+  const id = (window.location.hash || "").slice(1);
+  if (id !== "accounts" && id !== "delete") return;
+  const el = $(id);
+  if (el && !$("acctMain").classList.contains("hidden")) el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+}
+function handleAccountHash(){
+  if (acctState.hashHandled) return;
+  acctState.hashHandled = true;
+  scrollToHashTarget(false);
+}
+window.addEventListener("hashchange", function(){ scrollToHashTarget(true); });
+document.addEventListener("click", function(ev){
+  const t = ev.target;
+  if (!t || !t.closest) return;
+  // A tap on a link to the hash this page already shows fires no
+  // hashchange: scroll anyway.
+  const a = t.closest('a[href="account.html#accounts"], a[href="account.html#delete"]');
+  if (a && a.getAttribute("href") === "account.html" + window.location.hash) setTimeout(function(){ scrollToHashTarget(true); }, 0);
+});
+// ── Accounts on this device (v2.13.0; moved from Settings) ──
+// The Remove arm lives in this variable, NOT on the DOM button
+// (v2.13.1): renderAccount() re-renders the list on every change
+// event, and the arm must survive re-renders.
+let armedRemoveSlot = -1;
+function renderDeviceAccounts(){
+  const wrap = $("deviceAccountsList");
+  if (!wrap) return;
+  RRG.refreshActiveAccountEntry();
+  const list = RRG.accountsList();
+  const active = (typeof RRG._slot === "number") ? RRG._slot : 0;
+  const armedSlot = (typeof armedRemoveSlot !== "undefined") ? armedRemoveSlot : -1;
+  wrap.innerHTML = list.map(function(e){
+    const isActive = e.slot === active;
+    const isArmed = e.slot === armedSlot;
+    return '<div class="acct-row">' + avatarHTML({ avatarId: e.avatarId || "" }) +
+      '<div class="acct-row-main"><b>' + escapeHTML(e.username || e.email || RRG.t("set.account")) + '</b>' +
+      '<span>' + escapeHTML(e.email || "") + '</span></div>' +
+      (isActive
+        ? '<span class="acct-active-tag">' + RRG.t("set.active") + '</span>'
+        : '<button type="button" data-acct-switch="' + e.slot + '">' + RRG.t("set.switch") + '</button>' +
+          '<button type="button" data-acct-remove="' + e.slot + '"' + (isArmed ? ' data-armed="1"' : '') + '>' +
+          (isArmed ? RRG.t("set.removeArm") : RRG.t("set.remove")) + '</button>') +
+      '</div>';
+  }).join("");
+}
+$("signOutBtn").addEventListener("click", async function(){
+  await RRG.signOut();
+  rrgGo("index.html");
+});
+$("switchSendBtn").addEventListener("click", async function(){
+  const email = $("switchEmailInput").value.trim();
+  if (!RRG.validEmail(email)){
+    $("switchStatus").textContent = RRG.t("set.enterOtherEmail");
+    return;
+  }
+  const indexUrl = window.location.href.split(/[?#]/)[0].replace(/account\.html$/, "index.html");
+  $("switchSendBtn").disabled = true;
+  try {
+    await RRG.sendLink(email, indexUrl);
+    $("switchStatus").textContent = RRG.t("set.linkSentTo", { email: email });
+  } catch(e){
+    $("switchStatus").textContent = RRG.t("set.sendFailed");
+  } finally {
+    $("switchSendBtn").disabled = false;
+  }
+});
+async function onDeviceAccountsClick(ev){
+  const t = ev.target;
+  if (!t || !t.closest) return;
+  const sw = t.closest("[data-acct-switch]");
+  if (sw){ RRG.switchAccount(parseInt(sw.getAttribute("data-acct-switch"), 10)); return; }
+  const rm = t.closest("[data-acct-remove]");
+  if (rm){
+    const slot = parseInt(rm.getAttribute("data-acct-remove"), 10);
+    if (armedRemoveSlot === slot){
+      armedRemoveSlot = -1; // disarm before the await, so a mid-flight re-render can't show a stale arm
+      const removed = await RRG.removeAccount(slot);
+      $("accountsStatus").textContent = removed ? RRG.t("set.removedOk") : RRG.t("set.removedFail");
+      renderDeviceAccounts();
+    } else {
+      armedRemoveSlot = slot;
+      renderDeviceAccounts();
+    }
+  }
+}
+$("deviceAccountsList").addEventListener("click", onDeviceAccountsClick);
+// v2.71.1: beginAddAccount is async (it proves the new account's slot
+// is empty first); the button waits, and a second tap meanwhile
+// does nothing.
+$("addAccountBtn").addEventListener("click", async function(){
+  const btn = $("addAccountBtn");
+  if (btn.disabled) return;
+  btn.disabled = true;
+  $("accountsStatus").textContent = "";
+  let res = null;
+  try { res = await RRG.beginAddAccount(); } catch(e){ res = { ok: false, msg: RRG.t("acct.addNotReady") }; }
+  if (!res || !res.ok){
+    btn.disabled = false;
+    if (res && res.msg) $("accountsStatus").textContent = res.msg;
+  }
+});
+$("deleteConfirmInput").addEventListener("input", function(){
+  const el = $("deleteConfirmInput");
+  el.value = el.value.toUpperCase();
+  $("deleteBtn").disabled = el.value.trim() !== "DELETE";
+});
+$("deleteBtn").addEventListener("click", async function(){
+  const typed = $("deleteConfirmInput").value.trim();
+  $("deleteBtn").disabled = true;
+  const result = await RRG.deleteAccount(typed);
+  if (result.ok){
+    $("deleteStatus").textContent = RRG.t("set.deleted");
+    rrgGo("index.html");
+  } else {
+    $("deleteStatus").textContent = result.msg;
+    $("deleteBtn").disabled = $("deleteConfirmInput").value.trim() !== "DELETE";
+  }
+});
+renderShell();
+RRG.applyI18n(document);
+document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); if (RRG.user) renderDeviceAccounts(); });
+initAnalytics();
+RRG.init();
+RRG.onChange(function(){ renderShell(); renderAccount(); });
+</script>
+</body>
+</html>
