@@ -87,6 +87,8 @@ check("an empty verse never passes", R(`rvPassed({ total: 0, wrong: 0, missed: 0
 // ── 4. Home wiring ──
 check("Home has the Today card above the Study shelf", home.indexOf('id="todayPanel"') > 0 && home.indexOf('id="todayPanel"') < home.indexOf('id="studyPanel"'));
 check("Home loads review.js after app-common.js", home.indexOf('src="review.js?v=') > home.indexOf('src="app-common.js?v='));
+check("review.js never reads RRG through window (app-common's const RRG is not a window property)", !/window\.RRG\b/.test(rvSrc.replace(/\/\/.*$/gm, "")));
+check("app-common still declares RRG as a top-level const (what the check above assumes)", /^const RRG = \{/m.test(read("app-common.js")));
 check("Home loads review.css", /href="review\.css\?v=[\d.]+"/.test(home));
 // v2.55.0 (the owner's yes): signed-in reviews save to Firebase, adding data only.
 check("signed-in saving is on", /var RV_CLOUD = true;/.test(rvSrc));
@@ -130,7 +132,8 @@ function fakePage(opts){
     transaction: fn => { if (opts.writeFail) return Promise.reject(new Error("denied")); const cur = getAt(pth); const nv = fn(cur === undefined ? null : JSON.parse(JSON.stringify(cur))); writes.push(["transaction", pth, nv]); setAt(pth, nv); return Promise.resolve({ committed: true }); }
   }; }
   const RRG = { ready: true, available: true, _db: { ref }, user: opts.user || null, langPref: () => opts.lang || "en", onChange(cb){ cbs.push(cb); cb(RRG); } };
-  window.RRG = RRG;
+  // As in the browser: app-common's `const RRG` is a global binding, not
+  // a window property, so the fake window must NOT carry RRG.
   const now = opts.now;
   const FakeDate = class extends Date { constructor(...a){ a.length ? super(...a) : super(now); } static now(){ return now; } };
   const c = { window, document, RRG, Date: FakeDate, Math, JSON, parseInt, String, Promise, Object, Array, setTimeout,

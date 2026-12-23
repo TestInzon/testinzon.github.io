@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.56.1] — 2026-12-23 AEDT — 🐛 The Today card now actually starts (spaced review)
+
+**Status: 🚀 DEPLOYED to Test** (fix to v2.52.0–v2.55.1; revert point 0d608dc). **Files:** review.js, the 8 live pages (`?v=2.56.1`), tests/check-v2520.js.
+- **What was wrong:** the Today card never appeared, for guests or signed-in players, since v2.52.0. Found walking v2.55.0 as TesterB.
+- **Root cause:** review.js looked for `window.RRG`, but app-common.js declares `const RRG` at the top level, which is a global name and NOT a property of `window`, so `window.RRG` is always undefined in a browser. The card's boot quietly gave up. My fake page in the tests set `window.RRG`, so the tests passed while the site didn't work.
+- **Fix:** review.js checks `typeof RRG` (the global name itself) everywhere.
+- **Prevention:** the fake page no longer puts RRG on `window` (as in a real browser), and check-v2520 fails if review.js reads `window.RRG` or if app-common stops declaring `const RRG` (both shown to catch the old bug). 189/189.
+- **Same problem elsewhere (sweep):** race3d.js (v2.54.0, the 3D race) reads `window.RRG` in its `lang()` and `tr()` helpers, so the race always uses English labels. Reported for the 3D race work rather than changed here.
+
+---
+
 ## 🚀 [2.56.0] — 2026-12-23 AEDT — ✏️ Profile edits in place; privacy switches in Settings only
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "My profile page how can we improve? E.g. when edit mode, the settings to be edited place closer to the top?"; the audit's approved fix "edit in place on the card" and "keep them in Settings only"; the owner 23 Dec: "no worries do as you plan"; revert point 8c86b1e). **Files:** profile.html, app-common.js (4 new strings + 1 reworded, English and Korean), app.css, the 8 live pages (`?v=2.56.0`), tests/check-v2560.js (NEW).

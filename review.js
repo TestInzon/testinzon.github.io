@@ -241,6 +241,12 @@ function rvGuestSessionKeys(){
   try { return typeof guestVersesGet === "function" ? Object.keys(guestVersesGet()) : []; } catch(e){ return []; }
 }
 
+// app-common.js declares RRG with a top-level const, which is a global
+// binding but NOT a window property: window.RRG is always undefined in
+// the browser (v2.55.2 root cause: the card never booted). Test the
+// binding itself.
+function rvHasRRG(){ return typeof RRG !== "undefined" && !!RRG; }
+
 // ── Strings ──
 var RV_STR = {
   todayH:      { en: "📅 Today", ko: "📅 오늘" },
@@ -276,7 +282,7 @@ var RV_STR = {
   legend:      { en: "Red = missed or wrong · orange = misspelt (still a pass)", ko: "빨강 = 빠졌거나 틀린 단어 · 주황 = 철자 실수 (통과로 인정)" }
 };
 function rvLang(){
-  try { if (window.RRG && typeof RRG.langPref === "function") return RRG.langPref() === "ko" ? "ko" : "en"; } catch(e){}
+  try { if (rvHasRRG() && typeof RRG.langPref === "function") return RRG.langPref() === "ko" ? "ko" : "en"; } catch(e){}
   return "en";
 }
 function rvT(key, params){
@@ -329,7 +335,7 @@ function rvVerseText(chapters, key){
 var rv = { store: null, today: 0, queue: [], i: 0, passed: 0, failed: 0, text: null, checked: false, owner: null, gen: 0, saveFails: 0 };
 function rvOwner(){ return RRG.user ? "uid:" + RRG.user.uid : "guest"; }
 function rvActive(){
-  if (!window.RRG || !RRG.ready) return false;
+  if (!rvHasRRG() || !RRG.ready) return false;
   if (RRG.user) return RV_CLOUD && !!RRG.available && !!RRG._db;
   return true;
 }
@@ -578,7 +584,7 @@ function rvClose(){
 
 // Wire up once app-common is ready, and on every account change.
 function rvBoot(){
-  if (!window.RRG || typeof RRG.onChange !== "function") return;
+  if (!rvHasRRG() || typeof RRG.onChange !== "function") return;
   RRG.onChange(function(){ rvRenderCard(); });
   document.addEventListener("tp-lang-change", rvRenderCard);
   // A new day (or another tab's review) while Home stays open.
