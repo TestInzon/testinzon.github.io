@@ -330,7 +330,7 @@ var RV_STR = {
   verHint:     { en: "The version you learned it in. Tap another if you remember it in a different one.", ko: "외울 때 쓴 번역본이에요. 다른 번역본으로 기억하면 눌러서 바꾸세요." },
   verSaved:    { en: "From now on this verse is reviewed in {name}.", ko: "이제부터 이 구절은 {name}(으)로 복습해요." },
   loadCardFail:{ en: "Your reviews couldn't load just now.", ko: "지금은 복습을 불러오지 못했어요." },
-  retry:       { en: "Try again", ko: "다시 시도" },
+  retry:       { en: "Reload", ko: "다시 불러오기" },
   loadingCard: { en: "Loading your reviews…", ko: "복습을 불러오는 중…" },
   ref:         { en: "Revelation {c}:{v}", ko: "계시록 {c}:{v}" },
   // v2.70.0: the summary page and study goals on the Today card.

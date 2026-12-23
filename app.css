@@ -1339,6 +1339,9 @@ body.wide{ max-width:1060px; --cw:1060px; }
    its title (Fast & Victorious recite and result panels). */
 .recite-ref{ font-size:1.25rem; font-weight:700; letter-spacing:-.01em; color:var(--ink); margin:-4px 0 12px; }
 .recite-ref[hidden]{ display:none; }
+/* v2.78.0: the study plan's pick, named on the solo setup. */
+.plan-pick{ font-weight:600; color:var(--ink); background:var(--inset); border-radius:var(--radius-pill); padding:6px 14px; display:inline-block; margin:0 0 12px; }
+.plan-pick[hidden]{ display:none; }
 @media (max-width:600px){ .recite-ref{ font-size:1.1rem; } }
 /* The finish-line grace countdown line. */
 .grace-line{ color:var(--orange-text); font-weight:600; }

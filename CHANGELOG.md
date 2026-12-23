@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.78.0] — 2026-12-24 AEDT — 🧭 Study plan opens the setup, Origin explains its levels, Stamp names the translation, Try again is single player only
+
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 24 Dec 2026 (agreed the three journey fixes from the v2.76.0 walk; "'Try Again' shouldn't appear anywhere but Single Player"). **Files:** fast-victorious.html, stamp.html, origin.html, app-common.js, app.css, review.js, review-page.js, the live pages (`?v=2.78.0`), tests/check-v2780.js (NEW).
+
+- **"Learn them in Fast & Victorious":** opens straight on the solo setup ("2 · Choose your verses") with today's verses selected and named above the pickers ("Today's verses from your study plan: Revelation 1:1 · NIV 2011" / "공부 계획의 오늘 구절: …"); the line goes once the player picks other verses. "← Change" still reaches Multiplayer.
+- **Origin levels:** a line under the controls says what the chosen level does — % levels ("30%: about 30% of each chapter's words are hidden…", 0% reads as nothing hidden) and exams ("Level B is an exam on Revelation 4–7: 100 words are hidden across these chapters, Sealed is on, and only these chapters open."). The list also names each exam's chapters ("B · Rev 4–7", phone "Lvl B · 4–7"). EN/KO; follows Sealed and language changes.
+- **Stamp the Word:** the verse line reads "Revelation 1:1 · NIV 2011", solo and rooms.
+- **Try again:** in both games it showed on a room round's own result (it was hidden only on the final standings); it is now hidden for as long as a room is joined. The review page's two load-failure buttons (Your reviews, the review card) were also labelled "Try again"; they now read "Reload" / "다시 불러오기". Error messages that say "please try again" in a sentence are unchanged.
+- **Check:** tests/check-v2780.js.
 ## 🚀 [2.77.2] — 2026-12-24 AEDT — 📅 Day panel polish
 
 **Status: 🚀 DEPLOYED to Test** (found checking v2.77.1 on Test). **Files:** review.css, the live pages (`?v=2.77.2`).

@@ -101,7 +101,7 @@ var S = {
   title:      { en: "Your reviews", ko: "내 복습" },
   loading:    { en: "Loading your reviews…", ko: "복습을 불러오는 중…" },
   loadFail:   { en: "Your reviews couldn't load just now.", ko: "지금은 복습을 불러오지 못했어요." },
-  retry:      { en: "Try again", ko: "다시 시도" },
+  retry:      { en: "Reload", ko: "다시 불러오기" },
   offline:    { en: "Reviews for your account need a connection. Check it and try again.", ko: "계정의 복습을 보려면 연결이 필요해요. 연결을 확인하고 다시 해 보세요." },
   device:     { en: "As a guest, your reviews and study plan are kept on this device only.", ko: "게스트의 복습과 공부 계획은 이 기기에만 저장돼요." },
   // Goal

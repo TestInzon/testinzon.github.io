@@ -26,6 +26,7 @@ const NEVER_ONE = {
   "acct.maxReached": "the device limit, MAX_ACCOUNTS = 5",
   "val.descMax": "the description limit, 100 characters",
   "imp.clueTooLong": "the clue word limit, a constant above 1",
+  "org.noteExam": "an exam level always hides EXAM_PER_LEVEL = 100 words",
   "imp.stealGuessesN": "only called when the allowance is above 1 (imp.stealGuessOne covers 1)",
   "imp.startReady": "a round needs at least 3 seated players",
   "dueMany": "only called when more than 1 verse is due (dueOne covers 1)",

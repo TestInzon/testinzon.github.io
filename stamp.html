@@ -11,11 +11,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.77.2">
-<link rel="stylesheet" href="status.css?v=2.77.2">
-<link rel="stylesheet" href="icons.css?v=2.77.2">
-<script src="icons.js?v=2.77.2"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.77.2">
+<link rel="stylesheet" href="app.css?v=2.78.0">
+<link rel="stylesheet" href="status.css?v=2.78.0">
+<link rel="stylesheet" href="icons.css?v=2.78.0">
+<script src="icons.js?v=2.78.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.78.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -69,16 +69,16 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.77.2">
-<link rel="stylesheet" href="nav-groups.css?v=2.77.2">
-<script src="nav-groups.js?v=2.77.2" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.78.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.78.0">
+<script src="nav-groups.js?v=2.78.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.77.2">
-<script src="sfx.js?v=2.77.2"></script>
-<script src="conn.js?v=2.77.2"></script>
-<script src="liquid-glass.js?v=2.77.2" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.77.2">
-<script src="lobby.js?v=2.77.2"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.78.0">
+<script src="sfx.js?v=2.78.0"></script>
+<script src="conn.js?v=2.78.0"></script>
+<script src="liquid-glass.js?v=2.78.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.78.0">
+<script src="lobby.js?v=2.78.0"></script>
 </head>
 <body class="game-page stamp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -752,13 +752,13 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.77.2"></script>
-<script src="translations-niv1984.js?v=2.77.2"></script>
-<script src="translations-korean.js?v=2.77.2"></script>
-<script src="firebase-config.js?v=2.77.2"></script>
-<script src="status.js?v=2.77.2"></script>
-<script src="app-common.js?v=2.77.2"></script>
-<script src="race-bar.js?v=2.77.2"></script>
+<script src="translations-niv2011.js?v=2.78.0"></script>
+<script src="translations-niv1984.js?v=2.78.0"></script>
+<script src="translations-korean.js?v=2.78.0"></script>
+<script src="firebase-config.js?v=2.78.0"></script>
+<script src="status.js?v=2.78.0"></script>
+<script src="app-common.js?v=2.78.0"></script>
+<script src="race-bar.js?v=2.78.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -2829,7 +2829,10 @@ function stRenderVerse(){
     if (pos === stPlay.wordIdx) return '<span class="st-blank st-active">····</span>';
     return '<span class="st-blank">····</span>';
   }).join(" ");
-  box.innerHTML = '<div class="st-verse-ref">' + escapeHTML(RRG.refText("Revelation " + verse.c + ":" + verse.v)) + "</div>" + html;
+  // v2.78.0 (the owner, 24 Dec 2026): the verse line names its translation
+  // too, like every other recite step ("Revelation 1:1 · NIV 2011").
+  const refLine = RRG.refText("Revelation " + verse.c + ":" + verse.v) + (stPlay.ver ? " · " + RRG.verName(stPlay.ver) : "");
+  box.innerHTML = '<div class="st-verse-ref">' + escapeHTML(refLine) + "</div>" + html;
   if (line){
     const roundNo = stPlay.solo ? (stSolo ? stSolo.round : 1) : ((mpState.room && mpState.room.matchRound) || 1);
     const roundTotal = stPlay.solo ? (stSolo ? stSolo.settings.roundsTotal : 1) : stRoomSettings(mpState.room).roundsTotal;
@@ -3069,6 +3072,7 @@ function stPlayInit(room){
     return { c: v.c, v: v.v, tokens: stTokensFor(room.passage.ver, v.c, v.v) };
   });
   stPlay = stPlayNew(verses, sr.masks || []);
+  stPlay.ver = room.passage.ver;
   const own = (room.players || {})[mpState.playerId] || {};
   if (own.heldOut) stPlay.finished = true;
   stSkipEmptyVerses();
@@ -3882,6 +3886,7 @@ function stSoloBegin(){
   });
   stPlay = stPlayNew(verses, seq.masks);
   stPlay.solo = true;
+  stPlay.ver = stSolo.passage.ver;
   stSkipEmptyVerses();
   sdStage.soloPhase = "round";
   sdApplyStage();
@@ -6095,7 +6100,11 @@ function sdSyncStageChrome(d){
   const rp = $("resultPanel");
   if (rp){
     const inMatch = inRoom && d.stage === "results";
-    $("retryBtn").style.display = inMatch ? "none" : "";
+    // v2.78.0 (the owner, 24 Dec 2026: "Try again" belongs to single
+    // player only): hidden for the whole time a room is joined —
+    // it used to show on a room round's own result, before the
+    // standings. In a room the host's next round is the way on.
+    $("retryBtn").style.display = inRoom ? "none" : "";
     $("changeBtn").style.display = inMatch ? "none" : "";
   }
   // The Waiting beat's line tracks the room on every render,

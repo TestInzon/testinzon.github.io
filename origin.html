@@ -288,6 +288,8 @@ body.has-kb .kb-hint { display: inline; }
 .kb-hint b { color: var(--gold); font-style: normal; font-weight: 600; }
 .kb-sep { opacity: 0.45; margin: 0 0.15rem; }
 
+.level-note { text-align: center; font-size: 0.85rem; color: var(--ink-light, inherit); opacity: 0.85; margin: 0 auto 0.4rem; padding: 0 var(--space-4); max-width: 44rem; line-height: 1.4; }
+.level-note:empty { display: none; }
 .global-controls {
   display: flex;
   align-items: center;
@@ -1856,20 +1858,20 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.77.2">
-<script src="grand.js?v=2.77.2" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.77.2">
-<link rel="stylesheet" href="icons.css?v=2.77.2">
-<script src="icons.js?v=2.77.2"></script>
-<script src="nav-groups.js?v=2.77.2" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.78.0">
+<script src="grand.js?v=2.78.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.78.0">
+<link rel="stylesheet" href="icons.css?v=2.78.0">
+<script src="icons.js?v=2.78.0"></script>
+<script src="nav-groups.js?v=2.78.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.77.2">
-<link rel="stylesheet" href="status.css?v=2.77.2">
-<link rel="stylesheet" href="shell-pills.css?v=2.77.2">
-<script src="sfx.js?v=2.77.2"></script>
-<script src="conn.js?v=2.77.2"></script>
-<script src="status.js?v=2.77.2"></script>
-<script src="liquid-glass.js?v=2.77.2" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.78.0">
+<link rel="stylesheet" href="status.css?v=2.78.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.78.0">
+<script src="sfx.js?v=2.78.0"></script>
+<script src="conn.js?v=2.78.0"></script>
+<script src="status.js?v=2.78.0"></script>
+<script src="liquid-glass.js?v=2.78.0" defer></script>
 </head>
 <body class="grand">
 
@@ -1960,6 +1962,10 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
       <button class="ctrl-btn help-btn" id="helpToggle" aria-label="Keyboard shortcuts" data-i18n-aria="org.kbShortcuts"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.05a3.05 3.05 0 1 1 4.05 2.88c-.65.23-1.05.84-1.05 1.53v.79" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17.35" r="1.2"/></svg></button>
     </span>
   </div>
+  <!-- v2.78.0 (the owner, 24 Dec 2026): one short line on what the chosen
+       level means — the % levels and the A–G chapter-group exams were
+       never explained. Drawn by updateLevelNote. -->
+  <p class="level-note" id="levelNote" aria-live="polite"></p>
 
 <button class="side-arrow left" id="arrowLeft" aria-label="Previous chapter" data-i18n-aria="org.prevChapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.9 6.2 9.1 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button class="side-arrow right" id="arrowRight" aria-label="Next chapter" data-i18n-aria="org.nextChapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 6.2 14.9 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -2173,7 +2179,11 @@ var TP_STRINGS = {
   "org.saved": { en: "✓ Saved", ko: "✓ 저장됨" },
   "org.sealedBtn": { en: "Sealed", ko: "Sealed" },
   "org.randomiseBtn": { en: "Randomise", ko: "무작위" },
-  "org.lvl": { en: "Lvl {id}", ko: "레벨 {id}" },
+  "org.lvlOpt": { en: "{id} · Rev {a}–{b}", ko: "{id} · {a}–{b}장" },
+  "org.lvlOptShort": { en: "Lvl {id} · {a}–{b}", ko: "레벨 {id} · {a}–{b}장" },
+  "org.noteExam": { en: "Level {id} is an exam on Revelation {a}–{b}: {w} words are hidden across these chapters, Sealed is on, and only these chapters open.", ko: "레벨 {id}는 계시록 {a}–{b}장 시험이에요. 이 장들에 걸쳐 {w}단어가 가려지고, Sealed가 켜지며, 이 장들만 열려요." },
+  "org.notePct": { en: "{p}%: about {p}% of each chapter's words are hidden. Levels A–G are exams on a group of chapters.", ko: "{p}%: 각 장 단어의 약 {p}%가 가려져요. 레벨 A–G는 장 묶음 시험이에요." },
+  "org.noteZero": { en: "0%: nothing is hidden, so you can read it through. Levels A–G are exams on a group of chapters.", ko: "0%: 아무것도 가려지지 않아 끝까지 읽을 수 있어요. 레벨 A–G는 장 묶음 시험이에요." },
   "org.wcOn": { en: "Currently <b>showing</b> number of words behind the black bars if more than 1 word", ko: "현재 검은 막대 뒤 단어 수를 보여줘요 (1단어보다 많을 때)" },
   "org.wcOff": { en: "Currently <b>not showing</b> number of words behind the black bars", ko: "현재 검은 막대 뒤 단어 수를 보여주지 않아요" },
   "org.sealedExam": { en: "Sealed Mode is <b>Activated</b> for this exam level.<br><br>Word Count is hidden and settings are locked until you leave the level.", ko: "이 시험 레벨에서는 Sealed 모드가 <b>활성화</b>돼 있어요.<br><br>단어 수가 숨겨지고 레벨을 나가기 전까지 설정이 잠겨요." },
@@ -3332,6 +3342,7 @@ function init(){
     chs().forEach((_,ci)=>{const h=selectHidden(ci,globalPct);st()[ci]={hiddenSet:h,revealedSet:new Set()};});
     lastPct[currentTranslation]=globalPct;
     releaseFocus(e.target);
+    updateLevelNote();
     applyExamLock();
     applyWordCount();
     applySealedMode();
@@ -3396,6 +3407,7 @@ function init(){
     // Re-randomise all chapters at new percentage
     chs().forEach((_,ci)=>{const h=selectHidden(ci,globalPct);st()[ci]={hiddenSet:h,revealedSet:new Set()};});
     lastPct[currentTranslation]=globalPct;
+    updateLevelNote();
     applyWordCount();
     applySealedMode();
     buildAllChapters();
@@ -3691,6 +3703,19 @@ function releaseFocus(el){
   });
 }
 
+// v2.78.0: the line under the controls says what the chosen level does.
+function updateLevelNote(){
+  const el=document.getElementById('levelNote');
+  if(!el)return;
+  if(globalPct==='exam'){
+    const lv=LEVELS.find(l=>l.id===examLevel);
+    if(!lv){el.textContent='';return;}
+    el.textContent=tpT("org.noteExam",{id:lv.id,a:lv.chapters[0],b:lv.chapters[lv.chapters.length-1],w:EXAM_PER_LEVEL});
+  }else{
+    const p=parseInt(globalPct,10)||0;
+    el.textContent=p===0?tpT("org.noteZero"):tpT("org.notePct",{p:p});
+  }
+}
 function buildPctOptions(){
   const pSel=document.getElementById('globalPct');
   if(!pSel)return;
@@ -3705,10 +3730,13 @@ function buildPctOptions(){
   LEVELS.forEach(l=>{
     const o=document.createElement('option');
     o.value='exam:'+l.id;
-    o.textContent=wide?l.id:tpT("org.lvl", { id: l.id });
+    // v2.78.0: each exam level names its chapters in the list too.
+    const a=l.chapters[0], b=l.chapters[l.chapters.length-1];
+    o.textContent=tpT(wide?"org.lvlOpt":"org.lvlOptShort", { id: l.id, a: a, b: b });
     if(globalPct==='exam'&&examLevel===l.id)o.selected=true;
     pSel.appendChild(o);
   });
+  updateLevelNote();
 }
 
 /* v2.61.1: chapter names on Korean screens are Korean. A Korean
@@ -3759,6 +3787,7 @@ function applyTheme(){
    Settings, or the device flipping while the preference is Auto). */
 document.addEventListener('tp-lang-change',function(){
   if (typeof applyWordCount === 'function') applyWordCount();
+  try { buildPctOptions(); } catch(e){}
   // v2.61.1: chapter names follow the screen language too.
   try { buildNav(); } catch(e){}
   try { document.getElementById('bbTitle').textContent=orgChTitle(chs()[currentChapterIdx],false); } catch(e){}
