@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.56.8] — 2026-12-23 AEDT — ✂️ Profile's tagline removed
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "I don't think we need this line? 'Your profile, your editor and your numbers — all in one place.'"; revert point 8cea761). **Files:** profile.html, app-common.js, the 8 live pages (`?v=2.56.8`), tests/check-v2560.js (63 checks).
+- The line under "My profile" is gone in English and Korean (내 프로필, 편집, 기록을 한곳에서.), and its string is removed. Nothing else used it.
+- Check: Profile may carry no tagline and no profile.tagline string.
+- Left as they are: Friends' and Settings' own lines of the same kind, which the owner didn't mention.
+
+---
+
 ## 🚀 [2.56.7] — 2026-12-23 AEDT — 🔢 "1 verse", not "1 verses": English counts read right everywhere
 
 **Status: 🚀 DEPLOYED to Test** (Profile showed "1 verses memorised"; the owner's rule to fix the cause and sweep the site; revert point 3514d1a). **Files:** app-common.js, origin.html, review.js, the 8 live pages (`?v=2.56.7`), tests/check-v2567.js (NEW), tests/check-v2520.js (expected wording corrected).

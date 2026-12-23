@@ -3202,7 +3202,7 @@ const RRG_STRINGS = {
   "friends.noMatch":   { en: "No friends match your search.", ko: "검색과 일치하는 친구가 없어요." },
   "profile.title":     { en: "👤 My profile", ko: "👤 내 프로필" },
   "profile.editMode":  { en: "✏️ Edit mode", ko: "✏️ 편집 모드" },
-  "profile.tagline":   { en: "Your profile, your editor and your numbers — all in one place.", ko: "내 프로필, 편집, 기록을 한곳에서." },
+  /* v2.56.8 (the owner, 23 Dec 2026): profile.tagline removed — "I don't think we need this line". */
   "profile.loading":   { en: "Loading your profile…", ko: "프로필을 불러오는 중…" },
   /* v2.54.0 (the owner, 23 Dec 2026): Edit mode edits the card in
      place; the tracker switches live in Settings only. */

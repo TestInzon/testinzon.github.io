@@ -60,6 +60,8 @@ const nd = str("home.noDescEdit");
 check("the empty-description hint names the Edit mode switch, not the old button", nd && /Edit mode/.test(nd.en) && /편집 모드/.test(nd.ko) && !/Edit profile/.test(nd.en));
 Array.from(html.matchAll(/data-i18n(?:-ph)?="([a-zA-Z0-9_.]+)"/g)).map(x => x[1]).filter((v, i, a) => a.indexOf(v) === i)
   .forEach(k => check("Profile key " + k + " has English and Korean", (() => { const s = str(k); return s && s.en && s.ko; })()));
+// v2.56.8 (the owner): Profile has no tagline, in either language.
+check("Profile's tagline is gone (page and both languages)", !/profile\.tagline/.test(html) && !/"profile\.tagline"/.test(app) && !/class="tagline"/.test(html));
 // 6. No id is used twice on the page.
 const allIds = Array.from(body.matchAll(/\sid="([^"]+)"/g)).map(x => x[1]);
 check("no duplicate ids on Profile", allIds.length === new Set(allIds).size);
