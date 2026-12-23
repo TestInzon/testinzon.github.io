@@ -14,6 +14,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.58.2] — 2026-12-23 AEDT — 🔍 Signed-out Sign in button readable on the game pages; resting colours checked too
+
+**Status: 🚀 DEPLOYED to Test** (found while checking v2.56.9: the 로그인 / Sign in button at the top right of Fast & Victorious and Stamp the Word was unreadable when signed out; the owner's rule to fix the cause, sweep and add a check; revert point bc91ea7). **Files:** comic.css, app.css, the 8 live pages (`?v=2.58.2`), tests/check-v2582.js (NEW).
+
+### 🔍 Root cause
+- comic.css (v2.43.0) painted all the corner pills with the comic paper colour, the Sign in pill included. That pill's label is white in light mode and dark ink in dark mode, chosen for its blue fill, so it fell to 1.00:1 (light) and 1.09:1 (dark). Only the two game pages load comic.css, so only they were hit. English and Korean were equally affected; neither the language nor the signed-out state was the cause, only that the pill shows when signed out.
+- **Why the v2.53.1 check missed it:** check-v2531 only tests hover, press, focus and selected states. A later stylesheet changing an element's resting background under an earlier stylesheet's text colour was never looked at.
+
+### 🔧 Fixed
+- **Sign in pill:** keeps its blue fill under the comic look (white on blue 5.6:1 light, dark on light blue 6.5:1 dark), with the comic ink outline.
+- **Found by the wider check:** the comic red danger buttons (Leave game, Leave room, Cancel start) were 4.22:1 in light mode, now the site red, 4.83:1; the green "correct" chip and the "Ready" seat pill were 4.44:1 in light mode, now a deeper green, 5.1:1. Dark mode unchanged for both.
+
+### 🛡️ The check that stops it coming back
+- tests/check-v2582.js: on every page and in both modes, every selector that sets both a background and a text colour, taken from whichever stylesheet wins, must read at 4.5:1 or more. Run against the old stylesheets it fails on all five problems above. It also names the Sign in pill directly.
+- Same file: every CHANGELOG version must appear once. This build first went out numbered v2.58.1, the number another update had taken a minute earlier; the push was refused and nothing reached Test, but two entries with one number would otherwise have passed every check.
+
+---
+
 ## 🚀 [2.58.1] — 2026-12-23 AEDT — 🇰🇷 Stamp the Word is 말씀 도장 in Korean; game names follow the language
 
 **Status: 🚀 DEPLOYED to Test** (the owner, asked what to call Stamp the Word in Korean, e.g. 말씀 도장: "I think the first one?"; revert point fa4674a). **Files:** app-common.js, origin.html, stamp.html, fast-victorious.html, the 8 live pages (`?v=2.58.1`), tests/check-v2541.js, tests/check-v2581.js (NEW).

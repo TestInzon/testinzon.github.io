@@ -68,6 +68,7 @@ html{ scrollbar-gutter: stable; }
   --arcade-red:#D92D20; --arcade-red-edge:#8F1D13; --on-arcade-red:#FFFFFF;
   color-scheme:light;
   --green-tint:#E8F7EE; --green-border:#A9DFC0;
+  --green-text:#0F7553; /* v2.58.2: green text that reads on --green-tint (5.1:1; --green was 4.44:1) */
   --gold:#0064D1; --gold-light:#4C9AFF; --parchment:#FFFFFF; --parchment-dark:#EAF1F8;
   --panel:#FFFFFF; --rule:#DCE5EE;
   --surface:#FFFFFF; --field-bg:#FFFFFF; --hairline:#E7EEF5;
@@ -140,6 +141,7 @@ html{ scrollbar-gutter: stable; }
   --arcade-red:#D92D20; --arcade-red-edge:#8F1D13; --on-arcade-red:#FFFFFF;
   color-scheme:dark;
   --green-tint:#122E24; --green-border:#1F4D3A;
+  --green-text:#4CC38A;
   --gold:#4C9AFF; --gold-light:#8FC1FF; --parchment:#131D27; --parchment-dark:#1B2A3A;
   --panel:#131D27; --rule:#263646;
   --surface:#131D27; --field-bg:#1B2A3A; --hairline:#22303F;
@@ -1800,7 +1802,7 @@ html.sd-guest-setup #sdHold{ display:none; }
 .live-grade{ display:flex; gap:var(--space-2); flex-wrap:wrap; margin:0 0 var(--space-3); }
 .live-grade[hidden]{ display:none; }
 .lg-chip{ font-size:.85rem; font-weight:700; padding:3px 11px; border-radius:var(--radius-pill); background:var(--inset); color:var(--ink-mid); }
-.lg-chip.ok{ background:var(--green-tint); color:var(--green); }
+.lg-chip.ok{ background:var(--green-tint); color:var(--green-text); }
 .lg-chip.bad{ background:var(--danger-tint); color:var(--red); }
 .lg-chip.streak{ background:var(--accent-tint); color:var(--orange-text); }
 .lg-chip.settle{ animation:sdSettle .3s ease-out; }
@@ -2059,7 +2061,7 @@ body.game-page .seat-name{ display:block; white-space:nowrap; overflow:hidden; t
 body.game-page .seat-pill{ flex:none; margin-left:auto; padding:3px 10px; white-space:nowrap;
   font-size:.8rem; font-weight:700; line-height:1.35;
   border-radius:var(--radius-pill); border:1px solid var(--border); }
-body.game-page .seat-pill.pill-ready{ background:var(--green-tint); border-color:var(--green-border); color:var(--green); }
+body.game-page .seat-pill.pill-ready{ background:var(--green-tint); border-color:var(--green-border); color:var(--green-text); }
 body.game-page .seat-pill.pill-wait{ background:var(--inset); color:var(--ink-light); }
 body.game-page .seat-pill.pill-live{ background:var(--accent-tint); border-color:var(--accent-border); color:var(--accent); }
 body.game-page .seat-pill.pill-done{ background:var(--inset-2); border-color:var(--border-strong); color:var(--ink); }

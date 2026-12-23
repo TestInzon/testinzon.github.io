@@ -106,13 +106,17 @@ body.game-page .arc-start, #soloBtn, #mpStartBtn{
   box-shadow:6px 6px 0 var(--ink-line);
 }
 body.game-page .arc-start:hover, #soloBtn:hover, #mpStartBtn:hover{ background:#FFD24F; color:var(--ink-line); }
-button.danger{ background:var(--comic-red); color:#FFF; border-color:var(--ink-line); }
+button.danger{ background:#D92D20; color:#FFF; border-color:var(--ink-line); } /* v2.58.2: the lettering red was 4.22:1 under white */
 /* Shell pills and the menu disc keep their quiet weight: a 2px
    ink line, no press shadow, so the corners stay calm. */
 .tb-pill-left, .tb-chip, .tb-signin, .tb-session{
   border:2px solid var(--ink-line); box-shadow:var(--comic-shadow-sm);
-  background:var(--comic-paper); backdrop-filter:none; -webkit-backdrop-filter:none;
+  backdrop-filter:none; -webkit-backdrop-filter:none;
 }
+/* v2.58.2: only the paper-coloured pills take the comic paper. The
+   signed-out Sign in pill keeps its accent fill from app.css: painting
+   it paper left its white (light) or dark (dark) label at 1:1. */
+.tb-pill-left, .tb-chip, .tb-session{ background:var(--comic-paper); }
 .tb-pill-left button, .tb-menu{ box-shadow:none; border-width:2px; }
 .sidebar{ border:var(--comic-line-w) solid var(--ink-line); box-shadow:var(--comic-shadow); background:var(--comic-paper); backdrop-filter:none; }
 
