@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.56.5] — 2026-12-23 AEDT — 🇰🇷 3D race shows Korean in Korean mode
+
+**Status: 🚀 DEPLOYED to Test** (fix to v2.54.0; revert point 33761f8). **Files:** race3d.js, the live pages (`?v=2.56.5`), tests/check-v2565.js (NEW).
+- **Bug:** race3d.js looked up the site's RRG object as `window.RRG`. app-common.js declares RRG with a top-level `const`, which every script can see by name but which is never a window property, so the race always fell back to English: car names stayed Finn, Wommy… and the pit sign stayed FAST & VICTORIOUS in Korean mode. Same root cause as v2.56.1 (Today card).
+- **Fix:** race3d.js reads RRG by name (`typeof RRG !== 'undefined'`). In Korean mode the cars now read 핀, 워미, 루미… and the sign 빠른 승리.
+- **Prevention:** tests/check-v2565.js collects every top-level const/let/class in the site's classic scripts and fails if any .js or .html file reads one through `window.` (26 checks; it fails on the old race3d.js). The sweep found no other file doing it. The 3D race test page now declares RRG the way the browser does (a top-level const), so it can no longer hide this kind of bug.
+
+---
+
+
 ## 🚀 [2.56.4] — 2026-12-23 AEDT — 🖱️ Achievement pop-ups: open on real pointer movement
 
 **Status: 🚀 DEPLOYED to Test** (v2.56.3's fix did not hold in the live check; revert point 9abf95c). **Files:** app-common.js, the 8 live pages (`?v=2.56.4`), tests/check-v2560.js.

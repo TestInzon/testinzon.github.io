@@ -1,4 +1,4 @@
-/* Fast & Victorious — live 3D race (v2.47.0 prototype port).
+/* Fast & Victorious — live 3D race (v2.54.0).
    Replaces the race bar's DOM road with a three.js scene: each racer's
    character drives their own themed car, moving with real acceleration,
    braking, skids and smoke as their progress changes. The game calls
@@ -541,8 +541,11 @@ function nameTex(label, col, me) {
 const cache = {};
 /* English and Korean follow the game's language (RRG); names and title come from the game's own text, so both match */
 const AVATAR_OF = { finn: 'dolphin', wommy: 'wombat', lumi: 'turtle', koki: 'cockatoo', koda: 'koala', paddy: 'platypus', kiki: 'kookaburra', maggie: 'magpie', roo: 'kangaroo', wally: 'wallaby' };
-const lang = () => { try { return window.RRG && RRG.langPref && RRG.langPref() === 'ko' ? 'ko' : 'en'; } catch (e) { return 'en'; } };
-const tr = (key, en) => { try { const v = window.RRG && RRG.t ? RRG.t(key) : ''; return v && v !== key ? v : en; } catch (e) { return en; } };
+// app-common.js declares RRG with a top-level const: a global binding that every script (modules too)
+// can see by name, but NOT a window property, so window.RRG is always undefined. Look it up by name.
+const rrg = () => (typeof RRG !== 'undefined' && RRG) ? RRG : null;
+const lang = () => { try { const r = rrg(); return r && r.langPref && r.langPref() === 'ko' ? 'ko' : 'en'; } catch (e) { return 'en'; } };
+const tr = (key, en) => { try { const r = rrg(), v = r && r.t ? r.t(key) : ''; return v && v !== key ? v : en; } catch (e) { return en; } };
 const charName = ch => lang() === 'ko' ? tr('avatar.' + AVATAR_OF[ch.key], ch.name) : ch.name;
 const signText = () => lang() === 'ko' ? tr('nav.showdown', '빠른 승리') : 'FAST & VICTORIOUS';
 function build(ch) {
