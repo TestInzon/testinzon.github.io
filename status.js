@@ -46,6 +46,23 @@
   "use strict";
   var STATUSES = ["available", "away", "busy", "offline"];
   var IDLE_MS = 10 * 60 * 1000;
+  /* v2.82.0 (stale connections): a page that loaded this file writes
+     its connection as { t: <server time> } and re-writes it every
+     BEAT_MS while connected. A { t } entry with no check-in for
+     BEAT_STALE_MS is a leftover (its page went without removing it,
+     e.g. a tab whose sign-in ended elsewhere, so the database refused
+     its "remove me on disconnect"), and readers ignore it. A plain
+     number is a page from before this (the Live site, an old tab):
+     it never checks in, so it keeps OLD_CONN_MS of grace, long enough
+     that an open old-code tab is not shown offline. Nothing is
+     deleted here; readers only look past leftovers. */
+  var BEAT_MS = 5 * 60 * 1000, BEAT_STALE_MS = 15 * 60 * 1000, OLD_CONN_MS = 24 * 60 * 60 * 1000;
+  function connLive(v, now){
+    if (now === null) return true;
+    if (v && typeof v === "object" && typeof v.t === "number") return now - v.t <= BEAT_STALE_MS && now - v.t >= -60000;
+    if (typeof v === "number") return now - v <= OLD_CONN_MS && now - v >= -60000;
+    return false;
+  }
   var PARK_CAP_MS = 60 * 60 * 1000;
   var CACHE_PREFIX = "tp_online_status_";
   var STR = {
@@ -94,7 +111,8 @@
     if (showStatus === false) return "offline";
     if (!raw || typeof raw !== "object") return "offline";
     if (raw.status === "offline") return "offline";
-    var conns = keys(raw.conns), idle = raw.idle || {}, parked = raw.parked || {};
+    var allConns = raw.conns || {}, idle = raw.idle || {}, parked = raw.parked || {};
+    var conns = keys(allConns).filter(function(k){ return connLive(allConns[k], now); });
     var mode = null; /* "active" | "idle" */
     if (conns.length){
       mode = conns.some(function(k){ return !idle[k]; }) ? "active" : "idle";
@@ -107,7 +125,9 @@
         if (best === null || la > best) best = la;
       });
       if (best !== null) mode = (now !== null && now - best < IDLE_MS) ? "active" : "idle";
-      else if (legacyOnline) mode = "active";
+      /* The legacy reading only ever speaks for a pre-conns record (no
+         pv marker); a conns-era record with no live conn is offline. */
+      else if (legacyOnline && raw.pv !== 2) mode = "active";
     }
     if (mode === null) return "offline";
     if (raw.status === "busy") return "busy";
@@ -247,9 +267,17 @@
   window.addEventListener("pointermove", function(){ if (w.idleOn) onInput(); else localLast = Date.now(); }, { passive: true });
   document.addEventListener("visibilitychange", function(){ if (!document.hidden){ onInput(); } });
   setInterval(checkIdle, 15000);
+  /* The check-in: while this page holds a registered, connected entry,
+     re-write it every BEAT_MS (one tiny write per tab per 5 minutes). */
+  setInterval(function(){
+    if (!w.registered || !w.db || !w.uid || w.chosen === "offline") return;
+    try { if (window.TPConn && TPConn.state && !TPConn.state().connected) return; } catch(e){}
+    try { base().child("conns/" + w.connId).set({ t: TS() }).catch(function(){}); } catch(e){}
+  }, BEAT_MS);
 
   window.TPStatus = {
     STATUSES: STATUSES, IDLE_MS: IDLE_MS, PARK_CAP_MS: PARK_CAP_MS, STR: STR,
+    BEAT_MS: BEAT_MS, BEAT_STALE_MS: BEAT_STALE_MS, OLD_CONN_MS: OLD_CONN_MS, connLive: connLive,
     t: t, valid: valid, effective: effective, read: read, dotClass: dotClass, seenLabel: seenLabel,
     pickerHTML: pickerHTML, syncPickers: syncPickers, cacheGet: cacheGet, cacheSet: cacheSet,
     onRegistered: onRegistered, onUnregistered: onUnregistered, beforeRelease: beforeRelease,

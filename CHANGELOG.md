@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.82.0] — 2026-12-24 AEDT — 🧹 Leftover connections stop showing people online
+
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner via the coordinator (step 1 of the stale-connection fix; step 2, deleting leftovers, waits for his yes). **Files:** status.js, app-common.js, origin.html, the live pages (`?v=2.82.0`), tests/check-v2820.js (NEW), tests/check-v2750.js (a fixture used a 1970 timestamp as "live").
+
+- **Check-in:** each page writes its connection as `{ t }` and re-writes it every 5 minutes while connected (not while Appear offline). One tiny write per tab per 5 minutes.
+- **Readers ignore leftovers:** a `{ t }` entry silent for 15 minutes no longer counts. A plain-number entry (older pages, the Live site, which never check in) keeps 24 hours, so an open old-code tab isn't shown offline. TesterB's 61-hour leftover now reads as gone everywhere on Test.
+- **Likely cause of leftovers:** a tab whose sign-in ended in another tab (sign-out, account switch) can't pass the rules for its "remove me on disconnect", so its entry stays.
+- **Nothing is deleted** and no database rule changes.
+
+---
+
 ## 🚀 [2.81.1] — 2026-12-24 AEDT — Origin's 100% line reads plainly
 
 **Status: 🚀 DEPLOYED to Test**. **Files:** origin.html, the live pages (`?v=2.81.1`), tests/check-v2780.js.

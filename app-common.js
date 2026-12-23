@@ -999,7 +999,7 @@ function rrgPresenceRegister(){
     // entry, and stamps the base's lastSeen as it goes.
     connRef.onDisconnect().remove();
     base.onDisconnect().update({ lastSeen: firebase.database.ServerValue.TIMESTAMP });
-    connRef.set(firebase.database.ServerValue.TIMESTAMP);
+    connRef.set({ t: firebase.database.ServerValue.TIMESTAMP }); /* v2.82.0: { t } = a conn that checks in (status.js) */
     base.update({ online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP, pv: 2 });
     TPStatus.onRegistered(RRG._db, RRG.user.uid, rrgPresenceConnId());
   } catch(e){}
@@ -1060,7 +1060,11 @@ async function rrgPresenceLeave(){
 function rrgPresenceOnline(raw){
   if (!raw || typeof raw !== "object") return false;
   const conns = raw.conns;
-  if (conns && typeof conns === "object" && Object.keys(conns).length) return true;
+  // v2.82.0: only conns that still check in (TPStatus.connLive)
+  // count; a leftover entry no longer keeps anyone online.
+  if (conns && typeof conns === "object" && Object.keys(conns).some(function(k){
+    return window.TPStatus ? TPStatus.connLive(conns[k], RRG.serverNow()) : true;
+  })) return true;
   // A conns-era record with no live conns is offline — its
   // legacy fields are a mirror for old readers, not evidence.
   if (raw.pv === 2) return false;

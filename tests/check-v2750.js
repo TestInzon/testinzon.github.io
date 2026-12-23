@@ -33,7 +33,7 @@ const live = (extra) => Object.assign({ pv: 2, conns: { a: NOW - 5 * MIN } }, ex
 check("live conn, Available → green", S.read(live({ status: "available" }), NOW, true, true) === "available");
 check("no status field (older client) with a live conn → green", S.read(live(), NOW, undefined, true) === "available");
 check("live but every conn idle → orange", S.read(live({ status: "available", idle: { a: { at: NOW, ago: 11 * MIN } } }), NOW, true, true) === "away");
-check("two conns, one idle one active → green", S.read({ pv: 2, conns: { a: 1, b: 1 }, idle: { a: { at: NOW } }, status: "available" }, NOW, true, true) === "available");
+check("two conns, one idle one active → green", S.read({ pv: 2, conns: { a: NOW - MIN, b: NOW - MIN }, idle: { a: { at: NOW } }, status: "available" }, NOW, true, true) === "available");
 check("Away chosen → orange", S.read(live({ status: "away" }), NOW, true, true) === "away");
 check("Busy chosen → red", S.read(live({ status: "busy" }), NOW, true, true) === "busy");
 check("Busy stays red while idle (picked by hand)", S.read(live({ status: "busy", idle: { a: { at: NOW } } }), NOW, true, true) === "busy");
