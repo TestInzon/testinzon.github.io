@@ -61,5 +61,9 @@
     $("inviteFriendsList").innerHTML = ["owner-account","Kimberley","Vi"].map(function(nm, k){ return '<label class="invite-row"><input type="checkbox"' + (k === 1 ? " checked" : "") + '> ' + avatarHTML({ avatarId: avs[k + 3] }) + " <b>" + nm + '</b> <span class="note">' + (k === 0 ? RRG.t("sd.lv.offline") : "") + "</span></label>"; }).join("");
     $("lvInvitePop").hidden = false;
   }
+  if ($("stLobbySettingsLine")){
+    $("stLobbySettingsLine").textContent = RRG.t("st.lobbySettings", { pct: 50, sec: 90, rounds: 3 }) + " · " + RRG.t("st.bankOnShort");
+    $("stLobbyControls").classList.toggle("hidden", !canManage);
+  }
   if (q.get("bot") === "1") $("botDifficultyRow").classList.remove("hidden");
 })();

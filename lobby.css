@@ -164,6 +164,10 @@ body.game-page #lobbyPanel.lv3 .seat-card .seat-pill.pill-off{ background:var(--
 body.game-page #stageMain #lobbyPanel.lv3 .seat-card button.small{ min-height:32px; padding:3px 10px; font-size:.8rem; border-width:2px; box-shadow:none; border-radius:10px; }
 body.game-page #stageMain #lobbyPanel.lv3 .seat-card .bot-remove{ position:absolute; top:6px; right:6px; min-height:0; width:28px; height:28px;
   padding:0 !important; border-radius:50%; border-width:2px; box-shadow:none; font-size:.8rem; line-height:1; background:var(--comic-paper); color:var(--ink-mid); }
+/* Stamp's ⋯ menu button rides the top-right corner; a bot's ✕ moves left */
+body.game-page #stageMain #lobbyPanel.lv3 .seat-card .row-menu-btn{ position:absolute; top:6px; right:6px; min-height:0; width:28px; height:28px;
+  padding:0; border-radius:50%; border-width:2px; box-shadow:none; font-size:.9rem; line-height:1; background:var(--comic-paper); color:var(--ink-mid); }
+body.game-page #stageMain #lobbyPanel.lv3 .seat-card:has(.row-menu-btn) .bot-remove{ right:auto; left:6px; }
 /* open seats */
 #lobbyPanel.lv3 #mpPlayerList li.seat-open{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
   min-height:124px; padding:10px 6px; border-radius:16px; border:2px dashed color-mix(in srgb, var(--ink-mid) 40%, transparent);
@@ -228,6 +232,19 @@ body.game-page #stageMain #lobbyPanel.lv3 .lv3-set-acts button:hover{ background
 /* the passage editor opens under the passage card */
 #lobbyPanel.lv3 .lv3-scope-editor{ display:block; background:var(--comic-paper); border:2px solid var(--ink-line); }
 #lobbyPanel.lv3 .lv3-scope-editor.hidden{ display:none; }
+/* Stamp's settings: the wrapper dissolves into the grid; managers get
+   the control cards, everyone else the one-line summary card */
+#lobbyPanel.lv3 #stLobbySettings{ display:contents; }
+#lobbyPanel.lv3 #stLobbyControls:not(.hidden){ display:contents; }
+#lobbyPanel.lv3 #stLobbySettings:has(#stLobbyControls:not(.hidden)) #stLobbySettingsLine{ display:none; }
+#lobbyPanel.lv3 .lv3-summary{ font-size:.98rem; font-weight:600; color:var(--ink); }
+#lobbyPanel.lv3 .lv3-seg{ display:inline-flex; flex-wrap:nowrap; gap:0; margin:0; border:2px solid var(--ink-line); border-radius:12px; overflow:hidden; background:var(--comic-paper); }
+body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button{ min-height:40px; padding:4px 14px; border:0; border-radius:0; box-shadow:none; margin:0;
+  font:700 .92rem/1 "Lexend","Noto Sans KR",sans-serif; letter-spacing:0; background:transparent; color:var(--ink-mid); }
+body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button + button{ border-left:1px solid var(--border-strong); }
+body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button.active{ background:var(--comic-blue); color:#fff; }
+/* read-only controls read as read-only */
+#lobbyPanel.lv3 .lv3-set input:disabled{ opacity:.55; cursor:default; }
 /* the hide-% block (random-draw rooms) in the same card shape */
 #lobbyPanel.lv3 #hidePctWrap{ display:block; }
 #lobbyPanel.lv3 #hidePctWrap .row{ margin:0 !important; }
@@ -293,6 +310,8 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
   .seat-ghost{ width:40px; height:40px; }
   .lv3-setgrid{ grid-template-columns:1fr; }
   .lv3-set.wide{ flex-wrap:wrap; }
+  #lobbyPanel.lv3 .lv3-seg{ width:100%; }
+  body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button{ flex:1 1 0; padding:4px 6px; }
   .lv3-set.wide .lv3-set-acts{ width:100%; }
   .lv3-set.wide .lv3-set-acts > span{ flex:1 1 0; }
   body.game-page #stageMain #lobbyPanel.lv3 .lv3-set.wide .lv3-set-acts button{ width:100%; }
