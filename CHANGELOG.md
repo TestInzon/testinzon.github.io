@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.80.0] — 2026-12-24 AEDT — ⓘ Origin says why 100% changes the layout
+
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 24 Dec 2026 ("a lowkey i information why in the Origin 100% hidden mode the formatting of the text changes … so the user can rapidly do active recall on bits and pieces of the verses"). **Files:** origin.html, the live pages (`?v=2.80.0`), tests/check-v2800.js (NEW).
+
+- At 100% (and with Sealed on, which is 100%), a small drawn "i" sits at the end of the level line. Tapping or clicking it opens one line underneath: "At 100%, each verse is set out in short lines, so revealing shows one piece of a verse at a time instead of the whole verse. That lets you recall small parts quickly, one after another." (Korean to match.) A mouse hover peeks it; tap again or Escape closes. It doesn't show at 90% and below or in the A–G exams, where the layout doesn't change that way.
+- Not built: a toggle back to the normal layout at 100% (the owner's call).
+- **Check:** tests/check-v2800.js runs the "i" at 90%, 100% and in an exam.
+
+---
+
 ## 🚀 [2.79.1] — 2026-12-24 AEDT — 🌐 Origin's exam score in Korean
 
 **Status: 🚀 DEPLOYED to Test**. **Files:** origin.html, the live pages (`?v=2.79.1`), tests/check-v2780.js.

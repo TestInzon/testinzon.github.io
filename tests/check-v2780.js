@@ -43,7 +43,7 @@ const el = { textContent: "" };
 const ctx = { document: { getElementById: () => el }, STR: strs, LANG: "en" };
 vm.createContext(ctx);
 vm.runInContext(org.match(/const LEVELS=\[[\s\S]*?\];/)[0].replace("const LEVELS", "var LEVELS") + "\nvar EXAM_PER_LEVEL=100; var globalPct=30, examLevel='A';\n" +
-  "function tpT(k,p){ var s=STR[k][LANG]; for (var x in (p||{})) s=s.split('{'+x+'}').join(p[x]); return s; }\n" + grab(org, "updateLevelNote"), ctx);
+  "function layoutInfoSync(){}\nfunction tpT(k,p){ var s=STR[k][LANG]; for (var x in (p||{})) s=s.split('{'+x+'}').join(p[x]); return s; }\n" + grab(org, "updateLevelNote"), ctx);
 const note = (pct, lvl, lang) => { ctx.LANG = lang; vm.runInContext("globalPct=" + JSON.stringify(pct) + "; examLevel=" + JSON.stringify(lvl) + "; updateLevelNote();", ctx); return el.textContent; };
 check("level B reads as an exam on Revelation 4–7", /Level B is an exam on Revelation 4–7: 100 words/.test(note("exam", "B", "en")));
 check("level G in Korean names 20–22장", /레벨 G는 계시록 20–22장 시험/.test(note("exam", "G", "ko")));

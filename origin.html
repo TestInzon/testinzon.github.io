@@ -290,6 +290,12 @@ body.has-kb .kb-hint { display: inline; }
 
 .level-note { text-align: center; font-size: 0.85rem; color: var(--ink-light, inherit); opacity: 0.85; margin: 0 auto 0.4rem; padding: 0 var(--space-4); max-width: 44rem; line-height: 1.4; }
 .level-note:empty { display: none; }
+.level-note .info-i { display: inline-flex; align-items: center; justify-content: center; width: 1.35em; height: 1.35em; margin-left: 0.3em; padding: 0; vertical-align: -0.28em; border: 0; border-radius: 50%; background: transparent; color: inherit; opacity: 0.7; cursor: pointer; }
+.level-note .info-i svg { width: 100%; height: 100%; }
+.level-note .info-i:hover, .level-note .info-i:focus-visible, .level-note .info-i[aria-expanded="true"] { opacity: 1; color: var(--gold, inherit); }
+.level-note .info-i:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.layout-info { text-align: center; font-size: 0.82rem; color: var(--ink-light, inherit); max-width: 38rem; margin: -0.1rem auto 0.5rem; padding: 0.45rem 0.8rem; border-radius: 0.6rem; background: rgba(127,160,200,0.12); line-height: 1.45; }
+.layout-info[hidden] { display: none; }
 .global-controls {
   display: flex;
   align-items: center;
@@ -1858,20 +1864,20 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.79.1">
-<script src="grand.js?v=2.79.1" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.79.1">
-<link rel="stylesheet" href="icons.css?v=2.79.1">
-<script src="icons.js?v=2.79.1"></script>
-<script src="nav-groups.js?v=2.79.1" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.80.0">
+<script src="grand.js?v=2.80.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.80.0">
+<link rel="stylesheet" href="icons.css?v=2.80.0">
+<script src="icons.js?v=2.80.0"></script>
+<script src="nav-groups.js?v=2.80.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.79.1">
-<link rel="stylesheet" href="status.css?v=2.79.1">
-<link rel="stylesheet" href="shell-pills.css?v=2.79.1">
-<script src="sfx.js?v=2.79.1"></script>
-<script src="conn.js?v=2.79.1"></script>
-<script src="status.js?v=2.79.1"></script>
-<script src="liquid-glass.js?v=2.79.1" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.80.0">
+<link rel="stylesheet" href="status.css?v=2.80.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.80.0">
+<script src="sfx.js?v=2.80.0"></script>
+<script src="conn.js?v=2.80.0"></script>
+<script src="status.js?v=2.80.0"></script>
+<script src="liquid-glass.js?v=2.80.0" defer></script>
 </head>
 <body class="grand">
 
@@ -1966,6 +1972,12 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
        level means — the % levels and the A–G chapter-group exams were
        never explained. Drawn by updateLevelNote. -->
   <p class="level-note" id="levelNote" aria-live="polite"></p>
+  <!-- v2.80.0 (the owner, 24 Dec 2026): a low-key "i" beside the 100% level
+       line that says why the layout changes there — each verse is set out
+       in short lines so a reveal shows one piece at a time, for quick
+       recall of bits of a verse. Tap/click toggles; hover peeks on a
+       mouse; Escape closes. -->
+  <p class="layout-info" id="layoutInfo" role="note" hidden></p>
 
 <button class="side-arrow left" id="arrowLeft" aria-label="Previous chapter" data-i18n-aria="org.prevChapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.9 6.2 9.1 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button class="side-arrow right" id="arrowRight" aria-label="Next chapter" data-i18n-aria="org.nextChapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 6.2 14.9 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -2183,6 +2195,8 @@ var TP_STRINGS = {
   "org.lvlOptShort": { en: "Lvl {id} · {a}–{b}", ko: "레벨 {id} · {a}–{b}장" },
   "org.noteExam": { en: "Level {id} is an exam on Revelation {a}–{b}: {w} words are hidden across these chapters, Sealed is on, and only these chapters open.", ko: "레벨 {id}는 계시록 {a}–{b}장 시험이에요. 이 장들에 걸쳐 {w}단어가 가려지고, Sealed가 켜지며, 이 장들만 열려요." },
   "org.notePct": { en: "{p}%: about {p}% of each chapter's words are hidden. Levels A–G are exams on a group of chapters.", ko: "{p}%: 각 장 단어의 약 {p}%가 가려져요. 레벨 A–G는 장 묶음 시험이에요." },
+  "org.layoutWhyBtn": { en: "Why does the layout change at 100%?", ko: "100%에서 왜 모양이 바뀌나요?" },
+  "org.layoutWhy": { en: "At 100%, each verse is set out in short lines, so revealing shows one piece of a verse at a time instead of the whole verse. That lets you recall small parts quickly, one after another.", ko: "100%에서는 각 구절을 짧은 줄로 나눠 보여 줘서, 드러낼 때 구절 전체가 아니라 한 조각씩 보여요. 작은 부분을 하나씩 빠르게 떠올려 볼 수 있어요." },
   "org.noteZero": { en: "0%: nothing is hidden, so you can read it through. Levels A–G are exams on a group of chapters.", ko: "0%: 아무것도 가려지지 않아 끝까지 읽을 수 있어요. 레벨 A–G는 장 묶음 시험이에요." },
   "org.wcOn": { en: "Currently <b>showing</b> number of words behind the black bars if more than 1 word", ko: "현재 검은 막대 뒤 단어 수를 보여줘요 (1단어보다 많을 때)" },
   "org.wcOff": { en: "Currently <b>not showing</b> number of words behind the black bars", ko: "현재 검은 막대 뒤 단어 수를 보여주지 않아요" },
@@ -3716,6 +3730,35 @@ function updateLevelNote(){
     const p=parseInt(globalPct,10)||0;
     el.textContent=p===0?tpT("org.noteZero"):tpT("org.notePct",{p:p});
   }
+  layoutInfoSync();
+}
+// v2.80.0: the "i" beside the 100% line (line mode is 100% outside exams,
+// the same test mergeAdjacent uses).
+let layoutInfoPinned=false;
+function layoutInfoSync(){
+  const note=document.getElementById('levelNote'), box=document.getElementById('layoutInfo');
+  if(!note||!box)return;
+  const on=globalPct!=='exam'&&globalPct>=100;
+  if(!on){layoutInfoPinned=false;box.hidden=true;return;}
+  const label=tpT("org.layoutWhyBtn");
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='info-i';btn.id='layoutInfoBtn';
+  btn.setAttribute('aria-label',label);btn.title=label;
+  btn.setAttribute('aria-controls','layoutInfo');
+  btn.setAttribute('aria-expanded',String(layoutInfoPinned));
+  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="11" y="10.5" width="2" height="6.5" rx="1" fill="currentColor"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor"/></svg>';
+  note.appendChild(document.createTextNode(' '));
+  note.appendChild(btn);
+  box.textContent=tpT("org.layoutWhy");
+  box.hidden=!layoutInfoPinned;
+  const show=v=>{box.hidden=!v;};
+  btn.onclick=()=>{layoutInfoPinned=!layoutInfoPinned;btn.setAttribute('aria-expanded',String(layoutInfoPinned));show(layoutInfoPinned);};
+  const hoverable=window.matchMedia&&window.matchMedia('(hover: hover)').matches;
+  if(hoverable){
+    btn.onmouseenter=()=>show(true);
+    btn.onmouseleave=()=>show(layoutInfoPinned);
+  }
+  btn.onkeydown=e=>{if(e.key==='Escape'){layoutInfoPinned=false;btn.setAttribute('aria-expanded','false');show(false);}};
 }
 function buildPctOptions(){
   const pSel=document.getElementById('globalPct');
