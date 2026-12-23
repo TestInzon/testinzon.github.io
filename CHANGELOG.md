@@ -14,11 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🚀 [2.80.1] — 2026-12-24 AEDT — Origin's 100% line reads plainly
+## 🚀 [2.81.1] — 2026-12-24 AEDT — Origin's 100% line reads plainly
 
-**Status: 🚀 DEPLOYED to Test**. **Files:** origin.html, the live pages (`?v=2.80.1`), tests/check-v2780.js.
-
-- Found while checking v2.80.0 live: the 100% line read "about 100% of each chapter's words are hidden", and the "i" wrapped onto a line of its own on desktop. It now reads "100%: every word is hidden. Levels A–G are exams on a group of chapters." (Korean to match), short enough for the "i" to sit at its end.
+**Status: 🚀 DEPLOYED to Test**. **Files:** origin.html, the live pages (`?v=2.81.1`), tests/check-v2780.js.
 ## 🚀 [2.81.0] — 2026-12-24 AEDT — 👥 Friends online on Origin too
 
 **Status: 🚀 DEPLOYED to Test**. **Follows:** 2.79.0. **Files:** origin.html, status.js (the three strings Origin needs), the live pages (`?v=2.81.0`), tests/check-v2810.js (NEW).
