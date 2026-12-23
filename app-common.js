@@ -3005,7 +3005,7 @@ const RRG_STRINGS = {
   "invite.waitingFor":   { en: "Waiting for {name}", ko: "{name} 님을 기다리고 있어요" },
   "invite.cancelInvite": { en: "Cancel invite", ko: "초대 취소" },
   /* ── accounts ── */
-  "acct.maxReached": { en: "This device already has {n} accounts — remove one before adding another.", ko: "이 기기에는 이미 계정이 {n}개 있어요 — 추가하려면 하나를 먼저 삭제해 주세요." },
+  "acct.maxReached": { en: "This device already has {n} accounts — remove one before adding another.", ko: "이 기기에는 이미 계정이 {n}개 있어요 — 추가하려면 하나를 먼저 제거해 주세요." },
   "del.signInFirst": { en: "You need to be signed in to delete an account.", ko: "계정을 삭제하려면 로그인해야 해요." },
   "del.typeDelete":  { en: "Type DELETE to confirm first.", ko: "먼저 확인을 위해 DELETE라고 입력해 주세요." },
   "del.reauth":      { en: "For safety, Firebase needs a fresh sign-in before deleting. Sign out, sign in again, then delete straight away.", ko: "안전을 위해 삭제 전에 새 로그인이 필요해요. 로그아웃했다가 다시 로그인한 뒤 바로 삭제해 주세요." },
@@ -3314,11 +3314,11 @@ const RRG_STRINGS = {
   "set.badgeOn":       { en: "✅ Saved — the unread count will show on the Messages item.", ko: "✅ 저장했어요 — 안 읽은 수가 메시지 항목에 표시돼요." },
   "set.badgeOff":      { en: "✅ Saved — the badge is hidden. Your unread messages are still being counted.", ko: "✅ 저장했어요 — 배지는 숨겨져요. 안 읽은 메시지는 계속 세고 있어요." },
   "set.notifyH":       { en: "🔔 Notifications", ko: "🔔 알림" },
-  "set.notifyNote":    { en: "Get a pop-up on this device when a friend sends you a message, a friend request, or an invite to a game. The pop-ups work while the site is open in a tab — if the browser is fully closed, nothing pops, and the badges will be waiting when you next open the site. On an iPhone, adding the site to your Home Screen gives the best result. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device. Turning the switch on asks your browser for permission — if the browser says no, the switch turns back off and tells you how to allow it.", ko: "친구가 메시지, 친구 요청, 게임 초대를 보내면 이 기기에 팝업으로 알려요. 팝업은 사이트가 탭에 열려 있을 때만 작동해요 — 브라우저가 완전히 닫혀 있으면 팝업은 없고, 다음에 사이트를 열면 배지가 기다리고 있어요. iPhone에서는 사이트를 홈 화면에 추가하면 가장 좋아요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요. 스위치를 켜면 브라우저에 권한을 물어요 — 브라우저가 거절하면 스위치가 다시 꺼지고 허용 방법이 안내돼요." },
+  "set.notifyNote":    { en: "Get a pop-up on this device when a friend sends you a friend request or an invite to a game. The pop-ups work while the site is open in a tab — if the browser is fully closed, nothing pops, and the badges will be waiting when you next open the site. On an iPhone, adding the site to your Home Screen gives the best result. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device. Turning the switch on asks your browser for permission — if the browser says no, the switch turns back off and tells you how to allow it.", ko: "친구가 친구 요청이나 게임 초대를 보내면 이 기기에 팝업으로 알려요. 팝업은 사이트가 탭에 열려 있을 때만 작동해요 — 브라우저가 완전히 닫혀 있으면 팝업은 없고, 다음에 사이트를 열면 배지가 기다리고 있어요. iPhone에서는 사이트를 홈 화면에 추가하면 가장 좋아요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요. 스위치를 켜면 브라우저에 권한을 물어요 — 브라우저가 거절하면 스위치가 다시 꺼지고 허용 방법이 안내돼요." },
   "set.notifyT":       { en: "🔔 Device notifications", ko: "🔔 기기 알림" },
-  "set.notifySub":     { en: "Pop up on this device for new messages, friend requests and game invites.", ko: "새 메시지, 친구 요청, 게임 초대가 오면 이 기기에 팝업으로 알려요." },
+  "set.notifySub":     { en: "Pop up on this device for friend requests and game invites.", ko: "친구 요청이나 게임 초대가 오면 이 기기에 팝업으로 알려요." },
   "set.notifyOffStatus": { en: "✅ Saved — device notifications are off. The badges still count as always.", ko: "✅ 저장했어요 — 기기 알림이 꺼져 있어요. 배지는 평소처럼 계속 세요." },
-  "set.notifyOnStatus": { en: "✅ Saved — this device will pop up for new messages, friend requests and game invites while the site is open.", ko: "✅ 저장했어요 — 사이트가 열려 있는 동안 새 메시지, 친구 요청, 게임 초대를 이 기기에 팝업으로 알려요." },
+  "set.notifyOnStatus": { en: "✅ Saved — this device will pop up for friend requests and game invites while the site is open.", ko: "✅ 저장했어요 — 사이트가 열려 있는 동안 친구 요청과 게임 초대를 이 기기에 팝업으로 알려요." },
   "set.notifyDenied":  { en: "🚫 Your browser blocked notifications for this site, so the switch stays off. To allow them, open the site settings from your browser's address bar, set Notifications to Allow, then turn this switch on again.", ko: "🚫 브라우저가 이 사이트의 알림을 막아서 스위치가 꺼진 채로 있어요. 허용하려면 브라우저 주소창에서 사이트 설정을 열고 알림을 허용으로 바꾼 뒤, 이 스위치를 다시 켜세요." },
   "set.notifyUnsupported": { en: "🚫 This browser doesn't support notifications, so there is nothing to turn on here.", ko: "🚫 이 브라우저는 알림을 지원하지 않아 여기서 켤 수 없어요." },
   "set.notifyNoAnswer": { en: "The browser didn't answer the permission ask just then — please try the switch again.", ko: "브라우저가 방금 권한 요청에 답하지 않았어요 — 스위치를 다시 켜 보세요." },
@@ -3327,15 +3327,15 @@ const RRG_STRINGS = {
   "set.acctGuest":     { en: "🔒 Account controls need an account. You're playing as a guest, so there's nothing to sign out of or delete — your guest profile lives only on this device. Sign in from the <a href=\"index.html\">sign-in page</a> to get account controls.", ko: "🔒 계정 관리는 계정이 필요해요. 게스트로 플레이 중이라 로그아웃하거나 삭제할 것이 없어요 — 게스트 프로필은 이 기기에만 있어요. <a href=\"index.html\">로그인 페이지</a>에서 로그인하면 계정을 관리할 수 있어요." },
   "set.signedInAs":    { en: "Signed in as ", ko: "로그인 계정: " },
   "set.devicesH":      { en: "👥 Accounts on this device", ko: "👥 이 기기의 계정" },
-  "set.devicesNote":   { en: "Accounts you add stay signed in on this device, side by side — Switch moves between them without signing in again. Removing an account signs it out of this device only; the account itself is untouched.", ko: "추가한 계정은 이 기기에 나란히 로그인된 채로 있어요 — 전환하면 다시 로그인할 필요 없이 오갈 수 있어요. 계정을 삭제하면 이 기기에서만 로그아웃되고, 계정 자체는 그대로예요." },
+  "set.devicesNote":   { en: "Accounts you add stay signed in on this device, side by side — Switch moves between them without signing in again. Removing an account signs it out of this device only; the account itself is untouched.", ko: "추가한 계정은 이 기기에 나란히 로그인된 채로 있어요 — 전환하면 다시 로그인할 필요 없이 오갈 수 있어요. 계정을 제거하면 이 기기에서만 로그아웃되고, 계정 자체는 그대로예요." },
   "set.addAccount":    { en: "➕ Add account", ko: "➕ 계정 추가" },
   "set.account":       { en: "Account", ko: "계정" },
   "set.active":        { en: "● Active", ko: "● 사용 중" },
   "set.switch":        { en: "Switch", ko: "전환" },
-  "set.remove":        { en: "Remove", ko: "삭제" },
-  "set.removeArm":     { en: "Remove? Tap again", ko: "삭제할까요? 다시 누르세요" },
-  "set.removedOk":     { en: "Account removed from this device.", ko: "이 기기에서 계정을 삭제했어요." },
-  "set.removedFail":   { en: "⚠️ That account is still signed in on this device, so it hasn't been removed — please try again.", ko: "⚠️ 그 계정이 아직 이 기기에 로그인되어 있어 삭제되지 않았어요 — 다시 시도해 주세요." },
+  "set.remove":        { en: "Remove", ko: "제거" },
+  "set.removeArm":     { en: "Remove? Tap again", ko: "제거할까요? 다시 누르세요" },
+  "set.removedOk":     { en: "Account removed from this device.", ko: "이 기기에서 계정을 제거했어요." },
+  "set.removedFail":   { en: "⚠️ That account is still signed in on this device, so it hasn't been removed — please try again.", ko: "⚠️ 그 계정이 아직 이 기기에 로그인되어 있어 제거되지 않았어요 — 다시 시도해 주세요." },
   "set.switchH":       { en: "📧 Switch by email link", ko: "📧 이메일 링크로 전환" },
   "set.switchNote":    { en: "Enter another email address and we'll send it a sign-in link. Opening that link switches this device to that account — it replaces the account above as the active one. To keep both accounts on this device instead, use Add account.", ko: "다른 이메일 주소를 입력하면 로그인 링크를 보내요. 그 링크를 열면 이 기기가 그 계정으로 전환돼요 — 위의 계정을 대신해 활성 계정이 돼요. 두 계정을 모두 이 기기에 두려면 계정 추가를 쓰세요." },
   "set.anotherEmail":  { en: "Another email", ko: "다른 이메일" },
@@ -3499,6 +3499,7 @@ const RRG_STRINGS = {
   "sd.createFailed":   { en: "A room could not be created just then. Please check your connection and try again.", ko: "방금 방을 만들지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
   "sd.enterCode":      { en: "Please enter the six-character room code exactly as the host gave it to you.", ko: "호스트가 알려 준 여섯 자리 방 코드를 정확히 입력해 주세요." },
   "sd.codeNotFound":   { en: "That room code was not found. Check the code and try again.", ko: "그 방 코드를 찾을 수 없어요. 코드를 확인하고 다시 시도해 주세요." },
+  "sd.codeOtherGame":  { en: "That code is for a different game.", ko: "다른 게임의 방 코드예요." },
   "sd.alreadyStarted": { en: "That match has already started, so new players can’t join this round.", ko: "그 경기는 이미 시작해서 이번 라운드에는 들어갈 수 없어요." },
   "sd.roomFull10":     { en: "That room is full — it already has 10 players. Ask the host to create a new match.", ko: "그 방은 가득 찼어요 — 이미 10명이에요. 호스트에게 새 경기를 만들어 달라고 하세요." },
   "sd.joinFailed":     { en: "That room could not be joined just then. Please check the code and your connection, then try again.", ko: "방금 그 방에 들어가지 못했어요. 코드와 연결을 확인하고 다시 시도해 주세요." },
@@ -3665,10 +3666,10 @@ const RRG_STRINGS = {
   "sd.liveStreak":     { en: "🔥 {n} in a row!", ko: "🔥 {n}연속 정답!" },
   "sd.endRound":       { en: "⏹ End round", ko: "⏹ 라운드 종료" },
   "sd.endRoundAsk":    { en: "End the round for everyone?", ko: "모두의 라운드를 종료할까요?" },
-  "sd.hostEndedRound": { en: "The host ended the round.", ko: "방장이 라운드를 종료했어요." },
+  "sd.hostEndedRound": { en: "The host ended the round.", ko: "호스트가 라운드를 종료했어요." },
   "sd.closeGame":      { en: "✖ Close game", ko: "✖ 게임 닫기" },
   "sd.closeGameAsk":   { en: "Close this game? It won't be recorded.", ko: "이 게임을 닫을까요? 기록되지 않아요." },
-  "sd.hostClosedGame": { en: "The host closed the game — it won't be recorded.", ko: "방장이 게임을 닫았어요 — 이 게임은 기록되지 않아요." },
+  "sd.hostClosedGame": { en: "The host closed the game — it won't be recorded.", ko: "호스트가 게임을 닫았어요 — 이 게임은 기록되지 않아요." },
   /* ── v2.38.0 (Wave 4a — the owner's testing notes #17, 22 Dec
      2026): Leave lives on every game screen and always asks
      twice. The ko lines are Muse's drafts, as elsewhere in
@@ -3685,7 +3686,7 @@ const RRG_STRINGS = {
   "sd.roundsNote":     { en: "The match runs this many rounds back to back, with a short scoreboard pause between them. Session points add up across the match.", ko: "경기는 이 라운드 수만큼 이어서 진행되고, 라운드 사이에는 짧은 점수판 휴식이 있어요. 세션 점수는 경기 내내 쌓여요." },
   "sd.roundOfMatch":   { en: "Round {x} of {n}", ko: "{n}라운드 중 {x}라운드" },
   "sd.nextRound":      { en: "▶ Next round", ko: "▶ 다음 라운드" },
-  "sd.beatLine":       { en: "Next round in {s}s — or the host or a co-host can start it now.", ko: "다음 라운드까지 {s}초 — 방장이나 공동 방장이 지금 시작할 수도 있어요." },
+  "sd.beatLine":       { en: "Next round in {s}s — or the host or a co-host can start it now.", ko: "다음 라운드까지 {s}초 — 호스트나 공동 호스트가 지금 시작할 수도 있어요." },
   "sd.lobbyIn":        { en: "Back to the lobby in {s}s…", ko: "{s}초 후 로비로 돌아갑니다…" },
   "sd.matchWinner":    { en: "🏆 Match winner: {name} — {n} session pts", ko: "🏆 경기 우승: {name} — 세션 {n}점", one: "🏆 Match winner: {name} — {n} session pt" },
   /* ── v2.40.0 (Wave 4c — the owner's testing note #20): the
@@ -3705,7 +3706,7 @@ const RRG_STRINGS = {
   "st.roundInProgress": { en: "🖊 Round in progress", ko: "🖊 라운드 진행 중" },
   "st.roundLabel":     { en: "🖊 {label} — stamp the missing words", ko: "🖊 {label} — 빠진 단어를 찍어요" },   // v2.56.6: Stamp said "reciting from memory"
   "st.mpH":            { en: "👥 Multiplayer · 1–10 players", ko: "👥 멀티플레이어 · 1–10명" },
-  "st.mpNote":         { en: "The host creates a match from the verses and settings above. Friends can join from another computer, network or country with the six-character code. Solo play always remains available.", ko: "방장은 위의 구절과 설정으로 경기를 만들어요. 친구들은 여섯 자리 코드로 다른 컴퓨터, 네트워크, 나라에서도 들어올 수 있어요. 혼자 플레이는 언제나 가능해요." },
+  "st.mpNote":         { en: "The host creates a match from the verses and settings above. Friends can join from another computer, network or country with the six-character code. Solo play always remains available.", ko: "호스트는 위의 구절과 설정으로 경기를 만들어요. 친구들은 여섯 자리 코드로 다른 컴퓨터, 네트워크, 나라에서도 들어올 수 있어요. 혼자 플레이는 언제나 가능해요." },
   "st.soloNote":       { en: "No room, no code, no waiting — a solo match with the verses and settings above.", ko: "방도, 코드도, 기다림도 없이 — 위의 구절과 설정으로 혼자 경기를 해요." },
   /* v2.61.1: round-length buttons (were "60s" in Korean too). */
   "st.len60":        { en: "60s", ko: "60초" },
@@ -3715,7 +3716,7 @@ const RRG_STRINGS = {
   "st.settingsH":      { en: "⚙️ Stamp settings", ko: "⚙️ 말씀 도장 설정" },
   "st.hidePre":        { en: "🙈 Hide: ", ko: "🙈 숨기기: " },
   "st.hidePost":       { en: " of the words", ko: "의 단어" },
-  "st.hideNote":       { en: "How much of each verse is blanked out. Everyone in the room sees the same blanks. In a room, the host or a co-host sets this for everyone.", ko: "각 구절에서 얼마나 비워 둘지 정해요. 방 안의 모두가 같은 빈칸을 봐요. 방에서는 방장이나 공동 방장이 모두를 위해 설정해요." },
+  "st.hideNote":       { en: "How much of each verse is blanked out. Everyone in the room sees the same blanks. In a room, the host or a co-host sets this for everyone.", ko: "각 구절에서 얼마나 비워 둘지 정해요. 방 안의 모두가 같은 빈칸을 봐요. 방에서는 호스트나 공동 호스트가 모두를 위해 설정해요." },
   "st.lenLabel":       { en: "⏱ Round length", ko: "⏱ 라운드 길이" },
   "st.roundsLabel":    { en: "🔁 Rounds", ko: "🔁 라운드 수" },
   "st.roundsNote":     { en: "How many rounds the match runs. Points add up across rounds.", ko: "경기가 몇 라운드로 진행될지 정해요. 점수는 라운드마다 쌓여요." },
@@ -3748,7 +3749,7 @@ const RRG_STRINGS = {
   "st.thRound":        { en: "Round", ko: "라운드" },
   "st.thTotal":        { en: "Total", ko: "합계" },
   "st.nextRound":      { en: "▶ Next round", ko: "▶ 다음 라운드" },
-  "st.beatLine":       { en: "Next round in {s}s — or the host or a co-host can start it now.", ko: "다음 라운드까지 {s}초 — 방장이나 공동 방장이 지금 시작할 수도 있어요." },
+  "st.beatLine":       { en: "Next round in {s}s — or the host or a co-host can start it now.", ko: "다음 라운드까지 {s}초 — 호스트나 공동 호스트가 지금 시작할 수도 있어요." },
   "st.finalLine":      { en: "🏁 That was the final round.", ko: "🏁 마지막 라운드였어요." },
   "st.lobbyIn":        { en: "Back to the lobby in {s}s…", ko: "{s}초 후 로비로 돌아갑니다…" },
   "st.matchWinner":    { en: "🏆 {name} wins the match with {n} pts!", ko: "🏆 {name}님이 {n}점으로 경기에서 이겼어요!", one: "🏆 {name} wins the match with {n} pt!" },
@@ -6092,12 +6093,34 @@ function rrgRenderSessionPill(){
   const here = window.location.pathname.split("/").pop().toLowerCase();
   const onOwnPage = (game === "impostor" && here === "impostor.html") || (game === "showdown" && here === "fast-victorious.html") || (game === "stamp" && here === "stamp.html");
   if (!s || !game || onOwnPage){ slot.innerHTML = ""; return; }
+  rrgVerifySessionPill(s);
   slot.innerHTML = game === "impostor"
     ? '<a class="tb-session" href="impostor.html" title="' + rrgT("shell.sessionTitleImp") + '">' + rrgT("shell.session") + '</a>'
     : game === "stamp"
     ? '<a class="tb-session" href="stamp.html" title="' + rrgT("shell.sessionTitleStamp") + '">' + rrgT("shell.session") + '</a>'
     : '<a class="tb-session" href="fast-victorious.html" title="' + rrgT("shell.sessionTitle") + '">' + rrgT("shell.session") + '</a>';
 }
+
+// v2.62.0 (consistency audit): the pill used to outlive its match —
+// the record is only cleared when the game page finds the room gone,
+// so after a match ended elsewhere every page kept offering "Return
+// to Session", and tapping it waited on "Recovering the match…" then
+// landed on step 1 with no word. Now each page checks the room once
+// (rooms are publicly readable) and drops the pill and the record when
+// the room no longer exists or has closed. A failed read leaves both.
+let rrgSessionChecked = "";
+function rrgVerifySessionPill(s){
+  if (!s || !s.code || rrgSessionChecked === s.code || !RRG._db) return;
+  rrgSessionChecked = s.code;
+  try { if (window.TPConn) window.TPConn.need(15000); } catch(e){}
+  RRG._db.ref("rooms/" + s.code).once("value").then(function(snap){
+    const room = snap.val();
+    if (room && room.status !== "closed") return;
+    const now = rrgSessionGet();
+    if (now && now.code === s.code){ rrgSessionClear(); rrgRenderSessionPill(); }
+  }).catch(function(){});
+}
+RRG.verifySessionPill = rrgVerifySessionPill;
 
 // ── Profile panel (v2.2.0, items 11+12) ──
 // The owner: clicking the profile at top right should open "a smooth but

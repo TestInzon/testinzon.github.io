@@ -33,9 +33,7 @@ const lineOf = (src, idx) => src.slice(0, idx).split("\n").length;
 // Stamp's lobby "Send invites" wrote game "showdown", so the friend's
 // banner said Fast & Victorious and Join opened the wrong game.
 const PAGE_GAME = { "fast-victorious.html": "showdown", "stamp.html": "stamp", "impostor.html": "impostor" };
-const KNOWN_INVITE = {
-  "stamp.html:showdown": "Stamp lobby Send invites (mpSendInvites) — reported 23 Dec, awaiting the owner's go"
-};
+const KNOWN_INVITE = {}; // (empty) v2.62.0: Stamp's lobby invite now names "stamp"
 const seenInvite = {};
 Object.keys(PAGE_GAME).forEach(f => {
   const re = /writeGameInvite\([^,]+,\s*"(\w+)"/g; let m;
@@ -182,7 +180,7 @@ const dict = {};
 const S = '"((?:[^"\\\\]|\\\\.)*)"';
 const dre = new RegExp('^\\s*"?([a-zA-Z0-9_.]+)"?:\\s*\\{\\s*en:\\s*' + S + '\\s*,\\s*ko:\\s*' + S, "gm");
 let dm; while ((dm = dre.exec(app))) dict[dm[1]] = { en: JSON.parse('"' + dm[2] + '"'), ko: JSON.parse('"' + dm[3] + '"') };
-const KNOWN_MSG = { "set.notifyNote": "reported 23 Dec", "set.notifySub": "reported 23 Dec", "set.notifyOnStatus": "reported 23 Dec" };
+const KNOWN_MSG = {}; // (empty) v2.62.0: the notification text names friend requests and invites only
 const used = k => PAGES.concat(SCRIPTS).some(f => SRC[f].indexOf('"' + k + '"') !== SRC[f].lastIndexOf('"' + k + '"') || (f !== "app-common.js" && SRC[f].indexOf('"' + k + '"') !== -1));
 if (STUBS.indexOf("messages.html") !== -1){
   Object.keys(dict).filter(k => /sends you a message|new messages/i.test(dict[k].en) && used(k)).forEach(k =>
@@ -204,10 +202,34 @@ PAGES.forEach(f => {
 
 // ── 11. Korean uses one word for one thing ──
 // "Host" is 호스트 in most strings but 방장 in a few.
-const KNOWN_BANGJANG = 6; // reported 23 Dec
+const KNOWN_BANGJANG = 0; // v2.62.0: all 호스트
 const bj = Object.keys(dict).filter(k => /방장/.test(dict[k].ko)).length;
 check("Korean 'host' strings using 방장 instead of 호스트: " + bj + " (allowed " + KNOWN_BANGJANG + ")", bj <= KNOWN_BANGJANG);
 if (bj < KNOWN_BANGJANG) knownGone("Korean host word", "방장 count now " + bj);
+
+
+// ── 12. A game's join refuses another game's room (v2.62.0) ──
+// Belt and braces for 1: an invite or code from another game opens
+// that game instead of seating the player in the wrong one.
+check("Fast & Victorious join sends a Stamp code to Stamp", /room\.game && room\.game !== "showdown"[\s\S]{0,120}RRG\.gameUrl\("stamp"\)/.test(SRC["fast-victorious.html"]));
+check("Stamp join sends a Fast & Victorious code to Fast & Victorious", /room\.game !== "stamp"[\s\S]{0,160}RRG\.gameUrl\("showdown"\)/.test(SRC["stamp.html"]));
+check("sd.codeOtherGame reads in both languages", !!dict["sd.codeOtherGame"] && /[가-힣]/.test(dict["sd.codeOtherGame"].ko));
+
+// ── 13. The Return to Session pill checks its room (v2.62.0) ──
+const pill = app.slice(app.indexOf("function rrgRenderSessionPill"), app.indexOf("function rrgRenderSessionPill") + 1500);
+check("the pill verifies its room before it stays", /rrgVerifySessionPill\(s\)/.test(pill));
+const ver = app.slice(app.indexOf("function rrgVerifySessionPill"), app.indexOf("function rrgVerifySessionPill") + 700);
+check("a missing or closed room clears the record and the pill", /room && room\.status !== "closed"/.test(ver) && /rrgSessionClear\(\); rrgRenderSessionPill\(\)/.test(ver));
+
+// ── 14. Settings' visibility switches wait for the account (v2.62.0) ──
+["setShowVerses", "setShowWords", "setShowAchievements", "setShowStatus"].forEach(id =>
+  check("settings " + id + " starts disabled until the account is known", new RegExp('id="' + id + '" disabled').test(SRC["settings.html"])));
+check("renderPrivacy enables the switches only when ready", /function privacyReady\(\)[\s\S]{0,300}_authResolved/.test(SRC["settings.html"]) && /\.disabled = !ready/.test(SRC["settings.html"]));
+
+// ── 15. Korean: "remove from this device" is not "delete" ──
+["set.remove", "set.removeArm", "set.removedOk", "set.removedFail", "set.devicesNote", "acct.maxReached"].forEach(k =>
+  check(k + " (remove from device) avoids 삭제, the account-deletion word", !!dict[k] && !/삭제/.test(dict[k].ko)));
+check("no Korean string drops a particle after 호스트 (호스트은/호스트이)", !Object.keys(dict).some(k => /호스트은|호스트이 /.test(dict[k].ko)));
 
 notes.forEach(n => console.log(n));
 console.log((fail ? "check-v2-consistency: " : "") + pass + "/" + (pass + fail));

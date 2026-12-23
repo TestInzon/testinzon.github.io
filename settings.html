@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.61.2">
+<link rel="stylesheet" href="app.css?v=2.62.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -63,13 +63,13 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.61.2">
-<script src="nav-groups.js?v=2.61.2" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.62.0">
+<script src="nav-groups.js?v=2.62.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.61.2">
-<script src="sfx.js?v=2.61.2"></script>
-<script src="conn.js?v=2.61.2"></script>
-<script src="liquid-glass.js?v=2.61.2" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.62.0">
+<script src="sfx.js?v=2.62.0"></script>
+<script src="conn.js?v=2.62.0"></script>
+<script src="liquid-glass.js?v=2.62.0" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -132,19 +132,19 @@
   <p class="note u-flat" data-i18n="set.privacyNote">Choose which of your personal trackers friends can see on your profile — each one separately. Your game stats and match history are never shown to friends. Off means only you can see that tracker.</p>
   <div class="setting-row">
     <div class="setting-text"><b data-i18n="set.versesT">📖 Verses memorised</b><span data-i18n="set.versesSub">Friends can see how many verses you've memorised.</span></div>
-    <label class="switch-row"><input type="checkbox" id="setShowVerses"></label>
+    <label class="switch-row"><input type="checkbox" id="setShowVerses" disabled></label>
   </div>
   <div class="setting-row">
     <div class="setting-text"><b data-i18n="set.wordsT">🔎 Words revealed</b><span data-i18n="set.wordsSub">Friends can see how many words you've revealed in 13 Pages Origin.</span></div>
-    <label class="switch-row"><input type="checkbox" id="setShowWords"></label>
+    <label class="switch-row"><input type="checkbox" id="setShowWords" disabled></label>
   </div>
   <div class="setting-row">
     <div class="setting-text"><b data-i18n="set.achT">🏅 Achievements</b><span data-i18n="set.achSub">Friends can see your achievements on your profile.</span></div>
-    <label class="switch-row"><input type="checkbox" id="setShowAchievements"></label>
+    <label class="switch-row"><input type="checkbox" id="setShowAchievements" disabled></label>
   </div>
   <div class="setting-row">
     <div class="setting-text"><b data-i18n="set.statusT">🟢 Online status</b><span data-i18n="set.statusSub">Friends can see when you're online.</span></div>
-    <label class="switch-row"><input type="checkbox" id="setShowStatus"></label>
+    <label class="switch-row"><input type="checkbox" id="setShowStatus" disabled></label>
   </div>
   <p class="note" id="privacyStatus"></p>
 </div>
@@ -166,9 +166,9 @@
 
 <div class="panel" id="notifyPanel">
   <h2 data-i18n="set.notifyH">🔔 Notifications</h2>
-  <p class="note u-flat" data-i18n="set.notifyNote">Get a pop-up on this device when a friend sends you a message, a friend request, or an invite to a game. The pop-ups work while the site is open in a tab — if the browser is fully closed, nothing pops, and the badges will be waiting when you next open the site. On an iPhone, adding the site to your Home Screen gives the best result. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device. Turning the switch on asks your browser for permission — if the browser says no, the switch turns back off and tells you how to allow it.</p>
+  <p class="note u-flat" data-i18n="set.notifyNote">Get a pop-up on this device when a friend sends you a friend request or an invite to a game. The pop-ups work while the site is open in a tab — if the browser is fully closed, nothing pops, and the badges will be waiting when you next open the site. On an iPhone, adding the site to your Home Screen gives the best result. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device. Turning the switch on asks your browser for permission — if the browser says no, the switch turns back off and tells you how to allow it.</p>
   <div class="setting-row">
-    <div class="setting-text"><b data-i18n="set.notifyT">🔔 Device notifications</b><span data-i18n="set.notifySub">Pop up on this device for new messages, friend requests and game invites.</span></div>
+    <div class="setting-text"><b data-i18n="set.notifyT">🔔 Device notifications</b><span data-i18n="set.notifySub">Pop up on this device for friend requests and game invites.</span></div>
     <label class="switch-row"><input type="checkbox" id="setDeviceNotify"></label>
   </div>
   <p class="note" id="notifyStatus"></p>
@@ -213,11 +213,11 @@
   </div>
 </div>
 
-<script src="firebase-config.js?v=2.61.2"></script>
+<script src="firebase-config.js?v=2.62.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="app-common.js?v=2.61.2"></script>
+<script src="app-common.js?v=2.62.0"></script>
 <script>
 "use strict";
 // ── Settings ──
@@ -297,7 +297,18 @@ function renderSfxSettings(){
   $("setSfxVolumeLabel").textContent = Math.round(TPSfx.volume() * 100) + "%";
   if (typeof RRG !== "undefined" && RRG.paintRange) RRG.paintRange($("setSfxVolume"));
 }
+// v2.62.0 (consistency audit): the four visibility switches start
+// disabled and stay so until the account (or guest state) is known —
+// before this they showed OFF for ~5 s while loading and a tap then
+// saved the wrong value.
+function privacyReady(){
+  if (typeof RRG === "undefined" || !RRG.available) return true;
+  return !!RRG._authResolved && (!RRG.user || !!RRG.profile);
+}
 function renderPrivacy(){
+  const ready = privacyReady();
+  ["setShowVerses", "setShowWords", "setShowAchievements", "setShowStatus"].forEach(function(id){ if ($(id)) $(id).disabled = !ready; });
+  if (!ready) return;
   const idn = RRG.identity();
   if (document.activeElement !== $("setShowVerses")) $("setShowVerses").checked = trackerVisibleFor(idn, "verses");
   if (document.activeElement !== $("setShowWords")) $("setShowWords").checked = trackerVisibleFor(idn, "words");

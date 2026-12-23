@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.62.0] — 2026-12-23 AEDT — 🧩 Consistency fixes, batch 1: invites, session pill, notification text, privacy switches, Korean wording
+
+**Status: 🚀 DEPLOYED to Test** (the owner, 23 Dec: "Yes can fix the bugs now", after the consistency audit; revert point 43678cc). **Files:** stamp.html, fast-victorious.html, app-common.js, settings.html, the 8 live pages (`?v=2.62.0`), tests/check-v2-consistency.js (163 checks).
+- **Stamp invites:** "Send invites" in Stamp's lobby recorded the invite as Fast & Victorious, so the friend's banner named the wrong game and Join opened the wrong page. It now names Stamp the Word. Both games also check a room's game on Join: a Stamp code entered in Fast & Victorious (or the reverse) opens the right game; any other game's code says "That code is for a different game." (Korean: 다른 게임의 방 코드예요.)
+- **Return to Session pill:** it stayed on every page after a match had ended, and tapping it waited on "Recovering the match…" before landing on step 1 with no word. Each page now checks the room once and drops the pill when the room is gone or closed.
+- **Notifications text:** Settings no longer promises pop-ups for messages (Messages has been off since v2.27.0); it names friend requests and game invites, English and Korean.
+- **Privacy switches:** the four visibility switches start disabled and turn on only once the account is known; before, they showed OFF for about 5 seconds and a tap then saved the wrong value.
+- **Korean wording:** "host" is 호스트 everywhere (six strings said 방장); "remove from this device" is 제거, no longer 삭제, the word for deleting the account.
+- **Checks:** invites name their own game, joins send other games' codes on, the pill verifies its room, the switches wait, the Korean words stay single.
+
+---
+
 ## 🚀 [2.61.2] — 2026-12-23 AEDT — 🇰🇷 A language change from another tab or window redraws every line (the English bot note)
 
 **Status: 🚀 DEPLOYED to Test** (seen on Test: the Fast & Victorious lobby's "Bots join as ordinary players…" note stayed English beside Korean buttons; revert point 21f944d). **Files:** app-common.js, origin.html, the 8 live pages (`?v=2.61.2`), tests/check-v2612.js (NEW).
