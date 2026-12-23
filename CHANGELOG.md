@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔨 [2.46.8] — 2026-12-23 AEDT — 📪 The Messages page is offline until messages return
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `hero-dots`, with v2.46.6–7). **Source:** the owner, 23 Dec 2026: "Yes" to taking the Messages page offline (direct messages were hidden from the menu on 21 Dec, but the page still opened by its address). **Files:** messages.html, the 8 live pages (`?v=2.46.8`), tests/check-v2468.js (NEW), CHANGELOG.md.
+- Opening messages.html now goes straight to Home, before anything on the page loads, and search engines are told not to list it. The page's code is untouched: bringing Messages back means removing the three new lines at the top.
+- tests/check-v2468.js — 5/5.
+
+---
+
 ## 🔨 [2.46.7] — 2026-12-23 AEDT — 🌌 The hero's dots drift with the scroll too
 
 **Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `hero-dots`, with v2.46.6; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "actually good if the dot matrix behind origin hero logo also parralaxes". **Files:** grand.js, the 8 live pages (`?v=2.46.7`), tests/check-v2466.js, CHANGELOG.md.
