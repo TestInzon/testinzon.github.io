@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.51.0] — 2026-12-23 AEDT — 🪟 One glass surface and one behaviour for both corner pills
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "let's unify the top left and top right pill styles. like the behaviour when hovering over them and clicking them", and "yes" to one glass surface; revert point a1bd22f). **Files:** shell-pills.css, the 8 live pages (`?v=2.51.0`), tests/check-v2482.js (rewritten: keeps the three pills in step).
+- **Fewer colours:** the logo and name now sit straight on the glass, with no pale inner pill. The menu disc and the avatar take the glass's own tint, each divided from its name by a short hairline. The bright rim is now a faint edge, in plain and liquid glass, light and dark.
+- **One behaviour:** the left pill, the profile chip and the session pill all lift 1px with a soft accent glow on hover, settle back (98%) when pressed, and show the same glow for keyboard focus, all with the same timing. The menu disc gets a faint wash on hover so it's clear which part you'll press.
+- **Replaces** v2.48.2's hover on the menu disc alone, which made the two pills behave differently.
+- **Safe in older browsers:** the keyboard-focus rule that uses :has() stands on its own, so a browser without it keeps every hover rule.
+- tests/check-v2482.js — 16/16: the three hovers are identical in each mode, same timing, same press, focus matches hover, plus the one-surface rules.
+
+---
+
 ## 🚀 [2.50.0] — 2026-12-23 AEDT — 🔊 Sound effects in the games and Origin
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "It will be good if everything has a sound effect in the games", then "do as suggested": on by default at 60%, Origin gets quiet sounds too; revert point 6a82766). **Files:** sfx.js (NEW), fast-victorious.html, stamp.html, origin.html, settings.html, app-common.js, the 8 live pages (`?v=2.50.0`, new script tag), tests/check-v2500.js (NEW).
