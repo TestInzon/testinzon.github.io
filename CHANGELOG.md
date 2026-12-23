@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.73.0] — 2026-12-24 AEDT — 🎯 "Home" and "Origin" sit under the logo's figure
+
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 23 Dec 2026 ("“Home” and “Origin” wordings under the Hero logo should align to the middle of the human in the logo"). **Files:** grand.css, comic.css, game-frame.css, the live pages (`?v=2.73.0`), tests/check-v2730.js (NEW).
+
+- **Cause:** letter-spacing adds space after every letter, the last too, so a centred word's letters sit half a space left; app.css balances that with an equal text-indent (.42em/.42em). grand.css (Home, Origin) changed the spacing to .14em but kept the .42em indent, so the words sat .14em (about 3px on desktop) right of the figure. Measured on Test before the fix: figure at x 715.5, "HOME" at 719.
+- **Fix:** indent = spacing (.14em), so the letters centre on the figure. The figure is at the middle of the logo picture (measured from its pixels: column 575.0–575.5 of 0–1151), so centring on the picture is centring on the figure. Same for English and Korean, light and dark, phone and desktop (the rule has no width or theme variants).
+- **Same problem elsewhere:** the game names (Fast & Victorious, Stamp the Word) had .03em spacing with no indent; now balanced too.
+- **Check:** tests/check-v2730.js — every page-name rule with letter-spacing has an equal text-indent, the figure is within 1px of the picture's middle (read from the PNG), and the word and picture share one centred column.
+
+---
+
 ## 🚀 [2.72.0] — 2026-12-24 AEDT — 🌐 No language switch mid-round
 
 **Status: 🚀 DEPLOYED to Test** (revert point c5ce20b). **Asked by:** the owner, 24 Dec 2026 ("perhaps switching language mid round is not allowed"). **Files:** app-common.js (RRG.langHold), app.css, fast-victorious.html, stamp.html, impostor.html, the live pages (`?v=2.72.0`), tests/check-v2720.js (NEW).

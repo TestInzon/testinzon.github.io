@@ -44,7 +44,7 @@ body.game-page #sdHero .home-tagline,
 body.game-page #sdHero .u-center{ display:none; }
 body.game-page #sdHero .logo-band{ height:auto; margin:0 0 14px; }
 body.game-page #sdHero .logo-band-word{
-  margin:0; font-weight:800; letter-spacing:-.02em; text-indent:0; text-transform:none;
+  margin:0; font-weight:800; letter-spacing:-.02em; text-indent:-.02em; text-transform:none;
   font-size:clamp(2rem, 1.2rem + 3.5vw, 4rem); line-height:1.05;
   color:#fff; text-shadow:0 4px 24px rgba(0,0,0,.55), 0 2px 0 rgba(0,0,0,.35);
 }

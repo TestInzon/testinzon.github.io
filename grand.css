@@ -81,9 +81,18 @@ body.grand.grand-dots-on::before{ display:none; }
 /* The gold hairline is gone with the hard edge it marked. */
 body.grand .logo-band{ position:relative; margin-bottom:28px; }
 
-/* The page name: bigger, refined, white, with spaced gold small caps feel. */
+/* The page name: bigger, refined, white, with spaced gold small caps feel.
+   v2.73.0 (the owner, 23 Dec 2026: "Home" and "Origin" should "align to the
+   middle of the human in the logo"): letter-spacing adds its space
+   after every letter, the last one too, so a centred word sits half a
+   space left; app.css balances that with a text-indent of the same
+   size. This rule changed the spacing to .14em but kept app.css's
+   .42em indent, pushing the word .14em (about 3px) right of the
+   figure. Indent = spacing again, so the word's letters are centred
+   on the figure, which sits at the middle of the logo picture
+   (measured from its pixels: column 575.0-575.5 of 0-1151). */
 body.grand .logo-band-word{
-  color:#FFF; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  color:#FFF; font-weight:700; letter-spacing:.14em; text-indent:.14em; text-transform:uppercase;
   font-size:clamp(1.05rem, .9rem + .6vw, 1.35rem);
   text-shadow:0 2px 18px rgba(0,0,0,.35);
 }

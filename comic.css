@@ -53,6 +53,7 @@ h1{
 html[data-theme="dark"] .panel > h2,
 html[data-theme="dark"] h1{ color:#FFF; }
 .logo-band-word{
+  text-indent:.03em; /* v2.73.0: indent = letter-spacing, so the centred game name is centred */
   font-size:clamp(1.9rem, 1.2rem + 2.6vw, 3.2rem); line-height:1;
   color:#FFF;
   -webkit-text-stroke:2px var(--ink-line); paint-order:stroke fill;
@@ -60,7 +61,7 @@ html[data-theme="dark"] h1{ color:#FFF; }
 }
 .panel > h2, .panel h2.px-h{ font-size:clamp(1.5rem, 1.1rem + 1.3vw, 2.2rem); line-height:1.05; margin-bottom:14px; }
 body.game-page #sdHero .logo-band-word{
-  font-family:var(--font-comic); font-weight:400; letter-spacing:.03em;
+  font-family:var(--font-comic); font-weight:400; letter-spacing:.03em; text-indent:.03em;
   font-size:clamp(2.6rem, 1.6rem + 4.5vw, 5.2rem);
   -webkit-text-stroke:3px var(--ink-line);
   text-shadow:5px 5px 0 var(--comic-red), 7px 7px 0 var(--ink-line);
