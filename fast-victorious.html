@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.60.0">
-<link rel="stylesheet" href="game-frame.css?v=2.60.0">
+<link rel="stylesheet" href="app.css?v=2.61.0">
+<link rel="stylesheet" href="game-frame.css?v=2.61.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,14 +66,14 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.60.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.60.0">
-<script src="nav-groups.js?v=2.60.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.61.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.61.0">
+<script src="nav-groups.js?v=2.61.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.60.0">
-<script src="sfx.js?v=2.60.0"></script>
-<script src="conn.js?v=2.60.0"></script>
-<script src="liquid-glass.js?v=2.60.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.61.0">
+<script src="sfx.js?v=2.61.0"></script>
+<script src="conn.js?v=2.61.0"></script>
+<script src="liquid-glass.js?v=2.61.0" defer></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -815,11 +815,11 @@ try {
   <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.60.0"></script>
-<script src="translations-niv1984.js?v=2.60.0"></script>
-<script src="translations-korean.js?v=2.60.0"></script>
-<script src="firebase-config.js?v=2.60.0"></script>
-<script src="app-common.js?v=2.60.0"></script>
+<script src="translations-niv2011.js?v=2.61.0"></script>
+<script src="translations-niv1984.js?v=2.61.0"></script>
+<script src="translations-korean.js?v=2.61.0"></script>
+<script src="firebase-config.js?v=2.61.0"></script>
+<script src="app-common.js?v=2.61.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -3337,6 +3337,13 @@ const SESSION_LADDER = [100, 60, 40, 30, 20];
 // run the live 🔥 flame counts during a round. Each submission
 // carries bestRun, its longest run of correct words.
 const TONGUE_RUN = 25;
+// v2.61.0 (the owner, 23 Dec 2026: "Maybe for korean can be 15 words
+// in a row?"): a Korean passage has fewer, longer words — across
+// all 404 verses 개역한글 has 7,044 words to NIV 2011's 11,375
+// (0.619), so 25 English words ≈ 15.5 Korean. The run needed goes
+// by the translation the round was played in (NIV 1984 stays 25).
+const TONGUE_RUN_KO = 15;
+function tongueRunFor(ver){ return ver === "korean" ? TONGUE_RUN_KO : TONGUE_RUN; }
 // The longest run of correct words in a grade's marks. A misspelt,
 // wrong or missed word ends a run. 0 when there are no marks.
 function sdBestRun(marks){
@@ -3468,7 +3475,7 @@ function sessionAwardRound(prevSession, entries, ctx){
     if (entry.pct === 100) cands.push("perfect");
     if (entry.pct === topPct && entry.pct >= 95 && entry.pct < 100) cands.push("noAddSubtract");
     if (fastest && fastest.playerId === entry.playerId) cands.push("haste");
-    if ((entry.bestRun || 0) >= TONGUE_RUN) cands.push("tongue");
+    if ((entry.bestRun || 0) >= tongueRunFor(ctx && ctx.translation)) cands.push("tongue");
     if (leaderIds[entry.playerId]) cands.push("star");
     if (rec.lastPct != null && bestGain > 0 && (entry.pct - rec.lastPct) === bestGain) cands.push("growing");
     if ((rec.over80 || 0) >= 2) cands.push("fruit");
@@ -3747,7 +3754,8 @@ async function mpAwardRoundPoints(room){
   const ctx = {
     round: round,
     wordCount: entries[0].total || 0,
-    playersPresent: Object.keys(room.players || {})
+    playersPresent: Object.keys(room.players || {}),
+    translation: (room.passage && room.passage.ver) || ""   // v2.61.0: Tongue of fire's run (15 in Korean)
   };
   mpAwardInFlight = flightKey;
   try {
@@ -7694,6 +7702,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.60.0"></script>
+<script type="module" src="race3d.js?v=2.61.0"></script>
 </body>
 </html>

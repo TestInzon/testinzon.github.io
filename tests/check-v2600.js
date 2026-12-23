@@ -13,7 +13,7 @@ const fv = read("fast-victorious.html"), app = read("app-common.js");
 const a = fv.indexOf("//__SESSION_PURE_START__"), b = fv.indexOf("//__SESSION_PURE_END__");
 check("pure session section found", a > 0 && b > a);
 const ctx = {};
-vm.runInNewContext(fv.slice(a, b) + ";this.sdBestRun = sdBestRun; this.award = sessionAwardRound; this.TONGUE_RUN = TONGUE_RUN; this.TITLE_RANK = TITLE_RANK;", ctx);
+vm.runInNewContext(fv.slice(a, b) + ";this.sdBestRun = sdBestRun; this.award = sessionAwardRound; this.TONGUE_RUN = TONGUE_RUN; this.TONGUE_RUN_KO = TONGUE_RUN_KO; this.tongueRunFor = tongueRunFor; this.TITLE_RANK = TITLE_RANK;", ctx);
 check("TONGUE_RUN is 25 (the owner: \"First yup\" to 25 words)", ctx.TONGUE_RUN === 25);
 
 // ── the run ──
@@ -26,7 +26,7 @@ check("a missed word ends a run", ctx.sdBestRun(M("cxcc")) === 2);
 check("the longest run counts, not the last", ctx.sdBestRun(M("ccccccwcc")) === 6);
 
 // ── the award ──
-function round(entries){ return ctx.award(null, entries, { round: 1, playersPresent: entries.map(e => e.playerId), wordCount: 40 }).results; }
+function round(entries, ver){ return ctx.award(null, entries, { round: 1, playersPresent: entries.map(e => e.playerId), wordCount: 40, translation: ver === undefined ? "niv2011" : ver }).results; }
 const base = { pct: 90, correct: 36, wrong: 4, total: 40, durationMs: 60000 };
 {
   // Two finishers so the 25-run player isn't also "fastest" and is outranked only by haste.
@@ -53,8 +53,32 @@ check("bot submissions carry bestRun", /function botSubmit[\s\S]{0,900}bestRun: 
 check("the old speaking-room path is gone", !/pct >= 85[\s\S]{0,80}tongue/.test(fv));
 
 // ── how-to, English and Korean ──
-check("registry how-to", app.indexOf('id: "showdown_tongue",        emoji: "🔥", name: "Tongue of fire!",            program: "showdown", howto: "Recite 25 words in a row without a mistake in a Fast & Victorious game." }') !== -1);
-check("English and Korean how-to", app.indexOf('"ach.showdown_tongue.howto": { en: "Recite 25 words in a row without a mistake in a Fast & Victorious game.", ko: "빠른 승리 게임에서 실수 없이 25단어를 연속으로 맞히세요." }') !== -1);
+check("registry how-to", app.indexOf('id: "showdown_tongue",        emoji: "🔥", name: "Tongue of fire!",            program: "showdown", howto: "Recite words in a row without a mistake in a Fast & Victorious game: 25 in the NIV, 15 in Korean." }') !== -1);
+check("English and Korean how-to, both numbers in both", app.indexOf('"ach.showdown_tongue.howto": { en: "Recite words in a row without a mistake in a Fast & Victorious game: 25 in the NIV, 15 in Korean.", ko: "빠른 승리 게임에서 실수 없이 연속으로 맞히세요. 개역한글은 15단어, NIV는 25단어." }') !== -1);
+
+// ── v2.61.0: 15 in a row for Korean passages (the owner: "Maybe for korean can be 15 words in a row?") ──
+check("Korean needs 15", ctx.TONGUE_RUN_KO === 15 && ctx.tongueRunFor("korean") === 15);
+check("NIV 2011 and NIV 1984 need 25", ctx.tongueRunFor("niv2011") === 25 && ctx.tongueRunFor("niv1984") === 25);
+check("an unknown or missing translation keeps 25", ctx.tongueRunFor("") === 25 && ctx.tongueRunFor(undefined) === 25);
+{
+  const one = run => [Object.assign({}, base, { playerId: "k", pct: 80, bestRun: run })];
+  check("Korean round: 15 in a row earns it", round(one(15), "korean").k.titleKey === "tongue");
+  check("Korean round: 14 does not", round(one(14), "korean").k.titleKey !== "tongue");
+  check("NIV 1984 round: 15 does not", round(one(15), "niv1984").k.titleKey !== "tongue");
+  check("NIV 1984 round: 25 does", round(one(25), "niv1984").k.titleKey === "tongue");
+}
+check("the round passes its translation to the award", /translation: \(room\.passage && room\.passage\.ver\) \|\| ""/.test(fv));
+{
+  // The 0.619 ratio behind 15: Korean words over NIV 2011 words, whole book.
+  const w = {};
+  ["niv2011", "korean"].forEach(t => {
+    const sb = { window: { __TRANS_PARTS: {} } };
+    vm.runInNewContext(read("translations-" + t + ".js"), sb);
+    let n = 0; sb.window.__TRANS_PARTS[t].forEach(c => c.verses.forEach(v => { n += String(v[1]).split(/\s+/).filter(Boolean).length; }));
+    w[t] = n;
+  });
+  check("Korean is still about 0.62 of NIV 2011's words (15 ≈ 25 × ratio, rounded down)", Math.floor(25 * w.korean / w.niv2011) === 15);
+}
 check("no speaking-game how-to left", app.indexOf("speaking game") === -1 && app.indexOf("말하기 게임") === -1);
 
 console.log(pass + "/" + (pass + fail));

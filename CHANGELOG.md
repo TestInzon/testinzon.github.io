@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.61.0] — 2026-12-23 AEDT — 🔥 "Tongue of fire!": 15 in a row in Korean
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "Maybe for korean can be 15 words in a row?"; revert point 955d174). **Files:** fast-victorious.html, app-common.js, the 8 live pages (`?v=2.61.0`), tests/check-v2600.js (now 28 checks).
+- **Why 15:** a Korean passage has fewer, longer words. Across all 404 verses of Revelation, 개역한글 has 7,044 words and NIV 2011 has 11,375 (0.619), so 25 English words ≈ 15.5 Korean.
+- **How it works:** the run needed goes by the translation the round was played in: 15 for 개역한글, 25 for NIV 2011 and NIV 1984. The award reads it from the room's passage.
+- **How-to:** "Recite words in a row without a mistake in a Fast & Victorious game: 25 in the NIV, 15 in Korean." / "빠른 승리 게임에서 실수 없이 연속으로 맞히세요. 개역한글은 15단어, NIV는 25단어."
+- Check: Korean 15 earns and 14 doesn't; NIV 1984 needs 25; a missing translation keeps 25; and the word-count ratio is recomputed from the translation files, so the check fails if the texts change enough to move 15.
+
+---
+
 ## 🚀 [2.60.0] — 2026-12-23 AEDT — 🔥 "Tongue of fire!" earned by 25 words in a row
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "Give it a new way to be earned", then "First yup" to the unbroken run of 25 words; revert point 4d20758). **Files:** fast-victorious.html, app-common.js, the 8 live pages (`?v=2.60.0`), tests/check-v2600.js (NEW, 19 checks), tests/check-v2580.js (Tongue of fire no longer parked).
