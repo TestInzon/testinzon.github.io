@@ -67,6 +67,7 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
 <p class="note hide" id="noteRace">Cars 2 to 10 are Finn's car in other colours, only to test smoothness with a full race. The numbers in the corner show frames per second: 55 to 60 is smooth.</p>
 </main>
 
+<script>addEventListener("error",e=>{const h=document.getElementById("hud");if(h)h.textContent="Error: "+(e.message||e.target?.src||"load failed")},true);addEventListener("unhandledrejection",e=>{const h=document.getElementById("hud");if(h)h.textContent="Error: "+(e.reason?.message||e.reason)});</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
