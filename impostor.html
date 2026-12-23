@@ -12,6 +12,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="status.css">
 <link rel="stylesheet" href="icons.css">
 <link rel="stylesheet" href="logo-shine.css">
 <script src="icons.js"></script>
@@ -272,6 +273,7 @@
 <div id="impPlayerMenu" class="player-menu hidden" role="menu"></div>
 
 <script src="firebase-config.js"></script>
+<script src="status.js"></script>
 <script src="app-common.js"></script>
 <script src="impostor-bank.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -1545,8 +1547,10 @@ function impOpenInviteFriends(){
     const info = RRG.friendInfo[fuid] || {};
     // v2.21.1 parity: a friend who hides their status gets NO
     // online/offline suffix here and does not sort as online.
-    const hidden = !RRG.statusVisibleFor(info);
-    return { fuid: fuid, name: info.name || RRG.t("shell.player"), avatarId: info.avatarId, online: !hidden && !!(info.presence && info.presence.online === true), hidden: hidden, here: !!inRoom[fuid] };
+    // v2.75.0: the four statuses (RRG.statusOf); Appear offline
+    // reads as plain offline here like everywhere else.
+    const st = RRG.statusOf(info), hidden = false;
+    return { fuid: fuid, name: info.name || RRG.t("shell.player"), avatarId: info.avatarId, online: st !== "offline", st: st, hidden: hidden, here: !!inRoom[fuid] };
   }).sort(function(a, b){
     if (a.online !== b.online) return a.online ? -1 : 1;
     return a.name.localeCompare(b.name);
@@ -1556,7 +1560,7 @@ function impOpenInviteFriends(){
         return '<label class="invite-row"><input type="checkbox" data-imp-invite-friend="' + escapeHTML(r.fuid) + '"' + (r.here ? " disabled" : "") + '>' +
           avatarHTML({ avatarId: r.avatarId }) +
           '<span class="friend-main"><b>' + escapeHTML(r.name) + '</b> <span class="note">' +
-          (r.here ? RRG.t("sd.alreadyInRoom") : (r.hidden ? "" : (r.online ? RRG.t("sd.onlineDot") : RRG.t("sd.offlineDot")))) + "</span></span></label>";
+          (r.here ? RRG.t("sd.alreadyInRoom") : (r.hidden ? "" : ("· " + TPStatus.seenLabel(r.st, RRG.langPref())))) + "</span></span></label>";
       }).join("")
     : '<p class="note">' + escapeHTML(RRG.t("sd.noFriendsInvite")) + '</p>';
   $("impInviteFriendsNote").textContent = "";

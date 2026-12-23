@@ -222,7 +222,7 @@ const ver = app.slice(app.indexOf("function rrgVerifySessionPill"), app.indexOf(
 check("a missing or closed room clears the record and the pill", /room && room\.status !== "closed"/.test(ver) && /rrgSessionClear\(\); rrgRenderSessionPill\(\)/.test(ver));
 
 // ── 14. Settings' visibility switches wait for the account (v2.62.0) ──
-["setShowVerses", "setShowWords", "setShowAchievements", "setShowStatus"].forEach(id =>
+["setShowVerses", "setShowWords", "setShowAchievements"].forEach(id =>
   check("settings " + id + " starts disabled until the account is known", new RegExp('id="' + id + '" disabled').test(SRC["settings.html"])));
 check("renderPrivacy enables the switches only when ready", /function privacyReady\(\)[\s\S]{0,300}_authResolved/.test(SRC["settings.html"]) && /\.disabled = !ready/.test(SRC["settings.html"]));
 

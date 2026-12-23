@@ -255,6 +255,14 @@ function avatarPresenceHTML(record, online){
   // false = grey dot. Callers pick ONE carrier of status per
   // surface (the owner: no doubling up) — dot here, or text there.
   if (online === null) return '<span class="avatar-wrap">' + avatarHTML(record) + "</span>";
+  // v2.75.0: a STATUS string (RRG.statusOf) paints the four
+  // colours: available green, away orange, busy red, offline grey.
+  if (typeof online === "string"){
+    const st = (window.TPStatus && TPStatus.valid(online)) ? online : "offline";
+    const label = window.TPStatus ? TPStatus.seenLabel(st, langPref()) : st;
+    return '<span class="avatar-wrap">' + avatarHTML(record) +
+      '<span class="pdot' + (window.TPStatus ? TPStatus.dotClass(st) : "") + '" role="img" aria-label="' + escapeHTML(label) + '" title="' + escapeHTML(label) + '"></span></span>';
+  }
   return '<span class="avatar-wrap">' + avatarHTML(record) +
     '<span class="pdot' + (online ? " on" : "") + '"></span></span>';
 }
@@ -442,7 +450,7 @@ function profilePreviewHTML(identity, opts){
   // opts.online: true/false = the presence dot on/off-state;
   // null (v2.21.1) = no dot at all — the person hides their
   // status, so the card shows no presence information.
-  let html = '<div class="preview-card">' + avatarPresenceHTML(identity, opts.online === null ? null : opts.online !== false) +
+  let html = '<div class="preview-card">' + avatarPresenceHTML(identity, opts.online === null ? null : (typeof opts.online === "string" ? opts.online : opts.online !== false)) +
     '<div class="preview-main"><b>' + escapeHTML(identity.name || rrgT("common.yourName")) + "</b>" +
     // v2.33.0 (the owner, 22 Dec 2026): a caller-supplied badge line —
     // the game pages pass it for a BOT's profile only ("🟢 Easy
@@ -972,6 +980,11 @@ function rrgPresenceConnId(){
 }
 function rrgPresenceRegister(){
   if (!RRG.user || !RRG._db || RRG._presenceOff) return;
+  // v2.75.0: no connection entry until this page KNOWS the chosen
+  // status (cached on this device or read from the account), and
+  // none at all while it is Appear offline — so the record never
+  // shows this player online, even for a moment.
+  if (!window.TPStatus || !TPStatus.chosen() || TPStatus.chosen() === "offline") return;
   try {
     const base = RRG._db.ref("presence/" + RRG.user.uid);
     RRG._presenceRef = base;
@@ -988,11 +1001,16 @@ function rrgPresenceRegister(){
     base.onDisconnect().update({ lastSeen: firebase.database.ServerValue.TIMESTAMP });
     connRef.set(firebase.database.ServerValue.TIMESTAMP);
     base.update({ online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP, pv: 2 });
+    TPStatus.onRegistered(RRG._db, RRG.user.uid, rrgPresenceConnId());
   } catch(e){}
 }
 function rrgSetPresence(){
   if (!RRG.user || !RRG._db) return;
   RRG._presenceOff = false;
+  // v2.75.0: the conn is written only once the ACCOUNT's choice
+  // has been read (rrgOnlineStatusAdopt) — not from this device's
+  // cache, which may be older than a choice made on another
+  // device — so Appear offline never flashes green on a new load.
   rrgPresenceRegister();
   // PR3: registered once per page — presence follows the
   // connection. A blip fires this conn's onDisconnect (the
@@ -1020,6 +1038,7 @@ function rrgSetPresence(){
 async function rrgPresenceLeave(){
   RRG._presenceOff = true;
   const base = RRG._presenceRef;
+  if (window.TPStatus){ try { await TPStatus.onUnregistered(rrgBrowserInstanceId()); } catch(e){} TPStatus.setChosen(null); }
   if (!base) return;
   try { if (RRG._presenceConnRef) await RRG._presenceConnRef.remove(); } catch(e){}
   try { await base.update({ lastSeen: firebase.database.ServerValue.TIMESTAMP }); } catch(e){}
@@ -1066,10 +1085,98 @@ function rrgNormalizePresence(raw){
   if (!raw || typeof raw !== "object") return { online: false, lastSeen: null };
   return {
     online: rrgPresenceOnline(raw),
-    lastSeen: typeof raw.lastSeen === "number" ? raw.lastSeen : null
+    lastSeen: typeof raw.lastSeen === "number" ? raw.lastSeen : null,
+    // v2.75.0: the record itself rides along for RRG.statusOf
+    // (status, idle and parked notes); display code never reads it.
+    raw: raw
   };
 }
 RRG.normalizePresence = rrgNormalizePresence;
+// ── Online status (v2.75.0 — the owner, 23 Dec 2026) ──
+// The chosen status and its reader rule live in status.js
+// (TPStatus, shared with Origin). This block applies a choice to
+// THIS page's presence. Appear offline takes this page's
+// connection entry away (and its idle/parked notes) and writes no
+// new one until another status is chosen; the legacy online flag
+// flips off only when no conns remain, as on sign-out.
+async function rrgPresenceQuiet(){
+  RRG._presenceOff = true;
+  const base = RRG._presenceRef || (RRG.user && RRG._db ? RRG._db.ref("presence/" + RRG.user.uid) : null);
+  if (!base) return;
+  try { base.onDisconnect().cancel(); } catch(e){}
+  try { if (RRG._presenceConnRef) await RRG._presenceConnRef.remove(); } catch(e){}
+  if (window.TPStatus){ try { await TPStatus.onUnregistered(null); } catch(e){} }
+  try {
+    await base.transaction(function(cur){
+      if (!cur || typeof cur !== "object") return cur;
+      if (cur.conns && typeof cur.conns === "object"){
+        delete cur.conns[rrgPresenceConnId()];
+        if (!Object.keys(cur.conns).length) delete cur.conns;
+      }
+      if (!cur.conns) cur.online = false;
+      cur.lastSeen = RRG.serverNow() || Date.now();
+      return cur;
+    });
+  } catch(e){}
+}
+function rrgOnlineStatusApply(st){
+  if (!window.TPStatus || !RRG.user || !RRG._db) return;
+  const prev = TPStatus.chosen();
+  TPStatus.setChosen(st);
+  TPStatus.cacheSet(RRG.user.uid, st);
+  if (st === "offline"){
+    if (prev !== "offline" || !RRG._presenceOff) rrgPresenceQuiet();
+  } else {
+    RRG._presenceOff = false;
+    if (prev === "offline" || prev === null) rrgPresenceRegister();
+  }
+  TPStatus.syncPickers(st);
+  rrgPaintChipDot();
+}
+// The two account prefs arrive separately; the choice is decided
+// once both have been seen (TPStatus.effective — the more private
+// one wins), and the public presence mirror follows it.
+const rrgStatusSeen = { uid: null, online: undefined, show: undefined };
+function rrgOnlineStatusAdopt(which, value){
+  if (!RRG.user) return;
+  if (rrgStatusSeen.uid !== RRG.user.uid){ rrgStatusSeen.uid = RRG.user.uid; rrgStatusSeen.online = undefined; rrgStatusSeen.show = undefined; }
+  rrgStatusSeen[which] = value === undefined ? null : value;
+  if (rrgStatusSeen.online === undefined || rrgStatusSeen.show === undefined) return;
+  const st = TPStatus.effective(rrgStatusSeen.online, rrgStatusSeen.show);
+  rrgOnlineStatusApply(st);
+  TPStatus.publish(RRG._db, RRG.user.uid, st);
+  rrgEmit();
+}
+RRG.onlineStatus = function(){ return window.TPStatus ? TPStatus.chosen() : null; };
+RRG.setOnlineStatus = function(st){
+  if (!window.TPStatus || !TPStatus.valid(st) || !RRG.user || !RRG._db) return false;
+  lsSet(STATUS_VIS_KEY, st === "offline" ? "off" : "on");
+  TPStatus.save(RRG._db, RRG.user.uid, st);
+  rrgStatusSeen.uid = RRG.user.uid; rrgStatusSeen.online = st; rrgStatusSeen.show = st !== "offline";
+  rrgOnlineStatusApply(st);
+  rrgEmit();
+  return true;
+};
+// What a friend (or request counterpart) shows as: one of the four
+// statuses, through the one reader rule. Every surface that shows
+// someone's status asks this — never the raw record.
+RRG.statusOf = function(info){
+  if (!info || !window.TPStatus) return "offline";
+  const p = info.presence;
+  const raw = p && p.raw;
+  if (!raw) return (p && p.online === true && statusVisibleFor(info)) ? "available" : "offline";
+  return TPStatus.read(raw, RRG.serverNow(), info.showStatus, rrgPresenceOnline(raw));
+};
+// A friend's status can change with no new data (a parked tab
+// crossing the 10-minute mark, or ageing out): re-read every 30s
+// and redraw only when someone's status actually changed.
+let rrgStatusSig = "";
+setInterval(function(){
+  if (!RRG.user || !window.TPStatus) return;
+  const sig = RRG.langPref() + "#" + Object.keys(RRG.friendInfo || {}).sort().map(function(k){ return k + ":" + RRG.statusOf(RRG.friendInfo[k]); }).join(",");
+  if (rrgStatusSig && sig !== rrgStatusSig){ rrgStatusSig = sig; rrgEmit(); }
+  else rrgStatusSig = sig;
+}, 30000);
 function rrgListen(ref, callback){
   const wrapped = function(snapshot){ callback(snapshot); };
   RRG._listeners.push({ ref: ref, callback: wrapped });
@@ -1317,6 +1424,11 @@ function rrgAttachUserListeners(){
   // node, same pattern (see rrgStatusAdoptAccount).
   rrgListen(db.ref("users/" + uid + "/prefs/showStatus"), function(snapshot){
     rrgStatusAdoptAccount(snapshot.val());
+    rrgOnlineStatusAdopt("show", snapshot.val());
+  });
+  // v2.75.0: the chosen online status (status.js).
+  rrgListen(db.ref("users/" + uid + "/prefs/onlineStatus"), function(snapshot){
+    rrgOnlineStatusAdopt("online", snapshot.val());
   });
   // Device notifications preference (v2.20.0): same prefs node,
   // same pattern — the account's stored value wins on sign-in
@@ -2292,6 +2404,10 @@ function rrgNotifyViewingInvites(){
 // player not already looking at the very thing that arrived.
 function rrgNotifyDecide(evt){
   if (!RRG.user) return false;
+  // v2.75.0 (the owner, 23 Dec 2026): Busy keeps device pop-ups quiet.
+  // Invites and requests still show on Home, in the badges, in the
+  // invite banner and as a toast (rrgNotifyFire's Busy path).
+  if (window.TPStatus && TPStatus.chosen() === "busy") return false;
   if (!notifyPref()) return false;
   if (notifyPermission() !== "granted") return false;
   if (!rrgNotifyIsLeader()) return false;
@@ -2300,6 +2416,13 @@ function rrgNotifyDecide(evt){
 }
 RRG.notifyDecide = rrgNotifyDecide;
 function rrgNotifyFire(evt){
+  // v2.75.0: Busy — the pop-up stays quiet; a friend request shows
+  // as the usual in-page toast instead (game invites already get
+  // the invite banner). No sound either way.
+  if (RRG.user && window.TPStatus && TPStatus.chosen() === "busy"){
+    if (evt && evt.kind === "fr" && !evt.viewing && !document.hidden) RRG.toast(evt.title + " · " + evt.body);
+    return false;
+  }
   if (!rrgNotifyDecide(evt)) return false;
   try {
     const n = new window.Notification(evt.title, { body: evt.body, tag: evt.tag, icon: "assets/logo-icon.png" });
@@ -3445,8 +3568,7 @@ const RRG_STRINGS = {
   "msg.startConvo":    { en: "Start a conversation", ko: "대화 시작하기" },
   "msg.emptyList":     { en: "No conversations yet — pick a friend under “New message” to say hello.", ko: "아직 대화가 없어요 — “새 메시지”에서 친구를 골라 인사해 보세요." },
   "msg.threadSub":     { en: "A friend on the 13 Pages Project", ko: "13페이지 프로젝트의 친구" },
-  "status.online":     { en: "Online", ko: "온라인" },
-  "status.offline":    { en: "Offline", ko: "오프라인" },
+  "status.section":    { en: "Status", ko: "상태" },
   "msg.readonly":      { en: "You and {name} aren't friends anymore, so this conversation is read-only — your history stays here. Re-add them from the Friends list on the Home page to keep chatting.", ko: "{name}님과 더 이상 친구가 아니라 이 대화는 읽기 전용이에요 — 기록은 그대로 남아요. 계속 대화하려면 홈의 친구 목록에서 다시 추가하세요." },
   "msg.emptyThread":   { en: "No messages yet — say hello!", ko: "아직 메시지가 없어요 — 인사해 보세요!" },
   /* ── settings page (settings.html) ── */
@@ -3493,9 +3615,7 @@ const RRG_STRINGS = {
   "set.achShown":      { en: "Saved — friends can see your achievements.", ko: "저장했어요 — 친구가 내 업적을 볼 수 있어요." },
   "set.achHidden":     { en: "Saved — your achievements are hidden from friends. You always see your own.", ko: "저장했어요 — 업적이 친구에게 숨겨져요. 내 업적은 항상 내가 볼 수 있어요." },
   "set.statusT":       { en: "Online status", ko: "온라인 상태" },
-  "set.statusSub":     { en: "Friends can see when you're online.", ko: "친구가 내가 온라인인지 볼 수 있어요." },
-  "set.statusShown":   { en: "Saved — friends can see when you're online.", ko: "저장했어요 — 친구가 내가 온라인인지 볼 수 있어요." },
-  "set.statusHidden":  { en: "Saved — your online status is hidden. Friends can't see whether you're online or offline.", ko: "저장했어요 — 온라인 상태가 숨겨져요. 친구는 내가 온라인인지 오프라인인지 볼 수 없어요." },
+  "set.statusSub":     { en: "Choose how friends see you.", ko: "친구에게 어떻게 보일지 골라요." },
   "set.messagesH":     { en: "Messages", ko: "메시지" },
   "set.msgNote":       { en: "The little red count that sits on the Messages item in the sidebar (and in 13 Pages Origin's menu) when friends have written to you. Turning it off only hides the count — your unread messages are still counted underneath, and the true total comes back the moment you turn it on again. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.", ko: "친구가 메시지를 보내면 사이드바의 메시지 항목(그리고 13페이지 Origin의 메뉴)에 붙는 작은 빨간 숫자예요. 꺼도 숫자가 숨겨질 뿐 안 읽은 메시지는 계속 세어지고, 다시 켜면 실제 합계가 바로 돌아와요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
   "set.msgBadgeT":     { en: "Messages badge", ko: "메시지 배지" },
@@ -3724,8 +3844,6 @@ const RRG_STRINGS = {
   "sd.welcomeBack":    { en: "Welcome back — you're in room {code} again.", ko: "다시 오신 것을 환영해요 — {code} 방에 다시 들어왔어요." },
   "sd.invitesNeedAccount": { en: "Invites need a signed-in account — guests can share the room code instead.", ko: "초대는 로그인한 계정이 필요해요 — 게스트는 방 코드를 공유하세요." },
   "sd.alreadyInRoom":  { en: "· already in this room", ko: "· 이미 이 방에 있어요" },
-  "sd.onlineDot":      { en: "· online", ko: "· 온라인" },
-  "sd.offlineDot":     { en: "· offline", ko: "· 오프라인" },
   "sd.noFriendsInvite": { en: "No friends yet — add friends from the homepage first, then invite them here.", ko: "아직 친구가 없어요 — 홈페이지에서 친구를 먼저 추가한 뒤 여기서 초대하세요." },
   // v2.34.0: the zero-friends line of the embedded lobby
   // picker — one quiet link to the Friends page (the old
@@ -4900,6 +5018,7 @@ RRG.init = function(){
       RRG.user = null; RRG.profile = null; RRG.stats = null;
       RRG.friends = {}; RRG.friendInfo = {}; RRG.invites = {}; RRG._presenceRef = null;
       RRG._presenceConnRef = null;
+      if (window.TPStatus) TPStatus.setChosen(null);
       RRG.friendRequests = { in: {}, out: {} }; RRG.friendReqInfo = {};
       RRG.ready = true;
       rrgEmit();
@@ -6079,7 +6198,7 @@ function renderShell(){
       '</span>' +
       '<span class="tb-session-slot" id="tbSessionSlot"></span>' +
       (hasId
-        ? '<button type="button" class="tb-chip" id="profileChipBtn" aria-haspopup="dialog" aria-expanded="false">' + avatarHTML({ avatarId: chipAv }) + "<span>" + escapeHTML(chipName) + "</span></button>"
+        ? '<button type="button" class="tb-chip" id="profileChipBtn" aria-haspopup="dialog" aria-expanded="false">' + rrgChipAvatarHTML(chipAv) + "<span>" + escapeHTML(chipName) + "</span></button>"
         : (page === "signin" ? "" : '<a class="tb-signin" href="index.html">' + rrgT("shell.signin") + '</a>'));
     const toggle = $("sbToggleBtn");
     if (toggle) toggle.addEventListener("click", rrgToggleSidebar);
@@ -6535,6 +6654,12 @@ function renderProfilePanel(){
     // Account section's All settings row is retired — same
     // destination, and this is the button the owner asked for).
     '<a class="pp-action" href="settings.html">' + rrgLabel("panel.settings") + '</a>';
+  // v2.75.0: the online status picker (status.js), signed-in only —
+  // a guest has no friends to be seen by.
+  if (!idn.guest && RRG.user && window.TPStatus){
+    html += '<div class="pp-section"><div class="pp-section-title">' + rrgT("status.section") + '</div>' +
+      TPStatus.pickerHTML(rrgMyStatusNow(), { compact: true, lang: langPref() }) + "</div>";
+  }
   html += '<div class="pp-section"><div class="pp-section-title">' + rrgLabel("theme.section") + '</div>' +
     '<div class="pp-theme">' + themeSegHTML() + "</div></div>";
   html += '<div class="pp-section"><div class="pp-section-title">' + rrgLabel("lang.section") + '</div>' +
@@ -6577,6 +6702,61 @@ function renderProfilePanel(){
   themeSyncControls();
   langSyncControls();
 }
+// v2.75.0: the player's own status for display — the account's
+// choice once read, this device's cached copy until then; the
+// chip shows Away while this page is idle on Available.
+function rrgMyStatusNow(){
+  if (!window.TPStatus || !RRG.user) return null;
+  return TPStatus.chosen() || TPStatus.cacheGet(RRG.user.uid) || "available";
+}
+function rrgMyStatusShown(){
+  const st = rrgMyStatusNow();
+  if (!st) return null;
+  return (st === "available" && TPStatus.idle()) ? "away" : st;
+}
+function rrgChipAvatarHTML(avatarId){
+  const st = rrgMyStatusShown();
+  return st ? avatarPresenceHTML({ avatarId: avatarId }, st) : avatarHTML({ avatarId: avatarId });
+}
+function rrgPaintChipDot(){
+  const st = rrgMyStatusShown();
+  const dot = document.querySelector("#profileChipBtn .pdot");
+  if (!dot || !st) return;
+  const label = TPStatus.seenLabel(st, langPref());
+  dot.className = "pdot" + TPStatus.dotClass(st);
+  dot.setAttribute("aria-label", label); dot.setAttribute("title", label);
+}
+if (window.TPStatus) TPStatus.onChange(rrgPaintChipDot);
+// One delegated handler for every picker on the page (the panel's
+// and Settings'): a tap saves the choice to the account.
+document.addEventListener("click", function(ev){
+  const b = ev.target && ev.target.closest ? ev.target.closest(".status-pick [data-status-pick]") : null;
+  if (!b) return;
+  const st = b.getAttribute("data-status-pick");
+  if (RRG.setOnlineStatus(st) && typeof window.__rrgStatusSaved === "function") window.__rrgStatusSaved(st);
+});
+// v2.75.0: the shared picker for any page that wants one (the
+// Account page mounts it: window.TPStatusPicker.mount(el)). It
+// redraws on account changes only when the choice or the
+// language changed, and is disabled until someone is signed in.
+window.TPStatusPicker = {
+  mount: function(el){
+    if (!el || !window.TPStatus) return;
+    let sig = "";
+    const draw = function(){
+      const signedIn = !!RRG.user;
+      const cur = rrgMyStatusNow() || "available";
+      const next = (signedIn ? 1 : 0) + "|" + cur + "|" + langPref();
+      if (next === sig) return;
+      sig = next;
+      el.innerHTML = TPStatus.pickerHTML(cur, { lang: langPref() });
+      el.querySelectorAll("[data-status-pick]").forEach(function(b){ b.disabled = !signedIn; });
+    };
+    draw();
+    RRG.onChange(draw);
+    TPStatus.onChange(draw);
+  }
+};
 function rrgOpenProfilePanel(){
   const panel = rrgEnsureProfilePanel();
   renderProfilePanel();
@@ -6965,7 +7145,7 @@ function rrgFpHTML(fuid){
   // Unhydrated (an ex-friend): the caller's fallback carries
   // the surface's own tri-state (Messages' dmPresence).
   const online = hydrated
-    ? (!RRG.statusVisibleFor(info) ? null : !!(info.presence && info.presence.online === true))
+    ? (RRG.statusOf(info))
     : (fb && "online" in fb ? fb.online : false);
   // The friend-facing render (v2.2.0): only the two personal-
   // tracker numbers can appear here, each only if that friend

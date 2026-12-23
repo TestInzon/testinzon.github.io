@@ -11,9 +11,10 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.74.1">
-<link rel="stylesheet" href="icons.css?v=2.74.1">
-<script src="icons.js?v=2.74.1"></script>
+<link rel="stylesheet" href="app.css?v=2.75.0">
+<link rel="stylesheet" href="status.css?v=2.75.0">
+<link rel="stylesheet" href="icons.css?v=2.75.0">
+<script src="icons.js?v=2.75.0"></script>
 <script>
 // v2.73.1: old links to Settings' Account panel (settings.html#account,
 // from bookmarks or a cached page) go to the Account page's accounts
@@ -73,13 +74,13 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.74.1">
-<script src="nav-groups.js?v=2.74.1" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.75.0">
+<script src="nav-groups.js?v=2.75.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.74.1">
-<script src="sfx.js?v=2.74.1"></script>
-<script src="conn.js?v=2.74.1"></script>
-<script src="liquid-glass.js?v=2.74.1" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.75.0">
+<script src="sfx.js?v=2.75.0"></script>
+<script src="conn.js?v=2.75.0"></script>
+<script src="liquid-glass.js?v=2.75.0" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -152,10 +153,12 @@
     <div class="setting-text"><b data-i18n="set.achT">Achievements</b><span data-i18n="set.achSub">Friends can see your achievements on your profile.</span></div>
     <label class="switch-row"><input type="checkbox" id="setShowAchievements" disabled></label>
   </div>
-  <div class="setting-row">
-    <div class="setting-text"><b data-i18n="set.statusT">Online status</b><span data-i18n="set.statusSub">Friends can see when you're online.</span></div>
-    <label class="switch-row"><input type="checkbox" id="setShowStatus" disabled></label>
+  <!-- v2.75.0: the online status picker (status.js) replaces the
+       v2.21.1 show/hide switch; Appear offline is the old "off". -->
+  <div class="setting-row status-row">
+    <div class="setting-text"><b data-i18n="set.statusT">Online status</b><span data-i18n="set.statusSub">Choose how friends see you.</span></div>
   </div>
+  <div id="setStatusPick"></div>
   <p class="note" id="privacyStatus"></p>
 </div>
 
@@ -194,11 +197,12 @@
   </div>
 </div>
 
-<script src="firebase-config.js?v=2.74.1"></script>
+<script src="firebase-config.js?v=2.75.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="app-common.js?v=2.74.1"></script>
+<script src="status.js?v=2.75.0"></script>
+<script src="app-common.js?v=2.75.0"></script>
 <script>
 "use strict";
 // ── Settings ──
@@ -288,7 +292,7 @@ function privacyReady(){
 }
 function renderPrivacy(){
   const ready = privacyReady();
-  ["setShowVerses", "setShowWords", "setShowAchievements", "setShowStatus"].forEach(function(id){ if ($(id)) $(id).disabled = !ready; });
+  ["setShowVerses", "setShowWords", "setShowAchievements"].forEach(function(id){ if ($(id)) $(id).disabled = !ready; });
   if (!ready) return;
   const idn = RRG.identity();
   if (document.activeElement !== $("setShowVerses")) $("setShowVerses").checked = trackerVisibleFor(idn, "verses");
@@ -369,16 +373,28 @@ $("setShowAchievements").addEventListener("change", function(){
 // (prefs/showStatus) plus the public profile mirror, both
 // written by RRG.setStatusVisible (the showAchievements
 // pattern). Display-only: presence itself is still written.
+// v2.75.0: the picker (TPStatus.pickerHTML, the same component
+// as the top-bar panel's). Taps are handled by app-common's one
+// delegated handler, which saves to the account; the note says
+// what friends now see.
+let statusPickSig = "";
 function renderStatusSetting(){
-  if (document.activeElement !== $("setShowStatus")) $("setShowStatus").checked = RRG.statusPref();
+  const box = $("setStatusPick");
+  if (!box || !window.TPStatus) return;
+  const signedIn = !!RRG.user;
+  const cur = RRG.onlineStatus() || (signedIn ? (TPStatus.cacheGet(RRG.user.uid) || "available") : "available");
+  const sig = (signedIn ? 1 : 0) + "|" + cur + "|" + RRG.langPref();
+  if (sig === statusPickSig) return;
+  statusPickSig = sig;
+  box.innerHTML = TPStatus.pickerHTML(cur, { lang: RRG.langPref() });
+  box.querySelectorAll("[data-status-pick]").forEach(function(b){ b.disabled = !signedIn; });
 }
-$("setShowStatus").addEventListener("change", function(){
-  const on = $("setShowStatus").checked;
-  RRG.setStatusVisible(on);
-  $("privacyStatus").textContent = on
-    ? RRG.t("set.statusShown")
-    : RRG.t("set.statusHidden");
-});
+window.__rrgStatusSaved = function(st){
+  if (!$("privacyStatus")) return;
+  $("privacyStatus").textContent = st === "offline"
+    ? TPStatus.t("status.savedOffline", RRG.langPref())
+    : TPStatus.t("status.saved", RRG.langPref(), { status: TPStatus.t("status." + st, RRG.langPref()) });
+};
 function renderMsgBadgeSetting(){
   if (document.activeElement !== $("setShowMsgBadge")) $("setShowMsgBadge").checked = RRG.msgBadgePref();
 }

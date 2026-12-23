@@ -20,6 +20,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="status.css">
 <link rel="stylesheet" href="icons.css">
 <script src="icons.js"></script>
 <script>
@@ -135,6 +136,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="status.js"></script>
 <script src="app-common.js"></script>
 <script>
 "use strict";
@@ -166,8 +168,8 @@ const dmPage = {
 function dmPresence(uid){
   if (!RRG.friends[uid]) return null;
   const info = RRG.friendInfo[uid] || {};
-  if (!RRG.statusVisibleFor(info)) return null;
-  return !!(info.presence && info.presence.online);
+  // v2.75.0: one of the four statuses (RRG.statusOf).
+  return RRG.statusOf(info);
 }
 function dmRecord(uid){
   const info = RRG.friendInfo[uid] || {};
@@ -429,7 +431,7 @@ function renderThreadHead(){
   // presence listener emits). No status to show (hidden, or no
   // longer a friend) falls back to the pre-v2.21.1 filler line.
   const st = dmPresence(uid);
-  $("dmThreadSub").textContent = st === null ? RRG.t("msg.threadSub") : RRG.t(st ? "status.online" : "status.offline");
+  $("dmThreadSub").textContent = st === null ? RRG.t("msg.threadSub") : TPStatus.seenLabel(st, RRG.langPref());
   const isFriend = RRG.dmIsFriend(uid);
   $("dmComposer").classList.toggle("hidden", !isFriend);
   $("dmNote").classList.toggle("hidden", !isFriend || !$("dmNote").textContent);

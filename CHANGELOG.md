@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.75.0] — 2026-12-24 AEDT — 🟢 Choose your online status
+
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 23 Dec 2026 ("allow users to change their Online status… Away in orange, Grey as if Offline, Red as if Busy… even if they are Green as in Available, and they selected Offline, they will actually never show up as Online or Orange or Red"; then "when Busy, when popups are quiet they are still visible in home page and as a toast as usual"). **Files:** status.js (NEW, shared by the hub and Origin), status.css (NEW), app-common.js, conn.js, origin.html, settings.html, account.html, friends.html, messages.html, fast-victorious.html, stamp.html, impostor.html, the live pages (`?v=2.75.0`), tests/check-v2750.js (NEW), tests/check-v2-scripts.js and tests/check-v2-consistency.js (the old switch is gone).
+
+- **Four choices:** Available (green), Away (orange), Busy (red), Appear offline (grey). One picker component (TPStatus.pickerHTML): in the top-bar profile panel (hub and Origin), in Settings (it replaces the old Online status switch; Appear offline is the old "off") and on the Account page (TPStatusPicker.mount). The top-bar picture wears the player's own dot.
+- **Follows the account:** saved at users/<uid>/prefs/onlineStatus (every device), mirrored to presence/<uid>/status for friends, and to prefs/showStatus + profile/showStatus (false for Appear offline) so older clients hide the player too. No database rules change: presence is already public-read, owner-write.
+- **Appear offline never leaks:** a page writes no connection entry until it has read the account's choice, and none at all while it is Appear offline (hub and Origin). Every reader goes through one rule (TPStatus.read via RRG.statusOf), where Appear offline or the old switch off is grey before any colour is considered.
+- **Automatic away:** Available shows Away after 10 minutes without activity and green again on return; Away and Busy picked by hand never change by themselves. Because an idle or hidden tab lets its connection go (conn.js, the free plan's connection limit), the tab leaves a short "parked" note first, so friends see orange, not grey; conn.js now waits for that note before letting go. A parked note older than an hour counts as gone (a tab closed while parked cannot write).
+- **Busy:** friends see red. Device pop-ups stay quiet; invites still show on Home, in the badges and in the invite banner as usual, and a friend request shows as the usual toast instead of a pop-up.
+- **Everywhere a status shows:** friends list (Online group = anyone not grey), request rows, profile cards, Messages subtitle, the game invite lists ("· Away", "· Busy"…). English and Korean; light and dark.
+- **Check:** tests/check-v2750.js — the reader rule in every combination (Appear offline/hidden is grey in all of them), parked and idle timing, the conn gate on hub and Origin, Busy suppression, the pickers, the strings' Korean, both files on every page.
+
+---
+
 ## 🚀 [2.74.1] — 2026-12-23 AEDT — 👤 Account page: no blank wait, a clear delete section
 
 **Status: 🚀 DEPLOYED to Test** (follow-up to v2.73.1, found walking it on a phone). **Files:** account.html, app.css, icons.js, the live pages (`?v=2.74.1`), tests/check-v2731.js.

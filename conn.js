@@ -53,11 +53,30 @@
     if (hiddenSince === null && now() - lastInput >= IDLE_MS) return false;
     return true;
   }
+  /* v2.75.0: before an idle or hidden tab lets its connection go,
+     status.js leaves a "parked" note so friends see the player as
+     Away rather than Offline. The note must reach the server first
+     (a write made after goOffline waits for the next connect), so the
+     release waits for it, at most RELEASE_WAIT_MS. A return in the
+     meantime cancels the release (releaseGen). */
+  var RELEASE_WAIT_MS = 2500, releaseGen = 0;
   function setOnline(on){
     if (on === online) return;
     online = on;
-    dbs.forEach(function(d){ try { on ? d.db.goOnline() : d.db.goOffline(); } catch(e){} });
-    if (on){ wantedSince = now(); } else { clearRetry(); hideBusy(); }
+    var gen = ++releaseGen;
+    if (on){
+      dbs.forEach(function(d){ try { d.db.goOnline(); } catch(e){} });
+      wantedSince = now();
+      return;
+    }
+    clearRetry(); hideBusy();
+    var go = function(){ if (gen !== releaseGen || online) return; dbs.forEach(function(d){ try { d.db.goOffline(); } catch(e){} }); };
+    var p = null;
+    try { if (connected && window.TPStatus && TPStatus.beforeRelease) p = TPStatus.beforeRelease(); } catch(e){ p = null; }
+    if (!p || typeof p.then !== "function"){ go(); return; }
+    var done = false, once = function(){ if (done) return; done = true; go(); };
+    p.then(once, once);
+    setTimeout(once, RELEASE_WAIT_MS);
   }
   function clearRetry(){ if (retryTimer){ clearTimeout(retryTimer); retryTimer = null; } }
   function scheduleRetry(){
@@ -148,6 +167,7 @@
       setTimeout(tick, 0);
     },
     need: function(ms){ needUntil = Math.max(needUntil, now() + (ms || 60000)); tick(); },
+    lastInput: function(){ return lastInput; },
     state: function(){ return { online: online, connected: connected, holding: holding(), wanted: wanted(), busy: busyShown }; },
     _tick: tick
   };

@@ -11,10 +11,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.74.1">
-<link rel="stylesheet" href="icons.css?v=2.74.1">
-<script src="icons.js?v=2.74.1"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.74.1">
+<link rel="stylesheet" href="app.css?v=2.75.0">
+<link rel="stylesheet" href="status.css?v=2.75.0">
+<link rel="stylesheet" href="icons.css?v=2.75.0">
+<script src="icons.js?v=2.75.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.75.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -68,16 +69,16 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.74.1">
-<link rel="stylesheet" href="nav-groups.css?v=2.74.1">
-<script src="nav-groups.js?v=2.74.1" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.75.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.75.0">
+<script src="nav-groups.js?v=2.75.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.74.1">
-<script src="sfx.js?v=2.74.1"></script>
-<script src="conn.js?v=2.74.1"></script>
-<script src="liquid-glass.js?v=2.74.1" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.74.1">
-<script src="lobby.js?v=2.74.1"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.75.0">
+<script src="sfx.js?v=2.75.0"></script>
+<script src="conn.js?v=2.75.0"></script>
+<script src="liquid-glass.js?v=2.75.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.75.0">
+<script src="lobby.js?v=2.75.0"></script>
 </head>
 <body class="game-page stamp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -751,12 +752,13 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.74.1"></script>
-<script src="translations-niv1984.js?v=2.74.1"></script>
-<script src="translations-korean.js?v=2.74.1"></script>
-<script src="firebase-config.js?v=2.74.1"></script>
-<script src="app-common.js?v=2.74.1"></script>
-<script src="race-bar.js?v=2.74.1"></script>
+<script src="translations-niv2011.js?v=2.75.0"></script>
+<script src="translations-niv1984.js?v=2.75.0"></script>
+<script src="translations-korean.js?v=2.75.0"></script>
+<script src="firebase-config.js?v=2.75.0"></script>
+<script src="status.js?v=2.75.0"></script>
+<script src="app-common.js?v=2.75.0"></script>
+<script src="race-bar.js?v=2.75.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -4486,8 +4488,10 @@ function renderLobbyInvites(){
     // online/offline suffix here and does not sort as online —
     // this list may not show their status either. "Already in
     // the room" is room state, not status, and still shows.
-    const hidden = !RRG.statusVisibleFor(info);
-    return { fuid: fuid, name: info.name || RRG.t("shell.player"), avatarId: info.avatarId, online: !hidden && !!(info.presence && info.presence.online === true), hidden: hidden, here: !!inRoom[fuid] };
+    // v2.75.0: the four statuses (RRG.statusOf); Appear offline
+    // reads as plain offline here like everywhere else.
+    const st = RRG.statusOf(info), hidden = false;
+    return { fuid: fuid, name: info.name || RRG.t("shell.player"), avatarId: info.avatarId, online: st !== "offline", st: st, hidden: hidden, here: !!inRoom[fuid] };
   }).sort(function(a, b){
     if (a.online !== b.online) return a.online ? -1 : 1;
     return a.name.localeCompare(b.name);
@@ -4496,7 +4500,7 @@ function renderLobbyInvites(){
   // v2.61.1: the language is part of the signature, so a live
   // switch redraws "· online / · offline" in the new language.
   const sig = RRG.langPref() + "#" + rows.map(function(r){
-    return r.fuid + "|" + r.name + "|" + (r.avatarId || "") + "|" + (r.online ? 1 : 0) + (r.hidden ? 1 : 0) + (r.here ? 1 : 0);
+    return r.fuid + "|" + r.name + "|" + (r.avatarId || "") + "|" + (r.st || "") + (r.hidden ? 1 : 0) + (r.here ? 1 : 0);
   }).join(";");
   if (sig !== inviteListSig){
     inviteListSig = sig;
@@ -4504,7 +4508,7 @@ function renderLobbyInvites(){
       return '<label class="invite-row"><input type="checkbox" data-invite-friend="' + escapeHTML(r.fuid) + '"' + (r.here ? " disabled" : "") + (ticked[r.fuid] && !r.here ? " checked" : "") + '>' +
         avatarHTML({ avatarId: r.avatarId }) +
         '<span class="friend-main"><b>' + escapeHTML(r.name) + '</b> <span class="note">' +
-        (r.here ? RRG.t("sd.alreadyInRoom") : (r.hidden ? "" : (r.online ? RRG.t("sd.onlineDot") : RRG.t("sd.offlineDot")))) + "</span></span></label>";
+        (r.here ? RRG.t("sd.alreadyInRoom") : (r.hidden ? "" : ("· " + TPStatus.seenLabel(r.st, RRG.langPref())))) + "</span></span></label>";
     }).join("");
   }
   inviteSyncSend();

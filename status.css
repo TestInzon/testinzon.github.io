@@ -1,0 +1,52 @@
+/* status.css — v2.75.0 · online status: the four dot colours and the
+   status picker (status.js). Loaded by the hub pages and Origin, so
+   the dot and the picker look the same everywhere.
+   Colours: Available green (the long-standing .pdot.on), Away orange,
+   Busy red, Appear offline / Offline grey (the plain .pdot). */
+.avatar-wrap{ position:relative; display:inline-block; flex:none; line-height:0; }
+.pdot{ position:absolute; right:-1px; bottom:-1px; width:11px; height:11px; border-radius:50%;
+  background:#B7C5D3; border:2px solid var(--panel, #fff); box-sizing:content-box; }
+.pdot.on{ background:#22A06B; }
+.pdot.st-away{ background:#F08C00; }
+.pdot.st-busy{ background:#E5484D; }
+.pdot.st-offline{ background:#B7C5D3; }
+html[data-theme="dark"] .pdot.st-offline{ background:#6B7E92; }
+/* The chip in the top bar: the dot sits on the avatar's edge. */
+.tb-chip .avatar-wrap{ line-height:0; }
+.tb-chip .pdot{ right:-2px; bottom:-2px; width:10px; height:10px; border-color:var(--panel, #fff); }
+
+/* ── The picker ── glossy rows, a drawn dot and a drawn check, no emoji. */
+.status-pick{ display:flex; flex-direction:column; gap:6px; }
+.status-pick .sp-opt{ display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+  padding:10px 12px; border-radius:14px; cursor:pointer; font:inherit; color:var(--ink, #101418);
+  border:1px solid var(--border, #DCE5EE);
+  background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(234,241,248,.78));
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 1px 2px rgba(16,20,24,.06);
+  transition:border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }
+.status-pick .sp-opt:hover, .status-pick .sp-opt:focus-visible{ border-color:var(--accent, #0064D1); outline:none; }
+.status-pick .sp-opt.sel{ border-color:var(--accent, #0064D1);
+  box-shadow:0 0 0 2px rgba(0,100,209,.18), 0 1px 0 rgba(255,255,255,.9) inset; }
+html[data-theme="dark"] .status-pick .sp-opt{ color:var(--ink, #EAF1F8);
+  background:linear-gradient(180deg, rgba(36,52,70,.92), rgba(19,29,39,.88));
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset, 0 1px 2px rgba(0,0,0,.3); }
+html[data-theme="dark"] .status-pick .sp-opt.sel{ box-shadow:0 0 0 2px rgba(76,154,255,.28), 0 1px 0 rgba(255,255,255,.06) inset; }
+.status-pick .sp-dot{ flex:none; width:12px; height:12px; border-radius:50%; background:#B7C5D3;
+  box-shadow:0 0 0 3px rgba(183,197,211,.25), 0 1px 1px rgba(255,255,255,.7) inset; }
+.status-pick .sp-dot.st-available{ background:#22A06B; box-shadow:0 0 0 3px rgba(34,160,107,.2); }
+.status-pick .sp-dot.st-away{ background:#F08C00; box-shadow:0 0 0 3px rgba(240,140,0,.2); }
+.status-pick .sp-dot.st-busy{ background:#E5484D; box-shadow:0 0 0 3px rgba(229,72,77,.2); }
+html[data-theme="dark"] .status-pick .sp-dot.st-offline{ background:#6B7E92; box-shadow:0 0 0 3px rgba(107,126,146,.25); }
+.status-pick .sp-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; line-height:1.3; }
+.status-pick .sp-text b{ font-weight:700; font-size:.95rem; }
+.status-pick .sp-sub{ font-size:.84rem; color:var(--ink-light, #5B6B7B); white-space:normal; }
+/* The drawn check: a ring, filled with a tick when chosen. */
+.status-pick .sp-check{ flex:none; width:18px; height:18px; border-radius:50%; position:relative;
+  border:2px solid var(--border-strong, #C9D6E4); box-sizing:border-box; transition:background-color .18s ease, border-color .18s ease; }
+.status-pick .sp-opt.sel .sp-check{ background:var(--accent, #0064D1); border-color:var(--accent, #0064D1); }
+.status-pick .sp-opt.sel .sp-check::after{ content:""; position:absolute; left:4.5px; top:1.5px; width:4px; height:8px;
+  border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
+html[data-theme="dark"] .status-pick .sp-opt.sel .sp-check::after{ border-color:#0D141B; }
+.status-pick.compact{ gap:4px; }
+.status-pick.compact .sp-opt{ padding:8px 10px; border-radius:12px; gap:10px; }
+.status-pick.compact .sp-text b{ font-size:.92rem; font-weight:600; }
+@media (prefers-reduced-motion: reduce){ .status-pick .sp-opt, .status-pick .sp-check{ transition:none; } }

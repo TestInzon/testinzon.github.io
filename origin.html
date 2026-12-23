@@ -1856,18 +1856,20 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.74.1">
-<script src="grand.js?v=2.74.1" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.74.1">
-<link rel="stylesheet" href="icons.css?v=2.74.1">
-<script src="icons.js?v=2.74.1"></script>
-<script src="nav-groups.js?v=2.74.1" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.75.0">
+<script src="grand.js?v=2.75.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.75.0">
+<link rel="stylesheet" href="icons.css?v=2.75.0">
+<script src="icons.js?v=2.75.0"></script>
+<script src="nav-groups.js?v=2.75.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.74.1">
-<link rel="stylesheet" href="shell-pills.css?v=2.74.1">
-<script src="sfx.js?v=2.74.1"></script>
-<script src="conn.js?v=2.74.1"></script>
-<script src="liquid-glass.js?v=2.74.1" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.75.0">
+<link rel="stylesheet" href="status.css?v=2.75.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.75.0">
+<script src="sfx.js?v=2.75.0"></script>
+<script src="conn.js?v=2.75.0"></script>
+<script src="status.js?v=2.75.0"></script>
+<script src="liquid-glass.js?v=2.75.0" defer></script>
 </head>
 <body class="grand">
 
@@ -5201,6 +5203,17 @@ init();
         if (seg) { tpSetTheme(seg.getAttribute("data-theme-value")); return; }
         var lseg = t.closest("[data-lang-value]");
         if (lseg) { tpSetLang(lseg.getAttribute("data-lang-value")); return; }
+        var spick = t.closest(".status-pick [data-status-pick]");
+        if (spick && uid && window.TPStatus) {
+          var pst = spick.getAttribute("data-status-pick");
+          if (TPStatus.valid(pst)) {
+            try { localStorage.setItem("tp_show_status", pst === "offline" ? "off" : "on"); } catch(e){}
+            TPStatus.save(tpDB(), uid, pst);
+            tpStatusSeen.online = pst; tpStatusSeen.show = pst !== "offline";
+            tpStatusApply(pst);
+          }
+          return;
+        }
       });
       panel.addEventListener("change", function(ev){
         var t = ev.target;
@@ -5250,6 +5263,9 @@ init();
         '<span class="desc-line">' + tpEsc(idn.description || tpT("common.noDesc")) + "</span></div>" +
         '<span class="pp-identity-arrow" aria-hidden="true">›</span></a>' +
       '<a class="pp-action" href="' + HUB_SETTINGS + '">' + tpLabel("panel.settings") + '</a>' +
+      /* v2.75.0: the online status picker, the hub panel's component. */
+      ((!idn.guest && uid && window.TPStatus) ? '<div class="pp-section"><div class="pp-section-title">' + TPStatus.t("status.section", tpLangPref()) + '</div>' +
+        TPStatus.pickerHTML(TPStatus.chosen() || TPStatus.cacheGet(uid) || "available", { compact: true, lang: tpLangPref() }) + "</div>" : "") +
       '<div class="pp-section"><div class="pp-section-title">' + tpLabel("theme.section") + '</div>' +
       '<div class="pp-theme">' + tpThemeSegHTML() + "</div></div>" +
       '<div class="pp-section"><div class="pp-section-title">' + tpLabel("lang.section") + '</div>' +
@@ -5868,6 +5884,12 @@ init();
     return true;
   }
   function rrgNotifyFire(evt){
+    /* v2.75.0: Busy keeps pop-ups quiet; a friend request shows as
+       the usual toast instead (the hub's rule). */
+    if (uid && window.TPStatus && TPStatus.chosen() === "busy") {
+      if (evt && evt.kind === "fr" && !evt.viewing && !document.hidden && typeof tpToast === "function") tpToast(evt.title + " · " + evt.body);
+      return false;
+    }
     if (!rrgNotifyDecide(evt)) return false;
     try {
       var n = new window.Notification(evt.title, { body: evt.body, tag: evt.tag, icon: "assets/logo-icon.png" });
@@ -6014,6 +6036,7 @@ init();
     var span = document.createElement("span");
     span.textContent = idn.name;
     btn.appendChild(img); btn.appendChild(span);
+    if (!idn.guest) tpPaintChipDot();
     if (panelOpen) tpRenderPanel();
   }
   function guestIdentity(){
@@ -6144,6 +6167,10 @@ init();
   }
   function tpPresenceRegister(){
     if (!uid || !window.firebase || tpPresenceOff) return;
+    /* v2.75.0: the hub's rule (status.js) — no connection entry until
+       the account's chosen status has been read, and none while it is
+       Appear offline. */
+    if (!window.TPStatus || !TPStatus.chosen() || TPStatus.chosen() === "offline") return;
     try {
       var db = tpDB();
       var base = db.ref("presence/" + uid);
@@ -6159,11 +6186,100 @@ init();
       base.onDisconnect().update({ lastSeen: firebase.database.ServerValue.TIMESTAMP });
       connRef.set(firebase.database.ServerValue.TIMESTAMP);
       base.update({ online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP, pv: 2 });
+      TPStatus.onRegistered(db, uid, tpPresenceConnId);
     } catch(e){}
   }
+  /* v2.75.0: the chosen online status, read from the account (the
+     same two prefs the hub reads; the more private one wins) and
+     applied to this page's presence. Appear offline removes this
+     page's connection entry and writes none until it changes. */
+  var tpStatusSeen = { uid: null, online: undefined, show: undefined, refs: [] };
+  function tpPresenceQuiet(){
+    tpPresenceOff = true;
+    if (!uid || !window.firebase) return Promise.resolve();
+    var base = tpPresenceRef || tpDB().ref("presence/" + uid);
+    try { base.onDisconnect().cancel(); } catch(e){}
+    var cr = tpPresenceConnRef, cid = tpPresenceConnId;
+    var chain = Promise.resolve();
+    if (cr) chain = chain.then(function(){ return cr.remove(); }).catch(function(){});
+    chain = chain.then(function(){ return TPStatus.onUnregistered(null); }).catch(function(){});
+    chain = chain.then(function(){
+      return base.transaction(function(cur){
+        if (!cur || typeof cur !== "object") return cur;
+        if (cur.conns && typeof cur.conns === "object" && cid){
+          delete cur.conns[cid];
+          if (!Object.keys(cur.conns).length) delete cur.conns;
+        }
+        if (!cur.conns) cur.online = false;
+        return cur;
+      });
+    }).catch(function(){});
+    return chain;
+  }
+  function tpStatusApply(st){
+    if (!window.TPStatus || !uid) return;
+    var prev = TPStatus.chosen();
+    TPStatus.setChosen(st);
+    TPStatus.cacheSet(uid, st);
+    if (st === "offline") { if (prev !== "offline" || !tpPresenceOff) tpPresenceQuiet(); }
+    else { tpPresenceOff = false; if (prev === "offline" || prev === null) tpPresenceRegister(); }
+    TPStatus.syncPickers(st);
+    tpPaintChipDot();
+  }
+  function tpStatusAdopt(which, value){
+    tpStatusSeen[which] = value === undefined ? null : value;
+    if (tpStatusSeen.online === undefined || tpStatusSeen.show === undefined) return;
+    var st = TPStatus.effective(tpStatusSeen.online, tpStatusSeen.show);
+    tpStatusApply(st);
+    TPStatus.publish(tpDB(), uid, st);
+  }
+  function tpStatusAttach(){
+    if (!uid || !window.TPStatus || tpStatusSeen.uid === uid) return;
+    tpStatusDetach();
+    tpStatusSeen.uid = uid; tpStatusSeen.online = undefined; tpStatusSeen.show = undefined;
+    var db = tpDB();
+    [["online", "onlineStatus"], ["show", "showStatus"]].forEach(function(pair){
+      var ref = db.ref("users/" + uid + "/prefs/" + pair[1]);
+      var cb = function(snap){ tpStatusAdopt(pair[0], snap.val()); };
+      ref.on("value", cb, function(){});
+      tpStatusSeen.refs.push({ ref: ref, cb: cb });
+    });
+  }
+  function tpStatusDetach(){
+    tpStatusSeen.refs.forEach(function(r){ try { r.ref.off("value", r.cb); } catch(e){} });
+    tpStatusSeen.refs = []; tpStatusSeen.uid = null;
+  }
+  function tpMyStatusShown(){
+    if (!window.TPStatus || !uid) return null;
+    var st = TPStatus.chosen() || TPStatus.cacheGet(uid) || "available";
+    return (st === "available" && TPStatus.idle()) ? "away" : st;
+  }
+  function tpPaintChipDot(){
+    var chip = document.getElementById("profileChipBtn");
+    if (!chip) return;
+    var st = tpMyStatusShown();
+    var dot = chip.querySelector(".pdot");
+    if (!st) { if (dot) dot.remove(); return; }
+    if (!dot) {
+      var img = chip.querySelector(".avatar-img");
+      if (!img) return;
+      var wrap = document.createElement("span");
+      wrap.className = "avatar-wrap";
+      img.parentNode.insertBefore(wrap, img);
+      wrap.appendChild(img);
+      dot = document.createElement("span");
+      wrap.appendChild(dot);
+    }
+    var label = TPStatus.seenLabel(st, tpLangPref());
+    dot.className = "pdot" + TPStatus.dotClass(st);
+    dot.setAttribute("role", "img");
+    dot.setAttribute("aria-label", label); dot.setAttribute("title", label);
+  }
+  if (window.TPStatus) TPStatus.onChange(tpPaintChipDot);
   function tpSetPresence(){
     if (!uid || !window.firebase) return;
     tpPresenceOff = false;
+    tpStatusAttach();
     tpPresenceRegister();
     if (tpPresenceWatch) return;
     tpPresenceWatch = true;
@@ -6176,6 +6292,9 @@ init();
   function tpPresenceLeave(){
     tpPresenceOff = true;
     var base = tpPresenceRef;
+    var stDone = window.TPStatus ? TPStatus.onUnregistered(tpBrowserInstanceId()) : Promise.resolve();
+    if (window.TPStatus) TPStatus.setChosen(null);
+    tpStatusDetach();
     if (!base) return Promise.resolve();
     var prefix = tpBrowserInstanceId();
     var cr = tpPresenceConnRef;
