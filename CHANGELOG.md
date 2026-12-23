@@ -20,13 +20,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### ✨ 1 · Study and Games become openable groups
 - Menu order: Home, Friends, **Study ▸** (Origin), **Games ▸** (Fast & Victorious, Stamp the Word), a divider, then Settings as a plain row like Home and Friends.
-- With a mouse: hovering a group opens it after a short pause and it closes when the pointer leaves; clicking pins it open. On a phone or tablet: tap to open, tap again to close.
+- With a mouse: hovering a group opens it after a 0.3s pause and it closes 0.5s after the pointer leaves (Nielsen Norman Group's hover timings); clicking pins it open. Escape closes a group and returns focus to its heading (W3C disclosure navigation pattern). On a phone or tablet: tap to open, tap again to close.
 - The group holding the page you're on starts open. A pinned group stays open across pages for the visit.
 - The items slide and fade in one after another; with reduced motion turned on, they just appear. Closed groups are hidden from keyboard and screen readers (`inert`, `aria-expanded`).
 - Origin's own copy of the menu matches the hub's.
 
 ### ✅ Tests
-- tests/check-v2450.js — 31/31 (links on the 8 live pages, dormant pages untouched, hub and Origin structure match, and a walk of the open, hover, pin and re-render behaviour). Earlier suites still pass: v2420 24/24, v2430 34/34, v2440 28/28.
+- tests/check-v2450.js — 35/35 (links on the 8 live pages, dormant pages untouched, hub and Origin structure match, and a walk of the open, hover, pin and re-render behaviour). Earlier suites still pass: v2420 24/24, v2430 34/34, v2440 28/28.
 
 ---
 

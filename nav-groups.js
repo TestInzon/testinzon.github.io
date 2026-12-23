@@ -9,17 +9,19 @@
 
    Behaviour (common practice for disclosure menus):
    - the group holding the current page starts open;
-   - a real hover (fine pointer) opens a group after a 150ms intent
-     pause, and it closes 300ms after the pointer leaves — unless it
+   - a real hover (fine pointer) opens a group after a 300ms intent
+     pause, and it closes 500ms after the pointer leaves — unless it
      was opened by a click/tap or holds the current page;
    - click / tap / Enter / Space on the group head toggles it and
      keeps it ("pins" it) until toggled again;
+   - Escape closes the open group around focus and puts focus back
+     on its head (WAI-ARIA disclosure navigation pattern);
    - a closed group's links are inert (out of the tab order);
    - aria-expanded mirrors the state; motion is CSS only and is off
      under prefers-reduced-motion (nav-groups.css). */
 (function(){
   "use strict";
-  var HOVER_OPEN_MS = 150, HOVER_CLOSE_MS = 300;
+  var HOVER_OPEN_MS = 300, HOVER_CLOSE_MS = 500;   // NN/g: ~0.3–0.5s intent pause; close after >0.5s away
   var canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var pinned = {};
   try { pinned = JSON.parse(window.sessionStorage.getItem("tpNavPinned") || "{}") || {}; } catch(e){ pinned = {}; }
@@ -55,6 +57,16 @@
     g._hoverOpened = false;
     pinned[k] = open; savePins();
     setOpen(g, open);
+  });
+
+  document.addEventListener("keydown", function(ev){
+    if (ev.key !== "Escape" && ev.key !== "Esc") return;
+    var g = ev.target && ev.target.closest ? ev.target.closest(".sb-group") : null;
+    if (!g || !g.classList.contains("is-open") || holdsCurrent(g)) return;
+    var k = g.getAttribute("data-group"); pinned[k] = false; savePins();
+    g._hoverOpened = false; setOpen(g, false);
+    var head = g.querySelector(".sb-group-head"); if (head && head.focus) head.focus();
+    if (ev.stopPropagation) ev.stopPropagation();
   });
 
   if (canHover){

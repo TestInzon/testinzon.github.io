@@ -21,11 +21,11 @@
 .sb-group.is-open > .sb-group-items{ grid-template-rows:1fr; }
 .sb-group-inner{ overflow:hidden; display:flex; flex-direction:column; gap:4px; padding-left:14px; margin-left:12px;
   border-left:2px solid var(--border, #E2E8F0); }
-.sb-group-inner .sb-item{ opacity:0; transform:translateY(-6px); transition:opacity .2s ease, transform .24s cubic-bezier(.2,.8,.2,1); }
+.sb-group-inner .sb-item{ opacity:0; transform:translateY(-6px); transition:opacity .18s ease, transform .2s cubic-bezier(.2,.8,.2,1); }
 .sb-group.is-open .sb-group-inner .sb-item{ opacity:1; transform:none; }
-.sb-group.is-open .sb-group-inner .sb-item:nth-child(1){ transition-delay:.04s; }
-.sb-group.is-open .sb-group-inner .sb-item:nth-child(2){ transition-delay:.09s; }
-.sb-group.is-open .sb-group-inner .sb-item:nth-child(3){ transition-delay:.14s; }
+.sb-group.is-open .sb-group-inner .sb-item:nth-child(1){ transition-delay:.03s; }
+.sb-group.is-open .sb-group-inner .sb-item:nth-child(2){ transition-delay:.06s; }
+.sb-group.is-open .sb-group-inner .sb-item:nth-child(3){ transition-delay:.09s; }
 /* No animation on the first paint (the open group simply IS open —
    the no-snapping rule); .is-ready is added by the engine's sync. */
 .sb-group:not(.is-ready) .sb-group-items,

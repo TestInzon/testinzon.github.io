@@ -55,6 +55,9 @@ function run(activeIn, store){
   vm.createContext(ctx); vm.runInContext(read("nav-groups.js"), ctx);
   return { groups, listeners };
 }
+const js = read("nav-groups.js");
+check("timing: 300ms hover-intent pause and 500ms close (NN/g)", /HOVER_OPEN_MS = 300, HOVER_CLOSE_MS = 500/.test(js));
+check("css: longest item reveal stays within 300ms", /nth-child\(3\)\{ transition-delay:\.09s/.test(css) && /transform \.2s/.test(css));
 let store = {};
 let w = run("games", store);
 check("walk: the group holding the current page starts open", w.groups.games.g.cls.has("is-open") && w.groups.games.head.attrs["aria-expanded"] === "true" && !("inert" in w.groups.games.items.attrs));
@@ -71,6 +74,11 @@ w.listeners.click({ target: w.groups.study.head });
 check("walk: a second click closes it", !w.groups.study.g.cls.has("is-open"));
 w.listeners.mouseover({ target: w.groups.study.head }); w.listeners.click({ target: w.groups.study.head });
 check("walk: click after a hover-open pins it open (not a close)", w.groups.study.g.cls.has("is-open"));
+w.listeners.keydown({ key: "Escape", target: w.groups.study.head });
+check("walk: Escape closes an open group", !w.groups.study.g.cls.has("is-open"));
+w.listeners.keydown({ key: "Escape", target: w.groups.games.head });
+check("walk: Escape leaves the current page's group open", w.groups.games.g.cls.has("is-open"));
+w.listeners.click({ target: w.groups.study.head });
 w = run("games", store);
 check("walk: a pin survives the hub's re-render / next page", w.groups.study.g.cls.has("is-open"));
 console.log("check-v2450: " + pass + "/" + (pass + fail));
