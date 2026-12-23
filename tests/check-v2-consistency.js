@@ -1,0 +1,214 @@
+// check-v2-consistency — do the parts of the site still agree with each other?
+// (consistency audit, 23 Dec 2026)
+// Root cause it guards: the first UX audit judged how pages look, never
+// whether parts of the site still agree. So a removed button left a dead
+// achievement (Watchman), review didn't know NIV 1984, and Origin sent
+// Stamp invites to Fast & Victorious. The owner: "These kind of oversights is
+// what I need the audit to be able to catch before I do."
+// Each section below ties one thing that is offered or written to every
+// place that has to understand it. KNOWN lists hold findings already
+// reported to the owner and waiting on his decision, each with its reason;
+// the check fails on any NEW case, and tells you to drop a KNOWN entry
+// once it is fixed (a fixed KNOWN entry is reported, never a failure, so
+// a fix in another thread can't break this suite).
+// Test-only: it changes no page behaviour.
+// node tests/check-v2-consistency.js
+const fs = require("fs"), path = require("path"), vm = require("vm");
+const root = path.join(__dirname, "..");
+const read = f => fs.readFileSync(path.join(root, f), "utf8");
+const exists = f => fs.existsSync(path.join(root, f));
+let pass = 0, fail = 0;
+const notes = [];
+function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n); } }
+// A KNOWN entry that no longer occurs is good news, not a failure.
+function knownGone(section, key){ notes.push("NOTE  " + section + ": KNOWN entry \"" + key + "\" no longer occurs — remove it from KNOWN"); }
+
+const PAGES = fs.readdirSync(root).filter(f => /\.html$/.test(f));
+const SCRIPTS = fs.readdirSync(root).filter(f => /\.js$/.test(f) && !/^translations-/.test(f));
+const SRC = {}; PAGES.concat(SCRIPTS).forEach(f => SRC[f] = read(f));
+const app = SRC["app-common.js"];
+const lineOf = (src, idx) => src.slice(0, idx).split("\n").length;
+
+// ── 1. Every invite names the game it was sent from ──
+// Stamp's lobby "Send invites" wrote game "showdown", so the friend's
+// banner said Fast & Victorious and Join opened the wrong game.
+const PAGE_GAME = { "fast-victorious.html": "showdown", "stamp.html": "stamp", "impostor.html": "impostor" };
+const KNOWN_INVITE = {
+  "stamp.html:showdown": "Stamp lobby Send invites (mpSendInvites) — reported 23 Dec, awaiting the owner's go"
+};
+const seenInvite = {};
+Object.keys(PAGE_GAME).forEach(f => {
+  const re = /writeGameInvite\([^,]+,\s*"(\w+)"/g; let m;
+  while ((m = re.exec(SRC[f]))){
+    const key = f + ":" + m[1];
+    if (m[1] === PAGE_GAME[f]) { check(f + ":" + lineOf(SRC[f], m.index) + " invite names its own game", true); continue; }
+    seenInvite[key] = true;
+    check(f + ":" + lineOf(SRC[f], m.index) + " invite names \"" + m[1] + "\" but the page is " + PAGE_GAME[f] + (KNOWN_INVITE[key] ? " (KNOWN)" : ""), !!KNOWN_INVITE[key]);
+  }
+});
+Object.keys(KNOWN_INVITE).forEach(k => { if (!seenInvite[k]) knownGone("invites", k); });
+
+// ── 2. Every game → page/name mapping knows every game ──
+// Origin's copies only knew Impostor and Fast & Victorious (fixed v2.58.1).
+const GAMES = ["impostor", "stamp", "showdown"];
+check("RRG.gameUrl knows every game", /RRG\.gameUrl = function[\s\S]{0,200}"impostor"[\s\S]{0,200}"stamp"/.test(app));
+PAGES.concat(SCRIPTS).forEach(f => {
+  SRC[f].split("\n").forEach((line, i) => {
+    if (/===\s*"impostor"\s*\?/.test(line) && !/"stamp"/.test(line))
+      check(f + ":" + (i + 1) + " a game ternary that knows Impostor also knows Stamp", false);
+  });
+});
+check("game mappings scanned", true);
+
+// ── 3. Every translation a game offers is understood everywhere ──
+// The games offered NIV 1984; review only knew NIV 2011 and Korean (fixed v2.57.0).
+function options(src, id){
+  const i = src.indexOf('id="' + id + '"'); if (i < 0) return null;
+  const end = src.indexOf("</select>", i);
+  return (src.slice(i, end).match(/value="([\w-]+)"/g) || []).map(s => s.slice(7, -1)).sort();
+}
+function objKeys(src, decl){
+  const i = src.indexOf(decl); if (i < 0) return null;
+  const s = src.indexOf("{", i), e = src.indexOf("}", s);
+  return vm.runInNewContext("(" + src.slice(s, e + 1) + ")");
+}
+const fvOpts = options(SRC["fast-victorious.html"], "versionSel");
+const stOpts = options(SRC["stamp.html"], "versionSel");
+const rvFiles = objKeys(SRC["review.js"], "var RV_FILES");
+const fvFiles = objKeys(SRC["fast-victorious.html"], "const TRANS_DATA_FILES");
+const stFiles = objKeys(SRC["stamp.html"], "const TRANS_DATA_FILES");
+check("version pickers and loaders read", fvOpts && stOpts && rvFiles && fvFiles && stFiles);
+check("Fast & Victorious and Stamp offer the same versions", JSON.stringify(fvOpts) === JSON.stringify(stOpts));
+fvOpts.concat(stOpts).forEach(v => {
+  check("review can load version " + v, !!rvFiles[v] && exists(rvFiles[v]));
+  check("Fast & Victorious can load version " + v, !!fvFiles[v] && exists(fvFiles[v]));
+  check("Stamp can load version " + v, !!stFiles[v] && exists(stFiles[v]));
+});
+// Origin's reading versions (its 🔖CE exam sets are Origin-only).
+// (Origin options read from its own <option>s below)
+const orgSel = (SRC["origin.html"].match(/<option value="(niv\w+|korean|ce\w+)"/g) || []).map(s => s.slice(15, -1));
+check("Origin's versions read", orgSel.length >= 3);
+orgSel.filter(v => !/^ce/.test(v)).forEach(v => check("Origin version " + v + " is one the games and review know", !!rvFiles[v] && fvOpts.indexOf(v) !== -1));
+
+// ── 4. The ten characters are the same ten everywhere ──
+const avatarIds = (app.match(/\{ id: "(\w+)", name: "\w+", src: "avatars\/\w+\.png" \}/g) || []).map(s => s.match(/id: "(\w+)"/)[1]).sort();
+check("AVATARS registry read (10)", avatarIds.length === 10);
+avatarIds.forEach(id => check("avatar picture exists: " + id, exists("avatars/" + id + ".png")));
+["home.html", "profile.html", "friends.html", "index.html"].forEach(f => {
+  const m = SRC[f].match(/var avatars = \{([^}]*)\}/);
+  check(f + " pre-paint avatar list matches the registry", !!m && JSON.stringify(m[1].match(/\w+(?=:)/g).sort()) === JSON.stringify(avatarIds));
+});
+[["fast-victorious.html", /BOT_AVATAR_FALLBACK = \[([^\]]*)\]/], ["stamp.html", /BOT_AVATAR_FALLBACK = \[([^\]]*)\]/], ["impostor.html", /:\s*\[("dolphin"[^\]]*)\];/]].forEach(([f, re]) => {
+  const m = SRC[f].match(re);
+  check(f + " bot cast matches the registry", !!m && JSON.stringify(m[1].match(/\w+/g).sort()) === JSON.stringify(avatarIds));
+});
+const r3 = SRC["race3d.js"].match(/CHAR_BY_AVATAR = \{([^}]*)\}/);
+check("race3d.js has a car for every character", !!r3 && JSON.stringify(r3[1].match(/\w+(?=:)/g).sort()) === JSON.stringify(avatarIds));
+
+// ── 5. No dictionary key is defined twice (the second silently wins) ──
+const KNOWN_DUP = { "sd.closeChat": "two identical entries — harmless, reported 23 Dec" };
+["app-common.js", "origin.html", "review.js"].forEach(f => {
+  const seen = {}, dups = [];
+  (SRC[f].match(/^\s*"?[a-zA-Z0-9_.]+"?:\s*\{\s*en:/gm) || []).forEach(s => {
+    const k = s.trim().replace(/^"|"?:[\s\S]*$/g, "");
+    if (seen[k]) dups.push(k); seen[k] = true;
+  });
+  dups.forEach(k => check(f + " defines " + k + " twice" + (KNOWN_DUP[k] ? " (KNOWN)" : ""), !!KNOWN_DUP[k]));
+  if (f === "app-common.js") Object.keys(KNOWN_DUP).forEach(k => { if (dups.indexOf(k) === -1) knownGone("duplicate keys", k); });
+});
+check("dictionaries scanned for duplicate keys", true);
+
+// ── 6. A test named in the code exists (a missing one is false comfort) ──
+// e.g. origin.html says check-v2900 guards the Origin achievement mirror,
+// but no such suite is in the repo (check-v2580 now does that job).
+const KNOWN_MISSING_TESTS = ["check-v2110", "check-v2210", "check-v2221", "check-v2223", "check-v2311", "check-v2330", "check-v2817", "check-v2900",
+  "sim-v2250", "sim-v2253", "sim-v2280", "sim-v2360", "sim-v2390", "sim-v2400", "sim-v2410"]; // suites from before this repo; reported 23 Dec
+const cited = {};
+PAGES.concat(SCRIPTS).forEach(f => (SRC[f].match(/\b(?:check|sim)-v\d{4}\b/g) || []).forEach(t => cited[t] = true));
+Object.keys(cited).forEach(t => {
+  if (exists("tests/" + t + ".js")) { check(t + " exists", true); return; }
+  check("code cites " + t + ", which is not in tests/" + (KNOWN_MISSING_TESTS.indexOf(t) !== -1 ? " (KNOWN)" : ""), KNOWN_MISSING_TESTS.indexOf(t) !== -1);
+});
+KNOWN_MISSING_TESTS.forEach(t => { if (!cited[t]) knownGone("cited tests", t); });
+
+// ── 7. What the code reads under users/<uid>/ the rules file lets the owner read ──
+// Settings promises theme, language and other choices "follow you", but
+// database.rules.json has no .read on users/$uid/prefs, so (if the live
+// rules match this file) those reads are refused silently.
+const RULES = JSON.parse(read("database.rules.json")).rules.users.$uid;
+const KNOWN_UNREADABLE = { prefs: "reported 23 Dec — live rules unverified; needs the owner's yes for any rules change" };
+const readChildren = {};
+PAGES.concat(SCRIPTS).forEach(f => {
+  const re = /ref\(\s*"users\/"\s*\+\s*[\w.]+\s*\+\s*"\/(\w+)[^)]*\)\s*\)?\s*\.?(on|once|get)?\(?/g; let m;
+  const src = SRC[f];
+  while ((m = re.exec(src))){
+    const before = src.slice(Math.max(0, m.index - 20), m.index);
+    if (m[2] || /rrgListen\(\s*(db|RRG\._db|\w+)\.$/.test(before)) readChildren[m[1]] = true;
+  }
+});
+check("reads under users/<uid>/ found", Object.keys(readChildren).length >= 5);
+Object.keys(readChildren).forEach(c => {
+  const node = RULES[c];
+  const ok = !!(node && (node[".read"] || Object.keys(node).some(k => k[0] === "$" && node[k][".read"])));
+  check("rules let the owner read users/<uid>/" + c + (KNOWN_UNREADABLE[c] ? " (KNOWN)" : ""), ok || !!KNOWN_UNREADABLE[c]);
+  if (ok && KNOWN_UNREADABLE[c]) knownGone("rules", c);
+});
+
+// ── 8. Every #link lands somewhere ──
+// A local link with a #hash must reach an element with that id, or a
+// hash route the target page handles in code.
+const links = {};
+PAGES.concat(SCRIPTS).forEach(f => (SRC[f].match(/href="([a-z-]+\.html)#([\w-]+)"/g) || []).forEach(h => {
+  const m = h.match(/href="([a-z-]+\.html)#([\w-]+)"/); links[m[1] + "#" + m[2]] = m;
+}));
+Object.keys(links).forEach(k => {
+  const [, page, hash] = links[k];
+  check(k + ": target page exists", exists(page));
+  const t = exists(page) ? read(page) : "";
+  check(k + ": lands (an id, or a hash route in the page)", t.indexOf('id="' + hash + '"') !== -1 || t.indexOf('"#' + hash + '"') !== -1);
+});
+// Links to pages that are now only redirect stubs.
+const STUBS = PAGES.filter(f => /http-equiv="refresh"/.test(SRC[f]));
+check("redirect stubs found (messages.html, showdown.html)", STUBS.indexOf("messages.html") !== -1);
+PAGES.concat(SCRIPTS).forEach(f => STUBS.forEach(s => {
+  if (f === s) return;
+  check(f + " links to " + s + ", which only redirects", SRC[f].indexOf('href="' + s) === -1);
+}));
+
+// ── 9. Text doesn't promise a feature that is switched off ──
+// Messages has been offline since v2.27.0 (messages.html redirects to Home),
+// but Settings still promises pop-ups "when a friend sends you a message".
+const dict = {};
+const S = '"((?:[^"\\\\]|\\\\.)*)"';
+const dre = new RegExp('^\\s*"?([a-zA-Z0-9_.]+)"?:\\s*\\{\\s*en:\\s*' + S + '\\s*,\\s*ko:\\s*' + S, "gm");
+let dm; while ((dm = dre.exec(app))) dict[dm[1]] = { en: JSON.parse('"' + dm[2] + '"'), ko: JSON.parse('"' + dm[3] + '"') };
+const KNOWN_MSG = { "set.notifyNote": "reported 23 Dec", "set.notifySub": "reported 23 Dec", "set.notifyOnStatus": "reported 23 Dec" };
+const used = k => PAGES.concat(SCRIPTS).some(f => SRC[f].indexOf('"' + k + '"') !== SRC[f].lastIndexOf('"' + k + '"') || (f !== "app-common.js" && SRC[f].indexOf('"' + k + '"') !== -1));
+if (STUBS.indexOf("messages.html") !== -1){
+  Object.keys(dict).filter(k => /sends you a message|new messages/i.test(dict[k].en) && used(k)).forEach(k =>
+    check("\"" + k + "\" promises messages, which are offline" + (KNOWN_MSG[k] ? " (KNOWN)" : ""), !!KNOWN_MSG[k]));
+  Object.keys(KNOWN_MSG).forEach(k => { if (!dict[k] || !/sends you a message|new messages/i.test(dict[k].en)) knownGone("messages text", k); });
+}
+check("feature-off text scanned", Object.keys(dict).length > 900);
+
+// ── 10. Passage names go through the dictionary (Korean mode reads 계시록) ──
+// refLabel builds "Revelation 1:1–3" in code, so Korean players see English
+// references in the games and in their history, while review says 계시록.
+const KNOWN_REV = { "fast-victorious.html": 2, "stamp.html": 3 }; // refLabel ×2 each, Stamp's verse line; reported 23 Dec
+PAGES.forEach(f => {
+  const n = (SRC[f].replace(/<!--[\s\S]*?-->/g, "").split("\n").filter(l => /"Revelation "\s*\+|" · Revelation "/.test(l) && !/^\s*\/\//.test(l)).length);
+  const allowed = KNOWN_REV[f] || 0;
+  check(f + ": " + n + " passage names built in English outside the dictionary (allowed " + allowed + ")", n <= allowed);
+  if (allowed && n < allowed) knownGone("English passage names", f + " (now " + n + ")");
+});
+
+// ── 11. Korean uses one word for one thing ──
+// "Host" is 호스트 in most strings but 방장 in a few.
+const KNOWN_BANGJANG = 6; // reported 23 Dec
+const bj = Object.keys(dict).filter(k => /방장/.test(dict[k].ko)).length;
+check("Korean 'host' strings using 방장 instead of 호스트: " + bj + " (allowed " + KNOWN_BANGJANG + ")", bj <= KNOWN_BANGJANG);
+if (bj < KNOWN_BANGJANG) knownGone("Korean host word", "방장 count now " + bj);
+
+notes.forEach(n => console.log(n));
+console.log((fail ? "check-v2-consistency: " : "") + pass + "/" + (pass + fail));
+process.exit(fail ? 1 : 0);
