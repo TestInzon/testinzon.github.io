@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.64.4">
-<link rel="stylesheet" href="game-frame.css?v=2.64.4">
+<link rel="stylesheet" href="app.css?v=2.64.5">
+<link rel="stylesheet" href="game-frame.css?v=2.64.5">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,16 +66,16 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.64.4">
-<link rel="stylesheet" href="nav-groups.css?v=2.64.4">
-<script src="nav-groups.js?v=2.64.4" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.64.5">
+<link rel="stylesheet" href="nav-groups.css?v=2.64.5">
+<script src="nav-groups.js?v=2.64.5" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.64.4">
-<script src="sfx.js?v=2.64.4"></script>
-<script src="conn.js?v=2.64.4"></script>
-<script src="liquid-glass.js?v=2.64.4" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.64.4">
-<script src="lobby.js?v=2.64.4"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.64.5">
+<script src="sfx.js?v=2.64.5"></script>
+<script src="conn.js?v=2.64.5"></script>
+<script src="liquid-glass.js?v=2.64.5" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.64.5">
+<script src="lobby.js?v=2.64.5"></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -209,7 +209,7 @@ try {
   <p class="note u-center"><a href="index.html" data-i18n="sd.guestSetupSignIn">Sign in / create an account instead</a></p>
 </div>
 <div id="stageStore" class="stage-store" aria-hidden="true"></div>
-<button type="button" id="sdChatPill" class="sd-chat-pill" hidden>💬<span class="sd-pill-count" id="sdChatPillCount" hidden>0</span></button>
+<button type="button" id="sdChatPill" class="sd-chat-pill lv3-ic lv3-ic-chat" aria-label="Open chat" data-i18n-aria="sd.openChat" hidden><span class="sd-pill-count" id="sdChatPillCount" hidden>0</span></button>
 <div id="sdSheet" class="sd-sheet" hidden>
   <div class="sd-sheet-grab" id="sheetGrab"></div>
   <div class="sd-sheet-tabs">
@@ -354,7 +354,7 @@ try {
   <div class="vp" id="vpHost"></div>
   <div class="range-picker">
     <div class="range-block range-from">
-      <p class="range-title" data-i18n="sd.fromTitle">📖 From — start of passage</p>
+      <p class="range-title" data-i18n="sd.fromTitle">From — start of passage</p>
       <div class="row">
         <div class="field"><label for="chapterSel" data-i18n="sd.fromChapter">From chapter</label><select id="chapterSel"></select></div>
         <div class="field"><label for="fromSel" data-i18n="sd.fromVerse">From verse</label><select id="fromSel"></select></div>
@@ -362,7 +362,7 @@ try {
     </div>
     <div class="range-arrow" aria-hidden="true">→</div>
     <div class="range-block range-to">
-      <p class="range-title" data-i18n="sd.toTitle">🏁 To — end of passage</p>
+      <p class="range-title" data-i18n="sd.toTitle">To — end of passage</p>
       <div class="row">
         <div class="field"><label for="endChapterSel" data-i18n="sd.toChapter">To chapter</label><select id="endChapterSel"></select></div>
         <div class="field"><label for="toSel" data-i18n="sd.toVerse">To verse</label><select id="toSel"></select></div>
@@ -548,7 +548,7 @@ try {
       <div id="lobbyScopeEditor" class="hidden lv3-set wide lv3-scope-editor">
         <div class="range-picker">
           <div class="range-block range-from">
-            <p class="range-title" data-i18n="sd.fromTitle">📖 From — start of passage</p>
+            <p class="range-title" data-i18n="sd.fromTitle">From — start of passage</p>
             <div class="row">
               <div class="field"><label for="lbChapterSel" data-i18n="sd.fromChapter">From chapter</label><select id="lbChapterSel"></select></div>
               <div class="field"><label for="lbFromSel" data-i18n="sd.fromVerse">From verse</label><select id="lbFromSel"></select></div>
@@ -556,7 +556,7 @@ try {
           </div>
           <div class="range-arrow" aria-hidden="true">→</div>
           <div class="range-block range-to">
-            <p class="range-title" data-i18n="sd.toTitle">🏁 To — end of passage</p>
+            <p class="range-title" data-i18n="sd.toTitle">To — end of passage</p>
             <div class="row">
               <div class="field"><label for="lbEndChapterSel" data-i18n="sd.toChapter">To chapter</label><select id="lbEndChapterSel"></select></div>
               <div class="field"><label for="lbToSel" data-i18n="sd.toVerse">To verse</label><select id="lbToSel"></select></div>
@@ -657,7 +657,7 @@ try {
     <div class="pg-bar-mid" hidden><span class="pg-bar-code" id="pgBarCode">------</span></div>
     <div class="pg-bar-actions">
       <button id="mpRejoinBtn" class="hidden" data-i18n="sd.backToRound">↩ Back to the round</button>
-      <button id="mpCancelStartBtn" class="danger hidden" data-i18n="sd.cancelStart">✖ Cancel start</button>
+      <button id="mpCancelStartBtn" class="danger hidden lv3-ic lv3-ic-x" data-i18n="sd.cancelStart">Cancel start</button>
       <button id="mpMuteBtn" class="mute-btn lv3-ic lv3-ic-sound" aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria" aria-pressed="false"></button>
       <!-- v2.62.0: a guest sees who the room is waiting on
            where the host sees Start (shown by lobby.css while
@@ -668,7 +668,7 @@ try {
   </div>
   <div class="confirm-box pg-confirm" id="pgLeaveConfirm" hidden>
     <span data-i18n="sd.leaveRoomAsk">Leave this room?</span>
-    <button type="button" id="pgLeaveYes" class="danger" data-i18n="sd.leaveRoom">🚪 Leave room</button>
+    <button type="button" id="pgLeaveYes" class="danger lv3-ic lv3-ic-door" data-i18n="sd.leaveRoom">Leave room</button>
     <button type="button" id="pgLeaveNo" data-i18n="common.cancel">Cancel</button>
   </div>
 </div>
@@ -798,12 +798,12 @@ try {
   <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.64.4"></script>
-<script src="translations-niv1984.js?v=2.64.4"></script>
-<script src="translations-korean.js?v=2.64.4"></script>
-<script src="firebase-config.js?v=2.64.4"></script>
-<script src="app-common.js?v=2.64.4"></script>
-<script src="race-bar.js?v=2.64.4"></script>
+<script src="translations-niv2011.js?v=2.64.5"></script>
+<script src="translations-niv1984.js?v=2.64.5"></script>
+<script src="translations-korean.js?v=2.64.5"></script>
+<script src="firebase-config.js?v=2.64.5"></script>
+<script src="app-common.js?v=2.64.5"></script>
+<script src="race-bar.js?v=2.64.5"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -6719,7 +6719,7 @@ function sdApplyStage(){
         // the lobby-panel anchor did not claim it meanwhile.
         // (v2.62.0: the lobby's travellers sit in its sections now,
         // so "inside the panel" is containment, not the parent.)
-        if (gen === sdStage.gen && !place[id] && el.parentNode && !$("lobbyPanel").contains(el))
+        if (gen === sdStage.gen && !place[id] && el.parentNode && (el === $("lobbyPanel") || !$("lobbyPanel").contains(el)))
           store.appendChild(el);
       }, 130);
     } else {
@@ -7692,6 +7692,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.64.4"></script>
+<script type="module" src="race3d.js?v=2.64.5"></script>
 </body>
 </html>

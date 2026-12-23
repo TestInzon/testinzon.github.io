@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.64.5] — 2026-12-23 AEDT — 🏟️ Leaving a room puts the lobby away
+
+**Status: 🚀 DEPLOYED to Test** (found walking Stamp's lobby live; revert point 6e76c86). **Files:** fast-victorious.html, stamp.html, impostor.html, app-common.js, lobby.css, the live pages (`?v=2.64.5`), tests/check-v2645.js (NEW).
+
+### 🔍 Root cause
+- **Empty lobby left on screen after Leave (both games, since v2.64.0):** the stage engine skips retiring anything the lobby panel contains, so its travellers (chat, player list) stay put. `Node.contains()` is also true for the panel itself, so the panel was never retired and stayed above the "How do you want to play?" step. Swept: the only other `.contains()` test (chat visibility) can never be handed the panel.
+
+### 🔧 Changes
+- The retire test lets the panel itself go and still keeps its travellers (both games).
+- Emoji labels gone from the rest of the lobby: the phone chat button (drawn icon, and it now has a name for screen readers: "Open chat" / "채팅 열기"), Leave room, Cancel start, and the passage editor's From / To titles, in English and Korean.
+
+### ✅ Checks
+- tests/check-v2645.js — 22 checks (runs the retire test against an inclusive contains(); scans the lobby, its bar and the chat sheet for emoji labels); fails on v2.64.4.
+
+---
+
 ## 🚀 [2.64.4] — 2026-12-23 AEDT — 🏟️ Lobby: second live walk (Stamp, player menu, chat)
 
 **Status: 🚀 DEPLOYED to Test** (found walking Stamp's lobby live; revert point b42db8b). **Files:** fast-victorious.html, stamp.html, impostor.html, app-common.js, lobby.css, lobby.js, the live pages (`?v=2.64.4`), tests/check-v2644.js (NEW).
