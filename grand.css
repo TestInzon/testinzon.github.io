@@ -66,6 +66,18 @@ body.grand::before{
           mask-image:linear-gradient(180deg, #000 0, #000 var(--grand-hero-end), rgba(0,0,0,.55) calc(var(--grand-hero-end) + var(--grand-fade) * .4), transparent 100%);
 }
 html[data-theme="dark"] body.grand::before{ background-image:radial-gradient(rgba(255,255,255,.14) 1.1px, transparent 1.6px); }
+/* v2.46.6 (the owner: "make the dot matrix behind the hero logo bounce a bit
+   like the other dot matrix"): grand.js draws the grid on a canvas with
+   the page background's own travelling wave. The canvas takes the same
+   box and the same fade-out mask; the static CSS grid above stays only
+   as the fallback when the script can't run. */
+body.grand canvas.grand-dots{
+  position:absolute; top:0; left:0; width:100%; z-index:-2; pointer-events:none; display:block;
+  height:calc(var(--grand-hero-end) + var(--grand-fade));
+  -webkit-mask-image:linear-gradient(180deg, #000 0, #000 var(--grand-hero-end), rgba(0,0,0,.55) calc(var(--grand-hero-end) + var(--grand-fade) * .4), transparent 100%);
+          mask-image:linear-gradient(180deg, #000 0, #000 var(--grand-hero-end), rgba(0,0,0,.55) calc(var(--grand-hero-end) + var(--grand-fade) * .4), transparent 100%);
+}
+body.grand.grand-dots-on::before{ display:none; }
 /* The gold hairline is gone with the hard edge it marked. */
 body.grand .logo-band{ position:relative; margin-bottom:28px; }
 

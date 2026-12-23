@@ -14,18 +14,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.46.5] — 2026-12-23 AEDT — ⌨️ Fast & Victorious: a word you're still typing isn't marked wrong
+## 🔨 [2.46.6] — 2026-12-23 AEDT — ✨ The hero's dots move with the page's dots
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `home-fade`, with v2.46.4; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "for the fast & victorious game, while the user is typing a word don't consider that word a wrong word because they haven't finished typing it yet". **Files:** fast-victorious.html, the 8 live pages (`?v=2.46.5`), tests/check-v2465.js (NEW), CHANGELOG.md.
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `hero-dots`; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "make the dot matrix behind the hero logo bounce a bit like the other dot matrix?". **Files:** grand.js (NEW), grand.css, home.html, origin.html, the 8 live pages (`?v=2.46.6`), tests/check-v2466.js (NEW), CHANGELOG.md.
+- The dot grid over the blue is now drawn by grand.js with the page background's own travelling wave: the same rhythm, the same gentle lift and sway, and the same dots swelling and brightening as a crest passes. It stays white over the blue and fades out with it.
+- With reduced motion turned on it shows one still frame, like the page background. It stops drawing when the hero is scrolled away or the tab is hidden.
+- The v2.46.4 static grid stays as the fallback if the script can't run.
+- tests/check-v2466.js — 24/24 (the wave lines match the background's exactly, only Home and Origin load it, reduced motion never animates, and the motion stays a gentle bounce).
+
+---
+
+## 🚀 [2.46.5] — 2026-12-23 AEDT — ⌨️ Fast & Victorious: a word you're still typing isn't marked wrong
+
+**Status: 🚀 DEPLOYED to Test** (Pages run #124, commit 44ae2fe, on the owner's "yes"; revert point b73d473). **Source:** the owner, 23 Dec 2026: "for the fast & victorious game, while the user is typing a word don't consider that word a wrong word because they haven't finished typing it yet". **Files:** fast-victorious.html, the 8 live pages (`?v=2.46.5`), tests/check-v2465.js (NEW), CHANGELOG.md.
 - **What it did before:** every keystroke re-graded the whole box, including the half-typed last word, so typing "wh" on the way to "what" counted 1 off for a moment, shook the off counter, could break the streak, and was sent to the room as progress.
 - **Now:** the live readings judge only finished words: the correct and off counter, the streak flame, your race marker and your progress in the room. A word is finished once a space or a line break follows it. Pressing Finish, or the time running out, still grades everything in the box, last word included.
 - tests/check-v2465.js — 11/11, run with the game's own grader: a half-typed word isn't counted wrong, a word waits until a space or line break follows it, a finished misspelling still counts against you, and hand-in still grades the whole box.
 
 ---
 
-## 🔨 [2.46.4] — 2026-12-23 AEDT — 🌊 A long, textured fade on Home and Origin; room above the top pills
+## 🚀 [2.46.4] — 2026-12-23 AEDT — 🌊 A long, textured fade on Home and Origin; room above the top pills
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `home-fade`; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "the blue to white gradient is really sudden in the homepage. I think it can remain textured in some way like how we have the dot matrix in the background". **Files:** grand.css, app.css, origin.html, game-frame.css, the 8 live pages (`?v=2.46.4`), tests/check-v2460.js, CHANGELOG.md.
+**Status: 🚀 DEPLOYED to Test** (Pages run #123, commit b73d473, on the owner's "OK to put the pill and fade fixes on Test"; revert point 6d6cc41). **Source:** the owner, 23 Dec 2026: "the blue to white gradient is really sudden in the homepage. I think it can remain textured in some way like how we have the dot matrix in the background". **Files:** grand.css, app.css, origin.html, game-frame.css, the 8 live pages (`?v=2.46.4`), tests/check-v2460.js, CHANGELOG.md.
 - The deep blue holds behind the logo, then eases out over about 300px (260px on phones) in six eased steps, so there is no edge.
 - A dot grid in the same 24px rhythm as the page's dot background sits over the blue in soft white and fades out with it, so the hero hands over to the dots below.
 - The gold hairline at the old hard edge is removed. The gold glow stays.
