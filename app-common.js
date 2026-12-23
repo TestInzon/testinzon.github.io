@@ -3001,6 +3001,7 @@ const RRG_STRINGS = {
   "theme.dark":      { en: "Dark", ko: "다크" },
   "theme.auto":      { en: "Auto", ko: "자동" },
   "theme.section":   { en: "Theme", ko: "테마" },
+  "lang.heldNote":    { en: "You can change language after this round.", ko: "이번 라운드가 끝나면 언어를 바꿀 수 있어요." },
   "lang.label":      { en: "Language", ko: "언어" },
   "lang.section":    { en: "Language", ko: "언어" },
   /* ── profile panel (mini settings) ── */
@@ -4115,7 +4116,15 @@ const RRG_STRINGS = {
   "org.sessionWaitingImp": { en: "You have an Impostor session waiting", ko: "기다리고 있는 Impostor 세션이 있어요" }
 };
 
+// v2.72.0 (the owner, 23 Dec 2026: "perhaps switching language mid round
+// is not allowed"): while a game's countdown or round is on, the
+// page's language is held at what it shows. The switch is disabled
+// with a note, and a change made in another tab, on another device
+// or from the account waits on the device until the round is over.
+// (var, so a call during the script's first run finds it.)
+var rrgLangHeldAs = null;
 function langPref(){
+  if (rrgLangHeldAs) return rrgLangHeldAs;
   let v = null;
   try { v = lsGet(LANG_KEY); } catch(e){}
 
@@ -4318,6 +4327,21 @@ function langSyncControls(){
     const on = btns[i].getAttribute("data-lang-value") === pref;
     btns[i].classList.toggle("on", on);
     btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    btns[i].disabled = !!rrgLangHeldAs;
+  }
+  // v2.72.0: the held-round note under each language control.
+  const segs = document.querySelectorAll(".lang-seg");
+  for (let i = 0; i < segs.length; i++){
+    let note = segs[i].nextElementSibling;
+    if (!(note && note.classList.contains("lang-held-note"))) note = null;
+    if (rrgLangHeldAs){
+      if (!note){
+        note = document.createElement("p");
+        note.className = "note lang-held-note";
+        segs[i].parentNode.insertBefore(note, segs[i].nextSibling);
+      }
+      note.textContent = rrgT("lang.heldNote");
+    } else if (note) note.remove();
   }
 }
 // v2.61.2: the language this page last DREW. A change is judged
@@ -4352,6 +4376,10 @@ function langInit(){
 }
 RRG.setLang = function(value){
   if (LANG_VALUES.indexOf(value) < 0) return false;
+  if (rrgLangHeldAs){
+    if (value !== rrgLangHeldAs) RRG.toast(rrgT("lang.heldNote"));
+    return false;
+  }
   const changed = value !== rrgLangDrawn();
   lsSet(LANG_KEY, value);
   if (RRG.user && RRG._db){
@@ -4363,6 +4391,20 @@ RRG.setLang = function(value){
   if (changed) rrgLangChanged(value);
   return true;
 };
+// v2.72.0: a game holds the language for its countdown and round
+// (on = true) and lets go after (on = false); a change that came in
+// meanwhile (another tab, the account) is applied then.
+RRG.langHold = function(on){
+  if (on){
+    if (!rrgLangHeldAs) { rrgLangHeldAs = rrgLangDrawn(); langSyncControls(); }
+    return;
+  }
+  if (!rrgLangHeldAs) return;
+  rrgLangHeldAs = null;
+  if (langPref() !== rrgLangDrawn()){ langApply(); rrgLangChanged(langPref()); }
+  else langSyncControls();
+};
+RRG.langHeld = function(){ return !!rrgLangHeldAs; };
 // The account's stored language wins on sign-in: the prefs
 // listener in rrgAttachUserListeners feeds every value through
 // here. A stored value is mirrored into localStorage, so the
@@ -4370,6 +4412,8 @@ RRG.setLang = function(value){
 // on Origin. No stored value leaves the device choice untouched.
 function rrgLangAdoptAccount(value){
   if (LANG_VALUES.indexOf(value) < 0) return;
+  // v2.72.0: mid-round it waits on the device (RRG.langHold).
+  if (rrgLangHeldAs){ lsSet(LANG_KEY, value); return; }
   if (value !== langPref()) lsSet(LANG_KEY, value);
   if (value !== rrgLangDrawn()){
     langApply();
@@ -4380,6 +4424,7 @@ function rrgLangAdoptAccount(value){
 try {
   window.addEventListener("storage", function(ev){
     if (ev.key !== LANG_KEY) return;
+    if (rrgLangHeldAs) return;   // v2.72.0: applied when the round ends
     if (langPref() === rrgLangDrawn()) return;
     langApply();
     rrgLangChanged(langPref());

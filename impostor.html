@@ -2842,6 +2842,8 @@ function impApplyStage(){
   const root = $("impStageRoot");
   if (!root) return;
   const d = impDeriveStage();
+  // v2.72.0: no language switch mid-round (as in the other games).
+  if (RRG.langHold) RRG.langHold(d.stage === "round");
   const desktop = impIsDesktop();
   const layout = (d.stage === "round" && desktop) ? "rail" : "single";
   const key = d.stage + ":" + d.beat + ":" + layout;

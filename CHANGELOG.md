@@ -14,6 +14,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.72.0] — 2026-12-24 AEDT — 🌐 No language switch mid-round
+
+**Status: 🚀 DEPLOYED to Test** (revert point c5ce20b). **Asked by:** the owner, 24 Dec 2026 ("perhaps switching language mid round is not allowed"). **Files:** app-common.js (RRG.langHold), app.css, fast-victorious.html, stamp.html, impostor.html, the live pages (`?v=2.72.0`), tests/check-v2720.js (NEW).
+
+### 🔍 Root cause
+- The language switch in the profile panel worked at any moment, and a change made in another tab, on another device or from the account was applied at once, so a live round could redraw in the other language.
+
+### 🔧 Changes
+- During a game's countdown and round (Fast & Victorious and Stamp the Word, solo and in a room; Impostor too) the language is held: the switch is disabled with the note "You can change language after this round." / "이번 라운드가 끝나면 언어를 바꿀 수 있어요."
+- A change from another tab, device or the account waits and is applied when the round ends. Setup, lobby and results stay free to switch.
+- 13 Pages Origin and the review pages have no timed rounds, so nothing is held there.
+
+### ✅ Checks
+- tests/check-v2720.js — 27 checks; runs the language engine (hold, refuse, wait, apply after) and pins each game's stage engine.
+- Tried in a test browser (jsdom): a solo round in both games holds English while another tab switches to Korean; Korean arrives on the results screen.
+
+---
+
 ## 🚀 [2.71.2] — 2026-12-23 AEDT — Gaps the icon sweep closed up
 
 **Status: 🚀 DEPLOYED to Test** (walk of game rounds, Impostor, Friends, dark mode and Korean after v2.68.1; revert point 036a943). **Files:** app-common.js, fast-victorious.html, impostor.html, icons.js, the live pages (`?v=2.71.2`), tests/check-v2712.js.
