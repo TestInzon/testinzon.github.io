@@ -5738,6 +5738,13 @@ function renderShell(){
       return '<a class="sb-item' + (active ? " active" : "") + '" href="' + href + '"' + (active ? ' aria-current="page"' : "") + ">" +
         '<span class="sb-icon">' + icon + '</span><span class="sb-label">' + label + "</span>" + badge + "</a>";
     };
+    const group = function(key, title, itemsHTML){
+      const id = "sbGrp-" + key;
+      return '<div class="sb-group" data-group="' + key + '">' +
+        '<button type="button" class="sb-group-head" aria-expanded="false" aria-controls="' + id + '">' +
+          '<span class="sb-group-title">' + title + '</span><span class="sb-chev" aria-hidden="true"></span></button>' +
+        '<div class="sb-group-items" id="' + id + '" inert><div class="sb-group-inner">' + itemsHTML + '</div></div></div>';
+    };
     sb.innerHTML =
       // v2.5.14: there is no sb-backdrop element any more — the dim
       // is deleted at every width (the owner, 17 Dec 2026, 2:41 PM AEDT;
@@ -5769,17 +5776,19 @@ function renderShell(){
           // shelves' own strings (home.studyH / home.gamesH).
           // (SHELL-SPEC's sidebar list changed in the same
           // commit; Origin's drawer mirrors it.)
-          '<div class="sb-group-label">' + rrgT("home.studyH") + "</div>" +
-          item(READ_URL, "📖", rrgT("nav.origin"), "read") +
-          '<div class="sb-group-label">' + rrgT("home.gamesH") + "</div>" +
-          item("fast-victorious.html", "🎮", rrgT("nav.showdown"), "game") +
-          // v2.30.2 (the owner, 22 Dec 2026): the Stamp item joins
-          // the menu — "the Stamp the Word page is not in the
-          // context menu from the top left hamburger menus".
-          // It was never added when the game shipped in
-          // v2.28.0. SHELL-SPEC's sidebar list changed in the
-          // same commit; Origin's drawer mirrors it.
-          item("stamp.html", "🖊", rrgT("nav.stamp"), "stamp") +
+          // v2.45.0 (the owner, 23 Dec 2026): Study and Games are
+          // disclosure groups — their activities open on hover
+          // (desktop) or tap (phone) with a reveal animation
+          // (engine: nav-groups.js, styles: nav-groups.css; the
+          // group holding the current page starts open), and
+          // Settings is a plain row at the same level as Home and
+          // Friends. Origin's drawer carries the same markup.
+          group("study", rrgT("home.studyH"),
+            item(READ_URL, "📖", rrgT("nav.origin"), "read")) +
+          group("games", rrgT("home.gamesH"),
+            item("fast-victorious.html", "🎮", rrgT("nav.showdown"), "game") +
+            item("stamp.html", "🖊", rrgT("nav.stamp"), "stamp")) +
+          '<div class="sb-divider" role="separator"></div>' +
           item("settings.html", "⚙️", rrgT("nav.settings"), "settings") +
         "</nav>" +
       "</aside>";

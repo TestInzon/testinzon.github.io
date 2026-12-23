@@ -1,0 +1,36 @@
+/* nav-groups.css — v2.45.0 · the menu's Study and Games groups
+   (engine: nav-groups.js). Loaded by every live page, Origin
+   included, after the page's own styles. Tokens used exist in both
+   app.css and Origin's own sheet (--ink, --ink-mid, --ink-light). */
+.sb-group{ display:flex; flex-direction:column; }
+.sb-group-head{
+  all:unset; box-sizing:border-box; cursor:pointer;
+  display:flex; align-items:center; gap:12px; width:100%;
+  padding:8px 12px; border-radius:12px;
+  font-weight:600; font-size:.96rem; color:var(--ink-mid); white-space:nowrap;
+}
+.sb-group-head:hover{ background:var(--inset-2, #EFF5FB); color:var(--ink); }
+.sb-group-head:focus-visible{ outline:2px solid var(--accent, #0064D1); outline-offset:2px; }
+.sb-group-title{ flex:1; }
+.sb-chev{ flex:none; width:10px; height:10px; border-right:2px solid currentColor; border-bottom:2px solid currentColor;
+  transform:rotate(-45deg); transition:transform .22s ease; opacity:.7; margin-right:4px; }
+.sb-group.is-open > .sb-group-head .sb-chev{ transform:rotate(45deg); }
+/* The reveal: the row's height grows from 0 (grid 0fr → 1fr) while
+   each link slides down and fades in, one after another. */
+.sb-group-items{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1); }
+.sb-group.is-open > .sb-group-items{ grid-template-rows:1fr; }
+.sb-group-inner{ overflow:hidden; display:flex; flex-direction:column; gap:4px; padding-left:14px; margin-left:12px;
+  border-left:2px solid var(--border, #E2E8F0); }
+.sb-group-inner .sb-item{ opacity:0; transform:translateY(-6px); transition:opacity .2s ease, transform .24s cubic-bezier(.2,.8,.2,1); }
+.sb-group.is-open .sb-group-inner .sb-item{ opacity:1; transform:none; }
+.sb-group.is-open .sb-group-inner .sb-item:nth-child(1){ transition-delay:.04s; }
+.sb-group.is-open .sb-group-inner .sb-item:nth-child(2){ transition-delay:.09s; }
+.sb-group.is-open .sb-group-inner .sb-item:nth-child(3){ transition-delay:.14s; }
+/* No animation on the first paint (the open group simply IS open —
+   the no-snapping rule); .is-ready is added by the engine's sync. */
+.sb-group:not(.is-ready) .sb-group-items,
+.sb-group:not(.is-ready) .sb-group-inner .sb-item{ transition:none; }
+.sb-divider{ height:1px; background:var(--border, #E2E8F0); margin:6px 12px; }
+@media (prefers-reduced-motion: reduce){
+  .sb-group-items, .sb-group-inner .sb-item, .sb-chev{ transition:none !important; }
+}

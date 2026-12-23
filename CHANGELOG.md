@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔨 [2.45.0] — 2026-12-23 AEDT — 🧭 Menu groups: Study and Games open to show their pages
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `menu-groups`; waits for the owner's yes to go on Test). **Source:** the owner, 23 Dec 2026: "in the top left pill's modal can we append the Origin, Fast & Victorious and Stamp the Word inside of Study and Games respectively? maybe they appear when hovering over it … for phone maybe they appear after clicking on it … Settings … should be same hierarchy as Home and Friends." **Files:** app-common.js, origin.html, nav-groups.js (NEW), nav-groups.css (NEW), the 8 live pages (links), tests/check-v2450.js (NEW), CHANGELOG.md. No database-rules change.
+
+### ✨ 1 · Study and Games become openable groups
+- Menu order: Home, Friends, **Study ▸** (Origin), **Games ▸** (Fast & Victorious, Stamp the Word), a divider, then Settings as a plain row like Home and Friends.
+- With a mouse: hovering a group opens it after a short pause and it closes when the pointer leaves; clicking pins it open. On a phone or tablet: tap to open, tap again to close.
+- The group holding the page you're on starts open. A pinned group stays open across pages for the visit.
+- The items slide and fade in one after another; with reduced motion turned on, they just appear. Closed groups are hidden from keyboard and screen readers (`inert`, `aria-expanded`).
+- Origin's own copy of the menu matches the hub's.
+
+### ✅ Tests
+- tests/check-v2450.js — 31/31 (links on the 8 live pages, dormant pages untouched, hub and Origin structure match, and a walk of the open, hover, pin and re-render behaviour). Earlier suites still pass: v2420 24/24, v2430 34/34, v2440 28/28.
+
+---
+
 ## 🚀 [2.44.0] — 2026-12-23 AEDT — 👆 The tap verse picker, plus two fixes from the comic walk
 
 **Status: 🚀 DEPLOYED to Test + VERIFIED LIVE** (23 Dec 2026, Pages run #116, commit 2056ccf, on the owner's "Yes, put it on Test"; walked at 500 and 1440 wide: single verse, cross-chapter pick 1:19 – 2:3 · 136 words; revert point c14baf5). ⚠ Seen on the walk: the chapter strip scrolls sideways with a visible scrollbar even on a wide screen — to wrap into rows in the next slice. **Source:** the owner's review answers ("all as you recommend", 23 Dec 2026) — item 3, the five dropdowns become a tap picker. **Files:** app-common.js, fast-victorious.html, stamp.html, game-frame.css, comic.css, tests/check-v2440.js (NEW), CHANGELOG.md. No database-rules change.

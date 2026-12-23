@@ -1872,6 +1872,8 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="comic.css">
+<link rel="stylesheet" href="nav-groups.css">
+<script src="nav-groups.js" defer></script>
 </head>
 <body class="comic-clean">
 
@@ -1903,14 +1905,24 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
          labels join the drawer — 📖 Study over Origin, 🎮 Games
          over the two games, the Home shelves' headings,
          mirroring the hub's renderShell in the same commit. -->
-    <div class="sb-group-label" data-i18n="home.studyH">📖 Study</div>
-    <a class="sb-item active" href="origin.html" aria-current="page"><span class="sb-icon">📖</span><span class="sb-label" data-i18n="nav.origin">Origin</span></a>
-    <div class="sb-group-label" data-i18n="home.gamesH">🎮 Games</div>
-    <a class="sb-item" href="fast-victorious.html"><span class="sb-icon">🎮</span><span class="sb-label" data-i18n="nav.showdown">Fast &amp; Victorious</span></a>
-    <!-- v2.30.2 (the owner, 22 Dec 2026): the drawer's Stamp item
-         joins, mirroring the hub sidebar in the same commit
-         (Stamp was missing from the hamburger menus). -->
-    <a class="sb-item" href="stamp.html"><span class="sb-icon">🖊</span><span class="sb-label" data-i18n="nav.stamp">Stamp the Word</span></a>
+    <!-- v2.45.0 (the owner, 23 Dec 2026): Study and Games are disclosure
+         groups (nav-groups.js / nav-groups.css, shared with the hub's
+         renderShell), and Settings is a plain row at the level of
+         Home and Friends. -->
+    <div class="sb-group" data-group="study">
+      <button type="button" class="sb-group-head" aria-expanded="false" aria-controls="sbGrp-study"><span class="sb-group-title" data-i18n="home.studyH">📖 Study</span><span class="sb-chev" aria-hidden="true"></span></button>
+      <div class="sb-group-items" id="sbGrp-study" inert><div class="sb-group-inner">
+        <a class="sb-item active" href="origin.html" aria-current="page"><span class="sb-icon">📖</span><span class="sb-label" data-i18n="nav.origin">Origin</span></a>
+      </div></div>
+    </div>
+    <div class="sb-group" data-group="games">
+      <button type="button" class="sb-group-head" aria-expanded="false" aria-controls="sbGrp-games"><span class="sb-group-title" data-i18n="home.gamesH">🎮 Games</span><span class="sb-chev" aria-hidden="true"></span></button>
+      <div class="sb-group-items" id="sbGrp-games" inert><div class="sb-group-inner">
+        <a class="sb-item" href="fast-victorious.html"><span class="sb-icon">🎮</span><span class="sb-label" data-i18n="nav.showdown">Fast &amp; Victorious</span></a>
+        <a class="sb-item" href="stamp.html"><span class="sb-icon">🖊</span><span class="sb-label" data-i18n="nav.stamp">Stamp the Word</span></a>
+      </div></div>
+    </div>
+    <div class="sb-divider" role="separator"></div>
     <a class="sb-item" href="settings.html"><span class="sb-icon">⚙️</span><span class="sb-label" data-i18n="nav.settings">Settings</span></a>
   </nav>
 </aside>
