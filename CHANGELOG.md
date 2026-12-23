@@ -14,9 +14,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.46.9] — 2026-12-23 AEDT — ✨ The hero's dots bounce and drift with the page's dots
+## 🔨 [2.48.0] — 2026-12-23 AEDT — 🔐 Words and session titles belong to the account that earned them
 
-**Status: 🔨 BUILT** (going on Test on the owner's "Yes put on test"). Built on branch `hero-dots` as 2.46.6 and 2.46.7 (both kept below); released together under this number after v2.46.8 went out alone. The bounce and the drift run at every screen size, phones included, and stay still only when reduced motion is turned on. **Files:** grand.js (NEW), grand.css, home.html, origin.html, the 8 live pages (`?v=2.46.9`), tests/check-v2466.js (NEW), CHANGELOG.md.
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `stats-fix`; waits for the owner's yes). v2.47.0 (frosted pills) is separate, on branch `frosted-pills`. **Source:** the owner, 23 Dec 2026: "do as you suggest" — count words separately for each account and for guests, guest words don't carry over, the account's saved count wins at sign-in, and session titles only for games saved to that account. No saved data in Firebase is changed. **Files:** origin.html, fast-victorious.html, the 8 live pages (`?v=2.48.0`), tests/check-v2480.js (NEW), CHANGELOG.md.
+
+### 🔍 Why TesterB's profile disagreed
+- **"100 words revealed" earned while the counter showed 5:** Origin kept its running word total, its unsent words and its starting figure for the whole device. On sign-in the account's saved count could only raise the local figure, never lower it. So words revealed by a guest or another account on the same device counted for whoever signed in next, earned their word milestones, and could even be sent to their account.
+- **Session titles dated 20 and 21 Dec with "No games recorded yet":** a game's stats are saved only if you are signed in when you hand it in, but a session title was banked whenever the results or the session board showed while signed in. Signing in partway through a session, or a seat played as a guest, banked titles for games never saved to that account.
+
+### 🔧 The fix
+- **Origin words:** every figure now belongs to an owner, the guest or the account. Unsent words, the running total and adoption of a closed tab's words only ever touch the current owner's. When a tab changes hands, unsent words stay with the person who revealed them and are sent only from that person's own session later. On sign-in the account's saved count replaces the local figure, and word milestones are checked only after that saved count has been read. Words a guest reveals don't carry over to an account. A send already on its way when the tab changes hands is counted once, never twice.
+- **Fast & Victorious titles:** a session title banks only in a room where this tab saved this same account's game, and only after that save has succeeded.
+- **Existing data is untouched:** TesterB's achievements and counts stay as they are. The fix stops new mismatches.
+
+### ✅ Tests
+- tests/check-v2480.js — 20/20, running Origin's own counter functions: a guest's 120 words don't reach an account that signs in, the account shows its own saved 5, the guest gets their words back, one account's unsent words never move to another, a send in the air is not parked twice, and the old device-wide total never seeds an account. Plus the Fast & Victorious title gate.
+
+---
+
+## 🚀 [2.46.9] — 2026-12-23 AEDT — ✨ The hero's dots bounce and drift with the page's dots
+
+**Status: 🚀 DEPLOYED to Test + VERIFIED LIVE** (Pages run #126, commit e44844d, on the owner's "Yes put on test"; revert point 5f9a5ad. Walked at 500 wide: two screenshots 4s apart differ only in the hero dots; messages.html opened straight to Home). Built on branch `hero-dots` as 2.46.6 and 2.46.7 (both kept below); released together under this number after v2.46.8 went out alone. The bounce and the drift run at every screen size, phones included, and stay still only when reduced motion is turned on. **Files:** grand.js (NEW), grand.css, home.html, origin.html, the 8 live pages (`?v=2.46.9`), tests/check-v2466.js (NEW), CHANGELOG.md.
 
 ### [built as 2.46.7] — 2026-12-23 AEDT — 🌌 The hero's dots drift with the scroll too
 
