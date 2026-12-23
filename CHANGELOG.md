@@ -14,9 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.42.0] — 2026-12-23 AEDT — 🎮 The full-screen game frame, first slice of the redesign
+## 🔨 [2.42.1] — 2026-12-23 AEDT — 🔧 Two fixes from the first rendered walk of v2.42.0
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** — built 23 Dec 2026 AEDT on branch `redesign-v3` by Claude (Claude Code), from the owner's review answers ("all as you recommend", 23 Dec 2026) and his direction the same day: "games and whatnot should utilise the whole screen like a real game, immersive gameplay … look like an expensive game". **Files:** game-frame.css (NEW), fast-victorious.html, stamp.html, app.css, app-common.js, tests/check-v2420.js (NEW), CHANGELOG.md. **No database-rules change.** Dormant pages untouched.
+**Status: 🔨 BUILT, NOT YET DEPLOYED.** **Files:** game-frame.css, tests/check-v2420.js, CHANGELOG.md. Found walking v2.42.0 on Test at 1440×900 and 500×900 as a solo guest (23 Dec 2026).
+
+- 🐛 **No game name on screen:** with the whole hero band hidden, the Choose stage never said which game it was. The hero now keeps only the game's name, as a big white title; the lockup image, tagline and ← Home link stay hidden. Root cause: the hide was checked against the brief, not against what a fresh player needs to see. Prevention: the rendered walk is now part of every game-page change before it is called done.
+- 🐛 **Rounds slider looked empty:** its 6px track used the inset colour, which vanished against the frosted panel, and the slider kept its narrow default width. Game-page sliders are now full width (up to 440px) with a visible track.
+- ✅ check-v2420: 24/24 (one check reworded for the title, one added for the slider).
+
+---
+
+## 🚀 [2.42.0] — 2026-12-23 AEDT — 🎮 The full-screen game frame, first slice of the redesign
+
+**Status: 🚀 DEPLOYED to Test** (23 Dec 2026, Pages run #113, commit e8f377d, on the owner's "Yes, put it on Test"; revert point ac2b46f) — built 23 Dec 2026 AEDT on branch `redesign-v3` by Claude (Claude Code), from the owner's review answers ("all as you recommend", 23 Dec 2026) and his direction the same day: "games and whatnot should utilise the whole screen like a real game, immersive gameplay … look like an expensive game". **Files:** game-frame.css (NEW), fast-victorious.html, stamp.html, app.css, app-common.js, tests/check-v2420.js (NEW), CHANGELOG.md. **No database-rules change.** Dormant pages untouched.
 
 ### ✨ 1 · The game owns the screen (game-frame.css, both games)
 - Loaded after app.css, scoped to `body.game-page`: the 860px page column, hero band, tagline, ← Home link, credits footer and corner cast are gone from the game pages; only the two corner pills remain.

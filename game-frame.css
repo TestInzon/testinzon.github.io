@@ -33,7 +33,21 @@ body.game-page{
   font-size:18px;
   --font-pixel:"Lexend", "Noto Sans KR", sans-serif;
 }
-body.game-page #sdHero{ display:none; }
+/* The hero keeps only the game's name, as a big title over
+   the Choose stage (the stage engine shows #sdHero there and
+   nowhere else). The lockup image, the tagline and the
+   ← Home link step aside — the ☰ pill and the logo pill
+   already lead home. (Rendered walk, 23 Dec: with the whole
+   hero hidden, nothing on screen said which game this was.) */
+body.game-page #sdHero .logo-band img,
+body.game-page #sdHero .home-tagline,
+body.game-page #sdHero .u-center{ display:none; }
+body.game-page #sdHero .logo-band{ height:auto; margin:0 0 14px; }
+body.game-page #sdHero .logo-band-word{
+  margin:0; font-weight:800; letter-spacing:-.02em; text-indent:0; text-transform:none;
+  font-size:clamp(2rem, 1.2rem + 3.5vw, 4rem); line-height:1.05;
+  color:#fff; text-shadow:0 4px 24px rgba(0,0,0,.55), 0 2px 0 rgba(0,0,0,.35);
+}
 body.game-page footer.credits{ display:none; }
 body.game-page .stage-decor{ display:none; }
 /* The menu is a closed drawer at every width on game pages
@@ -80,6 +94,12 @@ body.game-page .arc-start{ min-height:64px; font-size:1.2rem; font-weight:800; p
 body.game-page #stageMain select,
 body.game-page #stageMain input[type="text"],
 body.game-page #stageMain textarea{ font-size:1.05rem; min-height:52px; border-radius:14px; }
+/* Range sliders: full width and a visible track on the glass
+   (the 6px --inset track vanished against the frosted panel —
+   rendered walk, 23 Dec). */
+body.game-page #stageMain input[type="range"]{ width:100%; max-width:440px; }
+body.game-page #stageMain input[type="range"]::-webkit-slider-runnable-track{ background:color-mix(in srgb, var(--ink) 18%, transparent); }
+body.game-page #stageMain input[type="range"]::-moz-range-track{ background:color-mix(in srgb, var(--ink) 18%, transparent); }
 body.game-page #stageMain textarea{ min-height:180px; font-size:1.15rem; line-height:1.6; }
 
 /* The mode choice: two big cards, side by side on wide
