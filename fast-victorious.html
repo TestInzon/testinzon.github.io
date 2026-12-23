@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.49.1">
-<link rel="stylesheet" href="game-frame.css?v=2.49.1">
+<link rel="stylesheet" href="app.css?v=2.50.0">
+<link rel="stylesheet" href="game-frame.css?v=2.50.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,12 +66,13 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.49.1">
-<link rel="stylesheet" href="nav-groups.css?v=2.49.1">
-<script src="nav-groups.js?v=2.49.1" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.50.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.50.0">
+<script src="nav-groups.js?v=2.50.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.49.1">
-<script src="liquid-glass.js?v=2.49.1" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.50.0">
+<script src="sfx.js?v=2.50.0"></script>
+<script src="liquid-glass.js?v=2.50.0" defer></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -797,11 +798,11 @@ try {
   <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.49.1"></script>
-<script src="translations-niv1984.js?v=2.49.1"></script>
-<script src="translations-korean.js?v=2.49.1"></script>
-<script src="firebase-config.js?v=2.49.1"></script>
-<script src="app-common.js?v=2.49.1"></script>
+<script src="translations-niv2011.js?v=2.50.0"></script>
+<script src="translations-niv1984.js?v=2.50.0"></script>
+<script src="translations-korean.js?v=2.50.0"></script>
+<script src="firebase-config.js?v=2.50.0"></script>
+<script src="app-common.js?v=2.50.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -1784,6 +1785,7 @@ async function mpCloseGame(){
 }
 function mpRenderRoom(room){
   mpState.room = room;
+  sfxLobby(room);
   // v2.22.1: publish the round state for the invite banner's
   // hold (app-common): while a round is being played the banner
   // waits in its queue, so it can never cover the passage or
@@ -4828,6 +4830,7 @@ function shareCaptionFlash(text){
   }, 2400);
 }
 function mpCopyInvite(){
+  sfx("copy");
   // The room invite text lives with the account glue because it mentions
   // the player's friend code when they have one.
   if (!mpState.roomCode) return;
@@ -5129,6 +5132,7 @@ function chatDetach(){
 function chatRender(key, msg){
   if (!msg || chat.seen[key]) return;
   chat.seen[key] = true;
+  sfxChat(msg);
   const box = $("chatMessages");
   if (!box) return;
   const div = document.createElement("div");
@@ -5809,6 +5813,10 @@ function renderStudy(){
 let lastRoundDurationMs = null;
 function showResult(grade, saidText){
   const p = getPassage();
+  // v2.50.0: the hand-in whoosh; a solo game then hears its result
+  // (a room hears it when the winner is announced).
+  sfx("handin");
+  if (!mpState.active) setTimeout(function(){ sfx(grade.pct >= 80 ? "win" : "finish"); }, 520);
   $("scoreBig").textContent = grade.pct + "%";
   let counts = '<span><span class="dot" style="background:var(--green)"></span>' + RRG.t("sd.countCorrect") + ': <b>' + grade.correct + "</b></span>" +
     '<span><span class="dot" style="background:var(--red)"></span>' + RRG.t("sd.countMissed") + ': <b>' + grade.missed + "</b></span>";
@@ -6789,6 +6797,31 @@ function sdStageTick(d){
     sdCloudStop("cdCloud");
   }
 }
+// ── v2.50.0 · sound effects (sfx.js; the owner, 23 Dec 2026: "everything
+// has a sound effect in the games"). sfx() is a no-op where sfx.js
+// is missing or the player turned effects off. sfxLobby compares
+// each room snapshot with the last to hear joins and leaves (never
+// your own seat, never on the first snapshot of a room). sfxChat
+// sounds only for someone else's new message, not chat history. ──
+function sfx(name, opts){ try { if (window.TPSfx) window.TPSfx.play(name, opts); } catch(e){} }
+const sfxSeen = { code: null, ids: null };
+function sfxLobby(room){
+  const ids = {}; const players = (room && room.players) || {};
+  Object.keys(players).forEach(function(id){ ids[id] = players[id]; });
+  if (sfxSeen.code === mpState.roomCode && sfxSeen.ids){
+    let joined = null, left = false;
+    Object.keys(ids).forEach(function(id){ if (!sfxSeen.ids[id] && id !== mpState.playerId) joined = ids[id] || {}; });
+    Object.keys(sfxSeen.ids).forEach(function(id){ if (!ids[id] && id !== mpState.playerId) left = true; });
+    if (joined) sfx(joined.isBot ? "bot" : "join"); else if (left) sfx("leave");
+  }
+  sfxSeen.code = mpState.roomCode; sfxSeen.ids = ids;
+}
+function sfxChat(msg){
+  if (!msg || msg.kind === "event") return;
+  if ((msg.name || "") === (mpState.playerName || "")) return;
+  const now = (typeof mpServerNow === "function" && mpServerNow()) || Date.now();
+  if (typeof msg.at === "number" && now - msg.at < 6000) sfx("chat");
+}
 function sdCountdownTick(){
   const room = mpState.room;
   const numEl = $("countNum");
@@ -6799,6 +6832,7 @@ function sdCountdownTick(){
   if (n !== sdStage.cdShown){
     sdStage.cdShown = n;
     numEl.textContent = String(n);
+    sfx("count");
     numEl.classList.remove("slam");
     void numEl.offsetWidth;
     numEl.classList.add("slam");
@@ -6813,7 +6847,7 @@ function sdMaybeGo(prevStage){
   const round = room.round || 1;
   if (prevStage !== "countdown" || sdStage.goShownFor === round) return;
   sdStage.goShownFor = round;
-  sdAnnounce(RRG.t("sd.go"), null, 650);
+  sfx("go"); sdAnnounce(RRG.t("sd.go"), null, 650);
 }
 // Pixel clouds: small drifting squares in the Project palette
 // (Muse blue from --accent, silver, white) behind the announced
@@ -6922,6 +6956,7 @@ function sdAnnounceResults(){
       sdStage.winnerAnnouncedRound = round;
       const banner = $("winnerBanner");
       banner.classList.remove("burst"); void banner.offsetWidth; banner.classList.add("burst");
+      sfx(top.playerId === mpState.playerId ? "win" : "finish");
       sdAnnounce(banner.innerHTML, banner, 1000);
     }
   }
@@ -6933,6 +6968,7 @@ function sdAnnounceResults(){
       if (mine){
         const def = titleDef(rec.titleKey);
         setTimeout(function(){
+          sfx("achievement");
           sdAnnounce((def ? def.emoji + " " : "") + escapeHTML(sdTitleText(rec.titleKey)), mine, 1000);
         }, 1300);
       }
@@ -7168,6 +7204,8 @@ function sdRenderWaitClock(){
   if (room && typeof room.graceEndsAt === "number"){
     const remain = room.graceEndsAt - Date.now();
     txt = remain > 0 ? mpFormatDuration(remain) : "0:00";
+    // v2.50.0: a soft tick each second of the last ten.
+    if (remain > 0 && remain <= 10000) sfx("warn");
   }
   if (el.textContent !== txt) el.textContent = txt;
 }
@@ -7424,6 +7462,37 @@ document.addEventListener("keydown", function(ev){
   if (ev.key === "Escape" && !$("peekOverlay").hidden) $("peekOverlay").hidden = true;
 });
 $("typeInput").addEventListener("input", sdLiveGradeSoon);
+// v2.50.0: a quiet key tick, then a note for each word that settles
+// right (rising up the scale as the run grows) or a low thud for one
+// that settles wrong; chimes at 5, 10 and 20 in a row. Works whether
+// or not the live counter is shown, and judges only finished words
+// (the same sdSettledText rule as the counter).
+const sdSfxLive = { correct: 0, wrong: 0, streak: 0 };
+function sdSfxLiveReset(){ sdSfxLive.correct = 0; sdSfxLive.wrong = 0; sdSfxLive.streak = 0; }
+function sdSfxLiveGrade(){
+  const inp = $("typeInput");
+  if (!inp) return;
+  const said = tokeniseWords(sdSettledText(inp.value));
+  if (!said.length){ sdSfxLiveReset(); return; }
+  const g = gradeRecitation(getPassage().tokens, said, mode);
+  const wrong = (g.wrong || 0) + (g.misspelt || 0);
+  let streak = 0;
+  for (let i = g.marks.length - 1; i >= 0; i--){
+    const st = g.marks[i].status;
+    if (st === "pending") continue;
+    if (st === "correct") streak++; else break;
+  }
+  if (wrong > sdSfxLive.wrong) sfx("wrong");
+  else if (g.correct > sdSfxLive.correct){
+    if (streak === 5 || streak === 10 || streak === 20) sfx("streak", { level: streak === 5 ? 1 : streak === 10 ? 2 : 3 });
+    else sfx("correct", { step: streak });
+  }
+  sdSfxLive.correct = g.correct; sdSfxLive.wrong = wrong; sdSfxLive.streak = streak;
+}
+$("typeInput").addEventListener("input", function(e){
+  if (e && e.inputType && /^insert/.test(e.inputType)) sfx("key");
+  sdSfxLiveGrade();
+});
 let sdResizeTimer = null;
 window.addEventListener("resize", function(){
   if (sdResizeTimer) clearTimeout(sdResizeTimer);

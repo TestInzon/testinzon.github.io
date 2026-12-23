@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.49.1">
-<link rel="stylesheet" href="game-frame.css?v=2.49.1">
+<link rel="stylesheet" href="app.css?v=2.50.0">
+<link rel="stylesheet" href="game-frame.css?v=2.50.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,12 +66,13 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.49.1">
-<link rel="stylesheet" href="nav-groups.css?v=2.49.1">
-<script src="nav-groups.js?v=2.49.1" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.50.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.50.0">
+<script src="nav-groups.js?v=2.50.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.49.1">
-<script src="liquid-glass.js?v=2.49.1" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.50.0">
+<script src="sfx.js?v=2.50.0"></script>
+<script src="liquid-glass.js?v=2.50.0" defer></script>
 </head>
 <body class="game-page stamp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -746,11 +747,11 @@ try {
   <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.49.1"></script>
-<script src="translations-niv1984.js?v=2.49.1"></script>
-<script src="translations-korean.js?v=2.49.1"></script>
-<script src="firebase-config.js?v=2.49.1"></script>
-<script src="app-common.js?v=2.49.1"></script>
+<script src="translations-niv2011.js?v=2.50.0"></script>
+<script src="translations-niv1984.js?v=2.50.0"></script>
+<script src="translations-korean.js?v=2.50.0"></script>
+<script src="firebase-config.js?v=2.50.0"></script>
+<script src="app-common.js?v=2.50.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -1549,6 +1550,7 @@ function stRenderReadyStart(room, canManage, players){
 }
 function mpRenderRoom(room){
   mpState.room = room;
+  sfxLobby(room);
   // v2.22.1: publish the round state for the invite banner's
   // hold (app-common): while a round is being played the banner
   // waits in its queue, so it can never cover the passage or
@@ -2804,6 +2806,8 @@ function stFeedback(text){
 function stShakeInput(){
   const inp = $("stInput");
   if (!inp) return;
+  sfx(stSfx.run >= 5 ? "streakLost" : "stampBad");
+  stSfx.run = 0;
   inp.classList.remove("st-shake");
   void inp.offsetWidth;
   inp.classList.add("st-shake");
@@ -2862,8 +2866,16 @@ function stUnwatchClaims(){
   if (stClaimsRef && stClaimsCb) stClaimsRef.off("child_added", stClaimsCb);
   stClaimsRef = null; stClaimsCb = null;
 }
+// v2.50.0: a stamp thump for each word, chimes at 5, 10 and 20 in a
+// row, a dull thump for a wrong word (and a falling run if it broke
+// a run of 5 or more), a chime for each finished verse and the
+// finish sound at the end of the sequence.
+const stSfx = { run: 0 };
 function stStampWord(){
   if (!stExpected()) return;
+  stSfx.run++;
+  if (stSfx.run === 5 || stSfx.run === 10 || stSfx.run === 20) sfx("streak", { level: stSfx.run === 5 ? 1 : stSfx.run === 10 ? 2 : 3 });
+  else sfx("stamp");
   const mask = stPlay.masks[stPlay.verseIdx] || [];
   stPlay.lastStamp = mask[stPlay.wordIdx];
   stPlay.points += ST_SCORES.word;
@@ -2883,7 +2895,9 @@ function stCompleteVerse(){
   stPlay.wordIdx = 0;
   stPlay.lastStamp = -1;
   stSkipEmptyVerses();
+  if (!stPlay.finished) setTimeout(function(){ sfx("seal"); }, 90);
   if (stPlay.finished){
+    setTimeout(function(){ sfx(stPlay.solo ? "win" : "handin"); }, 90);
     stFeedback(RRG.t("st.sequenceDone"));
     stWriteProgress(true);
   }
@@ -4720,6 +4734,7 @@ function shareCaptionFlash(text){
   }, 2400);
 }
 function mpCopyInvite(){
+  sfx("copy");
   // The room invite text lives with the account glue because it mentions
   // the player's friend code when they have one.
   if (!mpState.roomCode) return;
@@ -4804,6 +4819,7 @@ function chatDetach(){
 function chatRender(key, msg){
   if (!msg || chat.seen[key]) return;
   chat.seen[key] = true;
+  sfxChat(msg);
   const box = $("chatMessages");
   if (!box) return;
   const div = document.createElement("div");
@@ -6119,6 +6135,31 @@ function sdStageTick(d){
     sdCloudStop("cdCloud");
   }
 }
+// ── v2.50.0 · sound effects (sfx.js; the owner, 23 Dec 2026: "everything
+// has a sound effect in the games"). sfx() is a no-op where sfx.js
+// is missing or the player turned effects off. sfxLobby compares
+// each room snapshot with the last to hear joins and leaves (never
+// your own seat, never on the first snapshot of a room). sfxChat
+// sounds only for someone else's new message, not chat history. ──
+function sfx(name, opts){ try { if (window.TPSfx) window.TPSfx.play(name, opts); } catch(e){} }
+const sfxSeen = { code: null, ids: null };
+function sfxLobby(room){
+  const ids = {}; const players = (room && room.players) || {};
+  Object.keys(players).forEach(function(id){ ids[id] = players[id]; });
+  if (sfxSeen.code === mpState.roomCode && sfxSeen.ids){
+    let joined = null, left = false;
+    Object.keys(ids).forEach(function(id){ if (!sfxSeen.ids[id] && id !== mpState.playerId) joined = ids[id] || {}; });
+    Object.keys(sfxSeen.ids).forEach(function(id){ if (!ids[id] && id !== mpState.playerId) left = true; });
+    if (joined) sfx(joined.isBot ? "bot" : "join"); else if (left) sfx("leave");
+  }
+  sfxSeen.code = mpState.roomCode; sfxSeen.ids = ids;
+}
+function sfxChat(msg){
+  if (!msg || msg.kind === "event") return;
+  if ((msg.name || "") === (mpState.playerName || "")) return;
+  const now = (typeof mpServerNow === "function" && mpServerNow()) || Date.now();
+  if (typeof msg.at === "number" && now - msg.at < 6000) sfx("chat");
+}
 function sdCountdownTick(){
   const room = mpState.room;
   const numEl = $("countNum");
@@ -6136,6 +6177,7 @@ function sdCountdownTick(){
   if (n !== sdStage.cdShown){
     sdStage.cdShown = n;
     numEl.textContent = String(n);
+    sfx("count");
     numEl.classList.remove("slam");
     void numEl.offsetWidth;
     numEl.classList.add("slam");
@@ -6149,14 +6191,14 @@ function sdMaybeGo(prevStage){
   if (!room){
     if (stSolo && prevStage === "countdown" && sdStage.goShownFor !== "solo" + stSolo.round){
       sdStage.goShownFor = "solo" + stSolo.round;
-      sdAnnounce(RRG.t("sd.go"), null, 650);
+      sfx("go"); sdAnnounce(RRG.t("sd.go"), null, 650);
     }
     return;
   }
   const round = room.round || 1;
   if (prevStage !== "countdown" || sdStage.goShownFor === round) return;
   sdStage.goShownFor = round;
-  sdAnnounce(RRG.t("sd.go"), null, 650);
+  sfx("go"); sdAnnounce(RRG.t("sd.go"), null, 650);
 }
 // Pixel clouds: small drifting squares in the Project palette
 // (Muse blue from --accent, silver, white) behind the announced
@@ -6267,6 +6309,7 @@ function sdAnnounceResults(){
   sdStage.winnerAnnouncedRound = round;
   const banner = $("winnerBanner");
   banner.classList.remove("burst"); void banner.offsetWidth; banner.classList.add("burst");
+  sfx(tops[0].playerId === mpState.playerId ? "win" : "finish");
   sdAnnounce(banner.innerHTML, banner, 1000);
 }
 // ── The Waiting beat's line: who is still out there ──

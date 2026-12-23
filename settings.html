@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.49.1">
+<link rel="stylesheet" href="app.css?v=2.50.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -63,11 +63,12 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.49.1">
-<script src="nav-groups.js?v=2.49.1" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.50.0">
+<script src="nav-groups.js?v=2.50.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.49.1">
-<script src="liquid-glass.js?v=2.49.1" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.50.0">
+<script src="sfx.js?v=2.50.0"></script>
+<script src="liquid-glass.js?v=2.50.0" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -110,6 +111,20 @@
     <label class="switch-row"><input type="checkbox" id="setMusicEnabled"></label>
   </div>
   <p class="note" id="musicSettingsStatus"></p>
+</div>
+
+<div class="panel" id="sfxPanel">
+  <h2 data-i18n="set.sfxH">🔊 Sound effects</h2>
+  <p class="note u-flat" data-i18n="set.sfxNote">Short sounds for taps, the countdown, right and wrong words, stamps, results and more. They are separate from the music: turning one off leaves the other alone.</p>
+  <div class="music-controls">
+    <div class="field"><label for="setSfxVolume" data-i18n="set.sfxVolume">Effects volume</label>
+      <input type="range" id="setSfxVolume" min="0" max="100" step="1"></div>
+    <span class="note" id="setSfxVolumeLabel" style="margin-top:0;"></span>
+  </div>
+  <div class="setting-row">
+    <div class="setting-text"><b data-i18n="set.sfxOnOff">Sound effects on/off</b><span data-i18n="set.sfxOnOffSub">Turn every sound effect off, everywhere in the game.</span></div>
+    <label class="switch-row"><input type="checkbox" id="setSfxEnabled" data-sfx-quiet></label>
+  </div>
 </div>
 
 <div class="panel" id="privacyPanel">
@@ -208,11 +223,11 @@
   </div>
 </div>
 
-<script src="firebase-config.js?v=2.49.1"></script>
+<script src="firebase-config.js?v=2.50.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="app-common.js?v=2.49.1"></script>
+<script src="app-common.js?v=2.50.0"></script>
 <script>
 "use strict";
 // ── Settings ──
@@ -282,6 +297,15 @@ function renderMusicSettings(){
   $("setVolumeLabel").textContent = Math.round(musicPrefVolume() * 100) + "%";
   if (typeof RRG !== "undefined" && RRG.paintRange) RRG.paintRange($("setVolume"));
   $("setMusicEnabled").checked = musicPrefEnabled();
+  renderSfxSettings();
+}
+// v2.50.0: sound effects have their own switch and volume (sfx.js).
+function renderSfxSettings(){
+  if (!window.TPSfx || !$("setSfxEnabled")) return;
+  $("setSfxEnabled").checked = TPSfx.enabled();
+  $("setSfxVolume").value = String(Math.round(TPSfx.volume() * 100));
+  $("setSfxVolumeLabel").textContent = Math.round(TPSfx.volume() * 100) + "%";
+  if (typeof RRG !== "undefined" && RRG.paintRange) RRG.paintRange($("setSfxVolume"));
 }
 function renderPrivacy(){
   const idn = RRG.identity();
@@ -378,6 +402,18 @@ $("setVolume").addEventListener("input", function(){
   musicPrefSet({ volume: parseInt($("setVolume").value, 10) / 100 });
   $("setVolumeLabel").textContent = $("setVolume").value + "%";
   if (setState.previewAudio) setState.previewAudio.volume = musicPrefMuted() ? 0 : musicPrefVolume();
+});
+if ($("setSfxVolume")) $("setSfxVolume").addEventListener("input", function(){
+  if (!window.TPSfx) return;
+  TPSfx.set({ volume: parseInt($("setSfxVolume").value, 10) / 100 });
+  $("setSfxVolumeLabel").textContent = $("setSfxVolume").value + "%";
+});
+// A sample when the slider is let go, so the level can be heard.
+if ($("setSfxVolume")) $("setSfxVolume").addEventListener("change", function(){ if (window.TPSfx) TPSfx.play("confirm"); });
+if ($("setSfxEnabled")) $("setSfxEnabled").addEventListener("change", function(){
+  if (!window.TPSfx) return;
+  TPSfx.set({ enabled: $("setSfxEnabled").checked });
+  if ($("setSfxEnabled").checked) TPSfx.play("toggleOn");
 });
 $("setMusicEnabled").addEventListener("change", function(){
   musicPrefSet({ enabled: $("setMusicEnabled").checked });

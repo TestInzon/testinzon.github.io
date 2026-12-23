@@ -1590,6 +1590,7 @@ RRG.unlockAchievement = function(id){
     RRG._db.ref("users/" + RRG.user.uid + "/achievements/" + id)
       .set({ ts: firebase.database.ServerValue.TIMESTAMP, program: def.program })
       .then(function(){
+        if (window.TPSfx) window.TPSfx.play("achievement");   // v2.50.0
         RRG.toast(rrgT("ach.unlocked", { label: def.emoji + " " + achName(def) + (def.detail ? " (" + achDetail(def) + ")" : "") }));
       })
       .catch(function(){ delete RRG._achPending[id]; });
@@ -3229,6 +3230,11 @@ const RRG_STRINGS = {
   "set.on":            { en: "On", ko: "켜짐" },
   "set.musicOnOff":    { en: "Music on/off", ko: "음악 켜기/끄기" },
   "set.musicOnOffSub": { en: "Turn all background music off, everywhere in the game.", ko: "게임 전체의 배경 음악을 꺼요." },
+  "set.sfxH":          { en: "🔊 Sound effects", ko: "🔊 효과음" },
+  "set.sfxNote":       { en: "Short sounds for taps, the countdown, right and wrong words, stamps, results and more. They are separate from the music: turning one off leaves the other alone.", ko: "탭, 카운트다운, 맞은 단어와 틀린 단어, 도장, 결과 등에 짧은 소리가 나요. 음악과는 따로예요. 하나를 꺼도 다른 하나는 그대로예요." },
+  "set.sfxVolume":     { en: "Effects volume", ko: "효과음 볼륨" },
+  "set.sfxOnOff":      { en: "Sound effects on/off", ko: "효과음 켜기/끄기" },
+  "set.sfxOnOffSub":   { en: "Turn every sound effect off, everywhere in the game.", ko: "게임 전체의 효과음을 꺼요." },
   "set.stop":          { en: "⏸ Stop", ko: "⏸ 정지" },
   "set.preview":       { en: "▶ Preview", ko: "▶ 미리 듣기" },
   "set.yours":         { en: "♪ Yours", ko: "♪ 내 곡" },
@@ -6073,6 +6079,10 @@ function rrgEnsureProfilePanel(){
       // panel's one switch is the Game music master. It writes
       // the real pref, and on a game page the page's hook
       // applies it to the live engine at once.
+      if (t.id === "ppSfxEnabled" && window.TPSfx){
+        TPSfx.set({ enabled: t.checked });
+        if (t.checked) TPSfx.play("toggleOn");
+      }
       if (t.id === "ppMusicEnabled"){
         musicPrefSet({ enabled: t.checked });
         if (typeof window.__rrgPanelMusicApply === "function") window.__rrgPanelMusicApply();
@@ -6128,6 +6138,8 @@ function renderProfilePanel(){
   html += '<div class="pp-section"><div class="pp-section-title">' + rrgT("panel.gameMusic") + '</div>' +
     '<label class="switch-row pp-switch"><input type="checkbox" id="ppMusicEnabled"' + (musicPrefEnabled() ? " checked" : "") + '> ' + rrgT("set.musicOnOff") + '</label>' +
     (typeof window.__rrgPanelMusicHTML === "function" ? window.__rrgPanelMusicHTML() : "") +
+    // v2.50.0: sound effects, separate from music (sfx.js).
+    (window.TPSfx ? '<label class="switch-row pp-switch"><input type="checkbox" id="ppSfxEnabled" data-sfx-quiet' + (TPSfx.enabled() ? " checked" : "") + '> ' + rrgT("set.sfxOnOff") + '</label>' : "") +
   "</div>";
   html += '<div class="pp-section"><div class="pp-section-title">' + rrgT("panel.account") + '</div>';
   if (idn.guest){

@@ -1870,13 +1870,14 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.49.1">
-<script src="grand.js?v=2.49.1" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.49.1">
-<script src="nav-groups.js?v=2.49.1" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.50.0">
+<script src="grand.js?v=2.50.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.50.0">
+<script src="nav-groups.js?v=2.50.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.49.1">
-<script src="liquid-glass.js?v=2.49.1" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.50.0">
+<script src="sfx.js?v=2.50.0"></script>
+<script src="liquid-glass.js?v=2.50.0" defer></script>
 </head>
 <body class="grand">
 
@@ -2110,6 +2111,7 @@ var TP_STRINGS = {
   "panel.settings": { en: "⚙️ Settings", ko: "⚙️ 설정" },
   "panel.gameMusic": { en: "🎵 Game music", ko: "🎵 게임 음악" },
   "set.musicOnOff": { en: "Music on/off", ko: "음악 켜기/끄기" },
+  "set.sfxOnOff": { en: "Sound effects on/off", ko: "효과음 켜기/끄기" },
   "home.studyH": { en: "📖 Study", ko: "📖 공부" },
   "home.gamesH": { en: "🎮 Games", ko: "🎮 게임" },
   "panel.guestNote": { en: "You're playing as a guest — this profile lives on this device only.", ko: "게스트로 플레이 중이에요 — 이 프로필은 이 기기에만 저장돼요." },
@@ -4458,6 +4460,20 @@ init();
     track.addEventListener("click", function(e){
       var sp = e.target && e.target.closest ? e.target.closest(".blank") : null;
       if (!sp || !track.contains(sp)) return;
+      /* v2.50.0: Origin's quiet sounds (sfx.js) — a soft flick for any
+         word tapped open or closed, and a chime when the tap uncovers
+         the last hidden word of its verse. */
+      if (window.TPSfx && !sp.classList.contains("not-hidden")){
+        var verseDone = false;
+        if (sp.classList.contains("revealed")){
+          var sib = track.querySelectorAll('.blank[data-c="' + sp.dataset.c + '"][data-v="' + sp.dataset.v + '"]');
+          verseDone = sib.length > 0;
+          for (var si = 0; si < sib.length; si++){
+            if (!sib[si].classList.contains("revealed") && !sib[si].classList.contains("not-hidden")) { verseDone = false; break; }
+          }
+        }
+        TPSfx.play(verseDone ? "seal" : "flick");
+      }
       if (!sp.classList.contains("revealed") || sp.classList.contains("not-hidden")) return;
       /* v2.9.0: every reveal can complete a chapter — check the
          chapter facts (debounced) alongside the word counting. */
@@ -4545,7 +4561,7 @@ init();
     try {
       tpDB().ref("users/" + uid + "/achievements/" + id)
         .set({ ts: firebase.database.ServerValue.TIMESTAMP, program: "origin" })
-        .then(function(){ tpToast(tpT("ach.unlocked", { label: def.emoji + " " + tpT("ach." + def.id + ".name") + (def.detail ? " (" + tpT("ach." + def.id + ".detail") + ")" : "") })); })
+        .then(function(){ if (window.TPSfx) TPSfx.play(def.milestone ? "milestone" : "achievement"); tpToast(tpT("ach.unlocked", { label: def.emoji + " " + tpT("ach." + def.id + ".name") + (def.detail ? " (" + tpT("ach." + def.id + ".detail") + ")" : "") })); })
         .catch(function(){ delete tpAchPending[id]; });
     } catch(e){ delete tpAchPending[id]; }
   }
@@ -5086,6 +5102,10 @@ init();
            app-common.js — the localStorage key IS the contract
            (same origin, the key the game pages' musicPrefEnabled
            reads), so the switch writes it directly. */
+        if (t.id === "ppSfxEnabled" && window.TPSfx) {
+          TPSfx.set({ enabled: t.checked });
+          if (t.checked) TPSfx.play("toggleOn");
+        }
         if (t.id === "ppMusicEnabled") {
           try { localStorage.setItem("rrgMusicEnabled", t.checked ? "1" : "0"); } catch(e){}
         }
@@ -5126,6 +5146,7 @@ init();
       '<div class="pp-theme">' + tpLangSegHTML() + "</div></div>" +
       '<div class="pp-section"><div class="pp-section-title">' + tpT("panel.gameMusic") + '</div>' +
         '<label class="switch-row pp-switch"><input type="checkbox" id="ppMusicEnabled"' + (tpMusicOn ? " checked" : "") + '> ' + tpT("set.musicOnOff") + '</label>' +
+        (window.TPSfx ? '<label class="switch-row pp-switch"><input type="checkbox" id="ppSfxEnabled" data-sfx-quiet' + (TPSfx.enabled() ? " checked" : "") + '> ' + tpT("set.sfxOnOff") + '</label>' : "") +
       "</div>" +
       '<div class="pp-section"><div class="pp-section-title">' + tpT("panel.account") + '</div>';
     if (idn.guest) {

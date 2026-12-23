@@ -1,0 +1,202 @@
+/* sfx.js — v2.50.0 · sound effects, made in the browser
+   ─────────────────────────────────────────────────────
+   The owner, 23 Dec 2026: "It will be good if everything has a sound effect
+   in the games", then "do as suggested": on by default at 60%, and
+   Origin gets quiet sounds too.
+   · Every sound is synthesised here with the Web Audio API: no files,
+     no downloads, no licences.
+   · Its own switch and volume, apart from music: localStorage
+     "tpSfxEnabled" ("0" = off; anything else, or nothing, = on) and
+     "tpSfxVol" (0–1, default 0.6). Music settings don't touch it.
+   · Easy on repeat: every sound is short; pitch varies by up to ±2%
+     each time; frequent sounds (key, tap) are the quietest and are
+     rate-limited so they can't pile up; every note is in C major
+     pentatonic (C D E G A), so effects sit with the music.
+   · A sound never plays before the player has touched the page
+     (browsers block that anyway), never while the tab is hidden, and
+     never in a prerender.
+   · TPSfx.play(name, opts) is the only entry point. Shared with the
+     3D race: its start lights use "count" and "go", so the race and
+     the game countdown sound the same. */
+(function(){
+  "use strict";
+  var LS_ON = "tpSfxEnabled", LS_VOL = "tpSfxVol";
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function enabled(){ return lsGet(LS_ON) !== "0"; }
+  function volume(){ var v = parseFloat(lsGet(LS_VOL)); return isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.6; }
+
+  var ctx = null, master = null, unlocked = false;
+  function ensure(){
+    if (ctx) return ctx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      ctx = new AC();
+      master = ctx.createGain();
+      /* A gentle limiter so stacked sounds never clip. */
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 6;
+      comp.attack.value = 0.003; comp.release.value = 0.12;
+      master.connect(comp); comp.connect(ctx.destination);
+      master.gain.value = volume();
+    } catch(e){ ctx = null; }
+    return ctx;
+  }
+  function unlock(){
+    unlocked = true;
+    var c = ensure();
+    if (c && c.state === "suspended" && c.resume) { try { c.resume(); } catch(e){} }
+  }
+  ["pointerdown", "keydown", "touchstart"].forEach(function(ev){
+    window.addEventListener(ev, unlock, { capture: true, passive: true });
+  });
+
+  /* C major pentatonic, by name. */
+  var N = { C4:261.63, D4:293.66, E4:329.63, G4:392.00, A4:440.00,
+            C5:523.25, D5:587.33, E5:659.25, G5:783.99, A5:880.00,
+            C6:1046.50, D6:1174.66, E6:1318.51, G6:1567.98, A6:1760.00,
+            C3:130.81, G3:196.00, A3:220.00, E3:164.81 };
+
+  function jitter(){ return 1 + (Math.random() * 0.04 - 0.02); }
+
+  /* One voice: an oscillator through its own envelope. */
+  function tone(freq, start, dur, opts){
+    opts = opts || {};
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = opts.type || "sine";
+    o.frequency.setValueAtTime(freq, start);
+    if (opts.to) o.frequency.exponentialRampToValueAtTime(opts.to, start + dur);
+    var peak = opts.gain == null ? 0.3 : opts.gain, a = opts.attack || 0.004;
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(peak, start + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g);
+    if (opts.filter){
+      var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = opts.filter;
+      g.connect(f); f.connect(master);
+    } else g.connect(master);
+    o.start(start); o.stop(start + dur + 0.02);
+  }
+  /* A short burst of filtered noise: stamps, flicks, whooshes. */
+  var noiseBuf = null;
+  function noise(start, dur, opts){
+    opts = opts || {};
+    if (!noiseBuf){
+      noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.6), ctx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    var s = ctx.createBufferSource(); s.buffer = noiseBuf;
+    var f = ctx.createBiquadFilter(); f.type = opts.kind || "bandpass";
+    f.frequency.setValueAtTime(opts.freq || 1800, start);
+    if (opts.to) f.frequency.exponentialRampToValueAtTime(opts.to, start + dur);
+    f.Q.value = opts.q || 1.2;
+    var g = ctx.createGain(), peak = opts.gain == null ? 0.25 : opts.gain;
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(peak, start + (opts.attack || 0.003));
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    s.connect(f); f.connect(g); g.connect(master);
+    s.start(start, Math.random() * 0.3); s.stop(start + dur + 0.02);
+  }
+
+  /* The sound book. Each entry: [min gap between plays in ms, player].
+     Volumes are relative; the player's volume scales them all. */
+  var BOOK = {
+    /* everywhere */
+    tap:      [45,  function(t, j){ tone(N.G5 * j, t, 0.05, { type: "triangle", gain: 0.07 }); }],
+    toggleOn: [60,  function(t, j){ tone(N.E5 * j, t, 0.06, { type: "triangle", gain: 0.12 }); tone(N.A5 * j, t + 0.05, 0.08, { type: "triangle", gain: 0.12 }); }],
+    toggleOff:[60,  function(t, j){ tone(N.A5 * j, t, 0.06, { type: "triangle", gain: 0.1 }); tone(N.E5 * j, t + 0.05, 0.08, { type: "triangle", gain: 0.1 }); }],
+    open:     [80,  function(t, j){ noise(t, 0.12, { freq: 700, to: 2600, gain: 0.08, q: 0.8 }); }],
+    close:    [80,  function(t, j){ noise(t, 0.12, { freq: 2600, to: 700, gain: 0.07, q: 0.8 }); }],
+    error:    [200, function(t, j){ tone(N.A3, t, 0.11, { type: "square", gain: 0.06, filter: 900 }); tone(N.G3, t + 0.1, 0.16, { type: "square", gain: 0.06, filter: 900 }); }],
+    confirm:  [120, function(t, j){ tone(N.C5 * j, t, 0.09, { gain: 0.16 }); tone(N.G5 * j, t + 0.07, 0.16, { gain: 0.16 }); }],
+    copy:     [120, function(t, j){ tone(N.D6 * j, t, 0.05, { type: "triangle", gain: 0.1 }); tone(N.A6 * j, t + 0.04, 0.08, { type: "triangle", gain: 0.1 }); }],
+    /* lobby */
+    join:     [150, function(t, j){ tone(N.G4 * j, t, 0.09, { gain: 0.16 }); tone(N.C5 * j, t + 0.08, 0.09, { gain: 0.16 }); tone(N.E5 * j, t + 0.16, 0.16, { gain: 0.16 }); }],
+    leave:    [150, function(t, j){ tone(N.E5 * j, t, 0.09, { gain: 0.13 }); tone(N.C5 * j, t + 0.08, 0.09, { gain: 0.13 }); tone(N.G4 * j, t + 0.16, 0.14, { gain: 0.13 }); }],
+    bot:      [150, function(t, j){ tone(N.C5, t, 0.05, { type: "square", gain: 0.05, filter: 2200 }); tone(N.G5, t + 0.06, 0.05, { type: "square", gain: 0.05, filter: 2200 }); tone(N.C6, t + 0.12, 0.08, { type: "square", gain: 0.05, filter: 2200 }); }],
+    ready:    [100, function(t, j){ tone(N.A5 * j, t, 0.1, { type: "triangle", gain: 0.12 }); }],
+    chat:     [400, function(t, j){ tone(N.E6 * j, t, 0.07, { gain: 0.08 }); tone(N.C6 * j, t + 0.07, 0.1, { gain: 0.07 }); }],
+    start:    [300, function(t, j){ [N.C5, N.E5, N.G5, N.C6].forEach(function(f, i){ tone(f, t + i * 0.07, 0.14, { type: "triangle", gain: 0.14 }); }); }],
+    /* countdown (shared with the 3D race's start lights) */
+    count:    [300, function(t, j){ tone(N.G4, t, 0.16, { type: "square", gain: 0.09, filter: 2400 }); }],
+    go:       [300, function(t, j){ tone(N.G5, t, 0.32, { type: "square", gain: 0.11, filter: 3200 }); tone(N.C6, t, 0.32, { type: "triangle", gain: 0.1 }); }],
+    /* playing */
+    key:      [35,  function(t, j){ noise(t, 0.025, { freq: 3800 * j, gain: 0.035, q: 2 }); }],
+    correct:  [50,  function(t, j, o){ var f = [N.C5, N.D5, N.E5, N.G5, N.A5][(o && o.step || 0) % 5]; tone(f * j, t, 0.08, { type: "triangle", gain: 0.09 }); }],
+    wrong:    [80,  function(t, j){ tone(N.E3 * j, t, 0.1, { type: "sine", gain: 0.2, to: N.C3 }); }],
+    streak:   [300, function(t, j, o){ var lvl = (o && o.level) || 1, base = [N.C6, N.D6, N.E6][Math.min(2, lvl - 1)]; tone(base, t, 0.08, { gain: 0.12 }); tone(base * 1.5, t + 0.06, 0.16, { gain: 0.12 }); }],
+    warn:     [600, function(t, j){ tone(N.A5, t, 0.06, { type: "square", gain: 0.05, filter: 2000 }); }],
+    handin:   [300, function(t, j){ noise(t, 0.28, { freq: 400, to: 4000, gain: 0.12, q: 0.7, attack: 0.04 }); tone(N.G5, t + 0.18, 0.14, { gain: 0.1 }); }],
+    tick:     [40,  function(t, j){ tone(N.C6 * j, t, 0.03, { type: "triangle", gain: 0.05 }); }],
+    win:      [800, function(t, j){ [[N.C5,0],[N.E5,.1],[N.G5,.2],[N.C6,.32]].forEach(function(p){ tone(p[0], t + p[1], 0.22, { type: "triangle", gain: 0.15 }); });
+                                    tone(N.E6, t + 0.32, 0.5, { gain: 0.09 }); tone(N.G6, t + 0.32, 0.5, { gain: 0.06 }); }],
+    finish:   [800, function(t, j){ tone(N.G4, t, 0.16, { type: "triangle", gain: 0.13 }); tone(N.C5, t + 0.13, 0.16, { type: "triangle", gain: 0.13 }); tone(N.E5, t + 0.26, 0.34, { type: "triangle", gain: 0.12 }); }],
+    /* Stamp the Word */
+    stamp:    [60,  function(t, j){ noise(t, 0.07, { kind: "lowpass", freq: 900, gain: 0.3 }); tone(N.G5 * j, t + 0.01, 0.09, { type: "triangle", gain: 0.1 }); }],
+    stampBad: [60,  function(t, j){ noise(t, 0.09, { kind: "lowpass", freq: 380, gain: 0.32 }); tone(N.C3, t, 0.12, { gain: 0.14 }); }],
+    streakLost:[300,function(t, j){ tone(N.E5, t, 0.09, { type: "triangle", gain: 0.1 }); tone(N.C5, t + 0.08, 0.09, { type: "triangle", gain: 0.1 }); tone(N.A4, t + 0.16, 0.18, { type: "triangle", gain: 0.09 }); }],
+    /* Origin: quiet */
+    flick:    [40,  function(t, j){ noise(t, 0.05, { kind: "highpass", freq: 2400 * j, gain: 0.04, q: 0.6 }); }],
+    seal:     [300, function(t, j){ tone(N.E5, t, 0.3, { gain: 0.09 }); tone(N.A5, t + 0.08, 0.4, { gain: 0.07 }); }],
+    milestone:[800, function(t, j){ [N.G5, N.C6, N.E6].forEach(function(f, i){ tone(f, t + i * 0.09, 0.4, { gain: 0.08 }); }); }],
+    /* achievements */
+    achievement:[800,function(t, j){ tone(N.C6, t, 0.12, { type: "triangle", gain: 0.13 }); tone(N.G6, t + 0.09, 0.12, { type: "triangle", gain: 0.12 });
+                                    tone(N.C6 * 2, t + 0.18, 0.4, { gain: 0.08 }); noise(t + 0.18, 0.3, { kind: "highpass", freq: 6000, gain: 0.03 }); }]
+  };
+
+  var lastAt = {}, pendingTap = null, lastAny = 0;
+  function play(name, opts){
+    try {
+      var entry = BOOK[name];
+      if (!entry || !enabled() || !unlocked) return false;
+      if (document.hidden || document.prerendering) return false;
+      if (volume() <= 0) return false;
+      var now = (window.performance && performance.now()) || Date.now();
+      if (lastAt[name] && now - lastAt[name] < entry[0]) return false;
+      var c = ensure(); if (!c) return false;
+      if (c.state === "suspended" && c.resume) { try { c.resume(); } catch(e){} }
+      lastAt[name] = now;
+      if (name !== "tap"){
+        lastAny = now;
+        if (pendingTap){ clearTimeout(pendingTap); pendingTap = null; }
+      }
+      master.gain.setValueAtTime(volume(), c.currentTime);
+      entry[1](c.currentTime + 0.005, jitter(), opts || {});
+      return true;
+    } catch(e){ return false; }
+  }
+
+  /* Taps and switches, everywhere: a button press plays the tap
+     unless something more specific played for the same press. */
+  document.addEventListener("click", function(e){
+    var el = e.target && e.target.closest && e.target.closest("button, a.btn, a.button, [role=button], .mode-choice");
+    if (!el || el.disabled) return;
+    if (el.id === "sbToggleBtn") return;   /* the menu plays open/close itself, below */
+    var at = (window.performance && performance.now()) || Date.now();
+    if (pendingTap) clearTimeout(pendingTap);
+    pendingTap = setTimeout(function(){ pendingTap = null; if (lastAny < at) play("tap"); }, 0);
+  }, true);
+  document.addEventListener("change", function(e){
+    var el = e.target;
+    if (el && el.type === "checkbox" && !el.hasAttribute("data-sfx-quiet")) play(el.checked ? "toggleOn" : "toggleOff");
+  }, true);
+  document.addEventListener("click", function(e){
+    var b = e.target && e.target.closest && e.target.closest("#sbToggleBtn");
+    if (!b) return;
+    setTimeout(function(){ play(b.getAttribute("aria-expanded") === "true" ? "open" : "close"); }, 0);
+  }, false);
+
+  window.TPSfx = {
+    play: play,
+    enabled: enabled,
+    volume: volume,
+    set: function(patch){
+      if (patch.enabled !== undefined) lsSet(LS_ON, patch.enabled ? "1" : "0");
+      if (patch.volume !== undefined) lsSet(LS_VOL, String(Math.min(1, Math.max(0, +patch.volume || 0))));
+      if (master && ctx) master.gain.setValueAtTime(volume(), ctx.currentTime);
+    },
+    names: function(){ return Object.keys(BOOK); }
+  };
+})();

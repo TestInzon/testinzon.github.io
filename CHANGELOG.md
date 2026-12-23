@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.50.0] — 2026-12-23 AEDT — 🔊 Sound effects in the games and Origin
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "It will be good if everything has a sound effect in the games", then "do as suggested": on by default at 60%, Origin gets quiet sounds too; revert point 6a82766). **Files:** sfx.js (NEW), fast-victorious.html, stamp.html, origin.html, settings.html, app-common.js, the 8 live pages (`?v=2.50.0`, new script tag), tests/check-v2500.js (NEW).
+- **Made in the browser:** every sound is synthesised with the Web Audio API. There are no sound files and no licences.
+- **Own settings:** a Sound effects panel in Settings (on/off and volume, with a sample when you let go of the slider) and a switch in the profile panel on every page. On by default at 60%. Separate from music.
+- **Easy on repeat:** short sounds, a ±2% pitch wobble, quiet and rate-limited taps and key ticks, every note in C major pentatonic, a limiter so sounds never clip. Silent until the player first touches the page, and while the tab is hidden.
+- **Everywhere:** button taps, switches on and off, the menu opening and closing, achievements.
+- **Lobby:** player joins, leaves, bot joins, someone else's new chat message (not the chat history), invite copied.
+- **Countdown:** a tick on 3, 2, 1 and a brighter GO. These two sounds are the ones the 3D race's start lights should use, so both sound the same.
+- **Fast & Victorious:** a soft key tick, a note for each finished word that's right (climbing the scale as the run grows), a low thud for a wrong one, chimes at 5, 10 and 20 in a row, a tick each second of the last ten, the hand-in whoosh, a win fanfare or finish sound, and a chime for session titles.
+- **Stamp the Word:** a stamp for each word, chimes at 5, 10 and 20 in a row, a dull thump for a wrong word (a falling run if it broke 5 or more), a chime for each finished verse, and win or finish at the end.
+- **Origin (quiet):** a soft flick when a word is tapped open or closed, a chime when the last hidden word of a verse is uncovered, and a bigger chime for word milestones.
+- tests/check-v2500.js — 36/36 (runs sfx.js against a fake audio engine: default on at 60%, off and volume 0 silent, rate limits, silent before the first touch and in a hidden tab, every sound makes sound, notes stay in key, a tap is dropped when the same press made its own sound; plus every hook in the pages).
+
+---
+
 ## 🚀 [2.49.1] — 2026-12-23 AEDT — ⭕ Curves inside the pills follow the outer curve
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "the ratio by which the curves of these elements are, not matching the outer pill"; revert point d33df79). **Files:** shell-pills.css, the 8 live pages (`?v=2.49.1`), tests/check-v2470.js (geometry rules may span both modes), tests/check-v2491.js (NEW).
