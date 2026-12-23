@@ -14,9 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.43.0] — 2026-12-23 AEDT — 💥 The cover-art comic look, site-wide (cleaner on Home and Origin)
+## 🚀 [2.43.0] — 2026-12-23 AEDT — 💥 The cover-art comic look, site-wide (cleaner on Home and Origin)
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** — on branch `comic-style`. **Source:** the owner, 23 Dec 2026: "I really want everything styled like the cover arts!", then "Whole site", then "But cleaner on the home and origin". **Files:** comic.css (NEW), index.html, home.html, friends.html, profile.html, settings.html, origin.html, fast-victorious.html, stamp.html (one font link + one stylesheet link each; Home and Origin also get `class="comic-clean"` on body), tests/check-v2430.js (NEW), CHANGELOG.md. Dormant pages (impostor, messages) untouched. No database-rules change.
+**Status: 🚀 DEPLOYED to Test + VERIFIED LIVE** (23 Dec 2026, Pages run #115, commit c14baf5, on the owner's "Yes, put it on Test"; walked Home, Origin and Fast & Victorious at 1440 wide, Origin and Stamp at 500 wide; revert point d410328). **Source:** the owner, 23 Dec 2026: "I really want everything styled like the cover arts!", then "Whole site", then "But cleaner on the home and origin". **Files:** comic.css (NEW), index.html, home.html, friends.html, profile.html, settings.html, origin.html, fast-victorious.html, stamp.html (one font link + one stylesheet link each; Home and Origin also get `class="comic-clean"` on body), tests/check-v2430.js (NEW), CHANGELOG.md. Dormant pages (impostor, messages) untouched. No database-rules change.
 
 ### 💥 1 · The comic language (comic.css, loaded last on every live page)
 - **Lettering:** titles and panel headings in Bangers (Black Han Sans for Hangul), the game names in white with a black ink stroke and a red offset shadow, like the covers' title blocks.
