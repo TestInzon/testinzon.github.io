@@ -58,6 +58,9 @@ function run(activeIn, store){
 const js = read("nav-groups.js");
 check("timing: 300ms hover-intent pause and 500ms close (NN/g)", /HOVER_OPEN_MS = 300, HOVER_CLOSE_MS = 500/.test(js));
 check("css: longest item reveal stays within 300ms", /nth-child\(3\)\{ transition-delay:\.09s/.test(css) && /transform \.2s/.test(css));
+check("v2.45.1: hub group heads use the same icon slot as the rows", /'<span class="sb-icon">' \+ icon \+ '<\/span><span class="sb-label sb-group-title">'/.test(common) && /group\("study", "📖", rrgT\("nav\.study"\)/.test(common));
+check("v2.45.1: Origin group heads use the same icon slot", (origin.match(/<span class="sb-icon">(📖|🎮)<\/span><span class="sb-label sb-group-title" data-i18n="nav\.(study|games)">/g) || []).length === 2);
+check("v2.45.1: nav.study / nav.games strings in both tables", (common.match(/"nav\.(study|games)":/g) || []).length === 2 && (origin.match(/"nav\.(study|games)":/g) || []).length === 2);
 let store = {};
 let w = run("games", store);
 check("walk: the group holding the current page starts open", w.groups.games.g.cls.has("is-open") && w.groups.games.head.attrs["aria-expanded"] === "true" && !("inert" in w.groups.games.items.attrs));

@@ -2744,6 +2744,8 @@ const RRG_STRINGS = {
      shell.sessionTitleStamp) and for nav.origin. */
   "nav.stamp":       { en: "Stamp the Word", ko: "Stamp the Word" },
   "nav.settings":    { en: "Settings", ko: "설정" },
+  "nav.study":       { en: "Study", ko: "공부" },
+  "nav.games":       { en: "Games", ko: "게임" },
   "shell.signin":    { en: "Sign in", ko: "로그인" },
   "shell.guest":     { en: "Guest", ko: "게스트" },
   "shell.player":    { en: "Player", ko: "플레이어" },
@@ -5738,11 +5740,11 @@ function renderShell(){
       return '<a class="sb-item' + (active ? " active" : "") + '" href="' + href + '"' + (active ? ' aria-current="page"' : "") + ">" +
         '<span class="sb-icon">' + icon + '</span><span class="sb-label">' + label + "</span>" + badge + "</a>";
     };
-    const group = function(key, title, itemsHTML){
+    const group = function(key, icon, title, itemsHTML){
       const id = "sbGrp-" + key;
       return '<div class="sb-group" data-group="' + key + '">' +
         '<button type="button" class="sb-group-head" aria-expanded="false" aria-controls="' + id + '">' +
-          '<span class="sb-group-title">' + title + '</span><span class="sb-chev" aria-hidden="true"></span></button>' +
+          '<span class="sb-icon">' + icon + '</span><span class="sb-label sb-group-title">' + title + '</span><span class="sb-chev" aria-hidden="true"></span></button>' +
         '<div class="sb-group-items" id="' + id + '" inert><div class="sb-group-inner">' + itemsHTML + '</div></div></div>';
     };
     sb.innerHTML =
@@ -5783,9 +5785,9 @@ function renderShell(){
           // group holding the current page starts open), and
           // Settings is a plain row at the same level as Home and
           // Friends. Origin's drawer carries the same markup.
-          group("study", rrgT("home.studyH"),
+          group("study", "📖", rrgT("nav.study"),
             item(READ_URL, "📖", rrgT("nav.origin"), "read")) +
-          group("games", rrgT("home.gamesH"),
+          group("games", "🎮", rrgT("nav.games"),
             item("fast-victorious.html", "🎮", rrgT("nav.showdown"), "game") +
             item("stamp.html", "🖊", rrgT("nav.stamp"), "stamp")) +
           '<div class="sb-divider" role="separator"></div>' +

@@ -14,9 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.45.0] — 2026-12-23 AEDT — 🧭 Menu groups: Study and Games open to show their pages
+## 🔨 [2.45.1] — 2026-12-23 AEDT — 🧭 Menu groups: headings line up with the other rows
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `menu-groups`; waits for the owner's yes to go on Test). **Source:** the owner, 23 Dec 2026: "in the top left pill's modal can we append the Origin, Fast & Victorious and Stamp the Word inside of Study and Games respectively? maybe they appear when hovering over it … for phone maybe they appear after clicking on it … Settings … should be same hierarchy as Home and Friends." **Files:** app-common.js, origin.html, nav-groups.js (NEW), nav-groups.css (NEW), the 8 live pages (links), tests/check-v2450.js (NEW), CHANGELOG.md. No database-rules change.
+**Status: 🔨 BUILT** (found on the v2.45.0 walk on Test). **Files:** app-common.js, origin.html, tests/check-v2450.js, CHANGELOG.md.
+- The Study and Games headings carried their emoji inside the text, so they sat 12px left of Home, Friends and Settings with a smaller icon. They now use the same icon slot and label as every other row (new strings `nav.study` / `nav.games`, English and Korean, in the hub table and Origin's).
+
+---
+
+## 🚀 [2.45.0] — 2026-12-23 AEDT — 🧭 Menu groups: Study and Games open to show their pages
+
+**Status: 🚀 DEPLOYED to Test** (23 Dec 2026, Pages run #117, commit 7f1363b, on the owner's "All yes" to putting the menu on Test; revert point 96e9d2e. Walked at 1440 wide: Games starts open on F&V, Study opens on hover; one alignment fix → v2.45.1). **Source:** the owner, 23 Dec 2026: "in the top left pill's modal can we append the Origin, Fast & Victorious and Stamp the Word inside of Study and Games respectively? maybe they appear when hovering over it … for phone maybe they appear after clicking on it … Settings … should be same hierarchy as Home and Friends." **Files:** app-common.js, origin.html, nav-groups.js (NEW), nav-groups.css (NEW), the 8 live pages (links), tests/check-v2450.js (NEW), CHANGELOG.md. No database-rules change.
 
 ### ✨ 1 · Study and Games become openable groups
 - Menu order: Home, Friends, **Study ▸** (Origin), **Games ▸** (Fast & Victorious, Stamp the Word), a divider, then Settings as a plain row like Home and Friends.
