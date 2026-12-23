@@ -3692,6 +3692,7 @@ const RRG_STRINGS = {
      v2.21.0's, native proofread still owed. ── */
   "st.tagline":        { en: "The verse is on the page — with some words missing. Stamp in the missing words, race the clock, and pile up the points.", ko: "구절은 페이지에 있지만 단어가 빠져 있어요. 빠진 단어를 찍어 넣고, 시계와 겨루며, 점수를 쌓으세요." },
   "st.roundInProgress": { en: "🖊 Round in progress", ko: "🖊 라운드 진행 중" },
+  "st.roundLabel":     { en: "🖊 {label} — stamp the missing words", ko: "🖊 {label} — 빠진 단어를 찍어요" },   // v2.56.6: Stamp said "reciting from memory"
   "st.mpH":            { en: "👥 Multiplayer · 1–10 players", ko: "👥 멀티플레이어 · 1–10명" },
   "st.mpNote":         { en: "The host creates a match from the verses and settings above. Friends can join from another computer, network or country with the six-character code. Solo play always remains available.", ko: "방장은 위의 구절과 설정으로 경기를 만들어요. 친구들은 여섯 자리 코드로 다른 컴퓨터, 네트워크, 나라에서도 들어올 수 있어요. 혼자 플레이는 언제나 가능해요." },
   "st.soloNote":       { en: "No room, no code, no waiting — a solo match with the verses and settings above.", ko: "방도, 코드도, 기다림도 없이 — 위의 구절과 설정으로 혼자 경기를 해요." },

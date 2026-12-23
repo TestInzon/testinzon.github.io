@@ -15,7 +15,8 @@ function run(brands, supports){
   const doc = { documentElement: { classList: { add: c => classes.add(c) } }, body: { appendChild: n => appended.push(n) },
     getElementById: () => null, createElementNS: () => ({ setAttribute(){}, style: {}, set innerHTML(v){ this.html = v; } }), addEventListener(){} };
   const ctx = { navigator: brands ? { userAgentData: { brands: brands.map(b => ({ brand: b })) } } : {}, document: doc,
-    window: { CSS: { supports: () => supports } }, CSS: { supports: () => supports } };
+    CSS: { supports: () => supports } };
+  ctx.window = ctx;   // v2.56.6: window IS the global object, as in a browser
   vm.createContext(ctx); vm.runInContext(js, ctx);
   return { on: classes.has("lg-on"), filter: appended[0] && appended[0].html };
 }

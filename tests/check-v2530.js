@@ -19,11 +19,13 @@ function world(){
       querySelector(sel){ return this.kids[sel.slice(1)]; } }; return el; } };
   doc.body = { appendChild(el){ doc.note = el; } };
   const nav = { onLine: true };
-  const ctx = { window: win, document: doc, navigator: nav, Math,
+  // v2.56.6: window IS the global object, as in a browser.
+  const ctx = Object.assign(win, { document: doc, navigator: nav, Math,
     Date: { now: () => t },
     setTimeout(fn, ms){ timers.push({ at: t + (ms || 0), fn }); return timers.length; },
     clearTimeout(id){ if (timers[id - 1]) timers[id - 1].fn = null; },
-    setInterval(fn, ms){ timers.push({ at: t + ms, fn, every: ms }); return timers.length; } };
+    setInterval(fn, ms){ timers.push({ at: t + ms, fn, every: ms }); return timers.length; } });
+  ctx.window = ctx;
   vm.createContext(ctx); vm.runInContext(src, ctx);
   function advance(ms){
     const end = t + ms;

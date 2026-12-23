@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.56.5">
-<link rel="stylesheet" href="game-frame.css?v=2.56.5">
+<link rel="stylesheet" href="app.css?v=2.56.6">
+<link rel="stylesheet" href="game-frame.css?v=2.56.6">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,14 +66,14 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.56.5">
-<link rel="stylesheet" href="nav-groups.css?v=2.56.5">
-<script src="nav-groups.js?v=2.56.5" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.56.6">
+<link rel="stylesheet" href="nav-groups.css?v=2.56.6">
+<script src="nav-groups.js?v=2.56.6" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.56.5">
-<script src="sfx.js?v=2.56.5"></script>
-<script src="conn.js?v=2.56.5"></script>
-<script src="liquid-glass.js?v=2.56.5" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.56.6">
+<script src="sfx.js?v=2.56.6"></script>
+<script src="conn.js?v=2.56.6"></script>
+<script src="liquid-glass.js?v=2.56.6" defer></script>
 </head>
 <body class="game-page stamp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -89,7 +89,7 @@
 <div class="game-bg" aria-hidden="true"></div>
 <div id="topbar"></div>
 <div id="sidebar"></div>
-<div class="roundbar" id="roundbar"><span class="round-label" id="roundLabel" data-i18n="st.roundInProgress">🖊 Round in progress</span><button type="button" class="round-exit" id="roundMuteBtn" aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria">🔊</button><button type="button" class="round-exit" id="roundExitBtn" aria-label="Exit round" data-i18n-aria="sd.exitAria">✕</button></div>
+<div class="roundbar" id="roundbar"><span class="round-label" id="roundLabel"></span><button type="button" class="round-exit" id="roundMuteBtn" aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria">🔊</button><button type="button" class="round-exit" id="roundExitBtn" aria-label="Exit round" data-i18n-aria="sd.exitAria">✕</button></div>
 <!-- v2.2.9 (the owner: "let's do the same for the showdown with the word
      Showdown under it"): the hero band replaces the old brand header,
      mirroring the sign-in page (v2.2.6) and Origin (v2.8.7) — the
@@ -748,11 +748,11 @@ try {
   <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.56.5"></script>
-<script src="translations-niv1984.js?v=2.56.5"></script>
-<script src="translations-korean.js?v=2.56.5"></script>
-<script src="firebase-config.js?v=2.56.5"></script>
-<script src="app-common.js?v=2.56.5"></script>
+<script src="translations-niv2011.js?v=2.56.6"></script>
+<script src="translations-niv1984.js?v=2.56.6"></script>
+<script src="translations-korean.js?v=2.56.6"></script>
+<script src="firebase-config.js?v=2.56.6"></script>
+<script src="app-common.js?v=2.56.6"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -4770,7 +4770,7 @@ function enterRoundChrome(){
   document.body.classList.add("in-round");
   const label = $("roundLabel");
   if (label){
-    try { label.textContent = RRG.t("sd.roundLabel", { label: refLabel(getPassage()) }); } catch(e){}
+    try { label.textContent = RRG.t("st.roundLabel", { label: refLabel(getPassage()) }); } catch(e){}
   }
 }
 function exitRoundChrome(){ document.body.classList.remove("in-round"); }
@@ -5851,6 +5851,33 @@ function sdPlaceHidePct(inLobby){
   if (wrap.parentNode === anchor.parentNode && wrap.previousSibling === anchor) return;
   anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
 }
+// v2.56.6: the round bar follows the stage — one source of truth.
+// Root cause of "Round in progress" on the result screen: the bar was
+// switched on by enterRoundChrome at the start of a round but only
+// switched off by some exits (leave, abandon), never by grading, so
+// the result stage kept body.in-round and the bar. And the label's
+// static data-i18n text ("Round in progress") was re-applied over the
+// live label whenever the page re-translated. Now every stage
+// placement decides: a round shows the bar (reciting, or the round
+// still running for others once you've handed in); the lobby and the
+// results never do. Countdown and the restore cover keep whatever was
+// there, so a round's start is unchanged.
+function sdSyncRoundChrome(d){
+  if (!d) return;
+  if (d.stage === "round"){
+    document.body.classList.add("in-round");
+    const label = $("roundLabel");
+    if (label){
+      let txt = "";
+      try {
+        txt = d.beat === "recite" ? RRG.t("st.roundLabel", { label: refLabel(getPassage()) }) : RRG.t("st.roundInProgress");
+      } catch(e){}
+      if (txt && label.textContent !== txt) label.textContent = txt;
+    }
+  } else if (d.stage === "pregame" || d.stage === "results" || d.stage === "result"){
+    document.body.classList.remove("in-round");
+  }
+}
 function sdApplyStage(){
   const root = $("stageRoot");
   if (!root) return;
@@ -5869,6 +5896,7 @@ function sdApplyStage(){
     document.documentElement.classList.remove("sd-restoring");
   }
   const d = mpDeriveStage();
+  sdSyncRoundChrome(d);
   const desktop = sdIsDesktop();
   /* v2.38.0: the pregame stage is single-layout at every
      width — its three zones live INSIDE the lobby panel

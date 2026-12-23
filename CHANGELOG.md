@@ -14,6 +14,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.56.6] — 2026-12-23 AEDT — 🎯 No "Round in progress" bar on the result screen
+
+**Status: 🚀 DEPLOYED to Test** (reported from the spaced-review work; revert point 8450d22). **Files:** fast-victorious.html, stamp.html, app-common.js (st.roundLabel, both languages), the live pages (`?v=2.56.6`), tests/check-v2566.js (NEW), tests/check-v2490.js, check-v2500.js, check-v2530.js (harnesses).
+
+### 🔍 Root cause
+- The round bar was switched on by enterRoundChrome when a round started, but switched off only by some exits (leave, abandon), never by grading. A solo game graded straight onto the Result stage with body.in-round still set, so the bar (and its hidden menu) stayed on the result screen.
+- The bar's label also carried fixed text ("Round in progress") marked for translation, so any re-translation of the page put that text back over the live label.
+
+### 🔧 Fix (Fast & Victorious and Stamp the Word)
+- The bar now follows the stage, the one source of truth: every stage placement calls sdSyncRoundChrome. A round shows it (with the passage while reciting; "Round in progress" once you've handed in and others are still playing); the lobby and the results never do. The countdown keeps what was there, so a round's start is unchanged.
+- The label has no fixed text left to put back.
+- Stamp's bar said "reciting from memory"; it now says "stamp the missing words" (Korean: 빠진 단어를 찍어요).
+
+### 🛡️ Prevention
+- tests/check-v2566.js runs sdSyncRoundChrome through reciting, waiting, results and countdown on both pages, and pins the call in every stage placement.
+- **Test harnesses mirror the browser:** in check-v2490, check-v2500 and check-v2530, `window` is now the global object itself (as in a browser) instead of a separate stand-in, so a script that reads `window.X` for a `const X` fails in the test just as it would on the site. (The site-wide sweep for that pattern is check-v2565, added by the race thread; it found nothing else.)
+
+---
+
 ## 🚀 [2.56.5] — 2026-12-23 AEDT — 🇰🇷 3D race shows Korean in Korean mode
 
 **Status: 🚀 DEPLOYED to Test** (fix to v2.54.0; revert point 33761f8). **Files:** race3d.js, the live pages (`?v=2.56.5`), tests/check-v2565.js (NEW).

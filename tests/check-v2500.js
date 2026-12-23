@@ -24,10 +24,12 @@ function world(store){
   };
   const doc = { hidden: false, addEventListener(ev, fn){ (listeners["d:" + ev] = listeners["d:" + ev] || []).push(fn); } };
   const timers = [];
-  const ctx = { window: win, document: doc, localStorage: { getItem: k => k in store ? store[k] : null, setItem: (k, v) => { store[k] = String(v); } },
+  // v2.56.6: window IS the global object, as in a browser — so a script
+  // that reads window.X for a `const X` fails here exactly as it would there.
+  const ctx = Object.assign(win, { document: doc, localStorage: { getItem: k => k in store ? store[k] : null, setItem: (k, v) => { store[k] = String(v); } },
     performance: { now: () => clock }, Date, Math, isFinite, parseFloat, String,
-    setTimeout: (fn) => { timers.push(fn); return timers.length; }, clearTimeout: (id) => { timers[id - 1] = null; } };
-  win.performance = ctx.performance;
+    setTimeout: (fn) => { timers.push(fn); return timers.length; }, clearTimeout: (id) => { timers[id - 1] = null; } });
+  ctx.window = ctx;
   vm.createContext(ctx); vm.runInContext(src, ctx);
   return { S: win.TPSfx, freqs, started, store, listeners, timers, tick(ms){ clock += ms; }, unlock(){ (listeners["w:pointerdown"] || []).forEach(f => f()); },
     flush(){ while (timers.length){ const f = timers.shift(); if (f) f(); } }, doc };
