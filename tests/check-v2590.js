@@ -25,14 +25,19 @@ check("old set.liveCounter / set.gameplay strings removed", !/"set\.(liveCounter
 for (const k of ["sd.liveCounterT", "sd.liveCounterSub"]){
   const m = app.match(new RegExp('"' + k.replace(".", "\\.") + '":\\s*\\{\\s*en:\\s*"([^"]+)",\\s*ko:\\s*"([^"]+)"'));
   check(k + " has English and Korean", !!m && /[\uAC00-\uD7A3]/.test(m[2]));
-  check(k + " is used in fast-victorious.html", fv.includes('data-i18n="' + k + '"'));
+  // v2.62.0: the rebuilt lobby carries its own short line (sd.lv.liveSub).
+  const used = k === "sd.liveCounterSub" ? "sd.lv.liveSub" : k;
+  check(used + " is used in fast-victorious.html", fv.includes('data-i18n="' + used + '"'));
 }
 
 // 3. Markup: one solo switch, one lobby switch, both on by default.
 check("solo switch exists, checked by default", /id="soloLiveCounter" checked/.test(fv));
 check("solo switch is solo-only", /class="solo-only solo-live-row"/.test(fv));
 check("lobby switch exists, checked by default", /id="lobbyLiveCounter" checked/.test(fv));
-check("lobby row has a place in the phone order and desktop grid", /\.lobby-live-row\{ order:4; \}/.test(css) && /\.lobby-live-row\{ grid-column:2; grid-row:7; \}/.test(css));
+// v2.62.0: the rebuilt lobby (lobby.css) — the row is a card in the
+// match-settings grid, on phone and desktop alike.
+check("lobby row is a card in the lobby's settings grid", /<div class="lobby-live-row lv3-set switch-row" id="lobbyLiveRow">/.test(fv) &&
+  fv.indexOf('id="lobbyLiveRow"') > fv.indexOf('class="lv3-setgrid"') && /\.lv3-setgrid\{[^}]*grid-template-columns/.test(read("lobby.css")));
 // No two lobby zones share a desktop grid cell in column 2.
 const cells = {}; let dup = [];
 for (const m of css.matchAll(/#stageRoot\[data-stage="pregame"\] ([#.][\w-]+)\{ grid-column:2; grid-row:(\d+);/g)){

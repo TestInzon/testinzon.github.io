@@ -74,6 +74,8 @@
 <script src="sfx.js?v=2.61.2"></script>
 <script src="conn.js?v=2.61.2"></script>
 <script src="liquid-glass.js?v=2.61.2" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.61.2">
+<script src="lobby.js?v=2.61.2"></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -483,170 +485,143 @@ try {
   <p class="note" data-i18n="sd.mpNote">The host creates a match from the verses selected above. Friends can join from another computer, network or country with the six-character code. Solo play always remains available.</p>
 </div>
 
-<div class="panel hidden" id="lobbyPanel">
-  <h2 class="px-h" id="mpLobbyTitle" data-i18n="sd.lobbyH">👥 Match lobby</h2>
-  <!-- v2.29.0 (R2, the share block; R4, the status banner —
-       The owner adopted the game-UI research's top four patterns,
-       20 Dec 2026): the room code, tap-to-copy and Invite
-       friends are one block at the TOP of the lobby, with the
-       join instruction written on it. The code itself is the
-       copy target (mpCopyInvite); the caption slot under it is
-       height-reserved, so the "✓ Copied" confirmation swaps in
-       place and nothing below moves. Under the block, the
-       room's state line is a full-width tinted banner
-       (data-kind follows the state), never a grey footnote. -->
-  <div class="share-block" id="shareBlock">
+<div class="panel hidden lv3" id="lobbyPanel">
+  <!-- v2.62.0 (the owner, 23 Dec 2026: "terrible use of space …
+       feel free to redo this entire UI/UX"): THE LOBBY, REBUILT
+       (shared with Stamp the Word — lobby.css + lobby.js).
+       Desktop: a header row (title + state left, the room code
+       ONCE on the right), then players + match settings on the
+       left and the chat filling the right column. Every seat of
+       the room is drawn, open seats too. Phone (the owner's order):
+       players, settings, room code; Start fixed at the bottom;
+       chat behind the chat button. Every id the scripts use is
+       unchanged; the travellers (players, session board, chat)
+       keep their anchors, so the stage engine is untouched. -->
+  <div class="lv3-title">
+    <h2 class="px-h" id="mpLobbyTitle" data-i18n="sd.lv.title">Match lobby</h2>
+    <p class="game-status" id="mpGameStatus" data-kind="waiting"></p>
+  </div>
+  <div class="share-block lv3-code" id="shareBlock">
     <span class="share-label" data-i18n="sd.roomCode">Room code</span>
     <button type="button" class="share-code" id="roomCodeBig" data-i18n-aria="sd.copyInvite" aria-label="📋 Copy invite">------</button>
-    <p class="share-caption" id="shareCaption" data-i18n="sd.shareCaption">Tap the code to copy it — friends join with this code.</p>
-    <!-- v2.34.0 (the owner, 22 Dec 2026, from his screenshot of the
-         picker panel, then his approval of the shape): the
-         friend picker lives IN the share block now — the
-         Invite friends button and its separate panel are
-         gone, so both invite routes (the code above, the
-         friend list below) are visible in one area. The area
-         is a signed-in-in-a-room surface only; guests never
-         see it (acctRefreshInvite). The list is height-capped
-         in CSS (.invite-list) so a long friends list scrolls
-         inside the block, never down the lobby. The Send row
-         keeps its space at all times (the button fades via
-         visibility, never display) so nothing below the block
-         moves when it appears. Pending invites render inside
-         the block too (#mpSentInvites, the host's lines). -->
-    <div id="lobbyInviteArea" class="hidden">
-      <p class="note u-flat" data-i18n-html="sd.invitePanelNote"><b>Invite friends to this room</b> — tick the friends to invite, then send. They'll see the invite on their homepage.</p>
-      <div class="invite-list" id="inviteFriendsList"></div>
-      <p class="note hidden" id="inviteNoFriends"><a href="friends.html" data-i18n="sd.addFriendsToInvite">Add friends to invite them here</a></p>
-      <div class="btn-row invite-send-row">
-        <button id="inviteSendBtn" data-i18n="sd.sendInvites">📨 Send invites</button>
+    <p class="share-caption" id="shareCaption" data-i18n="sd.lv.codeCaption">Friends join with this code.</p>
+    <div class="lv3-code-btns">
+      <button type="button" id="pgBarCopyBtn" class="lv3-ic lv3-ic-copy" data-i18n="sd.lv.copyInvite">Copy invite</button>
+      <button type="button" id="lvInviteBtn" class="lv3-ic lv3-ic-userplus" aria-expanded="false" aria-controls="lvInvitePop" data-i18n="sd.lv.inviteFriends">Invite friends</button>
+    </div>
+    <!-- The friend picker (v2.34.0's embedded list, same ids and
+         wiring) now opens from Invite friends or an open seat, as a
+         pop-over card — it no longer stretches the lobby. -->
+    <div class="lv3-pop" id="lvInvitePop" hidden>
+      <div class="lv3-pop-head"><b data-i18n="sd.lv.inviteFriends">Invite friends</b><button type="button" class="lv3-pop-x" id="lvInviteClose" aria-label="Close" data-i18n-aria="common.close">✕</button></div>
+      <div id="lobbyInviteArea" class="hidden">
+        <p class="note u-flat" data-i18n="sd.lv.inviteNote">Tick friends, then send. The invite shows on their homepage.</p>
+        <div class="invite-list" id="inviteFriendsList"></div>
+        <p class="note hidden" id="inviteNoFriends"><a href="friends.html" data-i18n="sd.addFriendsToInvite">Add friends to invite them here</a></p>
+        <div class="btn-row invite-send-row">
+          <button id="inviteSendBtn" data-i18n="sd.lv.sendInvites">Send invites</button>
+        </div>
+        <p class="note" id="inviteFriendsNote"></p>
+        <div id="mpSentInvites"></div>
       </div>
-      <p class="note" id="inviteFriendsNote"></p>
-      <div id="mpSentInvites"></div>
     </div>
   </div>
-  <p class="game-status" id="mpGameStatus" data-kind="waiting"></p>
-  <p class="note" id="roomPassage"></p>
-  <!-- v2.26.1 (Item 1): the lobby's passage peek — the study
-       panel has left the lobby (the owner's ruling), so the room's
-       text is one tap away instead of a wall under the lobby:
-       the same peek overlay, read-only, for host and joiners
-       alike. The selectors carry the room's passage on this
-       stage (mpApplyPassage), so sdOpenPeek shows exactly the
-       room's text in the room's translation (for a random-draw
-       room, the pool range — the draw is not known yet). -->
-  <div class="btn-row" id="lobbyPeekRow"><button id="lobbyPeekBtn" type="button" data-i18n="sd.previewPassage">👀 Preview passage</button></div>
-  <!-- v2.33.0 (the owner, 22 Dec 2026): the passage scope is a
-       lobby setting too — the host / co-hosts can change the
-       verse range mid-lobby, with the same dual-pane picker
-       as Choose (its own select set, filled from the room).
-       It joins the family of lobby-adjustable settings
-       (mode, rounds, hide %): the change is announced in the
-       lobby chat and takes effect from the next round
-       started, never mid-round. Everyone else keeps the
-       #roomPassage fact line above — the editor wrap renders
-       for managers in the lobby only (mpRenderRoom). -->
-  <div id="lobbyScopeWrap" class="hidden pg-setting">
-    <div class="btn-row"><button id="lobbyScopeBtn" type="button" data-i18n="sd.changePassage">✏️ Change passage</button></div>
-    <div id="lobbyScopeEditor" class="hidden">
-      <div class="range-picker">
-        <div class="range-block range-from">
-          <p class="range-title" data-i18n="sd.fromTitle">📖 From — start of passage</p>
-          <div class="row">
-            <div class="field"><label for="lbChapterSel" data-i18n="sd.fromChapter">From chapter</label><select id="lbChapterSel"></select></div>
-            <div class="field"><label for="lbFromSel" data-i18n="sd.fromVerse">From verse</label><select id="lbFromSel"></select></div>
-          </div>
-        </div>
-        <div class="range-arrow" aria-hidden="true">→</div>
-        <div class="range-block range-to">
-          <p class="range-title" data-i18n="sd.toTitle">🏁 To — end of passage</p>
-          <div class="row">
-            <div class="field"><label for="lbEndChapterSel" data-i18n="sd.toChapter">To chapter</label><select id="lbEndChapterSel"></select></div>
-            <div class="field"><label for="lbToSel" data-i18n="sd.toVerse">To verse</label><select id="lbToSel"></select></div>
-          </div>
+  <section class="lv3-players">
+    <div class="lv3-sec-head">
+      <h3 data-i18n="sd.lv.players">Players</h3>
+      <span class="lv3-count" id="lvPlayerCount">0 / 10</span>
+      <span class="lv3-spacer"></span>
+      <!-- v2.7.0 (the owner): the host / co-hosts' Add-a-bot control —
+           the bots join as ordinary players (no bot label). -->
+      <div id="botPanel" class="hidden lv3-addbot">
+        <button id="mpAddBotBtn" type="button" class="lv3-ic lv3-ic-bot" aria-haspopup="true" data-i18n="sd.lv.addBot">Add bot</button>
+        <div id="botDifficultyRow" class="lv3-botmenu hidden">
+          <button type="button" data-bot-difficulty="easy"><i class="lv3-diff d-easy"></i><span data-i18n="sd.lv.easy">Easy</span></button>
+          <button type="button" data-bot-difficulty="medium"><i class="lv3-diff d-medium"></i><span data-i18n="sd.lv.medium">Medium</span></button>
+          <button type="button" data-bot-difficulty="hard"><i class="lv3-diff d-hard"></i><span data-i18n="sd.lv.hard">Hard</span></button>
         </div>
       </div>
-      <div class="btn-row">
-        <button id="lobbyScopeApply" type="button" class="primary" data-i18n="sd.setPassage">Set passage</button>
-        <button id="lobbyScopeCancel" type="button" data-i18n="common.cancel">Cancel</button>
-      </div>
-      <p class="note" data-i18n="sd.scopeNote">Takes effect from the next round started.</p>
     </div>
-  </div>
-  <!-- v2.36.0 (Wave 2): the lobby mode badge + switch went
-       with Speaking — every room is a typing room now, so
-       there is nothing to badge or switch. -->
-  <!-- v2.26.1: the hide-% block's lobby home. The block itself
-       lives in the setup panel (its solo home, since v2.36.0),
-       but it is a ROOM setting made in the lobby, so
-       sdPlaceHidePct parks the block here while a room is in
-       its lobby, and takes it home for the solo Choose stage. -->
-  <span id="hidePctLobbyAnchor" class="hidden"></span>
-  <!-- v2.28.0: the match's rounds count, editable in the
-       lobby by the host / co-hosts. -->
-  <div class="lobby-rounds-row pg-setting">
-    <label for="lobbyRoundsRange"><span data-i18n="sd.roundsSetting">🔁 Rounds in this match</span>: <b id="lobbyRoundsLabel">1</b></label>
-    <input type="range" id="lobbyRoundsRange" min="1" max="10" step="1" value="1">
-  </div>
-  <!-- v2.59.0 (the owner, 23 Dec 2026: "a game setting that can be
-       enabled and disabled by hosts / cohosts? Enabled by
-       default"): the room's showLiveCounter (missing = on).
-       Host / co-hosts switch it in the lobby; everyone else
-       sees it, read-only. -->
-  <div class="lobby-live-row pg-setting" id="lobbyLiveRow">
-    <label class="switch-row"><input type="checkbox" id="lobbyLiveCounter" checked> <b data-i18n="sd.liveCounterT">📊 Live score counter</b></label>
-    <p class="note u-flat" data-i18n="sd.liveCounterSub">Show the running ✓ correct and ✗ wrong counts above the passage while you recite. In a room, the host or a co-host sets this for everyone.</p>
-  </div>
-  <span id="playersAnchor" class="hidden"></span><ul class="mp-list" id="mpPlayerList"></ul>
-  <!-- v2.8.0: the session leaderboard — points earned in THIS
-       room, kept across games until the room closes, with each
-       player's current title under their name. -->
-  <span id="sessionBoardAnchor" class="hidden"></span><div id="sessionBoardWrap">
-    <div class="chat-title" data-i18n="sd.sessionBoard">🏆 Session leaderboard</div>
-    <ul class="mp-list" id="sessionBoard"></ul>
-  </div>
-  <!-- v2.26.1: the click-a-player menu (#playerMenu) used to
-       live here, inside the lobby panel — which waits in the
-       stage store (display:none) outside the lobby stage, so a
-       menu opened mid-round would have rendered inside a
-       hidden subtree. It now sits at body level, after this
-       panel (Impostor's has always lived there). -->
-  <!-- v2.7.0 (the owner, 17 Dec 2026, 11:37 PM AEDT): "how about it can
-       be a feature when making a lobby to add bots? and they would
-       pretend like being another person in the room with a Bible
-       related name and their own profile picture as well randomised.
-       and the bot can have their difficulties selected, easy, medium,
-       hard" — the host-only Add-a-bot control. It lives only in the
-       lobby, only for the host; the bots themselves appear in the
-       player list and results as ordinary players (no bot label —
-       The owner's design). The engine is the BOT section further down. -->
-  <div id="botPanel" class="hidden">
-    <div class="btn-row">
-      <button id="mpAddBotBtn" type="button" data-i18n="sd.addBot">🤖 Add a bot</button>
-    </div>
-    <div id="botDifficultyRow" class="btn-row hidden">
-      <button type="button" data-bot-difficulty="easy" data-i18n="sd.botEasy">🟢 Easy</button>
-      <button type="button" data-bot-difficulty="medium" data-i18n="sd.botMedium">🟡 Medium</button>
-      <button type="button" data-bot-difficulty="hard" data-i18n="sd.botHard">🔴 Hard</button>
-    </div>
+    <span id="playersAnchor" class="hidden"></span><ul class="mp-list" id="mpPlayerList"></ul>
     <p class="note" id="botNote"></p>
-  </div>
-  <span id="chatAnchor" class="hidden"></span><div class="chat-wrap" id="chatWrap">
-    <div class="chat-title" data-i18n="sd.lobbyChat">💬 Lobby chat</div>
-    <div class="chat-box" id="chatMessages"></div>
-    <div class="chat-row">
-      <input type="text" id="chatInput" maxlength="300" placeholder="Message the lobby…" data-i18n-ph="sd.chatPh" autocomplete="off">
-      <button id="chatSendBtn" data-i18n="msg.send">Send</button>
+    <!-- v2.8.0: the session leaderboard — points in THIS room,
+         kept until the room closes, with each player's title. It
+         shows once a game has finished (an empty board is hidden). -->
+    <span id="sessionBoardAnchor" class="hidden"></span><div id="sessionBoardWrap">
+      <div class="chat-title" data-i18n="sd.lv.sessionBoard">Session leaderboard</div>
+      <ul class="mp-list" id="sessionBoard"></ul>
     </div>
-    <p class="note" id="chatNote"></p>
-  </div>
-  <!-- v2.38.0 (Wave 4a — the owner's testing notes #16, 22 Dec
-       2026): the lobby actions MOVED OUT of this panel into
-       the sticky pre-game bar (#pgBar, at body level below):
-       Choose and the lobby are ONE page now, and its actions
-       — Leave, the room code + copy, Start — ride the bar
-       that never scrolls away, on phone or desktop. The
-       buttons keep their ids, their labels and their arcade
-       treatment (v2.33.0); only their home changed. -->
+  </section>
+  <section class="lv3-settings">
+    <div class="lv3-sec-head">
+      <h3 data-i18n="sd.lv.settings">Match settings</h3>
+      <span class="lv3-sec-sub" data-i18n="sd.lv.setByHost">Set by the host</span>
+    </div>
+    <div class="lv3-setgrid">
+      <div class="lv3-set wide lv3-set-passage">
+        <span class="lv3-set-ic lv3-ic-book" aria-hidden="true"></span>
+        <div class="lv3-set-main"><span class="lv3-set-label" data-i18n="sd.lv.passage">Passage</span><span class="lv3-set-val" id="roomPassage"></span></div>
+        <div class="lv3-set-acts">
+          <!-- v2.26.1: the passage peek, for everyone. -->
+          <span id="lobbyPeekRow"><button id="lobbyPeekBtn" type="button" class="lv3-ic lv3-ic-eye" data-i18n="sd.lv.preview">Preview</button></span>
+          <!-- v2.33.0: managers change the passage in the lobby;
+               it takes effect from the next round. -->
+          <span id="lobbyScopeWrap" class="hidden"><button id="lobbyScopeBtn" type="button" class="lv3-ic lv3-ic-pencil" data-i18n="sd.lv.change">Change</button></span>
+        </div>
+      </div>
+      <div id="lobbyScopeEditor" class="hidden lv3-set wide lv3-scope-editor">
+        <div class="range-picker">
+          <div class="range-block range-from">
+            <p class="range-title" data-i18n="sd.fromTitle">📖 From — start of passage</p>
+            <div class="row">
+              <div class="field"><label for="lbChapterSel" data-i18n="sd.fromChapter">From chapter</label><select id="lbChapterSel"></select></div>
+              <div class="field"><label for="lbFromSel" data-i18n="sd.fromVerse">From verse</label><select id="lbFromSel"></select></div>
+            </div>
+          </div>
+          <div class="range-arrow" aria-hidden="true">→</div>
+          <div class="range-block range-to">
+            <p class="range-title" data-i18n="sd.toTitle">🏁 To — end of passage</p>
+            <div class="row">
+              <div class="field"><label for="lbEndChapterSel" data-i18n="sd.toChapter">To chapter</label><select id="lbEndChapterSel"></select></div>
+              <div class="field"><label for="lbToSel" data-i18n="sd.toVerse">To verse</label><select id="lbToSel"></select></div>
+            </div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="lobbyScopeApply" type="button" class="primary" data-i18n="sd.setPassage">Set passage</button>
+          <button id="lobbyScopeCancel" type="button" data-i18n="common.cancel">Cancel</button>
+        </div>
+        <p class="note" data-i18n="sd.scopeNote">Takes effect from the next round started.</p>
+      </div>
+      <!-- v2.28.0: the match's rounds count (host / co-hosts). -->
+      <div class="lobby-rounds-row lv3-set">
+        <span class="lv3-set-ic lv3-ic-repeat" aria-hidden="true"></span>
+        <div class="lv3-set-main">
+          <label class="lv3-set-label" for="lobbyRoundsRange"><span data-i18n="sd.lv.rounds">Rounds</span> <b id="lobbyRoundsLabel">1</b></label>
+          <input type="range" id="lobbyRoundsRange" min="1" max="10" step="1" value="1">
+        </div>
+      </div>
+      <!-- v2.59.0 (the owner): the room's Live score counter. -->
+      <div class="lobby-live-row lv3-set switch-row" id="lobbyLiveRow">
+        <span class="lv3-set-ic lv3-ic-gauge" aria-hidden="true"></span>
+        <label class="lv3-set-main" for="lobbyLiveCounter"><span class="lv3-set-label" data-i18n="sd.lv.live">Live score counter</span><span class="lv3-set-val lv3-set-small" data-i18n="sd.lv.liveSub">Shows ✓ and ✗ counts while you recite.</span></label>
+        <input type="checkbox" id="lobbyLiveCounter" checked>
+      </div>
+      <!-- v2.26.1: the hide-% block parks here in a random-draw room. -->
+      <span id="hidePctLobbyAnchor" class="hidden"></span>
+    </div>
+  </section>
+  <section class="lv3-chat">
+    <span id="chatAnchor" class="hidden"></span><div class="chat-wrap" id="chatWrap">
+      <div class="chat-title" data-i18n="sd.lobbyChat">💬 Lobby chat</div>
+      <div class="chat-box" id="chatMessages"></div>
+      <div class="chat-row">
+        <input type="text" id="chatInput" maxlength="300" placeholder="Message the lobby…" data-i18n-ph="sd.chatPh" autocomplete="off">
+        <button id="chatSendBtn" data-i18n="msg.send">Send</button>
+      </div>
+      <p class="note" id="chatNote"></p>
+    </div>
+  </section>
 </div>
 
 <!-- v2.26.1: the click-a-player menu lives at body level
@@ -671,16 +646,20 @@ try {
      room behind it; the stage engine never moves it. -->
 <div id="pgBar" class="pg-bar" hidden>
   <div class="pg-bar-main" id="pgBarMain">
-    <button id="mpLeaveBtn" class="arc-btn arc-leave" data-i18n="sd.leaveRoom">🚪 Leave room</button>
-    <div class="pg-bar-mid">
-      <span class="pg-bar-code" id="pgBarCode">------</span>
-      <button type="button" id="pgBarCopyBtn" data-i18n="sd.copyInvite">📋 Copy invite</button>
-    </div>
+    <button id="mpLeaveBtn" class="arc-btn arc-leave lv3-ic lv3-ic-door" data-i18n="sd.lv.leave">Leave</button>
+    <!-- v2.62.0: the room code shows ONCE, in the lobby's code
+         card (the owner: "the code is shown twice"). The bar keeps
+         this hidden span only because the scripts still write it. -->
+    <div class="pg-bar-mid" hidden><span class="pg-bar-code" id="pgBarCode">------</span></div>
     <div class="pg-bar-actions">
       <button id="mpRejoinBtn" class="hidden" data-i18n="sd.backToRound">↩ Back to the round</button>
       <button id="mpCancelStartBtn" class="danger hidden" data-i18n="sd.cancelStart">✖ Cancel start</button>
       <button id="mpMuteBtn" class="mute-btn" aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria">🔊</button>
-      <button id="mpStartBtn" class="primary arc-btn arc-start hidden" data-i18n="sd.startMatch">▶️ Start match</button>
+      <!-- v2.62.0: a guest sees who the room is waiting on
+           where the host sees Start (shown by lobby.css while
+           Start, Back to the round and Cancel start are all hidden). -->
+      <span class="lv3-wait" data-i18n="sd.lv.waitHost">Waiting for the host to start</span>
+      <button id="mpStartBtn" class="primary arc-btn arc-start lv3-ic lv3-ic-play hidden" data-i18n="sd.lv.start">Start match</button>
     </div>
   </div>
   <div class="confirm-box pg-confirm" id="pgLeaveConfirm" hidden>
@@ -1476,7 +1455,7 @@ async function mpSweepHostGone(room, heir){
   } catch(e){}
   if (!outcome) return;
   if (heir && outcome.hostId === heir){
-    chatPushEvent(RRG.t("sd.nowHost", { name: (((outcome.players || {})[heir] || {}).name || RRG.t("shell.player")) }));
+    chatPushEventT("sd.nowHost", { name: (((outcome.players || {})[heir] || {}).name || RRG.t("shell.player")) });
     if (heir === mpState.playerId) mpSetGameStatus(RRG.t("sd.hostGone"));
   } else if (!heir && outcome.status === "closed"){
     // The same courtesy pause as the lobby deadline: let every
@@ -1599,7 +1578,7 @@ async function mpSweepHostGoneRound(room, heir){
   } catch(e){}
   if (!outcome) return;
   if (heir && outcome.hostId === heir){
-    chatPushEvent(RRG.t("sd.nowHost", { name: (((outcome.players || {})[heir] || {}).name || RRG.t("shell.player")) }));
+    chatPushEventT("sd.nowHost", { name: (((outcome.players || {})[heir] || {}).name || RRG.t("shell.player")) });
     if (heir === mpState.playerId) mpSetGameStatus(RRG.t("sd.hostGone"));
   } else if (!heir && outcome.status === "closed"){
     setTimeout(function(){ ref.remove().catch(function(){}); }, 5000);
@@ -1713,7 +1692,7 @@ async function mpEndRound(){
   try { await mpState.roomRef.update({ endRoundAt: firebase.database.ServerValue.TIMESTAMP }); } catch(e){}
   // Everyone is told, honestly and in the room's own chat:
   // the host ended it — no fake timeout, no silent cut.
-  chatPushEvent(RRG.t("sd.hostEndedRound"));
+  chatPushEventT("sd.hostEndedRound");
 }
 // ── v2.26.1: the host closes the game (the owner, 20 Dec 2026:
 // "Allow host to close the game (in case accidentally
@@ -1800,7 +1779,7 @@ async function mpCloseGame(){
   // Everyone is told, honestly: the host closed the game and
   // it won't be recorded. (The lobby render that follows the
   // snapshot stops the bots with the room, as it always does.)
-  chatPushEvent(RRG.t("sd.hostClosedGame"));
+  chatPushEventT("sd.hostClosedGame");
 }
 function mpRenderRoom(room){
   mpState.room = room;
@@ -1864,11 +1843,15 @@ function mpRenderRoom(room){
   $("roomCodeBig").textContent = mpState.roomCode;
   // v2.38.0: the pre-game bar carries the same code.
   $("pgBarCode").textContent = mpState.roomCode;
-  $("roomPassage").textContent = RRG.t("sd.roomPassage", { label: RRG.refText(room.passage && room.passage.label ? room.passage.label : ""), round: (room.round || 1), n: players.length, max: MP_MAX_PLAYERS }) +
-    ((room.matchRounds || 1) > 1 ? " · " + RRG.t("sd.roundOfMatch", { x: room.matchRound || 1, n: room.matchRounds }) : "");
+  // v2.62.0: the passage card carries the passage itself; the
+  // seat count rides the Players heading (lobby.js) and the
+  // rounds have their own card.
+  $("roomPassage").textContent = RRG.refText(room.passage && room.passage.label ? room.passage.label : "") +
+    ((room.matchRounds || 1) > 1 && (room.matchRound || 1) > 1 ? " · " + RRG.t("sd.roundOfMatch", { x: room.matchRound || 1, n: room.matchRounds }) : "");
+  if (window.TPLobby) TPLobby.setCount(players.length, MP_MAX_PLAYERS);
   $("mpLobbyTitle").textContent = room.status === "playing" ? RRG.t("sd.matchInProgress") :
     room.status === "finished" ? RRG.t("sd.matchFinished") :
-    room.status === "starting" ? RRG.t("sd.matchStarting") : RRG.t("sd.matchLobby");
+    room.status === "starting" ? RRG.t("sd.matchStarting") : RRG.t("sd.lv.title");
   // v2.36.0 (Wave 2): the room mode badge and its lobby
   // switch are gone with the Speaking mode — every room is
   // a typing room, so there is nothing to badge or switch.
@@ -1940,8 +1923,11 @@ function mpRenderRoom(room){
       state = RRG.t("sd.sessionPts", { n: ((room.session && room.session.players && room.session.players[player.playerId] || {}).points || 0) });
       pillCls = "pill-done";
     }
+    // v2.62.0: in the lobby every seat is "in the room", so the
+    // pill only appears when it says something — offline.
+    else if (room.status === "lobby"){ state = player.online === false ? RRG.t("sd.lv.offline") : ""; pillCls = "pill-off"; }
     else { state = RRG.t("sd.inRoomState"); pillCls = "pill-wait"; }
-    if (player.online === false) state += RRG.t("sd.offlineSuffix");
+    if (player.online === false && room.status !== "lobby") state += RRG.t("sd.offlineSuffix");
     // v2.7.0: the host can remove a bot while the room is in its
     // lobby. The button is the host's own management control — the
     // bot's row itself carries no bot label (the owner's design).
@@ -1970,14 +1956,15 @@ function mpRenderRoom(room){
     const prevRow = sdStage.prevPlayers[player.playerId];
     let rowCls = "seat-card";
     if (player.online === false) rowCls += " is-offline";
+    if (player.playerId === mpState.playerId) rowCls += " is-me";
     if (!prevRow) rowCls += " row-pop";
     if (player.isHost && prevRow && !prevRow.isHost) rowCls += " row-crown";
     return "<li class=\"" + rowCls + "\" data-player-row=\"" + escapeHTML(player.playerId) + "\"><span class=\"player-line\">" + avatar +
       "<span class=\"seat-main\"><span class=\"seat-name\"><b>" + escapeHTML(player.name || RRG.t("shell.player")) + "</b>" +
-      (player.isHost ? RRG.t("sd.hostTag") : (player.isCoHost ? RRG.t("sd.coHostTag") : "")) + "</span>" +
+      (window.TPLobby ? TPLobby.badgeHTML(player) : (player.isHost ? RRG.t("sd.hostTag") : (player.isCoHost ? RRG.t("sd.coHostTag") : ""))) + "</span>" +
       (player.description ? "<span class=\"desc-line\">" + escapeHTML(player.description) + "</span>" : "") + "</span>" +
-      "<span class=\"seat-pill " + pillCls + "\">" + state + "</span>" + acctAddButtonHTML(player) + removeBtn + "</span></li>";
-  }).join("");
+      (state ? "<span class=\"seat-pill " + pillCls + "\">" + state + "</span>" : "") + acctAddButtonHTML(player) + removeBtn + "</span></li>";
+  }).join("") + (room.status === "lobby" && window.TPLobby ? TPLobby.openSeatsHTML(players.length, MP_MAX_PLAYERS) : "");
   sdStage.prevPlayers = {};
   players.forEach(function(p){ sdStage.prevPlayers[p.playerId] = { isHost: !!p.isHost }; });
   mpRenderSessionBoard(room);
@@ -1987,7 +1974,7 @@ function mpRenderRoom(room){
   // v2.2.8 (the owner: "Also allow them to play by themselves"): the host
   // may start alone — the gate is one player (the host), not two.
   $("mpStartBtn").disabled = !(canManage && players.length >= 1 && room.status === "lobby");
-  $("mpStartBtn").textContent = RRG.t("sd.startMatch");
+  $("mpStartBtn").textContent = RRG.t("sd.lv.start");
   $("mpCancelStartBtn").classList.toggle("hidden", !(canManage && room.status === "starting"));
   botSyncPanel(room, players);
   $("mpRejoinBtn").classList.toggle("hidden", !(room.status === "playing" && !mpState.submitted && !own.heldOut));
@@ -2263,7 +2250,7 @@ function mpOnRoomValue(snapshot){
   }
   mpRenderRoom(room);
 }
-function mpAttachRoom(ref, code, isHost, name){
+function mpAttachRoom(ref, code, isHost, name, returning){
   mpState.roomRef = ref; mpState.roomCode = code; mpState.isHost = isHost;
   mpState.playerName = name; mpState.active = true; mpState.leaving = false;
   mpState.lobbyRound = null; mpState.playingRound = null;
@@ -2279,7 +2266,10 @@ function mpAttachRoom(ref, code, isHost, name){
   $("lobbyPanel").classList.remove("hidden");
   mpRegisterDisconnect();
   chatAttach(ref);
-  chatPushEvent(RRG.t("sd.joinedRoom", { name: name }));
+  // v2.62.0: a reload that takes back this tab's own seat is not a
+  // new arrival — announcing it again put a second "joined the room"
+  // line in the chat (the owner's screenshot, 23 Dec 2026).
+  if (!returning) chatPushEventT("sd.joinedRoom", { name: name });
   ref.on("value", mpOnRoomValue, function(error){
     mpSetGameStatus(RRG.t("sd.connProblem", { msg: (error && error.message ? error.message : RRG.t("sd.connFallback")) }));
   });
@@ -2534,7 +2524,7 @@ async function mpStartMatch(){
   // pre-announced startAt — every clock in the room (target time
   // included) starts at "go".
   mpClearStartTimers();
-  chatPushEvent(RRG.t("sd.startingChatLine"));
+  chatPushEventT("sd.startingChatLine");
   mpState.startTimers.push(setTimeout(function(){
     if (mpStillStarting() && mpState.room) mpCompleteStart(mpState.room);
   }, MP_COUNTDOWN_MS));
@@ -2558,7 +2548,7 @@ async function mpCompleteStart(room){
   });
   try {
     await mpState.roomRef.update(updates);
-    chatPushEvent(RRG.t("sd.matchStarted"));
+    chatPushEventT("sd.matchStarted");
   } catch(e){ mpSetGameStatus(RRG.t("sd.startFailed")); }
 }
 async function mpCancelStart(){
@@ -2567,7 +2557,7 @@ async function mpCancelStart(){
   mpClearStartTimers();
   try {
     await mpState.roomRef.update({ status: "lobby", startAt: null, drawnPassage: null, lobbyExpiresAt: mpLobbyDeadline(), lobbyStamp: firebase.database.ServerValue.TIMESTAMP });
-    chatPushEvent(RRG.t("sd.startCancelled"));
+    chatPushEventT("sd.startCancelled");
   } catch(e){ mpSetGameStatus(RRG.t("sd.cancelFailed")); }
 }
 // ── The scoreboard beat + multi-round matches (v2.28.0 —
@@ -3110,7 +3100,7 @@ async function mpNextRound(){
   if (isRandomRoom && room.passageRange) updates.passage = room.passageRange;
   try {
     await mpState.roomRef.update(updates);
-    chatPushEvent(RRG.t("sd.startingChatLine"));
+    chatPushEventT("sd.startingChatLine");
     mpClearStartTimers();
     mpState.startTimers.push(setTimeout(function(){
       if (mpStillStarting() && mpState.room) mpCompleteStart(mpState.room);
@@ -3179,7 +3169,7 @@ async function mpLeaveRoom(){
   const room = mpState.room;
   const myId = mpState.playerId;
   mpState.leaving = true;
-  chatPushEvent(RRG.t("sd.leftRoom", { name: mpState.playerName }));
+  chatPushEventT("sd.leftRoom", { name: mpState.playerName });
   try { ref.off("value", mpOnRoomValue); } catch(e){}
   // My disconnect registrations must not outlive me — above all
   // a room-removal registered before a co-host existed.
@@ -3197,7 +3187,7 @@ async function mpLeaveRoom(){
       const heir = room ? mpPickSuccessor(room, myId) : null;
       if (heir){
         await ref.update(mpHostTransferUpdates(room, heir, null, Date.now()));
-        chatPushEvent(RRG.t("sd.nowHost", { name: ((room.players[heir] || {}).name || RRG.t("shell.player")) }));
+        chatPushEventT("sd.nowHost", { name: ((room.players[heir] || {}).name || RRG.t("shell.player")) });
         await ref.child("players/" + myId).remove();
       } else {
         await ref.remove();
@@ -3711,7 +3701,7 @@ async function mpSetLobbyPassage(){
   try {
     await mpState.roomRef.update(updates);
     const me = (room.players || {})[mpState.playerId] || {};
-    chatPushEvent(RRG.t("sd.passageChanged", { name: me.name || RRG.t("shell.player"), label: RRG.refText(data.label) }));
+    chatPushEventT("sd.passageChanged", { name: me.name || RRG.t("shell.player"), label: data.label });
     sdCloseScopeEditor();
   } catch(e){ mpSetGameStatus(RRG.t("sd.passageChangeFailed")); }
 }
@@ -3774,7 +3764,7 @@ async function mpAwardRoundPoints(room){
         const rec = session && session.players && session.players[entry.playerId];
         if (rec && rec.titleRound === round) parts.push((names[entry.playerId] || "Player") + " +" + (rec.lastPoints || 0));
       });
-      if (parts.length) chatPushEvent(RRG.t("sd.roundPoints", { round: round, parts: parts.join(" · ") }));
+      if (parts.length) chatPushEventT("sd.roundPoints", { round: round, parts: parts.join(" · ") });
     }
   } catch(e){}
   if (mpAwardInFlight === flightKey) mpAwardInFlight = "";
@@ -3800,6 +3790,9 @@ function mpRenderSessionBoard(room){
     return String(a.player.name || "").localeCompare(String(b.player.name || ""));
   });
   const anyPoints = rows.some(function(r){ return (r.rec.points || 0) > 0; });
+  // v2.62.0: the lobby hides an empty board (lobby.css).
+  const boardWrap = $("sessionBoardWrap");
+  if (boardWrap) boardWrap.classList.toggle("is-empty", !anyPoints);
   if (!anyPoints){
     board.innerHTML = '<li><span class="note">' + escapeHTML(RRG.t("sd.noGamesYet")) + '</span></li>';
     return;
@@ -3902,7 +3895,7 @@ async function mpMakeCoHost(playerId){
   if (!target || target.isBot || target.isHost || playerId === mpState.playerId) return;
   try {
     await mpState.roomRef.child("players/" + playerId).update({ isCoHost: true, coHostSince: Date.now() });
-    chatPushEvent(RRG.t("sd.nowCoHost", { name: (target.name || RRG.t("shell.player")) }));
+    chatPushEventT("sd.nowCoHost", { name: (target.name || RRG.t("shell.player")) });
   } catch(e){ mpSetGameStatus(RRG.t("sd.changeSaveFailed")); }
 }
 async function mpRemoveCoHost(playerId){
@@ -3911,7 +3904,7 @@ async function mpRemoveCoHost(playerId){
   if (!target || target.isBot || !target.isCoHost) return;
   try {
     await mpState.roomRef.child("players/" + playerId).update({ isCoHost: false, coHostSince: null });
-    chatPushEvent(RRG.t("sd.noLongerCoHost", { name: (target.name || RRG.t("shell.player")) }));
+    chatPushEventT("sd.noLongerCoHost", { name: (target.name || RRG.t("shell.player")) });
   } catch(e){ mpSetGameStatus(RRG.t("sd.changeSaveFailed")); }
 }
 async function mpPromoteHost(playerId){
@@ -3920,7 +3913,7 @@ async function mpPromoteHost(playerId){
   if (!target || target.isBot || playerId === mpState.playerId) return;
   try {
     await mpState.roomRef.update(mpHostTransferUpdates(mpState.room, playerId, mpState.playerId, Date.now()));
-    chatPushEvent(RRG.t("sd.nowHost", { name: (target.name || RRG.t("shell.player")) }));
+    chatPushEventT("sd.nowHost", { name: (target.name || RRG.t("shell.player")) });
   } catch(e){ mpSetGameStatus(RRG.t("sd.hostChangeFailed")); }
 }
 async function mpRemovePlayer(playerId){
@@ -3942,7 +3935,7 @@ async function mpRemovePlayer(playerId){
     if (mpState.room.status === "playing")
       await mpState.roomRef.child("submissions/" + playerId).remove();
     await mpState.roomRef.child("players/" + playerId).remove();
-    chatPushEvent(RRG.t("sd.removedFromRoom", { name: (target.name || RRG.t("shell.player")) }));
+    chatPushEventT("sd.removedFromRoom", { name: (target.name || RRG.t("shell.player")) });
   } catch(e){ mpSetGameStatus(RRG.t("sd.removePlayerFailed")); }
 }
 function mpMenuDispatch(action, playerId){
@@ -4164,7 +4157,7 @@ async function mpAddBot(difficultyKey){
     await mpState.roomRef.child("players/" + botId).set(record);
     // v2.8.0 (the owner): lobby status changes are announced in the
     // chat — a bot arriving is announced like anyone arriving.
-    chatPushEvent(RRG.t("sd.joinedRoom", { name: name }));
+    chatPushEventT("sd.joinedRoom", { name: name });
     mpSetGameStatus(RRG.t("sd.botInRoom", { name: name, label: RRG.t("sd.diff." + difficultyKey) }));
   } catch(e){
     delete mpState.bots[botId];
@@ -4186,7 +4179,7 @@ async function mpRemoveBot(botId){
     if (mpState.room.status === "playing")
       await mpState.roomRef.child("submissions/" + botId).remove();
     await mpState.roomRef.child("players/" + botId).remove();
-    chatPushEvent(RRG.t("sd.leftRoom", { name: (rec.name || RRG.t("sd.aPlayer")) }));
+    chatPushEventT("sd.leftRoom", { name: (rec.name || RRG.t("sd.aPlayer")) });
   }
   catch(e){ mpSetGameStatus(RRG.t("sd.botRemoveFailed")); }
 }
@@ -4539,7 +4532,7 @@ async function mpRestoreSessionRun(){
     }
     mpState.playerId = s.playerId;
     mpState.seatToken = s.seat;
-    mpAttachRoom(mpState.db.ref("rooms/" + s.code), s.code, room.hostId === s.playerId, s.name || players[s.playerId].name || "Player");
+    mpAttachRoom(mpState.db.ref("rooms/" + s.code), s.code, room.hostId === s.playerId, s.name || players[s.playerId].name || "Player", true);
     mpSetStatus(RRG.t("sd.welcomeBack", { code: s.code }));
     return;
   }
@@ -5204,7 +5197,8 @@ function chatRender(key, msg){
   const div = document.createElement("div");
   if (msg.kind === "event"){
     div.className = "chat-event";
-    div.textContent = msg.text || "";
+    div.textContent = chatEventLine(msg);
+    if (typeof msg.key === "string"){ div.__tpEvent = msg; }
   } else {
     div.className = "chat-msg";
     div.innerHTML = avatarHTML(msg) + '<span><span class="chat-name">' + escapeHTML(msg.name || "Player") + ":</span> " + escapeHTML(msg.text || "") + "</span>";
@@ -5236,6 +5230,24 @@ function chatPush(payload){
 }
 function chatPushEvent(text){
   chatPush({ kind: "event", text: text, at: firebase.database.ServerValue.TIMESTAMP });
+}
+// v2.62.0: a system line is stored as its string key + values, so
+// each reader sees it in THEIR language (before, the line was
+// stored already translated by whoever wrote it, so a Korean
+// player saw English lines from English players and the other way
+// round). `text` keeps the writer's wording for older pages.
+function chatPushEventT(key, params){
+  chatPush({ kind: "event", key: key, params: params || {}, text: chatEventText(key, params || {}), at: firebase.database.ServerValue.TIMESTAMP });
+}
+function chatEventText(key, params){
+  const p = {};
+  Object.keys(params || {}).forEach(function(k){ p[k] = params[k]; });
+  if (typeof p.label === "string") p.label = RRG.refText(p.label);
+  return RRG.t(key, p);
+}
+function chatEventLine(msg){
+  if (msg && typeof msg.key === "string" && RRG.t(msg.key) !== msg.key) return chatEventText(msg.key, msg.params || {});
+  return (msg && msg.text) || "";
 }
 function chatSend(){
   const input = $("chatInput");
@@ -6448,6 +6460,10 @@ function sdPlacements(stage, beat, desktop){
       // on desktop; one stack on phone. sdRestoreAnchor
       // re-homes them after the move, as it always has.
       put("lobbyPanel", "main");
+      // v2.62.0 (the owner, 23 Dec 2026: phones start with the chat
+      // hidden, the chat button showing what was missed): below
+      // the desktop line the lobby chat waits in the sheet.
+      if (!desktop) put("chatWrap", "sheetChat");
     } else {
       put("sdHero", "main"); put("modePanel", "main"); put("setupPanel", "main"); put("multiplayerPanel", "main");
     }
@@ -6643,7 +6659,9 @@ function sdApplyStage(){
         el.classList.remove("stage-leave");
         // Retire only if this pass still owns the element and
         // the lobby-panel anchor did not claim it meanwhile.
-        if (gen === sdStage.gen && !place[id] && el.parentNode && el.parentNode.id !== "lobbyPanel")
+        // (v2.62.0: the lobby's travellers sit in its sections now,
+        // so "inside the panel" is containment, not the parent.)
+        if (gen === sdStage.gen && !place[id] && el.parentNode && !$("lobbyPanel").contains(el))
           store.appendChild(el);
       }, 130);
     } else {
@@ -6706,6 +6724,9 @@ function sdRestoreAnchor(id, anchorId){
      leave it exactly where the placement put it. */
   const inSlot = parent === $("railPlayersSlot") || parent === $("railChatSlot") ||
     parent === $("sheetPlayersSlot") || parent === $("sheetChatSlot");
+  // v2.62.0: on a phone the lobby's chat is PLACED in the sheet.
+  if (id === "chatWrap" && parent === $("sheetChatSlot") && !sdIsDesktop() && mpState.active &&
+      $("stageRoot").getAttribute("data-stage") === "pregame") return;
   if (parent === $("stageMain") || parent === $("stageStore") ||
       (inSlot && $("stageRoot").getAttribute("data-stage") === "pregame")){
     // Only the Results stage parks the board in the main column;
@@ -6774,7 +6795,7 @@ function sdSyncStageChrome(d){
   const desktop = sdIsDesktop();
   const railStages = d.stage === "countdown" || d.stage === "round" || d.stage === "results";
   if (rail) rail.hidden = !(inRoom && desktop && railStages);
-  const sheetStages = d.stage === "round" || d.stage === "results";
+  const sheetStages = d.stage === "round" || d.stage === "results" || d.stage === "pregame";
   if (pill) pill.hidden = !(inRoom && !desktop && sheetStages);
   if (sheet && (!inRoom || desktop || !sheetStages) && sdStage.sheetOpen) sdSheetSet(false);
   if (rail){
@@ -6824,12 +6845,11 @@ function sdChatVisible(){
     // v2.38.0: on the pregame stage the chat sits in the
     // panel's right zone (its anchor home) — visible there;
     // the rail test below is for the stages that travel it.
-    if (stage === "pregame") return chatEl.parentNode === $("lobbyPanel");
+    if (stage === "pregame") return $("lobbyPanel").contains(chatEl);
     if (!(stage === "round" || stage === "results")) return false;
     return root.getAttribute("data-rail") !== "collapsed" && chatEl.parentNode === $("railChatSlot");
   }
-  if (stage === "pregame") return chatEl.parentNode === $("lobbyPanel");
-  if (stage === "round" || stage === "results")
+  if (stage === "round" || stage === "results" || stage === "pregame")
     return sdStage.sheetOpen && sdStage.sheetTab === "chat" && chatEl.parentNode === $("sheetChatSlot");
   return false;
 }
@@ -7655,6 +7675,10 @@ document.addEventListener("tp-lang-change", function(){
   buildSelectors();
   if (typeof mpState !== "undefined" && mpState.room) mpRenderRoom(mpState.room);
   if (typeof gameOnAccountChange === "function") gameOnAccountChange();
+  // v2.62.0: keyed chat lines follow the language switch too.
+  document.querySelectorAll("#chatMessages .chat-event").forEach(function(div){
+    if (div.__tpEvent) div.textContent = chatEventLine(div.__tpEvent);
+  });
 });
 buildSelectors();
 initAnalytics();

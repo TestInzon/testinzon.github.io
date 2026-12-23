@@ -2148,52 +2148,8 @@ body.game-page .arc-btn:disabled{ opacity:.45; box-shadow:none; transform:none; 
    its actions ride a sticky bar; Leave sits on every game
    screen and always asks twice. Game pages only. ── */
 
-/* (1) THE UNIFIED PAGE'S ZONES. On the pregame stage the
-   lobby panel is the whole page and its children are the
-   zones. Nothing moves in the DOM — the travellers keep
-   their anchors inside the panel and the restore machinery
-   is untouched; only the arrangement changes. Phone: one
-   stack in the brief's order (status + code, players,
-   settings, chat) via flex order. Desktop (≥1100px, the
-   chassis' own desktop line): skribbl's three columns —
-   players + invite left, the settings form centre, chat
-   right — via explicit grid placement. */
-#stageRoot[data-stage="pregame"] #lobbyPanel{ display:flex; flex-direction:column; }
-#stageRoot[data-stage="pregame"] #mpLobbyTitle{ order:0; }
-#stageRoot[data-stage="pregame"] #shareBlock{ order:1; }
-#stageRoot[data-stage="pregame"] #mpGameStatus{ order:2; }
-#stageRoot[data-stage="pregame"] #roomPassage{ order:2; }
-#stageRoot[data-stage="pregame"] #mpPlayerList{ order:3; }
-#stageRoot[data-stage="pregame"] #sessionBoardWrap{ order:3; }
-#stageRoot[data-stage="pregame"] #botPanel{ order:3; }
-#stageRoot[data-stage="pregame"] #lobbyScopeWrap{ order:4; }
-#stageRoot[data-stage="pregame"] #hidePctWrap{ order:4; }
-#stageRoot[data-stage="pregame"] .lobby-rounds-row{ order:4; }
-#stageRoot[data-stage="pregame"] .lobby-live-row{ order:4; }
-#stageRoot[data-stage="pregame"] #stLobbySettings{ order:4; }
-#stageRoot[data-stage="pregame"] #lobbyPeekRow{ order:5; }
-#stageRoot[data-stage="pregame"] #chatWrap{ order:6; }
-@media (min-width:1100px){
-  #stageRoot[data-stage="pregame"] #lobbyPanel{ display:grid;
-    grid-template-columns:minmax(230px,24%) minmax(0,1fr) minmax(260px,30%);
-    column-gap:var(--space-4); align-items:start; }
-  #stageRoot[data-stage="pregame"] #mpLobbyTitle{ grid-column:1 / -1; }
-  #stageRoot[data-stage="pregame"] #shareBlock{ grid-column:1; grid-row:2; }
-  #stageRoot[data-stage="pregame"] #mpPlayerList{ grid-column:1; grid-row:3; }
-  #stageRoot[data-stage="pregame"] #sessionBoardWrap{ grid-column:1; grid-row:4; }
-  #stageRoot[data-stage="pregame"] #botPanel{ grid-column:1; grid-row:5; }
-  #stageRoot[data-stage="pregame"] #mpGameStatus{ grid-column:2; grid-row:2; }
-  #stageRoot[data-stage="pregame"] #roomPassage{ grid-column:2; grid-row:3; }
-  #stageRoot[data-stage="pregame"] #lobbyScopeWrap{ grid-column:2; grid-row:4; }
-  #stageRoot[data-stage="pregame"] #stLobbySettings{ grid-column:2; grid-row:4; }
-  #stageRoot[data-stage="pregame"] #hidePctWrap{ grid-column:2; grid-row:5; }
-  #stageRoot[data-stage="pregame"] .lobby-rounds-row{ grid-column:2; grid-row:6; }
-  #stageRoot[data-stage="pregame"] .lobby-live-row{ grid-column:2; grid-row:7; }
-  #stageRoot[data-stage="pregame"] #lobbyPeekRow{ grid-column:2; grid-row:8; }
-  #stageRoot[data-stage="pregame"] #chatWrap{ grid-column:3; grid-row:2 / 10; align-self:stretch;
-    display:flex; flex-direction:column; }
-  #stageRoot[data-stage="pregame"] #chatWrap .chat-box{ flex:1 1 auto; height:auto; min-height:210px; }
-}
+/* (1) THE UNIFIED PAGE'S ZONES — v2.62.0: replaced by the rebuilt
+   lobby (lobby.css, loaded last on both game pages). */
 /* The settings form's rows share one flat shape (skribbl's
    lesson: every setting the same shape) — a quiet card per
    setting in the centre zone. The hide-% block wears the
