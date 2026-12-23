@@ -29,7 +29,7 @@
 /* (1) THE GAME OWNS THE SCREEN */
 body.game-page{
   max-width:none; width:100%;
-  padding:76px clamp(12px, 3vw, 40px) 32px;
+  padding:84px clamp(12px, 3vw, 40px) 32px;
   font-size:18px;
   --font-pixel:"Lexend", "Noto Sans KR", sans-serif;
 }

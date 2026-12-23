@@ -217,7 +217,7 @@ body {
   /* v2.8.4: the shared Project top bar is fixed (54px), so the page
      carries the hub's own top offset — locked from first paint, so
      nothing shifts when the bar paints (no-snapping rule). */
-  padding-top: 72px;
+  padding-top: 80px; /* v2.46.4: the bar is 70px now (was 54) */
   transition: background 0.35s, color 0.35s;
   overflow-x: hidden;
 }
@@ -1319,7 +1319,7 @@ sup.vnum:empty { display: none; }
      with the floating panels' 12px screen insets (was gap 10px /
      padding 0 14px here). */
   gap: 12px;
-  height: 54px; padding: 0 12px; margin: 0; background: transparent;
+  height: 70px; padding: 0 12px; margin: 0; background: transparent;
   pointer-events: none;
   /* v2.8.16 (pill forensic alignment): the hub's bar inherits
      line-height 1.55 from its body; this page's body is 1.0 (the
@@ -1549,7 +1549,7 @@ sup.vnum:empty { display: none; }
    click listener — see the v2.8.20 note down there. The
    drawer's own entrance (opacity + rise/settle, .22s) is
    untouched; only the backdrop's .3s fade is gone with it. */
-.sidebar { position: fixed; left: 12px; top: 62px; bottom: 12px; width: 280px; z-index: 60;
+.sidebar { position: fixed; left: 12px; top: 70px; bottom: 12px; width: 280px; z-index: 60;
   background: var(--pill-bg); border: 1px solid var(--rule); border-radius: 20px;
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: var(--pill-shadow);
   display: flex; flex-direction: column;
@@ -1658,7 +1658,7 @@ html.sb-resyncing .sidebar { transition: none !important; }
    --accent, --panel-bg = the hub's #fff surface, #E7EEF5 section
    rule, #EFF5FB action inset); the dark flips are this page's own
    tokens, as with the bar and drawer above. */
-.pp-panel { position: fixed; top: 62px; right: 12px; z-index: 80; width: min(332px, calc(100vw - 24px));
+.pp-panel { position: fixed; top: 70px; right: 12px; z-index: 80; width: min(332px, calc(100vw - 24px));
   background: var(--panel-bg); border: 1px solid var(--rule); border-radius: 18px;
   box-shadow: 0 22px 48px rgba(16,42,80,.20); padding: 16px;
   /* v2.37.0 (the owner's testing notes, 22 Dec 2026): the panel

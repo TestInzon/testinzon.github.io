@@ -25,7 +25,7 @@ body.grand{
      blue holds behind the logo, then eases out over ~280px in eased
      steps, so there is no edge. By the first content row it is a pale
      tint (about 30%), and it is gone well below it. */
-  --grand-hero-end:160px;        /* solid deep blue down to here */
+  --grand-hero-end:168px;        /* solid deep blue down to here */
   --grand-fade:300px;            /* then a long eased fade */
   --grand-shadow:0 1px 2px rgba(8,28,70,.06), 0 20px 48px -18px rgba(8,28,70,.22);
   --grand-shadow-hover:0 2px 4px rgba(8,28,70,.08), 0 28px 60px -16px rgba(8,28,70,.30);
@@ -50,7 +50,7 @@ html[data-theme="dark"] body.grand{
   --grand-shadow:0 1px 2px rgba(0,0,0,.4), 0 20px 48px -18px rgba(0,0,0,.6);
   --grand-shadow-hover:0 2px 4px rgba(0,0,0,.5), 0 28px 60px -16px rgba(0,0,0,.7);
 }
-@media (max-width:640px){ body.grand{ --grand-hero-end:140px; --grand-fade:260px; } }  /* 72 + 178 band */
+@media (max-width:640px){ body.grand{ --grand-hero-end:148px; --grand-fade:260px; } }  /* 72 + 178 band */
 
 /* v2.46.4 (the owner: "it can remain textured in some way like how we have
    the dot matrix in the background"): a dot grid in the same rhythm as

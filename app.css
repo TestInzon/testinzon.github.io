@@ -161,7 +161,7 @@ html{ scrollbar-gutter: stable; }
 body{ font-family:'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background:var(--paper); color:var(--ink);
       --cw:860px; /* content column width (the v2.1.0 sidebar shift used it; since v2.5.3 it simply caps the centred column) */
-      max-width:860px; margin:0 auto; padding:72px var(--space-4) 64px; font-size:17px; line-height:1.55; }
+      max-width:860px; margin:0 auto; padding:80px var(--space-4) 64px; font-size:17px; line-height:1.55; }
 body.narrow{ max-width:620px; --cw:620px; }
 header{ text-align:center; border-bottom:1px solid var(--border); padding-bottom:var(--space-4); margin-bottom:20px; }
 h1{ font-weight:700; font-size:2rem; letter-spacing:-.02em; color:var(--ink); }
@@ -802,7 +802,7 @@ input[type="text"].confirm-input{ letter-spacing:.1em; text-transform:uppercase;
    rule). Pill surface routes through --pill-bg / --pill-shadow,
    defined in both themes above. SHELL-SPEC.md carries the spec. */
 .topbar{ position:fixed; top:0; left:0; right:0; z-index:70; display:flex; align-items:center; gap:12px;
-  height:54px; padding:0 12px; margin:0; background:transparent;
+  height:70px; padding:0 12px; margin:0; background:transparent; /* v2.46.4: 54 → 70 so the 50px left pill sits 10px from the top, not 2px (the owner) */
   pointer-events:none; }
 /* v2.5.9 (the owner: "make the padding here more appealing and even",
    then "let's do it sitewide for these elements"): ONE spacing
@@ -869,7 +869,7 @@ input[type="text"].confirm-input{ letter-spacing:.1em; text-transform:uppercase;
 .tb-chip span{ transition:opacity .3s ease; }
 .tb-chip:hover{ border-color:var(--accent); background:var(--inset-2); }
 .tb-chip .avatar-img{ width:30px; height:30px; vertical-align:middle; }
-.sidebar{ position:fixed; top:62px; left:12px; bottom:12px; width:280px; z-index:60;
+.sidebar{ position:fixed; top:70px; left:12px; bottom:12px; width:280px; z-index:60;
   background:var(--pill-bg); border:1px solid var(--border); border-radius:20px;
   backdrop-filter:blur(6px); box-shadow:var(--pill-shadow);
   display:flex; flex-direction:column; padding:16px;
@@ -1014,7 +1014,7 @@ body.in-round .roundbar{ display:flex; }
    section rhythm 12/12 (section padding-top was 10), section
    title margin 8 (was 7), action rows 8px 12px with 8px tops
    (were 9px 12px / 6px), music row gap 12 (was 9). */
-.pp-panel{ position:fixed; top:62px; right:12px; z-index:80; width:min(332px, calc(100vw - 24px));
+.pp-panel{ position:fixed; top:70px; right:12px; z-index:80; width:min(332px, calc(100vw - 24px));
   background:var(--surface); border:1px solid var(--border); border-radius:18px;
   box-shadow:var(--shadow-3); padding:16px;
   /* v2.37.0 (the owner's testing notes, 22 Dec 2026): the panel

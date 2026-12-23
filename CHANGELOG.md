@@ -14,13 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.46.4] — 2026-12-23 AEDT — 🌊 Home and Origin: a long, textured fade from the blue
+## 🔨 [2.46.4] — 2026-12-23 AEDT — 🌊 A long, textured fade on Home and Origin; room above the top pills
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `home-fade`; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "the blue to white gradient is really sudden in the homepage. I think it can remain textured in some way like how we have the dot matrix in the background". **Files:** grand.css, the 8 live pages (`?v=2.46.4`), tests/check-v2460.js, CHANGELOG.md.
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `home-fade`; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "the blue to white gradient is really sudden in the homepage. I think it can remain textured in some way like how we have the dot matrix in the background". **Files:** grand.css, app.css, origin.html, game-frame.css, the 8 live pages (`?v=2.46.4`), tests/check-v2460.js, CHANGELOG.md.
 - The deep blue holds behind the logo, then eases out over about 300px (260px on phones) in six eased steps, so there is no edge.
 - A dot grid in the same 24px rhythm as the page's dot background sits over the blue in soft white and fades out with it, so the hero hands over to the dots below.
 - The gold hairline at the old hard edge is removed. The gold glow stays.
 - Checked by numbers: the page name still sits on at least 60% blue, and the first row of content sits on a pale tint (at most 40%) on computer and phone.
+
+### 📏 The top-left pill gets breathing room
+- **Source:** the owner, 23 Dec 2026: "is the top left pill really close to the top?" Measured from the CSS: the top bar was 54px tall and the left pill 50px, centred, so it sat **2px** from the top edge, against **12px** from the side. The profile chip on the right (40px tall) sat 7px from the top.
+- The top bar is now 70px: the left pill sits **10px** from the top and the profile chip **15px**, still centred on the same line. The menu drawer and the profile panel open 10px under the pill (top 62 → 70px), and every page's content moves down by the same 8px so nothing tucks under the bar (hub pages 72 → 80px, Origin 72 → 80px, game pages 76 → 84px). Files: app.css, origin.html, game-frame.css.
 
 ---
 
