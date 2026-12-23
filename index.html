@@ -11,7 +11,9 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.66.1">
+<link rel="stylesheet" href="app.css?v=2.67.0">
+<link rel="stylesheet" href="icons.css?v=2.67.0">
+<script src="icons.js?v=2.67.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -108,13 +110,13 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.66.1">
-<script src="nav-groups.js?v=2.66.1" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.67.0">
+<script src="nav-groups.js?v=2.67.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.66.1">
-<script src="sfx.js?v=2.66.1"></script>
-<script src="conn.js?v=2.66.1"></script>
-<script src="liquid-glass.js?v=2.66.1" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.67.0">
+<script src="sfx.js?v=2.67.0"></script>
+<script src="conn.js?v=2.67.0"></script>
+<script src="liquid-glass.js?v=2.67.0" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -125,7 +127,7 @@
 
 <div class="ob-card" id="flowCard">
   <div id="addModeBar" class="hidden">
-    <p class="ob-sub" data-i18n-html="signin.addMode">➕ <b>Adding another account</b> — sign in with the new account below. Your current account stays signed in on this device.</p>
+    <p class="ob-sub" data-i18n-html="signin.addMode"><b>Adding another account</b> — sign in with the new account below. Your current account stays signed in on this device.</p>
     <button type="button" class="ob-textbtn" id="addCancelBtn" data-i18n="signin.addCancel">← Cancel adding an account</button>
   </div>
 
@@ -144,15 +146,15 @@
     <h2 data-i18n="signin.welcomeH">Play together — and keep your progress</h2>
     <p class="ob-sub" data-i18n="signin.welcomeSub">Reading and reciting are free for everyone. An account simply remembers you between visits.</p>
     <ul class="ob-benefits">
-      <li data-i18n-html="signin.benefit1">📊 <b>Save your stats</b> — every score, your best %, and your history</li>
-      <li data-i18n-html="signin.benefit2">📖 <b>Your personal trackers</b> — verses memorised and words revealed, growing with you</li>
-      <li data-i18n-html="signin.benefit3">👥 <b>Keep your friends</b> — add them once, play together any time</li>
-      <li data-i18n-html="signin.benefit4">✨ <b>Your name &amp; character</b> — recognised everywhere in the project</li>
+      <li data-i18n-html="signin.benefit1"><b>Save your stats</b> — every score, your best %, and your history</li>
+      <li data-i18n-html="signin.benefit2"><b>Your personal trackers</b> — verses memorised and words revealed, growing with you</li>
+      <li data-i18n-html="signin.benefit3"><b>Keep your friends</b> — add them once, play together any time</li>
+      <li data-i18n-html="signin.benefit4"><b>Your name &amp; character</b> — recognised everywhere in the project</li>
     </ul>
-    <button type="button" class="primary ob-wide" id="choiceSignInBtn" data-i18n="signin.signInCreate">🔑 Sign in / Create account</button>
+    <button type="button" class="primary ob-wide" id="choiceSignInBtn" data-i18n="signin.signInCreate">Sign in / Create account</button>
     <button type="button" class="ob-wide" id="choiceGuestBtn" data-i18n="signin.guest">Continue as guest</button>
     <p class="ob-note" id="guestNote" data-i18n="signin.guestNote">Guests play in full — just no saved stats, friends or personal trackers. You can sign in any time.</p>
-    <p class="ob-note hidden" id="cementNote" data-i18n="signin.cementNote">⭐ Making your guest profile into an account: sign in or create your account below, and your name, character and description carry across. Your stats start fresh.</p>
+    <p class="ob-note hidden" id="cementNote" data-i18n="signin.cementNote">Making your guest profile into an account: sign in or create your account below, and your name, character and description carry across. Your stats start fresh.</p>
     <p class="field-error hidden u-center" id="acctOffNote" data-i18n="signin.acctOff">Accounts are unavailable right now — you can still continue as a guest.</p>
   </div>
 
@@ -168,13 +170,13 @@
       <input type="email" id="emailInput" placeholder="you@example.com" autocomplete="email">
     </div>
     <p class="field-error" id="emailError"></p>
-    <button type="button" class="primary ob-wide" id="sendLinkBtn" data-i18n="signin.sendLink">📧 Email me a sign-in link</button>
-    <p class="ob-note" data-i18n="signin.spamNote">📧 The link is emailed from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
+    <button type="button" class="primary ob-wide" id="sendLinkBtn" data-i18n="signin.sendLink">Email me a sign-in link</button>
+    <p class="ob-note" data-i18n="signin.spamNote">The link is emailed from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
     <button type="button" class="ob-textbtn" id="emailBackBtn" data-i18n="common.back">← Back</button>
   </div>
 
   <div class="ob-step hidden" id="stepSent">
-    <div class="ob-mail">📬</div>
+    <div class="ob-mail"><span class="tp-ic tp-ic-mail" aria-hidden="true"></span></div>
     <h2 data-i18n="signin.checkEmail">Check your email</h2>
     <p class="ob-sub"><span data-i18n="signin.sentToPre">We sent a sign-in link to </span><b id="sentEmail"></b><span data-i18n="signin.sentToPost">.</span></p>
     <div id="sentWaitBlock" class="hidden">
@@ -184,13 +186,13 @@
       <button type="button" class="ob-textbtn" id="waitCancelBtn" data-i18n="common.cancel">Cancel</button>
     </div>
     <p class="ob-sub hidden" id="sentPlainNote" data-i18n="signin.plainNote">Open it — on this device, if you can — to finish signing in.</p>
-    <p class="ob-note" data-i18n="signin.spamNote">📧 It comes from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
+    <p class="ob-note" data-i18n="signin.spamNote">It comes from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
     <button type="button" class="ob-wide" id="resendBtn" data-i18n="signin.resend">↻ Resend the link</button>
     <button type="button" class="ob-textbtn" id="sentBackBtn" data-i18n="signin.diffEmail">Use a different email</button>
   </div>
 
   <div class="ob-step hidden" id="stepVerified">
-    <div class="ob-mail">✅</div>
+    <div class="ob-mail"><span class="tp-ic tp-ic-check" aria-hidden="true"></span></div>
     <h2 data-i18n="signin.verifiedH">Verified!</h2>
     <p class="ob-sub" data-i18n="signin.verifiedSub">You may now close this tab — your other device is being signed in.</p>
   </div>
@@ -199,8 +201,8 @@
     <h2 data-i18n="signin.linkGoogleH">That email already has an account</h2>
     <p class="ob-sub"><b id="linkGoogleEmail">Your email</b><span data-i18n="signin.linkGooglePost"> already signs in with an email link — so Google can't simply be added as a second, separate account (you'd end up with two accounts, and your progress lives in the first one).</span></p>
     <p class="ob-sub" data-i18n="signin.linkGoogleP2">Instead: sign in once with an email link, and we'll connect Google to this same account automatically. From then on, either way in works — same name, same progress.</p>
-    <button type="button" class="primary ob-wide" id="linkGoogleSendBtn" data-i18n="signin.sendLink">📧 Email me a sign-in link</button>
-    <p class="ob-note" data-i18n="signin.spamNote">📧 The link is emailed from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
+    <button type="button" class="primary ob-wide" id="linkGoogleSendBtn" data-i18n="signin.sendLink">Email me a sign-in link</button>
+    <p class="ob-note" data-i18n="signin.spamNote">The link is emailed from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
     <button type="button" class="ob-textbtn" id="linkGoogleBackBtn" data-i18n="common.back">← Back</button>
   </div>
 
@@ -219,7 +221,7 @@
   <div class="ob-step hidden" id="stepLinkProblem">
     <h2 id="linkProblemTitle" data-i18n="signin.problemH">That sign-in link didn't work</h2>
     <p class="ob-sub" id="linkProblemMsg"></p>
-    <button type="button" class="primary ob-wide" id="linkProblemResendBtn" data-i18n="signin.sendFresh">📧 Send a fresh link</button>
+    <button type="button" class="primary ob-wide" id="linkProblemResendBtn" data-i18n="signin.sendFresh">Send a fresh link</button>
     <p class="ob-note"><span data-i18n="signin.freshPre">The fresh link goes to </span><b id="linkProblemEmail"></b><span data-i18n="signin.freshPost">. Open it in this browser if you can — it finishes here, with no extra step.</span></p>
     <p class="ob-note" id="linkProblemCodeWrap"><small id="linkProblemCode"></small></p>
     <button type="button" class="ob-textbtn" id="linkProblemEmailBtn" data-i18n="signin.diffEmail">Use a different email</button>
@@ -267,7 +269,7 @@
       <p class="ob-sub" data-i18n="signin.descSub">One short line under your name, so friends know it's you. You can skip this and add it later.</p>
       <div class="ob-field">
         <label for="pfDescInput" data-i18n="signin.descLabel">Description</label>
-        <textarea id="pfDescInput" class="small-area" placeholder="e.g. Learning Revelation one verse at a time 📖" data-i18n-ph="signin.descPh"></textarea>
+        <textarea id="pfDescInput" class="small-area" placeholder="e.g. Learning Revelation one verse at a time" data-i18n-ph="signin.descPh"></textarea>
         <div class="counter" id="pfDescCount">0 / 100</div>
       </div>
       <p class="field-error" id="pfDescError"></p>
@@ -288,17 +290,17 @@
     <p class="ob-done-code" id="doneCodeWrap"><span data-i18n="signin.friendCodeLine">Your friend code: </span><span class="friend-code" id="doneCode">------</span></p>
     <p class="ob-note" id="doneCodeNote" data-i18n="signin.doneCodeNote">Share your friend code so friends can add you.</p>
     <p class="ob-note hidden" id="doneGuestNote" data-i18n="signin.doneGuestNote">You're playing as a guest — this profile lives on this device only. Sign in any time to save it forever.</p>
-    <button type="button" class="primary ob-wide" id="doneHomeBtn" data-i18n="signin.goHome">🏠 Go to your homepage</button>
+    <button type="button" class="primary ob-wide" id="doneHomeBtn" data-i18n="signin.goHome">Go to your homepage</button>
   </div>
 
   <p class="note u-center" id="flowStatus"></p>
 </div>
 
-<script src="firebase-config.js?v=2.66.1"></script>
+<script src="firebase-config.js?v=2.67.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="app-common.js?v=2.66.1"></script>
+<script src="app-common.js?v=2.67.0"></script>
 <script>
 "use strict";
 // ── Sign-in / entry page ──

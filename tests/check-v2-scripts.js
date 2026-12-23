@@ -30,7 +30,7 @@ win.window=win;win.self=win;win.globalThis=win;
 
 const ctx = vm.createContext(win);
 // The pages' order: config, connection, shared helpers, then the rest.
-const FILES = ["firebase-config.js", "conn.js", "app-common.js", "sfx.js", "nav-groups.js", "grand.js", "liquid-glass.js", "race-bar.js", "lobby.js", "review.js", "impostor-bank.js", "translations-niv2011.js", "translations-niv1984.js", "translations-korean.js"];
+const FILES = ["icons.js", "firebase-config.js", "conn.js", "app-common.js", "sfx.js", "nav-groups.js", "grand.js", "liquid-glass.js", "race-bar.js", "lobby.js", "review.js", "impostor-bank.js", "translations-niv2011.js", "translations-niv1984.js", "translations-korean.js"];
 FILES.forEach(f => {
   if (!fs.existsSync(f)) { check(f + " exists", false); return; }
   let err = null;

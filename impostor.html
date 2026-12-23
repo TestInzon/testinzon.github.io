@@ -12,6 +12,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="icons.css">
+<script src="icons.js"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -91,7 +93,7 @@
   <aside id="impRail" class="sd-rail" hidden>
     <div class="sd-rail-strip">
       <div class="sd-strip-avatars" id="impRailStripAvatars"></div>
-      <button type="button" class="sd-strip-chat" id="impRailStripChatBtn" aria-label="Open chat" data-i18n-aria="sd.openChat">💬<span class="sd-badge-count" id="impRailUnread" hidden>0</span></button>
+      <button type="button" class="sd-strip-chat" id="impRailStripChatBtn" aria-label="Open chat" data-i18n-aria="sd.openChat"><span class="tp-ic tp-ic-chat" aria-hidden="true"></span><span class="sd-badge-count" id="impRailUnread" hidden>0</span></button>
     </div>
     <div class="sd-rail-body">
       <div class="sd-rail-head"><span class="sd-rail-title" id="impRailTitle" data-i18n="sd.playersTab">Players</span><span class="sd-rail-code" id="impRailCode"></span><button type="button" class="sd-rail-toggle" id="impRailToggleBtn" aria-label="Collapse the side panel">›</button></div>
@@ -102,7 +104,7 @@
   </aside>
 </div>
 <div id="impStageStore" class="stage-store" aria-hidden="true"></div>
-<button type="button" id="impChatPill" class="sd-chat-pill" hidden>💬<span class="sd-pill-count" id="impChatPillCount" hidden>0</span></button>
+<button type="button" id="impChatPill" class="sd-chat-pill" hidden><span class="tp-ic tp-ic-chat" aria-hidden="true"></span><span class="sd-pill-count" id="impChatPillCount" hidden>0</span></button>
 <div id="impSheet" class="sd-sheet" hidden>
   <div class="sd-sheet-grab" id="impSheetGrab"></div>
   <div class="sd-sheet-tabs">
@@ -116,32 +118,32 @@
 <div id="impAnnounce" class="sd-announce" hidden><canvas class="sd-announce-canvas" id="impAnnounceCloud" width="380" height="260"></canvas><div class="sd-announce-content" id="impAnnounceContent"></div></div>
 
 <div class="panel" id="impSetupPanel">
-  <h2 data-i18n="imp.setupH">🕵️ Play Impostor · 3–10 players</h2>
+  <h2 data-i18n="imp.setupH">Play Impostor · 3–10 players</h2>
   <p class="note" id="impIdentityLine" style="margin:0 0 10px;"></p>
   <div class="row">
     <div class="field"><label for="impNameInput" data-i18n="sd.displayName">Your display name</label>
       <input type="text" id="impNameInput" maxlength="24" placeholder="e.g. Grace" data-i18n-ph="sd.namePh" autocomplete="name"></div>
   </div>
   <div class="btn-row">
-    <button id="impCreateBtn" class="primary" data-i18n="imp.createRoom">🏠 Create a room</button>
+    <button id="impCreateBtn" class="primary" data-i18n="imp.createRoom">Create a room</button>
   </div>
   <div class="row" style="margin-top:14px;">
     <div class="field"><label for="impRoomCodeInput" data-i18n="sd.roomCode">Room code</label>
       <input type="text" id="impRoomCodeInput" maxlength="6" placeholder="ABC234" autocomplete="off"></div>
-    <div class="field"><button id="impJoinBtn" data-i18n="sd.joinWithCode">🔑 Join with code</button></div>
+    <div class="field"><button id="impJoinBtn" data-i18n="sd.joinWithCode">Join with code</button></div>
   </div>
   <p class="note" id="impStatus" data-i18n="sd.checkingMp">Checking multiplayer…</p>
   <p class="note" data-i18n="imp.introNote">One player is secretly the impostor: everyone else sees the round's word, the impostor sees only the grid of twelve. Give one careful clue each, debate, then vote — and if you catch the impostor, they get one last guess at the word. Joining while a round is on makes you a spectator until the next round.</p>
 </div>
 
 <div class="panel hidden" id="impLobbyPanel">
-  <h2 id="impLobbyTitle" data-i18n="imp.lobbyTitle">🕵️ Impostor room</h2>
+  <h2 id="impLobbyTitle" data-i18n="imp.lobbyTitle">Impostor room</h2>
   <p data-i18n="sd.roomCode">Room code</p>
   <div class="room-code" id="impRoomCodeBig">------</div>
   <span id="impPlayersAnchor" class="hidden"></span><ul class="mp-list" id="impPlayerList"></ul>
   <p class="note" id="impGameStatus"></p>
   <span id="impSessionAnchor" class="hidden"></span><div id="impSessionWrap">
-    <div class="chat-title" data-i18n="imp.sessionTally">🏆 Session tally</div>
+    <div class="chat-title" data-i18n="imp.sessionTally">Session tally</div>
     <ul class="mp-list" id="impSessionBoard"></ul>
   </div>
 
@@ -153,9 +155,9 @@
       <div class="field"><label for="impCategorySel" data-i18n="imp.categoryLabel">Category for the next round</label>
         <select id="impCategorySel"></select></div>
     </div>
-    <label class="imp-toggle"><input type="checkbox" id="impBotsImpToggle" checked> <span data-i18n="imp.botsCanImp">🤖 Bots can be the impostor</span></label>
+    <label class="imp-toggle"><input type="checkbox" id="impBotsImpToggle" checked> <span data-i18n="imp.botsCanImp">Bots can be the impostor</span></label>
     <div class="btn-row">
-      <button id="impStartBtn" class="primary" data-i18n="imp.startRound">▶️ Start round</button>
+      <button id="impStartBtn" class="primary" data-i18n="imp.startRound">Start round</button>
     </div>
     <p class="note" id="impStartNote"></p>
   </div>
@@ -165,12 +167,12 @@
        character picture — no bot label, the owner's design. -->
   <div id="impBotPanel" class="hidden">
     <div class="btn-row">
-      <button id="impAddBotBtn" type="button" data-i18n="sd.addBot">🤖 Add a bot</button>
+      <button id="impAddBotBtn" type="button" data-i18n="sd.addBot">Add a bot</button>
     </div>
     <div id="impBotDifficultyRow" class="btn-row hidden">
-      <button type="button" data-imp-bot-difficulty="easy" data-i18n="sd.botEasy">🟢 Easy</button>
-      <button type="button" data-imp-bot-difficulty="medium" data-i18n="sd.botMedium">🟡 Medium</button>
-      <button type="button" data-imp-bot-difficulty="hard" data-i18n="sd.botHard">🔴 Hard</button>
+      <button type="button" data-imp-bot-difficulty="easy" data-i18n="sd.botEasy">Easy</button>
+      <button type="button" data-imp-bot-difficulty="medium" data-i18n="sd.botMedium">Medium</button>
+      <button type="button" data-imp-bot-difficulty="hard" data-i18n="sd.botHard">Hard</button>
     </div>
     <p class="note" id="impBotNote"></p>
   </div>
@@ -186,14 +188,14 @@
 
     <div class="imp-reveal" id="impRevealBox">
       <div class="btn-row" style="margin:0;">
-        <button id="impRevealBtn" type="button" data-i18n="imp.showCard">👁 Show my card</button>
+        <button id="impRevealBtn" type="button" data-i18n="imp.showCard">Show my card</button>
       </div>
       <div class="imp-reveal-body hidden" id="impRevealBody"></div>
       <p class="note" data-i18n="imp.cardPrivate">Your card is private — it hides itself when you switch tabs, and nobody else's card is ever sent to your screen.</p>
     </div>
 
     <div id="impClueArea" class="hidden">
-      <div class="chat-title" data-i18n="imp.cluesH">✍️ Clues</div>
+      <div class="chat-title" data-i18n="imp.cluesH">Clues</div>
       <ul class="imp-clue-list" id="impClueList"></ul>
       <p class="note" id="impTurnLabel"></p>
       <div class="chat-row" id="impClueRow">
@@ -204,14 +206,14 @@
     </div>
 
     <div id="impDebateArea" class="hidden">
-      <p class="imp-debate-line"><span data-i18n="imp.debatePre">💬 Debate — </span><span id="impDebateTimer">1:30</span><span data-i18n="imp.debatePost"> left. Talk it out in the chat below, then everyone votes.</span></p>
+      <p class="imp-debate-line"><span data-i18n="imp.debatePre">Debate — </span><span id="impDebateTimer">1:30</span><span data-i18n="imp.debatePost"> left. Talk it out in the chat below, then everyone votes.</span></p>
       <div class="btn-row hidden" id="impEndDebateRow">
-        <button id="impEndDebateBtn" type="button" data-i18n="imp.endDebate">⏭ End debate — vote now</button>
+        <button id="impEndDebateBtn" type="button" data-i18n="imp.endDebate">End debate — vote now</button>
       </div>
     </div>
 
     <div id="impVoteArea" class="hidden">
-      <div class="chat-title" data-i18n="imp.voteH">🗳️ Who is the impostor?</div>
+      <div class="chat-title" data-i18n="imp.voteH">Who is the impostor?</div>
       <div id="impVoteList" class="imp-vote-list"></div>
       <p class="note" id="impVoteNote"></p>
       <div id="impTieArea" class="hidden">
@@ -221,7 +223,7 @@
     </div>
 
     <div id="impStealArea" class="hidden">
-      <div class="chat-title" data-i18n="imp.caughtH">🎭 Caught!</div>
+      <div class="chat-title" data-i18n="imp.caughtH">Caught!</div>
       <p class="note"><span id="impStealNote"></span><span id="impStealClock"></span></p>
       <div id="impStealPicks" class="imp-grid"></div>
     </div>
@@ -230,13 +232,13 @@
       <div class="winner-banner" id="impResultBanner"></div>
       <div id="impResultBody"></div>
       <div class="btn-row hidden" id="impNextRoundRow">
-        <button id="impNextRoundBtn" class="primary" data-i18n="imp.nextRound">▶️ Back to the lobby — next round</button>
+        <button id="impNextRoundBtn" class="primary" data-i18n="imp.nextRound">Back to the lobby — next round</button>
       </div>
     </div>
   </div>
 
   <span id="impChatAnchor" class="hidden"></span><div class="chat-wrap" id="impChatWrap">
-    <div class="chat-title" data-i18n="imp.roomChat">💬 Room chat</div>
+    <div class="chat-title" data-i18n="imp.roomChat">Room chat</div>
     <div class="chat-box" id="impChatMessages"></div>
     <div class="chat-row">
       <input type="text" id="impChatInput" maxlength="300" placeholder="Message the room…" data-i18n-ph="imp.chatPh" autocomplete="off">
@@ -250,14 +252,14 @@
        cancel) the invites still outstanding for this room. -->
   <div class="btn-row">
     <button id="impCopyInviteBtn" class="hidden" data-i18n="sd.copyInvite">Copy invite</button>
-    <button id="impInviteFriendsBtn" class="hidden" data-i18n="sd.inviteFriends">👥 Invite friends</button>
+    <button id="impInviteFriendsBtn" class="hidden" data-i18n="sd.inviteFriends">Invite friends</button>
   </div>
   <div id="impSentInvites"></div>
   <div id="impInviteFriendsPanel" class="hidden">
     <p class="note u-flat" data-i18n-html="sd.invitePanelNote"><b>Invite friends to this room</b> — tick the friends to invite, then send. They'll see the invite on their homepage.</p>
     <div class="invite-list" id="impInviteFriendsList"></div>
     <div class="btn-row">
-      <button id="impInviteSendBtn" class="primary" data-i18n="sd.sendInvites">📨 Send invites</button>
+      <button id="impInviteSendBtn" class="primary" data-i18n="sd.sendInvites">Send invites</button>
       <button id="impInviteCancelBtn" data-i18n="common.cancel">Cancel</button>
     </div>
     <p class="note" id="impInviteFriendsNote"></p>
@@ -887,8 +889,8 @@ function impConsumeIntents(){
       if (typeof RRG !== "undefined" && RRG && RRG.user){
         RRG.writeGameInvite(friendUid, "impostor", code).then(function(sent){
           impSetGameStatus(sent
-            ? "Room created — your friend has been invited 🎉 They'll see it on their homepage."
-            : "Room created 🎉 The invite couldn't be sent just then — share the room code instead: " + code);
+            ? "Room created — your friend has been invited. They'll see it on their homepage."
+            : "Room created. The invite couldn't be sent just then — share the room code instead: " + code);
         });
       }
     });
@@ -1764,7 +1766,7 @@ function impRenderPlayers(room, imp, inLobby){
     if (p.online === false) badges += RRG.t("sd.offlineSuffix");
     const pts = session[pid] ? session[pid].points : null;
     html += "<li data-imp-player-row=\"" + pid + "\">" + avatarHTML(p) + " <span><b>" + escapeHTML(p.name || RRG.t("shell.player")) + "</b>" + badges +
-      (pts !== null ? " · 🏆 " + pts : "") + "</span>";
+      (pts !== null ? " · " + RRG.ic("trophy") + pts : "") + "</span>";
     if (impIsHost() && inLobby && !isMe){
       html += " <button type=\"button\" class=\"danger\" data-imp-remove=\"" + pid + "\">✕</button>";
     }
@@ -1849,7 +1851,7 @@ function impRenderReveal(room, imp, phase){
   box.classList.remove("hidden");
   const body = $("impRevealBody");
   body.classList.toggle("hidden", !impState.revealShown);
-  $("impRevealBtn").textContent = impState.revealShown ? RRG.t("imp.hideCard") : RRG.t("imp.showCard");
+  $("impRevealBtn").innerHTML = impState.revealShown ? RRG.label("imp.hideCard") : RRG.label("imp.showCard");
   if (!impState.revealShown) return;
   const rev = impState.myReveal;
   if (!rev || rev.round !== room.round){
@@ -1987,7 +1989,7 @@ function impRenderResults(room, imp, phase){
   impSeatedIds(room).forEach(function(pid){
     const pts = (r.points || {})[pid] || 0;
     html += "<li><span><b>" + escapeHTML(impPlayerName(room, pid)) + "</b>" +
-      (pid === r.impostorId ? " 🎭" : "") + escapeHTML(RRG.t("imp.resultRowPts", { n: pts })) + "</span></li>";
+      (pid === r.impostorId ? " " + RRG.ic("mask") : "") + escapeHTML(RRG.t("imp.resultRowPts", { n: pts })) + "</span></li>";
   });
   html += "</ul>";
   $("impResultBody").innerHTML = html;
@@ -2401,7 +2403,7 @@ function impNextRound(){
   try { sessionStorage.removeItem("impDeal:" + impState.code); } catch(e){}
   impState.roomRef.child("reveals").remove();
   impState.roomRef.update(updates);
-  impChatPushEvent("↩️ Back in the lobby — the session tally carries over. Host, start the next round when you're ready.");
+  impChatPushEvent("Back in the lobby — the session tally carries over. Host, start the next round when you're ready.");
 }
 function impRemovePlayer(pid){
   const room = impState.room;

@@ -67,7 +67,7 @@ for (const [p, s] of Object.entries(pages)){
   const fns = s.slice(s.indexOf("function chatEventText(key, params)"), s.indexOf("\n}\n", s.indexOf("function chatEventLine(msg)")) + 3);
   const ctxKo = { RRG: { t: (k, p) => { const e = T[k]; let x = e ? e.ko : k; Object.keys(p || {}).forEach(n => { x = x.split("{" + n + "}").join(String(p[n])); }); return x; }, refText: l => l.replace("Revelation", "계시록") } };
   try { vm.runInNewContext(fns + "; this.line = chatEventLine;", ctxKo); } catch(e){ ctxKo.line = () => null; }
-  check(p + ": an English writer's join reads in Korean for a Korean reader", ctxKo.line({ kind: "event", key: "sd.joinedRoom", params: { name: "TesterB" }, text: "TesterB joined the room 🎉" }) === "TesterB님이 방에 들어왔어요 🎉");
+  check(p + ": an English writer's join reads in Korean for a Korean reader", ctxKo.line({ kind: "event", key: "sd.joinedRoom", params: { name: "TesterB" }, text: "TesterB joined the room" }) === "TesterB님이 방에 들어왔어요");
   check(p + ": a passage line's reference follows the reader's language", String(ctxKo.line({ kind: "event", key: "sd.passageChanged", params: { name: "A", label: "Revelation 1:1–3" } }) || "").includes("계시록 1:1–3"));
   check(p + ": an older line without a key still shows its text", ctxKo.line({ kind: "event", text: "old line" }) === "old line");
   // The class of bug behind the move: travellers inside sections, not direct children.

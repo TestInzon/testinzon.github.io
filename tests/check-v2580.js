@@ -98,7 +98,7 @@ Object.keys(appD).concat(Object.keys(orgD)).forEach(k => {
 // achievementsHTML draws the registry, never the stored map: run it on a
 // map that still holds showdown_watchman (the owner has one, 21 Dec 2026).
 {
-  const ctx = { RRG: { fmtDate: () => "21 Dec 2026" }, escapeHTML: s => String(s), rrgT: k => k,
+  const ctx = { RRG: { fmtDate: () => "21 Dec 2026" }, escapeHTML: s => String(s), rrgT: k => k, rrgLabel: k => k, rrgIc: () => "",
     achName: d => d.name, achDetail: d => d.detail, ACHIEVEMENT_DEFS: DEFS };
   vm.runInNewContext(sliceFn(app, "achievementsHTML") + ";this.html = achievementsHTML({ showdown_watchman: { ts: 1766300000000, program: 'showdown' }, showdown_pressed: { ts: 1766300000000, program: 'showdown' } });", ctx);
   const tiles = (ctx.html.match(/class="ach-tile/g) || []).length;

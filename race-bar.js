@@ -60,7 +60,7 @@ function sdVehicleHTML(k){
   const svg = function(inner, cls){ return '<svg class="' + cls + '" viewBox="0 0 52 36" width="52" height="36" aria-hidden="true">' + inner + '</svg>'; };
   return sdWheel("far back", w[0] + 3, w[2] * 0.82, w[3], w[4]) + sdWheel("far front", w[1] - 3, w[2] * 0.82, w[3], w[4]) +
     '<span class="rb-body">' + svg(v.back, "rb-vback") +
-    '<img class="rb-av" alt=""><span class="rb-crown" aria-hidden="true" hidden>👑</span>' + svg(v.cowl, "rb-vcowl") + '</span>' +
+    '<img class="rb-av" alt=""><span class="rb-crown tp-ic tp-ic-crown tp-c-gold" aria-hidden="true" hidden></span>' + svg(v.cowl, "rb-vcowl") + '</span>' +
     (v.paddle ? sdWheel("near paddle", 6, 6.5, "#C0392B", "#8A5A3A") : "") +
     sdWheel("near back", w[0], w[2], w[3], w[4]) + sdWheel("near front", w[1], w[2], w[3], w[4]);
 }
@@ -198,7 +198,7 @@ function rrgRaceBarPaint(shell, rows){
   if (!rows){ shell.hidden = true; return; }
   shell.hidden = false;
   if (!shell.firstChild){
-    shell.innerHTML = '<div class="rb-title">' + escapeHTML(RRG.t("sd.raceH")) + '</div>' +
+    shell.innerHTML = '<div class="rb-title">' + RRG.ic("flag") + escapeHTML(RRG.t("sd.raceH")) + '</div>' +
       '<div class="rb-track"><div class="rb-finish"></div></div>';
   }
   const track = shell.querySelector(".rb-track");
@@ -233,7 +233,7 @@ function rrgRaceBarPaint(shell, rows){
     if (crown) crown.hidden = !(leader && leader.id === r.id);
     const avImg = m.querySelector(".rb-av");
     const nm = m.querySelector(".rb-name");
-    const label = r.name + " · " + (r.finished ? "✅ " : "") + Math.round(r.p * 100) + "%";
+    const label = r.name + " · " + (r.finished ? "✓ " : "") + Math.round(r.p * 100) + "%";
     if (nm.textContent !== label) nm.textContent = label;
     /* Near the finish the label right-aligns to the
        cluster instead of running off the road's edge. */

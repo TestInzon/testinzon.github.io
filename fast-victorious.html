@@ -11,8 +11,10 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.66.1">
-<link rel="stylesheet" href="game-frame.css?v=2.66.1">
+<link rel="stylesheet" href="app.css?v=2.67.0">
+<link rel="stylesheet" href="icons.css?v=2.67.0">
+<script src="icons.js?v=2.67.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.67.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,16 +68,16 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.66.1">
-<link rel="stylesheet" href="nav-groups.css?v=2.66.1">
-<script src="nav-groups.js?v=2.66.1" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.67.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.67.0">
+<script src="nav-groups.js?v=2.67.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.66.1">
-<script src="sfx.js?v=2.66.1"></script>
-<script src="conn.js?v=2.66.1"></script>
-<script src="liquid-glass.js?v=2.66.1" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.66.1">
-<script src="lobby.js?v=2.66.1"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.67.0">
+<script src="sfx.js?v=2.67.0"></script>
+<script src="conn.js?v=2.67.0"></script>
+<script src="liquid-glass.js?v=2.67.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.67.0">
+<script src="lobby.js?v=2.67.0"></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -164,7 +166,7 @@ try {
   <aside id="sdRail" class="sd-rail" hidden>
     <div class="sd-rail-strip">
       <div class="sd-strip-avatars" id="railStripAvatars"></div>
-      <button type="button" class="sd-strip-chat" id="railStripChatBtn" aria-label="Open chat" data-i18n-aria="sd.openChat">💬<span class="sd-badge-count" id="railUnread" hidden>0</span></button>
+      <button type="button" class="sd-strip-chat" id="railStripChatBtn" aria-label="Open chat" data-i18n-aria="sd.openChat"><span class="tp-ic tp-ic-chat" aria-hidden="true"></span><span class="sd-badge-count" id="railUnread" hidden>0</span></button>
     </div>
     <div class="sd-rail-body">
       <div class="sd-rail-head"><span class="sd-rail-title" id="railTitle" data-i18n="sd.playersTab">Players</span><span class="sd-rail-code" id="railCode"></span><button type="button" class="sd-rail-toggle" id="railToggleBtn" aria-label="Collapse the side panel" data-i18n-aria="sd.railCollapse">›</button></div>
@@ -190,7 +192,7 @@ try {
      setup (the sign-in link, closing the tab) leaves no
      half-created profile behind. -->
 <div class="panel" id="guestSetupPanel">
-  <h2 class="px-h" data-i18n="sd.guestSetupH">👋 New here? Join as a guest</h2>
+  <h2 class="px-h" data-i18n="sd.guestSetupH">New here? Join as a guest</h2>
   <p class="note" data-i18n="sd.guestSetupSub">Pick a name and a character and you're straight in — no account needed. This guest profile lives on this device only; you can turn it into a proper account any time from My Profile.</p>
   <div class="field"><label for="gsNameInput" data-i18n="signin.yourName">Your name</label>
     <input type="text" id="gsNameInput" maxlength="20" placeholder="e.g. Grace" data-i18n-ph="signin.namePh" autocomplete="off"></div>
@@ -198,14 +200,14 @@ try {
   <div class="field"><label data-i18n="signin.chooseChar">Choose your character</label>
     <div id="gsCarousel"></div></div>
   <div class="field"><label for="gsDescInput" data-i18n="signin.descLabel">Description</label>
-    <textarea id="gsDescInput" class="small-area" placeholder="e.g. Learning Revelation one verse at a time 📖" data-i18n-ph="signin.descPh"></textarea>
+    <textarea id="gsDescInput" class="small-area" placeholder="e.g. Learning Revelation one verse at a time" data-i18n-ph="signin.descPh"></textarea>
     <div class="counter" id="gsDescCount">0 / 100</div></div>
   <p class="field-error" id="gsError"></p>
   <div class="preview-wrap">
     <div class="preview-label" data-i18n="signin.seeYou">This is how friends will see you</div>
     <div id="gsPreview"></div>
   </div>
-  <div class="btn-row"><button id="gsJoinBtn" type="button" class="primary" data-i18n="sd.guestSetupJoin">▶ Join as guest</button></div>
+  <div class="btn-row"><button id="gsJoinBtn" type="button" class="primary" data-i18n="sd.guestSetupJoin">Join as guest</button></div>
   <p class="note u-center"><a href="index.html" data-i18n="sd.guestSetupSignIn">Sign in / create an account instead</a></p>
 </div>
 <div id="stageStore" class="stage-store" aria-hidden="true"></div>
@@ -223,7 +225,7 @@ try {
 <div id="sdAnnounce" class="sd-announce" hidden><canvas class="sd-announce-canvas" id="sdAnnounceCloud" width="380" height="260"></canvas><div class="sd-announce-content" id="sdAnnounceContent"></div></div>
 <div id="peekOverlay" class="peek-overlay" hidden>
   <div class="peek-card">
-    <div class="peek-head"><b id="peekTitle" data-i18n="sd.previewPassage">👀 Preview passage</b><button type="button" class="sd-sheet-close" id="peekCloseBtn" aria-label="Close" data-i18n-aria="common.close">✕</button></div>
+    <div class="peek-head"><b id="peekTitle" data-i18n="sd.previewPassage">Preview passage</b><button type="button" class="sd-sheet-close" id="peekCloseBtn" aria-label="Close" data-i18n-aria="common.close">✕</button></div>
     <div id="peekText"></div>
   </div>
 </div>
@@ -238,7 +240,7 @@ try {
 </div>
 
 <div class="panel hidden" id="waitingPanel">
-  <h2 class="px-h" data-i18n="sd.waitingTitle">⏳ Waiting for the others…</h2>
+  <h2 class="px-h" data-i18n="sd.waitingTitle">Waiting for the others…</h2>
   <!-- v2.39.0 (Wave 4b — the owner's testing note #19): the
        waiting screen is a centrepiece now. Your own result
        stands in the result panel below, as always; HERE
@@ -248,7 +250,7 @@ try {
        drawn big enough to watch. The clock's box is
        reserved (min-height) whether or not a grace is
        running yet, so its number landing moves nothing. -->
-  <div class="wait-clock"><span class="wait-clock-label" data-i18n="sd.waitTimeLeft">⏳ Time left</span><span class="wait-clock-num" id="waitingClock">–</span></div>
+  <div class="wait-clock"><span class="wait-clock-label" data-i18n="sd.waitTimeLeft">Time left</span><span class="wait-clock-num" id="waitingClock">–</span></div>
   <div class="racebar" id="raceBarWait" hidden></div>
   <div class="wait-board" id="waitingBoard"></div>
   <p class="note" id="waitingLine"></p>
@@ -262,10 +264,10 @@ try {
      never exists in solo or any other stage. The confirm
      swaps in place (the site's .confirm-box pattern). -->
 <div class="end-round-wrap" id="endRoundWrap" hidden>
-  <button type="button" id="endRoundBtn" data-i18n="sd.endRound">⏹ End round</button>
+  <button type="button" id="endRoundBtn" data-i18n="sd.endRound">End round</button>
   <div class="confirm-box" id="endRoundConfirm" hidden>
     <span data-i18n="sd.endRoundAsk">End the round for everyone?</span>
-    <button type="button" id="endRoundYes" data-i18n="sd.endRound">⏹ End round</button>
+    <button type="button" id="endRoundYes" data-i18n="sd.endRound">End round</button>
     <button type="button" id="endRoundNo" data-i18n="common.cancel">Cancel</button>
   </div>
 </div>
@@ -282,10 +284,10 @@ try {
      while a room round is playing, and the confirm swaps in
      place. -->
 <div class="end-round-wrap" id="closeGameWrap" hidden>
-  <button type="button" id="closeGameBtn" data-i18n="sd.closeGame">✖ Close game</button>
+  <button type="button" id="closeGameBtn" data-i18n="sd.closeGame">✕ Close game</button>
   <div class="confirm-box" id="closeGameConfirm" hidden>
     <span data-i18n="sd.closeGameAsk">Close this game? It won't be recorded.</span>
-    <button type="button" id="closeGameYes" data-i18n="sd.closeGame">✖ Close game</button>
+    <button type="button" id="closeGameYes" data-i18n="sd.closeGame">✕ Close game</button>
     <button type="button" id="closeGameNo" data-i18n="common.cancel">Cancel</button>
   </div>
 </div>
@@ -305,10 +307,10 @@ try {
      without it — the count is 2.4 seconds and already
      committed; the round screens that follow carry it. -->
 <div class="leave-wrap" id="leaveWrap" hidden>
-  <button type="button" id="leaveGameBtn" data-i18n="sd.leaveGame">🚪 Leave game</button>
+  <button type="button" id="leaveGameBtn" data-i18n="sd.leaveGame">Leave game</button>
   <div class="confirm-box" id="leaveGameConfirm" hidden>
     <span data-i18n="sd.leaveGameAsk">Leave this game?</span>
-    <button type="button" id="leaveGameYes" class="danger" data-i18n="sd.leaveGame">🚪 Leave game</button>
+    <button type="button" id="leaveGameYes" class="danger" data-i18n="sd.leaveGame">Leave game</button>
     <button type="button" id="leaveGameNo" data-i18n="common.cancel">Cancel</button>
   </div>
 </div>
@@ -376,7 +378,7 @@ try {
        peek overlay the round uses — one rendering for every
        preview (sdOpenPeek reads the selectors, which ARE the
        pick on this stage). -->
-  <div class="btn-row"><button id="choosePeekBtn" type="button" data-i18n="sd.previewPassage">👀 Preview passage</button></div>
+  <div class="btn-row"><button id="choosePeekBtn" type="button" data-i18n="sd.previewPassage">Preview passage</button></div>
   <!-- v2.8.0 (the owner, 18 Dec 2026, 2:38 AM AEDT): passage source —
        the chosen passage, or a 🎲 Random draw: at match start the
        game draws 1–2 verses from inside the range above, the same
@@ -384,12 +386,12 @@ try {
   <div class="row">
     <div class="field"><label data-i18n="sd.passageSource">Passage source</label>
       <div class="modes u-mb0">
-        <button id="passSourceChosen" type="button" class="active" data-i18n="sd.chosenPassage">📖 Chosen passage</button>
-        <button id="passSourceRandom" type="button" data-i18n="sd.randomDraw">🎲 Random draw</button>
+        <button id="passSourceChosen" type="button" class="active" data-i18n="sd.chosenPassage">Chosen passage</button>
+        <button id="passSourceRandom" type="button" data-i18n="sd.randomDraw">Random draw</button>
       </div>
     </div>
   </div>
-  <p class="note hidden" id="passSourceNote" data-i18n="sd.randomNote">🎲 Random draw: the range above is the pool. When the match starts, 1–2 verses are drawn from it — the same for everyone — and revealed as the round begins.</p>
+  <p class="note hidden" id="passSourceNote" data-i18n="sd.randomNote">Random draw: the range above is the pool. When the match starts, 1–2 verses are drawn from it — the same for everyone — and revealed as the round begins.</p>
   <!-- v2.36.0 (Wave 2 — the owner's testing notes, 22 Dec 2026):
        the Read & memorise study step is GONE, so the hide-%
        block's solo home is HERE, on the Choose/setup screen —
@@ -412,7 +414,7 @@ try {
        starts hidden and is revealed only for a random draw. -->
   <span id="hidePctAnchor" class="hidden"></span><div id="hidePctWrap" class="hidden">
   <div class="row" style="margin-top:12px;">
-    <div class="field"><label for="hidePctRange"><span data-i18n="sd.hidePre">🙈 Hide while reciting: </span><b id="hidePctLabel">100%</b><span data-i18n="sd.hidePost"> of the words</span></label>
+    <div class="field"><label for="hidePctRange"><span data-i18n="sd.hidePre">Hide while reciting: </span><b id="hidePctLabel">100%</b><span data-i18n="sd.hidePost"> of the words</span></label>
       <input type="range" id="hidePctRange" min="0" max="100" step="5" value="100">
     </div>
   </div>
@@ -435,7 +437,7 @@ try {
        same rounds setting as a room match; default 1 = one
        round, exactly as before). -->
   <div class="solo-only">
-  <label for="soloRoundsRange" style="display:block; margin-top:12px;"><span data-i18n="sd.roundsSetting">🔁 Rounds in this match</span>: <b id="soloRoundsLabel">1</b></label>
+  <label for="soloRoundsRange" style="display:block; margin-top:12px;"><span data-i18n="sd.roundsSetting">Rounds in this match</span>: <b id="soloRoundsLabel">1</b></label>
   <input type="range" id="soloRoundsRange" min="1" max="10" step="1" value="1">
   </div>
   <!-- v2.59.0 (the owner, 23 Dec 2026): the Live score counter is a
@@ -443,14 +445,14 @@ try {
        host and this switch is yours (remembered on this device);
        in a room it is the room's showLiveCounter. -->
   <div class="solo-only solo-live-row">
-    <label class="switch-row"><input type="checkbox" id="soloLiveCounter" checked> <b data-i18n="sd.liveCounterT">📊 Live score counter</b></label>
+    <label class="switch-row"><input type="checkbox" id="soloLiveCounter" checked> <b data-i18n="sd.liveCounterT">Live score counter</b></label>
   </div>
-  <div class="btn-row solo-only"><button id="soloBtn" class="primary arc-btn arc-start" data-i18n="sd.playSolo">▶ Play by yourself</button></div>
+  <div class="btn-row solo-only"><button id="soloBtn" class="primary arc-btn arc-start" data-i18n="sd.playSolo">Play by yourself</button></div>
   <p class="note solo-only" data-i18n="sd.soloNote">No room, no code, no waiting — a solo round with the verses above.</p>
 </div>
 
 <div class="panel" id="multiplayerPanel">
-  <h2 class="px-h" data-i18n="sd.mpH">👥 Multiplayer · 2–10 players</h2>
+  <h2 class="px-h" data-i18n="sd.mpH">Multiplayer · 2–10 players</h2>
   <!-- v2.32.0 (the owner, 22 Dec 2026): the "Playing as … — your stats
        and personal trackers are being saved." line that sat here
        is REMOVED, both variants (signed-in and guest) — "Dont
@@ -468,18 +470,18 @@ try {
        and changeable in the lobby (host / co-hosts). Default 1
        = a single round, exactly as before this release. -->
   <div class="row">
-    <div class="field"><label for="mpRoundsRange"><span data-i18n="sd.roundsSetting">🔁 Rounds in this match</span>: <b id="mpRoundsLabel">1</b></label>
+    <div class="field"><label for="mpRoundsRange"><span data-i18n="sd.roundsSetting">Rounds in this match</span>: <b id="mpRoundsLabel">1</b></label>
       <input type="range" id="mpRoundsRange" min="1" max="10" step="1" value="1">
       <p class="note" data-i18n="sd.roundsNote">With more than one round, the scoreboard pauses between rounds, then the next round starts on its own.</p>
     </div>
   </div>
   <div class="btn-row">
-    <button id="mpCreateBtn" class="primary" data-i18n="sd.createMatch">🏠 Create a match</button>
+    <button id="mpCreateBtn" class="primary" data-i18n="sd.createMatch">Create a match</button>
   </div>
   <div class="row" style="margin-top:14px;">
     <div class="field"><label for="mpRoomCodeInput" data-i18n="sd.roomCode">Room code</label>
       <input type="text" id="mpRoomCodeInput" maxlength="6" placeholder="ABC234" autocomplete="off"></div>
-    <div class="field"><button id="mpJoinBtn" data-i18n="sd.joinWithCode">🔑 Join with code</button></div>
+    <div class="field"><button id="mpJoinBtn" data-i18n="sd.joinWithCode">Join with code</button></div>
   </div>
   <p class="note" id="mpStatus" data-i18n="sd.checkingMp">Checking multiplayer…</p>
   <p class="note" data-i18n="sd.mpNote">The host creates a match from the verses selected above. Friends can join from another computer, network or country with the six-character code. Solo play always remains available.</p>
@@ -656,7 +658,7 @@ try {
          this hidden span only because the scripts still write it. -->
     <div class="pg-bar-mid" hidden><span class="pg-bar-code" id="pgBarCode">------</span></div>
     <div class="pg-bar-actions">
-      <button id="mpRejoinBtn" class="hidden" data-i18n="sd.backToRound">↩ Back to the round</button>
+      <button id="mpRejoinBtn" class="hidden" data-i18n="sd.backToRound">Back to the round</button>
       <button id="mpCancelStartBtn" class="danger hidden lv3-ic lv3-ic-x" data-i18n="sd.cancelStart">Cancel start</button>
       <button id="mpMuteBtn" class="mute-btn lv3-ic lv3-ic-sound" aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria" aria-pressed="false"></button>
       <!-- v2.62.0: a guest sees who the room is waiting on
@@ -674,7 +676,7 @@ try {
 </div>
 
 <div class="panel hidden" id="leaderboardPanel">
-  <h2 class="px-h" data-i18n="sd.leaderboardH">🏁 Leaderboard</h2>
+  <h2 class="px-h" data-i18n="sd.leaderboardH">Leaderboard</h2>
   <div class="winner-banner" id="winnerBanner"></div>
   <table class="leaderboard">
     <thead><tr><th>#</th><th data-i18n="sd.thPlayer">Player</th><th data-i18n="sd.thScore">Score</th><th data-i18n="sd.thCorrect">Correct</th><th data-i18n="sd.thDetails">Details</th><th data-i18n="sd.thTime">Time</th></tr></thead>
@@ -687,7 +689,7 @@ try {
        match winner and the buttons below are the way on. -->
   <p class="note" id="sdBeatLine"></p>
   <div class="btn-row">
-    <button id="mpNextRoundBtn" class="primary hidden" type="button" data-i18n="sd.nextRound">▶ Next round</button>
+    <button id="mpNextRoundBtn" class="primary hidden" type="button" data-i18n="sd.nextRound">Next round</button>
   </div>
   <!-- v2.36.0 (Wave 2): the ▶ Continue playing button was
        scrapped — the room returns to the lobby on its own
@@ -712,7 +714,7 @@ try {
      since v2.35.0 lives in sim-v2400). The panel's space
      is reserved whole; the renderers only fill it. -->
 <div class="panel hidden" id="recapPanel" data-recap-mode="" data-recap-phase="off">
-  <h2 class="px-h" id="recapTitle" data-i18n="sd.recapH">🏆 Round recap</h2>
+  <h2 class="px-h" id="recapTitle" data-i18n="sd.recapH">Round recap</h2>
   <p class="note" id="recapYou"></p>
   <div id="recapBoardWrap"><ul class="mp-list recap-board" id="recapBoard"></ul></div>
   <div id="gameRecap" hidden>
@@ -730,7 +732,7 @@ try {
        The bar fills toward it; passing it only changes the colour.
        No cutoff, no penalty — accuracy is still what wins. -->
   <div id="targetBar" class="target-bar hidden">
-    <div class="target-line"><span id="targetTimeLabel" data-i18n="sd.targetTimeDash">⏱ Target time –</span><span id="targetElapsed">0:00</span></div>
+    <div class="target-line"><span id="targetTimeLabel" data-i18n="sd.targetTimeDash">Target time –</span><span id="targetElapsed">0:00</span></div>
     <div class="target-track"><div id="targetFill" class="target-fill"></div></div>
   </div>
   <p class="note" id="roundStatus"></p>
@@ -770,7 +772,7 @@ try {
   <div id="typeBox">
     <textarea id="typeInput" placeholder="Type the passage from memory, word for word…" data-i18n-ph="sd.typePh"></textarea>
     <div class="btn-row">
-      <button id="gradeTypeBtn" class="primary" data-i18n="sd.gradeMe">✅ Finish</button>
+      <button id="gradeTypeBtn" class="primary" data-i18n="sd.gradeMe">Finish</button>
     </div>
     <p class="note" data-i18n="sd.typeNote">Punctuation doesn't count — only the words matter. Capital letters don't matter either.</p>
   </div>
@@ -786,24 +788,24 @@ try {
   <p class="best-line" id="bestLine" hidden></p>
   <div id="resultText" style="margin-top:14px;"></div>
   <div class="extras" id="extrasBox"></div>
-  <p class="legend" data-i18n-html="sd.legend">🔴 <b>red</b> = word missed &nbsp;·&nbsp; 🟠 <b>orange</b> = word misspelt (typing) &nbsp;·&nbsp; 🔴 <b>red wavy underline</b> = wrong word in that spot (hover/tap a marked word to see what you put)</p>
+  <p class="legend" data-i18n-html="sd.legend"><span class="tp-ic tp-ic-dot tp-c-red" aria-hidden="true"></span><b>red</b> = word missed &nbsp;·&nbsp; <span class="tp-ic tp-ic-dot tp-c-orange" aria-hidden="true"></span><b>orange</b> = word misspelt (typing) &nbsp;·&nbsp; <span class="tp-ic tp-ic-dot tp-c-red" aria-hidden="true"></span><b>red wavy underline</b> = wrong word in that spot (hover/tap a marked word to see what you put)</p>
   <div class="btn-row">
-    <button id="retryBtn" class="primary" data-i18n="sd.tryAgain">🔁 Try again</button>
-    <button id="changeBtn" data-i18n="sd.changeVerses">📖 Choose different verses</button>
-    <button id="soloNextRoundBtn" class="primary hidden" type="button" data-i18n="sd.soloNextRound">▶ Next round</button>
+    <button id="retryBtn" class="primary" data-i18n="sd.tryAgain">Try again</button>
+    <button id="changeBtn" data-i18n="sd.changeVerses">Choose different verses</button>
+    <button id="soloNextRoundBtn" class="primary hidden" type="button" data-i18n="sd.soloNextRound">Next round</button>
   </div>
 </div>
 
 <footer class="credits">
-  <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
+  <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.66.1"></script>
-<script src="translations-niv1984.js?v=2.66.1"></script>
-<script src="translations-korean.js?v=2.66.1"></script>
-<script src="firebase-config.js?v=2.66.1"></script>
-<script src="app-common.js?v=2.66.1"></script>
-<script src="race-bar.js?v=2.66.1"></script>
+<script src="translations-niv2011.js?v=2.67.0"></script>
+<script src="translations-niv1984.js?v=2.67.0"></script>
+<script src="translations-korean.js?v=2.67.0"></script>
+<script src="firebase-config.js?v=2.67.0"></script>
+<script src="app-common.js?v=2.67.0"></script>
+<script src="race-bar.js?v=2.67.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -1095,7 +1097,7 @@ function mpRenderLeaderboard(room){
   if (entries.length === 1){
     // v2.2.8: a one-player room (solo start) has no winner to crown —
     // the banner is simply that player's score.
-    $("winnerBanner").innerHTML = RRG.t("sd.soloScorePre") + avatarHTML(top) + " <b>" + escapeHTML(top.name || RRG.t("shell.player")) + "</b> — " + top.pct + "%";
+    $("winnerBanner").innerHTML = RRG.ic("flag") + avatarHTML(top) + " <b>" + escapeHTML(top.name || RRG.t("shell.player")) + "</b> — " + top.pct + "%";
   } else if (tied.length > 1){
     $("winnerBanner").textContent = RRG.t("sd.tiePre") + tied.map(function(e){ return e.name || RRG.t("shell.player"); }).join(RRG.t("sd.tieJoin")) + " — " + top.pct + "%";
   } else {
@@ -3821,7 +3823,7 @@ function mpRenderSessionBoard(room){
     const def = r.rec.titleKey ? titleDef(r.rec.titleKey) : null;
     return "<li><span class=\"player-line\">" + avatarHTML(r.player) + " <b>" + escapeHTML(r.player.name || RRG.t("shell.player")) + "</b>" +
       (r.player.isHost ? RRG.t("sd.hostTag") : (r.player.isCoHost ? RRG.t("sd.coHostTag") : "")) +
-      "<span class=\"session-points\" data-points=\"" + (r.rec.points || 0) + "\" data-pid=\"" + escapeHTML(r.id) + "\" data-wins=\"" + (r.rec.wins || 0) + "\">" + escapeHTML(RRG.t("sd.sessionPts", { n: (r.rec.points || 0) })) + ((r.rec.wins || 0) > 0 ? " · 🏆 " + r.rec.wins : "") + "</span></span>" +
+      "<span class=\"session-points\" data-points=\"" + (r.rec.points || 0) + "\" data-pid=\"" + escapeHTML(r.id) + "\" data-wins=\"" + (r.rec.wins || 0) + "\">" + escapeHTML(RRG.t("sd.sessionPts", { n: (r.rec.points || 0) })) + ((r.rec.wins || 0) > 0 ? " ·" + r.rec.wins : "") + "</span></span>" +
       (def ? "<span class=\"title-line title-fly" + (def.key === "perfect" ? " title-fly-grand" : "") + "\" data-title-for=\"" + escapeHTML(r.id) + "\">" + def.emoji + " " + escapeHTML(sdTitleText(def.key)) + "</span>" : "") + "</li>";
   }).join("");
   // v2.25.0 (character pass): session points count UP to their
@@ -3993,9 +3995,10 @@ function mpViewPlayerProfile(playerId){
   const badge = target.isBot
     ? RRG.t("sd.botBadge." + (BOT_DIFFICULTIES[target.difficulty] ? target.difficulty : "medium"))
     : "";
+  const badgeIc = target.isBot && window.TPIcons ? TPIcons.forKey("sd.botBadge." + (BOT_DIFFICULTIES[target.difficulty] ? target.difficulty : "medium")) : "";
   RRG.openFriendProfile(target.uid || playerId, {
     actions: false,
-    fallback: { name: target.name || "Player", avatarId: target.avatarId || "", description: target.description || "", badge: badge, online: null },
+    fallback: { name: target.name || "Player", avatarId: target.avatarId || "", description: target.description || "", badge: badge, badgeIc: badgeIc, online: null },
     valid: function(){ return !!(((mpState.room || {}).players || {})[playerId]); }
   });
 }
@@ -5610,7 +5613,7 @@ function musicToggleMute(){
 window.__rrgPanelMusicHTML = function(){
   const track = musicTrackById(musicEffectiveTrack());
   return '<div class="pp-music-row"><span class="track-sub">♪ ' + (musicPrefEnabled() ? escapeHTML(track ? track.title : "") : escapeHTML(RRG.t("sd.offInSettings"))) + '</span></div>' +
-    '<a class="pp-action" href="settings.html">' + escapeHTML(RRG.t("sd.chooseMusic")) + '</a>';
+    '<a class="pp-action" href="settings.html">' + RRG.ic("music") + escapeHTML(RRG.t("sd.chooseMusic")) + '</a>';
 };
 window.__rrgPanelMusicApply = function(){
   musicApply();
@@ -7297,7 +7300,7 @@ function sdPaintRace(shell, rows){
   if (!rows){ shell.hidden = true; return; }
   shell.hidden = false;
   if (!shell.firstChild){
-    shell.innerHTML = '<div class="rb-title">' + escapeHTML(RRG.t("sd.raceH")) + '</div>' +
+    shell.innerHTML = '<div class="rb-title">' + RRG.ic("flag") + escapeHTML(RRG.t("sd.raceH")) + '</div>' +
       '<div class="rb-track"><div class="rb-finish"></div></div>';
   }
   // v2.54.0 (the owner, 23 Dec 2026): the live 3D race. When race3d.js has
@@ -7393,13 +7396,13 @@ function sdRenderWaitBoard(){
   mpPlayerEntries(room).forEach(function(p){
     if (!p.heldOut) return;
     extra.push({ id: p.playerId, name: p.name || RRG.t("shell.player"), avatarId: p.avatarId || "",
-      state: "👀", me: p.playerId === mpState.playerId, done: false, sort: 3 });
+      state: "", ic: "eye", me: p.playerId === mpState.playerId, done: false, sort: 3 });
   });
   const ranked = rows.map(function(r){
     return { id: r.id, name: r.name, avatarId: r.avatarId, me: r.me,
       done: r.finished,
-      state: r.finished ? "✅ " + (subs[r.id] ? subs[r.id].pct : 0) + "%"
-        : (r.offline ? "💤 " : "") + Math.round(r.p * 100) + "%",
+      state: r.finished ? "✓ " + (subs[r.id] ? subs[r.id].pct : 0) + "%"
+        : Math.round(r.p * 100) + "%", ic: r.offline ? "moon" : "",
       sort: r.finished ? 0 : (r.offline ? 2 : 1),
       key: r.finished ? -(subs[r.id] ? subs[r.id].pct : 0) : -r.p };
   }).concat(extra);
@@ -7409,7 +7412,7 @@ function sdRenderWaitBoard(){
     return '<div class="wb-row' + (r.me ? " is-me" : "") + (r.done ? " is-done" : "") + '">' +
       '<img src="' + (avRec ? avRec.src : "") + '" alt="">' +
       '<span class="wb-name">' + escapeHTML(r.name) + '</span>' +
-      '<span class="wb-state">' + escapeHTML(r.state) + '</span></div>';
+      '<span class="wb-state">' + (r.ic ? RRG.ic(r.ic) : "") + escapeHTML(r.state) + '</span></div>';
   }).join("");
 }
 // ── Live grading feedback (character pass) ──
@@ -7484,14 +7487,14 @@ function sdLiveGradeSoon(){
 // the number up to it.
 function sdCountUp(el, from, to){
   const wins = parseInt(el.getAttribute("data-wins"), 10) || 0;
-  const tail = wins > 0 ? " · 🏆 " + wins : "";
+  const tail = wins > 0 ? " · " + RRG.ic("trophy") + wins : "";   // v2.67.0: drawn trophy (was 🏆)
   const t0 = performance.now();
   const step = function(now){
     const f = Math.min(1, (now - t0) / 600);
     const v = Math.round(from + (to - from) * f);
-    el.textContent = RRG.t("sd.sessionPts", { n: v }) + tail;
+    el.innerHTML = escapeHTML(RRG.t("sd.sessionPts", { n: v })) + tail;
     if (f < 1 && el.isConnected) requestAnimationFrame(step);
-    else el.textContent = RRG.t("sd.sessionPts", { n: to }) + tail;
+    else el.innerHTML = escapeHTML(RRG.t("sd.sessionPts", { n: to })) + tail;
   };
   requestAnimationFrame(step);
 }
@@ -7730,6 +7733,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.66.1"></script>
+<script type="module" src="race3d.js?v=2.67.0"></script>
 </body>
 </html>

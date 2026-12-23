@@ -66,15 +66,15 @@ const app = read("app-common.js");
   const ctx = { RRG_STRINGS: files["app-common.js"], langPref: () => lang, RRG: {} };
   vm.runInNewContext(sliceFn(app, "rrgIsOne") + sliceFn(app, "rrgT") + ";this.t = rrgT;", ctx);
   const one = ctx.t("trackers.verses", { n: 1 }), two = ctx.t("trackers.verses", { n: 2 }), k = ctx.t("trackers.verses", { n: "1,000" });
-  if (lang === "en") check("rrgT en: 1 verse / 2 verses / 1,000 verses", one === "📖 1 verse memorised" && two === "📖 2 verses memorised" && k === "📖 1,000 verses memorised");
-  else check("rrgT ko: Korean text for every count", one === "📖 외운 구절 1개" && two === "📖 외운 구절 2개");
+  if (lang === "en") check("rrgT en: 1 verse / 2 verses / 1,000 verses", one === "1 verse memorised" && two === "2 verses memorised" && k === "1,000 verses memorised");
+  else check("rrgT ko: Korean text for every count", one === "외운 구절 1개" && two === "외운 구절 2개");
   if (lang === "en") check("rrgT en: the count can be another param (+3 pt? no: Round 1 of 2 — 1 pt)", ctx.t("st.soloRoundScore", { x: 1, n: 2, pts: 1 }) === "Round 1 of 2 — 1 pt" && ctx.t("st.soloRoundScore", { x: 1, n: 1, pts: 4 }) === "Round 1 of 1 — 4 pts");
 });
 const org = read("origin.html"), tpSrc = sliceFn(org, "tpT");
 ["en", "ko"].forEach(lang => {
   const ctx = { TP_STRINGS: files["origin.html"], tpLangPref: () => lang };
   vm.runInNewContext(tpSrc + ";this.t = tpT;", ctx);
-  check("Origin tpT " + lang + ": 1 word", ctx.t("trackers.words", { n: 1 }) === (lang === "en" ? "🔎 1 word revealed" : "🔎 드러낸 단어 1개"));
+  check("Origin tpT " + lang + ": 1 word", ctx.t("trackers.words", { n: 1 }) === (lang === "en" ? "1 word revealed" : "드러낸 단어 1개"));
 });
 const rv = read("review.js"), rvSrc = sliceFn(rv, "rvT");
 ["en", "ko"].forEach(lang => {

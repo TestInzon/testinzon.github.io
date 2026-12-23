@@ -11,7 +11,9 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.66.1">
+<link rel="stylesheet" href="app.css?v=2.67.0">
+<link rel="stylesheet" href="icons.css?v=2.67.0">
+<script src="icons.js?v=2.67.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -99,13 +101,13 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.66.1">
-<script src="nav-groups.js?v=2.66.1" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.67.0">
+<script src="nav-groups.js?v=2.67.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.66.1">
-<script src="sfx.js?v=2.66.1"></script>
-<script src="conn.js?v=2.66.1"></script>
-<script src="liquid-glass.js?v=2.66.1" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.67.0">
+<script src="sfx.js?v=2.67.0"></script>
+<script src="conn.js?v=2.67.0"></script>
+<script src="liquid-glass.js?v=2.67.0" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -119,7 +121,7 @@
      search field) is the new part, shaped like the people
      pages in the apps members already use. -->
 <header>
-  <h1 data-i18n="home.friendsH">👥 Friends</h1>
+  <h1 data-i18n="home.friendsH">Friends</h1>
 </header>
 
 <p class="note u-center" id="friendsLoading" data-i18n="friends.loading">Loading your friends…</p>
@@ -134,7 +136,7 @@
            empty state below; the empty state's copy of the row
            is retired so the code is told once on this page. -->
       <p id="ownCodeWrap"><span data-i18n="signin.friendCodeLine">Your friend code: </span><span class="friend-code" id="ownCode">------</span>
-        <button type="button" class="small" id="ownCopyBtn" data-i18n="home.copy">📋 Copy</button></p>
+        <button type="button" class="small" id="ownCopyBtn" data-i18n="home.copy">Copy</button></p>
       <!-- v2.32.0: search — the familiar people-page shape.
            A client-side filter over the rendered friends list
            (name match, case-insensitive). It filters ONLY the
@@ -146,15 +148,15 @@
       <div class="row">
         <div class="field"><label for="friendCodeInput" data-i18n="home.friendCode">Friend code</label>
           <input type="text" id="friendCodeInput" maxlength="6" placeholder="ABC234" autocomplete="off" style="text-transform:uppercase; letter-spacing:.12em;"></div>
-        <div class="field"><button id="addFriendBtn" data-i18n="home.sendRequest">📨 Send friend request</button></div>
+        <div class="field"><button id="addFriendBtn" data-i18n="home.sendRequest">Send friend request</button></div>
       </div>
       <p class="note" id="friendsStatus"></p>
       <div id="friendRequestsWrap" class="hidden">
-        <div class="group-label" id="friendRequestsLabel" data-i18n="home.requestsLabel">📩 Friend requests</div>
+        <div class="group-label" id="friendRequestsLabel" data-i18n="home.requestsLabel">Friend requests</div>
         <div id="friendRequestsList"></div>
       </div>
       <div id="sentRequestsWrap" class="hidden">
-        <div class="group-label" id="sentRequestsLabel" data-i18n="home.sentLabel">📤 Sent</div>
+        <div class="group-label" id="sentRequestsLabel" data-i18n="home.sentLabel">Sent</div>
         <div id="sentRequestsList"></div>
       </div>
       <div id="friendsEmpty" class="empty-state hidden">
@@ -169,7 +171,7 @@
         <div id="friendsOfflineList"></div>
       </div>
     </div>
-    <p class="note hidden" id="friendsGuestNote" data-i18n="home.friendsGuestNote">🔒 Sign in to keep a friends list — guests can't save friends yet. Your name and character still show up properly in every match.</p>
+    <p class="note hidden" id="friendsGuestNote" data-i18n="home.friendsGuestNote">Sign in to keep a friends list — guests can't save friends yet. Your name and character still show up properly in every match.</p>
   </div>
 </div>
 
@@ -181,11 +183,11 @@
      (This comment rode with the surface from home.html in
      v2.32.0 — the modal's remaining hub user is this page.) -->
 
-<script src="firebase-config.js?v=2.66.1"></script>
+<script src="firebase-config.js?v=2.67.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="app-common.js?v=2.66.1"></script>
+<script src="app-common.js?v=2.67.0"></script>
 <script>
 "use strict";
 // ── Friends page ──
@@ -240,8 +242,8 @@ function friendRowHTML(fuid){
     // the menu's own outside-click close both leave it.
     // v2.27.0: the chooser offers Fast & Victorious ONLY —
     // Impostor is hidden for now (the owner, 21 Dec 2026).
-    html += '<div class="row-menu"><button type="button" data-invite-pick="showdown" data-invite-friend="' + fuid + '">' + RRG.t("home.pickShowdown") + '</button>' +
-      '<button type="button" data-invite-pick="stamp" data-invite-friend="' + fuid + '">' + RRG.t("home.pickStamp") + '</button>' +
+    html += '<div class="row-menu"><button type="button" data-invite-pick="showdown" data-invite-friend="' + fuid + '">' + RRG.label("home.pickShowdown") + '</button>' +
+      '<button type="button" data-invite-pick="stamp" data-invite-friend="' + fuid + '">' + RRG.label("home.pickStamp") + '</button>' +
       '<button type="button" data-invite-back="1">' + RRG.t("common.back") + '</button></div>';
   } else if (fr.menuUid === fuid){
     // v2.27.0: 💬 Send message LEAVES the menu (it led it
@@ -249,9 +251,9 @@ function friendRowHTML(fuid){
     // so the item's deep link led nowhere reachable. 🎮
     // Invite to a game now leads; the destructive item stays
     // last, as it always has.
-    html += '<div class="row-menu"><button type="button" data-invite-game="' + fuid + '">' + RRG.t("home.inviteToGame") + '</button>' +
-      '<button type="button" data-view-profile="' + fuid + '">' + RRG.t("home.viewProfile") + '</button>' +
-      '<button type="button" data-remove="' + fuid + '">' + RRG.t("home.removeFriend") + '</button></div>';
+    html += '<div class="row-menu"><button type="button" data-invite-game="' + fuid + '">' + RRG.label("home.inviteToGame") + '</button>' +
+      '<button type="button" data-view-profile="' + fuid + '">' + RRG.label("home.viewProfile") + '</button>' +
+      '<button type="button" data-remove="' + fuid + '">' + RRG.label("home.removeFriend") + '</button></div>';
   }
   return html + "</div>";
 }
@@ -313,13 +315,13 @@ function renderFriendRequests(){
   $("friendRequestsWrap").classList.toggle("hidden", inIds.length === 0);
   $("sentRequestsWrap").classList.toggle("hidden", outIds.length === 0);
   if (inIds.length){
-    $("friendRequestsLabel").textContent = RRG.t("home.requestsCount", { n: inIds.length });
+    $("friendRequestsLabel").innerHTML = RRG.label("home.requestsCount", { n: inIds.length });
     $("friendRequestsList").innerHTML = inIds.map(friendRequestRowHTML).join("");
   } else {
     $("friendRequestsList").innerHTML = "";
   }
   if (outIds.length){
-    $("sentRequestsLabel").textContent = RRG.t("home.sentCount", { n: outIds.length });
+    $("sentRequestsLabel").innerHTML = RRG.label("home.sentCount", { n: outIds.length });
     $("sentRequestsList").innerHTML = outIds.map(sentRequestRowHTML).join("");
   } else {
     $("sentRequestsList").innerHTML = "";

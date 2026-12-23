@@ -25,7 +25,7 @@ const ctx = { console: { log(){}, warn(){}, error(){} }, setTimeout: () => 0, cl
   document: doc, matchMedia: () => ({ matches: false, addEventListener(){} }), requestAnimationFrame: () => 0, CustomEvent: function(){}, addEventListener(){}, innerWidth: 1280 };
 ctx.window = ctx; vm.createContext(ctx);
 function tryRun(code){ try { return vm.runInContext(code, ctx); } catch(e){ return false; } }
-for (const f of ["translations-niv2011.js", "translations-niv1984.js", "translations-korean.js", "firebase-config.js", "app-common.js", "lobby.js"]){
+for (const f of ["icons.js", "translations-niv2011.js", "translations-niv1984.js", "translations-korean.js", "firebase-config.js", "app-common.js", "lobby.js"]){
   let err = null;
   try { vm.runInContext(read(f), ctx, { filename: f }); } catch(e){ err = e; }
   check(f + " loads without throwing" + (err ? " (" + String(err.message || err).slice(0, 120) + ")" : ""), !err);

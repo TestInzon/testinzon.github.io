@@ -20,6 +20,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="icons.css">
+<script src="icons.js"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -77,14 +79,14 @@
 <div id="topbar"></div>
 <div id="sidebar"></div>
 <header>
-  <h1>💬 <span class="gold" data-i18n="msg.title">Messages</span></h1>
+  <h1><span class="tp-ic tp-ic-chat" aria-hidden="true"></span><span class="gold" data-i18n="msg.title">Messages</span></h1>
   <p class="tagline" data-i18n="msg.subtitle">Share a word of encouragement among friends?</p>
 </header>
 
 <p class="note u-center" id="dmLoading" data-i18n="msg.loading">Loading your messages…</p>
 
 <div class="panel hidden" id="dmGate">
-  <h2 data-i18n="msg.gateH">🔒 Messages are for signed-in friends</h2>
+  <h2 data-i18n="msg.gateH">Messages are for signed-in friends</h2>
   <p class="note u-flat" id="dmGateText" data-i18n-html="msg.gateText">Direct messages are private chats between friends on the 13 Pages Project, so they need an account — guests can't send or receive them. <a href="index.html">Sign in</a>, add a friend from the Home page, and you'll be able to message them here.</p>
 </div>
 
@@ -104,7 +106,7 @@
   </section>
   <section class="dm-thread-pane" aria-label="Conversation" data-i18n-aria="msg.threadAria">
     <div class="dm-thread-empty" id="dmThreadEmpty">
-      <span class="big">💬</span>
+      <span class="big"><span class="tp-ic tp-ic-chat" aria-hidden="true"></span></span>
       <p><b data-i18n="msg.pickH">Pick a conversation</b></p>
       <p data-i18n="msg.pickSub">Choose a friend on the left to read your chat, or start a new one under “New message”.</p>
     </div>
@@ -302,8 +304,8 @@ function dmMenuItemsHTML(uid){
   const eu = escapeHTML(uid);
   const isFriend = !!RRG.friends[uid];
   if (isFriend && dmPage.menuView === "invite"){
-    return '<button type="button" data-dm-invite-pick="showdown" data-dm-invite-friend="' + eu + '">' + RRG.t("home.pickShowdown") + '</button>' +
-      '<button type="button" data-dm-invite-pick="impostor" data-dm-invite-friend="' + eu + '">' + RRG.t("home.pickImpostor") + '</button>' +
+    return '<button type="button" data-dm-invite-pick="showdown" data-dm-invite-friend="' + eu + '">' + RRG.label("home.pickShowdown") + '</button>' +
+      '<button type="button" data-dm-invite-pick="impostor" data-dm-invite-friend="' + eu + '">' + RRG.label("home.pickImpostor") + '</button>' +
       '<button type="button" data-dm-menu-back="1">' + RRG.t("common.back") + '</button>';
   }
   if (isFriend && dmPage.menuView === "confirm"){
@@ -311,10 +313,10 @@ function dmMenuItemsHTML(uid){
       ' <button type="button" class="small" data-dm-remove-confirm="' + eu + '">' + RRG.t("home.remove") + '</button>' +
       ' <button type="button" class="small" data-dm-menu-back="1">' + RRG.t("common.cancel") + '</button></div>';
   }
-  let html = '<button type="button" data-dm-view-profile="' + eu + '">' + RRG.t("home.viewProfile") + '</button>';
+  let html = '<button type="button" data-dm-view-profile="' + eu + '">' + RRG.label("home.viewProfile") + '</button>';
   if (isFriend){
-    html += '<button type="button" data-dm-invite-game="' + eu + '">' + RRG.t("home.inviteToGame") + '</button>' +
-      '<button type="button" data-dm-remove="' + eu + '">' + RRG.t("home.removeFriend") + '</button>';
+    html += '<button type="button" data-dm-invite-game="' + eu + '">' + RRG.label("home.inviteToGame") + '</button>' +
+      '<button type="button" data-dm-remove="' + eu + '">' + RRG.label("home.removeFriend") + '</button>';
   }
   return html;
 }

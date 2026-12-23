@@ -11,8 +11,10 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.66.1">
-<link rel="stylesheet" href="game-frame.css?v=2.66.1">
+<link rel="stylesheet" href="app.css?v=2.67.0">
+<link rel="stylesheet" href="icons.css?v=2.67.0">
+<script src="icons.js?v=2.67.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.67.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,16 +68,16 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.66.1">
-<link rel="stylesheet" href="nav-groups.css?v=2.66.1">
-<script src="nav-groups.js?v=2.66.1" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.67.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.67.0">
+<script src="nav-groups.js?v=2.67.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.66.1">
-<script src="sfx.js?v=2.66.1"></script>
-<script src="conn.js?v=2.66.1"></script>
-<script src="liquid-glass.js?v=2.66.1" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.66.1">
-<script src="lobby.js?v=2.66.1"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.67.0">
+<script src="sfx.js?v=2.67.0"></script>
+<script src="conn.js?v=2.67.0"></script>
+<script src="liquid-glass.js?v=2.67.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.67.0">
+<script src="lobby.js?v=2.67.0"></script>
 </head>
 <body class="game-page stamp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -159,7 +161,7 @@ try {
   <aside id="sdRail" class="sd-rail" hidden>
     <div class="sd-rail-strip">
       <div class="sd-strip-avatars" id="railStripAvatars"></div>
-      <button type="button" class="sd-strip-chat" id="railStripChatBtn" aria-label="Open chat" data-i18n-aria="sd.openChat">💬<span class="sd-badge-count" id="railUnread" hidden>0</span></button>
+      <button type="button" class="sd-strip-chat" id="railStripChatBtn" aria-label="Open chat" data-i18n-aria="sd.openChat"><span class="tp-ic tp-ic-chat" aria-hidden="true"></span><span class="sd-badge-count" id="railUnread" hidden>0</span></button>
     </div>
     <div class="sd-rail-body">
       <div class="sd-rail-head"><span class="sd-rail-title" id="railTitle" data-i18n="sd.playersTab">Players</span><span class="sd-rail-code" id="railCode"></span><button type="button" class="sd-rail-toggle" id="railToggleBtn" aria-label="Collapse the side panel" data-i18n-aria="sd.railCollapse">›</button></div>
@@ -180,7 +182,7 @@ try {
      is pressed, so abandoning the setup leaves no
      half-created profile behind. -->
 <div class="panel" id="guestSetupPanel">
-  <h2 class="px-h" data-i18n="sd.guestSetupH">👋 New here? Join as a guest</h2>
+  <h2 class="px-h" data-i18n="sd.guestSetupH">New here? Join as a guest</h2>
   <p class="note" data-i18n="sd.guestSetupSub">Pick a name and a character and you're straight in — no account needed. This guest profile lives on this device only; you can turn it into a proper account any time from My Profile.</p>
   <div class="field"><label for="gsNameInput" data-i18n="signin.yourName">Your name</label>
     <input type="text" id="gsNameInput" maxlength="20" placeholder="e.g. Grace" data-i18n-ph="signin.namePh" autocomplete="off"></div>
@@ -188,14 +190,14 @@ try {
   <div class="field"><label data-i18n="signin.chooseChar">Choose your character</label>
     <div id="gsCarousel"></div></div>
   <div class="field"><label for="gsDescInput" data-i18n="signin.descLabel">Description</label>
-    <textarea id="gsDescInput" class="small-area" placeholder="e.g. Learning Revelation one verse at a time 📖" data-i18n-ph="signin.descPh"></textarea>
+    <textarea id="gsDescInput" class="small-area" placeholder="e.g. Learning Revelation one verse at a time" data-i18n-ph="signin.descPh"></textarea>
     <div class="counter" id="gsDescCount">0 / 100</div></div>
   <p class="field-error" id="gsError"></p>
   <div class="preview-wrap">
     <div class="preview-label" data-i18n="signin.seeYou">This is how friends will see you</div>
     <div id="gsPreview"></div>
   </div>
-  <div class="btn-row"><button id="gsJoinBtn" type="button" class="primary" data-i18n="sd.guestSetupJoin">▶ Join as guest</button></div>
+  <div class="btn-row"><button id="gsJoinBtn" type="button" class="primary" data-i18n="sd.guestSetupJoin">Join as guest</button></div>
   <p class="note u-center"><a href="index.html" data-i18n="sd.guestSetupSignIn">Sign in / create an account instead</a></p>
 </div>
 <div id="stageStore" class="stage-store" aria-hidden="true"></div>
@@ -213,7 +215,7 @@ try {
 <div id="sdAnnounce" class="sd-announce" hidden><canvas class="sd-announce-canvas" id="sdAnnounceCloud" width="380" height="260"></canvas><div class="sd-announce-content" id="sdAnnounceContent"></div></div>
 <div id="peekOverlay" class="peek-overlay" hidden>
   <div class="peek-card">
-    <div class="peek-head"><b id="peekTitle" data-i18n="sd.peek">👀 Peek at the text</b><button type="button" class="sd-sheet-close" id="peekCloseBtn" aria-label="Close" data-i18n-aria="common.close">✕</button></div>
+    <div class="peek-head"><b id="peekTitle" data-i18n="sd.peek">Peek at the text</b><button type="button" class="sd-sheet-close" id="peekCloseBtn" aria-label="Close" data-i18n-aria="common.close">✕</button></div>
     <div id="peekText"></div>
   </div>
 </div>
@@ -228,7 +230,7 @@ try {
 </div>
 
 <div class="panel hidden" id="waitingPanel">
-  <h2 class="px-h" data-i18n="sd.waitingTitle">⏳ Waiting for the others…</h2>
+  <h2 class="px-h" data-i18n="sd.waitingTitle">Waiting for the others…</h2>
   <!-- v2.39.0 (Wave 4b — the owner's testing note #19): the
        spectator's waiting screen carries the same
        centrepiece as Fast & Victorious' — the round clock
@@ -236,7 +238,7 @@ try {
        exactly as stRenderClock reads it) and the live
        race. The clock's box is reserved (min-height)
        whether or not a round is running. -->
-  <div class="wait-clock"><span class="wait-clock-label" data-i18n="sd.waitTimeLeft">⏳ Time left</span><span class="wait-clock-num" id="stWaitClock">–</span></div>
+  <div class="wait-clock"><span class="wait-clock-label" data-i18n="sd.waitTimeLeft">Time left</span><span class="wait-clock-num" id="stWaitClock">–</span></div>
   <div class="racebar" id="stRaceWait" hidden></div>
   <p class="note" id="waitingLine"></p>
 </div>
@@ -249,10 +251,10 @@ try {
      never exists in solo or any other stage. The confirm
      swaps in place (the site's .confirm-box pattern). -->
 <div class="end-round-wrap" id="endRoundWrap" hidden>
-  <button type="button" id="endRoundBtn" data-i18n="sd.endRound">⏹ End round</button>
+  <button type="button" id="endRoundBtn" data-i18n="sd.endRound">End round</button>
   <div class="confirm-box" id="endRoundConfirm" hidden>
     <span data-i18n="sd.endRoundAsk">End the round for everyone?</span>
-    <button type="button" id="endRoundYes" data-i18n="sd.endRound">⏹ End round</button>
+    <button type="button" id="endRoundYes" data-i18n="sd.endRound">End round</button>
     <button type="button" id="endRoundNo" data-i18n="common.cancel">Cancel</button>
   </div>
 </div>
@@ -269,10 +271,10 @@ try {
      while a room round is playing, and the confirm swaps in
      place. -->
 <div class="end-round-wrap" id="closeGameWrap" hidden>
-  <button type="button" id="closeGameBtn" data-i18n="sd.closeGame">✖ Close game</button>
+  <button type="button" id="closeGameBtn" data-i18n="sd.closeGame">✕ Close game</button>
   <div class="confirm-box" id="closeGameConfirm" hidden>
     <span data-i18n="sd.closeGameAsk">Close this game? It won't be recorded.</span>
-    <button type="button" id="closeGameYes" data-i18n="sd.closeGame">✖ Close game</button>
+    <button type="button" id="closeGameYes" data-i18n="sd.closeGame">✕ Close game</button>
     <button type="button" id="closeGameNo" data-i18n="common.cancel">Cancel</button>
   </div>
 </div>
@@ -291,10 +293,10 @@ try {
      stage is the one screen without it — the count is
      2.4 seconds and already committed. -->
 <div class="leave-wrap" id="leaveWrap" hidden>
-  <button type="button" id="leaveGameBtn" data-i18n="sd.leaveGame">🚪 Leave game</button>
+  <button type="button" id="leaveGameBtn" data-i18n="sd.leaveGame">Leave game</button>
   <div class="confirm-box" id="leaveGameConfirm" hidden>
     <span data-i18n="sd.leaveGameAsk">Leave this game?</span>
-    <button type="button" id="leaveGameYes" class="danger" data-i18n="sd.leaveGame">🚪 Leave game</button>
+    <button type="button" id="leaveGameYes" class="danger" data-i18n="sd.leaveGame">Leave game</button>
     <button type="button" id="leaveGameNo" data-i18n="common.cancel">Cancel</button>
   </div>
 </div>
@@ -359,7 +361,7 @@ try {
        peek overlay the round uses — one rendering for every
        preview (sdOpenPeek reads the selectors, which ARE the
        pick on this stage). -->
-  <div class="btn-row"><button id="choosePeekBtn" type="button" data-i18n="sd.previewPassage">👀 Preview passage</button></div>
+  <div class="btn-row"><button id="choosePeekBtn" type="button" data-i18n="sd.previewPassage">Preview passage</button></div>
   <!-- v2.28.0 (the owner, 21 Dec 2026): Stamp's game settings — the
        hide % (Origin's percentage-hiding system: that share of
        each verse's words is blanked, the same blanks for
@@ -368,21 +370,21 @@ try {
        ride along for solo, and the host / co-hosts can change
        them in the lobby (the lobby carries its own copy). -->
   <div id="stSettings">
-    <p class="range-title" data-i18n="st.settingsH">⚙️ Stamp settings</p>
+    <p class="range-title" data-i18n="st.settingsH">Stamp settings</p>
     <div class="row">
-      <div class="field"><label for="stHideRange"><span data-i18n="st.hidePre">🙈 Hide: </span><b id="stHideLabel">50%</b><span data-i18n="st.hidePost"> of the words</span></label>
+      <div class="field"><label for="stHideRange"><span data-i18n="st.hidePre">Hide: </span><b id="stHideLabel">50%</b><span data-i18n="st.hidePost"> of the words</span></label>
         <input type="range" id="stHideRange" min="0" max="100" step="5" value="50"></div>
     </div>
     <p class="note" data-i18n="st.hideNote">How much of each verse is blanked out. Everyone in the room sees the same blanks. In a room, the host or a co-host sets this for everyone.</p>
     <div class="row">
-      <div class="field"><label data-i18n="st.lenLabel">⏱ Round length</label>
+      <div class="field"><label data-i18n="st.lenLabel">Round length</label>
         <div class="modes u-mb0" id="stLenModes">
           <button type="button" data-st-len="60" data-i18n="st.len60">60s</button>
           <button type="button" data-st-len="90" class="active" data-i18n="st.len90">90s</button>
           <button type="button" data-st-len="120" data-i18n="st.len120">120s</button>
           <button type="button" data-st-len="180" data-i18n="st.len180">180s</button>
         </div></div>
-      <div class="field"><label for="stRoundsRange"><span data-i18n="st.roundsLabel">🔁 Rounds</span>: <b id="stRoundsLabel">3</b></label>
+      <div class="field"><label for="stRoundsRange"><span data-i18n="st.roundsLabel">Rounds</span>: <b id="stRoundsLabel">3</b></label>
         <input type="range" id="stRoundsRange" min="1" max="10" step="1" value="3"></div>
     </div>
     <p class="note" data-i18n="st.roundsNote">How many rounds the match runs. Points add up across rounds.</p>
@@ -392,7 +394,7 @@ try {
          Like the settings above it, this seeds a new room
          and rides along for solo; the lobby carries its
          own copy for the host / co-hosts. -->
-    <label class="switch-row"><input type="checkbox" id="stBankToggle" checked> <span data-i18n="st.bankLabel">🧩 Word bank</span></label>
+    <label class="switch-row"><input type="checkbox" id="stBankToggle" checked> <span data-i18n="st.bankLabel">Word bank</span></label>
     <p class="note" data-i18n="st.bankNote">The verse's missing words appear as tappable chips under the verse — tap the right word to stamp it in. Typing works too.</p>
   </div>
   <!-- v2.2.8 (the owner: "Also allow them to play by themselves"): solo
@@ -404,12 +406,12 @@ try {
        hidden in the Multiplayer step (the Stamp settings
        above them serve both paths and stay). The solo start
        takes the arcade hero treatment (item 6). -->
-  <div class="btn-row solo-only"><button id="soloBtn" class="primary arc-btn arc-start" data-i18n="sd.playSolo">▶ Play by yourself</button></div>
+  <div class="btn-row solo-only"><button id="soloBtn" class="primary arc-btn arc-start" data-i18n="sd.playSolo">Play by yourself</button></div>
   <p class="note solo-only" data-i18n="st.soloNote">No room, no code, no waiting — a solo match with the verses and settings above.</p>
 </div>
 
 <div class="panel" id="multiplayerPanel">
-  <h2 class="px-h" data-i18n="st.mpH">👥 Multiplayer · 1–10 players</h2>
+  <h2 class="px-h" data-i18n="st.mpH">Multiplayer · 1–10 players</h2>
   <!-- v2.32.0 (the owner, 22 Dec 2026): the "Playing as … — your stats
        and personal trackers are being saved." line that sat here
        is REMOVED, both variants (signed-in and guest) — "Dont
@@ -420,12 +422,12 @@ try {
       <input type="text" id="mpNameInput" maxlength="24" placeholder="e.g. Grace" data-i18n-ph="sd.namePh" autocomplete="name"></div>
   </div>
   <div class="btn-row">
-    <button id="mpCreateBtn" class="primary" data-i18n="sd.createMatch">🏠 Create a match</button>
+    <button id="mpCreateBtn" class="primary" data-i18n="sd.createMatch">Create a match</button>
   </div>
   <div class="row" style="margin-top:14px;">
     <div class="field"><label for="mpRoomCodeInput" data-i18n="sd.roomCode">Room code</label>
       <input type="text" id="mpRoomCodeInput" maxlength="6" placeholder="ABC234" autocomplete="off"></div>
-    <div class="field"><button id="mpJoinBtn" data-i18n="sd.joinWithCode">🔑 Join with code</button></div>
+    <div class="field"><button id="mpJoinBtn" data-i18n="sd.joinWithCode">Join with code</button></div>
   </div>
   <p class="note" id="mpStatus" data-i18n="sd.checkingMp">Checking multiplayer…</p>
   <p class="note" data-i18n="st.mpNote">The host creates a match from the verses and settings above. Friends can join from another computer, network or country with the six-character code. Solo play always remains available.</p>
@@ -622,7 +624,7 @@ try {
          this hidden span stays only because the scripts write it. -->
     <div class="pg-bar-mid" hidden><span class="pg-bar-code" id="pgBarCode">------</span></div>
     <div class="pg-bar-actions">
-      <button id="mpRejoinBtn" class="hidden" data-i18n="sd.backToRound">↩ Back to the round</button>
+      <button id="mpRejoinBtn" class="hidden" data-i18n="sd.backToRound">Back to the round</button>
       <button id="mpCancelStartBtn" class="danger hidden lv3-ic lv3-ic-x" data-i18n="sd.cancelStart">Cancel start</button>
       <button id="mpMuteBtn" class="mute-btn lv3-ic lv3-ic-sound" aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria" aria-pressed="false"></button>
       <!-- v2.62.0: a guest sees who the room waits on (lobby.css). -->
@@ -638,7 +640,7 @@ try {
 </div>
 
 <div class="panel hidden" id="leaderboardPanel">
-  <h2 class="px-h" data-i18n="st.standingsH">🏆 Scoreboard</h2>
+  <h2 class="px-h" data-i18n="st.standingsH">Scoreboard</h2>
   <div class="winner-banner" id="winnerBanner"></div>
   <table class="leaderboard">
     <thead><tr><th>#</th><th data-i18n="sd.thPlayer">Player</th><th data-i18n="st.thRound">Round</th><th data-i18n="st.thTotal">Total</th></tr></thead>
@@ -649,7 +651,7 @@ try {
        until the host / a co-host presses Next round. -->
   <p class="note" id="stBeatLine"></p>
   <div class="btn-row">
-    <button id="stNextRoundBtn" class="primary hidden" data-i18n="st.nextRound">▶ Next round</button>
+    <button id="stNextRoundBtn" class="primary hidden" data-i18n="st.nextRound">Next round</button>
   </div>
   <!-- v2.36.0 (Wave 2): the ▶ Continue playing button was
        scrapped, as in Fast & Victorious. v2.38.0 (Wave 4a):
@@ -673,7 +675,7 @@ try {
      the server clock, so every phone stands at the same
      beat (sim-v2400 walks the sync). -->
 <div class="panel hidden" id="recapPanel" data-recap-mode="" data-recap-phase="off">
-  <h2 class="px-h" id="recapTitle" data-i18n="st.recapH">🏆 Round recap</h2>
+  <h2 class="px-h" id="recapTitle" data-i18n="st.recapH">Round recap</h2>
   <p class="note" id="recapYou"></p>
   <div id="recapBoardWrap"><ul class="mp-list recap-board" id="recapBoard"></ul></div>
   <div id="gameRecap" hidden>
@@ -685,13 +687,13 @@ try {
 </div>
 
 <div class="panel hidden" id="testPanel">
-  <h2 class="px-h" data-i18n="st.roundH">🖊 Stamp the words</h2>
+  <h2 class="px-h" data-i18n="st.roundH">Stamp the words</h2>
   <p class="note" id="stRoundLine"></p>
   <!-- The round clock: the round is time-boxed in server
        time (stampRound.endsAt); the bar and the figures are
        this client's rendering of that one deadline. -->
   <div class="target-bar" id="stClockBar">
-    <div class="target-line"><span data-i18n="st.lenLabel">⏱ Round length</span><span id="stClock">0:00</span></div>
+    <div class="target-line"><span data-i18n="st.lenLabel">Round length</span><span id="stClock">0:00</span></div>
     <div class="target-track"><div id="stClockFill" class="target-fill"></div></div>
   </div>
   <!-- The live race (v2.39.0, Wave 4b — the owner's testing
@@ -724,10 +726,10 @@ try {
   <div id="stBank" class="st-bank hidden"></div>
   <div class="chat-row st-input-row" id="stInputRow">
     <input type="text" id="stInput" placeholder="Type the missing word…" data-i18n-ph="st.inputPh" autocomplete="off">
-    <button id="stWordBtn" class="primary" data-i18n="st.stampBtn">🖊 Stamp</button>
+    <button id="stWordBtn" class="primary" data-i18n="st.stampBtn">Stamp</button>
   </div>
   <div class="btn-row" id="stSkipRow">
-    <button id="stSkipBtn" data-i18n="st.skipBtn">⏭ Skip verse</button>
+    <button id="stSkipBtn" data-i18n="st.skipBtn">Skip verse</button>
   </div>
 </div>
 
@@ -739,22 +741,22 @@ try {
   </div>
   <p class="note" id="stSoloLine"></p>
   <div class="btn-row">
-    <button id="stSoloNextBtn" class="primary hidden" data-i18n="st.nextRound">▶ Next round</button>
-    <button id="retryBtn" class="primary" data-i18n="sd.tryAgain">🔁 Try again</button>
-    <button id="changeBtn" data-i18n="sd.changeVerses">📖 Choose different verses</button>
+    <button id="stSoloNextBtn" class="primary hidden" data-i18n="st.nextRound">Next round</button>
+    <button id="retryBtn" class="primary" data-i18n="sd.tryAgain">Try again</button>
+    <button id="changeBtn" data-i18n="sd.changeVerses">Choose different verses</button>
   </div>
 </div>
 
 <footer class="credits">
-  <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
+  <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.66.1"></script>
-<script src="translations-niv1984.js?v=2.66.1"></script>
-<script src="translations-korean.js?v=2.66.1"></script>
-<script src="firebase-config.js?v=2.66.1"></script>
-<script src="app-common.js?v=2.66.1"></script>
-<script src="race-bar.js?v=2.66.1"></script>
+<script src="translations-niv2011.js?v=2.67.0"></script>
+<script src="translations-niv1984.js?v=2.67.0"></script>
+<script src="translations-korean.js?v=2.67.0"></script>
+<script src="firebase-config.js?v=2.67.0"></script>
+<script src="app-common.js?v=2.67.0"></script>
+<script src="race-bar.js?v=2.67.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -2612,9 +2614,10 @@ function mpViewPlayerProfile(playerId){
   const badge = target.isBot
     ? RRG.t("sd.botBadge." + (BOT_DIFFICULTIES[target.difficulty] ? target.difficulty : "medium"))
     : "";
+  const badgeIc = target.isBot && window.TPIcons ? TPIcons.forKey("sd.botBadge." + (BOT_DIFFICULTIES[target.difficulty] ? target.difficulty : "medium")) : "";
   RRG.openFriendProfile(target.uid || playerId, {
     actions: false,
-    fallback: { name: target.name || "Player", avatarId: target.avatarId || "", description: target.description || "", badge: badge, online: null },
+    fallback: { name: target.name || "Player", avatarId: target.avatarId || "", description: target.description || "", badge: badge, badgeIc: badgeIc, online: null },
     valid: function(){ return !!(((mpState.room || {}).players || {})[playerId]); }
   });
 }
@@ -5152,7 +5155,7 @@ function musicToggleMute(){
 window.__rrgPanelMusicHTML = function(){
   const track = musicTrackById(musicEffectiveTrack());
   return '<div class="pp-music-row"><span class="track-sub">♪ ' + (musicPrefEnabled() ? escapeHTML(track ? track.title : "") : escapeHTML(RRG.t("sd.offInSettings"))) + '</span></div>' +
-    '<a class="pp-action" href="settings.html">' + escapeHTML(RRG.t("sd.chooseMusic")) + '</a>';
+    '<a class="pp-action" href="settings.html">' + RRG.ic("music") + escapeHTML(RRG.t("sd.chooseMusic")) + '</a>';
 };
 window.__rrgPanelMusicApply = function(){
   musicApply();
@@ -6401,14 +6404,14 @@ function sdRenderWaiting(){
 // in a row (trailing correct marks among attempted words).
 function sdCountUp(el, from, to){
   const wins = parseInt(el.getAttribute("data-wins"), 10) || 0;
-  const tail = wins > 0 ? " · 🏆 " + wins : "";
+  const tail = wins > 0 ? " · " + RRG.ic("trophy") + wins : "";   // v2.67.0: drawn trophy (was 🏆)
   const t0 = performance.now();
   const step = function(now){
     const f = Math.min(1, (now - t0) / 600);
     const v = Math.round(from + (to - from) * f);
-    el.textContent = RRG.t("sd.sessionPts", { n: v }) + tail;
+    el.innerHTML = escapeHTML(RRG.t("sd.sessionPts", { n: v })) + tail;
     if (f < 1 && el.isConnected) requestAnimationFrame(step);
-    else el.textContent = RRG.t("sd.sessionPts", { n: to }) + tail;
+    else el.innerHTML = escapeHTML(RRG.t("sd.sessionPts", { n: to })) + tail;
   };
   requestAnimationFrame(step);
 }

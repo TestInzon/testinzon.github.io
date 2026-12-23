@@ -22,10 +22,10 @@ check("Today heading draws the calendar icon (every paint)", (rv.match(/'<h2>' \
 check("holding strong draws the shield icon", /'<p class="rv-counts">' \+ rvIc\("shield"\) \+ esc\(c\.needsReview/.test(rv));
 const ac = read("app-common.js");
 check("rvIc uses the kit", /function rvIc\(name\)\{ return rvHasRRG\(\) && typeof RRG\.ic === "function" \? RRG\.ic\(name\) : ""; \}/.test(rv));
-check("RRG.ic exists and is aria-hidden", /function rrgIc\(name\)\{ return '<span class="tp-ic tp-ic-' \+[^\n]*aria-hidden="true"><\/span>'; \}\nRRG\.ic = rrgIc;/.test(ac));
-const css = read("app.css");
-check("app.css carries the calendar and shield icons", /\.tp-ic-calendar\{ --tp-i:var\(--tp-i-calendar\); \}/.test(css) && /\.tp-ic-shield\{ --tp-i:var\(--tp-i-shield\); \}/.test(css));
+check("RRG.ic exists and is aria-hidden", /function rrgIc\(name\)\{[\s\S]{0,200}aria-hidden="true"><\/span>';\n\}\nRRG\.ic = rrgIc;/.test(ac));
+const css = read("icons.css");   // v2.66.0: the kit moved from app.css to icons.css (every page, Origin too)
+check("icons.css carries the calendar and shield icons", /\.tp-ic-calendar\{ --tp-i:var\(--tp-i-calendar\); \}/.test(css) && /\.tp-ic-shield\{ --tp-i:var\(--tp-i-shield\); \}/.test(css));
 let fresh = true; try { cp.execFileSync("node", [path.join(root, "tools", "build-icons.js"), "--check"], { stdio: "pipe" }); } catch (e) { fresh = false; }
-check("app.css icon block matches tools/build-icons.js", fresh);
+check("icons.css matches tools/build-icons.js", fresh);
 console.log("check-v2654: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);
