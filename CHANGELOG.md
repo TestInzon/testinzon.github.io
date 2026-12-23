@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.52.0] — 2026-12-23 AEDT — 📅 Spaced review: a Today card on Home (guests first)
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "yes" to building spaced review and to a verse fading to "needs review" if missed; "do as you suggest" to the pass rule and guest storage; "yes upload to test as we go"; revert point a2b70df). **Files:** review.js (NEW), review.css (NEW), home.html (Today card, two new tags), the 8 live pages (`?v=2.52.0`), tests/check-v2520.js (NEW).
+- **The schedule:** a memorised verse comes back for a quick review the next day, then after 3, 7, 14 and 30 days, then every 30 days. Each pass moves it one step on.
+- **A miss:** the verse is marked "needs review", stops counting as memorised, and comes back the next day. Its next pass makes it memorised again.
+- **What counts as a pass:** every word there and in order. Small misspellings (orange) still pass, and extra words are ignored, as in the game's 100%. "I don't remember" counts as a miss and shows the verse.
+- **Late is fine:** an overdue verse waits; lateness alone never fades it.
+- **Many at once:** verses that join together are spread at 10 a day from tomorrow, in Bible order.
+- **The Today card** (above the Study shelf) shows how many verses are due, how many are memorised and how many need review, with Start review. With nothing due it names the next review day; with no verses yet it points to Fast & Victorious.
+- **The review sheet:** full screen on phones, a centred card on desktop. It shows the reference, takes the typed verse, marks it with the game's own grader (copied byte for byte; check-v2520 keeps the two identical), and ends with a summary. Ctrl/Cmd+Enter checks, Escape closes. Uses the existing sound effects.
+- **Guests:** reviews are kept on their device between visits (localStorage `rrgGuestReview`), replacing the 16 Dec one-session rule for reviews (the owner, 23 Dec). Verses memorised in this session join the review list on Home.
+- **Signed-in players:** the card stays hidden until reviews save to Firebase (`users/<uid>/stats/review`), which waits for the owner's yes. No Firebase reads or writes are added in this release.
+- **Not yet:** the Profile counter for guests still shows this session only; a perfect Fast & Victorious round doesn't yet count as a review; no menu entry; daily goal and streak come later.
+- tests/check-v2520.js — 61/61 (the engine, the pass rule, local days in Sydney time, and the card and sheet in a small fake page).
+
+---
+
 ## 🚀 [2.51.0] — 2026-12-23 AEDT — 🪟 One glass surface and one behaviour for both corner pills
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "let's unify the top left and top right pill styles. like the behaviour when hovering over them and clicking them", and "yes" to one glass surface; revert point a1bd22f). **Files:** shell-pills.css, the 8 live pages (`?v=2.51.0`), tests/check-v2482.js (rewritten: keeps the three pills in step).

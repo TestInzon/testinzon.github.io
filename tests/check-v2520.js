@@ -1,0 +1,171 @@
+// check-v2520 — spaced review (v2.52.0). node tests/check-v2520.js
+// Runs review.js's real code: the schedule, what counts as a pass, the
+// grader (pinned identical to Fast & Victorious's), and the Today card
+// and review sheet in a small fake page.
+process.env.TZ = "Australia/Sydney";
+const fs = require("fs"), path = require("path"), vm = require("vm");
+const root = path.join(__dirname, "..");
+const read = f => fs.readFileSync(path.join(root, f), "utf8");
+let pass = 0, fail = 0;
+function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n); } }
+const rvSrc = read("review.js"), fv = read("fast-victorious.html"), home = read("home.html");
+const block = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b); return i < 0 || j < 0 ? null : s.slice(i, j + b.length); };
+
+// ── 1. The grader is the game's, byte for byte ──
+const fvPure = block(fv, "//__PURE_START__", "//__PURE_END__");
+const rvPure = block(rvSrc, "//__PURE_START__", "//__PURE_END__");
+check("review.js carries the grader block", !!rvPure);
+check("the grader is identical to Fast & Victorious's", fvPure && rvPure === fvPure);
+
+// ── 2. The engine ──
+const ctx = { Date, Math, JSON, parseInt, String };
+vm.createContext(ctx);
+vm.runInContext(rvPure + "\n" + block(rvSrc, "//__RV_ENGINE_START__", "//__RV_ENGINE_END__"), ctx);
+const R = c => vm.runInContext(c, ctx);
+
+// Local calendar days: 23:59 and 00:01 in Sydney are different days.
+const late = new Date(2026, 11, 23, 23, 59).getTime(), early = new Date(2026, 11, 24, 0, 1).getTime();
+check("a day ends at local midnight", R(`rvDay(${early}) - rvDay(${late})`) === 1);
+check("one local day is one day all day", R(`rvDay(${new Date(2026, 11, 24, 0, 1).getTime()}) === rvDay(${new Date(2026, 11, 24, 23, 58).getTime()})`));
+check("a day number turns back into that date", R(`rvDayToDate(rvDay(${late})).getDate()`) === 23);
+
+// The gaps: 1 → 3 → 7 → 14 → 30 → 30
+const T = 20000; R(`var T = 20000; var s = rvEmpty(); rvEnrol(s, ["3:20"], T);`);
+check("a new verse is due the next day", R(`s.r["3:20"].d`) === 20001 && R(`s.r["3:20"].b`) === 1);
+check("not due today", R(`rvDueKeys(s, T).length`) === 0 && R(`rvDueKeys(s, T + 1).length`) === 1);
+const gaps = [];
+R(`var day = T + 1;`);
+for (let i = 0; i < 6; i++){ gaps.push(R(`var r = rvApply(s, "3:20", true, day, 1); var g = r.d - day; day = r.d; g`)); }
+check("passes space reviews 3, 7, 14, 30, 30, 30 days apart (after the first day)", JSON.stringify(gaps) === "[3,7,14,30,30,30]");
+check("it stays memorised while it passes", R(`rvCounts(s, day).memorised`) === 1 && R(`rvCounts(s, day).needsReview`) === 0);
+
+// A miss: needs review, box 1, back tomorrow, not counted
+R(`var m = rvApply(s, "3:20", false, day, 2);`);
+check("a miss marks it needs review", R(`m.n`) === true);
+check("a miss starts it again in box 1, back tomorrow", R(`m.b`) === 1 && R(`m.d - day`) === 1);
+check("a missed verse doesn't count as memorised", R(`rvCounts(s, day).memorised`) === 0 && R(`rvCounts(s, day).needsReview`) === 1);
+check("misses are counted", R(`m.l`) === 1);
+R(`var back = rvApply(s, "3:20", true, day + 1, 3);`);
+check("its next pass makes it memorised again, with a 3-day gap", R(`back.n`) === false && R(`back.d - (day + 1)`) === 3 && R(`rvCounts(s, day + 1).memorised`) === 1);
+
+// Being late never fades a verse
+R(`var s2 = rvEmpty(); rvEnrol(s2, ["1:3"], T);`);
+check("a verse 200 days overdue is still memorised", R(`rvCounts(s2, T + 200).memorised`) === 1 && R(`rvCounts(s2, T + 200).needsReview`) === 0);
+check("and it is still due", R(`rvDueKeys(s2, T + 200)[0]`) === "1:3");
+
+// Joining in one go: spread at 10 a day from tomorrow, in Bible order
+const keys = []; for (let c = 1; c <= 3; c++) for (let v = 1; v <= 9; v++) keys.push(c + ":" + v);
+R(`var s3 = rvEmpty(); var joined = rvEnrol(s3, ${JSON.stringify(keys.slice().reverse())}, T);`);
+check("27 verses join", R(`joined`) === 27);
+check("10 are due tomorrow", R(`rvDueKeys(s3, T + 1).length`) === 10);
+check("20 by the day after", R(`rvDueKeys(s3, T + 2).length`) === 20);
+check("all 27 by the third day", R(`rvDueKeys(s3, T + 3).length`) === 27);
+check("Bible order: 1:1 first, 3:9 last", R(`s3.r["1:1"].d`) === T + 1 && R(`s3.r["3:9"].d`) === T + 3);
+check("chapter 10 sorts after chapter 9", R(`rvSortKeys(["10:1","9:2","9:10"]).join()`) === "9:2,9:10,10:1");
+check("every joined verse counts as memorised straight away", R(`rvCounts(s3, T).memorised`) === 27);
+R(`rvApply(s3, "1:1", false, T + 1, 5);`);
+check("enrolling again leaves existing records alone", R(`rvEnrol(s3, ["1:1","1:2"], T + 1)`) === 0 && R(`s3.r["1:1"].n`) === true);
+check("junk keys are ignored", R(`rvEnrol(rvEmpty(), ["x", "1:2:3", "", "4:5"], T)`) === 1);
+check("a broken store is replaced with an empty one", R(`JSON.stringify(rvNormalise({r:5}))`) === '{"v":1,"r":{}}');
+check("due list: oldest first", R(`var s4 = rvEmpty(); s4.r["5:1"] = {b:1,d:T-1}; s4.r["1:1"] = {b:1,d:T}; s4.r["2:1"] = {b:1,d:T-1}; rvDueKeys(s4, T).join()`) === "2:1,5:1,1:1");
+check("next review day after today", R(`var s5 = rvEmpty(); s5.r["1:1"]={b:1,d:T+4}; s5.r["1:2"]={b:1,d:T+2}; s5.r["1:3"]={b:1,d:T}; rvNextDay(s5, T)`) === T + 2);
+
+// ── 3. What counts as a pass (the owner: every word, in order; misspellings OK) ──
+const verse = "Here I am! I stand at the door and knock.";
+function g(typed){ return R(`gradeRecitation(tokeniseWords(${JSON.stringify(verse)}), tokeniseWords(${JSON.stringify(typed)}), "type")`); }
+const passes = t => R(`rvPassed(${JSON.stringify(g(t))})`);
+check("exact words pass", passes("Here I am I stand at the door and knock"));
+check("punctuation and capitals don't matter", passes("here i am, i stand at the door, and knock!"));
+check("a small misspelling passes", passes("Here I am I stand at the dor and knock"));
+check("an extra word is ignored", passes("Here I am I stand right at the door and knock"));
+check("a missing word fails", !passes("Here I am I stand at the door knock"));
+check("a wrong word fails", !passes("Here I am I stand at the gate and knock"));
+check("words out of order fail", !passes("I am here I stand at the door and knock"));
+check("nothing typed fails", !passes(""));
+check("an empty verse never passes", R(`rvPassed({ total: 0, wrong: 0, missed: 0 })`) === false);
+
+// ── 4. Home wiring ──
+check("Home has the Today card above the Study shelf", home.indexOf('id="todayPanel"') > 0 && home.indexOf('id="todayPanel"') < home.indexOf('id="studyPanel"'));
+check("Home loads review.js after app-common.js", home.indexOf('src="review.js?v=') > home.indexOf('src="app-common.js?v='));
+check("Home loads review.css", /href="review\.css\?v=[\d.]+"/.test(home));
+check("no Firebase writes until the owner says yes", /var RV_CLOUD = false;/.test(rvSrc) && !/\.ref\(|\.set\(|\.update\(|\.transaction\(/.test(rvSrc));
+
+// ── 5. The card and the sheet, in a small fake page ──
+function fakePage(opts){
+  const store = new Map(Object.entries(opts.local || {})), sess = new Map(Object.entries(opts.session || {}));
+  const els = {};
+  function El(tag){
+    const e = { tagName: tag, id: "", value: "", readOnly: false, attrs: {}, onclick: null, children: [], _html: "",
+      classList: { set: new Set(), add(c){ this.set.add(c); }, remove(c){ this.set.delete(c); }, contains(c){ return this.set.has(c); }, toggle(c, on){ on ? this.set.add(c) : this.set.delete(c); } },
+      setAttribute(k, v){ this.attrs[k] = v; }, getAttribute(k){ return this.attrs[k] ?? null; },
+      addEventListener(t, f){ (this["_" + t] = this["_" + t] || []).push(f); },
+      appendChild(c){ this.children.push(c); if (c.id) els[c.id] = c; }, focus(){}, click(){ this.onclick && this.onclick(); } };
+    Object.defineProperty(e, "className", { set(v){ v.split(/\s+/).filter(Boolean).forEach(c => e.classList.add(c)); } });
+    Object.defineProperty(e, "innerHTML", { get(){ return e._html; }, set(v){
+      e._html = v;
+      for (const m of v.matchAll(/<(\w+)[^>]*\sid="([^"]+)"[^>]*>/g)){ const c = El(m[1]); c.id = m[2]; if (/class="[^"]*hidden/.test(m[0])) c.classList.add("hidden"); els[c.id] = c; }
+    } });
+    return e;
+  }
+  const panel = El("div"); panel.id = "todayPanel"; panel.classList.add("hidden"); els.todayPanel = panel;
+  const docEl = El("html");
+  const document = { readyState: "complete", documentElement: docEl, hidden: false, body: El("body"), head: El("head"),
+    getElementById: id => els[id] || null, createElement: t => El(t), querySelector: () => ({ getAttribute: () => "review.js?v=2.51.0" }),
+    addEventListener(){} };
+  const window = { localStorage: { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)) },
+    addEventListener(){}, __TRANS_PARTS: { niv2011: [{ chapter: 3, verses: [[20, verse]] }, { chapter: 1, verses: [[3, "Blessed is the one who reads aloud the words of this prophecy"]] }] } };
+  const cbs = [];
+  const RRG = { ready: true, user: opts.user || null, langPref: () => "en", onChange(cb){ cbs.push(cb); cb(RRG); } };
+  window.RRG = RRG;
+  const now = opts.now;
+  const FakeDate = class extends Date { constructor(...a){ a.length ? super(...a) : super(now); } static now(){ return now; } };
+  const c = { window, document, RRG, Date: FakeDate, Math, JSON, parseInt, String, Promise, Object, Array, setTimeout,
+    guestVersesGet: () => JSON.parse(sess.get("rrgGuestVerses") || "{}") };
+  vm.createContext(c);
+  vm.runInContext(rvSrc, c);
+  return { els, store, panel, cbs, docEl, flush: () => new Promise(r => setImmediate(r)) };
+}
+(async function(){
+  const day0 = new Date(2026, 11, 23, 10, 0).getTime(), day1 = new Date(2026, 11, 24, 10, 0).getTime();
+  // A guest with nothing memorised sees how to start.
+  let p = fakePage({ now: day0 });
+  check("guest with no verses: the card shows", !p.panel.classList.contains("hidden"));
+  check("guest with no verses: it says how to start", /Score 100%/.test(p.panel.innerHTML) && /fast-victorious\.html/.test(p.panel.innerHTML));
+  // Signed in: hidden until reviews save to Firebase.
+  p = fakePage({ now: day0, user: { uid: "u1" } });
+  check("signed in: the card stays hidden for now", p.panel.classList.contains("hidden"));
+  // The guest memorised two verses this session (today).
+  p = fakePage({ now: day0, session: { rrgGuestVerses: JSON.stringify({ "3:20": true, "1:3": true }) } });
+  const saved = JSON.parse(p.store.get("rrgGuestReview"));
+  check("this session's verses are kept on the device", Object.keys(saved.r).sort().join() === "1:3,3:20");
+  check("the same day: nothing due, the card names tomorrow", /All caught up/.test(p.panel.innerHTML) && /Thu,? 24 Dec/.test(p.panel.innerHTML));
+  check("the card counts 2 memorised", /2 memorised/.test(p.panel.innerHTML));
+  check("the card says reviews stay on this device", /kept on this device/.test(p.panel.innerHTML));
+  // Next day, new session: sessionStorage is gone, the device store isn't.
+  p = fakePage({ now: day1, local: { rrgGuestReview: JSON.stringify(saved) } });
+  check("next day: 2 verses due", /2 verses to review today/.test(p.panel.innerHTML) && !!p.els.rvStart);
+  p.els.rvStart.click();
+  await p.flush();
+  check("Start opens the sheet", !!p.els.rvSheet || p.docEl.classList.contains("rv-open"));
+  const sheet = () => p.els.rvSheet;
+  check("verse 1 of 2 is Revelation 1:3 (Bible order)", /1 of 2/.test(sheet().innerHTML) && /Revelation 1:3/.test(sheet().innerHTML));
+  p.els.rvInput.value = "Blessed is the one who reads aloud the words of this prophcy";
+  p.els.rvCheck.click();
+  check("a misspelt word still passes, and says 3 days", /Passed\. It comes back in 3 days/.test(p.els.rvResult.innerHTML));
+  check("the misspelt word is marked orange", /w-misspelt/.test(p.els.rvResult.innerHTML));
+  p.els.rvNext.click();
+  check("verse 2 of 2 is Revelation 3:20", /2 of 2/.test(sheet().innerHTML) && /Revelation 3:20/.test(sheet().innerHTML));
+  p.els.rvDontKnow.click();
+  check("I don't remember: needs review, back tomorrow", /needs review\. It comes back tomorrow/.test(p.els.rvResult.innerHTML));
+  check("and it shows the verse in red", /w-missed/.test(p.els.rvResult.innerHTML));
+  p.els.rvNext.click();
+  check("results: 1 passed, 1 needs review", /1 passed · 1 need review/.test(sheet().innerHTML));
+  const after = JSON.parse(p.store.get("rrgGuestReview"));
+  check("saved: 1:3 box 2, due in 3 days", after.r["1:3"].b === 2 && after.r["1:3"].d - saved.r["1:3"].d === 3 && !after.r["1:3"].n);
+  check("saved: 3:20 needs review, due tomorrow", after.r["3:20"].n === true && after.r["3:20"].d === saved.r["3:20"].d + 1);
+  p.els.rvBack.click();
+  check("closing returns to Home and the card updates", !p.docEl.classList.contains("rv-open") && /1 memorised · 1 need review/.test(p.panel.innerHTML));
+  check("nothing more due today", !/to review today/.test(p.panel.innerHTML));
+  console.log("check-v2520: " + pass + "/" + (pass + fail));
+  process.exit(fail ? 1 : 0);
+})();

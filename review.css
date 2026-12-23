@@ -1,0 +1,45 @@
+/* review.css — v2.52.0 · the Today card on Home and the review sheet.
+   Uses the shared tokens from app.css, so light and dark both follow. */
+.today-panel .rv-lead{ font-size:1.05rem; font-weight:600; color:var(--ink); margin:0 0 6px; }
+.today-panel .rv-due{ color:var(--accent); }
+.today-panel .rv-counts{ color:var(--ink-mid); margin:0; }
+.today-panel .rv-device{ margin-top:var(--space-2); }
+.today-panel .rv-link{ display:inline-block; font-weight:600; color:var(--accent); text-decoration:none; padding:8px 0; }
+.today-panel .rv-link:hover{ text-decoration:underline; }
+
+html.rv-open, html.rv-open body{ overflow:hidden; }
+.rv-sheet{ position:fixed; inset:0; z-index:1600; display:flex; align-items:flex-start; justify-content:center;
+  padding:max(16px, env(safe-area-inset-top)) 16px 16px; overflow-y:auto;
+  background:rgba(6,24,56,.55); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+.rv-sheet.hidden{ display:none; }
+.rv-card{ width:100%; max-width:640px; margin-top:6vh; background:var(--panel); color:var(--ink);
+  border:1px solid var(--border); border-radius:var(--radius-5, 18px); padding:20px 22px 22px;
+  box-shadow:0 18px 50px rgba(0,0,0,.28); }
+.rv-top{ display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+.rv-top h2{ font-size:1.1rem; font-weight:700; margin:0; }
+.rv-progress{ color:var(--ink-light); font-size:.9rem; font-variant-numeric:tabular-nums; }
+.rv-close{ margin-left:auto; width:44px; height:44px; padding:0; border-radius:50%; font-size:1.05rem; line-height:1; }
+.rv-ref{ font-size:1.45rem; font-weight:700; letter-spacing:-.01em; margin:4px 0 14px; color:var(--ink); }
+.rv-label{ display:block; font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.07em;
+  color:var(--ink-light); margin-bottom:6px; }
+.rv-card textarea{ min-height:120px; }
+.rv-card textarea[readonly]{ opacity:.7; }
+.rv-result{ margin-top:14px; }
+.rv-result.hidden{ display:none; }
+.rv-verdict{ font-weight:700; margin:0 0 8px; }
+.rv-pass{ color:var(--green); }
+.rv-miss{ color:var(--red); }
+.rv-text{ line-height:1.75; font-size:1.02rem; margin:0; }
+.rv-legend{ margin-top:8px; }
+.rv-actions button{ min-height:44px; }
+.rv-loading{ text-align:center; color:var(--ink-light); padding:30px 0; }
+@media (max-width:600px){
+  .rv-sheet{ padding:0; align-items:stretch; }
+  .rv-card{ margin-top:0; max-width:none; min-height:100%; border-radius:0; border:0; padding:16px 16px 24px;
+    padding-top:max(16px, env(safe-area-inset-top)); }
+  .rv-ref{ font-size:1.3rem; }
+}
+@media (prefers-reduced-motion: no-preference){
+  .rv-card{ animation:rvIn .22s ease-out; }
+  @keyframes rvIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+}
