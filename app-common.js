@@ -1501,22 +1501,31 @@ function rrgWireAchPop(){
   // Desktop: hovering a tile opens its popover; leaving the
   // tile starts the grace timer (entering the popover, or
   // another tile, cancels it — the new open replaces the old).
-  // v2.56.3: open only on a hover the player actually made.
+  // v2.56.4: open only on a hover the player actually made.
   // Browsers also fire mouseover when the page moves under a
-  // STILL pointer (Profile's Save/Cancel shortens the card, and
-  // the tile that slid under the cursor popped open). A real
-  // hover always comes with pointer movement, so a mouseover
-  // with no mousemove in the last 250ms is a layout shift.
-  let lastMoveAt = 0;
-  document.addEventListener("mousemove", function(){ lastMoveAt = Date.now(); }, { passive: true });
-  document.addEventListener("mouseover", function(ev){
-    if (!fineHover()) return;
-    if (Date.now() - lastMoveAt > 250) return;
+  // STILL pointer (Profile's Cancel shortens the card, and the
+  // tile that slid under the cursor popped open; v2.56.3's
+  // 250ms time window was not enough, because the click that
+  // shifts the page comes right after the pointer arrives).
+  // So the pop-up now opens on pointer MOVEMENT over a tile:
+  // a mousemove whose position differs from the last one.
+  // A page shift moves the tile, not the pointer, so it never
+  // opens anything.
+  // Like mouseover, it opens once per entry: moving about inside
+  // the same tile (or after closing its pop-up with ✕) does not
+  // reopen it until the pointer leaves and comes back.
+  let lastX = -1, lastY = -1, moveTile = null;
+  document.addEventListener("mousemove", function(ev){
+    const moved = ev.clientX !== lastX || ev.clientY !== lastY;
+    lastX = ev.clientX; lastY = ev.clientY;
+    if (!moved || !fineHover()) return;
     const tile = ev.target && ev.target.closest ? ev.target.closest(".ach-tile") : null;
+    const entered = tile !== moveTile;
+    moveTile = tile;
     if (!tile) return;
     if (tile === achPopTile && achPopEl && achPopEl.classList.contains("show")){ achPopCancelClose(); return; }
-    achPopOpen(tile, false);
-  });
+    if (entered) achPopOpen(tile, false);
+  }, { passive: true });
   document.addEventListener("mouseout", function(ev){
     if (!achPopTile || achPopPinned) return;
     const from = ev.target && ev.target.closest ? ev.target.closest(".ach-tile") : null;

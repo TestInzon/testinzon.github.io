@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.56.4] — 2026-12-23 AEDT — 🖱️ Achievement pop-ups: open on real pointer movement
+
+**Status: 🚀 DEPLOYED to Test** (v2.56.3's fix did not hold in the live check; revert point 9abf95c). **Files:** app-common.js, the 8 live pages (`?v=2.56.4`), tests/check-v2560.js.
+- **Why v2.56.3 wasn't enough:** it allowed a hover within 250ms of any mouse movement, but the click that shortens the card comes right after the pointer arrives on Cancel, so the shift still landed inside that window.
+- **Now:** the pop-up opens on mouse movement over a tile (a new pointer position), once per tile entered, as before. A page that moves under a still pointer changes no pointer position, so nothing opens. Closing a pop-up with ✕ and nudging the mouse inside the same tile doesn't reopen it.
+- **Check:** app-common.js may not open anything on mouseover, which fires on page shifts.
+
+---
+
 ## 🚀 [2.56.3] — 2026-12-23 AEDT — 🖱️ Achievement pop-ups open only on a real hover
 
 **Status: 🚀 DEPLOYED to Test** (found in the live check of v2.56.0 as TesterB; revert point f4cb061). **Files:** app-common.js, the 8 live pages (`?v=2.56.3`), tests/check-v2560.js (62 checks).
