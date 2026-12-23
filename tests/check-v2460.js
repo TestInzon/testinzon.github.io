@@ -26,10 +26,19 @@ check("grand: reading area and verse text untouched", !/\.(reading-area|verse|ch
 check("grand: no body font-family change", !/font-family/.test(g));
 check("grand: dark theme handled", /html\[data-theme="dark"\] body\.grand/.test(g));
 check("grand: fade-in off under reduced motion", /prefers-reduced-motion[\s\S]*animation:none/.test(g));
-check("grand: blue fully faded before first content (hero end + fade <= 72 + 216 + 28)", (function(){
-  const e = +g.match(/--grand-hero-end:(\d+)px/)[1], f = +g.match(/--grand-fade:(\d+)px/)[1]; return e + f <= 72 + 216 + 28; })());
-check("grand: phone fade done before content (<= 72 + 178 + 28)", (function(){
-  const m = g.match(/max-width:640px\)\{ body\.grand\{ --grand-hero-end:(\d+)px; --grand-fade:(\d+)px/); return !!m && +m[1] + +m[2] <= 72 + 178 + 28; })());
+// v2.46.4: the fade is long and eased (the owner: "really sudden"). Pins: a long fade,
+// solid blue only behind the logo, and at the first content row (72 + band + 28)
+// the blue is a pale tint, not the solid colour.
+function tintAt(y, end, fade){ const stops = [[0,1],[end,1],[end+fade*.14,.86],[end+fade*.30,.64],[end+fade*.48,.40],[end+fade*.66,.20],[end+fade*.84,.07],[end+fade,0]];
+  for (let i = 1; i < stops.length; i++) if (y <= stops[i][0]){ const [y0,a0] = stops[i-1], [y1,a1] = stops[i]; return a0 + (a1-a0)*(y-y0)/(y1-y0); } return 0; }
+const gE = +g.match(/--grand-hero-end:(\d+)px/)[1], gF = +g.match(/--grand-fade:(\d+)px/)[1];
+const pm = g.match(/max-width:640px\)\{ body\.grand\{ --grand-hero-end:(\d+)px; --grand-fade:(\d+)px/);
+check("grand: the fade is long (>= 200px) on computer and phone", gF >= 200 && !!pm && +pm[2] >= 200);
+check("grand: eased steps, not one straight ramp", (g.match(/color-mix\(in srgb, var\(--grand-deep\) \d+%, transparent\)/g) || []).length >= 5);
+check("grand: computer, first content row is a pale tint (<= 40%)", tintAt(72 + 216 + 28, gE, gF) <= 0.40);
+check("grand: phone, first content row is a pale tint (<= 40%)", tintAt(72 + 178 + 28, +pm[1], +pm[2]) <= 0.40);
+check("grand: dot texture over the hero, fading out with it, behind content", /body\.grand::before\{[\s\S]*?radial-gradient\(rgba\(255,255,255,[\s\S]*?background-size:24px 24px[\s\S]*?mask-image:linear-gradient[\s\S]*?\}/.test(g) && /body\.grand::before\{[^}]*z-index:-2[^}]*pointer-events:none/.test(g));
+check("grand: the page name still sits on strong blue (>= 60%)", tintAt(72 + 216 - 30, gE, gF) >= 0.60 && tintAt(72 + 178 - 26, +pm[1], +pm[2]) >= 0.60);
 check("comic: hub burst and clean register retired", !/body:not\(\.game-page\)|comic-clean/.test(c));
 check("comic: darker stage section present", /8 · v2\.46\.0/.test(c) && /body\.game-page\{ background-color:#05070D/.test(c));
 check("comic: countdown burst off under reduced motion", /prefers-reduced-motion[^}]*cd-num\.slam::before\{ animation:none/.test(c));

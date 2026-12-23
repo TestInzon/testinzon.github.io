@@ -21,15 +21,27 @@ body.grand{
   --grand-mid:#0B4AA8;
   --grand-gold:#C9A227;          /* a quiet, metallic gold */
   --grand-gold-light:#EBCB6B;
-  --grand-hero-end:292px;        /* 72px top offset + 216px band, plus a little */
-  --grand-fade:24px;             /* fully faded by the first content row (band margin 28px) */
+  /* v2.46.4 (the owner: "the blue to white gradient is really sudden"): the
+     blue holds behind the logo, then eases out over ~280px in eased
+     steps, so there is no edge. By the first content row it is a pale
+     tint (about 30%), and it is gone well below it. */
+  --grand-hero-end:160px;        /* solid deep blue down to here */
+  --grand-fade:300px;            /* then a long eased fade */
   --grand-shadow:0 1px 2px rgba(8,28,70,.06), 0 20px 48px -18px rgba(8,28,70,.22);
   --grand-shadow-hover:0 2px 4px rgba(8,28,70,.08), 0 28px 60px -16px rgba(8,28,70,.30);
   background-color:var(--paper, var(--parchment));
   background-image:
     radial-gradient(ellipse 60% 200px at 50% calc(var(--grand-hero-end) - 30px), rgba(235,203,107,.28) 0, rgba(235,203,107,0) 100%),
     radial-gradient(ellipse 90% 340px at 50% 0, var(--grand-mid) 0, rgba(11,74,168,0) 100%),
-    linear-gradient(180deg, var(--grand-deep) 0, var(--grand-deep) var(--grand-hero-end), rgba(6,36,94,0) calc(var(--grand-hero-end) + var(--grand-fade)));
+    linear-gradient(180deg,
+      var(--grand-deep) 0,
+      var(--grand-deep) var(--grand-hero-end),
+      color-mix(in srgb, var(--grand-deep) 86%, transparent) calc(var(--grand-hero-end) + var(--grand-fade) * .14),
+      color-mix(in srgb, var(--grand-deep) 64%, transparent) calc(var(--grand-hero-end) + var(--grand-fade) * .30),
+      color-mix(in srgb, var(--grand-deep) 40%, transparent) calc(var(--grand-hero-end) + var(--grand-fade) * .48),
+      color-mix(in srgb, var(--grand-deep) 20%, transparent) calc(var(--grand-hero-end) + var(--grand-fade) * .66),
+      color-mix(in srgb, var(--grand-deep) 7%, transparent) calc(var(--grand-hero-end) + var(--grand-fade) * .84),
+      transparent calc(var(--grand-hero-end) + var(--grand-fade)));
   background-repeat:no-repeat;
 }
 html[data-theme="dark"] body.grand{
@@ -38,15 +50,25 @@ html[data-theme="dark"] body.grand{
   --grand-shadow:0 1px 2px rgba(0,0,0,.4), 0 20px 48px -18px rgba(0,0,0,.6);
   --grand-shadow-hover:0 2px 4px rgba(0,0,0,.5), 0 28px 60px -16px rgba(0,0,0,.7);
 }
-@media (max-width:640px){ body.grand{ --grand-hero-end:254px; --grand-fade:20px; } }  /* 72 + 178 band */
+@media (max-width:640px){ body.grand{ --grand-hero-end:140px; --grand-fade:260px; } }  /* 72 + 178 band */
 
-/* A gold hairline where the blue meets the page. */
-body.grand .logo-band{ position:relative; margin-bottom:28px; }
-body.grand .logo-band::after{
-  content:""; position:absolute; left:50%; bottom:-4px; width:min(360px, 70%); height:1px;
-  transform:translateX(-50%);
-  background:linear-gradient(90deg, rgba(201,162,39,0), var(--grand-gold-light) 50%, rgba(201,162,39,0));
+/* v2.46.4 (the owner: "it can remain textured in some way like how we have
+   the dot matrix in the background"): a dot grid in the same rhythm as
+   the page's dot canvas (24px) sits over the blue in soft white, and
+   fades out with it, so the hero hands over to the dot field below
+   instead of ending. Behind everything, never over text. */
+body.grand::before{
+  content:""; position:absolute; top:0; left:0; right:0; z-index:-2; pointer-events:none;
+  height:calc(var(--grand-hero-end) + var(--grand-fade));
+  background-image:radial-gradient(rgba(255,255,255,.22) 1.1px, transparent 1.6px);
+  background-size:24px 24px; background-position:12px 12px;
+  -webkit-mask-image:linear-gradient(180deg, #000 0, #000 var(--grand-hero-end), rgba(0,0,0,.55) calc(var(--grand-hero-end) + var(--grand-fade) * .4), transparent 100%);
+          mask-image:linear-gradient(180deg, #000 0, #000 var(--grand-hero-end), rgba(0,0,0,.55) calc(var(--grand-hero-end) + var(--grand-fade) * .4), transparent 100%);
 }
+html[data-theme="dark"] body.grand::before{ background-image:radial-gradient(rgba(255,255,255,.14) 1.1px, transparent 1.6px); }
+/* The gold hairline is gone with the hard edge it marked. */
+body.grand .logo-band{ position:relative; margin-bottom:28px; }
+
 /* The page name: bigger, refined, white, with spaced gold small caps feel. */
 body.grand .logo-band-word{
   color:#FFF; font-weight:700; letter-spacing:.14em; text-transform:uppercase;

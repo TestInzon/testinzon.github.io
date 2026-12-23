@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔨 [2.46.4] — 2026-12-23 AEDT — 🌊 Home and Origin: a long, textured fade from the blue
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `home-fade`; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "the blue to white gradient is really sudden in the homepage. I think it can remain textured in some way like how we have the dot matrix in the background". **Files:** grand.css, the 8 live pages (`?v=2.46.4`), tests/check-v2460.js, CHANGELOG.md.
+- The deep blue holds behind the logo, then eases out over about 300px (260px on phones) in six eased steps, so there is no edge.
+- A dot grid in the same 24px rhythm as the page's dot background sits over the blue in soft white and fades out with it, so the hero hands over to the dots below.
+- The gold hairline at the old hard edge is removed. The gold glow stays.
+- Checked by numbers: the page name still sits on at least 60% blue, and the first row of content sits on a pale tint (at most 40%) on computer and phone.
+
+---
+
 ## 🚀 [2.46.3] — 2026-12-23 AEDT — 👆 The first and last picked verses stand out again
 
 **Status: 🚀 DEPLOYED to Test + VERIFIED LIVE** (Pages run #122, commit a1804a5; revert point 8230617; walked at 500 wide in dark: 1 and 3 solid blue, 2 tinted). Found on the v2.46.2 walk. **Files:** comic.css, the 8 live pages (`?v=2.46.3`), tests/check-v2460.js, CHANGELOG.md.
