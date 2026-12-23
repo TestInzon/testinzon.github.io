@@ -14,9 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.46.2] — 2026-12-23 AEDT — 🔄 Every deploy reaches browsers straight away
+## 🔨 [2.46.3] — 2026-12-23 AEDT — 👆 The first and last picked verses stand out again
 
-**Status: 🔨 BUILT.** **Files:** the 8 live pages, tests/check-v24*.js, tests/check-v2462.js (NEW), CHANGELOG.md.
+**Status: 🔨 BUILT** (found on the v2.46.2 walk). **Files:** comic.css, the 8 live pages (`?v=2.46.3`), tests/check-v2460.js, CHANGELOG.md.
+- v2.46.1's stronger in-range tint covered the solid blue on the first and last picked verse, so all picked verses looked the same. The first and last are solid blue again, with the range tinted between them.
+
+---
+
+## 🚀 [2.46.2] — 2026-12-23 AEDT — 🔄 Every deploy reaches browsers straight away
+
+**Status: 🚀 DEPLOYED to Test** (Pages run #121, commit 8230617; revert point 354977b). Walked: the game pages now show the v2.46.x look (white headings in dark, gold title drop). **Files:** the 8 live pages, tests/check-v24*.js, tests/check-v2462.js (NEW), CHANGELOG.md.
 - **Found on the v2.46.1 walk:** the test browser kept showing the v2.43.0 comic.css after two deploys, because the pages linked their own stylesheets and scripts with bare names, so a browser could keep an old copy. Players could have seen a half-old site after a deploy.
 - Every local stylesheet and script on the 8 live pages now carries `?v=2.46.2`, the same version as the newest CHANGELOG entry. A new version number makes every browser fetch the new files.
 - **To stop this happening again:** tests/check-v2462.js fails if any local stylesheet or script link is bare, if the pages disagree on the version, or if the version doesn't match the newest CHANGELOG entry. Each release bumps the `?v=` with its entry.

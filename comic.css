@@ -204,3 +204,8 @@ body.game-page .vp-ch.in-sel,
 body.game-page .vp-v.in-sel{ background:color-mix(in srgb, var(--accent) 30%, var(--panel)); border-color:var(--accent); }
 html[data-theme="dark"] body.game-page .vp-ch.in-sel,
 html[data-theme="dark"] body.game-page .vp-v.in-sel{ background:color-mix(in srgb, var(--accent) 42%, var(--panel)); color:#FFF; }
+/* v2.46.3 — the first and last picked verses stay solid blue over the
+   in-range tint (v2.46.1's tint outranked them). */
+body.game-page .vp-v.is-start, body.game-page .vp-v.is-end,
+html[data-theme="dark"] body.game-page .vp-v.is-start,
+html[data-theme="dark"] body.game-page .vp-v.is-end{ background:var(--accent); color:#FFF; border-color:var(--ink-line); }
