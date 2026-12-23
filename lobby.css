@@ -343,6 +343,9 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
   body.game-page .pg-bar .lv3-wait{ flex:1 1 auto; justify-content:center; min-height:56px; padding:0 10px; font-size:.9rem; text-align:center; }
   body.game-page .pg-bar #mpMuteBtn{ flex:none; }
   body.pgbar-on .sd-chat-pill{ bottom:calc(96px + env(safe-area-inset-bottom)); }
+  /* v2.65.2: a long name ran under a bot's ✕ or Stamp's ⋯ in the corner */
+  body.game-page #lobbyPanel.lv3 .seat-card:has(.bot-remove) .seat-main,
+  body.game-page #lobbyPanel.lv3 .seat-card:has(.row-menu-btn) .seat-main{ padding-right:26px; }
   /* v2.65.1: a stranger's friend-request button squeezed the name to
      nothing in a phone row; it becomes a round drawn icon in the card's
      corner (its words stay for screen readers). */

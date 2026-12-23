@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.65.2] — 2026-12-23 AEDT — 🏟️ Phone seats: long names clear the corner buttons
+
+**Status: 🚀 DEPLOYED to Test** (found in the same phone check; revert point b4e319b). **Files:** lobby.css, the live pages (`?v=2.65.2`), tests/check-v2652.js (NEW).
+
+### 🔍 Root cause
+- Same family as v2.65.1: phone seat rows kept no room for the buttons in the card's corner, so a long name ("Bartholomew") ran under a bot's ✕ or Stamp's ⋯. v2.65.1 fixed only the friend-request case; this sweeps the other corner buttons.
+
+### 🔧 Changes
+- On phones the name keeps room beside a bot's ✕ and Stamp's ⋯ (the wider friend-request room still wins when both apply).
+
+### ✅ Checks
+- tests/check-v2652.js — 2 checks; fails on v2.65.1. Also: check-v2650 no longer pins the pages to ?v=2.65.0 (it failed every later release; check-v2462 already ties ?v= to the newest entry).
+
+---
+
 ## 🚀 [2.65.1] — 2026-12-23 AEDT — 🏟️ Phone seats keep the player's name
 
 **Status: 🚀 DEPLOYED to Test** (found in the Korean dark-mode phone check; revert point 14bd527). **Files:** lobby.css, app-common.js, the live pages (`?v=2.65.1`), tests/check-v2651.js (NEW).
