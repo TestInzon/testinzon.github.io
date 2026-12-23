@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.49.0] — 2026-12-23 AEDT — 💧 Liquid glass on the corner pills (trial, Chrome and Edge)
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "sure let's try"; revert point c90982b). **Files:** liquid-glass.js (NEW), shell-pills.css, the 8 live pages (`?v=2.49.0`, new script tag), tests/check-v2470.js (allows the lg-on scope and keyframes), tests/check-v2490.js (NEW).
+- **What it is:** an imitation of Apple's liquid glass. A hidden SVG filter bends what sits behind the pills with a soft ripple, the glass is a little thinner so the bend shows, a bright inner rim makes it look curved, and a slow shine sweeps across every 7 seconds. Light and dark mode.
+- **Where it shows:** only Chromium browsers (Chrome, Edge, Opera, Samsung Internet) can bend a backdrop with an SVG filter. The script checks that the browser reports a Chromium brand and accepts the rule, so Safari (including every iPhone browser) and Firefox keep the frosted glass, unchanged.
+- **Readability, computed:** light mode at 60% white, the name 6.5:1 and "Project" 4.4:1 over the dark game stage. Dark mode at 66%, the name 5.2:1 even over pure white.
+- **Reduced motion:** no shine.
+- **One-step revert to plain frosted glass:** set `LIQUID_GLASS` to `false` on the first line of liquid-glass.js.
+- tests/check-v2490.js — 13/13 (runs the script in a fake Chrome, Safari and Firefox).
+
+---
+
 ## 🚀 [2.48.2] — 2026-12-23 AEDT — ☰ The menu button animates on hover again
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "the hamburger button doesn't animate when hovered over"; revert point 4f76d13). **Files:** shell-pills.css, the 8 live pages (`?v=2.48.2`), tests/check-v2470.js (motion-only rules may span both modes), tests/check-v2482.js (NEW).

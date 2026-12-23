@@ -90,3 +90,49 @@ html[data-theme="dark"] .tb-pill-left button:active, html[data-theme="dark"] .tb
   html:not([data-theme="dark"]) .tb-pill-left button:active, html:not([data-theme="dark"]) .tb-menu:active,
   html[data-theme="dark"] .tb-pill-left button:active, html[data-theme="dark"] .tb-menu:active{ transform:none; }
 }
+
+/* v2.49.0 · liquid glass trial (Chromium only; see liquid-glass.js)
+   html.lg-on is set only where the browser can bend a backdrop; every
+   other browser keeps the frosted glass above. The glass gets a touch
+   thinner so the bend shows, a bright inner rim like curved glass,
+   and a slow shine that sweeps across every 7s (none with reduced
+   motion). Readability, computed over the darkest backgrounds: light
+   mode at 60% white, the name 6.5:1 and "Project" 4.4:1 over the dark
+   game stage; dark mode at 66%, the name 5.2:1 even over pure white. */
+html.lg-on:not([data-theme="dark"]) .tb-pill-left,
+html.lg-on:not([data-theme="dark"]) .tb-chip,
+html.lg-on:not([data-theme="dark"]) .tb-session{
+  background:rgba(255,255,255,.60);
+  -webkit-backdrop-filter:blur(3px) url(#lg-warp) saturate(1.6) brightness(1.04);
+          backdrop-filter:blur(3px) url(#lg-warp) saturate(1.6) brightness(1.04);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.35),
+             inset 0 0 0 1px rgba(255,255,255,.25), 0 1px 2px rgba(8,28,70,.10), 0 8px 24px -8px rgba(8,28,70,.35);
+}
+html.lg-on[data-theme="dark"] .tb-pill-left,
+html.lg-on[data-theme="dark"] .tb-chip,
+html.lg-on[data-theme="dark"] .tb-session{
+  background:rgba(13,20,27,.66);
+  -webkit-backdrop-filter:blur(3px) url(#lg-warp) saturate(1.6);
+          backdrop-filter:blur(3px) url(#lg-warp) saturate(1.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.06),
+             inset 0 0 0 1px rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -8px rgba(0,0,0,.6);
+}
+html.lg-on:not([data-theme="dark"]) .tb-pill-left, html.lg-on:not([data-theme="dark"]) .tb-chip, html.lg-on:not([data-theme="dark"]) .tb-session,
+html.lg-on[data-theme="dark"] .tb-pill-left, html.lg-on[data-theme="dark"] .tb-chip, html.lg-on[data-theme="dark"] .tb-session{
+  position:relative; isolation:isolate;
+}
+html.lg-on:not([data-theme="dark"]) .tb-pill-left::after, html.lg-on:not([data-theme="dark"]) .tb-chip::after, html.lg-on:not([data-theme="dark"]) .tb-session::after,
+html.lg-on[data-theme="dark"] .tb-pill-left::after, html.lg-on[data-theme="dark"] .tb-chip::after, html.lg-on[data-theme="dark"] .tb-session::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1;
+  background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.38) 48%, rgba(255,255,255,.08) 54%, transparent 62%) no-repeat;
+  background-size:250% 100%; background-position:120% 0;
+  animation:lg-shine 7s ease-in-out infinite;
+}
+html.lg-on[data-theme="dark"] .tb-pill-left::after, html.lg-on[data-theme="dark"] .tb-chip::after, html.lg-on[data-theme="dark"] .tb-session::after{
+  background-image:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.14) 48%, rgba(255,255,255,.03) 54%, transparent 62%);
+}
+@keyframes lg-shine{ 0%, 62%{ background-position:120% 0; } 100%{ background-position:-20% 0; } }
+@media (prefers-reduced-motion: reduce){
+  html.lg-on:not([data-theme="dark"]) .tb-pill-left::after, html.lg-on:not([data-theme="dark"]) .tb-chip::after, html.lg-on:not([data-theme="dark"]) .tb-session::after,
+  html.lg-on[data-theme="dark"] .tb-pill-left::after, html.lg-on[data-theme="dark"] .tb-chip::after, html.lg-on[data-theme="dark"] .tb-session::after{ animation:none; opacity:0; }
+}
