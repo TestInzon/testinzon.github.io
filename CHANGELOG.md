@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔨 [2.46.5] — 2026-12-23 AEDT — ⌨️ Fast & Victorious: a word you're still typing isn't marked wrong
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `home-fade`, with v2.46.4; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "for the fast & victorious game, while the user is typing a word don't consider that word a wrong word because they haven't finished typing it yet". **Files:** fast-victorious.html, the 8 live pages (`?v=2.46.5`), tests/check-v2465.js (NEW), CHANGELOG.md.
+- **What it did before:** every keystroke re-graded the whole box, including the half-typed last word, so typing "wh" on the way to "what" counted 1 off for a moment, shook the off counter, could break the streak, and was sent to the room as progress.
+- **Now:** the live readings judge only finished words: the correct and off counter, the streak flame, your race marker and your progress in the room. A word is finished once a space or a line break follows it. Pressing Finish, or the time running out, still grades everything in the box, last word included.
+- tests/check-v2465.js — 11/11, run with the game's own grader: a half-typed word isn't counted wrong, a word waits until a space or line break follows it, a finished misspelling still counts against you, and hand-in still grades the whole box.
+
+---
+
 ## 🔨 [2.46.4] — 2026-12-23 AEDT — 🌊 A long, textured fade on Home and Origin; room above the top pills
 
 **Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `home-fade`; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "the blue to white gradient is really sudden in the homepage. I think it can remain textured in some way like how we have the dot matrix in the background". **Files:** grand.css, app.css, origin.html, game-frame.css, the 8 live pages (`?v=2.46.4`), tests/check-v2460.js, CHANGELOG.md.

@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.46.4">
-<link rel="stylesheet" href="game-frame.css?v=2.46.4">
+<link rel="stylesheet" href="app.css?v=2.46.5">
+<link rel="stylesheet" href="game-frame.css?v=2.46.5">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,9 +66,9 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.46.4">
-<link rel="stylesheet" href="nav-groups.css?v=2.46.4">
-<script src="nav-groups.js?v=2.46.4" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.46.5">
+<link rel="stylesheet" href="nav-groups.css?v=2.46.5">
+<script src="nav-groups.js?v=2.46.5" defer></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -794,11 +794,11 @@ try {
   <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.46.4"></script>
-<script src="translations-niv1984.js?v=2.46.4"></script>
-<script src="translations-korean.js?v=2.46.4"></script>
-<script src="firebase-config.js?v=2.46.4"></script>
-<script src="app-common.js?v=2.46.4"></script>
+<script src="translations-niv2011.js?v=2.46.5"></script>
+<script src="translations-niv1984.js?v=2.46.5"></script>
+<script src="translations-korean.js?v=2.46.5"></script>
+<script src="firebase-config.js?v=2.46.5"></script>
+<script src="app-common.js?v=2.46.5"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -6955,12 +6955,23 @@ function sdRaceTotal(){
     return p && p.tokens ? p.tokens.length : 0;
   } catch(e){ return 0; }
 }
+// v2.46.5 (the owner, 23 Dec 2026: "while the user is typing a word don't
+// consider that word a wrong word because they haven't finished typing
+// it yet"): the LIVE readings (the correct / off counter, the streak,
+// your race marker and your seat's progress write) judge only finished
+// words. A word is finished once a space or a line break follows it;
+// the word still under the cursor waits. Hand-in (Finish, the grace
+// auto-submit) still grades the whole box, last word included.
+function sdSettledText(text){
+  text = text || "";
+  return /\s$/.test(text) ? text : text.replace(/\S+$/, "");
+}
 function sdLocalAttempted(){
   const inp = $("typeInput");
   if (!inp) return 0;
   const total = sdRaceTotal();
   if (!total) return 0;
-  const g = gradeRecitation(getPassage().tokens, tokeniseWords(inp.value || ""), "type");
+  const g = gradeRecitation(getPassage().tokens, tokeniseWords(sdSettledText(inp.value)), "type");
   return g.correct + g.misspelt + g.wrong;
 }
 function sdRaceRows(){
@@ -7203,8 +7214,8 @@ function sdLiveGrade(){
     wrap.hidden = true;
     return;
   }
-  const text = $("typeInput").value;
-  const said = tokeniseWords(text || "");
+  const text = sdSettledText($("typeInput").value);
+  const said = tokeniseWords(text);
   if (!said.length){ wrap.hidden = true; return; }
   const g = gradeRecitation(getPassage().tokens, said, mode);
   const wrong = (g.wrong || 0) + (g.misspelt || 0);
