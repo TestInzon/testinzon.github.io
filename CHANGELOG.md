@@ -14,9 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.44.0] — 2026-12-23 AEDT — 👆 The tap verse picker, plus two fixes from the comic walk
+## 🚀 [2.44.0] — 2026-12-23 AEDT — 👆 The tap verse picker, plus two fixes from the comic walk
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** — on branch `verse-picker`. **Source:** the owner's review answers ("all as you recommend", 23 Dec 2026) — item 3, the five dropdowns become a tap picker. **Files:** app-common.js, fast-victorious.html, stamp.html, game-frame.css, comic.css, tests/check-v2440.js (NEW), CHANGELOG.md. No database-rules change.
+**Status: 🚀 DEPLOYED to Test + VERIFIED LIVE** (23 Dec 2026, Pages run #116, commit 2056ccf, on the owner's "Yes, put it on Test"; walked at 500 and 1440 wide: single verse, cross-chapter pick 1:19 – 2:3 · 136 words; revert point c14baf5). ⚠ Seen on the walk: the chapter strip scrolls sideways with a visible scrollbar even on a wide screen — to wrap into rows in the next slice. **Source:** the owner's review answers ("all as you recommend", 23 Dec 2026) — item 3, the five dropdowns become a tap picker. **Files:** app-common.js, fast-victorious.html, stamp.html, game-frame.css, comic.css, tests/check-v2440.js (NEW), CHANGELOG.md. No database-rules change.
 
 ### ✨ 1 · Tap to pick your verses (both games, solo and room setup)
 - A chapter strip (1–22) and the chosen chapter's verses as big buttons. Tap the first verse, then the last; the last can be in another chapter (tap its chapter first). Tapping the last verse first still makes the right range. The range, its first and last verse and the half-made pick are all marked.
