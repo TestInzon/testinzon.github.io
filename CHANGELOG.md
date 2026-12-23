@@ -14,9 +14,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.42.1] — 2026-12-23 AEDT — 🔧 Two fixes from the first rendered walk of v2.42.0
+## 🔨 [2.43.0] — 2026-12-23 AEDT — 💥 The cover-art comic look, site-wide (cleaner on Home and Origin)
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED.** **Files:** game-frame.css, tests/check-v2420.js, CHANGELOG.md. Found walking v2.42.0 on Test at 1440×900 and 500×900 as a solo guest (23 Dec 2026).
+**Status: 🔨 BUILT, NOT YET DEPLOYED** — on branch `comic-style`. **Source:** the owner, 23 Dec 2026: "I really want everything styled like the cover arts!", then "Whole site", then "But cleaner on the home and origin". **Files:** comic.css (NEW), index.html, home.html, friends.html, profile.html, settings.html, origin.html, fast-victorious.html, stamp.html (one font link + one stylesheet link each; Home and Origin also get `class="comic-clean"` on body), tests/check-v2430.js (NEW), CHANGELOG.md. Dormant pages (impostor, messages) untouched. No database-rules change.
+
+### 💥 1 · The comic language (comic.css, loaded last on every live page)
+- **Lettering:** titles and panel headings in Bangers (Black Han Sans for Hangul), the game names in white with a black ink stroke and a red offset shadow, like the covers' title blocks.
+- **Frames:** panels, game tiles and the sidebar are comic panels — solid paper, a 3px black ink outline and a hard offset shadow. The game pages' frosted glass (v2.42.0) is replaced by these solid frames.
+- **Buttons:** ink-outlined with a hard shadow that presses down on click; primary buttons deep blue with comic lettering; the hero Play / Start buttons gold, like the covers' burst.
+- **Backgrounds:** hub pages stand on a gold burst with speed lines and halftone dots (a deep navy night version in dark mode). The game pages keep their generated backdrops.
+- **Game numbers:** the countdown numeral is gold with a heavy ink stroke and red shadow; scores, clocks and the room code use the comic lettering; mode cards carry gold speed stripes.
+
+### 🧼 2 · The clean register for Home and Origin
+- Same language at a quieter volume: plain paper ground with one soft gold glow at the top (no speed lines, no halftone), 2px lines, small shadows, calm secondary buttons, smaller title lettering.
+
+### 📌 Legibility rule
+- Reading text never changes: no rule touches body text, paragraphs or Origin's verse text. Pinned in check-v2430.
+
+### ✅ Tests
+- **check-v2430: 34/34 (NEW)** — loaded last on every live page, absent from dormant pages, fonts linked, legibility pins, dark-theme and reduced-motion pins, the clean register on Home and Origin. **check-v2420: 24/24.**
+- ⚠ Rendered walk still owed before deploy (phone and computer, light and dark, Korean).
+
+---
+
+## 🚀 [2.42.1] — 2026-12-23 AEDT — 🔧 Two fixes from the first rendered walk of v2.42.0
+
+**Status: 🚀 DEPLOYED to Test + VERIFIED LIVE** (23 Dec 2026, Pages run #114, commit d410328; walked at 1440 and 500 wide). **Files:** game-frame.css, tests/check-v2420.js, CHANGELOG.md. Found walking v2.42.0 on Test at 1440×900 and 500×900 as a solo guest (23 Dec 2026).
 
 - 🐛 **No game name on screen:** with the whole hero band hidden, the Choose stage never said which game it was. The hero now keeps only the game's name, as a big white title; the lockup image, tagline and ← Home link stay hidden. Root cause: the hide was checked against the brief, not against what a fresh player needs to see. Prevention: the rendered walk is now part of every game-page change before it is called done.
 - 🐛 **Rounds slider looked empty:** its 6px track used the inset colour, which vanished against the frosted panel, and the slider kept its narrow default width. Game-page sliders are now full width (up to 440px) with a visible track.

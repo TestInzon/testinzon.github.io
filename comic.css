@@ -1,0 +1,202 @@
+/* ═══════════════════════════════════════════════════════════
+   comic.css — v2.43.0 · the cover-art comic look, site-wide
+   ───────────────────────────────────────────────────────────
+   The owner, 23 Dec 2026: "I really want everything styled like the
+   cover arts!", then "Whole site". The crowned covers are bold
+   manga/comic panels: thick black ink outlines, gold-and-red
+   bursts, speed lines, chunky outlined lettering, chibi cast.
+
+   Loaded LAST on every live page (index, home, friends,
+   profile, settings, origin, fast-victorious, stamp) so the
+   shared shell stays identical everywhere. The dormant pages
+   (impostor, messages) do not load it.
+
+   LEGIBILITY RULE: reading text never changes. Body copy and
+   Origin's verse text keep Lexend / Noto Sans KR at their own
+   sizes and colours; the comic treatment is only on frames,
+   headings, buttons, badges and backgrounds.
+   ═══════════════════════════════════════════════════════════ */
+
+:root{
+  --ink-line:#101114;          /* the cover's outline black */
+  --comic-gold:#FFC21A;        /* the burst gold */
+  --comic-gold-deep:#F29A00;
+  --comic-red:#E8352B;         /* the lettering's red shadow */
+  --comic-blue:#1450C8;        /* Muse blue, deepened to sit on gold */
+  --comic-paper:#FFFFFF;
+  --comic-line-w:3px;
+  --comic-shadow:5px 5px 0 var(--ink-line);
+  --comic-shadow-sm:3px 3px 0 var(--ink-line);
+  --font-comic:"Bangers", "Black Han Sans", "Noto Sans KR", "Lexend", sans-serif;
+}
+html[data-theme="dark"]{
+  --comic-paper:#171C26;
+  --comic-shadow:5px 5px 0 #000;
+  --comic-shadow-sm:3px 3px 0 #000;
+}
+
+/* ── 1 · THE PAGE: a gold burst with speed lines and halftone ──
+   Hub pages and Origin get the burst behind everything; the
+   game pages keep their generated backdrop (game-frame.css). */
+body:not(.game-page){
+  background-color:var(--comic-gold);
+  background-image:
+    radial-gradient(circle at 50% 18%, rgba(255,255,255,.85) 0, rgba(255,255,255,0) 42%),
+    repeating-conic-gradient(from 0deg at 50% 18%, rgba(255,255,255,.22) 0deg 4deg, rgba(255,255,255,0) 4deg 12deg),
+    radial-gradient(rgba(16,17,20,.13) 1.2px, transparent 1.4px);
+  background-size:auto, auto, 9px 9px;
+  background-attachment:fixed;
+}
+html[data-theme="dark"] body:not(.game-page){
+  background-color:#0E1424;
+  background-image:
+    radial-gradient(circle at 50% 18%, rgba(255,194,26,.30) 0, rgba(255,194,26,0) 45%),
+    repeating-conic-gradient(from 0deg at 50% 18%, rgba(255,194,26,.10) 0deg 4deg, rgba(255,194,26,0) 4deg 12deg),
+    radial-gradient(rgba(255,255,255,.07) 1.2px, transparent 1.4px);
+  background-size:auto, auto, 9px 9px;
+}
+/* The calm dot canvas retires under the burst. */
+body:not(.game-page) #projBg{ display:none; }
+
+/* ── 2 · LETTERING: chunky outlined comic titles ── */
+.logo-band-word,
+.panel > h2, .panel h2.px-h, body.game-page #stageMain > .panel h2,
+h1, .shelf h2, .home-shelf h2{
+  font-family:var(--font-comic); font-weight:400;
+  letter-spacing:.03em; text-indent:0; text-transform:none;
+  color:var(--ink-line);
+}
+html[data-theme="dark"] .panel > h2,
+html[data-theme="dark"] h1{ color:#FFF; }
+.logo-band-word{
+  font-size:clamp(1.9rem, 1.2rem + 2.6vw, 3.2rem); line-height:1;
+  color:#FFF;
+  -webkit-text-stroke:2px var(--ink-line); paint-order:stroke fill;
+  text-shadow:4px 4px 0 var(--comic-red), 4px 4px 0 var(--ink-line);
+}
+.panel > h2, .panel h2.px-h{ font-size:clamp(1.5rem, 1.1rem + 1.3vw, 2.2rem); line-height:1.05; margin-bottom:14px; }
+body.game-page #sdHero .logo-band-word{
+  font-family:var(--font-comic); font-weight:400; letter-spacing:.03em;
+  font-size:clamp(2.6rem, 1.6rem + 4.5vw, 5.2rem);
+  -webkit-text-stroke:3px var(--ink-line);
+  text-shadow:5px 5px 0 var(--comic-red), 7px 7px 0 var(--ink-line);
+}
+
+/* ── 3 · PANELS: comic frames with ink outlines and hard shadows ── */
+.panel,
+body.game-page #stageMain > .panel{
+  background:var(--comic-paper);
+  border:var(--comic-line-w) solid var(--ink-line);
+  border-radius:18px;
+  box-shadow:var(--comic-shadow);
+  backdrop-filter:none; -webkit-backdrop-filter:none;
+}
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] body.game-page #stageMain > .panel{ border-color:#000; }
+.game-tile{
+  background:var(--comic-paper);
+  border:var(--comic-line-w) solid var(--ink-line); border-radius:16px;
+  box-shadow:var(--comic-shadow-sm);
+}
+.game-tile:hover{ transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--ink-line); border-color:var(--ink-line); }
+.game-tile .tile-title{ font-family:var(--font-comic); font-weight:400; font-size:1.6rem; letter-spacing:.03em; }
+
+/* ── 4 · BUTTONS: ink-outlined, hard shadow, press-down ── */
+button, .tile-cta span{
+  border:var(--comic-line-w) solid var(--ink-line);
+  box-shadow:var(--comic-shadow-sm);
+  font-weight:700;
+  transition:transform .08s ease, box-shadow .08s ease;
+}
+button:hover{ border-color:var(--ink-line); }
+button:active:not(:disabled){ transform:translate(3px,3px); box-shadow:0 0 0 var(--ink-line); }
+button.primary, .tile-cta span,
+body.game-page .arc-start{
+  background:var(--comic-blue); color:#FFF; border-color:var(--ink-line);
+  font-family:var(--font-comic); font-weight:400; letter-spacing:.05em;
+  font-size:1.25rem;
+}
+button.primary:hover, body.game-page .arc-start:hover{ background:#0F44AE; color:#FFF; border-color:var(--ink-line); }
+/* The hero Start / Play / Finish: gold burst buttons, like the cover title. */
+body.game-page .arc-start, #soloBtn, #mpStartBtn{
+  background:var(--comic-gold); color:var(--ink-line);
+  font-size:clamp(1.4rem, 1rem + 1.2vw, 2rem);
+  box-shadow:6px 6px 0 var(--ink-line);
+}
+body.game-page .arc-start:hover, #soloBtn:hover, #mpStartBtn:hover{ background:#FFD24F; color:var(--ink-line); }
+button.danger{ background:var(--comic-red); color:#FFF; border-color:var(--ink-line); }
+/* Shell pills and the menu disc keep their quiet weight: a 2px
+   ink line, no press shadow, so the corners stay calm. */
+.tb-pill-left, .tb-chip, .tb-signin, .tb-session{
+  border:2px solid var(--ink-line); box-shadow:var(--comic-shadow-sm);
+  background:var(--comic-paper); backdrop-filter:none; -webkit-backdrop-filter:none;
+}
+.tb-pill-left button, .tb-menu{ box-shadow:none; border-width:2px; }
+.sidebar{ border:var(--comic-line-w) solid var(--ink-line); box-shadow:var(--comic-shadow); background:var(--comic-paper); backdrop-filter:none; }
+
+/* ── 5 · FIELDS ── */
+select, input[type="text"], input[type="email"], input[type="password"], textarea{
+  border:2px solid var(--ink-line); border-radius:12px;
+}
+select:focus, input:focus, textarea:focus{ outline:3px solid var(--comic-gold); outline-offset:1px; }
+
+/* ── 6 · GAME SCREENS: comic numbers and badges ── */
+body.game-page .cd-num{
+  font-family:var(--font-comic); font-weight:400; color:var(--comic-gold);
+  -webkit-text-stroke:4px var(--ink-line); paint-order:stroke fill;
+  text-shadow:8px 8px 0 var(--comic-red);
+}
+body.game-page .score-big,
+body.game-page #stClock, body.game-page #targetElapsed,
+body.game-page .pg-bar-code{
+  font-family:var(--font-comic); font-weight:400; letter-spacing:.04em;
+}
+body.game-page .score-big{ color:var(--comic-blue); -webkit-text-stroke:2px var(--ink-line); paint-order:stroke fill; text-shadow:4px 4px 0 var(--comic-gold); }
+body.game-page .pg-bar{ border-top:var(--comic-line-w) solid var(--ink-line); background:var(--comic-paper); backdrop-filter:none; }
+body.game-page .pg-bar #mpLeaveBtn{ border:2px solid var(--ink-line); box-shadow:none; }
+body.game-page .st-chip{ border:2px solid var(--ink-line); box-shadow:var(--comic-shadow-sm); border-radius:12px; font-weight:700; }
+body.game-page #modePanel .mode-choice{
+  background:var(--comic-paper);
+  background-image:repeating-linear-gradient(115deg, rgba(255,194,26,.18) 0 10px, transparent 10px 22px);
+  font-family:var(--font-comic); font-weight:400; letter-spacing:.04em;
+  font-size:clamp(1.8rem, 1.2rem + 2vw, 2.8rem);
+  box-shadow:6px 6px 0 var(--ink-line);
+}
+body.game-page #modePanel .mode-choice:hover{ background-color:#FFF4CC; }
+/* Game pages: the backdrop's vignette stays (game-frame.css),
+   the panels are now solid comic frames over it. */
+
+@media (prefers-reduced-motion: reduce){
+  button, .tile-cta span, .game-tile{ transition:none; }
+  button:active:not(:disabled){ transform:none; }
+}
+
+/* ── 7 · THE CLEAN REGISTER: Home and Origin ──
+   The owner, 23 Dec 2026: "But cleaner on the home and origin".
+   The same language — ink lines, comic lettering, gold — at a
+   quieter volume: a plain paper ground with one soft gold glow
+   at the top (no speed lines, no halftone), thinner lines,
+   small shadows, and calm controls. Origin is a reading tool,
+   so nothing here comes near its verse text. */
+body.comic-clean{
+  --comic-line-w:2px;
+  --comic-shadow:3px 3px 0 var(--ink-line);
+  --comic-shadow-sm:2px 2px 0 var(--ink-line);
+  background-color:var(--paper);
+  background-image:radial-gradient(ellipse 70% 320px at 50% 0, rgba(255,194,26,.38) 0, rgba(255,194,26,0) 100%);
+  background-size:auto;
+}
+html[data-theme="dark"] body.comic-clean{
+  --comic-shadow:3px 3px 0 #000;
+  --comic-shadow-sm:2px 2px 0 #000;
+  background-color:var(--paper);
+  background-image:radial-gradient(ellipse 70% 320px at 50% 0, rgba(255,194,26,.16) 0, rgba(255,194,26,0) 100%);
+}
+body.comic-clean .logo-band-word{
+  font-size:clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem);
+  -webkit-text-stroke:1.5px var(--ink-line);
+  text-shadow:3px 3px 0 var(--comic-gold);
+}
+body.comic-clean .panel > h2{ font-size:clamp(1.3rem, 1.1rem + .8vw, 1.7rem); }
+body.comic-clean button:not(.primary){ box-shadow:none; border-width:2px; }
+body.comic-clean button.primary, body.comic-clean .tile-cta span{ font-size:1.1rem; }
