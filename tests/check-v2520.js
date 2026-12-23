@@ -113,9 +113,9 @@ function fakePage(opts){
     getElementById: id => els[id] || null, createElement: t => El(t), querySelector: () => ({ getAttribute: () => "review.js?v=2.51.0" }),
     addEventListener(){} };
   const window = { localStorage: { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)) },
-    addEventListener(){}, __TRANS_PARTS: { niv2011: [{ chapter: 3, verses: [[20, verse]] }, { chapter: 1, verses: [[3, "Blessed is the one who reads aloud the words of this prophecy"]] }] } };
+    addEventListener(){}, __TRANS_PARTS: opts.trans || { niv2011: [{ chapter: 3, verses: [[20, verse]] }, { chapter: 1, verses: [[3, "Blessed is the one who reads aloud the words of this prophecy"]] }] } };
   const cbs = [];
-  const RRG = { ready: true, user: opts.user || null, langPref: () => "en", onChange(cb){ cbs.push(cb); cb(RRG); } };
+  const RRG = { ready: true, user: opts.user || null, langPref: () => opts.lang || "en", onChange(cb){ cbs.push(cb); cb(RRG); } };
   window.RRG = RRG;
   const now = opts.now;
   const FakeDate = class extends Date { constructor(...a){ a.length ? super(...a) : super(now); } static now(){ return now; } };
@@ -166,6 +166,40 @@ function fakePage(opts){
   p.els.rvBack.click();
   check("closing returns to Home and the card updates", !p.docEl.classList.contains("rv-open") && /1 memorised · 1 need review/.test(p.panel.innerHTML));
   check("nothing more due today", !/to review today/.test(p.panel.innerHTML));
+
+  // ── 6. Korean (the owner, 23 Dec 2026: every English build gets its Korean counterpart) ──
+  const strSrc = rvSrc.match(/var RV_STR = (\{[\s\S]*?\n\});/);
+  const STR = strSrc ? vm.runInNewContext("(" + strSrc[1] + ")") : {};
+  const keysAll = Object.keys(STR);
+  check("review strings found", keysAll.length >= 20);
+  const ph = t => (String(t).match(/\{\w+\}/g) || []).sort().join();
+  keysAll.forEach(k => {
+    check("Korean text for " + k, typeof STR[k].ko === "string" && STR[k].ko.trim().length > 0);
+    check("same {placeholders} in both languages: " + k, ph(STR[k].en) === ph(STR[k].ko));
+    check("Korean text has no English words left: " + k, !/[A-Za-z]{2,}/.test(STR[k].ko.replace(/\{\w+\}/g, "")));
+  });
+  check("every visible review string goes through the table (no English in the markup)", !/>\s*[A-Za-z][a-z]+ [a-z]+/.test(rvSrc.slice(rvSrc.indexOf("// ── The Today card on Home"))));
+  check("Korean mode reviews the Korean verse text", /rvLang\(\) === "ko" \? "korean" : "niv2011"/.test(rvSrc));
+  const KO320 = "볼찌어다 내가 문밖에 서서 두드리노니 누구든지 내 음성을 듣고 문을 열면 내가 그에게로 들어가 그로 더불어 먹고 그는 나로 더불어 먹으리라";
+  const KO = (() => { const ctxK = { window: {} }; vm.createContext(ctxK); vm.runInContext(read("translations-korean.js"), ctxK); return ctxK.window.__TRANS_PARTS.korean; })();
+  check("the Korean Bible file has 3:20 as tested", KO[2].verses[19][1] === KO320);
+  p = fakePage({ now: day1, lang: "ko", trans: { korean: KO }, local: { rrgGuestReview: JSON.stringify(saved) } });
+  check("Korean card: due count in Korean", /오늘 복습할 구절 2개/.test(p.panel.innerHTML) && /복습 시작/.test(p.panel.innerHTML));
+  check("Korean card: no English sentence on it", !/[A-Za-z]{3,}/.test(p.panel.innerHTML.replace(/<[^>]+>/g, "")));
+  p.els.rvStart.click();
+  await p.flush();
+  check("Korean sheet: reference reads 계시록 1:3", /계시록 1:3/.test(p.els.rvSheet.innerHTML) && /2개 중 1번째/.test(p.els.rvSheet.innerHTML));
+  p.els.rvInput.value = KO[0].verses[2][1];
+  p.els.rvCheck.click();
+  check("Korean: the exact Korean verse passes", /통과했어요\. 3일 뒤에/.test(p.els.rvResult.innerHTML));
+  p.els.rvNext.click();
+  p.els.rvInput.value = "볼찌어다 내가 문밖에 서서 두드리노니";
+  p.els.rvCheck.click();
+  check("Korean: half the verse is a miss", /복습이 필요해요/.test(p.els.rvResult.innerHTML) && /w-missed/.test(p.els.rvResult.innerHTML));
+  check("Korean: the marks show the Korean words", /먹으리라/.test(p.els.rvResult.innerHTML));
+  p.els.rvNext.click();
+  check("Korean results line", /통과 1개 · 복습 필요 1개/.test(p.els.rvSheet.innerHTML) && /홈으로/.test(p.els.rvSheet.innerHTML));
+  check("Korean date on the results", /12월 \d+일 \(.\)/.test(p.els.rvSheet.innerHTML));
   console.log("check-v2520: " + pass + "/" + (pass + fail));
   process.exit(fail ? 1 : 0);
 })();

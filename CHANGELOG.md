@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.53.3] — 2026-12-23 AEDT — 🇰🇷 Spaced review in Korean, checked against the English
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "whenever we build something in english always make the korean counterpart"; revert point 2c9e3f8). **Files:** review.js (Korean strings), the 8 live pages (`?v=2.53.3`), tests/check-v2520.js (Korean section).
+- **Already there since v2.52.0:** every Today card and review line had Korean text, and Korean mode reviews the Korean verse text (translations-korean.js), graded by the same grader.
+- **Korean wording brought closer to the English:** the verse reference now reads 계시록 (the site's own word, not 요한계시록); "Type the verse from memory" is 기억나는 대로 구절을 입력하세요; "Passed" is 통과했어요; the next-review date reads 다음 복습은 {date}에 있어요 (fits the Korean date format 12월 26일 (금)); the legend says misspellings are 통과로 인정; the Fast & Victorious link uses the site's 빠른 승리 플레이.
+- **Prevention, tests/check-v2520.js — 154/154:** every review string must have Korean text with the same {placeholders} and no English words left in it; a Korean-mode walk on the real Korean Bible file checks the card, the reference, a Korean pass, a Korean miss with its marks, and the Korean results and date.
+
+---
+
 ## 🚀 [2.53.2] — 2026-12-23 AEDT — 🖼️ Stamp the Word's English backdrop
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "Stamp the Word English Game Background", "when english version"; revert point 987955e). **Files:** assets/backdrops/source/bg-stamp-en-original.webp (the owner's file, untouched), assets/backdrops/bg-stamp-en.webp (NEW, the copy the site loads), app.css, the 8 live pages (`?v=2.53.2`), tests/check-v2532.js (NEW).
