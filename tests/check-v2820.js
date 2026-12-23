@@ -33,6 +33,6 @@ check("hub and Origin write their entry as { t }", /connRef\.set\(\{ t: firebase
 const beat = st.slice(st.indexOf("The check-in:"), st.indexOf("}, BEAT_MS);"));
 check("the check-in skips Appear offline, unregistered and disconnected pages, and writes only its own entry", /!w\.registered/.test(beat) && /w\.chosen === "offline"/.test(beat) && /TPConn\.state\(\)\.connected/.test(beat) && /child\("conns\/" \+ w\.connId\)\.set\(\{ t: TS\(\) \}\)/.test(beat) && !/remove\(/.test(beat));
 check("the hub's online flag uses the same rule", /TPStatus\.connLive\(conns\[k\], RRG\.serverNow\(\)\)/.test(app));
-check("no code deletes stale entries yet (waits for the owner's yes)", !/connLive[\s\S]{0,200}\.remove\(/.test(st + app + o));
+check("only status.js's own tidy deletes stale entries (v2.83.0, step 2)", !/connLive[\s\S]{0,200}\.remove\(/.test(app + o));
 console.log("check-v2820: " + (fail ? fail + " failed, " : "all ") + pass + " passed");
 process.exit(fail ? 1 : 0);

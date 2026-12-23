@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.83.0] — 2026-12-24 AEDT — 🧹 Pages clear their own leftover connections
+
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner ("Yes" to both deletes, Dec 24). **Files:** status.js, the live pages (`?v=2.83.0`), tests/check-v2830.js (NEW), tests/check-v2820.js.
+
+- **Tidy on open:** when a signed-in page starts, it removes its own player's connection entries that every reader already ignores (a check-in silent 15 min, or an older-page entry over 24 h), plus their idle notes. Never its own entry, never a live one, never another player's node. Uses server time, so a wrong device clock can't delete a fresh entry.
+- **TesterB's 61-hour leftover** removed (by TesterB's own page opening).
+- No database rule changes.
+
+---
+
 ## 🚀 [2.82.0] — 2026-12-24 AEDT — 🧹 Leftover connections stop showing people online
 
 **Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner via the coordinator (step 1 of the stale-connection fix; step 2, deleting leftovers, waits for his yes). **Files:** status.js, app-common.js, origin.html, the live pages (`?v=2.82.0`), tests/check-v2820.js (NEW), tests/check-v2750.js (a fixture used a 1970 timestamp as "live").

@@ -206,8 +206,30 @@
           if (k !== connId && v[k] && typeof v[k].at === "number" && now - v[k].at > PARK_CAP_MS + 300000) b.child("parked/" + k).remove();
         });
       }).catch(function(){});
+      tidyConns(db, b, connId);
     } catch(e){}
     checkIdle();
+  }
+  /* v2.83.0 (step 2, the owner's yes Dec 24): when a page registers, it
+     clears its OWN player's leftover connections: the ones every
+     reader already ignores (connLive false). Own node only (we may
+     write it), never our own conn, never a live one. Uses server
+     time so a wrong device clock can't delete a fresh entry. */
+  function staleConnKeys(conns, now, ownId){
+    var v = conns || {};
+    return Object.keys(v).filter(function(k){ return k !== ownId && !connLive(v[k], now); });
+  }
+  function tidyConns(db, b, connId){
+    db.ref(".info/serverTimeOffset").once("value").then(function(o){
+      var off = Number(o.val()) || 0;
+      return b.child("conns").once("value").then(function(s){
+        var now = Date.now() + off;
+        staleConnKeys(s.val(), now, connId).forEach(function(k){
+          b.child("conns/" + k).remove().catch(function(){});
+          b.child("idle/" + k).remove().catch(function(){});
+        });
+      });
+    }).catch(function(){});
   }
   /* The page is going quiet (Appear offline, or sign-out): remove this
      page's idle and parked records, plus every one THIS BROWSER
@@ -277,7 +299,7 @@
 
   window.TPStatus = {
     STATUSES: STATUSES, IDLE_MS: IDLE_MS, PARK_CAP_MS: PARK_CAP_MS, STR: STR,
-    BEAT_MS: BEAT_MS, BEAT_STALE_MS: BEAT_STALE_MS, OLD_CONN_MS: OLD_CONN_MS, connLive: connLive,
+    BEAT_MS: BEAT_MS, BEAT_STALE_MS: BEAT_STALE_MS, OLD_CONN_MS: OLD_CONN_MS, connLive: connLive, staleConnKeys: staleConnKeys,
     t: t, valid: valid, effective: effective, read: read, dotClass: dotClass, seenLabel: seenLabel,
     pickerHTML: pickerHTML, syncPickers: syncPickers, cacheGet: cacheGet, cacheSet: cacheSet,
     onRegistered: onRegistered, onUnregistered: onUnregistered, beforeRelease: beforeRelease,
