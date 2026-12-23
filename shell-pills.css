@@ -136,3 +136,35 @@ html.lg-on[data-theme="dark"] .tb-pill-left::after, html.lg-on[data-theme="dark"
   html.lg-on:not([data-theme="dark"]) .tb-pill-left::after, html.lg-on:not([data-theme="dark"]) .tb-chip::after, html.lg-on:not([data-theme="dark"]) .tb-session::after,
   html.lg-on[data-theme="dark"] .tb-pill-left::after, html.lg-on[data-theme="dark"] .tb-chip::after, html.lg-on[data-theme="dark"] .tb-session::after{ animation:none; opacity:0; }
 }
+
+/* v2.49.1 · concentric curves
+   The owner, 23 Dec 2026: "the ratio by which the curves of these elements
+   are, not matching the outer pill". Rule: a shape nested in another
+   sits the same gap from every edge, so its radius = the outer radius
+   minus that gap, and every curve runs parallel to the outer one.
+   · Top-left pill: 3px gap all round (it was 12px on the left, 2px on
+     the right, 5px above and below the menu disc). The menu disc and
+     the logo pill are both 44px tall, the inner height of the pill,
+     so each end is a half-circle exactly 3px inside the outer one.
+   · Profile chip: the avatar (30px) sits 4px from the top, bottom and
+     left, so it is concentric with the chip's rounded end.
+   Works with a 1px edge (hub pages, Origin) and the 2px ink edge (game
+   pages) alike, because the pill's height follows its content. */
+html .tb-pill-left{ padding:3px; gap:3px; }
+html .tb-pill-left .tb-menu{ width:44px; height:44px; flex:none; }
+html .tb-pill-left .tb-mark{ min-height:44px; box-sizing:border-box; }
+html .tb-chip{ padding:4px 12px 4px 4px; min-height:0; }
+html .tb-chip .avatar-img{ width:30px; height:30px; flex:none; }
+
+/* Inside the game panels the gap is wide (20–40px), so a true
+   concentric radius would be square. The rule there: nothing inside
+   a panel is rounder than the panel. Buttons, choice cards, text
+   boxes and inset boxes take 12px inside the 18px panel; capsule
+   pills (999px) stay capsules. */
+html body.game-page #stageMain .panel button:not([class*="pill"]):not(#mpLeaveBtn),
+html body.game-page #stageMain .panel textarea,
+html body.game-page #stageMain .panel input[type="text"],
+html body.game-page #stageMain .panel .range-block,
+html body.game-page #stageMain .panel .setup-box,
+html body.game-page #modePanel .mode-choice,
+html body.game-page .arc-start{ border-radius:12px; }

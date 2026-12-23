@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.49.1] — 2026-12-23 AEDT — ⭕ Curves inside the pills follow the outer curve
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "the ratio by which the curves of these elements are, not matching the outer pill"; revert point d33df79). **Files:** shell-pills.css, the 8 live pages (`?v=2.49.1`), tests/check-v2470.js (geometry rules may span both modes), tests/check-v2491.js (NEW).
+- **Rule:** a shape inside another sits the same gap from every edge, so its radius is the outer radius minus that gap and the curves run parallel.
+- **Top-left pill:** the gap is now 3px on every side (it was 12px on the left, 2px on the right and 5px above and below the menu disc). The menu disc grows from 40px to 44px, the same height as the logo pill, so both ends are half-circles exactly 3px inside the outer one.
+- **Profile chip:** the avatar sits 4px from the top, bottom and left, concentric with the chip's rounded end.
+- **Game panels:** the gap there is 20 to 40px, so a strictly concentric radius would be square. Instead nothing inside a panel is rounder than the panel: buttons, choice cards, text boxes and inset boxes go to 12px inside the 18px panel (the mode cards were 24px, rounder than their panel). Capsule pills stay capsules.
+- tests/check-v2491.js — 9/9, computing the curves for a 1px edge (hub pages, Origin) and a 2px edge (game pages).
+
+---
+
 ## 🚀 [2.49.0] — 2026-12-23 AEDT — 💧 Liquid glass on the corner pills (trial, Chrome and Edge)
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "sure let's try"; revert point c90982b). **Files:** liquid-glass.js (NEW), shell-pills.css, the 8 live pages (`?v=2.49.0`, new script tag), tests/check-v2470.js (allows the lg-on scope and keyframes), tests/check-v2490.js (NEW).
