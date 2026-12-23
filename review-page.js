@@ -760,7 +760,11 @@ function boot(){
   var h1 = document.querySelector("[data-rs-title]");
   if (h1) h1.textContent = T("title");
   load();
-  RRG.onChange(function(){ if (h1) h1.textContent = T("title"); load(); });
+  // v2.70.1: RRG.onChange fires on every account-side update (presence,
+  // friends, invites…), not only sign-in changes. Reloading on each one
+  // redrew the page over and over, so buttons moved under the pointer.
+  // Load again only when the player changes (or nothing is loaded yet).
+  RRG.onChange(function(){ if (h1) h1.textContent = T("title"); if (!pg.store || R.owner() !== pg.owner) load(); });
   document.addEventListener("tp-lang-change", function(){ if (h1) h1.textContent = T("title"); if (pg.ed) drawEditor(); else renderPage(); });
   document.addEventListener("tp-review-closed", function(){ pg.owner = null; load(); });
   document.addEventListener("visibilitychange", function(){ if (!document.hidden && !pg.ed && !pg.ts) load(); });

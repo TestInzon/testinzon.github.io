@@ -207,6 +207,7 @@ check("guest goals stay on the device, apart from accounts", /G_GUEST_KEY = "rrg
 check("the page is named for the shell", /review\\\.html\$\/\.test\(p\)\) return "review"/.test(app));
 check("the achievement is listed for study goals", /id: "goal_kept",[^}]*program: "goal"/.test(app) && /\["showdown", "origin", "goal"\]/.test(app));
 check("the mock test never changes review records", !/rvSave|rvApply|review\/" \+/.test(block(pageSrc, "function openTest", "// ── Boot ──")));
+check("an account update reloads the page only when the player changes (v2.70.1: it redrew on every presence tick)", /RRG\.onChange\(function\(\)\{[^}]*if \(!pg\.store \|\| R\.owner\(\) !== pg\.owner\) load\(\); \}\);/.test(pageSrc));
 check("pacing uses the coded estimate, shown to the player", /G_MIN_PER_VERSE = 5/.test(goalsSrc) && /edMinNote/.test(pageSrc));
 
 // ── 11. English and Korean together; drawn icons, no emoji labels ──

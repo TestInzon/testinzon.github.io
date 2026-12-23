@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.70.1] — 2026-12-23 AEDT — 📈 Your reviews page stops redrawing itself
+
+**Status: 🚀 DEPLOYED to Test** (found walking v2.70.0 as TesterB; revert point 1f64b13). **Files:** review-page.js, the live pages (`?v=2.70.1`), tests/check-v2700.js.
+
+### 🔍 Root cause
+- The page reloaded on every account-side update (RRG.onChange also fires for presence, friends and invites), so it kept redrawing and its buttons moved under the pointer. The preview with a stand-in account never fired those updates.
+
+### 🔧 Changes
+- The page loads again only when the player changes, or when nothing has loaded yet.
+
+### ✅ Checks
+- tests/check-v2700.js — one more check; fails on v2.70.0.
+
+---
+
 ## 🚀 [2.70.0] — 2026-12-23 AEDT — 📈 Your reviews page and study goals
 
 **Status: 🚀 DEPLOYED to Test** (revert point ab647ad). **Files:** review.html (NEW), review-page.js (NEW), goals.js (NEW), review.js, review.css, home.html, fast-victorious.html (goal hand-over), app-common.js (page name, achievement), the live pages (`?v=2.70.0`), tests/check-v2700.js (NEW), tests/check-v2-scripts.js, tests/check-v2567.js, tests/check-v2580.js, tests/check-v2670.js.
