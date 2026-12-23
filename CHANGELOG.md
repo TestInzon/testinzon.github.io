@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.77.1] — 2026-12-24 AEDT — 📅 Tap a calendar day to see its verses
+
+**Status: 🚀 DEPLOYED to Test.** **Files:** review-page.js, review.css, the live pages (`?v=2.77.1`), tests/check-v2770.js.
+
+- **The day panel** (the owner's thumbs-up, 23 Dec 2026). Only days with something on them can be tapped (reviews, new plan verses, a mock test or the plan's date); the rest are plain cells with no hover. The panel under the calendar lists that day's verses with their translation, grouped as Reviews (n), New verses (n) and Mock test (the whole passage, translation and verse count). On today it has Start review, Learn them in Fast & Victorious and Take a mock test, as they apply. It opens on the first day from today that holds something; on a phone a tap brings the panel into view. English and Korean.
+
+---
+
 ## 🚀 [2.77.0] — 2026-12-24 AEDT — 📅 Study plan: a button beside Open Origin, any range up to the whole book; the calendar no longer shakes
 
 **Status: 🚀 DEPLOYED to Test.** **Files:** home.html, review-page.js, review.js, app-common.js, icons.js, app.css, grand.css, review.css, the live pages (`?v=2.77.0`), tests/check-v2770.js, tests/check-v2-consistency.js.

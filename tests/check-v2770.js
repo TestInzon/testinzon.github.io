@@ -117,6 +117,29 @@ grandPages.forEach(f => {
   (s.match(/innerHTML\s*=\s*'<div class="panel/g) || []).forEach(() => check(f + " rebuilds a panel inline, which replays the rise", false));
 });
 
+// ── 6b. The day panel (the owner's thumbs-up, 23 Dec): only days with something
+// on them can be tapped; the panel lists that day's verses with their
+// translation as reviews, new verses and the mock test, with Start buttons
+// when the day is today. ──
+check("a day counts as having something for reviews, new verses, a mock test or the plan's date",
+  /function dayHas\(c\)\{ return !!c && \(c\.rv\.length > 0 \|\| c\.add\.length > 0 \|\| c\.mock \|\| c\.end\); \}/.test(page));
+check("only those days are buttons; the rest are plain cells", /if \(!past && dayHas\(c\)\) h \+= '<button type="button" role="gridcell"/.test(page)
+  && /else h \+= '<span role="gridcell" class="' \+ cls \+ ' rs-quiet-day" aria-disabled="true"/.test(page));
+check("a plain cell gets no hover (hover is on buttons only)", /button\.rs-day:hover\{/.test(css) && !/\n\.rs-day:hover/.test(css));
+check("the panel opens on the first day that holds something, else none", /for \(var s = pg\.today; s <= cal\.last; s\+\+\) if \(dayHas\(cal\.cells\[s - cal\.start\]\)\)\{ pg\.sel = s; break; \}/.test(page)
+  && /if \(pg\.sel === null\) return '<div class="rs-dayinfo hidden" id="rsDayInfo"><\/div>';/.test(page));
+const dayFn = block(page, "function dayInfoHTML(cal){", "\nfunction wireDay");
+check("reviews list each verse with its own translation", /chips\(c0\.rv\.map\(function\(x\)\{ return chip\(x\.k, R\.verName\(x\.tr\)/.test(dayFn));
+check("new verses list with the plan's translation, learned ones marked", /chip\(k, R\.verName\(pg\.goal\.tr\), learned\[k\] \? "rs-chip-done" : "rs-chip-new"\)/.test(dayFn));
+check("the mock test names the passage, translation and verse count", /T\("dayMockP", \{ passage: R\.goalPassage\(pg\.goal\), ver: R\.verName\(pg\.goal\.tr\), t: G\.keys\(pg\.goal\)\.length \}\)/.test(dayFn));
+check("today gets Start review, Learn and Take a mock test as they apply", /if \(today\) btns\.push\('<button type="button" id="rsDayRv">'/.test(dayFn)
+  && /if \(today && c0\.add\.some/.test(dayFn) && /if \(today && !pg\.goal\.done && G\.plan\(pg\.goal, pg\.today, G\.learnedFrom\(pg\.store\)\)\.testOpen\)/.test(dayFn));
+check("other days get no Start button", (dayFn.match(/btns\.push/g) || []).length === 3 && (dayFn.match(/if \(today/g) || []).length === 3);
+check("the buttons are wired on every paint and after every tap", /\n  wireDay\(\);/.test(page) && /box\.outerHTML = dayInfoHTML\(pg\.cal\);\n      wireDay\(\);/.test(page));
+check("on a phone the panel is brought into view (gently, and not with reduced motion)", /scrollIntoView\(\{ block: "nearest", behavior: window\.matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches \? "auto" : "smooth" \}\)/.test(page));
+["dayToday", "dayRvN", "dayNewN", "dayMockP"].forEach(k => check("panel string " + k + " has English and Korean",
+  new RegExp(k + ":\\s*\\{ en: \"[^\"]+\", ko: \"[^\"]*[\\uAC00-\\uD7A3][^\"]*\"").test(page)));
+
 // ── 7. Version ──
 const ver = (home.match(/app-common\.js\?v=([\d.]+)/) || [])[1];
 check("Home is on 2.77.0 or later", ver && ver.split(".").map(Number).reduce((a, n) => a * 1000 + n, 0) >= 2077000);

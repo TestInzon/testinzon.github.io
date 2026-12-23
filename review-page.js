@@ -168,10 +168,11 @@ var S = {
   // Next
   nextH:      { en: "Next", ko: "다음 일정" },
   calLabel:   { en: "Review calendar", ko: "복습 달력" },
-  dayNothing: { en: "Nothing planned.", ko: "계획된 것이 없어요." },
+  dayToday:   { en: "Today, {date}", ko: "오늘, {date}" },
+  dayRvN:     { en: "Reviews ({n})", ko: "복습 ({n})" },
+  dayNewN:    { en: "New verses ({n})", ko: "새 구절 ({n})" },
+  dayMockP:   { en: "The whole passage: {passage} in {ver}, {t} verses.", ko: "본문 전체: {passage} ({ver} 번역본), {t}개 구절.", one: "The whole passage: {passage} in {ver}, {t} verse.", count: "t" },
   dayRv:      { en: "Reviews", ko: "복습" },
-  dayNew:     { en: "New plan verses", ko: "계획에서 새로 외울 구절" },
-  dayMock:    { en: "Mock test day for your plan.", ko: "계획의 모의시험 날이에요." },
   dayEnd:     { en: "Your plan's date.", ko: "계획한 날짜예요." },
   projNote:   { en: "Dashed: comes up if the review before it passes.", ko: "점선: 앞의 복습을 통과하면 나와요." },
   keyRv:      { en: "Reviews", ko: "복습" },
@@ -396,7 +397,13 @@ function nowPanel(){
 function nextPanel(){
   var plan = pg.goal ? G.plan(pg.goal, pg.today, G.learnedFrom(pg.store)) : null;
   var cal = pgCalendar(pg.store, pg.today, R.GAPS, trOf, plan, pg.goal);
-  if (pg.sel === null || pg.sel < pg.today || pg.sel > cal.last) pg.sel = pg.today;
+  // v2.77.0 (the owner, 23 Dec): only days with something on them can be tapped.
+  // The day box shows the tapped day, or else the first day from today
+  // that holds something (none: no box).
+  if (pg.sel === null || pg.sel < pg.today || pg.sel > cal.last || !dayHas(cal.cells[pg.sel - cal.start])){
+    pg.sel = null;
+    for (var s = pg.today; s <= cal.last; s++) if (dayHas(cal.cells[s - cal.start])){ pg.sel = s; break; }
+  }
   var loc = L() === "ko" ? "ko-KR" : "en-AU";
   var h = '<div class="panel rs-next"><h2>' + icon("cal") + esc(T("nextH")) + '</h2>' +
     '<div class="rs-cal" role="grid" aria-label="' + esc(T("calLabel")) + '"><div class="rs-cal-row rs-cal-head" role="row">' +
@@ -414,8 +421,9 @@ function nextPanel(){
       }
       var aria = dt.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" }) +
         (past ? "" : (c.rv.length ? ", " + T("dayRv") + " " + c.rv.length : "") + (c.add.length ? ", " + T("keyNew") + " " + c.add.length : "") + (c.mock ? ", " + T("keyMock") : ""));
-      h += '<button type="button" role="gridcell" class="' + cls + '" data-day="' + c.d + '"' + (past ? " disabled" : "") + ' aria-label="' + esc(aria) + '" aria-pressed="' + (c.d === pg.sel) + '">' +
-        '<span class="rs-dnum">' + (mon ? '<small>' + esc(mon) + '</small> ' : '') + num + '</span><span class="rs-marks">' + marks + '</span></button>';
+      var inner = '<span class="rs-dnum">' + (mon ? '<small>' + esc(mon) + '</small> ' : '') + num + '</span><span class="rs-marks">' + marks + '</span>';
+      if (!past && dayHas(c)) h += '<button type="button" role="gridcell" class="' + cls + '" data-day="' + c.d + '" aria-label="' + esc(aria) + '" aria-pressed="' + (c.d === pg.sel) + '">' + inner + '</button>';
+      else h += '<span role="gridcell" class="' + cls + ' rs-quiet-day" aria-disabled="true" aria-label="' + esc(aria) + '">' + inner + '</span>';
     }
     h += '</div>';
   }
@@ -427,20 +435,42 @@ function nextPanel(){
   return h + '</div>';
 }
 // The tapped day's box under the calendar: what that day holds.
+// A day with something on it: reviews, new plan verses, a mock test or the plan's date.
+function dayHas(c){ return !!c && (c.rv.length > 0 || c.add.length > 0 || c.mock || c.end); }
+// The tapped day's panel: that day's verses with their translation, grouped
+// as reviews, new verses and the mock test, with a Start button when the
+// day is today (the owner, 23 Dec 2026).
 function dayInfoHTML(cal){
-  var c0 = cal.cells[pg.sel - cal.start];
-  var h = '<div class="rs-dayinfo" id="rsDayInfo" aria-live="polite"><p class="rs-day-h">' + esc(R.fmtDay(pg.sel)) + '</p>';
-  var any = false;
-  if (c0.end){ h += '<p class="rs-status rs-status-good">' + icon("flag") + esc(T("dayEnd")) + '</p>'; any = true; }
-  if (c0.mock){ h += '<p class="rs-status">' + icon("scroll") + esc(T("dayMock")) + '</p>'; any = true; }
-  if (c0.add.length){ h += '<p class="rs-label">' + esc(T("dayNew")) + '</p>' + chips(c0.add.map(function(k){ return chip(k, R.verName(pg.goal.tr), "rs-chip-new"); })); any = true; }
+  if (pg.sel === null) return '<div class="rs-dayinfo hidden" id="rsDayInfo"></div>';
+  var c0 = cal.cells[pg.sel - cal.start], today = pg.sel === pg.today, btns = [];
+  var h = '<div class="rs-dayinfo" id="rsDayInfo" aria-live="polite"><p class="rs-day-h">' + icon("cal") + esc(today ? T("dayToday", { date: R.fmtDay(pg.sel) }) : R.fmtDay(pg.sel)) + '</p>';
+  if (c0.end) h += '<p class="rs-status rs-status-good">' + icon("flag") + esc(T("dayEnd")) + '</p>';
   if (c0.rv.length){
-    h += '<p class="rs-label">' + esc(T("dayRv")) + '</p>' + chips(c0.rv.map(function(x){ return chip(x.k, R.verName(x.tr), x.proj ? "rs-chip-proj" : ""); }));
+    h += '<p class="rs-label">' + esc(T("dayRvN", { n: c0.rv.length })) + '</p>' + chips(c0.rv.map(function(x){ return chip(x.k, R.verName(x.tr), x.proj ? "rs-chip-proj" : ""); }));
     if (c0.rv.some(function(x){ return x.proj; })) h += '<p class="note">' + esc(T("projNote")) + '</p>';
-    any = true;
+    if (today) btns.push('<button type="button" id="rsDayRv">' + esc(T("startRv")) + '</button>');
   }
-  if (!any) h += '<p class="note">' + esc(T("dayNothing")) + '</p>';
+  if (c0.add.length){
+    var learned = G.learnedFrom(pg.store);
+    h += '<p class="rs-label">' + esc(T("dayNewN", { n: c0.add.length })) + '</p>' + chips(c0.add.map(function(k){ return chip(k, R.verName(pg.goal.tr), learned[k] ? "rs-chip-done" : "rs-chip-new"); }));
+    if (today && c0.add.some(function(k){ return !learned[k]; })) btns.push('<button type="button" id="rsDayLearn">' + esc(T("learnFv")) + '</button>');
+  }
+  if (c0.mock && pg.goal){
+    h += '<p class="rs-label">' + esc(T("keyMock")) + '</p><p class="rs-day-mock">' + icon("scroll") + esc(T("dayMockP", { passage: R.goalPassage(pg.goal), ver: R.verName(pg.goal.tr), t: G.keys(pg.goal).length })) + '</p>';
+    if (today && !pg.goal.done && G.plan(pg.goal, pg.today, G.learnedFrom(pg.store)).testOpen) btns.push('<button type="button" id="rsDayTest">' + esc(T("takeTest")) + '</button>');
+  }
+  // The first Start button is the main one.
+  if (btns.length) h += '<div class="btn-row">' + btns.map(function(b, i){ return i ? b : b.replace('<button type="button"', '<button type="button" class="primary"'); }).join("") + '</div>';
   return h + '</div>';
+}
+function wireDay(){
+  var b;
+  if ((b = $("rsDayRv"))) b.onclick = function(){ R.openReview(pg.store, pg.owner); };
+  if ((b = $("rsDayLearn"))) b.onclick = function(){
+    var c0 = pg.cal.cells[pg.sel - pg.cal.start], Ls = G.learnedFrom(pg.store);
+    G.studyIn(pg.goal, c0.add.filter(function(k){ return !Ls[k]; }));
+  };
+  if ((b = $("rsDayTest"))) b.onclick = openTest;
 }
 
 // ── Page ──
@@ -484,6 +514,7 @@ function wire(){
   };
   if ((b = $("rsTest"))) b.onclick = openTest;
   if ((b = $("rsStart"))) b.onclick = function(){ R.openReview(pg.store, pg.owner); };
+  wireDay();
   var cal = document.querySelector(".rs-cal");
   if (cal) cal.onclick = function(e){
     var d = e.target && e.target.closest ? e.target.closest("[data-day]") : null;
@@ -496,7 +527,14 @@ function wire(){
     cal.querySelectorAll(".rs-day.rs-sel").forEach(function(x){ x.classList.remove("rs-sel"); x.setAttribute("aria-pressed", "false"); });
     d.classList.add("rs-sel"); d.setAttribute("aria-pressed", "true");
     var box = $("rsDayInfo");
-    if (box && pg.cal) box.outerHTML = dayInfoHTML(pg.cal);
+    if (box && pg.cal){
+      box.outerHTML = dayInfoHTML(pg.cal);
+      wireDay();
+      // On a phone the panel can sit below the screen: bring it up, gently.
+      box = $("rsDayInfo");
+      var r = box.getBoundingClientRect();
+      if (r.top > window.innerHeight - 120) try { box.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } catch(err){}
+    }
   };
 }
 function load(){
