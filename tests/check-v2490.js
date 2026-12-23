@@ -6,7 +6,8 @@ let pass = 0, fail = 0;
 function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n); } }
 const js = read("liquid-glass.js"), css = read("shell-pills.css").replace(/\/\*[\s\S]*?\*\//g, "");
 const pages = ["index.html","home.html","friends.html","profile.html","settings.html","origin.html","fast-victorious.html","stamp.html"];
-check("loaded on all 8 pages, right after shell-pills.css", pages.every(p => /shell-pills\.css\?v=[\d.]+"[^>]*>\s*<script src="liquid-glass\.js\?v=[\d.]+" defer><\/script>/.test(read(p))));
+// v2.50.0: sfx.js may sit between them (it loads first, unchanged order otherwise).
+check("loaded on all 8 pages, right after shell-pills.css", pages.every(p => /shell-pills\.css\?v=[\d.]+"[^>]*>\s*(<script src="sfx\.js\?v=[\d.]+"><\/script>\s*)?<script src="liquid-glass\.js\?v=[\d.]+" defer><\/script>/.test(read(p))));
 check("one-line revert switch exists", /var LIQUID_GLASS = true;\s*if \(!LIQUID_GLASS\) return;/.test(js));
 // Run the script in three fake browsers.
 function run(brands, supports){
