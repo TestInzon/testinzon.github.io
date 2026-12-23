@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.59.2">
-<link rel="stylesheet" href="game-frame.css?v=2.59.2">
+<link rel="stylesheet" href="app.css?v=2.60.0">
+<link rel="stylesheet" href="game-frame.css?v=2.60.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,14 +66,14 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.59.2">
-<link rel="stylesheet" href="nav-groups.css?v=2.59.2">
-<script src="nav-groups.js?v=2.59.2" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.60.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.60.0">
+<script src="nav-groups.js?v=2.60.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.59.2">
-<script src="sfx.js?v=2.59.2"></script>
-<script src="conn.js?v=2.59.2"></script>
-<script src="liquid-glass.js?v=2.59.2" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.60.0">
+<script src="sfx.js?v=2.60.0"></script>
+<script src="conn.js?v=2.60.0"></script>
+<script src="liquid-glass.js?v=2.60.0" defer></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -815,11 +815,11 @@ try {
   <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.59.2"></script>
-<script src="translations-niv1984.js?v=2.59.2"></script>
-<script src="translations-korean.js?v=2.59.2"></script>
-<script src="firebase-config.js?v=2.59.2"></script>
-<script src="app-common.js?v=2.59.2"></script>
+<script src="translations-niv2011.js?v=2.60.0"></script>
+<script src="translations-niv1984.js?v=2.60.0"></script>
+<script src="translations-korean.js?v=2.60.0"></script>
+<script src="firebase-config.js?v=2.60.0"></script>
+<script src="app-common.js?v=2.60.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -3282,6 +3282,7 @@ function mpSubmitResult(grade, text){
     wrong: grade.wrong,
     missed: grade.missed,
     total: grade.total,
+    bestRun: sdBestRun(grade.marks),   // v2.60.0: 🔥 Tongue of fire!
     // v2.8.0: the submission records the room's mode.
     // v2.36.0: always "typing" now (see mpRoomInputMode's
     // removal note above).
@@ -3330,6 +3331,22 @@ function isRealAttempt(correct, wrong, total){
   return ((correct || 0) + (wrong || 0)) >= total * REAL_ATTEMPT_FRACTION;
 }
 const SESSION_LADDER = [100, 60, 40, 30, 20];
+// v2.60.0 (the owner, 23 Dec 2026: "Give it a new way to be earned",
+// then "First yup"): 🔥 "Tongue of fire!" is earned by reciting
+// TONGUE_RUN words in a row with no mistake — the same unbroken
+// run the live 🔥 flame counts during a round. Each submission
+// carries bestRun, its longest run of correct words.
+const TONGUE_RUN = 25;
+// The longest run of correct words in a grade's marks. A misspelt,
+// wrong or missed word ends a run. 0 when there are no marks.
+function sdBestRun(marks){
+  let best = 0, run = 0;
+  (marks || []).forEach(function(m){
+    if (m && m.status === "correct"){ run++; if (run > best) best = run; }
+    else run = 0;
+  });
+  return best;
+}
 const SESSION_FINISH_POINTS = 10;
 const SESSION_BONUS_PERFECT = 20;
 const SESSION_BONUS_UNDER_TARGET = 10;
@@ -3398,11 +3415,9 @@ function sessionAwardRound(prevSession, entries, ctx){
   });
   // The round's fastest qualifying finisher earns the
   // "Eats in haste!" line (90% or better).
-  // v2.36.0 (Wave 2): its speaking-room twin "Tongue of
-  // fire!" (fastest ≥85 in a speaking room) loses its only
-  // award path with the Speaking mode — the title stays in
-  // TITLE_DEFS (the pool and its order are unchanged), it
-  // simply cannot be earned unless the owner re-homes it.
+  // v2.36.0 (Wave 2) took away "Tongue of fire!"'s old path
+  // (fastest ≥85 in a speaking room); v2.60.0 re-homes it as
+  // TONGUE_RUN correct words in a row (see sdBestRun).
   const fastFloor = 90;
   let fastest = null;
   placed.forEach(function(p){
@@ -3453,6 +3468,7 @@ function sessionAwardRound(prevSession, entries, ctx){
     if (entry.pct === 100) cands.push("perfect");
     if (entry.pct === topPct && entry.pct >= 95 && entry.pct < 100) cands.push("noAddSubtract");
     if (fastest && fastest.playerId === entry.playerId) cands.push("haste");
+    if ((entry.bestRun || 0) >= TONGUE_RUN) cands.push("tongue");
     if (leaderIds[entry.playerId]) cands.push("star");
     if (rec.lastPct != null && bestGain > 0 && (entry.pct - rec.lastPct) === bestGain) cands.push("growing");
     if ((rec.over80 || 0) >= 2) cands.push("fruit");
@@ -4255,6 +4271,7 @@ function botSubmit(botId){
     wrong: grade.wrong,
     missed: grade.missed,
     total: grade.total,
+    bestRun: sdBestRun(grade.marks),   // v2.60.0: bots can earn 🔥 too, like every title
     inputMode: "typing",
     durationMs: Math.round(sim.durationMs),
     submittedAt: firebase.database.ServerValue.TIMESTAMP
@@ -7677,6 +7694,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.59.2"></script>
+<script type="module" src="race3d.js?v=2.60.0"></script>
 </body>
 </html>

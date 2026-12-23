@@ -27,7 +27,7 @@ check("registry, title pool and Origin mirror read", DEFS.length > 15 && TITLES.
 // Titles that are listed but cannot be earned today, each with its reason.
 // Removing an entry here (or giving it an award path) is a decision for the owner.
 const PARKED = {
-  tongue: "speaking rooms were removed in v2.36.0; flagged to the owner on 23 Dec 2026"
+  // (empty) v2.60.0: "tongue" was parked here until the owner gave it a new path
 };
 
 // ── 1. Watchman is gone everywhere ──

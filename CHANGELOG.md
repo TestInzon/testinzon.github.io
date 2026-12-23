@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.60.0] — 2026-12-23 AEDT — 🔥 "Tongue of fire!" earned by 25 words in a row
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "Give it a new way to be earned", then "First yup" to the unbroken run of 25 words; revert point 4d20758). **Files:** fast-victorious.html, app-common.js, the 8 live pages (`?v=2.60.0`), tests/check-v2600.js (NEW, 19 checks), tests/check-v2580.js (Tongue of fire no longer parked).
+- **Before:** "Tongue of fire!" was for the fastest finisher in a speaking room, and speaking rooms went in v2.36.0, so nobody could earn it.
+- **Now:** recite 25 words in a row without a mistake in a Fast & Victorious game. A misspelt, wrong or missed word ends a run, the same way the live 🔥 flame counts during a round. The longest run anywhere in the passage counts.
+- **How-to:** "Recite 25 words in a row without a mistake in a Fast & Victorious game." / "빠른 승리 게임에서 실수 없이 25단어를 연속으로 맞히세요." The name stays Tongue of fire! / 불의 혀!.
+- Each game result (players and bots, like every title) now carries `bestRun`, its longest run. Rooms have no field rules, so there is no Firebase rules change. Results from older builds have no `bestRun` and simply aren't offered the title.
+- The title keeps its place in the priority order (after "Eats in haste!", before "Shining like a star!"), so a 100% game still shows "Perfect scroll!".
+- Check: tests/check-v2580.js now has no parked titles, so every listed achievement has a way to be earned.
+
+---
+
 ## 🚀 [2.59.2] — 2026-12-23 AEDT — 🏁 Flat race bar: names never run into each other
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "fix overlapping names"; revert point 03b9969). **Files:** fast-victorious.html (new sdRaceLabels), app.css (track margin 17px → 30px), the live pages (`?v=2.59.2`), tests/check-v2592.js (NEW).
