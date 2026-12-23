@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.57.0] — 2026-12-23 AEDT — 📖 Review each verse in the version it was learned in, with a one-tap switch
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "In the translation it was learned in (but have an indicator which version and an easy way to switch version in case they changed which version they remember)"; revert point e6339f8). **Files:** review.js, review.css, the 8 live pages (`?v=2.57.0`), tests/check-v2520.js.
+- **Before:** review always tested NIV 2011 (English site) or 개역한글 (Korean site), so a verse learned in NIV 1984 could be marked wrong when recited correctly.
+- **Now:** each review record keeps the version it is reviewed in (`tr`: niv2011, niv1984 or korean). A signed-in player's verse joins with the version of their newest 100% game that covered it (from their last 10 games, read only); when that isn't known (guests, older games), it starts on the site language's version.
+- **Indicator and switch:** the review screen shows "Version" with three buttons, NIV 2011 · NIV 1984 · 개역한글 (Korean), the current one filled in. One tap switches; the line under it says "From now on this verse is reviewed in …", and the new version is saved with that verse's result for its future reviews. Korean: 번역본 / 외울 때 쓴 번역본이에요… / 이제부터 이 구절은 …(으)로 복습해요. Locked once the verse is checked.
+- **Firebase:** still add-only under the player's own `stats/review`; `tr` is one more field on the same records. No rule change.
+- tests/check-v2520.js — 224/224: learned-in from history (newest 100% game, cross-chapter passages, object-form history, unknown versions ignored, never an undefined field), NIV 1984 vs 2011 at 2:4 graded in the right edition, the one-tap switch saved, Korean labels.
+
+---
+
 ## 🚀 [2.56.9] — 2026-12-23 AEDT — 🇰🇷 Fast & Victorious's Korean backdrop: karts too
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "Here it is for the korean with vehicles"; revert point 51a14ff). **Files:** assets/backdrops/source/bg-fv-ko-original.webp (the owner's file, untouched), assets/backdrops/bg-fv-ko.webp (NEW, 1280×720, 367 KB), assets/backdrops/bg-fv.webp (REMOVED: the running-animals art, nothing else used it), app.css, the 8 live pages (`?v=2.56.9`), tests/check-v2532.js (now 16 checks).

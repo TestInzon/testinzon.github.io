@@ -239,6 +239,75 @@ function fakePage(opts){
   p = fakePage({ now: day1, user: { uid: "uC" }, tree: {}, local: { rrgGuestReview: JSON.stringify(saved) } });
   await p.flush(); await p.flush();
   check("an account with nothing memorised doesn't see the guest's verses", /Score 100%/.test(p.panel.innerHTML));
+
+  // ── 8. Each verse is reviewed in the version it was learned in (the owner, 23 Dec 2026) ──
+  const TR = (() => { const c8 = { window: {} }; vm.createContext(c8); ["niv2011","niv1984","korean"].forEach(f => vm.runInContext(read("translations-" + f + ".js"), c8)); return c8.window.__TRANS_PARTS; })();
+  const V24_84 = TR.niv1984[1].verses[3][1], V24_11 = TR.niv2011[1].verses[3][1];
+  check("NIV 1984 and 2011 differ at 2:4 (the test needs that)", V24_84 !== V24_11 && /your first love/.test(V24_84));
+  // The engine: learned-in from recent games
+  const hist = [
+    { pct: 90, passage: { translation: "korean", chapter: 2, verses: "1-7" } },
+    { pct: 100, passage: { translation: "niv1984", chapter: 2, verses: "1-7" } },
+    { pct: 100, passage: { translation: "niv2011", chapter: 1, verses: "19-3", endChapter: 2 } }
+  ];
+  check("learned-in: newest 100% game that covers the verse", R(`rvLearnedIn(${JSON.stringify(hist)}, "2:4")`) === "niv1984");
+  check("learned-in: a game under 100% doesn't count", R(`rvLearnedIn(${JSON.stringify(hist.slice(0, 1))}, "2:4")`) === null);
+  check("learned-in: a passage across two chapters covers both ends", R(`rvLearnedIn(${JSON.stringify(hist)}, "1:20")`) === "niv2011" && R(`rvLearnedIn(${JSON.stringify(hist)}, "2:2")`) === "niv1984");
+  check("learned-in: history saved as an object works too", R(`rvLearnedIn({ a: ${JSON.stringify(hist[1])} }, "2:7")`) === "niv1984");
+  check("learned-in: unknown when no game covers it", R(`rvLearnedIn(${JSON.stringify(hist)}, "9:9")`) === null && R(`rvLearnedIn(null, "1:1")`) === null);
+  check("learned-in: an unknown version name is ignored", R(`rvLearnedIn([{ pct: 100, passage: { translation: "kjv", chapter: 1, verses: "1-3" } }], "1:2")`) === null);
+  R(`var s8 = rvEmpty(); rvEnrol(s8, ["2:4", "9:9"], T, function(k){ return rvLearnedIn(${JSON.stringify(hist)}, k); });`);
+  check("a joining verse keeps the version it was learned in", R(`s8.r["2:4"].tr`) === "niv1984");
+  check("an unknown version is left off (never undefined, which Firebase refuses)", R(`"tr" in s8.r["9:9"]`) === false);
+  check("a review keeps the version unless one is given", R(`rvApply(s8, "2:4", true, T + 1, 1).tr`) === "niv1984" && R(`rvApply(s8, "2:4", true, T + 4, 2, "niv2011").tr`) === "niv2011");
+  check("all three game versions are offered, and loadable", /var RV_VERSIONS = \["niv2011", "niv1984", "korean"\]/.test(rvSrc) && /niv1984: "translations-niv1984\.js"/.test(rvSrc));
+
+  // Signed in: TesterB learned 2:4 in NIV 1984.
+  const t8 = { users: { uB: { stats: { versesMemorised: { "2:4": true }, history: [hist[1]] } } } };
+  p = fakePage({ now: day0, user: { uid: "uB" }, tree: t8, trans: TR });
+  await p.flush(); await p.flush();
+  check("the join stores the learned-in version", p.writes.length === 1 && p.writes[0][2]["2:4"].tr === "niv1984");
+  const t8b = JSON.parse(JSON.stringify(p.tree));
+  p = fakePage({ now: day1, user: { uid: "uB" }, tree: JSON.parse(JSON.stringify(t8b)), trans: TR });
+  await p.flush(); await p.flush();
+  p.els.rvStart.click(); await p.flush();
+  check("the review shows its version: NIV 1984 picked", /id="rvVer_niv1984" data-tr="niv1984" aria-pressed="true">NIV 1984</.test(p.els.rvSheet.innerHTML) && (p.els.rvSheet.innerHTML.match(/aria-pressed="true"/g) || []).length === 1);
+  check("all three versions can be tapped", ["niv2011","niv1984","korean"].every(t => p.els["rvVer_" + t]));
+  check("the version label and hint show", /Version/.test(p.els.rvSheet.innerHTML) && /The version you learned it in/.test(p.els.rvSheet.innerHTML));
+  p.els.rvInput.value = V24_84;
+  p.els.rvCheck.click(); await p.flush();
+  check("the NIV 1984 wording passes in NIV 1984", /Passed/.test(p.els.rvResult.innerHTML));
+  check("the saved review keeps NIV 1984", p.tree.users.uB.stats.review["2:4"].tr === "niv1984");
+  // Same verse, wrong version remembered: switch with one tap.
+  p = fakePage({ now: day1, user: { uid: "uB" }, tree: JSON.parse(JSON.stringify(t8b)), trans: TR });
+  await p.flush(); await p.flush();
+  p.els.rvStart.click(); await p.flush();
+  p.els.rvVer_niv2011.click(); await p.flush();
+  check("one tap switches: NIV 2011 picked, NIV 1984 not", p.els.rvVer_niv2011.getAttribute("aria-pressed") === "true" && p.els.rvVer_niv1984.getAttribute("aria-pressed") === "false");
+  check("it says the switch is kept for next time", /From now on this verse is reviewed in NIV 2011/.test(p.els.rvVerHint.textContent));
+  p.els.rvInput.value = V24_11;
+  p.els.rvCheck.click(); await p.flush();
+  check("the NIV 2011 wording passes after switching", /Passed/.test(p.els.rvResult.innerHTML));
+  check("the switch is saved on the verse for future reviews", p.tree.users.uB.stats.review["2:4"].tr === "niv2011");
+  check("after checking, the version can't change under the result", p.els.rvVer_niv1984.disabled === true);
+  // Without switching, the other edition's wording is marked as it is.
+  p = fakePage({ now: day1, user: { uid: "uB" }, tree: JSON.parse(JSON.stringify(t8b)), trans: TR });
+  await p.flush(); await p.flush();
+  p.els.rvStart.click(); await p.flush();
+  p.els.rvInput.value = V24_11;
+  p.els.rvCheck.click(); await p.flush();
+  check("NIV 2011 wording against NIV 1984 isn't a pass (shows why switching matters)", /needs review/.test(p.els.rvResult.innerHTML));
+  // A verse with no known version: the site language's.
+  p = fakePage({ now: day1, local: { rrgGuestReview: JSON.stringify(saved) }, trans: TR });
+  await p.flush(); await p.flush();
+  p.els.rvStart.click(); await p.flush();
+  check("guest, English site: unknown version starts on NIV 2011", /id="rvVer_niv2011" data-tr="niv2011" aria-pressed="true"/.test(p.els.rvSheet.innerHTML));
+  p = fakePage({ now: day1, lang: "ko", local: { rrgGuestReview: JSON.stringify(saved) }, trans: TR });
+  await p.flush(); await p.flush();
+  p.els.rvStart.click(); await p.flush();
+  check("guest, Korean site: starts on 개역한글, labels in Korean", /id="rvVer_korean" data-tr="korean" aria-pressed="true">개역한글</.test(p.els.rvSheet.innerHTML) && /번역본/.test(p.els.rvSheet.innerHTML) && /외울 때 쓴 번역본이에요/.test(p.els.rvSheet.innerHTML) && />개역한글</.test(p.els.rvSheet.innerHTML));
+  p.els.rvVer_niv1984.click();
+  check("Korean switch note", /이제부터 이 구절은 NIV 1984\(으\)로 복습해요/.test(p.els.rvVerHint.textContent));
   // ── 6. Korean (the owner, 23 Dec 2026: every English build gets its Korean counterpart) ──
   const strSrc = rvSrc.match(/var RV_STR = (\{[\s\S]*?\n\});/);
   const STR = strSrc ? vm.runInNewContext("(" + strSrc[1] + ")") : {};

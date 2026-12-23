@@ -159,18 +159,41 @@ function rvSortKeys(keys){
 }
 function rvValidKey(k){ return /^\d{1,2}:\d{1,2}$/.test(String(k)); }
 function rvEmpty(){ return { v: 1, r: {} }; }
+// v2.57.0 (the owner, 23 Dec 2026): a verse is reviewed in the version it
+// was learned in, kept on its record as tr; the player can switch it.
+var RV_VERSIONS = ["niv2011", "niv1984", "korean"];
+function rvValidTr(t){ return RV_VERSIONS.indexOf(t) >= 0; }
+// The version a verse was learned in, from the account's recent games
+// (stats.history, newest first): the newest 100% game whose passage
+// covers the verse. null when none is known.
+function rvLearnedIn(history, key){
+  var list = Array.isArray(history) ? history : (history && typeof history === "object" ? Object.keys(history).sort().map(function(k){ return history[k]; }) : []);
+  var kp = rvKeyParts(key), at = kp[0] * 1000 + kp[1];
+  for (var i = 0; i < list.length; i++){
+    var h = list[i], ps = h && h.passage;
+    if (!ps || !(h.pct >= 100) || !rvValidTr(ps.translation)) continue;
+    var r = String(ps.verses || "").split("-"), from = parseInt(r[0], 10), to = parseInt(r[1] || r[0], 10);
+    var c1 = parseInt(ps.chapter, 10), c2 = parseInt(ps.endChapter || ps.chapter, 10);
+    if (!from || !to || !c1 || !c2) continue;
+    if (at >= c1 * 1000 + from && at <= c2 * 1000 + to) return ps.translation;
+  }
+  return null;
+}
 function rvNormalise(store){
   if (!store || typeof store !== "object" || !store.r || typeof store.r !== "object") return rvEmpty();
   return store;
 }
 // Every memorised verse without a record joins box 1, spread at 10 a
 // day from tomorrow in Bible order. Returns how many joined.
-function rvEnrol(store, memorisedKeys, today){
+function rvEnrol(store, memorisedKeys, today, trFor){
   var fresh = rvSortKeys((memorisedKeys || []).filter(function(k){
     return rvValidKey(k) && !store.r[k];
   }));
   fresh.forEach(function(k, i){
     store.r[k] = { b: 1, d: today + 1 + Math.floor(i / RV_SPREAD_PER_DAY), n: false, l: 0, t: 0 };
+    // Only a known version is stored (Firebase refuses undefined).
+    var tr = trFor ? trFor(k) : null;
+    if (rvValidTr(tr)) store.r[k].tr = tr;
   });
   return fresh.length;
 }
@@ -196,7 +219,7 @@ function rvNextDay(store, today){
 function rvPassed(grade){
   return !!grade && grade.total > 0 && grade.wrong === 0 && grade.missed === 0;
 }
-function rvApply(store, key, passed, today, nowMs){
+function rvApply(store, key, passed, today, nowMs, tr){
   var r = store.r[key] || { b: 1, d: today, n: false, l: 0, t: 0 };
   if (passed){
     r.b = Math.min((r.b || 1) + 1, RV_GAPS.length);
@@ -209,6 +232,7 @@ function rvApply(store, key, passed, today, nowMs){
     r.d = today + RV_GAPS[0];
   }
   r.t = nowMs || 0;
+  if (rvValidTr(tr)) r.tr = tr;
   store.r[key] = r;
   return r;
 }
@@ -275,6 +299,9 @@ var RV_STR = {
   backHome:    { en: "Back to Home", ko: "홈으로" },
   loadFail:    { en: "The verses couldn't load. Check your connection and try again.", ko: "구절을 불러오지 못했어요. 연결을 확인하고 다시 해 보세요." },
   saveFail:    { en: "This review couldn't be saved. Check your connection; the verse will come back so you can try again.", ko: "이번 복습을 저장하지 못했어요. 연결을 확인해 주세요. 구절이 다시 나와서 또 해 볼 수 있어요." },
+  verLabel:    { en: "Version", ko: "번역본" },
+  verHint:     { en: "The version you learned it in. Tap another if you remember it in a different one.", ko: "외울 때 쓴 번역본이에요. 다른 번역본으로 기억하면 눌러서 바꾸세요." },
+  verSaved:    { en: "From now on this verse is reviewed in {name}.", ko: "이제부터 이 구절은 {name}(으)로 복습해요." },
   loadCardFail:{ en: "Your reviews couldn't load just now.", ko: "지금은 복습을 불러오지 못했어요." },
   retry:       { en: "Try again", ko: "다시 시도" },
   loadingCard: { en: "Loading your reviews…", ko: "복습을 불러오는 중…" },
@@ -310,8 +337,13 @@ function rvFmtDay(day){
 function sfx(name){ try { if (window.TPSfx) window.TPSfx.play(name); } catch(e){} }
 
 // ── Verse text (loaded only when a review starts) ──
-var RV_FILES = { niv2011: "translations-niv2011.js", korean: "translations-korean.js" };
+var RV_FILES = { niv2011: "translations-niv2011.js", niv1984: "translations-niv1984.js", korean: "translations-korean.js" };
+// The default when a verse's version isn't known: the site language's.
 function rvTranslation(){ return rvLang() === "ko" ? "korean" : "niv2011"; }
+// Version names, as Fast & Victorious shows them (proper names, so the
+// same in both languages, apart from Korean's English hint).
+var RV_VER_NAMES = { niv2011: { en: "NIV 2011", ko: "NIV 2011" }, niv1984: { en: "NIV 1984", ko: "NIV 1984" }, korean: { en: "개역한글 (Korean)", ko: "개역한글" } };
+function rvVerName(t){ var n = RV_VER_NAMES[t] || {}; return n[rvLang()] || n.en || t; }
 function rvLoadText(ver){
   return new Promise(function(resolve, reject){
     var parts = window.__TRANS_PARTS = window.__TRANS_PARTS || {};
@@ -338,7 +370,15 @@ function rvVerseText(chapters, key){
 }
 
 // ── The Today card on Home ──
-var rv = { store: null, today: 0, queue: [], i: 0, passed: 0, failed: 0, text: null, checked: false, owner: null, gen: 0, saveFails: 0 };
+var rv = { store: null, today: 0, queue: [], i: 0, passed: 0, failed: 0, texts: {}, trSel: {}, checked: false, owner: null, gen: 0, saveFails: 0 };
+// The version this verse is reviewed in: the player's pick in this
+// sitting, else the version on its record, else the site language's.
+function rvTrOf(key){
+  if (rvValidTr(rv.trSel[key])) return rv.trSel[key];
+  var r = rv.store && rv.store.r[key];
+  if (r && rvValidTr(r.tr)) return r.tr;
+  return rvTranslation();
+}
 function rvOwner(){ return RRG.user ? "uid:" + RRG.user.uid : "guest"; }
 function rvActive(){
   if (!rvHasRRG() || !RRG.ready) return false;
@@ -358,7 +398,7 @@ function rvLoad(){
     return Promise.resolve({ store: g, owner: "guest" });
   }
   var uid = RRG.user.uid, base = rvStatsRef(uid);
-  return Promise.all([base.child("versesMemorised").once("value"), base.child("review").once("value")]).then(function(sn){
+  return Promise.all([base.child("versesMemorised").once("value"), base.child("review").once("value"), base.child("history").once("value")]).then(function(sn){
     if (!RRG.user || RRG.user.uid !== uid) throw new Error("switched");
     var mem = sn[0].val() || {}, raw = sn[1].val() || {};
     var store = rvEmpty();
@@ -368,7 +408,8 @@ function rvLoad(){
     });
     var had = {};
     Object.keys(store.r).forEach(function(k){ had[k] = true; });
-    var joined = rvEnrol(store, Object.keys(mem).filter(function(k){ return mem[k]; }), today);
+    var hist = sn[2].val();
+    var joined = rvEnrol(store, Object.keys(mem).filter(function(k){ return mem[k]; }), today, function(k){ return rvLearnedIn(hist, k); });
     if (!joined) return { store: store, owner: "uid:" + uid };
     var add = {};
     Object.keys(store.r).forEach(function(k){ if (!had[k]) add[k] = store.r[k]; });
@@ -458,19 +499,21 @@ function rvOpen(){
   rv.today = rvDay(Date.now());
   rv.queue = rvDueKeys(rv.store, rv.today);
   if (!rv.queue.length) return;
-  rv.i = 0; rv.passed = 0; rv.failed = 0; rv.checked = false;
+  rv.i = 0; rv.passed = 0; rv.failed = 0; rv.checked = false; rv.trSel = {};
   var el = rvSheet();
   el.innerHTML = '<div class="rv-card"><p class="rv-loading">…</p></div>';
   el.classList.remove("hidden");
   document.documentElement.classList.add("rv-open");
   sfx("open");
-  rvLoadText(rvTranslation()).then(function(chapters){
-    rv.text = chapters;
-    rvShowVerse();
-  }).catch(function(){
+  rvText(rvTrOf(rv.queue[0])).then(function(){ rvShowVerse(); }).catch(function(){
     el.innerHTML = '<div class="rv-card">' + rvTop() + '<p class="rv-lead">' + esc(rvT("loadFail")) + '</p></div>';
     rvWireClose();
   });
+}
+// One version's chapters, loaded once and kept for the sitting.
+function rvText(tr){
+  if (rv.texts[tr]) return Promise.resolve(rv.texts[tr]);
+  return rvLoadText(tr).then(function(ch){ rv.texts[tr] = ch; return ch; });
 }
 function rvTop(i, n){
   return '<div class="rv-top"><h2 id="rvSheetH">' + esc(rvT("sheetH")) + '</h2>' +
@@ -481,12 +524,43 @@ function rvWireClose(){
   var c = document.getElementById("rvClose");
   if (c) c.onclick = rvClose;
 }
+function rvVerHTML(key){
+  var cur = rvTrOf(key);
+  return '<div class="rv-ver"><span class="rv-label" id="rvVerL">' + esc(rvT("verLabel")) + '</span>' +
+    '<div class="rv-ver-seg" role="group" aria-labelledby="rvVerL">' +
+    RV_VERSIONS.map(function(t){
+      return '<button type="button" class="rv-ver-btn' + (t === cur ? ' on' : '') + '" id="rvVer_' + t + '" data-tr="' + t + '" aria-pressed="' + (t === cur) + '">' + esc(rvVerName(t)) + '</button>';
+    }).join("") + '</div>' +
+    '<p class="note rv-ver-hint" id="rvVerHint">' + esc(rvT("verHint")) + '</p></div>';
+}
+function rvWireVer(key){
+  RV_VERSIONS.forEach(function(t){
+    var b = document.getElementById("rvVer_" + t);
+    if (!b) return;
+    b.onclick = function(){
+      if (rv.checked) return;
+      rv.trSel[key] = t;
+      RV_VERSIONS.forEach(function(u){
+        var x = document.getElementById("rvVer_" + u);
+        if (!x) return;
+        x.setAttribute("aria-pressed", String(u === t));
+        x.classList.toggle("on", u === t);
+      });
+      var r = rv.store && rv.store.r[key];
+      var was = r && rvValidTr(r.tr) ? r.tr : rvTranslation();
+      var h = document.getElementById("rvVerHint");
+      if (h) h.textContent = t === was ? rvT("verHint") : rvT("verSaved", { name: rvVerName(t) });
+      rvText(t).catch(function(){});
+    };
+  });
+}
 function rvShowVerse(){
   var key = rv.queue[rv.i], p = rvKeyParts(key);
   rv.checked = false;
   var el = rvSheet();
   el.innerHTML = '<div class="rv-card">' + rvTop(rv.i + 1, rv.queue.length) +
     '<p class="rv-ref">' + esc(rvT("ref", { c: p[0], v: p[1] })) + '</p>' +
+    rvVerHTML(key) +
     '<label class="rv-label" for="rvInput">' + esc(rvT("prompt")) + '</label>' +
     '<textarea id="rvInput" rows="5" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>' +
     '<div id="rvResult" class="rv-result hidden" aria-live="polite"></div>' +
@@ -495,6 +569,8 @@ function rvShowVerse(){
       '<button type="button" id="rvDontKnow">' + esc(rvT("dontKnow")) + '</button>' +
     '</div></div>';
   rvWireClose();
+  rvWireVer(key);
+  rvText(rvTrOf(key)).catch(function(){});
   document.getElementById("rvCheck").onclick = function(){ rvCheck(false); };
   document.getElementById("rvDontKnow").onclick = function(){ rvCheck(true); };
   var t = document.getElementById("rvInput");
@@ -514,21 +590,21 @@ function rvMarksHTML(targetTokens, grade){
 // first in case another tab reviewed. Signed in: a transaction on that
 // one verse's record; if it fails, the card says so and the verse stays
 // as it was on the server, so it simply comes back.
-function rvSave(key, ok){
+function rvSave(key, ok, tr){
   var today = rvDay(Date.now()), now = Date.now();
   if (!RRG.user){
     rv.store = rvGuestLoad();
-    var rg = rvApply(rv.store, key, ok, today, now);
+    var rg = rvApply(rv.store, key, ok, today, now, tr);
     rvGuestSave(rv.store);
     return rg;
   }
   var uid = RRG.user.uid;
-  var rec = rvApply(rv.store, key, ok, today, now);
+  var rec = rvApply(rv.store, key, ok, today, now, tr);
   try {
     rvStatsRef(uid).child("review/" + key).transaction(function(cur){
       var one = rvEmpty();
       if (cur && typeof cur === "object") one.r[key] = cur;
-      return rvApply(one, key, ok, today, now);
+      return rvApply(one, key, ok, today, now, tr);
     }).then(function(res){
       if (!res || !res.committed) throw new Error("not committed");
     }).catch(function(){
@@ -542,17 +618,27 @@ function rvSave(key, ok){
 function rvCheck(gaveUp){
   if (rv.checked) return;
   rv.checked = true;
-  var key = rv.queue[rv.i];
-  var text = rvVerseText(rv.text, key);
+  var key = rv.queue[rv.i], tr = rvTrOf(key);
+  if (rv.texts[tr]) return rvGrade(key, tr, gaveUp);
+  rvText(tr).then(function(){ rvGrade(key, tr, gaveUp); }).catch(function(){
+    rv.checked = false;
+    var res = document.getElementById("rvResult");
+    if (res){ res.innerHTML = '<p class="note rv-save-fail" role="alert">' + esc(rvT("loadFail")) + '</p>'; res.classList.remove("hidden"); }
+  });
+}
+function rvGrade(key, tr, gaveUp){
+  var text = rvVerseText(rv.texts[tr], key);
   var input = document.getElementById("rvInput");
   var typed = gaveUp ? "" : (input ? input.value : "");
   var target = tokeniseWords(text);
+  // The same grader mode ("type") as Fast & Victorious, in every version.
   var grade = gradeRecitation(target, tokeniseWords(typed), "type");
   var ok = !gaveUp && rvPassed(grade);
-  var rec = rvSave(key, ok);
+  var rec = rvSave(key, ok, tr);
   if (ok) rv.passed++; else rv.failed++;
   sfx(ok ? "correct" : "wrong");
   if (input) input.readOnly = true;
+  RV_VERSIONS.forEach(function(u){ var x = document.getElementById("rvVer_" + u); if (x) x.disabled = true; });
   var res = document.getElementById("rvResult");
   res.innerHTML = '<p class="rv-verdict ' + (ok ? "rv-pass" : "rv-miss") + '">' +
       esc(ok ? rvT("passed", { n: RV_GAPS[rec.b - 1] }) : rvT("missedV")) + '</p>' +
@@ -563,7 +649,12 @@ function rvCheck(gaveUp){
   document.getElementById("rvActions").innerHTML =
     '<button type="button" class="primary" id="rvNext">' + esc(last ? rvT("finish") : rvT("next")) + '</button>';
   var nb = document.getElementById("rvNext");
-  nb.onclick = function(){ if (last) rvDone(); else { rv.i++; rvShowVerse(); } };
+  nb.onclick = function(){
+    if (last) return rvDone();
+    rv.i++;
+    var nt = rvTrOf(rv.queue[rv.i]);
+    if (rv.texts[nt]) rvShowVerse(); else rvText(nt).then(rvShowVerse, rvShowVerse);
+  };
   try { nb.focus(); } catch(e){}
 }
 function rvDone(){

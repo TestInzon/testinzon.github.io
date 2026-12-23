@@ -43,3 +43,12 @@ html.rv-open, html.rv-open body{ overflow:hidden; }
   .rv-card{ animation:rvIn .22s ease-out; }
   @keyframes rvIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
 }
+/* v2.57.0: the version a verse is reviewed in, one tap to switch. */
+.rv-ver{ margin:0 0 14px; }
+.rv-ver-seg{ display:flex; flex-wrap:wrap; gap:6px; margin-top:2px; }
+.rv-ver-btn{ min-height:40px; padding:6px 14px; border-radius:999px; font-size:.9rem; }
+.rv-ver-btn.on{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+.rv-ver-btn.on:hover{ background:var(--accent-hover); border-color:var(--accent-hover); color:var(--on-accent); }
+.rv-ver-btn:disabled{ opacity:.6; }
+.rv-ver-btn.on:disabled{ opacity:1; }
+.rv-ver-hint{ margin-top:6px; }
