@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.54.0] — 2026-12-23 AEDT — 🏎️ Live 3D race in Fast & Victorious
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "yes all", to putting the 3D race on Test; revert point 5eafa08). **Files:** race3d.js (NEW), fast-victorious.html (one hook in sdPaintRace + the script), the live pages (`?v=2.54.0`), tests/check-v2540.js (NEW).
+- **What changes:** the flat race bar becomes a live 3D track. Each player's character drives their own themed car; player names are painted on the track left of each car (your own with a gold outline); cars wait in pit garages and drive out; they speed up as words are typed, brake and roll back with a skid on a finished wrong word, smoke on start and skids, cheer at the finish.
+- **Sound:** engines that never cut out (your car's pitch follows your typing; a quieter hum for the field), tyre screech, launch and crowd cheer. All follow the Sound effects switch and volume in Settings; the music is left playing.
+- **Korean:** car names come from the game's own Korean names (핀, 워미, 루미…) and the pit sign reads 빠른 승리 (nav.showdown). Switches with the page language.
+- **Fallback:** where 3D can't load (old device, no WebGL, CDN blocked) the flat road paints exactly as before. three.js r160 from jsDelivr. No Firebase change.
+- **Not in the game yet (prototype only):** the theatrical countdown with driver name cards and the announcer; to be wired into the game's own round countdown next.
+
+---
+
 ## 🚀 [2.53.4] — 2026-12-23 AEDT — 🖼️ Fast & Victorious's English backdrop
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "fast and victorious background for english"; revert point b7dec67). **Files:** assets/backdrops/source/bg-fv-en-original.webp (the owner's file, untouched), assets/backdrops/bg-fv-en.webp (NEW, 1280×720, 368 KB), app.css, the 8 live pages (`?v=2.53.4`), tests/check-v2532.js (now 11 checks).
