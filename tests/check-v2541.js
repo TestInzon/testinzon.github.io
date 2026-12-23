@@ -84,7 +84,9 @@ for (const p of PAGES){
   while ((m = re.exec(src))){
     if (m[5] !== undefined){
       const t = m[5].replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").trim();
-      if (!/[A-Za-z]{3}/.test(t) || TEXT_OK.some(r => r.test(t))) continue;
+      // v2.61.1: a number with a short English unit ("60s", "5 pt")
+      // counts too; the three-letter rule alone let "60s" through.
+      if (!(/[A-Za-z]{3}/.test(t) || /\d\s?[A-Za-z]{1,3}\b/.test(t)) || TEXT_OK.some(r => r.test(t))) continue;
       if (stack.some(s => /data-i18n/.test(s.attrs))) continue;
       bad.push('text: "' + t.slice(0, 40) + '"');
       continue;

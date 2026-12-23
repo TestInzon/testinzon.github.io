@@ -14,6 +14,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.61.1] — 2026-12-23 AEDT — 🇰🇷 Korean screens: 계시록 references, 60초, chapter names, and live language switches
+
+**Status: 🚀 DEPLOYED to Test** (the owner's rule: Korean always matches English; revert point bb510b4). **Files:** app-common.js, fast-victorious.html, stamp.html, origin.html, profile.html, the 8 live pages (`?v=2.61.1`), tests/check-v2541.js, tests/check-v2566.js, tests/check-v2-consistency.js (Stamp's verse line now counts as fixed), tests/check-v2611.js (NEW).
+
+### 🔍 Root causes
+- **References built in script:** both games build a passage reference in English ("Revelation 1:1–3") because rooms, game history and Fast & Victorious's word-order seed store it. That same English text was drawn on Korean screens: setup, countdown, round bar, lobby, verse heading in Stamp, chat notice, Profile history.
+- **Short English in markup:** Stamp's "60s / 90s / 120s / 180s" buttons had no translation, and the Korean check only looked at text with three or more letters, so "60s" slipped through.
+- **Origin's chapter names** came straight from the Bible text's title ("Rev 1", "Revelation 1", "Competency Exam …") whatever the screen language.
+- **Live language switch:** the lobby kept or replaced its standing line ("You can start now, or wait for friends to join.") by comparing it with the current language's wording only, so after a switch the English line no longer matched and stayed. The friend-invite list skipped its redraw because its "nothing changed" signature ignored the language, so "· offline" stayed English. The chat note in both games had the same comparison.
+
+### 🔧 Changes
+- **계시록 1:1–3** wherever a game or Profile shows a reference on a Korean screen. Stored values stay English, so rooms with players in both languages and the word-order seed are unchanged; only what is drawn changes.
+- **60초 / 90초 / 120초 / 180초** on Stamp's round-length buttons (setup and lobby).
+- **Origin on a Korean screen:** chapter list 계 1, bottom bar 계시록 1, chapter heading 계시록 (with an English Bible), exam 역량 시험 2026 · NIV 2011. The Korean Bible keeps its own 요한계시록 titles. English screens unchanged. A language switch redraws them at once.
+- **Live switch:** standing lines and notes are matched in either language (new `RRG.isText`), and the invite list's signature includes the language, so everything redraws in the new language.
+- Nothing in Firebase changes.
+
+### ✅ Checks
+- tests/check-v2611.js — 43 checks: references in both languages; no reference built in English outside the stored label; every drawn label goes through `RRG.refText`; Origin's names in all four language/Bible pairings; the 초 buttons; no page compares on-screen text with the current language only; every list signature includes the language. It fails 23 of 29 on the old files.
+- tests/check-v2541.js — now also flags a number with a short English unit ("60s"); it fails on the old Stamp page.
+
+---
+
 ## 🚀 [2.61.0] — 2026-12-23 AEDT — 🔥 "Tongue of fire!": 15 in a row in Korean
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "Maybe for korean can be 15 words in a row?"; revert point 955d174). **Files:** fast-victorious.html, app-common.js, the 8 live pages (`?v=2.61.0`), tests/check-v2600.js (now 28 checks).

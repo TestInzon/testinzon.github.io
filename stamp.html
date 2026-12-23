@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.61.0">
-<link rel="stylesheet" href="game-frame.css?v=2.61.0">
+<link rel="stylesheet" href="app.css?v=2.61.1">
+<link rel="stylesheet" href="game-frame.css?v=2.61.1">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,14 +66,14 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.61.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.61.0">
-<script src="nav-groups.js?v=2.61.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.61.1">
+<link rel="stylesheet" href="nav-groups.css?v=2.61.1">
+<script src="nav-groups.js?v=2.61.1" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.61.0">
-<script src="sfx.js?v=2.61.0"></script>
-<script src="conn.js?v=2.61.0"></script>
-<script src="liquid-glass.js?v=2.61.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.61.1">
+<script src="sfx.js?v=2.61.1"></script>
+<script src="conn.js?v=2.61.1"></script>
+<script src="liquid-glass.js?v=2.61.1" defer></script>
 </head>
 <body class="game-page stamp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -375,10 +375,10 @@ try {
     <div class="row">
       <div class="field"><label data-i18n="st.lenLabel">⏱ Round length</label>
         <div class="modes u-mb0" id="stLenModes">
-          <button type="button" data-st-len="60">60s</button>
-          <button type="button" data-st-len="90" class="active">90s</button>
-          <button type="button" data-st-len="120">120s</button>
-          <button type="button" data-st-len="180">180s</button>
+          <button type="button" data-st-len="60" data-i18n="st.len60">60s</button>
+          <button type="button" data-st-len="90" class="active" data-i18n="st.len90">90s</button>
+          <button type="button" data-st-len="120" data-i18n="st.len120">120s</button>
+          <button type="button" data-st-len="180" data-i18n="st.len180">180s</button>
         </div></div>
       <div class="field"><label for="stRoundsRange"><span data-i18n="st.roundsLabel">🔁 Rounds</span>: <b id="stRoundsLabel">3</b></label>
         <input type="range" id="stRoundsRange" min="1" max="10" step="1" value="3"></div>
@@ -528,10 +528,10 @@ try {
       <div class="row">
         <div class="field"><label data-i18n="st.lenLabel">⏱ Round length</label>
           <div class="modes u-mb0" id="stLobbyLenModes">
-            <button type="button" data-st-len-lobby="60">60s</button>
-            <button type="button" data-st-len-lobby="90" class="active">90s</button>
-            <button type="button" data-st-len-lobby="120">120s</button>
-            <button type="button" data-st-len-lobby="180">180s</button>
+            <button type="button" data-st-len-lobby="60" data-i18n="st.len60">60s</button>
+            <button type="button" data-st-len-lobby="90" class="active" data-i18n="st.len90">90s</button>
+            <button type="button" data-st-len-lobby="120" data-i18n="st.len120">120s</button>
+            <button type="button" data-st-len-lobby="180" data-i18n="st.len180">180s</button>
           </div></div>
         <div class="field"><label for="stLobbyRoundsRange"><span data-i18n="st.roundsLabel">🔁 Rounds</span>: <b id="stLobbyRoundsLabel">3</b></label>
           <input type="range" id="stLobbyRoundsRange" min="1" max="10" step="1" value="3"></div>
@@ -748,11 +748,11 @@ try {
   <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.61.0"></script>
-<script src="translations-niv1984.js?v=2.61.0"></script>
-<script src="translations-korean.js?v=2.61.0"></script>
-<script src="firebase-config.js?v=2.61.0"></script>
-<script src="app-common.js?v=2.61.0"></script>
+<script src="translations-niv2011.js?v=2.61.1"></script>
+<script src="translations-niv1984.js?v=2.61.1"></script>
+<script src="translations-korean.js?v=2.61.1"></script>
+<script src="firebase-config.js?v=2.61.1"></script>
+<script src="app-common.js?v=2.61.1"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -1601,7 +1601,7 @@ function mpRenderRoom(room){
   $("roomCodeBig").textContent = mpState.roomCode;
   // v2.38.0: the pre-game bar carries the same code.
   $("pgBarCode").textContent = mpState.roomCode;
-  $("roomPassage").textContent = RRG.t("sd.roomPassage", { label: (room.passage && room.passage.label ? room.passage.label : ""), round: (room.round || 1), n: players.length, max: MP_MAX_PLAYERS });
+  $("roomPassage").textContent = RRG.t("sd.roomPassage", { label: RRG.refText(room.passage && room.passage.label ? room.passage.label : ""), round: (room.round || 1), n: players.length, max: MP_MAX_PLAYERS });
   $("mpLobbyTitle").textContent = room.status === "playing" ? RRG.t("sd.matchInProgress") :
     (room.status === "finished" || room.status === "scoreboard") ? RRG.t("sd.matchFinished") :
     room.status === "starting" ? RRG.t("sd.matchStarting") : RRG.t("sd.matchLobby");
@@ -2796,12 +2796,12 @@ function stRenderVerse(){
     if (pos === stPlay.wordIdx) return '<span class="st-blank st-active">····</span>';
     return '<span class="st-blank">····</span>';
   }).join(" ");
-  box.innerHTML = '<div class="st-verse-ref">Revelation ' + verse.c + ":" + verse.v + "</div>" + html;
+  box.innerHTML = '<div class="st-verse-ref">' + escapeHTML(RRG.refText("Revelation " + verse.c + ":" + verse.v)) + "</div>" + html;
   if (line){
     const roundNo = stPlay.solo ? (stSolo ? stSolo.round : 1) : ((mpState.room && mpState.room.matchRound) || 1);
     const roundTotal = stPlay.solo ? (stSolo ? stSolo.settings.roundsTotal : 1) : stRoomSettings(mpState.room).roundsTotal;
     line.textContent = RRG.t("st.roundOf", { x: roundNo, n: roundTotal }) +
-      " · Revelation " + verse.c + ":" + verse.v +
+      " · " + RRG.refText("Revelation " + verse.c + ":" + verse.v) +
       " (" + (stPlay.verseIdx + 1) + "/" + stPlay.verses.length + ")";
   }
 }
@@ -3863,7 +3863,7 @@ async function mpSetLobbyPassage(){
   try {
     await mpState.roomRef.update({ passage: data });
     const me = (room.players || {})[mpState.playerId] || {};
-    chatPushEvent(RRG.t("sd.passageChanged", { name: me.name || RRG.t("shell.player"), label: data.label }));
+    chatPushEvent(RRG.t("sd.passageChanged", { name: me.name || RRG.t("shell.player"), label: RRG.refText(data.label) }));
     sdCloseScopeEditor();
   } catch(e){ mpSetGameStatus(RRG.t("sd.passageChangeFailed")); }
 }
@@ -4525,7 +4525,9 @@ function renderLobbyInvites(){
     return a.name.localeCompare(b.name);
   });
   $("inviteNoFriends").classList.toggle("hidden", rows.length > 0);
-  const sig = rows.map(function(r){
+  // v2.61.1: the language is part of the signature, so a live
+  // switch redraws "· online / · offline" in the new language.
+  const sig = RRG.langPref() + "#" + rows.map(function(r){
     return r.fuid + "|" + r.name + "|" + (r.avatarId || "") + "|" + (r.online ? 1 : 0) + (r.hidden ? 1 : 0) + (r.here ? 1 : 0);
   }).join(";");
   if (sig !== inviteListSig){
@@ -4770,7 +4772,7 @@ function enterRoundChrome(){
   document.body.classList.add("in-round");
   const label = $("roundLabel");
   if (label){
-    try { label.textContent = RRG.t("st.roundLabel", { label: refLabel(getPassage()) }); } catch(e){}
+    try { label.textContent = RRG.t("st.roundLabel", { label: RRG.refText(refLabel(getPassage())) }); } catch(e){}
   }
 }
 function exitRoundChrome(){ document.body.classList.remove("in-round"); }
@@ -4898,7 +4900,7 @@ function chatOnRoomUpdate(room){
   const starting = !!(room && room.status === "starting");
   input.disabled = starting;
   btn.disabled = starting;
-  if (note && note.textContent === RRG.t("sd.chatPauses")) note.textContent = "";
+  if (note && RRG.isText(note.textContent, "sd.chatPauses")) note.textContent = "";
 }
 
 // ── Background music (game page only) ──
@@ -5359,7 +5361,7 @@ function renderStudy(){
   if (transPartMissing(p.ver)){
     $("passageMeta").textContent = RRG.t(transGaveUp(p.ver) ? "sd.transLoadFailed" : "sd.transLoading");
   } else {
-    $("passageMeta").textContent = RRG.t("sd.metaWords", { label: refLabel(p), n: p.tokens.length });
+    $("passageMeta").textContent = RRG.t("sd.metaWords", { label: RRG.refText(refLabel(p)), n: p.tokens.length });
   }
   syncTransGate();
   // v2.44.0: keep the tap picker in step with the selects.
@@ -5870,7 +5872,7 @@ function sdSyncRoundChrome(d){
     if (label){
       let txt = "";
       try {
-        txt = d.beat === "recite" ? RRG.t("st.roundLabel", { label: refLabel(getPassage()) }) : RRG.t("st.roundInProgress");
+        txt = d.beat === "recite" ? RRG.t("st.roundLabel", { label: RRG.refText(refLabel(getPassage())) }) : RRG.t("st.roundInProgress");
       } catch(e){}
       if (txt && label.textContent !== txt) label.textContent = txt;
     }
@@ -6206,8 +6208,8 @@ function sdCountdownTick(){
   const startAt = room && typeof room.startAt === "number" ? room.startAt :
     (stSolo && typeof stSolo.startAt === "number" ? stSolo.startAt : null);
   if (typeof startAt !== "number") return;
-  $("countRef").textContent = room && room.passage ? (room.passage.label || "") :
-    (stSolo && stSolo.passage ? (stSolo.passage.label || "") : "");
+  $("countRef").textContent = RRG.refText(room && room.passage ? (room.passage.label || "") :
+    (stSolo && stSolo.passage ? (stSolo.passage.label || "") : ""));
   // v2.35.0: a ROOM round's count is judged in server time
   // at 800ms a numeral (see mpStartAtNow); a solo count is
   // this device's own clock against itself, as it always was.
@@ -6401,7 +6403,7 @@ function sdOpenPeek(heading){
   const p = getPassage();
   const title = $("peekTitle");
   if (title) title.textContent = (p && p.tokens && p.tokens.length)
-    ? RRG.t("sd.metaWords", { label: refLabel(p), n: p.tokens.length })
+    ? RRG.t("sd.metaWords", { label: RRG.refText(refLabel(p)), n: p.tokens.length })
     : (heading || RRG.t("sd.peek"));
   $("peekText").innerHTML = passageHTML(p);
   $("peekOverlay").hidden = false;

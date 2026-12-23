@@ -2387,6 +2387,16 @@ RRG.beatMs = function(playerCount){
 // a host's click (the brief's flagged Kahoot conflict:
 // Kahoot paces by hand; this site never has).
 RRG.recapMs = 10500;
+// v2.61.1: a passage reference as the page language shows it.
+// Labels are made and STORED in English ("Revelation 1:1–3": rooms,
+// game history, Fast & Victorious's word-order seed), so the stored
+// value never changes; only what is drawn does. Korean: 계시록 1:1–3
+// (the site's Korean name for the book, as in the spaced review).
+RRG.refText = function(label){
+  if (label === null || label === undefined) return "";
+  const s = String(label);
+  return langPref() === "ko" ? s.replace(/^Revelation(?= )/, "계시록") : s;
+};
 RRG.gameEmoji = function(game){
   return game === "impostor" ? "🎭" : game === "stamp" ? "🖊" : "🎮";
 };
@@ -3697,6 +3707,11 @@ const RRG_STRINGS = {
   "st.mpH":            { en: "👥 Multiplayer · 1–10 players", ko: "👥 멀티플레이어 · 1–10명" },
   "st.mpNote":         { en: "The host creates a match from the verses and settings above. Friends can join from another computer, network or country with the six-character code. Solo play always remains available.", ko: "방장은 위의 구절과 설정으로 경기를 만들어요. 친구들은 여섯 자리 코드로 다른 컴퓨터, 네트워크, 나라에서도 들어올 수 있어요. 혼자 플레이는 언제나 가능해요." },
   "st.soloNote":       { en: "No room, no code, no waiting — a solo match with the verses and settings above.", ko: "방도, 코드도, 기다림도 없이 — 위의 구절과 설정으로 혼자 경기를 해요." },
+  /* v2.61.1: round-length buttons (were "60s" in Korean too). */
+  "st.len60":        { en: "60s", ko: "60초" },
+  "st.len90":        { en: "90s", ko: "90초" },
+  "st.len120":       { en: "120s", ko: "120초" },
+  "st.len180":       { en: "180s", ko: "180초" },
   "st.settingsH":      { en: "⚙️ Stamp settings", ko: "⚙️ 말씀 도장 설정" },
   "st.hidePre":        { en: "🙈 Hide: ", ko: "🙈 숨기기: " },
   "st.hidePost":       { en: " of the words", ko: "의 단어" },
@@ -4029,6 +4044,16 @@ function rrgVersePicker(opts){
 RRG.versePicker = rrgVersePicker;
 RRG.strings = RRG_STRINGS;
 RRG.langPref = langPref;
+// v2.61.1: is this text one of the string's wordings, in EITHER
+// language? Code that keeps or clears a line by comparing it with
+// RRG.t(key) only knew the current language, so after a live
+// switch the old-language line no longer matched and stayed on
+// screen in English (the lobby's "You can start now…" line).
+RRG.isText = function(text, key){
+  const e = RRG_STRINGS[key];
+  if (!e) return false;
+  return text === e.en || text === e.ko || text === rrgT(key);
+};
 function rrgLocale(){ return langPref() === "ko" ? "ko-KR" : "en-AU"; }
 RRG.locale = rrgLocale;
 RRG.fmtNum = function(n){

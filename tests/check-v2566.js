@@ -15,7 +15,7 @@ for (const p of ["fast-victorious.html", "stamp.html"]){
   const fn = src.slice(src.indexOf("function sdSyncRoundChrome("), src.indexOf("function sdApplyStage("));
   const body = { cls: new Set() }; const label = { textContent: "" };
   const ctx = { document: { body: { classList: { add: c => body.cls.add(c), remove: c => body.cls.delete(c) } } },
-    $: id => id === "roundLabel" ? label : null, RRG: { t: (k, o) => k + (o ? ":" + o.label : "") }, refLabel: () => "Rev 1:1-3", getPassage: () => ({}) };
+    $: id => id === "roundLabel" ? label : null, RRG: { t: (k, o) => k + (o ? ":" + o.label : ""), refText: x => x }, refLabel: () => "Rev 1:1-3", getPassage: () => ({}) };
   ctx.window = ctx; vm.createContext(ctx); vm.runInContext(fn, ctx);
   ctx.sdSyncRoundChrome({ stage: "round", beat: "recite" });
   check(p + ": reciting shows the bar with the passage", body.cls.has("in-round") && /Rev 1:1-3/.test(label.textContent));

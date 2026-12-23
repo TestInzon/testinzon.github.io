@@ -194,9 +194,9 @@ check("feature-off text scanned", Object.keys(dict).length > 900);
 // ── 10. Passage names go through the dictionary (Korean mode reads 계시록) ──
 // refLabel builds "Revelation 1:1–3" in code, so Korean players see English
 // references in the games and in their history, while review says 계시록.
-const KNOWN_REV = { "fast-victorious.html": 2, "stamp.html": 3 }; // refLabel ×2 each, Stamp's verse line; reported 23 Dec
+const KNOWN_REV = { "fast-victorious.html": 2, "stamp.html": 2 }; // refLabel ×2 each (stored in English, drawn via RRG.refText since v2.61.1); Stamp's verse line fixed in v2.61.1
 PAGES.forEach(f => {
-  const n = (SRC[f].replace(/<!--[\s\S]*?-->/g, "").split("\n").filter(l => /"Revelation "\s*\+|" · Revelation "/.test(l) && !/^\s*\/\//.test(l)).length);
+  const n = (SRC[f].replace(/<!--[\s\S]*?-->/g, "").split("\n").filter(l => /"Revelation "\s*\+|" · Revelation "/.test(l) && !/^\s*\/\//.test(l) && !/RRG\.refText\("Revelation "/.test(l)).length);
   const allowed = KNOWN_REV[f] || 0;
   check(f + ": " + n + " passage names built in English outside the dictionary (allowed " + allowed + ")", n <= allowed);
   if (allowed && n < allowed) knownGone("English passage names", f + " (now " + n + ")");
