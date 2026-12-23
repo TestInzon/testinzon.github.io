@@ -22,7 +22,18 @@ const origFv = path.join(root, "assets/backdrops/source/bg-fv-en-original.webp")
 check("F&V: the owner's original kept byte for byte", fs.existsSync(origFv) && crypto.createHash("sha256").update(fs.readFileSync(origFv)).digest("hex") === "e4f4a9549e5a9ef8c50e5822d2ca3f126913edc7628bb1592c76cffe4044f222");
 const sf = fs.existsSync(optFv) && webpSize(optFv);
 check("F&V: optimised copy 1280x720 under 400 KB", sf && sf[0] === 1280 && sf[1] === 720 && fs.statSync(optFv).size < 400 * 1024);
-check("F&V: Korean keeps the original art, every other language the English", /body\.fv-page \.game-bg\{ background-image:url\("assets\/backdrops\/bg-fv\.webp"\); \}/.test(css) && /html:not\(\[lang\^="ko"\]\) body\.fv-page \.game-bg\{ background-image:url\("assets\/backdrops\/bg-fv-en\.webp"\); \}/.test(css));
+check("F&V: Korean gets the kart art (bg-fv-ko), every other language the English", /body\.fv-page \.game-bg\{ background-image:url\("assets\/backdrops\/bg-fv-ko\.webp"\); \}/.test(css) && /html:not\(\[lang\^="ko"\]\) body\.fv-page \.game-bg\{ background-image:url\("assets\/backdrops\/bg-fv-en\.webp"\); \}/.test(css));
 check("F&V sets <html lang> before first paint", /if \(v === "ko"\) document\.documentElement\.setAttribute\("lang", "ko"\);/.test(fs.readFileSync(path.join(root, "fast-victorious.html"), "utf8")));
+// v2.56.9 (the owner: "Here it is for the korean with vehicles"): Korean F&V art.
+const origKo = path.join(root, "assets/backdrops/source/bg-fv-ko-original.webp"), optKo = path.join(root, "assets/backdrops/bg-fv-ko.webp");
+check("F&V Korean: the owner's original kept byte for byte", fs.existsSync(origKo) && crypto.createHash("sha256").update(fs.readFileSync(origKo)).digest("hex") === "1527c2771a19fff8015d2253481d0b0aacdb1db00fbd6fd56c3c93396c54c6ae");
+const sk = fs.existsSync(optKo) && webpSize(optKo);
+check("F&V Korean: optimised copy 1280x720 under 400 KB", sk && sk[0] === 1280 && sk[1] === 720 && fs.statSync(optKo).size < 400 * 1024);
+check("F&V: the retired running-animals art is gone and nothing asks for it", !fs.existsSync(path.join(root, "assets/backdrops/bg-fv.webp")) && !/bg-fv\.webp/.test(css));
+// Guard: every backdrop app.css asks for exists, and every backdrop on disk is used (no broken or orphaned art).
+const asked = [...css.matchAll(/assets\/backdrops\/([\w.-]+\.webp)/g)].map(m => m[1]);
+const onDisk = fs.readdirSync(path.join(root, "assets/backdrops")).filter(f => f.endsWith(".webp"));
+check("every backdrop app.css asks for is on disk (" + asked.filter(f => !onDisk.includes(f)).join(", ") + ")", asked.every(f => onDisk.includes(f)));
+check("every backdrop on disk is used (" + onDisk.filter(f => !asked.includes(f)).join(", ") + ")", onDisk.every(f => asked.includes(f)));
 console.log("check-v2532: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

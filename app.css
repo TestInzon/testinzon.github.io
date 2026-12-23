@@ -2251,7 +2251,10 @@ body.game-page .leave-wrap .confirm-box[hidden]{ display:none; }
    pages — the backdrop replaces it. */
 body.game-page .game-bg{ position:fixed; inset:0; z-index:-2; pointer-events:none;
   background-size:cover; background-position:center 30%; animation:gameBgIn 1.2s ease both; }
-body.fv-page .game-bg{ background-image:url("assets/backdrops/bg-fv.webp"); }
+/* v2.56.9 (the owner: "Here it is for the korean with vehicles"): Korean now
+   shows the karts too (bg-fv-ko.webp, 두두두두 / 콰콰콰), matching the
+   English art; the old running-animals file is retired. */
+body.fv-page .game-bg{ background-image:url("assets/backdrops/bg-fv-ko.webp"); }
 body.stamp-page .game-bg{ background-image:url("assets/backdrops/bg-stamp.webp"); }
 /* v2.53.2 (the owner, 23 Dec 2026: "Stamp the Word English Game Background",
    "when english version"): the same scene with English sound words
