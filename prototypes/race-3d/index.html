@@ -50,15 +50,16 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
 </head>
 <body>
 <header><div class="in">
-<h1>Fast &amp; Victorious: live 3D race <small>Prototype for the race progress bar. All ten racers, each in their own car.</small></h1>
+<h1><span id="hT">Fast &amp; Victorious: live 3D race</span> <small id="hS">Prototype for the race progress bar. All ten racers, each in their own car.</small></h1>
 <div class="tabs" role="group" aria-label="View">
 <button id="tSolo" aria-pressed="true">Finn close-up</button>
 <button id="tRace" aria-pressed="false">10-car race</button>
+<button id="tLang" aria-label="Language">한국어</button>
 </div></div></header>
 <main>
 <div id="wrap"><div id="stage"><div id="tags"></div><div id="hud">Loading 3D…</div><div id="msg"></div><div id="intro" aria-live="polite"></div></div></div>
 
-<div class="bar picker" id="picker" role="group" aria-label="Pick a racer"></div>
+<div class="bar picker" id="picker" role="group" aria-label="Pick a racer" data-aria="pick"></div>
 <div class="bar" id="soloBar">
 <button class="go" id="bWord">Type a word</button>
 <button id="bHold">Hold: type fast</button>
@@ -420,6 +421,38 @@ const CHARS = [
     extra(L) { P(L, S(1, 24, 12), '#1F2226', [-1.45, 1.62, 0], [0, 0, 0.42], [1.0, 0.055, 0.2]); P(L, S(1, 24, 12), '#2a2f36', [-1.55, 1.6, 0.12], [0, 0.18, 0.4], [0.9, 0.05, 0.14]); P(L, S(1, 24, 12), '#2a2f36', [-1.55, 1.6, -0.12], [0, -0.18, 0.4], [0.9, 0.05, 0.14]); }, // long black tail
     car: 'swooper', th: { main: '#1F2226', dark: '#3a3f4b', trim: '#F7F7F0', seat: '#F7F7F0' } }
 ];
+/* English and Korean. Korean names, species and the game title come from the game's own Korean text (app-common.js), so both match. */
+const LANG = /[?&]lang=ko/.test(location.search) ? 'ko' : 'en';
+document.documentElement.lang = LANG;
+const T = {
+  en: { hT: 'Fast & Victorious: live 3D race', hS: 'Prototype for the race progress bar. All ten racers, each in their own car.', tSolo: '{n} close-up', tRace: '10-car race', tLang: '한국어',
+    pick: 'Pick a racer', bWord: 'Type a word', bHold: 'Hold: type fast', bWrong: 'Wrong word', bFinish: 'Jump to finish', bReset: 'Back to the garage',
+    bStart: 'Start race', bStop: 'Stop', soundOn: 'Sound on', soundOff: 'Sound off', bPhone: 'Phone size',
+    noteSolo: 'Pick a racer above. Space types a word, Backspace is a finished wrong word. Drag to look around the car, pinch or scroll to zoom. Typing speeds the car up gradually, a wrong word brakes it and rolls it back with a skid.',
+    noteRace: 'A simulated race with all ten racers. The numbers in the corner show frames per second: 55 to 60 is smooth.',
+    ready: 'Get ready…', racing: 'Racing…', stopped: 'Stopped. Everyone is heading back to the pit.', finished: 'Race finished. Start again to replay.',
+    go: 'GO!', sign: 'FAST & VICTORIOUS',
+    sayReady: 'Racers, are you ready?', sayCount: ['Three', 'Two', 'One'], sayGo: 'Go!' },
+  ko: { hT: '빠른 승리: 실시간 3D 경주', hS: '경주 진행 막대를 위한 시제품이에요. 열 명의 선수가 각자 자기 차를 타요.', tSolo: '{n} 가까이 보기', tRace: '10대 경주', tLang: 'English',
+    pick: '선수 고르기', bWord: '단어 입력', bHold: '누르고 있기: 빠르게 입력', bWrong: '틀린 단어', bFinish: '결승선으로', bReset: '차고로 돌아가기',
+    bStart: '경주 시작', bStop: '⏹ 정지', soundOn: '소리 켬', soundOff: '소리 끔', bPhone: '휴대폰 크기',
+    noteSolo: '위에서 선수를 고르세요. 스페이스는 단어 하나 입력, 백스페이스는 다 쓴 틀린 단어예요. 끌어서 차를 둘러보고, 손가락을 모으거나 스크롤해서 확대하세요. 입력하면 차가 점점 빨라지고, 틀린 단어를 쓰면 차가 미끄러지며 뒤로 밀려요.',
+    noteRace: '열 명의 선수가 모두 달리는 모의 경주예요. 구석의 숫자는 초당 프레임 수예요. 55에서 60이면 부드러워요.',
+    ready: '준비하세요…', racing: '경주 중…', stopped: '정지했어요. 모두 차고로 돌아가고 있어요.', finished: '경주가 끝났어요. 다시 보려면 시작을 누르세요.',
+    go: '시작!', sign: '빠른 승리',
+    sayReady: '선수 여러분, 준비됐나요?', sayCount: ['셋', '둘', '하나'], sayGo: '시작!' }
+}[LANG];
+const KO = {
+  finn: ['핀', '돌고래 · 시드니'], wommy: ['워미', '웜뱃 · 태즈메이니아'], lumi: ['루미', '바다거북 · 사모아'], koki: ['코키', '유황앵무 · 울런공'],
+  koda: ['코다', '코알라'], paddy: ['패디', '오리너구리'], kiki: ['키키', '쿠카부라'], roo: ['루', '캥거루'], wally: ['월리', '왈라비'], maggie: ['매기', '까치']
+};
+if (LANG === 'ko') for (const c of CHARS) c.name = KO[c.key][0];
+for (const id of ['hT', 'hS', 'tRace', 'tLang', 'bWord', 'bHold', 'bWrong', 'bFinish', 'bReset', 'bStart', 'bStop', 'bPhone', 'noteSolo', 'noteRace']) { const e = document.getElementById(id); if (e) e.textContent = T[id]; }
+document.getElementById('picker').setAttribute('aria-label', T.pick);
+document.getElementById('tSolo').textContent = T.tSolo.replace('{n}', CHARS[0].name);
+document.getElementById('bSound').textContent = T.soundOn;
+document.title = LANG === 'ko' ? '빠른 승리 3D 경주 시제품' : 'Fast & Victorious 3D race prototype';
+document.getElementById('tLang').addEventListener('click', () => { const u = new URL(location.href); if (LANG === 'ko') u.searchParams.delete('lang'); else u.searchParams.set('lang', 'ko'); location.href = u.toString(); });
 
 /* ---------- the ten cars, each themed on its driver ---------- */
 function cockpit(L, th, y = 0.96) {
@@ -770,7 +803,7 @@ function buildTrack(lanes) {
   const cvs = document.createElement('canvas'); cvs.width = 1024; cvs.height = 160;
   const sc = cvs.getContext('2d'); sc.fillStyle = '#0c3e66'; sc.fillRect(0, 0, 1024, 160);
   sc.font = '800 92px "Baloo 2", sans-serif'; sc.textAlign = 'center'; sc.textBaseline = 'middle';
-  sc.lineWidth = 10; sc.strokeStyle = '#000'; sc.strokeText('FAST & VICTORIOUS', 512, 86); sc.fillStyle = '#f2c230'; sc.fillText('FAST & VICTORIOUS', 512, 86);
+  sc.lineWidth = 10; sc.strokeStyle = '#000'; sc.strokeText(T.sign, 512, 86); sc.fillStyle = '#f2c230'; sc.fillText(T.sign, 512, 86);
   const st = new THREE.CanvasTexture(cvs); st.colorSpace = THREE.SRGBColorSpace;
   box(10.5, 2.6, 2.0, wallM, -7.6, 1.3, -3.0);
   box(10.8, 0.25, 2.4, blueM, -7.6, 2.72, -3.0);
@@ -1091,15 +1124,16 @@ function say(text, opt = {}) {
   if (!sfx.on || !window.speechSynthesis) return;
   try {
     const u = new SpeechSynthesisUtterance(text);
-    const v = speechSynthesis.getVoices().find(v => /en[-_](AU|GB)/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/i.test(v.lang));
-    if (v) u.voice = v;
+    const vs = speechSynthesis.getVoices();
+    const v = LANG === 'ko' ? vs.find(v => /^ko/i.test(v.lang)) : (vs.find(v => /en[-_](AU|GB)/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)));
+    u.lang = LANG === 'ko' ? 'ko-KR' : 'en-AU'; if (v) u.voice = v;
     u.rate = opt.rate || 1.05; u.pitch = opt.pitch || 1.05; u.volume = 1;
     if (opt.cut) speechSynthesis.cancel();
     speechSynthesis.speak(u);
   } catch (e) {}
 }
 $('bSound').addEventListener('click', () => {
-  sfx.on = !sfx.on; $('bSound').setAttribute('aria-pressed', String(sfx.on)); $('bSound').textContent = sfx.on ? 'Sound on' : 'Sound off';
+  sfx.on = !sfx.on; $('bSound').setAttribute('aria-pressed', String(sfx.on)); $('bSound').textContent = sfx.on ? T.soundOn : T.soundOff;
   if (sfx.master) sfx.master.gain.value = sfx.on ? 0.6 : 0;
   if (!sfx.on) try { speechSynthesis.cancel(); } catch (e) {}
 });
@@ -1116,7 +1150,7 @@ function nameCards(group) {
   const box = $('intro');
   box.innerHTML = group.map(c => `<div class="card" style="--ic:${c.ch.tag}"><b></b><span></span></div>`).join('');
   [...box.children].forEach((el, i) => {
-    const c = group[i]; el.querySelector('b').textContent = c.label || c.name; el.querySelector('span').textContent = (c.label && c.label !== c.name ? c.name + ' · ' : '') + SPECIES[c.ch.key];
+    const c = group[i]; el.querySelector('b').textContent = c.label || c.name; el.querySelector('span').textContent = (c.label && c.label !== c.name ? c.name + ' · ' : '') + (LANG === 'ko' ? KO[c.ch.key][1] : SPECIES[c.ch.key]);
     setTimeout(() => el.classList.add('on'), 30 + i * 70);
   });
 }
@@ -1142,17 +1176,17 @@ async function startRace() {
   const tok = ++runToken;
   for (const c of cars) c.reset();
   race.on = false; race.end = 0; lights(0, false); showStop(true); audio();
-  $('raceInfo').textContent = 'Get ready…';
+  $('raceInfo').textContent = T.ready;
   try {
     const D = trackD;
     if (!reduceMotion) sweep([3, 6, D + 8], [2.5, 3.2, D + 2], [GARAGE_X, 1.0, D / 2], [GARAGE_X, 1.2, D - 2], 0.7);
     setRev(0.15);
-    say('Racers, are you ready?', { cut: true, rate: 1.0, pitch: 1.1 });
+    say(T.sayReady, { cut: true, rate: 1.0, pitch: 1.1 });
     await wait(1400, tok);
     const per = Math.ceil(cars.length / 5);
     for (let i = 1; i <= 5; i++) {
       lights(i, false); play('count'); setRev(0.15 + i * 0.17);
-      if (i >= 3) say(['Three', 'Two', 'One'][i - 3], { cut: true, rate: 1.1 });
+      if (i >= 3) say(T.sayCount[i - 3], { cut: true, rate: 1.1 });
       const group = cars.slice((i - 1) * per, i * per);
       if (group.length) { frameGroup(group, 0.42); nameCards(group); for (const c of group) c.cheerT = 0.6; play('whoosh'); }
       await wait(group.length ? 820 : 500, tok);
@@ -1162,19 +1196,19 @@ async function startRace() {
     if (!reduceMotion) { const p = camera.position.clone(); fitRaceCamera(); const to = camera.position.clone(), lk = look.clone();
       sweep([p.x, p.y, p.z], [to.x, to.y, to.z], [look.x, look.y, look.z], [lk.x, lk.y, lk.z], 1.1); }
     await wait(1100 + Math.random() * 900, tok);
-    msgEl.style.opacity = 0; lights(5, true); flash('GO!'); say('Go!', { cut: true, rate: 1.2, pitch: 1.2 }); play('go'); play('launch');
+    msgEl.style.opacity = 0; lights(5, true); flash(T.go); say(T.sayGo, { cut: true, rate: 1.2, pitch: 1.2 }); play('go'); play('launch');
     setRev(0);
     for (const c of cars) { c.held = false; c.burnT = 0.7; }
     cine.on = false;
     setTimeout(() => { if (tok === runToken) { msgEl.style.opacity = 0; lights(0, false); } }, 1200);
     race.sims = cars.map(() => ({ next: 0.25 + Math.random() * 0.3, rate: 1.0 + Math.random() * 0.7, p: 0 }));
-    race.on = true; $('raceInfo').textContent = 'Racing…';
+    race.on = true; $('raceInfo').textContent = T.racing;
   } catch (e) { /* stopped */ }
 }
 function stopRace() {
   runToken++; try { speechSynthesis.cancel(); } catch (e) {} $('intro').innerHTML = ''; race.on = false; cine.on = false; setRev(0); lights(0, false); msgEl.style.opacity = 0;
   for (const c of cars) { c.setProgress(0); c.held = true; }
-  showStop(false); $('raceInfo').textContent = 'Stopped. Everyone is heading back to the pit.';
+  showStop(false); $('raceInfo').textContent = T.stopped;
 }
 $('bStop').addEventListener('click', stopRace);
 $('bStart').addEventListener('click', startRace);
@@ -1195,7 +1229,7 @@ function stepRace(dt) {
       c.setProgress(s.p);
     }
   });
-  if (done === cars.length) { race.end += dt; if (race.end > 4) { race.on = false; showStop(false); $('raceInfo').textContent = 'Race finished. Start again to replay.'; } }
+  if (done === cars.length) { race.end += dt; if (race.end > 4) { race.on = false; showStop(false); $('raceInfo').textContent = T.finished; } }
 }
 
 /* ---------- loop, sizing, quality ---------- */
