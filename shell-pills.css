@@ -30,3 +30,29 @@ html:not([data-theme="dark"]) .tb-menu{
   background:rgba(255,255,255,.6); border:1px solid rgba(8,28,70,.12); box-shadow:none;
 }
 html:not([data-theme="dark"]) .tb-chip:hover{ background:rgba(255,255,255,.86); border-color:rgba(255,255,255,.8); }
+
+/* v2.48.1 · the same frosted glass in dark mode
+   The owner, 23 Dec 2026: "yes for darkmode too". Smoky see-through dark
+   (the dark page colour at 74%) with the same blur, a faint light edge
+   and a deeper shadow. Measured over the brightest thing that can sit
+   behind a pill (pure white, which a blur only softens): the name
+   7.0:1, "Project" in the lighter blue #8FC1FF 4.3:1, the session
+   pill's orange 3.4:1 (both large, bold); over the dark hero blue
+   13.7:1, 8.4:1 and 6.6:1. The session pill's orange moves to the
+   lighter dark-mode orange #F79009. */
+html[data-theme="dark"] .tb-pill-left,
+html[data-theme="dark"] .tb-chip,
+html[data-theme="dark"] .tb-session{
+  background:rgba(13,20,27,.74);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);
+          backdrop-filter:blur(14px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 1px 2px rgba(0,0,0,.25), 0 6px 20px -6px rgba(0,0,0,.55);
+}
+html[data-theme="dark"] .tb-word b{ color:#8FC1FF; }
+html[data-theme="dark"] .tb-session{ color:#F79009; }
+html[data-theme="dark"] .tb-pill-left button,
+html[data-theme="dark"] .tb-menu{
+  background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); box-shadow:none;
+}
+html[data-theme="dark"] .tb-chip:hover{ background:rgba(13,20,27,.86); border-color:rgba(255,255,255,.28); }

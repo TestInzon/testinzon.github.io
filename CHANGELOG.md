@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.48.1] — 2026-12-23 AEDT — 🧊 Frosted corner pills in dark mode too
+
+**Status: 🚀 DEPLOYED to Test** (on the owner's "yes for darkmode too" and "yes upload to test as we go"; revert point c62d672). **Files:** shell-pills.css, the 8 live pages (`?v=2.48.1`), tests/check-v2470.js (rule scope now light or dark), tests/check-v2481.js (NEW), CHANGELOG.md.
+- In dark mode the menu pill, profile chip and session pill are smoky see-through dark (74%) with the same blur as light mode, a faint light edge and a deeper shadow. The menu disc matches.
+- "Project" uses the lighter dark-mode blue and the session pill the lighter dark-mode orange, so both stay clear through the glass.
+- Measured over pure white behind the glass (the worst case): the name 7.0:1, "Project" 4.3:1, session orange 3.4:1 (large bold text). Over the hero blue: 13.7:1, 8.4:1, 6.6:1.
+- tests/check-v2481.js — 8/8.
+
+---
+
 ## 🚀 [2.48.0] — 2026-12-23 AEDT — 🔐 Words and session titles belong to the account that earned them
 
 **Status: 🚀 DEPLOYED to Test** (with v2.47.0, on the owner's "do as you suggest… yes upload to test as we go"; revert point e44844d). **Source:** the owner, 23 Dec 2026: "do as you suggest" — count words separately for each account and for guests, guest words don't carry over, the account's saved count wins at sign-in, and session titles only for games saved to that account. No saved data in Firebase is changed. **Files:** origin.html, fast-victorious.html, the 8 live pages (`?v=2.48.0`), tests/check-v2480.js (NEW), CHANGELOG.md.

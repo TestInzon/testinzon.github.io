@@ -11,7 +11,8 @@ for (const p of ["index.html","home.html","friends.html","profile.html","setting
   const at = head.lastIndexOf('href="shell-pills.css');
   check(p + " loads shell-pills.css last in the head", at > -1 && at > head.lastIndexOf("</style>") && at > head.lastIndexOf('rel="stylesheet" href="comic.css') && at > head.lastIndexOf('rel="stylesheet" href="app.css'));
 }
-check("every rule is light-mode only (dark mode untouched)", css.replace(/\/\*[\s\S]*?\*\//g, "").split("}").filter(r => r.trim()).every(r => r.split("{")[0].split(",").every(sel => /html:not\(\[data-theme="dark"\]\)/.test(sel))));
+// v2.48.1: dark mode got its own frosted rules, so every rule must name its mode.
+check("every rule is scoped to one mode (light or dark)", css.replace(/\/\*[\s\S]*?\*\//g, "").split("}").filter(r => r.trim()).every(r => r.split("{")[0].split(",").every(sel => /html:not\(\[data-theme="dark"\]\)|html\[data-theme="dark"\]/.test(sel))));
 check("frosted: translucent white with a blur", /background:rgba\(255,255,255,\.72\)/.test(css) && /backdrop-filter:blur\(14px\)/.test(css));
 check("the comic hard shadow is replaced by a soft one", !/0 0 var\(--ink-line\)|var\(--comic-shadow/.test(css) && /box-shadow:0 1px 2px/.test(css));
 // Contrast, computed (WCAG): text over the glass on the darkest backgrounds.
