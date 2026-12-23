@@ -21,7 +21,7 @@ function run(opts){
   const canvas = { className: "", clientWidth: 400, clientHeight: 300, width: 0, height: 0, setAttribute(){}, getContext(){ return ctx2d; } };
   const classes = new Set(opts.grand ? ["grand"] : []);
   const body = { classList: { contains: c => classes.has(c), add: c => classes.add(c) }, insertBefore(){}, firstChild: null };
-  const win = { innerWidth: 400, innerHeight: 800, devicePixelRatio: 1,
+  const win = { innerWidth: 400, innerHeight: 800, devicePixelRatio: 1, scrollY: opts.scroll || 0,
     matchMedia: () => ({ matches: !!opts.reduced, addEventListener(){} }),
     requestAnimationFrame(){ calls.raf++; return 1; }, cancelAnimationFrame(){}, addEventListener(){} };
   const ctx = { window: win, document: { body, hidden: false, createElement: () => canvas, documentElement: { getAttribute: () => null }, addEventListener(){} }, setTimeout, clearTimeout };
@@ -45,5 +45,16 @@ for (let t = 0; t < 60000; t += 997) for (const d of [{x:12,y:12},{x:300,y:100},
   const sA = Math.sin(d.x * 0.011 - t * 0.00042), sB = Math.sin(d.y * 0.013 + t * 0.00031), sD = Math.sin((d.x + d.y) * 0.005 - t * 0.00021);
   maxDy = Math.max(maxDy, Math.abs(ampY * (0.55 * sD + 0.45 * sA))); maxDx = Math.max(maxDx, Math.abs(ampX * Math.sin(sB + 1.3 - sB + (d.y * 0.013 + t * 0.00031)))); }
 check("motion is a gentle bounce (lift <= 0.18 × spacing, sway <= 0.09 × spacing)", maxDy <= ampY + 1e-9 && maxDx <= ampX + 1e-9);
+// v2.46.7 parallax
+r = run({ grand: true, scroll: 0 });
+check("parallax: no shift at the top of the page", r.api.offset() === 0);
+const step = r.api.spacing();
+r = run({ grand: true, scroll: 100 });
+check("parallax: shift is 0.85 × scroll, wrapped to one grid step", Math.abs(r.api.offset() - ((100 * 0.85) % step)) < 1e-9 && r.api.offset() >= 0 && r.api.offset() < step);
+r = run({ grand: true, scroll: 100, reduced: true });
+check("parallax: off with reduced motion", r.api.offset() === 0);
+check("parallax: read straight from the scroll every frame (no easing, no lag)", /sy !== lastScroll/.test(js) && !/PAR_LERP/.test(js));
+check("parallax: one extra row above so the shifted field still covers the top", /for \(var y = -spacing \/ 2;/.test(js));
+check("parallax: a height-only resize (phone address bar) never rebuilds", /if \(\(canvas\.clientWidth \|\| 0\) === builtW\) return;/.test(js));
 console.log("check-v2466: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

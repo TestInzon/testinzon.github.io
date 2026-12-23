@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔨 [2.46.7] — 2026-12-23 AEDT — 🌌 The hero's dots drift with the scroll too
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `hero-dots`, with v2.46.6; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "actually good if the dot matrix behind origin hero logo also parralaxes". **Files:** grand.js, the 8 live pages (`?v=2.46.7`), tests/check-v2466.js, CHANGELOG.md.
+- The hero's dot grid (Home and Origin) now drifts with the scroll at the page background's parallax rate, so on screen it moves at the same speed as the dots below, in the same rhythm.
+- The drift is read straight from the scroll position every frame, so it never lags behind or jumps, and a phone's address bar showing or hiding doesn't move it. With reduced motion turned on there's no drift.
+- check-v2466 now 30/30 (no shift at the top, 0.85 × scroll wrapped to one grid step, none with reduced motion, no easing, height-only resizes ignored).
+
+---
+
 ## 🔨 [2.46.6] — 2026-12-23 AEDT — ✨ The hero's dots move with the page's dots
 
 **Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `hero-dots`; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "make the dot matrix behind the hero logo bounce a bit like the other dot matrix?". **Files:** grand.js (NEW), grand.css, home.html, origin.html, the 8 live pages (`?v=2.46.6`), tests/check-v2466.js (NEW), CHANGELOG.md.
