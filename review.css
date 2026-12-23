@@ -146,7 +146,7 @@ button.rs-day{ cursor:pointer; }
 button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-tint); }
 /* v2.77.0: a day with nothing on it is a plain cell, not a button (the owner:
    only days with something planned can be tapped). Past days fade. */
-.rs-day.rs-quiet-day{ cursor:default; background:transparent; border-color:var(--hairline); }
+.rs-day.rs-quiet-day{ cursor:default; background:transparent; border-style:dashed; border-color:var(--hairline); color:var(--ink-light); }
 .rs-day.rs-past-day{ opacity:.45; }
 .rs-dnum{ font-size:.92rem; font-variant-numeric:tabular-nums; }
 .rs-dnum small{ font-size:.7rem; color:var(--ink-light); font-weight:600; }
@@ -167,7 +167,7 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
 /* v2.77.0: panels rise in on the first paint only (grand.css replays it on
    every new .panel; a redraw made the page jump). */
 .rs-main.rs-shown .panel{ animation:none; }
-.rs-day-mock{ margin:6px 0 0; color:var(--ink-mid); }
+.rs-day-mock{ display:flex; align-items:center; gap:8px; margin:6px 0 0; color:var(--ink-mid); }
 .rs-dayinfo .btn-row{ margin-top:14px; }
 .rs-dayinfo{ scroll-margin-bottom:16px; margin-top:var(--space-4); padding:14px 16px; border-radius:14px; background:var(--inset-2); border:1px solid var(--hairline); }
 .rs-day-h{ display:flex; align-items:center; gap:8px; font-weight:700; margin:0; color:var(--ink); }

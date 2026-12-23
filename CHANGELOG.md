@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.77.2] — 2026-12-24 AEDT — 📅 Day panel polish
+
+**Status: 🚀 DEPLOYED to Test** (found checking v2.77.1 on Test). **Files:** review.css, the live pages (`?v=2.77.2`).
+
+- The mock test line's book icon had no gap before its text; days with nothing on them now read as plain (dashed edge, lighter number), so the tappable days stand out.
+
+---
+
 ## 🚀 [2.77.1] — 2026-12-24 AEDT — 📅 Tap a calendar day to see its verses
 
 **Status: 🚀 DEPLOYED to Test.** **Files:** review-page.js, review.css, the live pages (`?v=2.77.1`), tests/check-v2770.js.
