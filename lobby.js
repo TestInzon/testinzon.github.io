@@ -89,5 +89,17 @@
     if (row && !row.classList.contains("hidden")){ row.classList.add("hidden"); var a = $("mpAddBotBtn"); if (a) a.focus(); }
   });
 
-  window.TPLobby = { setCount: setCount, badgeHTML: badgeHTML, openSeatsHTML: openSeatsHTML, closeInvite: function(){ popSet(false); } };
+  // v2.64.4: the player menu's buttons get drawn icons; the label's
+  // own leading emoji (shared strings still carry them for other
+  // pages) is dropped here.
+  var MENU_ICON = { viewProfile: "user", sendFriendRequest: "userplus", makeCoHost: "star", removeCoHost: "star",
+    promoteHost: "crown", removePlayer: "door", removeBot: "door" };
+  function plainLabel(label){
+    return String(label == null ? "" : label).replace(/^[^0-9A-Za-z\u00C0-\u024F\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]+/, "");
+  }
+  function menuButtonHTML(action, label){
+    var ic = MENU_ICON[action];
+    return '<button type="button" data-menu-action="' + action + '"' + (ic ? ' class="lv3-ic lv3-ic-' + ic + '"' : "") + ">" + plainLabel(label) + "</button>";
+  }
+  window.TPLobby = { setCount: setCount, badgeHTML: badgeHTML, openSeatsHTML: openSeatsHTML, menuButtonHTML: menuButtonHTML, plainLabel: plainLabel, closeInvite: function(){ popSet(false); } };
 })();

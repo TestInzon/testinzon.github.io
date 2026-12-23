@@ -39,6 +39,8 @@
   --lv3-i-crown:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z' fill='%23000'/%3E%3C/svg%3E");
   --lv3-i-star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z' fill='%23000'/%3E%3C/svg%3E");
   --lv3-i-chat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z'/%3E%3C/svg%3E");
+  --lv3-i-sound:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5L6 9H2v6h4l5 4V5z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E");
+  --lv3-i-mute:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5L6 9H2v6h4l5 4V5z'/%3E%3Cpath d='M22 9l-6 6'/%3E%3Cpath d='M16 9l6 6'/%3E%3C/svg%3E");
   --lv3-i-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
 }
 
@@ -60,6 +62,20 @@
 .lv3-ic-gauge{ --lv3-i:var(--lv3-i-gauge); }
 .lv3-ic-clock{ --lv3-i:var(--lv3-i-clock); }
 .lv3-ic-blocks{ --lv3-i:var(--lv3-i-blocks); }
+.lv3-ic-chat{ --lv3-i:var(--lv3-i-chat); }
+.lv3-ic-user{ --lv3-i:var(--lv3-i-user); }
+.lv3-ic-crown{ --lv3-i:var(--lv3-i-crown); }
+.lv3-ic-star{ --lv3-i:var(--lv3-i-star); }
+.lv3-ic-sound{ --lv3-i:var(--lv3-i-sound); }
+.lv3-ic-mute{ --lv3-i:var(--lv3-i-mute); }
+/* v2.64.4: the player menu, the chat title and the music button
+   carry drawn icons too (they showed 👤 🚪 ⭐ 👑 💬 🔊 before). */
+.player-menu button.lv3-ic{ display:flex; justify-content:flex-start; gap:10px; }
+.player-menu button.lv3-ic::before{ width:1.05em; height:1.05em; opacity:.8; }
+.player-menu-head .seat-badge{ margin-left:4px; }
+.chat-title.lv3-ic{ display:flex; justify-content:flex-start; gap:8px; }
+.mute-btn.lv3-ic::before, .round-exit.lv3-ic::before{ width:1.2em; height:1.2em; }
+.mute-btn.lv3-ic{ min-width:44px; min-height:38px; }
 
 /* ══ 1 · THE PANEL: two columns ══
    .lv3-main holds title, players and settings; .lv3-side holds the

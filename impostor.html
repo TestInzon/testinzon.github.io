@@ -249,7 +249,7 @@
        invite friends through the one writer, and see (and
        cancel) the invites still outstanding for this room. -->
   <div class="btn-row">
-    <button id="impCopyInviteBtn" class="hidden" data-i18n="sd.copyInvite">📋 Copy invite</button>
+    <button id="impCopyInviteBtn" class="hidden" data-i18n="sd.copyInvite">Copy invite</button>
     <button id="impInviteFriendsBtn" class="hidden" data-i18n="sd.inviteFriends">👥 Invite friends</button>
   </div>
   <div id="impSentInvites"></div>
@@ -1639,7 +1639,7 @@ function impOpenPlayerMenu(playerId, rowEl){
   };
   const canRequest = !!(RRG.user && target.uid && target.friendCode && RRG.friendState(target.uid) === "stranger");
   const actions = impMenuActions(room, impState.playerId, playerId, canRequest);
-  const role = target.isBot ? "" : (target.isHost ? " 👑 Host" : "");
+  const role = target.isBot ? "" : (target.isHost ? " · " + RRG.t("sd.lv.host") : "");
   menu.innerHTML = '<div class="player-menu-head">' + avatarHTML(target) + " <b>" + escapeHTML(target.name || "Player") + "</b>" + role + "</div>" +
     actions.map(function(a){
       return '<button type="button" data-imp-menu-action="' + a + '">' + labels[a] + "</button>";

@@ -14,6 +14,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.64.4] — 2026-12-23 AEDT — 🏟️ Lobby: second live walk (Stamp, player menu, chat)
+
+**Status: 🚀 DEPLOYED to Test** (found walking Stamp's lobby live; revert point b42db8b). **Files:** fast-victorious.html, stamp.html, impostor.html, app-common.js, lobby.css, lobby.js, the live pages (`?v=2.64.4`), tests/check-v2644.js (NEW).
+
+### 🔍 Root causes
+- **Player menu in English only:** its head added " 👑 Host" / " ⭐ Co-host" as fixed English text, so Korean readers saw English (Impostor's menu too). Missed in the v2.64.0 sweep because the sweep looked at the lobby markup, not the menu built in script.
+- **Host-handover chat line in the writer's language:** one chat event was written straight to the room (not through chatPushEventT), so it stored fixed text without its key.
+- **Emoji as labels in the lobby:** the player menu (👤 🚪 ⭐ 👑), the lobby chat title (💬) and the music button (🔊/🔇) kept emoji, against the approved "drawn icons, no emoji labels".
+
+### 🔧 Changes
+- Player menu head shows the Host / Co-host badge from lobby.js (drawn crown or star, reader's language); its buttons carry drawn icons and drop the label's emoji (both games). Impostor's menu names the host in the reader's language.
+- The handover line is stored by key, so each player reads it in their own language.
+- Lobby chat title and both music buttons use drawn icons; "Copy invite" lost its emoji in English and Korean.
+
+### ✅ Checks
+- tests/check-v2644.js — 31 checks (runs lobby.js for the menu buttons); fails on v2.64.3.
+
+---
+
 ## 🚀 [2.64.3] — 2026-12-23 AEDT — 🏟️ Lobby follow-ups from the live walk
 
 **Status: 🚀 DEPLOYED to Test** (found walking v2.64.0 live; revert point 3db7890). **Files:** fast-victorious.html, stamp.html, the live pages (`?v=2.64.3`), tests/check-v2643.js (NEW).
