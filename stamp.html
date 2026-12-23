@@ -322,6 +322,10 @@ try {
        labelled, tinted block with a directional arrow between them.
        Styling and structure only — the selects, their ids and all the
        picker logic below are unchanged. -->
+  <!-- v2.44.0: the tap verse picker renders here; the range
+       selects below stay as its source of truth (hidden by
+       game-frame.css while the picker is on). -->
+  <div class="vp" id="vpHost"></div>
   <div class="range-picker">
     <div class="range-block range-from">
       <p class="range-title" data-i18n="sd.fromTitle">📖 From — start of passage</p>
@@ -5326,6 +5330,8 @@ function renderStudy(){
     $("passageMeta").textContent = RRG.t("sd.metaWords", { label: refLabel(p), n: p.tokens.length });
   }
   syncTransGate();
+  // v2.44.0: keep the tap picker in step with the selects.
+  if (typeof sdVp !== "undefined" && sdVp) sdVp.refresh();
 }
 $("versionSel").addEventListener("change", buildSelectors);
 $("chapterSel").addEventListener("change", buildVerseSelectors);
@@ -5345,6 +5351,31 @@ $("toSel").addEventListener("change", function(){
   if ($("chapterSel").value === $("endChapterSel").value && parseInt($("toSel").value,10) < parseInt($("fromSel").value,10)) $("fromSel").value = $("toSel").value;
   renderStudy();
 });
+
+// v2.44.0: the tap verse picker (app-common.js RRG.versePicker)
+// fronts the four range selects above. Each pick is written into
+// the selects and announced with the same change events a person
+// would fire, so every existing listener runs exactly as before.
+var sdVp = (function(){
+  const host = $("vpHost");
+  if (!host || !RRG.versePicker) return null;
+  function fire(id, val){ const el = $(id); el.value = String(val); el.dispatchEvent(new Event("change", { bubbles: true })); }
+  const vp = RRG.versePicker({
+    host: host,
+    chapters: function(){ return chaptersFor($("versionSel").value).map(function(c){ return c.chapter; }); },
+    verses: function(ch){ return versesFor($("versionSel").value, ch).map(function(v){ return v[0]; }); },
+    get: function(){ return { c1: parseInt($("chapterSel").value, 10), v1: parseInt($("fromSel").value, 10),
+                               c2: parseInt($("endChapterSel").value, 10), v2: parseInt($("toSel").value, 10) }; },
+    set: function(r){
+      $("chapterSel").value = String(r.c1);
+      fire("endChapterSel", r.c2);
+      fire("fromSel", r.v1);
+      fire("toSel", r.v2);
+    }
+  });
+  $("setupPanel").classList.add("vp-on");
+  return vp;
+})();
 // ── Cross-chapter passages (v2.2.0, item 5 — the owner: "Showdown should
 // allow selecting between chapters, not just within 1 chapter") ──
 // The picker is a range: From chapter+verse → To chapter+verse. A

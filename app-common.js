@@ -3327,6 +3327,13 @@ const RRG_STRINGS = {
   "sd.randomDraw":     { en: "🎲 Random draw", ko: "🎲 랜덤 뽑기" },
   "sd.randomNote":     { en: "🎲 Random draw: the range above is the pool. When the match starts, 1–2 verses are drawn from it — the same for everyone — and revealed as the round begins.", ko: "🎲 랜덤 뽑기: 위 범위가 뽑기 풀이에요. 경기가 시작되면 그 안에서 1–2절이 모두에게 똑같이 뽑혀 라운드 시작과 함께 공개돼요." },
   "sd.playSolo":       { en: "▶ Play by yourself", ko: "▶ 혼자 플레이" },
+  // v2.44.0: the tap verse picker (the owner's review answers, 23 Dec 2026).
+  "vp.hint":          { en: "Tap a chapter, then tap the first verse and the last verse.", ko: "장을 누른 뒤, 첫 절과 마지막 절을 차례로 누르세요." },
+  "vp.hintEnd":       { en: "Now tap the last verse — it can be in another chapter.", ko: "이제 마지막 절을 누르세요 — 다른 장이어도 돼요." },
+  "vp.chapters":      { en: "Chapter", ko: "장" },
+  "vp.verses":        { en: "Verses in chapter {n}", ko: "{n}장의 절" },
+  "vp.chapterAria":   { en: "Chapter {n}", ko: "{n}장" },
+  "vp.verseAria":     { en: "Chapter {c}, verse {v}", ko: "{c}장 {v}절" },
   "sd.soloNote":       { en: "No room, no code, no waiting — a solo round with the verses above.", ko: "방도, 코드도, 대기도 없이 — 위 구절로 혼자 라운드를 해요." },
   "sd.mpH":            { en: "👥 Multiplayer · 2–10 players", ko: "👥 멀티플레이 · 2–10명" },
   "sd.displayName":    { en: "Your display name", ko: "표시 이름" },
@@ -3899,6 +3906,78 @@ function rrgT(key, params){
   return s;
 }
 RRG.t = rrgT;
+
+// ── The tap verse picker (v2.44.0) ──
+// The owner's review answers, 23 Dec 2026: the five dropdowns become a
+// tap picker — a chapter strip, then the chosen chapter's verses as
+// big buttons; tap the first verse, then the last (which may be in
+// another chapter). It is a FRONT for the game's existing selects,
+// which stay the single source of truth: every pick is written into
+// them through opts.set, so getPassage, rooms, random draw and
+// every saved-pick path are untouched. opts:
+//   host (element), chapters() -> [n…], verses(ch) -> [n…],
+//   get() -> {c1,v1,c2,v2}, set({c1,v1,c2,v2})
+// Returns { refresh() } — the game calls it after the selects change
+// from elsewhere (version change, room passage, restore).
+function rrgVersePicker(opts){
+  const host = opts.host;
+  if (!host) return { refresh: function(){} };
+  const st = { viewCh: null, anchor: null, setting: false };
+  function put(r){ st.setting = true; try { opts.set(r); } finally { st.setting = false; } }
+  function cmp(a, b){ return a.c !== b.c ? a.c - b.c : a.v - b.v; }
+  function render(){
+    const sel = opts.get();
+    if (!sel || !(sel.c1 > 0)) { host.innerHTML = ""; return; }
+    const chs = opts.chapters();
+    if (st.viewCh == null || chs.indexOf(st.viewCh) === -1) st.viewCh = sel.c1;
+    const lo = { c: sel.c1, v: sel.v1 }, hi = { c: sel.c2, v: sel.v2 };
+    let h = '<p class="vp-hint">' + escapeHTML(RRG.t(st.anchor ? "vp.hintEnd" : "vp.hint")) + '</p>';
+    h += '<div class="vp-label">' + escapeHTML(RRG.t("vp.chapters")) + '</div><div class="vp-chapters" role="group">';
+    chs.forEach(function(c){
+      const inSel = c >= sel.c1 && c <= sel.c2;
+      h += '<button type="button" class="vp-ch' + (c === st.viewCh ? " is-view" : "") + (inSel ? " in-sel" : "") +
+        '" data-vp-ch="' + c + '" aria-pressed="' + (c === st.viewCh) + '" aria-label="' + escapeHTML(RRG.t("vp.chapterAria", { n: c })) + '">' + c + '</button>';
+    });
+    h += '</div><div class="vp-label">' + escapeHTML(RRG.t("vp.verses", { n: st.viewCh })) + '</div><div class="vp-verses" role="group">';
+    opts.verses(st.viewCh).forEach(function(v){
+      const p = { c: st.viewCh, v: v };
+      const inSel = cmp(p, lo) >= 0 && cmp(p, hi) <= 0;
+      const edge = (cmp(p, lo) === 0 ? " is-start" : "") + (cmp(p, hi) === 0 ? " is-end" : "");
+      const anch = st.anchor && cmp(p, st.anchor) === 0 ? " is-anchor" : "";
+      h += '<button type="button" class="vp-v' + (inSel ? " in-sel" : "") + edge + anch +
+        '" data-vp-v="' + v + '" aria-pressed="' + inSel + '" aria-label="' + escapeHTML(RRG.t("vp.verseAria", { c: st.viewCh, v: v })) + '">' + v + '</button>';
+    });
+    h += '</div>';
+    host.innerHTML = h;
+  }
+  host.addEventListener("click", function(e){
+    const t = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!t || !host.contains(t)) return;
+    if (t.hasAttribute("data-vp-ch")){
+      st.viewCh = parseInt(t.getAttribute("data-vp-ch"), 10);
+      render();
+      return;
+    }
+    if (t.hasAttribute("data-vp-v")){
+      const p = { c: st.viewCh, v: parseInt(t.getAttribute("data-vp-v"), 10) };
+      if (!st.anchor){
+        st.anchor = p;
+        put({ c1: p.c, v1: p.v, c2: p.c, v2: p.v });
+      } else {
+        const a = cmp(p, st.anchor) < 0 ? p : st.anchor, b = cmp(p, st.anchor) < 0 ? st.anchor : p;
+        st.anchor = null;
+        put({ c1: a.c, v1: a.v, c2: b.c, v2: b.v });
+      }
+      render();
+    }
+  });
+  render();
+  // A refresh from the game's own render after OUR write keeps the
+  // half-made pick (the anchor); any other refresh (version change,
+  // room passage, restore) starts the pick over.
+  return { refresh: function(){ if (!st.setting){ st.anchor = null; st.viewCh = null; } render(); } };
+}
+RRG.versePicker = rrgVersePicker;
 RRG.strings = RRG_STRINGS;
 RRG.langPref = langPref;
 function rrgLocale(){ return langPref() === "ko" ? "ko-KR" : "en-AU"; }

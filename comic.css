@@ -200,3 +200,8 @@ body.comic-clean .logo-band-word{
 body.comic-clean .panel > h2{ font-size:clamp(1.3rem, 1.1rem + .8vw, 1.7rem); }
 body.comic-clean button:not(.primary){ box-shadow:none; border-width:2px; }
 body.comic-clean button.primary, body.comic-clean .tile-cta span{ font-size:1.1rem; }
+
+/* v2.44.0 — the mode cards carry the ink line like every other
+   comic frame (v2.43.0 walk: they kept a thin grey border). */
+body.game-page #modePanel .mode-choice{ border:var(--comic-line-w) solid var(--ink-line); }
+body.game-page .vp button{ border-width:2px; box-shadow:2px 2px 0 var(--ink-line); }

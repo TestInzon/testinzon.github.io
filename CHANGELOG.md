@@ -14,6 +14,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔨 [2.44.0] — 2026-12-23 AEDT — 👆 The tap verse picker, plus two fixes from the comic walk
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** — on branch `verse-picker`. **Source:** the owner's review answers ("all as you recommend", 23 Dec 2026) — item 3, the five dropdowns become a tap picker. **Files:** app-common.js, fast-victorious.html, stamp.html, game-frame.css, comic.css, tests/check-v2440.js (NEW), CHANGELOG.md. No database-rules change.
+
+### ✨ 1 · Tap to pick your verses (both games, solo and room setup)
+- A chapter strip (1–22) and the chosen chapter's verses as big buttons. Tap the first verse, then the last; the last can be in another chapter (tap its chapter first). Tapping the last verse first still makes the right range. The range, its first and last verse and the half-made pick are all marked.
+- **Built as a front for the existing selects**, which stay as the one source of truth: each pick is written into them and announced with the same change events a person fires, so the passage, rooms, random draw, preview and word count all run unchanged. The selects hide only while the picker is on.
+- New strings in English and Korean (`vp.*`). The Korean is a draft and joins the owed native-speaker proofread.
+
+### 🔧 2 · Fixes from the v2.43.0 walk
+- The Single player / Multiplayer cards now carry the black ink outline like every other comic frame.
+- The recite screen's target time and running clock sit on one line.
+
+### ✅ Tests
+- **check-v2440: 28/28 (NEW)** — static pins plus a behaviour walk of the picker on a stub host (single verse, cross-chapter range, reversed taps, chapter switch keeps a half-made pick, outside refresh drops it, every pick goes through the selects). check-v2430 34/34, check-v2420 24/24. Inline scripts pass `node --check`.
+- ⚠ Rendered walk still owed before deploy.
+
+---
+
 ## 🚀 [2.43.0] — 2026-12-23 AEDT — 💥 The cover-art comic look, site-wide (cleaner on Home and Origin)
 
 **Status: 🚀 DEPLOYED to Test + VERIFIED LIVE** (23 Dec 2026, Pages run #115, commit c14baf5, on the owner's "Yes, put it on Test"; walked Home, Origin and Fast & Victorious at 1440 wide, Origin and Stamp at 500 wide; revert point d410328). **Source:** the owner, 23 Dec 2026: "I really want everything styled like the cover arts!", then "Whole site", then "But cleaner on the home and origin". **Files:** comic.css (NEW), index.html, home.html, friends.html, profile.html, settings.html, origin.html, fast-victorious.html, stamp.html (one font link + one stylesheet link each; Home and Origin also get `class="comic-clean"` on body), tests/check-v2430.js (NEW), CHANGELOG.md. Dormant pages (impostor, messages) untouched. No database-rules change.
