@@ -30,7 +30,7 @@
     var cls = "seat-card" + (p.online === false ? " is-offline" : "") + (i === meIdx ? "" : "") + (players.indexOf(p) === meIdx ? " is-me" : "");
     var pill = p.online === false ? '<span class="seat-pill pill-off">' + RRG.t("sd.lv.offline") + "</span>" : "";
     var rm = canManage && p.name === "Bartholomew" ? ' <button type="button" class="bot-remove" style="padding:2px 10px;">✕</button>' : "";
-    var fr = (state === "host" && p.name === "Daniel Kim") ? ' <button type="button" class="small">' + RRG.t("fr.sendRequest") + "</button>" : "";
+    var fr = (state === "host" && p.name === "Daniel Kim") ? ' <button type="button" class="small" data-addfriend="DK1234">' + RRG.t("fr.sendRequest") + "</button>" : "";
     return '<li class="' + cls + '" data-player-row="' + p.playerId + '"><span class="player-line">' + avatarHTML(p) +
       '<span class="seat-main"><span class="seat-name"><b>' + p.name + "</b>" + TPLobby.badgeHTML(p) + "</span></span>" + pill + fr + rm + "</span></li>";
   }).join("") + TPLobby.openSeatsHTML(n, 10);
