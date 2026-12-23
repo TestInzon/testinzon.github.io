@@ -7007,6 +7007,11 @@ function sdPaintRace(shell, rows){
     shell.innerHTML = '<div class="rb-title">' + escapeHTML(RRG.t("sd.raceH")) + '</div>' +
       '<div class="rb-track"><div class="rb-finish"></div></div>';
   }
+  // v2.47.0 (the owner, 23 Dec 2026): the live 3D race. When race3d.js has
+  // loaded and the browser can draw 3D, every racer's character drives
+  // their own themed car along a real track instead of the flat road;
+  // the rows are the same. Without 3D the flat road below still paints.
+  if (window.Race3D && window.Race3D.ok && window.Race3D.paint(shell, rows)) return;
   const track = shell.querySelector(".rb-track");
   if (!track) return;
   if (!shell._markers) shell._markers = {};
@@ -7461,5 +7466,6 @@ sdRestoreFailSafe();
 
 
 </script>
+<script type="module" src="race3d.js"></script>
 </body>
 </html>
