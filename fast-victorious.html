@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.59.1">
-<link rel="stylesheet" href="game-frame.css?v=2.59.1">
+<link rel="stylesheet" href="app.css?v=2.59.2">
+<link rel="stylesheet" href="game-frame.css?v=2.59.2">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,14 +66,14 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.59.1">
-<link rel="stylesheet" href="nav-groups.css?v=2.59.1">
-<script src="nav-groups.js?v=2.59.1" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.59.2">
+<link rel="stylesheet" href="nav-groups.css?v=2.59.2">
+<script src="nav-groups.js?v=2.59.2" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.59.1">
-<script src="sfx.js?v=2.59.1"></script>
-<script src="conn.js?v=2.59.1"></script>
-<script src="liquid-glass.js?v=2.59.1" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.59.2">
+<script src="sfx.js?v=2.59.2"></script>
+<script src="conn.js?v=2.59.2"></script>
+<script src="liquid-glass.js?v=2.59.2" defer></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -815,11 +815,11 @@ try {
   <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.59.1"></script>
-<script src="translations-niv1984.js?v=2.59.1"></script>
-<script src="translations-korean.js?v=2.59.1"></script>
-<script src="firebase-config.js?v=2.59.1"></script>
-<script src="app-common.js?v=2.59.1"></script>
+<script src="translations-niv2011.js?v=2.59.2"></script>
+<script src="translations-niv1984.js?v=2.59.2"></script>
+<script src="translations-korean.js?v=2.59.2"></script>
+<script src="firebase-config.js?v=2.59.2"></script>
+<script src="app-common.js?v=2.59.2"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -7148,6 +7148,60 @@ function sdRaceRows(){
 // UPDATED, never rebuilt, so the transform transition
 // glides them along the road; a seat that leaves takes
 // its marker with it.
+/* v2.59.2 (the owner, 23 Dec 2026: "fix overlapping names"): name labels are
+   placed by their real width in pixels, not by a progress gap. The old
+   rule (racers within 11% fan out) missed labels that are ~100px wide on
+   a ~330px phone road, so the owner · 62% and Kimberley · 83% ran together.
+   Per lane, leader first, each label takes the first free spot: its own
+   row first (sliding a label-width along the road, toward the emptier
+   end, then the other way), then one row further out from the road (the
+   track's margin is wide enough for two rows), and only then one row in
+   over the road. A spot is free when the label clears every label
+   already placed in that row by 4px and stays on the road. Never fully
+   free (a ten-seat pile-up): the least-overlapping spot. Same in every
+   language; tests/check-v2592.js holds it. */
+function sdRaceLabels(track, rows, markers){
+  const W = track.clientWidth;
+  if (!W) return;
+  const GAP = 4, ROW = 13, road = W - 62;
+  [0, 1].forEach(function(lane){
+    const inLane = rows.filter(function(r){ return (r.lane ? 1 : 0) === lane; })
+      .slice().sort(function(a, b){ return b.p - a.p; });
+    const placed = [];
+    inLane.forEach(function(r){
+      const m = markers[r.id]; if (!m) return;
+      const nm = m.querySelector(".rb-name"); if (!nm) return;
+      const w = nm.offsetWidth || 80;
+      const mx = 2 + Math.max(0, Math.min(1, r.p)) * road;
+      const flip = r.p > 0.8;
+      const x0 = flip ? mx + 48 - w : mx;
+      const dir = r.p > 0.5 ? -1 : 1;
+      const cols = [0, dir, 2 * dir, -dir, -2 * dir];
+      let best = null;
+      for (let row = 0; row < 3 && !(best && best.over === 0); row++){
+        for (let c = 0; c < cols.length; c++){
+          const dx = cols[c] * (w + GAP + 2), left = x0 + dx, right = left + w;
+          if (left < 0 || right > W) continue;
+          let over = 0;
+          placed.forEach(function(q){
+            if (q.row !== row) return;
+            over += Math.max(0, Math.min(right + GAP, q.right) - Math.max(left - GAP, q.left));
+          });
+          if (!best || over < best.over) best = { row: row, dx: dx, left: left, right: right, over: over };
+          if (over === 0) break;
+        }
+      }
+      if (!best) best = { row: 0, dx: 0, left: x0, right: x0 + w, over: 0 };
+      placed.push(best);
+      // row 1 steps away from the road (lane A up, lane B down) into the
+      // track's wider margin; row 2, the last resort, steps in over the road.
+      const out = lane === 0 ? -1 : 1, step = best.row === 1 ? out : best.row === 2 ? -out : 0;
+      nm.style.setProperty("--ldy", step * ROW + "px");
+      nm.style.setProperty("--ldx", best.dx + "px");
+      nm.dataset.row = best.row;
+    });
+  });
+}
 function sdPaintRace(shell, rows){
   if (!shell) return;
   if (!rows){ shell.hidden = true; return; }
@@ -7172,39 +7226,6 @@ function sdPaintRace(shell, rows){
   // with the earlier seat — stable, no flicker).
   let leader = null;
   rows.forEach(function(r){ if (!leader || r.p > leader.p) leader = r; });
-  // Label de-collision, per lane: racers sorted by
-  // progress; a label within 11% of its lane neighbour's
-  // steps aside (down in lane A, up in lane B) so names
-  // never sit on each other at ten players.
-  const dy = {}, dx = {};
-  [0, 1].forEach(function(lane){
-    const inLane = rows.filter(function(r){ return r.lane === lane; })
-      .slice().sort(function(a, b){ return b.p - a.p; });
-    /* Collision groups (consecutive racers within 11%)
-       fan through a grid of cells: rows first (a label
-       height each, toward the lane's own vehicles), then
-       a second column one label-width toward the emptier
-       end of the road. Five lane-mates at one x — a
-       ten-way pile-up, or everyone at the start line —
-       get five distinct cells, so names never sit on
-       each other (proven at 390px by sim-v2390 Walk P). */
-    let group = [];
-    const flush = function(){
-      if (!group.length) return;
-      const dir = group[0].p > 0.5 ? -1 : 1;
-      group.forEach(function(r, k){
-        dy[r.id] = (lane === 0 ? 1 : -1) * (k % 3) * 13;
-        dx[r.id] = Math.floor(k / 3) * 92 * dir;
-      });
-      group = [];
-    };
-    let prev = null;
-    inLane.forEach(function(r){
-      if (prev !== null && Math.abs(prev - r.p) >= 0.11) flush();
-      group.push(r); prev = r.p;
-    });
-    flush();
-  });
   rows.forEach(function(r){
     seen[r.id] = true;
     let m = shell._markers[r.id];
@@ -7228,8 +7249,6 @@ function sdPaintRace(shell, rows){
     const nm = m.querySelector(".rb-name");
     const label = r.name + " · " + (r.finished ? "✅ " : "") + Math.round(r.p * 100) + "%";
     if (nm.textContent !== label) nm.textContent = label;
-    nm.style.setProperty("--ldy", (dy[r.id] || 0) + "px");
-    nm.style.setProperty("--ldx", (dx[r.id] || 0) + "px");
     /* Near the finish the label right-aligns to the
        cluster instead of running off the road's edge. */
     const flip = r.p > 0.8;
@@ -7239,6 +7258,7 @@ function sdPaintRace(shell, rows){
   Object.keys(shell._markers).forEach(function(id){
     if (!seen[id]){ shell._markers[id].remove(); delete shell._markers[id]; }
   });
+  sdRaceLabels(track, rows, shell._markers);
 }
 function sdRenderRace(){
   const rows = sdRaceRows();
@@ -7657,6 +7677,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.59.1"></script>
+<script type="module" src="race3d.js?v=2.59.2"></script>
 </body>
 </html>

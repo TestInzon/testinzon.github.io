@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.59.2] — 2026-12-23 AEDT — 🏁 Flat race bar: names never run into each other
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "fix overlapping names"; revert point 03b9969). **Files:** fast-victorious.html (new sdRaceLabels), app.css (track margin 17px → 30px), the live pages (`?v=2.59.2`), tests/check-v2592.js (NEW).
+- **Who sees it:** the flat race bar is the fallback where the 3D race can't load (no WebGL, old device, library blocked).
+- **Bug:** labels only stepped aside when two racers were within 11% of each other. A label is about 100px wide and a phone road about 330px, so racers 12–30% apart still ran together (e.g. Grace · 62% over Kimberley · 83%).
+- **Fix:** labels are placed by their measured width. Per lane, leader first, each takes the first free spot: its own row (sliding a label-width along the road, both ways), then a second row further out from the road, and only then a row in over the road. The track's top and bottom margin grew to hold the second row, so labels no longer cover the pictures.
+- **Checked in a browser:** English and Korean, at 320, 390 and 1000px, six races (mid-race, everyone at the start, a ten-seat pile-up, evenly spread, at the finish, two players): 8 overlaps before, 0 after, none off the road. tests/check-v2592.js keeps the shape (9 checks).
+
+---
+
 ## 🚀 [2.59.1] — 2026-12-23 AEDT — ✂️ Friends and Settings subtitle lines removed
 
 **Status: 🚀 DEPLOYED to Test** (the owner, asked whether Friends and Settings lose their subtitle like Profile: "Yes"; revert point cdbd93f). **Files:** friends.html, settings.html, app-common.js, the 8 live pages (`?v=2.59.1`), tests/check-v2560.js.
