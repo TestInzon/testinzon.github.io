@@ -11,10 +11,10 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.75.0">
-<link rel="stylesheet" href="status.css?v=2.75.0">
-<link rel="stylesheet" href="icons.css?v=2.75.0">
-<script src="icons.js?v=2.75.0"></script>
+<link rel="stylesheet" href="app.css?v=2.75.1">
+<link rel="stylesheet" href="status.css?v=2.75.1">
+<link rel="stylesheet" href="icons.css?v=2.75.1">
+<script src="icons.js?v=2.75.1"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,13 +66,13 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.75.0">
-<script src="nav-groups.js?v=2.75.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.75.1">
+<script src="nav-groups.js?v=2.75.1" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.75.0">
-<script src="sfx.js?v=2.75.0"></script>
-<script src="conn.js?v=2.75.0"></script>
-<script src="liquid-glass.js?v=2.75.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.75.1">
+<script src="sfx.js?v=2.75.1"></script>
+<script src="conn.js?v=2.75.1"></script>
+<script src="liquid-glass.js?v=2.75.1" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -146,12 +146,33 @@
   </div>
 </div>
 
-<script src="firebase-config.js?v=2.75.0"></script>
+<script>
+// No-snapping (v2.75.1): before the shared scripts load, show the
+// signed-in sections straight from this device's account list
+// (localStorage tp_accounts, active slot tp_active_slot); the full
+// list and the live account fill in moments later.
+(function(){
+  try {
+    var slot = parseInt(window.localStorage.getItem("tp_active_slot") || "0", 10);
+    if (!(slot >= 0 && slot < 5)) slot = 0;
+    var list = JSON.parse(window.localStorage.getItem("tp_accounts") || "[]");
+    for (var i = 0; i < list.length; i++){
+      var e = list[i];
+      if (e && parseInt(e.slot, 10) === slot && e.uid){
+        document.getElementById("acctMain").classList.remove("hidden");
+        document.getElementById("acctEmailText").textContent = String(e.email || "");
+        break;
+      }
+    }
+  } catch(e){}
+})();
+</script>
+<script src="firebase-config.js?v=2.75.1"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.75.0"></script>
-<script src="app-common.js?v=2.75.0"></script>
+<script src="status.js?v=2.75.1"></script>
+<script src="app-common.js?v=2.75.1"></script>
 <script>
 "use strict";
 // ── Account page (v2.73.1) ──

@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.75.1] — 2026-12-23 AEDT — 👤 Account page shows at once
+
+**Status: 🚀 DEPLOYED to Test** (follow-up to v2.74.1). **Files:** account.html, the live pages (`?v=2.75.1`), tests/check-v2731.js.
+
+### 🔍 What the walk showed
+- On desktop the page stayed blank under its title while the shared scripts loaded (v2.74.1's early paint ran only after them).
+
+### 🔧 Changes
+- A tiny script right after the sections shows them, with the email, from this device's account list before the shared scripts load; the full list fills in moments later.
+
+### ✅ Checks
+- tests/check-v2731.js — 1 more check (51).
+
+---
+
 ## 🚀 [2.75.0] — 2026-12-24 AEDT — 🟢 Choose your online status
 
 **Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 23 Dec 2026 ("allow users to change their Online status… Away in orange, Grey as if Offline, Red as if Busy… even if they are Green as in Available, and they selected Offline, they will actually never show up as Online or Orange or Red"; then "when Busy, when popups are quiet they are still visible in home page and as a toast as usual"). **Files:** status.js (NEW, shared by the hub and Origin), status.css (NEW), app-common.js, conn.js, origin.html, settings.html, account.html, friends.html, messages.html, fast-victorious.html, stamp.html, impostor.html, the live pages (`?v=2.75.0`), tests/check-v2750.js (NEW), tests/check-v2-scripts.js and tests/check-v2-consistency.js (the old switch is gone).
