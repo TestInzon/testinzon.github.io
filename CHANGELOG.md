@@ -14,6 +14,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.68.0] — 2026-12-24 AEDT — 🔁 Game setups, personal bests and Origin follow a signed-in player
+
+**Status: 🚀 DEPLOYED to Test** (revert point 4abc0c3). **Asked by:** the owner, 23 Dec 2026 ("the user's settings and account preferences and stats and all that should carry on across all devices… whether they're on the test client or on Live client"). **No database rule change:** everything is under users/<uid>/prefs (owner-only read since v2.66.0). **Files:** app-common.js, fast-victorious.html, stamp.html, origin.html, settings.html, the live pages (`?v=2.68.0`), tests/check-v2680.js (NEW).
+
+### 🔍 Root cause
+- The last game setup (version, passage, rounds and so on) was not kept anywhere, not even on the device.
+- Fast & Victorious's hide %, personal bests and solo Live score counter, and 13 Pages Origin's reading state, were kept on the device only.
+- Found on the way: switching the language dropped a chosen passage back to chapter 1 in both games (the chapter lists were rebuilt without keeping the choice).
+
+### 🔧 Changes
+- Fast & Victorious remembers version, passage, passage source, hide %, rounds (solo and a new room) and the solo Live score counter. Stamp the Word remembers version, passage, hide %, round length, rounds and the word bank. Both come back on the Choose stage, never over a room or a join.
+- Personal bests: the better record of the device's and the account's wins, both ways.
+- 13 Pages Origin: version, level, chapter, word count, sealed, text size and every chapter's blanks and reveals; only what changed is written, a moment after the last change.
+- On sign-in the account's copy wins, unless the player already changed something on this visit; an account with no copy takes the device's. Guests keep everything on the device.
+- A rebuild keeps the chosen chapters.
+- Settings, Account: a note listing what follows the account (English and Korean).
+
+### ✅ Checks
+- tests/check-v2680.js — 80 checks (adopt and save rules, every read choice put back, every control watched, bests merge, Origin round trip, Settings EN/KO).
+- Tried in a test browser (jsdom): both games restore their setup, not with a room code; Origin redraws from an adopted copy.
+
+---
+
 ## 🚀 [2.67.0] — 2026-12-24 AEDT — ✏️ Drawn icons everywhere: no emoji labels left
 
 **Status: 🚀 DEPLOYED to Test** (revert point ded1771). **Asked by:** the owner, 24 Dec 2026 (thumbs-up on "swap them for drawn icons"; his rule: find the root cause, sweep for the same problem, add a check). **Files:** icons.css (NEW, generated), icons.js (NEW), tools/build-icons.js, app-common.js, every page (loads the kit; `?v=2.67.0`), review.js, race-bar.js, tests/check-v2670.js (NEW); older checks that pinned emoji wording updated (v2-scripts, v2450, v2541, v2567, v2580, v2630, v2640, v2642, v2654).

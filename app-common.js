@@ -539,6 +539,98 @@ function musicPrefSet(patch){
 function rrgSavePref(key, value){
   try { if (typeof RRG !== "undefined" && RRG.user && RRG._db) RRG._db.ref("users/" + RRG.user.uid + "/prefs/" + key).set(value).catch(function(){}); } catch(e){}
 }
+// ── Choices that follow a signed-in player (v2.68.0) ──
+// The owner, 23 Dec 2026: "the user's settings and account preferences
+// and stats and all that should carry on across all devices… whether
+// they're on the test client or on Live client". Each choice keeps a
+// copy on the device (tp_acct_<key>, which is all a guest has) and,
+// signed in, at users/<uid>/prefs/<key>, the node only the owner can
+// read. On sign-in the account's copy wins; an account with no copy
+// yet takes this device's. Called at run time only, so these may name
+// RRG although they sit above its declaration.
+const RRG_PREF_WATCH = {};
+let rrgPrefWatchUid = null;
+function rrgPrefLocalKey(key){ return "tp_acct_" + key; }
+function rrgPrefGet(key, fallback){
+  const raw = lsGet(rrgPrefLocalKey(key));
+  if (raw == null) return fallback;
+  try { return JSON.parse(raw); } catch(e){ return fallback; }
+}
+function rrgPrefSetLocal(key, value){ lsSet(rrgPrefLocalKey(key), JSON.stringify(value)); }
+function rrgPrefSet(key, value){ rrgPrefSetLocal(key, value); rrgSavePref(key, value); }
+// A page asks to hear its key's account value: cb(value) on every
+// change, signed in only. Registered before or after sign-in.
+function rrgWatchPref(key, cb){
+  RRG_PREF_WATCH[key] = cb;
+  if (rrgPrefWatchUid && typeof RRG !== "undefined" && RRG._db) rrgPrefAttach(RRG._db, rrgPrefWatchUid, key);
+}
+function rrgPrefAttach(db, uid, key){
+  rrgListen(db.ref("users/" + uid + "/prefs/" + key), function(snapshot){
+    const cb = RRG_PREF_WATCH[key];
+    if (cb) { try { cb(snapshot.val()); } catch(e){} }
+  });
+}
+function rrgPrefAttachAll(db, uid){
+  rrgPrefWatchUid = uid;
+  Object.keys(RRG_PREF_WATCH).forEach(function(key){ rrgPrefAttach(db, uid, key); });
+}
+// The usual adoption: the account's copy replaces the device's and
+// returns true when that changed anything; an empty account takes
+// the device's copy (a player's first sign-in keeps their setup).
+function rrgPrefAdopt(key, value){
+  if (value == null){
+    const local = rrgPrefGet(key, null);
+    if (local != null) rrgSavePref(key, local);
+    return false;
+  }
+  const next = JSON.stringify(value);
+  if (lsGet(rrgPrefLocalKey(key)) === next) return false;
+  lsSet(rrgPrefLocalKey(key), next);
+  return true;
+}
+// The last game setup on a game's Choose stage (v2.68.0). opts:
+//   read()     → the setup as shown now (a plain object)
+//   apply(v)   → put a saved setup back on the controls
+//   canApply() → false while a room or a join owns the controls
+//   watch      → [[element, eventName], …] a person's changes
+// The setup comes back on load, and when the account's copy
+// arrives unless the player has already changed something on this
+// visit.
+function rrgSetupMemory(key, opts){
+  let applying = false, touched = false, timer = null;
+  function save(){
+    const v = opts.read(); if (!v) return;
+    rrgPrefSetLocal(key, v);
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function(){ timer = null; rrgSavePref(key, opts.read()); }, 600);
+  }
+  function restore(){
+    const v = rrgPrefGet(key, null);
+    if (!v || typeof v !== "object" || !opts.canApply()) return;
+    applying = true;
+    try { opts.apply(v); } catch(e){} finally { applying = false; }
+  }
+  (opts.watch || []).forEach(function(pair){
+    if (pair[0]) pair[0].addEventListener(pair[1], function(){ if (applying) return; touched = true; save(); });
+  });
+  restore();
+  rrgWatchPref(key, function(v){
+    if (!rrgPrefAdopt(key, v)) return;
+    // Changed here on this visit: what the player set now stands.
+    if (touched) save(); else restore();
+  });
+  return { save: save, restore: restore };
+}
+// Set a select / range only to a value it offers, then announce it
+// the way a person's change would (so the page's own listeners run).
+function rrgSetControl(el, value, eventName){
+  if (!el || value == null) return false;
+  const v = String(value);
+  if (el.tagName === "SELECT" && !Array.prototype.some.call(el.options, function(o){ return o.value === v; })) return false;
+  if (el.type === "checkbox") el.checked = !!value; else el.value = v;
+  try { el.dispatchEvent(new Event(eventName || "change", { bubbles: true })); } catch(e){}
+  return true;
+}
 // The account's stored music / sound-effect choices win on sign-in,
 // like theme and language: mirrored into this device's storage, then
 // pages redraw their switches (event tp-sound-change).
@@ -993,6 +1085,7 @@ function rrgDetachUserListeners(){
     try { entry.ref.off("value", entry.callback); } catch(e){}
   });
   RRG._listeners = [];
+  rrgPrefWatchUid = null;
   Object.keys(RRG._friendRefs).forEach(function(fuid){
     const refs = RRG._friendRefs[fuid];
     try { refs.profileRef.off("value", refs.profileCb); } catch(e){}
@@ -1234,6 +1327,9 @@ function rrgAttachUserListeners(){
   // v2.65.0: music and sound effects follow the player too.
   rrgListen(db.ref("users/" + uid + "/prefs/music"), function(snapshot){ rrgSoundAdoptAccount("music", snapshot.val()); });
   rrgListen(db.ref("users/" + uid + "/prefs/sfx"), function(snapshot){ rrgSoundAdoptAccount("sfx", snapshot.val()); });
+  // v2.68.0: the choices pages asked to follow the player
+  // (game setups, Fast & Victorious personal bests, Origin).
+  rrgPrefAttachAll(db, uid);
   // Direct messages (v2.4.0): the dmIndex listener drives the
   // per-conversation meta listeners behind the sidebar unread badge.
   rrgDmAttachIndex();
@@ -3405,6 +3501,7 @@ const RRG_STRINGS = {
   "set.notifyUnsupported": { en: "This browser doesn't support notifications, so there is nothing to turn on here.", ko: "이 브라우저는 알림을 지원하지 않아 여기서 켤 수 없어요." },
   "set.notifyNoAnswer": { en: "The browser didn't answer the permission ask just then — please try the switch again.", ko: "브라우저가 방금 권한 요청에 답하지 않았어요 — 스위치를 다시 켜 보세요." },
   "set.accountH":      { en: "Account", ko: "계정" },
+  "set.followNote":    { en: "Your settings, stats, friends, review progress, last game setups, personal bests and 13 Pages Origin progress are saved to your account, so they follow you to any device you sign in on.", ko: "설정, 기록, 친구, 복습 진도, 마지막 게임 설정, 개인 최고 기록, 13페이지 Origin 진도가 계정에 저장되어, 로그인하는 어느 기기에서나 그대로 이어져요." },
   "set.acctOff":       { en: "Accounts are unavailable right now — your music and privacy settings above still work on this device.", ko: "지금은 계정을 쓸 수 없어요 — 위의 음악과 개인정보 설정은 이 기기에서 그대로 작동해요." },
   "set.acctGuest":     { en: "Account controls need an account. You're playing as a guest, so there's nothing to sign out of or delete — your guest profile lives only on this device. Sign in from the <a href=\"index.html\">sign-in page</a> to get account controls.", ko: "계정 관리는 계정이 필요해요. 게스트로 플레이 중이라 로그아웃하거나 삭제할 것이 없어요 — 게스트 프로필은 이 기기에만 있어요. <a href=\"index.html\">로그인 페이지</a>에서 로그인하면 계정을 관리할 수 있어요." },
   "set.signedInAs":    { en: "Signed in as ", ko: "로그인 계정: " },

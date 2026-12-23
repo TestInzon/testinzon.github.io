@@ -11,10 +11,10 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.67.0">
-<link rel="stylesheet" href="icons.css?v=2.67.0">
-<script src="icons.js?v=2.67.0"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.67.0">
+<link rel="stylesheet" href="app.css?v=2.68.0">
+<link rel="stylesheet" href="icons.css?v=2.68.0">
+<script src="icons.js?v=2.68.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.68.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -68,16 +68,16 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.67.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.67.0">
-<script src="nav-groups.js?v=2.67.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.68.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.68.0">
+<script src="nav-groups.js?v=2.68.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.67.0">
-<script src="sfx.js?v=2.67.0"></script>
-<script src="conn.js?v=2.67.0"></script>
-<script src="liquid-glass.js?v=2.67.0" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.67.0">
-<script src="lobby.js?v=2.67.0"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.68.0">
+<script src="sfx.js?v=2.68.0"></script>
+<script src="conn.js?v=2.68.0"></script>
+<script src="liquid-glass.js?v=2.68.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.68.0">
+<script src="lobby.js?v=2.68.0"></script>
 </head>
 <body class="game-page stamp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -751,12 +751,12 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.67.0"></script>
-<script src="translations-niv1984.js?v=2.67.0"></script>
-<script src="translations-korean.js?v=2.67.0"></script>
-<script src="firebase-config.js?v=2.67.0"></script>
-<script src="app-common.js?v=2.67.0"></script>
-<script src="race-bar.js?v=2.67.0"></script>
+<script src="translations-niv2011.js?v=2.68.0"></script>
+<script src="translations-niv1984.js?v=2.68.0"></script>
+<script src="translations-korean.js?v=2.68.0"></script>
+<script src="firebase-config.js?v=2.68.0"></script>
+<script src="app-common.js?v=2.68.0"></script>
+<script src="race-bar.js?v=2.68.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -5287,6 +5287,10 @@ function buildSelectors(){
   // room-applied passage all heal the same way.
   ensureTransData(ver);
   const chSel = $("chapterSel"), endSel = $("endChapterSel");
+  // v2.68.0: a rebuild (a language switch, a version change) keeps
+  // the chosen chapters; it used to drop the passage back to
+  // chapter 1 (the verses already kept theirs).
+  const keepFrom = chSel.value, keepTo = endSel.value;
   chSel.innerHTML = ""; endSel.innerHTML = "";
   chaptersFor(ver).forEach(function(c){
     const o = document.createElement("option");
@@ -5295,6 +5299,9 @@ function buildSelectors(){
     const o2 = document.createElement("option");
     o2.value = c.chapter; o2.textContent = RRG.t("sd.chapterOpt", { n: c.chapter });
     endSel.appendChild(o2);
+  });
+  [[chSel, keepFrom], [endSel, keepTo]].forEach(function(pair){
+    if (pair[1] && Array.prototype.some.call(pair[0].options, function(o){ return o.value === pair[1]; })) pair[0].value = pair[1];
   });
   buildVerseSelectors();
 }
@@ -6570,6 +6577,43 @@ document.addEventListener("tp-lang-change", function(){
   });
 });
 buildSelectors();
+// v2.68.0 (the owner, 23 Dec 2026: settings carry on across all devices):
+// the last Stamp setup on the Choose stage comes back next time and
+// follows a signed-in player: version, passage, hide %, round length,
+// rounds and the word bank. Not while a room or a join owns them.
+var stSetupMem = rrgSetupMemory("stSetup", {
+  read: function(){
+    const st = stReadSettings();
+    return {
+      ver: $("versionSel").value,
+      c1: parseInt($("chapterSel").value, 10), v1: parseInt($("fromSel").value, 10),
+      c2: parseInt($("endChapterSel").value, 10), v2: parseInt($("toSel").value, 10),
+      hide: st.hidePct, len: st.roundLenSec, rounds: st.roundsTotal, bank: st.wordBank
+    };
+  },
+  apply: function(v){
+    rrgSetControl($("versionSel"), v.ver);
+    rrgSetControl($("chapterSel"), v.c1);
+    rrgSetControl($("endChapterSel"), v.c2);
+    rrgSetControl($("fromSel"), v.v1);
+    rrgSetControl($("toSel"), v.v2);
+    if (typeof v.hide === "number") rrgSetControl($("stHideRange"), v.hide, "input");
+    if (typeof v.rounds === "number") rrgSetControl($("stRoundsRange"), v.rounds, "input");
+    if (typeof v.len === "number"){
+      const btn = document.querySelector('#stLenModes [data-st-len="' + v.len + '"]');
+      if (btn) btn.click();
+    }
+    if (typeof v.bank === "boolean") rrgSetControl($("stBankToggle"), v.bank, "change");
+    renderStudy();
+  },
+  canApply: function(){
+    if (typeof mpState !== "undefined" && mpState.active) return false;
+    try { if (/[?&]code=/i.test(location.search || "") || rrgSessionGet()) return false; } catch(e){}
+    return true;
+  },
+  watch: [["versionSel", "change"], ["chapterSel", "change"], ["endChapterSel", "change"], ["fromSel", "change"], ["toSel", "change"],
+          ["stHideRange", "input"], ["stRoundsRange", "input"], ["stLenModes", "click"], ["stBankToggle", "change"]].map(function(p){ return [$(p[0]), p[1]]; })
+});
 initAnalytics();
 RRG.init();
 RRG.onChange(gameOnAccountChange);

@@ -1856,17 +1856,17 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.67.0">
-<script src="grand.js?v=2.67.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.67.0">
-<link rel="stylesheet" href="icons.css?v=2.67.0">
-<script src="icons.js?v=2.67.0"></script>
-<script src="nav-groups.js?v=2.67.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.68.0">
+<script src="grand.js?v=2.68.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.68.0">
+<link rel="stylesheet" href="icons.css?v=2.68.0">
+<script src="icons.js?v=2.68.0"></script>
+<script src="nav-groups.js?v=2.68.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.67.0">
-<script src="sfx.js?v=2.67.0"></script>
-<script src="conn.js?v=2.67.0"></script>
-<script src="liquid-glass.js?v=2.67.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.68.0">
+<script src="sfx.js?v=2.68.0"></script>
+<script src="conn.js?v=2.68.0"></script>
+<script src="liquid-glass.js?v=2.68.0" defer></script>
 </head>
 <body class="grand">
 
@@ -3962,6 +3962,8 @@ function saveState(showIndicator){
     const d={v:4,t:currentTranslation,p:globalPct,dk:darkMode,ci:currentChapterIdx,lp:lastPct,wc:wordCountOn,sm:sealedMode,sp:preSealedPct,sw:preSealedWc,rs:readScale,el:examLevel,s:{}};
     for(const tk in allStates){d.s[tk]={};for(const ci in allStates[tk]){d.s[tk][ci]={h:Array.from(allStates[tk][ci].hiddenSet),r:Array.from(allStates[tk][ci].revealedSet)};}}
     localStorage.setItem('thirteenPages',JSON.stringify(d));
+    /* v2.68.0: a signed-in reader's Origin follows them (tpOriginSync, below). */
+    if(window.tpOriginSync)window.tpOriginSync(d);
     if(showIndicator){const el=document.getElementById('saveIndicator');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1200);}
   }catch(e){console.warn('Save failed:',e);}
 }
@@ -4011,6 +4013,25 @@ function loadState(){
   }catch(e){console.warn('Load failed:',e);}
 }
 
+
+/* v2.68.0 (the owner, 23 Dec 2026: settings and progress carry on across
+   all devices): when a signed-in reader's account brings a different
+   Origin (version, level, chapter, word count, sealed, text size and
+   every chapter's blanks and reveals), the shell writes it to this
+   device's save and this redraws the page from it — the same steps
+   a version change takes. */
+window.tpOriginReapply=function(){
+  for(const tk in allStates)allStates[tk]={};
+  loadState();
+  if(!TRANSLATIONS[currentTranslation]||!TRANSLATIONS[currentTranslation].length){currentTranslation='niv2011';currentChapterIdx=0;}
+  if(currentChapterIdx<0||currentChapterIdx>=chs().length)currentChapterIdx=0;
+  if(globalPct==='exam'){const eb=chapterBounds();if(currentChapterIdx<eb.min)currentChapterIdx=eb.min;if(currentChapterIdx>eb.max)currentChapterIdx=eb.max;}
+  clearExamCache();
+  document.getElementById('translationSel').value=currentTranslation;
+  applyExamLock();applyWordCount();applySealedMode();applyZoom();
+  buildPctOptions();buildNav();buildAllChapters();
+  positionTrack();updateArrows();updateNav();
+};
 init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -4927,6 +4948,83 @@ init();
         if (typeof v.enabled === "boolean") patch.enabled = v.enabled;
         if (typeof v.volume === "number" && isFinite(v.volume)) patch.volume = v.volume;
         TPSfx.set(patch, true);
+      }).catch(function(){});
+    } catch(e){}
+  }
+  /* v2.68.0: Origin follows a signed-in reader. The device's save
+     ('thirteenPages') stays the working copy; the account keeps
+     users/<uid>/prefs/origin = { set: the reader's settings,
+     s: { <version>: { <chapter>: { h: hidden, r: revealed } } } }.
+     Only what changed is written, a moment after the last change.
+     On sign-in the account's copy wins, unless the reader already
+     changed something on this visit; an account with no copy takes
+     this device's. */
+  var tpOrgSynced = {}, tpOrgTimer = null, tpOrgPending = null;
+  var tpOrgTouched = false;
+  ["pointerdown", "keydown"].forEach(function(ev){ document.addEventListener(ev, function(){ tpOrgTouched = true; }, true); });
+  function tpOrgParts(d){
+    var parts = {};
+    if (!d || typeof d !== "object") return parts;
+    /* JSON round trip: Firebase refuses undefined values. */
+    parts.set = JSON.parse(JSON.stringify({ t: d.t, p: d.p, ci: d.ci, lp: d.lp || {}, wc: !!d.wc, sm: !!d.sm, sp: d.sp, sw: !!d.sw, rs: d.rs, el: d.el || null }));
+    var s = d.s || {};
+    Object.keys(s).forEach(function(tk){
+      Object.keys(s[tk] || {}).forEach(function(ci){
+        var c = s[tk][ci] || {};
+        parts["s/" + tk + "/" + ci] = { h: c.h || [], r: c.r || [] };
+      });
+    });
+    return parts;
+  }
+  function tpOrgWrite(parts, all){
+    if (!uid || !window.firebase) return;
+    var upd = {}, n = 0;
+    Object.keys(parts).forEach(function(k){
+      var j = JSON.stringify(parts[k]);
+      if (all || tpOrgSynced[k] !== j) { upd[k] = parts[k]; tpOrgSynced[k] = j; n++; }
+    });
+    if (!n) return;
+    try { tpDB().ref("users/" + uid + "/prefs/origin").update(upd).catch(function(){}); } catch(e){}
+  }
+  window.tpOriginSync = function(d){
+    if (!uid) return;
+    tpOrgPending = d;
+    clearTimeout(tpOrgTimer);
+    tpOrgTimer = setTimeout(function(){ tpOrgWrite(tpOrgParts(tpOrgPending), false); }, 2000);
+  };
+  function tpOrgFromAccount(v){
+    var set = v.set || {}, d = { v: 4, t: set.t, p: set.p, ci: set.ci, lp: set.lp || {}, wc: !!set.wc, sm: !!set.sm, sp: set.sp, sw: !!set.sw, rs: set.rs, el: set.el || undefined, s: {} };
+    var s = v.s || {};
+    Object.keys(s).forEach(function(tk){
+      d.s[tk] = {};
+      var chs = s[tk] || {};
+      Object.keys(chs).forEach(function(ci){
+        /* Numbered chapters can come back as an array with holes. */
+        if (!chs[ci]) return;
+        var c = chs[ci];
+        d.s[tk][ci] = { h: Array.isArray(c.h) ? c.h : (c.h ? Object.keys(c.h).map(function(k){ return c.h[k]; }) : []),
+                        r: Array.isArray(c.r) ? c.r : (c.r ? Object.keys(c.r).map(function(k){ return c.r[k]; }) : []) };
+      });
+    });
+    return d;
+  }
+  function tpAdoptAccountOrigin(){
+    if (!uid || !window.firebase) return;
+    var forUid = uid;
+    try {
+      tpDB().ref("users/" + uid + "/prefs/origin").once("value").then(function(snap){
+        if (uid !== forUid) return;
+        var v = snap.val(), localRaw = null, local = null;
+        try { localRaw = localStorage.getItem("thirteenPages"); local = localRaw ? JSON.parse(localRaw) : null; } catch(e){}
+        tpOrgSynced = {};
+        if (!v || !v.set || tpOrgTouched) { if (local && local.v === 4) tpOrgWrite(tpOrgParts(local), true); return; }
+        var d = tpOrgFromAccount(v);
+        var parts = tpOrgParts(d);
+        Object.keys(parts).forEach(function(k){ tpOrgSynced[k] = JSON.stringify(parts[k]); });
+        var next = JSON.stringify(d);
+        if (local && JSON.stringify(tpOrgParts(local)) === JSON.stringify(parts)) return;
+        try { localStorage.setItem("thirteenPages", next); } catch(e){ return; }
+        if (window.tpOriginReapply) { try { window.tpOriginReapply(); } catch(e){} }
       }).catch(function(){});
     } catch(e){}
   }
@@ -6144,6 +6242,7 @@ init();
             tpAdoptAccountTheme();
             tpAdoptAccountLang();
             tpAdoptAccountSound();   /* v2.65.0 */
+            tpAdoptAccountOrigin();  /* v2.68.0 */
             /* v2.8.15 (D4/D5): the Messages unread badge machinery. */
             dmAttach();
             /* v2.9.0: my achievements (the idempotent unlock check)
