@@ -14,6 +14,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.54.1] — 2026-12-23 AEDT — 🇰🇷 Korean checked against the English, site-wide
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "let's check the korean translation if it's all matching to the english well. Also whenever we build something in english always make the korean counterpart"; revert point 7641419). **Files:** app-common.js, origin.html, home.html, index.html, fast-victorious.html, stamp.html, the 8 live pages (`?v=2.54.1`), tests/check-v2541.js (NEW).
+
+### 🔍 What the audit found (1,139 strings: 1,027 in app-common.js, 112 in Origin)
+- **Every string already had Korean,** and every {placeholder} matched apart from {noun}, which Korean doesn't need (it doesn't pluralise).
+- **A missing string:** the Friends page's button to cancel a sent request asked for a string that didn't exist, so it showed its raw name, "fr.cancelSent". Now "Cancel request" / 요청 취소.
+- **Korean left in English:** the verse and chapter pickers ("Verse {n}", "Rev {n}") now read {n}절 and 계시록 {n}장; the friend, round and guess words now have Korean.
+- **English that Korean never reached:** the game titles on the Home tiles and on the game pages' hero (now 빠른 승리 in Korean, like the menu), Origin's hero word, the sign-in page's spam note, the side-panel and chat close buttons' screen-reader labels, and the hero picture's description (Origin's own dictionary didn't have it, so it would have shown the raw name).
+- **Kept as they are, on purpose:** Origin and Sealed (the owner: "no rename"), Impostor, and Stamp the Word, which has no Korean name yet.
+
+### 📖 The Bible text
+- Korean uses 개역한글 (translations-korean.js). All 22 chapters and 404 verses line up one to one with the NIV 2011 numbering, and no Korean verse is empty. No Scripture text was changed.
+
+### 🛡️ The check that keeps the two languages in step
+- tests/check-v2541.js fails when a string has no Korean, when Korean is still the English (outside a short list of names, each with its reason), when the two sides' {placeholders} differ, when a page uses a key its own dictionary lacks, or when a page shows English text, an aria-label, alt text, a title or a placeholder that no translation reaches. Tried by deleting fr.cancelSent again: it fails at once.
+
+---
+
 ## 🚀 [2.54.0] — 2026-12-23 AEDT — 🏎️ Live 3D race in Fast & Victorious
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "yes all", to putting the 3D race on Test; revert point 5eafa08). **Files:** race3d.js (NEW), fast-victorious.html (one hook in sdPaintRace + the script), the live pages (`?v=2.54.0`), tests/check-v2540.js (NEW).
