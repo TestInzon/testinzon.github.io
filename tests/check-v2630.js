@@ -59,7 +59,7 @@ check("friends see holding strong only under the verses switch", /trackerVisible
 check("Profile's own line shows holding strong", /trackers\.holding/.test(fn(app, "countersText")));
 check("guest Profile shows holding strong from the device", /guestHoldingCount\(\)/.test(read("profile.html")));
 check("trackers.holding reads in English and Korean", /"trackers\.holding": \{ en: "💪 \{n\} holding strong", ko: "💪 굳건한 구절 \{n\}개" \}/.test(app));
-check("Home's Today card uses the same name", /counts:\s+\{ en: "💪 \{m\} holding strong · \{r\} need review", ko: "💪 굳건한 구절 \{m\}개/.test(rv));
+check("Home's Today card uses the same name", /counts:\s+\{ en: "\{m\} holding strong · \{r\} need review", ko: "굳건한 구절 \{m\}개/.test(rv));
 check("Home says 'Nothing to review today' (not 'All caught up') beside a needs-review count", /rvT\(c\.needsReview \? "nothingDue" : "caughtUp"/.test(rv) && /nothingDue:\s+\{ en: "Nothing to review today\./.test(rv));
 check("a signed-in review re-syncs the public number", /RRG\.syncTrackers\(\)/.test(rv) && /RRG\.syncTrackers = function/.test(app));
 

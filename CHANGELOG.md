@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.65.4] — 2026-12-24 AEDT — 🗓️ Today card: drawn icons in place of 📅 and 💪
+
+**Status: 🚀 DEPLOYED to Test** (revert point c0a0020). **Asked by:** the owner, 24 Dec 2026 02:41 AEDT (screenshot of Home's Today card). **Files:** review.js, app-common.js (RRG.ic), app.css (icon kit block), tools/build-icons.js (NEW), the live pages (`?v=2.65.4`), tests/check-v2654.js (NEW), tests/check-v2630.js (wording no longer pins 💪).
+
+### 🔍 Root cause
+- The card's heading and count carried emoji in their strings. Each device draws emoji its own way: Apple's 📅 is a page that always reads "Jul 17", which looked wrong on 24 Dec. Emoji labels also go against the glossy, no-emoji look the owner chose.
+
+### 🔧 Changes
+- "Today" / "오늘" now opens with a drawn calendar (no date on it); the holding-strong count opens with a drawn shield with a tick. Both are line icons in the lobby's style, in the text colour, so they follow light and dark mode.
+- New shared icon kit for every page: tools/build-icons.js writes the icons into app.css between the tp-icons markers; RRG.ic(name) draws one.
+
+### ✅ Checks
+- tests/check-v2654.js — 10 checks; fails on v2.65.3. All suites pass.
+
+---
+
 ## 🚀 [2.65.3] — 2026-12-23 AEDT — 🏟️ Phone seats: long names end with …
 
 **Status: 🚀 DEPLOYED to Test** (seen checking v2.65.2; revert point 3809d3f). **Files:** lobby.css, the live pages (`?v=2.65.3`), tests/check-v2653.js (NEW).

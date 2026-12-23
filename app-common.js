@@ -4007,6 +4007,11 @@ function rrgT(key, params){
   return s;
 }
 RRG.t = rrgT;
+// v2.65.4: a drawn label icon from the site's icon kit (tp-icons in
+// app.css, built by tools/build-icons.js). Labels never carry emoji:
+// they draw differently on every device.
+function rrgIc(name){ return '<span class="tp-ic tp-ic-' + String(name).replace(/[^a-z0-9-]/g, "") + '" aria-hidden="true"></span>'; }
+RRG.ic = rrgIc;
 
 // ── The tap verse picker (v2.44.0) ──
 // The owner's review answers, 23 Dec 2026: the five dropdowns become a
