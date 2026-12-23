@@ -50,6 +50,7 @@ check("level G in Korean names 20–22장", /레벨 G는 계시록 20–22장 �
 check("30% says about 30% hidden", /^30%: about 30%/.test(note(30, "A", "en")));
 check("0% says nothing is hidden", /^0%: nothing is hidden/.test(note(0, "A", "en")));
 
+check("Origin's exam score says Level / 레벨 in the screen language", /'<span class="lvl-score">'\+tpT\("org\.level"\)\+' '\+lv\.id/.test(org));
 // 3. Stamp names the translation.
 check("Stamp's verse line adds the translation", /RRG\.verName\(stPlay\.ver\)/.test(st) && /stPlay\.ver = room\.passage\.ver;/.test(st) && /stPlay\.ver = stSolo\.passage\.ver;/.test(st));
 

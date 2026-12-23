@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.79.1] — 2026-12-24 AEDT — 🌐 Origin's exam score in Korean
+
+**Status: 🚀 DEPLOYED to Test**. **Files:** origin.html, the live pages (`?v=2.79.1`), tests/check-v2780.js.
+
+- Found while checking v2.78.0 live: an exam level's score beside each chapter read "Level B: 0 / 100" on Korean screens. It now reads "레벨 B: 0 / 100" (the page's own Level word).
+
+---
+
 ## 🚀 [2.79.0] — 2026-12-24 AEDT — 👥 Friends online
 
 **Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 23 Dec 2026 ("where can we add a 'Friends Online' section? To encourage users to get started on studying together with mates through ease of visibility in seeing their mates online"; thumbs-up to both placements). **Files:** app-common.js (RRG.onlineFriends, RRG.friendsOnlineHTML, the top-bar count and its pop-over), home.html, status.css, icons.js, the live pages (`?v=2.79.0`), tests/check-v2790.js (NEW).
