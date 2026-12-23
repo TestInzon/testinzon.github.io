@@ -1875,15 +1875,15 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.58.0">
-<script src="grand.js?v=2.58.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.58.0">
-<script src="nav-groups.js?v=2.58.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.58.1">
+<script src="grand.js?v=2.58.1" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.58.1">
+<script src="nav-groups.js?v=2.58.1" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.58.0">
-<script src="sfx.js?v=2.58.0"></script>
-<script src="conn.js?v=2.58.0"></script>
-<script src="liquid-glass.js?v=2.58.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.58.1">
+<script src="sfx.js?v=2.58.1"></script>
+<script src="conn.js?v=2.58.1"></script>
+<script src="liquid-glass.js?v=2.58.1" defer></script>
 </head>
 <body class="grand">
 
@@ -2093,7 +2093,7 @@ var TP_STRINGS = {
   "nav.messages": { en: "Messages", ko: "메시지" },
   "nav.origin": { en: "Origin", ko: "Origin" },
   "nav.showdown": { en: "Fast & Victorious", ko: "빠른 승리" },
-  "nav.stamp": { en: "Stamp the Word", ko: "Stamp the Word" },
+  "nav.stamp": { en: "Stamp the Word", ko: "말씀 도장" },
   "nav.settings": { en: "Settings", ko: "설정" },
   "nav.study": { en: "Study", ko: "공부" },
   "nav.games": { en: "Games", ko: "게임" },
@@ -2210,7 +2210,8 @@ var TP_STRINGS = {
   "org.syncSaved": { en: "✓ Words saved", ko: "✓ 단어 저장됨" },
   "org.returnToSession": { en: "↩ Return to Session", ko: "↩ 세션으로 돌아가기" },
   "org.sessionWaiting": { en: "You have a Fast & Victorious session waiting", ko: "기다리고 있는 빠른 승리 세션이 있어요" },
-  "org.sessionWaitingImp": { en: "You have an Impostor session waiting", ko: "기다리고 있는 Impostor 세션이 있어요" }
+  "org.sessionWaitingImp": { en: "You have an Impostor session waiting", ko: "기다리고 있는 Impostor 세션이 있어요" },
+  "org.sessionWaitingStamp": { en: "You have a Stamp the Word session waiting", ko: "기다리고 있는 말씀 도장 세션이 있어요" }
 };
   function tpLangPref(){
     try {
@@ -4672,6 +4673,13 @@ init();
      the hub pages. The slot is always in the bar, so the pill fading
      in can never move the mark or the chip. */
   var sessionSlot = document.getElementById("projSession");
+  /* v2.58.1: Origin's own copy of the game name and page, matching
+     RRG.gameName / RRG.gameUrl in app-common.js. Before this, a
+     Stamp the Word session or invite read "Fast & Victorious" here
+     and opened that game's page, and the names stayed English in
+     Korean. */
+  function tpGameUrl(game){ return game === "impostor" ? "impostor.html" : game === "stamp" ? "stamp.html" : "fast-victorious.html"; }
+  function tpGameName(game){ return game === "impostor" ? "Impostor" : tpT(game === "stamp" ? "nav.stamp" : "nav.showdown"); }
   function renderSessionPill(){
     if (!sessionSlot) return;
     var s = null;
@@ -4685,9 +4693,9 @@ init();
          page, with its own waiting title. */
       var a = document.createElement("a");
       a.className = "tb-session";
-      a.href = HUB + (s.game === "impostor" ? "impostor.html" : "fast-victorious.html");
+      a.href = HUB + tpGameUrl(s.game);
       a.textContent = tpT("org.returnToSession");
-      a.title = tpT(s.game === "impostor" ? "org.sessionWaitingImp" : "org.sessionWaiting");
+      a.title = tpT(s.game === "impostor" ? "org.sessionWaitingImp" : s.game === "stamp" ? "org.sessionWaitingStamp" : "org.sessionWaiting");
       sessionSlot.innerHTML = ""; sessionSlot.appendChild(a);
     } else {
       sessionSlot.innerHTML = "";
@@ -5594,8 +5602,8 @@ init();
     var others = tpBanner.queue.length - 1;
     var el = tpInviteBannerEl();
     el.innerHTML =
-      '<div class="ib-text">' + (isImp ? "🎭" : "🎮") + " " +
-        tpT("banner.invited", { name: tpEsc(inv.from || tpT("notify.aFriend")), game: isImp ? "Impostor" : "Fast & Victorious" }) + "</div>" +
+      '<div class="ib-text">' + (isImp ? "🎭" : inv.game === "stamp" ? "🖊" : "🎮") + " " +
+        tpT("banner.invited", { name: tpEsc(inv.from || tpT("notify.aFriend")), game: tpGameName(inv.game) }) + "</div>" +
       '<div class="ib-actions">' +
         '<button type="button" class="ib-join" data-ib-join="' + tpEsc(code) + '">' + tpT("banner.join") + "</button>" +
         '<button type="button" class="ib-dismiss" data-ib-dismiss="' + tpEsc(code) + '">' + tpT("banner.dismiss") + "</button>" +
@@ -5615,7 +5623,7 @@ init();
     }
     try { window.sessionStorage.setItem("rrgJoinInvite", code); } catch(e){}
     tpInviteBannerHide();
-    try { window.location.replace(inv.game === "impostor" ? "impostor.html" : "fast-victorious.html"); } catch(e){}
+    try { window.location.replace(tpGameUrl(inv.game)); } catch(e){}
   }
   function tpInviteBannerDismiss(code){
     tpBanner.queue = tpBanner.queue.filter(function(c){ return c !== code; });
@@ -5870,7 +5878,7 @@ init();
       notifySeen.invTs[code] = (map[code] && map[code].ts) || 0;
       var entry = map[code] || {};
       var name = entry.from || tpT("notify.aFriend");
-      var game = entry.game === "impostor" ? "Impostor" : "Fast & Victorious";
+      var game = tpGameName(entry.game);
       rrgNotifyFire({
         kind: "inv", tag: "inv:" + code,
         title: name,

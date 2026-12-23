@@ -1323,7 +1323,7 @@ function achievementsHTML(earned){
       }
       return a.i - b.i;
     }).map(function(x){ return x.def; });
-    const programLabel = program === "showdown" ? "🎮 Fast & Victorious" : "📖 Origin";
+    const programLabel = program === "showdown" ? "🎮 " + rrgT("nav.showdown") : "📖 " + rrgT("nav.origin");   // v2.58.1: from the string table (was fixed English)
     html += '<div class="ach-group">' + programLabel + "</div>";
     html += '<div class="ach-collapsible"><div class="ach-clip"><div class="ach-grid">';
     ordered.forEach(function(def){
@@ -1456,7 +1456,7 @@ rrgWireAchievements();
 const ACH_POP_HOLD_MS = 450, ACH_POP_GRACE_MS = 250;
 let achPopEl = null, achPopTile = null, achPopPinned = false;
 let achPopCloseTimer = null, achPopPress = null, achPopHoldAt = 0;
-function achPopProgramLabel(program){ return program === "showdown" ? "🎮 Fast & Victorious" : "📖 Origin"; }
+function achPopProgramLabel(program){ return program === "showdown" ? "🎮 " + rrgT("nav.showdown") : "📖 " + rrgT("nav.origin"); }
 // The popover's words for one achievement, as data (stub-tested).
 function achPopContent(def, earned, when){
   return {
@@ -2398,8 +2398,10 @@ RRG.startGameInvite = function(fuid, game){
 // is fast-victorious.html — renamed before Go Live, with a
 // redirect stub left at showdown.html. Only the URL changed:
 // the game value stays "showdown" everywhere it is stored.
+// v2.58.1: names come from the string table, so Korean shows
+// 말씀 도장 / 빠른 승리 (they were fixed English before).
 RRG.gameName = function(game){
-  return game === "impostor" ? "Impostor" : game === "stamp" ? "Stamp the Word" : "Fast & Victorious";
+  return game === "impostor" ? "Impostor" : rrgT(game === "stamp" ? "nav.stamp" : "nav.showdown");
 };
 RRG.gameUrl = function(game){
   return game === "impostor" ? "impostor.html" : game === "stamp" ? "stamp.html" : "fast-victorious.html";
@@ -2803,7 +2805,7 @@ const RRG_STRINGS = {
      keeps the game's name in Latin script, the table's own
      precedent for this name (home.pickStamp,
      shell.sessionTitleStamp) and for nav.origin. */
-  "nav.stamp":       { en: "Stamp the Word", ko: "Stamp the Word" },
+  "nav.stamp":       { en: "Stamp the Word", ko: "말씀 도장" },   // v2.58.1: the owner chose 말씀 도장 (23 Dec 2026)
   "nav.settings":    { en: "Settings", ko: "설정" },
   "nav.study":       { en: "Study", ko: "공부" },
   "nav.games":       { en: "Games", ko: "게임" },
@@ -2819,7 +2821,10 @@ const RRG_STRINGS = {
      session's pill carries its own title (see rrgRenderSessionPill). */
   "shell.sessionTitleImp": { en: "You have an Impostor session waiting", ko: "Impostor 세션이 기다리고 있어요" },
   /* v2.28.0: a Stamp the Word session's pill carries its own title. */
-  "shell.sessionTitleStamp": { en: "You have a Stamp the Word session waiting", ko: "Stamp the Word 세션이 기다리고 있어요" },
+  /* v2.58.1: the two game pages' browser-tab titles. */
+  "page.stamp":      { en: "Stamp the Word — 13 Pages Project", ko: "말씀 도장 — 13 Pages Project" },
+  "page.showdown":   { en: "Fast & Victorious — 13 Pages Project", ko: "빠른 승리 — 13 Pages Project" },
+  "shell.sessionTitleStamp": { en: "You have a Stamp the Word session waiting", ko: "말씀 도장 세션이 기다리고 있어요" },
   /* ── theme + language controls ── */
   "theme.label":     { en: "Theme", ko: "테마" },
   "theme.light":     { en: "☀️ Light", ko: "☀️ 라이트" },
@@ -3211,7 +3216,7 @@ const RRG_STRINGS = {
   "home.pickShowdown": { en: "🎮 Fast & Victorious", ko: "🎮 빠른 승리" },
   "home.pickImpostor": { en: "🎭 Impostor", ko: "🎭 Impostor" },
   /* v2.28.0: the chooser offers Stamp the Word beside Fast & Victorious. */
-  "home.pickStamp":    { en: "🖊 Stamp the Word", ko: "🖊 Stamp the Word" },
+  "home.pickStamp":    { en: "🖊 Stamp the Word", ko: "🖊 말씀 도장" },
   "home.tileStampSub": { en: "Verses with words missing — stamp them in against the clock, solo or with friends, up to 10 players.", ko: "단어가 빠진 구절 — 시계와 겨루며 단어를 찍어 넣으세요. 혼자서도, 친구들과 최대 10명까지 함께도." },
   "home.requestsCount": { en: "📩 Friend requests · {n}", ko: "📩 친구 요청 · {n}" },
   "home.sentCount":    { en: "📤 Sent · {n}", ko: "📤 보낸 요청 · {n}" },
@@ -3736,7 +3741,7 @@ const RRG_STRINGS = {
   "st.mpH":            { en: "👥 Multiplayer · 1–10 players", ko: "👥 멀티플레이어 · 1–10명" },
   "st.mpNote":         { en: "The host creates a match from the verses and settings above. Friends can join from another computer, network or country with the six-character code. Solo play always remains available.", ko: "방장은 위의 구절과 설정으로 경기를 만들어요. 친구들은 여섯 자리 코드로 다른 컴퓨터, 네트워크, 나라에서도 들어올 수 있어요. 혼자 플레이는 언제나 가능해요." },
   "st.soloNote":       { en: "No room, no code, no waiting — a solo match with the verses and settings above.", ko: "방도, 코드도, 기다림도 없이 — 위의 구절과 설정으로 혼자 경기를 해요." },
-  "st.settingsH":      { en: "⚙️ Stamp settings", ko: "⚙️ Stamp 설정" },
+  "st.settingsH":      { en: "⚙️ Stamp settings", ko: "⚙️ 말씀 도장 설정" },
   "st.hidePre":        { en: "🙈 Hide: ", ko: "🙈 숨기기: " },
   "st.hidePost":       { en: " of the words", ko: "의 단어" },
   "st.hideNote":       { en: "How much of each verse is blanked out. Everyone in the room sees the same blanks. In a room, the host or a co-host sets this for everyone.", ko: "각 구절에서 얼마나 비워 둘지 정해요. 방 안의 모두가 같은 빈칸을 봐요. 방에서는 방장이나 공동 방장이 모두를 위해 설정해요." },
@@ -6958,7 +6963,7 @@ RRG.openGameCard = function(key){
   if (rrgGameCardTimer){ clearTimeout(rrgGameCardTimer); rrgGameCardTimer = null; }
   el.querySelector("#tcCover").src = rrgGameCover(def);
   el.querySelector("#tcIcon").src = def.icon;
-  el.querySelector("#tcTitle").textContent = def.title;
+  el.querySelector("#tcTitle").textContent = rrgT("nav." + key);   // v2.58.1: was def.title, English in Korean too
   el.querySelector("#tcDesc").textContent = rrgT("game." + key + ".desc");
   // Minimalism: Play exists only where a game page exists; the
   // in-development note takes its place, never a dead button.

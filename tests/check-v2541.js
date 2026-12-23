@@ -27,8 +27,6 @@ check("Origin's own strings were read (" + Object.keys(ORG).length + ")", Object
 const SAME_OK = {
   "nav.origin": "the study mode's name, Origin, is used as is in Korean",
   "org.sealedBtn": "the owner: keep the Level and Sealed names (\"no rename\")",
-  "nav.stamp": "no Korean name for Stamp the Word yet; asked the owner (23 Dec)",
-  "home.pickStamp": "same name as nav.stamp",
   "home.pickImpostor": "the Impostor game's name",
 };
 const PH_OK = /^\{noun\}$/;   // Korean doesn't pluralise, so {noun} may drop

@@ -14,6 +14,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.58.1] — 2026-12-23 AEDT — 🇰🇷 Stamp the Word is 말씀 도장 in Korean; game names follow the language
+
+**Status: 🚀 DEPLOYED to Test** (the owner, asked what to call Stamp the Word in Korean, e.g. 말씀 도장: "I think the first one?"; revert point fa4674a). **Files:** app-common.js, origin.html, stamp.html, fast-victorious.html, the 8 live pages (`?v=2.58.1`), tests/check-v2541.js, tests/check-v2581.js (NEW).
+
+### 🔍 Root cause
+- Game names were written as fixed English in code outside the string tables: the name inside invite banners and notices (`RRG.gameName`), the game card's title on Home, the browser-tab title, and the 🎮 label on achievement dates. So they stayed English on the Korean site, Fast & Victorious (빠른 승리) as well.
+- Origin keeps its own copy of the game list, and that copy only knew Fast & Victorious and Impostor: a Stamp the Word invite or waiting session seen from Origin said "Fast & Victorious" and opened that game's page instead of Stamp's.
+
+### 🔧 Changes
+- **말씀 도장** wherever the game is named in Korean: side menu, Home tile and game card, the game page's heading and tab title, the game chooser (🖊 말씀 도장), the settings heading (⚙️ 말씀 도장 설정), the waiting-session note, invite banners and notices, in app-common and Origin. English stays "Stamp the Word".
+- Invite banners, notices, the game card title, achievement date labels and the two game pages' tab titles now come from the string tables, so Fast & Victorious reads 빠른 승리 in Korean too.
+- Origin: a Stamp invite or session now says 말씀 도장 / Stamp the Word with 🖊, and Join or Return opens stamp.html.
+- Nothing stored in Firebase changes (invites and sessions keep their `game` value; only how it is shown changed).
+
+### ✅ Checks
+- tests/check-v2581.js — 31 checks: the Korean name in both dictionaries, no Korean string still says "Stamp", tab titles translated, `RRG.gameName` and Origin's helpers run in both languages and route all three games, and a sweep that fails on any game name written as fixed English in code (it fails 17 of 23 on the old files).
+- tests/check-v2541.js — the "no Korean name yet" exemption for Stamp is removed, so Korean can never be left as the English again.
+
+---
+
 ## 🚀 [2.58.0] — 2026-12-23 AEDT — 🌅 Watchman removed; long achievement names scroll
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "Remove watchman achievement" and, for names cut off like "Watchman on the", "Scroll"; revert point 02af462). **Files:** app-common.js, app.css, fast-victorious.html, the 8 live pages (`?v=2.58.0`), tests/check-v2580.js (NEW).
