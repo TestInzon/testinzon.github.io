@@ -14,9 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.46.0] — 2026-12-23 AEDT — 🎭 The look split: calm hub, grand Home and Origin, games pushed further
+## 🔨 [2.46.1] — 2026-12-23 AEDT — 🌙 Two dark-theme fixes from the v2.46.0 walk
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `look-split`, rebased onto main after v2.45.1; waits for the owner's yes to go on Test). **Source:** the owner, 23 Dec 2026: "let's revert to the previous design but maybe even more grander and expensive for the Home and Origin. And allow the complete change in vibe for the Games", then "All Yes" to: Friends, Profile, Settings and sign-in back to the calm look too; Home and Origin in deeper Muse blue with a touch of gold, a large cover-art banner on Home, softer shadows, bigger refined type and a gentle fade-in; the games pushed further with a darker stage, the art at full strength and bigger comic numbers and bursts. **Files:** grand.css (NEW), comic.css, home.html, origin.html, index.html, friends.html, profile.html, settings.html, tests/check-v2460.js (NEW), tests/check-v2430.js, CHANGELOG.md. No database-rules change.
+**Status: 🔨 BUILT** (found on the v2.46.0 walk on Test). **Files:** comic.css, tests/check-v2460.js, CHANGELOG.md.
+- The game panels' headings ("1 · How do you want to play?", "2 · Choose your verses", "Your result") were black on the dark panel and almost invisible. They are white in the dark theme now. (This was already true since v2.43.0; the darker stage made it obvious.)
+- The verses between the first and last pick in the tap picker now carry a clearly visible blue tint and outline in both themes.
+
+---
+
+## 🚀 [2.46.0] — 2026-12-23 AEDT — 🎭 The look split: calm hub, grand Home and Origin, games pushed further
+
+**Status: 🚀 DEPLOYED to Test** (23 Dec 2026, Pages run #119, commit 1b6e475, on the owner's "yes" to putting the new looks on Test with the menu; revert point 68bb7a2. Walked: Home and Origin at 1440 and 500 wide, light and dark; Settings calm; F&V phone dark — two fixes → v2.46.1. Cross-chapter verse range 1:19 – 2:3 · 136 words still works). **Source:** the owner, 23 Dec 2026: "let's revert to the previous design but maybe even more grander and expensive for the Home and Origin. And allow the complete change in vibe for the Games", then "All Yes" to: Friends, Profile, Settings and sign-in back to the calm look too; Home and Origin in deeper Muse blue with a touch of gold, a large cover-art banner on Home, softer shadows, bigger refined type and a gentle fade-in; the games pushed further with a darker stage, the art at full strength and bigger comic numbers and bursts. **Files:** grand.css (NEW), comic.css, home.html, origin.html, index.html, friends.html, profile.html, settings.html, tests/check-v2460.js (NEW), tests/check-v2430.js, CHANGELOG.md. No database-rules change.
 
 ### 🔙 1 · The hub pages go back to the calm look
 - index (sign-in), Home, Friends, Profile, Settings and Origin no longer load comic.css or the comic fonts. comic.css now loads on the two game pages only; its hub burst background and the "clean register" are removed.
