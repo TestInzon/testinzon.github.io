@@ -38,7 +38,7 @@
     "sd.chooseMusic": "music", "sd.guestSetupH": "user", "sd.waitingTitle": "hourglass", "sd.raceH": "flag",
     "sd.waitTimeLeft": "clock", "sd.endRound": "stop", "sd.leaveGame": "signout", "sd.roundsSetting": "repeat",
     "sd.liveCounterT": "chart", "sd.recapH": "trophy", "sd.gameRecapH": "trophy",
-    "st.mpH": "users", "st.settingsH": "gear", "st.hidePre": "eyeoff", "st.lenLabel": "clock", "st.roundsLabel": "repeat",
+    "st.mpH": "users", "st.settingsH": "gear", "st.hidePre": "eyeoff", "st.lenLabel": "clock", "st.timeLeft": "clock", "st.roundsLabel": "repeat",
     "st.bankLabel": "puzzle", "st.matchBoard": "trophy", "st.standingsH": "trophy", "st.recapH": "trophy", "st.gameRecapH": "trophy",
     // Impostor
     "imp.setupH": "mask", "imp.createRoom": "plus", "imp.lobbyTitle": "mask", "imp.sessionTally": "trophy", "imp.botsCanImp": "bot",

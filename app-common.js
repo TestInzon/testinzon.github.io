@@ -2720,6 +2720,12 @@ RRG.refText = function(label){
   const s = String(label);
   return langPref() === "ko" ? s.replace(/^Revelation(?= )/, "계시록") : s;
 };
+// v2.76.0: a translation's short name as the page shows it, for
+// lines that say which passage is being asked for.
+RRG.verName = function(ver){
+  const names = { niv2011: "NIV 2011", niv1984: "NIV 1984", korean: "개역한글" };
+  return names[ver] || (ver ? String(ver) : "");
+};
 // v2.67.0: a drawn icon (was an emoji); callers put it in markup.
 RRG.gameEmoji = function(game){
   return rrgIc(game === "impostor" ? "mask" : game === "stamp" ? "stamp" : "gamepad");
@@ -3732,7 +3738,8 @@ const RRG_STRINGS = {
   "sd.hideNote":       { en: "The scaffold level for the round — lower it while a passage is being learned. 100% hides everything, as usual. In a room, the host or a co-host sets this for everyone.", ko: "이 라운드의 도움 수준 — 본문을 익히는 동안 낮춰 보세요. 100%는 평소처럼 전부 숨겨요. 방에서는 호스트나 공동 호스트가 모두를 위해 정해요." },
   "sd.testH":          { en: "3 · Recite from memory", ko: "3 · 기억해서 암송하기" },
   "sd.targetTime":     { en: "Target time {t}", ko: "목표 시간 {t}" },
-  "sd.targetTimeDash": { en: "Target time –", ko: "목표 시간 –" },
+  "sd.targetTimeOver": { en: "Target time {t} · {o} over", ko: "목표 시간 {t} · {o} 초과" },
+  "sd.reciteRef":      { en: "{ref} · {ver}", ko: "{ref} · {ver}" },
   "sd.typePh":         { en: "Type the passage from memory, word for word…", ko: "기억한 본문을 한 단어씩 입력하세요…" },
   "sd.gradeMe":        { en: "Finish", ko: "완료" },
   "sd.peek":           { en: "Peek at the text", ko: "본문 엿보기" },
@@ -4026,6 +4033,7 @@ const RRG_STRINGS = {
   "st.hidePost":       { en: " of the words", ko: "의 단어" },
   "st.hideNote":       { en: "How much of each verse is blanked out. Everyone in the room sees the same blanks. In a room, the host or a co-host sets this for everyone.", ko: "각 구절에서 얼마나 비워 둘지 정해요. 방 안의 모두가 같은 빈칸을 봐요. 방에서는 호스트나 공동 호스트가 모두를 위해 설정해요." },
   "st.lenLabel":       { en: "Round length", ko: "라운드 길이" },
+  "st.timeLeft":       { en: "Time left", ko: "남은 시간" },
   "st.roundsLabel":    { en: "Rounds", ko: "라운드 수" },
   "st.roundsNote":     { en: "How many rounds the match runs. Points add up across rounds.", ko: "경기가 몇 라운드로 진행될지 정해요. 점수는 라운드마다 쌓여요." },
   "st.lobbySettings":  { en: "{pct}% hidden · {sec}s a round · {rounds} rounds", ko: "{pct}% 숨김 · 라운드당 {sec}초 · {rounds}라운드", one: "{pct}% hidden · {sec}s a round · {rounds} round", count: "rounds" },

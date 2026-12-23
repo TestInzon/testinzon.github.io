@@ -1318,6 +1318,13 @@ body.wide{ max-width:1060px; --cw:1060px; }
 .target-track{ height:6px; border-radius:var(--radius-pill); background:var(--inset); overflow:hidden; }
 .target-fill{ height:100%; width:0%; border-radius:var(--radius-pill); background:var(--accent); transition:width .25s linear; }
 .target-fill.over{ background:var(--orange); }
+/* v2.76.0: an unknown target draws no track (it used to fill). */
+.target-bar.no-target .target-track{ visibility:hidden; }
+/* v2.76.0: the passage + translation a recite step asks for, under
+   its title (Fast & Victorious recite and result panels). */
+.recite-ref{ font-size:1.25rem; font-weight:700; letter-spacing:-.01em; color:var(--ink); margin:-4px 0 12px; }
+.recite-ref[hidden]{ display:none; }
+@media (max-width:600px){ .recite-ref{ font-size:1.1rem; } }
 /* The finish-line grace countdown line. */
 .grace-line{ color:var(--orange-text); font-weight:600; }
 /* The random-draw scaffold: visible prompt words with blanks. */

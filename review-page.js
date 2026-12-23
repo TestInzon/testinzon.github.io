@@ -689,7 +689,7 @@ function openTest(){
   var g = pg.goal;
   if (!g) return;
   var keys = G.keys(g);
-  pg.ts = { keys: keys, i: 0, pass: 0, missed: [], text: null, checked: false, done: false };
+  pg.ts = { keys: keys, tr: g.tr, i: 0, pass: 0, missed: [], text: null, checked: false, done: false };
   openSheet(top(T("tsH")) + '<p class="rv-loading">…</p>');
   R.loadText(g.tr).then(function(ch){
     if (!pg.ts) return;
@@ -704,7 +704,8 @@ function testVerse(){
   var ts = pg.ts, k = ts.keys[ts.i], p = R.keyParts(k);
   ts.checked = false;
   openSheet(top(T("tsH"), '<span class="rv-progress">' + esc(T("tsProgress", { i: ts.i + 1, n: ts.keys.length })) + '</span>') +
-    '<p class="rv-ref">' + esc(R.T("ref", { c: p[0], v: p[1] })) + '</p>' +
+    // v2.76.0: each verse card names its translation too, not only the intro.
+    '<p class="rv-ref">' + esc(R.T("ref", { c: p[0], v: p[1] })) + (ts.tr ? ' <span class="rv-ref-ver">· ' + esc(R.verName(ts.tr)) + '</span>' : '') + '</p>' +
     '<label class="rv-label" for="tsInput">' + esc(T("tsPrompt")) + '</label>' +
     '<textarea id="tsInput" rows="5" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>' +
     '<div id="tsResult" class="rv-result hidden" aria-live="polite"></div>' +

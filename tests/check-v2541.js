@@ -28,6 +28,7 @@ const SAME_OK = {
   "nav.origin": "the study mode's name, Origin, is used as is in Korean",
   "org.sealedBtn": "the owner: keep the Level and Sealed names (\"no rename\")",
   "home.pickImpostor": "the Impostor game's name",
+  "sd.reciteRef": "only placeholders and a separator: the reference and translation name arrive translated",
 };
 const PH_OK = /^\{noun\}$/;   // Korean doesn't pluralise, so {noun} may drop
 const ph = s => (s.match(/\{[a-zA-Z0-9_]+\}/g) || []).sort();

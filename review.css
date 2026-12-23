@@ -193,3 +193,4 @@ html.rv-open, html.rv-open body{ overflow:hidden; }
   .rs-ed-grid .rs-ed-sub{ grid-column:1 / -1; }
 }
 #rsClose{ display:inline-grid; place-items:center; }
+.rv-ref-ver{ font-weight:500; font-size:.72em; color:var(--ink-light); }

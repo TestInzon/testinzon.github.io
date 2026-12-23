@@ -11,11 +11,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.75.1">
-<link rel="stylesheet" href="status.css?v=2.75.1">
-<link rel="stylesheet" href="icons.css?v=2.75.1">
-<script src="icons.js?v=2.75.1"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.75.1">
+<link rel="stylesheet" href="app.css?v=2.76.0">
+<link rel="stylesheet" href="status.css?v=2.76.0">
+<link rel="stylesheet" href="icons.css?v=2.76.0">
+<script src="icons.js?v=2.76.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.76.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -69,16 +69,16 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.75.1">
-<link rel="stylesheet" href="nav-groups.css?v=2.75.1">
-<script src="nav-groups.js?v=2.75.1" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.76.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.76.0">
+<script src="nav-groups.js?v=2.76.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.75.1">
-<script src="sfx.js?v=2.75.1"></script>
-<script src="conn.js?v=2.75.1"></script>
-<script src="liquid-glass.js?v=2.75.1" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.75.1">
-<script src="lobby.js?v=2.75.1"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.76.0">
+<script src="sfx.js?v=2.76.0"></script>
+<script src="conn.js?v=2.76.0"></script>
+<script src="liquid-glass.js?v=2.76.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.76.0">
+<script src="lobby.js?v=2.76.0"></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -728,12 +728,18 @@ try {
 
 <div class="panel hidden" id="testPanel">
   <h2 class="px-h" data-i18n="sd.testH">3 · Recite from memory</h2>
+  <!-- v2.76.0 (the owner, 24 Dec 2026): the panel names what it asks
+       for — the passage and its translation — right under the
+       title, so the player never has to guess (the round strip
+       at the top of the screen is easy to miss and scrolls away
+       on a phone). Drawn by reciteRefPaint. -->
+  <p class="recite-ref" id="reciteRef"></p>
   <!-- v2.8.0 (the owner): the target time — roughly how long an average
        reciter would take for this passage, from its word count.
        The bar fills toward it; passing it only changes the colour.
        No cutoff, no penalty — accuracy is still what wins. -->
   <div id="targetBar" class="target-bar hidden">
-    <div class="target-line"><span id="targetTimeLabel" data-i18n="sd.targetTimeDash">Target time –</span><span id="targetElapsed">0:00</span></div>
+    <div class="target-line"><span id="targetTimeLabel"></span><span id="targetElapsed">0:00</span></div>
     <div class="target-track"><div id="targetFill" class="target-fill"></div></div>
   </div>
   <p class="note" id="roundStatus"></p>
@@ -781,6 +787,7 @@ try {
 
 <div class="panel hidden" id="resultPanel">
   <h2 class="px-h" data-i18n="sd.resultH">Your result</h2>
+  <p class="recite-ref" id="resultRef"></p>
   <div class="score-wrap">
     <div class="score-big" id="scoreBig">–</div>
     <div class="counts" id="countsBox"></div>
@@ -801,13 +808,13 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.75.1"></script>
-<script src="translations-niv1984.js?v=2.75.1"></script>
-<script src="translations-korean.js?v=2.75.1"></script>
-<script src="firebase-config.js?v=2.75.1"></script>
-<script src="status.js?v=2.75.1"></script>
-<script src="app-common.js?v=2.75.1"></script>
-<script src="race-bar.js?v=2.75.1"></script>
+<script src="translations-niv2011.js?v=2.76.0"></script>
+<script src="translations-niv1984.js?v=2.76.0"></script>
+<script src="translations-korean.js?v=2.76.0"></script>
+<script src="firebase-config.js?v=2.76.0"></script>
+<script src="status.js?v=2.76.0"></script>
+<script src="app-common.js?v=2.76.0"></script>
+<script src="race-bar.js?v=2.76.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -4979,6 +4986,7 @@ function enterRoundChrome(){
   if (label){
     try { label.textContent = RRG.t("sd.roundLabel", { label: RRG.refText(refLabel(getPassage())) }); } catch(e){}
   }
+  reciteRefPaint();
 }
 function exitRoundChrome(){ document.body.classList.remove("in-round"); }
 function roundExit(){
@@ -5031,13 +5039,7 @@ function targetTick(){
   const bar = $("targetBar");
   if (!bar) return;
   const elapsed = targetUi.frozenMs != null ? targetUi.frozenMs : Math.max(0, Date.now() - targetUi.startedAt);
-  $("targetElapsed").textContent = mpFormatDuration(elapsed);
-  $("targetTimeLabel").textContent = RRG.t("sd.targetTime", { t: mpFormatDuration(targetUi.targetMs) });
-  const pct = targetUi.targetMs > 0 ? Math.min(100, (elapsed / targetUi.targetMs) * 100) : 100;
-  $("targetFill").style.width = pct + "%";
-  const over = targetUi.targetMs > 0 && elapsed > targetUi.targetMs;
-  $("targetFill").classList.toggle("over", over);
-  bar.classList.toggle("over", over);
+  targetPaint(elapsed);
   graceTick();
   /* v2.35.0 ("end-round-silent-seat", the cadence half of
      the fix): the playing sweep also runs on this 250ms
@@ -5048,6 +5050,46 @@ function targetTick(){
      self-guarded (mpSweepBusy, manager-only, every action
      condition-checked), so ticking it is safe. */
   if (mpState.room && mpState.room.status === "playing") mpSweepOffline(mpState.room);
+}
+// v2.76.0 (the owner, 24 Dec 2026 — "Target time –" with a full orange
+// bar): the label had a data-i18n key, so any re-translation of the
+// page (a language change landing once the round's clock had
+// stopped) put the static "Target time –" back over the real time,
+// and an unknown target drew the bar full. The label is now drawn
+// only here, the language change repaints it, an unknown target
+// hides the track instead of filling it, and past the target the
+// label says by how much (the bar is full and orange then).
+function targetPaint(elapsedMs){
+  const bar = $("targetBar");
+  if (!bar) return;
+  const elapsed = elapsedMs != null ? elapsedMs
+    : (targetUi.frozenMs != null ? targetUi.frozenMs : Math.max(0, Date.now() - targetUi.startedAt));
+  const known = targetUi.targetMs > 0;
+  const over = known && elapsed > targetUi.targetMs;
+  $("targetElapsed").textContent = mpFormatDuration(elapsed);
+  $("targetTimeLabel").textContent = !known ? ""
+    : over ? RRG.t("sd.targetTimeOver", { t: mpFormatDuration(targetUi.targetMs), o: mpFormatDuration(elapsed - targetUi.targetMs) })
+    : RRG.t("sd.targetTime", { t: mpFormatDuration(targetUi.targetMs) });
+  bar.classList.toggle("no-target", !known);
+  $("targetFill").style.width = (known ? Math.min(100, (elapsed / targetUi.targetMs) * 100) : 0) + "%";
+  $("targetFill").classList.toggle("over", over);
+  bar.classList.toggle("over", over);
+}
+// v2.76.0: the passage and translation the recite panel asks for,
+// and the same line on the result — "Revelation 1:2–3 · NIV 2011"
+// (계시록 1:2–3 · 개역한글 in Korean).
+function reciteRefText(p){
+  p = p || getPassage();
+  if (!p || !(p.chapter > 0)) return "";
+  return RRG.t("sd.reciteRef", { ref: RRG.refText(refLabel(p)), ver: RRG.verName(p.ver) });
+}
+function reciteRefPaint(){
+  let text = "";
+  try { text = reciteRefText(); } catch(e){ text = ""; }
+  ["reciteRef", "resultRef"].forEach(function(id){
+    const el = $(id);
+    if (el){ el.textContent = text; el.hidden = !text; }
+  });
 }
 function targetFreeze(durationMs){
   targetUi.frozenMs = Math.max(0, durationMs || 0);
@@ -5970,6 +6012,7 @@ function showResult(grade, saidText){
   const p = getPassage();
   // v2.50.0: the hand-in whoosh; a solo game then hears its result
   // (a room hears it when the winner is announced).
+  reciteRefPaint();
   sfx("handin");
   if (!mpState.active) setTimeout(function(){ sfx(grade.pct >= 80 ? "win" : "finish"); }, 520);
   $("scoreBig").textContent = grade.pct + "%";
@@ -6175,6 +6218,9 @@ function startSoloRound(){
   // hide-% scaffold applies. (Room rounds get both from the room
   // render instead — the room's settings rule there.)
   soloRoundStartedAt = Date.now();
+  // v2.76.0: a new solo round starts with an empty box — round 2
+  // used to open with round 1's typing still in it.
+  $("typeInput").value = "";
   targetShow(soloRoundStartedAt, targetTimeMs(getPassage().tokens.length));
   renderScaffold();
   enterRoundChrome();
@@ -6362,6 +6408,9 @@ $("mpRejoinBtn").addEventListener("click", function(){
   if (mySeat && mySeat.heldOut) return;
   $("testPanel").classList.remove("hidden");
   enterRoundChrome();
+  // v2.76.0: Back to the round brings the round's clock back too —
+  // stepping out hid it (targetHide) and nothing showed it again.
+  if (mpState.roundStartedAt) targetShow(mpState.roundStartedAt, targetTimeMs(getPassage().tokens.length));
   // v2.25.0: clearing the override returns the Round stage.
   sdStage.roundExited = false;
   sdApplyStage();
@@ -7696,6 +7745,10 @@ document.addEventListener("tp-lang-change", function(){
   buildSelectors();
   if (typeof mpState !== "undefined" && mpState.room) mpRenderRoom(mpState.room);
   if (typeof gameOnAccountChange === "function") gameOnAccountChange();
+  // v2.76.0: script-drawn lines in the round follow the switch.
+  reciteRefPaint();
+  if (!$("targetBar").classList.contains("hidden")) targetPaint();
+  if (document.body.classList.contains("in-round")) enterRoundChrome();
   // v2.62.0: keyed chat lines follow the language switch too.
   document.querySelectorAll("#chatMessages .chat-event").forEach(function(div){
     if (div.__tpEvent) div.textContent = chatEventLine(div.__tpEvent);
@@ -7842,6 +7895,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.75.1"></script>
+<script type="module" src="race3d.js?v=2.76.0"></script>
 </body>
 </html>

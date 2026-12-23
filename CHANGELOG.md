@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.76.0] — 2026-12-24 AEDT — 📖 Every recite step says which verses it asks for
+
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 24 Dec 2026 ("this page should show which verse(s) it is asking for … the user journey is hindered due to the verse itself not showing"; treat it as a flag and check the journeys). **Files:** fast-victorious.html, app-common.js, app.css, review-page.js, review.css, stamp.html, icons.js, the live pages (`?v=2.76.0`), tests/check-v2760.js (NEW), tests/check-v2541.js (allow-list line).
+
+- **Fast & Victorious, 3 · Recite from memory:** the passage and its translation now sit right under the title ("Revelation 1:2–3 · NIV 2011" / "계시록 1:2–3 · 개역한글"). Before, only the thin round strip at the top named it, which is easy to miss and scrolls away; with Random draw the player had no other way to know what was drawn. The result panel carries the same line.
+- **"Target time –" over a full orange bar:** the label kept a data-i18n key, so any re-translation of the page (a language change from another tab or device landing once the round's clock stopped) put the static "Target time –" back over the real time. The label is now drawn only by script and repainted on a language change; an unknown target hides the track instead of drawing it full; past the target the label says by how much ("Target time 0:20 · 0:41 over").
+- **Back to the round** (after stepping out of a room round) now brings the round clock back; it stayed hidden before.
+- **Solo match round 2+** starts with an empty typing box (it kept round 1's typing).
+- **Mock test:** each verse card names its translation beside the reference, not only the intro.
+- **Stamp the Word:** the round clock's label reads "Time left" / "남은 시간" (it counts down; it said "Round length").
+- **Check:** tests/check-v2760.js — every typing/recall step (F&V recite + result, daily review, mock test, Stamp) draws its reference; a sweep fails on any new verse typing box without a check; runs targetPaint and the ref line in English and Korean.
+
+---
+
 ## 🚀 [2.75.1] — 2026-12-23 AEDT — 👤 Account page shows at once
 
 **Status: 🚀 DEPLOYED to Test** (follow-up to v2.74.1). **Files:** account.html, the live pages (`?v=2.75.1`), tests/check-v2731.js.
