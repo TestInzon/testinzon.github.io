@@ -90,8 +90,8 @@ const SKY = '#bfe6ff';
 scene.background = new THREE.Color(SKY);
 scene.fog = new THREE.Fog(SKY, 120, 260);
 const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 500);
-scene.add(new THREE.HemisphereLight('#f4fbff', '#7aa35a', 1.45));
-const sun = new THREE.DirectionalLight('#fff3df', 1.75);
+scene.add(new THREE.HemisphereLight('#f4fbff', '#c3cfd8', 1.5));
+const sun = new THREE.DirectionalLight('#fff6e8', 1.9);
 sun.position.set(6, 12, 9);
 scene.add(sun);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -134,37 +134,66 @@ const S = (r, w = 28, h = 18) => new THREE.SphereGeometry(r, w, h);
 const RB = (w, h, d, r) => new RoundedBoxGeometry(w, h, d, 3, r);
 
 /* ---------- Finn (from his character sheet) ---------- */
-const FINN = { body: '#7ED9FD', top: '#8DA4F2', belly: '#F3E9EB', cheek: '#F6A3BE', eye: '#13233f', fin: '#7FA0F0' };
-function finnHeadGeo() {
-  const L = [], mid = new THREE.Color(FINN.body), top = new THREE.Color(FINN.top), t = new THREE.Color();
-  P(L, S(0.6, 44, 30), v => t.copy(mid).lerp(top, THREE.MathUtils.smoothstep(v.y, 0.0, 0.62) * 0.9), [0, 0, 0], [0, 0, 0], [1, 0.95, 1.04]);
-  P(L, S(0.42, 32, 20), FINN.belly, [0.3, -0.25, 0], [0, 0, 0], [0.86, 0.6, 1.15]);
-  P(L, S(0.15, 24, 16), '#8fdcff', [0.64, -0.12, 0], [0, 0, 0], [1.1, 0.72, 1.25]);
+const FINN = { body: '#7ED9FD', top: '#8DA4F2', belly: '#F3E9EB', cheek: '#F6A3BE', eye: '#13233f', fin: '#86A6F2', flip: '#74C8F5' };
+const sstep = THREE.MathUtils.smoothstep;
+function xf(list, from, pos = [0, 0, 0], rot = [0, 0, 0], scl = [1, 1, 1]) {
+  const m = new THREE.Matrix4().compose(new THREE.Vector3(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new THREE.Vector3(...scl));
+  for (const p of from) { p.g.applyMatrix4(m); list.push(p); }
+}
+function extrude(shape, depth, bevel) {
+  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 18 });
+  g.translate(0, 0, -depth / 2); g.deleteAttribute('uv'); return g;
+}
+// Head and body are one smooth teardrop, like the sheet: big round head flowing into a body that tapers to the tail.
+const FINN_PROFILE = [[0.001, -0.42], [0.26, -0.4], [0.36, -0.2], [0.43, 0.05], [0.5, 0.32], [0.58, 0.6], [0.63, 0.88], [0.645, 1.12], [0.62, 1.36], [0.54, 1.56], [0.4, 1.72], [0.22, 1.82], [0.001, 1.85]];
+const HEAD_C = 1.12; // centre of the head part of the figure, above the seat
+function finnFigureGeo() {
+  const L = [], mid = new THREE.Color(FINN.body), top = new THREE.Color(FINN.top), belly = new THREE.Color(FINN.belly), t = new THREE.Color();
+  const pts = new THREE.SplineCurve(FINN_PROFILE.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(48);
+  const lathe = new THREE.LatheGeometry(pts, 48);
+  P(L, lathe, v => {
+    t.copy(mid).lerp(top, sstep(v.y, 1.2, 1.8) * 0.9);
+    const r = Math.hypot(v.x, v.z) || 1, front = sstep(v.x / r, 0.3, 0.7) * (1 - sstep(v.y, 0.72, 0.92));
+    return t.lerp(belly, front);
+  }, [0, 0, 0], [0, 0, 0], [1, 1, 1.02]);
+  // face, built around the head centre
+  const F = [];
+  P(F, S(0.4, 32, 20), FINN.belly, [0.32, -0.26, 0], [0, 0, 0], [0.86, 0.58, 1.12]);
+  P(F, S(0.15, 24, 16), '#8fdcff', [0.66, -0.13, 0], [0, 0, 0], [1.15, 0.7, 1.25]);
   const sm = new THREE.TorusGeometry(0.11, 0.017, 8, 20, Math.PI); sm.rotateZ(Math.PI); sm.rotateY(Math.PI / 2);
-  P(L, sm, '#2a3550', [0.665, -0.25, 0]);
+  P(F, sm, '#2a3550', [0.68, -0.27, 0]);
   for (const s of [1, -1]) {
-    P(L, S(0.2, 24, 16), '#ffffff', [0.43, 0.1, 0.27 * s], [0, 0, 0], [0.55, 1.15, 0.95]);
-    P(L, S(0.14, 24, 16), FINN.eye, [0.5, 0.08, 0.27 * s], [0, 0, 0], [0.45, 1.05, 0.9]);
-    P(L, S(0.042, 12, 8), '#ffffff', [0.565, 0.15, 0.245 * s]);
-    P(L, S(0.022, 10, 6), '#ffffff', [0.57, 0.02, 0.3 * s]);
+    P(F, S(0.21, 24, 16), '#ffffff', [0.45, 0.1, 0.27 * s], [0, 0, 0], [0.55, 1.15, 0.95]);
+    P(F, S(0.15, 24, 16), FINN.eye, [0.52, 0.08, 0.27 * s], [0, 0, 0], [0.45, 1.05, 0.9]);
+    P(F, S(0.045, 12, 8), '#ffffff', [0.59, 0.15, 0.245 * s]);
+    P(F, S(0.022, 10, 6), '#ffffff', [0.595, 0.01, 0.3 * s]);
     const br = new THREE.TorusGeometry(0.09, 0.015, 6, 14, Math.PI * 0.75); br.rotateZ(Math.PI * 0.125); br.rotateY(Math.PI / 2);
-    P(L, br, '#3a4a78', [0.44, 0.37, 0.29 * s]);
-    P(L, S(0.12, 16, 12), FINN.cheek, [0.4, -0.13, 0.4 * s], [0, 0.85 * s, 0], [0.35, 0.65, 1]);
+    P(F, br, '#3a4a78', [0.46, 0.38, 0.29 * s]);
+    P(F, S(0.12, 16, 12), FINN.cheek, [0.43, -0.13, 0.41 * s], [0, 0.85 * s, 0], [0.35, 0.65, 1]);
   }
-  P(L, new THREE.ConeGeometry(0.24, 0.6, 24), FINN.fin, [-0.32, 0.6, 0], [0, 0, 1.0], [1, 1, 0.38]);
-  P(L, S(0.13, 16, 10), FINN.fin, [-0.55, 0.78, 0], [0, 0, 1.0], [0.7, 1.4, 0.38]);
-  P(L, S(0.2, 20, 12), FINN.fin, [-0.18, 0.49, 0], [0, 0, 0.8], [1, 0.6, 0.42]);
+  xf(L, F, [0, HEAD_C, 0], [0, 0, 0], [1.075, 1.075, 1.075]);
+  // curved dorsal fin on the back of the head, hooked backwards
+  const fin = new THREE.Shape();
+  fin.moveTo(0.24, 0); fin.quadraticCurveTo(0.2, 0.36, -0.3, 0.5); fin.quadraticCurveTo(-0.12, 0.26, -0.26, 0); fin.closePath();
+  P(L, extrude(fin, 0.1, 0.05), FINN.fin, [-0.3, HEAD_C + 0.5, 0], [0, 0, 0.5]);
   return merge(L);
 }
-function finnBodyGeo() {
+// tail rising behind the seat, flukes spread sideways
+function finnTailGeo() {
   const L = [];
-  P(L, S(0.48), FINN.body, [0, 0, 0], [0, 0, 0], [0.9, 1.15, 1]);
-  P(L, S(0.4), FINN.belly, [0.17, -0.02, 0], [0, 0, 0], [0.72, 1.05, 0.85]);
+  const fl = new THREE.Shape();
+  fl.moveTo(0, 0); fl.quadraticCurveTo(0.12, 0.2, 0.42, 0.26); fl.quadraticCurveTo(0.3, 0.06, 0.2, -0.08); fl.quadraticCurveTo(0.08, -0.04, 0, 0);
+  for (const s of [1, -1]) {
+    const g = extrude(fl, 0.05, 0.03); if (s < 0) g.scale(-1, 1, 1);
+    // shape drawn in XY; lay it so X spreads along the car's width
+    P(L, g, FINN.fin, [-1.02, 1.62, 0], [0, Math.PI / 2, -0.15]);
+  }
+  P(L, new THREE.CylinderGeometry(0.07, 0.15, 0.55, 16), FINN.body, [-0.86, 1.36, 0], [0, 0, 0.75]);
   return merge(L);
 }
 function flipperGeo() {
   const L = [];
-  P(L, S(0.24, 20, 14), '#79c9f6', [0.26, 0, 0], [0, 0, 0], [1.25, 0.34, 0.6]);
+  P(L, S(0.26, 20, 14), FINN.flip, [0.26, 0, 0], [0, 0, 0], [1.3, 0.34, 0.62]);
   return merge(L);
 }
 
@@ -200,8 +229,8 @@ function carBodyGeo(th) {
   P(L, S(1, 24, 12), th.main, [-1.5, 1.645, 0], [0, 0, 0.12], [0.08, 0.04, 1.1]);
   P(L, new THREE.ConeGeometry(0.09, 0.2, 12), th.main, [-1.66, 1.52, 0], [Math.PI, 0, 0], [1, 1, 0.3]);
   const sw = new THREE.TorusGeometry(0.2, 0.04, 8, 24); sw.rotateY(Math.PI / 2); sw.rotateZ(0.55);
-  P(L, sw, '#2b2f36', [0.55, 1.16, 0]);
-  P(L, new THREE.CylinderGeometry(0.035, 0.035, 0.34, 8), '#2b2f36', [0.7, 1.02, 0], [0, 0, 0.55 + Math.PI / 2 - 0.2]);
+  P(L, sw, '#2b2f36', [0.74, 1.2, 0]);
+  P(L, new THREE.CylinderGeometry(0.035, 0.035, 0.34, 8), '#2b2f36', [0.88, 1.05, 0], [0, 0, 0.55 + Math.PI / 2 - 0.2]);
   return merge(L);
 }
 function wheelGeo(r, th) {
@@ -244,7 +273,7 @@ function geos(th) {
   if (!cache[th.key]) cache[th.key] = { body: carBodyGeo(th), wf: wheelGeo(0.38, th), wr: wheelGeo(0.46, th) };
   return cache[th.key];
 }
-const shared = { head: null, fbody: null, flip: null };
+const shared = { figure: null, tail: null, flip: null };
 
 /* ---------- smoke: one point cloud for every car ---------- */
 const NP = 900;
@@ -381,15 +410,15 @@ class Car {
       const w = new THREE.Mesh(g, MAT); steer.add(w); this.yawG.add(steer);
       this.wheels.push({ w, r }); if (wx > 0) this.front.push(steer);
     }
-    const rider = new THREE.Group(); rider.position.set(-0.08, 1.12, 0); this.body.add(rider);
-    rider.add(new THREE.Mesh(shared.fbody, MAT));
+    const rider = new THREE.Group(); rider.position.set(0.02, 0.86, 0); this.body.add(rider);
+    this.body.add(new THREE.Mesh(shared.tail, MAT));
+    this.head = new THREE.Group(); this.head.rotation.order = 'YZX'; rider.add(this.head);
+    this.head.add(new THREE.Mesh(shared.figure, MAT));
     this.flips = [];
     for (const s of [1, -1]) {
-      const f = new THREE.Group(); f.position.set(0.12, 0.12, 0.4 * s); f.add(new THREE.Mesh(shared.flip, MAT));
-      f.rotation.order = 'YZX'; f.rotation.y = -0.35 * s; rider.add(f); this.flips.push(f);
+      const f = new THREE.Group(); f.position.set(0.16, 0.42, 0.56 * s); f.add(new THREE.Mesh(shared.flip, MAT));
+      f.rotation.order = 'YZX'; f.rotation.y = 0.5 * s; this.head.add(f); this.flips.push(f);
     }
-    this.head = new THREE.Group(); this.head.position.set(0.05, 0.85, 0); this.head.rotation.order = 'YZX';
-    this.head.add(new THREE.Mesh(shared.head, MAT)); rider.add(this.head);
     this.reset();
   }
   reset() {
@@ -437,10 +466,10 @@ class Car {
     this.body.position.y = this.bob; this.body.rotation.z = this.pitch;
     this.yawG.rotation.y = this.yaw;
     for (const f of this.front) f.rotation.y = -this.yaw * 1.4;
-    this.head.rotation.y = -0.55 + this.shake * 0.12; this.head.rotation.z = this.tilt + Math.sin(t * 2 + this.lane) * 0.02;
+    this.head.rotation.y = -0.42 + this.shake * 0.1; this.head.rotation.z = this.tilt * 0.6 + Math.sin(t * 2 + this.lane) * 0.015;
     this.cheerT -= dt; const ch = this.cheerT > 0 ? 1 : 0;
     this.cheer += (ch - this.cheer) * Math.min(1, dt * 6);
-    this.flips.forEach((f, i) => { f.rotation.z = -0.35 + this.cheer * (1.7 + Math.sin(t * 14 + i * 2) * 0.35); });
+    this.flips.forEach((f, i) => { f.rotation.z = -0.4 + this.cheer * (1.8 + Math.sin(t * 14 + i * 2) * 0.35); });
     this.root.position.x = this.x;
     // effects
     const z = this.z;
@@ -595,7 +624,7 @@ function loop(now) {
   renderer.render(scene, camera);
   const w = stage.clientWidth, h = stage.clientHeight;
   cars.forEach((c, i) => {
-    proj.set(c.x + 0.1, (mode === 'race' ? 2.4 : 2.75) + c.bob, c.z).project(camera);
+    proj.set(c.x + 0.1, (mode === 'race' ? 2.75 : 3.0) + c.bob, c.z).project(camera);
     tags[i].style.transform = `translate(${(proj.x * 0.5 + 0.5) * w}px,${(-proj.y * 0.5 + 0.5) * h}px) translate(-50%,-100%)`;
   });
   frames++; fpsT += dt;
@@ -611,7 +640,7 @@ function loop(now) {
 
 /* ---------- start ---------- */
 try { await document.fonts.load('800 62px "Baloo 2"'); } catch (e) {}
-shared.head = finnHeadGeo(); shared.fbody = finnBodyGeo(); shared.flip = flipperGeo();
+shared.figure = finnFigureGeo(); shared.tail = finnTailGeo(); shared.flip = flipperGeo();
 setSolo();
 renderer.setAnimationLoop(loop);
 window.__race = { get cars() { return cars; }, word, wrong, startRace, setRace, setSolo, camera, controls };
