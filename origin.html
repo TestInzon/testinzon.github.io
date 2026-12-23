@@ -1864,20 +1864,20 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.80.1">
-<script src="grand.js?v=2.80.1" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.80.1">
-<link rel="stylesheet" href="icons.css?v=2.80.1">
-<script src="icons.js?v=2.80.1"></script>
-<script src="nav-groups.js?v=2.80.1" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.81.0">
+<script src="grand.js?v=2.81.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.81.0">
+<link rel="stylesheet" href="icons.css?v=2.81.0">
+<script src="icons.js?v=2.81.0"></script>
+<script src="nav-groups.js?v=2.81.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.80.1">
-<link rel="stylesheet" href="status.css?v=2.80.1">
-<link rel="stylesheet" href="shell-pills.css?v=2.80.1">
-<script src="sfx.js?v=2.80.1"></script>
-<script src="conn.js?v=2.80.1"></script>
-<script src="status.js?v=2.80.1"></script>
-<script src="liquid-glass.js?v=2.80.1" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.81.0">
+<link rel="stylesheet" href="status.css?v=2.81.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.81.0">
+<script src="sfx.js?v=2.81.0"></script>
+<script src="conn.js?v=2.81.0"></script>
+<script src="status.js?v=2.81.0"></script>
+<script src="liquid-glass.js?v=2.81.0" defer></script>
 </head>
 <body class="grand">
 
@@ -5369,6 +5369,7 @@ init();
     tpSyncLangSeg();
   }
   function tpOpenPanel(){
+    if (tpFo.open) tpFoClose();
     var panel = tpEnsurePanel();
     tpRenderPanel();
     panelOpen = true;
@@ -6110,6 +6111,7 @@ init();
     span.textContent = idn.name;
     btn.appendChild(img); btn.appendChild(span);
     if (!idn.guest) tpPaintChipDot();
+    tpFoPaint();
     if (panelOpen) tpRenderPanel();
   }
   function guestIdentity(){
@@ -6349,10 +6351,133 @@ init();
     dot.setAttribute("aria-label", label); dot.setAttribute("title", label);
   }
   if (window.TPStatus) TPStatus.onChange(tpPaintChipDot);
+  /* ── Friends online on Origin's top bar (v2.81.0) ──
+     The hub's count (app-common.js v2.79.0), for the page that loads
+     no app-common: the player's own friends list (owner-read), each
+     friend's public profile and presence, read through the one reader
+     rule (TPStatus.read). A friend on Appear offline never shows.
+     The pill sits beside the player's picture and opens the same list;
+     a tap on a friend goes to the Friends page (Origin has no profile
+     card). Read only, no database rule change. */
+  var tpFo = { uid: null, friendsRef: null, friendsCb: null, refs: {}, info: {}, offset: 0, open: false };
+  function tpFoNow(){ return Date.now() + (tpFo.offset || 0); }
+  function tpFoAttach(){
+    if (!uid || !window.firebase || !window.TPStatus || tpFo.uid === uid) return;
+    tpFoDetach();
+    tpFo.uid = uid;
+    var db = tpDB();
+    try { db.ref(".info/serverTimeOffset").once("value").then(function(s){ var v = s.val(); if (typeof v === "number") tpFo.offset = v; }).catch(function(){}); } catch(e){}
+    tpFo.friendsRef = db.ref("users/" + uid + "/friends");
+    tpFo.friendsCb = function(snap){
+      var fr = snap.val() || {};
+      Object.keys(tpFo.refs).forEach(function(f){ if (!fr[f]) tpFoDrop(f); });
+      Object.keys(fr).forEach(function(f){
+        if (tpFo.refs[f]) return;
+        var info = tpFo.info[f] = { name: (fr[f] && fr[f].name) || "", avatarId: "", show: undefined, raw: null };
+        var pr = db.ref("users/" + f + "/profile"), ps = db.ref("presence/" + f);
+        var pcb = function(s){ var v = s.val() || {}; info.name = v.username || v.displayName || info.name; info.avatarId = v.avatarId || ""; info.show = v.showStatus; tpFoPaint(); };
+        var scb = function(s){ info.raw = s.val(); tpFoPaint(); };
+        pr.on("value", pcb, function(){}); ps.on("value", scb, function(){});
+        tpFo.refs[f] = [[pr, pcb], [ps, scb]];
+      });
+      tpFoPaint();
+    };
+    tpFo.friendsRef.on("value", tpFo.friendsCb, function(){});
+  }
+  function tpFoDrop(f){
+    (tpFo.refs[f] || []).forEach(function(r){ try { r[0].off("value", r[1]); } catch(e){} });
+    delete tpFo.refs[f]; delete tpFo.info[f];
+  }
+  function tpFoDetach(){
+    if (tpFo.friendsRef && tpFo.friendsCb) { try { tpFo.friendsRef.off("value", tpFo.friendsCb); } catch(e){} }
+    Object.keys(tpFo.refs).forEach(tpFoDrop);
+    tpFo.uid = null; tpFo.friendsRef = null; tpFo.friendsCb = null;
+    tpFoClose();
+    tpFoPaint();
+  }
+  var TP_FO_ORDER = { available: 0, busy: 1, away: 2 };
+  function tpFoList(){
+    if (!uid || !window.TPStatus) return [];
+    return Object.keys(tpFo.info).map(function(f){
+      var i = tpFo.info[f], raw = i.raw;
+      /* The hub's legacy reading of a pre-v2.24.1 record (no pv), so both read alike. */
+      var legacy = !!(raw && raw.pv !== 2 && raw.online === true && typeof raw.lastSeen === "number" && tpFoNow() - raw.lastSeen <= 600000);
+      return { fuid: f, info: i, name: i.name || tpT("shell.player"), st: TPStatus.read(raw, tpFoNow(), i.show, legacy) };
+    }).filter(function(x){ return x.st !== "offline"; }).sort(function(a, b){
+      if (TP_FO_ORDER[a.st] !== TP_FO_ORDER[b.st]) return TP_FO_ORDER[a.st] - TP_FO_ORDER[b.st];
+      return a.name.localeCompare(b.name);
+    });
+  }
+  function tpFoPaint(){
+    var bar = document.querySelector(".topbar");
+    var chip = document.getElementById("profileChipBtn");
+    var btn = document.getElementById("tbFriendsBtn");
+    var list = tpFoList();
+    if (!bar || !chip || !list.length) { if (btn) btn.remove(); if (!list.length) tpFoClose(); return; }
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button"; btn.id = "tbFriendsBtn"; btn.className = "tb-friends";
+      btn.setAttribute("aria-haspopup", "dialog");
+      btn.addEventListener("click", function(){ if (tpFo.open) tpFoClose(); else tpFoOpen(); });
+    }
+    if (btn.nextSibling !== chip) bar.insertBefore(btn, chip);
+    var l = tpLangPref(), label = TPStatus.t("fo.btnLabel", l, { n: list.length });
+    btn.setAttribute("aria-label", label); btn.setAttribute("title", label);
+    btn.setAttribute("aria-expanded", tpFo.open ? "true" : "false");
+    btn.innerHTML = '<span class="tbf-faces" aria-hidden="true">' + list.slice(0, 3).map(function(x){ return '<span class="tbf-face">' + tpAvatarHTML(x.info) + "</span>"; }).join("") +
+      '</span><span class="tbf-dot" aria-hidden="true"></span><span class="tbf-count" aria-hidden="true">' + list.length + "</span>";
+    if (tpFo.open) tpFoRender();
+  }
+  function tpFoPop(){
+    var pop = document.getElementById("friendsOnlinePop");
+    if (pop) return pop;
+    pop = document.createElement("div");
+    pop.id = "friendsOnlinePop"; pop.className = "pp-panel fo-pop"; pop.setAttribute("role", "dialog");
+    document.body.appendChild(pop);
+    pop.addEventListener("click", function(ev){
+      var it = ev.target && ev.target.closest ? ev.target.closest("[data-fo-uid]") : null;
+      if (it) { tpFoClose(); try { window.location.href = HUB + "friends.html"; } catch(e){} }
+    });
+    document.addEventListener("pointerdown", function(ev){
+      if (!tpFo.open) return;
+      var b = document.getElementById("tbFriendsBtn");
+      if (pop.contains(ev.target) || (b && b.contains(ev.target))) return;
+      tpFoClose();
+    });
+    document.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && tpFo.open) tpFoClose(); });
+    return pop;
+  }
+  function tpFoRender(){
+    var pop = tpFoPop(), l = tpLangPref(), list = tpFoList();
+    pop.setAttribute("aria-label", TPStatus.t("fo.title", l));
+    pop.innerHTML = '<div class="pp-section-title fo-pop-title">' + (window.TPIcons ? TPIcons.html("users") : "") + tpEsc(TPStatus.t("fo.title", l)) + " · " + list.length + "</div>" +
+      '<div class="fo-list">' + list.map(function(x){
+        return '<button type="button" class="fo-item" data-fo-uid="' + tpEsc(x.fuid) + '"><span class="avatar-wrap">' + tpAvatarHTML(x.info) +
+          '<span class="pdot' + TPStatus.dotClass(x.st) + '" role="img" aria-label="' + tpEsc(TPStatus.seenLabel(x.st, l)) + '"></span></span>' +
+          '<span class="fo-text"><b class="fo-name">' + tpEsc(x.name) + '</b><span class="fo-st">' + tpEsc(TPStatus.seenLabel(x.st, l)) + "</span></span></button>";
+      }).join("") + "</div>" +
+      '<a class="pp-action fo-all" href="' + HUB + 'friends.html">' + (window.TPIcons ? TPIcons.html("users") : "") + tpEsc(TPStatus.t("fo.all", l)) + "</a>";
+  }
+  function tpFoOpen(){
+    if (panelOpen) tpClosePanel();
+    var pop = tpFoPop();
+    tpFo.open = true; tpFoRender();
+    pop.classList.remove("pp-open"); void pop.offsetWidth; pop.classList.add("pp-open");
+    var b = document.getElementById("tbFriendsBtn"); if (b) b.setAttribute("aria-expanded", "true");
+  }
+  function tpFoClose(){
+    tpFo.open = false;
+    var pop = document.getElementById("friendsOnlinePop"); if (pop) pop.classList.remove("pp-open");
+    var b = document.getElementById("tbFriendsBtn"); if (b) b.setAttribute("aria-expanded", "false");
+  }
+  /* A parked friend crosses the 10-minute mark with no new data: re-read every 30s. */
+  setInterval(function(){ if (tpFo.uid) tpFoPaint(); }, 30000);
+  document.addEventListener("tp-lang-change", function(){ tpFoPaint(); });
   function tpSetPresence(){
     if (!uid || !window.firebase) return;
     tpPresenceOff = false;
     tpStatusAttach();
+    tpFoAttach();
     tpPresenceRegister();
     if (tpPresenceWatch) return;
     tpPresenceWatch = true;
@@ -6494,6 +6619,7 @@ init();
                own onDisconnect when the socket closes; just
                drop the local handles. */
             tpPresenceRef = null; tpPresenceConnRef = null;
+            tpFoDetach();
             uid = null; statsRef = null; trackersRef = null;
             wrSetOwner("guest");
             renderSync();

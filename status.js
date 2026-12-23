@@ -61,7 +61,11 @@
     "status.group":         { en: "Online status", ko: "온라인 상태" },
     "status.section":       { en: "Status", ko: "상태" },
     "status.saved":         { en: "Saved. Friends now see you as {status}.", ko: "저장했어요. 이제 친구에게 {status}(으)로 보여요." },
-    "status.savedOffline":  { en: "Saved. Friends now always see you as offline.", ko: "저장했어요. 이제 친구에게 항상 오프라인으로 보여요." }
+    "status.savedOffline":  { en: "Saved. Friends now always see you as offline.", ko: "저장했어요. 이제 친구에게 항상 오프라인으로 보여요." },
+    /* v2.81.0: Origin's friends-online count (Origin loads no app-common). */
+    "fo.title":             { en: "Friends online", ko: "온라인 친구" },
+    "fo.all":               { en: "All friends", ko: "모든 친구" },
+    "fo.btnLabel":          { en: "Friends online: {n}", ko: "온라인 친구: {n}명" }
   };
   function lang(l){ return l === "ko" ? "ko" : "en"; }
   function t(key, l, params){

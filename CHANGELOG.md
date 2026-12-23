@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.81.0] — 2026-12-24 AEDT — 👥 Friends online on Origin too
+
+**Status: 🚀 DEPLOYED to Test**. **Follows:** 2.79.0. **Files:** origin.html, status.js (the three strings Origin needs), the live pages (`?v=2.81.0`), tests/check-v2810.js (NEW).
+
+- Origin's top bar now has the same friends-online pill beside the player's picture, opening the same list. Origin loads no app-common, so it reads the player's own friends list, each friend's public profile and presence itself, through the one reader rule (TPStatus.read): Appear offline never shows, Away and Busy keep their colours. Hidden while nobody is online. A tap on a friend goes to the Friends page (Origin has no profile card). Read only; no database rule change.
+
+---
+
 ## 🚀 [2.80.1] — 2026-12-24 AEDT — 🎨 Text on the blue hero is readable; empty calendar days look empty
 
 **Status: 🚀 DEPLOYED to Test.** **Files:** grand.css, review.css, review.html, review-page.js, home.html, the live pages (`?v=2.80.1`), tests/check-v2781.js.
