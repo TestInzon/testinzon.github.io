@@ -71,6 +71,13 @@ for (const k of Object.keys(KEY)){
   const name = KEY[k].replace(/^dot-.*/, "dot");
   check(k + ": icon '" + KEY[k] + "' is in the kit", !!ICONS[name]);
 }
+// v2.67.1: Home's "Open Origin" / "Play" pills style every span inside them
+// (.tile-cta span gets a gradient), which painted over the icon. The icon's
+// paint must win over any "X span" rule.
+const kit = read("icons.css");
+check("the icon's paint can't be taken over by a page's span rule", /\.tp-ic\{[^}]*background:currentColor !important;[^}]*border:0 !important;[^}]*padding:0 !important;/.test(kit));
+check("coloured dots keep their colour over the paint", /\.tp-c-green\{ background:#12B76A !important; \}/.test(kit));
+check("Home's grand headings space the icon with their own gap, not twice", /body\.grand \.panel > h2 > \.tp-ic\{ margin-right:0; \}/.test(kit));
 check("dot colours are in the kit", ["green", "amber", "red"].every(c => read("icons.css").includes(".tp-c-" + c + "{")));
 // every page loads the kit, icons.js before the shared script
 for (const p of site.filter(f => f.endsWith(".html") && f !== "showdown.html")){

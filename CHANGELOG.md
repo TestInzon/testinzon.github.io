@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.68.1] — 2026-12-24 AEDT — 🩹 Drawn icons: Play pills, heading gaps
+
+**Status: 🚀 DEPLOYED to Test** (revert point 8ce38ff). **Found by:** Claude walking v2.67.0 on Test. **Files:** tools/build-icons.js → icons.css, icons.js, the live pages (`?v=2.68.1`), tests/check-v2670.js.
+
+### 🔍 Root cause
+- Home's "Open Origin" and "Play" pills style every span inside them (`.tile-cta span` gets the blue gradient), so the icon span was painted blue on blue and vanished. Home's grand headings already space their children with a 12px gap, so the icon's own margin doubled the space before "Study", "Games" and "Today". "Automatic" in the music list showed the dice twice (in its art square and on its title).
+
+### 🔧 Changes
+- The icon's paint (colour, no border, no padding, no shadow) now always wins over a page's span styling; coloured dots keep their colour.
+- No extra margin inside Home's grand headings; the Settings title's gear takes the title's blue only where the title word is blue.
+- "Automatic" keeps the dice in its art square only.
+
+### ✅ Checks
+- tests/check-v2670.js — 3 more checks (the paint, the dots, the heading gap). All suites pass.
+
+---
+
 ## 🚀 [2.68.0] — 2026-12-24 AEDT — 🔁 Game setups, personal bests and Origin follow a signed-in player
 
 **Status: 🚀 DEPLOYED to Test** (revert point 4abc0c3). **Asked by:** the owner, 23 Dec 2026 ("the user's settings and account preferences and stats and all that should carry on across all devices… whether they're on the test client or on Live client"). **No database rule change:** everything is under users/<uid>/prefs (owner-only read since v2.66.0). **Files:** app-common.js, fast-victorious.html, stamp.html, origin.html, settings.html, the live pages (`?v=2.68.0`), tests/check-v2680.js (NEW).

@@ -62,7 +62,10 @@
   --tp-i-dot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='6' fill='%23000' stroke='none'/%3E%3C/svg%3E");
   --tp-i-letters:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18l4-11 4 11M4.5 14h5'/%3E%3Cpath d='M14 7v11h3.5a3 3 0 0 0 0-6H14M14 12h3a2.5 2.5 0 0 0 0-5h-3'/%3E%3C/svg%3E");
 }
-.tp-ic{ display:inline-block; flex:none; width:1.1em; height:1.1em; margin-right:.42em; vertical-align:-.17em; background:currentColor;
+/* The paint is !important: pages style "X span" for pills and buttons (a gradient
+   on .tile-cta span hid the Play icon), and an icon must never take those. */
+.tp-ic{ display:inline-block; flex:none; width:1.1em; height:1.1em; margin-right:.42em; vertical-align:-.17em;
+  background:currentColor !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; padding:0 !important;
   -webkit-mask:var(--tp-i) center / contain no-repeat; mask:var(--tp-i) center / contain no-repeat; }
 .tp-ic-calendar{ --tp-i:var(--tp-i-calendar); }
 .tp-ic-shield{ --tp-i:var(--tp-i-shield); }
@@ -124,9 +127,12 @@
 .tp-ic-dot{ --tp-i:var(--tp-i-dot); }
 .tp-ic-letters{ --tp-i:var(--tp-i-letters); }
 /* colour for a status dot (bot level, the results legend, the race crown) */
-.tp-c-green{ background:#12B76A; } .tp-c-amber{ background:#F5A524; } .tp-c-orange{ background:#F97316; }
-.tp-c-red{ background:#E5484D; } .tp-c-gold{ background:#E8B007; }
+.tp-c-green{ background:#12B76A !important; } .tp-c-amber{ background:#F5A524 !important; } .tp-c-orange{ background:#F97316 !important; }
+.tp-c-red{ background:#E5484D !important; } .tp-c-gold{ background:#E8B007 !important; }
 /* where an icon stands alone (menu icons, the big mail mark, chat buttons) it needs no gap */
 .sb-icon > .tp-ic, .ob-mail > .tp-ic, .big > .tp-ic, .sd-strip-chat > .tp-ic, .track-art-wrap > .tp-ic{ margin-right:0; }
+/* flex rows that already space their children with gap (Home's grand headings) */
+body.grand .panel > h2 > .tp-ic{ margin-right:0; }
+h1 > .tp-ic:has(+ .gold){ color:var(--accent, #0A5BD3); }
 .sb-icon > .tp-ic{ vertical-align:-.2em; }
 .track-art-wrap > .tp-ic{ width:22px; height:22px; color:var(--ink-mid, #5B6573); }
