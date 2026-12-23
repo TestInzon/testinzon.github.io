@@ -14,9 +14,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.46.8] — 2026-12-23 AEDT — 📪 The Messages page is offline until messages return
+## 🔨 [2.46.9] — 2026-12-23 AEDT — ✨ The hero's dots bounce and drift with the page's dots
 
-**Status: 🔨 BUILT** (going on Test alone, on the owner's "Messages page put it offline"). v2.46.6 and v2.46.7 (the moving hero dots) are held on branch `hero-dots` for the owner's answer, so this entry skips them. **Source:** the owner, 23 Dec 2026: "Yes" to taking the Messages page offline (direct messages were hidden from the menu on 21 Dec, but the page still opened by its address). **Files:** messages.html, the 8 live pages (`?v=2.46.8`), tests/check-v2468.js (NEW), CHANGELOG.md.
+**Status: 🔨 BUILT** (going on Test on the owner's "Yes put on test"). Built on branch `hero-dots` as 2.46.6 and 2.46.7 (both kept below); released together under this number after v2.46.8 went out alone. The bounce and the drift run at every screen size, phones included, and stay still only when reduced motion is turned on. **Files:** grand.js (NEW), grand.css, home.html, origin.html, the 8 live pages (`?v=2.46.9`), tests/check-v2466.js (NEW), CHANGELOG.md.
+
+### [built as 2.46.7] — 2026-12-23 AEDT — 🌌 The hero's dots drift with the scroll too
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `hero-dots`, with v2.46.6; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "actually good if the dot matrix behind origin hero logo also parralaxes". **Files:** grand.js, the 8 live pages (`?v=2.46.7`), tests/check-v2466.js, CHANGELOG.md.
+- The hero's dot grid (Home and Origin) now drifts with the scroll at the page background's parallax rate, so on screen it moves at the same speed as the dots below, in the same rhythm.
+- The drift is read straight from the scroll position every frame, so it never lags behind or jumps, and a phone's address bar showing or hiding doesn't move it. With reduced motion turned on there's no drift.
+- check-v2466 now 30/30 (no shift at the top, 0.85 × scroll wrapped to one grid step, none with reduced motion, no easing, height-only resizes ignored).
+
+---
+
+### [built as 2.46.6] — 2026-12-23 AEDT — ✨ The hero's dots move with the page's dots
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `hero-dots`; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "make the dot matrix behind the hero logo bounce a bit like the other dot matrix?". **Files:** grand.js (NEW), grand.css, home.html, origin.html, the 8 live pages (`?v=2.46.6`), tests/check-v2466.js (NEW), CHANGELOG.md.
+- The dot grid over the blue is now drawn by grand.js with the page background's own travelling wave: the same rhythm, the same gentle lift and sway, and the same dots swelling and brightening as a crest passes. It stays white over the blue and fades out with it.
+- With reduced motion turned on it shows one still frame, like the page background. It stops drawing when the hero is scrolled away or the tab is hidden.
+- The v2.46.4 static grid stays as the fallback if the script can't run.
+- tests/check-v2466.js — 24/24 (the wave lines match the background's exactly, only Home and Origin load it, reduced motion never animates, and the motion stays a gentle bounce).
+
+---
+
+## 🚀 [2.46.8] — 2026-12-23 AEDT — 📪 The Messages page is offline until messages return
+
+**Status: 🚀 DEPLOYED to Test** (Pages run #125, commit 5f9a5ad, on the owner's "Messages page put it offline"; revert point 44ae2fe). v2.46.6 and v2.46.7 (the moving hero dots) are held on branch `hero-dots` for the owner's answer, so this entry skips them. **Source:** the owner, 23 Dec 2026: "Yes" to taking the Messages page offline (direct messages were hidden from the menu on 21 Dec, but the page still opened by its address). **Files:** messages.html, the 8 live pages (`?v=2.46.8`), tests/check-v2468.js (NEW), CHANGELOG.md.
 - Opening messages.html now goes straight to Home, before anything on the page loads, and search engines are told not to list it. The page's code is untouched: bringing Messages back means removing the three new lines at the top.
 - tests/check-v2468.js — 5/5.
 
