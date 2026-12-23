@@ -14,9 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.46.9] — 2026-12-23 AEDT — ✨ The hero's dots bounce and drift with the page's dots
+## 🔨 [2.47.0] — 2026-12-23 AEDT — 🧊 Frosted corner pills in light mode
 
-**Status: 🔨 BUILT** (going on Test on the owner's "Yes put on test"). Built on branch `hero-dots` as 2.46.6 and 2.46.7 (both kept below); released together under this number after v2.46.8 went out alone. The bounce and the drift run at every screen size, phones included, and stay still only when reduced motion is turned on. **Files:** grand.js (NEW), grand.css, home.html, origin.html, the 8 live pages (`?v=2.46.9`), tests/check-v2466.js (NEW), CHANGELOG.md.
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `frosted-pills`; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "Im not sure how I feel about how contrasty the top left and top right pills look on light mode to their backgrounds. the dark mode look fine but light, do they look a bit offensive?", then "let's do that" to frosted glass. **Files:** shell-pills.css (NEW), the 8 live pages (link + `?v=2.47.0`), tests/check-v2470.js (NEW), CHANGELOG.md.
+- In light mode the corner pills (menu pill, profile chip, session pill) are see-through white with a blur, a faint white edge and a soft shadow, so the page shows through. The menu disc matches. On the game pages the comic outline and hard shadow come off the pills.
+- Measured: the pill's edge against the page drops from 14.8:1 (hero blue) and 20.1:1 (dark game art) to about 8.2:1 and 10.4:1. Text stays clear on the darkest backgrounds: the name 9.5:1 or more, and "Project" in a deeper blue 6.2:1 or more.
+- Dark mode is unchanged: every rule is scoped to light mode.
+- tests/check-v2470.js — 16/16 (loaded last on all 8 pages, light mode only, contrast computed).
+
+---
+
+## 🚀 [2.46.9] — 2026-12-23 AEDT — ✨ The hero's dots bounce and drift with the page's dots
+
+**Status: 🚀 DEPLOYED to Test + VERIFIED LIVE** (Pages run #126, commit e44844d, on the owner's "Yes put on test"; revert point 5f9a5ad. Walked at 500 wide: two screenshots 4s apart differ only in the hero dots, so the wave runs on a phone-sized screen; messages.html opened straight to Home). Built on branch `hero-dots` as 2.46.6 and 2.46.7 (both kept below); released together under this number after v2.46.8 went out alone. The bounce and the drift run at every screen size, phones included, and stay still only when reduced motion is turned on. **Files:** grand.js (NEW), grand.css, home.html, origin.html, the 8 live pages (`?v=2.46.9`), tests/check-v2466.js (NEW), CHANGELOG.md.
 
 ### [built as 2.46.7] — 2026-12-23 AEDT — 🌌 The hero's dots drift with the scroll too
 

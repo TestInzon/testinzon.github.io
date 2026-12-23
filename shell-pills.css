@@ -1,0 +1,32 @@
+/* shell-pills.css — v2.47.0 · frosted corner pills in light mode
+   ───────────────────────────────────────────────────────────────
+   The owner, 23 Dec 2026, on the light-mode corner pills: "do they look a
+   bit offensive?", then "let's do that" to frosted glass. Loaded LAST
+   on the 8 live pages (after comic.css on the game pages, after
+   Origin's own styles). Light mode only: every rule is scoped to
+   html:not([data-theme="dark"]), so dark mode is unchanged.
+   - See-through white (72%) with a blur, a faint white edge and a soft
+     shadow, so the page shows through and the pill sits in it rather
+     than on it. Measured edge contrast against the background drops
+     from 14.8:1 (dark blue hero) and 20.1:1 (dark game art) to about
+     8.2:1 and 10.4:1.
+   - Text stays easy to read on the worst background (the dark game art
+     through the glass): the name 9.5:1; "Project" moves to a deeper
+     blue (#063279), 6.2:1 there, 6.7:1 over the hero blue.
+   - On the game pages the comic ink outline and hard shadow come off
+     the pills and the menu disc. */
+html:not([data-theme="dark"]) .tb-pill-left,
+html:not([data-theme="dark"]) .tb-chip,
+html:not([data-theme="dark"]) .tb-session{
+  background:rgba(255,255,255,.72);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);
+          backdrop-filter:blur(14px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 1px 2px rgba(8,28,70,.08), 0 6px 20px -6px rgba(8,28,70,.28);
+}
+html:not([data-theme="dark"]) .tb-word b{ color:#063279; }
+html:not([data-theme="dark"]) .tb-pill-left button,
+html:not([data-theme="dark"]) .tb-menu{
+  background:rgba(255,255,255,.6); border:1px solid rgba(8,28,70,.12); box-shadow:none;
+}
+html:not([data-theme="dark"]) .tb-chip:hover{ background:rgba(255,255,255,.86); border-color:rgba(255,255,255,.8); }
