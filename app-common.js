@@ -3198,6 +3198,7 @@ const RRG_STRINGS = {
   "invite.waitingFor":   { en: "Waiting for {name}", ko: "{name} 님을 기다리고 있어요" },
   "invite.cancelInvite": { en: "Cancel invite", ko: "초대 취소" },
   /* ── accounts ── */
+  "acct.addNotReady": { en: "Couldn't get a free spot ready for another account on this device. Check your connection and try again.", ko: "이 기기에서 새 계정을 위한 빈 자리를 준비하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
   "acct.maxReached": { en: "This device already has {n} accounts — remove one before adding another.", ko: "이 기기에는 이미 계정이 {n}개 있어요 — 추가하려면 하나를 먼저 제거해 주세요." },
   "del.signInFirst": { en: "You need to be signed in to delete an account.", ko: "계정을 삭제하려면 로그인해야 해요." },
   "del.typeDelete":  { en: "Type DELETE to confirm first.", ko: "먼저 확인을 위해 DELETE라고 입력해 주세요." },
@@ -4567,6 +4568,32 @@ function rrgSlotApp(slot){
   for (let i = 0; i < apps.length; i++) if (apps[i] && apps[i].name === name) return apps[i];
   return firebase.initializeApp(cfg, name);
 }
+// v2.71.1 (the owner, 23 Dec 2026: "Add / switch account" then "Add
+// account" sometimes landed on Home). Signing a slot out is only
+// real once that slot's Auth has finished restoring its saved
+// session: a freshly initialised named instance loads it
+// asynchronously, so an immediate signOut() can resolve first and
+// leave the account signed in (the v2.13.1 Remove bug). Every
+// sign-out of a slot that is NOT this page's boot slot goes through
+// here: wait for the slot's first auth-state fire, sign out, and
+// report whether the slot is really empty afterwards.
+async function rrgSlotAuthSettled(auth){
+  await new Promise(function(resolve){
+    let unsub = null, done = false;
+    const finish = function(){ if (done) return; done = true; try { if (unsub) unsub(); } catch(e){} resolve(); };
+    unsub = auth.onAuthStateChanged(finish, finish);
+  });
+}
+async function rrgSlotSignOutVerified(slot){
+  if (typeof firebase === "undefined" || !firebase.auth || !isFirebaseConfigured(window.FIREBASE_CONFIG)) return true;
+  try {
+    const auth = firebase.auth(rrgSlotApp(slot));
+    await rrgSlotAuthSettled(auth);
+    if (!auth.currentUser) return true;
+    await auth.signOut();
+    return !auth.currentUser;
+  } catch(e){ return false; }
+}
 function rrgAccountsRead(){
   try {
     const raw = lsGet(ACCOUNTS_KEY);
@@ -4599,11 +4626,12 @@ function rrgAccountsUpsert(entry){
   list.push(entry);
   list.sort(function(a, b){ return a.slot - b.slot; });
   rrgAccountsWrite(list);
-  displaced.forEach(function(e){
-    try {
-      if (typeof firebase !== "undefined" && firebase.auth) firebase.auth(rrgSlotApp(e.slot)).signOut();
-    } catch(err){}
-  });
+  // v2.71.1: the displaced slot's sign-out is VERIFIED (it used to
+  // be a bare signOut() on a just-initialised instance, which could
+  // run before the saved session loaded and leave the account signed
+  // in with no registry entry: an invisible "orphan" session that the
+  // next Add account then picked as its "free" slot).
+  displaced.forEach(function(e){ rrgSlotSignOutVerified(e.slot); });
 }
 function rrgAccountsDrop(slot){
   rrgAccountsWrite(rrgAccountsRead().filter(function(e){ return e.slot !== slot; }));
@@ -4626,15 +4654,30 @@ RRG.addSlot = function(){
 };
 // Add account: claim the next free slot and hand over to the
 // sign-in page, which boots that slot (see rrgBootSlot).
-RRG.beginAddAccount = function(){
+// v2.71.1 root fix: "free" used to mean only "not in the registry".
+// A slot that still held a saved session (an orphan, see
+// rrgAccountsUpsert) looked free, so the sign-in page booted an
+// account that was ALREADY signed in, judged the add complete and
+// went straight to Home, quietly switching to that account. Now a
+// slot is used only once its own Auth proves it empty: a leftover
+// session is signed out (verified) first, and a slot that cannot be
+// emptied is skipped. Async: callers await it.
+RRG.beginAddAccount = async function(){
   const list = rrgAccountsRead();
   const used = {};
   list.forEach(function(e){ used[e.slot] = true; });
   used[rrgActiveSlot()] = true;
-  let slot = -1;
-  for (let i = 1; i < MAX_ACCOUNTS; i++) if (!used[i]){ slot = i; break; }
-  if (list.length >= MAX_ACCOUNTS || slot === -1){
+  if (list.length >= MAX_ACCOUNTS){
     return { ok: false, msg: rrgT("acct.maxReached", { n: MAX_ACCOUNTS }) };
+  }
+  let slot = -1, sawFree = false;
+  for (let i = 1; i < MAX_ACCOUNTS; i++){
+    if (used[i]) continue;
+    sawFree = true;
+    if (await rrgSlotSignOutVerified(i)){ slot = i; break; }
+  }
+  if (slot === -1){
+    return { ok: false, msg: sawFree ? rrgT("acct.addNotReady") : rrgT("acct.maxReached", { n: MAX_ACCOUNTS }) };
   }
   lsSet(ADD_SLOT_KEY, String(slot));
   rrgGo("index.html");
@@ -4681,20 +4724,9 @@ RRG.switchAccount = function(slot){
 RRG.removeAccount = async function(slot){
   slot = rrgNormalizeSlot(slot);
   if (slot === 0) return false;
-  if (typeof firebase !== "undefined" && firebase.auth && isFirebaseConfigured(window.FIREBASE_CONFIG)){
-    try {
-      const auth = firebase.auth(rrgSlotApp(slot));
-      // Wait for the instance's initial auth state — the moment its
-      // persisted session (if any) has actually loaded.
-      await new Promise(function(resolve){
-        let unsub = null, done = false;
-        const finish = function(){ if (done) return; done = true; try { if (unsub) unsub(); } catch(e){} resolve(); };
-        unsub = auth.onAuthStateChanged(finish, finish);
-      });
-      await auth.signOut();
-      if (auth.currentUser) return false; // still signed in — not removed
-    } catch(e){ return false; }
-  }
+  // Wait for the slot's saved session, sign out, prove it (shared
+  // with Add account and the uid dedupe since v2.71.1).
+  if (!(await rrgSlotSignOutVerified(slot))) return false; // still signed in — not removed
   rrgAccountsDrop(slot);
   if (slot === rrgActiveSlot()){
     rrgSetActiveSlot(0);
@@ -4773,7 +4805,29 @@ RRG.init = function(){
       return;
     }
   } catch(e){}
+  // v2.71.1: an Add account must never boot an account that is
+  // already on this device in another slot. Known at boot, before
+  // the sign-in page's Google-redirect check clears its flag: did a
+  // sign-in start on THIS visit (an email link in the address, or a
+  // Google redirect coming back)?
+  const addBoot = rrgIsSigninPage() && RRG.addSlot() === RRG._slot && RRG._slot !== rrgActiveSlot();
+  let signInArriving = false;
+  try { signInArriving = RRG._auth.isSignInWithEmailLink(window.location.href) || !!lsGet(GOOGLE_REDIRECT_KEY); } catch(e){}
+  let firstAuthFire = true;
   RRG._auth.onAuthStateChanged(function(user){
+    const wasFirst = firstAuthFire;
+    firstAuthFire = false;
+    // The add slot already held a session when this page opened, and
+    // that account is listed in ANOTHER slot: loading it would move
+    // the account here and sign the other slot out (possibly the
+    // account the player is using) and then route Home. It is a
+    // leftover, not the new account: sign this slot out instead and
+    // let the page show the add-account choices.
+    if (user && wasFirst && addBoot && !signInArriving &&
+        rrgAccountsRead().some(function(e){ return e.slot !== RRG._slot && e.uid === user.uid; })){
+      RRG._auth.signOut().catch(function(){});
+      return; // the next fire (signed out) renders the page
+    }
     RRG._authResolved = true;   // v2.52.0 (conn.js)
     if (window.TPConn && window.TPConn._tick) setTimeout(window.TPConn._tick, 0);
     if (user){

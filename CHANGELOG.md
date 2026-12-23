@@ -14,6 +14,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.71.1] — 2026-12-23 AEDT — 👥 Add account no longer lands on Home
+
+**Status: 🚀 DEPLOYED to Test** (revert point cdd99c4). **Files:** app-common.js, settings.html, the live pages (`?v=2.71.1`), tests/check-v2711.js.
+
+### 🔍 Root cause
+- The owner (23 Dec): on mobile, Add / switch account → Add account sometimes went to Home instead of the add-account sign-in page.
+- Add account picked the first account spot (slot) that was not in this device's account list, without checking whether that spot still held a signed-in account. A spot can keep a leftover session with no list entry: when an account moved to a new spot, the old spot was signed out with a bare signOut() that can run before the saved session has loaded and do nothing (the same race as the v2.13.1 Remove bug).
+- The sign-in page then opened that already-signed-in account, treated the add as finished, made it the active account and went Home. When the leftover was a copy of the account in use, it could also sign that account out.
+
+### 🔧 Changes
+- One verified spot sign-out (waits for the saved session, signs out, proves it): used by Add account, the move-to-new-spot clean-up and Remove.
+- Add account only hands over a spot proven empty (leftovers are signed out first; a spot that will not empty is skipped; if none can be emptied, Settings says so in English and Korean).
+- The sign-in page in add mode will not load an account that is already listed in another spot (unless a sign-in link or a Google return is arriving); it signs that leftover out and shows the sign-in choices.
+- Settings' Add account button waits for the check and ignores a second tap meanwhile.
+
+### ✅ Checks
+- tests/check-v2711.js — 22 checks with a fake Firebase that restores sessions late, as the real one does (14 of them fail on the old code).
+
+---
+
 ## 🚀 [2.71.0] — 2026-12-24 AEDT — ✨ The corner pills shine in every browser
 
 **Status: 🚀 DEPLOYED to Test** (revert point 6115694). **Asked by:** the owner, 23 Dec 2026 (thumbs-up to the pills shining in Safari and Firefox too, to match the hero logo shine of v2.69.0). **Files:** shell-pills.css, the live pages (`?v=2.71.0`), tests/check-v2710.js (NEW).
