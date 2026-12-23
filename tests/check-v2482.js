@@ -29,7 +29,7 @@ check("reduced motion: no movement", /@media \(prefers-reduced-motion: reduce\)[
 check("no inner pill behind the logo and name", /html \.tb-pill-left \.tb-mark, html \.tb-pill-left \.tb-mark:hover\{ background-color:transparent; \}/.test(css));
 check("menu disc has no edge of its own", /\.tb-pill-left button\.tb-menu\{\s*background:transparent; border:0; box-shadow:none;/.test(css));
 // v2.53.1: the hairlines gave way to a faint round well (the owner: "let's try the faint round well first").
-check("no divider lines left in either pill", /html \.tb-pill-left \.tb-mark\{ background-image:none; \}/.test(css) && /html \.tb-chip > span:last-child, html \.tb-chip \.tb-chip-name\{ background-image:none;/.test(css));
+check("no divider lines left in either pill", /html \.tb-pill-left \.tb-mark\{ background-image:none; \}/.test(css) && /html \.tb-chip > span:last-child(?:, html \.tb-chip \.tb-chip-name)?\{ background-image:none;/.test(css));
 check("menu icon and avatar sit in the same faint well, brighter on hover", /button\.tb-menu\{ background:var\(--tp-well\); \}/.test(css) && /\.tb-chip \.avatar-img\{ padding:2px; background:var\(--tp-well\);/.test(css) && /\.tb-menu:focus-visible\{ background:var\(--tp-well-hi\); \}/.test(css) && /\.tb-chip:hover \.avatar-img, html \.tb-chip:focus-visible \.avatar-img\{ background:var\(--tp-well-hi\); \}/.test(css));
 check("faint rim in light mode", /border:1px solid rgba\(255,255,255,\.35\)/.test(css));
 console.log("check-v2482: " + pass + "/" + (pass + fail));

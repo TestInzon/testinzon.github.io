@@ -127,7 +127,6 @@ html body.game-page #stageMain .panel button:not([class*="pill"]):not(#mpLeaveBt
 html body.game-page #stageMain .panel textarea,
 html body.game-page #stageMain .panel input[type="text"],
 html body.game-page #stageMain .panel .range-block,
-html body.game-page #stageMain .panel .setup-box,
 html body.game-page #modePanel .mode-choice,
 html body.game-page .arc-start{ border-radius:12px; }
 
@@ -166,7 +165,7 @@ html .tb-pill-left .tb-mark{
   border-radius:0 999px 999px 0;
 }
 html .tb-chip .avatar-img{ border:0; box-shadow:none; }
-html .tb-chip > span:last-child, html .tb-chip .tb-chip-name{
+html .tb-chip > span:last-child{
   padding-left:8px;
   background-image:linear-gradient(var(--tp-hair), var(--tp-hair));
   background-repeat:no-repeat; background-position:0 50%; background-size:1px 18px;
@@ -256,7 +255,7 @@ html .tpc-b{ flex:none; min-height:36px; padding:6px 14px; border-radius:14px; f
 html:not([data-theme="dark"]){ --tp-well:rgba(8,28,70,.07); --tp-well-hi:rgba(255,255,255,.75); }
 html[data-theme="dark"]{ --tp-well:rgba(255,255,255,.07); --tp-well-hi:rgba(255,255,255,.16); }
 html .tb-pill-left .tb-mark{ background-image:none; }
-html .tb-chip > span:last-child, html .tb-chip .tb-chip-name{ background-image:none; padding-left:2px; }
+html .tb-chip > span:last-child{ background-image:none; padding-left:2px; }
 html:not([data-theme="dark"]) .tb-pill-left .tb-menu, html:not([data-theme="dark"]) .tb-pill-left button.tb-menu,
 html[data-theme="dark"] .tb-pill-left .tb-menu, html[data-theme="dark"] .tb-pill-left button.tb-menu{ background:var(--tp-well); }
 html:not([data-theme="dark"]) .tb-pill-left .tb-menu:hover, html:not([data-theme="dark"]) .tb-pill-left .tb-menu:focus-visible,

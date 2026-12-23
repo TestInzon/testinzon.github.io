@@ -231,6 +231,59 @@ check("renderPrivacy enables the switches only when ready", /function privacyRea
   check(k + " (remove from device) avoids 삭제, the account-deletion word", !!dict[k] && !/삭제/.test(dict[k].ko)));
 check("no Korean string drops a particle after 호스트 (호스트은/호스트이)", !Object.keys(dict).some(k => /호스트은|호스트이 /.test(dict[k].ko)));
 
+
+// ── 16. No dictionary string is left with nothing that shows it (v2.63.1) ──
+// The v2.36.0 removals (speaking, Ready, Continue…) left 63 strings
+// behind. A key counts as used if any page names it in quotes, or it
+// sits under a prefix built in code (each listed with its builder).
+const DYN = [
+  [/^ach\./, /rrgT\("ach\." \+ def\.id/],                 // achName / achHowto / achDetail
+  [/^avatar\./, /rrgT\("avatar\." \+ av\.id/],              // avatarName / avatarSpecies
+  [/^theme\./, /RRG\.t\("theme\." \+/],                     // settings theme status
+  [/^nav\./, /rrgT\("nav\." \+ key\)/],                      // game title card
+  [/^game\.\w+\.desc$/, /rrgT\("game\." \+ key \+ "\.desc"\)/],
+  [/^sd\.(diff|botBadge)\./, /RRG\.t\("sd\.(diff|botBadge)\." \+/]
+];
+const allCode = PAGES.concat(SCRIPTS).map(f => SRC[f]).join("\n");
+DYN.forEach(([, builder]) => check("dynamic string builder still exists: " + builder, builder.test(allCode)));
+const appKeys = Object.keys(dict);
+const unusedKeys = appKeys.filter(k => {
+  if (DYN.some(([pre]) => pre.test(k))) return false;
+  const esc = k.replace(/\./g, "\\.");
+  const def = new RegExp('^\\s*"?' + esc + '"?\\s*:\\s*\\{', "gm");
+  const use = new RegExp('["\'`]' + esc + '["\'`]');
+  return !PAGES.concat(SCRIPTS).some(f => use.test(SRC[f].replace(def, "")));
+});
+// Left by the v2.64.0 lobby rebuild (another thread's work, reported to it):
+const KNOWN_UNUSED_STRINGS = ["sd.lobbyH", "sd.sessionBoard", "sd.startMatch", "sd.roomPassage", "sd.matchLobby", "sd.changePassage", "sd.liveCounterSub", "st.matchBoard"];
+const newUnused = unusedKeys.filter(k => KNOWN_UNUSED_STRINGS.indexOf(k) === -1);
+check("every app-common string is shown somewhere (unused: " + newUnused.join(", ") + ")", newUnused.length === 0);
+KNOWN_UNUSED_STRINGS.forEach(k => { if (unusedKeys.indexOf(k) === -1) knownGone("unused strings", k); });
+
+// ── 17. No style rule is left for a class or id nothing uses (v2.63.1) ──
+// Classes built in code ("lane-" + …, "sb-" + …) count as used through
+// their prefix.
+const CSS_FILES = fs.readdirSync(root).filter(f => /\.css$/.test(f));
+const cssText = CSS_FILES.map(f => read(f)).concat(PAGES.map(f => (SRC[f].match(/<style[^>]*>[\s\S]*?<\/style>/g) || []).join("\n"))).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+const strip = t => t.replace(/<!--[\s\S]*?-->/g, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[\s;{}(,])\/\/[^\n]*/g, "$1").replace(/<style[^>]*>[\s\S]*?<\/style>/g, "");
+const codeText = PAGES.concat(SCRIPTS).map(f => strip(SRC[f])).join("\n");
+const dynPrefixes = [];
+codeText.replace(/["'][^"'\n]*?([a-z][\w-]*-)["']\s*\+/g, (m0, p) => { dynPrefixes.push(p); return m0; });
+const sels = {};
+(cssText.match(/[^{}]+\{/g) || []).forEach(sel => {
+  if (/^\s*@/.test(sel) || /^\s*(from|to|\d+%)/.test(sel)) return;
+  (sel.match(/[.#][a-zA-Z_][\w-]*/g) || []).forEach(t => { if (/^#[0-9a-fA-F]{3,8}$/.test(t)) return; sels[t] = true; });
+});
+const KNOWN_UNUSED_CSS = { ".rb-veh": "race-bar v2.62.1, owned by the race thread", ".pg-setting": "left by the v2.64.0 lobby rebuild, reported to that thread" };
+const unusedCss = Object.keys(sels).filter(t => {
+  const name = t.slice(1);
+  if (dynPrefixes.some(p => name.indexOf(p) === 0)) return false;
+  return !new RegExp("(^|[^\\w-])" + name.replace(/-/g, "\\-") + "($|[^\\w-])").test(codeText);
+});
+unusedCss.forEach(t => check("style for " + t + " has a class/id in use" + (KNOWN_UNUSED_CSS[t] ? " (KNOWN)" : ""), !!KNOWN_UNUSED_CSS[t]));
+Object.keys(KNOWN_UNUSED_CSS).forEach(t => { if (unusedCss.indexOf(t) === -1) knownGone("unused styles", t); });
+check("styles scanned (" + Object.keys(sels).length + " classes and ids)", Object.keys(sels).length > 300);
+
 notes.forEach(n => console.log(n));
 console.log((fail ? "check-v2-consistency: " : "") + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

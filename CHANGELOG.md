@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.64.1] — 2026-12-23 AEDT — 🧹 Consistency fixes, batch 3: tidy-up of leftovers, with guards
+
+**Status: 🚀 DEPLOYED to Test** (the owner, 23 Dec: "Yes can fix the bugs now", the audit's tidy-up; revert point 4831bd4). **Files:** app-common.js, origin.html, app.css, comic.css, shell-pills.css, the 8 live pages (`?v=2.64.1`), tests/check-v2-consistency.js (177 checks), tests/check-v2482.js (selector pin).
+- **Strings:** 63 English/Korean strings nothing showed any more are gone, almost all left by the v2.36.0 removals (speaking and microphone, Ready, Continue, mode switch) plus old profile, message and music-tag lines.
+- **Styles:** 30 style rules (and 5 selectors inside shared rules) for classes and ids nothing uses are gone: the study box, live transcript, mic help, Ready buttons and pills, the old Stamp points race, the mode badge, the setup box, shelf titles. The race bar's lane styles stay (its classes are built in code).
+- **Code:** six functions nothing called are gone (trackTag, countersVisibleFor, musicPickerVisibleCount; Origin's notifyOtherUid, notifyFetchName and showChapter).
+- **Guards:** the consistency check now fails when a string or a style is left with nothing that uses it (classes built in code count through their prefix). Two leftovers from the v2.64.0 lobby rebuild are listed for that work to settle: 8 strings and the .pg-setting style.
+- No behaviour or look changes.
+
+---
+
 ## 🚀 [2.64.0] — 2026-12-23 AEDT — 🏟️ The match lobby, rebuilt (Fast & Victorious and Stamp the Word)
 
 **Status: 🚀 DEPLOYED to Test** (the owner, on the old lobby: "terrible use of space. Feel free to redo this entire UI/UX", then "put up on test straight away as well your best one"; revert point f2e8fff). **Files:** lobby.css (NEW), lobby.js (NEW), fast-victorious.html, stamp.html, app-common.js, app.css, the live pages (`?v=2.64.0`), tests/check-v2590.js, tests/check-v2640.js (NEW).

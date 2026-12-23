@@ -42,8 +42,10 @@ html[data-theme="dark"]{
 
 /* ── 2 · LETTERING: chunky outlined comic titles ── */
 .logo-band-word,
-.panel > h2, .panel h2.px-h, body.game-page #stageMain > .panel h2,
-h1, .shelf h2, .home-shelf h2{
+.panel > h2,
+.panel h2.px-h,
+body.game-page #stageMain > .panel h2,
+h1{
   font-family:var(--font-comic); font-weight:400;
   letter-spacing:.03em; text-indent:0; text-transform:none;
   color:var(--ink-line);

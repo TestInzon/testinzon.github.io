@@ -1561,11 +1561,6 @@ body.sb-drawer-open .sidebar, html.sb-persist-open .sidebar { opacity: 1; transf
    copy of this page activates with a stale baked-in state. */
 html.sb-resyncing .sidebar { transition: none !important; }
 .sb-nav { display: flex; flex-direction: column; gap: 4px; }
-/* v2.37.0 (the owner's testing notes, 22 Dec 2026): the drawer's
-   group labels — the hub's .sb-group-label values, mirrored
-   (Origin spells its quiet-ink token --ink-light too). */
-.sb-group-label { padding: 12px 12px 2px; font-size: .76rem; font-weight: 700;
-  letter-spacing: .07em; color: var(--ink-light); }
 /* v2.8.17 (even spacing): padding 9px 10px → 8px 12px and icon gap
    11px → 12px — hub v2.5.9's landed values. With the panel's 16px
    padding, a label sits 28px from the card's edge (the same text
@@ -1861,15 +1856,15 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.64.0">
-<script src="grand.js?v=2.64.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.64.0">
-<script src="nav-groups.js?v=2.64.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.64.1">
+<script src="grand.js?v=2.64.1" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.64.1">
+<script src="nav-groups.js?v=2.64.1" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.64.0">
-<script src="sfx.js?v=2.64.0"></script>
-<script src="conn.js?v=2.64.0"></script>
-<script src="liquid-glass.js?v=2.64.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.64.1">
+<script src="sfx.js?v=2.64.1"></script>
+<script src="conn.js?v=2.64.1"></script>
+<script src="liquid-glass.js?v=2.64.1" defer></script>
 </head>
 <body class="grand">
 
@@ -2064,7 +2059,6 @@ const KW=new Set(['god','lord','jesus','christ','lamb','spirit','angel','angels'
 var TP_STRINGS = {
   "nav.home": { en: "Home", ko: "홈" },
   "nav.friends": { en: "Friends", ko: "친구" },
-  "nav.messages": { en: "Messages", ko: "메시지" },
   "nav.origin": { en: "Origin", ko: "Origin" },
   "nav.showdown": { en: "Fast & Victorious", ko: "빠른 승리" },
   "nav.stamp": { en: "Stamp the Word", ko: "말씀 도장" },
@@ -2868,17 +2862,6 @@ function positionTrack(animate){
   if(animate){setTimeout(()=>{track.classList.remove('animating');},300);}
 }
 
-function showChapter(ci,skipScroll){
-  if(ci<0||ci>=chs().length)return;
-  currentChapterIdx=ci;
-  positionTrack();
-  updateArrows();
-  updateNav();
-  if(!skipScroll)window.scrollTo({top:0});
-  updateFloatRandomise();
-  if(window.__updateRevealPad)window.__updateRevealPad();
-  debounceSave();
-}
 
 function onBlankClick(e){
   const sp=e.currentTarget;if(sp.classList.contains('not-hidden'))return;
@@ -5746,23 +5729,6 @@ init();
   function rrgNotifySnippet(text){
     var t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
     return t.length > 90 ? t.slice(0, 90) + "…" : t;
-  }
-  function notifyOtherUid(convKey){
-    var parts = String(convKey || "").split("__");
-    if (parts.length !== 2) return "";
-    if (parts[0] === uid) return parts[1];
-    if (parts[1] === uid) return parts[0];
-    return "";
-  }
-  function notifyFetchName(otherUid, cb){
-    var fallback = tpT("notify.aFriend");
-    if (!otherUid || !window.firebase){ cb(fallback); return; }
-    try {
-      tpDB().ref("users/" + otherUid + "/profile").once("value").then(function(snap){
-        var v = snap.val() || {};
-        cb(v.username || v.displayName || fallback);
-      }, function(){ cb(fallback); });
-    } catch(e){ cb(fallback); }
   }
   function rrgNotifyObserveDmIndex(index){
     if (!uid) return;
