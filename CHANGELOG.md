@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.59.1] — 2026-12-23 AEDT — ✂️ Friends and Settings subtitle lines removed
+
+**Status: 🚀 DEPLOYED to Test** (the owner, asked whether Friends and Settings lose their subtitle like Profile: "Yes"; revert point cdbd93f). **Files:** friends.html, settings.html, app-common.js, the 8 live pages (`?v=2.59.1`), tests/check-v2560.js.
+- Gone in English and Korean: "Your friends, your requests and your friend code — all in one place." (친구, 요청, 친구 코드를 한곳에서.) and "Your music, your privacy, your account — for the whole 13 Pages Project." Their strings are removed; nothing else used them.
+- Messages keeps its line: that page is offline.
+- Check: Profile, Friends and Settings carry no subtitle line and no subtitle string.
+
+---
+
 ## 🚀 [2.59.0] — 2026-12-23 AEDT — 📊 Live score counter is a game setting (host and co-hosts, on by default)
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "let's move this to be a game setting that can be enabled and disabled by hosts / cohosts? Enabled by default?"; revert point 0e8e49f). **Files:** fast-victorious.html, app-common.js, settings.html, app.css, the 8 live pages (`?v=2.59.0`), tests/check-v2590.js (NEW).

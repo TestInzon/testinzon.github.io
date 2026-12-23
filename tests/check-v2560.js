@@ -62,6 +62,12 @@ Array.from(html.matchAll(/data-i18n(?:-ph)?="([a-zA-Z0-9_.]+)"/g)).map(x => x[1]
   .forEach(k => check("Profile key " + k + " has English and Korean", (() => { const s = str(k); return s && s.en && s.ko; })()));
 // v2.56.8 (the owner): Profile has no tagline, in either language.
 check("Profile's tagline is gone (page and both languages)", !/profile\.tagline/.test(html) && !/"profile\.tagline"/.test(app) && !/class="tagline"/.test(html));
+// v2.59.1 (the owner): no subtitle lines under the Friends and Settings headings either.
+["friends.html", "settings.html"].forEach(f => {
+  const h = read(f);
+  check(f + " has no subtitle line under its heading", !/class="tagline"/.test(h));
+});
+check("the Friends and Settings subtitle strings are gone in both languages", !/"friends\.tagline"|"set\.tagline"/.test(app));
 // 6. No id is used twice on the page.
 const allIds = Array.from(body.matchAll(/\sid="([^"]+)"/g)).map(x => x[1]);
 check("no duplicate ids on Profile", allIds.length === new Set(allIds).size);

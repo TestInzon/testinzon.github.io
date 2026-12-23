@@ -3201,7 +3201,7 @@ const RRG_STRINGS = {
      Home onto pages of their own; most of their strings keep
      their home.* keys above (the table's names are not UI), and
      only the genuinely new furniture gets keys here. */
-  "friends.tagline":   { en: "Your friends, your requests and your friend code — all in one place.", ko: "친구, 요청, 친구 코드를 한곳에서." },
+  /* v2.59.1 (the owner, 23 Dec 2026): friends.tagline removed with the page subtitle, as Profile's was in v2.56.8. */
   "friends.loading":   { en: "Loading your friends…", ko: "친구를 불러오는 중…" },
   "friends.searchPh":  { en: "Search friends", ko: "친구 검색" },
   "friends.noMatch":   { en: "No friends match your search.", ko: "검색과 일치하는 친구가 없어요." },
@@ -3250,7 +3250,7 @@ const RRG_STRINGS = {
   "msg.emptyThread":   { en: "No messages yet — say hello! 👋", ko: "아직 메시지가 없어요 — 인사해 보세요! 👋" },
   /* ── settings page (settings.html) ── */
   "set.title":         { en: "Settings", ko: "설정" },
-  "set.tagline":       { en: "Your music, your privacy, your account — for the whole 13 Pages Project.", ko: "내 음악, 내 개인정보, 내 계정 — 13페이지 프로젝트 전체에 적용돼요." },
+  /* v2.59.1 (the owner, 23 Dec 2026): set.tagline removed with the page subtitle, as Profile's was in v2.56.8. */
   "set.appearanceH":   { en: "🌗 Appearance", ko: "🌗 화면" },
   "set.themeNote":     { en: "One theme for the whole 13 Pages Project — the hub, Fast & Victorious and 13 Pages Origin all follow it. Auto follows your device's light/dark setting. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.", ko: "13페이지 프로젝트 전체에 하나의 테마 — 허브, 빠른 승리, 13페이지 Origin이 모두 따라요. 자동은 기기의 라이트/다크 설정을 따라요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
   "set.langNote":      { en: "One language for the whole Project's buttons, menus and messages — the Bible text itself already carries both languages in the games. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.", ko: "프로젝트 전체의 버튼, 메뉴, 메시지에 하나의 언어 — 성경 본문 자체는 게임 안에 이미 두 언어로 들어 있어요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
