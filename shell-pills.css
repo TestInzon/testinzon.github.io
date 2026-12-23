@@ -99,6 +99,32 @@ html.lg-on[data-theme="dark"] .tb-pill-left::after, html.lg-on[data-theme="dark"
   html.lg-on[data-theme="dark"] .tb-pill-left::after, html.lg-on[data-theme="dark"] .tb-chip::after, html.lg-on[data-theme="dark"] .tb-session::after{ animation:none; opacity:0; }
 }
 
+/* v2.71.0 · the pills' shine in every browser
+   The owner, 23 Dec 2026 (thumbs-up): the corner pills shine in Safari and
+   Firefox too, to match the hero logo (logo-shine.css, which shines in
+   every browser). The shine above only ran where liquid glass is on
+   (html.lg-on, Chromium). This is the same band, angle, 7s rhythm and
+   keyframes on the frosted pills, light and dark; none with reduced
+   motion. Chromium keeps the rules above, so nothing changes there. */
+html:not([data-theme="dark"]):not(.lg-on) .tb-pill-left, html:not([data-theme="dark"]):not(.lg-on) .tb-chip, html:not([data-theme="dark"]):not(.lg-on) .tb-session,
+html[data-theme="dark"]:not(.lg-on) .tb-pill-left, html[data-theme="dark"]:not(.lg-on) .tb-chip, html[data-theme="dark"]:not(.lg-on) .tb-session{
+  position:relative; isolation:isolate;
+}
+html:not([data-theme="dark"]):not(.lg-on) .tb-pill-left::after, html:not([data-theme="dark"]):not(.lg-on) .tb-chip::after, html:not([data-theme="dark"]):not(.lg-on) .tb-session::after,
+html[data-theme="dark"]:not(.lg-on) .tb-pill-left::after, html[data-theme="dark"]:not(.lg-on) .tb-chip::after, html[data-theme="dark"]:not(.lg-on) .tb-session::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1;
+  background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.38) 48%, rgba(255,255,255,.08) 54%, transparent 62%) no-repeat;
+  background-size:250% 100%; background-position:120% 0;
+  animation:lg-shine 7s ease-in-out infinite;
+}
+html[data-theme="dark"]:not(.lg-on) .tb-pill-left::after, html[data-theme="dark"]:not(.lg-on) .tb-chip::after, html[data-theme="dark"]:not(.lg-on) .tb-session::after{
+  background-image:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.14) 48%, rgba(255,255,255,.03) 54%, transparent 62%);
+}
+@media (prefers-reduced-motion: reduce){
+  html:not([data-theme="dark"]):not(.lg-on) .tb-pill-left::after, html:not([data-theme="dark"]):not(.lg-on) .tb-chip::after, html:not([data-theme="dark"]):not(.lg-on) .tb-session::after,
+  html[data-theme="dark"]:not(.lg-on) .tb-pill-left::after, html[data-theme="dark"]:not(.lg-on) .tb-chip::after, html[data-theme="dark"]:not(.lg-on) .tb-session::after{ animation:none; opacity:0; }
+}
+
 /* v2.49.1 · concentric curves
    The owner, 23 Dec 2026: "the ratio by which the curves of these elements
    are, not matching the outer pill". Rule: a shape nested in another

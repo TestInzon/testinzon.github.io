@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.71.0] — 2026-12-24 AEDT — ✨ The corner pills shine in every browser
+
+**Status: 🚀 DEPLOYED to Test** (revert point 6115694). **Asked by:** the owner, 23 Dec 2026 (thumbs-up to the pills shining in Safari and Firefox too, to match the hero logo shine of v2.69.0). **Files:** shell-pills.css, the live pages (`?v=2.71.0`), tests/check-v2710.js (NEW).
+
+- **What:** the slow shine on the top-left and top-right pills ran only where liquid glass is on (Chromium). The frosted pills in every other browser now get the same band, angle, 7s rhythm and keyframes, light and dark. Chromium is unchanged.
+- **Reduced motion:** no sweep.
+- **Check:** tests/check-v2710.js — every pill shines with and without liquid glass, the frosted shine is identical to the liquid-glass one (light and dark), it sits under the text and lets taps through, and none with reduced motion.
+
+---
+
 ## 🚀 [2.70.2] — 2026-12-23 AEDT — 📅 Today card: the same redraw fix
 
 **Status: 🚀 DEPLOYED to Test** (sweep after v2.70.1; revert point 3dd989d). **Files:** review.js, the live pages (`?v=2.70.2`), tests/check-v2700.js.
