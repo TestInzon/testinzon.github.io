@@ -1,0 +1,49 @@
+// check-v2-scripts — every shared script every page loads runs without an error.
+// (Adds to check-v2642, which runs app-common.js and lobby.js: this one runs
+// all of them, review.js and race-bar.js included, and fails when a page
+// loads a script it does not run.)
+// Root cause: v2.63.0 put `RRG.holdingStrongCount = …` above
+// `const RRG = {…}` in app-common.js. That is a temporal-dead-zone
+// error: the file parses (node --check passed) but throws on its first
+// run, so the whole shared script stopped and every page sat on
+// "Loading…" until v2.64.2. The other suites read files as text or run
+// slices of them, so none ever RAN app-common.js top to bottom.
+// Prevention: run each shared script, in the order pages load them,
+// in a stand-in browser (no Firebase, no real DOM), and fail on any
+// error thrown while it loads.
+// node tests/check-v2-scripts.js
+const path = require("path");
+process.chdir(path.join(__dirname, ".."));
+let pass = 0, fail = 0;
+function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n); } }
+const fs = require("fs"), vm = require("vm");
+function el(){ const e={style:{},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},children:[],
+  setAttribute(){},getAttribute(){return null},removeAttribute(){},appendChild(c){return c},insertAdjacentHTML(){},insertAdjacentElement(){},addEventListener(){},removeEventListener(){},
+  querySelector(){return null},querySelectorAll(){return []},closest(){return null},focus(){},remove(){},getBoundingClientRect(){return{width:0,height:0,top:0,left:0}}};
+  e.innerHTML='';e.textContent='';return e;}
+const store=()=>{const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},key:()=>null,length:0};};
+const doc={readyState:'loading',documentElement:el(),body:el(),head:el(),getElementById(){return null},querySelector(){return null},querySelectorAll(){return []},createElement(){return el()},addEventListener(){},removeEventListener(){},dispatchEvent(){},prerendering:false,visibilityState:'visible',hidden:false,cookie:''};
+const win={document:doc,location:{pathname:'/home.html',search:'',hash:'',href:'https://x/home.html',replace(){},assign(){}},localStorage:store(),sessionStorage:store(),navigator:{userAgent:'node',language:'en'},
+  addEventListener(){},removeEventListener(){},dispatchEvent(){},matchMedia(){return{matches:false,addEventListener(){},addListener(){}}},setTimeout,clearTimeout,setInterval(){return 0},clearInterval(){},requestAnimationFrame(){return 0},
+  getComputedStyle(){return{getPropertyValue(){return''}}},CustomEvent:function(){},Event:function(){},console,history:{replaceState(){},pushState(){}},screen:{width:500},innerWidth:500,innerHeight:900,performance:{now:()=>0},URLSearchParams,Intl,Date,Math,JSON};
+win.window=win;win.self=win;win.globalThis=win;
+
+const ctx = vm.createContext(win);
+// The pages' order: config, connection, shared helpers, then the rest.
+const FILES = ["firebase-config.js", "conn.js", "app-common.js", "sfx.js", "nav-groups.js", "grand.js", "liquid-glass.js", "race-bar.js", "lobby.js", "review.js", "impostor-bank.js", "translations-niv2011.js", "translations-niv1984.js", "translations-korean.js"];
+FILES.forEach(f => {
+  if (!fs.existsSync(f)) { check(f + " exists", false); return; }
+  let err = null;
+  try { vm.runInContext(fs.readFileSync(f, "utf8"), ctx, { filename: f }); } catch(e){ err = e; }
+  check(f + " loads without an error" + (err ? " (" + err.message + ")" : ""), !err);
+});
+let exportsOk = false;
+try { exportsOk = vm.runInContext("typeof RRG === 'object' && typeof RRG.t === 'function' && typeof RRG.holdingStrongCount === 'function' && typeof RRG.syncTrackers === 'function'", ctx); } catch(e){}
+check("app-common.js defined RRG and its exports", exportsOk);
+// Every page that loads a shared script loads one listed here.
+fs.readdirSync(".").filter(f => /\.html$/.test(f)).forEach(p => {
+  const srcs = (fs.readFileSync(p, "utf8").match(/<script[^>]+src="([\w.-]+\.js)/g) || []).map(s => s.match(/src="([\w.-]+\.js)/)[1]);
+  srcs.filter(s => s !== "race3d.js").forEach(s => check(p + " loads " + s + ", which this check runs", FILES.indexOf(s) !== -1));
+});
+console.log("check-v2-scripts: " + pass + "/" + (pass + fail));
+process.exit(fail ? 1 : 0);
