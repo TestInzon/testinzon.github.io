@@ -11,10 +11,10 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.76.1">
-<link rel="stylesheet" href="status.css?v=2.76.1">
-<link rel="stylesheet" href="icons.css?v=2.76.1">
-<script src="icons.js?v=2.76.1"></script>
+<link rel="stylesheet" href="app.css?v=2.77.0">
+<link rel="stylesheet" href="status.css?v=2.77.0">
+<link rel="stylesheet" href="icons.css?v=2.77.0">
+<script src="icons.js?v=2.77.0"></script>
 <!-- v2.10.0: the game covers are preloaded so a title card
      opens with its art already in hand — instant, no pop-in.
      v2.27.0: the Impostor cover's preload leaves with the game
@@ -137,18 +137,18 @@
 })();
 </script>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.76.1">
-<script src="grand.js?v=2.76.1" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.76.1">
+<link rel="stylesheet" href="grand.css?v=2.77.0">
+<script src="grand.js?v=2.77.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.77.0">
 <!-- v2.52.0: spaced review — the Today card and the review sheet (review.js). -->
-<link rel="stylesheet" href="review.css?v=2.76.1">
-<script src="nav-groups.js?v=2.76.1" defer></script>
+<link rel="stylesheet" href="review.css?v=2.77.0">
+<script src="nav-groups.js?v=2.77.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.76.1">
-<link rel="stylesheet" href="shell-pills.css?v=2.76.1">
-<script src="sfx.js?v=2.76.1"></script>
-<script src="conn.js?v=2.76.1"></script>
-<script src="liquid-glass.js?v=2.76.1" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.77.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.77.0">
+<script src="sfx.js?v=2.77.0"></script>
+<script src="conn.js?v=2.77.0"></script>
+<script src="liquid-glass.js?v=2.77.0" defer></script>
 </head>
 <body class="grand">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -218,12 +218,18 @@
   <div class="panel" id="studyPanel">
     <h2 data-i18n="home.studyH">Study</h2>
     <div class="game-tiles">
-      <a class="game-tile" href="origin.html">
+      <!-- v2.77.0 (the owner, 23 Dec 2026): a study plan button sits next to
+           Open Origin. A link can't hold another link, so this tile is a
+           div: Open Origin's link stretches over the whole tile (the tile
+           still opens Origin anywhere you tap), and the plan link sits
+           above it. It reads "Create study plan" with no plan and "Open
+           study plan" once there is one; hidden until that is known. -->
+      <div class="game-tile tile-two">
         <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-origin.png" alt=""><img class="tile-cover" data-cover="origin" alt="" width="1280" height="720" decoding="async"></div>
         <div class="tile-title" data-i18n="nav.origin">Origin</div>
         <div class="tile-sub" data-i18n="home.tileOriginSub">The main part of the Project: read Revelation and hide the words as you learn them.</div>
-        <div class="tile-cta"><span data-i18n="home.openOrigin">Open Origin</span></div>
-      </a>
+        <div class="tile-cta"><a class="tile-main" href="origin.html"><span data-i18n="home.openOrigin">Open Origin</span></a><a class="tile-alt is-pending" id="planLink" href="review.html#new"><span class="plan-new" data-i18n="home.planNew">Create study plan</span><span class="plan-open hidden" data-i18n="home.planOpen">Open study plan</span></a></div>
+      </div>
     </div>
   </div>
 
@@ -253,14 +259,14 @@
 
 </div>
 
-<script src="firebase-config.js?v=2.76.1"></script>
+<script src="firebase-config.js?v=2.77.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.76.1"></script>
-<script src="app-common.js?v=2.76.1"></script>
-<script src="review.js?v=2.76.1"></script>
-<script src="goals.js?v=2.76.1"></script>
+<script src="status.js?v=2.77.0"></script>
+<script src="app-common.js?v=2.77.0"></script>
+<script src="review.js?v=2.77.0"></script>
+<script src="goals.js?v=2.77.0"></script>
 <script>
 "use strict";
 // ── Homepage hub ──
@@ -479,8 +485,31 @@ function homeCovers(){
     }
   }
 }
+// v2.77.0: the study plan button beside Open Origin. "Create study plan"
+// (review.html#new opens the editor) until the player has a plan, then
+// "Open study plan". RRG.onChange fires on every account update, so the
+// plans load again only when the player changes (the v2.70.1 lesson).
+var homePlanKey = null;
+function homePlanLink(){
+  var a = document.getElementById("planLink");
+  if (!a || !window.TPGoals || !RRG.ready) return;
+  var key = RRG.user ? RRG.user.uid : "guest";
+  if (key === homePlanKey) return;
+  homePlanKey = key;
+  window.TPGoals.load().then(function(map){
+    if (homePlanKey === key) homePlanPaint(a, !!window.TPGoals.active(map));
+  }, function(){ if (homePlanKey === key) homePlanPaint(a, false); });
+}
+function homePlanPaint(a, has){
+  a.href = has ? "review.html" : "review.html#new";
+  a.querySelector(".plan-new").classList.toggle("hidden", has);
+  a.querySelector(".plan-open").classList.toggle("hidden", !has);
+  a.classList.remove("is-pending");
+}
+window.addEventListener("pageshow", function(e){ if (e.persisted){ homePlanKey = null; homePlanLink(); } });
 function renderAll(){
   homeCovers();
+  homePlanLink();
   if (!guardRoute()) return;
   revealHome();
   renderInvites();

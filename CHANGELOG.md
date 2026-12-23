@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.77.0] — 2026-12-24 AEDT — 📅 Study plan: a button beside Open Origin, any range up to the whole book; the calendar no longer shakes
+
+**Status: 🚀 DEPLOYED to Test.** **Files:** home.html, review-page.js, review.js, app-common.js, icons.js, app.css, grand.css, review.css, the live pages (`?v=2.77.0`), tests/check-v2770.js, tests/check-v2-consistency.js.
+
+- **One name: Study plan / 공부 계획** (the owner, 23 Dec 2026). The study goal from v2.70 is the same feature as the plan the owner asked for, so every player-facing "goal" now reads "study plan" in English and Korean (panel, editor, Today card, calendar, achievement text). Storage is unchanged (`users/<uid>/stats/goals`, guest `rrgGuestGoals`), so plans already saved keep working.
+- **Home: "Create study plan" / "Open study plan" beside "Open Origin".** Create opens the editor (`review.html#new`); Open goes to the review page with the plan at the top. The Origin tile is now a div whose Open Origin link covers the whole tile (a link can't hold another link), with the plan button above it. The plans load only when the player changes (the v2.70.1 lesson).
+- **Any range, up to all of Revelation.** The editor gains an "All of Revelation" button (1:1–22:21, 404 verses in NIV 2011); the whole book is labelled "All of Revelation" / "요한계시록 전체".
+- **One plan at a time** (the owner: "One at a time"). "New study plan" is offered while a plan runs; the editor then warns that saving replaces the current plan, naming it, and Save reads "Replace plan".
+- **Fix: tapping a date in the Next calendar shook the page** (the owner). Root cause: the tap redrew the whole page, and each new panel replayed grand.css's rise-in animation. A tap now moves the highlight and swaps only the day's box; and on any redraw the panels no longer rise in again. Sweep: review-page.js is the only script that builds panels on a grand page.
+- **Check fix:** the link check now also reads the scripts a page loads, since `review.html#new` is handled in review-page.js.
+- **tests/check-v2770.js** (47 checks).
+
+---
+
 ## 🚀 [2.76.1] — 2026-12-24 AEDT — 🟢 Status heading wears its drawn icon
 
 **Status: 🚀 DEPLOYED to Test**. **Follows:** 2.75.0 (online status). **Files:** icons.js, app-common.js, origin.html, the live pages (`?v=2.76.1`), tests/check-v2750.js.

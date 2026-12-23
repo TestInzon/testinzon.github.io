@@ -103,11 +103,11 @@ var S = {
   loadFail:   { en: "Your reviews couldn't load just now.", ko: "지금은 복습을 불러오지 못했어요." },
   retry:      { en: "Try again", ko: "다시 시도" },
   offline:    { en: "Reviews for your account need a connection. Check it and try again.", ko: "계정의 복습을 보려면 연결이 필요해요. 연결을 확인하고 다시 해 보세요." },
-  device:     { en: "As a guest, your reviews and goal are kept on this device only.", ko: "게스트의 복습과 목표는 이 기기에만 저장돼요." },
+  device:     { en: "As a guest, your reviews and study plan are kept on this device only.", ko: "게스트의 복습과 공부 계획은 이 기기에만 저장돼요." },
   // Goal
-  goalH:      { en: "Study goal", ko: "공부 목표" },
+  goalH:      { en: "Study plan", ko: "공부 계획" },
   goalNoneP:  { en: "Pick a passage and the date to know it by. The site plans the new verses for each study day, then the mock tests before the date.", ko: "본문과 외울 날짜를 고르면, 공부하는 날마다 새로 외울 구절과 날짜 전 모의시험을 계획해 드려요." },
-  goalSet:    { en: "Set a goal", ko: "목표 정하기" },
+  goalSet:    { en: "Create study plan", ko: "공부 계획 만들기" },
   goalTitle:  { en: "{passage} in {ver}", ko: "{passage} ({ver} 번역본)" },
   goalBy:     { en: "Know it by {date}", ko: "{date}까지 외우기" },
   goalProg:   { en: "{n} of {t} verses learned", ko: "{t}개 중 {n}개 외움", one: "{n} of {t} verse learned", count: "t" },
@@ -118,7 +118,7 @@ var S = {
   stLearned:  { en: "Every verse is learned. Mock tests start on {date}, and you can take one now.", ko: "모든 구절을 외웠어요. 모의시험은 {date}에 시작하고, 지금 봐도 돼요." },
   stMock:     { en: "Mock test days: type the whole passage from memory until the date.", ko: "모의시험 기간이에요. 날짜까지 본문 전체를 기억나는 대로 입력하세요." },
   stMockGaps: { en: "Mock test days, with {n} verses not learned yet. Learn those first, then take a test.", ko: "모의시험 기간인데 아직 외우지 않은 구절이 {n}개 있어요. 먼저 외우고 시험을 보세요.", one: "Mock test days, with {n} verse not learned yet. Learn it first, then take a test." },
-  stDone:     { en: "Goal kept on {date}. Well done.", ko: "{date}에 목표를 이뤘어요. 잘했어요." },
+  stDone:     { en: "Plan completed on {date}. Well done.", ko: "{date}에 계획을 마쳤어요. 잘했어요." },
   stPast:     { en: "The date has passed. Set a new date to keep going.", ko: "날짜가 지났어요. 계속하려면 새 날짜를 정하세요." },
   todayNew:   { en: "New today", ko: "오늘 새로 외울 구절" },
   gapsH:      { en: "Still to learn, next up", ko: "아직 외울 구절, 다음 차례" },
@@ -133,11 +133,11 @@ var S = {
   takeTest:   { en: "Take a mock test", ko: "모의시험 보기" },
   testsH:     { en: "Mock tests so far", ko: "지금까지 본 모의시험" },
   testLine:   { en: "{date}: {p} of {t} verses", ko: "{date}: {t}개 중 {p}개", one: "{date}: {p} of {t} verse", count: "t" },
-  edit:       { en: "Change goal", ko: "목표 바꾸기" },
-  remove:     { en: "Remove goal", ko: "목표 삭제" },
+  edit:       { en: "Change plan", ko: "계획 바꾸기" },
+  remove:     { en: "Remove plan", ko: "계획 삭제" },
   removeArm:  { en: "Tap again to remove", ko: "한 번 더 누르면 삭제돼요" },
-  newGoal:    { en: "Set a new goal", ko: "새 목표 정하기" },
-  saveFail:   { en: "The goal couldn't be saved. Check your connection and try again.", ko: "목표를 저장하지 못했어요. 연결을 확인하고 다시 해 보세요." },
+  newGoal:    { en: "New study plan", ko: "새 공부 계획" },
+  saveFail:   { en: "The study plan couldn't be saved. Check your connection and try again.", ko: "공부 계획을 저장하지 못했어요. 연결을 확인하고 다시 해 보세요." },
   // Past
   pastH:      { en: "Past", ko: "지난 기록" },
   tReviews:   { en: "Reviews", ko: "복습 횟수" },
@@ -170,16 +170,16 @@ var S = {
   calLabel:   { en: "Review calendar", ko: "복습 달력" },
   dayNothing: { en: "Nothing planned.", ko: "계획된 것이 없어요." },
   dayRv:      { en: "Reviews", ko: "복습" },
-  dayNew:     { en: "New goal verses", ko: "새로 외울 목표 구절" },
-  dayMock:    { en: "Mock test day for your goal.", ko: "목표 모의시험 날이에요." },
-  dayEnd:     { en: "Your goal date.", ko: "목표 날짜예요." },
+  dayNew:     { en: "New plan verses", ko: "계획에서 새로 외울 구절" },
+  dayMock:    { en: "Mock test day for your plan.", ko: "계획의 모의시험 날이에요." },
+  dayEnd:     { en: "Your plan's date.", ko: "계획한 날짜예요." },
   projNote:   { en: "Dashed: comes up if the review before it passes.", ko: "점선: 앞의 복습을 통과하면 나와요." },
   keyRv:      { en: "Reviews", ko: "복습" },
   keyNew:     { en: "New verses", ko: "새 구절" },
   keyMock:    { en: "Mock test", ko: "모의시험" },
   later:      { en: "{n} more reviews after {date}.", ko: "{date} 이후에 복습 {n}개가 더 있어요.", one: "{n} more review after {date}." },
   // Goal editor
-  edH:        { en: "Study goal", ko: "공부 목표" },
+  edH:        { en: "Study plan", ko: "공부 계획" },
   edPassage:  { en: "Passage", ko: "본문" },
   edFrom:     { en: "From", ko: "시작" },
   edTo:       { en: "To", ko: "끝" },
@@ -199,13 +199,16 @@ var S = {
   edCustomL:  { en: "Days before the date", ko: "날짜 며칠 전" },
   edDays:     { en: "Days you can study", ko: "공부할 수 있는 요일" },
   edMinutes:  { en: "About how long a day", ko: "하루 공부 시간" },
-  edSave:     { en: "Save goal", ko: "목표 저장" },
+  edSave:     { en: "Save plan", ko: "계획 저장" },
+  edReplace:  { en: "Replace plan", ko: "계획 바꾸기" },
+  edReplaceN: { en: "You have one study plan at a time. Saving this replaces {passage}.", ko: "공부 계획은 한 번에 하나예요. 저장하면 지금 계획({passage})이 이 계획으로 바뀌어요." },
+  edWhole:    { en: "All of Revelation", ko: "요한계시록 전체" },
   edCancel:   { en: "Cancel", ko: "취소" },
   close:      { en: "Close", ko: "닫기" },
   edPlanA:    { en: "{t} verses to learn.", ko: "외울 구절 {t}개.", one: "{t} verse to learn.", count: "t" },
   edPlanB:    { en: "Over {d} study days, about {n} new a day.", ko: "공부하는 날 {d}일 동안 하루에 새 구절 약 {n}개.", one: "Over {d} study day, about {n} new that day.", count: "d" },
   edPlanC:    { en: "Mock tests from {date}.", ko: "모의시험은 {date}부터예요." },
-  edEarly:    { en: "All learned by {date}, {n} days before the date.", ko: "{date}까지 모두 외워요. 목표일 {n}일 전이에요.", one: "All learned by {date}, {n} day before the date." },
+  edEarly:    { en: "All learned by {date}, {n} days before the date.", ko: "{date}까지 모두 외워요. 정한 날짜 {n}일 전이에요.", one: "All learned by {date}, {n} day before the date." },
   edMinNote:  { en: "The estimate is about {m} minutes for each new verse.", ko: "새 구절 하나에 약 {m}분으로 잡았어요.", one: "The estimate is about {m} minute for each new verse.", count: "m" },
   edLoading:  { en: "Loading the passage…", ko: "본문을 불러오는 중…" },
   pbPassage:  { en: "Choose a passage that ends after it starts.", ko: "끝이 시작보다 뒤에 오도록 본문을 고르세요." },
@@ -227,7 +230,7 @@ var S = {
   tsPass:     { en: "Passed", ko: "통과" },
   tsMiss:     { en: "Missed", ko: "놓침" },
   tsScore:    { en: "{p} of {t} verses passed", ko: "{t}개 중 {p}개 통과", one: "{p} of {t} verse passed", count: "t" },
-  tsKept:     { en: "Every verse passed. Goal kept.", ko: "모든 구절을 통과했어요. 목표를 이뤘어요." },
+  tsKept:     { en: "Every verse passed. Study plan completed.", ko: "모든 구절을 통과했어요. 공부 계획을 마쳤어요." },
   tsAgain:    { en: "Keep going: review the missed verses and test again.", ko: "계속해요. 놓친 구절을 복습하고 다시 시험을 보세요." },
   tsMissedH:  { en: "Missed in this test", ko: "이번 시험에서 놓친 구절" },
   tsGuestAch: { en: "Sign in to earn achievements.", ko: "로그인하면 업적을 얻을 수 있어요." },
@@ -327,7 +330,7 @@ function goalPanel(){
   h += '<div class="btn-row">';
   if (plan.testOpen && !g.done) h += '<button type="button" class="primary" id="rsTest">' + esc(T("takeTest")) + '</button>';
   if (g.done || plan.status === "past") h += '<button type="button" class="primary" id="rsGoalSet">' + esc(T("newGoal")) + '</button>';
-  else h += '<button type="button" id="rsGoalEdit">' + esc(T("edit")) + '</button>';
+  else h += '<button type="button" id="rsGoalEdit">' + esc(T("edit")) + '</button><button type="button" id="rsGoalSet">' + esc(T("newGoal")) + '</button>';
   h += '<button type="button" class="rs-quiet" id="rsGoalRemove">' + esc(pg.armRemove ? T("removeArm") : T("remove")) + '</button></div>';
   if (pg.saveFail) h += '<p class="note rv-save-fail" role="alert">' + esc(T("saveFail")) + '</p>';
   return h + '</div>';
@@ -418,8 +421,15 @@ function nextPanel(){
   }
   h += '</div><div class="rs-cal-key"><span><i class="rs-k-rv"></i>' + esc(T("keyRv")) + '</span>' +
     (pg.goal ? '<span><i class="rs-k-new"></i>' + esc(T("keyNew")) + '</span><span><i class="rs-k-mock"></i>' + esc(T("keyMock")) + '</span>' : '') + '</div>';
+  pg.cal = cal;
+  h += dayInfoHTML(cal);
+  if (cal.later) h += '<p class="note">' + esc(T("later", { n: cal.later, date: R.fmtDay(cal.last) })) + '</p>';
+  return h + '</div>';
+}
+// The tapped day's box under the calendar: what that day holds.
+function dayInfoHTML(cal){
   var c0 = cal.cells[pg.sel - cal.start];
-  h += '<div class="rs-dayinfo" id="rsDayInfo" aria-live="polite"><p class="rs-day-h">' + esc(R.fmtDay(pg.sel)) + '</p>';
+  var h = '<div class="rs-dayinfo" id="rsDayInfo" aria-live="polite"><p class="rs-day-h">' + esc(R.fmtDay(pg.sel)) + '</p>';
   var any = false;
   if (c0.end){ h += '<p class="rs-status rs-status-good">' + icon("flag") + esc(T("dayEnd")) + '</p>'; any = true; }
   if (c0.mock){ h += '<p class="rs-status">' + icon("scroll") + esc(T("dayMock")) + '</p>'; any = true; }
@@ -430,8 +440,6 @@ function nextPanel(){
     any = true;
   }
   if (!any) h += '<p class="note">' + esc(T("dayNothing")) + '</p>';
-  h += '</div>';
-  if (cal.later) h += '<p class="note">' + esc(T("later", { n: cal.later, date: R.fmtDay(cal.last) })) + '</p>';
   return h + '</div>';
 }
 
@@ -449,6 +457,10 @@ function renderPage(){
   h += nextPanel();
   if (!RRG.user) h += '<p class="note u-center">' + esc(T("device")) + '</p>';
   main.innerHTML = h;
+  // Panels rise in once, on the first paint; a redraw (language, a saved
+  // plan, Remove) swaps them in place without replaying it.
+  if (pg.painted) main.classList.add("rs-shown");
+  pg.painted = true;
   wire();
 }
 function wire(){
@@ -476,12 +488,15 @@ function wire(){
   if (cal) cal.onclick = function(e){
     var d = e.target && e.target.closest ? e.target.closest("[data-day]") : null;
     if (!d || d.disabled) return;
+    // v2.77.0 (the owner: "the screen shakes a bit" on a date tap). The tap
+    // used to redraw the whole page, and every new .panel replayed
+    // grand.css's rise-in animation, so the page jumped. Now a tap only
+    // moves the highlight and swaps the day's box; nothing else redraws.
     pg.sel = parseInt(d.getAttribute("data-day"), 10);
-    var y = window.scrollY;
-    renderPage();
-    window.scrollTo(0, y);
-    var again = document.querySelector('.rs-day[data-day="' + pg.sel + '"]');
-    if (again) try { again.focus({ preventScroll: true }); } catch(err){}
+    cal.querySelectorAll(".rs-day.rs-sel").forEach(function(x){ x.classList.remove("rs-sel"); x.setAttribute("aria-pressed", "false"); });
+    d.classList.add("rs-sel"); d.setAttribute("aria-pressed", "true");
+    var box = $("rsDayInfo");
+    if (box && pg.cal) box.outerHTML = dayInfoHTML(pg.cal);
   };
 }
 function load(){
@@ -508,6 +523,8 @@ function load(){
       var plan = G.plan(pg.goal, pg.today, G.learnedFrom(pg.store));
       if (plan.testOpen && !pg.goal.done) openTest();
     }
+    // Home's "Create study plan" lands here with #new: open the editor.
+    if (window.location.hash === "#new" && !pg.ed && !pg.ts) openEditor(null);
   }).catch(function(){
     if (gen !== pg.gen || !main) return;
     main.innerHTML = '<div class="panel"><p class="rs-lead-sm">' + esc(T("loadFail")) + '</p><div class="btn-row"><button type="button" id="rsRetry">' + esc(T("retry")) + '</button></div></div>';
@@ -540,7 +557,7 @@ function closeSheet(){
   if (el) el.classList.add("hidden");
   document.documentElement.classList.remove("rv-open");
   pg.ed = null; pg.ts = null;
-  if (window.location.hash === "#test") try { window.history.replaceState(null, "", window.location.pathname); } catch(e){}
+  if (window.location.hash === "#test" || window.location.hash === "#new") try { window.history.replaceState(null, "", window.location.pathname); } catch(e){}
   renderPage();
 }
 function top(title, extra){
@@ -581,6 +598,14 @@ function loadEdText(){
     if (pg.ed) openSheet(top(T("edH")) + '<p class="rv-lead">' + esc(T("loadFail")) + '</p>');
   });
 }
+// One plan at a time (the owner, 23 Dec): a new plan while one exists replaces it,
+// and the editor says so before Save.
+function edReplacing(){ return !!(pg.ed && !pg.ed.id && pg.goal); }
+// The whole book: 1:1 to the last verse of the last chapter.
+function edWhole(){
+  var e = pg.ed, n = (e.chapters || []).length;
+  return !!n && e.c1 === 1 && e.v1 === 1 && e.c2 === n && e.v2 === edCount(n);
+}
 function edCount(ch){
   var c = (pg.ed.chapters || []).filter(function(x){ return x.chapter === ch; })[0];
   return c ? c.verses.length ? c.verses[c.verses.length - 1][0] : 0 : 0;
@@ -604,6 +629,7 @@ function drawEditor(){
   var h = top(T("edH")) +
     '<span class="rv-label">' + esc(T("edVer")) + '</span>' + seg("tr", R.VERSIONS.map(function(t){ return { v: t, label: R.verName(t), on: t === e.tr }; })) +
     '<span class="rv-label rs-ed-gap">' + esc(T("edPassage")) + '</span>' +
+    '<button type="button" class="rv-ver-btn rs-ed-whole' + (edWhole() ? " on" : "") + '" id="edWhole" aria-pressed="' + edWhole() + '">' + esc(T("edWhole")) + '</button>' +
     '<div class="rs-ed-grid"><span class="rs-ed-sub">' + esc(T("edFrom")) + '</span>' +
       '<select id="edC1" aria-label="' + esc(T("edFromCh")) + '">' + opts(nch, e.c1, "chapter") + '</select>' +
       '<select id="edV1" aria-label="' + esc(T("edFromV")) + '">' + opts(edCount(e.c1), e.v1, "verse") + '</select>' +
@@ -621,7 +647,8 @@ function drawEditor(){
     '<label class="rv-label rs-ed-gap" for="edMin">' + esc(T("edMinutes")) + '</label>' +
     '<select id="edMin">' + G.MINUTES.map(function(m){ return '<option value="' + m + '"' + (m === e.min ? " selected" : "") + '>' + esc(T("factMin", { n: m })) + '</option>'; }).join("") + '</select>' +
     '<div class="rs-ed-plan" id="edPlan" aria-live="polite"></div>' +
-    '<div class="btn-row"><button type="button" class="primary" id="edSave">' + esc(T("edSave")) + '</button><button type="button" id="edCancel">' + esc(T("edCancel")) + '</button></div>';
+    (edReplacing() ? '<p class="rs-status rs-status-warn" id="edReplaceN">' + esc(T("edReplaceN", { passage: R.goalPassage(pg.goal) })) + '</p>' : '') +
+    '<div class="btn-row"><button type="button" class="primary" id="edSave">' + esc(T(edReplacing() ? "edReplace" : "edSave")) + '</button><button type="button" id="edCancel">' + esc(T("edCancel")) + '</button></div>';
   openSheet(h);
   edPreview();
   var el = sheet();
@@ -645,6 +672,7 @@ function drawEditor(){
   $("edEnd").onchange = function(){ var d = isoToDay(this.value); if (d !== null){ e.end = d; } edPreview(); };
   if ($("edMockN")) $("edMockN").oninput = function(){ var n = parseInt(this.value, 10); e.mock = n > 0 ? Math.min(n, 60) : 0; edPreview(); };
   $("edMin").onchange = function(){ e.min = +this.value; edPreview(); };
+  $("edWhole").onclick = function(){ var n = (e.chapters || []).length; e.c1 = 1; e.v1 = 1; e.c2 = n; e.v2 = edCount(n); drawEditor(); };
   $("edCancel").onclick = closeSheet;
   $("edSave").onclick = edSave;
 }
@@ -652,7 +680,8 @@ var PB = { passage: "pbPassage", endPast: "pbEndPast", mockMin: "pbMockMin", noD
 function edPreview(){
   var box = $("edPlan"), save = $("edSave");
   if (!box || !pg.ed) return;
-  var g = edGoal(), pb = G.problem(g, pg.today);
+  var g = edGoal(), pb = G.problem(g, pg.today), wb = $("edWhole");
+  if (wb){ wb.classList.toggle("on", edWhole()); wb.setAttribute("aria-pressed", String(edWhole())); }
   if (pb){ box.innerHTML = '<p class="rs-status rs-status-warn">' + esc(T(PB[pb])) + '</p>'; if (save) save.disabled = true; return; }
   if (save) save.disabled = false;
   var plan = G.plan(g, pg.today, G.learnedFrom(pg.store));
@@ -771,6 +800,7 @@ function boot(){
   document.addEventListener("visibilitychange", function(){ if (!document.hidden && !pg.ed && !pg.ts) load(); });
   window.addEventListener("hashchange", function(){
     if (window.location.hash === "#test" && pg.goal && !pg.ts && G.plan(pg.goal, R.day(Date.now()), G.learnedFrom(pg.store)).testOpen) openTest();
+    if (window.location.hash === "#new" && pg.store && !pg.ed && !pg.ts) openEditor(null);
   });
 }
 window.TPReviewPage = { boot: boot };

@@ -338,7 +338,7 @@ var RV_STR = {
   refRange:    { en: "Revelation {a}–{b}", ko: "계시록 {a}–{b}" },
   chapRange:   { en: "Revelation {a}–{b}", ko: "계시록 {a}–{b}장" },
   chapOne:     { en: "Revelation {c}", ko: "계시록 {c}장" },
-  gCardH:      { en: "Goal: {passage} by {date}", ko: "목표: {date}까지 {passage}" },
+  gCardH:      { en: "Study plan: {passage} by {date}", ko: "공부 계획: {date}까지 {passage}" },
   gNewToday:   { en: "New today: {refs}", ko: "오늘 새로 외울 구절: {refs}" },
   gNewDone:    { en: "{n} of {t} learned", ko: "{t}개 중 {n}개 외움" },
   gLearn:      { en: "Learn them in Fast & Victorious", ko: "빠른 승리에서 외우기" },
@@ -346,8 +346,9 @@ var RV_STR = {
   gAllLearned: { en: "Every verse is learned. Mock tests start on {date}.", ko: "모든 구절을 외웠어요. 모의시험은 {date}에 시작해요." },
   gMockDay:    { en: "Mock test time: type the whole passage from memory.", ko: "모의시험 기간이에요. 본문 전체를 기억나는 대로 입력하세요." },
   gTakeTest:   { en: "Take the mock test", ko: "모의시험 보기" },
-  gDone:       { en: "Goal kept on {date}.", ko: "{date}에 목표를 이뤘어요." },
-  gPast:       { en: "The goal date has passed.", ko: "목표 날짜가 지났어요." },
+  gDone:       { en: "Plan completed on {date}.", ko: "{date}에 계획을 마쳤어요." },
+  gPast:       { en: "The plan's date has passed.", ko: "계획한 날짜가 지났어요." },
+  wholeBook:   { en: "All of Revelation", ko: "요한계시록 전체" },
   gTight:      { en: "This pace needs about {m} minutes a day.", ko: "이 속도라면 하루에 약 {m}분이 필요해요.", one: "This pace needs about {m} minute a day.", count: "m" },
   gUnreal:     { en: "There are no study days left before the mock tests. Move the date or shorten the run-up.", ko: "모의시험 전에 남은 공부일이 없어요. 날짜를 옮기거나 준비 기간을 줄이세요." },
   legend:      { en: "Red = missed or wrong · orange = misspelt (still a pass)", ko: "빨강 = 빠졌거나 틀린 단어 · 주황 = 철자 실수 (통과로 인정)" }
@@ -544,8 +545,11 @@ function rvRefList(keys){
   }).join(", ");
 }
 // The goal's passage: whole chapters read "Revelation 1–3".
+// Revelation has 22 chapters: a plan from 1:1 to the last verse of 22 is the whole book.
+var RV_BOOK_CH = 22;
 function rvGoalPassage(g){
   var counts = String(g.vc || "").split(","), last = parseInt(counts[counts.length - 1], 10) || 0;
+  if (g.c1 === 1 && g.v1 === 1 && counts.length === RV_BOOK_CH && g.v2 === last) return rvT("wholeBook");
   if (g.v1 === 1 && g.v2 === last) return g.c1 === g.c2 ? rvT("chapOne", { c: g.c1 }) : rvT("chapRange", { a: g.c1, b: g.c2 });
   if (g.c1 === g.c2 && g.v1 === g.v2) return rvT("ref", { c: g.c1, v: g.v1 });
   return rvT("refRange", { a: g.c1 + ":" + g.v1, b: g.c2 !== g.c1 ? g.c2 + ":" + g.v2 : String(g.v2) });

@@ -21,7 +21,7 @@
     "signin.benefit1": "chart", "signin.benefit2": "book", "signin.benefit3": "users", "signin.benefit4": "star",
     "signin.signInCreate": "key", "signin.sendLink": "mail", "signin.sendFresh": "mail", "signin.goHome": "home",
     // Home, Friends, Profile, Messages
-    "home.studyH": "book", "home.gamesH": "gamepad", "home.openOrigin": "book", "home.play": "play", "home.profileH": "user",
+    "home.studyH": "book", "home.gamesH": "gamepad", "home.openOrigin": "book", "home.planNew": "plus", "home.planOpen": "flag", "home.play": "play", "home.profileH": "user",
     "home.copy": "copy", "home.signOut": "signout", "home.settings": "gear", "home.saveProfile": "save", "home.statsH": "chart",
     "home.invitesH": "gamepad", "home.friendsH": "users", "home.sendRequest": "send", "home.requestsLabel": "inbox",
     "home.sentLabel": "outbox", "home.statGames": "gamepad", "home.statWins": "trophy", "home.statBest": "star",

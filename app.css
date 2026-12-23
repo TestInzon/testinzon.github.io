@@ -525,6 +525,21 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .game-tile .tile-cta span{ display:inline-block; background:var(--accent); color:var(--on-accent); font-weight:600;
   font-size:.92rem; padding:7px var(--space-4); border-radius:var(--radius-pill); }
 .game-tile:hover .tile-cta span{ background:var(--accent-hover); }
+/* v2.77.0: a tile with two buttons (Origin + study plan). The tile is a div;
+   the main link's ::after covers the whole tile so a tap anywhere still opens
+   it, and the second link sits above that cover. .tile-cta must stay
+   unpositioned so the cover measures from the tile. */
+.game-tile.tile-two{ position:relative; }
+.tile-two .tile-cta{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.tile-two .tile-cta a{ text-decoration:none; color:inherit; }
+.tile-two .tile-main::after{ content:""; position:absolute; inset:0; border-radius:inherit; z-index:1; }
+.tile-two .tile-alt{ position:relative; z-index:2; }
+.tile-two .tile-alt.is-pending{ visibility:hidden; }
+.tile-two .tile-main:focus-visible{ outline:none; }
+.tile-two .tile-main:focus-visible span, .tile-two .tile-alt:focus-visible span{ outline:3px solid var(--accent); outline-offset:3px; }
+.game-tile.tile-two .tile-cta .tile-alt span, .game-tile.tile-two:hover .tile-cta .tile-alt span{
+  background:var(--surface, #FFF); color:var(--accent); border:1px solid var(--accent); }
+.game-tile.tile-two .tile-cta .tile-alt:hover span{ background:var(--inset-2); }
 
 /* ── Friends list (research patterns: uniform rows, presence groups) ── */
 .group-label{ font-size:.76rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em;

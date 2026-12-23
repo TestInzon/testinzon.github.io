@@ -162,7 +162,10 @@ PAGES.concat(SCRIPTS).forEach(f => (SRC[f].match(/href="([a-z-]+\.html)#([\w-]+)
 Object.keys(links).forEach(k => {
   const [, page, hash] = links[k];
   check(k + ": target page exists", exists(page));
-  const t = exists(page) ? read(page) : "";
+  // v2.77.0: a route can live in a script the page loads (review.html#new
+  // is handled in review-page.js), so read those too.
+  let t = exists(page) ? read(page) : "";
+  (t.match(/<script src="([\w-]+\.js)/g) || []).forEach(sv => { const f = sv.slice(13); if (exists(f)) t += read(f); });
   check(k + ": lands (an id, or a hash route in the page)", t.indexOf('id="' + hash + '"') !== -1 || t.indexOf('"#' + hash + '"') !== -1);
 });
 // Links to pages that are now only redirect stubs.

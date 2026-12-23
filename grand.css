@@ -140,11 +140,25 @@ body.grand .game-tile .tile-cta span{
   border:1px solid rgba(201,162,39,.65); border-radius:999px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 6px 16px -6px rgba(10,77,179,.6);
 }
+/* v2.77.0: the study plan button beside Open Origin: the same pill, in
+   frosted glass with Muse-blue text, so Open Origin stays the main one. */
+body.grand .game-tile.tile-two .tile-cta .tile-alt span{
+  background:linear-gradient(180deg, rgba(255,255,255,.95), rgba(232,240,252,.9)); color:#0A4DB3;
+  border:1px solid rgba(201,162,39,.65); border-radius:999px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 6px 16px -8px rgba(10,77,179,.45);
+}
+body.grand .game-tile.tile-two .tile-cta .tile-alt:hover span{ background:linear-gradient(180deg, #FFF, rgba(220,232,250,.95)); }
+html[data-theme="dark"] body.grand .game-tile.tile-two .tile-cta .tile-alt span{
+  background:linear-gradient(180deg, rgba(40,56,84,.95), rgba(26,38,60,.95)); color:#9CC4FF;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 6px 16px -8px rgba(0,0,0,.6);
+}
+html[data-theme="dark"] body.grand .game-tile.tile-two .tile-cta .tile-alt:hover span{ background:linear-gradient(180deg, rgba(52,70,102,.95), rgba(32,46,72,.95)); }
 /* Study holds one tile: it spans the shelf as a wide banner. */
 body.grand #studyPanel .game-tiles{ grid-template-columns:1fr; }
 @media (min-width:700px){
   body.grand #studyPanel .game-tile.has-cover{ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); column-gap:20px; align-items:center; }
   body.grand #studyPanel .game-tile.has-cover .tile-visual{ grid-row:1 / span 3; margin:0; }
+  body.grand #studyPanel .game-tile.has-cover .tile-cta{ grid-column:2; }
 }
 
 @keyframes grandRise{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }

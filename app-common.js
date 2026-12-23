@@ -1534,7 +1534,7 @@ const ACHIEVEMENT_DEFS = [
   // near the date, with an achievement when they pass"). Earned in
   // review-page.js when a goal's mock test passes every verse. The
   // name is Revelation 3:8, "yet you have kept my word".
-  { id: "goal_kept",                 emoji: "🗝️", name: "Kept my word!",        program: "goal",   howto: "Pass every verse in a study goal's full mock test." }
+  { id: "goal_kept",                 emoji: "🗝️", name: "Kept my word!",        program: "goal",   howto: "Pass every verse in a study plan's full mock test." }
 ];
 const ACHIEVEMENT_BY_ID = {};
 ACHIEVEMENT_DEFS.forEach(function(def){ ACHIEVEMENT_BY_ID[def.id] = def; });
@@ -3220,7 +3220,7 @@ const RRG_STRINGS = {
   "ach.earned":      { en: "Earned", ko: "획득함" },
   "ach.notYetEarned": { en: "Not yet earned", ko: "아직 획득 전" },
   "ach.details":     { en: "Achievement details", ko: "업적 상세" },
-  "ach.groupGoal":   { en: "Study goals", ko: "공부 목표" },
+  "ach.groupGoal":   { en: "Study plans", ko: "공부 계획" },
   "ach.unlocked":    { en: "Achievement unlocked — {label}", ko: "업적을 달성했어요 — {label}" },
   /* ── achievements: the 24 names + how-tos (en = ACHIEVEMENT_DEFS) ── */
   "ach.showdown_perfect.name": { en: "Perfect scroll!", ko: "완벽한 두루마리!" },
@@ -3274,7 +3274,7 @@ const RRG_STRINGS = {
   "ach.origin_second_translation.name": { en: "또 다른 방언!", ko: "또 다른 방언!" },
   "ach.origin_second_translation.howto": { en: "Finish a chapter in a second translation in Origin.", ko: "Origin에서 두 번째 번역본으로 한 장을 끝내세요." },
   "ach.goal_kept.name": { en: "Kept my word!", ko: "내 말을 지켰도다!" },
-  "ach.goal_kept.howto": { en: "Pass every verse in a study goal's full mock test.", ko: "공부 목표의 전체 모의시험에서 모든 구절을 통과하세요." },
+  "ach.goal_kept.howto": { en: "Pass every verse in a study plan's full mock test.", ko: "공부 계획의 전체 모의시험에서 모든 구절을 통과하세요." },
   /* ── relative time ── */
   "time.justNow":    { en: "just now", ko: "방금" },
   "time.minutes":    { en: "{n}m ago", ko: "{n}분 전" },
@@ -3460,6 +3460,8 @@ const RRG_STRINGS = {
   "home.tileOriginSub": { en: "The main part of the Project: read Revelation and hide the words as you learn them.", ko: "프로젝트의 중심: 계시록을 읽고, 배우면서 단어를 숨겨 보세요." },
   "home.tileShowdownSub": { en: "Recite verses from memory — solo or in multiplayer matches with friends, up to 10 players.", ko: "기억한 구절을 암송하세요 — 혼자서도, 친구들과 최대 10명까지 함께도." },
   "home.openOrigin":   { en: "Open Origin", ko: "Origin 열기" },
+  "home.planNew":     { en: "Create study plan", ko: "공부 계획 만들기" },
+  "home.planOpen":    { en: "Open study plan", ko: "공부 계획 열기" },
   "home.play":         { en: "Play", ko: "플레이" },
   "home.profileH":     { en: "Your profile", ko: "내 프로필" },
   "home.copy":         { en: "Copy", ko: "복사" },

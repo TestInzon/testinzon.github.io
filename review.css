@@ -160,6 +160,9 @@ html.rv-open, html.rv-open body{ overflow:hidden; }
 .rs-k-rv{ background:var(--accent); }
 .rs-k-new{ background:var(--green-tint); border:1px solid var(--green-border); }
 .rs-k-mock{ background:repeating-linear-gradient(135deg, var(--panel) 0 3px, rgba(220,104,3,.45) 3px 5px); border:1px solid var(--border); }
+/* v2.77.0: panels rise in on the first paint only (grand.css replays it on
+   every new .panel; a redraw made the page jump). */
+.rs-main.rs-shown .panel{ animation:none; }
 .rs-dayinfo{ margin-top:var(--space-4); padding:14px 16px; border-radius:14px; background:var(--inset-2); border:1px solid var(--hairline); }
 .rs-day-h{ font-weight:700; margin:0; color:var(--ink); }
 .rs-dayinfo .rs-label{ margin-top:12px; }
@@ -167,6 +170,7 @@ html.rv-open, html.rv-open body{ overflow:hidden; }
 /* Goal editor */
 .rs-ed-gap{ margin-top:16px; }
 .rs-ed-grid{ display:grid; grid-template-columns:auto 1fr 1fr; gap:8px 10px; align-items:center; }
+.rs-ed-whole{ margin:0 0 10px; }
 .rs-ed-sub{ font-size:.9rem; color:var(--ink-mid); }
 .rs-ed-custom{ display:block; margin:10px 0 6px; }
 .rv-card input[type="date"], .rv-card input[type="number"]{ font-family:inherit; font-size:1rem; color:var(--ink); background:var(--field-bg);
