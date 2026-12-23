@@ -474,13 +474,11 @@ function musicPrefVolume(){
   return isNaN(v) ? 0.5 : Math.min(1, Math.max(0, v));
 }
 function musicPrefMuted(){ return lsGet("rrgMusicMuted") === "1"; }
-function musicPrefDucking(){ return lsGet("rrgDucking") !== "0"; }
 function musicPrefSet(patch){
   if (patch.enabled !== undefined) lsSet("rrgMusicEnabled", patch.enabled ? "1" : "0");
   if (patch.track !== undefined) lsSet("rrgMusicTrack", patch.track || "");
   if (patch.volume !== undefined) lsSet("rrgMusicVol", String(Math.min(1, Math.max(0, patch.volume))));
   if (patch.muted !== undefined) lsSet("rrgMusicMuted", patch.muted ? "1" : "");
-  if (patch.ducking !== undefined) lsSet("rrgDucking", patch.ducking ? "1" : "0");
 }
 
 // ── 3D character carousel ──
@@ -3229,8 +3227,6 @@ const RRG_STRINGS = {
   "set.on":            { en: "On", ko: "켜짐" },
   "set.musicOnOff":    { en: "Music on/off", ko: "음악 켜기/끄기" },
   "set.musicOnOffSub": { en: "Turn all background music off, everywhere in the game.", ko: "게임 전체의 배경 음악을 꺼요." },
-  "set.ducking":       { en: "Quiet while reciting (ducking)", ko: "암송 중에는 조용히 (덕킹)" },
-  "set.duckingSub":    { en: "Music automatically fades out completely while anyone is reciting a verse.", ko: "누군가 구절을 암송하는 동안 음악이 완전히 사라져요." },
   "set.stop":          { en: "⏸ Stop", ko: "⏸ 정지" },
   "set.preview":       { en: "▶ Preview", ko: "▶ 미리 듣기" },
   "set.yours":         { en: "♪ Yours", ko: "♪ 내 곡" },

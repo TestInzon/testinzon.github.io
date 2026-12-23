@@ -104,10 +104,6 @@
     <div class="setting-text"><b data-i18n="set.musicOnOff">Music on/off</b><span data-i18n="set.musicOnOffSub">Turn all background music off, everywhere in the game.</span></div>
     <label class="switch-row"><input type="checkbox" id="setMusicEnabled"></label>
   </div>
-  <div class="setting-row">
-    <div class="setting-text"><b data-i18n="set.ducking">Quiet while reciting (ducking)</b><span data-i18n="set.duckingSub">Music automatically fades out completely while anyone is reciting a verse.</span></div>
-    <label class="switch-row"><input type="checkbox" id="setDucking"></label>
-  </div>
   <p class="note" id="musicSettingsStatus"></p>
 </div>
 
@@ -281,7 +277,6 @@ function renderMusicSettings(){
   $("setVolumeLabel").textContent = Math.round(musicPrefVolume() * 100) + "%";
   if (typeof RRG !== "undefined" && RRG.paintRange) RRG.paintRange($("setVolume"));
   $("setMusicEnabled").checked = musicPrefEnabled();
-  $("setDucking").checked = musicPrefDucking();
 }
 function renderPrivacy(){
   const idn = RRG.identity();
@@ -382,10 +377,6 @@ $("setVolume").addEventListener("input", function(){
 $("setMusicEnabled").addEventListener("change", function(){
   musicPrefSet({ enabled: $("setMusicEnabled").checked });
   setMusicStatus($("setMusicEnabled").checked ? RRG.t("set.musicOn") : RRG.t("set.musicOff"));
-});
-$("setDucking").addEventListener("change", function(){
-  musicPrefSet({ ducking: $("setDucking").checked });
-  setMusicStatus(RRG.t("set.saved"));
 });
 async function saveTrackerToggle(){
   // Per-tracker switches (v2.2.0, item 3). The legacy showCounters

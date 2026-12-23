@@ -4827,7 +4827,7 @@ function exitRoundChrome(){ document.body.classList.remove("in-round"); }
 function roundExit(){
   exitRoundChrome();
   targetHide();
-  if (mpState.active) musicSetSoloDuck(false); else musicSoloRoundEnd();
+  if (!mpState.active) musicSoloRoundEnd();
   if (mpState.active){
     $("testPanel").classList.add("hidden");
     $("resultPanel").classList.add("hidden");
@@ -5176,7 +5176,6 @@ function chatOnRoomUpdate(room){
 // starts. The room-track concept is retired: every player hears their
 // OWN track — the one chosen in Settings (or the default) — so a
 // match can sound different in every player's ears, by their choice.
-// Ducking (music dips to ~20% while anyone recites) is unchanged.
 // Browsers block audio before a first interaction, so playback
 // unlocks on the first tap/keypress.
 //
@@ -5184,16 +5183,16 @@ function chatOnRoomUpdate(room){
 // playing element nears the end of the track, the SAME track restarts
 // on the other element and the two crossfade over MUSIC_LOOP_FADE
 // seconds — the music never hard-restarts. Each element's volume is
-// always level × share, where level is the player's volume (× 0.2
-// while ducked, 0 while muted, 0 outside a lobby/round) — so volume,
-// mute and ducking apply to the combined output, mid-crossfade too.
+// always level × share, where level is the player's volume
+// (0 while muted, 0 outside a lobby/round) — so volume and mute
+// apply to the combined output, mid-crossfade too.
 const MUSIC_LOOP_FADE = 2.5;
 const MUSIC_SWITCH_FADE = 1.0;
 const MUSIC_FADE_IN_MS = 2000;
 const music = {
   els: [null, null], shares: [1, 0], currentIdx: 0, cross: null, crossTimer: null,
   level: 0, levelTimer: null, unlocked: false,
-  ducked: false, soloDuck: false, soloLive: false, currentId: "",
+  soloLive: false, currentId: "",
   // v2.37.0 (the owner's testing notes, 22 Dec 2026): the player
   // arrived by pressing ▶ Play now on this game's title card
   // (app-common records the tap in sessionStorage) — the
@@ -5216,14 +5215,15 @@ function musicEffectiveTrack(){
 }
 function musicTargetVolume(){
   if (musicPrefMuted()) return 0;
-  const duck = (music.ducked || music.soloDuck) && musicPrefDucking();
-  // v2.13.2 (the owner): ducking fades the music all the way to silent
-  // (was down to 20%). The fade itself is musicLevelTo's ramp —
-  // musicApply re-targets through it on every duck change.
-  return musicPrefVolume() * (duck ? 0 : 1);
+  // v2.41.1 (the owner, 23 Dec 2026): ducking is RETIRED — the
+  // "Quiet while reciting" fade existed for Speaking mode,
+  // removed in v2.36.0, so the target is simply the player's
+  // set volume, in the lobby and mid-round alike. A stored
+  // rrgDucking pref from before is simply ignored.
+  return musicPrefVolume();
 }
 // musicMix is the ONLY writer of element volumes: combined output is
-// level (volume × ducking, 0 when muted) distributed by crossfade share.
+// level (the player's volume, 0 when muted) distributed by crossfade share.
 function musicMix(){
   for (let i = 0; i < 2; i++){
     const el = music.els[i];
@@ -5388,30 +5388,24 @@ function musicApply(){
   }
   musicLevelTo(musicTargetVolume(), fromSilence ? MUSIC_FADE_IN_MS : 240);
 }
-function musicSetSoloDuck(on){
-  music.soloDuck = !!on;
-  musicApply();
-}
 // Solo round lifecycle (item 13): the music exists only while a round
 // is live — it fades in at "Hide the words" and out when the player
 // leaves the round back to the setup screens.
 function musicSoloRoundStart(){
   music.soloLive = true;
-  music.soloDuck = true;
   musicApply();
 }
 function musicSoloRoundEnd(){
   music.soloLive = false;
-  music.soloDuck = false;
   musicApply();
 }
+// v2.41.1: this hook's only duty was ducking (retired — see
+// musicTargetVolume); it stays as the room-render music hook,
+// re-applying the engine state on every room snapshot.
 function musicOnRoomUpdate(room){
-  music.ducked = !!(room && room.status === "playing");
   musicApply();
 }
 function musicOnLeaveRoom(){
-  music.ducked = false;
-  music.soloDuck = false;
   musicApply();
 }
 // The one minimalist music control left on this page (item 14): a
@@ -5867,7 +5861,6 @@ function showResult(grade, saidText){
     }
   }
   $("resultPanel").classList.remove("hidden");
-  musicSetSoloDuck(false);
   // v2.25.0: the stage engine owns placement now (the Result
   // beat of the Round stage / the solo Result stage) — the old
   // scroll-into-view is retired.
