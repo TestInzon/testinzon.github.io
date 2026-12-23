@@ -57,7 +57,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 **Status: 🚀 DEPLOYED to Test** (the owner: "Here it is for the korean with vehicles"; revert point 51a14ff). **Files:** assets/backdrops/source/bg-fv-ko-original.webp (the owner's file, untouched), assets/backdrops/bg-fv-ko.webp (NEW, 1280×720, 367 KB), assets/backdrops/bg-fv.webp (REMOVED: the running-animals art, nothing else used it), app.css, the 8 live pages (`?v=2.56.9`), tests/check-v2532.js (now 16 checks).
 - Korean Fast & Victorious now shows the same kart scene as English, with Korean sound words (두두두두 / 콰콰콰). English is unchanged. The switch still follows the page language live, as in v2.53.4.
 - New file name rather than overwriting bg-fv.webp, so no browser keeps showing the old picture from its cache.
-- **Readability:** overall brightness 112.6 vs the old Korean art's 113.1 (0–255), top-centre 98.3 vs 95.4, measured the same way; the English kart art reads 114.0 / 102.1. The stage wash and solid panels keep their contrast.
+- **Readability:** overall brightness 112.6 vs the old Korean art's 113.1 (0–255), top-centre 98.3 vs 95.4, measured the same way; the English kart art reads 114.0 / 102.1. The art shows at full strength under the dark stage edges (v2.46.0) and the panels stay solid, so they read as before. Looked at on Test in light and dark, desktop and a narrow window.
 - **Checks added:** the owner's Korean original kept byte for byte; the optimised copy is 1280×720 and under 400 KB; the old file is gone and nothing asks for it; every backdrop app.css asks for is on disk and every backdrop on disk is used (no broken or orphaned art).
 
 ---
