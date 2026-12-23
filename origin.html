@@ -1553,6 +1553,10 @@ sup.vnum:empty { display: none; }
   background: var(--pill-bg); border: 1px solid var(--rule); border-radius: 20px;
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: var(--pill-shadow);
   display: flex; flex-direction: column;
+  /* v2.37.0 (the owner's testing notes, 22 Dec 2026): the card
+     scrolls internally as its list grows — the hub's
+     .sidebar value, mirrored. */
+  overflow-y: auto;
   padding: 16px;
   opacity: 0; transform: translateY(-6px) scale(.985); transform-origin: top left;
   pointer-events: none; visibility: hidden;
@@ -1566,6 +1570,11 @@ body.sb-drawer-open .sidebar, html.sb-persist-open .sidebar { opacity: 1; transf
    copy of this page activates with a stale baked-in state. */
 html.sb-resyncing .sidebar { transition: none !important; }
 .sb-nav { display: flex; flex-direction: column; gap: 4px; }
+/* v2.37.0 (the owner's testing notes, 22 Dec 2026): the drawer's
+   group labels — the hub's .sb-group-label values, mirrored
+   (Origin spells its quiet-ink token --ink-light too). */
+.sb-group-label { padding: 12px 12px 2px; font-size: .76rem; font-weight: 700;
+  letter-spacing: .07em; color: var(--ink-light); }
 /* v2.8.17 (even spacing): padding 9px 10px → 8px 12px and icon gap
    11px → 12px — hub v2.5.9's landed values. With the panel's 16px
    padding, a label sits 28px from the card's edge (the same text
@@ -1652,6 +1661,10 @@ html.sb-resyncing .sidebar { transition: none !important; }
 .pp-panel { position: fixed; top: 62px; right: 12px; z-index: 80; width: min(332px, calc(100vw - 24px));
   background: var(--panel-bg); border: 1px solid var(--rule); border-radius: 18px;
   box-shadow: 0 22px 48px rgba(16,42,80,.20); padding: 16px;
+  /* v2.37.0 (the owner's testing notes, 22 Dec 2026): the panel
+     caps and scrolls internally — the hub's .pp-panel values,
+     mirrored. */
+  max-height: calc(100vh - 74px); max-height: calc(100dvh - 74px); overflow-y: auto;
   opacity: 0; transform: translateY(-6px) scale(.985); transform-origin: top right;
   pointer-events: none; visibility: hidden;
   transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s; }
@@ -1668,6 +1681,15 @@ html.sb-resyncing .sidebar { transition: none !important; }
    landed values when it landed mid-build.) */
 .pp-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .pp-head .avatar-img { width: 46px; height: 46px; }
+/* v2.37.0 (the owner's testing notes, 22 Dec 2026): the head as ONE
+   button — the hub's .pp-identity values, mirrored; the hover
+   takes Origin's own hover literals, as .sb-item:hover does
+   (audit D6's pattern). */
+.pp-identity { text-decoration: none; color: inherit; cursor: pointer;
+  padding: 8px 8px 4px; margin: -8px -8px 4px; border-radius: 14px; }
+.pp-identity:hover { background: #EFF5FB; }
+[data-theme="dark"] .pp-identity:hover { background: var(--parchment-dark); }
+.pp-identity-arrow { flex: none; font-size: 1.25rem; line-height: 1; color: var(--ink-light); }
 .pp-head-main { flex: 1; min-width: 0; }
 .pp-head-main b { font-size: 1.05rem; }
 .desc-line { display: block; font-size: .86rem; color: var(--ink-light); white-space: nowrap;
@@ -1874,7 +1896,13 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
          (Messages hidden outside lobbies; SHELL-SPEC's list
          changed alongside). renderDmBadge below now finds no
          #sbMsgBadge and returns at its guard. -->
+    <!-- v2.37.0 (the owner's testing notes, 22 Dec 2026): the group
+         labels join the drawer — 📖 Study over Origin, 🎮 Games
+         over the two games, the Home shelves' headings,
+         mirroring the hub's renderShell in the same commit. -->
+    <div class="sb-group-label" data-i18n="home.studyH">📖 Study</div>
     <a class="sb-item active" href="origin.html" aria-current="page"><span class="sb-icon">📖</span><span class="sb-label" data-i18n="nav.origin">Origin</span></a>
+    <div class="sb-group-label" data-i18n="home.gamesH">🎮 Games</div>
     <a class="sb-item" href="fast-victorious.html"><span class="sb-icon">🎮</span><span class="sb-label" data-i18n="nav.showdown">Fast &amp; Victorious</span></a>
     <!-- v2.30.2 (the owner, 22 Dec 2026): the drawer's Stamp item
          joins, mirroring the hub sidebar in the same commit
@@ -2049,17 +2077,26 @@ var TP_STRINGS = {
   "shell.player": { en: "Player", ko: "플레이어" },
   "shell.account": { en: "Account", ko: "계정" },
   "panel.title": { en: "Profile and mini settings", ko: "프로필과 빠른 설정" },
-  "panel.edit": { en: "✏️ Edit profile", ko: "✏️ 프로필 편집" },
-  "panel.profileStats": { en: "👤 Profile & stats", ko: "👤 프로필 및 기록" },
-  "panel.trackers": { en: "📊 Personal trackers — who can see them", ko: "📊 개인 기록 — 공개 범위" },
-  "panel.verses": { en: "📖 Verses memorised", ko: "📖 외운 구절" },
-  "panel.words": { en: "🔎 Words revealed", ko: "🔎 드러낸 단어" },
+  /* v2.37.0 (the owner's testing notes, 22 Dec 2026) — the hub's
+     panel changes, mirrored: panel.edit, panel.profileStats,
+     panel.trackers, panel.verses, panel.words and
+     panel.allSettings leave this table with the rows they
+     labelled (the identity head is the one button to the My
+     Profile page; the tracker switches live on that page now;
+     a plain Settings row replaces All settings). panel.settings,
+     panel.gameMusic, set.musicOnOff, home.studyH and home.gamesH
+     join — values byte-identical to RRG_STRINGS, as this
+     subset contract requires. */
+  "panel.settings": { en: "⚙️ Settings", ko: "⚙️ 설정" },
+  "panel.gameMusic": { en: "🎵 Game music", ko: "🎵 게임 음악" },
+  "set.musicOnOff": { en: "Music on/off", ko: "음악 켜기/끄기" },
+  "home.studyH": { en: "📖 Study", ko: "📖 공부" },
+  "home.gamesH": { en: "🎮 Games", ko: "🎮 게임" },
   "panel.guestNote": { en: "You're playing as a guest — this profile lives on this device only.", ko: "게스트로 플레이 중이에요 — 이 프로필은 이 기기에만 저장돼요." },
   "panel.signin": { en: "🔑 Sign in / create account", ko: "🔑 로그인 / 계정 만들기" },
   "panel.leaveGuest": { en: "Leave guest mode", ko: "게스트 모드 나가기" },
   "panel.signout": { en: "🚪 Sign out", ko: "🚪 로그아웃" },
   "panel.addSwitch": { en: "➕ Add / switch account", ko: "➕ 계정 추가 / 전환" },
-  "panel.allSettings": { en: "⚙️ All settings", ko: "⚙️ 전체 설정" },
   "panel.delete": { en: "🗑️ Delete account…", ko: "🗑️ 계정 삭제…" },
   "panel.account": { en: "👤 Account", ko: "👤 계정" },
   "theme.section": { en: "🌗 Theme", ko: "🌗 테마" },
@@ -4863,38 +4900,10 @@ init();
     var id = AVATAR_IDS.indexOf(idn && idn.avatarId) >= 0 ? idn.avatarId : "dolphin";
     return '<img class="avatar-img" src="' + HUB + "avatars/" + id + '.png" alt="' + tpAvatarName(id) + '">';
   }
-  /* The hub's trackerVisibleFor(), verbatim semantics: the legacy
-     showCounters master still hides both; each tracker then obeys
-     its own switch (default ON). */
-  function tpTrackerVisible(idn, which){
-    if (!idn) return true;
-    if (idn.showCounters === false) return false;
-    if (which === "verses") return idn.showVerses !== false;
-    if (which === "words") return idn.showWords !== false;
-    return true;
-  }
-  /* The hub's RRG.saveProfile boolean path, mirrored: accounts
-     write users/<uid>/profile; guests write their device-local
-     rrgGuestProfile JSON. Same keys, same stores. */
-  function tpSaveTrackerPref(which, checked){
-    if (!chipIdentity) return;
-    chipIdentity[which] = !!checked;
-    if (chipIdentity.guest) {
-      try {
-        var raw = localStorage.getItem(LS_GUEST);
-        var g = raw ? JSON.parse(raw) : {};
-        g[which] = !!checked;
-        localStorage.setItem(LS_GUEST, JSON.stringify(g));
-      } catch(e){}
-      return;
-    }
-    if (uid && window.firebase) {
-      try {
-        var patch = {}; patch[which] = !!checked;
-        tpDB().ref("users/" + uid + "/profile").update(patch);
-      } catch(e){}
-    }
-  }
+  /* v2.37.0: tpTrackerVisible and tpSaveTrackerPref LEAVE with
+     the panel's tracker switches — the switches live on the My
+     Profile page now, where the hub's own code serves them.
+     Nothing else on this page read them. */
   function tpSignOut(){
     tpClosePanel();
     if (window.firebase && firebase.auth) {
@@ -4917,25 +4926,24 @@ init();
 
   /* __TP_PANEL_BEGIN__ ── Profile panel ──
      v2.8.15 (audit D12 — the owner, 16 Dec 2026, ~10:14 PM AEDT:
-     "Mirror the hub's full panel on Origin"): this is now a FULL
+     "Mirror the hub's full panel on Origin"): this is a FULL
      mirror of the hub's profile panel (renderProfilePanel in the
      hub's app-common.js) — same sections, same order, same
-     controls, same behaviour: profile head → ✏️ Edit profile →
-     👤 Profile & stats (v2.32.0, the hub's new row, mirrored) →
-     📊 Personal trackers switches → 🌗 Theme (the hub's own
-     .theme-seg, D13) → 👤 Account, with the hub's guest variant.
-     The reduced v2.8.8 mini-settings panel (Theme + two links) is
-     gone. Two page-context adaptations, both flagged in the build
-     report: Edit profile follows the hub's own off-page branch
-     (it links to the hub's profile.html#edit, where the editor
-     lives — home.html#edit until v2.32.0), and Sign out / Leave guest mode act in place — the
-     account changes immediately and the chip re-renders — rather
-     than navigating away from the book to the hub's sign-in page.
-     The hub's 🎵 Music section is Showdown-page-only by the hub's
-     own rule (it renders there via a game-page hook), so, exactly
-     as on the hub's Home/Settings/Messages pages, it does not
-     appear here. Outside click and Esc close the panel; the page
-     never moves. */
+     controls, same behaviour. v2.37.0 (the owner's testing notes,
+     22 Dec 2026) reshaped both panels together: the head IS the
+     button — avatar + username + description as ONE link to the
+     hub's My Profile page — then a ⚙️ Settings row, Theme,
+     Language, the 🎵 Game music section (the master switch
+     stands on every page now, Origin included; Origin has no
+     music engine of its own — the switch writes the shared
+     localStorage pref the game pages read), and Account, with
+     the hub's guest variant. The tracker switches left the
+     panel for the My Profile page in the same release. Sign
+     out / Leave guest mode / the guest's Sign in button act in
+     place — the account changes immediately and the chip
+     re-renders — rather than navigating away from the book to
+     the hub's sign-in page. Outside click and Esc close the
+     panel; the page never moves. */
   var panelOpen = false;
   var panelWired = false;
   function tpEnsurePanel(){
@@ -4956,7 +4964,11 @@ init();
         var sw = t.closest("[data-switch-slot]");
         if (sw) { tpSwitchAccount(parseInt(sw.getAttribute("data-switch-slot"), 10)); return; }
         if (t.closest("#ppSignOutBtn")) { tpSignOut(); return; }
-        if (t.closest("#ppGuestLeaveBtn")) { tpLeaveGuest(); return; }
+        /* v2.37.0: the guest's Sign in button carries the same
+           effect as Leave guest mode (the hub panel's wiring,
+           mirrored) — the guest state exits and the sign-in
+           screen is what answers. */
+        if (t.closest("#ppGuestLeaveBtn") || t.closest("#ppGuestSigninBtn")) { tpLeaveGuest(); return; }
         var seg = t.closest("[data-theme-value]");
         if (seg) { tpSetTheme(seg.getAttribute("data-theme-value")); return; }
         var lseg = t.closest("[data-lang-value]");
@@ -4965,8 +4977,14 @@ init();
       panel.addEventListener("change", function(ev){
         var t = ev.target;
         if (!t) return;
-        if (t.id === "ppShowVerses") tpSaveTrackerPref("showVerses", t.checked);
-        else if (t.id === "ppShowWords") tpSaveTrackerPref("showWords", t.checked);
+        /* v2.37.0: the panel's one switch is the Game music
+           master. Origin loads no music engine and no
+           app-common.js — the localStorage key IS the contract
+           (same origin, the key the game pages' musicPrefEnabled
+           reads), so the switch writes it directly. */
+        if (t.id === "ppMusicEnabled") {
+          try { localStorage.setItem("rrgMusicEnabled", t.checked ? "1" : "0"); } catch(e){}
+        }
       });
       document.addEventListener("pointerdown", function(ev){
         if (!panelOpen) return;
@@ -4986,36 +5004,33 @@ init();
     var panel = tpEnsurePanel();
     if (!chipIdentity) { panel.innerHTML = ""; return; }
     var idn = chipIdentity;
-    /* The hub's renderProfilePanel() markup, section for section:
-       head → Edit profile → Profile & stats → trackers → Theme →
-       Account. Links that live on the hub carry the hub's URLs;
-       Edit profile takes the hub's off-page branch
-       (profile.html#edit — home.html#edit until v2.32.0, when the
-       editor moved to the Profile page), and the Profile & stats
-       row (v2.32.0) links to profile.html itself. */
+    /* The hub's renderProfilePanel() markup, section for section
+       (v2.37.0 shape): identity button → Settings → Theme →
+       Language → Game music → Account. Links that live on the
+       hub carry the hub's URLs. */
+    var tpMusicOn = true;
+    try { tpMusicOn = localStorage.getItem("rrgMusicEnabled") !== "0"; } catch(e){}
     var html =
-      '<div class="pp-head">' + tpAvatarHTML(idn) +
+      '<a class="pp-head pp-identity" href="' + HUB + 'profile.html">' + tpAvatarHTML(idn) +
         '<div class="pp-head-main"><b>' + tpEsc(idn.name || (idn.guest ? tpT("shell.guest") : tpT("shell.player"))) + "</b>" +
-        '<span class="desc-line">' + tpEsc(idn.description || tpT("common.noDesc")) + "</span></div></div>" +
-      '<a class="pp-action" href="' + HUB + 'profile.html#edit">' + tpT("panel.edit") + '</a>' +
-      '<a class="pp-action" href="' + HUB + 'profile.html">' + tpT("panel.profileStats") + '</a>' +
-      '<div class="pp-section"><div class="pp-section-title">' + tpT("panel.trackers") + '</div>' +
-        '<label class="switch-row pp-switch"><input type="checkbox" id="ppShowVerses"' + (tpTrackerVisible(idn, "verses") ? " checked" : "") + '> ' + tpT("panel.verses") + '</label>' +
-        '<label class="switch-row pp-switch"><input type="checkbox" id="ppShowWords"' + (tpTrackerVisible(idn, "words") ? " checked" : "") + '> ' + tpT("panel.words") + '</label>' +
-      "</div>" +
+        '<span class="desc-line">' + tpEsc(idn.description || tpT("common.noDesc")) + "</span></div>" +
+        '<span class="pp-identity-arrow" aria-hidden="true">›</span></a>' +
+      '<a class="pp-action" href="' + HUB_SETTINGS + '">' + tpT("panel.settings") + '</a>' +
       '<div class="pp-section"><div class="pp-section-title">' + tpT("theme.section") + '</div>' +
       '<div class="pp-theme">' + tpThemeSegHTML() + "</div></div>" +
       '<div class="pp-section"><div class="pp-section-title">' + tpT("lang.section") + '</div>' +
       '<div class="pp-theme">' + tpLangSegHTML() + "</div></div>" +
+      '<div class="pp-section"><div class="pp-section-title">' + tpT("panel.gameMusic") + '</div>' +
+        '<label class="switch-row pp-switch"><input type="checkbox" id="ppMusicEnabled"' + (tpMusicOn ? " checked" : "") + '> ' + tpT("set.musicOnOff") + '</label>' +
+      "</div>" +
       '<div class="pp-section"><div class="pp-section-title">' + tpT("panel.account") + '</div>';
     if (idn.guest) {
       html += '<p class="note" style="margin:0 0 8px;">' + tpEsc(tpT("panel.guestNote")) + '</p>' +
-        '<a class="pp-action" href="' + HUB + 'index.html">' + tpT("panel.signin") + '</a>' +
+        '<button type="button" class="pp-action" id="ppGuestSigninBtn">' + tpT("panel.signin") + '</button>' +
         '<button type="button" class="pp-action" id="ppGuestLeaveBtn">' + tpT("panel.leaveGuest") + '</button>';
     } else {
       html += '<button type="button" class="pp-action" id="ppSignOutBtn">' + tpT("panel.signout") + '</button>' +
         '<a class="pp-action" href="' + HUB_SETTINGS + '#account">' + tpT("panel.addSwitch") + '</a>' +
-        '<a class="pp-action" href="' + HUB_SETTINGS + '">' + tpT("panel.allSettings") + '</a>' +
         '<a class="pp-action pp-danger" href="' + HUB_SETTINGS + '">' + tpT("panel.delete") + '</a>';
       /* v2.13.0: the other accounts on this device, one tap to
          switch — the hub panel's rows, mirrored (tpAccountRowHTML). */

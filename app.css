@@ -896,6 +896,12 @@ input[type="text"].confirm-input{ letter-spacing:.1em; text-transform:uppercase;
      Showdown" ellipsised; at 280px it has 188px and fits (see
      CHANGELOG v2.5.11 for the fit arithmetic). The ≤899px drawer
      cap below follows: min(280px, calc(100vw - 24px)). */
+  /* v2.37.0 (the owner's testing notes, 22 Dec 2026): the card
+     scrolls internally as its list grows — the box already
+     spans top:62px to bottom:12px; overflow-y:auto is what
+     lets the nav roll inside it at short viewport heights
+     instead of being clipped by the card's fixed span. */
+  overflow-y:auto;
   opacity:0; transform:translateY(-6px) scale(.985); transform-origin:top left;
   visibility:hidden; pointer-events:none;
   transition:opacity .22s ease, transform .22s ease, visibility 0s linear .22s; }
@@ -908,6 +914,15 @@ input[type="text"].confirm-input{ letter-spacing:.1em; text-transform:uppercase;
    for the duration of that one re-application. */
 html.sb-resync .sidebar{ transition:none !important; }
 .sb-nav{ display:flex; flex-direction:column; gap:4px; }
+/* v2.37.0 (the owner's testing notes, 22 Dec 2026): the drawer's
+   group labels — 📖 Study over Origin, 🎮 Games over the two
+   games (the Home shelves' headings, reused strings). A quiet
+   section title in the shell's own section-title voice (the
+   profile panel's .pp-section-title values), padded to the
+   items' own 12px inset so the label's emoji sits where an
+   item's icon sits. */
+.sb-group-label{ padding:12px 12px 2px; font-size:.76rem; font-weight:700;
+  letter-spacing:.07em; color:var(--ink-light); }
 .sb-item{ display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink-mid);
   font-weight:600; font-size:.96rem; padding:8px 12px; border-radius:12px; white-space:nowrap; }
 .sb-item:hover{ background:var(--inset-2); color:var(--ink); }
@@ -1002,6 +1017,14 @@ body.in-round .roundbar{ display:flex; }
 .pp-panel{ position:fixed; top:62px; right:12px; z-index:80; width:min(332px, calc(100vw - 24px));
   background:var(--surface); border:1px solid var(--border); border-radius:18px;
   box-shadow:var(--shadow-3); padding:16px;
+  /* v2.37.0 (the owner's testing notes, 22 Dec 2026): the panel
+     scrolls as its list grows — it caps 12px short of the
+     viewport's bottom edge (its top is 62px, so the cap is
+     100dvh − 74px, the vh line first for older engines) and
+     scrolls internally. The panel is a fixed overlay: the
+     page behind never scrolls-locked and never moves, and
+     below the cap nothing about the box changes. */
+  max-height:calc(100vh - 74px); max-height:calc(100dvh - 74px); overflow-y:auto;
   opacity:0; transform:translateY(-6px) scale(.985); transform-origin:top right;
   pointer-events:none; visibility:hidden;
   transition:opacity .22s ease, transform .22s ease, visibility 0s linear .22s; }
@@ -1010,6 +1033,25 @@ body.in-round .roundbar{ display:flex; }
 @media (prefers-reduced-motion: reduce){ .pp-panel{ transition:none; } }
 .pp-head{ display:flex; align-items:center; gap:12px; margin-bottom:12px; }
 .pp-head .avatar-img{ width:46px; height:46px; }
+/* v2.37.0 (the owner's testing notes, 22 Dec 2026): the head as ONE
+   button — the identity link to the My Profile page. The
+   negative margins buy the hover padding back, so the avatar
+   and name paint in exactly the head's old place and the
+   panel's rhythm below is the head's old 12px gap (4px of
+   margin + the padding's lower half inside the box). */
+.pp-identity{ text-decoration:none; color:inherit; cursor:pointer;
+  padding:8px 8px 4px; margin:-8px -8px 4px; border-radius:14px; }
+.pp-identity:hover{ background:var(--inset-2); }
+.pp-identity-arrow{ flex:none; font-size:1.25rem; line-height:1; color:var(--ink-light); }
+
+/* ── My Profile page (v2.37.0) ──
+   The Edit Mode row sits under the profile panel's heading,
+   OUTSIDE the summary view it toggles, so the switch is
+   standing in both modes; the tracker prefs block is the
+   panel switches' new home, in the page's own rhythm. */
+.edit-mode-row{ margin:10px 0 2px; }
+#trackerPrefs{ margin-top:16px; border-top:1px solid var(--hairline); padding-top:12px; }
+#trackerPrefs .switch-row{ display:flex; padding:4px 0; font-size:.95rem; }
 .pp-head-main{ flex:1; min-width:0; }
 .pp-head-main b{ font-size:1.05rem; }
 .pp-section{ border-top:1px solid var(--hairline); padding-top:12px; margin-top:12px; }
@@ -1635,6 +1677,18 @@ html[lang="ko"] body{ word-break:keep-all; }
 #sdHold{ display:none; }
 html.sd-restoring #sdHold{ display:block; }
 html.sd-restoring #stageRoot, html.sd-restoring #sdHero{ visibility:hidden; }
+/* v2.41.0 (Wave 4d — the owner's testing note #22): the quick
+   guest setup owns the screen the same way the holding
+   state does — while it stands, the stage stays hidden
+   (never a half-painted Choose behind it) and the setup
+   replaces the holding message. These rules come after
+   the sd-restoring ones so they win when both classes
+   stand (a ?code= arrival plants the hold pre-paint; the
+   gate then raises the setup over it). */
+#guestSetupPanel{ display:none; }
+html.sd-guest-setup #guestSetupPanel{ display:block; }
+html.sd-guest-setup #stageRoot, html.sd-guest-setup #sdHero{ visibility:hidden; }
+html.sd-guest-setup #sdHold{ display:none; }
 /* ── The rail (desktop) ── */
 .sd-rail{ background:var(--panel); border:1px solid var(--border); border-radius:var(--radius-5);
   box-shadow:var(--shadow); padding:var(--space-3); position:sticky; top:66px;
@@ -1695,6 +1749,17 @@ html.sd-restoring #stageRoot, html.sd-restoring #sdHero{ visibility:hidden; }
 .cd-num{ position:relative; font-size:6.2rem; font-weight:800; line-height:1.05; color:var(--accent); letter-spacing:-.02em; }
 .cd-num.slam{ animation:sdSlam .18s ease-out; }
 @keyframes sdSlam{ 0%{ transform:scale(1.3); } 100%{ transform:scale(1); } }
+/* v2.35.0 (Bug B — the theatrical count, the owner: "needs to be
+   more theatrical and give some suspense during the 321 !!"):
+   each numeral now lands with a real presence — it arrives
+   oversized and near-invisible, punches in past its resting
+   size, then settles — transform/opacity only, on the house
+   motion discipline; under prefers-reduced-motion the
+   .cd-num.slam animation is already cut by the reduced-motion
+   block below, and the numerals still swap on their 800ms
+   beats, so the full sequence always shows. */
+.cd-num.slam{ animation:sdCdSlam .52s cubic-bezier(.2,1.45,.32,1); }
+@keyframes sdCdSlam{ 0%{ transform:scale(1.9); opacity:0; } 55%{ transform:scale(.93); opacity:1; } 78%{ transform:scale(1.06); } 100%{ transform:scale(1); opacity:1; } }
 /* ── Announcements: centre-stage, in a pixel cloud, then home ── */
 .sd-announce{ position:fixed; inset:0; z-index:1400; display:flex; align-items:center; justify-content:center; pointer-events:none; }
 .sd-announce[hidden]{ display:none; }
@@ -1846,6 +1911,16 @@ html.sd-restoring #stageRoot, html.sd-restoring #sdHero{ visibility:hidden; }
 .st-blank{ color:var(--ink-light); border-bottom:3px dashed var(--border); padding:0 .15em; letter-spacing:.1em; }
 .st-blank.st-active{ border-bottom-color:var(--accent); color:var(--accent); }
 .st-input-row input{ flex:1; }
+/* v2.41.0 (Wave 4d — the owner's testing note #23): the word
+   bank — the current verse's missing words as chips under
+   the verse. A chip press is transform-only; a wrong chip
+   wears the shared .st-shake (cut under reduced motion by
+   the one block above, like every Stamp motion). */
+.st-bank{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 2px; min-height:42px; }
+.st-chip{ font:inherit; font-weight:600; padding:9px 16px; border-radius:999px;
+  border:1px solid var(--border); background:var(--panel); color:var(--ink); cursor:pointer; }
+.st-chip:hover{ border-color:var(--accent); }
+.st-chip:active{ transform:scale(.95); }
 .st-shake{ animation:stShake .3s ease-in-out; }
 @keyframes stShake{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-6px); } 75%{ transform:translateX(6px); } }
 .st-race{ display:flex; flex-direction:column; gap:6px; min-height:38px; margin:10px 0; }
@@ -1982,12 +2057,12 @@ body.game-page #mpPlayerList li.seat-card.row-crown .player-line{ display:flex; 
    panels never move in the DOM when the step changes, so
    nothing can snap. The incoming panel rises in on the house
    curve (transform/opacity only); reduced motion cuts it. */
-#stageRoot[data-stage="choose"][data-choosestep="mode"] #setupPanel,
-#stageRoot[data-stage="choose"][data-choosestep="mode"] #multiplayerPanel,
-#stageRoot[data-stage="choose"][data-choosestep="solo"] #modePanel,
-#stageRoot[data-stage="choose"][data-choosestep="solo"] #multiplayerPanel,
-#stageRoot[data-stage="choose"][data-choosestep="multi"] #modePanel{ display:none; }
-#stageRoot[data-stage="choose"][data-choosestep="multi"] #setupPanel .solo-only{ display:none; }
+#stageRoot[data-stage="pregame"][data-choosestep="mode"] #setupPanel,
+#stageRoot[data-stage="pregame"][data-choosestep="mode"] #multiplayerPanel,
+#stageRoot[data-stage="pregame"][data-choosestep="solo"] #modePanel,
+#stageRoot[data-stage="pregame"][data-choosestep="solo"] #multiplayerPanel,
+#stageRoot[data-stage="pregame"][data-choosestep="multi"] #modePanel{ display:none; }
+#stageRoot[data-stage="pregame"][data-choosestep="multi"] #setupPanel .solo-only{ display:none; }
 body.game-page .choose-enter{ animation:chooseRise .3s cubic-bezier(0.22,0.61,0.21,1) both; }
 @keyframes chooseRise{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
 @media (prefers-reduced-motion: reduce){
@@ -2036,3 +2111,387 @@ body.game-page .arc-leave{ background:var(--arcade-red); border-color:var(--arca
 body.game-page .arc-leave:hover{ background:var(--arcade-red); border-color:var(--arcade-red-edge); color:var(--on-arcade-red); }
 body.game-page .arc-leave:active{ box-shadow:0 1px 0 var(--arcade-red-edge); }
 body.game-page .arc-btn:disabled{ opacity:.45; box-shadow:none; transform:none; }
+
+/* ── v2.38.0 — Wave 4a: the unified pre-game page + Leave
+   everywhere (the owner's testing notes #16 + #17, 22 Dec 2026).
+   Choose and the lobby are ONE page (the pregame stage);
+   its actions ride a sticky bar; Leave sits on every game
+   screen and always asks twice. Game pages only. ── */
+
+/* (1) THE UNIFIED PAGE'S ZONES. On the pregame stage the
+   lobby panel is the whole page and its children are the
+   zones. Nothing moves in the DOM — the travellers keep
+   their anchors inside the panel and the restore machinery
+   is untouched; only the arrangement changes. Phone: one
+   stack in the brief's order (status + code, players,
+   settings, chat) via flex order. Desktop (≥1100px, the
+   chassis' own desktop line): skribbl's three columns —
+   players + invite left, the settings form centre, chat
+   right — via explicit grid placement. */
+#stageRoot[data-stage="pregame"] #lobbyPanel{ display:flex; flex-direction:column; }
+#stageRoot[data-stage="pregame"] #mpLobbyTitle{ order:0; }
+#stageRoot[data-stage="pregame"] #shareBlock{ order:1; }
+#stageRoot[data-stage="pregame"] #mpGameStatus{ order:2; }
+#stageRoot[data-stage="pregame"] #roomPassage{ order:2; }
+#stageRoot[data-stage="pregame"] #mpPlayerList{ order:3; }
+#stageRoot[data-stage="pregame"] #sessionBoardWrap{ order:3; }
+#stageRoot[data-stage="pregame"] #botPanel{ order:3; }
+#stageRoot[data-stage="pregame"] #lobbyScopeWrap{ order:4; }
+#stageRoot[data-stage="pregame"] #hidePctWrap{ order:4; }
+#stageRoot[data-stage="pregame"] .lobby-rounds-row{ order:4; }
+#stageRoot[data-stage="pregame"] #stLobbySettings{ order:4; }
+#stageRoot[data-stage="pregame"] #lobbyPeekRow{ order:5; }
+#stageRoot[data-stage="pregame"] #chatWrap{ order:6; }
+@media (min-width:1100px){
+  #stageRoot[data-stage="pregame"] #lobbyPanel{ display:grid;
+    grid-template-columns:minmax(230px,24%) minmax(0,1fr) minmax(260px,30%);
+    column-gap:var(--space-4); align-items:start; }
+  #stageRoot[data-stage="pregame"] #mpLobbyTitle{ grid-column:1 / -1; }
+  #stageRoot[data-stage="pregame"] #shareBlock{ grid-column:1; grid-row:2; }
+  #stageRoot[data-stage="pregame"] #mpPlayerList{ grid-column:1; grid-row:3; }
+  #stageRoot[data-stage="pregame"] #sessionBoardWrap{ grid-column:1; grid-row:4; }
+  #stageRoot[data-stage="pregame"] #botPanel{ grid-column:1; grid-row:5; }
+  #stageRoot[data-stage="pregame"] #mpGameStatus{ grid-column:2; grid-row:2; }
+  #stageRoot[data-stage="pregame"] #roomPassage{ grid-column:2; grid-row:3; }
+  #stageRoot[data-stage="pregame"] #lobbyScopeWrap{ grid-column:2; grid-row:4; }
+  #stageRoot[data-stage="pregame"] #stLobbySettings{ grid-column:2; grid-row:4; }
+  #stageRoot[data-stage="pregame"] #hidePctWrap{ grid-column:2; grid-row:5; }
+  #stageRoot[data-stage="pregame"] .lobby-rounds-row{ grid-column:2; grid-row:6; }
+  #stageRoot[data-stage="pregame"] #lobbyPeekRow{ grid-column:2; grid-row:7; }
+  #stageRoot[data-stage="pregame"] #chatWrap{ grid-column:3; grid-row:2 / 9; align-self:stretch;
+    display:flex; flex-direction:column; }
+  #stageRoot[data-stage="pregame"] #chatWrap .chat-box{ flex:1 1 auto; height:auto; min-height:210px; }
+}
+/* The settings form's rows share one flat shape (skribbl's
+   lesson: every setting the same shape) — a quiet card per
+   setting in the centre zone. The hide-% block wears the
+   same card while it is parked in the lobby; its solo home
+   keeps the plainer setup look. */
+body.game-page .pg-setting{ border:1px solid var(--border); background:var(--inset);
+  border-radius:var(--radius-4); padding:12px 14px; margin-top:12px; }
+#stageRoot[data-stage="pregame"] #lobbyPanel #hidePctWrap{ border:1px solid var(--border);
+  background:var(--inset); border-radius:var(--radius-4); padding:0 14px 12px; margin-top:12px; }
+
+/* (2) THE PRE-GAME BAR. Fixed to the viewport bottom while
+   the pregame stage has a room (body.pgbar-on reserves the
+   room it covers, so nothing hides under it). Leave sits
+   left, away from Start; the code + Copy ride the middle;
+   Start is the hero on the right. The confirm swaps the
+   bar's whole face in place — the bar never changes height
+   by more than its own padding, and the reservation above
+   is sized for the taller face. */
+body.pgbar-on{ padding-bottom:104px; }
+body.game-page .pg-bar{ position:fixed; left:0; right:0; bottom:0; z-index:1080;
+  background:var(--panel); border-top:1px solid var(--border); box-shadow:var(--shadow-3);
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom)); }
+body.game-page .pg-bar[hidden]{ display:none; }
+body.game-page .pg-bar-main{ display:flex; align-items:center; gap:12px; max-width:1180px; margin:0 auto; }
+body.game-page .pg-bar-mid{ display:flex; align-items:center; gap:10px; margin:0 auto; }
+body.game-page .pg-bar-code{ font-family:var(--font-pixel); font-size:.92rem; letter-spacing:.05em; color:var(--ink); }
+body.game-page .pg-bar-actions{ display:flex; align-items:center; gap:10px; }
+body.game-page .pg-bar .arc-btn{ flex:0 0 auto; min-height:52px; }
+body.game-page .pg-bar #mpStartBtn{ min-width:208px; }
+body.game-page .pg-bar .pg-confirm{ display:flex; align-items:center; gap:var(--space-2); flex-wrap:wrap; justify-content:center; }
+body.game-page .pg-bar .pg-confirm[hidden]{ display:none; }
+@media (max-width:640px){
+  body.pgbar-on{ padding-bottom:148px; }
+  body.game-page .pg-bar-main{ flex-wrap:wrap; }
+  body.game-page .pg-bar-mid{ order:3; width:100%; justify-content:center; margin-top:2px; }
+  body.game-page .pg-bar-actions{ flex:1 1 auto; justify-content:flex-end; }
+  body.game-page .pg-bar #mpStartBtn{ min-width:0; flex:1 1 auto; }
+}
+
+/* (3) LEAVE, EVERYWHERE. One quiet pill in the fixed
+   bottom-left corner — far from Finish / Stamp / Skip /
+   Start — on the round, waiting, results and solo screens.
+   Deliberately NOT an arcade button: it is the exit, not a
+   control of the game. Its confirm swaps in place inside
+   the same corner (the .confirm-box pattern). */
+body.game-page .leave-wrap{ position:fixed; left:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:1070; }
+body.game-page .leave-wrap[hidden]{ display:none; }
+body.game-page .leave-wrap #leaveGameBtn{ background:var(--panel); color:var(--ink-light); border:1px solid var(--border);
+  border-radius:var(--radius-pill); padding:8px 14px; font-size:.85rem; font-weight:600;
+  box-shadow:var(--shadow); cursor:pointer; }
+body.game-page .leave-wrap #leaveGameBtn:hover{ color:var(--ink); border-color:var(--border-strong); }
+body.game-page .leave-wrap .confirm-box{ display:flex; align-items:center; gap:var(--space-2); flex-wrap:wrap; }
+body.game-page .leave-wrap .confirm-box[hidden]{ display:none; }
+
+/* ── v2.39.0 — Wave 4b: immersive game screens, line boil,
+   the live race bar, the waiting centrepiece (the owner's
+   testing notes #15, #18, #19 — 22 Dec 2026) ──
+   Everything in this block is scoped to body.game-page,
+   a class only fast-victorious.html and stamp.html carry:
+   the hub, Origin and the shared shell keep the calm Muse
+   look, and the dormant pages never see a rule here. */
+
+/* (1) THE BACKDROP. Each game's screens stand in its own
+   crowned cover's world: a generated JoJo-energy backdrop
+   (assets/backdrops/) under a heavy wash of the theme's
+   paper colour, so the art fills the margins and glows
+   through while every word keeps its contrast (the wash
+   strength is measured, not guessed — sim-v2390 samples
+   the composited pixels and requires ≥4.5:1 for the
+   faintest text colour the pages use). The panels were
+   already solid cards; they stay exactly as they were.
+   The calm dot-matrix canvas (#projBg) retires on game
+   pages — the backdrop replaces it. */
+body.game-page .game-bg{ position:fixed; inset:0; z-index:-2; pointer-events:none;
+  background-size:cover; background-position:center 30%; animation:gameBgIn 1.2s ease both; }
+body.fv-page .game-bg{ background-image:url("assets/backdrops/bg-fv.webp"); }
+body.stamp-page .game-bg{ background-image:url("assets/backdrops/bg-stamp.webp"); }
+body.game-page .game-bg::after{ content:""; position:absolute; inset:0; background:var(--paper); opacity:.85; }
+html[data-theme="dark"] body.game-page .game-bg::after{ opacity:.88; }
+@keyframes gameBgIn{ from{ opacity:0; } to{ opacity:1; } }
+body.game-page #projBg{ display:none; }
+@media (prefers-reduced-motion: reduce){ body.game-page .game-bg{ animation:none; } }
+
+/* The cast, spread around the screens (note #15): the
+   game's cover cast as ambient decoration at the corners.
+   The layer is fixed and pointer-transparent and its boxes
+   are fixed-size, so it is never in layout — nothing can
+   shift when it paints. It hides only on the holding
+   stage (the restore cover owns that moment). */
+body.game-page .stage-decor{ position:fixed; inset:0; z-index:-1; pointer-events:none; }
+body.game-page #stageRoot[data-stage="holding"] .stage-decor{ display:none; }
+body.game-page .stage-decor img{ position:absolute; height:auto; background:#EFF0F4; border-radius:50%;
+  box-shadow:0 8px 22px rgba(8,18,36,.35); }
+body.game-page .stage-decor .gd-a{ left:8px; bottom:12px; width:94px; }
+body.game-page .stage-decor .gd-b{ right:10px; top:72px; width:70px; }
+body.game-page .stage-decor .gd-c{ right:12px; bottom:14px; width:108px; }
+body.game-page .stage-decor .gd-d{ left:12px; top:80px; width:58px; }
+@media (max-width:899px){
+  body.game-page .stage-decor .gd-b, body.game-page .stage-decor .gd-d{ display:none; }
+  body.game-page .stage-decor .gd-a{ width:62px; }
+  body.game-page .stage-decor .gd-c{ width:74px; }
+}
+
+/* (2) LINE BOIL (note #15; research §3/§4.3). The
+   squigglevision wobble: four seed-varied turbulence
+   filters cycled at the original ~5-frames-a-second
+   rhythm. SCOPED EXCEPTION to the transform/opacity-only
+   motion rule, recorded in the v2.39.0 changelog: a filter
+   repaint is a paint, not a composite — so the boil lives
+   only on SMALL regions (the shell logo mark, the clock
+   readouts, avatars, the settings icon), never on text
+   blocks, passage text, button boxes, panels or the
+   backdrop; it pauses while the tab is hidden
+   (body.boil-paused, set by each game page); and it is
+   COMPLETELY OFF under prefers-reduced-motion. Where a
+   browser drops filter:url() on an HTML element (Safari
+   is flaky), the element simply renders static — the
+   unfiltered rendering is the fallback. The countdown
+   numeral keeps its slam: :not(.slam) hands the element
+   to sdCdSlam for the slam's half-second. */
+.boil-defs{ position:absolute; width:0; height:0; overflow:hidden; }
+body.game-page .boil,
+body.game-page .tb-logo,
+body.game-page .cd-num:not(.slam),
+body.game-page #targetElapsed,
+body.game-page .wait-clock-num,
+body.game-page #stClock,
+body.game-page .sb-item[href="settings.html"] .sb-icon{
+  animation:boil-cycle .8s steps(1,end) infinite; }
+body.game-page #targetElapsed,
+body.game-page .sb-item[href="settings.html"] .sb-icon{ display:inline-block; }
+@keyframes boil-cycle{
+  0%{ filter:url("#boil-1"); } 25%{ filter:url("#boil-2"); }
+  50%{ filter:url("#boil-3"); } 75%{ filter:url("#boil-4"); }
+  100%{ filter:url("#boil-1"); } }
+body.boil-paused .boil,
+body.boil-paused.game-page .tb-logo,
+body.boil-paused.game-page .cd-num:not(.slam),
+body.boil-paused.game-page #targetElapsed,
+body.boil-paused.game-page .wait-clock-num,
+body.boil-paused.game-page #stClock,
+body.boil-paused.game-page .sb-item[href="settings.html"] .sb-icon{ animation-play-state:paused; }
+@media (prefers-reduced-motion: reduce){
+  body.game-page .boil,
+  body.game-page .tb-logo,
+  body.game-page .cd-num:not(.slam),
+  body.game-page #targetElapsed,
+  body.game-page .wait-clock-num,
+  body.game-page #stClock,
+  body.game-page .sb-item[href="settings.html"] .sb-icon{ animation:none; filter:none; }
+  body.game-page .rb-marker{ transition:none; }
+}
+
+/* (3) THE LIVE RACE BAR (note #18). A road, side view:
+   every racer's avatar rides a little vehicle along it at
+   their true progress. The track's height is fixed and
+   the bar renders from the round's first paint, so
+   progress landing never moves the layout (no snapping);
+   markers travel by transform ONLY. Two lanes alternate
+   down the seat order so names stay readable at ten
+   players; a name that would crowd its lane neighbour is
+   stepped aside by the renderer's --ldy offset. */
+body.game-page .racebar{ margin-top:16px; }
+body.game-page .racebar[hidden]{ display:none; }
+body.game-page .rb-title{ font-family:var(--font-pixel); font-size:.78rem; letter-spacing:.02em; color:var(--ink); }
+/* Name labels ride OUTSIDE the track — lane A's above
+   it, lane B's below it, each in the margin the track
+   reserves — after sim-v2390's first run proved the
+   between-lanes band collides at a ten-seat pile-up.
+   A lane's fan steps aside toward its own vehicles,
+   never toward the other lane's labels (~90px away). */
+body.game-page .rb-track{ position:relative; height:106px; margin:17px 0; border-radius:14px; overflow-x:clip; overflow-y:visible;
+  background:linear-gradient(180deg,#3A444F 0%,#2C343E 55%,#242B33 100%);
+  border:1px solid var(--border-strong); box-shadow:inset 0 2px 0 rgba(255,255,255,.09), inset 0 -10px 18px rgba(0,0,0,.35); }
+body.game-page .rb-track::before{ content:""; position:absolute; left:6px; right:22px; top:53px;
+  border-top:3px dashed rgba(255,255,255,.38); }
+body.game-page .rb-finish{ position:absolute; right:0; top:0; bottom:0; width:14px; border-radius:0 14px 14px 0;
+  background:repeating-conic-gradient(#F4F6F8 0% 25%, #20262D 0% 50%); background-size:14px 14px; opacity:.85; }
+body.game-page .rb-marker{ position:absolute; left:2px; width:calc(100% - 62px); height:42px;
+  transform:translateX(calc(var(--p,0) * 100%)); transition:transform .55s ease; will-change:transform; }
+body.game-page .rb-marker.lane-a{ top:14px; }
+body.game-page .rb-marker.lane-b{ top:60px; }
+body.game-page .rb-cluster{ position:relative; display:flex; align-items:center; gap:1px; width:48px; }
+body.game-page .rb-veh{ font-size:19px; line-height:1; transform:scaleX(-1); }
+body.game-page .rb-av{ width:26px; height:26px; border-radius:50%; border:2px solid #FFFFFF;
+  background:#EFF0F4; box-shadow:0 1px 4px rgba(0,0,0,.45); }
+body.game-page .rb-crown{ position:absolute; top:-12px; left:15px; font-size:12px; line-height:1; }
+body.game-page .rb-crown[hidden]{ display:none; }
+body.game-page .rb-name{ position:absolute; top:100%; left:0; margin-top:1px; max-width:86px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.66rem; font-weight:700; line-height:1.2;
+  color:#FFFFFF; text-shadow:0 1px 3px rgba(0,0,0,.8); transform:translateX(var(--ldx,0px)) translateY(var(--ldy,0px)); }
+body.game-page .rb-marker.lane-a .rb-name{ top:auto; bottom:100%; margin:0 0 1px; }
+body.game-page .rb-marker.is-me .rb-av{ border-color:var(--accent); }
+
+/* (4) THE WAITING CENTREPIECE (note #19). Your result
+   (the result panel, as always) plus the race and the
+   standings as the mainpiece, and the time left LARGE.
+   The clock readout is pixel type at display size — the
+   glanceable version of the same grace clock the recite
+   panel's ring already draws. */
+body.game-page .wait-clock{ display:flex; align-items:baseline; gap:14px; margin:8px 0 2px; min-height:44px; }
+body.game-page .wait-clock-label{ font-weight:700; color:var(--ink-mid); white-space:nowrap; }
+body.game-page .wait-clock-num{ font-family:var(--font-pixel); font-size:1.9rem; line-height:1.2; color:var(--ink); }
+body.game-page .wait-board{ margin-top:14px; display:flex; flex-direction:column; gap:6px; }
+body.game-page .wait-board:empty{ margin-top:0; }
+body.game-page .wb-row{ display:flex; align-items:center; gap:10px; padding:6px 10px;
+  border:1px solid var(--hairline); border-radius:12px; background:var(--paper-2); }
+body.game-page .wb-row img{ width:28px; height:28px; border-radius:50%; background:#EFF0F4; flex:none; }
+body.game-page .wb-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-weight:600; color:var(--ink); }
+body.game-page .wb-state{ font-family:var(--font-pixel); font-size:.66rem; color:var(--ink-mid); white-space:nowrap; }
+body.game-page .wb-row.is-me{ border-color:var(--accent); }
+body.game-page .wb-row.is-done{ border-color:var(--accent-border); }
+
+/* Stamp's finished-sequence emphasis (note #19, Stamp's
+   shape): the round clock you are waiting on grows, and
+   the reserved wait line under the race carries the same
+   countdown in words. The line's box exists from the
+   round's first render (min-height), so the words landing
+   move nothing. */
+body.game-page .st-wait-line{ min-height:1.6em; margin-top:10px; font-weight:700; color:var(--ink); }
+body.game-page #testPanel.st-finished #stClock{ font-size:1.3rem; }
+
+/* ── v2.40.0 — Wave 4c: the Round Recap + the Game Recap
+   (the owner's testing note #20, 22 Dec 2026; timings from the
+   Wave 4 research brief §4.1) ──
+   Scoped to body.game-page like the rest of the game
+   dress. Both recaps are PRESENTATION of facts the room
+   already holds: the renderers derive every frame from
+   the room record and the server clock (beatEndsAt /
+   recapEndsAt), so every phone stands at the same beat
+   of the sequence. Motion is transform/opacity only —
+   the line-boil exception does NOT extend here — and
+   every animated surface's space is reserved before it
+   fills, so nothing on the page ever shifts (no
+   snapping). Under prefers-reduced-motion the renderers
+   serve the resting state directly and this block cuts
+   what transitions remain. */
+
+/* The panel carries the confetti canvas over itself. */
+body.game-page #recapPanel{ position:relative; }
+body.game-page #recapConfetti{ position:absolute; inset:0; width:100%; height:100%;
+  pointer-events:none; z-index:4; }
+body.game-page #recapYou{ min-height:1.5em; }
+
+/* The board: rows are built once per beat and re-ordered
+   in place; the FLIP glide is a transform transition and
+   nothing else. The wrap dims to 40% behind the podium
+   on the Game Recap (the research's staging). */
+body.game-page #recapBoardWrap{ transition:opacity .6s ease; }
+body.game-page #recapBoardWrap.dim{ opacity:.4; }
+body.game-page #recapBoardWrap.pre{ opacity:0; }
+body.game-page .recap-board{ display:flex; flex-direction:column; gap:6px; }
+body.game-page .recap-row{ display:flex; align-items:center; gap:10px; padding:7px 10px;
+  border:1px solid var(--hairline); border-radius:12px; background:var(--paper-2);
+  transition:transform .3s ease-out; will-change:transform; }
+body.game-page .recap-row img{ width:28px; height:28px; border-radius:50%; background:#EFF0F4; flex:none; }
+body.game-page .recap-rank{ font-family:var(--font-pixel); font-size:.68rem; color:var(--ink-mid);
+  width:1.5em; text-align:center; flex:none; }
+body.game-page .recap-mid{ flex:1; min-width:0; display:flex; flex-direction:column; }
+body.game-page .recap-name{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-weight:600; color:var(--ink); }
+body.game-page .recap-gain{ font-family:var(--font-pixel); font-size:.66rem; color:var(--accent); white-space:nowrap; }
+body.game-page .recap-gain[hidden]{ display:none; }
+body.game-page .recap-jump{ background:var(--accent); color:var(--on-accent); border-radius:999px;
+  padding:2px 8px; font-size:.72rem; font-weight:700; white-space:nowrap; }
+body.game-page .recap-jump[hidden]{ display:none; }
+body.game-page .recap-total{ font-family:var(--font-pixel); font-size:.7rem; color:var(--ink); white-space:nowrap; }
+body.game-page .recap-row.is-me{ border-color:var(--accent); }
+
+/* The podium. The zone's height is reserved whole
+   (tops + the tallest step), so blocks rising and names
+   landing never move the page. Blocks rise by transform;
+   a place's identity (avatar, name, total) pops in only
+   at its reveal; its pixel trophy stands on the step
+   from the rise, dark, and lights with the reveal. */
+body.game-page .recap-podium{ display:flex; align-items:flex-end; justify-content:center;
+  gap:10px; min-height:196px; margin-top:4px; }
+body.game-page .podium-block{ flex:0 1 108px; min-width:0; display:flex; flex-direction:column;
+  transform:translateY(26px); opacity:0; }
+body.game-page #gameRecap.risen .podium-block{ transform:none; opacity:1;
+  transition:transform .55s ease-out, opacity .55s ease-out; }
+body.game-page .podium-top{ min-height:100px; display:flex; flex-direction:column; align-items:center;
+  justify-content:flex-end; gap:2px; text-align:center; opacity:0; transform:translateY(8px) scale(.94); }
+body.game-page .podium-block.revealed .podium-top{ opacity:1; transform:none;
+  transition:opacity .35s ease, transform .45s cubic-bezier(.25,1.4,.45,1); }
+body.game-page .podium-avatars{ display:flex; gap:4px; justify-content:center; }
+body.game-page .podium-avatars img{ width:40px; height:40px; border-radius:50%; background:#EFF0F4;
+  border:2px solid var(--accent-border); }
+body.game-page .podium-names{ font-weight:700; color:var(--ink); line-height:1.25;
+  max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+body.game-page .podium-total{ font-family:var(--font-pixel); font-size:.68rem; color:var(--ink-mid); }
+body.game-page .podium-step{ width:100%; border-radius:10px 10px 0 0; background:var(--paper-2);
+  border:1px solid var(--hairline); border-bottom:none; display:flex; flex-direction:column;
+  align-items:center; padding-top:5px; gap:1px; }
+body.game-page .podium-block[data-place="1"] .podium-step{ height:92px; }
+body.game-page .podium-block[data-place="2"] .podium-step{ height:68px; }
+body.game-page .podium-block[data-place="3"] .podium-step{ height:52px; }
+body.game-page .podium-place{ font-family:var(--font-pixel); font-size:.95rem; color:var(--ink-mid); line-height:1; }
+body.game-page .podium-trophy{ line-height:0; color:var(--ink-light); opacity:.5; }
+body.game-page .podium-trophy svg{ width:30px; height:28px; }
+body.game-page .podium-block.revealed .podium-trophy{ opacity:1; }
+body.game-page .podium-block.revealed .podium-trophy.t-gold{ color:#D9930D; }
+body.game-page .podium-block.revealed .podium-trophy.t-silver{ color:#8FA3B8; }
+body.game-page .podium-block.revealed .podium-trophy.t-bronze{ color:#B96F3E; }
+html[data-theme="dark"] body.game-page .podium-block.revealed .podium-trophy.t-gold{ color:#F2B33D; }
+html[data-theme="dark"] body.game-page .podium-block.revealed .podium-trophy.t-silver{ color:#C3D2E2; }
+html[data-theme="dark"] body.game-page .podium-block.revealed .podium-trophy.t-bronze{ color:#DE9257; }
+/* The drumroll hold: the centre step pulses while the
+   room waits for 1st place (transform only). */
+body.game-page #gameRecap.holding .podium-block[data-place="1"] .podium-step{
+  animation:recapPulse .55s ease-in-out 2; }
+@keyframes recapPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.045); } }
+
+/* Runners-up and the gathering: boxes reserved from the
+   start of the ceremony, content fading in at its beat. */
+body.game-page .recap-runners{ min-height:1.6em; margin-top:10px; text-align:center; color:var(--ink-mid);
+  font-weight:600; opacity:0; transition:opacity .4s ease; }
+body.game-page .recap-runners.on{ opacity:1; }
+body.game-page .recap-runners .rr-line{ display:block; }
+body.game-page .recap-gather{ min-height:36px; margin-top:6px; display:flex; flex-wrap:wrap;
+  gap:6px; justify-content:center; opacity:0; transition:opacity .4s ease; }
+body.game-page .recap-gather.on{ opacity:1; }
+body.game-page .recap-gather img{ width:32px; height:32px; border-radius:50%; background:#EFF0F4;
+  border:2px solid var(--hairline); }
+
+@media (prefers-reduced-motion: reduce){
+  body.game-page .recap-row{ transition:none; }
+  body.game-page #recapBoardWrap{ transition:none; }
+  body.game-page .podium-block, body.game-page .podium-top{ transition:none !important; }
+  body.game-page #gameRecap.holding .podium-block[data-place="1"] .podium-step{ animation:none; }
+  body.game-page .recap-runners, body.game-page .recap-gather{ transition:none; }
+}

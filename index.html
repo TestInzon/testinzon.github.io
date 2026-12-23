@@ -145,6 +145,7 @@
     <button type="button" class="primary ob-wide" id="choiceSignInBtn" data-i18n="signin.signInCreate">🔑 Sign in / Create account</button>
     <button type="button" class="ob-wide" id="choiceGuestBtn" data-i18n="signin.guest">Continue as guest</button>
     <p class="ob-note" id="guestNote" data-i18n="signin.guestNote">Guests play in full — just no saved stats, friends or personal trackers. You can sign in any time.</p>
+    <p class="ob-note hidden" id="cementNote" data-i18n="signin.cementNote">⭐ Making your guest profile into an account: sign in or create your account below, and your name, character and description carry across. Your stats start fresh.</p>
     <p class="field-error hidden u-center" id="acctOffNote" data-i18n="signin.acctOff">Accounts are unavailable right now — you can still continue as a guest.</p>
   </div>
 
@@ -395,16 +396,59 @@ function updateDescCount(){
   el.textContent = len + " / " + DESCRIPTION_MAX;
   el.classList.toggle("over", len > DESCRIPTION_MAX);
 }
+// ── v2.41.0 (Wave 4d — the owner's testing note #22 sidenote):
+// guest cementing ──
+// My Profile's "Make this a proper account" stashes the
+// guest identity in sessionStorage and walks the guest
+// here WITHOUT clearing the guest profile (the sign-in
+// page's pre-paint bounce is held off by the rrgNoAutoHome
+// flag the button also sets). While the stash stands,
+// route() keeps the guest on this page instead of bouncing
+// them home; the profile flow below pre-fills from the
+// guest itself, with the stash as its backstop; and the
+// moment an account profile lands — a fresh one through
+// finishProfile, or an existing account the player signs
+// into — finishCement retires the guest: its profile AND
+// its session-only verse count are cleared, never
+// imported. The account's stats, trackers and achievements
+// start fresh by construction — nothing in this path
+// writes to them; the save carries name, character and
+// description only, and claims the name through
+// RRG.saveProfile's ordinary claim, so a name taken
+// meanwhile is refused the way sign-up already refuses it.
+function cementStash(){
+  try {
+    const raw = window.sessionStorage.getItem("rrgCementGuest");
+    const s = raw ? JSON.parse(raw) : null;
+    return s && typeof s === "object" && s.name ? s : null;
+  } catch(e){ return null; }
+}
+function finishCement(){
+  if (!cementStash()) return;
+  guestClear();
+  try { window.sessionStorage.removeItem("rrgGuestVerses"); } catch(e){}
+  try {
+    window.sessionStorage.removeItem("rrgCementGuest");
+    window.sessionStorage.removeItem("rrgNoAutoHome");
+  } catch(e){}
+}
 function startProfileFlow(mode){
   if (flow.profileStarted) return;
   flow.profileStarted = true;
   flow.mode = mode;
-  if (mode === "account" && RRG.profile){
+  // The account branch needs a profile WITH a username: the
+  // account machinery pre-creates a stub profile carrying
+  // only a friendCode for a brand-new account, and reading
+  // identity from it would blank the pre-fill below (found
+  // by sim-v2410 Walk C — bug "cement-prefill-stub-profile").
+  if (mode === "account" && RRG.profile && RRG.profile.username){
     $("pfNameInput").value = RRG.username() || "";
     $("pfDescInput").value = RRG.profile.description || "";
     flow._avatar = RRG.profile.avatarId || DEFAULT_AVATAR_ID;
   } else {
-    const g = guestGet() || {};
+    // v2.41.0: the cement stash backs the pre-fill up (the
+    // guest itself is the first source, as always).
+    const g = guestGet() || cementStash() || {};
     $("pfNameInput").value = g.name || "";
     $("pfDescInput").value = g.description || "";
     flow._avatar = g.avatarId || DEFAULT_AVATAR_ID;
@@ -421,12 +465,27 @@ function refreshChoice(){
 function route(){
   if (!RRG.ready || flow.routed || flow.suppressRoute) return;
   if (RRG.user && RRG.profileComplete()){
+    // v2.41.0: a cement journey that ends by signing into
+    // an EXISTING account keeps that account's identity —
+    // and the guest still retires, so it cannot resurrect
+    // on a later sign-out.
+    if (!ADD_MODE) finishCement();
     flow.routed = true;
     RRG.finishAdd(); // v2.13.0: no-op outside add-mode
     rrgGo("home.html");
     return;
   }
   if (!ADD_MODE && !RRG.user && guestComplete()){
+    // v2.41.0: a guest mid-cement is NOT bounced home —
+    // they came here to sign in. The choice step (with its
+    // cement note showing) is theirs to use, and the guest
+    // profile stays put as the profile flow's pre-fill.
+    if (cementStash()){
+      $("cementNote").classList.remove("hidden");
+      if (flow.step === "loading") showStep("choice");
+      refreshChoice();
+      return;
+    }
     flow.routed = true;
     rrgGo("home.html");
     return;
@@ -558,6 +617,11 @@ async function finishProfile(){
     shake();
     return;
   }
+  // v2.41.0: the account profile has landed — a cement
+  // journey ending here retires the guest. The save above
+  // carried the identity (and claimed the name through the
+  // ordinary claim); nothing else follows the guest across.
+  if (!ADD_MODE) finishCement();
   $("doneAvatar").innerHTML = avatarHTML(RRG.profile || data);
   $("doneTitle").textContent = RRG.t("signin.allSetName", { name: data.username });
   $("doneSub").textContent = RRG.t("signin.doneSubAcct");

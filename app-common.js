@@ -453,9 +453,13 @@ function musicTrackById(id){
   for (let i = 0; i < MUSIC_TRACKS.length; i++) if (MUSIC_TRACKS[i].id === id) return MUSIC_TRACKS[i];
   return null;
 }
-// v2.13.2 (the owner): music defaults to OFF — only an explicit "1" (the
-// player turned it on in Settings) enables it. Before, unset meant on.
-function musicPrefEnabled(){ return lsGet("rrgMusicEnabled") === "1"; }
+// v2.13.2 (the owner): music defaulted to OFF — only an explicit "1"
+// enabled it. v2.37.0 (the owner's testing notes, 22 Dec 2026)
+// SUPERSEDES that: music is ON by default — only an explicit "0"
+// (the player turned it off in Settings or in the profile
+// panel's Game music switch) disables it. A stored choice
+// always wins over the default, exactly as before.
+function musicPrefEnabled(){ return lsGet("rrgMusicEnabled") !== "0"; }
 function musicPrefTrack(){
   const id = lsGet("rrgMusicTrack") || "";
   // A preference saved against an older catalogue (e.g. a v2.0.0 track
@@ -464,9 +468,10 @@ function musicPrefTrack(){
 }
 function musicPrefVolume(){
   const v = parseFloat(lsGet("rrgMusicVol"));
-  // v2.13.2 (the owner): the unset fallback is 5% (was 70%). A stored
-  // volume always wins, exactly as the player set it.
-  return isNaN(v) ? 0.05 : Math.min(1, Math.max(0, v));
+  // v2.13.2 (the owner): the unset fallback was 5%. v2.37.0 (the owner's
+  // testing notes, 22 Dec 2026): the unset fallback is 50%.
+  // A stored volume always wins, exactly as the player set it.
+  return isNaN(v) ? 0.5 : Math.min(1, Math.max(0, v));
 }
 function musicPrefMuted(){ return lsGet("rrgMusicMuted") === "1"; }
 function musicPrefDucking(){ return lsGet("rrgDucking") !== "0"; }
@@ -2349,6 +2354,18 @@ RRG.beatMs = function(playerCount){
   const n = Math.max(1, playerCount || 1);
   return Math.min(10, 4 * n) * 1000;
 };
+// v2.40.0 (Wave 4c — the owner's testing note #20, 22 Dec 2026):
+// the Game Recap's window. The podium ceremony (blocks
+// rise, 3rd → 2nd → a drumroll hold → 1st with confetti,
+// the room gathering round) runs ~9–11 s on the research
+// brief's timings (~/workspace/agents/wave4-research/
+// REPORT.md §4.1), so the final round of a multiplayer
+// match arms its beat at this length instead of beatMs,
+// stamped into the room as recapEndsAt — a server-time
+// deadline every client derives the sequence from, never
+// a host's click (the brief's flagged Kahoot conflict:
+// Kahoot paces by hand; this site never has).
+RRG.recapMs = 10500;
 RRG.gameEmoji = function(game){
   return game === "impostor" ? "🎭" : game === "stamp" ? "🖊" : "🎮";
 };
@@ -2752,19 +2769,26 @@ const RRG_STRINGS = {
   "lang.section":    { en: "🌐 Language", ko: "🌐 언어" },
   /* ── profile panel (mini settings) ── */
   "panel.title":     { en: "Profile and mini settings", ko: "프로필과 빠른 설정" },
-  "panel.edit":      { en: "✏️ Edit profile", ko: "✏️ 프로필 편집" },
-  "panel.profileStats": { en: "👤 Profile & stats", ko: "👤 프로필 및 기록" },
+  /* v2.37.0 (the owner's testing notes, 22 Dec 2026): panel.edit,
+     panel.profileStats and panel.allSettings LEAVE the table
+     with the rows they labelled — the panel's identity head is
+     now the ONE button through to the My Profile page, and a
+     plain ⚙️ Settings row (panel.settings) replaces the
+     Account section's All settings row (same destination, the
+     plainer label the owner asked for). panel.trackers / verses /
+     words stay: their home moved to the My Profile page, which
+     renders them from these same keys. */
+  "panel.settings":  { en: "⚙️ Settings", ko: "⚙️ 설정" },
   "panel.trackers":  { en: "📊 Personal trackers — who can see them", ko: "📊 개인 기록 — 공개 범위" },
   "panel.verses":    { en: "📖 Verses memorised", ko: "📖 외운 구절" },
   "panel.words":     { en: "🔎 Words revealed", ko: "🔎 드러낸 단어" },
-  "panel.music":     { en: "🎵 Music", ko: "🎵 음악" },
+  "panel.gameMusic": { en: "🎵 Game music", ko: "🎵 게임 음악" },
   "panel.account":   { en: "👤 Account", ko: "👤 계정" },
   "panel.guestNote": { en: "You're playing as a guest — this profile lives on this device only.", ko: "게스트로 플레이 중이에요 — 이 프로필은 이 기기에만 저장돼요." },
   "panel.signin":    { en: "🔑 Sign in / create account", ko: "🔑 로그인 / 계정 만들기" },
   "panel.leaveGuest": { en: "Leave guest mode", ko: "게스트 모드 나가기" },
   "panel.signout":   { en: "🚪 Sign out", ko: "🚪 로그아웃" },
   "panel.addSwitch": { en: "➕ Add / switch account", ko: "➕ 계정 추가 / 전환" },
-  "panel.allSettings": { en: "⚙️ All settings", ko: "⚙️ 전체 설정" },
   "panel.delete":    { en: "🗑️ Delete account…", ko: "🗑️ 계정 삭제…" },
   /* ── common bits ── */
   "common.close":    { en: "Close", ko: "닫기" },
@@ -2993,6 +3017,7 @@ const RRG_STRINGS = {
   "signin.signInCreate": { en: "🔑 Sign in / Create account", ko: "🔑 로그인 / 계정 만들기" },
   "signin.guest":      { en: "Continue as guest", ko: "게스트로 계속하기" },
   "signin.guestNote":  { en: "Guests play in full — just no saved stats, friends or personal trackers. You can sign in any time.", ko: "게스트도 온전히 플레이할 수 있어요 — 다만 기록, 친구, 진도표는 저장되지 않아요. 언제든 로그인할 수 있어요." },
+  "signin.cementNote": { en: "⭐ Making your guest profile into an account: sign in or create your account below, and your name, character and description carry across. Your stats start fresh.", ko: "⭐ 게스트 프로필을 계정으로 만드는 중이에요: 아래에서 로그인하거나 계정을 만들면 이름, 캐릭터, 설명이 그대로 이어져요. 기록은 새로 시작해요." },
   "signin.acctOff":    { en: "Accounts are unavailable right now — you can still continue as a guest.", ko: "지금은 계정을 쓸 수 없어요 — 게스트로 계속할 수 있어요." },
   "signin.signInH":    { en: "Sign in", ko: "로그인" },
   "signin.quickWay":   { en: "The quick way in — no email to wait for.", ko: "가장 빠른 길 — 기다릴 이메일이 없어요." },
@@ -3153,9 +3178,17 @@ const RRG_STRINGS = {
   "friends.loading":   { en: "Loading your friends…", ko: "친구를 불러오는 중…" },
   "friends.searchPh":  { en: "Search friends", ko: "친구 검색" },
   "friends.noMatch":   { en: "No friends match your search.", ko: "검색과 일치하는 친구가 없어요." },
-  "profile.title":     { en: "👤 Profile & stats", ko: "👤 프로필 및 기록" },
+  "profile.title":     { en: "👤 My profile", ko: "👤 내 프로필" },
+  "profile.editMode":  { en: "✏️ Edit mode", ko: "✏️ 편집 모드" },
   "profile.tagline":   { en: "Your profile, your editor and your numbers — all in one place.", ko: "내 프로필, 편집, 기록을 한곳에서." },
   "profile.loading":   { en: "Loading your profile…", ko: "프로필을 불러오는 중…" },
+  /* v2.41.0 (Wave 4d — the owner's testing note #22 sidenote):
+     a guest cements their identity into a proper account.
+     Only the identity carries — the account starts fresh.
+     Korean is Muse's draft, as everywhere. */
+  "profile.cementH":   { en: "⭐ Make this a proper account", ko: "⭐ 정식 계정으로 만들기" },
+  "profile.cementNote": { en: "Keep this name, character and description as a real account, so your future stats, personal trackers and friends are saved. Your guest session's numbers stay behind — a proper account starts fresh.", ko: "이 이름, 캐릭터, 설명을 정식 계정으로 지켜서 앞으로의 기록, 개인 진도표, 친구를 저장하세요. 게스트 세션의 숫자는 따라가지 않아요 — 정식 계정은 새로 시작해요." },
+  "profile.cementBtn": { en: "Continue to sign in →", ko: "로그인하러 가기 →" },
   /* ── messages page (messages.html) ── */
   "msg.title":         { en: "Messages", ko: "메시지" },
   "msg.subtitle":      { en: "Share a word of encouragement among friends?", ko: "친구들과 격려의 말을 나눠 볼까요?" },
@@ -3191,7 +3224,7 @@ const RRG_STRINGS = {
   "set.themeSaved":    { en: "✅ Theme saved — {name} it is, across the whole Project.", ko: "✅ 테마를 저장했어요 — 프로젝트 전체가 {name} 모드예요." },
   "set.langSaved":     { en: "✅ Language saved — {name} it is, across the whole Project.", ko: "✅ 언어를 저장했어요 — 프로젝트 전체가 {name}로 표시돼요." },
   "set.musicH":        { en: "🎵 Music", ko: "🎵 음악" },
-  "set.musicNote":     { en: "Background music plays in Fast & Victorious only — it fades in when you make or join a lobby. The track you choose here is the one you hear; there's no separate picker in the game any more (just a mute button there).", ko: "배경 음악은 빠른 승리에서만 흘러요 — 로비를 만들거나 들어갈 때 서서히 시작돼요. 여기서 고른 곡이 그대로 흘러나와요. 게임 안에는 별도 곡 선택이 없고 음소거 버튼만 있어요." },
+  "set.musicNote":     { en: "Background music belongs to the games: it starts when you press ▶ Play now on a game's title card, and plays at the volume set here. Music is on by default — turn it off here, or from the Game music switch in the profile panel. The track you choose here is the one you hear; there's no separate picker in the game any more (just a mute button there).", ko: "배경 음악은 게임에서 흘러요 — 게임 타이틀 카드에서 ▶ 지금 플레이를 누르면 여기서 정한 음량으로 시작돼요. 음악은 기본으로 켜져 있어요 — 여기서 끄거나 프로필 패널의 게임 음악 스위치로 끌 수 있어요. 여기서 고른 곡이 그대로 흘러나와요. 게임 안에는 별도 곡 선택이 없고 음소거 버튼만 있어요." },
   "set.volume":        { en: "Volume", ko: "음량" },
   "set.on":            { en: "On", ko: "켜짐" },
   "set.musicOnOff":    { en: "Music on/off", ko: "음악 켜기/끄기" },
@@ -3279,7 +3312,7 @@ const RRG_STRINGS = {
   "sd.roundInProgress": { en: "🎯 Round in progress", ko: "🎯 라운드 진행 중" },
   "sd.muteAria":       { en: "Mute or unmute the music", ko: "음악 음소거 켜기/끄기" },
   "sd.exitAria":       { en: "Exit round", ko: "라운드 나가기" },
-  "sd.tagline":        { en: "Pick your verses — they can span chapters now — hide the text, and recite from memory, by typing or by speaking.", ko: "구절을 고르세요 — 이제 여러 장에 걸쳐 고를 수 있어요 — 본문을 숨기고, 타이핑이나 말하기로 기억해서 암송하세요." },
+  "sd.tagline":        { en: "Pick your verses — they can span chapters now — hide the text, and recite from memory by typing.", ko: "구절을 고르세요 — 이제 여러 장에 걸쳐 고를 수 있어요 — 본문을 숨기고, 타이핑으로 기억해서 암송하세요." },
   "sd.backHome":       { en: "← Home", ko: "← 홈" },
   "sd.setupH":         { en: "2 · Choose your verses", ko: "2 · 구절 고르기" },
   "sd.modeH":          { en: "1 · How do you want to play?", ko: "1 · 어떻게 플레이할까요?" },
@@ -3343,7 +3376,7 @@ const RRG_STRINGS = {
   "sd.targetTime":     { en: "⏱ Target time {t}", ko: "⏱ 목표 시간 {t}" },
   "sd.targetTimeDash": { en: "⏱ Target time –", ko: "⏱ 목표 시간 –" },
   "sd.typePh":         { en: "Type the passage from memory, word for word…", ko: "기억한 본문을 한 단어씩 입력하세요…" },
-  "sd.gradeMe":        { en: "✅ Grade me", ko: "✅ 채점하기" },
+  "sd.gradeMe":        { en: "✅ Finish", ko: "✅ 완료" },
   "sd.peek":           { en: "👀 Peek at the text", ko: "👀 본문 엿보기" },
   "sd.previewPassage": { en: "👀 Preview passage", ko: "👀 본문 미리보기" },
   "sd.typeNote":       { en: "Punctuation doesn't count — only the words matter. Capital letters don't matter either.", ko: "구두점은 세지 않아요 — 단어만 중요해요. 대소문자도 상관없어요." },
@@ -3388,20 +3421,21 @@ const RRG_STRINGS = {
   "sd.readyUndo":      { en: "✅ Ready — tap to undo", ko: "✅ 준비 완료 — 누르면 취소" },
   "sd.startWithCount": { en: "▶️ Start match · {ready}/{total} ready", ko: "▶️ 경기 시작 · {ready}/{total}명 준비" },
   "sd.startingSoon":   { en: "⏳ Starting in a moment — get ready…", ko: "⏳ 곧 시작해요 — 준비하세요…" },
-  "sd.shareCode":      { en: "Share the code, mark yourselves ready, and the host can start.", ko: "코드를 공유하고 준비를 표시하면 호스트가 시작할 수 있어요." },
+  "sd.shareCode":      { en: "Share the code — the host can start when everyone's in.", ko: "코드를 공유하세요 — 모두 들어오면 호스트가 시작할 수 있어요." },
   "sd.startNowOrWait": { en: "You can start now, or wait for friends to join.", ko: "지금 시작해도 되고, 친구가 들어오길 기다려도 돼요." },
   "sd.allReady":       { en: "✅ Everyone's ready — the host can start.", ko: "✅ 모두 준비됐어요 — 호스트가 시작할 수 있어요." },
   "sd.shareCaption":   { en: "Tap the code to copy it — friends join with this code.", ko: "코드를 누르면 복사돼요 — 친구는 이 코드로 들어와요." },
   "sd.copiedCode":     { en: "✓ Copied — send the invite to your friends.", ko: "✓ 복사했어요 — 친구에게 초대를 보내세요." },
-  "sd.inLobby":        { en: "Share the code {code}, mark yourselves ready, and the host can start.", ko: "코드 {code}를 공유하고 준비를 표시하면 호스트가 시작할 수 있어요." },
+  "sd.inLobby":        { en: "Share the code {code} — the host can start when everyone's in.", ko: "코드 {code}를 공유하세요 — 모두 들어오면 호스트가 시작할 수 있어요." },
+  "sd.inRoomState":    { en: "🪑 In the room", ko: "🪑 방에 있어요" },
   "sd.removeBot":      { en: "Remove bot", ko: "봇 제거" },
   "sd.playerOptions":  { en: "Player options", ko: "플레이어 옵션" },
   "sd.backToLobby":    { en: "↩ Back to the lobby.", ko: "↩ 로비로 돌아왔어요." },
   "sd.drawRevealed":   { en: "🎲 The draw is revealed above — read it, then hide the text to start your test.", ko: "🎲 뽑힌 본문이 위에 공개됐어요 — 읽고, 본문을 숨겨 테스트를 시작하세요." },
-  "sd.reciteInMode":   { en: "Recite the passage in the room's mode, then tap Grade me to submit your result.", ko: "방의 방식으로 본문을 암송한 뒤 채점하기를 눌러 결과를 제출하세요." },
+  "sd.reciteInMode":   { en: "Recite the passage from memory, then tap Finish to submit your result.", ko: "본문을 기억해서 암송한 뒤 완료를 눌러 결과를 제출하세요." },
   "sd.everyoneFinished": { en: "Everyone has finished — here are the results.", ko: "모두 끝났어요 — 결과예요." },
   "sd.resultIn":       { en: "✅ Your result is in. Waiting for the other players to finish…", ko: "✅ 내 결과가 들어갔어요. 다른 플레이어가 끝나길 기다리는 중…" },
-  "sd.matchFinishedNote": { en: "Match finished. Press ▶ Continue playing to head back to the lobby for the next game.", ko: "경기가 끝났어요. ▶ 계속 플레이를 눌러 로비로 돌아가 다음 경기를 하세요." },
+  "sd.matchFinishedNote": { en: "Match finished — the room heads back to the lobby on its own for the next game.", ko: "경기가 끝났어요. 다음 경기를 위해 방이 알아서 로비로 돌아갑니다." },
   "sd.hostClosed":     { en: "The host closed this room, so the match has ended. Solo play is available as normal.", ko: "호스트가 이 방을 닫아 경기가 끝났어요. 혼자 플레이는 평소처럼 할 수 있어요." },
   "sd.lobbyTimeout":   { en: "This lobby closed — no game was started within 30 minutes.", ko: "이 로비는 닫혔어요 — 30분 안에 경기가 시작되지 않았어요." },
   "sd.connProblem":    { en: "Multiplayer connection problem: {msg}", ko: "멀티플레이 연결 문제: {msg}" },
@@ -3431,7 +3465,7 @@ const RRG_STRINGS = {
   "sd.rematchFailed":  { en: "The rematch could not be set up. Please check your connection and try again.", ko: "다음 경기를 준비하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
   "sd.leftMatch":      { en: "You left the match. Solo play is available as normal.", ko: "경기에서 나왔어요. 혼자 플레이는 평소처럼 할 수 있어요." },
   "sd.sendingResult":  { en: "Sending your result…", ko: "결과를 보내는 중…" },
-  "sd.resultSendFailed": { en: "Your result could not be sent. Check your connection, then tap Grade me again to retry.", ko: "결과를 보내지 못했어요. 연결을 확인하고 채점하기를 다시 눌러 재시도하세요." },
+  "sd.resultSendFailed": { en: "Your result could not be sent. Check your connection, then tap Finish again to retry.", ko: "결과를 보내지 못했어요. 연결을 확인하고 완료를 다시 눌러 재시도하세요." },
   "sd.modeToSpeaking": { en: "🎤 Mode changed to Speaking", ko: "🎤 말하기 방식으로 바뀌었어요" },
   "sd.modeToTyping":   { en: "⌨️ Mode changed to Typing", ko: "⌨️ 타이핑 방식으로 바뀌었어요" },
   "sd.modeChangeFailed": { en: "The mode could not be changed just then. Please check your connection.", ko: "방식을 바꾸지 못했어요. 연결을 확인해 주세요." },
@@ -3505,7 +3539,7 @@ const RRG_STRINGS = {
   "sd.chatNotAllowed": { en: "That message isn't allowed — please reword it.", ko: "쓸 수 없는 메시지예요 — 다르게 써 주세요." },
   "sd.chatPauses":     { en: "💬 Chat pauses while the round is on — it re-opens when the round ends.", ko: "💬 라운드 중에는 채팅이 멈춰요 — 라운드가 끝나면 다시 열려요." },
   "sd.muted":          { en: "🔇 Muted", ko: "🔇 음소거" },
-  "sd.offInSettings":  { en: "Off in Settings", ko: "설정에서 꺼짐" },
+  "sd.offInSettings":  { en: "Music off", ko: "음악 꺼짐" },
   "sd.chooseMusic":    { en: "🎵 Choose music in Settings", ko: "🎵 설정에서 음악 고르기" },
   "sd.chapterOpt":     { en: "Rev {n}", ko: "Rev {n}" },
   "sd.changePassage":  { en: "✏️ Change passage", ko: "✏️ 본문 변경" },
@@ -3554,8 +3588,21 @@ const RRG_STRINGS = {
   "sd.go":             { en: "GO!", ko: "시작!" },
   "sd.startingChatLine": { en: "⏳ Match starting…", ko: "⏳ 경기가 곧 시작해요…" },
   "sd.gettingMatchBack": { en: "Getting your match back…", ko: "경기를 되찾는 중이에요…" },
+  /* v2.41.0 (Wave 4d — the owner's testing note #22): the quick
+     guest setup a first-visit joiner meets on the game page
+     itself. Korean is Muse's draft, as everywhere. */
+  "sd.guestSetupH":    { en: "👋 New here? Join as a guest", ko: "👋 처음이세요? 게스트로 참가하세요" },
+  "sd.guestSetupSub":  { en: "Pick a name and a character and you're straight in — no account needed. This guest profile lives on this device only; you can turn it into a proper account any time from My Profile.", ko: "이름과 캐릭터를 고르면 바로 참가할 수 있어요 — 계정은 필요 없어요. 이 게스트 프로필은 이 기기에만 저장돼요. 언제든 내 프로필에서 정식 계정으로 바꿀 수 있어요." },
+  "sd.guestSetupJoin": { en: "▶ Join as guest", ko: "▶ 게스트로 참가하기" },
+  "sd.guestSetupSignIn": { en: "Sign in / create an account instead", ko: "대신 로그인 / 계정 만들기" },
   "sd.waitingTitle":   { en: "⏳ Waiting for the others…", ko: "⏳ 다른 사람들을 기다리는 중…" },
   "sd.stillReciting":  { en: "Still reciting: {names}", ko: "아직 암송 중: {names}" },
+  /* v2.39.0 (Wave 4b — the owner's testing notes #18/#19): the
+     live race bar's heading and the waiting screen's big
+     clock label. The Korean lines are Muse's drafts, as
+     everywhere in this table. */
+  "sd.raceH":          { en: "🏁 The race", ko: "🏁 경주" },
+  "sd.waitTimeLeft":   { en: "⏳ Time left", ko: "⏳ 남은 시간" },
   "sd.firstFinished":  { en: "🏁 {name} finished first!", ko: "🏁 {name}님이 가장 먼저 끝냈어요!" },
   "sd.newBest":        { en: "🌟 New personal best!", ko: "🌟 개인 최고 기록이에요!" },
   "sd.playersTab":     { en: "Players", ko: "참가자" },
@@ -3573,6 +3620,13 @@ const RRG_STRINGS = {
   "sd.closeGame":      { en: "✖ Close game", ko: "✖ 게임 닫기" },
   "sd.closeGameAsk":   { en: "Close this game? It won't be recorded.", ko: "이 게임을 닫을까요? 기록되지 않아요." },
   "sd.hostClosedGame": { en: "The host closed the game — it won't be recorded.", ko: "방장이 게임을 닫았어요 — 이 게임은 기록되지 않아요." },
+  /* ── v2.38.0 (Wave 4a — the owner's testing notes #17, 22 Dec
+     2026): Leave lives on every game screen and always asks
+     twice. The ko lines are Muse's drafts, as elsewhere in
+     this table. ── */
+  "sd.leaveRoomAsk":   { en: "Leave this room?", ko: "이 방을 나갈까요?" },
+  "sd.leaveGame":      { en: "🚪 Leave game", ko: "🚪 게임 나가기" },
+  "sd.leaveGameAsk":   { en: "Leave this game?", ko: "이 게임을 나갈까요?" },
   /* ── v2.28.0: the multi-round match (the owner, 21 Dec 2026 — the
      round system he designed for Stamp the Word, ported here):
      a match is N rounds with the scoreboard beat between them. ── */
@@ -3581,7 +3635,15 @@ const RRG_STRINGS = {
   "sd.roundOfMatch":   { en: "Round {x} of {n}", ko: "{n}라운드 중 {x}라운드" },
   "sd.nextRound":      { en: "▶ Next round", ko: "▶ 다음 라운드" },
   "sd.beatLine":       { en: "Next round in {s}s — or the host or a co-host can start it now.", ko: "다음 라운드까지 {s}초 — 방장이나 공동 방장이 지금 시작할 수도 있어요." },
+  "sd.lobbyIn":        { en: "Back to the lobby in {s}s…", ko: "{s}초 후 로비로 돌아갑니다…" },
   "sd.matchWinner":    { en: "🏆 Match winner: {name} — {n} session pts", ko: "🏆 경기 우승: {name} — 세션 {n}점" },
+  /* ── v2.40.0 (Wave 4c — the owner's testing note #20): the
+     recaps. The Korean lines are Muse's drafts, as
+     everywhere in this table. ── */
+  "sd.recapH":         { en: "🏆 Round recap", ko: "🏆 라운드 요약" },
+  "sd.gameRecapH":     { en: "🏆 Game recap", ko: "🏆 게임 요약" },
+  "sd.recapYou":       { en: "You earned {pts} this round", ko: "이번 라운드에서 {pts}을 얻었어요" },
+  "sd.recapRunners":   { en: "Runners-up", ko: "다음 순위" },
   "sd.soloNextRound":  { en: "▶ Next round", ko: "▶ 다음 라운드" },
   /* ── Stamp the Word (v2.28.0 — the owner, 21 Dec 2026). Stamp's
      page reuses the shared sd.* lobby strings for everything
@@ -3601,6 +3663,15 @@ const RRG_STRINGS = {
   "st.roundsLabel":    { en: "🔁 Rounds", ko: "🔁 라운드 수" },
   "st.roundsNote":     { en: "How many rounds the match runs. Points add up across rounds.", ko: "경기가 몇 라운드로 진행될지 정해요. 점수는 라운드마다 쌓여요." },
   "st.lobbySettings":  { en: "🙈 {pct}% hidden · ⏱ {sec}s a round · 🔁 {rounds} rounds", ko: "🙈 {pct}% 숨김 · ⏱ 라운드당 {sec}초 · 🔁 {rounds}라운드" },
+  /* v2.41.0 (Wave 4d — the owner's testing note #23): the word
+     bank, a room setting ON by default. Korean is Muse's
+     draft, as everywhere. */
+  "st.bankLabel":      { en: "🧩 Word bank", ko: "🧩 단어 은행" },
+  "st.bankNote":       { en: "The verse's missing words appear as tappable chips under the verse — tap the right word to stamp it in. Typing works too.", ko: "빠진 단어들이 구절 아래 칩으로 나타나요 — 맞는 단어를 누르면 찍혀요. 직접 입력해도 돼요." },
+  "st.bankOnShort":    { en: "🧩 Word bank on", ko: "🧩 단어 은행 켜짐" },
+  "st.bankOffShort":   { en: "🧩 Word bank off", ko: "🧩 단어 은행 꺼짐" },
+  "st.bankChangedOn":  { en: "🧩 {name} turned the word bank on.", ko: "🧩 {name} 님이 단어 은행을 켰어요." },
+  "st.bankChangedOff": { en: "🧩 {name} turned the word bank off.", ko: "🧩 {name} 님이 단어 은행을 껐어요." },
   "st.roundOf":        { en: "Round {x} of {n}", ko: "{n}라운드 중 {x}라운드" },
   "st.matchBoard":     { en: "🏆 Match points", ko: "🏆 경기 점수" },
   "st.noPointsYet":    { en: "No points yet — the board fills as the rounds land.", ko: "아직 점수가 없어요 — 라운드가 끝나면 게시판이 채워져요." },
@@ -3611,6 +3682,10 @@ const RRG_STRINGS = {
   "st.firstStamp":     { en: "⚡ {name} stamped that verse first!", ko: "⚡ {name}님이 그 구절을 가장 먼저 완성했어요!" },
   "st.sequenceDone":   { en: "🏁 You finished the verse sequence!", ko: "🏁 구절 순서를 모두 마쳤어요!" },
   "st.spectating":     { en: "👀 You're watching this round — you'll be seated from the next round.", ko: "👀 이번 라운드는 관전 중이에요 — 다음 라운드부터 자리에 앉아요." },
+  /* v2.39.0 (Wave 4b — note #19): the finished-sequence
+     waiting line in Stamp's round panel. Korean is Muse's
+     draft, as everywhere. */
+  "st.waitLine":       { en: "🏁 You stamped the whole course! Waiting for the round to end — ⏳ {t} left.", ko: "🏁 전 과정을 다 찍었어요! 라운드가 끝나기를 기다리는 중 — ⏳ {t} 남았어요." },
   "st.watchingPill":   { en: "👀 Watching", ko: "👀 관전 중" },
   "st.standingsH":     { en: "🏆 Scoreboard", ko: "🏆 점수판" },
   "st.thRound":        { en: "Round", ko: "라운드" },
@@ -3618,7 +3693,15 @@ const RRG_STRINGS = {
   "st.nextRound":      { en: "▶ Next round", ko: "▶ 다음 라운드" },
   "st.beatLine":       { en: "Next round in {s}s — or the host or a co-host can start it now.", ko: "다음 라운드까지 {s}초 — 방장이나 공동 방장이 지금 시작할 수도 있어요." },
   "st.finalLine":      { en: "🏁 That was the final round.", ko: "🏁 마지막 라운드였어요." },
+  "st.lobbyIn":        { en: "Back to the lobby in {s}s…", ko: "{s}초 후 로비로 돌아갑니다…" },
   "st.matchWinner":    { en: "🏆 {name} wins the match with {n} pts!", ko: "🏆 {name}님이 {n}점으로 경기에서 이겼어요!" },
+  /* ── v2.40.0 (Wave 4c — the owner's testing note #20): the
+     recaps, Stamp's own keys (its F&V twin reuses the
+     sd.* set). Korean is a draft, as everywhere. ── */
+  "st.recapH":         { en: "🏆 Round recap", ko: "🏆 라운드 요약" },
+  "st.gameRecapH":     { en: "🏆 Game recap", ko: "🏆 게임 요약" },
+  "st.recapYou":       { en: "You earned {pts} this round", ko: "이번 라운드에서 {pts}을 얻었어요" },
+  "st.recapRunners":   { en: "Runners-up", ko: "다음 순위" },
   "st.matchTie":       { en: "🤝 It's a tie at the top — {n} pts each!", ko: "🤝 꼭대기가 동점이에요 — 각 {n}점!" },
   "st.yourScore":      { en: "Your score", ko: "내 점수" },
   "st.soloFinal":      { en: "🏁 Final score: {n} pts", ko: "🏁 최종 점수: {n}점" },
@@ -5592,7 +5675,19 @@ function renderShell(){
           // and dormant; no DM data is touched. Lobby chat in
           // the games is a different thing and stays. (SHELL-
           // SPEC's sidebar list changed in the same commit.)
+          // v2.37.0 (the owner's testing notes, 22 Dec 2026): the
+          // activities are GROUPED under the Home shelves'
+          // headings — Origin under 📖 Study, the two games
+          // under 🎮 Games — instead of one flat list of
+          // activity names. Home / Friends / Settings keep
+          // their places outside the groups; the six
+          // destinations are unchanged. The labels reuse the
+          // shelves' own strings (home.studyH / home.gamesH).
+          // (SHELL-SPEC's sidebar list changed in the same
+          // commit; Origin's drawer mirrors it.)
+          '<div class="sb-group-label">' + rrgT("home.studyH") + "</div>" +
           item(READ_URL, "📖", rrgT("nav.origin"), "read") +
+          '<div class="sb-group-label">' + rrgT("home.gamesH") + "</div>" +
           item("fast-victorious.html", "🎮", rrgT("nav.showdown"), "game") +
           // v2.30.2 (the owner, 22 Dec 2026): the Stamp item joins
           // the menu — "the Stamp the Word page is not in the
@@ -5816,16 +5911,22 @@ function rrgRenderSessionPill(){
 // ── Profile panel (v2.2.0, items 11+12) ──
 // The owner: clicking the profile at top right should open "a smooth but
 // quick expanding pill containing a tighter version of the settings
-// page" — omit the music section unless in Showdown, omit the privacy
-// section. So the panel carries: the profile summary + Edit profile
-// (which opens the existing editor), the two per-tracker switches
-// (presented as personal-trackers controls, not a "privacy" block),
-// and the account actions. On the Showdown page only, a compact music
-// block joins it (the game page supplies it through the
-// __rrgPanelMusic hooks). The full settings.html page is untouched.
-// The panel is an overlay anchored under the chip — it never touches
-// the page layout (no-snapping rule) — and closes on outside click,
-// Esc, or a second click on the chip.
+// page". v2.37.0 (the owner's testing notes, 22 Dec 2026) reshapes the
+// contents: the profile head IS the button — avatar + username +
+// description as ONE link to the My Profile page (profile.html),
+// replacing the separate Edit profile and Profile & stats rows;
+// a ⚙️ Settings row sits under it (for guests too — they had no
+// Settings route in the panel before); the per-tracker switches
+// have moved to the My Profile page; and a 🎵 Game music section
+// stands on EVERY page (the master music switch, labelled so
+// nobody expects music on the homepage) — on the two game pages
+// the page's own hook adds the current track and the way to
+// Settings beneath the switch. Then Theme, Language (their own
+// sections, unchanged) and the account actions. The panel is an
+// overlay anchored under the chip — it never touches the page
+// layout (no-snapping rule) — and closes on outside click, Esc,
+// or a second click on the chip. As its content grows the panel
+// caps and scrolls internally (app.css, v2.37.0).
 let profilePanelOpen = false;
 let profilePanelWired = false;
 function rrgEnsureProfilePanel(){
@@ -5850,28 +5951,19 @@ function rrgEnsureProfilePanel(){
         RRG.switchAccount(parseInt(switchRow.getAttribute("data-switch-slot"), 10));
         return;
       }
-      if (t.closest("#ppEditBtn")){
-        rrgCloseProfilePanel();
-        // v2.32.0: the editor lives on profile.html now (it was
-        // Home's until this release) — on the Profile page itself
-        // the tap proxy-clicks the page's own Edit button (the
-        // v2.29.3 open-and-land wrapper); everywhere else it
-        // navigates to profile.html#edit, whose routing kit
-        // lands the same way.
-        if (rrgPageName() === "profile"){
-          const btn = $("editProfileBtn");
-          if (btn){ btn.click(); return; }
-        }
-        rrgGo("profile.html#edit");
-        return;
-      }
-
       if (t.closest("#ppSignOutBtn")){
         rrgCloseProfilePanel();
         RRG.signOut().then(function(){ rrgGo("index.html"); });
         return;
       }
-      if (t.closest("#ppGuestLeaveBtn")){
+      if (t.closest("#ppGuestLeaveBtn") || t.closest("#ppGuestSigninBtn")){
+        // v2.37.0 (the owner's testing notes, 22 Dec 2026): the
+        // guest's Sign in / create account button has the SAME
+        // effect as Leave guest mode — the guest state exits
+        // and the sign-in screen is what answers. (As a plain
+        // link it used to land on index.html with the guest
+        // profile still stored, and the induction page simply
+        // forwarded the guest straight back in.)
         rrgCloseProfilePanel();
         guestClear();
         rrgGo("index.html");
@@ -5881,14 +5973,14 @@ function rrgEnsureProfilePanel(){
     panel.addEventListener("change", function(ev){
       const t = ev.target;
       if (!t) return;
-      if (t.id === "ppShowVerses" || t.id === "ppShowWords"){
-        const patch = {};
-        patch[t.id === "ppShowVerses" ? "showVerses" : "showWords"] = t.checked;
-        RRG.saveProfile(patch);
-        return;
-      }
-      if (t.id === "ppMusicMute" && typeof window.__rrgPanelMusicMute === "function"){
-        window.__rrgPanelMusicMute(t.checked);
+      // v2.37.0: the tracker switches live on the My Profile
+      // page now (their change wiring moved with them); the
+      // panel's one switch is the Game music master. It writes
+      // the real pref, and on a game page the page's hook
+      // applies it to the live engine at once.
+      if (t.id === "ppMusicEnabled"){
+        musicPrefSet({ enabled: t.checked });
+        if (typeof window.__rrgPanelMusicApply === "function") window.__rrgPanelMusicApply();
       }
     });
     document.addEventListener("pointerdown", function(ev){
@@ -5909,41 +6001,47 @@ function renderProfilePanel(){
   const panel = rrgEnsureProfilePanel();
   const idn = RRG.identity() || rrgCachedIdentity();
   if (!idn){ panel.innerHTML = ""; return; }
-  const page = rrgPageName();
   let html =
-    '<div class="pp-head">' + avatarHTML(idn) +
+    // v2.37.0 (the owner's testing notes, 22 Dec 2026): the head IS
+    // the button — avatar + username + description as ONE link
+    // to the My Profile page, replacing the separate Edit
+    // profile and Profile & stats rows. The head's own classes
+    // ride along, so the avatar and name paint exactly where
+    // they always have; .pp-identity adds the link's manners.
+    '<a class="pp-head pp-identity" href="profile.html">' + avatarHTML(idn) +
       '<div class="pp-head-main"><b>' + escapeHTML(idn.name || (idn.guest ? rrgT("shell.guest") : rrgT("shell.player"))) + "</b>" +
-      '<span class="desc-line">' + escapeHTML(idn.description || rrgT("common.noDesc")) + "</span></div></div>" +
-    '<button type="button" class="pp-action" id="ppEditBtn">' + rrgT("panel.edit") + '</button>' +
-    // v2.32.0: the way through to the full Profile page — an
-    // anchor row in the panel's own grammar (the Add/switch and
-    // All settings rows below are the same shape). The panel's
-    // other contents are deliberately unchanged in this release
-    // (the declutter research's P3 slimming is a separate,
-    // unapproved move).
-    '<a class="pp-action" href="profile.html">' + rrgT("panel.profileStats") + '</a>' +
-    '<div class="pp-section"><div class="pp-section-title">' + rrgT("panel.trackers") + '</div>' +
-      '<label class="switch-row pp-switch"><input type="checkbox" id="ppShowVerses"' + (trackerVisibleFor(idn, "verses") ? " checked" : "") + '> ' + rrgT("panel.verses") + '</label>' +
-      '<label class="switch-row pp-switch"><input type="checkbox" id="ppShowWords"' + (trackerVisibleFor(idn, "words") ? " checked" : "") + '> ' + rrgT("panel.words") + '</label>' +
-    "</div>";
+      '<span class="desc-line">' + escapeHTML(idn.description || rrgT("common.noDesc")) + "</span></div>" +
+      '<span class="pp-identity-arrow" aria-hidden="true">›</span></a>' +
+    // v2.37.0: a Settings row of its own, for guests too (the
+    // Account section's All settings row is retired — same
+    // destination, and this is the button the owner asked for).
+    '<a class="pp-action" href="settings.html">' + rrgT("panel.settings") + '</a>';
   html += '<div class="pp-section"><div class="pp-section-title">' + rrgT("theme.section") + '</div>' +
     '<div class="pp-theme">' + themeSegHTML() + "</div></div>";
   html += '<div class="pp-section"><div class="pp-section-title">' + rrgT("lang.section") + '</div>' +
     '<div class="pp-lang">' + langSegHTML() + "</div></div>";
-  // Music belongs to Showdown only (the owner, item 11): the game page
-  // fills this block through its hook; everywhere else it stays out.
-  if (page === "game" && typeof window.__rrgPanelMusicHTML === "function"){
-    html += '<div class="pp-section"><div class="pp-section-title">' + rrgT("panel.music") + '</div>' + window.__rrgPanelMusicHTML() + "</div>";
-  }
+  // v2.37.0 (the owner's testing notes): the Game music switch is
+  // in the panel AT ALL TIMES, on every page — it is the
+  // master music pref wearing its game-only label, so nobody
+  // expects music on the hub pages themselves. On the two
+  // game pages the page's hook adds the current track and the
+  // way to Settings beneath the switch. (Until this release
+  // the block stood on the Fast & Victorious page only — its
+  // gate read page === "game", so Stamp's copy of the hook
+  // never rendered at all; the hook's presence is the gate
+  // now, and both game pages qualify.)
+  html += '<div class="pp-section"><div class="pp-section-title">' + rrgT("panel.gameMusic") + '</div>' +
+    '<label class="switch-row pp-switch"><input type="checkbox" id="ppMusicEnabled"' + (musicPrefEnabled() ? " checked" : "") + '> ' + rrgT("set.musicOnOff") + '</label>' +
+    (typeof window.__rrgPanelMusicHTML === "function" ? window.__rrgPanelMusicHTML() : "") +
+  "</div>";
   html += '<div class="pp-section"><div class="pp-section-title">' + rrgT("panel.account") + '</div>';
   if (idn.guest){
     html += '<p class="note" style="margin:0 0 8px;">' + rrgT("panel.guestNote") + '</p>' +
-      '<a class="pp-action" href="index.html">' + rrgT("panel.signin") + '</a>' +
+      '<button type="button" class="pp-action" id="ppGuestSigninBtn">' + rrgT("panel.signin") + '</button>' +
       '<button type="button" class="pp-action" id="ppGuestLeaveBtn">' + rrgT("panel.leaveGuest") + '</button>';
   } else {
     html += '<button type="button" class="pp-action" id="ppSignOutBtn">' + rrgT("panel.signout") + '</button>' +
       '<a class="pp-action" href="settings.html#account">' + rrgT("panel.addSwitch") + '</a>' +
-      '<a class="pp-action" href="settings.html">' + rrgT("panel.allSettings") + '</a>' +
       '<a class="pp-action pp-danger" href="settings.html">' + rrgT("panel.delete") + '</a>';
     // v2.13.0: the other accounts on this device, one tap to
     // switch — shown only when there ARE others (minimalism rule).
@@ -6641,7 +6739,21 @@ function rrgGameCardEl(){
   el.querySelector("#tcClose").addEventListener("click", function(){ RRG.closeGameCard(); });
   el.querySelector("#tcPlay").addEventListener("click", function(){
     const def = GAME_CARDS[el._gameKey];
-    if (def && def.url) window.location.href = def.url;
+    if (!def || !def.url) return;
+    // v2.37.0 (the owner's testing notes, 22 Dec 2026): the music
+    // starts from pressing ▶ Play now. This tap is the gesture
+    // that unlocks audio, and for the two GAME pages it is
+    // recorded in sessionStorage, so the game page's music
+    // engine wakes already unlocked and the music plays from
+    // the moment the page lands — no second tap, and the hub
+    // and Origin pages themselves stay silent (the engine
+    // lives only in the game pages). Origin's card carries no
+    // mark: reading has no music.
+    try {
+      if (el._gameKey === "showdown" || el._gameKey === "stamp")
+        window.sessionStorage.setItem("rrgMusicPlayNow", "1");
+    } catch(e){}
+    window.location.href = def.url;
   });
   return el;
 }

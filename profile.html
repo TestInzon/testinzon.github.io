@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>13 Pages Project — Profile</title>
+<title>13 Pages Project — My profile</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -110,9 +110,14 @@
      same markup, same ids, same shared code paths; the editor
      and its #edit routing kit ride along below. Viewing OTHER
      people's profiles (the shared friend-profile modal) is a
-     different surface and is untouched. -->
+     different surface and is untouched.
+     v2.37.0 (the owner's testing notes, 22 Dec 2026): the page is
+     titled "My profile" — the summary is the page's resting
+     state, the editor appears behind an Edit Mode toggle, and
+     the personal-tracker switches live here now (they left
+     the profile panel in this release). -->
 <header>
-  <h1 data-i18n="profile.title">👤 Profile &amp; stats</h1>
+  <h1 data-i18n="profile.title">👤 My profile</h1>
   <p class="tagline" data-i18n="profile.tagline">Your profile, your editor and your numbers — all in one place.</p>
 </header>
 
@@ -121,6 +126,14 @@
 <div id="profileWrap" class="hidden">
   <div class="panel" id="profilePanel">
     <h2 data-i18n="home.profileH">👤 Your profile</h2>
+    <!-- v2.37.0: the Edit Mode toggle stands OUTSIDE the
+         summary view, so it is on screen in both modes: off =
+         the clean summary, on = the editor below replaces the
+         summary (openEditor/closeEditor keep the switch in
+         step, whichever way the editor was opened). -->
+    <div class="edit-mode-row">
+      <label class="switch-row"><input type="checkbox" id="editModeToggle"> <span data-i18n="profile.editMode">✏️ Edit mode</span></label>
+    </div>
     <div id="profileView">
       <div class="profile-card">
         <span id="profileAvatar"></span>
@@ -134,15 +147,40 @@
         </div>
       </div>
       <div class="btn-row">
-        <button id="editProfileBtn" data-i18n="home.editProfile">✏️ Edit profile</button>
         <button id="signOutBtn" class="hidden" data-i18n="home.signOut">🚪 Sign out</button>
         <button id="guestLeaveBtn" class="hidden" data-i18n="home.leaveGuest">Leave guest mode</button>
         <a href="settings.html"><button type="button" data-i18n="home.settings">⚙️ Settings</button></a>
+      </div>
+      <!-- v2.41.0 (Wave 4d — the owner's testing note #22
+           sidenote): a guest cements this identity into a
+           proper account. The button stashes the identity
+           and walks to the sign-in page WITHOUT clearing
+           the guest (the sign-in page's profile flow
+           pre-fills from it, and an abandoned journey
+           leaves the guest exactly as it was); the guest
+           is retired only when an account profile actually
+           lands — see index.html's finishCement. Only the
+           identity carries: the new account's stats,
+           trackers and achievements start fresh. -->
+      <div id="cementBox" class="hidden">
+        <div class="pp-section-title" data-i18n="profile.cementH">⭐ Make this a proper account</div>
+        <p class="note" data-i18n="profile.cementNote">Keep this name, character and description as a real account, so your future stats, personal trackers and friends are saved. Your guest session's numbers stay behind — a proper account starts fresh.</p>
+        <div class="btn-row"><button id="cementBtn" class="primary" data-i18n="profile.cementBtn">Continue to sign in →</button></div>
       </div>
     </div>
     <!-- v2.9.0: my achievements — the owner always sees their own
          section; guests never bank, so for them it stays empty. -->
     <div id="profileAchievements"></div>
+    <!-- v2.37.0 (the owner's testing notes, 22 Dec 2026): the
+         personal-tracker switches' new home — they stood in
+         the top-right profile panel until this release. Same
+         prefs, same storage (RRG.saveProfile), only the home
+         moved; the strings are the panel's own keys, reused. -->
+    <div id="trackerPrefs">
+      <div class="pp-section-title" data-i18n="panel.trackers">📊 Personal trackers — who can see them</div>
+      <label class="switch-row"><input type="checkbox" id="profShowVerses"> <span data-i18n="panel.verses">📖 Verses memorised</span></label>
+      <label class="switch-row"><input type="checkbox" id="profShowWords"> <span data-i18n="panel.words">🔎 Words revealed</span></label>
+    </div>
     <div id="profileEditor" class="setup-box hidden">
       <h2 data-i18n="home.editProfile">✏️ Edit profile</h2>
       <div class="row" style="margin-top:10px;">
@@ -196,9 +234,11 @@
 // same shared code in app-common.js; this script is the two
 // panels' own rendering, carried over from Home's with its
 // state renamed (home.* → prof.*). The page is reached through
-// the top-bar profile chip's panel (its Profile & stats row,
-// and Edit profile, which lands here at #edit) — the sidebar
-// keeps its six items by design.
+// the top-bar profile chip's panel — since v2.37.0 by the
+// panel's identity button (avatar + username + description);
+// before that by its Profile & stats row, with Edit profile
+// landing here at #edit — the sidebar keeps its six items
+// by design.
 const prof = { routed: false, editing: false, carousel: null, bootMode: false, editRoutePending: false, hashHandled: false };
 function setProfileStatus(msg){ $("profileStatus").textContent = msg || ""; }
 function guardRoute(){
@@ -218,6 +258,7 @@ function markBounce(){
 function renderProfile(){
   const idn = RRG.identity();
   if (!idn) return;
+  syncTrackerPrefs(idn);
   $("profileAvatar").innerHTML = avatarPresenceHTML(idn, true);
   $("profileAvatar").querySelector(".avatar-img").style.width = "74px";
   $("profileAvatar").querySelector(".avatar-img").style.height = "74px";
@@ -233,6 +274,7 @@ function renderProfile(){
     $("profileGuestNote").classList.add("hidden");
     $("signOutBtn").classList.remove("hidden");
     $("guestLeaveBtn").classList.add("hidden");
+    $("cementBox").classList.add("hidden");
     // v2.9.0: the owner always sees their own achievements,
     // whatever the public-visibility switch says.
     $("profileAchievements").innerHTML = RRG.achievementsHTML(RRG.achievements);
@@ -245,6 +287,8 @@ function renderProfile(){
     $("profileGuestNote").classList.remove("hidden");
     $("signOutBtn").classList.add("hidden");
     $("guestLeaveBtn").classList.remove("hidden");
+    // v2.41.0: the cement path stands for guests only.
+    $("cementBox").classList.remove("hidden");
     $("profileAchievements").innerHTML = "";
   }
 }
@@ -291,8 +335,11 @@ function revealProfile(){
   void main.offsetWidth;
   main.classList.add("shown");
 }
-// Deep link into this page: the profile panel's Edit profile
-// lands on #edit. It is honoured once, when the page first
+// Deep link into this page: #edit lands on the open editor
+// (the profile panel's Edit profile row was its source until
+// v2.37.0 retired the row in the My Profile merge; the route
+// itself stays honoured for links and bookmarks). It is
+// honoured once, when the page first
 // renders with an identity — and the hash is consumed only once
 // the landing has actually happened (v2.29.3): an arrival that
 // beats the identity leaves the hash and the pending flag in
@@ -317,14 +364,17 @@ function handleProfileHash(){
 // mobile") ──
 // The kit below is Home's v2.29.3 kit, carried over unchanged
 // in v2.32.0 with the editor: the panel's Edit profile always
-// OPENED the editor — on this page by proxy-clicking
+// OPENED the editor — on this page by proxy-clicking the old
 // #editProfileBtn, from every other page by navigating to
 // profile.html#edit (home.html#edit until v2.32.0) — but
 // nothing ever SCROLLED to it: there is no element with id
 // "edit" for the browser's own fragment jump, openEditor()
 // only unhides, and the hash handler stripped the hash without
 // landing. The editor sits well down the page, so the tap
-// looked like it did nothing. The kit: open FIRST (a hidden
+// looked like it did nothing. (v2.37.0: the panel row and the
+// page button are both gone — the Edit Mode switch opens the
+// editor in place, and this kit remains for #edit arrivals.)
+// The kit: open FIRST (a hidden
 // editor has no box to scroll to), then land on #profileEditor
 // itself — its scroll-margin-top in app.css clears the
 // floating top bar, and the panel above it is NOT the target
@@ -407,6 +457,9 @@ function paintCachedProfile(acct){
   if (img){ img.style.width = "74px"; img.style.height = "74px"; }
   $("profileName").textContent = idn.name || RRG.t("shell.player");
   $("profileDesc").textContent = idn.description || RRG.t("home.noDescEdit");
+  // The cached profile carries the tracker prefs too — the
+  // switches paint in their true state from the first frame.
+  syncTrackerPrefs({ showVerses: p.showVerses, showWords: p.showWords });
   $("profileCounters").innerHTML = countersText(acct.stats);
   $("profileCounters").classList.remove("hidden");
   $("profileCode").textContent = idn.friendCode || "------";
@@ -449,6 +502,9 @@ function openEditor(){
   const idn = RRG.identity();
   if (!idn) return;
   prof.editing = true;
+  // v2.37.0: the Edit Mode switch follows the editor, however
+  // it was opened (the switch itself, the #edit route).
+  $("editModeToggle").checked = true;
   $("edNameInput").value = idn.name || "";
   $("edDescInput").value = idn.description || "";
   $("edNameError").textContent = "";
@@ -470,15 +526,39 @@ function openEditor(){
 }
 function closeEditor(){
   prof.editing = false;
+  // v2.37.0: closing the editor (Cancel, a save, the switch)
+  // always lands back on the summary with Edit Mode off.
+  $("editModeToggle").checked = false;
   $("profileEditor").classList.add("hidden");
   $("profileView").classList.remove("hidden");
 }
-// A tap on Edit profile OPENS the editor and LANDS on it
-// (v2.29.3): the shared profile panel's on-this-page branch
-// proxy-clicks this very button (app-common.js), so the
-// top-right pill tap is fixed by the same wrapper — no fork
-// in the shell handler.
-$("editProfileBtn").addEventListener("click", function(){ scrollToEditProfile("smooth"); });
+// v2.37.0: the Edit Mode switch is the editor's door on this
+// page — on opens the editor in place, off closes it back to
+// the summary. (Until this release an Edit profile button
+// stood in the summary's button row and the shared profile
+// panel proxy-clicked it; the panel's own Edit row is gone
+// with the My Profile merge, and the #edit routing kit below
+// still lands arrivals on the open editor.)
+$("editModeToggle").addEventListener("change", function(){
+  if (this.checked){
+    openEditor();
+    // openEditor no-ops without an identity — never let the
+    // switch claim a mode the page is not in.
+    this.checked = prof.editing;
+  } else {
+    closeEditor();
+  }
+});
+// The tracker switches (v2.37.0 — their home moved here from
+// the profile panel): the panel's own wiring, transplanted —
+// a flip is a profile save of the one pref.
+$("profShowVerses").addEventListener("change", function(){ RRG.saveProfile({ showVerses: this.checked }); });
+$("profShowWords").addEventListener("change", function(){ RRG.saveProfile({ showWords: this.checked }); });
+function syncTrackerPrefs(idn){
+  if (!idn) return;
+  $("profShowVerses").checked = trackerVisibleFor(idn, "verses");
+  $("profShowWords").checked = trackerVisibleFor(idn, "words");
+}
 $("edCancelBtn").addEventListener("click", closeEditor);
 // Live username-availability check (v2.0.4): advisory while typing — the
 // save-time claim in RRG.saveProfile is the enforcement.
@@ -537,6 +617,27 @@ $("signOutBtn").addEventListener("click", async function(){
 });
 $("guestLeaveBtn").addEventListener("click", function(){
   guestClear();
+  rrgGo("index.html");
+});
+// v2.41.0 (note #22 sidenote): cementing starts here. The
+// identity is stashed (sessionStorage — it must survive
+// the trip to the sign-in page, and the page's own profile
+// flow reads the guest itself while it stands; the stash
+// is the backstop if anything clears the guest on the
+// way), rrgNoAutoHome stops the sign-in page's pre-paint
+// bounce sending this guest straight back home, and the
+// guest profile is deliberately NOT cleared: it retires
+// only when an account profile lands (index.html's
+// finishCement), so abandoning the journey loses nothing.
+$("cementBtn").addEventListener("click", function(){
+  const g = guestGet();
+  if (!g) return;
+  try {
+    window.sessionStorage.setItem("rrgCementGuest", JSON.stringify({
+      name: g.name || "", avatarId: g.avatarId || "", description: g.description || ""
+    }));
+    window.sessionStorage.setItem("rrgNoAutoHome", "1");
+  } catch(e){}
   rrgGo("index.html");
 });
 renderShell();

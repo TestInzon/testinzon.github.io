@@ -106,6 +106,16 @@ Behaviours, "Outside press closes the menu card").
 > name lighting it. Internal identifiers (the `showdown` game
 > value, `sd-*`, `showdown_*`) are unchanged.
 
+> **v2.37.0 change (the owner's testing notes, 22 Dec 2026):** the
+> six items gain two group labels — a `div.sb-group-label`
+> carrying the 📖 Study heading (`home.studyH`) stands
+> immediately before the Origin item, and one carrying 🎮 Games
+> (`home.gamesH`) immediately before Fast & Victorious. Home,
+> Friends and Settings stand outside the groups; the items,
+> their order and their hrefs are unchanged. The card also
+> scrolls internally now (`.sidebar { overflow-y: auto }`).
+> Origin's drawer mirrors both in the same commit.
+
 **Messages unread badge (v2.4.0; retired v2.27.0, above):** the Messages item additionally
 carried `span.sb-badge#sbMsgBadge` — the total unread direct-message
 count across all conversations (from the `dms/<convKey>/meta` unread
@@ -286,6 +296,8 @@ Resolved values (variables resolved; light / dark). Dark is
 | `.sidebar` | border | 1px solid #DCE5EE | 1px solid #263646 |
 | `.sidebar` | backdrop-filter / box-shadow | blur(6px) / the shared pill shadow | same |
 | `.sidebar` | padding | 16px | same |
+| `.sidebar` | overflow-y (v2.37.0) | auto | same |
+| `.sb-group-label` | padding / font (v2.37.0) | 12px 12px 2px / .76rem, 700, letter-spacing .07em, ink-light (no uppercase — the shelves' casing shows) | same |
 | `.sidebar` | z-index | 60 | 60 |
 | `.sidebar` | appearance (v2.5.6) — closed state | opacity 0; transform translateY(-6px) scale(.985); transform-origin top left; visibility hidden | same |
 | `.sidebar` | appearance — transition (closing / opening) | opacity .22s ease, transform .22s ease, visibility 0s linear .22s / opacity .22s ease, transform .22s ease, visibility 0s | same |
@@ -307,6 +319,8 @@ Resolved values (variables resolved; light / dark). Dark is
 | `.pp-panel` | background / border / radius / padding | #FFFFFF / 1px solid #DCE5EE / 18px / 16px | #131D27 / 1px solid #263646 / same |
 | `.pp-panel` | box-shadow | 0 24px 60px rgba(16,42,80,.14) (var(--shadow-3), v2.25.2) | 0 24px 60px rgba(0,0,0,.50) (var(--shadow-3)) |
 | `.pp-panel` | closed state / transition | opacity 0; translateY(-6px) scale(.985); origin top right; visibility hidden / opacity .22s ease, transform .22s ease, visibility 0s linear .22s | same |
+| `.pp-panel` | max-height / overflow-y (v2.37.0) | calc(100dvh − 74px) (100vh line first) / auto | same |
+| `.pp-identity` | padding / margin / radius (v2.37.0) | 8px 8px 4px / −8px −8px 4px / 14px; hover = the side's own item-hover surface | same |
 | `.pp-section` | border-top | 1px solid #E7EEF5 | 1px solid #22303F |
 | `.pp-action` | background / border / radius / padding | #EFF5FB / 1px solid #DCE5EE / 12px / 8px 12px | #182635 / 1px solid #263646 / same |
 | `.pp-action:hover` | background / border-color | #EAF1F8 / #0064D1 | #1B2A3A / #4C9AFF |
@@ -418,9 +432,15 @@ a backdrop sat at 55; the element and its layer went together.)
   suppressed (`html.sb-resync`), so the correction never replays
   the opening fade. A preloaded copy can no longer show a stale
   menu state.
-- **Profile chip (hub):** opens the profile panel (mini settings) — profile
-  summary + Edit profile, per-tracker switches, **Theme control (v2.3.0)**,
-  music block on the Showdown page only, account actions. Closes on outside
+- **Profile chip (hub):** opens the profile panel (mini settings) —
+  since **v2.37.0**: the identity button (avatar + username +
+  description, one link to the My Profile page), a Settings row,
+  **Theme control (v2.3.0)**, Language, the Game music switch (every
+  page; the game pages add their track row), account actions. (The
+  pre-v2.37.0 contents — profile summary + Edit profile, per-tracker
+  switches, music block on the Showdown page only — are the history
+  this bullet used to state; the tracker switches live on the My
+  Profile page now.) Closes on outside
   click, Esc, or a second chip click. The panel is an overlay: page layout
   never moves.
 - **Edit profile landing (v2.29.3):** the panel's Edit profile opens the
@@ -439,6 +459,12 @@ a backdrop sat at 55; the element and its layer went together.)
   `home.html#edit` and the editor Home's until that release; Home keeps
   a redirect shim for the old route. The landing behaviour itself is
   unchanged.)
+  (**v2.37.0:** the panel's Edit profile entry and the page's Edit
+  button are both gone — the My Profile page's Edit Mode switch
+  opens the editor in place and keeps itself in step. The `#edit`
+  route and this landing kit remain honoured for links and
+  bookmarks, and an arrival on it opens the editor with the switch
+  on.)
 - **Return to Session pill:** shows in its reserved slot on every page except
   the session's own game page, only while a session flag exists. The stored
   session record names its game (v2.23.0; records from before the field
@@ -484,6 +510,14 @@ next time?"):
   in v2.32.0 — is deliberately NOT a nav item: it is reached through
   the profile chip's panel, and the list stays at six.)
   Each item is `span.sb-icon` + `span.sb-label`.
+  **v2.37.0 (23 Dec 2026, the owner's testing notes): two group labels
+  join the list** — a `div.sb-group-label` carrying 📖 Study
+  (`home.studyH`) stands immediately before the Origin item, and
+  one carrying 🎮 Games (`home.gamesH`) immediately before Fast &
+  Victorious; Home, Friends and Settings stand outside the groups.
+  The six items, their order and their hrefs are unchanged; the
+  labels are part of the contract on both sides (hub `renderShell`
+  builds them, Origin's static drawer carries them).
   (Six items until v2.27.0, when the owner's ruling of 21 Dec 2026
   removed the 💬 Messages item and renamed the game item —
   see the sidebar section at the top of this spec. Five items
@@ -517,17 +551,38 @@ next time?"):
   shown. Origin's drawer remembers nothing (D7 — the
   recorded consequence of its by-design always-overlay drawer, B-2;
   the difference is now a stated contract, not an accident).
-- **Profile panel contents:** profile head → ✏️ Edit profile →
-  👤 Profile & stats (an anchor row to `profile.html`, added in
-  v2.32.0 — the way through to the full Profile page; the panel's
-  other contents are unchanged by that release) →
-  📊 Personal trackers switches → 🌗 Theme (the shared `.theme-seg`)
-  → 🎵 Music (Showdown page only) → 👤 Account (guest: sign-in link
-  + Leave guest mode; signed-in: Sign out / Add-switch / All
-  settings / Delete account). The owner ruled 16 Dec 2026 (~10:14 PM):
-  **Origin mirrors this full panel** (sibling build). The panel is
+- **Profile panel contents:** *(v2.37.0 shape — 23 Dec 2026,
+  The owner's testing notes; the v2.32.0 shape this replaces was:
+  profile head → ✏️ Edit profile → 👤 Profile & stats →
+  📊 Personal trackers switches → 🌗 Theme → 🎵 Music (Showdown
+  page only) → 👤 Account.)*
+  **Identity button** — the profile head itself is ONE link
+  (`a.pp-head.pp-identity` → `profile.html`): avatar + username +
+  description + a › arrow; there are no separate Edit profile or
+  Profile & stats rows → ⚙️ Settings (an anchor row to
+  `settings.html`, present for guests too) → 🌗 Theme (the shared
+  `.theme-seg`) → 🌐 Language (the shared `.lang-seg`) →
+  🎵 **Game music** — the master music switch (`#ppMusicEnabled`,
+  the `set.musicOnOff` label under the `panel.gameMusic` heading),
+  present on EVERY page; on the two game pages the page's hook
+  adds the current track and the Choose-music row beneath it →
+  👤 Account (guest: guest note + Sign in / create account
+  BUTTON — since v2.37.0 it exits the guest state to the sign-in
+  screen, the same effect as Leave guest mode, which stands
+  beside it; signed-in: Sign out / Add-switch / Delete account —
+  the All settings row retired in v2.37.0, the Settings row
+  above being the one Settings entry). The 📊 Personal trackers
+  switches live on the My Profile page since v2.37.0, not in
+  this panel. The owner ruled 16 Dec 2026 (~10:14 PM): **Origin
+  mirrors this full panel** (sibling build). The panel is
   `role="dialog"` with `aria-label="Profile and mini settings"`
   (D17 — Origin's label, adopted on the hub in v2.5.7).
+  **Popup scrolling (v2.37.0):** the panel caps at
+  `max-height: calc(100dvh - 74px)` (a `100vh` line first) with
+  `overflow-y: auto`, and the drawer card carries
+  `overflow-y: auto` inside its fixed span — both popups scroll
+  internally as their content grows; neither locks the page's
+  own scroll, and neither moves page content when it opens.
 - **Drawer closes:** Esc, outside press and nav-link click all
   close the drawer and re-sync `aria-expanded`, on both sides.
   (Until hub v2.5.14 the hub's third path was a backdrop click;
