@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.58.2">
+<link rel="stylesheet" href="app.css?v=2.59.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -63,13 +63,13 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.58.2">
-<script src="nav-groups.js?v=2.58.2" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.59.0">
+<script src="nav-groups.js?v=2.59.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.58.2">
-<script src="sfx.js?v=2.58.2"></script>
-<script src="conn.js?v=2.58.2"></script>
-<script src="liquid-glass.js?v=2.58.2" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.59.0">
+<script src="sfx.js?v=2.59.0"></script>
+<script src="conn.js?v=2.59.0"></script>
+<script src="liquid-glass.js?v=2.59.0" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -165,16 +165,6 @@
   <p class="note" id="msgBadgeStatus"></p>
 </div>
 
-<div class="panel" id="gameplayPanel">
-  <h2 data-i18n="set.gameplayH">🎮 Gameplay</h2>
-  <p class="note u-flat" data-i18n="set.gameplayNote">How the games feel while you play them. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
-  <div class="setting-row">
-    <div class="setting-text"><b data-i18n="set.liveCounterT">📊 Live score counter</b><span data-i18n="set.liveCounterSub">Show the running ✓ correct and ✗ wrong counts above the passage while you recite in Fast & Victorious.</span></div>
-    <label class="switch-row"><input type="checkbox" id="setLiveCounter"></label>
-  </div>
-  <p class="note" id="liveCounterStatus"></p>
-</div>
-
 <div class="panel" id="notifyPanel">
   <h2 data-i18n="set.notifyH">🔔 Notifications</h2>
   <p class="note u-flat" data-i18n="set.notifyNote">Get a pop-up on this device when a friend sends you a message, a friend request, or an invite to a game. The pop-ups work while the site is open in a tab — if the browser is fully closed, nothing pops, and the badges will be waiting when you next open the site. On an iPhone, adding the site to your Home Screen gives the best result. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device. Turning the switch on asks your browser for permission — if the browser says no, the switch turns back off and tells you how to allow it.</p>
@@ -224,11 +214,11 @@
   </div>
 </div>
 
-<script src="firebase-config.js?v=2.58.2"></script>
+<script src="firebase-config.js?v=2.59.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="app-common.js?v=2.58.2"></script>
+<script src="app-common.js?v=2.59.0"></script>
 <script>
 "use strict";
 // ── Settings ──
@@ -470,21 +460,6 @@ $("setShowMsgBadge").addEventListener("change", function(){
     ? RRG.t("set.badgeOn")
     : RRG.t("set.badgeOff");
 });
-// v2.26.0: the live score counter switch — its own pref
-// (prefs/showLiveCounter + the device mirror), written by
-// RRG.setLiveCounter (the msgBadge pattern; no public mirror —
-// no other client reads it). It governs only whether Showdown's
-// .live-grade chip row renders during a round.
-function renderLiveCounterSetting(){
-  if (document.activeElement !== $("setLiveCounter")) $("setLiveCounter").checked = RRG.liveCounterPref();
-}
-$("setLiveCounter").addEventListener("change", function(){
-  const on = $("setLiveCounter").checked;
-  RRG.setLiveCounter(on);
-  $("liveCounterStatus").textContent = on
-    ? RRG.t("set.liveCounterOn")
-    : RRG.t("set.liveCounterOff");
-});
 // v2.20.0: the device-notifications switch — its own pref
 // (prefs/deviceNotifications, default OFF: opt-in). Turning it
 // on asks the browser for permission inside the tap itself
@@ -632,13 +607,12 @@ document.addEventListener("click", function(ev){
 });
 renderMusicSettings();
 renderMsgBadgeSetting();
-renderLiveCounterSetting();
 renderNotifySetting();
 renderAchievementsSetting();
 renderStatusSetting();
 initAnalytics();
 RRG.init();
-RRG.onChange(function(){ renderShell(); renderAccount(); renderPrivacy(); renderMsgBadgeSetting(); renderLiveCounterSetting(); renderNotifySetting(); renderAchievementsSetting(); renderStatusSetting(); handleSettingsHash(); });
+RRG.onChange(function(){ renderShell(); renderAccount(); renderPrivacy(); renderMsgBadgeSetting(); renderNotifySetting(); renderAchievementsSetting(); renderStatusSetting(); handleSettingsHash(); });
 </script>
 </body>
 </html>

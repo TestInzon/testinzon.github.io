@@ -1111,13 +1111,10 @@ function rrgAttachUserListeners(){
   rrgListen(db.ref("users/" + uid + "/prefs/showMsgBadge"), function(snapshot){
     rrgMsgBadgeAdoptAccount(snapshot.val());
   });
-  // Live score counter preference (v2.26.0): same prefs node,
-  // same pattern — the account's stored value wins on sign-in
-  // and is mirrored into localStorage (see
-  // rrgLiveCounterAdoptAccount).
-  rrgListen(db.ref("users/" + uid + "/prefs/showLiveCounter"), function(snapshot){
-    rrgLiveCounterAdoptAccount(snapshot.val());
-  });
+  // v2.59.0: the Live score counter is a Fast & Victorious game
+  // setting now (room field showLiveCounter, or the solo setup
+  // switch), so prefs/showLiveCounter is no longer read. Stored
+  // values are left where they are.
   // v2.9.0: my achievements (for the profile section + the
   // idempotent unlock check) and the achievements-visibility pref.
   rrgListen(db.ref("users/" + uid + "/achievements"), function(snapshot){
@@ -1172,43 +1169,6 @@ function rrgMsgBadgeAdoptAccount(value){
   if (typeof value !== "boolean") return;
   lsSet(MSG_BADGE_KEY, value ? "on" : "off");
   rrgRenderDmBadge();
-}
-// ── Live score counter preference (v2.26.0 — the owner, 20 Dec
-// 2026: "maybe best we can enable disable the live correct and
-// wrong counter?") ──
-// showLiveCounter, default ON. The msgBadge pattern exactly:
-// one preference, two stores — the device mirror is localStorage
-// tp_live_counter ("on" | "off"; unset = on), and signed-in
-// players sync through Firebase users/<uid>/prefs/showLiveCounter
-// (a boolean) — the account value wins on sign-in and is
-// mirrored locally, and changing the setting writes both. NO
-// public mirror: unlike showStatus/showAchievements, no other
-// client ever reads this — it only decides whether THIS
-// player's own .live-grade chip row renders during a Showdown
-// round (see sdLiveGrade in fast-victorious.html). OFF hides the whole
-// row (the ✓/✗ counts AND the streak flame); the grading
-// itself, and the per-word feedback in the passage, never
-// change. The toggle lives in the big Settings page, in the
-// Gameplay panel.
-const LIVE_COUNTER_KEY = "tp_live_counter";
-function liveCounterPref(){ return lsGet(LIVE_COUNTER_KEY) !== "off"; }
-RRG.liveCounterPref = liveCounterPref;
-RRG.setLiveCounter = function(on){
-  lsSet(LIVE_COUNTER_KEY, on ? "on" : "off");
-  if (RRG.user && RRG._db){
-    try { RRG._db.ref("users/" + RRG.user.uid + "/prefs/showLiveCounter").set(!!on); } catch(e){}
-  }
-  rrgEmit();
-  return true;
-};
-// The account's stored value wins on sign-in (the prefs listener
-// in rrgAttachUserListeners feeds values through here). A
-// non-boolean (nothing stored yet) leaves the device preference
-// untouched.
-function rrgLiveCounterAdoptAccount(value){
-  if (typeof value !== "boolean") return;
-  lsSet(LIVE_COUNTER_KEY, value ? "on" : "off");
-  rrgEmit();
 }
 // ── Achievements (v2.9.0 — the owner, 18 Dec 2026, ~2:55 AM AEDT:
 // "add Achievements in the public profile list (with a way to see
@@ -3343,12 +3303,6 @@ const RRG_STRINGS = {
   "set.msgBadgeSub":   { en: "Show the unread count on the Messages item.", ko: "메시지 항목에 안 읽은 수를 표시해요." },
   "set.badgeOn":       { en: "✅ Saved — the unread count will show on the Messages item.", ko: "✅ 저장했어요 — 안 읽은 수가 메시지 항목에 표시돼요." },
   "set.badgeOff":      { en: "✅ Saved — the badge is hidden. Your unread messages are still being counted.", ko: "✅ 저장했어요 — 배지는 숨겨져요. 안 읽은 메시지는 계속 세고 있어요." },
-  "set.gameplayH":     { en: "🎮 Gameplay", ko: "🎮 게임플레이" },
-  "set.gameplayNote":  { en: "How the games feel while you play them. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.", ko: "플레이하는 동안 게임이 어떻게 보일지예요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
-  "set.liveCounterT":  { en: "📊 Live score counter", ko: "📊 실시간 점수 카운터" },
-  "set.liveCounterSub": { en: "Show the running ✓ correct and ✗ wrong counts above the passage while you recite in Fast & Victorious.", ko: "빠른 승리에서 암송하는 동안 본문 위에 ✓ 맞은 수와 ✗ 틀린 수를 실시간으로 표시해요." },
-  "set.liveCounterOn": { en: "✅ Saved — the live counter will show while you recite.", ko: "✅ 저장했어요 — 암송하는 동안 실시간 카운터가 표시돼요." },
-  "set.liveCounterOff": { en: "✅ Saved — the live counter is hidden. Your words are still graded exactly the same.", ko: "✅ 저장했어요 — 실시간 카운터가 숨겨져요. 채점은 똑같이 이뤄져요." },
   "set.notifyH":       { en: "🔔 Notifications", ko: "🔔 알림" },
   "set.notifyNote":    { en: "Get a pop-up on this device when a friend sends you a message, a friend request, or an invite to a game. The pop-ups work while the site is open in a tab — if the browser is fully closed, nothing pops, and the badges will be waiting when you next open the site. On an iPhone, adding the site to your Home Screen gives the best result. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device. Turning the switch on asks your browser for permission — if the browser says no, the switch turns back off and tells you how to allow it.", ko: "친구가 메시지, 친구 요청, 게임 초대를 보내면 이 기기에 팝업으로 알려요. 팝업은 사이트가 탭에 열려 있을 때만 작동해요 — 브라우저가 완전히 닫혀 있으면 팝업은 없고, 다음에 사이트를 열면 배지가 기다리고 있어요. iPhone에서는 사이트를 홈 화면에 추가하면 가장 좋아요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요. 스위치를 켜면 브라우저에 권한을 물어요 — 브라우저가 거절하면 스위치가 다시 꺼지고 허용 방법이 안내돼요." },
   "set.notifyT":       { en: "🔔 Device notifications", ko: "🔔 기기 알림" },
@@ -3716,6 +3670,8 @@ const RRG_STRINGS = {
      round system he designed for Stamp the Word, ported here):
      a match is N rounds with the scoreboard beat between them. ── */
   "sd.roundsSetting":  { en: "🔁 Rounds in this match", ko: "🔁 이 경기의 라운드 수" },
+  "sd.liveCounterT":  { en: "📊 Live score counter", ko: "📊 실시간 점수 카운터" },
+  "sd.liveCounterSub": { en: "Show the running ✓ correct and ✗ wrong counts above the passage while you recite. In a room, the host or a co-host sets this for everyone.", ko: "암송하는 동안 본문 위에 ✓ 맞은 수와 ✗ 틀린 수를 실시간으로 표시해요. 방에서는 호스트나 공동 호스트가 모두를 위해 정해요." },
   "sd.roundsNote":     { en: "The match runs this many rounds back to back, with a short scoreboard pause between them. Session points add up across the match.", ko: "경기는 이 라운드 수만큼 이어서 진행되고, 라운드 사이에는 짧은 점수판 휴식이 있어요. 세션 점수는 경기 내내 쌓여요." },
   "sd.roundOfMatch":   { en: "Round {x} of {n}", ko: "{n}라운드 중 {x}라운드" },
   "sd.nextRound":      { en: "▶ Next round", ko: "▶ 다음 라운드" },

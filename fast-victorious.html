@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.58.2">
-<link rel="stylesheet" href="game-frame.css?v=2.58.2">
+<link rel="stylesheet" href="app.css?v=2.59.0">
+<link rel="stylesheet" href="game-frame.css?v=2.59.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,14 +66,14 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.58.2">
-<link rel="stylesheet" href="nav-groups.css?v=2.58.2">
-<script src="nav-groups.js?v=2.58.2" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.59.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.59.0">
+<script src="nav-groups.js?v=2.59.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.58.2">
-<script src="sfx.js?v=2.58.2"></script>
-<script src="conn.js?v=2.58.2"></script>
-<script src="liquid-glass.js?v=2.58.2" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.59.0">
+<script src="sfx.js?v=2.59.0"></script>
+<script src="conn.js?v=2.59.0"></script>
+<script src="liquid-glass.js?v=2.59.0" defer></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -436,6 +436,13 @@ try {
   <label for="soloRoundsRange" style="display:block; margin-top:12px;"><span data-i18n="sd.roundsSetting">🔁 Rounds in this match</span>: <b id="soloRoundsLabel">1</b></label>
   <input type="range" id="soloRoundsRange" min="1" max="10" step="1" value="1">
   </div>
+  <!-- v2.59.0 (the owner, 23 Dec 2026): the Live score counter is a
+       game setting now, not a personal one — solo, you are the
+       host and this switch is yours (remembered on this device);
+       in a room it is the room's showLiveCounter. -->
+  <div class="solo-only solo-live-row">
+    <label class="switch-row"><input type="checkbox" id="soloLiveCounter" checked> <b data-i18n="sd.liveCounterT">📊 Live score counter</b></label>
+  </div>
   <div class="btn-row solo-only"><button id="soloBtn" class="primary arc-btn arc-start" data-i18n="sd.playSolo">▶ Play by yourself</button></div>
   <p class="note solo-only" data-i18n="sd.soloNote">No room, no code, no waiting — a solo round with the verses above.</p>
 </div>
@@ -579,6 +586,15 @@ try {
   <div class="lobby-rounds-row pg-setting">
     <label for="lobbyRoundsRange"><span data-i18n="sd.roundsSetting">🔁 Rounds in this match</span>: <b id="lobbyRoundsLabel">1</b></label>
     <input type="range" id="lobbyRoundsRange" min="1" max="10" step="1" value="1">
+  </div>
+  <!-- v2.59.0 (the owner, 23 Dec 2026: "a game setting that can be
+       enabled and disabled by hosts / cohosts? Enabled by
+       default"): the room's showLiveCounter (missing = on).
+       Host / co-hosts switch it in the lobby; everyone else
+       sees it, read-only. -->
+  <div class="lobby-live-row pg-setting" id="lobbyLiveRow">
+    <label class="switch-row"><input type="checkbox" id="lobbyLiveCounter" checked> <b data-i18n="sd.liveCounterT">📊 Live score counter</b></label>
+    <p class="note u-flat" data-i18n="sd.liveCounterSub">Show the running ✓ correct and ✗ wrong counts above the passage while you recite. In a room, the host or a co-host sets this for everyone.</p>
   </div>
   <span id="playersAnchor" class="hidden"></span><ul class="mp-list" id="mpPlayerList"></ul>
   <!-- v2.8.0: the session leaderboard — points earned in THIS
@@ -799,11 +815,11 @@ try {
   <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.58.2"></script>
-<script src="translations-niv1984.js?v=2.58.2"></script>
-<script src="translations-korean.js?v=2.58.2"></script>
-<script src="firebase-config.js?v=2.58.2"></script>
-<script src="app-common.js?v=2.58.2"></script>
+<script src="translations-niv2011.js?v=2.59.0"></script>
+<script src="translations-niv1984.js?v=2.59.0"></script>
+<script src="translations-korean.js?v=2.59.0"></script>
+<script src="firebase-config.js?v=2.59.0"></script>
+<script src="app-common.js?v=2.59.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -1875,6 +1891,13 @@ function mpRenderRoom(room){
     }
     lr.disabled = !(canManage && room.status === "lobby");
   }
+  // v2.59.0: the Live score counter switch mirrors the room's
+  // showLiveCounter; host / co-hosts change it in the lobby.
+  const lc = $("lobbyLiveCounter");
+  if (lc){
+    if (document.activeElement !== lc) lc.checked = sdRoomLiveCounterOn(room);
+    lc.disabled = !(canManage && room.status === "lobby");
+  }
   // v2.8.0: the hide % is the room's setting — the slider shows
   // it, and only the host / co-hosts can move it (and only in
   // the lobby). Solo, the slider is simply the player's own.
@@ -2311,6 +2334,9 @@ async function mpCreateRoom(){
       passageRange: passageSource === "random" ? passageData : null,
       // The creator's hide % becomes the room's setting.
       hidePct: hidePct,
+      // v2.59.0: the Live score counter, a room setting (on by
+      // default; rooms without the field read as on).
+      showLiveCounter: true,
       session: { lastRound: 0 },
       passage: passageData,
       players: {}, submissions: {}
@@ -6230,6 +6256,20 @@ $("lobbyRoundsRange").addEventListener("input", function(){
   }
 });
 $("soloRoundsRange").addEventListener("input", function(){ $("soloRoundsLabel").textContent = this.value; });
+// v2.59.0: the Live score counter switches.
+$("soloLiveCounter").checked = sdSoloLiveCounterOn();
+$("soloLiveCounter").addEventListener("change", function(){
+  try { localStorage.setItem(sdSoloLiveCounterKey(), this.checked ? "on" : "off"); } catch(e){}
+  sdLiveGrade();
+});
+$("lobbyLiveCounter").addEventListener("change", function(){
+  const on = this.checked;
+  if (mpState.active && mpState.roomRef && mpState.room && mpState.room.status === "lobby" && mpCanManage()){
+    mpState.roomRef.child("showLiveCounter").set(on).catch(function(){ $("lobbyLiveCounter").checked = sdRoomLiveCounterOn(mpState.room); });
+  } else {
+    this.checked = sdRoomLiveCounterOn(mpState.room);
+  }
+});
 $("mpNextRoundBtn").addEventListener("click", function(){ mpNextRound(); });
 $("soloNextRoundBtn").addEventListener("click", function(){ soloNextRound(); });
 function passSourceSet(source){
@@ -7311,6 +7351,17 @@ function sdRenderWaitBoard(){
 // top of the Bible text. A streak flame appears at 10+ correct
 // in a row (trailing correct marks among attempted words).
 const sdLive = { correct: 0, wrong: 0, raf: 0 };
+// v2.59.0: where the Live score counter switch comes from.
+// A room without the field (made before v2.59.0) reads as ON.
+// A function, not a const: the setup switch is wired (and reads
+// it) earlier in this script than this line runs.
+function sdSoloLiveCounterKey(){ return "tp_fv_solo_live_counter"; }
+function sdRoomLiveCounterOn(room){ return !(room && room.showLiveCounter === false); }
+function sdSoloLiveCounterOn(){ try { return localStorage.getItem(sdSoloLiveCounterKey()) !== "off"; } catch(e){ return true; } }
+function sdLiveCounterOn(){
+  if (mpState.active && mpState.room) return sdRoomLiveCounterOn(mpState.room);
+  return sdSoloLiveCounterOn();
+}
 function sdLiveGradeReset(){
   sdLive.correct = 0; sdLive.wrong = 0;
   const wrap = $("liveGrade");
@@ -7319,15 +7370,12 @@ function sdLiveGradeReset(){
 function sdLiveGrade(){
   const wrap = $("liveGrade");
   if (!wrap) return;
-  // v2.26.0: the Live score counter pref (the owner: "enable
-  // disable the live correct and wrong counter?") — OFF keeps
-  // the WHOLE chip row hidden (counts and streak flame); the
-  // grading below still runs for the result, and the per-word
-  // feedback in the passage is untouched — only the counter's
-  // display is the player's choice. The pref is read live, so
-  // an account value adopted mid-round lands on the next
-  // keystroke.
-  if (typeof RRG !== "undefined" && RRG.liveCounterPref && !RRG.liveCounterPref()){
+  // v2.59.0: the Live score counter is a game setting — the
+  // room's showLiveCounter in a match (host / co-hosts set it),
+  // the solo setup switch otherwise. OFF keeps the WHOLE chip
+  // row hidden (counts and streak flame); the grading still
+  // runs for the result and the per-word feedback is untouched.
+  if (!sdLiveCounterOn()){
     wrap.hidden = true;
     return;
   }
@@ -7609,6 +7657,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.58.2"></script>
+<script type="module" src="race3d.js?v=2.59.0"></script>
 </body>
 </html>

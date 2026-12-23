@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.59.0] — 2026-12-23 AEDT — 📊 Live score counter is a game setting (host and co-hosts, on by default)
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "let's move this to be a game setting that can be enabled and disabled by hosts / cohosts? Enabled by default?"; revert point 0e8e49f). **Files:** fast-victorious.html, app-common.js, settings.html, app.css, the 8 live pages (`?v=2.59.0`), tests/check-v2590.js (NEW).
+
+### 🔧 Changed
+- **Fast & Victorious lobby:** a 📊 Live score counter switch (실시간 점수 카운터) sits with the other room settings. The host and co-hosts can switch it in the lobby; everyone else sees it greyed out. It applies to every player in the room. New rooms start with it on, and rooms made before this release read as on.
+- **Solo:** the same switch sits under Rounds on the setup screen. You are the host, so it is yours, remembered on this device.
+- **Settings:** the switch and the Gameplay section it was alone in are removed (English and Korean). The old personal choice is no longer read; nothing stored was deleted.
+- The room field is `rooms/<code>/showLiveCounter`; no database rules change was needed (room fields are already writable by players).
+
+### 🛡️ Check
+- tests/check-v2590.js: the switch is gone from Settings, both strings have Korean, the room is created with it on, a room without the field reads as on, the room setting wins over the solo switch, only a host or co-host can change it and only in the lobby, and no two lobby settings share a desktop grid row.
+
+---
+
 ## 🚀 [2.58.2] — 2026-12-23 AEDT — 🔍 Signed-out Sign in button readable on the game pages; resting colours checked too
 
 **Status: 🚀 DEPLOYED to Test** (found while checking v2.56.9: the 로그인 / Sign in button at the top right of Fast & Victorious and Stamp the Word was unreadable when signed out; the owner's rule to fix the cause, sweep and add a check; revert point bc91ea7). **Files:** comic.css, app.css, the 8 live pages (`?v=2.58.2`), tests/check-v2582.js (NEW).
