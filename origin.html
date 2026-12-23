@@ -1856,15 +1856,15 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.65.4">
-<script src="grand.js?v=2.65.4" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.65.4">
-<script src="nav-groups.js?v=2.65.4" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.66.0">
+<script src="grand.js?v=2.66.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.66.0">
+<script src="nav-groups.js?v=2.66.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.65.4">
-<script src="sfx.js?v=2.65.4"></script>
-<script src="conn.js?v=2.65.4"></script>
-<script src="liquid-glass.js?v=2.65.4" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.66.0">
+<script src="sfx.js?v=2.66.0"></script>
+<script src="conn.js?v=2.66.0"></script>
+<script src="liquid-glass.js?v=2.66.0" defer></script>
 </head>
 <body class="grand">
 
@@ -4882,6 +4882,46 @@ init();
   /* Language account half (v2.21.0): the engine itself lives in
      the reading script above (tpT and friends are globals there);
      these two need the shell's uid/tpDB, so they stay here. */
+  /* v2.65.0 (the owner, 23 Dec 2026: settings carry across all devices):
+     Origin's half of the music / sound-effect sync — save to
+     users/<uid>/prefs/<key> when signed in, and adopt the account's
+     values on sign-in (tpAdoptAccountSound), the same storage keys
+     the hub uses. */
+  window.tpSavePref = function(key, value){
+    if (uid && window.firebase) { try { tpDB().ref("users/" + uid + "/prefs/" + key).set(value).catch(function(){}); } catch(e){} }
+  };
+  window.tpMusicPrefNow = function(){
+    var en = true, tr = "", vol = 0.5;
+    try {
+      en = localStorage.getItem("rrgMusicEnabled") !== "0";
+      tr = localStorage.getItem("rrgMusicTrack") || "";
+      var v = parseFloat(localStorage.getItem("rrgMusicVol"));
+      if (!isNaN(v)) vol = Math.min(1, Math.max(0, v));
+    } catch(e){}
+    return { enabled: en, track: tr, volume: vol };
+  };
+  function tpAdoptAccountSound(){
+    if (!uid || !window.firebase) return;
+    try {
+      tpDB().ref("users/" + uid + "/prefs/music").once("value").then(function(snap){
+        var v = snap.val();
+        if (!v || typeof v !== "object") return;
+        try {
+          if (typeof v.enabled === "boolean") localStorage.setItem("rrgMusicEnabled", v.enabled ? "1" : "0");
+          if (typeof v.track === "string") localStorage.setItem("rrgMusicTrack", v.track);
+          if (typeof v.volume === "number" && isFinite(v.volume)) localStorage.setItem("rrgMusicVol", String(Math.min(1, Math.max(0, v.volume))));
+        } catch(e){}
+      }).catch(function(){});
+      tpDB().ref("users/" + uid + "/prefs/sfx").once("value").then(function(snap){
+        var v = snap.val();
+        if (!v || typeof v !== "object" || !window.TPSfx) return;
+        var patch = {};
+        if (typeof v.enabled === "boolean") patch.enabled = v.enabled;
+        if (typeof v.volume === "number" && isFinite(v.volume)) patch.volume = v.volume;
+        TPSfx.set(patch, true);
+      }).catch(function(){});
+    } catch(e){}
+  }
   window.tpLangPersistAccount = function(v){
     if (uid && window.firebase) {
       try { tpDB().ref("users/" + uid + "/prefs/lang").set(v); } catch(e){}
@@ -5067,6 +5107,8 @@ init();
         }
         if (t.id === "ppMusicEnabled") {
           try { localStorage.setItem("rrgMusicEnabled", t.checked ? "1" : "0"); } catch(e){}
+          /* v2.65.0: the music choice follows a signed-in player. */
+          window.tpSavePref("music", tpMusicPrefNow());
         }
       });
       document.addEventListener("pointerdown", function(ev){
@@ -6093,6 +6135,7 @@ init();
             /* Shared theme contract: on sign-in the account value wins. */
             tpAdoptAccountTheme();
             tpAdoptAccountLang();
+            tpAdoptAccountSound();   /* v2.65.0 */
             /* v2.8.15 (D4/D5): the Messages unread badge machinery. */
             dmAttach();
             /* v2.9.0: my achievements (the idempotent unlock check)

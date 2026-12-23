@@ -269,10 +269,21 @@
     voiceLines: function(){ return VOICE_LINES.slice(); },
     enabled: enabled,
     volume: volume,
-    set: function(patch){
+    set: function(patch, fromAccount){
       if (patch.enabled !== undefined) lsSet(LS_ON, patch.enabled ? "1" : "0");
       if (patch.volume !== undefined) lsSet(LS_VOL, String(Math.min(1, Math.max(0, +patch.volume || 0))));
       if (master && ctx) master.gain.setValueAtTime(volume(), ctx.currentTime);
+      // v2.65.0: a signed-in player's choice is saved to their account
+      // (prefs/sfx) so it follows them to other devices; a value that
+      // just came FROM the account (fromAccount) isn't written back.
+      // Hub pages save through app-common's rrgSavePref, Origin through
+      // its own window.tpSavePref.
+      if (fromAccount) return;
+      var v = { enabled: enabled(), volume: volume() };
+      try {
+        if (typeof rrgSavePref === "function") rrgSavePref("sfx", v);
+        else if (typeof window.tpSavePref === "function") window.tpSavePref("sfx", v);
+      } catch(e){}
     },
     names: function(){ return Object.keys(BOOK); }
   };

@@ -14,9 +14,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.66.0] — 2026-12-23 AEDT — 🔁 Settings follow a signed-in player across devices (and Test and Live)
+
+**Status: 🚀 DEPLOYED to Test** (revert point 5c9f068). **Database rule deployed** to the shared Firebase project with the owner's yes (users/<uid>/prefs: owner-only read). **Files:** database.rules.json, app-common.js, sfx.js, origin.html, settings.html, the live pages (`?v=2.66.0`), tests/check-v2660.js (NEW), tests/check-v2-consistency.js.
+
+### 🔍 Root cause
+- Every account preference (theme, language, visibility, notifications) was written to users/<uid>/prefs, but the rules gave nobody a read there, not even the owner, so the listener on another device was refused without a word.
+- Music and sound effects were only ever kept on the device.
+
+### 🔧 Changes
+- Rule: the owner can read their own prefs; other players and signed-out visitors are refused (tested both ways).
+- Music (on/off, track, volume) and sound effects (on/off, volume) save to the account and are adopted on sign-in; mute stays on the device.
+- Settings notes for music, sound effects and theme say what follows the account (English and Korean).
+
+### ✅ Checks
+- tests/check-v2660.js — rule shape, save and adopt, no write-back loop, Origin, Settings text.
+- check-v2-consistency: every users/<uid>/<child> the pages read now has a read rule (no known exceptions left).
+
+---
+
 ## 🚀 [2.65.4] — 2026-12-24 AEDT — 🗓️ Today card: drawn icons in place of 📅 and 💪
 
-**Status: 🚀 DEPLOYED to Test** (revert point c0a0020). **Asked by:** the owner, 24 Dec 2026 02:41 AEDT (screenshot of Home's Today card). **Files:** review.js, app-common.js (RRG.ic), app.css (icon kit block), tools/build-icons.js (NEW), the live pages (`?v=2.65.4`), tests/check-v2654.js (NEW), tests/check-v2630.js (wording no longer pins 💪).
+**Status: 🚀 DEPLOYED to Test** (revert point 5c9f068). **Asked by:** the owner, 24 Dec 2026 02:41 AEDT (screenshot of Home's Today card). **Files:** review.js, app-common.js (RRG.ic), app.css (icon kit block), tools/build-icons.js (NEW), the live pages (`?v=2.65.4`), tests/check-v2654.js (NEW), tests/check-v2630.js (wording no longer pins 💪).
 
 ### 🔍 Root cause
 - The card's heading and count carried emoji in their strings. Each device draws emoji its own way: Apple's 📅 is a page that always reads "Jul 17", which looked wrong on 24 Dec. Emoji labels also go against the glossy, no-emoji look the owner chose.

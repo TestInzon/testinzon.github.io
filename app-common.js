@@ -526,6 +526,39 @@ function musicPrefSet(patch){
   if (patch.track !== undefined) lsSet("rrgMusicTrack", patch.track || "");
   if (patch.volume !== undefined) lsSet("rrgMusicVol", String(Math.min(1, Math.max(0, patch.volume))));
   if (patch.muted !== undefined) lsSet("rrgMusicMuted", patch.muted ? "1" : "");
+  // v2.65.0 (the owner, 23 Dec 2026: "the user's settings and account
+  // preferences… should carry on across all devices"): a signed-in
+  // player's music choice is saved to prefs/music too, and adopted on
+  // their other devices (rrgSoundAdoptAccount). The in-game mute stays
+  // on the device: it is a quick switch for this sitting.
+  if (patch.enabled !== undefined || patch.track !== undefined || patch.volume !== undefined) rrgSavePref("music", { enabled: musicPrefEnabled(), track: musicPrefTrack(), volume: musicPrefVolume() });
+}
+// v2.65.0: write one account preference (users/<uid>/prefs/<key>);
+// a guest's choices stay on the device. Called at run time only, so
+// it may name RRG although it sits above the declaration.
+function rrgSavePref(key, value){
+  try { if (typeof RRG !== "undefined" && RRG.user && RRG._db) RRG._db.ref("users/" + RRG.user.uid + "/prefs/" + key).set(value).catch(function(){}); } catch(e){}
+}
+// The account's stored music / sound-effect choices win on sign-in,
+// like theme and language: mirrored into this device's storage, then
+// pages redraw their switches (event tp-sound-change).
+function rrgSoundAdoptAccount(kind, v){
+  if (!v || typeof v !== "object") return;
+  if (kind === "music"){
+    if (typeof v.enabled === "boolean") lsSet("rrgMusicEnabled", v.enabled ? "1" : "0");
+    if (typeof v.track === "string") lsSet("rrgMusicTrack", musicTrackById(v.track) ? v.track : "");
+    if (typeof v.volume === "number" && isFinite(v.volume)) lsSet("rrgMusicVol", String(Math.min(1, Math.max(0, v.volume))));
+  } else if (kind === "sfx"){
+    const patch = {};
+    if (typeof v.enabled === "boolean") patch.enabled = v.enabled;
+    if (typeof v.volume === "number" && isFinite(v.volume)) patch.volume = v.volume;
+    if (typeof window !== "undefined" && window.TPSfx && window.TPSfx.set) window.TPSfx.set(patch, true);
+    else {
+      if (patch.enabled !== undefined) lsSet("tpSfxEnabled", patch.enabled ? "1" : "0");
+      if (patch.volume !== undefined) lsSet("tpSfxVol", String(Math.min(1, Math.max(0, patch.volume))));
+    }
+  }
+  try { document.dispatchEvent(new CustomEvent("tp-sound-change", { detail: { kind: kind } })); } catch(e){}
 }
 
 // ── 3D character carousel ──
@@ -1198,6 +1231,9 @@ function rrgAttachUserListeners(){
   rrgListen(db.ref("users/" + uid + "/prefs/deviceNotifications"), function(snapshot){
     rrgNotifyAdoptAccount(snapshot.val());
   });
+  // v2.65.0: music and sound effects follow the player too.
+  rrgListen(db.ref("users/" + uid + "/prefs/music"), function(snapshot){ rrgSoundAdoptAccount("music", snapshot.val()); });
+  rrgListen(db.ref("users/" + uid + "/prefs/sfx"), function(snapshot){ rrgSoundAdoptAccount("sfx", snapshot.val()); });
   // Direct messages (v2.4.0): the dmIndex listener drives the
   // per-conversation meta listeners behind the sidebar unread badge.
   rrgDmAttachIndex();
@@ -3309,17 +3345,17 @@ const RRG_STRINGS = {
   "set.title":         { en: "Settings", ko: "설정" },
   /* v2.59.1 (the owner, 23 Dec 2026): set.tagline removed with the page subtitle, as Profile's was in v2.56.8. */
   "set.appearanceH":   { en: "🌗 Appearance", ko: "🌗 화면" },
-  "set.themeNote":     { en: "One theme for the whole 13 Pages Project — the hub, Fast & Victorious and 13 Pages Origin all follow it. Auto follows your device's light/dark setting. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.", ko: "13페이지 프로젝트 전체에 하나의 테마 — 허브, 빠른 승리, 13페이지 Origin이 모두 따라요. 자동은 기기의 라이트/다크 설정을 따라요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
+  "set.themeNote":     { en: "One theme for the whole 13 Pages Project — the hub, Fast & Victorious, Stamp the Word and 13 Pages Origin all follow it. Auto follows your device's light/dark setting. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.", ko: "13페이지 프로젝트 전체에 하나의 테마 — 허브, 빠른 승리, 말씀 도장, 13페이지 Origin이 모두 따라요. 자동은 기기의 라이트/다크 설정을 따라요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
   "set.langNote":      { en: "One language for the whole Project's buttons, menus and messages — the Bible text itself already carries both languages in the games. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.", ko: "프로젝트 전체의 버튼, 메뉴, 메시지에 하나의 언어 — 성경 본문 자체는 게임 안에 이미 두 언어로 들어 있어요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
   "set.themeSaved":    { en: "✅ Theme saved — {name} it is, across the whole Project.", ko: "✅ 테마를 저장했어요 — 프로젝트 전체가 {name} 모드예요." },
   "set.langSaved":     { en: "✅ Language saved — {name} it is, across the whole Project.", ko: "✅ 언어를 저장했어요 — 프로젝트 전체가 {name}로 표시돼요." },
   "set.musicH":        { en: "🎵 Music", ko: "🎵 음악" },
-  "set.musicNote":     { en: "Background music belongs to the games: it starts when you press ▶ Play now on a game's title card, and plays at the volume set here. Music is on by default — turn it off here, or from the Game music switch in the profile panel. The track you choose here is the one you hear; there's no separate picker in the game any more (just a mute button there).", ko: "배경 음악은 게임에서 흘러요 — 게임 타이틀 카드에서 ▶ 지금 플레이를 누르면 여기서 정한 음량으로 시작돼요. 음악은 기본으로 켜져 있어요 — 여기서 끄거나 프로필 패널의 게임 음악 스위치로 끌 수 있어요. 여기서 고른 곡이 그대로 흘러나와요. 게임 안에는 별도 곡 선택이 없고 음소거 버튼만 있어요." },
+  "set.musicNote":     { en: "Background music belongs to the games: it starts when you press ▶ Play now on a game's title card, and plays at the volume set here. Music is on by default — turn it off here, or from the Game music switch in the profile panel. The track you choose here is the one you hear; there's no separate picker in the game any more (just a mute button there). If you're signed in, your music choices are saved to your account and follow you; as a guest they live on this device.", ko: "배경 음악은 게임에서 흘러요 — 게임 타이틀 카드에서 ▶ 지금 플레이를 누르면 여기서 정한 음량으로 시작돼요. 음악은 기본으로 켜져 있어요 — 여기서 끄거나 프로필 패널의 게임 음악 스위치로 끌 수 있어요. 여기서 고른 곡이 그대로 흘러나와요. 게임 안에는 별도 곡 선택이 없고 음소거 버튼만 있어요. 로그인하면 음악 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
   "set.volume":        { en: "Volume", ko: "음량" },
   "set.musicOnOff":    { en: "Music on/off", ko: "음악 켜기/끄기" },
   "set.musicOnOffSub": { en: "Turn all background music off, everywhere in the game.", ko: "게임 전체의 배경 음악을 꺼요." },
   "set.sfxH":          { en: "🔊 Sound effects", ko: "🔊 효과음" },
-  "set.sfxNote":       { en: "Short sounds for taps, the countdown, right and wrong words, stamps, results and more. They are separate from the music: turning one off leaves the other alone.", ko: "탭, 카운트다운, 맞은 단어와 틀린 단어, 도장, 결과 등에 짧은 소리가 나요. 음악과는 따로예요. 하나를 꺼도 다른 하나는 그대로예요." },
+  "set.sfxNote":       { en: "Short sounds for taps, the countdown, right and wrong words, stamps, results and more. They are separate from the music: turning one off leaves the other alone. If you're signed in, these choices are saved to your account and follow you; as a guest they live on this device.", ko: "탭, 카운트다운, 맞은 단어와 틀린 단어, 도장, 결과 등에 짧은 소리가 나요. 음악과는 따로예요. 하나를 꺼도 다른 하나는 그대로예요. 로그인하면 이 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
   "set.sfxVolume":     { en: "Effects volume", ko: "효과음 볼륨" },
   "set.sfxOnOff":      { en: "Sound effects on/off", ko: "효과음 켜기/끄기" },
   "set.sfxOnOffSub":   { en: "Turn every sound effect off, everywhere in the game.", ko: "게임 전체의 효과음을 꺼요." },

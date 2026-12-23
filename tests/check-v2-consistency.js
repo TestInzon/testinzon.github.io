@@ -134,7 +134,7 @@ KNOWN_MISSING_TESTS.forEach(t => { if (!cited[t]) knownGone("cited tests", t); }
 // database.rules.json has no .read on users/$uid/prefs, so (if the live
 // rules match this file) those reads are refused silently.
 const RULES = JSON.parse(read("database.rules.json")).rules.users.$uid;
-const KNOWN_UNREADABLE = { prefs: "reported 23 Dec — live rules unverified; needs the owner's yes for any rules change" };
+const KNOWN_UNREADABLE = {}; // (empty) v2.65.0: users/<uid>/prefs is owner-readable (the owner, 23 Dec)
 const readChildren = {};
 PAGES.concat(SCRIPTS).forEach(f => {
   const re = /ref\(\s*"users\/"\s*\+\s*[\w.]+\s*\+\s*"\/(\w+)[^)]*\)\s*\)?\s*\.?(on|once|get)?\(?/g; let m;

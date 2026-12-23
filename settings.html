@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.65.4">
+<link rel="stylesheet" href="app.css?v=2.66.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -63,13 +63,13 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.65.4">
-<script src="nav-groups.js?v=2.65.4" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.66.0">
+<script src="nav-groups.js?v=2.66.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.65.4">
-<script src="sfx.js?v=2.65.4"></script>
-<script src="conn.js?v=2.65.4"></script>
-<script src="liquid-glass.js?v=2.65.4" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.66.0">
+<script src="sfx.js?v=2.66.0"></script>
+<script src="conn.js?v=2.66.0"></script>
+<script src="liquid-glass.js?v=2.66.0" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -82,7 +82,7 @@
 
 <div class="panel" id="appearancePanel">
   <h2 data-i18n="set.appearanceH">🌗 Appearance</h2>
-  <p class="note u-flat" data-i18n="set.themeNote">One theme for the whole 13 Pages Project — the hub, Fast & Victorious and 13 Pages Origin all follow it. Auto follows your device's light/dark setting. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
+  <p class="note u-flat" data-i18n="set.themeNote">One theme for the whole 13 Pages Project — the hub, Fast & Victorious, Stamp the Word and 13 Pages Origin all follow it. Auto follows your device's light/dark setting. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
   <div class="theme-seg" role="group" aria-label="Theme" data-i18n-aria="theme.label">
     <button type="button" class="theme-seg-btn" data-theme-value="light" data-i18n="theme.light">☀️ Light</button>
     <button type="button" class="theme-seg-btn" data-theme-value="dark" data-i18n="theme.dark">🌙 Dark</button>
@@ -99,7 +99,7 @@
 
 <div class="panel" id="musicSettingsPanel">
   <h2 data-i18n="set.musicH">🎵 Music</h2>
-  <p class="note u-flat" data-i18n="set.musicNote">Background music belongs to the games: it starts when you press ▶ Play now on a game's title card, and plays at the volume set here. Music is on by default — turn it off here, or from the Game music switch in the profile panel. The track you choose here is the one you hear; there's no separate picker in the game any more (just a mute button there).</p>
+  <p class="note u-flat" data-i18n="set.musicNote">Background music belongs to the games: it starts when you press ▶ Play now on a game's title card, and plays at the volume set here. Music is on by default — turn it off here, or from the Game music switch in the profile panel. The track you choose here is the one you hear; there's no separate picker in the game any more (just a mute button there). If you're signed in, your music choices are saved to your account and follow you; as a guest they live on this device.</p>
   <div class="track-list" id="setTrackList"></div>
   <div class="music-controls">
     <div class="field"><label for="setVolume" data-i18n="set.volume">Volume</label>
@@ -115,7 +115,7 @@
 
 <div class="panel" id="sfxPanel">
   <h2 data-i18n="set.sfxH">🔊 Sound effects</h2>
-  <p class="note u-flat" data-i18n="set.sfxNote">Short sounds for taps, the countdown, right and wrong words, stamps, results and more. They are separate from the music: turning one off leaves the other alone.</p>
+  <p class="note u-flat" data-i18n="set.sfxNote">Short sounds for taps, the countdown, right and wrong words, stamps, results and more. They are separate from the music: turning one off leaves the other alone. If you're signed in, these choices are saved to your account and follow you; as a guest they live on this device.</p>
   <div class="music-controls">
     <div class="field"><label for="setSfxVolume" data-i18n="set.sfxVolume">Effects volume</label>
       <input type="range" id="setSfxVolume" min="0" max="100" step="1"></div>
@@ -213,11 +213,11 @@
   </div>
 </div>
 
-<script src="firebase-config.js?v=2.65.4"></script>
+<script src="firebase-config.js?v=2.66.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="app-common.js?v=2.65.4"></script>
+<script src="app-common.js?v=2.66.0"></script>
 <script>
 "use strict";
 // ── Settings ──
@@ -622,6 +622,8 @@ renderAchievementsSetting();
 renderStatusSetting();
 initAnalytics();
 RRG.init();
+// v2.65.0: music / sound choices adopted from the account redraw here.
+document.addEventListener("tp-sound-change", function(){ try { renderMusicSettings(); } catch(e){} });
 RRG.onChange(function(){ renderShell(); renderAccount(); renderPrivacy(); renderMsgBadgeSetting(); renderNotifySetting(); renderAchievementsSetting(); renderStatusSetting(); handleSettingsHash(); });
 </script>
 </body>
