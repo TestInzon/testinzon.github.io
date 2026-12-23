@@ -14,6 +14,40 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔨 [2.42.0] — 2026-12-23 AEDT — 🎮 The full-screen game frame, first slice of the redesign
+
+**Status: 🔨 BUILT, NOT YET DEPLOYED** — built 23 Dec 2026 AEDT on branch `redesign-v3` by Claude (Claude Code), from the owner's review answers ("all as you recommend", 23 Dec 2026) and his direction the same day: "games and whatnot should utilise the whole screen like a real game, immersive gameplay … look like an expensive game". **Files:** game-frame.css (NEW), fast-victorious.html, stamp.html, app.css, app-common.js, tests/check-v2420.js (NEW), CHANGELOG.md. **No database-rules change.** Dormant pages untouched.
+
+### ✨ 1 · The game owns the screen (game-frame.css, both games)
+- Loaded after app.css, scoped to `body.game-page`: the 860px page column, hero band, tagline, ← Home link, credits footer and corner cast are gone from the game pages; only the two corner pills remain.
+- The ☰ menu is a closed drawer at every width on game pages (`rrgDrawerMode` in app-common.js); it opens on demand and no longer stands open beside the game on desktop.
+- Panels are wide glass cards (up to 1280px), with big headings, big buttons (52px, Start 64px), a bigger recite box, and big mode-choice cards.
+- The pixel font leaves the games: headings, the countdown, clocks, scores and the room code use heavy Lexend.
+
+### 🔧 2 · Backdrop at full strength, pinned still
+- The 85% paper wash is replaced by a dark vignette, so the art reads; text stays on solid glass panels.
+- The backdrop is sized to the large viewport (`100lvh`), so it no longer re-sizes when a phone's browser bar hides or shows (the jump the owner reported, 23 Dec).
+
+### 🐛 3 · Small fixes found in the review walk
+- **Preview heading = the passage:** both games' preview overlay now heads with the reference and word count, e.g. "Revelation 1:1–3 · 81 words" (the owner's ruling, 23 Dec). "Preview passage" remains only as the fallback while a translation loads.
+- **Solo copy:** "Playing with friends is in the multiplayer panel below" is removed from both solo notes (en + ko) — after choosing solo there is no such panel.
+- **Solo order (Fast & Victorious):** the Rounds setting now sits above ▶ Play by yourself.
+- **Stamp word bank:** chips show the bare word without leading/trailing punctuation ("John," gave its place away). Matching is unchanged (it uses the token's normalised form).
+- **Lobby bar:** Start match is the hero button; Leave room is a quiet outlined pill. On phones Start takes the first row and Leave is never above it.
+
+### 🧹 4 · Line boil removed (the owner, 23 Dec: "remove all squiggly vision for now")
+- The four SVG turbulence filters, the boil keyframes and rules, the avatar boil passes (`sdSyncBoil` / `stSyncBoil`), the race-leader boil and the visibility pause are removed from both games and app.css. The race bar's reduced-motion rule that shared the old block is kept.
+
+### ✅ Tests
+- **check-v2420: 23/23 (NEW)** — static checks named after each ruling; run with `node tests/check-v2420.js`. Inline scripts of both game pages and app-common.js pass `node --check`.
+- ⚠ **Rendered verification NOT done yet:** this build environment has no browser, so the layouts have not been seen at phone or desktop size. They must be walked as a fresh player on a phone-sized and a desktop-sized screen before deploy.
+- ⚠ The earlier suites (check-vNNNN / sim-vNNNN) are not in this repo, so they were not run; some of them pin the removed boil and will need their pins moved if they are ever brought in.
+
+### 📌 Lesson recorded
+- Binary files written into the shared project folder pick up embedded provenance metadata, which changed every image and MP3 in a working copy. Prevention: the working clone lives outside the shared folder (`/home/claude/testinzon.github.io`), and `git status` must show no binary changes before any commit.
+
+---
+
 ## 🔨 [2.41.1] — 2026-12-23 AEDT — 🧹 The ducking setting retires with Speaking mode
 
 **Status: 🔨 BUILT, NOT YET DEPLOYED** — built 23 Dec 2026 AEDT. **Files:** settings.html, app-common.js, fast-victorious.html, stamp.html, CHANGELOG.md; tests check-v2411.js (NEW); pin moves annotated in place in check-v2130.js (§11), check-v2220.js and check-v2252.js. **No database-rules change; the dormant pages (messages.html, impostor.html) are untouched.** **Source: the owner, 23 Dec 2026, from the live v2.41.0 testing session — "we don't need this anymore at the moment because we don't have a speaking mode anymore for our games", with his screenshot of the toggle.**

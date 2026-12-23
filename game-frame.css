@@ -1,0 +1,128 @@
+/* ═══════════════════════════════════════════════════════════
+   game-frame.css — v2.42.0 · the full-screen game frame
+   ───────────────────────────────────────────────────────────
+   The owner, 23 Dec 2026: "games and whatnot should utilise the
+   whole screen like a real game, immersive gameplay … look
+   like an expensive game". Loaded by fast-victorious.html and
+   stamp.html AFTER app.css, and scoped to body.game-page, so
+   the hub, Origin and the shared shell are untouched.
+
+   What it does, in order:
+   (1) the game owns the screen — the page column, the hero
+       band, the credits footer, the corner cast and the open
+       sidebar step aside; only the two corner pills remain
+       (the ☰ menu opens as a drawer on demand — app-common.js
+       rrgDrawerMode);
+   (2) the backdrop is shown at full strength under a dark
+       vignette instead of an 85% paper wash, and is pinned to
+       the LARGE viewport (100lvh) so it never re-sizes when a
+       phone's browser bar shows or hides (the no-snapping
+       rule);
+   (3) panels become wide glass cards with big type and big
+       buttons;
+   (4) the pixel font leaves the games (the owner approved the
+       richer look) — headings, numbers and codes use Lexend
+       at heavy weights;
+   (5) the lobby bar: Start is the hero, Leave is a quiet pill.
+   ═══════════════════════════════════════════════════════════ */
+
+/* (1) THE GAME OWNS THE SCREEN */
+body.game-page{
+  max-width:none; width:100%;
+  padding:76px clamp(12px, 3vw, 40px) 32px;
+  font-size:18px;
+  --font-pixel:"Lexend", "Noto Sans KR", sans-serif;
+}
+body.game-page #sdHero{ display:none; }
+body.game-page footer.credits{ display:none; }
+body.game-page .stage-decor{ display:none; }
+/* The menu is a closed drawer at every width on game pages
+   (rrgDrawerMode in app-common.js); it shows only while the
+   ☰ pill has opened it. #sidebar is the shell's mount. */
+body.game-page:not(.sb-drawer-open) #sidebar{ display:none; }
+body.game-page.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:visible; pointer-events:auto; }
+body.game-page #stageRoot{ width:100%; max-width:1280px; margin:0 auto; }
+body.game-page #stageMain{ width:100%; }
+
+/* (2) THE BACKDROP — full strength, pinned still */
+body.game-page .game-bg{
+  position:fixed; top:0; left:0; right:auto; bottom:auto;
+  width:100%; height:100vh; height:100lvh;
+  background-position:center 35%;
+}
+body.game-page .game-bg::after{
+  opacity:1;
+  background:radial-gradient(ellipse at 50% 40%, rgba(6,12,24,.10) 0%, rgba(6,12,24,.45) 60%, rgba(6,12,24,.78) 100%);
+}
+html[data-theme="dark"] body.game-page .game-bg::after{
+  opacity:1;
+  background:radial-gradient(ellipse at 50% 40%, rgba(4,8,16,.30) 0%, rgba(4,8,16,.62) 60%, rgba(4,8,16,.88) 100%);
+}
+
+/* (3) PANELS — wide glass cards, big type, big controls */
+body.game-page #stageMain > .panel{
+  width:100%;
+  background:color-mix(in srgb, var(--panel) 92%, transparent);
+  backdrop-filter:blur(14px) saturate(1.2); -webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius:28px;
+  box-shadow:0 30px 80px rgba(4,10,22,.45), 0 2px 0 rgba(255,255,255,.35) inset;
+  padding:clamp(20px, 3vw, 40px);
+}
+body.game-page #stageMain > .panel h2,
+body.game-page .px-h{
+  font-family:"Lexend", "Noto Sans KR", sans-serif; font-weight:800;
+  font-size:clamp(1.5rem, 1.1rem + 1.4vw, 2.3rem); line-height:1.15; letter-spacing:-.02em;
+}
+body.game-page #stageMain button{ min-height:52px; font-size:1.05rem; border-radius:16px; padding:10px 20px; }
+body.game-page #stageMain button.primary,
+body.game-page .arc-start{ min-height:64px; font-size:1.2rem; font-weight:800; padding:12px 32px; border-radius:18px; }
+body.game-page #stageMain select,
+body.game-page #stageMain input[type="text"],
+body.game-page #stageMain textarea{ font-size:1.05rem; min-height:52px; border-radius:14px; }
+body.game-page #stageMain textarea{ min-height:180px; font-size:1.15rem; line-height:1.6; }
+
+/* The mode choice: two big cards, side by side on wide
+   screens, stacked on phones. */
+body.game-page #modePanel .mode-choice{
+  min-height:clamp(120px, 26vh, 260px);
+  font-size:clamp(1.3rem, 1rem + 1.2vw, 2rem); font-weight:800;
+  border-radius:24px;
+}
+
+/* (4) NUMBERS — heavy Lexend, tabular */
+body.game-page .cd-num{ font-weight:800; font-size:clamp(5rem, 3rem + 10vw, 11rem); font-variant-numeric:tabular-nums; }
+body.game-page .score-big{ font-weight:800; font-size:clamp(3rem, 2rem + 5vw, 6rem); letter-spacing:-.03em; }
+body.game-page #stClock,
+body.game-page #targetElapsed{ font-weight:800; font-size:clamp(1.4rem, 1rem + 1.5vw, 2.2rem); font-variant-numeric:tabular-nums; }
+body.game-page .pg-bar-code{ font-weight:800; font-size:1.15rem; letter-spacing:.12em; }
+
+/* (5) THE LOBBY BAR — Start is the hero, Leave a quiet pill */
+body.game-page .pg-bar{
+  background:color-mix(in srgb, var(--panel) 94%, transparent);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+}
+body.game-page .pg-bar #mpLeaveBtn{
+  background:transparent; border:1px solid var(--border); color:var(--ink-light);
+  box-shadow:none; min-height:44px; font-size:.95rem; font-weight:600; border-radius:999px;
+}
+body.game-page .pg-bar #mpLeaveBtn:hover{ color:var(--ink); border-color:var(--border-strong); background:transparent; }
+body.game-page .pg-bar #mpStartBtn{ min-height:64px; min-width:260px; font-size:1.25rem; }
+/* The fixed bar's height stays reserved under the page
+   (app.css body.pgbar-on — restated here because the frame's
+   own padding shorthand above would otherwise cancel it). */
+body.game-page.pgbar-on{ padding-bottom:124px; }
+@media (max-width:640px){
+  body.game-page.pgbar-on{ padding-bottom:168px; }
+  /* Phones: Start fills the first row; Leave, the code and
+     mute share the row under it — Leave is never above Start. */
+  body.game-page .pg-bar-actions{ order:1; width:100%; }
+  body.game-page .pg-bar #mpStartBtn{ flex:1 1 auto; min-width:0; }
+  body.game-page .pg-bar #mpLeaveBtn{ order:2; }
+  body.game-page .pg-bar-mid{ order:3; width:auto; flex:1 1 auto; justify-content:flex-end; }
+}
+
+@media (prefers-reduced-transparency: reduce){
+  body.game-page #stageMain > .panel,
+  body.game-page .pg-bar{ background:var(--panel); backdrop-filter:none; -webkit-backdrop-filter:none; }
+}

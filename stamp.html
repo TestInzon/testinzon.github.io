@@ -12,6 +12,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="game-frame.css">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -76,19 +77,6 @@
      dot-matrix canvas above retires on game pages; the
      hub, Origin and the shell keep the calm Muse look. -->
 <div class="game-bg" aria-hidden="true"></div>
-<!-- v2.39.0 (Wave 4b — note #15, research §3): the line
-     boil's four seed-varied turbulence filters, cycled by
-     the .boil-cycle keyframes in app.css. Small regions
-     only; off under prefers-reduced-motion; a browser that
-     drops filter:url() on an HTML element simply renders
-     the element static — the unfiltered rendering is the
-     fallback. -->
-<svg class="boil-defs" width="0" height="0" aria-hidden="true"><defs>
-<filter id="boil-1" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
-<filter id="boil-2" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
-<filter id="boil-3" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
-<filter id="boil-4" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="21" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
-</defs></svg>
 <div id="topbar"></div>
 <div id="sidebar"></div>
 <div class="roundbar" id="roundbar"><span class="round-label" id="roundLabel" data-i18n="st.roundInProgress">🖊 Round in progress</span><button type="button" class="round-exit" id="roundMuteBtn" aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria">🔊</button><button type="button" class="round-exit" id="roundExitBtn" aria-label="Exit round" data-i18n-aria="sd.exitAria">✕</button></div>
@@ -401,7 +389,7 @@ try {
        above them serve both paths and stay). The solo start
        takes the arcade hero treatment (item 6). -->
   <div class="btn-row solo-only"><button id="soloBtn" class="primary arc-btn arc-start" data-i18n="sd.playSolo">▶ Play by yourself</button></div>
-  <p class="note solo-only" data-i18n="st.soloNote">No room, no code, no waiting — a solo match with the verses and settings above. Playing with friends is in the multiplayer panel below.</p>
+  <p class="note solo-only" data-i18n="st.soloNote">No room, no code, no waiting — a solo match with the verses and settings above.</p>
 </div>
 
 <div class="panel" id="multiplayerPanel">
@@ -2724,6 +2712,15 @@ function stBankChipsFor(verseIdx){
   stPlay.bankCache = { verseIdx: verseIdx, chips: chips };
   return chips;
 }
+// v2.42.0: a chip shows the bare word — no leading or
+// trailing punctuation. "John," on a chip gave away that the
+// word ends a clause, so the bank leaked position. Inner
+// apostrophes and hyphens stay (they are part of the word).
+// Matching is unchanged: it always used the token's norm.
+function stChipLabel(raw){
+  const bare = String(raw || "").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+  return bare || String(raw || "");
+}
 function stRenderBank(){
   const box = $("stBank");
   if (!box) return;
@@ -2748,7 +2745,7 @@ function stRenderBank(){
     return c.decoy || remaining.indexOf(c.tokIdx) !== -1;
   });
   box.innerHTML = chips.map(function(c){
-    return '<button type="button" class="st-chip" data-chip data-norm="' + escapeHTML(c.norm) + '">' + escapeHTML(c.raw) + "</button>";
+    return '<button type="button" class="st-chip" data-chip data-norm="' + escapeHTML(c.norm) + '">' + escapeHTML(stChipLabel(c.raw)) + "</button>";
   }).join("");
   box.classList.remove("hidden");
 }
@@ -3026,7 +3023,6 @@ function stPaintRace(shell, rows){
     if (avRec && av.getAttribute("src") !== avRec.src) av.setAttribute("src", avRec.src);
     const crown = m.querySelector(".rb-crown");
     if (crown) crown.hidden = !(leader && leader.id === r.id);
-    if (av) av.classList.toggle("boil", !!(leader && leader.id === r.id));
     const nm = m.querySelector(".rb-name");
     const label = r.name + " · " + (r.finished ? "✅ " : "") + Math.round(r.p * 100) + "%";
     if (nm.textContent !== label) nm.textContent = label;
@@ -5995,35 +5991,8 @@ function sdSyncStageChrome(d){
   // The Waiting beat's line tracks the room on every render,
   // not just on the stage change that opened the beat.
   if (d.stage === "round" && d.beat === "waiting") sdRenderWaiting();
-  // v2.39.0 (Wave 4b): the line boil's avatar scope
-  // follows the stage, as in Fast & Victorious.
-  stSyncBoil(d);
   sdRenderChatBadges();
 }
-// The line boil's avatar scope (research §4.3's repaint
-// budget): off the round stage every visible list avatar
-// may boil; DURING a round only the race leader's avatar
-// boils (stPaintRace owns that one) and the lists stay
-// still. The clock readouts and the logo carry their
-// boil in CSS (app.css); this pass owns only the avatars,
-// whose boil is a render-time class. (Parity copy of
-// Fast & Victorious' sdSyncBoil.)
-function stSyncBoil(d){
-  const inRound = d && d.stage === "round";
-  ["mpPlayerList", "sessionBoardWrap"].forEach(function(id){
-    const host = $(id);
-    if (!host) return;
-    host.querySelectorAll(".avatar-img").forEach(function(img){
-      img.classList.toggle("boil", !inRound);
-    });
-  });
-}
-// The boil pauses while the tab is hidden (research
-// §3.4: five repaints a second of small regions is the
-// budget — none of it spent on an unseen tab).
-document.addEventListener("visibilitychange", function(){
-  document.body.classList.toggle("boil-paused", !!document.hidden);
-});
 function sdChatVisible(){
   const root = $("stageRoot");
   const stage = root.getAttribute("data-stage");
@@ -6303,9 +6272,17 @@ function sdCountUp(el, from, to){
 // what the selectors hold on those stages (the pick in
 // Choose; the room's passage in the lobby, via mpApplyPassage).
 function sdOpenPeek(heading){
+  // v2.42.0 (the owner, 23 Dec 2026): the heading line IS the
+  // passage — its reference and word count, e.g.
+  // "Revelation 1:19 – 2:3 · 136 words" — never a generic
+  // "Preview passage". The generic line is only a fallback
+  // while the translation is still loading (no tokens yet).
+  const p = getPassage();
   const title = $("peekTitle");
-  if (title) title.textContent = heading || RRG.t("sd.peek");
-  $("peekText").innerHTML = passageHTML(getPassage());
+  if (title) title.textContent = (p && p.tokens && p.tokens.length)
+    ? RRG.t("sd.metaWords", { label: refLabel(p), n: p.tokens.length })
+    : (heading || RRG.t("sd.peek"));
+  $("peekText").innerHTML = passageHTML(p);
   $("peekOverlay").hidden = false;
 }
 // v2.26.0: the live pulse's dots — built once at boot; the

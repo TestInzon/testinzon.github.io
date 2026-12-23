@@ -3327,7 +3327,7 @@ const RRG_STRINGS = {
   "sd.randomDraw":     { en: "🎲 Random draw", ko: "🎲 랜덤 뽑기" },
   "sd.randomNote":     { en: "🎲 Random draw: the range above is the pool. When the match starts, 1–2 verses are drawn from it — the same for everyone — and revealed as the round begins.", ko: "🎲 랜덤 뽑기: 위 범위가 뽑기 풀이에요. 경기가 시작되면 그 안에서 1–2절이 모두에게 똑같이 뽑혀 라운드 시작과 함께 공개돼요." },
   "sd.playSolo":       { en: "▶ Play by yourself", ko: "▶ 혼자 플레이" },
-  "sd.soloNote":       { en: "No room, no code, no waiting — a solo round with the verses above. Playing with friends is in the multiplayer panel below.", ko: "방도, 코드도, 대기도 없이 — 위 구절로 혼자 라운드를 해요. 친구와 함께 하려면 아래 멀티플레이 패널에서." },
+  "sd.soloNote":       { en: "No room, no code, no waiting — a solo round with the verses above.", ko: "방도, 코드도, 대기도 없이 — 위 구절로 혼자 라운드를 해요." },
   "sd.mpH":            { en: "👥 Multiplayer · 2–10 players", ko: "👥 멀티플레이 · 2–10명" },
   "sd.displayName":    { en: "Your display name", ko: "표시 이름" },
   "sd.namePh":         { en: "e.g. Grace", ko: "예: 은혜" },
@@ -3650,7 +3650,7 @@ const RRG_STRINGS = {
   "st.roundInProgress": { en: "🖊 Round in progress", ko: "🖊 라운드 진행 중" },
   "st.mpH":            { en: "👥 Multiplayer · 1–10 players", ko: "👥 멀티플레이어 · 1–10명" },
   "st.mpNote":         { en: "The host creates a match from the verses and settings above. Friends can join from another computer, network or country with the six-character code. Solo play always remains available.", ko: "방장은 위의 구절과 설정으로 경기를 만들어요. 친구들은 여섯 자리 코드로 다른 컴퓨터, 네트워크, 나라에서도 들어올 수 있어요. 혼자 플레이는 언제나 가능해요." },
-  "st.soloNote":       { en: "No room, no code, no waiting — a solo match with the verses and settings above. Playing with friends is in the multiplayer panel below.", ko: "방도, 코드도, 기다림도 없이 — 위의 구절과 설정으로 혼자 경기를 해요. 친구들과의 플레이는 아래 멀티플레이어 패널에 있어요." },
+  "st.soloNote":       { en: "No room, no code, no waiting — a solo match with the verses and settings above.", ko: "방도, 코드도, 기다림도 없이 — 위의 구절과 설정으로 혼자 경기를 해요." },
   "st.settingsH":      { en: "⚙️ Stamp settings", ko: "⚙️ Stamp 설정" },
   "st.hidePre":        { en: "🙈 Hide: ", ko: "🙈 숨기기: " },
   "st.hidePost":       { en: " of the words", ko: "의 단어" },
@@ -5433,12 +5433,21 @@ function rrgSetSidebar(state){
   try { window.localStorage.setItem(SIDEBAR_KEY, s); } catch(e){}
   rrgSyncMenuAria();
 }
+// v2.42.0 (the owner, 23 Dec 2026 — "only the corner pills stay"
+// inside a game): on the game pages the menu is a closed-by-
+// default drawer at EVERY width, so the game owns the screen;
+// the ☰ pill opens it on demand. Everywhere else the menu
+// keeps its two modes (desktop panel / ≤899px drawer).
+function rrgDrawerMode(){
+  if (document.body && document.body.classList.contains("game-page")) return true;
+  return !!(window.matchMedia && window.matchMedia("(max-width: 899px)").matches);
+}
 function rrgMenuOpenNow(){
   // The one answer to "is the left popup open right now": on narrow
   // screens, the drawer's open class; on desktop, the remembered
   // sidebar state. Used for the button's initial aria-expanded
   // (v2.5.7, audit D3) and by every sync after it.
-  if (window.matchMedia && window.matchMedia("(max-width: 899px)").matches){
+  if (rrgDrawerMode()){
     return document.body.classList.contains("sb-drawer-open");
   }
   return rrgSidebarState() !== "hidden";
@@ -5454,7 +5463,7 @@ function rrgSyncMenuAria(){
 function rrgToggleSidebar(){
   // Narrow screens: the sidebar is a drawer — the top-bar button just
   // opens/closes it; the remembered desktop state is left untouched.
-  if (window.matchMedia && window.matchMedia("(max-width: 899px)").matches){
+  if (rrgDrawerMode()){
     document.body.classList.toggle("sb-drawer-open");
     rrgSyncMenuAria();
     return;

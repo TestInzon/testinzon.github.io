@@ -2265,55 +2265,12 @@ body.game-page .stage-decor .gd-d{ left:12px; top:80px; width:58px; }
   body.game-page .stage-decor .gd-c{ width:74px; }
 }
 
-/* (2) LINE BOIL (note #15; research §3/§4.3). The
-   squigglevision wobble: four seed-varied turbulence
-   filters cycled at the original ~5-frames-a-second
-   rhythm. SCOPED EXCEPTION to the transform/opacity-only
-   motion rule, recorded in the v2.39.0 changelog: a filter
-   repaint is a paint, not a composite — so the boil lives
-   only on SMALL regions (the shell logo mark, the clock
-   readouts, avatars, the settings icon), never on text
-   blocks, passage text, button boxes, panels or the
-   backdrop; it pauses while the tab is hidden
-   (body.boil-paused, set by each game page); and it is
-   COMPLETELY OFF under prefers-reduced-motion. Where a
-   browser drops filter:url() on an HTML element (Safari
-   is flaky), the element simply renders static — the
-   unfiltered rendering is the fallback. The countdown
-   numeral keeps its slam: :not(.slam) hands the element
-   to sdCdSlam for the slam's half-second. */
-.boil-defs{ position:absolute; width:0; height:0; overflow:hidden; }
-body.game-page .boil,
-body.game-page .tb-logo,
-body.game-page .cd-num:not(.slam),
-body.game-page #targetElapsed,
-body.game-page .wait-clock-num,
-body.game-page #stClock,
-body.game-page .sb-item[href="settings.html"] .sb-icon{
-  animation:boil-cycle .8s steps(1,end) infinite; }
-body.game-page #targetElapsed,
-body.game-page .sb-item[href="settings.html"] .sb-icon{ display:inline-block; }
-@keyframes boil-cycle{
-  0%{ filter:url("#boil-1"); } 25%{ filter:url("#boil-2"); }
-  50%{ filter:url("#boil-3"); } 75%{ filter:url("#boil-4"); }
-  100%{ filter:url("#boil-1"); } }
-body.boil-paused .boil,
-body.boil-paused.game-page .tb-logo,
-body.boil-paused.game-page .cd-num:not(.slam),
-body.boil-paused.game-page #targetElapsed,
-body.boil-paused.game-page .wait-clock-num,
-body.boil-paused.game-page #stClock,
-body.boil-paused.game-page .sb-item[href="settings.html"] .sb-icon{ animation-play-state:paused; }
-@media (prefers-reduced-motion: reduce){
-  body.game-page .boil,
-  body.game-page .tb-logo,
-  body.game-page .cd-num:not(.slam),
-  body.game-page #targetElapsed,
-  body.game-page .wait-clock-num,
-  body.game-page #stClock,
-  body.game-page .sb-item[href="settings.html"] .sb-icon{ animation:none; filter:none; }
-  body.game-page .rb-marker{ transition:none; }
-}
+/* (2) LINE BOIL — REMOVED in v2.42.0 (the owner, 23 Dec 2026:
+   "remove all squiggly vision for now"). The filters, the
+   seed cycling and every boil class are gone; the
+   race-bar marker's reduced-motion rule that shared the
+   old block is kept here. */
+@media (prefers-reduced-motion: reduce){ body.game-page .rb-marker{ transition:none; } }
 
 /* (3) THE LIVE RACE BAR (note #18). A road, side view:
    every racer's avatar rides a little vehicle along it at
