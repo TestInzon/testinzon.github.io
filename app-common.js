@@ -398,18 +398,6 @@ function holdingStrongCount(stats){
 function trackersFromStats(st){
   return { verses: versesMemorisedCount(st), holding: holdingStrongCount(st), words: wordsRevealedCount(st) };
 }
-RRG.holdingStrongCount = holdingStrongCount;
-// Re-sync the public trackers from the private stats (review.js calls
-// this after a review changes a verse's state).
-RRG.syncTrackers = function(){
-  if (!RRG.user || !RRG._db) return;
-  const uid = RRG.user.uid;
-  RRG._db.ref("users/" + uid + "/stats").once("value").then(function(snap){
-    if (!RRG.user || RRG.user.uid !== uid) return;
-    return RRG._db.ref("users/" + uid + "/trackers").set(trackersFromStats(snap.val() || {}));
-  }).catch(function(){});
-};
-RRG.trackersFromStats = trackersFromStats;
 function countersText(stats){
   return rrgT("trackers.verses", { n: RRG.fmtNum(versesMemorisedCount(stats)) }) + " · " + rrgT("trackers.holding", { n: RRG.fmtNum(holdingStrongCount(stats)) }) + " · " + rrgT("trackers.words", { n: RRG.fmtNum(wordsRevealedCount(stats)) });
 }
@@ -691,6 +679,21 @@ const RRG = {
   _presenceConnRef: null, _presenceConnId: null, _presenceWatch: false, _presenceOff: false,
   _dmRefs: {}, _dmMetas: {}
 };
+// v2.64.2: these three were assigned up with the counters (v2.63.0),
+// above this declaration — a top-level use of RRG before `const RRG`
+// throws, which stopped app-common.js and with it every page.
+RRG.holdingStrongCount = holdingStrongCount;
+// Re-sync the public trackers from the private stats (review.js calls
+// this after a review changes a verse's state).
+RRG.syncTrackers = function(){
+  if (!RRG.user || !RRG._db) return;
+  const uid = RRG.user.uid;
+  RRG._db.ref("users/" + uid + "/stats").once("value").then(function(snap){
+    if (!RRG.user || RRG.user.uid !== uid) return;
+    return RRG._db.ref("users/" + uid + "/trackers").set(trackersFromStats(snap.val() || {}));
+  }).catch(function(){});
+};
+RRG.trackersFromStats = trackersFromStats;
 function rrgEmit(){
   rrgCacheAccount();
   RRG._cbs.slice().forEach(function(cb){ try { cb(RRG); } catch(e){} });

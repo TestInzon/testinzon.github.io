@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.64.2] — 2026-12-23 AEDT — 🩹 Every page loads again (app-common.js stopped on load since v2.63.0)
+
+**Status: 🚀 DEPLOYED to Test** (found walking v2.64.0 on Test: both games showed empty verse pickers and no top bar; revert point 23e7eed). **Files:** app-common.js, the live pages (`?v=2.64.2`), tests/check-v2642.js (NEW).
+
+### 🔍 Root cause
+- v2.63.0 assigned `RRG.holdingStrongCount`, `RRG.syncTrackers` and `RRG.trackersFromStats` at the top level of app-common.js, above `const RRG = {`. Using a `const` before its declaration throws, so app-common.js stopped part-way on every page: no top bar, no verse pickers, no sign-in, no multiplayer. The regex-based checks read the file but never ran it, so they all passed.
+
+### 🔧 Changes
+- The three assignments moved to just after `const RRG = {…};`. Nothing else changed.
+
+### ✅ Checks
+- tests/check-v2642.js — loads the shared scripts in a sandbox and fails if any throws; sweeps app-common.js for any top-level use of RRG above its declaration. It fails on v2.63.0's file.
+
+---
+
 ## 🚀 [2.64.1] — 2026-12-23 AEDT — 🧹 Consistency fixes, batch 3: tidy-up of leftovers, with guards
 
 **Status: 🚀 DEPLOYED to Test** (the owner, 23 Dec: "Yes can fix the bugs now", the audit's tidy-up; revert point 4831bd4). **Files:** app-common.js, origin.html, app.css, comic.css, shell-pills.css, the 8 live pages (`?v=2.64.1`), tests/check-v2-consistency.js (177 checks), tests/check-v2482.js (selector pin).
