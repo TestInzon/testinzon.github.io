@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.84.0] — 2026-12-24 AEDT — Origin at 100%: "Show verses as normal" switch
+
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner ("All yes" to item 3, Dec 24). **Files:** origin.html (`?v=2.84.0` on every page), tests/check-v2840.js (NEW), tests/check-v2800.js.
+
+- At 100% outside the A–G exams, a small switch "Show verses as normal" / "구절을 원래대로 보기" sits under the level line. Off by default, so the split line layout stays the default.
+- On, the verses show as at 90% and below (hidden words still merge into phrases). Off again brings back the short lines. Hidden and revealed words stay as they were.
+- The choice is saved on the device (`nl`) and, signed in, in the account's Origin settings (`users/<uid>/prefs/origin/set/nl`), so it follows the player. Same owner-only node as before; no database rule change.
+- The "i" note now ends by naming the switch, in English and Korean.
+- New check-v2840 (14 checks); check-v2800 updated for the new line-mode test.
+
 ## 🚀 [2.83.0] — 2026-12-24 AEDT — 🧹 Pages clear their own leftover connections
 
 **Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner ("Yes" to both deletes, Dec 24). **Files:** status.js, the live pages (`?v=2.83.0`), tests/check-v2830.js (NEW), tests/check-v2820.js.

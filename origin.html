@@ -296,6 +296,15 @@ body.has-kb .kb-hint { display: inline; }
 .level-note .info-i:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .layout-info { text-align: center; font-size: 0.82rem; color: var(--ink-light, inherit); max-width: 38rem; margin: -0.1rem auto 0.5rem; padding: 0.45rem 0.8rem; border-radius: 0.6rem; background: rgba(127,160,200,0.12); line-height: 1.45; }
 .layout-info[hidden] { display: none; }
+.layout-switch { text-align: center; margin: 0 auto 0.5rem; font-size: 0.82rem; }
+.layout-switch[hidden] { display: none; }
+.layout-switch button { display: inline-flex; align-items: center; gap: 0.45em; padding: 0.15rem 0.4rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink-light, inherit); font: inherit; cursor: pointer; opacity: 0.85; }
+.layout-switch button:hover, .layout-switch button:focus-visible { opacity: 1; }
+.layout-switch button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.layout-switch .ls-track { position: relative; width: 2.1em; height: 1.2em; border-radius: 999px; background: rgba(127,160,200,0.35); transition: background 0.15s; flex: none; }
+.layout-switch .ls-knob { position: absolute; top: 0.15em; left: 0.15em; width: 0.9em; height: 0.9em; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.25); transition: transform 0.15s; }
+.layout-switch button[aria-checked="true"] .ls-track { background: var(--accent, #2f6fd6); }
+.layout-switch button[aria-checked="true"] .ls-knob { transform: translateX(0.9em); }
 .global-controls {
   display: flex;
   align-items: center;
@@ -1864,20 +1873,20 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.83.0">
-<script src="grand.js?v=2.83.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.83.0">
-<link rel="stylesheet" href="icons.css?v=2.83.0">
-<script src="icons.js?v=2.83.0"></script>
-<script src="nav-groups.js?v=2.83.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.84.0">
+<script src="grand.js?v=2.84.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.84.0">
+<link rel="stylesheet" href="icons.css?v=2.84.0">
+<script src="icons.js?v=2.84.0"></script>
+<script src="nav-groups.js?v=2.84.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.83.0">
-<link rel="stylesheet" href="status.css?v=2.83.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.83.0">
-<script src="sfx.js?v=2.83.0"></script>
-<script src="conn.js?v=2.83.0"></script>
-<script src="status.js?v=2.83.0"></script>
-<script src="liquid-glass.js?v=2.83.0" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.84.0">
+<link rel="stylesheet" href="status.css?v=2.84.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.84.0">
+<script src="sfx.js?v=2.84.0"></script>
+<script src="conn.js?v=2.84.0"></script>
+<script src="status.js?v=2.84.0"></script>
+<script src="liquid-glass.js?v=2.84.0" defer></script>
 </head>
 <body class="grand">
 
@@ -1978,6 +1987,10 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
        recall of bits of a verse. Tap/click toggles; hover peeks on a
        mouse; Escape closes. -->
   <p class="layout-info" id="layoutInfo" role="note" hidden></p>
+  <!-- v2.84.0 (the owner, 24 Dec 2026): at 100% outside exams, a switch to show
+       the verses as normal instead of in short lines. Off by default.
+       Drawn by layoutInfoSync. -->
+  <p class="layout-switch" id="layoutSwitch" hidden></p>
 
 <button class="side-arrow left" id="arrowLeft" aria-label="Previous chapter" data-i18n-aria="org.prevChapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.9 6.2 9.1 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button class="side-arrow right" id="arrowRight" aria-label="Next chapter" data-i18n-aria="org.nextChapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 6.2 14.9 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -2196,7 +2209,8 @@ var TP_STRINGS = {
   "org.noteExam": { en: "Level {id} is an exam on Revelation {a}–{b}: {w} words are hidden across these chapters, Sealed is on, and only these chapters open.", ko: "레벨 {id}는 계시록 {a}–{b}장 시험이에요. 이 장들에 걸쳐 {w}단어가 가려지고, Sealed가 켜지며, 이 장들만 열려요." },
   "org.notePct": { en: "{p}%: about {p}% of each chapter's words are hidden. Levels A–G are exams on a group of chapters.", ko: "{p}%: 각 장 단어의 약 {p}%가 가려져요. 레벨 A–G는 장 묶음 시험이에요." },
   "org.layoutWhyBtn": { en: "Why does the layout change at 100%?", ko: "100%에서 왜 모양이 바뀌나요?" },
-  "org.layoutWhy": { en: "At 100%, each verse is set out in short lines, so revealing shows one piece of a verse at a time instead of the whole verse. That lets you recall small parts quickly, one after another.", ko: "100%에서는 각 구절을 짧은 줄로 나눠 보여 줘서, 드러낼 때 구절 전체가 아니라 한 조각씩 보여요. 작은 부분을 하나씩 빠르게 떠올려 볼 수 있어요." },
+  "org.layoutWhy": { en: "At 100%, each verse is set out in short lines by default, so revealing shows one piece of a verse at a time instead of the whole verse. That lets you recall small parts quickly, one after another. “Show verses as normal” turns this off.", ko: "100%에서는 기본으로 각 구절을 짧은 줄로 나눠 보여 줘서, 드러낼 때 구절 전체가 아니라 한 조각씩 보여요. 작은 부분을 하나씩 빠르게 떠올려 볼 수 있어요. ‘구절을 원래대로 보기’를 켜면 이 방식이 꺼져요." },
+  "org.layoutNormal": { en: "Show verses as normal", ko: "구절을 원래대로 보기" },
   "org.noteFull": { en: "100%: every word is hidden. Levels A–G are exams on a group of chapters.", ko: "100%: 모든 단어가 가려져요. 레벨 A–G는 장 묶음 시험이에요." },
   "org.noteZero": { en: "0%: nothing is hidden, so you can read it through. Levels A–G are exams on a group of chapters.", ko: "0%: 아무것도 가려지지 않아 끝까지 읽을 수 있어요. 레벨 A–G는 장 묶음 시험이에요." },
   "org.wcOn": { en: "Currently <b>showing</b> number of words behind the black bars if more than 1 word", ko: "현재 검은 막대 뒤 단어 수를 보여줘요 (1단어보다 많을 때)" },
@@ -2312,6 +2326,10 @@ let allStates={niv2011:{},niv1984:{},korean:{}};
 let lastPct={niv2011:null,niv1984:null,korean:null};
 let wordCountOn=true;
 let sealedMode=false;
+// v2.84.0 (the owner, 24 Dec 2026): at 100% the split line layout stays the
+// default; this switch shows the verses as normal instead. Saved as nl,
+// and carried on the account with the other Origin settings.
+let normalLayout=false;
 /* v2.63.0 (the owner, 23 Dec 2026: "Exam sets don't count, in fact remove
    those competency exams"): the three 🔖CE 2026 sets, their data,
    headings, styles and every CE-only branch are gone. Progress a
@@ -2843,7 +2861,7 @@ function applyLineMode(verse){
 
 function mergeAdjacent(root){
   const examOn=globalPct==='exam';
-  const lineMode=!examOn&&globalPct>=100;
+  const lineMode=!examOn&&globalPct>=100&&!normalLayout;
   if(lineMode){
     root.querySelectorAll('.verse').forEach(applyLineMode);
     return;
@@ -3740,6 +3758,7 @@ function layoutInfoSync(){
   const note=document.getElementById('levelNote'), box=document.getElementById('layoutInfo');
   if(!note||!box)return;
   const on=globalPct!=='exam'&&globalPct>=100;
+  layoutSwitchSync(on);
   if(!on){layoutInfoPinned=false;box.hidden=true;return;}
   const label=tpT("org.layoutWhyBtn");
   const btn=document.createElement('button');
@@ -3760,6 +3779,27 @@ function layoutInfoSync(){
     btn.onmouseleave=()=>show(layoutInfoPinned);
   }
   btn.onkeydown=e=>{if(e.key==='Escape'){layoutInfoPinned=false;btn.setAttribute('aria-expanded','false');show(false);}};
+}
+// v2.84.0: the "Show verses as normal" switch, shown where the "i" is.
+function layoutSwitchSync(on){
+  const row=document.getElementById('layoutSwitch');
+  if(!row)return;
+  if(!on){row.hidden=true;row.innerHTML='';return;}
+  const btn=document.createElement('button');
+  btn.type='button';btn.id='layoutSwitchBtn';
+  btn.setAttribute('role','switch');
+  btn.setAttribute('aria-checked',String(normalLayout));
+  const track=document.createElement('span');track.className='ls-track';
+  const knob=document.createElement('span');knob.className='ls-knob';track.appendChild(knob);
+  const label=document.createElement('span');label.textContent=tpT("org.layoutNormal");
+  btn.appendChild(track);btn.appendChild(label);
+  btn.onclick=()=>{
+    normalLayout=!normalLayout;
+    btn.setAttribute('aria-checked',String(normalLayout));
+    buildAllChapters();positionTrack();updateArrows();updateNav();
+    debounceSave(true);
+  };
+  row.innerHTML='';row.appendChild(btn);row.hidden=false;
 }
 function buildPctOptions(){
   const pSel=document.getElementById('globalPct');
@@ -4037,7 +4077,7 @@ function debounceSave(showIndicator){clearTimeout(saveTimer);saveTimer=setTimeou
 
 function saveState(showIndicator){
   try{
-    const d={v:4,t:currentTranslation,p:globalPct,dk:darkMode,ci:currentChapterIdx,lp:lastPct,wc:wordCountOn,sm:sealedMode,sp:preSealedPct,sw:preSealedWc,rs:readScale,el:examLevel,s:{}};
+    const d={v:4,t:currentTranslation,p:globalPct,dk:darkMode,ci:currentChapterIdx,lp:lastPct,wc:wordCountOn,sm:sealedMode,sp:preSealedPct,sw:preSealedWc,rs:readScale,el:examLevel,nl:normalLayout,s:{}};
     for(const tk in allStates){d.s[tk]={};for(const ci in allStates[tk]){d.s[tk][ci]={h:Array.from(allStates[tk][ci].hiddenSet),r:Array.from(allStates[tk][ci].revealedSet)};}}
     localStorage.setItem('thirteenPages',JSON.stringify(d));
     /* v2.68.0: a signed-in reader's Origin follows them (tpOriginSync, below). */
@@ -4061,6 +4101,7 @@ function loadState(){
       if(d.sm!==undefined)sealedMode=d.sm;
       if(d.sp!==undefined)preSealedPct=d.sp;
       if(d.sw!==undefined)preSealedWc=d.sw;
+      normalLayout=!!d.nl;
       if(d.rs!==undefined)readScale=Math.min(ZMAX,Math.max(ZMIN,d.rs));
       if(d.el)examLevel=d.el;
       if(d.s)for(const tk in d.s){if(!allStates[tk])allStates[tk]={};for(const ci in d.s[tk]){allStates[tk][parseInt(ci)]={hiddenSet:new Set(d.s[tk][ci].h),revealedSet:new Set(d.s[tk][ci].r)};}}
@@ -5045,7 +5086,7 @@ init();
     var parts = {};
     if (!d || typeof d !== "object") return parts;
     /* JSON round trip: Firebase refuses undefined values. */
-    parts.set = JSON.parse(JSON.stringify({ t: d.t, p: d.p, ci: d.ci, lp: d.lp || {}, wc: !!d.wc, sm: !!d.sm, sp: d.sp, sw: !!d.sw, rs: d.rs, el: d.el || null }));
+    parts.set = JSON.parse(JSON.stringify({ t: d.t, p: d.p, ci: d.ci, lp: d.lp || {}, wc: !!d.wc, sm: !!d.sm, sp: d.sp, sw: !!d.sw, rs: d.rs, el: d.el || null, nl: !!d.nl }));
     var s = d.s || {};
     Object.keys(s).forEach(function(tk){
       Object.keys(s[tk] || {}).forEach(function(ci){
@@ -5072,7 +5113,7 @@ init();
     tpOrgTimer = setTimeout(function(){ tpOrgWrite(tpOrgParts(tpOrgPending), false); }, 2000);
   };
   function tpOrgFromAccount(v){
-    var set = v.set || {}, d = { v: 4, t: set.t, p: set.p, ci: set.ci, lp: set.lp || {}, wc: !!set.wc, sm: !!set.sm, sp: set.sp, sw: !!set.sw, rs: set.rs, el: set.el || undefined, s: {} };
+    var set = v.set || {}, d = { v: 4, t: set.t, p: set.p, ci: set.ci, lp: set.lp || {}, wc: !!set.wc, sm: !!set.sm, sp: set.sp, sw: !!set.sw, rs: set.rs, el: set.el || undefined, nl: !!set.nl, s: {} };
     var s = v.s || {};
     Object.keys(s).forEach(function(tk){
       d.s[tk] = {};

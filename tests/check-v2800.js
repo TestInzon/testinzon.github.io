@@ -12,7 +12,7 @@ const org = fs.readFileSync(path.join(__dirname, "..", "origin.html"), "utf8");
 let pass = 0, fail = 0;
 function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n); } }
 check("info box sits under the level line", /<p class="level-note" id="levelNote"[^>]*><\/p>[\s\S]{0,500}<p class="layout-info" id="layoutInfo" role="note" hidden><\/p>/.test(org));
-check("line mode is still 100% outside exams (what the i explains)", /const lineMode=!examOn&&globalPct>=100;/.test(org));
+check("line mode is still 100% outside exams (what the i explains), unless the player shows verses as normal (v2.84.0)", /const lineMode=!examOn&&globalPct>=100&&!normalLayout;/.test(org));
 check("updateLevelNote syncs the i", /updateLevelNote\(\)\{[\s\S]{0,700}layoutInfoSync\(\);\n\}/.test(org));
 for (const k of ["org.layoutWhyBtn", "org.layoutWhy"]){
   const m = org.match(new RegExp('"' + k.replace(/\./g, "\\.") + '": \\{ en: "([^"]+)", ko: "([^"]+)" \\}'));
@@ -28,7 +28,7 @@ let note, box;
 const ctx = { document: { getElementById: id => id === "levelNote" ? note : id === "layoutInfo" ? box : null, createElement: () => mk(), createTextNode: t => ({ t }) },
   window: { matchMedia: () => ({ matches: true }) }, tpT: k => k, globalPct: 30 };
 vm.createContext(ctx);
-vm.runInContext("var layoutInfoPinned=false;\n" + fn, ctx);
+vm.runInContext("var layoutInfoPinned=false;\nfunction layoutSwitchSync(){}\n" + fn, ctx);
 const run = pct => { note = mk(); box = mk(); box.hidden = false; ctx.globalPct = pct; vm.runInContext("layoutInfoSync()", ctx); return { btn: note.children.find(c => c.id === "layoutInfoBtn"), box }; };
 check("no i at 90%", !run(90).btn && run(90).box.hidden === true);
 check("no i in an exam", !run("exam").btn);
