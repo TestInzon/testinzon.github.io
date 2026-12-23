@@ -1,0 +1,112 @@
+/* ═══════════════════════════════════════════════════════════
+   grand.css — v2.46.0 · the grand calm look for Home and Origin
+   ───────────────────────────────────────────────────────────
+   The owner, 23 Dec 2026: "let's revert to the previous design but
+   maybe even more grander and expensive for the Home and Origin",
+   then "All Yes" to: deeper Muse blue with a touch of gold, a
+   large cover-art banner on Home, softer shadows, bigger refined
+   type and a gentle fade-in.
+
+   Loaded on home.html and origin.html (body.grand), after the
+   page's own styles. Friends, Profile, Settings and sign-in keep
+   the plain calm look (no comic.css, no grand.css).
+
+   READING RULE: Origin's verse text, its controls and its reading
+   area are untouched. The deep blue lives only in the hero band
+   behind the logo, and ends before the first control.
+   ═══════════════════════════════════════════════════════════ */
+
+body.grand{
+  --grand-deep:#06245E;          /* Muse blue, deepened */
+  --grand-mid:#0B4AA8;
+  --grand-gold:#C9A227;          /* a quiet, metallic gold */
+  --grand-gold-light:#EBCB6B;
+  --grand-hero-end:292px;        /* 72px top offset + 216px band, plus a little */
+  --grand-fade:24px;             /* fully faded by the first content row (band margin 28px) */
+  --grand-shadow:0 1px 2px rgba(8,28,70,.06), 0 20px 48px -18px rgba(8,28,70,.22);
+  --grand-shadow-hover:0 2px 4px rgba(8,28,70,.08), 0 28px 60px -16px rgba(8,28,70,.30);
+  background-color:var(--paper, var(--parchment));
+  background-image:
+    radial-gradient(ellipse 60% 200px at 50% calc(var(--grand-hero-end) - 30px), rgba(235,203,107,.28) 0, rgba(235,203,107,0) 100%),
+    radial-gradient(ellipse 90% 340px at 50% 0, var(--grand-mid) 0, rgba(11,74,168,0) 100%),
+    linear-gradient(180deg, var(--grand-deep) 0, var(--grand-deep) var(--grand-hero-end), rgba(6,36,94,0) calc(var(--grand-hero-end) + var(--grand-fade)));
+  background-repeat:no-repeat;
+}
+html[data-theme="dark"] body.grand{
+  --grand-deep:#04173D;
+  --grand-mid:#0A3780;
+  --grand-shadow:0 1px 2px rgba(0,0,0,.4), 0 20px 48px -18px rgba(0,0,0,.6);
+  --grand-shadow-hover:0 2px 4px rgba(0,0,0,.5), 0 28px 60px -16px rgba(0,0,0,.7);
+}
+@media (max-width:640px){ body.grand{ --grand-hero-end:254px; --grand-fade:20px; } }  /* 72 + 178 band */
+
+/* A gold hairline where the blue meets the page. */
+body.grand .logo-band{ position:relative; margin-bottom:28px; }
+body.grand .logo-band::after{
+  content:""; position:absolute; left:50%; bottom:-4px; width:min(360px, 70%); height:1px;
+  transform:translateX(-50%);
+  background:linear-gradient(90deg, rgba(201,162,39,0), var(--grand-gold-light) 50%, rgba(201,162,39,0));
+}
+/* The page name: bigger, refined, white, with spaced gold small caps feel. */
+body.grand .logo-band-word{
+  color:#FFF; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  font-size:clamp(1.05rem, .9rem + .6vw, 1.35rem);
+  text-shadow:0 2px 18px rgba(0,0,0,.35);
+}
+body.grand .logo-band img{ filter:drop-shadow(0 10px 28px rgba(0,0,0,.35)); }
+
+/* ── Panels: softer, deeper, rounder ── */
+body.grand .panel{
+  border:1px solid rgba(8,28,70,.08); border-radius:22px;
+  box-shadow:var(--grand-shadow);
+  animation:grandRise .6s cubic-bezier(.2,.8,.2,1) both;
+}
+html[data-theme="dark"] body.grand .panel{ border-color:rgba(255,255,255,.06); }
+body.grand #homeMain > .panel:nth-of-type(2){ animation-delay:.08s; }
+body.grand #homeMain > .panel:nth-of-type(3){ animation-delay:.16s; }
+body.grand .panel > h2{
+  font-size:clamp(1.25rem, 1.1rem + .5vw, 1.5rem); font-weight:700; letter-spacing:-.01em;
+  display:flex; align-items:center; gap:12px;
+}
+body.grand .panel > h2::before{
+  content:""; flex:none; width:4px; height:1.1em; border-radius:2px;
+  background:linear-gradient(180deg, var(--grand-gold-light), var(--grand-gold));
+}
+
+/* ── Home: the tiles wear their cover art ── */
+body.grand .game-tile{
+  border:1px solid rgba(8,28,70,.08); border-radius:18px; padding:12px 12px 16px;
+  box-shadow:0 1px 2px rgba(8,28,70,.05);
+  transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, border-color .25s ease;
+}
+body.grand .game-tile:hover{ transform:translateY(-4px); box-shadow:var(--grand-shadow-hover); border-color:rgba(201,162,39,.55); }
+body.grand .game-tile .tile-cover{ display:none; }
+body.grand .game-tile.has-cover .tile-icon{ display:none; }
+body.grand .game-tile.has-cover .tile-visual{
+  height:auto; aspect-ratio:16 / 9; margin:0 0 12px; border-radius:12px; overflow:hidden;
+  background:var(--grand-deep);
+}
+body.grand .game-tile.has-cover .tile-cover{
+  display:block; width:100%; height:100%; object-fit:cover;
+  transition:transform .6s cubic-bezier(.2,.8,.2,1);
+}
+body.grand .game-tile.has-cover:hover .tile-cover{ transform:scale(1.035); }
+body.grand .game-tile .tile-title{ font-size:1.2rem; letter-spacing:-.01em; }
+body.grand .game-tile .tile-cta span{
+  background:linear-gradient(180deg, #1C6FE0, #0A4DB3); color:#FFF;
+  border:1px solid rgba(201,162,39,.65); border-radius:999px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 6px 16px -6px rgba(10,77,179,.6);
+}
+/* Study holds one tile: it spans the shelf as a wide banner. */
+body.grand #studyPanel .game-tiles{ grid-template-columns:1fr; }
+@media (min-width:700px){
+  body.grand #studyPanel .game-tile.has-cover{ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); column-gap:20px; align-items:center; }
+  body.grand #studyPanel .game-tile.has-cover .tile-visual{ grid-row:1 / span 3; margin:0; }
+}
+
+@keyframes grandRise{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce){
+  body.grand .panel{ animation:none; }
+  body.grand .game-tile, body.grand .game-tile .tile-cover{ transition:none; }
+  body.grand .game-tile:hover, body.grand .game-tile.has-cover:hover .tile-cover{ transform:none; }
+}

@@ -14,9 +14,31 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.45.1] — 2026-12-23 AEDT — 🧭 Menu groups: headings line up with the other rows
+## 🔨 [2.46.0] — 2026-12-23 AEDT — 🎭 The look split: calm hub, grand Home and Origin, games pushed further
 
-**Status: 🔨 BUILT** (found on the v2.45.0 walk on Test). **Files:** app-common.js, origin.html, tests/check-v2450.js, CHANGELOG.md.
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `look-split`, rebased onto main after v2.45.1; waits for the owner's yes to go on Test). **Source:** the owner, 23 Dec 2026: "let's revert to the previous design but maybe even more grander and expensive for the Home and Origin. And allow the complete change in vibe for the Games", then "All Yes" to: Friends, Profile, Settings and sign-in back to the calm look too; Home and Origin in deeper Muse blue with a touch of gold, a large cover-art banner on Home, softer shadows, bigger refined type and a gentle fade-in; the games pushed further with a darker stage, the art at full strength and bigger comic numbers and bursts. **Files:** grand.css (NEW), comic.css, home.html, origin.html, index.html, friends.html, profile.html, settings.html, tests/check-v2460.js (NEW), tests/check-v2430.js, CHANGELOG.md. No database-rules change.
+
+### 🔙 1 · The hub pages go back to the calm look
+- index (sign-in), Home, Friends, Profile, Settings and Origin no longer load comic.css or the comic fonts. comic.css now loads on the two game pages only; its hub burst background and the "clean register" are removed.
+
+### ✨ 2 · Home and Origin: the grand calm look (grand.css)
+- A deep Muse-blue hero behind the logo with a soft gold glow and a gold hairline where it meets the page. The blue fades out before the first control, so Origin's reading area, controls and verse text are untouched.
+- The page name in white spaced capitals; section headings bigger, with a small gold bar.
+- Softer, deeper, rounder panels that rise gently into place (off under reduced motion).
+- **Home's tiles wear their cover art** (language-matched, the same files as the title cards); Origin's tile spans the Study shelf as a wide banner. The icons stay as the fallback until a cover loads. Play buttons are deep blue pills with a gold edge.
+
+### 🎮 3 · The games pushed further (comic.css section 8)
+- A darker stage around the full-strength backdrop art.
+- A much bigger countdown with a spinning gold burst behind each number; a bigger result score and bigger clocks; the game title in white comic letters with a gold drop.
+
+### ✅ Tests
+- tests/check-v2460.js — 45/45 (which pages load what, Origin's reading area untouched, the hero fade ends before content on computer and phone, dark theme, reduced motion, and a walk of the cover picker in English and Korean). check-v2430 trimmed to the two game pages (13/13). Others still pass: v2420 24/24, v2440 28/28, v2450 35/35.
+
+---
+
+## 🚀 [2.45.1] — 2026-12-23 AEDT — 🧭 Menu groups: headings line up with the other rows
+
+**Status: 🚀 DEPLOYED to Test** (23 Dec 2026, Pages run #118, commit 68bb7a2; found on the v2.45.0 walk on Test; revert point 7f1363b). **Files:** app-common.js, origin.html, tests/check-v2450.js, CHANGELOG.md.
 - The Study and Games headings carried their emoji inside the text, so they sat 12px left of Home, Friends and Settings with a smaller icon. They now use the same icon slot and label as every other row (new strings `nav.study` / `nav.games`, English and Korean, in the hub table and Origin's).
 
 ---

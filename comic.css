@@ -6,10 +6,12 @@
    manga/comic panels: thick black ink outlines, gold-and-red
    bursts, speed lines, chunky outlined lettering, chibi cast.
 
-   Loaded LAST on every live page (index, home, friends,
-   profile, settings, origin, fast-victorious, stamp) so the
-   shared shell stays identical everywhere. The dormant pages
-   (impostor, messages) do not load it.
+   v2.46.0 (the owner, 23 Dec 2026, "allow the complete change in
+   vibe for the Games" + "All Yes"): loaded LAST on the two game
+   pages ONLY (fast-victorious, stamp). Home, Origin, Friends,
+   Profile, Settings and sign-in went back to the calm look
+   (Home and Origin wear grand.css). Section 8 pushes the games
+   further: a darker stage, bigger comic numbers and bursts.
 
    LEGIBILITY RULE: reading text never changes. Body copy and
    Origin's verse text keep Lexend / Noto Sans KR at their own
@@ -35,28 +37,8 @@ html[data-theme="dark"]{
   --comic-shadow-sm:3px 3px 0 #000;
 }
 
-/* ── 1 · THE PAGE: a gold burst with speed lines and halftone ──
-   Hub pages and Origin get the burst behind everything; the
-   game pages keep their generated backdrop (game-frame.css). */
-body:not(.game-page){
-  background-color:var(--comic-gold);
-  background-image:
-    radial-gradient(circle at 50% 18%, rgba(255,255,255,.85) 0, rgba(255,255,255,0) 42%),
-    repeating-conic-gradient(from 0deg at 50% 18%, rgba(255,255,255,.22) 0deg 4deg, rgba(255,255,255,0) 4deg 12deg),
-    radial-gradient(rgba(16,17,20,.13) 1.2px, transparent 1.4px);
-  background-size:auto, auto, 9px 9px;
-  background-attachment:fixed;
-}
-html[data-theme="dark"] body:not(.game-page){
-  background-color:#0E1424;
-  background-image:
-    radial-gradient(circle at 50% 18%, rgba(255,194,26,.30) 0, rgba(255,194,26,0) 45%),
-    repeating-conic-gradient(from 0deg at 50% 18%, rgba(255,194,26,.10) 0deg 4deg, rgba(255,194,26,0) 4deg 12deg),
-    radial-gradient(rgba(255,255,255,.07) 1.2px, transparent 1.4px);
-  background-size:auto, auto, 9px 9px;
-}
-/* The calm dot canvas retires under the burst. */
-body:not(.game-page) #projBg{ display:none; }
+/* ── 1 · (retired in v2.46.0) the hub burst background: the hub
+   pages went back to the calm look and no longer load this file. */
 
 /* ── 2 · LETTERING: chunky outlined comic titles ── */
 .logo-band-word,
@@ -171,37 +153,44 @@ body.game-page #modePanel .mode-choice:hover{ background-color:#FFF4CC; }
   button:active:not(:disabled){ transform:none; }
 }
 
-/* ── 7 · THE CLEAN REGISTER: Home and Origin ──
-   The owner, 23 Dec 2026: "But cleaner on the home and origin".
-   The same language — ink lines, comic lettering, gold — at a
-   quieter volume: a plain paper ground with one soft gold glow
-   at the top (no speed lines, no halftone), thinner lines,
-   small shadows, and calm controls. Origin is a reading tool,
-   so nothing here comes near its verse text. */
-body.comic-clean{
-  --comic-line-w:2px;
-  --comic-shadow:3px 3px 0 var(--ink-line);
-  --comic-shadow-sm:2px 2px 0 var(--ink-line);
-  background-color:var(--paper);
-  background-image:radial-gradient(ellipse 70% 320px at 50% 0, rgba(255,194,26,.38) 0, rgba(255,194,26,0) 100%);
-  background-size:auto;
-}
-html[data-theme="dark"] body.comic-clean{
-  --comic-shadow:3px 3px 0 #000;
-  --comic-shadow-sm:2px 2px 0 #000;
-  background-color:var(--paper);
-  background-image:radial-gradient(ellipse 70% 320px at 50% 0, rgba(255,194,26,.16) 0, rgba(255,194,26,0) 100%);
-}
-body.comic-clean .logo-band-word{
-  font-size:clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem);
-  -webkit-text-stroke:1.5px var(--ink-line);
-  text-shadow:3px 3px 0 var(--comic-gold);
-}
-body.comic-clean .panel > h2{ font-size:clamp(1.3rem, 1.1rem + .8vw, 1.7rem); }
-body.comic-clean button:not(.primary){ box-shadow:none; border-width:2px; }
-body.comic-clean button.primary, body.comic-clean .tile-cta span{ font-size:1.1rem; }
-
 /* v2.44.0 — the mode cards carry the ink line like every other
    comic frame (v2.43.0 walk: they kept a thin grey border). */
 body.game-page #modePanel .mode-choice{ border:var(--comic-line-w) solid var(--ink-line); }
 body.game-page .vp button{ border-width:2px; box-shadow:2px 2px 0 var(--ink-line); }
+
+/* ── 8 · v2.46.0 · THE GAMES PUSHED FURTHER ──
+   The owner, 23 Dec 2026 ("All Yes" to: a darker stage, the art at
+   full strength, bigger comic numbers and bursts). The backdrop
+   art stays at full strength; the stage around it goes deeper so
+   the panels and numbers pop like a comic page under a spotlight. */
+body.game-page{ background-color:#05070D; }
+body.game-page .game-bg::after,
+html[data-theme="dark"] body.game-page .game-bg::after{
+  opacity:1;
+  background:
+    radial-gradient(ellipse 85% 70% at 50% 38%, rgba(5,7,13,0) 0%, rgba(5,7,13,.55) 62%, rgba(5,7,13,.92) 100%),
+    linear-gradient(180deg, rgba(5,7,13,.35) 0%, rgba(5,7,13,0) 22%, rgba(5,7,13,0) 70%, rgba(5,7,13,.55) 100%);
+}
+/* The game title over the dark stage: white comic letters, gold drop. */
+body.game-page #sdHero .logo-band-word{ color:#FFF; text-shadow:5px 5px 0 var(--comic-gold), 8px 8px 0 var(--ink-line); }
+/* Countdown: bigger, with a gold burst behind it. */
+body.game-page .cd-num{
+  font-size:clamp(7rem, 4rem + 12vw, 13rem); line-height:1;
+  -webkit-text-stroke:6px var(--ink-line);
+  text-shadow:10px 10px 0 var(--comic-red), 14px 14px 0 var(--ink-line);
+  isolation:isolate;
+}
+body.game-page .cd-num::before{
+  content:""; position:absolute; left:50%; top:50%; z-index:-1;
+  width:2.4em; height:2.4em; transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(from 0deg, rgba(255,194,26,.95) 0deg 9deg, rgba(255,194,26,0) 9deg 20deg);
+  -webkit-mask:radial-gradient(circle, #000 0 30%, transparent 70%); mask:radial-gradient(circle, #000 0 30%, transparent 70%);
+  pointer-events:none;
+}
+body.game-page .cd-num.slam::before{ animation:comicBurstSpin .9s ease-out both; }
+@keyframes comicBurstSpin{ from{ transform:translate(-50%,-50%) rotate(-25deg) scale(.6); opacity:0; } to{ transform:translate(-50%,-50%) rotate(0) scale(1); opacity:1; } }
+/* Result score: bigger. */
+body.game-page .score-big{ font-size:clamp(3.4rem, 2.2rem + 4vw, 5.6rem); -webkit-text-stroke:3px var(--ink-line); text-shadow:6px 6px 0 var(--comic-gold), 9px 9px 0 var(--ink-line); }
+/* Clocks: bigger comic digits. */
+body.game-page #stClock, body.game-page #targetElapsed{ font-size:clamp(1.6rem, 1.2rem + 1.2vw, 2.3rem); }
+@media (prefers-reduced-motion: reduce){ body.game-page .cd-num.slam::before{ animation:none; } }

@@ -133,13 +133,12 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css">
+<!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
+<link rel="stylesheet" href="grand.css">
 <link rel="stylesheet" href="nav-groups.css">
 <script src="nav-groups.js" defer></script>
 </head>
-<body class="comic-clean">
+<body class="grand">
 <canvas id="projBg" aria-hidden="true"></canvas>
 <div id="topbar"></div>
 <div id="sidebar"></div>
@@ -201,7 +200,7 @@
     <h2 data-i18n="home.studyH">📖 Study</h2>
     <div class="game-tiles">
       <a class="game-tile" href="origin.html">
-        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-origin.png" alt=""></div>
+        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-origin.png" alt=""><img class="tile-cover" data-cover="origin" alt="" width="1280" height="720" decoding="async"></div>
         <div class="tile-title">Origin</div>
         <div class="tile-sub" data-i18n="home.tileOriginSub">The main part of the Project: read Revelation and hide the words as you learn them.</div>
         <div class="tile-cta"><span data-i18n="home.openOrigin">📖 Open Origin</span></div>
@@ -213,7 +212,7 @@
     <h2 data-i18n="home.gamesH">🎮 Games</h2>
     <div class="game-tiles">
       <a class="game-tile" href="fast-victorious.html">
-        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-showdown.png" alt=""></div>
+        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-showdown.png" alt=""><img class="tile-cover" data-cover="showdown" alt="" width="1280" height="720" decoding="async"></div>
         <div class="tile-title">Fast &amp; Victorious</div>
         <div class="tile-sub" data-i18n="home.tileShowdownSub">Recite verses from memory — solo or in multiplayer matches with friends, up to 10 players.</div>
         <div class="tile-cta"><span data-i18n="home.play">🎮 Play</span></div>
@@ -225,7 +224,7 @@
            (assets/icons/icon-stamp.png), replacing the v1
            placeholder SVG. -->
       <a class="game-tile" href="stamp.html">
-        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-stamp.png" alt=""></div>
+        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-stamp.png" alt=""><img class="tile-cover" data-cover="stamp" alt="" width="1280" height="720" decoding="async"></div>
         <div class="tile-title">Stamp the Word</div>
         <div class="tile-sub" data-i18n="home.tileStampSub">Verses with words missing — stamp them in against the clock, solo or with friends, up to 10 players.</div>
         <div class="tile-cta"><span data-i18n="home.play">🎮 Play</span></div>
@@ -444,7 +443,22 @@ if ("IntersectionObserver" in window){
     }).observe(invPanelWatch);
   }
 }
+// v2.46.0: the tiles wear their language-matched cover art (the
+// same files the title cards and the preloads above use). The
+// icon stays in the markup as the fallback until the cover loads.
+function homeCovers(){
+  var imgs = document.querySelectorAll("img.tile-cover[data-cover]");
+  for (var i = 0; i < imgs.length; i++){
+    var def = RRG.GAME_CARDS && RRG.GAME_CARDS[imgs[i].getAttribute("data-cover")];
+    var src = def ? RRG.gameCover(def) : "";
+    if (src && imgs[i].getAttribute("src") !== src){
+      imgs[i].onload = function(){ this.closest(".game-tile").classList.add("has-cover"); };
+      imgs[i].src = src;
+    }
+  }
+}
 function renderAll(){
+  homeCovers();
   if (!guardRoute()) return;
   revealHome();
   renderInvites();

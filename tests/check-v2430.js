@@ -1,11 +1,14 @@
 // check-v2430 — the cover-art comic look, site-wide (v2.43.0).
 // node tests/check-v2430.js
+// v2.46.0: the comic look now covers the two game pages only (the owner, "All Yes"
+// to the hub pages going back to the calm look); the clean register retired.
+// Those pins moved to check-v2460.js.
 const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0;
 function check(name, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + name); } }
-const live = ["index.html","home.html","friends.html","profile.html","settings.html","origin.html","fast-victorious.html","stamp.html"];
+const live = ["fast-victorious.html","stamp.html"];
 const dormant = ["impostor.html","messages.html"];
 const css = read("comic.css");
 for (const p of live){
@@ -23,7 +26,5 @@ check("legibility: no rule targets plain paragraphs", !/(^|[\s,}])p\s*[{,]/.test
 check("legibility: Origin's verse containers are not targeted", !/\.(verse|chapter|ch-text|passage)\b/.test(css));
 check("dark theme: comic paper and shadow redefined for dark", /html\[data-theme="dark"\]\{[^}]*--comic-paper/.test(css));
 check("motion: press-down effect off under reduced motion", /prefers-reduced-motion[\s\S]*button:active/.test(css));
-for (const p of ["home.html","origin.html"]) check("clean: " + p + " uses the clean register", /<body class="comic-clean">/.test(read(p)));
-check("clean: no speed lines or halftone in the clean register", (function(){ const m = css.match(/body\.comic-clean\{[^}]*\}/); return !!m && !/conic|1\.2px/.test(m[0]); })());
 console.log("check-v2430: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);
