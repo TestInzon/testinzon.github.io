@@ -24,6 +24,8 @@ const order = ['id="youPanel"', 'id="statusPanel"', 'id="accounts"', 'id="signOu
 check("Account page has every section", order.every(i => i > 0));
 check("sections run: signed in, online status, accounts, sign out, delete last", order.every((v, i) => i === 0 || v > order[i - 1]));
 check("signed-in sections wait for the account (hidden until known)", /<div id="acctMain" class="hidden">/.test(acc) && acc.indexOf('id="acctMain"') < order[0]);
+check("v2.73.2: signed-in sections paint at once from the device's account list (no blank page)", /function renderFromDeviceList\(\)[\s\S]{0,400}rrgActiveSlot\(\)[\s\S]{0,400}\$\("acctMain"\)\.classList\.remove\("hidden"\)/.test(acc) && acc.indexOf("renderFromDeviceList();\ninitAnalytics();\nRRG.init();") > 0);
+check("v2.73.2: delete is its own danger panel, last", /<div class="panel panel-danger" id="delete">/.test(acc) && /\.panel\.panel-danger\{/.test(read("app.css")));
 check("guest and accounts-off notes exist", /id="acctGuestPanel"/.test(acc) && /id="acctOffPanel"/.test(acc));
 ["signOutBtn", "deleteBtn", "deleteConfirmInput", "addAccountBtn", "deviceAccountsList", "switchSendBtn", "switchEmailInput", "acctEmailText"].forEach(id => {
   check("Account page has #" + id + " and wires it", acc.indexOf('id="' + id + '"') > 0 && acc.indexOf('$("' + id + '")') > 0);

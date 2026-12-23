@@ -11,9 +11,9 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.74.0">
-<link rel="stylesheet" href="icons.css?v=2.74.0">
-<script src="icons.js?v=2.74.0"></script>
+<link rel="stylesheet" href="app.css?v=2.74.1">
+<link rel="stylesheet" href="icons.css?v=2.74.1">
+<script src="icons.js?v=2.74.1"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -65,13 +65,13 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.74.0">
-<script src="nav-groups.js?v=2.74.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.74.1">
+<script src="nav-groups.js?v=2.74.1" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.74.0">
-<script src="sfx.js?v=2.74.0"></script>
-<script src="conn.js?v=2.74.0"></script>
-<script src="liquid-glass.js?v=2.74.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.74.1">
+<script src="sfx.js?v=2.74.1"></script>
+<script src="conn.js?v=2.74.1"></script>
+<script src="liquid-glass.js?v=2.74.1" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -133,25 +133,23 @@
     </div>
   </div>
 
-  <div class="panel" id="delete">
-    <div class="danger-zone" style="margin-top:0;">
-      <h3 data-i18n="set.dangerH">Danger zone — delete account</h3>
-      <p class="note u-flat" data-i18n-html="set.dangerNote">Deleting your account removes your profile, stats, personal trackers and friend code, and takes you out of every friend's list. This cannot be undone. To confirm, type <b>DELETE</b> below.</p>
-      <div class="row" style="margin-top:10px;">
-        <div class="field"><label for="deleteConfirmInput" data-i18n="set.typeDelete">Type DELETE to confirm</label>
-          <input type="text" class="confirm-input" id="deleteConfirmInput" placeholder="DELETE" autocomplete="off"></div>
-        <div class="field"><button id="deleteBtn" class="danger" disabled data-i18n="set.deleteBtn">Delete my account</button></div>
-      </div>
-      <p class="note" id="deleteStatus"></p>
+  <div class="panel panel-danger" id="delete">
+    <h2 data-i18n="set.dangerH">Danger zone — delete account</h2>
+    <p class="note u-flat" data-i18n-html="set.dangerNote">Deleting your account removes your profile, stats, personal trackers and friend code, and takes you out of every friend's list. This cannot be undone. To confirm, type <b>DELETE</b> below.</p>
+    <div class="row" style="margin-top:10px;">
+      <div class="field"><label for="deleteConfirmInput" data-i18n="set.typeDelete">Type DELETE to confirm</label>
+        <input type="text" class="confirm-input" id="deleteConfirmInput" placeholder="DELETE" autocomplete="off"></div>
+      <div class="field"><button id="deleteBtn" class="danger" disabled data-i18n="set.deleteBtn">Delete my account</button></div>
     </div>
+    <p class="note" id="deleteStatus"></p>
   </div>
 </div>
 
-<script src="firebase-config.js?v=2.74.0"></script>
+<script src="firebase-config.js?v=2.74.1"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="app-common.js?v=2.74.0"></script>
+<script src="app-common.js?v=2.74.1"></script>
 <script>
 "use strict";
 // ── Account page (v2.73.1) ──
@@ -163,6 +161,20 @@
 // account) and account.html#delete (Delete account…). The signed-in
 // panels wait for the account, so the jump runs once they show.
 const acctState = { hashHandled: false };
+// No-snapping rule: the signed-in sections paint at once from this
+// device's account list (the active account's entry), then the live
+// account confirms them, or swaps in the guest note.
+function renderFromDeviceList(){
+  try {
+    const slot = rrgActiveSlot();
+    const entry = RRG.accountsList().filter(function(e){ return e.slot === slot; })[0];
+    if (!entry || !entry.uid) return;
+    $("acctMain").classList.remove("hidden");
+    $("acctEmailText").textContent = entry.email || "";
+    renderDeviceAccounts();
+    handleAccountHash();
+  } catch(e){}
+}
 function renderAccount(){
   const off = !RRG.available;
   $("acctOffPanel").classList.toggle("hidden", !off);
@@ -222,7 +234,7 @@ function renderDeviceAccounts(){
   if (!wrap) return;
   RRG.refreshActiveAccountEntry();
   const list = RRG.accountsList();
-  const active = (typeof RRG._slot === "number") ? RRG._slot : 0;
+  const active = (typeof RRG._slot === "number") ? RRG._slot : rrgActiveSlot();
   const armedSlot = (typeof armedRemoveSlot !== "undefined") ? armedRemoveSlot : -1;
   wrap.innerHTML = list.map(function(e){
     const isActive = e.slot === active;
@@ -314,6 +326,7 @@ $("deleteBtn").addEventListener("click", async function(){
 renderShell();
 RRG.applyI18n(document);
 document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); if (RRG.user) renderDeviceAccounts(); });
+renderFromDeviceList();
 initAnalytics();
 RRG.init();
 RRG.onChange(function(){ renderShell(); renderAccount(); });

@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.74.1] — 2026-12-23 AEDT — 👤 Account page: no blank wait, a clear delete section
+
+**Status: 🚀 DEPLOYED to Test** (follow-up to v2.73.1, found walking it on a phone). **Files:** account.html, app.css, icons.js, the live pages (`?v=2.74.1`), tests/check-v2731.js.
+
+### 🔍 What the walk showed
+- The page stayed blank under its title for about a second, until the account loaded (the owner's no-snapping rule).
+- The delete section sat as a pink box inside a white panel.
+
+### 🔧 Changes
+- The signed-in sections paint at once from this device's account list (the active account's name, email and the other accounts), then the live account confirms them, or swaps in the guest note.
+- Delete account is one red-tinted panel of its own, still last (the old .danger-zone box style is gone; nothing else used it). "Signed in" has its key icon.
+
+### ✅ Checks
+- tests/check-v2731.js — 2 more checks (50).
+
+---
+
 ## 🚀 [2.74.0] — 2026-12-24 AEDT — ↕️ Room between "Preview passage" and the section under it
 
 **Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 23 Dec 2026 ("spacing between this button and “PASSAGE SOURCE” needs to be adjusted"). **Files:** app.css, the live pages (`?v=2.74.0`), tests/check-v2740.js (NEW).
