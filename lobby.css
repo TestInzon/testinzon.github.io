@@ -343,4 +343,14 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
   body.game-page .pg-bar .lv3-wait{ flex:1 1 auto; justify-content:center; min-height:56px; padding:0 10px; font-size:.9rem; text-align:center; }
   body.game-page .pg-bar #mpMuteBtn{ flex:none; }
   body.pgbar-on .sd-chat-pill{ bottom:calc(96px + env(safe-area-inset-bottom)); }
+  /* v2.65.1: a stranger's friend-request button squeezed the name to
+     nothing in a phone row; it becomes a round drawn icon in the card's
+     corner (its words stay for screen readers). */
+  body.game-page #stageMain #lobbyPanel.lv3 .seat-card button[data-addfriend]{ position:absolute; top:6px; right:6px; width:30px; height:30px;
+    min-height:0; padding:0; font-size:0; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; --lv3-i:var(--lv3-i-userplus); }
+  body.game-page #stageMain #lobbyPanel.lv3 .seat-card button[data-addfriend]::before{ content:""; width:16px; height:16px; background:currentColor;
+    -webkit-mask:var(--lv3-i) center / contain no-repeat; mask:var(--lv3-i) center / contain no-repeat; }
+  body.game-page #stageMain #lobbyPanel.lv3 .seat-card:has(.row-menu-btn) button[data-addfriend]{ right:40px; }
+  body.game-page #lobbyPanel.lv3 .seat-card:has(button[data-addfriend]) .seat-main{ padding-right:30px; }
+  body.game-page #lobbyPanel.lv3 .seat-card:has(button[data-addfriend]):has(.row-menu-btn) .seat-main{ padding-right:64px; }
 }

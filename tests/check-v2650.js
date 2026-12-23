@@ -100,7 +100,9 @@ const tick = () => new Promise(r => setImmediate(r));
     const go = sliceFn(s, "sdMaybeGo");
     check(page + ": Go! is spoken with the go sound", /sfx\("go"\); sdAnnounce\(RRG\.t\("sd\.go"\), null, 650\); sfxSay\("go"\);/.test(go) && (go.match(/sfxSay\("go"\)/g) || []).length === (go.match(/sfx\("go"\)/g) || []).length);
     check(page + ": the voice follows the language the page shows", /function sfxLang\(\)\{[\s\S]*?rrgLangDrawn\(\)[\s\S]*?=== "ko" \? "ko" : "en"/.test(s) && /tp-lang-change", function\(\)\{ setTimeout\(sfxVoicePreload, 0\); \}/.test(s));
-    check(page + ": loads sfx.js and race announcer clips at v2.65.0", /sfx\.js\?v=2\.65\.0/.test(s) && /VOICE_V = "2\.65\.0"/.test(read("sfx.js")));
+    // v2.65.1: the page's ?v= follows every release (check-v2462 pins it to
+    // the newest CHANGELOG entry); only the clips' own VOICE_V stays at 2.65.0.
+    check(page + ": loads sfx.js (current ?v=) and the 2.65.0 announcer clips", /sfx\.js\?v=\d+\.\d+\.\d+/.test(s) && /VOICE_V = "2\.65\.0"/.test(read("sfx.js")));
   }
   const st = read("stamp.html");
   check("stamp.html: the solo count is the same READY + 3-2-1 as a room", /stSolo\.startAt = Date\.now\(\) \+ MP_COUNTDOWN_MS;/.test(st) && /setTimeout\(stSoloBegin, MP_COUNTDOWN_MS\)/.test(st) && !/stSolo\.startAt = Date\.now\(\) \+ 3000/.test(st));

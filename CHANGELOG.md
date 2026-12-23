@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.65.1] — 2026-12-23 AEDT — 🏟️ Phone seats keep the player's name
+
+**Status: 🚀 DEPLOYED to Test** (found in the Korean dark-mode phone check; revert point 14bd527). **Files:** lobby.css, app-common.js, the live pages (`?v=2.65.1`), tests/check-v2651.js (NEW).
+
+### 🔍 Root cause
+- On a phone the seats are two-column rows, and a signed-in stranger's "Send request" button sat in the same row as the name. The name column may shrink to nothing, so a long label (Korean "요청 보내기" with its emoji) hid the name.
+
+### 🔧 Changes
+- On phones the request button becomes a round drawn icon in the card's corner (left of Stamp's ⋯ when both show); its words stay for screen readers and the name keeps its room.
+- "Send request" lost its emoji in English and Korean (every page that shows it).
+
+### ✅ Checks
+- tests/check-v2651.js — 7 checks; fails on v2.65.0.
+
+---
+
 ## 🚀 [2.65.0] — 2026-12-23 AEDT — 📣 The race announcer on the countdown
 
 **Status: 🚀 DEPLOYED to Test** (the owner: an announcer on the countdown, voiced in ElevenLabs; revert point b7105b7). **Files:** assets/announcer/ (NEW, 10 clips), sfx.js, fast-victorious.html, stamp.html, app.css, the live pages (`?v=2.65.0`), tests/check-v2650.js (NEW).

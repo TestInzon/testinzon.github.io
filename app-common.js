@@ -3017,7 +3017,7 @@ const RRG_STRINGS = {
   "fr.decline":      { en: "✖ Decline", ko: "✖ 거절" },
   "fr.requestSent":  { en: "⏳ Request sent", ko: "⏳ 요청 보냄" },
   "fr.sending":      { en: "⏳ Sending…", ko: "⏳ 보내는 중…" },
-  "fr.sendRequest":  { en: "📨 Send request", ko: "📨 요청 보내기" },
+  "fr.sendRequest":  { en: "Send request", ko: "요청 보내기" },
   "fr.requestGone":  { en: "That request isn't there any more.", ko: "그 요청은 더 이상 없어요." },
   "fr.nowFriends":   { en: "🎉 You and {name} are now friends.", ko: "🎉 {name}님과 친구가 됐어요." },
   "fr.acceptFailed": { en: "That request couldn't be accepted just then. Please try again.", ko: "요청을 수락하지 못했어요. 다시 시도해 주세요." },
