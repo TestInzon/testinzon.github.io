@@ -14,9 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.46.3] — 2026-12-23 AEDT — 👆 The first and last picked verses stand out again
+## 🚀 [2.46.3] — 2026-12-23 AEDT — 👆 The first and last picked verses stand out again
 
-**Status: 🔨 BUILT** (found on the v2.46.2 walk). **Files:** comic.css, the 8 live pages (`?v=2.46.3`), tests/check-v2460.js, CHANGELOG.md.
+**Status: 🚀 DEPLOYED to Test + VERIFIED LIVE** (Pages run #122, commit a1804a5; revert point 8230617; walked at 500 wide in dark: 1 and 3 solid blue, 2 tinted). Found on the v2.46.2 walk. **Files:** comic.css, the 8 live pages (`?v=2.46.3`), tests/check-v2460.js, CHANGELOG.md.
 - v2.46.1's stronger in-range tint covered the solid blue on the first and last picked verse, so all picked verses looked the same. The first and last are solid blue again, with the range tinted between them.
 
 ---
