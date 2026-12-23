@@ -61,18 +61,18 @@
 .lv3-ic-clock{ --lv3-i:var(--lv3-i-clock); }
 .lv3-ic-blocks{ --lv3-i:var(--lv3-i-blocks); }
 
-/* ══ 1 · THE PANEL: a grid of named areas ══ */
+/* ══ 1 · THE PANEL: two columns ══
+   .lv3-main holds title, players and settings; .lv3-side holds the
+   room code and the chat. Below 1100px both wrappers dissolve
+   (display:contents) and the grid areas set the owner's phone order. */
 #stageRoot[data-stage="pregame"] #lobbyPanel.lv3{
-  display:grid; gap:22px 28px; align-items:start;
+  display:grid; gap:24px 28px; align-items:stretch;
   grid-template-columns:minmax(0,1fr) minmax(300px,32%);
-  grid-template-areas:"title code" "players chat" "settings chat";
   padding:clamp(18px, 2.4vw, 32px); }
-#lobbyPanel.lv3 > *{ min-width:0; margin:0; }
-#lobbyPanel.lv3 .lv3-title{ grid-area:title; align-self:center; }
-#stageRoot[data-stage="pregame"] #lobbyPanel.lv3 #shareBlock{ grid-area:code; }
-#lobbyPanel.lv3 .lv3-players{ grid-area:players; }
-#lobbyPanel.lv3 .lv3-settings{ grid-area:settings; }
-#lobbyPanel.lv3 .lv3-chat{ grid-area:chat; align-self:stretch; display:flex; flex-direction:column; min-height:0; }
+#lobbyPanel.lv3 .lv3-main, #lobbyPanel.lv3 .lv3-side{ min-width:0; display:flex; flex-direction:column; gap:24px; }
+#lobbyPanel.lv3 .lv3-side{ gap:18px; }
+#lobbyPanel.lv3 .lv3-title, #lobbyPanel.lv3 .lv3-players, #lobbyPanel.lv3 .lv3-settings, #lobbyPanel.lv3 .lv3-chat{ min-width:0; margin:0; }
+#lobbyPanel.lv3 .lv3-chat{ flex:1 1 auto; display:flex; flex-direction:column; min-height:0; }
 /* the chat column holds nothing while the chat travels (phones) */
 #lobbyPanel.lv3 .lv3-chat:not(:has(#chatWrap)){ display:none; }
 
@@ -136,7 +136,7 @@ body.game-page #stageMain #lobbyPanel.lv3 .lv3-pop .invite-send-row button{ widt
 /* ══ 3 · SEATS ══ */
 #lobbyPanel.lv3 #mpPlayerList{ list-style:none; margin:0; padding:0; display:grid; gap:16px 12px;
   grid-template-columns:repeat(5, minmax(0,1fr)); }
-body.game-page #lobbyPanel.lv3 #mpPlayerList li.seat-card{ position:relative; margin:0; min-height:150px; padding:16px 8px 12px;
+body.game-page #lobbyPanel.lv3 #mpPlayerList li.seat-card{ position:relative; margin:0; min-height:136px; padding:16px 8px 12px;
   border:2px solid var(--ink-line); border-radius:16px; background:var(--comic-paper); box-shadow:var(--comic-shadow-sm); cursor:pointer; }
 html[data-theme="dark"] body.game-page #lobbyPanel.lv3 #mpPlayerList li.seat-card{ border-color:#000; background:var(--inset); }
 body.game-page #lobbyPanel.lv3 #mpPlayerList li.seat-card:hover{ transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink-line); }
@@ -166,13 +166,13 @@ body.game-page #stageMain #lobbyPanel.lv3 .seat-card .bot-remove{ position:absol
   padding:0 !important; border-radius:50%; border-width:2px; box-shadow:none; font-size:.8rem; line-height:1; background:var(--comic-paper); color:var(--ink-mid); }
 /* open seats */
 #lobbyPanel.lv3 #mpPlayerList li.seat-open{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
-  min-height:150px; padding:10px 6px; border-radius:16px; border:2px dashed color-mix(in srgb, var(--ink-mid) 40%, transparent);
+  min-height:136px; padding:10px 6px; border-radius:16px; border:2px dashed color-mix(in srgb, var(--ink-mid) 40%, transparent);
   color:var(--ink-light); font-size:.85rem; font-weight:600; text-align:center; }
 .seat-ghost{ width:52px; height:52px; border-radius:50%; display:grid; place-items:center; --lv3-i:var(--lv3-i-user);
   background:color-mix(in srgb, var(--inset) 75%, transparent); }
 .seat-ghost::before{ width:22px; height:22px; opacity:.55; }
 #lobbyPanel.lv3 #mpPlayerList li.seat-invite{ padding:0; border-color:var(--accent); background:color-mix(in srgb, var(--accent-tint) 65%, transparent); }
-body.game-page #stageMain #lobbyPanel.lv3 .seat-open-btn{ all:unset; box-sizing:border-box; width:100%; height:100%; min-height:146px; cursor:pointer;
+body.game-page #stageMain #lobbyPanel.lv3 .seat-open-btn{ all:unset; box-sizing:border-box; width:100%; height:100%; min-height:132px; cursor:pointer;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; border-radius:14px;
   color:var(--accent); font:800 .95rem/1.2 "Lexend","Noto Sans KR",sans-serif; }
 body.game-page #stageMain #lobbyPanel.lv3 .seat-open-btn:hover{ background:color-mix(in srgb, var(--accent) 10%, transparent); }
@@ -241,6 +241,7 @@ body.game-page #stageMain #lobbyPanel.lv3 .lv3-set-acts button:hover{ background
 
 /* ══ 6 · THE BOTTOM BAR: Leave · (waiting) · Start ══ */
 body.game-page .pg-bar .pg-bar-mid[hidden]{ display:none; }
+body.game-page .pg-bar .pg-bar-actions{ margin-left:auto; }
 body.game-page .pg-bar .lv3-wait{ display:none; align-items:center; gap:10px; min-height:58px; padding:0 22px; border-radius:18px;
   background:var(--inset); border:2px dashed var(--border-strong); font-weight:700; color:var(--ink-mid); }
 body.game-page .pg-bar .lv3-wait::before{ content:""; width:14px; height:14px; border-radius:50%; flex:none;
@@ -261,6 +262,12 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
 @media (max-width:1099px){
   #stageRoot[data-stage="pregame"] #lobbyPanel.lv3{ grid-template-columns:minmax(0,1fr);
     grid-template-areas:"title" "players" "settings" "code" "chat"; gap:22px; }
+  #lobbyPanel.lv3 .lv3-main, #lobbyPanel.lv3 .lv3-side{ display:contents; }
+  #lobbyPanel.lv3 .lv3-title{ grid-area:title; }
+  #lobbyPanel.lv3 .lv3-players{ grid-area:players; }
+  #lobbyPanel.lv3 .lv3-settings{ grid-area:settings; }
+  #stageRoot[data-stage="pregame"] #lobbyPanel.lv3 #shareBlock{ grid-area:code; }
+  #lobbyPanel.lv3 .lv3-chat{ grid-area:chat; }
   body.game-page #lobbyPanel.lv3 .share-block{ grid-template-columns:auto 1fr; }
   .lv3-pop{ left:0; right:auto; top:auto; bottom:calc(100% + 10px); }
 }

@@ -497,34 +497,10 @@ try {
        chat behind the chat button. Every id the scripts use is
        unchanged; the travellers (players, session board, chat)
        keep their anchors, so the stage engine is untouched. -->
+  <div class="lv3-main">
   <div class="lv3-title">
     <h2 class="px-h" id="mpLobbyTitle" data-i18n="sd.lv.title">Match lobby</h2>
     <p class="game-status" id="mpGameStatus" data-kind="waiting"></p>
-  </div>
-  <div class="share-block lv3-code" id="shareBlock">
-    <span class="share-label" data-i18n="sd.roomCode">Room code</span>
-    <button type="button" class="share-code" id="roomCodeBig" data-i18n-aria="sd.copyInvite" aria-label="📋 Copy invite">------</button>
-    <p class="share-caption" id="shareCaption" data-i18n="sd.lv.codeCaption">Friends join with this code.</p>
-    <div class="lv3-code-btns">
-      <button type="button" id="pgBarCopyBtn" class="lv3-ic lv3-ic-copy" data-i18n="sd.lv.copyInvite">Copy invite</button>
-      <button type="button" id="lvInviteBtn" class="lv3-ic lv3-ic-userplus" aria-expanded="false" aria-controls="lvInvitePop" data-i18n="sd.lv.inviteFriends">Invite friends</button>
-    </div>
-    <!-- The friend picker (v2.34.0's embedded list, same ids and
-         wiring) now opens from Invite friends or an open seat, as a
-         pop-over card — it no longer stretches the lobby. -->
-    <div class="lv3-pop" id="lvInvitePop" hidden>
-      <div class="lv3-pop-head"><b data-i18n="sd.lv.inviteFriends">Invite friends</b><button type="button" class="lv3-pop-x" id="lvInviteClose" aria-label="Close" data-i18n-aria="common.close">✕</button></div>
-      <div id="lobbyInviteArea" class="hidden">
-        <p class="note u-flat" data-i18n="sd.lv.inviteNote">Tick friends, then send. The invite shows on their homepage.</p>
-        <div class="invite-list" id="inviteFriendsList"></div>
-        <p class="note hidden" id="inviteNoFriends"><a href="friends.html" data-i18n="sd.addFriendsToInvite">Add friends to invite them here</a></p>
-        <div class="btn-row invite-send-row">
-          <button id="inviteSendBtn" data-i18n="sd.lv.sendInvites">Send invites</button>
-        </div>
-        <p class="note" id="inviteFriendsNote"></p>
-        <div id="mpSentInvites"></div>
-      </div>
-    </div>
   </div>
   <section class="lv3-players">
     <div class="lv3-sec-head">
@@ -611,6 +587,33 @@ try {
       <span id="hidePctLobbyAnchor" class="hidden"></span>
     </div>
   </section>
+  </div>
+  <div class="lv3-side">
+  <div class="share-block lv3-code" id="shareBlock">
+    <span class="share-label" data-i18n="sd.roomCode">Room code</span>
+    <button type="button" class="share-code" id="roomCodeBig" data-i18n-aria="sd.copyInvite" aria-label="📋 Copy invite">------</button>
+    <p class="share-caption" id="shareCaption" data-i18n="sd.lv.codeCaption">Friends join with this code.</p>
+    <div class="lv3-code-btns">
+      <button type="button" id="pgBarCopyBtn" class="lv3-ic lv3-ic-copy" data-i18n="sd.lv.copyInvite">Copy invite</button>
+      <button type="button" id="lvInviteBtn" class="lv3-ic lv3-ic-userplus" aria-expanded="false" aria-controls="lvInvitePop" data-i18n="sd.lv.inviteFriends">Invite friends</button>
+    </div>
+    <!-- The friend picker (v2.34.0's embedded list, same ids and
+         wiring) now opens from Invite friends or an open seat, as a
+         pop-over card — it no longer stretches the lobby. -->
+    <div class="lv3-pop" id="lvInvitePop" hidden>
+      <div class="lv3-pop-head"><b data-i18n="sd.lv.inviteFriends">Invite friends</b><button type="button" class="lv3-pop-x" id="lvInviteClose" aria-label="Close" data-i18n-aria="common.close">✕</button></div>
+      <div id="lobbyInviteArea" class="hidden">
+        <p class="note u-flat" data-i18n="sd.lv.inviteNote">Tick friends, then send. The invite shows on their homepage.</p>
+        <div class="invite-list" id="inviteFriendsList"></div>
+        <p class="note hidden" id="inviteNoFriends"><a href="friends.html" data-i18n="sd.addFriendsToInvite">Add friends to invite them here</a></p>
+        <div class="btn-row invite-send-row">
+          <button id="inviteSendBtn" data-i18n="sd.lv.sendInvites">Send invites</button>
+        </div>
+        <p class="note" id="inviteFriendsNote"></p>
+        <div id="mpSentInvites"></div>
+      </div>
+    </div>
+  </div>
   <section class="lv3-chat">
     <span id="chatAnchor" class="hidden"></span><div class="chat-wrap" id="chatWrap">
       <div class="chat-title" data-i18n="sd.lobbyChat">💬 Lobby chat</div>
@@ -622,6 +625,7 @@ try {
       <p class="note" id="chatNote"></p>
     </div>
   </section>
+  </div>
 </div>
 
 <!-- v2.26.1: the click-a-player menu lives at body level
