@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="page.showdown">Fast &amp; Victorious — 13 Pages Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css?v=2.65.1">
+<link rel="stylesheet" href="game-frame.css?v=2.65.1">
+<script>
+// ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
+// The Project theme preference (localStorage tp_theme:
+// light | dark | auto — shared with 13 Pages Origin on this
+// origin) is resolved and put on <html> before first paint, so a
+// dark-theme player never sees a flash of light. This snippet is
+// identical in every hub page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_theme");
+    if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
+    var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint language (v2.21.0, the owner's no-snapping rule) ──
+// The Project language preference (localStorage tp_lang:
+// en | ko — shared with 13 Pages Origin on this origin) is
+// resolved and put on <html lang> before first paint, so a
+// Korean player never sees a flash of English chrome. With no
+// stored choice, a Korean device (navigator.language ko-*)
+// preselects Korean for this page only — nothing is stored
+// until the player picks a language. This snippet is identical
+// in every page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_lang");
+    if (v !== "en" && v !== "ko"){
+      v = /^ko/i.test(window.navigator.language || "") ? "ko" : "en";
+      window.__tpLang = v;
+    }
+    if (v === "ko") document.documentElement.setAttribute("lang", "ko");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint sidebar state (v2.1.0, the owner's no-snapping rule) ──
+// The remembered sidebar state (expanded / hidden — the mini state
+// was retired in v2.5.6; a stored "mini" loads as expanded) is put
+// on <html> before first paint, so the layout — content margin
+// included — is final from the first frame and never snaps.
+(function(){
+  try {
+    var v = window.localStorage.getItem("rrgSidebar");
+    if (v !== "hidden") v = "expanded";
+    document.documentElement.classList.add("sb-" + v);
+  } catch(e){ document.documentElement.classList.add("sb-expanded"); }
+})();
+</script>
+<!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comic.css?v=2.65.1">
+<link rel="stylesheet" href="nav-groups.css?v=2.65.1">
+
+<!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
+<link rel="stylesheet" href="shell-pills.css?v=2.65.1">
+
+
+
+<link rel="stylesheet" href="lobby.css?v=2.65.1">
+<script src="lobby.js?v=2.65.1"></script>
+</head>
+<body class="game-page fv-page pgbar-on">
+<div class="game-bg" aria-hidden="true"></div>
+<div id="topbar"></div><div id="sidebar"></div>
+<div id="stageRoot" data-stage="pregame" data-layout="single"><div id="stageMain">
+<div class="panel lv3" id="lobbyPanel">
+  <!-- v2.62.0 (the owner, 23 Dec 2026: "terrible use of space …
+       feel free to redo this entire UI/UX"): THE LOBBY, REBUILT
+       (shared with Stamp the Word — lobby.css + lobby.js).
+       Desktop: a header row (title + state left, the room code
+       ONCE on the right), then players + match settings on the
+       left and the chat filling the right column. Every seat of
+       the room is drawn, open seats too. Phone (the owner's order):
+       players, settings, room code; Start fixed at the bottom;
+       chat behind the chat button. Every id the scripts use is
+       unchanged; the travellers (players, session board, chat)
+       keep their anchors, so the stage engine is untouched. -->
+  <div class="lv3-main">
+  <div class="lv3-title">
+    <h2 class="px-h" id="mpLobbyTitle" data-i18n="sd.lv.title">Match lobby</h2>
+    <p class="game-status" id="mpGameStatus" data-kind="waiting"></p>
+  </div>
+  <section class="lv3-players">
+    <div class="lv3-sec-head">
+      <h3 data-i18n="sd.lv.players">Players</h3>
+      <span class="lv3-count" id="lvPlayerCount">0 / 10</span>
+      <span class="lv3-spacer"></span>
+      <!-- v2.7.0 (the owner): the host / co-hosts' Add-a-bot control —
+           the bots join as ordinary players (no bot label). -->
+      <div id="botPanel" class="hidden lv3-addbot">
+        <button id="mpAddBotBtn" type="button" class="lv3-ic lv3-ic-bot" aria-haspopup="true" data-i18n="sd.lv.addBot">Add bot</button>
+        <div id="botDifficultyRow" class="lv3-botmenu hidden">
+          <button type="button" data-bot-difficulty="easy"><i class="lv3-diff d-easy"></i><span data-i18n="sd.lv.easy">Easy</span></button>
+          <button type="button" data-bot-difficulty="medium"><i class="lv3-diff d-medium"></i><span data-i18n="sd.lv.medium">Medium</span></button>
+          <button type="button" data-bot-difficulty="hard"><i class="lv3-diff d-hard"></i><span data-i18n="sd.lv.hard">Hard</span></button>
+        </div>
+      </div>
+    </div>
+    <span id="playersAnchor" class="hidden"></span><ul class="mp-list" id="mpPlayerList"></ul>
+    <p class="note" id="botNote"></p>
+    <!-- v2.8.0: the session leaderboard — points in THIS room,
+         kept until the room closes, with each player's title. It
+         shows once a game has finished (an empty board is hidden). -->
+    <span id="sessionBoardAnchor" class="hidden"></span><div id="sessionBoardWrap">
+      <div class="chat-title" data-i18n="sd.lv.sessionBoard">Session leaderboard</div>
+      <ul class="mp-list" id="sessionBoard"></ul>
+    </div>
+  </section>
+  <section class="lv3-settings">
+    <div class="lv3-sec-head">
+      <h3 data-i18n="sd.lv.settings">Match settings</h3>
+      <span class="lv3-sec-sub" data-i18n="sd.lv.setByHost">Set by the host</span>
+    </div>
+    <div class="lv3-setgrid">
+      <div class="lv3-set wide lv3-set-passage">
+        <span class="lv3-set-ic lv3-ic-book" aria-hidden="true"></span>
+        <div class="lv3-set-main"><span class="lv3-set-label" data-i18n="sd.lv.passage">Passage</span><span class="lv3-set-val" id="roomPassage"></span></div>
+        <div class="lv3-set-acts">
+          <!-- v2.26.1: the passage peek, for everyone. -->
+          <span id="lobbyPeekRow"><button id="lobbyPeekBtn" type="button" class="lv3-ic lv3-ic-eye" data-i18n="sd.lv.preview">Preview</button></span>
+          <!-- v2.33.0: managers change the passage in the lobby;
+               it takes effect from the next round. -->
+          <span id="lobbyScopeWrap" class="hidden"><button id="lobbyScopeBtn" type="button" class="lv3-ic lv3-ic-pencil" data-i18n="sd.lv.change">Change</button></span>
+        </div>
+      </div>
+      <div id="lobbyScopeEditor" class="hidden lv3-set wide lv3-scope-editor">
+        <div class="range-picker">
+          <div class="range-block range-from">
+            <p class="range-title" data-i18n="sd.fromTitle">From — start of passage</p>
+            <div class="row">
+              <div class="field"><label for="lbChapterSel" data-i18n="sd.fromChapter">From chapter</label><select id="lbChapterSel"></select></div>
+              <div class="field"><label for="lbFromSel" data-i18n="sd.fromVerse">From verse</label><select id="lbFromSel"></select></div>
+            </div>
+          </div>
+          <div class="range-arrow" aria-hidden="true">→</div>
+          <div class="range-block range-to">
+            <p class="range-title" data-i18n="sd.toTitle">To — end of passage</p>
+            <div class="row">
+              <div class="field"><label for="lbEndChapterSel" data-i18n="sd.toChapter">To chapter</label><select id="lbEndChapterSel"></select></div>
+              <div class="field"><label for="lbToSel" data-i18n="sd.toVerse">To verse</label><select id="lbToSel"></select></div>
+            </div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="lobbyScopeApply" type="button" class="primary" data-i18n="sd.setPassage">Set passage</button>
+          <button id="lobbyScopeCancel" type="button" data-i18n="common.cancel">Cancel</button>
+        </div>
+        <p class="note" data-i18n="sd.scopeNote">Takes effect from the next round started.</p>
+      </div>
+      <!-- v2.28.0: the match's rounds count (host / co-hosts). -->
+      <div class="lobby-rounds-row lv3-set">
+        <span class="lv3-set-ic lv3-ic-repeat" aria-hidden="true"></span>
+        <div class="lv3-set-main">
+          <label class="lv3-set-label" for="lobbyRoundsRange"><span data-i18n="sd.lv.rounds">Rounds</span> <b id="lobbyRoundsLabel">1</b></label>
+          <input type="range" id="lobbyRoundsRange" min="1" max="10" step="1" value="1">
+        </div>
+      </div>
+      <!-- v2.59.0 (the owner): the room's Live score counter. -->
+      <div class="lobby-live-row lv3-set switch-row" id="lobbyLiveRow">
+        <span class="lv3-set-ic lv3-ic-gauge" aria-hidden="true"></span>
+        <label class="lv3-set-main" for="lobbyLiveCounter"><span class="lv3-set-label" data-i18n="sd.lv.live">Live score counter</span><span class="lv3-set-val lv3-set-small" data-i18n="sd.lv.liveSub">Shows ✓ and ✗ counts while you recite.</span></label>
+        <input type="checkbox" id="lobbyLiveCounter" checked>
+      </div>
+      <!-- v2.26.1: the hide-% block parks here in a random-draw room. -->
+      <span id="hidePctLobbyAnchor" class="hidden"></span>
+    </div>
+  </section>
+  </div>
+  <div class="lv3-side">
+  <div class="share-block lv3-code" id="shareBlock">
+    <span class="share-label" data-i18n="sd.roomCode">Room code</span>
+    <button type="button" class="share-code" id="roomCodeBig" data-i18n-aria="sd.copyInvite" aria-label="Copy invite">------</button>
+    <p class="share-caption" id="shareCaption" data-i18n="sd.lv.codeCaption">Friends join with this code.</p>
+    <div class="lv3-code-btns">
+      <button type="button" id="pgBarCopyBtn" class="lv3-ic lv3-ic-copy" data-i18n="sd.lv.copyInvite">Copy invite</button>
+      <button type="button" id="lvInviteBtn" class="lv3-ic lv3-ic-userplus" aria-expanded="false" aria-controls="lvInvitePop" data-i18n="sd.lv.inviteFriends">Invite friends</button>
+    </div>
+    <!-- The friend picker (v2.34.0's embedded list, same ids and
+         wiring) now opens from Invite friends or an open seat, as a
+         pop-over card — it no longer stretches the lobby. -->
+    <div class="lv3-pop" id="lvInvitePop" hidden>
+      <div class="lv3-pop-head"><b data-i18n="sd.lv.inviteFriends">Invite friends</b><button type="button" class="lv3-pop-x" id="lvInviteClose" aria-label="Close" data-i18n-aria="common.close">✕</button></div>
+      <div id="lobbyInviteArea" class="hidden">
+        <p class="note u-flat" data-i18n="sd.lv.inviteNote">Tick friends, then send. The invite shows on their homepage.</p>
+        <div class="invite-list" id="inviteFriendsList"></div>
+        <p class="note hidden" id="inviteNoFriends"><a href="friends.html" data-i18n="sd.addFriendsToInvite">Add friends to invite them here</a></p>
+        <div class="btn-row invite-send-row">
+          <button id="inviteSendBtn" data-i18n="sd.lv.sendInvites">Send invites</button>
+        </div>
+        <p class="note" id="inviteFriendsNote"></p>
+        <div id="mpSentInvites"></div>
+      </div>
+    </div>
+  </div>
+  <section class="lv3-chat">
+    <span id="chatAnchor" class="hidden"></span><div class="chat-wrap" id="chatWrap">
+      <div class="chat-title lv3-ic lv3-ic-chat" data-i18n="sd.lobbyChat">Lobby chat</div>
+      <div class="chat-box" id="chatMessages"></div>
+      <div class="chat-row">
+        <input type="text" id="chatInput" maxlength="300" placeholder="Message the lobby…" data-i18n-ph="sd.chatPh" autocomplete="off">
+        <button id="chatSendBtn" data-i18n="msg.send">Send</button>
+      </div>
+      <p class="note" id="chatNote"></p>
+    </div>
+  </section>
+  </div>
+</div>
+</div></div>
+<div hidden id="hidePark"></div>
+<button type="button" id="sdChatPill" class="sd-chat-pill lv3-ic lv3-ic-chat" aria-label="Open chat" data-i18n-aria="sd.openChat" hidden><span class="sd-pill-count" id="sdChatPillCount" hidden>0</span></button>
+<div id="sdSheet" class="sd-sheet" hidden>
+  <div class="sd-sheet-grab" id="sheetGrab"></div>
+  <div class="sd-sheet-tabs">
+    <button type="button" class="sd-tab" id="sheetTabPlayers" data-i18n="sd.playersTab">Players</button>
+    <button type="button" class="sd-tab active" id="sheetTabChat" data-i18n="sd.chatTab">Chat</button>
+    <button type="button" class="sd-sheet-close" id="sheetCloseBtn" aria-label="Close chat" data-i18n-aria="sd.closeChat">✕</button>
+  </div>
+  <div class="sd-sheet-slot" id="sheetPlayersSlot" hidden></div>
+  <div class="sd-sheet-slot" id="sheetChatSlot"></div>
+</div>
+
+<div id="pgBar" class="pg-bar">
+  <div class="pg-bar-main" id="pgBarMain">
+    <button id="mpLeaveBtn" class="arc-btn arc-leave lv3-ic lv3-ic-door" data-i18n="sd.lv.leave">Leave</button>
+    <!-- v2.62.0: the room code shows ONCE, in the lobby's code
+         card (the owner: "the code is shown twice"). The bar keeps
+         this hidden span only because the scripts still write it. -->
+    <div class="pg-bar-mid" hidden><span class="pg-bar-code" id="pgBarCode">------</span></div>
+    <div class="pg-bar-actions">
+      <button id="mpRejoinBtn" class="hidden" data-i18n="sd.backToRound">↩ Back to the round</button>
+      <button id="mpCancelStartBtn" class="danger hidden lv3-ic lv3-ic-x" data-i18n="sd.cancelStart">Cancel start</button>
+      <button id="mpMuteBtn" class="mute-btn lv3-ic lv3-ic-sound" aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria" aria-pressed="false"></button>
+      <!-- v2.62.0: a guest sees who the room is waiting on
+           where the host sees Start (shown by lobby.css while
+           Start, Back to the round and Cancel start are all hidden). -->
+      <span class="lv3-wait" data-i18n="sd.lv.waitHost">Waiting for the host to start</span>
+      <button id="mpStartBtn" class="primary arc-btn arc-start lv3-ic lv3-ic-play hidden" data-i18n="sd.lv.start">Start match</button>
+    </div>
+  </div>
+  <div class="confirm-box pg-confirm" id="pgLeaveConfirm" hidden>
+    <span data-i18n="sd.leaveRoomAsk">Leave this room?</span>
+    <button type="button" id="pgLeaveYes" class="danger lv3-ic lv3-ic-door" data-i18n="sd.leaveRoom">Leave room</button>
+    <button type="button" id="pgLeaveNo" data-i18n="common.cancel">Cancel</button>
+  </div>
+</div>
+<script src="translations-niv2011.js"></script><script src="firebase-config.js"></script>
+<script src="app-common.js"></script>
+<script src="preview/lobby-preview.js"></script>
+</body></html>
