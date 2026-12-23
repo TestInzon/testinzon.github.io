@@ -844,7 +844,7 @@ class Car {
   setProgress(p) {
     p = clamp(p, 0, 1);
     if (p < this.p - 0.001) { this.shakeV += 6; this.yawV += (Math.random() < .5 ? -1 : 1) * 0.5; }
-    if (p >= 1 && this.p < 1) { this.cheerT = 2.6; }
+    if (p >= 1 && this.p < 1) { this.cheerT = 2.6; SOUND.finish(this); }
     this.p = p;
   }
   update(dt, t) {
@@ -862,6 +862,7 @@ class Car {
     // hard braking or snapping into reverse: skid
     if ((braking && Math.abs(a) > 9 && Math.abs(this.v) > 1.2) || (vPrev > 0.6 && this.v <= 0.6 && vd < -0.5)) {
       if (this.skidT <= 0) this.yawV += (Math.random() < .5 ? -1 : 1) * (0.9 + Math.abs(this.v) * 0.12);
+      if (this.skidT <= 0) SOUND.skid(this);
       this.skidT = 0.3;
     }
     this.burnT -= dt; this.skidT -= dt;
@@ -976,8 +977,8 @@ $('picker').addEventListener('click', e => {
 /* solo controls */
 let soloP = 0, holding = false, lastCamX = 0;
 function showP() { $('pFill').style.width = (soloP * 100).toFixed(0) + '%'; $('pTxt').textContent = Math.round(soloP * 100) + '%'; }
-function word() { soloP = Math.min(1, soloP + 0.04); cars[0]?.setProgress(soloP); showP(); }
-function wrong() { soloP = Math.max(0, soloP - 0.035); cars[0]?.setProgress(soloP); showP(); }
+function word() { audio(); soloP = Math.min(1, soloP + 0.04); cars[0]?.setProgress(soloP); showP(); }
+function wrong() { audio(); soloP = Math.max(0, soloP - 0.035); cars[0]?.setProgress(soloP); showP(); }
 $('bWord').addEventListener('click', word);
 $('bWrong').addEventListener('click', wrong);
 $('bFinish').addEventListener('click', () => { soloP = 1; cars[0]?.setProgress(1); showP(); });
@@ -997,41 +998,94 @@ addEventListener('keydown', e => {
 const race = { on: false, end: 0, sims: [] };
 function lights(n, go) { startLights.forEach((m, i) => m.material.color.set(go ? '#39e46a' : i < n ? '#ff2b2b' : '#3a1010')); }
 function flash(t) { msgEl.textContent = t; msgEl.style.opacity = 1; }
-/* sound: everything is made in the browser, nothing to download */
-const sfx = { on: true, ctx: null, eng: null };
+/* sound: everything is made in the browser, nothing to download.
+   Same building blocks and notes (C major pentatonic) as the game's sound effects,
+   and its "count" and "go" are copied note for note so the race sounds like the game. */
+const sfx = { on: true, ctx: null, master: null, eng: null, pack: null, last: {} };
+const NT = { C3: 130.81, E3: 164.81, G3: 196, A3: 220, G4: 392, C5: 523.25, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.51, G6: 1567.98 };
 function audio() {
   if (!sfx.on) return null;
-  try { sfx.ctx = sfx.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (sfx.ctx.state === 'suspended') sfx.ctx.resume(); } catch (e) { return null; }
+  try {
+    if (!sfx.ctx) {
+      sfx.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = sfx.ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.12;
+      sfx.master = sfx.ctx.createGain(); sfx.master.gain.value = 0.6; sfx.master.connect(comp); comp.connect(sfx.ctx.destination);
+    }
+    if (sfx.ctx.state === 'suspended') sfx.ctx.resume();
+  } catch (e) { return null; }
   return sfx.ctx;
 }
-function beep(freq, dur, vol = 0.18, type = 'square') {
+function tone(freq, start, dur, o = {}) {
+  const ac = sfx.ctx, os = ac.createOscillator(), g = ac.createGain();
+  os.type = o.type || 'sine'; os.frequency.setValueAtTime(freq, start); if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, start + dur);
+  g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(o.gain ?? 0.3, start + (o.attack || 0.004)); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  os.connect(g);
+  if (o.filter) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.filter; g.connect(f); f.connect(sfx.master); } else g.connect(sfx.master);
+  os.start(start); os.stop(start + dur + 0.02);
+}
+let noiseBuf = null;
+function hiss(start, dur, o = {}) {
+  const ac = sfx.ctx;
+  if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = noiseBuf; f.type = o.kind || 'bandpass'; f.Q.value = o.q || 1.2;
+  f.frequency.setValueAtTime(o.freq || 1800, start); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, start + dur);
+  g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(o.gain ?? 0.25, start + (o.attack || 0.003)); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  src.connect(f); f.connect(g); g.connect(sfx.master); src.start(start, Math.random() * 1.2); src.stop(start + dur + 0.02);
+}
+const BOOK = {
+  count: [300, t => tone(NT.G4, t, 0.16, { type: 'square', gain: 0.09, filter: 2400 })],                                   // = game's "count"
+  go: [300, t => { tone(NT.G5, t, 0.32, { type: 'square', gain: 0.11, filter: 3200 }); tone(NT.C6, t, 0.32, { type: 'triangle', gain: 0.1 }); }], // = game's "go"
+  whoosh: [80, t => hiss(t, 0.16, { freq: 700, to: 2600, gain: 0.1, q: 0.8 })],
+  launch: [300, t => hiss(t, 0.9, { freq: 2600, to: 700, gain: 0.22, q: 0.9 })],
+  screech: [180, (t, o) => { const v = o.loud ? 0.2 : 0.07; hiss(t, 0.42, { freq: 2900, to: 2100, gain: v, q: 9 }); hiss(t, 0.42, { freq: 1900, to: 1500, gain: v * 0.7, q: 7 }); }],
+  wrong: [80, (t, o) => tone(NT.E3, t, 0.1, { gain: o.loud ? 0.2 : 0.06, to: NT.C3 })],
+  finish: [800, t => { tone(NT.G4, t, 0.16, { type: 'triangle', gain: 0.13 }); tone(NT.C5, t + 0.13, 0.16, { type: 'triangle', gain: 0.13 }); tone(NT.E5, t + 0.26, 0.34, { type: 'triangle', gain: 0.12 }); }],
+  cheer: [600, (t, o) => { // a crowd: many soft voices of filtered noise, swelling and fading
+    const v = o.loud ? 0.16 : 0.07;
+    for (let i = 0; i < 6; i++) hiss(t + i * 0.07, 1.3 - i * 0.08, { freq: 700 + Math.random() * 900, to: 1100 + Math.random() * 700, gain: v, q: 2.5, attack: 0.18 });
+    if (o.loud) [NT.C6, NT.E6, NT.G6].forEach((f, i) => tone(f, t + 0.1 + i * 0.12, 0.3, { gain: 0.05, type: 'triangle' }));
+  }]
+};
+function play(name, o = {}) {
+  const ac = audio(); if (!ac || document.hidden) return;
+  const e = BOOK[name], now = performance.now(), key = name + (o.key || '');
+  if (sfx.last[key] && now - sfx.last[key] < e[0]) return;
+  sfx.last[key] = now; e[1](ac.currentTime + 0.005, o);
+}
+// engines: your car has its own voice; the rest of the field is one low hum
+function engineVoice(det) {
+  const ac = sfx.ctx, o1 = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+  o1.type = 'sawtooth'; o2.type = 'sawtooth'; o2.detune.value = det; f.type = 'lowpass'; f.frequency.value = 400; g.gain.value = 0;
+  o1.connect(f); o2.connect(f); f.connect(g); g.connect(sfx.master); o1.start(); o2.start();
+  return { o1, o2, f, g };
+}
+function setVoice(v, hz, bright, vol) {
+  const t = sfx.ctx.currentTime;
+  v.o1.frequency.setTargetAtTime(hz, t, 0.08); v.o2.frequency.setTargetAtTime(hz * 1.5, t, 0.08);
+  v.f.frequency.setTargetAtTime(bright, t, 0.08); v.g.gain.setTargetAtTime(vol, t, 0.1);
+}
+function engine(level) { // countdown revs, 0 = off, 1 = screaming
   const ac = audio(); if (!ac) return;
-  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-  o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+  if (!sfx.eng) sfx.eng = engineVoice(18);
+  setVoice(sfx.eng, 45 + level * 95, 300 + level * 1600, level ? 0.05 + level * 0.07 : 0);
 }
-function noise(dur, vol, from, to) {
-  const ac = audio(); if (!ac) return;
-  const n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
-  src.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(f).connect(g).connect(ac.destination); src.start(t);
+let soundTick = 0;
+function engineSounds(dt) { // called every frame while racing: pitch follows speed, throttle opens the filter
+  soundTick += dt; if (soundTick < 0.05 || !sfx.ctx || !sfx.on) return; soundTick = 0;
+  if (!sfx.eng) sfx.eng = engineVoice(18);
+  if (!sfx.pack) sfx.pack = engineVoice(-12);
+  const me = cars[0]; if (!me) return;
+  const sp = Math.abs(me.v), th = Math.max(0, me.a) / 7.5, braking = me.v * me.a < 0;
+  if (!me.rev) setVoice(sfx.eng, 42 + sp * 11 + th * 18, 260 + sp * 120 + th * 900, me.held && sp < 0.2 ? 0.035 : 0.05 + Math.min(1, sp / 9) * 0.06 + th * 0.03 - (braking ? 0.02 : 0));
+  let avg = 0, n = 0; for (const c of cars) if (c !== me) { avg += Math.abs(c.v); n++; }
+  avg = n ? avg / n : 0;
+  setVoice(sfx.pack, 38 + avg * 8, 220 + avg * 70, n && !me.rev ? 0.012 + Math.min(1, avg / 9) * 0.03 : 0);
 }
-function engine(level) { // 0 = off, 1 = screaming
-  const ac = audio();
-  if (!ac) return;
-  if (!sfx.eng) {
-    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
-    o1.type = 'sawtooth'; o2.type = 'sawtooth'; o2.detune.value = 18; f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0;
-    o1.connect(f); o2.connect(f); f.connect(g).connect(ac.destination); o1.start(); o2.start();
-    sfx.eng = { o1, o2, f, g };
-  }
-  const t = ac.currentTime, e = sfx.eng, hz = 45 + level * 95;
-  e.o1.frequency.setTargetAtTime(hz, t, 0.12); e.o2.frequency.setTargetAtTime(hz * 1.5, t, 0.12);
-  e.f.frequency.setTargetAtTime(300 + level * 1600, t, 0.12); e.g.gain.setTargetAtTime(level ? 0.05 + level * 0.07 : 0, t, level ? 0.1 : 0.25);
-}
+const SOUND = { // the cars call these
+  skid(c) { play('screech', { key: c.lane, loud: c === cars[0] }); if (c.v < 0.6) play('wrong', { key: c.lane, loud: c === cars[0] }); },
+  finish(c) { play('cheer', { key: c.lane, loud: c === cars[0] }); if (c === cars[0]) play('finish'); }
+};
 // the announcer: the browser's own voice for now (recorded voice lines can replace it later)
 function say(text, opt = {}) {
   if (!sfx.on || !window.speechSynthesis) return;
@@ -1046,7 +1100,8 @@ function say(text, opt = {}) {
 }
 $('bSound').addEventListener('click', () => {
   sfx.on = !sfx.on; $('bSound').setAttribute('aria-pressed', String(sfx.on)); $('bSound').textContent = sfx.on ? 'Sound on' : 'Sound off';
-  if (!sfx.on && sfx.eng) sfx.eng.g.gain.value = 0;
+  if (sfx.master) sfx.master.gain.value = sfx.on ? 0.6 : 0;
+  if (!sfx.on) try { speechSynthesis.cancel(); } catch (e) {}
 });
 /* driver introductions, folded into the five lights: each light frames a small group of racers with their name cards */
 const SPECIES = { finn: 'Dolphin · Sydney', wommy: 'Wombat · Tasmania', lumi: 'Sea turtle · Samoa', koki: 'Cockatoo · Wollongong', koda: 'Koala', paddy: 'Platypus', kiki: 'Kookaburra', roo: 'Kangaroo', wally: 'Wallaby', maggie: 'Magpie' };
@@ -1096,10 +1151,10 @@ async function startRace() {
     await wait(1400, tok);
     const per = Math.ceil(cars.length / 5);
     for (let i = 1; i <= 5; i++) {
-      lights(i, false); beep(440, 0.22); setRev(0.15 + i * 0.17);
+      lights(i, false); play('count'); setRev(0.15 + i * 0.17);
       if (i >= 3) say(['Three', 'Two', 'One'][i - 3], { cut: true, rate: 1.1 });
       const group = cars.slice((i - 1) * per, i * per);
-      if (group.length) { frameGroup(group, 0.42); nameCards(group); for (const c of group) c.cheerT = 0.6; noise(0.2, 0.08, 900, 3000); }
+      if (group.length) { frameGroup(group, 0.42); nameCards(group); for (const c of group) c.cheerT = 0.6; play('whoosh'); }
       await wait(group.length ? 820 : 500, tok);
     }
     // all five red: hold your breath (a different pause every race)
@@ -1107,8 +1162,8 @@ async function startRace() {
     if (!reduceMotion) { const p = camera.position.clone(); fitRaceCamera(); const to = camera.position.clone(), lk = look.clone();
       sweep([p.x, p.y, p.z], [to.x, to.y, to.z], [look.x, look.y, look.z], [lk.x, lk.y, lk.z], 1.1); }
     await wait(1100 + Math.random() * 900, tok);
-    msgEl.style.opacity = 0; lights(5, true); flash('GO!'); say('Go!', { cut: true, rate: 1.2, pitch: 1.2 }); beep(880, 0.5, 0.22); noise(0.9, 0.35, 2600, 700);
-    setRev(0); engine(1); setTimeout(() => engine(0.45), 500); setTimeout(() => engine(0), 1800);
+    msgEl.style.opacity = 0; lights(5, true); flash('GO!'); say('Go!', { cut: true, rate: 1.2, pitch: 1.2 }); play('go'); play('launch');
+    setRev(0);
     for (const c of cars) { c.held = false; c.burnT = 0.7; }
     cine.on = false;
     setTimeout(() => { if (tok === runToken) { msgEl.style.opacity = 0; lights(0, false); } }, 1200);
@@ -1158,6 +1213,7 @@ function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
   if (mode === 'solo' && holding) { soloP = Math.min(1, soloP + 0.12 * dt); cars[0]?.setProgress(soloP); showP(); }
   if (mode === 'race') { stepRace(dt); if (cine.on) cineCamera(dt); else fitRaceCamera(dt); }
+  engineSounds(dt);
   for (const c of cars) c.update(dt, t);
   updateSmoke(dt); updateMarks(dt);
   if (mode === 'solo' && cars[0]) {
