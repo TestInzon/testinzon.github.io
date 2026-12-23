@@ -105,7 +105,8 @@ const tick = () => new Promise(r => setImmediate(r));
     check(page + ": loads sfx.js (current ?v=) and the 2.65.0 announcer clips", /sfx\.js\?v=\d+\.\d+\.\d+/.test(s) && /VOICE_V = "2\.65\.0"/.test(read("sfx.js")));
   }
   const st = read("stamp.html");
-  check("stamp.html: the solo count is the same READY + 3-2-1 as a room", /stSolo\.startAt = Date\.now\(\) \+ MP_COUNTDOWN_MS;/.test(st) && /setTimeout\(stSoloBegin, MP_COUNTDOWN_MS\)/.test(st) && !/stSolo\.startAt = Date\.now\(\) \+ 3000/.test(st));
+  // v2.66.1: round 1 is READY + 3-2-1 and later rounds 3-2-1 (check-v2661 runs it).
+  check("stamp.html: the solo count is the same READY + 3-2-1 as a room", /stSolo\.startAt = Date\.now\(\) \+ cdMs;/.test(st) && /setTimeout\(stSoloBegin, cdMs\)/.test(st) && !/stSolo\.startAt = Date\.now\(\) \+ 3000/.test(st));
   check("app.css: the waiting numeral keeps its space", /\.cd-num\.cd-wait\{ visibility:hidden; \}/.test(read("app.css")));
   console.log("check-v2650: " + pass + "/" + (pass + fail));
   process.exit(fail ? 1 : 0);

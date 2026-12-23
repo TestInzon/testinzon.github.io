@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.66.0">
-<link rel="stylesheet" href="game-frame.css?v=2.66.0">
+<link rel="stylesheet" href="app.css?v=2.66.1">
+<link rel="stylesheet" href="game-frame.css?v=2.66.1">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,16 +66,16 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.66.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.66.0">
-<script src="nav-groups.js?v=2.66.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.66.1">
+<link rel="stylesheet" href="nav-groups.css?v=2.66.1">
+<script src="nav-groups.js?v=2.66.1" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.66.0">
-<script src="sfx.js?v=2.66.0"></script>
-<script src="conn.js?v=2.66.0"></script>
-<script src="liquid-glass.js?v=2.66.0" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.66.0">
-<script src="lobby.js?v=2.66.0"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.66.1">
+<script src="sfx.js?v=2.66.1"></script>
+<script src="conn.js?v=2.66.1"></script>
+<script src="liquid-glass.js?v=2.66.1" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.66.1">
+<script src="lobby.js?v=2.66.1"></script>
 </head>
 <body class="game-page stamp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -749,12 +749,12 @@ try {
   <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.66.0"></script>
-<script src="translations-niv1984.js?v=2.66.0"></script>
-<script src="translations-korean.js?v=2.66.0"></script>
-<script src="firebase-config.js?v=2.66.0"></script>
-<script src="app-common.js?v=2.66.0"></script>
-<script src="race-bar.js?v=2.66.0"></script>
+<script src="translations-niv2011.js?v=2.66.1"></script>
+<script src="translations-niv1984.js?v=2.66.1"></script>
+<script src="translations-korean.js?v=2.66.1"></script>
+<script src="firebase-config.js?v=2.66.1"></script>
+<script src="app-common.js?v=2.66.1"></script>
+<script src="race-bar.js?v=2.66.1"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -1193,7 +1193,10 @@ const MP_COUNTDOWN_BEAT_MS = 800;
 const MP_COUNTDOWN_NUM_MS = 3 * MP_COUNTDOWN_BEAT_MS;
 const MP_COUNTDOWN_READY_MS = 2400;
 const MP_COUNTDOWN_MS = MP_COUNTDOWN_READY_MS + MP_COUNTDOWN_NUM_MS;
-function mpStartAtNow(){ return (mpServerNow() || Date.now()) + MP_COUNTDOWN_MS; }
+// v2.66.1 (the owner, 23 Dec 2026: "only before the first"): the READY beat
+// and its line open a match only; every later round counts 3-2-1.
+function mpStartAtNow(laterRound){ return (mpServerNow() || Date.now()) + mpCountdownMs(laterRound); }
+function mpCountdownMs(laterRound){ return laterRound ? MP_COUNTDOWN_NUM_MS : MP_COUNTDOWN_MS; }
 function mpOfflineStale(p){
   if (!p || p.isBot || p.online !== false || typeof p.offlineSince !== "number") return false;
   const now = mpServerNow();
@@ -3233,7 +3236,7 @@ async function stAdvanceRound(room){
   const updates = {
     matchRound: (room.matchRound || 1) + 1,
     round: (room.round || 1) + 1,
-    startAt: mpStartAtNow(),
+    startAt: mpStartAtNow(true),
     beatEndsAt: null, roundScores: null, recapEndsAt: null, beatWindowMs: null
   };
   Object.keys(room.players || {}).forEach(function(id){
@@ -3246,7 +3249,7 @@ async function stAdvanceRound(room){
   mpClearStartTimers();
   mpState.startTimers.push(setTimeout(function(){
     if (mpStillStarting() && mpState.room) mpCompleteStart(mpState.room);
-  }, MP_COUNTDOWN_MS));
+  }, mpCountdownMs(true)));
 }
 // ── The scoreboard (between rounds and at the end) ──
 function stRenderScoreboard(room){
@@ -3856,11 +3859,14 @@ function sdSoloStart(){
 }
 function stSoloCountdown(){
   if (!stSolo) return;
-  stSolo.startAt = Date.now() + MP_COUNTDOWN_MS; // v2.65.0: same READY + 3-2-1 as a room
+  // v2.65.0/v2.66.1: the same count as a room: READY + 3-2-1 for
+  // round 1, 3-2-1 alone after that.
+  const cdMs = mpCountdownMs(stSolo.round > 1);
+  stSolo.startAt = Date.now() + cdMs;
   sdStage.soloPhase = "countdown";
   sdApplyStage();
   if (stSolo.timer) clearTimeout(stSolo.timer);
-  stSolo.timer = setTimeout(stSoloBegin, MP_COUNTDOWN_MS);
+  stSolo.timer = setTimeout(stSoloBegin, cdMs);
 }
 function stSoloBegin(){
   $("testPanel").classList.remove("hidden");

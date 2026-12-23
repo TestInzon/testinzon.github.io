@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.66.1] — 2026-12-24 AEDT — 📣 "Are you ready?" opens the match only
+
+**Status: 🚀 DEPLOYED to Test** (the owner, on whether the ready line plays every round: "only before the first"; revert point da5de62). **Files:** fast-victorious.html, stamp.html, the live pages (`?v=2.66.1`), tests/check-v2661.js (NEW), tests/check-v2650.js.
+
+### 🔧 Changes
+- Round 1 of a match keeps the 2.4s READY beat ("Get ready…" and "Racers, are you ready?" / 레이서 여러분, 준비됐나요?) before 3-2-1: 4.8 seconds in all.
+- Every later round goes straight to 3-2-1 with the announcer and Go: 2.4 seconds. Both games, rooms and Stamp's solo rounds, English and Korean alike.
+- One helper (`mpCountdownMs`) gives both the room's start time and the starter's flip timer, so the two can't drift apart.
+
+### ✅ Checks
+- tests/check-v2661.js — 16 checks; runs both games' countdown for a first and a later round, and Stamp's solo count for rounds 1 and 2; fails on v2.66.0. check-v2650's solo check follows the new form.
+
+---
+
 ## 🚀 [2.66.0] — 2026-12-23 AEDT — 🔁 Settings follow a signed-in player across devices (and Test and Live)
 
 **Status: 🚀 DEPLOYED to Test** (revert point 5c9f068). **Database rule deployed** to the shared Firebase project with the owner's yes (users/<uid>/prefs: owner-only read). **Files:** database.rules.json, app-common.js, sfx.js, origin.html, settings.html, the live pages (`?v=2.66.0`), tests/check-v2660.js (NEW), tests/check-v2-consistency.js.
