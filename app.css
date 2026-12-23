@@ -358,6 +358,17 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .u-mb0{ margin-bottom:0; }
 
 .btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:var(--space-3); }
+/* v2.74.0 (the owner, 23 Dec 2026: the spacing between "Preview passage"
+   and "PASSAGE SOURCE" "needs to be adjusted"): .btn-row only spaces
+   itself from what is above, and .row / Stamp's settings block carry
+   no top margin, so a section that follows a button row sat right
+   under the button (0px; with the comic button's drop shadow it
+   touched the label). A section after a button row now starts 14px
+   down, the setup screen's own gap between sections (.range-picker,
+   the room-code row). Swept both games, Impostor, Settings, Profile:
+   the other button rows are already followed by a 14px row, a note
+   or a heading with its own margin. */
+.btn-row + .row, .btn-row + .field, .btn-row + .range-picker, .btn-row + #stSettings{ margin-top:14px; }
 .room-code{ font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:2rem; font-weight:700; letter-spacing:.18em; color:var(--accent); }
 .mp-list{ list-style:none; margin-top:var(--space-2); }
 .mp-list li{ padding:var(--space-2) 0; border-bottom:1px solid var(--hairline); }

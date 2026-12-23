@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.74.0] — 2026-12-24 AEDT — ↕️ Room between "Preview passage" and the section under it
+
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 23 Dec 2026 ("spacing between this button and “PASSAGE SOURCE” needs to be adjusted"). **Files:** app.css, the live pages (`?v=2.74.0`), tests/check-v2740.js (NEW).
+
+- **Cause:** `.btn-row` only spaces itself from what is above; `.row` and Stamp's settings block have no top margin, so the section after "Preview passage" sat 0px under the button (with the comic drop shadow, touching the label).
+- **Fix:** one shared rule in app.css: a row, field, range picker or Stamp's settings block that follows a button row starts 14px down, the setup screens' own section gap. Applies to Fast & Victorious (Passage source) and Stamp the Word (Stamp settings), phone and desktop, English and Korean, light and dark.
+- **Sweep:** every page's button rows checked (both games, Impostor, Settings, Account, Profile); the others were already followed by a 14px row, a note or a heading with its own margin.
+- **Check:** tests/check-v2740.js — every button row followed by a labelled section has at least a 12px gap.
+
+---
+
 ## 🚀 [2.73.1] — 2026-12-23 AEDT — 👤 A separate Account page
 
 **Status: 🚀 DEPLOYED to Test** (revert point 748c6e5). **Files:** account.html (new), settings.html, app-common.js, icons.js, origin.html, the live pages (`?v=2.73.1`), tests/check-v2731.js, tests/check-v2680.js and tests/check-v2711.js (moved checks).
