@@ -269,6 +269,8 @@ var RV_STR = {
   backHome:    { en: "Back to Home", ko: "홈으로" },
   loadFail:    { en: "The verses couldn't load. Check your connection and try again.", ko: "구절을 불러오지 못했어요. 연결을 확인하고 다시 해 보세요." },
   saveFail:    { en: "This review couldn't be saved. Check your connection; the verse will come back so you can try again.", ko: "이번 복습을 저장하지 못했어요. 연결을 확인해 주세요. 구절이 다시 나와서 또 해 볼 수 있어요." },
+  loadCardFail:{ en: "Your reviews couldn't load just now.", ko: "지금은 복습을 불러오지 못했어요." },
+  retry:       { en: "Try again", ko: "다시 시도" },
   loadingCard: { en: "Loading your reviews…", ko: "복습을 불러오는 중…" },
   ref:         { en: "Revelation {c}:{v}", ko: "계시록 {c}:{v}" },
   legend:      { en: "Red = missed or wrong · orange = misspelt (still a pass)", ko: "빨강 = 빠졌거나 틀린 단어 · 주황 = 철자 실수 (통과로 인정)" }
@@ -403,10 +405,18 @@ function rvRenderCard(){
     if (gen !== rv.gen || res.owner !== rvOwner()) return;
     rv.store = res.store; rv.owner = res.owner;
     rvPaint(panel, rv.store);
-  }).catch(function(){
+  }).catch(function(err){
     if (gen !== rv.gen) return;
-    if (rv.store && rv.owner === rvOwner()) rvPaint(panel, rv.store);
-    else panel.classList.add("hidden");
+    if (rv.store && rv.owner === rvOwner()){ rvPaint(panel, rv.store); return; }
+    // Couldn't read this account's reviews: say so and offer a retry
+    // (never show numbers we couldn't read). ?rvdebug adds the reason.
+    var why = "";
+    try { if (/[?&]rvdebug\b/.test(window.location.search)) why = '<p class="note rv-debug">' + esc((err && (err.code || err.message)) || String(err)) + '</p>'; } catch(e){}
+    panel.innerHTML = '<h2>' + esc(rvT("todayH")) + '</h2><p class="rv-counts">' + esc(rvT("loadCardFail")) + '</p>' + why +
+      '<div class="btn-row"><button type="button" id="rvRetry">' + esc(rvT("retry")) + '</button></div>';
+    panel.classList.remove("hidden");
+    var rb = document.getElementById("rvRetry");
+    if (rb) rb.onclick = function(){ rv.owner = null; rvRenderCard(); };
   });
 }
 

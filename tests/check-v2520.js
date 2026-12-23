@@ -117,7 +117,7 @@ function fakePage(opts){
   const document = { readyState: "complete", documentElement: docEl, hidden: false, body: El("body"), head: El("head"),
     getElementById: id => els[id] || null, createElement: t => El(t), querySelector: () => ({ getAttribute: () => "review.js?v=2.51.0" }),
     addEventListener(){} };
-  const window = { localStorage: { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)) },
+  const window = { location: { search: "" }, localStorage: { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)) },
     addEventListener(){}, __TRANS_PARTS: opts.trans || { niv2011: [{ chapter: 3, verses: [[20, verse]] }, { chapter: 1, verses: [[3, "Blessed is the one who reads aloud the words of this prophecy"]] }] } };
   const cbs = [];
   const tree = opts.tree || {}, writes = [];
@@ -228,10 +228,10 @@ function fakePage(opts){
   p = fakePage({ now: day0, user: { uid: "uB" }, tree: JSON.parse(snapshot), writeFail: true });
   await p.flush(); await p.flush();
   check("a refused first save still shows the card, with the note", !p.panel.classList.contains("hidden") && /couldn(&#39;|')t be saved/.test(p.panel.innerHTML));
-  // A refused read hides the card rather than showing wrong numbers.
+  // A refused read never shows numbers it couldn't read.
   p = fakePage({ now: day1, user: { uid: "uB" }, tree: {}, dbFail: true });
   await p.flush(); await p.flush();
-  check("a refused read hides the card", p.panel.classList.contains("hidden"));
+  check("a refused read says so, with Try again, and shows no numbers", !p.panel.classList.contains("hidden") && /couldn(&#39;|')t load just now/.test(p.panel.innerHTML) && !!p.els.rvRetry && !/memorised/.test(p.panel.innerHTML));
   // Guest data never shows for an account, and an account's never for a guest.
   p = fakePage({ now: day1, user: { uid: "uC" }, tree: {}, local: { rrgGuestReview: JSON.stringify(saved) } });
   await p.flush(); await p.flush();

@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.55.1] — 2026-12-23 AEDT — 📅 Today card says when reviews can't load
+
+**Status: 🚀 DEPLOYED to Test** (follow-up to v2.55.0; revert point 5ad53a1). **Files:** review.js, the 8 live pages (`?v=2.55.1`), tests/check-v2520.js.
+- **Why:** walking v2.55.0 signed in as TesterB, the Today card stayed hidden with no sign why. A failed first read used to hide the card silently.
+- **Now:** the card says "Your reviews couldn't load just now." with Try again (Korean: 지금은 복습을 불러오지 못했어요. / 다시 시도), and still shows no numbers it couldn't read. Adding `?rvdebug` to the address shows the reason under it, for testing.
+- tests/check-v2520.js — 187/187.
+
+---
+
 ## 🚀 [2.55.0] — 2026-12-23 AEDT — ☁️ Spaced review saves for signed-in players (Firebase, add-only)
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "yes all", including saving signed-in players' reviews to Firebase; revert point 753531c). **Files:** review.js (RV_CLOUD on, Firebase load and save, save-failure note in English and Korean), the 8 live pages (`?v=2.55.0`), tests/check-v2520.js (signed-in section with a fake database).
