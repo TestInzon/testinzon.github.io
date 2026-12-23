@@ -1418,7 +1418,7 @@ const ACHIEVEMENT_DEFS = [
   { id: "origin_blackout",           emoji: "🙈", name: "Hidden in my heart!", program: "origin", howto: "Finish a chapter in Origin with every word hidden." },
   { id: "origin_all_chapters",       emoji: "📜", name: "Rv 22:18-19!",        program: "origin", howto: "Finish all 22 chapters in one translation in Origin." },
   { id: "origin_second_translation", emoji: "🌏", name: "또 다른 방언!",        program: "origin", howto: "Finish a chapter in a second translation in Origin." },
-  // 🗝️ Study goals (v2.66.0, the owner, 23 Dec 2026: "a full-passage test
+  // 🗝️ Study goals (v2.69.0, the owner, 23 Dec 2026: "a full-passage test
   // near the date, with an achievement when they pass"). Earned in
   // review-page.js when a goal's mock test passes every verse. The
   // name is Revelation 3:8, "yet you have kept my word".
@@ -5769,7 +5769,7 @@ function rrgPageName(){
   if (/messages\.html$/.test(p)) return "messages";
   if (/settings\.html$/.test(p)) return "settings";
   if (/home\.html$/.test(p)) return "home";
-  if (/review\.html$/.test(p)) return "review";   // v2.66.0: the review summary page
+  if (/review\.html$/.test(p)) return "review";   // v2.69.0: the review summary page
   return "signin";
 }
 function rrgSidebarState(){

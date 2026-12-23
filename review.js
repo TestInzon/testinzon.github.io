@@ -219,11 +219,11 @@ function rvNextDay(store, today){
 function rvPassed(grade){
   return !!grade && grade.total > 0 && grade.wrong === 0 && grade.missed === 0;
 }
-// v2.66.0 (the owner, 23 Dec 2026: the Today card opens a summary of how
+// v2.69.0 (the owner, 23 Dec 2026: the Today card opens a summary of how
 // reviews went in the past): each record keeps its recent results as
 // h, a short string of entries "<day><p|m><version>" joined by commas
 // (p = passed, m = missed; a = NIV 2011, b = NIV 1984, k = 개역한글),
-// newest last, at most RV_LOG_MAX. A record from before v2.66.0 has no
+// newest last, at most RV_LOG_MAX. A record from before v2.69.0 has no
 // h; its last review (t, and n for how it went) becomes the first entry.
 var RV_LOG_MAX = 40;
 var RV_TR_CODE = { niv2011: "a", niv1984: "b", korean: "k" };
@@ -333,7 +333,7 @@ var RV_STR = {
   retry:       { en: "Try again", ko: "다시 시도" },
   loadingCard: { en: "Loading your reviews…", ko: "복습을 불러오는 중…" },
   ref:         { en: "Revelation {c}:{v}", ko: "계시록 {c}:{v}" },
-  // v2.66.0: the summary page and study goals on the Today card.
+  // v2.69.0: the summary page and study goals on the Today card.
   more:        { en: "See your progress", ko: "복습 현황 보기" },
   refRange:    { en: "Revelation {a}–{b}", ko: "계시록 {a}–{b}" },
   chapRange:   { en: "Revelation {a}–{b}", ko: "계시록 {a}–{b}장" },
@@ -485,7 +485,7 @@ function rvPaint(panel, store){
     if (!RRG.user) html += '<p class="note rv-device">' + esc(rvT("device")) + '</p>';
   }
   if (rv.saveFails) html += '<p class="note rv-save-fail" role="alert">' + esc(rvT("saveFail")) + '</p>';
-  // v2.66.0: a study goal's line for today, then the way into the
+  // v2.69.0: a study goal's line for today, then the way into the
   // summary page (the whole card opens it too).
   html += '<div class="rv-goal-slot" id="rvGoalSlot">' + (rv.goalHTML || "") + '</div>' +
     '<a class="rv-more" href="review.html">' + esc(rvT("more")) + RV_CHEVRON + '</a>';
@@ -526,7 +526,7 @@ function rvRenderCard(){
   });
 }
 
-// ── A study goal's line on the card (v2.66.0, goals.js) ──
+// ── A study goal's line on the card (v2.69.0, goals.js) ──
 var RV_CHEVRON = '<svg class="rv-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // "1:4", "1:5", "1:6", "1:9" → "Revelation 1:4–6, 1:9".
 function rvRefList(keys){
@@ -815,7 +815,7 @@ function rvBoot(){
   // A new day (or another tab's review) while Home stays open.
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) rvRenderCard(); });
   window.addEventListener("storage", function(e){ if (e.key === RV_GUEST_KEY) rvRenderCard(); });
-  // v2.66.0 (the owner, 23 Dec 2026): the card opens the summary page; its
+  // v2.69.0 (the owner, 23 Dec 2026): the card opens the summary page; its
   // own buttons and links keep their jobs.
   var panel = document.getElementById("todayPanel");
   if (panel) panel.addEventListener("click", function(e){
@@ -824,7 +824,7 @@ function rvBoot(){
     window.location.href = "review.html";
   });
 }
-// v2.66.0: what the summary page (review-page.js) reuses.
+// v2.69.0: what the summary page (review-page.js) reuses.
 window.TPReview = {
   GAPS: RV_GAPS, VERSIONS: RV_VERSIONS, CHEVRON: RV_CHEVRON,
   day: rvDay, dayToDate: rvDayToDate, keyParts: rvKeyParts, sortKeys: rvSortKeys, counts: rvCounts, dueKeys: rvDueKeys,

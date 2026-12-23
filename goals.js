@@ -1,4 +1,4 @@
-/* goals.js — v2.66.0 · study goals
+/* goals.js — v2.69.0 · study goals
    ─────────────────────────────────────────────────────
    The owner, 23 Dec 2026: "suggest a way for the user to pitch to the site
    that they want to study for e.g. memorising a set of 3 chapters by a
@@ -12,7 +12,7 @@
    many minutes a day, and how many days before the date the full mock
    tests start (the run-up: 3 days, 1 week, 2 weeks or their own number).
 
-   The plan (gPlan below; tests/check-v2660.js holds the date maths):
+   The plan (gPlan below; tests/check-v2690.js holds the date maths):
    · Every new verse is learned before the run-up starts. Learning
      days are the chosen weekdays from today up to the day before the
      first mock-test day (target date − run-up days).

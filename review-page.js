@@ -1,4 +1,4 @@
-/* review-page.js — v2.66.0 · the review summary page (review.html)
+/* review-page.js — v2.69.0 · the review summary page (review.html)
    ─────────────────────────────────────────────────────
    The owner, 23 Dec 2026: "the review card will be good if it can be clicked
    so the user can see a summary of their performance in the past,
@@ -12,7 +12,7 @@
    The numbers come from review.js's records (window.TPReview) and the
    goal from goals.js (window.TPGoals); nothing here writes reviews.
    The pure parts sit between the PAGE_PURE markers so
-   tests/check-v2660.js can run them. */
+   tests/check-v2690.js can run them. */
 (function(){
 "use strict";
 //__PAGE_PURE_START__
@@ -239,20 +239,12 @@ function esc(s){ return R.esc(s); }
 function $(id){ return document.getElementById(id); }
 var VER_SHORT = { niv2011: "NIV 2011", niv1984: "NIV 1984", korean: "개역한글" };
 
-// ── Drawn icons (no emoji labels: the owner, 23 Dec 2026) ──
-var IC = {
-  shield: '<path d="M12 3l7 3v5c0 4.4-3 8.2-7 9.5C8 19.2 5 15.4 5 11V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
-  clock:  '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
-  wave:   '<path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/>',
-  flag:   '<path d="M6 21V4"/><path d="M6 4h11l-2 4 2 4H6"/>',
-  check:  '<path d="M5 12l5 5 9-10"/>',
-  rise:   '<path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/>',
-  cal:    '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
-  scroll: '<path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9"/><path d="M7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 4 0V6"/>',
-  close:  '<path d="M6 6l12 12M18 6L6 18"/>'
-};
+// ── Drawn icons from the site's kit (icons.css, RRG.ic), no emoji
+// labels (the owner, 23 Dec 2026). ──
+var IC = { shield: "shield", clock: "clock", wave: "warn", flag: "flag", check: "check", rise: "trend", cal: "calendar", scroll: "book", close: "x" };
 function icon(name, cls){
-  return '<svg class="rs-ic' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + IC[name] + '</svg>';
+  var n = IC[name] || name, h = typeof RRG !== "undefined" && RRG && typeof RRG.ic === "function" ? RRG.ic(n) : "";
+  return '<span class="rs-ic' + (cls ? " " + cls : "") + '" aria-hidden="true">' + h + '</span>';
 }
 
 // ── State ──
