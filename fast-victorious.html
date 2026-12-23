@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.52.0">
-<link rel="stylesheet" href="game-frame.css?v=2.52.0">
+<link rel="stylesheet" href="app.css?v=2.53.0">
+<link rel="stylesheet" href="game-frame.css?v=2.53.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,13 +66,14 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.52.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.52.0">
-<script src="nav-groups.js?v=2.52.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.53.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.53.0">
+<script src="nav-groups.js?v=2.53.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.52.0">
-<script src="sfx.js?v=2.52.0"></script>
-<script src="liquid-glass.js?v=2.52.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.53.0">
+<script src="sfx.js?v=2.53.0"></script>
+<script src="conn.js?v=2.53.0"></script>
+<script src="liquid-glass.js?v=2.53.0" defer></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -798,11 +799,11 @@ try {
   <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.52.0"></script>
-<script src="translations-niv1984.js?v=2.52.0"></script>
-<script src="translations-korean.js?v=2.52.0"></script>
-<script src="firebase-config.js?v=2.52.0"></script>
-<script src="app-common.js?v=2.52.0"></script>
+<script src="translations-niv2011.js?v=2.53.0"></script>
+<script src="translations-niv1984.js?v=2.53.0"></script>
+<script src="translations-korean.js?v=2.53.0"></script>
+<script src="firebase-config.js?v=2.53.0"></script>
+<script src="app-common.js?v=2.53.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -2257,7 +2258,11 @@ function mpAttachRoom(ref, code, isHost, name){
     mpSetGameStatus(RRG.t("sd.connProblem", { msg: (error && error.message ? error.message : RRG.t("sd.connFallback")) }));
   });
 }
+// v2.52.0 (conn.js): a tab in a match or lobby never lets go of its
+// live connection, hidden or idle, so nobody is dropped mid-match.
+window.__tpConnHold = function(){ return !!(mpState && mpState.active); };
 async function mpCreateRoom(){
+  if (window.TPConn) window.TPConn.need(60000);
   if (!mpState.enabled){ mpSetStatus(RRG.t("sd.mpNotOn")); return; }
   if (transGateBlock()) return;
   const name = mpCleanName();
@@ -2322,6 +2327,7 @@ async function mpCreateRoom(){
   if (!attached) mpSetStatus(RRG.t("sd.createFailed"));
 }
 async function mpJoinRoom(){
+  if (window.TPConn) window.TPConn.need(60000);
   if (!mpState.enabled){ mpSetStatus(RRG.t("sd.mpNotOn")); return; }
   if (transGateBlock()) return;
   const name = mpCleanName();
@@ -4379,6 +4385,11 @@ function mpRestoreSession(){
 async function mpRestoreSessionRun(){
   if (mpRestoreTried || mpState.active || !mpState.enabled) return;
   mpRestoreTried = true;
+  // v2.52.0 (conn.js): a restore, an invite intent or a ?code= link
+  // needs the live database for a while; a plain visit doesn't.
+  try {
+    if (window.TPConn && (rrgSessionGet() || window.sessionStorage.getItem("rrgCreateInvite") || /[?&]code=/.test(window.location.search))) window.TPConn.need(60000);
+  } catch(e){}
   // v2.19.0: a friends-list "Invite to a game" intent outranks
   // everything else on this page — it is the freshest deliberate
   // action the player took. Create the room (the setup panel's

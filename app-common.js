@@ -4471,6 +4471,10 @@ RRG.init = function(){
     RRG._app = rrgSlotApp(RRG._slot);
     RRG._db = firebase.database(RRG._app);
     RRG._auth = firebase.auth(RRG._app);
+    // v2.52.0 (conn.js): this tab keeps a live connection only while
+    // an account is signed in (or until sign-in state is known); a
+    // guest holds none unless a game page says it needs one.
+    if (window.TPConn) window.TPConn.attach(RRG._db, { wanted: function(){ return !RRG._authResolved || !!RRG.user; } });
     RRG.available = true;
     // v2.22.2: keep the server-clock offset fresh (RRG.serverNow).
     try {
@@ -4495,6 +4499,8 @@ RRG.init = function(){
     }
   } catch(e){}
   RRG._auth.onAuthStateChanged(function(user){
+    RRG._authResolved = true;   // v2.52.0 (conn.js)
+    if (window.TPConn && window.TPConn._tick) setTimeout(window.TPConn._tick, 0);
     if (user){
       rrgLoadAccount(user).then(function(){
         // v2.13.0: reconcile the device registry with this slot's

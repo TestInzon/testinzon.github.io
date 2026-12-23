@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.53.0] — 2026-12-23 AEDT — 🔌 Connect only when needed, and a kind "busy" note
+
+**Status: 🚀 DEPLOYED to Test** (the owner's thumbs-up to "connect only when needed" plus a "13 Pages is full right now, trying again" screen; revert point 3acb7d2). **Files:** conn.js (NEW), app-common.js, origin.html, fast-victorious.html, stamp.html, shell-pills.css (the note's look), the 8 live pages (`?v=2.53.0`, new script tag), tests/check-v2530.js (NEW). **No Firebase settings or rules changed.**
+- **Why:** the free plan allows 100 live database connections at once, and every open tab held one, even a forgotten one.
+- **Who connects:** a tab holds a live connection only for a signed-in account (profile, friends, invites, saving progress), a match or lobby the player is in, and the minute around creating, joining or restoring a room. A guest on Home or Origin, or playing solo, holds none.
+- **Letting go:** a connected tab lets go after 2 minutes hidden or 10 minutes untouched, and reconnects the moment the player comes back or touches the page. Saves made in between are kept by Firebase and sent on reconnect; Origin's word count also keeps its own outbox.
+- **Never mid-match:** a tab in a match or lobby keeps its connection, hidden or idle.
+- **Busy note:** if a wanted connection hasn't come within 12 seconds on an online device, a small glass note says "13 Pages is busy right now. Trying again…" and that solo practice and Origin still work. It retries after 15s, 30s, then every 60s, has a "Try now" button, and goes away when the connection lands. An offline device gets "You're offline right now" instead. A true queue ("you're number 5") isn't possible on the free plan.
+- **Trade-off:** a signed-in tab left idle shows its owner as offline to friends and picks up new invites when its owner returns.
+- tests/check-v2530.js — 28/28 (conn.js against a fake clock, page and database: guest holds none, sign-in connects, hidden 2 min and idle 10 min let go, coming back reconnects, a match never lets go, a Join press connects then lets go, the busy note shows after 12s, retries, Try now, clears on connect, offline wording; plus every hook in the pages).
+
+---
+
 ## 🚀 [2.52.0] — 2026-12-23 AEDT — 📅 Spaced review: a Today card on Home (guests first)
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "yes" to building spaced review and to a verse fading to "needs review" if missed; "do as you suggest" to the pass rule and guest storage; "yes upload to test as we go"; revert point a2b70df). **Files:** review.js (NEW), review.css (NEW), home.html (Today card, two new tags), the 8 live pages (`?v=2.52.0`), tests/check-v2520.js (NEW).
