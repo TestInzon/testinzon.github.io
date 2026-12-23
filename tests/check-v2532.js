@@ -1,0 +1,21 @@
+// check-v2532 — Stamp the Word's English backdrop (v2.53.2). node tests/check-v2532.js
+const fs = require("fs"), path = require("path"), crypto = require("crypto");
+const root = path.join(__dirname, "..");
+let pass = 0, fail = 0;
+function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n); } }
+const css = fs.readFileSync(path.join(root, "app.css"), "utf8");
+const orig = path.join(root, "assets/backdrops/source/bg-stamp-en-original.webp");
+const opt = path.join(root, "assets/backdrops/bg-stamp-en.webp");
+check("the owner's original file is kept, byte for byte", fs.existsSync(orig) &&
+  crypto.createHash("sha256").update(fs.readFileSync(orig)).digest("hex") === "9ba377fb2b044055a05d4c449dfa86448a3e913f7a3c43401d299d1a52462799");
+// WebP VP8 (lossy) frame size from the header.
+function webpSize(f){ const b = fs.readFileSync(f); const i = b.indexOf("VP8 "); if (i < 0) return null; const o = i + 8 + 6; return [b.readUInt16LE(o) & 0x3fff, b.readUInt16LE(o + 2) & 0x3fff]; }
+const s = fs.existsSync(opt) && webpSize(opt);
+check("the site loads an optimised copy, 1280x720 like the other backdrops", s && s[0] === 1280 && s[1] === 720);
+check("the optimised copy is light (under 400 KB)", fs.existsSync(opt) && fs.statSync(opt).size < 400 * 1024);
+check("Korean keeps the original art", /body\.stamp-page \.game-bg\{ background-image:url\("assets\/backdrops\/bg-stamp\.webp"\); \}/.test(css));
+check("every other language gets the English art, keyed on <html lang> (switches live)", /html:not\(\[lang\^="ko"\]\) body\.stamp-page \.game-bg\{ background-image:url\("assets\/backdrops\/bg-stamp-en\.webp"\); \}/.test(css));
+check("the English rule comes after the default (wins the cascade)", css.indexOf("bg-stamp-en.webp") > css.indexOf('bg-stamp.webp"'));
+check("Stamp sets <html lang> before first paint (no flash of the other art)", /if \(v === "ko"\) document\.documentElement\.setAttribute\("lang", "ko"\);/.test(fs.readFileSync(path.join(root, "stamp.html"), "utf8")));
+console.log("check-v2532: " + pass + "/" + (pass + fail));
+process.exit(fail ? 1 : 0);

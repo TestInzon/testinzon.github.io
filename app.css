@@ -2241,6 +2241,13 @@ body.game-page .game-bg{ position:fixed; inset:0; z-index:-2; pointer-events:non
   background-size:cover; background-position:center 30%; animation:gameBgIn 1.2s ease both; }
 body.fv-page .game-bg{ background-image:url("assets/backdrops/bg-fv.webp"); }
 body.stamp-page .game-bg{ background-image:url("assets/backdrops/bg-stamp.webp"); }
+/* v2.53.2 (the owner, 23 Dec 2026: "Stamp the Word English Game Background",
+   "when english version"): the same scene with English sound words
+   (BANG! BANG! / RUMBLE!) whenever the game is in English. Korean
+   keeps the original art. Keyed on <html lang>, which the language
+   switch updates live, so changing language swaps it at once; any
+   language other than Korean gets the English art, as the covers do. */
+html:not([lang^="ko"]) body.stamp-page .game-bg{ background-image:url("assets/backdrops/bg-stamp-en.webp"); }
 body.game-page .game-bg::after{ content:""; position:absolute; inset:0; background:var(--paper); opacity:.85; }
 html[data-theme="dark"] body.game-page .game-bg::after{ opacity:.88; }
 @keyframes gameBgIn{ from{ opacity:0; } to{ opacity:1; } }

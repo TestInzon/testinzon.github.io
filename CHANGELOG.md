@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.53.2] — 2026-12-23 AEDT — 🖼️ Stamp the Word's English backdrop
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "Stamp the Word English Game Background", "when english version"; revert point 987955e). **Files:** assets/backdrops/source/bg-stamp-en-original.webp (the owner's file, untouched), assets/backdrops/bg-stamp-en.webp (NEW, the copy the site loads), app.css, the 8 live pages (`?v=2.53.2`), tests/check-v2532.js (NEW).
+- **When it shows:** whenever Stamp the Word is in English. Korean keeps the original art. It follows the page language, so switching language swaps the art at once, and the language is set before the page paints, so there's no flash of the other picture. This matches how the game covers pick their English version.
+- **Sizes:** the owner's original (2048×1152, 1.39 MB) is kept as is. The site loads a 1280×720 copy at 335 KB, the same size as the other backdrops.
+- **Readability:** the new art is the same scene with English sound words, and its overall brightness is within 2% of the original (average 112.8 vs 110.6 on a 0–255 scale; behind the title 96.9 vs 93.9), so the dark stage wash and the solid panels keep the same contrast. The game panels' text sits on solid panels and passes the site contrast check (check-v2531).
+- tests/check-v2532.js — 7/7.
+
+---
+
 ## 🚀 [2.53.1] — 2026-12-23 AEDT — 🔍 Every hover keeps its text readable; a faint round well in the corner pills
 
 **Status: 🚀 DEPLOYED to Test** (the owner: in dark mode the hovered Multiplayer card hid its own word; "let's try the faint round well first"; and his standing rule to understand each mistake and prevent it everywhere; revert point 4dd7c8a). **Files:** comic.css, app.css, nav-groups.css, shell-pills.css, origin.html, fast-victorious.html, stamp.html, app-common.js, the 8 live pages (`?v=2.53.1`), tests/check-v2531.js (NEW), tests/check-v2482.js.
