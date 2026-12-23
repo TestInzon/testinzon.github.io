@@ -18,7 +18,8 @@
 //__PAGE_PURE_START__
 var PG_SHAKY_LATE = 3;   // days overdue before a verse counts as getting shaky
 var PG_WEEKS = 8;        // weeks in the Past chart
-var PG_CAL_WEEKS = 5;    // weeks in the Next calendar
+var PG_CAL_WEEKS = 5;    // weeks in the Next calendar…
+var PG_CAL_MAX = 12;     // …or up to the goal's date, at most this many
 function pgWeekday(day){ return ((day + 4) % 7 + 7) % 7; }
 function pgMonday(day){ return day - (pgWeekday(day) + 6) % 7; }
 function pgSort(keys){
@@ -61,13 +62,16 @@ function pgPast(store, today, logOf){
   });
   return { reviews: reviews, passes: passes, rate: reviews ? Math.round(100 * passes / reviews) : null, first: first, weeks: weeks, cameBack: cameBack };
 }
-// Next: a calendar from this week's Monday, PG_CAL_WEEKS weeks long.
+// Next: a calendar from this week's Monday, PG_CAL_WEEKS weeks long, or
+// long enough to reach the goal's date (at most PG_CAL_MAX weeks).
 // Each verse sits on its next review day (an overdue one on today);
 // after that, the days it comes up again IF each review before passes
 // (proj: true), following review.js's gaps. Goal days add the new
 // verses, the mock-test days and the target date.
 function pgCalendar(store, today, gaps, trOf, plan, goal){
-  var start = pgMonday(today), n = PG_CAL_WEEKS * 7, cells = [], later = 0;
+  var start = pgMonday(today), weeks = PG_CAL_WEEKS, cells = [], later = 0;
+  if (goal && !goal.done && goal.end >= start + weeks * 7) weeks = Math.min(PG_CAL_MAX, Math.ceil((goal.end - start + 1) / 7));
+  var n = weeks * 7;
   for (var i = 0; i < n; i++) cells.push({ d: start + i, rv: [], add: [], mock: false, end: false });
   pgSort(Object.keys(store.r)).forEach(function(k){
     var r = store.r[k], day = Math.max(r.d, today), b = r.b || 1, proj = false;
@@ -178,6 +182,10 @@ var S = {
   edPassage:  { en: "Passage", ko: "본문" },
   edFrom:     { en: "From", ko: "시작" },
   edTo:       { en: "To", ko: "끝" },
+  edFromCh:   { en: "From chapter", ko: "시작 장" },
+  edFromV:    { en: "From verse", ko: "시작 절" },
+  edToCh:     { en: "To chapter", ko: "끝 장" },
+  edToV:      { en: "To verse", ko: "끝 절" },
   chapter:    { en: "Chapter {n}", ko: "{n}장" },
   verse:      { en: "Verse {n}", ko: "{n}절" },
   edVer:      { en: "Version", ko: "번역본" },
@@ -586,11 +594,11 @@ function drawEditor(){
     '<span class="rv-label">' + esc(T("edVer")) + '</span>' + seg("tr", R.VERSIONS.map(function(t){ return { v: t, label: R.verName(t), on: t === e.tr }; })) +
     '<span class="rv-label rs-ed-gap">' + esc(T("edPassage")) + '</span>' +
     '<div class="rs-ed-grid"><span class="rs-ed-sub">' + esc(T("edFrom")) + '</span>' +
-      '<select id="edC1" aria-label="' + esc(T("edFrom")) + '">' + opts(nch, e.c1, "chapter") + '</select>' +
-      '<select id="edV1" aria-label="' + esc(T("edFrom")) + '">' + opts(edCount(e.c1), e.v1, "verse") + '</select>' +
+      '<select id="edC1" aria-label="' + esc(T("edFromCh")) + '">' + opts(nch, e.c1, "chapter") + '</select>' +
+      '<select id="edV1" aria-label="' + esc(T("edFromV")) + '">' + opts(edCount(e.c1), e.v1, "verse") + '</select>' +
       '<span class="rs-ed-sub">' + esc(T("edTo")) + '</span>' +
-      '<select id="edC2" aria-label="' + esc(T("edTo")) + '">' + opts(nch, e.c2, "chapter", e.c1) + '</select>' +
-      '<select id="edV2" aria-label="' + esc(T("edTo")) + '">' + opts(edCount(e.c2), e.v2, "verse", e.c2 === e.c1 ? e.v1 : 1) + '</select></div>' +
+      '<select id="edC2" aria-label="' + esc(T("edToCh")) + '">' + opts(nch, e.c2, "chapter", e.c1) + '</select>' +
+      '<select id="edV2" aria-label="' + esc(T("edToV")) + '">' + opts(edCount(e.c2), e.v2, "verse", e.c2 === e.c1 ? e.v1 : 1) + '</select></div>' +
     '<label class="rv-label rs-ed-gap" for="edEnd">' + esc(T("edBy")) + '</label>' +
     '<input type="date" id="edEnd" value="' + dayToISO(e.end) + '" min="' + dayToISO(pg.today + 1) + '">' +
     '<span class="rv-label rs-ed-gap">' + esc(T("edRunup")) + '</span>' +

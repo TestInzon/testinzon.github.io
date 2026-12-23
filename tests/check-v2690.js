@@ -186,6 +186,10 @@ check("a passage that ends before it starts is refused", gx.gProblem(Object.assi
   check("Next: goal verses sit on their study days", cal2.cells.filter(c => c.add.length).length === plan.plan.filter(p => p.d - cal2.start < 35).length);
   check("Next: mock days run from the run-up to the date", cal2.cells.filter(c => c.mock).map(c => c.d).join() === Array.from({ length: 8 }, (_, i) => t + 13 + i).join());
   check("Next: the date is marked", cal2.cells.filter(c => c.end).map(c => c.d).join() === String(t + 20));
+  const far = Object.assign({}, g, { end: t + 60 }), cal3 = px.pgCalendar(store, t, [1, 3, 7, 14, 30], () => "niv2011", gx.gPlan(far, t, {}), far);
+  check("Next: a later goal date stretches the calendar to reach it", cal3.cells.length % 7 === 0 && cal3.cells.some(c => c.end) && cal3.cells.length >= 63 && cal3.cells.length <= 84);
+  const vfar = Object.assign({}, g, { end: t + 200 }), cal4 = px.pgCalendar(store, t, [1, 3, 7, 14, 30], () => "niv2011", gx.gPlan(vfar, t, {}), vfar);
+  check("Next: but never past 12 weeks", cal4.cells.length === 84);
 }
 
 // ── 10. Wiring ──
