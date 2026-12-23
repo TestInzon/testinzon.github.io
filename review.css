@@ -53,7 +53,7 @@ html.rv-open, html.rv-open body{ overflow:hidden; }
 .rv-ver-btn.on:disabled{ opacity:1; }
 .rv-ver-hint{ margin-top:6px; }
 
-/* v2.69.0: the Today card opens the summary page (review.html). */
+/* v2.70.0: the Today card opens the summary page (review.html). */
 #todayPanel{ cursor:pointer; transition:box-shadow .18s ease, transform .18s ease; }
 #todayPanel:hover{ box-shadow:0 10px 30px rgba(0,100,209,.14); }
 #todayPanel .rv-more{ display:inline-flex; align-items:center; gap:4px; margin-top:var(--space-3); font-weight:600;

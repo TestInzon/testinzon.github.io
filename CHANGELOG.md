@@ -14,6 +14,86 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.70.2] — 2026-12-23 AEDT — 📅 Today card: the same redraw fix
+
+**Status: 🚀 DEPLOYED to Test** (sweep after v2.70.1; revert point 3dd989d). **Files:** review.js, the live pages (`?v=2.70.2`), tests/check-v2700.js.
+
+### 🔍 Root cause
+- Same as v2.70.1: Home's Today card redrew, and read the account's reviews and goal again, on every account-side update, so its buttons were rebuilt under the pointer.
+
+### 🔧 Changes
+- The card redraws when the player changes or reviews start or stop applying; reviews, a new day and other tabs still redraw it as before.
+
+### ✅ Checks
+- tests/check-v2700.js — one more check.
+
+---
+
+## 🚀 [2.70.1] — 2026-12-23 AEDT — 📈 Your reviews page stops redrawing itself
+
+**Status: 🚀 DEPLOYED to Test** (found walking v2.70.0 as TesterB; revert point 1f64b13). **Files:** review-page.js, the live pages (`?v=2.70.1`), tests/check-v2700.js.
+
+### 🔍 Root cause
+- The page reloaded on every account-side update (RRG.onChange also fires for presence, friends and invites), so it kept redrawing and its buttons moved under the pointer. The preview with a stand-in account never fired those updates.
+
+### 🔧 Changes
+- The page loads again only when the player changes, or when nothing has loaded yet.
+
+### ✅ Checks
+- tests/check-v2700.js — one more check; fails on v2.70.0.
+
+---
+
+## 🚀 [2.70.0] — 2026-12-23 AEDT — 📈 Your reviews page and study goals
+
+**Status: 🚀 DEPLOYED to Test** (revert point ab647ad). **Files:** review.html (NEW), review-page.js (NEW), goals.js (NEW), review.js, review.css, home.html, fast-victorious.html (goal hand-over), app-common.js (page name, achievement), the live pages (`?v=2.70.0`), tests/check-v2700.js (NEW), tests/check-v2-scripts.js, tests/check-v2567.js, tests/check-v2580.js, tests/check-v2670.js.
+
+### 💬 the owner's asks (23 Dec 2026)
+- "the review card will be good if it can be clicked so the user can see a summary of their performance in the past, current, and what's the future plans for what will be tested next"
+- "suggest a way for the user to pitch to the site that they want to study for e.g. memorising a set of 3 chapters by a certain date, and how they can study for that" (design approved)
+- "allow the user to select when they expect themselves to start mocktesting the whole test by (e.g. 1 week before exam day, or 3 days before)"
+
+### 🔧 Changes
+- Home's Today card opens a new page, Your reviews (review.html): **Past** (reviews, pass rate, 8-week chart, verses that slipped and came back), **Now** (holding strong, due today, getting shaky, with each verse's version), **Next** (calendar of upcoming reviews: which verse, which day, which version; later reviews shown dashed as "if the one before passes").
+- Each review now keeps a short history on its record (`h`, last 40 results), so Past has data; a record from before keeps its last result as the first entry. The schedule itself is unchanged.
+- **Study goals**: passage, version, date, study days, minutes a day, and when full mock tests start (3 days, 1 week, 2 weeks or own number). goals.js shares the new verses out over the study days before the run-up, re-plans after missed days, warns when the pace is too much or the date is no longer realistic, and keeps today's list steady. The Today card shows the day's new verses ("Learn them in Fast & Victorious" fills the game's passage pickers) or the mock test. The full mock test goes verse by verse in the goal's version; passing every verse earns 🗝️ "Kept my word!" (Revelation 3:8).
+- Goals live in the player's own stats (users/<uid>/stats/goals, no rules change); guests keep theirs on the device. One goal at a time; the record holds everything a study partner would need later.
+- English and Korean throughout; drawn icons from the kit.
+
+### ✅ Checks
+- tests/check-v2700.js — the date maths (run-up, missed days, weekdays, today's list, tight and unrealistic), the review log, Now/Past/Next, wiring, and every new string in both languages.
+
+---
+
+## 🚀 [2.69.0] — 2026-12-24 AEDT — ✨ The hero logo shines like the corner pills
+
+**Status: 🚀 DEPLOYED to Test** (revert point a2968f3). **Asked by:** the owner, 23 Dec 2026 ("I see that occasionally the top left and top right pills shine from left to right. can that happen to the hero logo too? (but not on the alpha layer of course)"). **Files:** logo-shine.css (NEW), index.html, home.html, origin.html, impostor.html, the live pages (`?v=2.69.0`), tests/check-v2690.js (NEW).
+
+- **What:** the same band of light as the pills (105°, every 7s, sweeping in the last 38% of each turn) now crosses the hero logo on Sign-in, Home, Origin and Impostor, in English and Korean, light and dark.
+- **Only on the logo:** the band is masked by the logo picture itself (`mask: url(assets/logo-full.png)`), so light falls only on its pixels and fades with its soft edges; the clear parts of the picture stay clear.
+- **Taking turns:** the logo starts 3.5s after the pills, so the two never shine at the same moment. Slightly brighter band than the pills', since it crosses a coloured picture.
+- **Reduced motion:** no sweep. **Game pages:** the hero logo is hidden there, so nothing changes.
+- **Check:** tests/check-v2690.js — every page showing the logo wraps and links it, the mask is the same picture, the picture has alpha, same keyframes and band as the pills, never overlapping them, none with reduced motion.
+
+---
+
+## 🚀 [2.68.1] — 2026-12-24 AEDT — 🩹 Drawn icons: Play pills, heading gaps
+
+**Status: 🚀 DEPLOYED to Test** (revert point 8ce38ff). **Found by:** Claude walking v2.67.0 on Test. **Files:** tools/build-icons.js → icons.css, icons.js, the live pages (`?v=2.68.1`), tests/check-v2670.js.
+
+### 🔍 Root cause
+- Home's "Open Origin" and "Play" pills style every span inside them (`.tile-cta span` gets the blue gradient), so the icon span was painted blue on blue and vanished. Home's grand headings already space their children with a 12px gap, so the icon's own margin doubled the space before "Study", "Games" and "Today". "Automatic" in the music list showed the dice twice (in its art square and on its title).
+
+### 🔧 Changes
+- The icon's paint (colour, no border, no padding, no shadow) now always wins over a page's span styling; coloured dots keep their colour.
+- No extra margin inside Home's grand headings; the Settings title's gear takes the title's blue only where the title word is blue.
+- "Automatic" keeps the dice in its art square only.
+
+### ✅ Checks
+- tests/check-v2670.js — 3 more checks (the paint, the dots, the heading gap). All suites pass.
+
+---
+
 ## 🚀 [2.68.0] — 2026-12-24 AEDT — 🔁 Game setups, personal bests and Origin follow a signed-in player
 
 **Status: 🚀 DEPLOYED to Test** (revert point 4abc0c3). **Asked by:** the owner, 23 Dec 2026 ("the user's settings and account preferences and stats and all that should carry on across all devices… whether they're on the test client or on Live client"). **No database rule change:** everything is under users/<uid>/prefs (owner-only read since v2.66.0). **Files:** app-common.js, fast-victorious.html, stamp.html, origin.html, settings.html, the live pages (`?v=2.68.0`), tests/check-v2680.js (NEW).

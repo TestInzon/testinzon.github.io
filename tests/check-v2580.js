@@ -65,7 +65,7 @@ DEFS.filter(d => d.program === "origin").forEach(d => {
   check("Origin " + d.id + ": has an unlock path", !!tpUnlocked[d.id] || typeof d.milestone === "number");
 });
 check("every achievement is Fast & Victorious, Origin or a study goal", DEFS.every(d => d.program === "showdown" || d.program === "origin" || d.program === "goal"));
-// v2.69.0: the study-goal achievement is earned when a mock test passes every verse.
+// v2.70.0: the study-goal achievement is earned when a mock test passes every verse.
 DEFS.filter(d => d.program === "goal").forEach(d => {
   check("study goal " + d.id + ": review-page.js unlocks it", read("review-page.js").indexOf('RRG.unlockAchievement("' + d.id + '")') !== -1);
 });

@@ -1,4 +1,4 @@
-/* review-page.js — v2.69.0 · the review summary page (review.html)
+/* review-page.js — v2.70.0 · the review summary page (review.html)
    ─────────────────────────────────────────────────────
    The owner, 23 Dec 2026: "the review card will be good if it can be clicked
    so the user can see a summary of their performance in the past,
@@ -121,6 +121,7 @@ var S = {
   stDone:     { en: "Goal kept on {date}. Well done.", ko: "{date}에 목표를 이뤘어요. 잘했어요." },
   stPast:     { en: "The date has passed. Set a new date to keep going.", ko: "날짜가 지났어요. 계속하려면 새 날짜를 정하세요." },
   todayNew:   { en: "New today", ko: "오늘 새로 외울 구절" },
+  gapsH:      { en: "Still to learn, next up", ko: "아직 외울 구절, 다음 차례" },
   todayNone:  { en: "No new verses today. The next ones are on {date}.", ko: "오늘은 새 구절이 없어요. 다음 구절은 {date}에 있어요." },
   learnFv:    { en: "Learn them in Fast & Victorious", ko: "빠른 승리에서 외우기" },
   factDays:   { en: "Study days", ko: "공부하는 날" },
@@ -215,7 +216,7 @@ var S = {
   pbNoLearn:  { en: "None of your study days fall before the mock tests. Add days or pick a later date.", ko: "모의시험 전에 공부하는 요일이 없어요. 요일을 늘리거나 날짜를 늦추세요." },
   // Mock test
   tsH:        { en: "Mock test", ko: "모의시험" },
-  tsIntro:    { en: "{passage} in {ver}, {t} verses, one at a time. Every verse has to pass, as in a review.", ko: "{passage} ({ver}), {t}개 구절을 하나씩. 복습처럼 모든 구절을 통과해야 해요.", one: "{passage} in {ver}, {t} verse. It has to pass, as in a review.", count: "t" },
+  tsIntro:    { en: "{t} verses in {ver}, one at a time. Every verse has to pass, as in a review. Nothing here changes your reviews.", ko: "{ver} 번역본으로 {t}개 구절을 하나씩 봐요. 복습처럼 모든 구절을 통과해야 해요. 이 시험은 복습 기록을 바꾸지 않아요.", one: "{t} verse in {ver}. It has to pass, as in a review. Nothing here changes your reviews.", count: "t" },
   tsStart:    { en: "Start the test", ko: "시험 시작" },
   tsProgress: { en: "{i} of {n}", ko: "{n}개 중 {i}번째" },
   tsPrompt:   { en: "Type the verse from memory", ko: "기억나는 대로 구절을 입력하세요" },
@@ -298,6 +299,12 @@ function goalPanel(){
     done: T("stDone", { date: R.fmtDay(g.done) }), past: T("stPast") }[plan.status];
   var tone = { tight: "warn", unrealistic: "warn", behind: "warn", mockGaps: "warn", past: "warn", done: "good" }[plan.status] || "";
   h += '<p class="rs-status' + (tone ? " rs-status-" + tone : "") + '">' + esc(st) + '</p>';
+  if (plan.status === "mockGaps"){
+    // Run-up days with verses still to learn: the next few, ready to learn.
+    var gaps = plan.keys.filter(function(k){ return !learned[k]; }).slice(0, 5);
+    h += '<p class="rs-label">' + esc(T("gapsH")) + '</p>' + chips(gaps.map(function(k){ return chip(k, "", "rs-chip-new"); })) +
+      '<div class="btn-row"><button type="button" class="primary" id="rsLearnGaps">' + esc(T("learnFv")) + '</button></div>';
+  }
   if (plan.status === "onTrack" || plan.status === "behind" || plan.status === "tight"){
     if (plan.todayKeys.length){
       h += '<p class="rs-label">' + esc(T("todayNew")) + '</p>' + chips(plan.todayKeys.map(function(k){
@@ -458,6 +465,10 @@ function wire(){
   if ((b = $("rsLearn"))) b.onclick = function(){
     var plan = G.plan(pg.goal, pg.today, G.learnedFrom(pg.store)), Ls = G.learnedFrom(pg.store);
     G.studyIn(pg.goal, plan.todayKeys.filter(function(k){ return !Ls[k]; }));
+  };
+  if ((b = $("rsLearnGaps"))) b.onclick = function(){
+    var Ls = G.learnedFrom(pg.store);
+    G.studyIn(pg.goal, G.keys(pg.goal).filter(function(k){ return !Ls[k]; }).slice(0, 5));
   };
   if ((b = $("rsTest"))) b.onclick = openTest;
   if ((b = $("rsStart"))) b.onclick = function(){ R.openReview(pg.store, pg.owner); };
@@ -684,7 +695,7 @@ function openTest(){
     if (!pg.ts) return;
     pg.ts.text = ch;
     openSheet(top(T("tsH")) + '<p class="rv-ref">' + esc(R.goalPassage(g)) + '</p>' +
-      '<p class="rv-lead">' + esc(T("tsIntro", { passage: R.goalPassage(g), ver: R.verName(g.tr), t: keys.length })) + '</p>' +
+      '<p class="rv-lead">' + esc(T("tsIntro", { ver: R.verName(g.tr), t: keys.length })) + '</p>' +
       '<div class="btn-row"><button type="button" class="primary" id="tsGo">' + esc(T("tsStart")) + '</button></div>');
     $("tsGo").onclick = testVerse;
   }, function(){ openSheet(top(T("tsH")) + '<p class="rv-lead">' + esc(T("loadFail")) + '</p>'); });
@@ -749,7 +760,11 @@ function boot(){
   var h1 = document.querySelector("[data-rs-title]");
   if (h1) h1.textContent = T("title");
   load();
-  RRG.onChange(function(){ if (h1) h1.textContent = T("title"); load(); });
+  // v2.70.1: RRG.onChange fires on every account-side update (presence,
+  // friends, invites…), not only sign-in changes. Reloading on each one
+  // redrew the page over and over, so buttons moved under the pointer.
+  // Load again only when the player changes (or nothing is loaded yet).
+  RRG.onChange(function(){ if (h1) h1.textContent = T("title"); if (!pg.store || R.owner() !== pg.owner) load(); });
   document.addEventListener("tp-lang-change", function(){ if (h1) h1.textContent = T("title"); if (pg.ed) drawEditor(); else renderPage(); });
   document.addEventListener("tp-review-closed", function(){ pg.owner = null; load(); });
   document.addEventListener("visibilitychange", function(){ if (!document.hidden && !pg.ed && !pg.ts) load(); });

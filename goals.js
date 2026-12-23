@@ -1,4 +1,4 @@
-/* goals.js — v2.69.0 · study goals
+/* goals.js — v2.70.0 · study goals
    ─────────────────────────────────────────────────────
    The owner, 23 Dec 2026: "suggest a way for the user to pitch to the site
    that they want to study for e.g. memorising a set of 3 chapters by a

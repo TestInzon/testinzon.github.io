@@ -13,7 +13,7 @@
     "panel.signout": "signout", "panel.addSwitch": "plus", "panel.delete": "trash",
     "theme.section": "contrast", "theme.light": "sun", "theme.dark": "moon", "lang.section": "globe",
     "ach.title": "medal", "set.appearanceH": "contrast", "set.musicH": "music", "set.sfxH": "sound", "set.stop": "stop",
-    "set.automatic": "dice", "set.privacyH": "chart", "set.versesT": "book", "set.wordsT": "search", "set.achT": "medal",
+    "set.privacyH": "chart", "set.versesT": "book", "set.wordsT": "search", "set.achT": "medal",
     "set.statusT": "online", "set.messagesH": "chat", "set.msgBadgeT": "chat", "set.notifyH": "bell", "set.notifyT": "bell",
     "set.accountH": "user", "set.devicesH": "users", "set.addAccount": "plus", "set.switchH": "mail", "set.emailLinkBtn": "mail",
     "set.dangerH": "warn", "set.deleteBtn": "trash",
