@@ -546,7 +546,7 @@ function load(){
   var owner = R.owner(), gen = ++pg.gen;
   if (owner !== pg.owner){
     pg.store = null; pg.goal = null; pg.goals = {}; pg.sel = null;
-    if (main) main.innerHTML = '<p class="note u-center">' + esc(T("loading")) + '</p>';
+    if (main) main.innerHTML = '<p class="note u-center grand-chip">' + esc(T("loading")) + '</p>';
   }
   Promise.all([R.load(), G.load().catch(function(){ return {}; })]).then(function(res){
     if (gen !== pg.gen || res[0].owner !== R.owner()) return;

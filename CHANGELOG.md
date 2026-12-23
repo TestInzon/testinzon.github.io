@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.80.1] — 2026-12-24 AEDT — 🎨 Text on the blue hero is readable; empty calendar days look empty
+
+**Status: 🚀 DEPLOYED to Test.** **Files:** grand.css, review.css, review.html, review-page.js, home.html, the live pages (`?v=2.80.1`), tests/check-v2781.js.
+
+- **"Your reviews" title** (the owner: "too dark on top of dark background"). Root cause: the review page is a grand page (deep blue hero), but its plain page title took the ink colour made for the light paper of the other pages, 1.25:1 in light mode. A grand page's header title is now white with the logo word's soft shadow (14.8:1 light, 17.6:1 dark), with a light rule under it.
+- **Sweep, same cause:** the loading lines on the hero (Home's and the review page's) were grey on blue, 1.9:1 to 2.7:1; they now sit in a frosted chip, so they read wherever they land. Origin's hint line, control labels, level note and Home link sit where the hero fades out (about a quarter blue on a desktop, nearly half on a phone): grey and blue there measured about 2:1 to 4.5:1 in light mode, so in light mode they now take the page's ink (6.4:1 even at half blue). Dark mode keeps its own colours. Narrow pages' titles were already fine on their paper (checked).
+- **Empty calendar days** (found checking v2.77.2 on Test: the dashed hairline was too faint): a day with nothing on it is a soft filled slot with no edge and a lighter number, so the tappable days stand out.
+- **tests/check-v2781.js:** measures WCAG contrast from the CSS colours for every text a grand page puts on its hero (walks the markup up to the first panel), the chip over both ends of the hero, and narrow pages' titles, light and dark. It fails on the code before this fix (26 failures).
+
+---
+
 ## 🚀 [2.80.0] — 2026-12-24 AEDT — ⓘ Origin says why 100% changes the layout
 
 **Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 24 Dec 2026 ("a lowkey i information why in the Origin 100% hidden mode the formatting of the text changes … so the user can rapidly do active recall on bits and pieces of the verses"). **Files:** origin.html, the live pages (`?v=2.80.0`), tests/check-v2800.js (NEW).

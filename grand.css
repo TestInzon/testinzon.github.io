@@ -98,6 +98,33 @@ body.grand .logo-band-word{
 }
 body.grand .logo-band img{ filter:drop-shadow(0 10px 28px rgba(0,0,0,.35)); }
 
+/* v2.79.2 (the owner, 24 Dec 2026: "Your reviews" is "too dark on top of dark
+   background"). A plain page title (<header><h1>) took app.css's ink
+   colour, made for the light paper of the other pages, and on a grand
+   page it sits on the deep blue hero: 1.25:1 in light mode. On a grand
+   page it now reads like the logo word: white, with the same soft
+   shadow (14.8:1 light, 17.6:1 dark), and the rule under it is white too. */
+body.grand > header{ border-bottom-color:rgba(255,255,255,.4); }
+body.grand > header h1{ color:#FFF; text-shadow:0 2px 18px rgba(0,0,0,.35); }
+/* A loading line can sit anywhere on the hero, from solid blue to where it
+   fades to white, and no one text colour reads on all of it (grey was
+   1.8:1 to 2.7:1). It wears a frosted chip instead, so its contrast comes
+   from the chip, whatever is behind it. */
+body.grand .grand-chip{ display:table; margin:0 auto; padding:6px 16px; border-radius:999px;
+  background:rgba(255,255,255,.9); color:#3D4C5C; box-shadow:0 6px 18px -10px rgba(8,28,70,.45); }
+html[data-theme="dark"] body.grand .grand-chip{ background:rgba(13,20,27,.88); color:#B9C9D8; }
+/* Sweep (same cause): Origin's hint line, its control labels, the level
+   note and the Home link sit just under the logo, where the hero is still
+   fading out (about a quarter blue on a desktop, nearly half on a phone).
+   Grey there measured 1.9:1 to 4.5:1 in light mode, and the blue key
+   letters less. In light mode they take the page's ink (6.4:1 even at
+   half blue); dark mode keeps its own colours, which read on its hero. */
+html:not([data-theme="dark"]) body.grand .kb-hints-line,
+html:not([data-theme="dark"]) body.grand .kb-hint b,
+html:not([data-theme="dark"]) body.grand .control-label,
+html:not([data-theme="dark"]) body.grand .level-note,
+html:not([data-theme="dark"]) body.grand .home-link{ color:var(--ink); opacity:1; }
+
 /* ── Panels: softer, deeper, rounder ── */
 body.grand .panel{
   border:1px solid rgba(8,28,70,.08); border-radius:22px;

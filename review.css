@@ -146,7 +146,7 @@ button.rs-day{ cursor:pointer; }
 button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-tint); }
 /* v2.77.0: a day with nothing on it is a plain cell, not a button (the owner:
    only days with something planned can be tapped). Past days fade. */
-.rs-day.rs-quiet-day{ cursor:default; background:transparent; border-style:dashed; border-color:var(--hairline); color:var(--ink-light); }
+.rs-day.rs-quiet-day{ cursor:default; background:var(--inset-2); border-color:transparent; box-shadow:none; color:var(--ink-light); }
 .rs-day.rs-past-day{ opacity:.45; }
 .rs-dnum{ font-size:.92rem; font-variant-numeric:tabular-nums; }
 .rs-dnum small{ font-size:.7rem; color:var(--ink-light); font-weight:600; }
