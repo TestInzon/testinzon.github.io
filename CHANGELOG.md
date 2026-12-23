@@ -14,6 +14,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.61.2] — 2026-12-23 AEDT — 🇰🇷 A language change from another tab or window redraws every line (the English bot note)
+
+**Status: 🚀 DEPLOYED to Test** (seen on Test: the Fast & Victorious lobby's "Bots join as ordinary players…" note stayed English beside Korean buttons; revert point 21f944d). **Files:** app-common.js, origin.html, the 8 live pages (`?v=2.61.2`), tests/check-v2612.js (NEW).
+
+### 🔍 Root cause
+- A page decided whether the language had changed by comparing with the stored choice in the browser (localStorage). Another tab or window that changes the language writes that store first. So a page still showing English, then switched to 한국어 (or told by the account that the language is now Korean), concluded "nothing changed": its fixed text swapped to Korean, but the change event never fired, so everything the script draws (the bot note, the lobby status line, lists) stayed English. A change made in another tab was not followed at all until a reload. Origin's sign-in adoption also swapped only fixed text.
+- The bot note's own code is correct in every state: it is drawn only for the host and co-hosts in the lobby (guests, rounds and solo have no bot panel), always from the string table, and the room render that a language change re-runs refreshes it.
+
+### 🔧 Changes
+- A change is now judged against the language the page last drew, so pressing 한국어 or the account's language always redraws the whole page.
+- Pages follow a language change made in another tab or window straight away (hub pages, both games, Origin).
+- Origin's sign-in adoption fires the same change event, so its chapter names and labels follow too.
+- Nothing stored changes.
+
+### ✅ Checks
+- tests/check-v2612.js — 49 checks: the bot note in each lobby state (host, co-host, guest, during a round, full room) in both games and both languages; the panel only in the lobby; the language engine run with another tab's change (press, account, storage event, no-change); Origin's two paths; a sweep that fails if any page judges a change against the stored choice again. It fails 9 on the old code.
+
+---
+
 ## 🚀 [2.61.1] — 2026-12-23 AEDT — 🇰🇷 Korean screens: 계시록 references, 60초, chapter names, and live language switches
 
 **Status: 🚀 DEPLOYED to Test** (the owner's rule: Korean always matches English; revert point bb510b4). **Files:** app-common.js, fast-victorious.html, stamp.html, origin.html, profile.html, the 8 live pages (`?v=2.61.1`), tests/check-v2541.js, tests/check-v2566.js, tests/check-v2-consistency.js (Stamp's verse line now counts as fixed), tests/check-v2611.js (NEW).

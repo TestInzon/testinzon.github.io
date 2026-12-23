@@ -4126,7 +4126,20 @@ function langSyncControls(){
     btns[i].setAttribute("aria-pressed", on ? "true" : "false");
   }
 }
+// v2.61.2: the language this page last DREW. A change is judged
+// against this, never against localStorage: another tab (or window)
+// writes localStorage first, so comparing with it made this page
+// decide "nothing changed" and skip its redraw. Pressing 한국어 here
+// then swapped the static text but not the script-drawn lines, and
+// the lobby's bot note stayed English beside Korean buttons.
+let rrgLangShown = null;
+function rrgLangDrawn(){ return rrgLangShown || langPref(); }
+function rrgLangChanged(value){
+  try { document.dispatchEvent(new CustomEvent("tp-lang-change", { detail: { lang: value } })); } catch(e){}
+  rrgEmit();
+}
 function langApply(){
+  rrgLangShown = langPref();
   try { document.documentElement.setAttribute("lang", langPref()); } catch(e){}
   langSyncControls();
   rrgApplyI18n(document);
@@ -4145,18 +4158,15 @@ function langInit(){
 }
 RRG.setLang = function(value){
   if (LANG_VALUES.indexOf(value) < 0) return false;
-  const changed = value !== langPref();
+  const changed = value !== rrgLangDrawn();
   lsSet(LANG_KEY, value);
   if (RRG.user && RRG._db){
     try { RRG._db.ref("users/" + RRG.user.uid + "/prefs/lang").set(value); } catch(e){}
   }
   langApply();
-  if (changed){
-    // Pages re-render their dynamic content off this event (and
-    // off RRG's own change emit, which renderShell rides on).
-    try { document.dispatchEvent(new CustomEvent("tp-lang-change", { detail: { lang: value } })); } catch(e){}
-    rrgEmit();
-  }
+  // Pages re-render their dynamic content off this event (and
+  // off RRG's own change emit, which renderShell rides on).
+  if (changed) rrgLangChanged(value);
   return true;
 };
 // The account's stored language wins on sign-in: the prefs
@@ -4166,13 +4176,21 @@ RRG.setLang = function(value){
 // on Origin. No stored value leaves the device choice untouched.
 function rrgLangAdoptAccount(value){
   if (LANG_VALUES.indexOf(value) < 0) return;
-  if (value !== langPref()){
-    lsSet(LANG_KEY, value);
+  if (value !== langPref()) lsSet(LANG_KEY, value);
+  if (value !== rrgLangDrawn()){
     langApply();
-    try { document.dispatchEvent(new CustomEvent("tp-lang-change", { detail: { lang: value } })); } catch(e){}
-    rrgEmit();
+    rrgLangChanged(value);
   }
 }
+// v2.61.2: another tab or window changed the language: follow it now.
+try {
+  window.addEventListener("storage", function(ev){
+    if (ev.key !== LANG_KEY) return;
+    if (langPref() === rrgLangDrawn()) return;
+    langApply();
+    rrgLangChanged(langPref());
+  });
+} catch(e){}
 
 // ── Project theme (v2.3.0 — the owner: "make the dark mode part of the
 // settings and mini settings", "and take it away from the 13 pages
