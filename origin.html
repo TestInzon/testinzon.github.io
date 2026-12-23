@@ -1864,20 +1864,20 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.81.0">
-<script src="grand.js?v=2.81.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.81.0">
-<link rel="stylesheet" href="icons.css?v=2.81.0">
-<script src="icons.js?v=2.81.0"></script>
-<script src="nav-groups.js?v=2.81.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.80.1">
+<script src="grand.js?v=2.80.1" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.80.1">
+<link rel="stylesheet" href="icons.css?v=2.80.1">
+<script src="icons.js?v=2.80.1"></script>
+<script src="nav-groups.js?v=2.80.1" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.81.0">
-<link rel="stylesheet" href="status.css?v=2.81.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.81.0">
-<script src="sfx.js?v=2.81.0"></script>
-<script src="conn.js?v=2.81.0"></script>
-<script src="status.js?v=2.81.0"></script>
-<script src="liquid-glass.js?v=2.81.0" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.80.1">
+<link rel="stylesheet" href="status.css?v=2.80.1">
+<link rel="stylesheet" href="shell-pills.css?v=2.80.1">
+<script src="sfx.js?v=2.80.1"></script>
+<script src="conn.js?v=2.80.1"></script>
+<script src="status.js?v=2.80.1"></script>
+<script src="liquid-glass.js?v=2.80.1" defer></script>
 </head>
 <body class="grand">
 
@@ -2197,6 +2197,7 @@ var TP_STRINGS = {
   "org.notePct": { en: "{p}%: about {p}% of each chapter's words are hidden. Levels A–G are exams on a group of chapters.", ko: "{p}%: 각 장 단어의 약 {p}%가 가려져요. 레벨 A–G는 장 묶음 시험이에요." },
   "org.layoutWhyBtn": { en: "Why does the layout change at 100%?", ko: "100%에서 왜 모양이 바뀌나요?" },
   "org.layoutWhy": { en: "At 100%, each verse is set out in short lines, so revealing shows one piece of a verse at a time instead of the whole verse. That lets you recall small parts quickly, one after another.", ko: "100%에서는 각 구절을 짧은 줄로 나눠 보여 줘서, 드러낼 때 구절 전체가 아니라 한 조각씩 보여요. 작은 부분을 하나씩 빠르게 떠올려 볼 수 있어요." },
+  "org.noteFull": { en: "100%: every word is hidden. Levels A–G are exams on a group of chapters.", ko: "100%: 모든 단어가 가려져요. 레벨 A–G는 장 묶음 시험이에요." },
   "org.noteZero": { en: "0%: nothing is hidden, so you can read it through. Levels A–G are exams on a group of chapters.", ko: "0%: 아무것도 가려지지 않아 끝까지 읽을 수 있어요. 레벨 A–G는 장 묶음 시험이에요." },
   "org.wcOn": { en: "Currently <b>showing</b> number of words behind the black bars if more than 1 word", ko: "현재 검은 막대 뒤 단어 수를 보여줘요 (1단어보다 많을 때)" },
   "org.wcOff": { en: "Currently <b>not showing</b> number of words behind the black bars", ko: "현재 검은 막대 뒤 단어 수를 보여주지 않아요" },
@@ -3728,7 +3729,7 @@ function updateLevelNote(){
     el.textContent=tpT("org.noteExam",{id:lv.id,a:lv.chapters[0],b:lv.chapters[lv.chapters.length-1],w:EXAM_PER_LEVEL});
   }else{
     const p=parseInt(globalPct,10)||0;
-    el.textContent=p===0?tpT("org.noteZero"):tpT("org.notePct",{p:p});
+    el.textContent=p===0?tpT("org.noteZero"):p>=100?tpT("org.noteFull"):tpT("org.notePct",{p:p});
   }
   layoutInfoSync();
 }

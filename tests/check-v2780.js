@@ -32,13 +32,13 @@ check("level line updates on every level change (list, select, Sealed, language)
   /lastPct\[currentTranslation\]=globalPct;\s*updateLevelNote\(\);\s*applyWordCount\(\);/.test(org) &&
   /tp-lang-change',function\(\)\{[\s\S]{0,200}buildPctOptions\(\)/.test(org));
 check("each exam level names its chapters in the list", /tpT\(wide\?"org\.lvlOpt":"org\.lvlOptShort", \{ id: l\.id, a: a, b: b \}\)/.test(org));
-for (const k of ["org.lvlOpt", "org.lvlOptShort", "org.noteExam", "org.notePct", "org.noteZero"]){
+for (const k of ["org.lvlOpt", "org.lvlOptShort", "org.noteExam", "org.notePct", "org.noteZero", "org.noteFull"]){
   const m = org.match(new RegExp('"' + k.replace(/\./g, "\\.") + '": \\{ en: "([^"]+)", ko: "([^"]+)" \\}'));
   check("Origin " + k + " has English and Korean", !!(m && m[1] && m[2] && m[1] !== m[2]));
 }
 // Run updateLevelNote with the page's own LEVELS.
 const grab = (src, name) => { const i = src.indexOf("function " + name + "("); let d = 0, j = src.indexOf("{", i); for (let k = j; k < src.length; k++){ if (src[k] === "{") d++; else if (src[k] === "}" && --d === 0) return src.slice(i, k + 1); } return ""; };
-const strs = {}; (org.match(/"org\.(?:noteExam|notePct|noteZero)": \{ en: "[^"]+", ko: "[^"]+" \}/g) || []).forEach(l => { const m = l.match(/"([^"]+)": \{ en: "([^"]+)", ko: "([^"]+)" \}/); strs[m[1]] = { en: m[2], ko: m[3] }; });
+const strs = {}; (org.match(/"org\.(?:noteExam|notePct|noteZero|noteFull)": \{ en: "[^"]+", ko: "[^"]+" \}/g) || []).forEach(l => { const m = l.match(/"([^"]+)": \{ en: "([^"]+)", ko: "([^"]+)" \}/); strs[m[1]] = { en: m[2], ko: m[3] }; });
 const el = { textContent: "" };
 const ctx = { document: { getElementById: () => el }, STR: strs, LANG: "en" };
 vm.createContext(ctx);
@@ -48,6 +48,7 @@ const note = (pct, lvl, lang) => { ctx.LANG = lang; vm.runInContext("globalPct="
 check("level B reads as an exam on Revelation 4–7", /Level B is an exam on Revelation 4–7: 100 words/.test(note("exam", "B", "en")));
 check("level G in Korean names 20–22장", /레벨 G는 계시록 20–22장 시험/.test(note("exam", "G", "ko")));
 check("30% says about 30% hidden", /^30%: about 30%/.test(note(30, "A", "en")));
+check("100% says every word is hidden (not 'about 100%')", /^100%: every word is hidden/.test(note(100, "A", "en")));
 check("0% says nothing is hidden", /^0%: nothing is hidden/.test(note(0, "A", "en")));
 
 check("Origin's exam score says Level / 레벨 in the screen language", /'<span class="lvl-score">'\+tpT\("org\.level"\)\+' '\+lv\.id/.test(org));
