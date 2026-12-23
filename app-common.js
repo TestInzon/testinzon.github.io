@@ -3133,7 +3133,9 @@ const RRG_STRINGS = {
   "home.noFriendsYet": { en: "No friends yet.", ko: "아직 친구가 없어요." },
   "home.shareCode":    { en: "Share your code, or add someone after a match.", ko: "코드를 공유하거나, 경기가 끝난 뒤 상대를 추가하세요." },
   "home.guestCounters": { en: "📖 {n} verses memorised <span class=\"note\">(this session only)</span>", ko: "📖 외운 구절 {n}개 <span class=\"note\">(이번 세션만)</span>" },
-  "home.noDescEdit":   { en: "No description yet — tap Edit profile to add one.", ko: "아직 소개가 없어요 — 프로필 편집을 눌러 추가하세요." },
+  /* v2.54.0: there is no Edit profile button any more — the
+     hint names the Edit mode switch that is on the page. */
+  "home.noDescEdit":   { en: "No description yet — turn on Edit mode to add one.", ko: "아직 소개가 없어요 — 편집 모드를 켜서 추가하세요." },
   "home.noDesc":       { en: "No description yet", ko: "아직 소개가 없어요" },
   "home.statGames":    { en: "🎮 Games: ", ko: "🎮 게임: " },
   "home.statWins":     { en: "🏆 Wins: ", ko: "🏆 승리: " },
@@ -3184,6 +3186,12 @@ const RRG_STRINGS = {
   "profile.editMode":  { en: "✏️ Edit mode", ko: "✏️ 편집 모드" },
   "profile.tagline":   { en: "Your profile, your editor and your numbers — all in one place.", ko: "내 프로필, 편집, 기록을 한곳에서." },
   "profile.loading":   { en: "Loading your profile…", ko: "프로필을 불러오는 중…" },
+  /* v2.54.0 (the owner, 23 Dec 2026): Edit mode edits the card in
+     place; the tracker switches live in Settings only. */
+  "profile.editHint":  { en: "Change any part of your card, then save.", ko: "카드에서 바꾸고 싶은 부분을 고친 뒤 저장하세요." },
+  "profile.changeChar": { en: "🔄 Change character", ko: "🔄 캐릭터 바꾸기" },
+  "profile.closeChar": { en: "▲ Hide characters", ko: "▲ 캐릭터 숨기기" },
+  "profile.trackerLink": { en: "🔎 Choose who can see these in Settings", ko: "🔎 이 기록의 공개 범위는 설정에서 고르세요" },
   /* v2.41.0 (Wave 4d — the owner's testing note #22 sidenote):
      a guest cements their identity into a proper account.
      Only the identity carries — the account starts fresh.

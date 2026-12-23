@@ -14,9 +14,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.56.0] — 2026-12-23 AEDT — ✏️ Profile edits in place; privacy switches in Settings only
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "My profile page how can we improve? E.g. when edit mode, the settings to be edited place closer to the top?"; the audit's approved fix "edit in place on the card" and "keep them in Settings only"; the owner 23 Dec: "no worries do as you plan"; revert point 8c86b1e). **Files:** profile.html, app-common.js (4 new strings + 1 reworded, English and Korean), app.css, the 8 live pages (`?v=2.56.0`), tests/check-v2560.js (NEW).
+
+### 🔍 Root cause
+- The editor was a separate block placed after the achievements and the tracker switches, and Edit mode only hid the summary card, so the form opened far down the page (Save about 1150px down on a phone). The save and copy messages also sat at the very bottom of the panel.
+- Found on the way: Profile's own tracker switches saved showVerses/showWords but not showCounters, which Settings saves with them, so the two pages could leave different results.
+
+### ✏️ What changed
+- **Edit mode edits the card itself:** the name line becomes the name box, the description line becomes the description box, and a Change character button appears under the avatar. The character picker opens right under the card on demand, and the avatar on the card follows the pick at once. Save and Cancel take the place of the card's own buttons, and the "Profile saved" message shows right there.
+- **Keyboard:** Enter in the name saves; Escape cancels. Cancel puts back what is saved, including the character.
+- **The separate preview is gone:** the card is the preview.
+- **Privacy switches live in Settings only.** Signed-in players get a line under their numbers, "Choose who can see these in Settings", that opens Settings at the privacy panel.
+- **Wording:** the empty-description hint said "tap Edit profile", a button that no longer exists; it now says to turn on Edit mode. Korean: 아직 소개가 없어요 — 편집 모드를 켜서 추가하세요.
+- **Korean:** 카드에서 바꾸고 싶은 부분을 고친 뒤 저장하세요 · 🔄 캐릭터 바꾸기 · ▲ 캐릭터 숨기기 · 🔎 이 기록의 공개 범위는 설정에서 고르세요.
+
+### 🛡️ Prevention — tests/check-v2560.js (59 checks)
+- Every edit control must sit inside the card in its field's own spot, and Save, its message and the picker must come before achievements, stats and the cement box.
+- Only Settings may save the tracker prefs, and it must save showCounters with them.
+- One function decides edit vs view, and every id it names must exist; Cancel must restore the saved card.
+- Every Profile string must have English and Korean; no duplicate ids. The suite fails 21 checks on the old page.
 ## 🚀 [2.55.1] — 2026-12-23 AEDT — 📅 Today card says when reviews can't load
 
-**Status: 🚀 DEPLOYED to Test** (follow-up to v2.55.0; revert point 5ad53a1). **Files:** review.js, the 8 live pages (`?v=2.55.1`), tests/check-v2520.js.
+**Status: 🚀 DEPLOYED to Test** (follow-up to v2.55.0; revert point 8c86b1e). **Files:** review.js, the 8 live pages (`?v=2.55.1`), tests/check-v2520.js.
 - **Why:** walking v2.55.0 signed in as TesterB, the Today card stayed hidden with no sign why. A failed first read used to hide the card silently.
 - **Now:** the card says "Your reviews couldn't load just now." with Try again (Korean: 지금은 복습을 불러오지 못했어요. / 다시 시도), and still shows no numbers it couldn't read. Adding `?rvdebug` to the address shows the reason under it, for testing.
 - tests/check-v2520.js — 187/187.

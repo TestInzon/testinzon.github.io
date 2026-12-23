@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.55.1">
+<link rel="stylesheet" href="app.css?v=2.56.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -99,13 +99,13 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.55.1">
-<script src="nav-groups.js?v=2.55.1" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.56.0">
+<script src="nav-groups.js?v=2.56.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.55.1">
-<script src="sfx.js?v=2.55.1"></script>
-<script src="conn.js?v=2.55.1"></script>
-<script src="liquid-glass.js?v=2.55.1" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.56.0">
+<script src="sfx.js?v=2.56.0"></script>
+<script src="conn.js?v=2.56.0"></script>
+<script src="liquid-glass.js?v=2.56.0" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -138,22 +138,59 @@
          the clean summary, on = the editor below replaces the
          summary (openEditor/closeEditor keep the switch in
          step, whichever way the editor was opened). -->
+    <!-- v2.54.0 (the owner, 23 Dec 2026, from the approved UX
+         audit: "edit in place on the card"; the editor used to
+         open BELOW the achievements and tracker switches, so on
+         a phone Save sat ~1150px down): Edit mode now edits the
+         card itself. Each field turns into its input right where
+         it sits — the name line, the description line, and the
+         character under the avatar — and Save / Cancel take the
+         place of the card's own buttons. The separate preview is
+         gone: the card IS the preview. The privacy switches live
+         in Settings only (they were on both pages, and Profile's
+         copy did not save showCounters the way Settings does). -->
     <div class="edit-mode-row">
       <label class="switch-row"><input type="checkbox" id="editModeToggle"> <span data-i18n="profile.editMode">✏️ Edit mode</span></label>
     </div>
+    <p class="note hidden" id="editHint" data-i18n="profile.editHint">Change any part of your card, then save.</p>
     <div id="profileView">
-      <div class="profile-card">
-        <span id="profileAvatar"></span>
+      <div class="profile-card" id="profileCard">
+        <div class="profile-av-col">
+          <span id="profileAvatar"></span>
+          <button type="button" class="small hidden" id="edCharBtn" aria-expanded="false" aria-controls="edCharWrap" data-i18n="profile.changeChar">🔄 Change character</button>
+        </div>
         <div class="profile-main">
           <div class="profile-name" id="profileName">Player</div>
+          <div class="ed-field hidden" id="edNameWrap">
+            <label for="edNameInput" data-i18n="home.username">Username</label>
+            <input type="text" id="edNameInput" maxlength="20" placeholder="e.g. Grace" data-i18n-ph="signin.namePh" autocomplete="off">
+            <p class="avail-note" id="edNameAvail"></p>
+            <p class="field-error" id="edNameError"></p>
+          </div>
           <span class="desc-line" id="profileDesc" style="white-space:normal;"></span>
+          <div class="ed-field hidden" id="edDescWrap">
+            <label for="edDescInput" data-i18n="signin.descLabel">Description</label>
+            <textarea id="edDescInput" class="small-area" placeholder="One short line under your name" data-i18n-ph="home.descPh"></textarea>
+            <div class="counter" id="edDescCount">0 / 100</div>
+            <p class="field-error" id="edDescError"></p>
+          </div>
           <div class="counters-line" id="profileCounters"></div>
+          <p class="note tracker-link" id="trackerLink"><a href="settings.html#privacyPanel" data-i18n="profile.trackerLink">🔎 Choose who can see these in Settings</a></p>
           <p id="profileCodeWrap" style="margin-top:8px;"><span data-i18n="signin.friendCodeLine">Your friend code: </span><span class="friend-code" id="profileCode">------</span>
             <button type="button" class="small" id="copyCodeBtn" data-i18n="home.copy">📋 Copy</button></p>
           <p class="note hidden" id="profileGuestNote" data-i18n="home.guestNote">You're playing as a guest — this profile lives on this device only.</p>
         </div>
       </div>
-      <div class="btn-row">
+      <div class="field hidden" id="edCharWrap">
+        <label data-i18n="home.yourChar">Your character</label>
+        <div id="edCarousel"></div>
+      </div>
+      <div class="btn-row hidden" id="profileEditor">
+        <button id="edSaveBtn" class="primary" data-i18n="home.saveProfile">💾 Save profile</button>
+        <button id="edCancelBtn" data-i18n="common.cancel">Cancel</button>
+      </div>
+      <p class="note" id="profileStatus" role="status"></p>
+      <div class="btn-row" id="profileButtons">
         <button id="signOutBtn" class="hidden" data-i18n="home.signOut">🚪 Sign out</button>
         <button id="guestLeaveBtn" class="hidden" data-i18n="home.leaveGuest">Leave guest mode</button>
         <a href="settings.html"><button type="button" data-i18n="home.settings">⚙️ Settings</button></a>
@@ -178,42 +215,6 @@
     <!-- v2.9.0: my achievements — the owner always sees their own
          section; guests never bank, so for them it stays empty. -->
     <div id="profileAchievements"></div>
-    <!-- v2.37.0 (the owner's testing notes, 22 Dec 2026): the
-         personal-tracker switches' new home — they stood in
-         the top-right profile panel until this release. Same
-         prefs, same storage (RRG.saveProfile), only the home
-         moved; the strings are the panel's own keys, reused. -->
-    <div id="trackerPrefs">
-      <div class="pp-section-title" data-i18n="panel.trackers">📊 Personal trackers — who can see them</div>
-      <label class="switch-row"><input type="checkbox" id="profShowVerses"> <span data-i18n="panel.verses">📖 Verses memorised</span></label>
-      <label class="switch-row"><input type="checkbox" id="profShowWords"> <span data-i18n="panel.words">🔎 Words revealed</span></label>
-    </div>
-    <div id="profileEditor" class="setup-box hidden">
-      <h2 data-i18n="home.editProfile">✏️ Edit profile</h2>
-      <div class="row" style="margin-top:10px;">
-        <div class="field"><label for="edNameInput" data-i18n="home.username">Username</label>
-          <input type="text" id="edNameInput" maxlength="20" placeholder="e.g. Grace" data-i18n-ph="signin.namePh"></div>
-      </div>
-      <p class="avail-note" id="edNameAvail"></p>
-      <p class="field-error" id="edNameError"></p>
-      <div class="field"><label data-i18n="home.yourChar">Your character</label>
-        <div id="edCarousel"></div>
-      </div>
-      <div class="field" style="margin-top:10px;"><label for="edDescInput" data-i18n="signin.descLabel">Description</label>
-        <textarea id="edDescInput" class="small-area" placeholder="One short line under your name" data-i18n-ph="home.descPh"></textarea>
-        <div class="counter" id="edDescCount">0 / 100</div>
-      </div>
-      <p class="field-error" id="edDescError"></p>
-      <div class="preview-wrap">
-        <div class="preview-label" data-i18n="signin.seeYou">This is how friends will see you</div>
-        <div id="edPreview"></div>
-      </div>
-      <div class="btn-row">
-        <button id="edSaveBtn" class="primary" data-i18n="home.saveProfile">💾 Save profile</button>
-        <button id="edCancelBtn" data-i18n="common.cancel">Cancel</button>
-      </div>
-    </div>
-    <p class="note" id="profileStatus"></p>
   </div>
 
   <div class="panel" id="statsPanel">
@@ -226,11 +227,11 @@
   </div>
 </div>
 
-<script src="firebase-config.js?v=2.55.1"></script>
+<script src="firebase-config.js?v=2.56.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="app-common.js?v=2.55.1"></script>
+<script src="app-common.js?v=2.56.0"></script>
 <script>
 "use strict";
 // ── Profile & stats page ──
@@ -265,7 +266,6 @@ function markBounce(){
 function renderProfile(){
   const idn = RRG.identity();
   if (!idn) return;
-  syncTrackerPrefs(idn);
   $("profileAvatar").innerHTML = avatarPresenceHTML(idn, true);
   $("profileAvatar").querySelector(".avatar-img").style.width = "74px";
   $("profileAvatar").querySelector(".avatar-img").style.height = "74px";
@@ -298,6 +298,10 @@ function renderProfile(){
     $("cementBox").classList.remove("hidden");
     $("profileAchievements").innerHTML = "";
   }
+  // v2.54.0: the Settings link for who-sees-my-trackers stands
+  // for accounts only (friends never see a guest's trackers).
+  $("trackerLink").classList.toggle("hidden", !RRG.user);
+  applyEditMode();
 }
 function renderStats(){
   const signedIn = !!RRG.user || prof.bootMode;
@@ -404,7 +408,9 @@ function scrollToEditProfile(behavior){
   // stays hidden, and the intent stays pending for the next
   // render instead of being consumed half-done.
   if (editor.classList.contains("hidden")){ prof.editRoutePending = true; return false; }
-  editor.scrollIntoView({ behavior: behavior, block: "start" });
+  // v2.54.0: the editor IS the card now, so an #edit arrival
+  // lands on the profile panel's top (Edit mode switch + card).
+  $("profilePanel").scrollIntoView({ behavior: behavior, block: "start" });
   prof.editRoutePending = false;
   return true;
 }
@@ -464,9 +470,6 @@ function paintCachedProfile(acct){
   if (img){ img.style.width = "74px"; img.style.height = "74px"; }
   $("profileName").textContent = idn.name || RRG.t("shell.player");
   $("profileDesc").textContent = idn.description || RRG.t("home.noDescEdit");
-  // The cached profile carries the tracker prefs too — the
-  // switches paint in their true state from the first frame.
-  syncTrackerPrefs({ showVerses: p.showVerses, showWords: p.showWords });
   $("profileCounters").innerHTML = countersText(acct.stats);
   $("profileCounters").classList.remove("hidden");
   $("profileCode").textContent = idn.friendCode || "------";
@@ -491,13 +494,40 @@ function paintFromCache(){
     return;
   }
 }
+// v2.54.0: the card is its own preview — while editing, the
+// avatar on the card follows the carousel's pick at once (the
+// name and description inputs already stand in their lines).
 function renderEditorPreview(){
-  const idn = {
-    name: $("edNameInput").value.trim().replace(/\s+/g, " "),
-    avatarId: prof.carousel ? prof.carousel.getSelected() : "",
-    description: $("edDescInput").value.trim().replace(/\s+/g, " ")
-  };
-  $("edPreview").innerHTML = profilePreviewHTML(idn, {});
+  const idn = RRG.identity();
+  if (!idn || !prof.carousel) return;
+  $("profileAvatar").innerHTML = avatarPresenceHTML(Object.assign({}, idn, { avatarId: prof.carousel.getSelected() }), true);
+  const img = $("profileAvatar").querySelector(".avatar-img");
+  if (img){ img.style.width = "74px"; img.style.height = "74px"; }
+}
+// v2.54.0: one place decides what the card shows in each mode.
+// Editing: the name and description lines become their inputs
+// in the same spots, the character button appears under the
+// avatar, and Save / Cancel take the card buttons' row. Off:
+// the clean summary. The cement box (guests) and the account
+// buttons step aside while editing, so a stray Sign out can't
+// throw away half-made changes.
+function applyEditMode(){
+  const on = prof.editing;
+  ["edNameWrap", "edDescWrap", "edCharBtn", "profileEditor", "editHint"].forEach(function(id){ $(id).classList.toggle("hidden", !on); });
+  ["profileName", "profileDesc", "profileButtons"].forEach(function(id){ $(id).classList.toggle("hidden", on); });
+  if (on){
+    $("cementBox").classList.add("hidden");
+    $("trackerLink").classList.add("hidden");
+  } else {
+    $("edCharWrap").classList.add("hidden");
+    $("edCharBtn").setAttribute("aria-expanded", "false");
+    $("cementBox").classList.toggle("hidden", !!RRG.user || !RRG.identity());
+    $("trackerLink").classList.toggle("hidden", !RRG.user);
+  }
+  // The button's words follow the picker's state (also after a
+  // language switch re-applies the page's default words).
+  $("edCharBtn").textContent = RRG.t($("edCharWrap").classList.contains("hidden") ? "profile.changeChar" : "profile.closeChar");
+  $("profileCard").classList.toggle("editing", on);
 }
 function updateEdDescCount(){
   const len = $("edDescInput").value.trim().replace(/\s+/g, " ").length;
@@ -527,17 +557,20 @@ function openEditor(){
     prof.carousel.setSelected(idn.avatarId || DEFAULT_AVATAR_ID);
   }
   updateEdDescCount();
+  setProfileStatus("");
+  applyEditMode();
   renderEditorPreview();
-  $("profileEditor").classList.remove("hidden");
-  $("profileView").classList.add("hidden");
 }
 function closeEditor(){
   prof.editing = false;
   // v2.37.0: closing the editor (Cancel, a save, the switch)
   // always lands back on the summary with Edit Mode off.
   $("editModeToggle").checked = false;
-  $("profileEditor").classList.add("hidden");
-  $("profileView").classList.remove("hidden");
+  edNameChecker.cancel();
+  applyEditMode();
+  // Back to what is saved (a cancelled character pick must not
+  // linger on the card).
+  renderProfile();
 }
 // v2.37.0: the Edit Mode switch is the editor's door on this
 // page — on opens the editor in place, off closes it back to
@@ -556,17 +589,28 @@ $("editModeToggle").addEventListener("change", function(){
     closeEditor();
   }
 });
-// The tracker switches (v2.37.0 — their home moved here from
-// the profile panel): the panel's own wiring, transplanted —
-// a flip is a profile save of the one pref.
-$("profShowVerses").addEventListener("change", function(){ RRG.saveProfile({ showVerses: this.checked }); });
-$("profShowWords").addEventListener("change", function(){ RRG.saveProfile({ showWords: this.checked }); });
-function syncTrackerPrefs(idn){
-  if (!idn) return;
-  $("profShowVerses").checked = trackerVisibleFor(idn, "verses");
-  $("profShowWords").checked = trackerVisibleFor(idn, "words");
-}
+// v2.54.0: the tracker switches left this page — Settings is
+// their one home (Profile's copy saved showVerses/showWords but
+// not showCounters, so the two pages could disagree).
 $("edCancelBtn").addEventListener("click", closeEditor);
+// The character picker opens right under the card, on demand,
+// so Save stays in view on a phone.
+$("edCharBtn").addEventListener("click", function(){
+  const wrap = $("edCharWrap");
+  const open = wrap.classList.contains("hidden");
+  wrap.classList.toggle("hidden", !open);
+  this.setAttribute("aria-expanded", open ? "true" : "false");
+  this.textContent = RRG.t(open ? "profile.closeChar" : "profile.changeChar");
+  if (open) wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+// Keyboard: Enter in the name saves, Escape anywhere in the
+// card cancels.
+$("edNameInput").addEventListener("keydown", function(ev){
+  if (ev.key === "Enter"){ ev.preventDefault(); $("edSaveBtn").click(); }
+});
+$("profilePanel").addEventListener("keydown", function(ev){
+  if (ev.key === "Escape" && prof.editing){ ev.preventDefault(); closeEditor(); }
+});
 // Live username-availability check (v2.0.4): advisory while typing — the
 // save-time claim in RRG.saveProfile is the enforcement.
 const edNameChecker = createUsernameAvailabilityChecker(function(result){
@@ -603,9 +647,8 @@ $("edSaveBtn").addEventListener("click", async function(){
     description: descCheck.description
   });
   if (saved){
-    setProfileStatus(RRG.t("home.profileSaved"));
     closeEditor();
-    renderProfile();
+    setProfileStatus(RRG.t("home.profileSaved"));
   } else if (RRG.saveError){
     $("edNameError").textContent = RRG.saveError;
     setProfileStatus(RRG.saveError);
