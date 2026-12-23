@@ -810,7 +810,17 @@ function rvClose(){
 // Wire up once app-common is ready, and on every account change.
 function rvBoot(){
   if (!rvHasRRG() || typeof RRG.onChange !== "function") return;
-  RRG.onChange(function(){ rvRenderCard(); });
+  // v2.70.2: RRG.onChange also fires for presence, friends and invites;
+  // redraw only when the player or whether reviews apply changes (the
+  // same fix as the summary page's in v2.70.1). Reviews, the day and
+  // other tabs still redraw through the listeners below.
+  var lastKey = null;
+  RRG.onChange(function(){
+    var key = (rvActive() ? "on|" : "off|") + (RRG.ready ? rvOwner() : "");
+    if (key === lastKey) return;
+    lastKey = key;
+    rvRenderCard();
+  });
   document.addEventListener("tp-lang-change", rvRenderCard);
   // A new day (or another tab's review) while Home stays open.
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) rvRenderCard(); });

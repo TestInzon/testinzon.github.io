@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.70.2] — 2026-12-23 AEDT — 📅 Today card: the same redraw fix
+
+**Status: 🚀 DEPLOYED to Test** (sweep after v2.70.1; revert point 3dd989d). **Files:** review.js, the live pages (`?v=2.70.2`), tests/check-v2700.js.
+
+### 🔍 Root cause
+- Same as v2.70.1: Home's Today card redrew, and read the account's reviews and goal again, on every account-side update, so its buttons were rebuilt under the pointer.
+
+### 🔧 Changes
+- The card redraws when the player changes or reviews start or stop applying; reviews, a new day and other tabs still redraw it as before.
+
+### ✅ Checks
+- tests/check-v2700.js — one more check.
+
+---
+
 ## 🚀 [2.70.1] — 2026-12-23 AEDT — 📈 Your reviews page stops redrawing itself
 
 **Status: 🚀 DEPLOYED to Test** (found walking v2.70.0 as TesterB; revert point 1f64b13). **Files:** review-page.js, the live pages (`?v=2.70.1`), tests/check-v2700.js.
