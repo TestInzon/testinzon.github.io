@@ -17,5 +17,12 @@ check("Korean keeps the original art", /body\.stamp-page \.game-bg\{ background-
 check("every other language gets the English art, keyed on <html lang> (switches live)", /html:not\(\[lang\^="ko"\]\) body\.stamp-page \.game-bg\{ background-image:url\("assets\/backdrops\/bg-stamp-en\.webp"\); \}/.test(css));
 check("the English rule comes after the default (wins the cascade)", css.indexOf("bg-stamp-en.webp") > css.indexOf('bg-stamp.webp"'));
 check("Stamp sets <html lang> before first paint (no flash of the other art)", /if \(v === "ko"\) document\.documentElement\.setAttribute\("lang", "ko"\);/.test(fs.readFileSync(path.join(root, "stamp.html"), "utf8")));
+// v2.53.4: Fast & Victorious, the same way.
+const origFv = path.join(root, "assets/backdrops/source/bg-fv-en-original.webp"), optFv = path.join(root, "assets/backdrops/bg-fv-en.webp");
+check("F&V: the owner's original kept byte for byte", fs.existsSync(origFv) && crypto.createHash("sha256").update(fs.readFileSync(origFv)).digest("hex") === "e4f4a9549e5a9ef8c50e5822d2ca3f126913edc7628bb1592c76cffe4044f222");
+const sf = fs.existsSync(optFv) && webpSize(optFv);
+check("F&V: optimised copy 1280x720 under 400 KB", sf && sf[0] === 1280 && sf[1] === 720 && fs.statSync(optFv).size < 400 * 1024);
+check("F&V: Korean keeps the original art, every other language the English", /body\.fv-page \.game-bg\{ background-image:url\("assets\/backdrops\/bg-fv\.webp"\); \}/.test(css) && /html:not\(\[lang\^="ko"\]\) body\.fv-page \.game-bg\{ background-image:url\("assets\/backdrops\/bg-fv-en\.webp"\); \}/.test(css));
+check("F&V sets <html lang> before first paint", /if \(v === "ko"\) document\.documentElement\.setAttribute\("lang", "ko"\);/.test(fs.readFileSync(path.join(root, "fast-victorious.html"), "utf8")));
 console.log("check-v2532: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

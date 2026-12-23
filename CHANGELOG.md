@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.53.4] — 2026-12-23 AEDT — 🖼️ Fast & Victorious's English backdrop
+
+**Status: 🚀 DEPLOYED to Test** (the owner: "fast and victorious background for english"; revert point b7dec67). **Files:** assets/backdrops/source/bg-fv-en-original.webp (the owner's file, untouched), assets/backdrops/bg-fv-en.webp (NEW, 1280×720, 368 KB), app.css, the 8 live pages (`?v=2.53.4`), tests/check-v2532.js (now 11 checks).
+- Shown whenever Fast & Victorious is in English; Korean keeps the original art. Same rule as Stamp the Word (v2.53.2): follows the page language, swaps live, no flash.
+- **Readability:** overall brightness 113.9 vs the original's 113.1 (0–255), behind the title 91.8 vs 86.0, so the stage wash and solid panels keep their contrast.
+- **Note for the owner:** this English art is a different scene from the Korean one (the karts rather than the running animals), so the two languages now show different pictures.
+
+---
+
 ## 🚀 [2.53.3] — 2026-12-23 AEDT — 🇰🇷 Spaced review in Korean, checked against the English
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "whenever we build something in english always make the korean counterpart"; revert point 2c9e3f8). **Files:** review.js (Korean strings), the 8 live pages (`?v=2.53.3`), tests/check-v2520.js (Korean section).
