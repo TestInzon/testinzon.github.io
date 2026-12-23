@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.64.5">
-<link rel="stylesheet" href="game-frame.css?v=2.64.5">
+<link rel="stylesheet" href="app.css?v=2.65.0">
+<link rel="stylesheet" href="game-frame.css?v=2.65.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,16 +66,16 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.64.5">
-<link rel="stylesheet" href="nav-groups.css?v=2.64.5">
-<script src="nav-groups.js?v=2.64.5" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.65.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.65.0">
+<script src="nav-groups.js?v=2.65.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.64.5">
-<script src="sfx.js?v=2.64.5"></script>
-<script src="conn.js?v=2.64.5"></script>
-<script src="liquid-glass.js?v=2.64.5" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.64.5">
-<script src="lobby.js?v=2.64.5"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.65.0">
+<script src="sfx.js?v=2.65.0"></script>
+<script src="conn.js?v=2.65.0"></script>
+<script src="liquid-glass.js?v=2.65.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.65.0">
+<script src="lobby.js?v=2.65.0"></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -798,12 +798,12 @@ try {
   <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.64.5"></script>
-<script src="translations-niv1984.js?v=2.64.5"></script>
-<script src="translations-korean.js?v=2.64.5"></script>
-<script src="firebase-config.js?v=2.64.5"></script>
-<script src="app-common.js?v=2.64.5"></script>
-<script src="race-bar.js?v=2.64.5"></script>
+<script src="translations-niv2011.js?v=2.65.0"></script>
+<script src="translations-niv1984.js?v=2.65.0"></script>
+<script src="translations-korean.js?v=2.65.0"></script>
+<script src="firebase-config.js?v=2.65.0"></script>
+<script src="app-common.js?v=2.65.0"></script>
+<script src="race-bar.js?v=2.65.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -1321,8 +1321,13 @@ function mpServerNow(){
 // numeral clamps at 1 while the local remainder runs down).
 // Judged in server time, every client counts the same
 // count: 800ms a numeral, suspense with room to land.
-const MP_COUNTDOWN_MS = 2400;
+// v2.65.0 (the owner, 23 Dec 2026: the announcer): a READY beat now comes
+// before 3-2-1, so "Racers, are you ready?" (about 2 seconds) has room
+// and a short pause before "Three". The count is READY + 3 numerals.
 const MP_COUNTDOWN_BEAT_MS = 800;
+const MP_COUNTDOWN_NUM_MS = 3 * MP_COUNTDOWN_BEAT_MS;
+const MP_COUNTDOWN_READY_MS = 2400;
+const MP_COUNTDOWN_MS = MP_COUNTDOWN_READY_MS + MP_COUNTDOWN_NUM_MS;
 function mpStartAtNow(){ return (mpServerNow() || Date.now()) + MP_COUNTDOWN_MS; }
 function mpOfflineStale(p){
   if (!p || p.isBot || p.online !== false || typeof p.offlineSince !== "number") return false;
@@ -6975,6 +6980,7 @@ function sdStageTick(d){
     // (the store) governs it everywhere else.
     $("countdownPanel").classList.remove("hidden");
     sdStage.cdShown = null;
+    sfxVoicePreload();
     sdStage.cdTimer = setInterval(sdCountdownTick, 100);
     sdCountdownTick();
   } else if (!wantCd && sdStage.cdTimer){
@@ -6990,6 +6996,18 @@ function sdStageTick(d){
 // your own seat, never on the first snapshot of a room). sfxChat
 // sounds only for someone else's new message, not chat history. ──
 function sfx(name, opts){ try { if (window.TPSfx) window.TPSfx.play(name, opts); } catch(e){} }
+// v2.65.0 · the announcer (sfx.js TPSfx.say): the voice follows the
+// language this page shows, so English plays with English and Korean
+// with Korean. Its clips are fetched early and again on a language
+// change, so the first line is ready when the count starts.
+function sfxLang(){
+  try { return (typeof rrgLangDrawn === "function" ? rrgLangDrawn() : RRG.langPref()) === "ko" ? "ko" : "en"; }
+  catch(e){ return "en"; }
+}
+function sfxSay(line){ try { if (window.TPSfx && window.TPSfx.say) window.TPSfx.say(line, sfxLang()); } catch(e){} }
+function sfxVoicePreload(){ try { if (window.TPSfx && window.TPSfx.preloadVoice) window.TPSfx.preloadVoice(sfxLang()); } catch(e){} }
+document.addEventListener("tp-lang-change", function(){ setTimeout(sfxVoicePreload, 0); });
+setTimeout(sfxVoicePreload, 0);
 const sfxSeen = { code: null, ids: null };
 function sfxLobby(room){
   const ids = {}; const players = (room && room.players) || {};
@@ -7014,11 +7032,28 @@ function sdCountdownTick(){
   if (!room || typeof room.startAt !== "number" || !numEl) return;
   $("countRef").textContent = RRG.refText(room.passage ? (room.passage.label || "") : "");
   // v2.35.0: server time, 800ms a numeral (see mpStartAtNow).
-  const n = Math.max(1, Math.min(3, Math.ceil((room.startAt - (mpServerNow() || Date.now())) / MP_COUNTDOWN_BEAT_MS)));
+  const left = room.startAt - (mpServerNow() || Date.now());
+  // v2.65.0: the READY beat first — "Get ready…" with the numeral held
+  // back, and the announcer's ready line; then 3-2-1 as before. A line
+  // is spoken only near the start of its beat, so a refresh or a late
+  // join mid-count never hears a line out of time.
+  if (left > MP_COUNTDOWN_NUM_MS){
+    if (sdStage.cdShown !== "ready"){
+      sdStage.cdShown = "ready";
+      numEl.textContent = "3";
+      numEl.classList.add("cd-wait");
+      numEl.classList.remove("slam");
+      if (MP_COUNTDOWN_MS - left < 600) sfxSay("ready");
+    }
+    return;
+  }
+  const n = Math.max(1, Math.min(3, Math.ceil(left / MP_COUNTDOWN_BEAT_MS)));
   if (n !== sdStage.cdShown){
     sdStage.cdShown = n;
+    numEl.classList.remove("cd-wait");
     numEl.textContent = String(n);
     sfx("count");
+    if (n * MP_COUNTDOWN_BEAT_MS - left < 300) sfxSay(String(n));
     numEl.classList.remove("slam");
     void numEl.offsetWidth;
     numEl.classList.add("slam");
@@ -7033,7 +7068,7 @@ function sdMaybeGo(prevStage){
   const round = room.round || 1;
   if (prevStage !== "countdown" || sdStage.goShownFor === round) return;
   sdStage.goShownFor = round;
-  sfx("go"); sdAnnounce(RRG.t("sd.go"), null, 650);
+  sfx("go"); sdAnnounce(RRG.t("sd.go"), null, 650); sfxSay("go");
 }
 // Pixel clouds: small drifting squares in the Project palette
 // (Muse blue from --accent, silver, white) behind the announced
@@ -7692,6 +7727,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.64.5"></script>
+<script type="module" src="race3d.js?v=2.65.0"></script>
 </body>
 </html>

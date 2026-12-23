@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.65.0] — 2026-12-23 AEDT — 📣 The race announcer on the countdown
+
+**Status: 🚀 DEPLOYED to Test** (the owner: an announcer on the countdown, voiced in ElevenLabs; revert point b7105b7). **Files:** assets/announcer/ (NEW, 10 clips), sfx.js, fast-victorious.html, stamp.html, app.css, the live pages (`?v=2.65.0`), tests/check-v2650.js (NEW).
+
+### 🔧 Changes
+- **Ten recorded lines**, supplied by the owner from his ElevenLabs flow "13 Pages race announcer": English "Racers, are you ready?", "Three!", "Two!", "One!", "Go!" (voice David - Sports Arena Announcer) and Korean 레이서 여러분, 준비됐나요?, 셋!, 둘!, 하나!, 출발! (voice Junho - Energetic and Fun). Leading silence trimmed so each line lands on its beat; 128 kbps mono, about 150 KB for all ten.
+- **The voice follows the page's language:** English plays with English, Korean with Korean. The clips for the shown language are fetched when the game opens and again on a language change.
+- **A READY beat before 3-2-1** (both games, rooms and Stamp's solo count): 2.4 seconds of "Get ready…" with the ready line, then 3-2-1 at 800 ms a numeral, then Go. The count is now 4.8 seconds (was 2.4; Stamp's solo was 3.0).
+- **Sound settings respected:** the announcer uses the sound-effects switch and volume, stays quiet before the first touch and in a hidden tab. A line that isn't ready in time, or that a refresh or late join would hear out of time, is skipped rather than played late. A new line fades out the one before.
+- The count beep still plays on each numeral; Go plays with the go sound and the GO burst.
+
+### ✅ Checks
+- tests/check-v2650.js — 42 checks; runs sfx.js in a fake browser and drives both games' countdown on a fake clock; fails on v2.64.5.
+
+---
+
 ## 🚀 [2.64.5] — 2026-12-23 AEDT — 🏟️ Leaving a room puts the lobby away
 
 **Status: 🚀 DEPLOYED to Test** (found walking Stamp's lobby live; revert point 6e76c86). **Files:** fast-victorious.html, stamp.html, impostor.html, app-common.js, lobby.css, the live pages (`?v=2.64.5`), tests/check-v2645.js (NEW).

@@ -188,8 +188,85 @@
     setTimeout(function(){ play(b.getAttribute("aria-expanded") === "true" ? "open" : "close"); }, 0);
   }, false);
 
+  /* v2.65.0 · the race announcer (the owner, 23 Dec 2026: an announcer on the
+     countdown, voiced in ElevenLabs). Ten recorded lines live in
+     assets/announcer/: en-* is "David - Sports Arena Announcer", ko-* is
+     "Junho - Energetic and Fun", each with its leading silence trimmed.
+     TPSfx.say(line, lang): line is "ready", "3", "2", "1" or "go"; lang
+     "ko" picks Korean, anything else English, so the two always come as a
+     pair. Same switch, volume, first-touch and hidden-tab rules as every
+     other effect. A new line fades out the one before it, so the count
+     never talks over itself. A line that isn't decoded in time is
+     skipped, never played late. */
+  var VOICE_LINES = ["ready", "3", "2", "1", "go"];
+  var VOICE_V = "2.65.0", VOICE_GAIN = 0.9, VOICE_LATE_MS = 250;
+  var voiceRaw = {}, voiceBuf = {}, voiceBusy = {}, voiceNow = null;
+  function voiceKey(line, lang){ return (lang === "ko" ? "ko" : "en") + "-" + line; }
+  function voiceDecode(key, done){
+    var c = ensure();
+    if (!c || !voiceRaw[key] || voiceBusy[key]) return;
+    voiceBusy[key] = true;
+    var copy = voiceRaw[key].slice(0);
+    var ok = function(b){ voiceBuf[key] = b; voiceBusy[key] = false; if (done) done(); };
+    var bad = function(){ voiceBusy[key] = false; };
+    try { var p = c.decodeAudioData(copy, ok, bad); if (p && p.catch) p.catch(bad); } catch(e){ bad(); }
+  }
+  function voiceFetch(key, done){
+    if (voiceRaw[key] || voiceBusy["f" + key] || !window.fetch) return;
+    voiceBusy["f" + key] = true;
+    fetch("assets/announcer/" + key + ".mp3?v=" + VOICE_V).then(function(r){
+      if (!r.ok) throw new Error(r.status);
+      return r.arrayBuffer();
+    }).then(function(ab){
+      voiceRaw[key] = ab; voiceBusy["f" + key] = false;
+      if (unlocked) voiceDecode(key, done);
+    }).catch(function(){ voiceBusy["f" + key] = false; });
+  }
+  function preloadVoice(lang){
+    VOICE_LINES.forEach(function(l){ voiceFetch(voiceKey(l, lang)); });
+  }
+  function voiceStart(buf){
+    var c = ctx, t = c.currentTime;
+    if (voiceNow){
+      try { voiceNow.g.gain.setTargetAtTime(0.0001, t, 0.03); voiceNow.s.stop(t + 0.15); } catch(e){}
+      voiceNow = null;
+    }
+    var s = c.createBufferSource(), g = c.createGain();
+    s.buffer = buf; g.gain.value = VOICE_GAIN;
+    s.connect(g); g.connect(master);
+    master.gain.setValueAtTime(volume(), t);
+    s.start(t);
+    var me = { s: s, g: g };
+    s.onended = function(){ if (voiceNow === me) voiceNow = null; };
+    voiceNow = me;
+  }
+  function say(line, lang){
+    try {
+      if (VOICE_LINES.indexOf(line) < 0 || !enabled() || !unlocked) return false;
+      if (document.hidden || document.prerendering) return false;
+      var c = ensure();
+      if (!c) return false;
+      if (c.state === "suspended" && c.resume) { try { c.resume(); } catch(e){} }
+      var key = voiceKey(line, lang);
+      if (voiceBuf[key]){ voiceStart(voiceBuf[key]); return true; }
+      var asked = Date.now();
+      var late = function(){ if (Date.now() - asked <= VOICE_LATE_MS && voiceBuf[key] && enabled() && !document.hidden) voiceStart(voiceBuf[key]); };
+      if (voiceRaw[key]) voiceDecode(key, late); else voiceFetch(key, late);
+      return false;
+    } catch(e){ return false; }
+  }
+  /* Decode whatever was fetched before the first touch, as soon as it lands. */
+  ["pointerdown", "keydown", "touchstart"].forEach(function(ev){
+    window.addEventListener(ev, function(){
+      Object.keys(voiceRaw).forEach(function(k){ if (!voiceBuf[k]) voiceDecode(k); });
+    }, { capture: true, passive: true });
+  });
+
   window.TPSfx = {
     play: play,
+    say: say,
+    preloadVoice: preloadVoice,
+    voiceLines: function(){ return VOICE_LINES.slice(); },
     enabled: enabled,
     volume: volume,
     set: function(patch){
