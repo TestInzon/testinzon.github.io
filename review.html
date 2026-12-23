@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>13 Pages Project — Your reviews</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css?v=2.68.0">
+<link rel="stylesheet" href="icons.css?v=2.68.0">
+<script src="icons.js?v=2.68.0"></script>
+<script>
+// ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
+// The Project theme preference (localStorage tp_theme:
+// light | dark | auto — shared with 13 Pages Origin on this
+// origin) is resolved and put on <html> before first paint, so a
+// dark-theme player never sees a flash of light. This snippet is
+// identical in every hub page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_theme");
+    if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
+    var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint language (v2.21.0, the owner's no-snapping rule) ──
+// The Project language preference (localStorage tp_lang:
+// en | ko — shared with 13 Pages Origin on this origin) is
+// resolved and put on <html lang> before first paint, so a
+// Korean player never sees a flash of English chrome. With no
+// stored choice, a Korean device (navigator.language ko-*)
+// preselects Korean for this page only — nothing is stored
+// until the player picks a language. This snippet is identical
+// in every page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_lang");
+    if (v !== "en" && v !== "ko"){
+      v = /^ko/i.test(window.navigator.language || "") ? "ko" : "en";
+      window.__tpLang = v;
+    }
+    if (v === "ko") document.documentElement.setAttribute("lang", "ko");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint boot data (v2.0.4, the owner's no-snapping rule) ──
+// Reads the locally cached account / guest profile before first paint
+// so the page can render in its final layout immediately and refresh
+// silently from Firebase — no loading swap, no layout shift.
+(function(){
+  window.__rrgBoot = { account: null, guest: false };
+  try {
+    // v2.13.0: the account cache is per slot; slot 0 keeps the
+    // legacy key (see rrgAccountCacheKey in app-common.js).
+    var cacheKey = "rrgAccountCache";
+    var activeSlot = parseInt(window.localStorage.getItem("tp_active_slot") || "0", 10);
+    if (activeSlot > 0 && activeSlot < 5) cacheKey = "rrgAccountCache_acct" + activeSlot;
+    var raw = window.localStorage.getItem(cacheKey);
+    if (raw){
+      var c = JSON.parse(raw);
+      if (c && c.profile && (c.profile.username || c.profile.displayName)) window.__rrgBoot.account = c;
+    }
+    var gRaw = window.localStorage.getItem("rrgGuestProfile");
+    if (gRaw){
+      var g = JSON.parse(gRaw);
+      /* v2.27.0: the valid-pick set follows the registry —
+         the Aussie seven (an old-cast guest id is no longer
+         a completed pick, matching guestComplete()'s
+         avatarById gate in app-common.js).
+         v2.30.0: the set follows the registry again — the
+         cast of ten (magpie, kangaroo, wallaby joined). */
+      var avatars = { dolphin: 1, wombat: 1, turtle: 1, cockatoo: 1, koala: 1, platypus: 1, kookaburra: 1, magpie: 1, kangaroo: 1, wallaby: 1 };
+      if (g && g.name && avatars[g.avatarId]) window.__rrgBoot.guest = true;
+    }
+    if (window.__rrgBoot.account || window.__rrgBoot.guest){
+      document.documentElement.classList.add("rrg-booted");
+    }
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint sidebar state (v2.1.0, the owner's no-snapping rule) ──
+// The remembered sidebar state (expanded / hidden — the mini state
+// was retired in v2.5.6; a stored "mini" loads as expanded) is put
+// on <html> before first paint, so the layout — content margin
+// included — is final from the first frame and never snaps.
+(function(){
+  try {
+    var v = window.localStorage.getItem("rrgSidebar");
+    if (v !== "hidden") v = "expanded";
+    document.documentElement.classList.add("sb-" + v);
+  } catch(e){ document.documentElement.classList.add("sb-expanded"); }
+})();
+</script>
+<link rel="stylesheet" href="grand.css?v=2.68.0">
+<script src="grand.js?v=2.68.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.68.0">
+<!-- v2.66.0: the review summary page and study goals (review.js, goals.js, review-page.js). -->
+<link rel="stylesheet" href="review.css?v=2.68.0">
+<script src="nav-groups.js?v=2.68.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.68.0">
+<script src="sfx.js?v=2.68.0"></script>
+<script src="conn.js?v=2.68.0"></script>
+<script src="liquid-glass.js?v=2.68.0" defer></script>
+</head>
+<body class="grand">
+<canvas id="projBg" aria-hidden="true"></canvas>
+<div id="topbar"></div>
+<div id="sidebar"></div>
+<!-- v2.66.0 (the owner, 23 Dec 2026): Home's Today card opens this page —
+     a summary of the player's reviews (Past, Now, Next) and their
+     study goal. Drawn by review-page.js from review.js's records and
+     goals.js's goal; nothing here writes reviews. -->
+<header>
+  <h1 data-rs-title>Your reviews</h1>
+</header>
+<div id="rsMain" class="rs-main"><p class="note u-center">…</p></div>
+
+<script src="firebase-config.js?v=2.68.0"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="app-common.js?v=2.68.0"></script>
+<script src="review.js?v=2.68.0"></script>
+<script src="goals.js?v=2.68.0"></script>
+<script src="review-page.js?v=2.68.0"></script>
+<script>
+"use strict";
+// ── Review summary page ──
+// The same identity rule as Home: anyone with no identity yet goes
+// to the sign-in page to make one.
+const rsp = { routed: false };
+function guardRoute(){
+  if (!RRG.ready || rsp.routed) return true;
+  if (RRG.user && !RRG.profileComplete()){ rsp.routed = true; markBounce(); rrgGo("index.html"); return false; }
+  if (!RRG.user && !guestComplete()){ rsp.routed = true; markBounce(); rrgGo("index.html"); return false; }
+  try { window.sessionStorage.removeItem("rrgNoAutoHome"); } catch(e){}
+  return true;
+}
+function markBounce(){
+  try { window.sessionStorage.setItem("rrgNoAutoHome", "1"); } catch(e){}
+}
+renderShell();
+RRG.applyI18n(document);
+document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); });
+initAnalytics();
+RRG.init();
+RRG.onChange(function(){ renderShell(); guardRoute(); });
+if (window.TPReviewPage) window.TPReviewPage.boot();
+</script>
+</body>
+</html>

@@ -64,7 +64,11 @@ check("Origin's milestone loop still unlocks every milestone", /if \(def\.milest
 DEFS.filter(d => d.program === "origin").forEach(d => {
   check("Origin " + d.id + ": has an unlock path", !!tpUnlocked[d.id] || typeof d.milestone === "number");
 });
-check("every achievement is Fast & Victorious or Origin", DEFS.every(d => d.program === "showdown" || d.program === "origin"));
+check("every achievement is Fast & Victorious, Origin or a study goal", DEFS.every(d => d.program === "showdown" || d.program === "origin" || d.program === "goal"));
+// v2.66.0: the study-goal achievement is earned when a mock test passes every verse.
+DEFS.filter(d => d.program === "goal").forEach(d => {
+  check("study goal " + d.id + ": review-page.js unlocks it", read("review-page.js").indexOf('RRG.unlockAchievement("' + d.id + '")') !== -1);
+});
 check("ids are unique", new Set(DEFS.map(d => d.id)).size === DEFS.length);
 check("Origin's mirror matches the registry's Origin entries",
   JSON.stringify(ORIGIN.map(d => [d.id, d.emoji, d.name, d.program, d.detail || ""])) ===

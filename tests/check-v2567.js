@@ -19,7 +19,7 @@ function dict(src){
   let m; while ((m = re.exec(src))) out[m[1]] = { en: JSON.parse('"' + m[2] + '"'), ko: JSON.parse('"' + m[3] + '"'), one: m[4] !== undefined ? JSON.parse('"' + m[4] + '"') : null, count: m[5] || null };
   return out;
 }
-const files = { "app-common.js": dict(read("app-common.js")), "origin.html": dict(read("origin.html")), "review.js": dict(read("review.js")) };
+const files = { "app-common.js": dict(read("app-common.js")), "origin.html": dict(read("origin.html")), "review.js": dict(read("review.js")), "review-page.js": dict(read("review-page.js")) };
 check("dictionaries read", Object.keys(files["app-common.js"]).length > 900 && Object.keys(files["origin.html"]).length > 100 && Object.keys(files["review.js"]).length > 20);
 // Counts that can never be 1, each with its reason.
 const NEVER_ONE = {

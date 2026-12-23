@@ -219,8 +219,31 @@ function rvNextDay(store, today){
 function rvPassed(grade){
   return !!grade && grade.total > 0 && grade.wrong === 0 && grade.missed === 0;
 }
+// v2.66.0 (the owner, 23 Dec 2026: the Today card opens a summary of how
+// reviews went in the past): each record keeps its recent results as
+// h, a short string of entries "<day><p|m><version>" joined by commas
+// (p = passed, m = missed; a = NIV 2011, b = NIV 1984, k = 개역한글),
+// newest last, at most RV_LOG_MAX. A record from before v2.66.0 has no
+// h; its last review (t, and n for how it went) becomes the first entry.
+var RV_LOG_MAX = 40;
+var RV_TR_CODE = { niv2011: "a", niv1984: "b", korean: "k" };
+var RV_CODE_TR = { a: "niv2011", b: "niv1984", k: "korean" };
+function rvLogStr(r){
+  if (!r) return "";
+  if (typeof r.h === "string") return r.h;
+  return r.t ? rvDay(r.t) + (r.n ? "m" : "p") + (RV_TR_CODE[r.tr] || "") : "";
+}
+function rvLog(r){
+  return rvLogStr(r).split(",").map(function(s){
+    var m = /^(\d+)([pm])([abk]?)$/.exec(s);
+    return m ? { d: +m[1], ok: m[2] === "p", tr: RV_CODE_TR[m[3]] || null } : null;
+  }).filter(Boolean);
+}
 function rvApply(store, key, passed, today, nowMs, tr){
   var r = store.r[key] || { b: 1, d: today, n: false, l: 0, t: 0 };
+  var log = rvLogStr(r).split(",").filter(Boolean);
+  log.push(today + (passed ? "p" : "m") + (RV_TR_CODE[tr] || RV_TR_CODE[r.tr] || ""));
+  r.h = log.slice(-RV_LOG_MAX).join(",");
   if (passed){
     r.b = Math.min((r.b || 1) + 1, RV_GAPS.length);
     r.n = false;
@@ -310,6 +333,23 @@ var RV_STR = {
   retry:       { en: "Try again", ko: "다시 시도" },
   loadingCard: { en: "Loading your reviews…", ko: "복습을 불러오는 중…" },
   ref:         { en: "Revelation {c}:{v}", ko: "계시록 {c}:{v}" },
+  // v2.66.0: the summary page and study goals on the Today card.
+  more:        { en: "See your progress", ko: "복습 현황 보기" },
+  refRange:    { en: "Revelation {a}–{b}", ko: "계시록 {a}–{b}" },
+  chapRange:   { en: "Revelation {a}–{b}", ko: "계시록 {a}–{b}장" },
+  chapOne:     { en: "Revelation {c}", ko: "계시록 {c}장" },
+  gCardH:      { en: "Goal: {passage} by {date}", ko: "목표: {date}까지 {passage}" },
+  gNewToday:   { en: "New today: {refs}", ko: "오늘 새로 외울 구절: {refs}" },
+  gNewDone:    { en: "{n} of {t} learned", ko: "{t}개 중 {n}개 외움" },
+  gLearn:      { en: "Learn them in Fast & Victorious", ko: "빠른 승리에서 외우기" },
+  gRestDay:    { en: "No new verses today. The next ones are on {date}.", ko: "오늘은 새 구절이 없어요. 다음 구절은 {date}에 있어요." },
+  gAllLearned: { en: "Every verse is learned. Mock tests start on {date}.", ko: "모든 구절을 외웠어요. 모의시험은 {date}에 시작해요." },
+  gMockDay:    { en: "Mock test time: type the whole passage from memory.", ko: "모의시험 기간이에요. 본문 전체를 기억나는 대로 입력하세요." },
+  gTakeTest:   { en: "Take the mock test", ko: "모의시험 보기" },
+  gDone:       { en: "Goal kept on {date}.", ko: "{date}에 목표를 이뤘어요." },
+  gPast:       { en: "The goal date has passed.", ko: "목표 날짜가 지났어요." },
+  gTight:      { en: "This pace needs about {m} minutes a day.", ko: "이 속도라면 하루에 약 {m}분이 필요해요.", one: "This pace needs about {m} minute a day.", count: "m" },
+  gUnreal:     { en: "There are no study days left before the mock tests. Move the date or shorten the run-up.", ko: "모의시험 전에 남은 공부일이 없어요. 날짜를 옮기거나 준비 기간을 줄이세요." },
   legend:      { en: "Red = missed or wrong · orange = misspelt (still a pass)", ko: "빨강 = 빠졌거나 틀린 단어 · 주황 = 철자 실수 (통과로 인정)" }
 };
 function rvLang(){
@@ -377,7 +417,7 @@ function rvVerseText(chapters, key){
 // v2.65.4: drawn icons from the site's kit (RRG.ic) in place of the
 // 📅 and 💪 emoji; nothing if an older shared script lacks the kit.
 function rvIc(name){ return rvHasRRG() && typeof RRG.ic === "function" ? RRG.ic(name) : ""; }
-var rv = { store: null, today: 0, queue: [], i: 0, passed: 0, failed: 0, texts: {}, trSel: {}, checked: false, owner: null, gen: 0, saveFails: 0 };
+var rv = { goal: null, goalHTML: "", store: null, today: 0, queue: [], i: 0, passed: 0, failed: 0, texts: {}, trSel: {}, checked: false, owner: null, gen: 0, saveFails: 0 };
 // The version this verse is reviewed in: the player's pick in this
 // sitting, else the version on its record, else the site language's.
 function rvTrOf(key){
@@ -445,7 +485,12 @@ function rvPaint(panel, store){
     if (!RRG.user) html += '<p class="note rv-device">' + esc(rvT("device")) + '</p>';
   }
   if (rv.saveFails) html += '<p class="note rv-save-fail" role="alert">' + esc(rvT("saveFail")) + '</p>';
+  // v2.66.0: a study goal's line for today, then the way into the
+  // summary page (the whole card opens it too).
+  html += '<div class="rv-goal-slot" id="rvGoalSlot">' + (rv.goalHTML || "") + '</div>' +
+    '<a class="rv-more" href="review.html">' + esc(rvT("more")) + RV_CHEVRON + '</a>';
   panel.innerHTML = html;
+  rvWireGoal();
   panel.classList.remove("hidden");
   var b = document.getElementById("rvStart");
   if (b) b.onclick = rvOpen;
@@ -457,7 +502,7 @@ function rvRenderCard(){
   var owner = rvOwner(), gen = ++rv.gen;
   if (owner !== rv.owner){
     // A different player: never show the last one's numbers.
-    rv.store = null; rv.saveFails = 0;
+    rv.store = null; rv.saveFails = 0; rv.goal = null; rv.goalHTML = "";
     panel.innerHTML = '<h2>' + rvIc("calendar") + esc(rvT("todayH")) + '</h2><p class="rv-counts">' + esc(rvT("loadingCard")) + '</p>';
     panel.classList.remove("hidden");
   }
@@ -465,6 +510,7 @@ function rvRenderCard(){
     if (gen !== rv.gen || res.owner !== rvOwner()) return;
     rv.store = res.store; rv.owner = res.owner;
     rvPaint(panel, rv.store);
+    rvLoadGoal(gen);
   }).catch(function(err){
     if (gen !== rv.gen) return;
     if (rv.store && rv.owner === rvOwner()){ rvPaint(panel, rv.store); return; }
@@ -478,6 +524,78 @@ function rvRenderCard(){
     var rb = document.getElementById("rvRetry");
     if (rb) rb.onclick = function(){ rv.owner = null; rvRenderCard(); };
   });
+}
+
+// ── A study goal's line on the card (v2.66.0, goals.js) ──
+var RV_CHEVRON = '<svg class="rv-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// "1:4", "1:5", "1:6", "1:9" → "Revelation 1:4–6, 1:9".
+function rvRefList(keys){
+  var runs = [], cur = null;
+  rvSortKeys(keys || []).forEach(function(k){
+    var p = rvKeyParts(k);
+    if (cur && ((p[0] === cur.e[0] && p[1] === cur.e[1] + 1) || (p[0] === cur.e[0] + 1 && p[1] === 1))) cur.e = p;
+    else { cur = { s: p, e: p }; runs.push(cur); }
+  });
+  return runs.map(function(r, i){
+    var a = r.s[0] + ":" + r.s[1];
+    var b = r.e[0] !== r.s[0] ? r.e[0] + ":" + r.e[1] : String(r.e[1]);
+    if (i) return r.e[0] === r.s[0] && r.e[1] === r.s[1] ? a : a + "–" + b;
+    return r.e[0] === r.s[0] && r.e[1] === r.s[1] ? rvT("ref", { c: r.s[0], v: r.s[1] }) : rvT("refRange", { a: a, b: b });
+  }).join(", ");
+}
+// The goal's passage: whole chapters read "Revelation 1–3".
+function rvGoalPassage(g){
+  var counts = String(g.vc || "").split(","), last = parseInt(counts[counts.length - 1], 10) || 0;
+  if (g.v1 === 1 && g.v2 === last) return g.c1 === g.c2 ? rvT("chapOne", { c: g.c1 }) : rvT("chapRange", { a: g.c1, b: g.c2 });
+  if (g.c1 === g.c2 && g.v1 === g.v2) return rvT("ref", { c: g.c1, v: g.v1 });
+  return rvT("refRange", { a: g.c1 + ":" + g.v1, b: g.c2 !== g.c1 ? g.c2 + ":" + g.v2 : String(g.v2) });
+}
+function rvGoalCardHTML(g, store, today){
+  var G = window.TPGoals, plan = G.plan(g, today, G.learnedFrom(store));
+  var h = '<p class="rv-goal-h">' + esc(rvT("gCardH", { passage: rvGoalPassage(g), date: rvFmtDay(g.end) })) + '</p>', btn = "";
+  var learned = G.learnedFrom(store);
+  if (plan.status === "done") h += '<p class="rv-counts">' + esc(rvT("gDone", { date: rvFmtDay(g.done) })) + '</p>';
+  else if (plan.status === "past") h += '<p class="rv-counts">' + esc(rvT("gPast")) + '</p>';
+  else if (plan.status === "mock" || plan.status === "mockGaps"){
+    h += '<p class="rv-counts">' + esc(rvT("gMockDay")) + '</p>';
+    btn = '<button type="button" class="primary" id="rvGoalTest">' + esc(rvT("gTakeTest")) + '</button>';
+  } else if (plan.status === "learned") h += '<p class="rv-counts">' + esc(rvT("gAllLearned", { date: rvFmtDay(plan.mockStart) })) + '</p>';
+  else if (plan.todayKeys.length){
+    var done = plan.todayKeys.filter(function(k){ return learned[k]; }).length;
+    h += '<p class="rv-counts">' + esc(rvT("gNewToday", { refs: rvRefList(plan.todayKeys) })) +
+      ' <span class="rv-goal-n">' + esc(rvT("gNewDone", { n: done, t: plan.todayKeys.length })) + '</span></p>';
+    if (done < plan.todayKeys.length) btn = '<button type="button" id="rvGoalLearn">' + esc(rvT("gLearn")) + '</button>';
+  } else if (plan.plan.length) h += '<p class="rv-counts">' + esc(rvT("gRestDay", { date: rvFmtDay(plan.plan[0].d) })) + '</p>';
+  if (plan.status === "tight") h += '<p class="note rv-goal-warn">' + esc(rvT("gTight", { m: plan.minutesNeeded })) + '</p>';
+  if (plan.status === "unrealistic") h += '<p class="note rv-goal-warn">' + esc(rvT("gUnreal")) + '</p>';
+  return { html: h + (btn ? '<div class="btn-row">' + btn + '</div>' : ''), plan: plan };
+}
+function rvLoadGoal(gen){
+  var G = window.TPGoals;
+  if (!G || typeof G.load !== "function") return;
+  var owner = rv.owner;
+  G.load().then(function(map){
+    if (gen !== rv.gen || owner !== rv.owner || !rv.store) return;
+    var g = G.active(map);
+    rv.goal = g; rv.goalHTML = "";
+    var slot = document.getElementById("rvGoalSlot");
+    if (!g){ if (slot) slot.innerHTML = ""; return; }
+    var today = rvDay(Date.now()), out = rvGoalCardHTML(g, rv.store, today);
+    rv.goalHTML = out.html;
+    if (slot){ slot.innerHTML = out.html; rvWireGoal(); }
+    var keep = G.todayToKeep(g, out.plan, today);
+    if (keep) G.patch(g, { today: keep }).catch(function(){});
+  }).catch(function(){});
+}
+function rvWireGoal(){
+  var tb = document.getElementById("rvGoalTest");
+  if (tb) tb.onclick = function(){ window.location.href = "review.html#test"; };
+  var b = document.getElementById("rvGoalLearn");
+  if (!b || !rv.goal) return;
+  b.onclick = function(){
+    var G = window.TPGoals, plan = G.plan(rv.goal, rvDay(Date.now()), G.learnedFrom(rv.store)), L = G.learnedFrom(rv.store);
+    G.studyIn(rv.goal, plan.todayKeys.filter(function(k){ return !L[k]; }));
+  };
 }
 
 // ── The review sheet ──
@@ -684,6 +802,7 @@ function rvClose(){
   if (el) el.classList.add("hidden");
   document.documentElement.classList.remove("rv-open");
   rvRenderCard();
+  try { document.dispatchEvent(new CustomEvent("tp-review-closed")); } catch(e){}
   var b = document.getElementById("rvStart");
   if (b) try { b.focus(); } catch(e){}
 }
@@ -696,7 +815,28 @@ function rvBoot(){
   // A new day (or another tab's review) while Home stays open.
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) rvRenderCard(); });
   window.addEventListener("storage", function(e){ if (e.key === RV_GUEST_KEY) rvRenderCard(); });
+  // v2.66.0 (the owner, 23 Dec 2026): the card opens the summary page; its
+  // own buttons and links keep their jobs.
+  var panel = document.getElementById("todayPanel");
+  if (panel) panel.addEventListener("click", function(e){
+    var t = e.target;
+    if (!rv.store || !t || !t.closest || t.closest("button, a")) return;
+    window.location.href = "review.html";
+  });
 }
+// v2.66.0: what the summary page (review-page.js) reuses.
+window.TPReview = {
+  GAPS: RV_GAPS, VERSIONS: RV_VERSIONS, CHEVRON: RV_CHEVRON,
+  day: rvDay, dayToDate: rvDayToDate, keyParts: rvKeyParts, sortKeys: rvSortKeys, counts: rvCounts, dueKeys: rvDueKeys,
+  nextDay: rvNextDay, log: rvLog, passed: rvPassed, tokenise: tokeniseWords, grade: gradeRecitation,
+  T: rvT, lang: rvLang, esc: esc, fmtDay: rvFmtDay, verName: rvVerName, defaultTr: rvTranslation, refList: rvRefList,
+  goalPassage: rvGoalPassage, loadText: rvLoadText, verseText: rvVerseText, marksHTML: rvMarksHTML,
+  hasRRG: rvHasRRG, active: rvActive, owner: rvOwner, load: rvLoad,
+  // The summary page starts a review with the store it loaded; closing
+  // the sheet tells it to read the store again ("tp-review-closed").
+  openReview: function(store, owner){ if (!store) return; rv.store = store; rv.owner = owner; rvOpen(); },
+  trOf: function(store, key){ var r = store && store.r[key]; return r && rvValidTr(r.tr) ? r.tr : rvTranslation(); }
+};
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", rvBoot);
 else rvBoot();
 })();

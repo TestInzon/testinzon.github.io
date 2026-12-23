@@ -7767,6 +7767,26 @@ rrgWatchPref("fvBest", function(acct){
     }
   } catch(e){}
 });
+// v2.69.0: a study goal's "Learn them in Fast & Victorious" (goals.js,
+// TPGoals.studyIn) hands today's new verses over once, through
+// sessionStorage; they land in the pickers like a drawn passage, after
+// the remembered setup above, and count as the player's own choice
+// (the change event marks the setup as touched, so an account's
+// remembered setup arriving later doesn't put the old passage back).
+(function(){
+  try {
+    const raw = window.sessionStorage.getItem("tpStudyPassage");
+    if (!raw) return;
+    window.sessionStorage.removeItem("tpStudyPassage");
+    const d = JSON.parse(raw);
+    if (!d || !TRANS_DATA_FILES[d.ver] || transPartMissing(d.ver)) return;
+    if (!versesFor(d.ver, d.chapter).some(function(v){ return v[0] === d.from; })) return;
+    if (!versesFor(d.ver, d.endChapter).some(function(v){ return v[0] === d.to; })) return;
+    passSourceSet("chosen");
+    applyDrawnToPickers(d);
+    $("toSel").dispatchEvent(new Event("change", { bubbles: true }));
+  } catch(e){}
+})();
 initAnalytics();
 RRG.init();
 RRG.onChange(gameOnAccountChange);
