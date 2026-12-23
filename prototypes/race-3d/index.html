@@ -1032,6 +1032,18 @@ function engine(level) { // 0 = off, 1 = screaming
   e.o1.frequency.setTargetAtTime(hz, t, 0.12); e.o2.frequency.setTargetAtTime(hz * 1.5, t, 0.12);
   e.f.frequency.setTargetAtTime(300 + level * 1600, t, 0.12); e.g.gain.setTargetAtTime(level ? 0.05 + level * 0.07 : 0, t, level ? 0.1 : 0.25);
 }
+// the announcer: the browser's own voice for now (recorded voice lines can replace it later)
+function say(text, opt = {}) {
+  if (!sfx.on || !window.speechSynthesis) return;
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    const v = speechSynthesis.getVoices().find(v => /en[-_](AU|GB)/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/i.test(v.lang));
+    if (v) u.voice = v;
+    u.rate = opt.rate || 1.05; u.pitch = opt.pitch || 1.05; u.volume = 1;
+    if (opt.cut) speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
 $('bSound').addEventListener('click', () => {
   sfx.on = !sfx.on; $('bSound').setAttribute('aria-pressed', String(sfx.on)); $('bSound').textContent = sfx.on ? 'Sound on' : 'Sound off';
   if (!sfx.on && sfx.eng) sfx.eng.g.gain.value = 0;
@@ -1080,10 +1092,12 @@ async function startRace() {
     const D = trackD;
     if (!reduceMotion) sweep([3, 6, D + 8], [2.5, 3.2, D + 2], [GARAGE_X, 1.0, D / 2], [GARAGE_X, 1.2, D - 2], 0.7);
     setRev(0.15);
-    await wait(700, tok);
+    say('Racers, are you ready?', { cut: true, rate: 1.0, pitch: 1.1 });
+    await wait(1400, tok);
     const per = Math.ceil(cars.length / 5);
     for (let i = 1; i <= 5; i++) {
       lights(i, false); beep(440, 0.22); setRev(0.15 + i * 0.17);
+      if (i >= 3) say(['Three', 'Two', 'One'][i - 3], { cut: true, rate: 1.1 });
       const group = cars.slice((i - 1) * per, i * per);
       if (group.length) { frameGroup(group, 0.42); nameCards(group); for (const c of group) c.cheerT = 0.6; noise(0.2, 0.08, 900, 3000); }
       await wait(group.length ? 820 : 500, tok);
@@ -1093,7 +1107,7 @@ async function startRace() {
     if (!reduceMotion) { const p = camera.position.clone(); fitRaceCamera(); const to = camera.position.clone(), lk = look.clone();
       sweep([p.x, p.y, p.z], [to.x, to.y, to.z], [look.x, look.y, look.z], [lk.x, lk.y, lk.z], 1.1); }
     await wait(1100 + Math.random() * 900, tok);
-    msgEl.style.opacity = 0; lights(5, true); flash('GO!'); beep(880, 0.5, 0.22); noise(0.9, 0.35, 2600, 700);
+    msgEl.style.opacity = 0; lights(5, true); flash('GO!'); say('Go!', { cut: true, rate: 1.2, pitch: 1.2 }); beep(880, 0.5, 0.22); noise(0.9, 0.35, 2600, 700);
     setRev(0); engine(1); setTimeout(() => engine(0.45), 500); setTimeout(() => engine(0), 1800);
     for (const c of cars) { c.held = false; c.burnT = 0.7; }
     cine.on = false;
@@ -1103,7 +1117,7 @@ async function startRace() {
   } catch (e) { /* stopped */ }
 }
 function stopRace() {
-  runToken++; $('intro').innerHTML = ''; race.on = false; cine.on = false; setRev(0); lights(0, false); msgEl.style.opacity = 0;
+  runToken++; try { speechSynthesis.cancel(); } catch (e) {} $('intro').innerHTML = ''; race.on = false; cine.on = false; setRev(0); lights(0, false); msgEl.style.opacity = 0;
   for (const c of cars) { c.setProgress(0); c.held = true; }
   showStop(false); $('raceInfo').textContent = 'Stopped. Everyone is heading back to the pit.';
 }
