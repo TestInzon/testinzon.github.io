@@ -14,6 +14,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.70.0] — 2026-12-23 AEDT — 📈 Your reviews page and study goals
+
+**Status: 🚀 DEPLOYED to Test** (revert point ab647ad). **Files:** review.html (NEW), review-page.js (NEW), goals.js (NEW), review.js, review.css, home.html, fast-victorious.html (goal hand-over), app-common.js (page name, achievement), the live pages (`?v=2.70.0`), tests/check-v2700.js (NEW), tests/check-v2-scripts.js, tests/check-v2567.js, tests/check-v2580.js, tests/check-v2670.js.
+
+### 💬 the owner's asks (23 Dec 2026)
+- "the review card will be good if it can be clicked so the user can see a summary of their performance in the past, current, and what's the future plans for what will be tested next"
+- "suggest a way for the user to pitch to the site that they want to study for e.g. memorising a set of 3 chapters by a certain date, and how they can study for that" (design approved)
+- "allow the user to select when they expect themselves to start mocktesting the whole test by (e.g. 1 week before exam day, or 3 days before)"
+
+### 🔧 Changes
+- Home's Today card opens a new page, Your reviews (review.html): **Past** (reviews, pass rate, 8-week chart, verses that slipped and came back), **Now** (holding strong, due today, getting shaky, with each verse's version), **Next** (calendar of upcoming reviews: which verse, which day, which version; later reviews shown dashed as "if the one before passes").
+- Each review now keeps a short history on its record (`h`, last 40 results), so Past has data; a record from before keeps its last result as the first entry. The schedule itself is unchanged.
+- **Study goals**: passage, version, date, study days, minutes a day, and when full mock tests start (3 days, 1 week, 2 weeks or own number). goals.js shares the new verses out over the study days before the run-up, re-plans after missed days, warns when the pace is too much or the date is no longer realistic, and keeps today's list steady. The Today card shows the day's new verses ("Learn them in Fast & Victorious" fills the game's passage pickers) or the mock test. The full mock test goes verse by verse in the goal's version; passing every verse earns 🗝️ "Kept my word!" (Revelation 3:8).
+- Goals live in the player's own stats (users/<uid>/stats/goals, no rules change); guests keep theirs on the device. One goal at a time; the record holds everything a study partner would need later.
+- English and Korean throughout; drawn icons from the kit.
+
+### ✅ Checks
+- tests/check-v2700.js — the date maths (run-up, missed days, weekdays, today's list, tight and unrealistic), the review log, Now/Past/Next, wiring, and every new string in both languages.
+
+---
+
 ## 🚀 [2.69.0] — 2026-12-24 AEDT — ✨ The hero logo shines like the corner pills
 
 **Status: 🚀 DEPLOYED to Test** (revert point a2968f3). **Asked by:** the owner, 23 Dec 2026 ("I see that occasionally the top left and top right pills shine from left to right. can that happen to the hero logo too? (but not on the alpha layer of course)"). **Files:** logo-shine.css (NEW), index.html, home.html, origin.html, impostor.html, the live pages (`?v=2.69.0`), tests/check-v2690.js (NEW).

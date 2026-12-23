@@ -1,0 +1,772 @@
+/* review-page.js — v2.70.0 · the review summary page (review.html)
+   ─────────────────────────────────────────────────────
+   The owner, 23 Dec 2026: "the review card will be good if it can be clicked
+   so the user can see a summary of their performance in the past,
+   current, and what's the future plans for what will be tested next",
+   with a thumbs-up to: a page of its own; Past = how reviews went over
+   time, the hit rate, verses that slipped and came back; Now = holding
+   strong, due today, getting shaky; Next = a calendar of upcoming
+   reviews, which verse on which day, in which version. Study goals
+   (goals.js) live at the top of the page.
+
+   The numbers come from review.js's records (window.TPReview) and the
+   goal from goals.js (window.TPGoals); nothing here writes reviews.
+   The pure parts sit between the PAGE_PURE markers so
+   tests/check-v2690.js can run them. */
+(function(){
+"use strict";
+//__PAGE_PURE_START__
+var PG_SHAKY_LATE = 3;   // days overdue before a verse counts as getting shaky
+var PG_WEEKS = 8;        // weeks in the Past chart
+var PG_CAL_WEEKS = 5;    // weeks in the Next calendar…
+var PG_CAL_MAX = 12;     // …or up to the goal's date, at most this many
+function pgWeekday(day){ return ((day + 4) % 7 + 7) % 7; }
+function pgMonday(day){ return day - (pgWeekday(day) + 6) % 7; }
+function pgSort(keys){
+  return keys.slice().sort(function(a, b){
+    var x = a.split(":"), y = b.split(":");
+    return (+x[0]) - (+y[0]) || (+x[1]) - (+y[1]);
+  });
+}
+// Now: holding strong (not marked "needs review"), due today, and
+// getting shaky (missed last time, or PG_SHAKY_LATE+ days late).
+function pgNow(store, today){
+  var strong = [], due = [], shaky = [];
+  pgSort(Object.keys(store.r)).forEach(function(k){
+    var r = store.r[k];
+    if (!r.n) strong.push(k);
+    if (r.d <= today) due.push(k);
+    if (r.n) shaky.push({ k: k, why: "missed" });
+    else if (today - r.d >= PG_SHAKY_LATE) shaky.push({ k: k, why: "late", days: today - r.d });
+  });
+  return { strong: strong, due: due, shaky: shaky };
+}
+// Past: every logged review, the hit rate, the last PG_WEEKS weeks
+// (Monday first) and the verses that slipped and came back (missed at
+// least once, holding strong now).
+function pgPast(store, today, logOf){
+  var reviews = 0, passes = 0, first = null;
+  var start = pgMonday(today) - (PG_WEEKS - 1) * 7;
+  var weeks = [];
+  for (var w = 0; w < PG_WEEKS; w++) weeks.push({ start: start + w * 7, p: 0, m: 0 });
+  var cameBack = [];
+  pgSort(Object.keys(store.r)).forEach(function(k){
+    var r = store.r[k];
+    logOf(r).forEach(function(e){
+      reviews++; if (e.ok) passes++;
+      if (first === null || e.d < first) first = e.d;
+      var i = Math.floor((e.d - start) / 7);
+      if (i >= 0 && i < PG_WEEKS){ if (e.ok) weeks[i].p++; else weeks[i].m++; }
+    });
+    if ((r.l || 0) > 0 && !r.n) cameBack.push(k);
+  });
+  return { reviews: reviews, passes: passes, rate: reviews ? Math.round(100 * passes / reviews) : null, first: first, weeks: weeks, cameBack: cameBack };
+}
+// Next: a calendar from this week's Monday, PG_CAL_WEEKS weeks long, or
+// long enough to reach the goal's date (at most PG_CAL_MAX weeks).
+// Each verse sits on its next review day (an overdue one on today);
+// after that, the days it comes up again IF each review before passes
+// (proj: true), following review.js's gaps. Goal days add the new
+// verses, the mock-test days and the target date.
+function pgCalendar(store, today, gaps, trOf, plan, goal){
+  var start = pgMonday(today), weeks = PG_CAL_WEEKS, cells = [], later = 0;
+  if (goal && !goal.done && goal.end >= start + weeks * 7) weeks = Math.min(PG_CAL_MAX, Math.ceil((goal.end - start + 1) / 7));
+  var n = weeks * 7;
+  for (var i = 0; i < n; i++) cells.push({ d: start + i, rv: [], add: [], mock: false, end: false });
+  pgSort(Object.keys(store.r)).forEach(function(k){
+    var r = store.r[k], day = Math.max(r.d, today), b = r.b || 1, proj = false;
+    if (day >= start + n){ later++; return; }
+    while (day < start + n){
+      cells[day - start].rv.push({ k: k, tr: trOf(k), proj: proj });
+      b = Math.min(b + 1, gaps.length);
+      day += gaps[b - 1];
+      proj = true;
+    }
+  });
+  if (plan && goal && !goal.done){
+    plan.plan.forEach(function(p){ var i = p.d - start; if (i >= 0 && i < n) cells[i].add = p.keys.slice(); });
+    for (var d = Math.max(plan.mockStart, today); d <= goal.end; d++){ var j = d - start; if (j >= 0 && j < n) cells[j].mock = true; }
+  }
+  if (goal){ var e = goal.end - start; if (e >= 0 && e < n) cells[e].end = true; }
+  return { start: start, cells: cells, later: later, last: start + n - 1 };
+}
+//__PAGE_PURE_END__
+if (typeof window === "undefined" || typeof document === "undefined"){
+  if (typeof module !== "undefined") module.exports = { pgNow: pgNow, pgPast: pgPast, pgCalendar: pgCalendar, pgMonday: pgMonday };
+  return;
+}
+
+// ── Strings (English and Korean together, the owner's rule) ──
+var S = {
+  title:      { en: "Your reviews", ko: "내 복습" },
+  loading:    { en: "Loading your reviews…", ko: "복습을 불러오는 중…" },
+  loadFail:   { en: "Your reviews couldn't load just now.", ko: "지금은 복습을 불러오지 못했어요." },
+  retry:      { en: "Try again", ko: "다시 시도" },
+  offline:    { en: "Reviews for your account need a connection. Check it and try again.", ko: "계정의 복습을 보려면 연결이 필요해요. 연결을 확인하고 다시 해 보세요." },
+  device:     { en: "As a guest, your reviews and goal are kept on this device only.", ko: "게스트의 복습과 목표는 이 기기에만 저장돼요." },
+  // Goal
+  goalH:      { en: "Study goal", ko: "공부 목표" },
+  goalNoneP:  { en: "Pick a passage and the date to know it by. The site plans the new verses for each study day, then the mock tests before the date.", ko: "본문과 외울 날짜를 고르면, 공부하는 날마다 새로 외울 구절과 날짜 전 모의시험을 계획해 드려요." },
+  goalSet:    { en: "Set a goal", ko: "목표 정하기" },
+  goalTitle:  { en: "{passage} in {ver}", ko: "{passage} ({ver} 번역본)" },
+  goalBy:     { en: "Know it by {date}", ko: "{date}까지 외우기" },
+  goalProg:   { en: "{n} of {t} verses learned", ko: "{t}개 중 {n}개 외움", one: "{n} of {t} verse learned", count: "t" },
+  stOnTrack:  { en: "On track: about {n} new verses a study day.", ko: "순조로워요. 공부하는 날마다 새 구절 약 {n}개예요.", one: "On track: about {n} new verse a study day." },
+  stBehind:   { en: "{n} verses behind the first plan, so the rest is spread over the days left.", ko: "처음 계획보다 {n}개 늦어서, 남은 구절을 남은 날에 나눴어요.", one: "{n} verse behind the first plan, so the rest is spread over the days left." },
+  stTight:    { en: "This pace needs about {m} minutes a day, more than the {min} you planned.", ko: "이 속도라면 하루에 약 {m}분이 필요해요. 계획한 {min}분보다 많아요.", one: "This pace needs about {m} minute a day, more than the {min} you planned.", count: "m" },
+  stUnreal:   { en: "The date is no longer realistic: no study days are left before the mock tests. Move the date or shorten the run-up.", ko: "이 날짜는 이제 어려워요. 모의시험 전에 남은 공부일이 없어요. 날짜를 옮기거나 준비 기간을 줄이세요." },
+  stLearned:  { en: "Every verse is learned. Mock tests start on {date}, and you can take one now.", ko: "모든 구절을 외웠어요. 모의시험은 {date}에 시작하고, 지금 봐도 돼요." },
+  stMock:     { en: "Mock test days: type the whole passage from memory until the date.", ko: "모의시험 기간이에요. 날짜까지 본문 전체를 기억나는 대로 입력하세요." },
+  stMockGaps: { en: "Mock test days, with {n} verses not learned yet. Learn those first, then take a test.", ko: "모의시험 기간인데 아직 외우지 않은 구절이 {n}개 있어요. 먼저 외우고 시험을 보세요.", one: "Mock test days, with {n} verse not learned yet. Learn it first, then take a test." },
+  stDone:     { en: "Goal kept on {date}. Well done.", ko: "{date}에 목표를 이뤘어요. 잘했어요." },
+  stPast:     { en: "The date has passed. Set a new date to keep going.", ko: "날짜가 지났어요. 계속하려면 새 날짜를 정하세요." },
+  todayNew:   { en: "New today", ko: "오늘 새로 외울 구절" },
+  gapsH:      { en: "Still to learn, next up", ko: "아직 외울 구절, 다음 차례" },
+  todayNone:  { en: "No new verses today. The next ones are on {date}.", ko: "오늘은 새 구절이 없어요. 다음 구절은 {date}에 있어요." },
+  learnFv:    { en: "Learn them in Fast & Victorious", ko: "빠른 승리에서 외우기" },
+  factDays:   { en: "Study days", ko: "공부하는 날" },
+  factTime:   { en: "Time a day", ko: "하루 시간" },
+  factMin:    { en: "{n} minutes", ko: "{n}분", one: "{n} minute" },
+  factMock:   { en: "Mock tests", ko: "모의시험" },
+  factMockV:  { en: "from {date}, {n} days before", ko: "{date}부터, {n}일 전", one: "from {date}, {n} day before" },
+  everyDay:   { en: "Every day", ko: "매일" },
+  takeTest:   { en: "Take a mock test", ko: "모의시험 보기" },
+  testsH:     { en: "Mock tests so far", ko: "지금까지 본 모의시험" },
+  testLine:   { en: "{date}: {p} of {t} verses", ko: "{date}: {t}개 중 {p}개", one: "{date}: {p} of {t} verse", count: "t" },
+  edit:       { en: "Change goal", ko: "목표 바꾸기" },
+  remove:     { en: "Remove goal", ko: "목표 삭제" },
+  removeArm:  { en: "Tap again to remove", ko: "한 번 더 누르면 삭제돼요" },
+  newGoal:    { en: "Set a new goal", ko: "새 목표 정하기" },
+  saveFail:   { en: "The goal couldn't be saved. Check your connection and try again.", ko: "목표를 저장하지 못했어요. 연결을 확인하고 다시 해 보세요." },
+  // Past
+  pastH:      { en: "Past", ko: "지난 기록" },
+  tReviews:   { en: "Reviews", ko: "복습 횟수" },
+  tRate:      { en: "Passed", ko: "통과율" },
+  tBack:      { en: "Came back", ko: "다시 굳건해짐" },
+  chartLabel: { en: "Reviews per week for the last 8 weeks: passed and missed", ko: "최근 8주 동안 주별 복습: 통과와 놓침" },
+  keyPass:    { en: "Passed", ko: "통과" },
+  keyMiss:    { en: "Missed", ko: "놓침" },
+  pastNone:   { en: "Your review history starts with your next review.", ko: "복습 기록은 다음 복습부터 쌓여요." },
+  pastFrom:   { en: "Counted from {date}, the first review on record.", ko: "기록된 첫 복습인 {date}부터 셌어요." },
+  backH:      { en: "Slipped and came back", ko: "놓쳤다가 다시 굳건해진 구절" },
+  backNone:   { en: "No verse has slipped yet.", ko: "아직 놓친 구절이 없어요." },
+  // Now
+  nowH:       { en: "Now", ko: "지금" },
+  tStrong:    { en: "Holding strong", ko: "굳건한 구절" },
+  tDue:       { en: "Due today", ko: "오늘 복습" },
+  tShaky:     { en: "Getting shaky", ko: "흔들리는 구절" },
+  dueH:       { en: "Due today", ko: "오늘 복습할 구절" },
+  dueNone:    { en: "Nothing is due today.", ko: "오늘 복습할 구절이 없어요." },
+  startRv:    { en: "Start review", ko: "복습 시작" },
+  shakyH:     { en: "Getting shaky", ko: "흔들리는 구절" },
+  shakyNone:  { en: "Nothing is getting shaky.", ko: "흔들리는 구절이 없어요." },
+  whyMissed:  { en: "missed last time", ko: "지난번에 놓침" },
+  whyLate:    { en: "{n} days late", ko: "{n}일 늦음", one: "{n} day late" },
+  strongAll:  { en: "Show all {n} holding strong", ko: "굳건한 구절 {n}개 모두 보기", one: "Show the {n} holding strong" },
+  nothingYet: { en: "Score 100% on a verse in Fast & Victorious, and it comes back for review the next day.", ko: "빠른 승리에서 구절을 100% 맞히면, 다음 날 복습으로 돌아와요." },
+  playFv:     { en: "Play Fast & Victorious", ko: "빠른 승리 플레이" },
+  // Next
+  nextH:      { en: "Next", ko: "다음 일정" },
+  calLabel:   { en: "Review calendar", ko: "복습 달력" },
+  dayNothing: { en: "Nothing planned.", ko: "계획된 것이 없어요." },
+  dayRv:      { en: "Reviews", ko: "복습" },
+  dayNew:     { en: "New goal verses", ko: "새로 외울 목표 구절" },
+  dayMock:    { en: "Mock test day for your goal.", ko: "목표 모의시험 날이에요." },
+  dayEnd:     { en: "Your goal date.", ko: "목표 날짜예요." },
+  projNote:   { en: "Dashed: comes up if the review before it passes.", ko: "점선: 앞의 복습을 통과하면 나와요." },
+  keyRv:      { en: "Reviews", ko: "복습" },
+  keyNew:     { en: "New verses", ko: "새 구절" },
+  keyMock:    { en: "Mock test", ko: "모의시험" },
+  later:      { en: "{n} more reviews after {date}.", ko: "{date} 이후에 복습 {n}개가 더 있어요.", one: "{n} more review after {date}." },
+  // Goal editor
+  edH:        { en: "Study goal", ko: "공부 목표" },
+  edPassage:  { en: "Passage", ko: "본문" },
+  edFrom:     { en: "From", ko: "시작" },
+  edTo:       { en: "To", ko: "끝" },
+  edFromCh:   { en: "From chapter", ko: "시작 장" },
+  edFromV:    { en: "From verse", ko: "시작 절" },
+  edToCh:     { en: "To chapter", ko: "끝 장" },
+  edToV:      { en: "To verse", ko: "끝 절" },
+  chapter:    { en: "Chapter {n}", ko: "{n}장" },
+  verse:      { en: "Verse {n}", ko: "{n}절" },
+  edVer:      { en: "Version", ko: "번역본" },
+  edBy:       { en: "Know it by", ko: "외울 날짜" },
+  edRunup:    { en: "Start full mock tests", ko: "모의시험 시작" },
+  edRunupN:   { en: "{n} days before", ko: "{n}일 전", one: "{n} day before" },
+  edWeek1:    { en: "1 week before", ko: "1주 전" },
+  edWeek2:    { en: "2 weeks before", ko: "2주 전" },
+  edCustom:   { en: "Other", ko: "직접 입력" },
+  edCustomL:  { en: "Days before the date", ko: "날짜 며칠 전" },
+  edDays:     { en: "Days you can study", ko: "공부할 수 있는 요일" },
+  edMinutes:  { en: "About how long a day", ko: "하루 공부 시간" },
+  edSave:     { en: "Save goal", ko: "목표 저장" },
+  edCancel:   { en: "Cancel", ko: "취소" },
+  close:      { en: "Close", ko: "닫기" },
+  edPlanA:    { en: "{t} verses to learn.", ko: "외울 구절 {t}개.", one: "{t} verse to learn.", count: "t" },
+  edPlanB:    { en: "Over {d} study days, about {n} new a day.", ko: "공부하는 날 {d}일 동안 하루에 새 구절 약 {n}개.", one: "Over {d} study day, about {n} new that day.", count: "d" },
+  edPlanC:    { en: "Mock tests from {date}.", ko: "모의시험은 {date}부터예요." },
+  edEarly:    { en: "All learned by {date}, {n} days before the date.", ko: "{date}까지 모두 외워요. 목표일 {n}일 전이에요.", one: "All learned by {date}, {n} day before the date." },
+  edMinNote:  { en: "The estimate is about {m} minutes for each new verse.", ko: "새 구절 하나에 약 {m}분으로 잡았어요.", one: "The estimate is about {m} minute for each new verse.", count: "m" },
+  edLoading:  { en: "Loading the passage…", ko: "본문을 불러오는 중…" },
+  pbPassage:  { en: "Choose a passage that ends after it starts.", ko: "끝이 시작보다 뒤에 오도록 본문을 고르세요." },
+  pbEndPast:  { en: "Pick a date after today.", ko: "오늘 이후 날짜를 고르세요." },
+  pbMockMin:  { en: "Start the mock tests at least 1 day before the date.", ko: "모의시험은 적어도 날짜 1일 전에 시작하세요." },
+  pbNoDays:   { en: "Pick at least one day you can study.", ko: "공부할 요일을 하나 이상 고르세요." },
+  pbRunup:    { en: "That run-up starts today or earlier, leaving no days to learn the passage. Pick a later date or a shorter run-up.", ko: "그 준비 기간은 오늘이나 그 전에 시작돼서 외울 날이 없어요. 날짜를 늦추거나 준비 기간을 줄이세요." },
+  pbNoLearn:  { en: "None of your study days fall before the mock tests. Add days or pick a later date.", ko: "모의시험 전에 공부하는 요일이 없어요. 요일을 늘리거나 날짜를 늦추세요." },
+  // Mock test
+  tsH:        { en: "Mock test", ko: "모의시험" },
+  tsIntro:    { en: "{t} verses in {ver}, one at a time. Every verse has to pass, as in a review. Nothing here changes your reviews.", ko: "{ver} 번역본으로 {t}개 구절을 하나씩 봐요. 복습처럼 모든 구절을 통과해야 해요. 이 시험은 복습 기록을 바꾸지 않아요.", one: "{t} verse in {ver}. It has to pass, as in a review. Nothing here changes your reviews.", count: "t" },
+  tsStart:    { en: "Start the test", ko: "시험 시작" },
+  tsProgress: { en: "{i} of {n}", ko: "{n}개 중 {i}번째" },
+  tsPrompt:   { en: "Type the verse from memory", ko: "기억나는 대로 구절을 입력하세요" },
+  tsCheck:    { en: "Check", ko: "확인" },
+  tsSkip:     { en: "I don't remember", ko: "기억이 안 나요" },
+  tsNext:     { en: "Next verse", ko: "다음 구절" },
+  tsFinish:   { en: "See results", ko: "결과 보기" },
+  tsPass:     { en: "Passed", ko: "통과" },
+  tsMiss:     { en: "Missed", ko: "놓침" },
+  tsScore:    { en: "{p} of {t} verses passed", ko: "{t}개 중 {p}개 통과", one: "{p} of {t} verse passed", count: "t" },
+  tsKept:     { en: "Every verse passed. Goal kept.", ko: "모든 구절을 통과했어요. 목표를 이뤘어요." },
+  tsAgain:    { en: "Keep going: review the missed verses and test again.", ko: "계속해요. 놓친 구절을 복습하고 다시 시험을 보세요." },
+  tsMissedH:  { en: "Missed in this test", ko: "이번 시험에서 놓친 구절" },
+  tsGuestAch: { en: "Sign in to earn achievements.", ko: "로그인하면 업적을 얻을 수 있어요." },
+  tsSaveFail: { en: "This result couldn't be saved. Check your connection.", ko: "이 결과를 저장하지 못했어요. 연결을 확인해 주세요." },
+  tsLeave:    { en: "Stop the test? This attempt won't be saved.", ko: "시험을 그만할까요? 이번 시도는 저장되지 않아요." },
+  tsBack:     { en: "Back to your reviews", ko: "복습 현황으로" },
+  refShort:   { en: "Rev {c}:{v}", ko: "계 {c}:{v}" }
+};
+function L(){ return R.lang(); }
+function T(key, params){
+  var row = S[key] || {}, s = row[L()] || row.en || key;
+  if (row.one && L() !== "ko" && params && Number(params[row.count || "n"]) === 1) s = row.one;
+  Object.keys(params || {}).forEach(function(p){ s = s.split("{" + p + "}").join(params[p]); });
+  return s;
+}
+var R = null, G = null;
+function esc(s){ return R.esc(s); }
+function $(id){ return document.getElementById(id); }
+var VER_SHORT = { niv2011: "NIV 2011", niv1984: "NIV 1984", korean: "개역한글" };
+
+// ── Drawn icons from the site's kit (icons.css, RRG.ic), no emoji
+// labels (the owner, 23 Dec 2026). ──
+var IC = { shield: "shield", clock: "clock", wave: "warn", flag: "flag", check: "check", rise: "trend", cal: "calendar", scroll: "book", close: "x" };
+function icon(name, cls){
+  var n = IC[name] || name, h = typeof RRG !== "undefined" && RRG && typeof RRG.ic === "function" ? RRG.ic(n) : "";
+  return '<span class="rs-ic' + (cls ? " " + cls : "") + '" aria-hidden="true">' + h + '</span>';
+}
+
+// ── State ──
+var pg = { store: null, owner: null, goals: {}, goal: null, today: 0, gen: 0, sel: null, armRemove: false, ed: null, ts: null, saveFail: false };
+function trOf(k){ return R.trOf(pg.store, k); }
+function chip(k, extra, cls){
+  var p = R.keyParts(k);
+  return '<span class="rs-chip' + (cls ? " " + cls : "") + '"><b>' + esc(T("refShort", { c: p[0], v: p[1] })) + '</b>' +
+    (extra ? ' <span class="rs-chip-sub">' + esc(extra) + '</span>' : '') + '</span>';
+}
+function chips(list){ return '<div class="rs-chips">' + list.join("") + '</div>'; }
+function tile(ic, n, label, tone){
+  return '<div class="rs-tile rs-' + tone + '">' + icon(ic) + '<span class="rs-tile-n">' + esc(n) + '</span><span class="rs-tile-l">' + esc(label) + '</span></div>';
+}
+function weekdayName(w, long){
+  // Day 3 is Sunday 4 Jan 1970, so 3 + w has weekday w.
+  try { return R.dayToDate(3 + w).toLocaleDateString(L() === "ko" ? "ko-KR" : "en-AU", { weekday: long ? "long" : "short" }); } catch(e){ return String(w); }
+}
+var WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+function daysText(wd){
+  if (String(wd).length === 7) return T("everyDay");
+  return WEEK_ORDER.filter(function(w){ return String(wd).indexOf(String(w)) >= 0; }).map(function(w){ return weekdayName(w); }).join(", ");
+}
+
+// ── Goal panel ──
+function goalPanel(){
+  var g = pg.goal;
+  if (!g){
+    return '<div class="panel rs-goal" id="rsGoal"><h2>' + icon("flag") + esc(T("goalH")) + '</h2>' +
+      '<p class="rs-lead-sm">' + esc(T("goalNoneP")) + '</p>' +
+      '<div class="btn-row"><button type="button" class="primary" id="rsGoalSet">' + esc(T("goalSet")) + '</button></div></div>';
+  }
+  var plan = G.plan(g, pg.today, G.learnedFrom(pg.store)), learned = G.learnedFrom(pg.store);
+  var pct = plan.total ? Math.round(100 * plan.learned / plan.total) : 0;
+  var h = '<div class="panel rs-goal" id="rsGoal"><h2>' + icon("flag") + esc(T("goalH")) + '</h2>' +
+    '<p class="rs-goal-title">' + esc(T("goalTitle", { passage: R.goalPassage(g), ver: R.verName(g.tr) })) + '</p>' +
+    '<p class="rs-goal-by">' + icon("cal") + esc(T("goalBy", { date: R.fmtDay(g.end) })) + '</p>' +
+    '<div class="rs-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + plan.total + '" aria-valuenow="' + plan.learned + '"><span style="width:' + pct + '%"></span></div>' +
+    '<p class="rs-bar-l">' + esc(T("goalProg", { n: plan.learned, t: plan.total })) + '</p>';
+  var st = { onTrack: T("stOnTrack", { n: plan.perDayMax }), behind: T("stBehind", { n: plan.behind }),
+    tight: T("stTight", { m: plan.minutesNeeded, min: g.min }), unrealistic: T("stUnreal"),
+    learned: T("stLearned", { date: R.fmtDay(plan.mockStart) }), mock: T("stMock"), mockGaps: T("stMockGaps", { n: plan.remaining }),
+    done: T("stDone", { date: R.fmtDay(g.done) }), past: T("stPast") }[plan.status];
+  var tone = { tight: "warn", unrealistic: "warn", behind: "warn", mockGaps: "warn", past: "warn", done: "good" }[plan.status] || "";
+  h += '<p class="rs-status' + (tone ? " rs-status-" + tone : "") + '">' + esc(st) + '</p>';
+  if (plan.status === "mockGaps"){
+    // Run-up days with verses still to learn: the next few, ready to learn.
+    var gaps = plan.keys.filter(function(k){ return !learned[k]; }).slice(0, 5);
+    h += '<p class="rs-label">' + esc(T("gapsH")) + '</p>' + chips(gaps.map(function(k){ return chip(k, "", "rs-chip-new"); })) +
+      '<div class="btn-row"><button type="button" class="primary" id="rsLearnGaps">' + esc(T("learnFv")) + '</button></div>';
+  }
+  if (plan.status === "onTrack" || plan.status === "behind" || plan.status === "tight"){
+    if (plan.todayKeys.length){
+      h += '<p class="rs-label">' + esc(T("todayNew")) + '</p>' + chips(plan.todayKeys.map(function(k){
+        return chip(k, "", learned[k] ? "rs-chip-done" : "");
+      }));
+      if (plan.todayKeys.some(function(k){ return !learned[k]; }))
+        h += '<div class="btn-row"><button type="button" class="primary" id="rsLearn">' + esc(T("learnFv")) + '</button></div>';
+    } else if (plan.plan.length) h += '<p class="note">' + esc(T("todayNone", { date: R.fmtDay(plan.plan[0].d) })) + '</p>';
+  }
+  h += '<dl class="rs-facts">' +
+    '<div><dt>' + esc(T("factDays")) + '</dt><dd>' + esc(daysText(g.wd)) + '</dd></div>' +
+    '<div><dt>' + esc(T("factTime")) + '</dt><dd>' + esc(T("factMin", { n: g.min })) + '</dd></div>' +
+    '<div><dt>' + esc(T("factMock")) + '</dt><dd>' + esc(T("factMockV", { date: R.fmtDay(plan.mockStart), n: g.mock })) + '</dd></div></dl>';
+  var tests = G.tests(g);
+  if (tests.length){
+    h += '<p class="rs-label">' + esc(T("testsH")) + '</p><ul class="rs-tests">' + tests.slice(-5).reverse().map(function(t){
+      return '<li' + (t.p === t.t ? ' class="rs-test-pass"' : '') + '>' + esc(T("testLine", { date: R.fmtDay(t.d), p: t.p, t: t.t })) + '</li>';
+    }).join("") + '</ul>';
+  }
+  h += '<div class="btn-row">';
+  if (plan.testOpen && !g.done) h += '<button type="button" class="primary" id="rsTest">' + esc(T("takeTest")) + '</button>';
+  if (g.done || plan.status === "past") h += '<button type="button" class="primary" id="rsGoalSet">' + esc(T("newGoal")) + '</button>';
+  else h += '<button type="button" id="rsGoalEdit">' + esc(T("edit")) + '</button>';
+  h += '<button type="button" class="rs-quiet" id="rsGoalRemove">' + esc(pg.armRemove ? T("removeArm") : T("remove")) + '</button></div>';
+  if (pg.saveFail) h += '<p class="note rv-save-fail" role="alert">' + esc(T("saveFail")) + '</p>';
+  return h + '</div>';
+}
+
+// ── Past ──
+function pastPanel(){
+  var p = pgPast(pg.store, pg.today, R.log);
+  var h = '<div class="panel rs-past"><h2>' + icon("rise") + esc(T("pastH")) + '</h2>' +
+    '<div class="rs-tiles">' + tile("scroll", p.reviews, T("tReviews"), "accent") +
+    tile("check", p.rate === null ? "–" : p.rate + "%", T("tRate"), "good") +
+    tile("rise", p.cameBack.length, T("tBack"), "accent") + '</div>';
+  if (!p.reviews) h += '<p class="note">' + esc(T("pastNone")) + '</p>';
+  else {
+    h += chart(p.weeks);
+    h += '<p class="note">' + esc(T("pastFrom", { date: R.fmtDay(p.first) })) + '</p>';
+  }
+  h += '<p class="rs-label">' + esc(T("backH")) + '</p>' +
+    (p.cameBack.length ? chips(p.cameBack.map(function(k){ return chip(k, R.verName(trOf(k))); })) : '<p class="note">' + esc(T("backNone")) + '</p>');
+  return h + '</div>';
+}
+function chart(weeks){
+  var W = 560, H = 190, padL = 28, padB = 30, padT = 10, max = 1;
+  weeks.forEach(function(w){ if (w.p + w.m > max) max = w.p + w.m; });
+  var step = Math.max(1, Math.ceil(max / 4)), top = step * Math.ceil(max / step);
+  var bw = (W - padL) / weeks.length, inner = H - padB - padT, s = '';
+  for (var y = 0; y <= top; y += step){
+    var yy = padT + inner - inner * y / top;
+    s += '<line class="rs-grid" x1="' + padL + '" x2="' + W + '" y1="' + yy + '" y2="' + yy + '"/><text class="rs-axis" x="' + (padL - 6) + '" y="' + (yy + 4) + '" text-anchor="end">' + y + '</text>';
+  }
+  weeks.forEach(function(w, i){
+    var x = padL + i * bw + bw * 0.2, bwi = bw * 0.6;
+    var hp = inner * w.p / top, hm = inner * w.m / top, base = padT + inner;
+    if (w.p) s += '<rect class="rs-bar-p" x="' + x + '" y="' + (base - hp) + '" width="' + bwi + '" height="' + hp + '" rx="3"><title>' + esc(T("keyPass")) + ': ' + w.p + '</title></rect>';
+    if (w.m) s += '<rect class="rs-bar-m" x="' + x + '" y="' + (base - hp - hm) + '" width="' + bwi + '" height="' + hm + '" rx="3"><title>' + esc(T("keyMiss")) + ': ' + w.m + '</title></rect>';
+    var lab = "";
+    try { lab = R.dayToDate(w.start).toLocaleDateString(L() === "ko" ? "ko-KR" : "en-AU", { day: "numeric", month: "short" }); } catch(e){}
+    if (i % 2 === 0 || weeks.length <= 6) s += '<text class="rs-axis" x="' + (x + bwi / 2) + '" y="' + (H - 10) + '" text-anchor="middle">' + esc(lab) + '</text>';
+  });
+  return '<figure class="rs-chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(T("chartLabel")) + '">' + s + '</svg>' +
+    '<figcaption class="rs-key"><span class="rs-key-p"></span>' + esc(T("keyPass")) + '<span class="rs-key-m"></span>' + esc(T("keyMiss")) + '</figcaption></figure>';
+}
+
+// ── Now ──
+function nowPanel(){
+  var n = pgNow(pg.store, pg.today);
+  var h = '<div class="panel rs-now"><h2>' + icon("shield") + esc(T("nowH")) + '</h2>' +
+    '<div class="rs-tiles">' + tile("shield", n.strong.length, T("tStrong"), "good") + tile("clock", n.due.length, T("tDue"), "accent") +
+    tile("wave", n.shaky.length, T("tShaky"), "warn") + '</div>';
+  h += '<p class="rs-label">' + esc(T("dueH")) + '</p>' +
+    (n.due.length ? chips(n.due.map(function(k){ return chip(k, R.verName(trOf(k))); })) +
+      '<div class="btn-row"><button type="button" class="primary" id="rsStart">' + esc(T("startRv")) + '</button></div>'
+      : '<p class="note">' + esc(T("dueNone")) + '</p>');
+  h += '<p class="rs-label">' + esc(T("shakyH")) + '</p>' +
+    (n.shaky.length ? chips(n.shaky.map(function(s){ return chip(s.k, s.why === "missed" ? T("whyMissed") : T("whyLate", { n: s.days }), "rs-chip-warn"); }))
+      : '<p class="note">' + esc(T("shakyNone")) + '</p>');
+  if (n.strong.length) h += '<details class="rs-more"><summary>' + esc(T("strongAll", { n: n.strong.length })) + '</summary>' +
+    chips(n.strong.map(function(k){ return chip(k, R.verName(trOf(k))); })) + '</details>';
+  return h + '</div>';
+}
+
+// ── Next ──
+function nextPanel(){
+  var plan = pg.goal ? G.plan(pg.goal, pg.today, G.learnedFrom(pg.store)) : null;
+  var cal = pgCalendar(pg.store, pg.today, R.GAPS, trOf, plan, pg.goal);
+  if (pg.sel === null || pg.sel < pg.today || pg.sel > cal.last) pg.sel = pg.today;
+  var loc = L() === "ko" ? "ko-KR" : "en-AU";
+  var h = '<div class="panel rs-next"><h2>' + icon("cal") + esc(T("nextH")) + '</h2>' +
+    '<div class="rs-cal" role="grid" aria-label="' + esc(T("calLabel")) + '"><div class="rs-cal-row rs-cal-head" role="row">' +
+    WEEK_ORDER.map(function(w){ return '<span role="columnheader">' + esc(weekdayName(w)) + '</span>'; }).join("") + '</div>';
+  for (var w = 0; w < cal.cells.length / 7; w++){
+    h += '<div class="rs-cal-row" role="row">';
+    for (var i = 0; i < 7; i++){
+      var c = cal.cells[w * 7 + i], dt = R.dayToDate(c.d), past = c.d < pg.today;
+      var num = dt.getDate(), mon = (num === 1 || (w === 0 && i === 0)) ? dt.toLocaleDateString(loc, { month: "short" }) : "";
+      var cls = "rs-day" + (past ? " rs-past-day" : "") + (c.d === pg.today ? " rs-today" : "") + (c.d === pg.sel ? " rs-sel" : "") + (c.end ? " rs-end" : "") + (c.mock ? " rs-mockday" : "");
+      var marks = "";
+      if (!past){
+        if (c.rv.length) marks += '<span class="rs-m-rv">' + c.rv.length + '</span>';
+        if (c.add.length) marks += '<span class="rs-m-new">+' + c.add.length + '</span>';
+      }
+      var aria = dt.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" }) +
+        (past ? "" : (c.rv.length ? ", " + T("dayRv") + " " + c.rv.length : "") + (c.add.length ? ", " + T("keyNew") + " " + c.add.length : "") + (c.mock ? ", " + T("keyMock") : ""));
+      h += '<button type="button" role="gridcell" class="' + cls + '" data-day="' + c.d + '"' + (past ? " disabled" : "") + ' aria-label="' + esc(aria) + '" aria-pressed="' + (c.d === pg.sel) + '">' +
+        '<span class="rs-dnum">' + (mon ? '<small>' + esc(mon) + '</small> ' : '') + num + '</span><span class="rs-marks">' + marks + '</span></button>';
+    }
+    h += '</div>';
+  }
+  h += '</div><div class="rs-cal-key"><span><i class="rs-k-rv"></i>' + esc(T("keyRv")) + '</span>' +
+    (pg.goal ? '<span><i class="rs-k-new"></i>' + esc(T("keyNew")) + '</span><span><i class="rs-k-mock"></i>' + esc(T("keyMock")) + '</span>' : '') + '</div>';
+  var c0 = cal.cells[pg.sel - cal.start];
+  h += '<div class="rs-dayinfo" id="rsDayInfo" aria-live="polite"><p class="rs-day-h">' + esc(R.fmtDay(pg.sel)) + '</p>';
+  var any = false;
+  if (c0.end){ h += '<p class="rs-status rs-status-good">' + icon("flag") + esc(T("dayEnd")) + '</p>'; any = true; }
+  if (c0.mock){ h += '<p class="rs-status">' + icon("scroll") + esc(T("dayMock")) + '</p>'; any = true; }
+  if (c0.add.length){ h += '<p class="rs-label">' + esc(T("dayNew")) + '</p>' + chips(c0.add.map(function(k){ return chip(k, R.verName(pg.goal.tr), "rs-chip-new"); })); any = true; }
+  if (c0.rv.length){
+    h += '<p class="rs-label">' + esc(T("dayRv")) + '</p>' + chips(c0.rv.map(function(x){ return chip(x.k, R.verName(x.tr), x.proj ? "rs-chip-proj" : ""); }));
+    if (c0.rv.some(function(x){ return x.proj; })) h += '<p class="note">' + esc(T("projNote")) + '</p>';
+    any = true;
+  }
+  if (!any) h += '<p class="note">' + esc(T("dayNothing")) + '</p>';
+  h += '</div>';
+  if (cal.later) h += '<p class="note">' + esc(T("later", { n: cal.later, date: R.fmtDay(cal.last) })) + '</p>';
+  return h + '</div>';
+}
+
+// ── Page ──
+function renderPage(){
+  var main = $("rsMain");
+  if (!main || !pg.store) return;
+  pg.today = R.day(Date.now());
+  var total = Object.keys(pg.store.r).length;
+  var h = goalPanel();
+  if (!total){
+    h += '<div class="panel rs-now"><h2>' + icon("shield") + esc(T("nowH")) + '</h2><p class="rs-lead-sm">' + esc(T("nothingYet")) + '</p>' +
+      '<div class="btn-row"><a class="rs-link" href="fast-victorious.html">' + esc(T("playFv")) + R.CHEVRON + '</a></div></div>';
+  } else h += pastPanel() + nowPanel();
+  h += nextPanel();
+  if (!RRG.user) h += '<p class="note u-center">' + esc(T("device")) + '</p>';
+  main.innerHTML = h;
+  wire();
+}
+function wire(){
+  var b;
+  if ((b = $("rsGoalSet"))) b.onclick = function(){ openEditor(null); };
+  if ((b = $("rsGoalEdit"))) b.onclick = function(){ openEditor(pg.goal); };
+  if ((b = $("rsGoalRemove"))) b.onclick = function(){
+    if (!pg.armRemove){ pg.armRemove = true; this.textContent = T("removeArm"); return; }
+    var id = pg.goal.id;
+    pg.armRemove = false;
+    G.remove(id).then(function(){ delete pg.goals[id]; pg.goal = G.active(pg.goals); pg.saveFail = false; renderPage(); },
+      function(){ pg.saveFail = true; renderPage(); });
+  };
+  if ((b = $("rsLearn"))) b.onclick = function(){
+    var plan = G.plan(pg.goal, pg.today, G.learnedFrom(pg.store)), Ls = G.learnedFrom(pg.store);
+    G.studyIn(pg.goal, plan.todayKeys.filter(function(k){ return !Ls[k]; }));
+  };
+  if ((b = $("rsLearnGaps"))) b.onclick = function(){
+    var Ls = G.learnedFrom(pg.store);
+    G.studyIn(pg.goal, G.keys(pg.goal).filter(function(k){ return !Ls[k]; }).slice(0, 5));
+  };
+  if ((b = $("rsTest"))) b.onclick = openTest;
+  if ((b = $("rsStart"))) b.onclick = function(){ R.openReview(pg.store, pg.owner); };
+  var cal = document.querySelector(".rs-cal");
+  if (cal) cal.onclick = function(e){
+    var d = e.target && e.target.closest ? e.target.closest("[data-day]") : null;
+    if (!d || d.disabled) return;
+    pg.sel = parseInt(d.getAttribute("data-day"), 10);
+    var y = window.scrollY;
+    renderPage();
+    window.scrollTo(0, y);
+    var again = document.querySelector('.rs-day[data-day="' + pg.sel + '"]');
+    if (again) try { again.focus({ preventScroll: true }); } catch(err){}
+  };
+}
+function load(){
+  var main = $("rsMain");
+  if (!R.active()){
+    if (RRG.user && main){ main.innerHTML = '<div class="panel"><p class="rs-lead-sm">' + esc(T("offline")) + '</p></div>'; }
+    return;
+  }
+  var owner = R.owner(), gen = ++pg.gen;
+  if (owner !== pg.owner){
+    pg.store = null; pg.goal = null; pg.goals = {}; pg.sel = null;
+    if (main) main.innerHTML = '<p class="note u-center">' + esc(T("loading")) + '</p>';
+  }
+  Promise.all([R.load(), G.load().catch(function(){ return {}; })]).then(function(res){
+    if (gen !== pg.gen || res[0].owner !== R.owner()) return;
+    pg.store = res[0].store; pg.owner = res[0].owner; pg.goals = res[1]; pg.goal = G.active(pg.goals);
+    pg.today = R.day(Date.now());
+    if (pg.goal){
+      var keep = G.todayToKeep(pg.goal, G.plan(pg.goal, pg.today, G.learnedFrom(pg.store)), pg.today);
+      if (keep) G.patch(pg.goal, { today: keep }).catch(function(){});
+    }
+    renderPage();
+    if (window.location.hash === "#test" && pg.goal && !pg.ts){
+      var plan = G.plan(pg.goal, pg.today, G.learnedFrom(pg.store));
+      if (plan.testOpen && !pg.goal.done) openTest();
+    }
+  }).catch(function(){
+    if (gen !== pg.gen || !main) return;
+    main.innerHTML = '<div class="panel"><p class="rs-lead-sm">' + esc(T("loadFail")) + '</p><div class="btn-row"><button type="button" id="rsRetry">' + esc(T("retry")) + '</button></div></div>';
+    $("rsRetry").onclick = function(){ pg.owner = null; load(); };
+  });
+}
+
+// ── A sheet (the goal editor and the mock test share review.css's sheet) ──
+function sheet(){
+  var el = $("rsSheet");
+  if (el) return el;
+  el = document.createElement("div");
+  el.id = "rsSheet"; el.className = "rv-sheet hidden";
+  el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "rsSheetH");
+  document.body.appendChild(el);
+  el.addEventListener("keydown", function(e){ if (e.key === "Escape"){ e.preventDefault(); closeSheet(); } });
+  return el;
+}
+function openSheet(html){
+  var el = sheet();
+  el.innerHTML = '<div class="rv-card">' + html + '</div>';
+  el.classList.remove("hidden");
+  document.documentElement.classList.add("rv-open");
+  var c = $("rsClose");
+  if (c) c.onclick = closeSheet;
+}
+function closeSheet(){
+  if (pg.ts && pg.ts.i > 0 && !pg.ts.done && !window.confirm(T("tsLeave"))) return;
+  var el = $("rsSheet");
+  if (el) el.classList.add("hidden");
+  document.documentElement.classList.remove("rv-open");
+  pg.ed = null; pg.ts = null;
+  if (window.location.hash === "#test") try { window.history.replaceState(null, "", window.location.pathname); } catch(e){}
+  renderPage();
+}
+function top(title, extra){
+  return '<div class="rv-top"><h2 id="rsSheetH">' + esc(title) + '</h2>' + (extra || "") +
+    '<button type="button" class="rv-close" id="rsClose" aria-label="' + esc(T("close")) + '">' + icon("close") + '</button></div>';
+}
+
+// ── The goal editor ──
+function dayToISO(day){
+  var d = R.dayToDate(day), p = function(n){ return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function isoToDay(s){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+  return m ? R.day(new Date(+m[1], +m[2] - 1, +m[3], 12).getTime()) : null;
+}
+function openEditor(goal){
+  pg.today = R.day(Date.now());
+  var g = goal || {};
+  pg.ed = {
+    id: g.id || null, tr: g.tr || R.defaultTr(), c1: g.c1 || 1, v1: g.v1 || 1, c2: g.c2 || 1, v2: g.v2 || 0,
+    end: g.end && g.end > pg.today ? g.end : pg.today + 30, mock: g.mock || 7,
+    custom: !!(g.mock && G.RUNUPS.indexOf(g.mock) < 0), wd: g.wd || "0123456", min: g.min || 15, chapters: null
+  };
+  openSheet(top(T("edH")) + '<p class="rv-loading">' + esc(T("edLoading")) + '</p>');
+  loadEdText();
+}
+function loadEdText(){
+  var tr = pg.ed.tr;
+  R.loadText(tr).then(function(ch){
+    if (!pg.ed || pg.ed.tr !== tr) return;
+    pg.ed.chapters = ch;
+    var c2 = edCount(pg.ed.c2);
+    if (!pg.ed.v2 || pg.ed.v2 > c2) pg.ed.v2 = c2;
+    if (pg.ed.v1 > edCount(pg.ed.c1)) pg.ed.v1 = 1;
+    drawEditor();
+  }, function(){
+    if (pg.ed) openSheet(top(T("edH")) + '<p class="rv-lead">' + esc(T("loadFail")) + '</p>');
+  });
+}
+function edCount(ch){
+  var c = (pg.ed.chapters || []).filter(function(x){ return x.chapter === ch; })[0];
+  return c ? c.verses.length ? c.verses[c.verses.length - 1][0] : 0 : 0;
+}
+function edGoal(){
+  var e = pg.ed, vc = [];
+  for (var ch = e.c1; ch <= e.c2; ch++) vc.push(edCount(ch));
+  return { v: 1, id: e.id || G.newId(), c1: e.c1, v1: e.v1, c2: e.c2, v2: e.v2, vc: vc.join(","), tr: e.tr,
+    end: e.end, mock: e.mock, wd: e.wd, min: e.min, made: pg.today, at: Date.now(), tests: "", done: 0 };
+}
+function opts(n, sel, label, from){
+  var h = "";
+  for (var i = from || 1; i <= n; i++) h += '<option value="' + i + '"' + (i === sel ? " selected" : "") + '>' + esc(T(label, { n: i })) + '</option>';
+  return h;
+}
+function drawEditor(){
+  var e = pg.ed, nch = (e.chapters || []).length;
+  var seg = function(id, items){ return '<div class="rv-ver-seg" role="group">' + items.map(function(it){
+    return '<button type="button" class="rv-ver-btn' + (it.on ? " on" : "") + '" data-' + id + '="' + it.v + '" aria-pressed="' + !!it.on + '">' + esc(it.label) + '</button>';
+  }).join("") + '</div>'; };
+  var h = top(T("edH")) +
+    '<span class="rv-label">' + esc(T("edVer")) + '</span>' + seg("tr", R.VERSIONS.map(function(t){ return { v: t, label: R.verName(t), on: t === e.tr }; })) +
+    '<span class="rv-label rs-ed-gap">' + esc(T("edPassage")) + '</span>' +
+    '<div class="rs-ed-grid"><span class="rs-ed-sub">' + esc(T("edFrom")) + '</span>' +
+      '<select id="edC1" aria-label="' + esc(T("edFromCh")) + '">' + opts(nch, e.c1, "chapter") + '</select>' +
+      '<select id="edV1" aria-label="' + esc(T("edFromV")) + '">' + opts(edCount(e.c1), e.v1, "verse") + '</select>' +
+      '<span class="rs-ed-sub">' + esc(T("edTo")) + '</span>' +
+      '<select id="edC2" aria-label="' + esc(T("edToCh")) + '">' + opts(nch, e.c2, "chapter", e.c1) + '</select>' +
+      '<select id="edV2" aria-label="' + esc(T("edToV")) + '">' + opts(edCount(e.c2), e.v2, "verse", e.c2 === e.c1 ? e.v1 : 1) + '</select></div>' +
+    '<label class="rv-label rs-ed-gap" for="edEnd">' + esc(T("edBy")) + '</label>' +
+    '<input type="date" id="edEnd" value="' + dayToISO(e.end) + '" min="' + dayToISO(pg.today + 1) + '">' +
+    '<span class="rv-label rs-ed-gap">' + esc(T("edRunup")) + '</span>' +
+    seg("mock", [{ v: 3, label: T("edRunupN", { n: 3 }), on: !e.custom && e.mock === 3 }, { v: 7, label: T("edWeek1"), on: !e.custom && e.mock === 7 },
+      { v: 14, label: T("edWeek2"), on: !e.custom && e.mock === 14 }, { v: "c", label: T("edCustom"), on: e.custom }]) +
+    (e.custom ? '<label class="rs-ed-sub rs-ed-custom" for="edMockN">' + esc(T("edCustomL")) + '</label><input type="number" id="edMockN" min="1" max="60" inputmode="numeric" value="' + e.mock + '">' : '') +
+    '<span class="rv-label rs-ed-gap">' + esc(T("edDays")) + '</span>' +
+    seg("wd", WEEK_ORDER.map(function(w){ return { v: w, label: weekdayName(w), on: e.wd.indexOf(String(w)) >= 0 }; })) +
+    '<label class="rv-label rs-ed-gap" for="edMin">' + esc(T("edMinutes")) + '</label>' +
+    '<select id="edMin">' + G.MINUTES.map(function(m){ return '<option value="' + m + '"' + (m === e.min ? " selected" : "") + '>' + esc(T("factMin", { n: m })) + '</option>'; }).join("") + '</select>' +
+    '<div class="rs-ed-plan" id="edPlan" aria-live="polite"></div>' +
+    '<div class="btn-row"><button type="button" class="primary" id="edSave">' + esc(T("edSave")) + '</button><button type="button" id="edCancel">' + esc(T("edCancel")) + '</button></div>';
+  openSheet(h);
+  edPreview();
+  var el = sheet();
+  el.querySelectorAll("[data-tr]").forEach(function(b){ b.onclick = function(){ e.tr = this.getAttribute("data-tr"); e.chapters = null; loadEdText(); }; });
+  el.querySelectorAll("[data-mock]").forEach(function(b){ b.onclick = function(){
+    var v = this.getAttribute("data-mock");
+    if (v === "c"){ e.custom = true; } else { e.custom = false; e.mock = parseInt(v, 10); }
+    drawEditor();
+    if (e.custom && $("edMockN")) $("edMockN").focus();
+  }; });
+  el.querySelectorAll("[data-wd]").forEach(function(b){ b.onclick = function(){
+    var w = this.getAttribute("data-wd");
+    e.wd = e.wd.indexOf(w) >= 0 ? e.wd.replace(w, "") : (e.wd + w).split("").sort().join("");
+    this.classList.toggle("on", e.wd.indexOf(w) >= 0); this.setAttribute("aria-pressed", String(e.wd.indexOf(w) >= 0));
+    edPreview();
+  }; });
+  $("edC1").onchange = function(){ e.c1 = +this.value; e.v1 = 1; if (e.c2 < e.c1){ e.c2 = e.c1; } e.v2 = Math.max(e.v2, 1); if (e.v2 > edCount(e.c2)) e.v2 = edCount(e.c2); if (e.c2 === e.c1 && e.v2 < e.v1) e.v2 = e.v1; drawEditor(); };
+  $("edV1").onchange = function(){ e.v1 = +this.value; if (e.c2 === e.c1 && e.v2 < e.v1) e.v2 = e.v1; drawEditor(); };
+  $("edC2").onchange = function(){ e.c2 = +this.value; e.v2 = edCount(e.c2); drawEditor(); };
+  $("edV2").onchange = function(){ e.v2 = +this.value; edPreview(); };
+  $("edEnd").onchange = function(){ var d = isoToDay(this.value); if (d !== null){ e.end = d; } edPreview(); };
+  if ($("edMockN")) $("edMockN").oninput = function(){ var n = parseInt(this.value, 10); e.mock = n > 0 ? Math.min(n, 60) : 0; edPreview(); };
+  $("edMin").onchange = function(){ e.min = +this.value; edPreview(); };
+  $("edCancel").onclick = closeSheet;
+  $("edSave").onclick = edSave;
+}
+var PB = { passage: "pbPassage", endPast: "pbEndPast", mockMin: "pbMockMin", noDays: "pbNoDays", runupTooLong: "pbRunup", noLearnDays: "pbNoLearn" };
+function edPreview(){
+  var box = $("edPlan"), save = $("edSave");
+  if (!box || !pg.ed) return;
+  var g = edGoal(), pb = G.problem(g, pg.today);
+  if (pb){ box.innerHTML = '<p class="rs-status rs-status-warn">' + esc(T(PB[pb])) + '</p>'; if (save) save.disabled = true; return; }
+  if (save) save.disabled = false;
+  var plan = G.plan(g, pg.today, G.learnedFrom(pg.store));
+  var days = plan.plan.length, last = plan.plan.length ? plan.plan[plan.plan.length - 1].d : pg.today;
+  var h = '<p>' + esc(T("edPlanA", { t: plan.remaining }) + " " + (days ? T("edPlanB", { d: days, n: plan.perDayMax }) + " " : "") + T("edPlanC", { date: R.fmtDay(plan.mockStart) })) + '</p>';
+  if (days) h += '<p class="note">' + esc(T("edEarly", { date: R.fmtDay(last), n: g.end - last })) + '</p>';
+  if (plan.status === "tight") h += '<p class="rs-status rs-status-warn">' + esc(T("stTight", { m: plan.minutesNeeded, min: g.min })) + '</p>';
+  if (plan.status === "unrealistic") h += '<p class="rs-status rs-status-warn">' + esc(T("stUnreal")) + '</p>';
+  h += '<p class="note">' + esc(T("edMinNote", { m: G.MIN_PER_VERSE })) + '</p>';
+  box.innerHTML = h;
+}
+function edSave(){
+  var g = edGoal();
+  if (G.problem(g, pg.today)) return;
+  var btn = $("edSave");
+  if (btn) btn.disabled = true;
+  var old = pg.goal && pg.goal.id !== g.id ? pg.goal.id : null;
+  G.save(g).then(function(){
+    pg.goals[g.id] = g; pg.goal = g; pg.saveFail = false;
+    // One goal at a time for now: a new goal replaces the old one.
+    if (old){ delete pg.goals[old]; G.remove(old).catch(function(){}); }
+    var keep = G.todayToKeep(g, G.plan(g, pg.today, G.learnedFrom(pg.store)), pg.today);
+    if (keep) G.patch(g, { today: keep }).catch(function(){});
+    closeSheet();
+  }, function(){
+    if (btn) btn.disabled = false;
+    var box = $("edPlan");
+    if (box) box.insertAdjacentHTML("beforeend", '<p class="note rv-save-fail" role="alert">' + esc(T("saveFail")) + '</p>');
+  });
+}
+
+// ── The full mock test ──
+function openTest(){
+  var g = pg.goal;
+  if (!g) return;
+  var keys = G.keys(g);
+  pg.ts = { keys: keys, i: 0, pass: 0, missed: [], text: null, checked: false, done: false };
+  openSheet(top(T("tsH")) + '<p class="rv-loading">…</p>');
+  R.loadText(g.tr).then(function(ch){
+    if (!pg.ts) return;
+    pg.ts.text = ch;
+    openSheet(top(T("tsH")) + '<p class="rv-ref">' + esc(R.goalPassage(g)) + '</p>' +
+      '<p class="rv-lead">' + esc(T("tsIntro", { ver: R.verName(g.tr), t: keys.length })) + '</p>' +
+      '<div class="btn-row"><button type="button" class="primary" id="tsGo">' + esc(T("tsStart")) + '</button></div>');
+    $("tsGo").onclick = testVerse;
+  }, function(){ openSheet(top(T("tsH")) + '<p class="rv-lead">' + esc(T("loadFail")) + '</p>'); });
+}
+function testVerse(){
+  var ts = pg.ts, k = ts.keys[ts.i], p = R.keyParts(k);
+  ts.checked = false;
+  openSheet(top(T("tsH"), '<span class="rv-progress">' + esc(T("tsProgress", { i: ts.i + 1, n: ts.keys.length })) + '</span>') +
+    '<p class="rv-ref">' + esc(R.T("ref", { c: p[0], v: p[1] })) + '</p>' +
+    '<label class="rv-label" for="tsInput">' + esc(T("tsPrompt")) + '</label>' +
+    '<textarea id="tsInput" rows="5" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>' +
+    '<div id="tsResult" class="rv-result hidden" aria-live="polite"></div>' +
+    '<div class="btn-row rv-actions" id="tsActions"><button type="button" class="primary" id="tsCheck">' + esc(T("tsCheck")) + '</button>' +
+    '<button type="button" id="tsSkip">' + esc(T("tsSkip")) + '</button></div>');
+  $("tsCheck").onclick = function(){ testGrade(false); };
+  $("tsSkip").onclick = function(){ testGrade(true); };
+  $("tsInput").addEventListener("keydown", function(e){
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); var b = $(ts.checked ? "tsNext" : "tsCheck"); if (b) b.click(); }
+  });
+  try { $("tsInput").focus(); } catch(e){}
+}
+function testGrade(gaveUp){
+  var ts = pg.ts;
+  if (ts.checked) return;
+  ts.checked = true;
+  var k = ts.keys[ts.i], target = R.tokenise(R.verseText(ts.text, k)), input = $("tsInput");
+  var grade = R.grade(target, R.tokenise(gaveUp ? "" : input.value), "type");
+  var ok = !gaveUp && R.passed(grade);
+  if (ok) ts.pass++; else ts.missed.push(k);
+  input.readOnly = true;
+  var res = $("tsResult");
+  res.innerHTML = '<p class="rv-verdict ' + (ok ? "rv-pass" : "rv-miss") + '">' + icon(ok ? "check" : "wave") + esc(ok ? T("tsPass") : T("tsMiss")) + '</p><p class="rv-text">' + R.marksHTML(target, grade) + '</p>';
+  res.classList.remove("hidden");
+  var last = ts.i >= ts.keys.length - 1;
+  $("tsActions").innerHTML = '<button type="button" class="primary" id="tsNext">' + esc(last ? T("tsFinish") : T("tsNext")) + '</button>';
+  $("tsNext").onclick = function(){ if (last) return testDone(); ts.i++; testVerse(); };
+  try { $("tsNext").focus(); } catch(e){}
+}
+function testDone(){
+  var ts = pg.ts, g = pg.goal, today = R.day(Date.now()), all = ts.pass === ts.keys.length;
+  ts.done = true;
+  G.addTest(g, today, ts.pass, ts.keys.length);
+  var fields = { tests: g.tests, done: g.done || 0 };
+  var h = top(T("tsH")) + '<p class="rv-ref">' + esc(T("tsScore", { p: ts.pass, t: ts.keys.length })) + '</p>' +
+    '<p class="rv-lead ' + (all ? "rv-pass" : "") + '">' + esc(all ? T("tsKept") : T("tsAgain")) + '</p>';
+  if (ts.missed.length) h += '<p class="rs-label">' + esc(T("tsMissedH")) + '</p>' + chips(ts.missed.map(function(k){ return chip(k, "", "rs-chip-warn"); }));
+  if (all && !RRG.user) h += '<p class="note">' + esc(T("tsGuestAch")) + '</p>';
+  h += '<p class="note rv-save-fail hidden" id="tsSaveFail" role="alert">' + esc(T("tsSaveFail")) + '</p>' +
+    '<div class="btn-row"><button type="button" class="primary" id="tsBack">' + esc(T("tsBack")) + '</button></div>';
+  openSheet(h);
+  $("tsBack").onclick = closeSheet;
+  G.patch(g, fields).then(function(){
+    if (all && RRG.user && RRG.unlockAchievement) RRG.unlockAchievement("goal_kept");
+  }, function(){ var f = $("tsSaveFail"); if (f) f.classList.remove("hidden"); });
+  try { if (window.TPSfx) window.TPSfx.play(all ? "finish" : "wrong"); } catch(e){}
+}
+
+// ── Boot ──
+function boot(){
+  R = window.TPReview; G = window.TPGoals;
+  if (!R || !G || typeof RRG === "undefined") return;
+  var h1 = document.querySelector("[data-rs-title]");
+  if (h1) h1.textContent = T("title");
+  load();
+  RRG.onChange(function(){ if (h1) h1.textContent = T("title"); load(); });
+  document.addEventListener("tp-lang-change", function(){ if (h1) h1.textContent = T("title"); if (pg.ed) drawEditor(); else renderPage(); });
+  document.addEventListener("tp-review-closed", function(){ pg.owner = null; load(); });
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden && !pg.ed && !pg.ts) load(); });
+  window.addEventListener("hashchange", function(){
+    if (window.location.hash === "#test" && pg.goal && !pg.ts && G.plan(pg.goal, R.day(Date.now()), G.learnedFrom(pg.store)).testOpen) openTest();
+  });
+}
+window.TPReviewPage = { boot: boot };
+})();

@@ -58,7 +58,8 @@ for (const f of site){
   const esc = (code.match(/\\u(?:D83[C-E]|FE0F|2[67][0-9A-Fa-f]{2})|&#x1F[0-9A-Fa-f]{3};/g) || []);
   check(f + ": no escaped emoji", !esc.length);
 }
-check("only the badge art left for the owner is exempt: 33 achievement + 13 title badges, 2 unmask faces (found " + exempt + ")", exempt === 48);
+// v2.70.0: + the study-goal badge (goal_kept).
+check("only the badge art left for the owner is exempt: 34 achievement + 13 title badges, 2 unmask faces (found " + exempt + ")", exempt === 49);
 // the kit
 let fresh = true; try { cp.execFileSync("node", [path.join(root, "tools", "build-icons.js"), "--check"], { stdio: "pipe" }); } catch (e) { fresh = false; }
 check("icons.css matches tools/build-icons.js", fresh);
