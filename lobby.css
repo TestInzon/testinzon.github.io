@@ -1,0 +1,327 @@
+/* ═══════════════════════════════════════════════════════════
+   lobby.css — v2.62.0 · the rebuilt match lobby (Fast &
+   Victorious + Stamp the Word). Loaded LAST on both game pages.
+
+   The owner, 23 Dec 2026, on the old lobby: "terrible use of space.
+   Feel free to redo this entire UI/UX", then "put up on test
+   straight away … your best one".
+
+   Desktop (≥1100px): a header row — title + room state on the
+   left, the room code ONCE on the right — then two columns:
+   players and match settings on the left, the chat filling the
+   right column top to bottom. Every seat of the room is drawn
+   (open seats dashed), so the room reads as "room for 10".
+   Below 1100px: one column in the owner's phone order — players,
+   settings, room code — with Start fixed at the bottom and the
+   chat behind the chat button (it starts hidden, the badge
+   counts what was missed).
+
+   Approved looks kept: glossy game frame, Muse blue, the comic
+   ink line on game controls, drawn icons instead of emoji.
+   ═══════════════════════════════════════════════════════════ */
+
+:root{
+  --lv3-i-copy:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='13' height='13' rx='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E");
+  --lv3-i-userplus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M19 8v6M22 11h-6'/%3E%3C/svg%3E");
+  --lv3-i-bot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='12' rx='3'/%3E%3Cpath d='M12 8V4'/%3E%3Ccircle cx='12' cy='3' r='1'/%3E%3Cpath d='M8.5 14h.01M15.5 14h.01' stroke-width='3.2'/%3E%3C/svg%3E");
+  --lv3-i-door:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpath d='M16 17l5-5-5-5'/%3E%3Cpath d='M21 12H9'/%3E%3C/svg%3E");
+  --lv3-i-play:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4l13 8-13 8z' fill='%23000'/%3E%3C/svg%3E");
+  --lv3-i-book:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E");
+  --lv3-i-eye:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+  --lv3-i-eyeoff:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3l18 18'/%3E%3Cpath d='M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6'/%3E%3C/svg%3E");
+  --lv3-i-pencil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 3l4 4L8 20H4v-4z'/%3E%3C/svg%3E");
+  --lv3-i-repeat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 2l4 4-4 4'/%3E%3Cpath d='M3 11V9a3 3 0 0 1 3-3h15'/%3E%3Cpath d='M7 22l-4-4 4-4'/%3E%3Cpath d='M21 13v2a3 3 0 0 1-3 3H3'/%3E%3C/svg%3E");
+  --lv3-i-gauge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 14l4-4'/%3E%3Cpath d='M3.3 19a10 10 0 1 1 17.4 0'/%3E%3C/svg%3E");
+  --lv3-i-user:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1'/%3E%3C/svg%3E");
+  --lv3-i-plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+  --lv3-i-clock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+  --lv3-i-blocks:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='8' height='6' rx='1.5'/%3E%3Crect x='13' y='4' width='8' height='6' rx='1.5'/%3E%3Crect x='3' y='14' width='8' height='6' rx='1.5'/%3E%3Crect x='13' y='14' width='8' height='6' rx='1.5'/%3E%3C/svg%3E");
+  --lv3-i-crown:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z' fill='%23000'/%3E%3C/svg%3E");
+  --lv3-i-star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z' fill='%23000'/%3E%3C/svg%3E");
+  --lv3-i-chat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z'/%3E%3C/svg%3E");
+  --lv3-i-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+}
+
+/* ── icons: a masked glyph before the label, in the text colour ── */
+.lv3-ic{ display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.lv3-ic::before, .lv3-set-ic::before, .seat-badge::before, .seat-ghost::before{
+  content:""; flex:none; width:1.15em; height:1.15em; background:currentColor;
+  -webkit-mask:var(--lv3-i) center / contain no-repeat; mask:var(--lv3-i) center / contain no-repeat; }
+.lv3-ic-copy{ --lv3-i:var(--lv3-i-copy); }
+.lv3-ic-userplus{ --lv3-i:var(--lv3-i-userplus); }
+.lv3-ic-bot{ --lv3-i:var(--lv3-i-bot); }
+.lv3-ic-door{ --lv3-i:var(--lv3-i-door); }
+.lv3-ic-play{ --lv3-i:var(--lv3-i-play); }
+.lv3-ic-book{ --lv3-i:var(--lv3-i-book); }
+.lv3-ic-eye{ --lv3-i:var(--lv3-i-eye); }
+.lv3-ic-eyeoff{ --lv3-i:var(--lv3-i-eyeoff); }
+.lv3-ic-pencil{ --lv3-i:var(--lv3-i-pencil); }
+.lv3-ic-repeat{ --lv3-i:var(--lv3-i-repeat); }
+.lv3-ic-gauge{ --lv3-i:var(--lv3-i-gauge); }
+.lv3-ic-clock{ --lv3-i:var(--lv3-i-clock); }
+.lv3-ic-blocks{ --lv3-i:var(--lv3-i-blocks); }
+
+/* ══ 1 · THE PANEL: two columns ══
+   .lv3-main holds title, players and settings; .lv3-side holds the
+   room code and the chat. Below 1100px both wrappers dissolve
+   (display:contents) and the grid areas set the owner's phone order. */
+#stageRoot[data-stage="pregame"] #lobbyPanel.lv3{
+  display:grid; gap:24px 28px; align-items:stretch;
+  grid-template-columns:minmax(0,1fr) minmax(300px,32%);
+  padding:clamp(18px, 2.4vw, 32px); }
+#lobbyPanel.lv3 .lv3-main, #lobbyPanel.lv3 .lv3-side{ min-width:0; display:flex; flex-direction:column; gap:24px; }
+#lobbyPanel.lv3 .lv3-side{ gap:18px; }
+#lobbyPanel.lv3 .lv3-title, #lobbyPanel.lv3 .lv3-players, #lobbyPanel.lv3 .lv3-settings, #lobbyPanel.lv3 .lv3-chat{ min-width:0; margin:0; }
+#lobbyPanel.lv3 .lv3-chat{ flex:1 1 auto; display:flex; flex-direction:column; min-height:0; }
+/* the chat column holds nothing while the chat travels (phones) */
+#lobbyPanel.lv3 .lv3-chat:not(:has(#chatWrap)){ display:none; }
+
+/* ── title + the room's state ── */
+body.game-page #stageMain > #lobbyPanel.lv3 h2#mpLobbyTitle{ margin:0; font-size:clamp(1.6rem, 1.2rem + 1.2vw, 2.2rem); line-height:1.1; }
+body.game-page #lobbyPanel.lv3 .game-status{ display:inline-flex; align-items:center; gap:10px;
+  margin:10px 0 0; padding:7px 14px 7px 12px; min-height:0; width:auto; max-width:100%;
+  border-radius:var(--radius-pill); font-size:.98rem; font-weight:600; line-height:1.35; }
+body.game-page #lobbyPanel.lv3 .game-status::before{ content:""; flex:none; width:9px; height:9px; border-radius:50%;
+  background:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+body.game-page #lobbyPanel.lv3 .game-status[data-kind="ready"]::before{ background:var(--green); box-shadow:0 0 0 4px color-mix(in srgb, var(--green) 22%, transparent); }
+body.game-page #lobbyPanel.lv3 .game-status:empty{ display:none; }
+
+/* ── section heads ── */
+.lv3-sec-head{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin-bottom:12px; min-height:44px; }
+.lv3-sec-head h3{ margin:0; font:800 1.15rem/1.2 "Lexend","Noto Sans KR",sans-serif; color:var(--ink); }
+.lv3-count{ font:700 .9rem/1 "Lexend",sans-serif; padding:6px 11px; border-radius:var(--radius-pill);
+  background:var(--inset); color:var(--ink-mid); white-space:nowrap; }
+.lv3-sec-sub{ font-size:.9rem; color:var(--ink-light); font-weight:500; }
+.lv3-spacer{ flex:1 1 auto; }
+/* "The host sets these" shows only to players who cannot change them */
+#lobbyPanel.lv3:not(:has(#lobbyScopeWrap.hidden)) .lv3-sec-sub{ display:none; }
+
+/* ══ 2 · THE ROOM CODE — once ══ */
+body.game-page #lobbyPanel.lv3 .share-block{ position:relative; margin:0; text-align:left;
+  display:grid; grid-template-columns:1fr auto; align-items:center; gap:2px 12px; padding:14px 16px 16px;
+  background:var(--accent-tint); border:2px solid var(--ink-line); border-radius:18px; box-shadow:var(--comic-shadow-sm); }
+html[data-theme="dark"] body.game-page #lobbyPanel.lv3 .share-block{ border-color:#000; }
+body.game-page #lobbyPanel.lv3 .share-label{ grid-column:1 / -1; font-size:.8rem; letter-spacing:.08em; }
+html[lang^="ko"] body.game-page #lobbyPanel.lv3 .share-label{ letter-spacing:0; font-size:.88rem; }
+body.game-page #stageMain #lobbyPanel.lv3 .share-code{ grid-column:1 / -1; justify-self:start; display:inline-flex; align-items:center; gap:12px;
+  min-height:0; margin:0; padding:2px 8px 2px 0; border:0; box-shadow:none; background:none; border-radius:10px;
+  font:800 2rem/1.1 "Lexend",sans-serif; letter-spacing:.14em; color:var(--ink); }
+body.game-page #stageMain #lobbyPanel.lv3 .share-code::after{ content:""; width:22px; height:22px; background:var(--accent);
+  -webkit-mask:var(--lv3-i-copy) center / contain no-repeat; mask:var(--lv3-i-copy) center / contain no-repeat; }
+body.game-page #stageMain #lobbyPanel.lv3 .share-code:hover{ background:color-mix(in srgb, var(--accent) 10%, transparent); color:var(--ink); }
+body.game-page #lobbyPanel.lv3 .share-block.copied .share-code{ color:var(--green-text); }
+body.game-page #lobbyPanel.lv3 .share-caption{ grid-column:1 / -1; margin:0 0 10px; min-height:1.4em; font-size:.9rem; color:var(--ink-mid); }
+.lv3-code-btns{ grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+/* only a signed-in player has friends to invite */
+.lv3-code-btns:has(+ .lv3-pop #lobbyInviteArea.hidden){ grid-template-columns:1fr; }
+.lv3-code-btns:has(+ .lv3-pop #lobbyInviteArea.hidden) #lvInviteBtn{ display:none; }
+body.game-page #stageMain #lobbyPanel.lv3 .lv3-code-btns button{ min-height:46px; padding:8px 12px; font-size:.95rem; font-family:"Lexend","Noto Sans KR",sans-serif;
+  font-weight:700; letter-spacing:0; border-width:2px; border-radius:14px; box-shadow:var(--comic-shadow-sm);
+  background:var(--comic-paper); color:var(--ink); white-space:nowrap; }
+body.game-page #stageMain #lobbyPanel.lv3 .lv3-code-btns button:hover{ background:var(--inset-2); }
+
+/* the Invite friends pop-over */
+.lv3-pop{ position:absolute; z-index:40; top:calc(100% + 10px); right:0; width:min(360px, calc(100vw - 32px));
+  padding:14px 16px 16px; background:var(--comic-paper); border:3px solid var(--ink-line); border-radius:18px; box-shadow:var(--comic-shadow); }
+.lv3-pop[hidden]{ display:none; }
+.lv3-pop-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px;
+  font:800 1.05rem/1.2 "Lexend","Noto Sans KR",sans-serif; color:var(--ink); }
+body.game-page #stageMain #lobbyPanel.lv3 .lv3-pop-x{ min-height:0; width:34px; height:34px; padding:0; border-radius:50%;
+  border-width:2px; box-shadow:none; font-size:.95rem; background:var(--comic-paper); color:var(--ink); }
+body.game-page #lobbyPanel.lv3 #lobbyInviteArea{ margin:0; padding:0; border:0; }
+body.game-page #lobbyPanel.lv3 .lv3-pop .note{ font-size:.9rem; }
+body.game-page #lobbyPanel.lv3 .lv3-pop .invite-list{ max-height:260px; }
+body.game-page #stageMain #lobbyPanel.lv3 .lv3-pop .invite-send-row button{ width:100%; min-height:48px; }
+
+/* ══ 3 · SEATS ══ */
+#lobbyPanel.lv3 #mpPlayerList{ list-style:none; margin:0; padding:0; display:grid; gap:16px 12px;
+  grid-template-columns:repeat(5, minmax(0,1fr)); }
+body.game-page #lobbyPanel.lv3 #mpPlayerList li.seat-card{ position:relative; margin:0; min-height:124px; padding:16px 8px 12px;
+  border:2px solid var(--ink-line); border-radius:16px; background:var(--comic-paper); box-shadow:var(--comic-shadow-sm); cursor:pointer; }
+html[data-theme="dark"] body.game-page #lobbyPanel.lv3 #mpPlayerList li.seat-card{ border-color:#000; background:var(--inset); }
+body.game-page #lobbyPanel.lv3 #mpPlayerList li.seat-card:hover{ transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink-line); }
+body.game-page #lobbyPanel.lv3 .seat-card .player-line{ height:100%; display:flex; flex-direction:column; align-items:center;
+  justify-content:flex-start; gap:6px; text-align:center; flex-wrap:nowrap; }
+body.game-page #lobbyPanel.lv3 .seat-card .avatar-img{ width:58px; height:58px; padding:3px; border-radius:50%;
+  background:var(--inset); border:2px solid var(--border-strong); object-fit:contain; }
+body.game-page #lobbyPanel.lv3 #mpPlayerList li.seat-card.is-me .avatar-img{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-tint); }
+body.game-page #lobbyPanel.lv3 .seat-card .seat-main{ flex:none; width:100%; }
+body.game-page #lobbyPanel.lv3 .seat-card .seat-name{ white-space:normal; overflow:hidden; text-overflow:clip;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere;
+  font:700 1rem/1.25 "Lexend","Noto Sans KR",sans-serif; color:var(--ink); }
+body.game-page #lobbyPanel.lv3 .seat-card .desc-line{ display:none; }
+/* the Host / Co-host badge rides the card's top edge */
+.seat-badge{ display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:var(--radius-pill);
+  font:800 .74rem/1.3 "Lexend","Noto Sans KR",sans-serif; white-space:nowrap; vertical-align:2px;
+  background:var(--inset); color:var(--ink-mid); border:1px solid var(--border-strong); }
+.seat-badge::before{ width:.95em; height:.95em; }
+.seat-badge.is-host{ --lv3-i:var(--lv3-i-crown); background:var(--comic-gold); color:var(--ink-line); border-color:var(--ink-line); }
+.seat-badge.is-cohost{ --lv3-i:var(--lv3-i-star); background:var(--accent-tint); color:var(--accent); border-color:var(--accent-border); }
+body.game-page #lobbyPanel.lv3 .seat-card .seat-badge{ position:absolute; top:-12px; left:50%; transform:translateX(-50%); border-width:2px; }
+body.game-page #lobbyPanel.lv3 .seat-card .seat-pill{ margin:0; }
+body.game-page #lobbyPanel.lv3 .seat-card .seat-pill.pill-off{ background:var(--inset); color:var(--ink-mid); border-color:var(--border-strong); }
+/* the friend buttons and a bot's ✕ stay small inside the card */
+body.game-page #stageMain #lobbyPanel.lv3 .seat-card button.small{ min-height:32px; padding:3px 10px; font-size:.8rem; border-width:2px; box-shadow:none; border-radius:10px; }
+body.game-page #stageMain #lobbyPanel.lv3 .seat-card .bot-remove{ position:absolute; top:6px; right:6px; min-height:0; width:28px; height:28px;
+  padding:0 !important; border-radius:50%; border-width:2px; box-shadow:none; font-size:.8rem; line-height:1; background:var(--comic-paper); color:var(--ink-mid); }
+/* Stamp's ⋯ menu button rides the top-right corner; a bot's ✕ moves left */
+body.game-page #stageMain #lobbyPanel.lv3 .seat-card .row-menu-btn{ position:absolute; top:6px; right:6px; min-height:0; width:28px; height:28px;
+  padding:0; border-radius:50%; border-width:2px; box-shadow:none; font-size:.9rem; line-height:1; background:var(--comic-paper); color:var(--ink-mid); }
+body.game-page #stageMain #lobbyPanel.lv3 .seat-card:has(.row-menu-btn) .bot-remove{ right:auto; left:6px; }
+/* open seats */
+#lobbyPanel.lv3 #mpPlayerList li.seat-open{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+  min-height:124px; padding:10px 6px; border-radius:16px; border:2px dashed color-mix(in srgb, var(--ink-mid) 40%, transparent);
+  color:var(--ink-light); font-size:.85rem; font-weight:600; text-align:center; }
+.seat-ghost{ width:52px; height:52px; border-radius:50%; display:grid; place-items:center; --lv3-i:var(--lv3-i-user);
+  background:color-mix(in srgb, var(--inset) 75%, transparent); }
+.seat-ghost::before{ width:22px; height:22px; opacity:.55; }
+#lobbyPanel.lv3 #mpPlayerList li.seat-invite{ padding:0; border-color:var(--accent); background:color-mix(in srgb, var(--accent-tint) 65%, transparent); }
+body.game-page #stageMain #lobbyPanel.lv3 .seat-open-btn{ all:unset; box-sizing:border-box; width:100%; height:100%; min-height:120px; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; border-radius:14px;
+  color:var(--accent); font:800 .95rem/1.2 "Lexend","Noto Sans KR",sans-serif; }
+body.game-page #stageMain #lobbyPanel.lv3 .seat-open-btn:hover{ background:color-mix(in srgb, var(--accent) 10%, transparent); }
+body.game-page #stageMain #lobbyPanel.lv3 .seat-open-btn:focus-visible{ outline:3px solid var(--comic-gold); outline-offset:2px; }
+.seat-invite .seat-ghost{ --lv3-i:var(--lv3-i-plus); background:var(--comic-paper); border:2px solid var(--accent); }
+.seat-invite .seat-ghost::before{ opacity:1; }
+/* the bot note and the session board under the seats */
+#lobbyPanel.lv3 #botNote{ margin:12px 2px 0; font-size:.88rem; color:var(--ink-light); }
+/* the bot note explains the menu, so it shows while the menu is open */
+#lobbyPanel.lv3:has(#botDifficultyRow.hidden) #botNote, #lobbyPanel.lv3:has(#botPanel.hidden) #botNote, #lobbyPanel.lv3 #botNote:empty{ display:none; }
+#stageRoot[data-stage="pregame"] #lobbyPanel.lv3 #sessionBoardWrap{ margin-top:16px; padding:12px 14px; border-radius:14px;
+  background:var(--inset); border:1px solid var(--border); }
+#stageRoot[data-stage="pregame"] #lobbyPanel.lv3 #sessionBoardWrap.is-empty{ display:none; }
+#lobbyPanel.lv3 #sessionBoardWrap .chat-title{ font-weight:800; }
+#lobbyPanel.lv3 #sessionBoard{ display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:6px 16px; }
+
+/* Add bot: a small menu under its button */
+.lv3-addbot{ position:relative; }
+body.game-page #stageMain #lobbyPanel.lv3 #mpAddBotBtn{ min-height:44px; padding:6px 16px; font-size:.95rem; font-family:"Lexend","Noto Sans KR",sans-serif;
+  font-weight:700; letter-spacing:0; border-width:2px; border-radius:14px; box-shadow:var(--comic-shadow-sm); background:var(--comic-paper); color:var(--ink); }
+.lv3-botmenu{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; display:flex; flex-direction:column; gap:6px;
+  min-width:170px; padding:8px; background:var(--comic-paper); border:3px solid var(--ink-line); border-radius:16px; box-shadow:var(--comic-shadow-sm); }
+.lv3-botmenu.hidden{ display:none; }
+body.game-page #stageMain #lobbyPanel.lv3 .lv3-botmenu button{ min-height:44px; justify-content:flex-start; gap:10px; display:flex; align-items:center;
+  padding:6px 12px; font-size:.95rem; border-width:2px; box-shadow:none; border-radius:12px; background:var(--comic-paper); color:var(--ink); }
+body.game-page #stageMain #lobbyPanel.lv3 .lv3-botmenu button:hover{ background:var(--inset-2); }
+.lv3-diff{ width:12px; height:12px; border-radius:50%; border:2px solid var(--ink-line); flex:none; }
+.lv3-diff.d-easy{ background:#12B76A; } .lv3-diff.d-medium{ background:var(--comic-gold); } .lv3-diff.d-hard{ background:#D92D20; }
+
+/* ══ 4 · MATCH SETTINGS: one card shape for every setting ══ */
+.lv3-setgrid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.lv3-set, #lobbyPanel.lv3 #hidePctWrap, #lobbyPanel.lv3 #stLobbySettings{ display:flex; align-items:center; gap:12px; min-height:66px; margin:0;
+  padding:10px 14px; background:var(--inset); border:1px solid var(--border); border-radius:14px; }
+.lv3-set.wide, #lobbyPanel.lv3 #hidePctWrap{ grid-column:1 / -1; }
+.lv3-set.hidden, #lobbyPanel.lv3 #hidePctWrap.hidden{ display:none; }
+.lv3-set-ic{ width:40px; height:40px; border-radius:12px; display:grid; place-items:center; flex:none;
+  background:var(--comic-paper); color:var(--accent); border:1px solid var(--border); }
+.lv3-set-ic::before{ width:21px; height:21px; }
+.lv3-set-main{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px; cursor:default; }
+.lv3-set-label{ font-size:.82rem; font-weight:700; color:var(--ink-light); }
+.lv3-set-label b{ margin-left:4px; font:800 1rem/1 "Lexend",sans-serif; color:var(--ink); }
+.lv3-set-val{ font:700 1.02rem/1.3 "Lexend","Noto Sans KR",sans-serif; color:var(--ink); }
+.lv3-set-small{ font-size:.85rem; font-weight:500; color:var(--ink-mid); }
+.lv3-set-acts{ display:flex; gap:8px; flex:none; }
+.lv3-set-acts > span.hidden{ display:none; }
+body.game-page #stageMain #lobbyPanel.lv3 .lv3-set-acts button{ min-height:42px; padding:6px 14px; font-size:.92rem;
+  font-family:"Lexend","Noto Sans KR",sans-serif; font-weight:700; letter-spacing:0; border-width:2px; border-radius:12px; box-shadow:none;
+  background:var(--comic-paper); color:var(--ink); }
+body.game-page #stageMain #lobbyPanel.lv3 .lv3-set-acts button:hover{ background:var(--inset-2); }
+#lobbyPanel.lv3 .lv3-set input[type="range"]{ width:100%; margin:4px 0 0; }
+#lobbyPanel.lv3 .lv3-set.switch-row{ cursor:default; }
+#lobbyPanel.lv3 .lv3-set.switch-row label{ cursor:pointer; }
+/* the passage editor opens under the passage card */
+#lobbyPanel.lv3 .lv3-scope-editor{ display:block; background:var(--comic-paper); border:2px solid var(--ink-line); }
+#lobbyPanel.lv3 .lv3-scope-editor.hidden{ display:none; }
+/* Stamp's settings: the wrapper dissolves into the grid; managers get
+   the control cards, everyone else the one-line summary card */
+#lobbyPanel.lv3 #stLobbySettings{ display:contents; }
+#lobbyPanel.lv3 #stLobbyControls:not(.hidden){ display:contents; }
+#lobbyPanel.lv3 #stLobbySettings:has(#stLobbyControls:not(.hidden)) #stLobbySettingsLine{ display:none; }
+#lobbyPanel.lv3 .lv3-summary{ font-size:.98rem; font-weight:600; color:var(--ink); }
+#lobbyPanel.lv3 .lv3-seg{ display:inline-flex; flex-wrap:nowrap; gap:0; margin:0; border:2px solid var(--ink-line); border-radius:12px; overflow:hidden; background:var(--comic-paper); }
+body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button{ min-height:40px; padding:4px 14px; border:0; border-radius:0; box-shadow:none; margin:0;
+  font:700 .92rem/1 "Lexend","Noto Sans KR",sans-serif; letter-spacing:0; background:transparent; color:var(--ink-mid); }
+body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button + button{ border-left:1px solid var(--border-strong); }
+body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button.active{ background:var(--comic-blue); color:#fff; }
+/* read-only controls read as read-only */
+#lobbyPanel.lv3 .lv3-set input:disabled{ opacity:.55; cursor:default; }
+/* the hide-% block (random-draw rooms) in the same card shape */
+#lobbyPanel.lv3 #hidePctWrap{ display:block; }
+#lobbyPanel.lv3 #hidePctWrap .row{ margin:0 !important; }
+#lobbyPanel.lv3 #hidePctWrap .note{ margin:4px 0 0; font-size:.85rem; }
+
+/* ══ 5 · CHAT: fills the right column ══ */
+#stageRoot[data-stage="pregame"] #lobbyPanel.lv3 #chatWrap{ flex:1 1 auto; display:flex; flex-direction:column; min-height:0;
+  margin:0; padding:14px; border:1px solid var(--border); border-top:1px solid var(--border); border-radius:18px; background:var(--inset-2); }
+#stageRoot[data-stage="pregame"] #lobbyPanel.lv3 #chatWrap .chat-title{ font:800 1.05rem/1.2 "Lexend","Noto Sans KR",sans-serif; color:var(--ink); }
+#stageRoot[data-stage="pregame"] #lobbyPanel.lv3 #chatWrap .chat-box{ flex:1 1 auto; height:auto; min-height:260px; max-height:62vh;
+  background:var(--comic-paper); }
+
+/* ══ 6 · THE BOTTOM BAR: Leave · (waiting) · Start ══ */
+body.game-page .pg-bar .pg-bar-mid[hidden]{ display:none; }
+body.game-page .pg-bar .pg-bar-actions{ margin-left:auto; }
+body.game-page .pg-bar .lv3-wait{ display:none; align-items:center; gap:10px; min-height:58px; padding:0 22px; border-radius:18px;
+  background:var(--inset); border:2px dashed var(--border-strong); font-weight:700; color:var(--ink-mid); }
+body.game-page .pg-bar .lv3-wait::before{ content:""; width:14px; height:14px; border-radius:50%; flex:none;
+  border:3px solid var(--border-strong); border-top-color:var(--accent); animation:lv3spin 1s linear infinite; }
+@keyframes lv3spin{ to{ transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce){ body.game-page .pg-bar .lv3-wait::before{ animation:none; } }
+body.game-page .pg-bar-actions:has(#mpStartBtn.hidden):has(#mpRejoinBtn.hidden):has(#mpCancelStartBtn.hidden) .lv3-wait{ display:inline-flex; }
+body.game-page .pg-bar .lv3-ic::before{ width:1.05em; height:1.05em; }
+body.game-page .pg-bar #mpStartBtn.lv3-ic{ gap:12px; }
+
+/* the sheet's Players tab has nothing to show in the lobby (the
+   seats are on the page) — the phone chat opens straight to Chat */
+#stageRoot[data-stage="pregame"] ~ #sdSheet #sheetTabPlayers{ display:none; }
+/* the chat button sits above the bottom bar */
+body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
+
+/* ══ 7 · BELOW THE DESKTOP LINE: one column ══ */
+@media (max-width:1099px){
+  #stageRoot[data-stage="pregame"] #lobbyPanel.lv3{ grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"title" "players" "settings" "code" "chat"; gap:22px; }
+  #lobbyPanel.lv3 .lv3-main, #lobbyPanel.lv3 .lv3-side{ display:contents; }
+  #lobbyPanel.lv3 .lv3-title{ grid-area:title; }
+  #lobbyPanel.lv3 .lv3-players{ grid-area:players; }
+  #lobbyPanel.lv3 .lv3-settings{ grid-area:settings; }
+  #stageRoot[data-stage="pregame"] #lobbyPanel.lv3 #shareBlock{ grid-area:code; }
+  #lobbyPanel.lv3 .lv3-chat{ grid-area:chat; }
+  body.game-page #lobbyPanel.lv3 .share-block{ grid-template-columns:auto 1fr; }
+  .lv3-pop{ left:0; right:auto; top:auto; bottom:calc(100% + 10px); }
+}
+@media (max-width:899px){
+  #lobbyPanel.lv3 #mpPlayerList{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+}
+@media (max-width:699px){
+  #stageRoot[data-stage="pregame"] #lobbyPanel.lv3{ gap:20px; padding:18px 14px 20px; }
+  body.game-page #lobbyPanel.lv3 .game-status{ font-size:.9rem; padding:6px 12px 6px 10px; }
+  /* seats become two-column rows: avatar left, name right */
+  #lobbyPanel.lv3 #mpPlayerList{ grid-template-columns:1fr 1fr; gap:14px 10px; }
+  body.game-page #lobbyPanel.lv3 #mpPlayerList li.seat-card{ min-height:68px; padding:10px; }
+  body.game-page #lobbyPanel.lv3 .seat-card .player-line{ flex-direction:row; text-align:left; align-items:center; gap:10px; flex-wrap:wrap; }
+  body.game-page #lobbyPanel.lv3 .seat-card .avatar-img{ width:44px; height:44px; padding:2px; }
+  body.game-page #lobbyPanel.lv3 .seat-card .seat-main{ flex:1 1 0; width:auto; }
+  body.game-page #lobbyPanel.lv3 .seat-card .seat-name{ font-size:.95rem; }
+  body.game-page #lobbyPanel.lv3 .seat-card .seat-badge{ left:10px; transform:none; top:-11px; font-size:.7rem; }
+  /* one open seat is enough on a phone: it invites */
+  #lobbyPanel.lv3 #mpPlayerList li.seat-open:not(.seat-invite){ display:none; }
+  #lobbyPanel.lv3 #mpPlayerList li.seat-open{ min-height:68px; }
+  body.game-page #stageMain #lobbyPanel.lv3 .seat-open-btn{ min-height:64px; flex-direction:row; justify-content:flex-start; padding:0 10px; }
+  .seat-ghost{ width:40px; height:40px; }
+  .lv3-setgrid{ grid-template-columns:1fr; }
+  .lv3-set.wide{ flex-wrap:wrap; }
+  #lobbyPanel.lv3 .lv3-seg{ width:100%; }
+  body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button{ flex:1 1 0; padding:4px 6px; }
+  .lv3-set.wide .lv3-set-acts{ width:100%; }
+  .lv3-set.wide .lv3-set-acts > span{ flex:1 1 0; }
+  body.game-page #stageMain #lobbyPanel.lv3 .lv3-set.wide .lv3-set-acts button{ width:100%; }
+  body.game-page #lobbyPanel.lv3 .share-block{ grid-template-columns:1fr; }
+  body.game-page #stageMain #lobbyPanel.lv3 .share-code{ font-size:1.75rem; }
+  /* the bar: Leave small on the left, Start (or the wait line) fills the rest */
+  body.game-page .pg-bar .pg-bar-main{ flex-wrap:nowrap; gap:10px; }
+  body.game-page .pg-bar .pg-bar-actions{ order:0; width:auto; flex:1 1 auto; }
+  body.game-page .pg-bar #mpLeaveBtn{ order:-1; flex:none; padding:0 14px; }
+  body.game-page .pg-bar .lv3-wait{ flex:1 1 auto; justify-content:center; min-height:56px; padding:0 10px; font-size:.9rem; text-align:center; }
+  body.game-page .pg-bar #mpMuteBtn{ flex:none; }
+  body.pgbar-on .sd-chat-pill{ bottom:calc(96px + env(safe-area-inset-bottom)); }
+}

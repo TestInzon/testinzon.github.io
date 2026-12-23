@@ -14,6 +14,33 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.64.0] — 2026-12-23 AEDT — 🏟️ The match lobby, rebuilt (Fast & Victorious and Stamp the Word)
+
+**Status: 🚀 DEPLOYED to Test** (the owner, on the old lobby: "terrible use of space. Feel free to redo this entire UI/UX", then "put up on test straight away as well your best one"; revert point f2e8fff). **Files:** lobby.css (NEW), lobby.js (NEW), fast-victorious.html, stamp.html, app-common.js, app.css, the live pages (`?v=2.64.0`), tests/check-v2590.js, tests/check-v2640.js (NEW).
+
+### 🔍 What was wrong (the owner's screenshot, Korean, desktop)
+- Three thin columns: the left one held the code, the invite list and the players; the middle one a status line and one button above a large empty area; the right one the chat. Most of the screen was empty while the player's own name was cut short ("TesterB …").
+- The room code showed twice (the code block and the bottom bar).
+- The chat showed "TesterB joined the room" twice, once in each language. **Root cause:** (1) a reload that takes back the tab's own seat ran the same attach as a new arrival, so it announced the join again; (2) system lines were stored already translated by whoever wrote them, so each line stayed in its writer's language. Sweep: every system line in both games (19 + 21 calls) was stored the same way.
+- Found by the same sweep in Stamp the Word (since v2.28.0): a bot's ✕ carried `data-bot-remove` while its handler reads `data-remove-bot`, so it removed nothing; the ⋯ button on each seat had no handler at all.
+
+### 🔧 Changes
+- **Desktop:** title and the room's state at the top left; the room code ONCE, top right, with Copy invite and Invite friends; players and match settings on the left; the chat fills the right column. Everything fits one 1280 × 900 screen.
+- **Seats:** every seat of the room is drawn (10), each player as a character card with the full name (two lines before it shortens), Host / Co-host badges in plain words, Offline shown only when it is true; open seats are dashed, and the first one invites (the friend list when signed in, Copy invite for a guest). "In the room" is gone — everyone in the lobby is in the room. Your own card has a blue ring.
+- **Match settings:** one card shape for every setting, with drawn icons — passage (Preview / Change), rounds, live score counter (Fast & Victorious); hide words, round length, rounds, word bank (Stamp). Players who can't change them see "The host sets these" and the controls dimmed (Stamp keeps its summary line for them).
+- **Invite friends** opens as a pop-over card instead of stretching the lobby; Escape or a tap outside closes it. **Add bot** opens a small Easy / Medium / Hard menu; the bot note shows while it is open.
+- **Bottom bar:** Leave on the left, Start on the right; a guest sees "Waiting for the host to start" where Start would be. The code no longer repeats here.
+- **Phone (the owner's order):** players (two per row, one Invite seat), settings, room code; Start fixed at the bottom; the chat starts hidden behind the chat button with its unread count (the owner's earlier decision), sitting above the bar.
+- **Chat:** system lines are stored as their string key + values, so every reader sees them in their own language and they follow a language switch; older lines still show their stored text. A reload no longer announces the player again.
+- **Shared code:** lobby.css and lobby.js serve both games (the shared-multiplayer-file decision). Every id the scripts use is unchanged.
+- Nothing in Firebase changes (rooms gain two optional fields on chat system lines: `key`, `params`).
+
+### ✅ Checks
+- tests/check-v2640.js — 57 checks: the layout and the owner's phone order, the code shown once, every lobby id present once in both games, English + Korean for every lobby string and no emoji in the new labels, open seats / badges / count (lobby.js run for real), keyed chat lines read in the reader's language (run for real), no re-announce on reload, the traveller-containment sweep, the phone chat button, Stamp's ✕ and ⋯. It fails 42 of 57 on the old pages.
+- tests/check-v2590.js — the live-counter row is now a card in the lobby's settings grid.
+
+---
+
 ## 🚀 [2.63.0] — 2026-12-23 AEDT — 🧩 Consistency fixes, batch 2: holding strong, fully hidden rounds, solo achievements, Competency Exams removed
 
 **Status: 🚀 DEPLOYED to Test** (the owner, 23 Dec: "Yes all must be hidden. No unless it's reasonable. Exam sets don't count, in fact remove those competency exams"; revert point 5815ee9). **Files:** app-common.js, fast-victorious.html, origin.html, review.js, profile.html, the 8 live pages (`?v=2.63.0`), tests/check-v2630.js (NEW, 84 checks), tests/check-v2520.js and check-v2611.js (wording).
