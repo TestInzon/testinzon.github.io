@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.64.3] — 2026-12-23 AEDT — 🏟️ Lobby follow-ups from the live walk
+
+**Status: 🚀 DEPLOYED to Test** (found walking v2.64.0 live; revert point 3db7890). **Files:** fast-victorious.html, stamp.html, the live pages (`?v=2.64.3`), tests/check-v2643.js (NEW).
+
+### 🔍 Root causes
+- **Chat button missing after a resize:** the lobby always uses the "single" layout, and a resize re-placed the page only when the layout name changed, so narrowing a desktop window (or turning a tablet) never moved the chat behind the chat button. The same test also re-placed a desktop lobby on every resize event.
+- **Stale state line:** after removing a bot, the line still said "<bot> is in the room" until something else changed it.
+
+### 🔧 Changes
+- The stage key carries which side of the desktop line the page was placed for; a resize re-places only when that side changes (both games).
+- Removing a bot returns the state line to the room's standing line (both games).
+
+### ✅ Checks
+- tests/check-v2643.js — 6 checks; fails on v2.64.2.
+
+---
+
 ## 🚀 [2.64.2] — 2026-12-23 AEDT — 🩹 Every page loads again (app-common.js stopped on load since v2.63.0)
 
 **Status: 🚀 DEPLOYED to Test** (found walking v2.64.0 on Test: both games showed empty verse pickers and no top bar; revert point 23e7eed). **Files:** app-common.js, the live pages (`?v=2.64.2`), tests/check-v2642.js (NEW).

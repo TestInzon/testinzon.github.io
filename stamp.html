@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.64.2">
-<link rel="stylesheet" href="game-frame.css?v=2.64.2">
+<link rel="stylesheet" href="app.css?v=2.64.3">
+<link rel="stylesheet" href="game-frame.css?v=2.64.3">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -66,16 +66,16 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.64.2">
-<link rel="stylesheet" href="nav-groups.css?v=2.64.2">
-<script src="nav-groups.js?v=2.64.2" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.64.3">
+<link rel="stylesheet" href="nav-groups.css?v=2.64.3">
+<script src="nav-groups.js?v=2.64.3" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.64.2">
-<script src="sfx.js?v=2.64.2"></script>
-<script src="conn.js?v=2.64.2"></script>
-<script src="liquid-glass.js?v=2.64.2" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.64.2">
-<script src="lobby.js?v=2.64.2"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.64.3">
+<script src="sfx.js?v=2.64.3"></script>
+<script src="conn.js?v=2.64.3"></script>
+<script src="liquid-glass.js?v=2.64.3" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.64.3">
+<script src="lobby.js?v=2.64.3"></script>
 </head>
 <body class="game-page stamp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -749,12 +749,12 @@ try {
   <p>🎵 Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.64.2"></script>
-<script src="translations-niv1984.js?v=2.64.2"></script>
-<script src="translations-korean.js?v=2.64.2"></script>
-<script src="firebase-config.js?v=2.64.2"></script>
-<script src="app-common.js?v=2.64.2"></script>
-<script src="race-bar.js?v=2.64.2"></script>
+<script src="translations-niv2011.js?v=2.64.3"></script>
+<script src="translations-niv1984.js?v=2.64.3"></script>
+<script src="translations-korean.js?v=2.64.3"></script>
+<script src="firebase-config.js?v=2.64.3"></script>
+<script src="app-common.js?v=2.64.3"></script>
+<script src="race-bar.js?v=2.64.3"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -4083,6 +4083,12 @@ async function mpRemoveBot(botId){
       await mpState.roomRef.child("submissions/" + botId).remove();
     await mpState.roomRef.child("players/" + botId).remove();
     chatPushEventT("sd.leftRoom", { name: (rec.name || RRG.t("sd.aPlayer")) });
+    // v2.64.3: the state line said "<bot> is in the room" until the
+    // next change; after a removal it returns to the standing line.
+    if (mpState.room && mpState.room.status === "lobby"){
+      const left = Object.keys(mpState.room.players || {}).filter(function(id){ return id !== botId; }).length;
+      if (left >= 0) mpSetGameStatus(RRG.t("sd.inLobby", { code: mpState.roomCode }));
+    }
   }
   catch(e){ mpSetGameStatus(RRG.t("sd.botRemoveFailed")); }
 }
@@ -5881,7 +5887,10 @@ function sdApplyStage(){
      Without it the merged "pregame" stage name made the
      key identical across the join boundary and the lobby
      panel never left the store. */
-  const key = d.stage + ":" + d.beat + ":" + layout + ":" + (mpState.active ? "room" : "open");
+  // v2.64.3: the key also carries which side of the desktop line the
+  // page was placed for — the lobby (always "single" layout) places
+  // its chat by width, so crossing the line must re-place it.
+  const key = d.stage + ":" + d.beat + ":" + layout + ":" + (mpState.active ? "room" : "open") + ":" + (desktop ? "d" : "m");
   const first = !sdStage.key;
   if (key === sdStage.key && !first){ sdSyncStageChrome(d); return; }
   const prevStage = sdStage.key ? sdStage.key.split(":")[0] : "";
@@ -6495,9 +6504,10 @@ window.addEventListener("resize", function(){
   sdResizeTimer = setTimeout(function(){
     // Crossing the desktop/phone line re-derives the layout;
     // within one layout a resize changes nothing on stage.
-    const layoutNow = (mpState.active && sdIsDesktop()) ? "rail" : "single";
-    const applied = $("stageRoot").getAttribute("data-layout");
-    if (layoutNow !== applied){ sdStage.key = ""; sdApplyStage(); }
+    // v2.64.3: re-place only when the width crossed the desktop
+    // line the stage was placed for (the old layout test never fired
+    // for the lobby, and fired on every resize of a desktop lobby).
+    if (sdStage.key && sdStage.key.slice(-1) !== (sdIsDesktop() ? "d" : "m")){ sdStage.key = ""; sdApplyStage(); }
   }, 180);
 });
 
