@@ -3577,6 +3577,14 @@ const RRG_STRINGS = {
   "msg.emptyList":     { en: "No conversations yet — pick a friend under “New message” to say hello.", ko: "아직 대화가 없어요 — “새 메시지”에서 친구를 골라 인사해 보세요." },
   "msg.threadSub":     { en: "A friend on the 13 Pages Project", ko: "13페이지 프로젝트의 친구" },
   "status.section":    { en: "Status", ko: "상태" },
+  /* v2.79.0: friends online (Home row + top-bar count) */
+  "fo.title":          { en: "Friends online", ko: "온라인 친구" },
+  "fo.none":           { en: "None of your friends are online right now. Invite one to study or play together.", ko: "지금 온라인인 친구가 없어요. 친구를 초대해 함께 공부하거나 게임해 보세요." },
+  "fo.noFriends":      { en: "Add a friend to see when they're online and study together.", ko: "친구를 추가하면 언제 온라인인지 보이고 함께 공부할 수 있어요." },
+  "fo.invite":         { en: "Invite a friend", ko: "친구 초대하기" },
+  "fo.addFriend":      { en: "Add a friend", ko: "친구 추가하기" },
+  "fo.all":            { en: "All friends", ko: "모든 친구" },
+  "fo.btnLabel":       { en: "Friends online: {n}", ko: "온라인 친구: {n}명" },
   "msg.readonly":      { en: "You and {name} aren't friends anymore, so this conversation is read-only — your history stays here. Re-add them from the Friends list on the Home page to keep chatting.", ko: "{name}님과 더 이상 친구가 아니라 이 대화는 읽기 전용이에요 — 기록은 그대로 남아요. 계속 대화하려면 홈의 친구 목록에서 다시 추가하세요." },
   "msg.emptyThread":   { en: "No messages yet — say hello!", ko: "아직 메시지가 없어요 — 인사해 보세요!" },
   /* ── settings page (settings.html) ── */
@@ -6207,6 +6215,8 @@ function renderShell(){
       '<span class="tb-word">13 Pages <b>Project</b></span></a>' +
       '</span>' +
       '<span class="tb-session-slot" id="tbSessionSlot"></span>' +
+      // v2.79.0: friends online, beside the player's picture.
+      rrgFriendsOnlineBtnHTML() +
       (hasId
         ? '<button type="button" class="tb-chip" id="profileChipBtn" aria-haspopup="dialog" aria-expanded="false">' + rrgChipAvatarHTML(chipAv) + "<span>" + escapeHTML(chipName) + "</span></button>"
         : (page === "signin" ? "" : '<a class="tb-signin" href="index.html">' + rrgT("shell.signin") + '</a>'));
@@ -6215,8 +6225,14 @@ function renderShell(){
     rrgSyncMenuAria();
     const chipBtn = $("profileChipBtn");
     if (chipBtn) chipBtn.addEventListener("click", rrgToggleProfilePanel);
+    const foBtn = $("tbFriendsBtn");
+    if (foBtn){
+      foBtn.addEventListener("click", rrgToggleFriendsOnline);
+      foBtn.setAttribute("aria-expanded", rrgFoOpen ? "true" : "false");
+    }
     rrgRenderSessionPill();
     if (profilePanelOpen) renderProfilePanel();
+    if (rrgFoOpen) rrgRenderFriendsOnline();
   }
   const sb = $("sidebar");
   if (sb){
@@ -6767,7 +6783,111 @@ window.TPStatusPicker = {
     TPStatus.onChange(draw);
   }
 };
+// ── Friends online (v2.79.0 — the owner, 23 Dec 2026: a "Friends
+// Online" section "to encourage users to get started on studying
+// together with mates through ease of visibility") ──
+// Two places, one list: a row on Home under the Today card, and a
+// small count beside the player's picture in the top bar that opens
+// the same list from any hub page. Only friends whose status reads
+// as not offline (RRG.statusOf, status.js) are listed, so a friend on
+// Appear offline never shows; Away and Busy show in their colours.
+// Tapping a friend opens their profile card, which carries Invite
+// to a game. Reads only what the friend listeners already hold, so
+// no database rule changes.
+const FO_ORDER = { available: 0, busy: 1, away: 2 };
+RRG.onlineFriends = function(){
+  if (!RRG.user) return [];
+  return Object.keys(RRG.friends || {}).map(function(fuid){
+    const info = RRG.friendInfo[fuid] || {};
+    const entry = RRG.friends[fuid] || {};
+    return { fuid: fuid, info: info, name: info.name || entry.name || rrgT("shell.player"), st: RRG.statusOf(info) };
+  }).filter(function(f){ return f.st !== "offline"; }).sort(function(a, b){
+    if (FO_ORDER[a.st] !== FO_ORDER[b.st]) return FO_ORDER[a.st] - FO_ORDER[b.st];
+    return a.name.localeCompare(b.name);
+  });
+};
+// One friend, as a button: picture with its dot, name, status.
+function rrgFoItemHTML(f){
+  return '<button type="button" class="fo-item" data-fo-uid="' + escapeHTML(f.fuid) + '">' +
+    avatarPresenceHTML(f.info, f.st) +
+    '<span class="fo-text"><b class="fo-name">' + escapeHTML(f.name) + '</b>' +
+    '<span class="fo-st fo-st-' + f.st + '">' + escapeHTML(TPStatus.seenLabel(f.st, langPref())) + "</span></span></button>";
+}
+// The list's body for both places. layout "row" (Home) or "list"
+// (the top-bar pop-over). Empty states point to the Friends page.
+RRG.friendsOnlineHTML = function(layout){
+  if (!RRG.user || !window.TPStatus) return "";
+  const list = RRG.onlineFriends();
+  if (list.length) return '<div class="fo-' + (layout === "list" ? "list" : "row") + '">' + list.map(rrgFoItemHTML).join("") + "</div>";
+  const hasFriends = Object.keys(RRG.friends || {}).length > 0;
+  return '<p class="note fo-empty">' + rrgT(hasFriends ? "fo.none" : "fo.noFriends") + "</p>" +
+    '<a class="fo-cta" href="friends.html">' + rrgLabel(hasFriends ? "fo.invite" : "fo.addFriend") + "</a>";
+};
+// The top-bar count: hidden when nobody is online (a control that
+// doesn't apply is hidden), up to three small pictures and the count.
+function rrgFriendsOnlineBtnHTML(){
+  if (!RRG.user || !window.TPStatus) return "";
+  const list = RRG.onlineFriends();
+  if (!list.length) return "";
+  const faces = list.slice(0, 3).map(function(f){ return '<span class="tbf-face">' + avatarHTML(f.info) + "</span>"; }).join("");
+  return '<button type="button" class="tb-friends" id="tbFriendsBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="' +
+    escapeHTML(rrgT("fo.btnLabel", { n: list.length })) + '" title="' + escapeHTML(rrgT("fo.btnLabel", { n: list.length })) + '">' +
+    '<span class="tbf-faces" aria-hidden="true">' + faces + '</span><span class="tbf-dot" aria-hidden="true"></span>' +
+    '<span class="tbf-count" aria-hidden="true">' + list.length + "</span></button>";
+}
+let rrgFoOpen = false;
+function rrgFriendsOnlinePop(){
+  let pop = $("friendsOnlinePop");
+  if (pop) return pop;
+  pop = document.createElement("div");
+  pop.id = "friendsOnlinePop";
+  pop.className = "pp-panel fo-pop";
+  pop.setAttribute("role", "dialog");
+  pop.setAttribute("aria-label", rrgT("fo.title"));
+  document.body.appendChild(pop);
+  return pop;
+}
+function rrgRenderFriendsOnline(){
+  const pop = rrgFriendsOnlinePop();
+  const n = RRG.onlineFriends().length;
+  pop.setAttribute("aria-label", rrgT("fo.title"));
+  pop.innerHTML = '<div class="pp-section-title fo-pop-title">' + rrgLabel("fo.title") + (n ? " · " + n : "") + "</div>" +
+    RRG.friendsOnlineHTML("list") +
+    (n ? '<a class="pp-action fo-all" href="friends.html">' + rrgLabel("fo.all") + "</a>" : "");
+}
+function rrgOpenFriendsOnline(){
+  if (profilePanelOpen) rrgCloseProfilePanel();
+  const pop = rrgFriendsOnlinePop();
+  rrgRenderFriendsOnline();
+  rrgFoOpen = true;
+  pop.classList.remove("pp-open"); void pop.offsetWidth; pop.classList.add("pp-open");
+  const b = $("tbFriendsBtn"); if (b) b.setAttribute("aria-expanded", "true");
+}
+function rrgCloseFriendsOnline(){
+  rrgFoOpen = false;
+  const pop = $("friendsOnlinePop"); if (pop) pop.classList.remove("pp-open");
+  const b = $("tbFriendsBtn"); if (b) b.setAttribute("aria-expanded", "false");
+}
+function rrgToggleFriendsOnline(){ if (rrgFoOpen) rrgCloseFriendsOnline(); else rrgOpenFriendsOnline(); }
+RRG.closeFriendsOnline = rrgCloseFriendsOnline;
+document.addEventListener("click", function(ev){
+  const t = ev.target;
+  if (!t || !t.closest) return;
+  const item = t.closest("[data-fo-uid]");
+  if (item){
+    rrgCloseFriendsOnline();
+    RRG.openFriendProfile(item.getAttribute("data-fo-uid"));
+  }
+});
+document.addEventListener("pointerdown", function(ev){
+  if (!rrgFoOpen) return;
+  const pop = $("friendsOnlinePop"), b = $("tbFriendsBtn");
+  if ((pop && pop.contains(ev.target)) || (b && b.contains(ev.target))) return;
+  rrgCloseFriendsOnline();
+});
+document.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && rrgFoOpen) rrgCloseFriendsOnline(); });
 function rrgOpenProfilePanel(){
+  if (rrgFoOpen) rrgCloseFriendsOnline();
   const panel = rrgEnsureProfilePanel();
   renderProfilePanel();
   profilePanelOpen = true;

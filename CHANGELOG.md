@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.79.0] — 2026-12-24 AEDT — 👥 Friends online
+
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 23 Dec 2026 ("where can we add a 'Friends Online' section? To encourage users to get started on studying together with mates through ease of visibility in seeing their mates online"; thumbs-up to both placements). **Files:** app-common.js (RRG.onlineFriends, RRG.friendsOnlineHTML, the top-bar count and its pop-over), home.html, status.css, icons.js, the live pages (`?v=2.79.0`), tests/check-v2790.js (NEW).
+
+- **Home, under the Today card:** a row of online friends — picture with its status dot, name and status. A tap opens the friend's profile card, which has Invite to a game. Nobody online: a short note and Invite a friend; no friends yet: Add a friend (both go to the Friends page). Signed-in players only.
+- **Top bar, beside your picture:** a small pill with up to three faces, a green dot and the count; it opens the same list from any hub page. Hidden while nobody is online.
+- **Who shows:** anyone whose status reads as not offline (RRG.statusOf). Appear offline never shows; Away and Busy show in orange and red. Order: Available, Busy, Away, then by name.
+- **No database rule change:** it reads only what the friend listeners already hold. Origin's own top bar has no count yet (Origin does not load the friends list).
+- **Check:** tests/check-v2790.js.
+
+---
+
 ## 🚀 [2.78.0] — 2026-12-24 AEDT — 🧭 Study plan opens the setup, Origin explains its levels, Stamp names the translation, Try again is single player only
 
 **Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 24 Dec 2026 (agreed the three journey fixes from the v2.76.0 walk; "'Try Again' shouldn't appear anywhere but Single Player"). **Files:** fast-victorious.html, stamp.html, origin.html, app-common.js, app.css, review.js, review-page.js, the live pages (`?v=2.78.0`), tests/check-v2780.js (NEW).

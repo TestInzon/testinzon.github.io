@@ -15,7 +15,7 @@
     "ach.title": "medal", "set.appearanceH": "contrast", "set.musicH": "music", "set.sfxH": "sound", "set.stop": "stop",
     "set.privacyH": "chart", "set.versesT": "book", "set.wordsT": "search", "set.achT": "medal",
     "set.statusT": "online", "set.messagesH": "chat", "set.msgBadgeT": "chat", "set.notifyH": "bell", "set.notifyT": "bell",
-    "set.accountH": "user", "acct.youH": "key", "acct.statusH": "online", "status.section": "online", "acct.signOutH": "signout", "set.openAccount": "user", "set.devicesH": "users", "set.addAccount": "plus", "set.switchH": "mail", "set.emailLinkBtn": "mail",
+    "set.accountH": "user", "acct.youH": "key", "acct.statusH": "online", "status.section": "online", "fo.title": "users", "fo.all": "users", "fo.invite": "plus", "fo.addFriend": "plus", "acct.signOutH": "signout", "set.openAccount": "user", "set.devicesH": "users", "set.addAccount": "plus", "set.switchH": "mail", "set.emailLinkBtn": "mail",
     "set.dangerH": "warn", "set.deleteBtn": "trash",
     // sign-in
     "signin.benefit1": "chart", "signin.benefit2": "book", "signin.benefit3": "users", "signin.benefit4": "star",

@@ -11,10 +11,10 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.78.0">
-<link rel="stylesheet" href="status.css?v=2.78.0">
-<link rel="stylesheet" href="icons.css?v=2.78.0">
-<script src="icons.js?v=2.78.0"></script>
+<link rel="stylesheet" href="app.css?v=2.79.0">
+<link rel="stylesheet" href="status.css?v=2.79.0">
+<link rel="stylesheet" href="icons.css?v=2.79.0">
+<script src="icons.js?v=2.79.0"></script>
 <!-- v2.10.0: the game covers are preloaded so a title card
      opens with its art already in hand — instant, no pop-in.
      v2.27.0: the Impostor cover's preload leaves with the game
@@ -137,18 +137,18 @@
 })();
 </script>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.78.0">
-<script src="grand.js?v=2.78.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.78.0">
+<link rel="stylesheet" href="grand.css?v=2.79.0">
+<script src="grand.js?v=2.79.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.79.0">
 <!-- v2.52.0: spaced review — the Today card and the review sheet (review.js). -->
-<link rel="stylesheet" href="review.css?v=2.78.0">
-<script src="nav-groups.js?v=2.78.0" defer></script>
+<link rel="stylesheet" href="review.css?v=2.79.0">
+<script src="nav-groups.js?v=2.79.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.78.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.78.0">
-<script src="sfx.js?v=2.78.0"></script>
-<script src="conn.js?v=2.78.0"></script>
-<script src="liquid-glass.js?v=2.78.0" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.79.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.79.0">
+<script src="sfx.js?v=2.79.0"></script>
+<script src="conn.js?v=2.79.0"></script>
+<script src="liquid-glass.js?v=2.79.0" defer></script>
 </head>
 <body class="grand">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -215,6 +215,14 @@
        once their reviews save to Firebase). -->
   <div class="panel today-panel hidden" id="todayPanel" aria-live="polite"></div>
 
+  <!-- v2.79.0 (the owner, 23 Dec 2026): Friends online, under the Today
+       card, so studying or playing with friends starts from Home.
+       Signed-in players only; filled by RRG.friendsOnlineHTML. -->
+  <div class="panel friends-online-panel hidden" id="friendsOnlinePanel">
+    <h2 id="foHeading"></h2>
+    <div id="foBody"></div>
+  </div>
+
   <div class="panel" id="studyPanel">
     <h2 data-i18n="home.studyH">Study</h2>
     <div class="game-tiles">
@@ -259,14 +267,14 @@
 
 </div>
 
-<script src="firebase-config.js?v=2.78.0"></script>
+<script src="firebase-config.js?v=2.79.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.78.0"></script>
-<script src="app-common.js?v=2.78.0"></script>
-<script src="review.js?v=2.78.0"></script>
-<script src="goals.js?v=2.78.0"></script>
+<script src="status.js?v=2.79.0"></script>
+<script src="app-common.js?v=2.79.0"></script>
+<script src="review.js?v=2.79.0"></script>
+<script src="goals.js?v=2.79.0"></script>
 <script>
 "use strict";
 // ── Homepage hub ──
@@ -513,7 +521,24 @@ function renderAll(){
   if (!guardRoute()) return;
   revealHome();
   renderInvites();
+  renderFriendsOnline();
   handleHomeHash();
+}
+// v2.79.0: the Friends online panel redraws only when what it shows
+// changed (who, their status, their picture, the language).
+let foSig = null;
+function renderFriendsOnline(){
+  const panel = $("friendsOnlinePanel");
+  if (!panel) return;
+  const show = !!(RRG.user && RRG.ready !== false && window.TPStatus);
+  panel.classList.toggle("hidden", !show);
+  if (!show){ foSig = null; return; }
+  const list = RRG.onlineFriends();
+  const sig = RRG.langPref() + "#" + Object.keys(RRG.friends || {}).length + "#" + list.map(function(f){ return f.fuid + ":" + f.st + ":" + f.name + ":" + (f.info.avatarId || ""); }).join(",");
+  if (sig === foSig) return;
+  foSig = sig;
+  $("foHeading").innerHTML = RRG.label("fo.title") + (list.length ? ' <span class="fo-count">' + list.length + "</span>" : "");
+  $("foBody").innerHTML = RRG.friendsOnlineHTML("row");
 }
 renderShell();
 RRG.applyI18n(document);
