@@ -14,6 +14,31 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.53.1] — 2026-12-23 AEDT — 🔍 Every hover keeps its text readable; a faint round well in the corner pills
+
+**Status: 🚀 DEPLOYED to Test** (the owner: in dark mode the hovered Multiplayer card hid its own word; "let's try the faint round well first"; and his standing rule to understand each mistake and prevent it everywhere; revert point 4dd7c8a). **Files:** comic.css, app.css, nav-groups.css, shell-pills.css, origin.html, fast-victorious.html, stamp.html, app-common.js, the 8 live pages (`?v=2.53.1`), tests/check-v2531.js (NEW), tests/check-v2482.js.
+
+### 🔍 Root cause
+- comic.css set the mode cards' hover background to a fixed pale cream (#FFF4CC) but left the text colour to the theme, which is near-white in dark mode: 1.03:1. The rule had no colour of its own and no dark-mode version.
+- The same pattern (a state's background set without checking the text that sits on it, in the other mode) was found in 7 more places with a new site-wide check.
+
+### 🔧 Fixed everywhere it occurred
+- **Mode cards (F&V and Stamp):** light hover is cream with ink text; dark hover keeps the dark card with a warm tint, a gold edge and a gold glow, white text (13.4:1).
+- **Verse picker, first and last verse (dark):** white on light blue was 2.85:1; now dark ink (6.5:1). This one was mine, from v2.46.3.
+- **Origin buttons in dark mode** (Randomise hover, floating Randomise hover and press, the floating zoom button press, the Reveal button press): white on light blue, 2.85:1; now dark ink.
+- **Menu group headings on Origin (dark):** hover fell back to a pale colour under light text (1.04:1); now a dark fallback.
+- **Pressed Ready button (dark):** 3.7:1; now white, 5.0:1.
+- **Return to Session pill (light):** orange text was 3.1 to 3.5:1; now a deeper orange, 6.2:1.
+
+### 🛡️ The check that stops it coming back
+- tests/check-v2531.js reads each page's own stylesheets in order, finds every hover, press, focus and selected rule that sets a background, works out the text that would sit on it in light and in dark mode (variables resolved per mode, dark-only rules taking precedence as the browser would), and fails below 4.5:1. Tried against the old mode-card rule and a removed Origin fix: it catches both.
+
+### 🎨 Also
+- **Mode cards:** the 🧍 and 👥 emoji are replaced by drawn icons (one person, two people) that follow the text colour.
+- **Corner pills:** the divider lines are gone; the menu icon and the avatar each sit in a faint round well a shade deeper than the glass, concentric with the pill, brighter on hover. (Fallback if preferred: plain space, by dropping the two well backgrounds.)
+
+---
+
 ## 🚀 [2.53.0] — 2026-12-23 AEDT — 🔌 Connect only when needed, and a kind "busy" note
 
 **Status: 🚀 DEPLOYED to Test** (the owner's thumbs-up to "connect only when needed" plus a "13 Pages is full right now, trying again" screen; revert point 3acb7d2). **Files:** conn.js (NEW), app-common.js, origin.html, fast-victorious.html, stamp.html, shell-pills.css (the note's look), the 8 live pages (`?v=2.53.0`, new script tag), tests/check-v2530.js (NEW). **No Firebase settings or rules changed.**

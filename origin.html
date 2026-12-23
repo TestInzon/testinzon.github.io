@@ -1121,6 +1121,11 @@ html[data-theme="dark"] .kb-toast-dismiss { color: #4C9AFF; background: #1B2A3A;
 .reveal-btn:last-child::after  { right: -14px; }
 .reveal-btn { position: relative; }
 .reveal-btn:active { background: var(--gold); color: #fff; }
+/* v2.53.1: in dark mode --gold is a light blue, so white text on it was
+   2.85:1 — these filled states take the dark ink there (6.5:1). */
+[data-theme="dark"] .reveal-btn:active, [data-theme="dark"] .float-zbtn:active,
+[data-theme="dark"] .randomise-btn:hover, [data-theme="dark"] .float-randomise:hover,
+[data-theme="dark"] .float-randomise:active { color: #0D141B; }
 .reveal-btn:disabled { opacity: 0.35; cursor: default; }
 .reveal-btn svg { width: 19px; height: 19px; display: block; fill: currentColor; }
 
@@ -1387,7 +1392,7 @@ sup.vnum:empty { display: none; }
 .tb-logo { height: 36px; width: auto; display: block; }
 .tb-word b { color: var(--gold); }
 .tb-session-slot { display: flex; align-items: center; min-height: 34px; }
-.tb-session { border: 1.5px solid #E8590C; color: #E8590C; background: var(--pill-bg);
+.tb-session { border: 1.5px solid #A8380A; color: #A8380A; /* v2.53.1: deeper orange, 6.2:1 */ background: var(--pill-bg);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: var(--pill-shadow); pointer-events: auto;
   text-decoration: none; font-weight: 700; font-size: .88rem; white-space: nowrap;
   /* v2.8.17 (even spacing): padding 6px 14px → 8px 16px — hub
@@ -1870,15 +1875,15 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.53.0">
-<script src="grand.js?v=2.53.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.53.0">
-<script src="nav-groups.js?v=2.53.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.53.1">
+<script src="grand.js?v=2.53.1" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.53.1">
+<script src="nav-groups.js?v=2.53.1" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.53.0">
-<script src="sfx.js?v=2.53.0"></script>
-<script src="conn.js?v=2.53.0"></script>
-<script src="liquid-glass.js?v=2.53.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.53.1">
+<script src="sfx.js?v=2.53.1"></script>
+<script src="conn.js?v=2.53.1"></script>
+<script src="liquid-glass.js?v=2.53.1" defer></script>
 </head>
 <body class="grand">
 

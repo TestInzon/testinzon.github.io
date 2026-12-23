@@ -144,7 +144,18 @@ body.game-page #modePanel .mode-choice{
   font-size:clamp(1.8rem, 1.2rem + 2vw, 2.8rem);
   box-shadow:6px 6px 0 var(--ink-line);
 }
-body.game-page #modePanel .mode-choice:hover{ background-color:#FFF4CC; }
+/* v2.53.1 (the owner: in dark mode the hovered Multiplayer card hid its own
+   word): a hover background is never set without its text colour, and
+   dark mode gets its own. Light: pale cream, ink text. Dark: the card
+   stays dark, takes a gold edge, a warm tint and a gold glow. */
+body.game-page #modePanel .mode-choice:hover{ background-color:#FFF4CC; color:var(--ink-line); }
+html[data-theme="dark"] body.game-page #modePanel .mode-choice:hover{
+  background-color:#2A2516; color:#FFFFFF; border-color:var(--comic-gold);
+  box-shadow:6px 6px 0 var(--ink-line), 0 0 0 3px rgba(255,194,26,.35);
+}
+body.game-page #modePanel .mode-choice{ display:flex; align-items:center; justify-content:center; gap:.45em; }
+body.game-page #modePanel .mode-choice .mc-ico{ width:1.15em; height:1.15em; flex:none; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+body.game-page #modePanel .mode-choice .mc-ico circle{ fill:currentColor; stroke:none; }
 /* Game pages: the backdrop's vignette stays (game-frame.css),
    the panels are now solid comic frames over it. */
 
@@ -209,3 +220,6 @@ html[data-theme="dark"] body.game-page .vp-v.in-sel{ background:color-mix(in srg
 body.game-page .vp-v.is-start, body.game-page .vp-v.is-end,
 html[data-theme="dark"] body.game-page .vp-v.is-start,
 html[data-theme="dark"] body.game-page .vp-v.is-end{ background:var(--accent); color:#FFF; border-color:var(--ink-line); }
+/* v2.53.1: dark mode's accent is a light blue, so white on it was 2.85:1. */
+html[data-theme="dark"] body.game-page .vp-v.is-start,
+html[data-theme="dark"] body.game-page .vp-v.is-end{ color:#0D141B; }

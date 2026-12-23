@@ -246,3 +246,24 @@ html .tpc-dot{ flex:none; width:10px; height:10px; border-radius:50%; background
 @keyframes tpc-pulse{ 50%{ box-shadow:0 0 0 7px rgba(247,144,9,.06); } }
 html .tpc-b{ flex:none; min-height:36px; padding:6px 14px; border-radius:14px; font-weight:700; }
 @media (prefers-reduced-motion: reduce){ html .tpc-note{ transition:opacity .2s ease; } html .tpc-dot{ animation:none; } }
+
+/* v2.53.1 · a faint round well instead of the divider line
+   The owner, 23 Dec 2026: "let's try the faint round well first". The
+   hairlines beside the menu icon and the avatar (v2.51.0) are gone;
+   each now sits in a circle a shade deeper than the glass, concentric
+   with the pill's end, that brightens on hover. (Fallback, if the owner
+   prefers plain space: drop the two "well" backgrounds below.) */
+html:not([data-theme="dark"]){ --tp-well:rgba(8,28,70,.07); --tp-well-hi:rgba(255,255,255,.75); }
+html[data-theme="dark"]{ --tp-well:rgba(255,255,255,.07); --tp-well-hi:rgba(255,255,255,.16); }
+html .tb-pill-left .tb-mark{ background-image:none; }
+html .tb-chip > span:last-child, html .tb-chip .tb-chip-name{ background-image:none; padding-left:2px; }
+html:not([data-theme="dark"]) .tb-pill-left .tb-menu, html:not([data-theme="dark"]) .tb-pill-left button.tb-menu,
+html[data-theme="dark"] .tb-pill-left .tb-menu, html[data-theme="dark"] .tb-pill-left button.tb-menu{ background:var(--tp-well); }
+html:not([data-theme="dark"]) .tb-pill-left .tb-menu:hover, html:not([data-theme="dark"]) .tb-pill-left .tb-menu:focus-visible,
+html[data-theme="dark"] .tb-pill-left .tb-menu:hover, html[data-theme="dark"] .tb-pill-left .tb-menu:focus-visible{ background:var(--tp-well-hi); }
+html .tb-chip .avatar-img{ padding:2px; background:var(--tp-well); border-radius:50%; box-sizing:border-box; transition:background-color .18s ease; }
+html .tb-chip:hover .avatar-img, html .tb-chip:focus-visible .avatar-img{ background:var(--tp-well-hi); }
+
+/* v2.53.1: the session pill's light-mode orange deepens to #A8380A
+   (6.2:1 on the page, 5.6:1 on its hover tint; was 3.5:1). */
+html:not([data-theme="dark"]) .tb-session{ color:#A8380A; border-color:rgba(168,56,10,.45); }

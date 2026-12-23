@@ -10,6 +10,9 @@
   font-weight:600; font-size:.96rem; color:var(--ink-mid); white-space:nowrap;
 }
 .sb-group-head:hover{ background:var(--inset-2, #EFF5FB); color:var(--ink); }
+/* v2.53.1: Origin defines no --inset-2, so in dark mode the fallback was a
+   pale #EFF5FB under light text (1.04:1). Dark mode gets a dark fallback. */
+[data-theme="dark"] .sb-group-head:hover{ background:var(--inset-2, #1B2A3A); }
 .sb-group-head:focus-visible{ outline:2px solid var(--accent, #0064D1); outline-offset:2px; }
 .sb-group-title{ flex:1; }
 .sb-chev{ flex:none; width:10px; height:10px; border-right:2px solid currentColor; border-bottom:2px solid currentColor;

@@ -64,6 +64,6 @@ check("walk: Korean covers", ko.map(x => x.img.src).join() === "o-ko,s-ko,t-ko")
 check("walk: a loaded cover marks its tile", en.every(x => x.t.cls.has("has-cover")));
 check("v2.46.1: game panel headings white in dark theme", /html\[data-theme="dark"\] body\.game-page #stageMain > \.panel h2/.test(c));
 check("v2.46.1: in-range verses clearer, dark theme too", /html\[data-theme="dark"\] body\.game-page \.vp-v\.in-sel\{ background:color-mix\(in srgb, var\(--accent\) 42%/.test(c));
-check("v2.46.3: first and last picks solid over the range tint", (function(){ const a = c.lastIndexOf(".vp-v.in-sel"), b = c.lastIndexOf(".vp-v.is-start"); return b > a && /is-end\{ background:var\(--accent\)/.test(c.slice(b)); })());
+check("v2.46.3: first and last picks solid over the range tint", (function(){ const a = c.lastIndexOf(".vp-v.in-sel"), b = c.lastIndexOf("body.game-page .vp-v.is-start, body.game-page .vp-v.is-end,"); return b > a && /is-end\{ background:var\(--accent\)/.test(c.slice(b)); })());
 console.log("check-v2460: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

@@ -995,7 +995,7 @@ body.in-round .roundbar{ display:flex; }
    the bar's flex row (fixed height, right-anchored chip), so the pill
    fading in never moves anything. */
 .tb-session-slot{ display:flex; align-items:center; min-height:34px; }
-.tb-session{ border:1.5px solid #E8590C; color:#E8590C; background:var(--pill-bg);
+.tb-session{ border:1.5px solid #A8380A; color:#A8380A; /* v2.53.1: deeper orange, 6.2:1 (was 3.1:1) */ background:var(--pill-bg);
   backdrop-filter:blur(6px); box-shadow:var(--pill-shadow); pointer-events:auto;
   text-decoration:none; font-weight:700; font-size:.88rem; white-space:nowrap;
   padding:8px 16px; border-radius:999px; animation:sessionIn .3s ease both; }
@@ -2104,6 +2104,8 @@ body.game-page .arc-ready{ background:var(--arcade-green); border-color:var(--ar
   color:var(--on-arcade-green); box-shadow:0 5px 0 var(--arcade-green-edge); }
 body.game-page .arc-ready:hover{ background:var(--arcade-green); border-color:var(--arcade-green-edge); color:var(--on-arcade-green); }
 body.game-page .arc-ready:active{ box-shadow:0 1px 0 var(--arcade-green-edge); }
+/* v2.53.1: dark mode's pressed Ready was 3.7:1 (dark ink on the deep green); white reads 5.0:1. */
+[data-theme="dark"] body.game-page .arc-ready.is-ready{ color:#FFFFFF; }
 body.game-page .arc-ready.is-ready{ transform:translateY(4px); background:var(--arcade-green-edge);
   box-shadow:0 1px 0 var(--arcade-green-edge), inset 0 2px 6px rgba(0,0,0,.28); }
 body.game-page .arc-leave{ background:var(--arcade-red); border-color:var(--arcade-red-edge);

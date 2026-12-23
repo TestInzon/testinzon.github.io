@@ -3320,8 +3320,8 @@ const RRG_STRINGS = {
   "sd.backHome":       { en: "← Home", ko: "← 홈" },
   "sd.setupH":         { en: "2 · Choose your verses", ko: "2 · 구절 고르기" },
   "sd.modeH":          { en: "1 · How do you want to play?", ko: "1 · 어떻게 플레이할까요?" },
-  "sd.modeSolo":       { en: "🧍 Single player", ko: "🧍 혼자 플레이" },
-  "sd.modeMulti":      { en: "👥 Multiplayer", ko: "👥 멀티플레이어" },
+  "sd.modeSolo":       { en: "Single player", ko: "혼자 플레이" },   // v2.53.1: no emoji (the card draws an icon)
+  "sd.modeMulti":      { en: "Multiplayer", ko: "멀티플레이어" },
   "sd.changeStep":     { en: "← Change", ko: "← 변경" },
   "sd.version":        { en: "Version", ko: "역본" },
   "sd.fromTitle":      { en: "📖 From — start of passage", ko: "📖 시작 — 본문의 처음" },
