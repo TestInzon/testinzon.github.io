@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.65.3] — 2026-12-23 AEDT — 🏟️ Phone seats: long names end with …
+
+**Status: 🚀 DEPLOYED to Test** (seen checking v2.65.2; revert point 3809d3f). **Files:** lobby.css, the live pages (`?v=2.65.3`), tests/check-v2653.js (NEW).
+
+### 🔍 Root cause
+- The seat name may wrap anywhere (kept from the desktop card, where two lines fit). With room now kept for the corner buttons, a phone row broke "Bartholomew" as "Bartholome / w".
+
+### 🔧 Changes
+- On phones the seat name is one line and ends with … when it doesn't fit; the full name stays in the player menu and on desktop.
+
+### ✅ Checks
+- tests/check-v2653.js — 2 checks; fails on v2.65.2.
+
+---
+
 ## 🚀 [2.65.2] — 2026-12-23 AEDT — 🏟️ Phone seats: long names clear the corner buttons
 
 **Status: 🚀 DEPLOYED to Test** (found in the same phone check; revert point b4e319b). **Files:** lobby.css, the live pages (`?v=2.65.2`), tests/check-v2652.js (NEW).
