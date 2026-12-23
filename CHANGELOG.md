@@ -14,6 +14,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.71.2] — 2026-12-23 AEDT — Gaps the icon sweep closed up
+
+**Status: 🚀 DEPLOYED to Test** (walk of game rounds, Impostor, Friends, dark mode and Korean after v2.68.1; revert point 036a943). **Files:** app-common.js, fast-victorious.html, impostor.html, icons.js, the live pages (`?v=2.71.2`), tests/check-v2712.js.
+
+### Fixed
+- Impostor seats read "TesterBHost · You": the emoji sweep took the space with the crown in " 👑 Host". Host and co-host tags are now " · Host" / " · 호스트" and " · Co-host" / " · 공동 호스트", so the line reads "TesterB · Host · You" (F&V and Stamp fallbacks too).
+- F&V session board: a player's wins showed as "·2" before the count-up redrew them. The first draw now matches the count-up: " · " + trophy icon + wins.
+- Impostor's empty session tally now reads as a small note, the same as F&V and Stamp.
+- Settings: the Auto theme button gets an icon to match Light and Dark (EN/KO).
+
+### Root cause and sweep
+- An emoji that also served as the gap between two joined pieces was removed together with the gap. Every string the v2.67.0 sweep changed was compared with its old value; only these three places lost a gap.
+
+### Check
+- tests/check-v2712.js: tag/suffix strings glued onto names start with a space (EN and KO); no page or script joins a bare "·" without a space on both sides; the specific fixes stay.
+
+---
+
 ## 🚀 [2.71.1] — 2026-12-23 AEDT — 👥 Add account no longer lands on Home
 
 **Status: 🚀 DEPLOYED to Test** (revert point cdd99c4). **Files:** app-common.js, settings.html, the live pages (`?v=2.71.1`), tests/check-v2711.js.

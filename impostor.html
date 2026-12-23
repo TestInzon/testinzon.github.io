@@ -1781,7 +1781,7 @@ function impRenderSession(room){
   const ids = Object.keys(scores);
   const board = $("impSessionBoard");
   if (!ids.length){
-    board.innerHTML = "<li>" + escapeHTML(RRG.t("imp.tallyEmpty")) + "</li>";
+    board.innerHTML = '<li><span class="note">' + escapeHTML(RRG.t("imp.tallyEmpty")) + "</span></li>";
     return;
   }
   ids.sort(function(a, b){

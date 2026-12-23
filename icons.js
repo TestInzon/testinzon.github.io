@@ -11,7 +11,7 @@
     // shell, profile panel, settings
     "panel.settings": "gear", "panel.gameMusic": "music", "panel.account": "user", "panel.signin": "key",
     "panel.signout": "signout", "panel.addSwitch": "plus", "panel.delete": "trash",
-    "theme.section": "contrast", "theme.light": "sun", "theme.dark": "moon", "lang.section": "globe",
+    "theme.section": "contrast", "theme.light": "sun", "theme.dark": "moon", "theme.auto": "contrast", "lang.section": "globe",
     "ach.title": "medal", "set.appearanceH": "contrast", "set.musicH": "music", "set.sfxH": "sound", "set.stop": "stop",
     "set.privacyH": "chart", "set.versesT": "book", "set.wordsT": "search", "set.achT": "medal",
     "set.statusT": "online", "set.messagesH": "chat", "set.msgBadgeT": "chat", "set.notifyH": "bell", "set.notifyT": "bell",
