@@ -1060,6 +1060,10 @@ body.in-round .roundbar{ display:flex; }
 .profile-card .ed-field .avail-note:empty, .profile-card .ed-field .field-error:empty{ min-height:0; margin:0; }
 #edCharWrap{ margin-top:12px; }
 .tracker-link{ margin:6px 0 0; font-size:.86rem; }
+/* v2.56.1: the link takes the theme's accent (the browser's default
+   blue/purple failed contrast on the dark card). */
+.tracker-link a{ color:var(--accent); font-weight:600; text-decoration:none; }
+.tracker-link a:hover, .tracker-link a:focus-visible{ color:var(--accent-hover); text-decoration:underline; }
 .pp-head-main{ flex:1; min-width:0; }
 .pp-head-main b{ font-size:1.05rem; }
 .pp-section{ border-top:1px solid var(--hairline); padding-top:12px; margin-top:12px; }

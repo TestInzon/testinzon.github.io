@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.56.2] — 2026-12-23 AEDT — 🔗 Profile's Settings link in the theme colour
+
+**Status: 🚀 DEPLOYED to Test** (found in the live check of v2.56.0; revert point 9234a9d). **Files:** app.css, the 8 live pages (`?v=2.56.2`), tests/check-v2560.js (60 checks).
+- The new "Choose who can see these in Settings" link showed in the browser's default blue, which is too dark on the dark-mode card. It now uses the site's accent colour in both themes, with an underline on hover and keyboard focus.
+- Swept every page for other bare text links: the only others sit in the music credits, which already use the accent colour.
 ## 🚀 [2.56.1] — 2026-12-23 AEDT — 🐛 The Today card now actually starts (spaced review)
 
 **Status: 🚀 DEPLOYED to Test** (fix to v2.52.0–v2.55.1; revert point 0d608dc). **Files:** review.js, the 8 live pages (`?v=2.56.1`), tests/check-v2520.js.

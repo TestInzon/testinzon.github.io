@@ -35,6 +35,7 @@ check("only Settings saves the tracker prefs (one home per switch)",
   fs.readdirSync(root).filter(f => /\.html$/.test(f) && f !== "settings.html").every(f => !/saveProfile\(\{[^}]*show(Verses|Words)/.test(read(f))));
 check("Profile links to Settings' privacy panel", /href="settings\.html#privacyPanel"/.test(html) && /id="privacyPanel"/.test(set));
 check("the privacy panel clears the floating top bar when linked", /#privacyPanel\{ scroll-margin-top:70px; \}|#privacyPanel\s*\{[^}]*scroll-margin-top|, #privacyPanel\{ scroll-margin-top:70px; \}/.test(css));
+check("the Settings link uses the theme accent, not the browser's default link colours", /\.tracker-link a\{ color:var\(--accent\);/.test(css) && /\.tracker-link a:hover[^{]*\{ color:var\(--accent-hover\)/.test(css));
 // 4. One switchboard decides edit vs view; every id it names exists.
 const m = html.match(/function applyEditMode\(\)\{([\s\S]*?)\n\}/);
 check("applyEditMode exists", !!m);
