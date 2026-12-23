@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.56.3] — 2026-12-23 AEDT — 🖱️ Achievement pop-ups open only on a real hover
+
+**Status: 🚀 DEPLOYED to Test** (found in the live check of v2.56.0 as TesterB; revert point f4cb061). **Files:** app-common.js, the 8 live pages (`?v=2.56.3`), tests/check-v2560.js (62 checks).
+
+### 🔍 Root cause
+- Pressing Cancel in Profile's Edit mode shortens the card, so an achievement tile slid up under the still mouse. Browsers fire a hover event when the page moves under the pointer, and the achievement pop-up opened on any hover event, moved or not.
+
+### 🔧 Fix and prevention
+- The pop-up now opens only when the mouse has actually moved in the last quarter second, so a page that shifts under a still pointer (Save, Cancel, Show more, a late-loading panel) no longer pops anything open. Real hovering works as before; touch press-and-hold is unchanged.
+- Swept for other hover-to-open code: the only other one is the side menu, which is fixed in place and waits before opening, so a page shift can't move a group under the pointer.
+- Checks: the pop-up's hover must carry the movement guard, and app-common.js may hold no second hover-to-open listener without it.
+
+---
+
 ## 🚀 [2.56.2] — 2026-12-23 AEDT — 🔗 Profile's Settings link in the theme colour
 
 **Status: 🚀 DEPLOYED to Test** (found in the live check of v2.56.0; revert point 9234a9d). **Files:** app.css, the 8 live pages (`?v=2.56.2`), tests/check-v2560.js (60 checks).

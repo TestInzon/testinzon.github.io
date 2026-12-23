@@ -1501,8 +1501,17 @@ function rrgWireAchPop(){
   // Desktop: hovering a tile opens its popover; leaving the
   // tile starts the grace timer (entering the popover, or
   // another tile, cancels it — the new open replaces the old).
+  // v2.56.3: open only on a hover the player actually made.
+  // Browsers also fire mouseover when the page moves under a
+  // STILL pointer (Profile's Save/Cancel shortens the card, and
+  // the tile that slid under the cursor popped open). A real
+  // hover always comes with pointer movement, so a mouseover
+  // with no mousemove in the last 250ms is a layout shift.
+  let lastMoveAt = 0;
+  document.addEventListener("mousemove", function(){ lastMoveAt = Date.now(); }, { passive: true });
   document.addEventListener("mouseover", function(ev){
     if (!fineHover()) return;
+    if (Date.now() - lastMoveAt > 250) return;
     const tile = ev.target && ev.target.closest ? ev.target.closest(".ach-tile") : null;
     if (!tile) return;
     if (tile === achPopTile && achPopEl && achPopEl.classList.contains("show")){ achPopCancelClose(); return; }

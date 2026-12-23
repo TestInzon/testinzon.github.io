@@ -36,6 +36,9 @@ check("only Settings saves the tracker prefs (one home per switch)",
 check("Profile links to Settings' privacy panel", /href="settings\.html#privacyPanel"/.test(html) && /id="privacyPanel"/.test(set));
 check("the privacy panel clears the floating top bar when linked", /#privacyPanel\{ scroll-margin-top:70px; \}|#privacyPanel\s*\{[^}]*scroll-margin-top|, #privacyPanel\{ scroll-margin-top:70px; \}/.test(css));
 check("the Settings link uses the theme accent, not the browser's default link colours", /\.tracker-link a\{ color:var\(--accent\);/.test(css) && /\.tracker-link a:hover[^{]*\{ color:var\(--accent-hover\)/.test(css));
+// v2.56.3: a page that moves under a still pointer must not open hover popovers.
+check("achievement hover opens only after real pointer movement", /document\.addEventListener\("mousemove", function\(\)\{ lastMoveAt = Date\.now\(\); \}/.test(app) && /if \(Date\.now\(\) - lastMoveAt > 250\) return;\s*const tile = ev\.target && ev\.target\.closest \? ev\.target\.closest\("\.ach-tile"\)/.test(app));
+check("app-common.js has no second hover-to-open listener without that guard", (app.match(/addEventListener\("mouseover"/g) || []).length === 1);
 // 4. One switchboard decides edit vs view; every id it names exists.
 const m = html.match(/function applyEditMode\(\)\{([\s\S]*?)\n\}/);
 check("applyEditMode exists", !!m);
