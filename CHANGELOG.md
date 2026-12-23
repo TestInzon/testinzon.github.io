@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.69.0] — 2026-12-24 AEDT — ✨ The hero logo shines like the corner pills
+
+**Status: 🚀 DEPLOYED to Test** (revert point a2968f3). **Asked by:** the owner, 23 Dec 2026 ("I see that occasionally the top left and top right pills shine from left to right. can that happen to the hero logo too? (but not on the alpha layer of course)"). **Files:** logo-shine.css (NEW), index.html, home.html, origin.html, impostor.html, the live pages (`?v=2.69.0`), tests/check-v2690.js (NEW).
+
+- **What:** the same band of light as the pills (105°, every 7s, sweeping in the last 38% of each turn) now crosses the hero logo on Sign-in, Home, Origin and Impostor, in English and Korean, light and dark.
+- **Only on the logo:** the band is masked by the logo picture itself (`mask: url(assets/logo-full.png)`), so light falls only on its pixels and fades with its soft edges; the clear parts of the picture stay clear.
+- **Taking turns:** the logo starts 3.5s after the pills, so the two never shine at the same moment. Slightly brighter band than the pills', since it crosses a coloured picture.
+- **Reduced motion:** no sweep. **Game pages:** the hero logo is hidden there, so nothing changes.
+- **Check:** tests/check-v2690.js — every page showing the logo wraps and links it, the mask is the same picture, the picture has alpha, same keyframes and band as the pills, never overlapping them, none with reduced motion.
+
+---
+
 ## 🚀 [2.68.1] — 2026-12-24 AEDT — 🩹 Drawn icons: Play pills, heading gaps
 
 **Status: 🚀 DEPLOYED to Test** (revert point 8ce38ff). **Found by:** Claude walking v2.67.0 on Test. **Files:** tools/build-icons.js → icons.css, icons.js, the live pages (`?v=2.68.1`), tests/check-v2670.js.
