@@ -14,9 +14,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🔨 [2.47.0] — 2026-12-23 AEDT — 🧊 Frosted corner pills in light mode
+## 🚀 [2.48.0] — 2026-12-23 AEDT — 🔐 Words and session titles belong to the account that earned them
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `frosted-pills`; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "Im not sure how I feel about how contrasty the top left and top right pills look on light mode to their backgrounds. the dark mode look fine but light, do they look a bit offensive?", then "let's do that" to frosted glass. **Files:** shell-pills.css (NEW), the 8 live pages (link + `?v=2.47.0`), tests/check-v2470.js (NEW), CHANGELOG.md.
+**Status: 🚀 DEPLOYED to Test** (with v2.47.0, on the owner's "do as you suggest… yes upload to test as we go"; revert point e44844d). **Source:** the owner, 23 Dec 2026: "do as you suggest" — count words separately for each account and for guests, guest words don't carry over, the account's saved count wins at sign-in, and session titles only for games saved to that account. No saved data in Firebase is changed. **Files:** origin.html, fast-victorious.html, the 8 live pages (`?v=2.48.0`), tests/check-v2480.js (NEW), CHANGELOG.md.
+
+### 🔍 Why TesterB's profile disagreed
+- **"100 words revealed" earned while the counter showed 5:** Origin kept its running word total, its unsent words and its starting figure for the whole device. On sign-in the account's saved count could only raise the local figure, never lower it. So words revealed by a guest or another account on the same device counted for whoever signed in next, earned their word milestones, and could even be sent to their account.
+- **Session titles dated 20 and 21 Dec with "No games recorded yet":** a game's stats are saved only if you are signed in when you hand it in, but a session title was banked whenever the results or the session board showed while signed in. Signing in partway through a session, or a seat played as a guest, banked titles for games never saved to that account.
+
+### 🔧 The fix
+- **Origin words:** every figure now belongs to an owner, the guest or the account. Unsent words, the running total and adoption of a closed tab's words only ever touch the current owner's. When a tab changes hands, unsent words stay with the person who revealed them and are sent only from that person's own session later. On sign-in the account's saved count replaces the local figure, and word milestones are checked only after that saved count has been read. Words a guest reveals don't carry over to an account. A send already on its way when the tab changes hands is counted once, never twice.
+- **Fast & Victorious titles:** a session title banks only in a room where this tab saved this same account's game, and only after that save has succeeded.
+- **Existing data is untouched:** TesterB's achievements and counts stay as they are. The fix stops new mismatches.
+
+### ✅ Tests
+- tests/check-v2480.js — 20/20, running Origin's own counter functions: a guest's 120 words don't reach an account that signs in, the account shows its own saved 5, the guest gets their words back, one account's unsent words never move to another, a send in the air is not parked twice, and the old device-wide total never seeds an account. Plus the Fast & Victorious title gate.
+
+---
+
+## 🚀 [2.47.0] — 2026-12-23 AEDT — 🧊 Frosted corner pills in light mode
+
+**Status: 🚀 DEPLOYED to Test** (together with v2.48.0, on the owner's "frosted glass… yes upload to test as we go"). **Source:** the owner, 23 Dec 2026: "Im not sure how I feel about how contrasty the top left and top right pills look on light mode to their backgrounds. the dark mode look fine but light, do they look a bit offensive?", then "let's do that" to frosted glass. **Files:** shell-pills.css (NEW), the 8 live pages (link + `?v=2.47.0`), tests/check-v2470.js (NEW), CHANGELOG.md.
 - In light mode the corner pills (menu pill, profile chip, session pill) are see-through white with a blur, a faint white edge and a soft shadow, so the page shows through. The menu disc matches. On the game pages the comic outline and hard shadow come off the pills.
 - Measured: the pill's edge against the page drops from 14.8:1 (hero blue) and 20.1:1 (dark game art) to about 8.2:1 and 10.4:1. Text stays clear on the darkest backgrounds: the name 9.5:1 or more, and "Project" in a deeper blue 6.2:1 or more.
 - Dark mode is unchanged: every rule is scoped to light mode.

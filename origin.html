@@ -1870,12 +1870,12 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.47.0">
-<script src="grand.js?v=2.47.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.47.0">
-<script src="nav-groups.js?v=2.47.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.48.0">
+<script src="grand.js?v=2.48.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.48.0">
+<script src="nav-groups.js?v=2.48.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.47.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.48.0">
 </head>
 <body class="grand">
 
@@ -4085,7 +4085,44 @@ init();
      v2.30.0: the cast of ten (magpie, kangaroo, wallaby
      joined), still mirroring the hub's AVATARS. */
   var AVATAR_IDS = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "magpie", "kangaroo", "wallaby"];
-  var LS_TOTAL = "tpWordsRevealed";
+  var LS_TOTAL = "tpWordsRevealed";   /* legacy, device-wide: read only to seed a guest once */
+  /* v2.48.0 (the owner, 23 Dec 2026: "do as you suggest" — count words
+     separately for each account and for guests; guest words don't
+     carry over; the account's saved count wins at sign-in).
+     Root cause of TesterB's "100 words revealed" earned while the
+     counter showed 5: until now the running total, the pending
+     outboxes and the boot seed were per DEVICE, and on sign-in the
+     server value only raised the local figure — so words revealed
+     by a guest or another account on the same device counted for
+     whoever signed in, earned their milestones, and could even be
+     flushed into their account. Now every figure belongs to an
+     OWNER ("guest" or the account's uid):
+       · each outbox records its owner; sums, adoption and flushes
+         only ever touch the current owner's outboxes;
+       · the running total is stored per owner;
+       · on sign-in the account's saved count REPLACES the local
+         figure (it is the truth), and word milestones are checked
+         only after that read lands;
+       · when a tab changes owner, its unsent words stay with the
+         owner who revealed them (parked as an orphan outbox that
+         only that owner's tabs ever adopt). */
+  var LS_TOTAL_PREFIX = "tpWordsRevealed:";
+  var WR_OWNER_KEY = "tpWordsOwner";
+  var wrOwner = "guest";
+  try { wrOwner = sessionStorage.getItem(WR_OWNER_KEY) || "guest"; } catch(e){}
+  var wrServerRead = false;
+  /* An owner change mid-send: the words in the air belong to the owner
+     who sent them. wrGen marks the hand-over; inFlight is what is in
+     the air, so it is neither parked twice nor lost. */
+  var wrGen = 0, inFlight = { stats: 0, trackers: 0 };
+  function wrPark(owner, stats, trackers){
+    if (!(stats > 0) && !(trackers > 0)) return;
+    try {
+      localStorage.setItem(LS_PENDING_PREFIX + wrTabId + "~" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        JSON.stringify({ stats: Math.max(0, stats), trackers: Math.max(0, trackers), owner: owner }));
+    } catch(e){}
+  }
+  function wrOutboxOwner(o){ return (o && typeof o.owner === "string" && o.owner) ? o.owner : "guest"; }
   var LS_GUEST = "rrgGuestProfile"; /* written by the game hub on this origin */
 
   /* ── Words-revealed counter ──
@@ -4181,7 +4218,7 @@ init();
   var wrFlushHeld = false;
   try {
     var savedOutbox = JSON.parse(localStorage.getItem(LS_MY_PENDING) || "null");
-    if (savedOutbox) {
+    if (savedOutbox && wrOutboxOwner(savedOutbox) === wrOwner) {
       if (typeof savedOutbox.stats === "number" && savedOutbox.stats > 0) pending.stats = Math.floor(savedOutbox.stats);
       if (typeof savedOutbox.trackers === "number" && savedOutbox.trackers > 0) pending.trackers = Math.floor(savedOutbox.trackers);
     }
@@ -4190,8 +4227,8 @@ init();
   var syncEl = document.getElementById("wrSyncIndicator");
   var syncHideTimer = null;
   function renderCount(){ if (countEl) countEl.textContent = total; }
-  function persistLocal(){ try { localStorage.setItem(LS_TOTAL, String(total)); } catch(e){} }
-  function persistPending(){ try { localStorage.setItem(LS_MY_PENDING, JSON.stringify(pending)); } catch(e){} }
+  function persistLocal(){ try { localStorage.setItem(LS_TOTAL_PREFIX + wrOwner, String(total)); } catch(e){} }
+  function persistPending(){ try { localStorage.setItem(LS_MY_PENDING, JSON.stringify({ stats: pending.stats, trackers: pending.trackers, owner: wrOwner })); } catch(e){} }
   function wrBeat(){ try { localStorage.setItem(LS_MY_ALIVE, String(Date.now())); } catch(e){} }
   function wrPendingSum(){
     var sum = 0;
@@ -4200,7 +4237,8 @@ init();
         var k = localStorage.key(i);
         if (!k || k.indexOf(LS_PENDING_PREFIX) !== 0) continue;
         var o = JSON.parse(localStorage.getItem(k) || "null");
-        if (o && typeof o.stats === "number" && o.stats > 0) sum += Math.floor(o.stats);
+        if (!o || wrOutboxOwner(o) !== wrOwner) continue;
+        if (typeof o.stats === "number" && o.stats > 0) sum += Math.floor(o.stats);
       }
     } catch(e){}
     return sum;
@@ -4235,6 +4273,7 @@ init();
         var aliveAt = stamp ? (parseInt(stamp, 10) || 0) : 0;
         if (aliveAt && (now - aliveAt) < WR_STALE_MS) return;
         var o = JSON.parse(localStorage.getItem(k) || "null");
+        if (!o || wrOutboxOwner(o) !== wrOwner) return;   /* v2.48.0: another owner's words stay theirs */
         localStorage.removeItem(k);
         localStorage.removeItem(LS_ALIVE_PREFIX + k.slice(LS_PENDING_PREFIX.length));
         if (o && ((typeof o.stats === "number" && o.stats > 0) || (typeof o.trackers === "number" && o.trackers > 0))){
@@ -4244,7 +4283,7 @@ init();
         }
       });
       var legacy = JSON.parse(localStorage.getItem(LS_PENDING) || "null");
-      if (legacy){
+      if (legacy && wrOwner === "guest"){   /* v2.48.0: the ownerless legacy outbox is a guest's at most */
         localStorage.removeItem(LS_PENDING);
         if ((typeof legacy.stats === "number" && legacy.stats > 0) || (typeof legacy.trackers === "number" && legacy.trackers > 0)){
           pending.stats += Math.floor(legacy.stats || 0);
@@ -4256,6 +4295,41 @@ init();
     if (adopted) persistPending();
     return adopted;
   }
+  /* v2.48.0: what this owner already has on record locally. An
+     account's figure is only a placeholder until its saved count is
+     read at sign-in; a guest's is the guest's own running total (the
+     old device-wide total seeds a guest once, as it was a guest's
+     at most). */
+  function wrSeedKnown(){
+    try {
+      var raw = localStorage.getItem(LS_TOTAL_PREFIX + wrOwner);
+      if (raw === null && wrOwner === "guest") raw = localStorage.getItem(LS_TOTAL);
+      var t = parseInt(raw || "0", 10) || 0;
+      return Math.max(0, t - wrPendingSum());
+    } catch(e){ return 0; }
+  }
+  /* v2.48.0: the tab changes hands (sign-in, sign-out, account
+     switch). Unsent words stay with the owner who revealed them:
+     they are parked under a key no live tab owns, so only a tab of
+     that same owner will ever adopt and send them. */
+  function wrSetOwner(next){
+    next = next || "guest";
+    if (next === wrOwner) return false;
+    /* Park what is not already in the air; the in-flight part is
+       settled by its own ack (sent) or failure (parked then). */
+    wrPark(wrOwner, pending.stats - inFlight.stats, pending.trackers - inFlight.trackers);
+    try { sessionStorage.setItem(WR_OWNER_KEY, next); } catch(e){}
+    wrGen++;
+    pending.stats = 0; pending.trackers = 0;
+    flying.stats = false; flying.trackers = false;
+    wrOwner = next;
+    wrServerRead = false;
+    persistPending();
+    wrAdoptOrphans();
+    serverKnown = wrSeedKnown();
+    wrRefreshTotal();
+    return true;
+  }
   wrBeat();
   setInterval(wrBeat, 5000);
   wrAdoptOrphans();
@@ -4265,8 +4339,7 @@ init();
      the store (mine, live tabs', freshly adopted orphans') is
      subtracted back out. */
   try {
-    var persistedTotal = parseInt(localStorage.getItem(LS_TOTAL) || "0", 10) || 0;
-    serverKnown = Math.max(0, persistedTotal - wrPendingSum());
+    serverKnown = wrSeedKnown();
   } catch(e){}
   setInterval(function(){
     if (wrAdoptOrphans()){
@@ -4310,11 +4383,15 @@ init();
   }
   function flushTarget(kind){
     var ref = kind === "stats" ? statsRef : trackersRef;
-    if (!uid || !ref || flying[kind] || !pending[kind]) return;
+    if (!uid || wrOwner !== uid || !ref || flying[kind] || !pending[kind]) return;
     var n = pending[kind];
+    var gen = wrGen, sentOwner = wrOwner;
+    inFlight[kind] = n;
     flying[kind] = true; renderSync();
     var upd = {}; upd[kind === "stats" ? "wordsRevealed" : "words"] = firebase.database.ServerValue.increment(n);
     function ok(){
+      inFlight[kind] = 0;
+      if (gen !== wrGen) return;   /* sent for the previous owner, who is no longer this tab's */
       flying[kind] = false;
       pending[kind] -= n; if (pending[kind] < 0) pending[kind] = 0;
       persistPending();
@@ -4333,6 +4410,11 @@ init();
       if (kind === "stats") tpCheckWordAchievements();
     }
     function fail(){
+      inFlight[kind] = 0;
+      if (gen !== wrGen){   /* the previous owner's words didn't go: they stay theirs */
+        if (kind === "stats") wrPark(sentOwner, n, 0); else wrPark(sentOwner, 0, n);
+        return;
+      }
       flying[kind] = false;
       /* The delta is NOT decremented: it stays in the outbox, is
          retried below, and survives a tab close via persistPending —
@@ -4471,7 +4553,9 @@ init();
      is acked, when my achievements land, and after the sign-in
      adoption of the server total. */
   function tpCheckWordAchievements(){
-    if (!uid) return;
+    /* v2.48.0: only this account's own count, and only once its saved
+       count has been read — never a device total from someone else. */
+    if (!uid || wrOwner !== uid || !wrServerRead) return;
     if (total > 0) tpUnlock("origin_first_light");
     TP_ACHIEVEMENTS.forEach(function(def){
       if (def.milestone && total >= def.milestone) tpUnlock(def.id);
@@ -6008,6 +6092,7 @@ init();
         tpAuth().onAuthStateChanged(function(user){
           if (user) {
             uid = user.uid;
+            wrSetOwner(uid);
             /* v2.24.1 (F8): Origin writes presence too — the
                reader is online from here, not just from hub
                pages. */
@@ -6063,7 +6148,13 @@ init();
                  code raised the display total itself, which
                  double-counted any outbox a tab was still
                  holding when the read landed.) */
-              if (typeof v === "number" && v > serverKnown) { serverKnown = v; wrRefreshTotal(); }
+              /* v2.48.0: the account's saved count is the truth — it
+                 REPLACES the local figure (it used to only raise it,
+                 which let another person's device total stand). */
+              if (wrOwner !== uid) return;
+              serverKnown = (typeof v === "number" && v > 0) ? v : 0;
+              wrServerRead = true;
+              wrRefreshTotal();
               tpCheckWordAchievements();
               if (pending.stats || pending.trackers) scheduleFlush(0);
             }).catch(function(){});
@@ -6086,6 +6177,7 @@ init();
                drop the local handles. */
             tpPresenceRef = null; tpPresenceConnRef = null;
             uid = null; statsRef = null; trackersRef = null;
+            wrSetOwner("guest");
             renderSync();
             var g = guestIdentity();
             if (g) applyIdentity(g);
