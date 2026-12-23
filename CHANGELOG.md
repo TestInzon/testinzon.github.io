@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.76.1] — 2026-12-24 AEDT — 🟢 Status heading wears its drawn icon
+
+**Status: 🚀 DEPLOYED to Test**. **Follows:** 2.75.0 (online status). **Files:** icons.js, app-common.js, origin.html, the live pages (`?v=2.76.1`), tests/check-v2750.js.
+
+- The profile panel's new Status section (hub and Origin) now has a drawn icon like Theme, Language, Game music and Account; the Account page's Online status heading uses the same "online" icon as Settings (it had the person icon).
+
+---
+
 ## 🚀 [2.76.0] — 2026-12-24 AEDT — 📖 Every recite step says which verses it asks for
 
 **Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 24 Dec 2026 ("this page should show which verse(s) it is asking for … the user journey is hindered due to the verse itself not showing"; treat it as a flag and check the journeys). **Files:** fast-victorious.html, app-common.js, app.css, review-page.js, review.css, stamp.html, icons.js, the live pages (`?v=2.76.0`), tests/check-v2760.js (NEW), tests/check-v2541.js (allow-list line).

@@ -6665,7 +6665,7 @@ function renderProfilePanel(){
   // v2.75.0: the online status picker (status.js), signed-in only —
   // a guest has no friends to be seen by.
   if (!idn.guest && RRG.user && window.TPStatus){
-    html += '<div class="pp-section"><div class="pp-section-title">' + rrgT("status.section") + '</div>' +
+    html += '<div class="pp-section"><div class="pp-section-title">' + rrgLabel("status.section") + '</div>' +
       TPStatus.pickerHTML(rrgMyStatusNow(), { compact: true, lang: langPref() }) + "</div>";
   }
   html += '<div class="pp-section"><div class="pp-section-title">' + rrgLabel("theme.section") + '</div>' +
