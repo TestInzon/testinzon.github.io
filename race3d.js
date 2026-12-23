@@ -765,7 +765,7 @@ class Car {
   setProgress(p) {
     p = clamp(p, 0, 1);
     if (p < this.p - 0.001) { this.shakeV += 6; this.yawV += (Math.random() < .5 ? -1 : 1) * 0.5; }
-    if (p >= 1 && this.p < 1) { this.cheerT = 2.6; }
+    if (p >= 1 && this.p < 1) { this.cheerT = 2.6; SOUND.finish(this); }
     this.p = p;
   }
   update(dt, t) {
@@ -779,10 +779,11 @@ class Car {
     if (Math.abs(err) < 0.02 && Math.abs(this.v) < 0.05) this.v = 0;
     this.dist += this.v * dt;
     // launch from standstill: wheelspin and tyre smoke
-    if (Math.abs(vPrev) < 1.6 && a > 4.5) { if (this.burnT <= 0 && this.sp.springy) this.bobV += 0.9; this.burnT = Math.max(this.burnT, 0.35); }
+    if (Math.abs(vPrev) < 1.6 && a > 4.5) { if (this.burnT <= 0) SOUND.launch(this); if (this.burnT <= 0 && this.sp.springy) this.bobV += 0.9; this.burnT = Math.max(this.burnT, 0.35); }
     // hard braking or snapping into reverse: skid
     if ((braking && Math.abs(a) > 9 && Math.abs(this.v) > 1.2) || (vPrev > 0.6 && this.v <= 0.6 && vd < -0.5)) {
       if (this.skidT <= 0) this.yawV += (Math.random() < .5 ? -1 : 1) * (0.9 + Math.abs(this.v) * 0.12);
+      if (this.skidT <= 0) SOUND.skid(this);
       this.skidT = 0.3;
     }
     this.burnT -= dt; this.skidT -= dt;
@@ -834,6 +835,88 @@ class Car {
   }
 }
 
+
+/* ---------- sound: follows the game's Sound effects switch and volume; the music is left alone ---------- */
+const sfx = { ctx: null, master: null, eng: null, pack: null, last: {}, unlocked: false };
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { sfx.unlocked = true; }, { capture: true, passive: true }));
+const sfxOn = () => !(window.TPSfx && window.TPSfx.enabled && !window.TPSfx.enabled());
+const sfxVol = () => (window.TPSfx && window.TPSfx.volume ? window.TPSfx.volume() : 0.6);
+function audio() {
+  if (!sfx.unlocked || !sfxOn() || document.hidden) return null;
+  try {
+    if (!sfx.ctx) {
+      sfx.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = sfx.ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 6;
+      sfx.master = sfx.ctx.createGain(); sfx.master.connect(comp); comp.connect(sfx.ctx.destination);
+    }
+    if (sfx.ctx.state === 'suspended') sfx.ctx.resume();
+    sfx.master.gain.setValueAtTime(sfxVol(), sfx.ctx.currentTime);
+  } catch (e) { return null; }
+  return sfx.ctx;
+}
+const NT = { C3: 130.81, E3: 164.81, G4: 392, C5: 523.25, E5: 659.25, C6: 1046.5, E6: 1318.51, G6: 1567.98 };
+function tone(freq, start, dur, o = {}) {
+  const ac = sfx.ctx, os = ac.createOscillator(), g = ac.createGain();
+  os.type = o.type || 'sine'; os.frequency.setValueAtTime(freq, start); if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, start + dur);
+  g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(o.gain ?? 0.3, start + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  os.connect(g); g.connect(sfx.master); os.start(start); os.stop(start + dur + 0.02);
+}
+let noiseBuf = null;
+function hiss(start, dur, o = {}) {
+  const ac = sfx.ctx;
+  if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = noiseBuf; f.type = 'bandpass'; f.Q.value = o.q || 1.2;
+  f.frequency.setValueAtTime(o.freq || 1800, start); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, start + dur);
+  g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(o.gain ?? 0.25, start + (o.attack || 0.003)); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  src.connect(f); f.connect(g); g.connect(sfx.master); src.start(start, Math.random() * 1.2); src.stop(start + dur + 0.02);
+}
+const BOOK = {
+  screech: [180, (t, o) => { const v = o.loud ? 0.2 : 0.07; hiss(t, 0.42, { freq: 2900, to: 2100, gain: v, q: 9 }); hiss(t, 0.42, { freq: 1900, to: 1500, gain: v * 0.7, q: 7 }); }],
+  launch: [300, (t, o) => hiss(t, 0.8, { freq: 2600, to: 700, gain: o.loud ? 0.18 : 0.06, q: 0.9 })],
+  cheer: [600, (t, o) => {
+    const v = o.loud ? 0.16 : 0.07;
+    for (let i = 0; i < 6; i++) hiss(t + i * 0.07, 1.3 - i * 0.08, { freq: 700 + Math.random() * 900, to: 1100 + Math.random() * 700, gain: v, q: 2.5, attack: 0.18 });
+    if (o.loud) [NT.C6, NT.E6, NT.G6].forEach((f, i) => tone(f, t + 0.1 + i * 0.12, 0.3, { gain: 0.05, type: 'triangle' }));
+  }]
+};
+function play(name, o = {}) {
+  const ac = audio(); if (!ac) return;
+  const e = BOOK[name], now = performance.now(), key = name + (o.key ?? '');
+  if (sfx.last[key] && now - sfx.last[key] < e[0]) return;
+  sfx.last[key] = now; e[1](ac.currentTime + 0.005, o);
+}
+function engineVoice(det) {
+  const ac = sfx.ctx, o1 = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+  o1.type = 'sawtooth'; o2.type = 'sawtooth'; o2.detune.value = det; f.type = 'lowpass'; f.frequency.value = 400; g.gain.value = 0;
+  o1.connect(f); o2.connect(f); f.connect(g); g.connect(sfx.master); o1.start(); o2.start();
+  return { o1, o2, f, g };
+}
+function setVoice(v, hz, bright, vol) {
+  const t = sfx.ctx.currentTime;
+  v.o1.frequency.setTargetAtTime(hz, t, 0.08); v.o2.frequency.setTargetAtTime(hz * 1.5, t, 0.08);
+  v.f.frequency.setTargetAtTime(bright, t, 0.08); v.g.gain.setTargetAtTime(vol, t, 0.1);
+}
+function quiet() { if (sfx.ctx && sfx.eng) { setVoice(sfx.eng, 40, 200, 0); setVoice(sfx.pack, 40, 200, 0); } }
+let soundTick = 0;
+function engineSounds(dt, cars) {
+  soundTick += dt; if (soundTick < 0.05) return; soundTick = 0;
+  if (!audio()) { quiet(); return; }
+  if (!sfx.eng) { sfx.eng = engineVoice(18); sfx.pack = engineVoice(-12); }
+  const me = cars.find(c => c.me);
+  let avg = 0, n = 0; for (const c of cars) if (c !== me) { avg += Math.abs(c.v); n++; }
+  avg = n ? avg / n : 0;
+  if (me) {
+    const sp = Math.abs(me.v), th = Math.max(0, me.a) / 7.5, braking = me.v * me.a < 0;
+    setVoice(sfx.eng, 42 + sp * 11 + th * 18, 260 + sp * 120 + th * 900, 0.04 + Math.min(1, sp / 9) * 0.06 + th * 0.03 - (braking ? 0.02 : 0));
+  } else setVoice(sfx.eng, 40, 200, 0);
+  setVoice(sfx.pack, 38 + avg * 8, 220 + avg * 70, n ? 0.01 + Math.min(1, avg / 9) * 0.025 : 0);
+}
+const SOUND = {
+  skid(c) { play('screech', { key: c.lane, loud: !!c.me }); },
+  launch(c) { play('launch', { key: c.lane, loud: !!c.me }); },
+  finish(c) { play('cheer', { key: c.lane, loud: !!c.me }); }
+};
 /* ---------- the game's side: one scene, painted into whichever race shell is showing ---------- */
 const CHAR_BY_AVATAR = { dolphin: 'finn', wombat: 'wommy', turtle: 'lumi', cockatoo: 'koki', koala: 'koda', platypus: 'paddy', kookaburra: 'kiki', magpie: 'maggie', kangaroo: 'roo', wallaby: 'wally' };
 const charFor = id => CHARS.find(c => c.key === (CHAR_BY_AVATAR[id] || 'finn')) || CHARS[0];
@@ -891,13 +974,13 @@ function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; const t = now / 1000;
   for (const c of byId.values()) c.update(dt, t);
-  updateSmoke(dt); updateMarks(dt); fitCamera(dt);
+  updateSmoke(dt); updateMarks(dt); fitCamera(dt); engineSounds(dt, [...byId.values()]);
   renderer.render(scene, camera);
   frames++; fpsT += dt;
   if (fpsT >= 1) { const fps = frames / fpsT; frames = 0; fpsT = 0; slow = fps < 45 ? slow + 1 : 0;
     if (slow >= 2 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.25); slow = 0; resize(); } }
   // nothing to draw once the shell is hidden: stop until the next paint
-  if (!shellNow || shellNow.hidden || !host.isConnected || !host.offsetParent) { running = false; last = 0; }
+  if (!shellNow || shellNow.hidden || !host.isConnected || !host.offsetParent) { running = false; last = 0; quiet(); }
 }
 function paint(shell, rows) {
   if (!renderer || !shell) return false;
