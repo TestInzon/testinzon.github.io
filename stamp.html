@@ -11,11 +11,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.92.0">
-<link rel="stylesheet" href="status.css?v=2.92.0">
-<link rel="stylesheet" href="icons.css?v=2.92.0">
-<script src="icons.js?v=2.92.0"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.92.0">
+<link rel="stylesheet" href="app.css?v=2.93.0">
+<link rel="stylesheet" href="status.css?v=2.93.0">
+<link rel="stylesheet" href="icons.css?v=2.93.0">
+<script src="icons.js?v=2.93.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.93.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -69,16 +69,16 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.92.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.92.0">
-<script src="nav-groups.js?v=2.92.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.93.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.93.0">
+<script src="nav-groups.js?v=2.93.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.92.0">
-<script src="sfx.js?v=2.92.0"></script>
-<script src="conn.js?v=2.92.0"></script>
-<script src="liquid-glass.js?v=2.92.0" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.92.0">
-<script src="lobby.js?v=2.92.0"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.93.0">
+<script src="sfx.js?v=2.93.0"></script>
+<script src="conn.js?v=2.93.0"></script>
+<script src="liquid-glass.js?v=2.93.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.93.0">
+<script src="lobby.js?v=2.93.0"></script>
 </head>
 <body class="game-page stamp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -374,7 +374,7 @@ try {
     <p class="range-title" data-i18n="st.settingsH">Stamp settings</p>
     <div class="row">
       <div class="field"><label for="stHideRange"><span data-i18n="st.hidePre">Hide: </span><b id="stHideLabel">50%</b><span data-i18n="st.hidePost"> of the words</span></label>
-        <input type="range" id="stHideRange" min="0" max="100" step="5" value="50"></div>
+        <input type="range" id="stHideRange" min="10" max="100" step="5" value="50"></div>
     </div>
     <p class="note"><span data-i18n="st.hideNote">How much of each verse is blanked out.</span> <span class="room-only" data-i18n="st.hideNoteRoom">Everyone in the room sees the same blanks, set by the host or a co-host.</span></p>
     <div class="row">
@@ -528,7 +528,7 @@ try {
             <span class="lv3-set-ic lv3-ic-eyeoff" aria-hidden="true"></span>
             <div class="lv3-set-main">
               <label class="lv3-set-label" for="stLobbyHideRange"><span data-i18n="st.lv.hide">Hide while reciting</span> <b id="stLobbyHideLabel">50%</b></label>
-              <input type="range" id="stLobbyHideRange" min="0" max="100" step="5" value="50">
+              <input type="range" id="stLobbyHideRange" min="10" max="100" step="5" value="50">
             </div>
           </div>
           <div class="lv3-set wide">
@@ -733,7 +733,7 @@ try {
        whenever the room's word-bank setting is off. -->
   <div id="stBank" class="st-bank hidden"></div>
   <div class="chat-row st-input-row" id="stInputRow">
-    <input type="text" id="stInput" placeholder="Type the missing word…" data-i18n-ph="st.inputPh" autocomplete="off">
+    <input type="text" id="stInput" placeholder="Type the missing word…" data-i18n-ph="st.inputPh" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="stWordBtn" class="primary" data-i18n="st.stampBtn">Stamp</button>
   </div>
   <div class="btn-row" id="stSkipRow">
@@ -759,13 +759,13 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.92.0"></script>
-<script src="translations-niv1984.js?v=2.92.0"></script>
-<script src="translations-korean.js?v=2.92.0"></script>
-<script src="firebase-config.js?v=2.92.0"></script>
-<script src="status.js?v=2.92.0"></script>
-<script src="app-common.js?v=2.92.0"></script>
-<script src="race-bar.js?v=2.92.0"></script>
+<script src="translations-niv2011.js?v=2.93.0"></script>
+<script src="translations-niv1984.js?v=2.93.0"></script>
+<script src="translations-korean.js?v=2.93.0"></script>
+<script src="firebase-config.js?v=2.93.0"></script>
+<script src="status.js?v=2.93.0"></script>
+<script src="app-common.js?v=2.93.0"></script>
+<script src="race-bar.js?v=2.93.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -805,6 +805,7 @@ function tokeniseWords(text){
 // test suite can run it exactly as shipped. ST_SCORES is the
 // one place the game's points live — TUNABLE, like
 // IMP_SCORES in Impostor.
+const ST_HIDE_MIN = 10;   // v2.93.0: 0% left nothing to stamp
 const ST_SCORES = { word: 10, verse: 30, firstStamp: 10 };
 const ST_BEAT_PER_PLAYER_SEC = 4;
 const ST_BEAT_CAP_SEC = 10;
@@ -839,7 +840,9 @@ function stSeededRandom(seedText){
 function stMaskFor(wordCount, pct, seedText){
   const n = Math.max(0, wordCount | 0);
   const p = Math.min(100, Math.max(0, pct || 0));
-  const hide = Math.min(n, Math.round(n * p / 100));
+  // v2.93.0: a very short verse rounded down to no blanks at all and
+  // was skipped unseen; any hiding hides at least one word.
+  const hide = Math.min(n, Math.max(p > 0 ? 1 : 0, Math.round(n * p / 100)));
   if (!n || hide <= 0) return [];
   const all = [];
   for (let i = 0; i < n; i++) all.push(i);
@@ -1023,17 +1026,25 @@ function mpCancelDisconnect(){
     try { r.onDisconnect().cancel(); } catch(e){}
   });
   mpState.discRefs = [];
+  mpState.discKey = "";
 }
 function mpRegisterDisconnect(){
   if (!mpState.roomRef || !mpState.playerId) return;
   const ref = mpState.roomRef;
   const playerRef = ref.child("players/" + mpState.playerId);
+  // v2.93.0: every room snapshot used to cancel and re-write this mark;
+  // with ten players stamping that was most of the room's traffic. The
+  // mark is the same in every state, so it is written once per seat and
+  // again only when a drop has spent it (mpHealOwnSeat).
+  const discKey = mpState.roomCode + "|" + mpState.playerId;
+  if (mpState.discKey === discKey) return;
   // v2.8.0: cancel EVERY registration made last time before
   // re-registering — the heir, the status and even whether this
   // player is still host may all have changed since (the old code
   // cancelled only the player ref, so a room-removal registered
   // in the lobby could survive into the match it was meant for).
   mpCancelDisconnect();
+  mpState.discKey = discKey;
   const room = mpState.room;
   try {
     if (room && room.status === "playing"){
@@ -1237,6 +1248,7 @@ function mpHealOwnSeat(room){
   if (!mpState.active || mpState.leaving || !mpState.roomRef || !mpState.playerId) return;
   const own = (room.players || {})[mpState.playerId];
   if (own && own.online === false){
+    mpState.discKey = "";   // the drop spent the mark: register it again
     try {
       const p = mpState.roomRef.child("players/" + mpState.playerId).update({ online: true, offlineSince: null });
       if (p && typeof p.catch === "function") p.catch(function(){});
@@ -1246,7 +1258,7 @@ function mpHealOwnSeat(room){
 function mpArmSweepTimer(){
   if (mpSweepTimer) return;
   mpSweepTimer = setInterval(function(){
-    if (!mpState.active || !mpState.room || (mpState.room.status !== "lobby" && mpState.room.status !== "starting" && mpState.room.status !== "playing")){
+    if (!mpState.active || !mpState.room || ["lobby", "starting", "playing", "scoreboard", "finished"].indexOf(mpState.room.status) === -1){
       mpClearSweepTimer();
       return;
     }
@@ -1258,7 +1270,7 @@ function mpClearSweepTimer(){
 }
 async function mpSweepOffline(room){
   if (mpSweepBusy || !mpState.active || !mpState.roomRef || !room) return;
-  if (room.status !== "lobby" && room.status !== "starting" && room.status !== "playing" && room.status !== "scoreboard") return;
+  if (["lobby", "starting", "playing", "scoreboard", "finished"].indexOf(room.status) === -1) return;
   const players = room.players || {};
   const own = players[mpState.playerId] || {};
   const iAmHost = room.hostId === mpState.playerId;
@@ -1278,17 +1290,11 @@ async function mpSweepOffline(room){
     // handed in, so the round can always complete.
     if (room.status === "playing"){ await mpSweepPlaying(room, players, iAmHost, own); return; }
     // v2.28.0 (Stamp): between rounds the beat still needs a
-    // living manager — a dead host is handed over by the
-    // lobby-shaped migration (banked totals live in the room
-    // record, not the seat, so the seat going is no loss).
-    if (room.status === "scoreboard"){
-      if (!iAmHost && mpOfflineStale(players[room.hostId]) &&
-          mpStaleConfirmed(room.hostId, (players[room.hostId] || {}).offlineSince)){
-        const heir = mpPickHeir(room, room.hostId);
-        if (!heir || heir === mpState.playerId || own.isCoHost) await mpSweepHostGone(room, heir);
-      }
-      return;
-    }
+    // living manager. v2.93.0: from the count to the final results the
+    // match hands over exactly as it does mid-round (anyone present can
+    // inherit, the old host keeps the seat and the points); this used
+    // the lobby's co-host-only rule, which closed the match on everyone.
+    if (room.status !== "lobby"){ await mpSweepPlaying(room, players, iAmHost, own); return; }
     // The host has been offline past the grace: hand the room
     // over (or close it) exactly once — whichever remaining
     // client gets there first, the transaction decides. v2.22.2:
@@ -1395,7 +1401,7 @@ async function mpSweepHostGoneRound(room, heir){
   let outcome = null;
   try {
     const result = await ref.transaction(function(current){
-      if (!current || current.status !== "playing") return;
+      if (!current || ["starting", "playing", "scoreboard", "finished"].indexOf(current.status) === -1) return;
       const hp = (current.players || {})[current.hostId];
       if (!mpOfflineStale(hp)) return;
       if (heir){
@@ -1537,6 +1543,13 @@ async function mpCloseGame(){
     // stated for both games in v2.28.0).
     totals: {}, matchRound: 1, roundScores: null, beatEndsAt: null,
     startAt: null,
+    // v2.93.0: `round` is the room's play counter, not what players
+    // see (that is matchRound). Every client keys "have I set this
+    // round up / banked it / run its bots" to it, so a game started
+    // after a return to the lobby must carry a number never used
+    // before: with the old number the next game opened with no verse
+    // and frozen bots, and never ended.
+    round: (room.round || 1) + 1,
     // v2.36.0: was `now + MP_LOBBY_MS` — a constant this page
     // never defines (its name is MP_LOBBY_TTL_MS, behind
     // mpLobbyDeadline()). The literal threw a ReferenceError
@@ -1551,14 +1564,22 @@ async function mpCloseGame(){
     lobbyStamp: firebase.database.ServerValue.TIMESTAMP
   };
   Object.keys(room.players || {}).forEach(function(playerId){
-    updates["players/" + playerId + "/stRound"] = null;
-    updates["players/" + playerId + "/stVerse"] = null;
+    stSeatReset(updates, playerId, null);
     updates["players/" + playerId + "/heldOut"] = null;
   });
   try {
     await mpState.roomRef.update(updates);
     chatPushEventT("sd.hostClosedGame");
   } catch(e){}
+}
+// v2.93.0: the one list of what a seat carries through a round, so a
+// reset can never miss a field again (stWords was missed: the race bar
+// opened each round where the last one ended).
+function stSeatReset(updates, id, points){
+  updates["players/" + id + "/stRound"] = points;
+  updates["players/" + id + "/stVerse"] = null;
+  updates["players/" + id + "/stWord"] = null;
+  updates["players/" + id + "/stWords"] = null;
 }
 function stRenderReadyStart(room, canManage, players){
   // v2.36.0 (Wave 2): the Ready button rendering is gone with
@@ -1646,10 +1667,14 @@ function mpDrawRoom(room){
     room.status === "starting" ? RRG.t("sd.matchStarting") : RRG.t("sd.lv.title");
   stRenderLobbySettings(room, canManage);
   mpSetPassageLocked(true);
+  // v2.93.0: the room's passage, on every change. This passed the whole
+  // room, so the pickers went blank and Preview opened empty.
+  mpApplyPassage(room.passage);
   // The player list, with the click-a-player menu on every row
   // (the lobby AND mid-round — v2.26.1's rule, inherited).
   const prevPlayers = sdStage.prevPlayers || {};
-  $("mpPlayerList").innerHTML = players.map(function(p){
+  const pillText = {};
+  const listHTML = players.map(function(p){
     const isMe = p.playerId === mpState.playerId;
     // v2.29.0 (R3 — players as seats, parity with Fast &
     // Victorious): the row is a card and the state rides in a
@@ -1696,16 +1721,26 @@ function mpDrawRoom(room){
     // could never open the player menu at all (no View
     // Profile, no co-host tools, nothing). data-pid stays
     // for the session-points reader.
+    pillText[p.playerId] = state;
     return '<li data-pid="' + escapeHTML(p.playerId) + '" data-player-row="' + escapeHTML(p.playerId) + '" class="' + rowCls + '"><span class="player-line">' +
       avatarHTML(p) +
       '<span class="seat-main"><span class="seat-name"><b>' + escapeHTML(p.name || RRG.t("shell.player")) + "</b>" +
       (window.TPLobby ? TPLobby.badgeHTML(p) : (p.isHost ? RRG.t("sd.hostTag") : (p.isCoHost ? RRG.t("sd.coHostTag") : ""))) + "</span></span>" +
-      (state ? '<span class="seat-pill ' + pillCls + '">' + escapeHTML(state) + "</span>" : "") +
+      (state ? '<span class="seat-pill ' + pillCls + '" data-pill></span>' : "") +
       acctAddButtonHTML(p) +
       (showBotRemove ? '<button type="button" class="bot-remove" data-remove-bot="' + escapeHTML(p.playerId) + '" aria-label="' + escapeHTML(RRG.t("sd.removeBot")) + '">✕</button>' : "") +
       (isMe ? "" : '<button type="button" class="row-menu-btn" data-menu-for="' + escapeHTML(p.playerId) + '" aria-label="' + escapeHTML(RRG.t("sd.playerOptions")) + '">⋯</button>') +
       "</span></li>";
   }).join("") + (room.status === "lobby" && window.TPLobby ? TPLobby.openSeatsHTML(players.length, MP_MAX_PLAYERS) : "");
+  // v2.93.0: the rows are rebuilt only when a seat really changes; the
+  // points are written into them. Rebuilding on every stamp swapped the
+  // buttons out from under a click, several times a second in a full room.
+  const listEl = $("mpPlayerList");
+  if (listEl._html !== listHTML || !listEl.firstChild){ listEl.innerHTML = listHTML; listEl._html = listHTML; }
+  listEl.querySelectorAll("li[data-pid]").forEach(function(li){
+    const pill = li.querySelector("[data-pill]"), txt = pillText[li.getAttribute("data-pid")] || "";
+    if (pill && pill.textContent !== txt) pill.textContent = txt;
+  });
   sdStage.prevPlayers = {};
   players.forEach(function(p){ sdStage.prevPlayers[p.playerId] = true; });
   mpRenderSessionBoard(room);
@@ -1718,6 +1753,7 @@ function mpDrawRoom(room){
     const showRejoin = room.status === "playing" && sdStage.roundExited && !own.heldOut;
     rejoinBtn.classList.toggle("hidden", !showRejoin);
   }
+  stStepInArm(room);
   if (room.status === "lobby" || room.status === "starting"){
     botStopAll();
     stStopClock(); stStopBeat(); stUnwatchClaims();
@@ -1734,7 +1770,6 @@ function mpDrawRoom(room){
       sdStage.lobbyRound = room.round || 1;
       sdStage.playingRound = 0;
       stPlay = null;
-      mpApplyPassage(room);
       mpSetGameStatus(RRG.t("sd.inLobby", { code: mpState.roomCode }));
     }
     // v2.29.0 (R4): the banner's tint follows the room's state
@@ -1758,7 +1793,6 @@ function mpDrawRoom(room){
     if (sdStage.playingRound !== playingRound){
       sdStage.playingRound = playingRound;
       sdStage.roundExited = false;
-      mpApplyPassage(room);
       if (!own.heldOut) stPlayInit(room);
       else { stPlay = null; stRenderRace(room); }
       botStartRound(room);
@@ -1770,10 +1804,12 @@ function mpDrawRoom(room){
     mpArmSweepTimer();
     stClockStart(room);
     stRenderRace(room);
+    stMaybeAllDone(room);
     sdApplyStage();
     return;
   }
   if (room.status === "scoreboard" || room.status === "finished"){
+    mpArmSweepTimer();
     botStopAll();
     exitRoundChrome();
     stStopClock();
@@ -1816,11 +1852,13 @@ function mpResetLocal(message){
   mpClearStartTimers();
   if (mpState.roomRef) mpState.roomRef.off();
   Object.assign(mpState, {
-    active: false, roomCode: "", roomRef: null, room: null, playerId: "",
+    active: false, roomCode: "", roomRef: null, room: null, playerId: "", appliedPassageKey: "",
     isHost: false, startBusy: false, leaving: false,
     submitted: false, roundStartedAt: 0, playingRound: 0,
-    stBankedFor: null, stBeatFlipFor: null, stReturnFor: null, closeGameFor: null, endRoundFor: null
+    stBankedFor: null, stBeatFlipFor: null, stReturnFor: null, closeGameFor: null, endRoundFor: null,
+    stAllDoneFor: null
   });
+  stStepInArm(null);
   mpState.sweepSeen = {};
   sdStage.playingRound = 0;
   sdStage.lobbyRound = 0;
@@ -1848,6 +1886,7 @@ function mpResetLocal(message){
   $("pgBarCode").textContent = "------";
   $("roomPassage").textContent = "";
   $("mpPlayerList").innerHTML = "";
+  $("mpPlayerList")._html = "";
   $("sessionBoard").innerHTML = "";
   $("leaderboardBody").innerHTML = "";
   $("winnerBanner").innerHTML = "";
@@ -2140,12 +2179,19 @@ async function mpStartMatch(){
 }
 async function mpCompleteStart(room){
   if (!mpState.roomRef) return;
+  // v2.93.0: one client writes the round. A second writer landing late
+  // would set everyone's points back to 0.
+  const lockRound = room.round || 1;
+  try {
+    const lock = await mpState.roomRef.child("startLock").transaction(function(cur){ return cur === lockRound ? undefined : lockRound; });
+    if (!lock || !lock.committed) return;
+  } catch(e){ mpSetGameStatus(RRG.t("sd.startFailed")); return; }
   const settings = stRoomSettings(room);
   // The host's client computes the round: the shared verse
   // sequence + the deterministic blank masks, written into
   // the room record so every client renders identical
   // blanks. endsAt is the server-time round deadline.
-  const seq = stBuildRound(room.passage, settings, room.matchRound || 1, mpState.roomCode);
+  const seq = stBuildRound(room.passage, settings, room.matchRound || 1, mpState.roomCode + "|" + (room.round || 1));
   const updates = {
     status: "playing",
     startedAt: typeof room.startAt === "number" ? room.startAt : Date.now(),
@@ -2162,13 +2208,13 @@ async function mpCompleteStart(room){
   Object.keys(room.players || {}).forEach(function(playerId){
     const p = room.players[playerId];
     updates["players/" + playerId + "/heldOut"] = (p && p.online === false) ? true : null;
-    updates["players/" + playerId + "/stRound"] = 0;
-    updates["players/" + playerId + "/stVerse"] = null;
+    stSeatReset(updates, playerId, 0);
   });
   try {
     await mpState.roomRef.update(updates);
     chatPushEventT("sd.matchStarted");
   } catch(e){
+    try { mpState.roomRef.child("startLock").remove(); } catch(e2){}
     mpSetGameStatus(RRG.t("sd.startFailed"));
   }
 }
@@ -2409,8 +2455,8 @@ function mpCanManage(){
 // the lobby together. The non-host Continue behaviour (mark
 // yourself ready + announce) went with the button — there
 // is no ready to mark and nothing to announce.
-async function stAutoReturnLobby(room){
-  if (!mpState.roomRef || !room || room.status !== "finished" || !mpCanManage()) return;
+async function stAutoReturnLobby(room, steppingIn){
+  if (!mpState.roomRef || !room || room.status !== "finished" || !(steppingIn || mpCanManage())) return;
   const key = mpState.roomCode + "|final|" + (room.round || 1);
   if (mpState.stReturnFor === key) return;
   mpState.stReturnFor = key;
@@ -2424,6 +2470,7 @@ async function stAutoReturnLobby(room){
   if (!claimed){ mpState.stReturnFor = null; return; }
   const updates = {
     matchRound: 1,
+    round: (room.round || 1) + 1,   // v2.93.0: see mpCloseGame
     roundScores: null,
     stampRound: null,
     claims: null,
@@ -2439,8 +2486,7 @@ async function stAutoReturnLobby(room){
     lobbyStamp: firebase.database.ServerValue.TIMESTAMP
   };
   Object.keys(room.players || {}).forEach(function(playerId){
-    updates["players/" + playerId + "/stRound"] = null;
-    updates["players/" + playerId + "/stVerse"] = null;
+    stSeatReset(updates, playerId, null);
     updates["players/" + playerId + "/heldOut"] = null;
   });
   try {
@@ -2665,7 +2711,7 @@ function stReadSettings(){
   const active = document.querySelector("#stLenModes [data-st-len].active");
   if (active) len = parseInt(active.getAttribute("data-st-len"), 10) || 90;
   return {
-    hidePct: Math.min(100, Math.max(0, isNaN(hide) ? 50 : hide)),
+    hidePct: Math.min(100, Math.max(ST_HIDE_MIN, isNaN(hide) ? 50 : hide)),
     roundLenSec: len,
     roundsTotal: Math.min(10, Math.max(1, isNaN(rounds) ? 3 : rounds)),
     // v2.41.0 (note #23): the word bank, ON by default —
@@ -2677,7 +2723,7 @@ function stReadSettings(){
 function stRoomSettings(room){
   const s = (room && room.settings) || {};
   return {
-    hidePct: typeof s.hidePct === "number" ? s.hidePct : 50,
+    hidePct: typeof s.hidePct === "number" ? Math.max(ST_HIDE_MIN, s.hidePct) : 50,
     roundLenSec: typeof s.roundLenSec === "number" ? s.roundLenSec : 90,
     roundsTotal: typeof s.roundsTotal === "number" ? s.roundsTotal : 3,
     // v2.41.0 (note #23): a room written before the bank
@@ -2795,6 +2841,14 @@ function stChipLabel(raw){
   const bare = String(raw || "").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
   return bare || String(raw || "");
 }
+// Marks as many chips spent as words are stamped: the very chip that was
+// tapped, or (typed, or after a refresh) the first one with that word.
+function stBankSpend(chips, stampedNorms){
+  const want = {};
+  stampedNorms.forEach(function(n){ want[n] = (want[n] || 0) + 1; });
+  chips.forEach(function(c){ if (c.spent && want[c.norm]) want[c.norm]--; });
+  chips.forEach(function(c){ if (!c.spent && !c.decoy && want[c.norm]){ c.spent = true; want[c.norm]--; } });
+}
 function stRenderBank(){
   const box = $("stBank");
   if (!box) return;
@@ -2815,11 +2869,12 @@ function stRenderBank(){
   const sig = stPlay.verseIdx + ":" + stPlay.wordIdx + ":" + remaining.join(",");
   if (box._sig === sig && !box.classList.contains("hidden")) return;
   box._sig = sig;
-  const chips = stBankChipsFor(stPlay.verseIdx).filter(function(c){
-    return c.decoy || remaining.indexOf(c.tokIdx) !== -1;
-  });
-  box.innerHTML = chips.map(function(c){
-    return '<button type="button" class="st-chip" data-chip data-norm="' + escapeHTML(c.norm) + '">' + escapeHTML(stChipLabel(c.raw)) + "</button>";
+  const chips = stBankChipsFor(stPlay.verseIdx);
+  stBankSpend(chips, mask.slice(0, stPlay.wordIdx).map(function(i){ return verse.tokens[i].norm; }));
+  // v2.93.0: a stamped chip leaves its gap. The rest used to close up,
+  // so the next tap could land on a different word and end the run.
+  box.innerHTML = chips.map(function(c, i){
+    return '<button type="button" class="st-chip' + (c.spent ? " st-spent" : "") + '"' + (c.spent ? ' disabled aria-hidden="true" tabindex="-1"' : "") + ' data-chip="' + i + '" data-norm="' + escapeHTML(c.norm) + '">' + escapeHTML(stChipLabel(c.raw)) + "</button>";
   }).join("");
   box.classList.remove("hidden");
 }
@@ -2889,7 +2944,9 @@ function stWrongWord(el){
 function stLivePaint(){
   const row = $("stLive"), sc = $("stLiveScore"), st = $("stLiveStreak");
   if (!row || !sc || !st) return;
-  row.hidden = !(stPlay && stPlay.solo);
+  // v2.93.0: in a room too. On a phone the player list sits in a closed
+  // sheet, so your own points were nowhere on the screen.
+  row.hidden = !stPlay;
   if (row.hidden) return;
   const txt = RRG.t("st.liveScore", { n: stPlay.points });
   if (sc.textContent !== txt){
@@ -2902,13 +2959,18 @@ function stLivePaint(){
 }
 function stWriteProgress(immediate){
   if (!stPlay || stPlay.solo || !mpState.roomRef || !mpState.playerId) return;
+  const play = stPlay;
   const write = function(){
-    stPlay.writeTimer = 0;
-    if (!mpState.roomRef) return;
+    play.writeTimer = 0;
+    // v2.93.0: a write still waiting when its round closed must not
+    // land on the next one (it also threw on a cleared round).
+    if (!mpState.roomRef || stPlay !== play) return;
     mpState.roomRef.child("players/" + mpState.playerId).update({
       // v2.39.0: stWords rides along — stamped words so
       // far, the race bar's per-seat progress signal.
-      stRound: stPlay.points, stVerse: stPlay.verseIdx, stWords: stPlay.words
+      // v2.93.0: stWord, the place in the verse, so a refresh
+      // comes back to the same word with the same points.
+      stRound: stPlay.points, stVerse: stPlay.verseIdx, stWord: stPlay.wordIdx, stWords: stPlay.words
     }).catch(function(){});
   };
   if (immediate){ if (stPlay.writeTimer) clearTimeout(stPlay.writeTimer); write(); return; }
@@ -2916,7 +2978,8 @@ function stWriteProgress(immediate){
 }
 function stAfterProgress(){
   stRenderVerse();
-  if (!stPlay.solo && mpState.room) stRenderRace(mpState.room);
+  if (stPlay.solo) stSyncFinishedChrome(null);
+  else if (mpState.room) stRenderRace(mpState.room);
   stWriteProgress(false);
 }
 // The first-stamp claim: a transaction on
@@ -2924,12 +2987,12 @@ function stAfterProgress(){
 // hold it, and the bonus lands only for the claim's winner.
 function stClaimFirst(verseIdx){
   if (!stPlay || stPlay.solo || !mpState.roomRef || !mpState.room) return;
-  const mr = mpState.room.matchRound || 1;
+  const mr = mpState.room.matchRound || 1, play = stPlay;
   mpState.roomRef.child("claims/" + mr + "/" + verseIdx).transaction(function(cur){
     return cur ? undefined : { by: mpState.playerId, at: firebase.database.ServerValue.TIMESTAMP };
   }).then(function(res){
     if (res && res.committed && res.snapshot && res.snapshot.val() &&
-        res.snapshot.val().by === mpState.playerId && stPlay){
+        res.snapshot.val().by === mpState.playerId && stPlay === play){
       stPlay.points += ST_SCORES.firstStamp;
       stFeedback(RRG.t("st.firstStamp", { name: RRG.t("st.raceYou") }));
       stAfterProgress();
@@ -2984,11 +3047,12 @@ function stCompleteVerse(){
   stSkipEmptyVerses();
   if (!stPlay.finished) setTimeout(function(){ sfx("seal"); }, 90);
   if (stPlay.finished){
-    setTimeout(function(){ sfx(stPlay.solo ? "win" : "handin"); }, 90);
-    stFeedback(RRG.t("st.sequenceDone"));
+    const solo = stPlay.solo;
+    setTimeout(function(){ sfx(solo ? "win" : "handin"); }, 90);
     stWriteProgress(true);
   }
   stAfterProgress();
+  stSoloMaybeDone();
 }
 function stSkipVerse(){
   if (!stPlay || stPlay.finished) return;
@@ -2997,34 +3061,93 @@ function stSkipVerse(){
   stPlay.wordIdx = 0;
   stPlay.lastStamp = -1;
   stFeedback("");
+  stInputClear();
   stSkipEmptyVerses();
   if (stPlay.finished) stWriteProgress(true);
   stAfterProgress();
+  stSoloMaybeDone();
 }
-// Input handling: typing the exact next word stamps it the
-// moment it is complete; Space / Enter / the Stamp button
-// commit the first word in the box (a wrong word shakes, no
-// penalty, and stays for fixing).
-function stOnInput(){
+// v2.93.0: a solo round ends when the last verse is done. It used to
+// sit on "You finished" until the clock ran out.
+function stSoloMaybeDone(){
+  if (!stPlay || !stPlay.solo || !stPlay.finished || !stSolo) return;
+  const play = stPlay;
+  stStopClock();
+  $("stInput").disabled = true;
+  setTimeout(function(){
+    if (stPlay === play && stSolo && sdStage.soloPhase === "round") stSoloEndRound();
+  }, 900);
+}
+// Input handling: typing the exact next word stamps it the moment it is
+// complete; Space / Enter / the Stamp button commit the first word in the
+// box (a wrong word shakes, no points lost, and stays for fixing).
+// v2.93.0: phone keyboards and Korean input build a word inside the box
+// (a composition), and clearing the box under them breaks it: Korean left
+// the last syllable behind and refused every word after it, and Android's
+// spaces, which arrive as text and not as a key, blocked English the same
+// way. So a stamped word is only remembered (stTyped.used) while the
+// keyboard is still holding it, and is cleared once it lets go.
+const stTyped = { used: "", commit: false };
+function stInputClear(){
+  const inp = $("stInput");
+  if (inp) inp.value = "";
+  stTyped.used = ""; stTyped.commit = false;
+}
+// With the word bank on, a phone starts on the chips: focusing the box
+// there opens a keyboard over them.
+function stInputFocus(settings){
+  let coarse = false;
+  try { coarse = window.matchMedia("(pointer: coarse)").matches; } catch(e){}
+  if (coarse && settings && settings.wordBank) return;
+  try { $("stInput").focus({ preventScroll: true }); } catch(e){}
+}
+function stTypedRest(v, composing){
+  const used = stTyped.used;
+  if (!used) return v;
+  if (v.indexOf(used) === 0) return v.slice(used.length);
+  if (v.length <= used.length){ if (!composing) stTyped.used = v; return ""; }
+  // The keyboard rewrote the stamped word (a capital, a joined Korean
+  // letter): what follows its space is the new word.
+  const sp = v.search(/\s/);
+  return sp === -1 ? (composing ? "" : v) : v.slice(sp);
+}
+function stInputSync(composing){
   const inp = $("stInput");
   if (!inp || !stPlay || stPlay.finished) return;
-  const expected = stExpected();
-  if (!expected) return;
   const v = inp.value;
-  if (v && v.trim() === v && normWord(v) === expected.norm){
-    inp.value = "";
-    stStampWord();
+  let rest = stTypedRest(v, composing).replace(/^\s+/, "");
+  const word = rest.split(/\s/)[0], ended = word.length < rest.length;
+  const expected = stExpected();
+  let wrong = false, stamped = false;
+  if (word && expected){
+    if (normWord(word) === expected.norm){
+      rest = rest.slice(word.length).replace(/^\s+/, "");
+      stamped = true;
+      stStampWord();
+    } else wrong = ended && !composing;
   }
+  if (composing){ if (stamped) stTyped.used = v.slice(0, v.length - rest.length); }
+  else {
+    if (wrong) rest = rest.replace(/\s+$/, "");
+    stTyped.used = "";
+    if (inp.value !== rest) inp.value = rest;
+  }
+  if (wrong) stWrongWord(inp);
+}
+function stOnInput(e){ stInputSync(!!(e && e.isComposing)); }
+function stOnComposed(){
+  stInputSync(false);
+  if (stTyped.commit){ stTyped.commit = false; stCommitInput(); }
 }
 function stCommitInput(){
   const inp = $("stInput");
   if (!inp || !stPlay || stPlay.finished) return;
-  const words = inp.value.split(/\s+/).filter(Boolean);
-  if (!words.length) return;
+  const words = stTypedRest(inp.value, false).split(/\s+/).filter(Boolean);
+  if (!words.length){ stInputClear(); return; }
   const expected = stExpected();
   if (!expected) return;
   if (normWord(words[0]) === expected.norm){
-    inp.value = "";
+    stInputClear();
     stStampWord();
   } else stWrongWord(inp);
 }
@@ -3097,7 +3220,7 @@ function stRenderRace(room){
 function stSyncFinishedChrome(room){
   const panel = $("testPanel");
   if (!panel) return;
-  const done = !!(stPlay && stPlay.finished && !stPlay.solo && room && room.status === "playing");
+  const done = !!(stPlay && stPlay.finished && (stPlay.solo || (room && room.status === "playing")));
   panel.classList.toggle("st-finished", done);
   const ir = $("stInputRow"), sk = $("stSkipRow");
   if (ir) ir.hidden = done;
@@ -3121,15 +3244,25 @@ function stPlayInit(room){
   stPlay.ver = room.passage.ver;
   const own = (room.players || {})[mpState.playerId] || {};
   if (own.heldOut) stPlay.finished = true;
+  // v2.93.0: a refresh mid-round picks the seat up where it stood. It
+  // used to start again at the first verse, and the next stamp wrote
+  // the lower score over the points already earned.
+  if (typeof own.stVerse === "number"){
+    stPlay.verseIdx = Math.min(own.stVerse, verses.length);
+    stPlay.wordIdx = own.stWord || 0;
+    stPlay.words = own.stWords || 0;
+    stPlay.points = own.stRound || 0;
+  }
+  stSfx.run = 0;
   stSkipEmptyVerses();
   stRenderVerse();
   stRenderRace(room);
   stWatchClaims(room);
   const inp = $("stInput");
   if (inp){
-    inp.value = "";
+    stInputClear();
     inp.disabled = !!own.heldOut;
-    if (!own.heldOut){ try { inp.focus({ preventScroll: true }); } catch(e){} }
+    if (!own.heldOut) stInputFocus(stRoomSettings(room));
   }
   stFeedback(own.heldOut ? RRG.t("st.spectating") : "");
 }
@@ -3179,11 +3312,61 @@ function stClockTick(roomArg){
     // The host banks the round; a manager who sees the room
     // still playing a moment later banks it instead (the
     // status claim inside stBankRound makes it exactly once).
+    // (v2.93.0: everyone else's turn is stStepInArm's.)
     if (mpState.isHost) setTimeout(function(){ if (mpState.room) stBankRound(mpState.room); }, 350);
-    else if (mpCanManage()) setTimeout(function(){
-      if (mpState.room && mpState.room.status === "playing") stBankRound(mpState.room);
-    }, 1500);
   }
+}
+// v2.93.0: everyone has stamped everything, so nobody is left to race
+// the clock for: the round ends now instead of sitting out its time.
+// Points are untouched. A seat that is watching or has dropped is not
+// waited for; one that is still playing always is.
+function stAllDone(room){
+  const n = room && room.stampRound ? (room.stampRound.verses || []).length : 0;
+  if (!n) return false;
+  const seats = mpPlayerEntries(room).filter(function(p){ return !p.heldOut && (p.isBot || p.online !== false); });
+  return seats.length > 0 && seats.every(function(p){ return (p.stVerse || 0) >= n; });
+}
+function stMaybeAllDone(room){
+  if (!mpState.isHost || !stAllDone(room)) return;
+  const key = mpState.roomCode + "|" + (room.round || 1);
+  if (mpState.stAllDoneFor === key) return;
+  mpState.stAllDoneFor = key;
+  // A short beat, so the last stamp is seen and a first-stamp bonus
+  // still on its way is counted.
+  mpState.roomRef.child("stampRound/endsAt").transaction(function(cur){
+    const t = (mpServerNow() || Date.now()) + 1200;
+    return typeof cur === "number" && t < cur ? t : undefined;
+  }).catch(function(){});
+}
+// v2.93.0: "an absent player can never block a round" now covers the
+// host. The host moves the room on at once and a co-host a moment
+// later, as before; if neither has, the longest-seated player present
+// does it. Each move is claimed once, so two clients can't both land.
+function stStepInDelay(room){
+  if (mpState.isHost) return 0;
+  if (mpCanManage()) return 1500;
+  const ids = mpPlayerEntries(room).filter(function(p){ return !p.isBot && !p.isHost && !p.isCoHost && p.online !== false; })
+    .map(function(p){ return p.playerId; });
+  return 4000 + Math.max(0, ids.indexOf(mpState.playerId)) * 700;
+}
+function stStepInArm(room){
+  if (mpState.stepInTimer){ clearTimeout(mpState.stepInTimer); mpState.stepInTimer = null; }
+  if (mpState.isHost || !room) return;
+  const due = room.status === "starting" ? room.startAt :
+    room.status === "playing" ? (room.stampRound || {}).endsAt :
+    (room.status === "scoreboard" || room.status === "finished") ? room.beatEndsAt : null;
+  if (typeof due !== "number") return;
+  const status = room.status, round = room.round || 1;
+  const wait = Math.max(0, due - (mpServerNow() || Date.now())) + stStepInDelay(room);
+  mpState.stepInTimer = setTimeout(function(){
+    mpState.stepInTimer = null;
+    const now = mpState.room;
+    if (!mpState.active || mpState.leaving || !now || now.status !== status || (now.round || 1) !== round) return;
+    if (status === "starting") mpCompleteStart(now);
+    else if (status === "playing") stBankRound(now);
+    else if (status === "scoreboard") stAdvanceRound(now);
+    else stAutoReturnLobby(now, true);
+  }, wait);
 }
 // Banking: the status claim ("playing" → "scoreboard") is
 // the exactly-once gate; the claimer writes the totals from
@@ -3204,6 +3387,9 @@ async function stBankRound(room){
     claimed = !!(res && res.committed);
   } catch(e){}
   if (!claimed){ mpState.stBankedFor = null; return; }
+  // v2.93.0: the claim takes a round trip, and stamps made in the last
+  // moment land during it: bank the seats as they are now.
+  if (mpState.room && (mpState.room.round || 1) === (room.round || 1)) room = Object.assign({}, room, { players: mpState.room.players || room.players });
   const players = room.players || {};
   const totals = Object.assign({}, room.totals || {});
   const roundScores = {};
@@ -3262,14 +3448,14 @@ function stBeatTick(){
     if (line) line.textContent = RRG.t("st.lobbyIn", { s: Math.ceil(remain / 1000) });
     if (remain <= 0){
       stStopBeat();
-      if (mpCanManage()) stAutoReturnLobby(room);
+      if (mpState.isHost) stAutoReturnLobby(room);
     }
     return;
   }
   if (line) line.textContent = RRG.t("st.beatLine", { s: Math.ceil(remain / 1000) });
   if (remain <= 0){
     stStopBeat();
-    if (mpCanManage()) stAdvanceRound(room);
+    if (mpState.isHost) stAdvanceRound(room);
   }
 }
 async function stAdvanceRound(room){
@@ -3295,8 +3481,7 @@ async function stAdvanceRound(room){
     beatEndsAt: null, roundScores: null, recapEndsAt: null, beatWindowMs: null
   };
   Object.keys(room.players || {}).forEach(function(id){
-    updates["players/" + id + "/stRound"] = 0;
-    updates["players/" + id + "/stVerse"] = null;
+    stSeatReset(updates, id, 0);
     updates["players/" + id + "/heldOut"] = (room.players[id] && room.players[id].online === false) ? true : null;
   });
   try { await mpState.roomRef.update(updates); } catch(e){}
@@ -3885,7 +4070,11 @@ function sdSoloStart(){
   if (transGateBlock()) return;
   if (stSolo && stSolo.timer) clearTimeout(stSolo.timer);
   stSolo = { settings: stReadSettings(), passage: pickerPassageData(),
-    round: 1, total: 0, startAt: 0, endsAt: 0, timer: null };
+    round: 1, total: 0, startAt: 0, endsAt: 0, timer: null,
+    // v2.93.0: a fresh set of blanks every match. The seed was fixed,
+    // so Try again, and every later day, hid the same words.
+    seed: "solo|" + Math.random().toString(36).slice(2) };
+  sdStage.goShownFor = null;
   stSoloCountdown();
 }
 function stSoloCountdown(){
@@ -3902,7 +4091,7 @@ function stSoloCountdown(){
 function stSoloBegin(){
   $("testPanel").classList.remove("hidden");
   if (!stSolo) return;
-  const seq = stBuildRound(stSolo.passage, stSolo.settings, stSolo.round, "solo");
+  const seq = stBuildRound(stSolo.passage, stSolo.settings, stSolo.round, stSolo.seed);
   const verses = seq.verses.map(function(v){
     return { c: v.c, v: v.v, tokens: stTokensFor(stSolo.passage.ver, v.c, v.v) };
   });
@@ -3914,9 +4103,10 @@ function stSoloBegin(){
   stSkipEmptyVerses();
   sdStage.soloPhase = "round";
   sdApplyStage();
+  stSyncFinishedChrome(null);
   stRenderVerse();
   const inp = $("stInput");
-  if (inp){ inp.value = ""; inp.disabled = false; try { inp.focus({ preventScroll: true }); } catch(e){} }
+  if (inp){ stInputClear(); inp.disabled = false; stInputFocus(stSolo.settings); }
   stStopClock();
   stSolo.endsAt = Date.now() + stSolo.settings.roundLenSec * 1000;
   mpState.stClockTimer = setInterval(stSoloClockTick, 250);
@@ -4170,9 +4360,11 @@ function botStartRound(room){
     const sim = mpState.bots[botId] = {
       roundKey: roundKey,
       timer: null,
-      verseIdx: 0,
-      wordIdx: 0,
-      points: 0,
+      // v2.93.0: a new host (or a host who refreshed) carries the bot
+      // on from its seat; it used to start the round again at 0.
+      verseIdx: p.stVerse || 0,
+      wordIdx: p.stWord || 0,
+      points: p.stRound || 0,
       acc: diff.minAcc + Math.random() * (diff.maxAcc - diff.minAcc),
       difficulty: p.difficulty || "medium",
       verses: verses,
@@ -4221,7 +4413,7 @@ function botWriteProgress(botId, sim){
   let words = sim.wordIdx || 0;
   for (let i = 0; i < sim.verseIdx && i < sim.masks.length; i++) words += (sim.masks[i] || []).length;
   mpState.roomRef.child("players/" + botId).update({
-    stRound: sim.points, stVerse: Math.min(sim.verseIdx, 999), stWords: words
+    stRound: sim.points, stVerse: Math.min(sim.verseIdx, 999), stWord: sim.wordIdx || 0, stWords: words
   }).catch(function(){});
 }
 
@@ -4368,6 +4560,17 @@ function mpRestoreSession(){
   if (p && p.then) p.then(clear, clear);
   return p;
 }
+// v2.93.0: a link or an invite that can't be joined (already started,
+// full, closed) says so where the player lands. The reason was written
+// into the Multiplayer panel, which that player never saw: the page just
+// asked how they wanted to play.
+function stJoinSettle(){
+  if (mpState.active) return;
+  const why = $("mpStatus").textContent;
+  sdSetChooseStep("multi");
+  if (why) RRG.toast(why);
+  setTimeout(function(){ try { $("mpStatus").scrollIntoView({ block: "center" }); } catch(e){} }, 60);
+}
 async function mpRestoreSessionRun(){
   if (mpRestoreTried || mpState.active || !mpState.enabled) return;
   mpRestoreTried = true;
@@ -4409,6 +4612,7 @@ async function mpRestoreSessionRun(){
   if (inviteCode){
     $("mpRoomCodeInput").value = inviteCode;
     await mpJoinRoom();
+    stJoinSettle();
     return;
   }
   // v2.35.0 (Bug D): a ?code= room link joins directly, as
@@ -4425,6 +4629,7 @@ async function mpRestoreSessionRun(){
     if (!(sRec && sRec.code === urlCode && sRec.game === "stamp")){
       $("mpRoomCodeInput").value = urlCode;
       await mpJoinRoom();
+      stJoinSettle();
       return;
     }
   }
@@ -4477,6 +4682,7 @@ async function mpRestoreSessionRun(){
     if (s.name && !$("mpNameInput").value) $("mpNameInput").value = s.name;
     rrgSessionClear();
     await mpJoinRoom();
+    stJoinSettle();
     return;
   }
   rrgSessionClear();
@@ -5483,11 +5689,17 @@ $("stBank").addEventListener("click", function(e){
   const expected = stExpected();
   if (!expected) return;
   if (btn.getAttribute("data-norm") === expected.norm){
+    const chip = stBankChipsFor(stPlay.verseIdx)[parseInt(btn.getAttribute("data-chip"), 10)];
+    if (chip) chip.spent = true;
     stStampWord();
   } else stWrongWord(btn);
 });
 $("stInput").addEventListener("input", stOnInput);
+$("stInput").addEventListener("compositionend", stOnComposed);
 $("stInput").addEventListener("keydown", function(e){
+  // While the keyboard is still building a word its keys are its own;
+  // Enter then stamps as soon as the word is let go.
+  if (e.isComposing || e.keyCode === 229){ if (e.key === "Enter") stTyped.commit = true; return; }
   if (e.key === " " || e.key === "Enter"){ e.preventDefault(); stCommitInput(); }
 });
 $("stWordBtn").addEventListener("click", stCommitInput);
@@ -5761,7 +5973,9 @@ function mpDeriveStage(){
   /* v2.38.0: the solo "choose" phase presents as the
      pregame stage; Stamp's countdown / round / result
      phases keep their own stage names. */
-  return { stage: sdStage.soloPhase === "choose" ? "pregame" : sdStage.soloPhase, beat: "" };
+  // v2.93.0: a solo round is always the stamping beat, so its bar names
+  // the passage (it said "Round in progress").
+  return { stage: sdStage.soloPhase === "choose" ? "pregame" : sdStage.soloPhase, beat: sdStage.soloPhase === "round" ? "recite" : "" };
 }
 // Where each panel lives on each stage (DESIGN.md §4 + Appendix
 // A). "main" = the centre column; "railPlayers"/"railChat" = the
@@ -5801,7 +6015,9 @@ function sdPlacements(stage, beat, desktop){
     if (desktop){ put("mpPlayerList", "railPlayers"); put("chatWrap", "railChat"); }
     else { put("mpPlayerList", "sheetPlayers"); put("chatWrap", "sheetChat"); }
   } else if (stage === "results"){
-    put("leaderboardPanel", "main"); put("sessionBoardWrap", "main");
+    put("leaderboardPanel", "main");
+    // v2.93.0: Match points waits for the lobby. On the results it was
+    // the same ranking once more, unreadable on the dark backdrop.
     // v2.40.0: the recap panel rides under the scoreboard
     // on the results stage (parity with Fast & Victorious).
     put("recapPanel", "main");
@@ -6111,7 +6327,8 @@ function sdSyncStageChrome(d){
     // The strip's avatar stack mirrors the room.
     const stack = $("railStripAvatars");
     if (stack && mpState.room){
-      stack.innerHTML = mpPlayerEntries(mpState.room).slice(0, 5).map(function(p){ return avatarHTML(p); }).join("");
+      const stackHTML = mpPlayerEntries(mpState.room).slice(0, 5).map(function(p){ return avatarHTML(p); }).join("");
+      if (stack._html !== stackHTML){ stack.innerHTML = stackHTML; stack._html = stackHTML; }
     }
   }
   // Result panel buttons that duplicate the standings' own

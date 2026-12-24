@@ -55,7 +55,7 @@ check("Next round acts only from a result (double tap)", /soloPhase !== "result"
 })();
 check("F&V: Try again runs the round start (fresh clock)", /\$\("retryBtn"\)[\s\S]{0,900}startSoloRound\(true\)/.test(fv));
 check("F&V: the typing box is selected when a round opens, solo and room", /inp\.focus\(/.test(fn(fv, "sdFocusTyping")) && /d\.stage === "recite" \|\| \(d\.stage === "round" && d\.beat === "recite"\)\)\) sdFocusTyping\(\)/.test(fv));
-check("Stamp: the word box is selected when a round opens", (st.match(/inp\.focus\(\{ preventScroll: true \}\)/g) || []).length >= 2);
+check("Stamp: the word box is selected when a round opens", (st.match(/stInputFocus\((stSolo\.settings|stRoomSettings\(room\))\)/g) || []).length === 2 && /focus\(\{ preventScroll: true \}\)/.test(fn(st, "stInputFocus")));
 
 // 4
 check("Stamp solo: score and run are on screen", /id="stLiveScore"/.test(st) && /id="stLiveStreak"/.test(st) && /stLivePaint\(\)/.test(fn(st, "stRenderVerse")));

@@ -4154,12 +4154,12 @@ const RRG_STRINGS = {
   "st.stampBtn":       { en: "Stamp", ko: "찍기" },
   "st.skipBtn":        { en: "Skip verse", ko: "구절 건너뛰기" },
   "st.firstStamp":     { en: "{name} stamped that verse first!", ko: "{name}님이 그 구절을 가장 먼저 완성했어요!" },
-  "st.sequenceDone":   { en: "You finished the verse sequence!", ko: "구절 순서를 모두 마쳤어요!" },
+  "st.sequenceDone":   { en: "You finished every verse!", ko: "모든 구절을 마쳤어요!" },
   "st.spectating":     { en: "You're watching this round — you'll be seated from the next round.", ko: "이번 라운드는 관전 중이에요 — 다음 라운드부터 자리에 앉아요." },
   /* v2.39.0 (Wave 4b — note #19): the finished-sequence
      waiting line in Stamp's round panel. Korean is Muse's
      draft, as everywhere. */
-  "st.waitLine":       { en: "You stamped the whole course! Waiting for the round to end — {t} left.", ko: "전 과정을 다 찍었어요! 라운드가 끝나기를 기다리는 중 — {t} 남았어요." },
+  "st.waitLine":       { en: "Waiting for the others. {t} left.", ko: "다른 사람들을 기다리는 중이에요. {t} 남았어요." },
   "st.watchingPill":   { en: "Watching", ko: "관전 중" },
   "st.standingsH":     { en: "Scoreboard", ko: "점수판" },
   "st.thRound":        { en: "Round", ko: "라운드" },
@@ -4176,7 +4176,7 @@ const RRG_STRINGS = {
   "st.gameRecapH":     { en: "Game recap", ko: "게임 요약" },
   "st.recapYou":       { en: "You earned {pts} this round", ko: "이번 라운드에서 {pts}을 얻었어요" },
   "st.recapRunners":   { en: "Runners-up", ko: "다음 순위" },
-  "st.matchTie":       { en: "It's a tie at the top — {n} pts each!", ko: "꼭대기가 동점이에요 — 각 {n}점!", one: "It's a tie at the top — {n} pt each!" },
+  "st.matchTie":       { en: "It's a tie at the top — {n} pts each!", ko: "공동 1위예요! 각 {n}점!", one: "It's a tie at the top — {n} pt each!" },
   "st.yourScore":      { en: "Your score", ko: "내 점수" },
   /* v2.89.0: the solo result waits for you; the running score and the
      line for a wrong word. */
@@ -4185,7 +4185,7 @@ const RRG_STRINGS = {
   "st.notNext":        { en: "That word doesn't go here. Try another one.", ko: "이 자리에 맞는 단어가 아니에요. 다른 단어를 골라 보세요." },
   "st.soloFinal":      { en: "Final score: {n} pts", ko: "최종 점수: {n}점", one: "Final score: {n} pt" },
   "st.soloRoundScore": { en: "Round {x} of {n} — {pts} pts", ko: "{n}라운드 중 {x}라운드 — {pts}점", one: "Round {x} of {n} — {pts} pt", count: "pts" },
-  "st.timeUp":         { en: "Time! The round is over.", ko: "시간 끝! 라운드가 끝났어요." },
+  "st.timeUp":         { en: "The round is over.", ko: "라운드가 끝났어요." },
   "st.raceYou":        { en: "You", ko: "나" },
   /* ── impostor page (impostor.html) ── */
   "imp.tagline":       { en: "Everyone knows the word but one. Find the pretender.", ko: "한 사람만 단어를 몰라요. 가짜를 찾아내세요." },

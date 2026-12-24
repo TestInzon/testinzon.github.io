@@ -15,7 +15,7 @@ const fn = (src, name) => { const i = src.indexOf("\nfunction " + name + "("); i
 
 // 1 — run the real skip with a line showing
 const said = [];
-const ctx = { stPlay: { finished: false, verseIdx: 0, wordIdx: 3, lastStamp: 2, verses: [{}, {}] }, stFeedback: t => said.push(t), stSkipEmptyVerses(){}, stWriteProgress(){}, stAfterProgress(){} };
+const ctx = { stPlay: { finished: false, verseIdx: 0, wordIdx: 3, lastStamp: 2, verses: [{}, {}] }, stFeedback: t => said.push(t), stSkipEmptyVerses(){}, stWriteProgress(){}, stAfterProgress(){}, stInputClear(){}, stSoloMaybeDone(){} };
 vm.createContext(ctx); vm.runInContext(fn(st, "stSkipVerse") + "\nstSkipVerse();", ctx);
 check("Skip verse moves on and clears the line", ctx.stPlay.verseIdx === 1 && said.length === 1 && said[0] === "");
 check("a solo round opens with no line left over", /stFeedback\(""\)/.test(fn(st, "stSoloBegin")));

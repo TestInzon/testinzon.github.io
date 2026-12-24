@@ -2018,6 +2018,56 @@ html.sd-guest-setup #sdHold{ display:none; }
 .st-chip:hover{ border-color:var(--accent); }
 .st-chip:active{ transform:scale(.95); }
 .st-shake{ animation:stShake .3s ease-in-out; }
+.st-chip.st-spent{ visibility:hidden; }   /* v2.93.0: a stamped chip keeps its place */
+/* v2.93.0: the clock, the verse and the word bank share the first screen
+   (the bank used to start below the fold on a phone, and on a laptop once
+   the race was showing). The round bar already names the round. */
+#stLenModes{ flex-wrap:wrap; }   /* four lengths ran past the card on a phone */
+body.game-page.stamp-page.in-round #testPanel > h2{ display:none; }
+body.game-page.stamp-page.in-round #testPanel{ display:flex; flex-direction:column; }
+body.game-page.stamp-page.in-round #testPanel .live-grade{ margin-bottom:8px; }
+body.game-page.stamp-page #testPanel:not(.st-finished) .st-wait-line{ display:none; }
+@media (min-width:601px) and (max-height:900px){
+  body.game-page.stamp-page .st-verse{ line-height:1.85; min-height:0; }
+  body.game-page.stamp-page.in-round #testPanel .racebar{ margin-top:4px; }
+}
+@media (max-width:600px){
+  body.game-page.stamp-page #testPanel{ padding-top:14px; }
+  body.game-page.stamp-page #testPanel #stRoundLine{ margin:0 0 4px; }
+  body.game-page.stamp-page.in-round #testPanel .live-grade,
+  body.game-page.stamp-page #testPanel .target-bar{ margin-bottom:6px; }
+  body.game-page.stamp-page .st-verse{ line-height:1.75; padding:10px 14px; font-size:1.15rem; min-height:0; }
+  body.game-page.stamp-page #stageMain .st-chip{ padding:8px 12px; min-height:44px; }
+  body.game-page.stamp-page .st-input-row input{ min-width:0; }
+  /* the race rides under the words on a phone, never between them */
+  body.game-page.stamp-page #testPanel .racebar{ order:5; }
+}
+/* the players beside a round: small round buttons, so every name shows */
+body.game-page .sd-rail-players .seat-card .player-line{ gap:6px; }
+body.game-page .sd-rail-players .seat-card .seat-main{ flex:1 1 auto; min-width:0; }
+body.game-page .sd-rail-players .seat-card .seat-badge{ font-size:0; padding:0; border:0; background:none; }
+body.game-page .sd-rail-players .seat-card .seat-badge::before{ width:14px; height:14px; font-size:14px; color:#C98A00; }
+body.game-page .sd-rail-players .seat-card button.row-menu-btn,
+body.game-page .sd-rail-players .seat-card button.bot-remove{ flex:none; width:28px; min-width:0; height:28px; min-height:0; padding:0;
+  border-width:2px; border-radius:50%; box-shadow:none; font-size:.85rem; line-height:1; }
+/* results: the recap already lists every place, round and total, so the
+   same table no longer sits above it giving the podium away. */
+body.stamp-page #stageRoot[data-stage="results"]:has(#recapPanel:not(.hidden)) #leaderboardPanel table.leaderboard{ display:none; }
+/* Stamp's board has four short columns: it stays a table on a phone (the
+   phone rows below are Fast & Victorious's six, and hid Stamp's totals) */
+@media (max-width:699px){
+  body.stamp-page .leaderboard{ display:table; }
+  body.stamp-page .leaderboard thead{ display:table-header-group; }
+  body.stamp-page .leaderboard tbody{ display:table-row-group; }
+  body.stamp-page .leaderboard tbody tr{ display:table-row; }
+  body.stamp-page .leaderboard tbody td:nth-child(n){ display:table-cell; padding:8px 6px; text-align:left; font-size:.95rem; color:var(--ink); }
+}
+/* the podium comes first; the ranking under it waits for the winner. It
+   used to sit above, so on a phone, or with ten players on any screen,
+   the podium played below the fold. */
+body.stamp-page #recapPanel[data-recap-mode="game"]:not(.hidden){ display:flex; flex-direction:column; }
+body.stamp-page #recapPanel[data-recap-mode="game"] #recapBoardWrap{ order:1; margin-top:12px; visibility:hidden; opacity:1; }
+body.stamp-page #recapPanel[data-recap-mode="game"]:is([data-recap-phase="reveal-1"],[data-recap-phase="gather"],[data-recap-phase="rest"]) #recapBoardWrap{ visibility:visible; }
 /* v2.89.0: a wrong word turns red where it was tapped or typed, and the
    line that says so keeps its place, so the chips never move under a
    finger. The ID outranks the frame's own button rules. */

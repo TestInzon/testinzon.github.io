@@ -14,6 +14,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.93.0] — 2026-12-24 AEDT — Stamp the Word played end to end: alone, with bots, ten in a room
+
+**Status: 🚀 DEPLOYED to Test** (revert point e84c4f9). **Asked by:** the owner (stress test Stamp for single players with bots and for multiplayer, every mode, Dec 24 call). **Files:** stamp.html, app.css, lobby.css, app-common.js (four strings), the live pages (`?v=2.93.0`), tests/check-v2930.js (NEW), tests/check-v2890.js, check-v2901.js. EN + KO. No Firebase rules change; a room gains two small fields (`startLock`, a seat's `stWord`). Points, streak rule and settings are unchanged.
+
+- **A second match works.** After a match, or Close game, the next one opened with no verse and frozen bots and never ended. Root cause: every client keys a round's set-up to `round`, and the return to the lobby reused the old number. It now moves on.
+- **Rounds end when they're done:** solo as soon as the last verse is finished, a room when nobody is left to play. Both used to sit out the clock.
+- **Typing on phones and in Korean:** clearing the box while the keyboard was still building a word broke every word after it. The box now waits for the keyboard to let go. On a phone with the word bank on, the keyboard no longer opens over the chips.
+- **A missing host can't freeze the room:** if the host drops, a co-host and then the longest-seated player moves the round, the scoreboard and the final results on; the host role passes on in all of them, and no longer closes the match.
+- **A refresh keeps your place and points**, and the bots'. One client writes a round's start; the bank reads the seats at their latest.
+- **Race bar** starts each round at zero (one field was never reset; all seat resets now go through one function).
+- **Lobby Preview** showed an empty text; it shows the room's passage again, after a change too.
+- **A link or invite that can't be joined** says why; it used to land on "How do you want to play?".
+- **Word bank:** a stamped chip leaves its gap, so the next tap can't land on a word that slid over. Blanks are fresh every match. Hiding starts at 10% and every verse hides at least one word (0% left nothing to play).
+- **Screens:** clock, verse and word bank share a phone's first screen, the race rides under them; your points and streak show in a room; names fit in the player rail and in the phone lobby; the podium comes first (it played below the fold) and the results list the ranking once instead of four times; the four round lengths wrap.
+- **Traffic:** the drop mark is written once per seat, not on every snapshot by every player.
+
+---
+
 ## 🚀 [2.92.0] — 2026-12-24 AEDT — Fast & Victorious from start to finish, alone and with ten in one lobby
 
 **Status: 🚀 DEPLOYED to Test** (revert point c7c41cc). **Asked by:** the owner ("complete the full user journey for both the single and multiplayer… Let's do 10 people playing on one lobby, from start to finish… smooth as butter and as intended"; "constantly check for any UX and UI anomalies… on mobile, and desktop", Dec 24 call). **Files:** fast-victorious.html, stamp.html, app-common.js, app.css, lobby.css, race-bar.js, race3d.js, the live pages (`?v=2.92.0`), tests/check-v2920.js (NEW), tests/check-v2566.js, check-v2650.js, check-v2652.js, check-v2661.js. EN + KO. No Firebase rules change (a room gains one small field, `flip`, that goes with the room).
