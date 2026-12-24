@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.102.2] — 2026-12-24 AEDT — Fast & Victorious: the start lights hang clear
+
+**Status: 🚀 DEPLOYED to Test** (revert point 2.102.1). **Files:** fv-cine.css, fv-cine.js, every page (`?v=2.102.2`). No words changed. No database rules change.
+
+- On a computer the start lights touched the passage plate; they hang lower now. A last stretch call still on screen goes as you cross the line.
+
+---
+
 ## 🚀 [2.102.1] — 2026-12-24 AEDT — Impostor: the icon is the new wolf too
 
 **Status: 🚀 DEPLOYED to Test** (revert point 994f067). **Asked by:** the owner ("match the wolf to the picture made there", 24 Dec 2026). **Files:** assets/icons/icon-impostor.webp, every page (`?v=2.102.1`). No Firebase change.

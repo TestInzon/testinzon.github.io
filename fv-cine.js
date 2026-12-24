@@ -140,6 +140,7 @@
   /* ── The finish line ── */
   function cross(o){
     var ms = o.late ? 1000 : 1250;
+    if (tag){ clearTimeout(tagT); tag.style.visibility = "hidden"; }
     open("cross", '<div class="cn-dim"></div><div class="cn-lines"></div><div class="cn-slash"></div>' +
       '<div class="cn-words"><div><span class="cn-big">' + esc(o.big) + "</span>" + (o.sub ? '<span class="cn-sub">' + esc(o.sub) + "</span>" : "") + "</div></div>" +
       (o.late ? "" : '<div class="cn-pass"><div class="cn-kart">' + kart(o.avatarId) + "</div></div>"));
