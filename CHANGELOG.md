@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.94.8] — 2026-12-24 AEDT — Phone lobby during a round: names in full
+
+**Status: 🚀 DEPLOYED to Test** (revert point 04ae633). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** lobby.css, every page (`?v=2.94.8`), tests/check-v2920.js. No words changed. No Firebase change.
+
+- **Stepped out of a round on a phone,** a player's "Reciting" chip squeezed the name beside it to a letter or two. The chip now sits under the name. Fast & Victorious and Stamp.
+- **Stamp, phone lobby:** a bot's ✕ covered its face; it sits on the card's corner now.
+- **Checks:** check-v2920 (65).
+
 ## 🚀 [2.94.7] — 2026-12-24 AEDT — Impostor: a double tap presses one button, not two
 
 **Status: 🚀 DEPLOYED to Test** (revert point cca3f6c). **Asked by:** the owner (stress test Impostor until it's ready for people, Dec 24 call). **Files:** impostor.html, app.css, every page (`?v=2.94.7`), tests/check-v2947.js. No words changed. No Firebase change. Found by playing a round on Test itself at phone size.

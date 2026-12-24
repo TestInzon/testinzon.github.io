@@ -319,7 +319,8 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
   body.game-page #lobbyPanel.lv3 #mpPlayerList li.seat-card{ min-height:68px; padding:10px; }
   body.game-page #lobbyPanel.lv3 .seat-card .player-line{ flex-direction:row; text-align:left; align-items:center; gap:7px; flex-wrap:wrap; }
   body.game-page #lobbyPanel.lv3 .seat-card .avatar-img{ width:38px; height:38px; padding:2px; }
-  body.game-page #lobbyPanel.lv3 .seat-card .seat-main{ flex:1 1 0; width:auto; }
+  body.game-page #lobbyPanel.lv3 .seat-card .seat-main{ flex:1 1 calc(100% - 45px); width:auto; }   /* v2.94.8: a "Reciting" chip goes under the name; beside it, "Grace" was cut to "G" */
+  body.game-page #lobbyPanel.lv3 .seat-card .seat-pill{ font-size:.75rem; padding:2px 8px; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
   /* v2.65.3: one line, cut with … rather than broken mid-word ("Bartholome/w") */
   body.game-page #lobbyPanel.lv3 .seat-card .seat-name{ font-size:.95rem; display:block; -webkit-line-clamp:unset; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; overflow-wrap:normal; }
   body.game-page #lobbyPanel.lv3 .seat-card .seat-badge{ left:10px; transform:none; top:-11px; font-size:.7rem; }
@@ -349,6 +350,7 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
   body.game-page .pg-bar #mpStartBtn{ white-space:nowrap; padding-left:14px; padding-right:14px; font-size:1.1rem; }
   /* v2.65.2: a long name ran under a bot's ✕ or Stamp's ⋯ in the corner */
   body.game-page #stageMain #lobbyPanel.lv3 .seat-card:not(:has(.row-menu-btn)) .bot-remove{ top:-10px; right:-8px; }
+  body.game-page #stageMain #lobbyPanel.lv3 .seat-card:has(.row-menu-btn) .bot-remove{ top:-10px; left:-8px; }   /* v2.94.8: it covered the bot's face (Stamp) */
   body.game-page #lobbyPanel.lv3 .seat-card:has(.row-menu-btn):has(.bot-remove) .seat-main,
   body.game-page #lobbyPanel.lv3 .seat-card:has(.row-menu-btn) .seat-main{ padding-right:26px; }
   /* v2.65.1: a stranger's friend-request button squeezed the name to
