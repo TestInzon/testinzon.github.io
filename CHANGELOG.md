@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.94.1] — 2026-12-24 AEDT — Stamp the Word: the typing row goes once you've finished
+
+**Status: 🚀 DEPLOYED to Test** (revert point 7841a12). **Asked by:** the owner (stress test Stamp, Dec 24 call). **Files:** app.css, every page (`?v=2.94.1`), tests/check-v2930.js.
+
+- The word box, Stamp and Skip verse stayed on screen, dead, while a finished player waited for the others. Root cause: the rows' own `display:flex` beat the `hidden` attribute. Every other hidden element on the page was checked in the start, lobby, round, finished and results screens; these two were the only ones.
+
+---
+
 ## 🚀 [2.94.0] — 2026-12-24 AEDT — 🎭 Impostor: made playable start to finish, alone and in a room of ten
 
 **Status: 🚀 DEPLOYED to Test** (revert point 292b88d). **Asked by:** the owner ("stress test and analyze… imposter… single players who play with bots, and multiplayer. And all the modes", call, 24 Dec 2026). **Files:** impostor.html, impostor-bank.js, app-common.js, app.css, origin.html (its Korean game name), every page (`?v=2.94.0`), tests/check-v2940.js (NEW), tests/check-v2450.js, check-v2541.js, check-v2581.js. EN + KO throughout. No Firebase rules change. Impostor stays hidden from the menus.

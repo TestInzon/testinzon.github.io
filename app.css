@@ -2048,6 +2048,9 @@ body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:
 .st-chip:hover{ border-color:var(--accent); }
 .st-chip:active{ transform:scale(.95); }
 .st-shake{ animation:stShake .3s ease-in-out; }
+/* v2.94.1: the rows' own flex kept them on screen after they were hidden, so
+   the box and Skip stayed, dead, while you waited for the others */
+#stInputRow[hidden], #stSkipRow[hidden]{ display:none; }
 .st-chip.st-spent{ visibility:hidden; }   /* v2.93.0: a stamped chip keeps its place */
 /* v2.93.0: the clock, the verse and the word bank share the first screen
    (the bank used to start below the fold on a phone, and on a laptop once

@@ -100,6 +100,7 @@ check("the pickers get the passage, never the whole room", /mpApplyPassage\(room
 check("a failed link or invite is explained", (st.match(/await mpJoinRoom\(\);\n\s+stJoinSettle\(\);/g) || []).length === (st.match(/await mpJoinRoom\(\);/g) || []).length && /RRG\.toast\(why\)/.test(fn("stJoinSettle")));
 check("points show in a room, not only solo", /row\.hidden = !stPlay;/.test(fn("stLivePaint")));
 check("phone seats share the row evenly", !/#mpPlayerList\{ grid-template-columns:1fr 1fr/.test(lob));
+check("the typing row and Skip really go once you have finished", /#stInputRow\[hidden\], #stSkipRow\[hidden\]\{ display:none; \}/.test(css));
 check("the podium comes before the ranking", /\[data-recap-mode="game"\] #recapBoardWrap\{ order:1;/.test(css));
 ["st.timeUp", "st.sequenceDone", "st.waitLine", "st.matchTie"].forEach(k => { const m = app.match(new RegExp('"' + k.replace(".", "\\.") + '":\\s*\\{ en: "([^"]+)", ko: "([^"]+)"')); check(k + " has English and Korean", !!(m && m[1] && /[가-힣]/.test(m[2]))); });
 
