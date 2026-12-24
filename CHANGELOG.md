@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.101.0] — 2026-12-24 AEDT — Stamp the Word, the film
+
+**Status: 🚀 DEPLOYED to Test** (revert point 6abe880). **Asked by:** the owner ("…starts and ends satisfyingly, and uses satisfying sound … and triple AAA animation", "cinematic in approach … Apply this mindset to all the games", 24 Dec 2026). **Files:** stamp-film.js, stamp-film.css (NEW), stamp.html, sfx.js (seven stand-in sounds until the ElevenLabs set), app-common.js (words), every page (`?v=2.101.0`), tests/check-v21010.js (NEW), check-v2-scripts.js, check-v2500.js, check-v2650.js, check-v2661.js, check-v2980.js. EN + KO. No Firebase change.
+
+- **Start:** a title card on the art itself, in wide-screen bars: the round, the passage stamped on, 3-2-1, GO!
+- **Stamping:** each word leaves an ink ring and its points; 5, 10 and 20 in a row are called out and the page warms with the run; a finished verse is sealed and lifts away while the next is already in play. The last ten seconds redden and tick.
+- **End:** time is called; the score counts up and lands, the last screen on the match's total; a new best gets its gold seal. In a room the podium opens the results in full colour, each place landing.
+- **Fixed on the way:** with a podium, the results opened by announcing "Round 3 of 3" in large letters: the winner's line was called before the podium had shown it. It is now called when 1st place lands.
+- **Shorter setup notes.** With reduced motion nothing moves, shakes or flies; the words still show.
+
+---
+
 ## 🚀 [2.100.2] — 2026-12-24 AEDT — Impostor: the lobby keeps its players and chat after a round
 
 **Status: 🚀 DEPLOYED to Test** (revert point 6abe880). **Asked by:** the owner ("stress test it", 24 Dec 2026). **Files:** impostor.html, every page (`?v=2.100.2`), tests/check-v21002.js (NEW). No Firebase change.

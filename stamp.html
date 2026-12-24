@@ -11,11 +11,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.100.2">
-<link rel="stylesheet" href="status.css?v=2.100.2">
-<link rel="stylesheet" href="icons.css?v=2.100.2">
-<script src="icons.js?v=2.100.2"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.100.2">
+<link rel="stylesheet" href="app.css?v=2.101.0">
+<link rel="stylesheet" href="status.css?v=2.101.0">
+<link rel="stylesheet" href="icons.css?v=2.101.0">
+<script src="icons.js?v=2.101.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.101.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -69,16 +69,17 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.100.2">
-<link rel="stylesheet" href="nav-groups.css?v=2.100.2">
-<script src="nav-groups.js?v=2.100.2" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.101.0">
+<link rel="stylesheet" href="stamp-film.css?v=2.101.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.101.0">
+<script src="nav-groups.js?v=2.101.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.100.2">
-<script src="sfx.js?v=2.100.2"></script>
-<script src="conn.js?v=2.100.2"></script>
-<script src="liquid-glass.js?v=2.100.2" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.100.2">
-<script src="lobby.js?v=2.100.2"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.101.0">
+<script src="sfx.js?v=2.101.0"></script>
+<script src="conn.js?v=2.101.0"></script>
+<script src="liquid-glass.js?v=2.101.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.101.0">
+<script src="lobby.js?v=2.101.0"></script>
 </head>
 <body class="game-page stamp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -224,8 +225,9 @@ try {
 <div class="panel hidden" id="countdownPanel">
   <div class="cd-wrap">
     <canvas class="cd-cloud" id="cdCloud" width="320" height="210"></canvas>
-    <p class="cd-ready" data-i18n="sd.getReady">Get ready…</p>
+    <p class="cd-ready" id="countRound"></p>
     <p class="note cd-ref" id="countRef"></p>
+    <p class="cd-ready cd-get" data-i18n="sd.getReady">Get ready…</p>
     <div class="cd-num" id="countNum">3</div>
   </div>
 </div>
@@ -396,8 +398,8 @@ try {
          and rides along for solo; the lobby carries its
          own copy for the host / co-hosts. -->
     <label class="switch-row"><input type="checkbox" id="stBankToggle" checked> <span data-i18n="st.bankLabel">Word bank</span></label>
-    <p class="note" data-i18n="st.bankNote">The verse's missing words appear as tappable chips under the verse — tap the right word to stamp it in. Typing works too. With it off, First letter gives you a hint, and that word earns 5.</p>
-    <p class="note" data-i18n="st.pointsNote">10 points a word, 30 a finished verse. From 5 right in a row each word earns 5 extra, from 10 in a row 10 extra.</p>
+    <p class="note" data-i18n="st.bankNote">Missing words appear as chips to tap. Typing works too. With it off, First letter gives a hint, and that word earns 5.</p>
+    <p class="note" data-i18n="st.pointsNote">10 points a word, 30 a verse. In a row, each word earns 5 more from the 5th and 10 more from the 10th.</p>
   </div>
   <!-- v2.2.8 (the owner: "Also allow them to play by themselves"): solo
        play always existed, but the only way in was the study panel's
@@ -768,14 +770,15 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.100.2"></script>
-<script src="translations-niv1984.js?v=2.100.2"></script>
-<script src="translations-korean.js?v=2.100.2"></script>
-<script src="firebase-config.js?v=2.100.2"></script>
-<script src="status.js?v=2.100.2"></script>
-<script src="app-common.js?v=2.100.2"></script>
-<script src="race-bar.js?v=2.100.2"></script>
-<script src="stamp-words.js?v=2.100.2"></script>
+<script src="translations-niv2011.js?v=2.101.0"></script>
+<script src="translations-niv1984.js?v=2.101.0"></script>
+<script src="translations-korean.js?v=2.101.0"></script>
+<script src="firebase-config.js?v=2.101.0"></script>
+<script src="status.js?v=2.101.0"></script>
+<script src="app-common.js?v=2.101.0"></script>
+<script src="race-bar.js?v=2.101.0"></script>
+<script src="stamp-words.js?v=2.101.0"></script>
+<script src="stamp-film.js?v=2.101.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -2982,8 +2985,11 @@ function stRenderBank(){
   stBankSpend(chips, mask.slice(0, stPlay.wordIdx).map(function(i){ return verse.tokens[i].norm; }));
   // v2.93.0: a stamped chip leaves its gap. The rest used to close up,
   // so the next tap could land on a different word and end the run.
+  // A new verse's chips are dealt out; a stamp only redraws them.
+  box.classList.toggle("sf-deal", box._dealt !== chips);
+  box._dealt = chips;
   box.innerHTML = chips.map(function(c, i){
-    return '<button type="button" class="st-chip' + (c.spent ? " st-spent" : "") + '"' + (c.spent ? ' disabled aria-hidden="true" tabindex="-1"' : "") + ' data-chip="' + i + '" data-norm="' + escapeHTML(c.norm) + '">' + escapeHTML(stChipLabel(c.raw)) + "</button>";
+    return '<button type="button" style="--i:' + i + '" class="st-chip' + (c.spent ? " st-spent" : "") + '"' + (c.spent ? ' disabled aria-hidden="true" tabindex="-1"' : "") + ' data-chip="' + i + '" data-norm="' + escapeHTML(c.norm) + '">' + escapeHTML(stChipLabel(c.raw)) + "</button>";
   }).join("");
   box.classList.remove("hidden");
 }
@@ -3020,6 +3026,10 @@ function stRenderVerse(){
   // too, like every other recite step ("Revelation 1:1 · NIV 2011").
   const refLine = RRG.refText("Revelation " + verse.c + ":" + verse.v) + (stPlay.ver ? " · " + RRG.verName(stPlay.ver) : "");
   box.innerHTML = '<div class="st-verse-ref">' + escapeHTML(refLine) + "</div>" + html;
+  box.setAttribute("data-heat", String(stHeat(stSfx.run)));
+  // The next verse slides in under the sealed one, already in play.
+  const verseKey = stPlay.verseIdx + "|" + stPlay.masks.length + "|" + (stPlay.solo ? (stSolo ? stSolo.round : 0) : stPlay.logKey);
+  if (box._verse !== verseKey){ box._verse = verseKey; box.classList.remove("sf-in"); void box.offsetWidth; box.classList.add("sf-in"); }
   if (line){
     const roundNo = stPlay.solo ? (stSolo ? stSolo.round : 1) : ((mpState.room && mpState.room.matchRound) || 1);
     const roundTotal = stPlay.solo ? (stSolo ? stSolo.settings.roundsTotal : 1) : stRoomSettings(mpState.room).roundsTotal;
@@ -3153,6 +3163,23 @@ function stUnwatchClaims(){
 // a run of 5 or more), a chime for each finished verse and the
 // finish sound at the end of the sequence.
 const stSfx = { run: 0 };
+// v2.101.0: the film (stamp-film.js). Every call is a no-op without it.
+function stFilm(name){
+  const F = window.StampFilm;
+  if (F && typeof F[name] === "function") try { F[name].apply(F, Array.prototype.slice.call(arguments, 1)); } catch(e){}
+}
+// The film follows the stage: the title card names the round, and leaving
+// a round, by any door, takes all of it off the screen.
+function stFilmStage(stage){
+  if (stage === "countdown"){
+    const room = mpState.room;
+    const at = room ? (room.matchRound || 1) : stSolo ? stSolo.round : 1;
+    const all = room ? stRoomSettings(room).roundsTotal : stSolo ? stSolo.settings.roundsTotal : 1;
+    $("countRound").textContent = all > 1 ? RRG.t("st.roundOf", { x: at, n: all }) : "";
+  } else if (stage === "pregame") stFilm("clear");
+  else if (stage !== "round") stFilm("last", 0);
+}
+function stHeat(run){ return run >= 10 ? 2 : run >= 5 ? 1 : 0; }
 function stStampWord(){
   if (!stExpected()) return;
   const hinted = stHinted();
@@ -3163,15 +3190,26 @@ function stStampWord(){
   else sfx("stamp");
   const mask = stPlay.masks[stPlay.verseIdx] || [];
   stPlay.lastStamp = mask[stPlay.wordIdx];
-  stPlay.points += stWordPoints(stSfx.run, hinted);
+  const earned = stWordPoints(stSfx.run, hinted), heat = hinted ? 0 : stHeat(stSfx.run);
+  stPlay.points += earned;
   // v2.39.0: the stamped-word count — the race bar's
   // numerator, written to the seat with the points.
   stPlay.words++;
   stPlay.wordIdx++;
   stLogKeep();
   stFeedback("");
-  if (stPlay.wordIdx >= mask.length) stCompleteVerse();
-  else stAfterProgress();
+  if (stPlay.wordIdx >= mask.length){
+    // The verse is drawn whole once more, so its seal lands on every word.
+    stRenderVerse();
+    stFilm("word", document.querySelector("#stVerse .st-pop"), earned, heat);
+    stFilm("sealed", $("stVerse"), RRG.t("st.sealed"), false);
+    stCompleteVerse();
+  } else {
+    stAfterProgress();
+    stFilm("word", document.querySelector("#stVerse .st-pop"), earned, heat);
+  }
+  if (!hinted && (stSfx.run === 5 || stSfx.run === 10 || stSfx.run === 20))
+    stFilm("streak", RRG.t("sd.liveStreak", { n: stSfx.run }), $("stVerse"), stSfx.run === 5 ? 1 : 2);
 }
 function stCompleteVerse(){
   const doneIdx = stPlay.verseIdx;
@@ -3181,10 +3219,9 @@ function stCompleteVerse(){
   stPlay.wordIdx = 0;
   stPlay.lastStamp = -1;
   stSkipEmptyVerses();
-  if (!stPlay.finished) setTimeout(function(){ sfx("seal"); }, 90);
   if (stPlay.finished){
     const solo = stPlay.solo;
-    setTimeout(function(){ sfx(solo ? "win" : "handin"); }, 90);
+    if (!solo) setTimeout(function(){ sfx("handin"); }, 260);
     stWriteProgress(true);
   }
   stAfterProgress();
@@ -3211,12 +3248,11 @@ function stSkipVerse(){
 // sit on "You finished" until the clock ran out.
 function stSoloMaybeDone(){
   if (!stPlay || !stPlay.solo || !stPlay.finished || !stSolo) return;
+  // A beat for the last verse's seal, then the end is called.
   const play = stPlay;
   stStopClock();
   $("stInput").disabled = true;
-  setTimeout(function(){
-    if (stPlay === play && stSolo && sdStage.soloPhase === "round") stSoloEndRound();
-  }, 900);
+  setTimeout(function(){ if (stPlay === play) stSoloTimeUp(); }, 480);
 }
 // Input handling: typing the exact next word stamps it the moment it is
 // complete; Space / Enter / the Stamp button commit the first word in the
@@ -3424,6 +3460,9 @@ function stRenderClock(remainMs, lenSec){
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   })();
   if (clock) clock.textContent = txt;
+  // The last ten seconds, for whoever is still stamping.
+  const secs = Math.ceil(remain / 1000);
+  stFilm("last", stPlay && !stPlay.finished && secs <= 10 ? secs : 0);
   if (fill) fill.style.width = Math.min(100, Math.max(0, remain / total * 100)) + "%";
   // v2.39.0 (Wave 4b — note #19): the same deadline, drawn
   // LARGE where a waiting player actually looks — the
@@ -3457,6 +3496,7 @@ function stClockTick(roomArg){
     stWriteProgress(true);
     const inp = $("stInput");
     if (inp) inp.disabled = true;
+    if (stPlay) stFilm("over", RRG.t(stPlay.finished ? "st.allSealed" : "st.time"), stPlay.finished);
     // The host banks the round; a manager who sees the room
     // still playing a moment later banks it instead (the
     // status claim inside stBankRound makes it exactly once).
@@ -3900,7 +3940,9 @@ function stRecapRenderGame(plan, sched, e, phase, reduced){
   gr.classList.toggle("holding", phase === "hold");
   Object.keys(sched.revealAt).forEach(function(place){
     const el = plan.podiumEls && plan.podiumEls[place];
-    if (el) el.classList.toggle("revealed", e >= sched.revealAt[place]);
+    if (!el) return;
+    if (!reduced && e >= sched.revealAt[place] && e < sched.revealAt[place] + 600 && !el.classList.contains("revealed")) stFilm("place", el.querySelector(".podium-trophy") || el, +place);
+    el.classList.toggle("revealed", e >= sched.revealAt[place]);
   });
   $("recapRunners").classList.toggle("on", e >= sched.gatherAt);
   $("recapGather").classList.toggle("on", e >= sched.gatherAt);
@@ -3920,6 +3962,10 @@ function stRecapRenderGame(plan, sched, e, phase, reduced){
   if (!plan.bannerDone && e >= sched.revealAt[1]){
     plan.bannerDone = true;
     if (mpState.room) stRenderScoreboard(mpState.room);
+    // The place lands and its confetti falls first; then the name, large.
+    if (!reduced && e < sched.revealAt[1] + 600) setTimeout(function(){
+      if (mpState.room && mpState.room.status === "finished") sdAnnounceResults();
+    }, 750);
   }
 }
 function stRecapSetPhase(phase){
@@ -4278,7 +4324,22 @@ function stSoloClockTick(){
   if (!stSolo || sdStage.soloPhase !== "round"){ stStopClock(); return; }
   const remain = stSolo.endsAt - Date.now();
   stRenderClock(remain, stSolo.settings.roundLenSec);
-  if (remain <= 0) stSoloEndRound();
+  if (remain <= 0) stSoloTimeUp();
+}
+// v2.101.0: time is called, the last word is seen, then the score.
+function stSoloTimeUp(){
+  if (!stSolo || sdStage.soloPhase !== "round" || !stPlay || stPlay.over) return;
+  const play = stPlay;
+  play.over = true;
+  stStopClock();
+  $("stInput").disabled = true;
+  $("stBank").querySelectorAll("button").forEach(function(b){ b.disabled = true; });
+  ["stWordBtn", "stSkipBtn", "stHintBtn"].forEach(function(id){ $(id).disabled = true; });
+  stFilm("over", RRG.t(play.finished ? "st.allSealed" : "st.time"), play.finished);
+  setTimeout(function(){
+    ["stWordBtn", "stSkipBtn"].forEach(function(id){ $(id).disabled = false; });
+    if (stPlay === play && stSolo && sdStage.soloPhase === "round") stSoloEndRound();
+  }, 1150);
 }
 function stSoloEndRound(){
   $("resultPanel").classList.remove("hidden");
@@ -4294,7 +4355,12 @@ function stSoloEndRound(){
   }
   sdStage.soloPhase = "result";
   sdApplyStage();
-  $("stSoloBig").textContent = String(pts);
+  stSolo.lastPts = pts;
+  const shown = stSolo.round >= stSolo.settings.roundsTotal ? stSolo.total : pts;
+  $("stSoloBig").textContent = String(shown);
+  const oldSeal = document.querySelector("#resultPanel .score-wrap .sf-seal");
+  if (oldSeal) oldSeal.remove();
+  stFilm("score", $("stSoloBig"), shown);
   const final = stSolo.round >= stSolo.settings.roundsTotal;
   const next = $("stSoloNextBtn");
   if (next) next.classList.toggle("hidden", final);
@@ -4363,8 +4429,10 @@ function stSavedLines(res, match){
 function stSoloPaint(){
   if (!stSolo || sdStage.soloPhase !== "result" || !stSolo.log.length) return;
   const final = stSolo.round >= stSolo.settings.roundsTotal;
-  $("stSoloCounts").textContent = RRG.t("st.soloRoundScore", { x: stSolo.round, n: stSolo.settings.roundsTotal, pts: stSolo.total });
-  $("stSoloLine").textContent = final ? RRG.t("st.soloFinal", { n: stSolo.total }) : RRG.t("st.soloNextLine");
+  // v2.101.0: the last screen lands on the match's score, not the round's.
+  $("stSoloCounts").textContent = final ? RRG.t("st.soloFinal", { n: stSolo.total }) : RRG.t("st.soloRoundScore", { x: stSolo.round, n: stSolo.settings.roundsTotal, pts: stSolo.total });
+  $("stSoloLine").textContent = !final ? RRG.t("st.soloNextLine") :
+    stSolo.settings.roundsTotal > 1 ? RRG.t("st.recapYou", { pts: RRG.t("sd.pts", { n: stSolo.lastPts || 0 }) }) : "";
   $("stWordsBox").innerHTML = stWordsHTML(final ? stMergeRounds(stSolo.log) : stSolo.log[stSolo.log.length - 1], stSolo.passage.ver, "h3");
   $("stSavedLine").textContent = RRG.user ? stSavedLines(stSolo.saved, stSolo.match).join(" ") :
     final && RRG.available ? RRG.t("st.saveGuest") : "";
@@ -4377,6 +4445,10 @@ function stSoloSave(verses, final){
     if (stSolo !== solo || solo.round !== at) return;
     solo.saved = res;
     stSoloPaint();
+    // The seal follows the score, never beats it to the screen.
+    if (res && solo.match && typeof res.prev === "number" && solo.match.points > res.prev) setTimeout(function(){
+      if (stSolo === solo && solo.round === at && sdStage.soloPhase === "result") stFilm("best", document.querySelector("#resultPanel .score-wrap"), RRG.t("st.newBest"));
+    }, 1300);
   });
 }
 // A room's match: this tab keeps each round's verses until the match is
@@ -6447,6 +6519,7 @@ function sdApplyStage(){
   }
   const d = mpDeriveStage();
   sdSyncRoundChrome(d);
+  stFilmStage(d.stage);
   // v2.72.0 (the owner: no language switch mid-round): the language is
   // held through the countdown and the round, solo and in a room.
   if (RRG.langHold) RRG.langHold(d.stage === "countdown" || d.stage === "round" || d.stage === "recite");
@@ -6539,7 +6612,8 @@ function sdApplyStage(){
   // GO! bursts once, on the countdown → round edge only.
   if (d.stage === "round") sdMaybeGo(prevStage);
   // Character-pass announcements ride the Results entry.
-  if (d.stage === "results") sdAnnounceResults();
+  // v2.101.0: with a podium, the winner is called when it shows them.
+  if (d.stage === "results" && !stRecapBannerHeld(mpState.room)) sdAnnounceResults();
 }
 // An element that belongs inside the lobby panel returns to its
 // anchor when its stage home is that panel again.
@@ -6812,6 +6886,7 @@ function sdCountdownTick(){
       numEl.classList.add("cd-wait");
       numEl.classList.remove("slam");
       if (MP_COUNTDOWN_MS - left < 600) sfxSay("ready");
+      stFilm("title", MP_COUNTDOWN_MS - left < 600);
     }
     return;
   }
@@ -6821,6 +6896,7 @@ function sdCountdownTick(){
     numEl.classList.remove("cd-wait");
     numEl.textContent = String(n);
     sfx("count");
+    stFilm("count");
     if (n * MP_COUNTDOWN_BEAT_MS - left < 300) sfxSay(String(n));
     numEl.classList.remove("slam");
     void numEl.offsetWidth;
@@ -6835,7 +6911,7 @@ function sdMaybeGo(prevStage){
   if (!room){
     if (stSolo && prevStage === "countdown" && sdStage.goShownFor !== "solo" + stSolo.round){
       sdStage.goShownFor = "solo" + stSolo.round;
-      sfx("go"); sdAnnounce(RRG.t("sd.go"), null, 650); sfxSay("go");
+      sfx("go"); if (window.StampFilm) stFilm("go", RRG.t("sd.go")); else sdAnnounce(RRG.t("sd.go"), null, 650); sfxSay("go");
     }
     return;
   }
@@ -6843,7 +6919,7 @@ function sdMaybeGo(prevStage){
   const goKey = mpState.roomCode + "|" + (room.startAt || (room.stampRound && room.stampRound.endsAt) || "") + "|" + (room.round || 1);
   if (prevStage !== "countdown" || sdStage.goShownFor === goKey) return;
   sdStage.goShownFor = goKey;
-  sfx("go"); sdAnnounce(RRG.t("sd.go"), null, 650); sfxSay("go");
+  sfx("go"); if (window.StampFilm) stFilm("go", RRG.t("sd.go")); else sdAnnounce(RRG.t("sd.go"), null, 650); sfxSay("go");
 }
 // Pixel clouds: small drifting squares in the Project palette
 // (Muse blue from --accent, silver, white) behind the announced

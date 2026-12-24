@@ -138,6 +138,15 @@
     stamp:    [60,  function(t, j){ noise(t, 0.07, { kind: "lowpass", freq: 900, gain: 0.3 }); tone(N.G5 * j, t + 0.01, 0.09, { type: "triangle", gain: 0.1 }); }],
     stampBad: [60,  function(t, j){ noise(t, 0.09, { kind: "lowpass", freq: 380, gain: 0.32 }); tone(N.C3, t, 0.12, { gain: 0.14 }); }],
     streakLost:[300,function(t, j){ tone(N.E5, t, 0.09, { type: "triangle", gain: 0.1 }); tone(N.C5, t + 0.08, 0.09, { type: "triangle", gain: 0.1 }); tone(N.A4, t + 0.16, 0.18, { type: "triangle", gain: 0.09 }); }],
+    /* Stamp the Word's film (v2.101.0, stamp-film.js) */
+    stSlam:   [70,  function(t, j, o){ var g = o && o.soft ? 0.6 : 1; noise(t, 0.16, { kind: "lowpass", freq: 620, to: 160, gain: 0.42 * g }); tone(N.G3 * j, t, 0.24, { gain: 0.3 * g, to: 62 }); tone(N.E4 * j, t, 0.06, { type: "triangle", gain: 0.1 * g }); }],
+    stSeal:   [120, function(t, j){ noise(t + 0.1, 0.18, { kind: "lowpass", freq: 700, to: 150, gain: 0.45 }); tone(N.G3, t + 0.1, 0.28, { gain: 0.32, to: 58 });
+                                    [N.C5, N.E5, N.G5].forEach(function(f, i){ tone(f, t + 0.2 + i * 0.05, 0.42, { type: "triangle", gain: 0.08 }); }); tone(N.C6 * 2, t + 0.34, 0.35, { gain: 0.03 }); }],
+    stOpen:   [800, function(t, j){ noise(t, 0.44, { freq: 240, to: 1900, gain: 0.16, q: 0.7, attack: 0.36 }); noise(t + 0.42, 0.2, { kind: "lowpass", freq: 620, to: 140, gain: 0.46 }); tone(N.G3, t + 0.42, 0.42, { gain: 0.34, to: 52 }); }],
+    stTime:   [800, function(t, j){ noise(t + 0.12, 0.16, { kind: "lowpass", freq: 520, gain: 0.36 }); [[N.G3, 0.24], [N.D4 * 1.01, 0.1], [N.A4 * 1.02, 0.07]].forEach(function(p){ tone(p[0], t + 0.12, 0.8, { gain: p[1] }); }); }],
+    stTock:   [300, function(t, j, o){ tone(o && o.hi ? N.G4 : N.D4, t, 0.05, { type: "triangle", gain: 0.13 }); noise(t, 0.05, { kind: "lowpass", freq: 420, gain: 0.2 }); tone(82, t + 0.14, 0.12, { gain: 0.16, to: 55 }); }],
+    stHeat:   [300, function(t, j){ noise(t, 0.3, { freq: 500, to: 4200, gain: 0.13, q: 0.6, attack: 0.18 }); tone(N.E6, t + 0.26, 0.16, { type: "triangle", gain: 0.1 }); }],
+    stBest:   [800, function(t, j){ noise(t + 0.1, 0.12, { kind: "lowpass", freq: 900, gain: 0.4 }); tone(N.G3, t + 0.1, 0.25, { gain: 0.26, to: 65 }); [N.C5, N.E5, N.G5, N.C6, N.E6].forEach(function(f, i){ tone(f, t + 0.22 + i * 0.07, 0.4, { type: "triangle", gain: 0.1 }); }); }],
     /* Impostor: suspense. Low notes carry a knock or an octave above, so a
        phone's small speaker still has something to play. */
     deal:     [400, function(t, j){ noise(t + 0.12, 0.26, { freq: 500, to: 3600, gain: 0.14, q: 0.7, attack: 0.05 }); noise(t + 0.62, 0.06, { kind: "lowpass", freq: 1100, gain: 0.26 }); tone(N.A3, t + 0.62, 0.5, { type: "triangle", gain: 0.12 }); }],

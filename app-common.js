@@ -4198,7 +4198,7 @@ const RRG_STRINGS = {
      bank, a room setting ON by default. Korean is Muse's
      draft, as everywhere. */
   "st.bankLabel":      { en: "Word bank", ko: "단어 은행" },
-  "st.bankNote":       { en: "The verse's missing words appear as tappable chips under the verse — tap the right word to stamp it in. Typing works too. With it off, First letter gives you a hint, and that word earns 5.", ko: "빠진 단어들이 구절 아래 칩으로 나타나요 — 맞는 단어를 누르면 찍혀요. 직접 입력해도 돼요. 단어 은행을 끄면 첫소리 버튼이 힌트를 주고, 그 단어는 5점이에요." },
+  "st.bankNote":       { en: "Missing words appear as chips to tap. Typing works too. With it off, First letter gives a hint, and that word earns 5.", ko: "빠진 단어가 누를 수 있는 칩으로 나와요. 직접 입력해도 돼요. 단어 은행을 끄면 첫소리 버튼이 힌트를 주고, 그 단어는 5점이에요." },
   "st.bankOnShort":    { en: "Word bank on", ko: "단어 은행 켜짐" },
   "st.bankOffShort":   { en: "Word bank off", ko: "단어 은행 꺼짐" },
   "st.bankChangedOn":  { en: "{name} turned the word bank on.", ko: "{name} 님이 단어 은행을 켰어요." },
@@ -4244,7 +4244,7 @@ const RRG_STRINGS = {
   "st.soloRoundScore": { en: "Round {x} of {n} — {pts} pts", ko: "{n}라운드 중 {x}라운드 — {pts}점", one: "Round {x} of {n} — {pts} pt", count: "pts" },
   /* v2.98.0 (the owner, 24 Dec 2026: build the ideas): rounds carry on, runs
      earn extra, the first-letter hint, missed words, saved results. */
-  "st.pointsNote":     { en: "10 points a word, 30 a finished verse. From 5 right in a row each word earns 5 extra, from 10 in a row 10 extra.", ko: "단어마다 10점, 구절을 마치면 30점이에요. 5연속 정답부터 단어마다 5점, 10연속부터 10점을 더 받아요." },
+  "st.pointsNote":     { en: "10 points a word, 30 a verse. In a row, each word earns 5 more from the 5th and 10 more from the 10th.", ko: "단어마다 10점, 구절마다 30점이에요. 연속으로 맞히면 5번째부터 5점, 10번째부터 10점을 더 받아요." },
   "st.liveStreakBonus": { en: "{n} in a row! +{x} a word", ko: "{n}연속 정답! 단어마다 +{x}점" },
   "st.hintBtn":        { en: "First letter", ko: "첫소리" },
   "st.carryOn":        { en: "Carrying on from {ref}.", ko: "{ref}부터 이어서 해요." },
@@ -4263,6 +4263,11 @@ const RRG_STRINGS = {
   "st.fixed":          { en: "{n} words you once missed are now right.", ko: "전에 놓쳤던 단어 {n}개를 맞혔어요.", one: "{n} word you once missed is now right." },
   "st.sooner":         { en: "Back in your reviews tomorrow: {refs}.", ko: "내일 복습에 다시 나와요: {refs}." },
   "st.saveGuest":      { en: "Sign in to keep your best scores and the words you missed.", ko: "로그인하면 최고 점수와 놓친 단어가 저장돼요." },
+  /* v2.101.0: the words slammed on the screen */
+  "st.sealed":         { en: "Sealed!", ko: "도장 쾅!" },
+  "st.allSealed":      { en: "All sealed!", ko: "모두 도장 쾅!" },
+  "st.time":           { en: "Time!", ko: "시간 끝!" },
+  "st.newBest":        { en: "New best!", ko: "최고 기록!" },
   "st.practiseLabel":  { en: "Your missed words", ko: "놓친 단어 연습" },
   "st.statsH":         { en: "Stamp the Word", ko: "말씀 도장" },
   "st.statMatches":    { en: "Matches: ", ko: "경기: " },

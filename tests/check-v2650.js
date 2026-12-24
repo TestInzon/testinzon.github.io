@@ -79,7 +79,7 @@ const tick = () => new Promise(r => setImmediate(r));
     const num = { textContent: "", classList: { set: new Set(), add(c){ this.set.add(c); }, remove(c){ this.set.delete(c); } }, offsetWidth: 0 };
     const c = { said, beeps, num, now: 0,
       $: id => id === "countNum" ? num : { textContent: "" },
-      RRG: { refText: x => x }, sdCloudBurst(){}, sfx: n => beeps.push(n), sfxSay: l => said.push(l),
+      RRG: { refText: x => x }, sdCloudBurst(){}, stFilm(){}, sfx: n => beeps.push(n), sfxSay: l => said.push(l),
       sdStage: { cdShown: null }, mpState: { room: { startAt: 10000, passage: { label: "Rev 1" } } }, stSolo: null, mpCountOverdue(){}, Math };
     c.mpServerNow = () => c.now; c.Date = { now: () => c.now };
     vm.createContext(c);
@@ -98,7 +98,7 @@ const tick = () => new Promise(r => setImmediate(r));
     said.length = 0; c.sdStage.cdShown = null; c.now = 10000 - 4700; vm.runInContext("sdCountdownTick()", c);
     check(page + ": the READY beat hides the numeral", num.classList.set.has("cd-wait") && said.join() === "ready");
     const go = sliceFn(s, "sdMaybeGo");
-    check(page + ": Go! is spoken with the go sound", /sfx\("go"\); sdAnnounce\(RRG\.t\("sd\.go"\), null, 650\); sfxSay\("go"\);/.test(go) && (go.match(/sfxSay\("go"\)/g) || []).length === (go.match(/sfx\("go"\)/g) || []).length);
+    check(page + ": Go! is spoken with the go sound", /sfx\("go"\);.{0,70} sdAnnounce\(RRG\.t\("sd\.go"\), null, 650\); sfxSay\("go"\);/.test(go) && (go.match(/sfxSay\("go"\)/g) || []).length === (go.match(/sfx\("go"\)/g) || []).length);
     check(page + ": the voice follows the language the page shows", /function sfxLang\(\)\{[\s\S]*?rrgLangDrawn\(\)[\s\S]*?=== "ko" \? "ko" : "en"/.test(s) && /tp-lang-change", function\(\)\{ setTimeout\(sfxVoicePreload, 0\); \}/.test(s));
     // v2.65.1: the page's ?v= follows every release (check-v2462 pins it to
     // the newest CHANGELOG entry); only the clips' own VOICE_V stays at 2.65.0.

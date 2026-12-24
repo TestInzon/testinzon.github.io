@@ -1,0 +1,134 @@
+/* stamp-film.css — v2.101.0 · the look of stamp-film.js, and of the title
+   card and the count. Only transform and opacity move. */
+.sf-layer{ position:fixed; inset:0; z-index:1390; pointer-events:none; overflow:hidden; contain:strict; }
+.sf-bar{ position:absolute; left:0; right:0; height:max(9vh, 58px); background:#05070D; transition:transform .5s cubic-bezier(.7,0,.2,1); }
+.sf-top{ top:0; transform:translateY(-101%); } .sf-bottom{ bottom:0; transform:translateY(101%); }
+body.sf-wide .sf-bar, body.stamp-page:has(#stageRoot[data-stage="countdown"]) .sf-bar{ transform:none; }
+.sf-edge{ position:absolute; inset:0; opacity:0; background:radial-gradient(ellipse at center, transparent 66%, rgba(226,38,38,.5) 100%); transition:opacity .4s; }
+body.sf-last .sf-edge{ animation:sfEdge 1s ease-in-out infinite; }
+@keyframes sfEdge{ 0%,100%{ opacity:.25; } 15%{ opacity:.85; } }
+
+/* ── the title card and the count: no card, the art itself ── */
+body.game-page.stamp-page #stageMain > #countdownPanel.panel{ background:none; border:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; padding:0; }
+body.stamp-page #countdownPanel .cd-wrap{ min-height:calc(100vh - 210px); min-height:calc(100dvh - 210px); padding:0 8px; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:visible; }
+body.stamp-page #countdownPanel .cd-ready{ margin:0; color:#FFF; font-family:var(--font-comic); font-weight:400; font-size:clamp(1.1rem, .9rem + 1vw, 1.6rem); letter-spacing:.06em; text-shadow:0 2px 8px #000; }
+body.stamp-page #countdownPanel .cd-get{ transition:opacity .2s; }
+body.stamp-page #countdownPanel:has(#countNum:not(.cd-wait)) .cd-get{ opacity:0; }
+body.stamp-page #countdownPanel #countRound:empty{ display:none; }
+body.stamp-page #countdownPanel .cd-ref{ margin:10px 0 18px; padding:.16em .5em .1em; max-width:100%; font-family:var(--font-comic); font-weight:400; font-size:clamp(2rem, 1.1rem + 4.4vw, 4.4rem); line-height:1.12; letter-spacing:.03em;
+  color:var(--comic-gold); border:.09em solid var(--comic-gold); border-radius:.18em; background:#0B0E16; -webkit-text-stroke:0; text-shadow:.05em .05em 0 var(--ink-line);
+  transform:rotate(-3deg); animation:sfStampIn .5s cubic-bezier(.2,1.3,.35,1) .12s both; }
+body.stamp-page #countdownPanel .cd-num{ font-size:clamp(7rem, 5rem + 12vw, 13rem); }
+@keyframes sfStampIn{ 0%{ transform:rotate(7deg) scale(2.6); opacity:0; } 60%{ transform:rotate(-4deg) scale(.94); opacity:1; } 100%{ transform:rotate(-3deg) scale(1); opacity:1; } }
+body.stamp-page #sdHero .logo-band-word{ animation:sfTitle .55s cubic-bezier(.2,1.3,.35,1) both; }
+@keyframes sfTitle{ 0%{ transform:scale(1.7) rotate(-5deg); opacity:0; } 65%{ transform:scale(.97) rotate(.6deg); opacity:1; } 100%{ transform:none; opacity:1; } }
+
+/* ── words slammed on the screen ── */
+.sf-slam{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; transition:opacity .24s; }
+.sf-slam::before{ content:""; position:absolute; inset:0; background:radial-gradient(ellipse at center, rgba(5,7,13,.62) 0, rgba(5,7,13,.28) 60%, rgba(5,7,13,.5) 100%); }
+.sf-slam.sf-go::before{ display:none; }
+.sf-slam.sf-out{ opacity:0; }
+.sf-slam-in{ position:relative; padding:0 4vw; text-align:center; font-family:var(--font-comic); font-weight:400; font-size:clamp(3.6rem, 2rem + 13vw, 11rem); line-height:1.02; letter-spacing:.02em; color:var(--comic-gold);
+  -webkit-text-stroke:.07em var(--ink-line); paint-order:stroke fill; text-shadow:.05em .05em 0 var(--comic-red), .08em .08em 0 var(--ink-line);
+  transform:rotate(-4deg); animation:sfSlam .34s cubic-bezier(.2,1.25,.35,1) both; }
+@keyframes sfSlam{ 0%{ transform:rotate(5deg) scale(3); opacity:0; } 55%{ transform:rotate(-5deg) scale(.93); opacity:1; } 100%{ transform:rotate(-4deg) scale(1); opacity:1; } }
+/* the winner's name bursts in the same letters */
+body.stamp-page .sd-announce-content{ font-family:var(--font-comic); font-weight:400; font-size:clamp(2rem, 1.3rem + 4vw, 4.2rem); line-height:1.08; letter-spacing:.02em; color:var(--comic-gold); -webkit-text-stroke:.1em var(--ink-line); paint-order:stroke fill; text-shadow:.06em .06em 0 var(--comic-red), 0 4px 24px rgba(0,0,0,.6); }
+
+/* ── ink ── */
+.sf-ring{ position:absolute; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%; border:4px solid var(--accent); animation:sfRing .44s ease-out both; }
+.sf-ring.sf-big{ width:240px; height:240px; margin:-120px 0 0 -120px; border:10px solid var(--comic-gold); animation-duration:.62s; }
+@keyframes sfRing{ 0%{ transform:scale(.25); opacity:.95; } 100%{ transform:scale(1.5); opacity:0; } }
+.sf-fleck{ position:absolute; width:11px; height:8px; margin:-4px 0 0 -5px; border-radius:2px 5px 3px 6px; background:var(--comic-gold); animation:sfFleck .72s cubic-bezier(.15,.7,.4,1) both; }
+.sf-fleck[data-f="1"]{ background:var(--comic-red); } .sf-fleck[data-f="2"]{ background:#FFF; } .sf-fleck[data-f="3"]{ background:var(--ink-line); }
+@keyframes sfFleck{ 0%{ transform:translate(0,0) rotate(0) scale(.6); opacity:1; } 70%{ opacity:1; } 100%{ transform:translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1); opacity:0; } }
+.sf-pts{ position:absolute; transform:translate(-50%,-50%); font-family:var(--font-comic); font-size:1.5rem; letter-spacing:.03em; color:var(--comic-blue); -webkit-text-stroke:4px #FFF; paint-order:stroke fill; animation:sfPts .74s ease-out both; }
+.sf-pts.sf-hot{ font-size:1.9rem; color:var(--comic-red); }
+@keyframes sfPts{ 0%{ transform:translate(-50%,-10%) scale(.6); opacity:0; } 22%{ transform:translate(-50%,-70%) scale(1.15); opacity:1; } 65%{ opacity:1; } 100%{ transform:translate(-50%,-190%) scale(1); opacity:0; } }
+.sf-call{ position:absolute; white-space:nowrap; font-family:var(--font-comic); font-size:clamp(1.9rem, 1.4rem + 2.4vw, 3.2rem); letter-spacing:.03em; color:var(--comic-gold); -webkit-text-stroke:.14em var(--ink-line); paint-order:stroke fill; animation:sfCall 1s cubic-bezier(.2,1.2,.35,1) both; }
+.sf-call[data-level="2"]{ color:#FFF; text-shadow:.06em .06em 0 var(--comic-red); }
+@keyframes sfCall{ 0%{ transform:translate(-50%,-50%) rotate(6deg) scale(2.1); opacity:0; } 18%{ transform:translate(-50%,-50%) rotate(-4deg) scale(.95); opacity:1; } 72%{ transform:translate(-50%,-62%) rotate(-4deg) scale(1); opacity:1; } 100%{ transform:translate(-50%,-120%) rotate(-4deg) scale(.96); opacity:0; } }
+
+/* ── the seal, and the sealed verse leaving ── */
+.sf-seal{ position:absolute; left:50%; top:50%; width:132px; height:132px; margin:-66px 0 0 -66px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-sizing:border-box;
+  background:var(--comic-red); border:5px solid var(--ink-line); box-shadow:inset 0 0 0 5px var(--comic-red), inset 0 0 0 8px rgba(255,255,255,.85); animation:sfSeal .3s cubic-bezier(.2,1.3,.35,1) both; }
+.sf-seal-in{ max-width:96px; text-align:center; font-family:var(--font-comic); font-size:1.7rem; line-height:1; letter-spacing:.03em; color:#FFF; }
+.sf-seal.sf-gold{ background:var(--comic-gold); box-shadow:inset 0 0 0 5px var(--comic-gold), inset 0 0 0 8px var(--ink-line); }
+.sf-gold .sf-seal-in{ color:var(--ink-line); }
+@keyframes sfSeal{ 0%{ transform:rotate(20deg) scale(2.8); opacity:0; } 60%{ transform:rotate(-14deg) scale(.92); opacity:1; } 100%{ transform:rotate(-12deg) scale(1); opacity:1; } }
+.sf-ghost{ position:absolute; margin:0; box-sizing:border-box; overflow:visible; animation:sfLeave .62s cubic-bezier(.6,0,.85,.4) both; }
+.sf-ghost.sf-stay{ animation:none; }
+@keyframes sfLeave{ 0%,42%{ transform:none; opacity:1; } 100%{ transform:translate(-14vw,-46vh) rotate(-9deg) scale(.42); opacity:0; } }
+body.stamp-page #testPanel .st-verse.sf-in{ animation:sfVerseIn .34s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes sfVerseIn{ 0%{ transform:translateY(16px) scale(.985); opacity:.2; } 100%{ transform:none; opacity:1; } }
+.st-bank.sf-deal .st-chip{ animation:sfDeal .26s cubic-bezier(.2,1.2,.4,1) both; animation-delay:calc(var(--i, 0) * 16ms); }
+@keyframes sfDeal{ 0%{ transform:translateY(22px) rotate(5deg); opacity:0; } 100%{ transform:none; opacity:1; } }
+
+/* ── the verse as a sheet of paper; it warms as the run grows ── */
+body.game-page.stamp-page .st-verse{ position:relative; border:3px solid var(--ink-line); border-radius:14px; background:#FFFBEF; color:#14181F; }
+html[data-theme="dark"] body.game-page.stamp-page .st-verse{ background:#1D222C; color:#F2F4F8; }
+body.stamp-page .st-verse::after{ content:""; position:absolute; inset:-3px; border-radius:14px; box-shadow:0 0 0 4px var(--comic-gold), 0 0 26px 4px rgba(255,194,26,.6); opacity:0; pointer-events:none; transition:opacity .3s; }
+body.stamp-page .st-verse[data-heat="1"]::after{ opacity:.55; }
+body.stamp-page .st-verse[data-heat="2"]::after{ opacity:1; animation:sfGlow 1.1s ease-in-out infinite; }
+@keyframes sfGlow{ 50%{ opacity:.6; } }
+body.sf-last #stClock{ color:var(--red); }
+#stClock.sf-beat{ animation:sfBeat .42s ease-out; }
+@keyframes sfBeat{ 0%{ transform:scale(1.55); } 100%{ transform:none; } }
+body.stamp-page #stClock{ display:inline-block; transform-origin:100% 60%; }
+body.sf-last #stClockFill{ background:var(--red); }
+
+/* ── the end: the score lands, then the rest follows ── */
+body.stamp-page #resultPanel{ text-align:center; }
+body.stamp-page #resultPanel .score-wrap{ position:relative; justify-content:center; gap:10px 26px; margin:6px 0 2px; }
+body.game-page.stamp-page #resultPanel .score-big{ font-size:clamp(5.4rem, 3rem + 11vw, 10rem); line-height:1; }
+body.stamp-page #resultPanel .counts{ flex-basis:100%; font-weight:600; }
+body.stamp-page #resultPanel .btn-row{ justify-content:center; }
+body.stamp-page #resultPanel #stWordsBox .st-words{ text-align:left; max-width:760px; margin-left:auto; margin-right:auto; }
+body.stamp-page #resultPanel .score-wrap .sf-seal{ position:relative; left:auto; top:auto; margin:0; width:112px; height:112px; flex:none; }
+.score-big.sf-landed{ animation:sfLand .38s cubic-bezier(.2,1.3,.35,1); }
+@keyframes sfLand{ 0%{ transform:scale(1.7) rotate(-6deg); } 60%{ transform:scale(.95) rotate(1deg); } 100%{ transform:none; } }
+body.stamp-page #resultPanel #stWordsBox li{ animation:sfRow .4s ease-out both; }
+body.stamp-page #resultPanel #stWordsBox li:nth-child(1){ animation-delay:.5s; } body.stamp-page #resultPanel #stWordsBox li:nth-child(2){ animation-delay:.62s; } body.stamp-page #resultPanel #stWordsBox li:nth-child(n+3){ animation-delay:.74s; }
+@keyframes sfRow{ 0%{ transform:translateX(-14px); opacity:0; } 100%{ transform:none; opacity:1; } }
+
+/* ── the podium: it opens the results, in solid comic colours ── */
+body.stamp-page #stageMain:has(> #recapPanel[data-recap-mode="game"]:not(.hidden)){ display:flex; flex-direction:column; }
+body.stamp-page #stageMain > #recapPanel[data-recap-mode="game"]{ order:-1; }
+body.stamp-page #recapPanel[data-recap-mode="game"] > h2, body.stamp-page #recapPanel[data-recap-mode="game"] #recapYou{ text-align:center; }
+body.game-page.stamp-page .podium-step{ border:3px solid var(--ink-line); border-bottom:0; background:#C7D3E0; }
+body.game-page.stamp-page .podium-block[data-place="1"] .podium-step{ background:var(--comic-gold); height:112px; }
+body.game-page.stamp-page .podium-block[data-place="2"] .podium-step{ height:82px; }
+body.game-page.stamp-page .podium-block[data-place="3"] .podium-step{ background:#E39A63; height:72px; }
+body.game-page.stamp-page .podium-block .podium-trophy:is(.t-gold, .t-silver, .t-bronze){ color:var(--ink-line); }
+html[data-theme] body.game-page.stamp-page .podium-block.revealed .podium-trophy:is(.t-gold, .t-silver, .t-bronze), body.game-page.stamp-page .podium-block.revealed .podium-trophy:is(.t-gold, .t-silver, .t-bronze){ color:var(--ink-line); }
+body.game-page.stamp-page .podium-place{ font-family:var(--font-comic); font-size:1.7rem; color:var(--ink-line); }
+body.game-page.stamp-page .podium-avatars img{ width:56px; height:56px; border:3px solid var(--ink-line); }
+body.game-page.stamp-page .podium-block[data-place="1"] .podium-avatars img{ width:74px; height:74px; }
+body.game-page.stamp-page .podium-block.revealed .podium-top{ animation:sfPlace .42s cubic-bezier(.2,1.3,.35,1); }
+@keyframes sfPlace{ 0%{ transform:translateY(-46px) scale(1.5); opacity:0; } 60%{ transform:translateY(4px) scale(.95); opacity:1; } 100%{ transform:none; opacity:1; } }
+@media (min-width:700px){
+  body.game-page.stamp-page .podium-block{ flex-basis:190px; }
+  body.game-page.stamp-page .recap-podium{ min-height:300px; gap:14px; }
+  body.game-page.stamp-page .podium-block[data-place="1"] .podium-step{ height:150px; }
+  body.game-page.stamp-page .podium-block[data-place="2"] .podium-step{ height:108px; }
+  body.game-page.stamp-page .podium-block[data-place="3"] .podium-step{ height:78px; }
+  body.game-page.stamp-page .podium-names{ font-size:1.15rem; }
+  body.game-page.stamp-page .podium-avatars img{ width:72px; height:72px; }
+  body.game-page.stamp-page .podium-block[data-place="1"] .podium-avatars img{ width:98px; height:98px; }
+}
+
+.sf-shake{ animation:sfShake .3s linear !important; } .sf-shake-hard{ animation:sfShakeHard .4s linear !important; }
+@keyframes sfShake{ 0%,100%{ transform:none; } 25%{ transform:translate(-2px,3px); } 50%{ transform:translate(2px,-2px); } 75%{ transform:translate(-1px,1px); } }
+@keyframes sfShakeHard{ 0%,100%{ transform:none; } 15%{ transform:translate(-7px,6px) rotate(-.3deg); } 35%{ transform:translate(6px,-5px) rotate(.3deg); } 55%{ transform:translate(-4px,3px); } 75%{ transform:translate(2px,-2px); } }
+
+@media (max-width:600px){
+  .sf-seal{ width:104px; height:104px; margin:-52px 0 0 -52px; } .sf-seal-in{ font-size:1.35rem; max-width:78px; }
+  body.stamp-page #resultPanel .score-wrap .sf-seal{ width:92px; height:92px; }
+}
+/* reduced motion: the words and seals show, still; the edge glow stays lit */
+@media (prefers-reduced-motion: reduce){
+  .sf-layer *, .sf-shake, .sf-shake-hard, #stClock.sf-beat, .score-big.sf-landed, .st-bank.sf-deal .st-chip,
+  body.stamp-page .st-verse, body.stamp-page .st-verse::after, body.stamp-page #testPanel .st-verse.sf-in, body.stamp-page #countdownPanel .cd-ref, body.stamp-page #sdHero .logo-band-word,
+  body.stamp-page #resultPanel #stWordsBox li, body.stamp-page .podium-block.revealed .podium-top, body.stamp-page .sf-seal{ animation:none !important; transition:none !important; }
+  .sf-bar{ display:none; } .sf-pts{ display:none; } body.sf-last .sf-edge{ opacity:.35; }
+}
