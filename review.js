@@ -840,7 +840,7 @@ function rvBoot(){
 }
 // v2.70.0: what the summary page (review-page.js) reuses.
 window.TPReview = {
-  GAPS: RV_GAPS, VERSIONS: RV_VERSIONS, CHEVRON: RV_CHEVRON,
+  GAPS: RV_GAPS, SPREAD: RV_SPREAD_PER_DAY, VERSIONS: RV_VERSIONS, CHEVRON: RV_CHEVRON,
   day: rvDay, dayToDate: rvDayToDate, keyParts: rvKeyParts, sortKeys: rvSortKeys, counts: rvCounts, dueKeys: rvDueKeys,
   nextDay: rvNextDay, log: rvLog, passed: rvPassed, tokenise: tokeniseWords, grade: gradeRecitation,
   T: rvT, lang: rvLang, esc: esc, fmtDay: rvFmtDay, verName: rvVerName, defaultTr: rvTranslation, refList: rvRefList,

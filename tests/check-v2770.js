@@ -34,7 +34,7 @@ check("no Korean string says 목표", strs.filter(r => /목표/.test(r.match(/ko
 check("the panel is called Study plan / 공부 계획", /goalH:\s*\{ en: "Study plan", ko: "공부 계획" \}/.test(page));
 check("the Today card says Study plan / 공부 계획", /gCardH:\s*\{ en: "Study plan: \{passage\} by \{date\}", ko: "공부 계획: /.test(rv));
 check("the achievement speaks of a study plan (EN and KO)", /"ach.goal_kept.howto": \{ en: "[^"]*study plan[^"]*", ko: "[^"]*공부 계획[^"]*" \}/.test(common)
-  && /howto: "Pass every verse in a study plan's full mock test\." \}/.test(common));
+  && /howto: "Pass every verse of a study plan's whole passage in one mock test\." \}/.test(common));
 check("the achievement group is Study plans / 공부 계획", /"ach.groupGoal":\s*\{ en: "Study plans", ko: "공부 계획" \}/.test(common));
 // Saved goals keep working: the same storage paths and record shape.
 const goals = read("goals.js");
@@ -121,8 +121,13 @@ grandPages.forEach(f => {
 // on them can be tapped; the panel lists that day's verses with their
 // translation as reviews, new verses and the mock test, with Start buttons
 // when the day is today. ──
+// v2.85.0 adds estimated reviews and catch-up days (tests/check-v2850.js), so
+// this runs dayHas itself instead of matching its text.
+const dayHas = (() => { const src = block(page, "function dayHas(c){", "\n"); const c = {}; vm.createContext(c); vm.runInContext(src, c); return c.dayHas; })();
+const blank = { rv: [], add: [], est: [], mock: false, end: false, spare: false };
 check("a day counts as having something for reviews, new verses, a mock test or the plan's date",
-  /function dayHas\(c\)\{ return !!c && \(c\.rv\.length > 0 \|\| c\.add\.length > 0 \|\| c\.mock \|\| c\.end\); \}/.test(page));
+  typeof dayHas === "function" && !dayHas(blank) && !dayHas(null) && dayHas(Object.assign({}, blank, { rv: [1] })) && dayHas(Object.assign({}, blank, { add: [1] })) &&
+  dayHas(Object.assign({}, blank, { mock: true })) && dayHas(Object.assign({}, blank, { end: true })) && dayHas({ rv: [], add: [], mock: false, end: true }));
 check("only those days are buttons; the rest are plain cells", /if \(!past && dayHas\(c\)\) h \+= '<button type="button" role="gridcell"/.test(page)
   && /else h \+= '<span role="gridcell" class="' \+ cls \+ ' rs-quiet-day" aria-disabled="true"/.test(page));
 check("a plain cell gets no hover (hover is on buttons only)", /button\.rs-day:hover\{/.test(css) && !/\n\.rs-day:hover/.test(css));

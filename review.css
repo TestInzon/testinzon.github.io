@@ -164,6 +164,17 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
 .rs-k-rv{ background:var(--accent); }
 .rs-k-new{ background:var(--green-tint); border:1px solid var(--green-border); }
 .rs-k-mock{ background:repeating-linear-gradient(135deg, var(--panel) 0 3px, rgba(220,104,3,.45) 3px 5px); border:1px solid var(--border); }
+/* v2.85.0 (the owner, 23 Dec: "All yes"): reviews of verses still to learn are
+   estimates, drawn as an outline with a dashed edge so they never read as
+   confirmed (solid) reviews; catch-up days carry a soft green dot pattern. */
+.rs-m-est{ font-size:.72rem; font-weight:700; line-height:1; padding:2px 5px; border-radius:999px; font-variant-numeric:tabular-nums;
+  background:transparent; color:var(--accent); border:1.5px dashed var(--accent); }
+.rs-k-est{ background:transparent; border:1.5px dashed var(--accent); }
+.rs-chip-est{ background:transparent; border-style:dotted; border-width:2px; border-color:var(--accent-border); }
+.rs-spareday{ background-image:radial-gradient(var(--green-border) 1.2px, transparent 1.6px); background-size:8px 8px; }
+.rs-k-spare{ background:var(--panel) radial-gradient(var(--green) 1px, transparent 1.4px) 0 0 / 4px 4px; border:1px solid var(--green-border); }
+.rs-day-spare{ margin:4px 0 0; }
+.rs-ts-part{ display:block; width:100%; max-width:360px; margin-bottom:6px; }
 /* v2.77.0: panels rise in on the first paint only (grand.css replays it on
    every new .panel; a redraw made the page jump). */
 .rs-main.rs-shown .panel{ animation:none; }
@@ -199,6 +210,7 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
   .rs-dnum{ font-size:.82rem; }
   .rs-dnum small{ display:none; }
   .rs-m-rv, .rs-m-new{ font-size:.66rem; padding:2px 4px; }
+  .rs-m-est{ font-size:.66rem; padding:1px 3px; }
   .rs-ed-grid{ grid-template-columns:1fr 1fr; }
   .rs-ed-grid .rs-ed-sub{ grid-column:1 / -1; }
 }

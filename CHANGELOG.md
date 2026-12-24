@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.85.0] — 2026-12-24 AEDT — Study plan calendar estimates, catch-up days, mock tests one chapter at a time
+
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner ("All yes" to items 2 and 5, Dec 24). **Files:** goals.js, review-page.js, review.js, review.css, app-common.js (`?v=2.85.0` on every page), tests/check-v2850.js (NEW), tests/check-v2700.js, tests/check-v2770.js.
+
+- **Estimated reviews:** each planned verse not learned yet now shows its future reviews on the Next calendar: the day after its study day (at most 10 a day, as review.js enrols them), then by the review gaps if each passes. They are drawn as a dashed outline count (and dotted chips in the day panel), never as confirmed reviews, and never count as due. Root cause of the owner's empty 11–14 Jan: the calendar only drew reviews for verses already learned.
+- **Catch-up days:** study days with no new verses planned (the plan finishes early when there are fewer verses than days) carry a soft dot pattern and a "Catch-up day" key; tapping one says that a missed day moves the plan into it. Only while verses are still to learn.
+- **Mock test one chapter at a time:** a plan over two chapters or more lets the player pick the whole passage (default) or one chapter. A chapter test is saved as `day:p/t@chapter` and listed as "Chapter N"; only a whole-passage test with every verse passed completes the plan and earns "Kept my word!" (its how-to now says so).
+- English and Korean throughout.
+
+---
+
 ## 🚀 [2.84.0] — 2026-12-24 AEDT — Origin at 100%: "Show verses as normal" switch
 
 **Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner ("All yes" to item 3, Dec 24). **Files:** origin.html (`?v=2.84.0` on every page), tests/check-v2840.js (NEW), tests/check-v2800.js.

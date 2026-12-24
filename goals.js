@@ -118,7 +118,15 @@ function gPlan(goal, today, learned){
   else if (perDayMax * G_MIN_PER_VERSE > goal.min) status = "tight";
   else if (behind > 0) status = "behind";
   else status = "onTrack";
-  return { keys: keys, total: total, learned: learnedN, remaining: rem.length, mockStart: mockStart, plan: plan,
+  // v2.85.0 (the owner, 23 Dec 2026: "All yes" to marking spare days): the
+  // study days from today with no new verses planned are catch-up days,
+  // room to absorb a missed day (the plan is worked out again from what
+  // is left, so a missed day's verses move along into them). Only while
+  // verses are still to learn.
+  var spare = rem.length ? gLearnDays(goal, today).filter(function(d){
+    return !plan.some(function(p){ return p.d === d; });
+  }) : [];
+  return { keys: keys, total: total, learned: learnedN, remaining: rem.length, mockStart: mockStart, plan: plan, spare: spare,
     todayKeys: todayKeys, perDayMax: perDayMax, minutesNeeded: perDayMax * G_MIN_PER_VERSE, behind: behind,
     status: status, testOpen: status === "mock" || status === "mockGaps" || status === "learned" };
 }
@@ -140,17 +148,31 @@ function gTodayToKeep(goal, plan, today){
   if (goal.today && goal.today.d === today) return null;
   return { d: today, k: plan.todayKeys.join(",") };
 }
+// v2.85.0 (the owner, 23 Dec 2026: "All yes" to mock tests one chapter at a
+// time): the passage's verses grouped by chapter, in order.
+function gChapters(goal){
+  var out = [];
+  gKeys(goal).forEach(function(k){
+    var c = parseInt(k, 10), last = out[out.length - 1];
+    if (last && last.c === c) last.keys.push(k); else out.push({ c: c, keys: [k] });
+  });
+  return out;
+}
+// A test entry is "day:passed/total", with "@chapter" when only one
+// chapter was tested (no "@": the whole passage).
 function gTests(goal){
   return String(goal.tests || "").split(",").filter(Boolean).map(function(s){
-    var m = /^(\d+):(\d+)\/(\d+)$/.exec(s);
-    return m ? { d: +m[1], p: +m[2], t: +m[3] } : null;
+    var m = /^(\d+):(\d+)\/(\d+)(?:@(\d+))?$/.exec(s);
+    return m ? { d: +m[1], p: +m[2], t: +m[3], c: m[4] ? +m[4] : 0 } : null;
   }).filter(Boolean);
 }
-function gAddTest(goal, day, passed, total){
+// Only a whole-passage test with every verse passed completes the plan
+// (and earns "Kept my word!"); a chapter test is practice on the way.
+function gAddTest(goal, day, passed, total, ch){
   var list = String(goal.tests || "").split(",").filter(Boolean);
-  list.push(day + ":" + passed + "/" + total);
+  list.push(day + ":" + passed + "/" + total + (ch ? "@" + ch : ""));
   goal.tests = list.slice(-20).join(",");
-  if (total > 0 && passed === total && !goal.done) goal.done = day;
+  if (!ch && total > 0 && passed === total && !goal.done) goal.done = day;
   return goal;
 }
 //__GOAL_ENGINE_END__
@@ -158,7 +180,7 @@ function gAddTest(goal, day, passed, total){
 var TPGoals = {
   MIN_PER_VERSE: G_MIN_PER_VERSE, RUNUPS: G_RUNUPS, MINUTES: G_MINUTES,
   weekday: gWeekday, keys: gKeys, mockStart: gMockStart, learnDays: gLearnDays, spread: gSpread,
-  plan: gPlan, problem: gProblem, todayToKeep: gTodayToKeep, tests: gTests, addTest: gAddTest
+  plan: gPlan, problem: gProblem, todayToKeep: gTodayToKeep, tests: gTests, addTest: gAddTest, chapters: gChapters
 };
 if (typeof window === "undefined" || typeof document === "undefined") return;
 window.TPGoals = TPGoals;

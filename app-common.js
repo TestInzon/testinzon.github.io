@@ -1538,7 +1538,7 @@ const ACHIEVEMENT_DEFS = [
   // near the date, with an achievement when they pass"). Earned in
   // review-page.js when a goal's mock test passes every verse. The
   // name is Revelation 3:8, "yet you have kept my word".
-  { id: "goal_kept",                 emoji: "🗝️", name: "Kept my word!",        program: "goal",   howto: "Pass every verse in a study plan's full mock test." }
+  { id: "goal_kept",                 emoji: "🗝️", name: "Kept my word!",        program: "goal",   howto: "Pass every verse of a study plan's whole passage in one mock test." }
 ];
 const ACHIEVEMENT_BY_ID = {};
 ACHIEVEMENT_DEFS.forEach(function(def){ ACHIEVEMENT_BY_ID[def.id] = def; });
@@ -3278,7 +3278,7 @@ const RRG_STRINGS = {
   "ach.origin_second_translation.name": { en: "또 다른 방언!", ko: "또 다른 방언!" },
   "ach.origin_second_translation.howto": { en: "Finish a chapter in a second translation in Origin.", ko: "Origin에서 두 번째 번역본으로 한 장을 끝내세요." },
   "ach.goal_kept.name": { en: "Kept my word!", ko: "내 말을 지켰도다!" },
-  "ach.goal_kept.howto": { en: "Pass every verse in a study plan's full mock test.", ko: "공부 계획의 전체 모의시험에서 모든 구절을 통과하세요." },
+  "ach.goal_kept.howto": { en: "Pass every verse of a study plan's whole passage in one mock test.", ko: "공부 계획의 본문 전체를 한 번의 모의시험에서 모두 통과하세요." },
   /* ── relative time ── */
   "time.justNow":    { en: "just now", ko: "방금" },
   "time.minutes":    { en: "{n}m ago", ko: "{n}분 전" },

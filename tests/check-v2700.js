@@ -128,7 +128,7 @@ check("a passage that ends before it starts is refused", gx.gProblem(Object.assi
   check("a test with a miss doesn't finish the goal", !g.done && g.tests === (end - 2) + ":70/71");
   gx.gAddTest(g, end - 1, 71, 71);
   check("passing every verse finishes the goal", g.done === end - 1 && gx.gPlan(g, end, all).status === "done");
-  check("tests read back", JSON.stringify(gx.gTests(g)) === JSON.stringify([{ d: end - 2, p: 70, t: 71 }, { d: end - 1, p: 71, t: 71 }]));
+  check("tests read back", JSON.stringify(gx.gTests(g)) === JSON.stringify([{ d: end - 2, p: 70, t: 71, c: 0 }, { d: end - 1, p: 71, t: 71, c: 0 }]));
   const many = Object.assign({}, base); for (let i = 0; i < 25; i++) gx.gAddTest(many, today + i, 1, 71);
   check("the test log keeps the last 20", gx.gTests(many).length === 20 && gx.gTests(many)[0].d === today + 5);
 }
