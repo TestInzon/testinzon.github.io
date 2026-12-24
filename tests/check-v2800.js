@@ -28,7 +28,7 @@ let note, box;
 const ctx = { document: { getElementById: id => id === "levelNote" ? note : id === "layoutInfo" ? box : null, createElement: () => mk(), createTextNode: t => ({ t }) },
   window: { matchMedia: () => ({ matches: true }) }, tpT: k => k, globalPct: 30 };
 vm.createContext(ctx);
-vm.runInContext("var layoutInfoPinned=false;\nfunction layoutSwitchSync(){}\n" + fn, ctx);
+vm.runInContext("var layoutInfoPinned=false;\nfunction layoutSwitchSync(){}\nfunction sideArrowsClear(){}\n" + fn, ctx);
 const run = pct => { note = mk(); box = mk(); box.hidden = false; ctx.globalPct = pct; vm.runInContext("layoutInfoSync()", ctx); return { btn: note.children.find(c => c.id === "layoutInfoBtn"), box }; };
 check("no i at 90%", !run(90).btn && run(90).box.hidden === true);
 check("no i in an exam", !run("exam").btn);

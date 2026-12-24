@@ -294,7 +294,7 @@ body.has-kb .kb-hint { display: inline; }
 .level-note .info-i svg { width: 100%; height: 100%; }
 .level-note .info-i:hover, .level-note .info-i:focus-visible, .level-note .info-i[aria-expanded="true"] { opacity: 1; color: var(--gold, inherit); }
 .level-note .info-i:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.layout-info { text-align: center; font-size: 0.82rem; color: var(--ink-light, inherit); max-width: 38rem; margin: -0.1rem auto 0.5rem; padding: 0.45rem 0.8rem; border-radius: 0.6rem; background: rgba(127,160,200,0.12); line-height: 1.45; }
+.layout-info { text-align: center; font-size: 0.82rem; color: var(--ink-light, inherit); box-sizing: border-box; max-width: min(38rem, calc(100% - 2 * var(--space-4))); margin: -0.1rem auto 0.5rem; padding: 0.45rem 0.8rem; border-radius: 0.6rem; background: rgba(127,160,200,0.12); line-height: 1.45; }
 .layout-info[hidden] { display: none; }
 .layout-switch { text-align: center; margin: 0 auto 0.5rem; font-size: 0.82rem; }
 .layout-switch[hidden] { display: none; }
@@ -350,7 +350,8 @@ select, .ctrl-btn {
 select {
   background: var(--select-bg);
   color: var(--select-text);
-  padding-right: 18px;
+  /* v2.87.0: room for the chevron (5px in, 10px wide) plus a gap. */
+  padding-right: 22px;
   transition: background 0.35s, color 0.35s, border-color 0.35s;
   /* v2.22.0: the owned SELECT (UI clean-up phase 1) — the native
      arrow is replaced by the Project's one chevron, the same
@@ -435,7 +436,8 @@ select {
   justify-content: center;
   cursor: pointer;
   z-index: 50;
-  transition: all 0.2s;
+  /* v2.87.0: not top, which sideArrowsClear moves as the page scrolls. */
+  transition: border-color 0.2s, color 0.2s, background 0.2s, opacity 0.2s;
   -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) {
@@ -1071,7 +1073,7 @@ html[data-theme="dark"] .kb-toast-dismiss { color: #4C9AFF; background: #1B2A3A;
   pointer-events: auto;
 }
 .reveal-shield.bb-away { bottom: -6px; }
-@media (max-width: 1024px) { .reveal-shield { display: block; bottom: 100px; } }
+@media (max-width: 1024px) { .reveal-shield { display: block; bottom: 46px; } }
 
 /* Each layer is a pill; stacking them makes the blur strongest at the centre
    and fade to nothing at the rim, following the pill outline. */
@@ -1146,7 +1148,10 @@ html[data-theme="dark"] .kb-toast-dismiss { color: #4C9AFF; background: #1B2A3A;
 .reveal-btn:disabled { opacity: 0.35; cursor: default; }
 .reveal-btn svg { width: 19px; height: 19px; display: block; fill: currentColor; }
 
-@media (max-width: 1024px) { .reveal-pad { display: flex; bottom: 126px; } .reveal-pad.bb-away { bottom: 74px; } }
+/* v2.87.0: the phone pad kept the +54px it had over the old bottom tab bar
+   (removed in v2.8.6), so it floated over the passage heading. It now sits
+   level with the zoom pill, just above the chapter bar. */
+@media (max-width: 1024px) { .reveal-pad { display: flex; bottom: 72px; } .reveal-pad.bb-away { bottom: 20px; } }
 
 /* ── ZOOM READOUT ── */
 .zoom-readout {
@@ -1230,13 +1235,18 @@ html[data-theme="dark"] .kb-toast-dismiss { color: #4C9AFF; background: #1B2A3A;
   .wc-label-full { display: none; }
   .wc-label-short { display: inline; }
   select, .ctrl-btn { font-size: 0.72rem; padding: 3px 8px; }
-  .chapter-panel { padding: 1.2rem var(--space-4) 5rem; }
+  /* v2.87.0: the shorthand above took the chevron's room back to 8px,
+     so the arrow sat on the last letters ("NIV 2011"). */
+  select { padding-right: 22px; }
+  /* v2.87.0: room at the end so the last lines scroll clear of the pad
+     (72px + 42px tall) and the chapter bar. */
+  .chapter-panel { padding: 1.2rem var(--space-4) 8.5rem; }
   .side-arrow { display: none; }
   .bottom-bar { display: flex; bottom: 0; }
   .verse { font-size: calc(1rem * var(--read-scale)); line-height: 1.9; }
   .section-heading { font-size: calc(1.05rem * var(--read-scale)); }
-  .save-indicator { bottom: 60px; right: 72px; }
-  .wr-sync-indicator { bottom: 96px; right: 72px; }
+  .save-indicator { bottom: 126px; right: 72px; }
+  .wr-sync-indicator { bottom: 162px; right: 72px; }
   .zoom-desktop { display: none; }
   .float-zoom { display: flex; }
   /* Mobile keeps the bottom-right cluster: zoom anchored low and always
@@ -1873,20 +1883,20 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.86.1">
-<script src="grand.js?v=2.86.1" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.86.1">
-<link rel="stylesheet" href="icons.css?v=2.86.1">
-<script src="icons.js?v=2.86.1"></script>
-<script src="nav-groups.js?v=2.86.1" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.87.0">
+<script src="grand.js?v=2.87.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.87.0">
+<link rel="stylesheet" href="icons.css?v=2.87.0">
+<script src="icons.js?v=2.87.0"></script>
+<script src="nav-groups.js?v=2.87.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.86.1">
-<link rel="stylesheet" href="status.css?v=2.86.1">
-<link rel="stylesheet" href="shell-pills.css?v=2.86.1">
-<script src="sfx.js?v=2.86.1"></script>
-<script src="conn.js?v=2.86.1"></script>
-<script src="status.js?v=2.86.1"></script>
-<script src="liquid-glass.js?v=2.86.1" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.87.0">
+<link rel="stylesheet" href="status.css?v=2.87.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.87.0">
+<script src="sfx.js?v=2.87.0"></script>
+<script src="conn.js?v=2.87.0"></script>
+<script src="status.js?v=2.87.0"></script>
+<script src="liquid-glass.js?v=2.87.0" defer></script>
 </head>
 <body class="grand">
 
@@ -3759,7 +3769,7 @@ function layoutInfoSync(){
   if(!note||!box)return;
   const on=globalPct!=='exam'&&globalPct>=100;
   layoutSwitchSync(on);
-  if(!on){layoutInfoPinned=false;box.hidden=true;return;}
+  if(!on){layoutInfoPinned=false;box.hidden=true;sideArrowsClear();return;}
   const label=tpT("org.layoutWhyBtn");
   const btn=document.createElement('button');
   btn.type='button';btn.className='info-i';btn.id='layoutInfoBtn';
@@ -3771,7 +3781,8 @@ function layoutInfoSync(){
   note.appendChild(btn);
   box.textContent=tpT("org.layoutWhy");
   box.hidden=!layoutInfoPinned;
-  const show=v=>{box.hidden=!v;};
+  sideArrowsClear();
+  const show=v=>{box.hidden=!v;sideArrowsClear();};
   btn.onclick=()=>{layoutInfoPinned=!layoutInfoPinned;btn.setAttribute('aria-expanded',String(layoutInfoPinned));show(layoutInfoPinned);};
   const hoverable=window.matchMedia&&window.matchMedia('(hover: hover)').matches;
   if(hoverable){
@@ -3801,6 +3812,27 @@ function layoutSwitchSync(on){
   };
   row.innerHTML='';row.appendChild(btn);row.hidden=false;
 }
+/* v2.87.0: the round chapter arrows sit at mid-height, which at the top of
+   the page is on the controls row (the right one covered "?"). While the
+   controls are on screen each arrow's centre moves below them. */
+function sideArrowsClear(){
+  const parts=[document.querySelector('.global-controls')].concat(['levelNote','layoutInfo','layoutSwitch'].map(id=>document.getElementById(id)));
+  let bottom=-Infinity;
+  parts.forEach(el=>{
+    if(!el||el.hidden)return;
+    const r=el.getBoundingClientRect();
+    if(r.height>0&&r.bottom>bottom)bottom=r.bottom;
+  });
+  const half=window.innerHeight/2, ARROW_HALF=20, GAP=12;
+  const centre=Math.max(half,bottom+GAP+ARROW_HALF);
+  ['arrowLeft','arrowRight'].forEach(id=>{
+    const a=document.getElementById(id);
+    if(a)a.style.top=centre>half?centre+'px':'';
+  });
+}
+let sideArrowsTick=false;
+window.addEventListener('scroll',()=>{if(sideArrowsTick)return;sideArrowsTick=true;requestAnimationFrame(()=>{sideArrowsTick=false;sideArrowsClear();});},{passive:true});
+window.addEventListener('resize',()=>sideArrowsClear());
 function buildPctOptions(){
   const pSel=document.getElementById('globalPct');
   if(!pSel)return;
