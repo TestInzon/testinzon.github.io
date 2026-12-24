@@ -14,9 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🚀 [2.95.1] — 2026-12-24 AEDT — Impostor: the last impostor starts, even after a refresh
+## 🚀 [2.96.1] — 2026-12-24 AEDT — Impostor: the last impostor starts, even after a refresh
 
-**Status: 🚀 DEPLOYED to Test** (revert point 4006936). **Asked by:** the owner (stress test Impostor, Dec 24 call). **Files:** impostor.html, every page (`?v=2.95.1`), tests/check-v2947.js. No words changed. No database rules change.
+**Status: 🚀 DEPLOYED to Test** (revert point 4006936). **Asked by:** the owner (stress test Impostor, Dec 24 call). **Files:** impostor.html, every page (`?v=2.96.1`), tests/check-v2947.js. No words changed. No database rules change.
 
 - **First clue:** the last round's impostor gives the first clue of the next. Only the host's open page remembered who that was, so after the host refreshed in the lobby, or a new host took over, the host started again. The room now remembers it.
 - **Checks:** check-v2947 (14), and eight rounds played with and without a refresh.
