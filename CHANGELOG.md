@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.109.0] — 2026-12-24 AEDT — Pages load only from the places they need
+
+**Status: 🚀 DEPLOYED to Test** (revert point b9b0781). **Why:** the security check before Live. **Files:** every page (one identical Content-Security-Policy line; `?v=2.109.0`), race3d.js, vendor/ (NEW: three.js 0.160.0 and its MIT licence), settings.html, tests/check-v21090.js (NEW). No new words, so nothing to translate. No Firebase change.
+
+- **The policy line:** each page names the few outside places it may load from or send to (Firebase, Google's sign-in and fonts, the visitor counter). The browser refuses everything else, and refuses code hidden inside a tag. An outside service that is added later has to be named in the line first; the check says how. Umami's hosts are in it already.
+- **The 3D race** brings its own copy of three.js, so no other site is needed for it.
+
+---
+
 ## 🚀 [2.108.0] — 2026-12-24 AEDT — Everyone has their own seat
 
 **Status: 🚀 DEPLOYED to Test** (revert point 0c9b9b5). **Why:** the security check before Live. **Files:** app-common.js, stamp.html, fast-victorious.html, impostor.html, origin.html, friends.html, every page (`?v=2.108.0`), tests/check-v21080.js (NEW). No new words, so nothing to translate. No Firebase change.

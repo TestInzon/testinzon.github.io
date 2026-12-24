@@ -5,8 +5,8 @@
    Race3D.paint(shell, rows) from sdPaintRace; rows are the same rows the
    DOM road used ({ id, name, avatarId, p, finished, me }). If WebGL or the
    library can't load, Race3D.ok stays false and the DOM road is used. */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/+esm';
-import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js/+esm';
+import * as THREE from './vendor/three-0.160.0.module.min.js';
+import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
