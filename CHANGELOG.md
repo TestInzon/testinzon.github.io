@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.86.0] — 2026-12-24 AEDT — 👥 Friends online: the character is the tile
+
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 24 Dec 2026 ("I think this kind of box and gradient looks very AI", screenshot of a Home friend tile). **Files:** status.css, the live pages (`?v=2.86.0`), tests/check-v2860.js (NEW).
+
+- Home's Friends online tiles lose the outlined rounded box, the white-to-blue gradient and the soft shadow. Each friend is now their portrait with the cover art's ink ring (60px), sitting straight on the panel, name and status under it.
+- Hover gives the portrait the comic pop (lifts, hard blue offset shadow) and underlines the name; press sets it down; keyboard focus draws a blue ring round the portrait. Reduced motion: no lift.
+- Status stays written in words beside the dot, now in its own colour (green, amber, red), each at least 4.5:1 on the panel in light and dark.
+- The top-bar pop-over list is unchanged (another thread is reviewing that look across the site).
+
+---
+
 ## 🚀 [2.85.0] — 2026-12-24 AEDT — Study plan calendar estimates, catch-up days, mock tests one chapter at a time
 
 **Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner ("All yes" to items 2 and 5, Dec 24). **Files:** goals.js, review-page.js, review.js, review.css, app-common.js (`?v=2.85.0` on every page), tests/check-v2850.js (NEW), tests/check-v2700.js, tests/check-v2770.js.
