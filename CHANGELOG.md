@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.94.2] — 2026-12-24 AEDT — Fast & Victorious: small things seen in a real ten-player match
+
+**Status: 🚀 DEPLOYED to Test** (revert point db7572d). **Asked by:** the owner (six guests, TesterB and three bots, five rounds, Dec 24 call). **Files:** fast-victorious.html, race-bar.js, app-common.js, the live pages (`?v=2.94.2`), tests/check-v2920.js. No words changed. No Firebase change.
+
+- **Race:** every round starts with the cars on the line (they rolled back from the last finish while their names already stood at the start).
+- **Waiting screen:** the faces no longer blink each time somebody types a word.
+- **Countdown, computer:** with ten players the points list was cut off at the bottom of the side panel; the recap has just shown it, so the panel keeps the players.
+- **Finish with nothing typed** puts you back in the typing box.
+- **Checks:** check-v2920 (49).
 ## 🚀 [2.94.1] — 2026-12-24 AEDT — Stamp the Word: the typing row goes once you've finished
 
 **Status: 🚀 DEPLOYED to Test** (revert point 7841a12). **Asked by:** the owner (stress test Stamp, Dec 24 call). **Files:** app.css, every page (`?v=2.94.1`), tests/check-v2930.js.

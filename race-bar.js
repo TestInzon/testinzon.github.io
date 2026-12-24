@@ -88,7 +88,9 @@ const sdRaceAnim = (function(){
   function set(m, p){
     const s = st(m);
     s.tgt = Math.max(0, Math.min(1, p));
-    if (s.x === null || reduce){ s.x = s.tgt; s.v = 0; m.style.setProperty("--p", String(Math.round(s.x * 1000) / 1000)); }
+    // v2.94.2: a new round starts on the line (the cars used to roll back
+    // from the last finish while their names already stood at the start).
+    if (s.x === null || reduce || (s.tgt === 0 && s.x > 0.1)){ s.x = s.tgt; s.v = 0; m.style.setProperty("--p", String(Math.round(s.x * 1000) / 1000)); }
     if (!reduce) m.classList.add("rb-phys");
   }
   function watch(shell){

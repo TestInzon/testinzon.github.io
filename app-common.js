@@ -245,7 +245,7 @@ function avatarById(id){
 }
 function avatarHTML(record){
   const av = avatarById(record && record.avatarId) || avatarById(DEFAULT_AVATAR_ID);
-  return '<img class="avatar-img" src="' + av.src + '" alt="' + escapeHTML(avatarName(av)) + '">';
+  return '<img class="avatar-img" decoding="sync" src="' + av.src + '" alt="' + escapeHTML(avatarName(av)) + '">';
 }
 function avatarPresenceHTML(record, online){
   // v2.21.1: online === null renders the wrap with NO dot at all —

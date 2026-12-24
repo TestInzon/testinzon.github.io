@@ -82,6 +82,12 @@ check("the chat's box and Send stay inside the side panel", /\.chat-row input\{ 
   check("the race's frame loop sets no custom properties", !/setProperty/.test(anim.slice(anim.indexOf("function step("), anim.indexOf("function tick("))));
   check("a piece that didn't move isn't written", /if \(el && el\._tf !== v\)/.test(anim)); }
 
+// ── seen in the ten-player match on Test (v2.94.2) ──
+check("a new round starts its cars on the line", /s\.tgt === 0 && s\.x > 0\.1/.test(rb));
+check("the waiting board is redrawn only when it changed", /sdSeatsPaint\(board, ranked\.map/.test(fv));
+check("ten players keep the countdown's side panel to themselves", !/put\("mpPlayerList", "railPlayers"\); put\("sessionBoardWrap"/.test(fv));
+check("an empty Finish puts you back in the box", /sd\.nothingToGrade"\)\); \$\("typeInput"\)\.focus/.test(fv));
+
 // ── English and Korean ──
 ["sd.nWords", "sd.satOut", "sd.recapYou", "sd.roundOfMatch"].forEach(function(k){
   const l = app.split("\n").find(x => x.trim().startsWith('"' + k + '"')) || ""; check(k + " in both languages", /en: "[^"]+"/.test(l) && /ko: "[^"]*[가-힣]/.test(l)); });
