@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.88.0] — 2026-12-24 AEDT — Origin: the "?" button is clear on phones
+
+- **The "?" (keyboard shortcuts) was tiny and faint on phones.** The phone rule that sizes the controls gave every control button 8px sides, which also hit the round "?" button and left its icon only 12px of its 28px circle. The round icon buttons (the "?" and the text-size − / +) now keep no side padding on phones too, and icons no longer shrink inside their buttons.
+- **"Sealed" stays in English on the Korean page,** as the owner chose ("no rename", see 2.6x language audit).
+- **New check:** tests/check-v2880.js fails if any round icon button, on any page, is left with less room inside than its icon at any screen width.
+
 ## 🚀 [2.87.4] — 2026-12-24 AEDT — 👥 Friends online: every friend in view on wide screens
 
 **Status: 🚀 DEPLOYED to Test** (found on the preview page with 9 made-up friends). **Files:** status.css, app-common.js, tools/preview-friends-online.html, the live pages (`?v=2.87.4`), tests/check-v2860.js.

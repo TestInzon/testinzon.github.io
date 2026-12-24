@@ -859,7 +859,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
 .help-btn .gi { width: 16px; height: 16px; }
 
 /* Geometrically-centred inline icons for single-glyph buttons */
-.gi { display: block; fill: currentColor; }
+.gi { display: block; fill: currentColor; flex-shrink: 0; }
 .zoom-btn .gi { width: 15px; height: 15px; }
 
 @media (hover: hover) {
@@ -1238,6 +1238,9 @@ html[data-theme="dark"] .kb-toast-dismiss { color: #4C9AFF; background: #1B2A3A;
   /* v2.87.0: the shorthand above took the chevron's room back to 8px,
      so the arrow sat on the last letters ("NIV 2011"). */
   select { padding-right: 22px; }
+  /* v2.88: the shorthand above also gave the round icon buttons 8px sides,
+     squeezing the "?" and the zoom icons to a sliver. Keep them padless. */
+  .help-btn, .zoom-btn { padding: 0; }
   /* v2.87.0: room at the end so the last lines scroll clear of the pad
      (72px + 42px tall) and the chapter bar. */
   .chapter-panel { padding: 1.2rem var(--space-4) 8.5rem; }
@@ -1883,20 +1886,20 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.87.4">
-<script src="grand.js?v=2.87.4" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.87.4">
-<link rel="stylesheet" href="icons.css?v=2.87.4">
-<script src="icons.js?v=2.87.4"></script>
-<script src="nav-groups.js?v=2.87.4" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.88.0">
+<script src="grand.js?v=2.88.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.88.0">
+<link rel="stylesheet" href="icons.css?v=2.88.0">
+<script src="icons.js?v=2.88.0"></script>
+<script src="nav-groups.js?v=2.88.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.87.4">
-<link rel="stylesheet" href="status.css?v=2.87.4">
-<link rel="stylesheet" href="shell-pills.css?v=2.87.4">
-<script src="sfx.js?v=2.87.4"></script>
-<script src="conn.js?v=2.87.4"></script>
-<script src="status.js?v=2.87.4"></script>
-<script src="liquid-glass.js?v=2.87.4" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.88.0">
+<link rel="stylesheet" href="status.css?v=2.88.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.88.0">
+<script src="sfx.js?v=2.88.0"></script>
+<script src="conn.js?v=2.88.0"></script>
+<script src="status.js?v=2.88.0"></script>
+<script src="liquid-glass.js?v=2.88.0" defer></script>
 </head>
 <body class="grand">
 
