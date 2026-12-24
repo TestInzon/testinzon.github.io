@@ -67,7 +67,7 @@ check("finishing or skipping the last verse can end a solo round", /stSoloMaybeD
   check("a dropped or watching seat isn't waited for", c.stAllDone(R([{ stVerse: 2 }, { online: false }, { heldOut: true }]))); }
 
 // 5 — nobody waits on a missing host
-check("the sweep runs on the scoreboard and the results", ["mpArmSweepTimer", "mpSweepOffline", "mpSweepHostGoneRound"].every(n => /"scoreboard", "finished"/.test(fn(n))));
+check("the sweep runs on the scoreboard and the results", ["mpArmSweepTimer", "mpSweepOffline", "mpSweepHostGone"].every(n => /"scoreboard", "finished"/.test(fn(n))));
 check("the results screen arms it", /room\.status === "finished"\)\{\n    mpArmSweepTimer\(\);/.test(st));
 { const c = { mpState: { playerId: "c", isHost: false }, mpCanManage: () => false, mpPlayerEntries: r => r }; vm.createContext(c); vm.runInContext(fn("stStepInDelay"), c);
   const r = [{ playerId: "a", isHost: true }, { playerId: "b", online: false }, { playerId: "bot", isBot: true }, { playerId: "c" }, { playerId: "d" }];

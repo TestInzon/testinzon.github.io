@@ -3564,6 +3564,15 @@ const RRG_STRINGS = {
   "sd.resultIn":       { en: "Your result is in. Waiting for the other players to finish…", ko: "내 결과가 들어갔어요. 다른 플레이어가 끝나길 기다리는 중…" },
   "sd.matchFinishedNote": { en: "Match finished — the room heads back to the lobby on its own for the next game.", ko: "경기가 끝났어요. 다음 경기를 위해 방이 알아서 로비로 돌아갑니다." },
   "sd.hostClosed":     { en: "The host closed this room, so the match has ended. Solo play is available as normal.", ko: "호스트가 이 방을 닫아 경기가 끝났어요. 혼자 플레이는 평소처럼 할 수 있어요." },
+  "still.title":       { en: "Still here?", ko: "아직 계세요?" },
+  "still.body":        { en: "13 Pages is full and someone is waiting to play. Your place goes to them in {n}s.", ko: "13 Pages가 꽉 차서 기다리는 분이 있어요. {n}초 뒤에 자리를 내어 드려요." },
+  "still.yes":         { en: "I'm here", ko: "네, 있어요" },
+  "still.freedTitle":  { en: "Your place was freed", ko: "자리를 내어 드렸어요" },
+  "still.freed":       { en: "13 Pages was full while you were away, so someone waiting got your place in room {code}. You can go back with the same code.", ko: "자리를 비우신 사이 13 Pages가 꽉 차서 기다리던 분께 {code} 방의 자리를 내어 드렸어요. 같은 코드로 다시 들어갈 수 있어요." },
+  "still.closed":      { en: "13 Pages was full while you were away, so someone waiting got your place. Nobody else was in room {code}, so it closed.", ko: "자리를 비우신 사이 13 Pages가 꽉 차서 기다리던 분께 자리를 내어 드렸어요. {code} 방에는 아무도 없어서 방을 닫았어요." },
+  "still.rejoin":      { en: "Go back to {code}", ko: "{code} 방으로 돌아가기" },
+  "still.later":       { en: "Not now", ko: "나중에" },
+  "still.ok":          { en: "OK", ko: "확인" },
   "sd.lobbyTimeout":   { en: "This lobby closed — no game was started within 30 minutes.", ko: "이 로비는 닫혔어요 — 30분 안에 경기가 시작되지 않았어요." },
   "sd.connProblem":    { en: "Multiplayer connection problem: {msg}", ko: "멀티플레이 연결 문제: {msg}" },
   "sd.connFallback":   { en: "please check your connection.", ko: "연결을 확인해 주세요." },
@@ -4071,7 +4080,6 @@ const RRG_STRINGS = {
   "imp.cluePassedTag": { en: "passed", ko: "패스" },
   "imp.clueClock":     { en: " · {s}s", ko: " · {s}초" },
   "imp.eventCreated":  { en: "{name} created the room.", ko: "{name}님이 방을 만들었어요." },
-  "imp.eventLobbyClosed": { en: "This lobby closed — no round was started within 30 minutes.", ko: "이 로비는 닫혔어요 — 30분 안에 라운드가 시작되지 않았어요." },
   "imp.eventRoundStart": { en: "Round {round} — {category}. Check your card, then give your clues in order.", ko: "라운드 {round} — {category}. 카드를 확인하고, 순서대로 단서를 주세요." },
   "imp.botAgree1":     { en: "yeah, that's the one I was thinking of", ko: "응, 나도 그거 생각했어" },
   "imp.botAgree2":     { en: "that fits mine too", ko: "내 거랑도 맞아" },
@@ -4830,7 +4838,7 @@ RRG.init = function(){
     // v2.52.0 (conn.js): this tab keeps a live connection only while
     // an account is signed in (or until sign-in state is known); a
     // guest holds none unless a game page says it needs one.
-    if (window.TPConn) window.TPConn.attach(RRG._db, { wanted: function(){ return !RRG._authResolved || !!RRG.user; } });
+    if (window.TPConn) window.TPConn.attach(RRG._db, { wanted: function(){ return !RRG._authResolved || !!RRG.user; }, who: function(){ return RRG.user && RRG.user.uid; }, token: function(){ const u = RRG._auth && RRG._auth.currentUser; return u ? u.getIdToken() : ""; } });
     RRG.available = true;
     // v2.22.2: keep the server-clock offset fresh (RRG.serverNow).
     try {
@@ -4884,6 +4892,7 @@ RRG.init = function(){
       return; // the next fire (signed out) renders the page
     }
     RRG._authResolved = true;   // v2.52.0 (conn.js)
+    if (!RRG._hostedLooked){ RRG._hostedLooked = true; setTimeout(RRG.clearHostedRooms, 4000); }
     if (window.TPConn && window.TPConn._tick) setTimeout(window.TPConn._tick, 0);
     if (user){
       rrgLoadAccount(user).then(function(){
@@ -4916,6 +4925,49 @@ RRG.init = function(){
 // available (offline, or guests' ids not switched on in Firebase); the game
 // then makes up an id of its own, as it always did.
 let rrgSeatAsk = null;
+// v2.110.0: when the last people in a room simply close the page, it stays
+// behind with their names and chat. So a device remembers the rooms it hosted,
+// and a day later its next visit clears the ones nobody has been in since.
+// Plain web requests, so it takes no place on the free plan; the time is the
+// site's own server's, never the device's. Only a room this device's own seat
+// still hosts is ever removed.
+const RRG_HOSTED_KEY = "tp_rooms_hosted", RRG_ROOM_IDLE_MS = 24 * 3600 * 1000;
+function rrgHostedRead(){ try { return JSON.parse(localStorage.getItem(RRG_HOSTED_KEY)) || {}; } catch(e){ return {}; } }
+function rrgHostedWrite(m){ try { if (Object.keys(m).length) localStorage.setItem(RRG_HOSTED_KEY, JSON.stringify(m)); else localStorage.removeItem(RRG_HOSTED_KEY); } catch(e){} }
+RRG.hostedRoom = function(code, seat){
+  const m = rrgHostedRead(), old = m[code];
+  if (!code || !seat || (old && old.id === seat && Date.now() - old.at < 3600000)) return;
+  m[code] = { id: seat, at: Date.now() };
+  rrgHostedWrite(m);
+};
+function rrgRoomLeftBehind(room, seat, now){
+  if (!room || room.hostId !== seat) return false;
+  const seats = Object.keys(room.players || {}).map(function(k){ return room.players[k]; }).filter(function(p){ return p && !p.isBot; });
+  return seats.every(function(p){ return p.online === false && typeof p.offlineSince === "number" && now - p.offlineSince > RRG_ROOM_IDLE_MS; });
+}
+RRG.clearHostedRooms = async function(){
+  const m = rrgHostedRead(), codes = Object.keys(m);
+  if (!codes.length || !RRG._db) return;
+  try {
+    const now = Date.parse((await fetch("safe.js", { method: "HEAD", cache: "no-store" })).headers.get("date"));
+    if (!now) return;
+    const u = RRG._auth && RRG._auth.currentUser, tok = u ? await u.getIdToken() : "";
+    for (const code of codes){
+      if (now - m[code].at < RRG_ROOM_IDLE_MS) continue;
+      const url = new URL(RRG._db.ref("rooms/" + code).toString());
+      url.pathname += ".json"; if (tok) url.searchParams.set("auth", tok);
+      const res = await fetch(url.href);
+      if (!res.ok){ if (now - m[code].at > 30 * RRG_ROOM_IDLE_MS) delete m[code]; continue; }
+      const room = await res.json();
+      if (rrgRoomLeftBehind(room, m[code].id, now)){ if ((await fetch(url.href, { method: "DELETE" })).ok) delete m[code]; }
+      else if (!room || room.hostId !== m[code].id) delete m[code];   // gone, or somebody else's now
+    }
+    // A room hosted while this ran is kept on the list.
+    const latest = rrgHostedRead();
+    codes.forEach(function(c){ if (!m[c] && latest[c] && Date.now() - latest[c].at > 60000) delete latest[c]; });
+    rrgHostedWrite(latest);
+  } catch(e){}
+};
 RRG.seatId = function(){
   if (RRG.user) return Promise.resolve(RRG.user.uid);
   if (!RRG._auth) return Promise.resolve("");

@@ -26,7 +26,7 @@ check("no round time is measured with the device clock", !/Date\.now\(\) - \(?mp
 const watch = fn(fv, "sdRoundWatchArm");
 check("a player who stepped out is still handed in and swept", /graceTick\(\)/.test(watch) && /mpSweepOffline\(room\)/.test(watch));
 check("a new round brings a stepped-out player back", /mpState\.roundStartedAt = [\s\S]{0,600}sdStage\.roundExited = false;/.test(fv));
-{ const c = { can: false, mpState: { playerId: "b", leaving: false }, mpPickRoundHeir: () => "b" }; c.mpCanManage = () => c.can; vm.runInNewContext(fn(fv, "mpCanAdvance"), c);
+{ const c = { can: false, mpState: { playerId: "b", leaving: false }, mpPickHeir: () => "b" }; c.mpCanManage = () => c.can; vm.runInNewContext(fn(fv, "mpCanAdvance"), c);
   const r = on => ({ hostId: "a", players: { a: { online: on }, b: { online: true } } });
   check("the host moves the room on", (c.can = true, c.mpCanAdvance(r(true), 0))); c.can = false;
   check("others wait while the host is there", c.mpCanAdvance(r(true), 1000) === false);

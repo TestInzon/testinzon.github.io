@@ -10,31 +10,48 @@
      match or lobby the player is in, or the moments around creating,
      joining or restoring a room. A guest on Home or Origin, or a guest
      playing solo, holds none.
-   · Even then, a tab lets go when it has been hidden for 2 minutes or
-     left untouched for 10, and takes the connection back the moment
-     the player returns or touches the page. Firebase keeps any save
-     made in between and sends it on reconnect.
-   · A tab in a match or lobby NEVER lets go (hidden or idle), so
-     nobody is dropped mid-match.
+   · v2.110.0 (the owner, 24 Dec 2026): nobody loses their place for being
+     away while there is room, so invites reach a quiet or hidden tab at
+     once. (It let go after 2 minutes hidden or 10 idle before.) When all
+     100 places are taken and someone is waiting to get in, one place is
+     freed for each person waiting: from whoever has been away longest,
+     away meaning 15 minutes with no mouse movement, touch, scroll, key
+     or typing on any of their 13 Pages tabs. If nobody has been, the new person keeps waiting.
+     In a lobby the player is asked first (still-here.js). A running
+     match is never touched.
+   · How a page knows: the one that can't connect keeps one of ten
+     numbered notes fresh at waiting/0 to 9, with a plain web request,
+     which needs no place. A note holds the server's time and, once an
+     away tab has taken it on, that tab's random id: nobody's name, and
+     never more than ten. Tabs whose player is away listen for notes. The
+     longest away takes one on first, then checks that the site really is
+     full by trying to open one more connection of its own, so a made-up
+     note moves nobody. Notes go stale after 45 seconds.
+   · One person's tabs share a place: a hidden tab lets go when another
+     tab of the same account in this browser is connected, and comes back
+     if that one closes. Two windows side by side: the one in use keeps
+     it. A tab in a lobby or match always keeps its own.
    · If a connection is wanted but hasn't come within 12 seconds while
      the device is online, a small note says 13 Pages is busy and that
      it's trying again (and that solo practice and Origin still work).
-     It retries by itself, slower each time (15s, 30s, then every 60s),
+     It retries by itself (every 15s in front, every 60s behind),
      and "Try now" retries at once. Offline devices get a plain
      "you're offline" note instead. The note goes the moment the
      connection lands.
    No Firebase settings or rules change: this only decides when this
    page opens and closes its own connection (db.goOnline/goOffline).
 
-   Pages call TPConn.attach(db, { wanted: fn, hold: fn }) once their
-   database object exists; TPConn.need(ms) marks a short need (e.g. a
-   Join press); window.__tpConnHold may also return true to hold. */
+   Pages call TPConn.attach(db, { wanted: fn, hold: fn, who: fn,
+   token: fn }) once their database object exists (who = the signed-in
+   account's id, token = a promise of the player's id token);
+   TPConn.need(ms) marks a short need (e.g. a Join press); window.__tpConnHold may also return true to hold. */
 (function(){
   "use strict";
-  var HIDDEN_MS = 2 * 60 * 1000, IDLE_MS = 10 * 60 * 1000, BUSY_AFTER_MS = 12000, BOOT_GRACE_MS = 8000;
-  var dbs = [], online = true, connected = false, lastInput = Date.now(), hiddenSince = null;
-  var needUntil = Date.now() + BOOT_GRACE_MS, wantedSince = Date.now();
+  var AWAY_MS = 15 * 60 * 1000, BUSY_AFTER_MS = 12000, BOOT_GRACE_MS = 8000, NOTE_FRESH_MS = 45000, TAKEN_MS = 240000, PEER_MS = 130000;
+  var dbs = [], online = true, connected = false, lastInput = Date.now(), hidden = !!document.hidden;
+  var holdUntil = 0, needUntil = Date.now() + BOOT_GRACE_MS, wantedSince = Date.now();
   var retryTimer = null, retryStep = 0, busyShown = false, everConnected = false;
+  var me = "w" + Math.random().toString(36).slice(2, 12), gaveWay = false, offset = null, lobby = null;
 
   function now(){ return Date.now(); }
   function anyFn(key){
@@ -42,6 +59,7 @@
     return false;
   }
   function holding(){
+    if (now() < holdUntil) return true;
     try { if (typeof window.__tpConnHold === "function" && window.__tpConnHold()) return true; } catch(e){}
     return anyFn("hold");
   }
@@ -49,9 +67,142 @@
   function shouldBeOnline(){
     if (holding()) return true;                     /* never drop a match or lobby */
     if (!wanted()) return false;
-    if (hiddenSince !== null && now() - hiddenSince >= HIDDEN_MS) return false;
-    if (hiddenSince === null && now() - lastInput >= IDLE_MS) return false;
+    if (gaveWay) return false;                      /* someone waiting has the place */
+    if (otherTabHasIt()) return false;
     return true;
+  }
+  /* ── One person's tabs (v2.110.0) ── */
+  var tabs = {}, line = null, closing = false;
+  function who(){
+    for (var i = 0; i < dbs.length; i++){ try { var w = dbs[i].opts.who && dbs[i].opts.who(); if (w) return String(w); } catch(e){} }
+    return "";
+  }
+  function tell(bye){
+    if (!line || (closing && !bye)) return;
+    try { line.postMessage({ id: me, who: who(), on: !bye && online && connected, wants: !bye && busyShown && !hidden, hidden: hidden, last: lastInput, bye: !!bye }); } catch(e){}
+  }
+  function others(){ return Object.keys(tabs).map(function(k){ return tabs[k]; }).filter(function(x){ return now() - x.at < PEER_MS; }); }
+  function otherTabHasIt(){
+    var w = who();
+    if (!w) return false;
+    return others().some(function(x){
+      if (x.who !== w) return false;
+      if (!hidden) return x.on && !x.hidden && x.last - lastInput > 60000;
+      if (x.wants) return true;                     /* it is in front and can't get in: ours is theirs */
+      return x.on && (!x.hidden || x.last > lastInput || (x.last === lastInput && x.id > me));
+    });
+  }
+  /* The player's last touch, in whichever of their tabs it was. */
+  function lastSeen(){ return others().reduce(function(m, x){ return Math.max(m, x.last); }, lastInput); }
+  try {
+    line = new BroadcastChannel("tp-tabs");
+    line.onmessage = function(e){
+      var m = e.data; if (!m || !m.id || m.id === me) return;
+      var had = tabs[m.id];
+      if (m.bye) delete tabs[m.id];
+      else { m.at = now(); tabs[m.id] = m; }
+      if (!had && !m.bye) tell();
+      if (had && had.on && !m.on && busyShown) setTimeout(retryNow, 300);
+      tick();
+    };
+    window.addEventListener("pagehide", function(){ closing = true; tell(true); });
+    window.addEventListener("pageshow", function(){ closing = false; tell(); });
+  } catch(e){ line = null; }
+
+  /* ── Full, and someone is waiting (v2.110.0) ── */
+  /* The rules in force until the tighter ones (Dec 2026) refuse a path of its
+     own, so there the notes sit where a room would. */
+  var PLACES = ["waiting", "rooms/-waiting"], place = 0;
+  function serverNow(){ return offset === null ? null : now() + offset; }
+  /* The waiting side: a small note, by plain web request. */
+  var slot = null, noteAt = 0;
+  async function ask(path, o){
+    var tok = "";
+    try { tok = (dbs[0].opts.token && await dbs[0].opts.token()) || ""; } catch(e){}
+    for (;; place++){
+      var u = new URL(dbs[0].db.ref(PLACES[place] + path).toString());
+      u.pathname += ".json"; if (tok) u.searchParams.set("auth", tok);
+      var res = await fetch(u.href, o);
+      if ((res.status !== 401 && res.status !== 403) || place + 1 === PLACES.length) return res;
+    }
+  }
+  async function leaveNote(){
+    if (hidden || navigator.onLine === false || now() - lastInput >= AWAY_MS) return;
+    noteAt = now();
+    try {
+      var first = slot === null;
+      if (first){
+        var all = await (await ask("", {})).json() || {}, t = [], newest = 0;
+        for (var i = 0; i < 10; i++){ t[i] = (all[i] && all[i].t) || 0; newest = Math.max(newest, t[i]); }
+        var free = Object.keys(t).filter(function(k){ return !t[k] || newest - t[k] > 60000; });
+        if (!free.length) free = Object.keys(t);   /* more than ten waiting share */
+        if (!busyShown || slot !== null) return;
+        slot = free[Math.floor(Math.random() * free.length)];
+      }
+      await ask("/" + slot, { method: first ? "PUT" : "PATCH", body: '{"t":{".sv":"timestamp"}}' });
+    } catch(e){}
+  }
+  function takeNoteBack(){
+    if (slot === null) return;
+    var k = slot; slot = null;
+    ask("/" + k, { method: "PUT", body: '{"t":0}', keepalive: true }).catch(function(){});
+  }
+  window.addEventListener("pagehide", takeNoteBack);
+  /* The away side. */
+  var notes = null, notesRef = null, turnTimer = null, serving = null, passOver = {};
+  function away(){ return online && connected && (!holding() || (lobby && lobby.here())) ? now() - lastSeen() : 0; }
+  function fresh(n){ var s = serverNow(); return !!n && s !== null && typeof n.t === "number" && s - n.t < NOTE_FRESH_MS; }
+  function open(n){ return fresh(n) && !(n.by && serverNow() - n.by.t < TAKEN_MS); }
+  function listen(on){
+    if (on === !!notesRef) return;
+    if (!on){ notesRef.off("value", onNotes); notesRef = null; notes = null; clearTimeout(turnTimer); turnTimer = null; return; }
+    notesRef = dbs[0].db.ref(PLACES[place]);
+    notesRef.on("value", onNotes, function(){ notesRef = null; notes = null; if (place + 1 < PLACES.length) place++; });
+  }
+  function onNotes(s){
+    notes = s.val() || {};
+    if (serving && !fresh(notes[serving])) serving = null;   /* they got in, or left */
+    if (serving || turnTimer) return;
+    if (!pick()) return;
+    /* The longest away goes first: 6 seconds' wait at 15 minutes, 1.5 at an hour. */
+    turnTimer = setTimeout(function(){ turnTimer = null; offer(); }, 6000 * AWAY_MS / Math.max(AWAY_MS, away()) + Math.random() * 400);
+  }
+  function pick(){ return Object.keys(notes || {}).filter(function(k){ return open(notes[k]) && !(passOver[k] > now()); })[0]; }
+  async function offer(){
+    var k = away() >= AWAY_MS && pick(), ref = k && dbs[0].db.ref(PLACES[place] + "/" + k);
+    if (!k) return;
+    serving = k;
+    try {
+      var got = await ref.transaction(function(n){ if (n === null) return n; if (!open(n)) return; n.by = { id: me, t: firebase.database.ServerValue.TIMESTAMP }; return n; }, undefined, false);
+      var n = got.committed && got.snapshot.val();
+      if (!n || !n.by || n.by.id !== me || !(await isFull())){ passOver[k] = now() + TAKEN_MS; if (serving === k) serving = null; return; }
+      if (serving !== k || away() < AWAY_MS){ giveBack(k); return; }
+      if (holding()) lobby.ask({ still: function(){ return serving === k && away() >= AWAY_MS; }, no: function(){ giveBack(k); }, done: function(){ serving = null; gaveWay = true; tick(); } });
+      else { serving = null; gaveWay = true; tick(); }
+    } catch(e){ serving = null; passOver[k] = now() + TAKEN_MS; }   /* refused: somebody else has it */
+  }
+  /* Still here after all: the note is free for the next in line. */
+  function giveBack(k){
+    if (serving === k) serving = null;
+    passOver[k] = now() + TAKEN_MS;
+    if (fresh((notes || {})[k])) dbs[0].db.ref(PLACES[place] + "/" + k + "/by").remove().catch(function(){});
+  }
+  /* Is every place taken? One more connection of our own either opens (no)
+     or doesn't (yes). It is closed again at once. */
+  function isFull(){
+    return new Promise(function(done){
+      var app = null, t = null, over = false;
+      var end = function(full){
+        if (over) return; over = true; clearTimeout(t);
+        try { app.database().goOffline(); app.delete(); } catch(e){}
+        done(full && connected);
+      };
+      try {
+        app = firebase.initializeApp(dbs[0].db.app.options, "tp-probe-" + now());
+        app.database().ref(".info/connected").on("value", function(s){ if (s.val()) setTimeout(function(){ end(false); }, 600); });
+        t = setTimeout(function(){ end(true); }, 9000);
+      } catch(e){ end(false); }
+    });
   }
   /* v2.75.0: before an idle or hidden tab lets its connection go,
      status.js leaves a "parked" note so friends see the player as
@@ -81,14 +232,14 @@
   function clearRetry(){ if (retryTimer){ clearTimeout(retryTimer); retryTimer = null; } }
   function scheduleRetry(){
     if (retryTimer) return;
-    var waits = [15000, 30000, 60000];
-    var ms = waits[Math.min(retryStep, waits.length - 1)] + Math.floor(Math.random() * 3000);
+    var ms = (hidden || now() - lastInput >= AWAY_MS ? 60000 : 15000) + Math.floor(Math.random() * 3000);
     retryStep++;
     retryTimer = setTimeout(function(){ retryTimer = null; retryNow(); }, ms);
   }
   function retryNow(){
     clearRetry();
     if (!online || connected) return;
+    if (busyShown) leaveNote();
     dbs.forEach(function(d){ try { d.db.goOffline(); d.db.goOnline(); } catch(e){} });
     wantedSince = now();
     setBusyText();
@@ -115,6 +266,7 @@
   function showBusy(){
     if (busyShown || !document.body) return;
     busyShown = true;
+    leaveNote(); tell();
     if (!note){
       note = document.createElement("div");
       note.className = "tpc-note"; note.setAttribute("role", "status"); note.setAttribute("aria-live", "polite");
@@ -125,27 +277,46 @@
     setBusyText();
     note.classList.add("on");
   }
-  function hideBusy(){ busyShown = false; if (note) note.classList.remove("on"); }
+  function hideBusy(){ busyShown = false; takeNoteBack(); if (note) note.classList.remove("on"); }
 
   function tick(){
     var on = shouldBeOnline();
     setOnline(on);
     if (on && !connected && dbs.length){
       if (now() - wantedSince >= BUSY_AFTER_MS){ showBusy(); scheduleRetry(); }
+      if (busyShown && now() - noteAt >= 20000) leaveNote();
     }
+    listen(away() >= AWAY_MS);
+    if (notesRef && notes && !serving && !turnTimer && pick()) onNotes({ val: function(){ return notes; } });
+    if (now() - toldAt >= 5000 || toldOn !== (online && connected)){ toldAt = now(); toldOn = online && connected; tell(); }
   }
-  function onInput(){
-    var was = lastInput; lastInput = now();
-    if (!online && now() - was > 1000) tick();
+  var toldAt = 0, toldOn = null;
+  /* Only what the player does. "scroll" counted too before v2.110.0, and a
+     chat line from someone else scrolls the list by itself, so a forgotten
+     tab looked busy. Typing and changing a setting have their own events,
+     for keyboards and pickers that send the page no key or touch. */
+  function onInput(e){
+    if (e && e.isTrusted === false) return;
+    var was = lastInput, back = gaveWay; lastInput = now(); gaveWay = false;
+    if (back || (!online && now() - was > 1000)) tick();
   }
-  ["pointerdown", "keydown", "touchstart", "wheel", "scroll"].forEach(function(ev){
+  ["pointerdown", "keydown", "touchstart", "touchmove", "wheel", "input", "change"].forEach(function(ev){
     window.addEventListener(ev, onInput, { capture: true, passive: true });
   });
-  var lastMove = 0;
-  window.addEventListener("pointermove", function(){ var t = now(); if (t - lastMove > 2000){ lastMove = t; onInput(); } }, { passive: true });
+  /* A real movement: browsers also send one when the page moves under a
+     mouse that is lying still. */
+  var lastMove = 0, mouseAt = "";
+  window.addEventListener("pointermove", function(e){
+    var t = now(), at = e ? e.screenX + "," + e.screenY : "";
+    if (e && at === mouseAt) return;
+    mouseAt = at;
+    if (t - lastMove > 2000){ lastMove = t; onInput(e); }
+  }, { passive: true });
   document.addEventListener("visibilitychange", function(){
-    if (document.hidden) hiddenSince = now();
-    else { hiddenSince = null; lastInput = now(); tick(); }
+    hidden = !!document.hidden;
+    if (!hidden){ gaveWay = false; lastInput = now(); }
+    else takeNoteBack();
+    tell(); tick();
   });
   window.addEventListener("online", function(){ setBusyText(); retryStep = 0; retryNow(); });
   window.addEventListener("offline", setBusyText);
@@ -162,13 +333,18 @@
           connected = !!(s && s.val());
           if (connected){ everConnected = true; retryStep = 0; clearRetry(); hideBusy(); }
           else if (online) wantedSince = now();
+          if (dbs[0].db === db){ tell(); tick(); }
         });
+        db.ref(".info/serverTimeOffset").on("value", function(s){ var v = s && s.val(); offset = typeof v === "number" ? v : null; });
       } catch(e){}
       setTimeout(tick, 0);
     },
     need: function(ms){ needUntil = Math.max(needUntil, now() + (ms || 60000)); tick(); },
     lastInput: function(){ return lastInput; },
-    state: function(){ return { online: online, connected: connected, holding: holding(), wanted: wanted(), busy: busyShown }; },
+    holdFor: function(ms){ holdUntil = now() + ms; },
+    /* A lobby page: { here: in a lobby now?, ask: put "Still here?" to them } */
+    lobby: function(o){ lobby = o; },
+    state: function(){ return { online: online, connected: connected, holding: holding(), wanted: wanted(), busy: busyShown, away: away(), gaveWay: gaveWay }; },
     _tick: tick
   };
 })();

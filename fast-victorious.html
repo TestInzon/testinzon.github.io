@@ -35,11 +35,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.109.0">
-<link rel="stylesheet" href="status.css?v=2.109.0">
-<link rel="stylesheet" href="icons.css?v=2.109.0">
-<script src="icons.js?v=2.109.0"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.109.0">
+<link rel="stylesheet" href="app.css?v=2.110.0">
+<link rel="stylesheet" href="status.css?v=2.110.0">
+<link rel="stylesheet" href="icons.css?v=2.110.0">
+<script src="icons.js?v=2.110.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.110.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -93,17 +93,18 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.109.0">
-<link rel="stylesheet" href="fv-cine.css?v=2.109.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.109.0">
-<script src="nav-groups.js?v=2.109.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.110.0">
+<link rel="stylesheet" href="still-here.css?v=2.110.0">
+<link rel="stylesheet" href="fv-cine.css?v=2.110.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.110.0">
+<script src="nav-groups.js?v=2.110.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.109.0">
-<script src="sfx.js?v=2.109.0"></script>
-<script src="conn.js?v=2.109.0"></script>
-<script src="liquid-glass.js?v=2.109.0" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.109.0">
-<script src="lobby.js?v=2.109.0"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.110.0">
+<script src="sfx.js?v=2.110.0"></script>
+<script src="conn.js?v=2.110.0"></script>
+<script src="liquid-glass.js?v=2.110.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.110.0">
+<script src="lobby.js?v=2.110.0"></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -844,17 +845,18 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.109.0"></script>
-<script src="translations-niv1984.js?v=2.109.0"></script>
-<script src="translations-korean.js?v=2.109.0"></script>
-<script src="firebase-config.js?v=2.109.0"></script>
-<script src="status.js?v=2.109.0"></script>
-<script src="app-common.js?v=2.109.0"></script>
-<script src="race-bar.js?v=2.109.0"></script>
-<script src="fv-cine.js?v=2.109.0"></script>
+<script src="translations-niv2011.js?v=2.110.0"></script>
+<script src="translations-niv1984.js?v=2.110.0"></script>
+<script src="translations-korean.js?v=2.110.0"></script>
+<script src="firebase-config.js?v=2.110.0"></script>
+<script src="status.js?v=2.110.0"></script>
+<script src="app-common.js?v=2.110.0"></script>
+<script src="still-here.js?v=2.110.0"></script>
+<script src="race-bar.js?v=2.110.0"></script>
+<script src="fv-cine.js?v=2.110.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.109.0"></script>
+<script src="safe.js?v=2.110.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -957,13 +959,9 @@ function gradeRecitation(targetTokens, saidTokens, mode){
 // placeholder values, multiplayer stays off and shows a friendly notice.
 const MP_MAX_PLAYERS = 10;
 const MP_CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-// v2.5.2 (the owner): a lobby that never starts a game closes itself
-// after 30 minutes. The deadline lives in the room record
-// (lobbyExpiresAt) so every client agrees on it; a player joining
-// restarts it, leaving does not, and starting the game clears it.
-// The timer is invisible — nothing in the lobby UI changes.
-const MP_LOBBY_TTL_MS = 30 * 60 * 1000;
-const MP_LOBBY_TIMEOUT_MESSAGE = "This lobby closed — no game was started within 30 minutes.";
+// v2.110.0 (the owner, 24 Dec 2026): a lobby has no deadline any more (it closed on
+// everyone after 30 minutes without a game). It stays open for as
+// long as anyone is in it; see still-here.js.
 // v2.8.0 (the owner, corrected 18 Dec 2026, 2:43 AM AEDT): once the
 // FIRST player submits, the remaining players' leftover time is
 // HALF of that first finisher's completion time — a first finish
@@ -990,7 +988,6 @@ function mpStartGraceTimer(submission){
     return mpNow() + graceMsFor(submission.durationMs);
   }).catch(function(){});
 }
-function mpLobbyDeadline(){ return Date.now() + MP_LOBBY_TTL_MS; }
 let mpState = {
   enabled: false, db: null, roomRef: null, roomCode: "", playerId: "",
   playerName: "", isHost: false, active: false, room: null, submitted: false,
@@ -1012,7 +1009,7 @@ let mpState = {
   beatFlipFor: null, beatTimer: null,
   // v2.36.0: the match-end auto-return's flip guard.
   autoReturnFor: null,
-  lobbyTimer: null, bots: {}, discRefs: [],
+  bots: {}, discRefs: [],
   startTimers: [], startFlipFor: null, graceAutoRound: null,
   seatToken: "",
   // v2.22.2: the Firebase server clock's offset from this device's
@@ -1227,96 +1224,6 @@ function mpRegisterDisconnect(){
     mpState.discRefs.push(playerRef);
   } catch(e){ mpDiscKey = ""; }
 }
-function mpClearLobbyTimer(){
-  if (mpState.lobbyTimer){ clearTimeout(mpState.lobbyTimer); mpState.lobbyTimer = null; }
-}
-// v2.22.2 — the lobby deadline in SERVER time. Before this
-// release the deadline was a bare number written from whichever
-// client's LOCAL clock last touched it (creator, joining player,
-// rematch) and judged by the host's local clock: a joiner whose
-// clock ran 25 minutes slow dragged the deadline 25 minutes
-// earlier by the act of joining (reproduced in simulation), and
-// the host would have closed the lobby early with a genuine
-// "lobby-timeout". The deadline is now anchored on
-// `lobbyStamp` — a SERVER timestamp (ServerValue.TIMESTAMP)
-// written at creation and at every reset — and judged against
-// mpServerNow(), failing toward keeping the lobby while the
-// offset is unknown. `lobbyExpiresAt` is still written alongside
-// (from the writer's clock) for any older reader, and a room
-// written before this release (stamp absent) is judged by the
-// old local rule — such rooms live at most 30 minutes anyway.
-function mpLobbyExpired(room){
-  if (!room) return false;
-  if (typeof room.lobbyStamp === "number"){
-    const now = mpServerNow();
-    if (now === null) return false; // offset unknown — fail toward keeping the lobby
-    return (now - room.lobbyStamp) > MP_LOBBY_TTL_MS;
-  }
-  if (typeof room.lobbyExpiresAt === "number") return Date.now() >= room.lobbyExpiresAt;
-  return false;
-}
-function mpLobbyRemainingMs(room){
-  if (!room) return null;
-  if (typeof room.lobbyStamp === "number"){
-    const now = mpServerNow();
-    if (now === null) return null; // cannot judge yet — the arm retries shortly
-    return (room.lobbyStamp + MP_LOBBY_TTL_MS) - now;
-  }
-  if (typeof room.lobbyExpiresAt === "number") return room.lobbyExpiresAt - Date.now();
-  return null;
-}
-// Arms (or clears) the invisible lobby-deadline watch for the room
-// just rendered. Only the host's client ever closes the room — every
-// other client simply reacts to the "closed" status through the room
-// listener, exactly as it reacts to the host leaving today.
-function mpArmLobbyTimer(room){
-  mpClearLobbyTimer();
-  if (!room || room.status !== "lobby" || (!room.lobbyExpiresAt && typeof room.lobbyStamp !== "number")) return;
-  if (!mpState.isHost) return;
-  const delay = mpLobbyRemainingMs(room);
-  if (delay === null){
-    // The server-clock offset has not landed yet: check again in
-    // a few seconds rather than judging by the local clock.
-    mpState.lobbyTimer = setTimeout(function(){
-      mpState.lobbyTimer = null;
-      if (mpState.active && mpState.room && mpState.room.status === "lobby") mpArmLobbyTimer(mpState.room);
-    }, 5000);
-    return;
-  }
-  if (delay <= 0){ mpExpireLobby(); return; }
-  mpState.lobbyTimer = setTimeout(function(){
-    mpState.lobbyTimer = null;
-    if (mpState.active && mpState.room && mpState.room.status === "lobby") mpExpireLobby();
-  }, delay + 250);
-}
-// Closes an expired lobby. The status flip is a transaction guarded
-// on "still in the lobby AND the deadline has really passed", so a
-// join that refreshed the deadline first — or another host tab that
-// fired first — makes this a no-op: the close can only happen once.
-async function mpExpireLobby(){
-  if (!mpState.roomRef || !mpState.isHost) return;
-  const ref = mpState.roomRef;
-  let closed = null;
-  try {
-    const result = await ref.transaction(function(room){
-      if (!room || room.status !== "lobby") return;
-      // v2.22.2: the guard judges in server time (mpLobbyExpired)
-      // — never the local clock against the deadline stamp.
-      if (!mpLobbyExpired(room)) return;
-      room.status = "closed";
-      room.closeReason = "lobby-timeout";
-      return room;
-    });
-    if (result && result.committed && result.snapshot) closed = result.snapshot.val();
-  } catch(e){}
-  if (closed && closed.status === "closed"){
-    // v2.19.0: an expired lobby's invites die with it.
-    if (RRG.user) RRG.clearGameInvitesForRoom(mpState.roomCode);
-    // Give every client a moment to receive the closed status (and
-    // its reason) before the room node disappears for good.
-    setTimeout(function(){ ref.remove().catch(function(){}); }, 5000);
-  }
-}
 // ── v2.13.3: the offline grace (heal + sweep) ──
 // The other half of the new disconnect contract. A seat marked
 // offline is given a full minute to come back — a refresh, an
@@ -1423,7 +1330,6 @@ async function mpSweepOffline(room){
   // v2.92.0: the results count too — a host gone there is replaced.
   if (["lobby", "starting", "playing", "finished"].indexOf(room.status) === -1) return;
   const players = room.players || {};
-  const own = players[mpState.playerId] || {};
   const iAmHost = room.hostId === mpState.playerId;
   mpSweepBusy = true;
   try {
@@ -1439,16 +1345,14 @@ async function mpSweepOffline(room){
     // (mpSweepPlaying, below) — seats are never deleted
     // mid-round, but a dead host is replaced and a dead seat is
     // handed in, so the round can always complete.
-    if (room.status === "playing" || room.status === "finished"){ await mpSweepPlaying(room, players, iAmHost, own); return; }
+    if (room.status === "playing" || room.status === "finished"){ await mpSweepPlaying(room, players, iAmHost); return; }
     // The host has been offline past the grace: hand the room
     // over (or close it) exactly once — whichever remaining
     // client gets there first, the transaction decides. v2.22.2:
     // the double-observation guard applies here too — the first
     // stale sighting only records the stamp.
-    if (!iAmHost && mpOfflineStale(players[room.hostId]) &&
-        mpStaleConfirmed(room.hostId, (players[room.hostId] || {}).offlineSince)){
-      const heir = mpPickHeir(room, room.hostId);
-      if (!heir || heir === mpState.playerId || own.isCoHost) await mpSweepHostGone(room, heir);
+    if (!iAmHost && mpHostLost(room)){
+      if (mpPickHeir(room, room.hostId) === mpState.playerId) await mpSweepHostGone(true);
       return;
     }
     if (!iAmHost) return;
@@ -1480,40 +1384,40 @@ async function mpSweepOffline(room){
   } catch(e){}
   finally { mpSweepBusy = false; }
 }
-async function mpSweepHostGone(room, heir){
+// v2.110.0: a host offline past the grace. The room stays open and passes on
+// (mpPickHeir). In the lobby their seat goes too, as any stale seat's does;
+// in a match it is kept, stepped down, so a return heals it. The heir's own
+// client does this, and the transaction picks again on what it finds.
+// Gone past the grace, or no seat at all: two people leaving in the same
+// moment can hand the room to one who has just left.
+function mpHostLost(room){
+  const host = (room.players || {})[room.hostId];
+  return !host || (mpOfflineStale(host) && mpStaleConfirmed(room.hostId, host.offlineSince));
+}
+async function mpSweepHostGone(inLobby){
   const ref = mpState.roomRef;
   if (!ref) return;
-  let outcome = null;
   try {
     const result = await ref.transaction(function(current){
-      if (!current || (current.status !== "lobby" && current.status !== "starting")) return;
-      const hp = (current.players || {})[current.hostId];
-      if (!mpOfflineStale(hp)) return;
-      if (heir){
-        if (!current.players[heir]) return;
-        const oldHostId = current.hostId;
-        current.hostId = heir;
-        current.players[heir].isHost = true;
-        current.players[heir].isCoHost = false;
-        delete current.players[heir].coHostSince;
-        delete current.players[oldHostId];
-        return current;
-      }
-      current.status = "closed";
-      current.closeReason = "host-left";
+      if (!current || ["lobby", "starting", "playing", "finished"].indexOf(current.status) === -1 || (current.status === "lobby") !== inLobby) return;
+      const oldId = current.hostId;
+      const old = (current.players || {})[oldId];
+      if (old && !mpOfflineStale(old)) return;
+      const heir = mpPickHeir(current, oldId);
+      if (heir !== mpState.playerId) return;
+      current.hostId = heir;
+      current.players[heir].isHost = true;
+      current.players[heir].isCoHost = false;
+      delete current.players[heir].coHostSince;
+      if (inLobby) delete current.players[oldId];
+      else if (old) old.isHost = false;
       return current;
     });
-    if (result && result.committed && result.snapshot) outcome = result.snapshot.val();
+    if (!result || !result.committed || !result.snapshot.exists()) return;
+    chatPushEventT("sd.nowHost", { name: result.snapshot.child("players/" + mpState.playerId + "/name").val() || RRG.t("shell.player") });
+    mpSetGameStatus(RRG.t("sd.hostGone"));
+    RRG.toast(RRG.t("sd.hostGone"));
   } catch(e){}
-  if (!outcome) return;
-  if (heir && outcome.hostId === heir){
-    chatPushEventT("sd.nowHost", { name: (((outcome.players || {})[heir] || {}).name || RRG.t("shell.player")) });
-    if (heir === mpState.playerId) mpSetGameStatus(RRG.t("sd.hostGone"));
-  } else if (!heir && outcome.status === "closed"){
-    // The same courtesy pause as the lobby deadline: let every
-    // client receive the closed status before the node goes.
-    setTimeout(function(){ ref.remove().catch(function(){}); }, 5000);
-  }
 }
 // ── v2.24.0 — "an absent player can never block a round" ──
 // The rule this release hangs on, stated once for every future
@@ -1523,20 +1427,18 @@ async function mpSweepHostGone(room, heir){
 // round from completing, in either game. Showdown's half: the
 // grace sweep runs during play too (mpSweepPlaying); a host
 // who dies mid-round is replaced by a present player
-// (mpPickRoundHeir), so the bot sims and the finish move to a
+// (mpPickHeir), so the bot sims and the finish move to a
 // live client; and when the finish-line grace expires, the
 // host hands in an empty attempt for every seat absent past
 // the grace (mpAutoSubmitAbsent), so completion never waits
 // on a client that no longer exists.
-async function mpSweepPlaying(room, players, iAmHost, own){
+async function mpSweepPlaying(room, players, iAmHost){
   // Host gone past the grace, mid-round: migrate the room to a
   // present player — whichever remaining client gets there
   // first, the transaction decides (same discipline as the
   // lobby sweep).
-  if (!iAmHost && mpOfflineStale(players[room.hostId]) &&
-      mpStaleConfirmed(room.hostId, (players[room.hostId] || {}).offlineSince)){
-    const heir = mpPickRoundHeir(room, room.hostId);
-    if (!heir || heir === mpState.playerId || own.isCoHost) await mpSweepHostGoneRound(room, heir);
+  if (!iAmHost && mpHostLost(room)){
+    if (mpPickHeir(room, room.hostId) === mpState.playerId) await mpSweepHostGone(false);
     return;
   }
   if (!iAmHost) return;
@@ -1594,47 +1496,6 @@ async function mpSweepPlaying(room, players, iAmHost, own){
     if (!mpOfflineStale(p)) continue;
     if (!mpStaleConfirmed(id, p.offlineSince)) continue;
     mpAutoSubmitAbsent(room, id, p);
-  }
-}
-// The mid-round host-gone transaction. One deliberate
-// difference from the lobby sweep (mpSweepHostGone): the old
-// host's seat is KEPT — they step down to an ordinary absent
-// player, any submission of theirs stands, the sweep hands
-// them in like anyone else absent, and a return heals them
-// back into the seat. Deleting the seat mid-round (right in
-// the lobby) would erase a player from a round they may
-// already have finished.
-async function mpSweepHostGoneRound(room, heir){
-  const ref = mpState.roomRef;
-  if (!ref) return;
-  let outcome = null;
-  try {
-    const result = await ref.transaction(function(current){
-      if (!current || (current.status !== "playing" && current.status !== "finished")) return;
-      const hp = (current.players || {})[current.hostId];
-      if (!mpOfflineStale(hp)) return;
-      if (heir){
-        if (!current.players[heir]) return;
-        const oldHostId = current.hostId;
-        current.hostId = heir;
-        current.players[heir].isHost = true;
-        current.players[heir].isCoHost = false;
-        delete current.players[heir].coHostSince;
-        current.players[oldHostId].isHost = false;
-        return current;
-      }
-      current.status = "closed";
-      current.closeReason = "host-left";
-      return current;
-    });
-    if (result && result.committed && result.snapshot) outcome = result.snapshot.val();
-  } catch(e){}
-  if (!outcome) return;
-  if (heir && outcome.hostId === heir){
-    chatPushEventT("sd.nowHost", { name: (((outcome.players || {})[heir] || {}).name || RRG.t("shell.player")) });
-    if (heir === mpState.playerId) mpSetGameStatus(RRG.t("sd.hostGone"));
-  } else if (!heir && outcome.status === "closed"){
-    setTimeout(function(){ ref.remove().catch(function(){}); }, 5000);
   }
 }
 // F5(d): the host hands in an absent seat's attempt when the
@@ -1812,11 +1673,10 @@ async function mpCloseGame(){
   }
   // The cleanup, in mpAutoReturnLobby's shape minus the round
   // increment: the round state clears,
-  // a random-draw room takes its range back, the lobby gets a
-  // fresh deadline, and every seat's per-round marks clear.
+  // a random-draw room takes its range back, and every seat's per-round marks clear.
   const updates = {
     startedAt: null, submissions: null,
-    lobbyExpiresAt: mpLobbyDeadline(), lobbyStamp: firebase.database.ServerValue.TIMESTAMP,
+   
     graceEndsAt: null, startAt: null, drawnPassage: null,
     // v2.28.0: closing a game mid-match clears the match's
     // round progress too (the rounds setting itself is kept).
@@ -1884,7 +1744,6 @@ function mpDrawRoom(room){
   // by-host branch before the joiner's own seat lands in
   // the snapshot, and lifting the cover here flashed the
   // Choose stage mid-join (the owner's report).
-  mpArmLobbyTimer(room);
   musicOnRoomUpdate(room);
   chatOnRoomUpdate(room);
   // v2.26.1: the Close game guard covers only the round it
@@ -1904,6 +1763,7 @@ function mpDrawRoom(room){
   const own = (room.players || {})[mpState.playerId] || {};
   mpHealOwnSeat(room);
   mpState.isHost = room.hostId === mpState.playerId;
+  if (mpState.isHost) RRG.hostedRoom(mpState.roomCode, mpState.playerId);
   // v2.26.0: the End round control follows the host identity
   // this render just synced (host only, playing only).
   sdRenderEndRound(room);
@@ -2298,7 +2158,6 @@ function mpResetLocal(message){
   if (sliderReset) sliderReset.disabled = false;
   const wrapReset = $("hidePctWrap");
   if (wrapReset) wrapReset.classList.toggle("hidden", passageSource !== "random");
-  mpClearLobbyTimer();
   mpClearSweepTimer();
   botStopAll();
   mpState.bots = {};
@@ -2346,7 +2205,7 @@ function mpOnRoomValue(snapshot){
   }
   const room = snapshot.val();
   if (room && room.status === "closed"){
-    // v2.5.2: a room closed by the lobby deadline says so honestly;
+    // v2.5.2: a room closed by the old lobby deadline (Live) says so;
     // any other close reads as the host closing the room, as before.
     if (!mpState.leaving){
       mpResetLocal(room.closeReason === "lobby-timeout"
@@ -2384,6 +2243,20 @@ function mpAttachRoom(ref, code, isHost, name, returning){
 // v2.52.0 (conn.js): a tab in a match or lobby never lets go of its
 // live connection, hidden or idle, so nobody is dropped mid-match.
 window.__tpConnHold = function(){ return !!(mpState && mpState.active); };
+// v2.110.0: the "Still here?" question (still-here.js).
+TPStill.watch({
+  inLobby: function(){ return mpState.active && !mpState.leaving && mpState.room && mpState.room.status === "lobby"; },
+  ref: function(){ return mpState.roomRef; },
+  code: function(){ return mpState.roomCode; }, playerId: function(){ return mpState.playerId; },
+  me: function(){ return ((mpState.room || {}).players || {})[mpState.playerId]; },
+  leave: mpLeaveRoom, setStatus: mpSetStatus,
+  onClosed: function(code){ if (RRG.user) RRG.clearGameInvitesForRoom(code); },
+  rejoin: async function(code){
+    $("mpRoomCodeInput").value = code;
+    await mpJoinRoom();
+    if (!mpState.active) RRG.toast($("mpStatus").textContent);
+  }
+});
 async function mpCreateRoom(){
   if (window.TPConn) window.TPConn.need(60000);
   if (!mpState.enabled){ mpSetStatus(RRG.t("sd.mpNotOn")); return; }
@@ -2409,10 +2282,6 @@ async function mpCreateRoom(){
     const ref = mpState.db.ref("rooms/" + code);
     const room = {
       createdAt: Date.now(), hostId: playerId, status: "lobby", round: 1,
-      lobbyExpiresAt: mpLobbyDeadline(),
-      // v2.22.2: the deadline's anchor is a SERVER timestamp;
-      // lobbyExpiresAt rides along for older readers only.
-      lobbyStamp: firebase.database.ServerValue.TIMESTAMP,
       // v2.8.0: the session ledger (points + titles, awarded
       // per round by the session engine). v2.36.0: the room's
       // mode is written as the literal "typing" — Speaking is
@@ -2513,37 +2382,6 @@ async function mpJoinRoom(){
       mpSetStatus(RRG.t("sd.roomFull10"));
       return;
     }
-    // v2.5.2: joining restarts the lobby's invisible 30-minute
-    // deadline. The reset is a transaction guarded on the room still
-    // being in its lobby — if the deadline fired while this join was
-    // in flight, the reset aborts and writes nothing.
-    // v2.25.3 ("9XVBV3: the 11-second host"): the reset's RESULT is
-    // no longer read as evidence about the room. An RTDB
-    // transaction's update function first runs against THIS
-    // client's local cache; a first-time joiner's cache holds
-    // nothing for this room (or a partial object with no status
-    // field — the entry read above is not guaranteed to be
-    // retained, and the players transaction retains only that
-    // subtree), so the guard aborts on a room it cannot see, and
-    // the aborted snapshot was read as "the room left its lobby":
-    // the seat was removed and the 30-minute timeout text shown,
-    // though the server was never asked and the room was healthy
-    // (the owner, room 9XVBV3, 20 Dec 2026 — reproduced in sim-v2253).
-    // The transaction keeps its real job — the write-guard — and
-    // the join is judged ONLY on the fresh server read below.
-    // Do NOT "fix" the guard instead: returning a value for an
-    // unseen room would fabricate one; returning null would
-    // delete the real one.
-    try {
-      await ref.transaction(function(current){
-        if (!current || current.status !== "lobby") return;
-        current.lobbyExpiresAt = mpLobbyDeadline();
-        // v2.22.2: re-anchor the deadline on the SERVER clock —
-        // the joining player's own clock no longer moves it.
-        current.lobbyStamp = firebase.database.ServerValue.TIMESTAMP;
-        return current;
-      });
-    } catch(e){}
     // The verification read: positive evidence only, with the
     // close reason mapped EXACTLY as the entry check above maps
     // it, so the two gates can never word the same record
@@ -2618,7 +2456,7 @@ async function mpStartMatch(){
   // cancelled start.
   const startAt = mpStartAtNow();
   try {
-    const updates = { status: "starting", startAt: startAt, lobbyExpiresAt: null, lobbyStamp: null, matchRound: 1, beatEndsAt: null, endRoundAt: null, recapEndsAt: null, beatWindowMs: null };
+    const updates = { status: "starting", startAt: startAt, matchRound: 1, beatEndsAt: null, endRoundAt: null, recapEndsAt: null, beatWindowMs: null };
     if (mpState.room.passageSource === "random"){
       const drawn = drawFromRange(mpState.room.passageRange || mpState.room.passage);
       if (drawn) updates.drawnPassage = drawn;
@@ -2673,7 +2511,7 @@ async function mpCancelStart(){
   if (!mpCanManage()) return;
   mpClearStartTimers();
   try {
-    await mpState.roomRef.update({ status: "lobby", startAt: null, drawnPassage: null, lobbyExpiresAt: mpLobbyDeadline(), lobbyStamp: firebase.database.ServerValue.TIMESTAMP });
+    await mpState.roomRef.update({ status: "lobby", startAt: null, drawnPassage: null });
     chatPushEventT("sd.startCancelled");
   } catch(e){ mpSetGameStatus(RRG.t("sd.cancelFailed")); }
 }
@@ -3163,7 +3001,7 @@ function mpCanAdvance(room, overdueMs){
   const host = (room.players || {})[room.hostId];
   const hostHere = !!host && host.online !== false;
   if (hostHere && !(overdueMs > 6000)) return false;
-  return mpPickRoundHeir(room, room.hostId) === mpState.playerId;
+  return mpPickHeir(room, room.hostId) === mpState.playerId;
 }
 // One client moves the room on: the claim is a transaction, and one that
 // was never followed through can be taken over after 5 seconds.
@@ -3203,8 +3041,7 @@ async function mpNextRound(){
     matchRound: (room.matchRound || 1) + 1,
     round: nextRound, submissions: null, startedAt: null,
     drawnPassage: null, graceEndsAt: null, graceDeadline: null,
-    beatEndsAt: null, endRoundAt: null, recapEndsAt: null, beatWindowMs: null,
-    lobbyExpiresAt: null, lobbyStamp: null
+    beatEndsAt: null, endRoundAt: null, recapEndsAt: null, beatWindowMs: null
   };
   Object.keys(room.players || {}).forEach(function(playerId){
     updates["players/" + playerId + "/submitted"] = null;
@@ -3250,7 +3087,7 @@ async function mpAutoReturnLobby(){
   if (!(await mpClaimFlip(key))){ mpState.autoReturnFor = null; return; }
   if (!mpState.room || mpState.room.status !== "finished") return;
   const nextRound = (room.round || 1) + 1;
-  const updates = { status: "lobby", round: nextRound, startedAt: null, submissions: null, lobbyExpiresAt: mpLobbyDeadline(), lobbyStamp: firebase.database.ServerValue.TIMESTAMP, graceEndsAt: null, startAt: null, drawnPassage: null, endRoundAt: null };
+  const updates = { status: "lobby", round: nextRound, startedAt: null, submissions: null, graceEndsAt: null, startAt: null, drawnPassage: null, endRoundAt: null };
   // A new match begins — the rounds count (matchRounds) is
   // kept, the match's round progress is not.
   updates.matchRound = 1;
@@ -3303,10 +3140,9 @@ async function mpLeaveRoom(){
       // room instead of it closing on everyone. v2.23.0 (the owner's
       // lobby-switching rule, 19 Dec 2026): a DELIBERATE leave
       // now falls through to the longest-serving PLAYER when
-      // there is no co-host (mpPickSuccessor) — the room closes
-      // only when it would be left empty. The accident sweep
-      // keeps the co-host-only mpPickHeir (v2.13.3).
-      const heir = room ? mpPickSuccessor(room, myId) : null;
+      // there is no co-host (mpPickHeir) — the room closes only
+      // when nobody present is left.
+      const heir = room ? mpPickHeir(room, myId) : null;
       if (heir){
         await ref.update(mpHostTransferUpdates(room, heir, null, Date.now()));
         chatPushEventT("sd.nowHost", { name: ((room.players[heir] || {}).name || RRG.t("shell.player")) });
@@ -3330,7 +3166,7 @@ async function mpLeaveRoom(){
 // still names another room (the player visited Home or another
 // page mid-lobby, then followed an invite) must leave that room
 // PROPERLY — as if Leave had been tapped there: a player's seat
-// goes at once; a host's departure runs mpPickSuccessor and the
+// goes at once; a host's departure runs mpPickHeir and the
 // room closes only when it would be left empty. The seat is
 // departed only when it is provably THIS tab's: the same seat
 // token + account-uid gates that guard reattach (mpSeatToken-
@@ -3342,7 +3178,7 @@ async function mpDepartRemoteSeat(ref, room, playerId){
   const seat = (room.players || {})[playerId];
   if (!seat) return out;
   if (room.hostId === playerId){
-    const heir = mpPickSuccessor(room, playerId);
+    const heir = mpPickHeir(room, playerId);
     if (heir){
       await ref.update(mpHostTransferUpdates(room, heir, null, Date.now()));
       try {
@@ -3646,57 +3482,19 @@ function mpMenuActions(room, viewerId, targetId, canRequest){
   actions.push("removePlayer");
   return actions;
 }
-// The longest-serving co-host inherits when the host leaves
-// (the owner: the room should not close on everyone). Bots and the
-// departing host are never eligible. Null when there is none.
+// v2.110.0 (the owner, 24 Dec 2026): one order for every way a host goes (Leave,
+// a dropped connection in the lobby, or one mid-match). The co-host who has
+// been in the room longest; with no co-host, the player who has. Bots, offline
+// seats and the host who left never inherit; null when nobody is here.
 function mpPickHeir(room, excludeId){
   const players = (room && room.players) || {};
-  let best = null;
-  Object.keys(players).forEach(function(id){
+  return Object.keys(players).filter(function(id){
     const p = players[id];
-    if (id === excludeId || !p || p.isBot || !p.isCoHost) return;
-    if (!best || (p.coHostSince || 0) < (players[best].coHostSince || 0)) best = id;
-  });
-  return best;
-}
-// The owner's lobby-switching rule (19 Dec 2026): a host who
-// DELIBERATELY leaves (Leave tapped, or switching to another
-// lobby) hands the room to the longest-serving co-host first,
-// then to the longest-serving PLAYER — the room closes only
-// when nobody is left. This deliberately widens mpPickHeir,
-// which stays co-host-only for the v2.13.3 ACCIDENT sweep (a
-// vanished host's room is a different question from a host who
-// chose to go). Bots are never eligible in either.
-function mpPickSuccessor(room, excludeId){
-  const heir = mpPickHeir(room, excludeId);
-  if (heir) return heir;
-  const players = (room && room.players) || {};
-  let best = null;
-  Object.keys(players).forEach(function(id){
-    const p = players[id];
-    if (id === excludeId || !p || p.isBot) return;
-    if (!best || (p.joinedAt || 0) < (players[best].joinedAt || 0)) best = id;
-  });
-  return best;
-}
-// v2.24.0 (F5) — the MID-ROUND heir. When the host dies during
-// a round, the room must land on someone who is actually here
-// to run it (the bot sims and the finish live on the host's
-// client), so unlike mpPickHeir / mpPickSuccessor this picker
-// only considers seats NOT marked offline: co-hosts first
-// (longest-serving), then players (longest-serving). Bots and
-// the departed host are never eligible; null when nobody
-// present remains — the round then closes honestly.
-function mpPickRoundHeir(room, excludeId){
-  const players = (room && room.players) || {};
-  let bestCo = null, bestPlayer = null;
-  Object.keys(players).forEach(function(id){
-    const p = players[id];
-    if (id === excludeId || !p || p.isBot || p.online === false) return;
-    if (p.isCoHost && (!bestCo || (p.coHostSince || 0) < (players[bestCo].coHostSince || 0))) bestCo = id;
-    if (!bestPlayer || (p.joinedAt || 0) < (players[bestPlayer].joinedAt || 0)) bestPlayer = id;
-  });
-  return bestCo || bestPlayer;
+    return id !== excludeId && p && !p.isBot && p.online !== false;
+  }).sort(function(a, b){
+    return (players[b].isCoHost ? 1 : 0) - (players[a].isCoHost ? 1 : 0) ||
+      (players[a].joinedAt || 0) - (players[b].joinedAt || 0) || (a < b ? -1 : 1);
+  })[0] || null;
 }
 // The multi-path update that hands the host role over: the
 // target becomes host (and stops being a co-host); when
@@ -8250,6 +8048,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.109.0"></script>
+<script type="module" src="race3d.js?v=2.110.0"></script>
 </body>
 </html>

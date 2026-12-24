@@ -35,11 +35,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.109.0">
-<link rel="stylesheet" href="status.css?v=2.109.0">
-<link rel="stylesheet" href="icons.css?v=2.109.0">
-<link rel="stylesheet" href="logo-shine.css?v=2.109.0">
-<script src="icons.js?v=2.109.0"></script>
+<link rel="stylesheet" href="app.css?v=2.110.0">
+<link rel="stylesheet" href="status.css?v=2.110.0">
+<link rel="stylesheet" href="icons.css?v=2.110.0">
+<link rel="stylesheet" href="logo-shine.css?v=2.110.0">
+<script src="icons.js?v=2.110.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -92,13 +92,14 @@
 })();
 </script>
 <!-- v2.94.0: the shared menu, pills, sounds and connection care, as on every page. -->
-<link rel="stylesheet" href="nav-groups.css?v=2.109.0">
-<script src="nav-groups.js?v=2.109.0" defer></script>
-<link rel="stylesheet" href="shell-pills.css?v=2.109.0">
-<link rel="stylesheet" href="impostor-cine.css?v=2.109.0">
-<script src="sfx.js?v=2.109.0"></script>
-<script src="conn.js?v=2.109.0"></script>
-<script src="liquid-glass.js?v=2.109.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.110.0">
+<script src="nav-groups.js?v=2.110.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.110.0">
+<link rel="stylesheet" href="impostor-cine.css?v=2.110.0">
+<link rel="stylesheet" href="still-here.css?v=2.110.0">
+<script src="sfx.js?v=2.110.0"></script>
+<script src="conn.js?v=2.110.0"></script>
+<script src="liquid-glass.js?v=2.110.0" defer></script>
 </head>
 <body class="narrow menu-drawer">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -311,15 +312,16 @@
 </div>
 <div id="impPlayerMenu" class="player-menu hidden" role="menu"></div>
 
-<script src="firebase-config.js?v=2.109.0"></script>
-<script src="status.js?v=2.109.0"></script>
-<script src="app-common.js?v=2.109.0"></script>
-<script src="impostor-bank.js?v=2.109.0"></script>
+<script src="firebase-config.js?v=2.110.0"></script>
+<script src="status.js?v=2.110.0"></script>
+<script src="app-common.js?v=2.110.0"></script>
+<script src="still-here.js?v=2.110.0"></script>
+<script src="impostor-bank.js?v=2.110.0"></script>
 <!-- the film: scenes and sound, told by the page what is true -->
-<script src="impostor-cine.js?v=2.109.0"></script>
+<script src="impostor-cine.js?v=2.110.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.109.0"></script>
+<script src="safe.js?v=2.110.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -914,16 +916,15 @@ function impUsedAvatars(room){
 // memory (impState.deal) and in each player's own reveal node —
 // never in the shared room state every client downloads
 // (RESEARCH.md §6).
-const IMP_LOBBY_TTL_MS = 30 * 60 * 1000;
 const impState = {
   db: null, code: null, playerId: null, room: null, roomRef: null,
   roomCb: null, revealCb: null, myReveal: null, revealShown: false,
   seenRound: 0,
   deal: null, lastImpostorId: null, hostProcessed: {}, botBrains: {}, botDebateRound: 0,
   chatRef: null, chatCb: null, chatSeen: {},
-  lobbyTimer: null, lastNudgeAt: 0, stealSel: [],
+  lastNudgeAt: 0, stealSel: [],
   // v2.22.2 (parity with Showdown): the server-clock offset for
-  // the lobby deadline's server-time judgement (impServerNow) —
+  // server-time judgements (impServerNow) —
   // null until `.info/serverTimeOffset` first lands.
   serverOffsetMs: null,
   // v2.23.0 (finding 5): the seat token + the name the session
@@ -1103,6 +1104,20 @@ function impAccountFields(room){
 }
 // conn.js: a room keeps its connection; a plain visit holds none.
 window.__tpConnHold = function(){ return !!impState.code; };
+// v2.110.0: the "Still here?" question (still-here.js), as in the other games.
+TPStill.watch({
+  inLobby: function(){ return impState.code && impState.room && impState.room.status === "lobby"; },
+  ref: function(){ return impState.roomRef; },
+  code: function(){ return impState.code; }, playerId: function(){ return impState.playerId; },
+  me: function(){ return ((impState.room || {}).players || {})[impState.playerId]; },
+  leave: impLeaveRoom, setStatus: impSetStatus,
+  onClosed: function(code){ if (RRG.user) RRG.clearGameInvitesForRoom(code); },
+  rejoin: async function(code){
+    $("impRoomCodeInput").value = code;
+    await impJoinRoom();
+    if (!impState.code) RRG.toast($("impStatus").textContent);
+  }
+});
 function impNeedConn(){ if (window.TPConn) window.TPConn.need(60000); }
 function impInit(){
   if (typeof firebase === "undefined" || !window.FIREBASE_CONFIG){
@@ -1121,7 +1136,7 @@ function impInit(){
       impState.db = firebase.database();
     }
     // v2.22.2 (parity): keep the server-clock offset fresh for
-    // the lobby deadline (impServerNow / impLobbyExpired).
+    // server-time judgements (impServerNow).
     try {
       impState.db.ref(".info/serverTimeOffset").on("value", function(snap){
         const v = snap && typeof snap.val === "function" ? snap.val() : null;
@@ -1217,8 +1232,6 @@ function impReviveRoom(ref, room){
   const updates = { closedReason: null };
   if (phase === "lobby"){
     updates.status = "lobby";
-    updates.lobbyStamp = firebase.database.ServerValue.TIMESTAMP;
-    updates.lobbyExpiresAt = Date.now() + IMP_LOBBY_TTL_MS;
   } else {
     updates.status = "playing";
   }
@@ -1349,10 +1362,7 @@ async function impCreateRoomNow(name, onCreated){
   const room = {
     game: "impostor",
     hostId: playerId, status: "lobby", round: 0,
-    createdAt: now, lobbyExpiresAt: now + IMP_LOBBY_TTL_MS,
-    // v2.22.2: the deadline's anchor is a SERVER timestamp;
-    // lobbyExpiresAt rides along for older readers only.
-    lobbyStamp: firebase.database.ServerValue.TIMESTAMP,
+    createdAt: now,
     players: {}, chat: {},
     imp: { phase: "lobby", botsCanImpostor: true, session: { scores: {}, lastRound: 0 } }
   };
@@ -1393,13 +1403,13 @@ function impJoinRoom(){
     impLeaveRoom();
   }
   impNeedConn();
-  impDepartOtherRoom(code).then(function(){ impJoinRoomNow(name, code); });
+  return impDepartOtherRoom(code).then(function(){ return impJoinRoomNow(name, code); });
 }
 function impJoinRoomNow(name, code){
   const ref = impState.db.ref("rooms/" + code);
   impSetStatus(RRG.t("imp.looking", { code: code }));
   let found = false, seatId = "";
-  RRG.seatId().then(function(id){ seatId = id; return ref.once("value"); }).then(async function(snap){
+  return RRG.seatId().then(function(id){ seatId = id; return ref.once("value"); }).then(async function(snap){
     found = true;
     const room = snap.val();
     if (!room){ impSetStatus(RRG.t("imp.noRoom")); return; }
@@ -1527,7 +1537,6 @@ function impDetachRoom(){
   impState.revealSeq = (impState.revealSeq || 0) + 1;
   impState.roomCb = null; impState.revealCb = null; impState.revealRef = null;
   impChatDetach();
-  if (impState.lobbyTimer){ clearTimeout(impState.lobbyTimer); impState.lobbyTimer = null; }
 }
 function impOnRoomValue(snap){
   const room = snap.val();
@@ -1580,24 +1589,12 @@ function impOnRoomValue(snap){
   // a room they were no longer in.
   if ((room.players || {})[impState.playerId]) impState.seatSeen = true;
   else if (impState.seatSeen){ impLeaveLocal(RRG.t("imp.removed")); return; }
-  impArmLobbyTimer(room);
   impRenderRoom();
-  if (impIsHost()) impHostWatch(room);
+  if (impIsHost()){ RRG.hostedRoom(impState.code, impState.playerId); impHostWatch(room); }
 }
-// The lobby deadline (Showdown v2.5.2's pattern): 30 minutes from
-// creation; starting a round clears it. The host's client writes
-// the expiry; every client renders the closed room and leaves.
-// v2.22.2 (parity with Showdown's deadline fix — the SERVER
-// TIME FOR STALENESS rule): the deadline is anchored on
-// `lobbyStamp`, a SERVER timestamp written at creation and at
-// each return to the lobby, and judged against impServerNow() —
-// never a local clock against the stamp. While the offset is
-// unknown the judgement fails toward keeping the lobby. Rooms
-// written before this release carry no stamp and are judged by
-// the old local rule; they live at most 30 minutes anyway.
-// (Impostor has no joiner-side deadline reset — its stamp is
-// only ever written by the host — but the pattern is fixed the
-// same way so the two games cannot drift apart on it.)
+// v2.110.0 (the owner, 24 Dec 2026): a lobby has no 30-minute deadline any more. It
+// stays open for as long as anyone is in it; see
+// still-here.js. Server time below still judges turns, votes and drops.
 function impServerNow(){
   return (typeof impState.serverOffsetMs === "number" && isFinite(impState.serverOffsetMs))
     ? Date.now() + impState.serverOffsetMs
@@ -1621,52 +1618,6 @@ function impNowMs(){
 function impTurnDeadline(){ return impNowMs() + IMP_CLUE_MS; }
 function impVoteDeadline(){ return impNowMs() + IMP_VOTE_MS; }
 function impStealDeadline(){ return impNowMs() + IMP_STEAL_MS; }
-function impLobbyExpired(room){
-  if (!room) return false;
-  if (typeof room.lobbyStamp === "number"){
-    const now = impServerNow();
-    if (now === null) return false;
-    return (now - room.lobbyStamp) > IMP_LOBBY_TTL_MS;
-  }
-  if (typeof room.lobbyExpiresAt === "number") return Date.now() >= room.lobbyExpiresAt;
-  return false;
-}
-function impLobbyRemainingMs(room){
-  if (!room) return null;
-  if (typeof room.lobbyStamp === "number"){
-    const now = impServerNow();
-    if (now === null) return null;
-    return (room.lobbyStamp + IMP_LOBBY_TTL_MS) - now;
-  }
-  if (typeof room.lobbyExpiresAt === "number") return room.lobbyExpiresAt - Date.now();
-  return null;
-}
-function impArmLobbyTimer(room){
-  if (impState.lobbyTimer){ clearTimeout(impState.lobbyTimer); impState.lobbyTimer = null; }
-  if (!room || room.status !== "lobby" || (!room.lobbyExpiresAt && typeof room.lobbyStamp !== "number")) return;
-  const ms = impLobbyRemainingMs(room);
-  if (ms === null){
-    // Offset not landed yet — re-check shortly instead of
-    // judging by the local clock.
-    impState.lobbyTimer = setTimeout(function(){ impArmLobbyTimer(impState.room); }, 5000);
-    return;
-  }
-  if (ms <= 0){ impExpireLobby(); return; }
-  impState.lobbyTimer = setTimeout(impExpireLobby, ms);
-}
-function impExpireLobby(){
-  const room = impState.room;
-  if (!room || room.status !== "lobby" || !impState.roomRef) return;
-  // v2.22.2: the close itself re-judges in server time — the
-  // timer is only a prompt, never the proof.
-  if (!impLobbyExpired(room)) return;
-  if (impIsHost()){
-    impState.roomRef.update({ status: "closed", closedReason: "expired" });
-    impChatPushEventT("imp.eventLobbyClosed");
-    // v2.19.0: an expired lobby's invites die with it.
-    if (typeof RRG !== "undefined" && RRG && RRG.user) RRG.clearGameInvitesForRoom(impState.code);
-  }
-}
 // Presence (Showdown's pattern): a dropped connection only MARKS the
 // player offline, with the server's moment. v2.94.0: the same for the
 // host. Their drop used to close the room for everyone on the spot, so
@@ -1773,23 +1724,22 @@ function impPickSuccessor(room, excludeId){
   return any.length ? any[0] : null;
 }
 function impDepartSeat(ref, room, pid){
-  const out = { closed: false, heir: null };
+  const out = { closed: false, heir: null, told: null };   // told: the room has it
   const seat = (room.players || {})[pid];
   if (!seat) return out;
   if (room.hostId !== pid){
     // said while the seat is still there: only people in the room can write in it
     impChatPushEventDirect(ref, "imp.eventLeft", { name: impPlayerName(room, pid) });
-    ref.child("players/" + pid).remove();
+    out.told = ref.child("players/" + pid).remove();
     return out;
   }
   const heir = impPickSuccessor(room, pid);
   if (heir){
-    impHandOver(ref, room, pid, heir);
-    ref.child("players/" + pid).remove();
+    out.told = Promise.all([impHandOver(ref, room, pid, heir), ref.child("players/" + pid).remove()]);
     out.heir = heir;
     return out;
   }
-  ref.update({ status: "closed", closedReason: "host-left" });
+  out.told = ref.remove();   // nobody is left in it
   out.closed = true;
   return out;
 }
@@ -1798,10 +1748,11 @@ function impLeaveRoom(){
   const wasHost = impIsHost();
   impCancelDisconnect();
   impDetachRoom();
-  let closed = false;
+  let closed = false, told = null;
   if (ref && pid){
     if (room){
-      closed = impDepartSeat(ref, room, pid).closed;
+      const out = impDepartSeat(ref, room, pid);
+      closed = out.closed; told = out.told;
     } else if (wasHost){
       ref.update({ status: "closed", closedReason: "host-left" });
       closed = true;
@@ -1811,6 +1762,7 @@ function impLeaveRoom(){
     if (closed && typeof RRG !== "undefined" && RRG && RRG.user) RRG.clearGameInvitesForRoom(impState.code);
   }
   impLeaveLocal(closed ? RRG.t("imp.youClosed") : RRG.t("imp.youLeft"));
+  return told;   // still-here.js lets the connection go only after this
 }
 // The stored-record twin (the owner's switching rule): leaving a
 // room this tab is not attached to — the player visited another
@@ -2619,7 +2571,7 @@ function impDealRound(){
   const names = {};
   seated.forEach(function(pid){ names[pid] = impPlayerName(room, pid); });
   const updates = {
-    status: "playing", round: roundNo, lobbyExpiresAt: null, lobbyStamp: null,
+    status: "playing", round: roundNo,
     "imp/phase": "clues", "imp/categoryId": cat.id, "imp/categoryName": cat.name,
     "imp/grid": cat.words.map(function(e){ return e.w; }),
     "imp/turnOrder": order, "imp/turnPid": order[0], "imp/names": names,
@@ -2797,7 +2749,7 @@ function impNextRound(){
 // back in their seats. Shared by the next round and a host handover.
 function impLobbyUpdates(room){
   const updates = {
-    status: "lobby", lobbyExpiresAt: Date.now() + IMP_LOBBY_TTL_MS, lobbyStamp: firebase.database.ServerValue.TIMESTAMP,
+    status: "lobby",
     "imp/phase": "lobby", "imp/categoryId": null, "imp/categoryName": null,
     "imp/grid": null, "imp/turnOrder": null, "imp/turnPid": null, "imp/names": null,
     "imp/clues": null, "imp/votes": null, "imp/result": null,

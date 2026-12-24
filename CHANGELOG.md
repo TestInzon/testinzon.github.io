@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.110.0] — 2026-12-24 AEDT — Nobody loses their place until the site is full
+
+**Status: 🚀 DEPLOYED to Test** (revert point 308dbd9). **Why:** the owner, 24 Dec 2026: a lobby whose host drops out passes on instead of closing; and the free plan's 100 live connections go to people who are here, without rushing anyone. **Files:** conn.js, still-here.js + still-here.css (NEW), stamp.html, fast-victorious.html, impostor.html, app-common.js, origin.html, every page (`?v=2.110.0`), tests/check-v21100.js (NEW), tests/check-v2530.js, check-v2920.js, check-v2930.js, check-v2-scripts.js. EN + KO. No Firebase change.
+
+- **When a host goes** (Leave, or offline for a minute; in the lobby or mid-match): the co-host who has been there longest becomes host, or with no co-host the player who has. Never a bot or a dropped seat. One picker, `mpPickHeir`, replaces three that disagreed. Stamp the Word and Fast & Victorious; Impostor already went by the longest there and has no co-hosts.
+- **A lobby has no time limit.** It used to close on everyone after 30 minutes without a game.
+- **Places are freed only when the site is full** and someone is waiting to get in: one place for each person waiting, from whoever has been away longest, 15 minutes at least. Before, a tab let go after 2 minutes hidden or 10 idle, so its invites waited until it was opened again. Now a hidden tab gets them at once.
+- **Away** means no mouse movement, touch, scroll, key, typing or changed setting on any of the player's 13 Pages tabs. A chat list scrolling by itself no longer counts.
+- **"Still here?"** In a lobby the player is asked first and has a minute. With no answer they leave the room, are told why, and can go back with one tap. A match is never touched.
+- **One person, one place:** a hidden tab lets go while another tab of the same account is connected. A tab in a lobby or match keeps its own, so a lobby with another page in front takes two.
+- **How a full site is noticed:** the page that can't connect keeps one of ten small notes fresh with a plain web request (a time, nothing about the person). An away tab checks with one more connection of its own that the site really is full before it gives anything up.
+- **Rooms left behind:** when the last people simply closed the page, their room stayed in the database with names and chat. A device now remembers the rooms it hosted, and its next visit a day or more later removes the ones nobody has been in since. It never touches a room somebody else hosts.
+- **Impostor:** the last person to leave takes the room away with them, and a freed player's seat is really gone before their connection is.
+
+---
+
 ## 🚀 [2.109.0] — 2026-12-24 AEDT — Pages load only from the places they need
 
 **Status: 🚀 DEPLOYED to Test** (revert point b9b0781). **Why:** the security check before Live. **Files:** every page (one identical Content-Security-Policy line; `?v=2.109.0`), race3d.js, vendor/ (NEW: three.js 0.160.0 and its MIT licence), settings.html, tests/check-v21090.js (NEW). No new words, so nothing to translate. No Firebase change.

@@ -43,7 +43,7 @@ function world(){
     const db = { on: true, offCalls: 0, onCalls: 0, cb: null,
       goOffline(){ this.on = false; this.offCalls++; if (this.cb) this.cb({ val: () => false }); },
       goOnline(){ this.on = true; this.onCalls++; if (connectsOnline() && this.cb) this.cb({ val: () => true }); },
-      ref(p){ const self = this; return { on(ev, cb){ self.cb = cb; cb({ val: () => self.on && connectsOnline() }); } }; } };
+      ref(p){ const self = this; if (p !== ".info/connected") return { on(){}, off(){}, toString: () => "https://db.test/" + p }; return { on(ev, cb){ self.cb = cb; cb({ val: () => self.on && connectsOnline() }); } }; } };
     return db;
   }
   return { T: win.TPConn, win, doc, nav, advance, fakeDb, fire(ev){ (win.listeners[ev] || []).forEach(f => f()); }, vis(h){ doc.hidden = h; (doc.listeners.visibilitychange || []).forEach(f => f()); } };
@@ -59,20 +59,11 @@ check("a guest holds no connection", db.on === false && w.T.state().online === f
 // Signing in brings it back.
 signedIn = true; w.T._tick();
 check("signing in connects", db.on === true);
-// Hidden for 2 minutes: lets go; back: reconnects.
-w.vis(true); w.advance(60000);
-check("hidden for 1 minute: still connected", db.on === true);
-w.advance(65000);
-check("hidden for 2 minutes: lets go", db.on === false);
-w.vis(false);
-check("coming back reconnects at once", db.on === true);
-// Untouched for 10 minutes: lets go; a touch reconnects.
-w.advance(9 * 60000);
-check("untouched for 9 minutes: still connected", db.on === true);
-w.advance(2 * 60000);
-check("untouched for 10+ minutes: lets go", db.on === false);
-w.fire("pointerdown");
-check("a touch reconnects", db.on === true);
+// v2.110.0: hidden or untouched for hours, the place stays (invites arrive).
+w.vis(true); w.advance(3 * 3600000);
+check("hidden for 3 hours: still connected", db.on === true && db.offCalls === 1);
+w.vis(false); w.advance(3 * 3600000);
+check("untouched for 3 hours: still connected", db.on === true && db.offCalls === 1);
 // A match holds the connection, hidden or idle.
 w = world(); db = w.fakeDb(() => true);
 w.win.__tpConnHold = () => true;
@@ -108,12 +99,13 @@ check("an offline device gets the offline note", /offline right now/.test(w.doc.
 const pages = ["index.html","home.html","friends.html","profile.html","settings.html","origin.html","fast-victorious.html","stamp.html"];
 check("conn.js loads on all 8 pages", pages.every(p => /<script src="conn\.js\?v=[\d.]+"><\/script>/.test(read(p))));
 const ac = read("app-common.js"), o = read("origin.html"), fv = read("fast-victorious.html"), st = read("stamp.html");
-check("hub pages: connected only while signed in", /TPConn\.attach\(RRG\._db, \{ wanted: function\(\)\{ return !RRG\._authResolved \|\| !!RRG\.user; \} \}\)/.test(ac));
-check("Origin: connected only for a signed-in reader", /TPConn\.attach\(tpDB\(\), \{ wanted: function\(\)\{ return !tpAuthKnown \|\| !!uid; \} \}\)/.test(o));
+check("hub pages: connected only while signed in", /TPConn\.attach\(RRG\._db, \{ wanted: function\(\)\{ return !RRG\._authResolved \|\| !!RRG\.user; \}, who: function\(\)\{ return RRG\.user && RRG\.user\.uid; \}, token:/.test(ac));
+check("Origin: connected only for a signed-in reader", /TPConn\.attach\(tpDB\(\), \{ wanted: function\(\)\{ return !tpAuthKnown \|\| !!uid; \}, who: function\(\)\{ return uid; \}, token:/.test(o));
 for (const [n, s] of [["F&V", fv], ["Stamp", st]]){
   check(n + ": a match or lobby holds the connection", /window\.__tpConnHold = function\(\)\{ return !!\(mpState && mpState\.active\); \};/.test(s));
   check(n + ": create, join and restore ask for it", /async function mpCreateRoom\(\)\{\s*if \(window\.TPConn\) window\.TPConn\.need\(60000\);/.test(s) && /async function mpJoinRoom\(\)\{\s*if \(window\.TPConn\) window\.TPConn\.need\(60000\);/.test(s) && /rrgSessionGet\(\) \|\| window\.sessionStorage\.getItem\("rrgCreateInvite"\)/.test(s));
 }
-check("no Firebase rules or settings touched by conn.js", !/ref\([^)]*\)\s*\.\s*(set|update|remove|push|transaction)\(/.test(src.replace(/\/\*[\s\S]*?\*\//g, "")) && !/rules/i.test(src.replace(/\/\*[\s\S]*?\*\//g, "")));
+// v2.110.0: its one kind of write is the waiting note.
+check("no Firebase rules or settings touched by conn.js", /var PLACES = \["waiting", "rooms\/-waiting"\]/.test(src) && !/ref\((?!PLACES\[place\] \+)[^)]*\)\s*\.\s*(set|update|remove|push|transaction)\(/.test(src.replace(/\/\*[\s\S]*?\*\//g, "")) && !/rules/i.test(src.replace(/\/\*[\s\S]*?\*\//g, "")));
 console.log("check-v2530: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);
