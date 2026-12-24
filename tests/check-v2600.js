@@ -53,7 +53,7 @@ check("bot submissions carry bestRun", /function botSubmit[\s\S]{0,900}bestRun: 
 check("the old speaking-room path is gone", !/pct >= 85[\s\S]{0,80}tongue/.test(fv));
 
 // ── how-to, English and Korean ──
-check("registry how-to", app.indexOf('id: "showdown_tongue",        emoji: "🔥", name: "Tongue of fire!",            program: "showdown", howto: "Recite words in a row without a mistake in a Fast & Victorious game: 25 in the NIV, 15 in Korean." }') !== -1);
+check("registry how-to", app.indexOf('id: "showdown_tongue",         art: "tongue", name: "Tongue of fire!",            program: "showdown", howto: "Recite words in a row without a mistake in a Fast & Victorious game: 25 in the NIV, 15 in Korean." },') !== -1);   // v2.91.0: art (was emoji)
 check("English and Korean how-to, both numbers in both", app.indexOf('"ach.showdown_tongue.howto": { en: "Recite words in a row without a mistake in a Fast & Victorious game: 25 in the NIV, 15 in Korean.", ko: "빠른 승리 게임에서 실수 없이 연속으로 맞히세요. 개역한글은 15단어, NIV는 25단어." }') !== -1);
 
 // ── v2.61.0: 15 in a row for Korean passages (the owner: "Maybe for korean can be 15 words in a row?") ──

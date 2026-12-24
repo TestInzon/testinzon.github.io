@@ -1896,20 +1896,20 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.90.1">
-<script src="grand.js?v=2.90.1" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.90.1">
-<link rel="stylesheet" href="icons.css?v=2.90.1">
-<script src="icons.js?v=2.90.1"></script>
-<script src="nav-groups.js?v=2.90.1" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.91.0">
+<script src="grand.js?v=2.91.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.91.0">
+<link rel="stylesheet" href="icons.css?v=2.91.0">
+<script src="icons.js?v=2.91.0"></script>
+<script src="nav-groups.js?v=2.91.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.90.1">
-<link rel="stylesheet" href="status.css?v=2.90.1">
-<link rel="stylesheet" href="shell-pills.css?v=2.90.1">
-<script src="sfx.js?v=2.90.1"></script>
-<script src="conn.js?v=2.90.1"></script>
-<script src="status.js?v=2.90.1"></script>
-<script src="liquid-glass.js?v=2.90.1" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.91.0">
+<link rel="stylesheet" href="status.css?v=2.91.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.91.0">
+<script src="sfx.js?v=2.91.0"></script>
+<script src="conn.js?v=2.91.0"></script>
+<script src="status.js?v=2.91.0"></script>
+<script src="liquid-glass.js?v=2.91.0" defer></script>
 </head>
 <body class="grand">
 
@@ -4647,7 +4647,7 @@ init();
      ~2:55–3:03 AM AEDT). The registry's ONE source is app-common.js
      on the hub; Origin is a standalone page, so — exactly like the
      shell — it carries a mirror of its own subset here, and
-     tests/check-v2900.js holds the two identical (id, emoji, name,
+     tests/check-v2900.js holds the two identical (id, art, name,
      program, detail). Earned achievements bank at
      users/<uid>/achievements/<id> = { ts, program } — public-read,
      owner-write (database.rules.json) — and show the same unlock
@@ -4662,22 +4662,22 @@ init();
      Facts are derived from the live state (allStates) and merged
      in, never removed: a completion, once true, stays true. */
   var TP_ACHIEVEMENTS = [
-    { id: "origin_first_light",        emoji: "✨", name: "First light!",        program: "origin" },
-    { id: "origin_words_100",          emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "100 words revealed",   milestone: 100 },
-    { id: "origin_words_500",          emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "500 words revealed",   milestone: 500 },
-    { id: "origin_words_1000",         emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "1,000 words revealed", milestone: 1000 },
-    { id: "origin_words_5000",         emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "5,000 words revealed", milestone: 5000 },
-    { id: "origin_first_chapter",      emoji: "🍇", name: "Firstfruits!",        program: "origin" },
-    { id: "origin_letters",            emoji: "🎁", name: "12 blessings!",       program: "origin" },
-    { id: "origin_blackout",           emoji: "🙈", name: "Hidden in my heart!", program: "origin" },
-    { id: "origin_all_chapters",       emoji: "📜", name: "Rv 22:18-19!",        program: "origin" },
-    { id: "origin_second_translation", emoji: "🌏", name: "또 다른 방언!",        program: "origin" }
+    { id: "origin_first_light",         art: "first_light", name: "First light!",        program: "origin" },
+    { id: "origin_words_100",           art: "words_100", name: "Every word counts!",  program: "origin", detail: "100 words revealed",   milestone: 100 },
+    { id: "origin_words_500",           art: "words_500", name: "Every word counts!",  program: "origin", detail: "500 words revealed",   milestone: 500 },
+    { id: "origin_words_1000",          art: "words_1000", name: "Every word counts!",  program: "origin", detail: "1,000 words revealed", milestone: 1000 },
+    { id: "origin_words_5000",          art: "words_5000", name: "Every word counts!",  program: "origin", detail: "5,000 words revealed", milestone: 5000 },
+    { id: "origin_first_chapter",       art: "first_chapter", name: "Firstfruits!",        program: "origin" },
+    { id: "origin_letters",             art: "letters", name: "12 blessings!",       program: "origin" },
+    { id: "origin_blackout",            art: "blackout", name: "Hidden in my heart!", program: "origin" },
+    { id: "origin_all_chapters",        art: "all_chapters", name: "Rv 22:18-19!",        program: "origin" },
+    { id: "origin_second_translation",  art: "second_translation", name: "또 다른 방언!",        program: "origin" }
   ];
   var tpAchHeld = {}, tpAchPending = {}, tpAchRef = null, tpAchCb = null;
   var tpProgress = { chapters: {}, blackout: {} };
   var tpProgressRef = null, tpProgressCb = null, tpProgressLoaded = false;
   var tpAchTimer = null, tpToastTimer = null;
-  function tpToast(msg){
+  function tpToast(msg, badgeArt){
     var el = document.getElementById("achToast");
     if (!el) {
       el = document.createElement("div");
@@ -4686,6 +4686,8 @@ init();
       document.body.appendChild(el);
     }
     el.textContent = msg;
+    // v2.91.0: the achievement's drawn badge leads the toast (icons.js).
+    if (badgeArt && window.TPIcons && TPIcons.badge) el.insertAdjacentHTML("afterbegin", TPIcons.badge(badgeArt));
     void el.offsetWidth;
     el.classList.add("show");
     if (tpToastTimer) clearTimeout(tpToastTimer);
@@ -4700,7 +4702,7 @@ init();
     try {
       tpDB().ref("users/" + uid + "/achievements/" + id)
         .set({ ts: firebase.database.ServerValue.TIMESTAMP, program: "origin" })
-        .then(function(){ if (window.TPSfx) TPSfx.play(def.milestone ? "milestone" : "achievement"); tpToast(tpT("ach.unlocked", { label: def.emoji + " " + tpT("ach." + def.id + ".name") + (def.detail ? " (" + tpT("ach." + def.id + ".detail") + ")" : "") })); })
+        .then(function(){ if (window.TPSfx) TPSfx.play(def.milestone ? "milestone" : "achievement"); tpToast(tpT("ach.unlocked", { label: tpT("ach." + def.id + ".name") + (def.detail ? " (" + tpT("ach." + def.id + ".detail") + ")" : "") }), def.art); })
         .catch(function(){ delete tpAchPending[id]; });
     } catch(e){ delete tpAchPending[id]; }
   }

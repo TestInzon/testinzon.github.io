@@ -11,11 +11,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.90.1">
-<link rel="stylesheet" href="status.css?v=2.90.1">
-<link rel="stylesheet" href="icons.css?v=2.90.1">
-<script src="icons.js?v=2.90.1"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.90.1">
+<link rel="stylesheet" href="app.css?v=2.91.0">
+<link rel="stylesheet" href="status.css?v=2.91.0">
+<link rel="stylesheet" href="icons.css?v=2.91.0">
+<script src="icons.js?v=2.91.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.91.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -69,16 +69,16 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.90.1">
-<link rel="stylesheet" href="nav-groups.css?v=2.90.1">
-<script src="nav-groups.js?v=2.90.1" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.91.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.91.0">
+<script src="nav-groups.js?v=2.91.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.90.1">
-<script src="sfx.js?v=2.90.1"></script>
-<script src="conn.js?v=2.90.1"></script>
-<script src="liquid-glass.js?v=2.90.1" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.90.1">
-<script src="lobby.js?v=2.90.1"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.91.0">
+<script src="sfx.js?v=2.91.0"></script>
+<script src="conn.js?v=2.91.0"></script>
+<script src="liquid-glass.js?v=2.91.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.91.0">
+<script src="lobby.js?v=2.91.0"></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -812,13 +812,13 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.90.1"></script>
-<script src="translations-niv1984.js?v=2.90.1"></script>
-<script src="translations-korean.js?v=2.90.1"></script>
-<script src="firebase-config.js?v=2.90.1"></script>
-<script src="status.js?v=2.90.1"></script>
-<script src="app-common.js?v=2.90.1"></script>
-<script src="race-bar.js?v=2.90.1"></script>
+<script src="translations-niv2011.js?v=2.91.0"></script>
+<script src="translations-niv1984.js?v=2.91.0"></script>
+<script src="translations-korean.js?v=2.91.0"></script>
+<script src="firebase-config.js?v=2.91.0"></script>
+<script src="status.js?v=2.91.0"></script>
+<script src="app-common.js?v=2.91.0"></script>
+<script src="race-bar.js?v=2.91.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -1136,7 +1136,7 @@ function mpRenderLeaderboard(room){
     const def = awarded && rec.titleKey ? titleDef(rec.titleKey) : null;
     return "<tr><td>" + (index + 1) + "</td><td>" + avatarHTML(entry) + " <b>" + escapeHTML(entry.name || RRG.t("shell.player")) + "</b>" + acctAddButtonHTML(entry) +
       (entry.description ? "<span class=\"desc-line\">" + escapeHTML(entry.description) + "</span>" : "") +
-      (def ? "<span class=\"title-line title-fly" + (def.key === "perfect" ? " title-fly-grand" : "") + "\" data-title-for=\"" + escapeHTML(entry.playerId) + "\">" + def.emoji + " " + escapeHTML(sdTitleText(def.key)) + "</span>" : "") + "</td>" +
+      (def ? "<span class=\"title-line title-fly" + (def.key === "perfect" ? " title-fly-grand" : "") + "\" data-title-for=\"" + escapeHTML(entry.playerId) + "\">" + RRG.badge(def.art) + escapeHTML(sdTitleText(def.key)) + "</span>" : "") + "</td>" +
       "<td><b>" + entry.pct + "%</b></td><td>" + entry.correct + " / " + entry.total + "</td>" +
       "<td>" + escapeHTML(details.join(" · ")) + "</td><td>" + mpFormatDuration(entry.durationMs) + "</td></tr>";
   }).join("");
@@ -2822,7 +2822,7 @@ function sdRecapBuildBoard(plan){
     const def = r.titleKey ? titleDef(r.titleKey) : null;
     li.innerHTML = "<span class=\"recap-rank\"></span>" + avatarHTML(r.player) +
       "<span class=\"recap-mid\"><span class=\"recap-name\">" + escapeHTML(r.player.name || RRG.t("shell.player")) + "</span>" +
-      (def ? "<span class=\"title-line\" data-title-for=\"" + escapeHTML(r.id) + "\">" + def.emoji + " " + escapeHTML(sdTitleText(def.key)) + "</span>" : "") +
+      (def ? "<span class=\"title-line\" data-title-for=\"" + escapeHTML(r.id) + "\">" + RRG.badge(def.art) + escapeHTML(sdTitleText(def.key)) + "</span>" : "") +
       "</span>" +
       "<span class=\"recap-gain\" hidden>" + escapeHTML(RRG.t("sd.pts", { n: r.gained })) + "</span>" +
       "<span class=\"recap-jump\" hidden>↑" + Math.max(0, r.oldRank - r.newRank) + "</span>" +
@@ -2850,7 +2850,7 @@ function sdRecapBuildPodium(plan){
     block.innerHTML = "<div class=\"podium-top\"><span class=\"podium-avatars\">" + avatars + "</span>" +
       "<span class=\"podium-names\">" + names + "</span>" +
       "<span class=\"podium-total\">" + escapeHTML(RRG.t("sd.sessionPts", { n: g.rows[0].newTotal })) + "</span>" +
-      (def ? "<span class=\"title-line\">" + def.emoji + " " + escapeHTML(sdTitleText(def.key)) + "</span>" : "") +
+      (def ? "<span class=\"title-line\">" + RRG.badge(def.art) + escapeHTML(sdTitleText(def.key)) + "</span>" : "") +
       "</div><div class=\"podium-step\"><span class=\"podium-trophy " + (medal[place] || "") + "\">" + sdTrophySVG() + "</span>" +
       "<span class=\"podium-place\">" + place + "</span></div>";
     wrap.appendChild(block);
@@ -3384,23 +3384,23 @@ const SESSION_FINISH_POINTS = 10;
 const SESSION_BONUS_PERFECT = 20;
 const SESSION_BONUS_UNDER_TARGET = 10;
 // The title pool, in priority order (the owner, 18 Dec 2026: everyone
-// receives a title, emoji included; "Good and faithful servant"
+// receives a title, badge art included; "Good and faithful servant"
 // replaced by "Rooted and built up!"). One title per finisher per
 // round — the highest-priority one they earned.
 const TITLE_DEFS = [
-  { key: "perfect",       emoji: "💎", text: "Perfect scroll!" },
-  { key: "noAddSubtract", emoji: "🎯", text: "Does not add or subtract!" },
-  { key: "haste",         emoji: "⚡", text: "Eats in haste!" },
-  { key: "tongue",        emoji: "🔥", text: "Tongue of fire!" },
-  { key: "star",          emoji: "🌟", text: "Shining like a star!" },
-  { key: "growing",       emoji: "🌱", text: "Growing in the Word!" },
-  { key: "fruit",         emoji: "🍇", text: "Bearing fruit!" },
-  { key: "race",          emoji: "🏁", text: "Finished the race!" },
-  { key: "diligent",      emoji: "🐜", text: "Diligent as the ant!" },
-  { key: "rooted",        emoji: "🌻", text: "Rooted and built up!" },
-  { key: "sowed",         emoji: "🌾", text: "Sowed in tears!" },
-  { key: "seed",          emoji: "🌰", text: "Planted a seed!" },
-  { key: "pressed",       emoji: "💪", text: "Pressed on!" }
+  { key: "perfect",       art: "perfect", text: "Perfect scroll!" },
+  { key: "noAddSubtract", art: "noAddSubtract", text: "Does not add or subtract!" },
+  { key: "haste",         art: "haste", text: "Eats in haste!" },
+  { key: "tongue",        art: "tongue", text: "Tongue of fire!" },
+  { key: "star",          art: "star", text: "Shining like a star!" },
+  { key: "growing",       art: "growing", text: "Growing in the Word!" },
+  { key: "fruit",         art: "fruit", text: "Bearing fruit!" },
+  { key: "race",          art: "race", text: "Finished the race!" },
+  { key: "diligent",      art: "diligent", text: "Diligent as the ant!" },
+  { key: "rooted",        art: "rooted", text: "Rooted and built up!" },
+  { key: "sowed",         art: "sowed", text: "Sowed in tears!" },
+  { key: "seed",          art: "seed", text: "Planted a seed!" },
+  { key: "pressed",       art: "pressed", text: "Pressed on!" }
 ];
 const TITLE_RANK = {};
 TITLE_DEFS.forEach(function(def, i){ TITLE_RANK[def.key] = i + 1; });
@@ -3837,7 +3837,7 @@ function mpRenderSessionBoard(room){
     return "<li><span class=\"player-line\">" + avatarHTML(r.player) + " <b>" + escapeHTML(r.player.name || RRG.t("shell.player")) + "</b>" +
       (r.player.isHost ? RRG.t("sd.hostTag") : (r.player.isCoHost ? RRG.t("sd.coHostTag") : "")) +
       "<span class=\"session-points\" data-points=\"" + (r.rec.points || 0) + "\" data-pid=\"" + escapeHTML(r.id) + "\" data-wins=\"" + (r.rec.wins || 0) + "\">" + escapeHTML(RRG.t("sd.sessionPts", { n: (r.rec.points || 0) })) + ((r.rec.wins || 0) > 0 ? " · " + RRG.ic("trophy") + r.rec.wins : "") + "</span></span>" +
-      (def ? "<span class=\"title-line title-fly" + (def.key === "perfect" ? " title-fly-grand" : "") + "\" data-title-for=\"" + escapeHTML(r.id) + "\">" + def.emoji + " " + escapeHTML(sdTitleText(def.key)) + "</span>" : "") + "</li>";
+      (def ? "<span class=\"title-line title-fly" + (def.key === "perfect" ? " title-fly-grand" : "") + "\" data-title-for=\"" + escapeHTML(r.id) + "\">" + RRG.badge(def.art) + escapeHTML(sdTitleText(def.key)) + "</span>" : "") + "</li>";
   }).join("");
   // v2.25.0 (character pass): session points count UP to their
   // true value when they grow — cosmetic only; the rendered
@@ -7311,7 +7311,7 @@ function sdAnnounceResults(){
         const def = titleDef(rec.titleKey);
         setTimeout(function(){
           sfx("achievement");
-          sdAnnounce((def ? def.emoji + " " : "") + escapeHTML(sdTitleText(rec.titleKey)), mine, 1000);
+          sdAnnounce((def ? RRG.badge(def.art, "tp-badge-lg") : "") + escapeHTML(sdTitleText(rec.titleKey)), mine, 1000);
         }, 1300);
       }
     }
@@ -7968,6 +7968,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.90.1"></script>
+<script type="module" src="race3d.js?v=2.91.0"></script>
 </body>
 </html>

@@ -59,7 +59,7 @@ for (const f of site){
   check(f + ": no escaped emoji", !esc.length);
 }
 // v2.70.0: + the study-goal badge (goal_kept).
-check("only the badge art left for the owner is exempt: 34 achievement + 13 title badges (found " + exempt + ")", exempt === 47);
+check("no badge emoji left: achievements and titles carry drawn art (found " + exempt + ")", exempt === 0);   // v2.91.0: the 47 emoji fields became art
 // the kit
 let fresh = true; try { cp.execFileSync("node", [path.join(root, "tools", "build-icons.js"), "--check"], { stdio: "pipe" }); } catch (e) { fresh = false; }
 check("icons.css matches tools/build-icons.js", fresh);

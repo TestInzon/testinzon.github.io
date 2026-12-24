@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.91.0] — 2026-12-24 AEDT — Drawn badges for achievements and Fast & Victorious titles
+
+**Status: 🚀 DEPLOYED to Test** (revert point 2c6460d). **Asked by:** the owner (yes to drawn badge art, Dec 23; yes to putting the 24 corrected badges on Test, Dec 24 call). **Files:** badges/*.svg (NEW, 24), tools/build-badges.js (NEW), tools/audit-badges.py (NEW), icons.js, icons.css, tools/build-icons.js, app-common.js, app.css, fast-victorious.html, origin.html, the live pages (`?v=2.91.0`), tests/check-v2910.js (NEW), tests/check-v2580.js, check-v2600.js, check-v2670.js. EN + KO: the names are unchanged; the badges carry no words (the word-count ribbons show 100, 500, 1000 and 5000 as plain numbers so they read the same in both languages). No Firebase change.
+
+- **24 drawn badges** replace the emoji on every achievement tile (profile), the detail pop-up, the unlock toast (hub and Origin) and every Fast & Victorious title line and title announcement. Locked tiles show the badge in grey. Rims: gold for Fast & Victorious, blue for Origin, green for the study plan; the word counts go bronze, silver, gold, diamond.
+- **The owner's fixes kept:** the sunflower's leaves show in full; the flag's checks fill the flag and bend with its wave (a transform on the clipped group had moved the clip); the shine sits under the drawing, so outlines stay black.
+- **Checks:** tests/check-v2910.js: every achievement, title and Origin entry names art that exists; badges/ matches the builder; in each badge the drawing comes last, every pattern is clipped, no clipped element carries a transform; tiles, pop-up, toasts and all four title lines draw the badge, and the toast message stays text. tools/audit-badges.py adds the pixel checks (no key part hidden, nothing on the rim) and needs Python, so it runs by hand after any badge change.
 ## 🚀 [2.90.1] — 2026-12-24 AEDT — Small faults found while looking at v2.89.0 on Test
 
 **Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner (follow-through on the ten findings, Dec 24). **Files:** stamp.html, fast-victorious.html, origin.html, app-common.js, app.css (`?v=2.90.1` on every page), tests/check-v2901.js (NEW). EN + KO. No Firebase rules change.

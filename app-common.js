@@ -1510,35 +1510,35 @@ const ACHIEVEMENT_DEFS = [
   // v2.17.0: every entry also carries a "howto" — one short,
   // plain sentence for the tile popover, drafted from the real
   // trigger in the awarding code (the owner can reword any of them).
-  { id: "showdown_perfect",       emoji: "💎", name: "Perfect scroll!",            program: "showdown", howto: "Score 100% in a Fast & Victorious game." },
-  { id: "showdown_noAddSubtract", emoji: "🎯", name: "Does not add or subtract!",  program: "showdown", howto: "Finish a multiplayer Fast & Victorious game with the round's best score, 95% or more." },
-  { id: "showdown_haste",         emoji: "⚡", name: "Eats in haste!",             program: "showdown", howto: "Be the fastest finisher in a multiplayer Fast & Victorious game, scoring 90% or more." },
-  { id: "showdown_tongue",        emoji: "🔥", name: "Tongue of fire!",            program: "showdown", howto: "Recite words in a row without a mistake in a Fast & Victorious game: 25 in the NIV, 15 in Korean." },
-  { id: "showdown_star",          emoji: "🌟", name: "Shining like a star!",       program: "showdown", howto: "Be leading the session board after a multiplayer Fast & Victorious game." },
-  { id: "showdown_growing",       emoji: "🌱", name: "Growing in the Word!",       program: "showdown", howto: "Make the biggest score jump from your previous game in a multiplayer Fast & Victorious session." },
-  { id: "showdown_fruit",         emoji: "🍇", name: "Bearing fruit!",             program: "showdown", howto: "Score 80% or more in two games in one multiplayer Fast & Victorious session." },
-  { id: "showdown_race",          emoji: "🏁", name: "Finished the race!",         program: "showdown", howto: "Finish a Fast & Victorious game on a passage of 100 words or more." },
-  { id: "showdown_diligent",      emoji: "🐜", name: "Diligent as the ant!",       program: "showdown", howto: "Finish three games in one multiplayer Fast & Victorious session." },
-  { id: "showdown_rooted",        emoji: "🌻", name: "Rooted and built up!",       program: "showdown", howto: "Stay for three rounds in one multiplayer Fast & Victorious session." },
-  { id: "showdown_sowed",         emoji: "🌾", name: "Sowed in tears!",            program: "showdown", howto: "Finish a Fast & Victorious game under 70% — every attempt counts." },
-  { id: "showdown_seed",          emoji: "🌰", name: "Planted a seed!",            program: "showdown", howto: "Finish your first game of a multiplayer Fast & Victorious session." },
-  { id: "showdown_pressed",       emoji: "💪", name: "Pressed on!",                program: "showdown", howto: "Finish any Fast & Victorious game." },
+  { id: "showdown_perfect",        art: "perfect", name: "Perfect scroll!",            program: "showdown", howto: "Score 100% in a Fast & Victorious game." },
+  { id: "showdown_noAddSubtract",  art: "noAddSubtract", name: "Does not add or subtract!",  program: "showdown", howto: "Finish a multiplayer Fast & Victorious game with the round's best score, 95% or more." },
+  { id: "showdown_haste",          art: "haste", name: "Eats in haste!",             program: "showdown", howto: "Be the fastest finisher in a multiplayer Fast & Victorious game, scoring 90% or more." },
+  { id: "showdown_tongue",         art: "tongue", name: "Tongue of fire!",            program: "showdown", howto: "Recite words in a row without a mistake in a Fast & Victorious game: 25 in the NIV, 15 in Korean." },
+  { id: "showdown_star",           art: "star", name: "Shining like a star!",       program: "showdown", howto: "Be leading the session board after a multiplayer Fast & Victorious game." },
+  { id: "showdown_growing",        art: "growing", name: "Growing in the Word!",       program: "showdown", howto: "Make the biggest score jump from your previous game in a multiplayer Fast & Victorious session." },
+  { id: "showdown_fruit",          art: "fruit", name: "Bearing fruit!",             program: "showdown", howto: "Score 80% or more in two games in one multiplayer Fast & Victorious session." },
+  { id: "showdown_race",           art: "race", name: "Finished the race!",         program: "showdown", howto: "Finish a Fast & Victorious game on a passage of 100 words or more." },
+  { id: "showdown_diligent",       art: "diligent", name: "Diligent as the ant!",       program: "showdown", howto: "Finish three games in one multiplayer Fast & Victorious session." },
+  { id: "showdown_rooted",         art: "rooted", name: "Rooted and built up!",       program: "showdown", howto: "Stay for three rounds in one multiplayer Fast & Victorious session." },
+  { id: "showdown_sowed",          art: "sowed", name: "Sowed in tears!",            program: "showdown", howto: "Finish a Fast & Victorious game under 70% — every attempt counts." },
+  { id: "showdown_seed",           art: "seed", name: "Planted a seed!",            program: "showdown", howto: "Finish your first game of a multiplayer Fast & Victorious session." },
+  { id: "showdown_pressed",        art: "pressed", name: "Pressed on!",                program: "showdown", howto: "Finish any Fast & Victorious game." },
   // 📖 Origin — the owner's set (18 Dec 2026, ~2:55–3:03 AM AEDT).
-  { id: "origin_first_light",        emoji: "✨", name: "First light!",        program: "origin", howto: "Reveal your first word in Origin." },
-  { id: "origin_words_100",          emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "100 words revealed",   milestone: 100,   howto: "Reveal 100 words in Origin." },
-  { id: "origin_words_500",          emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "500 words revealed",   milestone: 500,   howto: "Reveal 500 words in Origin." },
-  { id: "origin_words_1000",         emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "1,000 words revealed", milestone: 1000,  howto: "Reveal 1,000 words in Origin." },
-  { id: "origin_words_5000",         emoji: "🔢", name: "Every word counts!",  program: "origin", detail: "5,000 words revealed", milestone: 5000,  howto: "Reveal 5,000 words in Origin." },
-  { id: "origin_first_chapter",      emoji: "🍇", name: "Firstfruits!",        program: "origin", howto: "Finish a whole chapter in Origin — reveal every hidden word in it." },
-  { id: "origin_letters",            emoji: "🎁", name: "12 blessings!",       program: "origin", howto: "Finish chapters 2 and 3 in one translation in Origin — the seven letters." },
-  { id: "origin_blackout",           emoji: "🙈", name: "Hidden in my heart!", program: "origin", howto: "Finish a chapter in Origin with every word hidden." },
-  { id: "origin_all_chapters",       emoji: "📜", name: "Rv 22:18-19!",        program: "origin", howto: "Finish all 22 chapters in one translation in Origin." },
-  { id: "origin_second_translation", emoji: "🌏", name: "또 다른 방언!",        program: "origin", howto: "Finish a chapter in a second translation in Origin." },
+  { id: "origin_first_light",         art: "first_light", name: "First light!",        program: "origin", howto: "Reveal your first word in Origin." },
+  { id: "origin_words_100",           art: "words_100", name: "Every word counts!",  program: "origin", detail: "100 words revealed",   milestone: 100,   howto: "Reveal 100 words in Origin." },
+  { id: "origin_words_500",           art: "words_500", name: "Every word counts!",  program: "origin", detail: "500 words revealed",   milestone: 500,   howto: "Reveal 500 words in Origin." },
+  { id: "origin_words_1000",          art: "words_1000", name: "Every word counts!",  program: "origin", detail: "1,000 words revealed", milestone: 1000,  howto: "Reveal 1,000 words in Origin." },
+  { id: "origin_words_5000",          art: "words_5000", name: "Every word counts!",  program: "origin", detail: "5,000 words revealed", milestone: 5000,  howto: "Reveal 5,000 words in Origin." },
+  { id: "origin_first_chapter",       art: "first_chapter", name: "Firstfruits!",        program: "origin", howto: "Finish a whole chapter in Origin — reveal every hidden word in it." },
+  { id: "origin_letters",             art: "letters", name: "12 blessings!",       program: "origin", howto: "Finish chapters 2 and 3 in one translation in Origin — the seven letters." },
+  { id: "origin_blackout",            art: "blackout", name: "Hidden in my heart!", program: "origin", howto: "Finish a chapter in Origin with every word hidden." },
+  { id: "origin_all_chapters",        art: "all_chapters", name: "Rv 22:18-19!",        program: "origin", howto: "Finish all 22 chapters in one translation in Origin." },
+  { id: "origin_second_translation",  art: "second_translation", name: "또 다른 방언!",        program: "origin", howto: "Finish a chapter in a second translation in Origin." },
   // 🗝️ Study goals (v2.70.0, the owner, 23 Dec 2026: "a full-passage test
   // near the date, with an achievement when they pass"). Earned in
   // review-page.js when a goal's mock test passes every verse. The
   // name is Revelation 3:8, "yet you have kept my word".
-  { id: "goal_kept",                 emoji: "🗝️", name: "Kept my word!",        program: "goal",   howto: "Pass every verse of a study plan's whole passage in one mock test." }
+  { id: "goal_kept",                  art: "goal_kept", name: "Kept my word!",        program: "goal",   howto: "Pass every verse of a study plan's whole passage in one mock test." }
 ];
 const ACHIEVEMENT_BY_ID = {};
 ACHIEVEMENT_DEFS.forEach(function(def){ ACHIEVEMENT_BY_ID[def.id] = def; });
@@ -1616,10 +1616,10 @@ function achievementsHTML(earned){
         // v2.17.0: the data-ach* attributes are the detail
         // popover's whole contract (which achievement, earned?,
         // when?) — the popover reads nothing else off the tile.
-        html += '<div class="ach-tile" data-ach="' + def.id + '" data-ach-earned="1"' + (when ? ' data-ach-when="' + when + '"' : "") + '><span class="ach-emoji">' + def.emoji + '</span><span class="ach-name"><span class="ach-name-run">' + label + "</span></span>" +
+        html += '<div class="ach-tile" data-ach="' + def.id + '" data-ach-earned="1"' + (when ? ' data-ach-when="' + when + '"' : "") + '><span class="ach-badge">' + rrgBadge(def.art) + '</span><span class="ach-name"><span class="ach-name-run">' + label + "</span></span>" +
           '<span class="ach-meta">' + (when ? when + " · " : "") + programLabel + "</span></div>";
       } else {
-        html += '<div class="ach-tile locked" data-ach="' + def.id + '"><span class="ach-emoji">' + def.emoji + '</span><span class="ach-name"><span class="ach-name-run">' + label + "</span></span>" +
+        html += '<div class="ach-tile locked" data-ach="' + def.id + '"><span class="ach-badge">' + rrgBadge(def.art) + '</span><span class="ach-name"><span class="ach-name-run">' + label + "</span></span>" +
           '<span class="ach-meta">' + rrgT("ach.notYet") + '</span></div>';
       }
     });
@@ -1811,7 +1811,7 @@ function achPopProgramLabel(program){ return program === "goal" ? rrgT("ach.grou
 // The popover's words for one achievement, as data (stub-tested).
 function achPopContent(def, earned, when){
   return {
-    emoji: def.emoji,
+    art: def.art,
     name: achName(def) + (def.detail ? " (" + achDetail(def) + ")" : ""),
     how: achHowto(def),
     meta: earned ? rrgT("ach.earned") + (when ? " " + when : "") + " · " + achPopProgramLabel(def.program) : rrgT("ach.notYetEarned")
@@ -1837,7 +1837,7 @@ function achPopEnsure(){
   el.setAttribute("aria-label", rrgT("ach.details"));
   el.innerHTML =
     '<button type="button" class="ach-pop-x" aria-label="' + rrgT("common.close") + '">✕</button>' +
-    '<div class="ach-pop-head"><span class="ach-pop-emoji"></span><span class="ach-pop-name"></span></div>' +
+    '<div class="ach-pop-head"><span class="ach-pop-badge"></span><span class="ach-pop-name"></span></div>' +
     '<div class="ach-pop-how"></div>' +
     '<div class="ach-pop-meta"></div>';
   document.body.appendChild(el);
@@ -1857,7 +1857,7 @@ function achPopOpen(tile, pinned){
   if (!def) return;
   const el = achPopEnsure();
   const c = achPopContent(def, tile.hasAttribute("data-ach-earned"), tile.getAttribute("data-ach-when") || "");
-  el.querySelector(".ach-pop-emoji").textContent = c.emoji;
+  el.querySelector(".ach-pop-badge").innerHTML = rrgBadge(c.art);
   el.querySelector(".ach-pop-name").textContent = c.name;
   el.querySelector(".ach-pop-how").textContent = c.how;
   el.querySelector(".ach-pop-meta").textContent = c.meta;
@@ -2002,7 +2002,7 @@ RRG.unlockAchievement = function(id){
       .set({ ts: firebase.database.ServerValue.TIMESTAMP, program: def.program })
       .then(function(){
         if (window.TPSfx) window.TPSfx.play("achievement");   // v2.50.0
-        RRG.toast(rrgT("ach.unlocked", { label: def.emoji + " " + achName(def) + (def.detail ? " (" + achDetail(def) + ")" : "") }));
+        RRG.toast(rrgT("ach.unlocked", { label: achName(def) + (def.detail ? " (" + achDetail(def) + ")" : "") }), def.art);
       })
       .catch(function(){ delete RRG._achPending[id]; });
   } catch(e){ delete RRG._achPending[id]; return false; }
@@ -2013,7 +2013,11 @@ RRG.unlockAchievement = function(id){
 // bottom centre of the screen and dismisses itself. Fixed
 // position, so it can never move the page (no snapping); a second
 // call replaces the message and restarts the timer.
-RRG.toast = function(msg){
+// v2.91.0: a drawn badge (an achievement's art name) can lead the toast;
+// the message itself is always set as text.
+function rrgBadge(art, cls){ return window.TPIcons && typeof TPIcons.badge === "function" ? TPIcons.badge(art, cls) : ""; }
+RRG.badge = rrgBadge;
+RRG.toast = function(msg, badgeArt){
   try {
     let el = document.getElementById("rrgToast");
     if (!el){
@@ -2024,6 +2028,8 @@ RRG.toast = function(msg){
       document.body.appendChild(el);
     }
     el.textContent = msg;
+    const b = badgeArt ? rrgBadge(badgeArt) : "";
+    if (b) el.insertAdjacentHTML("afterbegin", b);
     void el.offsetWidth; // restart the fade if it was mid-dismiss
     el.classList.add("show");
     if (RRG._toastTimer) clearTimeout(RRG._toastTimer);

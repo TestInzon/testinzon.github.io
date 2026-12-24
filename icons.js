@@ -63,5 +63,14 @@
     if (f && f.classList && f.classList.contains("tp-ic")) return;
     el.insertAdjacentHTML("afterbegin", html(n));
   }
-  window.TPIcons = { KEY: KEY, html: html, decorate: decorate, forKey: function(k){ return KEY[k] || null; } };
+  // Drawn badge art (badges/<art>.svg, built by tools/build-badges.js) for
+  // achievements and Fast & Victorious titles. alt is empty: the name
+  // always stands beside the picture, so a reader hears it once.
+  var BADGE_V = "2.91.0";
+  function badge(art, cls){
+    var a = String(art || "").replace(/[^A-Za-z0-9_]/g, "");
+    if (!a) return "";
+    return '<img class="tp-badge' + (cls ? " " + String(cls).replace(/[^a-z0-9 -]/g, "") : "") + '" src="badges/' + a + '.svg?v=' + BADGE_V + '" alt="" width="128" height="128" decoding="async" draggable="false">';
+  }
+  window.TPIcons = { KEY: KEY, html: html, decorate: decorate, badge: badge, forKey: function(k){ return KEY[k] || null; } };
 })();

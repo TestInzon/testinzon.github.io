@@ -52,7 +52,7 @@ check("Fast & Victorious achievements and titles are the same set, in the same o
   JSON.stringify(showdown.map(d => d.id)) === JSON.stringify(TITLES.map(t => "showdown_" + t.key)));
 TITLES.forEach(t => {
   const def = DEFS.find(d => d.id === "showdown_" + t.key);
-  check("title " + t.key + ": same emoji and name as its achievement", !!def && def.emoji === t.emoji && def.name === t.text);
+  check("title " + t.key + ": same badge art and name as its achievement", !!def && !!def.art && def.art === t.art && def.name === t.text);   // v2.91.0: art (was emoji)
   if (PARKED[t.key]) check("title " + t.key + " is parked and really has no path (else take it out of PARKED)", !pushed[t.key]);
   else check("title " + t.key + ": sessionAwardRound can award it", !!pushed[t.key]);
 });
@@ -71,8 +71,8 @@ DEFS.filter(d => d.program === "goal").forEach(d => {
 });
 check("ids are unique", new Set(DEFS.map(d => d.id)).size === DEFS.length);
 check("Origin's mirror matches the registry's Origin entries",
-  JSON.stringify(ORIGIN.map(d => [d.id, d.emoji, d.name, d.program, d.detail || ""])) ===
-  JSON.stringify(DEFS.filter(d => d.program === "origin").map(d => [d.id, d.emoji, d.name, d.program, d.detail || ""])));
+  JSON.stringify(ORIGIN.map(d => [d.id, d.art, d.name, d.program, d.detail || ""])) ===
+  JSON.stringify(DEFS.filter(d => d.program === "origin").map(d => [d.id, d.art, d.name, d.program, d.detail || ""])));
 
 // ── 3. Every achievement reads in English and Korean, and no orphan strings ──
 const S = '"((?:[^"\\\\]|\\\\.)*)"';
@@ -102,7 +102,7 @@ Object.keys(appD).concat(Object.keys(orgD)).forEach(k => {
 // achievementsHTML draws the registry, never the stored map: run it on a
 // map that still holds showdown_watchman (the owner has one, 21 Dec 2026).
 {
-  const ctx = { RRG: { fmtDate: () => "21 Dec 2026" }, escapeHTML: s => String(s), rrgT: k => k, rrgLabel: k => k, rrgIc: () => "",
+  const ctx = { RRG: { fmtDate: () => "21 Dec 2026" }, escapeHTML: s => String(s), rrgT: k => k, rrgLabel: k => k, rrgIc: () => "", rrgBadge: () => "",
     achName: d => d.name, achDetail: d => d.detail, ACHIEVEMENT_DEFS: DEFS };
   vm.runInNewContext(sliceFn(app, "achievementsHTML") + ";this.html = achievementsHTML({ showdown_watchman: { ts: 1766300000000, program: 'showdown' }, showdown_pressed: { ts: 1766300000000, program: 'showdown' } });", ctx);
   const tiles = (ctx.html.match(/class="ach-tile/g) || []).length;
