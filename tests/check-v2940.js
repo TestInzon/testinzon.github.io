@@ -100,7 +100,6 @@ const lockCode = html.slice(html.indexOf("const IMP_KEY_STORE"), html.indexOf("f
   ["[data-layout=\"rail\"]{", "[data-layout=\"rail\"][data-rail=\"collapsed\"]{", "[data-rail=\"collapsed\"] .sd-rail-body{", "[data-rail=\"collapsed\"] .sd-rail-strip{"].forEach(s =>
     check("side panel rule reaches both game stages: " + s, css.split("\n").some(l => l.includes("#stageRoot" + s.slice(0, -1)) && l.includes("#impStageRoot" + s))));
   check("the chat never opens as a sheet by itself", (html.match(/impSheetSet\(true/g) || []).length === (html.match(/addEventListener\("click", function\(\)\{ impSheetSet\(true/g) || []).length);
-  check("the reveal has a backdrop", /#impAnnounce\{ background:var\(--panel\)/.test(css));
   // The owner brought it back on 24 Dec 2026: check-v2960 covers the menus.
   console.log("check-v2940: " + pass + "/" + (pass + fail));
   process.exit(fail ? 1 : 0);

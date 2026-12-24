@@ -71,6 +71,7 @@
 <link rel="stylesheet" href="nav-groups.css?v=2.96.1">
 <script src="nav-groups.js?v=2.96.1" defer></script>
 <link rel="stylesheet" href="shell-pills.css?v=2.96.1">
+<link rel="stylesheet" href="impostor-cine.css?v=2.96.1">
 <script src="sfx.js?v=2.96.1"></script>
 <script src="conn.js?v=2.96.1"></script>
 <script src="liquid-glass.js?v=2.96.1" defer></script>
@@ -124,7 +125,6 @@
   <div class="sd-sheet-slot" id="impSheetPlayersSlot" hidden></div>
   <div class="sd-sheet-slot" id="impSheetChatSlot"></div>
 </div>
-<div id="impAnnounce" class="sd-announce" hidden><canvas class="sd-announce-canvas" id="impAnnounceCloud" width="380" height="260"></canvas><div class="sd-announce-content" id="impAnnounceContent"></div></div>
 
 <div class="panel" id="impSetupPanel">
   <h2 data-i18n="imp.setupH">Play Impostor · 3–10 players</h2>
@@ -142,7 +142,11 @@
     <div class="field"><button id="impJoinBtn" data-i18n="sd.joinWithCode">Join with code</button></div>
   </div>
   <p class="note" id="impStatus" data-i18n="sd.checkingMp">Checking multiplayer…</p>
-  <p class="note" data-i18n="imp.introNote">One player is secretly the impostor: everyone else sees the round's word, the impostor sees only the grid of twelve. Give one careful clue each, debate, then vote — and if you catch the impostor, they get one last guess at the word. Joining while a round is on makes you a spectator until the next round.</p>
+  <ol class="imp-how">
+    <li data-i18n="imp.how1">Everyone gets the secret word except one player: the impostor.</li>
+    <li data-i18n="imp.how2">Give one clue each, then debate.</li>
+    <li data-i18n="imp.how3">Vote. A caught impostor gets a last guess at the word.</li>
+  </ol>
 </div>
 
 <div class="panel hidden" id="impLobbyPanel">
@@ -288,6 +292,8 @@
 <script src="status.js?v=2.96.1"></script>
 <script src="app-common.js?v=2.96.1"></script>
 <script src="impostor-bank.js?v=2.96.1"></script>
+<!-- the film: scenes and sound, told by the page what is true -->
+<script src="impostor-cine.js?v=2.96.1"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -321,6 +327,7 @@ const IMP_DEBATE_MS = 90 * 1000;   // the debate clock (RESEARCH.md §3)
 // MP_OFFLINE_GRACE_MS exactly — one grace, both games. All
 // four are single constants; the owner can tune them.
 const IMP_CLUE_MS = 45 * 1000;          // F2: one clue turn
+const IMP_DEAL_MS = 8 * 1000;           // turning your card over, before the first clue
 const IMP_VOTE_MS = IMP_DEBATE_MS;      // F3: the whole vote
 const IMP_OFFLINE_GRACE_MS = 60 * 1000; // F3: Showdown's grace
 const IMP_STEAL_MS = IMP_OFFLINE_GRACE_MS; // the steal: one grace to guess
@@ -1439,7 +1446,7 @@ function impAttachRoom(isHost){
     impOpenCard(rec, pid).then(function(card){
       if (seq !== impState.revealSeq || pid !== impState.playerId) return;
       impState.myReveal = card;
-      if (impState.room) impRenderRound();
+      if (impState.room){ impRenderRound(); ImpCine.sync(impState.room); }
     });
   };
   revealRef.on("value", impState.revealCb);
@@ -1690,7 +1697,7 @@ function impLeaveLocal(msg){
   if (msg) impSetStatus(msg);
   // v2.25.0: no room means the Setup stage again.
   impStage.lastPhase = null;
-  impStage.unmaskRound = null;
+  ImpCine.reset();
   impStage.unread = 0;
   impApplyStage();
 }
@@ -1797,6 +1804,7 @@ function impCopyInvite(){
   ];
   if (code) lines.push(RRG.t("sd.inviteLine4", { code: code }));
   copyText(lines.join("\n")).then(function(ok){
+    if (ok) ImpCine.sfx("copy");
     impSetGameStatus(ok ? RRG.t("sd.inviteCopied") : RRG.t("sd.copyFailed", { code: impState.code }));
   });
 }
@@ -2033,6 +2041,7 @@ function impRenderRoom(){
   // v2.25.0: the stage engine runs last in the render — the
   // stage is derived from the room state this render just drew.
   impApplyStage();
+  ImpCine.sync(room);   // last: the film shows what changed
 }
 function impRenderPlayers(room, imp, inLobby){
   const order = impPlayerOrder(room);
@@ -2284,21 +2293,13 @@ function impRenderResults(room, imp, phase){
         ? RRG.t("imp.resultCaughtSteal", { name: impName })
         : RRG.t("imp.resultCaught", { name: impName }))
     : RRG.t("imp.resultAway", { name: impName });
-  // v2.25.0 (parity — the announcement treatment): the
-  // unmasking plays ONCE per round — the mask card flips to the
-  // wolf at centre screen inside the pixel cloud, then the
-  // whole announcement zooms home to the result banner.
-  if (impStage.unmaskRound !== room.round){
-    impStage.unmaskRound = room.round;
-    if (!r.voided)
-    impAnnounceUnmask($("impResultBanner").textContent);
-  }
   let html = RRG.t("imp.resultWordLine", { word: escapeHTML(impWordLabel(r.word)), category: escapeHTML(impCategoryLabel(imp.categoryId, r.categoryName)) });
-  html += "<ul class=\"mp-list\">";
-  (r.voided ? [] : impSeatedIds(room)).forEach(function(pid){
-    const pts = (r.points || {})[pid] || 0;
-    html += "<li><span><b>" + escapeHTML(impPlayerName(room, pid)) + "</b>" +
-      (pid === r.impostorId ? " " + RRG.ic("mask") : "") + escapeHTML(RRG.t("imp.resultRowPts", { n: pts })) + "</span></li>";
+  html += "<ul class=\"mp-list imp-res-list\">";
+  const ptsOf = function(pid){ return (r.points || {})[pid] || 0; };
+  (r.voided ? [] : impSeatedIds(room)).sort(function(a, b){ return ptsOf(b) - ptsOf(a); }).forEach(function(pid, i){
+    html += "<li style=\"--i:" + i + "\">" + avatarHTML(room.players[pid]) + "<span class=\"imp-res-who\"><b>" + escapeHTML(impPlayerName(room, pid)) + "</b>" +
+      (pid === r.impostorId ? " " + RRG.ic("mask") : "") + (pid === impState.playerId ? RRG.t("imp.youTag") : "") + "</span>" +
+      "<span class=\"imp-res-pts" + (ptsOf(pid) ? "" : " zero") + "\" data-pts=\"" + ptsOf(pid) + "\">" + escapeHTML(RRG.t("imp.resultPts", { n: ptsOf(pid) })) + "</span></li>";
   });
   html += "</ul>";
   impPaint("impResultBody", html);
@@ -2454,6 +2455,7 @@ function impChatRender(chat){
     return "<div class=\"chat-msg\"><b>" + escapeHTML(m.name || RRG.t("shell.player")) + ":</b> " + escapeHTML(impChatLine(m)) + "</div>";
   }).join("");
   const fresh = ids.filter(function(id){ return !impState.chatSeen[id]; });
+  if (impStage.chatPrimed && fresh.length) ImpCine.chat(fresh.map(function(id){ return chat[id]; }));
   ids.forEach(function(id){ impState.chatSeen[id] = true; });
   if (fresh.length) box.scrollTop = box.scrollHeight;
   // v2.25.0: unread, Showdown's rule — a fresh PLAYER message
@@ -2566,13 +2568,15 @@ function impDealRound(){
     "imp/stealPicks": null, "imp/tie": null, "imp/tiePick": null,
     "imp/clueNudge": null, "imp/debateEndsAt": null,
     // v2.24.0 (F2): the first clue turn starts on the clock.
-    "imp/turnEndsAt": impTurnDeadline(), "imp/voteEndsAt": null, "imp/stealEndsAt": null
+    // The deal is a scene of its own, so the first clue gets that time back.
+    "imp/turnEndsAt": impTurnDeadline() + IMP_DEAL_MS, "imp/voteEndsAt": null, "imp/stealEndsAt": null
   };
   // v2.23.0 (F4): ghost seats sit this round out as spectators.
   ghostIds.forEach(function(pid){ updates["players/" + pid + "/spectator"] = true; });
   // v2.94.0: the locked cards travel in the same write as the round, so
   // no screen shows a round without its card. The button waits meanwhile.
   $("impStartBtn").disabled = true;
+  ImpCine.sfx("start");
   const ref = impState.roomRef;
   impLockCards(reveals, room.players).then(function(locked){
     if (impState.roomRef !== ref || !impState.room || impState.room.status !== "lobby") return;
@@ -2591,7 +2595,7 @@ function impSubmitClue(){
     ? impState.myReveal.word : null;
   if (containsProfanity(text)){ $("impClueNote").textContent = RRG.t("imp.chatKind"); return; }
   const err = impClueError(text, myWord ? impWordFormsOf(myWord) : null, impPriorClueTexts(imp));
-  if (err){ $("impClueNote").textContent = impClueErrText(err); return; }
+  if (err){ $("impClueNote").textContent = impClueErrText(err); ImpCine.sfx("error"); return; }
   $("impClueNote").textContent = "";
   impState.roomRef.child("imp/clues/" + impState.playerId).set({ text: text, at: Date.now() }).then(function(){
     $("impClueInput").value = "";
@@ -2624,6 +2628,7 @@ function impStealPick(word){
     if (impState.stealSel.length > allowance) impState.stealSel.shift();
   }
   if (impState.stealSel.length >= allowance){
+    ImpCine.sfx("stamp");
     impState.roomRef.child("imp/stealPicks").set(impState.stealSel.slice());
   } else {
     impRenderRound();
@@ -3007,7 +3012,9 @@ function impBotClueFallback(deal, priors){
   return options[0];
 }
 function impBotGiveClue(botId){
-  const delay = 1800 + Math.random() * 4500;
+  const now = ((impState.room || {}).imp) || {};
+  // The first bot waits for the cards to be turned over.
+  const delay = 1800 + Math.random() * 4500 + (Object.keys(now.clues || {}).length ? 0 : 5000);
   setTimeout(function(){
     const room = impState.room;
     if (!room || !impIsHost() || room.status !== "playing") return;
@@ -3065,7 +3072,7 @@ function impBotCastVote(botId){
   }, delay);
 }
 function impBotDoSteal(botId){
-  const delay = 3000 + Math.random() * 4000;
+  const delay = 7000 + Math.random() * 4000;   // after the verdict has played
   setTimeout(function(){
     const room = impState.room;
     if (!room || !impIsHost() || room.status !== "playing") return;
@@ -3161,7 +3168,7 @@ const impStage = {
   key: "", gen: 0,
   sheetOpen: false, sheetTab: "chat",
   unread: 0, chatPrimed: false,
-  lastPhase: null, unmaskRound: null,
+  lastPhase: null,
   debateBoostRound: null, userClosedDebateRound: null
 };
 function impReducedMotion(){
@@ -3380,92 +3387,6 @@ function impSheetSet(open, tab){
     setTimeout(function(){ if (!impStage.sheetOpen) sheet.hidden = true; }, impReducedMotion() ? 0 : 260);
   }
   impRenderChatBadges();
-}
-// The pixel cloud (this page's copy of the shared helper, the
-// Origin-mirror pattern): drifting squares in the Project
-// palette behind the announced element only.
-const impClouds = {};
-function impCloudBurst(canvasId, count){
-  const cv = $(canvasId);
-  if (!cv || impReducedMotion()) return;
-  const ctx = cv.getContext("2d");
-  if (!ctx) return;
-  let accent = "#0064D1";
-  try { accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || accent; } catch(e){}
-  const colors = [accent, "#C0CBD6", "#FFFFFF", accent];
-  const parts = [];
-  for (let i = 0; i < (count || 30); i++){
-    parts.push({
-      x: cv.width / 2 + (Math.random() - 0.5) * cv.width * 0.55,
-      y: cv.height / 2 + (Math.random() - 0.5) * cv.height * 0.5,
-      s: 3 + Math.random() * 5,
-      vx: (Math.random() - 0.5) * 0.5, vy: -0.2 - Math.random() * 0.5,
-      a: 0.35 + Math.random() * 0.55, c: colors[i % colors.length]
-    });
-  }
-  const old = impClouds[canvasId];
-  if (old) cancelAnimationFrame(old.raf);
-  const cloud = impClouds[canvasId] = { raf: 0, until: performance.now() + 1400 };
-  const step = function(now){
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    if (now > cloud.until){ delete impClouds[canvasId]; return; }
-    parts.forEach(function(p){
-      p.x += p.vx; p.y += p.vy; p.a -= 0.006;
-      if (p.a <= 0) return;
-      ctx.globalAlpha = Math.max(0, p.a);
-      ctx.fillStyle = p.c;
-      ctx.fillRect(p.x, p.y, p.s, p.s);
-    });
-    ctx.globalAlpha = 1;
-    cloud.raf = requestAnimationFrame(step);
-  };
-  cloud.raf = requestAnimationFrame(step);
-}
-// The card's two faces (v2.90.0, the owner's picks): the group eyeing
-// each other, then the wolf in the sheep's wool. Fetched when the
-// page opens, so the flip never starts on an empty card.
-const IMP_CARD_FRONT = "assets/cards/impostor-front-group.webp";
-const IMP_CARD_BACK = "assets/cards/impostor-back-wolf.webp";
-[IMP_CARD_FRONT, IMP_CARD_BACK].forEach(function(src){ const img = new Image(); img.src = src; });
-// The unmasking announcement: the group card holds for half a
-// second (app.css), then flips to the wolf
-// at centre screen inside the cloud, under the result line —
-// then the whole announcement zooms home to the result banner.
-function impAnnounceUnmask(bannerText){
-  const layer = $("impAnnounce"), content = $("impAnnounceContent");
-  if (!layer || !content) return;
-  content.innerHTML =
-    '<div class="imp-unmask-card"><div class="imp-unmask-inner">' +
-    '<div class="imp-unmask-face"><img src="' + IMP_CARD_FRONT + '" width="118" height="158" alt="' + escapeHTML(RRG.t("imp.cardFrontAlt")) + '"></div>' +
-    '<div class="imp-unmask-face back"><img src="' + IMP_CARD_BACK + '" width="118" height="158" alt="' + escapeHTML(RRG.t("imp.cardBackAlt")) + '"></div>' +
-    "</div></div>" + escapeHTML(bannerText || "");
-  layer.hidden = false;
-  layer.classList.remove("flying", "clearing");
-  layer.classList.add("pop");
-  content.style.transform = "";
-  content.style.opacity = "";
-  impCloudBurst("impAnnounceCloud", 34);
-  const target = $("impResultBanner");
-  setTimeout(function(){
-    if (layer.hidden) return;
-    // v2.94.7: the words fade out on their way to the result, and only then
-    // does the backdrop clear; it used to clear first, over the page's text.
-    if (target && target.getBoundingClientRect){
-      const t = target.getBoundingClientRect(), c = content.getBoundingClientRect();
-      if (t.width && c.width){
-        const dx = (t.left + t.width / 2) - (c.left + c.width / 2);
-        const dy = (t.top + t.height / 2) - (c.top + c.height / 2);
-        const s = Math.max(0.2, Math.min(1, t.width / c.width));
-        content.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + s + ")";
-      }
-    }
-    content.style.opacity = "0";
-    layer.classList.add("flying");
-    setTimeout(function(){
-      layer.classList.add("clearing");
-      setTimeout(function(){ layer.hidden = true; layer.classList.remove("pop", "flying", "clearing"); impRestTaps(300); }, impReducedMotion() ? 0 : 260);
-    }, impReducedMotion() ? 60 : 450);
-  }, 2200);
 }
 // Stage chrome wiring + the first placement (Setup stage).
 function impStageBoot(){
