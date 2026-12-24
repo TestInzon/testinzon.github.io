@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Impostor — 13 Pages Project</title>
+<title data-i18n="page.impostor">Impostor — 13 Pages Project</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -11,11 +11,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.93.1">
-<link rel="stylesheet" href="status.css?v=2.93.1">
-<link rel="stylesheet" href="icons.css?v=2.93.1">
-<link rel="stylesheet" href="logo-shine.css?v=2.93.1">
-<script src="icons.js?v=2.93.1"></script>
+<link rel="stylesheet" href="app.css?v=2.94.0">
+<link rel="stylesheet" href="status.css?v=2.94.0">
+<link rel="stylesheet" href="icons.css?v=2.94.0">
+<link rel="stylesheet" href="logo-shine.css?v=2.94.0">
+<script src="icons.js?v=2.94.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -67,8 +67,15 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
+<!-- v2.94.0: the shared menu, pills, sounds and connection care, as on every page. -->
+<link rel="stylesheet" href="nav-groups.css?v=2.94.0">
+<script src="nav-groups.js?v=2.94.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.94.0">
+<script src="sfx.js?v=2.94.0"></script>
+<script src="conn.js?v=2.94.0"></script>
+<script src="liquid-glass.js?v=2.94.0" defer></script>
 </head>
-<body>
+<body class="narrow menu-drawer">
 <canvas id="projBg" aria-hidden="true"></canvas>
 <div id="topbar"></div>
 <div id="sidebar"></div>
@@ -78,7 +85,7 @@
      Showdown's — the lockup bare and centred, the game's word
      letterspaced under it, the owner's one-line description as the
      slim line (the same words as its title card). -->
-<div class="logo-band with-word"><span class="logo-shine"><img src="assets/logo-full.png" alt="13 Pages — Alpha and Omega over an open book" width="1152" height="928"></span><span class="logo-band-word">Impostor</span></div>
+<div class="logo-band with-word"><span class="logo-shine"><img src="assets/logo-full.png" data-i18n-alt="signin.logoAlt" alt="13 Pages — Alpha and Omega over an open book" width="1152" height="928"></span><span class="logo-band-word" data-i18n="nav.impostor">Impostor</span></div>
 <p class="home-tagline" data-i18n="imp.tagline">Everyone knows the word but one. Find the pretender.</p>
 <div class="u-center"><a class="backlink" href="home.html" data-i18n="sd.backHome">← Home</a></div>
 
@@ -98,7 +105,7 @@
       <button type="button" class="sd-strip-chat" id="impRailStripChatBtn" aria-label="Open chat" data-i18n-aria="sd.openChat"><span class="tp-ic tp-ic-chat" aria-hidden="true"></span><span class="sd-badge-count" id="impRailUnread" hidden>0</span></button>
     </div>
     <div class="sd-rail-body">
-      <div class="sd-rail-head"><span class="sd-rail-title" id="impRailTitle" data-i18n="sd.playersTab">Players</span><span class="sd-rail-code" id="impRailCode"></span><button type="button" class="sd-rail-toggle" id="impRailToggleBtn" aria-label="Collapse the side panel">›</button></div>
+      <div class="sd-rail-head"><span class="sd-rail-title" id="impRailTitle" data-i18n="sd.playersTab">Players</span><span class="sd-rail-code" id="impRailCode"></span><button type="button" class="sd-rail-toggle" id="impRailToggleBtn" aria-label="Collapse the side panel" data-i18n-aria="sd.collapseRail">›</button></div>
       <div class="sd-rail-players" id="impRailPlayersSlot"></div>
       <div id="impRailSessionSlot"></div>
       <div class="sd-rail-chat" id="impRailChatSlot"></div>
@@ -112,7 +119,7 @@
   <div class="sd-sheet-tabs">
     <button type="button" class="sd-tab" id="impSheetTabPlayers" data-i18n="sd.playersTab">Players</button>
     <button type="button" class="sd-tab active" id="impSheetTabChat" data-i18n="sd.chatTab">Chat</button>
-    <button type="button" class="sd-sheet-close" id="impSheetCloseBtn" aria-label="Close chat">✕</button>
+    <button type="button" class="sd-sheet-close" id="impSheetCloseBtn" aria-label="Close chat" data-i18n-aria="sd.closeChat">✕</button>
   </div>
   <div class="sd-sheet-slot" id="impSheetPlayersSlot" hidden></div>
   <div class="sd-sheet-slot" id="impSheetChatSlot"></div>
@@ -144,6 +151,7 @@
   <div class="room-code" id="impRoomCodeBig">------</div>
   <span id="impPlayersAnchor" class="hidden"></span><ul class="mp-list" id="impPlayerList"></ul>
   <p class="note" id="impGameStatus"></p>
+  <p class="note imp-notice" id="impNotice" role="status" hidden></p>
   <span id="impSessionAnchor" class="hidden"></span><div id="impSessionWrap">
     <div class="chat-title" data-i18n="imp.sessionTally">Session tally</div>
     <ul class="mp-list" id="impSessionBoard"></ul>
@@ -193,22 +201,23 @@
         <button id="impRevealBtn" type="button" data-i18n="imp.showCard">Show my card</button>
       </div>
       <div class="imp-reveal-body hidden" id="impRevealBody"></div>
-      <p class="note" data-i18n="imp.cardPrivate">Your card is private — it hides itself when you switch tabs, and nobody else's card is ever sent to your screen.</p>
+      <p class="note" data-i18n="imp.cardPrivate">Your card is private — it hides itself when you switch tabs, and only your own device can open it.</p>
     </div>
 
     <div id="impClueArea" class="hidden">
-      <div class="chat-title" data-i18n="imp.cluesH">Clues</div>
-      <ul class="imp-clue-list" id="impClueList"></ul>
+      <!-- v2.94.0: your turn sits right under your card, above the clues. -->
       <p class="note" id="impTurnLabel"></p>
       <div class="chat-row" id="impClueRow">
         <input type="text" id="impClueInput" maxlength="60" placeholder="Your clue — up to five words…" data-i18n-ph="imp.cluePh" autocomplete="off">
         <button id="impClueBtn" class="primary" data-i18n="imp.giveClue">Give clue</button>
       </div>
       <p class="note" id="impClueNote"></p>
+      <div class="chat-title" data-i18n="imp.cluesH">Clues</div>
+      <ul class="imp-clue-list" id="impClueList"></ul>
     </div>
 
     <div id="impDebateArea" class="hidden">
-      <p class="imp-debate-line"><span data-i18n="imp.debatePre">Debate — </span><span id="impDebateTimer">1:30</span><span data-i18n="imp.debatePost"> left. Talk it out in the chat below, then everyone votes.</span></p>
+      <p class="imp-debate-line"><span data-i18n="imp.debatePre">Debate — </span><span id="impDebateTimer">1:30</span><span data-i18n="imp.debatePost"> left. Talk it out in the chat, then everyone votes.</span></p>
       <div class="btn-row hidden" id="impEndDebateRow">
         <button id="impEndDebateBtn" type="button" data-i18n="imp.endDebate">End debate — vote now</button>
       </div>
@@ -217,9 +226,9 @@
     <div id="impVoteArea" class="hidden">
       <div class="chat-title" data-i18n="imp.voteH">Who is the impostor?</div>
       <div id="impVoteList" class="imp-vote-list"></div>
-      <p class="note" id="impVoteNote"></p>
+      <p class="note"><span id="impVoteNote"></span><span id="impVoteClock"></span></p>
       <div id="impTieArea" class="hidden">
-        <p class="note" data-i18n="imp.tieNote">It's a tie — host, pick who the group accuses:</p>
+        <p class="note"><span id="impTieNote"></span><span id="impTieClock"></span></p>
         <div id="impTieList" class="imp-vote-list"></div>
       </div>
     </div>
@@ -237,6 +246,9 @@
         <button id="impNextRoundBtn" class="primary" data-i18n="imp.nextRound">Back to the lobby — next round</button>
       </div>
     </div>
+    <!-- v2.94.0: on a phone the chat sits here for the debate and
+         the results, under the clues, not in a sheet over them. -->
+    <div id="impChatInline"></div>
   </div>
 
   <span id="impChatAnchor" class="hidden"></span><div class="chat-wrap" id="impChatWrap">
@@ -272,10 +284,10 @@
 </div>
 <div id="impPlayerMenu" class="player-menu hidden" role="menu"></div>
 
-<script src="firebase-config.js?v=2.93.1"></script>
-<script src="status.js?v=2.93.1"></script>
-<script src="app-common.js?v=2.93.1"></script>
-<script src="impostor-bank.js?v=2.93.1"></script>
+<script src="firebase-config.js?v=2.94.0"></script>
+<script src="status.js?v=2.94.0"></script>
+<script src="app-common.js?v=2.94.0"></script>
+<script src="impostor-bank.js?v=2.94.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -312,6 +324,7 @@ const IMP_CLUE_MS = 45 * 1000;          // F2: one clue turn
 const IMP_VOTE_MS = IMP_DEBATE_MS;      // F3: the whole vote
 const IMP_OFFLINE_GRACE_MS = 60 * 1000; // F3: Showdown's grace
 const IMP_STEAL_MS = IMP_OFFLINE_GRACE_MS; // the steal: one grace to guess
+const IMP_TIE_MS = 30 * 1000;           // v2.94.0: the host's tie pick, then a draw decides
 // TUNABLE scoring (the owner's draft values, DRAFT.md; the genre ratios
 // in RESEARCH.md §5 sit behind these numbers — change them here
 // and nowhere else):
@@ -332,42 +345,85 @@ const IMP_BOT_NAMES = [
   "Eunice", "Nehemiah", "Esther", "Boaz", "Gideon", "Hannah",
   "Nathan", "Joel", "Anna", "Simeon", "Martha"
 ];
+// v2.94.0: letters of every script count (it kept only a-z, so a
+// Korean clue normalised to nothing and was refused as empty), and an
+// apostrophe joins its word ("king's" is one word, not two).
 function impNorm(s){
-  return String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  return String(s == null ? "" : s).normalize("NFC").toLowerCase()
+    .replace(/['’`]/g, "").replace(/[^\p{L}\p{N} ]+/gu, " ").replace(/\s+/g, " ").trim();
 }
 function impTokens(s){
   const n = impNorm(s);
   return n ? n.split(" ") : [];
 }
+const IMP_HANGUL = /[가-힣]/;
+// A Korean word without its trailing particle or copula ("어린양이" →
+// "어린양"), so a clue is compared by its substance.
+const IMP_KO_ENDINGS = ["이었어요", "이에요", "입니다", "이다", "예요", "에서", "으로", "에게", "께서", "까지", "부터",
+  "은", "는", "이", "가", "을", "를", "의", "에", "로", "와", "과", "도", "만", "께"];
+function impKoStem(tok){
+  for (let i = 0; i < IMP_KO_ENDINGS.length; i++){
+    const x = IMP_KO_ENDINGS[i];
+    if (tok.length > x.length && tok.slice(-x.length) === x) return tok.slice(0, -x.length);
+  }
+  return tok;
+}
+// A light English stem: "prayers" meets "prayer", "crowned" meets "crown".
+function impEnStem(tok){
+  if (tok.length > 5 && /(ing|ed)$/.test(tok)) return tok.replace(/(ing|ed)$/, "");
+  if (tok.length > 4 && /ies$/.test(tok)) return tok.slice(0, -3) + "y";
+  if (tok.length > 3 && /[^s]s$/.test(tok)) return tok.slice(0, -1);
+  return tok;
+}
+function impStem(tok){ return IMP_HANGUL.test(tok) ? impKoStem(tok) : impEnStem(tok); }
 // The tokens of the word that a clue may not touch: its substance
 // words (3+ letters, minus the function words — "and"/"of"/"the"
-// in a title are grammar, not the giveaway).
+// in a title are grammar, not the giveaway). A Korean word gives its
+// stems; one syllable ("인", "문") counts only when it stands alone.
 const IMP_WORD_STOPWORDS = { the: true, and: true, of: true, a: true, an: true };
 function impWordTokens(word){
-  return impTokens(word).filter(function(t){ return t.length >= 3 && !IMP_WORD_STOPWORDS[t]; });
+  return impTokens(word).filter(function(t){
+    return IMP_HANGUL.test(t) || (t.length >= 3 && !IMP_WORD_STOPWORDS[t]);
+  }).map(function(t){ return IMP_HANGUL.test(t) ? impKoStem(t) : t; });
+}
+function impTokenTouches(ct, wt){
+  if (IMP_HANGUL.test(wt)){
+    if (!IMP_HANGUL.test(ct)) return false;
+    const cs = impKoStem(ct);
+    if (ct === wt || cs === wt) return true;
+    if (wt.length >= 2 && ct.indexOf(wt) !== -1) return true;
+    return cs.length >= 2 && wt.indexOf(cs) !== -1;
+  }
+  if (ct === wt) return true;
+  if (wt.length >= 4 && ct.indexOf(wt) === 0) return true;
+  return ct.length >= 4 && wt.indexOf(ct) === 0;
 }
 // The anti-giveaway check (RESEARCH.md §2: a clue may not contain
 // the word or any part of it). Returns an error string, or null
 // when the clue is legal. A clue token offends when it equals a
 // word token, or when either is a prefix of the other and the
 // shorter has 4+ letters ("gold" for "Golden…", "glassy" for
-// "glass"). Prior clues: an exact repeat is rejected too
-// (RESEARCH.md §7 — digitally we can do better than the table).
+// "glass"); Korean compares stems both ways ("나무" for "생명나무").
+// `word` may be a list of forms — the English and the Korean one —
+// because a room can mix languages. Prior clues: an exact repeat is
+// rejected too (RESEARCH.md §7 — digitally we can do better than the
+// table).
 function impClueError(clue, word, priorClues){
   const text = String(clue == null ? "" : clue).trim().replace(/\s+/g, " ");
   if (!text) return "Write a clue first.";
   const toks = impTokens(text);
   if (!toks.length) return "Write a clue first.";
   if (toks.length > IMP_MAX_CLUE_WORDS) return "Clues are at most " + IMP_MAX_CLUE_WORDS + " words — keep it short.";
-  if (word){
-    if (impNorm(text).indexOf(impNorm(word)) !== -1) return "Your clue gives the word away — it can't use the word itself.";
-    const wts = impWordTokens(word);
+  const forms = (Array.isArray(word) ? word : [word]).filter(Boolean);
+  const joined = toks.join("");
+  for (let f = 0; f < forms.length; f++){
+    const form = forms[f], whole = impNorm(form);
+    if (impNorm(text).indexOf(whole) !== -1 || (IMP_HANGUL.test(whole) && joined.indexOf(whole.replace(/ /g, "")) !== -1))
+      return "Your clue gives the word away — it can't use the word itself.";
+    const wts = impWordTokens(form);
     for (let i = 0; i < toks.length; i++){
       for (let j = 0; j < wts.length; j++){
-        const ct = toks[i], wt = wts[j];
-        if (ct === wt) return "Your clue gives the word away — it can't use part of the word.";
-        if (wt.length >= 4 && ct.indexOf(wt) === 0) return "Your clue gives the word away — it can't use part of the word.";
-        if (ct.length >= 4 && wt.indexOf(ct) === 0) return "Your clue gives the word away — it can't use part of the word.";
+        if (impTokenTouches(toks[i], wts[j])) return "Your clue gives the word away — it can't use part of the word.";
       }
     }
   }
@@ -375,8 +431,18 @@ function impClueError(clue, word, priorClues){
   const priors = priorClues || [];
   for (let i = 0; i < priors.length; i++){
     const p = priors[i];
-    const pt = typeof p === "string" ? p : (p && p.text) || "";
-    if (impNorm(pt) === n) return "That clue's already been given — try another.";
+    const forms2 = typeof p === "string" ? [p] : p ? [p.text, p.ko] : [];
+    if (forms2.some(function(t){ return t && impNorm(t) === n; })) return "That clue's already been given — try another.";
+  }
+  return null;
+}
+// v2.94.0: a word or category as one language reads it. The room
+// stores the English word (the key); each screen draws its own.
+function impWordForms(entry){ return entry ? [entry.w, entry.ko].filter(Boolean) : []; }
+function impBankEntry(bank, word){
+  const cats = (bank && bank.categories) || [];
+  for (let i = 0; i < cats.length; i++){
+    for (let j = 0; j < cats[i].words.length; j++) if (cats[i].words[j].w === word) return cats[i].words[j];
   }
   return null;
 }
@@ -427,6 +493,11 @@ function impVoteExpired(imp, nowMs){
 function impStealExpired(imp, nowMs){
   if (!imp || typeof imp.stealEndsAt !== "number" || typeof nowMs !== "number") return false;
   return nowMs >= imp.stealEndsAt;
+}
+// v2.94.0: a tie the host never breaks used to hold the round for ever.
+function impTieExpired(imp, nowMs){
+  if (!imp || !imp.tie || typeof imp.tie.endsAt !== "number" || typeof nowMs !== "number") return false;
+  return nowMs >= imp.tie.endsAt;
 }
 // v2.24.0 (the rule, fifth face) — is this seat's connection
 // gone PAST the absence grace? The vote's required-set test
@@ -488,23 +559,40 @@ function impEntryFor(bank, categoryId, word){
 // word itself is strongest of all (a human clue can do that only
 // by accident — in play the validator forbids it — but for
 // scoring other players' clues it is still information).
+// v2.94.0: both languages' vocabulary counts, words compare by stem,
+// and grammar words ("the", "is") no longer count as a match.
+const IMP_FILLER = {};
+"the and of a an is it its in on at to for from by with his her he she him they them their there here be was are were who that this all no not as one up out down into we you i our my your so very will has have had 것 수 곳 안 위 그 이 저 분 자".split(" ").forEach(function(t){ IMP_FILLER[t] = true; });
+function impStemSet(texts){
+  const out = {};
+  (texts || []).forEach(function(s){
+    impTokens(s).forEach(function(t){ if (!IMP_FILLER[t]) out[impStem(t)] = true; });
+  });
+  return out;
+}
+const impVocabCache = typeof WeakMap === "function" ? new WeakMap() : null;
+function impVocab(entry){
+  let v = impVocabCache && impVocabCache.get(entry);
+  if (!v){
+    v = {
+      tags: impStemSet((entry.tags || []).concat(entry.tagsKo || [])),
+      word: impStemSet([entry.w, entry.ko]),
+      clues: impStemSet([].concat.apply([], (entry.clues || []).map(function(c){ return [c.t, c.k]; })))
+    };
+    if (impVocabCache) impVocabCache.set(entry, v);
+  }
+  return v;
+}
 function impClueWordScore(clueText, entry){
   if (!entry) return 0;
-  const toks = impTokens(clueText);
-  if (!toks.length) return 0;
-  const tagSet = {};
-  (entry.tags || []).forEach(function(t){ tagSet[impNorm(t)] = true; });
-  const clueVocab = {};
-  (entry.clues || []).forEach(function(c){
-    impTokens(c.t).forEach(function(t){ clueVocab[t] = true; });
-  });
-  const wordToks = {};
-  impTokens(entry.w).forEach(function(t){ wordToks[t] = true; });
+  const v = impVocab(entry);
   let score = 0;
-  toks.forEach(function(t){
-    if (tagSet[t]) score += 2;
-    if (wordToks[t]) score += 2;
-    else if (clueVocab[t]) score += 1;
+  impTokens(clueText).forEach(function(tok){
+    if (IMP_FILLER[tok]) return;
+    const t = impStem(tok);
+    if (v.tags[t]) score += 2;
+    if (v.word[t]) score += 2;
+    else if (v.clues[t]) score += 1;
   });
   return score;
 }
@@ -529,14 +617,25 @@ function impPickRandom(list, rand){
 }
 // A legal clue from an entry's bank: not already given this round
 // and passing the anti-giveaway validator against the entry's own
-// word (bank hygiene makes this a formality — the filter is the
-// belt to the bank's braces).
+// word in both languages. v2.94.0: with every written clue used, the
+// entry's attribute tags serve as clues, then pairs of them — a word has six
+// clues, so in a room of ten the last bots used to say "holy" or
+// "well known" and were voted out for it.
 function impLegalClues(entry, givenClues){
-  const given = {};
-  (givenClues || []).forEach(function(c){ given[impNorm(typeof c === "string" ? c : c.text)] = true; });
-  return (entry.clues || []).filter(function(c){
-    return !given[impNorm(c.t)] && !impClueError(c.t, entry.w, givenClues);
+  const legal = function(c){
+    return !impClueError(c.t, impWordForms(entry), givenClues) &&
+      (!c.k || !impClueError(c.k, impWordForms(entry), givenClues));
+  };
+  const own = (entry.clues || []).filter(legal);
+  if (own.length) return own;
+  const tags = (entry.tags || []).map(function(t, i){ return { t: t, k: (entry.tagsKo || [])[i] || "", s: 2 }; });
+  const single = tags.filter(legal);
+  if (single.length) return single;
+  const pairs = [];
+  tags.forEach(function(a, i){
+    tags.slice(i + 1).forEach(function(b){ pairs.push({ t: a.t + ", " + b.t, k: a.k && b.k ? a.k + ", " + b.k : "", s: 2 }); });
   });
+  return pairs.filter(legal);
 }
 // How many OTHER grid entries a clue plausibly fits — its cover
 // (BOT-IMPOSTOR.md §1b: the bridge-clue measure).
@@ -583,7 +682,8 @@ function impBotChooseDecoy(entries, difficulty, rand){
 }
 // The impostor's clue: from the decoy's bank, maximising cover —
 // a bridge clue that also fits other grid words (BOT-IMPOSTOR.md
-// §1b). Easy bots take a generic clue at random instead.
+// §1b). Easy bots take a generic clue at random instead. Returns the
+// bank clue { t, k, s }, so every screen can show its own language.
 function impBotPickClue(decoyEntry, entries, difficulty, givenClues, rand){
   const rng = rand || Math.random;
   if (!decoyEntry) return null;
@@ -591,8 +691,7 @@ function impBotPickClue(decoyEntry, entries, difficulty, givenClues, rand){
   if (!legal.length) return null;
   if (difficulty === "easy"){
     const generic = legal.filter(function(c){ return c.s === 1; });
-    const pick = impPickRandom(generic.length ? generic : legal, rng);
-    return pick ? pick.t : null;
+    return impPickRandom(generic.length ? generic : legal, rng);
   }
   const scored = legal.map(function(c){
     return { c: c, cover: impClueCover(c.t, decoyEntry, entries) };
@@ -604,7 +703,7 @@ function impBotPickClue(decoyEntry, entries, difficulty, givenClues, rand){
     if (mid.length) best = mid;
   }
   const pick = impPickRandom(best, rng);
-  return pick ? pick.c.t : null;
+  return pick ? pick.c : null;
 }
 // A faithful bot's clue: from the real word's bank, at the
 // difficulty's register (Easy generic, Medium mid, Hard specific
@@ -618,24 +717,46 @@ function impBotFaithfulClue(entry, difficulty, givenClues, rand){
   if (difficulty === "easy") pool = legal.filter(function(c){ return c.s === 1; });
   else if (difficulty === "medium") pool = legal.filter(function(c){ return c.s === 2; });
   else pool = legal.filter(function(c){ return c.s >= 2; });
-  const pick = impPickRandom(pool.length ? pool : legal, rng);
-  return pick ? pick.t : null;
+  return impPickRandom(pool.length ? pool : legal, rng);
 }
-// A faithful bot votes for the player whose clue fits the known
-// word least (the machinery of BOT-IMPOSTOR.md §1d, reused), with
-// the difficulty's error rate.
-function impBotFaithfulVote(wordEntry, cluesByPid, selfId, difficulty, rand){
+// v2.94.0: how strange a clue looks to a bot that has a word in mind.
+// The old rule was "vote for the clue that shares the fewest words with
+// the bank", and a person writing in their own words shares none, so
+// bots accused an honest human in 76 to 99% of rounds. Now a clue the
+// bots don't recognise is only a question mark; one that clearly
+// describes another word on the grid is what looks guilty.
+const IMP_SUSPICION = { elsewhere: 6, silent: 3, unsure: 1, fits: 0.6 };
+function impClueSuspicion(clueText, wordEntry, entries){
+  if (!impTokens(clueText).length) return IMP_SUSPICION.silent;
+  const fit = impClueWordScore(clueText, wordEntry);
+  let best = 0;
+  (entries || []).forEach(function(en){
+    if (en.w !== wordEntry.w) best = Math.max(best, impClueWordScore(clueText, en));
+  });
+  if (!fit && !best) return IMP_SUSPICION.unsure;
+  if (!fit) return IMP_SUSPICION.elsewhere;
+  return best > fit ? IMP_SUSPICION.unsure : IMP_SUSPICION.fits;
+}
+// One vote, drawn by suspicion: the stranger a clue, the likelier the
+// vote, sharper on Hard. Equal clues share the votes evenly.
+const IMP_VOTE_SHARPNESS = { easy: 1, medium: 1.5, hard: 2 };
+function impVoteBySuspicion(others, cluesByPid, wordEntry, entries, difficulty, rng){
+  const weights = others.map(function(pid){
+    return Math.pow(impClueSuspicion(cluesByPid[pid], wordEntry, entries), IMP_VOTE_SHARPNESS[difficulty] || 1.5);
+  });
+  let at = rng() * weights.reduce(function(a, b){ return a + b; }, 0);
+  for (let i = 0; i < others.length; i++){ at -= weights[i]; if (at < 0) return others[i]; }
+  return others[others.length - 1];
+}
+// A faithful bot votes for the player whose clue looks strangest beside
+// the word it knows, with the difficulty's error rate.
+function impBotFaithfulVote(wordEntry, cluesByPid, selfId, difficulty, rand, entries){
   const rng = rand || Math.random;
   const others = Object.keys(cluesByPid || {}).filter(function(pid){ return pid !== selfId; });
   if (!others.length) return null;
   const err = IMP_BOT_FAITHFUL_VOTE_ERROR[difficulty] || 0.15;
-  if (rng() < err) return impPickRandom(others, rng);
-  let worst = null, worstFit = Infinity;
-  others.forEach(function(pid){
-    const fit = impClueWordScore(cluesByPid[pid], wordEntry);
-    if (fit < worstFit){ worstFit = fit; worst = pid; }
-  });
-  return worst || impPickRandom(others, rng);
+  if (!wordEntry || rng() < err) return impPickRandom(others, rng);
+  return impVoteBySuspicion(others, cluesByPid, wordEntry, entries || [], difficulty, rng);
 }
 // The steal guess (BOT-IMPOSTOR.md §1e): argmax over the grid
 // against all the clues it is given, ties leaning to the more
@@ -699,12 +820,8 @@ function impMakeImpostorBrain(view, difficulty, rand){
         if (scores[w] > peakScore){ peakScore = scores[w]; peak = w; }
       });
       const peakEntry = entries.filter(function(e){ return e.w === peak; })[0] || null;
-      let worst = null, worstFit = Infinity;
-      others.forEach(function(pid){
-        const fit = peakEntry ? impClueWordScore(cluesByPid[pid], peakEntry) : 0;
-        if (fit < worstFit){ worstFit = fit; worst = pid; }
-      });
-      return worst || impPickRandom(others, rng);
+      if (!peakEntry) return impPickRandom(others, rng);
+      return impVoteBySuspicion(others, cluesByPid, peakEntry, entries, difficulty, rng);
     },
     steal: function(clues, selfId, count){
       const others = (clues || []).filter(function(c){ return c.by !== selfId; });
@@ -724,12 +841,19 @@ function impBotPickName(usedNames, rand){
   if (!free.length) return null;
   return free[Math.floor(rng() * free.length)];
 }
-function impBotRandomAvatarId(rand){
+// v2.94.0: a picture nobody in the room has yet, while one is free, so
+// the vote never shows two players with the same face.
+function impBotRandomAvatarId(rand, usedIds){
   const rng = rand || Math.random;
   const ids = (typeof AVATARS !== "undefined" && AVATARS && AVATARS.length)
     ? AVATARS.map(function(a){ return a.id; })
     : ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "magpie", "kangaroo", "wallaby"]; /* v2.27.0: fallback cast follows the registry; v2.30.0: the cast of ten */
-  return ids[Math.floor(rng() * ids.length)];
+  const free = ids.filter(function(id){ return (usedIds || []).indexOf(id) === -1; });
+  return impPickRandom(free.length ? free : ids, rng);
+}
+function impUsedAvatars(room){
+  const players = (room && room.players) || {};
+  return Object.keys(players).map(function(pid){ return players[pid].avatarId; });
 }
 //__IMPOSTOR_PURE_END__
 
@@ -785,10 +909,18 @@ function impPlayerOrder(room){
     return (players[a].joinedAt || 0) - (players[b].joinedAt || 0);
   });
 }
+// v2.94.0: during a round the seats are the ones that were dealt in
+// (the turn order). Someone who joined in the moment of dealing had a
+// seat but no card, and the vote waited for them.
 function impSeatedIds(room){
+  const order = room && room.status === "playing" && room.imp && room.imp.turnOrder;
   return impPlayerOrder(room).filter(function(pid){
+    if (order) return order.indexOf(pid) !== -1;
     return !(room.players[pid] && room.players[pid].spectator);
   });
+}
+function impWatching(room, pid){
+  return !(room && room.players && room.players[pid]) || impSeatedIds(room).indexOf(pid) === -1;
 }
 // v2.23.0 (defect-hunt F4): the DEAL's seated set. impSeatedIds
 // stays the round's full seated set (vote tallies, steal
@@ -804,11 +936,104 @@ function impDealSeatedIds(room){
     return !((room.players || {})[pid] && room.players[pid].online === false);
   });
 }
+// A player who has left keeps their name on the round they played.
 function impPlayerName(room, pid){
   const p = room && room.players ? room.players[pid] : null;
-  return p ? (p.name || "Player") : "Player";
+  const kept = room && room.imp && room.imp.names ? room.imp.names[pid] : "";
+  return (p && p.name) || kept || RRG.t("shell.player");
 }
-function impAccountFields(){
+// v2.94.0: words, categories and the bots' clues in the reader's
+// language. The room carries the English word as the key.
+function impKo(){ return RRG.langPref() === "ko"; }
+function impWordLabel(word){
+  const en = impBankEntry(window.IMPOSTOR_BANK, word);
+  return en && impKo() && en.ko ? en.ko : String(word || "");
+}
+function impCategoryLabel(id, fallback){
+  const cat = impCategoryById(window.IMPOSTOR_BANK, id);
+  return cat ? (impKo() && cat.nameKo ? cat.nameKo : cat.name) : (fallback || "");
+}
+function impClueText(c){ return (impKo() && c && c.ko) || (c && c.text) || ""; }
+function impWordFormsOf(word){
+  const en = impBankEntry(window.IMPOSTOR_BANK, word);
+  return en ? impWordForms(en) : [word];
+}
+// Writes a box only when its content changed: with ten players voting,
+// redrawing the buttons on every update could swallow a tap.
+function impPaint(id, html){
+  const el = $(id);
+  if (!el || el.__impHtml === html) return;
+  el.__impHtml = html;
+  el.innerHTML = html;
+}
+// ── Locked cards (v2.94.0) ──
+// Every client downloads the whole room, so a card written in plain
+// text reached everyone's device: the word and who the impostor was.
+// Each player now brings a public key, the host locks each card to its
+// player's key, and only that tab holds the key that opens it. All
+// cards are padded to one length, so their size says nothing either.
+const IMP_KEY_STORE = "impKey:";
+const IMP_CARD_BYTES = 256;
+function impB64(buf){
+  let s = "";
+  new Uint8Array(buf).forEach(function(b){ s += String.fromCharCode(b); });
+  return btoa(s);
+}
+function impUnB64(str){
+  const s = atob(str), out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+const IMP_EC = { name: "ECDH", namedCurve: "P-256" };
+function impSubtle(){ return (window.crypto && window.crypto.subtle) || null; }
+async function impMintCardKey(playerId){
+  const sub = impSubtle();
+  impState.cardKey = null;
+  if (!sub) return "";
+  try {
+    const pair = await sub.generateKey(IMP_EC, true, ["deriveKey"]);
+    impState.cardKey = pair.privateKey;
+    try { sessionStorage.setItem(IMP_KEY_STORE + playerId, JSON.stringify(await sub.exportKey("jwk", pair.privateKey))); } catch(e){}
+    return impB64(await sub.exportKey("raw", pair.publicKey));
+  } catch(e){ return ""; }
+}
+async function impLoadCardKey(playerId){
+  if (impState.cardKey) return impState.cardKey;
+  try {
+    const raw = sessionStorage.getItem(IMP_KEY_STORE + playerId);
+    if (raw) impState.cardKey = await impSubtle().importKey("jwk", JSON.parse(raw), IMP_EC, false, ["deriveKey"]);
+  } catch(e){}
+  return impState.cardKey;
+}
+function impCardSecret(privateKey, publicKey){
+  return impSubtle().deriveKey({ name: "ECDH", public: publicKey }, privateKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function impLockCards(cards, players){
+  const sub = impSubtle();
+  const out = {};
+  const pair = sub ? await sub.generateKey(IMP_EC, true, ["deriveKey"]) : null;
+  const pub = pair ? impB64(await sub.exportKey("raw", pair.publicKey)) : "";
+  for (const pid of Object.keys(cards)){
+    const card = cards[pid], pk = players[pid] && players[pid].cardKey;
+    if (!pair || !pk){ out[pid] = card; continue; }   // a page opened before v2.94.0
+    const plain = new Uint8Array(IMP_CARD_BYTES).fill(32);
+    plain.set(new TextEncoder().encode(JSON.stringify(card)));
+    const iv = window.crypto.getRandomValues(new Uint8Array(12));
+    const secret = await impCardSecret(pair.privateKey, await sub.importKey("raw", impUnB64(pk), IMP_EC, false, []));
+    out[pid] = { round: card.round, from: pub, iv: impB64(iv), box: impB64(await sub.encrypt({ name: "AES-GCM", iv: iv }, secret, plain)) };
+  }
+  return out;
+}
+async function impOpenCard(rec, playerId){
+  if (!rec || !rec.box) return rec;
+  try {
+    const key = await impLoadCardKey(playerId);
+    const secret = await impCardSecret(key, await impSubtle().importKey("raw", impUnB64(rec.from), IMP_EC, false, []));
+    const plain = await impSubtle().decrypt({ name: "AES-GCM", iv: impUnB64(rec.iv) }, secret, impUnB64(rec.box));
+    return JSON.parse(new TextDecoder().decode(plain));
+  } catch(e){ return { round: rec.round, role: "locked" }; }
+}
+function impAccountFields(room){
   const id = (typeof RRG !== "undefined" && RRG && RRG.identity) ? RRG.identity() : null;
   // v2.22.3 FIX — the dead identity contract (found by the
   // v2.22.3 simulation): RRG.identity() has NEVER carried a
@@ -824,8 +1049,12 @@ function impAccountFields(){
     return { uid: uid, username: id.name || null, friendCode: id.friendCode || null, avatarId: id.avatarId || DEFAULT_AVATAR_ID, description: id.description || "" };
   }
   if (id && id.avatarId) return { avatarId: id.avatarId, description: id.description || "" };
-  return { avatarId: DEFAULT_AVATAR_ID, description: "" };
+  // v2.94.0: a one-off guest gets a free picture (all were the same one).
+  return { avatarId: impBotRandomAvatarId(Math.random, impUsedAvatars(room)), description: "" };
 }
+// conn.js: a room keeps its connection; a plain visit holds none.
+window.__tpConnHold = function(){ return !!impState.code; };
+function impNeedConn(){ if (window.TPConn) window.TPConn.need(60000); }
 function impInit(){
   if (typeof firebase === "undefined" || !window.FIREBASE_CONFIG){
     impSetStatus(RRG.t("imp.unavailable"));
@@ -892,8 +1121,8 @@ function impConsumeIntents(){
       if (typeof RRG !== "undefined" && RRG && RRG.user){
         RRG.writeGameInvite(friendUid, "impostor", code).then(function(sent){
           impSetGameStatus(sent
-            ? "Room created — your friend has been invited. They'll see it on their homepage."
-            : "Room created. The invite couldn't be sent just then — share the room code instead: " + code);
+            ? RRG.t("sd.roomCreatedInvited")
+            : RRG.t("sd.roomCreatedShare", { code: code }));
         });
       }
     });
@@ -957,6 +1186,7 @@ async function impRestoreSession(){
   const s = (typeof rrgSessionGet === "function") ? rrgSessionGet() : null;
   if (!s || !s.code) return;
   if (s.game && s.game !== "impostor") return;
+  impNeedConn();
   let snap = null;
   try { snap = await impState.db.ref("rooms/" + s.code).once("value"); } catch(e){}
   if (!snap || !snap.exists()){ rrgSessionClear(); impSeatTokenClear(); return; }
@@ -1059,10 +1289,11 @@ function impCreateRoom(onCreated){
   // this tab's live room through the normal Leave path, or a
   // room only the stored session record remembers through the
   // remote departure.
+  impNeedConn();
   if (impState.code) impLeaveRoom();
   impDepartOtherRoom(null).then(function(){ impCreateRoomNow(name, onCreated); });
 }
-function impCreateRoomNow(name, onCreated){
+async function impCreateRoomNow(name, onCreated){
   const code = impMakeCode();
   const playerId = impMakeId("p");
   const now = Date.now();
@@ -1080,6 +1311,7 @@ function impCreateRoomNow(name, onCreated){
     { name: name, isHost: true, ready: true, online: true, joinedAt: now, spectator: false },
     impAccountFields());
   impSetStatus(RRG.t("imp.creating"));
+  room.players[playerId].cardKey = await impMintCardKey(playerId);
   impState.db.ref("rooms/" + code).transaction(function(current){
     if (current !== null) return; // code collision — abort, retry with a fresh code
     return room;
@@ -1090,7 +1322,7 @@ function impCreateRoomNow(name, onCreated){
     impState.playerName = name;
     impState.seatToken = impSeatTokenMint(code, playerId);
     impAttachRoom(true);
-    impChatPushEvent(RRG.t("imp.eventCreated", { name: name }));
+    impChatPushEventT("imp.eventCreated", { name: name });
     // v2.19.0: the friends-list invite flow passes a callback
     // so it can write the invite the moment the room exists.
     if (typeof onCreated === "function") onCreated(code);
@@ -1111,12 +1343,15 @@ function impJoinRoom(){
     if (impState.code === code){ impSetStatus(RRG.t("imp.looking", { code: code })); return; }
     impLeaveRoom();
   }
+  impNeedConn();
   impDepartOtherRoom(code).then(function(){ impJoinRoomNow(name, code); });
 }
 function impJoinRoomNow(name, code){
   const ref = impState.db.ref("rooms/" + code);
   impSetStatus(RRG.t("imp.looking", { code: code }));
-  ref.once("value").then(function(snap){
+  let found = false;
+  ref.once("value").then(async function(snap){
+    found = true;
     const room = snap.val();
     if (!room){ impSetStatus(RRG.t("imp.noRoom")); return; }
     if (room.game && room.game !== "impostor"){ impSetStatus(RRG.t("imp.wrongGame")); return; }
@@ -1126,18 +1361,27 @@ function impJoinRoomNow(name, code){
     const inRound = room.status === "playing";
     const rec = Object.assign(
       { name: name, isHost: false, ready: true, online: true, joinedAt: Date.now(), spectator: inRound },
-      impAccountFields());
-    ref.child("players/" + playerId).set(rec).then(function(){
-      impState.code = code;
-      impState.playerId = playerId;
-      impState.playerName = name;
-      impState.seatToken = impSeatTokenMint(code, playerId);
-      impAttachRoom(false);
-      impChatPushEvent(inRound
-        ? RRG.t("imp.eventJoinedSpectator", { name: name })
-        : RRG.t("imp.eventJoined", { name: name }));
-    }).catch(function(){ impSetStatus(RRG.t("imp.joinFailed")); });
-  }).catch(function(){ impSetStatus(RRG.t("imp.lookupFailed")); });
+      impAccountFields(room));
+    rec.cardKey = await impMintCardKey(playerId);
+    // v2.94.0: seats are taken in a transaction, so two people joining
+    // at once can't make eleven.
+    const seat = await ref.child("players").transaction(function(players){
+      const now = players || {};
+      if (!now[playerId] && Object.keys(now).length >= IMP_MAX_PLAYERS) return;
+      const ownPicture = RRG.identity && (RRG.identity() || {}).avatarId;
+      const taken = Object.keys(now).filter(function(pid){ return pid !== playerId; }).map(function(pid){ return now[pid].avatarId; });
+      if (!ownPicture && taken.indexOf(rec.avatarId) !== -1) rec.avatarId = impBotRandomAvatarId(Math.random, taken);
+      now[playerId] = rec;
+      return now;
+    }, undefined, false);
+    if (!seat.committed){ impSetStatus(RRG.t("imp.roomFull")); return; }
+    impState.code = code;
+    impState.playerId = playerId;
+    impState.playerName = name;
+    impState.seatToken = impSeatTokenMint(code, playerId);
+    impAttachRoom(false);
+    impChatPushEventT(inRound ? "imp.eventJoinedSpectator" : "imp.eventJoined", { name: name });
+  }).catch(function(){ impSetStatus(RRG.t(found ? "imp.joinFailed" : "imp.lookupFailed")); });
 }
 // ── Seat token + session record (v2.23.0 — audit finding 5) ──
 // Showdown's v2.16.0 discipline, in this page's idiom: the
@@ -1189,13 +1433,27 @@ function impAttachRoom(isHost){
   // client ever attaches to another player's reveal.
   const revealRef = impState.roomRef.child("reveals/" + impState.playerId);
   impState.revealCb = function(snap){
-    impState.myReveal = snap.val();
-    if (impState.room) impRenderRound();
+    const rec = snap.val(), pid = impState.playerId;
+    impState.revealSeq = (impState.revealSeq || 0) + 1;
+    const seq = impState.revealSeq;
+    impOpenCard(rec, pid).then(function(card){
+      if (seq !== impState.revealSeq || pid !== impState.playerId) return;
+      impState.myReveal = card;
+      if (impState.room) impRenderRound();
+    });
   };
   revealRef.on("value", impState.revealCb);
   impState.revealRef = revealRef;
   impChatAttach();
-  impRegisterDisconnect();
+  // v2.94.0: the absence mark is set once per connection (it used to be
+  // cancelled and set again on every room update, by every player).
+  impState.connRef = impState.db.ref(".info/connected");
+  impState.connCb = function(snap){
+    if (snap.val() !== true || !impState.roomRef) return;
+    impRegisterDisconnect();
+    if (((impState.room || {}).players || {})[impState.playerId]) impHealSeat();
+  };
+  impState.connRef.on("value", impState.connCb);
   // A host who refreshed mid-round recovers their deal from this
   // tab's session storage (same device, same tab session).
   try {
@@ -1206,6 +1464,9 @@ function impAttachRoom(isHost){
 function impDetachRoom(){
   if (impState.roomRef && impState.roomCb) impState.roomRef.off("value", impState.roomCb);
   if (impState.revealRef && impState.revealCb) impState.revealRef.off("value", impState.revealCb);
+  if (impState.connRef && impState.connCb) impState.connRef.off("value", impState.connCb);
+  impState.connRef = null; impState.connCb = null; impState.seatSeen = false;
+  impState.revealSeq = (impState.revealSeq || 0) + 1;
   impState.roomCb = null; impState.revealCb = null; impState.revealRef = null;
   impChatDetach();
   if (impState.lobbyTimer){ clearTimeout(impState.lobbyTimer); impState.lobbyTimer = null; }
@@ -1257,6 +1518,10 @@ function impOnRoomValue(snap){
     return;
   }
   impState.closeHoldAt = 0;
+  // v2.94.0: a player the host removed used to stay on the page, watching
+  // a room they were no longer in.
+  if ((room.players || {})[impState.playerId]) impState.seatSeen = true;
+  else if (impState.seatSeen){ impLeaveLocal(RRG.t("imp.removed")); return; }
   impArmLobbyTimer(room);
   impRenderRoom();
   if (impIsHost()) impHostWatch(room);
@@ -1289,18 +1554,15 @@ function impServerNow(){
 // (Impostor has no host migration), and the expiry judgements
 // (impTurnExpired / impVoteExpired / impStealExpired) fail
 // toward patience while the clock is unknown.
-function impTurnDeadline(){
+// v2.94.0: the one clock every deadline and countdown reads. The debate
+// used each device's own, so a phone a minute out saw it end early.
+function impNowMs(){
   const now = impServerNow();
-  return (typeof now === "number" ? now : Date.now()) + IMP_CLUE_MS;
+  return typeof now === "number" ? now : Date.now();
 }
-function impVoteDeadline(){
-  const now = impServerNow();
-  return (typeof now === "number" ? now : Date.now()) + IMP_VOTE_MS;
-}
-function impStealDeadline(){
-  const now = impServerNow();
-  return (typeof now === "number" ? now : Date.now()) + IMP_STEAL_MS;
-}
+function impTurnDeadline(){ return impNowMs() + IMP_CLUE_MS; }
+function impVoteDeadline(){ return impNowMs() + IMP_VOTE_MS; }
+function impStealDeadline(){ return impNowMs() + IMP_STEAL_MS; }
 function impLobbyExpired(room){
   if (!room) return false;
   if (typeof room.lobbyStamp === "number"){
@@ -1342,27 +1604,19 @@ function impExpireLobby(){
   if (!impLobbyExpired(room)) return;
   if (impIsHost()){
     impState.roomRef.update({ status: "closed", closedReason: "expired" });
-    impChatPushEvent(RRG.t("imp.eventLobbyClosed"));
+    impChatPushEventT("imp.eventLobbyClosed");
     // v2.19.0: an expired lobby's invites die with it.
     if (typeof RRG !== "undefined" && RRG && RRG.user) RRG.clearGameInvitesForRoom(impState.code);
   }
 }
-// Presence (Showdown's pattern): registrations are fully
-// cancelled before re-registering, so a rejoin never leaves a
-// stale mark behind. A host disconnect closes the room — the MVP
-// has no host heir (Showdown's co-host inheritance is the known
-// upgrade path).
+// Presence (Showdown's pattern): a dropped connection only MARKS the
+// player offline, with the server's moment. v2.94.0: the same for the
+// host. Their drop used to close the room for everyone on the spot, so
+// a locked phone ended the game; now the room waits out the grace and
+// then someone else becomes host (impWatchHost).
 function impRegisterDisconnect(){
   const ref = impState.roomRef;
   if (!ref || !impState.playerId) return;
-  impCancelDisconnect();
-  if (impIsHost()){
-    ref.child("status").onDisconnect().set("closed");
-    ref.child("closedReason").onDisconnect().set("host-left");
-  }
-  // v2.24.0 (F3): the absence mark carries its server moment,
-  // exactly like Showdown's — without a stamp, "offline past
-  // the grace" (impVoteRequiredIds) could never be judged.
   ref.child("players/" + impState.playerId).onDisconnect().update({
     online: false,
     offlineSince: firebase.database.ServerValue.TIMESTAMP
@@ -1371,13 +1625,47 @@ function impRegisterDisconnect(){
 function impCancelDisconnect(){
   const ref = impState.roomRef;
   if (!ref || !impState.playerId) return;
-  try { ref.child("status").onDisconnect().cancel(); } catch(e){}
-  try { ref.child("closedReason").onDisconnect().cancel(); } catch(e){}
-  // v2.24.0: the mark registers on the player ref itself now,
-  // so the cancel targets that ref (the /online cancel stays
-  // for any registration made by an older build in-session).
   try { ref.child("players/" + impState.playerId).onDisconnect().cancel(); } catch(e){}
-  try { ref.child("players/" + impState.playerId + "/online").onDisconnect().cancel(); } catch(e){}
+}
+function impHealSeat(){
+  impState.roomRef.child("players/" + impState.playerId).update({ online: true, offlineSince: null }).catch(function(){});
+}
+// ── A host who is gone (v2.94.0) ──
+// After the grace, the longest-serving player still here takes the
+// room. A round in progress can't go on (the word lived on the old
+// host's device), so it returns to the lobby and counts for nobody;
+// finished results stay on screen.
+function impWatchHost(){
+  const room = impState.room;
+  if (!room || room.status === "closed" || !impState.roomRef || impIsHost() || impState.takingOver) return;
+  const old = room.hostId, host = (room.players || {})[old];
+  if (host && !impAbsentPastGrace(host, impServerNow())) return;
+  if (impPickSuccessor(room, old) !== impState.playerId) return;
+  impState.takingOver = true;
+  const me = impState.playerId, ref = impState.roomRef;
+  ref.child("hostId").transaction(function(cur){ return cur === old || cur === null ? me : undefined; }).then(function(res){
+    if (res.committed && impState.room && impState.roomRef === ref) impHandOver(ref, impState.room, old, me);
+  }).catch(function(){}).then(function(){ impState.takingOver = false; });
+}
+function impHandOver(ref, room, oldId, heir){
+  const midRound = room.status === "playing" && (room.imp || {}).phase !== "results";
+  const updates = midRound ? impLobbyUpdates(room) : {};
+  updates.hostId = heir;
+  updates["players/" + heir + "/isHost"] = true;
+  if ((room.players || {})[oldId]) updates["players/" + oldId + "/isHost"] = false;
+  const done = ref.update(updates);
+  impChatPushEventDirect(ref, "sd.nowHost", { name: impPlayerName(room, heir) });
+  if (midRound) impChatPushEventDirect(ref, "imp.eventHostGoneRound", {});
+  return done;
+}
+// The line everyone sees while the host is away.
+function impRenderNotice(){
+  const room = impState.room, el = $("impNotice");
+  const host = room && (room.players || {})[room.hostId];
+  const away = !!(host && host.online === false && !impIsHost());
+  const text = away ? RRG.t("imp.hostAway", { name: host.name || RRG.t("shell.player") }) : "";
+  if (el.textContent !== text) el.textContent = text;
+  el.hidden = !away;
 }
 function impLeaveLocal(msg){
   // v2.22.1: leaving the room ends any round hold on the
@@ -1395,7 +1683,7 @@ function impLeaveLocal(msg){
   // already gone.
   if (typeof rrgSessionClear === "function") rrgSessionClear();
   impSeatTokenClear();
-  impState.seatToken = ""; impState.playerName = ""; impState.closeHoldAt = 0;
+  impState.seatToken = ""; impState.playerName = ""; impState.closeHoldAt = 0; impState.cardKey = null;
   impState.hostProcessed = {}; impState.botBrains = {}; impState.stealSel = [];
   $("impLobbyPanel").classList.add("hidden");
   $("impSetupPanel").classList.remove("hidden");
@@ -1409,19 +1697,11 @@ function impLeaveLocal(msg){
 // ── Deliberate departure + succession (v2.23.0 — the owner's
 // lobby-switching rule, 19 Dec 2026; Impostor gains succession
 // for the first time) ──
-// A host who DELIBERATELY leaves a lobby hands the room to the
-// longest-serving player — online players first (this game's
-// host is its round engine: deal, clue validation, bots — a
-// ghost heir would stall the room; Showdown's heir is
-// backstopped by its grace sweep, this game has none yet), then
-// any player. The room closes only when it would be left
-// empty. One documented limit: a host who leaves MID-ROUND
-// still closes the room — the deal lives only in the departing
-// host's client memory and in per-player reveal nodes an heir
-// cannot read (RESEARCH.md §6), so a round in progress cannot
-// be conducted by anyone else. The v2.13.3-style accident case
-// is unchanged: a host whose connection dies closes the room
-// via the disconnect ops (impRegisterDisconnect).
+// A host who DELIBERATELY leaves hands the room to the longest-serving
+// player — online players first, then any player. v2.94.0: mid-round
+// too: the round ends without points and the room carries on in the
+// lobby (it used to close on everyone, because the word lives only on
+// the host's device). The room closes only when no person is left.
 function impPickSuccessor(room, excludeId){
   const players = (room && room.players) || {};
   const ids = Object.keys(players).filter(function(id){
@@ -1440,21 +1720,15 @@ function impDepartSeat(ref, room, pid){
   if (!seat) return out;
   if (room.hostId !== pid){
     ref.child("players/" + pid).remove();
-    impChatPushEventDirect(ref, RRG.t("imp.eventLeft", { name: impPlayerName(room, pid) }));
+    impChatPushEventDirect(ref, "imp.eventLeft", { name: impPlayerName(room, pid) });
     return out;
   }
-  if (room.status === "lobby"){
-    const heir = impPickSuccessor(room, pid);
-    if (heir){
-      const updates = { hostId: heir };
-      updates["players/" + heir + "/isHost"] = true;
-      updates["players/" + pid + "/isHost"] = false;
-      ref.update(updates);
-      ref.child("players/" + pid).remove();
-      impChatPushEventDirect(ref, RRG.t("sd.nowHost", { name: impPlayerName(room, heir) }));
-      out.heir = heir;
-      return out;
-    }
+  const heir = impPickSuccessor(room, pid);
+  if (heir){
+    impHandOver(ref, room, pid, heir);
+    ref.child("players/" + pid).remove();
+    out.heir = heir;
+    return out;
   }
   ref.update({ status: "closed", closedReason: "host-left" });
   out.closed = true;
@@ -1647,7 +1921,7 @@ function impOpenPlayerMenu(playerId, rowEl){
   const canRequest = !!(RRG.user && target.uid && target.friendCode && RRG.friendState(target.uid) === "stranger");
   const actions = impMenuActions(room, impState.playerId, playerId, canRequest);
   const role = target.isBot ? "" : (target.isHost ? " · " + RRG.t("sd.lv.host") : "");
-  menu.innerHTML = '<div class="player-menu-head">' + avatarHTML(target) + " <b>" + escapeHTML(target.name || "Player") + "</b>" + role + "</div>" +
+  menu.innerHTML = '<div class="player-menu-head">' + avatarHTML(target) + " <b>" + escapeHTML(target.name || RRG.t("shell.player")) + "</b>" + role + "</div>" +
     actions.map(function(a){
       return '<button type="button" data-imp-menu-action="' + a + '">' + labels[a] + "</button>";
     }).join("");
@@ -1681,7 +1955,7 @@ function impViewPlayerProfile(playerId){
   if (!target) return;
   RRG.openFriendProfile(target.uid || playerId, {
     actions: false,
-    fallback: { name: target.name || "Player", avatarId: target.avatarId || "", description: target.description || "", online: null },
+    fallback: { name: target.name || RRG.t("shell.player"), avatarId: target.avatarId || "", description: target.description || "", online: null },
     valid: function(){ return !!(((impState.room || {}).players || {})[playerId]); }
   });
 }
@@ -1700,13 +1974,6 @@ function impMenuDispatch(action, playerId){
 function impRenderRoom(){
   const room = impState.room;
   if (!room) return;
-  // v2.23.0 (defect-hunt F1): re-register the disconnect ops on
-  // every room render — Showdown's mpRegisterDisconnect
-  // discipline. The attach-time call alone ran while
-  // impState.room was still null, so impIsHost() was false and
-  // the host's close ops NEVER armed; here the room is known,
-  // so a dead host's lobby actually closes.
-  impRegisterDisconnect();
   // v2.23.0: seat self-heal (Showdown's mpHealOwnSeat parity) —
   // a seat my own disconnect marked offline while I am in fact
   // here (a recycled socket, a reclaimed refresh) goes back
@@ -1716,7 +1983,7 @@ function impRenderRoom(){
     // v2.24.0: the heal clears the absence stamp too (Showdown's
     // mpHealOwnSeat does the same) — a returned player carries
     // no stale absence into F3's required-vote judgement.
-    impState.roomRef.child("players/" + impState.playerId).update({ online: true, offlineSince: null }).catch(function(){});
+    impHealSeat();
   }
   $("impSetupPanel").classList.add("hidden");
   $("impLobbyPanel").classList.remove("hidden");
@@ -1740,9 +2007,8 @@ function impRenderRoom(){
     $("impAddBotBtn").disabled = total >= IMP_MAX_PLAYERS;
     $("impBotNote").textContent = total >= IMP_MAX_PLAYERS ? RRG.t("imp.roomFullShort") : "";
   }
-  if (inLobby){
-    impSetGameStatus(RRG.t("imp.shareCode"));
-  }
+  impSetGameStatus(inLobby ? RRG.t("imp.shareCode") : "");
+  impRenderNotice();
   $("impRoundArea").classList.toggle("hidden", inLobby);
   if (!inLobby) impRenderRound();
   impRenderChatGate(room, imp, inLobby);
@@ -1757,7 +2023,6 @@ function impRenderRoom(){
   impApplyStage();
 }
 function impRenderPlayers(room, imp, inLobby){
-  const list = $("impPlayerList");
   const order = impPlayerOrder(room);
   const session = (imp && imp.session && imp.session.scores) || {};
   let html = "";
@@ -1767,7 +2032,7 @@ function impRenderPlayers(room, imp, inLobby){
     let badges = "";
     if (p.isHost) badges += RRG.t("sd.hostTag");
     if (isMe) badges += RRG.t("imp.youTag");
-    if (p.spectator) badges += RRG.t("imp.spectatingTag");
+    if (!inLobby && impWatching(room, pid)) badges += RRG.t("imp.spectatingTag");
     if (p.online === false) badges += RRG.t("sd.offlineSuffix");
     const pts = session[pid] ? session[pid].points : null;
     html += "<li data-imp-player-row=\"" + pid + "\">" + avatarHTML(p) + " <span><b>" + escapeHTML(p.name || RRG.t("shell.player")) + "</b>" + badges +
@@ -1777,7 +2042,7 @@ function impRenderPlayers(room, imp, inLobby){
     }
     html += "</li>";
   });
-  list.innerHTML = html || "<li>" + escapeHTML(RRG.t("imp.noPlayersYet")) + "</li>";
+  impPaint("impPlayerList", html || "<li>" + escapeHTML(RRG.t("imp.noPlayersYet")) + "</li>");
 }
 function impRenderSession(room){
   const imp = room.imp || {};
@@ -1802,7 +2067,7 @@ function impPriorClueTexts(imp){
   const out = [];
   const clues = (imp && imp.clues) || {};
   ((imp && imp.turnOrder) || []).forEach(function(pid){
-    if (clues[pid] && clues[pid].text) out.push(clues[pid].text);
+    if (clues[pid] && clues[pid].text) out.push(clues[pid]);
   });
   return out;
 }
@@ -1836,10 +2101,10 @@ function impRenderRound(){
     results: RRG.t("imp.phaseResults", { round: room.round })
   };
   $("impPhaseLabel").textContent = phaseLabels[phase] || "";
-  $("impCategoryLine").textContent = RRG.t("imp.categoryLine", { name: (imp.categoryName || "") });
-  $("impGrid").innerHTML = (imp.grid || []).map(function(w){
-    return "<span class=\"imp-chip\">" + escapeHTML(w) + "</span>";
-  }).join("");
+  $("impCategoryLine").textContent = RRG.t("imp.categoryLine", { name: impCategoryLabel(imp.categoryId, imp.categoryName) });
+  impPaint("impGrid", (imp.grid || []).map(function(w){
+    return "<span class=\"imp-chip\">" + escapeHTML(impWordLabel(w)) + "</span>";
+  }).join(""));
   impRenderReveal(room, imp, phase);
   impRenderClues(room, imp, phase);
   $("impDebateArea").classList.toggle("hidden", phase !== "debate");
@@ -1848,11 +2113,26 @@ function impRenderRound(){
   impRenderSteal(room, imp, phase);
   impRenderResults(room, imp, phase);
   if (phase === "debate") impTickDebate();
+  impFocusPhase(room, imp, phase);
+}
+// v2.94.0: bring what needs the player into view when the phase or the
+// turn changes; on a phone it used to sit a screen or two below.
+function impFocusPhase(room, imp, phase){
+  const mine = phase === "clues" && imp.turnPid === impState.playerId;
+  const moment = room.round + ":" + phase + ":" + mine;
+  if (impState.focusedAt === moment) return;
+  impState.focusedAt = moment;
+  const id = { clues: mine ? "impClueRow" : "impRoundArea", debate: "impDebateArea", vote: "impVoteArea", steal: "impStealArea", results: "impResultArea" }[phase];
+  requestAnimationFrame(function(){
+    const el = $(id);
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: phase === "clues" && !mine ? "start" : "center", behavior: impReducedMotion() ? "auto" : "smooth" });
+    if (mine && impIsDesktop()) $("impClueInput").focus({ preventScroll: true });
+  });
 }
 function impRenderReveal(room, imp, phase){
   const me = room.players ? room.players[impState.playerId] : null;
   const box = $("impRevealBox");
-  if (!me || me.spectator){ box.classList.add("hidden"); return; }
+  if (!me || impWatching(room, impState.playerId)){ box.classList.add("hidden"); return; }
   box.classList.remove("hidden");
   const body = $("impRevealBody");
   body.classList.toggle("hidden", !impState.revealShown);
@@ -1861,11 +2141,13 @@ function impRenderReveal(room, imp, phase){
   const rev = impState.myReveal;
   if (!rev || rev.round !== room.round){
     body.innerHTML = "<p>" + escapeHTML(RRG.t("imp.cardOnWay")) + "</p>";
+  } else if (rev.role === "locked"){
+    body.innerHTML = "<p>" + escapeHTML(RRG.t("imp.cardLocked")) + "</p>";
   } else if (rev.role === "impostor"){
     body.innerHTML = RRG.t("imp.youAreImpRole") + RRG.t("imp.youAreImpNote");
   } else {
     body.innerHTML = RRG.t("imp.theWordIs") +
-      "<p class=\"imp-word\">" + escapeHTML(rev.word || "") + "</p>" +
+      "<p class=\"imp-word\">" + escapeHTML(impWordLabel(rev.word)) + "</p>" +
       RRG.t("imp.faithfulNote");
   }
 }
@@ -1885,16 +2167,16 @@ function impRenderClues(room, imp, phase){
   area.classList.remove("hidden");
   const clues = imp.clues || {};
   const order = imp.turnOrder || [];
-  $("impClueList").innerHTML = order.map(function(pid){
+  impPaint("impClueList", order.map(function(pid){
     const c = clues[pid];
     const name = escapeHTML(impPlayerName(room, pid));
-    if (c && c.text) return "<li><b>" + name + ":</b> " + escapeHTML(c.text) + "</li>";
+    if (c && c.text) return "<li><b>" + name + ":</b> " + escapeHTML(impClueText(c)) + "</li>";
     // v2.24.0 (F2): a turn the clue deadline passed renders as
     // passed — never as a clue, never as still-waiting.
     if (c && c.passed) return "<li class=\"imp-pending\"><b>" + name + ":</b> " + escapeHTML(RRG.t("imp.cluePassedTag")) + "</li>";
     if (phase === "clues") return "<li class=\"imp-pending\"><b>" + name + ":</b> …</li>";
     return "";
-  }).join("");
+  }).join(""));
   const myTurn = phase === "clues" && imp.turnPid === impState.playerId;
   $("impClueRow").classList.toggle("hidden", !myTurn);
   $("impTurnLabel").textContent = phase !== "clues" ? ""
@@ -1903,7 +2185,7 @@ function impRenderClues(room, imp, phase){
   const nudge = imp.clueNudge;
   if (nudge && nudge.pid === impState.playerId && nudge.at > impState.lastNudgeAt){
     impState.lastNudgeAt = nudge.at;
-    $("impClueNote").textContent = nudge.msg || "";
+    $("impClueNote").textContent = RRG.t("imp.nudgeTooMuch");
     if (myTurn) $("impClueInput").focus();
   }
 }
@@ -1916,33 +2198,35 @@ function impRenderVote(room, imp, phase){
   const votes = imp.votes || {};
   const cast = seated.filter(function(pid){ return !!votes[pid]; }).length;
   const myVote = votes[impState.playerId];
-  const list = $("impVoteList");
-  if (!me || me.spectator){
-    list.innerHTML = "";
+  if (!me || impWatching(room, impState.playerId)){
+    impPaint("impVoteList", "");
     $("impVoteNote").textContent = RRG.t("imp.voteSpectators", { cast: cast, total: seated.length });
   } else if (myVote){
-    list.innerHTML = "";
+    impPaint("impVoteList", "");
     $("impVoteNote").textContent = RRG.t("imp.voteLocked", { name: impPlayerName(room, myVote), cast: cast, total: seated.length });
   } else {
-    list.innerHTML = seated.filter(function(pid){ return pid !== impState.playerId; }).map(function(pid){
+    impPaint("impVoteList", seated.filter(function(pid){ return pid !== impState.playerId; }).map(function(pid){
       const p = room.players[pid];
       return "<button type=\"button\" class=\"imp-vote-btn\" data-imp-vote=\"" + pid + "\">" +
         avatarHTML(p) + " <span>" + escapeHTML(p.name || RRG.t("shell.player")) + "</span></button>";
-    }).join("");
+    }).join(""));
     $("impVoteNote").textContent = RRG.t("imp.voteTap", { cast: cast, total: seated.length });
   }
   const tieArea = $("impTieArea");
-  if (imp.tie && impIsHost() && !imp.tiePick){
-    tieArea.classList.remove("hidden");
-    $("impTieList").innerHTML = (imp.tie.leaders || []).map(function(pid){
+  // v2.94.0: everyone sees the tie and its clock; only the host has the
+  // buttons.
+  const tied = imp.tie && !imp.tiePick;
+  tieArea.classList.toggle("hidden", !tied);
+  if (tied){
+    const leaders = imp.tie.leaders || [];
+    $("impTieNote").textContent = impIsHost() ? RRG.t("imp.tieNote")
+      : RRG.t("imp.tieOther", { names: leaders.map(function(pid){ return impPlayerName(room, pid); }).join(", "), host: impPlayerName(room, room.hostId) });
+    impPaint("impTieList", !impIsHost() ? "" : leaders.map(function(pid){
       const p = room.players[pid];
       return "<button type=\"button\" class=\"imp-vote-btn\" data-imp-tie=\"" + pid + "\">" +
-        avatarHTML(p || {}) + " <span>" + escapeHTML(p ? (p.name || RRG.t("shell.player")) : RRG.t("shell.player")) + "</span></button>";
-    }).join("");
-  } else {
-    tieArea.classList.add("hidden");
-    $("impTieList").innerHTML = "";
-  }
+        avatarHTML(p || {}) + " <span>" + escapeHTML(impPlayerName(room, pid)) + "</span></button>";
+    }).join(""));
+  } else impPaint("impTieList", "");
 }
 function impRenderSteal(room, imp, phase){
   const area = $("impStealArea");
@@ -1959,15 +2243,15 @@ function impRenderSteal(room, imp, phase){
   if (accusedId === impState.playerId){
     $("impStealNote").textContent = RRG.t("imp.stealSelfPre") +
       (allowance > 1 ? RRG.t("imp.stealGuessesN", { n: allowance }) : RRG.t("imp.stealGuessOne")) +
-      (picks.length ? RRG.t("imp.stealLockedIn", { picks: picks.join(", ") }) : (allowance > 1 ? RRG.t("imp.stealTapN") : RRG.t("imp.stealTapOne")));
-    $("impStealPicks").innerHTML = (imp.grid || []).map(function(w){
+      (picks.length ? RRG.t("imp.stealLockedIn", { picks: picks.map(impWordLabel).join(", ") }) : (allowance > 1 ? RRG.t("imp.stealTapN") : RRG.t("imp.stealTapOne")));
+    impPaint("impStealPicks", (imp.grid || []).map(function(w){
       const picked = impState.stealSel.indexOf(w) !== -1 || picks.indexOf(w) !== -1;
       return "<button type=\"button\" class=\"imp-chip imp-pick" + (picked ? " picked" : "") +
-        "\" data-imp-steal=\"" + escapeHTML(w) + "\"" + (picks.length ? " disabled" : "") + ">" + escapeHTML(w) + "</button>";
-    }).join("");
+        "\" data-imp-steal=\"" + escapeHTML(w) + "\"" + (picks.length ? " disabled" : "") + ">" + escapeHTML(impWordLabel(w)) + "</button>";
+    }).join(""));
   } else {
     $("impStealNote").textContent = RRG.t("imp.stealOther", { name: impPlayerName(room, accusedId) });
-    $("impStealPicks").innerHTML = "";
+    impPaint("impStealPicks", "");
   }
 }
 function impRenderResults(room, imp, phase){
@@ -1976,7 +2260,8 @@ function impRenderResults(room, imp, phase){
   if (phase !== "results") return;
   const r = imp.result || {};
   const impName = impPlayerName(room, r.impostorId);
-  $("impResultBanner").textContent = r.caught
+  $("impResultBanner").textContent = r.voided ? RRG.t(r.voided === "few" ? "imp.resultVoidFew" : "imp.resultVoidLeft", { name: impName })
+    : r.caught
     ? (r.stealSuccess
         ? RRG.t("imp.resultCaughtSteal", { name: impName })
         : RRG.t("imp.resultCaught", { name: impName }))
@@ -1987,23 +2272,24 @@ function impRenderResults(room, imp, phase){
   // whole announcement zooms home to the result banner.
   if (impStage.unmaskRound !== room.round){
     impStage.unmaskRound = room.round;
+    if (!r.voided)
     impAnnounceUnmask($("impResultBanner").textContent);
   }
-  let html = RRG.t("imp.resultWordLine", { word: escapeHTML(r.word || ""), category: escapeHTML(r.categoryName || "") });
+  let html = RRG.t("imp.resultWordLine", { word: escapeHTML(impWordLabel(r.word)), category: escapeHTML(impCategoryLabel(imp.categoryId, r.categoryName)) });
   html += "<ul class=\"mp-list\">";
-  impSeatedIds(room).forEach(function(pid){
+  (r.voided ? [] : impSeatedIds(room)).forEach(function(pid){
     const pts = (r.points || {})[pid] || 0;
     html += "<li><span><b>" + escapeHTML(impPlayerName(room, pid)) + "</b>" +
       (pid === r.impostorId ? " " + RRG.ic("mask") : "") + escapeHTML(RRG.t("imp.resultRowPts", { n: pts })) + "</span></li>";
   });
   html += "</ul>";
-  $("impResultBody").innerHTML = html;
+  impPaint("impResultBody", html);
   $("impNextRoundRow").classList.toggle("hidden", !impIsHost());
 }
 function impTickDebate(){
   const room = impState.room;
   if (!room || !room.imp || room.imp.phase !== "debate") return;
-  const left = Math.max(0, (room.imp.debateEndsAt || 0) - Date.now());
+  const left = Math.max(0, (room.imp.debateEndsAt || 0) - impNowMs());
   const s = Math.ceil(left / 1000);
   $("impDebateTimer").textContent = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
   if (left <= 0 && impIsHost()){
@@ -2036,7 +2322,11 @@ function impTickClues(){
   // idempotent, so re-running it here is safe; the gate keeps
   // it to the moments time alone can change the answer.
   if (imp.phase === "vote"){
-    if (impIsHost() && (impVoteExpired(imp, impServerNow()) ||
+    const open = imp.tie && !imp.tiePick ? "impTieClock" : "impVoteClock";
+    const ends = open === "impTieClock" ? imp.tie.endsAt : imp.voteEndsAt;
+    $(open === "impTieClock" ? "impVoteClock" : "impTieClock").textContent = "";
+    $(open).textContent = typeof ends === "number" ? RRG.t("imp.clueClock", { s: Math.max(0, Math.ceil((ends - impNowMs()) / 1000)) }) : "";
+    if (impIsHost() && (impVoteExpired(imp, impServerNow()) || impTieExpired(imp, impServerNow()) ||
         impSeatedIds(room).some(function(pid){
           const p = room.players[pid];
           return p && p.online === false && typeof p.offlineSince === "number";
@@ -2099,7 +2389,7 @@ function impPassClueTurn(room, imp){
   const turnPid = imp.turnPid;
   if (!turnPid || !impState.roomRef) return;
   impState.roomRef.child("imp/clues/" + turnPid).set({ passed: true, at: Date.now() });
-  impChatPushEvent(RRG.t("imp.eventCluePassed", { name: impPlayerName(room, turnPid) }));
+  impChatPushEventT("imp.eventCluePassed", { name: impPlayerName(room, turnPid) });
   impAdvanceClueTurn(room, imp);
 }
 // ── Room chat (Showdown's pattern; the debate runs on it) ──
@@ -2142,8 +2432,8 @@ function impChatRender(chat){
   });
   box.innerHTML = ids.map(function(id){
     const m = chat[id];
-    if (m.event) return "<div class=\"chat-msg chat-event\">" + escapeHTML(m.text || "") + "</div>";
-    return "<div class=\"chat-msg\"><b>" + escapeHTML(m.name || "Player") + ":</b> " + escapeHTML(m.text || "") + "</div>";
+    if (m.event) return "<div class=\"chat-msg chat-event\">" + escapeHTML(impChatLine(m)) + "</div>";
+    return "<div class=\"chat-msg\"><b>" + escapeHTML(m.name || RRG.t("shell.player")) + ":</b> " + escapeHTML(impChatLine(m)) + "</div>";
   }).join("");
   const fresh = ids.filter(function(id){ return !impState.chatSeen[id]; });
   ids.forEach(function(id){ impState.chatSeen[id] = true; });
@@ -2161,18 +2451,32 @@ function impChatRender(chat){
   }
   impStage.chatPrimed = true;
 }
-function impChatPush(text, asEvent, fromId, fromName){
-  if (!impState.roomRef) return;
-  const room = impState.room;
-  const pid = fromId || impState.playerId;
-  const name = fromName || (room ? impPlayerName(room, pid) : "Player");
-  impState.roomRef.child("chat").push({
-    from: pid, name: name, text: String(text).slice(0, 300), at: Date.now(), event: !!asEvent
-  });
+// v2.94.0: a line the game writes is stored as its string key, so each
+// screen reads it in its own language (it was written once, in the
+// host's). Words and categories travel as keys too.
+function impChatText(key, params){
+  const p = Object.assign({}, params || {});
+  if (p.wordKey) p.word = impWordLabel(p.wordKey);
+  if (p.categoryKey) p.category = impCategoryLabel(p.categoryKey);
+  if (p.nounKey) p.noun = RRG.t(p.nounKey);
+  return RRG.t(key, p);
 }
-function impChatPushEvent(text){ impChatPush(text, true); }
-function impChatPushEventDirect(ref, text){
-  ref.child("chat").push({ from: "system", name: "", text: String(text).slice(0, 300), at: Date.now(), event: true });
+function impChatLine(m){
+  if (m && typeof m.key === "string" && RRG.t(m.key) !== m.key) return impChatText(m.key, m.params);
+  return (m && m.text) || "";
+}
+function impChatPush(ref, msg){
+  if (!ref) return;
+  msg.at = firebase.database.ServerValue.TIMESTAMP;
+  msg.text = String(msg.key ? impChatText(msg.key, msg.params) : msg.text).slice(0, 300);
+  ref.child("chat").push(msg);
+}
+function impChatPushEventT(key, params){ impChatPushEventDirect(impState.roomRef, key, params); }
+function impChatPushEventDirect(ref, key, params){
+  impChatPush(ref, { from: "system", name: "", key: key, params: params || {}, event: true });
+}
+function impBotSays(botId, name, key, params){
+  impChatPush(impState.roomRef, { from: botId, name: name, key: key, params: params || {}, event: false });
 }
 function impChatSend(){
   const room = impState.room;
@@ -2181,7 +2485,7 @@ function impChatSend(){
   const text = input.value.trim().replace(/\s+/g, " ").slice(0, 300);
   if (!text) return;
   if (containsProfanity(text)){ $("impChatNote").textContent = RRG.t("imp.chatKind"); return; }
-  impChatPush(text, false);
+  impChatPush(impState.roomRef, { from: impState.playerId, name: impPlayerName(room, impState.playerId), text: text, event: false });
   input.value = "";
   input.focus();
 }
@@ -2226,15 +2530,18 @@ function impDealRound(){
   // nor the impostor's identity.
   const reveals = {};
   seated.forEach(function(pid){
+    if (room.players[pid].isBot) return;   // the host plays the bots; their cards need no copy
     reveals[pid] = pid === impostorId
       ? { round: roundNo, role: "impostor" }
       : { round: roundNo, role: "faithful", word: word };
   });
+  const names = {};
+  seated.forEach(function(pid){ names[pid] = impPlayerName(room, pid); });
   const updates = {
     status: "playing", round: roundNo, lobbyExpiresAt: null, lobbyStamp: null,
     "imp/phase": "clues", "imp/categoryId": cat.id, "imp/categoryName": cat.name,
     "imp/grid": cat.words.map(function(e){ return e.w; }),
-    "imp/turnOrder": order, "imp/turnPid": order[0],
+    "imp/turnOrder": order, "imp/turnPid": order[0], "imp/names": names,
     "imp/clues": null, "imp/votes": null, "imp/result": null,
     "imp/stealPicks": null, "imp/tie": null, "imp/tiePick": null,
     "imp/clueNudge": null, "imp/debateEndsAt": null,
@@ -2243,11 +2550,17 @@ function impDealRound(){
   };
   // v2.23.0 (F4): ghost seats sit this round out as spectators.
   ghostIds.forEach(function(pid){ updates["players/" + pid + "/spectator"] = true; });
-  impState.roomRef.update(updates).then(function(){
-    return impState.roomRef.child("reveals").set(reveals);
-  }).then(function(){
-    impChatPushEvent(RRG.t("imp.eventRoundStart", { round: roundNo, category: cat.name }));
-  });
+  // v2.94.0: the locked cards travel in the same write as the round, so
+  // no screen shows a round without its card. The button waits meanwhile.
+  $("impStartBtn").disabled = true;
+  const ref = impState.roomRef;
+  impLockCards(reveals, room.players).then(function(locked){
+    if (impState.roomRef !== ref || !impState.room || impState.room.status !== "lobby") return;
+    updates.reveals = locked;
+    return ref.update(updates).then(function(){
+      impChatPushEventT("imp.eventRoundStart", { round: roundNo, categoryKey: cat.id });
+    });
+  }).catch(function(){}).then(function(){ if (impState.room) impRenderRoom(); });
 }
 function impSubmitClue(){
   const room = impState.room;
@@ -2256,7 +2569,8 @@ function impSubmitClue(){
   const text = $("impClueInput").value.trim().replace(/\s+/g, " ");
   const myWord = (impState.myReveal && impState.myReveal.round === room.round && impState.myReveal.role === "faithful")
     ? impState.myReveal.word : null;
-  const err = impClueError(text, myWord, impPriorClueTexts(imp));
+  if (containsProfanity(text)){ $("impClueNote").textContent = RRG.t("imp.chatKind"); return; }
+  const err = impClueError(text, myWord ? impWordFormsOf(myWord) : null, impPriorClueTexts(imp));
   if (err){ $("impClueNote").textContent = impClueErrText(err); return; }
   $("impClueNote").textContent = "";
   impState.roomRef.child("imp/clues/" + impState.playerId).set({ text: text, at: Date.now() }).then(function(){
@@ -2269,7 +2583,7 @@ function impSubmitVote(targetPid){
   if (!room || !imp || imp.phase !== "vote") return;
   if (targetPid === impState.playerId) return;
   const me = room.players[impState.playerId];
-  if (!me || me.spectator) return;
+  if (!me || impWatching(room, impState.playerId)) return;
   // Locked once cast: the transaction refuses to overwrite.
   impState.roomRef.child("imp/votes/" + impState.playerId).transaction(function(current){
     if (current !== null && current !== undefined) return;
@@ -2305,9 +2619,9 @@ function impAdvanceClueTurn(room, imp){
   } else {
     impState.roomRef.update({
       "imp/turnPid": null, "imp/phase": "debate", "imp/turnEndsAt": null,
-      "imp/debateEndsAt": Date.now() + IMP_DEBATE_MS
+      "imp/debateEndsAt": impNowMs() + IMP_DEBATE_MS
     });
-    impChatPushEvent(RRG.t("imp.eventAllClues"));
+    impChatPushEventT("imp.eventAllClues");
   }
 }
 function impAdvanceToVote(){
@@ -2316,7 +2630,7 @@ function impAdvanceToVote(){
   // resolves at the deadline even if a present player simply
   // never votes (impHostWatch's vote branch).
   impState.roomRef.update({ "imp/phase": "vote", "imp/debateEndsAt": null, "imp/voteEndsAt": impVoteDeadline() });
-  impChatPushEvent(RRG.t("imp.eventVoteNow"));
+  impChatPushEventT("imp.eventVoteNow");
 }
 function impResolveWithAccused(room, imp, deal, accusedId){
   const caught = accusedId === deal.impostorId;
@@ -2330,7 +2644,7 @@ function impResolveWithAccused(room, imp, deal, accusedId){
       // round open forever (impHostWatch's steal branch).
       "imp/phase": "steal", "imp/voteEndsAt": null, "imp/stealEndsAt": impStealDeadline()
     });
-    impChatPushEvent(RRG.t("imp.eventCaught", { name: impPlayerName(room, accusedId), n: allowance, noun: RRG.t(allowance > 1 ? "imp.guessNounN" : "imp.guessNoun1") }));
+    impChatPushEventT("imp.eventCaught", { name: impPlayerName(room, accusedId), n: allowance, nounKey: allowance > 1 ? "imp.guessNounN" : "imp.guessNoun1" });
   } else {
     impFinishRound(room, imp, deal, accusedId, []);
   }
@@ -2342,7 +2656,7 @@ function impResolveWithAccused(room, imp, deal, accusedId){
 // the steal had missed, and an honest chat line says why.
 // (impFinishRound's own result line follows this one.)
 function impForfeitSteal(room, imp, deal, accusedId){
-  impChatPushEvent(RRG.t("imp.eventStealForfeited", { name: impPlayerName(room, accusedId) }));
+  impChatPushEventT("imp.eventStealForfeited", { name: impPlayerName(room, accusedId) });
   impFinishRound(room, imp, deal, accusedId, imp.stealPicks || []);
 }
 function impFinishRound(room, imp, deal, accusedId, stealPicks){
@@ -2380,35 +2694,50 @@ function impFinishRound(room, imp, deal, accusedId, stealPicks){
       "imp/result": result, "imp/phase": "results", "imp/pastSecrets": past,
       "imp/voteEndsAt": null, "imp/turnEndsAt": null, "imp/stealEndsAt": null
     });
-    impChatPushEvent(scored.caught
-      ? (stealSuccess ? RRG.t("imp.eventResultSteal", { word: deal.word }) : RRG.t("imp.eventResultCaught", { word: deal.word }))
-      : RRG.t("imp.eventResultAway", { word: deal.word }));
+    impChatPushEventT(scored.caught ? (stealSuccess ? "imp.eventResultSteal" : "imp.eventResultCaught") : "imp.eventResultAway", { wordKey: deal.word });
     impBotReactions(room);
   });
 }
 function impNextRound(){
   const room = impState.room;
   if (!room || !impIsHost()) return;
-  const updates = {
-    status: "lobby", lobbyExpiresAt: Date.now() + IMP_LOBBY_TTL_MS, lobbyStamp: firebase.database.ServerValue.TIMESTAMP,
-    "imp/phase": "lobby", "imp/categoryId": null, "imp/categoryName": null,
-    "imp/grid": null, "imp/turnOrder": null, "imp/turnPid": null,
-    "imp/clues": null, "imp/votes": null, "imp/result": null,
-    "imp/stealPicks": null, "imp/tie": null, "imp/tiePick": null,
-    "imp/clueNudge": null, "imp/debateEndsAt": null,
-    "imp/turnEndsAt": null, "imp/voteEndsAt": null, "imp/stealEndsAt": null
-  };
-  // Spectators take their seats for the next round.
-  impPlayerOrder(room).forEach(function(pid){
-    if (room.players[pid] && room.players[pid].spectator) updates["players/" + pid + "/spectator"] = false;
-  });
+  const updates = impLobbyUpdates(room);
   if (impState.deal) impState.lastImpostorId = impState.deal.impostorId;
   impState.deal = null;
   impState.botBrains = {};
   try { sessionStorage.removeItem("impDeal:" + impState.code); } catch(e){}
-  impState.roomRef.child("reveals").remove();
   impState.roomRef.update(updates);
-  impChatPushEvent("Back in the lobby — the session tally carries over. Host, start the next round when you're ready.");
+  impChatPushEventT("imp.eventBackLobby");
+}
+// The room as a lobby again: the round's fields cleared, spectators
+// back in their seats. Shared by the next round and a host handover.
+function impLobbyUpdates(room){
+  const updates = {
+    status: "lobby", lobbyExpiresAt: Date.now() + IMP_LOBBY_TTL_MS, lobbyStamp: firebase.database.ServerValue.TIMESTAMP,
+    "imp/phase": "lobby", "imp/categoryId": null, "imp/categoryName": null,
+    "imp/grid": null, "imp/turnOrder": null, "imp/turnPid": null, "imp/names": null,
+    "imp/clues": null, "imp/votes": null, "imp/result": null,
+    "imp/stealPicks": null, "imp/tie": null, "imp/tiePick": null,
+    "imp/clueNudge": null, "imp/debateEndsAt": null,
+    "imp/turnEndsAt": null, "imp/voteEndsAt": null, "imp/stealEndsAt": null,
+    reveals: null
+  };
+  impPlayerOrder(room).forEach(function(pid){
+    if (room.players[pid] && room.players[pid].spectator) updates["players/" + pid + "/spectator"] = false;
+  });
+  return updates;
+}
+// v2.94.0: a round nobody can win any more — the impostor left, or
+// fewer than three players are still seated. It ends on the results
+// with the word shown and no points.
+function impVoidRound(room, imp, deal, why){
+  const updates = {
+    "imp/result": { voided: why, impostorId: deal.impostorId, word: deal.word, categoryName: imp.categoryName || "" },
+    "imp/phase": "results", "imp/tie": null, "imp/debateEndsAt": null,
+    "imp/turnEndsAt": null, "imp/voteEndsAt": null, "imp/stealEndsAt": null
+  };
+  impState.roomRef.update(updates);
+  impChatPushEventT(why === "few" ? "imp.resultVoidFew" : "imp.resultVoidLeft", { name: impPlayerName(room, deal.impostorId) });
 }
 function impRemovePlayer(pid){
   const room = impState.room;
@@ -2417,7 +2746,7 @@ function impRemovePlayer(pid){
   if (!p || pid === impState.playerId) return;
   impState.roomRef.child("players/" + pid).remove();
   if (p.isBot) delete impState.botBrains[pid];
-  impChatPushEvent(RRG.t("imp.eventRemoved", { name: (p.name || RRG.t("sd.aPlayer")) }));
+  impChatPushEventT("imp.eventRemoved", { name: (p.name || RRG.t("sd.aPlayer")) });
 }
 // ── The host conductor ──
 // Runs on every room update on the host's client only: validates
@@ -2430,6 +2759,14 @@ function impHostWatch(room){
   const imp = room.imp || {};
   const phase = imp.phase;
   const deal = impHostDeal();
+  if (deal && deal.round === room.round && (phase === "clues" || phase === "debate" || phase === "vote")){
+    const why = !room.players[deal.impostorId] ? "left" : impSeatedIds(room).length < IMP_MIN_PLAYERS ? "few" : "";
+    if (why){
+      const keyV = "void:" + room.round;
+      if (!impState.hostProcessed[keyV]){ impState.hostProcessed[keyV] = true; impVoidRound(room, imp, deal, why); }
+      return;
+    }
+  }
   if (phase === "clues"){
     const turnPid = imp.turnPid;
     if (!turnPid) return;
@@ -2441,13 +2778,16 @@ function impHostWatch(room){
         impState.hostProcessed[key] = true;
         const priors = [];
         (imp.turnOrder || []).forEach(function(pid){
-          if (pid !== turnPid && imp.clues[pid] && imp.clues[pid].text) priors.push(imp.clues[pid].text);
+          if (pid !== turnPid && imp.clues[pid] && imp.clues[pid].text) priors.push(imp.clues[pid]);
         });
-        const err = deal ? impClueError(clueRec.text, deal.word, priors) : null;
+        // v2.94.0: the impostor's clue is never sent back. "Too close to
+        // the word" told them what the word was; now a clue that names it
+        // simply stands, for everyone to see.
+        const err = deal && turnPid !== deal.impostorId ? impClueError(clueRec.text, impWordFormsOf(deal.word), priors) : null;
         if (err){
           impState.roomRef.child("imp/clues/" + turnPid).remove();
           impState.roomRef.child("imp/clueNudge").set({
-            pid: turnPid, msg: RRG.t("imp.nudgeTooMuch"), at: Date.now()
+            pid: turnPid, at: Date.now()
           });
           // v2.24.0 (F2): a rejected clue earns the turn ONE
           // fresh clock — the player shouldn't lose their turn
@@ -2463,6 +2803,9 @@ function impHostWatch(room){
           impAdvanceClueTurn(room, imp);
         }
       }
+    } else if (!turnPlayer && !clueRec){
+      const key = "pass:" + room.round + ":" + turnPid;   // they left: no need to run their clock down
+      if (!impState.hostProcessed[key]){ impState.hostProcessed[key] = true; impPassClueTurn(room, imp); }
     } else if (turnPlayer && turnPlayer.isBot){
       const key = "botclue:" + room.round + ":" + turnPid;
       if (!impState.hostProcessed[key]){
@@ -2511,9 +2854,20 @@ function impHostWatch(room){
           impState.hostProcessed[key] = true;
           impResolveWithAccused(room, imp, deal, tally.accused);
         }
-      } else if (tally.leaders.length && !imp.tie){
-        impState.roomRef.child("imp/tie").set({ leaders: tally.leaders });
-        impChatPushEvent(RRG.t("imp.eventTie"));
+      } else if (tally.leaders.length && (!imp.tie || (imp.tie.leaders || []).join() !== tally.leaders.join())){
+        const keyT = "tie:" + room.round + ":" + tally.leaders.join();
+        if (!impState.hostProcessed[keyT]){
+          impState.hostProcessed[keyT] = true;
+          impState.roomRef.child("imp/tie").set({ leaders: tally.leaders, endsAt: impNowMs() + IMP_TIE_MS });
+          impChatPushEventT("imp.eventTie");
+        }
+      } else if (tally.leaders.length && !imp.tiePick && impTieExpired(imp, impServerNow())){
+        const keyD = "tiedraw:" + room.round;
+        if (!impState.hostProcessed[keyD]){
+          impState.hostProcessed[keyD] = true;
+          impState.roomRef.child("imp/tiePick").set(impPickRandom(tally.leaders, Math.random));
+          impChatPushEventT("imp.eventTieDrawn");
+        }
       } else if (imp.tiePick && tally.leaders.indexOf(imp.tiePick) !== -1){
         const key2 = "resolve:" + room.round;
         if (!impState.hostProcessed[key2]){
@@ -2576,7 +2930,7 @@ function impHostWatch(room){
         const keyF = "stealforfeit:" + room.round;
         if (!impState.hostProcessed[keyF]){
           const now = impServerNow();
-          if (impAbsentPastGrace(ip, now) || impStealExpired(imp, now)){
+          if (!ip || impAbsentPastGrace(ip, now) || impStealExpired(imp, now)){
             impState.hostProcessed[keyF] = true;
             impForfeitSteal(room, imp, deal, accusedId);
           }
@@ -2617,19 +2971,20 @@ function impAddBot(difficultyKey){
   if (!name){ $("impBotNote").textContent = RRG.t("imp.noBotNames"); return; }
   const botId = impMakeId("bot");
   impState.roomRef.child("players/" + botId).set({
-    name: name, avatarId: impBotRandomAvatarId(Math.random), description: "",
+    name: name, avatarId: impBotRandomAvatarId(Math.random, impUsedAvatars(room)), description: "",
     isHost: false, ready: true, online: true, joinedAt: Date.now(),
     spectator: false, isBot: true, difficulty: diff
   });
   $("impBotDifficultyRow").classList.add("hidden");
-  impChatPushEvent(RRG.t("imp.eventJoined", { name: name }));
+  impChatPushEventT("imp.eventJoined", { name: name });
 }
 function impBotClueFallback(deal, priors){
-  const options = ["promised", "holy", "from above", "in the word", "well known"];
+  const options = [{ t: "promised", k: "약속된 것" }, { t: "holy", k: "거룩하다" }, { t: "from above", k: "위에서 온 것" }, { t: "well known", k: "잘 알려졌다" }, { t: "written", k: "기록되었다" }];
+  const forms = deal ? impWordFormsOf(deal.word) : null;
   for (let i = 0; i < options.length; i++){
-    if (!impClueError(options[i], deal ? deal.word : null, priors)) return options[i];
+    if (!impClueError(options[i].t, forms, priors) && !impClueError(options[i].k, forms, priors)) return options[i];
   }
-  return "promised";
+  return options[0];
 }
 function impBotGiveClue(botId){
   const delay = 1800 + Math.random() * 4500;
@@ -2643,16 +2998,17 @@ function impBotGiveClue(botId){
     const bot = room.players[botId];
     if (!bot) return;
     const priors = impPriorClueTexts(imp);
-    let text = null;
+    let clue = null;
     if (botId === deal.impostorId){
       const brain = impBotBrainFor(botId, impGridEntries(imp), bot.difficulty || "medium");
-      text = brain.giveClue(priors);
+      clue = brain.giveClue(priors);
     } else {
       const entry = impEntryFor(window.IMPOSTOR_BANK, imp.categoryId, deal.word);
-      text = impBotFaithfulClue(entry, bot.difficulty || "medium", priors, Math.random);
+      clue = impBotFaithfulClue(entry, bot.difficulty || "medium", priors, Math.random);
     }
-    if (!text || impClueError(text, deal.word, priors)) text = impBotClueFallback(deal, priors);
-    impState.roomRef.child("imp/clues/" + botId).set({ text: text, at: Date.now(), bot: true });
+    const forms = impWordFormsOf(deal.word);
+    if (!clue || impClueError(clue.t, forms, priors) || impClueError(clue.k, forms, priors)) clue = impBotClueFallback(deal, priors);
+    impState.roomRef.child("imp/clues/" + botId).set({ text: clue.t, ko: clue.k, at: Date.now(), bot: true });
   }, delay);
 }
 function impBotCastVote(botId){
@@ -2678,7 +3034,7 @@ function impBotCastVote(botId){
       target = brain.vote(cluesByPid, botId);
     } else {
       const entry = impEntryFor(window.IMPOSTOR_BANK, imp.categoryId, deal.word);
-      target = impBotFaithfulVote(entry, cluesByPid, botId, bot.difficulty || "medium", Math.random);
+      target = impBotFaithfulVote(entry, cluesByPid, botId, bot.difficulty || "medium", Math.random, impGridEntries(imp));
     }
     if (target && target !== botId){
       impState.roomRef.child("imp/votes/" + botId).transaction(function(current){
@@ -2708,9 +3064,9 @@ function impBotDoSteal(botId){
     if (picks && picks.length) impState.roomRef.child("imp/stealPicks").set(picks);
   }, delay);
 }
-function impBotAgreeLines(){ return [RRG.t("imp.botAgree1"), RRG.t("imp.botAgree2"), RRG.t("imp.botAgree3"), RRG.t("imp.botAgree4"), RRG.t("imp.botAgree5")]; }
-function impBotSuspectLines(){ return [RRG.t("imp.botSuspect1"), RRG.t("imp.botSuspect2"), RRG.t("imp.botSuspect3")]; }
-const IMP_BOT_REACT = ["I knew it!", "well played!", "so close!", "good round everyone", "I had no idea!"];
+const IMP_BOT_AGREE = ["imp.botAgree1", "imp.botAgree2", "imp.botAgree3", "imp.botAgree4", "imp.botAgree5"];
+const IMP_BOT_SUSPECT = ["imp.botSuspect1", "imp.botSuspect2", "imp.botSuspect3"];
+const IMP_BOT_REACT = ["imp.botReact1", "imp.botReact2", "imp.botReact3", "imp.botReact4", "imp.botReact5"];
 function impBotDebateLines(room, imp){
   const deal = impHostDeal();
   if (!deal) return;
@@ -2719,10 +3075,10 @@ function impBotDebateLines(room, imp){
     const p = room.players[pid];
     if (!p || !p.isBot) return;
     const diff = p.difficulty || "medium";
-    let line = null, chance = 0;
+    let line = null, chance = 0, about = "";
     if (pid === deal.impostorId){
       const brain = impBotBrainFor(pid, entries, diff);
-      if (diff === "medium"){ chance = 0.35; line = impPickRandom(impBotAgreeLines(), Math.random); }
+      if (diff === "medium"){ chance = 0.35; line = impPickRandom(IMP_BOT_AGREE, Math.random); }
       else if (diff === "hard"){
         chance = 0.8;
         // A Hard bot sometimes deflects onto the weakest-fitting
@@ -2733,14 +3089,15 @@ function impBotDebateLines(room, imp){
         });
         const target = brain.vote(cluesByPid, pid);
         if (target && Math.random() < 0.5){
-          line = impPickRandom(impBotSuspectLines(), Math.random).replace("{name}", impPlayerName(room, target));
+          about = impPlayerName(room, target);
+          line = impPickRandom(IMP_BOT_SUSPECT, Math.random);
         } else {
-          line = impPickRandom(impBotAgreeLines(), Math.random);
+          line = impPickRandom(IMP_BOT_AGREE, Math.random);
         }
       }
     } else {
       chance = 0.3;
-      line = impPickRandom(impBotAgreeLines(), Math.random);
+      line = impPickRandom(IMP_BOT_AGREE, Math.random);
     }
     if (line && Math.random() < chance){
       const at = 8000 + Math.random() * 30000;
@@ -2748,7 +3105,7 @@ function impBotDebateLines(room, imp){
       setTimeout(function(){
         const r = impState.room;
         if (!r || !r.imp || r.imp.phase !== "debate") return;
-        impChatPush(line, false, botPid, botName);
+        impBotSays(botPid, botName, line, { name: about });
       }, at);
     }
   });
@@ -2759,7 +3116,7 @@ function impBotReactions(room){
     if (!p || !p.isBot || Math.random() > 0.3) return;
     const line = impPickRandom(IMP_BOT_REACT, Math.random);
     const botName = p.name, botPid = pid;
-    setTimeout(function(){ impChatPush(line, false, botPid, botName); }, 2500 + Math.random() * 6000);
+    setTimeout(function(){ if (impState.room) impBotSays(botPid, botName, line); }, 2500 + Math.random() * 6000);
   });
 }
 // ── Wiring ──
@@ -2802,21 +3159,26 @@ function impStageHome(home){
   if (home === "railPlayers") return $("impRailPlayersSlot");
   if (home === "railSession") return $("impRailSessionSlot");
   if (home === "railChat") return $("impRailChatSlot");
+  if (home === "chatInline") return $("impChatInline");
   if (home === "sheetPlayers") return $("impSheetPlayersSlot");
   if (home === "sheetChat") return $("impSheetChatSlot");
   return $("impStageStore");
 }
-function impPlacements(stage, desktop){
+function impPlacements(stage, desktop, beat){
   const P = {};
   if (stage === "setup"){ P.impSetupPanel = "main"; }
   else if (stage === "lobby"){ P.impLobbyPanel = "main"; }
   else {
     P.impLobbyPanel = "main";
     if (desktop){ P.impPlayerList = "railPlayers"; P.impSessionWrap = "railSession"; P.impChatWrap = "railChat"; }
-    else { P.impPlayerList = "sheetPlayers"; P.impSessionWrap = "sheetPlayers"; P.impChatWrap = "sheetChat"; }
+    else { P.impPlayerList = "sheetPlayers"; P.impSessionWrap = "sheetPlayers"; P.impChatWrap = impChatInline(beat) ? "chatInline" : "sheetChat"; }
   }
   return P;
 }
+// v2.94.0: on a phone the chat is part of the page while it is open
+// (debate, results). It used to open by itself as a sheet over the
+// clues, and stay there over the vote buttons.
+function impChatInline(beat){ return beat === "debate" || beat === "results"; }
 const IMP_STAGE_IDS = ["impSetupPanel", "impLobbyPanel", "impPlayerList", "impSessionWrap", "impChatWrap"];
 function impFlipRecord(el){
   if (!el || !el.getBoundingClientRect) return null;
@@ -2859,7 +3221,8 @@ function impApplyStage(){
   root.setAttribute("data-stage", d.stage);
   root.setAttribute("data-beat", d.beat || "");
   root.setAttribute("data-layout", layout);
-  const place = impPlacements(d.stage, desktop);
+  const place = impPlacements(d.stage, desktop, d.beat);
+  if (impStage.sheetOpen) impSheetSet(false);   // a new phase never starts under the sheet
   const store = $("impStageStore");
   const flips = [];
   ["impChatWrap", "impPlayerList", "impSessionWrap"].forEach(function(id){
@@ -2920,7 +3283,7 @@ function impSyncStageChrome(d){
   const desktop = impIsDesktop();
   const inRound = d.stage === "round";
   if (rail) rail.hidden = !(inRound && desktop);
-  if (pill) pill.hidden = !(inRound && !desktop);
+  if (pill) pill.hidden = !(inRound && !desktop) || impChatInline(d.beat);
   if (sheet && (!inRound || desktop) && impStage.sheetOpen) impSheetSet(false);
   if (rail && inRound){
     $("impRailCode").textContent = impState.code ? "#" + impState.code : "";
@@ -2939,9 +3302,8 @@ function impSyncStageChrome(d){
   }
   impRenderChatBadges();
 }
-// The debate boost: at debate entry, once per round, the rail
-// expands / the phone sheet opens to the chat — unless the
-// player themselves closed it during this round's debate.
+// The debate boost: at debate entry, once per round, the desktop rail
+// expands to the chat — unless the player closed it this round.
 function impDebateBoost(d){
   const room = impState.room;
   if (!room || d.stage !== "round") return;
@@ -2953,8 +3315,6 @@ function impDebateBoost(d){
     try { sessionStorage.setItem("tp_rail_collapsed_imp", "0"); } catch(e){}
     impStage.key = "";
     impApplyStage();
-  } else {
-    impSheetSet(true, "chat");
   }
 }
 function impChatVisible(){
@@ -2964,6 +3324,7 @@ function impChatVisible(){
   if (!chatEl) return false;
   if (stage === "lobby" || stage === "setup")
     return chatEl.parentNode !== $("impStageStore") && chatEl.parentNode !== $("impSheetChatSlot") && chatEl.parentNode !== $("impRailChatSlot");
+  if (chatEl.parentNode === $("impChatInline")) return true;
   if (impIsDesktop())
     return root.getAttribute("data-rail") !== "collapsed" && chatEl.parentNode === $("impRailChatSlot");
   return impStage.sheetOpen && impStage.sheetTab === "chat" && chatEl.parentNode === $("impSheetChatSlot");
@@ -3125,11 +3486,15 @@ function impStageBoot(){
   });
 }
 
-(function impWire(){
-  const cats = (window.IMPOSTOR_BANK && window.IMPOSTOR_BANK.categories) || [];
-  $("impCategorySel").innerHTML = cats.map(function(c){
-    return "<option value=\"" + c.id + "\">" + escapeHTML(c.name) + "</option>";
+function impRenderCategories(){
+  const sel = $("impCategorySel"), was = sel.value;
+  sel.innerHTML = ((window.IMPOSTOR_BANK && window.IMPOSTOR_BANK.categories) || []).map(function(c){
+    return "<option value=\"" + c.id + "\">" + escapeHTML(impCategoryLabel(c.id)) + "</option>";
   }).join("");
+  if (was) sel.value = was;
+}
+(function impWire(){
+  impRenderCategories();
   $("impCreateBtn").addEventListener("click", impCreateRoom);
   $("impJoinBtn").addEventListener("click", impJoinRoom);
   $("impRoomCodeInput").addEventListener("keydown", function(e){ if (e.key === "Enter") impJoinRoom(); });
@@ -3213,12 +3578,14 @@ function impStageBoot(){
   });
   setInterval(impTickDebate, 250);
   setInterval(impTickClues, 250);
+  setInterval(function(){ impWatchHost(); if (impState.room) impRenderNotice(); }, 1000);
   impStageBoot();
   renderShell();
   RRG.applyI18n(document);
   document.addEventListener("tp-lang-change", function(){
     RRG.applyI18n(document);
-    if (impState.room) impRenderRoom();
+    impRenderCategories();
+    if (impState.room){ impRenderRoom(); impChatRender(impState.room.chat || {}); }
     impOnAccountChange();
   });
   impInit();

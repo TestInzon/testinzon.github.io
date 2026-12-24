@@ -2769,7 +2769,7 @@ RRG.startGameInvite = function(fuid, game){
 // v2.58.1: names come from the string table, so Korean shows
 // 말씀 도장 / 빠른 승리 (they were fixed English before).
 RRG.gameName = function(game){
-  return game === "impostor" ? "Impostor" : rrgT(game === "stamp" ? "nav.stamp" : "nav.showdown");
+  return rrgT(game === "impostor" ? "nav.impostor" : game === "stamp" ? "nav.stamp" : "nav.showdown");
 };
 RRG.gameUrl = function(game){
   return game === "impostor" ? "impostor.html" : game === "stamp" ? "stamp.html" : "fast-victorious.html";
@@ -3189,6 +3189,7 @@ const RRG_STRINGS = {
      keeps the game's name in Latin script, the table's own
      precedent for this name (home.pickStamp,
      shell.sessionTitleStamp) and for nav.origin. */
+  "nav.impostor":    { en: "Impostor", ko: "임포스터" },   // v2.94.0: was English on Korean screens
   "nav.stamp":       { en: "Stamp the Word", ko: "말씀 도장" },   // v2.58.1: the owner chose 말씀 도장 (23 Dec 2026)
   "nav.settings":    { en: "Settings", ko: "설정" },
   "nav.study":       { en: "Study", ko: "공부" },
@@ -3203,10 +3204,11 @@ const RRG_STRINGS = {
   "shell.sessionTitle": { en: "You have a Fast & Victorious session waiting", ko: "빠른 승리 세션이 기다리고 있어요" },
   /* v2.23.0: the session record names its game; an Impostor
      session's pill carries its own title (see rrgRenderSessionPill). */
-  "shell.sessionTitleImp": { en: "You have an Impostor session waiting", ko: "Impostor 세션이 기다리고 있어요" },
+  "shell.sessionTitleImp": { en: "You have an Impostor session waiting", ko: "임포스터 세션이 기다리고 있어요" },
   /* v2.28.0: a Stamp the Word session's pill carries its own title. */
   /* v2.58.1: the two game pages' browser-tab titles. */
   "page.stamp":      { en: "Stamp the Word — 13 Pages Project", ko: "말씀 도장 — 13 Pages Project" },
+  "page.impostor":   { en: "Impostor — 13 Pages Project", ko: "임포스터 — 13 Pages Project" },
   "page.showdown":   { en: "Fast & Victorious — 13 Pages Project", ko: "빠른 승리 — 13 Pages Project" },
   "shell.sessionTitleStamp": { en: "You have a Stamp the Word session waiting", ko: "말씀 도장 세션이 기다리고 있어요" },
   /* ── theme + language controls ── */
@@ -3591,7 +3593,7 @@ const RRG_STRINGS = {
   "home.viewProfile":  { en: "View profile", ko: "프로필 보기" },
   "home.removeFriend": { en: "Remove friend", ko: "친구 삭제" },
   "home.pickShowdown": { en: "Fast & Victorious", ko: "빠른 승리" },
-  "home.pickImpostor": { en: "Impostor", ko: "Impostor" },
+  "home.pickImpostor": { en: "Impostor", ko: "임포스터" },
   /* v2.28.0: the chooser offers Stamp the Word beside Fast & Victorious. */
   "home.pickStamp":    { en: "Stamp the Word", ko: "말씀 도장" },
   "home.tileStampSub": { en: "Verses with words missing — stamp them in against the clock, solo or with friends, up to 10 players.", ko: "단어가 빠진 구절 — 시계와 겨루며 단어를 찍어 넣으세요. 혼자서도, 친구들과 최대 10명까지 함께도." },
@@ -4189,30 +4191,44 @@ const RRG_STRINGS = {
   "st.raceYou":        { en: "You", ko: "나" },
   /* ── impostor page (impostor.html) ── */
   "imp.tagline":       { en: "Everyone knows the word but one. Find the pretender.", ko: "한 사람만 단어를 몰라요. 가짜를 찾아내세요." },
-  "imp.setupH":        { en: "Play Impostor · 3–10 players", ko: "Impostor 플레이 · 3–10명" },
+  "imp.setupH":        { en: "Play Impostor · 3–10 players", ko: "임포스터 플레이 · 3–10명" },
   "imp.createRoom":    { en: "Create a room", ko: "방 만들기" },
   /* v2.23.0: Impostor's own copy-invite lines (the shared lines
      2 + 4 stay sd.inviteLine2 / sd.inviteLine4 — they are
      game-neutral; lines 1 + 3 name the game and its join button). */
-  "imp.inviteLine1":   { en: "Join my 13 Pages Impostor game!", ko: "내 13페이지 Impostor 게임에 들어와요!" },
+  "imp.inviteLine1":   { en: "Join my 13 Pages Impostor game!", ko: "내 13페이지 임포스터 게임에 들어와요!" },
   "imp.inviteLine3":   { en: "Open the game, tap Join with code, and enter the code.", ko: "게임을 열고 코드로 참가를 눌러 코드를 입력하세요." },
-  "imp.introNote":     { en: "One player is secretly the impostor: everyone else sees the round's word, the impostor sees only the grid of twelve. Give one careful clue each, debate, then vote — and if you catch the impostor, they get one last guess at the word. Joining while a round is on makes you a spectator until the next round.", ko: "한 명이 비밀리에 Impostor예요: 나머지는 라운드의 단어를 보고, Impostor는 열둘의 격자만 봐요. 각자 신중한 단서 하나씩을 주고, 토론한 뒤 투표하세요 — Impostor를 잡으면 단어 맞히기 기회가 한 번 주어져요. 라운드 중에 들어오면 다음 라운드까지 관중이에요." },
-  "imp.lobbyTitle":    { en: "Impostor room", ko: "Impostor 방" },
+  "imp.introNote":     { en: "One player is secretly the impostor: everyone else sees the round's word, the impostor sees only the grid of twelve. Give one careful clue each, debate, then vote — and if you catch the impostor, they get one last guess at the word. Joining while a round is on makes you a spectator until the next round.", ko: "한 명이 비밀리에 임포스터예요: 나머지는 라운드의 단어를 보고, 임포스터는 열둘의 격자만 봐요. 각자 신중한 단서 하나씩을 주고, 토론한 뒤 투표하세요 — 임포스터를 잡으면 단어 맞히기 기회가 한 번 주어져요. 라운드 중에 들어오면 다음 라운드까지 관중이에요." },
+  "imp.lobbyTitle":    { en: "Impostor room", ko: "임포스터 방" },
   "imp.sessionTally":  { en: "Session tally", ko: "세션 점수" },
   "imp.categoryLabel": { en: "Category for the next round", ko: "다음 라운드 카테고리" },
-  "imp.botsCanImp":    { en: "Bots can be the impostor", ko: "봇도 Impostor가 될 수 있어요" },
+  "imp.botsCanImp":    { en: "Bots can be the impostor", ko: "봇도 임포스터가 될 수 있어요" },
   "imp.startRound":    { en: "Start round", ko: "라운드 시작" },
   "imp.showCard":      { en: "Show my card", ko: "내 카드 보기" },
   "imp.hideCard":      { en: "Hide my card", ko: "내 카드 숨기기" },
-  "imp.cardPrivate":   { en: "Your card is private — it hides itself when you switch tabs, and nobody else's card is ever sent to your screen.", ko: "내 카드는 비밀이에요 — 탭을 바꾸면 자동으로 숨고, 다른 사람의 카드는 내 화면에 절대 오지 않아요." },
+  "imp.cardPrivate":   { en: "Your card is private — it hides itself when you switch tabs, and only your own device can open it.", ko: "내 카드는 비밀이에요 — 탭을 바꾸면 자동으로 숨고, 내 기기에서만 열 수 있어요." },
   "imp.cluesH":        { en: "Clues", ko: "단서" },
   "imp.cluePh":        { en: "Your clue — up to five words…", ko: "내 단서 — 다섯 단어까지…" },
   "imp.giveClue":      { en: "Give clue", ko: "단서 주기" },
   "imp.debatePre":     { en: "Debate — ", ko: "토론 — " },
-  "imp.debatePost":    { en: " left. Talk it out in the chat below, then everyone votes.", ko: " 남았어요. 아래 채팅에서 토론한 뒤 모두 투표하세요." },
+  "imp.debatePost":    { en: " left. Talk it out in the chat, then everyone votes.", ko: " 남았어요. 채팅에서 토론한 뒤 모두 투표하세요." },
   "imp.endDebate":     { en: "End debate — vote now", ko: "토론 끝 — 지금 투표" },
-  "imp.voteH":         { en: "Who is the impostor?", ko: "누가 Impostor일까요?" },
+  "imp.voteH":         { en: "Who is the impostor?", ko: "누가 임포스터일까요?" },
   "imp.tieNote":       { en: "It's a tie — host, pick who the group accuses:", ko: "동점이에요 — 호스트가 그룹이 지목할 사람을 고르세요:" },
+  "imp.tieOther":      { en: "It's a tie between {names}. {host} is choosing who the group accuses.", ko: "{names} 동점이에요. {host}님이 그룹이 지목할 사람을 고르고 있어요." },
+  "imp.eventTieDrawn": { en: "The tie wasn't broken in time, so it was drawn at random.", ko: "시간 안에 정하지 못해서 무작위로 정했어요." },
+  "imp.removed":       { en: "The host removed you from the room.", ko: "호스트가 나를 방에서 내보냈어요." },
+  "imp.hostAway":      { en: "{name}, the host, lost connection. If they aren't back within a minute, someone else becomes host.", ko: "호스트 {name}님의 연결이 끊겼어요. 1분 안에 돌아오지 않으면 다른 사람이 호스트가 돼요." },
+  "imp.eventHostGoneRound": { en: "The host left, so that round doesn't count. You're back in the lobby with your points.", ko: "호스트가 나가서 그 라운드는 무효예요. 점수는 그대로 로비로 돌아왔어요." },
+  "imp.eventBackLobby": { en: "Back in the lobby. Your points carry over, and the host can start the next round.", ko: "로비로 돌아왔어요. 점수는 이어지고, 호스트가 다음 라운드를 시작할 수 있어요." },
+  "imp.cardLocked":    { en: "This card couldn't be opened here. You can still debate and vote this round.", ko: "여기서는 카드를 열 수 없어요. 이번 라운드의 토론과 투표는 할 수 있어요." },
+  "imp.resultVoidLeft": { en: "{name} was the impostor and left, so this round doesn't count.", ko: "임포스터였던 {name}님이 나가서 이번 라운드는 무효예요." },
+  "imp.resultVoidFew": { en: "Too few players are left, so this round doesn't count.", ko: "남은 플레이어가 부족해서 이번 라운드는 무효예요." },
+  "imp.botReact1":     { en: "I knew it!", ko: "그럴 줄 알았어!" },
+  "imp.botReact2":     { en: "well played!", ko: "잘했어!" },
+  "imp.botReact3":     { en: "so close!", ko: "아깝다!" },
+  "imp.botReact4":     { en: "good round everyone", ko: "모두 잘했어요" },
+  "imp.botReact5":     { en: "I had no idea!", ko: "전혀 몰랐어!" },
   "imp.caughtH":       { en: "Caught!", ko: "잡혔어요!" },
   "imp.nextRound":     { en: "Back to the lobby — next round", ko: "로비로 — 다음 라운드" },
   "imp.roomChat":      { en: "Room chat", ko: "방 채팅" },
@@ -4229,7 +4245,7 @@ const RRG_STRINGS = {
   "imp.codeFormat":    { en: "Room codes are six letters and numbers — check the code and try again.", ko: "방 코드는 여섯 자리 영문과 숫자예요 — 코드를 확인하고 다시 시도하세요." },
   "imp.looking":       { en: "Looking for room {code}…", ko: "{code} 방을 찾는 중…" },
   "imp.noRoom":        { en: "No room with that code — check it and try again.", ko: "그 코드의 방이 없어요 — 확인하고 다시 시도하세요." },
-  "imp.wrongGame":     { en: "That code belongs to a different game room — this is the Impostor page.", ko: "그 코드는 다른 게임 방의 것이에요 — 여기는 Impostor 페이지예요." },
+  "imp.wrongGame":     { en: "That code belongs to a different game room — this is the Impostor page.", ko: "그 코드는 다른 게임 방의 것이에요 — 여기는 임포스터 페이지예요." },
   "imp.roomClosed":    { en: "That room has closed.", ko: "그 방은 닫혔어요." },
   "imp.roomFull":      { en: "That room is full (10 players).", ko: "그 방은 가득 찼어요 (10명)." },
   "imp.joinFailed":    { en: "Couldn't join that room — try again.", ko: "그 방에 들어가지 못했어요 — 다시 시도하세요." },
@@ -4261,7 +4277,7 @@ const RRG_STRINGS = {
   "imp.phaseResults":  { en: "Round {round} — the reveal", ko: "라운드 {round} — 공개" },
   "imp.categoryLine":  { en: "Category: {name} — the word is one of these twelve:", ko: "카테고리: {name} — 단어는 이 열둘 중 하나예요:" },
   "imp.cardOnWay":     { en: "Your card is on its way…", ko: "카드가 오는 중이에요…" },
-  "imp.youAreImpRole": { en: "<p class=\"imp-role\">You are the <b>impostor</b>.</p>", ko: "<p class=\"imp-role\">나는 <b>Impostor</b>예요.</p>" },
+  "imp.youAreImpRole": { en: "<p class=\"imp-role\">You are the <b>impostor</b>.</p>", ko: "<p class=\"imp-role\">나는 <b>임포스터</b>예요.</p>" },
   "imp.youAreImpNote": { en: "<p>You don't know the word. Listen to the clues, blend in, and work it out from the grid.</p>", ko: "<p>단어를 몰라요. 단서를 듣고, 티 안 나게 섞여서, 격자에서 단어를 알아내세요.</p>" },
   "imp.theWordIs":     { en: "<p class=\"imp-role\">The word is</p>", ko: "<p class=\"imp-role\">단어는</p>" },
   "imp.faithfulNote":  { en: "<p>Give a clue that proves you know it — without ever saying it.</p>", ko: "<p>단어를 안다는 걸 보여 주는 단서를 주세요 — 단어를 직접 말하지 말고요.</p>" },
@@ -4275,7 +4291,7 @@ const RRG_STRINGS = {
   "imp.nudgeTooMuch":  { en: "That clue gives too much away — try another.", ko: "그 단서는 너무 많이 드러내요 — 다른 단서를 써 보세요." },
   "imp.voteSpectators": { en: "Spectators watch the vote — {cast} of {total} in.", ko: "관중은 투표를 지켜봐요 — {total}명 중 {cast}명 투표." },
   "imp.voteLocked":    { en: "Your vote is locked in for {name}. {cast} of {total} votes in.", ko: "{name}에게 투표가 확정됐어요. {total}명 중 {cast}명 투표." },
-  "imp.voteTap":       { en: "Tap who you think the impostor is — votes are secret and lock the moment you cast. {cast} of {total} in.", ko: "Impostor라고 생각하는 사람을 누르세요 — 투표는 비밀이고 누르는 순간 확정돼요. {total}명 중 {cast}명 투표." },
+  "imp.voteTap":       { en: "Tap who you think the impostor is — votes are secret and lock the moment you cast. {cast} of {total} in.", ko: "임포스터라고 생각하는 사람을 누르세요 — 투표는 비밀이고 누르는 순간 확정돼요. {total}명 중 {cast}명 투표." },
   "imp.stealSelfPre":  { en: "You were caught! Guess the word from the grid — ", ko: "잡혔어요! 격자에서 단어를 맞혀 보세요 — " },
   "imp.stealGuessesN": { en: "you get {n} guesses at this player count. ", ko: "이 인원에서는 {n}번 맞힐 수 있어요. " },
   "imp.stealGuessOne": { en: "one guess only. ", ko: "기회는 한 번뿐이에요. " },
@@ -4285,23 +4301,23 @@ const RRG_STRINGS = {
   "imp.stealOther":    { en: "{name} was caught — they're guessing the word now. A correct guess still earns them points…", ko: "{name}님이 잡혔어요 — 지금 단어를 맞히는 중이에요. 맞히면 그래도 점수를 얻어요…" },
   "imp.stealClock":    { en: " · {s}s", ko: " · {s}초" },
   "imp.resultCaughtSteal": { en: "Caught — but {name} guessed the word and stole points back!", ko: "잡혔어요 — 하지만 {name}님이 단어를 맞혀 점수를 되찾았어요!" },
-  "imp.resultCaught":  { en: "Caught! {name} was the impostor.", ko: "잡았어요! {name}님이 Impostor였어요." },
-  "imp.resultAway":    { en: "{name} was the impostor — and got away with it!", ko: "{name}님이 Impostor였어요 — 그리고 빠져나갔어요!" },
-  "imp.cardFrontAlt":  { en: "Card front: Koda, Koki, Wally and Lumi eye each other, wondering who the impostor is", ko: "카드 앞면: 누가 Impostor인지 서로 의심스럽게 바라보는 코다, 코키, 월리, 루미" },
-  "imp.cardBackAlt":   { en: "Card back: the impostor, a wolf dressed in a sheep's wool", ko: "카드 뒷면: 양털을 뒤집어쓴 늑대, Impostor" },
-  "imp.resultWordLine": { en: "<p>The word was <b>{word}</b> ({category}).</p>", ko: "<p>단어는 <b>{word}</b> ({category})였어요.</p>" },
+  "imp.resultCaught":  { en: "Caught! {name} was the impostor.", ko: "잡았어요! {name}님이 임포스터였어요." },
+  "imp.resultAway":    { en: "{name} was the impostor — and got away with it!", ko: "{name}님이 임포스터였어요 — 그리고 빠져나갔어요!" },
+  "imp.cardFrontAlt":  { en: "Card front: Koda, Koki, Wally and Lumi eye each other, wondering who the impostor is", ko: "카드 앞면: 누가 임포스터인지 서로 의심스럽게 바라보는 코다, 코키, 월리, 루미" },
+  "imp.cardBackAlt":   { en: "Card back: the impostor, a wolf dressed in a sheep's wool", ko: "카드 뒷면: 양털을 뒤집어쓴 늑대, 임포스터" },
+  "imp.resultWordLine": { en: "<p>The word was <b>{word}</b> ({category}).</p>", ko: "<p>정답은 <b>{word}</b>! ({category})</p>" },
   "imp.resultRowPts":  { en: " — +{n} pts", ko: " — +{n}점", one: " — +{n} pt" },
   "imp.chatDebate":    { en: "Debate time — say what you think, then vote.", ko: "토론 시간 — 생각을 말한 뒤 투표하세요." },
   "imp.chatPausesImp": { en: "Chat pauses while clues and votes are happening — it reopens for the debate.", ko: "단서와 투표 중에는 채팅이 멈춰요 — 토론 때 다시 열려요." },
   "imp.chatKind":      { en: "That message can't be sent — please keep it kind.", ko: "그 메시지는 보낼 수 없어요 — 다정하게 써 주세요." },
   "imp.eventAllClues": { en: "All clues are in — debate! You have 90 seconds.", ko: "단서가 다 모였어요 — 토론 시간! 90초가 있어요." },
   "imp.eventVoteNow":  { en: "Debate over — everyone votes now. Votes lock the moment they're cast.", ko: "토론 끝 — 이제 모두 투표하세요. 투표는 누르는 순간 확정돼요." },
-  "imp.eventCaught":   { en: "Caught! {name} was the impostor — they get {n} {noun} at the word.", ko: "잡혔어요! {name}님이 Impostor였어요 — 단어 맞히기 기회가 {n}번 있어요." },
+  "imp.eventCaught":   { en: "Caught! {name} was the impostor — they get {n} {noun} at the word.", ko: "잡혔어요! {name}님이 임포스터였어요 — 단어 맞히기 기회가 {n}번 있어요." },
   "imp.guessNoun1":    { en: "guess", ko: "추측" },
   "imp.guessNounN":    { en: "guesses", ko: "추측" },
-  "imp.eventResultCaught": { en: "The word was \"{word}\" — the impostor was caught!", ko: "단어는 \"{word}\"였어요 — Impostor가 잡혔어요!" },
-  "imp.eventResultSteal": { en: "The word was \"{word}\" — the impostor was caught, but stole points back with a correct guess!", ko: "단어는 \"{word}\"였어요 — Impostor가 잡혔지만, 단어를 맞혀 점수를 되찾았어요!" },
-  "imp.eventResultAway": { en: "The word was \"{word}\" — the impostor got away with it!", ko: "단어는 \"{word}\"였어요 — Impostor가 빠져나갔어요!" },
+  "imp.eventResultCaught": { en: "The word was \"{word}\" — the impostor was caught!", ko: "정답은 \"{word}\"! 임포스터가 잡혔어요!" },
+  "imp.eventResultSteal": { en: "The word was \"{word}\" — the impostor was caught, but stole points back with a correct guess!", ko: "정답은 \"{word}\"! 임포스터가 잡혔지만, 단어를 맞혀 점수를 되찾았어요!" },
+  "imp.eventResultAway": { en: "The word was \"{word}\" — the impostor got away with it!", ko: "정답은 \"{word}\"! 임포스터가 빠져나갔어요!" },
   "imp.eventTie":      { en: "It's a tie — the host breaks it.", ko: "동점이에요 — 호스트가 정해요." },
   "imp.eventCluePassed": { en: "{name} was passed — no clue in time.", ko: "{name}님은 시간 안에 단서를 내지 못해 패스됐어요." },
   "imp.eventStealForfeited": { en: "{name} never came back — no steal was attempted, so the catch stands.", ko: "{name}님이 돌아오지 않았어요 — 스틸 시도가 없어서 검거가 그대로 확정돼요." },
@@ -4354,7 +4370,7 @@ const RRG_STRINGS = {
   "org.syncSaved":     { en: "✓ Words saved", ko: "✓ 단어 저장됨" },
   "org.returnToSession": { en: "Return to Session", ko: "세션으로 돌아가기" },
   "org.sessionWaiting": { en: "You have a Fast & Victorious session waiting", ko: "기다리고 있는 빠른 승리 세션이 있어요" },
-  "org.sessionWaitingImp": { en: "You have an Impostor session waiting", ko: "기다리고 있는 Impostor 세션이 있어요" }
+  "org.sessionWaitingImp": { en: "You have an Impostor session waiting", ko: "기다리고 있는 임포스터 세션이 있어요" }
 };
 
 // v2.72.0 (the owner, 23 Dec 2026: "perhaps switching language mid round
@@ -6151,7 +6167,8 @@ function rrgSetSidebar(state){
 // the ☰ pill opens it on demand. Everywhere else the menu
 // keeps its two modes (desktop panel / ≤899px drawer).
 function rrgDrawerMode(){
-  if (document.body && document.body.classList.contains("game-page")) return true;
+  // v2.94.0: Impostor too (menu-drawer): its open panel covered the game.
+  if (document.body && (document.body.classList.contains("game-page") || document.body.classList.contains("menu-drawer"))) return true;
   return !!(window.matchMedia && window.matchMedia("(max-width: 899px)").matches);
 }
 function rrgMenuOpenNow(){

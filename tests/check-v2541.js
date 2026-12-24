@@ -27,7 +27,6 @@ check("Origin's own strings were read (" + Object.keys(ORG).length + ")", Object
 const SAME_OK = {
   "nav.origin": "the study mode's name, Origin, is used as is in Korean",
   "org.sealedBtn": "the owner: keep the Level and Sealed names (\"no rename\")",
-  "home.pickImpostor": "the Impostor game's name",
   "sd.reciteRef": "only placeholders and a separator: the reference and translation name arrive translated",
 };
 const PH_OK = /^\{noun\}$/;   // Korean doesn't pluralise, so {noun} may drop
@@ -45,7 +44,7 @@ for (const [name, D] of [["app-common.js", APP], ["origin.html", ORG]]){
   check(name + ": the same {placeholders} in both" + (phx.length ? " — " + phx.slice(0, 5).join("; ") : ""), !phx.length);
 }
 // Keys a page asks for must exist in that page's own dictionary.
-const PAGES = ["home.html","friends.html","profile.html","settings.html","fast-victorious.html","stamp.html","index.html","origin.html"];
+const PAGES = ["home.html","friends.html","profile.html","settings.html","fast-victorious.html","stamp.html","impostor.html","index.html","origin.html"];
 const JS = ["app-common.js","review.js","nav-groups.js","conn.js","sfx.js"];
 function keysIn(src, fnRe){
   const keys = new Set();

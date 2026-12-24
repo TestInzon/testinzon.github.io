@@ -1748,9 +1748,12 @@ html[lang="ko"] body{ word-break:keep-all; }
    control or a clock. */
 .stage-store{ display:none !important; }
 #stageRoot{ position:relative; }
-#stageRoot[data-layout="rail"]{ display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:var(--space-4); align-items:start; }
-#stageRoot[data-layout="rail"][data-rail="collapsed"]{ grid-template-columns:minmax(0,1fr) 48px; }
-#stageMain{ min-width:0; }
+/* v2.94.0: Impostor's stage has its own id. These rules named only
+   #stageRoot, so its side panel fell under the game on a computer. */
+#impStageRoot{ position:relative; }
+#stageRoot[data-layout="rail"], #impStageRoot[data-layout="rail"]{ display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:var(--space-4); align-items:start; }
+#stageRoot[data-layout="rail"][data-rail="collapsed"], #impStageRoot[data-layout="rail"][data-rail="collapsed"]{ grid-template-columns:minmax(0,1fr) 48px; }
+#stageMain, #impStageMain{ min-width:0; }
 #stageMain > .panel:last-child{ margin-bottom:0; }
 .stage-enter{ animation:sdRise .3s cubic-bezier(0.22,0.61,0.21,1) both; }
 .stage-leave{ opacity:0 !important; transition:opacity .12s ease; pointer-events:none !important; }
@@ -1798,8 +1801,8 @@ html.sd-guest-setup #sdHold{ display:none; }
 .sd-rail-chat .chat-box{ flex:1; height:auto; min-height:110px; }
 .sd-rail.slim .sd-rail-players{ max-height:none; }
 .sd-rail-strip{ display:none; }
-#stageRoot[data-rail="collapsed"] .sd-rail-body{ display:none; }
-#stageRoot[data-rail="collapsed"] .sd-rail-strip{ display:flex; flex-direction:column; align-items:center; gap:10px; }
+#stageRoot[data-rail="collapsed"] .sd-rail-body, #impStageRoot[data-rail="collapsed"] .sd-rail-body{ display:none; }
+#stageRoot[data-rail="collapsed"] .sd-rail-strip, #impStageRoot[data-rail="collapsed"] .sd-rail-strip{ display:flex; flex-direction:column; align-items:center; gap:10px; }
 .sd-strip-avatars{ display:flex; flex-direction:column; align-items:center; }
 .sd-strip-avatars .avatar-img{ width:26px; height:26px; margin-top:-8px; border:2px solid var(--panel); border-radius:var(--radius-round); background:var(--panel); }
 .sd-strip-avatars .avatar-img:first-child{ margin-top:0; }
@@ -1968,7 +1971,34 @@ html.sd-guest-setup #sdHold{ display:none; }
 .imp-unmask-face img{ display:block; width:100%; height:100%; object-fit:cover; }
 .imp-unmask-face.back{ background:#D8200F; transform:rotateY(180deg); }
 @keyframes impFlip{ from{ transform:rotateY(0); } to{ transform:rotateY(180deg); } }
-.imp-steal-suspense{ display:inline-block; font-weight:700; animation:sdPulse 1s ease-in-out infinite; }
+/* v2.94.0: a round has the screen to itself (the logo, the room code and
+   "share the code" pushed a phone player's own turn off the page), the
+   reveal has a clean backdrop, and the chat sits in the page on phones. */
+body:has(#impStageRoot[data-stage="round"]) .logo-band,
+body:has(#impStageRoot[data-stage="round"]) .home-tagline,
+body:has(#impStageRoot[data-stage="round"]) .backlink{ display:none; }
+body:has(#impStageRoot[data-stage="round"]){ padding-top:76px; }
+body.narrow:has(#impStageRoot[data-layout="rail"]){ max-width:min(1080px, calc(100vw - 32px)); --cw:1080px; }
+#impStageRoot[data-stage="round"] #impLobbyPanel > h2,
+#impStageRoot[data-stage="round"] #impLobbyPanel > h2 + p,
+#impStageRoot[data-stage="round"] #impRoomCodeBig,
+#impStageRoot[data-stage="round"] #impGameStatus,
+#impStageRoot[data-stage="round"] #impCopyInviteBtn,
+#impStageRoot[data-stage="round"] #impInviteFriendsBtn{ display:none; }
+#impStageRoot[data-stage="round"] .imp-phase{ margin-top:0; }
+#impRoundArea, #impClueArea, #impClueRow, #impDebateArea, #impVoteArea, #impStealArea, #impResultArea{ scroll-margin:84px 0 24px; }
+body.menu-drawer:not(.sb-drawer-open) #sidebar{ display:none; }
+body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:visible; pointer-events:auto; }
+/* The side panel is one screen tall: players and points scroll inside
+   it, so ten players no longer push the chat box off the page. */
+#impRail{ height:calc(100dvh - 92px); top:76px; }
+#impRailPlayersSlot{ flex:none; max-height:46%; overflow-y:auto; }
+#impRailSessionSlot{ display:none; }   /* the same points already stand beside each name */
+#impRail .chat-row input{ min-width:0; }
+.imp-notice{ font-weight:600; color:var(--ink); }
+#impAnnounce{ background:var(--panel); }
+#impAnnounce.flying{ background:transparent; transition:background-color .25s ease; }
+.imp-steal-suspense{ display:inline-block; white-space:pre; font-weight:700; animation:sdPulse 1s ease-in-out infinite; }
 /* ── Reduced motion: clean cuts, the model unchanged ── */
 @media (prefers-reduced-motion: reduce){
   .stage-enter, .mp-list li.row-pop, .mp-list li.row-crown .player-line,

@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.94.0] — 2026-12-24 AEDT — 🎭 Impostor: made playable start to finish, alone and in a room of ten
+
+**Status: 🚀 DEPLOYED to Test** (revert point 292b88d). **Asked by:** the owner ("stress test and analyze… imposter… single players who play with bots, and multiplayer. And all the modes", call, 24 Dec 2026). **Files:** impostor.html, impostor-bank.js, app-common.js, app.css, origin.html (its Korean game name), every page (`?v=2.94.0`), tests/check-v2940.js (NEW), tests/check-v2450.js, check-v2541.js, check-v2581.js. EN + KO throughout. No Firebase rules change. Impostor stays hidden from the menus.
+
+- **Korean players can play.** A Korean clue used to be refused as empty (the check kept only a to z). Now clues in Korean are read and checked, the 48 words, 4 categories and all bot clues have Korean, and each screen shows its own language in a mixed room, chat lines included. The game is 임포스터 on Korean screens.
+- **Cards are secret.** Every device downloaded every player's card: the word and who the impostor was. Each card is now locked to its player's own device (browser encryption, no database rule change).
+- **Bots are fair.** They accused an honest human who used their own words in 76 to 99% of rounds, because they knew only the word bank's vocabulary. An unknown clue is now only a question mark; one that describes another word looks guilty. In 4 bot games the honest human is accused 13 to 18% of the time and the impostor caught 60 to 70%. Bots no longer run out of clues in a full room.
+- **One lost player can't end or freeze a game.** The host's phone locking used to close the room for everyone; now the room waits a minute, then someone else is host. The host leaving mid-round returns everyone to the lobby with their points. The impostor leaving, or fewer than three left, ends the round without points. A tie the host doesn't break is drawn after 30 seconds. A removed player is told and leaves the page.
+- **No hints from the check.** "That clue gives too much away" told the impostor what the word was. Their clue now stands as written.
+- **Screens.** During a round the game has the page: no logo, room code or open menu over it. Your turn, the debate, the vote and the results scroll into view. On a phone the chat sits under the clues instead of opening over them and the vote buttons. On a computer the side panel stands beside the game (its rules only named the other games' stage) and its chat box always fits. The reveal has a clean backdrop. The vote and tie show their clocks, and guests get different pictures (they all had the same one).
+- **Eleven can't join a room of ten**, a joiner in the moment of dealing no longer holds up the vote, and the debate clock is the same on every device.
+- **Six clues corrected** against the verses: the name on the robe is King of Kings (19:16), John saw no temple in the city (21:22), the victors stand beside the sea (15:2), the street is pure as glass (21:21), the faithful witness is firstborn from the dead (1:5), and Word of God is the rider's name (19:13).
+- **Checks:** tests/check-v2940.js runs the page's own code: both languages' clues, bot fairness, locked cards, the side panel's rules and the string keys.
+
+---
+
 ## 🚀 [2.93.1] — 2026-12-24 AEDT — A ten-player race no longer runs a phone out of memory
 
 **Status: 🚀 DEPLOYED to Test** (revert point bd06d5e). **Asked by:** the owner (ten players in one lobby, start to finish, Dec 24 call). **Files:** race-bar.js, app.css, the live pages (`?v=2.93.1`), tests/check-v2920.js, tests/check-v2621.js. No words changed. No Firebase change.

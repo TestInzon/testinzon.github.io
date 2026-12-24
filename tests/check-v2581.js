@@ -45,7 +45,7 @@ if (gn){
     check("gameName(stamp) in " + lang, ctx.RRG.gameName("stamp") === want[0]);
     check("gameName(showdown) in " + lang, ctx.RRG.gameName("showdown") === want[1]);
     check("gameName(no field) = Fast & Victorious in " + lang, ctx.RRG.gameName(undefined) === want[1]);
-    check("gameName(impostor) in " + lang, ctx.RRG.gameName("impostor") === "Impostor");
+    check("gameName(impostor) in " + lang, ctx.RRG.gameName("impostor") === (lang === "en" ? "Impostor" : "임포스터"));
   }
 }
 check("the game card title comes from the string table", /#tcTitle"\)\.textContent = rrgT\("nav\." \+ key\)/.test(app));

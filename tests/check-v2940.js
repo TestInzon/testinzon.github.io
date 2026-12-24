@@ -1,0 +1,107 @@
+// check-v2940 — Impostor made playable by real people (v2.94.0).
+// node tests/check-v2940.js — runs the game's own code from the page:
+//   1. the word bank in English and Korean, every clue legal in both;
+//   2. Korean clues are accepted, and give-aways are caught in both languages;
+//   3. bots give an honest human a fair vote, and never run out of clues;
+//   4. each player's card opens only with that player's key;
+//   5. the round can't hang (tie clock, leavers) and the page's own rules.
+const fs = require("fs"), path = require("path"), vm = require("vm");
+const root = path.join(__dirname, "..");
+const read = f => fs.readFileSync(path.join(root, f), "utf8");
+let pass = 0, fail = 0;
+function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n); } }
+const html = read("impostor.html"), css = read("app.css").replace(/\/\*[\s\S]*?\*\//g, ""), app = read("app-common.js");
+const pure = html.split("//__IMPOSTOR_PURE_START__")[1].split("//__IMPOSTOR_PURE_END__")[0];
+const ctx = vm.createContext({ window: {}, console });
+vm.runInContext(read("impostor-bank.js") + "\n" + pure + "\nthis.G = { BANK: window.IMPOSTOR_BANK, impClueError, impWordForms, impBankEntry, impClueWordScore, impMakeImpostorBrain, impBotFaithfulClue, impBotFaithfulVote, impTallyVotes, impPickRandom, impTieExpired, impBotRandomAvatarId };", ctx);
+const G = ctx.G, words = G.BANK.categories.flatMap(c => c.words);
+
+// 1. The bank.
+check("every category has a Korean name", G.BANK.categories.every(c => /[가-힣]/.test(c.nameKo || "")));
+check("48 words, each with a Korean word of its own", words.length === 48 && new Set(words.map(w => w.ko)).size === 48 && words.every(w => /[가-힣]/.test(w.ko)));
+check("five tags each, in both languages", words.every(w => w.tags.length === 5 && (w.tagsKo || []).length === 5));
+const badClues = [];
+words.forEach(w => w.clues.forEach(c => {
+  if (!/[가-힣]/.test(c.k || "")) badClues.push(w.w + ": no Korean for " + c.t);
+  [c.t, c.k].forEach(t => { const e = G.impClueError(t, G.impWordForms(w), []); if (e) badClues.push(w.w + ": \"" + t + "\" " + e); });
+}));
+check("every clue is legal in both languages" + (badClues.length ? " — " + badClues.slice(0, 5).join("; ") : ""), !badClues.length);
+const clue = (w, t) => G.impBankEntry(G.BANK, w).clues.some(c => c.t === t);
+check("clues say what Revelation says: the robe's name is King of Kings (19:16), no temple was seen (21:22), the victors stand beside the sea (15:2)",
+  !clue("Word of God", "on his robe") && !clue("Temple of God", "seen in the city") && !clue("Sea of Glass", "victors stand on it"));
+
+// 2. Clues in either language.
+const lamb = ["Lamb of God", "하나님의 어린 양"], tree = ["Tree of Life", "생명나무"], seals = ["Seven Seals", "일곱 인"];
+check("a Korean clue is accepted", G.impClueError("온유하신 분", lamb, []) === null);
+check("the Korean word is caught, spaced or not", !!G.impClueError("하나님의 어린양", lamb, []) && !!G.impClueError("어린양이에요", lamb, []));
+check("part of a Korean word is caught", !!G.impClueError("큰 나무", tree, []));
+check("the English word is caught too in a mixed room", !!G.impClueError("the lamb", lamb, []));
+check("a one-syllable word doesn't ban every word holding it", G.impClueError("인자하신 분", seals, []) === null);
+check("an apostrophe is not an extra word", G.impClueError("the king's own beloved son", ["Veil"], []) === null);
+check("the same clue twice is refused in Korean", !!G.impClueError("거룩하다", lamb, [{ text: "holy", ko: "거룩하다" }]));
+check("six words are too many", /at most/.test(G.impClueError("one two three four five six", lamb, [])));
+
+// 3. The bots.
+const OWN = ["he is always near", "what we hope for", "my favourite", "a great comfort", "읽을 때마다 좋아요", "제일 기억에 남아요"];
+function solo(bots, level, n){
+  let human = 0, caught = 0;
+  for (let i = 0; i < n; i++){
+    const E = G.BANK.categories[i % 4].words, w = G.impPickRandom(E), imp = 1 + Math.floor(Math.random() * bots);
+    const brain = G.impMakeImpostorBrain({ entries: E }, level), by = {}, prior = [];
+    for (let p = 0; p <= bots; p++){
+      const c = p === 0 ? { t: G.impPickRandom(OWN) } : p === imp ? brain.giveClue(prior) : G.impBotFaithfulClue(w, level, prior);
+      prior.push({ text: c.t, ko: c.k }); by["p" + p] = c.t;
+    }
+    const v = { p0: "p" + (1 + Math.floor(Math.random() * bots)) };
+    for (let p = 1; p <= bots; p++) v["p" + p] = p === imp ? brain.vote(by, "p" + p) : G.impBotFaithfulVote(w, by, "p" + p, level, Math.random, E);
+    const t = G.impTallyVotes(v, Object.keys(by)), a = t.accused || G.impPickRandom(t.leaders);
+    if (a === "p0") human++; if (a === "p" + imp) caught++;
+  }
+  return { human: human / n, caught: caught / n };
+}
+["easy", "medium", "hard"].forEach(level => {
+  const r = solo(4, level, 400);
+  check(level + ": an honest human using their own words is rarely accused (" + Math.round(r.human * 100) + "%, was 84 to 99%)", r.human < 0.3);
+  check(level + ": the impostor is caught more often than the human (" + Math.round(r.caught * 100) + "%)", r.caught > r.human);
+});
+let dry = 0;
+words.forEach(w => { const prior = []; for (let i = 0; i < 9; i++){ const c = G.impBotFaithfulClue(w, "medium", prior); if (!c){ dry++; break; } prior.push({ text: c.t, ko: c.k }); } });
+check("nine faithful bots all find a real clue for every word (" + dry + " ran dry)", dry === 0);
+check("a bot clue carries its Korean", !!G.impBotFaithfulClue(words[0], "easy", []).k);
+const faces = []; for (let i = 0; i < 10; i++) faces.push(G.impBotRandomAvatarId(Math.random, faces));
+check("ten players get ten different pictures", new Set(faces).size === 10);
+
+// 4. Locked cards, run with this machine's own crypto.
+const lockCode = html.slice(html.indexOf("const IMP_KEY_STORE"), html.indexOf("function impAccountFields("));
+(async function(){
+  const mk = () => vm.createContext({ window: { crypto: globalThis.crypto }, impState: {}, sessionStorage: { d: {}, setItem(k, v){ this.d[k] = v; }, getItem(k){ return this.d[k] || null; } }, btoa, atob, TextEncoder, TextDecoder, Uint8Array });
+  const host = mk(), a = mk(), b = mk();
+  [host, a, b].forEach(c => vm.runInContext(lockCode, c));
+  const players = { a: { cardKey: await a.impMintCardKey("a") }, b: { cardKey: await b.impMintCardKey("b") } };
+  const out = await host.impLockCards({ a: { round: 1, role: "faithful", word: "Alpha and Omega" }, b: { round: 1, role: "impostor" } }, players);
+  const raw = JSON.stringify(out);
+  check("the room data holds no word and no role", !/Alpha|faithful|impostor|"role"|"word"/.test(raw));
+  check("both cards are the same length", out.a.box.length === out.b.box.length);
+  check("each player opens their own card", (await a.impOpenCard(out.a, "a")).word === "Alpha and Omega" && (await b.impOpenCard(out.b, "b")).role === "impostor");
+  check("nobody opens another player's card", (await b.impOpenCard(out.a, "b")).role === "locked");
+  a.impState.cardKey = null;
+  check("a refreshed page still opens its card", (await a.impOpenCard(out.a, "a")).word === "Alpha and Omega");
+
+  // 5. The page.
+  check("a tie has an end", G.impTieExpired({ tie: { endsAt: 5 } }, 6) && !G.impTieExpired({ tie: { endsAt: 5 } }, 4) && !G.impTieExpired({ tie: {} }, 9));
+  check("a dropped host doesn't close the room", !/onDisconnect\(\)\.set\("closed"\)/.test(html));
+  const glue = html.slice(html.indexOf("//__IMPOSTOR_PURE_END__")).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  check("game lines are stored as keys, so each screen reads its own language", !/impChatPushEvent\(|impChatPush\([^)]*RRG\.t\(/.test(glue));
+  check("no English sentence is written into the page by hand", !/(textContent|innerHTML|SetStatus\(|SetGameStatus\()[^;\n]*"[A-Z][a-z]+ [a-z]+ [a-z]+/.test(glue));
+  const evs = [...new Set([...glue.matchAll(/"(imp\.[A-Za-z0-9]+)"/g)].map(m => m[1]))], missing = evs.filter(k => !app.includes('"' + k + '":'));
+  check("every text the page asks for exists" + (missing.length ? " — " + missing.join(", ") : ""), !missing.length);
+  const koLatin = [...app.matchAll(/"(imp\.[A-Za-z0-9]+|nav\.impostor|page\.impostor)":\s*\{ en: "(?:[^"\\]|\\.)*", ko: "((?:[^"\\]|\\.)*)"/g)].filter(m => /Impostor/.test(m[2])).map(m => m[1]);
+  check("Korean texts call the game 임포스터" + (koLatin.length ? " — " + koLatin.join(", ") : ""), !koLatin.length);
+  ["[data-layout=\"rail\"]{", "[data-layout=\"rail\"][data-rail=\"collapsed\"]{", "[data-rail=\"collapsed\"] .sd-rail-body{", "[data-rail=\"collapsed\"] .sd-rail-strip{"].forEach(s =>
+    check("side panel rule reaches both game stages: " + s, css.split("\n").some(l => l.includes("#stageRoot" + s.slice(0, -1)) && l.includes("#impStageRoot" + s))));
+  check("the chat never opens as a sheet by itself", (html.match(/impSheetSet\(true/g) || []).length === (html.match(/addEventListener\("click", function\(\)\{ impSheetSet\(true/g) || []).length);
+  check("the reveal has a backdrop", /#impAnnounce\{ background:var\(--panel\)/.test(css));
+  check("the game stays hidden from the menus until the owner brings it back", !/href="impostor\.html/.test(read("home.html") + read("friends.html") + read("nav-groups.js")));
+  console.log("check-v2940: " + pass + "/" + (pass + fail));
+  process.exit(fail ? 1 : 0);
+})();
