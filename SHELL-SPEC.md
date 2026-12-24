@@ -121,31 +121,10 @@ Behaviours, "Outside press closes the menu card").
 > scrolls internally now (`.sidebar { overflow-y: auto }`).
 > Origin's drawer mirrors both in the same commit.
 
-**Messages unread badge (v2.4.0; retired v2.27.0, above):** the Messages item additionally
-carried `span.sb-badge#sbMsgBadge` — the total unread direct-message
-count across all conversations (from the `dms/<convKey>/meta` unread
-counts, via the `users/<uid>/dmIndex` listeners in `app-common.js`).
-Hidden at zero; capped display "99+"; a fixed-size pill
-(min-width 22px, height 22px) so a count arriving never changes the
-item's box. (The mini sidebar's corner variant went away with the
-mini state in v2.5.6 — this in-item pill is the only form.)
-
-**Badge visibility setting (v2.5.7 — the owner, 16 Dec 2026: the badge is
-wanted, "but can be disabled in the big settings"; v2.27.0: the
-Settings panel that carries this toggle is hidden while Messages
-is hidden — the preference stays stored, inert, and returns with
-the panel):** the preference
-**`showMsgBadge`**, default ON, lives in the big Settings page only
-(💬 Messages panel — never in the profile panel). Storage mirrors the
-theme pref exactly: localStorage `tp_msg_badge` ("on" | "off";
-unset = on) on the device, synced for signed-in players through
-Firebase **`users/<uid>/prefs/showMsgBadge`** (boolean; the account
-value wins on sign-in and is mirrored locally; a change writes
-both). OFF hides the badge on the hub sidebar AND in Origin's
-drawer (the shared pref is the contract); the unread counting
-underneath never stops, so re-enabling shows the true total at
-once. The owner also ruled the Messages LINK and the badge both belong
-in Origin's drawer — see Known differences, item 5.
+**Private messages: removed (v2.105.0).** The page, its code, its badge,
+its settings switch and its words are gone from both shells. Older notes
+in this file that mention a Messages item, badge or `showMsgBadge` are
+history only. Lobby chat in the games is a different thing and stays.
 
 **Friend-request badge (v2.14.0):** the Friends item additionally
 carries `span.sb-badge#sbFriendBadge` — the count of INCOMING friend

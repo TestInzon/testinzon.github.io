@@ -848,12 +848,10 @@ const RRG = {
   // { in: {uid: {name, code, ts}}, out: {uid: {name, code, ts}} } —
   // a request exists = pending; there is no status field.
   friendRequests: { in: {}, out: {} }, friendReqInfo: {},
-  dmUnreadTotal: 0,
   _auth: null, _db: null, _started: false,
   _cbs: [], _listeners: [], _friendRefs: {}, _reqRefs: {}, _presenceRef: null,
   // v2.24.1: per-connection presence state (see rrgSetPresence).
-  _presenceConnRef: null, _presenceConnId: null, _presenceWatch: false, _presenceOff: false,
-  _dmRefs: {}, _dmMetas: {}
+  _presenceConnRef: null, _presenceConnId: null, _presenceWatch: false, _presenceOff: false
 };
 // v2.64.2: these three were assigned up with the counters (v2.63.0),
 // above this declaration — a top-level use of RRG before `const RRG`
@@ -1255,7 +1253,6 @@ function rrgDetachUserListeners(){
     try { refs.presenceRef.off("value", refs.presenceCb); } catch(e){}
   });
   RRG._reqRefs = {};
-  rrgDmDetach();
 }
 function rrgSyncFriendListeners(){
   const db = RRG._db;
@@ -1328,7 +1325,7 @@ function rrgSyncFriendListeners(){
 // request rows render with live names / avatars / presence exactly
 // like friend rows (the {name, code, ts} snapshot on the entry is the
 // fallback). Profile + presence only — a pending request unlocks
-// nothing else (no trackers, no achievements, no DMs).
+// nothing else (no trackers, no achievements).
 function rrgSyncRequestListeners(){
   const db = RRG._db;
   if (!db) return;
@@ -1388,13 +1385,6 @@ function rrgAttachUserListeners(){
   rrgListen(db.ref("users/" + uid + "/friends"), function(snapshot){
     RRG.friends = snapshot.val() || {};
     rrgSyncFriendListeners();
-    // v2.24.2 (F9): the DM unread total derives which
-    // conversations are closed from THIS node (rrgDmRecount),
-    // so a removal — or a re-friending — re-derives the total
-    // and the badges that mirror it, without waiting for the
-    // next message to land.
-    rrgDmRecount();
-    rrgRenderDmBadge();
     rrgEmit();
   });
   // Showdown invites (v2.2.0, item 7): friends write invitations into
@@ -1448,12 +1438,6 @@ function rrgAttachUserListeners(){
   rrgListen(db.ref("users/" + uid + "/prefs/lang"), function(snapshot){
     rrgLangAdoptAccount(snapshot.val());
   });
-  // Messages badge preference (v2.5.7): same prefs node, same
-  // pattern — the account's stored value wins on sign-in and is
-  // mirrored into localStorage (see rrgMsgBadgeAdoptAccount).
-  rrgListen(db.ref("users/" + uid + "/prefs/showMsgBadge"), function(snapshot){
-    rrgMsgBadgeAdoptAccount(snapshot.val());
-  });
   // v2.59.0: the Live score counter is a Fast & Victorious game
   // setting now (room field showLiveCounter, or the solo setup
   // switch), so prefs/showLiveCounter is no longer read. Stored
@@ -1489,40 +1473,6 @@ function rrgAttachUserListeners(){
   // v2.68.0: the choices pages asked to follow the player
   // (game setups, Fast & Victorious personal bests, Origin).
   rrgPrefAttachAll(db, uid);
-  // Direct messages (v2.4.0): the dmIndex listener drives the
-  // per-conversation meta listeners behind the sidebar unread badge.
-  rrgDmAttachIndex();
-}
-// ── Messages badge preference (v2.5.7 — the owner, 16 Dec 2026: the
-// unread badge is wanted, "but can be disabled in the big settings") ──
-// showMsgBadge, default ON. One preference, two stores, exactly like
-// the theme pref above: the device mirror is localStorage
-// tp_msg_badge ("on" | "off"; unset = on), and signed-in players
-// sync through Firebase users/<uid>/prefs/showMsgBadge (a boolean) —
-// the account value wins on sign-in and is mirrored locally, and
-// changing the setting writes both. The toggle itself lives ONLY in
-// the big Settings page (the owner's words), never in the profile panel.
-// OFF hides the badge — on this sidebar and, through the shared
-// pref, in Origin's drawer — while the unread counting underneath
-// never stops, so switching it back on shows the true total at once.
-const MSG_BADGE_KEY = "tp_msg_badge";
-function msgBadgePref(){ return lsGet(MSG_BADGE_KEY) !== "off"; }
-RRG.msgBadgePref = msgBadgePref;
-RRG.setMsgBadge = function(on){
-  lsSet(MSG_BADGE_KEY, on ? "on" : "off");
-  rrgRenderDmBadge();
-  if (RRG.user && RRG._db){
-    try { RRG._db.ref("users/" + RRG.user.uid + "/prefs/showMsgBadge").set(!!on); } catch(e){}
-  }
-  return true;
-};
-// The account's stored value wins on sign-in (the prefs listener in
-// rrgAttachUserListeners feeds values through here). A non-boolean
-// (nothing stored yet) leaves the device preference untouched.
-function rrgMsgBadgeAdoptAccount(value){
-  if (typeof value !== "boolean") return;
-  lsSet(MSG_BADGE_KEY, value ? "on" : "off");
-  rrgRenderDmBadge();
 }
 // ── Achievements (v2.9.0 — the owner, 18 Dec 2026, ~2:55 AM AEDT:
 // "add Achievements in the public profile list (with a way to see
@@ -2104,7 +2054,7 @@ window.addEventListener("load", function(){
   document.querySelectorAll('input[type="range"]').forEach(function(el){ RRG.paintRange(el); });
 });
 // ── Achievements visibility preference (v2.9.0) ──
-// showAchievements, default ON — the msgBadge pattern (device
+// showAchievements, default ON — one preference, two stores (device
 // mirror in localStorage tp_show_achievements; the account value
 // at users/<uid>/prefs/showAchievements wins on sign-in), PLUS
 // the public mirror on the profile (showAchievements, like
@@ -2165,86 +2115,8 @@ function rrgStatusAdoptAccount(value){
   }
   rrgEmit();
 }
-// ── Direct messages (v2.4.0 — the owner, 16 Dec 2026: "definitely only
-// between friends", and the messages live in "a Messages TAB within
-// the navigation bar kind of like how they do it in discord"; brought
-// forward the same evening: "That's also work on the direct
-// messaging system for friends") ──
-// This reverses the v2.0.0 "lobby chat only — no private DMs" line,
-// on the owner's word, with his two settled design points: friends ONLY,
-// and a Messages tab in the sidebar, Discord-style (conversation
-// list + open thread). Data model (RTDB, project
-// thirteen-pages-project):
-//   dms/<convKey>/meta      { participants: {uidA: true, uidB: true},
-//                             lastText, lastTs,
-//                             unread: {uidA: n, uidB: n} }
-//   dms/<convKey>/messages/<pushId>  { from, text, ts }
-// convKey = the two uids sorted and joined with "__" — one
-// conversation per pair, derivable by either side with no lookup.
-// A per-user index (users/<uid>/dmIndex/<convKey> = true) says
-// which conversations are mine; this module listens to the index
-// and to every conversation's meta, so the sidebar unread badge
-// and the Messages page stay live on every page. Sending is gated
-// three ways here (and again by the database rules): signed in, a
-// confirmed friend (users/<uid>/friends), and the shared
-// profanity/slander filter — the same guard as names, descriptions
-// and lobby chat. If a friendship ends, the thread stays readable
-// but the composer closes (the Messages page shows the note);
-// history is never deleted. In-app only: no push notifications.
-const DM_MAX_LEN = 1000;
-function dmConvKey(uidA, uidB){
-  return [String(uidA), String(uidB)].sort().join("__");
-}
-function dmOtherUid(convKey, myUid){
-  const parts = String(convKey || "").split("__");
-  if (parts.length !== 2) return "";
-  if (parts[0] === myUid) return parts[1];
-  if (parts[1] === myUid) return parts[0];
-  return "";
-}
-function dmIsFriend(friendUid){
-  return !!(RRG.user && friendUid && RRG.friends && RRG.friends[friendUid]);
-}
-function rrgDmRecount(){
-  let total = 0;
-  if (RRG.user){
-    const uid = RRG.user.uid;
-    Object.keys(RRG._dmMetas).forEach(function(key){
-      const meta = RRG._dmMetas[key];
-      if (!meta || !meta.unread || typeof meta.unread[uid] !== "number") return;
-      // v2.24.2 (defect hunt F9): a conversation whose other side
-      // is no longer a friend is CLOSED — the thread stays
-      // readable in place, read-only, exactly as it always has,
-      // but its stored unread NEVER counts: not in this total,
-      // and so not in the sidebar badge or the door badge that
-      // mirror it. A message that somehow lands in a closed
-      // conversation (a send already queued while the friendship
-      // ended — see the dmSend server gate) arrives as history,
-      // not as a fresh DM. Closedness is DERIVED from the friends
-      // node — the same source of truth that closes the composer
-      // — so it can never go stale: re-friending reopens the
-      // count with the friendship, no stamp to un-write.
-      const other = dmOtherUid(key, uid);
-      if (other && !dmIsFriend(other)) return;
-      total += meta.unread[uid];
-    });
-  }
-  RRG.dmUnreadTotal = total;
-  return total;
-}
-function rrgRenderDmBadge(){
-  const badge = $("sbMsgBadge");
-  if (!badge) return;
-  const total = RRG.dmUnreadTotal || 0;
-  badge.textContent = total > 99 ? "99+" : String(total);
-  // v2.5.7: the badge also hides while the owner's showMsgBadge setting
-  // is off — the count itself keeps updating underneath either way.
-  badge.hidden = !msgBadgePref() || total <= 0;
-  rrgRenderDoorBadge();
-}
-// v2.14.0: the Friends item's incoming-request badge — the same
-// pill, the same in-place update pattern as the Messages badge
-// above, driven by the friendRequests listener. Incoming count
+// v2.14.0: the Friends item's incoming-request badge — a small
+// pill updated in place, driven by the friendRequests listener. Incoming count
 // only (outgoing requests are not actionable, so they never
 // badge); no visibility setting in v1.
 function rrgFriendRequestCount(){
@@ -2284,22 +2156,12 @@ RRG.renderHomeBadge = rrgRenderHomeBadge;
 // hamburger menu" — and for a friend request too, "not just
 // message"). span.tb-badge#sbDoorBadge rides the menu button
 // itself — the one shell control visible on every page without
-// opening anything — and shows the COMBINED count: unread DMs +
-// incoming friend requests. It is a MIRROR, never a second
-// counter: the sum is computed here from the same state the two
-// sidebar badges render from (RRG.dmUnreadTotal, fed by the
-// dmIndex/meta listeners; rrgFriendRequestCount(), fed by the
-// friendRequests listener), and it re-renders from inside those
-// badges' own renderers above, so it can never drift from them.
-// Guests have no account, no DMs and no requests: always zero,
-// never a badge. The Messages component obeys showMsgBadge
-// exactly as the sidebar Messages badge does — a player who
-// turned message badges off wants no message count anywhere —
-// while friend requests have no pref, so they always count.
-// (The sidebar badges' own behaviour is untouched.)
-// v2.27.0: the DM component is removed from the sum (see
-// rrgDoorBadgeCount) — the paragraph above describes the
-// v2.18.3–v2.26.x behaviour, kept as history. The badge
+// opening anything — and shows the COMBINED count: incoming
+// friend requests + pending game invites. It is a MIRROR, never
+// a second counter: the sum is computed here from the same state
+// the two sidebar badges render from, and it re-renders from
+// inside their own renderers, so it can never drift from them.
+// Guests have no account: always zero, never a badge. The badge
 // itself is aria-hidden duplication; the count reaches assistive
 // tech through the button's label instead (rrgDoorBadgeLabel).
 function rrgDoorBadgeCount(){
@@ -2309,13 +2171,6 @@ function rrgDoorBadgeCount(){
   // maintains for the homepage cards — still one mirror, never
   // a second counter — and, like friend requests, invites have
   // no visibility pref, so they always count.
-  // v2.27.0 (the owner, 21 Dec 2026): the DM component LEAVES the
-  // sum — Messages is hidden outside lobbies, and SHELL-SPEC's
-  // traceability rule says every counted component maps to
-  // exactly one badged menu item; with no Messages item there
-  // is nothing for a DM count to trace to. Unread DMs are
-  // still counted underneath (RRG.dmUnreadTotal keeps its
-  // listeners) — they simply surface nowhere while hidden.
   return rrgFriendRequestCount() +
     Object.keys(RRG.invites || {}).length;
 }
@@ -2343,8 +2198,7 @@ RRG.doorBadgeCount = rrgDoorBadgeCount;
 // on the device (a background tab counts; a fully closed
 // browser hears nothing until the site is next opened). The
 // Blaze / true-push tier stays parked by the owner's decision.
-// The preference follows the msgBadge pattern with the default
-// FLIPPED — notifications are opt-in, default OFF: the device
+// Notifications are opt-in, default OFF: the device
 // mirror is localStorage tp_device_notifications ("on" | "off";
 // unset = off) and signed-in players sync through Firebase
 // users/<uid>/prefs/deviceNotifications (the account value wins
@@ -2354,8 +2208,7 @@ RRG.doorBadgeCount = rrgDoorBadgeCount;
 // (RRG.enableDeviceNotifications), and a refusal turns the
 // pref back off with the switch, plus a note under it.
 // The engine is fed by the SAME listeners that feed the badges
-// — the dmIndex/meta listeners (DMs), the friendRequests
-// listener, the invites listener — and keeps a per-session
+// — the friendRequests listener, the invites listener — and keeps a per-session
 // "seen" ledger per kind, baselined on each listener's first
 // sync after sign-in: pre-existing items NEVER pop, a reconnect
 // re-sync cannot re-pop (the ledger only ever advances), and
@@ -2424,15 +2277,12 @@ RRG.enableDeviceNotifications = function(){
 const notifyTabId = "tab-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 const notifySeen = {
   uid: null,
-  dmBase: null, dmTs: {},
   frBase: false, frTs: {},
   invBase: false, invTs: {}
 };
 let notifyLeaseTimer = null, notifyLeaseHeld = false, notifyInitDone = false;
 function rrgNotifyReset(){
   notifySeen.uid = RRG.user ? RRG.user.uid : null;
-  notifySeen.dmBase = null;
-  notifySeen.dmTs = {};
   notifySeen.frBase = false; notifySeen.frTs = {};
   notifySeen.invBase = false; notifySeen.invTs = {};
 }
@@ -2478,12 +2328,6 @@ function rrgNotifyBeat(){
 function rrgNotifyIsLeader(){ rrgNotifyBeat(); return notifyLeaseHeld; }
 // ── Already-looking-at-it checks ──
 // A pop-up is for what the player is NOT already seeing:
-//   DM — suppressed only when this tab is visible AND the
-//     Messages page has THIS conversation open (the deep-link
-//     hash, or the page's open-thread hook — messages.html sets
-//     window.__rrgOpenDmUid in openThread, which also covers a
-//     thread opened from the list, where the hash never moves).
-//     Other conversations still pop; a hidden tab always pops.
 //   Friend request — suppressed when this tab is visible AND
 //     the Friends page is the one addressed (friends.html;
 //     home.html#friends until v2.32.0, when Friends became a
@@ -2497,14 +2341,6 @@ function rrgNotifyIsLeader(){ rrgNotifyBeat(); return notifyLeaseHeld; }
 //     in silence at the top of the page).
 function rrgNotifyPageIs(re){
   try { return re.test(window.location.pathname || ""); } catch(e){ return false; }
-}
-function rrgNotifyViewingDm(otherUid){
-  try {
-    if (typeof document === "undefined" || document.visibilityState !== "visible") return false;
-    if (!rrgNotifyPageIs(/(^|\/)messages\.html$/)) return false;
-    if (window.__rrgOpenDmUid) return window.__rrgOpenDmUid === otherUid;
-    return (window.location.hash || "").replace(/^#/, "") === otherUid;
-  } catch(e){ return false; }
 }
 function rrgNotifyViewingRequests(){
   try {
@@ -2563,57 +2399,6 @@ function rrgNotifyFire(evt){
   } catch(e){ return false; }
 }
 RRG.notifyFire = rrgNotifyFire;
-function rrgNotifySnippet(text){
-  const t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
-  return t.length > 90 ? t.slice(0, 90) + "…" : t;
-}
-// The dmIndex baseline: the FIRST index snapshot after sign-in
-// records which conversations already exist; their first meta
-// snapshots baseline too (below), so nothing that predates
-// this session ever pops.
-function rrgNotifyObserveDmIndex(index){
-  if (!RRG.user) return;
-  if (notifySeen.uid !== RRG.user.uid) rrgNotifyReset();
-  if (notifySeen.dmBase) return;
-  const base = {};
-  Object.keys(index || {}).forEach(function(key){ base[key] = true; });
-  notifySeen.dmBase = base;
-}
-function rrgNotifyObserveDm(convKey, meta){
-  if (!RRG.user || !convKey || !meta) return;
-  if (notifySeen.uid !== RRG.user.uid) rrgNotifyReset();
-  rrgNotifyBeat();
-  const me = RRG.user.uid;
-  const lastTs = typeof meta.lastTs === "number" ? meta.lastTs : 0;
-  const seen = notifySeen.dmTs[convKey];
-  if (seen === undefined){
-    // First snapshot for this conversation in this session.
-    // A baseline conversation (or any conversation seen before
-    // the baseline landed) is recorded, never popped; a
-    // conversation that appeared AFTER the baseline is itself
-    // the arrival — fall through to the pop-up check.
-    if (!notifySeen.dmBase || notifySeen.dmBase[convKey]){
-      notifySeen.dmTs[convKey] = lastTs;
-      return;
-    }
-  }
-  if (lastTs > (seen || 0)){
-    // The ledger advances whether or not a pop-up fires (pref
-    // off, permission missing, already looking) — an arrival
-    // is considered exactly once.
-    notifySeen.dmTs[convKey] = lastTs;
-    // v2.27.0 (the owner, 21 Dec 2026): DM arrivals NO LONGER POP.
-    // Messages is hidden outside lobbies, so a pop-up would
-    // announce a place the player cannot go (its url was the
-    // messages.html deep link). The ledger above still
-    // advances exactly as it did — including the v2.24.2 (F9)
-    // closed-conversation rule, which is now moot but harmless
-    // — so if Messages ever returns, nothing that arrived
-    // while it was hidden replays as a fresh pop. Friend-
-    // request and game-invite pop-ups are untouched.
-  }
-}
-RRG.notifyObserveDm = rrgNotifyObserveDm;
 function rrgNotifyObserveFriendRequests(){
   if (!RRG.user) return;
   if (notifySeen.uid !== RRG.user.uid) rrgNotifyReset();
@@ -3080,132 +2865,6 @@ function rrgInviteBannerRoomEnded(code){
 // A language switch re-renders the card in the new language,
 // like every other surface (pages re-render on tp-lang-change).
 document.addEventListener("tp-lang-change", function(){ rrgInviteBannerSync(); });
-function rrgDmSyncMetaListeners(index){
-  const db = RRG._db;
-  if (!db || !RRG.user) return;
-  const wanted = index || {};
-  Object.keys(RRG._dmRefs).forEach(function(key){
-    if (!wanted[key]){
-      try { RRG._dmRefs[key].ref.off("value", RRG._dmRefs[key].cb); } catch(e){}
-      delete RRG._dmRefs[key];
-      delete RRG._dmMetas[key];
-    }
-  });
-  Object.keys(wanted).forEach(function(key){
-    if (RRG._dmRefs[key]) return;
-    const ref = db.ref("dms/" + key + "/meta");
-    const cb = function(snapshot){
-      RRG._dmMetas[key] = snapshot.val() || null;
-      rrgDmRecount();
-      rrgRenderDmBadge();
-      // v2.20.0: a genuinely new incoming message in this
-      // conversation may pop a device notification.
-      rrgNotifyObserveDm(key, RRG._dmMetas[key]);
-      rrgEmit();
-    };
-    RRG._dmRefs[key] = { ref: ref, cb: cb };
-    ref.on("value", cb, function(){});
-  });
-  rrgDmRecount();
-  rrgRenderDmBadge();
-}
-function rrgDmAttachIndex(){
-  if (!RRG.user || !RRG._db) return;
-  rrgListen(RRG._db.ref("users/" + RRG.user.uid + "/dmIndex"), function(snapshot){
-    // v2.20.0: the first index snapshot after sign-in is the
-    // notification baseline — record it BEFORE the meta
-    // listeners attach, so pre-existing conversations baseline.
-    rrgNotifyObserveDmIndex(snapshot.val() || {});
-    rrgDmSyncMetaListeners(snapshot.val() || {});
-  });
-}
-function rrgDmDetach(){
-  Object.keys(RRG._dmRefs).forEach(function(key){
-    try { RRG._dmRefs[key].ref.off("value", RRG._dmRefs[key].cb); } catch(e){}
-  });
-  RRG._dmRefs = {};
-  RRG._dmMetas = {};
-  RRG.dmUnreadTotal = 0;
-  rrgRenderDmBadge();
-}
-// Send one direct message. Returns { ok, msg?, key? } and never
-// throws. The whole send is ONE root update — meta (preview +
-// unread maths), the message itself, and both sides' dmIndex
-// entries land together or not at all. The sender's own unread
-// for the conversation zeroes: replying means you've seen it.
-RRG.dmSend = async function(friendUid, rawText){
-  if (!RRG.user || !RRG._db) return { ok: false, msg: rrgT("dm.signInFirst") };
-  if (!dmIsFriend(friendUid)) return { ok: false, msg: rrgT("dm.onlyFriends") };
-  const text = String(rawText || "").trim().replace(/\s+/g, " ").slice(0, DM_MAX_LEN);
-  if (!text) return { ok: false, msg: rrgT("dm.writeFirst") };
-  if (containsProfanity(text)) return { ok: false, msg: rrgT("dm.notAllowed") };
-  const me = RRG.user.uid;
-  const key = dmConvKey(me, friendUid);
-  const db = RRG._db;
-  // v2.24.2 (defect hunt F9): the local check above reads THIS
-  // client's last-heard friends state — a send fired inside the
-  // unfriend race window (or composed against a stale snapshot)
-  // passed it while the friendship was already gone on the
-  // server, and the unconditional write below landed the message
-  // in a thread the recipient had just closed, unread badge and
-  // all. The gate is now re-proven against the SERVER before
-  // anything is written: a transaction on my OWN friends entry
-  // for this person (owner-read, owner-write — the published
-  // rules already allow both, no rules change) whose update
-  // function only OBSERVES the current value and writes it back
-  // unchanged. If the entry is gone, the send refuses with the
-  // same honest answer the local check gives; if the gate
-  // itself cannot run, the send fails as a send failure rather
-  // than slipping through ungated.
-  let gateState = "error";
-  try {
-    await db.ref("users/" + me + "/friends/" + friendUid).transaction(function(cur){
-      gateState = cur ? "friends" : "gone";
-      return cur;
-    });
-  } catch(e){ gateState = "error"; }
-  if (gateState === "gone") return { ok: false, msg: rrgT("dm.onlyFriends") };
-  if (gateState !== "friends") return { ok: false, msg: rrgT("dm.sendFailed") };
-  const now = firebase.database.ServerValue.TIMESTAMP;
-  const meta = RRG._dmMetas[key] || null;
-  const theirUnread = (meta && meta.unread && typeof meta.unread[friendUid] === "number") ? meta.unread[friendUid] : 0;
-  const participants = {};
-  participants[me] = true;
-  participants[friendUid] = true;
-  const unread = {};
-  unread[me] = 0;
-  unread[friendUid] = theirUnread + 1;
-  const msgRef = db.ref("dms/" + key + "/messages").push();
-  const updates = {};
-  updates["dms/" + key + "/meta"] = { participants: participants, lastText: text, lastTs: now, unread: unread };
-  updates["dms/" + key + "/messages/" + msgRef.key] = { from: me, text: text, ts: now };
-  updates["users/" + me + "/dmIndex/" + key] = true;
-  updates["users/" + friendUid + "/dmIndex/" + key] = true;
-  try {
-    await db.ref().update(updates);
-    return { ok: true, key: key };
-  } catch(e){
-    return { ok: false, msg: rrgT("dm.sendFailed") };
-  }
-};
-// Zero my unread count for one conversation (opening the thread,
-// and again whenever a message lands while it's open). A no-op
-// when it's already zero, so it never writes pointlessly.
-RRG.dmMarkRead = function(convKey){
-  if (!RRG.user || !RRG._db || !convKey) return;
-  const me = RRG.user.uid;
-  const meta = RRG._dmMetas[convKey];
-  if (!meta || !meta.unread || !meta.unread[me]) return;
-  try {
-    const p = RRG._db.ref("dms/" + convKey + "/meta/unread/" + me).set(0);
-    if (p && p.catch) p.catch(function(){});
-  } catch(e){}
-};
-// Exposed for the Messages page (and the test harness).
-RRG.dmConvKey = dmConvKey;
-RRG.dmOtherUid = dmOtherUid;
-RRG.dmIsFriend = dmIsFriend;
-
 // ── Language (v2.21.0 — the owner, commissioned 18 Dec 2026: a Korean
 // global language selector for the whole Project) ──
 // ONE language preference for the whole 13 Pages Project, following
@@ -3225,7 +2884,7 @@ RRG.dmIsFriend = dmIsFriend;
 // the test suite holds the mirror identical for shared keys.
 // UI CHROME ONLY: Bible texts already ship their own Korean
 // translation and are untouched, and user-generated content (names,
-// descriptions, chat, DMs) is NEVER translated — only the strings
+// descriptions, chat) is NEVER translated — only the strings
 // in the table below, looked up through the ONE lookup, RRG.t.
 // Dates, times and numbers render through Intl in the selected
 // language (RRG.fmtDate / RRG.fmtTime / RRG.fmtNum).
@@ -3447,12 +3106,6 @@ const RRG_STRINGS = {
   "fr.removeFailedShort": { en: "That friend couldn't be removed just then.", ko: "그 친구를 삭제하지 못했어요." },
   "fr.removed":      { en: "{name} removed from your friends.", ko: "{name}님을 친구에서 삭제했어요." },
   "fr.removeFailed": { en: "That friend couldn't be removed just then. Please check your connection and try again.", ko: "그 친구를 삭제하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
-  /* ── direct messages (engine messages) ── */
-  "dm.signInFirst":  { en: "Sign in first, then you can message friends.", ko: "먼저 로그인하면 친구에게 메시지를 보낼 수 있어요." },
-  "dm.onlyFriends":  { en: "You can only message people on your friends list.", ko: "친구 목록에 있는 사람에게만 메시지를 보낼 수 있어요." },
-  "dm.writeFirst":   { en: "Write a message first.", ko: "먼저 메시지를 적어 주세요." },
-  "dm.notAllowed":   { en: "That message isn't allowed — please reword it.", ko: "사용할 수 없는 메시지예요 — 다르게 적어 주세요." },
-  "dm.sendFailed":   { en: "That message couldn't be sent just then. Please check your connection and try again.", ko: "메시지를 보내지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
   /* ── device notifications ── */
   "notify.aFriend":  { en: "A friend", ko: "친구" },
   "notify.someone":  { en: "Someone", ko: "누군가" },
@@ -3696,28 +3349,8 @@ const RRG_STRINGS = {
   "profile.cementH":   { en: "Make this a proper account", ko: "정식 계정으로 만들기" },
   "profile.cementNote": { en: "Keep this name, character and description as a real account, so your future stats, personal trackers and friends are saved. Your guest session's numbers stay behind — a proper account starts fresh.", ko: "이 이름, 캐릭터, 설명을 정식 계정으로 지켜서 앞으로의 기록, 개인 진도표, 친구를 저장하세요. 게스트 세션의 숫자는 따라가지 않아요 — 정식 계정은 새로 시작해요." },
   "profile.cementBtn": { en: "Continue to sign in →", ko: "로그인하러 가기 →" },
-  /* ── messages page (messages.html) ── */
-  "msg.title":         { en: "Messages", ko: "메시지" },
-  "msg.subtitle":      { en: "Share a word of encouragement among friends?", ko: "친구들과 격려의 말을 나눠 볼까요?" },
-  "msg.loading":       { en: "Loading your messages…", ko: "메시지를 불러오는 중…" },
-  "msg.gateH":         { en: "Messages are for signed-in friends", ko: "메시지는 로그인한 친구끼리만" },
-  "msg.gateText":      { en: "Direct messages are private chats between friends on the 13 Pages Project, so they need an account — guests can't send or receive them. <a href=\"index.html\">Sign in</a>, add a friend from the Home page, and you'll be able to message them here.", ko: "다이렉트 메시지는 13페이지 프로젝트에서 친구끼리 나누는 비공개 대화라 계정이 필요해요 — 게스트는 보낼 수도 받을 수도 없어요. <a href=\"index.html\">로그인</a>하고 홈에서 친구를 추가하면 여기서 메시지를 보낼 수 있어요." },
-  "msg.gateOff":       { en: "Accounts are unavailable right now, so messages can't load. Please try again later.", ko: "지금은 계정을 쓸 수 없어 메시지를 불러올 수 없어요. 나중에 다시 시도해 주세요." },
-  "msg.conversations": { en: "Conversations", ko: "대화" },
-  "msg.options":       { en: "Conversation options", ko: "대화 옵션" },
-  "msg.newMessage":    { en: "New message", ko: "새 메시지" },
-  "msg.noFriends":     { en: "You don't have any friends yet — messages are between friends. Share your friend code from the <a href=\"home.html\">Home page</a>, or add a friend with theirs, and they'll appear here.", ko: "아직 친구가 없어요 — 메시지는 친구끼리 나누는 거예요. <a href=\"home.html\">홈</a>에서 내 친구 코드를 공유하거나 친구의 코드로 추가하면 여기에 나타나요." },
-  "msg.threadAria":    { en: "Conversation", ko: "대화 내용" },
-  "msg.pickH":         { en: "Pick a conversation", ko: "대화를 고르세요" },
-  "msg.pickSub":       { en: "Choose a friend on the left to read your chat, or start a new one under “New message”.", ko: "왼쪽에서 친구를 골라 대화를 읽거나, “새 메시지”에서 새 대화를 시작하세요." },
-  "msg.backAria":      { en: "Back to conversations", ko: "대화 목록으로" },
-  "msg.inputPh":       { en: "Message your friend…", ko: "친구에게 메시지…" },
+  /* the Send button of the games' lobby chats */
   "msg.send":          { en: "Send", ko: "보내기" },
-  "msg.yesterday":     { en: "Yesterday", ko: "어제" },
-  "msg.today":         { en: "Today", ko: "오늘" },
-  "msg.startConvo":    { en: "Start a conversation", ko: "대화 시작하기" },
-  "msg.emptyList":     { en: "No conversations yet — pick a friend under “New message” to say hello.", ko: "아직 대화가 없어요 — “새 메시지”에서 친구를 골라 인사해 보세요." },
-  "msg.threadSub":     { en: "A friend on the 13 Pages Project", ko: "13페이지 프로젝트의 친구" },
   "status.section":    { en: "Status", ko: "상태" },
   /* v2.79.0: friends online (Home row + top-bar count) */
   "fo.title":          { en: "Friends online", ko: "온라인 친구" },
@@ -3727,8 +3360,6 @@ const RRG_STRINGS = {
   "fo.addFriend":      { en: "Add a friend", ko: "친구 추가하기" },
   "fo.all":            { en: "All friends", ko: "모든 친구" },
   "fo.btnLabel":       { en: "Friends online: {n}", ko: "온라인 친구: {n}명" },
-  "msg.readonly":      { en: "You and {name} aren't friends anymore, so this conversation is read-only — your history stays here. Re-add them from the Friends list on the Home page to keep chatting.", ko: "{name}님과 더 이상 친구가 아니라 이 대화는 읽기 전용이에요 — 기록은 그대로 남아요. 계속 대화하려면 홈의 친구 목록에서 다시 추가하세요." },
-  "msg.emptyThread":   { en: "No messages yet — say hello!", ko: "아직 메시지가 없어요 — 인사해 보세요!" },
   /* ── settings page (settings.html) ── */
   "set.title":         { en: "Settings", ko: "설정" },
   /* v2.59.1 (the owner, 23 Dec 2026): set.tagline removed with the page subtitle, as Profile's was in v2.56.8. */
@@ -3774,12 +3405,6 @@ const RRG_STRINGS = {
   "set.achHidden":     { en: "Saved — your achievements are hidden from friends. You always see your own.", ko: "저장했어요 — 업적이 친구에게 숨겨져요. 내 업적은 항상 내가 볼 수 있어요." },
   "set.statusT":       { en: "Online status", ko: "온라인 상태" },
   "set.statusSub":     { en: "Choose how friends see you.", ko: "친구에게 어떻게 보일지 골라요." },
-  "set.messagesH":     { en: "Messages", ko: "메시지" },
-  "set.msgNote":       { en: "The little red count that sits on the Messages item in the sidebar (and in 13 Pages Origin's menu) when friends have written to you. Turning it off only hides the count — your unread messages are still counted underneath, and the true total comes back the moment you turn it on again. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.", ko: "친구가 메시지를 보내면 사이드바의 메시지 항목(그리고 13페이지 Origin의 메뉴)에 붙는 작은 빨간 숫자예요. 꺼도 숫자가 숨겨질 뿐 안 읽은 메시지는 계속 세어지고, 다시 켜면 실제 합계가 바로 돌아와요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요." },
-  "set.msgBadgeT":     { en: "Messages badge", ko: "메시지 배지" },
-  "set.msgBadgeSub":   { en: "Show the unread count on the Messages item.", ko: "메시지 항목에 안 읽은 수를 표시해요." },
-  "set.badgeOn":       { en: "Saved — the unread count will show on the Messages item.", ko: "저장했어요 — 안 읽은 수가 메시지 항목에 표시돼요." },
-  "set.badgeOff":      { en: "Saved — the badge is hidden. Your unread messages are still being counted.", ko: "저장했어요 — 배지는 숨겨져요. 안 읽은 메시지는 계속 세고 있어요." },
   "set.notifyH":       { en: "Notifications", ko: "알림" },
   "set.notifyNote":    { en: "Get a pop-up on this device when a friend sends you a friend request or an invite to a game. The pop-ups work while the site is open in a tab — if the browser is fully closed, nothing pops, and the badges will be waiting when you next open the site. On an iPhone, adding the site to your Home Screen gives the best result. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device. Turning the switch on asks your browser for permission — if the browser says no, the switch turns back off and tells you how to allow it.", ko: "친구가 친구 요청이나 게임 초대를 보내면 이 기기에 팝업으로 알려요. 팝업은 사이트가 탭에 열려 있을 때만 작동해요 — 브라우저가 완전히 닫혀 있으면 팝업은 없고, 다음에 사이트를 열면 배지가 기다리고 있어요. iPhone에서는 사이트를 홈 화면에 추가하면 가장 좋아요. 로그인하면 선택이 계정에 저장되어 따라다니고, 게스트면 이 기기에만 있어요. 스위치를 켜면 브라우저에 권한을 물어요 — 브라우저가 거절하면 스위치가 다시 꺼지고 허용 방법이 안내돼요." },
   "set.notifyT":       { en: "Device notifications", ko: "기기 알림" },
@@ -5834,7 +5459,7 @@ RRG.signOut = async function(){
 // someone who already asked YOU completes the friendship (the
 // cross-request rule), and the listener self-heals the
 // simultaneous-send race the same way. A pending request unlocks
-// nothing — DMs stay friends-only (dmIsFriend reads friends only).
+// nothing.
 function rrgTimeAgo(ts){
   const s = Math.max(0, Math.floor((Date.now() - (ts || 0)) / 1000));
   if (s < 60) return rrgT("time.justNow");
@@ -6046,25 +5671,6 @@ RRG.removeFriend = async function(friendUid){
     updates["users/" + RRG.user.uid + "/friendRequests/out/" + friendUid] = null;
     updates["users/" + friendUid + "/friendRequests/in/" + RRG.user.uid] = null;
     updates["users/" + friendUid + "/friendRequests/out/" + RRG.user.uid] = null;
-    // v2.24.2 (F9): closing the friendship closes the
-    // conversation — zero MY unread for it inside the same
-    // update, so the stored count is already clean before a
-    // late-arriving write can bump it again (and rrgDmRecount
-    // derives closed conversations out of the total from here
-    // on, whatever lands). Only when a conversation meta is
-    // actually loaded: writing the child into a conversation
-    // that does not exist would create a partial meta the
-    // rules' validation refuses — and take this whole removal
-    // update down with it. (The stamp is a zeroed child, not a
-    // new meta field: the published meta validation admits no
-    // extra children, and a sender's next full-meta write
-    // would wipe a flag anyway — closedness lives in the
-    // friends node, derived at every counting surface.)
-    const dmKey = dmConvKey(RRG.user.uid, friendUid);
-    const dmMeta = (RRG._dmMetas || {})[dmKey];
-    if (dmMeta && dmMeta.unread && dmMeta.unread[RRG.user.uid]){
-      updates["dms/" + dmKey + "/meta/unread/" + RRG.user.uid] = 0;
-    }
     await RRG._db.ref().update(updates);
     return { ok: true, msg: rrgT("fr.removed", { name: name }), name: name };
   } catch(e){
@@ -6256,7 +5862,6 @@ function rrgPageName(){
   // Friends item lit only through Home's #friends hash state.
   if (/friends\.html$/.test(p)) return "friends";
   if (/profile\.html$/.test(p)) return "profile";
-  if (/messages\.html$/.test(p)) return "messages";
   if (/settings\.html$/.test(p)) return "settings";
   if (/account\.html$/.test(p)) return "account";   // v2.73.1: the Account page
   if (/home\.html$/.test(p)) return "home";
@@ -6486,21 +6091,10 @@ function renderShell(){
     // the same state rrgRenderHomeBadge keeps live in place.
     const homeInviteTotal = RRG.user ? Object.keys(RRG.invites || {}).length : 0;
     const item = function(href, icon, label, key){
-      // v2.4.0: the Messages item carries the unread badge (total
-      // across conversations, hidden at zero). renderShell rebuilds
-      // the sidebar on every RRG change, so the badge is written
-      // from the live total here; rrgRenderDmBadge also updates it
-      // in place the moment a meta lands.
-      // v2.27.0: the Messages item (and with it the sbMsgBadge
-      // branch that lived here) is removed — see the nav list
-      // below. rrgRenderDmBadge now finds no #sbMsgBadge and
-      // returns at its guard; DM arrivals no longer touch any
-      // badge, because DMs no longer count anywhere (the door
-      // badge below is requests + invites only).
       const badge = key === "friends"
         // v2.14.0: the Friends item carries the incoming friend-
         // request count (rrgRenderFriendBadge keeps it live in
-        // place, exactly like the Messages badge above; Origin's
+        // place, exactly like the Friends badge; Origin's
         // drawer carries the identical span — shell rule).
         ? '<span class="sb-badge" id="sbFriendBadge"' + (rrgFriendRequestCount() > 0 ? "" : " hidden") + ">" +
           (rrgFriendRequestCount() > 99 ? "99+" : String(rrgFriendRequestCount())) + "</span>"
@@ -6551,12 +6145,6 @@ function renderShell(){
           // itself (it was home.html#friends until this release —
           // a scroll position wearing a nav item's clothes).
           item("friends.html", rrgIc("users"), rrgT("nav.friends"), "friends") +
-          // v2.27.0 (the owner, 21 Dec 2026): the Messages item is
-          // GONE — direct messages are hidden outside lobbies
-          // for now. messages.html stays in the repo, unlinked
-          // and dormant; no DM data is touched. Lobby chat in
-          // the games is a different thing and stays. (SHELL-
-          // SPEC's sidebar list changed in the same commit.)
           // v2.37.0 (the owner's testing notes, 22 Dec 2026): the
           // activities are GROUPED under the Home shelves'
           // headings — Origin under 📖 Study, the two games
@@ -6690,10 +6278,6 @@ function renderShell(){
 // prerendering (see RRG.init), so a prerender can never write
 // presence, backfill trackers or claim a username before it is
 // activated.
-// v2.27.0: messages.html leaves the preload list with the
-// Messages item itself — prerendering a dormant page would
-// boot its DM code invisibly in the background for a page
-// nothing links to (the shell skill's preload gate).
 // v2.32.0: friends.html and profile.html JOIN the list — they
 // are hub pages now, reached from the sidebar and the profile
 // chip on every page, so they prerender like the rest. (Their
@@ -7514,13 +7098,13 @@ function rrgFpHTML(fuid){
   // Hydrated = the friend listeners have a record for this
   // uid (they create the entry the moment the friendship is
   // seen, so every friend Home can open is hydrated; only a
-  // non-friend — Messages' ex-friend rows — is not).
+  // non-friend is not).
   const hydrated = Object.prototype.hasOwnProperty.call(RRG.friendInfo, fuid);
   const fb = (rrgFp.fallback && rrgFp.uid === fuid) ? rrgFp.fallback : null;
   // v2.21.1: hidden status → online: null → the preview card
   // renders no presence dot at all (see profilePreviewHTML).
   // Unhydrated (an ex-friend): the caller's fallback carries
-  // the surface's own tri-state (Messages' dmPresence).
+  // the surface's own tri-state.
   const online = hydrated
     ? (RRG.statusOf(info))
     : (fb && "online" in fb ? fb.online : false);
@@ -7545,11 +7129,7 @@ function rrgFpHTML(fuid){
   // opening surface allows them (see the state note above).
   const showActions = (typeof rrgFp.actions === "function") ? !!rrgFp.actions(fuid) : rrgFp.actions !== false;
   const choosing = (rrgFp.inviteUid === fuid);
-  // v2.27.0 (the owner, 21 Dec 2026): the 💬 Send message pill is
-  // GONE (Messages hidden outside lobbies — the pill's deep
-  // link led to a page nothing links to any more). What
-  // remains is the Invite pill and its chooser: all three
-  // games, Impostor again since 24 Dec 2026 (the owner).
+  // The Invite pill and its chooser: all three games.
   const actions = !showActions ? "" : choosing
     ? '<p class="note fp-choose-note">' + RRG.t("home.inviteNote", { name: escapeHTML(info.name || (fb && fb.name) || RRG.t("shell.player")) }) + '</p>' +
       '<button type="button" class="tc-play fp-send" data-fp-invite-pick="showdown" data-fp-invite-friend="' + fuid + '">' + RRG.label("home.pickShowdown") + '</button>' +
@@ -7628,9 +7208,7 @@ function rrgFpClose(){
 }
 function rrgFpWire(el){
   $("fpClose").addEventListener("click", function(){ rrgFpClose(); });
-  // The card's action clicks (the 🎮 chooser below). Until
-  // v2.27.0 a 💬 Send message branch also lived here, riding
-  // the messages.html deep link; it left with the pill.
+  // The card's action clicks (the 🎮 chooser below).
   el.addEventListener("click", function(ev){
     if (!ev.target || !ev.target.closest) return;
     // v2.19.0: the invite chooser — 🎮 Invite swaps the
@@ -7656,8 +7234,6 @@ function rrgFpWire(el){
       rrgFpRender();
       return;
     }
-    // v2.27.0: the Send-message branch that rode the
-    // messages.html deep link leaves with the 💬 pill itself.
   });
   // Backdrop press: only a press whose target IS the backdrop
   // (never the card or anything inside it), and never while an

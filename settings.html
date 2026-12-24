@@ -11,10 +11,10 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.103.3">
-<link rel="stylesheet" href="status.css?v=2.103.3">
-<link rel="stylesheet" href="icons.css?v=2.103.3">
-<script src="icons.js?v=2.103.3"></script>
+<link rel="stylesheet" href="app.css?v=2.105.0">
+<link rel="stylesheet" href="status.css?v=2.105.0">
+<link rel="stylesheet" href="icons.css?v=2.105.0">
+<script src="icons.js?v=2.105.0"></script>
 <script>
 // v2.73.1: old links to Settings' Account panel (settings.html#account,
 // from bookmarks or a cached page) go to the Account page's accounts
@@ -74,13 +74,13 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.103.3">
-<script src="nav-groups.js?v=2.103.3" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.105.0">
+<script src="nav-groups.js?v=2.105.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.103.3">
-<script src="sfx.js?v=2.103.3"></script>
-<script src="conn.js?v=2.103.3"></script>
-<script src="liquid-glass.js?v=2.103.3" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.105.0">
+<script src="sfx.js?v=2.105.0"></script>
+<script src="conn.js?v=2.105.0"></script>
+<script src="liquid-glass.js?v=2.105.0" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -162,21 +162,6 @@
   <p class="note" id="privacyStatus"></p>
 </div>
 
-<!-- v2.27.0 (the owner, 21 Dec 2026): the Messages panel is HIDDEN
-     with Messages itself (hidden outside lobbies for now). The
-     markup and its wiring stay exactly as they were — the
-     showMsgBadge pref stays stored and inert, and the panel
-     returns by removing this one class when Messages does. -->
-<div class="panel hidden" id="messagesPanel" aria-hidden="true">
-  <h2 data-i18n="set.messagesH">Messages</h2>
-  <p class="note u-flat" data-i18n="set.msgNote">The little red count that sits on the Messages item in the sidebar (and in 13 Pages Origin's menu) when friends have written to you. Turning it off only hides the count — your unread messages are still counted underneath, and the true total comes back the moment you turn it on again. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
-  <div class="setting-row">
-    <div class="setting-text"><b data-i18n="set.msgBadgeT">Messages badge</b><span data-i18n="set.msgBadgeSub">Show the unread count on the Messages item.</span></div>
-    <label class="switch-row"><input type="checkbox" id="setShowMsgBadge"></label>
-  </div>
-  <p class="note" id="msgBadgeStatus"></p>
-</div>
-
 <div class="panel" id="notifyPanel">
   <h2 data-i18n="set.notifyH">Notifications</h2>
   <p class="note u-flat" data-i18n="set.notifyNote">Get a pop-up on this device when a friend sends you a friend request or an invite to a game. The pop-ups work while the site is open in a tab — if the browser is fully closed, nothing pops, and the badges will be waiting when you next open the site. On an iPhone, adding the site to your Home Screen gives the best result. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device. Turning the switch on asks your browser for permission — if the browser says no, the switch turns back off and tells you how to allow it.</p>
@@ -197,12 +182,12 @@
   </div>
 </div>
 
-<script src="firebase-config.js?v=2.103.3"></script>
+<script src="firebase-config.js?v=2.105.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.103.3"></script>
-<script src="app-common.js?v=2.103.3"></script>
+<script src="status.js?v=2.105.0"></script>
+<script src="app-common.js?v=2.105.0"></script>
 <script>
 "use strict";
 // ── Settings ──
@@ -395,16 +380,6 @@ window.__rrgStatusSaved = function(st){
     ? TPStatus.t("status.savedOffline", RRG.langPref())
     : TPStatus.t("status.saved", RRG.langPref(), { status: TPStatus.t("status." + st, RRG.langPref()) });
 };
-function renderMsgBadgeSetting(){
-  if (document.activeElement !== $("setShowMsgBadge")) $("setShowMsgBadge").checked = RRG.msgBadgePref();
-}
-$("setShowMsgBadge").addEventListener("change", function(){
-  const on = $("setShowMsgBadge").checked;
-  RRG.setMsgBadge(on);
-  $("msgBadgeStatus").textContent = on
-    ? RRG.t("set.badgeOn")
-    : RRG.t("set.badgeOff");
-});
 // v2.20.0: the device-notifications switch — its own pref
 // (prefs/deviceNotifications, default OFF: opt-in). Turning it
 // on asks the browser for permission inside the tap itself
@@ -450,7 +425,6 @@ document.addEventListener("click", function(ev){
   if (lb) $("langStatus").textContent = RRG.t("set.langSaved", { name: lb.getAttribute("data-lang-value") === "ko" ? "한국어" : "English" });
 });
 renderMusicSettings();
-renderMsgBadgeSetting();
 renderNotifySetting();
 renderAchievementsSetting();
 renderStatusSetting();
@@ -458,7 +432,7 @@ initAnalytics();
 RRG.init();
 // v2.65.0: music / sound choices adopted from the account redraw here.
 document.addEventListener("tp-sound-change", function(){ try { renderMusicSettings(); } catch(e){} });
-RRG.onChange(function(){ renderShell(); renderPrivacy(); renderMsgBadgeSetting(); renderNotifySetting(); renderAchievementsSetting(); renderStatusSetting(); });
+RRG.onChange(function(){ renderShell(); renderPrivacy(); renderNotifySetting(); renderAchievementsSetting(); renderStatusSetting(); });
 </script>
 </body>
 </html>

@@ -10,7 +10,7 @@ const read = f => { const t = fs.readFileSync(path.join(root, f), "utf8"); retur
 let pass = 0, fail = 0;
 function check(name, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + name); } }
 const live = ["fast-victorious.html","stamp.html"];
-const dormant = ["impostor.html","messages.html"];
+const dormant = ["impostor.html"];
 const css = read("comic.css");
 for (const p of live){
   const h = read(p), head = h.slice(0, h.indexOf("</head>"));

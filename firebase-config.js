@@ -1,7 +1,7 @@
 // Firebase configuration for the 13 Pages Project hub + 13 Pages Showdown.
 //
 // Project: thirteen-pages-project (free Spark plan), created 16 Dec 2026
-// under the owner's test Google account ([owner's email]), project name
+// under the site owner's test Google account, project name
 // "13 Pages Project", project number 103761977063. Migrated from
 // the-13-pages-project (kept intact as a fallback, as is the original
 // revelation-reciting-game project) so that Firebase's built-in sign-in

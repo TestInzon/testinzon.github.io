@@ -14,13 +14,13 @@
     "theme.section": "contrast", "theme.light": "sun", "theme.dark": "moon", "theme.auto": "contrast", "lang.section": "globe",
     "ach.title": "medal", "set.appearanceH": "contrast", "set.musicH": "music", "set.sfxH": "sound", "set.stop": "stop",
     "set.privacyH": "chart", "set.versesT": "book", "set.wordsT": "search", "set.achT": "medal",
-    "set.statusT": "online", "set.messagesH": "chat", "set.msgBadgeT": "chat", "set.notifyH": "bell", "set.notifyT": "bell",
+    "set.statusT": "online", "set.notifyH": "bell", "set.notifyT": "bell",
     "set.accountH": "user", "acct.youH": "key", "acct.statusH": "online", "status.section": "online", "fo.title": "users", "fo.all": "users", "fo.invite": "plus", "fo.addFriend": "plus", "acct.signOutH": "signout", "set.openAccount": "user", "set.devicesH": "users", "set.addAccount": "plus", "set.switchH": "mail", "set.emailLinkBtn": "mail",
     "set.dangerH": "warn", "set.deleteBtn": "trash",
     // sign-in
     "signin.benefit1": "chart", "signin.benefit2": "book", "signin.benefit3": "users", "signin.benefit4": "star",
     "signin.signInCreate": "key", "signin.sendLink": "mail", "signin.sendFresh": "mail", "signin.goHome": "home",
-    // Home, Friends, Profile, Messages
+    // Home, Friends, Profile
     "home.studyH": "book", "home.gamesH": "gamepad", "home.openOrigin": "book", "home.planNew": "plus", "home.planOpen": "flag", "home.play": "play", "home.profileH": "user",
     "home.copy": "copy", "home.signOut": "signout", "home.settings": "gear", "home.saveProfile": "save", "home.statsH": "chart",
     "home.invitesH": "gamepad", "home.friendsH": "users", "home.sendRequest": "send", "home.requestsLabel": "inbox",
@@ -29,7 +29,7 @@
     "home.removeFriend": "trash", "home.pickShowdown": "gamepad", "home.pickImpostor": "mask", "home.pickStamp": "stamp",
     "home.requestsCount": "inbox", "home.sentCount": "outbox",
     "profile.title": "user", "profile.editMode": "pencil", "profile.changeChar": "repeat", "profile.cementH": "star",
-    "msg.gateH": "lock", "trackers.verses": "book", "trackers.holding": "shield", "trackers.words": "search", "home.guestCounters": "book", "game.playNow": "play", "set.preview": "play",
+    "trackers.verses": "book", "trackers.holding": "shield", "trackers.words": "search", "home.guestCounters": "book", "game.playNow": "play", "set.preview": "play",
     // Fast & Victorious and Stamp the Word
     "sd.chosenPassage": "book", "sd.randomDraw": "dice", "sd.mpH": "users", "sd.createMatch": "plus", "sd.joinWithCode": "key",
     "sd.lobbyH": "users", "sd.sessionBoard": "trophy", "sd.addBot": "bot", "sd.startMatch": "play", "sd.inviteFriends": "userplus",

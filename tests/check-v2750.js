@@ -98,7 +98,7 @@ check("hub + Origin read both prefs (onlineStatus, showStatus)", /prefs\/onlineS
 check("Appear offline removes this page's conn (hub + Origin)", /async function rrgPresenceQuiet[\s\S]{0,600}_presenceConnRef\.remove\(\)/.test(app) && /function tpPresenceQuiet[\s\S]{0,500}cr\.remove\(\)/.test(origin));
 check("conn.js waits for the parked note before letting go", /TPStatus\.beforeRelease\(\)/.test(conn) && /RELEASE_WAIT_MS/.test(conn) && /lastInput: function/.test(conn));
 const raw1 = /info\.presence && info\.presence\.online/;
-const readers = ["friends.html", "messages.html", "fast-victorious.html", "stamp.html", "impostor.html"].filter(f => raw1.test(read(f)));
+const readers = ["friends.html", "fast-victorious.html", "stamp.html", "impostor.html"].filter(f => raw1.test(read(f)));
 check("status surfaces go through RRG.statusOf, not the raw record" + (readers.length ? " (" + readers.join(", ") + ")" : ""), !readers.length && !raw1.test(app.replace(/RRG\.statusOf = function[\s\S]*?\n};/, "")));
 check("dots take a status string (four colours)", /typeof online === "string"/.test(app) && /TPStatus\.dotClass\(st\)/.test(app));
 const decide = app.slice(app.indexOf("function rrgNotifyDecide"), app.indexOf("RRG.notifyDecide"));
@@ -115,7 +115,7 @@ check("one handler saves a tap to the account", /closest\("\.status-pick \[data-
 const save = read("status.js").slice(read("status.js").indexOf("function save"), read("status.js").indexOf("function selfShown"));
 check("a choice saves to the account (follows every device) and mirrors the old switch", /prefs\/onlineStatus/.test(save) && /prefs\/showStatus/.test(save) && /profile\/showStatus/.test(save) && /presence\/" \+ uid \+ "\/status/.test(read("status.js")));
 // Every page that shows statuses loads both files.
-const pages = ["home.html", "friends.html", "profile.html", "review.html", "settings.html", "index.html", "fast-victorious.html", "stamp.html", "impostor.html", "messages.html", "origin.html", "account.html"];
+const pages = ["home.html", "friends.html", "profile.html", "review.html", "settings.html", "index.html", "fast-victorious.html", "stamp.html", "impostor.html", "origin.html", "account.html"];
 const missing = pages.filter(p => { const s = read(p); return !/<script src="status\.js(\?v=[\d.]+)?"><\/script>/.test(s) || !/<link rel="stylesheet" href="status\.css(\?v=[\d.]+)?">/.test(s); });
 check("status.js + status.css on every page" + (missing.length ? " (" + missing.join(", ") + ")" : ""), !missing.length);
 const order = pages.filter(p => p !== "origin.html").filter(p => { const s = read(p); return s.indexOf('src="status.js') > s.indexOf('src="app-common.js') || s.indexOf('src="status.js') < 0; });

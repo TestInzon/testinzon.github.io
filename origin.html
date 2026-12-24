@@ -1623,10 +1623,9 @@ html.sb-resyncing .sidebar { transition: none !important; }
 [data-theme="dark"] .sb-item.active { color: #0D141B; }
 .sb-icon { flex: none; width: 24px; text-align: center; font-size: 1.08rem; }
 .sb-label { overflow: hidden; text-overflow: ellipsis; }
-/* v2.8.15 (audit D5): the Messages unread badge — the hub's .sb-badge
-   verbatim (fixed-size pill, so a count arriving never widens the
-   item; hidden at zero or when the showMsgBadge preference is off —
-   see the shell script). */
+/* The drawer's count badges — the hub's .sb-badge verbatim
+   (fixed-size pill, so a count arriving never widens the item;
+   hidden at zero). */
 .sb-badge { margin-left: auto; flex: none; min-width: 22px; height: 22px; padding: 0 6px;
   border-radius: 999px; background: #D92D20; color: #fff; font-size: .76rem; font-weight: 700;
   display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
@@ -1634,7 +1633,7 @@ html.sb-resyncing .sidebar { transition: none !important; }
 .sb-badge[hidden] { display: none; }
 /* v2.18.3 (shell — the hub's door badge, mirrored verbatim): the
    same pill riding the menu button's top-left corner, showing the
-   combined waiting count (unread messages + incoming friend
+   combined waiting count (game invites + incoming friend
    requests) on the persistent bar. The hub's .tb-badge values,
    with this page's literal badge colours as on .sb-badge above.
    Absolute + pointer-events none: it never moves the button or
@@ -1896,20 +1895,20 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.103.3">
-<script src="grand.js?v=2.103.3" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.103.3">
-<link rel="stylesheet" href="icons.css?v=2.103.3">
-<script src="icons.js?v=2.103.3"></script>
-<script src="nav-groups.js?v=2.103.3" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.105.0">
+<script src="grand.js?v=2.105.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.105.0">
+<link rel="stylesheet" href="icons.css?v=2.105.0">
+<script src="icons.js?v=2.105.0"></script>
+<script src="nav-groups.js?v=2.105.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.103.3">
-<link rel="stylesheet" href="status.css?v=2.103.3">
-<link rel="stylesheet" href="shell-pills.css?v=2.103.3">
-<script src="sfx.js?v=2.103.3"></script>
-<script src="conn.js?v=2.103.3"></script>
-<script src="status.js?v=2.103.3"></script>
-<script src="liquid-glass.js?v=2.103.3" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.105.0">
+<link rel="stylesheet" href="status.css?v=2.105.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.105.0">
+<script src="sfx.js?v=2.105.0"></script>
+<script src="conn.js?v=2.105.0"></script>
+<script src="status.js?v=2.105.0"></script>
+<script src="liquid-glass.js?v=2.105.0" defer></script>
 </head>
 <body class="grand">
 
@@ -1932,11 +1931,6 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
          sidebar in the same commit (it was home.html#friends —
          a scroll into Home — until Friends became a page). -->
     <a class="sb-item" href="friends.html"><span class="sb-icon"><span class="tp-ic tp-ic-users" aria-hidden="true"></span></span><span class="sb-label" data-i18n="nav.friends">Friends</span><span class="sb-badge" id="sbFriendBadge" hidden>0</span></a>
-    <!-- v2.27.0 (the owner, 21 Dec 2026): the drawer's Messages item
-         is GONE, mirroring the hub sidebar in the same commit
-         (Messages hidden outside lobbies; SHELL-SPEC's list
-         changed alongside). renderDmBadge below now finds no
-         #sbMsgBadge and returns at its guard. -->
     <!-- v2.37.0 (the owner's testing notes, 22 Dec 2026): the group
          labels join the drawer — 📖 Study over Origin, 🎮 Games
          over the two games, the Home shelves' headings,
@@ -5027,9 +5021,6 @@ init();
      Save-Data or a slow (2G-class) connection, and the whole
      block is best-effort: any failure is silent by design. */
   (function(){
-    /* v2.27.0: messages.html leaves the list with the
-       Messages item itself — a dormant page is not prepared
-       for a tap that can no longer happen. */
     var PREFETCH_URLS = [
       HUB + "index.html",
       HUB + "home.html",
@@ -5485,127 +5476,20 @@ init();
   }
   /* __TP_PANEL_END__ */
 
-  /* ── Messages unread badge (v2.8.15, audit D4/D5) ──
-     The owner (16 Dec 2026, ~10:14 PM AEDT): the drawer's Messages item
-     carries the hub's unread badge — "an unread badge for messages
-     would be good, but can be disabled in the big settings". The
-     count is the hub's own: users/<uid>/dmIndex drives listeners
-     on every conversation's dms/<key>/meta, and the total is the
-     sum of unread[<uid>] across them (the hub's rrgDmRecount
-     maths, mirrored). The switch is the Project preference
-     showMsgBadge (default ON), owned by the hub's big Settings: it
-     is mirrored in localStorage under the hub's own key
-     "tp_msg_badge" ("on" | "off"; unset = on — hub v2.5.7's
-     MSG_BADGE_KEY / msgBadgePref, verbatim) and stored at Firebase
-     users/<uid>/prefs/showMsgBadge, which wins while signed in —
-     the live listener below keeps this page in step with a change
-     made over on the hub. OFF hides the badge only: the listeners
-     stay attached and the count stays live, so re-enabling shows
-     the true total at once. */
-  var LS_MSGBADGE = "tp_msg_badge";
-  var dmMetas = {}, dmRefs = {}, dmIndexRef = null, dmIndexCb = null;
-  var dmTotal = 0, msgBadgeRef = null, msgBadgeCb = null;
-  function msgBadgeOn(){
-    /* The hub's msgBadgePref(), verbatim: anything but "off" is ON. */
-    try { return localStorage.getItem(LS_MSGBADGE) !== "off"; } catch(e){ return true; }
-  }
-  function renderDmBadge(){
-    var badge = document.getElementById("sbMsgBadge");
-    if (!badge) return;
-    badge.textContent = dmTotal > 99 ? "99+" : String(dmTotal);
-    badge.hidden = !(msgBadgeOn() && dmTotal > 0);
-    renderDoorBadge();
-  }
-  /* v2.24.2 (F9, the hub's rrgDmRecount derivation mirrored):
-     a conversation whose other side is no longer a friend is
-     CLOSED — its stored unread never counts here either, so
-     Origin's drawer badge and door badge agree with the hub's.
-     The key set comes from the friends listener dmAttach adds
-     below; before its first delivery the set is empty and the
-     count reads zero, exactly as it does while the metas
-     themselves are still loading. */
-  var dmFriends = {}, dmFriendsRef = null, dmFriendsCb = null;
-  function dmOtherOf(key){
-    var parts = String(key || "").split("__");
-    if (parts.length !== 2) return "";
-    if (parts[0] === uid) return parts[1];
-    if (parts[1] === uid) return parts[0];
-    return "";
-  }
-  function dmRecount(){
-    var t = 0;
-    if (uid) {
-      Object.keys(dmMetas).forEach(function(key){
-        var meta = dmMetas[key];
-        if (!meta || !meta.unread || typeof meta.unread[uid] !== "number") return;
-        var other = dmOtherOf(key);
-        if (other && !dmFriends[other]) return;
-        t += meta.unread[uid];
-      });
-    }
-    dmTotal = t;
-    renderDmBadge();
-  }
-  function dmSyncMetas(index){
-    if (!uid || !window.firebase) return;
-    var db = tpDB();
-    var wanted = index || {};
-    Object.keys(dmRefs).forEach(function(key){
-      if (!wanted[key]) {
-        try { dmRefs[key].ref.off("value", dmRefs[key].cb); } catch(e){}
-        delete dmRefs[key];
-        delete dmMetas[key];
-      }
-    });
-    Object.keys(wanted).forEach(function(key){
-      if (dmRefs[key]) return;
-      var ref = db.ref("dms/" + key + "/meta");
-      var cb = function(snap){
-        dmMetas[key] = snap.val() || null;
-        dmRecount();
-        // v2.20.0: a genuinely new incoming message may pop a
-        // device notification (the engine baselines first).
-        rrgNotifyObserveDm(key, dmMetas[key]);
-      };
-      dmRefs[key] = { ref: ref, cb: cb };
-      ref.on("value", cb, function(){});
-    });
-    dmRecount();
-  }
-  function dmAttach(){
+  /* ── Account listeners behind the badges and pop-ups ──
+     One lifecycle for the notification preference, the friend-request
+     badge and the game-invite count: attached on sign-in, dropped on
+     sign-out. */
+  function badgesAttach(){
     if (!uid || !window.firebase) return;
     // v2.20.0: a fresh sign-in starts a fresh notification
     // ledger (baselines land with each listener's first sync).
     rrgNotifyReset();
     try {
-      var db = tpDB();
-      dmIndexRef = db.ref("users/" + uid + "/dmIndex");
-      dmIndexCb = function(snap){
-        // v2.20.0: the first index snapshot after sign-in is
-        // the notification baseline (see the engine below).
-        rrgNotifyObserveDmIndex(snap.val() || {});
-        dmSyncMetas(snap.val() || {});
-      };
-      dmIndexRef.on("value", dmIndexCb, function(){});
-      // v2.24.2 (F9 mirror): the friends key set the recount
-      // and the notification engine derive closedness from.
-      dmFriendsRef = db.ref("users/" + uid + "/friends");
-      dmFriendsCb = function(snap){ dmFriends = snap.val() || {}; dmRecount(); };
-      dmFriendsRef.on("value", dmFriendsCb, function(){});
-      msgBadgeRef = db.ref("users/" + uid + "/prefs/showMsgBadge");
-      msgBadgeCb = function(snap){
-        var v = snap.val();
-        if (typeof v === "boolean") {
-          try { localStorage.setItem(LS_MSGBADGE, v ? "on" : "off"); } catch(e){}
-          renderDmBadge();
-        }
-      };
-      msgBadgeRef.on("value", msgBadgeCb, function(){});
-      // v2.20.0: the device-notifications pref, adopted exactly
-      // like showMsgBadge above — the account's boolean wins
-      // while signed in and is mirrored into the shared
-      // localStorage key the hub's Settings writes.
-      notifyPrefRef = db.ref("users/" + uid + "/prefs/deviceNotifications");
+      // v2.20.0: the device-notifications pref — the account's
+      // boolean wins while signed in and is mirrored into the
+      // shared localStorage key the hub's Settings writes.
+      notifyPrefRef = tpDB().ref("users/" + uid + "/prefs/deviceNotifications");
       notifyPrefCb = function(snap){
         var v = snap.val();
         if (typeof v === "boolean") {
@@ -5614,26 +5498,14 @@ init();
       };
       notifyPrefRef.on("value", notifyPrefCb, function(){});
     } catch(e){}
-    // v2.14.0: the friend-request badge shares this lifecycle.
-    friendReqAttach();
-    // v2.19.0: the game-invite count shares it too.
-    invitesAttach();
+    friendReqAttach();   /* v2.14.0 */
+    invitesAttach();     /* v2.19.0 */
   }
-  function dmDetach(){
-    if (dmIndexRef && dmIndexCb) { try { dmIndexRef.off("value", dmIndexCb); } catch(e){} }
-    if (dmFriendsRef && dmFriendsCb) { try { dmFriendsRef.off("value", dmFriendsCb); } catch(e){} }
-    if (msgBadgeRef && msgBadgeCb) { try { msgBadgeRef.off("value", msgBadgeCb); } catch(e){} }
+  function badgesDetach(){
     if (notifyPrefRef && notifyPrefCb) { try { notifyPrefRef.off("value", notifyPrefCb); } catch(e){} }
-    dmIndexRef = null; dmIndexCb = null; msgBadgeRef = null; msgBadgeCb = null;
-    dmFriendsRef = null; dmFriendsCb = null; dmFriends = {};
     notifyPrefRef = null; notifyPrefCb = null;
     // v2.20.0: the notification ledger dies with the session.
     rrgNotifyReset();
-    Object.keys(dmRefs).forEach(function(key){
-      try { dmRefs[key].ref.off("value", dmRefs[key].cb); } catch(e){}
-    });
-    dmRefs = {}; dmMetas = {}; dmTotal = 0;
-    renderDmBadge();
     friendReqDetach();
   }
 
@@ -5643,9 +5515,8 @@ init();
      mirrored (hub v2.14.0): a live listener on the signed-in player's
      OWN users/<uid>/friendRequests/in (owner-read, like the prefs
      node above), count = number of keys, hidden at zero, "99+"
-     capped. No visibility setting in v1 — unlike the Messages
-     badge this one is always on. It attaches and detaches with the
-     DM badge beside it, so the two badges share one lifecycle. */
+     capped. No visibility setting: it is always on. It attaches and
+     detaches with badgesAttach / badgesDetach above. */
   var friendReqRef = null, friendReqCb = null, friendReqTotal = 0;
   function renderFriendBadge(){
     var badge = document.getElementById("sbFriendBadge");
@@ -5657,13 +5528,10 @@ init();
   /* ── Door badge (v2.18.3 — the hub's rrgDoorBadgeCount /
      rrgRenderDoorBadge, mirrored) ──
      span.tb-badge#sbDoorBadge rides the menu button: the COMBINED
-     waiting count (unread messages + incoming friend requests),
-     summed from the same two counters that drive the drawer
-     badges above (dmTotal, friendReqTotal) and re-rendered from
-     inside their renderers, so it can never drift from them. The
-     Messages component obeys the shared showMsgBadge pref via
-     msgBadgeOn(), exactly as the drawer badge does; requests
-     always count. No account (uid null — a guest) is always
+     waiting count (incoming friend requests + game invites), summed
+     from the same counters that drive the drawer badges and
+     re-rendered from inside their renderers, so it can never drift
+     from them. No account (uid null — a guest) is always
      zero. The badge is aria-hidden; the count reaches assistive
      tech through the button's aria-label, which gains
      " — N waiting" while the count is non-zero. */
@@ -5673,11 +5541,6 @@ init();
     // from invitesTotal below — the hub's rrgDoorBadgeCount
     // extension, mirrored (invites have no visibility pref,
     // like friend requests, so they always count).
-    // v2.27.0 (the hub's change, mirrored): the DM component
-    // LEAVES the sum — Messages is hidden outside lobbies and
-    // every counted component must trace to a badged menu
-    // item (SHELL-SPEC's traceability rule). dmTotal keeps
-    // counting underneath; it surfaces nowhere while hidden.
     return friendReqTotal + invitesTotal;
   }
   function renderDoorBadge(){
@@ -5935,19 +5798,16 @@ init();
      The rules are the hub's, verbatim: the shared opt-in pref
      (localStorage tp_device_notifications, default OFF, synced
      through users/<uid>/prefs/deviceNotifications — adopted by
-     the listener in dmAttach above); a per-session seen ledger
+     the listener in badgesAttach above); a per-session seen ledger
      baselined on each listener's first sync, so pre-existing
      items never pop and re-syncs never re-pop; one pop-up per
-     arrival, tagged per conversation / person / room so
+     arrival, tagged per person / room so
      repeats replace rather than stack; the already-looking
-     checks (this page is never the Messages page or the
+     checks (this page is never the Friends page or the
      homepage, so here they simply never suppress); and the
      one-tab lease on tp_notify_lease, shared with the hub, so
-     two open tabs never double-pop. Two honest differences
-     from the hub copy: Origin keeps no friend-name cache, so
-     a DM pop-up resolves the sender's name with a one-off
-     profile read at arrival time (notifyFetchName; the gate
-     runs when the name lands), and a friend request's name
+     two open tabs never double-pop. One honest difference
+     from the hub copy: a friend request's name
      comes from the request entry itself, the only name this
      page holds for a non-friend. The click handler navigates
      with location.replace — the hub's rrgGo, which this page
@@ -5969,14 +5829,11 @@ init();
   }
   var notifyTabId = "tab-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   var notifySeen = {
-    dmBase: null, dmTs: {},
     frBase: false, frTs: {},
     invBase: false, invTs: {}
   };
   var notifyLeaseTimer = null, notifyLeaseHeld = false, notifyInitDone = false;
   function rrgNotifyReset(){
-    notifySeen.dmBase = null;
-    notifySeen.dmTs = {};
     notifySeen.frBase = false; notifySeen.frTs = {};
     notifySeen.invBase = false; notifySeen.invTs = {};
   }
@@ -6011,14 +5868,6 @@ init();
   function rrgNotifyIsLeader(){ rrgNotifyBeat(); return notifyLeaseHeld; }
   function rrgNotifyPageIs(re){
     try { return re.test(window.location.pathname || ""); } catch(e){ return false; }
-  }
-  function rrgNotifyViewingDm(otherUid){
-    try {
-      if (typeof document === "undefined" || document.visibilityState !== "visible") return false;
-      if (!rrgNotifyPageIs(/(^|\/)messages\.html$/)) return false;
-      if (window.__rrgOpenDmUid) return window.__rrgOpenDmUid === otherUid;
-      return (window.location.hash || "").replace(/^#/, "") === otherUid;
-    } catch(e){ return false; }
   }
   function rrgNotifyViewingRequests(){
     try {
@@ -6065,39 +5914,6 @@ init();
       };
       return true;
     } catch(e){ return false; }
-  }
-  function rrgNotifySnippet(text){
-    var t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
-    return t.length > 90 ? t.slice(0, 90) + "…" : t;
-  }
-  function rrgNotifyObserveDmIndex(index){
-    if (!uid) return;
-    if (notifySeen.dmBase) return;
-    var base = {};
-    Object.keys(index || {}).forEach(function(key){ base[key] = true; });
-    notifySeen.dmBase = base;
-  }
-  function rrgNotifyObserveDm(convKey, meta){
-    if (!uid || !convKey || !meta) return;
-    rrgNotifyBeat();
-    var lastTs = typeof meta.lastTs === "number" ? meta.lastTs : 0;
-    var seen = notifySeen.dmTs[convKey];
-    if (seen === undefined){
-      if (!notifySeen.dmBase || notifySeen.dmBase[convKey]){
-        notifySeen.dmTs[convKey] = lastTs;
-        return;
-      }
-    }
-    if (lastTs > (seen || 0)){
-      notifySeen.dmTs[convKey] = lastTs;
-      // v2.27.0 (the hub's rrgNotifyObserveDm change, mirrored):
-      // DM arrivals NO LONGER POP — Messages is hidden outside
-      // lobbies, so a pop-up would announce a place the player
-      // cannot go. The ledger still advances (including the
-      // v2.24.2 F9 closed-conversation bookkeeping, now moot),
-      // so nothing replays if Messages ever returns. Friend-
-      // request and game-invite pop-ups are untouched.
-    }
   }
   function rrgNotifyObserveFriendRequests(inMap){
     if (!uid) return;
@@ -6656,8 +6472,7 @@ init();
             tpAdoptAccountLang();
             tpAdoptAccountSound();   /* v2.65.0 */
             tpAdoptAccountOrigin();  /* v2.68.0 */
-            /* v2.8.15 (D4/D5): the Messages unread badge machinery. */
-            dmAttach();
+            badgesAttach();
             /* v2.9.0: my achievements (the idempotent unlock check)
                and my Origin progress (chapter facts) — live
                listeners, detached on sign-out below. */
@@ -6704,7 +6519,7 @@ init();
             if (tpProgressRef && tpProgressCb) { try { tpProgressRef.off("value", tpProgressCb); } catch(e){} }
             tpProgressRef = null; tpProgressCb = null; tpProgressLoaded = false;
             tpProgress = { chapters: {}, blackout: {} };
-            dmDetach();
+            badgesDetach();
             /* v2.24.1: this page's conn is either removed by
                the sign-out path (tpPresenceLeave) or by its
                own onDisconnect when the socket closes; just

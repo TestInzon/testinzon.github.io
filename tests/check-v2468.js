@@ -1,17 +1,24 @@
-// check-v2468 — the Messages page is offline (v2.46.8): its address sends you
-// to Home before anything loads. node tests/check-v2468.js
-const fs = require("fs"), path = require("path");
-const h = fs.readFileSync(path.join(__dirname, "..", "messages.html"), "utf8");
+// check-v2468 — private messages are gone (v2.105.0; they were offline since
+// v2.46.8). Fails if the page, its code, its database paths or its words come
+// back, or if friends, requests and game invites lose the listeners they
+// shared with it. node tests/check-v2468.js
+const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
+const read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0;
 function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n); } }
-const head = h.slice(0, h.indexOf("</head>"));
-const redirect = head.indexOf('window.location.replace("home.html")');
-check("redirects to Home with a script", redirect > -1);
-check("and with a meta refresh, for no-script browsers", /<meta http-equiv="refresh" content="0; url=home\.html">/.test(head));
-const first = s => { const i = head.indexOf(s); return i < 0 ? Infinity : i; };
-check("the redirect runs before any stylesheet or script loads", redirect < first("<link") && redirect < first("<script src"));
-check("kept out of search results", /<meta name="robots" content="noindex">/.test(head));
-check("no live page links to it", ["index.html","home.html","friends.html","profile.html","settings.html","origin.html","fast-victorious.html","stamp.html"]
-  .every(p => !/href="messages\.html/.test(fs.readFileSync(path.join(__dirname, "..", p), "utf8"))));
+check("messages.html is gone", !fs.existsSync(path.join(root, "messages.html")));
+const files = fs.readdirSync(root).filter(f => /\.(js|html|css)$/.test(f) && !/^translations/.test(f));
+files.forEach(f => {
+  const t = read(f);
+  check(f + ": no private-message path, page or code",
+    !/dms\/|dmIndex|messages\.html"|\bdm(Send|Attach|Detach|Metas|Refs|ConvKey|IsFriend|MarkRead)\b|rrgDm[A-Z]|showMsgBadge|tp_msg_badge|\.dm-[a-z]/.test(t));
+});
+const app = read("app-common.js"), org = read("origin.html");
+check("no words left for it (EN + KO)", !/"(dm\.\w+|msg\.(?!send")\w+|set\.(messagesH|msgNote|msgBadge\w+|badgeO\w+))":/.test(app));
+check("the lobby chat keeps its Send button, both languages", /"msg\.send":\s*\{ en: "Send", ko: "보내기" \}/.test(app));
+["friends", "invites", "friendRequests"].forEach(n => check("hub still listens to " + n, app.indexOf('rrgListen(db.ref("users/" + uid + "/' + n + '")') > -1));
+const at = org.slice(org.indexOf("function badgesAttach"), org.indexOf("function badgesDetach"));
+check("Origin still attaches requests, invites and the pop-up choice", /friendReqAttach\(\)/.test(at) && /invitesAttach\(\)/.test(at) && /deviceNotifications/.test(at));
+check("Origin attaches on sign-in and drops on sign-out", /badgesAttach\(\);/.test(org) && (org.match(/badgesDetach\(\)/g) || []).length === 2);
 console.log("check-v2468: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

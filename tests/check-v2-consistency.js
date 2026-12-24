@@ -170,26 +170,21 @@ Object.keys(links).forEach(k => {
 });
 // Links to pages that are now only redirect stubs.
 const STUBS = PAGES.filter(f => /http-equiv="refresh"/.test(SRC[f]));
-check("redirect stubs found (messages.html, showdown.html)", STUBS.indexOf("messages.html") !== -1);
+check("redirect stub found (showdown.html)", STUBS.indexOf("showdown.html") !== -1);
 PAGES.concat(SCRIPTS).forEach(f => STUBS.forEach(s => {
   if (f === s) return;
   check(f + " links to " + s + ", which only redirects", SRC[f].indexOf('href="' + s) === -1);
 }));
 
 // ── 9. Text doesn't promise a feature that is switched off ──
-// Messages has been offline since v2.27.0 (messages.html redirects to Home),
-// but Settings still promises pop-ups "when a friend sends you a message".
+// Private messages were removed in v2.105.0, so nothing may promise them.
 const dict = {};
 const S = '"((?:[^"\\\\]|\\\\.)*)"';
 const dre = new RegExp('^\\s*"?([a-zA-Z0-9_.]+)"?:\\s*\\{\\s*en:\\s*' + S + '\\s*,\\s*ko:\\s*' + S, "gm");
 let dm; while ((dm = dre.exec(app))) dict[dm[1]] = { en: JSON.parse('"' + dm[2] + '"'), ko: JSON.parse('"' + dm[3] + '"') };
-const KNOWN_MSG = {}; // (empty) v2.62.0: the notification text names friend requests and invites only
 const used = k => PAGES.concat(SCRIPTS).some(f => SRC[f].indexOf('"' + k + '"') !== SRC[f].lastIndexOf('"' + k + '"') || (f !== "app-common.js" && SRC[f].indexOf('"' + k + '"') !== -1));
-if (STUBS.indexOf("messages.html") !== -1){
-  Object.keys(dict).filter(k => /sends you a message|new messages/i.test(dict[k].en) && used(k)).forEach(k =>
-    check("\"" + k + "\" promises messages, which are offline" + (KNOWN_MSG[k] ? " (KNOWN)" : ""), !!KNOWN_MSG[k]));
-  Object.keys(KNOWN_MSG).forEach(k => { if (!dict[k] || !/sends you a message|new messages/i.test(dict[k].en)) knownGone("messages text", k); });
-}
+Object.keys(dict).filter(k => /sends you a message|new messages|message a friend/i.test(dict[k].en) && used(k)).forEach(k =>
+  check("\"" + k + "\" promises messages, which are gone", false));
 check("feature-off text scanned", Object.keys(dict).length > 900);
 
 // ── 10. Passage names go through the dictionary (Korean mode reads 계시록) ──

@@ -8,7 +8,6 @@ let pass = 0, fail = 0;
 function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n); } }
 const live = ["index.html","home.html","friends.html","profile.html","settings.html","origin.html","fast-victorious.html","stamp.html"];
 for (const p of live){ const h = read(p); check(p + " loads nav-groups.css and nav-groups.js", /href="nav-groups\.css"/.test(h) && /src="nav-groups\.js"/.test(h)); }
-for (const p of ["messages.html"]) check("dormant " + p + " untouched", !/nav-groups/.test(read(p)));
 const common = read("app-common.js"), origin = read("origin.html");
 // Same structure in the hub shell and Origin's mirror (shell parity)
 function shape(src){

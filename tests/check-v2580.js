@@ -31,7 +31,7 @@ const PARKED = {
 };
 
 // ── 1. Watchman is gone everywhere ──
-const SITE = ["app-common.js", "fast-victorious.html", "origin.html", "stamp.html", "impostor.html", "profile.html", "home.html", "friends.html", "settings.html", "index.html", "messages.html", "review.js", "showdown.html"];
+const SITE = ["app-common.js", "fast-victorious.html", "origin.html", "stamp.html", "impostor.html", "profile.html", "home.html", "friends.html", "settings.html", "index.html", "review.js", "showdown.html"];
 check("no achievement entry for showdown_watchman", !DEFS.some(d => d.id === "showdown_watchman"));
 check("no watchman title in TITLE_DEFS", !TITLES.some(t => t.key === "watchman"));
 check("no ach.showdown_watchman strings", app.indexOf('"ach.showdown_watchman.') === -1);
