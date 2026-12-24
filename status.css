@@ -58,18 +58,31 @@ html[data-theme="dark"] .status-pick .sp-opt.sel .sp-check::after{ border-color:
   background:rgba(34,160,107,.14); color:#0E6340; }
 html[data-theme="dark"] .friends-online-panel h2 .fo-count{ background:rgba(34,160,107,.22); color:#7FE0B4; }
 .fo-row{ display:flex; gap:10px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:thin; }
-.fo-row .fo-item{ flex:none; display:flex; flex-direction:column; align-items:center; gap:6px; width:92px; padding:12px 6px 10px;
-  border-radius:16px; cursor:pointer; font:inherit; color:var(--ink, #101418); text-align:center;
-  border:1px solid var(--border, #DCE5EE);
-  background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(234,241,248,.78));
-  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 1px 2px rgba(16,20,24,.06);
-  transition:border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
-.fo-row .fo-item .avatar-img{ width:48px; height:48px; }
-.fo-row .fo-item .pdot{ width:12px; height:12px; }
-.fo-item:hover, .fo-item:focus-visible{ border-color:var(--accent, #0064D1); outline:none; transform:translateY(-1px); }
-html[data-theme="dark"] .fo-item{ color:var(--ink, #EAF1F8);
-  background:linear-gradient(180deg, rgba(36,52,70,.92), rgba(19,29,39,.88));
-  box-shadow:0 1px 0 rgba(255,255,255,.06) inset, 0 1px 2px rgba(0,0,0,.3); }
+/* v2.86.0 (the owner: "this kind of box and gradient looks very AI"): no
+   card. The character is the tile: a portrait with the cover art's ink
+   ring, sitting straight on the page, name and status under it. Hover
+   gives it the comic pop (lift + hard offset shadow); press sets it
+   down; keyboard focus draws a blue ring round the portrait. */
+.fo-row .fo-item{ flex:none; display:flex; flex-direction:column; align-items:center; gap:7px; width:84px; padding:4px 2px 6px;
+  border:0; background:none; box-shadow:none; border-radius:0; cursor:pointer; font:inherit; color:var(--ink, #101418); text-align:center;
+  -webkit-tap-highlight-color:transparent; }
+.fo-row .fo-item .avatar-wrap{ border-radius:50%; transition:transform .16s cubic-bezier(.2,.8,.3,1.4), box-shadow .16s ease; }
+.fo-row .fo-item .avatar-img{ width:60px; height:60px; border:2.5px solid var(--ink, #101418); background:var(--paper-2, #EFF5FB); box-sizing:border-box; }
+.fo-row .fo-item .pdot{ width:12px; height:12px; border-width:2.5px; right:0; bottom:0; }
+.fo-row .fo-item:hover .avatar-wrap{ transform:translate(-2px,-2px); box-shadow:3px 3px 0 var(--accent, #0064D1); }
+.fo-row .fo-item:active .avatar-wrap{ transform:none; box-shadow:none; transition-duration:.06s; }
+.fo-row .fo-item:focus-visible{ outline:none; }
+.fo-row .fo-item:focus-visible .avatar-wrap{ box-shadow:0 0 0 3px var(--paper, #F7FAFC), 0 0 0 6px var(--accent, #0064D1); }
+.fo-row .fo-item:hover .fo-name, .fo-row .fo-item:focus-visible .fo-name{ text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px; }
+.fo-row .fo-st{ font-weight:600; }
+.fo-row .fo-st-available{ color:#0E6340; } .fo-row .fo-st-away{ color:#8A4B00; } .fo-row .fo-st-busy{ color:#B3261E; }
+html[data-theme="dark"] .fo-row .fo-st-available{ color:#7FE0B4; } html[data-theme="dark"] .fo-row .fo-st-away{ color:#FFC37A; } html[data-theme="dark"] .fo-row .fo-st-busy{ color:#FF9A92; }
+html[data-theme="dark"] .fo-row .fo-item:hover .avatar-wrap{ box-shadow:3px 3px 0 #8FC1FF; }
+html[data-theme="dark"] .fo-row .fo-item:focus-visible .avatar-wrap{ box-shadow:0 0 0 3px var(--paper, #0D141B), 0 0 0 6px #8FC1FF; }
+/* The pop-over list keeps its rows (not part of this change). */
+.fo-list .fo-item:hover, .fo-list .fo-item:focus-visible{ border-color:var(--accent, #0064D1); outline:none; }
+html[data-theme="dark"] .fo-list .fo-item{ color:var(--ink, #EAF1F8);
+  background:linear-gradient(180deg, rgba(36,52,70,.92), rgba(19,29,39,.88)); }
 .fo-text{ display:flex; flex-direction:column; gap:1px; min-width:0; line-height:1.25; }
 .fo-row .fo-text{ width:100%; }
 .fo-name{ font-weight:700; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -105,4 +118,4 @@ html[data-theme="dark"] .fo-cta:hover{ background:rgba(143,193,255,.1); color:#B
 .tbf-dot{ width:8px; height:8px; border-radius:50%; background:#22A06B; box-shadow:0 0 0 3px rgba(34,160,107,.18); }
 .tbf-count{ font-size:.92rem; }
 @media (max-width:560px){ .tbf-face:nth-child(n+2){ display:none; } .tb-friends{ padding:4px 10px 4px 5px; gap:5px; } }
-@media (prefers-reduced-motion: reduce){ .fo-item, .tb-friends{ transition:none; } .fo-item:hover, .tb-friends:hover{ transform:none; } }
+@media (prefers-reduced-motion: reduce){ .fo-item, .fo-row .fo-item .avatar-wrap, .tb-friends{ transition:none; } .fo-row .fo-item:hover .avatar-wrap, .tb-friends:hover{ transform:none; } }
