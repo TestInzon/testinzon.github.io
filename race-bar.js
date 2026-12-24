@@ -157,7 +157,7 @@ function sdRaceLabels(track, rows, markers){
   const GAP = 4, ROW = 13, road = W - 62;
   [0, 1].forEach(function(lane){
     const inLane = rows.filter(function(r){ return (r.lane ? 1 : 0) === lane; })
-      .slice().sort(function(a, b){ return b.p - a.p; });
+      .slice().sort(function(a, b){ return (b.me ? 1 : 0) - (a.me ? 1 : 0) || b.p - a.p; });   // v2.92.0: my own name first
     const placed = [];
     inLane.forEach(function(r){
       const m = markers[r.id]; if (!m) return;
@@ -190,6 +190,16 @@ function sdRaceLabels(track, rows, markers){
       nm.style.setProperty("--ldy", step * ROW + "px");
       nm.style.setProperty("--ldx", best.dx + "px");
       nm.dataset.row = best.row;
+      // v2.92.0: ten near the line on a phone: a name that would only fit
+      // over the vehicles (or on top of another name) steps out until there
+      // is room. The faces still show who is who.
+      const cars = best.row === 2 && inLane.some(function(o){
+        const ox = 2 + Math.max(0, Math.min(1, o.p)) * road;
+        return best.left < ox + 50 && best.right > ox + 2; });
+      // Two label-widths off, a slow starter's name stood by the finish line.
+      const hide = !r.me && (cars || best.over > 0 || Math.abs(best.dx) > w * 1.6);
+      if (hide) placed.pop();
+      nm.style.visibility = hide ? "hidden" : "";
     });
   });
 }
@@ -233,8 +243,8 @@ function rrgRaceBarPaint(shell, rows){
     if (crown) crown.hidden = !(leader && leader.id === r.id);
     const avImg = m.querySelector(".rb-av");
     const nm = m.querySelector(".rb-name");
-    const label = r.name + " · " + (r.finished ? "✓ " : "") + Math.round(r.p * 100) + "%";
-    if (nm.textContent !== label) nm.textContent = label;
+    const pc = " · " + (r.finished ? "✓ " : "") + Math.round(r.p * 100) + "%";
+    if (nm.textContent !== r.name + pc) nm.innerHTML = '<span class="rb-nm">' + escapeHTML(r.name) + '</span><span class="rb-pc">' + pc + "</span>";
     /* Near the finish the label right-aligns to the
        cluster instead of running off the road's edge. */
     const flip = r.p > 0.8;

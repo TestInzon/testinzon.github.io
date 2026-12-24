@@ -3864,8 +3864,9 @@ const RRG_STRINGS = {
   "sd.matchStarting":  { en: "Match starting…", ko: "경기 시작 중…" },
   "sd.matchLobby":     { en: "Match lobby", ko: "경기 로비" },
   "sd.finishedState":  { en: "Finished", ko: "완료" },
-  "sd.recitingWords":  { en: "Reciting · {n} words", ko: "암송 중 · {n}단어", one: "Reciting · {n} word" },
   "sd.reciting":       { en: "Reciting", ko: "암송 중" },
+  "sd.nWords":         { en: "{n} words", ko: "{n}단어", one: "{n} word" },
+  "sd.satOut":         { en: "Sitting out", ko: "관전 중" },
   "sd.offlineSuffix":  { en: " · offline", ko: " · 오프라인" },
   "sd.removePlayerTitle": { en: "Remove {name}", ko: "{name} 내보내기" },
   "sd.thisPlayer":     { en: "this player", ko: "이 플레이어" },
@@ -4107,7 +4108,7 @@ const RRG_STRINGS = {
      everywhere in this table. ── */
   "sd.recapH":         { en: "Round recap", ko: "라운드 요약" },
   "sd.gameRecapH":     { en: "Game recap", ko: "게임 요약" },
-  "sd.recapYou":       { en: "You earned {pts} this round", ko: "이번 라운드에서 {pts}을 얻었어요" },
+  "sd.recapYou":       { en: "You got {pct}% this round and earned {pts}", ko: "이번 라운드에서 {pct}%로 {pts}을 얻었어요" },
   "sd.recapRunners":   { en: "Runners-up", ko: "다음 순위" },
   "sd.soloNextRound":  { en: "Next round", ko: "다음 라운드" },
   /* ── Stamp the Word (v2.28.0 — the owner, 21 Dec 2026). Stamp's

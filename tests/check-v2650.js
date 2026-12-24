@@ -80,7 +80,7 @@ const tick = () => new Promise(r => setImmediate(r));
     const c = { said, beeps, num, now: 0,
       $: id => id === "countNum" ? num : { textContent: "" },
       RRG: { refText: x => x }, sdCloudBurst(){}, sfx: n => beeps.push(n), sfxSay: l => said.push(l),
-      sdStage: { cdShown: null }, mpState: { room: { startAt: 10000, passage: { label: "Rev 1" } } }, stSolo: null, Math };
+      sdStage: { cdShown: null }, mpState: { room: { startAt: 10000, passage: { label: "Rev 1" } } }, stSolo: null, mpCountOverdue(){}, Math };
     c.mpServerNow = () => c.now; c.Date = { now: () => c.now };
     vm.createContext(c);
     vm.runInContext(consts + "\n" + sliceFn(s, "sdCountdownTick") + "\nthis.MS = MP_COUNTDOWN_MS; this.NUM = MP_COUNTDOWN_NUM_MS; this.READY = MP_COUNTDOWN_READY_MS;", c);

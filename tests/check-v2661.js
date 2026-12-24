@@ -19,7 +19,7 @@ for (const page of ["fast-victorious.html", "stamp.html"]){
   const said = [];
   const num = { textContent: "", classList: { set: new Set(), add(c){ this.set.add(c); }, remove(c){ this.set.delete(c); } }, offsetWidth: 0 };
   const c = { said, num, now: 100000, $: id => id === "countNum" ? num : { textContent: "" }, RRG: { refText: x => x },
-    sdCloudBurst(){}, sfx(){}, sfxSay: l => said.push(l), sdStage: { cdShown: null }, mpState: { room: null }, stSolo: null, Math };
+    sdCloudBurst(){}, sfx(){}, sfxSay: l => said.push(l), sdStage: { cdShown: null }, mpState: { room: null }, stSolo: null, mpCountOverdue(){}, Math };
   c.mpServerNow = () => c.now; c.Date = { now: () => c.now };
   vm.createContext(c);
   vm.runInContext(consts + "\n" + sliceFn(s, "sdCountdownTick") + "\nthis.first = mpStartAtNow() - mpServerNow(); this.later = mpStartAtNow(true) - mpServerNow();", c);

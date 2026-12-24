@@ -14,6 +14,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.92.0] — 2026-12-24 AEDT — Fast & Victorious from start to finish, alone and with ten in one lobby
+
+**Status: 🚀 DEPLOYED to Test** (revert point c7c41cc). **Asked by:** the owner ("complete the full user journey for both the single and multiplayer… Let's do 10 people playing on one lobby, from start to finish… smooth as butter and as intended"; "constantly check for any UX and UI anomalies… on mobile, and desktop", Dec 24 call). **Files:** fast-victorious.html, stamp.html, app-common.js, app.css, lobby.css, race-bar.js, race3d.js, the live pages (`?v=2.92.0`), tests/check-v2920.js (NEW), tests/check-v2566.js, check-v2650.js, check-v2652.js, check-v2661.js. EN + KO. No Firebase rules change (a room gains one small field, `flip`, that goes with the room).
+
+**Found by playing it with ten pages on one room, and fixed**
+- **Stepping out with the ✕** held the other nine for ever: the hand-in lived on a clock the ✕ stopped. The round is watched for as long as it plays, and the next round brings the player back in.
+- **A host whose phone died on the results or the countdown** left everyone there. The next player in line moves the room on, and only one does.
+- **Phones with a wrong clock** were cut off at once or shown the wrong time. Everyone in a room is timed by the server's clock.
+- **Random dice** drew once a match: solo repeated one verse every round, a room recited its whole range from round 2. Every round draws from the range chosen, never the same verse twice running, and a solo match gives the range back at the end.
+- **A refresh mid-round** emptied the typing box. The words come back.
+- **The typing box wasn't selected** for a host with bots: a bot's first write drew the room again in the middle of drawing it. One drawing at a time (Stamp too).
+- **Close game, then Start** had no GO! (Stamp too). **Leave marks** were sent again on every room change; once per connection now, so a second drop is noticed.
+
+**Screens**
+- **Results:** the recap (winner, countdown, Next round, everyone's points) or the podium opens them, then your own result, then the leaderboard. They were three phone screens down, and the room moved on first. The podium's board waits for 1st place; the cups are the site's drawn ones.
+- **Phones:** ten players' leaderboard made the page wider than the screen; one row a player now. The round bar carries "Round 2 of 5" and the clock. Lobby seats no longer push the page wide, the bot ✕ sits on the card, the race leaves room for the typing box, every screen opens at its top, and Leave no longer covers the last row.
+- **Ten seats:** the side panel scrolls its players and keeps the chat inside; race names never cover each other or a vehicle; a seat sitting a round out says so.
+
+- **Checks:** tests/check-v2920.js (43): runs the clock, who-moves-the-room-on, draw, drawing-guard and race-name code itself, and pins the rest.
 ## 🚀 [2.91.0] — 2026-12-24 AEDT — Drawn badges for achievements and Fast & Victorious titles
 
 **Status: 🚀 DEPLOYED to Test** (revert point 2c6460d). **Asked by:** the owner (yes to drawn badge art, Dec 23; yes to putting the 24 corrected badges on Test, Dec 24 call). **Files:** badges/*.svg (NEW, 24), tools/build-badges.js (NEW), tools/audit-badges.py (NEW), icons.js, icons.css, tools/build-icons.js, app-common.js, app.css, fast-victorious.html, origin.html, the live pages (`?v=2.91.0`), tests/check-v2910.js (NEW), tests/check-v2580.js, check-v2600.js, check-v2670.js. EN + KO: the names are unchanged; the badges carry no words (the word-count ribbons show 100, 500, 1000 and 5000 as plain numbers so they read the same in both languages). No Firebase change.

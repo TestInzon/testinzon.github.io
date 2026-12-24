@@ -931,7 +931,7 @@ const SOUND = {
 const CHAR_BY_AVATAR = { dolphin: 'finn', wombat: 'wommy', turtle: 'lumi', cockatoo: 'koki', koala: 'koda', platypus: 'paddy', kookaburra: 'kiki', magpie: 'maggie', kangaroo: 'roo', wallaby: 'wally' };
 const charFor = id => CHARS.find(c => c.key === (CHAR_BY_AVATAR[id] || 'finn')) || CHARS[0];
 const style = document.createElement('style');
-style.textContent = '.racebar.r3d .rb-track{display:none}.r3d-host{position:relative;width:100%;height:200px;border-radius:14px;overflow:hidden;background:#bfe6ff;margin-top:6px}.r3d-host canvas{display:block;width:100%;height:100%}';
+style.textContent = '.racebar.r3d .rb-track{display:none}.r3d-host{position:relative;width:100%;height:200px;border-radius:14px;overflow:hidden;background:#bfe6ff;margin:6px 0 14px}.r3d-host canvas{display:block;width:100%;height:100%}';
 document.head.appendChild(style);
 const byId = new Map(); // seat id -> Car
 let langBuilt = '', lanesBuilt = 0, laneOf = new Map(), running = false, shellNow = null, sig = '';
@@ -978,7 +978,7 @@ function syncField(rows) {
   });
   for (const c of keep.values()) scene.remove(c.root);
 }
-let last = 0, frames = 0, fpsT = 0, slow = 0;
+let last = 0, frames = 0, fpsT = 0, slow = 0, tallW = 0, tallH = 0;
 function loop(now) {
   if (!running) return;
   requestAnimationFrame(loop);
@@ -999,7 +999,11 @@ function paint(shell, rows) {
   // only the visible shell holds the canvas
   if (host.parentNode !== shell && (shell.offsetParent || !host.isConnected)) { shell.appendChild(host); shellNow = shell; resize(); }
   if (host.parentNode !== shell) return true;
-  const hh = Math.round(Math.min(Math.max(200, 200 + (rows.length - 4) * 20), Math.max(200, innerHeight * 0.42)));
+  // v2.92.0: on a phone the typing box has to stay in reach under a ten-car
+  // race, and the race keeps its height when the keyboard shrinks the window.
+  if (innerWidth !== tallW) { tallW = innerWidth; tallH = 0; } tallH = Math.max(tallH, innerHeight);
+  const share = innerWidth < 700 && shell.id === 'raceBarRound' ? 0.3 : 0.42;
+  const hh = Math.round(Math.min(Math.max(200, 200 + (rows.length - 4) * 20), Math.max(200, tallH * share)));
   if (host.style.height !== hh + 'px') { host.style.height = hh + 'px'; resize(); }
   syncField(rows);
   for (const r of rows) { const c = byId.get(r.id); if (c) c.setProgress(r.finished ? 1 : r.p); }

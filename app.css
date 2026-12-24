@@ -614,7 +614,8 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .chat-msg .chat-name{ font-weight:700; }
 .chat-event{ text-align:center; font-size:.85rem; color:var(--ink-light); font-style:italic; }
 .chat-row{ display:flex; gap:var(--space-2); margin-top:var(--space-2); }
-.chat-row input{ flex:1; }
+.chat-row input{ flex:1; min-width:0; }
+.chat-row button{ flex:none; }
 .chat-row input:disabled{ background:var(--inset); color:var(--ink-light); }
 /* v2.26.1 (the D7F7U4 investigation, Finding 2): every chat
    composer in the Project — Showdown's .chat-row, Impostor's
@@ -991,6 +992,18 @@ body.in-round .sidebar{ display:none !important; }
   background:var(--surface); border-bottom:1px solid var(--border); }
 .roundbar .round-label{ flex:1; font-weight:600; font-size:.97rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .roundbar .round-exit{ flex:none; width:38px; height:38px; padding:0; border-radius:50%; font-size:1rem; }
+/* v2.92.0: the clock in the bar, on phones (the panel's clock scrolls away) */
+.roundbar .round-clock{ display:none; flex:none; font-weight:800; font-size:1.05rem; font-variant-numeric:tabular-nums; color:var(--ink-mid); }
+.roundbar .round-clock.is-left{ color:var(--orange-text); }
+@media (max-width:699px){ .roundbar .round-clock:not([hidden]){ display:block; } }
+/* v2.92.0: in a round the chat button moves up into the bar and the toasts
+   sit under it: both covered the typing box and Finish on a phone. */
+@media (max-width:1099px){
+  body.in-round:has(.sd-chat-pill:not([hidden])) .roundbar{ padding-right:62px; }
+  body.in-round .sd-chat-pill{ top:8px; right:12px; bottom:auto; width:38px; height:38px; padding:0; justify-content:center; box-shadow:none; }
+  body.in-round .sd-chat-pill .sd-pill-count{ position:absolute; top:-5px; right:-5px; margin:0; }
+}
+body.in-round .rrg-toast{ top:64px; bottom:auto; }
 body.in-round .topbar{ display:none !important; }
 body.in-round .roundbar{ display:flex; }
 @media (max-width:560px){
@@ -1772,10 +1785,15 @@ html.sd-guest-setup #sdHold{ display:none; }
 .sd-rail-code{ font-weight:700; letter-spacing:.14em; color:var(--accent); }
 .sd-rail-toggle{ flex:none; width:30px; height:30px; padding:0; border-radius:var(--radius-round); line-height:1; }
 .sd-rail-body{ display:flex; flex-direction:column; min-height:0; flex:1; }
-.sd-rail-players{ overflow-y:auto; flex:none; max-height:34%; min-height:0; }
+/* v2.92.0: ten seats took the whole panel and pushed the chat's own box out
+   under its edge; the seats scroll now and the chat keeps its room. */
+.sd-rail-players{ overflow-y:auto; flex:0 1 auto; min-height:120px; }
 .sd-rail-players .mp-list{ margin-top:0; }
 .sd-rail-players .mp-list li{ padding:6px 0; }
-.sd-rail-chat{ flex:1; min-height:0; display:flex; flex-direction:column; }
+/* v2.92.0: the panel is 274px wide: the count alone ("23 words") leaves the
+   name its room ("Jun…", "De…" before), and the note line stays home. */
+.sd-rail-players .p-long, .sd-rail-players .desc-line{ display:none; }
+.sd-rail-chat{ flex:1 0 230px; min-height:0; display:flex; flex-direction:column; }
 .sd-rail-chat .chat-wrap{ flex:1; min-height:0; display:flex; flex-direction:column; margin-top:var(--space-3); }
 .sd-rail-chat .chat-box{ flex:1; height:auto; min-height:110px; }
 .sd-rail.slim .sd-rail-players{ max-height:none; }
@@ -2241,6 +2259,8 @@ body.game-page .pg-bar .pg-confirm[hidden]{ display:none; }
    the same corner (the .confirm-box pattern). */
 body.game-page .leave-wrap{ position:fixed; left:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:1070; }
 body.game-page .leave-wrap[hidden]{ display:none; }
+/* v2.92.0: the floating Leave (and the chat button) sat on the last row */
+@media (max-width:1099px){ body.game-page #stageRoot:has(.leave-wrap:not([hidden])){ padding-bottom:72px; } }
 body.game-page .leave-wrap #leaveGameBtn{ background:var(--panel); color:var(--ink-light); border:1px solid var(--border);
   border-radius:var(--radius-pill); padding:8px 14px; font-size:.85rem; font-weight:600;
   box-shadow:var(--shadow); cursor:pointer; }
@@ -2352,9 +2372,15 @@ body.game-page .rb-av{ width:26px; height:26px; border-radius:50%; border:2px so
   background:#EFF0F4; box-shadow:0 1px 4px rgba(0,0,0,.45); }
 body.game-page .rb-crown{ position:absolute; top:-12px; left:15px; font-size:12px; line-height:1; }
 body.game-page .rb-crown[hidden]{ display:none; }
-body.game-page .rb-name{ position:absolute; top:100%; left:0; margin-top:1px; max-width:86px;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.66rem; font-weight:700; line-height:1.2;
-  color:#FFFFFF; text-shadow:0 1px 3px rgba(0,0,0,.8); transform:translateX(var(--ldx,0px)) translateY(var(--ldy,0px)); }
+body.game-page .rb-name{ position:absolute; top:100%; left:0; margin-top:1px; display:flex; max-width:104px;
+  white-space:nowrap; font-size:.66rem; font-weight:700; line-height:1.2; padding:0 4px; border-radius:5px;
+  /* v2.92.0: on its own dark chip — half of each label sat over the page,
+     white on white in light mode; and a long name gives way to its %, not
+     the other way round. */
+  color:#FFFFFF; background:rgba(28,34,42,.86); transform:translateX(var(--ldx,0px)) translateY(var(--ldy,0px)); }
+body.game-page .rb-name .rb-nm{ overflow:hidden; text-overflow:ellipsis; min-width:0; }
+body.game-page .rb-name .rb-pc{ flex:none; white-space:pre; }
+body.game-page .rb-marker.is-me .rb-name{ background:#1D4ED8; color:#FFFFFF; z-index:4; }
 body.game-page .rb-marker.lane-a .rb-name{ top:auto; bottom:100%; margin:0 0 1px; }
 body.game-page .rb-marker.is-me .rb-av{ border-color:var(--accent); }
 /* v2.62.1: each character drives a small themed 2D vehicle (fast-victorious.html
@@ -2391,7 +2417,7 @@ body.game-page .wb-row{ display:flex; align-items:center; gap:10px; padding:6px 
 body.game-page .wb-row img{ width:28px; height:28px; border-radius:50%; background:#EFF0F4; flex:none; }
 body.game-page .wb-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   font-weight:600; color:var(--ink); }
-body.game-page .wb-state{ font-family:var(--font-pixel); font-size:.66rem; color:var(--ink-mid); white-space:nowrap; }
+body.game-page .wb-state{ font-family:var(--font-pixel); font-size:.85rem; color:var(--ink-mid); white-space:nowrap; }
 body.game-page .wb-row.is-me{ border-color:var(--accent); }
 body.game-page .wb-row.is-done{ border-color:var(--accent-border); }
 
@@ -2422,6 +2448,27 @@ body.game-page #testPanel.st-finished #stClock{ font-size:1.3rem; }
 
 /* The panel carries the confetti canvas over itself. */
 body.game-page #recapPanel{ position:relative; }
+/* v2.92.0: the countdown and Next round in one strip */
+.beat-strip{ display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; margin:10px 0 4px; min-height:1.6em; }
+.beat-strip .note{ margin:0; flex:1 1 200px; font-weight:600; }
+.beat-strip button{ flex:none; }
+#recapHeadSlot .winner-banner{ margin-top:0; }
+/* v2.92.0: the leaderboard on a phone. Six columns made the page wider than
+   the screen (the top bar slid off its edge) and broke the details into five
+   lines a player; each player is one compact row now. */
+@media (max-width:699px){
+  .leaderboard, .leaderboard tbody{ display:block; }
+  .leaderboard thead{ display:none; }
+  .leaderboard tbody tr{ display:grid; grid-template-columns:26px minmax(0,1fr) auto; column-gap:6px; padding:8px 4px; border-bottom:1px solid var(--hairline); }
+  .leaderboard tbody tr.winner-row{ background:var(--green-tint); border-radius:10px; }
+  .leaderboard tbody td{ border:0; padding:0; background:none !important; min-width:0; overflow-wrap:anywhere; }
+  .leaderboard tbody td:nth-child(1){ grid-row:1 / 3; font-weight:700; padding-top:4px; }
+  .leaderboard tbody td:nth-child(2){ grid-column:2; grid-row:1; }
+  .leaderboard tbody td:nth-child(3){ grid-column:3; grid-row:1; text-align:right; font-size:1.05rem; }
+  .leaderboard tbody td:nth-child(4){ display:none; }
+  .leaderboard tbody td:nth-child(5){ grid-column:2; grid-row:2; font-size:.82rem; color:var(--ink-mid); }
+  .leaderboard tbody td:nth-child(6){ grid-column:3; grid-row:2; text-align:right; font-size:.85rem; color:var(--ink-mid); }
+}
 body.game-page #recapConfetti{ position:absolute; inset:0; width:100%; height:100%;
   pointer-events:none; z-index:4; }
 body.game-page #recapYou{ min-height:1.5em; }
@@ -2431,25 +2478,35 @@ body.game-page #recapYou{ min-height:1.5em; }
    nothing else. The wrap dims to 40% behind the podium
    on the Game Recap (the research's staging). */
 body.game-page #recapBoardWrap{ transition:opacity .6s ease; }
-body.game-page #recapBoardWrap.dim{ opacity:.4; }
 body.game-page #recapBoardWrap.pre{ opacity:0; }
 body.game-page .recap-board{ display:flex; flex-direction:column; gap:6px; }
 body.game-page .recap-row{ display:flex; align-items:center; gap:10px; padding:7px 10px;
   border:1px solid var(--hairline); border-radius:12px; background:var(--paper-2);
   transition:transform .3s ease-out; will-change:transform; }
 body.game-page .recap-row img{ width:28px; height:28px; border-radius:50%; background:#EFF0F4; flex:none; }
-body.game-page .recap-rank{ font-family:var(--font-pixel); font-size:.68rem; color:var(--ink-mid);
+body.game-page .recap-rank{ font-family:var(--font-pixel); font-size:.85rem; color:var(--ink-mid);
   width:1.5em; text-align:center; flex:none; }
 body.game-page .recap-mid{ flex:1; min-width:0; display:flex; flex-direction:column; }
 body.game-page .recap-name{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   font-weight:600; color:var(--ink); }
-body.game-page .recap-gain{ font-family:var(--font-pixel); font-size:.66rem; color:var(--accent); white-space:nowrap; }
+body.game-page .recap-gain{ font-family:var(--font-pixel); font-size:.8rem; color:var(--accent); white-space:nowrap; }
 body.game-page .recap-gain[hidden]{ display:none; }
 body.game-page .recap-jump{ background:var(--accent); color:var(--on-accent); border-radius:999px;
   padding:2px 8px; font-size:.72rem; font-weight:700; white-space:nowrap; }
 body.game-page .recap-jump[hidden]{ display:none; }
-body.game-page .recap-total{ font-family:var(--font-pixel); font-size:.7rem; color:var(--ink); white-space:nowrap; }
+body.game-page .recap-total{ font-family:var(--font-pixel); font-size:.88rem; color:var(--ink); white-space:nowrap; }
 body.game-page .recap-row.is-me{ border-color:var(--accent); }
+@media (max-width:699px){
+  body.game-page .recap-board{ gap:5px; }
+  /* the name and title get the row; what was earned sits under the total */
+  body.game-page .recap-row{ display:grid; grid-template-columns:1.4em 28px minmax(0,1fr) auto auto; padding:5px 10px 5px 6px; gap:0 7px; }
+  body.game-page .recap-rank, body.game-page .recap-row img{ grid-row:1 / 3; }
+  body.game-page .recap-mid{ grid-column:3; grid-row:1 / 3; }
+  body.game-page .recap-total{ grid-column:4 / 6; grid-row:1; text-align:right; align-self:end; }
+  body.game-page .recap-gain{ grid-column:4; grid-row:2; text-align:right; }
+  body.game-page .recap-jump{ grid-column:5; grid-row:2; padding:0 6px; }
+  body.game-page .recap-gain[hidden] ~ .recap-total{ grid-row:1 / 3; align-self:center; }
+}
 
 /* The podium. The zone's height is reserved whole
    (tops + the tallest step), so blocks rising and names
@@ -2472,7 +2529,7 @@ body.game-page .podium-avatars img{ width:40px; height:40px; border-radius:50%; 
   border:2px solid var(--accent-border); }
 body.game-page .podium-names{ font-weight:700; color:var(--ink); line-height:1.25;
   max-width:100%; overflow:hidden; text-overflow:ellipsis; }
-body.game-page .podium-total{ font-family:var(--font-pixel); font-size:.68rem; color:var(--ink-mid); }
+body.game-page .podium-total{ font-family:var(--font-pixel); font-size:.82rem; color:var(--ink-mid); }
 body.game-page .podium-step{ width:100%; border-radius:10px 10px 0 0; background:var(--paper-2);
   border:1px solid var(--hairline); border-bottom:none; display:flex; flex-direction:column;
   align-items:center; padding-top:5px; gap:1px; }
@@ -2481,7 +2538,7 @@ body.game-page .podium-block[data-place="2"] .podium-step{ height:68px; }
 body.game-page .podium-block[data-place="3"] .podium-step{ height:52px; }
 body.game-page .podium-place{ font-family:var(--font-pixel); font-size:.95rem; color:var(--ink-mid); line-height:1; }
 body.game-page .podium-trophy{ line-height:0; color:var(--ink-light); opacity:.5; }
-body.game-page .podium-trophy svg{ width:30px; height:28px; }
+body.game-page .podium-trophy .tp-ic{ width:30px; height:30px; }
 body.game-page .podium-block.revealed .podium-trophy{ opacity:1; }
 body.game-page .podium-block.revealed .podium-trophy.t-gold{ color:#D9930D; }
 body.game-page .podium-block.revealed .podium-trophy.t-silver{ color:#8FA3B8; }

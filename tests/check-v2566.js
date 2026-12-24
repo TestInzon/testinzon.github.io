@@ -12,10 +12,11 @@ for (const p of ["fast-victorious.html", "stamp.html"]){
   const src = read(p);
   check(p + ": the round label carries no fixed text that a re-translation could put back", /<span class="round-label" id="roundLabel"><\/span>/.test(src));
   check(p + ": every stage placement syncs the round bar", /const d = mpDeriveStage\(\);\s*sdSyncRoundChrome\(d\);/.test(src));
-  const fn = src.slice(src.indexOf("function sdSyncRoundChrome("), src.indexOf("function sdApplyStage("));
+  const fn = src.slice(src.indexOf(/function sdRoundLabelText\(/.test(src) ? "function sdRoundLabelText(" : "function sdSyncRoundChrome("), src.indexOf("function sdApplyStage("));
   const body = { cls: new Set() }; const label = { textContent: "" };
   const ctx = { document: { body: { classList: { add: c => body.cls.add(c), remove: c => body.cls.delete(c) } } },
-    $: id => id === "roundLabel" ? label : null, RRG: { t: (k, o) => k + (o ? ":" + o.label : ""), refText: x => x }, refLabel: () => "Rev 1:1-3", getPassage: () => ({}) };
+    $: id => id === "roundLabel" ? label : null, RRG: { t: (k, o) => k + (o ? ":" + o.label : ""), refText: x => x }, refLabel: () => "Rev 1:1-3", getPassage: () => ({}),
+    mpState: { active: false }, soloMatch: null, innerWidth: 1200 };
   ctx.window = ctx; vm.createContext(ctx); vm.runInContext(fn, ctx);
   ctx.sdSyncRoundChrome({ stage: "round", beat: "recite" });
   check(p + ": reciting shows the bar with the passage", body.cls.has("in-round") && /Rev 1:1-3/.test(label.textContent));
