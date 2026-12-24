@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preview — Your reviews</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="icons.css">
+<script src="icons.js"></script>
+<link rel="stylesheet" href="grand.css">
+<link rel="stylesheet" href="review.css">
+<script>
+// PREVIEW ONLY (branch, never main): stands in for app-common.js with
+// seeded guest data, so the real review.js / goals.js / review-page.js
+// can be looked at in every state.
+var Q = new URLSearchParams(location.search);
+if (Q.get("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");
+if (Q.get("lang") === "ko") document.documentElement.setAttribute("lang", "ko");
+var RRG = { ready: true, user: null, available: true, langPref: function(){ return Q.get("lang") === "ko" ? "ko" : "en"; },
+  onChange: function(fn){ setTimeout(fn, 0); }, ic: function(n){ return window.TPIcons ? TPIcons.html(n) : ""; },
+  unlockAchievement: function(){ return true; }, syncTrackers: function(){} };
+(function(){
+  function day(ms){ var d = new Date(ms); return Math.floor((ms - d.getTimezoneOffset() * 60000) / 86400000); }
+  var t = day(Date.now()), st = Q.get("state") || "full";
+  localStorage.removeItem("rrgGuestReview"); localStorage.removeItem("rrgGuestGoals");
+  if (st === "empty") return;
+  var r = {}, counts = [20, 29];
+  var n = 0;
+  for (var c = 1; c <= 2; c++) for (var v = 1; v <= counts[c - 1]; v++){
+    n++; if (n > 34) break;
+    var b = 1 + (n * 7) % 5, miss = n % 6 === 0, late = n % 11 === 0;
+    var h = [], d0 = t - 50 + (n % 9);
+    for (var k = 0; k < 6; k++){ var dd = d0 + k * 8; if (dd < t) h.push(dd + ((n + k) % 7 === 0 ? "m" : "p") + (n % 5 === 0 ? "k" : "a")); }
+    var due = miss ? t : late ? t - 4 : t + ((n * 3) % 17);
+    r[c + ":" + v] = { b: miss ? 1 : b, d: due, n: miss, l: (n % 4 === 0 || miss) ? 1 : 0, t: Date.now() - 86400000, tr: n % 5 === 0 ? "korean" : "niv2011", h: h.join(",") };
+  }
+  localStorage.setItem("rrgGuestReview", JSON.stringify({ v: 1, r: r }));
+  if (st === "nogoal") return;
+  var g = { v: 1, id: "gprev", c1: 1, v1: 1, c2: 3, v2: 22, vc: "20,29,22", tr: "niv2011", end: t + 39, mock: 7, wd: "12345", min: 15, made: t - 10, at: 1, tests: "", done: 0 };
+  if (st === "mock"){ g.end = t + 3; g.made = t - 30; g.tests = (t - 2) + ":20/20@1," + (t - 1) + ":64/71"; }
+  var m = {}; m[g.id] = g;
+  localStorage.setItem("rrgGuestGoals", JSON.stringify({ v: 1, g: m }));
+})();
+</script>
+</head>
+<body class="grand">
+<div id="topbar"></div>
+<header><h1 data-rs-title>Your reviews</h1></header>
+<div class="panel today-panel hidden" id="todayPanel" aria-live="polite"></div>
+<div id="rsMain" class="rs-main"></div>
+<script src="review.js"></script>
+<script src="goals.js"></script>
+<script src="review-page.js"></script>
+<script>if (window.TPReviewPage) window.TPReviewPage.boot(); if (Q.get("open") === "editor") setTimeout(function(){ document.getElementById("rsGoalEdit") && document.getElementById("rsGoalEdit").click(); }, 600);</script>
+</body>
+</html>
