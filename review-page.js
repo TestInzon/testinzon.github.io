@@ -791,7 +791,10 @@ function drawEditor(){
     this.classList.toggle("on", e.wd.indexOf(w) >= 0); this.setAttribute("aria-pressed", String(e.wd.indexOf(w) >= 0));
     edPreview();
   }; });
-  $("edC1").onchange = function(){ e.c1 = +this.value; e.v1 = 1; if (e.c2 < e.c1){ e.c2 = e.c1; } e.v2 = Math.max(e.v2, 1); if (e.v2 > edCount(e.c2)) e.v2 = edCount(e.c2); if (e.c2 === e.c1 && e.v2 < e.v1) e.v2 = e.v1; drawEditor(); };
+  // v2.113.0: a new first chapter past the last one takes the whole chapter, as
+  // To chapter does. It kept the old last verse: from 1:1-20 to "chapter 2"
+  // left 2:1-20 of 29, and nothing said so.
+  $("edC1").onchange = function(){ e.c1 = +this.value; e.v1 = 1; if (e.c2 < e.c1){ e.c2 = e.c1; e.v2 = edCount(e.c2); } drawEditor(); };
   $("edV1").onchange = function(){ e.v1 = +this.value; if (e.c2 === e.c1 && e.v2 < e.v1) e.v2 = e.v1; drawEditor(); };
   $("edC2").onchange = function(){ e.c2 = +this.value; e.v2 = edCount(e.c2); drawEditor(); };
   $("edV2").onchange = function(){ e.v2 = +this.value; edPreview(); };

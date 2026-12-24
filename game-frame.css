@@ -147,27 +147,54 @@ body.game-page.pgbar-on{ padding-bottom:124px; }
   body.game-page .pg-bar{ background:var(--panel); backdrop-filter:none; -webkit-backdrop-filter:none; }
 }
 
-/* (6) v2.44.0 — THE TAP VERSE PICKER (app-common.js
-   RRG.versePicker). The range selects stay in the page as the
-   picker's source of truth but step aside while it is on. */
-body.game-page #setupPanel.vp-on .range-picker{ display:none; }
-body.game-page .vp{ margin:6px 0 10px; }
-body.game-page .vp-hint{ font-weight:600; margin:0 0 10px; }
-body.game-page .vp-label{ font-size:.8rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-light); margin:10px 0 6px; }
-body.game-page .vp-chapters{ display:flex; gap:8px; overflow-x:auto; padding:4px 4px 10px; scroll-snap-type:x proximity; }
-/* v2.89.0: #stageMain in these two selectors, because the frame's
-   `#stageMain button` padding (10px 20px) outranked them: a 52px verse
-   button kept 8px inside, so two-digit numbers hung off to the right. */
-body.game-page #stageMain .vp-chapters .vp-ch{ flex:0 0 auto; min-width:52px; min-height:52px; padding:0 12px; scroll-snap-align:start; }
-body.game-page .vp-verses{ display:grid; grid-template-columns:repeat(auto-fill, minmax(52px, 1fr)); gap:8px; }
-body.game-page #stageMain .vp-verses .vp-v{ min-height:52px; padding:0; }
-body.game-page #stageMain .vp button{ font-size:1.05rem; }
-body.game-page .vp-ch.is-view{ outline:3px solid var(--comic-gold, #FFC21A); outline-offset:1px; }
-body.game-page .vp-ch.in-sel,
-body.game-page .vp-v.in-sel{ background:color-mix(in srgb, var(--accent) 18%, var(--panel)); }
-body.game-page .vp-v.is-start,
-body.game-page .vp-v.is-end{ background:var(--accent); color:#fff; }
-body.game-page .vp-v.is-anchor{ background:var(--comic-gold, #FFC21A); color:#101114; }
+/* (6) v2.44.0 — THE TAP PASSAGE PICKER (app-common.js
+   RRG.versePicker), whole chapters first since v2.113.0. The range
+   selects stay in the page as the picker's source of truth but step
+   aside while it is on (Choose, and the lobby's Change). Blue is
+   what you have picked: the line on top and the numbers under it. */
+body.game-page .vp-on .range-picker{ display:none; }
+body.game-page .vp{ margin:14px 0; }
+body.game-page .lv3-scope-editor .vp{ margin:4px 0 12px; }
+body.game-page .vp-now{ margin:0 0 12px; padding:11px 16px 13px;
+  background:var(--comic-blue); color:#FFF; border:var(--comic-line-w) solid var(--ink-line); border-radius:14px; box-shadow:var(--comic-shadow-sm); }
+body.game-page .vp-ref{ display:block; margin-bottom:4px; font-family:var(--font-comic); font-weight:400; font-size:clamp(1.7rem, 1.4rem + 1vw, 2.2rem); line-height:1.1; letter-spacing:.03em; }
+html[lang="ko"] body.game-page .vp-ref{ letter-spacing:0; }
+body.game-page .vp-count, body.game-page .vp-words{ font-weight:600; font-size:.95rem; }
+body.game-page .vp-hint{ font-weight:600; line-height:1.45; margin:0 0 10px; }
+/* A phone keeps room for two lines above the numbers, so they stay
+   under the thumb when the words change after a tap. */
+@media (max-width:560px){
+  body.game-page .vp-words{ display:none; }
+  body.game-page .vp-hint{ display:flex; align-items:flex-end; min-height:2.9em; }
+}
+body.game-page .vp-label{ font-weight:600; margin:16px 0 8px; }
+/* Every chapter is in sight: a row that scrolled sideways showed five
+   of the 22 and nobody could tell there were more. */
+body.game-page .vp-chapters,
+body.game-page .vp-verses{ display:grid; grid-template-columns:repeat(auto-fill, minmax(46px, 1fr)); gap:8px; }
+/* #stageMain in the button rules (v2.89.0): the frame's
+   `#stageMain button` padding (10px 20px) outranks them otherwise. */
+body.game-page #stageMain .vp-chapters .vp-ch,
+body.game-page #stageMain .vp-verses .vp-v{ min-width:0; min-height:48px; padding:0; margin:0; font-size:1.05rem; }
+body.game-page #stageMain .vp-ch.in-sel,
+body.game-page #stageMain .vp-v.in-sel{ background:color-mix(in srgb, var(--accent) 30%, var(--comic-paper)); }
+body.game-page #stageMain .vp-ch.is-full,
+body.game-page #stageMain .vp-v.is-edge{ background:var(--accent); color:var(--on-accent); }
+body.game-page .vp-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-top:16px; }
+/* The one you tapped first, while the picker waits for the last. */
+body.game-page #stageMain .vp button.is-from{ outline:3px solid var(--comic-gold); outline-offset:1px; }
+body.game-page #stageMain .vp button.vp-more{ margin:0; min-height:46px; padding:0 14px; font-size:.95rem; }
+body.game-page #stageMain .vp button.vp-again{ min-height:44px; margin:0; padding:0 4px; background:none; border:0; box-shadow:none; color:var(--ink);
+  font-size:.95rem; font-weight:700; text-decoration:underline; text-underline-offset:4px; }
+body.game-page #stageMain .vp button.vp-again.is-off{ visibility:hidden; }
+body.game-page .vp-more::after{ content:""; display:inline-block; width:.5em; height:.5em; margin-left:.7em; vertical-align:.18em;
+  border:solid currentColor; border-width:0 3px 3px 0; transform:rotate(45deg); }
+body.game-page .vp-more[aria-expanded="true"]::after{ transform:rotate(225deg); vertical-align:-.06em; }
+/* Newly picked numbers pop one after another, from the first to the last. */
+@media (prefers-reduced-motion: no-preference){
+  body.game-page .vp-pop{ animation:vpPop .26s cubic-bezier(.2,1.5,.4,1) backwards; }
+}
+@keyframes vpPop{ from{ transform:scale(.72) rotate(-5deg); } }
 
 /* (7) v2.44.0 — small fixes from the v2.43.0 walk:
    the target time and the running clock share one line. */

@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.113.0] — 2026-12-25 AEDT — Pick whole chapters in two taps
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.112.0). **Asked by:** the owner, 24 Dec 2026: "make chapter and verse selection easier as my friend couldn't figure out how to select Rv 20 - Rv 22". **Files:** app-common.js, game-frame.css, comic.css, stamp.html, fast-victorious.html, review-page.js, tests/check-v2440.js (rewritten), check-v2460, check-v2890. EN + KO.
+
+**Why it was hard:** a tap on a chapter only showed its verses and picked nothing, so Rv 20 to 22 took four taps in one set order. The chapter row showed 5 of the 22 on a phone and jumped back to chapter 1 after every tap. In the lobby, Change opened four dropdowns instead.
+
+- **Changed:** one tap picks a whole chapter, and a second tap picks everything up to that one. All 22 chapters are in sight.
+- **Added:** what is picked stands on top in plain words ("Revelation 20–22 · 3 whole chapters · 63 verses"), with Start over under the numbers.
+- **Changed:** single verses are an extra step, "Pick single verses". Over several chapters it asks where to start and where to stop.
+- **Changed:** Change in the lobby opens the same picker, in Stamp the Word and Fast & Victorious.
+- **Fixed:** a passage picked under Change but not set yet was dropped when the host pressed Start match, and the old one played. Start now plays the one picked.
+- **Fixed:** study plan: a new From chapter past the old end kept the old last verse (chapter 2 stopped at verse 20 of 29). It now takes the whole chapter.
+- **Checked elsewhere:** Impostor and Origin have no from/to choice. `check-v2440` fails if a page gets from/to dropdowns without a picker.
+- No Firebase rules change.
+
 ## 🚀 [2.112.0] — 2026-12-24 AEDT — No personal details in the public code
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.111.0). **Asked by:** the owner, 24 Dec 2026: take names and email addresses out of the public code. **Files:** comments, notes and docs in 97 files, app-common.js and the pages with a name box, tests/check-v21120.js (NEW). EN + KO.

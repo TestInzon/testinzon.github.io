@@ -63,7 +63,9 @@ check("walk: English covers", en.map(x => x.img.src).join() === "o-en,s-en,t-en"
 check("walk: Korean covers", ko.map(x => x.img.src).join() === "o-ko,s-ko,t-ko");
 check("walk: a loaded cover marks its tile", en.every(x => x.t.cls.has("has-cover")));
 check("v2.46.1: game panel headings white in dark theme", /html\[data-theme="dark"\] body\.game-page #stageMain > \.panel h2/.test(c));
-check("v2.46.1: in-range verses clearer, dark theme too", /html\[data-theme="dark"\] body\.game-page \.vp-v\.in-sel\{ background:color-mix\(in srgb, var\(--accent\) 42%/.test(c));
-check("v2.46.3: first and last picks solid over the range tint", (function(){ const a = c.lastIndexOf(".vp-v.in-sel"), b = c.lastIndexOf("body.game-page .vp-v.is-start, body.game-page .vp-v.is-end,"); return b > a && /is-end\{ background:var\(--accent\)/.test(c.slice(b)); })());
+// v2.113.0: the picker's looks all live in game-frame.css now.
+const pk = fs.readFileSync(path.join(root, "game-frame.css"), "utf8");
+check("v2.46.1: in-range numbers tinted clearly", /\.vp-v\.in-sel\{ background:color-mix\(in srgb, var\(--accent\) 30%/.test(pk) && !/\.vp-/.test(c));
+check("v2.46.3: whole chapters and end verses solid over the range tint", pk.lastIndexOf(".vp-v.is-edge{ background:var(--accent); color:var(--on-accent)") > pk.lastIndexOf(".vp-v.in-sel{"));
 console.log("check-v2460: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

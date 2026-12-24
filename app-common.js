@@ -3468,10 +3468,25 @@ const RRG_STRINGS = {
   "sd.randomNote":     { en: "Random draw: the range above is the pool. When the match starts, 1–2 verses are drawn from it — the same for everyone — and revealed as the round begins.", ko: "랜덤 뽑기: 위 범위가 뽑기 풀이에요. 경기가 시작되면 그 안에서 1–2절이 모두에게 똑같이 뽑혀 라운드 시작과 함께 공개돼요." },
   "sd.playSolo":       { en: "Play by yourself", ko: "혼자 플레이" },
   // v2.44.0: the tap verse picker (the owner's review answers, 23 Dec 2026).
-  "vp.hint":          { en: "Tap a chapter, then tap the first verse and the last verse.", ko: "장을 누른 뒤, 첫 절과 마지막 절을 차례로 누르세요." },
-  "vp.hintEnd":       { en: "Now tap the last verse — it can be in another chapter.", ko: "이제 마지막 절을 누르세요 — 다른 장이어도 돼요." },
-  "vp.chapters":      { en: "Chapter", ko: "장" },
-  "vp.verses":        { en: "Verses in chapter {n}", ko: "{n}장의 절" },
+  // Whole chapters first (v2.113.0). The Korean "장" / "절" follow the number.
+  "vp.hint":          { en: "Tap one chapter, or tap the first and the last.", ko: "한 장만 누르거나, 첫 장과 마지막 장을 누르세요." },
+  "vp.hintTo":        { en: "Want more? Now tap the last chapter.", ko: "더 고르려면 이제 마지막 장을 누르세요." },
+  "vp.hintAgain":     { en: "To pick again, tap any chapter.", ko: "다시 고르려면 아무 장이나 누르세요." },
+  "vp.again":         { en: "Start over", ko: "다시 고르기" },
+  "vp.chapters":      { en: "Chapters", ko: "장" },
+  "vp.refOne":        { en: "Revelation {a}", ko: "계시록 {a}장" },
+  "vp.refMany":       { en: "Revelation {a}–{b}", ko: "계시록 {a}–{b}장" },
+  "vp.refVerses":     { en: "Revelation {ref}", ko: "계시록 {ref}" },
+  "vp.wholeOne":      { en: "Whole chapter", ko: "장 전체" },
+  "vp.wholeMany":     { en: "{n} whole chapters", ko: "{n}개 장 전체" },
+  "vp.nVerses":       { en: "{n} verses", ko: "{n}절", one: "{n} verse" },
+  "vp.nWords":        { en: "{n} words", ko: "{n}단어", one: "{n} word" },
+  "vp.more":          { en: "Pick single verses", ko: "절 단위로 고르기" },
+  "vp.moreHide":      { en: "Hide single verses", ko: "절 숨기기" },
+  "vp.oneFirst":      { en: "Chapter {n}: tap the first verse, then the last", ko: "{n}장: 첫 절을 누른 뒤 마지막 절을 누르세요" },
+  "vp.oneLast":       { en: "Chapter {n}: now tap the last verse", ko: "{n}장: 이제 마지막 절을 누르세요" },
+  "vp.manyFrom":      { en: "Start at this verse of chapter {n}", ko: "{n}장의 이 절부터" },
+  "vp.manyTo":        { en: "Stop at this verse of chapter {n}", ko: "{n}장의 이 절까지" },
   "vp.chapterAria":   { en: "Chapter {n}", ko: "{n}장" },
   "vp.verseAria":     { en: "Chapter {c}, verse {v}", ko: "{c}장 {v}절" },
   "sd.soloNote":       { en: "No room, no code, no waiting — a solo round with the verses above.", ko: "방도, 코드도, 대기도 없이 — 위 구절로 혼자 라운드를 해요." },
@@ -4188,76 +4203,191 @@ function rrgLabel(key, params){
 RRG.label = rrgLabel;
 function rrgDecorate(el, key){ if (typeof TPIcons !== "undefined" && TPIcons) TPIcons.decorate(el, key); }
 
-// ── The tap verse picker (v2.44.0) ──
-// The owner's review answers, 23 Dec 2026: the five dropdowns become a
-// tap picker — a chapter strip, then the chosen chapter's verses as
-// big buttons; tap the first verse, then the last (which may be in
-// another chapter). It is a FRONT for the game's existing selects,
-// which stay the single source of truth: every pick is written into
-// them through opts.set, so getPassage, rooms, random draw and
-// every saved-pick path are untouched. opts:
+// ── The tap passage picker (v2.44.0, whole chapters first since v2.113.0) ──
+// The owner, 24 Dec 2026: "make chapter and verse selection easier as my
+// friend couldn't figure out how to select Rv 20 - Rv 22". Tapping a
+// chapter used to show its verses and pick nothing. Now one tap picks
+// the whole chapter and a second tap picks everything up to that one;
+// single verses are an extra step for whoever wants them. What is
+// picked always stands on top in plain words.
+// It is a FRONT for four selects, which stay the single source of
+// truth: every pick is written into them through opts.set, so
+// getPassage, rooms, random draw and saved picks are untouched. opts:
 //   host (element), chapters() -> [n…], verses(ch) -> [n…],
-//   get() -> {c1,v1,c2,v2}, set({c1,v1,c2,v2})
-// Returns { refresh() } — the game calls it after the selects change
-// from elsewhere (version change, room passage, restore).
+//   get() -> {c1,v1,c2,v2}, set({c1,v1,c2,v2}), words() -> n (optional)
+// Returns { refresh(anew) }: the page calls it after the selects change
+// from elsewhere (version, room passage, restore). A refresh that finds
+// the same pick keeps a half-made one; refresh(true) starts afresh.
+const VP_START = 3;   // verses in the pick a new visitor starts with (1:1–3)
 function rrgVersePicker(opts){
   const host = opts.host;
   if (!host) return { refresh: function(){} };
-  const st = { viewCh: null, anchor: null, setting: false };
-  function put(r){ st.setting = true; try { opts.set(r); } finally { st.setting = false; } }
-  function cmp(a, b){ return a.c !== b.c ? a.c - b.c : a.v - b.v; }
-  function render(){
-    const sel = opts.get();
-    if (!sel || !(sel.c1 > 0)) { host.innerHTML = ""; return; }
-    const chs = opts.chapters();
-    if (st.viewCh == null || chs.indexOf(st.viewCh) === -1) st.viewCh = sel.c1;
-    const lo = { c: sel.c1, v: sel.v1 }, hi = { c: sel.c2, v: sel.v2 };
-    let h = '<p class="vp-hint">' + escapeHTML(RRG.t(st.anchor ? "vp.hintEnd" : "vp.hint")) + '</p>';
-    h += '<div class="vp-label">' + escapeHTML(RRG.t("vp.chapters")) + '</div><div class="vp-chapters" role="group">';
-    chs.forEach(function(c){
-      const inSel = c >= sel.c1 && c <= sel.c2;
-      h += '<button type="button" class="vp-ch' + (c === st.viewCh ? " is-view" : "") + (inSel ? " in-sel" : "") +
-        '" data-vp-ch="' + c + '" aria-pressed="' + (c === st.viewCh) + '" aria-label="' + escapeHTML(RRG.t("vp.chapterAria", { n: c })) + '">' + c + '</button>';
-    });
-    h += '</div><div class="vp-label">' + escapeHTML(RRG.t("vp.verses", { n: st.viewCh })) + '</div><div class="vp-verses" role="group">';
-    opts.verses(st.viewCh).forEach(function(v){
-      const p = { c: st.viewCh, v: v };
-      const inSel = cmp(p, lo) >= 0 && cmp(p, hi) <= 0;
-      const edge = (cmp(p, lo) === 0 ? " is-start" : "") + (cmp(p, hi) === 0 ? " is-end" : "");
-      const anch = st.anchor && cmp(p, st.anchor) === 0 ? " is-anchor" : "";
-      h += '<button type="button" class="vp-v' + (inSel ? " in-sel" : "") + edge + anch +
-        '" data-vp-v="' + v + '" aria-pressed="' + inSel + '" aria-label="' + escapeHTML(RRG.t("vp.verseAria", { c: st.viewCh, v: v })) + '">' + v + '</button>';
-    });
-    h += '</div>';
-    host.innerHTML = h;
+  // ch: the first chapter tapped, waiting for a last one. v: the same
+  // for a verse. open: the single verses are showing. key: the last pick.
+  const st = { ch: null, v: null, open: false, key: null, setting: false, built: false };
+  const T = function(k, n){ return RRG.t(k, n); };
+  const part = function(name){ return host.querySelector("." + name); };
+  const keyOf = function(r){ return [r.c1, r.v1, r.c2, r.v2].join("|"); };
+  const ends = function(c){ const v = opts.verses(c); return [v[0], v[v.length - 1]]; };
+  function starting(){
+    const c = opts.chapters()[0], v = opts.verses(c);
+    return { c1: c, v1: v[0], c2: c, v2: v[Math.min(VP_START, v.length) - 1] };
   }
-  host.addEventListener("click", function(e){
-    const t = e.target && e.target.closest ? e.target.closest("button") : null;
-    if (!t || !host.contains(t)) return;
-    if (t.hasAttribute("data-vp-ch")){
-      st.viewCh = parseInt(t.getAttribute("data-vp-ch"), 10);
-      render();
-      return;
+  function put(r){ st.setting = true; try { opts.set(r); } finally { st.setting = false; } render(r); }
+  // The buttons stay in place and only change their marks, so the
+  // keyboard's place, the reader's place and the animation survive a tap.
+  function buttons(box, attr, items, moved){
+    const sig = langPref() + attr + items.map(function(i){ return i.n; }).join(",") + (items[0] ? items[0].aria : "");
+    if (box.__sig !== sig){
+      box.__sig = sig;
+      box.innerHTML = items.map(function(i){
+        return '<button type="button" ' + attr + '="' + escapeHTML(i.at || i.n) + '" aria-label="' + escapeHTML(i.aria) + '">' + escapeHTML(i.n) + '</button>';
+      }).join("");
     }
-    if (t.hasAttribute("data-vp-v")){
-      const p = { c: st.viewCh, v: parseInt(t.getAttribute("data-vp-v"), 10) };
-      if (!st.anchor){
-        st.anchor = p;
-        put({ c1: p.c, v1: p.v, c2: p.c, v2: p.v });
+    let wave = 0;
+    items.forEach(function(i, x){
+      const b = box.children[x], fresh = moved && i.on && b.getAttribute("aria-pressed") !== i.on;
+      b.className = i.cls + (fresh ? " vp-pop" : "");
+      b.style.animationDelay = fresh ? Math.min(wave++, 14) * 28 + "ms" : "";
+      b.setAttribute("aria-pressed", i.on || "false");
+    });
+  }
+  function build(){
+    st.built = true;
+    host.innerHTML = '<div class="vp-now" role="status"><strong class="vp-ref"></strong><span class="vp-count"></span><span class="vp-words"></span></div>' +
+      '<p class="vp-hint"></p><div class="vp-chapters" role="group"></div>' +
+      '<div class="vp-acts"><button type="button" class="vp-more" data-vp-more></button>' +
+      '<button type="button" class="vp-again" data-vp-again></button></div><div class="vp-single"></div>';
+  }
+  function render(moved){
+    const r = opts.get(), chs = opts.chapters();
+    host.hidden = !(r && r.c1 > 0 && r.v1 > 0 && chs.length);
+    if (host.hidden) return;
+    if (!st.built) build();
+    st.key = keyOf(r);
+    const one = r.c1 === r.c2, whole = r.v1 === ends(r.c1)[0] && r.v2 === ends(r.c2)[1];
+    let n = 0;
+    chs.forEach(function(c){ opts.verses(c).forEach(function(v){
+      if ((c > r.c1 || (c === r.c1 && v >= r.v1)) && (c < r.c2 || (c === r.c2 && v <= r.v2))) n++;
+    }); });
+    part("vp-ref").textContent = whole ? T(one ? "vp.refOne" : "vp.refMany", { a: r.c1, b: r.c2 })
+      : T("vp.refVerses", { ref: r.c1 + ":" + r.v1 + (one && r.v1 === r.v2 ? "" : "–" + (one ? "" : r.c2 + ":") + r.v2) });
+    part("vp-count").textContent = (whole ? T(one ? "vp.wholeOne" : "vp.wholeMany", { n: r.c2 - r.c1 + 1 }) + " · " : "") + T("vp.nVerses", { n: n });
+    part("vp-words").textContent = opts.words ? " · " + T("vp.nWords", { n: opts.words().toLocaleString("en-US") }) : "";
+    const again = part("vp-again");
+    again.textContent = T("vp.again");
+    again.classList.toggle("is-off", st.key === keyOf(starting()));
+    part("vp-hint").textContent = T(st.ch !== null ? "vp.hintTo" : whole ? "vp.hintAgain" : "vp.hint");
+    const box = part("vp-chapters");
+    box.setAttribute("aria-label", T("vp.chapters"));
+    buttons(box, "data-vp-ch", chs.map(function(c){
+      const inside = c >= r.c1 && c <= r.c2;
+      const full = inside && (c > r.c1 || r.v1 === ends(c)[0]) && (c < r.c2 || r.v2 === ends(c)[1]);
+      return { n: c, aria: T("vp.chapterAria", { n: c }), on: full ? "true" : inside ? "mixed" : "",
+        cls: "vp-ch" + (full ? " is-full" : inside ? " in-sel" : "") + (c === st.ch ? " is-from" : "") };
+    }), moved);
+    const more = part("vp-more");
+    more.textContent = T(st.open ? "vp.moreHide" : "vp.more");
+    more.setAttribute("aria-expanded", String(st.open));
+    const single = part("vp-single");
+    single.hidden = !st.open;
+    if (!st.open) return;
+    // One chapter: its first and last verse. More: where the first
+    // chapter starts and where the last one ends.
+    const lists = one ? [r.c1] : [r.c1, r.c2];
+    if (single.__n !== lists.length){
+      single.__n = lists.length;
+      single.innerHTML = lists.map(function(){ return '<div class="vp-label"></div><div class="vp-verses" role="group"></div>'; }).join("");
+    }
+    lists.forEach(function(c, x){
+      const say = T(one ? (st.v === null ? "vp.oneFirst" : "vp.oneLast") : x ? "vp.manyTo" : "vp.manyFrom", { n: c });
+      const grid = single.children[x * 2 + 1];
+      single.children[x * 2].textContent = say;
+      grid.setAttribute("aria-label", say);
+      buttons(grid, "data-vp-v", opts.verses(c).map(function(v){
+        const on = (c > r.c1 || v >= r.v1) && (c < r.c2 || v <= r.v2);
+        const edge = (c === r.c1 && v === r.v1) || (c === r.c2 && v === r.v2);
+        return { n: v, at: c + ":" + v, aria: T("vp.verseAria", { c: c, v: v }), on: on ? "true" : "",
+          cls: "vp-v" + (edge ? " is-edge" : on ? " in-sel" : "") + (one && v === st.v ? " is-from" : "") };
+      }), moved);
+    });
+  }
+  function range(){ try { if (window.TPSfx) window.TPSfx.play("confirm"); } catch(e){} }
+  host.addEventListener("click", function(e){
+    const b = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!b || !host.contains(b) || b.disabled) return;
+    const r = opts.get();
+    if (b.hasAttribute("data-vp-ch")){
+      const c = parseInt(b.getAttribute("data-vp-ch"), 10);
+      const from = st.ch === null ? c : Math.min(c, st.ch), to = st.ch === null ? c : Math.max(c, st.ch);
+      st.ch = st.ch === null || from === to ? c : null;
+      st.v = null;
+      if (from !== to) range();
+      put({ c1: from, v1: ends(from)[0], c2: to, v2: ends(to)[1] });
+    } else if (b.hasAttribute("data-vp-v")){
+      const p = b.getAttribute("data-vp-v").split(":"), c = +p[0], v = +p[1];
+      st.ch = null;
+      if (r.c1 !== r.c2){
+        if (c === r.c1) put({ c1: c, v1: v, c2: r.c2, v2: r.v2 });
+        else put({ c1: r.c1, v1: r.v1, c2: c, v2: v });
+      } else if (st.v === null){
+        st.v = v;
+        put({ c1: c, v1: v, c2: c, v2: v });
       } else {
-        const a = cmp(p, st.anchor) < 0 ? p : st.anchor, b = cmp(p, st.anchor) < 0 ? st.anchor : p;
-        st.anchor = null;
-        put({ c1: a.c, v1: a.v, c2: b.c, v2: b.v });
+        const a = Math.min(v, st.v), z = Math.max(v, st.v);
+        st.v = null;
+        if (a !== z) range();
+        put({ c1: c, v1: a, c2: c, v2: z });
       }
+    } else if (b.hasAttribute("data-vp-more")){
+      st.open = !st.open;
+      st.v = null;
       render();
+    } else if (b.hasAttribute("data-vp-again")){
+      st.ch = st.v = null;
+      st.open = false;
+      put(starting());
+      const first = part("vp-chapters").children[0];
+      if (first && first.focus) first.focus({ preventScroll: true });
     }
   });
-  render();
-  // A refresh from the game's own render after OUR write keeps the
-  // half-made pick (the anchor); any other refresh (version change,
-  // room passage, restore) starts the pick over.
-  return { refresh: function(){ if (!st.setting){ st.anchor = null; st.viewCh = null; } render(); } };
+  function refresh(anew){
+    if (st.setting) return;
+    const r = opts.get(), chs = opts.chapters();
+    if (r && r.c1 > 0 && chs.length && (anew === true || keyOf(r) !== st.key)){
+      st.ch = st.v = null;
+      // A pick that stops inside a chapter shows its verses.
+      st.open = !(r.v1 === ends(r.c1)[0] && r.v2 === ends(r.c2)[1]) && keyOf(r) !== keyOf(starting());
+    }
+    render();
+  }
+  refresh();
+  return { refresh: refresh };
 }
+// The same picker over a page's four range selects (ids: from chapter,
+// from verse, to chapter, to verse). Each pick is announced with the
+// change events a person would fire, so every listener runs as before.
+// `box` gets vp-on, which puts the selects themselves out of sight.
+function rrgVersePickerOn(o){
+  const el = function(id){ return document.getElementById(id); };
+  const num = function(i){ return parseInt(el(o.ids[i]).value, 10); };
+  if (!o.host || !el(o.ids[0])) return null;
+  function fire(i, val){ const s = el(o.ids[i]); s.value = String(val); s.dispatchEvent(new Event("change", { bubbles: true })); }
+  const vp = rrgVersePicker({
+    host: o.host,
+    chapters: function(){ return o.chapters(o.ver()).map(function(c){ return c.chapter; }); },
+    verses: function(ch){ return o.verses(o.ver(), ch).map(function(v){ return v[0]; }); },
+    get: function(){ return { c1: num(0), v1: num(1), c2: num(2), v2: num(3) }; },
+    set: function(r){
+      el(o.ids[0]).value = String(r.c1);
+      fire(2, r.c2); fire(1, r.v1); fire(3, r.v2);
+    },
+    words: o.words
+  });
+  o.box.classList.add("vp-on");
+  return vp;
+}
+RRG.versePickerOn = rrgVersePickerOn;
 RRG.versePicker = rrgVersePicker;
 RRG.strings = RRG_STRINGS;
 RRG.langPref = langPref;

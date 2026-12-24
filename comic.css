@@ -216,17 +216,3 @@ body.game-page #stClock, body.game-page #targetElapsed{ font-size:clamp(1.6rem, 
    the dark panel (the game-page selector outranked the dark override). */
 html[data-theme="dark"] body.game-page #stageMain > .panel h2,
 html[data-theme="dark"] .panel h2.px-h{ color:#FFF; }
-/* v2.46.1 — the verses between the first and last pick read clearly in
-   both themes (on the dark walk the in-range tint was barely visible). */
-body.game-page .vp-ch.in-sel,
-body.game-page .vp-v.in-sel{ background:color-mix(in srgb, var(--accent) 30%, var(--panel)); border-color:var(--accent); }
-html[data-theme="dark"] body.game-page .vp-ch.in-sel,
-html[data-theme="dark"] body.game-page .vp-v.in-sel{ background:color-mix(in srgb, var(--accent) 42%, var(--panel)); color:#FFF; }
-/* v2.46.3 — the first and last picked verses stay solid blue over the
-   in-range tint (v2.46.1's tint outranked them). */
-body.game-page .vp-v.is-start, body.game-page .vp-v.is-end,
-html[data-theme="dark"] body.game-page .vp-v.is-start,
-html[data-theme="dark"] body.game-page .vp-v.is-end{ background:var(--accent); color:#FFF; border-color:var(--ink-line); }
-/* v2.53.1: dark mode's accent is a light blue, so white on it was 2.85:1. */
-html[data-theme="dark"] body.game-page .vp-v.is-start,
-html[data-theme="dark"] body.game-page .vp-v.is-end{ color:#0D141B; }

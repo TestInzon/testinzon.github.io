@@ -105,7 +105,7 @@ check("Your reviews never claims nothing has slipped", !/No verse has slipped|ë†
 
 // 9
 const gf = read("game-frame.css");
-check("picker buttons outrank the frame's button padding", /#stageMain \.vp-verses \.vp-v\{[^}]*padding:0/.test(gf) && /#stageMain \.vp-chapters \.vp-ch\{[^}]*padding:0 12px/.test(gf));
+check("picker buttons outrank the frame's button padding", /#stageMain \.vp-verses \.vp-v\{[^}]*padding:0/.test(gf) && /#stageMain \.vp-chapters \.vp-ch,/.test(gf));
 
 // 11 â€” an outlined box must not wear a pale top-to-bottom gradient. Read
 // every stylesheet and page style: a rule (or the same selector's rules)
