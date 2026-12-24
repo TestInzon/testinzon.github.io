@@ -237,7 +237,7 @@
   function voiceFetch(key, done){
     if (voiceRaw[key] || voiceBusy["f" + key] || !window.fetch) return;
     voiceBusy["f" + key] = true;
-    fetch("assets/announcer/" + key + ".mp3?v=" + VOICE_V).then(function(r){
+    fetch("assets/" + (key.slice(0, 4) === "sfx/" ? key + ".mp3?v=" + CLIP_V : "announcer/" + key + ".mp3?v=" + VOICE_V)).then(function(r){
       if (!r.ok) throw new Error(r.status);
       return r.arrayBuffer();
     }).then(function(ab){
@@ -285,8 +285,49 @@
     }, { capture: true, passive: true });
   });
 
+  /* v2.102.0 · recorded scenes (the owner, 24 Dec 2026: "satisfying sound", "cinematic"):
+     longer clips in assets/sfx/NAME.mp3, any game may add its own.
+     TPSfx.preloadClips(names) fetches early; TPSfx.clip(name, { gain, at })
+     plays one, from `at` seconds in; TPSfx.stopClip(name) fades it out (no
+     name: all). Same switch, volume, first-touch and hidden-tab rules as the
+     rest, and switching effects off or leaving the tab stops a clip midway. A
+     clip that isn't ready within a quarter second is skipped, never late. */
+  var CLIP_V = "2.102.0", clipOn = [];
+  function clipKey(name){ return "sfx/" + name; }
+  function preloadClips(names){ (names || []).forEach(function(n){ if (/^[a-z0-9-]+$/.test(n)) voiceFetch(clipKey(n)); }); }
+  function clipStart(name, buf, o){
+    var t = ctx.currentTime, s = ctx.createBufferSource(), g = ctx.createGain(), me = { name: name, s: s, g: g };
+    s.buffer = buf; g.gain.value = o.gain == null ? 0.7 : o.gain;
+    s.connect(g); g.connect(master);
+    master.gain.setValueAtTime(volume(), t);
+    s.start(t, Math.min(Math.max(0, o.at || 0), Math.max(0, buf.duration - 0.05)));
+    clipOn.push(me);
+    s.onended = function(){ clipOn = clipOn.filter(function(x){ return x !== me; }); };
+  }
+  function clip(name, o){
+    o = o || {};
+    try {
+      if (!/^[a-z0-9-]+$/.test(name) || !enabled() || !unlocked || document.hidden || document.prerendering) return false;
+      var c = ensure(); if (!c) return false;
+      if (c.state === "suspended" && c.resume) { try { c.resume(); } catch(e){} }
+      var key = clipKey(name), asked = Date.now();
+      if (voiceBuf[key]){ clipStart(name, voiceBuf[key], o); return true; }
+      var late = function(){ var w = Date.now() - asked; if (w <= VOICE_LATE_MS && voiceBuf[key] && enabled() && !document.hidden) clipStart(name, voiceBuf[key], { gain: o.gain, at: (o.at || 0) + w / 1000 }); };
+      if (voiceRaw[key]) voiceDecode(key, late); else voiceFetch(key, late);
+    } catch(e){}
+    return false;
+  }
+  function stopClip(name){
+    clipOn.forEach(function(x){ if (name && x.name !== name) return;
+      try { x.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.06); x.s.stop(ctx.currentTime + 0.35); } catch(e){} });
+  }
+  document.addEventListener("visibilitychange", function(){ if (document.hidden) stopClip(); });
+
   window.TPSfx = {
     play: play,
+    clip: clip,
+    stopClip: stopClip,
+    preloadClips: preloadClips,
     say: say,
     preloadVoice: preloadVoice,
     voiceLines: function(){ return VOICE_LINES.slice(); },
@@ -294,6 +335,7 @@
     volume: volume,
     set: function(patch, fromAccount){
       if (patch.enabled !== undefined) lsSet(LS_ON, patch.enabled ? "1" : "0");
+      if (patch.enabled === false) stopClip();
       if (patch.volume !== undefined) lsSet(LS_VOL, String(Math.min(1, Math.max(0, +patch.volume || 0))));
       if (master && ctx) master.gain.setValueAtTime(volume(), ctx.currentTime);
       // v2.65.0: a signed-in player's choice is saved to their account

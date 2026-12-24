@@ -4070,6 +4070,16 @@ const RRG_STRINGS = {
      rail / phone sheet, the countdown stage, announcements) ── */
   "sd.getReady":       { en: "Get ready…", ko: "준비하세요…" },
   "sd.go":             { en: "GO!", ko: "시작!" },
+  /* v2.102.0: the film moments (fv-cine.js) */
+  "sd.cnFinish":       { en: "FINISH!", ko: "완주!" },
+  "sd.cnPlace":        { en: "{nth} over the line", ko: "{nth}번째로 결승선 통과" },
+  "sd.cnTime":         { en: "TIME'S UP!", ko: "시간 종료!" },
+  "sd.cnLast":         { en: "LAST STRETCH!", ko: "마지막 구간!" },
+  "sd.cnWinner":       { en: "ROUND WINNER", ko: "라운드 우승" },
+  "sd.cheer100":       { en: "Perfect run!", ko: "완벽한 완주예요!" },
+  "sd.cheer80":        { en: "Fast and victorious!", ko: "빠르게 승리했어요!" },
+  "sd.cheer50":        { en: "Strong run!", ko: "힘찬 질주였어요!" },
+  "sd.cheer1":         { en: "Good start. Go again!", ko: "좋은 출발이에요. 한 번 더!" },
   "sd.startingChatLine": { en: "Match starting…", ko: "경기가 곧 시작해요…" },
   "sd.gettingMatchBack": { en: "Getting your match back…", ko: "경기를 되찾는 중이에요…" },
   /* v2.41.0 (Wave 4d — the owner's testing note #22): the quick

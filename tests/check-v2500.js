@@ -85,15 +85,15 @@ const fv = read("fast-victorious.html"), st = read("stamp.html"), o = read("orig
 const pages = ["index.html","home.html","friends.html","profile.html","settings.html","origin.html","fast-victorious.html","stamp.html"];
 check("sfx.js loads on all 8 pages", pages.every(p => /<script src="sfx\.js\?v=[\d.]+"><\/script>/.test(read(p))));
 for (const [n, s] of [["F&V", fv], ["Stamp", st]]){
-  check(n + ": countdown ticks and GO", /numEl\.textContent = String\(n\);\s*sfx\("count"\);/.test(s) && /sfx\("go"\);.{0,70} sdAnnounce\(RRG\.t\("sd\.go"\)/.test(s));
+  check(n + ": countdown ticks and GO", /numEl\.textContent = String\(n\);\s*(FVCine\.count\([^\n]+\s*)?sfx\("count"\);/.test(s) && /sfx\("go"\);.{0,70} (sdAnnounce|FVCine\.go)\(RRG\.t\("sd\.go"\)/.test(s));
   check(n + ": lobby joins and leaves", /mpState\.room = room;\s*sfxLobby\(room\);/.test(s));
   check(n + ": chat from others, not history", /chat\.seen\[key\] = true;\s*sfxChat\(msg\);/.test(s) && /now - msg\.at < 6000/.test(s));
   check(n + ": invite copied", /function mpCopyInvite\(\)\{\s*sfx\("copy"\);/.test(s));
-  check(n + ": the winner hears win, the rest finish", /sfx\(\w+(\[0\])?\.playerId === mpState\.playerId \? "win" : "finish"\);/.test(s));
+  check(n + ": the winner hears win, the rest finish", /sfx\(\w+(\[0\])?\.playerId === mpState\.playerId \? "win" : "finish"\);/.test(s) || /FVCine\.winner\(\{[\s\S]{0,300}me: top\.playerId === mpState\.playerId/.test(s));
 }
 check("F&V: words settle right or wrong, streaks at 5/10/20", /function sdSfxLiveGrade\(\)/.test(fv) && /streak === 5 \|\| streak === 10 \|\| streak === 20/.test(fv) && /sdSettledText\(inp\.value\)/.test(fv));
 check("F&V: last-ten-seconds tick", /remain > 0 && remain <= 10000\) sfx\("warn"\)/.test(fv));
-check("F&V: hand-in, then a solo result", /sfx\("handin"\);\s*if \(!mpState\.active\) setTimeout/.test(fv));
+check("F&V: hand-in, then a solo result", /sfx\("handin"\);\s*sdCineCross\(grade, !!late\);\s*sdCineResult\(grade\);/.test(fv) && /sfx\(grade\.pct >= 80 \? "win" : "finish"\);/.test(fv));
 check("F&V: titles chime", /sfx\("achievement"\);\s*sdAnnounce\(\(def/.test(fv));
 check("Stamp: stamp, wrong stamp and a broken run", /else sfx\("stamp"\);/.test(st) && /sfx\(stSfx\.run >= 5 \? "streakLost" : "stampBad"\);/.test(st));
 check("Origin: quiet flick and verse chime", /TPSfx\.play\(verseDone \? "seal" : "flick"\)/.test(o));

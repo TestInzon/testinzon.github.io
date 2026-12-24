@@ -1,0 +1,160 @@
+/* fv-cine.css — v2.102.0 · Fast & Victorious plays like a film: the count-in,
+   GO!, the last stretch, the finish line, the winner and the podium.
+   The words and timing live in fv-cine.js. Only transform and opacity move. */
+#fvCine{ position:fixed; inset:0; z-index:1390; pointer-events:none; overflow:hidden; visibility:hidden; contain:strict;
+  --cn-line:#0A0D14; font-family:var(--font-comic); color:#FFF; text-align:center; }
+#fvCine[data-on]{ visibility:visible; }
+#fvCine > *, #fvCine .cn-cam > *{ position:absolute; }
+.cn-cam{ inset:0; }
+.cn-bg{ inset:-2%; background-size:cover; background-position:center 30%; background-image:url("assets/backdrops/bg-fv-en.webp"); }
+html[lang^="ko"] .cn-bg{ background-image:url("assets/backdrops/bg-fv-ko.webp"); }
+.cn-shade{ inset:0; background:radial-gradient(ellipse 75% 55% at 50% 42%, rgba(6,10,24,.30), rgba(6,10,24,.74)); }
+/* speed lines, only while they rush past */
+.cn-lines{ left:50%; top:46%; width:240vmax; height:240vmax; margin:-120vmax 0 0 -120vmax; opacity:0;
+  background:repeating-conic-gradient(from 0deg, rgba(255,255,255,.85) 0deg .7deg, transparent .7deg 5.2deg, rgba(255,255,255,.55) 5.2deg 5.6deg, transparent 5.6deg 9deg);
+  -webkit-mask:radial-gradient(circle, transparent 0 17%, #000 34%); mask:radial-gradient(circle, transparent 0 17%, #000 34%); }
+.cn-bar{ left:0; right:0; height:clamp(34px, 7.5vh, 76px); background:#05070C; }
+.cn-bar.t{ top:0; transform:translateY(-101%); } .cn-bar.b{ bottom:0; transform:translateY(101%); }
+.cn-flash{ inset:0; background:#FFF; opacity:0; }
+
+/* the grid */
+.cn-top{ left:0; right:0; top:clamp(48px, 11vh, 120px); padding:0 16px; }
+.cn-ready{ display:block; font-size:clamp(2.2rem, 1.5rem + 3.6vw, 4.6rem); line-height:1.05; letter-spacing:.03em; color:#FFF;
+  -webkit-text-stroke:7px var(--cn-line); paint-order:stroke fill; text-shadow:5px 6px 0 var(--cn-line); }
+.cn-ref{ display:inline-block; margin-top:10px; padding:5px 16px 4px; background:var(--comic-gold); color:#101318; border:3px solid var(--cn-line);
+  font-size:clamp(1rem, .85rem + .7vw, 1.5rem); letter-spacing:.03em; transform:skewX(-8deg); box-shadow:4px 4px 0 var(--cn-line); }
+.cn-lights{ left:50%; top:clamp(150px, 27vh, 280px); display:flex; gap:10px; padding:10px 14px; background:#171B25; border:3px solid var(--cn-line);
+  border-radius:12px; box-shadow:4px 5px 0 var(--cn-line); transform:translateX(-50%); }
+.cn-lights i{ display:block; width:clamp(26px, 5.4vh, 44px); height:clamp(26px, 5.4vh, 44px); border-radius:50%; border:3px solid var(--cn-line);
+  background:radial-gradient(circle at 38% 32%, #4A2A2E, #2A1418 70%); }
+.cn-lights i.on{ background:radial-gradient(circle at 38% 30%, #FFD2C4 0 12%, #FF4A35 34%, #C3140B 90%); box-shadow:0 0 26px 5px rgba(255,74,53,.75); }
+#fvCine[data-scene="go"] .cn-lights i{ background:radial-gradient(circle at 38% 30%, #E6FFD9 0 12%, #4BE35B 34%, #118A2A 90%); box-shadow:0 0 30px 8px rgba(75,227,91,.8); }
+.cn-num{ left:0; right:0; top:53%; height:0; }
+.cn-num span{ display:inline-block; font-size:clamp(9rem, 26vh, 19rem); line-height:1; transform:translateY(-50%); color:var(--comic-gold); position:relative;
+  -webkit-text-stroke:12px var(--cn-line); paint-order:stroke fill; text-shadow:9px 9px 0 var(--comic-red), 14px 15px 0 var(--cn-line); }
+.cn-num span.go{ font-size:clamp(7.4rem, min(28vh, 30vw), 20rem); letter-spacing:.01em; }
+html[lang^="ko"] .cn-num span.go{ font-size:clamp(5.4rem, min(22vh, 24vw), 15rem); }
+.cn-road{ left:-4%; right:-4%; bottom:0; height:clamp(150px, 31vh, 320px); background:#2B303B; border-top:5px solid var(--cn-line);
+  box-shadow:inset 0 7px 0 #E8352B, inset 0 12px 0 #FFF; }
+.cn-road::before{ content:""; position:absolute; left:0; right:0; top:52%; height:5px; background:repeating-linear-gradient(90deg, rgba(255,255,255,.6) 0 34px, transparent 34px 68px); }
+.cn-startline{ right:11%; top:12px; bottom:0; width:24px;
+  background:conic-gradient(#FFF 25%, #10131A 0 50%, #FFF 0 75%, #10131A 0) 0 0 / 12px 12px; transform:skewX(-9deg); position:absolute; }
+.cn-kart{ position:absolute; width:52px; height:36px; transform-origin:26px 36px; }
+.cn-kart .rb-rig{ margin:0; }
+.cn-kart b{ position:absolute; left:50%; bottom:-12px; transform:translateX(-50%); font:700 7px/1.3 var(--font-ui, "Lexend","Noto Sans KR",sans-serif); white-space:nowrap; max-width:74px; overflow:hidden; text-overflow:ellipsis;
+  color:#FFF; background:rgba(8,10,16,.85); padding:0 4px; border-radius:3px; }
+.cn-kart.me b{ background:var(--comic-gold); color:#101318; }
+.cn-puff{ position:absolute; left:-7px; bottom:4px; width:10px; height:10px; border-radius:50%; background:rgba(226,230,238,.85); opacity:0; }
+
+/* a phone on its side: the title left, the lights right, the count between */
+@media (max-height:520px){
+  .cn-top{ right:62%; top:15%; padding:0 0 0 12px; }
+  .cn-ready{ font-size:1.7rem; -webkit-text-stroke-width:5px; } .cn-ref{ font-size:.95rem; }
+  .cn-lights{ left:81%; top:17%; }
+  .cn-num{ top:36%; } .cn-num span, .cn-num span.go{ font-size:44vh; }
+}
+
+/* the finish line, the winner */
+.cn-dim{ inset:0; background:rgba(5,8,18,.72); opacity:0; }
+.cn-slash{ left:-12%; right:-12%; top:44%; height:clamp(170px, 27vh, 260px); margin-top:clamp(-130px, -13.5vh, -85px); background:var(--comic-blue);
+  border-top:6px solid var(--cn-line); border-bottom:6px solid var(--cn-line); transform:rotate(-4deg); overflow:hidden; box-shadow:0 12px 0 rgba(0,0,0,.45); }
+.cn-slash::before, .cn-slash::after{ content:""; position:absolute; left:0; right:0; height:20px; background:conic-gradient(#FFF 25%, #10131A 0 50%, #FFF 0 75%, #10131A 0) 0 0 / 20px 20px; }
+.cn-slash::before{ top:0; } .cn-slash::after{ bottom:0; }
+.cn-slash.gold{ background:var(--comic-gold); }
+.cn-slash.gold::before, .cn-slash.gold::after{ background:repeating-linear-gradient(-55deg, var(--comic-red) 0 16px, #FFE9A8 16px 32px); height:12px; }
+.cn-words{ left:0; right:0; top:44%; padding:0 12px; }
+.cn-words > div{ transform:translateY(-50%) rotate(-4deg); }
+.cn-big{ display:block; font-size:clamp(3.6rem, min(15vh, 17vw), 9rem); line-height:1; letter-spacing:.02em; color:#FFF;
+  -webkit-text-stroke:9px var(--cn-line); paint-order:stroke fill; text-shadow:6px 7px 0 var(--cn-line); }
+.cn-sub{ display:block; margin-top:4px; font-size:clamp(1.25rem, 1rem + 1.6vw, 2.2rem); letter-spacing:.03em; color:var(--comic-gold);
+  -webkit-text-stroke:5px var(--cn-line); paint-order:stroke fill; }
+.cn-who{ display:flex; align-items:center; justify-content:center; gap:clamp(12px, 3vw, 30px); text-align:left; }
+.cn-who img{ width:clamp(84px, min(19vh, 27vw), 176px); height:clamp(84px, min(19vh, 27vw), 176px); border-radius:50%; background:#EFF0F4; border:6px solid var(--cn-line); flex:none; }
+.cn-who .cn-big{ font-size:clamp(2rem, min(8vh, 8.6vw), 4.6rem); max-width:min(56vw, 700px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:6px 14px 10px 6px; margin:-4px 0 -8px -6px; }
+.cn-who .cn-big.long{ font-size:clamp(1.55rem, min(6.4vh, 6.4vw), 3.8rem); white-space:normal; line-height:1.05; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; }
+.cn-who .cn-sub{ color:#FFF; }
+.cn-who .cn-pre{ display:block; font-size:clamp(1.05rem, .9rem + 1vw, 1.7rem); letter-spacing:.05em; color:#101318; }
+.cn-pass{ left:0; top:44%; }
+
+/* the last stretch: a tag under the round strip and light at the edges */
+#fvTag{ position:fixed; z-index:1385; left:50%; top:calc(58px + env(safe-area-inset-top, 0px)); pointer-events:none; visibility:hidden; font-family:var(--font-comic);
+  font-size:clamp(1.3rem, 1.1rem + .9vw, 1.9rem); letter-spacing:.04em; line-height:1; padding:9px 20px 8px; background:var(--comic-gold); color:#101318;
+  border:3px solid var(--ink-line); box-shadow:4px 4px 0 var(--ink-line); transform:translateX(-50%) skewX(-8deg); white-space:nowrap; }
+#fvEdge{ position:fixed; inset:0; z-index:1384; pointer-events:none; opacity:0; box-shadow:inset 0 0 16px 4px rgba(255,194,26,.85); transition:opacity .5s ease; }
+#fvEdge.on{ opacity:1; }
+#fvEdge.hot{ box-shadow:inset 0 0 18px 5px rgba(232,53,43,.9); }
+
+body.fv-page #stageMain{ position:relative; }
+
+/* the score lands */
+.result-cheer{ display:inline-block; margin:2px 0 8px; padding:6px 16px 5px; font-family:var(--font-comic); font-size:clamp(1.25rem, 1.1rem + .8vw, 1.8rem); letter-spacing:.03em; line-height:1.1;
+  background:var(--comic-gold); color:#101318; border:3px solid var(--ink-line); box-shadow:4px 4px 0 var(--ink-line); transform:rotate(-2deg); }
+.result-cheer[hidden]{ display:none; }
+#fvConfetti{ position:fixed; inset:0; width:100%; height:100%; z-index:1395; pointer-events:none; }
+
+/* the podium: a lit stage */
+body.fv-page #gameRecap:not([hidden]){ position:relative; overflow:hidden; margin:8px 0 14px; padding:0 8px 16px; border-radius:14px; border:3px solid var(--ink-line);
+  background:radial-gradient(ellipse 90% 60% at 50% 104%, #2C4C9C 0, #13204A 52%, #070B1C 100%); color:#FFF; }
+body.fv-page #gameRecap::before{ content:""; position:absolute; left:var(--sx, 50%); top:-14%; width:150vmax; height:150vmax; margin-left:-75vmax; opacity:0; transform:scale(.7);
+  background:repeating-conic-gradient(from 180deg at 50% 36%, rgba(255,194,26,.34) 0 6deg, transparent 6deg 15deg);
+  -webkit-mask:radial-gradient(circle at 50% 36%, #000 0, transparent 46%); mask:radial-gradient(circle at 50% 36%, #000 0, transparent 46%); }
+body.fv-page #gameRecap.won::before{ opacity:1; transform:none; transition:opacity .4s ease, transform .7s cubic-bezier(.2,1.2,.4,1); }
+/* two follow spots, crossing until the winner is known */
+.fv-spot{ position:absolute; top:-30px; left:50%; width:190px; height:560px; margin-left:-95px; transform-origin:50% 0; pointer-events:none; opacity:.0;
+  background:linear-gradient(rgba(255,250,224,.62), rgba(255,250,224,.05) 88%, transparent); clip-path:polygon(44% 0, 56% 0, 100% 100%, 0 100%); }
+body.fv-page #gameRecap.risen .fv-spot{ opacity:.55; transition:opacity .6s ease; }
+body.fv-page #gameRecap.risen:not(.won) .fv-spot.l{ animation:fvSweepL 2.4s ease-in-out infinite alternate; }
+body.fv-page #gameRecap.risen:not(.won) .fv-spot.r{ animation:fvSweepR 2s ease-in-out infinite alternate; }
+body.fv-page #gameRecap.won .fv-spot{ left:var(--sx, 50%); opacity:.85; transform:rotate(0); }
+@keyframes fvSweepL{ from{ transform:rotate(26deg); } to{ transform:rotate(-14deg); } }
+@keyframes fvSweepR{ from{ transform:rotate(-28deg); } to{ transform:rotate(16deg); } }
+body.fv-page .recap-podium{ position:relative; min-height:clamp(330px, 47vh, 440px); gap:0; margin-top:0; }
+body.fv-page .podium-block{ flex:0 1 210px; }
+body.fv-page .podium-top{ min-height:160px; gap:3px; padding:0 4px 8px; }
+body.fv-page .podium-block .podium-top{ transform:translateY(-34px) scale(.7); }
+body.fv-page .podium-block.revealed .podium-top{ transform:none; transition:opacity .18s ease, transform .5s cubic-bezier(.3,1.7,.45,1); }
+body.fv-page .podium-avatars{ flex-wrap:wrap; }
+body.fv-page .podium-avatars img{ width:clamp(56px, 15vw, 84px); height:clamp(56px, 15vw, 84px); border:4px solid var(--ink-line); }
+body.fv-page .podium-block[data-place="1"] .podium-avatars img{ width:clamp(78px, 21vw, 120px); height:clamp(78px, 21vw, 120px); border-color:var(--comic-gold); }
+/* a shared place: smaller faces, so all of them stand on the step */
+body.fv-page .podium-avatars img:not(:only-child){ width:clamp(38px, 10vw, 60px) !important; height:clamp(38px, 10vw, 60px) !important; border-width:3px; }
+body.fv-page .podium-names{ font-family:var(--font-comic); font-weight:400; font-size:clamp(1.05rem, .85rem + 1vw, 1.6rem); letter-spacing:.02em; color:#FFF; line-height:1.15; overflow-wrap:anywhere; white-space:normal; }
+body.fv-page .podium-block[data-place="1"] .podium-names{ font-size:clamp(1.3rem, 1rem + 1.5vw, 2.2rem); color:var(--comic-gold); }
+body.fv-page .podium-total{ color:#D5DEF5; font-weight:700; }
+body.fv-page .podium-top .title-line{ color:#FFF; justify-content:center; }
+body.fv-page .podium-step{ border:3px solid var(--ink-line); border-bottom:none; border-radius:8px 8px 0 0; padding-top:8px; }
+body.fv-page .podium-block[data-place="1"] .podium-step{ height:138px; background:linear-gradient(#FFD65C, #E39A00); }
+body.fv-page .podium-block[data-place="2"] .podium-step{ height:100px; background:linear-gradient(#E6EDF6, #93A4BA); }
+body.fv-page .podium-block[data-place="3"] .podium-step{ height:84px; background:linear-gradient(#EBA873, #A85C2C); }
+body.fv-page .podium-place{ font-family:var(--font-comic); font-size:1.9rem; color:#101318; }
+body.fv-page .podium-block .podium-trophy, html[data-theme="dark"] body.fv-page .podium-block.revealed .podium-trophy{ color:#101318 !important; }
+body.fv-page .podium-block .podium-trophy{ opacity:.35; }
+body.fv-page .podium-block[data-place="1"].revealed .podium-step{ animation:fvStepHit .45s ease-out; }
+@keyframes fvStepHit{ 0%{ filter:brightness(2.2); } 100%{ filter:brightness(1); } }
+body.fv-page .recap-runners{ position:relative; margin:0 -8px; padding:12px 10px 0; border-top:3px solid var(--ink-line); color:#D5DEF5; }
+body.fv-page .recap-runners:empty{ min-height:0; padding:0; }
+body.fv-page .recap-gather{ position:relative; }
+body.fv-page .recap-gather:empty{ min-height:0; margin:0; }
+
+/* hidden at once, never faded away: for half a second it gave the final order
+   away before the podium did */
+body.fv-page #recapBoardWrap.pre{ transition:none; }
+
+/* the winner's line and the board: solid comic plates, not pale tinted boxes */
+body.fv-page .winner-banner{ background:var(--comic-gold); color:#101318; border:3px solid var(--ink-line); box-shadow:4px 4px 0 var(--ink-line); }
+body.fv-page .recap-row{ background:var(--comic-paper); border:2px solid var(--ink-line); }
+body.fv-page .recap-row.is-me{ background:#FFE28A; color:#101318; border-color:var(--ink-line); }
+body.fv-page .recap-row.is-me :is(.recap-name, .recap-total, .recap-rank, .title-line){ color:#101318; }
+body.fv-page .recap-row.is-me .recap-gain{ color:#0B3C9E; }
+
+/* a title flies in on its own plate */
+body.fv-page .sd-announce-content{ font-family:var(--font-comic); font-weight:400; letter-spacing:.03em; color:#101318; text-shadow:none; background:var(--comic-gold);
+  padding:12px 24px; border:4px solid var(--ink-line); box-shadow:6px 6px 0 var(--ink-line); }
+
+@media (prefers-reduced-motion: reduce){
+  body.fv-page #gameRecap .fv-spot{ animation:none !important; transition:none !important; }
+  body.fv-page #gameRecap::before, body.fv-page .podium-block .podium-top{ transition:none !important; }
+  body.fv-page .podium-block .podium-top{ transform:none; }
+  body.fv-page .podium-block[data-place="1"].revealed .podium-step{ animation:none; }
+  #fvEdge{ transition:none; }
+}

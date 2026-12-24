@@ -18,7 +18,7 @@ for (const page of ["fast-victorious.html", "stamp.html"]){
   const consts = s.slice(s.indexOf("const MP_COUNTDOWN_BEAT_MS"), s.indexOf("function mpOfflineStale"));
   const said = [];
   const num = { textContent: "", classList: { set: new Set(), add(c){ this.set.add(c); }, remove(c){ this.set.delete(c); } }, offsetWidth: 0 };
-  const c = { said, num, now: 100000, $: id => id === "countNum" ? num : { textContent: "" }, RRG: { refText: x => x },
+  const c = { said, num, now: 100000, sdCineGrid: () => ({}), FVCine: { count(){}, scene(){ return ""; } }, $: id => id === "countNum" ? num : { textContent: "" }, RRG: { refText: x => x },
     sdCloudBurst(){}, stFilm(){}, sfx(){}, sfxSay: l => said.push(l), sdStage: { cdShown: null }, mpState: { room: null }, stSolo: null, mpCountOverdue(){}, Math };
   c.mpServerNow = () => c.now; c.Date = { now: () => c.now };
   vm.createContext(c);

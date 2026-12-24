@@ -11,11 +11,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.101.1">
-<link rel="stylesheet" href="status.css?v=2.101.1">
-<link rel="stylesheet" href="icons.css?v=2.101.1">
-<script src="icons.js?v=2.101.1"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.101.1">
+<link rel="stylesheet" href="app.css?v=2.102.0">
+<link rel="stylesheet" href="status.css?v=2.102.0">
+<link rel="stylesheet" href="icons.css?v=2.102.0">
+<script src="icons.js?v=2.102.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.102.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -69,16 +69,17 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.101.1">
-<link rel="stylesheet" href="nav-groups.css?v=2.101.1">
-<script src="nav-groups.js?v=2.101.1" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.102.0">
+<link rel="stylesheet" href="fv-cine.css?v=2.102.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.102.0">
+<script src="nav-groups.js?v=2.102.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.101.1">
-<script src="sfx.js?v=2.101.1"></script>
-<script src="conn.js?v=2.101.1"></script>
-<script src="liquid-glass.js?v=2.101.1" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.101.1">
-<script src="lobby.js?v=2.101.1"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.102.0">
+<script src="sfx.js?v=2.102.0"></script>
+<script src="conn.js?v=2.102.0"></script>
+<script src="liquid-glass.js?v=2.102.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.102.0">
+<script src="lobby.js?v=2.102.0"></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -728,12 +729,12 @@ try {
   <div id="recapHeadSlot"></div>
   <p class="note" id="recapYou"></p>
   <div id="gameRecap" hidden>
+    <span class="fv-spot l" aria-hidden="true"></span><span class="fv-spot r" aria-hidden="true"></span>
     <div class="recap-podium" id="recapPodium"></div>
     <div class="recap-runners" id="recapRunners"></div>
     <div class="recap-gather" id="recapGather"></div>
   </div>
   <div id="recapBoardWrap"><ul class="mp-list recap-board" id="recapBoard"></ul></div>
-  <canvas id="recapConfetti" width="0" height="0" aria-hidden="true"></canvas>
 </div>
 
 <div class="panel hidden" id="testPanel">
@@ -802,6 +803,7 @@ try {
     <div class="score-big" id="scoreBig">–</div>
     <div class="counts" id="countsBox"></div>
   </div>
+  <p class="result-cheer" id="resultCheer" hidden></p>
   <p class="note" id="targetLine"></p>
   <p class="best-line" id="bestLine" hidden></p>
   <div id="resultText" style="margin-top:14px;"></div>
@@ -818,13 +820,14 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.101.1"></script>
-<script src="translations-niv1984.js?v=2.101.1"></script>
-<script src="translations-korean.js?v=2.101.1"></script>
-<script src="firebase-config.js?v=2.101.1"></script>
-<script src="status.js?v=2.101.1"></script>
-<script src="app-common.js?v=2.101.1"></script>
-<script src="race-bar.js?v=2.101.1"></script>
+<script src="translations-niv2011.js?v=2.102.0"></script>
+<script src="translations-niv1984.js?v=2.102.0"></script>
+<script src="translations-korean.js?v=2.102.0"></script>
+<script src="firebase-config.js?v=2.102.0"></script>
+<script src="status.js?v=2.102.0"></script>
+<script src="app-common.js?v=2.102.0"></script>
+<script src="race-bar.js?v=2.102.0"></script>
+<script src="fv-cine.js?v=2.102.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -2694,6 +2697,11 @@ function sdBeatArm(room){
   if (mpState.beatTimer){ clearInterval(mpState.beatTimer); mpState.beatTimer = null; }
   if (!room || room.status !== "finished") return;
   if (typeof room.beatEndsAt !== "number") return;
+  // v2.102.0: the line starts true. A final opened on the last round's "Next
+  // round in 0s" until the clock's first tick.
+  const lineOf = room.round || 1, lineEl = $("sdBeatLine");
+  if (lineEl && mpState.beatLineRound !== lineOf) lineEl.textContent = "";
+  mpState.beatLineRound = lineOf;
   mpState.beatTimer = setInterval(function(){
     const r = mpState.room;
     if (!r || r.status !== "finished"){ sdBeatArm(null); return; }
@@ -2953,6 +2961,23 @@ function sdRecapRenderRound(plan, sched, e, reduced){
   });
   sdRecapLayout(plan, order, disp, reduced);
 }
+// v2.102.0: the podium's sound: a hit under each place, a drum roll that ends
+// on the winner, then the fanfare and the crowd. A sound whose moment has gone
+// by (a refresh, a late join, a skip) stays silent. Reduced motion shows the
+// podium whole at once, so it gets the fanfare alone.
+function sdRecapSounds(plan, sched, e, reduced){
+  if (!plan.heard){
+    plan.heard = {};
+    if (reduced && !plan.snapped){ plan.heard.all = true; const T0 = window.TPSfx; if (T0 && T0.clip && (mpServerNow() || Date.now()) - plan.startAt < 1500) T0.clip("fanfare", { gain: .7 }); }
+  }
+  if (reduced || plan.heard.all) return;
+  const S = window.TPSfx; if (!S || !S.clip) return;
+  const first = sched.revealAt[1];
+  const cue = function(key, at, fn){ if (plan.heard[key] || e < at) return; plan.heard[key] = true; if (e - at < 400) fn(e - at); };
+  cue("roll", first - 2600, function(d){ S.clip("roll", { gain: .75, at: d / 1000 }); });
+  [3, 2].forEach(function(p){ if (sched.revealAt[p]) cue("p" + p, sched.revealAt[p], function(){ S.clip("boom", { gain: .6 }); }); });
+  cue("win", first + 120, function(){ S.clip("fanfare", { gain: .75 }); S.clip("cheer", { gain: .5 }); });
+}
 function sdRecapRenderGame(plan, sched, e, phase, reduced){
   const disp = {};
   plan.rows.forEach(function(r){ disp[r.id] = r.newTotal; });
@@ -2963,6 +2988,10 @@ function sdRecapRenderGame(plan, sched, e, phase, reduced){
   const gr = $("gameRecap");
   gr.classList.toggle("risen", e >= 60);
   gr.classList.toggle("holding", phase === "hold");
+  const winBlock = plan.podiumEls && plan.podiumEls[1];
+  if (winBlock && !gr.classList.contains("won")) gr.style.setProperty("--sx", (winBlock.offsetLeft + winBlock.offsetWidth / 2) + "px");   // the lights find the winner, wherever the step stands
+  gr.classList.toggle("won", e >= sched.revealAt[1]);
+  sdRecapSounds(plan, sched, e, reduced);
   Object.keys(sched.revealAt).forEach(function(place){
     const el = plan.podiumEls && plan.podiumEls[place];
     if (el) el.classList.toggle("revealed", e >= sched.revealAt[place]);
@@ -2971,7 +3000,7 @@ function sdRecapRenderGame(plan, sched, e, phase, reduced){
   $("recapGather").classList.toggle("on", e >= sched.gatherAt);
   if (!reduced && !plan.confettiDone && e >= sched.revealAt[1]){
     plan.confettiDone = true;
-    sdConfettiBurst();
+    FVCine.rain();
   }
 }
 function sdRecapSetPhase(phase){
@@ -3024,7 +3053,7 @@ function sdRecapBuild(plan, mode, room){
   $("recapBoardWrap").classList.add("pre");
   sdRecapBuildBoard(plan);
   const gr = $("gameRecap");
-  gr.classList.remove("risen", "holding");
+  gr.classList.remove("risen", "holding", "won");
   if (mode === "game"){ gr.hidden = false; sdRecapBuildPodium(plan); }
   else gr.hidden = true;
   plan.confettiDone = false;
@@ -3065,6 +3094,7 @@ function sdRecapSnap(){
   const plan = sdRecap.plan;
   if (!plan) return;
   plan.snapped = true;
+  try { TPSfx.stopClip("roll"); } catch(e){}
   if (plan.mode === "game") sdRecapRenderGame(plan, plan.sched, RRG.recapMs, "rest", true);
   else sdRecapRenderRound(plan, plan.sched, plan.windowMs, true);
   sdRecapSetPhase("rest");
@@ -3091,59 +3121,6 @@ function sdRecapStop(){
     panel.setAttribute("data-recap-phase", "off");
     panel.setAttribute("data-recap-mode", "");
   }
-  sdConfettiClear();
-}
-function sdConfettiClear(){
-  sdRecap.confettiRun++;
-  const cv = $("recapConfetti");
-  if (!cv) return;
-  const ctx = cv.getContext && cv.getContext("2d");
-  if (ctx) ctx.clearRect(0, 0, cv.width, cv.height);
-  cv.setAttribute("data-confetti", "off");
-}
-function sdConfettiBurst(){
-  const cv = $("recapConfetti");
-  if (!cv || sdReducedMotion()) return;
-  const panel = $("recapPanel");
-  const r = panel ? panel.getBoundingClientRect() : { width: 320, height: 300 };
-  cv.width = Math.max(60, Math.round(r.width));
-  cv.height = Math.max(60, Math.round(r.height));
-  const ctx = cv.getContext("2d");
-  if (!ctx) return;
-  // One shared canvas over the panel, a capped particle
-  // count (the research's phone rule): 110 pieces, about
-  // two seconds of fall, then the canvas clears itself.
-  const N = 110;
-  const colors = ["#D9930D", "#4C9AFF", "#FF7A6E", "#38B26A", "#8FC1FF", "#B388FF"];
-  const parts = [];
-  for (let i = 0; i < N; i++){
-    parts.push({ x: cv.width / 2 + (Math.random() - 0.5) * cv.width * 0.45,
-      y: cv.height * 0.32, vx: (Math.random() - 0.5) * 3.4, vy: -(2 + Math.random() * 3.6),
-      s: 3 + Math.random() * 4, rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
-      c: colors[i % colors.length] });
-  }
-  const run = ++sdRecap.confettiRun;
-  cv.setAttribute("data-confetti", "bursting");
-  cv.setAttribute("data-particles", String(N));
-  const t0 = performance.now();
-  const frame = function(now){
-    if (run !== sdRecap.confettiRun) return;
-    const f = (now - t0) / 2000;
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    if (f >= 1){ cv.setAttribute("data-confetti", "done"); return; }
-    parts.forEach(function(p){
-      p.vy += 0.09; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot);
-      ctx.globalAlpha = Math.max(0, 1 - f * f);
-      ctx.fillStyle = p.c;
-      ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.62);
-      ctx.restore();
-    });
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
 }
 // v2.92.0: who may move a room on when a beat or a count runs out. The host
 // and co-hosts, as always; when the host's connection is gone, or nothing has
@@ -5261,6 +5238,9 @@ function graceTick(){
   if (remaining > 0){
     line.textContent = RRG.t("sd.graceLeft", { t: mpFormatDuration(remaining) });
     if (wrap) wrap.hidden = false;
+    // v2.102.0: the last ten seconds are felt by the ones still racing too
+    // (only those already home heard them).
+    if (remaining <= 10000){ FVCine.edge("hot"); sfx("warn"); }
     // v2.25.0: the ring shrinks with the same clock the text
     // counts — its full length is the grace as first observed
     // on this client, so the fraction is honest locally.
@@ -5318,7 +5298,7 @@ function mpAutoSubmit(){
   const p = getPassage();
   const grade = gradeRecitation(p.tokens, tokeniseWords(text || ""), mode);
   lastRoundDurationMs = mpState.roundStartedAt ? Math.max(0, mpNow() - mpState.roundStartedAt) : 0;
-  showResult(grade, text);
+  showResult(grade, text, true);   // v2.102.0: the clock handed in, not the player
   targetFreeze(lastRoundDurationMs);
   mpSubmitResult(grade, text);
   recordStats(grade, "multiplayer", false);
@@ -6148,14 +6128,40 @@ function renderStudy(){
 // there is no mode toggle to set or lock. The recite panel
 // is the typing box, always.
 let lastRoundDurationMs = null;
-function showResult(grade, saidText){
+// v2.102.0: you cross the line. In a room it says which one you were; when the
+// clock hands in for you it says so, and an empty box gets no finish at all.
+function sdNth(n){ if (sfxLang() === "ko") return String(n); const t = n % 100, e = ["th", "st", "nd", "rd"]; return n + (e[(t - 20) % 10] || e[t] || e[0]); }
+function sdCineCross(grade, late){
+  FVCine.edge("");
+  if (late){ FVCine.cross({ big: RRG.t("sd.cnTime"), late: true }); return; }
+  const n = 1 + Object.keys((mpState.room && mpState.room.submissions) || {}).filter(function(id){ return id !== mpState.playerId; }).length;
+  FVCine.cross({ big: RRG.t("sd.cnFinish"), avatarId: sdMyAvatarId(),
+    sub: mpState.active ? RRG.t("sd.cnPlace", { nth: sdNth(n) }) : (lastRoundDurationMs != null ? mpFormatDuration(lastRoundDurationMs) : "") });
+}
+// Alone, the score is the ending: it runs up, lands, and gets its word. In a
+// room the round's winner and the podium are, so it just stands there.
+function sdCineResult(grade){
+  const cheer = $("resultCheer"), big = $("scoreBig");
+  cheer.hidden = true;
+  cheer.textContent = RRG.t(grade.pct >= 100 ? "sd.cheer100" : grade.pct >= 80 ? "sd.cheer80" : grade.pct >= 50 ? "sd.cheer50" : "sd.cheer1");
+  if (mpState.active){ FVCine.scoreStop(); big.removeAttribute("aria-label"); big.textContent = grade.pct + "%"; return; }
+  cheer.hidden = !(grade.pct > 0);
+  cheer.style.opacity = "0";   // its room is kept, so nothing below it moves when it lands
+  FVCine.score(big, grade.pct, function(){
+    cheer.style.opacity = "";
+    if (!cheer.hidden && cheer.animate && !sdReducedMotion()) cheer.animate([{ transform: "scale(0) rotate(-14deg)" }, { transform: "scale(1.15) rotate(1deg)", offset: .6 }, { transform: "rotate(-2deg)" }], { duration: 380, easing: "ease-out" });
+    sfx(grade.pct >= 80 ? "win" : "finish");
+    if (grade.pct >= 80) FVCine.rain();
+  });
+}
+function showResult(grade, saidText, late){
   const p = getPassage();
   // v2.50.0: the hand-in whoosh; a solo game then hears its result
   // (a room hears it when the winner is announced).
   reciteRefPaint();
   sfx("handin");
-  if (!mpState.active) setTimeout(function(){ sfx(grade.pct >= 80 ? "win" : "finish"); }, 520);
-  $("scoreBig").textContent = grade.pct + "%";
+  sdCineCross(grade, !!late);
+  sdCineResult(grade);
   let counts = '<span><span class="dot" style="background:var(--green)"></span>' + RRG.t("sd.countCorrect") + ': <b>' + grade.correct + "</b></span>" +
     '<span><span class="dot" style="background:var(--red)"></span>' + RRG.t("sd.countMissed") + ': <b>' + grade.missed + "</b></span>";
   if (grade.misspelt) counts += '<span><span class="dot" style="background:var(--orange)"></span>' + RRG.t("sd.countMisspelt") + ': <b>' + grade.misspelt + "</b></span>";
@@ -6972,7 +6978,7 @@ function sdApplyStage(){
   // store; entering blocks rise in. Reduced motion: straight
   // moves, no fades.
   const reduced = sdReducedMotion();
-  const entered = [];
+  const entered = [], leaving = [];
   SD_STAGE_IDS.forEach(function(id){
     const el = $(id);
     if (!el) return;
@@ -6980,9 +6986,13 @@ function sdApplyStage(){
     const target = home ? sdHomeEl(home) : store;
     if (el.parentNode === target) return;
     if (!home && !reduced && el.parentNode && el.parentNode !== store && el.offsetParent !== null){
+      // v2.102.0: out of the column while it fades. It kept its place, so the
+      // next screen opened below it and jumped up when it went.
+      leaving.push([el, el.offsetTop, el.offsetLeft, el.offsetWidth]);
       el.classList.add("stage-leave");
       setTimeout(function(){
         el.classList.remove("stage-leave");
+        el.style.position = el.style.top = el.style.left = el.style.width = el.style.margin = "";
         // Retire only if this pass still owns the element and
         // the lobby-panel anchor did not claim it meanwhile.
         // (v2.62.0: the lobby's travellers sit in its sections now,
@@ -6996,6 +7006,8 @@ function sdApplyStage(){
       if (home === "main" && !first) entered.push(el);
     }
   });
+  leaving.forEach(function(r){ const st = r[0].style; if (r[0].parentNode !== main) return;
+    st.position = "absolute"; st.top = r[1] + "px"; st.left = r[2] + "px"; st.width = r[3] + "px"; st.margin = "0"; });
   // v2.92.0: the column reads in SD_STAGE_IDS order. A panel that stayed on
   // from the last stage kept the top spot (your own result stood over the
   // recap and the podium).
@@ -7035,6 +7047,11 @@ function sdApplyStage(){
   if (d.stage === "pregame" && $("sdAnnounce")) $("sdAnnounce").hidden = true;
   // GO! bursts once, on the countdown → round edge only.
   if (d.stage === "round" || d.stage === "recite") sdMaybeGo(prevStage);
+  // v2.102.0: a count that was called off, or a round joined midway, leaves no
+  // scene behind; and the choosing screens open clean.
+  if (d.stage !== "countdown" && FVCine.scene() === "count") FVCine.clear();
+  if (d.stage === "pregame" && prevStage !== "pregame") FVCine.clear();
+  if (d.stage !== "round" && d.stage !== "recite" || d.beat === "waiting") FVCine.edge("");
   if (prevStage !== d.stage && (d.stage === "recite" || (d.stage === "round" && d.beat === "recite"))) sdFocusTyping();
   // Character-pass announcements ride the Results entry.
   if (d.stage === "results") sdAnnounceResults();
@@ -7304,6 +7321,7 @@ function sfxSay(line){ try { if (window.TPSfx && window.TPSfx.say) window.TPSfx.
 function sfxVoicePreload(){ try { if (window.TPSfx && window.TPSfx.preloadVoice) window.TPSfx.preloadVoice(sfxLang()); } catch(e){} }
 document.addEventListener("tp-lang-change", function(){ setTimeout(sfxVoicePreload, 0); });
 setTimeout(sfxVoicePreload, 0);
+setTimeout(function(){ try { TPSfx.preloadClips(FVCine.CLIPS); } catch(e){} }, 1200);   // v2.102.0
 const sfxSeen = { code: null, ids: null };
 function sfxLobby(room){
   const ids = {}; const players = (room && room.players) || {};
@@ -7353,6 +7371,7 @@ function sdCountdownTick(){
       numEl.textContent = "3";
       numEl.classList.add("cd-wait");
       numEl.classList.remove("slam");
+      FVCine.count("ready", sdCineGrid(left));
       if (MP_COUNTDOWN_MS - left < 600) sfxSay("ready");
     }
     return;
@@ -7362,13 +7381,28 @@ function sdCountdownTick(){
     sdStage.cdShown = n;
     numEl.classList.remove("cd-wait");
     numEl.textContent = String(n);
+    FVCine.count(n, FVCine.scene() === "count" ? null : sdCineGrid(left));
     sfx("count");
     if (n * MP_COUNTDOWN_BEAT_MS - left < 300) sfxSay(String(n));
     numEl.classList.remove("slam");
     void numEl.offsetWidth;
     numEl.classList.add("slam");
-    sdCloudBurst("cdCloud", 26);
   }
+}
+// v2.102.0: the starting grid the count is played on: everyone racing this
+// round, each in their own kart (alone, just yours).
+function sdCineGrid(left){
+  const room = mpState.room;
+  let racers = [];
+  if (room) mpPlayerEntries(room).forEach(function(p){
+    if (!p.heldOut) racers.push({ name: p.name || RRG.t("shell.player"), avatarId: p.avatarId || "", me: p.playerId === mpState.playerId }); });
+  else racers = [{ name: "", avatarId: sdMyAvatarId(), me: true }];
+  return { ready: RRG.t("sd.getReady"), ref: $("countRef").textContent, left: left, racers: racers };
+}
+function sdMyAvatarId(){
+  const room = mpState.room, seat = room && (room.players || {})[mpState.playerId];
+  if (seat && seat.avatarId) return seat.avatarId;
+  try { return ((RRG.identity() || rrgCachedIdentity()) || {}).avatarId || ""; } catch(e){ return ""; }
 }
 // GO! — the burst that clears: shown once, when the round stage
 // is entered from the countdown (never on a refresh mid-round).
@@ -7377,7 +7411,7 @@ function sdMaybeGo(prevStage){
   if (!room){
     if (soloMatch && prevStage === "countdown" && sdStage.goShownFor !== "solo" + soloMatch.startAt){
       sdStage.goShownFor = "solo" + soloMatch.startAt;
-      sfx("go"); sdAnnounce(RRG.t("sd.go"), null, 650); sfxSay("go");
+      sfx("go"); FVCine.go(RRG.t("sd.go")); sfxSay("go");
     }
     return;
   }
@@ -7386,7 +7420,7 @@ function sdMaybeGo(prevStage){
   const goKey = mpState.roomCode + "|" + (room.startedAt || room.round || 1);
   if (prevStage !== "countdown" || sdStage.goShownFor === goKey) return;
   sdStage.goShownFor = goKey;
-  sfx("go"); sdAnnounce(RRG.t("sd.go"), null, 650); sfxSay("go");
+  sfx("go"); FVCine.go(RRG.t("sd.go")); sfxSay("go");
 }
 // Pixel clouds: small drifting squares in the Project palette
 // (Muse blue from --accent, silver, white) behind the announced
@@ -7495,14 +7529,19 @@ function sdAnnounceResults(){
     if (tied.length <= 1 && typeof room.recapEndsAt === "number"){
       // v2.92.0: at a match's end the podium names the winner. The round's
       // winner used to burst across it first (and could be someone else).
+      // v2.102.0: and it keeps its own sound for that moment. This played the
+      // winner's sound five seconds before the podium said who won.
       sdStage.winnerAnnouncedRound = round;
-      sfx(top.playerId === mpState.playerId ? "win" : "finish");
     } else if (tied.length <= 1){
       sdStage.winnerAnnouncedRound = round;
-      const banner = $("winnerBanner");
+      const banner = $("winnerBanner"), who = (room.players || {})[top.playerId] || top;
+      const av = avatarById(who.avatarId) || avatarById(DEFAULT_AVATAR_ID);
       banner.classList.remove("burst"); void banner.offsetWidth; banner.classList.add("burst");
-      sfx(top.playerId === mpState.playerId ? "win" : "finish");
-      sdAnnounce(banner.innerHTML, banner, 1000);
+      FVCine.winner({ pre: RRG.t("sd.cnWinner"), name: top.name || RRG.t("shell.player"), avatar: av ? av.src : "",
+        sub: top.pct + "%" + (top.durationMs ? " · " + mpFormatDuration(top.durationMs) : ""), me: top.playerId === mpState.playerId });
+    } else if (typeof room.recapEndsAt !== "number"){   // a tie: nobody to name, but it still ends with a sound
+      sdStage.winnerAnnouncedRound = round;
+      sfx("finish");
     }
   }
   if (sdStage.myTitleAnnouncedRound !== round){
@@ -7514,6 +7553,9 @@ function sdAnnounceResults(){
         const def = titleDef(rec.titleKey);
         setTimeout(function(){
           if (!mpState.room || mpState.room.status !== "finished") return;
+          // v2.102.0: not over a podium that already shows it under your own name
+          const top = sdRecap.plan && sdRecap.plan.mode === "game" && sdRecap.plan.groups[0].rows.filter(function(r){ return !!r.titleKey; })[0];
+          if (top && top.id === mpState.playerId) return;
           sfx("achievement");
           sdAnnounce((def ? RRG.badge(def.art, "tp-badge-lg") : "") + escapeHTML(sdTitleText(rec.titleKey)), mine, 1000);
         }, typeof room.recapEndsAt === "number" ? 7600 : 1300);   // v2.92.0: in a final, after the podium's own reveal
@@ -7755,7 +7797,7 @@ function sdLiveCounterOn(){
   return sdSoloLiveCounterOn();
 }
 function sdLiveGradeReset(){
-  sdLive.correct = 0; sdLive.wrong = 0;
+  sdLive.correct = 0; sdLive.wrong = 0; sdSfxLive.last = false;
   const wrap = $("liveGrade");
   if (wrap) wrap.hidden = true;
 }
@@ -7954,7 +7996,7 @@ $("typeInput").addEventListener("input", sdDraftSave);
 // that settles wrong; chimes at 5, 10 and 20 in a row. Works whether
 // or not the live counter is shown, and judges only finished words
 // (the same sdSettledText rule as the counter).
-const sdSfxLive = { correct: 0, wrong: 0, streak: 0 };
+const sdSfxLive = { correct: 0, wrong: 0, streak: 0, last: false };
 function sdSfxLiveReset(){ sdSfxLive.correct = 0; sdSfxLive.wrong = 0; sdSfxLive.streak = 0; }
 function sdSfxLiveGrade(){
   const inp = $("typeInput");
@@ -7975,6 +8017,9 @@ function sdSfxLiveGrade(){
     else sfx("correct", { step: streak });
   }
   sdSfxLive.correct = g.correct; sdSfxLive.wrong = wrong; sdSfxLive.streak = streak;
+  // v2.102.0: the last stretch, once a round, on passages long enough to have one
+  const all = g.marks.length, done = g.correct + wrong;
+  if (!sdSfxLive.last && all >= 12 && done < all && done >= all * 0.85){ sdSfxLive.last = true; FVCine.lastStretch(RRG.t("sd.cnLast")); }
 }
 $("typeInput").addEventListener("input", function(e){
   if (e && e.inputType && /^insert/.test(e.inputType)) sfx("key");
@@ -8175,6 +8220,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.101.1"></script>
+<script type="module" src="race3d.js?v=2.102.0"></script>
 </body>
 </html>

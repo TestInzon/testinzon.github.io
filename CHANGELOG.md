@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.102.0] — 2026-12-24 AEDT — Fast & Victorious, the film
+
+**Status: 🚀 DEPLOYED to Test** (revert point be39629). **Asked by:** the owner ("starts and ends satisfyingly, and uses satisfying sound", "cinematic in approach... Apply this mindset to all the games", 24 Dec 2026). **Files:** fast-victorious.html, fv-cine.js + fv-cine.css (NEW), sfx.js, app-common.js, assets/sfx/ (NEW, eight sounds), every page (`?v=2.102.0`), tests/check-v21020.js (NEW), check-v2-scripts, -v2500, -v2650, -v2661. New lines in English and Korean. No database rules change.
+
+- **The start:** the count is played on a starting grid over the game's own art: everyone's kart on the line with engines running, start lights, a hit on each number, and on GO! the lights turn green and the grid launches. It was a blank card for its first two and a half seconds. The box can be typed in from the first instant.
+- **The race:** a call and a rush of light for the last stretch, a red edge and a tick in the last ten seconds for those still racing (only those already finished heard it), and a finish line to cross: your kart takes the flag and you see your place. When the clock hands in for you, it says so.
+- **The end:** alone, the score runs up, lands and gets its word. In a room each round's winner has a moment of their own, and the match ends on a spotlit podium: a hit under 3rd and 2nd, a drum roll that ends on the winner, fanfare, crowd and confetti over the whole screen.
+- **Fixed on the way:** a match's winner had their sound five seconds before the podium named them, and the final order stood there for half a second before it hid. The next screen opened too low and jumped up. The final opened on "Next round in 0s".
+- **Sound:** eight longer sounds, drawn by code as stand-ins for the ElevenLabs set. sfx.js can now play files (`TPSfx.clip`), under the same switch and volume; switching effects off stops one midway.
+- **Reduced motion:** every scene is a still card.
+- **Checks:** check-v21020 (50). Played on our own computer in both languages, light and dark, at phone, sideways phone and desktop sizes, and as a ten-player match of two rounds.
+
+---
+
 ## 🚀 [2.101.1] — 2026-12-24 AEDT — Impostor: a cleaner last guess
 
 **Status: 🚀 DEPLOYED to Test** (revert point 3cea480). **Asked by:** the owner ("check the ux ui journey meticulously that it remains concise", 24 Dec 2026). **Files:** impostor.html, app-common.js, app.css, icons.js, every page (`?v=2.101.1`), tests/check-v21002.js. EN + KO. No Firebase change.
