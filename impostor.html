@@ -11,11 +11,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.100.1">
-<link rel="stylesheet" href="status.css?v=2.100.1">
-<link rel="stylesheet" href="icons.css?v=2.100.1">
-<link rel="stylesheet" href="logo-shine.css?v=2.100.1">
-<script src="icons.js?v=2.100.1"></script>
+<link rel="stylesheet" href="app.css?v=2.100.2">
+<link rel="stylesheet" href="status.css?v=2.100.2">
+<link rel="stylesheet" href="icons.css?v=2.100.2">
+<link rel="stylesheet" href="logo-shine.css?v=2.100.2">
+<script src="icons.js?v=2.100.2"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -68,13 +68,13 @@
 })();
 </script>
 <!-- v2.94.0: the shared menu, pills, sounds and connection care, as on every page. -->
-<link rel="stylesheet" href="nav-groups.css?v=2.100.1">
-<script src="nav-groups.js?v=2.100.1" defer></script>
-<link rel="stylesheet" href="shell-pills.css?v=2.100.1">
-<link rel="stylesheet" href="impostor-cine.css?v=2.100.1">
-<script src="sfx.js?v=2.100.1"></script>
-<script src="conn.js?v=2.100.1"></script>
-<script src="liquid-glass.js?v=2.100.1" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.100.2">
+<script src="nav-groups.js?v=2.100.2" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.100.2">
+<link rel="stylesheet" href="impostor-cine.css?v=2.100.2">
+<script src="sfx.js?v=2.100.2"></script>
+<script src="conn.js?v=2.100.2"></script>
+<script src="liquid-glass.js?v=2.100.2" defer></script>
 </head>
 <body class="narrow menu-drawer">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -288,12 +288,12 @@
 </div>
 <div id="impPlayerMenu" class="player-menu hidden" role="menu"></div>
 
-<script src="firebase-config.js?v=2.100.1"></script>
-<script src="status.js?v=2.100.1"></script>
-<script src="app-common.js?v=2.100.1"></script>
-<script src="impostor-bank.js?v=2.100.1"></script>
+<script src="firebase-config.js?v=2.100.2"></script>
+<script src="status.js?v=2.100.2"></script>
+<script src="app-common.js?v=2.100.2"></script>
+<script src="impostor-bank.js?v=2.100.2"></script>
 <!-- the film: scenes and sound, told by the page what is true -->
-<script src="impostor-cine.js?v=2.100.1"></script>
+<script src="impostor-cine.js?v=2.100.2"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -3291,6 +3291,10 @@ function impApplyStage(){
     const el = $(id);
     if (!el) return;
     const home = place[id];
+    // v2.100.2: in the lobby these three go straight home to their anchors
+    // (below). Sent out through the fade, they ended in the store instead,
+    // and the lobby after a round had no players and no chat.
+    if (d.stage === "lobby" && id !== "impSetupPanel" && !home){ el.classList.remove("stage-leave"); return; }
     const target = home ? impStageHome(home) : store;
     if (el.parentNode === target) return;
     if (!home && !reduced && el.parentNode && el.parentNode !== store && el.offsetParent !== null){
@@ -3321,16 +3325,17 @@ function impApplyStage(){
     const home = place[rec.el.id];
     if (home && rec.el.parentNode === impStageHome(home)) impFlipPlay(rec);
   });
-  impRestoreAnchor("impPlayerList", "impPlayersAnchor");
-  impRestoreAnchor("impSessionWrap", "impSessionAnchor");
-  impRestoreAnchor("impChatWrap", "impChatAnchor");
+  impRestoreAnchor("impPlayerList", "impPlayersAnchor", d.stage === "lobby");
+  impRestoreAnchor("impSessionWrap", "impSessionAnchor", d.stage === "lobby");
+  impRestoreAnchor("impChatWrap", "impChatAnchor", d.stage === "lobby");
   impSyncStageChrome(d);
   impDebateBoost(d);
 }
-function impRestoreAnchor(id, anchorId){
+function impRestoreAnchor(id, anchorId, home){
   const el = $(id), anchor = $(anchorId);
   if (!el || !anchor || !anchor.parentNode) return;
-  if (el.parentNode === $("impStageMain") || el.parentNode === $("impStageStore"))
+  if (home && anchor.nextSibling === el) return;
+  if (home || el.parentNode === $("impStageMain") || el.parentNode === $("impStageStore"))
     anchor.parentNode.insertBefore(el, anchor.nextSibling);
 }
 function impSyncStageChrome(d){

@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.100.2] — 2026-12-24 AEDT — Impostor: the lobby keeps its players and chat after a round
+
+**Status: 🚀 DEPLOYED to Test** (revert point 6abe880). **Asked by:** the owner ("stress test it", 24 Dec 2026). **Files:** impostor.html, every page (`?v=2.100.2`), tests/check-v21002.js (NEW). No Firebase change.
+
+- **Fixed:** back in the lobby after a round, the player list and the chat were gone on a desktop, and the chat on a phone, until a refresh. Whatever was on screen was faded out and stored, never put back.
+- **Why it slipped by:** Fast & Victorious and Stamp the Word fixed the same thing in v2.38.0; Impostor has its own copy of that code and was missed. Both others checked: fine.
+- **Checks:** check-v21002 runs the page's own code through two rounds, on a phone and a desktop. It fails on the old page.
+
+---
+
 ## 🚀 [2.100.1] — 2026-12-24 AEDT — Impostor: what two rounds on Test showed
 
 **Status: 🚀 DEPLOYED to Test** (revert point 914f6cf). **Asked by:** the owner ("stress test it", "whenever you finish your fixes just always deploy to test asap", 24 Dec 2026). **Files:** impostor.html, impostor-cine.js, app-common.js, every page (`?v=2.100.1`), tests/check-v2940.js, tests/check-v21000.js. EN + KO. No Firebase change.
