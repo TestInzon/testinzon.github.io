@@ -207,11 +207,19 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
   .rs-facts{ grid-template-columns:1fr; }
   .rs-cal-row{ gap:4px; }
   .rs-cal{ gap:4px; }
-  .rs-day{ min-height:52px; padding:4px 4px 6px; border-radius:10px; }
-  .rs-dnum{ font-size:.82rem; }
+  /* v2.87.1: three markers didn't fit a phone-width day (about 32px inside
+     at 360px), so they wrapped onto two rows, pressed against the date and
+     sat out of line with the other days. On phones each kind has its own
+     fixed row (reviews, new verses, estimates), so every day's markers sit
+     the same way and one marker never needs more than one cell's width. */
+  .rs-day{ min-height:72px; padding:4px 3px 5px; border-radius:10px; gap:4px; }
+  .rs-dnum{ font-size:.82rem; line-height:1.1; }
   .rs-dnum small{ display:none; }
-  .rs-m-rv, .rs-m-new{ font-size:.66rem; padding:2px 4px; }
-  .rs-m-est{ font-size:.66rem; padding:1px 3px; }
+  .rs-marks{ display:grid; grid-template-columns:auto; grid-template-rows:repeat(3, 14px); row-gap:2px; justify-items:start; align-content:end; width:100%; }
+  .rs-m-rv, .rs-m-new, .rs-m-est{ font-size:.62rem; line-height:1; height:14px; box-sizing:border-box; display:inline-flex; align-items:center; max-width:100%; }
+  .rs-m-rv{ grid-row:1; padding:0 4px; }
+  .rs-m-new{ grid-row:2; padding:0 3px; }
+  .rs-m-est{ grid-row:3; padding:0 3px; border-width:1px; }
   .rs-ed-grid{ grid-template-columns:1fr 1fr; }
   .rs-ed-grid .rs-ed-sub{ grid-column:1 / -1; }
 }
