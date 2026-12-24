@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.101.1] — 2026-12-24 AEDT — Impostor: a cleaner last guess
+
+**Status: 🚀 DEPLOYED to Test** (revert point 3cea480). **Asked by:** the owner ("check the ux ui journey meticulously that it remains concise", 24 Dec 2026). **Files:** impostor.html, app-common.js, app.css, icons.js, every page (`?v=2.101.1`), tests/check-v21002.js. EN + KO. No Firebase change.
+
+- **The caught impostor's last guess** said "Caught!" three times and showed the twelve words twice, with a card button nobody needed any more. Now: the title, one line, the words to pick from, the clues.
+- **On a desktop** the debate no longer slides its title under the corner menu.
+
+---
+
 ## 🚀 [2.101.0] — 2026-12-24 AEDT — Stamp the Word, the film
 
 **Status: 🚀 DEPLOYED to Test** (revert point 6abe880). **Asked by:** the owner ("…starts and ends satisfyingly, and uses satisfying sound … and triple AAA animation", "cinematic in approach … Apply this mindset to all the games", 24 Dec 2026). **Files:** stamp-film.js, stamp-film.css (NEW), stamp.html, sfx.js (seven stand-in sounds until the ElevenLabs set), app-common.js (words), every page (`?v=2.101.0`), tests/check-v21010.js (NEW), check-v2-scripts.js, check-v2500.js, check-v2650.js, check-v2661.js, check-v2980.js. EN + KO. No Firebase change.

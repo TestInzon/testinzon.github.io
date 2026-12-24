@@ -2001,6 +2001,7 @@ body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:
 #impRailPlayersSlot{ flex:none; max-height:46%; overflow-y:auto; }
 #impRailSessionSlot{ display:none; }   /* the same points already stand beside each name */
 #impRail .chat-row input{ min-width:0; }
+#impRoundArea.imp-guessing > #impCategoryLine, #impRoundArea.imp-guessing > #impGrid{ display:none; }
 .imp-notice{ font-weight:600; color:var(--ink); }
 .imp-steal-suspense{ display:inline-block; white-space:pre; font-weight:700; animation:sdPulse 1s ease-in-out infinite; }
 /* ── Reduced motion: clean cuts, the model unchanged ── */

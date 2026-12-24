@@ -42,7 +42,7 @@
     "st.bankLabel": "puzzle", "st.matchBoard": "trophy", "st.standingsH": "trophy", "st.recapH": "trophy", "st.gameRecapH": "trophy",
     // Impostor
     "imp.setupH": "mask", "imp.createRoom": "plus", "imp.lobbyTitle": "mask", "imp.sessionTally": "trophy", "imp.botsCanImp": "bot",
-    "imp.startRound": "play", "imp.hideCard": "eyeoff", "imp.showCard": "eye", "imp.cluesH": "pencil", "imp.voteH": "vote", "imp.caughtH": "mask",
+    "imp.startRound": "play", "imp.hideCard": "eyeoff", "imp.showCard": "eye", "imp.cluesH": "pencil", "imp.voteH": "vote",
     "imp.nextRound": "play", "imp.roomChat": "chat",
     // Origin
     "org.sealedBtn": "heart",
