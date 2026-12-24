@@ -3,8 +3,7 @@
 // second tap spent the impostor's one guess; the next one left the results,
 // and the next removed a player. Runs the page's own code.
 // Fails if: a pointer tap goes through right after the screen changes; the
-// keyboard is held up too; taps pass through the reveal; or the reveal's
-// backdrop clears while its words are still showing.
+// keyboard is held up too.
 // node tests/check-v2947.js
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.join(__dirname, "..");
@@ -33,20 +32,6 @@ check("the debate keeps the chat box in view, not the title", /const whole = [^\
 
 check("the last impostor starts the next round, even after the host refreshes", /updates\["imp\/lastImpostorId"\] = impState\.deal\.impostorId/.test(html) && /const prevImp = \(room\.imp && room\.imp\.lastImpostorId\) \|\|/.test(html));
 
-// 2. The reveal: words out first, then the backdrop, and no taps through it.
-check("the reveal catches taps while it is up", /#impAnnounce\{[^}]*pointer-events:auto/.test(css));
-check("only 'clearing' clears the backdrop", /#impAnnounce\.clearing\{[^}]*background:transparent/.test(css) && !/#impAnnounce\.flying\{/.test(css));
-const from = html.indexOf("const IMP_CARD_FRONT"), fn = html.indexOf("function impAnnounceUnmask");
-for (const reduced of [false, true]){
-  const els = {}, q = []; let t = 0;
-  const el = id => els[id] || (els[id] = { style: {}, hidden: true, innerHTML: "", cls: new Set(), classList: { add: c => els[id].cls.add(c), remove: (...c) => c.forEach(x => els[id].cls.delete(x)) }, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }) });
-  const c2 = vm.createContext({ $: el, RRG: { t: k => k }, escapeHTML: String, impCloudBurst(){}, impRestTaps(){}, impReducedMotion: () => reduced, Image: function(){}, setTimeout: (f, ms) => q.push([t + ms, f]) });
-  vm.runInContext(html.slice(from, html.indexOf("\n}\n", fn) + 3) + "\nimpAnnounceUnmask('x');", c2);
-  const layer = els.impAnnounce, words = els.impAnnounceContent; let gone = -1, clear = -1;
-  while (q.length){ q.sort((x, y) => x[0] - y[0]); const [at, f] = q.shift(); t = at; f(); if (gone < 0 && words.style.opacity === "0") gone = t; if (clear < 0 && layer.cls.has("clearing")) clear = t; }
-  const tag = reduced ? "reduced motion: " : "";
-  check(tag + "the words go before the backdrop clears", gone > 0 && clear - gone >= (reduced ? 1 : 450));
-  check(tag + "the reveal ends hidden and reset", layer.hidden && !layer.cls.size);
-}
+// 2. The reveal catches taps while it is up: check-v21000 (the film took it over).
 console.log("check-v2947: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

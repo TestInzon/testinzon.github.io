@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.100.0] — 2026-12-24 AEDT — Impostor, the film
+
+**Status: 🚀 DEPLOYED to Test** (revert point 4ba4af3). **Asked by:** the owner ("check the ux ui journey meticulously that it remains concise, enjoyable, starts and ends satisfyingly, and uses satisfying sound… and triple AAA animation… that the game is cinematic in approach bc it is Impostor", 24 Dec 2026). **Files:** impostor-cine.js, impostor-cine.css (NEW), impostor.html, sfx.js, app-common.js, app.css, every page (`?v=2.100.0`), tests/check-v21000.js (NEW, takes over check-v2900), check-v2940.js, check-v2947.js, check-v2-scripts.js. EN + KO. No Firebase change.
+
+- **The deal:** a round opens on your card, thrown face down into the light. One tap turns it: the word, or the wolf. The word leaves the page with the scene. The first clue's clock gets 8 more seconds for it, and bots wait too.
+- **Title cards** for the debate and the vote. The edges close in and a heart beats while the room votes, faster in the last ten seconds.
+- **The verdict:** who the room chose, a breath, then the card turns. An innocent is cleared before the real impostor is shown. When the impostor is caught, the unmasking now comes at the catch, before their last guess; it used to come after everyone already knew.
+- **The last guess** is its own scene: the guess, then right or wrong, then the word.
+- **The results:** points count up, highest first, confetti for the winners, and a banner that is green only if you won.
+- **Sound:** Impostor had none but the button tap. Eight new ones (deal, flip, reveal, sting, debate, hush, heart, unmask) and the site's own for joins, clues, votes, time running out, wins.
+- **Shorter:** three rules in place of a paragraph; no empty score list; bots above the start button they unlock, and their levels stay open; in the vote, the last guess and the results, what the moment asks for comes first.
+- Any tap moves a film on. A refresh or a late joiner goes straight to the board. Reduced motion gets clean cuts.
+- **Checks:** check-v21000 runs the scenes on a made-up clock in both languages.
+
+---
+
 ## 🚀 [2.99.0] — 2026-12-24 AEDT — Impostor: its new cover, and the wolf card to match
 
 **Status: 🚀 DEPLOYED to Test** (revert point e7e1d39). **Asked by:** the owner ("match the wolf to the picture made there", "just put into test right away", Dec 24). **Files:** assets/covers/cover-impostor.webp and cover-impostor-en.webp, assets/cards/impostor-back-wolf-hood.webp, app-common.js, home.html, impostor.html, every page (`?v=2.99.0`), tests/check-v2950.js. No words changed. No Firebase change.

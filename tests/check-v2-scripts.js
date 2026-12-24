@@ -25,12 +25,12 @@ const store=()=>{const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m
 const doc={readyState:'loading',documentElement:el(),body:el(),head:el(),getElementById(){return null},querySelector(){return null},querySelectorAll(){return []},createElement(){return el()},addEventListener(){},removeEventListener(){},dispatchEvent(){},prerendering:false,visibilityState:'visible',hidden:false,cookie:''};
 const win={document:doc,location:{pathname:'/home.html',search:'',hash:'',href:'https://x/home.html',replace(){},assign(){}},localStorage:store(),sessionStorage:store(),navigator:{userAgent:'node',language:'en'},
   addEventListener(){},removeEventListener(){},dispatchEvent(){},matchMedia(){return{matches:false,addEventListener(){},addListener(){}}},setTimeout,clearTimeout,setInterval(){return 0},clearInterval(){},requestAnimationFrame(){return 0},
-  getComputedStyle(){return{getPropertyValue(){return''}}},CustomEvent:function(){},Event:function(){},console,history:{replaceState(){},pushState(){}},screen:{width:500},innerWidth:500,innerHeight:900,performance:{now:()=>0},URLSearchParams,Intl,Date,Math,JSON};
+  getComputedStyle(){return{getPropertyValue(){return''}}},Image:function(){},CustomEvent:function(){},Event:function(){},console,history:{replaceState(){},pushState(){}},screen:{width:500},innerWidth:500,innerHeight:900,performance:{now:()=>0},URLSearchParams,Intl,Date,Math,JSON};
 win.window=win;win.self=win;win.globalThis=win;
 
 const ctx = vm.createContext(win);
 // The pages' order: config, connection, shared helpers, then the rest.
-const FILES = ["icons.js", "firebase-config.js", "conn.js", "status.js", "app-common.js", "sfx.js", "nav-groups.js", "grand.js", "liquid-glass.js", "race-bar.js", "lobby.js", "review.js", "goals.js", "stamp-words.js", "review-page.js", "impostor-bank.js", "translations-niv2011.js", "translations-niv1984.js", "translations-korean.js"];
+const FILES = ["icons.js", "firebase-config.js", "conn.js", "status.js", "app-common.js", "sfx.js", "nav-groups.js", "grand.js", "liquid-glass.js", "race-bar.js", "lobby.js", "review.js", "goals.js", "stamp-words.js", "review-page.js", "impostor-bank.js", "impostor-cine.js", "translations-niv2011.js", "translations-niv1984.js", "translations-korean.js"];
 FILES.forEach(f => {
   if (!fs.existsSync(f)) { check(f + " exists", false); return; }
   let err = null;

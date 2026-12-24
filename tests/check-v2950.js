@@ -77,7 +77,7 @@ FIVE.forEach(id => check("an old pick of " + id + " shows Finn", /src="avatars\/
 // Nothing left lying in the folders they were left in.
 const inUse = new Set(cast.map(c => c.src));
 for (const m of app.matchAll(/\bcover(?:En)?: "([^"]+)"/g)) inUse.add(m[1]);
-const imp = fs.readFileSync(path.join(root, "impostor.html"), "utf8");
+const imp = fs.readFileSync(path.join(root, "impostor-cine.js"), "utf8");
 for (const m of imp.matchAll(/const IMP_CARD_(?:FRONT|BACK) = "([^"]+)"/g)) inUse.add(m[1]);
 const spare = files.filter(f => /^(avatars|assets\/(covers|cards))\//.test(f) && !inUse.has(f));
 check("avatars/, assets/covers/ and assets/cards/ hold only what the site uses" + (spare.length ? ": " + spare.join(", ") : ""), !spare.length);

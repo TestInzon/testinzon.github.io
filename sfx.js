@@ -88,6 +88,7 @@
       for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
     var s = ctx.createBufferSource(); s.buffer = noiseBuf;
+    s.loop = dur > 0.3;   /* the burst is 0.6s long; a riser is longer */
     var f = ctx.createBiquadFilter(); f.type = opts.kind || "bandpass";
     f.frequency.setValueAtTime(opts.freq || 1800, start);
     if (opts.to) f.frequency.exponentialRampToValueAtTime(opts.to, start + dur);
@@ -137,6 +138,19 @@
     stamp:    [60,  function(t, j){ noise(t, 0.07, { kind: "lowpass", freq: 900, gain: 0.3 }); tone(N.G5 * j, t + 0.01, 0.09, { type: "triangle", gain: 0.1 }); }],
     stampBad: [60,  function(t, j){ noise(t, 0.09, { kind: "lowpass", freq: 380, gain: 0.32 }); tone(N.C3, t, 0.12, { gain: 0.14 }); }],
     streakLost:[300,function(t, j){ tone(N.E5, t, 0.09, { type: "triangle", gain: 0.1 }); tone(N.C5, t + 0.08, 0.09, { type: "triangle", gain: 0.1 }); tone(N.A4, t + 0.16, 0.18, { type: "triangle", gain: 0.09 }); }],
+    /* Impostor: suspense. Low notes carry a knock or an octave above, so a
+       phone's small speaker still has something to play. */
+    deal:     [400, function(t, j){ noise(t + 0.12, 0.26, { freq: 500, to: 3600, gain: 0.14, q: 0.7, attack: 0.05 }); noise(t + 0.62, 0.06, { kind: "lowpass", freq: 1100, gain: 0.26 }); tone(N.A3, t + 0.62, 0.5, { type: "triangle", gain: 0.12 }); }],
+    flip:     [200, function(t, j){ noise(t, 0.2, { freq: 900, to: 5200, gain: 0.13, q: 0.8, attack: 0.03 }); noise(t + 0.24, 0.05, { kind: "lowpass", freq: 1500, gain: 0.2 }); }],
+    reveal:   [400, function(t, j){ [N.C5, N.E5, N.G5].forEach(function(f, i){ tone(f, t + i * 0.05, 0.5, { type: "triangle", gain: 0.1 }); }); tone(N.C6, t + 0.15, 0.7, { gain: 0.07 }); }],
+    sting:    [400, function(t, j){ [N.A3, N.C4, N.E4].forEach(function(f){ tone(f, t, 1.1, { type: "sawtooth", gain: 0.06, filter: 900, attack: 0.02 }); }); tone(N.A3 / 2, t, 0.9, { gain: 0.22 }); }],
+    debate:   [400, function(t, j){ tone(N.A3, t, 0.3, { type: "triangle", gain: 0.15 }); tone(N.E4, t + 0.14, 0.3, { type: "triangle", gain: 0.13 }); tone(N.A4, t + 0.28, 0.5, { type: "triangle", gain: 0.11 }); }],
+    hush:     [600, function(t, j){ noise(t, 1.7, { freq: 260, to: 2400, gain: 0.07, q: 1.6, attack: 1.4 }); tone(N.A3, t, 1.8, { type: "sawtooth", gain: 0.05, filter: 600, attack: 0.9, to: N.C4 }); }],
+    heart:    [300, function(t, j, o){ var v = o && o.soft ? 0.6 : 1;
+                                    tone(110, t, 0.16, { gain: 0.42 * v, to: 52 }); noise(t, 0.05, { kind: "lowpass", freq: 420, gain: 0.3 * v });
+                                    tone(98, t + 0.2, 0.18, { gain: 0.3 * v, to: 48 }); noise(t + 0.2, 0.05, { kind: "lowpass", freq: 340, gain: 0.2 * v }); }],
+    unmask:   [600, function(t, j){ tone(N.E3, t, 0.8, { gain: 0.45, to: 42 }); noise(t, 0.3, { kind: "lowpass", freq: 900, gain: 0.34 }); noise(t, 0.7, { kind: "highpass", freq: 4200, gain: 0.05 });
+                                    [N.A3, N.C4, N.E4, N.A4].forEach(function(f){ tone(f, t + 0.02, 1.4, { type: "sawtooth", gain: 0.055, filter: 1500, attack: 0.01 }); }); }],
     /* Origin: quiet */
     flick:    [40,  function(t, j){ noise(t, 0.05, { kind: "highpass", freq: 2400 * j, gain: 0.04, q: 0.6 }); }],
     seal:     [300, function(t, j){ tone(N.E5, t, 0.3, { gain: 0.09 }); tone(N.A5, t + 0.08, 0.4, { gain: 0.07 }); }],

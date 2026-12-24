@@ -1,0 +1,122 @@
+/* impostor-cine.css — the look of Impostor's film (impostor-cine.js).
+   The owner, 24 Dec 2026: "cinematic in approach". Midnight blue whatever the
+   page's theme, cinema bars, one card in the light. Loaded by impostor.html
+   only. Motion is transform and opacity alone; .still (reduced motion)
+   turns every scene into clean cuts. */
+.cine{ position:fixed; inset:0; z-index:1500; overflow:hidden; color:#F4F7FC; text-align:center; opacity:1;
+  display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
+.cine[hidden], .cine-mood[hidden]{ display:none; }
+.cine.solid{ background:radial-gradient(circle at 50% 44%, #12305F 0%, #081634 46%, #030814 100%); cursor:pointer; }
+.cine.soft{ background:rgba(3,8,20,.955); pointer-events:none; animation:cineFade .18s ease-out; }
+.cine.out{ opacity:0; transition:opacity .25s ease; }
+.cine.out .cine-scene, .cine.out .cine-rays{ visibility:hidden; }   /* no ghost of the words over the board */
+.cine.solid::after{ content:""; position:absolute; inset:0; opacity:0; background:radial-gradient(circle at 50% 44%, #7A1410 0%, #330A10 48%, #0B0307 100%); transition:opacity .35s ease; }
+.cine.solid.danger::after{ opacity:1; }
+/* the bars: they slide in over the first third of a second */
+.cine-bar{ position:absolute; left:0; right:0; height:clamp(34px, 7vh, 72px); background:#000; z-index:4; }
+.cine-bar.top{ top:0; animation:cineBarTop .42s cubic-bezier(.2,.8,.2,1) both; }
+.cine-bar.bottom{ bottom:0; animation:cineBarBottom .42s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes cineBarTop{ from{ transform:translateY(-100%); } to{ transform:none; } }
+@keyframes cineBarBottom{ from{ transform:translateY(100%); } to{ transform:none; } }
+@keyframes cineFade{ from{ opacity:0; } to{ opacity:1; } }
+/* light turning slowly behind the card */
+.cine-rays{ position:absolute; z-index:1; left:50%; top:46%; width:180vmax; height:180vmax; margin:-90vmax 0 0 -90vmax; opacity:.1; pointer-events:none;
+  background:repeating-conic-gradient(from 0deg, #FFFFFF 0deg 7deg, transparent 7deg 20deg); border-radius:50%;
+  -webkit-mask-image:radial-gradient(circle, #000 0%, transparent 52%); mask-image:radial-gradient(circle, #000 0%, transparent 52%);
+  animation:cineTurn 70s linear infinite; }
+.cine.soft .cine-rays{ display:none; }
+@keyframes cineTurn{ to{ transform:rotate(360deg); } }
+.cine-flash{ position:absolute; inset:0; z-index:5; background:#FFF; opacity:0; pointer-events:none; }
+.cine-flash.on{ animation:cineFlash .36s ease-out; }
+@keyframes cineFlash{ 0%{ opacity:.6; } 100%{ opacity:0; } }
+.cine-scene{ position:relative; z-index:3; width:min(92vw, 640px); max-height:calc(100dvh - 2 * clamp(34px, 7vh, 72px)); padding:10px 0; box-sizing:border-box;
+  display:flex; flex-direction:column; align-items:center; gap:clamp(8px, 1.8vh, 18px); }
+.cine-scene.shake{ animation:cineShake .42s linear; }
+@keyframes cineShake{ 0%,100%{ transform:none; } 15%{ transform:translate(-9px,5px); } 32%{ transform:translate(8px,-6px); } 50%{ transform:translate(-6px,-3px); } 68%{ transform:translate(5px,3px); } 85%{ transform:translate(-2px,1px); } }
+.cine-scene p{ margin:0; }
+.cine-kicker{ font-size:.95rem; font-weight:600; color:#AFC6EA; animation:cineRise .5s cubic-bezier(.2,.8,.2,1) both; }
+.cine-line{ font-size:clamp(1.45rem, 5.6vw, 2.2rem); font-weight:800; line-height:1.2; letter-spacing:-.01em; min-height:1.2em; text-wrap:balance; }
+.cine-line.big{ font-size:clamp(2rem, 9vw, 3.6rem); }
+.cine-line.hot{ color:#FFD24A; } .cine-line.good{ color:#7DE0B1; } .cine-line.cold{ color:#CFE2FF; }
+.cine-sub{ font-size:1.05rem; font-weight:500; color:#D5E1F5; min-height:1.5em; }
+.cine-in{ animation:cineRise .42s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes cineRise{ from{ opacity:0; transform:translateY(16px) scale(.97); } to{ opacity:1; transform:none; } }
+.cine-pop{ animation:cinePop .42s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes cinePop{ 0%{ opacity:0; transform:scale(.6); } 60%{ opacity:1; transform:scale(1.08); } 100%{ opacity:1; transform:none; } }
+/* the card */
+.cine-card{ --cw:min(56vw, 232px, 33vh); width:var(--cw); height:calc(var(--cw) * 158 / 118); perspective:900px; }
+.cine-card-inner{ position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .66s cubic-bezier(.45,.05,.2,1); }
+.cine-card.is-open .cine-card-inner{ transform:rotateY(180deg); }
+.cine-face{ position:absolute; inset:0; overflow:hidden; box-sizing:border-box; border:3px solid #101114; border-radius:16px; background:#1FA2F5;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden; box-shadow:0 18px 44px rgba(0,0,0,.55); }
+.cine-face img{ display:block; width:100%; height:100%; object-fit:cover; }
+.cine-face.back{ background:#D8200F; transform:rotateY(180deg); }
+.cine-face.back.role{ background:repeating-conic-gradient(from 0deg at 50% 46%, #0A4DB3 0deg 9deg, #0E5CD0 9deg 18deg); display:flex; }
+.cine-role{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:12px; color:#FFF; }
+.cine-face.wolf .cine-role{ padding:0; }
+.cine-role .imp-role{ margin:0; font-size:1rem; font-weight:600; }
+.cine-role .cine-word{ font-size:clamp(1.25rem, 6.4vw, 1.75rem); font-weight:800; line-height:1.15; text-wrap:balance; overflow-wrap:anywhere; }
+.cine-card.tremble{ animation:cineTremble .16s linear infinite; }
+@keyframes cineTremble{ 0%,100%{ transform:none; } 25%{ transform:translate(-2px,1px) rotate(-.6deg); } 75%{ transform:translate(2px,-1px) rotate(.6deg); } }
+.cine-card.beat{ animation:cineBeat .5s ease-out; }
+@keyframes cineBeat{ 0%,100%{ transform:none; } 22%{ transform:scale(1.05); } 48%{ transform:scale(1); } 66%{ transform:scale(1.03); } }
+/* the deal: the card is thrown in, then breathes until it is tapped */
+.cine-deal, .cine-deal:hover, .cine-deal:active{ appearance:none; background:none; border:0; padding:0; margin:0; min-height:0; box-shadow:none; color:inherit; font:inherit; cursor:pointer; border-radius:18px;
+  animation:cineThrow .72s cubic-bezier(.16,.9,.24,1) .16s both; }
+.cine-deal:focus{ outline:none; }
+.cine-deal:focus-visible{ outline:3px solid #FFD24A; outline-offset:5px; }
+@keyframes cineThrow{ from{ opacity:0; transform:translateY(70vh) rotate(-26deg) scale(.7); } 55%{ opacity:1; } to{ opacity:1; transform:none; } }
+.cine-deal.ready .cine-card:not(.is-open){ animation:cineBreathe 1.7s ease-in-out infinite; }
+@keyframes cineBreathe{ 0%,100%{ transform:none; } 50%{ transform:translateY(-7px) rotate(1.2deg); } }
+.cine-under{ min-height:150px; display:flex; flex-direction:column; align-items:center; gap:8px; max-width:440px; font-size:1rem; line-height:1.4; }
+.cine-under .imp-role{ margin:0; font-size:1.35rem; font-weight:800; color:#FFD24A; }
+.cine-hint{ font-weight:700; color:#FFD24A; opacity:0; animation:cineFade .4s ease-out 1s both; }
+.cine-turn{ font-weight:600; color:#CFE2FF; }
+.cine-go, .cine-go:hover{ margin-top:4px; min-width:170px; }
+/* who the room chose */
+.cine-plate{ min-height:52px; display:flex; align-items:center; justify-content:center; gap:12px; font-size:1.3rem; transition:opacity .4s ease; }
+.cine-plate .avatar-img{ width:52px; height:52px; border:3px solid #FFF; border-radius:50%; }
+.cine-plate.gone{ opacity:.35; }
+.cine-guess, .cine-scene > .cine-word{ font-size:clamp(1.7rem, 8vw, 3rem); font-weight:800; line-height:1.15; min-height:1.15em; text-wrap:balance; }
+.cine-guess span{ display:block; }
+.cine-guess.right .is-it{ color:#FFD24A; } .cine-guess.right span:not(.is-it){ opacity:.35; } .cine-guess.gone{ opacity:.45; }
+.cine-guess.wrong{ opacity:.5; text-decoration:line-through; text-decoration-thickness:4px; text-decoration-color:#FF5A4D; }
+.cine-scene > .cine-word{ color:#FFD24A; }
+/* the mood: the edges close in while the room votes or waits on a guess */
+.cine-mood{ position:fixed; inset:0; z-index:1100; pointer-events:none; background:radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(3,10,30,.46) 100%); animation:cineMood 2.3s ease-in-out infinite; }
+.cine-mood[data-mood="steal"]{ background:radial-gradient(ellipse at 50% 45%, transparent 48%, rgba(122,12,8,.5) 100%); }
+.cine-mood.fast{ animation-duration:1.24s; }
+@keyframes cineMood{ 0%,100%{ opacity:.6; } 50%{ opacity:1; } }
+/* the board: your turn, and the results */
+#impClueRow.cine-spot{ animation:cineSpot .7s cubic-bezier(.2,.8,.2,1); }
+#impClueList li.cine-land{ animation:cineLand .46s cubic-bezier(.2,.9,.2,1); }
+@keyframes cineLand{ 0%{ transform:translateX(-26px); opacity:0; } 70%{ transform:translateX(4px); opacity:1; } 100%{ transform:none; opacity:1; } }
+/* what the moment asks for comes first: the vote, the last guess and the
+   results sit at the top, with the clues to judge by right under them */
+#impStageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) #impRoundArea:not(.hidden){ display:flex; flex-direction:column; }
+#impStageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impCategoryLine, #impGrid, #impRevealBox){ order:5; }
+#impStageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impClueArea, #impChatInline){ order:3; }
+#impStageRoot[data-beat="results"] :is(#impCategoryLine, #impGrid, #impRevealBox){ display:none; }
+#impStageRoot[data-beat="vote"] #impVoteList, #impTieList{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+#impVoteList .imp-vote-btn, #impTieList .imp-vote-btn{ min-height:64px; font-size:1.05rem; font-weight:700; border-radius:18px; min-width:0; overflow-wrap:anywhere; text-align:left; }
+#impVoteList .avatar-img, #impTieList .avatar-img{ width:44px; height:44px; flex:none; }
+@keyframes cineSpot{ 0%{ transform:scale(.95); opacity:.3; } 45%{ transform:scale(1.03); opacity:1; } 100%{ transform:none; } }
+.imp-res-list li{ display:flex; align-items:center; gap:10px; }
+.imp-res-list .imp-res-who{ flex:1; min-width:0; overflow-wrap:anywhere; }
+.imp-res-list .imp-res-pts{ flex:none; font-weight:800; font-variant-numeric:tabular-nums; color:var(--accent); }
+.imp-res-list .imp-res-pts.zero{ color:var(--ink-mid); font-weight:600; }
+.cine-rise .imp-res-list li{ animation:cineRise .42s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i) * 110ms); }
+.winner-banner.imp-lost{ background:var(--inset); border-color:var(--border); }
+.imp-how{ margin:14px 0 0; padding:0 0 0 1.3em; color:var(--ink-mid); line-height:1.5; }
+.imp-how li{ margin:3px 0; }
+.cine-confetti{ position:fixed; z-index:1300; left:0; top:0; width:10px; height:14px; border-radius:2px; pointer-events:none; }
+@media (max-height:640px){
+  .cine-card{ --cw:min(34vw, 150px, 30vh); }
+  .cine-under{ min-height:0; font-size:.92rem; gap:5px; }
+}
+/* reduced motion: the same scenes, as clean cuts */
+.cine.still, .cine.still *, .cine.still::after{ animation:none !important; transition:none !important; }
+.cine.still .cine-hint{ opacity:1; }
+@media (prefers-reduced-motion: reduce){
+  .cine-mood, #impClueRow.cine-spot, #impClueList li.cine-land, .cine-pop, .cine-rise .imp-res-list li{ animation:none !important; }
+}

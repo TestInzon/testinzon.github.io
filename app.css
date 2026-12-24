@@ -1975,15 +1975,8 @@ html.sd-guest-setup #sdHold{ display:none; }
 .peek-card{ background:var(--panel); border-radius:var(--radius-5); box-shadow:var(--shadow-3);
   width:100%; max-width:720px; padding:var(--space-5); }
 .peek-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-3); }
-/* ── Impostor parity: phase morphs, the unmasking, suspense ── */
+/* ── Impostor parity: phase morphs, suspense (its film: impostor-cine.css) ── */
 .imp-phase-in{ animation:sdRise .3s cubic-bezier(0.22,0.61,0.21,1); }
-.imp-unmask-card{ width:118px; height:158px; perspective:640px; margin:0 auto var(--space-3); }
-.imp-unmask-inner{ position:relative; width:100%; height:100%; transform-style:preserve-3d; animation:impFlip .7s cubic-bezier(0.22,0.61,0.21,1) .5s forwards; }
-.imp-unmask-face{ position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
-  overflow:hidden; background:#1FA2F5; border:2px solid #101114; border-radius:var(--radius-4); box-shadow:var(--shadow-2); }
-.imp-unmask-face img{ display:block; width:100%; height:100%; object-fit:cover; }
-.imp-unmask-face.back{ background:#D8200F; transform:rotateY(180deg); }
-@keyframes impFlip{ from{ transform:rotateY(0); } to{ transform:rotateY(180deg); } }
 /* v2.94.0: a round has the screen to itself (the logo, the room code and
    "share the code" pushed a phone player's own turn off the page), the
    reveal has a clean backdrop, and the chat sits in the page on phones. */
@@ -2009,19 +2002,13 @@ body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:
 #impRailSessionSlot{ display:none; }   /* the same points already stand beside each name */
 #impRail .chat-row input{ min-width:0; }
 .imp-notice{ font-weight:600; color:var(--ink); }
-/* v2.94.7: it holds the taps while it is up, and clears after its words */
-#impAnnounce{ background:var(--panel); pointer-events:auto; }
-#impAnnounce.clearing{ background:transparent; pointer-events:none; transition:background-color .25s ease; }
 .imp-steal-suspense{ display:inline-block; white-space:pre; font-weight:700; animation:sdPulse 1s ease-in-out infinite; }
 /* ── Reduced motion: clean cuts, the model unchanged ── */
 @media (prefers-reduced-motion: reduce){
   .stage-enter, .mp-list li.row-pop, .mp-list li.row-crown .player-line,
-  .title-line.title-fly, .title-line.title-fly-grand, .cd-num.slam, .imp-unmask-inner,
+  .title-line.title-fly, .title-line.title-fly-grand, .cd-num.slam,
   .lg-chip.settle, .lg-chip.shake, .leaderboard tr.winner-row td, .winner-banner.burst,
   .imp-phase-in, .imp-steal-suspense, .sd-announce.pop .sd-announce-content, .sd-rail.pulse-once .sd-rail-strip{ animation:none !important; }
-  /* v2.90.0: with no flip the card opens on the wolf — it used
-     to stay on its front, so the reveal never came. */
-  .imp-unmask-inner{ transform:rotateY(180deg); }
   .sd-sheet, .sd-travelling, .stage-leave, .sd-announce.flying .sd-announce-content{ transition:none !important; }
   /* v2.26.0: the live pulse stands still but lit (the marker
      without the motion), and the round panel does not breathe. */
