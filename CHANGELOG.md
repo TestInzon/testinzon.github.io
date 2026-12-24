@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.90.1] — 2026-12-24 AEDT — Small faults found while looking at v2.89.0 on Test
+
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner (follow-through on the ten findings, Dec 24). **Files:** stamp.html, fast-victorious.html, origin.html, app-common.js, app.css (`?v=2.90.1` on every page), tests/check-v2901.js (NEW). EN + KO. No Firebase rules change.
+
+- **Stamp:** "That word doesn't go here" stayed on screen after Skip verse, and could open the next round. Skipping and every round's start (solo and room) now clear the line.
+- **Origin, dark:** the tick on the chosen status was dark on deep blue. Root cause: Origin had none of the hub's colour names (`--accent`, `--border`, `--panel` and five more), so shared stylesheets fell back to light colours. Origin now defines all eight in light and dark, equal to the hub's, and the check fails if a shared sheet uses a name Origin lacks.
+- **Results key:** each meaning keeps together when the line wraps on a phone, with no loose dots. EN + KO.
+- **Marked words:** screen readers no longer hear the verse's own punctuation doubled.
+
+---
+
 ## 🚀 [2.90.0] — 2026-12-24 AEDT — 🐺 Impostor: the unmask card gets its pictures
 
 **Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner ("generate these impostor cards via canva using the same style as the cover arts and avatars", "use only the 10 new ones", then "We can go with the group", 24 Dec 2026). **Files:** impostor.html, app.css, app-common.js (`?v=2.90.0` on every page), assets/cards/impostor-front-group.webp and impostor-back-wolf.webp (NEW), tests/check-v2900.js (NEW), tests/check-v2670.js, tests/check-v2462.js. No Firebase rules change.

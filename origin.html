@@ -116,6 +116,11 @@
   /* v2.25.2 (audit F10): native UI follows the theme —
      the hub declares the same pair in app.css. */
   color-scheme: light;
+  /* v2.90.1: the hub's names for the same colours. Shared sheets
+     (status, menu, icons) use these, and without them Origin fell
+     back to light colours in dark mode. */
+  --accent: #0064D1; --panel: #FFFFFF; --paper: #F7FAFC; --paper-2: #EFF5FB;
+  --border: #DCE5EE; --border-strong: #C9D6E4; --inset: #EAF1F8; --inset-2: #EFF5FB;
   --gold: #0064D1;
   --gold-light: #4C9AFF;
   --gold-dim: #0053AE;
@@ -169,6 +174,8 @@
 }
 
 [data-theme="dark"] {
+  --accent: #4C9AFF; --panel: #131D27; --paper: #0D141B; --paper-2: #131D27;
+  --border: #263646; --border-strong: #354B63; --inset: #1B2A3A; --inset-2: #182635;
   --gold: #4C9AFF;
   --gold-light: #8FC1FF;
   --gold-dim: #0064D1;
@@ -1889,20 +1896,20 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.90.0">
-<script src="grand.js?v=2.90.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.90.0">
-<link rel="stylesheet" href="icons.css?v=2.90.0">
-<script src="icons.js?v=2.90.0"></script>
-<script src="nav-groups.js?v=2.90.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.90.1">
+<script src="grand.js?v=2.90.1" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.90.1">
+<link rel="stylesheet" href="icons.css?v=2.90.1">
+<script src="icons.js?v=2.90.1"></script>
+<script src="nav-groups.js?v=2.90.1" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.90.0">
-<link rel="stylesheet" href="status.css?v=2.90.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.90.0">
-<script src="sfx.js?v=2.90.0"></script>
-<script src="conn.js?v=2.90.0"></script>
-<script src="status.js?v=2.90.0"></script>
-<script src="liquid-glass.js?v=2.90.0" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.90.1">
+<link rel="stylesheet" href="status.css?v=2.90.1">
+<link rel="stylesheet" href="shell-pills.css?v=2.90.1">
+<script src="sfx.js?v=2.90.1"></script>
+<script src="conn.js?v=2.90.1"></script>
+<script src="status.js?v=2.90.1"></script>
+<script src="liquid-glass.js?v=2.90.1" defer></script>
 </head>
 <body class="grand">
 

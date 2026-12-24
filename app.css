@@ -353,7 +353,7 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .extras{ margin-top:10px; font-size:.95rem; color:var(--ink-mid); }
 .extras .chip{ display:inline-block; background:var(--inset); border:1px solid var(--border);
   border-radius:var(--radius-pill); padding:1px 10px; margin:2px 3px 2px 0; text-decoration:line-through; }
-.legend{ font-size:.9rem; color:var(--ink-light); margin-top:10px; }
+.legend{ font-size:.9rem; color:var(--ink-light); margin-top:10px; display:flex; flex-wrap:wrap; gap:4px 16px; }
 .note{ font-size:.92rem; color:var(--ink-light); margin-top:var(--space-2); }
 /* ── Utilities (v2.22.0) — the three inline-style patches the
    audit found repeated across the pages (finding 5), turned

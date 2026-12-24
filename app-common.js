@@ -1650,7 +1650,7 @@ function markedWordHTML(raw, mk){
   const said = (mk && mk.said) || "";
   const tip = st === "missed" || !said ? rrgT("sd.youMissed") : rrgT(st === "misspelt" ? "sd.youTyped" : "sd.youPut") + said;
   const escapeAttr = function(x){ return escapeHTML(x).replace(/"/g, "&quot;"); };
-  return '<span class="' + cls + ' w-mark" role="button" tabindex="0" data-mark-tip="' + escapeAttr(tip) + '" aria-label="' + escapeAttr(raw + ". " + tip) + '">' + escapeHTML(raw) + "</span>";
+  return '<span class="' + cls + ' w-mark" role="button" tabindex="0" data-mark-tip="' + escapeAttr(tip) + '" aria-label="' + escapeAttr(String(raw).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "") + ". " + tip) + '">' + escapeHTML(raw) + "</span>";
 }
 RRG.markedWordHTML = markedWordHTML;
 let markTipEl = null, markTipFor = null;
@@ -3837,7 +3837,7 @@ const RRG_STRINGS = {
   "sd.previewPassage": { en: "Preview passage", ko: "본문 미리보기" },
   "sd.typeNote":       { en: "Punctuation doesn't count — only the words matter. Capital letters don't matter either.", ko: "구두점은 세지 않아요 — 단어만 중요해요. 대소문자도 상관없어요." },
   "sd.resultH":        { en: "Your result", ko: "내 결과" },
-  "sd.legend":         { en: "<span class=\"tp-ic tp-ic-dot tp-c-red\" aria-hidden=\"true\"></span><b>red</b> = word missed &nbsp;·&nbsp; <span class=\"tp-ic tp-ic-dot tp-c-orange\" aria-hidden=\"true\"></span><b>orange</b> = word misspelt (typing) &nbsp;·&nbsp; <span class=\"tp-ic tp-ic-dot tp-c-red\" aria-hidden=\"true\"></span><b>red wavy underline</b> = wrong word in that spot (tap a marked word to see what you put)", ko: "<span class=\"tp-ic tp-ic-dot tp-c-red\" aria-hidden=\"true\"></span><b>빨강</b> = 놓친 단어 &nbsp;·&nbsp; <span class=\"tp-ic tp-ic-dot tp-c-orange\" aria-hidden=\"true\"></span><b>주황</b> = 오타 (타이핑) &nbsp;·&nbsp; <span class=\"tp-ic tp-ic-dot tp-c-red\" aria-hidden=\"true\"></span><b>빨간 물결 밑줄</b> = 그 자리의 틀린 단어 (표시된 단어를 누르면 내가 넣은 단어가 보여요)" },
+  "sd.legend":         { en: "<span><span class=\"tp-ic tp-ic-dot tp-c-red\" aria-hidden=\"true\"></span><b>red</b> = word missed</span><span><span class=\"tp-ic tp-ic-dot tp-c-orange\" aria-hidden=\"true\"></span><b>orange</b> = word misspelt (typing)</span><span><span class=\"tp-ic tp-ic-dot tp-c-red\" aria-hidden=\"true\"></span><b>red wavy underline</b> = wrong word in that spot</span><span>Tap a marked word to see what you put.</span>", ko: "<span><span class=\"tp-ic tp-ic-dot tp-c-red\" aria-hidden=\"true\"></span><b>빨강</b> = 놓친 단어</span><span><span class=\"tp-ic tp-ic-dot tp-c-orange\" aria-hidden=\"true\"></span><b>주황</b> = 오타 (타이핑)</span><span><span class=\"tp-ic tp-ic-dot tp-c-red\" aria-hidden=\"true\"></span><b>빨간 물결 밑줄</b> = 그 자리의 틀린 단어</span><span>표시된 단어를 누르면 내가 넣은 단어가 보여요.</span>" },
   "sd.tryAgain":       { en: "Try again", ko: "다시 하기" },
   "sd.changeVerses":   { en: "Choose different verses", ko: "다른 구절 고르기" },
   "sd.winnerPre":      { en: "Winner: ", ko: "우승: " },
