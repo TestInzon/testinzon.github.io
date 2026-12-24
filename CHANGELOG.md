@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.102.1] — 2026-12-24 AEDT — Impostor: the icon is the new wolf too
+
+**Status: 🚀 DEPLOYED to Test** (revert point 994f067). **Asked by:** the owner ("match the wolf to the picture made there", 24 Dec 2026). **Files:** assets/icons/icon-impostor.webp, every page (`?v=2.102.1`). No Firebase change.
+
+- The game card's small icon still showed the first wolf. It is now cut from the hooded wolf on the card's back, so the cover, the card and the icon are one character.
+
+---
+
 ## 🚀 [2.102.0] — 2026-12-24 AEDT — Fast & Victorious, the film
 
 **Status: 🚀 DEPLOYED to Test** (revert point be39629). **Asked by:** the owner ("starts and ends satisfyingly, and uses satisfying sound", "cinematic in approach... Apply this mindset to all the games", 24 Dec 2026). **Files:** fast-victorious.html, fv-cine.js + fv-cine.css (NEW), sfx.js, app-common.js, assets/sfx/ (NEW, eight sounds), every page (`?v=2.102.0`), tests/check-v21020.js (NEW), check-v2-scripts, -v2500, -v2650, -v2661. New lines in English and Korean. No database rules change.
