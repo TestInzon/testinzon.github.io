@@ -257,7 +257,8 @@ function rrgRaceBarPaint(shell, rows){
     if (crown) crown.hidden = !(leader && leader.id === r.id);
     const avImg = m.querySelector(".rb-av");
     const nm = m.querySelector(".rb-name");
-    const pc = " · " + (r.finished ? "✓ " : "") + Math.round(r.p * 100) + "%";
+    // v2.103.3: once in, the tag is the score, the same as the list under the road
+    const pc = " · " + (r.finished ? "✓ " : "") + (r.finished && r.sub && typeof r.sub.pct === "number" ? r.sub.pct : Math.round(r.p * 100)) + "%";
     if (nm.textContent !== r.name + pc) nm.innerHTML = '<span class="rb-nm">' + escapeHTML(r.name) + '</span><span class="rb-pc">' + pc + "</span>";
     /* Near the finish the label right-aligns to the
        cluster instead of running off the road's edge. */

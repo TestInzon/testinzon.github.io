@@ -4072,7 +4072,7 @@ const RRG_STRINGS = {
   "sd.go":             { en: "GO!", ko: "시작!" },
   /* v2.102.0: the film moments (fv-cine.js) */
   "sd.cnFinish":       { en: "FINISH!", ko: "완주!" },
-  "sd.cnPlace":        { en: "{nth} over the line", ko: "{nth}번째로 결승선 통과" },
+  "sd.cnPlace":        { en: "{nth} over the line", ko: "{nth} 번째로 결승선 통과" },
   "sd.cnTime":         { en: "TIME'S UP!", ko: "시간 종료!" },
   "sd.cnLast":         { en: "LAST STRETCH!", ko: "마지막 구간!" },
   "sd.cnWinner":       { en: "ROUND WINNER", ko: "라운드 우승" },

@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.103.3] — 2026-12-24 AEDT — Fast & Victorious: small faults from a room match on Test
+
+**Status: 🚀 DEPLOYED to Test** (revert point 0bf035f). **Found by:** two room matches with bots played to the podium on Test, one in English and one in Korean. **Files:** app.css, app-common.js, race-bar.js, fv-cine.css, fast-victorious.html, stamp.html, every page (`?v=2.103.3`), tests/check-v21033.js (NEW), tests/check-v21020.js. EN + KO. No Firebase change.
+
+- **Fixed:** while you wait for the others, the road said "✓ 100%" for everyone who was in, beside a list that said 71%. The tag now gives the score, the same as the list. Stamp the Word has no score there and keeps its tag.
+- **Fixed, both games:** a change of language during the podium put "Round recap" back over the game's recap. The title now carries the key of the words it shows.
+- **Fixed, both games:** on a laptop the Leave game button lay on the panel's headings. Between 1100 and 1599 wide it is only its icon, in the margin; the words open under the pointer or the keyboard.
+- **Fixed:** the start lights dropped in front of "Get ready…"; now they drop behind it.
+- **Fixed:** the podium's trophies hung a little left of their numbers.
+- **Korean:** places read "첫 번째로 결승선 통과", not "1번째로".
+
+---
+
 ## 🚀 [2.103.2] — 2026-12-24 AEDT — Stamp the Word: the best seal changes language too
 
 **Status: 🚀 DEPLOYED to Test** (revert point 83d1aa9). **Found by:** a Korean round played on Test. **Files:** stamp-film.js, every page (`?v=2.103.2`), tests/check-v21010.js. No Firebase change.

@@ -18,7 +18,7 @@ html[lang^="ko"] .cn-bg{ background-image:url("assets/backdrops/bg-fv-ko.webp");
 .cn-flash{ inset:0; background:#FFF; opacity:0; }
 
 /* the grid */
-.cn-top{ left:0; right:0; top:clamp(48px, 11vh, 120px); padding:0 16px; }
+.cn-top{ z-index:1; /* the lights drop in behind the words */ left:0; right:0; top:clamp(48px, 11vh, 120px); padding:0 16px; }
 .cn-ready{ display:block; font-size:clamp(2.2rem, 1.5rem + 3.6vw, 4.6rem); line-height:1.05; letter-spacing:.03em; color:#FFF;
   -webkit-text-stroke:7px var(--cn-line); paint-order:stroke fill; text-shadow:5px 6px 0 var(--cn-line); }
 .cn-ref{ display:inline-block; margin-top:10px; padding:5px 16px 4px; background:var(--comic-gold); color:#101318; border:3px solid var(--cn-line);
@@ -129,6 +129,7 @@ body.fv-page .podium-block[data-place="3"] .podium-step{ height:84px; background
 body.fv-page .podium-place{ font-family:var(--font-comic); font-size:1.9rem; color:#101318; }
 body.fv-page .podium-block .podium-trophy, html[data-theme="dark"] body.fv-page .podium-block.revealed .podium-trophy{ color:#101318 !important; }
 body.fv-page .podium-block .podium-trophy{ opacity:.35; }
+body.fv-page .podium-trophy .tp-ic{ margin:0; }
 body.fv-page .podium-block[data-place="1"].revealed .podium-step{ animation:fvStepHit .45s ease-out; }
 @keyframes fvStepHit{ 0%{ filter:brightness(2.2); } 100%{ filter:brightness(1); } }
 body.fv-page .recap-runners{ position:relative; margin:0 -8px; padding:12px 10px 0; border-top:3px solid var(--ink-line); color:#D5DEF5; }
