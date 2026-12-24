@@ -204,9 +204,10 @@ function validateDescription(raw){
 // ── Character avatars ──
 // v2.27.0 (the owner, 21 Dec 2026): the cast is REPLACED. The five
 // original characters (Eagle, Pink Tiger, Blue Lion, Chick,
-// Sheep) are hidden until further instructions — their image
-// files stay in avatars/ but no registry entry points at them —
-// and the picker now offers the owner's Aussie cast of seven, from
+// Sheep) left the registry, and in v2.95.0 (the owner, 24 Dec 2026:
+// no approval to use them) their image files left the site too;
+// tests/check-v2950.js keeps them out. The picker offers
+// The owner's Aussie cast of seven, from
 // the character sheets he supplied the same morning: Finn the
 // Dolphin (Sydney), Wommy the Wombat (Tasmania), Lumi the Sea
 // Turtle (Samoa), Koki the Cockatoo (Wollongong), Koda the
@@ -7609,7 +7610,8 @@ RRG.friendProfileUid = function(){ return rrgFp.uid || ""; };
 // 2048 / 1152 in app.css (the box always reserves the art's
 // own ratio — the geometry is final before the art lands).
 // The old three files leave the repo in this change;
-// Impostor's cover file is untouched (dormant, unregistered).
+// Impostor's old cover left in v2.95.0 (it showed two of the
+// original characters).
 // v2.34.0 (the owner, 22 Dec 2026): every cover now has an
 // ENGLISH-worded twin (coverEn below) — the same crowned art
 // with English popup wording (Origin en v1; Fast & Victorious

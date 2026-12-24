@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.95.0] — 2026-12-24 AEDT — The original five characters leave the site
+
+**Status: 🚀 DEPLOYED to Test** (revert point cf5314a). **Asked by:** the owner ("ensure none of the original 5 avatar faces show anywhere", "we don't have approval to use those", Dec 24). **Files:** avatars/, assets/covers/, app-common.js (comments), every page (`?v=2.95.0`), tests/check-v2950.js. No words changed. No Firebase change.
+
+- **Six leftover pictures removed:** the Eagle, Pink Tiger, Blue Lion, Chick and Sheep, and the old Impostor cover (it showed the tiger, and the wolf in the sheep's wool and horns). No page used them, but each could be opened by its address. An old pick still shows Finn.
+- **Looked at every other picture:** covers, backdrops and their originals, icons, logo, badges, music art, the 3D race cast. None of the five is there. The wolf card still wears the sheep's horns, wool and shirt; the owner is deciding on it.
+- **How they stayed:** v2.27.0 took them out of the cast and left the files. The new check refuses any picture in avatars/ or assets/covers/ that the site doesn't use.
+- **Checks:** check-v2950 (11). It knows the drawings themselves, so a renamed copy fails too.
+
 ## 🚀 [2.94.10] — 2026-12-24 AEDT — Impostor: the debate keeps its chat in view
 
 **Status: 🚀 DEPLOYED to Test** (revert point 4de8ca4). **Asked by:** the owner (stress test Impostor, Dec 24 call). **Files:** impostor.html, every page (`?v=2.94.10`), tests/check-v2947.js. No words changed. No Firebase change.
