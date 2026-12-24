@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.87.0] — 2026-12-24 AEDT — Origin: controls no longer overlap
+
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the coordinator, from the v2.84.0 screenshots. **Files:** origin.html (`?v=2.87.0` on every page), tests/check-v2870.js (NEW), tests/check-v2800.js.
+
+- Desktop: the round chapter arrows are fixed at mid-height, which at the top of the page is the controls row, so the right arrow covered "?". `sideArrowsClear` now keeps each arrow's centre below the controls, the level line, the "i" note and the switch while they are on screen (re-run on scroll, resize and when the note opens or closes); scrolled past them, the arrows go back to mid-height. The arrows no longer animate `top`.
+- Phones: the pickers' chevron sat on the last letters ("NIV 2011"). The phone rule `select, .ctrl-btn { padding: 3px 8px }` took the chevron's 18px room back to 8px. Pickers now keep 22px on every width.
+- Phones: the reveal pad (← →) floated over the passage heading. It kept the +54px it had over the old bottom tab bar, removed in v2.8.6. It now sits level with the zoom pill (72px, 20px when the chapter bar hides), its catch area follows, the save notes move above it, and the reading panel has 8.5rem at the end so the last lines scroll clear of it.
+- Phones: the "i" note ran to the screen edges; it now keeps the page's side margin.
+- New check-v2870 (13 checks): runs `sideArrowsClear` with made-up boxes; checks every page's pickers keep room for their chevron; the pad, catch area, save notes, reading room and the note's margin.
+
 ## 🚀 [2.86.1] — 2026-12-24 AEDT — Mock test sheet: space under the chapter note
 
 **Status: 🚀 DEPLOYED to Test**. **Files:** review.css (`?v=2.86.1` on every page).
