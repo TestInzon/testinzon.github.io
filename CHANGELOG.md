@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.103.2] — 2026-12-24 AEDT — Stamp the Word: the best seal changes language too
+
+**Status: 🚀 DEPLOYED to Test** (revert point 83d1aa9). **Found by:** a Korean round played on Test. **Files:** stamp-film.js, every page (`?v=2.103.2`), tests/check-v21010.js. No Firebase change.
+
+- **Fixed:** changing language on the result screen left the gold seal in the old one ("최고 기록!" on an English page). Everything else the film shows is gone within a second or two; only this one stays.
+
+---
+
 ## 🚀 [2.103.1] — 2026-12-24 AEDT — When a room closes on you, it closes and says so
 
 **Status: 🚀 DEPLOYED to Test** (revert point 6b91e6d). **Found by:** a room played to its end on Test after its host's connection dropped. **Files:** stamp.html, fast-victorious.html, every page (`?v=2.103.1`), tests/check-v21031.js (NEW). EN + KO (words already there). No Firebase change. (First pushed as 2.102.3, behind 2.103.0; renumbered so versions only go up.)

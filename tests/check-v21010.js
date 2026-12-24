@@ -25,6 +25,7 @@ check("leaving a round clears it", /stage === "pregame"\) stFilm\("clear"\)/.tes
 check("time is called once, then the score", /stPlay\.over\) return;/.test(fn("stSoloTimeUp")) && /stSoloEndRound\(\)/.test(fn("stSoloTimeUp")) && /stSoloTimeUp\(\)/.test(fn("stSoloClockTick")));
 check("the last ten seconds are only for someone still stamping", /!stPlay\.finished && secs <= 10/.test(fn("stRenderClock")));
 check("with a podium, the winner is called when it shows them", /d\.stage === "results" && !stRecapBannerHeld\(mpState\.room\)\) sdAnnounceResults\(\)/.test(st) && /sdAnnounceResults\(\)/.test(fn("stRecapRenderGame")));
+check("the seal that stays on the page follows a change of language", /seal\(host, text, true\)\.firstChild\.setAttribute\("data-i18n", "st\.newBest"\)/.test(js));
 check("the last screen lands on the match's score", /stSolo\.round >= stSolo\.settings\.roundsTotal \? stSolo\.total : pts/.test(fn("stSoloEndRound")));
 ["st.sealed", "st.allSealed", "st.time", "st.newBest"].forEach(k => { const m = app.match(new RegExp('"' + k.replace(".", "\\.") + '":\\s*\\{ en: "([^"]+)", ko: "([^"]+)"')); check(k + " has English and Korean", !!m && /[가-힣]/.test(m[2])); });
 console.log("check-v21010: " + (fail ? fail + " failed, " : "") + pass + " passed"); process.exit(fail ? 1 : 0);

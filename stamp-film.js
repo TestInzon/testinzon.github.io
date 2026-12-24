@@ -171,7 +171,8 @@ window.StampFilm = {
   },
   best: function(host, text){
     if (!host || host.querySelector(".sf-seal")) return;
-    seal(host, text, true);
+    // v2.103.2: it stays on the page, so it follows a change of language.
+    seal(host, text, true).firstChild.setAttribute("data-i18n", "st.newBest");
     sound("stBest");
     if (calm()) return;
     setTimeout(function(){ var s = host.querySelector(".sf-seal"); if (s){ var c = centre(s); flecks(c.x, c.y, 20, 170); } }, 150);
