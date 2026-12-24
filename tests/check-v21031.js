@@ -1,5 +1,5 @@
-// check-v21023 — a room that closes on its players really closes, and says
-// why where they land. node tests/check-v21023.js
+// check-v21031 — a room that closes on its players really closes, and says
+// why where they land. node tests/check-v21031.js
 const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
@@ -20,5 +20,5 @@ const app = read("app-common.js");
   const m = app.match(new RegExp('"' + k.replace(".", "\\.") + '":\\s*\\{ en: "([^"]+)", ko: "([^"]+)"'));
   check(k + " has English and Korean", !!m && /[가-힣]/.test(m[2]));
 });
-console.log("check-v21023: " + (fail ? fail + " failed, " : "") + pass + " passed");
+console.log("check-v21031: " + (fail ? fail + " failed, " : "") + pass + " passed");
 process.exit(fail ? 1 : 0);

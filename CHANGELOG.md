@@ -14,9 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🚀 [2.102.3] — 2026-12-24 AEDT — When a room closes on you, it closes and says so
+## 🚀 [2.103.1] — 2026-12-24 AEDT — When a room closes on you, it closes and says so
 
-**Status: 🚀 DEPLOYED to Test** (revert point 6b91e6d). **Found by:** a room played to its end on Test after its host's connection dropped. **Files:** stamp.html, fast-victorious.html, every page (`?v=2.102.3`), tests/check-v21023.js (NEW). EN + KO (words already there). No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 6b91e6d). **Found by:** a room played to its end on Test after its host's connection dropped. **Files:** stamp.html, fast-victorious.html, every page (`?v=2.103.1`), tests/check-v21031.js (NEW). EN + KO (words already there). No Firebase change. (First pushed as 2.102.3, behind 2.103.0; renumbered so versions only go up.)
 
 - **Fixed, Stamp the Word:** when a lobby's host is gone for a minute and there is no co-host, the room closes. Players were sent out, but the room stayed open with their names in it. The reset let go of every listener on the room, the closing transaction's own included, so the close was dropped. It now lets go only of its own.
 - **Fixed, Stamp the Word:** the reason (host gone, lobby timed out, removed by the host) was written in the lobby they had just left. It is now on the page they land on.
