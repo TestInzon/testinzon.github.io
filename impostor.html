@@ -11,11 +11,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.94.6">
-<link rel="stylesheet" href="status.css?v=2.94.6">
-<link rel="stylesheet" href="icons.css?v=2.94.6">
-<link rel="stylesheet" href="logo-shine.css?v=2.94.6">
-<script src="icons.js?v=2.94.6"></script>
+<link rel="stylesheet" href="app.css?v=2.94.7">
+<link rel="stylesheet" href="status.css?v=2.94.7">
+<link rel="stylesheet" href="icons.css?v=2.94.7">
+<link rel="stylesheet" href="logo-shine.css?v=2.94.7">
+<script src="icons.js?v=2.94.7"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -68,12 +68,12 @@
 })();
 </script>
 <!-- v2.94.0: the shared menu, pills, sounds and connection care, as on every page. -->
-<link rel="stylesheet" href="nav-groups.css?v=2.94.6">
-<script src="nav-groups.js?v=2.94.6" defer></script>
-<link rel="stylesheet" href="shell-pills.css?v=2.94.6">
-<script src="sfx.js?v=2.94.6"></script>
-<script src="conn.js?v=2.94.6"></script>
-<script src="liquid-glass.js?v=2.94.6" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.94.7">
+<script src="nav-groups.js?v=2.94.7" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.94.7">
+<script src="sfx.js?v=2.94.7"></script>
+<script src="conn.js?v=2.94.7"></script>
+<script src="liquid-glass.js?v=2.94.7" defer></script>
 </head>
 <body class="narrow menu-drawer">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -284,10 +284,10 @@
 </div>
 <div id="impPlayerMenu" class="player-menu hidden" role="menu"></div>
 
-<script src="firebase-config.js?v=2.94.6"></script>
-<script src="status.js?v=2.94.6"></script>
-<script src="app-common.js?v=2.94.6"></script>
-<script src="impostor-bank.js?v=2.94.6"></script>
+<script src="firebase-config.js?v=2.94.7"></script>
+<script src="status.js?v=2.94.7"></script>
+<script src="app-common.js?v=2.94.7"></script>
+<script src="impostor-bank.js?v=2.94.7"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -1970,10 +1970,22 @@ function impMenuDispatch(action, playerId){
   }
   else if (action === "removePlayer" || action === "removeBot") impRemovePlayer(playerId);
 }
+// v2.94.7: a new screen puts its buttons where the last ones were, so the
+// second tap of a double tap pressed whatever came next: a vote spent the
+// one guess, a guess sent everyone back to the lobby, and that removed a
+// player. Taps rest for a moment whenever the screen changes.
+const IMP_TAP_REST = 700;
+function impRestTaps(ms){ impState.tapsRestUntil = Math.max(impState.tapsRestUntil || 0, performance.now() + ms); }
+function impTapResting(e){ return e.detail > 0 && performance.now() < (impState.tapsRestUntil || 0); }   // 0 = keyboard
 // ── Rendering ──
 function impRenderRoom(){
   const room = impState.room;
   if (!room) return;
+  const screenNow = impState.code + ":" + (room.status === "lobby" ? "lobby" : room.round + ":" + ((room.imp || {}).phase || "clues"));
+  if (impState.tapScreen !== screenNow){
+    if (String(impState.tapScreen || "").indexOf(impState.code + ":") === 0) impRestTaps(IMP_TAP_REST);   // not on first entering a room
+    impState.tapScreen = screenNow;
+  }
   // v2.23.0: seat self-heal (Showdown's mpHealOwnSeat parity) —
   // a seat my own disconnect marked offline while I am in fact
   // here (a recycled socket, a reclaimed refresh) goes back
@@ -2125,7 +2137,12 @@ function impFocusPhase(room, imp, phase){
   const id = { clues: mine ? "impClueRow" : "impRoundArea", debate: "impDebateArea", vote: "impVoteArea", steal: "impStealArea", results: "impResultArea" }[phase];
   requestAnimationFrame(function(){
     const el = $(id);
-    if (el && el.scrollIntoView) el.scrollIntoView({ block: phase === "clues" && !mine ? "start" : "center", behavior: impReducedMotion() ? "auto" : "smooth" });
+    // v2.94.7: on my turn, the round's title stays on screen too when both fit
+    // (centring the clue box slid the title under the top bar).
+    const area = $("impRoundArea");
+    const whole = phase === "clues" && (!mine || (el && el.getBoundingClientRect().bottom - area.getBoundingClientRect().top + 108 <= window.innerHeight));
+    const to = whole ? area : el;
+    if (to && to.scrollIntoView) to.scrollIntoView({ block: whole ? "start" : "center", behavior: impReducedMotion() ? "auto" : "smooth" });
     if (mine && impIsDesktop()) $("impClueInput").focus({ preventScroll: true });
   });
 }
@@ -3420,7 +3437,7 @@ function impAnnounceUnmask(bannerText){
     '<div class="imp-unmask-face back"><img src="' + IMP_CARD_BACK + '" width="118" height="158" alt="' + escapeHTML(RRG.t("imp.cardBackAlt")) + '"></div>' +
     "</div></div>" + escapeHTML(bannerText || "");
   layer.hidden = false;
-  layer.classList.remove("flying");
+  layer.classList.remove("flying", "clearing");
   layer.classList.add("pop");
   content.style.transform = "";
   content.style.opacity = "";
@@ -3428,25 +3445,23 @@ function impAnnounceUnmask(bannerText){
   const target = $("impResultBanner");
   setTimeout(function(){
     if (layer.hidden) return;
-    const finish = function(){ layer.hidden = true; layer.classList.remove("pop", "flying"); };
+    // v2.94.7: the words fade out on their way to the result, and only then
+    // does the backdrop clear; it used to clear first, over the page's text.
     if (target && target.getBoundingClientRect){
-      const t = target.getBoundingClientRect();
-      const c = content.getBoundingClientRect();
+      const t = target.getBoundingClientRect(), c = content.getBoundingClientRect();
       if (t.width && c.width){
         const dx = (t.left + t.width / 2) - (c.left + c.width / 2);
         const dy = (t.top + t.height / 2) - (c.top + c.height / 2);
         const s = Math.max(0.2, Math.min(1, t.width / c.width));
-        target.style.visibility = "hidden";
-        layer.classList.add("flying");
         content.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + s + ")";
-        content.style.opacity = "0.9";
-        setTimeout(function(){ target.style.visibility = ""; finish(); }, impReducedMotion() ? 60 : 470);
-        return;
       }
     }
     content.style.opacity = "0";
     layer.classList.add("flying");
-    setTimeout(finish, impReducedMotion() ? 60 : 300);
+    setTimeout(function(){
+      layer.classList.add("clearing");
+      setTimeout(function(){ layer.hidden = true; layer.classList.remove("pop", "flying", "clearing"); impRestTaps(300); }, impReducedMotion() ? 0 : 260);
+    }, impReducedMotion() ? 60 : 450);
   }, 2200);
 }
 // Stage chrome wiring + the first placement (Setup stage).
@@ -3495,6 +3510,9 @@ function impRenderCategories(){
 }
 (function impWire(){
   impRenderCategories();
+  $("impStageRoot").addEventListener("click", function(e){
+    if (e.target.closest("button") && impTapResting(e)){ e.preventDefault(); e.stopPropagation(); }
+  }, true);
   $("impCreateBtn").addEventListener("click", impCreateRoom);
   $("impJoinBtn").addEventListener("click", impJoinRoom);
   $("impRoomCodeInput").addEventListener("keydown", function(e){ if (e.key === "Enter") impJoinRoom(); });

@@ -1999,8 +1999,9 @@ body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:
 #impRailSessionSlot{ display:none; }   /* the same points already stand beside each name */
 #impRail .chat-row input{ min-width:0; }
 .imp-notice{ font-weight:600; color:var(--ink); }
-#impAnnounce{ background:var(--panel); }
-#impAnnounce.flying{ background:transparent; transition:background-color .25s ease; }
+/* v2.94.7: it holds the taps while it is up, and clears after its words */
+#impAnnounce{ background:var(--panel); pointer-events:auto; }
+#impAnnounce.clearing{ background:transparent; pointer-events:none; transition:background-color .25s ease; }
 .imp-steal-suspense{ display:inline-block; white-space:pre; font-weight:700; animation:sdPulse 1s ease-in-out infinite; }
 /* ── Reduced motion: clean cuts, the model unchanged ── */
 @media (prefers-reduced-motion: reduce){

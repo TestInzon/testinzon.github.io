@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.94.7] — 2026-12-24 AEDT — Impostor: a double tap presses one button, not two
+
+**Status: 🚀 DEPLOYED to Test** (revert point cca3f6c). **Asked by:** the owner (stress test Impostor until it's ready for people, Dec 24 call). **Files:** impostor.html, app.css, every page (`?v=2.94.7`), tests/check-v2947.js. No words changed. No Firebase change. Found by playing a round on Test itself at phone size.
+
+- **Double taps:** each new screen put its buttons where the last ones were. After the last vote, a second tap spent the impostor's one guess; the one after left the results, and the next could remove a player. Taps now rest for 0.7 seconds when the screen changes, and the reveal no longer lets taps through. The keyboard is not held.
+- **The reveal** leaves cleanly: its words fade before the backdrop clears (they crossed the results for a moment).
+- **Your turn on a phone:** the round's title stays in view; it slid under the top bar.
+- **Checks:** check-v2947 (12), and double-tapped rounds in English and Korean against the old build, which fails.
+
+---
 ## 🚀 [2.94.6] — 2026-12-24 AEDT — Small faults on the way into a room
 
 **Status: 🚀 DEPLOYED to Test** (revert point 6ed28d1). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** fast-victorious.html, stamp.html, impostor.html, app.css, every page (`?v=2.94.6`), tests/check-v2920.js. No words changed. No Firebase change.
