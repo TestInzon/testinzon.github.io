@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.87.1] — 2026-12-24 AEDT — 🌐 Korean "Available" reads 대화 가능
+
+**Status: 🚀 DEPLOYED to Test**. **Files:** status.js, tools/preview-friends-online.html (NEW, preview only, not linked), the live pages (`?v=2.87.1`), tests/check-v2860.js.
+
+- The owner's rule is that Korean matches English. "Available" was 온라인 ("online") in Korean everywhere it shows (status picker, Settings, Account page, friend tiles, Messages, invite lists, the saved message). It now reads 대화 가능 ("available"), beside 자리 비움, 바쁨 and 오프라인으로 표시; its line under the picker says the same. "Online" itself (the Friends list group, 온라인 친구) is unchanged, since that one does mean online.
+- tools/preview-friends-online.html draws Home's Friends online row with made-up friends (one, many with long names, nobody online, no friends), light/dark and English/Korean (`?theme=dark&lang=ko`). No database.
+
+---
+
 ## 🚀 [2.87.0] — 2026-12-24 AEDT — Origin: controls no longer overlap
 
 **Status: 🚀 DEPLOYED to Test**. **Asked by:** the coordinator, from the v2.84.0 screenshots. **Files:** origin.html (`?v=2.87.0` on every page), tests/check-v2870.js (NEW), tests/check-v2800.js.

@@ -27,5 +27,10 @@ function ratio(a, b){ const x = lum(a), y = lum(b); return (Math.max(x,y) + .05)
   const re = th === "dark" ? new RegExp('html\\[data-theme="dark"\\] \\.fo-row \\.fo-st-' + st + '\\{ color:(#[0-9A-Fa-f]{6})') : new RegExp('(?:^|\\s)\\.fo-row \\.fo-st-' + st + '\\{ color:(#[0-9A-Fa-f]{6})');
   const m = css.match(re); check(st + " text " + th + " ≥ 4.5:1", m && ratio(m[1], bg) >= 4.5);
 });
+// v2.87.1: Korean "Available" means available (the owner: Korean matches English), not "online".
+const vm = require("vm"); const ctx = { window: {}, document: { addEventListener(){}, querySelectorAll(){ return []; } }, addEventListener(){}, setInterval(){ return 0; }, localStorage: { getItem(){ return null; }, setItem(){} } }; ctx.window = ctx;
+vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "status.js"), "utf8"), ctx);
+check("Korean Available is 대화 가능 (not 온라인)", ctx.TPStatus.t("status.available", "ko") === "대화 가능");
+check("Korean Available's line says 대화 가능 too", /대화 가능/.test(ctx.TPStatus.t("status.sub.available", "ko")) && !/온라인/.test(ctx.TPStatus.t("status.sub.available", "ko")));
 console.log("check-v2860: " + (fail ? fail + " failed, " : "all ") + pass + " passed");
 process.exit(fail ? 1 : 0);

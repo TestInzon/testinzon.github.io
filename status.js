@@ -66,12 +66,12 @@
   var PARK_CAP_MS = 60 * 60 * 1000;
   var CACHE_PREFIX = "tp_online_status_";
   var STR = {
-    "status.available":     { en: "Available", ko: "온라인" },
+    "status.available":     { en: "Available", ko: "대화 가능" },
     "status.away":          { en: "Away", ko: "자리 비움" },
     "status.busy":          { en: "Busy", ko: "바쁨" },
     "status.offline":       { en: "Appear offline", ko: "오프라인으로 표시" },
     "status.seen.offline":  { en: "Offline", ko: "오프라인" },
-    "status.sub.available": { en: "Friends see you online. After 10 minutes without activity you show as Away.", ko: "친구에게 온라인으로 보여요. 10분 동안 활동이 없으면 자리 비움으로 보여요." },
+    "status.sub.available": { en: "Friends see you online. After 10 minutes without activity you show as Away.", ko: "친구에게 대화 가능으로 보여요. 10분 동안 활동이 없으면 자리 비움으로 보여요." },
     "status.sub.away":      { en: "Friends see you as away until you change it.", ko: "바꿀 때까지 친구에게 자리 비움으로 보여요." },
     "status.sub.busy":      { en: "Friends see you as busy. Pop-ups stay quiet, and invites and requests still show on Home and as a toast.", ko: "친구에게 바쁨으로 보여요. 팝업은 조용해지고, 초대와 요청은 홈과 알림 메시지로 계속 보여요." },
     "status.sub.offline":   { en: "Friends always see you as offline, whatever you're doing.", ko: "무엇을 하든 친구에게 항상 오프라인으로 보여요." },

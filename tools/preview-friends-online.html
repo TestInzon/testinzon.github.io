@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- Preview only (v2.87.x): Home's Friends online row with made-up
+     friends, no database. Not linked from the site.
+     ?theme=dark  ?lang=ko -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Preview · Friends online</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="../status.css">
+<link rel="stylesheet" href="../icons.css">
+<link rel="stylesheet" href="../grand.css">
+<script>
+var q = new URLSearchParams(location.search);
+if (q.get("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");
+document.documentElement.lang = q.get("lang") === "ko" ? "ko" : "en";
+</script>
+<script src="../status.js"></script>
+<style> main{ max-width:860px; margin:24px auto; padding:0 12px; } .pv-label{ font-size:.8rem; color:var(--ink-light); margin:18px 0 6px; } </style>
+</head>
+<body class="grand">
+<main id="pv"></main>
+<script>
+(function(){
+  var L = document.documentElement.lang;
+  var T = { title: { en: "Friends online", ko: "온라인 친구" },
+    none: { en: "None of your friends are online right now. Invite one to study or play together.", ko: "지금 온라인인 친구가 없어요. 친구를 초대해 함께 공부하거나 게임해 보세요." },
+    noFriends: { en: "Add a friend to see when they're online and study together.", ko: "친구를 추가하면 언제 온라인인지 보이고 함께 공부할 수 있어요." },
+    invite: { en: "Invite a friend", ko: "친구 초대하기" }, add: { en: "Add a friend", ko: "친구 추가하기" } };
+  function t(k){ return T[k][L]; }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  /* Same markup as app-common.js rrgFoItemHTML + avatarPresenceHTML. */
+  function item(f){
+    var lab = TPStatus.seenLabel(f.st, L);
+    return '<button type="button" class="fo-item"><span class="avatar-wrap"><img class="avatar-img" src="../avatars/' + f.av + '.png" alt="">' +
+      '<span class="pdot' + TPStatus.dotClass(f.st) + '" role="img" aria-label="' + esc(lab) + '"></span></span>' +
+      '<span class="fo-text"><b class="fo-name">' + esc(f.name) + '</b><span class="fo-st fo-st-' + f.st + '">' + esc(lab) + "</span></span></button>";
+  }
+  function panel(label, list, hasFriends){
+    var body = list.length ? '<div class="fo-row">' + list.map(item).join("") + "</div>"
+      : '<p class="note fo-empty">' + t(hasFriends ? "none" : "noFriends") + '</p><a class="fo-cta" href="#">' + t(hasFriends ? "invite" : "add") + "</a>";
+    return '<p class="pv-label">' + label + '</p><div class="panel friends-online-panel"><h2>' + t("title") +
+      (list.length ? ' <span class="fo-count">' + list.length + "</span>" : "") + "</h2>" + body + "</div>";
+  }
+  var many = [
+    { name: "Mia", av: "koala", st: "available" }, { name: "Grace_from_Sydney_Church", av: "dolphin", st: "available" },
+    { name: "김하늘사랑하는친구", av: "turtle", st: "busy" }, { name: "Jo", av: "wombat", st: "busy" },
+    { name: "Theophilus Alexander", av: "cockatoo", st: "away" }, { name: "Paddy", av: "platypus", st: "away" },
+    { name: "Ben", av: "koala", st: "available" }, { name: "Sarah K", av: "turtle", st: "away" }, { name: "Eli", av: "wombat", st: "available" }
+  ];
+  document.getElementById("pv").innerHTML =
+    panel("One friend", [many[0]], true) + panel("Many friends, long names, all statuses", many, true) +
+    panel("Nobody online", [], true) + panel("No friends yet", [], false);
+})();
+</script>
+</body>
+</html>
