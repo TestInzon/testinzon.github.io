@@ -1567,7 +1567,7 @@ sup.vnum:empty { display: none; }
    click listener — see the v2.8.20 note down there. The
    drawer's own entrance (opacity + rise/settle, .22s) is
    untouched; only the backdrop's .3s fade is gone with it. */
-.sidebar { position: fixed; left: 12px; top: 70px; bottom: 12px; width: 280px; z-index: 60;
+.sidebar { position: fixed; left: 12px; top: 70px; bottom: 12px; width: 280px; z-index: 330; /* v2.87.0: above the reading page's floating pad, zoom and chapter bar (200–300); was 60 */
   background: var(--pill-bg); border: 1px solid var(--rule); border-radius: 20px;
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: var(--pill-shadow);
   display: flex; flex-direction: column;
@@ -1671,7 +1671,7 @@ html.sb-resyncing .sidebar { transition: none !important; }
    --accent, --panel-bg = the hub's #fff surface, #E7EEF5 section
    rule, #EFF5FB action inset); the dark flips are this page's own
    tokens, as with the bar and drawer above. */
-.pp-panel { position: fixed; top: 70px; right: 12px; z-index: 80; width: min(332px, calc(100vw - 24px));
+.pp-panel { position: fixed; top: 70px; right: 12px; z-index: 340; /* v2.87.0: above the floating controls; was 80 */ width: min(332px, calc(100vw - 24px));
   background: var(--panel-bg); border: 1px solid var(--rule); border-radius: 18px;
   box-shadow: 0 22px 48px rgba(16,42,80,.20); padding: 16px;
   /* v2.37.0 (the owner's testing notes, 22 Dec 2026): the panel
@@ -1883,20 +1883,20 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.87.2">
-<script src="grand.js?v=2.87.2" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.87.2">
-<link rel="stylesheet" href="icons.css?v=2.87.2">
-<script src="icons.js?v=2.87.2"></script>
-<script src="nav-groups.js?v=2.87.2" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.87.3">
+<script src="grand.js?v=2.87.3" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.87.3">
+<link rel="stylesheet" href="icons.css?v=2.87.3">
+<script src="icons.js?v=2.87.3"></script>
+<script src="nav-groups.js?v=2.87.3" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.87.2">
-<link rel="stylesheet" href="status.css?v=2.87.2">
-<link rel="stylesheet" href="shell-pills.css?v=2.87.2">
-<script src="sfx.js?v=2.87.2"></script>
-<script src="conn.js?v=2.87.2"></script>
-<script src="status.js?v=2.87.2"></script>
-<script src="liquid-glass.js?v=2.87.2" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.87.3">
+<link rel="stylesheet" href="status.css?v=2.87.3">
+<link rel="stylesheet" href="shell-pills.css?v=2.87.3">
+<script src="sfx.js?v=2.87.3"></script>
+<script src="conn.js?v=2.87.3"></script>
+<script src="status.js?v=2.87.3"></script>
+<script src="liquid-glass.js?v=2.87.3" defer></script>
 </head>
 <body class="grand">
 

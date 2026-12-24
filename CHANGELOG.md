@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.87.3] — 2026-12-24 AEDT — Origin: menu and account panel open above the floating controls
+
+**Status: 🚀 DEPLOYED to Test**. **Found on:** the live walk of v2.87.0 (phone, Korean, dark). **Files:** origin.html (`?v=2.87.3` on every page), tests/check-v2870.js.
+
+- The menu and the account panel opened under the reveal pad, zoom pill and chapter bar: their layers were 60 and 80, the floating controls 200–300. They now sit at 330 and 340, still below the pop-up dialogs (400+).
+- check-v2870 (now 14 checks) also checks that the menu and account panel sit above every floating control on the reading page.
+
 ## 🚀 [2.87.2] — 2026-12-24 AEDT — Calendar markers line up on phones
 
 **Status: 🚀 DEPLOYED to Test**. **Files:** review.css (`?v=2.87.2` on every page), tests/check-v2872.js (NEW).

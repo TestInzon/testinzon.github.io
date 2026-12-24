@@ -80,5 +80,14 @@ t = run({ gc: mk(395), levelNote: mk(425), layoutInfo: mk(480, true), layoutSwit
 check("hidden boxes do not count", parseFloat(t[0]) - 20 >= 425 + 8 && parseFloat(t[0]) - 20 < 480);
 t = run({ gc: mk(-200), levelNote: mk(-170), layoutInfo: mk(0, true), layoutSwitch: mk(0, true) });
 check("scrolled past the controls: back to mid-height", t[0] === "" && t[1] === "");
+
+// (5) Found on the live walk: the menu and the account panel opened under the
+// floating pad, zoom pill and chapter bar. Every fixed floating control on the
+// reading page must sit below them.
+const zOf = sel => { const m = org.match(new RegExp(sel.replace(/\./g, "\\.") + " \\{[^}]*?z-index: (\\d+)")); return m ? parseInt(m[1], 10) : null; };
+const panels = [zOf(".sidebar"), zOf(".pp-panel")];
+const floats = [...org.matchAll(/\n(\.(?:reveal-pad|reveal-shield|float-cluster|bottom-bar|zoom-readout|save-indicator|wr-sync-indicator)) \{[^}]*?z-index: (\d+)/g)].map(m => [m[1], parseInt(m[2], 10)]);
+const top = Math.max(...floats.map(f => f[1]));
+check("menu and account panel open above the floating controls (" + panels.join("/") + " > " + top + ")", floats.length >= 4 && panels.every(z => z !== null && z > top));
 console.log(fail ? `check-v2870: ${pass} passed, ${fail} FAILED` : `check-v2870: all ${pass} passed`);
 process.exit(fail ? 1 : 0);
