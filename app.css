@@ -2065,6 +2065,19 @@ body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:
 /* v2.94.1: the rows' own flex kept them on screen after they were hidden, so
    the box and Skip stayed, dead, while you waited for the others */
 #stInputRow[hidden], #stSkipRow[hidden]{ display:none; }
+/* v2.98.0: the words you missed, on the solo result, the lobby's sheet and
+   the reviews page */
+#stWordsBox h3, .peek-card h3{ font-size:1.05rem; margin:0 0 10px; }
+#stWordsBox:not(:empty){ margin-top:18px; border-top:1px solid var(--border); padding-top:16px; }
+.st-words{ list-style:none; margin:0 0 10px; padding:0; }
+.st-words li{ padding:10px 0; line-height:1.7; border-bottom:1px solid var(--border); overflow-wrap:anywhere; }
+.st-words li:last-child{ border-bottom:0; }
+.st-words .st-verse-ref{ display:block; margin-bottom:2px; }
+.st-miss{ color:var(--red); font-weight:700; }
+.st-miss.st-hint-w{ color:var(--orange-text); }
+.st-saved:empty{ display:none; }
+.st-last{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:8px; font-size:.95rem; }
+.st-last[hidden], #stHintBtn[hidden]{ display:none; }
 .st-chip.st-spent{ visibility:hidden; }   /* v2.93.0: a stamped chip keeps its place */
 /* v2.93.0: the clock, the verse and the word bank share the first screen
    (the bank used to start below the fold on a phone, and on a laptop once

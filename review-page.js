@@ -427,6 +427,46 @@ function nowPanel(){
   return h + '</div>';
 }
 
+// ── Missed in Stamp the Word (v2.98.0, stamp-words.js) ──
+// Verses with words missed there, the words marked. It sits apart from the
+// reviews: a verse here may not be memorised yet.
+var STAMP_SHOWN = 6;
+function stampVerses(){
+  var W = window.TPStampWords;
+  return W ? W.verses(W.store()) : [];
+}
+function stampPanel(){
+  var all = stampVerses();
+  if (!all.length) return "";
+  var shown = all.slice(0, STAMP_SHOWN);
+  return '<div class="panel rs-stamp" id="rsStamp"><h2>' + icon("stamp") + esc(RRG.t("st.practiseH")) + '</h2>' +
+    '<ul class="st-words">' + shown.map(function(v){
+      var p = R.keyParts(v.k);
+      return '<li data-k="' + esc(v.k) + '"><span class="st-verse-ref">' + esc(T("refShort", { c: p[0], v: p[1] }) + " · " + R.verName(v.tr)) + '</span> <span class="rs-stamp-t">…</span></li>';
+    }).join("") + '</ul>' +
+    (all.length > shown.length ? '<p class="note">' + esc(RRG.t("st.practiseMore", { n: all.length - shown.length })) + '</p>' : '') +
+    '<p class="note">' + esc(RRG.t("st.practiseP")) + '</p>' +
+    '<div class="btn-row"><button type="button" class="primary" id="rsStampGo">' + esc(RRG.t("st.practiseBtn")) + '</button></div></div>';
+}
+// The verse texts load after the page is drawn (a translation is a big file).
+function wireStamp(){
+  var all = stampVerses();
+  if (!all.length || !$("rsStampGo")) return;
+  $("rsStampGo").onclick = function(){
+    // One round is one translation: the newest one's verses, in order.
+    var tr = all[0].tr, keys = all.filter(function(v){ return v.tr === tr; }).slice(0, STAMP_SHOWN).map(function(v){ return v.k; });
+    window.TPStampWords.practise(tr, R.sortKeys(keys));
+  };
+  all.slice(0, STAMP_SHOWN).forEach(function(v){
+    R.loadText(v.tr).then(function(ch){
+      var el = document.querySelector('#rsStamp li[data-k="' + v.k + '"] .rs-stamp-t');
+      if (el) el.innerHTML = R.tokenise(R.verseText(ch, v.k)).map(function(t, i){
+        return v.w.indexOf(i) >= 0 ? '<b class="st-miss">' + esc(t.raw) + '</b>' : esc(t.raw);
+      }).join(" ");
+    }).catch(function(){});
+  });
+}
+
 // ── Next ──
 function nextPanel(){
   var plan = pg.goal ? G.plan(pg.goal, pg.today, G.learnedFrom(pg.store)) : null;
@@ -530,13 +570,14 @@ function renderPage(){
     h += '<div class="panel rs-now"><h2>' + icon("shield") + esc(T("nowH")) + '</h2><p class="rs-lead-sm">' + esc(T("nothingYet")) + '</p>' +
       '<div class="btn-row"><a class="rs-link" href="fast-victorious.html">' + esc(T("playFv")) + R.CHEVRON + '</a></div></div>';
   } else h += pastPanel() + nowPanel();
-  h += nextPanel();
+  h += nextPanel() + stampPanel();
   if (!RRG.user) h += '<p class="note u-center">' + esc(T("device")) + '</p>';
   main.innerHTML = h;
   // Panels rise in once, on the first paint; a redraw (language, a saved
   // plan, Remove) swaps them in place without replaying it.
   if (pg.painted) main.classList.add("rs-shown");
   pg.painted = true;
+  pg.stampSig = JSON.stringify(stampVerses());
   wire();
 }
 function wire(){
@@ -561,6 +602,7 @@ function wire(){
   if ((b = $("rsTest"))) b.onclick = openTest;
   if ((b = $("rsStart"))) b.onclick = function(){ R.openReview(pg.store, pg.owner); };
   wireDay();
+  wireStamp();
   var cal = document.querySelector(".rs-cal");
   if (cal) cal.onclick = function(e){
     var d = e.target && e.target.closest ? e.target.closest("[data-day]") : null;
@@ -905,6 +947,13 @@ function boot(){
   // redrew the page over and over, so buttons moved under the pointer.
   // Load again only when the player changes (or nothing is loaded yet).
   RRG.onChange(function(){ if (h1) h1.textContent = T("title"); if (!pg.store || R.owner() !== pg.owner) load(); });
+  // v2.98.0: the account's missed words can arrive after the reviews do;
+  // only a change to them redraws.
+  RRG.onChange(function(){
+    var sig = JSON.stringify(stampVerses());
+    if (!pg.store || pg.ed || pg.ts || sig === pg.stampSig) return;
+    renderPage();
+  });
   document.addEventListener("tp-lang-change", function(){ if (h1) h1.textContent = T("title"); if (pg.ed) drawEditor(); else renderPage(); });
   document.addEventListener("tp-review-closed", function(){ pg.owner = null; load(); });
   document.addEventListener("visibilitychange", function(){ if (!document.hidden && !pg.ed && !pg.ts) load(); });

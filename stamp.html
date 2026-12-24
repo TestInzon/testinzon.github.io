@@ -11,11 +11,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.97.0">
-<link rel="stylesheet" href="status.css?v=2.97.0">
-<link rel="stylesheet" href="icons.css?v=2.97.0">
-<script src="icons.js?v=2.97.0"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.97.0">
+<link rel="stylesheet" href="app.css?v=2.98.0">
+<link rel="stylesheet" href="status.css?v=2.98.0">
+<link rel="stylesheet" href="icons.css?v=2.98.0">
+<script src="icons.js?v=2.98.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.98.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -69,16 +69,16 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.97.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.97.0">
-<script src="nav-groups.js?v=2.97.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.98.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.98.0">
+<script src="nav-groups.js?v=2.98.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.97.0">
-<script src="sfx.js?v=2.97.0"></script>
-<script src="conn.js?v=2.97.0"></script>
-<script src="liquid-glass.js?v=2.97.0" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.97.0">
-<script src="lobby.js?v=2.97.0"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.98.0">
+<script src="sfx.js?v=2.98.0"></script>
+<script src="conn.js?v=2.98.0"></script>
+<script src="liquid-glass.js?v=2.98.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.98.0">
+<script src="lobby.js?v=2.98.0"></script>
 </head>
 <body class="game-page stamp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -388,7 +388,7 @@ try {
       <div class="field"><label for="stRoundsRange"><span data-i18n="st.roundsLabel">Rounds</span>: <b id="stRoundsLabel">3</b></label>
         <input type="range" id="stRoundsRange" min="1" max="10" step="1" value="3"></div>
     </div>
-    <p class="note" data-i18n="st.roundsNote">How many rounds the match runs. Points add up across rounds.</p>
+    <p class="note" data-i18n="st.roundsNote">How many rounds the match runs. Each round carries on where the last one stopped, and points add up.</p>
     <!-- v2.41.0 (the owner, 23 Dec 2026 — testing note #23): the
          word bank, ON by default: the current verse's
          missing words as tappable chips under the verse.
@@ -396,7 +396,8 @@ try {
          and rides along for solo; the lobby carries its
          own copy for the host / co-hosts. -->
     <label class="switch-row"><input type="checkbox" id="stBankToggle" checked> <span data-i18n="st.bankLabel">Word bank</span></label>
-    <p class="note" data-i18n="st.bankNote">The verse's missing words appear as tappable chips under the verse — tap the right word to stamp it in. Typing works too.</p>
+    <p class="note" data-i18n="st.bankNote">The verse's missing words appear as tappable chips under the verse — tap the right word to stamp it in. Typing works too. With it off, First letter gives you a hint, and that word earns 5.</p>
+    <p class="note" data-i18n="st.pointsNote">10 points a word, 30 a finished verse. From 5 right in a row each word earns 5 extra, from 10 in a row 10 extra.</p>
   </div>
   <!-- v2.2.8 (the owner: "Also allow them to play by themselves"): solo
        play always existed, but the only way in was the study panel's
@@ -450,6 +451,8 @@ try {
   <div class="lv3-title">
     <h2 class="px-h" id="mpLobbyTitle" data-i18n="sd.lv.title">Match lobby</h2>
     <p class="game-status" id="mpGameStatus" data-kind="waiting"></p>
+    <!-- v2.98.0: the match just played; its missed words stay here. -->
+    <div class="st-last" id="stLast" hidden><span id="stLastLine"></span> <button type="button" id="stLastBtn"></button></div>
   </div>
   <section class="lv3-players">
     <div class="lv3-sec-head">
@@ -653,6 +656,7 @@ try {
   <p class="note" id="stBeatLine"></p>
   <div class="btn-row">
     <button id="stNextRoundBtn" class="primary hidden" data-i18n="st.nextRound">Next round</button>
+    <button id="stSeeWordsBtn" type="button" class="hidden"></button>
   </div>
   <!-- v2.36.0 (Wave 2): the ▶ Continue playing button was
        scrapped, as in Fast & Victorious. v2.38.0 (Wave 4a):
@@ -737,6 +741,8 @@ try {
     <button id="stWordBtn" class="primary" data-i18n="st.stampBtn">Stamp</button>
   </div>
   <div class="btn-row" id="stSkipRow">
+    <!-- v2.98.0: shown only with the word bank off. -->
+    <button id="stHintBtn" data-i18n="st.hintBtn" hidden>First letter</button>
     <button id="stSkipBtn" data-i18n="st.skipBtn">Skip verse</button>
   </div>
 </div>
@@ -748,24 +754,28 @@ try {
     <div class="counts" id="stSoloCounts"></div>
   </div>
   <p class="note" id="stSoloLine"></p>
+  <p class="note st-saved" id="stSavedLine" role="status"></p>
   <div class="btn-row">
     <button id="stSoloNextBtn" class="primary hidden" data-i18n="st.nextRound">Next round</button>
     <button id="retryBtn" class="primary" data-i18n="sd.tryAgain">Try again</button>
     <button id="changeBtn" data-i18n="sd.changeVerses">Choose different verses</button>
   </div>
+  <!-- v2.98.0: the verses you missed words in, words marked. -->
+  <div id="stWordsBox"></div>
 </div>
 
 <footer class="credits">
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.97.0"></script>
-<script src="translations-niv1984.js?v=2.97.0"></script>
-<script src="translations-korean.js?v=2.97.0"></script>
-<script src="firebase-config.js?v=2.97.0"></script>
-<script src="status.js?v=2.97.0"></script>
-<script src="app-common.js?v=2.97.0"></script>
-<script src="race-bar.js?v=2.97.0"></script>
+<script src="translations-niv2011.js?v=2.98.0"></script>
+<script src="translations-niv1984.js?v=2.98.0"></script>
+<script src="translations-korean.js?v=2.98.0"></script>
+<script src="firebase-config.js?v=2.98.0"></script>
+<script src="status.js?v=2.98.0"></script>
+<script src="app-common.js?v=2.98.0"></script>
+<script src="race-bar.js?v=2.98.0"></script>
+<script src="stamp-words.js?v=2.98.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -806,7 +816,37 @@ function tokeniseWords(text){
 // one place the game's points live — TUNABLE, like
 // IMP_SCORES in Impostor.
 const ST_HIDE_MIN = 10;   // v2.93.0: 0% left nothing to stamp
-const ST_SCORES = { word: 10, verse: 30, firstStamp: 10 };
+const ST_SCORES = { word: 10, verse: 30, firstStamp: 10, hint: 5 };
+// v2.98.0 (the owner, 24 Dec 2026): right words in a row are worth more, so
+// recalling beats guessing. From the 5th in a row each word earns 5
+// extra, from the 10th 10 extra; the chimes at 5 and 10 mark the steps.
+// A wrong word ends the run (his choice), and so does skipping a verse.
+const ST_STREAK = [{ from: 10, extra: 10 }, { from: 5, extra: 5 }];
+function stStreakExtra(run){
+  for (let i = 0; i < ST_STREAK.length; i++) if (run >= ST_STREAK[i].from) return ST_STREAK[i].extra;
+  return 0;
+}
+// run counts this word too. A word stamped with a hint earns half and
+// no extra.
+function stWordPoints(run, hinted){ return hinted ? ST_SCORES.hint : ST_SCORES.word + stStreakExtra(run); }
+// The hint: a word's first letter. A Korean syllable shows its first
+// consonant (\ucd08\uc131), since the whole syllable is often the whole word.
+const ST_CHOSEONG = "\u3131\u3132\u3134\u3137\u3138\u3139\u3141\u3142\u3143\u3145\u3146\u3147\u3148\u3149\u314a\u314b\u314c\u314d\u314e";
+function stHintFor(raw){
+  const ch = Array.from(String(raw || "").replace(/^[^\p{L}\p{N}]+/u, ""))[0] || "";
+  const at = ch ? ch.codePointAt(0) - 0xAC00 : -1;
+  return at >= 0 && at < 11172 ? ST_CHOSEONG.charAt(Math.floor(at / 588)) : ch;
+}
+// Where the next round starts (v2.98.0): after the furthest verse any
+// player reached, so a match works through its passage; past the end it
+// comes round to the first verse again. Bots don't pull the room along
+// unless only bots played.
+function stNextStart(start, verseCount, seats){
+  if (!verseCount) return 0;
+  const people = seats.filter(function(p){ return !p.isBot && typeof p.stVerse === "number"; });
+  const far = (people.length ? people : seats).reduce(function(n, p){ return Math.max(n, p.stVerse || 0); }, 0);
+  return ((start || 0) + Math.min(far, verseCount)) % verseCount;
+}
 const ST_BEAT_PER_PLAYER_SEC = 4;
 const ST_BEAT_CAP_SEC = 10;
 // The owner's scoreboard-beat formula, the same one Fast &
@@ -837,7 +877,9 @@ function stSeededRandom(seedText){
 // same seed reproduces the same mask on every client — the
 // host publishes masks at round start, and any client can
 // re-derive them and get the identical blanks.
-function stMaskFor(wordCount, pct, seedText){
+// v2.98.0: `first` lists places to hide before any other (alone, the
+// words this player missed before).
+function stMaskFor(wordCount, pct, seedText, first){
   const n = Math.max(0, wordCount | 0);
   const p = Math.min(100, Math.max(0, pct || 0));
   // v2.93.0: a very short verse rounded down to no blanks at all and
@@ -851,6 +893,10 @@ function stMaskFor(wordCount, pct, seedText){
   for (let i = all.length - 1; i > 0; i--){
     const j = Math.floor(rand() * (i + 1));
     const t = all[i]; all[i] = all[j]; all[j] = t;
+  }
+  if (first && first.length){
+    const isFirst = function(i){ return first.indexOf(i) >= 0; };
+    return all.filter(isFirst).concat(all.filter(function(i){ return !isFirst(i); })).slice(0, hide).sort(function(a, b){ return a - b; });
   }
   return all.slice(0, hide).sort(function(a, b){ return a - b; });
 }
@@ -1543,7 +1589,7 @@ async function mpCloseGame(){
     // Closing a game mid-match clears the match's progress —
     // totals and the round count start over (the owner's rule,
     // stated for both games in v2.28.0).
-    totals: {}, matchRound: 1, roundScores: null, beatEndsAt: null,
+    totals: {}, matchRound: 1, stNext: null, roundScores: null, beatEndsAt: null,
     startAt: null,
     // v2.93.0: `round` is the room's play counter, not what players
     // see (that is matchRound). Every client keys "have I set this
@@ -1768,12 +1814,14 @@ function mpDrawRoom(room){
         mpState.startFlipFor = room.round;
         mpCompleteStart(room);
       }
+      $("peekOverlay").hidden = true;
     } else if (sdStage.lobbyRound !== (room.round || 1)){
       sdStage.lobbyRound = room.round || 1;
       sdStage.playingRound = 0;
       stPlay = null;
       mpSetGameStatus(RRG.t("sd.inLobby", { code: mpState.roomCode }));
     }
+    stLastPaint(room);
     // v2.29.0 (R4): the banner's tint follows the room's state
     // on every lobby render (waiting / starting), as
     // in Fast & Victorious.
@@ -1816,7 +1864,8 @@ function mpDrawRoom(room){
     exitRoundChrome();
     stStopClock();
     stUnwatchClaims();
-    if (stPlay && !stPlay.solo) stPlay = null;
+    if (stPlay && !stPlay.solo){ stRoomRoundEnd(room, stPlay); stPlay = null; }
+    stRoomMatchEnd(room);
     stRenderScoreboard(room);
     // v2.36.0: the beat watches the finished state too — its
     // expiry there is the automatic return to the lobby.
@@ -2198,7 +2247,9 @@ async function mpCompleteStart(room){
   // sequence + the deterministic blank masks, written into
   // the room record so every client renders identical
   // blanks. endsAt is the server-time round deadline.
-  const seq = stBuildRound(room.passage, settings, room.matchRound || 1, mpState.roomCode + "|" + (room.round || 1));
+  const seq = stBuildRound(room.passage, settings, room.matchRound || 1, mpState.roomCode + "|" + (room.round || 1),
+    // v2.98.0: a match's first round opens the passage; the rest carry on.
+    (room.matchRound || 1) > 1 ? room.stNext : 0);
   const updates = {
     status: "playing",
     startedAt: typeof room.startAt === "number" ? room.startAt : Date.now(),
@@ -2207,6 +2258,7 @@ async function mpCompleteStart(room){
       matchRound: room.matchRound || 1,
       verses: seq.verses,
       masks: seq.masks,
+      start: (room.matchRound || 1) > 1 ? (room.stNext || 0) : 0,
       lenSec: settings.roundLenSec,
       endsAt: (mpServerNow() || Date.now()) + settings.roundLenSec * 1000
     },
@@ -2476,7 +2528,7 @@ async function stAutoReturnLobby(room, steppingIn){
   } catch(e){}
   if (!claimed){ mpState.stReturnFor = null; return; }
   const updates = {
-    matchRound: 1,
+    matchRound: 1, stNext: null,
     round: (room.round || 1) + 1,   // v2.93.0: see mpCloseGame
     roundScores: null,
     stampRound: null,
@@ -2751,14 +2803,22 @@ function stTokensFor(ver, ch, v){
 // finishes the whole sequence before the clock ends, their
 // round is done — the sequence does not cycle (recorded
 // choice, v2.28.0: a range is a race course, not a loop).
-function stBuildRound(passage, settings, matchRound, seedBase){
-  const list = versesInRange(passage);
+// v2.98.0: `start` is where in the passage this round begins (see
+// stNextStart); the verses before it follow at the end, so every round
+// is the full course. missedIn (alone only) gives a verse's words to
+// hide first.
+function stBuildRound(passage, settings, matchRound, seedBase, start, missedIn){
+  let list = passage.practice ? passage.practice.map(function(p){
+    return (versesFor(passage.ver, p.c).filter(function(v){ return v[0] === p.v; })[0] || [p.v, ""]).slice(0, 2).concat(p.c);
+  }) : versesInRange(passage);
+  const from = list.length ? (start || 0) % list.length : 0;
+  if (from) list = list.slice(from).concat(list.slice(0, from));
   const verses = [], masks = [];
   list.forEach(function(v){
     const tokens = tokeniseWords(v[1]);
     verses.push({ c: v[2], v: v[0] });
     masks.push(stMaskFor(tokens.length, settings.hidePct,
-      seedBase + "|" + matchRound + "|" + v[2] + ":" + v[0]));
+      seedBase + "|" + matchRound + "|" + v[2] + ":" + v[0], missedIn ? missedIn(v[2] + ":" + v[0]) : null));
   });
   return { verses: verses, masks: masks };
 }
@@ -2766,7 +2826,10 @@ function stBuildRound(passage, settings, matchRound, seedBase){
 let stPlay = null;
 function stPlayNew(verses, masks){
   return { verses: verses, masks: masks, verseIdx: 0, wordIdx: 0,
-    points: 0, words: 0, finished: false, solo: false, lastStamp: -1, writeTimer: 0 };
+    points: 0, words: 0, finished: false, solo: false, lastStamp: -1, writeTimer: 0,
+    // v2.98.0: per verse (its place in the round), the words missed (m)
+    // and the words that took a hint (h), and the best run of the round.
+    log: {}, best: 0, logKey: "" };
 }
 function stExpected(){
   if (!stPlay || stPlay.finished) return null;
@@ -2774,6 +2837,45 @@ function stExpected(){
   const mask = stPlay.masks[stPlay.verseIdx] || [];
   if (!verse || stPlay.wordIdx >= mask.length) return null;
   return verse.tokens[mask[stPlay.wordIdx]] || null;
+}
+// ── v2.98.0: the round's log — which words were missed ──
+// Kept in this tab as it grows, so a refresh keeps it with the points.
+const ST_LOG_KEY = "stRoundLog";
+function stLogNote(kind, tokIdx){
+  if (!stPlay || typeof tokIdx !== "number") return;
+  const at = stPlay.log[stPlay.verseIdx] = stPlay.log[stPlay.verseIdx] || { m: [], h: [] };
+  if (at[kind].indexOf(tokIdx) < 0) at[kind].push(tokIdx);
+  stLogKeep();
+}
+function stLogKeep(){
+  if (!stPlay || !stPlay.logKey) return;
+  try { window.sessionStorage.setItem(ST_LOG_KEY, JSON.stringify({ k: stPlay.logKey, log: stPlay.log, best: stPlay.best, run: stSfx.run })); } catch(e){}
+}
+function stLogResume(){
+  try {
+    const d = JSON.parse(window.sessionStorage.getItem(ST_LOG_KEY) || "null");
+    if (!d || d.k !== stPlay.logKey) return;
+    stPlay.log = d.log || {}; stPlay.best = d.best || 0; stSfx.run = d.run || 0;
+  } catch(e){}
+}
+function stExpectedIdx(){ return stExpected() ? stPlay.masks[stPlay.verseIdx][stPlay.wordIdx] : null; }
+function stHinted(){
+  const at = stPlay && stPlay.log[stPlay.verseIdx];
+  return !!at && at.h.indexOf(stExpectedIdx()) >= 0;
+}
+// The round as its verses: what was missed, hinted and stamped clean.
+// A verse the clock cut short counts only for the words already met.
+function stRoundVerses(play){
+  const out = [];
+  play.verses.forEach(function(v, i){
+    if (i > play.verseIdx) return;
+    const at = play.log[i] || { m: [], h: [] }, mask = play.masks[i] || [];
+    const met = i < play.verseIdx ? mask : mask.slice(0, play.wordIdx);
+    if (!met.length && !at.m.length && !at.h.length) return;
+    out.push({ c: v.c, v: v.v, k: v.c + ":" + v.v, m: at.m.slice(), h: at.h.filter(function(x){ return at.m.indexOf(x) < 0; }),
+      clean: met.filter(function(x){ return at.m.indexOf(x) < 0 && at.h.indexOf(x) < 0; }) });
+  });
+  return out;
 }
 function stSkipEmptyVerses(){
   if (!stPlay) return;
@@ -2891,6 +2993,7 @@ function stRenderVerse(){
   // v2.41.0: the bank renders with the verse, every time —
   // including the clears (no play state, sequence done).
   stRenderBank();
+  stRenderHint();
   stLivePaint();
   if (!stPlay){ box.innerHTML = ""; return; }
   const line = $("stRoundLine");
@@ -2910,7 +3013,7 @@ function stRenderVerse(){
     const pos = mask.indexOf(i);
     if (pos < stPlay.wordIdx)
       return '<span class="st-word st-filled' + (stPlay.lastStamp === i ? " st-pop" : "") + '">' + escapeHTML(tok.raw) + "</span>";
-    if (pos === stPlay.wordIdx) return '<span class="st-blank st-active">····</span>';
+    if (pos === stPlay.wordIdx) return '<span class="st-blank st-active">' + escapeHTML((stHinted() ? stHintFor(tok.raw) : "·").padEnd(4, "·")) + '</span>';
     return '<span class="st-blank">····</span>';
   }).join(" ");
   // v2.78.0 (the owner, 24 Dec 2026): the verse line names its translation
@@ -2925,6 +3028,24 @@ function stRenderVerse(){
       " (" + (stPlay.verseIdx + 1) + "/" + stPlay.verses.length + ")";
   }
 }
+// v2.98.0: with the word bank off, Skip was the only way past a word that
+// wouldn't come. The hint shows its first letter; the word then earns
+// half, and goes with the ones to look at again.
+function stRenderHint(){
+  const b = $("stHintBtn");
+  if (!b) return;
+  const settings = !stPlay ? null : (stPlay.solo ? (stSolo ? stSolo.settings : null) : stRoomSettings(mpState.room));
+  b.hidden = !settings || settings.wordBank || stPlay.finished;
+  b.disabled = !stExpected() || stHinted();
+}
+function stUseHint(){
+  if (!stExpected() || stHinted()) return;
+  stLogNote("h", stExpectedIdx());
+  sfx("open");
+  stFeedback("");
+  stRenderVerse();
+  stInputFocus(null);
+}
 function stFeedback(text){
   const el = $("stFeedback");
   if (el) el.textContent = text || "";
@@ -2937,6 +3058,7 @@ function stWrongWord(el){
   if (!el) return;
   sfx(stSfx.run >= 5 ? "streakLost" : "stampBad");
   stSfx.run = 0;
+  stLogNote("m", stExpectedIdx());
   el.classList.remove("st-shake");
   void el.offsetWidth;
   el.classList.add("st-shake", "st-wrong");
@@ -2962,7 +3084,10 @@ function stLivePaint(){
     if (!first){ sc.classList.remove("settle"); void sc.offsetWidth; sc.classList.add("settle"); }
   }
   st.hidden = stSfx.run < 2;
-  if (!st.hidden) st.textContent = RRG.t("sd.liveStreak", { n: stSfx.run });
+  if (!st.hidden){
+    const extra = stStreakExtra(stSfx.run);
+    st.textContent = extra ? RRG.t("st.liveStreakBonus", { n: stSfx.run, x: extra }) : RRG.t("sd.liveStreak", { n: stSfx.run });
+  }
 }
 function stWriteProgress(immediate){
   if (!stPlay || stPlay.solo || !mpState.roomRef || !mpState.playerId) return;
@@ -3030,16 +3155,20 @@ function stUnwatchClaims(){
 const stSfx = { run: 0 };
 function stStampWord(){
   if (!stExpected()) return;
-  stSfx.run++;
-  if (stSfx.run === 5 || stSfx.run === 10 || stSfx.run === 20) sfx("streak", { level: stSfx.run === 5 ? 1 : stSfx.run === 10 ? 2 : 3 });
+  const hinted = stHinted();
+  if (!hinted) stSfx.run++;
+  stPlay.best = Math.max(stPlay.best, stSfx.run);
+  if (hinted) sfx("stamp");
+  else if (stSfx.run === 5 || stSfx.run === 10 || stSfx.run === 20) sfx("streak", { level: stSfx.run === 5 ? 1 : stSfx.run === 10 ? 2 : 3 });
   else sfx("stamp");
   const mask = stPlay.masks[stPlay.verseIdx] || [];
   stPlay.lastStamp = mask[stPlay.wordIdx];
-  stPlay.points += ST_SCORES.word;
+  stPlay.points += stWordPoints(stSfx.run, hinted);
   // v2.39.0: the stamped-word count — the race bar's
   // numerator, written to the seat with the points.
   stPlay.words++;
   stPlay.wordIdx++;
+  stLogKeep();
   stFeedback("");
   if (stPlay.wordIdx >= mask.length) stCompleteVerse();
   else stAfterProgress();
@@ -3064,6 +3193,10 @@ function stCompleteVerse(){
 function stSkipVerse(){
   if (!stPlay || stPlay.finished) return;
   if (stPlay.verseIdx >= stPlay.verses.length) return;
+  // v2.98.0: the words given up count as missed, and the run ends (else
+  // skipping a hard word would be the way to keep the extra points).
+  (stPlay.masks[stPlay.verseIdx] || []).slice(stPlay.wordIdx).forEach(function(i){ stLogNote("m", i); });
+  stSfx.run = 0;
   stPlay.verseIdx++;
   stPlay.wordIdx = 0;
   stPlay.lastStamp = -1;
@@ -3261,6 +3394,9 @@ function stPlayInit(room){
     stPlay.points = own.stRound || 0;
   }
   stSfx.run = 0;
+  stPlay.logKey = mpState.roomCode + "|" + (room.round || 1);
+  stLogResume();
+  $("peekOverlay").hidden = true;
   stSkipEmptyVerses();
   stRenderVerse();
   stRenderRace(room);
@@ -3271,7 +3407,12 @@ function stPlayInit(room){
     inp.disabled = !!own.heldOut;
     if (!own.heldOut) stInputFocus(stRoomSettings(room));
   }
-  stFeedback(own.heldOut ? RRG.t("st.spectating") : "");
+  stFeedback(own.heldOut ? RRG.t("st.spectating") : stCarryLine(sr.start, stPlay));
+}
+// v2.98.0: a round that carries on says from where.
+function stCarryLine(start, play){
+  const v = start && play.words === 0 && play.verseIdx === 0 ? play.verses[0] : null;
+  return v ? RRG.t("st.carryOn", { ref: RRG.refText("Revelation " + v.c + ":" + v.v) }) : "";
 }
 // ── The round clock (server time, the standing discipline) ──
 function stRenderClock(remainMs, lenSec){
@@ -3405,7 +3546,10 @@ async function stBankRound(room){
     roundScores[id] = pts;
     totals[id] = (totals[id] || 0) + pts;
   });
-  const updates = { totals: totals, roundScores: roundScores, stampRound: null, claims: null, beatEndsAt: null, recapEndsAt: null };
+  const sr = room.stampRound || {};
+  const updates = { totals: totals, roundScores: roundScores,
+    stNext: stNextStart(sr.start, (sr.verses || []).length, Object.keys(players).map(function(id){ return players[id] || {}; })),
+    stampRound: null, claims: null, beatEndsAt: null, recapEndsAt: null };
   // v2.36.0 (Wave 2): the final round arms the beat too —
   // its expiry is the automatic return to the lobby that
   // replaced the Continue button (stAutoReturnLobby).
@@ -4072,15 +4216,23 @@ $("lbToSel").addEventListener("change", function(){
 
 // ── Solo (the same loop, no room) ──
 let stSolo = null;
-function sdSoloStart(){
+// practice (v2.98.0): { tr, keys }, the missed verses from the reviews
+// page, played as one round of their own.
+function sdSoloStart(practice){
   if (mpState.active) return;
-  if (transGateBlock()) return;
+  if (!practice && transGateBlock()) return;
   if (stSolo && stSolo.timer) clearTimeout(stSolo.timer);
   stSolo = { settings: stReadSettings(), passage: pickerPassageData(),
     round: 1, total: 0, startAt: 0, endsAt: 0, timer: null,
     // v2.93.0: a fresh set of blanks every match. The seed was fixed,
     // so Try again, and every later day, hid the same words.
-    seed: "solo|" + Math.random().toString(36).slice(2) };
+    seed: "solo|" + Math.random().toString(36).slice(2),
+    start: 0, log: [], run: 0, id: "solo|" + Date.now().toString(36) };
+  if (practice){
+    stSolo.passage = { ver: practice.tr, label: RRG.t("st.practiseLabel"), practice: practice.keys.map(function(k){ const p = k.split(":"); return { c: +p[0], v: +p[1] }; }) };
+    stSolo.practice = practice;
+    stSolo.settings.roundsTotal = 1;
+  }
   sdStage.goShownFor = null;
   stSoloCountdown();
 }
@@ -4098,7 +4250,9 @@ function stSoloCountdown(){
 function stSoloBegin(){
   $("testPanel").classList.remove("hidden");
   if (!stSolo) return;
-  const seq = stBuildRound(stSolo.passage, stSolo.settings, stSolo.round, stSolo.seed);
+  const seq = stBuildRound(stSolo.passage, stSolo.settings, stSolo.round, stSolo.seed, stSolo.start,
+    // Alone, the words you missed before are the first to be hidden.
+    function(k){ return window.TPStampWords ? TPStampWords.missedIn(TPStampWords.store(), k, stSolo.passage.ver) : []; });
   const verses = seq.verses.map(function(v){
     return { c: v.c, v: v.v, tokens: stTokensFor(stSolo.passage.ver, v.c, v.v) };
   });
@@ -4106,7 +4260,7 @@ function stSoloBegin(){
   stPlay.solo = true;
   stSfx.run = 0;
   stPlay.ver = stSolo.passage.ver;
-  stFeedback("");
+  stFeedback(stCarryLine(stSolo.start, stPlay));
   stSkipEmptyVerses();
   sdStage.soloPhase = "round";
   sdApplyStage();
@@ -4132,12 +4286,16 @@ function stSoloEndRound(){
   if (!stSolo) return;
   const pts = stPlay ? stPlay.points : 0;
   stSolo.total += pts;
+  const verses = stPlay ? stRoundVerses(stPlay) : [];
+  if (stPlay){
+    stSolo.log.push(verses);
+    stSolo.run = Math.max(stSolo.run, stPlay.best);
+    stSolo.start = stNextStart(stSolo.start, stPlay.verses.length, [{ stVerse: stPlay.verseIdx }]);
+  }
   sdStage.soloPhase = "result";
   sdApplyStage();
   $("stSoloBig").textContent = String(pts);
   const final = stSolo.round >= stSolo.settings.roundsTotal;
-  $("stSoloCounts").textContent = RRG.t("st.soloRoundScore", { x: stSolo.round, n: stSolo.settings.roundsTotal, pts: stSolo.total });
-  $("stSoloLine").textContent = final ? RRG.t("st.soloFinal", { n: stSolo.total }) : RRG.t("st.soloNextLine");
   const next = $("stSoloNextBtn");
   if (next) next.classList.toggle("hidden", final);
   // v2.29.0 (R1): the solo result's one filled action — while
@@ -4146,9 +4304,148 @@ function stSoloEndRound(){
   // pair follows the same rule).
   const retryB = $("retryBtn");
   if (retryB) retryB.classList.toggle("hidden", !final);
+  stSoloSave(verses, final);
+  stSoloPaint();
   musicSoloRoundEnd();
   // v2.89.0: a solo match waits here for Next round (it used to move
   // on after 4s, the scoreboard beat a room uses).
+}
+// ── v2.98.0: the words you missed, and what is saved ──
+// One round's verses as HTML: each verse with a miss is shown whole with
+// its missed words marked; the rest are counted.
+function stWordsHTML(verses, ver, h){
+  const bad = verses.filter(function(v){ return v.m.length || v.h.length; });
+  if (!verses.length) return "";
+  if (!bad.length) return "<" + h + ">" + escapeHTML(RRG.t("st.wordsNone")) + "</" + h + ">";
+  const words = bad.reduce(function(n, v){ return n + v.m.length + v.h.length; }, 0), clear = verses.length - bad.length;
+  const hints = bad.some(function(v){ return v.h.length; });
+  return "<" + h + ">" + escapeHTML(RRG.t("st.wordsH", { n: words })) + "</" + h + ">" +
+    '<ul class="st-words">' + bad.map(function(v){
+      return '<li><span class="st-verse-ref">' + escapeHTML(RRG.refText("Revelation " + v.c + ":" + v.v)) + "</span> " +
+        stTokensFor(ver, v.c, v.v).map(function(tok, i){
+          return v.m.indexOf(i) >= 0 ? '<b class="st-miss">' + escapeHTML(tok.raw) + "</b>" :
+            v.h.indexOf(i) >= 0 ? '<b class="st-miss st-hint-w">' + escapeHTML(tok.raw) + "</b>" : escapeHTML(tok.raw);
+        }).join(" ") + "</li>";
+    }).join("") + "</ul>" +
+    '<p class="note">' + escapeHTML(RRG.t(hints ? "st.wordsKeyHint" : "st.wordsKey") + (clear ? " " + RRG.t("st.wordsClear", { n: clear }) : "")) + "</p>";
+}
+// Several rounds as one list, in the order of the passage. A word missed
+// in any round is a missed word.
+function stMergeRounds(rounds){
+  const by = {};
+  rounds.forEach(function(list){ list.forEach(function(v){
+    const e = by[v.k] = by[v.k] || { c: v.c, v: v.v, k: v.k, m: [], h: [], clean: [] };
+    ["m", "h", "clean"].forEach(function(f){ v[f].forEach(function(i){ if (e[f].indexOf(i) < 0) e[f].push(i); }); });
+  }); });
+  return Object.keys(by).map(function(k){ const e = by[k]; e.h = e.h.filter(function(i){ return e.m.indexOf(i) < 0; }); return e; })
+    .sort(function(a, b){ return a.c - b.c || a.v - b.v; });
+}
+function stSaveRound(key, ver, verses, words, run, match){
+  if (!window.TPStampWords) return Promise.resolve(null);
+  return TPStampWords.save({ key: key, now: Date.now(), tr: ver, words: words, run: run, match: match || null,
+    verses: verses.map(function(v){ return { k: v.k, miss: v.m.concat(v.h), clean: v.clean }; }) });
+}
+// "New best" is measured against the score saved before this match.
+function stBestLine(prev, pts){
+  return prev === null || prev === undefined ? RRG.t("st.bestFirst", { n: pts }) :
+    pts > prev ? RRG.t("st.bestNew", { n: prev }) : RRG.t("st.bestIs", { n: prev });
+}
+function stSavedLines(res, match){
+  const lines = [];
+  if (!res) return lines;
+  if (match && match.points > 0) lines.push(stBestLine(res.prev, match.points));
+  if (res.fixed) lines.push(RRG.t("st.fixed", { n: res.fixed }));
+  if (res.sooner.length) lines.push(RRG.t("st.sooner", { refs: RRG.refText("Revelation " + res.sooner.join(", ")) }));
+  return lines;
+}
+// The solo result's words. Painted again when the language changes, so
+// everything it says is kept as facts, not as text.
+function stSoloPaint(){
+  if (!stSolo || sdStage.soloPhase !== "result" || !stSolo.log.length) return;
+  const final = stSolo.round >= stSolo.settings.roundsTotal;
+  $("stSoloCounts").textContent = RRG.t("st.soloRoundScore", { x: stSolo.round, n: stSolo.settings.roundsTotal, pts: stSolo.total });
+  $("stSoloLine").textContent = final ? RRG.t("st.soloFinal", { n: stSolo.total }) : RRG.t("st.soloNextLine");
+  $("stWordsBox").innerHTML = stWordsHTML(final ? stMergeRounds(stSolo.log) : stSolo.log[stSolo.log.length - 1], stSolo.passage.ver, "h3");
+  $("stSavedLine").textContent = RRG.user ? stSavedLines(stSolo.saved, stSolo.match).join(" ") :
+    final && RRG.available ? RRG.t("st.saveGuest") : "";
+}
+function stSoloSave(verses, final){
+  const solo = stSolo, at = solo.round;
+  solo.saved = null;
+  solo.match = final && !solo.practice && window.TPStampWords ? { setup: TPStampWords.setupKey(solo.settings, false), points: solo.total, won: false } : null;
+  if (RRG.user) stSaveRound(solo.id + "|" + at, solo.passage.ver, verses, stPlay ? stPlay.words : 0, solo.run, solo.match).then(function(res){
+    if (stSolo !== solo || solo.round !== at) return;
+    solo.saved = res;
+    stSoloPaint();
+  });
+}
+// A room's match: this tab keeps each round's verses until the match is
+// over, then shows them on the results and, for as long as you like, in
+// the lobby (the results screen closes itself after ten seconds).
+const ST_MATCH_KEY = "stMatchLog";
+function stMatchGet(){ try { return JSON.parse(window.sessionStorage.getItem(ST_MATCH_KEY) || "null"); } catch(e){ return null; } }
+function stMatchSet(m){ try { window.sessionStorage.setItem(ST_MATCH_KEY, JSON.stringify(m)); } catch(e){} }
+function stMatchId(room){ return mpState.roomCode + "|" + ((room.round || 1) - (room.matchRound || 1)); }
+function stRoomRoundEnd(room, play){
+  const own = (room.players || {})[mpState.playerId] || {};
+  if (own.heldOut || play.logKey !== mpState.roomCode + "|" + (room.round || 1)) return;
+  const id = stMatchId(room);
+  let m = stMatchGet();
+  if (!m || m.id !== id) m = { id: id, code: mpState.roomCode, ver: play.ver, rounds: {}, run: 0 };
+  const verses = stRoundVerses(play);
+  m.rounds[room.matchRound || 1] = verses;
+  m.run = Math.max(m.run, play.best);
+  m.last = { key: play.logKey, words: play.words, verses: verses };
+  stMatchSet(m);
+  // The last round is saved with the match, once its totals land.
+  if (room.status === "scoreboard") stSaveRound(m.last.key, m.ver, verses, play.words, play.best, null);
+}
+function stRoomMatchEnd(room){
+  const btn = $("stSeeWordsBtn");
+  const m = room.status === "finished" ? stMatchGet() : null;
+  const mine = m && m.id === stMatchId(room) ? m : null;
+  if (btn){
+    btn.classList.toggle("hidden", !mine);
+    if (mine) btn.textContent = stSeeWordsText(mine);
+  }
+  if (!mine || mine.done || typeof room.beatEndsAt !== "number") return;
+  const totals = room.totals || {}, pts = totals[mpState.playerId] || 0;
+  const seats = Object.keys(room.players || {});
+  const match = { setup: window.TPStampWords ? TPStampWords.setupKey(stRoomSettings(room), true) : "", points: pts,
+    won: seats.length > 1 && pts > 0 && seats.every(function(id){ return (totals[id] || 0) <= pts; }) };
+  mine.done = true; mine.points = pts;
+  stMatchSet(mine);
+  // (Someone watching the last round has no verses of their own in it.)
+  const last = mine.last && mine.last.key === mpState.roomCode + "|" + (room.round || 1) ? mine.last : { key: mine.id + "|end", words: 0, verses: [] };
+  if (RRG.user) stSaveRound(last.key, mine.ver, last.verses, last.words, mine.run, match).then(function(res){
+    const now = stMatchGet();
+    if (!now || now.id !== mine.id) return;
+    now.saved = res; now.match = match;
+    stMatchSet(now);
+    if (mpState.room) stLastPaint(mpState.room);
+  });
+}
+function stSeeWordsText(m){
+  const n = stMergeRounds(Object.keys(m.rounds).map(function(r){ return m.rounds[r]; })).reduce(function(t, v){ return t + v.m.length + v.h.length; }, 0);
+  return n ? RRG.t("st.seeWords", { n: n }) : RRG.t("st.seeWordsNone");
+}
+// The lobby's line about the match just played.
+function stLastPaint(room){
+  const box = $("stLast");
+  if (!box) return;
+  const m = room && room.status === "lobby" ? stMatchGet() : null;
+  const on = !!(m && m.done && m.code === mpState.roomCode);
+  box.hidden = !on;
+  if (!on) return;
+  $("stLastLine").textContent = [RRG.t("st.lastMatch", { n: m.points })].concat(stSavedLines(m.saved, m.match)).join(" ");
+  $("stLastBtn").textContent = stSeeWordsText(m);
+}
+function stSeeWords(){
+  const m = stMatchGet();
+  if (!m) return;
+  $("peekTitle").textContent = RRG.t("st.yourVerses");
+  $("peekText").innerHTML = stWordsHTML(stMergeRounds(Object.keys(m.rounds).map(function(r){ return m.rounds[r]; })), m.ver, "h3");
+  $("peekOverlay").hidden = false;
 }
 function stSoloNext(){
   // Only from a result: a double tap must not skip a round.
@@ -4372,6 +4669,7 @@ function botStartRound(room){
       verseIdx: p.stVerse || 0,
       wordIdx: p.stWord || 0,
       points: p.stRound || 0,
+      run: 0,   // v2.98.0: bots earn the run's extra like anyone
       acc: diff.minAcc + Math.random() * (diff.maxAcc - diff.minAcc),
       difficulty: p.difficulty || "medium",
       verses: verses,
@@ -4390,7 +4688,8 @@ function botTick(botId){
   if (sim.roundKey !== mpState.roomCode + "|" + (room.round || 1)) return;
   const mask = sim.masks[sim.verseIdx] || [];
   if (Math.random() < sim.acc){
-    sim.points += ST_SCORES.word;
+    sim.run++;
+    sim.points += stWordPoints(sim.run, false);
     sim.wordIdx++;
     if (sim.wordIdx >= mask.length){
       sim.points += ST_SCORES.verse;
@@ -4407,7 +4706,7 @@ function botTick(botId){
       sim.wordIdx = 0;
       while (sim.verseIdx < sim.verses.length && (sim.masks[sim.verseIdx] || []).length === 0) sim.verseIdx++;
     }
-  }
+  } else sim.run = 0;
   botWriteProgress(botId, sim);
   if (sim.verseIdx >= sim.verses.length) return;
   sim.timer = setTimeout(function(){ botTick(botId); }, stBotWordDelayMs(sim.difficulty));
@@ -5683,7 +5982,7 @@ function versesInRange(range){
   }
   return verses;
 }
-$("soloBtn").addEventListener("click", sdSoloStart);
+$("soloBtn").addEventListener("click", function(){ sdSoloStart(); });
 $("choosePeekBtn").addEventListener("click", sdOpenPeek);
 $("lobbyPeekBtn").addEventListener("click", sdOpenPeek);
 // v2.41.0 (note #23): a chip tap is a word attempt by
@@ -5711,12 +6010,15 @@ $("stInput").addEventListener("keydown", function(e){
 });
 $("stWordBtn").addEventListener("click", stCommitInput);
 $("stSkipBtn").addEventListener("click", stSkipVerse);
+$("stHintBtn").addEventListener("click", stUseHint);
+$("stSeeWordsBtn").addEventListener("click", stSeeWords);
+$("stLastBtn").addEventListener("click", stSeeWords);
 $("stNextRoundBtn").addEventListener("click", function(){
   if (mpState.room) stAdvanceRound(mpState.room);
 });
 $("stSoloNextBtn").addEventListener("click", stSoloNext);
 $("retryBtn").addEventListener("click", function(){
-  if (stSolo) sdSoloStart();
+  if (stSolo) sdSoloStart(stSolo.practice);
 });
 $("changeBtn").addEventListener("click", function(){
   if (mpState.active){
@@ -6118,6 +6420,7 @@ function sdSyncRoundChrome(d){
       let txt = "";
       try {
         txt = d.beat === "recite" ? RRG.t("st.roundLabel", { label: RRG.refText(refLabel(getPassage())) }) : RRG.t("st.roundInProgress");
+        if (stSolo && stSolo.practice) txt = RRG.t("st.practiseLabel");
       } catch(e){}
       if (txt && label.textContent !== txt) label.textContent = txt;
     }
@@ -6836,6 +7139,7 @@ document.addEventListener("tp-lang-change", function(){
   buildSelectors();
   if (typeof mpState !== "undefined" && mpState.room) mpRenderRoom(mpState.room);
   if (typeof gameOnAccountChange === "function") gameOnAccountChange();
+  stSoloPaint();
   // v2.62.0: keyed chat lines follow the language switch too.
   document.querySelectorAll("#chatMessages .chat-event").forEach(function(div){
     if (div.__tpEvent) div.textContent = chatEventLine(div.__tpEvent);
@@ -6884,6 +7188,25 @@ RRG.init();
 RRG.onChange(gameOnAccountChange);
 mpInit();
 musicInit();
+// v2.98.0: "Practise these words" on the reviews page (stamp-words.js).
+// It waits for the account (the missed words are saved there) and gives
+// way to a room this tab is on its way back to.
+(function(){
+  const d = window.TPStampWords ? TPStampWords.takePractice() : null;
+  if (!d || !TRANS_DATA_FILES[d.tr] || transPartMissing(d.tr)) return;
+  if (rrgSessionGet() || sdJoinInFlight()) return;
+  const keys = d.keys.filter(function(k){ const p = String(k).split(":"); return stTokensFor(d.tr, +p[0], +p[1]).length > 0; });
+  if (!keys.length) return;
+  let begun = false;
+  const go = function(){
+    if (begun || mpState.active || sdStage.soloPhase !== "choose") return;
+    begun = true;
+    sdSetChooseStep("solo");
+    sdSoloStart({ tr: d.tr, keys: keys });
+  };
+  RRG.onChange(function(){ if (RRG.user && RRG.stats) go(); });
+  setTimeout(go, 5000);
+})();
 // v2.25.0: the first stage placement — the Choose stage (or
 // the restore holding state, when a saved session exists and
 // the pre-paint script marked the page as restoring).

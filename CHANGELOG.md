@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.98.0] — 2026-12-24 AEDT — Stamp the Word: a reason to come back
+
+**Status: 🚀 DEPLOYED to Test** (revert point e62e4e6). **Asked by:** the owner ("Build all concurrently if it doesn't break the other operations", 24 Dec 2026). **Files:** stamp.html, stamp-words.js (NEW), review.html, review-page.js, profile.html, app-common.js (words), app.css, every page (`?v=2.98.0`), tests/check-v2980.js (NEW), check-v2-scripts.js, check-v2890.js, check-v2901.js, check-v2930.js. EN + KO. **No Firebase rules change:** results go into the player's own `stats/stamp`, which the rules already let only them write.
+
+- **Rounds carry on.** Each round starts after the furthest verse any player reached, and comes round to the first again past the end. Every round is still the full course. A new match opens the passage again. Bots don't pull people along.
+- **Words you missed.** The solo result shows each verse with its missed words marked. After a room match they are on the results and stay in the lobby. Words given up with Skip count as missed.
+- **Right words in a row** earn 15 from the 5th and 20 from the 10th (a word is 10). Bots too. A wrong word ends the run, as before; skipping a verse now does as well.
+- **First letter:** with the word bank off, a hint shows the word's first letter (Korean: its first consonant). That word earns 5 and neither grows nor breaks the run.
+- **Saved for signed-in players:** best score for each setup, alone and in rooms apart; matches, wins, words and longest run (on Profile); and the words missed. A missed verse that is already in your reviews comes back tomorrow; its box and the memorised count are not touched. Verses not memorised yet wait on the reviews page, with "Practise these words". Alone, words missed before are the first to be hidden. A word stamped right without a hint leaves the list.
+
+---
+
 ## 🚀 [2.97.0] — 2026-12-24 AEDT — Korean player names
 
 **Status: 🚀 DEPLOYED to Test** (revert point d309b75). **Asked by:** the owner ("Build all concurrently if it doesn't break the other operations", 24 Dec 2026, on the Stamp ideas). **Files:** app-common.js, index.html, profile.html, friends.html, fast-victorious.html, stamp.html, impostor.html, app.css, shell-pills.css, race3d.js, every page (`?v=2.97.0`), tests/check-v2970.js (NEW). EN + KO. No Firebase change.

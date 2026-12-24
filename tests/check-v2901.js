@@ -14,12 +14,13 @@ const st = read("stamp.html"), app = read("app-common.js"), org = read("origin.h
 const fn = (src, name) => { const i = src.indexOf("\nfunction " + name + "("); if (i < 0) return ""; const j = src.indexOf("\n}", i); return src.slice(i, j + 2); };
 
 // 1 — run the real skip with a line showing
-const said = [];
-const ctx = { stPlay: { finished: false, verseIdx: 0, wordIdx: 3, lastStamp: 2, verses: [{}, {}] }, stFeedback: t => said.push(t), stSkipEmptyVerses(){}, stWriteProgress(){}, stAfterProgress(){}, stInputClear(){}, stSoloMaybeDone(){} };
+const said = [], noted = [];
+const ctx = { stPlay: { finished: false, verseIdx: 0, wordIdx: 3, lastStamp: 2, verses: [{}, {}], masks: [[0, 1, 2, 3, 4], [0]] }, stSfx: { run: 6 }, stLogNote: (k, i) => noted.push(k + i), stFeedback: t => said.push(t), stSkipEmptyVerses(){}, stWriteProgress(){}, stAfterProgress(){}, stInputClear(){}, stSoloMaybeDone(){} };
 vm.createContext(ctx); vm.runInContext(fn(st, "stSkipVerse") + "\nstSkipVerse();", ctx);
 check("Skip verse moves on and clears the line", ctx.stPlay.verseIdx === 1 && said.length === 1 && said[0] === "");
-check("a solo round opens with no line left over", /stFeedback\(""\)/.test(fn(st, "stSoloBegin")));
-check("a room round opens with no line left over", /stFeedback\(own\.heldOut \? RRG\.t\("st\.spectating"\) : ""\)/.test(st));
+check("v2.98.0: it ends the run and marks the words given up", ctx.stSfx.run === 0 && noted.join() === "m3,m4");
+check("a solo round opens with no line left over", /stFeedback\(stCarryLine\(stSolo\.start, stPlay\)\)/.test(fn(st, "stSoloBegin")));
+check("a room round opens with no line left over", /stFeedback\(own\.heldOut \? RRG\.t\("st\.spectating"\) : stCarryLine\(sr\.start, stPlay\)\)/.test(st));
 
 // 2 — every colour name in the sheets Origin loads exists on Origin, light and dark
 const block = sel => { const i = org.indexOf("\n" + sel + " {\n"); return org.slice(i, org.indexOf("\n}", i)); };

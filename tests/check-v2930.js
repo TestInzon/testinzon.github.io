@@ -86,7 +86,7 @@ check("the drop mark is written once, and again after a drop", /if \(mpState\.di
   check("a short verse always hides a word", c.f(3, 10, "x").length === 1 && c.f(1, 10, "x").length === 1);
   check("the asked share still holds", c.f(20, 50, "x").length === 10 && c.f(20, 100, "x").length === 20 && c.f(20, 0, "x").length === 0);
   const seeds = new Set(); for (let i = 0; i < 6; i++) seeds.add(c.f(20, 50, "solo|" + i).join()); check("another match, other blanks", seeds.size > 4); }
-check("solo draws a fresh seed", /seed: "solo\|" \+ Math\.random\(\)/.test(fn("sdSoloStart")) && /stSolo\.seed\)/.test(fn("stSoloBegin")));
+check("solo draws a fresh seed", /seed: "solo\|" \+ Math\.random\(\)/.test(fn("sdSoloStart")) && /stSolo\.seed,/.test(fn("stSoloBegin")));
 { const c = {}; vm.createContext(c); vm.runInContext(fn("stBankSpend") + `
   this.a = [{norm:"his"},{norm:"god"},{norm:"his"},{norm:"zz",decoy:true}]; a[2].spent = true; stBankSpend(a, ["his"]);
   this.b = [{norm:"his"},{norm:"god"},{norm:"his"}]; stBankSpend(b, ["his","god"]);`, c);
