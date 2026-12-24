@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.112.0] — 2026-12-24 AEDT — No personal details in the public code
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.111.0). **Asked by:** the owner, 24 Dec 2026: take names and email addresses out of the public code. **Files:** comments, notes and docs in 97 files, app-common.js and the pages with a name box, tests/check-v21120.js (NEW). EN + KO.
+
+- **Changed:** notes, comments and this log now say "the owner". Nothing that runs was changed.
+- **Changed:** the example in every name box is now "e.g. Grace" (예: 은혜).
+- **Check:** `tests/check-v21120.js` fails if the name or a real person's email address comes back. The words are kept there only as fingerprints. When you write a note, write "the owner".
+- No Firebase rules change.
+
 ## 🚀 [2.111.0] — 2026-12-24 AEDT — Back into the lobby you were in
 
 Found while playing v2.110.0 with ten players on each game and on the Test site.
@@ -1304,7 +1313,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 **Status: 🚀 DEPLOYED to Test** (the owner: "fix overlapping names"; revert point 03b9969). **Files:** fast-victorious.html (new sdRaceLabels), app.css (track margin 17px → 30px), the live pages (`?v=2.59.2`), tests/check-v2592.js (NEW).
 - **Who sees it:** the flat race bar is the fallback where the 3D race can't load (no WebGL, old device, library blocked).
-- **Bug:** labels only stepped aside when two racers were within 11% of each other. A label is about 100px wide and a phone road about 330px, so racers 12–30% apart still ran together (e.g. Grace · 62% over Kimberley · 83%).
+- **Bug:** labels only stepped aside when two racers were within 11% of each other. A label is about 100px wide and a phone road about 330px, so racers 12–30% apart still ran together (e.g. Grace · 62% over Joy · 83%).
 - **Fix:** labels are placed by their measured width. Per lane, leader first, each takes the first free spot: its own row (sliding a label-width along the road, both ways), then a second row further out from the road, and only then a row in over the road. The track's top and bottom margin grew to hold the second row, so labels no longer cover the pictures.
 - **Checked in a browser:** English and Korean, at 320, 390 and 1000px, six races (mid-race, everyone at the start, a ten-seat pile-up, evenly spread, at the finish, two players): 8 overlaps before, 0 after, none off the road. tests/check-v2592.js keeps the shape (9 checks).
 

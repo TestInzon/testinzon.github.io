@@ -156,7 +156,7 @@ const sdRaceAnim = (function(){
 /* v2.59.2 (the owner, 23 Dec 2026: "fix overlapping names"): name labels are
    placed by their real width in pixels, not by a progress gap. The old
    rule (racers within 11% fan out) missed labels that are ~100px wide on
-   a ~330px phone road, so the owner · 62% and Kimberley · 83% ran together.
+   a ~330px phone road, so two names at 62% and 83% ran together.
    Per lane, leader first, each label takes the first free spot: its own
    row first (sliding a label-width along the road, toward the emptier
    end, then the other way), then one row further out from the road (the
