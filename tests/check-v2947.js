@@ -29,6 +29,8 @@ const render = html.slice(html.indexOf("function impRenderRoom(){"), html.indexO
 check("every change of phase, round or lobby rests the taps", /room\.status === "lobby" \? "lobby" : room\.round \+ ":" \+ \(\(room\.imp \|\| \{\}\)\.phase/.test(render) && /impRestTaps\(IMP_TAP_REST\)/.test(render));
 check("the hold covers every button and player row in the game, before its own handler", /\$\("impStageRoot"\)\.addEventListener\("click", function\(e\)\{\s*if \(e\.target\.closest\("button, \[data-imp-player-row\]"\) && impTapResting\(e\)\)\{ e\.preventDefault\(\); e\.stopPropagation\(\); \}\s*\}, true\)/.test(html));
 
+check("the debate keeps the chat box in view, not the title", /const whole = [^\n]*phase !== "debate"/.test(html));
+
 // 2. The reveal: words out first, then the backdrop, and no taps through it.
 check("the reveal catches taps while it is up", /#impAnnounce\{[^}]*pointer-events:auto/.test(css));
 check("only 'clearing' clears the backdrop", /#impAnnounce\.clearing\{[^}]*background:transparent/.test(css) && !/#impAnnounce\.flying\{/.test(css));

@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.94.10] — 2026-12-24 AEDT — Impostor: the debate keeps its chat in view
+
+**Status: 🚀 DEPLOYED to Test** (revert point 4de8ca4). **Asked by:** the owner (stress test Impostor, Dec 24 call). **Files:** impostor.html, every page (`?v=2.94.10`), tests/check-v2947.js. No words changed. No Firebase change.
+
+- **Debate on a phone:** 2.94.9 kept the round's title in view there too, which pushed the chat box off the screen. The debate opens on its chat again.
+- **Checks:** check-v2947 (13).
+
+---
+
 ## 🚀 [2.94.9] — 2026-12-24 AEDT — Impostor: the last of the double tap
 
 **Status: 🚀 DEPLOYED to Test** (revert point db39d82). **Asked by:** the owner (stress test Impostor, Dec 24 call). **Files:** impostor.html, every page (`?v=2.94.9`), tests/check-v2947.js. No words changed. No Firebase change. Found on a second round on Test.
