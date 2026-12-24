@@ -34,10 +34,10 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.107.0">
-<link rel="stylesheet" href="status.css?v=2.107.0">
-<link rel="stylesheet" href="icons.css?v=2.107.0">
-<script src="icons.js?v=2.107.0"></script>
+<link rel="stylesheet" href="app.css?v=2.108.0">
+<link rel="stylesheet" href="status.css?v=2.108.0">
+<link rel="stylesheet" href="icons.css?v=2.108.0">
+<script src="icons.js?v=2.108.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -125,13 +125,13 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.107.0">
-<script src="nav-groups.js?v=2.107.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.108.0">
+<script src="nav-groups.js?v=2.108.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.107.0">
-<script src="sfx.js?v=2.107.0"></script>
-<script src="conn.js?v=2.107.0"></script>
-<script src="liquid-glass.js?v=2.107.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.108.0">
+<script src="sfx.js?v=2.108.0"></script>
+<script src="conn.js?v=2.108.0"></script>
+<script src="liquid-glass.js?v=2.108.0" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -207,13 +207,13 @@
      (This comment rode with the surface from home.html in
      v2.32.0 — the modal's remaining hub user is this page.) -->
 
-<script src="firebase-config.js?v=2.107.0"></script>
+<script src="firebase-config.js?v=2.108.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.107.0"></script>
+<script src="safe.js?v=2.108.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.107.0"></script>
-<script src="app-common.js?v=2.107.0"></script>
+<script src="status.js?v=2.108.0"></script>
+<script src="app-common.js?v=2.108.0"></script>
 <script>
 "use strict";
 // ── Friends page ──
@@ -300,8 +300,8 @@ function friendRequestRowHTML(ruid){
   const entry = ((RRG.friendRequests || {}).in || {})[ruid] || {};
   const info = RRG.friendReqInfo[ruid] || {};
   const name = info.name || entry.name || RRG.t("shell.player");
-  // v2.21.1: hidden status → no dot (null), as on friend rows.
-  const online = RRG.statusOf(info);
+  // v2.108.0: no dot (null): who is online is for friends to see.
+  const online = null;
   // v2.23.0 (audit finding 6): the avatar/name carries
   // data-req-profile — tapping it opens the requester's profile
   // card (the handler lives in the panel delegation below), so
@@ -318,8 +318,7 @@ function sentRequestRowHTML(ruid){
   const entry = ((RRG.friendRequests || {}).out || {})[ruid] || {};
   const info = RRG.friendReqInfo[ruid] || {};
   const name = info.name || entry.name || RRG.t("shell.player");
-  // v2.21.1: hidden status → no dot (null), as on friend rows.
-  const online = RRG.statusOf(info);
+  const online = null;
   return '<div class="friend-row">' +
     avatarPresenceHTML(info, online) +
     '<div class="friend-main"><b>' + escapeHTML(name) + "</b>" +
@@ -511,7 +510,7 @@ $("friendsPanel").addEventListener("click", function(ev){
         name: info.name || entry.name || RRG.t("shell.player"),
         avatarId: info.avatarId || "",
         description: info.description || "",
-        online: RRG.statusOf(info)
+        online: null
       },
       valid: function(uid){
         return !!RRG.friends[uid] || !!(((RRG.friendRequests || {}).in || {})[uid]);

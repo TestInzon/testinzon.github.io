@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.108.0] — 2026-12-24 AEDT — Everyone has their own seat
+
+**Status: 🚀 DEPLOYED to Test** (revert point 0c9b9b5). **Why:** the security check before Live. **Files:** app-common.js, stamp.html, fast-victorious.html, impostor.html, origin.html, friends.html, every page (`?v=2.108.0`), tests/check-v21080.js (NEW). No new words, so nothing to translate. No Firebase change.
+
+- **Seats:** a seat in a room now goes by the person in it: an account's own id, or for a guest an id their browser gets from Firebase without signing them up. Until guest ids are switched on in Firebase, guests get a made-up id as before.
+- **Joining:** a player writes their own seat and no other. If more than ten press Join in the same instant, the last ones are told the room is full.
+- **A second tab** of the same person is the same player, not another one.
+- **Friend requests** show a name, a picture and the line under the name. Who is online shows once you are friends.
+
+---
+
 ## 🚀 [2.107.0] — 2026-12-24 AEDT — Safer rooms, safer sign-in
 
 **Status: 🚀 DEPLOYED to Test** (revert point cfbbb26). **Why:** the security check before Live. **Files:** safe.js (NEW), app-common.js, index.html, app.css, fast-victorious.html, stamp.html, friends.html, origin.html, fv-cine.js, every page (`?v=2.107.0`), tests/check-v21070.js (NEW), tests/check-v2-scripts.js, tests/check-v2712.js. EN + KO. No Firebase change.

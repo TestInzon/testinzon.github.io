@@ -34,11 +34,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.107.0">
-<link rel="stylesheet" href="status.css?v=2.107.0">
-<link rel="stylesheet" href="icons.css?v=2.107.0">
-<script src="icons.js?v=2.107.0"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.107.0">
+<link rel="stylesheet" href="app.css?v=2.108.0">
+<link rel="stylesheet" href="status.css?v=2.108.0">
+<link rel="stylesheet" href="icons.css?v=2.108.0">
+<script src="icons.js?v=2.108.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.108.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -92,17 +92,17 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.107.0">
-<link rel="stylesheet" href="stamp-film.css?v=2.107.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.107.0">
-<script src="nav-groups.js?v=2.107.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.108.0">
+<link rel="stylesheet" href="stamp-film.css?v=2.108.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.108.0">
+<script src="nav-groups.js?v=2.108.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.107.0">
-<script src="sfx.js?v=2.107.0"></script>
-<script src="conn.js?v=2.107.0"></script>
-<script src="liquid-glass.js?v=2.107.0" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.107.0">
-<script src="lobby.js?v=2.107.0"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.108.0">
+<script src="sfx.js?v=2.108.0"></script>
+<script src="conn.js?v=2.108.0"></script>
+<script src="liquid-glass.js?v=2.108.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.108.0">
+<script src="lobby.js?v=2.108.0"></script>
 </head>
 <body class="game-page stamp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -793,18 +793,18 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.107.0"></script>
-<script src="translations-niv1984.js?v=2.107.0"></script>
-<script src="translations-korean.js?v=2.107.0"></script>
-<script src="firebase-config.js?v=2.107.0"></script>
-<script src="status.js?v=2.107.0"></script>
-<script src="app-common.js?v=2.107.0"></script>
-<script src="race-bar.js?v=2.107.0"></script>
-<script src="stamp-words.js?v=2.107.0"></script>
-<script src="stamp-film.js?v=2.107.0"></script>
+<script src="translations-niv2011.js?v=2.108.0"></script>
+<script src="translations-niv1984.js?v=2.108.0"></script>
+<script src="translations-korean.js?v=2.108.0"></script>
+<script src="firebase-config.js?v=2.108.0"></script>
+<script src="status.js?v=2.108.0"></script>
+<script src="app-common.js?v=2.108.0"></script>
+<script src="race-bar.js?v=2.108.0"></script>
+<script src="stamp-words.js?v=2.108.0"></script>
+<script src="stamp-film.js?v=2.108.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.107.0"></script>
+<script src="safe.js?v=2.108.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -2045,7 +2045,7 @@ async function mpCreateRoom(){
   // this tab visited since) through the remote departure.
   if (mpState.active) await mpLeaveRoom();
   await mpDepartOtherRoom(null);
-  const playerId = mpMakeId("player");
+  const playerId = (await RRG.seatId()) || mpMakeId("player");
   mpState.playerId = playerId;
   let attached = false;
   $("mpCreateBtn").disabled = true;
@@ -2105,6 +2105,7 @@ async function mpJoinRoom(){
   const ref = mpState.db.ref("rooms/" + code);
   $("mpJoinBtn").disabled = true;
   try {
+    const seatId = await RRG.seatId();
     const snapshot = await ref.once("value");
     if (!snapshot.exists()){ mpSetStatus(RRG.t("sd.codeNotFound")); return; }
     const room = snapshot.val();
@@ -2124,7 +2125,7 @@ async function mpJoinRoom(){
     // (reproduced in simulation, scenario DG3).
     if (room.status === "closed"){ mpSetStatus(room.closeReason === "host-left" ? RRG.t("sd.hostClosed") : RRG.t("sd.lobbyTimeout")); return; }
     if (room.status !== "lobby"){ mpSetStatus(RRG.t("sd.alreadyStarted")); return; }
-    if (Object.keys(room.players || {}).length >= MP_MAX_PLAYERS){
+    if (Object.keys(room.players || {}).length >= MP_MAX_PLAYERS && !(seatId && room.players[seatId])){
       mpSetStatus(RRG.t("sd.roomFull10"));
       return;
     }
@@ -2134,14 +2135,11 @@ async function mpJoinRoom(){
     // host it. A record we could not prove is ours (token /
     // account gate) is left exactly as found.
     await mpDepartOtherRoom(code);
-    const playerId = mpMakeId("player");
-    const result = await ref.child("players").transaction(function(players){
-      players = players || {};
-      if (players[playerId]) return players;
-      if (Object.keys(players).length >= MP_MAX_PLAYERS) return;
-      players[playerId] = Object.assign({ name: name, isHost: false, online: true, joinedAt: Date.now() }, mpAccountFields());
-      return players;
-    });
+    // v2.108.0: a player writes their own seat and no other. A seat that
+    // is already theirs (another tab) is kept as it is.
+    const playerId = seatId || mpMakeId("player");
+    const mySeat = Object.assign({ name: name, isHost: false, online: true, joinedAt: Date.now() }, mpAccountFields());
+    const result = await ref.child("players/" + playerId).transaction(function(seat){ return seat || mySeat; });
     if (!result || !result.committed){
       mpSetStatus(RRG.t("sd.roomFull10"));
       return;
@@ -2211,9 +2209,14 @@ async function mpJoinRoom(){
       mpSetStatus(RRG.t("sd.alreadyStarted"));
       return;
     }
+    if (RRG.seatOverLimit(verifyRoom.players, playerId, MP_MAX_PLAYERS)){
+      await unseat();
+      mpSetStatus(RRG.t("sd.roomFull10"));
+      return;
+    }
     mpState.seatToken = mpSeatTokenMint(code, playerId);
     mpState.playerId = playerId;
-    mpAttachRoom(ref, code, false, name);
+    mpAttachRoom(ref, code, verifyRoom.hostId === playerId, (verifyRoom.players[playerId] || {}).name || name);
   } catch(e){
     mpSetStatus(RRG.t("sd.joinFailed"));
   } finally {
@@ -5072,7 +5075,7 @@ async function mpRestoreSessionRun(){
     // account (an in-tab switch), the seat is not this account's
     // to pick up — same refusal shape, its own honest wording.
     // The seat itself stays untouched, exactly as above.
-    if (!mpSeatUidAllowed(players[s.playerId])){
+    if (!mpSeatUidAllowed(players[s.playerId]) || !(await RRG.seatStillMine(s.playerId))){
       const codeWas = s.code;
       rrgSessionClear();
       mpSeatTokenClear();

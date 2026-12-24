@@ -34,11 +34,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.107.0">
-<link rel="stylesheet" href="status.css?v=2.107.0">
-<link rel="stylesheet" href="icons.css?v=2.107.0">
-<link rel="stylesheet" href="logo-shine.css?v=2.107.0">
-<script src="icons.js?v=2.107.0"></script>
+<link rel="stylesheet" href="app.css?v=2.108.0">
+<link rel="stylesheet" href="status.css?v=2.108.0">
+<link rel="stylesheet" href="icons.css?v=2.108.0">
+<link rel="stylesheet" href="logo-shine.css?v=2.108.0">
+<script src="icons.js?v=2.108.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -91,13 +91,13 @@
 })();
 </script>
 <!-- v2.94.0: the shared menu, pills, sounds and connection care, as on every page. -->
-<link rel="stylesheet" href="nav-groups.css?v=2.107.0">
-<script src="nav-groups.js?v=2.107.0" defer></script>
-<link rel="stylesheet" href="shell-pills.css?v=2.107.0">
-<link rel="stylesheet" href="impostor-cine.css?v=2.107.0">
-<script src="sfx.js?v=2.107.0"></script>
-<script src="conn.js?v=2.107.0"></script>
-<script src="liquid-glass.js?v=2.107.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.108.0">
+<script src="nav-groups.js?v=2.108.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.108.0">
+<link rel="stylesheet" href="impostor-cine.css?v=2.108.0">
+<script src="sfx.js?v=2.108.0"></script>
+<script src="conn.js?v=2.108.0"></script>
+<script src="liquid-glass.js?v=2.108.0" defer></script>
 </head>
 <body class="narrow menu-drawer">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -310,15 +310,15 @@
 </div>
 <div id="impPlayerMenu" class="player-menu hidden" role="menu"></div>
 
-<script src="firebase-config.js?v=2.107.0"></script>
-<script src="status.js?v=2.107.0"></script>
-<script src="app-common.js?v=2.107.0"></script>
-<script src="impostor-bank.js?v=2.107.0"></script>
+<script src="firebase-config.js?v=2.108.0"></script>
+<script src="status.js?v=2.108.0"></script>
+<script src="app-common.js?v=2.108.0"></script>
+<script src="impostor-bank.js?v=2.108.0"></script>
 <!-- the film: scenes and sound, told by the page what is true -->
-<script src="impostor-cine.js?v=2.107.0"></script>
+<script src="impostor-cine.js?v=2.108.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.107.0"></script>
+<script src="safe.js?v=2.108.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -1259,7 +1259,7 @@ async function impRestoreSession(){
       impSetStatus(RRG.t("sd.sessionOtherTab", { code: codeWas }));
       return;
     }
-    if (!impSeatUidAllowed(players[s.playerId])){
+    if (!impSeatUidAllowed(players[s.playerId]) || !(await RRG.seatStillMine(s.playerId))){
       const codeWas = s.code;
       rrgSessionClear();
       impSeatTokenClear();
@@ -1343,7 +1343,7 @@ function impCreateRoom(onCreated){
 }
 async function impCreateRoomNow(name, onCreated){
   const code = impMakeCode();
-  const playerId = impMakeId("p");
+  const playerId = (await RRG.seatId()) || impMakeId("p");
   const now = Date.now();
   const room = {
     game: "impostor",
@@ -1397,37 +1397,46 @@ function impJoinRoom(){
 function impJoinRoomNow(name, code){
   const ref = impState.db.ref("rooms/" + code);
   impSetStatus(RRG.t("imp.looking", { code: code }));
-  let found = false;
-  ref.once("value").then(async function(snap){
+  let found = false, seatId = "";
+  RRG.seatId().then(function(id){ seatId = id; return ref.once("value"); }).then(async function(snap){
     found = true;
     const room = snap.val();
     if (!room){ impSetStatus(RRG.t("imp.noRoom")); return; }
     if (room.game && room.game !== "impostor"){ impSetStatus(RRG.t("imp.wrongGame")); return; }
     if (room.status === "closed"){ impSetStatus(RRG.t("imp.roomClosed")); return; }
-    if (Object.keys(room.players || {}).length >= IMP_MAX_PLAYERS){ impSetStatus(RRG.t("imp.roomFull")); return; }
-    const playerId = impMakeId("p");
+    if (Object.keys(room.players || {}).length >= IMP_MAX_PLAYERS && !(seatId && room.players[seatId])){ impSetStatus(RRG.t("imp.roomFull")); return; }
+    const playerId = seatId || impMakeId("p");
     const inRound = room.status === "playing";
     const rec = Object.assign(
       { name: name, isHost: false, ready: true, online: true, joinedAt: Date.now(), spectator: inRound },
       impAccountFields(room));
     rec.cardKey = await impMintCardKey(playerId);
-    // v2.94.0: seats are taken in a transaction, so two people joining
-    // at once can't make eleven.
-    const seat = await ref.child("players").transaction(function(players){
-      const now = players || {};
-      if (!now[playerId] && Object.keys(now).length >= IMP_MAX_PLAYERS) return;
-      const ownPicture = RRG.identity && (RRG.identity() || {}).avatarId;
-      const taken = Object.keys(now).filter(function(pid){ return pid !== playerId; }).map(function(pid){ return now[pid].avatarId; });
-      if (!ownPicture && taken.indexOf(rec.avatarId) !== -1) rec.avatarId = impBotRandomAvatarId(Math.random, taken);
-      now[playerId] = rec;
-      return now;
+    const ownPicture = RRG.identity && (RRG.identity() || {}).avatarId;
+    const taken = Object.keys(room.players || {}).filter(function(pid){ return pid !== playerId; }).map(function(pid){ return room.players[pid].avatarId; });
+    if (!ownPicture && taken.indexOf(rec.avatarId) !== -1) rec.avatarId = impBotRandomAvatarId(Math.random, taken);
+    // v2.108.0: a player writes their own seat and no other, then looks
+    // whether eleven sat down at once. A seat already theirs (another tab)
+    // keeps its place and gets this tab's card key.
+    const seat = await ref.child("players/" + playerId).transaction(function(cur){
+      return cur ? Object.assign({}, cur, { online: true, offlineSince: null, cardKey: rec.cardKey }) : rec;
     }, undefined, false);
     if (!seat.committed){ impSetStatus(RRG.t("imp.roomFull")); return; }
+    const after = (await ref.once("value")).val() || {};
+    if (RRG.seatOverLimit(after.players, playerId, IMP_MAX_PLAYERS)){
+      await ref.child("players/" + playerId).remove();
+      impSetStatus(RRG.t("imp.roomFull"));
+      return;
+    }
+    // Two one-off guests in the same instant can draw one picture: the later changes.
+    const others = Object.keys(after.players || {}).filter(function(pid){ return pid !== playerId; });
+    if (!ownPicture && others.some(function(pid){ const o = after.players[pid]; return o.avatarId === rec.avatarId && ((o.joinedAt || 0) < rec.joinedAt || (o.joinedAt === rec.joinedAt && pid < playerId)); })){
+      ref.child("players/" + playerId + "/avatarId").set(impBotRandomAvatarId(Math.random, others.map(function(pid){ return after.players[pid].avatarId; }))).catch(function(){});
+    }
     impState.code = code;
     impState.playerId = playerId;
-    impState.playerName = name;
+    impState.playerName = ((after.players || {})[playerId] || {}).name || name;
     impState.seatToken = impSeatTokenMint(code, playerId);
-    impAttachRoom(false);
+    impAttachRoom(after.hostId === playerId);
     impChatPushEventT(inRound ? "imp.eventJoinedSpectator" : "imp.eventJoined", { name: name });
   }).catch(function(){ impSetStatus(RRG.t(found ? "imp.joinFailed" : "imp.lookupFailed")); });
 }
@@ -1767,8 +1776,9 @@ function impDepartSeat(ref, room, pid){
   const seat = (room.players || {})[pid];
   if (!seat) return out;
   if (room.hostId !== pid){
-    ref.child("players/" + pid).remove();
+    // said while the seat is still there: only people in the room can write in it
     impChatPushEventDirect(ref, "imp.eventLeft", { name: impPlayerName(room, pid) });
+    ref.child("players/" + pid).remove();
     return out;
   }
   const heir = impPickSuccessor(room, pid);

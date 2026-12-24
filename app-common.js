@@ -1252,12 +1252,7 @@ function rrgDetachUserListeners(){
   });
   RRG._friendRefs = {};
   // v2.14.0: the request-counterparty hydration listeners go too.
-  Object.keys(RRG._reqRefs).forEach(function(ruid){
-    const refs = RRG._reqRefs[ruid];
-    try { refs.profileRef.off("value", refs.profileCb); } catch(e){}
-    try { refs.presenceRef.off("value", refs.presenceCb); } catch(e){}
-  });
-  RRG._reqRefs = {};
+  Object.keys(RRG._reqRefs).forEach(rrgDropRequestListeners);
 }
 function rrgSyncFriendListeners(){
   const db = RRG._db;
@@ -1327,10 +1322,10 @@ function rrgSyncFriendListeners(){
   });
 }
 // v2.14.0: the same hydration for friend-request counterparties, so
-// request rows render with live names / avatars / presence exactly
-// like friend rows (the {name, code, ts} snapshot on the entry is the
-// fallback). Profile + presence only — a pending request unlocks
-// nothing else (no trackers, no achievements).
+// request rows render with live names and avatars like friend rows (the
+// {name, code, ts} snapshot on the entry is the fallback). v2.108.0: a
+// pending request shows the name, the picture and the line under the name;
+// whether somebody is online is for their friends.
 function rrgSyncRequestListeners(){
   const db = RRG._db;
   if (!db) return;
@@ -1339,40 +1334,28 @@ function rrgSyncRequestListeners(){
   Object.keys((RRG.friendRequests && RRG.friendRequests.out) || {}).forEach(function(ruid){ wanted[ruid] = true; });
   Object.keys(RRG._reqRefs).forEach(function(ruid){
     if (!wanted[ruid]){
-      const refs = RRG._reqRefs[ruid];
-      try { refs.profileRef.off("value", refs.profileCb); } catch(e){}
-      try { refs.presenceRef.off("value", refs.presenceCb); } catch(e){}
-      delete RRG._reqRefs[ruid];
+      rrgDropRequestListeners(ruid);
       delete RRG.friendReqInfo[ruid];
     }
   });
   Object.keys(wanted).forEach(function(ruid){
     if (RRG._reqRefs[ruid]) return;
     RRG.friendReqInfo[ruid] = RRG.friendReqInfo[ruid] || {};
-    const profileRef = db.ref("users/" + ruid + "/profile");
-    const presenceRef = db.ref("presence/" + ruid);
-    const profileCb = function(snapshot){
-      const value = snapshot.val() || {};
-      const info = RRG.friendReqInfo[ruid] || (RRG.friendReqInfo[ruid] = {});
-      info.name = value.username || value.displayName || info.name || "Player";
-      if (value.avatarId) info.avatarId = value.avatarId;
-      // v2.23.0 (finding 6): the requester's description rides
-      // along too, so the profile card opened from a request
-      // row can show who they are, not just their name.
-      if (value.description !== undefined) info.description = value.description;
-      info.showStatus = value.showStatus;
-      rrgEmit();
-    };
-    const presenceCb = function(snapshot){
-      const info = RRG.friendReqInfo[ruid] || (RRG.friendReqInfo[ruid] = {});
-      // v2.24.1: normalised, exactly as the friend listener's.
-      info.presence = rrgNormalizePresence(snapshot.val());
-      rrgEmit();
-    };
-    RRG._reqRefs[ruid] = { profileRef: profileRef, profileCb: profileCb, presenceRef: presenceRef, presenceCb: presenceCb };
-    profileRef.on("value", profileCb, function(){});
-    presenceRef.on("value", presenceCb, function(){});
+    RRG._reqRefs[ruid] = [["username", "name"], ["avatarId", "avatarId"], ["description", "description"]].map(function(f){
+      const ref = db.ref("users/" + ruid + "/profile/" + f[0]);
+      const cb = function(snapshot){
+        const info = RRG.friendReqInfo[ruid] || (RRG.friendReqInfo[ruid] = {});
+        if (snapshot.val()) info[f[1]] = snapshot.val();
+        rrgEmit();
+      };
+      ref.on("value", cb, function(){});
+      return { ref: ref, cb: cb };
+    });
   });
+}
+function rrgDropRequestListeners(ruid){
+  (RRG._reqRefs[ruid] || []).forEach(function(r){ try { r.ref.off("value", r.cb); } catch(e){} });
+  delete RRG._reqRefs[ruid];
 }
 function rrgAttachUserListeners(){
   // v2.20.0: a fresh sign-in starts a fresh notification ledger
@@ -4655,7 +4638,7 @@ async function rrgSlotSignOutVerified(slot){
   try {
     const auth = firebase.auth(rrgSlotApp(slot));
     await rrgSlotAuthSettled(auth);
-    if (!auth.currentUser) return true;
+    if (!auth.currentUser || auth.currentUser.isAnonymous) return true;
     await auth.signOut();
     return !auth.currentUser;
   } catch(e){ return false; }
@@ -4883,6 +4866,12 @@ RRG.init = function(){
   RRG._auth.onAuthStateChanged(function(user){
     const wasFirst = firstAuthFire;
     firstAuthFire = false;
+    // v2.108.0: a guest's game seat (RRG.seatId) is not an account. It
+    // reads as "nobody signed in", and taking one changes nothing here.
+    if (user && user.isAnonymous){
+      if (RRG._authResolved && !RRG.user) return;
+      user = null;
+    }
     // The add slot already held a session when this page opened, and
     // that account is listed in ANOTHER slot: loading it would move
     // the account here and sign the other slot out (possibly the
@@ -4918,6 +4907,49 @@ RRG.init = function(){
       rrgEmit();
     }
   });
+};
+// ── Who sits in a game seat (v2.108.0) ──
+// A seat in a room is named after the person in it, so the database can
+// tell whose it is: an account's own id, or for a guest an id this browser
+// gets from Firebase without signing anybody up (anonymous sign-in, kept on
+// the device, one for all its tabs). Resolves to "" when that isn't
+// available (offline, or guests' ids not switched on in Firebase); the game
+// then makes up an id of its own, as it always did.
+let rrgSeatAsk = null;
+RRG.seatId = function(){
+  if (RRG.user) return Promise.resolve(RRG.user.uid);
+  if (!RRG._auth) return Promise.resolve("");
+  if (rrgSeatAsk) return rrgSeatAsk;
+  const timed = function(p, ms){ return Promise.race([p, new Promise(function(r){ setTimeout(function(){ r(null); }, ms); })]); };
+  rrgSeatAsk = (async function(){
+    try {
+      if (!RRG._authResolved) await timed(rrgSlotAuthSettled(RRG._auth), 6000);
+      const cur = RRG._auth.currentUser;
+      if (cur) return cur.uid;
+      const res = await timed(RRG._auth.signInAnonymously(), 8000);
+      return res && res.user ? res.user.uid : "";
+    } catch(e){ return ""; }
+  })();
+  const done = function(){ rrgSeatAsk = null; };
+  rrgSeatAsk.then(done, done);
+  return rrgSeatAsk;
+};
+// A seat named after an id can only be played by whoever holds that id: a
+// guest who signed in since then has a new one. Seats with an id the game
+// made up ("player_…", "p…") are left to the tab's own seat token.
+RRG.seatStillMine = async function(playerId){
+  if (!/^[A-Za-z0-9]{28}$/.test(playerId)) return true;
+  const mine = await RRG.seatId();
+  return !mine || mine === playerId;
+};
+// Eleven people can press Join in the same instant. The seats beyond the
+// limit are the ones that came last, and every device works out the same ones.
+RRG.seatOverLimit = function(players, id, max){
+  const ids = Object.keys(players || {});
+  if (ids.length <= max) return false;
+  const at = function(k){ return Number((players[k] || {}).joinedAt) || 0; };
+  ids.sort(function(a, b){ return at(a) - at(b) || (a < b ? -1 : 1); });
+  return ids.indexOf(id) >= max;
 };
 RRG.username = function(){
   if (!RRG.profile) return "";
@@ -5432,7 +5464,7 @@ RRG.consumePendingGoogleLink = async function(){
   const stash = RRG.pendingGoogleLink();
   if (!stash) return "none";
   const user = RRG._auth && RRG._auth.currentUser;
-  if (!user) return "none";
+  if (!user || user.isAnonymous) return "none";
   RRG.clearPendingGoogleLink();
   const credential = RRG.pendingGoogleCredential(stash);
   if (!credential){
@@ -5646,9 +5678,8 @@ RRG.sendFriendRequest = async function(codeRaw){
     if (RRG.friends && RRG.friends[friendUid]){
       return { ok: false, msg: rrgT("fr.alreadyFriends") };
     }
-    const profileSnapshot = await db.ref("users/" + friendUid + "/profile").once("value");
-    const theirProfile = profileSnapshot.val() || {};
-    const theirName = theirProfile.username || theirProfile.displayName || "Player";
+    // v2.108.0: the name alone; the rest of a profile is for friends.
+    const theirName = (await db.ref("users/" + friendUid + "/profile/username").once("value")).val() || "Player";
     // Cross-request rule: they already asked me — sending back IS
     // accepting, and we land straight in the friendship.
     if (((RRG.friendRequests || {}).in || {})[friendUid]){
