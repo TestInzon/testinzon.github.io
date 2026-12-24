@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.94.4] — 2026-12-24 AEDT — Your chosen verses stay your choice
+
+**Status: 🚀 DEPLOYED to Test** (revert point c7bda1f). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** app-common.js, fast-victorious.html, stamp.html, every page (`?v=2.94.4`), tests/check-v2920.js. No words changed. No Firebase change.
+
+- **Random draw, signed in:** changing a setting and pressing Play within about half a second saved the drawn verse to the account as the chosen passage, so the next visit opened on it. Root cause: the saver waited, then read the controls again. It now saves what was set. One shared saver, so Stamp has the fix too.
+- **A new lobby opened part-way down** (the room code and players above the screen), because Create a match sits low on the page: making, joining or leaving a room changed the screen but not the stage the scroll watched. Every screen now opens at its top; Stamp had no such rule at all.
+- **Checks:** check-v2920 (59).
+
 ## 🚀 [2.94.3] — 2026-12-24 AEDT — Playing alone right after a room
 
 **Status: 🚀 DEPLOYED to Test** (revert point adf0a95). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** app-common.js, app.css, fast-victorious.html, stamp.html, every page (`?v=2.94.3`), tests/check-v2920.js, tests/check-v2890.js. No words changed. No Firebase change.

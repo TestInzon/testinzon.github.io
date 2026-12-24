@@ -610,7 +610,9 @@ function rrgSetupMemory(key, opts){
     const v = opts.read(); if (!v) return;
     rrgPrefSetLocal(key, v);
     if (timer) clearTimeout(timer);
-    timer = setTimeout(function(){ timer = null; rrgSavePref(key, opts.read()); }, 600);
+    // v2.94.4: what the player set, not what the controls hold when the timer
+    // fires: a random draw in between saved the drawn verses as their pick.
+    timer = setTimeout(function(){ timer = null; rrgSavePref(key, v); }, 600);
   }
   function restore(){
     const v = rrgPrefGet(key, null);

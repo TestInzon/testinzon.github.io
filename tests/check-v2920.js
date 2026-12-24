@@ -98,6 +98,13 @@ check("an empty Finish puts you back in the box", /sd\.nothingToGrade"\)\); \$\(
   const c = { RRG: {}, URL, window: { location: { href: "https://x.test/a.html?code=ABCDEF&z=1#q" }, history: { state: null, replaceState(a, b, u){ c.out = u; } } } };
   const app2 = app.slice(app.indexOf("RRG.roomLinkDone = "), app.indexOf("\n};", app.indexOf("RRG.roomLinkDone = ")) + 3);
   vm.runInNewContext(app2 + "RRG.roomLinkDone();", c); check("only the code leaves the address", c.out === "/a.html?z=1#q"); }
+{ // the account keeps the range the player set, even when Play draws from it within the delay (v2.94.4)
+  const i = app.indexOf("function rrgSetupMemory("), src = app.slice(i, app.indexOf("\n}", i) + 2);
+  let pick = "1:3-12", saved = null, fire = null, change = null;
+  const c = { rrgPrefSetLocal(){}, rrgPrefGet: () => null, rrgWatchPref(){}, rrgPrefAdopt: () => false, rrgSavePref: (k, v) => { saved = v.pick; }, clearTimeout(){}, setTimeout: f => { fire = f; return 1; } };
+  vm.runInNewContext(src, c); c.rrgSetupMemory("k", { read: () => ({ pick }), apply(){}, canApply: () => true, watch: [[{ addEventListener: (e, f) => { change = f; } }, "input"]] });
+  change(); pick = "1:7"; fire(); check("a random draw never replaces the range you chose", saved === "1:3-12"); }
+[fv, st].forEach((s, i) => check((i ? "Stamp" : "F&V") + ": the lobby opens at its top, and so does the page after Leave", /const roomFlip = !first && \/:room:\/\.test\(sdStage\.key\) !== !!mpState\.active;/.test(s) && /if \(!first && \(prevStage !== d\.stage \|\| roomFlip[^{]*\{ try \{ window\.scrollTo\(\{ top: 0/.test(s)));
 check("GO! has a rim, so it reads over the dark road", /\.sd-announce-content\{[^}]*text-shadow:2px 0 var\(--panel\), -2px 0 var\(--panel\)/.test(css));
 
 // ── English and Korean ──
