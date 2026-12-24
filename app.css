@@ -1861,7 +1861,10 @@ html.sd-guest-setup #sdHold{ display:none; }
 .sd-announce[hidden]{ display:none; }
 .sd-announce-canvas{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); }
 .sd-announce-content{ position:relative; text-align:center; font-size:2rem; font-weight:800; color:var(--ink);
-  text-shadow:0 2px 18px var(--panel); max-width:min(88vw, 560px); }
+  /* v2.94.3: a rim in the card's colour, so GO! reads over the dark road and
+     the winner's name over a full list */
+  text-shadow:2px 0 var(--panel), -2px 0 var(--panel), 0 2px var(--panel), 0 -2px var(--panel), 2px 2px var(--panel), -2px 2px var(--panel),
+    2px -2px var(--panel), -2px -2px var(--panel), 0 3px 18px var(--panel); max-width:min(88vw, 560px); }
 
 .sd-announce.flying .sd-announce-content{ transition:transform .45s cubic-bezier(0.22,0.61,0.21,1), opacity .45s ease; }
 .sd-announce.pop .sd-announce-content{ animation:sdPopIn .3s cubic-bezier(0.22,0.61,0.21,1); }

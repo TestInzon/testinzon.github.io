@@ -88,6 +88,18 @@ check("the waiting board is redrawn only when it changed", /sdSeatsPaint\(board,
 check("ten players keep the countdown's side panel to themselves", !/put\("mpPlayerList", "railPlayers"\); put\("sessionBoardWrap"/.test(fv));
 check("an empty Finish puts you back in the box", /sd\.nothingToGrade"\)\); \$\("typeInput"\)\.focus/.test(fv));
 
+// ── playing alone after a room (v2.94.3) ──
+{ const cut = (t, n) => { const i = t.indexOf("function " + n + "("); return t.slice(i, t.indexOf("\n}", i)); };
+  const f = cut(fv, "mpResetLocal"), s = cut(st, "mpResetLocal");
+  check("F&V: leaving clears the room's status line and race", /mpSetGameStatus\(""\);\s*sdRenderRace\(\);/.test(f) && f.indexOf("sdRenderRace()") > f.indexOf("mpState.room = null"));
+  check("F&V: a solo round starts with no room message", /mpSetGameStatus\(""\)/.test(cut(fv, "soloBegin")));
+  check("Stamp: leaving clears the race", /stPaintRace\(\$\("stRace"\), null\); stPaintRace\(\$\("stRaceWait"\), null\);/.test(s));
+  [f, s].forEach((x, i) => check((i ? "Stamp" : "F&V") + ": leaving takes the code out of the address", /RRG\.roomLinkDone\(\)/.test(x)));
+  const c = { RRG: {}, URL, window: { location: { href: "https://x.test/a.html?code=ABCDEF&z=1#q" }, history: { state: null, replaceState(a, b, u){ c.out = u; } } } };
+  const app2 = app.slice(app.indexOf("RRG.roomLinkDone = "), app.indexOf("\n};", app.indexOf("RRG.roomLinkDone = ")) + 3);
+  vm.runInNewContext(app2 + "RRG.roomLinkDone();", c); check("only the code leaves the address", c.out === "/a.html?z=1#q"); }
+check("GO! has a rim, so it reads over the dark road", /\.sd-announce-content\{[^}]*text-shadow:2px 0 var\(--panel\), -2px 0 var\(--panel\)/.test(css));
+
 // ── English and Korean ──
 ["sd.nWords", "sd.satOut", "sd.recapYou", "sd.roundOfMatch"].forEach(function(k){
   const l = app.split("\n").find(x => x.trim().startsWith('"' + k + '"')) || ""; check(k + " in both languages", /en: "[^"]+"/.test(l) && /ko: "[^"]*[가-힣]/.test(l)); });

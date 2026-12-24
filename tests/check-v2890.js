@@ -42,7 +42,7 @@ check("Next round acts only from a result (double tap)", /soloPhase !== "result"
   const ctx = { Date: { now: () => now }, setTimeout: (f, ms) => { timers.push({ f, at: now + ms }); return timers.length; }, clearTimeout: i => { if (timers[i - 1]) timers[i - 1].dead = true; },
     mpState: { active: false }, sdStage: { soloPhase: "choose" }, soloMatch: { round: 1, total: 2, timer: null },
     passageSource: "chosen", soloDrawn: false, mpCountdownMs: later => later ? 2400 : 3600, sdApplyStage: () => log.push(ctx.sdStage.soloPhase),
-    soloRoundStartedAt: 0, musicSoloRoundStart(){}, targetShow: t => log.push("clock@" + t), targetTimeMs: () => 1, getPassage: () => ({ tokens: [] }), renderScaffold(){}, enterRoundChrome(){}, sdLiveGradeReset(){},
+    soloRoundStartedAt: 0, musicSoloRoundStart(){}, targetShow: t => log.push("clock@" + t), targetTimeMs: () => 1, getPassage: () => ({ tokens: [] }), mpSetGameStatus(){}, renderScaffold(){}, enterRoundChrome(){}, sdLiveGradeReset(){},
     $: () => ({ value: "x", classList: { remove(){} } }) };
   vm.createContext(ctx);
   vm.runInContext(fn(fv, "startSoloRound") + fn(fv, "soloCountdown") + fn(fv, "soloBegin"), ctx);

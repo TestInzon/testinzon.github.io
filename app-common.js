@@ -2977,6 +2977,16 @@ function rrgInviteBannerSync(){
   el.classList.add("show");
 }
 RRG.inviteBannerSync = rrgInviteBannerSync;
+// v2.94.3: leaving a room takes its invite code out of the address. A refresh
+// afterwards used to walk straight back into the room just left.
+RRG.roomLinkDone = function(){
+  try {
+    const u = new URL(window.location.href);
+    if (!u.searchParams.has("code")) return;
+    u.searchParams.delete("code");
+    window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash);
+  } catch(e){}
+};
 function rrgInviteBannerJoin(code){
   const st = inviteBannerState;
   const inv = (RRG.invites || {})[code] || {};

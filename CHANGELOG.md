@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.94.3] — 2026-12-24 AEDT — Playing alone right after a room
+
+**Status: 🚀 DEPLOYED to Test** (revert point adf0a95). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** app-common.js, app.css, fast-victorious.html, stamp.html, every page (`?v=2.94.3`), tests/check-v2920.js, tests/check-v2890.js. No words changed. No Firebase change.
+
+- **Single player after a match** opened on the last room's race and "Share the code — the host can start when everyone's in." Root cause: both were only ever redrawn by a room update, and leaving stops those. Leaving now clears them, and a solo round starts clean. Stamp the Word kept the old race under a solo game too; same fix.
+- **Refreshing after leaving a room you joined by link** put you straight back in it. The code now leaves the address when you leave (both games; Impostor has no such link).
+- **GO!** and the winner's name have a rim, so they read over the dark road and full lists, light and dark.
+- **Checks:** check-v2920 (56).
 ## 🚀 [2.94.2] — 2026-12-24 AEDT — Fast & Victorious: small things seen in a real ten-player match
 
 **Status: 🚀 DEPLOYED to Test** (revert point db7572d). **Asked by:** the owner (six guests, TesterB and three bots, five rounds, Dec 24 call). **Files:** fast-victorious.html, race-bar.js, app-common.js, the live pages (`?v=2.94.2`), tests/check-v2920.js. No words changed. No Firebase change.
