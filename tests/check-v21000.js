@@ -137,7 +137,7 @@ for (const lang of ["en", "ko"]){
 const asked = [...new Set([...code.matchAll(/sfx\((?:[^()"]*\? )?"([a-zA-Z]+)"(?: : "([a-zA-Z]+)")?/g)].flatMap(m => [m[1], m[2]]).filter(Boolean).concat("debate", "sting", "reveal", "stamp", "tick"))];
 const book = sfxjs.slice(sfxjs.indexOf("var BOOK = {"), sfxjs.indexOf("var lastAt"));
 check("every sound it plays is in the sound book (" + asked.length + ")", asked.length > 12 && asked.every(n => new RegExp("\\b" + n + ":\\s*\\[").test(book)));
-for (const f of ["assets/cards/impostor-front-group.webp", "assets/cards/impostor-back-wolf-hood.webp"]){
+for (const f of ["assets/cards/impostor-front-group.webp", "assets/cards/impostor-back-wolf-smirk.webp"]){
   const b = fs.readFileSync(path.join(root, f)), i = b.indexOf(Buffer.from([0x9d, 0x01, 0x2a]));
   const w = b.readUInt16LE(i + 3) & 0x3fff, h = b.readUInt16LE(i + 5) & 0x3fff;
   check(f + " is used, light, sharp and card-shaped", code.includes(f) && b.length < 120 * 1024 && w >= 464 && Math.abs(w / h - 118 / 158) < 0.005);

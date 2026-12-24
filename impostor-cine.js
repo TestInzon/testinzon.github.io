@@ -24,7 +24,7 @@
 (function(){
   "use strict";
   const IMP_CARD_FRONT = "assets/cards/impostor-front-group.webp";
-  const IMP_CARD_BACK = "assets/cards/impostor-back-wolf-hood.webp";
+  const IMP_CARD_BACK = "assets/cards/impostor-back-wolf-smirk.webp";
   [IMP_CARD_FRONT, IMP_CARD_BACK].forEach(function(src){ const img = new Image(); img.src = src; });
 
   function sfx(name, opts){ try { if (window.TPSfx) window.TPSfx.play(name, opts); } catch(e){} }

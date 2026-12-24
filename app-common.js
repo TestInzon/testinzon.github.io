@@ -7792,8 +7792,8 @@ const GAME_CARDS = {
   impostor: {
     title: "Impostor",
     url: "impostor.html",
-    cover: "assets/covers/cover-impostor.webp",
-    coverEn: "assets/covers/cover-impostor-en.webp",
+    cover: "assets/covers/cover-impostor-smirk.webp",
+    coverEn: "assets/covers/cover-impostor-smirk-en.webp",
     icon: "assets/icons/icon-impostor.webp",
     desc: "Everyone knows the word but one. Give a clue, debate, and find the impostor."
   }

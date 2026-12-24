@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.103.0] — 2026-12-24 AEDT — Impostor: the wolf who has already won
+
+**Status: 🚀 DEPLOYED to Test** (revert point 6b91e6d). **Asked by:** the owner ("Keep the cartoon look while looking at camera and doing the shush pose. Tactical, 3 steps ahead smirk", "Epic look like they will win", 24 Dec 2026). **Files:** assets/cards/impostor-back-wolf-smirk.webp, assets/covers/cover-impostor-smirk.webp and -en.webp, assets/icons/icon-impostor.webp, impostor-cine.js, app-common.js, home.html, tests/check-v21000.js, every page (`?v=2.103.0`). No Firebase change.
+
+- The wolf looks straight at you, half-lidded, one brow up, finger to the lips, with a closed, one-sided smirk. Gold light from behind him on the card.
+- The same drawing is on the card, on the English and Korean covers and in the game's small icon. On the covers only the wolf and the wall behind him changed.
+- The hooded wolf's card and covers are off the site; copies are kept.
+
+---
+
 ## 🚀 [2.102.2] — 2026-12-24 AEDT — Fast & Victorious: the start lights hang clear
 
 **Status: 🚀 DEPLOYED to Test** (revert point 2.102.1). **Files:** fv-cine.css, fv-cine.js, every page (`?v=2.102.2`). No words changed. No database rules change.
