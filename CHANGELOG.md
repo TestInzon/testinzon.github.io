@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.94.5] — 2026-12-24 AEDT — Your own verses are back after a room
+
+**Status: 🚀 DEPLOYED to Test** (revert point 7b0c9a6). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** fast-victorious.html, stamp.html, every page (`?v=2.94.5`), tests/check-v2920.js. No words changed. No Firebase change.
+
+- **Leaving a room** left its passage in your setup: a guest got the host's verses, and the host of a random draw got only the last verse drawn. A guest's own last setup now comes back, and the host gets the whole range. Guests in Stamp too.
+- **Checks:** check-v2920 (60).
+
 ## 🚀 [2.94.4] — 2026-12-24 AEDT — Your chosen verses stay your choice
 
 **Status: 🚀 DEPLOYED to Test** (revert point c7bda1f). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** app-common.js, fast-victorious.html, stamp.html, every page (`?v=2.94.4`), tests/check-v2920.js. No words changed. No Firebase change.
