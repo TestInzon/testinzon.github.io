@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.96.0] — 2026-12-24 AEDT — Impostor is back in the menus
+
+**Status: 🚀 DEPLOYED to Test** (revert point b81862e). **Asked by:** the owner ("Let's show impostor in the menu so we can test", 24 Dec 2026). **Files:** home.html, app-common.js, friends.html, origin.html, app.css, grand.css, assets/icons/icon-impostor.webp (NEW, the same icon at a tenth of the size), SHELL-SPEC.md, every page (`?v=2.96.0`), tests/check-v2960.js (NEW), tests/check-v2460.js, check-v2940.js. EN + KO. No Firebase change.
+
+- **Where it shows:** Home's Games shelf, the side menu on every page, Origin's own menu, the game card, and "Invite to a game" on Friends and on the profile card. The page lights its own menu item.
+- **Its picture:** the new cover is still being made, so the wolf icon stands whole on plain blue in the cover's place.
+- **Home's Games shelf** has three games now; on a wide screen the last one spans the shelf instead of leaving a hole.
+- **Fixed on the way:** Stamp the Word had no icon in Origin's menu.
+- **Checks:** check-v2960: every place that lists one game lists all three, in the same order.
+
+---
+
 ## 🚀 [2.95.0] — 2026-12-24 AEDT — The original five characters leave the site
 
 **Status: 🚀 DEPLOYED to Test** (revert point cf5314a). **Asked by:** the owner ("ensure none of the original 5 avatar faces show anywhere", "we don't have approval to use those", Dec 24). **Files:** avatars/, assets/covers/, app-common.js (comments), every page (`?v=2.95.0`), tests/check-v2950.js. No words changed. No Firebase change.

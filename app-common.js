@@ -3459,6 +3459,7 @@ const RRG_STRINGS = {
   "game.showdown.desc": { en: "Recite the passage from memory — fastest and most faithful wins.", ko: "본문을 외워서 암송하세요 — 가장 빠르고 정확하게 외우는 사람이 이겨요." },
   /* v2.28.0: Stamp the Word joins the cards (the owner, 21 Dec 2026). */
   "game.stamp.desc": { en: "The verse is there — with words missing. Stamp them in and race the clock.", ko: "구절은 있지만 단어가 빠져 있어요. 단어를 찍어 넣고 시계와 겨루세요." },
+  "game.impostor.desc": { en: "Everyone knows the word but one. Give a clue, debate, and find the impostor.", ko: "한 사람만 빼고 모두 단어를 알아요. 단서를 주고, 토론하고, 임포스터를 찾아내세요." },
   "game.playNow":    { en: "Play now", ko: "지금 플레이" },
   "game.soon":       { en: "In development", ko: "개발 중" },
   /* ── sign-in page (index.html) ── */
@@ -3562,6 +3563,7 @@ const RRG_STRINGS = {
   "home.openOrigin":   { en: "Open Origin", ko: "Origin 열기" },
   "home.planNew":     { en: "Create study plan", ko: "공부 계획 만들기" },
   "home.planOpen":    { en: "Open study plan", ko: "공부 계획 열기" },
+  "home.tileImpostorSub": { en: "One player doesn't know the word. Give a clue, debate and find them, with bots or friends, 3 to 10 players.", ko: "한 사람만 단어를 몰라요. 단서를 주고 토론하며 찾아내세요. 봇이나 친구들과 함께, 3명부터 10명까지." },
   "home.play":         { en: "Play", ko: "플레이" },
   "home.profileH":     { en: "Your profile", ko: "내 프로필" },
   "home.copy":         { en: "Copy", ko: "복사" },
@@ -6127,6 +6129,9 @@ function rrgPageName(){
   // the top bar's sign-in link suppressed there; the game
   // pages now behave alike.)
   if (/stamp\.html$/.test(p)) return "stamp";
+  // Impostor is back in the menu (the owner, 24 Dec 2026), so it lights
+  // its own item the same way.
+  if (/impostor\.html$/.test(p)) return "impostor";
   // v2.32.0: Friends and Profile are pages of their own (the owner's
   // declutter P1 + his extension, 22 Dec 2026) — each gets its
   // own page name so its sidebar state and top-bar treatment are
@@ -6458,7 +6463,8 @@ function renderShell(){
             item(READ_URL, rrgIc("book"), rrgT("nav.origin"), "read")) +
           group("games", rrgIc("gamepad"), rrgT("nav.games"),
             item("fast-victorious.html", rrgIc("gamepad"), rrgT("nav.showdown"), "game") +
-            item("stamp.html", rrgIc("stamp"), rrgT("nav.stamp"), "stamp")) +
+            item("stamp.html", rrgIc("stamp"), rrgT("nav.stamp"), "stamp") +
+            item("impostor.html", rrgIc("mask"), rrgT("nav.impostor"), "impostor")) +
           '<div class="sb-divider" role="separator"></div>' +
           item("settings.html", rrgIc("gear"), rrgT("nav.settings"), "settings") +
         "</nav>" +
@@ -7426,14 +7432,14 @@ function rrgFpHTML(fuid){
   const choosing = (rrgFp.inviteUid === fuid);
   // v2.27.0 (the owner, 21 Dec 2026): the 💬 Send message pill is
   // GONE (Messages hidden outside lobbies — the pill's deep
-  // link led to a page nothing links to any more), and the
-  // chooser offers Fast & Victorious only (Impostor hidden).
-  // What remains is the 🎮 Invite pill and its one-game
-  // chooser.
+  // link led to a page nothing links to any more). What
+  // remains is the Invite pill and its chooser: all three
+  // games, Impostor again since 24 Dec 2026 (the owner).
   const actions = !showActions ? "" : choosing
     ? '<p class="note fp-choose-note">' + RRG.t("home.inviteNote", { name: escapeHTML(info.name || (fb && fb.name) || RRG.t("shell.player")) }) + '</p>' +
       '<button type="button" class="tc-play fp-send" data-fp-invite-pick="showdown" data-fp-invite-friend="' + fuid + '">' + RRG.label("home.pickShowdown") + '</button>' +
       '<button type="button" class="tc-play fp-send" data-fp-invite-pick="stamp" data-fp-invite-friend="' + fuid + '">' + RRG.label("home.pickStamp") + '</button>' +
+      '<button type="button" class="tc-play fp-send" data-fp-invite-pick="impostor" data-fp-invite-friend="' + fuid + '">' + RRG.label("home.pickImpostor") + '</button>' +
       '<button type="button" class="small fp-back" data-fp-invite-back="1">' + RRG.t("common.back") + '</button>'
     : '<button type="button" class="tc-play fp-invite" data-fp-invite="' + fuid + '">' + RRG.label("home.inviteToGame") + '</button>';
   return profilePreviewHTML(
@@ -7663,6 +7669,19 @@ const GAME_CARDS = {
     coverEn: "assets/covers/cover-stamp-rebuilt-en.webp",
     icon: "assets/icons/icon-stamp.png",
     desc: "The verse is there — with words missing. Stamp them in and race the clock."
+  },
+  /* The owner, 24 Dec 2026: Impostor is back. Its old cover shows two of
+     the original five characters, which must not appear, so until the
+     new cover is approved the wolf icon stands on plain blue in the
+     cover's place (coverIsIcon: app.css, .cover-icon). When the new
+     cover comes: set cover and coverEn, drop coverIsIcon. */
+  impostor: {
+    title: "Impostor",
+    url: "impostor.html",
+    cover: "assets/icons/icon-impostor.webp",
+    coverIsIcon: true,
+    icon: "assets/icons/icon-impostor.webp",
+    desc: "Everyone knows the word but one. Give a clue, debate, and find the impostor."
   }
 };
 RRG.GAME_CARDS = GAME_CARDS;
@@ -7725,6 +7744,7 @@ RRG.openGameCard = function(key){
   el._gameKey = key;
   if (rrgGameCardTimer){ clearTimeout(rrgGameCardTimer); rrgGameCardTimer = null; }
   el.querySelector("#tcCover").src = rrgGameCover(def);
+  el.querySelector(".tc-cover").classList.toggle("cover-icon", !!def.coverIsIcon);
   el.querySelector("#tcIcon").src = def.icon;
   el.querySelector("#tcTitle").textContent = rrgT("nav." + key);   // v2.58.1: was def.title, English in Korean too
   el.querySelector("#tcDesc").textContent = rrgT("game." + key + ".desc");
@@ -7770,6 +7790,7 @@ function rrgGameKeyForLink(a){
   if (href === "origin.html") return "origin";
   if (href === "fast-victorious.html") return "showdown";
   if (href === "stamp.html") return "stamp";
+  if (href === "impostor.html") return "impostor";
   return null;
 }
 let rrgGameCardsWired = false;
@@ -7819,7 +7840,7 @@ function rrgWireGameCards(){
     ev.preventDefault();
     RRG.openGameCard(key);
   });
-  // The data-game tile that is not a link (Impostor, on Home)
+  // A data-game tile that is not a link
   // still answers the keyboard like a button.
   document.addEventListener("keydown", function(ev){
     if (ev.key === "Escape"){ RRG.closeGameCard(); return; }

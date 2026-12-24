@@ -97,6 +97,11 @@ Behaviours, "Outside press closes the menu card").
 > name, as 🎮 lights on showdown.html via "game". Origin's
 > drawer mirrors it in the same commit.
 
+> **v2.96.0 change (the owner, 24 Dec 2026):** Impostor returns to the
+> menu, directly after Stamp the Word, so the list carries SEVEN items.
+> It lights on impostor.html via rrgPageName's "impostor". Origin's
+> drawer mirrors it in the same commit.
+
 > **v2.31.0 change (the owner's decision, 22 Dec 2026):** the game
 > page file is renamed ahead of Go Live — the 🎮 item's href
 > (and every route to the game) is now `fast-victorious.html`,
@@ -501,14 +506,14 @@ behaviour. Those are contract too, and
 prevention the owner asked for: "how can we prevent this mistake from
 next time?"):
 
-- **Nav list (both popups):** exactly six items, in this order, with
+- **Nav list (both popups):** exactly seven items, in this order, with
   these hrefs — 🏠 Home → `home.html` · 👥 Friends →
   `friends.html` (carrying `span.sb-badge#sbFriendBadge`) · 📖 Origin → `origin.html` ·
-  🎮 Fast & Victorious → `fast-victorious.html` · 🖊 Stamp the Word → `stamp.html` · ⚙️ Settings → `settings.html`.
+  🎮 Fast & Victorious → `fast-victorious.html` · 🖊 Stamp the Word → `stamp.html` · Impostor (drawn mask) → `impostor.html` · ⚙️ Settings → `settings.html`.
   (The Friends href was `home.html#friends` until v2.32.0, when Friends
   became a page of its own. Profile & stats — `profile.html`, also new
   in v2.32.0 — is deliberately NOT a nav item: it is reached through
-  the profile chip's panel, and the list stays at six.)
+  the profile chip's panel, and the list stays at seven since v2.96.0.)
   Each item is `span.sb-icon` + `span.sb-label`.
   **v2.37.0 (23 Dec 2026, the owner's testing notes): two group labels
   join the list** — a `div.sb-group-label` carrying 📖 Study

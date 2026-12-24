@@ -1445,6 +1445,10 @@ body.wide{ max-width:1060px; --cw:1060px; }
    flexes and the image crops a little, exactly as before. */
 .tc-cover{ position:relative; flex:1 1 auto; min-height:0; aspect-ratio:2048 / 1152; background:var(--inset); }
 .tc-cover img{ position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; }
+/* A game whose cover is still being made shows its icon whole, on plain
+   Muse blue, in the cover's place (the title card and Home's tile). */
+.tc-cover.cover-icon, body.grand .game-tile:not(.no-cover) .tile-visual.cover-icon{ background:#0A4DB3; }
+.tc-cover.cover-icon img, body.grand .game-tile:not(.no-cover) .tile-visual.cover-icon .tile-cover{ object-fit:contain; padding:10px 0 0; box-sizing:border-box; }
 .tc-body{ flex:none; padding:16px 18px 18px; }
 .tc-head{ display:flex; align-items:center; gap:var(--space-3); }
 .tc-icon{ width:52px; height:52px; flex:none; position:relative; z-index:1; filter:drop-shadow(0 3px 6px rgba(23,43,66,.18)); }
@@ -1500,7 +1504,7 @@ body.wide{ max-width:1060px; --cw:1060px; }
   filter:blur(2px); }
 .game-tile .tile-visual:has(> img[src$="icon-origin.png"])::after{ --fluff-w:60px; --fluff-b:9px; }
 .game-tile .tile-visual:has(> img[src$="icon-showdown.png"])::after{ --fluff-b:-8px; }
-.game-tile .tile-visual:has(> img[src$="icon-impostor.png"])::after{ --fluff-b:-10px; }
+.game-tile .tile-visual:has(> img[src$="icon-impostor.webp"])::after{ --fluff-b:-10px; }
 .tc-head:has(> img.tc-icon){ position:relative; }
 .tc-head:has(> img.tc-icon)::after{
   content:""; position:absolute; left:26px; bottom:var(--fluff-b, -5px);
@@ -1510,7 +1514,7 @@ body.wide{ max-width:1060px; --cw:1060px; }
   filter:blur(1px); }
 .tc-head:has(> img[src$="icon-origin.png"])::after{ --fluff-w:33px; --fluff-b:4px; }
 .tc-head:has(> img[src$="icon-showdown.png"])::after{ --fluff-b:-5px; }
-.tc-head:has(> img[src$="icon-impostor.png"])::after{ --fluff-b:-6px; }
+.tc-head:has(> img[src$="icon-impostor.webp"])::after{ --fluff-b:-6px; }
 [data-theme="dark"] .game-tile .tile-visual:has(> img.tile-icon)::after,
 [data-theme="dark"] .tc-head:has(> img.tc-icon)::after{
   background:radial-gradient(ellipse at center, rgba(0,0,0,.55) 0%, rgba(0,0,0,.26) 45%, rgba(0,0,0,0) 70%); }

@@ -44,8 +44,8 @@ check("comic: darker stage section present", /8 · v2\.46\.0/.test(c) && /body\.
 check("comic: countdown burst off under reduced motion", /prefers-reduced-motion[^}]*cd-num\.slam::before\{ animation:none/.test(c));
 // Home tiles: covers resolved by language through RRG.gameCover
 const home = read("home.html");
-check("home: three cover slots", (home.match(/class="tile-cover" data-cover="(origin|showdown|stamp)"/g) || []).length === 3);
-check("home: icons kept as fallback", (home.match(/class="tile-icon"/g) || []).length === 3);
+check("home: four cover slots", (home.match(/class="tile-cover" data-cover="(origin|showdown|stamp|impostor)"/g) || []).length === 4);
+check("home: icons kept as fallback", (home.match(/class="tile-icon"/g) || []).length === 4);
 check("home: renderAll fills the covers", /function renderAll\(\)\{\n  homeCovers\(\);/.test(home));
 // walk homeCovers on a stub
 const fn = home.match(/function homeCovers\(\)\{[\s\S]*?\n\}/)[0];
