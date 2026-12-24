@@ -6814,7 +6814,7 @@ RRG.onlineFriends = function(){
 function rrgFoItemHTML(f){
   return '<button type="button" class="fo-item" data-fo-uid="' + escapeHTML(f.fuid) + '">' +
     avatarPresenceHTML(f.info, f.st) +
-    '<span class="fo-text"><b class="fo-name">' + escapeHTML(f.name) + '</b>' +
+    '<span class="fo-text"><b class="fo-name" title="' + escapeHTML(f.name) + '">' + escapeHTML(f.name) + '</b>' +
     '<span class="fo-st fo-st-' + f.st + '">' + escapeHTML(TPStatus.seenLabel(f.st, langPref())) + "</span></span></button>";
 }
 // The list's body for both places. layout "row" (Home) or "list"

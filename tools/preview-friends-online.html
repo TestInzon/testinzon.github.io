@@ -37,7 +37,7 @@ document.documentElement.lang = q.get("lang") === "ko" ? "ko" : "en";
     var lab = TPStatus.seenLabel(f.st, L);
     return '<button type="button" class="fo-item"><span class="avatar-wrap"><img class="avatar-img" src="../avatars/' + f.av + '.png" alt="">' +
       '<span class="pdot' + TPStatus.dotClass(f.st) + '" role="img" aria-label="' + esc(lab) + '"></span></span>' +
-      '<span class="fo-text"><b class="fo-name">' + esc(f.name) + '</b><span class="fo-st fo-st-' + f.st + '">' + esc(lab) + "</span></span></button>";
+      '<span class="fo-text"><b class="fo-name" title="' + esc(f.name) + '">' + esc(f.name) + '</b><span class="fo-st fo-st-' + f.st + '">' + esc(lab) + "</span></span></button>";
   }
   function panel(label, list, hasFriends){
     var body = list.length ? '<div class="fo-row">' + list.map(item).join("") + "</div>"

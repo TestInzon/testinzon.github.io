@@ -58,6 +58,9 @@ html[data-theme="dark"] .status-pick .sp-opt.sel .sp-check::after{ border-color:
   background:rgba(34,160,107,.14); color:#0E6340; }
 html[data-theme="dark"] .friends-online-panel h2 .fo-count{ background:rgba(34,160,107,.22); color:#7FE0B4; }
 .fo-row{ display:flex; gap:10px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:thin; }
+/* v2.87.2: on wider screens the row wraps, so no friend hides behind a
+   scrollbar; phones keep one swipeable row. */
+@media (min-width:600px){ .fo-row{ flex-wrap:wrap; overflow-x:visible; row-gap:14px; } }
 /* v2.86.0 (the owner: "this kind of box and gradient looks very AI"): no
    card. The character is the tile: a portrait with the cover art's ink
    ring, sitting straight on the page, name and status under it. Hover

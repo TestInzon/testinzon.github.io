@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.87.4] — 2026-12-24 AEDT — 👥 Friends online: every friend in view on wide screens
+
+**Status: 🚀 DEPLOYED to Test** (found on the preview page with 9 made-up friends). **Files:** status.css, app-common.js, tools/preview-friends-online.html, the live pages (`?v=2.87.4`), tests/check-v2860.js.
+
+- On a desktop, friends past the eighth sat behind a scrollbar. From 600px wide the row now wraps onto more lines; phones keep one row you swipe, with the next friend peeking at the edge.
+- A long name cut short with "…" shows in full when you point at it (the button already read it in full to screen readers).
+- Checked on the preview: one friend, nine with long English and Korean names and all three statuses, nobody online, no friends yet; English and Korean, light and dark, phone and desktop.
+
+---
+
 ## 🚀 [2.87.3] — 2026-12-24 AEDT — Origin: menu and account panel open above the floating controls
 
 **Status: 🚀 DEPLOYED to Test**. **Found on:** the live walk of v2.87.0 (phone, Korean, dark). **Files:** origin.html (`?v=2.87.3` on every page), tests/check-v2870.js.

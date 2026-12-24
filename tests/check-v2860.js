@@ -32,5 +32,7 @@ const vm = require("vm"); const ctx = { window: {}, document: { addEventListener
 vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "status.js"), "utf8"), ctx);
 check("Korean Available is 대화 가능 (not 온라인)", ctx.TPStatus.t("status.available", "ko") === "대화 가능");
 check("Korean Available's line says 대화 가능 too", /대화 가능/.test(ctx.TPStatus.t("status.sub.available", "ko")) && !/온라인/.test(ctx.TPStatus.t("status.sub.available", "ko")));
+check("wide screens wrap the row (no hidden friends)", /@media \(min-width:600px\)\{ \.fo-row\{ flex-wrap:wrap; overflow-x:visible/.test(css));
+check("a cut-off name shows in full on hover", /class="fo-name" title="' \+ escapeHTML\(f\.name\)/.test(app));
 console.log("check-v2860: " + (fail ? fail + " failed, " : "all ") + pass + " passed");
 process.exit(fail ? 1 : 0);
