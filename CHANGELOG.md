@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.86.1] — 2026-12-24 AEDT — Mock test sheet: space under the chapter note
+
+**Status: 🚀 DEPLOYED to Test**. **Files:** review.css (`?v=2.86.1` on every page).
+
+- The note under "What to test" sat tight against the test's description; it now has room below it (seen on the v2.85.0 sheet).
+
+---
+
 ## 🚀 [2.86.0] — 2026-12-24 AEDT — 👥 Friends online: the character is the tile
 
 **Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 24 Dec 2026 ("I think this kind of box and gradient looks very AI", screenshot of a Home friend tile). **Files:** status.css, the live pages (`?v=2.86.0`), tests/check-v2860.js (NEW).

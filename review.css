@@ -175,6 +175,7 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
 .rs-k-spare{ background:var(--panel) radial-gradient(var(--green) 1px, transparent 1.4px) 0 0 / 4px 4px; border:1px solid var(--green-border); }
 .rs-day-spare{ margin:4px 0 0; }
 .rs-ts-part{ display:block; width:100%; max-width:360px; margin-bottom:6px; }
+#tsPartNote{ margin:2px 0 14px; }
 /* v2.77.0: panels rise in on the first paint only (grand.css replays it on
    every new .panel; a redraw made the page jump). */
 .rs-main.rs-shown .panel{ animation:none; }
