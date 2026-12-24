@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.94.6] — 2026-12-24 AEDT — Small faults on the way into a room
+
+**Status: 🚀 DEPLOYED to Test** (revert point 6ed28d1). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** fast-victorious.html, stamp.html, impostor.html, app.css, every page (`?v=2.94.6`), tests/check-v2920.js. No words changed. No Firebase change.
+
+- **"Checking multiplayer…" never went away** on the multiplayer setup, though it was ready. Root cause: the line kept its translation key, so the page's first translation pass wrote the old words back over "Multiplayer is ready". The key now goes with the words. Same fix in Stamp and Impostor.
+- **Stepped out of a round,** the lobby no longer tells you to recite and tap Finish.
+- **Lobby:** the "Hide while reciting" label no longer sits on its card's border. In a round without a race, the line above the typing box has room.
+- **Checks:** check-v2920 (64).
+
 ## 🚀 [2.94.5] — 2026-12-24 AEDT — Your own verses are back after a room
 
 **Status: 🚀 DEPLOYED to Test** (revert point 7b0c9a6). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** fast-victorious.html, stamp.html, every page (`?v=2.94.5`), tests/check-v2920.js. No words changed. No Firebase change.

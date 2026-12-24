@@ -2306,7 +2306,8 @@ body.game-page .pg-setting{ border:1px solid var(--border); background:var(--ins
 .solo-live-row{ margin-top:12px; }
 .lobby-live-row .note{ margin-top:6px; }
 #stageRoot[data-stage="pregame"] #lobbyPanel #hidePctWrap{ border:1px solid var(--border);
-  background:var(--inset); border-radius:var(--radius-4); padding:0 14px 12px; margin-top:12px; }
+  background:var(--inset); border-radius:var(--radius-4); padding:12px 14px; margin-top:12px; }   /* v2.94.6: 0 at the top left the label on the border */
+#roundStatus:not(:empty){ margin-bottom:10px; }   /* v2.94.6: with no race under it, the line sat on the typing box */
 
 /* (2) THE PRE-GAME BAR. Fixed to the viewport bottom while
    the pregame stage has a room (body.pgbar-on reserves the

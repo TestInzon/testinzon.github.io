@@ -106,6 +106,9 @@ check("an empty Finish puts you back in the box", /sd\.nothingToGrade"\)\); \$\(
   change(); pick = "1:7"; fire(); check("a random draw never replaces the range you chose", saved === "1:3-12"); }
 [fv, st].forEach((s, i) => check((i ? "Stamp" : "F&V") + ": the lobby opens at its top, and so does the page after Leave", /const roomFlip = !first && \/:room:\/\.test\(sdStage\.key\) !== !!mpState\.active;/.test(s) && /if \(!first && \(prevStage !== d\.stage \|\| roomFlip[^{]*\{ try \{ window\.scrollTo\(\{ top: 0/.test(s)));
 check("after a room your own verses are back (both games)", /if \(wasRoom && !wasHost\) sdSetupMem\.restore\(\);\s*else if \(wasRoom && wasRoom\.passageSource === "random" && wasRoom\.passageRange\) applyDrawnToPickers\(wasRoom\.passageRange\);/.test(fv) && /if \(guestLeft\) stSetupMem\.restore\(\);/.test(st));
+[fv, st].forEach((s, i) => check((i ? "Stamp" : "F&V") + ": \"Checking multiplayer\" can't come back once it's ready", /mpSetStatus\(RRG\.t\("sd\.mpReady"\), "sd\.mpReady"\);/.test(s) && /else el\.removeAttribute\("data-i18n"\)/.test(s)));
+check("Impostor: the same", /impStatus"\)\.removeAttribute\("data-i18n"\)/.test(fs.readFileSync(path.join(__dirname, "..", "impostor.html"), "utf8")));
+check("the hide-words card keeps its label off the border", /#lobbyPanel #hidePctWrap\{ border:1px solid var\(--border\);\s*background:var\(--inset\); border-radius:var\(--radius-4\); padding:12px 14px;/.test(css));
 check("GO! has a rim, so it reads over the dark road", /\.sd-announce-content\{[^}]*text-shadow:2px 0 var\(--panel\), -2px 0 var\(--panel\)/.test(css));
 
 // ── English and Korean ──
