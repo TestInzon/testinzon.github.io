@@ -5,7 +5,7 @@ const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 let pass = 0, fail = 0;
 function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n); } }
-const pages = ["index.html","home.html","friends.html","profile.html","settings.html","origin.html","fast-victorious.html","stamp.html"];
+const pages = ["index.html","home.html","friends.html","profile.html","settings.html","origin.html","fast-victorious.html","stamp.html","impostor.html"];
 const versions = new Set();
 for (const p of pages){
   const h = fs.readFileSync(path.join(root, p), "utf8");

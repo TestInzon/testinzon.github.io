@@ -4280,6 +4280,8 @@ const RRG_STRINGS = {
   "imp.resultCaughtSteal": { en: "Caught — but {name} guessed the word and stole points back!", ko: "잡혔어요 — 하지만 {name}님이 단어를 맞혀 점수를 되찾았어요!" },
   "imp.resultCaught":  { en: "Caught! {name} was the impostor.", ko: "잡았어요! {name}님이 Impostor였어요." },
   "imp.resultAway":    { en: "{name} was the impostor — and got away with it!", ko: "{name}님이 Impostor였어요 — 그리고 빠져나갔어요!" },
+  "imp.cardFrontAlt":  { en: "Card front: Koda, Koki, Wally and Lumi eye each other, wondering who the impostor is", ko: "카드 앞면: 누가 Impostor인지 서로 의심스럽게 바라보는 코다, 코키, 월리, 루미" },
+  "imp.cardBackAlt":   { en: "Card back: the impostor, a wolf dressed in a sheep's wool", ko: "카드 뒷면: 양털을 뒤집어쓴 늑대, Impostor" },
   "imp.resultWordLine": { en: "<p>The word was <b>{word}</b> ({category}).</p>", ko: "<p>단어는 <b>{word}</b> ({category})였어요.</p>" },
   "imp.resultRowPts":  { en: " — +{n} pts", ko: " — +{n}점", one: " — +{n} pt" },
   "imp.chatDebate":    { en: "Debate time — say what you think, then vote.", ko: "토론 시간 — 생각을 말한 뒤 투표하세요." },

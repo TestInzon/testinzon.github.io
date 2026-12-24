@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.90.0] — 2026-12-24 AEDT — 🐺 Impostor: the unmask card gets its pictures
+
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner ("generate these impostor cards via canva using the same style as the cover arts and avatars", "use only the 10 new ones", then "We can go with the group", 24 Dec 2026). **Files:** impostor.html, app.css, app-common.js (`?v=2.90.0` on every page), assets/cards/impostor-front-group.webp and impostor-back-wolf.webp (NEW), tests/check-v2900.js (NEW), tests/check-v2670.js, tests/check-v2462.js. No Firebase rules change.
+
+- **Front:** Koda, Koki, Wally and Lumi eyeing each other. **Back:** the wolf in the sheep's wool. They replace the mask and wolf emoji, with alt text in English and Korean, and are fetched when the page opens so the flip never starts empty.
+- The front holds for half a second before the flip and the announcement stays 0.7 seconds longer, so both pictures can be seen.
+- **Reduced motion:** the card opens on the wolf. Root cause: only the flip's animation was cut, so the card stayed on its front and never revealed anyone.
+- impostor.html's stylesheets and scripts now carry the shared `?v=` like every other page (check-v2462 covers it), and check-v2670 no longer lets the card use emoji.
+- Impostor stays hidden from the menus; its page still opens at its own address.
+
+---
+
 ## 🚀 [2.89.0] — 2026-12-24 AEDT — UI review: ten fixes, and no more outlined pale-gradient boxes
 
 **Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner (yes to all ten findings and the five boxes, Dec 24). **Files:** fast-victorious.html, stamp.html, home.html, account.html, origin.html, app-common.js, app.css, game-frame.css, grand.css, review.js, review-page.js, review.css, status.css (`?v=2.89.0` on every page), tests/check-v2890.js (NEW), tests/check-v2520.js, check-v2654.js, check-v2731.js. EN + KO throughout. No Firebase rules change.

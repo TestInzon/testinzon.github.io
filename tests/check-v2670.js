@@ -8,8 +8,8 @@
 // which label gets which icon in icons.js).
 // Fails if any site file has an emoji in its code or markup (comments
 // aside), except the achievement and Fast & Victorious title badges
-// (their `emoji:` art, for the owner to decide) and Impostor's unmask card
-// faces; if a page stops loading the kit; if a mapped key or icon is
+// (their `emoji:` art, for the owner to decide; Impostor's unmask card has
+// pictures since v2.90.0); if a page stops loading the kit; if a mapped key or icon is
 // missing; or if a label stops getting its icon in English or Korean.
 // node tests/check-v2670.js
 const fs = require("fs"), path = require("path"), vm = require("vm"), cp = require("child_process");
@@ -41,7 +41,7 @@ function htmlCode(src){
     .replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script>)/g, (a, o, b, c) => o + jsCode(b) + c)
     .replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/g, (a, o, b, c) => o + cssCode(b) + c);
 }
-const ALLOW = [/\bemoji:\s*"[^"]*"/g, /<div class="imp-unmask-face(?: back)?">[^<]*<\/div>/g];
+const ALLOW = [/\bemoji:\s*"[^"]*"/g];
 const site = fs.readdirSync(root).filter(f => /\.(html|js|css)$/.test(f) && !/^translations-/.test(f));
 check("site files found", site.length > 25);
 let exempt = 0;
@@ -59,7 +59,7 @@ for (const f of site){
   check(f + ": no escaped emoji", !esc.length);
 }
 // v2.70.0: + the study-goal badge (goal_kept).
-check("only the badge art left for the owner is exempt: 34 achievement + 13 title badges, 2 unmask faces (found " + exempt + ")", exempt === 49);
+check("only the badge art left for the owner is exempt: 34 achievement + 13 title badges (found " + exempt + ")", exempt === 47);
 // the kit
 let fresh = true; try { cp.execFileSync("node", [path.join(root, "tools", "build-icons.js"), "--check"], { stdio: "pipe" }); } catch (e) { fresh = false; }
 check("icons.css matches tools/build-icons.js", fresh);

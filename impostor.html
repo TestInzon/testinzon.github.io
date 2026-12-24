@@ -11,11 +11,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="status.css">
-<link rel="stylesheet" href="icons.css">
-<link rel="stylesheet" href="logo-shine.css">
-<script src="icons.js"></script>
+<link rel="stylesheet" href="app.css?v=2.90.0">
+<link rel="stylesheet" href="status.css?v=2.90.0">
+<link rel="stylesheet" href="icons.css?v=2.90.0">
+<link rel="stylesheet" href="logo-shine.css?v=2.90.0">
+<script src="icons.js?v=2.90.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -272,10 +272,10 @@
 </div>
 <div id="impPlayerMenu" class="player-menu hidden" role="menu"></div>
 
-<script src="firebase-config.js"></script>
-<script src="status.js"></script>
-<script src="app-common.js"></script>
-<script src="impostor-bank.js"></script>
+<script src="firebase-config.js?v=2.90.0"></script>
+<script src="status.js?v=2.90.0"></script>
+<script src="app-common.js?v=2.90.0"></script>
+<script src="impostor-bank.js?v=2.90.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -3040,7 +3040,14 @@ function impCloudBurst(canvasId, count){
   };
   cloud.raf = requestAnimationFrame(step);
 }
-// The unmasking announcement: the mask card flips to the wolf
+// The card's two faces (v2.90.0, the owner's picks): the group eyeing
+// each other, then the wolf in the sheep's wool. Fetched when the
+// page opens, so the flip never starts on an empty card.
+const IMP_CARD_FRONT = "assets/cards/impostor-front-group.webp";
+const IMP_CARD_BACK = "assets/cards/impostor-back-wolf.webp";
+[IMP_CARD_FRONT, IMP_CARD_BACK].forEach(function(src){ const img = new Image(); img.src = src; });
+// The unmasking announcement: the group card holds for half a
+// second (app.css), then flips to the wolf
 // at centre screen inside the cloud, under the result line —
 // then the whole announcement zooms home to the result banner.
 function impAnnounceUnmask(bannerText){
@@ -3048,8 +3055,8 @@ function impAnnounceUnmask(bannerText){
   if (!layer || !content) return;
   content.innerHTML =
     '<div class="imp-unmask-card"><div class="imp-unmask-inner">' +
-    '<div class="imp-unmask-face">🎭</div>' +
-    '<div class="imp-unmask-face back">🐺</div>' +
+    '<div class="imp-unmask-face"><img src="' + IMP_CARD_FRONT + '" width="118" height="158" alt="' + escapeHTML(RRG.t("imp.cardFrontAlt")) + '"></div>' +
+    '<div class="imp-unmask-face back"><img src="' + IMP_CARD_BACK + '" width="118" height="158" alt="' + escapeHTML(RRG.t("imp.cardBackAlt")) + '"></div>' +
     "</div></div>" + escapeHTML(bannerText || "");
   layer.hidden = false;
   layer.classList.remove("flying");
@@ -3079,7 +3086,7 @@ function impAnnounceUnmask(bannerText){
     content.style.opacity = "0";
     layer.classList.add("flying");
     setTimeout(finish, impReducedMotion() ? 60 : 300);
-  }, 1500);
+  }, 2200);
 }
 // Stage chrome wiring + the first placement (Setup stage).
 function impStageBoot(){
