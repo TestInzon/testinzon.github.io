@@ -454,6 +454,11 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .ob-field label{ display:block; font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-light); margin-bottom:var(--space-1); }
 .ob-field input{ width:100%; }
 .ob-mail{ font-size:2.7rem; text-align:center; line-height:1.1; }
+/* v2.107.0: the two-digit number that ties the two sign-in devices together. */
+.ob-pair{ text-align:center; margin:var(--space-3) 0 0; }
+.ob-pair span{ display:block; font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-light); }
+.ob-pair b{ display:block; font-size:2.9rem; line-height:1.15; letter-spacing:.08em; font-variant-numeric:tabular-nums; }
+#pairCode{ text-align:center; font-size:1.9rem; letter-spacing:.2em; font-variant-numeric:tabular-nums; }
 .ob-pulse{ display:flex; gap:6px; justify-content:center; margin:var(--space-4) 0 var(--space-1); }
 .ob-pulse span{ width:9px; height:9px; border-radius:var(--radius-round); background:var(--accent); animation:obPulse 1.2s ease-in-out infinite; }
 .ob-pulse span:nth-child(2){ animation-delay:.15s; }

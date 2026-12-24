@@ -34,11 +34,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.106.0">
-<link rel="stylesheet" href="status.css?v=2.106.0">
-<link rel="stylesheet" href="icons.css?v=2.106.0">
-<script src="icons.js?v=2.106.0"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.106.0">
+<link rel="stylesheet" href="app.css?v=2.107.0">
+<link rel="stylesheet" href="status.css?v=2.107.0">
+<link rel="stylesheet" href="icons.css?v=2.107.0">
+<script src="icons.js?v=2.107.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.107.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -92,17 +92,17 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.106.0">
-<link rel="stylesheet" href="fv-cine.css?v=2.106.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.106.0">
-<script src="nav-groups.js?v=2.106.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.107.0">
+<link rel="stylesheet" href="fv-cine.css?v=2.107.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.107.0">
+<script src="nav-groups.js?v=2.107.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.106.0">
-<script src="sfx.js?v=2.106.0"></script>
-<script src="conn.js?v=2.106.0"></script>
-<script src="liquid-glass.js?v=2.106.0" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.106.0">
-<script src="lobby.js?v=2.106.0"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.107.0">
+<script src="sfx.js?v=2.107.0"></script>
+<script src="conn.js?v=2.107.0"></script>
+<script src="liquid-glass.js?v=2.107.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.107.0">
+<script src="lobby.js?v=2.107.0"></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -843,16 +843,17 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.106.0"></script>
-<script src="translations-niv1984.js?v=2.106.0"></script>
-<script src="translations-korean.js?v=2.106.0"></script>
-<script src="firebase-config.js?v=2.106.0"></script>
-<script src="status.js?v=2.106.0"></script>
-<script src="app-common.js?v=2.106.0"></script>
-<script src="race-bar.js?v=2.106.0"></script>
-<script src="fv-cine.js?v=2.106.0"></script>
+<script src="translations-niv2011.js?v=2.107.0"></script>
+<script src="translations-niv1984.js?v=2.107.0"></script>
+<script src="translations-korean.js?v=2.107.0"></script>
+<script src="firebase-config.js?v=2.107.0"></script>
+<script src="status.js?v=2.107.0"></script>
+<script src="app-common.js?v=2.107.0"></script>
+<script src="race-bar.js?v=2.107.0"></script>
+<script src="fv-cine.js?v=2.107.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="safe.js?v=2.107.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -1144,11 +1145,11 @@ function mpRenderLeaderboard(room){
   if (entries.length === 1){
     // v2.2.8: a one-player room (solo start) has no winner to crown —
     // the banner is simply that player's score.
-    $("winnerBanner").innerHTML = RRG.ic("flag") + avatarHTML(top) + " <b>" + escapeHTML(top.name || RRG.t("shell.player")) + "</b> — " + top.pct + "%";
+    $("winnerBanner").innerHTML = RRG.ic("flag") + avatarHTML(top) + " <b>" + escapeHTML(top.name || RRG.t("shell.player")) + "</b> — " + sdNum(top.pct) + "%";
   } else if (tied.length > 1){
     $("winnerBanner").textContent = RRG.t("sd.tiePre") + tied.map(function(e){ return e.name || RRG.t("shell.player"); }).join(RRG.t("sd.tieJoin")) + " — " + top.pct + "%";
   } else {
-    $("winnerBanner").innerHTML = RRG.t("sd.winnerPre") + avatarHTML(top) + " <b>" + escapeHTML(top.name || RRG.t("shell.player")) + "</b> — " + top.pct + "%";
+    $("winnerBanner").innerHTML = RRG.t("sd.winnerPre") + avatarHTML(top) + " <b>" + escapeHTML(top.name || RRG.t("shell.player")) + "</b> — " + sdNum(top.pct) + "%";
   }
   // v2.8.0: each finisher's title for this round and the session
   // points they earned sit with their row, once the session
@@ -1171,7 +1172,7 @@ function mpRenderLeaderboard(room){
     return "<tr><td>" + (index + 1) + "</td><td>" + avatarHTML(entry) + " <b>" + escapeHTML(entry.name || RRG.t("shell.player")) + "</b>" + acctAddButtonHTML(entry) +
       (entry.description ? "<span class=\"desc-line\">" + escapeHTML(entry.description) + "</span>" : "") +
       (def ? "<span class=\"title-line title-fly" + (def.key === "perfect" ? " title-fly-grand" : "") + "\" data-title-for=\"" + escapeHTML(entry.playerId) + "\">" + RRG.badge(def.art) + escapeHTML(sdTitleText(def.key)) + "</span>" : "") + "</td>" +
-      "<td><b>" + entry.pct + "%</b></td><td>" + entry.correct + " / " + entry.total + "</td>" +
+      "<td><b>" + sdNum(entry.pct) + "%</b></td><td>" + sdNum(entry.correct) + " / " + sdNum(entry.total) + "</td>" +
       "<td>" + escapeHTML(details.join(" · ")) + "</td><td>" + mpFormatDuration(entry.durationMs) + "</td></tr>";
   }).join("");
   // v2.25.0 (character pass): the winner's row rises under a
@@ -3918,7 +3919,7 @@ function mpRenderSessionBoard(room){
     const def = r.rec.titleKey ? titleDef(r.rec.titleKey) : null;
     return "<li><span class=\"player-line\">" + avatarHTML(r.player) + " <b>" + escapeHTML(r.player.name || RRG.t("shell.player")) + "</b>" +
       (r.player.isHost ? RRG.t("sd.hostTag") : (r.player.isCoHost ? RRG.t("sd.coHostTag") : "")) +
-      "<span class=\"session-points\" data-points=\"" + (r.rec.points || 0) + "\" data-pid=\"" + escapeHTML(r.id) + "\" data-wins=\"" + (r.rec.wins || 0) + "\">" + escapeHTML(RRG.t("sd.sessionPts", { n: (r.rec.points || 0) })) + ((r.rec.wins || 0) > 0 ? " · " + RRG.ic("trophy") + r.rec.wins : "") + "</span></span>" +
+      "<span class=\"session-points\" data-points=\"" + sdNum(r.rec.points) + "\" data-pid=\"" + escapeHTML(r.id) + "\" data-wins=\"" + sdNum(r.rec.wins) + "\">" + escapeHTML(RRG.t("sd.sessionPts", { n: (r.rec.points || 0) })) + ((r.rec.wins || 0) > 0 ? " · " + RRG.ic("trophy") + sdNum(r.rec.wins) : "") + "</span></span>" +
       (def ? "<span class=\"title-line title-fly" + (def.key === "perfect" ? " title-fly-grand" : "") + "\" data-title-for=\"" + escapeHTML(r.id) + "\">" + RRG.badge(def.art) + escapeHTML(sdTitleText(def.key)) + "</span>" : "") + "</li>";
   }).join("");
   // v2.25.0 (character pass): session points count UP to their
@@ -6125,9 +6126,8 @@ function passageHTML(passage){
   });
   return html;
 }
-function escapeHTML(s){
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
+// Room figures come from other people's devices: only a number is ever drawn.
+function sdNum(v){ return Number(v) || 0; }
 function refLabel(p){
   const endCh = p.endChapter || p.chapter;
   if (endCh !== p.chapter) return "Revelation " + p.chapter + ":" + p.from + " – " + endCh + ":" + p.to;
@@ -8246,6 +8246,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.106.0"></script>
+<script type="module" src="race3d.js?v=2.107.0"></script>
 </body>
 </html>

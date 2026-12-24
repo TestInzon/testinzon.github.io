@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.107.0] — 2026-12-24 AEDT — Safer rooms, safer sign-in
+
+**Status: 🚀 DEPLOYED to Test** (revert point cfbbb26). **Why:** the security check before Live. **Files:** safe.js (NEW), app-common.js, index.html, app.css, fast-victorious.html, stamp.html, friends.html, origin.html, fv-cine.js, every page (`?v=2.107.0`), tests/check-v21070.js (NEW), tests/check-v2-scripts.js, tests/check-v2712.js. EN + KO. No Firebase change.
+
+- **Rooms:** nothing another player's device writes can become part of the page any more. Everything read from the database passes one filter (safe.js), and the boards draw figures as numbers only.
+- **Sign-in on a second device:** the screen that asked shows a two-digit number, and the device that opens the email link has to type it. Opening the link on the same device is as quick as before.
+- **Framing:** the site hides itself when another site shows it in a frame.
+- **For the other pages:** any page that loads firebase-database-compat.js must load safe.js straight after it; the check says so.
+
+---
+
 ## 🚀 [2.106.0] — 2026-12-24 AEDT — A clean start on Live
 
 **Status: 🚀 DEPLOYED to Test, where it does nothing** (revert point a0c28c8). **Why:** this site will replace the one now at 13pages.github.io, and that one's saves should not carry over. **Files:** every page (one identical inline snippet, first in `<head>`; `?v=2.106.0`), tests/check-v21060.js (NEW). No words shown, so nothing to translate. No Firebase change.

@@ -34,10 +34,10 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.106.0">
-<link rel="stylesheet" href="status.css?v=2.106.0">
-<link rel="stylesheet" href="icons.css?v=2.106.0">
-<script src="icons.js?v=2.106.0"></script>
+<link rel="stylesheet" href="app.css?v=2.107.0">
+<link rel="stylesheet" href="status.css?v=2.107.0">
+<link rel="stylesheet" href="icons.css?v=2.107.0">
+<script src="icons.js?v=2.107.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -134,14 +134,14 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.106.0">
-<script src="nav-groups.js?v=2.106.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.107.0">
+<script src="nav-groups.js?v=2.107.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.106.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.106.0">
-<script src="sfx.js?v=2.106.0"></script>
-<script src="conn.js?v=2.106.0"></script>
-<script src="liquid-glass.js?v=2.106.0" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.107.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.107.0">
+<script src="sfx.js?v=2.107.0"></script>
+<script src="conn.js?v=2.107.0"></script>
+<script src="liquid-glass.js?v=2.107.0" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -205,7 +205,8 @@
     <h2 data-i18n="signin.checkEmail">Check your email</h2>
     <p class="ob-sub"><span data-i18n="signin.sentToPre">We sent a sign-in link to </span><b id="sentEmail"></b><span data-i18n="signin.sentToPost">.</span></p>
     <div id="sentWaitBlock" class="hidden">
-      <p class="ob-sub" data-i18n-html="signin.openAnyDevice">Open it on any device — that device will just verify, and <b>this screen will sign you in</b>.</p>
+      <p class="ob-sub" data-i18n-html="signin.openAnyDevice">Open it on any device. On a different one, type the number below there, and <b>this screen will sign you in</b>.</p>
+      <p class="ob-pair"><span data-i18n="signin.pairLabel">Your number</span><b id="pairNumber">--</b></p>
       <div class="ob-pulse"><span></span><span></span><span></span></div>
       <p class="ob-note" id="waitStatus" data-i18n="signin.waiting">Waiting for you to open the link…</p>
       <button type="button" class="ob-textbtn" id="waitCancelBtn" data-i18n="common.cancel">Cancel</button>
@@ -214,6 +215,18 @@
     <p class="ob-note" data-i18n="signin.spamNote">It comes from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
     <button type="button" class="ob-wide" id="resendBtn" data-i18n="signin.resend">↻ Resend the link</button>
     <button type="button" class="ob-textbtn" id="sentBackBtn" data-i18n="signin.diffEmail">Use a different email</button>
+  </div>
+
+  <div class="ob-step hidden" id="stepPair">
+    <div class="ob-mail"><span class="tp-ic tp-ic-key" aria-hidden="true"></span></div>
+    <h2 data-i18n="signin.pairH">Signing in on another device?</h2>
+    <p class="ob-sub" data-i18n="signin.pairSub">Type the number shown there. Didn't ask to sign in? Close this page: someone else typed your email, and nothing happens without the number.</p>
+    <div class="ob-field">
+      <label for="pairCode" data-i18n="signin.pairField">Number</label>
+      <input type="text" id="pairCode" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off">
+    </div>
+    <p class="field-error" id="pairError" role="alert"></p>
+    <button type="button" class="primary ob-wide" id="pairBtn" data-i18n="signin.pairBtn">Finish signing in</button>
   </div>
 
   <div class="ob-step hidden" id="stepVerified">
@@ -321,12 +334,13 @@
   <p class="note u-center" id="flowStatus"></p>
 </div>
 
-<script src="firebase-config.js?v=2.106.0"></script>
+<script src="firebase-config.js?v=2.107.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="safe.js?v=2.107.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.106.0"></script>
-<script src="app-common.js?v=2.106.0"></script>
+<script src="status.js?v=2.107.0"></script>
+<script src="app-common.js?v=2.107.0"></script>
 <script>
 "use strict";
 // ── Sign-in / entry page ──
@@ -362,7 +376,7 @@ function shake(){
   void card.offsetWidth;
   card.classList.add("shake");
 }
-const STEP_IDS = ["stepLoading", "stepChoice", "stepEmail", "stepSent", "stepVerified", "stepLinkGoogle", "stepConfirmEmail", "stepLinkProblem", "stepName", "stepAvatar", "stepDesc", "stepDone"];
+const STEP_IDS = ["stepLoading", "stepChoice", "stepEmail", "stepSent", "stepPair", "stepVerified", "stepLinkGoogle", "stepConfirmEmail", "stepLinkProblem", "stepName", "stepAvatar", "stepDesc", "stepDone"];
 function showStep(step){
   flow.step = step;
   STEP_IDS.forEach(function(id){ $(id).classList.toggle("hidden", id !== "step" + step.charAt(0).toUpperCase() + step.slice(1)); });
@@ -887,6 +901,7 @@ function startHandoffWait(){
   const pending = RRG.handoffPendingGet();
   if (!pending) return;
   flow.handoff = pending;
+  $("pairNumber").textContent = RRG.handoffNumber(pending.id);
   stopHandoffWait(false);
   handoffTimer = setInterval(pollHandoff, 3000);
   pollHandoff();
@@ -957,21 +972,41 @@ function claimHandoff(email, link){
     showLinkProblem(err);
   });
 }
-// The opening device's driver (the owner's rule): verify ONLY — write
-// the link back and show the dead-end Verified step. This path
-// never signs in here and never consumes the link. If
-// the write itself fails (connection, rules), fall back to the
-// ordinary v2.15.0 completion on this device so the player is
-// never stranded.
+// The opening device's driver: verify ONLY. It never signs in here and
+// never consumes the link. v2.107.0: it hands the link over only once the
+// player has typed the number the other device shows; a link somebody else
+// asked for stops at this step, because its number is on their screen. If
+// the write itself fails (connection, rules), fall back to the ordinary
+// v2.15.0 completion on this device so the player is never stranded.
 function attemptHandoffVerify(handoffId){
+  let tries = 0, busy = false;
   flow.suppressRoute = true;
-  setStatus(RRG.t("signin.verifying"));
-  RRG.handoffVerify(handoffId).then(function(){
-    setStatus("");
-    showStep("verified");
-  }).catch(function(){
-    attemptEmailLink(null);
-  });
+  setStatus("");
+  showStep("pair");
+  const input = $("pairCode"), go = function(){
+    if (busy || tries >= 3) return;
+    if (input.value.replace(/\D/g, "") !== RRG.handoffNumber(handoffId)){
+      tries++;
+      $("pairError").textContent = RRG.t(tries >= 3 ? "signin.pairStop" : "signin.pairWrong");
+      input.value = "";
+      if (tries >= 3){ input.disabled = true; $("pairBtn").disabled = true; } else input.focus();
+      shake();
+      return;
+    }
+    busy = true;
+    $("pairError").textContent = "";
+    $("pairBtn").disabled = true;
+    setStatus(RRG.t("signin.verifying"));
+    RRG.handoffVerify(handoffId).then(function(){
+      setStatus("");
+      showStep("verified");
+    }).catch(function(){
+      attemptEmailLink(null);
+    });
+  };
+  $("pairBtn").addEventListener("click", go);
+  input.addEventListener("keydown", function(ev){ if (ev.key === "Enter") go(); });
+  input.focus();
 }
 if (RRG.isEmailLink()){
   const handoffId = RRG.handoffIdFromUrl(window.location.href);

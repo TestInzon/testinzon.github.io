@@ -11,8 +11,13 @@
 
 // ── Tiny helpers ──
 const $ = function(id){ return document.getElementById(id); };
+// v2.107.0: quotes too. Most uses sit inside an attribute, where a bare quote
+// ends the value and whatever follows becomes part of the page. The game pages'
+// own copies are gone: this is the only one.
 function escapeHTML(s){
-  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
 }
 function lsGet(key){ try { return window.localStorage ? window.localStorage.getItem(key) : null; } catch(e){ return null; } }
 function lsSet(key, value){
@@ -1642,7 +1647,7 @@ function markedWordHTML(raw, mk){
   const cls = st === "missed" ? "w-missed" : st === "misspelt" ? "w-misspelt" : "w-wrong";
   const said = (mk && mk.said) || "";
   const tip = st === "missed" || !said ? rrgT("sd.youMissed") : rrgT(st === "misspelt" ? "sd.youTyped" : "sd.youPut") + said;
-  const escapeAttr = function(x){ return escapeHTML(x).replace(/"/g, "&quot;"); };
+  const escapeAttr = escapeHTML;
   return '<span class="' + cls + ' w-mark" role="button" tabindex="0" data-mark-tip="' + escapeAttr(tip) + '" aria-label="' + escapeAttr(String(raw).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "") + ". " + tip) + '">' + escapeHTML(raw) + "</span>";
 }
 RRG.markedWordHTML = markedWordHTML;
@@ -3183,7 +3188,14 @@ const RRG_STRINGS = {
   "signin.checkEmail": { en: "Check your email", ko: "이메일을 확인하세요" },
   "signin.sentToPre":  { en: "We sent a sign-in link to ", ko: "로그인 링크를 " },
   "signin.sentToPost": { en: ".", ko: "로 보냈어요." },
-  "signin.openAnyDevice": { en: "Open it on any device — that device will just verify, and <b>this screen will sign you in</b>.", ko: "어느 기기에서든 여세요 — 그 기기는 인증만 하고, <b>이 화면에서 로그인돼요</b>." },
+  "signin.openAnyDevice": { en: "Open it on any device. On a different one, type the number below there, and <b>this screen will sign you in</b>.", ko: "아무 기기에서나 열어도 돼요. 다른 기기라면 거기에 아래 숫자를 입력하세요. <b>로그인은 이 화면에서 돼요</b>." },
+  "signin.pairLabel":  { en: "Your number", ko: "내 숫자" },
+  "signin.pairH":      { en: "Signing in on another device?", ko: "다른 기기에서 로그인하는 중인가요?" },
+  "signin.pairSub":    { en: "Type the number shown there. Didn't ask to sign in? Close this page: someone else typed your email, and nothing happens without the number.", ko: "그 기기에 보이는 숫자를 입력하세요. 로그인을 요청하지 않았다면 이 페이지를 닫으세요. 다른 사람이 내 이메일을 입력한 거예요. 숫자가 없으면 아무 일도 일어나지 않아요." },
+  "signin.pairField":  { en: "Number", ko: "숫자" },
+  "signin.pairBtn":    { en: "Finish signing in", ko: "로그인 완료하기" },
+  "signin.pairWrong":  { en: "That isn't the number. Check the screen you're signing in on.", ko: "숫자가 달라요. 로그인하려는 화면을 확인하세요." },
+  "signin.pairStop":   { en: "That's three tries. Send a fresh link from the device you're signing in on.", ko: "세 번 틀렸어요. 로그인하려는 기기에서 새 링크를 보내세요." },
   "signin.waiting":    { en: "Waiting for you to open the link…", ko: "링크를 열기를 기다리는 중…" },
   "signin.plainNote":  { en: "Open it — on this device, if you can — to finish signing in.", ko: "로그인을 마치려면, 가능하면 이 기기에서 여세요." },
   "signin.resend":     { en: "↻ Resend the link", ko: "↻ 링크 다시 보내기" },
@@ -5191,6 +5203,15 @@ RRG.validHandoffId = function(id){
   return typeof id === "string" && /^[A-Z2-9]{20,}$/.test(id) &&
     id.split("").every(function(ch){ return CODE_CHARS.indexOf(ch) !== -1; });
 };
+// v2.107.0: the two-digit number that ties the two devices together. The
+// device asking to sign in shows it, and the one that opens the link has to
+// type it. Without this, anybody could ask for a link to somebody else's
+// email and be signed in as them the moment they opened it.
+RRG.handoffNumber = function(id){
+  let h = 7;
+  String(id || "").split("").forEach(function(ch){ h = (h * 31 + ch.charCodeAt(0)) % 1000003; });
+  return String(10 + h % 90);
+};
 RRG.handoffIdFromUrl = function(url){
   const m = /[?&]handoff=([A-Za-z0-9]+)/.exec(String(url || ""));
   return m && RRG.validHandoffId(m[1]) ? m[1] : "";
@@ -7132,11 +7153,11 @@ function rrgFpHTML(fuid){
   // The Invite pill and its chooser: all three games.
   const actions = !showActions ? "" : choosing
     ? '<p class="note fp-choose-note">' + RRG.t("home.inviteNote", { name: escapeHTML(info.name || (fb && fb.name) || RRG.t("shell.player")) }) + '</p>' +
-      '<button type="button" class="tc-play fp-send" data-fp-invite-pick="showdown" data-fp-invite-friend="' + fuid + '">' + RRG.label("home.pickShowdown") + '</button>' +
-      '<button type="button" class="tc-play fp-send" data-fp-invite-pick="stamp" data-fp-invite-friend="' + fuid + '">' + RRG.label("home.pickStamp") + '</button>' +
-      '<button type="button" class="tc-play fp-send" data-fp-invite-pick="impostor" data-fp-invite-friend="' + fuid + '">' + RRG.label("home.pickImpostor") + '</button>' +
+      '<button type="button" class="tc-play fp-send" data-fp-invite-pick="showdown" data-fp-invite-friend="' + escapeHTML(fuid) + '">' + RRG.label("home.pickShowdown") + '</button>' +
+      '<button type="button" class="tc-play fp-send" data-fp-invite-pick="stamp" data-fp-invite-friend="' + escapeHTML(fuid) + '">' + RRG.label("home.pickStamp") + '</button>' +
+      '<button type="button" class="tc-play fp-send" data-fp-invite-pick="impostor" data-fp-invite-friend="' + escapeHTML(fuid) + '">' + RRG.label("home.pickImpostor") + '</button>' +
       '<button type="button" class="small fp-back" data-fp-invite-back="1">' + RRG.t("common.back") + '</button>'
-    : '<button type="button" class="tc-play fp-invite" data-fp-invite="' + fuid + '">' + RRG.label("home.inviteToGame") + '</button>';
+    : '<button type="button" class="tc-play fp-invite" data-fp-invite="' + escapeHTML(fuid) + '">' + RRG.label("home.inviteToGame") + '</button>';
   return profilePreviewHTML(
     { name: info.name || (fb && fb.name) || RRG.t("shell.player"), avatarId: info.avatarId || (fb && fb.avatarId) || "", description: info.description || ((RRG.friendReqInfo || {})[fuid] || {}).description || (fb && fb.description) || "", badge: (fb && fb.badge) || "", badgeIc: (fb && fb.badgeIc) || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
     { trackers: info.trackers, online: online }
@@ -7199,7 +7220,6 @@ function rrgFpClose(){
     // any more, focus simply stays put.)
     if (uid){
       const k = document.querySelector('[data-menu="' + uid + '"]') ||
-                document.querySelector('[data-dm-menu="' + uid + '"]') ||
                 (rrgFp.returnEl && document.contains(rrgFp.returnEl) ? rrgFp.returnEl : null);
       if (k){ try { k.focus({ preventScroll: true }); } catch(e){} }
     }

@@ -15,7 +15,7 @@
   "use strict";
   function still(){ return typeof sdReducedMotion === "function" ? sdReducedMotion() : !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
   function snd(k, a, b){ try { if (window.TPSfx && TPSfx[k]) return TPSfx[k](a, b); } catch(e){} }
-  function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   var root = null, scene = "", timers = [], anims = [], busyUntil = 0, waiting = [];
   function el(){
     if (root) return root;

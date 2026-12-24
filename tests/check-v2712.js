@@ -52,7 +52,7 @@ files.forEach(function(f){
 ok(/"sd\.hostTag":\s*\{ en: " · Host", ko: " · 호스트" \}/.test(common), "host tag keeps its separator, EN and KO");
 ok(/"sd\.coHostTag":\s*\{ en: " · Co-host", ko: " · 공동 호스트" \}/.test(common), "co-host tag keeps its separator, EN and KO");
 const fv = read("fast-victorious.html");
-ok(fv.indexOf('" · " + RRG.ic("trophy") + r.rec.wins') !== -1, "F&V session wins tail has its gap and trophy icon (same as the count-up)");
+ok(fv.indexOf('" · " + RRG.ic("trophy") + sdNum(r.rec.wins)') !== -1, "F&V session wins tail has its gap and trophy icon (same as the count-up)");
 ok(fv.indexOf('" ·" + r.rec.wins') === -1, "F&V wins tail no longer glues the dot to the number");
 const imp = read("impostor.html");
 ok(imp.indexOf('<li><span class="note">\' + escapeHTML(RRG.t("imp.tallyEmpty"))') !== -1, "Impostor empty tally reads as a small note, like F&V and Stamp");
