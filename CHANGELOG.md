@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.99.0] — 2026-12-24 AEDT — Impostor: its new cover, and the wolf card to match
+
+**Status: 🚀 DEPLOYED to Test** (revert point e7e1d39). **Asked by:** the owner ("match the wolf to the picture made there", "just put into test right away", Dec 24). **Files:** assets/covers/cover-impostor.webp and cover-impostor-en.webp, assets/cards/impostor-back-wolf-hood.webp, app-common.js, home.html, impostor.html, every page (`?v=2.99.0`), tests/check-v2950.js. No words changed. No Firebase change.
+
+- **New cover, English and Korean:** Finn, Wommy and Maggie round a lantern, each suspecting the others, and the wolf in a plain fleece behind them. Made in Canva. It replaces the wolf icon on blue on Home and on the game card.
+- **The wolf card** is redrawn as the same wolf. The old one wore the original sheep's horns, wool and shirt; it has left the site.
+- **Checks:** check-v2950 (11) now knows the old wolf card too, and refuses unused pictures in assets/cards/ as well.
+
 ## 🚀 [2.98.0] — 2026-12-24 AEDT — Stamp the Word: a reason to come back
 
 **Status: 🚀 DEPLOYED to Test** (revert point e62e4e6). **Asked by:** the owner ("Build all concurrently if it doesn't break the other operations", 24 Dec 2026). **Files:** stamp.html, stamp-words.js (NEW), review.html, review-page.js, profile.html, app-common.js (words), app.css, every page (`?v=2.98.0`), tests/check-v2980.js (NEW), check-v2-scripts.js, check-v2890.js, check-v2901.js, check-v2930.js. EN + KO. **No Firebase rules change:** results go into the player's own `stats/stamp`, which the rules already let only them write.

@@ -7743,16 +7743,15 @@ const GAME_CARDS = {
     icon: "assets/icons/icon-stamp.png",
     desc: "The verse is there — with words missing. Stamp them in and race the clock."
   },
-  /* The owner, 24 Dec 2026: Impostor is back. Its old cover shows two of
-     the original five characters, which must not appear, so until the
-     new cover is approved the wolf icon stands on plain blue in the
-     cover's place (coverIsIcon: app.css, .cover-icon). When the new
-     cover comes: set cover and coverEn, drop coverIsIcon. */
+  /* The owner, 24 Dec 2026: Impostor is back. Its old cover showed two of
+     the original five characters, which must not appear. The new one
+     has Finn, Wommy and Maggie, and the wolf in a plain fleece: the
+     same wolf as on the unmasking card (impostor.html). */
   impostor: {
     title: "Impostor",
     url: "impostor.html",
-    cover: "assets/icons/icon-impostor.webp",
-    coverIsIcon: true,
+    cover: "assets/covers/cover-impostor.webp",
+    coverEn: "assets/covers/cover-impostor-en.webp",
     icon: "assets/icons/icon-impostor.webp",
     desc: "Everyone knows the word but one. Give a clue, debate, and find the impostor."
   }

@@ -2,9 +2,10 @@
 // The owner, 24 Dec 2026: no approval to use the Eagle, Pink Tiger, Blue Lion,
 // Chick and Sheep. No page used them, but their pictures and the old
 // Impostor cover could still be opened by address.
-// Fails if: one of the six files comes back, under any name; a page, script
+// v2.99.0: the wolf card wore the sheep's horns and shirt; a new one replaced it.
+// Fails if: one of the seven files comes back, under any name; a page, script
 // or style points at one; one of the five rejoins the cast; an old pick
-// shows anything but one of the ten; or avatars/ or assets/covers/ holds a
+// shows anything but one of the ten; or avatars/, assets/covers/ or assets/cards/ holds a
 // picture the site doesn't use (how these six stayed behind).
 // node tests/check-v2950.js
 const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto");
@@ -30,7 +31,8 @@ const GONE = {
   "cb7b024aebbe6456396109a2d56835a8372d79e32688f65356f3ab0c014a2c65": "lion",
   "cfdb3b3bc8ec3b343c54c3c934ebbe7c03f7df185a32901783c4d6ead48d3319": "sheep",
   "44b47283fc2e72d8105c6d08bd745d4fcfb259be73d5e672553e1e22e77faf10": "tiger",
-  "d6c535daf017054119cdefd06674566eefa6ab75ae54f117734196eade7b0261": "the old Impostor cover"
+  "d6c535daf017054119cdefd06674566eefa6ab75ae54f117734196eade7b0261": "the old Impostor cover",
+  "dad18600e78216a0a9af03426713961eb81157a812bfb9242d3af4ebedd5576c": "the old wolf card, in the sheep's horns and shirt"
 };
 function drawing(b){
   const parts = [];
@@ -42,6 +44,9 @@ function drawing(b){
     while (i + 4 <= b.length && b[i + 1] !== 0xda) i += 2 + b.readUInt16BE(i + 2);
     parts.push(b.subarray(i));
   }
+  if (b.length > 12 && b.toString("latin1", 8, 12) === "WEBP")
+    for (let i = 12; i + 8 <= b.length; i += 8 + b.readUInt32LE(i + 4) + (b.readUInt32LE(i + 4) & 1))
+      if (/^VP8[ L]$/.test(b.toString("latin1", i, i + 4))) parts.push(b.subarray(i + 8, i + 8 + b.readUInt32LE(i + 4)));
   return crypto.createHash("sha256").update(Buffer.concat(parts)).digest("hex");
 }
 const picture = /\.(png|jpe?g|webp|avif|gif|svg|ico)$/i;
@@ -53,7 +58,7 @@ for (const f of pics){
   if (same) check(f + " is " + same, false);
   if (/^(chick|eagle|lion|sheep|tiger)\b/.test(base) || /impostor-jojo/.test(base)) check(f + " carries an original character's name", false);
 }
-check("none of the six files is back", fail === 0);
+check("none of the seven files is back", fail === 0);
 
 const code = files.filter(f => /\.(html|js|css|json|svg)$/.test(f) && !f.startsWith("tests/"));
 const named = /(?:^|[\/"'(=])(?:chick|eagle|lion|sheep|tiger)\.(?:png|jpe?g|webp|svg)|cover-impostor-jojo/i;
@@ -69,11 +74,13 @@ const cast = ctx.T.AVATARS;
 check("the cast is ten, with none of the five", cast.length === 10 && !cast.some(c => FIVE.includes(c.id)));
 FIVE.forEach(id => check("an old pick of " + id + " shows Finn", /src="avatars\/dolphin\.png"/.test(ctx.T.avatarHTML({ avatarId: id }))));
 
-// Nothing left lying in the two folders they were left in.
+// Nothing left lying in the folders they were left in.
 const inUse = new Set(cast.map(c => c.src));
 for (const m of app.matchAll(/\bcover(?:En)?: "([^"]+)"/g)) inUse.add(m[1]);
-const spare = files.filter(f => /^(avatars|assets\/covers)\//.test(f) && !inUse.has(f));
-check("avatars/ and assets/covers/ hold only what the site uses" + (spare.length ? ": " + spare.join(", ") : ""), !spare.length);
+const imp = fs.readFileSync(path.join(root, "impostor.html"), "utf8");
+for (const m of imp.matchAll(/const IMP_CARD_(?:FRONT|BACK) = "([^"]+)"/g)) inUse.add(m[1]);
+const spare = files.filter(f => /^(avatars|assets\/(covers|cards))\//.test(f) && !inUse.has(f));
+check("avatars/, assets/covers/ and assets/cards/ hold only what the site uses" + (spare.length ? ": " + spare.join(", ") : ""), !spare.length);
 check("every one in use is there", [...inUse].every(f => files.includes(f)));
 console.log("check-v2950: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

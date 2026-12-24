@@ -11,10 +11,10 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.98.0">
-<link rel="stylesheet" href="status.css?v=2.98.0">
-<link rel="stylesheet" href="icons.css?v=2.98.0">
-<script src="icons.js?v=2.98.0"></script>
+<link rel="stylesheet" href="app.css?v=2.99.0">
+<link rel="stylesheet" href="status.css?v=2.99.0">
+<link rel="stylesheet" href="icons.css?v=2.99.0">
+<script src="icons.js?v=2.99.0"></script>
 <!-- v2.10.0: the game covers are preloaded so a title card
      opens with its art already in hand — instant, no pop-in.
      v2.27.0: the Impostor cover's preload leaves with the game
@@ -76,8 +76,8 @@
     var v = window.localStorage.getItem("tp_lang");
     if (v !== "en" && v !== "ko") v = window.__tpLang || (/^ko/i.test(window.navigator.language || "") ? "ko" : "en");
     var files = v === "ko"
-      ? ["cover-origin-rebuilt.webp", "cover-showdown-rebuilt.webp", "cover-stamp-rebuilt.webp"]
-      : ["cover-origin-rebuilt-en.webp", "cover-showdown-rebuilt-en.webp", "cover-stamp-rebuilt-en.webp"];
+      ? ["cover-origin-rebuilt.webp", "cover-showdown-rebuilt.webp", "cover-stamp-rebuilt.webp", "cover-impostor.webp"]
+      : ["cover-origin-rebuilt-en.webp", "cover-showdown-rebuilt-en.webp", "cover-stamp-rebuilt-en.webp", "cover-impostor-en.webp"];
     for (var i = 0; i < files.length; i++){
       var l = document.createElement("link");
       l.rel = "preload"; l.as = "image"; l.href = "assets/covers/" + files[i];
@@ -137,18 +137,18 @@
 })();
 </script>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.98.0">
-<script src="grand.js?v=2.98.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.98.0">
+<link rel="stylesheet" href="grand.css?v=2.99.0">
+<script src="grand.js?v=2.99.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.99.0">
 <!-- v2.52.0: spaced review — the Today card and the review sheet (review.js). -->
-<link rel="stylesheet" href="review.css?v=2.98.0">
-<script src="nav-groups.js?v=2.98.0" defer></script>
+<link rel="stylesheet" href="review.css?v=2.99.0">
+<script src="nav-groups.js?v=2.99.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.98.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.98.0">
-<script src="sfx.js?v=2.98.0"></script>
-<script src="conn.js?v=2.98.0"></script>
-<script src="liquid-glass.js?v=2.98.0" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.99.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.99.0">
+<script src="sfx.js?v=2.99.0"></script>
+<script src="conn.js?v=2.99.0"></script>
+<script src="liquid-glass.js?v=2.99.0" defer></script>
 </head>
 <body class="grand">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -286,10 +286,9 @@
         <div class="tile-cta"><span data-i18n="home.play">Play</span></div>
       </a>
       <!-- The owner, 24 Dec 2026: "Let's show impostor in the menu so we can
-           test". Its new cover is still being made, so the wolf icon
-           stands on plain blue in the cover's place (.cover-icon). -->
+           test". -->
       <a class="game-tile" href="impostor.html">
-        <div class="tile-visual cover-icon"><img class="tile-icon" src="assets/icons/icon-impostor.webp" alt=""><img class="tile-cover" data-cover="impostor" alt="" width="1280" height="720" decoding="async"></div>
+        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-impostor.webp" alt=""><img class="tile-cover" data-cover="impostor" alt="" width="1280" height="720" decoding="async"></div>
         <div class="tile-title" data-i18n="nav.impostor">Impostor</div>
         <div class="tile-sub" data-i18n="home.tileImpostorSub">One player doesn't know the word. Give a clue, debate and find them, with bots or friends, 3 to 10 players.</div>
         <div class="tile-cta"><span data-i18n="home.play">Play</span></div>
@@ -299,14 +298,14 @@
 
 </div>
 
-<script src="firebase-config.js?v=2.98.0"></script>
+<script src="firebase-config.js?v=2.99.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.98.0"></script>
-<script src="app-common.js?v=2.98.0"></script>
-<script src="review.js?v=2.98.0"></script>
-<script src="goals.js?v=2.98.0"></script>
+<script src="status.js?v=2.99.0"></script>
+<script src="app-common.js?v=2.99.0"></script>
+<script src="review.js?v=2.99.0"></script>
+<script src="goals.js?v=2.99.0"></script>
 <script>
 "use strict";
 // ── Homepage hub ──
