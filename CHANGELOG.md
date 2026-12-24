@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.106.0] — 2026-12-24 AEDT — A clean start on Live
+
+**Status: 🚀 DEPLOYED to Test, where it does nothing** (revert point a0c28c8). **Why:** this site will replace the one now at 13pages.github.io, and that one's saves should not carry over. **Files:** every page (one identical inline snippet, first in `<head>`; `?v=2.106.0`), tests/check-v21060.js (NEW). No words shown, so nothing to translate. No Firebase change.
+
+- **Added:** the first page a visitor opens at 13pages.github.io clears what the old site kept in their browser: `thirteenPages`, `thirteenPagesKbHint` and the older `heavenlyExamBuddy`. Those three are all it ever wrote, in every version of its history. It then leaves a mark (`tp_clean_start`) and never runs again in that browser.
+- **Kept:** sign-ins, invites, settings, progress on an account, and any save made by this site.
+- **Only at that address.** Test, a local copy or any other address is left alone.
+- **Can't do:** a copy of the old page that a browser still holds (GitHub Pages lets it keep one for 10 minutes), or an old tab left open, shows until it is reloaded. An address the old site never had, such as `/home.html`, always opens the new site.
+- **New pages** need the snippet too; the check fails without it.
+
+---
+
 ## 🚀 [2.105.0] — 2026-12-24 AEDT — Private messages are gone
 
 **Status: 🚀 DEPLOYED to Test** (revert point c6b5502). **Why:** they had been hidden since v2.27.0 and won't be part of the site for now. **Files:** messages.html (REMOVED), app-common.js, origin.html, settings.html, friends.html, app.css, icons.js, firebase-config.js, SHELL-SPEC.md, every page (`?v=2.105.0`), tests/check-v2468.js (now guards the removal), tests/check-v21050.js (NEW). EN + KO. No Firebase change.

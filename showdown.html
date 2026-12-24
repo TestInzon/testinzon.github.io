@@ -2,6 +2,29 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+// ── Clean start on Live (v2.106.0) ──
+// The site that stood at 13pages.github.io before this one kept its
+// saves in the browser under the three keys below, and nothing else.
+// A visitor's first page here clears them, once, before any other
+// script reads storage; everything they do afterwards stays. It does
+// nothing at any other address, Test included. A sign-in is never
+// touched, nor a save this site made (only ours carries "nl"). The
+// snippet is identical in every page and stays the first script:
+// tests/check-v21060.js.
+(function(){
+  if (window.location.hostname !== "13pages.github.io") return;
+  try {
+    var ls = window.localStorage, done = "tp_clean_start";
+    if (ls.getItem(done)) return;
+    try { ls.setItem(done, "1"); } catch(e){}
+    if ((ls.getItem("thirteenPages") || "").indexOf('"nl":') < 0) ls.removeItem("thirteenPages");
+    ls.removeItem("thirteenPagesKbHint");
+    ls.removeItem("heavenlyExamBuddy");
+    if (!ls.getItem(done)) ls.setItem(done, "1"); // full storage: there is room now
+  } catch(e){} // storage blocked: nothing was saved, nothing to clear
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Fast &amp; Victorious — moved</title>

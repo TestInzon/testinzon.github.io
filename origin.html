@@ -2,6 +2,29 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+// ── Clean start on Live (v2.106.0) ──
+// The site that stood at 13pages.github.io before this one kept its
+// saves in the browser under the three keys below, and nothing else.
+// A visitor's first page here clears them, once, before any other
+// script reads storage; everything they do afterwards stays. It does
+// nothing at any other address, Test included. A sign-in is never
+// touched, nor a save this site made (only ours carries "nl"). The
+// snippet is identical in every page and stays the first script:
+// tests/check-v21060.js.
+(function(){
+  if (window.location.hostname !== "13pages.github.io") return;
+  try {
+    var ls = window.localStorage, done = "tp_clean_start";
+    if (ls.getItem(done)) return;
+    try { ls.setItem(done, "1"); } catch(e){}
+    if ((ls.getItem("thirteenPages") || "").indexOf('"nl":') < 0) ls.removeItem("thirteenPages");
+    ls.removeItem("thirteenPagesKbHint");
+    ls.removeItem("heavenlyExamBuddy");
+    if (!ls.getItem(done)) ls.setItem(done, "1"); // full storage: there is room now
+  } catch(e){} // storage blocked: nothing was saved, nothing to clear
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>13 Pages Origin — 13 Pages Project</title>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
@@ -1895,20 +1918,20 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.105.0">
-<script src="grand.js?v=2.105.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.105.0">
-<link rel="stylesheet" href="icons.css?v=2.105.0">
-<script src="icons.js?v=2.105.0"></script>
-<script src="nav-groups.js?v=2.105.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.106.0">
+<script src="grand.js?v=2.106.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.106.0">
+<link rel="stylesheet" href="icons.css?v=2.106.0">
+<script src="icons.js?v=2.106.0"></script>
+<script src="nav-groups.js?v=2.106.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.105.0">
-<link rel="stylesheet" href="status.css?v=2.105.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.105.0">
-<script src="sfx.js?v=2.105.0"></script>
-<script src="conn.js?v=2.105.0"></script>
-<script src="status.js?v=2.105.0"></script>
-<script src="liquid-glass.js?v=2.105.0" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.106.0">
+<link rel="stylesheet" href="status.css?v=2.106.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.106.0">
+<script src="sfx.js?v=2.106.0"></script>
+<script src="conn.js?v=2.106.0"></script>
+<script src="status.js?v=2.106.0"></script>
+<script src="liquid-glass.js?v=2.106.0" defer></script>
 </head>
 <body class="grand">
 
