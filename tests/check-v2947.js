@@ -31,6 +31,8 @@ check("the hold covers every button and player row in the game, before its own h
 
 check("the debate keeps the chat box in view, not the title", /const whole = [^\n]*phase !== "debate"/.test(html));
 
+check("the last impostor starts the next round, even after the host refreshes", /updates\["imp\/lastImpostorId"\] = impState\.deal\.impostorId/.test(html) && /const prevImp = \(room\.imp && room\.imp\.lastImpostorId\) \|\|/.test(html));
+
 // 2. The reveal: words out first, then the backdrop, and no taps through it.
 check("the reveal catches taps while it is up", /#impAnnounce\{[^}]*pointer-events:auto/.test(css));
 check("only 'clearing' clears the backdrop", /#impAnnounce\.clearing\{[^}]*background:transparent/.test(css) && !/#impAnnounce\.flying\{/.test(css));

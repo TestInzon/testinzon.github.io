@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.95.1] — 2026-12-24 AEDT — Impostor: the last impostor starts, even after a refresh
+
+**Status: 🚀 DEPLOYED to Test** (revert point 4006936). **Asked by:** the owner (stress test Impostor, Dec 24 call). **Files:** impostor.html, every page (`?v=2.95.1`), tests/check-v2947.js. No words changed. No database rules change.
+
+- **First clue:** the last round's impostor gives the first clue of the next. Only the host's open page remembered who that was, so after the host refreshed in the lobby, or a new host took over, the host started again. The room now remembers it.
+- **Checks:** check-v2947 (14), and eight rounds played with and without a refresh.
+
+---
+
 ## 🚀 [2.96.0] — 2026-12-24 AEDT — Impostor is back in the menus
 
 **Status: 🚀 DEPLOYED to Test** (revert point b81862e). **Asked by:** the owner ("Let's show impostor in the menu so we can test", 24 Dec 2026). **Files:** home.html, app-common.js, friends.html, origin.html, app.css, grand.css, assets/icons/icon-impostor.webp (NEW, the same icon at a tenth of the size), SHELL-SPEC.md, every page (`?v=2.96.0`), tests/check-v2960.js (NEW), tests/check-v2460.js, check-v2940.js. EN + KO. No Firebase change.
