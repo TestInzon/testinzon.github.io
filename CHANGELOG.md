@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.94.9] — 2026-12-24 AEDT — Impostor: the last of the double tap
+
+**Status: 🚀 DEPLOYED to Test** (revert point db39d82). **Asked by:** the owner (stress test Impostor, Dec 24 call). **Files:** impostor.html, every page (`?v=2.94.9`), tests/check-v2947.js. No words changed. No Firebase change. Found on a second round on Test.
+
+- **Double tap on "Back to the lobby"** could still open the menu of the player underneath; player rows now rest with the buttons.
+- **The round's title** stays in view in the vote and the result too, whenever both fit above the chat button.
+- **Checks:** check-v2947 (12).
+
+---
+
 ## 🚀 [2.94.8] — 2026-12-24 AEDT — Phone lobby during a round: names in full
 
 **Status: 🚀 DEPLOYED to Test** (revert point 04ae633). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** lobby.css, every page (`?v=2.94.8`), tests/check-v2920.js. No words changed. No Firebase change.
