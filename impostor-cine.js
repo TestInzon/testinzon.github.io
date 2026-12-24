@@ -8,7 +8,7 @@
    how it is shown. The page calls ImpCine.sync(room) after every draw,
    and this file compares it with the last one:
      a round starts   → the deal: your card, face down, tap to turn it
-     debate, vote     → a title card that never takes a tap
+     debate, vote, tie → a title card that never takes a tap
      the vote is over → the verdict: who the room chose, then the wolf
      a last guess     → the guess, then the word
      the results      → the points count up
@@ -360,7 +360,7 @@
     const imp = room.imp || {}, lobby = room.status === "lobby";
     return { code: impState.code, lobby: lobby, round: room.round || 0, phase: lobby ? "lobby" : imp.phase || "clues",
       players: Object.keys(room.players || {}), turn: lobby ? "" : imp.turnPid || "",
-      clues: lobby ? 0 : Object.keys(imp.clues || {}).length, votes: lobby ? 0 : Object.keys(imp.votes || {}).length,
+      clues: lobby ? 0 : Object.keys(imp.clues || {}).length, votes: lobby ? 0 : Object.keys(imp.votes || {}).length, tie: !lobby && !!imp.tie && !imp.tiePick,
       myVote: !lobby && !!(imp.votes || {})[impState.playerId] };
   }
   function sync(room){
@@ -381,6 +381,7 @@
         if (li.length) again(li[li.length - 1], "cine-land");
       }
       if (is.votes > was.votes) sfx(is.myVote && !was.myVote ? "stamp" : "tick");
+      if (is.tie && !was.tie) title(t("imp.cineTie"), room.hostId === impState.playerId ? t("imp.cineTieYou") : t("imp.cineTieHost", { name: impPlayerName(room, room.hostId) }), "sting", "danger");
       if (is.turn !== was.turn && is.turn === impState.playerId) yourTurn(350);
       return;
     }

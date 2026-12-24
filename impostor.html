@@ -11,11 +11,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.100.0">
-<link rel="stylesheet" href="status.css?v=2.100.0">
-<link rel="stylesheet" href="icons.css?v=2.100.0">
-<link rel="stylesheet" href="logo-shine.css?v=2.100.0">
-<script src="icons.js?v=2.100.0"></script>
+<link rel="stylesheet" href="app.css?v=2.100.1">
+<link rel="stylesheet" href="status.css?v=2.100.1">
+<link rel="stylesheet" href="icons.css?v=2.100.1">
+<link rel="stylesheet" href="logo-shine.css?v=2.100.1">
+<script src="icons.js?v=2.100.1"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -68,13 +68,13 @@
 })();
 </script>
 <!-- v2.94.0: the shared menu, pills, sounds and connection care, as on every page. -->
-<link rel="stylesheet" href="nav-groups.css?v=2.100.0">
-<script src="nav-groups.js?v=2.100.0" defer></script>
-<link rel="stylesheet" href="shell-pills.css?v=2.100.0">
-<link rel="stylesheet" href="impostor-cine.css?v=2.100.0">
-<script src="sfx.js?v=2.100.0"></script>
-<script src="conn.js?v=2.100.0"></script>
-<script src="liquid-glass.js?v=2.100.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.100.1">
+<script src="nav-groups.js?v=2.100.1" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.100.1">
+<link rel="stylesheet" href="impostor-cine.css?v=2.100.1">
+<script src="sfx.js?v=2.100.1"></script>
+<script src="conn.js?v=2.100.1"></script>
+<script src="liquid-glass.js?v=2.100.1" defer></script>
 </head>
 <body class="narrow menu-drawer">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -288,12 +288,12 @@
 </div>
 <div id="impPlayerMenu" class="player-menu hidden" role="menu"></div>
 
-<script src="firebase-config.js?v=2.100.0"></script>
-<script src="status.js?v=2.100.0"></script>
-<script src="app-common.js?v=2.100.0"></script>
-<script src="impostor-bank.js?v=2.100.0"></script>
+<script src="firebase-config.js?v=2.100.1"></script>
+<script src="status.js?v=2.100.1"></script>
+<script src="app-common.js?v=2.100.1"></script>
+<script src="impostor-bank.js?v=2.100.1"></script>
 <!-- the film: scenes and sound, told by the page what is true -->
-<script src="impostor-cine.js?v=2.100.0"></script>
+<script src="impostor-cine.js?v=2.100.1"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -628,6 +628,24 @@ function impPickRandom(list, rand){
 // entry's attribute tags serve as clues, then pairs of them — a word has six
 // clues, so in a room of ten the last bots used to say "holy" or
 // "well known" and were voted out for it.
+// v2.100.1: a bot doesn't hand back a word somebody already used ("Waiting
+// for a wedding", then "wedding") while it still has another clue to give.
+const IMP_SMALL_WORDS = ["the", "and", "his", "her", "for", "with", "from", "who", "all", "are", "was", "one"];
+function impFreshClues(legal, givenClues){
+  const used = [];
+  (givenClues || []).forEach(function(p){
+    (typeof p === "string" ? [p] : p ? [p.text, p.ko] : []).forEach(function(t){ used.push.apply(used, impTokens(t)); });
+  });
+  const same = function(a, b){
+    const short = a.length <= b.length ? a : b, long = short === a ? b : a;
+    if (short.length < (IMP_HANGUL.test(short) ? 2 : 3) || IMP_SMALL_WORDS.indexOf(short) !== -1) return false;
+    return short === long || (short.length >= (IMP_HANGUL.test(short) ? 2 : 4) && long.indexOf(short) === 0);
+  };
+  const fresh = legal.filter(function(c){
+    return !impTokens(c.t).concat(impTokens(c.k)).some(function(a){ return used.some(function(b){ return same(a, b); }); });
+  });
+  return fresh.length ? fresh : legal;
+}
 function impLegalClues(entry, givenClues){
   const legal = function(c){
     return !impClueError(c.t, impWordForms(entry), givenClues) &&
@@ -694,7 +712,7 @@ function impBotChooseDecoy(entries, difficulty, rand){
 function impBotPickClue(decoyEntry, entries, difficulty, givenClues, rand){
   const rng = rand || Math.random;
   if (!decoyEntry) return null;
-  const legal = impLegalClues(decoyEntry, givenClues);
+  const legal = impFreshClues(impLegalClues(decoyEntry, givenClues), givenClues);
   if (!legal.length) return null;
   if (difficulty === "easy"){
     const generic = legal.filter(function(c){ return c.s === 1; });
@@ -718,7 +736,7 @@ function impBotPickClue(decoyEntry, entries, difficulty, givenClues, rand){
 function impBotFaithfulClue(entry, difficulty, givenClues, rand){
   const rng = rand || Math.random;
   if (!entry) return null;
-  const legal = impLegalClues(entry, givenClues);
+  const legal = impFreshClues(impLegalClues(entry, givenClues), givenClues);
   if (!legal.length) return null;
   let pool = legal;
   if (difficulty === "easy") pool = legal.filter(function(c){ return c.s === 1; });
@@ -2723,7 +2741,7 @@ function impFinishRound(room, imp, deal, accusedId, stealPicks){
       "imp/voteEndsAt": null, "imp/turnEndsAt": null, "imp/stealEndsAt": null
     });
     impChatPushEventT(scored.caught ? (stealSuccess ? "imp.eventResultSteal" : "imp.eventResultCaught") : "imp.eventResultAway", { wordKey: deal.word });
-    impBotReactions(room);
+    impBotReactions(room, result);
   });
 }
 function impNextRound(){
@@ -3096,7 +3114,15 @@ function impBotDoSteal(botId){
 }
 const IMP_BOT_AGREE = ["imp.botAgree1", "imp.botAgree2", "imp.botAgree3", "imp.botAgree4", "imp.botAgree5"];
 const IMP_BOT_SUSPECT = ["imp.botSuspect1", "imp.botSuspect2", "imp.botSuspect3"];
-const IMP_BOT_REACT = ["imp.botReact1", "imp.botReact2", "imp.botReact3", "imp.botReact4", "imp.botReact5"];
+// v2.100.1: a bot's last word fits its round (the impostor used to say
+// "I had no idea!" right after guessing the word).
+function impBotReactLines(pid, result, votes){
+  const lines = ["imp.botReact2", "imp.botReact4"];
+  if (pid === result.impostorId){ if (result.caught && !result.stealSuccess) lines.push("imp.botReact3"); return lines; }
+  lines.push((votes || {})[pid] === result.impostorId ? "imp.botReact1" : "imp.botReact5");
+  if (result.stealSuccess) lines.push("imp.botReact3");
+  return lines;
+}
 function impBotDebateLines(room, imp){
   const deal = impHostDeal();
   if (!deal) return;
@@ -3140,11 +3166,11 @@ function impBotDebateLines(room, imp){
     }
   });
 }
-function impBotReactions(room){
+function impBotReactions(room, result){
   impSeatedIds(room).forEach(function(pid){
     const p = room.players[pid];
     if (!p || !p.isBot || Math.random() > 0.3) return;
-    const line = impPickRandom(IMP_BOT_REACT, Math.random);
+    const line = impPickRandom(impBotReactLines(pid, result, (room.imp || {}).votes), Math.random);
     const botName = p.name, botPid = pid;
     setTimeout(function(){ if (impState.room) impBotSays(botPid, botName, line); }, 2500 + Math.random() * 6000);
   });

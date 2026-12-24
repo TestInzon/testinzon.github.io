@@ -13,7 +13,7 @@ function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n);
 const html = read("impostor.html"), css = read("app.css").replace(/\/\*[\s\S]*?\*\//g, ""), app = read("app-common.js");
 const pure = html.split("//__IMPOSTOR_PURE_START__")[1].split("//__IMPOSTOR_PURE_END__")[0];
 const ctx = vm.createContext({ window: {}, console });
-vm.runInContext(read("impostor-bank.js") + "\n" + pure + "\nthis.G = { BANK: window.IMPOSTOR_BANK, impClueError, impWordForms, impBankEntry, impClueWordScore, impMakeImpostorBrain, impBotFaithfulClue, impBotFaithfulVote, impTallyVotes, impPickRandom, impTieExpired, impBotRandomAvatarId };", ctx);
+vm.runInContext(read("impostor-bank.js") + "\n" + pure + "\nthis.G = { BANK: window.IMPOSTOR_BANK, impClueError, impWordForms, impBankEntry, impClueWordScore, impMakeImpostorBrain, impBotFaithfulClue, impBotPickClue, impFreshClues, impBotFaithfulVote, impTallyVotes, impPickRandom, impTieExpired, impBotRandomAvatarId };", ctx);
 const G = ctx.G, words = G.BANK.categories.flatMap(c => c.words);
 
 // 1. The bank.
@@ -67,6 +67,18 @@ function solo(bots, level, n){
 let dry = 0;
 words.forEach(w => { const prior = []; for (let i = 0; i < 9; i++){ const c = G.impBotFaithfulClue(w, "medium", prior); if (!c){ dry++; break; } prior.push({ text: c.t, ko: c.k }); } });
 check("nine faithful bots all find a real clue for every word (" + dry + " ran dry)", dry === 0);
+// v2.100.1: a bot doesn't hand back a word already used ("Waiting for a wedding", then "wedding").
+const bride = G.impBankEntry(G.BANK, "Bridegroom"), echo = [];
+["easy", "medium", "hard"].forEach(l => { for (let i = 0; i < 200; i++){
+  [G.impBotFaithfulClue(bride, l, [{ text: "Waiting for a wedding" }]), G.impBotPickClue(bride, G.BANK.categories[0].words, l, [{ text: "Waiting for a wedding" }])]
+    .forEach(c => { if (/wedding/i.test(c.t)) echo.push(c.t); }); } });
+check("no bot repeats a word from an earlier clue" + (echo.length ? " (" + echo[0] + ")" : ""), !echo.length);
+check("the same in Korean, whatever its ending", G.impFreshClues([{ t: "a", k: "혼인 잔치" }, { t: "b", k: "기다림" }], [{ text: "혼인을 기다린 사람들" }]).every(c => c.k !== "혼인 잔치"));
+check("with nothing fresh left it still gives a clue", G.impFreshClues([{ t: "wedding", k: "" }], ["a wedding"]).length === 1);
+const react = vm.runInNewContext("(" + html.slice(html.indexOf("function impBotReactLines("), html.indexOf("function impBotDebateLines(")) + ")");
+const caughtR = { impostorId: "b1", caught: true, stealSuccess: true };
+check("the impostor never says they had no idea or knew it", !["imp.botReact1", "imp.botReact5"].some(k => react("b1", caughtR, {}).includes(k) || react("b1", { impostorId: "b1", caught: false }, {}).includes(k)));
+check("only a bot that voted right says it knew", react("b2", caughtR, { b2: "b1" }).includes("imp.botReact1") && !react("b2", caughtR, { b2: "me" }).includes("imp.botReact1"));
 check("a bot clue carries its Korean", !!G.impBotFaithfulClue(words[0], "easy", []).k);
 const faces = []; for (let i = 0; i < 10; i++) faces.push(G.impBotRandomAvatarId(Math.random, faces));
 check("ten players get ten different pictures", new Set(faces).size === 10);

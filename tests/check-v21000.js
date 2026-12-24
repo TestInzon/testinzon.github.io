@@ -115,6 +115,12 @@ for (const lang of ["en", "ko"]){
   check(L + "an innocent is named first, not unmasked", order()[0] >= 0 && !s.root.parts[".cine-card"].cls.has("is-open"));
   s.run(12000); const o = order();
   check(L + "not caught: chosen, innocent, the impostor is, the wolf", o[0] < o[1] && o[1] < o[2] && o[2] < o[3] && s.lines().includes(T("imp.cineAway", { name: "Nathan" })));
+  // v2.100.1: a tie gets its own title, once, and only while nobody has picked
+  s = stage(lang); s.draw(at("vote")); s.draw(at("vote", { tie: { leaders: ["me", "a"] } })); s.run(100);
+  check(L + "a tie is announced, over a board that still takes taps", s.shown().includes(T("imp.cineTie").replace(/&/g, "&amp;")) && s.root.cls.has("soft"));
+  const ties = () => s.log.filter(l => (l.html || "").includes(T("imp.cineTie"))).length; const one = ties();
+  s.run(3000); s.draw(at("vote", { tie: { leaders: ["me", "a"] } })); s.run(100);
+  check(L + "and only once", ties() === one);
   // taps
   s = stage(lang); s.draw(at("vote")); s.draw(at("results", { result: RES({ accusedId: "b", caught: false }) })); s.run(100); s.tap();
   check(L + "the tap that voted doesn't skip the film", !s.lines().includes(T("imp.cineInnocent", { name: "Joel" })));

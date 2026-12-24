@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.100.1] — 2026-12-24 AEDT — Impostor: what two rounds on Test showed
+
+**Status: 🚀 DEPLOYED to Test** (revert point 914f6cf). **Asked by:** the owner ("stress test it", "whenever you finish your fixes just always deploy to test asap", 24 Dec 2026). **Files:** impostor.html, impostor-cine.js, app-common.js, every page (`?v=2.100.1`), tests/check-v2940.js, tests/check-v21000.js. EN + KO. No Firebase change.
+
+- **Bots listen:** a bot no longer hands back a word somebody already used ("Waiting for a wedding", then "wedding") while it has another clue to give. English and Korean.
+- **Bot reactions fit the round:** the impostor said "I had no idea!" right after guessing the word. Only a bot that voted right says it knew.
+- **A tie has its moment:** it gets a title card that says whose call it is; it used to slip in as a line of small text.
+- Seen on Test: a full round and a second one after the host refreshed, with last round's impostor giving the first clue.
+
+---
+
 ## 🚀 [2.100.0] — 2026-12-24 AEDT — Impostor, the film
 
 **Status: 🚀 DEPLOYED to Test** (revert point 4ba4af3). **Asked by:** the owner ("check the ux ui journey meticulously that it remains concise, enjoyable, starts and ends satisfyingly, and uses satisfying sound… and triple AAA animation… that the game is cinematic in approach bc it is Impostor", 24 Dec 2026). **Files:** impostor-cine.js, impostor-cine.css (NEW), impostor.html, sfx.js, app-common.js, app.css, every page (`?v=2.100.0`), tests/check-v21000.js (NEW, takes over check-v2900), check-v2940.js, check-v2947.js, check-v2-scripts.js. EN + KO. No Firebase change.
