@@ -75,6 +75,13 @@ check("the chat's box and Send stay inside the side panel", /\.chat-row input\{ 
   check("no name covers a vehicle", !vis.some(v => v.row === 2 && rows.some(o => o.lane === v.lane && v.a < 2 + o.p * 258 + 50 && v.b > 4 + o.p * 258)));
   check("your own name is always there", vis.some(v => v.id === "p9")); }
 
+// ── ten racers for a whole match (v2.93.1) ──
+{ // a frame may write only transforms, and only when a piece moved: custom properties on every racer
+  // each frame took 15 MB a second and closed the page in round 4.
+  const anim = rb.slice(rb.indexOf("const sdRaceAnim"), rb.indexOf("function sdRaceLabels("));
+  check("the race's frame loop sets no custom properties", !/setProperty/.test(anim.slice(anim.indexOf("function step("), anim.indexOf("function tick("))));
+  check("a piece that didn't move isn't written", /if \(el && el\._tf !== v\)/.test(anim)); }
+
 // ── English and Korean ──
 ["sd.nWords", "sd.satOut", "sd.recapYou", "sd.roundOfMatch"].forEach(function(k){
   const l = app.split("\n").find(x => x.trim().startsWith('"' + k + '"')) || ""; check(k + " in both languages", /en: "[^"]+"/.test(l) && /ko: "[^"]*[가-힣]/.test(l)); });

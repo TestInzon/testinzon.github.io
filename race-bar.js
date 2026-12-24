@@ -118,12 +118,24 @@ const sdRaceAnim = (function(){
     const byT = Math.min(1.5, Math.abs(apx) * 0.0016);           // suspension sinks under load
     const ba = 260 * (byT - s.by) - 10 * s.byV; s.byV += ba * dt; s.by += s.byV * dt;
     if (s.by < -1.2){ s.by = -1.2; s.byV = 0; }                  // the body stays on its wheels
-    m.style.setProperty("--p", String(Math.round(s.x * 10000) / 10000));
-    m.style.setProperty("--d", s.rot.toFixed(2));
-    m.style.setProperty("--lean", s.lean.toFixed(2) + "deg");
-    m.style.setProperty("--by", s.by.toFixed(2) + "px");
-    m.style.setProperty("--sy", (1 - s.sq * 0.6).toFixed(3));
-    m.style.setProperty("--sx", (1 + s.sq * 0.45).toFixed(3));
+    draw(m, s);
+  }
+  // v2.93.1: straight onto the pieces that move, and only when they moved.
+  // Six custom properties on every racer, sixty times a second, restyled each
+  // vehicle's whole tree every frame: with ten racing, a page took 15 MB more
+  // memory a second and the browser closed it in the fourth round.
+  function put(el, v){ if (el && el._tf !== v){ el._tf = v; el.style.transform = v; } }
+  function draw(m, s){
+    const rig = m.querySelector(".rb-rig");
+    if (!m._pc || m._pcOf !== m.dataset.veh){
+      m._pcOf = m.dataset.veh;
+      m._pc = { body: rig && rig.querySelector(".rb-body"), wheels: rig ? Array.prototype.slice.call(rig.querySelectorAll(".rb-w")) : [] };
+      m._pc.ks = m._pc.wheels.map(function(w){ return parseFloat(w.style.getPropertyValue("--k")) || 9; });
+    }
+    put(m, "translateX(" + (s.x * 100).toFixed(2) + "%)");
+    put(m._pc.body, "translateY(" + s.by.toFixed(1) + "px) rotate(" + s.lean.toFixed(1) + "deg) scale(" +
+      (1 + s.sq * 0.45).toFixed(2) + "," + (1 - s.sq * 0.6).toFixed(2) + ")");
+    m._pc.wheels.forEach(function(w, i){ put(w, "rotate(" + (s.rot * m._pc.ks[i]).toFixed(0) + "deg)"); });
   }
   function tick(now){
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now;

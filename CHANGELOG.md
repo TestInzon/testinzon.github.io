@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.93.1] — 2026-12-24 AEDT — A ten-player race no longer runs a phone out of memory
+
+**Status: 🚀 DEPLOYED to Test** (revert point bd06d5e). **Asked by:** the owner (ten players in one lobby, start to finish, Dec 24 call). **Files:** race-bar.js, app.css, the live pages (`?v=2.93.1`), tests/check-v2920.js, tests/check-v2621.js. No words changed. No Firebase change.
+
+- **Fixed:** on a device without 3D (the flat race; Stamp uses the same one), ten racers took about 15 MB more memory every second, and the browser closed the page in the fourth round. Root cause: six custom properties written on every racer in every frame, restyling each vehicle's whole tree. The race now moves its pieces directly, and only those that moved. Measured with ten players over two rounds: 980 MB and climbing before, level at about 375 MB after.
+- **Checks:** check-v2920 (45) fails if the race's frame loop writes a custom property again.
 ## 🚀 [2.93.0] — 2026-12-24 AEDT — Stamp the Word played end to end: alone, with bots, ten in a room
 
 **Status: 🚀 DEPLOYED to Test** (revert point e84c4f9). **Asked by:** the owner (stress test Stamp for single players with bots and for multiplayer, every mode, Dec 24 call). **Files:** stamp.html, app.css, lobby.css, app-common.js (four strings), the live pages (`?v=2.93.0`), tests/check-v2930.js (NEW), tests/check-v2890.js, check-v2901.js. EN + KO. No Firebase rules change; a room gains two small fields (`startLock`, a seat's `stWord`). Points, streak rule and settings are unchanged.
