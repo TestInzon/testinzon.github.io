@@ -279,7 +279,12 @@
   }
   function hideBusy(){ busyShown = false; takeNoteBack(); if (note) note.classList.remove("on"); }
 
+  /* v2.111.0: did this page's own connection go for a while? A locked phone
+     stops the clock here too, so a long gap between ticks counts. */
+  var tickedAt = 0, sleptAt = 0, downAt = 0, backAt = 0;
   function tick(){
+    if (tickedAt && now() - tickedAt > 45000) sleptAt = now();
+    tickedAt = now();
     var on = shouldBeOnline();
     setOnline(on);
     if (on && !connected && dbs.length){
@@ -300,7 +305,8 @@
     var was = lastInput, back = gaveWay; lastInput = now(); gaveWay = false;
     if (back || (!online && now() - was > 1000)) tick();
   }
-  ["pointerdown", "keydown", "touchstart", "touchmove", "wheel", "input", "change"].forEach(function(ev){
+  /* "click" for a screen reader's press, which can come with nothing before it. */
+  ["pointerdown", "click", "keydown", "touchstart", "touchmove", "wheel", "input", "change"].forEach(function(ev){
     window.addEventListener(ev, onInput, { capture: true, passive: true });
   });
   /* A real movement: browsers also send one when the page moves under a
@@ -330,7 +336,9 @@
       if (!online){ try { db.goOffline(); } catch(e){} }
       try {
         db.ref(".info/connected").on("value", function(s){
-          connected = !!(s && s.val());
+          var was = connected; connected = !!(s && s.val());
+          if (was && !connected) downAt = now();
+          if (!was && connected && downAt && (now() - downAt >= 45000 || now() - sleptAt < 90000)) backAt = now();
           if (connected){ everConnected = true; retryStep = 0; clearRetry(); hideBusy(); }
           else if (online) wantedSince = now();
           if (dbs[0].db === db){ tell(); tick(); }
@@ -339,8 +347,11 @@
       } catch(e){}
       setTimeout(tick, 0);
     },
-    need: function(ms){ needUntil = Math.max(needUntil, now() + (ms || 60000)); tick(); },
+    need: function(ms){ gaveWay = false; needUntil = Math.max(needUntil, now() + (ms || 60000)); tick(); },
     lastInput: function(){ return lastInput; },
+    /* Just back after being cut off long enough for a room to clear the seat?
+       Then a missing seat means that, and not the host. Says so once. */
+    cutOff: function(){ var y = now() - backAt < 60000; backAt = 0; return y; },
     holdFor: function(ms){ holdUntil = now() + ms; },
     /* A lobby page: { here: in a lobby now?, ask: put "Still here?" to them } */
     lobby: function(o){ lobby = o; },

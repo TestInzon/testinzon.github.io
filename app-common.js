@@ -3711,6 +3711,7 @@ const RRG_STRINGS = {
   "sd.cheer1":         { en: "Good start. Go again!", ko: "좋은 출발이에요. 한 번 더!" },
   "sd.startingChatLine": { en: "Match starting…", ko: "경기가 곧 시작해요…" },
   "sd.gettingMatchBack": { en: "Getting your match back…", ko: "경기를 되찾는 중이에요…" },
+  "sd.openingRoom": { en: "Opening the room…", ko: "방을 여는 중이에요…" },
   /* v2.41.0 (Wave 4d — the owner's testing note #22): the quick
      guest setup a first-visit joiner meets on the game page
      itself. Korean is Muse's draft, as everywhere. */
@@ -4966,6 +4967,17 @@ RRG.clearHostedRooms = async function(){
     const latest = rrgHostedRead();
     codes.forEach(function(c){ if (!m[c] && latest[c] && Date.now() - latest[c].at > 60000) delete latest[c]; });
     rrgHostedWrite(latest);
+  } catch(e){}
+};
+// Back online in your own seat, only if it is still there. The page itself marks
+// the seat offline as the line drops, so this is asked for while still cut off;
+// writing blind (before v2.111.0) then put back half a seat, with no name, in a
+// lobby that had already cleared it.
+RRG.healSeat = function(ref){
+  try {
+    ref.transaction(function(cur){
+      return cur ? Object.assign({}, cur, { online: true, offlineSince: null }) : undefined;
+    }).catch(function(){});
   } catch(e){}
 };
 RRG.seatId = function(){

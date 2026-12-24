@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.111.0] — 2026-12-24 AEDT — Back into the lobby you were in
+
+Found while playing v2.110.0 with ten players on each game and on the Test site.
+
+- **Fixed:** after a place had been given to someone waiting, "Go back to CODE" only worked when the press began with a touch, a mouse button or a key. A screen reader's press can come without any of those, so nothing happened. Any press now counts, and joining a room always asks for the place back (`conn.js`).
+- **Fixed (all three games):** a phone locked for more than a minute loses its seat in a lobby, and on unlocking the player was told "You were removed from the room by the host". Now the page goes straight back into the same lobby. A real removal still says so (`RRG.healSeat` in `app-common.js`, `TPConn.cutOff` in `conn.js`, `mpGoBackIn` / `impGoBackIn`).
+- **Fixed:** in that moment the page could also write half a seat back, with no name in it. A seat is now only marked online again if it is still there.
+- **Fixed (Impostor):** a player who dropped out kept their seat in the lobby for as long as the room was open, so a full room stayed full. The seat now goes after a minute, as in the other two games. Their points stay for when they come back.
+- **Changed:** opening a room by link or invite in Stamp the Word and Fast & Victorious says "Opening the room…" (방을 여는 중이에요…). It said "Getting your match back…", even to someone who had never been in it. That line stays for a player coming back to their own match.
+- **Checks:** `tests/check-v21110.js`.
+- No Firebase rules change.
+
 ## 🚀 [2.110.0] — 2026-12-24 AEDT — Nobody loses their place until the site is full
 
 **Status: 🚀 DEPLOYED to Test** (revert point 308dbd9). **Why:** the owner, 24 Dec 2026: a lobby whose host drops out passes on instead of closing; and the free plan's 100 live connections go to people who are here, without rushing anyone. **Files:** conn.js, still-here.js + still-here.css (NEW), stamp.html, fast-victorious.html, impostor.html, app-common.js, origin.html, every page (`?v=2.110.0`), tests/check-v21100.js (NEW), tests/check-v2530.js, check-v2920.js, check-v2930.js, check-v2-scripts.js. EN + KO. No Firebase change.

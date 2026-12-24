@@ -1678,6 +1678,8 @@ body{ overflow-wrap:break-word; }
    ever painted from a guess (C11). */
 #sdHold{ display:none; }
 html.sd-restoring #sdHold{ display:block; }
+#sdHold .sd-in, html.sd-joining #sdHold .sd-back{ display:none; }
+html.sd-joining #sdHold .sd-in{ display:block; }
 html.sd-restoring #stageRoot, html.sd-restoring #sdHero{ visibility:hidden; }
 /* v2.41.0 (Wave 4d — the owner's testing note #22): the quick
    guest setup owns the screen the same way the holding
