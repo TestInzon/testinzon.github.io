@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.97.0] — 2026-12-24 AEDT — Korean player names
+
+**Status: 🚀 DEPLOYED to Test** (revert point d309b75). **Asked by:** the owner ("Build all concurrently if it doesn't break the other operations", 24 Dec 2026, on the Stamp ideas). **Files:** app-common.js, index.html, profile.html, friends.html, fast-victorious.html, stamp.html, impostor.html, app.css, shell-pills.css, race3d.js, every page (`?v=2.97.0`), tests/check-v2970.js (NEW). EN + KO. No Firebase change.
+
+- **Names** can use Korean letters, alone or mixed with English, for guests and accounts. Still 2 to 20 characters; English names work as before. One rule in app-common.js; the sign-in page no longer keeps its own copy.
+- **Same name, same key:** a Mac can send Korean as loose pieces. They are joined before a name is checked, saved or searched, so nobody can take a name twice.
+- **Manners in Korean too:** the word filter dropped Korean letters, so rude Korean passed in names, descriptions, chat and clues. It has a short Korean list now, matched inside words, never across a space.
+- **Enter while typing Korean** finishes the syllable; it no longer saves the profile or sends the chat or clue early.
+- **Old names are freed:** renaming never released the old name, in any language, so it stayed taken. It does now.
+- **Long names** (20 unbroken letters) ran past the friends card, the Impostor vote button and rail, and off the phone's top bar; on the 3D track they lost their beginning. They wrap, or end in ….
+- **Known:** pages from before this version refuse a Korean account name and ask the player to choose again. The Live site shares the accounts and wasn't opened, so expect the same there until it is updated.
+- **Checks:** check-v2970.
+
+---
+
 ## 🚀 [2.96.1] — 2026-12-24 AEDT — Impostor: the last impostor starts, even after a refresh
 
 **Status: 🚀 DEPLOYED to Test** (revert point 4006936). **Asked by:** the owner (stress test Impostor, Dec 24 call). **Files:** impostor.html, every page (`?v=2.96.1`), tests/check-v2947.js. No words changed. No database rules change.

@@ -292,3 +292,9 @@ html .tb-chip:hover .avatar-img, html .tb-chip:focus-visible .avatar-img{ backgr
 /* v2.53.1: the session pill's light-mode orange deepens to #A8380A
    (6.2:1 on the page, 5.6:1 on its hover tint; was 3.5:1). */
 html:not([data-theme="dark"]) .tb-session{ color:#A8380A; border-color:rgba(168,56,10,.45); }
+
+/* v2.97.0: a long unbroken name (20 letters are allowed, and Korean ones are
+   twice as wide) pushed this pill past the edge of a phone. It now stays in
+   the bar: two lines at most, then …. */
+html .tb-chip{ min-width:0; }
+html .tb-chip > span:last-child{ min-width:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; line-height:1.25; }

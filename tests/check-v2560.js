@@ -48,7 +48,7 @@ check("applyEditMode names real ids (" + ids.length + ")", ids.length >= 10 && i
 check("openEditor and closeEditor both go through applyEditMode",
   /function openEditor\(\)\{[\s\S]*?applyEditMode\(\);[\s\S]*?\n\}/.test(html) && /function closeEditor\(\)\{[\s\S]*?applyEditMode\(\);[\s\S]*?\n\}/.test(html));
 check("Cancel restores what is saved (renderProfile after closing)", /function closeEditor\(\)\{[\s\S]*?renderProfile\(\);\s*\n\}/.test(html));
-check("Escape cancels and Enter in the name saves", /ev\.key === "Escape" && prof\.editing/.test(html) && /ev\.key === "Enter"\)\{ ev\.preventDefault\(\); \$\("edSaveBtn"\)\.click\(\)/.test(html));
+check("Escape cancels and Enter in the name saves", /ev\.key === "Escape" && prof\.editing/.test(html) && /ev\.key === "Enter" && !rrgComposing\(ev\)\)\{ ev\.preventDefault\(\); \$\("edSaveBtn"\)\.click\(\)/.test(html));
 check("an #edit arrival lands on the profile panel", /\$\("profilePanel"\)\.scrollIntoView/.test(html));
 // 5. English and Korean for every new line; no stale "Edit profile" hint.
 function str(k){ const r = new RegExp('"' + k.replace(/\./g, "\\.") + '":\\s*\\{\\s*en:\\s*("(?:[^"\\\\]|\\\\.)*"),\\s*ko:\\s*("(?:[^"\\\\]|\\\\.)*")'); const x = app.match(r); return x ? { en: JSON.parse(x[1]), ko: JSON.parse(x[2]) } : null; }

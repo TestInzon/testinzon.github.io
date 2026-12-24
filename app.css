@@ -1668,6 +1668,12 @@ html.tc-open, body.tc-open{ overflow:hidden; }
    mid-word the way Latin text may. ── */
 body{ font-family:'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
 html[lang="ko"] body{ word-break:keep-all; }
+/* v2.97.0: a player's name can be one unbroken run of 20 letters (Korean
+   ones are twice as wide, and keep-all never splits them), so it ran under
+   the friends list's ⋯ and past its card. A word wider than its box now
+   breaks; anything that fits is untouched. */
+body{ overflow-wrap:break-word; }
+.imp-vote-btn{ max-width:100%; overflow-wrap:anywhere; }
 
 /* ── v2.22.1: the invites panel's prominence + the invite banner ──
    The panel leads home.html's main column (the markup moved; see

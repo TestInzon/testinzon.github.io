@@ -112,6 +112,32 @@ const PROFANITY_BLOCKLIST = [
   // anyone. "dyke" was left off too: it is a genuine surname, e.g. Van
   // Dyke. "paki" was left off: it sits inside "Pakistani", a nationality.)
 ];
+// v2.97.0 (the owner, 24 Dec 2026: Korean player names): the same rule for
+// Korean words. The Latin form above drops Hangul, so a Korean word went
+// straight past it. Korean is matched inside its own words, never across a
+// space: joined up, "아저씨 발" and "질병 신고" would read as swearing.
+// KO_ANYWHERE: blocked wherever it stands in a word.
+// KO_ALONE: blocked only as a word of its own ("시발점", "다시 발" are fine).
+// KO_WHOLE: ordinary verb endings in a sentence ("보지 마"), rude only when
+// they are the whole name.
+// Left out on purpose, as in the English list: 섹스 (에섹스), 새끼 and 놈 in a
+// sentence, 음녀 (Revelation 17), 사탄, 마귀, 거짓말쟁이.
+const KO_ANYWHERE = [
+  "씨발", "씨팔", "시발놈", "시발년", "시발새끼", "썅", "쌍년", "쌍놈",
+  "병신", "븅신", "지랄", "개새끼", "개새키", "개색기", "좆", "씹새", "씹년", "씹할",
+  "창녀", "창년", "미친년", "느금마", "니애미", "엠창", "포르노", "강간범",
+  "히틀러", "짱깨", "쪽바리", "깜둥이", "호로새끼", "후레자식",
+  "ㅅㅂ", "ㅆㅂ", "ㅂㅅ", "ㅄ", "ㅈㄹ"
+];
+const KO_ALONE = ["시발", "시팔"];
+const KO_WHOLE = ["보지", "자지", "새끼", "섹스"];
+const KO_SPACED = new RegExp("(^| )(" + KO_ANYWHERE.concat(KO_ALONE).map(function(w){ return w.split("").join(" ?"); }).join("|") + ")(?= |$)");
+function containsKoreanProfanity(text){
+  const ko = String(text || "").normalize("NFC").replace(/[^\uAC00-\uD7A3\u3131-\u3163\s]/g, "").replace(/\s+/g, " ").trim();
+  if (!ko) return false;
+  return KO_WHOLE.indexOf(ko.replace(/ /g, "")) !== -1 || KO_SPACED.test(ko) ||
+    KO_ANYWHERE.some(function(w){ return ko.indexOf(w) !== -1; });
+}
 function normaliseNameForFilter(name){
   const leet = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s" };
   let out = "";
@@ -149,6 +175,7 @@ const PROFANITY_TERMS = PROFANITY_BLOCKLIST.map(function(term){
 // what's said ABOUT Satan, not a licence for foul language.
 const SATAN_CONTEXT = /satan|devil|demon|lucifer/;
 function containsProfanity(name){
+  if (containsKoreanProfanity(name)) return true;
   const flat = normaliseNameForFilter(name);
   if (!flat) return false;
   const satanContext = SATAN_CONTEXT.test(flat);
@@ -176,12 +203,25 @@ function containsProfanity(name){
     return false;
   });
 }
+// ── The one rule for a player's name ──
+// v2.97.0: English letters, numbers, spaces, _ and -, and Korean: whole
+// syllables (가–힣) and single letters (ㄱ–ㅣ). The invisible Hangul filler
+// (U+3164) sits just past that range and stays out: a blank name. Every page
+// asks here; index.html once kept its own copy of the pattern.
+// NFC: a Mac can hand over Korean as loose pieces that look the same but
+// count, compare and store differently.
+const USERNAME_CHARS = /^[A-Za-z0-9 _\-\uAC00-\uD7A3\u3131-\u3163]+$/;
+function tidyUsername(raw){ return String(raw || "").normalize("NFC").trim().replace(/\s+/g, " "); }
+function usernameCharsOk(name){ return USERNAME_CHARS.test(name); }
+// Enter while the keyboard is still putting a Korean syllable together only
+// finishes that syllable; it is not "send" or "save" yet.
+function rrgComposing(ev){ return !!(ev && (ev.isComposing || ev.keyCode === 229)); }
 function validateUsername(raw){
-  const name = String(raw || "").trim().replace(/\s+/g, " ");
+  const name = tidyUsername(raw);
   if (!name) return { ok: false, error: rrgT("val.choose") };
   if (name.length < 2) return { ok: false, error: rrgT("val.min") };
   if (name.length > 20) return { ok: false, error: rrgT("val.max") };
-  if (!/^[A-Za-z0-9 _-]+$/.test(name)) return { ok: false, error: rrgT("val.chars") };
+  if (!usernameCharsOk(name)) return { ok: false, error: rrgT("val.chars") };
   if (containsProfanity(name)) return { ok: false, error: rrgT("val.notAllowed") };
   return { ok: true, name: name };
 }
@@ -3275,7 +3315,7 @@ const RRG_STRINGS = {
   "val.choose":      { en: "Please choose a username.", ko: "사용자 이름을 정해 주세요." },
   "val.min":         { en: "Your username needs at least 2 characters.", ko: "사용자 이름은 2자 이상이어야 해요." },
   "val.max":         { en: "Your username can be at most 20 characters.", ko: "사용자 이름은 20자까지 가능해요." },
-  "val.chars":       { en: "Usernames can use letters, numbers, spaces, _ and - only.", ko: "사용자 이름에는 글자, 숫자, 공백, _와 -만 쓸 수 있어요." },
+  "val.chars":       { en: "Usernames can use English or Korean letters, numbers, spaces, _ and - only.", ko: "사용자 이름에는 한글, 영문, 숫자, 공백, _와 -만 쓸 수 있어요." },
   "val.notAllowed":  { en: "That name isn’t allowed — please choose another.", ko: "사용할 수 없는 이름이에요 — 다른 이름을 정해 주세요." },
   "val.descMax":     { en: "Your description can be at most {n} characters.", ko: "소개는 {n}자까지 가능해요." },
   "val.descNotAllowed": { en: "That description isn’t allowed — please reword it.", ko: "사용할 수 없는 소개예요 — 다르게 적어 주세요." },
@@ -3513,7 +3553,7 @@ const RRG_STRINGS = {
   "signin.yourName":   { en: "Your name", ko: "내 이름" },
   "signin.namePh":     { en: "e.g. Grace", ko: "예: 은혜" },
   "signin.checkLen":   { en: "2–20 characters", ko: "2–20자" },
-  "signin.checkChars": { en: "Letters, numbers, spaces, _ and - only", ko: "영문, 숫자, 공백, _ 와 - 만 가능" },
+  "signin.checkChars": { en: "English or Korean letters, numbers, spaces, _ and - only", ko: "한글, 영문, 숫자, 공백, _ 와 - 만 가능" },
   "signin.checkClean": { en: "Friendly — nothing rude", ko: "친근하게 — 무례한 표현은 안 돼요" },
   "signin.checkUnique": { en: "Not taken by another player", ko: "다른 플레이어가 쓰지 않는 이름" },
   "signin.chooseChar": { en: "Choose your character", ko: "캐릭터 고르기" },
@@ -5210,7 +5250,7 @@ RRG.identity = function(){
 // "is it taken?" check is advisory only (it stays silent when offline);
 // the save-time claim is what enforces the rule.
 function usernameKey(name){
-  return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
+  return tidyUsername(name).toLowerCase();
 }
 // The pure claim decision, shared by the live transactions below (and the
 // test harness): given the slot's current value and my uid, what should
@@ -5240,9 +5280,12 @@ RRG.releaseUsername = async function(name){
   if (!RRG.user || !RRG._db || !name) return;
   const uid = RRG.user.uid;
   try {
-    await RRG._db.ref("usernames/" + usernameKey(name)).transaction(function(current){
-      return usernameReleaseDecision(current, uid);
-    });
+    // v2.97.0: read first, then remove. As a transaction this never freed
+    // anything: its first pass sees no value yet, which reads as "not mine",
+    // so it stopped there and every renamed player's old name stayed taken.
+    const ref = RRG._db.ref("usernames/" + usernameKey(name));
+    const snapshot = await ref.once("value");
+    if (usernameReleaseDecision(snapshot.val(), uid) === null) await ref.remove();
   } catch(e){}
 };
 // Advisory live check: true = another account owns the name, false =

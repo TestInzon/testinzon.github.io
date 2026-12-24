@@ -530,9 +530,11 @@ function decalTex(name, th) {
 }
 function nameTex(label, col, me) {
   const cv = document.createElement('canvas'); cv.width = 640; cv.height = 200;
-  const x = cv.getContext('2d'), txt = String(label).toUpperCase();
+  const x = cv.getContext('2d'); let txt = String(label).toUpperCase();
   let fs = 150; x.font = '800 ' + fs + 'px "Baloo 2", system-ui, sans-serif';
   while (fs > 60 && x.measureText(txt).width > 600) { fs -= 8; x.font = '800 ' + fs + 'px "Baloo 2", system-ui, sans-serif'; }
+  /* v2.97.0: at its smallest size a 20-letter name is still too wide (Korean letters twice over) and lost its beginning: end it with … */
+  if (x.measureText(txt).width > 600) { let n = txt.length; while (n > 1 && x.measureText(txt.slice(0, n) + '…').width > 600) n--; txt = txt.slice(0, n).trim() + '…'; }
   x.textAlign = 'right'; x.textBaseline = 'middle'; x.lineJoin = 'round';
   x.lineWidth = 26; x.strokeStyle = me ? '#f2c230' : col; x.strokeText(txt, 620, 108);
   x.fillStyle = me ? '#1d2029' : '#ffffff'; x.fillText(txt, 620, 108);
