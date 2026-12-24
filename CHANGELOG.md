@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.87.2] — 2026-12-24 AEDT — Calendar markers line up on phones
+
+**Status: 🚀 DEPLOYED to Test**. **Files:** review.css (`?v=2.87.2` on every page), tests/check-v2872.js (NEW).
+
+- On a phone, a day with three markers (reviews, new verses, estimated reviews) wrapped them onto two rows, pressed against the date and out of line with other days. Root cause: about 60px of markers in a day about 32px wide inside at 360px, in a wrapping row. Now, up to 600px wide, each kind has its own fixed row (reviews, then new verses, then estimates), days are 74px tall with a gap under the date, and every day's markers sit the same way. Checked at 360px (English light, Korean dark) and 390px (English dark).
+- check-v2872 works the height and the widest marker's width out from the CSS, so a change that makes them stop fitting fails.
+
+---
+
 ## 🚀 [2.87.1] — 2026-12-24 AEDT — 🌐 Korean "Available" reads 대화 가능
 
 **Status: 🚀 DEPLOYED to Test**. **Files:** status.js, tools/preview-friends-online.html (NEW, preview only, not linked), the live pages (`?v=2.87.1`), tests/check-v2860.js.
