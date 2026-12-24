@@ -14,6 +14,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.89.0] — 2026-12-24 AEDT — UI review: ten fixes, and no more outlined pale-gradient boxes
+
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner (yes to all ten findings and the five boxes, Dec 24). **Files:** fast-victorious.html, stamp.html, home.html, account.html, origin.html, app-common.js, app.css, game-frame.css, grand.css, review.js, review-page.js, review.css, status.css (`?v=2.89.0` on every page), tests/check-v2890.js (NEW), tests/check-v2520.js, check-v2654.js, check-v2731.js. EN + KO throughout. No Firebase rules change.
+
+- **Solo results wait for you** (both games): a solo match of 2+ rounds stays on its result until Next round. Root cause: solo borrowed the room scoreboard's beat (4s × players), so one player got 4 seconds. A double tap can no longer skip a round.
+- **Leave pill:** gone while a round is played (the ✕ in the round bar is the way out); it stays on waiting and results. On a phone it covered Stamp's Skip verse.
+- **Fast & Victorious solo counts in** (READY, 3-2-1) like a room and like Stamp, and the typing box is selected when the round opens, solo and room. Try again now starts a fresh clock (it used to carry on the first try's).
+- **Stamp solo shows score and streak.** A wrong tap turns the word red, plays the wrong sound, ends the streak and says so; typing and tapping share one path.
+- **Home holds its shape:** Today, Friends online and the covers keep their places from the first paint. Same fault fixed on Account (online status pushed the accounts down).
+- **Marked words answer a tap**, a hover and the keyboard with what you put there (results and reviews). It was a title attribute, which phones never show.
+- **Your reviews** no longer says no verse has slipped beside one that did.
+- **Profile badges** stay blank until the record loads, instead of showing earned ones as "Not yet".
+- **Verse picker:** two-digit numbers are centred. Root cause: the frame's `#stageMain button` padding outranked the picker's own.
+- **Solo setup and results** say nothing about rooms or hosts.
+- **Boxes:** the outlined white-to-pale-blue gradient is gone from the study plan button, Your reviews' number tiles, the online status choices, the top bar's friends list and Origin's help pop-ups. The new check reads every stylesheet and fails if one comes back.
+
+---
+
 ## 🚀 [2.88.0] — 2026-12-24 AEDT — Origin: the "?" button is clear on phones
 
 - **The "?" (keyboard shortcuts) was tiny and faint on phones.** The phone rule that sizes the controls gave every control button 8px sides, which also hit the round "?" button and left its icon only 12px of its 28px circle. The round icon buttons (the "?" and the text-size − / +) now keep no side padding on phones too, and icons no longer shrink inside their buttons.

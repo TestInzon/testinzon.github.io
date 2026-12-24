@@ -1585,7 +1585,12 @@ RRG.statusVisibleFor = statusVisibleFor;
 // underneath. Ties (and dateless records) fall back to
 // registry order, so the layout is stable.
 function achievementsHTML(earned){
-  const got = earned || {};
+  // v2.89.0: null or undefined means the record has not arrived yet
+  // (the loaded record is always an object, empty when nothing is
+  // earned). Say nothing about any badge until then: badges already
+  // earned used to show greyed as "Not yet" for the first seconds.
+  if (!earned) return achPendingHTML();
+  const got = earned;
   let html = '<div class="ach-section"><div class="ach-title">' + rrgLabel("ach.title") + '</div>';
   ["showdown", "origin", "goal"].forEach(function(program){
     const defs = ACHIEVEMENT_DEFS.filter(function(d){ return d.program === program; });
@@ -1624,6 +1629,76 @@ function achievementsHTML(earned){
   return html + "</div>";
 }
 RRG.achievementsHTML = achievementsHTML;
+// The same section, headings and tile size, with the tiles left blank.
+function achPendingHTML(){
+  let html = '<div class="ach-section ach-pending" aria-busy="true"><div class="ach-title">' + rrgLabel("ach.title") + '</div>';
+  [["showdown", rrgIc("gamepad") + rrgT("nav.showdown")], ["origin", rrgIc("book") + rrgT("nav.origin")], ["goal", rrgIc("key") + rrgT("ach.groupGoal")]].forEach(function(p){
+    const n = Math.min(4, ACHIEVEMENT_DEFS.filter(function(d){ return d.program === p[0]; }).length);
+    html += '<div class="ach-group">' + p[1] + '</div><div class="ach-grid">' + '<div class="ach-tile" aria-hidden="true"></div>'.repeat(n) + "</div>";
+  });
+  return html + "</div>";
+}
+// ── Marked words (v2.89.0) ──
+// On a result, every marked word answers a tap, a hover or the
+// keyboard with what the player put there. It used to be a title
+// attribute, which a phone never shows, under a line that said to tap.
+// One maker and one bubble for both results that mark words (Fast &
+// Victorious and the review sheet).
+function markedWordHTML(raw, mk){
+  const st = mk && mk.status;
+  const cls = st === "missed" ? "w-missed" : st === "misspelt" ? "w-misspelt" : "w-wrong";
+  const said = (mk && mk.said) || "";
+  const tip = st === "missed" || !said ? rrgT("sd.youMissed") : rrgT(st === "misspelt" ? "sd.youTyped" : "sd.youPut") + said;
+  const escapeAttr = function(x){ return escapeHTML(x).replace(/"/g, "&quot;"); };
+  return '<span class="' + cls + ' w-mark" role="button" tabindex="0" data-mark-tip="' + escapeAttr(tip) + '" aria-label="' + escapeAttr(raw + ". " + tip) + '">' + escapeHTML(raw) + "</span>";
+}
+RRG.markedWordHTML = markedWordHTML;
+let markTipEl = null, markTipFor = null;
+function markTipClose(){
+  if (markTipEl) markTipEl.classList.remove("show");
+  markTipFor = null;
+}
+function markTipOpen(word){
+  if (!markTipEl){
+    markTipEl = document.createElement("div");
+    markTipEl.className = "mark-tip";
+    markTipEl.setAttribute("role", "status");
+    document.body.appendChild(markTipEl);
+  }
+  markTipFor = word;
+  markTipEl.textContent = word.getAttribute("data-mark-tip") || "";
+  const r = (word.getClientRects && word.getClientRects()[0]) || word.getBoundingClientRect();
+  const w = markTipEl.offsetWidth, h = markTipEl.offsetHeight, vw = document.documentElement.clientWidth;
+  const left = Math.max(8, Math.min(vw - w - 8, r.left + r.width / 2 - w / 2));
+  const above = r.top - h - 8;
+  markTipEl.style.left = Math.round(left) + "px";
+  markTipEl.style.top = Math.round(above >= 8 ? above : r.bottom + 8) + "px";
+  markTipEl.classList.add("show");
+}
+(function(){
+  if (typeof document === "undefined" || !document.addEventListener) return;
+  const wordOf = function(ev){ return ev.target && ev.target.closest ? ev.target.closest("[data-mark-tip]") : null; };
+  document.addEventListener("click", function(ev){
+    const word = wordOf(ev);
+    if (!word){ markTipClose(); return; }
+    // A second tap closes it; a mouse keeps it, since hovering opened it.
+    if (markTipFor === word && ev.detail && markTipFor._markTap) { markTipFor._markTap = false; markTipClose(); }
+    else { word._markTap = true; markTipOpen(word); }
+  });
+  document.addEventListener("pointerover", function(ev){
+    if (ev.pointerType !== "mouse") return;
+    const word = wordOf(ev);
+    if (word) { word._markTap = false; markTipOpen(word); } else if (markTipFor) markTipClose();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape"){ markTipClose(); return; }
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    const word = wordOf(ev);
+    if (word){ ev.preventDefault(); markTipOpen(word); }
+  });
+  window.addEventListener("scroll", markTipClose, { capture: true, passive: true });
+  window.addEventListener("resize", markTipClose);
+})();
 // v2.12.0: measure each rendered achievements group once it is
 // on screen. A group whose grid fits inside two rows loses the
 // cap and never shows its button (the .ach-fits / .ach-ready
@@ -3749,7 +3824,8 @@ const RRG_STRINGS = {
   "sd.thTime":         { en: "Time", ko: "시간" },
   "sd.hidePre":        { en: "Hide while reciting: ", ko: "암송할 때 숨기기: " },
   "sd.hidePost":       { en: " of the words", ko: "의 단어" },
-  "sd.hideNote":       { en: "The scaffold level for the round — lower it while a passage is being learned. 100% hides everything, as usual. In a room, the host or a co-host sets this for everyone.", ko: "이 라운드의 도움 수준 — 본문을 익히는 동안 낮춰 보세요. 100%는 평소처럼 전부 숨겨요. 방에서는 호스트나 공동 호스트가 모두를 위해 정해요." },
+  "sd.hideNote":       { en: "The scaffold level for the round — lower it while a passage is being learned. 100% hides everything, as usual.", ko: "이 라운드의 도움 수준 — 본문을 익히는 동안 낮춰 보세요. 100%는 평소처럼 전부 숨겨요." },
+  "sd.hideNoteRoom":   { en: "The host or a co-host sets this for everyone.", ko: "호스트나 공동 호스트가 모두를 위해 정해요." },
   "sd.testH":          { en: "3 · Recite from memory", ko: "3 · 기억해서 암송하기" },
   "sd.targetTime":     { en: "Target time {t}", ko: "목표 시간 {t}" },
   "sd.targetTimeOver": { en: "Target time {t} · {o} over", ko: "목표 시간 {t} · {o} 초과" },
@@ -3761,7 +3837,7 @@ const RRG_STRINGS = {
   "sd.previewPassage": { en: "Preview passage", ko: "본문 미리보기" },
   "sd.typeNote":       { en: "Punctuation doesn't count — only the words matter. Capital letters don't matter either.", ko: "구두점은 세지 않아요 — 단어만 중요해요. 대소문자도 상관없어요." },
   "sd.resultH":        { en: "Your result", ko: "내 결과" },
-  "sd.legend":         { en: "<span class=\"tp-ic tp-ic-dot tp-c-red\" aria-hidden=\"true\"></span><b>red</b> = word missed &nbsp;·&nbsp; <span class=\"tp-ic tp-ic-dot tp-c-orange\" aria-hidden=\"true\"></span><b>orange</b> = word misspelt (typing) &nbsp;·&nbsp; <span class=\"tp-ic tp-ic-dot tp-c-red\" aria-hidden=\"true\"></span><b>red wavy underline</b> = wrong word in that spot (hover/tap a marked word to see what you put)", ko: "<span class=\"tp-ic tp-ic-dot tp-c-red\" aria-hidden=\"true\"></span><b>빨강</b> = 놓친 단어 &nbsp;·&nbsp; <span class=\"tp-ic tp-ic-dot tp-c-orange\" aria-hidden=\"true\"></span><b>주황</b> = 오타 (타이핑) &nbsp;·&nbsp; <span class=\"tp-ic tp-ic-dot tp-c-red\" aria-hidden=\"true\"></span><b>빨간 물결 밑줄</b> = 그 자리의 틀린 단어 (표시된 단어를 누르면 내가 넣은 단어가 보여요)" },
+  "sd.legend":         { en: "<span class=\"tp-ic tp-ic-dot tp-c-red\" aria-hidden=\"true\"></span><b>red</b> = word missed &nbsp;·&nbsp; <span class=\"tp-ic tp-ic-dot tp-c-orange\" aria-hidden=\"true\"></span><b>orange</b> = word misspelt (typing) &nbsp;·&nbsp; <span class=\"tp-ic tp-ic-dot tp-c-red\" aria-hidden=\"true\"></span><b>red wavy underline</b> = wrong word in that spot (tap a marked word to see what you put)", ko: "<span class=\"tp-ic tp-ic-dot tp-c-red\" aria-hidden=\"true\"></span><b>빨강</b> = 놓친 단어 &nbsp;·&nbsp; <span class=\"tp-ic tp-ic-dot tp-c-orange\" aria-hidden=\"true\"></span><b>주황</b> = 오타 (타이핑) &nbsp;·&nbsp; <span class=\"tp-ic tp-ic-dot tp-c-red\" aria-hidden=\"true\"></span><b>빨간 물결 밑줄</b> = 그 자리의 틀린 단어 (표시된 단어를 누르면 내가 넣은 단어가 보여요)" },
   "sd.tryAgain":       { en: "Try again", ko: "다시 하기" },
   "sd.changeVerses":   { en: "Choose different verses", ko: "다른 구절 고르기" },
   "sd.winnerPre":      { en: "Winner: ", ko: "우승: " },
@@ -3922,6 +3998,7 @@ const RRG_STRINGS = {
   "sd.underTargetBang": { en: " — Under target time!", ko: " — 목표 시간 안에!" },
   "sd.youTyped":       { en: "You typed: ", ko: "입력한 것: " },
   "sd.youPut":         { en: "You put: ", ko: "넣은 것: " },
+  "sd.youMissed":      { en: "You left this word out.", ko: "빠뜨린 단어예요." },
   "sd.extrasLabel":    { en: "Extra words you added: ", ko: "내가 더한 단어: " },
   "sd.nothingToGrade": { en: "Nothing to grade yet — recite the passage first.", ko: "아직 채점할 게 없어요 — 먼저 본문을 암송하세요." },
   "sd.couldntSend":    { en: "Couldn't send", ko: "보내지 못했어요" },
@@ -4046,7 +4123,8 @@ const RRG_STRINGS = {
   "st.settingsH":      { en: "Stamp settings", ko: "말씀 도장 설정" },
   "st.hidePre":        { en: "Hide: ", ko: "숨기기: " },
   "st.hidePost":       { en: " of the words", ko: "의 단어" },
-  "st.hideNote":       { en: "How much of each verse is blanked out. Everyone in the room sees the same blanks. In a room, the host or a co-host sets this for everyone.", ko: "각 구절에서 얼마나 비워 둘지 정해요. 방 안의 모두가 같은 빈칸을 봐요. 방에서는 호스트나 공동 호스트가 모두를 위해 설정해요." },
+  "st.hideNote":       { en: "How much of each verse is blanked out.", ko: "각 구절에서 얼마나 비워 둘지 정해요." },
+  "st.hideNoteRoom":   { en: "Everyone in the room sees the same blanks, set by the host or a co-host.", ko: "방 안의 모두가 같은 빈칸을 봐요. 호스트나 공동 호스트가 정해요." },
   "st.lenLabel":       { en: "Round length", ko: "라운드 길이" },
   "st.timeLeft":       { en: "Time left", ko: "남은 시간" },
   "st.roundsLabel":    { en: "Rounds", ko: "라운드 수" },
@@ -4093,6 +4171,11 @@ const RRG_STRINGS = {
   "st.recapRunners":   { en: "Runners-up", ko: "다음 순위" },
   "st.matchTie":       { en: "It's a tie at the top — {n} pts each!", ko: "꼭대기가 동점이에요 — 각 {n}점!", one: "It's a tie at the top — {n} pt each!" },
   "st.yourScore":      { en: "Your score", ko: "내 점수" },
+  /* v2.89.0: the solo result waits for you; the running score and the
+     line for a wrong word. */
+  "st.soloNextLine":   { en: "Tap Next round when you're ready.", ko: "준비되면 다음 라운드를 누르세요." },
+  "st.liveScore":      { en: "{n} pts", ko: "{n}점", one: "{n} pt" },
+  "st.notNext":        { en: "That word doesn't go here. Try another one.", ko: "이 자리에 맞는 단어가 아니에요. 다른 단어를 골라 보세요." },
   "st.soloFinal":      { en: "Final score: {n} pts", ko: "최종 점수: {n}점", one: "Final score: {n} pt" },
   "st.soloRoundScore": { en: "Round {x} of {n} — {pts} pts", ko: "{n}라운드 중 {x}라운드 — {pts}점", one: "Round {x} of {n} — {pts} pt", count: "pts" },
   "st.timeUp":         { en: "Time! The round is over.", ko: "시간 끝! 라운드가 끝났어요." },

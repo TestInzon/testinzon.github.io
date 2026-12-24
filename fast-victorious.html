@@ -11,11 +11,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.88.0">
-<link rel="stylesheet" href="status.css?v=2.88.0">
-<link rel="stylesheet" href="icons.css?v=2.88.0">
-<script src="icons.js?v=2.88.0"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.88.0">
+<link rel="stylesheet" href="app.css?v=2.89.0">
+<link rel="stylesheet" href="status.css?v=2.89.0">
+<link rel="stylesheet" href="icons.css?v=2.89.0">
+<script src="icons.js?v=2.89.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.89.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -69,16 +69,16 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.88.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.88.0">
-<script src="nav-groups.js?v=2.88.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.89.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.89.0">
+<script src="nav-groups.js?v=2.89.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.88.0">
-<script src="sfx.js?v=2.88.0"></script>
-<script src="conn.js?v=2.88.0"></script>
-<script src="liquid-glass.js?v=2.88.0" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.88.0">
-<script src="lobby.js?v=2.88.0"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.89.0">
+<script src="sfx.js?v=2.89.0"></script>
+<script src="conn.js?v=2.89.0"></script>
+<script src="liquid-glass.js?v=2.89.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.89.0">
+<script src="lobby.js?v=2.89.0"></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -423,7 +423,7 @@ try {
       <input type="range" id="hidePctRange" min="0" max="100" step="5" value="100">
     </div>
   </div>
-  <p class="note" data-i18n="sd.hideNote">The scaffold level for the round — lower it while a passage is being learned. 100% hides everything, as usual. In a room, the host or a co-host sets this for everyone.</p>
+  <p class="note"><span data-i18n="sd.hideNote">The scaffold level for the round — lower it while a passage is being learned. 100% hides everything, as usual.</span> <span class="room-only" data-i18n="sd.hideNoteRoom">The host or a co-host sets this for everyone.</span></p>
   </div>
   <!-- v2.2.8 (the owner: "Also allow them to play by themselves"): solo
        play always existed, but the only way in was the study panel's
@@ -812,13 +812,13 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.88.0"></script>
-<script src="translations-niv1984.js?v=2.88.0"></script>
-<script src="translations-korean.js?v=2.88.0"></script>
-<script src="firebase-config.js?v=2.88.0"></script>
-<script src="status.js?v=2.88.0"></script>
-<script src="app-common.js?v=2.88.0"></script>
-<script src="race-bar.js?v=2.88.0"></script>
+<script src="translations-niv2011.js?v=2.89.0"></script>
+<script src="translations-niv1984.js?v=2.89.0"></script>
+<script src="translations-korean.js?v=2.89.0"></script>
+<script src="firebase-config.js?v=2.89.0"></script>
+<script src="status.js?v=2.89.0"></script>
+<script src="app-common.js?v=2.89.0"></script>
+<script src="race-bar.js?v=2.89.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -5869,11 +5869,12 @@ function buildVerseSelectors(){
 // the room, revealed when the round begins.
 let passageSource = "chosen";
 let soloDrawn = false;
-// v2.28.0: the solo match in play ({ round, total, timer }) —
+// v2.28.0: the solo match in play ({ round, total, timer, startAt }) —
 // null outside a solo match; total 1 is the historic solo.
 let soloMatch = null;
 function soloNextRound(){
-  if (!soloMatch) return;
+  // Only from a result: a double tap must not skip a round.
+  if (!soloMatch || sdStage.soloPhase !== "result") return;
   if (soloMatch.timer){ clearTimeout(soloMatch.timer); soloMatch.timer = null; }
   soloMatch.round++;
   const nb = $("soloNextRoundBtn");
@@ -6041,9 +6042,7 @@ function showResult(grade, saidText){
     }
     const mk = grade.marks[idx];
     if (mk.status === "correct") html += escapeHTML(t.raw) + " ";
-    else if (mk.status === "missed") html += '<span class="w-missed">' + escapeHTML(t.raw) + "</span> ";
-    else if (mk.status === "misspelt") html += '<span class="w-misspelt" title="' + escapeHTML(RRG.t("sd.youTyped")) + escapeHTML(mk.said || "") + '">' + escapeHTML(t.raw) + "</span> ";
-    else html += '<span class="w-wrong" title="' + escapeHTML(RRG.t("sd.youPut")) + escapeHTML(mk.said || "") + '">' + escapeHTML(t.raw) + "</span> ";
+    else html += RRG.markedWordHTML(t.raw, mk) + " ";
   });
   $("resultText").innerHTML = html;
   if (grade.extras.length){
@@ -6075,9 +6074,12 @@ function showResult(grade, saidText){
       }
     } catch(e){}
   }
-  // v2.28.0: a multi-round solo match pauses on its results
-  // for the same beat (1 player = 4s) or until Next round is
-  // pressed; a single-round solo shows no trace of it.
+  // v2.89.0 (the owner's yes, 24 Dec 2026): a multi-round solo match
+  // waits on its results until Next round is pressed. It used to
+  // move on after the scoreboard beat (1 player = 4s), before the
+  // marked mistakes could be read; only a room, where others are
+  // waiting, moves on by itself. A single-round solo shows no
+  // trace of rounds.
   const soloNb = $("soloNextRoundBtn");
   if (soloNb){
     const more = !!(soloMatch && soloMatch.round < soloMatch.total);
@@ -6101,10 +6103,6 @@ function showResult(grade, saidText){
     if (!mpState.active && soloMatch && soloMatch.total > 1){
       const countsBoxEl = $("countsBox");
       if (countsBoxEl) countsBoxEl.insertAdjacentHTML("beforeend", "<span> · " + escapeHTML(RRG.t("sd.roundOfMatch", { x: soloMatch.round, n: soloMatch.total })) + "</span>");
-    }
-    if (more){
-      if (soloMatch.timer) clearTimeout(soloMatch.timer);
-      soloMatch.timer = setTimeout(function(){ if (sdStage.soloPhase === "result") soloNextRound(); }, RRG.beatMs(1));
     }
   }
   $("resultPanel").classList.remove("hidden");
@@ -6194,7 +6192,7 @@ var sdVp = (function(){
 // the music in. (v2.36.0, Wave 2: it used to be shared with
 // the study panel's Hide button — the study step is gone,
 // so Choose starts the round directly.)
-function startSoloRound(){
+function startSoloRound(samePassage){
   // v2.22.2 (DESIGN §2.3, C2 — "grade yourself inside a match
   // lobby and bank a solo result"): while this player is seated
   // in a room there is no solo round to start. Solo play
@@ -6206,7 +6204,7 @@ function startSoloRound(){
   // stop where it used to be revealed (the owner's note removes
   // the Read & memorise page from both flows); the hide-%
   // scaffold in the recite panel is the only glimpse.
-  if (passageSource === "random" && !soloDrawn){
+  if (passageSource === "random" && !soloDrawn && !samePassage){
     const drawn = drawFromRange(pickerPassageData());
     if (drawn){
       applyDrawnToPickers(drawn);
@@ -6214,6 +6212,27 @@ function startSoloRound(){
     }
   }
   soloDrawn = false;
+  soloCountdown();
+}
+// v2.89.0 (the owner's yes, 24 Dec 2026): a solo round counts in like a
+// room round and like Stamp's solo (READY + 3-2-1, then 3-2-1 alone
+// for later rounds). The clock used to start the moment Play was
+// pressed, with the typing box not yet selected.
+function soloCountdown(){
+  if (!soloMatch) soloMatch = { round: 1, total: 1, timer: null };
+  const match = soloMatch;
+  if (match.timer) clearTimeout(match.timer);
+  const cdMs = mpCountdownMs(match.round > 1);
+  const startAt = Date.now() + cdMs;
+  match.startAt = startAt;
+  sdStage.soloPhase = "countdown";
+  sdApplyStage();
+  match.timer = setTimeout(function(){
+    match.timer = null;
+    if (soloMatch === match && match.startAt === startAt && !mpState.active && sdStage.soloPhase === "countdown") soloBegin();
+  }, cdMs);
+}
+function soloBegin(){
   // Item 13: a solo round starting is what brings the music in
   // (fading up). (v2.22.2: this function is solo-only now — the
   // C2 guard above — so the old in-match duck branch is gone.)
@@ -6276,11 +6295,10 @@ $("retryBtn").addEventListener("click", function(){
     return;
   }
   $("resultPanel").classList.add("hidden");
-  $("typeInput").value = "";
-  // v2.25.0: solo retry re-enters the Recite stage.
-  sdStage.soloPhase = "recite";
-  sdLiveGradeReset();
-  sdApplyStage();
+  // v2.89.0: Try again starts the same verses as a fresh round, with
+  // its own count-in and clock (it used to carry on the old clock, so
+  // the second try's time included the first try and the result).
+  startSoloRound(true);
 });
 $("changeBtn").addEventListener("click", function(){
   if (mpState.active){
@@ -6520,7 +6538,7 @@ document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") mpCl
 // prefers-reduced-motion cuts cleanly with the model unchanged.
 const sdStage = {
   chooseStep: "mode",         // v2.33.0: the Choose stage's step — mode | solo | multi
-  soloPhase: "choose",        // choose | recite | result (v2.36.0: no study phase)
+  soloPhase: "choose",        // choose | countdown | recite | result (v2.36.0: no study phase)
   restoring: document.documentElement.classList.contains("sd-restoring"),
   roundExited: false,         // stepped out of a live round (Lobby view)
   sheetOpen: false,
@@ -6602,14 +6620,13 @@ function sdPlacements(stage, beat, desktop){
     }
   } else if (stage === "recite"){
     put("testPanel", "main");
-    // v2.38.0: Leave rides every solo screen too (notes #17).
-    put("leaveWrap", "main");
+    // v2.89.0: no Leave pill while reciting (see sdLeaveOn).
   } else if (stage === "result"){
     put("resultPanel", "main");
     put("leaveWrap", "main");
   } else if (stage === "countdown"){
     put("countdownPanel", "main");
-    if (desktop){ put("mpPlayerList", "railPlayers"); put("sessionBoardWrap", "railPlayers"); put("chatWrap", "railChat"); }
+    if (mpState.active && desktop){ put("mpPlayerList", "railPlayers"); put("sessionBoardWrap", "railPlayers"); put("chatWrap", "railChat"); }
   } else if (stage === "round"){
     if (beat === "recite") put("testPanel", "main");
     else { put("waitingPanel", "main"); put("resultPanel", "main"); }
@@ -6619,8 +6636,8 @@ function sdPlacements(stage, beat, desktop){
     put("endRoundWrap", "main");
     // v2.26.1: Close game rides beside it, same discipline.
     put("closeGameWrap", "main");
-    // v2.38.0: Leave (notes #17) — both beats of the round.
-    put("leaveWrap", "main");
+    // v2.38.0: Leave (notes #17); v2.89.0: not while reciting.
+    if (beat !== "recite") put("leaveWrap", "main");
     if (desktop){ put("mpPlayerList", "railPlayers"); put("chatWrap", "railChat"); }
     else { put("mpPlayerList", "sheetPlayers"); put("chatWrap", "sheetChat"); }
   } else if (stage === "results"){
@@ -6835,7 +6852,8 @@ function sdApplyStage(){
   sdSyncStageChrome(d);
   sdStageTick(d);
   // GO! bursts once, on the countdown → round edge only.
-  if (d.stage === "round") sdMaybeGo(prevStage);
+  if (d.stage === "round" || d.stage === "recite") sdMaybeGo(prevStage);
+  if (prevStage !== d.stage && (d.stage === "recite" || (d.stage === "round" && d.beat === "recite"))) sdFocusTyping();
   // Character-pass announcements ride the Results entry.
   if (d.stage === "results") sdAnnounceResults();
 }
@@ -6890,6 +6908,19 @@ function sdLeaveConfirmsReset(){
   if (c2) c2.hidden = true;
   if (b2) b2.style.display = "";
 }
+// v2.89.0 (the owner's yes, 24 Dec 2026): the Leave pill sits on the
+// waiting and results screens only. During a round the ✕ in the round
+// bar is the one way out; the pill floated over the round's own
+// buttons on a phone (it covered Stamp's Skip verse).
+function sdLeaveOn(d){
+  return d.stage === "results" || d.stage === "result" || (d.stage === "round" && d.beat === "waiting");
+}
+// The typing box is selected the moment a round opens, solo and room.
+function sdFocusTyping(){
+  const inp = $("typeInput");
+  if (!inp || inp.disabled) return;
+  try { inp.focus({ preventScroll: true }); } catch(e){}
+}
 function sdSyncLeaveChrome(d){
   const bar = $("pgBar");
   const barOn = d.stage === "pregame" && !!mpState.active;
@@ -6900,7 +6931,7 @@ function sdSyncLeaveChrome(d){
   document.body.classList.toggle("pgbar-on", barOn);
   const wrap = $("leaveWrap");
   if (wrap){
-    const on = d.stage === "round" || d.stage === "results" || d.stage === "recite" || d.stage === "result";
+    const on = sdLeaveOn(d);
     if (wrap.hidden === on) sdLeaveConfirmsReset();
     wrap.hidden = !on;
   }
@@ -7109,10 +7140,14 @@ function sfxChat(msg){
 function sdCountdownTick(){
   const room = mpState.room;
   const numEl = $("countNum");
-  if (!room || typeof room.startAt !== "number" || !numEl) return;
-  $("countRef").textContent = RRG.refText(room.passage ? (room.passage.label || "") : "");
-  // v2.35.0: server time, 800ms a numeral (see mpStartAtNow).
-  const left = room.startAt - (mpServerNow() || Date.now());
+  if (!numEl) return;
+  // v2.89.0: a solo round counts on this device's own clock, a room
+  // round in server time at 800ms a numeral (see mpStartAtNow).
+  const inRoom = !!(room && typeof room.startAt === "number");
+  const startAt = inRoom ? room.startAt : (!room && soloMatch ? soloMatch.startAt : null);
+  if (typeof startAt !== "number") return;
+  $("countRef").textContent = RRG.refText(inRoom ? (room.passage ? (room.passage.label || "") : "") : refLabel(getPassage()));
+  const left = startAt - (inRoom ? (mpServerNow() || Date.now()) : Date.now());
   // v2.65.0: the READY beat first — "Get ready…" with the numeral held
   // back, and the announcer's ready line; then 3-2-1 as before. A line
   // is spoken only near the start of its beat, so a refresh or a late
@@ -7144,7 +7179,13 @@ function sdCountdownTick(){
 // is entered from the countdown (never on a refresh mid-round).
 function sdMaybeGo(prevStage){
   const room = mpState.room;
-  if (!room) return;
+  if (!room){
+    if (soloMatch && prevStage === "countdown" && sdStage.goShownFor !== "solo" + soloMatch.startAt){
+      sdStage.goShownFor = "solo" + soloMatch.startAt;
+      sfx("go"); sdAnnounce(RRG.t("sd.go"), null, 650); sfxSay("go");
+    }
+    return;
+  }
   const round = room.round || 1;
   if (prevStage !== "countdown" || sdStage.goShownFor === round) return;
   sdStage.goShownFor = round;
@@ -7927,6 +7968,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.88.0"></script>
+<script type="module" src="race3d.js?v=2.89.0"></script>
 </body>
 </html>

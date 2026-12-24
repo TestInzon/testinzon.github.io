@@ -11,10 +11,10 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.88.0">
-<link rel="stylesheet" href="status.css?v=2.88.0">
-<link rel="stylesheet" href="icons.css?v=2.88.0">
-<script src="icons.js?v=2.88.0"></script>
+<link rel="stylesheet" href="app.css?v=2.89.0">
+<link rel="stylesheet" href="status.css?v=2.89.0">
+<link rel="stylesheet" href="icons.css?v=2.89.0">
+<script src="icons.js?v=2.89.0"></script>
 <!-- v2.10.0: the game covers are preloaded so a title card
      opens with its art already in hand — instant, no pop-in.
      v2.27.0: the Impostor cover's preload leaves with the game
@@ -137,18 +137,18 @@
 })();
 </script>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.88.0">
-<script src="grand.js?v=2.88.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.88.0">
+<link rel="stylesheet" href="grand.css?v=2.89.0">
+<script src="grand.js?v=2.89.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.89.0">
 <!-- v2.52.0: spaced review — the Today card and the review sheet (review.js). -->
-<link rel="stylesheet" href="review.css?v=2.88.0">
-<script src="nav-groups.js?v=2.88.0" defer></script>
+<link rel="stylesheet" href="review.css?v=2.89.0">
+<script src="nav-groups.js?v=2.89.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.88.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.88.0">
-<script src="sfx.js?v=2.88.0"></script>
-<script src="conn.js?v=2.88.0"></script>
-<script src="liquid-glass.js?v=2.88.0" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.89.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.89.0">
+<script src="sfx.js?v=2.89.0"></script>
+<script src="conn.js?v=2.89.0"></script>
+<script src="liquid-glass.js?v=2.89.0" defer></script>
 </head>
 <body class="grand">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -222,6 +222,31 @@
     <h2 id="foHeading"></h2>
     <div id="foBody"></div>
   </div>
+  <script>
+  // v2.89.0 (the owner's yes, 24 Dec 2026): hold the places of Today and
+  // Friends online from the first paint. They fill in only once the
+  // account has loaded, and used to push Study and Games down by about
+  // 550px on a phone, so a tap could land on the wrong thing. The
+  // height is the one each had last time on this device, at this width
+  // and in this language (homeHoldSave below); a first visit uses a
+  // typical one.
+  (function(){
+    try {
+      var b = window.__rrgBoot || {};
+      if (!b.account && !b.guest) return;
+      var W = window.innerWidth, L = document.documentElement.lang || "en";
+      var h = JSON.parse(localStorage.getItem("tpHomeHold") || "null");
+      if (!h || Math.abs(h.w - W) > 40 || h.l !== L || h.a !== !!b.account) h = { t: W < 700 ? 360 : 330, f: b.account ? 180 : 0 };
+      var hold = function(id, px){
+        var el = document.getElementById(id);
+        if (!el || !(px > 0)) return;
+        el.style.minHeight = Math.min(900, px) + "px";
+        el.classList.add("is-held"); el.classList.remove("hidden");
+      };
+      hold("todayPanel", h.t); hold("friendsOnlinePanel", h.f);
+    } catch(e){}
+  })();
+  </script>
 
   <div class="panel" id="studyPanel">
     <h2 data-i18n="home.studyH">Study</h2>
@@ -267,14 +292,14 @@
 
 </div>
 
-<script src="firebase-config.js?v=2.88.0"></script>
+<script src="firebase-config.js?v=2.89.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.88.0"></script>
-<script src="app-common.js?v=2.88.0"></script>
-<script src="review.js?v=2.88.0"></script>
-<script src="goals.js?v=2.88.0"></script>
+<script src="status.js?v=2.89.0"></script>
+<script src="app-common.js?v=2.89.0"></script>
+<script src="review.js?v=2.89.0"></script>
+<script src="goals.js?v=2.89.0"></script>
 <script>
 "use strict";
 // ── Homepage hub ──
@@ -489,6 +514,7 @@ function homeCovers(){
     var src = def ? RRG.gameCover(def) : "";
     if (src && imgs[i].getAttribute("src") !== src){
       imgs[i].onload = function(){ this.closest(".game-tile").classList.add("has-cover"); };
+      imgs[i].onerror = function(){ var t = this.closest(".game-tile"); if (!t.classList.contains("has-cover")) t.classList.add("no-cover"); };
       imgs[i].src = src;
     }
   }
@@ -530,6 +556,12 @@ let foSig = null;
 function renderFriendsOnline(){
   const panel = $("friendsOnlinePanel");
   if (!panel) return;
+  // Its place is held while the account loads: heading only, no claim
+  // about who is online yet.
+  if (!RRG.ready && panel.classList.contains("is-held")){
+    if (!$("foHeading").innerHTML) $("foHeading").innerHTML = RRG.label("fo.title");
+    return;
+  }
   const show = !!(RRG.user && RRG.ready !== false && window.TPStatus);
   panel.classList.toggle("hidden", !show);
   if (!show){ foSig = null; return; }
@@ -540,12 +572,36 @@ function renderFriendsOnline(){
   $("foHeading").innerHTML = RRG.label("fo.title") + (list.length ? ' <span class="fo-count">' + list.length + "</span>" : "");
   $("foBody").innerHTML = RRG.friendsOnlineHTML("row");
 }
+// v2.89.0: remember how tall the two held panels really are, once they
+// have settled, for the next visit's first paint. The held heights stay
+// for this visit unless the content turned out much shorter.
+function homeHoldSettle(){
+  if (!RRG.ready) return;
+  const natural = function(id){
+    const el = $(id);
+    if (!el || el.classList.contains("hidden")) return 0;
+    const held = el.style.minHeight;
+    el.style.minHeight = "";
+    const h = Math.round(el.getBoundingClientRect().height);
+    if (held && h < parseFloat(held) && parseFloat(held) - h <= 60) el.style.minHeight = held;
+    return h;
+  };
+  const t = natural("todayPanel"), f = natural("friendsOnlinePanel");
+  try { localStorage.setItem("tpHomeHold", JSON.stringify({ w: window.innerWidth, l: document.documentElement.lang || "en", a: !!RRG.user, t: t, f: f })); } catch(e){}
+}
+let homeHoldTimer = null;
+function homeHoldSoon(){
+  if (homeHoldTimer) clearTimeout(homeHoldTimer);
+  homeHoldTimer = setTimeout(homeHoldSettle, 4000);
+}
 renderShell();
+renderFriendsOnline();
+homeCovers();
 RRG.applyI18n(document);
 document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); renderAll(); });
 initAnalytics();
 RRG.init();
-RRG.onChange(function(){ renderShell(); renderAll(); });
+RRG.onChange(function(){ renderShell(); renderAll(); homeHoldSoon(); });
 </script>
 </body>
 </html>

@@ -82,13 +82,15 @@ html.rv-open, html.rv-open body{ overflow:hidden; }
 .rs-quiet{ background:transparent; border-color:transparent; color:var(--ink-light); }
 .rs-quiet:hover{ color:var(--red); background:var(--danger-tint); }
 
-/* Tiles: three numbers that matter, glossy like the rest of the site. */
-.rs-tiles{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
-.rs-tile{ display:flex; flex-direction:column; gap:2px; padding:14px 14px 12px; border-radius:16px; border:1px solid var(--border);
-  background:linear-gradient(180deg, var(--panel) 0%, var(--inset-2) 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.55); }
-[data-theme="dark"] .rs-tile{ box-shadow:inset 0 1px 0 rgba(255,255,255,.05); }
+/* Three numbers that matter. v2.89.0 (the owner, 24 Dec 2026, on the
+   outlined box with a pale gradient: "looks very AI"): no boxes. Large
+   plain numbers in a row, a thin line between them. */
+.rs-tiles{ display:grid; grid-template-columns:repeat(3, 1fr); }
+.rs-tile{ display:flex; flex-direction:column; gap:2px; padding:4px 14px 6px; }
+.rs-tile + .rs-tile{ border-left:1px solid var(--border); }
+.rs-tile:first-child{ padding-left:0; }
 .rs-tile .rs-ic{ width:22px; height:22px; }
-.rs-tile-n{ font-size:1.7rem; font-weight:700; letter-spacing:-.02em; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.15; margin-top:4px; }
+.rs-tile-n{ font-size:2.2rem; font-weight:800; letter-spacing:-.02em; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.15; margin-top:4px; }
 .rs-tile-l{ font-size:.85rem; color:var(--ink-mid); }
 .rs-good .rs-ic{ color:var(--green); }
 .rs-warn .rs-ic{ color:var(--orange); }
@@ -200,9 +202,8 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
 .rv-verdict .rs-ic{ color:currentColor; }
 
 @media (max-width:600px){
-  .rs-tiles{ gap:8px; }
-  .rs-tile{ padding:10px 10px 9px; border-radius:14px; }
-  .rs-tile-n{ font-size:1.35rem; }
+  .rs-tile{ padding:4px 10px 6px; }
+  .rs-tile-n{ font-size:1.9rem; }
   .rs-tile-l{ font-size:.78rem; }
   .rs-facts{ grid-template-columns:1fr; }
   .rs-cal-row{ gap:4px; }

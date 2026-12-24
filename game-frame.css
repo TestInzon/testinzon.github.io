@@ -155,9 +155,12 @@ body.game-page .vp{ margin:6px 0 10px; }
 body.game-page .vp-hint{ font-weight:600; margin:0 0 10px; }
 body.game-page .vp-label{ font-size:.8rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-light); margin:10px 0 6px; }
 body.game-page .vp-chapters{ display:flex; gap:8px; overflow-x:auto; padding:4px 4px 10px; scroll-snap-type:x proximity; }
-body.game-page .vp-chapters .vp-ch{ flex:0 0 auto; min-width:52px; min-height:52px; padding:0 12px; scroll-snap-align:start; }
+/* v2.89.0: #stageMain in these two selectors, because the frame's
+   `#stageMain button` padding (10px 20px) outranked them: a 52px verse
+   button kept 8px inside, so two-digit numbers hung off to the right. */
+body.game-page #stageMain .vp-chapters .vp-ch{ flex:0 0 auto; min-width:52px; min-height:52px; padding:0 12px; scroll-snap-align:start; }
 body.game-page .vp-verses{ display:grid; grid-template-columns:repeat(auto-fill, minmax(52px, 1fr)); gap:8px; }
-body.game-page .vp-verses .vp-v{ min-height:52px; padding:0; }
+body.game-page #stageMain .vp-verses .vp-v{ min-height:52px; padding:0; }
 body.game-page #stageMain .vp button{ font-size:1.05rem; }
 body.game-page .vp-ch.is-view{ outline:3px solid var(--comic-gold, #FFC21A); outline-offset:1px; }
 body.game-page .vp-ch.in-sel,

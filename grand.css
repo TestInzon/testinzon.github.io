@@ -150,16 +150,21 @@ body.grand .game-tile{
   transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, border-color .25s ease;
 }
 body.grand .game-tile:hover{ transform:translateY(-4px); box-shadow:var(--grand-shadow-hover); border-color:rgba(201,162,39,.55); }
-body.grand .game-tile .tile-cover{ display:none; }
-body.grand .game-tile.has-cover .tile-icon{ display:none; }
-body.grand .game-tile.has-cover .tile-visual{
+/* v2.89.0: the cover's place is held from the first paint (it used to
+   start as a 96px icon and grow when the art landed, pushing the page
+   down). The icon stands in only if the art can't load (.no-cover). */
+body.grand .game-tile.no-cover .tile-cover{ display:none; }
+body.grand .game-tile:not(.no-cover) .tile-icon{ display:none; }
+body.grand .game-tile:not(.no-cover) .tile-visual::after{ display:none; }
+body.grand .game-tile:not(.no-cover) .tile-visual{
   height:auto; aspect-ratio:16 / 9; margin:0 0 12px; border-radius:12px; overflow:hidden;
   background:var(--grand-deep);
 }
-body.grand .game-tile.has-cover .tile-cover{
-  display:block; width:100%; height:100%; object-fit:cover;
-  transition:transform .6s cubic-bezier(.2,.8,.2,1);
+body.grand .game-tile:not(.no-cover) .tile-cover{
+  display:block; width:100%; height:100%; object-fit:cover; opacity:0;
+  transition:transform .6s cubic-bezier(.2,.8,.2,1), opacity .25s ease;
 }
+body.grand .game-tile.has-cover .tile-cover{ opacity:1; }
 body.grand .game-tile.has-cover:hover .tile-cover{ transform:scale(1.035); }
 body.grand .game-tile .tile-title{ font-size:1.2rem; letter-spacing:-.01em; }
 body.grand .game-tile .tile-cta span{
@@ -167,25 +172,21 @@ body.grand .game-tile .tile-cta span{
   border:1px solid rgba(201,162,39,.65); border-radius:999px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 6px 16px -6px rgba(10,77,179,.6);
 }
-/* v2.77.0: the study plan button beside Open Origin: the same pill, in
-   frosted glass with Muse-blue text, so Open Origin stays the main one. */
+/* v2.77.0: the study plan button beside Open Origin, so Open Origin
+   stays the main one. v2.89.0 (the owner, 24 Dec 2026, on outlined pale
+   gradients): solid, one Muse-blue outline, no gradient, no shadow. */
 body.grand .game-tile.tile-two .tile-cta .tile-alt span{
-  background:linear-gradient(180deg, rgba(255,255,255,.95), rgba(232,240,252,.9)); color:#0A4DB3;
-  border:1px solid rgba(201,162,39,.65); border-radius:999px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 6px 16px -8px rgba(10,77,179,.45);
+  background:#FFFFFF; color:#0A4DB3; border:1.5px solid #0A4DB3; border-radius:999px; box-shadow:none;
 }
-body.grand .game-tile.tile-two .tile-cta .tile-alt:hover span{ background:linear-gradient(180deg, #FFF, rgba(220,232,250,.95)); }
-html[data-theme="dark"] body.grand .game-tile.tile-two .tile-cta .tile-alt span{
-  background:linear-gradient(180deg, rgba(40,56,84,.95), rgba(26,38,60,.95)); color:#9CC4FF;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 6px 16px -8px rgba(0,0,0,.6);
-}
-html[data-theme="dark"] body.grand .game-tile.tile-two .tile-cta .tile-alt:hover span{ background:linear-gradient(180deg, rgba(52,70,102,.95), rgba(32,46,72,.95)); }
+body.grand .game-tile.tile-two .tile-cta .tile-alt:hover span{ background:#E3EDFB; }
+html[data-theme="dark"] body.grand .game-tile.tile-two .tile-cta .tile-alt span{ background:#131D27; color:#9CC4FF; border-color:#9CC4FF; }
+html[data-theme="dark"] body.grand .game-tile.tile-two .tile-cta .tile-alt:hover span{ background:#1E2F42; }
 /* Study holds one tile: it spans the shelf as a wide banner. */
 body.grand #studyPanel .game-tiles{ grid-template-columns:1fr; }
 @media (min-width:700px){
-  body.grand #studyPanel .game-tile.has-cover{ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); column-gap:20px; align-items:center; }
-  body.grand #studyPanel .game-tile.has-cover .tile-visual{ grid-row:1 / span 3; margin:0; }
-  body.grand #studyPanel .game-tile.has-cover .tile-cta{ grid-column:2; }
+  body.grand #studyPanel .game-tile:not(.no-cover){ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); column-gap:20px; align-items:center; }
+  body.grand #studyPanel .game-tile:not(.no-cover) .tile-visual{ grid-row:1 / span 3; margin:0; }
+  body.grand #studyPanel .game-tile:not(.no-cover) .tile-cta{ grid-column:2; }
 }
 
 @keyframes grandRise{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }

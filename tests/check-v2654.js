@@ -18,7 +18,7 @@ for (const k of ["todayH", "counts", "countsNone"]){
   const line = (strs.match(new RegExp("\\b" + k + ":[^\\n]*")) || [""])[0];
   check(k + ": English and Korean, no emoji", /en: "[^"]+", ko: "[^"]+"/.test(line) && !EMOJI.test(line));
 }
-check("Today heading draws the calendar icon (every paint)", (rv.match(/'<h2>' \+ rvIc\("calendar"\) \+ esc\(rvT\("todayH"\)\)/g) || []).length === 3);
+check("Today heading draws the calendar icon (every paint)", (rv.match(/'<h2>' \+ rvIc\("calendar"\) \+ esc\(rvT\("todayH"\)\)/g) || []).length === 4);   // v2.89.0: + the held card before the account loads
 check("holding strong draws the shield icon", /'<p class="rv-counts">' \+ rvIc\("shield"\) \+ esc\(c\.needsReview/.test(rv));
 const ac = read("app-common.js");
 check("rvIc uses the kit", /function rvIc\(name\)\{ return rvHasRRG\(\) && typeof RRG\.ic === "function" \? RRG\.ic\(name\) : ""; \}/.test(rv));

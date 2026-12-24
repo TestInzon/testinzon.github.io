@@ -630,9 +630,11 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   top: calc(100% + 10px);
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(180deg, #ffffff 0%, #EFF5FB 100%);
+  /* v2.89.0 (the owner, 24 Dec 2026, on outlined pale gradients: "looks very
+     AI"): the help pop-ups are solid white with one ink outline. */
+  background: #FFFFFF;
   color: #101418;
-  border: 1px solid #BFD9F2;
+  border: 1.5px solid #101418;
   border-radius: var(--radius-4);
   padding: 10px 28px 10px 14px;
   font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -667,8 +669,8 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   width: 12px;
   height: 12px;
   background: #ffffff;
-  border-left: 1px solid #BFD9F2;
-  border-top: 1px solid #BFD9F2;
+  border-left: 1.5px solid #101418;
+  border-top: 1.5px solid #101418;
   transform: translateX(-50%) rotate(45deg);
 }
 .tooltip-close {
@@ -906,9 +908,9 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   z-index: 410;
   width: min(310px, calc(100vw - 40px));
   padding: 1.15rem 1.3rem 1.1rem;
-  background: linear-gradient(180deg, #ffffff 0%, #EFF5FB 100%);
+  background: #FFFFFF;
   color: #101418;
-  border: 1px solid #BFD9F2;
+  border: 1.5px solid #101418;
   border-radius: var(--radius-4);
   box-shadow: var(--shadow-3);
   font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -1010,11 +1012,11 @@ html[data-theme="dark"] .kb-toast-dismiss { color: #4C9AFF; background: #1B2A3A;
   font-size: 0.8rem;
   font-style: normal;
   font-weight: 600;
-  color: #0064D1;
-  background: linear-gradient(180deg, #ffffff 0%, #EAF1F8 100%);
-  border: 1px solid #BFD9F2;
+  color: #101418;
+  background: #EAF1F8;
+  border: 0;
   border-radius: var(--radius-1);
-  box-shadow: var(--shadow-1);
+  box-shadow: none;
 }
 .kb-toast kbd svg { width: 15px; height: 15px; display: block; fill: currentColor; }
 .kbd-pair kbd svg { width: 13px; height: 13px; }
@@ -1043,15 +1045,16 @@ html[data-theme="dark"] .kb-toast-dismiss { color: #4C9AFF; background: #1B2A3A;
   padding: 5px 22px;
   font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.82rem;
-  color: #0064D1;
-  background: linear-gradient(180deg, #ffffff 0%, #EAF1F8 100%);
-  border: 1px solid #BFD9F2;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: #0064D1;
+  border: 0;
   border-radius: var(--radius-2);
   cursor: pointer;
   transition: background 0.15s;
 }
 @media (hover: hover) {
-  .kb-toast-dismiss:hover { background: #EAF1F8; }
+  .kb-toast-dismiss:hover { background: #0053AE; }
 }
 
 /* Soft catch area behind the pad. Pill-shaped to match the control, built
@@ -1886,20 +1889,20 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.88.0">
-<script src="grand.js?v=2.88.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.88.0">
-<link rel="stylesheet" href="icons.css?v=2.88.0">
-<script src="icons.js?v=2.88.0"></script>
-<script src="nav-groups.js?v=2.88.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.89.0">
+<script src="grand.js?v=2.89.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.89.0">
+<link rel="stylesheet" href="icons.css?v=2.89.0">
+<script src="icons.js?v=2.89.0"></script>
+<script src="nav-groups.js?v=2.89.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.88.0">
-<link rel="stylesheet" href="status.css?v=2.88.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.88.0">
-<script src="sfx.js?v=2.88.0"></script>
-<script src="conn.js?v=2.88.0"></script>
-<script src="status.js?v=2.88.0"></script>
-<script src="liquid-glass.js?v=2.88.0" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.89.0">
+<link rel="stylesheet" href="status.css?v=2.89.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.89.0">
+<script src="sfx.js?v=2.89.0"></script>
+<script src="conn.js?v=2.89.0"></script>
+<script src="status.js?v=2.89.0"></script>
+<script src="liquid-glass.js?v=2.89.0" defer></script>
 </head>
 <body class="grand">
 

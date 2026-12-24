@@ -131,7 +131,7 @@ function fakePage(opts){
     update: obj => { if (opts.writeFail) return Promise.reject(new Error("denied")); writes.push(["update", pth, obj]); Object.keys(obj).forEach(k => setAt(pth + "/" + k, obj[k])); return Promise.resolve(); },
     transaction: fn => { if (opts.writeFail) return Promise.reject(new Error("denied")); const cur = getAt(pth); const nv = fn(cur === undefined ? null : JSON.parse(JSON.stringify(cur))); writes.push(["transaction", pth, nv]); setAt(pth, nv); return Promise.resolve({ committed: true }); }
   }; }
-  const RRG = { ready: true, available: true, _db: { ref }, user: opts.user || null, langPref: () => opts.lang || "en", onChange(cb){ cbs.push(cb); cb(RRG); } };
+  const RRG = { ready: true, available: true, _db: { ref }, user: opts.user || null, langPref: () => opts.lang || "en", markedWordHTML: (raw, mk) => '<span class="w-' + mk.status + ' w-mark">' + raw + "</span>", onChange(cb){ cbs.push(cb); cb(RRG); } };
   // As in the browser: app-common's `const RRG` is a global binding, not
   // a window property, so the fake window must NOT carry RRG.
   const now = opts.now;

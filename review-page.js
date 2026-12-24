@@ -170,7 +170,7 @@ var S = {
   pastNone:   { en: "Your review history starts with your next review.", ko: "복습 기록은 다음 복습부터 쌓여요." },
   pastFrom:   { en: "Counted from {date}, the first review on record.", ko: "기록된 첫 복습인 {date}부터 셌어요." },
   backH:      { en: "Slipped and came back", ko: "놓쳤다가 다시 굳건해진 구절" },
-  backNone:   { en: "No verse has slipped yet.", ko: "아직 놓친 구절이 없어요." },
+  backNone:   { en: "A verse you miss and then pass again shows here.", ko: "놓쳤다가 다시 통과한 구절이 여기에 보여요." },
   // Now
   nowH:       { en: "Now", ko: "지금" },
   tStrong:    { en: "Holding strong", ko: "굳건한 구절" },

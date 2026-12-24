@@ -336,6 +336,15 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .w-missed{ color:var(--red); font-weight:700; }
 .w-misspelt{ color:var(--orange-text); font-weight:700; border-bottom:2px dotted var(--orange); }
 .w-wrong{ color:var(--red); font-weight:700; text-decoration:underline wavy var(--red) 1.5px; text-underline-offset:3px; }
+/* v2.89.0: every marked word answers a tap (app-common.js markedWordHTML). */
+.w-mark{ cursor:pointer; border-radius:4px; }
+.w-mark:hover{ background:color-mix(in srgb, currentColor 12%, transparent); }
+.w-mark:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.mark-tip{ position:fixed; left:0; top:0; z-index:1650; max-width:min(280px, calc(100vw - 16px)); padding:8px 12px;
+  background:var(--ink); color:var(--panel); border-radius:10px; font-size:.95rem; font-weight:600; line-height:1.35;
+  overflow-wrap:anywhere; pointer-events:none; visibility:hidden; opacity:0; transition:opacity .12s ease; }
+.mark-tip.show{ visibility:visible; opacity:1; }
+@media (prefers-reduced-motion: reduce){ .mark-tip{ transition:none; } }
 .score-wrap{ display:flex; align-items:center; gap:22px; flex-wrap:wrap; }
 .score-big{ font-size:3.1rem; font-weight:800; letter-spacing:-.03em; color:var(--accent); line-height:1; }
 .counts{ font-size:1rem; }
@@ -1562,6 +1571,13 @@ html.tc-open, body.tc-open{ overflow:hidden; }
 }
 .ach-tile .ach-meta{ margin-top:auto; }
 .ach-tile.locked{ opacity:.45; }
+/* v2.89.0: the badges' places while the record loads: blank tiles, no
+   names and no "Not yet" until we know. Two on a narrow phone row,
+   one row of up to four on wider screens. */
+.ach-pending .ach-grid{ max-height:calc(var(--ach-tile-h) * 2 + var(--ach-gap)); overflow:hidden; }
+.ach-pending .ach-tile{ animation:achWait 1.4s ease-in-out infinite alternate; }
+@keyframes achWait{ from{ opacity:.45; } to{ opacity:.8; } }
+@media (prefers-reduced-motion: reduce){ .ach-pending .ach-tile{ animation:none; opacity:.6; } }
 .ach-more{ display:none; margin-top:var(--space-2); padding:var(--space-2) 18px; border:1px solid var(--border); border-radius:var(--radius-pill);
   background:var(--panel); color:var(--accent); font:inherit; font-weight:600; cursor:pointer; }
 .ach-collapsible.ach-ready .ach-more, .ach-collapsible.ach-open .ach-more{ display:inline-block; }
@@ -1981,6 +1997,11 @@ html.sd-guest-setup #sdHold{ display:none; }
 .st-chip:hover{ border-color:var(--accent); }
 .st-chip:active{ transform:scale(.95); }
 .st-shake{ animation:stShake .3s ease-in-out; }
+/* v2.89.0: a wrong word turns red where it was tapped or typed, and the
+   line that says so keeps its place, so the chips never move under a
+   finger. The ID outranks the frame's own button rules. */
+#stageMain .st-chip.st-wrong, #stageMain #stInput.st-wrong{ background:var(--danger-tint); border-color:var(--red); color:var(--red); }
+#stFeedback{ min-height:1.6em; margin:6px 0 0; }
 @keyframes stShake{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-6px); } 75%{ transform:translateX(6px); } }
 
 /* ── v2.29.0 — R1–R4 + the arcade treatment, inside the game
@@ -2111,6 +2132,8 @@ body.game-page #mpPlayerList li.seat-card.row-crown .player-line{ display:flex; 
 #stageRoot[data-stage="pregame"][data-choosestep="solo"] #multiplayerPanel,
 #stageRoot[data-stage="pregame"][data-choosestep="multi"] #modePanel{ display:none; }
 #stageRoot[data-stage="pregame"][data-choosestep="multi"] #setupPanel .solo-only{ display:none; }
+/* v2.89.0: and nothing about rooms or hosts while setting up solo. */
+#stageRoot[data-stage="pregame"][data-choosestep="solo"] #setupPanel .room-only{ display:none; }
 body.game-page .choose-enter{ animation:chooseRise .3s cubic-bezier(0.22,0.61,0.21,1) both; }
 @keyframes chooseRise{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
 @media (prefers-reduced-motion: reduce){

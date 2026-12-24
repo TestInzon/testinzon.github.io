@@ -351,7 +351,7 @@ var RV_STR = {
   wholeBook:   { en: "All of Revelation", ko: "요한계시록 전체" },
   gTight:      { en: "This pace needs about {m} minutes a day.", ko: "이 속도라면 하루에 약 {m}분이 필요해요.", one: "This pace needs about {m} minute a day.", count: "m" },
   gUnreal:     { en: "There are no study days left before the mock tests. Move the date or shorten the run-up.", ko: "모의시험 전에 남은 공부일이 없어요. 날짜를 옮기거나 준비 기간을 줄이세요." },
-  legend:      { en: "Red = missed or wrong · orange = misspelt (still a pass)", ko: "빨강 = 빠졌거나 틀린 단어 · 주황 = 철자 실수 (통과로 인정)" }
+  legend:      { en: "Red = missed or wrong · orange = misspelt (still a pass) · tap a marked word to see what you put", ko: "빨강 = 빠졌거나 틀린 단어 · 주황 = 철자 실수 (통과로 인정) · 표시된 단어를 누르면 내가 넣은 단어가 보여요" }
 };
 function rvLang(){
   try { if (rvHasRRG() && typeof RRG.langPref === "function") return RRG.langPref() === "ko" ? "ko" : "en"; } catch(e){}
@@ -499,7 +499,12 @@ function rvPaint(panel, store){
 function rvRenderCard(){
   var panel = document.getElementById("todayPanel");
   if (!panel) return Promise.resolve();
-  if (!rvActive()){ panel.classList.add("hidden"); rv.owner = null; return Promise.resolve(); }
+  if (!rvActive()){
+    // v2.89.0: Home holds this card's place while the account loads
+    // (home.html); hide it only once we know there is no card to show.
+    if (!(panel.classList.contains("is-held") && rvHasRRG() && !RRG.ready)) panel.classList.add("hidden");
+    rv.owner = null; return Promise.resolve();
+  }
   var owner = rvOwner(), gen = ++rv.gen;
   if (owner !== rv.owner){
     // A different player: never show the last one's numbers.
@@ -709,9 +714,7 @@ function rvMarksHTML(targetTokens, grade){
   return targetTokens.map(function(t, i){
     var mk = grade.marks[i];
     if (mk.status === "correct") return esc(t.raw);
-    if (mk.status === "missed") return '<span class="w-missed">' + esc(t.raw) + '</span>';
-    if (mk.status === "misspelt") return '<span class="w-misspelt" title="' + esc(mk.said || "") + '">' + esc(t.raw) + '</span>';
-    return '<span class="w-wrong" title="' + esc(mk.said || "") + '">' + esc(t.raw) + '</span>';
+    return RRG.markedWordHTML(t.raw, mk);
   }).join(" ");
 }
 // Saves one verse's result and returns its new record at once (the
@@ -814,6 +817,9 @@ function rvClose(){
 // Wire up once app-common is ready, and on every account change.
 function rvBoot(){
   if (!rvHasRRG() || typeof RRG.onChange !== "function") return;
+  var held = document.getElementById("todayPanel");
+  if (held && held.classList.contains("is-held") && !held.innerHTML)
+    held.innerHTML = '<h2>' + rvIc("calendar") + esc(rvT("todayH")) + '</h2><p class="rv-counts">' + esc(rvT("loadingCard")) + '</p>';
   // v2.70.2: RRG.onChange also fires for presence, friends and invites;
   // redraw only when the player or whether reviews apply changes (the
   // same fix as the summary page's in v2.70.1). Reviews, the day and
