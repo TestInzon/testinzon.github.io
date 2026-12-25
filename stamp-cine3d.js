@@ -184,13 +184,21 @@ export async function make(o) {
     if (e >= E.up) { const q = hands[a.i] = hands[a.i] || { p: V(0, 0, 0), k: 1, z: 0 }, b = a.c.bones.handR; a.g.updateMatrixWorld(true); b.getWorldPosition(q.p); q.p.x -= 0.26 + 0.075 * Math.max(0, a.s.x); q.p.y += 0.48;   /* beside the face, from where the camera is */
       q.p.z += 0.30; q.z = 0.14 * Math.sin(t * 7 + r * 9) + 0.1; q.k = 1; }
   }
-  function endCam(e) {
+  /* the words stand at the foot of the picture, over its lowest `words` (0 to 1): the whole picture moves up until the
+     front desks' name plates are above them, on any shape of screen, for a long word as for a short one */
+  function lift(words) {
+    cam.updateMatrixWorld(); cam.updateProjectionMatrix(); let low = 1; const c = V(0, 0, 0);
+    tab.plates.forEach((p, i) => { if (actors[i].s.row === 0) for (const k of [-0.68, 0.68]) low = Math.min(low, c.set(p.position.x + k, p.position.y - 0.15, p.position.z).project(cam).y); });
+    const up = Math.max(0, 2 * (words + 0.02) - 1 - low); cam.projectionMatrix.elements[9] -= up; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); return up;
+  }
+  function endCam(e, words) {
+    cam.updateProjectionMatrix();
     if (e < E.up) { // low along the front desks, from the far side to my own
       const k = seg(e, 0, E.up), u = ease(k * 0.94 + 0.03), front = actors.filter(a => a.s.row === 0), far = front.reduce((p, a) => Math.abs(a.s.x - mine.s.x) > Math.abs(p.s.x - mine.s.x) ? a : p, mine), x = lerp(far.s.x * 0.8, mine.s.x, u); fov(tall ? 48 : 36); const d = clamp(fitH(tall ? 3.3 : 5.0), 4.9, 8);
       eye.set(x + (far.s.x > mine.s.x ? 0.5 : -0.5) * (1 - u), lerp(3.35, 2.9, u), DESK.z + d * lerp(0.98, 0.86, k)); L0.set(x, tall ? 2.0 : 1.28, 0.3); cam.lookAt(L0); return; }
     if (e < E.all) { // everybody's paper goes up
-      const k = seg(e, E.up, E.all), u = easeOut(k); fov(tall ? 50 : 38); const d = clamp(fitH(tall ? 6.3 : 12.6), 8, 17); eye.set(lerp(1.5, 0.3, u), lerp(1.7, 2.2, u), DESK.z + d * lerp(0.92, 1, k)); L0.set(0, tall ? 2.5 : 2.05, -0.6); cam.lookAt(L0); return; }
-    countView(1); eye.copy(last.p); L0.copy(last.t); const s = (e - E.all) / 1000, u = (e - E.blow) / 1000, q = u > 0 ? Math.exp(-u * 8) : 0; eye.z += 0.55 * s; eye.y += 0.12 * s; eye.y += Math.sin(u * 70) * 0.12 * q; eye.x += Math.sin(u * 53) * 0.05 * q; cam.lookAt(L0); cam.rotation.z += Math.sin(u * 47) * 0.007 * q;
+      const k = seg(e, E.up, E.all), u = easeOut(k); fov(tall ? 50 : 38); const d = clamp(fitH(tall ? 6.3 : 12.6), 8, 17); eye.set(lerp(1.5, 0.3, u), lerp(1.7, 2.2, u), DESK.z + d * lerp(0.92, 1, k)); L0.set(0, tall ? 2.5 : 2.05, -0.6); cam.lookAt(L0); lift(words); return; }
+    countView(1); eye.copy(last.p); L0.copy(last.t); const s = (e - E.all) / 1000, u = (e - E.blow) / 1000, q = u > 0 ? Math.exp(-u * 8) : 0; eye.z += 0.55 * s; eye.y += 0.12 * s; cam.lookAt(L0); lift(words); eye.y += Math.sin(u * 70) * 0.12 * q; eye.x += Math.sin(u * 53) * 0.05 * q; cam.lookAt(L0); cam.rotation.z += Math.sin(u * 47) * 0.007 * q;
   }
   function crowned(e) { // the great stamp once more; what it leaves standing is the seal
     const u = (e - E.blow) / 1000, hi = tall ? 13 : 10.5; for (const n in num) num[n].visible = false; crown.visible = sp.visible = ring.visible = false; for (const m of dust) m.visible = false; press.visible = e >= E.all; if (e < E.all) return 0;
@@ -203,14 +211,14 @@ export async function make(o) {
   function toss(e) { const s = (e - E.up) / 1000; conf.visible = s > 0; if (s <= 0) return;
     for (let i = 0; i < CN; i++) { const s0 = i % 3 === 0 ? 0 : (E.blow - E.up) / 1000, u = s - s0 - rnd(i + 5) * 0.12, side = i % 2 ? 1 : -1, w = 1 - Math.exp(-2.6 * Math.max(0, u)); D.position.set(side * (tall ? 4.6 : 8.2) - side * w * (1 + rnd(i) * (tall ? 7 : 13)), 1.6 + w * (4.6 + rnd(i + 11) * 5) - 1.15 * u * u - 0.4 * u + Math.sin(u * 5 + i) * 0.1, lerp(-6, 4.5, rnd(i + 23)) + Math.sin(u * 3 + i) * 0.25); D.rotation.set(u * (5 + i % 5), u * 3 + i, u * (3 + i % 4)); D.scale.setScalar(u > 0 && D.position.y > 0 ? 0.8 + rnd(i + 2) * 0.7 : 0.0001); D.updateMatrix(); conf.setMatrixAt(i, D.matrix); } conf.instanceMatrix.needsUpdate = true; }
   /* here: the players still in the room; whoever has left keeps a seat, but not a name */
-  function finale(e, still, here) {
+  function finale(e, still, here, words = 0.17) {
     if (dead) return; e = clamp(e, 0, E.end); const t = 60 + e / 1000, cut = e < E.up ? 'x' : e < E.all ? 'y' : 'z', dt = was === null || still || spot.length > 1 || !'xyz'.includes(spot) || !spot ? 1 : clamp((e - was) / 1000, 0, 1); was = e;
     if (cut !== spot) { spot = cut; if (cut !== 'z') for (const a of actors) a.fresh = true; } if (here) tab.plates.forEach((p, i) => { p.visible = !actors[i].s.name || here.includes(actors[i].s.id); });
-    stage.visible = true; const hit = crowned(e); endCam(e); cam.updateMatrixWorld(); for (const a of actors) joy(a, e, t, dt);
+    stage.visible = true; const hit = crowned(e); endCam(e, words); cam.updateMatrixWorld(); for (const a of actors) joy(a, e, t, dt);
     tab.marks(i => e / 1000 - strike(i), e >= E.up ? i => hands[i] : null); toss(e); room.update(t, { hit: hit + (e >= E.blow ? 0.25 : 0) }); pet.tick(t, eye); gl.render(inn, cam); L1.set(0, 0, 0);
   }
   /* the hall as it was before the test, for the next match */
-  function reset() { crown.visible = conf.visible = false; tab.plates.forEach(p => { p.visible = true; }); was = null; spot = ''; }
+  function reset() { cam.updateProjectionMatrix(); crown.visible = conf.visible = false; tab.plates.forEach(p => { p.visible = true; }); was = null; spot = ''; }
 
   let was = null, spot = '';
   function draw(e, still, clean) {   // clean: the hall without the stamp and its numbers, for the still pictures
@@ -234,5 +242,5 @@ export async function make(o) {
   function endOut() { if (!out) return; out.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); if (q.uniforms) for (const k in q.uniforms) { const x = q.uniforms[k].value; if (x && x.isTexture) x.dispose(); } q.dispose(); }); if (m.isInstancedMesh) m.dispose(); }); out = mt = null; }
   function dispose() { if (dead) return; endOut(); dead = true; for (const a of actors) try { a.c.dispose(); } catch (x) {} out = inn; mt = null; const s = inn; s.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); q.dispose(); }); if (m.isInstancedMesh) m.dispose(); }); out = null; gl.dispose(); try { gl.forceContextLoss(); } catch (x) {} }
   if (!await seat(o.people)) return null;
-  return { canvas, draw, finale, resize, warm, lighter, endOut, dispose, seat, hasOut: () => !!out, tall, lite, info: () => gl.info.render, actors: () => actors, cam };
+  return { canvas, draw, finale, resize, warm, lighter, endOut, dispose, seat, hasOut: () => !!out, tall, lite, info: () => gl.info.render, actors: () => actors, plates: () => tab.plates, cam };
 }

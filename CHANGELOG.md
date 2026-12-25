@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.274.0] — 2026-12-26 AEDT — Stamp the Word: the ending's words stay clear of the name plates
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Found by:** looking at the ending frame by frame. **Files:** stamp-cine.js, stamp-cine.css, stamp-cine3d.js, assets/stamp-film (two pictures), tests/check-v22690.js. No Firebase change.
+
+- "Well done, everyone!" slid over the players' names for a moment as the camera drew back. The page now says how much of the picture's foot the words take, and the picture stands that much higher: measured on six shapes, EN + KO.
+- Without 3D: the cheering picture leaves room for the words too, and an opened foldable gets the middle of the wide one (the words lay on a face there).
+- A Korean name on a desk in an English page's room was drawn thin and grey: its letters are fetched before the desks are made.
+
 ## 🚀 [2.273.0] — 2026-12-25 AEDT — What can be pressed never looks switched off; everybody's badge has its moment, once
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "Leave button doesn't need to be greyed out if it can still be pressed. greyed out typically means it can't be selected"; the badge under a name "looks like it's placing itself there … multiple times before settling", "but it would be good if it was emphasised indeed for each person that receives a badge". **Files:** selector.css, app.css, comic.css, game-frame.css, lobby.css, review.css, status.css, impostor-cine.css, origin.html, fast-victorious.html, stamp.html, impostor.html, tests/pressable.mjs (NEW), tests/check-v22730.js (NEW), tests/lands.mjs (NEW), stamp-film.js, tests/check-v2500.js, tests/check-v2910.js, tests/run-all.sh

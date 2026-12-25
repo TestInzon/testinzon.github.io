@@ -15,6 +15,9 @@
 .sc:not([data-mode="film"]) .sc-view > canvas, .sc:not([data-mode="pic"]) .sc-pic, .sc:not([data-mode="pic"]) .sc-num{ display:none; }
 .sc-pic, .sc-pic > img{ position:absolute; inset:0; width:100%; height:100%; }
 .sc-pic > img{ object-fit:cover; object-position:50% 25%; }
+/* everyone cheering: what is cut goes from the top first, so the words below stand on the carpet and not on the desks */
+.sc-pic > img[data-shot="cheer"]{ object-position:50% 72%; transform-origin:50% 100%; }
+@media (max-height:520px) and (orientation:landscape){ .sc-pic > img[data-shot="cheer"]{ object-position:50% 42%; } }
 .sc-pic > img.sc-push{ animation:scPush 5.2s linear both; }
 @keyframes scPush{ from{ transform:scale(1.01); } to{ transform:scale(1.09); } }
 .sc-flash{ position:absolute; inset:0; background:#fffdf4; opacity:0; pointer-events:none; }

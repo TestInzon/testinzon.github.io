@@ -29,7 +29,7 @@
 "use strict";
 if (typeof document === "undefined" || !document.createElement) return;
 var V = (function(){ var s = document.currentScript, m = s && /\?v=[\d.]+/.exec(s.src || ""); return m ? m[0] : ""; })();
-var PV = "?v=1";                                                                    // the pictures' own number
+var PV = "?v=2";                                                                    // the pictures' own number
 var T = { river: 2700, tree: 4900, door: 6400, hall: 7300, desk: 8700, count: 10000, beat: 800, end: 12400 };   // as in stamp-cine3d.js
 var E = { mark: 0, up: 2000, all: 3700, blow: 4150, end: 6000 };                                               // the ending's, as in stamp-cine3d.js
 var SOUNDS = ["st-end", "st-film", "st-press", "st-press-last"];
@@ -82,11 +82,16 @@ function near(people){
   var k = keyOf(people); if (!wish || keyOf(wish) !== k){ wish = people; wishAt = Date.now(); }
   if (!making && !timer) timer = setTimeout(function(){ timer = 0; prepare(); }, F ? Math.max(0, 900 - (Date.now() - wishAt)) : 0);   // once in the room, people come and go: wait until it settles
 }
+/* the names on the desks are drawn once, so their letters are fetched first: a Korean name in an English page's room came out thin and grey */
+function letters(p){
+  var all = p.map(function(q){ return q.name || ""; }).join("") + "3";
+  return Promise.race([Promise.all(["60px Bangers", '60px "Black Han Sans"'].map(function(f){ return document.fonts.load(f, all); })), new Promise(function(go){ setTimeout(go, 2500); })]).catch(function(){});
+}
 function prepare(){
   if (making || !wish || !ok()) return;
   var p = wish, k = keyOf(p), up = tall();
   if (F && F.tall === up && fKey === k && (F.hasOut() || !needOut())) return;
-  making = (function(){
+  making = (document.fonts && document.fonts.load ? letters(p) : Promise.resolve()).then(function(){
     if (F && F.tall === up){
       return F.seat(p).then(function(done){ if (!done || !F) return; fKey = k; return F.warm(needOut()); });
     }
@@ -99,7 +104,7 @@ function prepare(){
       var b = box(); f.resize(b.w, b.h); f.canvas.addEventListener("webglcontextlost", function(){ if (F === f){ F = null; fKey = ""; } });
       return f.warm(true).then(function(ms){ return fit(f, ms); }).then(function(){ if (!flat){ F = f; fKey = k; } else f.dispose(); });
     });
-  })().catch(function(e){ if (e === "again") return e; if (window.console && console.warn) console.warn("stamp-cine", e); giveUp(); }).then(function(r){ making = null; if (r === "again") prepare(); else if (wish && keyOf(wish) !== k) near(wish); });
+  }).catch(function(e){ if (e === "again") return e; if (window.console && console.warn) console.warn("stamp-cine", e); giveUp(); }).then(function(r){ making = null; if (r === "again") prepare(); else if (wish && keyOf(wish) !== k) near(wish); });
 }
 function needOut(){ return !Cine.later(); }
 /* too slow at full size: first a lighter picture, then a lighter world, then the pictures from the film */
@@ -112,8 +117,8 @@ function drop(){ if (F){ var f = F; F = null; fKey = ""; try { f.dispose(); } ca
 
 /* three pictures from the film, one set for wide screens and one for tall ones */
 var pics = {};
-function pictures(end){   // and two from the ending
-  var w = (tall() ? "tall" : "wide"), k = w + (end ? "-end" : ""); if (pics[k]) return pics[k];
+function pictures(end){   // and two from the ending; an opened foldable is nearly square, the middle of the wide ones keeps seal, desks and carpet
+  var b = box(), w = (end ? b.w / b.h < 0.72 : tall()) ? "tall" : "wide", k = w + (end ? "-end" : ""); if (pics[k]) return pics[k];
   return pics[k] = (end ? ["marked", "cheer"] : ["mountain", "tree", "hall"]).map(function(n){ var i = new Image(); i.decoding = "async"; i.alt = ""; i.src = "assets/stamp-film/" + n + "-" + w + ".webp" + PV; i.setAttribute("data-shot", n); if (i.decode) i.decode().catch(function(){}); return i; });
 }
 function picFor(e){ var l = pictures(), i = l[e < T.tree ? 0 : e < T.hall ? 1 : 2]; return i.complete && i.naturalWidth ? i : null; }
@@ -205,6 +210,14 @@ function finale(o){
   dom.pic.textContent = ""; [dom.card, dom.line, dom.get, dom.well].forEach(function(n){ n.classList.remove("sc-in"); }); dom.num.textContent = ""; dom.cancel.hidden = true;
   size(); closing(); return true;
 }
+/* how much of the picture's foot the words take (0 to 1), leaning as they do and with their outline: the name plates stay above it */
+function wordsRoom(){
+  var S = now, w = dom.well, h = dom.view.offsetHeight, k = S.k + "|" + h + "|" + dom.view.offsetWidth;
+  if (S.roomKey === k || !h) return S.room;
+  var q = document.createRange(), wide = 0; q.selectNodeContents(w);
+  if (!w.classList.contains("sc-in")) wide = q.getBoundingClientRect().width; else wide = Math.min(w.offsetWidth, w.scrollWidth);
+  S.roomKey = k; return S.room = Math.min(.4, (h - w.offsetTop + wide / 2 * .0523) / h);
+}
 function endPic(e){ var l = pictures(true), i = l[e < E.up ? 0 : 1]; return i.complete && i.naturalWidth ? i : null; }
 function choose2(e){
   var S = now, m = F && !flat && !S.weak && !making && F.tall === tall() ? "film" : endPic(e) ? "pic" : "none";
@@ -223,7 +236,7 @@ function closing(){
     on(dom.well, "sc-in", e >= E.up + 250 || S.mode === "none"); dom.skip.hidden = !(S.o.may() && left > 700);
     if (!S.heard.end && e < E.blow - 300 && window.TPSfx && TPSfx.clipReady && TPSfx.clipReady("st-end")) S.heard.end = clip("st-end", 1, e / 1000);
     if (S.mode === "film" && F){
-      size(); F.finale(e, false, S.here || (S.here = S.o.people().map(function(p){ return p.id; })));
+      size(); F.finale(e, false, S.here || (S.here = S.o.people().map(function(p){ return p.id; })), wordsRoom());
       if (S.at && !document.hidden){ if (S.skipN > 0) S.skipN--; else { S.n++; S.sum += Math.min(400, at - S.at); if (S.n >= 14){ var ms = S.sum / S.n; S.n = S.sum = 0; if (ms > SLOW && !forced()){ if (!S.eased){ S.eased = true; F.lighter(); S.skipN = 4; } else if (ms > SLOW * 1.6){ S.weak = true; giveUp(); } } } } }
       S.at = at;
     }
