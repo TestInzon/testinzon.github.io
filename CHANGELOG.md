@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.217.0] — 2026-12-25 AEDT — The ten characters wear their new look
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, sending ten new character sheets: "make these as the currently set ones". **Files:** avatars/ (ten pictures), app-common.js, index.html, origin.html, stamp.html, fast-victorious.html, tests/check-v22080.js. No words changed. No Firebase change.
+
+- **All ten head pictures are new,** cut from the new sheets: Koda with a purple bucket hat, Paddy with turquoise goggles, Kiki with a red dotted bow tie, Roo with an orange headband, Wally with golden wattle, Finn with a yellow neckerchief, Maggie with a red beret; Wommy, Lumi and Koki keep their leaf, hibiscus and scarf.
+- **Same size:** faces fill about the same share of the circle (Roo's and Koki's a little less, so the tall ears and the crest fit), and hats, ears and crest stay whole inside it.
+- The pictures' address goes from ?v=3 to ?v=4, so nobody keeps an old one. check-v22080 guards the new ones.
+- Covers, backgrounds, Impostor's cards and the 3D characters still have the look from before.
+
 ## 🚀 [2.216.0] — 2026-12-25 AEDT — Impostor: the vote on the place shows each place from outside
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: pictures "a bit outside, maybe one of the B rolls", so people "clearly more see what that place looks like". **Files:** assets/places/ (six pictures), impostor-3d/places.js, impostor-3d/place-library.js, impostor-3d.css, tests/check-v21490.js. No words changed. No Firebase change.
