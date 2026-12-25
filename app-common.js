@@ -4751,7 +4751,7 @@ function rrgVersePicker(opts){
   // waiting for the last. side: over several chapters, 0 = where it starts,
   // 1 = where it stops. full: the pick is complete and its box about to
   // close, when the timer says so.
-  const st = { open: null, from: null, side: 0, full: false, key: null, setting: false, built: false, timer: null };
+  const st = { open: null, from: null, side: 0, full: false, look: 0, key: null, setting: false, built: false, timer: null };
   const T = function(k, n){ return RRG.t(k, n); };
   const part = function(name){ return host.querySelector("." + name); };
   const keyOf = function(r){ return [r.c1, r.v1, r.c2, r.v2].join("|"); };
@@ -4884,7 +4884,7 @@ function rrgVersePicker(opts){
     drawer(k, true, render);
     document.addEventListener("click", outside, true);
     document.addEventListener("keydown", keys, true);
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){ show(part("vp-fold-" + k)); }); });
+    soon(part("vp-fold-" + k));
   }
   // own: not from a press that glide.js already watches. back: the person is
   // done with it, so the boxes come back into sight and take the focus.
@@ -4893,13 +4893,14 @@ function rrgVersePicker(opts){
     document.removeEventListener("click", outside, true);
     document.removeEventListener("keydown", keys, true);
     const k = st.open;
+    st.look++;   // nothing scrolls after a box that is gone
     if (!k) return;
     st.open = st.from = null; st.full = false;
     if (!host.isConnected) return render();
     shift(function(){ drawer(k, false, render); }, !own);
     if (!back) return;
     part("vp-box-" + k).focus({ preventScroll: true });
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){ show(part("vp-boxes")); }); });
+    soon(part("vp-boxes"));
   }
   // A pick that is complete: it is seen, then its box closes by itself.
   function finish(){
@@ -4909,6 +4910,10 @@ function rrgVersePicker(opts){
   }
   // Brings the open box into the part of the screen that nothing covers
   // (the top bar, the Play button at the bottom), the two boxes first.
+  function soon(el){
+    const mine = ++st.look;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ if (mine === st.look) show(el); }); });
+  }
   function show(el){
     const top = part("vp-boxes").getBoundingClientRect().top, end = el.getBoundingClientRect().bottom;
     let view = host.parentElement, hi = 84, lo = window.innerHeight;
@@ -4919,6 +4924,7 @@ function rrgVersePicker(opts){
     const by = top < hi ? top - hi : Math.min(Math.max(0, end + 14 - lo), top - hi);
     let calm = false;
     try { calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){}
+    if (Math.abs(by) > 2 && window.TPGlide) window.TPGlide.rolls();
     if (Math.abs(by) > 2) (view || window).scrollBy({ top: by, behavior: calm ? "auto" : "smooth" });
   }
   function outside(e){ if (!host.contains(e.target)) close(true); }

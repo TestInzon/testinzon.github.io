@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.254.0] — 2026-12-25 AEDT — Stamp the Word starts at 30% hidden, like Origin
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "also default % to hide on stamp can be 50%?", "or maybe 30% like Origin". **Files:** stamp.html, app-common.js, glide.js, tests/check-v21140.js, tests/check-v2680.js, tests/check-v22100.js, tests/check-v22280.js. No Firebase change.
+
+- **30% in place of 50%** wherever Stamp the Word starts: the setup, a new room and its lobby. One number, ST_HIDE_START; a check holds it to Origin's.
+- **Who gets it:** everyone who never moved the slider. Up to now 50 was saved for all alike, so an old 50 counts as not picked; any other number stays, and from now on a picked 50 stays too. Open rooms, "Practise these words" and a whole passage left half way keep what they have.
+- **Auto follows by itself:** Rv 1:1–3 takes an average player 1:18 (NIV 2011) and gets 1:45 a round; it was 1:59 of 2:30. Every verse in all three translations has at least one blank.
+- **Found on the way:** a press while the page was still scrolling by itself could make what opened or closed jump instead of glide on a slow device (glide.js took it for a page that had gone elsewhere). It now follows along; check-v22280 holds it.
+- **Not changed:** bots, points, achievements. "Bright and clean!" still asks for half the words hidden, so it needs the slider at 50% or more.
+
 ## 🚀 [2.253.0] — 2026-12-25 AEDT — The Mountain, first version: a place two games will share (not on any page yet)
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "a very tall Mt. Fuji style" mountain, "lush and green", "nice fading from green to a white capped top", "with a river flowing through it", "a tree of life with 12 fruits". **Files:** mountain3d.js (NEW). No page loads it yet. No Firebase change.

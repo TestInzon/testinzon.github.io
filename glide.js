@@ -185,6 +185,12 @@ window.TPGlide = (function(){
   // ── 2. A page's own changes ──
   var OPEN = 300, CLOSE = 240, SOFT = "cubic-bezier(.22,.61,.21,1)", WHOLE = "inset(0px -9px 0px -9px)", SHUT = "inset(0px -9px 100% -9px)";
   var before = null;
+  // Was the page scrolling by itself (smooth) when the press came? On a slow phone
+  // it runs far on within one frame. That isn't "the page went elsewhere" (play()
+  // lets go of such a page, and then all of the change jumped: v2.254.0).
+  var rolled = -1e4;
+  function rolls(){ rolled = performance.now(); }
+  window.addEventListener("scroll", rolls, { passive: true });
 
   function rect(e){ var r = e.getBoundingClientRect(); return r.width < 1 || r.height < 1 ? null : { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height }; }
   // does it come in with a movement of its own?
@@ -220,7 +226,7 @@ window.TPGlide = (function(){
     // the page keeps its height till it is measured again, and nothing "anchors" the scroll
     var h = document.body.getBoundingClientRect().height, tall = document.body.style.minHeight, y = window.scrollY;
     document.documentElement.style.overflowAnchor = "none"; document.body.style.minHeight = h + "px";
-    return { root: root, was: was, y: y, tall: tall, foot: foot(root, was) };
+    return { root: root, was: was, y: y, rolling: performance.now() - rolled < 250, tall: tall, foot: foot(root, was) };
   }
   // where the last thing that stands in the page's own flow ends
   function foot(root, at){ var y = 0; at.get(root).kids.forEach(function(k){ var v = at.get(k); if (v.w && !v.over) y = Math.max(y, v.y + v.h); }); return y; }
@@ -232,7 +238,7 @@ window.TPGlide = (function(){
     var now = walk(root), dirty = new Set();
     // the place itself is gone (a match begins, another step), or the page went elsewhere: nothing to
     // follow. (A page still gliding to its place is fine: all is measured from its top.)
-    if (!now.get(root).w || !was.get(root).w || (area && !area.getClientRects().length) || Math.abs(window.scrollY - b.y) > window.innerHeight / 4) return letGo(b);
+    if (!now.get(root).w || !was.get(root).w || (area && !area.getClientRects().length) || Math.abs(window.scrollY - b.y) > window.innerHeight / (b.rolling ? 1 : 4)) return letGo(b);
     var ids = {}, near = function(m, up){ return up && m.has(up) && !m.get(up).shut; };
     was.forEach(function(v, e){ if (v.w && e.id && !e.isConnected) ids[e.id] = v; });
     now.forEach(function(n, e){ if (e.id && !was.has(e) && ids[e.id]){ was.set(e, ids[e.id]); ids[e.id].again = true; } });
@@ -367,5 +373,5 @@ window.TPGlide = (function(){
   document.addEventListener("click", pressed, true);
   document.addEventListener("change", pressed, true);
 
-  return { run: run, stop: stop, still: still, around: around, say: say, busy: function(){ return !!cur; }, MS: MS, OPEN: OPEN };
+  return { run: run, stop: stop, still: still, around: around, say: say, rolls: rolls, busy: function(){ return !!cur; }, MS: MS, OPEN: OPEN };
 })();

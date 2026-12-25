@@ -93,7 +93,7 @@ function setupBlock(src, key){
   const applyPart = b.slice(b.indexOf("apply:"), b.indexOf("canApply:"));
   const keys = (readPart.match(/\b(\w+):/g) || []).map(s => s.slice(0, -1)).filter(k => k !== "read" && k !== "return");
   check(g[0] + ": the setup reads at least 8 choices", keys.length >= 8);
-  keys.forEach(k => check(g[0] + ": '" + k + "' is put back", new RegExp("\\bv\\." + k + "\\b").test(applyPart)));
+  keys.forEach(k => check(g[0] + ": '" + k + "' is put back", new RegExp("\\bv\\." + k + "\\b").test(applyPart + (k === "pct" && /stHidePick\(v\)/.test(applyPart) ? fn(g[1], "stHidePick") : ""))));
   g[3].forEach(id => check(g[0] + ": changes to #" + id + " are watched", new RegExp('\\["' + id + '", "(change|input|click)"\\]').test(b)));
   check(g[0] + ": not put back in a room or a join", /mpState\.active\) return false/.test(b) && /code=/.test(b) && /rrgSessionGet\(\)/.test(b));
   check(g[0] + ": a rebuild keeps the chosen chapters", /const keepFrom = chSel\.value, keepTo = endSel\.value;/.test(fn(g[1], "buildSelectors")));
