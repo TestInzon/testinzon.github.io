@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.192.0] — 2026-12-25 AEDT — Recorded sounds by Kenney come first, where they fit
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: "prioritise Kenney's sounds but make sure they do fit the scenes". **Files:** sfx.js, stamp.html, stamp-film.js, assets/sfx/k-*.mp3 (27 NEW, 183 kB in all), tools/kenney-sounds.py (NEW, cuts them), tests/check-v21920.js (NEW), every page (`?v=2.192.0`). The same in English and Korean. No Firebase change.
+
+- **Licence:** Casino Audio, Impact Sounds and RPG Audio by Kenney (kenney.nl), CC0: free to use and to keep in a public repository, no credit needed.
+- **Stamp the Word:** a right word (four takes in turn, about 10 dB louder than before), a wrong word (three), 3-2-1 and the landing score, a sealed verse, the round's opening, time up, the last ten seconds, a new best. **New:** a page turns when the next verse comes.
+- **Impostor:** your card thrown in, the card turning over, each vote landing (three takes), a player ready, and the old library's page, creak and book.
+- **Fast & Victorious and every podium:** the hit on 3, 2, 1 and on the podium has a recorded strike on top of our own low drum.
+- **Kept as ours,** since Kenney's packs have nothing that fits: karts, crowd, drum roll, heartbeat, the suspense, and the tunes. Kenney's tunes run 0.2 to 1.7 seconds, too small for the podium, and too light for Impostor.
+- **How:** one table in sfx.js, one line a moment. Our own sound plays until the file is in, or if it never comes. To go back to ours for a moment, take its line out.
+- Each hit is timed to the movement on screen. Measured, not heard: the owner's ears decide.
+
 ## 🚀 [2.191.0] — 2026-12-25 AEDT — The busy times' count stays out of the way
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.190.0). **Asked by:** follows v2.182.0. **Files:** tally.js, busy.html, tests/check-v21820.js. EN + KO. No Firebase change.

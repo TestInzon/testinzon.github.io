@@ -1,0 +1,95 @@
+# kenney-sounds.py: the games' recorded sounds, cut from Kenney's packs (assets/sfx/k-*.mp3).
+#   python3 tools/kenney-sounds.py PACKS_DIR [outdir]
+# Casino Audio, Impact Sounds and RPG Audio by Kenney (kenney.nl): public domain, CC0, no credit
+# needed. PACKS_DIR is the unpacked folder. Where a moment needs a tune, a whoosh or a deep tail
+# Kenney has none of, that layer is drawn here. Needs numpy and ffmpeg.
+import numpy as np, subprocess, sys, os, glob
+SR=44100; SRC=sys.argv[1]; HERE=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets','sfx'); OUT=sys.argv[2] if len(sys.argv)>2 else HERE
+R=np.random.default_rng(13)
+def read(p):
+    b=subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout
+    return np.frombuffer(b,np.float32).astype(float)
+def ken(name):
+    p=glob.glob(os.path.join(SRC,'*',name+'.ogg')); assert len(p)==1,(name,p); return read(p[0])
+def band(x,lo=0,hi=0,o=2):
+    n=len(x)*2; X=np.fft.rfft(x,n); f=np.fft.rfftfreq(n,1/SR)+1e-6; g=np.ones(len(f))
+    if lo: g*=1/np.sqrt(1+(lo/f)**(2*o))
+    if hi: g*=1/np.sqrt(1+(f/hi)**(2*o))
+    return np.fft.irfft(X*g,n)[:len(x)]
+def env(x,ms=4): w=int(ms*SR/1000); return np.sqrt(np.convolve(x**2,np.ones(w)/w,'same'))
+def fade(x,a=.0015,r=.04):
+    x=x.copy(); n=max(1,int(a*SR)); k=min(len(x),max(1,int(r*SR))); x[:n]*=np.linspace(0,1,n); x[-k:]*=np.cos(np.linspace(0,np.pi/2,k))**2; return x
+def hit(name,pre=.004,d=.3,lo=0,hi=0,rate=1.):
+    """a Kenney hit cut to start `pre` s before its loudest moment: (samples, where the hit is)"""
+    x=ken(name)
+    if rate!=1: x=np.interp(np.arange(0,len(x)-1,rate),np.arange(len(x)),x)
+    if lo or hi: x=band(x,lo,hi)
+    k=int(env(x).argmax()); s=max(0,k-int(pre*SR)); y=x[s:k+int(d*SR)]; y=fade(y,min(.0015,pre/2+.0002),min(.05,len(y)/SR/3)); return y/np.max(np.abs(y)),(k-s)/SR
+def new(d): return np.zeros(int(d*SR))
+def put(m,x,at,g=1.):
+    if isinstance(x,tuple): x,h=x; at-=h
+    i=int(round(at*SR))
+    if i<0: x=x[-i:]; i=0
+    n=min(len(x),len(m)-i)
+    if n>0: m[i:i+n]+=g*x[:n]
+T=lambda d: np.arange(int(d*SR))/SR
+def tri(f,d,g): t=T(d); return g*np.arcsin(np.sin(2*np.pi*f*t))*2/np.pi*np.minimum(t/.004,1)*np.exp(-t*5/d)
+def thud(f0,f1,d,k): t=T(d); return fade(np.sin(2*np.pi*np.cumsum(f1+(f0-f1)*np.exp(-t*26))/SR)*np.exp(-t*k))
+def whoosh(d,lo,hi,peak):
+    t=T(d); n=R.standard_normal(len(t)); y=np.zeros(len(t)); N=12
+    for i in range(N): # a band that climbs
+        c=lo*(hi/lo)**(i/(N-1)); w=np.exp(-((t/d*(N-1)-i)/1.3)**2); y+=band(n,c*.7,c*1.4)*w
+    return y/np.max(np.abs(y))*np.interp(t,[0,peak,d],[0,1,0])**1.6
+def hall(x,d,amt,dark):
+    n=T(d); h=band(R.standard_normal(len(n))*np.exp(-n*6.9/d),120,dark); h/=np.sqrt((h**2).sum()); N=len(x)+len(h)
+    y=np.fft.irfft(np.fft.rfft(x,N)*np.fft.rfft(h,N),N)[:len(x)]; return x+amt*y
+def drive(x,a): return np.tanh(a*x)/np.tanh(a)
+def loud(x): w=int(.05*SR); y=band(x,250); return 20*np.log10(np.sqrt(max(np.convolve(y**2,np.ones(w)/w,'same').max(),1e-12)))
+def save(name,x,db,tail=.05):
+    """db: its loudest 50 ms above 250 Hz, which is what a phone plays"""
+    x=band(x,55); x=np.tanh(x/np.abs(x).max()*1.3); x=fade(x,.0008,tail); x*=10**((db-loud(x))/20)
+    if np.abs(x).max()>.92: sys.exit(f'{name}: {db} dB would clip, ask for {db-20*np.log10(np.abs(x).max()/.88):.0f}')
+    subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a','80k','-map_metadata','-1',os.path.join(OUT,name+'.mp3')],input=x.astype('<f4').tobytes(),check=True)
+    print(f'{name:14s}{len(x)/SR:5.2f}s  phone {loud(x):6.1f} dB  peak {np.abs(x).max():.2f}  {os.path.getsize(os.path.join(OUT,name+".mp3"))} bytes')
+C5,E5,G5,C6,E6=523.25,659.25,783.99,1046.5,1318.5
+
+# ── Stamp the Word ──
+# a right word: a wooden handle and the paper under it, four takes in turn. Heard hundreds of times: short, round, no treble.
+for i,(w,b) in enumerate([(0,1),(2,3),(4,2),(1,3)]):
+    m=new(.17); put(m,hit(f'impactWood_light_00{w}',hi=3200),.006,.8); put(m,hit(f'bookPlace{b}',.003,.07,350,3000),.006,.42); put(m,tri(G5,.10,.09),.012); save(f'k-stamp-{i+1}',m,-22)
+# a wrong word: the stamp slips on something soft. Dull, never a buzzer.
+for i,(s,c) in enumerate([(1,1),(3,0),(4,3)]):
+    m=new(.2); put(m,(drive(hit(f'impactSoft_medium_00{s}')[0],2.6),.004),.006,.8); put(m,hit(f'footstep_carpet_00{c}',hi=620),.006,.7); save(f'k-miss-{i+1}',band(m,150,1100),-24)
+def slam(m,at,g=1.):
+    put(m,hit('impactPlank_medium_001',d=.3),at,.8*g); put(m,hit('impactPunch_heavy_000',d=.3),at,.5*g); put(m,hit('bookPlace2',.004,.12,300,4500),at,.5*g)
+m=new(.42); slam(m,.045); save('k-slam',m,-17)
+m=new(.85); put(m,hit('impactPlank_medium_002',d=.3),.1,.8); put(m,hit('bookPlace1',.004,.12,300,4500),.1,.55); put(m,hit('impactWood_heavy_001'),.1,.4)
+for i,f in enumerate((C5,E5,G5)): put(m,tri(f,.5,.17),.2+i*.05)
+put(m,tri(C6*2,.35,.05),.34); save('k-seal',m,-19,.12)
+m=new(.95); put(m,whoosh(.46,240,2000,.4),0,.32); slam(m,.42); put(m,thud(196,52,.45,8),.42,.4); save('k-open',m,-17,.12)
+m=new(1.05); put(m,hit('impactBell_heavy_001',d=.95,rate=.818),.12,.8); put(m,hit('impactPunch_heavy_002'),.12,.45); save('k-time',m*np.interp(T(1.05),[0,.55,1.05],[1,1,0]),-14,.2)
+for n,r in (('k-tock',1.),('k-tock-hi',1.3348)):
+    m=new(.32); put(m,hit('impactWood_medium_003',rate=r,hi=3000),.006,.8); put(m,(drive(hit('impactSoft_medium_002')[0],2),.004),.146,.34); save(n,m,-23)
+m=new(1.15); put(m,hit('impactPlate_heavy_002',d=.35,hi=5000),.1,.6); put(m,hit('impactPlank_medium_002'),.1,.6)
+for i,f in enumerate((C5,E5,G5,C6,E6)): put(m,tri(f,.5,.24),.22+i*.07)
+save('k-best',m,-17,.15)
+# the next verse: one page of a book
+for i in (1,2,3):
+    x=band(ken(f'bookFlip{i}'),200,9000); e=env(x,10); a=np.where(e>e.max()*.06)[0]; x=fade(x[max(0,a[0]-200):a[-1]+900],.006,.06); save(f'k-page-{i}',x/np.max(np.abs(x)),-26)
+
+# ── Impostor ──
+m=new(.95); put(m,whoosh(.44,420,3000,.32),.16,.34); x=band(ken('card-slide-8'),300,7000); put(m,fade(x/np.max(np.abs(x))),.30,.18)
+put(m,hit('card-place-1',.03,.12,0,6500),.62,.9); put(m,hit('card-slide-2',.02,.1,0,5000),.62,.4); put(m,thud(170,70,.3,15),.615,.35); save('k-card-in',hall(m,.5,.14,3500),-19,.12)
+m=new(.5); put(m,hit('card-slide-7',.21,.1,250,7500),.24,.75); put(m,hit('card-place-4',.03,.08,0,6000),.24,.45); put(m,thud(200,95,.16,26),.236,.3); save('k-card-turn',hall(m,.4,.12,3500),-19,.1)
+for i in (1,2,3):
+    m=new(.44); put(m,hit(f'bookPlace{i}',.02,.13,0,3800),.1,.7); put(m,hit(f'impactPlank_medium_00{(0,1,3)[i-1]}'),.1,.55); save(f'k-vote-{i}',hall(m,.4,.16,2600),-19,.1)
+m=new(.26); put(m,hit('metalLatch',.03,.12,300,6000),.045,.7); put(m,hit('impactWood_light_002',hi=2500),.045,.4); save('k-ready',m,-21)
+# the old library
+def far(x,d,amt): m=new(d); put(m,x,.03); return hall(m,1.5,amt,2400)
+x=band(ken('bookFlip1'),300,7000); save('k-lib-page',far(fade(x/np.max(np.abs(x)),.01),1.5,.35),-22,.4)
+x=ken('creak2'); save('k-lib-creak',far(fade(x/np.max(np.abs(x)),.02),1.7,.5),-21,.4)
+save('k-lib-thud',far(hit('bookClose',.02,.2,0,1800)[0],1.4,.5),-19,.4)
+
+# ── The race and the podium ──
+m=read(os.path.join(HERE,'boom.mp3')); m=np.concatenate([m,new(.05)]); m/=np.max(np.abs(m)); k=int(env(m,10)[:int(.2*SR)].argmax())/SR
+put(m,hit('impactPunch_medium_002',.012,.25),.03,.75); put(m,hit('impactPlank_medium_001',d=.25),.03,.4); save('k-boom',m,-14,.25)

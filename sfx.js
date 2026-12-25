@@ -3,8 +3,9 @@
    The owner, 23 Dec 2026: "It will be good if everything has a sound effect
    in the games", then "do as suggested": on by default at 60%, and
    Origin gets quiet sounds too.
-   · Every sound is synthesised here with the Web Audio API: no files,
-     no downloads, no licences.
+   · The short sounds are synthesised here with the Web Audio API. Where a
+     recorded one fits the moment better it plays first (KEN, below), and
+     the synthesised one stands in until its file has loaded.
    · Its own switch and volume, apart from music: localStorage
      "tpSfxEnabled" ("0" = off; anything else, or nothing, = on) and
      "tpSfxVol" (0–1, default 0.6). Music settings don't touch it.
@@ -150,6 +151,7 @@
     stTock:   [300, function(t, j, o){ tone(o && o.hi ? N.G4 : N.D4, t, 0.05, { type: "triangle", gain: 0.13 }); noise(t, 0.05, { kind: "lowpass", freq: 420, gain: 0.2 }); tone(82, t + 0.14, 0.12, { gain: 0.16, to: 55 }); }],
     stHeat:   [300, function(t, j){ noise(t, 0.3, { freq: 500, to: 4200, gain: 0.13, q: 0.6, attack: 0.18 }); tone(N.E6, t + 0.26, 0.16, { type: "triangle", gain: 0.1 }); }],
     stBest:   [800, function(t, j){ noise(t + 0.1, 0.12, { kind: "lowpass", freq: 900, gain: 0.4 }); tone(N.G3, t + 0.1, 0.25, { gain: 0.26, to: 65 }); [N.C5, N.E5, N.G5, N.C6, N.E6].forEach(function(f, i){ tone(f, t + 0.22 + i * 0.07, 0.4, { type: "triangle", gain: 0.1 }); }); }],
+    stPage:   [200, function(t, j){ noise(t + 0.22, 0.2, { freq: 1500, to: 5200, gain: 0.09, q: 0.7, attack: 0.09 }); }],
     /* Impostor: suspense. Low notes carry a knock or an octave above, so a
        phone's small speaker still has something to play. */
     deal:     [400, function(t, j){ noise(t + 0.12, 0.26, { freq: 500, to: 3600, gain: 0.14, q: 0.7, attack: 0.05 }); noise(t + 0.62, 0.06, { kind: "lowpass", freq: 1100, gain: 0.26 }); tone(N.A3, t + 0.62, 0.5, { type: "triangle", gain: 0.12 }); }],
@@ -188,6 +190,7 @@
         lastAny = now;
         if (pendingTap){ clearTimeout(pendingTap); pendingTap = null; }
       }
+      if (kenPlay(name, opts || {})) return true;
       master.gain.setValueAtTime(volume(), c.currentTime);
       entry[1](c.currentTime + 0.005, jitter(), opts || {});
       return true;
@@ -297,10 +300,57 @@
      clip that isn't ready within a quarter second is skipped, never late. */
   var CLIP_V = "2.140.0", clipOn = [];
   function clipKey(name){ return "sfx/" + name; }
-  function preloadClips(names){ (names || []).forEach(function(n){ if (/^[a-z0-9-]+$/.test(n)) voiceFetch(clipKey(n)); }); }
+  function preloadClips(names){ (names || []).forEach(function(n){ if (/^[a-z0-9-]+$/.test(n)) voiceFetch(clipKey(n)); }); preload(names); }
+
+  /* v2.192.0 · Kenney's recorded sounds first (the owner, 25 Dec 2026:
+     "prioritise Kenney's sounds but make sure they do fit the scenes").
+     One line for each moment that has one: its files in assets/sfx/, taken
+     in turn, and how loud. The moments keep their names, so no game page
+     changes; until a file has loaded, or if it never does, the sound we
+     made plays as before. To go back to ours for a moment, take its line
+     out. Cut by tools/kenney-sounds.py; Kenney's packs are CC0. */
+  var KEN = {
+    /* Stamp the Word */
+    stamp:      [["k-stamp-1", "k-stamp-2", "k-stamp-3", "k-stamp-4"], 1.25],
+    stampBad:   [["k-miss-1", "k-miss-2", "k-miss-3"], 0.8],
+    stSlam:     [["k-slam"], 0.7],
+    stSeal:     [["k-seal"], 0.7],
+    stOpen:     [["k-open"], 0.65],
+    stTime:     [["k-time"], 0.6],
+    stTock:     [["k-tock"], 0.8],
+    stTockHi:   [["k-tock-hi"], 0.85],
+    stBest:     [["k-best"], 0.8],
+    stPage:     [["k-page-1", "k-page-2", "k-page-3"], 0.45],
+    /* Impostor */
+    "imp-deal":  [["k-card-in"], 1.35],
+    "imp-flip":  [["k-card-turn"], 1.3],
+    "imp-vote":  [["k-vote-1", "k-vote-2", "k-vote-3"], 1],
+    "imp-ready": [["k-ready"], 1.8],
+    "i3-page":   [["k-lib-page"], 0.7],
+    "i3-creak":  [["k-lib-creak"], 0.65],
+    "i3-thud":   [["k-lib-thud"], 0.8],
+    /* Fast & Victorious, and the podium */
+    boom:       [["k-boom"], 1.1]
+  }, kenLast = {};
+  function has(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
+  function preload(names){ (names || []).forEach(function(n){ if (has(KEN, n)) KEN[n][0].forEach(function(f){ voiceFetch(clipKey(f)); }); }); }
+  /* The next take that is in memory, never the one just heard if there is another. */
+  function kenBuf(name){
+    if (!has(KEN, name)) return null;
+    var f = KEN[name][0], from = has(kenLast, name) ? kenLast[name] : -1;
+    for (var i = 1; i <= f.length; i++){ var k = (from + i) % f.length, b = voiceBuf[clipKey(f[k])]; if (b){ kenLast[name] = k; return b; } }
+    return null;
+  }
+  function kenPlay(name, o){
+    var key = name === "stTock" && o.hi ? "stTockHi" : name, buf = kenBuf(key);
+    if (!buf) return false;
+    clipStart(name, buf, { gain: KEN[key][1] * (o.soft ? 0.55 : 1), rate: jitter() });
+    return true;
+  }
   function clipStart(name, buf, o){
     var t = ctx.currentTime, s = ctx.createBufferSource(), g = ctx.createGain(), me = { name: name, s: s, g: g };
     s.buffer = buf; g.gain.value = o.gain == null ? 0.7 : o.gain;
+    if (o.rate) s.playbackRate.value = o.rate;
     s.connect(g); g.connect(master);
     master.gain.setValueAtTime(volume(), t);
     s.start(t, Math.min(Math.max(0, o.at || 0), Math.max(0, buf.duration - 0.05)));
@@ -315,6 +365,8 @@
       if (c.state === "suspended" && c.resume) { try { c.resume(); } catch(e){} }
       lastAny = (window.performance && performance.now()) || asked;   /* a press that plays a clip needs no tap */
       var key = clipKey(name), asked = Date.now();
+      var ken = kenBuf(name);
+      if (ken){ clipStart(name, ken, { gain: (o.gain == null ? 0.7 : o.gain) * KEN[name][1], at: o.at }); return true; }
       if (voiceBuf[key]){ clipStart(name, voiceBuf[key], o); return true; }
       var late = function(){ var w = Date.now() - asked; if (w <= VOICE_LATE_MS && voiceBuf[key] && enabled() && !document.hidden) clipStart(name, voiceBuf[key], { gain: o.gain, at: (o.at || 0) + w / 1000 }); };
       if (voiceRaw[key]) voiceDecode(key, late); else voiceFetch(key, late);
@@ -323,7 +375,7 @@
   }
   /* v2.130.0 · is this clip in memory? A game can then play its code-made
      sound at once instead, never both. */
-  function clipReady(name){ return !!voiceBuf[clipKey(name)]; }
+  function clipReady(name){ return !!voiceBuf[clipKey(name)] || (has(KEN, name) && KEN[name][0].some(function(f){ return !!voiceBuf[clipKey(f)]; })); }
   /* v2.130.0 · a bed: one quiet loop under a game (Impostor's suspense). It
      is background music, so it follows the Music switch, mute and volume the
      page hands it, not the effects': bed(name, volume) each time something
@@ -382,6 +434,8 @@
     ambName: ambLoop.name,
     stopClip: stopClip,
     preloadClips: preloadClips,
+    preload: preload,
+    recorded: function(){ var r = {}; Object.keys(KEN).forEach(function(k){ r[k] = KEN[k][0].slice(); }); return r; },
     say: say,
     preloadVoice: preloadVoice,
     voiceLines: function(){ return VOICE_LINES.slice(); },

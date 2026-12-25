@@ -192,4 +192,7 @@ window.StampFilm = {
   }
 };
 if (document.body) try { L(); } catch(e){}
+/* its recorded sounds, fetched once the page is up, so the first stamp has them */
+function early(){ try { if (window.TPSfx && TPSfx.preload) TPSfx.preload(["stamp", "stampBad", "stSlam", "stSeal", "stOpen", "stTime", "stTock", "stTockHi", "stBest", "stPage"]); } catch(e){} }
+if (document.readyState === "complete") early(); else window.addEventListener("load", early);
 })();
