@@ -421,7 +421,7 @@ function rrgRaceRow(room, p){
 /* Alone in Fast & Victorious there is no race, but the 3, 2, 1 has your own car. */
 function rrgSoloWarm(){
   if (typeof sdSoloRacer !== "function" || !window.Race3D || !window.Race3D.ok) return;
-  const stage = document.getElementById("stageRoot"), free = function(){ return !document.hidden && !mpState.active && !!stage && sdWantsSolo() && !/countdown|round|recite/.test(stage.dataset.stage || ""); };
+  const stage = document.getElementById("stageRoot"), free = function(){ return !document.hidden && !mpState.active && !!stage && sdWantsSolo() && (stage.dataset.stage === "countdown" ? !!soloMatch && soloMatch.startAt - Date.now() > 2500 : !/round|recite/.test(stage.dataset.stage || "")); };
   if (free()) window.Race3D.warm([sdSoloRacer()], free, 0);
 }
 function rrgRaceWarm(room){

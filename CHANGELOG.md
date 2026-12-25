@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.180.0] — 2026-12-25 AEDT — The 3D count is ready sooner
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.179.0). **Asked by:** follows v2.179.0. **Files:** race3d.js, fv-cine.js, race-bar.js, tests/check-v21790.js. EN + KO.
+
+- **For whoever presses Start quickly:** the start line is made in the same go as the race, not a moment later, and if it only becomes ready while "Get ready…" still stands, the real cars take the flat ones' place then. Once the 3 is up nothing changes any more.
+- The count's length and the moment you can type stay the same.
+
+---
+
 ## 🚀 [2.179.0] — 2026-12-25 AEDT — 3, 2, 1 with the real cars, in 3D
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.178.0). **Asked by:** the owner, 25 Dec 2026: "during that 3, 2, 1 countdown … it wasn't the 3D models being there and the 3D camera direction being shown. It was like the 2D avatar being shown". **Files:** race3d.js, fv-cine.js, fv-cine.css, race-bar.js, podium3d-places.js, fast-victorious.html, tests/check-v21790.js (NEW), check-v21360, check-v21430. EN + KO, Fast & Victorious, rooms and alone.

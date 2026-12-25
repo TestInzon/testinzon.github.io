@@ -44,6 +44,7 @@ const body = (s, name) => { const i = s.indexOf("function " + name + "("); retur
   check("the lights hang where the column leaves them room", /lights: function\(\)\{ return q\("\.cn-lights"\)\.getBoundingClientRect\(\); \}/.test(cine) && /\[data-deep\] \.cn-lights\{ visibility:hidden; \}/.test(css) && /hangLamps\(W, H, o\.lights\(\)/.test(r3));
   check("reduced motion: a still picture", /t0: CALM \? now - 1e5 : now/.test(r3) && /if \(!CALM \|\| !G0\.once\) requestAnimationFrame\(draw\)/.test(r3));
   check("the place is the winner podium's own, without arch or podium", /PLACES\.finish\(\{ grid: true/.test(r3) && /if \(!o\.grid\) \{/.test(pl));
+  check("ready late: the 3D cars take over only while Get ready still stands", /q\("\.cn-num"\)\.firstChild\) return;/.test(cine) && /left > 2400 && deepen\(opened\.o, left\)/.test(cine) && /await warmLine\(rows, free\); \} catch \(e\) \{ gridOk = false; \}\n  \} catch/.test(r3));
   check("faces come from public moments only", ["ready", "countdown", "go"].every(m => r3.includes("c.feel('" + m + "')")));
   console.log("check-v21790: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
 })();

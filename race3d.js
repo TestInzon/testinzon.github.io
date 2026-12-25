@@ -7,7 +7,7 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.179.0';
+import { loadCharacter } from './characters3d.js?v=2.180.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -1173,7 +1173,7 @@ async function buildLine() {
     const g = new THREE.Mesh(new THREE.CircleGeometry(0.13, 14), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.35, fog: false })); g.position.set(x - 0.14, 0.16, 0.29); hung.add(g); return { m, h }; });
   line = { scene: s, place, cars, slots, gate, posts, beam, hung, lamps, n: 0 };
 }
-/* a painted box on the road for each car, and its name standing in front of it */
+/* v2.180.0: a painted box on the road for each car, and its name standing in front of it */
 function paintSlots(n) {
   if (line.n === n) return; line.n = n;
   line.slots.clear(); const L = [], w = 2.1;
@@ -1229,7 +1229,7 @@ async function warmLine(rows, free) {
     if (renderer.compileAsync) await renderer.compileAsync(line.scene, gcam); else renderer.compile(line.scene, gcam);
     for (let i = 0; i < 4; i++) { await rest(); if (!free() || running || grid) return; const t = performance.now(); renderer.render(line.scene, gcam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (i) times.push(performance.now() - t); }
     times.sort((a, b) => a - b); gridOk = times[1] <= SLOW_MS || ALWAYS;
-  } finally { if (!grid) moveOut(); }
+  } finally { if (!grid) moveOut(); }   // stopped half way: gridOk stays as it was, and the next quiet moment tries again
 }
 function startGrid(o) {
   const rows = o.rows; if (!renderer || grid || warming || !line || !gridOk || !ready(rows)) return false;
@@ -1273,7 +1273,7 @@ function giveUp() { window.Race3D.ok = false; running = false; quiet(); document
 async function warm(rows, free, total) {
   if (!renderer || warming || !window.Race3D.ok || running || grid) return;
   if (ready(rows)) { if (total && lenFor(total) !== LEN) { await rest(); if (free() && !running && ready(rows)) syncField(rows, total); }
-    if (rows.some(r => r.me) && gridOk !== false && !(line && gridOk && line.n === rows.length)) { warming = true; try { await warmLine(rows, free); } catch (e) { gridOk = false; } finally { warming = false; } } return; }
+    if (rows.some(r => r.me) && gridOk !== false && !(line && gridOk && line.n === rows.length)) { warming = true; try { await warmLine(rows, free); } catch (e) { gridOk = false; } finally { warming = false; } if (gridOk) document.dispatchEvent(new CustomEvent('race3d-line')); } return; }
   warming = true;
   try {
     for (let i = 0; i < rows.length; i++) {
@@ -1299,7 +1299,8 @@ async function warm(rows, free, total) {
     times.sort((a, b) => a - b);
     if (times[1] > SLOW_MS && !ALWAYS) { if (pixelRatio > 1) { pixelRatio = 1; return; } giveUp(); return; }
     warmed = fieldSig(rows);
-  } catch (e) { giveUp(); } finally { warming = false; }
+    if (rows.some(r => r.me) && gridOk !== false) try { await warmLine(rows, free); } catch (e) { gridOk = false; }
+  } catch (e) { giveUp(); } finally { warming = false; if (gridOk && ready(rows) && line && line.n === rows.length) document.dispatchEvent(new CustomEvent('race3d-line')); }
 }
 let last = 0, frames = 0, crawl = 0, fpsT = 0, slow = 0, tallW = 0, tallH = 0;
 function loop(now) {

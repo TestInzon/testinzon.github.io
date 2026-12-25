@@ -61,6 +61,21 @@
   function spin(k, ms){ Array.prototype.forEach.call(k.querySelectorAll(".rb-w"), function(w){ move(w, [{ transform: "rotate(0)" }, { transform: "rotate(1440deg)" }], { duration: ms, easing: "ease-in" }); }); }
 
   /* ── The grid ── */
+  /* The real cars, if they are ready. If they only become ready while "Get
+     ready…" still stands, they take the flat grid's place then. */
+  function deepen(o, left){
+    root.setAttribute("data-deep", "");
+    try { deep = !!(window.Race3D && Race3D.ok && Race3D.grid && o.racers && Race3D.grid({ box: q(".cn-deep"), rows: o.racers, left: Math.max(600, left),
+      lights: function(){ return q(".cn-lights").getBoundingClientRect(); } })); } catch(e){ deep = false; }
+    if (!deep) root.removeAttribute("data-deep");
+    return deep;
+  }
+  var opened = null;
+  if (document.addEventListener) document.addEventListener("race3d-line", function(){
+    if (scene !== "count" || deep || !opened || q(".cn-num").firstChild) return;
+    var left = opened.left - (performance.now() - opened.at);
+    if (left > 2400 && deepen(opened.o, left)){ move(q(".cn-deep"), [{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "linear" }); root.querySelectorAll(".cn-kart").forEach(function(k){ k.remove(); }); }
+  });
   function grid(o){
     var rs = (o.racers || []).slice(0, 10), W = window.innerWidth, H = window.innerHeight;
     // my own kart on the front row, the rest in seat order behind it
@@ -71,10 +86,8 @@
       '<div class="cn-stack"><div class="cn-top"><span class="cn-ready">' + esc(o.ready) + '</span><span class="cn-ref">' + esc(o.ref) + "</span></div>" +
       '<div class="cn-lights"><i></i><i></i><i></i></div><div class="cn-num"></div></div>' +
       '<div class="cn-bar t"></div><div class="cn-bar b"></div><div class="cn-flash"></div>');
-    root.setAttribute("data-deep", "");
-    try { deep = !!(window.Race3D && Race3D.ok && Race3D.grid && o.racers && Race3D.grid({ box: q(".cn-deep"), rows: o.racers, left: Math.max(600, o.left || 0),
-      lights: function(){ return q(".cn-lights").getBoundingClientRect(); } })); } catch(e){ deep = false; }
-    if (!deep) root.removeAttribute("data-deep");
+    opened = { o: o, left: o.left || 0, at: performance.now() };
+    deepen(o, opened.left);
     var road = q(".cn-road"), rh = road.offsetHeight, rw = road.offsetWidth, rows = rs.length > 1 ? 2 : 1, cols = Math.ceil(rs.length / rows);
     var bar = q(".cn-bar.b").offsetHeight, laneH = (rh - bar - 14) / rows;
     var s = Math.min(laneH / (rows === 1 ? 46 : 52), (rw * .8) / (cols * 60 + 34), 3.4);
