@@ -23,5 +23,7 @@ node tests/moves.mjs 2>&1 || fail=1
 node tests/beats.mjs 2>&1 || fail=1
 # the impostor's page against everybody else's, as painted (needs a browser too)
 node tests/hidden.mjs 2>&1 || fail=1
+# the podium and "We are one!" clear of every button, on small screens (needs a browser too)
+node tests/ending.mjs 2>&1 || fail=1
 [ $fail -eq 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit $fail

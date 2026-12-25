@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.265.0] — 2026-12-26 AEDT — "We are one!" is seen whole on every screen
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "stress test Teams mode in multiplayer mode". **Files:** app-common.js, podium3d.css, fast-victorious.html, stamp.html, impostor.html, tests/ending.mjs (NEW, in run-all). EN + KO. No Firebase change.
+
+- **The Leave and chat buttons stood on the podium** on phones up to 375 px wide or 667 px high, and on a phone held sideways its lower half, "We are one!" with it, was below the screen.
+- **Now, as an ending opens,** the page slides until the podium stands between the bar above and those buttons, in all three games, with the 3D podium and with the drawn one. A screen too low for it gets a lower podium. Turning the phone fits it again. Whoever scrolls is left alone.
+- **tests/ending.mjs** measures it on twelve screens, and fails for a page that opens a podium without it.
 ## 🚀 [2.264.0] — 2026-12-26 AEDT — The Mountain's top: the tree with its twelve fruits
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "at least progress in the map … they can eventually reach the beautiful and and other amazing scenes". **Files:** race-tracks/mountain.js, race-road.js, race3d.js. No Firebase change.

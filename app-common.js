@@ -2754,6 +2754,47 @@ RRG.podiumAt = function(places){
   down.forEach(function(p, i){ at[p] = down.length === 1 ? 3300 : slots[i + 3 - down.length]; });
   return at;
 };
+// v2.265.0: the ending is seen whole. On a small or low screen the podium
+// reached under the Leave and chat buttons, or below the screen, and "We are
+// one!" with it. Once, as it opens (and when the phone is turned), the page
+// slides until the podium stands between the bar above and those buttons; a
+// screen too low for it gets a lower podium. Whoever has scrolled is left alone.
+RRG.showEnding = function(find){
+  let moved = false, width = window.innerWidth;
+  const hands = ["wheel", "touchmove", "keydown"], hand = function(){ moved = true; };
+  hands.forEach(function(k){ window.addEventListener(k, hand, { passive: true }); });
+  const fit = function(){
+    const el = find();
+    if (!el || moved || RRG.showEnding.stop !== stop) return;
+    const room = RRG.endingRoom(), box = el.closest(".p3-on") || el;
+    box.style.setProperty("--ending-room", Math.max(150, room.bottom - room.top) + "px");
+    const flat = el.querySelector(".recap-podium");   // the drawn podium keeps its proportions
+    if (flat && !el.classList.contains("p3")){ flat.style.zoom = ""; const more = el.getBoundingClientRect().height - (room.bottom - room.top); if (more > 0) flat.style.zoom = Math.max(.35, 1 - more / flat.getBoundingClientRect().height).toFixed(3); }
+    const r = el.getBoundingClientRect(), by = r.height > room.bottom - room.top || r.top < room.top ? r.top - room.top : r.bottom > room.bottom ? r.bottom - room.bottom : 0;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: still ? "auto" : "smooth" });
+  };
+  const turned = function(){
+    if (!find()) return stop();
+    if (window.innerWidth === width) return;   // an address bar sliding away is no turn
+    width = window.innerWidth; moved = false; setTimeout(fit, 300);
+  };
+  const stop = function(){ hands.forEach(function(k){ window.removeEventListener(k, hand); }); window.removeEventListener("resize", turned); };
+  if (RRG.showEnding.stop) RRG.showEnding.stop();
+  RRG.showEnding.stop = stop;
+  window.addEventListener("resize", turned);
+  [500, 1600, 3000, 5000, 8000].forEach(function(ms){ setTimeout(fit, ms); });   // the page goes to its top first; the bar with Ready can come later
+};
+// What is free between the bar at the top and whatever floats at the bottom.
+RRG.endingRoom = function(){
+  const top = document.getElementById("topbar"), bar = top && top.getBoundingClientRect();
+  let bottom = window.innerHeight;
+  document.querySelectorAll(".leave-wrap, .sd-chat-pill, .pg-bar, .rd-bar").forEach(function(e){
+    const r = e.getBoundingClientRect();
+    if (r.width && r.height && r.top > window.innerHeight / 2) bottom = Math.min(bottom, r.top);
+  });
+  return { top: (bar && bar.height ? Math.max(0, bar.bottom) : 0) + 4, bottom: bottom - 8 };
+};
 // v2.61.1: a passage reference as the page language shows it.
 // Labels are made and STORED in English ("Revelation 1:1–3": rooms,
 // game history, Fast & Victorious's word-order seed), so the stored
