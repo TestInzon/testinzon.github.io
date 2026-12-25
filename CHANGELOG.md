@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.299.0] — 2026-12-26 AEDT — The solid dove's middle feather bends evenly
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.295.0. **Files:** tools/dove-solid.svg and the pictures made from it (assets/favicon.svg, favicon.ico, favicon-192.png, assets/homescreen/solid-*).
+
+- Seen large, the outer edge of the solid dove's middle feather had a faint corner that the owner's drawing doesn't have. One stretch is drawn again; the rest and the line dove are unchanged.
+
 ## 🚀 [2.298.0] — 2026-12-26 AEDT — Settings, Backgrounds: what is earned never turns up grey while the page opens
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.291.0, seen when it was opened on Test. **Files:** backdrop.js, backdrop-view.js, backdrop.css, tests/check-v22910.js. EN + KO. No Firebase change.
