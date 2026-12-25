@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.223.0] — 2026-12-25 AEDT — Impostor: Word of God is no longer one of the words
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, on the list of words, about number 11 of Names & Titles of Jesus: "let's remove #11 from this one". **Files:** impostor-bank.js, app-common.js (one line of text), impostor.html (a comment), tests/check-v2940.js, tests/check-v22230.js (NEW). EN + KO. No Firebase change.
+
+- **Word of God / 하나님의 말씀** and its six clues are out of Impostor. Names & Titles of Jesus now has 11 words, the other three topics keep their 12: 47 in all. The Bible text and the other games are untouched.
+- **The line above the words** said "one of these twelve" / "이 열둘 중 하나", wrong with eleven. It now says "one of these" / "이 중 하나", right for any number.
+- **check-v22230** fails if the word comes back in either language, in any topic, and plays the topic's 11 words through with bots at every level.
+
 ## 🚀 [2.222.0] — 2026-12-25 AEDT — The dark edge no longer lags behind when a phone's address bar slides away
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "the vignette in voting phase seems to lag when Im scrolling down the page (on mobile at least)". **Files:** impostor-cine.css, impostor-3d.css, fv-cine.css, stamp-film.css, stamp-film.js, app.css, review.css, still-here.css, origin.html, tests/check-v22220.js (NEW). No words changed. No Firebase change.

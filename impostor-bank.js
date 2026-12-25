@@ -24,9 +24,12 @@
 // a word here (the owner's ruling, 18 Dec 2026: the lampstands
 // represent the chosen people who betrayed — refrained from in
 // the Project's imagery, and kept out of the bank too).
+// Word of God (하나님의 말씀) is not a word here either: the owner
+// took it out on 25 Dec 2026 (check-v22230.js keeps it out).
 //
-// This is a STARTER bank (4 categories × 12 words). Add a word by
-// adding an entry; add a category by adding to `categories`.
+// This is a STARTER bank (4 categories: 11 titles, 12 words in each
+// of the others). Add a word by adding an entry; add a category by
+// adding to `categories`.
 // The lobby offers every category here plus a random pick.
 window.IMPOSTOR_BANK = {
   categories: [
@@ -93,12 +96,6 @@ window.IMPOSTOR_BANK = {
           clues: [
             { t: "present", k: "함께 계신다", s: 1 }, { t: "hebrew", k: "히브리어", s: 2 }, { t: "name from prophecy", k: "예언에 나온 이름", s: 2 },
             { t: "god with us", k: "하나님이 우리와 함께", s: 3 }, { t: "born of a virgin", k: "처녀에게서 나셨다", s: 3 }, { t: "a sign to ahaz", k: "아하스에게 준 징조", s: 3 }
-          ] },
-        { w: "Word of God", ko: "하나님의 말씀", tier: 2, tags: ["word", "sword", "mouth", "name", "written"],
-          tagsKo: ["말씀", "검", "입", "이름", "기록"],
-          clues: [
-            { t: "spoken", k: "선포된다", s: 1 }, { t: "scripture", k: "성경", s: 2 }, { t: "sharper than swords", k: "검보다 예리하다", s: 2 },
-            { t: "the rider's name", k: "백마 탄 자의 이름", s: 3 }, { t: "came from his mouth", k: "그의 입에서 나온다", s: 3 }, { t: "robe dipped in blood", k: "피 뿌린 옷", s: 3 }
           ] },
         { w: "True Witness", ko: "참된 증인", tier: 3, tags: ["witness", "truth", "testimony", "faithful", "court"],
           tagsKo: ["증인", "진실", "증거", "충성", "법정"],

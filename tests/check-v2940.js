@@ -18,7 +18,7 @@ const G = ctx.G, words = G.BANK.categories.flatMap(c => c.words);
 
 // 1. The bank.
 check("every category has a Korean name", G.BANK.categories.every(c => /[가-힣]/.test(c.nameKo || "")));
-check("48 words, each with a Korean word of its own", words.length === 48 && new Set(words.map(w => w.ko)).size === 48 && words.every(w => /[가-힣]/.test(w.ko)));
+check("47 words, each with a Korean word of its own", words.length === 47 && new Set(words.map(w => w.ko)).size === 47 && words.every(w => /[가-힣]/.test(w.ko)));
 check("five tags each, in both languages", words.every(w => w.tags.length === 5 && (w.tagsKo || []).length === 5));
 const badClues = [];
 words.forEach(w => w.clues.forEach(c => {
@@ -27,8 +27,8 @@ words.forEach(w => w.clues.forEach(c => {
 }));
 check("every clue is legal in both languages" + (badClues.length ? " — " + badClues.slice(0, 5).join("; ") : ""), !badClues.length);
 const clue = (w, t) => G.impBankEntry(G.BANK, w).clues.some(c => c.t === t);
-check("clues say what Revelation says: the robe's name is King of Kings (19:16), no temple was seen (21:22), the victors stand beside the sea (15:2)",
-  !clue("Word of God", "on his robe") && !clue("Temple of God", "seen in the city") && !clue("Sea of Glass", "victors stand on it"));
+check("clues say what Revelation says: no temple was seen (21:22), the victors stand beside the sea (15:2)",
+  !clue("Temple of God", "seen in the city") && !clue("Sea of Glass", "victors stand on it"));
 
 // 2. Clues in either language.
 const lamb = ["Lamb of God", "하나님의 어린 양"], tree = ["Tree of Life", "생명나무"], seals = ["Seven Seals", "일곱 인"];

@@ -4483,7 +4483,7 @@ const RRG_STRINGS = {
   "imp.phaseVote":     { en: "Round {round} — the vote", ko: "라운드 {round} — 투표" },
   "imp.phaseSteal":    { en: "Round {round} — caught!", ko: "라운드 {round} — 잡혔어요!" },
   "imp.phaseResults":  { en: "Round {round} — the reveal", ko: "라운드 {round} — 공개" },
-  "imp.categoryLine":  { en: "Category: {name} — the word is one of these twelve:", ko: "카테고리: {name} — 단어는 이 열둘 중 하나예요:" },
+  "imp.categoryLine":  { en: "Category: {name} — the word is one of these:", ko: "카테고리: {name} — 단어는 이 중 하나예요:" },
   "imp.cardOnWay":     { en: "Your card is on its way…", ko: "카드가 오는 중이에요…" },
   "imp.youAreImpRole": { en: "<p class=\"imp-role\">You are the <b>impostor</b>.</p>", ko: "<p class=\"imp-role\">나는 <b>임포스터</b>예요.</p>" },
   "imp.youAreImpNote": { en: "<p>You don't know the word. Write a clue that blends in, and work the word out from the others' clues.</p>", ko: "<p>단어를 몰라요. 티 안 나게 단서를 쓰고, 다른 사람들의 단서로 단어를 알아내세요.</p>" },
