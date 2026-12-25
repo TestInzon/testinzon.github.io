@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.365.0] — 2026-12-26 AEDT — A page that loses a file on the way gets it again by itself
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "do a stress test on functions we haven't done it on yet". **Files:** every page's head, tests/check-v23650.js (new). No Firebase change.
+
+- **Found** on a private copy where 3 files in 100 were refused, as GitHub may do when many people open the site at once and as a weak line does now and then: 25 of 48 pages opened were left dead or half dressed, without a word.
+- Now a lost style file or picture is asked for again by itself. For a lost script the page opens once more after a second or two, up to four times, a little later each time, and says "Getting the rest of this page…" / "페이지 일부를 다시 받고 있어요…". With 12 in 100 refused, all 24 pages opened came whole within 7 seconds.
+- If it still doesn't come, the page says so and offers a button. A file that is always blocked, by an ad blocker for example, is let go of until the tab is closed.
+- A new page needs the same snippet before its first file: the check fails without it.
+
 ## 🚀 [2.364.0] — 2026-12-26 AEDT — Friends' badges are fetched when you open their card, not on every page
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "do a stress test on functions we haven't done it on yet". **Files:** app-common.js, app.css, tools/weight.html (new, for us only), tests/check-v23640.js (new). No Firebase change.

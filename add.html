@@ -26,11 +26,81 @@
 })();
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com *.firebaseio.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: *.firebaseio.com wss://&#42;.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://revelation-reciting-game.goatcounter.com https://13pages.goatcounter.com; frame-src 'self' https://thirteen-pages-project.firebaseapp.com *.firebaseio.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script>
+// ── A file that didn't come (v2.365.0) ──
+// GitHub may turn a request away when many people open the site at once, and
+// a weak line loses one now and then. One missing script of thirty used to
+// leave a dead page without a word. Now a style file or a picture is asked
+// for again by itself; for a script the page opens once more, a little later
+// each time (what has come is kept by the browser), and says so. A file that
+// never comes (an ad blocker, say) is let go of until the tab is closed.
+// The snippet is identical in every page and stands before the first file:
+// tests/check-v23650.js.
+(function(){
+  var WAIT = [1200, 3000, 7000, 15000], lost = [], gone = false, tries = {}, set = false, S = window.sessionStorage, KEY = "tp_again";
+  function mem(v){ try { if (v) S.setItem(KEY, JSON.stringify(v)); return JSON.parse(S.getItem(KEY) || "{}") || {}; } catch(e){ return null; } }
+  function plain(u){ return String(u).split(/[?#]/)[0]; }
+  function soon(n){ return WAIT[n] * (0.7 + Math.random() * 0.6); }
+  function own(u){ return u.indexOf(window.location.origin + "/") === 0; }
+  function say(over){
+    var ko = (document.documentElement.lang || "").indexOf("ko") === 0, box = document.getElementById("tpAgain") || document.createElement("div");
+    try { ko = ko || window.localStorage.getItem("tp_lang") === "ko"; } catch(e){}
+    if (!document.body) return;
+    box.id = "tpAgain"; box.setAttribute("role", "status");
+    box.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483000;margin:0 auto;max-width:420px;padding:14px 18px;border-radius:18px;background:#194990;color:#fff;font:500 16px/1.45 Lexend,'Noto Sans KR',system-ui,sans-serif;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.28)";
+    box.textContent = over ? (ko ? "페이지 일부를 받지 못했어요. 잠시 뒤에 다시 열어 주세요." : "A part of this page didn't arrive. Please open it again in a moment.") : (ko ? "페이지 일부를 다시 받고 있어요…" : "Getting the rest of this page…");
+    if (over){
+      var b = document.createElement("button"); b.type = "button"; b.textContent = ko ? "다시 열기" : "Open it again";
+      b.style.cssText = "display:block;margin:12px auto 0;padding:10px 22px;min-height:44px;border:0;border-radius:999px;background:#fff;color:#194990;font:inherit;font-weight:700;cursor:pointer";
+      b.addEventListener("click", function(){ var m = mem(); if (m){ m.n = 0; m.no = {}; mem(m); } window.location.reload(); });
+      box.appendChild(b);
+    }
+    document.body.appendChild(box);
+  }
+  function once(){
+    if (set || !lost.length) return;
+    var m = mem(mem() || {}); if (!m) return say(true);   // a browser that keeps nothing: it can't count, so it asks
+    var page = plain(window.location.href), n = m.page === page ? m.n || 0 : 0, max = lost.some(own) ? WAIT.length : 2;
+    set = true;
+    if (n >= max){
+      m.no = m.no || {}; lost.forEach(function(u){ m.no[u] = 1; }); m.n = 0; mem(m);
+      if (lost.some(own)) say(true);
+      return;
+    }
+    say(false);
+    var go = function(){ if (navigator.onLine === false){ window.addEventListener("online", go, { once: true }); return; } m.page = page; m.n = n + 1; mem(m); window.location.reload(); };
+    setTimeout(go, soon(n));
+  }
+  window.addEventListener("error", function(e){
+    var t = e.target, tag = t && t.tagName, u = tag === "LINK" ? t.href : t && t.src, n;
+    if (!u || t.onerror) return;
+    if (tag === "SCRIPT"){
+      u = plain(u); if (!own(u) && navigator.webdriver) return;   // our own test computers can't reach Google
+      if (/\/visits\.js$/.test(u) || window.__tpWhole) return;
+      if (((mem() || {}).no || {})[u]){ gone = gone || /\/app-common\.js$/.test(u); return; }
+      lost.push(u); if (document.readyState === "complete") once();
+    } else if (own(u) && (tag === "IMG" || (tag === "LINK" && t.rel === "stylesheet"))){
+      n = tries[u] = (tries[u] || 0) + 1; if (n > WAIT.length) return;
+      setTimeout(function(){
+        if (!t.isConnected) return;
+        if (tag === "IMG"){ if (t.src === u) t.src = u; return; }
+        var c = t.cloneNode(); t.parentNode.replaceChild(c, t);
+      }, soon(n - 1));
+    }
+  }, true);
+  window.addEventListener("load", function(){
+    if (lost.length) return once();
+    if (gone) return say(true);
+    window.__tpWhole = true;
+    var m = mem(); if (m && m.n){ m.n = 0; mem(m); }
+  });
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<script src="keyboard.js?v=2.364.0"></script>
-<link rel="stylesheet" href="press.css?v=2.364.0">
-<script src="press.js?v=2.364.0"></script>
-<script src="soft.js?v=2.364.0" defer></script>
+<script src="keyboard.js?v=2.365.0"></script>
+<link rel="stylesheet" href="press.css?v=2.365.0">
+<script src="press.js?v=2.365.0"></script>
+<script src="soft.js?v=2.365.0" defer></script>
 <title>13 Pages Project — Add a friend</title>
 <!-- what a chat app shows under the link; it is the same for everybody and names nobody -->
 <meta property="og:title" content="A friend invited you to 13 Pages · 친구가 13 Pages로 초대했어요">
@@ -46,11 +116,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="13 Pages">
 <meta name="theme-color" content="#F7FAFC" data-light="#F7FAFC" data-dark="#0D141B">
-<link rel="stylesheet" href="app.css?v=2.364.0">
-<link rel="stylesheet" href="status.css?v=2.364.0">
-<link rel="stylesheet" href="icons.css?v=2.364.0">
-<script src="icons.js?v=2.364.0"></script>
-<script src="ach-toast.js?v=2.364.0"></script>
+<link rel="stylesheet" href="app.css?v=2.365.0">
+<link rel="stylesheet" href="status.css?v=2.365.0">
+<link rel="stylesheet" href="icons.css?v=2.365.0">
+<script src="icons.js?v=2.365.0"></script>
+<script src="ach-toast.js?v=2.365.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -138,30 +208,30 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.364.0">
-<script src="nav-groups.js?v=2.364.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.365.0">
+<script src="nav-groups.js?v=2.365.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="selector.css?v=2.364.0">
-<link rel="stylesheet" href="shells.css?v=2.364.0">
-<link rel="stylesheet" href="character.css?v=2.364.0">
-<link rel="stylesheet" href="bell.css?v=2.364.0">
-<link rel="stylesheet" href="motion.css?v=2.364.0">
-<link rel="stylesheet" href="friend-link.css?v=2.364.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.364.0">
-<script src="sfx.js?v=2.364.0"></script>
-<script src="plain.js?v=2.364.0"></script>
-<script src="conn.js?v=2.364.0"></script>
-<script src="leave-seat.js?v=2.364.0"></script>
-<script src="tally.js?v=2.364.0"></script>
-<script src="fresh.js?v=2.364.0"></script>
-<script src="shells.js?v=2.364.0"></script>
-<script src="character.js?v=2.364.0"></script>
-<script src="liquid-glass.js?v=2.364.0" defer></script>
-<script src="bell.js?v=2.364.0"></script>
-<script src="homescreen.js?v=2.364.0"></script>
-<script src="ahead.js?v=2.364.0" async></script>
-<script src="friend-link.js?v=2.364.0"></script>
-<script src="visits.js?v=2.364.0" async></script>
+<link rel="stylesheet" href="selector.css?v=2.365.0">
+<link rel="stylesheet" href="shells.css?v=2.365.0">
+<link rel="stylesheet" href="character.css?v=2.365.0">
+<link rel="stylesheet" href="bell.css?v=2.365.0">
+<link rel="stylesheet" href="motion.css?v=2.365.0">
+<link rel="stylesheet" href="friend-link.css?v=2.365.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.365.0">
+<script src="sfx.js?v=2.365.0"></script>
+<script src="plain.js?v=2.365.0"></script>
+<script src="conn.js?v=2.365.0"></script>
+<script src="leave-seat.js?v=2.365.0"></script>
+<script src="tally.js?v=2.365.0"></script>
+<script src="fresh.js?v=2.365.0"></script>
+<script src="shells.js?v=2.365.0"></script>
+<script src="character.js?v=2.365.0"></script>
+<script src="liquid-glass.js?v=2.365.0" defer></script>
+<script src="bell.js?v=2.365.0"></script>
+<script src="homescreen.js?v=2.365.0"></script>
+<script src="ahead.js?v=2.365.0" async></script>
+<script src="friend-link.js?v=2.365.0"></script>
+<script src="visits.js?v=2.365.0" async></script>
 </head>
 <body class="narrow" data-glide>
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -178,14 +248,14 @@
   <p class="field-error" id="flErr" role="status"></p>
 </main>
 
-<script src="firebase-config.js?v=2.364.0"></script>
+<script src="firebase-config.js?v=2.365.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.364.0"></script>
+<script src="safe.js?v=2.365.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.364.0"></script>
-<script src="app-common.js?v=2.364.0"></script>
-<script src="glide.js?v=2.364.0"></script>
+<script src="status.js?v=2.365.0"></script>
+<script src="app-common.js?v=2.365.0"></script>
+<script src="glide.js?v=2.365.0"></script>
 <script>
 "use strict";
 // ── The page a friend's link opens ──
