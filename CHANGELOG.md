@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.367.0] — 2026-12-26 AEDT — Your shells come out under your name when they grow
+
+- The owner asked whether the shells should stand under the pill at the top
+  right all the time, or whether that is too busy. Now nothing stands there:
+  when shells are earned the total comes out from under the pill, counts up and
+  goes back in after three seconds. The total stands in the pill's window, as
+  before.
+- Never over a round, while somebody types, or while a window is open; once
+  for what came together; without movement for whoever asked for less of it.
+- In My house, where the count stands in the room, it counts instead of jumping.
+- Maggie's five room pictures for devices without 3D have her softer feathers.
+- Checks: check-v23590 (more in it).
+
 ## 🚀 [2.366.0] — 2026-12-26 AEDT — While the site is full, your pages open at once
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "do a stress test on functions we haven't done it on yet". **Files:** plain.js, tests/check-v23660.js (new). No Firebase change.

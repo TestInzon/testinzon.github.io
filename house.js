@@ -187,7 +187,7 @@
     $("hsName").textContent = l(HOME[who]);
     $("hsView").setAttribute("role", "img"); $("hsView").setAttribute("aria-label", l(HOME[who]) + ". " + t("try3"));
     var n = T.icon() + "<b>" + T.fmt(T.have()) + "</b>", hv = $("hsHave");
-    if (hv._h !== n){ hv._h = n; hv.innerHTML = n; hv.setAttribute("aria-label", t("have", { n: T.fmt(T.have()) })); }
+    if (hv._h !== n){ var had = hv._k ? hv._n : undefined; hv._h = n; hv._n = T.have(); hv.innerHTML = n; if (had !== undefined) T.count(hv.lastChild, had, hv._n); hv.setAttribute("aria-label", t("have", { n: T.fmt(T.have()) })); } hv._k = T.known();
     var cb = $("hsChange"), ct = RRG.ic("users") + "<span>" + esc(t("change")) + "</span>"; if (cb._h !== ct){ cb._h = ct; cb.innerHTML = ct; }
     var tabs = ["garage", "wardrobe", "badges", "shells"].map(function(k){ return '<button type="button" role="tab" aria-selected="' + (k === tab) + '" class="' + (k === tab ? "active" : "") + '" data-hs-tab="' + k + '">' + esc(t(k)) + "</button>"; }).join("");
     if ($("hsTabs")._h !== tabs){ $("hsTabs")._h = tabs; $("hsTabs").innerHTML = tabs; }

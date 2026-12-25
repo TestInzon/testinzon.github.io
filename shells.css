@@ -78,3 +78,9 @@ html .pp-house{ display:flex; align-items:center; } .pp-house .sh-count{ margin-
 
 /* a face that is still being put together (shells.js, TPWear): nothing rather than a bare head */
 img[src*="#wear="]{ visibility:hidden; }
+/* v2.367.0: the count that comes out from under the pill for a moment (shells.js, drop). The box cuts at the pill's edge, so it seems to come from behind it */
+.sh-drop{ position:fixed; z-index:69; padding:0 12px 18px; overflow:hidden; pointer-events:none; }
+.sh-drop > div{ display:flex; align-items:center; gap:7px; min-height:40px; padding:0 15px 0 11px; border-radius:999px; background:var(--pill-bg, #fff); color:var(--ink, #101418); box-shadow:0 2px 5px rgba(16,42,80,.14), 0 5px 12px rgba(16,42,80,.14); font-weight:700; font-variant-numeric:tabular-nums; }
+.sh-drop .sh-ic{ width:25px; height:25px; }
+.sh-drop i{ font-style:normal; font-weight:700; font-size:.88rem; color:#17775A; }
+html[data-theme="dark"] .sh-drop i{ color:#5FD3A8; }

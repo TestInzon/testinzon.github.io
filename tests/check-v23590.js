@@ -47,6 +47,14 @@ const hh = read("house.html"); check("Change character stands in the room and op
 check("a home behind each", IDS.every(id => has("assets/house/" + id + ".webp") && new RegExp("\\b" + id + ": \\[\"[^\"]+\", \"[^\"]*[가-힣]").test(ho)));
 check("without 3D the wardrobe shows what is tried on", /classList\.add\("no-3d"\); face\(/.test(ho) && /TPWear\.large\(who, look\)/.test(ho));
 
+// v2.367.0: the count under the pill
+{
+  const d = sh.slice(sh.indexOf("  function drop("), sh.indexOf("  // a number on its way"));
+  check("the count waits for a round, typing, windows and the one pop-up", ["document.hidden", "busy()", "TPBell.quiet()", "INPUT|TEXTAREA", ".pp-panel.pp-open", ".bell-pop", "#characterSheet", "(house || {}).told"].every(x => d.includes(x)));
+  check("not in My house, where the count stands in the room", /classList\.contains\("house-page"\)\) return/.test(d) && /T\.count\(/.test(ho));
+  check("still for whoever asked for less movement, and said only once to a screen reader", /if \(still\(\)\)\{ setTimeout\(away, 3000\)/.test(d) && /aria-hidden", "true"/.test(d));
+}
+
 // 5. In 3D: all twenty, worn by the same rules, light enough for ten in a race
 registerHooks({ resolve: (s, c, next) => s === "three" ? { url: pathToFileURL(path.join(root, "vendor/three-0.160.0.module.min.js")).href, shortCircuit: true } : next(s, c) });
 const quiet = () => new Proxy(function(){}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === "width" ? 10 : quiet(), apply: () => quiet(), set: () => true });

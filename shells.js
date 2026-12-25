@@ -525,7 +525,44 @@
     }).catch(function(){ return null; });
     return chain;
   }
-  function run(ev){ return change(function(h, c){ return apply(h, ev, c); }); }
+  function run(ev){ var was = 0; return change(function(h, c){ was = balance(h); return apply(h, ev, c); }).then(function(r){ if (r && r.got) drop(was, balance(r.h)); return r; }); }
+
+  // ── The count at the top right ──
+  // v2.367.0: shells earned: the total comes out under the pill for a moment, counts up and goes back in. Its home is the
+  // pill's window. Once for each time, together what came together; never over a round, typing, or anything that is open.
+  var due = null, dropT = 0, dropAt = null;
+  function drop(from, to){
+    if (from === to || document.body.classList.contains("house-page")) return;      // there the count stands in the room
+    due = { from: due ? due.from : from, to: to }; if (dropAt) return; clearTimeout(dropT); dropT = setTimeout(dropTick, 1100);
+  }
+  function notNow(p){
+    var a = document.activeElement, open = "#characterSheet:not([hidden]), .pp-panel.pp-open:not(.hidden), .bell-pop, .tc-open";
+    return document.hidden || !p || !p.getClientRects().length || busy() || (first && !(house || {}).told) || !!(root.TPBell && root.TPBell.quiet()) ||
+      !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !a.readOnly && !/^(checkbox|radio|range|button)$/.test(a.type)) || !!document.querySelector(open);
+  }
+  function still(){ try { return !Element.prototype.animate || root.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return true; } }
+  function dropTick(){
+    var p = document.getElementById("profileChipBtn"), d = due; if (!d) return;
+    if (first && !(house || {}).told){ due = null; return; }      // the one pop-up says it
+    if (notNow(p)){ dropT = setTimeout(dropTick, 700); return; }
+    due = null; var r = p.getBoundingClientRect(), box = document.createElement("div"), up = d.to >= d.from;
+    box.className = "sh-drop"; box.setAttribute("aria-hidden", "true");      // the line on the screen has said it already
+    box.innerHTML = "<div>" + icon() + "<b>" + fmt(still() ? d.to : d.from) + "</b><i>" + (up ? "+" : "\u2212") + fmt(Math.abs(d.to - d.from)) + "</i></div>";
+    box.style.top = Math.round(r.bottom + 4) + "px"; box.style.left = "0";
+    document.body.appendChild(box); box.style.left = Math.round(r.right + 12 - box.offsetWidth) + "px"; dropAt = box; var one = box.firstChild, away = function(){ box.remove(); dropAt = null; if (due) dropT = setTimeout(dropTick, 500); };
+    if (still()){ setTimeout(away, 3000); return; }
+    one.animate([{ transform: "translateY(-115%)" }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(.22,.61,.21,1)" });
+    count(one.querySelector("b"), d.from, d.to, 420);
+    setTimeout(function(){ one.animate([{ transform: "none" }, { transform: "translateY(-115%)" }], { duration: 240, easing: "cubic-bezier(.4,0,.7,.2)", fill: "forwards" }).onfinish = away; setTimeout(function(){ if (dropAt === box) away(); }, 600); }, 3000);
+  }
+  // a number on its way to another one
+  function count(el, from, to, wait){
+    if (still() || from === to){ el.textContent = fmt(to); return; }
+    var ms = Math.min(900, 420 + Math.abs(to - from) * 6), at = 0, mine = el._go = {};
+    el.textContent = fmt(from);
+    setTimeout(function(){ requestAnimationFrame(function step(now){ if (el._go !== mine) return; at = at || now; var x = Math.min(1, (now - at) / ms); el.textContent = fmt(Math.round(from + (to - from) * (1 - Math.pow(1 - x, 3)))); if (x < 1) requestAnimationFrame(step); }); }, wait || 0);
+    setTimeout(function(){ if (el._go === mine) el.textContent = fmt(to); }, (wait || 0) + ms + 300);
+  }
 
   // ── What a round earned, as one line on a screen that is there anyway ──
   var line = null, first = 0;
@@ -720,7 +757,7 @@
     buy: function(item, wear){ return change(function(h){ var n = buyCore(h, item, wear); return n ? { h: n } : null; }); },
     wear: function(fn){ return change(function(h){ h = copy(h); fn(h); return { h: h }; }); },
     look: function(avatarId){ return lookOf(mine(), avatarId); },
-    howHTML: howHTML, repaint: function(){ mine(); paintLines(); paintGift(); }
+    count: count, howHTML: howHTML, repaint: function(){ mine(); paintLines(); paintGift(); }
   };
   // another character from the quick window (character.js): a picture of the room shows the new one's
   if (root.document) root.document.addEventListener("tp-character", function(){ setTimeout(root.TPShells.repaint, 0); });
