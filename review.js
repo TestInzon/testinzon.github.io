@@ -488,7 +488,8 @@ function rvPaint(panel, store){
       html += '<p class="rv-lead">' + esc(rvT(c.needsReview ? "nothingDue" : "caughtUp", { date: nd === null ? "" : rvFmtDay(nd) })) + '</p>';
     }
     html += '<p class="rv-counts">' + rvIc("shield") + esc(c.needsReview ? rvT("counts", { m: c.memorised, r: c.needsReview }) : rvT("countsNone", { m: c.memorised })) + '</p>';
-    if (c.due) html += '<div class="btn-row"><button type="button" class="primary" id="rvStart">' + esc(rvT("start")) + '</button></div>';
+    if (c.due) html += '<div class="btn-row"><button type="button" class="primary" id="rvStart">' + esc(rvT("start")) + '</button>' +
+      (window.TPShells && TPShells.worth() ? '<span class="sh-count sh-worth" role="img" aria-label="' + esc(TPShells.words("plus", { n: TPShells.worth() })) + '">' + TPShells.icon() + '<b aria-hidden="true">+' + TPShells.worth() + '</b></span>' : "") + '</div>';
     if (!RRG.user) html += '<p class="note rv-device">' + esc(rvT("device")) + '</p>';
   }
   if (rv.saveFails) html += '<p class="note rv-save-fail" role="alert">' + esc(rvT("saveFail")) + '</p>';
@@ -811,9 +812,11 @@ function rvDone(){
     '<p class="rv-ref">' + esc(rvT("doneH")) + '</p>' +
     '<p class="rv-lead">' + esc(rvT("doneLine", { p: rv.passed, r: rv.failed })) + '</p>' +
     (nd !== null ? '<p class="rv-counts">' + esc(rvT("doneNext", { date: rvFmtDay(nd) })) + '</p>' : '') +
+    '<p class="sh-line" data-shells-line role="status" hidden></p>' +
     '<div class="btn-row"><button type="button" class="primary" id="rvBack">' + esc(rvT("backHome")) + '</button></div></div>';
   rvWireClose();
   document.getElementById("rvBack").onclick = rvClose;
+  if (window.TPShells) TPShells.review(nd);
   sfx("finish");
 }
 function rvClose(){

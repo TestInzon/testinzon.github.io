@@ -113,7 +113,7 @@ function open(host, o){
     var d = detail(n), rect = S.view.getBoundingClientRect();
     return m[0].make({ groups: o.groups, others: o.others, order: o.order, people: o.people, team: o.team, sched: { revealAt: o.at }, place: X ? X.room(set, o.set.day) : m[1].PLACES[o.place] || m[1].PLACES.festival, dress: X ? function(c){ X.dress(c, set, slim); } : null,
       character: function(id, c){ c.detail = d; return m[2].loadCharacter(id, c); }, lite: slim, calm: S.calm, narrow: rect.width < rect.height * 1.2, sign: o.sign,
-      cars: o.order.map(function(id){ return o.people[id].avatarId; }), epoch: 0 });
+      cars: o.order.map(function(id){ return { id: o.people[id].avatarId, ride: typeof avatarRide === "function" ? avatarRide(o.people[id]) : "" }; }), epoch: 0 });
   }).then(function(scene){
     if (!scene) return;
     if (S.dead){ scene.dispose(); return; }
@@ -234,7 +234,7 @@ function close(){
    match (groups of rows with a place, and when each place is shown). */
 function recap(host, plan, x){
   var people = {}, seats = x.seats.map(function(p){ return p.playerId; }), has = {}, top = plan.groups.filter(function(g){ return g.place <= 3; });
-  plan.rows.forEach(function(r){ has[r.id] = 1; people[r.id] = { name: r.player.name || RRG.t("shell.player"), avatarId: r.player.avatarId, me: r.id === x.me }; });
+  plan.rows.forEach(function(r){ has[r.id] = 1; people[r.id] = { name: r.player.name || RRG.t("shell.player"), avatarId: r.player.avatarId, look: r.player.look || null, me: r.id === x.me }; });
   var order = seats.filter(function(id){ return has[id]; }); plan.rows.forEach(function(r){ if (order.indexOf(r.id) < 0) order.push(r.id); });
   var bySeat = function(rows){ return order.filter(function(id){ return rows.some(function(r){ return r.id === id; }); }); };
   return open(host, { key: x.key, groups: top.map(function(g){ return { place: g.place, ids: bySeat(g.rows), team: g.team, rows: g.rows, total: x.total(g), title: x.title ? x.title(g) : "" }; }),
@@ -248,7 +248,7 @@ function round(host, x){
   var got = x.rows.map(function(r){ return r.points; }).filter(function(p, i, a){ return p > 0 && a.indexOf(p) === i; }).sort(function(a, b){ return b - a; }).slice(0, 3);
   if (x.rows.length < 2 || !got.length) return null;
   var ids = function(rows){ return rows.map(function(r){ return r.id; }); }, people = {}, places = got.map(function(p, i){ return i + 1; });
-  x.rows.forEach(function(r){ people[r.id] = { name: r.name, avatarId: r.avatarId, me: r.me }; });
+  x.rows.forEach(function(r){ people[r.id] = { name: r.name, avatarId: r.avatarId, look: r.look || null, me: r.me }; });
   return open(host, { key: x.key, groups: got.map(function(p, i){ return { place: i + 1, ids: ids(x.rows.filter(function(r){ return r.points === p; })), total: x.total(p) }; }),
     others: ids(x.rows.filter(function(r){ return got.indexOf(r.points) < 0; })), order: ids(x.rows), people: people, at: RRG.podiumAt(places), clock: function(){ return 0; }, local: true, set: { place: x.place, day: x.day }, place: "round",
     still: !!(window.Imp3D && Imp3D.level === 0) && !Podium3D.keep, sounds: true, loud: .7, onFlat: x.onEnd, onSkip: function(){} });

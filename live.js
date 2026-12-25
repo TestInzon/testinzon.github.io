@@ -234,7 +234,7 @@ function cursor(id, p){
     cursors[id] = c;
   }
   var rec = avatarById(p.avatarId) || avatarById(DEFAULT_AVATAR_ID), img = c.querySelector("img"), b = c.querySelector("b");
-  if (rec && img.getAttribute("src") !== rec.src) img.setAttribute("src", rec.src);
+  if (rec && img.getAttribute("src") !== avatarSrc(p)) img.setAttribute("src", avatarSrc(p));
   if (b.textContent !== (p.name || "")) b.textContent = p.name || "";
   c.style.setProperty("--lv", COLOUR[p.avatarId] || "#1450C8");
   return c;

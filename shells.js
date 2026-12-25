@@ -1,0 +1,511 @@
+/* shells.js — v2.279.0 · shells (조가비): what is earned, kept and spent.
+   The owner, 25 Dec 2026: "just shells (and explain the system as a popup just
+   once the first time they receive it)", "incentivise multiplayer activities,
+   but reward individual activities too especially streaks from Reviews", and
+   for the daily gift "can go up to 12. doubled on completing a round of anything".
+
+   · Kept at users/<uid>/house, changed only in a transaction, so two devices
+     never pay twice. A guest's stay on this device and come along when they
+     make an account here.
+       purse  { earned, spent, today, dayAt, last }   at most DAY_CAP a day
+       owned  { "c-koala-sky": 40, "v-glider": 1200 } what was bought, and for how much
+       worn   { koala: { col: "sky" } }, ride: "glider"   what is on now
+       gift   { n, k, at, a, x }    step, day, when, how many, doubled
+       rev    { n, d, nx, w, u }    review days in a row; next day with reviews; rests used
+       day    { k, solo, tog, verse, p, done }   today's counts
+       wk     { k, f }              friends met this week
+       week   { <day>: 1 opened | 2 reviewed }   the row on Home
+       v      { "20": bits }        verses that have paid;  ch, ach: the same
+       keys   the last rounds paid (a refresh never pays twice);  owe: over the day's limit, comes tomorrow
+   · Everything that decides a number is in core below, without a page or a
+     clock of its own: tests/check-v22790.js runs it, and the plan's prices.
+   · Winning pays nothing extra. Bots are nobody. No shells for an open page.
+
+     TPShells.round(o), verses(keys), review(next), chapter(c), badge(id), gift()
+     TPShells.have(), owned(id), buy(id), wear(...), TPShells.line(el) and the news
+   A page without app-common.js (Origin) hands in what is needed: TPShells.use(). */
+(function(root){
+  "use strict";
+
+  // ── Numbers ── (13pages/my-house/prices.py worked them out)
+  var P = {
+    welcome: 35, gift: [2, 3, 4, 6, 8, 10, 12],
+    review: 10, streak: 10, rest: 2,
+    verse: 3, verseDay: 10, chapter: 20, badge: 20, one: 50,
+    solo: 5, soloDay: 3, two: 15, four: 20, togDay: 8, samePair: 5,
+    friend: 5, friendWeek: 5, dayCap: 400, pct: 60, words: 5
+  };
+  var DAY = 86400000, NEW_DAY = 20 * 3600000, GIFT_GAP = 6 * 3600000, KEEP = 14;
+  // What can be bought. Colours and accessories belong to one character, a vehicle to all.
+  var COLS = { dolphin: ["coral", "navy", "mint", "lav"], wombat: ["sun", "coral", "sky", "rose"], turtle: ["sun", "sky", "lav", "cream"], cockatoo: ["coral", "sun", "mint", "navy"],
+    koala: ["sun", "sky", "coral", "navy"], platypus: ["sun", "coral", "lav", "navy"], kookaburra: ["sky", "sun", "lav", "navy"], kangaroo: ["sky", "mint", "rose", "navy"],
+    wallaby: ["rose", "sky", "coral", "cream"], magpie: ["sky", "sun", "mint", "navy"] };
+  var RIDES = { skateboard: { price: 300, level: "fun" }, hoverboard: { price: 600, level: "wow" }, motorbike: { price: 600, level: "wow" }, glider: { price: 1200, level: "epic" } };
+  function price(item){
+    var m = /^([cv])-([a-z]+)(?:-([a-z]+))?$/.exec(String(item)) || [];
+    if (m[1] === "v" && !m[3]) return RIDES[m[2]] ? RIDES[m[2]].price : 0;
+    if (m[1] === "c" && COLS[m[2]] && COLS[m[2]].indexOf(m[3]) >= 0) return 40;
+    return 0;
+  }
+
+  // The picture of a character as somebody wears it, or "" for the usual one.
+  // look: { col: "c-koala-sky", ride: "v-glider", eye: "hazel" }  what is not known here, or belongs to another character, is left out
+  var EYES = ["brown", "light", "hazel", "green", "blue", "grey"];
+  function colourOf(id, look){ var m = /^c-([a-z]+)-([a-z]+)$/.exec((look || {}).col || ""); return m && m[1] === id && COLS[id] && COLS[id].indexOf(m[2]) >= 0 ? m[2] : ""; }
+  function eyeOf(look){ var e = (look || {}).eye; return EYES.indexOf(e) >= 0 ? e : ""; }
+  function face(id, look){ var c = colourOf(id, look), e = eyeOf(look); return COLS[id] && (c || e) ? "avatars/looks/" + id + (c ? "-" + c : "") + (e ? "-" + e : "") + ".webp?v=1" : ""; }
+
+  // ── The core: a house in, an event, a house out ──
+  function num(v){ return typeof v === "number" && isFinite(v) ? v : 0; }
+  function copy(v){ return v ? JSON.parse(JSON.stringify(v)) : {}; }
+  function dayNo(ms, offMin){ return Math.floor((ms - offMin * 60000) / DAY); }
+  function weekNo(day){ return Math.floor((day + 3) / 7); }          // weeks begin on Monday
+  function balance(h){ var p = (h && h.purse) || {}; return Math.max(0, num(p.earned) - num(p.spent)); }
+  // Days missed, forgiven or not. Only days that had reviews waiting count, and two a week are free.
+  function streakAfter(rev, day){
+    var n = num(rev.n), w = num(rev.w), u = num(rev.u), from = Math.max(num(rev.d) + 1, num(rev.nx));
+    if (!rev.d) return { n: 0, w: weekNo(day), u: 0 };
+    if (from < day - 60) from = day - 60;
+    for (var d = from; d < day; d++){
+      if (weekNo(d) !== w){ w = weekNo(d); u = 0; }
+      if (u < P.rest) u++; else n = Math.max(0, Math.min(n, P.streak) - 1);
+    }
+    if (weekNo(day) !== w){ w = weekNo(day); u = 0; }
+    return { n: n, w: w, u: u };
+  }
+  function giftStep(gift, day){
+    if (!gift || !gift.k) return 0;
+    return Math.max(0, Math.min(P.gift.length - 1, num(gift.n) + 1) - Math.max(0, day - gift.k - 1));   // a missed day is one step back
+  }
+  // Is today's gift there to take, and how much is it?
+  function giftNow(h, c){
+    var g = (h && h.gift) || {}, open = c.day > num(g.k) && c.now - num(g.at) >= GIFT_GAP;
+    var step = giftStep(g, c.day), today = ((h && h.day) || {}).k === c.day && h.day.done;
+    return { open: open, step: step, base: P.gift[step], n: P.gift[step] * (today ? 2 : 1), taken: num(g.k) === c.day, a: num(g.a), doubled: !!g.x, done: !!today };
+  }
+  function reviewWorth(h, day){ var rev = (h && h.rev) || {}; return rev.d === day ? 0 : P.review + Math.min(streakAfter(rev, day).n, P.streak); }
+  function mark(h, day, bit){
+    var w = h.week = h.week || {};
+    w[day] = num(w[day]) | bit;
+    Object.keys(w).forEach(function(k){ if (+k < day - KEEP) delete w[k]; });
+  }
+  /* c: { now, day, account, stamp }  now and day by the server's clock; stamp: what stands for "now" in the database */
+  function apply(was, ev, c){
+    var h = copy(was), parts = [], note = "";
+    var add = function(k, n, x){ if (n > 0) parts.push(Object.assign({ k: k, n: n }, x || {})); };
+    var first = !h.purse;
+    var d = h.day && h.day.k === c.day ? h.day : h.day = { k: c.day };
+    var finished = false;
+
+    if (ev.type === "round"){
+      h.keys = Array.isArray(h.keys) ? h.keys : [];
+      if (!ev.key || h.keys.indexOf(ev.key) >= 0) return null;
+      h.keys = h.keys.concat(ev.key).slice(-12);
+      finished = true;
+      var people = (ev.people || []).filter(function(id, i, a){ return id && a.indexOf(id) === i; });
+      if (num(ev.pct) < P.pct || num(ev.words) < P.words) note = "low";
+      else if (people.length){
+        var pair = people.length === 1 ? String(people[0]).replace(/[.#$\/\[\]]/g, "") : "";
+        if (num(d.tog) >= P.togDay) note = "togDay";
+        else if (pair && num((d.p || {})[pair]) >= P.samePair) note = "pair";
+        else {
+          d.tog = num(d.tog) + 1;
+          if (pair){ d.p = d.p || {}; d.p[pair] = num(d.p[pair]) + 1; }
+          add("together", people.length >= 3 ? P.four : P.two, { people: people.length + 1 });
+        }
+        var wk = weekNo(c.day);
+        if (!h.wk || h.wk.k !== wk) h.wk = { k: wk };
+        (ev.friends || []).forEach(function(f){
+          if (people.indexOf(f) < 0) return;
+          h.wk.f = h.wk.f || {};
+          if (h.wk.f[f] || Object.keys(h.wk.f).length >= P.friendWeek) return;
+          h.wk.f[f] = 1; add("friend", P.friend, { who: f });
+        });
+      }
+      else if (num(d.solo) >= P.soloDay) note = "soloDay";
+      else { d.solo = num(d.solo) + 1; add("solo", P.solo); }
+    }
+    else if (ev.type === "verses"){
+      var fresh = 0;
+      h.v = h.v || {};
+      (ev.verses || []).forEach(function(k){
+        var m = /^(\d+):(\d+)$/.exec(k); if (!m) return;
+        var bit = Math.pow(2, +m[2] - 1), have = num(h.v[m[1]]);
+        if (Math.floor(have / bit) % 2 === 1) return;
+        if (num(d.verse) >= P.verseDay) return;      // still new tomorrow
+        h.v[m[1]] = have + bit; d.verse = num(d.verse) + 1; fresh++;
+      });
+      if (!fresh) return null;
+      add("verse", fresh * P.verse, { count: fresh });
+    }
+    else if (ev.type === "review"){
+      var rev = h.rev || {};
+      if (rev.d === c.day) return null;
+      var s = streakAfter(rev, c.day);
+      add("review", P.review + Math.min(s.n, P.streak), { days: s.n + 1 });
+      h.rev = { n: s.n + 1, d: c.day, nx: num(ev.next) > c.day ? ev.next : c.day + 1, w: s.w, u: s.u };
+      mark(h, c.day, 2); finished = true;
+    }
+    else if (ev.type === "chapter"){
+      h.ch = h.ch || {};
+      if (h.ch[ev.c]) return null;
+      h.ch[ev.c] = 1; add("chapter", P.chapter, { c: ev.c }); finished = true;
+    }
+    else if (ev.type === "badge"){
+      h.ach = h.ach || {};
+      if (h.ach[ev.id]) return null;
+      h.ach[ev.id] = 1; add("badge", ev.id === "all_one" ? P.one : P.badge, { id: ev.id });
+    }
+    else if (ev.type === "gift"){
+      var g = giftNow(h, c);
+      if (!g.open) return null;
+      h.gift = { n: g.step, k: c.day, at: c.stamp, a: g.base };
+      add("gift", g.base, { step: g.step });
+      if (g.done){ h.gift.x = 1; add("double", g.base); }
+      mark(h, c.day, 1);
+    }
+    else if (ev.type === "guest"){                     // what a guest had, brought along at sign-up
+      if (!first || !(num(ev.n) > 0)) return null;
+      ["gift", "rev", "wk", "week", "v", "ch", "keys", "told", "day"].forEach(function(k){ if (ev.house && ev.house[k] != null) h[k] = JSON.parse(JSON.stringify(ev.house[k])); });
+      if (h.gift) h.gift.at = c.stamp;
+      add("guest", Math.min(P.dayCap, num(ev.n)));
+    }
+    else return null;
+
+    // "doubled on completing a round of anything": today's gift, once
+    if (finished){
+      d.done = 1;
+      if (h.gift && h.gift.k === c.day && !h.gift.x){ h.gift.x = 1; add("double", num(h.gift.a)); }
+    }
+    if (first && ev.type !== "guest" && parts.length) add("welcome", P.welcome);
+    // Into the purse, never more than a day's worth; the rest comes with the next ones.
+    var p = h.purse || { earned: 0, spent: 0, today: 0, dayAt: 0 };
+    var newDay = first || (typeof p.dayAt === "number" && c.now - p.dayAt > NEW_DAY + 5000);
+    var want = parts.reduce(function(n, x){ return n + x.n; }, 0) + num(h.owe);
+    var got = Math.min(want, Math.max(0, P.dayCap - (newDay ? 0 : num(p.today))));
+    if (got > 0){
+      if (newDay){ p.today = got; p.dayAt = c.stamp; } else p.today = num(p.today) + got;
+      p.earned = num(p.earned) + got; p.spent = num(p.spent);
+      h.purse = p;
+    }
+    if (want > got) h.owe = want - got; else delete h.owe;
+    return { h: h, parts: parts, got: got, note: note, first: first };
+  }
+  function buyCore(was, item, wear){
+    var h = copy(was), cost = price(item), owned = h.owned = h.owned || {};
+    if (!cost || owned[item]) return null;
+    if (balance(h) < cost) return null;
+    owned[item] = cost;
+    h.purse = Object.assign({}, h.purse, { spent: num(h.purse.spent) + cost, last: item });
+    if (wear) wear(h);
+    return h;
+  }
+  // The look of one character: what other people's pages are told.
+  function lookOf(h, avatarId){
+    var w = ((h && h.worn) || {})[avatarId] || {}, own = (h && h.owned) || {}, look = {};
+    if (w.col && own["c-" + avatarId + "-" + w.col]) look.col = "c-" + avatarId + "-" + w.col;
+    if (h && h.ride && own["v-" + h.ride]) look.ride = "v-" + h.ride;
+    return look;
+  }
+
+  root.TPShellsCore = { P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, price: price, apply: apply, buy: buyCore, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, dayNo: dayNo, weekNo: weekNo };
+  if (typeof document === "undefined") return;
+
+  // ── Words ──
+  var S = {
+    one: { en: "{n} shell", ko: "조가비 {n}개" }, many: { en: "{n} shells", ko: "조가비 {n}개" },
+    plus: { en: "+{n} shells", ko: "조가비 +{n}" },
+    together: { en: "Round together {n}", ko: "함께한 라운드 {n}" }, solo: { en: "Round alone {n}", ko: "혼자 한 라운드 {n}" },
+    friend: { en: "First round with a friend this week {n}", ko: "이번 주 친구와 첫 라운드 {n}" }, verse: { en: "New verses {n}", ko: "새 구절 {n}" },
+    review: { en: "Reviews {n}", ko: "복습 {n}" }, chapter: { en: "Chapter finished {n}", ko: "한 장 완료 {n}" }, badge: { en: "Achievement {n}", ko: "업적 {n}" },
+    gift: { en: "Daily gift {n}", ko: "오늘의 선물 {n}" }, double: { en: "Daily gift doubled {n}", ko: "오늘의 선물 두 배 {n}" },
+    welcome: { en: "Welcome gift {n}", ko: "환영 선물 {n}" }, guest: { en: "Brought from your guest play {n}", ko: "게스트 때 모은 조가비 {n}" },
+    low: { en: "Get 60% right to earn shells for a round.", ko: "60% 이상 맞히면 조가비를 받아요." },
+    soloDay: { en: "Rounds alone give shells three times a day. Play with others for more.", ko: "혼자 하는 라운드는 하루 세 번까지 조가비를 받아요. 함께하면 더 받을 수 있어요." },
+    togDay: { en: "That's all the shells for rounds today. More tomorrow.", ko: "오늘 라운드로 받을 조가비는 다 받았어요. 내일 또 만나요." },
+    pair: { en: "Five rounds with the same person give shells each day. Invite one more for more.", ko: "같은 사람과는 하루 다섯 번까지 조가비를 받아요. 한 명 더 초대해 보세요." },
+    owe: { en: "{n} more tomorrow", ko: "내일 {n}개 더" },
+    popT: { en: "You got {n} shells!", ko: "조가비 {n}개를 모았어요!" },
+    pop1: { en: "You get shells for playing, learning and reviewing. Playing together gives the most.", ko: "게임하고, 배우고, 복습하면 조가비를 모아요. 함께하면 가장 많이 모아요." },
+    pop2: { en: "Spend them in My house on new vehicles, accessories and colours.", ko: "내 집에서 새 탈것, 소품, 색깔로 바꿀 수 있어요." },
+    popGo: { en: "See My house", ko: "내 집 보기" }, popLater: { en: "Later", ko: "나중에" }, popOk: { en: "Got it", ko: "알겠어요" },
+    popFoot: { en: "You can read this again in My house.", ko: "내 집에서 다시 읽을 수 있어요." },
+    popRoom: { en: "My house waits for you on Home.", ko: "내 집은 홈에 있어요." },
+    gToday: { en: "{n} shells for today", ko: "오늘의 조가비 {n}개" }, gTaken: { en: "{n} shells today", ko: "오늘 조가비 {n}개" },
+    gGet: { en: "Collect", ko: "받기" },
+    gHint: { en: "Finish a round today and it doubles.", ko: "오늘 라운드를 하나 끝내면 두 배가 돼요." },
+    gHintTaken: { en: "Finish a round today and get {n} more.", ko: "오늘 라운드를 하나 끝내면 {n}개를 더 받아요." },
+    gWas2: { en: "Doubled, because you finished a round.", ko: "라운드를 끝내서 두 배가 됐어요." },
+    gNext: { en: "Tomorrow: {n}.", ko: "내일은 {n}개예요." }, gSoon: { en: "Today's gift opens a little later.", ko: "오늘의 선물은 조금 뒤에 열려요." },
+    rowL: { en: "This week", ko: "이번 주" }, rowKey: { en: "Shell: you opened 13 Pages. Blue ring: you did your Reviews.", ko: "조가비: 13 Pages를 연 날. 파란 고리: 복습한 날." },
+    dOpen: { en: "opened", ko: "들어옴" }, dRev: { en: "Reviews done", ko: "복습함" }, dNone: { en: "nothing yet", ko: "아직 없음" }, dToday: { en: "today", ko: "오늘" },
+    house: { en: "My house", ko: "내 집" }, goIn: { en: "Go in", ko: "들어가기" }, have: { en: "You have {n} shells", ko: "조가비 {n}개가 있어요" },
+    guestKeep: { en: "You're a guest, so your shells stay on this device. Sign in to keep them and to buy things.", ko: "지금은 게스트라서 조가비가 이 기기에만 있어요. 로그인하면 계속 모으고 쓸 수 있어요." },
+    how: { en: "How shells work", ko: "조가비 이야기" },
+    h1: { en: "Play a round together", ko: "함께하는 라운드" }, h1n: { en: "15, or 20 with four or more people", ko: "15개, 네 명부터 20개" },
+    h2: { en: "Finish today's Reviews", ko: "오늘의 복습 끝내기" }, h2n: { en: "10, up to 20 for days in a row", ko: "10개, 여러 날 이어 하면 20개까지" },
+    h3: { en: "Get a new verse all right, every word hidden", ko: "모든 단어를 가리고 새 구절 다 맞히기" }, h3n: { en: "3 each", ko: "구절마다 3개" },
+    h4: { en: "Play a round alone", ko: "혼자 하는 라운드" }, h4n: { en: "5, three times a day", ko: "5개, 하루 세 번" },
+    h5: { en: "Earn an achievement", ko: "업적 얻기" }, h5n: { en: "20", ko: "20개" },
+    h6: { en: "Finish a chapter in Origin for the first time", ko: "Origin에서 한 장 처음 끝내기" }, h6n: { en: "20", ko: "20개" },
+    h7: { en: "First round with a friend each week", ko: "매주 친구와 첫 라운드" }, h7n: { en: "5 more, for five friends", ko: "5개 더, 친구 다섯 명까지" },
+    h8: { en: "Open 13 Pages each day", ko: "매일 13 Pages 열기" }, h8n: { en: "2, up to 12 for days in a row. A finished round doubles it", ko: "2개, 여러 날 이어 오면 12개까지. 라운드를 끝내면 두 배" },
+    hWin: { en: "Winning gives nothing extra, and bots don't count as people. Get 60% right and the round counts.", ko: "이겨도 더 받지 않고, 봇은 사람 수에 들어가지 않아요. 60% 이상 맞히면 돼요." }
+  };
+  function ko(){ return (document.documentElement.getAttribute("lang") || "").indexOf("ko") === 0; }
+  function w(k, p){ var s = (S[k] || {})[ko() ? "ko" : "en"] || k; return p ? s.replace(/\{(\w+)\}/g, function(m, x){ return p[x] == null ? "" : p[x]; }) : s; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function fmt(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, ","); }
+  function amount(n){ return w(n === 1 ? "one" : "many", { n: fmt(n) }); }
+
+  // ── The drawing: a round sea snail, coral with cream bands. Not a fan ──
+  var ICON = (function(){
+    var T = Math.PI * 2, b = .15, a = 31 / Math.exp(b * T), cx = 32.5, cy = 28.5, rot = 1.02;
+    var R = function(t){ return a * Math.exp(b * t); }, pt = function(t, k){ return [cx + R(t) * (k || 1) * Math.cos(t + rot), cy + R(t) * (k || 1) * Math.sin(t + rot)]; }, f = function(p){ return p.map(function(v){ return v.toFixed(1); }).join(" "); };
+    var line = function(t0, t1){ var o = []; for (var i = 0; i <= 70; i++) o.push(f(pt(t0 + (t1 - t0) * i / 70))); return o.join("L"); };
+    var e = pt(T), i = pt(0), m = [(e[0] + i[0]) / 2, (e[1] + i[1]) / 2], lip = f([m[0] + 13, m[1] - 7]) + " " + f(i), outer = "M" + line(0, T) + "Q" + lip + "Z", mouth = "M" + f(e) + "Q" + lip + "Q" + f([m[0] - 7, m[1] + 5]) + " " + f(e) + "Z";
+    var bands = [.2, .36, .52, .68, .84].map(function(u){ return "M" + f(pt(T * u, .92)) + "Q" + f(pt(T * u - .2, .8)) + " " + f(pt(T * u - .26, .56)); }).join("");
+    return '<g stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="' + outer + '" fill="#ff8a73"/><path d="' + bands + '" stroke="#ffe0cb" stroke-width="4.6"/><circle cx="' + (cx - 1) + '" cy="' + cy + '" r="11" fill="#ffb59f"/><path d="M' + line(-T * 1.45, 0) + '" stroke="#74283a" stroke-width="3.2"/><path d="' + mouth + '" fill="#fff3e4" stroke="#74283a" stroke-width="3"/><path d="' + outer + '" stroke="#74283a" stroke-width="3.6"/></g>';
+  })();
+  function icon(cls){ return '<svg class="sh-ic' + (cls ? " " + cls : "") + '" viewBox="0 0 64 64" aria-hidden="true">' + ICON + "</svg>"; }
+
+  // ── Whose shells ──
+  var GUEST = "tp_house_guest", CACHE = "tp_house|", me = "", house = null, heard = false, own = null, waits = [], cbs = [];
+  function read(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } }
+  function write(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function R(){ return typeof RRG !== "undefined" ? RRG : null; }
+  function who(){   // { uid, db, guest, now, friends, avatarId }
+    if (own) return own();
+    var r = R(), boot = root.__rrgBoot || {};
+    if (!r){   // before the page's own scripts: what this device remembers
+      if (boot.account && boot.account.uid) return { uid: boot.account.uid, avatarId: (boot.account.profile || {}).avatarId };
+      return boot.guest ? { guest: true, avatarId: (read("rrgGuestProfile") || {}).avatarId } : null;
+    }
+    var idn = r.identity ? r.identity() : null;
+    return { uid: r.user ? r.user.uid : !r._authResolved && boot.account ? boot.account.uid || "" : "", db: r._db, guest: !r.user && r._authResolved !== false && !!(idn && idn.guest), now: r.serverNow && r.serverNow(), friends: Object.keys(r.friends || {}), avatarId: (idn || {}).avatarId };
+  }
+  function clock(){ var p = who(), now = (p && p.now) || Date.now(); return { now: now, day: dayNo(now, new Date(now).getTimezoneOffset()) }; }
+  function tell(){ cbs.forEach(function(f){ try { f(house); } catch(e){} }); paintGift(); }
+  function mine(){   // what is known now, first from this device
+    var p = who(); if (!p) return house || {};
+    if (p.uid){ if (me !== p.uid){ me = p.uid; heard = false; house = read(CACHE + me); } }
+    else if (p.guest){ if (me !== "guest"){ me = "guest"; heard = true; } house = (read(GUEST) || {}); }
+    return house || {};
+  }
+  function hear(uid, v){
+    me = uid; heard = true; house = v || {}; write(CACHE + uid, house);
+    var g = read(GUEST);
+    if (!house.purse && g && g.purse && !hear.moved){ hear.moved = true; run({ type: "guest", n: balance(g), house: g }).then(function(r){ if (r){ write(GUEST, null); told(r); } }); }
+    else if (g && house.purse) write(GUEST, null);   // an account with shells of its own keeps those
+    waits.splice(0).forEach(function(f){ f(); });
+    if (house.purse && !house.told && !first) first = num(house.purse.earned);   // earned before, and never told what shells are
+    tell(); newsSoon();
+  }
+  function known(){ mine(); return heard ? Promise.resolve() : new Promise(function(ok){ waits.push(ok); setTimeout(ok, 8000); }); }
+
+  // One change after the other. Resolves with what came of it, or null.
+  var chain = Promise.resolve();
+  function change(fn){
+    chain = chain.then(function(){ return known(); }).then(function(){
+      mine();
+      var p = who(), c = clock(), out = null;
+      if (!p) return null;
+      if (!p.uid){
+        if (!p.guest) return null;
+        out = fn(read(GUEST) || {}, { now: c.now, day: c.day, stamp: c.now });
+        if (out){ house = out.h; write(GUEST, house); tell(); }
+        return out;
+      }
+      if (!p.db || !heard) return null;
+      var stamp = typeof firebase !== "undefined" ? firebase.database.ServerValue.TIMESTAMP : { ".sv": "timestamp" };
+      return p.db.ref("users/" + p.uid + "/house").transaction(function(cur){
+        out = fn(cur || {}, { now: c.now, day: c.day, stamp: stamp });
+        return out ? out.h : cur === null ? null : undefined;
+      }, null, false).then(function(t){
+        if (!t || !t.committed || !out) return null;
+        var v = t.snapshot.val(); if (v && me === p.uid){ house = v; write(CACHE + me, v); tell(); }
+        return out;
+      });
+    }).catch(function(){ return null; });
+    return chain;
+  }
+  function run(ev){ return change(function(h, c){ return apply(h, ev, c); }); }
+
+  // ── What a round earned, as one line on a screen that is there anyway ──
+  var line = null, first = 0;
+  function told(r){
+    if (!r) return r;
+    if (r.first && r.got > 0) first = r.got; else if (first && line && Date.now() - line.at < 20000) first += r.got;
+    line = line || { parts: [], got: 0, note: "", at: 0 };
+    line.parts = line.parts.concat(r.parts); line.got += r.got; if (r.note) line.note = r.note; line.owe = num(r.h.owe); line.at = Date.now();
+    paintLines(true); newsSoon(); if (own && r.got > 0) floatLine();
+    return r;
+  }
+  function lineHTML(){
+    if (!line || (!line.got && !line.note)) return "";
+    var by = {}, order = ["together", "solo", "review", "chapter", "friend", "verse", "double", "gift", "badge", "welcome", "guest"];
+    line.parts.forEach(function(p){ by[p.k] = num(by[p.k]) + p.n; });
+    var text = order.filter(function(k){ return by[k]; }).map(function(k){ return "<span>" + esc(w(k, { n: by[k] })) + "</span>"; });
+    if (line.owe) text.push("<span>" + esc(w("owe", { n: line.owe })) + "</span>");
+    if (!line.got) return icon() + '<span class="sh-why"><span>' + esc(w(line.note)) + "</span></span>";
+    return icon() + '<b class="sh-n">' + esc(w("plus", { n: fmt(line.got) })) + '</b><span class="sh-why">' + text.join("") + "</span>";
+  }
+  function paintLines(fresh){
+    var html = lineHTML();
+    [].forEach.call(document.querySelectorAll("[data-shells-line]"), function(el){
+      if (el._sh === html) return;
+      el._sh = html; el.innerHTML = html; el.hidden = !html;
+      el.classList.remove("sh-new"); if (fresh && html){ void el.offsetWidth; el.classList.add("sh-new"); }
+    });
+    if (fresh && line && line.got && [].some.call(document.querySelectorAll("[data-shells-line]"), function(el){ return el.getClientRects().length > 0; })) sound();
+  }
+  // Origin has no screen of results: the line comes up for a moment at the foot of the page
+  var chip = null, chipT = 0;
+  function floatLine(){
+    if (!chip){ chip = document.createElement("div"); chip.className = "sh-line sh-float"; chip.setAttribute("role", "status"); document.body.appendChild(chip); void chip.offsetWidth; }
+    chip.innerHTML = lineHTML(); chip.classList.add("show"); sound(); clearTimeout(chipT);
+    chipT = setTimeout(function(){ chip.classList.remove("show"); line = null; }, 5200);
+  }
+  function clear(){ if (line){ line = null; paintLines(false); } }
+  // the two typing games: a new round, an empty line
+  document.addEventListener("DOMContentLoaded", function(){
+    var st = document.getElementById("stageRoot");
+    if (st && root.MutationObserver) new MutationObserver(function(m){ var s = st.dataset.stage || ""; if (/round|countdown/.test(s) && m[0].oldValue !== s) clear(); }).observe(st, { attributes: true, attributeOldValue: true, attributeFilter: ["data-stage"] });
+  });
+  function sound(){ if (root.TPSfx) root.TPSfx.play("shell"); }
+
+  // ── The one pop-up ──
+  // Once for the account: after a round, never over play or another message.
+  var pop = null, popTimer = null, calm = 0;
+  function newsSoon(){ if (first && !popTimer && !(house || {}).told) popTimer = setInterval(popTick, 300); }
+  function busy(){
+    var bd = root.TPBackdrop, d = document.documentElement;
+    if (pop || document.getElementById("bdNews") || (bd && (bd.busy() || bd.waiting()))) return true;
+    return d.classList.contains("rv-open") && !!document.querySelector("#rvInput:not([readonly])");
+  }
+  function inRoom(){
+    try { if (typeof mpState !== "undefined" && mpState.roomCode) return true; } catch(e){}
+    try { if (typeof impState !== "undefined" && impState.code) return true; } catch(e){}
+    return false;
+  }
+  function popTick(){
+    if (pop){ if (root.TPBackdrop && root.TPBackdrop.gone()) popClose(false); return; }
+    if (!first || (house || {}).told){ clearInterval(popTimer); popTimer = null; return; }
+    if (busy()){ calm = 0; return; }
+    if (!calm){ calm = Date.now(); return; }
+    if (Date.now() - calm >= 1600) popShow();
+  }
+  function saying(){ return '<li><img src="avatars/turtle.png?v=5" alt="" width="40" height="40"><span>' + esc(w("pop1")) + '</span></li><li><img src="avatars/looks/koala-sun.webp" alt="" width="40" height="40"><span>' + esc(w("pop2")) + "</span></li>"; }
+  function popShow(){
+    var room = inRoom(), el = document.createElement("div"), back = document.activeElement;
+    el.className = "tc-backdrop sh-pop"; el.id = "shPop";
+    el.innerHTML = '<div class="tc-card" role="dialog" aria-modal="true" aria-labelledby="shPopT"><div class="tc-body">' + icon("sh-big") +
+      '<h2 class="tc-title" id="shPopT">' + esc(w("popT", { n: fmt(first) })) + '</h2><ul class="sh-say">' + saying() + "</ul>" +
+      '<div class="sh-btns">' + (room ? '<button type="button" class="tc-play" data-sh="later">' + esc(w("popOk")) + "</button>" :
+        '<button type="button" class="sh-quiet" data-sh="later">' + esc(w("popLater")) + '</button><button type="button" class="tc-play" data-sh="go">' + esc(w("popGo")) + "</button>") + "</div>" +
+      '<p class="note">' + esc(w(room ? "popRoom" : "popFoot")) + "</p></div></div>";
+    pop = { el: el, back: back, at: Date.now() };
+    el.addEventListener("click", function(ev){
+      var b = ev.target.closest && ev.target.closest("[data-sh]");
+      if (b) popClose(true, b.getAttribute("data-sh") === "go"); else if (ev.target === el && Date.now() - pop.at > 600) popClose(true);
+    });
+    document.body.appendChild(el); document.documentElement.classList.add("tc-open"); document.body.classList.add("tc-open");
+    void el.offsetWidth; el.classList.add("show");
+    try { el.querySelector(".tc-play").focus({ preventScroll: true }); } catch(e){}
+    sound();
+  }
+  function popClose(answered, go){
+    var c = pop; if (!c || c.over) return; c.over = true;
+    if (answered || Date.now() - c.at > 4000){ first = 0; change(function(h){ if (h.told || !h.purse) return null; h = copy(h); h.told = 1; return { h: h }; }); }
+    c.el.classList.remove("show"); document.documentElement.classList.remove("tc-open"); document.body.classList.remove("tc-open");
+    setTimeout(function(){ c.el.remove(); pop = null; calm = 0; if (!go && c.back && document.contains(c.back) && c.back !== document.body) try { c.back.focus({ preventScroll: true }); } catch(e){} }, 200);
+    if (go) (root.rrgGo || function(u){ location.href = u; })("house.html");
+  }
+  document.addEventListener("keydown", function(ev){
+    if (!pop) return;
+    if (ev.key === "Escape") return popClose(true);
+    if (ev.key !== "Tab") return;
+    var b = pop.el.querySelectorAll("button"), at = [].indexOf.call(b, document.activeElement);
+    ev.preventDefault(); b[(at + (ev.shiftKey ? b.length - 1 : 1)) % b.length].focus();
+  });
+
+  // ── Home: today's gift, the week, the way in ──
+  function weekHTML(h, c){
+    var mon = weekNo(c.day) * 7 - 3, week = (h && h.week) || {}, out = "";
+    for (var i = 0; i < 7; i++){
+      var d = mon + i, bits = num(week[d]), date = new Date(d * DAY), name = function(k){ return date.toLocaleDateString(ko() ? "ko-KR" : "en-GB", { weekday: k, timeZone: "UTC" }); };
+      var says = name("long") + (d === c.day ? ", " + w("dToday") : "") + ": " + ([bits & 1 ? w("dOpen") : "", bits & 2 ? w("dRev") : ""].filter(Boolean).join(", ") || w("dNone"));
+      out += '<li class="' + [bits & 1 ? "got" : "", bits & 2 ? "rev" : "", d === c.day ? "today" : d > c.day ? "ahead" : ""].join(" ").trim() + '"><i role="img" aria-label="' + esc(says) + '">' + (bits & 1 || d === c.day ? icon() : "") + '</i><span aria-hidden="true">' + esc(name("narrow")) + "</span></li>";
+    }
+    return '<ul class="sh-week" aria-label="' + esc(w("rowL")) + '">' + out + "</ul>";
+  }
+  function giftHTML(){
+    var h = mine(), c = clock(), g = giftNow(h, c), next = P.gift[Math.min(P.gift.length - 1, g.step)], title, hint;
+    if (g.open){ title = w("gToday", { n: g.n }); hint = g.done ? w("gWas2") : w("gHint"); }
+    else if (g.taken){
+      title = w("gTaken", { n: g.a * (g.doubled ? 2 : 1) });
+      hint = g.doubled ? w("gWas2") + " " + w("gNext", { n: next }) : w("gHintTaken", { n: g.a });
+    } else { title = w("gToday", { n: g.n }); hint = w("gSoon"); }
+    if (g.taken){ var up = giftStep(h.gift, c.day + 1); if (g.doubled) hint = w("gWas2") + " " + w("gNext", { n: P.gift[up] }); }
+    return '<div class="sh-gift">' + icon("sh-mid") + '<div class="sh-gift-t"><h2>' + esc(title) + "</h2><p>" + esc(hint) + "</p></div>" +
+      (g.open ? '<button type="button" class="primary" data-shells-get>' + esc(w("gGet")) + "</button>" : '<span class="sh-done tp-ic tp-ic-check" aria-hidden="true"' + (g.taken ? "" : " hidden") + "></span>") + "</div>" +
+      weekHTML(h, c) + '<p class="note sh-key">' + esc(w("rowKey")) + "</p>";
+  }
+  // The room on the door: the picture My house took last, as long as it still shows what is worn; else the room as it came
+  var PIC = "tp_house_pic";
+  function picKey(){ var p = who() || {}; return [p.uid || "guest", p.avatarId, JSON.stringify(lookOf(mine(), p.avatarId))].join("|"); }
+  function picture(src){ if (/^data:image/.test(src || "")) write(PIC, { k: picKey(), src: src }); }
+  function doorHTML(){
+    var h = mine(), p = who() || {}, id = COLS[p.avatarId] ? p.avatarId : "dolphin", own = read(PIC);
+    return '<a class="sh-door" href="house.html"><img src="' + (own && own.k === picKey() && /^data:image\/jpeg;base64,[\w+\/=]+$/.test(own.src) ? own.src : "assets/house/" + id + ".webp") + '" alt="" width="720" height="360"><span class="sh-door-t"><b>' + esc(w("house")) + '</b><span class="sh-count" aria-label="' + esc(w("have", { n: balance(h) })) + '">' + icon() + '<b data-shells-count>' + fmt(balance(h)) + "</b></span><em>" + esc(w("goIn")) + '<span class="tp-ic tp-ic-right" aria-hidden="true"></span></em></span></a>';
+  }
+  var taking = false;
+  function paintGift(){
+    var el = document.getElementById("shellsPanel"); if (!el) return;
+    var p = who(), on = !!(p && (p.uid || p.guest)); if (!on && !(root.__rrgBoot && (root.__rrgBoot.account || root.__rrgBoot.guest))) return;
+    if (taking) return;
+    var html = '<div class="sh-day">' + giftHTML() + "</div>" + doorHTML();
+    if (el._sh !== html){ el._sh = html; el.innerHTML = html; }
+    el.classList.remove("hidden");
+  }
+  function take(btn){
+    if (taking) return; taking = true;
+    btn.disabled = true;
+    run({ type: "gift" }).then(function(r){
+      var el = document.getElementById("shellsPanel"), today = el && el.querySelector(".sh-week .today i");
+      if (r){ sound(); if (r.first && r.got) first = r.got; if (today) today.classList.add("sh-land"); }
+      setTimeout(function(){ taking = false; paintGift(); newsSoon(); }, r ? 420 : 0);
+    });
+  }
+  document.addEventListener("click", function(ev){ var b = ev.target.closest && ev.target.closest("[data-shells-get]"); if (b) take(b); });
+  document.addEventListener("tp-lang-change", function(){ paintLines(); paintGift(); });
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) paintGift(); });   // a new day under an open page
+
+  function howHTML(){
+    return '<ul class="sh-say">' + saying() + '</ul><ul class="sh-how">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function(i){ return "<li><span>" + esc(w("h" + i)) + "</span><b>" + esc(w("h" + i + "n")) + "</b></li>"; }).join("") + '</ul><p class="note">' + esc(w("hWin")) + "</p>";
+  }
+
+  root.TPShells = {
+    use: function(f){ own = f; }, hear: hear, core: root.TPShellsCore, icon: icon, words: w, fmt: fmt, amount: amount,
+    house: mine, known: function(){ mine(); return heard; }, have: function(){ return balance(mine()); }, owned: function(item){ return !!((mine().owned || {})[item]); },
+    guest: function(){ var p = who(); return !!(p && !p.uid && p.guest); },
+    onChange: function(f){ cbs.push(f); },
+    // o: { key, people, pct, words }  people: the other real people's ids
+    round: function(o){
+      if (line && Date.now() - line.at > 600000) line = null;   // what its verses gave a moment ago stays on the line
+      var p = who() || {};
+      return run(Object.assign({ type: "round", friends: p.friends || [] }, o)).then(told);
+    },
+    verses: function(keys){ return keys && keys.length ? run({ type: "verses", verses: keys }).then(told) : Promise.resolve(null); },
+    review: function(next){ line = null; return run({ type: "review", next: next }).then(told); },
+    chapter: function(c){ return run({ type: "chapter", c: String(c) }).then(told); },
+    badge: function(id){ return run({ type: "badge", id: id }).then(told); },
+    clear: clear,
+    picture: picture,
+    worth: function(){ return reviewWorth(mine(), clock().day); },
+    buy: function(item, wear){ return change(function(h){ var n = buyCore(h, item, wear); return n ? { h: n } : null; }); },
+    wear: function(fn){ return change(function(h){ h = copy(h); fn(h); return { h: h }; }); },
+    look: function(avatarId){ return lookOf(mine(), avatarId); },
+    howHTML: howHTML, repaint: function(){ mine(); paintLines(); paintGift(); }
+  };
+})(typeof window !== "undefined" ? window : globalThis);

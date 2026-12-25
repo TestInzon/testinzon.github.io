@@ -85,8 +85,8 @@ function load() {
     .then(([f, k]) => { mod = { ...f, setQuality: k.setQuality }; if (want) build(want); }).catch(e => { console.warn('imp3d', e); stop(); });
   return loading;
 }
-const castOf = (room, ids) => ids.map(pid => ({ pid, c: Math.max(0, ORDER.indexOf((room.players[pid] || {}).avatarId || seenAvatar[pid])) })); const seenAvatar = {};
-const keyOf = w => [w.place, w.cast.map(x => x.c + x.pid).join(), level, w.fast ? 1 : 0].join('|');
+const castOf = (room, ids) => ids.map(pid => ({ pid, c: Math.max(0, ORDER.indexOf((room.players[pid] || {}).avatarId || seenAvatar[pid])), look: (room.players[pid] || {}).look || null })); const seenAvatar = {};
+const keyOf = w => [w.place, w.cast.map(x => x.c + x.pid + ((x.look || {}).col || '')).join(), level, w.fast ? 1 : 0].join('|');
 const seat = pid => cast.findIndex(x => x.pid === pid);
 /* ask for a film; the heavy part runs a moment later, so a tap or a scene is drawn first */
 function wish(w, soon) { want = w; if (mod && keyOf(w) === have) return; clearTimeout(timer); if (mod) timer = setTimeout(() => build(want), soon); else load(); }
@@ -94,7 +94,7 @@ let keep = null, asked = '';
 /* the characters come first (all are kept while somebody is in the room), then the film is made */
 async function build(w) {
   clearTimeout(timer); const key = keyOf(w); if (!mod || level < 0 || key === have || asked === key) return; asked = key; const lit = level < FULL; let people;
-  try { people = await Promise.race([Promise.all([mod.cast(w.cast.map(x => x.c), lit), mod.ready(w.place)]).then(r => r[0]), new Promise((_, no) => setTimeout(() => no(new Error('the characters are slow to come')), 20000))]); } catch (e) { console.warn('imp3d', e); if (asked === key) asked = ''; if (want && level >= 0 && (build.n = (build.n || 0) + 1) < 3) timer = setTimeout(() => want && build(want), 4000); return; } // the still picture of the place stays, and it is tried again
+  try { people = await Promise.race([Promise.all([mod.cast(w.cast.map(x => x.c), lit, w.cast.map(x => x.look)), mod.ready(w.place)]).then(r => r[0]), new Promise((_, no) => setTimeout(() => no(new Error('the characters are slow to come')), 20000))]); } catch (e) { console.warn('imp3d', e); if (asked === key) asked = ''; if (want && level >= 0 && (build.n = (build.n || 0) + 1) < 3) timer = setTimeout(() => want && build(want), 4000); return; } // the still picture of the place stays, and it is tried again
   if (asked === key) asked = ''; if (!want || level < 0 || keyOf(want) !== key || have === key) { people.forEach(c => c.dispose()); return; }
   try {
     if (F) { F.dispose(true); F = null; }

@@ -19,6 +19,7 @@
      TPBackdrop.count(of), open(of), choice(of), choose(of, "soft" | "")
      TPBackdrop.panelHTML()          the choice, for Settings
      TPBackdrop.sync(), hear(uid)  called by app-common.js
+     TPBackdrop.gone(), waiting()    for the shells' own card (shells.js)
      window.__tpPrizeWait            a game page's "not now", if it has one   */
 (function(){
   "use strict";
@@ -204,5 +205,5 @@
     paint();
     if (!timer && fresh().length) timer = setInterval(tick, 300);
   }
-  window.TPBackdrop = { NEED: NEED, GAMES: GAMES, count: count, open: open, choice: choice, choose: choose, panelHTML: panelHTML, hear: hear, sync: sync, busy: busy };
+  window.TPBackdrop = { NEED: NEED, GAMES: GAMES, count: count, open: open, choice: choice, choose: choose, panelHTML: panelHTML, hear: hear, sync: sync, busy: busy, gone: gone, waiting: function(){ return !!card || fresh().length > 0; } };
 })();

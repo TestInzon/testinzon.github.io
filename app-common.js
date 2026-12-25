@@ -298,13 +298,62 @@ const AVATARS = [
   { id: "kangaroo", name: "Roo", src: "avatars/kangaroo.png?v=5" },
   { id: "wallaby", name: "Wally", src: "avatars/wallaby.png?v=5" }
 ];
+// v2.279.0 (the owner, 25 Dec 2026: "different colours purchaseable for an
+// avatar's accessory"): what somebody wears travels beside their avatarId as
+// look: { col: "c-koala-sky", ride: "v-glider" } (shells.js). A look that
+// belongs to another character, or that this page doesn't know, is not shown.
+// A record without one of its own (a row, a chat line, a result) is looked up
+// among the people in this page's room, and "me" is this player.
+function avatarLook(record){
+  if (!record || record.look) return record ? record.look : null;
+  try {
+    const room = typeof mpState !== "undefined" ? mpState.room : typeof impState !== "undefined" ? impState.room : null, ps = (room && room.players) || {};
+    let p = ps[record.playerId || record.id];
+    if (!p && record.name) p = Object.keys(ps).map(function(id){ return ps[id]; }).filter(function(q){ return q.name === record.name && q.avatarId === record.avatarId; })[0];
+    if (p) return p.look || null;
+    if (record.me === true || record.id === "solo") return (RRG.identity() || rrgCachedIdentity() || {}).look || null;
+  } catch(e){}
+  return null;
+}
+function avatarColour(record){ return record && window.TPShellsCore ? TPShellsCore.colourOf(record.avatarId, avatarLook(record)) : ""; }
+function avatarRide(record){
+  const m = /^v-([a-z]+)$/.exec((avatarLook(record) || {}).ride || "");
+  return m && window.TPShellsCore && TPShellsCore.RIDES[m[1]] ? m[1] : "";
+}
+function avatarSrc(record){
+  const av = avatarById(record && record.avatarId) || avatarById(DEFAULT_AVATAR_ID);
+  return (record && record.avatarId === av.id && window.TPShellsCore && TPShellsCore.face(av.id, avatarLook(record))) || av.src;
+}
+// Everybody else's pages: a friend reads profile/look, a room its own copy
+// beside the seat (written after the seat is there, never as part of it).
+window.TPLook = {
+  now: function(){ return window.TPShells && RRG.user ? TPShells.look((RRG.profile || {}).avatarId || "") : {}; },
+  same: function(a, b){ a = a || {}; b = b || {}; return (a.col || "") === (b.col || "") && (a.ride || "") === (b.ride || ""); },
+  sync: function(){
+    if (!RRG.user || !RRG.profile || !RRG.profile.avatarId || !window.TPShells || !TPShells.known()) return;
+    const want = TPLook.now();
+    if (TPLook.same(RRG.profile.look, want)) return;
+    RRG.profile.look = want;
+    RRG._db.ref("users/" + RRG.user.uid + "/profile/look").set(want.col || want.ride ? want : null).catch(function(){});
+    rrgEmit();
+  },
+  told: {},
+  // each game hands in its own seat whenever the room changes
+  seat: function(ref, rec){
+    if (!ref || !rec || rec.isBot || !RRG.user || !window.TPShells || !TPShells.known()) return;
+    const want = TPShells.look(rec.avatarId), key = String(ref) + "|" + JSON.stringify(want);
+    if (TPLook.same(rec.look, want) || TPLook.told[key]) return;
+    TPLook.told[key] = 1; setTimeout(function(){ delete TPLook.told[key]; }, 5000);
+    ref.child("look").set(want.col || want.ride ? want : null).catch(function(){});
+  }
+};
 function avatarById(id){
   for (let i = 0; i < AVATARS.length; i++) if (AVATARS[i].id === id) return AVATARS[i];
   return null;
 }
 function avatarHTML(record){
   const av = avatarById(record && record.avatarId) || avatarById(DEFAULT_AVATAR_ID);
-  return '<img class="avatar-img" decoding="sync" src="' + av.src + '" alt="' + escapeHTML(avatarName(av)) + '">';
+  return '<img class="avatar-img" decoding="sync" src="' + avatarSrc(record) + '" alt="' + escapeHTML(avatarName(av)) + '">';
 }
 // key (v2.174.0): whose light it is, "me" or a uid, so a change fades (TPStatus.dotLook).
 // doing (v2.204.0): what they are doing while Available, for the light's words.
@@ -419,6 +468,7 @@ function guestVerseAdd(verseKeys, pct, opts){
   const o = guestVersesGet();
   verseKeys.forEach(function(k){ o[k] = true; });
   try { ssSet(GUEST_VERSES_KEY, JSON.stringify(o)); } catch(e){}
+  try { if (window.TPShells) TPShells.verses(verseKeys); } catch(e){}
   try {
     const st = JSON.parse(lsGet("rrgGuestGoals") || "null");
     if (st && rrgGoalRelearn(st.g, verseKeys, opts.translation)) lsSet("rrgGuestGoals", JSON.stringify(st));
@@ -903,7 +953,7 @@ function rrgCacheAccount(){
   try {
     if (RRG.user && RRG.profile && RRG.username()){
       lsSet(rrgAccountCacheKey(), JSON.stringify({
-        profile: RRG.profile, stats: RRG.stats,
+        uid: RRG.user.uid, profile: RRG.profile, stats: RRG.stats,
         friends: RRG.friends, friendInfo: RRG.friendInfo,
         savedAt: Date.now()
       }));
@@ -925,7 +975,7 @@ function rrgCachedIdentity(){
   const p = c.profile;
   return {
     name: p.username || p.displayName || "", avatarId: p.avatarId || "",
-    description: p.description || "", showCounters: p.showCounters,
+    description: p.description || "", look: p.look || null, showCounters: p.showCounters,
     showVerses: p.showVerses, showWords: p.showWords,
     friendCode: p.friendCode || "", guest: false
   };
@@ -1304,6 +1354,7 @@ function rrgSyncFriendListeners(){
       const info = RRG.friendInfo[fuid] || (RRG.friendInfo[fuid] = {});
       info.name = value.username || value.displayName || info.name || "Player";
       if (value.avatarId) info.avatarId = value.avatarId;
+      info.look = value.look || null;
       info.description = value.description || "";
       info.showCounters = value.showCounters;
       info.showVerses = value.showVerses;
@@ -1394,6 +1445,11 @@ function rrgAttachUserListeners(){
   rrgListen(db.ref("users/" + uid + "/stats"), function(snapshot){
     RRG.stats = snapshot.val();
     rrgEmit();
+  });
+  // v2.279.0: shells, what was bought and what is on (shells.js, users/<uid>/house)
+  if (window.TPShells) rrgListen(db.ref("users/" + uid + "/house"), function(snapshot){
+    TPShells.hear(uid, snapshot.val());
+    if (window.TPLook) TPLook.sync();
   });
   rrgListen(db.ref("users/" + uid + "/friends"), function(snapshot){
     RRG.friends = snapshot.val() || {};
@@ -2074,6 +2130,7 @@ RRG.unlockAchievement = function(id){
       .set({ ts: firebase.database.ServerValue.TIMESTAMP, program: def.program })
       .then(function(){
         RRG._achOnWay--;
+        if (window.TPShells) TPShells.badge(id);
         TPAch.push({ name: achName(def) + (def.detail ? " (" + achDetail(def) + ")" : ""), art: def.art, first: def.program === "together" });   // v2.118.0: queued (ach-toast.js)
       })
       .catch(function(){ delete RRG._achPending[id]; RRG._achOnWay--; });
@@ -3115,6 +3172,7 @@ const RRG_STRINGS = {
      plainer label the owner asked for). panel.trackers / verses /
      words stay: their home moved to the My Profile page, which
      renders them from these same keys. */
+  "panel.house":     { en: "My house", ko: "내 집" },
   "panel.settings":  { en: "Settings", ko: "설정" },
   "panel.gameMusic": { en: "Game music", ko: "게임 음악" },
   "panel.account":   { en: "Account", ko: "계정" },
@@ -3560,6 +3618,8 @@ const RRG_STRINGS = {
   "friends.loading":   { en: "Loading your friends…", ko: "친구를 불러오는 중…" },
   "friends.searchPh":  { en: "Search friends", ko: "친구 검색" },
   "friends.noMatch":   { en: "No friends match your search.", ko: "검색과 일치하는 친구가 없어요." },
+  "house.title":       { en: "My house", ko: "내 집" },
+  "house.loading":     { en: "Opening the door…", ko: "문을 여는 중…" },
   "profile.title":     { en: "My profile", ko: "내 프로필" },
   "profile.editMode":  { en: "Edit mode", ko: "편집 모드" },
   /* v2.56.8 (the owner, 23 Dec 2026): profile.tagline removed — "I don't think we need this line". */
@@ -5953,7 +6013,7 @@ RRG.identity = function(){
   if (RRG.user && RRG.profile){
     return {
       name: RRG.username(), avatarId: RRG.profile.avatarId || "",
-      description: RRG.profile.description || "",
+      description: RRG.profile.description || "", look: RRG.profile.look || null,
       showCounters: RRG.profile.showCounters,
       showVerses: RRG.profile.showVerses, showWords: RRG.profile.showWords,
       friendCode: RRG.profile.friendCode || "", guest: false
@@ -6067,6 +6127,7 @@ RRG.saveProfile = async function(data){
     updates.displayName = check.name;
   }
   if (data.avatarId !== undefined && data.avatarId) updates.avatarId = data.avatarId;
+  if (updates.avatarId && RRG.user && window.TPShells) updates.look = TPShells.look(updates.avatarId);   // each character keeps its own
   if (data.description !== undefined){
     const d = validateDescription(data.description);
     if (!d.ok) return false;
@@ -6772,6 +6833,7 @@ RRG.recordGame = function(grade, modePlayed, passageInfo){
         RRG._db.ref("users/" + uid + "/trackers").set(trackersFromStats(st)).catch(function(){});
       } catch(e){}
       try { if (grade.pct >= 100 && verseKeys.length && passageInfo.allHidden !== false) heartAfterRecital(uid, verseKeys); } catch(e){}
+      try { if (window.TPShells && grade.pct >= 100 && passageInfo.allHidden !== false) TPShells.verses(verseKeys); } catch(e){}
       return true;
     }).catch(function(){ return false; });
   } catch(e){
@@ -7561,6 +7623,8 @@ function renderProfilePanel(){
     // v2.37.0: a Settings row of its own, for guests too (the
     // Account section's All settings row is retired — same
     // destination, and this is the button the owner asked for).
+    // v2.279.0 (the owner): My house "accessible in various parts of the UI", with what is in the purse
+    '<a class="pp-action pp-house" href="house.html">' + rrgLabel("panel.house") + (window.TPShells ? '<span class="sh-count">' + TPShells.icon() + '<b>' + TPShells.fmt(TPShells.have()) + '</b></span>' : "") + '</a>' +
     '<a class="pp-action" href="settings.html">' + rrgLabel("panel.settings") + '</a>';
   // v2.75.0: the online status picker (status.js), signed-in only —
   // a guest has no friends to be seen by.
@@ -7624,7 +7688,8 @@ function rrgMyStatusShown(){
 }
 function rrgChipAvatarHTML(avatarId){
   const st = rrgMyStatusShown();
-  return st ? avatarPresenceHTML({ avatarId: avatarId }, st, "me", TPStatus.selfDoing()) : avatarHTML({ avatarId: avatarId });
+  const rec = { avatarId: avatarId, look: (RRG.identity() || rrgCachedIdentity() || {}).look };
+  return st ? avatarPresenceHTML(rec, st, "me", TPStatus.selfDoing()) : avatarHTML(rec);
 }
 function rrgPaintChipDot(){
   const st = rrgMyStatusShown();
@@ -8223,7 +8288,7 @@ function rrgFpHTML(fuid){
       '<button type="button" class="small fp-back" data-fp-invite-back="1">' + RRG.t("common.back") + '</button>'
     : '<button type="button" class="tc-play fp-invite" data-fp-invite="' + escapeHTML(fuid) + '">' + RRG.label("home.inviteToGame") + '</button>';
   return profilePreviewHTML(
-    { name: info.name || (fb && fb.name) || RRG.t("shell.player"), avatarId: info.avatarId || (fb && fb.avatarId) || "", description: info.description || ((RRG.friendReqInfo || {})[fuid] || {}).description || (fb && fb.description) || "", badge: (fb && fb.badge) || "", badgeIc: (fb && fb.badgeIc) || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
+    { name: info.name || (fb && fb.name) || RRG.t("shell.player"), avatarId: info.avatarId || (fb && fb.avatarId) || "", look: info.look || (fb && fb.look) || null, description: info.description || ((RRG.friendReqInfo || {})[fuid] || {}).description || (fb && fb.description) || "", badge: (fb && fb.badge) || "", badgeIc: (fb && fb.badgeIc) || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
     { trackers: info.trackers, online: online, doing: hydrated ? RRG.doingOf(info) : null }
   ) + achHTML + actions;
 }

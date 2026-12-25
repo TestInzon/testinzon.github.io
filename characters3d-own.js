@@ -226,17 +226,39 @@ function materials() {
   solid = look(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'cloth');
   glass = look(new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false }), 'glass');
 }
-/* the finished shapes, made once for each character and size */
+/* Another colour for what a character always wears (My house). The same colours as the pictures in avatars/looks/.
+   skin: for the three whose piece is part of the model, where that colour sits in its skin (characters3d.js, dyed) */
+const DYES = { sky: '#4aa8ec', mint: '#4fcfa0', sun: '#f7c531', coral: '#f4695c', rose: '#f291b8', lav: '#9d84d8', navy: '#33508f', cream: '#f6ead6' };
+const WEARS = { koala: 'koda', platypus: 'paddy', kookaburra: 'kiki', kangaroo: 'roo', wallaby: 'wally', dolphin: 'finn', magpie: 'maggie', wombat: 'wommy', turtle: 'lumi', cockatoo: 'koki' };
+const IN_SKIN = { wommy: [1.62, .55, .55, .42], lumi: [5.72, .42, .50, .30], koki: [3.42, .5, .50, .28] };
+export function dyeOf(id, look) {
+  const m = /^c-([a-z]+)-([a-z]+)$/.exec(look && look.col || ''); if (!m || WEARS[m[1]] !== id || !DYES[m[2]]) return null;
+  return { hex: DYES[m[2]], skin: IN_SKIN[id] };
+}
+/* every painted corner keeps its own light and dark; other colours in the piece (dots, stitches, straps) stay */
+function dye(geo, hex) {
+  const g = geo.clone(), a = g.attributes.color, n = a.itemSize, A = new Float32Array(a.count * n), T = new THREE.Color(hex), c = new THREE.Color(), lum = q => .3 * q.r + .55 * q.g + .15 * q.b, count = {}, h0 = {}, h1 = {}; let best = '', k = 0;
+  for (let i = 0; i < a.count; i++) { const q = c.setRGB(a.getX(i), a.getY(i), a.getZ(i)).getHexString(); count[q] = (count[q] || 0) + 1; if (count[q] > k) { k = count[q]; best = q; } }
+  const main = new THREE.Color('#' + best), L = lum(main); main.getHSL(h0);
+  for (let i = 0; i < a.count; i++) {
+    c.setRGB(a.getX(i), a.getY(i), a.getZ(i)); c.getHSL(h1); const far = Math.abs(h1.h - h0.h);
+    if (!(h0.s >= .25 && (h1.s < .25 && h1.l > .5 || Math.min(far, 1 - far) > .12))) { const r = lum(c) / L; c.setRGB(Math.min(1, T.r * r), Math.min(1, T.g * r), Math.min(1, T.b * r)); }
+    A[i * n] = c.r; A[i * n + 1] = c.g; A[i * n + 2] = c.b; if (n > 3) A[i * n + 3] = a.getW(i);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(A, n)); return g;
+}
+/* the finished shapes, made once for each character, size and colour */
 const made = new Map();
-function shapes(id, light) {
-  const key = id + (light ? '-lite' : ''); let g = made.get(key);
+function shapes(id, light, hex) {
+  const key = id + (light ? '-lite' : '') + (hex || ''); let g = made.get(key);
+  if (!g && hex) { const own = shapes(id, light); g = { solid: dye(own.solid, hex), glass: own.glass }; made.set(key, g); }
   if (!g) { const M = new Model(light), P = PIECES[id]; P.make(M); g = { solid: M.done(), glass: M.glass ? M.glass.done() : null }; made.set(key, g); }
   return g;
 }
 /* puts a character's own piece on; the character must stand at rest, as it is made. Gives back the piece, or null */
 export function putOn(C, o = {}) {
   const P = PIECES[C.id]; if (!P) return null; materials();
-  const g = shapes(C.id, o.detail === 'light'), b = C.bones[P.bone], q = new THREE.Group(); q.name = C.id + '-own'; q.userData.spot = P.spot;
+  const to = dyeOf(C.id, o.look), g = shapes(C.id, o.detail === 'light', to && to.hex), b = C.bones[P.bone], q = new THREE.Group(); q.name = C.id + '-own'; q.userData.spot = P.spot;
   let w = V(0, 0, 0); for (let n = b; n && n.isBone; n = n.parent) w.add(n.userData.rest); q.position.copy(w).negate();
   const m = new THREE.Mesh(g.solid, solid); m.castShadow = m.receiveShadow = !!o.shadows; m.frustumCulled = o.cull !== false; q.add(m);
   if (g.glass) { const l = new THREE.Mesh(g.glass, glass); l.renderOrder = 1; l.frustumCulled = m.frustumCulled; q.add(l); }

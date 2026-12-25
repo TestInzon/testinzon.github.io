@@ -57,7 +57,7 @@ check("nor does what they always wear (characters3d-own.js)", !SECRET.test(bare(
 check("nor does the list of moments", !SECRET.test(JSON.stringify(O.REACTIONS)));
 check("it asks nobody: no room, no database, no storage, no other script's data", !/firebase|localStorage|sessionStorage|\broom\b|\bwindow\b|document\.|globalThis|postMessage|addEventListener/.test(code));
 check("chance comes from the player's id and the clock only", !/Math\.random|Date\.now|crypto/.test(code));
-check("a character is made from its size, a player's id, calm and shadows only", [...new Set(code.match(/\bo\.\w+/g))].every(k => ["o.detail", "o.seed", "o.calm", "o.shadows", "o.hold", "o.strength", "o.instant", "o.then", "o.thenHold", "o.speed", "o.cull", "o.y"].includes(k)));
+check("a character is made from its size, a player's id, its look, calm and shadows only", [...new Set(code.match(/\bo\.\w+/g))].every(k => ["o.detail", "o.look", "o.seed", "o.calm", "o.shadows", "o.hold", "o.strength", "o.instant", "o.then", "o.thenHold", "o.speed", "o.cull", "o.y"].includes(k)));
 // every page and script that uses them: what is handed over is never a role
 const files = fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f) && f !== "characters3d.js"), users = files.filter(f => /characters3d\.js|loadCharacter\(/.test(read(f)));
 check("the race uses them", users.includes("race3d.js"));

@@ -45,6 +45,15 @@ const SD_VEHICLES = {
   hopper: { back: '<path d="M8 20 l2 -2 l2 2 l2 -2 l2 2 M36 20 l2 -2 l2 2 l2 -2 l2 2" stroke="#C9CED6" stroke-width="1.2" fill="none"/><g fill="#F6D32D"><circle cx="5" cy="12" r="2"/><circle cx="8" cy="10" r="2"/><circle cx="4" cy="15" r="1.8"/></g><path d="M6 17 L9 12" stroke="#8A5A1E" stroke-width="1.4"/>',
             cowl: '<rect x="3" y="17" width="46" height="11" rx="5.5" fill="#E2A33B"/><path d="M6 25 H46" stroke="#8A5A1E" stroke-width="1.6"/><circle cx="48" cy="21" r="1.4" fill="#FFF6C8"/>',
             w: [11, 40, 6, "#1F242B", "#F8EDE2"] },
+  // v2.279.0: what can be bought in My house instead of the car. A and B: the character's own two colours
+  skateboard: { back: '', cowl: '<path d="M1 21 Q4 26.500 10 26.500 H42 Q48 26.500 51 21" fill="none" stroke="#2B2F36" stroke-width="4.6" stroke-linecap="round"/><path d="M1 22 Q4 27.500 10 27.500 H42 Q48 27.500 51 22" fill="none" stroke="A" stroke-width="2.6" stroke-linecap="round"/><path d="M12 29 h4 M36 29 h4" stroke="#C9CED6" stroke-width="2"/>',
+            w: [14, 38, 3.4, "#F4F7FB", "A"] },
+  hoverboard: { back: '<ellipse cx="13" cy="33" rx="10" ry="2.6" fill="#8FE6FF" opacity=".75"/><ellipse cx="39" cy="33" rx="10" ry="2.6" fill="#8FE6FF" opacity=".75"/>', cowl: '<path d="M2 21 Q6 28 14 28 H38 Q46 28 50 21 Q44 23.500 38 23.500 H14 Q8 23.500 2 21Z" fill="A" stroke="B" stroke-width="1.2"/><path d="M9 28 h8 l-1.500 2.500 h-5Z M35 28 h8 l-1.500 2.500 h-5Z" fill="#C9CED6"/>',
+            w: null },
+  motorbike: { back: '<path d="M2 20 Q8 14 14 18 L10 24Z" fill="A"/>', cowl: '<path d="M10 28 L18 21 H36 L43 28" fill="none" stroke="#8B94A1" stroke-width="3"/><path d="M20 27 h13 v-5 h-13Z" fill="#5B636F"/><path d="M25 21 Q28 15 37 17 L39 21 Q33 24 25 21Z" fill="A"/><path d="M8 21 Q15 18 25 21 L24 24 H12Z" fill="#2B2F36"/><path d="M37 14 L42 28" stroke="#C9CED6" stroke-width="2.2"/><path d="M34 13 h5" stroke="#2B2F36" stroke-width="2.4" stroke-linecap="round"/><circle cx="41" cy="18" r="2.4" fill="#FFF6C8" stroke="B" stroke-width="1"/>',
+            w: [9, 43, 7, "#1F242B", "#F4F7FB"] },
+  glider: { back: '<path d="M14 11 L18 27 M40 11 L36 27" stroke="#8B94A1" stroke-width="1.4"/><path d="M-9 16 L24 -4 L62 13 L45 13 L36 17 L26 11 L14 17Z" fill="A"/><path d="M24 -4 L62 13 L45 13 L36 17Z" fill="B"/><path d="M-9 16 L-1 11 L6 15.500Z M62 13 L53 9 L48 13Z" fill="#FFFFFF"/>', cowl: '<path d="M17 27 H37" stroke="#2B2F36" stroke-width="2.6" stroke-linecap="round"/><path d="M-3 20 H8 M-8 26 H6 M-2 32 H12" stroke="#FFFFFF" stroke-width="1.600" stroke-linecap="round" opacity=".9"/>',
+            w: null },
   kart:   { back: '<path d="M3 12 H13 V14 H3Z" fill="#3A4250"/>',
             cowl: '<path d="M3 19 H40 Q50 20 50 25 Q49 30 44 30 H6 Q2 30 2 25Z" fill="#E8414F"/>',
             w: [11, 41, 6.5, "#1F242B", "#F4F7FB"] }
@@ -55,9 +64,16 @@ function sdWheel(cls, x, r, tyre, hub){
   return '<i class="rb-w ' + cls + '" style="left:' + (x - r) + 'px;width:' + d + 'px;height:' + d + 'px;' +
     '--tyre:' + tyre + ';--hub:' + hub + ';--k:' + (57.3 / r).toFixed(2) + '"></i>';
 }
-function sdVehicleHTML(k){
-  const v = SD_VEHICLES[k] || SD_VEHICLES.kart, w = v.w;
+const SD_TINT = { dolphin: ["#2FA8EC", "#1874B4"], wombat: ["#3F7D3A", "#8A5530"], turtle: ["#27B3A6", "#16756D"], cockatoo: ["#2D92CE", "#1B5F8C"], koala: ["#4CAF50", "#2E7D32"],
+  platypus: ["#3B7FA6", "#6B4A2F"], kookaburra: ["#A0522D", "#5E2F17"], magpie: ["#C22F2A", "#1F2226"], kangaroo: ["#E8772E", "#B5501A"], wallaby: ["#E2A33B", "#8A5A1E"] };
+/* what this racer rides: their own car, or what they bought (app-common.js, avatarRide) */
+function sdVehicleKey(r){ const k = typeof avatarRide === "function" ? avatarRide(r) : ""; return k && SD_VEHICLES[k] ? k + "|" + (SD_TINT[r.avatarId] ? r.avatarId : "dolphin") : SD_VEHICLE_OF[r.avatarId] || "kart"; }
+function sdVehicleHTML(key){
+  const k = String(key).split("|"), t = SD_TINT[k[1]] || [], v = SD_VEHICLES[k[0]] || SD_VEHICLES.kart, tint = function(s){ return s.replace(/"A"/g, '"' + t[0] + '"').replace(/"B"/g, '"' + t[1] + '"'); };
+  const w = v.w ? v.w.map(function(x){ return x === "A" ? t[0] : x; }) : null;
   const svg = function(inner, cls){ return '<svg class="' + cls + '" viewBox="0 0 52 36" width="52" height="36" aria-hidden="true">' + inner + '</svg>'; };
+  if (k[1]) return (w ? sdWheel("far back", w[0] + 2, w[2] * 0.82, w[3], w[4]) + sdWheel("far front", w[1] - 2, w[2] * 0.82, w[3], w[4]) : "") + '<span class="rb-body">' + svg(tint(v.back), "rb-vback") +
+    '<img class="rb-av" alt=""><span class="rb-crown tp-ic tp-ic-crown tp-c-gold" aria-hidden="true" hidden></span>' + svg(tint(v.cowl), "rb-vcowl") + "</span>" + (w ? sdWheel("near back", w[0], w[2], w[3], w[4]) + sdWheel("near front", w[1], w[2], w[3], w[4]) : "");
   return sdWheel("far back", w[0] + 3, w[2] * 0.82, w[3], w[4]) + sdWheel("far front", w[1] - 3, w[2] * 0.82, w[3], w[4]) +
     '<span class="rb-body">' + svg(v.back, "rb-vback") +
     '<img class="rb-av" alt=""><span class="rb-crown tp-ic tp-ic-crown tp-c-gold" aria-hidden="true" hidden></span>' + svg(v.cowl, "rb-vcowl") + '</span>' +
@@ -113,7 +129,7 @@ function rrgEdges(box, rows, total, a, b){
     const out = (rows || []).filter(function(r){ return !r.me && side[1](r); }).sort(function(x, y){ return (x.p - y.p) * side[2]; });
     const html = out.slice(0, 3).map(function(r){
       const av = avatarById(r.avatarId) || avatarById(DEFAULT_AVATAR_ID), d = me && !r.team ? Math.abs(w(r) - w(me)) : 0;
-      return '<span class="rb-edge' + (r.team ? " tm-" + r.team : "") + '">' + (av ? '<img alt="" src="' + av.src + '">' : "") + (d ? "<b>" + (side[2] > 0 ? "+" : "−") + d + "</b>" : "") + "</span>"; }).join("") +
+      return '<span class="rb-edge' + (r.team ? " tm-" + r.team : "") + '">' + (av ? '<img alt="" src="' + avatarSrc(r) + '">' : "") + (d ? "<b>" + (side[2] > 0 ? "+" : "−") + d + "</b>" : "") + "</span>"; }).join("") +
       (out.length > 3 ? '<span class="rb-edge rb-more"><b>' + (out.length - 3) + "</b></span>" : "");
     const col = el.children[n];
     if (col._html !== html){ col._html = html; col.innerHTML = html; }
@@ -364,12 +380,12 @@ function rrgRaceBarPaint(shell, rows){
     }
     m.className = "rb-marker lane-" + (r.lane ? "b" : "a") + (r.me ? " is-me" : "") + (r.team ? " tm-" + r.team : "");
     // v2.62.1: each character drives its own little vehicle (built once per avatar)
-    const vk = SD_VEHICLE_OF[r.avatarId] || "kart";
+    const vk = sdVehicleKey(r);
     if (m.dataset.veh !== vk){ m.querySelector(".rb-rig").innerHTML = sdVehicleHTML(vk); m.dataset.veh = vk; }
     sdRaceAnim.set(m, r.p);
     const av = m.querySelector(".rb-av");
     const avRec = avatarById(r.avatarId) || avatarById(DEFAULT_AVATAR_ID);
-    if (avRec && av.getAttribute("src") !== avRec.src) av.setAttribute("src", avRec.src);
+    if (avRec && av.getAttribute("src") !== avatarSrc(r)) av.setAttribute("src", avatarSrc(r));
     const say = m.querySelector(".rb-say"), what = window.TPLive ? TPLive.over(r.id) : "";
     if (say.dataset.k !== what) say.dataset.k = what;
     const crown = m.querySelector(".rb-crown");
@@ -426,7 +442,7 @@ function rrgRaceKey(){
 function rrgSoloRacer(){
   let me = null;
   try { me = RRG.identity() || (typeof rrgCachedIdentity === "function" ? rrgCachedIdentity() : null); } catch(e){}
-  return { id: "solo", name: (me && (me.name || me.username)) || RRG.t("race.you"), avatarId: (me && me.avatarId) || "", me: true, team: 0 };
+  return { id: "solo", name: (me && (me.name || me.username)) || RRG.t("race.you"), avatarId: (me && me.avatarId) || "", look: (me && me.look) || null, me: true, team: 0 };
 }
 const RB_PHONE = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(max-width:600px)") : null;
 function rbPhone(){ return RB_PHONE ? RB_PHONE.matches : window.innerWidth <= 600; }
@@ -471,7 +487,7 @@ const RB_VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScri
 /* Between rounds, and while the count is still far from its end: get the 3D
    race ready for the people in the room (race3d.js, warm). */
 function rrgRaceRow(room, p){
-  return { id: p.playerId, name: p.name || RRG.t("shell.player"), avatarId: p.avatarId || "", me: p.playerId === mpState.playerId, team: typeof TPTeams !== "undefined" && TPTeams.live(room) ? TPTeams.of(room, p.playerId) : 0 };
+  return { id: p.playerId, name: p.name || RRG.t("shell.player"), avatarId: p.avatarId || "", look: p.look || null, me: p.playerId === mpState.playerId, team: typeof TPTeams !== "undefined" && TPTeams.live(room) ? TPTeams.of(room, p.playerId) : 0 };
 }
 /* Alone: the same road, with your own car on it (Fast & Victorious' 3, 2, 1 too).
    Stamp the Word on a phone has the slim road, so it fetches nothing for it. */

@@ -54,10 +54,10 @@
   function flush(){ if (Date.now() < busyUntil) return; var w = waiting; waiting = []; w.forEach(function(f){ f(); }); }
   function after(fn){ if (Date.now() >= busyUntil) fn(); else waiting.push(fn); }
 
-  function kart(avatarId){
-    var rec = (typeof avatarById === "function") && (avatarById(avatarId) || avatarById(DEFAULT_AVATAR_ID));
-    var html = sdVehicleHTML(SD_VEHICLE_OF[rec ? rec.id : avatarId] || "kart");
-    return '<span class="rb-rig">' + html.replace('<img class="rb-av" alt="">', '<img class="rb-av" alt="" src="' + (rec ? rec.src : "") + '">') + "</span>";
+  function kart(r){
+    var rec = (typeof avatarById === "function") && (avatarById(r.avatarId) || avatarById(DEFAULT_AVATAR_ID));
+    var html = sdVehicleHTML(sdVehicleKey(r));
+    return '<span class="rb-rig">' + html.replace('<img class="rb-av" alt="">', '<img class="rb-av" alt="" src="' + (rec ? avatarSrc(r) : "") + '">') + "</span>";
   }
   function spin(k, ms){ Array.prototype.forEach.call(k.querySelectorAll(".rb-w"), function(w){ move(w, [{ transform: "rotate(0)" }, { transform: "rotate(1440deg)" }], { duration: ms, easing: "ease-in" }); }); }
 
@@ -95,7 +95,7 @@
     if (!deep) rs.forEach(function(r, i){
       var k = document.createElement("div"); k.className = "cn-kart" + (r.me ? " me" : "");
       var lane = rows === 1 ? 0 : (i % 2 ? 0 : 1), col = Math.floor(i / rows);
-      k.innerHTML = '<i class="cn-puff"></i>' + kart(r.avatarId) + ((r.me && rs.length > 1) || rs.length <= 4 && rs.length > 1 ? "<b>" + esc(r.name) + "</b>" : "");
+      k.innerHTML = '<i class="cn-puff"></i>' + kart(r) + ((r.me && rs.length > 1) || rs.length <= 4 && rs.length > 1 ? "<b>" + esc(r.name) + "</b>" : "");
       k.style.left = (rw * .87 - (col + 1) * 60 * s - (lane ? 0 : 20 * s) + 26 * s - 26) + "px";
       k.style.bottom = (bar + (rows === 1 ? (laneH - 36 * s) / 2 : (1 - lane) * laneH + 13 * s)) + "px";
       k.style.transform = "scale(" + s.toFixed(3) + ")"; k._s = s; k.style.zIndex = lane ? 2 : 1;
@@ -165,7 +165,7 @@
     if (tag){ clearTimeout(tagT); tag.style.visibility = "hidden"; }
     open("cross", '<div class="cn-dim"></div><div class="cn-lines"></div><div class="cn-slash"></div>' +
       '<div class="cn-words"><div><span class="cn-big">' + esc(o.big) + "</span>" + (o.sub ? '<span class="cn-sub">' + esc(o.sub) + "</span>" : "") + "</div></div>" +
-      (o.late ? "" : '<div class="cn-pass"><div class="cn-kart">' + kart(o.avatarId) + "</div></div>"));
+      (o.late ? "" : '<div class="cn-pass"><div class="cn-kart">' + kart({ avatarId: o.avatarId, me: true }) + "</div></div>"));
     hold(ms);
     if (!o.late) snd("clip", "cross", { gain: .8 });
     if (still()){ q(".cn-dim").style.opacity = 1; var pk = q(".cn-pass"); if (pk) pk.remove(); later(cut, ms); return; }

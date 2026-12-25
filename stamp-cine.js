@@ -64,7 +64,7 @@ var endSoon = 0, F = null, fKey = "", slim = null, making = null, wish = null, w
 function box(){ var w = window.innerWidth, h = window.innerHeight; return { w: w, h: Math.max(160, h - 2 * bar(h)) }; }
 function bar(h){ return Math.max(44, Math.round(h * 0.065)); }
 function tall(){ var b = box(); return b.w / b.h < 1; }
-function keyOf(p){ return p.map(function(q){ return [q.id, q.name, q.avatarId, q.me ? 1 : 0].join(":"); }).sort().join("|"); }
+function keyOf(p){ return p.map(function(q){ return [q.id, q.name, q.avatarId, q.me ? 1 : 0, (q.look || {}).col || ""].join(":"); }).sort().join("|"); }
 /* between two pieces of work the page has its turn; and nothing at all is done while somebody types */
 function rest(){
   return new Promise(function(go){

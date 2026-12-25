@@ -8,10 +8,10 @@ import { dress } from './wardrobe.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), SIZE = { koki: 1.3 }, SEAT = -0.42; // the characters are about 2 tall; a stool's top is at -0.42
 const hold = new Map(); // one of each stays loaded while somebody is in a room, so another place or another film finds it at once
 /* the characters of a film; it waits for these before it is made */
-export async function cast(ids, light) {
+export async function cast(ids, light, looks = []) {
   const opt = { detail: light ? 'light' : 'full', shadows: !light };
   await Promise.all([...new Set(ids)].map(i => { const k = i + '|' + opt.detail; if (!hold.has(k)) { const p = loadCharacter(CHARACTER_IDS[i], opt); hold.set(k, p); p.catch(() => hold.delete(k)); } return hold.get(k); }));
-  return Promise.all(ids.map((i, n) => loadCharacter(CHARACTER_IDS[i], { ...opt, seed: 'seat' + n })));
+  return Promise.all(ids.map((i, n) => loadCharacter(CHARACTER_IDS[i], { ...opt, seed: 'seat' + n, look: looks[n] })));
 }
 export function letGo() { for (const p of hold.values()) p.then(c => c.dispose()).catch(() => {}); hold.clear(); }
 

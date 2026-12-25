@@ -1,0 +1,108 @@
+/* vehicles3d.js : what a character can ride instead of its own car.
+   x forwards, y up, z across. Every one keeps inside a lane: 3.8 long, 2.2 wide, 3.0 high. Looks only.
+   They take the colours of the character's own car, so everybody's looks like theirs. */
+import { THREE, P, merge, rod, box, cyl, ball, cone, put, HP, TAU, clamp } from './podium3d-kit.js?v=1';
+import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
+const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: 0 }), TWO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: THREE.DoubleSide });
+const RB = (L, w, h, d, r, c, p, q) => P(L, new RoundedBoxGeometry(w, h, d, 4, r), c, p, q);
+const mesh = (L, m = MAT) => new THREE.Mesh(merge(L), m);
+const tube = (L, pts, r, c, n = 24) => P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), n, r, 10), c);
+function sheet(L, f, nu, nv, col) { // f(u, v) -> [x, y, z]
+  const pos = []; const q = (i, j) => f(i / nu, j / nv);
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = q(i, j), b = q(i + 1, j), c = q(i + 1, j + 1), d = q(i, j + 1); pos.push(...a, ...b, ...c, ...a, ...c, ...d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+  // smooth: the same point, the same normal
+  const m = new Map(), N = g.attributes.normal, K = i => pos[i * 3].toFixed(3) + pos[i * 3 + 1].toFixed(3) + pos[i * 3 + 2].toFixed(3);
+  for (let i = 0; i < N.count; i++) { const k = K(i), v = m.get(k) || new THREE.Vector3(); v.x += N.getX(i); v.y += N.getY(i); v.z += N.getZ(i); m.set(k, v); }
+  for (let i = 0; i < N.count; i++) { const v = m.get(K(i)), l = v.length() || 1; N.setXYZ(i, v.x / l, v.y / l, v.z / l); }
+  const o = { g, col }; if (typeof col === 'function') { o.col = v => col(v); } L.push(o); return o;
+}
+function wheel(r, w, hub, tyre = '#2b2f36') {
+  const L = []; P(L, new THREE.TorusGeometry(r - w * .42, w * .5, 12, 30), tyre, [0, 0, 0], [0, 0, 0], [1, 1, 1.05]);
+  P(L, new THREE.CylinderGeometry(r * .62, r * .62, w * .5, 22), hub, [0, 0, 0], [HP, 0, 0]); P(L, new THREE.CylinderGeometry(r * .2, r * .2, w * .75, 12), '#f4f6f8', [0, 0, 0], [HP, 0, 0]);
+  for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; P(L, new THREE.CylinderGeometry(r * .1, r * .1, w * .56, 8), '#2b2f36', [Math.cos(a) * r * .42, Math.sin(a) * r * .42, 0], [HP, 0, 0]); }
+  return mesh(L);
+}
+/* thin lines of air that rush past, longer and faster the faster you go */
+class Wind {
+  constructor(n, box, col = '#ffffff') {
+    const g = new THREE.PlaneGeometry(1, 1, 8, 1); g.translate(-.5, 0, 0);
+    this.m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Color(col) } },
+      vertexShader: 'attribute float aA; varying float vA; varying vec2 vU; void main(){ vA = aA; vU = uv; vec3 p = position; p.y += sin(uv.x * 3.1416 * 2.0 + instanceMatrix[3][2] * 5.0) * 1.1; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.0); }',
+      fragmentShader: 'uniform vec3 c; varying float vA; varying vec2 vU; void main(){ float a = smoothstep(0.0, .25, vU.x) * smoothstep(1.0, .55, vU.x) * smoothstep(.5, .1, abs(vU.y - .5)); gl_FragColor = vec4(c, a * vA); }' });
+    this.o = new THREE.InstancedMesh(g, this.m, n); this.a = new Float32Array(n); g.setAttribute('aA', new THREE.InstancedBufferAttribute(this.a, 1)); this.o.frustumCulled = false; this.n = n; this.b = box; this.ph = 0; this.o.renderOrder = 6;
+  }
+  update(dt, v) {
+    const s = clamp(Math.abs(v) / 7, 0, 1); this.k = (this.k || 0) + (s - (this.k || 0)) * Math.min(1, dt * 4); this.ph += dt * (.35 + this.k * 1.5);
+    const M = new THREE.Matrix4(), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -.95), [x0, x1, y0, y1, z0, z1] = this.b;
+    for (let i = 0; i < this.n; i++) {
+      const h = j => { const x = Math.sin((i + 1) * 127.1 + j * 311.7 + Math.floor(this.ph + i * .618) * 74.7) * 43758.5453; return x - Math.floor(x); }, f = (this.ph + i * .618) % 1, len = .7 + 1.9 * this.k * (.6 + .6 * h(4));
+      M.compose(new THREE.Vector3(x1 + (x0 - x1) * f, y0 + (y1 - y0) * h(1), z0 + (z1 - z0) * h(2)), q, new THREE.Vector3(len, .06 + .045 * h(3), 1)); this.o.setMatrixAt(i, M); this.a[i] = Math.sin(Math.PI * f) * (.12 + .88 * this.k) * (.5 + .5 * h(5));
+    }
+    this.o.instanceMatrix.needsUpdate = true; this.o.geometry.attributes.aA.needsUpdate = true;
+  }
+}
+const GREY = '#c9ced6', INK = '#2b2f36';
+export const VEHICLES = {
+  glider: { air: 'over', make(c) {
+    const r = new THREE.Group(), wing = new THREE.Group(); r.add(wing);
+    const S = 1.10, lead = z => .34 - 1.12 * Math.pow(Math.abs(z) / S, 1.08), trail = z => -1.42 + .26 * Math.abs(z) / S - .10 * Math.cos(z / S * Math.PI * 5), W = [], F = [];
+    const at = (u, v) => { const z = -S + 2 * S * u, x0 = lead(z), x1 = trail(z), x = x0 + (x1 - x0) * v, k = Math.abs(z) / S; return [x, .05 + .20 * k + .15 * Math.sin(Math.PI * Math.min(1, v * 1.25 + .06)) * (1 - .55 * k) - .05 * v, z]; };
+    const band = k => k < .20 ? c.main : k < .42 ? c.trim : k < .74 ? c.main : c.dark;
+    for (let i = 0; i < 20; i++) sheet(W, (u, v) => at((i + u) / 20, v), 2, 10, band(Math.abs((i + .5) / 10 - 1)));
+    const sail = mesh(W, TWO); wing.add(sail);
+    for (const s of [1, -1]) { tube(F, [0, .25, .5, .75, 1].map(t => at(.5 + s * t * .5, .0)), .04, '#ffffff'); rod(F, [-.28, .02, 0], [-.42, .16, s * .72], .022, GREY); }
+    rod(F, [.46, .04, 0], [-1.62, .02, 0], .032, GREY); ball(F, .06, c.dark, [.48, .04, 0]); rod(F, [-.42, .05, 0], [-.42, .52, 0], .022, GREY); ball(F, .035, c.dark, [-.42, .53, 0]);
+    for (const p of [[.44, .05, 0], [-1.58, .04, 0], at(.03, .5), at(.97, .5)]) rod(F, [-.42, .52, 0], p, .007, '#8b94a1', 5);
+    wing.add(mesh(F)); wing.position.set(-.66, 1.78, 0); wing.rotation.z = .20; wing.scale.set(1.12, 1.1, 1.0);
+    const A = []; for (const s of [1, -1]) rod(A, [-.85, 1.60, s * .03], [.22, .22, s * .62], .032, GREY); rod(A, [.22, .22, .64], [.22, .22, -.64], .04, INK); for (const s of [1, -1]) rod(A, [.22, .22, s * .30], [.22, .22, s * .54], .055, c.dark); r.add(mesh(A));
+    const w = new Wind(16, [-2.6, 2.5, -.1, 1.9, -1.05, 1.15]); r.add(w.o);
+    // light strings of air off the two wing tips
+    return { root: r, fly: .55, seat: { at: [-.24, .86, 0], tilt: -.80, pose: 'fly', tall: 2.2, turn: .92, lean: 0 }, update({ dt, t, v, calm }) {
+      const k = clamp(Math.abs(v) / 6, 0, 1); w.o.visible = !calm; if (!calm) w.update(dt, v);
+      sail.scale.y = 1 + (calm ? 0 : Math.sin(t * 9) * .05 * (.4 + k)); r.rotation.x = calm ? 0 : Math.sin(t * 1.3) * .05; r.position.y = calm ? 0 : Math.sin(t * 1.9) * .06; } };
+  } },
+  motorbike: { make(c) {
+    const r = new THREE.Group(), L = [];
+    ball(L, .34, c.main, [.32, 1.02, 0], [1.35, .82, .95]); RB(L, 1.05, .16, .52, .08, INK, [-.48, 1.02, 0], [0, 0, .06]); RB(L, .5, .3, .5, .1, c.main, [-.86, .9, 0], [0, 0, .25]); ball(L, .09, '#e8414f', [-1.13, .98, 0], [.7, .8, 1.5]);
+    RB(L, .62, .5, .52, .14, '#8b94a1', [.06, .56, 0]); for (let i = 0; i < 4; i++) box(L, .5, .035, .6, '#5b636f', [.06, .42 + i * .1, 0]);
+    for (const s of [1, -1]) { rod(L, [.68, 1.28, s * .19], [1.12, .48, s * .19], .05, GREY); rod(L, [-.2, .55, s * .22], [-1.06, .48, s * .22], .05, GREY); rod(L, [-.62, .95, s * .25], [-.95, .55, s * .25], .05, c.dark);
+      rod(L, [.66, 1.34, 0], [.46, 1.46, s * .5], .035, GREY); rod(L, [.5, 1.44, s * .36], [.44, 1.47, s * .56], .055, INK); tube(L, [[.2, .45, s * .3], [-.3, .33, s * .36], [-1.2, .36, s * .36]], .075, '#d9dee5'); cyl(L, .09, .09, .1, INK, [-1.24, .36, s * .36], [0, 0, HP]);
+      ball(L, .06, c.trim, [.55, 1.62, s * .4]); rod(L, [.5, 1.46, s * .36], [.55, 1.6, s * .4], .015, GREY, 6); }
+    ball(L, .19, c.main, [.86, 1.2, 0], [.9, 1, 1]); ball(L, .155, '#fff6c8', [.95, 1.2, 0], [.75, 1, 1]);
+    for (const [x, q] of [[1.12, .1], [-1.06, -.2]]) P(L, new THREE.TorusGeometry(.56, .1, 8, 20, 1.9), c.main, [x, .46, 0], [0, 0, .62 + q], [1, 1, 1.5]);
+    P(L, new THREE.TorusGeometry(.2, .035, 6, 18), c.trim, [.32, 1.02, .325], [0, .1, 0], [1.2, .7, .3]); P(L, new THREE.TorusGeometry(.2, .035, 6, 18), c.trim, [.32, 1.02, -.325], [0, .1, 0], [1.2, .7, .3]);
+    r.add(mesh(L)); const f = wheel(.48, .27, c.trim), b = wheel(.48, .31, c.trim); f.position.set(1.12, .48, 0); b.position.set(-1.06, .48, 0); r.add(f, b);
+    return { root: r, wheels: [f, b], wr: .48, seat: { at: [-.36, 1.12, 0], pose: 'drive', tall: 2.1, turn: .62, lean: -.10 }, ex: [[-1.3, .36, .36]], update({ t, v, calm }) { r.rotation.x = calm ? 0 : Math.sin(t * 2.1) * .035 * clamp(Math.abs(v), 0, 1); } };
+  } },
+  skateboard: { make(c) {
+    const r = new THREE.Group(), L = [], y = x => .36 + .26 * Math.pow(clamp((Math.abs(x) - .78) / .5, 0, 1), 1.6), hw = x => .36 * Math.sqrt(clamp(1 - Math.pow(Math.max(0, Math.abs(x) - .8) / .5, 2.2), 0, 1)) + .001;
+    const top = d => (u, v) => { const x = 1.3 - 2.6 * u, h = hw(x); return [x, y(x) + d, -h + 2 * h * v]; };
+    sheet(L, top(.045), 34, 6, INK); sheet(L, (u, v) => top(-.03)(u, 1 - v), 34, 6, c.main);
+    for (const s of [1, -1]) { sheet(L, (u, v) => { const x = 1.3 - 2.6 * (s > 0 ? u : 1 - u); return [x, y(x) - .03 + .075 * v, s * hw(x)]; }, 34, 1, c.trim); }
+    for (const x of [.72, -.72]) { box(L, .2, .1, .18, GREY, [x, .28, 0]); rod(L, [x, .2, .3], [x, .2, -.3], .035, GREY); }
+    r.add(mesh(L, TWO)); const ws = []; for (const x of [.72, -.72]) for (const s of [1, -1]) { const w = wheel(.15, .15, c.trim, c.main); w.position.set(x, .15, s * .33); r.add(w); ws.push(w); }
+    const w = new Wind(7, [-2.2, 1.6, .2, 2.2, -.8, .9]); r.add(w.o);
+    return { root: r, wheels: ws, wr: .15, seat: { at: [0, .41, 0], stand: 1, pose: 'board', tall: 2.25, face: .95, turn: 0, lean: -.07 }, ex: [], update({ dt, t, v, calm }) { w.o.visible = !calm; if (!calm) w.update(dt, v * .8); r.rotation.x = calm ? 0 : Math.sin(t * 1.7) * .05 * clamp(Math.abs(v), 0, 1); } };
+  } },
+  hoverboard: { make(c) {
+    const r = new THREE.Group(), L = [], hw = x => .46 * Math.pow(clamp(1 - Math.pow(Math.abs(x) / 1.36, 3.2), 0, 1), .5) + .001, y = x => .02 + .16 * Math.pow(clamp((Math.abs(x) - .75) / .6, 0, 1), 1.7);
+    const S = (d, k) => (u, v) => { const x = 1.36 - 2.72 * u, h = hw(x) * k; return [x, y(x) + d, -h + 2 * h * v]; };
+    sheet(L, S(.09, .93), 36, 8, v => Math.abs(v.z) < .055 || (Math.abs(v.x) > .62 && Math.abs(v.x) < .74) ? c.trim : c.main); sheet(L, (u, v) => S(-.12, .7)(u, 1 - v), 36, 8, c.dark);
+    for (const s of [1, -1]) { const rim = (d, k) => u => { const x = 1.36 - 2.72 * (s > 0 ? u : 1 - u); return [x, y(x) + d, s * hw(x) * k]; }, A = rim(.09, .93), B = rim(.0, 1.04), C = rim(-.12, .7); sheet(L, (u, v) => { const p = v < .5 ? [A(u), B(u), v * 2] : [B(u), C(u), v * 2 - 1]; return p[0].map((q, i) => q + (p[1][i] - q) * p[2]); }, 36, 4, v => v.y > y(v.x) + .03 ? c.trim : c.dark); }
+    for (const x of [.78, -.78]) { P(L, new THREE.CylinderGeometry(.30, .24, .16, 24), GREY, [x, -.16, 0]); P(L, new THREE.TorusGeometry(.27, .045, 8, 26), c.main, [x, -.20, 0], [HP, 0, 0]); }
+    r.add(mesh(L, TWO));
+    // two soft rings of light under it: it floats on air
+    const G = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, c: { value: new THREE.Color('#8fe6ff') } }, vertexShader: 'varying vec2 u; void main(){ u = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform float t; uniform vec3 c; varying vec2 u; void main(){ float r = length(u), w = fract(r * 1.6 - t * 1.4); float a = smoothstep(1.0, .35, r) * (.35 + .65 * smoothstep(.0, .5, w) * smoothstep(1.0, .5, w)); gl_FragColor = vec4(c, a * .85); }' });
+    const cones = []; for (const x of [.78, -.78]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5).rotateX(-HP), G); m.position.set(x, -.50, 0); m.renderOrder = 4; r.add(m); cones.push(m); const k = new THREE.Mesh(new THREE.CylinderGeometry(.24, .44, .30, 28, 1, true), new THREE.MeshBasicMaterial({ color: '#9fe9ff', transparent: true, opacity: .32, depthWrite: false, side: THREE.DoubleSide })); k.position.set(x, -.36, 0); k.renderOrder = 5; r.add(k); }
+    const w = new Wind(9, [-2.4, 2.0, -.1, 1.9, -.9, 1]); r.add(w.o);
+    return { root: r, fly: .56, seat: { at: [0, .10, 0], stand: 1, pose: 'board', tall: 2.15, face: .95, turn: 0, lean: -.08 }, ex: [], update({ dt, t, v, calm }) { const k = calm ? 0 : 1; G.uniforms.t.value = k * t; w.o.visible = !calm; if (k) w.update(dt, v); const h = k * Math.sin(t * 2.2) * .06; r.position.y = h; for (const m of cones) m.position.y = -.50 - h; r.rotation.x = k * Math.sin(t * 1.6) * .06; r.rotation.z = k * Math.sin(t * 2.0 + 1) * .03; } };
+  } }
+};
+/* put a character on it. who: a Character; car: null, or how the race turns drivers to the screen */
+export function mount(V, who) {
+  const s = V.seat, h = who.info, base = s.stand ? 0 : (h.sitDrop ?? .16), k = s.tall / (h.head.top - base), g = new THREE.Group(), spin = new THREE.Group(); spin.rotation.order = 'YZX';
+  who.root.scale.setScalar(k); who.root.rotation.y = s.stand ? HP - s.face : HP; who.root.position.set(0, s.stand ? 0 : s.pose === 'fly' ? -.95 * k : -.32, 0);
+  g.position.set(...s.at); g.rotation.z = s.tilt || 0; g.add(spin); spin.add(who.root); who.pose(s.pose, { instant: true }); return { g, spin };
+}

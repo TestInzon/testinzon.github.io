@@ -1,0 +1,94 @@
+/* house3d.js — v2.279.0 · My house in 3D: the garage of this character, the character, and what they ride.
+   house.js decides what is shown; this only draws it.
+     const H = await open(canvas, { id: 'koala', calm, lite })
+     H.show({ ride: 'glider' or 'car', look, close })   something else to ride, another colour, closer to the character
+     H.size(w, h)   H.react('happy')   H.end()
+   Nothing here knows about shells or accounts. */
+import * as THREE from './vendor/three-0.160.0.module.min.js';
+import { garage } from './garages3d.js';
+import { VEHICLES, mount } from './vehicles3d.js';
+import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
+
+const V = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
+/* the colours of each character's own car, for everything else they ride */
+const TINT = { finn: ['#2FA8EC', '#1874B4', '#ffffff'], wommy: ['#3f7d3a', '#8A5530', '#f1e3c8'], lumi: ['#27b3a6', '#16756d', '#ff8fa9'], koki: ['#2D92CE', '#1b5f8c', '#FEE23D'], koda: ['#7aa37a', '#4d6e4b', '#E8E8E8'], roo: ['#c8552b', '#7a3218', '#f2c230'], wally: ['#e2a33b', '#8a5a1e', '#F8EDE2'], maggie: ['#c22f2a', '#1F2226', '#F7F7F0'], paddy: ['#3b7fa6', '#6b4a2f', '#f2c230'], kiki: ['#A0522D', '#5e2f17', '#7db4ea'] };
+const AVATAR = Object.fromEntries(Object.entries(AVATAR_TO_CHARACTER).map(([a, c]) => [c, a]));
+/* where the camera stands: how wide and tall it must see, and what it looks at */
+const SHOT = { ride: { cx: .15, cy: 1.62, wide: 5.0, tall: 5.1 }, car: { cx: -.05, cy: 1.34, wide: 5.9, tall: 4.4 }, close: { cx: -1.35, cy: 1.36, wide: 3.1, tall: 3.4 } };
+const cars = async () => { window.__raceCarsOnly = true; await import('./race3d.js' + V); return window.Race3D; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), casts = o => o.traverse(m => { if (m.isMesh && !m.isInstancedMesh && !m.material.transparent) m.castShadow = true; });
+
+/* a vehicle standing on the plate, and how high it floats */
+async function vehicle(ride, id) {
+  const g = new THREE.Group(); let v = null;
+  if (ride === 'car' || !VEHICLES[ride]) { const c = (await cars()).parked(AVATAR[id]); g.add(c); g.scale.setScalar(.84); }
+  else { const t = TINT[id]; v = VEHICLES[ride].make({ main: t[0], dark: t[1], trim: t[2] }); g.add(v.root); g.scale.setScalar(.94); }
+  g.position.y = .1 + (v && v.fly || 0) * .94; casts(g); return { g, v, ride };
+}
+export async function open(canvas, o) {
+  const id = AVATAR_TO_CHARACTER[o.id] || o.id, R = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!o.still, powerPreference: 'low-power' });
+  R.shadowMap.enabled = !o.lite; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  const S = new THREE.Scene(), room = garage(id, { badges: o.badges }), C = new THREE.PerspectiveCamera(30, 1, .1, 60); S.background = new THREE.Color('#dfeaf3'); S.add(room.group);
+  const apron = new THREE.Mesh(new THREE.PlaneGeometry(30, 12).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: room.home.f, roughness: .85 })); apron.position.set(0, -.012, 9.6); S.add(apron);   // the floor goes on towards whoever looks in
+  S.add(new THREE.HemisphereLight('#fff8ee', '#c9b8a4', 1.55)); const d = new THREE.DirectionalLight('#fff3dc', 2.1); d.position.set(-3.5, 7.5, 6.5); d.target.position.set(0, 0, -1); S.add(d, d.target);
+  if (!o.lite) { d.castShadow = true; d.shadow.mapSize.set(1024, 1024); Object.assign(d.shadow.camera, { left: -5, right: 5, top: 5, bottom: -4, near: 1, far: 20 }); d.shadow.bias = -.0012; d.shadow.normalBias = .03; d.shadow.radius = 5; }
+  const plate = room.plate, rug = room.rug, had = new Map();
+  let who = null, dressed = '', car = null, spin = null, want = null, turn = 0, turnTo = 0, spun = 0, cam = null, camTo = SHOT.car, W = 0, H = 0, dead = false, at = 0, last = 0, raf = 0, busy = Promise.resolve(), seq = 0, drag = null, moved = 0;
+
+  const place = () => { // the character on what they try, or beside their own car
+    if (!who || !car) return;
+    if (spin) { spin.parent.removeFromParent(); spin = null; }
+    who.root.removeFromParent();
+    if (car.v && !want.close) { const m = mount(car.v, who); spin = m.spin; car.v.root.add(m.g); spin.rotation.set(0, car.v.seat.stand ? 0 : -(car.v.seat.turn || 0) * .75, car.v.seat.lean || 0); who.express('happy', { instant: true }); }
+    else { S.add(who.root); who.root.scale.setScalar(1.02); who.root.position.set(-1.5, .02, .95); who.root.rotation.set(0, .22, 0); who.pose(want.close ? 'stand' : 'present', { instant: true }); who.express('smile', { instant: true }); }
+    const riding = !!(car.v && !want.close); plate.position.set(riding ? .2 : 1.12, 0, riding ? .35 : -.35); if (rug) rug.visible = !riding; camTo = want.close ? SHOT.close : riding ? SHOT.ride : SHOT.car; turnTo = riding ? -.5 : -.62;
+    if (!cam) { cam = { ...camTo }; turn = turnTo; }
+  };
+  const show = w => busy = busy.then(async () => {
+    if (dead) return; const n = ++seq, look = w.look || {}, dress = JSON.stringify([look.col || '', look.eye || '']);
+    if (!had.has(w.ride)) had.set(w.ride, await vehicle(w.ride, id)); if (dead) return;
+    let c = who; if (!who || dressed !== dress) { c = await loadCharacter(id, { detail: o.lite ? 'light' : 'full', shadows: !o.lite, seed: 'me', calm: o.calm, look }); if (dead) { c.dispose(); return; } }
+    want = w; if (car !== had.get(w.ride)) { if (car) car.g.removeFromParent(); car = had.get(w.ride); plate.add(car.g); spun = o.calm ? 0 : -1.1; }
+    if (c !== who) { const old = who; if (spin) { spin.parent.removeFromParent(); spin = null; } who = c; dressed = dress; place(); if (old) old.dispose(); } else place();
+  }).catch(e => { if (!who) throw e; console.warn('house3d', e); });
+
+  let party = 0;   // something new: the camera comes round it once, low and close
+  const aim = () => {
+    // a wide window sees no further than the walls: it comes closer, and looks a little lower
+    const vf = Math.tan(C.fov * Math.PI / 360), all = Math.max(cam.wide / 2 / (vf * C.aspect), cam.tall / 2 / vf), dist = Math.min(all, 6.5 / 2 / (vf * C.aspect)), low = (1 - dist / all) * 1.1;
+    const u = 1 - party, w = party > 0 ? Math.sin(Math.PI * Math.min(1, u * 1.02)) : 0, r = dist * (1 - .2 * w), a = .42 * Math.sin(Math.PI * 2 * u) * w;
+    C.position.set(cam.cx + Math.sin(a) * r, 1.55 - low * .6 + dist * .16 - .75 * w, Math.cos(a) * r); C.lookAt(cam.cx, cam.cy - low - .12 * w, -.4);
+  };
+  const size = (w, h) => { if (!w || !h) return; W = w; H = h; R.setPixelRatio(Math.min(window.devicePixelRatio || 1, o.lite ? 1.5 : 2)); R.setSize(w, h, false); C.aspect = w / h; C.updateProjectionMatrix(); if (cam) aim(); };
+  function step(dt, now) {
+    if (!who || !car || !cam) return; if (party > 0) party = Math.max(0, party - dt / 2.6);
+    const k = o.calm ? 1 : Math.min(1, dt * 6); for (const q in cam) cam[q] += (camTo[q] - cam[q]) * k; aim();
+    if (!drag) moved *= Math.pow(.02, dt * .5); spun *= Math.pow(.01, dt); turn += (turnTo - turn) * k; plate.rotation.y = turn + spun + (want.close ? 0 : moved);
+    if (!spin) who.root.rotation.y = .22 + (want.close ? moved : 0);
+    who.lookAt(C.position); who.update(dt, now); if (car.v) car.v.update({ dt, t: now, v: spin ? 4 : 0, calm: !!o.calm });
+  }
+  const draw = () => { if (W && who) R.render(S, C); };
+  const loop = t => { if (dead) return; raf = requestAnimationFrame(loop); if (document.hidden || t - last < (o.lite ? 30 : 14)) return; const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; at += dt; step(dt, at); draw(); };
+  /* a finger turns the plate; a tap on the character gets a wave */
+  const down = e => { drag = { x: e.clientX, y: e.clientY, m: moved, t: performance.now() }; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} };
+  const move = e => { if (drag) moved = drag.m + (e.clientX - drag.x) * .011; };
+  const up = e => { if (drag && Math.abs(e.clientX - drag.x) < 6 && Math.abs(e.clientY - drag.y) < 6 && performance.now() - drag.t < 500 && e.type === 'pointerup') react('hello'); drag = null; };
+  canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  function react(kind) { if (!who) return; if (kind === 'got' && !o.calm) party = 1; who.express(kind === 'got' ? 'cheering' : 'laughing', { hold: 1.8 }); if (!spin) who.pose(kind === 'got' ? 'cheer' : 'wave', { hold: 1.8 }); }
+  /* the room as it stands now, twice as wide as high: Home's door shows it */
+  function picture() {
+    if (!W || !who || party > 0) return ''; draw(); const c = document.createElement('canvas'), s = canvas, w = Math.min(s.width, s.height * 2), h = w / 2; c.width = 640; c.height = 320;
+    c.getContext('2d').drawImage(s, (s.width - w) / 2, Math.min(s.height - h, (s.height - h) * .52), w, h, 0, 0, 640, 320); return c.toDataURL('image/jpeg', .84);
+  }
+  return { show, size, react, step, draw, picture, start() { if (!raf) raf = requestAnimationFrame(loop); },
+    awake: () => !!who && who.material.userData.u.uLidL.value.x < .02 && who.material.userData.u.uLidR.value.x < .02,
+    info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles }),
+    end() { dead = true; cancelAnimationFrame(raf); if (who) who.dispose(); S.traverse(m => { if (m.geometry) m.geometry.dispose(); }); R.dispose(); try { R.forceContextLoss(); } catch (e) {} } };
+}
+export const RIDES = VEHICLES;
+/* small pictures of the vehicles (tools only: assets/house/) */
+export async function thumb(canvas, R, avatar, ride, w = 520, h = 380) {
+  const id = AVATAR_TO_CHARACTER[avatar], S = new THREE.Scene(), d = new THREE.DirectionalLight('#fff6e8', 1.9), g = new THREE.Group(), v = await vehicle(ride, id); S.add(new THREE.HemisphereLight('#ffffff', '#c3cfd8', 1.7)); d.position.set(-3, 8, 9); S.add(d);
+  const air = ride === 'glider'; if (v.v) v.v.update({ dt: 0, t: 0, v: 0, calm: true }); if (air) v.g.rotation.set(0, 0, -.35); g.add(v.g); g.rotation.y = air ? -1.2 : -.55; S.add(g);
+  const B = new THREE.Box3().setFromObject(g), c = B.getCenter(new THREE.Vector3()), C = new THREE.PerspectiveCamera(22, w / h, .1, 60); C.position.set(c.x, c.y + (air ? 3.4 : 3), c.z + (/board/.test(ride) ? 5.6 : ride === 'car' ? 8.6 : air ? 6.9 : 6.6)); C.lookAt(c); R.setSize(w, h, false); R.setClearColor(0xffffff, 0); R.render(S, C);
+}

@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.279.0] — 2026-12-26 AEDT — My house: shells to earn, vehicles and colours to spend them on, a gift each day
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026 ("My house", "just shells", "colour and accessories and vehicles available only through spending shells", "vehicle should be available to all avatars once purchased", daily gift "can go up to 12. doubled on completing a round of anything"; vehicles at 300, 600 and 1,200: "let's do all that"). **Files:** new: house.html, house.js, house.css, house3d.js, garages3d.js, vehicles3d.js, shells.js, shells.css, assets/house, avatars/looks, tests/check-v22790.js; changed: the three games and their films, races and podiums, characters3d.js, characters3d-own.js, race3d.js, race-bar.js, app-common.js, home.html, profile.html, origin.html, review.js, sfx.js, icons.js, visits.js, fresh.js, backdrop.js, some checks. **No Firebase change:** shells are kept in the account's own part, under the rule that is there.
+
+- **Shells (조가비):** a round together gives 15, with four or more people 20; alone 5, three a day; today's Reviews 10 to 20; a new verse 3; an achievement or a chapter finished in Origin 20; a first round with a friend each week 5 more. Winning gives nothing extra, bots are not people. Never real money, never luck.
+- **A gift each day on Home:** 2, 3, 4, 6, 8, 10, 12 for days in a row, doubled by a finished round. A missed day is one step back, not back to the start.
+- **What shells are is told once,** when the first ones come, and again whenever somebody asks in My house.
+- **My house:** ten garages, one for each character. Try a vehicle or a colour in 3D before spending anything; shells leave only after a second press that names the price. Each vehicle has its own sound. Without 3D, a picture of the room.
+- **Vehicles:** skateboard 300, hoverboard 600, motorcycle 600, hang glider 1,200, for all ten characters. Looks alone: every racer moves at the same speed as before.
+- **Four new colours for each character's own accessory,** 40 each, for that character.
+- **Everybody sees it:** lobby, friends, race in 3D and flat, results, podium, films, Impostor's table.
+- A guest's shells stay on the device and come along when they make an account there.
+
 ## 🚀 [2.278.0] — 2026-12-26 AEDT — Fast & Victorious starts at 3 rounds
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "default rounds is 3 rounds? for fast and victorious and stamp". **Files:** fast-victorious.html, tests/check-v22780.js (NEW)

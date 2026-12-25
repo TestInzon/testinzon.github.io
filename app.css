@@ -2753,3 +2753,5 @@ html.kb-open body.game-page .game-bg::after{ background:var(--kb-wash) !importan
 html.typing body.game-page{ background-color:var(--edge); }
 html.typing body.fv-page{ --edge:#231D15; } html.typing body.stamp-page{ --edge:#291F1A; } html.typing body.imp-page{ --edge:#211D27; }
 html.typing:not(.kb-open) body.game-page .game-bg::before{ content:""; position:absolute; z-index:1; inset:0; background:linear-gradient(0deg, var(--edge) calc(100lvh - 100svh), transparent calc(100lvh - 100svh + 110px)); }
+/* v2.279.0: today's gift is taken (shells.css) */
+#shellsPanel .sh-done{ color:var(--green); }

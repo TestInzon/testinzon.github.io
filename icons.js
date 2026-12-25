@@ -9,7 +9,7 @@
 (function(){
   var KEY = {
     // shell, profile panel, settings
-    "panel.settings": "gear", "panel.gameMusic": "music", "panel.account": "user", "panel.signin": "key",
+    "panel.settings": "gear", "panel.house": "home", "panel.gameMusic": "music", "panel.account": "user", "panel.signin": "key",
     "panel.signout": "signout", "panel.addSwitch": "plus", "panel.accountPage": "user", "panel.delete": "trash",
     "theme.section": "contrast", "theme.light": "sun", "theme.dark": "moon", "theme.auto": "contrast", "lang.section": "globe",
     "ach.title": "medal", "set.appearanceH": "contrast", "set.hsH": "phone", "set.musicH": "music", "set.sfxH": "sound", "set.stop": "stop",

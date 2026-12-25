@@ -68,7 +68,7 @@ check("no page, script or style points at them" + (pointing.length ? ": " + poin
 // The cast, read by running the registry itself.
 const app = fs.readFileSync(path.join(root, "app-common.js"), "utf8");
 const a = app.indexOf("const DEFAULT_AVATAR_ID"), b = app.indexOf("function avatarPresenceHTML", a);
-const ctx = vm.createContext({ escapeHTML: String, avatarName: av => av.name });
+const ctx = vm.createContext({ window: {}, escapeHTML: String, avatarName: av => av.name });
 vm.runInContext(app.slice(a, b) + "\nthis.T = { AVATARS, avatarHTML };", ctx);
 const cast = ctx.T.AVATARS;
 check("the cast is ten, with none of the five", cast.length === 10 && !cast.some(c => FIVE.includes(c.id)));
@@ -79,6 +79,8 @@ const inUse = new Set(cast.map(c => c.src.split("?")[0]));
 for (const m of app.matchAll(/\bcover(?:En)?: "([^"]+)"/g)) inUse.add(m[1]);
 const imp = fs.readFileSync(path.join(root, "impostor-cine.js"), "utf8");
 for (const m of imp.matchAll(/const IMP_CARD_(?:FRONT|BACK) = "([^"]+)"/g)) inUse.add(m[1]);
+// v2.279.0: what characters wear from My house; shells.js names each one, check-v22790.js finds each one
+for (const [id, cols] of Object.entries(require(path.join(root, "shells.js")) && globalThis.TPShellsCore.COLS)) for (const c of cols) inUse.add("avatars/looks/" + id + "-" + c + ".webp");
 const spare = files.filter(f => /^(avatars|assets\/(covers|cards))\//.test(f) && !inUse.has(f));
 check("avatars/, assets/covers/ and assets/cards/ hold only what the site uses" + (spare.length ? ": " + spare.join(", ") : ""), !spare.length);
 check("every one in use is there", [...inUse].every(f => files.includes(f)));

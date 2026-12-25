@@ -6,7 +6,7 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn } from './characters3d-own.js?v=3';
+import { putOn, dyeOf } from './characters3d-own.js?v=4';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
 /* the site's avatar ids */
@@ -65,6 +65,9 @@ export const POSES = {
   pray: { L: { a: [.45, -.55, .71], f: [-.66, .42, .62], palm: 0, curl: .1 }, R: { a: [.45, -.55, .71], f: [-.66, .42, .62], palm: 0, curl: .1 }, fan: 0 },
   clap: { L: { a: [.45, -.55, .71], f: [-.60, .30, .74], curl: 0 }, R: { a: [.45, -.55, .71], f: [-.60, .30, .74], curl: 0 }, fan: 0, clap: 1, anim: 'clap' },
   drive: { L: { a: [.25, -.55, .8], f: [-.1, -.05, 1], curl: .6 }, R: { a: [.25, -.55, .8], f: [-.1, -.05, 1], curl: .6 }, sit: 1, fan: .25 },
+  /* on a hang glider: flat out, both hands on the bar; on a board: sideways, arms out */
+  fly: { L: { a: [.34, .10, .94], f: [.06, .30, .95], curl: .8 }, R: { a: [.34, .10, .94], f: [.06, .30, .95], curl: .8 }, fan: .25 },
+  board: { L: { a: [.93, -.22, .28], f: [.86, .30, .40], curl: .1 }, R: { a: [.93, -.30, .20], f: [.90, .12, .40], curl: .1 }, fan: .8, legL: .06, legR: -.06 },
   shrug: { L: { a: [.6, -.75, .2], f: [.8, .25, .5], palm: 1.4, curl: 0, thumb: [0, 1, -.45] }, R: { a: [.6, -.75, .2], f: [.8, .25, .5], palm: 1.4, curl: 0, thumb: [0, 1, -.45] }, fan: .5 },
   droop: { L: { a: [.08, -1, .12], f: [0, -1, .15] }, R: { a: [.08, -1, .12], f: [0, -1, .15] }, chest: .14, fan: 0 }
 };
@@ -185,10 +188,19 @@ function fetchModel(id, light) {
 const FACE_GLSL = /* glsl */`
 uniform vec4 uEye, uIris, uGlint, uLidL, uLidR, uBrow, uBrowL, uBrowR, uMouth, uMouthB, uMouthC;
 uniform vec3 uGaze, uIrisC, uIrisLow, uTeeth, uLash, uBrowC, uLine, uInner, uTongue, uRim;
-uniform float uFaceZ, uHasMouth, uSpark, uPhil;
+uniform float uFaceZ, uHasMouth, uSpark, uPhil; uniform vec4 uDye, uDyeH;
 varying vec3 vRest; varying vec4 vMask;
 float cGloss = 0.;
 float aa(float d) { float w = max(fwidth(d), 1e-5); return clamp(.5 - d / w, 0., 1.); }
+/* the piece that is part of the skin (leaf, flower, scarf) in another colour: its light and dark stay.
+   uDyeH: its hue, how far around it, the least colour it has, how bright it is */
+vec3 dyed(vec3 c) {
+  if (uDye.w < .5) return c;
+  float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), d = hi - lo + 1e-5, s = d / (hi + 1e-5);
+  float h = hi == c.r ? (c.g - c.b) / d : hi == c.g ? 2. + (c.b - c.r) / d : 4. + (c.r - c.g) / d; h = abs(mod(h - uDyeH.x + 3., 6.) - 3.);
+  float k = smoothstep(uDyeH.y, uDyeH.y * .7, h) * smoothstep(uDyeH.z, uDyeH.z + .12, s);
+  return mix(c, min(uDye.rgb * dot(c, vec3(.3, .55, .15)) / uDyeH.w, vec3(1.)), k);
+}
 vec3 drawFace(vec3 base) {
   if (vMask.r < .5 || vRest.z < uFaceZ) return base;
   vec3 c = base; float sg = vRest.x < 0. ? -1. : 1.;
@@ -270,14 +282,14 @@ function makeMaterial(tex, F, opts) {
     uBrow: { value: new THREE.Vector4(b ? b.x : 0, b ? b.y : 0, b ? b.w : 1, 0) }, uBrowL: { value: new THREE.Vector4() }, uBrowR: { value: new THREE.Vector4() }, uBrowC: { value: col(b ? b.col : '#000') },
     uHasMouth: { value: k ? 1 : 0 }, uMouth: { value: new THREE.Vector4() }, uMouthB: { value: new THREE.Vector4() }, uMouthC: { value: new THREE.Vector4(k ? (k.ow || .035) : 1, k ? (k.oh || .046) : 1, k ? (k.oy || -.035) : 0, 0) },
     uLine: { value: col(k ? k.line : '#000') }, uInner: { value: col(k ? k.inner : '#000') }, uTongue: { value: col(k ? k.tongue : '#000') },
-    uTeeth: { value: V(0, 0, 0) }, uFaceZ: { value: F.z }, uSpark: { value: 0 }, uPhil: { value: k && k.phil || 0 }, uRim: { value: col(F.rim || '#ffffff') }
+    uTeeth: { value: V(0, 0, 0) }, uFaceZ: { value: F.z }, uSpark: { value: 0 }, uPhil: { value: k && k.phil || 0 }, uRim: { value: col(F.rim || '#ffffff') }, uDye: { value: new THREE.Vector4(1, 1, 1, 0) }, uDyeH: { value: new THREE.Vector4(0, 1, 1, 1) }
   };
   m.userData.u = u;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 cmask; varying vec3 vRest; varying vec4 vMask;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position * 2.2; vMask = cmask;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FACE_GLSL)
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = drawFace(diffuseColor.rgb);')
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = drawFace(dyed(diffuseColor.rgb));')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .26, max(vMask.g, cGloss * .2));')
       /* soft edge light and a little glow through the skin, as on the sheets */
       .replace('#include <opaque_fragment>', `{ /* shade on the sheets is warm and full of colour, never grey */
@@ -288,7 +300,7 @@ function makeMaterial(tex, F, opts) {
           outgoingLight += diffuseColor.rgb * uRim * (.16 * fr + .60 * fr * fr * fr) * (1. - cGloss) * mix(.55, 1., vMask.b); }
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'tp-character-1';
+  m.customProgramCacheKey = () => 'tp-character-2';
   return m;
 }
 
@@ -325,6 +337,7 @@ class Character {
     this.body = this.flat(POSES.stand); this.bodyTo = this.flat(POSES.stand); this.poseName = 'stand'; this.anim = ''; this.animOld = ''; this.animW = 0;
     this.talking = 0; this.talkTo = 0; this.lookTarget = null; this.look = { x: 0, y: 0 }; this.after = []; this.poseAt = 0; this.now = 0; this.speed = 9;
     this.express('smile', { instant: true });
+    const dye = dyeOf(this.id, o.look); if (dye && dye.skin){ const u = this.material.userData.u, c = col(dye.hex); u.uDye.value.set(c.r, c.g, c.b, 1); u.uDyeH.value.set(...dye.skin); }
     this.own = putOn(this, o); // what this character always wears, or null when it is part of the model
     this.update(0, 0);
   }
@@ -493,7 +506,8 @@ class Character {
     if (--this.entry.users <= 0) { this.entry.geo?.dispose(); this.entry.tex?.dispose(); for (const [k, v] of cache) if (v === this.entry) cache.delete(k); }
   }
 }
-/* o: { detail: 'full' | 'light', seed: player id, calm: reduced motion, shadows: bool } */
+/* o: { detail: 'full' | 'light', seed: player id, calm: reduced motion, shadows: bool,
+        look: what the player wears ({ col: 'c-koala-sky' }, shells.js); one that isn't this character's is left out } */
 export async function loadCharacter(id, o = {}) {
   id = AVATAR_TO_CHARACTER[id] || id; if (!CHARACTER_IDS.includes(id)) id = CHARACTER_IDS[0];
   const e = fetchModel(id, o.detail === 'light'); e.users++;

@@ -7,15 +7,17 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.278.0';
-import { makeRoad } from './race-road.js?v=2.278.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.278.0';
+import { loadCharacter } from './characters3d.js?v=2.279.0';
+import { VEHICLES, mount } from './vehicles3d.js?v=2.279.0';
+import { makeRoad } from './race-road.js?v=2.279.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.279.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
 host.className = 'r3d-host';
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
+// My house (house3d.js) only wants the cars, and draws them itself
+try { renderer = window.__raceCarsOnly ? null : new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
 catch (e) { renderer = null; }
 let pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 if (renderer) { renderer.setPixelRatio(pixelRatio); host.appendChild(renderer.domElement); }
@@ -687,7 +689,7 @@ function paintRoad(u0, u1, D, lanes, o) {
       x.fillStyle = (c + r) % 2 ? '#111' : '#fff';
       x.fillRect(X(TRACK_START + LEN) + c * cs * sx, Z(0.25 + r * cs), cs * sx + 1, cs * sy + 1);
     } }
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer ? renderer.capabilities.getMaxAnisotropy() : 4;
   return tex;
 }
 /* The place raced in (race-tracks/), and which stretch of it: from and to are
@@ -756,7 +758,8 @@ function bubbleTex(kind) {
 const motion = () => typeof RaceMotion === "undefined" ? null : RaceMotion;   // a top-level const of race-motion.js, which loads first
 /* ---------- a car with its driver and real-feeling motion ---------- */
 class Car {
-  constructor(ch, lane, label, me, id, team) {
+  /* look: what the player wears, ride: what they ride instead of their car (My house, shells.js). Only looks: the place on the road, the shadow and the name stay the same */
+  constructor(ch, lane, label, me, id, team, look, ride) {
     this.id = id;
     const G = build(ch), sp = G.spec, w = sp.w;
     this.ch = ch; this.sp = sp; this.name = ch.name; this.lane = lane; this.z = 0.6 + lane * LANE_W + LANE_W / 2 - 0.6;
@@ -797,10 +800,12 @@ class Car {
     this.plain = [this.head]; if (G.extra) { const m = new THREE.Mesh(G.extra, MAT); this.body.add(m); this.plain.push(m); }
     for (const m of this.plain) m.visible = false;
     this.ride = new THREE.Group(); this.ride.rotation.order = 'YZX'; rider.add(this.ride);
+    if (ride && VEHICLES[ride]) this.mountUp(ride);
     const plain = () => { if (!this.who && !this.gone) for (const m of this.plain) m.visible = true; }, wait = setTimeout(plain, 6000);
-    loadCharacter(ch.key, { detail: 'light', seed: id, calm: CALM }).then(c => {
+    loadCharacter(ch.key, { detail: 'light', seed: id, calm: CALM, look }).then(c => {
       clearTimeout(wait); if (this.gone) { c.dispose(); return; }
       for (const m of this.plain) m.visible = false;
+      if (this.V) { this.who = c; const m = mount(this.V, c); this.spinG = m.spin; this.V.root.add(m.g); this.hop = 1; return; }
       const h = c.info, k = 2.05 / (h.head.top - (h.sitDrop ?? 0.16));
       c.root.scale.setScalar(k); c.root.rotation.y = Math.PI / 2; c.root.position.set(-0.06, -0.42, 0);
       this.who = c; this.ride.add(c.root); c.pose('drive', { instant: true }); this.hop = 1;
@@ -811,6 +816,22 @@ class Car {
       new THREE.MeshBasicMaterial({ map: nt, transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
     nm.position.set(-5.0, 0.03, 0); this.root.add(nm); this.label3 = nm;
     this.reset();
+  }
+  /* another vehicle in place of the car: the car's own parts are put away, its wheels and smoke replaced */
+  mountUp(ride) {
+    this.rode = ride;
+    const t = this.ch.th, V = this.V = VEHICLES[ride].make({ main: t.main, dark: t.dark, trim: t.trim }), seat = this.ride.parent;
+    for (const m of [...this.body.children]) if (m !== seat) m.visible = false;
+    for (const w of this.wheels) if (w.w.parent !== this.body) w.w.parent.visible = false;
+    this.sp = { ...this.sp, ex: V.ex || [], chimney: null, springy: false, w: { ...this.sp.w, z: .2 } }; this.wheels = (V.wheels || []).map(w => ({ w, r: V.wr })); this.front = []; this.air = 0; this.plain = [];
+    this.body.add(V.root);
+  }
+  /* what flies lifts off as it sets out; whoever rides looks where they go, and at the player on the start line and once home */
+  rideOn(dt, t, go) {
+    const V = this.V, up = V.fly ? (Math.abs(this.v) > .25 || this.x > .5 || CALM ? 1 : .3) : 0; this.air += (up - this.air) * Math.min(1, dt * 2.2);
+    this.body.position.y += (V.fly || 0) * this.air; V.update({ dt, t: t + this.lane, v: this.v, calm: CALM });
+    if (!this.spinG) return;
+    this.spinG.rotation.set(0, go ? grid.turn(this) * (V.seat.stand ? .4 : .7) : -.6 * (1 - this.fwd), (V.seat.lean || 0) + this.head.rotation.z * .5); this.spinG.scale.setScalar(1 + (this.grow || 0) * .12);
   }
   reset() {
     this.p = 0; this.x = GARAGE_X; this.v = 0; this.a = 0; this.dist = 0; this.spin = 0;
@@ -890,7 +911,7 @@ class Car {
     // hard braking or snapping into reverse: skid
     if ((braking && Math.abs(a) > 9 && Math.abs(this.v) > 1.2) || (vPrev > 0.6 && this.v <= 0.6 && vd < -0.5)) {
       if (this.skidT <= 0) this.yawV += (Math.random() < .5 ? -1 : 1) * (0.9 + Math.abs(this.v) * 0.12);
-      if (this.skidT <= 0) SOUND.skid(this);
+      if (this.skidT <= 0 && !(this.V && !this.wheels.length)) SOUND.skid(this);
       this.skidT = 0.3;
     }
     this.burnT -= dt; this.skidT -= dt;
@@ -923,12 +944,14 @@ class Car {
       this.grow = (this.grow || 0) + ((performance.now() < (this.feltTill || 0) + 500 ? 1 : 0) - (this.grow || 0)) * Math.min(1, dt * 9); this.ride.scale.setScalar(1 + this.grow * 0.22);
       this.who.lookAt(this.sight((grid ? gcam : camera).position, off)); this.who.update(dt, t);
     }
+    if (this.V) this.rideOn(dt, t, go);
     this.cheerT -= dt; const ch = this.cheerT > 0 ? 1 : 0;
     this.cheer += (ch - this.cheer) * Math.min(1, dt * 6);
     this.flips.forEach((f, i) => { f.rotation.z = -0.4 + this.cheer * (1.8 + Math.sin(t * 14 + i * 2) * 0.35); });
     this.stand();
     // effects
-    if (this.burnT > 0 || this.skidT > 0) {
+    if (this.V && !this.wheels.length) this.lastSkidX = null;   // nothing touches the road: no marks, no tyre smoke
+    else if (this.burnT > 0 || this.skidT > 0) {
       const n = this.skidT > 0 ? 2 : 1;
       for (let k = 0; k < n; k++) for (const s of [1, -1]) {
         const back = this.v < 0 ? this.sp.w.fx : this.sp.w.rx, wz = this.sp.w.z;
@@ -1018,7 +1041,7 @@ function setVoice(v, hz, bright, vol) {
   v.o1.frequency.setTargetAtTime(hz, t, 0.08); v.o2.frequency.setTargetAtTime(hz * 1.5, t, 0.08);
   v.f.frequency.setTargetAtTime(bright, t, 0.08); v.g.gain.setTargetAtTime(vol, t, 0.1);
 }
-function quiet() { if (sfx.ctx && sfx.eng) { setVoice(sfx.eng, 40, 200, 0); setVoice(sfx.pack, 40, 200, 0); } }
+function quiet() { if (sfx.ctx && sfx.wind) windVoice(0); if (sfx.ctx && sfx.eng) { setVoice(sfx.eng, 40, 200, 0); setVoice(sfx.pack, 40, 200, 0); } }
 let soundTick = 0;
 function engineSounds(dt, cars) {
   soundTick += dt; if (soundTick < 0.05) return; soundTick = 0;
@@ -1029,9 +1052,24 @@ function engineSounds(dt, cars) {
   avg = n ? avg / n : 0;
   if (me) {
     const sp = Math.abs(me.v), th = Math.max(0, me.a) / 7.5, braking = me.v * me.a < 0;
-    setVoice(sfx.eng, 42 + sp * 11 + th * 18, 260 + sp * 120 + th * 900, 0.04 + Math.min(1, sp / 9) * 0.06 + th * 0.03 - (braking ? 0.02 : 0));
-  } else setVoice(sfx.eng, 40, 200, 0);
+    const rv = RIDE_VOICE[me.rode] || { hz: 1, vol: 1 };
+    setVoice(sfx.eng, (42 + sp * 11 + th * 18) * rv.hz, (260 + sp * 120 + th * 900) * Math.min(1.6, rv.hz), (0.04 + Math.min(1, sp / 9) * 0.06 + th * 0.03 - (braking ? 0.02 : 0)) * rv.vol);
+    windVoice(rv.wind ? rv.wind * (.012 + Math.min(1, sp / 9) * .075 + th * .02) : 0, (rv.tone || 600) * (1 + Math.min(1, sp / 9)));
+  } else { setVoice(sfx.eng, 40, 200, 0); windVoice(0); }
   setVoice(sfx.pack, 38 + avg * 8, 220 + avg * 70, n ? 0.01 + Math.min(1, avg / 9) * 0.025 : 0);
+}
+/* v2.279.0: what somebody bought sounds like itself: a motorcycle sings higher, a hoverboard hums, and on a
+   skateboard or under a hang glider there is only the wind of going fast */
+const RIDE_VOICE = { motorbike: { hz: 1.7, vol: 1 }, hoverboard: { hz: 3.2, vol: .45 }, skateboard: { hz: 1, vol: 0, wind: .5, tone: 520 }, glider: { hz: 1, vol: 0, wind: 1, tone: 760 } };
+function windVoice(vol, tone) {
+  const ac = sfx.ctx;
+  if (!sfx.wind) {
+    if (!vol) return;
+    if (!noiseBuf) hiss(ac.currentTime, .01, { gain: .0002 });
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.Q.value = .7; g.gain.value = 0;
+    s.connect(f); f.connect(g); g.connect(sfx.master); s.start(); sfx.wind = { f, g };
+  }
+  const t = ac.currentTime; sfx.wind.f.frequency.setTargetAtTime(tone || 600, t, .15); sfx.wind.g.gain.setTargetAtTime(vol, t, .15);
 }
 const SOUND = {
   skid(c) { play('screech', { key: c.lane, loud: !!c.me }); },
@@ -1081,7 +1119,7 @@ function drawStrip(now) {
     let f = faces.get(c.id);
     if (!f) { f = document.createElement('img'); f.alt = ''; strip.appendChild(f); faces.set(c.id, f); }
     const rec = typeof avatarById === 'function' ? avatarById(c.avatarId) || avatarById(DEFAULT_AVATAR_ID) : null;
-    if (rec && f.getAttribute('src') !== rec.src) f.setAttribute('src', rec.src);
+    const src = rec && (typeof avatarSrc === 'function' ? avatarSrc({ avatarId: rec.id, look: c.look }) : rec.src); if (rec && f.getAttribute('src') !== src) f.setAttribute('src', src);
     const cls = (c.me ? 'me' : '') + (c.team ? ' t' + c.team : ''); if (f.className !== cls) f.className = cls;
     const tf = 'translateX(' + (motion().at(c.id, now).x * w).toFixed(1) + 'px)'; if (f._tf !== tf) { f._tf = tf; f.style.transform = tf; }
   }
@@ -1096,11 +1134,13 @@ function resize() {
 if (window.ResizeObserver) new ResizeObserver(resize).observe(host);
 function clearCars() { for (const c of byId.values()) c.leave(); byId.clear(); }
 // (Re)build the field when the set of racers changes: lanes follow seat order.
-const fieldSig = rows => lang() + '#' + rows.map(r => r.id + ':' + (r.avatarId || '') + ':' + r.name + ':' + (r.me ? 1 : 0) + ':' + (r.team || 0)).join('|');
-const sameCar = (c, r, i) => c && c.lang === lang() && c.lane === i && c.label === r.name && c.avatarId === r.avatarId && c.me === !!r.me && c.team === (r.team || 0);
+/* what they wear and ride, only if it is something this page knows and it belongs to this character */
+const rideOf = r => typeof avatarRide === 'function' ? avatarRide(r) : '', wears = r => (typeof avatarColour === 'function' ? avatarColour(r) : '') + '/' + rideOf(r);
+const fieldSig = rows => lang() + '#' + rows.map(r => r.id + ':' + (r.avatarId || '') + ':' + r.name + ':' + (r.me ? 1 : 0) + ':' + (r.team || 0) + ':' + wears(r)).join('|');
+const sameCar = (c, r, i) => c && c.lang === lang() && c.lane === i && c.label === r.name && c.avatarId === r.avatarId && c.me === !!r.me && c.team === (r.team || 0) && c.wears === wears(r);
 function newCar(r, i) {
-  const c = new Car(charFor(r.avatarId), i, r.name, !!r.me, r.id, r.team);
-  c.team = r.team || 0; c.label = r.name; c.avatarId = r.avatarId; c.me = !!r.me; c.lang = lang(); return c;
+  const c = new Car(charFor(r.avatarId), i, r.name, !!r.me, r.id, r.team, r.look, rideOf(r)); c.wears = wears(r);
+  c.look = r.look; c.team = r.team || 0; c.label = r.name; c.avatarId = r.avatarId; c.me = !!r.me; c.lang = lang(); return c;
 }
 // v2.270.0: a lane is a racer's own for the round, also when somebody leaves
 const slotOf = (r, i) => r.slot === undefined ? i : r.slot, lanesFor = rows => rows.length ? rows[0].lanes || rows.length : 0;
@@ -1364,7 +1404,8 @@ function settle() {
 }
 window.Race3D = { ok: !!renderer, want, settle, place: () => [place.id, ...stretch], paint, info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, marks: road && road.marks, len: LEN }), warm, ready, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / LEN : null; }, seen: id => { const c = byId.get(id); return c ? (new THREE.Vector3(c.x, 0.5, c.z).project(camera).x + 1) / 2 * host.clientWidth : null; } };
 /* a racer's own car, parked: for the winner podium (podium3d-places.js) */
-function parked(id) {
+function parked(id, ride) {
+  if (ride && VEHICLES[ride]) { const t = charFor(id).th, V = VEHICLES[ride].make({ main: t.main, dark: t.dark, trim: t.trim }), g = new THREE.Group(), s = new THREE.Mesh(SHADOW_GEO, SHADOW_MAT); V.update({ dt: 0, t: 0, v: 0, calm: true }); s.position.y = .03; if (V.fly && ride !== 'glider') V.root.position.y = V.fly; if (ride === 'glider') V.root.rotation.z = .3; g.add(s, V.root); return g; }
   const G = build(charFor(id)), sp = G.spec, w = sp.w, g = new THREE.Group();
   const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
   add(SHADOW_GEO, SHADOW_MAT, 0, 0.03, 0); add(G.body, MAT, 0, 0, 0);

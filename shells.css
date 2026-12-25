@@ -1,0 +1,72 @@
+/* shells.css — v2.279.0 · shells (shells.js): the line after a round, the one pop-up,
+   the panel on Home, and "How shells work". My house has a sheet of its own (house.css). */
+.sh-ic{ width:1.35em; height:1.35em; flex:none; vertical-align:-.3em; }
+.sh-ic.sh-mid{ width:46px; height:46px; }
+.sh-ic.sh-big{ display:block; width:92px; height:92px; margin:0 auto 6px; }
+
+/* ── What a round earned: one line on a screen that is there anyway ── */
+.sh-line{ display:flex; align-items:center; gap:10px; margin:12px 0; padding:9px 14px; border-radius:var(--radius-4, 16px); background:var(--inset, #EAF1F8); color:var(--ink, #101418); text-align:left; line-height:1.35; }
+.sh-line[hidden]{ display:none; }
+.sh-line .sh-ic{ width:30px; height:30px; }
+.sh-line .sh-n{ flex:none; font-weight:700; white-space:nowrap; }
+.sh-line .sh-why{ display:flex; flex-wrap:wrap; gap:0 12px; min-width:0; font-size:.88rem; color:var(--ink-mid, #3D4C5C); }
+.sh-line.sh-new .sh-ic, .sh-pop.show .sh-big{ animation:shLand .5s cubic-bezier(.2,1.3,.4,1) both; }
+.sh-line.sh-new .sh-n{ animation:shIn .3s ease-out .12s both; }
+@keyframes shLand{ from{ transform:translateY(-14px) rotate(-28deg); opacity:0; } 60%{ opacity:1; } to{ transform:none; } }
+@keyframes shIn{ from{ opacity:0; transform:translateX(-6px); } to{ opacity:1; transform:none; } }
+
+.sh-float{ position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom)); z-index:1200; width:max-content; max-width:calc(100vw - 28px); margin:0; background:var(--panel, #fff); color:var(--ink, #101418); box-shadow:0 2px 6px rgba(16,42,80,.12), 0 12px 32px rgba(16,42,80,.18); transform:translate(-50%, 24px); opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; }
+.sh-float.show{ opacity:1; transform:translate(-50%, 0); }
+
+/* ── The one pop-up ── */
+.sh-pop .tc-card{ overflow:hidden auto; text-align:center; }
+.sh-pop .tc-body{ padding:22px 20px 18px; }
+.sh-pop .tc-title{ font-size:1.45rem; line-height:1.25; }
+.sh-say{ list-style:none; margin:14px 0 18px; padding:0; display:grid; gap:12px; text-align:left; }
+.sh-say li{ display:flex; align-items:center; gap:12px; line-height:1.45; }
+.sh-say img{ width:40px; height:40px; flex:none; border-radius:50%; background:var(--inset); }
+.sh-btns{ display:flex; gap:10px; }
+.sh-btns .tc-play{ flex:1 1 auto; width:auto; }
+.sh-quiet{ flex:0 0 auto; min-height:48px; padding:0 20px; border:1px solid var(--border-strong); border-radius:999px; background:var(--panel); color:var(--ink); box-shadow:none; font:inherit; font-weight:600; cursor:pointer; }
+.sh-quiet:hover{ background:var(--inset); color:var(--ink); }
+.sh-pop .note{ margin:12px 0 0; text-align:center; }
+
+.sh-howpop .sh-btns{ position:sticky; bottom:0; margin:0 -20px -18px; padding:10px 20px 18px; background:linear-gradient(to top, var(--panel) 82%, transparent); }
+
+/* ── Home ── */
+.shells-panel{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:16px 20px; align-items:center; }
+.sh-day{ min-width:0; }
+.sh-gift{ display:flex; align-items:center; gap:12px; }
+.sh-gift-t{ flex:1; min-width:0; }
+.panel .sh-gift h2{ margin:0; font-size:1.12rem; line-height:1.3; }
+.sh-gift p{ margin:2px 0 0; font-size:.9rem; line-height:1.4; color:var(--ink-mid); text-wrap:pretty; }
+.sh-gift button{ flex:none; min-width:86px; }
+.sh-done{ flex:none; width:26px; height:26px; }
+.sh-week{ list-style:none; display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px; margin:14px 0 0; padding:0; text-align:center; }
+.sh-week li{ display:flex; flex-direction:column; align-items:center; gap:4px; font-size:.78rem; font-weight:600; color:var(--ink-light); }
+.sh-week i{ display:flex; align-items:center; justify-content:center; width:36px; height:36px; max-width:100%; box-sizing:border-box; border:2.5px solid transparent; border-radius:50%; background:var(--inset); }
+.sh-week .sh-ic{ width:21px; height:21px; }
+.sh-week .got i{ background:#FFE9E1; }
+[data-theme="dark"] .sh-week .got i{ background:#4A2B26; }
+.sh-week .rev i{ border-color:var(--accent); }
+.sh-week .today:not(.got):not(.rev) i{ border:2px dashed var(--border-strong); background:none; }
+.sh-week .today:not(.got) .sh-ic{ opacity:.38; }
+.sh-week .today{ color:var(--ink); }
+.sh-week .sh-land .sh-ic{ animation:shLand .45s cubic-bezier(.2,1.3,.4,1) both; }
+.sh-key{ margin:10px 0 0; font-size:.8rem; }
+.sh-door{ position:relative; display:block; overflow:hidden; border:1px solid var(--border); border-radius:calc(var(--radius-5) - 2px); background:var(--inset-2); color:var(--ink); text-decoration:none; }
+.sh-door img{ display:block; width:100%; height:auto; aspect-ratio:2 / 1; object-fit:cover; }
+.sh-door-t{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; padding:10px 14px; font-weight:600; }
+.sh-count{ display:inline-flex; align-items:center; gap:5px; }
+.sh-count .sh-ic{ width:22px; height:22px; }
+.sh-worth{ align-self:center; margin-left:4px; }
+.sh-door-t em{ margin-left:auto; display:inline-flex; align-items:center; gap:4px; font-style:normal; color:var(--accent); }
+.sh-door-t em .tp-ic{ width:15px; height:15px; }
+@media (max-width:760px){ .shells-panel{ grid-template-columns:minmax(0, 1fr); } }
+
+/* ── How shells work ── */
+.sh-how{ list-style:none; margin:0 0 12px; padding:0; text-align:left; }
+.sh-how li{ display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:12px; padding:9px 0; border-top:1px solid var(--border); font-size:.93rem; line-height:1.4; }
+.sh-how b{ font-weight:600; }
+
+@media (prefers-reduced-motion: reduce){ .sh-line.sh-new *, .sh-pop.show .sh-big, .sh-week .sh-land .sh-ic{ animation:none; } }

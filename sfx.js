@@ -186,6 +186,14 @@
     flick:    [40,  function(t, j){ noise(t, 0.05, { kind: "highpass", freq: 2400 * j, gain: 0.04, q: 0.6 }); }],
     seal:     [300, function(t, j){ tone(N.E5, t, 0.3, { gain: 0.09 }); tone(N.A5, t + 0.08, 0.4, { gain: 0.07 }); }],
     milestone:[800, function(t, j){ [N.G5, N.C6, N.E6].forEach(function(f, i){ tone(f, t + i * 0.09, 0.4, { gain: 0.08 }); }); }],
+    /* v2.279.0: shells land: two soft drops of a marimba, like something small put down */
+    /* v2.279.0: My house, each vehicle as it is tried */
+    rideCar:       [300, function(t, j){ tone(65.41 * j, t, 0.5, { type: "sawtooth", gain: 0.12, filter: 620, to: N.C3 * j }); tone(98 * j, t + 0.42, 0.42, { type: "sawtooth", gain: 0.08, filter: 480, to: 65.41 * j }); }],
+    rideMotorbike: [300, function(t, j){ [0, 0.3].forEach(function(d, i){ tone(82.41 * j, t + d, 0.3, { type: "sawtooth", gain: 0.12, filter: 900, to: (i ? N.C4 : N.G3) * j }); tone(41.2 * j, t + d, 0.3, { type: "square", gain: 0.05, filter: 420, to: 98 * j }); }); tone(N.G3 * j, t + 0.6, 0.45, { type: "sawtooth", gain: 0.07, filter: 700, to: 65.41 * j }); }],
+    rideSkateboard:[300, function(t, j){ noise(t, 0.05, { freq: 1500 * j, gain: 0.26, q: 1.4 }); noise(t + 0.09, 0.05, { freq: 1100 * j, gain: 0.2, q: 1.4 }); noise(t + 0.14, 0.62, { freq: 520 * j, to: 900 * j, gain: 0.13, q: 0.9, attack: 0.08 }); }],
+    rideHoverboard:[300, function(t, j){ tone(110 * j, t, 0.9, { type: "sine", gain: 0.16, to: N.C4 * j }); tone(N.A3 * j, t, 0.9, { type: "triangle", gain: 0.06, to: N.C5 * j }); noise(t + 0.1, 0.8, { freq: 900, to: 2600, gain: 0.05, q: 0.8, attack: 0.3 }); }],
+    rideGlider:    [300, function(t, j){ noise(t, 0.16, { freq: 420 * j, gain: 0.16, q: 1 }); noise(t + 0.12, 1.2, { freq: 500 * j, to: 1300 * j, gain: 0.17, q: 0.8, attack: 0.45 }); }],
+    shell:    [500, function(t, j){ tone(N.E5 * j, t, 0.16, { type: "sine", gain: 0.17 }); tone(N.E5 * j * 4, t, 0.04, { type: "sine", gain: 0.03 }); tone(N.A5 * j, t + 0.1, 0.24, { type: "sine", gain: 0.15 }); tone(N.A5 * j * 4, t + 0.1, 0.04, { type: "sine", gain: 0.025 }); }],
     /* achievements */
     achievement:[800,function(t, j){ tone(N.C6, t, 0.12, { type: "triangle", gain: 0.13 }); tone(N.G6, t + 0.09, 0.12, { type: "triangle", gain: 0.12 });
                                     tone(N.C6 * 2, t + 0.18, 0.4, { gain: 0.08 }); noise(t + 0.18, 0.3, { kind: "highpass", freq: 6000, gain: 0.03 }); }]

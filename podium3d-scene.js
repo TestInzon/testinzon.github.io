@@ -151,7 +151,7 @@ export async function make(o) {
   const shadowT = soft('rgba(8,10,24,.6)', 0.1), shadowM = new THREE.MeshBasicMaterial({ map: shadowT, transparent: true, depthWrite: false }), shadowG = new THREE.PlaneGeometry(2, 1.7).rotateX(-HP);
   await Promise.all(everyone.map(async (id, i) => {
     const who = o.people[id], sp = lay.spots[id];
-    const c = await o.character(who.avatarId, { detail: lite || everyone.length > 6 && sp.place === 0 ? 'light' : 'full', seed: id, calm, shadows: !lite });
+    const c = await o.character(who.avatarId, { detail: lite || everyone.length > 6 && sp.place === 0 ? 'light' : 'full', seed: id, calm, shadows: !lite, look: who.look });
     if (dead) { c.dispose && c.dispose(); return; }
     const out = new THREE.Group(), turn = new THREE.Group(), inn = new THREE.Group(), blob = new THREE.Mesh(shadowG, shadowM);
     out.add(turn); turn.position.y = 0.95; turn.add(inn); inn.position.y = -0.95; inn.add(c.root); scene.add(out, blob);

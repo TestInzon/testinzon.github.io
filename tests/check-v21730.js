@@ -135,6 +135,8 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
     tp_accounts: 1, tp_active_slot: 1, tp_add_slot: 1, rrgAccountCache: 1, rrgGoogleRedirect: 1, "tpWordsRevealed:": 1, "tpWordsPending:": 1, tp_online_status_: 1, stWholeKeep: 1, tp_rooms_hosted: 1,
     // a guest's own, kept on this device alone (deleting it would lose their only copy)
     rrgGuestProfile: 1, rrgGuestVerses: 1, rrgGuestReview: 1, rrgGuestGoals: 1, tpAchGuestTold: 1,
+    // My house: a guest's shells (they come along to an account made here), the picture on Home's door (it says whose it is)
+    tp_house_guest: 1, tp_house_pic: 1, "tp_house|": 1,
     // helpers whose key is an argument
     rrgActiveSession: 1, tp_fv_solo_live_counter: 1
   };
