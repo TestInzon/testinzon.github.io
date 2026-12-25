@@ -140,6 +140,12 @@ check("Impostor: caught without a clue is no achievement (no throwing a round fo
 check("Impostor: a round that ended early, or one I sat silent through, counts for nothing", only(impPlay([[{ who: "a", voided: true }]])) && only(impPlay([[Object.assign({}, good, { votes: { b: "a" }, silent: ["me"] })]])));
 check("Impostor: two days, or three days with bots alone, are not enough", !impPlay([[poor, 1], [poor, 2], [poor, 2]]).imp_days && !impPlay([1, 2, 3].map(d => [Object.assign({ players: { me: {}, a: { isBot: true }, b: { isBot: true }, c: { isBot: true } } }, poor), d])).imp_days);
 check("Impostor: 19 rounds are not 20; two wins on one side are not both", !impPlay(Array.from({ length: 19 }, () => [poor])).imp_rounds && !impPlay([[good], [good]]).imp_both);
+{ // two impostors: found on day 1 by my vote, the other wins or not; I'm the second one; I went out on day 1 with a clue then
+  const two = o => ({ players: {}, imp: { clues: {}, votes: o.v2 || {}, past: { 1: { clues: { me: { text: "x" }, a: { text: "y" } }, votes: o.v1 || {} } }, result: Object.assign({ impostorId: "a", impostorIds: ["a", "b"], word: "Lamb" }, o.r) } });
+  const F = o => { IMP.t = two(o); return vm.runInContext("impRoundFacts(t, 'me', ['me','a','b','c'])", IMP); };
+  const w = F({ v1: { me: "b", c: "me" }, r: { caught: false } }), x = F({ v2: { me: "a" }, r: { caught: true } }), y = F({ r: { impostorIds: ["a", "me"], caught: false } });
+  check("Impostor: two impostors, a right vote on any day, votes against me on any day, and the second impostor's own win", w.right && w.against === 1 && !w.won && x.right && x.won && !x.against && y.isImp && y.won && y.clued);
+}
 IMP.b = impRoom(good); check("Impostor: a refresh on the results never counts a round twice", vm.runInContext("(function(){ var f = impRoundFacts(b, 'me', ['me','a','b','c']), s = impStoreMerge(null, f, 'R:1', 1); return s.n === 1 && impStoreMerge(s, f, 'R:1', 1) === undefined; })()", IMP));
 check("Impostor: judged after the film, from the room as it stood at the results", /if \(ImpCine\.busy\(\)\)/.test(fn(imp, "impBankRound")) && /if \(!inLobby\) impBankRound\(room\);/.test(imp));
 // A second impostor, or a new way to end a round, changes who "the impostor"

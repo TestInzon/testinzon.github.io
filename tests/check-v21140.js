@@ -72,12 +72,12 @@ check("F&V: an average player on a phone beats the target time on every verse an
 check("F&V: half the first time and 20 seconds stay the least", f.grace(600000, 10) === 300000 && f.grace(1000, 0) === 20000);
 check("F&V: the timer is given the passage's words", /graceMsFor\(submission\.durationMs, submission\.total\)/.test(fv));
 
-// ── Impostor: one clue of up to five words in 45 seconds, a message in the 90 second debate ──
+// ── Impostor: one clue of up to five words in 60 seconds, a message in the 90 second debate ──
 // Writing your own words runs at 19 words a minute against 32.5 copied (Karat et al. 1999).
 const ms = n => { const m = imp.match(new RegExp("const " + n + " = (\\d+) \\* 1000")); return m ? +m[1] * 1000 : 0; };
 const own = (l, n) => n * (l === "ko" ? 7.6 : 5) / c.PACE.keys[l].phone * 60000 * 32.5 / 19, scan = (l, n) => n * 60000 / c.PACE.read[l];
 for (const l of ["en", "ko"]){
-  check("Impostor (" + l + "): time to read nine clues, think and type five words", scan(l, 45) + c.PACE.thinkMs + own(l, 5) < ms("IMP_CLUE_MS") * .85);
+  check("Impostor (" + l + "): time to turn the card, read the twelve words, think and type five words", scan(l, 40) + c.PACE.thinkMs + own(l, 5) < ms("IMP_CLUE_MS") * .85);
   check("Impostor (" + l + "): time to read everyone and write one message in the debate", scan(l, 90) + own(l, 10) < ms("IMP_DEBATE_MS") * .85);
 }
 

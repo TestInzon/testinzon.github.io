@@ -29,7 +29,7 @@ function page(desktop, still){
     node("impSheet", ["impSheetPlayersSlot", "impSheetChatSlot"].map(i => node(i))) ]);
   const ctx = vm.createContext({ console, $: i => byId[i] || null, RRG: {}, impState: { room: null },
     impReducedMotion: () => still, impIsDesktop: () => desktop, requestAnimationFrame: f => f(), setTimeout: f => q.push(f),
-    impSyncStageChrome: d => { byId.impRail.hidden = !(d.stage === "round" && desktop); byId.impSheet.hidden = true; }, impDebateBoost(){}, impSheetSet(){}, impWatching: () => false });
+    impSyncStageChrome: d => { byId.impRail.hidden = !(d.stage === "round" && desktop); byId.impSheet.hidden = true; }, impDebateBoost(){}, impSheetSet(){}, impWatching: () => false, impIsOut: () => false, impDayKey: r => r.round + ".1" });
   vm.runInContext(code + "\nthis.go = function(room){ impState.room = room; impApplyStage(); };", ctx);
   return { byId, go(room){ ctx.go(room); while (q.length) q.shift()(); } };
 }

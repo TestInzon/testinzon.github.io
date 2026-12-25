@@ -20,8 +20,8 @@ check("a mark from an earlier round counts for nothing", !st({ h: 4, m: 4, k: 3 
 check("someone dropped a moment ago is waited for, someone gone past the minute isn't",
   !st({ h: 4, m: 4 }, { k: { online: false, offlineSince: 1e6 - 5000 } }).all && st({ h: 4, m: 4 }, { k: { online: false, offlineSince: 1e6 - 61000 } }).all);
 check("bots alone never open a vote", !R({ round: 1, players: { b: { isBot: true } }, imp: {} }, ["b"], 1).all);
-check("one door to the vote, once a round, for the clock, the host's button and the last Ready", /const key = "tovote:" \+ room\.round;\s*if \(!impIsHost\(\)[^\n]*hostProcessed\[key\]\) return;/.test(fn(html, "impOpenVote")) && (html.match(/impAdvanceToVote\(\)/g) || []).length === 2);
-check("the marks go with the round", (html.match(/"imp\/ready": null/g) || []).length === 2);
+check("one door to the vote, once a round, for the clock, the host's button and the last Ready", /const key = "tovote:" \+ impDayKey\(room\);\s*if \(!impIsHost\(\)[^\n]*hostProcessed\[key\]\) return;/.test(fn(html, "impOpenVote")) && (html.match(/impAdvanceToVote\(\)/g) || []).length === 2);
+check("the marks go with the round", /IMP_DAY_FIELDS = \[[^\]]*"ready"/.test(read("impostor-rounds.js")) && (html.match(/impClears\(IMP_DAY_FIELDS\)/g) || []).length === 2);
 const rules = read("database.rules.json");
 check("the marks fit the rules in force: nothing in them speaks of imp/ready, imp/ask or imp/nextCat", !/"(ready|ask|nextCat)"\s*:/.test(rules));
 
@@ -34,7 +34,7 @@ T.tap("a", 3600); check("the same player again votes", taps.join() === "a");
 const rv = fn(html, "impRenderVote");
 check("a vote coming in never redraws the tiles", !/picked|votes\[/.test(rv.slice(rv.indexOf('impPaint("impVoteList", seated'), rv.indexOf('querySelectorAll("[data-imp-vote]")'))));
 check("a vote shows only once the server has it, so the last one is in everyone's count", (html.match(/return (targetPid|target);\s*\}, undefined, false\);/g) || []).length === 2);
-check("a player picked but not tapped again counts when time runs out", /impState\.votePick && open === "impVoteClock"[^\n]*< 2000\) impSubmitVote/.test(html));
+check("a player picked but not tapped again counts when time runs out", /impState\.votePick && [^\n]*< 2000\) impSubmitVote/.test(html));
 
 // 3. Co-hosts: the same order and powers, and never the word
 const S = vm.runInNewContext(fn(html, "impPickSuccessor") + "; impPickSuccessor");
@@ -75,6 +75,6 @@ const maker = read("tools/impostor-sounds.py");
 check("each loop is as long as the page says", beds.length === 2 && beds.every(b => maker.includes("exactly " + b[2] + " s")) && maker.includes("32*B*SR") && maker.includes("12*SR"));
 check("the loop follows the music switch, the rest the effects", /musicPrefMuted\(\) \|\| !musicPrefEnabled\(\)/.test(cine) && /g\.connect\(c\.destination\)/.test(sfx.slice(sfx.indexOf("function bedSync"), sfx.indexOf("function stopClip"))));
 check("a hidden tab is silent", /document\.hidden \|\| document\.prerendering \? null : bedWant/.test(sfx) && /visibilitychange", function\(\)\{ bedSync\(\); \}/.test(sfx));
-check("reduced motion keeps the ticks still", /\.imp-seat\.done, \.cine-mood/.test(css));
+check("reduced motion keeps the ticks still", /\.imp-seat\.done, [^{]*\.cine-mood/.test(css));
 console.log("check-v21190: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

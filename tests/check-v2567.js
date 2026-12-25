@@ -34,6 +34,14 @@ const NEVER_ONE = {
   "sd.roomFullNote": "the room limit, 10 players",
   "sd.roundPoints": "\"Round 1 points\" is the round's name, not a count",
   "imp.startNeed": "the minimum, IMP_MIN_PLAYERS = 3",
+  "imp.countNeed": "two impostors need IMP_TWO_MIN = 7 players",
+  "imp.countMay": "a long round has IMP_DAYS = 4 votes",
+  "imp.countTwo": "a long round has IMP_DAYS = 4 votes",
+  "imp.eventBackToOne": "IMP_TWO_MIN = 7 players",
+  "imp.goalImpostors": "a long round has IMP_DAYS = 4 votes",
+  "imp.goalGroup": "a long round has IMP_DAYS = 4 votes",
+  "imp.nightQuiet": "IMP_SILENCE_MIN = 5 players",
+  "imp.hushNeed": "IMP_SILENCE_MIN = 5 players",
   "imp.voteLocked": "a ratio (\"1 of 3 votes in\")"
 };
 check("MAX_ACCOUNTS is still above 1", /const MAX_ACCOUNTS = ([2-9]|\d\d)/.test(read("app-common.js")));

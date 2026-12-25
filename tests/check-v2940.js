@@ -4,7 +4,7 @@
 //   2. Korean clues are accepted, and give-aways are caught in both languages;
 //   3. bots give an honest human a fair vote, and never run out of clues;
 //   4. each player's card opens only with that player's key;
-//   5. the round can't hang (tie clock, leavers) and the page's own rules.
+//   5. the round can't hang (ties, leavers) and the page's own rules.
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
@@ -13,7 +13,7 @@ function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n);
 const html = read("impostor.html"), css = read("app.css").replace(/\/\*[\s\S]*?\*\//g, ""), app = read("app-common.js");
 const pure = html.split("//__IMPOSTOR_PURE_START__")[1].split("//__IMPOSTOR_PURE_END__")[0];
 const ctx = vm.createContext({ window: {}, console });
-vm.runInContext(read("impostor-bank.js") + "\n" + pure + "\nthis.G = { BANK: window.IMPOSTOR_BANK, impClueError, impWordForms, impBankEntry, impClueWordScore, impMakeImpostorBrain, impBotFaithfulClue, impBotPickClue, impFreshClues, impBotFaithfulVote, impTallyVotes, impPickRandom, impTieExpired, impBotRandomAvatarId };", ctx);
+vm.runInContext(read("impostor-bank.js") + "\n" + pure + "\nthis.G = { BANK: window.IMPOSTOR_BANK, impClueError, impWordForms, impBankEntry, impClueWordScore, impMakeImpostorBrain, impBotFaithfulClue, impBotPickClue, impFreshClues, impBotFaithfulVote, impTallyVotes, impPickRandom, impBotRandomAvatarId };", ctx);
 const G = ctx.G, words = G.BANK.categories.flatMap(c => c.words);
 
 // 1. The bank.
@@ -49,7 +49,7 @@ function solo(bots, level, n){
     const E = G.BANK.categories[i % 4].words, w = G.impPickRandom(E), imp = 1 + Math.floor(Math.random() * bots);
     const brain = G.impMakeImpostorBrain({ entries: E }, level), by = {}, prior = [];
     for (let p = 0; p <= bots; p++){
-      const c = p === 0 ? { t: G.impPickRandom(OWN) } : p === imp ? brain.giveClue(prior) : G.impBotFaithfulClue(w, level, prior);
+      const c = p === 0 ? { t: G.impPickRandom(OWN) } : p === imp ? brain.giveClue([]) : G.impBotFaithfulClue(w, level, prior);
       prior.push({ text: c.t, ko: c.k }); by["p" + p] = c.t;
     }
     const v = { p0: "p" + (1 + Math.floor(Math.random() * bots)) };
@@ -75,7 +75,7 @@ const bride = G.impBankEntry(G.BANK, "Bridegroom"), echo = [];
 check("no bot repeats a word from an earlier clue" + (echo.length ? " (" + echo[0] + ")" : ""), !echo.length);
 check("the same in Korean, whatever its ending", G.impFreshClues([{ t: "a", k: "혼인 잔치" }, { t: "b", k: "기다림" }], [{ text: "혼인을 기다린 사람들" }]).every(c => c.k !== "혼인 잔치"));
 check("with nothing fresh left it still gives a clue", G.impFreshClues([{ t: "wedding", k: "" }], ["a wedding"]).length === 1);
-const react = vm.runInNewContext("(" + html.slice(html.indexOf("function impBotReactLines("), html.indexOf("function impBotDebateLines(")) + ")");
+const react = vm.runInNewContext(html.slice(html.indexOf("function impImpostorIds("), html.indexOf("// Is the round over")) + "(" + html.slice(html.indexOf("function impBotReactLines("), html.indexOf("function impBotDebateLines(")) + ")");
 const caughtR = { impostorId: "b1", caught: true, stealSuccess: true };
 check("the impostor never says they had no idea or knew it", !["imp.botReact1", "imp.botReact5"].some(k => react("b1", caughtR, {}).includes(k) || react("b1", { impostorId: "b1", caught: false }, {}).includes(k)));
 check("only a bot that voted right says it knew", react("b2", caughtR, { b2: "b1" }).includes("imp.botReact1") && !react("b2", caughtR, { b2: "me" }).includes("imp.botReact1"));
@@ -100,7 +100,9 @@ const lockCode = html.slice(html.indexOf("const IMP_KEY_STORE"), html.indexOf("f
   check("a refreshed page still opens its card", (await a.impOpenCard(out.a, "a")).word === "Alpha and Omega");
 
   // 5. The page.
-  check("a tie has an end", G.impTieExpired({ tie: { endsAt: 5 } }, 6) && !G.impTieExpired({ tie: { endsAt: 5 } }, 4) && !G.impTieExpired({ tie: {} }, 9));
+  const D = vm.runInNewContext("let n = 0; const impSaveDeal = () => saved.push(1), impPickRandom = l => l[n++ % l.length];" + html.slice(html.indexOf("function impDrawTie("), html.indexOf("function impResolveWithAccused(")) + "; impDrawTie", { saved: [] });
+  const deal = {}, first = D(deal, "1.1", ["b", "c"]);
+  check("a tie is drawn once, and a refreshed host doesn't draw again", ["b", "c"].includes(first) && D(JSON.parse(JSON.stringify(deal)), "1.1", ["b", "c"]) === first && D(deal, "1.2", ["b", "c"]) !== first);
   check("a dropped host doesn't close the room", !/onDisconnect\(\)\.set\("closed"\)/.test(html));
   const glue = html.slice(html.indexOf("//__IMPOSTOR_PURE_END__")).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   check("game lines are stored as keys, so each screen reads its own language", !/impChatPushEvent\(|impChatPush\([^)]*RRG\.t\(/.test(glue));

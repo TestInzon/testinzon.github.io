@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.133.0] — 2026-12-25 AEDT — Impostor: clues all at once, nights, a second impostor, and ties drawn
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.132.0). **Asked by:** the owner, 25 Dec 2026: everyone writes at once and the clues are shown one by one; "a night and day system"; a second impostor from seven players; "cinematic mode … if you turn it off, it's fast mode"; and a tie picked "at random between the tied ones". **Files:** impostor.html, impostor-rounds.js (NEW: the days), impostor-cine.js/.css, app-common.js, stamp.html and fast-victorious.html (the name box, sooner), tests/check-v21330.js (NEW), seven older checks. EN + KO.
+
+- **Clues:** everyone writes at the same time, 60 seconds, over as soon as all have written. Then the clues go up one at a time in a drawn order (3 seconds each, 2.4 with more than six players), and someone who wrote nothing is shown last with "no clue". A clue still in the box when time runs out is sent.
+- **Nobody can read a clue early:** it is locked to the host's key on its writer's device, and the key is published only when the writing is over. The bots' clues stay on the host's device until then.
+- **Cinematic mode** (a lobby switch, on by default, host and co-hosts, everyone reads it): every day starts with a night of 20 seconds at most. The impostor silences one player, who still writes a clue but can't talk or vote that day; never the same player twice running. Everyone else picks who they suspect, so all screens and all data look equally busy. Under five players the night is only a scene (measured: at five it costs the group about 5 rounds in 100, at three about 30). Off is fast mode: no nights, shorter scenes and reveals.
+- **Two impostors** (a lobby choice, from seven players, one by default; the lobby counts down to it and falls back below seven): they know each other. The round goes on with new clues and the same word until both are found, they equal the others in number, or four votes are over. Either one getting away pays both. The last guess is only for the last one found.
+- **Voted out:** they see the impostors, the word and the night's picks, and have a chat of their own. That reaches their device only once they are out, judged by the host's own list.
+- **A tie** is drawn by the game, once, the same everywhere, and shown as a short clash. The host's 30 seconds to pick are gone.
+- **For the camera and the narrator:** the document gets "imp:moment" events (deal, night, morning, morning-quiet, clues, clue, debate, vote, vote-last, tie, banished, was-impostor, was-innocent, guess, innocents-win, impostors-win) with the round, the day and the mode. They never carry a secret.
+- **Fixed:** the name box could flash before the sign-in answered; ten results opened on their middle on a phone.
+- No Firebase rules change.
+
 ## 🚀 [2.132.0] — 2026-12-25 AEDT — Impostor has its own achievements
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.131.0). **Asked by:** the owner, 25 Dec 2026: "let's make impostor achievements and show them as well", and, once the badges had been shown, "let's place everything straight away into the test". **Files:** impostor.html, app-common.js, tools/build-badges.js, badges/imp_*.svg (NEW), tests/check-v21180.js. EN + KO.

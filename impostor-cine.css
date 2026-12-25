@@ -71,7 +71,6 @@
 .cine-under{ min-height:150px; display:flex; flex-direction:column; align-items:center; gap:8px; max-width:440px; font-size:1rem; line-height:1.4; }
 .cine-under .imp-role{ margin:0; font-size:1.35rem; font-weight:800; color:#FFD24A; }
 .cine-hint{ font-weight:700; color:#FFD24A; opacity:0; animation:cineFade .4s ease-out 1s both; }
-.cine-turn{ font-weight:600; color:#CFE2FF; }
 .cine-go, .cine-go:hover{ margin-top:4px; min-width:170px; }
 /* who the room chose */
 .cine-plate{ min-height:52px; display:flex; align-items:center; justify-content:center; gap:12px; font-size:1.3rem; transition:opacity .4s ease; }
@@ -86,6 +85,7 @@
 .cine-mood{ position:fixed; inset:0; z-index:1100; pointer-events:none; background:radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(3,10,30,.46) 100%); animation:cineMood 2.3s ease-in-out infinite; }
 .cine-mood[data-mood="steal"]{ background:radial-gradient(ellipse at 50% 45%, transparent 48%, rgba(122,12,8,.5) 100%); }
 .cine-mood.fast{ animation-duration:1.24s; }
+.cine-mood[data-mood="night"]{ background:radial-gradient(ellipse at 50% 40%, rgba(6,16,44,.18) 30%, rgba(3,8,26,.72) 100%); }
 @keyframes cineMood{ 0%,100%{ opacity:.6; } 50%{ opacity:1; } }
 /* the board: your turn, and the results */
 #impClueRow.cine-spot{ animation:cineSpot .7s cubic-bezier(.2,.8,.2,1); }
@@ -96,6 +96,7 @@
 #impStageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) #impRoundArea:not(.hidden){ display:flex; flex-direction:column; }
 #impStageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impCategoryLine, #impGrid, #impRevealBox){ order:5; }
 #impStageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impClueArea, #impChatInline){ order:3; }
+#impStageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impGhostBox, #impHushNote){ order:0; }
 #impStageRoot[data-beat="results"] :is(#impCategoryLine, #impGrid, #impRevealBox){ display:none; }
 /* v2.130.0: ready, voted, the phrases, and who voted for whom */
 #impLobbyPanel{ position:relative; }
@@ -132,6 +133,42 @@
 #impRail .imp-quick button{ min-height:32px; padding:3px 10px; font-size:.84rem; }
 #impStageRoot[data-beat="debate"] #impRail .sd-rail-players{ min-height:84px; flex-shrink:3; }
 #impStageRoot[data-beat="debate"] #impRail .chat-wrap{ margin-top:8px; padding-top:8px; }
+/* a tie: the faces come at each other, and the light hops between them */
+.cine-duel{ display:flex; flex-wrap:wrap; justify-content:center; gap:18px 26px; padding:14px 0; }
+.cine-duel > span{ display:flex; flex-direction:column; align-items:center; gap:8px; width:112px; opacity:.5; transform:scale(.92); transition:transform .12s ease, opacity .12s ease; }
+.cine-duel .avatar-img{ width:92px; height:92px; border-radius:50%; border:4px solid #FFF; }
+.cine-duel b{ font-size:1.05rem; max-width:100%; overflow-wrap:anywhere; }
+.cine-duel > span.lit{ opacity:1; transform:scale(1.12); }
+.cine-duel > span.lit .avatar-img{ border-color:#FFD24A; box-shadow:0 0 0 6px rgba(255,210,74,.25); }
+.cine-duel.done > span:not(.lit){ opacity:.25; }
+.cine-duel.two > span:first-child{ animation:cineFromLeft .7s cubic-bezier(.2,1.2,.4,1) backwards; }
+.cine-duel.two > span:last-child{ animation:cineFromRight .7s cubic-bezier(.2,1.2,.4,1) backwards; }
+@keyframes cineFromLeft{ from{ transform:translateX(-60vw) rotate(-14deg); } }
+@keyframes cineFromRight{ from{ transform:translateX(60vw) rotate(14deg); } }
+/* v2.133.0: the lobby's choices, the night, the clue being shown, out and silenced */
+.imp-set{ margin:12px 0; } .imp-set .note{ margin:2px 0 0; }
+.imp-count{ display:flex; align-items:center; gap:12px; font-weight:600; }
+.imp-count .theme-seg-btn{ min-width:52px; }
+.imp-mode{ font-weight:600; }
+#impNightList{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }
+#impNightList .imp-vote-btn{ min-height:60px; border-radius:18px; min-width:0; overflow-wrap:anywhere; text-align:left; font-weight:700; }
+#impNightList .imp-vote-btn:disabled{ opacity:.55; }
+#impRoundArea.imp-night :is(#impGrid, #impCategoryLine), #impStageRoot[data-beat="reveal"] :is(#impGrid, #impCategoryLine, #impRevealBox){ display:none; }   /* one thing to look at */
+.imp-spot{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:18px 14px 14px; margin:8px 0 12px; border-radius:22px; text-align:center; color:#F4F7FC; background:radial-gradient(circle at 50% 30%, #12305F 0%, #081634 70%, #050E22 100%); min-height:210px; justify-content:center; box-sizing:border-box; }
+.imp-spot.hidden{ display:none; }
+.imp-spot-face .avatar-img{ width:72px; height:72px; border-radius:50%; border:3px solid #FFF; display:block; }
+.imp-spot b{ font-size:1.05rem; }
+.imp-spot .imp-spot-clue{ margin:0; font-size:clamp(1.35rem, 6vw, 2rem); font-weight:800; line-height:1.2; text-wrap:balance; overflow-wrap:anywhere; }
+.imp-spot .imp-spot-clue.none{ color:#AFC6EA; font-size:1.2rem; }
+.imp-spot small{ color:#AFC6EA; font-size:.86rem; }
+.imp-before{ display:block; color:var(--ink-mid); font-size:.86rem; }
+.imp-ghost{ border:1px solid var(--border); border-radius:var(--radius-4); background:var(--inset); padding:12px 14px; margin:12px 0; }
+.imp-ghost.hidden{ display:none; } .imp-ghost p{ margin:4px 0; }
+.imp-hush{ font-weight:600; padding:9px 12px; border-radius:var(--radius-3); background:var(--inset); }
+.imp-hush.hidden{ display:none; }
+.imp-hush.mine{ background:#5A2A86; color:#FFF; }
+.chat-msg.chat-ghost{ font-style:italic; opacity:.85; }
+.cine-clear .avatar-img{ width:64%; height:auto; border-radius:50%; border:4px solid #FFF; }
 .imp-res-vote{ display:flex; align-items:center; gap:5px; font-size:.86rem; font-weight:500; color:var(--ink-mid); }
 .imp-res-vote .tp-ic{ margin:0; }
 .imp-res-vote.right{ color:#12875A; font-weight:700; }
@@ -148,9 +185,9 @@
 @keyframes cineVote{ 0%{ opacity:0; transform:translateY(-26px) scale(1.7); } 100%{ opacity:1; transform:none; } }
 .cine-tally-row.top{ background:#B3200F; transform:scale(1.04); }
 .cine-tally.settled .cine-tally-row:not(.top){ opacity:.4; }
-#impStageRoot[data-beat="vote"] #impVoteList, #impTieList{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }
-#impVoteList .imp-vote-btn, #impTieList .imp-vote-btn{ min-height:64px; font-size:1.05rem; font-weight:700; border-radius:18px; min-width:0; overflow-wrap:anywhere; text-align:left; }
-#impVoteList .avatar-img, #impTieList .avatar-img{ width:44px; height:44px; flex:none; }
+#impStageRoot[data-beat="vote"] #impVoteList{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }
+#impVoteList .imp-vote-btn{ min-height:64px; font-size:1.05rem; font-weight:700; border-radius:18px; min-width:0; overflow-wrap:anywhere; text-align:left; }
+#impVoteList .avatar-img{ width:44px; height:44px; flex:none; }
 @keyframes cineSpot{ 0%{ transform:scale(.95); opacity:.3; } 45%{ transform:scale(1.03); opacity:1; } 100%{ transform:none; } }
 .imp-res-list li{ display:flex; align-items:center; gap:10px; }
 .imp-res-list .imp-res-who{ flex:1; min-width:0; overflow-wrap:anywhere; }
@@ -170,5 +207,5 @@
 .cine.still, .cine.still *, .cine.still::after{ animation:none !important; transition:none !important; }
 .cine.still .cine-hint{ opacity:1; }
 @media (prefers-reduced-motion: reduce){
-  .imp-seat.done, .cine-mood, #impClueRow.cine-spot, #impClueList li.cine-land, .cine-pop, .cine-rise .imp-res-list li{ animation:none !important; }
+  .imp-seat.done, .imp-spot .cine-in, .cine-mood, #impClueRow.cine-spot, #impClueList li.cine-land, .cine-pop, .cine-rise .imp-res-list li{ animation:none !important; }
 }

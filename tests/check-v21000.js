@@ -34,7 +34,7 @@ function stage(lang, opt){
     Object.defineProperty(n, "textContent", { get: () => n._t, set: v => { n._t = v; log.push({ at: clock, cls, text: v }); } });
     return n;
   };
-  const body = [], els = {};
+  const body = [], els = {}, moments = [];
   const ctx = vm.createContext({
     console, performance: { now: () => clock }, Date, Math, Number, String, Object, Infinity,
     setTimeout: (f, ms) => { q.push({ at: clock + (ms || 0), f, id: ++id }); return id; }, clearTimeout: i => { const k = q.findIndex(x => x.id === i); if (k >= 0) q.splice(k, 1); },
@@ -47,12 +47,14 @@ function stage(lang, opt){
     impReducedMotion: () => !!opt.still, impIsDesktop: () => false, impNowMs: () => clock, impServerNow: () => clock, impRestTaps: ms => { ctx.rested = ms; }, musicPrefMuted: () => !!opt.muted, musicPrefEnabled: () => true, musicPrefVolume: () => .5,
     impSeatedIds: r => Object.keys(r.players), encodeURIComponent,
     impPlayerName: (r, pid) => (r.players[pid] || {}).name || "?", impWordLabel: w => w, impCategoryLabel: i => "CAT", impWatching: (r, pid) => !!opt.watching,
-    impState: { code: "ABC", playerId: "me", room: null, myReveal: null }
+    impState: { code: "ABC", playerId: "me", room: null, myReveal: null },
+    impMoment: n => moments.push(n), impCinematic: r => ((r || {}).imp || {}).cinematic !== false, impCanWrite: () => false, impLong: i => ((i || {}).days || 1) > 1, IMP_SILENCE_MIN: 5, IMP_DAYS: 4
   });
+  vm.runInContext(["impImpostorIds", "impCardNote"].map(n => html.slice(html.indexOf("function " + n + "("), html.indexOf("\n}", html.indexOf("function " + n + "(")) + 2).replace(/^(function impImpostorIds.*)[\s\S]*$/, "$1")).join("\n"), ctx);
   ctx.window.TPSfx = { play: (n) => { sounds.push({ at: clock, n }); } };
   vm.runInContext(code, ctx);
   const cine = ctx.window.ImpCine;
-  return { ctx, cine, log, sounds, handlers, els, get root(){ return body[0]; }, get clock(){ return clock; },
+  return { ctx, cine, moments, log, sounds, handlers, els, get root(){ return body[0]; }, get clock(){ return clock; },
     draw(room){ ctx.impState.room = room; cine.sync(room); },
     run(ms){ const end = clock + ms; for (;;){ q.sort((a, b) => a.at - b.at || a.id - b.id); if (!q.length || q[0].at > end) break; const j = q.shift(); clock = Math.max(clock, j.at); j.f(); } clock = end; },
     tap(){ body[0].on.click({}); }, lines: () => log.filter(l => l.text !== undefined).map(l => l.text), shown: () => log.map(l => l.html || l.text || "").join("\n") };
@@ -116,12 +118,14 @@ for (const lang of ["en", "ko"]){
   check(L + "an innocent is named first, not unmasked", order()[0] >= 0 && !s.root.parts[".cine-card"].cls.has("is-open"));
   s.run(12000); const o = order();
   check(L + "not caught: chosen, innocent, the impostor is, the wolf", o[0] < o[1] && o[1] < o[2] && o[2] < o[3] && s.lines().includes(T("imp.cineAway", { name: "Nathan" })));
-  // v2.100.1: a tie gets its own title, once, and only while nobody has picked
-  s = stage(lang); s.draw(at("vote")); s.draw(at("vote", { tie: { leaders: ["me", "a"] } })); s.run(100);
-  check(L + "a tie is announced, over a board that still takes taps", s.shown().includes(T("imp.cineTie").replace(/&/g, "&amp;")) && s.root.cls.has("soft"));
-  const ties = () => s.log.filter(l => (l.html || "").includes(T("imp.cineTie"))).length; const one = ties();
-  s.run(3000); s.draw(at("vote", { tie: { leaders: ["me", "a"] } })); s.run(100);
-  check(L + "and only once", ties() === one);
+  // v2.133.0: a tie is drawn, and shown as a clash between the count and the verdict
+  for (const [pick, ends] of [["a", "steal"], ["b", "results"]]){
+    const r = ends === "steal" ? { accusedId: "a", tied: ["a", "b"] } : RES({ accusedId: "b", caught: false, tied: ["a", "b"] });
+    s = stage(lang); s.draw(at("vote", { votes: { me: "a", a: "b" } })); s.draw(at(ends, { votes: { me: "a", a: "b" }, result: r })); s.run(15000);
+    const say = [T("imp.cineTie"), T("imp.cineDrawn", { name: P[pick].name }), T("imp.cineChose", { name: P[pick].name })].map(x => s.shown().indexOf(x));
+    check(L + "a tie: the clash, the draw, then the verdict (" + ends + ")", say.every(x => x >= 0) && say[0] < say[1] && say[1] < say[2] && s.moments.indexOf("tie") >= 0);
+    check(L + "the clash never says who the impostor is (" + ends + ")", !/back-wolf|impostor/i.test(s.shown().slice(say[0], say[1]).replace(/임포스터/g, "impostor")));
+  }
   // taps
   s = stage(lang); s.draw(at("vote")); s.draw(at("results", { result: RES({ accusedId: "b", caught: false }) })); s.run(100); s.tap();
   check(L + "the tap that voted doesn't skip the film", !s.lines().includes(T("imp.cineInnocent", { name: "Joel" })));
@@ -153,6 +157,6 @@ check("animations move transform and opacity only", moved.length > 20 && moved.e
 check("reduced motion switches every one off", /\.cine\.still, \.cine\.still \*, \.cine\.still::after\{ animation:none !important; transition:none !important; \}/.test(css));
 check("a film catches taps, a title doesn't", /\.cine\.soft\{[^}]*pointer-events:none/.test(css) && !/\.cine\.solid\{[^}]*pointer-events:none/.test(css));
 check("the page loads both files with its version", /impostor-cine\.css\?v=[\d.]+"/.test(html) && /impostor-cine\.js\?v=[\d.]+"/.test(html));
-check("the first clue gets its time back after the deal", /"imp\/turnEndsAt": impTurnDeadline\(\) \+ IMP_DEAL_MS/.test(html));
+check("the first night, or the first clue, gets its time back after the deal", /impDayOpen\(updates, room, IMP_DEAL_MS, seated\.length\)/.test(html));
 console.log("check-v21000: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

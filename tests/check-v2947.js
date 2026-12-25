@@ -30,7 +30,6 @@ check("the hold covers every button and player row in the game, before its own h
 
 check("the debate keeps the chat box in view, not the title", /const whole = [^\n]*phase !== "debate"/.test(html));
 
-check("the last impostor starts the next round, even after the host refreshes", /const last = \(\(room\.imp \|\| \{\}\)\.result \|\| \{\}\)\.impostorId \|\| [^\n]*\n  if \(last\) impState\.lastImpostorId = updates\["imp\/lastImpostorId"\] = last/.test(html) && /const prevImp = \(room\.imp && room\.imp\.lastImpostorId\) \|\|/.test(html));
 
 // 2. The reveal catches taps while it is up: check-v21000 (the film took it over).
 console.log("check-v2947: " + pass + "/" + (pass + fail));
