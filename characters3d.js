@@ -120,7 +120,7 @@ export const REACTIONS = {
 
 /* ---------- files ---------- */
 const BASE = new URL('./characters3d/', import.meta.url).href;
-const version = '?v=4'; // raise this number whenever a file in characters3d/ changes
+const version = '?v=5'; // raise this number whenever a file in characters3d/ changes
 /* files are stored squeezed (.glb.gz); a browser that can't unsqueeze them takes the plain one */
 const SQUEEZED = typeof DecompressionStream === 'function';
 function bytes(key) {
@@ -272,7 +272,7 @@ function makeMaterial(tex, F, opts) {
       /* soft edge light and a little glow through the skin, as on the sheets */
       .replace('#include <opaque_fragment>', `{ /* shade on the sheets is warm and full of colour, never grey */
           float dm = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) + .002, li = dot(outgoingLight, vec3(.3, .55, .15)) / (dot(diffuseColor.rgb, vec3(.3, .55, .15)) + .002);
-          vec3 wm = pow((diffuseColor.rgb + .002) / dm, vec3(.20 * (1. - smoothstep(.45, 1.15, li)))); outgoingLight *= mix(wm / dot(wm, vec3(.3, .55, .15)), vec3(1.), cGloss);
+          vec3 wm = pow((diffuseColor.rgb + .002) / dm, vec3(.14 * (1. - smoothstep(.45, 1.15, li)))); outgoingLight *= mix(wm / dot(wm, vec3(.3, .55, .15)), vec3(1.), cGloss);
           float fr = 1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.);
           outgoingLight += diffuseColor.rgb * (.05 + .05 * diffuseColor.rgb) * (1. - cGloss);
           outgoingLight += diffuseColor.rgb * uRim * (.16 * fr + .60 * fr * fr * fr) * (1. - cGloss) * mix(.55, 1., vMask.b); }

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.246.0] — 2026-12-25 AEDT — The 3D characters' fur: browns closer to the sheets, light and dark hairs
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, same request as 2.242.0; seen when the ten stood beside their sheets. **Files:** characters3d/ (pictures of Paddy, Wally, Wommy, Roo, Koda, Kiki, Maggie), characters3d.js. No Firebase change.
+
+- Paddy and Wally were a little too orange: the browns were measured over the whole body on the sheets and set again.
+- Hairs now go from dark to pale as on the sheets, and the pale fronts are smoother.
+
 ## 🚀 [2.244.0] — 2026-12-25 AEDT — The owner's new covers, backgrounds and Impostor card, everyone with their accessory
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** assets/covers (8 NEW, 8 old out), assets/backdrops (12 NEW, 6 old out, full-size pictures in source/), assets/cards/impostor-front-accessories.webp (NEW), app.css, impostor-cine.css, fv-cine.css, app-common.js, home.html, impostor-cine.js, tests/check-v2532.js, check-v21000.js
