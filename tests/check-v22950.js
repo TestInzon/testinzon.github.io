@@ -5,7 +5,7 @@
 //   · the first icon isn't the black line dove, or a pick isn't what gets installed (Android, iPhone, Test, Live)
 //   · Chrome's offer for the icon before is still used after another is picked, or the button goes grey meanwhile
 //   · an iPhone shows the steps on a page that came with another icon
-//   · a dove is cut off by a phone's icon shape, or lost in the white
+//   · a dove is cut off by a phone's icon shape, or lost in the white, or its 13 doesn't stand in the middle
 //   · the pick doesn't follow the account, or stays for the next person
 //   · a drawing leaves its picture, a thing's name or a line is missing in either language
 // node tests/check-v22950.js
@@ -17,19 +17,21 @@ const src = read("homescreen.js"), app = read("app-common.js"), set = read("sett
 // ── the tab ──
 for (const f of fs.readdirSync(root).filter(f => /\.html$/.test(f) && f !== "showdown.html")){
   const s = read(f), icons = s.match(/<link rel="(?:shortcut )?icon"[^>]*>/g) || [];
-  check(f + ": the dove in its tab, drawn, and a picture for browsers that take none", icons.length === 2 && /href="assets\/favicon\.ico\?i=4" sizes="32x32"/.test(icons[0]) && /type="image\/svg\+xml" href="assets\/favicon\.svg\?i=4"/.test(icons[1]), icons);
+  check(f + ": the dove in its tab, drawn, and a picture for browsers that take none", icons.length === 2 && /href="assets\/favicon\.ico\?i=5" sizes="32x32"/.test(icons[0]) && /type="image\/svg\+xml" href="assets\/favicon\.svg\?i=5"/.test(icons[1]), icons);
 }
 for (const f of fs.readdirSync(root).filter(f => /\.(html|js|css|webmanifest)$/.test(f))) check(f + ": no icon that is gone", !/favicon-(16|32|48|512)|apple-touch-icon(-test)?\.png|homescreen\/(icon|maskable)-/.test(read(f)));
 // v2.306.0, the owner, 26 Dec 2026: "maybe the favicon can be white circle with the logos on top"
 const tab = read("assets/favicon.svg"), num = re => (re.exec(tab) || []).slice(1).map(Number), [vx, vy, vw, vh] = num(/viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"/), [cx, cy, cr] = num(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="#FFFFFF"\/>/);
 check("a white circle that fills the tab's square, first, the blue dove on it, the same on every tab", vw === vh && Math.abs(2 * cr - vw) < .2 && Math.abs(cx - cr - vx) < .2 && Math.abs(cy - cr - vy) < .2 && tab.indexOf("<circle") < tab.indexOf('<g fill="#0064D1">') && !/prefers-color-scheme|<rect/.test(tab));
 { const ends = [...tab.matchAll(/ d="([^"]+)"/g)].flatMap(m => { let x = 0, y = 0; return [...m[1].matchAll(/([MLHVC])([^MLHVCZ]*)/g)].flatMap(([, c, r]) => { const n = r.match(/\d+(\.\d+)?/g).map(Number); if (c === "H") x = n[0]; else if (c === "V") y = n[0]; else return Array.from({ length: n.length / (c === "C" ? 6 : 2) }, (_, k) => { const at = c === "C" ? 6 * k + 4 : 2 * k; x = n[at]; y = n[at + 1]; return [x, y]; }); return [[x, y]]; }); });
-  const far = Math.max(...ends.map(p => Math.hypot(p[0] - cx, p[1] - cy))) / cr; check("the dove fills the circle well, and no feather touches the edge", ends.length > 30 && far > .85 && far < .96, far);
-  const xs = ends.map(p => p[0]), lean = ((Math.min(...xs) + Math.max(...xs)) / 2 - cx) / (Math.max(...xs) - Math.min(...xs)); check("in the tab it leans to the right like the app icon", lean > .06 && lean < .08, lean);
+  const far = Math.max(...ends.map(p => Math.hypot(p[0] - cx, p[1] - cy))) / cr; check("the dove fills the circle well, and no feather touches the edge", ends.length > 30 && far > .78 && far < .96, far);
+  const xs = ends.map(p => p[0]), ys = ends.map(p => p[1]), foot = Math.max(...ys);
+  // the 3 without its feather tips: outside the hole of its lower bowl (1088.4) as thick as at its foot (from 1156.4 down)
+  check("in the tab the 13 stands in the middle, as in the app icons", Math.abs((Math.min(...xs) + 1088.4 + foot - 1156.4) / 2 - cx) < 1 && Math.abs((Math.min(...ys) + foot) / 2 - cy) < 1, [cx, cy]);
   for (const n of [16, 32, 48]){ const at = (460.5 - vx) / vw * n; check("the 1 stands on a whole pixel at " + n, Math.abs(at - Math.round(at)) < .02, at); } }
 const ico = fs.readFileSync(path.join(root, "assets/favicon.ico")); check("the picture has 16, 32 and 48", ico.readUInt16LE(4) === 3 && [0, 1, 2].map(i => ico[6 + 16 * i]).sort((a, b) => a - b).join() === "16,32,48");
 check("the tab's icon doesn't follow the pick", !/rel="icon"|favicon/.test(src));
-check("a notice wears the dove too", [app, read("origin.html")].every(s => /icon: "assets\/favicon-192\.png\?i=4"/.test(s)) && fs.existsSync(path.join(root, "assets/favicon-192.png")));
+check("a notice wears the dove too", [app, read("origin.html")].every(s => /icon: "assets\/favicon-192\.png\?i=5"/.test(s)) && fs.existsSync(path.join(root, "assets/favicon-192.png")));
 
 // ── the drawings: his two doves, whole ──
 for (const [f, n] of [["dove-line.svg", 3], ["dove-solid.svg", 2]]){ const d = (read("tools/" + f).match(/<path d="[^"]+"/g) || []), num = d.join(" ").match(/\d+(\.\d+)?/g).map(Number); check(f + ": its parts, inside the sheet", d.length === n && num.every(v => v >= 0 && v <= 1600)); }
@@ -44,17 +46,22 @@ check("no TEST band: Test and Live share the pictures, the name tells them apart
 const inkOf = f => {
   const b = fs.readFileSync(path.join(root, f)), n = b.readUInt32BE(16), bits = b[24], kind = b[25]; let i = 8, pal = null; const idat = [];
   while (i < b.length){ const len = b.readUInt32BE(i), t = b.toString("latin1", i + 4, i + 8), dta = b.subarray(i + 8, i + 8 + len); if (t === "PLTE") pal = dta; if (t === "IDAT") idat.push(dta); i += 12 + len; }
-  const raw = require("zlib").inflateSync(Buffer.concat(idat)), many = kind === 2 ? 3 : 1, bpp = Math.max(1, many * bits >> 3), row = Math.ceil(n * many * bits / 8); let up = Buffer.alloc(row), far = 0, sum = 0, all = 0, x0 = n, x1 = 0, y0 = n, y1 = 0;
+  const raw = require("zlib").inflateSync(Buffer.concat(idat)), many = kind === 2 ? 3 : 1, bpp = Math.max(1, many * bits >> 3), row = Math.ceil(n * many * bits / 8); const dark = []; let up = Buffer.alloc(row), far = 0, sum = 0, all = 0, x0 = n, x1 = 0, y0 = n, y1 = 0;
   for (let y = 0; y < n; y++){ const how = raw[y * (row + 1)], cur = Buffer.from(raw.subarray(y * (row + 1) + 1, (y + 1) * (row + 1)));
     for (let k = 0; k < row; k++){ const l = k < bpp ? 0 : cur[k - bpp], u = up[k], c = k < bpp ? 0 : up[k - bpp], p = l + u - c, pa = Math.abs(p - l), pb = Math.abs(p - u), pc = Math.abs(p - c); cur[k] += [0, l, u, (l + u) >> 1, pa <= pb && pa <= pc ? l : pb <= pc ? u : c][how]; }
-    for (let x = 0; x < n; x++){ const red = kind === 2 ? cur[3 * x] : pal[3 * ((cur[x * bits >> 3] >> (8 - bits - (x * bits & 7))) & ((1 << bits) - 1))]; all += 255 - red; sum += (255 - red) * (x + .5); if (red < 200){ far = Math.max(far, Math.hypot(x + .5 - n / 2, y + .5 - n / 2)); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+    for (let x = 0; x < n; x++){ const red = kind === 2 ? cur[3 * x] : pal[3 * ((cur[x * bits >> 3] >> (8 - bits - (x * bits & 7))) & ((1 << bits) - 1))]; all += 255 - red; sum += (255 - red) * (x + .5); dark.push(red < 140); if (red < 200){ far = Math.max(far, Math.hypot(x + .5 - n / 2, y + .5 - n / 2)); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
     up = cur; }
-  return { far: far / n, up: Math.abs(y0 + y1 + 1 - n) / 2 / n, side: (x0 + x1 + 1 - n) / 2 / (x1 - x0 + 1), weight: (sum / all - n / 2) / (x1 - x0 + 1), tall: (y1 - y0 + 1) / n };
+  // the number 13 in the picture, found by its strokes; what is left over of the dove (beak, feather tips, tail) doesn't count
+  const at = (x, y) => dark[Math.round(y) * n + Math.round(x)], h = y1 - y0 + 1; let left = x0, right = x1 + 1, top = y0;
+  if (/solid/.test(f)){ const y = y0 + .729 * h, foot = x0 + .5 * h; let x = Math.round(x0 + .05 * h), thick = 2; while (at(x, y)) x++; while (!at(x, y) && x < n) x++; while (at(foot, y1 - thick)) thick++; right = x + thick; }
+  else { const y = y1 - .013 * h; left = 0; while (!at(left, y) && left < n) left++; const stem = left + .111 * h; top = 0; while (!at(stem, top) && top < n) top++; }
+  return { far: far / n, side: (left + right) / 2 / n - .5, up: (top + y1 + 1) / 2 / n - .5, weight: (sum / all - n / 2) / (x1 - x0 + 1), tall: h / n };
 };
 for (const v of ["line-black", "line-blue", "solid-black", "solid-blue"]) for (const [w, least, most] of [["android-192", .24, .295], ["android-512", .24, .295], ["icon-192", .38, .47], ["icon-512", .38, .47], ["apple", .38, .47]]){
-  const m = inkOf("assets/homescreen/" + v + "-" + w + ".png"); check(v + "-" + w + ": the dove whole after the phone's cut, not lost either", m.far >= least && m.far <= most && m.up < .01, m);
-  // The owner, 26 Dec 2026, on the solid one: "while the logo is in the middle, it feels misaligned and pushing left". Its thick 1 weighs on the left, so the plain middle of the outline is wrong for it.
-  check(v + "-" + w + ": looks centred: " + (/^solid/.test(v) ? "the weight a little right of the middle" : "thin lines, so the outline in the middle"), /^solid/.test(v) ? m.weight > .012 && m.weight < .037 : Math.abs(m.side) < .012, m);
+  const m = inkOf("assets/homescreen/" + v + "-" + w + ".png"); check(v + "-" + w + ": the dove whole after the phone's cut, not lost either", m.far >= least && m.far <= most, m);
+  // The owner, 26 Dec 2026: "it feels misaligned and pushing left", then: "if it can actually prioritise putting 13 in the middle". So the number is centred, not the dove's outline.
+  check(v + "-" + w + ": the 13 stands in the middle, sideways and up and down", Math.abs(m.side) < .008 && Math.abs(m.up) < .008, m);
+  check(v + "-" + w + ": and neither side weighs more", Math.abs(m.weight) < .02, m);
 }
 for (const f of fs.readdirSync(root).filter(f => /webmanifest$/.test(f))) check(f + ": the picture that Android cuts is the one made for it", JSON.parse(read(f)).icons.every(i => (i.purpose === "maskable") === /-android-\d+\.png\?i=\d+$/.test(i.src)));
 
@@ -101,5 +108,6 @@ check("the account keeps it", /rrgWatchPref\("appIcon", function\(v\)\{ rrgPrefA
   const n = word("set.hsi.note"), m = word("set.hsi.noteAdded"); check("nothing is promised for an icon that is there already", !!n && !!m && [n, m].every(x => /may/.test(x[1]) && /수 있어요/.test(x[2])));
   check("a name for each, and which is on, for who can't see them", /aria-label", RRG\.t\("set\.hsi\." \+ v\)/.test(set) && /aria-pressed", String\(v === now\)/.test(set));
   check("the ring's corner is the icon's plus the gap", /\.hs-icon, \.hs-icon:hover\{[^}]*padding:4px; border:3px[^}]*border-radius:calc\(var\(--hr\) \+ 7px\)/.test(css) && /\.hs-icon img\{[^}]*border-radius:var\(--hr\)/.test(css));
+  if (process.argv[2] === "show") for (const v of FOUR) console.log(v, JSON.stringify(inkOf("assets/homescreen/" + v + "-icon-512.png")), JSON.stringify(inkOf("assets/homescreen/" + v + "-android-192.png")));
   console.log((fail ? "" : "PASS  ") + "check-v22950: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
 })();

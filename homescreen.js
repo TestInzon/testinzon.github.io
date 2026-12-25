@@ -63,7 +63,7 @@
   // is kept like the other choices (tp_acct_appIcon, prefs/appIcon on the account).
   // The tab's icon is the same for all and stands in the page. An icon that is on a
   // phone already stays (iPhone) or changes when Chrome likes to ask (Android).
-  var PICS = "?i=2";   // raised when the pictures change (tools/build-app-icons.py)
+  var PICS = "?i=3";   // raised when the pictures change (tools/build-app-icons.py)
   var ICONS = ["line-black", "line-blue", "solid-black", "solid-blue"];
   var test = /^testinzon\./.test(w.location.hostname), tag = test ? "-test" : "", worn = "", first = "";
   function icon(){

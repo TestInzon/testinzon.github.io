@@ -2413,7 +2413,7 @@ function rrgNotifyFire(evt){
   }
   if (!rrgNotifyDecide(evt)) return false;
   try {
-    const n = new window.Notification(evt.title, { body: evt.body, tag: evt.tag, icon: "assets/favicon-192.png?i=4" });
+    const n = new window.Notification(evt.title, { body: evt.body, tag: evt.tag, icon: "assets/favicon-192.png?i=5" });
     n.onclick = function(){
       try { window.focus(); } catch(e){}
       rrgGo(evt.url);

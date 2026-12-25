@@ -12,10 +12,10 @@
 # · His line is 14 of 1600 wide and fades to grey on a phone, so the icons draw it twice as
 #   wide; the 1 then starts a little lower, to keep the gap under the dove's neck.
 # · Test and Live share the pictures; only the name under them differs.
-# · "In the middle" is judged by eye. The solid dove's outline can be centred and still look
-#   pushed to the left, because the thick 1 stands there (the owner, 26 Dec 2026). LEAN moves
-#   a dove to the right by that part of its width. A new drawing needs a new look at this:
-#   tests/check-v22950.js measures where the weight of each picture lies.
+# · The number stands in the middle, sideways and up and down (the owner, 26 Dec 2026: "if it can
+#   actually prioritise putting 13 in the middle"), not the outline of the whole dove. Beak,
+#   feather tips and tail are extras and may reach out further on one side. THIRTEEN is the
+#   number's own box in each drawing. tests/check-v22950.js finds it again in the pictures.
 # · Other pictures under an old name? Raise PICS here and in homescreen.js, and "?i=" of the
 #   tab's icon in the pages, or phones and browsers keep the ones they have.
 # It also writes the eight manifests, which differ in name and icons only.
@@ -24,8 +24,13 @@ from PIL import Image, ImageDraw
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, "..")
 out = os.path.join(root, "assets", "homescreen"); os.makedirs(out, exist_ok=True)
 BLACK, BLUE, WHITE = (0x23, 0x1F, 0x20), (0x00, 0x64, 0xD1), (255, 255, 255)
-WIDE = 28; S = 2048; PICS = "?i=2"
-LEAN = {"solid": .07, "line": 0}   # the line dove reads by its outline, so it stays
+WIDE = 28; S = 2048; PICS = "?i=3"
+# left, top, right, bottom of the 13:
+# solid: the stem and the head that closes it; the 3 as a round one, without its feather tips: its
+#   lower bowl is 162.1 thick at the foot (1156.4 to 1318.5), and as thick at the side, outside 1088.4.
+# line: the stem with its foot, up to the slanted line over it (the rest of that line is the tail), and the 3.
+THIRTEEN = {"solid": (460.5, 296.6, 1088.4 + 162.1, 1318.5), "line": (480.5 - WIDE / 2, 358, 1263 + WIDE / 2, 1328 + WIDE / 2)}
+MID = {k: ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) for k, b in THIRTEEN.items()}
 
 def paths(name): return re.findall(r'<path d="([^"]+)"', open(os.path.join(here, name)).read())
 def points(d):
@@ -50,10 +55,10 @@ BOX = {}
 for k, ps, pad in (("line", LINE, WIDE / 2), ("solid", SOLID, 0)):
     xs, ys = [q[0] for p in ps for q in p], [q[1] for p in ps for q in p]; BOX[k] = (min(xs) - pad, min(ys) - pad, max(xs) + pad, max(ys) + pad)
 
-def dove(kind, colour, height, middle):
-    # white square, the dove `height` of it high, its middle at `middle`
+def dove(kind, colour, height):
+    # white square, the dove `height` of it high, the 13 in the middle
     im = Image.new("RGB", (S, S), WHITE); d = ImageDraw.Draw(im); x0, y0, x1, y1 = BOX[kind]; z = S * height / (y1 - y0)
-    put = lambda q: ((q[0] - (x0 + x1) / 2 + LEAN[kind] * (x1 - x0)) * z + S / 2, (q[1] - (y0 + y1) / 2) * z + S * middle)
+    put = lambda q: ((q[0] - MID[kind][0]) * z + S / 2, (q[1] - MID[kind][1]) * z + S / 2)
     if kind == "solid":
         for p in SOLID: d.polygon([put(q) for q in p], fill=colour)
     else:
@@ -68,7 +73,7 @@ def save(im, n, name): im.resize((n, n), Image.LANCZOS).quantize(64, dither=Imag
 
 for kind in ("line", "solid"):
     for tone, colour in (("black", BLACK), ("blue", BLUE)):
-        plain, mask = dove(kind, colour, .74 if kind == "line" else .72, .5), dove(kind, colour, .48 if kind == "line" else .45, .5)
+        plain, mask = dove(kind, colour, .74 if kind == "line" else .72), dove(kind, colour, .48 if kind == "line" else .45)
         for name, im, n in (("icon-192", plain, 192), ("icon-512", plain, 512), ("android-192", mask, 192), ("android-512", mask, 512), ("apple", plain, 180)):
             save(im, n, "homescreen/%s-%s-%s.png" % (kind, tone, name))
         for tag in ("", "-test"):
@@ -83,10 +88,10 @@ for kind in ("line", "solid"):
             }, open(os.path.join(root, file(kind, tone, tag)), "w"), indent=2); open(os.path.join(root, file(kind, tone, tag)), "a").write("\n")
 
 # ── the tab ──
-# A white circle, the dove in it leaning as in the app icons. The circle is just so large
+# A white circle, the 13 in its middle as in the app icons. The circle is just so large
 # that the stem stands on whole pixels at 16, 32 and 48: a quarter of its width from the left.
 hexa = lambda c: "#%02X%02X%02X" % c
-b = BOX["solid"]; mx, my = (b[0] + b[2]) / 2 - LEAN["solid"] * (b[2] - b[0]), (b[1] + b[3]) / 2; R = 2 * (mx - b[0])
+b = BOX["solid"]; (mx, my) = MID["solid"]; R = 2 * (mx - b[0])
 open(os.path.join(root, "assets", "favicon.svg"), "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%.1f %.1f %.1f %.1f"><circle cx="%.1f" cy="%.1f" r="%.1f" fill="#FFFFFF"/><g fill="%s">%s</g></svg>\n' % (mx - R, my - R, 2 * R, 2 * R, mx, my, R, hexa(BLUE), "".join('<path d="%s"/>' % d for d in paths("dove-solid.svg"))))
 def tab(n):   # for browsers that take no SVG, and the picture on a notice
     many = max(8, 2048 // n) * n; z = many / (2 * R); disc, m = Image.new("L", (many, many), 0), Image.new("L", (many, many), 0)

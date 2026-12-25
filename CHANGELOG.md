@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.357.0] — 2026-12-26 AEDT — The 13 stands in the middle of every icon, and a tip for an icon without the browser's logo
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "For the logos, if it can actually prioritise putting 13 in the middle"; "can the webapp installations hide the browser icon on it?", and on the question whether Settings should tell people: "Yes, add the tip". **Follows:** 2.321.0. **Files:** tools/build-app-icons.py, assets/homescreen/*.png, assets/favicon.svg, favicon.ico, favicon-192.png, the eight manifests, homescreen.js, settings.html, app-common.js, app.css, origin.html, the icon lines in every page, tests/check-v22950.js, check-v22050.js.
+
+- **The 13 in the middle.** The number decides, sideways and up and down: the 1 and the round 3. Beak, feather tips and tail are extras and may reach out further on one side. The line dove moved left by 7.4 % of its width and up by 4.2 % of its height. The solid dove gives back half of what it was moved to the right in 2.321.0 (from 7 % to 3.6 %). In the tab it is a touch smaller, so that the 1 still stands on whole pixels.
+- The check finds the 1 and the 3 in the finished pictures and measures their middle; as a second witness, neither side of a picture may weigh more.
+- **The tip.** On Android only Chrome makes an app with a plain icon. Brave, Firefox, Edge, Opera and others add a shortcut, and Android puts their logo on it. Settings, "On your phone", says so in those browsers only, with "Copy the link". Adding from there stays possible.
+- Samsung Internet makes an app too, but people report that Android then blocks it as built for an older version (SamsungInternet/support, issue 123), so the tip names Chrome only.
+
 ## 🚀 [2.356.0] — 2026-12-26 AEDT — Stamp the Word: three of the badges after a round are achievements too
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.304.0, an idea of ours the owner left to us for the night, his to undo. **Files:** stamp-titles.js, stamp.html, app-common.js, tests/check-v23040.js, tests/check-v21180.js. No Firebase change.
