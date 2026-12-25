@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.145.0] — 2026-12-25 AEDT — Stamp the Word has its own achievements
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.144.0). **Asked by:** the owner, 25 Dec 2026: "let's do achievements as well for stamp the word", one or two of them for playing together, since "everything about teams is to be united". **Files:** stamp.html, stamp-words.js, app-common.js, tools/build-badges.js, badges/st_*.svg (NEW), tests/check-v21180.js, check-v2581, check-v2901. EN + KO.
+
+- **Ten achievements, a group of their own on the profile,** each named in the words of a verse of Revelation that the site itself has: Take the scroll! (10:8, the first round), Let us rejoice! (19:7, a match finished with somebody else), Bright and clean! (19:8, a round with no miss, hint or skip), Hold on! (3:11, 60 words in a row, 35 in Korean), More than at first! (2:19, 25 missed words won back), Like rushing waters! (19:6, 300 words together in one round with three or more people, 180 in Korean), Never grew weary! (2:3, a whole passage of ten verses or more), Sweet as honey! (10:9, three verses from memory: every word hidden, no word bank, no hint), Day and night! (4:8, seven different days), Trustworthy and true! (22:6, a whole verse in each of the 22 chapters).
+- **None is for coming first or for being fast.** The two for playing together go to everyone who played, wherever they came. Bots and people who only watch don't count.
+- **The last round's words to win back** count towards More than at first!; they are never taken for a whole verse.
+- **The message** waits for the score between rounds, and after a match until everybody is back in the lobby, so it never covers the recap. What was earned is saved at once.
+- **Kept** in the player's own Stamp record (users/<uid>/stats/stamp: back, d, dn, ch). It starts counting today. No Firebase change.
+- **Check:** check-v21180 plays all ten through the page's own code, and the near misses that must not count.
+
+---
+
 ## 🚀 [2.144.0] — 2026-12-25 AEDT — Three Firebase settings tidied up
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.143.0). **Asked by:** the owner, 25 Dec 2026: "Let's do that." **Files:** database.rules.json, tests/check-v21150.js. No page changes. Made in Firebase at about 02:36 UTC, so they hold for every site that uses it.

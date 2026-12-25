@@ -15,7 +15,7 @@ const fn = (src, name) => { const i = src.indexOf("\nfunction " + name + "("); i
 
 // 1 — run the real skip with a line showing
 const said = [], noted = [];
-const ctx = { stPlay: { finished: false, verseIdx: 0, wordIdx: 3, lastStamp: 2, verses: [{}, {}], masks: [[0, 1, 2, 3, 4], [0]] }, stSfx: { run: 6 }, stLogNote: (k, i) => noted.push(k + i), stFeedback: t => said.push(t), stSkipEmptyVerses(){}, stWriteProgress(){}, stAfterProgress(){}, stInputClear(){}, stSoloMaybeDone(){} };
+const ctx = { stPlay: { finished: false, verseIdx: 0, wordIdx: 3, lastStamp: 2, verses: [{}, {}], masks: [[0, 1, 2, 3, 4], [0]], log: {} }, stSfx: { run: 6 }, stLogNote: (k, i) => noted.push(k + i), stFeedback: t => said.push(t), stSkipEmptyVerses(){}, stWriteProgress(){}, stAfterProgress(){}, stInputClear(){}, stSoloMaybeDone(){} };
 vm.createContext(ctx); vm.runInContext(fn(st, "stSkipVerse") + "\nstSkipVerse();", ctx);
 check("Skip verse moves on and clears the line", ctx.stPlay.verseIdx === 1 && said.length === 1 && said[0] === "");
 check("v2.98.0: it ends the run and marks the words given up", ctx.stSfx.run === 0 && noted.join() === "m3,m4");

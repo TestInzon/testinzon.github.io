@@ -362,9 +362,104 @@ G.impRounds = function(){ // Endured patiently!: an hourglass still running
     '<path d="M42 30 H70 M42 96 H70" stroke="#F0B77E" stroke-width="2.2"/>' + sparkle(98, 52, 6) + sparkle(28, 74, 5);
 };
 
+// ---------- Stamp the Word (v2.145.0) ----------
+// The golden hand stamp of the game's cover; its foot stands on 0,0.
+function stamper(x, y, s, rot){
+  return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (rot || 0) + ') scale(' + s + ')">' +
+    '<path data-under="1" d="M-7 -13 C-5 -22 -8 -28 -10 -34 H10 C8 -28 5 -22 7 -13 Z" fill="#FFC83D"/>' +
+    '<path d="M-3 -16 C-2 -22 -4 -28 -5 -31" fill="none" stroke="#FFF0B3" stroke-width="2.6"/>' +
+    '<rect data-k="1" x="-13" y="-46" width="26" height="13" rx="5" fill="#FFD85C"/><path d="M-11 -39.5 H11" stroke="#1E66F5" stroke-width="3.6"/>' +
+    '<path data-k="1" d="M-18 -13 H18 L20 -4 H-20 Z" fill="#FFD85C"/><rect data-k="1" x="-20" y="-5" width="40" height="7" rx="2" fill="#1E66F5"/></g>';
+}
+G.stFirst = function(){ // Take the scroll!: the open scroll and its first stamp
+  return '<rect data-under="1" x="37" y="48" width="54" height="48" fill="#FFF1C9"/>' +
+    '<rect data-under="1" x="31" y="42" width="66" height="10" rx="5" fill="#F2C97D"/>' +
+    '<path d="M45 83 H83 M45 89 H70" stroke-width="2.2"/>' +
+    '<rect x="44" y="67" width="40" height="9" rx="2" fill="#FFD23F" stroke-width="2"/>' +
+    '<rect data-k="1" x="31" y="93" width="66" height="10" rx="5" fill="#F2C97D"/>' +
+    stamper(66, 64, 0.9, 9) +
+    '<path d="M40 33 L35 27 M29 62 H23 M99 62 H105 M94 33 L100 28" stroke="#fff" stroke-width="3.6"/>';
+};
+G.stClean = function(){ // Bright and clean!: the fine linen robe, shining
+  let rays = "";
+  for (let i = 0; i < 12; i++){ if (i === 2 || i === 3) continue; const a = i * Math.PI / 6 + 0.26; rays += '<path d="M' + (64 + 36 * Math.cos(a)).toFixed(1) + ' ' + (64 + 36 * Math.sin(a)).toFixed(1) + ' L' + (64 + 41 * Math.cos(a)).toFixed(1) + ' ' + (64 + 41 * Math.sin(a)).toFixed(1) + '" stroke="#FFF3A6" stroke-width="3.6"/>'; }
+  return rays + '<path data-k="1" d="M54 31 C59 35 69 35 74 31 C81 32 84 35 87 41 L101 78 L85 83 L78 62 L88 101 C73 106 55 106 40 101 L50 62 L43 83 L27 78 L41 41 C44 35 47 32 54 31 Z" fill="#fff"/>' +
+    '<path d="M54 31 C55 41 73 41 74 31 C69 35 59 35 54 31 Z" fill="#DCEBFF" stroke-width="2.4"/>' +
+    '<path d="M30 76.5 L44.5 80.5 M98 76.5 L83.5 80.5" stroke="#FFC83D" stroke-width="3"/><path d="M27 78 L43 83 M101 78 L85 83"/>' +
+    '<path d="M55 70 L49 98 M64 70 V100 M73 70 L79 98" fill="none" stroke="#9DBBE8" stroke-width="2.6"/>' +
+    '<path data-k="1" d="M50 58 C58 61 70 61 78 58 L79.5 65 C70 68.5 58 68.5 48.5 65 Z" fill="#FFC83D" stroke-width="2.6"/><path data-k="1" d="M66 66 L69 84 L76 82 L71 65 Z" fill="#FFC83D" stroke-width="2.4"/>' +
+    sparkle(95, 94, 6) + sparkle(27, 53, 4);
+};
+G.stRun = function(){ // Hold on!: a hand that won't let the stamp go
+  let f = "";
+  [0, 1, 2, 3].forEach(function(i){ f += '<rect data-under="1" x="' + (43 + (i === 0 || i === 3 ? 1.5 : 0)) + '" y="' + (50 + i * 10.5) + '" width="' + (i === 3 ? 34 : 38) + '" height="11.5" rx="5.7" fill="#FFC9A0"/>'; });
+  return stamper(63, 108, 1.62, 0).replace('data-k="1" x="-20"', 'x="-20"') +
+    '<path data-under="1" d="M78 53 C92 50 97 60 96 72 C95 86 88 93 76 92 Z" fill="#FFB88A"/>' + f +
+    '<path data-under="1" d="M87 73 C83 64 72 61 61 65" fill="none" stroke-width="15"/><path data-under="1" d="M87 73 C83 64 72 61 61 65" fill="none" stroke="#FFD9B8" stroke-width="9"/><path d="M86 76 C90 76 92 74 93 71" fill="none" stroke-width="2.2"/>' +
+    '<path d="M35 52 L28 48 M33 66 H25 M35 80 L28 84" stroke="#fff" stroke-width="3.6"/>';
+};
+G.stBack = function(){ // More than at first!: a missed word comes round again, right this time
+  const arc = "M85 39 A32.5 32.5 0 1 0 93 78";
+  return '<path data-under="1" d="' + arc + '" fill="none" stroke-width="15"/><path d="' + arc + '" fill="none" stroke="#2FC463" stroke-width="9"/>' +
+    '<polygon data-k="1" points="99,53 74.5,47 92,27" fill="#2FC463"/>' +
+    '<rect data-k="1" x="43" y="53" width="39" height="25" rx="5" fill="#fff"/>' +
+    '<path data-under="1" d="M53.5 65.5 L60.5 72 L72 60" fill="none" stroke-width="9.6"/><path d="M53.5 65.5 L60.5 72 L72 60" fill="none" stroke="#FFC83D" stroke-width="4.6"/>' +
+    sparkle(30, 33, 5) + sparkle(99, 66, 5);
+};
+G.stWhole = function(id){ // Never grew weary!: the long way up, all of it
+  return '<g clip-path="url(#' + id + '-disc)"><path d="M10 112 L36 62 L52 84 L10 112 Z M118 112 L98 60 L78 86 Z" fill="#6FA8E8"/>' +
+    '<path data-under="1" d="M14 114 L64 43 L114 114 Z" fill="#3FAE5A"/><path d="M64 43 L76.5 61 L70 58 L64 64 L57 58 L51.5 61 Z" fill="#fff"/>' +
+    '<path d="M52 112 C80 104 86 97 66 92 C48 87 52 81 65 79 C75 77 74 72 64 68" fill="none" stroke-width="11"/><path d="M52 112 C80 104 86 97 66 92 C48 87 52 81 65 79 C75 77 74 72 64 68" fill="none" stroke="#FFE2A3" stroke-width="6"/></g>' +
+    '<path d="M64 44 V27" stroke-width="4"/><path data-k="1" d="M65 26 L85 32 L65 39 Z" fill="#E8384F"/>' +
+    sparkle(37, 42, 5.5) + sparkle(94, 45, 4.5);
+};
+G.stHeart = function(){ // Sweet as honey!: the honey pot, running over
+  return '<g transform="rotate(24 80 40)"><path d="M80 52 V25" stroke-width="8.5"/><path d="M80 52 V25" stroke="#C77D3A" stroke-width="3.4"/></g>' +
+    '<path data-under="1" d="M42 50 C28 60 30 98 48 101 H80 C98 98 100 60 86 50 Z" fill="#FF9F1C"/>' +
+    '<path d="M39 66 C36 76 38 86 43 92" fill="none" stroke="#FFD98A" stroke-width="4"/>' +
+    '<rect x="47" y="75" width="34" height="17" rx="4" fill="#FFF1C9"/><path d="M53 81 H75 M53 86.5 H68" stroke-width="2.2"/>' +
+    '<path data-k="1" d="M37 45 C37 39 91 39 91 45 V52 C91 57 86 57 85 61 V65 C85 70 78 70 78 65 V61 C77 57 69 57 68 61 C68 66 60 66 60 61 C59 57 53 57 52 61 V71 C52 76 45 76 45 71 V60 C44 57 37 57 37 52 Z" fill="#FFD23F"/>' +
+    '<path d="M44 48 H60" stroke="#FFF6C2" stroke-width="3"/>' + sparkle(40, 31, 5) + sparkle(101, 74, 4);
+};
+G.stDays = function(id){ // Day and night!: half sun, half moon
+  let rays = "";
+  for (let i = 0; i < 6; i++){ const a = Math.PI / 2 + (i + 0.5) * Math.PI / 6; rays += '<path d="M' + (64 + 28 * Math.cos(a)).toFixed(1) + ' ' + (64 + 28 * Math.sin(a)).toFixed(1) + ' L' + (64 + 36 * Math.cos(a)).toFixed(1) + ' ' + (64 + 36 * Math.sin(a)).toFixed(1) + '" stroke-width="8.5"/><path d="M' + (64 + 28 * Math.cos(a)).toFixed(1) + ' ' + (64 + 28 * Math.sin(a)).toFixed(1) + ' L' + (64 + 36 * Math.cos(a)).toFixed(1) + ' ' + (64 + 36 * Math.sin(a)).toFixed(1) + '" stroke="#FFD23F" stroke-width="4"/>'; }
+  return rays + '<g clip-path="url(#' + id + '-disc)"><path d="M64 16 H112 V112 H64 Z" fill="#4253CC"/></g>' +
+    '<path data-k="1" d="M64 42 A22 22 0 0 0 64 86 Z" fill="#FFD23F"/>' +
+    '<path d="M50 61 V64" stroke-width="3.4"/><path d="M53 73 C56 77 60 78 64 78" fill="none" stroke-width="2.6"/>' +
+    '<path data-k="1" d="M64 42 A22 22 0 0 1 64 86 Z" fill="#E6ECF5"/><circle cx="75" cy="56" r="4" fill="#BFC9DB" stroke-width="1.8"/><circle cx="72" cy="73" r="2.8" fill="#BFC9DB" stroke-width="1.8"/><circle cx="80" cy="67" r="2" fill="#BFC9DB" stroke-width="1.6"/>' +
+    '<path data-under="1" d="M64 21 V107" stroke-width="3.6"/>' + sparkle(92, 42, 6) + sparkle(96, 80, 5) + sparkle(77, 30, 4);
+};
+G.stBook = function(){ // Trustworthy and true!: the whole book, sealed
+  return '<g transform="rotate(-6 64 64)"><path data-under="1" d="M38 34 C38 29 41 27 45 27 H90 V95 H45 C41 95 38 97 38 101 Z" fill="#A3173A"/>' +
+    '<path d="M38 101 C38 95 41 92 45 92 H90 V101 H45 C41 101 38 101 38 101 Z" fill="#FFF6E0" stroke-width="2.6"/><path d="M46 96.5 H88" stroke-width="1.6"/>' +
+    '<path d="M46 29 V91" stroke="#6E0C26" stroke-width="2.6"/><rect x="52" y="33" width="32" height="53" rx="2" fill="none" stroke="#FFC83D" stroke-width="2.4"/></g>' +
+    '<path data-under="1" d="M60 74 L55 95 L66 89 L77 95 L74 74 Z" fill="#1E66F5"/>' +
+    '<polygon data-under="1" points="' + starPts(67, 62, 20, 16.4, 14) + '" fill="#FFC83D"/><circle cx="67" cy="62" r="12" fill="#FFE27A" stroke-width="2.2"/>' +
+    '<path d="M61 62 L65.6 66.6 L73.6 57.6" fill="none" stroke-width="4"/>' + sparkle(97, 38, 6) + sparkle(32, 74, 5);
+};
+G.stMatch = function(){ // Let us rejoice!: friends jumping for joy
+  function pal(x, y, s, c, r){ return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + s + ')"><path data-under="1" d="M-8 12 L-19 -9 M8 12 L19 -9" stroke-width="11.5"/><path d="M-8 12 L-19 -9 M8 12 L19 -9" stroke="' + c + '" stroke-width="5.6"/>' +
+    '<path d="M-5 28 L-9 38 M5 28 L10 37" stroke-width="10.5"/><path d="M-5 28 L-9 38 M5 28 L10 37" stroke="' + dark(c, 0.25) + '" stroke-width="4.8"/>' +
+    '<path data-k="1" d="M-11 31 C-14 12 -8 6 0 6 C8 6 14 12 11 31 Z" fill="' + c + '"/><circle data-k="1" cx="0" cy="-5" r="11.5" fill="' + light(c, 0.5) + '"/>' +
+    '<path d="M-6.4 -5.4 Q-4.2 -8.6 -2 -5.4 M2 -5.4 Q4.2 -8.6 6.4 -5.4" fill="none" stroke-width="2.2"/><path d="M-4.4 -1 H4.4 C4 4.4 -4 4.4 -4.4 -1 Z" fill="#fff" stroke-width="1.8"/></g>'; }
+  return pal(43, 62, 0.94, "#2F8BFF", -9) + pal(85, 62, 0.94, "#FFB52E", 9) +
+    '<rect x="60" y="27" width="6" height="6" rx="1" fill="#FFD23F" stroke-width="1.8" transform="rotate(20 63 30)"/><rect x="41" y="29" width="5" height="5" rx="1" fill="#2FC463" stroke-width="1.8" transform="rotate(-15 43 31)"/><rect x="82" y="29" width="5" height="5" rx="1" fill="#E8384F" stroke-width="1.8" transform="rotate(30 84 31)"/>' +
+    '' + sparkle(64, 45, 5);
+};
+G.stMany = function(id){ // Like rushing waters!: many voices, one great wave
+  return '<g clip-path="url(#' + id + '-disc)"><path data-under="1" d="M12 112 V78 C28 74 33 34 66 30 C90 28 100 48 92 58 C86 48 72 48 70 60 C68 76 88 84 118 76 V112 Z" fill="#23B5E8"/>' +
+    '<path d="M28 82 C38 74 42 48 62 40 M44 90 C52 80 50 58 62 48 M60 94 C62 84 58 72 61 62" fill="none" stroke="#BDEFFF" stroke-width="3.4"/>' +
+    '<path d="M12 98 C24 90 34 90 44 97 C54 104 64 104 74 97 C84 90 98 90 118 98 V118 H12 Z" fill="#1177D1"/>' +
+    '<path d="M26 104 C32 101 36 102 41 105 M80 103 C87 99 94 99 100 102" fill="none" stroke="#BDEFFF" stroke-width="2.6"/></g>' +
+    '<path data-k="1" d="M70 30 C74 24 83 25 85 31 C91 30 96 35 95 41 C101 44 101 53 95 55 C94 61 86 62 83 57 C78 58 74 53 77 49 C74 44 77 40 81 40 C76 40 70 36 70 30 Z" fill="#fff"/>' +
+    '<path d="M84 41 C87 41 89 44 88 47 M88 51 C90 51 92 50 92 48" fill="none" stroke="#7FD0F0" stroke-width="2.2"/>' +
+    '<path d="M83 74 C83 70 87 66 87 66 C87 66 91 70 91 74 A4 4 0 0 1 83 74 Z" fill="#fff" stroke-width="2"/><circle cx="97" cy="66" r="2.6" fill="#fff" stroke-width="1.8"/>' + sparkle(33, 38, 5);
+};
+
 // ---------- the badge frame ----------
 const RIMS = {
-  showdown: ["#FFE27A", "#D99000"], origin: ["#7CC0FF", "#0A5BD3"], goal: ["#6BF0C8", "#0E8F6E"], impostor: ["#FF9DB0", "#B3152B"],
+  showdown: ["#FFE27A", "#D99000"], origin: ["#7CC0FF", "#0A5BD3"], goal: ["#6BF0C8", "#0E8F6E"], impostor: ["#FF9DB0", "#B3152B"], stamp: ["#E3C4FF", "#7424C9"],
   bronze: ["#F2B989", "#9C5524"], silver: ["#F4F7FB", "#8794A8"], gold: ["#FFE27A", "#C98A00"], diamond: ["#C8F6FF", "#1E9BD7"]
 };
 function badgeSVG(id, glyphFn, disc, rim, size, fit){
@@ -435,7 +530,17 @@ const SET = [
   { key: "imp_steal", name: "Searched it out!", glyph: G.impSteal, disc: "#6A3DE8", rim: "impostor", fit: { s: 0.86, dy: 1 }, used: "imp_steal" },
   { key: "imp_both", name: "Shrewd and innocent!", glyph: G.impBoth, disc: "#FF9A6B", rim: "impostor", fit: { s: 0.84, dx: -2 }, used: "imp_both" },
   { key: "imp_days", name: "Met together again!", glyph: G.impDays, disc: "#7B61FF", rim: "impostor", fit: { s: 0.88, dy: 1 }, used: "imp_days" },
-  { key: "imp_rounds", name: "Endured patiently!", glyph: G.impRounds, disc: "#1FA89A", rim: "impostor", fit: { s: 0.94 }, used: "imp_rounds" }
+  { key: "imp_rounds", name: "Endured patiently!", glyph: G.impRounds, disc: "#1FA89A", rim: "impostor", fit: { s: 0.94 }, used: "imp_rounds" },
+  { key: "st_first", name: "Take the scroll!", glyph: G.stFirst, disc: "#2B5BD7", rim: "stamp", fit: { s: 0.86, dy: 1 }, used: "st_first" },
+  { key: "st_match", name: "Let us rejoice!", glyph: G.stMatch, disc: "#FF6FA8", rim: "stamp", fit: { s: 0.94, dy: 1 }, used: "st_match" },
+  { key: "st_clean", name: "Bright and clean!", glyph: G.stClean, disc: "#2F8BFF", rim: "stamp", fit: { s: 0.9, dy: -2 }, used: "st_clean" },
+  { key: "st_run", name: "Hold on!", glyph: G.stRun, disc: "#E8384F", rim: "stamp", fit: { s: 0.77, dy: -7 }, used: "st_run" },
+  { key: "st_back", name: "More than at first!", glyph: G.stBack, disc: "#3A2A7A", rim: "stamp", fit: { s: 0.9, dy: 1 }, used: "st_back" },
+  { key: "st_many", name: "Like rushing waters!", glyph: G.stMany, disc: "#FFD98A", rim: "stamp", used: "st_many" },
+  { key: "st_whole", name: "Never grew weary!", glyph: G.stWhole, disc: "#8FD6FA", rim: "stamp", used: "st_whole" },
+  { key: "st_heart", name: "Sweet as honey!", glyph: G.stHeart, disc: "#6A3DE8", rim: "stamp", fit: { s: 0.96, dy: 1 }, used: "st_heart" },
+  { key: "st_days", name: "Day and night!", glyph: G.stDays, disc: "#FF9A6B", rim: "stamp", used: "st_days" },
+  { key: "st_book", name: "Trustworthy and true!", glyph: G.stBook, disc: "#7ED957", rim: "stamp", fit: { s: 0.96 }, used: "st_book" }
 ];
 
 // ---------- write ----------

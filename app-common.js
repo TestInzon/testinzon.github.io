@@ -1506,6 +1506,20 @@ const ACHIEVEMENT_DEFS = [
   { id: "showdown_sowed",          art: "sowed", name: "Sowed in tears!",            program: "showdown", howto: "Finish a Fast & Victorious game under 70% — every attempt counts." },
   { id: "showdown_seed",           art: "seed", name: "Planted a seed!",            program: "showdown", howto: "Finish your first game of a multiplayer Fast & Victorious session." },
   { id: "showdown_pressed",        art: "pressed", name: "Pressed on!",                program: "showdown", howto: "Finish any Fast & Victorious game." },
+  // 📮 Stamp the Word (v2.145.0, the owner, 25 Dec 2026: "let's do
+  // achievements as well for stamp the word"). Judged in stamp.html
+  // (stRoundEarns, stMatchEarns) and stamp-words.js (swEarns). None is for
+  // coming first, and the two for playing together go to everyone who played.
+  { id: "st_first", art: "st_first", name: "Take the scroll!", program: "stamp", howto: "Finish your first round of Stamp the Word." },   // Revelation 10:8
+  { id: "st_match", art: "st_match", name: "Let us rejoice!", program: "stamp", howto: "Finish a match with at least one other person." },   // Revelation 19:7
+  { id: "st_clean", art: "st_clean", name: "Bright and clean!", program: "stamp", howto: "Finish a round of 3 verses or more with no miss, hint or skip, at least half the words hidden." },   // Revelation 19:8
+  { id: "st_run", art: "st_run", name: "Hold on!", program: "stamp", howto: "Stamp 60 words in a row in one round without a miss, or 35 in the Korean Bible." },   // Revelation 3:11
+  { id: "st_back", art: "st_back", name: "More than at first!", program: "stamp", howto: "Win back 25 words you once missed, without a hint." },   // Revelation 2:19
+  { id: "st_many", art: "st_many", name: "Like rushing waters!", program: "stamp", howto: "Stamp 300 words together in one round, with 3 or more people. In the Korean Bible, 180." },   // Revelation 19:6
+  { id: "st_whole", art: "st_whole", name: "Never grew weary!", program: "stamp", howto: "Finish a Whole passage match of 10 verses or more without skipping a verse." },   // Revelation 2:3
+  { id: "st_heart", art: "st_heart", name: "Sweet as honey!", program: "stamp", howto: "Stamp 3 verses in one round with every word hidden, the word bank off and no hints." },   // Revelation 10:9
+  { id: "st_days", art: "st_days", name: "Day and night!", program: "stamp", howto: "Stamp a whole verse on 7 different days." },   // Revelation 4:8
+  { id: "st_book", art: "st_book", name: "Trustworthy and true!", program: "stamp", howto: "Stamp a whole verse in each of the 22 chapters." },   // Revelation 22:6
   // 🎭 Impostor (v2.132.0, the owner, 25 Dec 2026: "let's make impostor
   // achievements and show them as well"). Judged in impostor.html
   // (impRoundEarns, impStoreEarns), once the results have been shown. None
@@ -1541,6 +1555,7 @@ const ACHIEVEMENT_DEFS = [
 // page with achievements is added here and nowhere else).
 const ACH_PROGRAMS = [
   { id: "showdown", ic: "gamepad", key: "nav.showdown" },
+  { id: "stamp",    ic: "stamp",   key: "nav.stamp" },
   { id: "impostor", ic: "mask",    key: "nav.impostor" },
   { id: "origin",   ic: "book",    key: "nav.origin" },
   { id: "goal",     ic: "key",     key: "ach.groupGoal" }
@@ -3102,6 +3117,26 @@ const RRG_STRINGS = {
   "ach.showdown_seed.howto": { en: "Finish your first game of a multiplayer Fast & Victorious session.", ko: "빠른 승리 멀티플레이어 세션의 첫 게임을 끝내세요." },
   "ach.showdown_pressed.name": { en: "Pressed on!", ko: "끝까지 달렸다!" },
   "ach.showdown_pressed.howto": { en: "Finish any Fast & Victorious game.", ko: "빠른 승리 게임을 끝내세요." },
+  "ach.st_first.name": { en: "Take the scroll!", ko: "책을 가지라!" },
+  "ach.st_first.howto": { en: "Finish your first round of Stamp the Word.", ko: "말씀 도장 한 라운드를 끝내세요." },
+  "ach.st_match.name": { en: "Let us rejoice!", ko: "크게 기뻐하자!" },
+  "ach.st_match.howto": { en: "Finish a match with at least one other person.", ko: "다른 사람과 함께 경기를 끝까지 하세요." },
+  "ach.st_clean.name": { en: "Bright and clean!", ko: "빛나고 깨끗하다!" },
+  "ach.st_clean.howto": { en: "Finish a round of 3 verses or more with no miss, hint or skip, at least half the words hidden.", ko: "3절 이상, 단어를 절반 이상 숨긴 라운드를 틀리거나 힌트를 쓰거나 건너뛰지 않고 끝내세요." },
+  "ach.st_run.name": { en: "Hold on!", ko: "굳게 잡았다!" },
+  "ach.st_run.howto": { en: "Stamp 60 words in a row in one round without a miss, or 35 in the Korean Bible.", ko: "한 라운드에서 틀리지 않고 60단어를 연속으로 찍으세요. 개역한글은 35단어예요." },
+  "ach.st_back.name": { en: "More than at first!", ko: "처음 것보다 많도다!" },
+  "ach.st_back.howto": { en: "Win back 25 words you once missed, without a hint.", ko: "전에 놓쳤던 단어 25개를 힌트 없이 되찾으세요." },
+  "ach.st_many.name": { en: "Like rushing waters!", ko: "많은 물소리 같다!" },
+  "ach.st_many.howto": { en: "Stamp 300 words together in one round, with 3 or more people. In the Korean Bible, 180.", ko: "3명 이상이 한 라운드에서 모두 합해 300단어를 찍으세요. 개역한글은 180단어예요." },
+  "ach.st_whole.name": { en: "Never grew weary!", ko: "게으르지 않았다!" },
+  "ach.st_whole.howto": { en: "Finish a Whole passage match of 10 verses or more without skipping a verse.", ko: "10절 이상을 본문 전체 방식으로, 한 절도 건너뛰지 않고 끝내세요." },
+  "ach.st_heart.name": { en: "Sweet as honey!", ko: "꿀같이 달다!" },
+  "ach.st_heart.howto": { en: "Stamp 3 verses in one round with every word hidden, the word bank off and no hints.", ko: "단어를 모두 숨기고 단어 은행을 끈 채, 한 라운드에서 3절을 힌트 없이 찍으세요." },
+  "ach.st_days.name": { en: "Day and night!", ko: "밤낮 쉬지 않고!" },
+  "ach.st_days.howto": { en: "Stamp a whole verse on 7 different days.", ko: "서로 다른 7일에 한 절 이상씩 찍으세요." },
+  "ach.st_book.name": { en: "Trustworthy and true!", ko: "신실하고 참되다!" },
+  "ach.st_book.howto": { en: "Stamp a whole verse in each of the 22 chapters.", ko: "22장 모두에서 한 절 이상씩 찍으세요." },
   "ach.imp_first.name": { en: "Come and see!", ko: "와 보라!" },
   "ach.imp_first.howto": { en: "Finish your first round of Impostor.", ko: "임포스터 한 라운드를 끝까지 함께하세요." },
   "ach.imp_vote.name": { en: "Found them false!", ko: "거짓을 드러냈다!" },

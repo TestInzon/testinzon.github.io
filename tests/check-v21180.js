@@ -19,7 +19,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm"), root = pat
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0;
 const check = (n, ok) => { ok ? pass++ : (fail++, console.log("FAIL  " + n)); };
-const app = read("app-common.js"), fv = read("fast-victorious.html"), org = read("origin.html"), rev = read("review-page.js"), imp = read("impostor.html");
+const app = read("app-common.js"), fv = read("fast-victorious.html"), org = read("origin.html"), rev = read("review-page.js"), imp = read("impostor.html"), st = read("stamp.html");
 function block(src, head, open, close){
   const i = src.indexOf(head); if (i < 0) return "";
   let d = 0; for (let k = src.indexOf(open, i); k < src.length; k++){ if (src[k] === open) d++; else if (src[k] === close && --d === 0) return src.slice(i, k + 1); }
@@ -161,7 +161,76 @@ check("Impostor: judged after the film, from the room as it stood at the results
 check("Impostor: with more than one impostor in the code, the achievements know it too", !/impostorIds|impostor2/.test(imp) || /impostorIds|impostor2/.test(fn(imp, "impRoundFacts")));
 check("an unlock waits until the saved ones have arrived", /if \(!RRG\.achievements\)\{ if \(RRG\._achWait/.test(app) && /late\.forEach\(function\(id\)\{ RRG\.unlockAchievement\(id\); \}\)/.test(app));
 
-// ── 1e. Every listed achievement has a case, and its case earns it ──
+// ── 1e. Stamp the Word: a round goes through the page's own log, facts and store (v2.145.0) ──
+const SW = require(path.join(root, "stamp-words.js")), ST = vm.createContext({ stPlay: null });
+vm.runInContext((st.match(/^const ST_ACH = .*$/m) || [""])[0] + "\n" + ["stRoundVerses", "stRoundFacts", "stRoundEarns", "stMatchEarns"].map(n => fn(st, n)).join("\n"), ST);
+// o: verses n (chapter c), tokens and blanks a verse, how each verse went (miss, hint, skip: verse numbers), where it stopped
+function stRound(o){
+  o = Object.assign({ n: 3, c: 1, tokens: 12, blanks: 6, miss: [], hint: [], skip: [], ver: "niv2011", set: {}, others: [] }, o);
+  const done = o.stop === undefined ? o.n : o.stop, log = {}, idx = Array.from({ length: o.blanks }, (_, i) => i);
+  let words = 0, run = 0, best = 0;
+  for (let v = 0; v < done; v++){
+    const at = { m: [], h: [] };
+    if (o.skip.includes(v + 1)){ at.m = idx.slice(); at.s = 1; run = 0; }
+    else { if (o.miss.includes(v + 1)){ at.m.push(2); run = 0; } if (o.hint.includes(v + 1)) at.h.push(3); words += o.blanks; run += o.blanks - at.h.length; best = Math.max(best, run); }
+    if (at.m.length || at.h.length) log[v] = at;
+  }
+  const play = { back: 0, ver: o.ver, words: words + (o.part || 0), best, verseIdx: done, wordIdx: o.part || 0, log, masks: Array.from({ length: o.n }, () => idx), verses: Array.from({ length: o.n }, (_, i) => ({ c: o.c, v: i + 1, tokens: Array(o.tokens).fill({}) })) };
+  ST.a = [play, Object.assign({ whole: false, wordBank: true }, o.set), o.practice, o.others.map(w => ({ stWords: w }))];
+  const got = vm.runInContext("(function(){ var v = stRoundVerses(a[0]); return { v: v, ids: stRoundEarns(stRoundFacts(a[0], a[1], v, a[2], a[3])) }; })()", ST);
+  got.words = play.words; return got;
+}
+const stGot = o => stRound(o).ids.reduce((g, id) => (g[id] = 1, g), {});
+// A whole history of rounds on given days, through the store in stamp-words.js.
+function stLife(rounds){
+  let s = null; const got = {};
+  rounds.forEach(([o, day], i) => {
+    const x = stRound(o), m = SW.merge(s, { key: "r" + i, now: Date.UTC(2026, 0, day || 1, 12), tr: "niv2011", words: x.words, run: 0, match: null, verses: x.v.map(v => ({ k: v.k, miss: v.m.concat(v.h), clean: v.clean, full: v.full })) });
+    if (m) s = m.store; x.ids.concat(SW.earns(s)).forEach(id => { got[id] = 1; });
+  });
+  return got;
+}
+const upTo = n => Array.from({ length: n }, (_, i) => i + 1), bare = { set: { wordBank: false }, blanks: 12 }, passage = { whole: true };
+Object.assign(EARN, {
+  st_first: () => stGot({ stop: 0, part: 1 }), st_clean: () => stGot({}), st_run: () => stGot({ n: 12, miss: [1] }), st_whole: () => stGot({ n: 10, miss: [4], set: passage }), st_heart: () => stGot(bare),
+  st_many: () => stGot({ n: 20, others: [100, 80] }), st_match: () => { ST.o = [{ playerId: "a" }]; return { [vm.runInContext("stMatchEarns(1, o)", ST)[0]]: 1 }; },
+  st_back: () => stLife([[{ n: 25, miss: upTo(25) }], [{ n: 25 }]]),
+  st_days: () => stLife([1, 2, 5, 9, 14, 20, 31].map(d => [{}, d])), st_book: () => stLife(Array.from({ length: 22 }, (_, i) => [{ c: i + 1 }]))
+});
+check("Stamp: a round with nothing stamped earns nothing; one word is a first round", !Object.keys(stGot({ stop: 0 })).length && Object.keys(stGot({ stop: 0, part: 1 })).join() === "st_first");
+check("Stamp: a miss, a hint, a skip, an unfinished round, two verses or few blanks: not Bright and clean!", ![{ miss: [2] }, { hint: [2] }, { skip: [2] }, { stop: 2 }, { n: 2 }, { blanks: 5 }].some(o => stGot(o).st_clean));
+check("Stamp: 59 in a row are not 60, 60 are; 34 and 35 in Korean", !stGot({ n: 59, blanks: 1 }).st_run && !!stGot({ n: 10 }).st_run && !stGot({ n: 34, blanks: 1, ver: "korean" }).st_run && !!stGot({ n: 7, blanks: 5, ver: "korean" }).st_run && !stGot({ n: 11, miss: [6] }).st_run);
+check("Stamp: nine verses, a skipped verse, timed rounds or a practice list are no whole passage", ![{ n: 9, set: passage }, { n: 10, skip: [3], set: passage }, { n: 10, stop: 9, set: passage }, { n: 10 }, { n: 10, set: passage, practice: true }].some(o => stGot(o).st_whole));
+check("Stamp: from memory means every word hidden, no bank, no hint, three whole verses; a slip is allowed", !!stGot(Object.assign({ miss: [1] }, bare)).st_heart && ![{ hint: [1] }, { stop: 2 }, { skip: [1] }, { blanks: 11 }, { set: { wordBank: true } }].some(o => stGot(Object.assign({}, bare, o)).st_heart));
+check("Stamp: 300 together needs three who stamped; a seat can't add more than the round has", !stGot({ n: 25, others: [150] }).st_many && !stGot({ n: 25, others: [150, 0] }).st_many && !stGot({ n: 20, others: [100, 79] }).st_many && !stGot({ n: 3, others: [999, 999] }).st_many && !!stGot({ n: 10, others: [60, 60], ver: "korean" }).st_many);
+check("Stamp: alone, or without a word stamped, no Let us rejoice!", !vm.runInContext("stMatchEarns(5, []).length + stMatchEarns(0, [{}]).length", ST));
+check("Stamp: 24 won back, or 25 with a hint again, are not 25", !stLife([[{ n: 24, miss: upTo(24) }], [{ n: 24 }]]).st_back && !stLife([[{ n: 25, hint: upTo(25) }], [{ n: 25, hint: upTo(25) }]]).st_back);
+check("Stamp: six days, or seven rounds in one day, are not seven days; a skipped verse is no day", !stLife([1, 2, 3, 4, 5, 6].map(d => [{}, d])).st_days && !stLife([1, 1, 1, 1, 1, 1, 1].map(d => [{}, d])).st_days && !stLife([1, 2, 3, 4, 5, 6, 7].map(d => [{ n: 1, skip: [1] }, d])).st_days);
+check("Stamp: 21 chapters are not 22, nor is a verse the clock cut off", !stLife(Array.from({ length: 21 }, (_, i) => [{ c: i + 1 }])).st_book && !stLife(Array.from({ length: 22 }, (_, i) => [{ c: i + 1, stop: i === 21 ? 0 : 3, part: 1 }])).st_book);
+check("Stamp: a skip is written down as one, and the others are never bots or watchers", /\.s = 1;/.test(fn(st, "stSkipVerse")) && /!p\.isBot && !p\.heldOut && p\.playerId !== mpState\.playerId/.test(fn(st, "stOthers")));
+{ // the last round of a timed match opens with the player's own missed words: extra, never whole verses (v2.138.0's win back)
+  const t12 = Array(12).fill({}), six = [0, 1, 2, 3, 4, 5], play = o => Object.assign({ ver: "niv2011", back: 2, backWords: 2, verses: [1, 2, 1, 2, 3].map(v => ({ c: 1, v, tokens: t12 })), masks: [[4], [5], six, six, six], log: {}, best: 20, wordIdx: 0 }, o);
+  const E = (p, others) => { ST.a = [p, { wordBank: true }, others || []]; return vm.runInContext("(function(){ var v = stRoundVerses(a[0]); return { full: v.filter(function(x){ return x.full; }).length, ids: stRoundEarns(stRoundFacts(a[0], a[1], v, false, a[2])) }; })()", ST); };
+  const only2 = E(play({ verseIdx: 2, words: 2 })), all = E(play({ verseIdx: 5, words: 20 })), slip = E(play({ verseIdx: 5, words: 20, log: { 0: { m: [4], h: [] } } }));
+  check("Stamp: words won back are no whole verse, and a clean last round is judged by the verses everybody has", only2.full === 0 && !only2.ids.includes("st_clean") && all.full === 3 && all.ids.includes("st_clean") && !slip.ids.includes("st_clean"));
+  const s1 = SW.merge(null, { key: "a", now: 1e12, tr: "niv2011", words: 1, run: 0, verses: [{ k: "1:1", miss: six, clean: [] }] }).store, s2 = SW.merge(s1, { key: "b", now: 1e12, tr: "niv2011", words: 1, run: 0, verses: [{ k: "1:1", miss: [], clean: six, full: false }, { k: "1:1", miss: [], clean: [7], full: true }] }).store;
+  check("Stamp: what the last round wins back counts towards More than at first!", s2.back === 6 && s2.dn === 1);
+}
+{ // the page's own hook: saved at once, the message held back until the lobby
+  const run = (room, have) => { const log = []; vm.runInNewContext(fn(st, "stUnlock") + "; stUnlock(['st_run', 'st_first'], room);", { room, log, Date, Math, window: { TPAch: 1 }, TPAch: { covered: ms => log.push(ms) }, mpServerNow: () => 1000, RRG: { achievements: have, recapMs: 10500, beatMs: () => 4000, unlockAchievement: id => log.push(id) } }); return log.join(); };
+  check("Stamp: at a match's end the message waits for the lobby, between rounds only for the score", run({ status: "finished", beatEndsAt: 8000, players: { a: 1, b: 1 } }, {}) === "7900,st_run,st_first" && run({ status: "scoreboard" }, {}) === "1500,st_run,st_first" && run(null, null) === "1500,st_run,st_first");
+  check("Stamp: nothing new, nothing held", run(null, { st_run: 1, st_first: 1 }) === "" && run(null, { st_first: 1 }) === "1500,st_run");
+}
+["stRoomRoundEnd", "stRoomMatchEnd", "stSoloEndRound", "stSaveRound"].forEach(n => check("Stamp: " + n + " hands its achievements over", /stUnlock\(/.test(fn(st, n))));
+{ // each name is the verse's own words, in all three versions the site has
+  const T = vm.createContext({ window: {} }); ["korean", "niv1984", "niv2011"].forEach(v => vm.runInContext(read("translations-" + v + ".js"), T));
+  const verse = (v, r) => { const [c, n] = r.split(":").map(Number); return T.window.__TRANS_PARTS[v].find(x => x.chapter === c).verses.find(x => x[0] === n)[1].toLowerCase().replace(/\s+/g, ""); };
+  const from = { st_first: ["take the scroll", "책을 가지라"], st_match: ["Let us rejoice", "크게 기뻐하"], st_clean: ["bright and clean", "빛나고 깨끗"], st_run: ["Hold on", "굳게 잡"], st_back: ["more than", "처음 것보다 많도다"], st_many: ["like the roar of rushing waters", "많은 물소리"], st_whole: ["not grown weary", "게으르지 아니"], st_heart: ["sweet as honey", "꿀같이 달"], st_days: ["Day and night", "밤낮 쉬지 않고"], st_book: ["trustworthy and true", "신실하고 참"] };
+  DEFS.filter(d => d.program === "stamp").forEach(d => { const ref = (app.match(new RegExp('id: "' + d.id + '".*// Revelation ([\\d:]+)')) || [])[1], w = from[d.id];
+    check(d.id + ": its words stand in Revelation " + ref + ", English and Korean", !!ref && !!w && ["niv1984", "niv2011"].every(v => verse(v, ref).includes(w[0].toLowerCase().replace(/\s+/g, ""))) && verse("korean", ref).includes(w[1].replace(/\s+/g, ""))); });
+}
+
+// ── 1f. Every listed achievement has a case, and its case earns it ──
 DEFS.forEach(d => {
   if (!EARN[d.id]){ check(d.id + " is listed, but no played case here shows how it is earned (add one to EARN)", false); return; }
   let got = {}; try { got = EARN[d.id](); } catch(e){ console.log("      " + d.id + ": " + e.message); }
