@@ -26,7 +26,8 @@
   }
   function push(item){
     if (waiting.some(function(w){ return w.name === item.name; })) return;
-    waiting.push(item); arm(GATHER);
+    if (item.first) waiting.unshift(item); else waiting.push(item);   // the one for everybody is always among the names said
+    arm(GATHER);
   }
   function covered(ms){
     var t = Date.now();

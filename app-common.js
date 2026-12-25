@@ -1543,6 +1543,9 @@ const ACHIEVEMENT_DEFS = [
   { id: "imp_days",       art: "imp_days",       name: "Met together again!",     program: "impostor", howto: "Finish a round with other people on three different days." },   // Hebrews 10:25
   { id: "imp_rounds",     art: "imp_rounds",     name: "Endured patiently!",      program: "impostor", howto: "Finish 20 rounds of Impostor." },   // Revelation 3:10
   // 📖 Origin — the owner's set (18 Dec 2026, ~2:55–3:03 AM AEDT).
+  // Every game (v2.166.0, the owner, 25 Dec 2026): one for all of them, since the
+  // group picture that ends a game is the same everywhere. RRG.allTogether below.
+  { id: "all_one", art: "all_one", name: "We are one!", program: "together", howto: "Finish any game with ten people and no bots. Everyone in the group picture gets it." },   // John 17:22
   { id: "origin_first_light",         art: "first_light", name: "First light!",        program: "origin", howto: "Reveal your first word in Origin." },
   { id: "origin_words_100",           art: "words_100", name: "Every word counts!",  program: "origin", detail: "100 words revealed",   milestone: 100,   howto: "Reveal 100 words in Origin." },
   { id: "origin_words_500",           art: "words_500", name: "Every word counts!",  program: "origin", detail: "500 words revealed",   milestone: 500,   howto: "Reveal 500 words in Origin." },
@@ -1565,6 +1568,7 @@ const ACH_PROGRAMS = [
   { id: "showdown", ic: "gamepad", key: "nav.showdown" },
   { id: "stamp",    ic: "stamp",   key: "nav.stamp" },
   { id: "impostor", ic: "mask",    key: "nav.impostor" },
+  { id: "together", ic: "users",   key: "ach.groupTogether" },
   { id: "origin",   ic: "book",    key: "nav.origin" },
   { id: "goal",     ic: "key",     key: "ach.groupGoal" }
 ];
@@ -2041,11 +2045,22 @@ RRG.unlockAchievement = function(id){
     RRG._db.ref("users/" + RRG.user.uid + "/achievements/" + id)
       .set({ ts: firebase.database.ServerValue.TIMESTAMP, program: def.program })
       .then(function(){
-        TPAch.push({ name: achName(def) + (def.detail ? " (" + achDetail(def) + ")" : ""), art: def.art });   // v2.118.0: queued (ach-toast.js)
+        TPAch.push({ name: achName(def) + (def.detail ? " (" + achDetail(def) + ")" : ""), art: def.art, first: def.program === "together" });   // v2.118.0: queued (ach-toast.js)
       })
       .catch(function(){ delete RRG._achPending[id]; });
   } catch(e){ delete RRG._achPending[id]; return false; }
   return true;
+};
+// The end of a game with a group picture of ten (v2.166.0). seats: everybody in
+// the picture, as the room has them; me: my own seat; hold: how long the picture
+// still needs, so the message comes after it. Judged by who is there, never by
+// what this device could draw or whether its player skipped it.
+RRG.allTogether = function(seats, me, hold){
+  const real = (seats || []).filter(function(p){ return p && !p.isBot; });
+  if (real.length !== 10 || real.length !== seats.length || !me || seats.indexOf(me) < 0) return false;
+  if ((RRG.achievements || {}).all_one) return false;
+  if (window.TPAch) TPAch.covered(Math.max(0, hold || 0));
+  return RRG.unlockAchievement("all_one");
 };
 // ── Toast (v2.9.0) ──
 // One small shared toast: a Muse-blue pill that fades in at the
@@ -3103,6 +3118,7 @@ const RRG_STRINGS = {
   "ach.earned":      { en: "Earned", ko: "획득함" },
   "ach.notYetEarned": { en: "Not yet earned", ko: "아직 획득 전" },
   "ach.details":     { en: "Achievement details", ko: "업적 상세" },
+  "ach.groupTogether": { en: "Every game", ko: "모든 게임" },
   "ach.groupGoal":   { en: "Study plans", ko: "공부 계획" },
   "ach.unlocked":    { en: "Achievement unlocked — {label}", ko: "업적을 달성했어요 — {label}" },
   "ach.unlockedMany": { en: "{n} achievements unlocked — {label}", ko: "업적 {n}개를 달성했어요 — {label}", one: "{n} achievement unlocked — {label}" },
@@ -3155,6 +3171,8 @@ const RRG_STRINGS = {
   "ach.st_days.howto": { en: "Stamp a whole verse on 7 different days.", ko: "서로 다른 7일에 한 절 이상씩 찍으세요." },
   "ach.st_book.name": { en: "Trustworthy and true!", ko: "신실하고 참되다!" },
   "ach.st_book.howto": { en: "Stamp a whole verse in each of the 22 chapters.", ko: "22장 모두에서 한 절 이상씩 찍으세요." },
+  "ach.all_one.name": { en: "We are one!", ko: "우리는 하나!" },
+  "ach.all_one.howto": { en: "Finish any game with ten people and no bots. Everyone in the group picture gets it.", ko: "어떤 게임이든 봇 없이 열 명이 끝까지 함께하세요. 단체 사진에 나온 모두가 받아요." },
   "ach.imp_first.name": { en: "Come and see!", ko: "와 보라!" },
   "ach.imp_first.howto": { en: "Finish your first round of Impostor.", ko: "임포스터 한 라운드를 끝까지 함께하세요." },
   "ach.imp_vote.name": { en: "Found them false!", ko: "거짓을 드러냈다!" },

@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.166.0] — 2026-12-25 AEDT — We are one!: an achievement for a group picture of ten
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.165.0). **Asked by:** the owner, 25 Dec 2026, saying yes to the idea. **Files:** app-common.js, ach-toast.js, fast-victorious.html, stamp.html, impostor.html, tools/build-badges.js, badges/all_one.svg (NEW), tests/check-v21660.js (NEW), check-v21180.js. EN + KO. No Firebase change.
+
+- **We are one! / 우리는 하나!** (John 17:22, and what the picture itself says): finish any game with ten people and no bots. Everyone in the group picture gets it, wherever they finished.
+- **One achievement for all three games,** under a heading of its own on the profile, Every game / 모든 게임: the picture is the same everywhere, and three alike would only repeat it.
+- **It goes by who is there, not by the device:** no 3D, skipping the picture, playing in teams, or giving no clue in Impostor costs nobody anything. A refresh on the results doesn't give it twice.
+- **The message** waits until the picture is over; in Impostor nothing happens before the film has ended. Among several it is named first.
+
+---
+
 ## 🚀 [2.165.0] — 2026-12-25 AEDT — The ten characters, third round: wings, a bill, a flower and glasses that fit
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.164.0). **Asked by:** the owner, 25 Dec 2026: more rounds on the 3D characters "to really match the character sheets". **Files:** characters3d/ (kiki, koki, lumi, maggie, paddy, fit.json), characters3d.js (the files' own number), impostor-3d/ (wardrobe.js, place-library.js, place-lodge.js, place-train.js), tests/check-v21360.js. No words changed. No Firebase change.

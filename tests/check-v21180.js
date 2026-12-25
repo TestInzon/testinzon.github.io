@@ -106,6 +106,8 @@ function mock(passed, oneChapter){
   return got;
 }
 EARN.goal_kept = () => mock(3);
+EARN.all_one = () => { const got = {}, me = {}, RRG = { unlockAchievement: id => { got[id] = 1; } }, seats = Array.from({ length: 9 }, () => ({})).concat(me);   // the whole of it: check-v21660.js
+  vm.runInNewContext(app.slice(app.indexOf("RRG.allTogether = "), app.indexOf("\n};", app.indexOf("RRG.allTogether = ")) + 3) + "RRG.allTogether(seats, me, 0);", { RRG, seats, me, window: {}, Math }); return got; };
 check("a mock test with a miss, or of one chapter only, doesn't earn it", !mock(2).goal_kept && !mock(3, true).goal_kept);
 
 // ── 1d. Impostor: rounds judged by the page's own code (v2.132.0) ──

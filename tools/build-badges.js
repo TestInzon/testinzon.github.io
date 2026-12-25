@@ -456,10 +456,18 @@ G.stMany = function(id){ // Like rushing waters!: many voices, one great wave
     '<path d="M84 41 C87 41 89 44 88 47 M88 51 C90 51 92 50 92 48" fill="none" stroke="#7FD0F0" stroke-width="2.2"/>' +
     '<path d="M83 74 C83 70 87 66 87 66 C87 66 91 70 91 74 A4 4 0 0 1 83 74 Z" fill="#fff" stroke-width="2"/><circle cx="97" cy="66" r="2.6" fill="#fff" stroke-width="1.8"/>' + sparkle(33, 38, 5);
 };
+G.allOne = function(){ // We are one!: ten friends in one ring, one heart between them
+  const c = ["#FFD23F", "#2F8BFF", "#FF6FA8", "#2FC463", "#FF9A3D", "#8E5BF0", "#23C4D8", "#FF5A5A", "#B6E04A", "#F4F7FB"], R = 33.5;
+  const at = function(i, r){ const a = -Math.PI / 2 + (i + .5) * Math.PI / 5; return (64 + r * Math.cos(a)).toFixed(1) + " " + (64 + r * Math.sin(a)).toFixed(1); };
+  return '<circle data-under="1" cx="64" cy="64" r="' + (R - 4) + '" fill="none" stroke-width="10"/><circle data-under="1" cx="64" cy="64" r="' + (R - 4) + '" fill="none" stroke="#fff" stroke-width="4.6"/>' +
+    c.map(function(k, i){ return '<g transform="translate(' + at(i, R) + ')"><circle data-k="1" r="8.4" fill="' + k + '" stroke-width="2.6"/>' +
+      '<path d="M-4.4 -1.2 Q-3 -3.4 -1.6 -1.2 M1.6 -1.2 Q3 -3.4 4.4 -1.2" fill="none" stroke-width="1.5"/><path d="M-3 1.8 Q0 5.4 3 1.8" fill="none" stroke-width="1.6"/></g>'; }).join("") +
+    '<path data-k="1" d="M64 80 C50 70 47 63 48.5 57 C50.5 49.5 60 49 64 56 C68 49 77.5 49.5 79.5 57 C81 63 78 70 64 80 Z" fill="#E8384F"/><path d="M53.5 59 C54 56 56 54.6 58.4 54.8" fill="none" stroke="#fff" stroke-width="2.6"/>';
+};
 
 // ---------- the badge frame ----------
 const RIMS = {
-  showdown: ["#FFE27A", "#D99000"], origin: ["#7CC0FF", "#0A5BD3"], goal: ["#6BF0C8", "#0E8F6E"], impostor: ["#FF9DB0", "#B3152B"], stamp: ["#E3C4FF", "#7424C9"],
+  showdown: ["#FFE27A", "#D99000"], origin: ["#7CC0FF", "#0A5BD3"], goal: ["#6BF0C8", "#0E8F6E"], impostor: ["#FF9DB0", "#B3152B"], stamp: ["#E3C4FF", "#7424C9"], together: ["#FFFFFF", "#8FB4E8"],
   bronze: ["#F2B989", "#9C5524"], silver: ["#F4F7FB", "#8794A8"], gold: ["#FFE27A", "#C98A00"], diamond: ["#C8F6FF", "#1E9BD7"]
 };
 function badgeSVG(id, glyphFn, disc, rim, size, fit){
@@ -540,7 +548,8 @@ const SET = [
   { key: "st_whole", name: "Never grew weary!", glyph: G.stWhole, disc: "#8FD6FA", rim: "stamp", used: "st_whole" },
   { key: "st_heart", name: "Sweet as honey!", glyph: G.stHeart, disc: "#6A3DE8", rim: "stamp", fit: { s: 0.96, dy: 1 }, used: "st_heart" },
   { key: "st_days", name: "Day and night!", glyph: G.stDays, disc: "#FF9A6B", rim: "stamp", used: "st_days" },
-  { key: "st_book", name: "Trustworthy and true!", glyph: G.stBook, disc: "#7ED957", rim: "stamp", fit: { s: 0.96 }, used: "st_book" }
+  { key: "st_book", name: "Trustworthy and true!", glyph: G.stBook, disc: "#7ED957", rim: "stamp", fit: { s: 0.96 }, used: "st_book" },
+  { key: "all_one", name: "We are one!", glyph: G.allOne, disc: "#1D3F9E", rim: "together", used: "all_one" }
 ];
 
 // ---------- write ----------
