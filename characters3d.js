@@ -6,7 +6,7 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn } from './characters3d-own.js?v=1';
+import { putOn } from './characters3d-own.js?v=2';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
 /* the site's avatar ids */

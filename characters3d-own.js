@@ -109,7 +109,7 @@ export const PIECES = {
   /* purple bucket hat: a soft crown over the head, a sloping brim with rows of stitches; narrow where the ears come through */
   koda: { bone: 'head', spot: 'head', make(M) {
     const f = F('koda'), c = '#a487b6', s = '#8a6f9e', n = M.light ? 26 : 52, ab = a => Math.abs(((a + 180) % 360 + 360) % 360 - 180);
-    const base = a => f.r(a, 0) + .024, reach = a => { a = ab(a); return a < 100 ? mix(mix(.140, .180, soft(15, 60, a)), .06, soft(62, 100, a)) : mix(.06, .165, soft(122, 158, a)); }, drop = a => mix(.062, .140, soft(20, 75, ab(a)) * (1 - soft(100, 170, ab(a))));
+    const base = a => f.r(a, 0) + .024, reach = a => { a = ab(a); return a < 100 ? mix(mix(.148, .195, soft(20, 65, a)), .06, soft(62, 100, a)) : mix(.06, .165, soft(122, 158, a)); }, drop = a => mix(.070, .160, soft(20, 75, ab(a)) * (1 - soft(100, 170, ab(a))));
     const brim = t => u => { const a = u * 360, e = reach(a); return f.p(a, base(a) + e * t * (1.04 - .04 * t), -.012 - drop(a) * Math.pow(t, 1.15) * Math.sqrt(Math.min(1, e / .14))); };
     const crown = (k, y) => u => { const a = u * 360; return f.p(a, Math.max(base(a) * k, k > .3 && y < .27 ? f.r(a, y) + .02 : 0), y); };
     const under = t => u => { const p = brim(t)(u); p.y -= .014; return p; };
@@ -128,13 +128,13 @@ export const PIECES = {
     M.rows([[S(-1, -.004), c], [S(-1, .014)], [S(-.8, .02)], [S(.8, .02)], [S(1, .014)], [S(1, -.004)]], n, false, .35);
     const lens = new Model(M.light), seg = M.light ? 16 : 32, L = p => p.map(([r, z]) => new THREE.Vector2(r, z));
     for (const s of [1, -1]) {
-      const p = f.p(s * 26, f.r(26, .075) + .036, .075), m = at(p, s * 20 * D, 27 * D, 0, [1.42, 1.08, 1.05]).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
+      const p = f.p(s * 28, f.r(28, .070) + .036, .070), m = at(p, s * 20 * D, 27 * D, 0, [1.54, 1.16, 1.08]).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
       /* the cup: from the skin out to the rim and in to the glass */
-      M.geo(new THREE.LatheGeometry(L([[.104, -.075], [.108, -.02], [.118, -.004], [.121, .014], [.114, .03], [.102, .035], [.091, .028], [.087, .014], [.086, .002]]), seg), m, c, .8);
+      M.geo(new THREE.LatheGeometry(L([[.092, -.135], [.106, -.03], [.118, -.004], [.121, .014], [.114, .03], [.102, .035], [.091, .028], [.087, .014], [.086, .002]]), seg), m, c, .8);
       M.geo(new THREE.LatheGeometry(L([[.105, .0345], [.101, .0375], [.097, .0335]]), seg), m, d, .8);
       lens.geo(new THREE.LatheGeometry(L([[.088, .012], [.06, .021], [.03, .025], [.0001, .026]]), seg), m, '#cfe9ea', .30);
       /* two streaks of light on the glass */
-      for (const [x, wd, l] of [[-.02, .017, .062], [.012, .008, .05]]) { const sh = new THREE.Shape(); sh.moveTo(-wd, -l); sh.lineTo(wd, -l); sh.lineTo(wd, l); sh.lineTo(-wd, l); const g = new THREE.ShapeGeometry(sh); lens.geo(g, at(p, s * 20 * D, 27 * D, 0, [1.42, 1.08, 1.05]).multiply(new THREE.Matrix4().makeTranslation(x, 0, .0285)).multiply(new THREE.Matrix4().makeRotationZ(-.62)), '#ffffff', .55); }
+      for (const [x, wd, l] of [[-.02, .017, .062], [.012, .008, .05]]) { const sh = new THREE.Shape(); sh.moveTo(-wd, -l); sh.lineTo(wd, -l); sh.lineTo(wd, l); sh.lineTo(-wd, l); const g = new THREE.ShapeGeometry(sh); lens.geo(g, at(p, s * 20 * D, 27 * D, 0, [1.54, 1.16, 1.08]).multiply(new THREE.Matrix4().makeTranslation(x, 0, .0285)).multiply(new THREE.Matrix4().makeRotationZ(-.62)), '#ffffff', .55); }
       /* where the strap takes hold */
       const q = f.p(s * 47, f.r(47, .052) + .016, .052); M.geo(new THREE.SphereGeometry(.05, M.light ? 8 : 12, M.light ? 5 : 8), at(q, s * 56 * D, 12 * D, 0, [1.05, .95, .5]), d, .7);
     }
@@ -171,13 +171,13 @@ export const PIECES = {
   } },
   /* a sprig of wattle by the left ear: three yellow blossoms and five leaves */
   wally: { bone: 'head', spot: 'ear', make(M) {
-    const o = V(.300, 1.640, .050), A = at(o, 42 * D, 32 * D, 0, 1.28), P = (x, y, z) => V(x, y, z).applyMatrix4(A);
+    const o = V(.306, 1.632, .050), A = at(o, 42 * D, 32 * D, 0, 1.46), P = (x, y, z) => V(x, y, z).applyMatrix4(A);
     const leaf = (x, y, z, ang, len, wd, bend, c) => { const k = 6, L = t => { const s = Math.sin(Math.PI * Math.pow(t, .8)); return { x: x + Math.cos(ang) * len * t, y: y + Math.sin(ang) * len * t, z: z + bend * t * t, w: wd * s }; };
       const row = (e, h) => t => { const q = L(t); return P(q.x - Math.sin(ang) * q.w * e, q.y + Math.cos(ang) * q.w * e, q.z + h * Math.sin(Math.PI * t)); };
       M.rows([[row(0, -.004), dark(c, .8)], [row(-1, .002), c], [row(-.12, .010), dark(c, 1.25)], [row(.12, .010), c], [row(1, .002), dark(c, .8)], [row(0, -.004)]], k, false, .15); };
     leaf(.02, .02, -.012, 62 * D, .155, .022, .01, '#5e8f2f'); leaf(-.01, .02, -.016, 112 * D, .15, .021, .0, '#4f7f2a'); leaf(.03, -.01, -.014, 8 * D, .15, .021, -.015, '#5e8f2f'); leaf(.02, -.03, -.016, -38 * D, .15, .021, -.03, '#4f7f2a'); leaf(-.02, -.02, -.018, -80 * D, .12, .019, -.01, '#5e8f2f');
     const puff = (x, y, z, r, k) => { const G = new THREE.IcosahedronGeometry(1, M.light ? 2 : 6), p = G.attributes.position, m = new Map(); let i = k; // every small bump of the blossom has its own height and shade
-      r *= 1.28; const hs = []; for (let j = 0; j < p.count; j++) { const q = V(p.getX(j), p.getY(j), p.getZ(j)), key = q.toArray().map(v => v.toFixed(3)).join(); let h = m.get(key); if (h === undefined) { i = (i * 16807 + 11) % 2147483647; h = (i % 1000) / 1000; m.set(key, h); } hs.push(h); q.multiplyScalar(r * (.92 + .17 * h)); p.setXYZ(j, q.x, q.y, q.z); }
+      r *= 1.46; const hs = []; for (let j = 0; j < p.count; j++) { const q = V(p.getX(j), p.getY(j), p.getZ(j)), key = q.toArray().map(v => v.toFixed(3)).join(); let h = m.get(key); if (h === undefined) { i = (i * 16807 + 11) % 2147483647; h = (i % 1000) / 1000; m.set(key, h); } hs.push(h); q.multiplyScalar(r * (.92 + .17 * h)); p.setXYZ(j, q.x, q.y, q.z); }
       const nn = []; for (let j = 0; j < p.count; j++) { const q = V(p.getX(j), p.getY(j), p.getZ(j)).normalize(); nn.push(q.x, q.y, q.z); } G.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3));
       const a = new THREE.Color('#dd8a07'), b = new THREE.Color('#ffca28'); M.geo(G, new THREE.Matrix4().setPosition(P(x, y, z)), j => a.clone().lerp(b, .25 + .75 * hs[j])); };
     puff(-.012, .045, .028, .05, 7); puff(.052, .002, .03, .05, 19); puff(-.022, -.038, .03, .046, 31);

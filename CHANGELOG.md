@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.227.0] — 2026-12-25 AEDT — The accessories sit closer to the sheets
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version just below). **Asked by:** the owner, 25 Dec 2026 (the same yes as v2.225.0); seen when the ten were laid beside the sheets. **Files:** characters3d-own.js, characters3d.js, tests/check-v22250.js. No words changed. No Firebase change.
+
+- Koda's hat has a wider brim that slopes down further at the sides, Paddy's goggles are larger and sit on the fur from every side, Wally's wattle is larger. Eyes and brows stay clear (check-v22250).
+
 ## 🚀 [2.225.0] — 2026-12-25 AEDT — The 3D characters wear their accessories
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version just below). **Asked by:** the owner, 25 Dec 2026: "Yes, add those into test the accessories as well. In the 3D." **Files:** characters3d-own.js (new), characters3d.js, characters3d/API.md, impostor-3d/wardrobe.js, tests/check-v22250.js (new), tests/check-v21360.js. No words changed. No Firebase change.
