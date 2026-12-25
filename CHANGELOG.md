@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.282.0] — 2026-12-26 AEDT — Kiki's clap can be seen
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.276.0, the clap for whoever isn't first. **Files:** characters3d.js. No Firebase change.
+
+- Kiki's wings met behind the bow tie, so the clap looked like folded arms. They now reach out, meet below it in front of the chest and open wide again.
+
 ## 🚀 [2.279.0] — 2026-12-26 AEDT — My house: shells to earn, vehicles and colours to spend them on, a gift each day
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026 ("My house", "just shells", "colour and accessories and vehicles available only through spending shells", "vehicle should be available to all avatars once purchased", daily gift "can go up to 12. doubled on completing a round of anything"; vehicles at 300, 600 and 1,200: "let's do all that"). **Files:** new: house.html, house.js, house.css, house3d.js, garages3d.js, vehicles3d.js, shells.js, shells.css, assets/house, avatars/looks, tests/check-v22790.js; changed: the three games and their films, races and podiums, characters3d.js, characters3d-own.js, race3d.js, race-bar.js, app-common.js, home.html, profile.html, origin.html, review.js, sfx.js, icons.js, visits.js, fresh.js, backdrop.js, some checks. **No Firebase change:** shells are kept in the account's own part, under the rule that is there.

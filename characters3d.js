@@ -79,11 +79,11 @@ export const KIND_POSES = {
   fins: { clap: { L: { a: [.50, -.60, .62], f: [-.55, .10, .83] }, R: { a: [.50, -.60, .62], f: [-.55, .10, .83] } }, think: { L: { a: [.55, -.45, .70], f: [-.35, .45, .82] }, R: HANG }, pray: { L: { a: [.50, -.60, .62], f: [-.55, .10, .83] }, R: { a: [.50, -.60, .62], f: [-.55, .10, .83] } }, sit: { sit: 1, L: HANG, R: HANG }, droop: { L: HANG, R: HANG } }
 };
 
-/* the two longest wings each clap in their own way: tips together in front, under the beak */
-const both = q => ({ L: q, R: q, fan: 0 }), OWN_POSES = { kiki: { clap: both({ a: [.24, -.66, .72], f: [-.56, .13, .82], palm: 1, curl: 0 }) }, maggie: { clap: both({ a: [.26, -.50, .82], f: [-.68, .16, .72], palm: -1, curl: 0 }) } };
+/* the two longest wings each clap in their own way: tips together in front, below the face */
+const both = q => ({ L: q, R: q, fan: 0 }), OWN_POSES = { kiki: { clap: both({ a: [.05, -.30, .95], f: [-.85, .02, .52], palm: -1.2, curl: 0 }) }, maggie: { clap: both({ a: [.26, -.50, .82], f: [-.68, .16, .72], palm: -1, curl: 0 }) } };
 
-/* where the wrists are when the palms meet, from the body's own middle: half a hand's thickness to the side, up, ahead */
-const CLAP = { wommy: [.048, .94, .48], lumi: [.066, .95, .48], koda: [.052, .90, .46], paddy: [.112, .97, .54], roo: [.050, .95, .42], wally: [.043, .86, .42], finn: [.054, .87, .42], koki: [.153, .50, .31] };
+/* where the wrists are when the palms meet, from the body's own middle: half a hand's thickness to the side, up, ahead (and how much wider than the others they open) */
+const CLAP = { wommy: [.048, .94, .48], lumi: [.066, .95, .48], koda: [.052, .90, .46], paddy: [.112, .97, .54], roo: [.050, .95, .42], wally: [.043, .86, .42], finn: [.054, .87, .42], koki: [.153, .50, .31], kiki: [.185, .84, .69, 2.4] };
 const TIPS = { finn: [-.75, .45, .50], koki: [-.75, .50, .45] }; // which way a fin or the feathers point then
 
 /* ---------- which moment shows which face ----------
@@ -459,7 +459,7 @@ class Character {
   clapArm(s, g, w, t) {
     const B = this.bones, F = B['fore' + s], H = B['hand' + s];
     if (w < .002) { if (this.clapped) { F.position.copy(F.userData.rest); H.position.copy(H.userData.rest); H.quaternion.identity(); if (s === 'R') this.clapped = false; } return null; }
-    this.clapped = true; const C = CLAP[this.id], apart = (this.calm ? .3 : Math.pow(Math.abs(Math.sin(t * 7.4)), .8)) * .17, W = ve.set((C[0] + apart) * g, C[1] - apart * .25, C[2] - apart * .5).sub(this.armAt[s]);
+    this.clapped = true; const C = CLAP[this.id], apart = (this.calm ? .3 : Math.pow(Math.abs(Math.sin(t * 7.4)), .8)) * .17 * (C[3] || 1), W = ve.set((C[0] + apart) * g, C[1] - apart * .25, C[2] - apart * .5).sub(this.armAt[s]);
     const l1 = F.userData.rest.length(), l2 = H.userData.rest.length(), d = W.length(), k = Math.max(1, d / ((l1 + l2) * .94)), a = l1 * k, x = (d * d + a * a - l2 * l2 * k * k) / (2 * d), h = Math.sqrt(Math.max(0, a * a - x * x));
     W.divideScalar(d); const el = vd.set(g * .8, -.6, 0); el.addScaledVector(W, -el.dot(W)).normalize(); const out = this.clapOut || (this.clapOut = { a: V(0, 0, 0), f: V(0, 0, 0) });
     out.a.copy(W).multiplyScalar(x).addScaledVector(el, h); out.f.copy(W).multiplyScalar(d).sub(out.a).normalize(); out.a.normalize();
@@ -468,6 +468,7 @@ class Character {
   /* the hand itself: fingers up, the palm towards the other one, the thumb on the chest's side */
   clapHand(s, g, w, fore) {
     const T = TIPS[this.id]; if (T) { va.copy(this.armRest[s].f).applyQuaternion(fore); vb.set(T[0] * g, T[1], T[2]).normalize(); qa.setFromUnitVectors(va, vb).multiply(fore); this.bones['hand' + s].quaternion.identity().slerp(qc.copy(fore).invert().multiply(qa), w); return; }
+    if (!this.thumbRest[s]) return; // a long wing stays in one line with its arm
     const f = vd.set(-.06 * g, .86, .50).normalize(), th = ve.set(0, .5, -.86); th.addScaledVector(f, -th.dot(f)).normalize();
     m1.makeBasis(va.copy(this.armRest[s].f), vb.copy(this.thumbRest[s]), vc.crossVectors(va, vb)); m2.makeBasis(f, th, vc.crossVectors(f, th)); m2.multiply(m1.transpose());
     qa.setFromRotationMatrix(m2); qc.copy(fore).invert().multiply(qa); this.bones['hand' + s].quaternion.slerp(qc, w);
