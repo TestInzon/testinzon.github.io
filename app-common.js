@@ -3504,10 +3504,10 @@ const RRG_STRINGS = {
   "set.volume":        { en: "Volume", ko: "음량" },
   "set.musicOnOff":    { en: "Music on/off", ko: "음악 켜기/끄기" },
   "set.musicOnOffSub": { en: "Turn all background music off, everywhere in the game.", ko: "게임 전체의 배경 음악을 꺼요." },
-  // The credits at the foot of Settings. The voices: asked for by the plan they were made
-  // on. The music: CC BY 4.0. The Bibles: whose text it is (no "used by permission": none was given).
+  // The voices: asked for by the plan they were made on, at the foot of every page that
+  // plays one. The rest are at the foot of Settings. The music: CC BY 4.0. The Bibles: whose text it is (no "used by permission": none was given).
   "credit.title":      { en: "Credits", ko: "출처" },
-  "credit.voices":     { en: "Narrator and race announcer voices: elevenlabs.io", ko: "내레이션과 레이스 안내 음성: elevenlabs.io" },
+  "credit.voiced":     { en: "Voiced by elevenlabs.io", ko: "음성: elevenlabs.io" },
   "credit.music": {
     en: "Music: “Pixelland”, “Bit Quest”, “Fluffing a Duck”, “Bit Shift”, “Kawai Kitsune” and “Blip Stream” by Kevin MacLeod (<a href=\"https://incompetech.com\" target=\"_blank\" rel=\"noopener\">incompetech.com</a>), licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">Creative Commons: By Attribution 4.0</a>",
     ko: "음악: “Pixelland”, “Bit Quest”, “Fluffing a Duck”, “Bit Shift”, “Kawai Kitsune”, “Blip Stream”, Kevin MacLeod (<a href=\"https://incompetech.com\" target=\"_blank\" rel=\"noopener\">incompetech.com</a>), 이용 허락: <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">크리에이티브 커먼즈 저작자표시 4.0</a>" },

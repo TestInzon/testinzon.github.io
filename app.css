@@ -2623,3 +2623,9 @@ body.game-page .recap-gather img{ width:32px; height:32px; border-radius:50%; ba
 /* v2.72.0 (the owner: no language switch mid-round): the held switch and its note. */
 .lang-seg .theme-seg-btn:disabled { opacity: .5; cursor: not-allowed; }
 .lang-held-note { margin: 6px 0 0; font-size: .85em; }
+
+/* v2.162.0: "Voiced by …", the last line of the three games. On the picture behind the
+   panels, so white with a soft shadow; in the flow, so it covers nothing; away in a match. */
+.voiced-by{ text-align:center; font-size:.72rem; line-height:1.4; margin:18px 0 0; color:rgba(255,255,255,.8); text-shadow:0 1px 3px rgba(0,0,0,.75); pointer-events:none; }
+body.in-round .voiced-by,
+body:has(#stageRoot:is([data-stage="countdown"], [data-stage="round"], [data-stage="holding"])) .voiced-by{ display:none; }

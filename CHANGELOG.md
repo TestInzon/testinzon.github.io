@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.162.0] — 2026-12-25 AEDT — "Voiced by elevenlabs.io" at the foot of the games
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "maybe discretely put 'Voiced by elevenlabs.io' at the very bottom of pages that use elevenlabs", then "no need to put elevenlabs.io attribution in the settings then?". **Files:** impostor.html, stamp.html, fast-victorious.html, settings.html, app-common.js, app.css, tests/check-v21600.js. EN + KO. No Firebase change.
+
+- **New:** one small line, "Voiced by elevenlabs.io" / "음성: elevenlabs.io", is the very last thing on Impostor, Stamp the Word and Fast & Victorious, the only pages that play a recorded voice. Same place and look on all three. It is part of the page, so it covers nothing, and it is away from the countdown until a match is over.
+- **Changed:** Settings no longer names it. Its Credits part keeps the music and the Bible texts.
+- **Check:** `check-v21600` finds every page that can play a recorded voice and fails if one of them has no line, or if a page without a voice has one.
+
+---
+
 ## 🚀 [2.161.0] — 2026-12-25 AEDT — Every face is free in the group picture
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** follow-up to the winner podium, whose last picture shows everybody together. **Files:** podium3d-scene.js, tests/check-v21520.js, CHANGELOG.md

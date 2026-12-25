@@ -81,6 +81,6 @@ const html = read("impostor.html"), app = read("app-common.js"), css = read("imp
 check("impostor.html loads it after the film", html.indexOf("impostor-narrator.js?v=") > html.indexOf("impostor-cine.js?v=") && html.indexOf("impostor-cine.js?v=") > 0);
 check("the subtitle never takes a tap", /\.imp-narrator\{[^}]*pointer-events:none/.test(css));
 check("the music steps back while it speaks", /ImpNarrator\.speaking\(\)\) \? \.12/.test(read("impostor-cine.js")));
-// The credits themselves: the foot of Settings, tests/check-v21600.js
+// The voices' credit: the foot of the page, tests/check-v21600.js
 console.log("check-v21400: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);
