@@ -1,22 +1,25 @@
-/* keyboard.js — v2.236.0 · the wallpaper stays put when a phone's keyboard opens.
-   The owner, 25 Dec 2026, in a race, in Brave on Android: "the wallpaper rose up too high and
-   the black started showing".
+/* keyboard.js — v2.240.0 · nothing bare under the wallpaper while a phone's keyboard is open.
+   The owner, 25 Dec 2026, in a race, in Brave on a folding phone: "the wallpaper rose up too high
+   and the black started showing", and after the first try (v2.236.0): "Still there".
    Brave hides its bottom bar while the keyboard is open but still takes the bar's height off the
-   part of the page it says is visible (brave/brave-browser#60074; the same is reported for Edge).
-   So the page slides up one bar too far, and at its end there is nothing left to paint: a 48 px
-   strip of bare page colour, on every page with a typing box. No layer can reach that strip,
-   however tall: it lies past the end of the page.
-   There, and only there, we ask for the other way of making room ("resizes-content"): the page
-   itself gets shorter, by the right amount. That moves nothing up, but it would shrink the
-   wallpaper and lift the bars that stand at the bottom onto the keyboard. So the wallpaper keeps
-   the size it had, and html.kb-open leaves those bars where they were before: out of sight.
-   Every other browser is left exactly as it was. */
+   part of the page it calls visible (brave/brave-browser#60074; Edge is reported to do the same).
+   The page slides up one bar too far, and past its end the browser paints one thing only: the
+   page's plain background colour. No picture and no layer, however tall, can stand there.
+   So there are two cures, and neither asks which browser this is:
+   1. every page's viewport line says "interactive-widget=resizes-content", in the page itself
+      (v2.236.0 added it by script, for Brave only, and we can't tell which half failed): Android
+      makes the page shorter for the keyboard, by the right amount, and nothing slides. The
+      wallpaper keeps the size it had (hold) and html.kb-open keeps what stands at the bottom of
+      the screen where it was, out of sight. An iPhone leaves that line unread.
+   2. where a browser slides the page all the same, html.typing gives the page the colour of the
+      wallpaper's lower edge and lets the wallpaper melt into it (app.css). No hard edge, no black.
+   ?numbers at the end of an address shows what the phone says about itself (tools/numbers.js). */
 (function(){
-  var root = document.documentElement, ua = navigator.userAgent || "";
-  if (!/Android/.test(ua) || !(navigator.brave || /\bEdgA\//.test(ua))) return;
-  var meta = document.querySelector('meta[name="viewport"]'); if (!meta) return;
-  meta.setAttribute("content", meta.getAttribute("content") + ", interactive-widget=resizes-content");
-  var W = 0, H = 0, open = false, kept = [];
+  var root = document.documentElement, W = 0, H = 0, open = false, kept = [];
+  if (/[?&]numbers\b/.test(window.location.search)){
+    var s = document.createElement("script"); s.src = "tools/numbers.js" + (document.currentScript ? document.currentScript.src.replace(/^[^?]*/, "") : ""); document.head.appendChild(s);
+  }
+  if (!window.matchMedia || !window.matchMedia("(pointer:coarse)").matches) return;   // a finger: a phone or a tablet
   // what the wallpaper looks like with no keyboard, in plain pixels
   function look(){
     if (open) return;
@@ -35,11 +38,15 @@
     });
     root.classList.toggle("kb-open", on);
   }
-  function typing(){ var a = document.activeElement; return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)); }
+  function typing(){ var a = document.activeElement; return !!a && (a.isContentEditable || a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && !/^(checkbox|radio|range|button|submit|file|color)$/.test(a.type))); }
+  function mark(){ root.classList.toggle("typing", typing()); }
   // before the keyboard comes; the resize that follows is heard before anything is painted
-  document.addEventListener("focusin", look, true);
+  document.addEventListener("focusin", function(){ look(); mark(); }, true);
+  document.addEventListener("focusout", function(){ setTimeout(mark, 0); }, true);
   window.addEventListener("resize", function(){
     var now = window.innerWidth === W && H - window.innerHeight > 120 && (open || typing());
     if (now !== open){ open = now; hold(now); }
+    // folded, unfolded, turned, or the keyboard closed: this is the screen to go back to now
+    if (!now && (window.innerWidth !== W || window.innerHeight > H - 120)) look();
   });
 })();

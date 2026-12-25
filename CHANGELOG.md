@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.240.0] — 2026-12-25 AEDT — The strip under the wallpaper, second try, without asking which browser it is
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, about v2.236.0: "Still there on mobile at least (brave browser on fold8)". **Files:** keyboard.js, tools/numbers.js (NEW), every page's viewport line, app.css, tests/check-v22400.js (was check-v22360). No Firebase change.
+
+- **Why v2.236.0 did nothing** can't be told from here: it added a setting by script, and only after finding out that the browser is Brave or Edge. Either half can have failed. Neither is left.
+- **Cure 1:** the setting ("interactive-widget=resizes-content") stands in every page from the start. Every browser on Android that knows it now makes the page shorter for the keyboard instead of sliding it. The wallpaper keeps its size and place; the bars at the bottom stay out of sight, as before. iPhones and computers take no notice.
+- **Cure 2, if a browser slides the page all the same:** past the end of a page a browser paints only the page's plain colour, never a picture. While a box is being typed in, that colour is now the lower edge of the game's wallpaper, and the wallpaper melts into it. Nothing black, no hard edge.
+- **Folding phones:** both screens, folding and unfolding while typing, tapping the same box again.
+- **?numbers** at the end of any address shows what the phone says about its own screen, for one screenshot. It sends nothing and shows nothing about the player.
+- Seen on a private copy that shortens or slides the page as the keyboard would. Brave on a real phone is still to be seen.
+
 ## 🚀 [2.239.0] — 2026-12-25 AEDT — After a round: this round again, from the beginning, or other verses
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "Maybe the 'Choose different verses' should be emphasised more?", "Maybe there should even be like 'retry from beginning' and 'retry this round' to make it clearer?", "if it applies to multiplayer too and on other games do so"; and the set-up notes, on his go-ahead. **Files:** fast-victorious.html, stamp.html, stamp-words.js, app-common.js, app.css, comic.css, icons.js, icons.css, tools/build-icons.js, tests/check-v22390.js (NEW), tests/check-v2661.js, tests/check-v2890.js, tests/check-v2930.js, tests/check-v2980.js
