@@ -70,7 +70,7 @@ const W = require(path.join(root, "stamp-words.js"));
   const e = {}; vm.createContext(e); vm.runInContext("var RV_DAY_MS = 86400000;\n" + rv.slice(rv.indexOf("function rvDay("), rv.indexOf("function rvDayToDate(")) + "this.d = rvDay;", e);
   check("the same day number as the reviews", [0, 1798000000000, 1798089849262].every(ms => e.d(ms) === W.day(ms))); }
 check("a best is kept per setup, alone and in a room apart", W.setupKey({ roundsTotal: 3, roundLenSec: 90, hidePct: 50, wordBank: true }, false) === "s-r3-s90-h50-b1" && W.setupKey({ roundsTotal: 3, roundLenSec: 90, hidePct: 50, wordBank: false }, true) === "m-r3-s90-h50-b0");
-check("the store sits in the player's own stats, which the rules already let only them write", /"users\/" \+ u\.uid \+ "\/stats"/.test(read("stamp-words.js")) && rules.users.$uid[".write"] === "auth != null && auth.uid === $uid" && rules.users.$uid.stats[".read"] === "auth != null && auth.uid === $uid");
+check("the store sits in the player's own stats, which the rules already let only them write", /"users\/" \+ u\.uid \+ "\/stats"/.test(read("stamp-words.js")) && rules.users.$uid[".write"].indexOf("auth != null && auth.uid === $uid && ") === 0 && rules.users.$uid[".read"] === "auth != null && auth.uid === $uid");
 check("memorised verses are never written here", !/versesMemorised/.test(read("stamp-words.js")));
 check("a practice round never counts as a match or a best", /final && !solo\.practice/.test(fn("stSoloSave")));
 

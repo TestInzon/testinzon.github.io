@@ -9,7 +9,7 @@
 // "Your thirteen-pages-project team" — the wording the owner asked for.
 // Realtime Database:
 // https://thirteen-pages-project-default-rtdb.firebaseio.com (us-central1),
-// with the rules from database.rules.json published 16 Dec 2026.
+// with the rules from database.rules.json published 25 Dec 2026.
 //
 // These values are public web-app identifiers, not passwords, but the
 // database security rules decide who can read and write.

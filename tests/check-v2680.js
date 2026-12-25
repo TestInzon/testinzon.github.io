@@ -31,7 +31,7 @@ const app = read("app-common.js"), fv = read("fast-victorious.html"), st = read(
 
 // ── No rule change needed: everything lives under prefs ──
 const rules = JSON.parse(read("database.rules.json")).rules.users.$uid;
-check("prefs is still owner-read only, and the only read under users/<uid> this adds", rules.prefs && Object.keys(rules.prefs).length === 1);
+check("prefs is still owner-read only, and the only read under users/<uid> this adds", rules[".read"] === "auth != null && auth.uid === $uid" && !rules.prefs);
 ["fvSetup", "stSetup", "fvBest"].forEach(k => check("'" + k + "' is a prefs key", new RegExp('"' + k + '[/"]').test(fv + st)));
 check("Origin syncs under prefs/origin", /"\/prefs\/origin"\)\.(update|once)/.test(org));
 

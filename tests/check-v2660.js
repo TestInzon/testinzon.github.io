@@ -25,8 +25,8 @@ const app = read("app-common.js"), sfx = read("sfx.js"), org = read("origin.html
 
 // ── The rule ──
 const rules = JSON.parse(read("database.rules.json")).rules.users.$uid;
-check("users/<uid>/prefs is readable by its owner only", rules.prefs && rules.prefs[".read"] === "auth != null && auth.uid === $uid" && Object.keys(rules.prefs).length === 1);
-check("writes under users/<uid> are still the owner's only", rules[".write"] === "auth != null && auth.uid === $uid");
+check("users/<uid>/prefs is readable by its owner only", rules[".read"] === "auth != null && auth.uid === $uid" && !rules.prefs);
+check("writes under users/<uid> are still the owner's only", rules[".write"].indexOf("auth != null && auth.uid === $uid && ") === 0);
 
 // ── Hub: saving and adopting ──
 {

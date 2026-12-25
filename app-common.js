@@ -3601,6 +3601,7 @@ const RRG_STRINGS = {
   "sd.enterName":      { en: "Please enter your display name first.", ko: "먼저 표시 이름을 입력해 주세요." },
   "sd.nameNotAllowed": { en: "That name isn’t allowed — please choose another.", ko: "쓸 수 없는 이름이에요 — 다른 이름을 정해 주세요." },
   "sd.createFailed":   { en: "A room could not be created just then. Please check your connection and try again.", ko: "방금 방을 만들지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
+  "sd.guestLimit":     { en: "Too many new players joined from this Wi-Fi in the last hour. Switch to mobile data and try again, or sign in if you have an account.", ko: "지난 한 시간 동안 이 와이파이에서 새로 들어온 사람이 너무 많아요. 모바일 데이터로 바꿔서 다시 시도하거나, 계정이 있으면 로그인해 주세요." },
   "sd.enterCode":      { en: "Please enter the six-character room code exactly as the host gave it to you.", ko: "호스트가 알려 준 여섯 자리 방 코드를 정확히 입력해 주세요." },
   "sd.codeNotFound":   { en: "That room code was not found. Check the code and try again.", ko: "그 방 코드를 찾을 수 없어요. 코드를 확인하고 다시 시도해 주세요." },
   "sd.codeOtherGame":  { en: "That code is for a different game.", ko: "다른 게임의 방 코드예요." },
@@ -5208,14 +5209,22 @@ RRG.seatId = function(){
       if (!RRG._authResolved) await timed(rrgSlotAuthSettled(RRG._auth), 6000);
       const cur = RRG._auth.currentUser;
       if (cur) return cur.uid;
+      RRG.guestLimit = false;
       const res = await timed(RRG._auth.signInAnonymously(), 8000);
       return res && res.user ? res.user.uid : "";
-    } catch(e){ return ""; }
+    } catch(e){
+      // Firebase gives one network 100 new ids an hour (v2.115.0).
+      RRG.guestLimit = /too-many|quota/.test(String(e && e.code));
+      return "";
+    }
   })();
   const done = function(){ rrgSeatAsk = null; };
   rrgSeatAsk.then(done, done);
   return rrgSeatAsk;
 };
+// Why a room could not be opened or joined: the page's own words, unless this
+// guest got no id because the network has used up its new ones for the hour.
+RRG.seatFail = function(key){ return RRG.t(RRG.guestLimit && !RRG.user ? "sd.guestLimit" : key); };
 // A seat named after an id can only be played by whoever holds that id: a
 // guest who signed in since then has a new one. Seats with an id the game
 // made up ("player_…", "p…") are left to the tab's own seat token.

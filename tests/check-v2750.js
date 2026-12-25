@@ -121,8 +121,9 @@ check("status.js + status.css on every page" + (missing.length ? " (" + missing.
 const order = pages.filter(p => p !== "origin.html").filter(p => { const s = read(p); return s.indexOf('src="status.js') > s.indexOf('src="app-common.js') || s.indexOf('src="status.js') < 0; });
 check("status.js loads before app-common.js", !order.length);
 check("the panel's Status heading has the drawn online icon (hub + Origin)", /rrgLabel\("status\.section"\)/.test(app) && /TPIcons\.html\("online"\) : ""\) \+ TPStatus\.t\("status\.section"/.test(origin) && /"status\.section": "online"/.test(read("icons.js")));
-// No database rules change.
-check("database.rules.json: presence stays owner-write, public-read (no change needed)", /"presence"\s*:\s*\{\s*"\$uid"\s*:\s*\{\s*"\.read"\s*:\s*true,\s*"\.write"\s*:\s*"auth != null && auth\.uid === \$uid"/.test(read("database.rules.json")));
+// Presence: written by its owner, read by the owner and friends (v2.115.0 rules).
+const pres = JSON.parse(read("database.rules.json")).rules.presence.$uid;
+check("database.rules.json: presence is owner-write, and only friends read it", pres[".write"].indexOf("auth != null && auth.uid === $uid && ") === 0 && /friends/.test(pres[".read"]));
 
 console.log("check-v2750: " + (fail ? fail + " failed, " : "all ") + pass + " passed");
 process.exit(fail ? 1 : 0);

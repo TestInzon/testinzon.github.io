@@ -131,8 +131,8 @@ KNOWN_MISSING_TESTS.forEach(t => { if (!cited[t]) knownGone("cited tests", t); }
 
 // ── 7. What the code reads under users/<uid>/ the rules file lets the owner read ──
 // Settings promises theme, language and other choices "follow you", but
-// database.rules.json has no .read on users/$uid/prefs, so (if the live
-// rules match this file) those reads are refused silently.
+// a child the rules file gives the owner no .read for is refused silently.
+// Since v2.115.0 one .read on users/$uid covers all of it.
 const RULES = JSON.parse(read("database.rules.json")).rules.users.$uid;
 const KNOWN_UNREADABLE = {}; // (empty) v2.65.0: users/<uid>/prefs is owner-readable (the owner, 23 Dec)
 const readChildren = {};
@@ -147,7 +147,7 @@ PAGES.concat(SCRIPTS).forEach(f => {
 check("reads under users/<uid>/ found", Object.keys(readChildren).length >= 5);
 Object.keys(readChildren).forEach(c => {
   const node = RULES[c];
-  const ok = !!(node && (node[".read"] || Object.keys(node).some(k => k[0] === "$" && node[k][".read"])));
+  const ok = !!(RULES[".read"] === "auth != null && auth.uid === $uid" || node && (node[".read"] || Object.keys(node).some(k => k[0] === "$" && node[k][".read"])));
   check("rules let the owner read users/<uid>/" + c + (KNOWN_UNREADABLE[c] ? " (KNOWN)" : ""), ok || !!KNOWN_UNREADABLE[c]);
   if (ok && KNOWN_UNREADABLE[c]) knownGone("rules", c);
 });

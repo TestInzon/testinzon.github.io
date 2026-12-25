@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.115.0] — 2026-12-25 AEDT — Tighter database rules in force
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.114.0). **Asked by:** the owner, 25 Dec 2026: "Yes" to turning on guest ids and putting the new rules in. **Files:** database.rules.json, app-common.js, stamp.html, fast-victorious.html, impostor.html, tests/check-v21150.js (NEW), check-v2660, v2680, v2750, v2980, v2-consistency. EN + KO.
+
+- **Firebase, 25 Dec:** anonymous sign-in is on, so every guest has an id, and `database.rules.json` is published. Profiles and online status are for friends, rooms are changed only by the people in them, and lists can't be read whole. Old private messages are closed to everybody and still stored.
+- **Added:** Firebase gives one network 100 new ids an hour. A guest past that was told to check the connection, and Impostor said the room code was taken. All three games now say what happened and what to do.
+- **Check:** `tests/check-v21150.js` fails if a place opens up to everybody again.
+
 ## 🚀 [2.114.0] — 2026-12-25 AEDT — Whole passage, fairer default times, one picker everywhere
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.113.0). **Asked by:** the owner, 25 Dec 2026: yes to a "Whole passage" choice in Stamp the Word; "elements that can be the same to take advantage of familiarity should be the same between the relevant parts of the site"; "ensure default time limits are tested to the average typing speeds". **Files:** stamp.html, stamp-words.js, fast-victorious.html, review-page.js, review.css, review.html, app-common.js, app.css, lobby.css, game-frame.css, verse-picker.css (NEW), tests/check-v21140.js (NEW), tests/run-all.sh, and checks 2440, 2460, 2680, 2890, 2901, 2930, 2980. EN + KO.
