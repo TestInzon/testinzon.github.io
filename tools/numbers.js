@@ -16,6 +16,12 @@
     return { "page": window.innerWidth + "x" + window.innerHeight, "seen": n(v.width) + "x" + n(v.height), "slid by": n(v.offsetTop), "zoom": n(v.scale), "lvh svh dvh": unit("lvh") + " " + unit("svh") + " " + unit("dvh"),
       "wallpaper": r ? n(r.top) + " to " + n(r.bottom) : "-", "scrolled": n(window.scrollY) + " of " + (d.scrollHeight - window.innerHeight), "window": window.outerWidth + "x" + window.outerHeight, "keyboard": k ? n(k.height) : "-", "safe bottom": env("safe-area-inset-bottom"), "marks": (d.classList.contains("typing") ? "typing " : "") + (d.classList.contains("kb-open") ? "kb-open" : "") || "-" };
   }
+  /* Fast & Victorious only (typed.js, v2.369.0): how the last changes in the box came, never what they said.
+     Newest first: words and letters more or less, * while a word is being put together, OUT when it stayed out. */
+  function came(){
+    var l = window.TPTyped ? TPTyped.log().reverse().slice(0, 8) : [], t = l.length ? l[0][5] : 0;
+    return l.map(function(x){ return ((t - x[5]) / 1000).toFixed(1) + "s " + x[0] + (x[3] ? "* " : " ") + x[1] + "w " + x[2] + "l" + (x[4] ? " OUT" : ""); });
+  }
   function show(){
     if (!document.body) return;
     if (!box.parentNode){ document.body.appendChild(probe); document.body.appendChild(box); }
@@ -26,7 +32,7 @@
       "Brave: " + brave + "   Android: " + (/Android/.test(navigator.userAgent) ? "yes" : "no") + "   Chrome " + ((navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1] || "-") + (/EdgA/.test(navigator.userAgent) ? " Edge" : ""),
       "line: " + (/interactive-widget=([\w-]+)/.exec(m) || [0, "none"])[1] + "   touch: " + (window.matchMedia("(pointer:coarse)").matches ? "yes" : "no"),
       "screen " + window.screen.width + "x" + window.screen.height + " @" + n(window.devicePixelRatio) + (window.viewport && window.viewport.segments ? "  parts " + window.viewport.segments.length : ""),
-      pad("", 12) + pad("before", 15) + "now" ].concat(Object.keys(now).map(function(k){ return pad(k, 12) + pad(rest[k], 15) + now[k]; })).join("\n");
+      pad("", 12) + pad("before", 15) + "now" ].concat(Object.keys(now).map(function(k){ return pad(k, 12) + pad(rest[k], 15) + now[k]; })).concat(came()).join("\n");
     box.style.transform = "translateY(" + ((window.visualViewport || {}).offsetTop || 0) + "px)";
   }
   setInterval(show, 300); show();

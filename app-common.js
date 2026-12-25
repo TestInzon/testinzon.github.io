@@ -4136,6 +4136,7 @@ const RRG_STRINGS = {
   "sd.youPut":         { en: "You put: ", ko: "넣은 것: " },
   "sd.youMissed":      { en: "You left this word out.", ko: "빠뜨린 단어예요." },
   "sd.extrasLabel":    { en: "Extra words you added: ", ko: "내가 더한 단어: " },
+  "sd.typedOnly":      { en: "Only typed words count. Keep going!", ko: "직접 입력한 말만 인정돼요. 파이팅!" },
   "sd.nothingToGrade": { en: "Nothing to grade yet — recite the passage first.", ko: "아직 채점할 게 없어요 — 먼저 본문을 암송하세요." },
   "sd.couldntSend":    { en: "Couldn't send", ko: "보내지 못했어요" },
   /* ── v2.25.0: the staged flow (Showdown's stages, the chat

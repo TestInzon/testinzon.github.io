@@ -32,15 +32,17 @@ wait
 # what lands, lands once, however often the room changes; each recorded hit against what lands on screen; the quick change of character, its close look, the taps into Edit mode
 ( one node tests/lands.mjs; one node tests/beats.mjs; one node tests/character.mjs ) &
 wait
-# Last, whole matches with the 3D on: a count or a round downloads nothing that wasn't there before
+# Last, whole matches with the 3D on: a count or a round downloads nothing that wasn't there before;
+# pasted and spoken words stay out of a race, typed ones never do
 ( one node tests/ahead.mjs ) &
+( one node tests/typed.mjs ) &
 wait
-for n in swaps center ending pressable hidden press bell lands glide opening moves beats character ahead; do
+for n in swaps center ending pressable hidden press bell lands glide opening moves beats character ahead typed; do
   if [ "$(cat "$side/$n.mjs.code")" = 0 ]; then tail -1 "$side/$n.mjs.out"; continue; fi
   cat "$side/$n.mjs.out"; echo "$n once more, alone:"
   if [ $n = center ]; then node tests/center.mjs --all 2>&1 || fail=1; else node "tests/$n.mjs" 2>&1 || fail=1; fi
 done
-ran=$(ls "$side"/*.mjs.code | wc -l); [ "$ran" -eq 14 ] || { fail=1; echo "only $ran of the 14 browser checks ran"; }
+ran=$(ls "$side"/*.mjs.code | wc -l); [ "$ran" -eq 15 ] || { fail=1; echo "only $ran of the 15 browser checks ran"; }
 rm -r "$side"
 [ $fail -eq 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit $fail

@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.369.0] — 2026-12-26 AEDT — Fast & Victorious: every race is won by typing
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, on pasting and voice typing: "Block both". **Files:** typed.js (NEW), fast-victorious.html, app-common.js, tools/numbers.js, tests/check-v23690.js (NEW), tests/typed.mjs (NEW), tests/run-all.sh, tests/check-v2-scripts.js. No Firebase change.
+
+- **Pasted and dropped text stays out** of the typing box, alone, in rooms and in teams, on phones and computers. One line, "Only typed words count. Keep going!" / "직접 입력한 말만 인정돼요. 파이팅!", once a round; the race goes on.
+- **Spoken words:** no browser says that something was spoken. They are known by what no hand does: four or more words at one stroke or within one word still being put together, or ten whole words faster than 150 a minute (the fastest text message on record is 86). A sentence spoken on Android arrives as one growing piece and stays out as a whole. An iPhone may hand words over one by one; slowly spoken they can't be told from a swipe and go in. Better one voice too many than one honest typist stopped.
+- **Always goes in:** letters at any speed, swipes, suggestions of up to three words, corrections, Korean syllables, undo, and what you cut or deleted and put back. A copy of words that still stand in the box is a paste.
+- Script writing into the box (a new round, a draft brought back after a refresh, our own test players) is left alone; computer players never use the box.
+- ?numbers at the end of the address also lists how the last changes in the box came (kind, words, letters, never the text), for the one thing only a real phone can show.
+
 ## 🚀 [2.368.0] — 2026-12-26 AEDT — Every race track plays its own version of Race Day
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "Yes each different race day". **Files:** assets/sfx/fv2-race-*.mp3, fv2-last-*.mp3 (12 NEW), tools/race-day-maps.py (NEW parts), music.js, sfx.js, race-places.js, ahead.js, fast-victorious.html, tests/check-v23680.js (NEW), tests/ahead.mjs. No Firebase change.
