@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.185.0] — 2026-12-25 AEDT — Sign-in buttons first, on phones
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026 ("yes" to the buttons above the four benefits on phones). **Files:** index.html, app.css, tests/check-v21850.js. EN + KO.
+
+- **On phones**, upright or on their side, Create account, Sign in and Continue as guest stand above the four reasons for an account; they stood below the first screen. On a tablet or computer the order stays.
+- **Fixed:** the note for a guest who makes an account says "sign in or create your account below" but stood under the buttons. It stands above them now.
+
 ## 🚀 [2.184.0] — 2026-12-25 AEDT — Impostor has its own background: a moonlit village
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: Impostor needs "a background photo"; then, on the draft, the koala's moustache off, both his eyes the same way, and the wolf's arm kept but "more obvious that he's going shh". **Files:** assets/backdrops/ (four new), app.css, impostor-cine.css, tests/check-v2532.js. No Firebase change.

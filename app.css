@@ -445,6 +445,16 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .ob-benefits{ list-style:none; margin:var(--space-4) 0 var(--space-1); }
 .ob-benefits li{ background:var(--inset-2); border:1px solid var(--border); border-radius:var(--radius-3);
   padding:9px 13px; margin-bottom:var(--space-2); font-size:.97rem; }
+/* v2.185.0 (the owner): on a phone, upright or on its side, the sign-in buttons stand
+   above the reasons for an account; on a tall, wide screen the reasons come first. */
+@media (min-width:561px) and (min-height:501px){
+  #stepChoice{ display:flex; flex-direction:column; }
+  #stepChoice > .ob-act{ order:1; }
+}
+@media (max-width:560px), (max-height:500px){
+  #stepChoice .ob-glow{ margin-top:-10px; padding-top:var(--space-1); }
+  #stepChoice .ob-benefits{ margin-top:20px; }
+}
 .ob-wide{ width:100%; margin-top:10px; padding:var(--space-3) 18px; font-size:1rem; }
 /* Google sign-in (v2.5.16): the standard white pill with the
    multicolour G — white in BOTH themes, per Google's own button
