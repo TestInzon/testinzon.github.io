@@ -342,15 +342,18 @@ var RV_STR = {
   gNewToday:   { en: "New today: {refs}", ko: "오늘 새로 외울 구절: {refs}" },
   gNewDone:    { en: "{n} of {t} learned", ko: "{t}개 중 {n}개 외움" },
   gLearn:      { en: "Learn them in Fast & Victorious", ko: "빠른 승리에서 외우기" },
+  gLearnNext:  { en: "Learn the next {n} in Fast & Victorious", ko: "빠른 승리에서 다음 {n}개 외우기", one: "Learn the next one in Fast & Victorious" },
   gRestDay:    { en: "No new verses today. The next ones are on {date}.", ko: "오늘은 새 구절이 없어요. 다음 구절은 {date}에 있어요." },
   gAllLearned: { en: "Every verse is learned. Mock tests start on {date}.", ko: "모든 구절을 외웠어요. 모의시험은 {date}에 시작해요." },
+  gAllLearnedD:{ en: "Every verse is learned. The mock test is on {date}.", ko: "모든 구절을 외웠어요. 모의시험은 {date}에 있어요." },
   gMockDay:    { en: "Mock test time: type the whole passage from memory.", ko: "모의시험 기간이에요. 본문 전체를 기억나는 대로 입력하세요." },
+  gMockGaps:   { en: "Today is the date, with {n} verses still to learn.", ko: "오늘이 정한 날짜예요. 아직 외울 구절이 {n}개 있어요.", one: "Today is the date, with {n} verse still to learn." },
   gTakeTest:   { en: "Take the mock test", ko: "모의시험 보기" },
   gDone:       { en: "Plan completed on {date}.", ko: "{date}에 계획을 마쳤어요." },
   gPast:       { en: "The plan's date has passed.", ko: "계획한 날짜가 지났어요." },
+  gNewDate:    { en: "Set a new date", ko: "새 날짜 정하기" },
   wholeBook:   { en: "All of Revelation", ko: "요한계시록 전체" },
-  gTight:      { en: "This pace needs about {m} minutes a day.", ko: "이 속도라면 하루에 약 {m}분이 필요해요.", one: "This pace needs about {m} minute a day.", count: "m" },
-  gUnreal:     { en: "There are no study days left before the mock tests. Move the date or shorten the run-up.", ko: "모의시험 전에 남은 공부일이 없어요. 날짜를 옮기거나 준비 기간을 줄이세요." },
+  gTight:      { en: "That's more than you planned for a day, so go as far as you can.", ko: "계획한 하루 분량보다 많으니 할 수 있는 만큼 하세요." },
   legend:      { en: "Red = missed or wrong · orange = misspelt (still a pass) · tap a marked word to see what you put", ko: "빨강 = 빠졌거나 틀린 단어 · 주황 = 철자 실수 (통과로 인정) · 표시된 단어를 누르면 내가 넣은 단어가 보여요" }
 };
 function rvLang(){
@@ -376,7 +379,10 @@ function esc(s){
 }
 function rvFmtDay(day){
   try {
-    return rvDayToDate(day).toLocaleDateString(rvLang() === "ko" ? "ko-KR" : "en-AU", { weekday: "short", day: "numeric", month: "short" });
+    // Far enough away that the year isn't plain: say it.
+    var o = { weekday: "short", day: "numeric", month: "short" };
+    if (Math.abs(day - rvDay(Date.now())) > 300) o.year = "numeric";
+    return rvDayToDate(day).toLocaleDateString(rvLang() === "ko" ? "ko-KR" : "en-AU", o);
   } catch(e){ return String(day); }
 }
 function sfx(name){ try { if (window.TPSfx) window.TPSfx.play(name); } catch(e){} }
@@ -560,23 +566,27 @@ function rvGoalPassage(g){
   return rvT("refRange", { a: g.c1 + ":" + g.v1, b: g.c2 !== g.c1 ? g.c2 + ":" + g.v2 : String(g.v2) });
 }
 function rvGoalCardHTML(g, store, today){
-  var G = window.TPGoals, plan = G.plan(g, today, G.learnedFrom(store));
+  var G = window.TPGoals, learned = G.learned(g, store), plan = G.plan(g, today, learned);
   var h = '<p class="rv-goal-h">' + esc(rvT("gCardH", { passage: rvGoalPassage(g), date: rvFmtDay(g.end) })) + '</p>', btn = "";
-  var learned = G.learnedFrom(store);
   if (plan.status === "done") h += '<p class="rv-counts">' + esc(rvT("gDone", { date: rvFmtDay(g.done) })) + '</p>';
-  else if (plan.status === "past") h += '<p class="rv-counts">' + esc(rvT("gPast")) + '</p>';
+  else if (plan.status === "past"){
+    h += '<p class="rv-counts">' + esc(rvT("gPast")) + '</p>';
+    btn = '<button type="button" id="rvGoalDate">' + esc(rvT("gNewDate")) + '</button>';
+  }
   else if (plan.status === "mock" || plan.status === "mockGaps"){
-    h += '<p class="rv-counts">' + esc(rvT("gMockDay")) + '</p>';
+    h += '<p class="rv-counts">' + esc(plan.remaining ? rvT("gMockGaps", { n: plan.remaining }) : rvT("gMockDay")) + '</p>';
     btn = '<button type="button" class="primary" id="rvGoalTest">' + esc(rvT("gTakeTest")) + '</button>';
-  } else if (plan.status === "learned") h += '<p class="rv-counts">' + esc(rvT("gAllLearned", { date: rvFmtDay(plan.mockStart) })) + '</p>';
+  } else if (plan.status === "learned") h += '<p class="rv-counts">' + esc(rvT(plan.mockDays > 0 ? "gAllLearned" : "gAllLearnedD", { date: rvFmtDay(plan.mockStart) })) + '</p>';
   else if (plan.todayKeys.length){
     var done = plan.todayKeys.filter(function(k){ return learned[k]; }).length;
     h += '<p class="rv-counts">' + esc(rvT("gNewToday", { refs: rvRefList(plan.todayKeys) })) +
       ' <span class="rv-goal-n">' + esc(rvT("gNewDone", { n: done, t: plan.todayKeys.length })) + '</span></p>';
-    if (done < plan.todayKeys.length) btn = '<button type="button" id="rvGoalLearn">' + esc(rvT("gLearn")) + '</button>';
+    if (done < plan.todayKeys.length){
+      var next = G.nextRound(g, plan.todayKeys, learned).length;
+      btn = '<button type="button" id="rvGoalLearn">' + esc(next < plan.todayKeys.length - done ? rvT("gLearnNext", { n: next }) : rvT("gLearn")) + '</button>';
+    }
   } else if (plan.plan.length) h += '<p class="rv-counts">' + esc(rvT("gRestDay", { date: rvFmtDay(plan.plan[0].d) })) + '</p>';
-  if (plan.status === "tight") h += '<p class="note rv-goal-warn">' + esc(rvT("gTight", { m: plan.minutesNeeded })) + '</p>';
-  if (plan.status === "unrealistic") h += '<p class="note rv-goal-warn">' + esc(rvT("gUnreal")) + '</p>';
+  if (plan.status === "tight" && plan.todayKeys.length) h += '<p class="note">' + esc(rvT("gTight")) + '</p>';
   return { html: h + (btn ? '<div class="btn-row">' + btn + '</div>' : ''), plan: plan };
 }
 function rvLoadGoal(gen){
@@ -599,11 +609,13 @@ function rvLoadGoal(gen){
 function rvWireGoal(){
   var tb = document.getElementById("rvGoalTest");
   if (tb) tb.onclick = function(){ window.location.href = "review.html#test"; };
+  var db = document.getElementById("rvGoalDate");
+  if (db) db.onclick = function(){ window.location.href = "review.html#edit"; };
   var b = document.getElementById("rvGoalLearn");
   if (!b || !rv.goal) return;
   b.onclick = function(){
-    var G = window.TPGoals, plan = G.plan(rv.goal, rvDay(Date.now()), G.learnedFrom(rv.store)), L = G.learnedFrom(rv.store);
-    G.studyIn(rv.goal, plan.todayKeys.filter(function(k){ return !L[k]; }));
+    var G = window.TPGoals, L = G.learned(rv.goal, rv.store), plan = G.plan(rv.goal, rvDay(Date.now()), L);
+    G.studyIn(rv.goal, G.nextRound(rv.goal, plan.todayKeys, L));
   };
 }
 

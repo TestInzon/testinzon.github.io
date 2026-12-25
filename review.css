@@ -66,7 +66,6 @@ html.rv-open, html.rv-open body{ overflow:hidden; }
 .rv-goal-slot{ margin-top:var(--space-3); padding-top:var(--space-3); border-top:1px solid var(--hairline); }
 .rv-goal-h{ font-weight:600; color:var(--ink); margin:0 0 4px; }
 .rv-goal-n{ color:var(--ink-light); white-space:nowrap; }
-.rv-goal-warn{ color:var(--orange-text); }
 
 /* ── The summary page ── */
 .rs-main .panel h2{ display:flex; align-items:center; gap:10px; }
@@ -199,6 +198,15 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
 .rs-ed-plan{ margin-top:16px; padding:12px 14px; border-radius:12px; background:var(--inset-2); border:1px solid var(--hairline); }
 .rs-ed-plan p{ margin:0; }
 .rs-ed-plan p + p{ margin-top:6px; }
+/* v2.206.0: the reason a plan can't be saved yet stands at its field, and
+   what the player can do about a short plan stands under its numbers. */
+.rs-ed-why{ margin:8px 0 0; color:var(--orange-text); font-size:.95rem; }
+.rs-ed-by{ display:flex; align-items:center; gap:8px; font-weight:700; color:var(--ink); }
+#edPlanMore > :first-child{ margin-top:12px; }
+#edPlanMore .btn-row{ margin-top:8px; }
+#edPlanMore .note{ margin-top:8px; }
+#edPlanMore .rv-label{ margin-top:16px; }
+#edPlanMore .rs-more{ margin-top:4px; }
 .rv-verdict{ display:flex; align-items:center; gap:6px; }
 .rv-verdict .rs-ic{ color:currentColor; }
 

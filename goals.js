@@ -1,4 +1,4 @@
-/* goals.js — v2.70.0 · study goals
+/* goals.js — v2.206.0 · study goals (since v2.70.0)
    ─────────────────────────────────────────────────────
    The owner, 23 Dec 2026: "suggest a way for the user to pitch to the site
    that they want to study for e.g. memorising a set of 3 chapters by a
@@ -13,9 +13,17 @@
    tests start (the run-up: 3 days, 1 week, 2 weeks or their own number).
 
    The plan (gPlan below; tests/check-v2690.js holds the date maths):
-   · Every new verse is learned before the run-up starts. Learning
-     days are the chosen weekdays from today up to the day before the
-     first mock-test day (target date − run-up days).
+   · Learning comes first. Learning days are the chosen weekdays from
+     today up to the day before the first mock-test day. The mock tests
+     start on the day the player chose (target date − mock days), or
+     later when the learning needs those days (gPace below).
+   · v2.206.0 (the owner, 25 Dec 2026: "is there a way we can still let
+     users Save Plan even though their plan seems unrealistic?"): any
+     passage with a date from tomorrow on is a plan. A short one keeps
+     the date and moves the mock tests, down to the date itself. It keeps
+     up to a quarter of its days for them while it is on schedule. When
+     none of the chosen weekdays come before the date, every day left is
+     a learning day.
    · The verses not learned yet are shared out in Bible order over the
      learning days left, as evenly as possible, earlier days taking any
      extra one. Missed days need nothing special: the plan is worked out
@@ -24,6 +32,11 @@
      of them doesn't change today's list.
    · A verse counts as learned once it has a review record (it was
      memorised at least once; review.js keeps it strong after that).
+     With goal.again the player learns the whole passage again: then only
+     the verses in goal.re count, recited with every word right in Fast &
+     Victorious since the plan was made, in the plan's version
+     (rrgGoalRelearn in app-common.js writes them). Reviews, counts and
+     achievements are never touched.
    · About 5 minutes per new verse (G_MIN_PER_VERSE) is the estimate
      behind "this needs about N minutes a day" when the pace is more
      than the minutes the player chose.
@@ -43,13 +56,17 @@
      c1…c2 in the goal's version), tr, end: day, mock: days, wd: "12345"
      (weekdays, 0 = Sunday), min: minutes a day, made: day the plan
      starts, at: ms created, today: { d: day, k: "1:4,1:5" },
-     tests: "day:passed/total,…", done: day passed (0 = not yet) } */
+     tests: "day:passed/total,…", done: day passed (0 = not yet),
+     again: 1 when learned verses are learned again, re: "1:4,1:5" } */
 (function(){
 "use strict";
 //__GOAL_ENGINE_START__
 var G_MIN_PER_VERSE = 5;
 var G_RUNUPS = [3, 7, 14];
 var G_MINUTES = [10, 15, 20, 30, 45, 60];
+var G_MOCK_MAX = 365;   // the most days before the date for "Other"
+var G_FAR = 3650;       // the latest date: about ten years on
+var G_ROUND = 5;        // new verses handed to Fast & Victorious at a time
 function gWeekday(day){ return ((day + 4) % 7 + 7) % 7; }
 function gCounts(goal){ return String(goal.vc || "").split(",").map(function(s){ return parseInt(s, 10) || 0; }); }
 // The passage's verse keys ("ch:v"), in Bible order.
@@ -62,14 +79,52 @@ function gKeys(goal){
   }
   return keys;
 }
-// The first mock-test day.
-function gMockStart(goal){ return goal.end - goal.mock; }
-// Learning days: the chosen weekdays from `from` up to the day before
-// the first mock-test day.
-function gLearnDays(goal, from){
-  var out = [], stop = gMockStart(goal), wd = String(goal.wd || "");
-  for (var d = from; d < stop; d++) if (wd.indexOf(String(gWeekday(d))) >= 0) out.push(d);
+function gMade(goal, today){ return typeof goal.made === "number" ? Math.min(goal.made, today) : today; }
+function gMock(goal){ return Math.max(0, Math.floor(+goal.mock) || 0); }
+// The first mock-test day the player chose (never before the plan began).
+function gMockStart(goal){ return Math.max(goal.end - gMock(goal), typeof goal.made === "number" ? goal.made : -Infinity); }
+// The chosen weekdays from `from` up to the day before `stop`
+// (all = true: every day).
+function gLearnDays(goal, from, stop, all){
+  var out = [], wd = String(goal.wd || "");
+  if (typeof stop !== "number") stop = gMockStart(goal);
+  for (var d = from; d < stop; d++) if (all || wd.indexOf(String(gWeekday(d))) >= 0) out.push(d);
   return out;
+}
+// How many new verses fit in the minutes the player chose.
+function gCap(goal){ return Math.max(1, Math.floor(goal.min / G_MIN_PER_VERSE)); }
+// The learning days for n verses from `today`, and the day the mock tests
+// start: the chosen day when the learning fits before it, else as soon as
+// it does fit. A tight plan keeps up to a quarter of its days for mock
+// tests while it holds its own first pace; once it is later than that,
+// learning may run up to the date itself.
+function gPace(goal, today, n){
+  var want = gMockStart(goal), made = gMade(goal, today);
+  if (!n) return { start: want, days: gLearnDays(goal, today, want), all: false };
+  var last = goal.end - Math.min(gMock(goal), Math.floor((goal.end - made) / 4));
+  var all = false, days = gLearnDays(goal, today, goal.end);
+  if (!days.length){ all = true; days = gLearnDays(goal, today, goal.end, true); }
+  if (!days.length) return { start: goal.end, days: [], all: false };
+  // The mock tests start the day after the last learning day that is used.
+  var need = Math.ceil(n / gCap(goal)), start = Math.max(want, days[days.length - 1] + 1);
+  var fits = days.length >= need ? Math.max(want, days[need - 1] + 1) : Infinity;
+  if (fits <= last) start = fits;
+  else {
+    var before = days.filter(function(d){ return d < last; });
+    if (before.length){
+      var first = gLearnDays(goal, made, last, all).length;
+      if (Math.ceil(n / before.length) <= Math.ceil(gKeys(goal).length / Math.max(1, first))) start = Math.max(want, before[before.length - 1] + 1);
+    }
+  }
+  return { start: start, days: days.filter(function(d){ return d < start; }), all: all };
+}
+// The first date that gives n verses the minutes a day and the mock-test
+// days the player chose. 0 = none within G_FAR.
+function gBetterEnd(goal, today, n){
+  var need = Math.ceil(n / gCap(goal)), wd = String(goal.wd || ""), d = today - 1;
+  while (need > 0 && d < today + G_FAR){ d++; if (wd.indexOf(String(gWeekday(d))) >= 0) need--; }
+  var end = Math.max(d + 1 + gMock(goal), today + 1);
+  return need > 0 || end > today + G_FAR ? 0 : end;
 }
 // Shares items out over days in order; earlier days take any extra one.
 function gSpread(items, days){
@@ -82,19 +137,33 @@ function gSpread(items, days){
     return { d: d, keys: k };
   });
 }
+// What counts as learned for this plan: every verse with a review record,
+// or, when the player chose to learn them again, only the ones since.
+function gLearned(goal, store){
+  var out = {};
+  if (goal && goal.again) String(goal.re || "").split(",").forEach(function(k){ if (k) out[k] = true; });
+  else Object.keys((store && store.r) || {}).forEach(function(k){ out[k] = true; });
+  return out;
+}
 function gPlan(goal, today, learned){
-  var keys = gKeys(goal), total = keys.length;
+  var keys = gKeys(goal), total = keys.length, at = {};
+  keys.forEach(function(k){ at[k] = true; });
   var isL = function(k){ return !!(learned && learned[k]); };
   var rem = keys.filter(function(k){ return !isL(k); });
-  var mockStart = gMockStart(goal), plan;
-  var snap = goal.today && goal.today.d === today && today < mockStart
-    ? String(goal.today.k || "").split(",").filter(function(k){ return keys.indexOf(k) >= 0; }) : null;
-  if (snap && snap.length){
-    var future = rem.filter(function(k){ return snap.indexOf(k) < 0; });
-    plan = [{ d: today, keys: snap }].concat(gSpread(future, gLearnDays(goal, today + 1)));
-  } else {
-    plan = gSpread(rem, gLearnDays(goal, today));
-  }
+  var snap = goal.today && goal.today.d === today && today < goal.end
+    ? String(goal.today.k || "").split(",").filter(function(k){ return at[k]; }) : [];
+  var inSnap = {};
+  snap.forEach(function(k){ inSnap[k] = true; });
+  var future = rem.filter(function(k){ return !inSnap[k]; });
+  // Paced on the day's whole list, so learning some of it moves nothing today.
+  var pace = gPace(goal, today, snap.length + future.length);
+  var mockStart = pace.start, plan;
+  if (!rem.length || goal.done || today > goal.end) mockStart = gMockStart(goal);
+  if (snap.length && (future.length || rem.length)){
+    var after = pace.days.filter(function(d){ return d > today; });
+    plan = after.length ? [{ d: today, keys: snap }].concat(gSpread(future, after)) : [{ d: today, keys: snap.concat(future) }];
+  } else if (snap.length) plan = [{ d: today, keys: snap }];
+  else plan = gSpread(rem, pace.days);
   plan = plan.filter(function(p){ return p.keys.length > 0; });
   var todayKeys = plan.length && plan[0].d === today ? plan[0].keys : [];
   var perDayMax = 0;
@@ -105,7 +174,7 @@ function gPlan(goal, today, learned){
   });
   // Behind: the verses the first plan had learned by now, minus the
   // verses actually learned.
-  var orig = gSpread(keys, gLearnDays(goal, goal.made));
+  var orig = gSpread(keys, gPace(goal, gMade(goal, today), total).days);
   var expected = 0;
   orig.forEach(function(p){ if (p.d < today) expected += p.keys.length; });
   var learnedN = total - rem.length;
@@ -113,9 +182,8 @@ function gPlan(goal, today, learned){
   var status;
   if (goal.done) status = "done";
   else if (today > goal.end) status = "past";
-  else if (today >= mockStart) status = rem.length ? "mockGaps" : "mock";
-  else if (!rem.length) status = "learned";
-  else if (!plan.length) status = "unrealistic";
+  else if (!rem.length) status = today >= mockStart ? "mock" : "learned";
+  else if (today >= goal.end) status = "mockGaps";
   else if (perDayMax * G_MIN_PER_VERSE > goal.min) status = "tight";
   else if (behind > 0) status = "behind";
   else status = "onTrack";
@@ -124,24 +192,36 @@ function gPlan(goal, today, learned){
   // room to absorb a missed day (the plan is worked out again from what
   // is left, so a missed day's verses move along into them). Only while
   // verses are still to learn.
-  var spare = rem.length ? gLearnDays(goal, today).filter(function(d){
-    return !plan.some(function(p){ return p.d === d; });
-  }) : [];
+  var used = {};
+  plan.forEach(function(p){ used[p.d] = true; });
+  var spare = rem.length ? pace.days.filter(function(d){ return !used[d]; }) : [];
   return { keys: keys, total: total, learned: learnedN, remaining: rem.length, mockStart: mockStart, plan: plan, spare: spare,
     todayKeys: todayKeys, perDayMax: perDayMax, minutesNeeded: perDayMax * G_MIN_PER_VERSE, behind: behind,
-    status: status, testOpen: status === "mock" || status === "mockGaps" || status === "learned" };
+    mockDays: goal.end - mockStart, fitted: rem.length > 0 && !goal.done && today <= goal.end && goal.end - mockStart < gMock(goal), everyDay: rem.length > 0 && pace.all,
+    status: status, testOpen: status !== "done" && status !== "past" && (!rem.length || today >= gMockStart(goal)) };
 }
-// What's wrong with a goal before it can be saved ("" = fine).
+// Why a goal can't be a plan yet ("" = it can). Only what leaves nothing to
+// plan with stops a save. A short time never does (v2.206.0).
 function gProblem(goal, today){
   if (!goal || !(goal.c1 >= 1) || !(goal.v1 >= 1) || !(goal.c2 >= goal.c1)) return "passage";
   if (goal.c1 === goal.c2 && goal.v2 < goal.v1) return "passage";
   if (!gKeys(goal).length) return "passage";
+  if (typeof goal.end !== "number" || !isFinite(goal.end)) return "noEnd";
   if (!(goal.end > today)) return "endPast";
-  if (!(goal.mock >= 1)) return "mockMin";
+  if (goal.end > today + G_FAR) return "endFar";
   if (!String(goal.wd || "").length) return "noDays";
-  if (gMockStart(goal) <= today) return "runupTooLong";
-  if (!gLearnDays(goal, today).length) return "noLearnDays";
   return "";
+}
+// The next verses for one round of Fast & Victorious: unlearned neighbours
+// in the passage, G_ROUND at most, because a round counts only when every
+// word of it is right.
+function gNextRound(goal, keys, learned){
+  var left = {}, out = [], all = gKeys(goal);
+  (keys || []).forEach(function(k){ if (!(learned && learned[k])) left[k] = true; });
+  for (var i = 0; i < all.length && out.length < G_ROUND; i++){
+    if (left[all[i]]) out.push(all[i]); else if (out.length) break;
+  }
+  return out;
 }
 // Today's list to keep, when it isn't kept yet (null = nothing to keep).
 function gTodayToKeep(goal, plan, today){
@@ -185,8 +265,8 @@ function gAddTest(goal, day, passed, total, ch){
 //__GOAL_ENGINE_END__
 
 var TPGoals = {
-  MIN_PER_VERSE: G_MIN_PER_VERSE, RUNUPS: G_RUNUPS, MINUTES: G_MINUTES,
-  weekday: gWeekday, keys: gKeys, mockStart: gMockStart, learnDays: gLearnDays, spread: gSpread,
+  MIN_PER_VERSE: G_MIN_PER_VERSE, RUNUPS: G_RUNUPS, MINUTES: G_MINUTES, MOCK_MAX: G_MOCK_MAX, FAR: G_FAR,
+  weekday: gWeekday, keys: gKeys, mockStart: gMockStart, learnDays: gLearnDays, spread: gSpread, betterEnd: gBetterEnd, nextRound: gNextRound, learned: gLearned,
   plan: gPlan, problem: gProblem, todayToKeep: gTodayToKeep, tests: gTests, addTest: gAddTest, chapters: gChapters, hasWholeChapter: gHasWholeChapter
 };
 if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -239,12 +319,6 @@ TPGoals.remove = function(id){
   return ref(RRG.user.uid).child(id).remove();
 };
 TPGoals.newId = function(){ return "g" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); };
-// The learned set from a review store: every verse with a record.
-TPGoals.learnedFrom = function(store){
-  var out = {};
-  Object.keys((store && store.r) || {}).forEach(function(k){ out[k] = true; });
-  return out;
-};
 // Hands a passage to Fast & Victorious's pickers (it reads this once on
 // load) and opens the game.
 TPGoals.studyIn = function(goal, keys){

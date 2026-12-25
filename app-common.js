@@ -385,6 +385,26 @@ function guestVersesGet(){
     return o && typeof o === "object" ? o : {};
   } catch(e){ return {}; }
 }
+// v2.206.0 (the owner, 25 Dec 2026): a study plan (goals.js) can take verses
+// the player has already learned and learn them again from the start. Such a
+// plan (again: 1) counts a verse once it is recited here with every word
+// hidden and right, in the plan's version, after the plan was made: its key
+// joins the plan's own list (re). Nothing else about the verse changes.
+// Returns whether any plan changed.
+function rrgGoalRelearn(goals, verseKeys, translation){
+  let changed = false;
+  Object.keys(goals || {}).forEach(function(id){
+    const g = goals[id];
+    if (!g || !g.again || g.done || g.tr !== translation) return;
+    const have = String(g.re || "").split(",").filter(Boolean), at = function(c, v){ return c * 1000 + v; };
+    (verseKeys || []).forEach(function(k){
+      const p = String(k).split(":"), n = at(+p[0], +p[1]);
+      if (n >= at(g.c1, g.v1) && n <= at(g.c2, g.v2) && have.indexOf(k) < 0){ have.push(k); changed = true; }
+    });
+    if (changed) g.re = have.join(",");
+  });
+  return changed;
+}
 function guestVerseAdd(verseKeys, pct, opts){
   // verseKeys are "chapter:verse" strings (v2.2.0: a passage can span
   // chapters, so callers pass the full key of every verse, not one
@@ -397,6 +417,10 @@ function guestVerseAdd(verseKeys, pct, opts){
   const o = guestVersesGet();
   verseKeys.forEach(function(k){ o[k] = true; });
   try { ssSet(GUEST_VERSES_KEY, JSON.stringify(o)); } catch(e){}
+  try {
+    const st = JSON.parse(lsGet("rrgGuestGoals") || "null");
+    if (st && rrgGoalRelearn(st.g, verseKeys, opts.translation)) lsSet("rrgGuestGoals", JSON.stringify(st));
+  } catch(e){}
   guestReviewEnrol(verseKeys, opts.translation);
 }
 // v2.63.0 (consistency audit): a guest's memorised verse joins the
@@ -6513,6 +6537,7 @@ RRG.recordGame = function(grade, modePlayed, passageInfo){
       if (grade.pct >= 100 && verseKeys.length && passageInfo.allHidden !== false){
         stats.versesMemorised = stats.versesMemorised || {};
         verseKeys.forEach(function(k){ stats.versesMemorised[k] = true; });
+        rrgGoalRelearn(stats.goals, verseKeys, passageInfo.translation);
       }
       let history = [];
       if (Array.isArray(stats.history)) history = stats.history.slice();

@@ -133,22 +133,31 @@ var S = {
   goalProg:   { en: "{n} of {t} verses learned", ko: "{t}개 중 {n}개 외움", one: "{n} of {t} verse learned", count: "t" },
   stOnTrack:  { en: "On track: about {n} new verses a study day.", ko: "순조로워요. 공부하는 날마다 새 구절 약 {n}개예요.", one: "On track: about {n} new verse a study day." },
   stBehind:   { en: "{n} verses behind the first plan, so the rest is spread over the days left.", ko: "처음 계획보다 {n}개 늦어서, 남은 구절을 남은 날에 나눴어요.", one: "{n} verse behind the first plan, so the rest is spread over the days left." },
-  stTight:    { en: "This pace needs about {m} minutes a day, more than the {min} you planned.", ko: "이 속도라면 하루에 약 {m}분이 필요해요. 계획한 {min}분보다 많아요.", one: "This pace needs about {m} minute a day, more than the {min} you planned.", count: "m" },
-  stUnreal:   { en: "The date is no longer realistic: no study days are left before the mock tests. Move the date or shorten the run-up.", ko: "이 날짜는 이제 어려워요. 모의시험 전에 남은 공부일이 없어요. 날짜를 옮기거나 준비 기간을 줄이세요." },
+  stTight:    { en: "About {n} new verses a study day, around {time} instead of {min}. Go as far as you can, and what's left is spread out again each day.", ko: "공부하는 날마다 새 구절 약 {n}개, {min} 대신 약 {time}이에요. 할 수 있는 만큼 하면 남은 구절은 날마다 다시 나눠요.", one: "About {n} new verse a study day, around {time} instead of {min}. Go as far as you can, and what's left is spread out again each day." },
+  stEvery:    { en: "None of your study days are left before the date, so every day left is a study day.", ko: "날짜 전에 고른 요일이 남아 있지 않아서, 남은 날을 모두 공부하는 날로 써요." },
   stLearned:  { en: "Every verse is learned. Mock tests start on {date}, and you can take one now.", ko: "모든 구절을 외웠어요. 모의시험은 {date}에 시작하고, 지금 봐도 돼요." },
+  stLearnedD: { en: "Every verse is learned. The mock test is on {date}, and you can take one now.", ko: "모든 구절을 외웠어요. 모의시험은 {date}에 있고, 지금 봐도 돼요." },
   stMock:     { en: "Mock test days: type the whole passage from memory until the date.", ko: "모의시험 기간이에요. 날짜까지 본문 전체를 기억나는 대로 입력하세요." },
-  stMockGaps: { en: "Mock test days, with {n} verses not learned yet. Learn those first, then take a test.", ko: "모의시험 기간인데 아직 외우지 않은 구절이 {n}개 있어요. 먼저 외우고 시험을 보세요.", one: "Mock test days, with {n} verse not learned yet. Learn it first, then take a test." },
+  stMockGaps: { en: "Today is the date, with {n} verses still to learn. Learn what you can, take a mock test, or set a later date.", ko: "오늘이 정한 날짜예요. 아직 외울 구절이 {n}개 있어요. 할 수 있는 만큼 외우거나, 모의시험을 보거나, 날짜를 늦추세요.", one: "Today is the date, with {n} verse still to learn. Learn it, take a mock test, or set a later date." },
   stDone:     { en: "Plan completed on {date}. Well done.", ko: "{date}에 계획을 마쳤어요. 잘했어요." },
-  stPast:     { en: "The date has passed. Set a new date to keep going.", ko: "날짜가 지났어요. 계속하려면 새 날짜를 정하세요." },
+  stPast:     { en: "The date has passed. Set a new date to keep going, and everything you've learned stays.", ko: "날짜가 지났어요. 새 날짜를 정하면 외운 구절은 그대로 두고 이어 갈 수 있어요." },
+  newDate:    { en: "Set a new date", ko: "새 날짜 정하기" },
+  goalProgA:  { en: "{n} of {t} verses learned again", ko: "{t}개 중 {n}개 다시 외움", one: "{n} of {t} verse learned again", count: "t" },
   todayNew:   { en: "New today", ko: "오늘 새로 외울 구절" },
   gapsH:      { en: "Still to learn, next up", ko: "아직 외울 구절, 다음 차례" },
   todayNone:  { en: "No new verses today. The next ones are on {date}.", ko: "오늘은 새 구절이 없어요. 다음 구절은 {date}에 있어요." },
   learnFv:    { en: "Learn them in Fast & Victorious", ko: "빠른 승리에서 외우기" },
+  learnNext:  { en: "Learn the next {n} in Fast & Victorious", ko: "빠른 승리에서 다음 {n}개 외우기", one: "Learn the next one in Fast & Victorious" },
+  moreN:      { en: "Show {n} more", ko: "{n}개 더 보기" },
   factDays:   { en: "Study days", ko: "공부하는 날" },
   factTime:   { en: "Time a day", ko: "하루 시간" },
   factMin:    { en: "{n} minutes", ko: "{n}분", one: "{n} minute" },
+  factHr:     { en: "{n} hours", ko: "{n}시간", one: "{n} hour" },
   factMock:   { en: "Mock tests", ko: "모의시험" },
   factMockV:  { en: "from {date}, {n} days before", ko: "{date}부터, {n}일 전", one: "from {date}, {n} day before" },
+  factMockF:  { en: "from {date}, {n} days before, so there is time to learn first", ko: "먼저 외울 시간을 두려고 {date}부터, {n}일 전", one: "from {date}, {n} day before, so there is time to learn first" },
+  factMockDF: { en: "on {date}, the date itself, so there is time to learn first", ko: "먼저 외울 시간을 두려고 정한 날짜인 {date}" },
+  factMockD:  { en: "on {date}, the date itself", ko: "정한 날짜인 {date}" },
   everyDay:   { en: "Every day", ko: "매일" },
   takeTest:   { en: "Take a mock test", ko: "모의시험 보기" },
   testsH:     { en: "Mock tests so far", ko: "지금까지 본 모의시험" },
@@ -217,7 +226,7 @@ var S = {
   edWeek1:    { en: "1 week before", ko: "1주 전" },
   edWeek2:    { en: "2 weeks before", ko: "2주 전" },
   edCustom:   { en: "Other", ko: "직접 입력" },
-  edCustomL:  { en: "Days before the date", ko: "날짜 며칠 전" },
+  edCustomL:  { en: "Days before the date (0 is the date itself)", ko: "날짜 며칠 전 (0은 그날)" },
   edDays:     { en: "Days you can study", ko: "공부할 수 있는 요일" },
   edMinutes:  { en: "About how long a day", ko: "하루 공부 시간" },
   edSave:     { en: "Save plan", ko: "계획 저장" },
@@ -227,17 +236,44 @@ var S = {
   edCancel:   { en: "Cancel", ko: "취소" },
   close:      { en: "Close", ko: "닫기" },
   edPlanA:    { en: "{t} verses to learn.", ko: "외울 구절 {t}개.", one: "{t} verse to learn.", count: "t" },
-  edPlanB:    { en: "Over {d} study days, about {n} new a day.", ko: "공부하는 날 {d}일 동안 하루에 새 구절 약 {n}개.", one: "Over {d} study day, about {n} new that day.", count: "d" },
-  edPlanC:    { en: "Mock tests from {date}.", ko: "모의시험은 {date}부터예요." },
+  edMix:      { en: "{t} verses: {n} already learned, {r} to learn.", ko: "{t}개 구절 중 {n}개는 이미 외웠고, {r}개를 외우면 돼요.", one: "{t} verse: {n} already learned, {r} to learn.", count: "t" },
+  edAllL:     { en: "You've already learned all {t} verses, so this plan goes straight to mock tests.", ko: "{t}개 구절을 이미 모두 외웠으니, 이 계획은 바로 모의시험으로 가요.", one: "You've already learned the {t} verse, so this plan goes straight to mock tests.", count: "t" },
+  edAllL1:    { en: "You've already learned this verse, so this plan goes straight to mock tests.", ko: "이미 외운 구절이니, 이 계획은 바로 모의시험으로 가요." },
+  edAgainA:   { en: "{t} verses to learn again.", ko: "다시 외울 구절 {t}개.", one: "{t} verse to learn again.", count: "t" },
+  edAgainP:   { en: "{n} of {t} verses learned again, {r} to go.", ko: "{t}개 중 {n}개를 다시 외웠고, {r}개가 남았어요.", one: "{n} of {t} verse learned again, {r} to go.", count: "t" },
+  edAgainAll: { en: "You've learned all {t} again. This plan goes straight to mock tests.", ko: "{t}개를 모두 다시 외웠어요. 바로 모의시험으로 가요.", count: "t" },
+  edLearnedQ: { en: "Verses you've already learned", ko: "이미 외운 구절" },
+  edSkip:     { en: "Skip them", ko: "건너뛰기" },
+  edAgain:    { en: "Learn them again", ko: "다시 외우기" },
+  edWhich:    { en: "Show the {n} already learned", ko: "이미 외운 {n}개 보기", one: "Show the one already learned" },
+  edNeedsRv:  { en: "{n} of them need review.", ko: "그중 {n}개는 복습이 필요해요.", one: "{n} of them needs review." },
+  edNeedsRv1: { en: "It needs review.", ko: "복습이 필요한 구절이에요." },
+  edOtherV:   { en: "{n} of them were learned in another version. The mock tests are in {ver}.", ko: "그중 {n}개는 다른 번역본으로 외웠어요. 모의시험은 {ver} 번역본으로 봐요.", one: "{n} of them was learned in another version. The mock tests are in {ver}." },
+  edOtherV1:  { en: "You learned it in another version. The mock tests are in {ver}.", ko: "다른 번역본으로 외운 구절이에요. 모의시험은 {ver} 번역본으로 봐요." },
+  edAgainN:   { en: "Your reviews, counts and achievements stay as they are.", ko: "복습 기록과 외운 구절 수, 업적은 그대로 남아요." },
+  edPlanB:    { en: "Over {d} study days, about {n} new a day ({time}).", ko: "공부하는 날 {d}일 동안 하루에 약 {n}개 ({time})." },
+  edPlanB1:   { en: "One study day: {date}, about {time}.", ko: "공부하는 날은 {date} 하루, 약 {time}이에요." },
+  edPlanC:    { en: "Mock tests from {date}, {n} days before.", ko: "모의시험은 {n}일 전인 {date}부터예요.", one: "Mock tests from {date}, {n} day before." },
+  edPlanCD:   { en: "The mock test is on {date}, the date itself.", ko: "모의시험은 정한 날짜인 {date}에 있어요." },
+  edPlanCT:   { en: "Mock tests from today until {date}.", ko: "모의시험은 오늘부터 {date}까지예요." },
+  edFit:      { en: "Mock tests from {date}, not {n} days before, so there is time to learn first.", ko: "먼저 외울 시간을 두려고, 모의시험은 {n}일 전이 아니라 {date}부터예요.", one: "Mock tests from {date}, not {n} day before, so there is time to learn first." },
+  edFitD:     { en: "The mock test is on {date} itself, not {n} days before, so there is time to learn first.", ko: "먼저 외울 시간을 두려고, 모의시험은 {n}일 전이 아니라 정한 날짜인 {date}에 봐요.", one: "The mock test is on {date} itself, not {n} day before, so there is time to learn first." },
+  edEvery:    { en: "None of the days you picked come before {date}, so every day left is a study day.", ko: "고른 요일이 {date} 전에 없어서, 남은 날을 모두 공부하는 날로 써요." },
+  edTight:    { en: "That's more than the {min} a day you chose. You can still save it and go as far as you can.", ko: "고른 하루 {min}보다 많아요. 그래도 저장하고 할 수 있는 만큼 해도 돼요." },
+  edHuge:     { en: "That's more than a day can hold. You can still save it and go as far as you can.", ko: "하루에 다 하기는 어려운 양이에요. 그래도 저장하고 할 수 있는 만큼 해도 돼요." },
+  edBetterP:  { en: "At {min} a day, it fits by {date}.", ko: "하루 {min}이면 {date}까지 할 수 있어요." },
+  edBetterM:  { en: "With {n} days of mock tests, it fits by {date}.", ko: "모의시험을 {n}일 두면 {date}까지 할 수 있어요.", one: "With {n} day of mock tests, it fits by {date}." },
+  edBetterW:  { en: "On the days you picked, it fits by {date}.", ko: "고른 요일에만 하면 {date}까지 할 수 있어요." },
+  edBetter:   { en: "Use {date}", ko: "{date} 쓰기" },
+  edBack:     { en: "Back to {date}", ko: "되돌리기: {date}" },
   edEarly:    { en: "All learned by {date}, {n} days before the date.", ko: "{date}까지 모두 외워요. 정한 날짜 {n}일 전이에요.", one: "All learned by {date}, {n} day before the date." },
-  edMinNote:  { en: "The estimate is about {m} minutes for each new verse.", ko: "새 구절 하나에 약 {m}분으로 잡았어요.", one: "The estimate is about {m} minute for each new verse.", count: "m" },
+  edMinNote:  { en: "Counted at about {m} minutes a verse.", ko: "구절 하나에 약 {m}분으로 잡았어요.", one: "Counted at about {m} minute a verse.", count: "m" },
   edLoading:  { en: "Loading the passage…", ko: "본문을 불러오는 중…" },
   pbPassage:  { en: "Choose a passage that ends after it starts.", ko: "끝이 시작보다 뒤에 오도록 본문을 고르세요." },
-  pbEndPast:  { en: "Pick a date after today.", ko: "오늘 이후 날짜를 고르세요." },
-  pbMockMin:  { en: "Start the mock tests at least 1 day before the date.", ko: "모의시험은 적어도 날짜 1일 전에 시작하세요." },
+  pbEndPast:  { en: "Pick a date from tomorrow on, so there is at least one day to learn.", ko: "외울 날이 하루는 있도록 내일부터의 날짜를 고르세요." },
+  pbNoEnd:    { en: "Pick the date to know it by.", ko: "외울 날짜를 고르세요." },
+  pbFar:      { en: "Pick a date within the next 10 years.", ko: "10년 안의 날짜를 고르세요." },
   pbNoDays:   { en: "Pick at least one day you can study.", ko: "공부할 요일을 하나 이상 고르세요." },
-  pbRunup:    { en: "That run-up starts today or earlier, leaving no days to learn the passage. Pick a later date or a shorter run-up.", ko: "그 준비 기간은 오늘이나 그 전에 시작돼서 외울 날이 없어요. 날짜를 늦추거나 준비 기간을 줄이세요." },
-  pbNoLearn:  { en: "None of your study days fall before the mock tests. Add days or pick a later date.", ko: "모의시험 전에 공부하는 요일이 없어요. 요일을 늘리거나 날짜를 늦추세요." },
   // Mock test
   tsH:        { en: "Mock test", ko: "모의시험" },
   tsIntro:    { en: "{t} verses in {ver}, one at a time. Every verse has to pass, as in a review. Nothing here changes your reviews.", ko: "{ver} 번역본으로 {t}개 구절을 하나씩 봐요. 복습처럼 모든 구절을 통과해야 해요. 이 시험은 복습 기록을 바꾸지 않아요.", one: "{t} verse in {ver}. It has to pass, as in a review. Nothing here changes your reviews.", count: "t" },
@@ -298,7 +334,25 @@ function chip(k, extra, cls){
   return '<span class="rs-chip' + (cls ? " " + cls : "") + '"><b>' + esc(T("refShort", { c: p[0], v: p[1] })) + '</b>' +
     (extra ? ' <span class="rs-chip-sub">' + esc(extra) + '</span>' : '') + '</span>';
 }
-function chips(list){ return '<div class="rs-chips">' + list.join("") + '</div>'; }
+// A long list shows its first verses and keeps the rest one tap away
+// (a short plan can put a whole chapter, or the book, on one day).
+var CHIPS_SHOWN = 24, CHIPS_FIRST = 15;
+function chips(list, all){
+  if (all || list.length <= CHIPS_SHOWN) return '<div class="rs-chips">' + list.join("") + '</div>';
+  return '<div class="rs-chips">' + list.slice(0, CHIPS_FIRST).join("") + '</div><details class="rs-more"><summary>' + esc(T("moreN", { n: list.length - CHIPS_FIRST })) + '</summary>' +
+    '<div class="rs-chips">' + list.slice(CHIPS_FIRST).join("") + '</div></details>';
+}
+// Minutes as people say them: past an hour and a half, in hours.
+function timeText(m){ return m < 90 ? T("factMin", { n: m }) : T("factHr", { n: Math.round(m / 30) / 2 }); }
+// The button that hands new verses to the game, saying how many when it
+// is not all of them (one round takes a few; TPGoals.nextRound).
+function learnLabel(keys, learned){
+  var left = keys.filter(function(k){ return !learned[k]; }).length, n = G.nextRound(pg.goal, keys, learned).length;
+  return n < left ? T("learnNext", { n: n }) : T("learnFv");
+}
+function mockText(plan){
+  return plan.mockDays > 0 ? T(plan.fitted ? "factMockF" : "factMockV", { date: R.fmtDay(plan.mockStart), n: plan.mockDays }) : T(plan.fitted ? "factMockDF" : "factMockD", { date: R.fmtDay(plan.mockStart) });
+}
 function tile(ic, n, label, tone){
   return '<div class="rs-tile rs-' + tone + '">' + icon(ic) + '<span class="rs-tile-n">' + esc(n) + '</span><span class="rs-tile-l">' + esc(label) + '</span></div>';
 }
@@ -320,24 +374,27 @@ function goalPanel(){
       '<p class="rs-lead-sm">' + esc(T("goalNoneP")) + '</p>' +
       '<div class="btn-row"><button type="button" class="primary" id="rsGoalSet">' + esc(T("goalSet")) + '</button></div></div>';
   }
-  var plan = G.plan(g, pg.today, G.learnedFrom(pg.store)), learned = G.learnedFrom(pg.store);
+  var learned = G.learned(g, pg.store), plan = G.plan(g, pg.today, learned);
   var pct = plan.total ? Math.round(100 * plan.learned / plan.total) : 0;
   var h = '<div class="panel rs-goal" id="rsGoal"><h2>' + icon("flag") + esc(T("goalH")) + '</h2>' +
     '<p class="rs-goal-title">' + esc(T("goalTitle", { passage: R.goalPassage(g), ver: R.verName(g.tr) })) + '</p>' +
     '<p class="rs-goal-by">' + icon("cal") + esc(T("goalBy", { date: R.fmtDay(g.end) })) + '</p>' +
     '<div class="rs-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + plan.total + '" aria-valuenow="' + plan.learned + '"><span style="width:' + pct + '%"></span></div>' +
-    '<p class="rs-bar-l">' + esc(T("goalProg", { n: plan.learned, t: plan.total })) + '</p>';
+    '<p class="rs-bar-l">' + esc(T(g.again ? "goalProgA" : "goalProg", { n: plan.learned, t: plan.total })) + '</p>';
   var st = { onTrack: T("stOnTrack", { n: plan.perDayMax }), behind: T("stBehind", { n: plan.behind }),
-    tight: T("stTight", { m: plan.minutesNeeded, min: g.min }), unrealistic: T("stUnreal"),
-    learned: T("stLearned", { date: R.fmtDay(plan.mockStart) }), mock: T("stMock"), mockGaps: T("stMockGaps", { n: plan.remaining }),
+    tight: T("stTight", { n: plan.perDayMax, time: timeText(plan.minutesNeeded), min: timeText(g.min) }),
+    learned: T(plan.mockDays > 0 ? "stLearned" : "stLearnedD", { date: R.fmtDay(plan.mockStart) }), mock: T("stMock"), mockGaps: T("stMockGaps", { n: plan.remaining }),
     done: T("stDone", { date: R.fmtDay(g.done) }), past: T("stPast") }[plan.status];
-  var tone = { tight: "warn", unrealistic: "warn", behind: "warn", mockGaps: "warn", past: "warn", done: "good" }[plan.status] || "";
-  h += '<p class="rs-status' + (tone ? " rs-status-" + tone : "") + '">' + esc(st) + '</p>';
+  // v2.206.0: a plan that is short or running late is news, not a fault:
+  // no line here is red (the owner, 25 Dec 2026: an unrealistic plan is
+  // still a plan).
+  h += '<p class="rs-status' + (plan.status === "done" ? " rs-status-good" : "") + '">' + esc(st) + '</p>';
+  if (plan.everyDay && plan.status !== "past" && plan.status !== "done") h += '<p class="note">' + esc(T("stEvery")) + '</p>';
   if (plan.status === "mockGaps"){
-    // Run-up days with verses still to learn: the next few, ready to learn.
+    // The date itself with verses still to learn: the next few, ready to learn.
     var gaps = plan.keys.filter(function(k){ return !learned[k]; }).slice(0, 5);
     h += '<p class="rs-label">' + esc(T("gapsH")) + '</p>' + chips(gaps.map(function(k){ return chip(k, "", "rs-chip-new"); })) +
-      '<div class="btn-row"><button type="button" class="primary" id="rsLearnGaps">' + esc(T("learnFv")) + '</button></div>';
+      '<div class="btn-row"><button type="button" class="primary" id="rsLearnGaps">' + esc(learnLabel(plan.keys, learned)) + '</button></div>';
   }
   if (plan.status === "onTrack" || plan.status === "behind" || plan.status === "tight"){
     if (plan.todayKeys.length){
@@ -345,13 +402,13 @@ function goalPanel(){
         return chip(k, "", learned[k] ? "rs-chip-done" : "");
       }));
       if (plan.todayKeys.some(function(k){ return !learned[k]; }))
-        h += '<div class="btn-row"><button type="button" class="primary" id="rsLearn">' + esc(T("learnFv")) + '</button></div>';
+        h += '<div class="btn-row"><button type="button" class="primary" id="rsLearn">' + esc(learnLabel(plan.todayKeys, learned)) + '</button></div>';
     } else if (plan.plan.length) h += '<p class="note">' + esc(T("todayNone", { date: R.fmtDay(plan.plan[0].d) })) + '</p>';
   }
   h += '<dl class="rs-facts">' +
     '<div><dt>' + esc(T("factDays")) + '</dt><dd>' + esc(daysText(g.wd)) + '</dd></div>' +
     '<div><dt>' + esc(T("factTime")) + '</dt><dd>' + esc(T("factMin", { n: g.min })) + '</dd></div>' +
-    '<div><dt>' + esc(T("factMock")) + '</dt><dd>' + esc(T("factMockV", { date: R.fmtDay(plan.mockStart), n: g.mock })) + '</dd></div></dl>';
+    '<div><dt>' + esc(T("factMock")) + '</dt><dd>' + esc(mockText(plan)) + '</dd></div></dl>';
   var tests = G.tests(g);
   if (tests.length){
     h += '<p class="rs-label">' + esc(T("testsH")) + '</p><ul class="rs-tests">' + tests.slice(-5).reverse().map(function(t){
@@ -359,8 +416,9 @@ function goalPanel(){
     }).join("") + '</ul>';
   }
   h += '<div class="btn-row">';
-  if (plan.testOpen && !g.done) h += '<button type="button" class="primary" id="rsTest">' + esc(T("takeTest")) + '</button>';
-  if (g.done || plan.status === "past") h += '<button type="button" class="primary" id="rsGoalSet">' + esc(T("newGoal")) + '</button>';
+  if (plan.testOpen && !g.done) h += '<button type="button"' + (plan.remaining ? '' : ' class="primary"') + ' id="rsTest">' + esc(T("takeTest")) + '</button>';
+  if (g.done) h += '<button type="button" class="primary" id="rsGoalSet">' + esc(T("newGoal")) + '</button>';
+  else if (plan.status === "past") h += '<button type="button" class="primary" id="rsGoalEdit">' + esc(T("newDate")) + '</button><button type="button" id="rsGoalSet">' + esc(T("newGoal")) + '</button>';
   else h += '<button type="button" id="rsGoalEdit">' + esc(T("edit")) + '</button><button type="button" id="rsGoalSet">' + esc(T("newGoal")) + '</button>';
   h += '<button type="button" class="rs-quiet" id="rsGoalRemove">' + esc(pg.armRemove ? T("removeArm") : T("remove")) + '</button></div>';
   if (pg.saveFail) h += '<p class="note rv-save-fail" role="alert">' + esc(T("saveFail")) + '</p>';
@@ -419,7 +477,7 @@ function nowPanel(){
     (n.shaky.length ? chips(n.shaky.map(function(s){ return chip(s.k, s.why === "missed" ? T("whyMissed") : T("whyLate", { n: s.days }), "rs-chip-warn"); }))
       : '<p class="note">' + esc(T("shakyNone")) + '</p>');
   if (n.strong.length) h += '<details class="rs-more"><summary>' + esc(T("strongAll", { n: n.strong.length })) + '</summary>' +
-    chips(n.strong.map(function(k){ return chip(k, R.verName(trOf(k))); })) + '</details>';
+    chips(n.strong.map(function(k){ return chip(k, R.verName(trOf(k))); }), true) + '</details>';
   return h + '</div>';
 }
 
@@ -465,7 +523,7 @@ function wireStamp(){
 
 // ── Next ──
 function nextPanel(){
-  var plan = pg.goal ? G.plan(pg.goal, pg.today, G.learnedFrom(pg.store)) : null;
+  var plan = pg.goal ? G.plan(pg.goal, pg.today, G.learned(pg.goal, pg.store)) : null;
   var cal = pgCalendar(pg.store, pg.today, R.GAPS, trOf, plan, pg.goal, R.SPREAD);
   // v2.77.0 (the owner, 23 Dec): only days with something on them can be tapped.
   // The day box shows the tapped day, or else the first day from today
@@ -527,9 +585,9 @@ function dayInfoHTML(cal){
     if (today) btns.push('<button type="button" id="rsDayRv">' + esc(T("startRv")) + '</button>');
   }
   if (c0.add.length){
-    var learned = G.learnedFrom(pg.store);
+    var learned = G.learned(pg.goal, pg.store);
     h += '<p class="rs-label">' + esc(T("dayNewN", { n: c0.add.length })) + '</p>' + chips(c0.add.map(function(k){ return chip(k, R.verName(pg.goal.tr), learned[k] ? "rs-chip-done" : "rs-chip-new"); }));
-    if (today && c0.add.some(function(k){ return !learned[k]; })) btns.push('<button type="button" id="rsDayLearn">' + esc(T("learnFv")) + '</button>');
+    if (today && c0.add.some(function(k){ return !learned[k]; })) btns.push('<button type="button" id="rsDayLearn">' + esc(learnLabel(c0.add, learned)) + '</button>');
   }
   if (c0.spare) h += '<p class="rs-label">' + esc(T("keySpare")) + '</p><p class="note rs-day-spare">' + esc(T("daySpareP")) + '</p>';
   if (c0.est.length){
@@ -539,7 +597,7 @@ function dayInfoHTML(cal){
   if (c0.mock && pg.goal){
     h += '<p class="rs-label">' + esc(T("keyMock")) + '</p><p class="rs-day-mock">' + icon("scroll") + esc(T("dayMockP", { passage: R.goalPassage(pg.goal), ver: R.verName(pg.goal.tr), t: G.keys(pg.goal).length })) + '</p>';
     if (G.chapters(pg.goal).length > 1) h += '<p class="note">' + esc(T(G.hasWholeChapter(pg.goal) ? "dayMockCh" : "dayMockChP")) + '</p>';
-    if (today && !pg.goal.done && G.plan(pg.goal, pg.today, G.learnedFrom(pg.store)).testOpen) btns.push('<button type="button" id="rsDayTest">' + esc(T("takeTest")) + '</button>');
+    if (today && !pg.goal.done && G.plan(pg.goal, pg.today, G.learned(pg.goal, pg.store)).testOpen) btns.push('<button type="button" id="rsDayTest">' + esc(T("takeTest")) + '</button>');
   }
   // The first Start button is the main one.
   if (btns.length) h += '<div class="btn-row">' + btns.map(function(b, i){ return i ? b : b.replace('<button type="button"', '<button type="button" class="primary"'); }).join("") + '</div>';
@@ -549,8 +607,8 @@ function wireDay(){
   var b;
   if ((b = $("rsDayRv"))) b.onclick = function(){ R.openReview(pg.store, pg.owner); };
   if ((b = $("rsDayLearn"))) b.onclick = function(){
-    var c0 = pg.cal.cells[pg.sel - pg.cal.start], Ls = G.learnedFrom(pg.store);
-    G.studyIn(pg.goal, c0.add.filter(function(k){ return !Ls[k]; }));
+    var c0 = pg.cal.cells[pg.sel - pg.cal.start], Ls = G.learned(pg.goal, pg.store);
+    G.studyIn(pg.goal, G.nextRound(pg.goal, c0.add, Ls));
   };
   if ((b = $("rsDayTest"))) b.onclick = openTest;
 }
@@ -588,12 +646,12 @@ function wire(){
       function(){ pg.saveFail = true; renderPage(); });
   };
   if ((b = $("rsLearn"))) b.onclick = function(){
-    var plan = G.plan(pg.goal, pg.today, G.learnedFrom(pg.store)), Ls = G.learnedFrom(pg.store);
-    G.studyIn(pg.goal, plan.todayKeys.filter(function(k){ return !Ls[k]; }));
+    var plan = G.plan(pg.goal, pg.today, G.learned(pg.goal, pg.store)), Ls = G.learned(pg.goal, pg.store);
+    G.studyIn(pg.goal, G.nextRound(pg.goal, plan.todayKeys, Ls));
   };
   if ((b = $("rsLearnGaps"))) b.onclick = function(){
-    var Ls = G.learnedFrom(pg.store);
-    G.studyIn(pg.goal, G.keys(pg.goal).filter(function(k){ return !Ls[k]; }).slice(0, 5));
+    var Ls = G.learned(pg.goal, pg.store);
+    G.studyIn(pg.goal, G.nextRound(pg.goal, G.keys(pg.goal), Ls));
   };
   if ((b = $("rsTest"))) b.onclick = openTest;
   if ((b = $("rsStart"))) b.onclick = function(){ R.openReview(pg.store, pg.owner); };
@@ -637,16 +695,18 @@ function load(){
     pg.store = res[0].store; pg.owner = res[0].owner; pg.goals = res[1]; pg.goal = G.active(pg.goals);
     pg.today = R.day(Date.now());
     if (pg.goal){
-      var keep = G.todayToKeep(pg.goal, G.plan(pg.goal, pg.today, G.learnedFrom(pg.store)), pg.today);
+      var keep = G.todayToKeep(pg.goal, G.plan(pg.goal, pg.today, G.learned(pg.goal, pg.store)), pg.today);
       if (keep) G.patch(pg.goal, { today: keep }).catch(function(){});
     }
     renderPage();
     if (window.location.hash === "#test" && pg.goal && !pg.ts){
-      var plan = G.plan(pg.goal, pg.today, G.learnedFrom(pg.store));
+      var plan = G.plan(pg.goal, pg.today, G.learned(pg.goal, pg.store));
       if (plan.testOpen && !pg.goal.done) openTest();
     }
     // Home's "Create study plan" lands here with #new: open the editor.
     if (window.location.hash === "#new" && !pg.ed && !pg.ts) openEditor(null);
+    // Home's "Set a new date" lands here with #edit.
+    if (window.location.hash === "#edit" && pg.goal && !pg.goal.done && !pg.ed && !pg.ts) openEditor(pg.goal);
   }).catch(function(){
     if (gen !== pg.gen || !main) return;
     main.innerHTML = '<div class="panel"><p class="rs-lead-sm">' + esc(T("loadFail")) + '</p><div class="btn-row"><button type="button" id="rsRetry">' + esc(T("retry")) + '</button></div></div>';
@@ -679,7 +739,7 @@ function closeSheet(){
   if (el) el.classList.add("hidden");
   document.documentElement.classList.remove("rv-open");
   pg.ed = null; pg.ts = null;
-  if (window.location.hash === "#test" || window.location.hash === "#new") try { window.history.replaceState(null, "", window.location.pathname); } catch(e){}
+  if (/^#(test|new|edit)$/.test(window.location.hash)) try { window.history.replaceState(null, "", window.location.pathname); } catch(e){}
   renderPage();
 }
 function top(title, extra){
@@ -701,8 +761,8 @@ function openEditor(goal){
   var g = goal || {};
   pg.ed = {
     id: g.id || null, tr: g.tr || R.defaultTr(), c1: g.c1 || 1, v1: g.v1 || 1, c2: g.c2 || 1, v2: g.v2 || 0,
-    end: g.end && g.end > pg.today ? g.end : pg.today + 30, mock: g.mock || 7,
-    custom: !!(g.mock && G.RUNUPS.indexOf(g.mock) < 0), wd: g.wd || "0123456", min: g.min || 15, chapters: null
+    end: g.end && g.end > pg.today ? g.end : pg.today + 30, mock: typeof g.mock === "number" ? g.mock : 7,
+    custom: typeof g.mock === "number" && G.RUNUPS.indexOf(g.mock) < 0, again: !!g.again, wasEnd: null, wd: g.wd || "0123456", min: g.min || 15, chapters: null
   };
   openSheet(top(T("edH")) + '<p class="rv-loading">' + esc(T("edLoading")) + '</p>');
   loadEdText();
@@ -735,9 +795,25 @@ function edCount(ch){
 function edGoal(){
   var e = pg.ed, vc = [];
   for (var ch = e.c1; ch <= e.c2; ch++) vc.push(edCount(ch));
-  return { v: 1, id: e.id || G.newId(), c1: e.c1, v1: e.v1, c2: e.c2, v2: e.v2, vc: vc.join(","), tr: e.tr,
+  var g = { v: 1, id: e.id || G.newId(), c1: e.c1, v1: e.v1, c2: e.c2, v2: e.v2, vc: vc.join(","), tr: e.tr,
     end: e.end, mock: e.mock, wd: e.wd, min: e.min, made: pg.today, at: Date.now(), tests: "", done: 0 };
+  // Changing a plan keeps what still belongs to it (v2.206.0): the mock
+  // tests while passage and version are the same, and the verses learned
+  // again while the version is.
+  var old = e.id && pg.goal && pg.goal.id === e.id ? pg.goal : null;
+  if (old && old.tr === g.tr && G.keys(old).join() === G.keys(g).join()) g.tests = old.tests || "";
+  if (e.again && edLearned(g).length){
+    g.again = 1; g.re = "";
+    if (old && old.again && old.tr === g.tr){
+      var had = {};
+      String(old.re || "").split(",").forEach(function(k){ had[k] = true; });
+      g.re = G.keys(g).filter(function(k){ return had[k]; }).join(",");
+    }
+  }
+  return g;
 }
+// The passage's verses that already have a review record.
+function edLearned(g){ return G.keys(g).filter(function(k){ return !!pg.store.r[k]; }); }
 // v2.114.0: the same tap picker as the games' setup (it was four
 // dropdowns). The sheet is drawn anew on some taps, so the picker is made
 // once per editor and moved into each new sheet, where it was.
@@ -777,16 +853,18 @@ function drawEditor(){
     '<button type="button" class="rv-ver-btn rs-ed-whole' + (edWhole() ? " on" : "") + '" id="edWhole" aria-pressed="' + edWhole() + '">' + esc(T("edWhole")) + '</button>' +
     '<div id="edVp"></div>' +
     '<label class="rv-label rs-ed-gap" for="edEnd">' + esc(T("edBy")) + '</label>' +
-    '<input type="date" id="edEnd" value="' + dayToISO(e.end) + '" min="' + dayToISO(pg.today + 1) + '">' +
+    '<input type="date" id="edEnd" value="' + (e.end === null ? "" : dayToISO(e.end)) + '" min="' + dayToISO(pg.today + 1) + '" max="' + dayToISO(pg.today + G.FAR) + '" aria-describedby="edEndWhy">' +
+    '<p class="rs-ed-why hidden" id="edEndWhy"></p>' +
     '<span class="rv-label rs-ed-gap">' + esc(T("edRunup")) + '</span>' +
     seg("mock", [{ v: 3, label: T("edRunupN", { n: 3 }), on: !e.custom && e.mock === 3 }, { v: 7, label: T("edWeek1"), on: !e.custom && e.mock === 7 },
       { v: 14, label: T("edWeek2"), on: !e.custom && e.mock === 14 }, { v: "c", label: T("edCustom"), on: e.custom }]) +
-    (e.custom ? '<label class="rs-ed-sub rs-ed-custom" for="edMockN">' + esc(T("edCustomL")) + '</label><input type="number" id="edMockN" min="1" max="60" inputmode="numeric" value="' + e.mock + '">' : '') +
+    (e.custom ? '<label class="rs-ed-sub rs-ed-custom" for="edMockN">' + esc(T("edCustomL")) + '</label><input type="number" id="edMockN" min="0" max="' + G.MOCK_MAX + '" inputmode="numeric" value="' + e.mock + '">' : '') +
     '<span class="rv-label rs-ed-gap">' + esc(T("edDays")) + '</span>' +
     seg("wd", WEEK_ORDER.map(function(w){ return { v: w, label: weekdayName(w), on: e.wd.indexOf(String(w)) >= 0 }; })) +
+    '<p class="rs-ed-why hidden" id="edDaysWhy"></p>' +
     '<label class="rv-label rs-ed-gap" for="edMin">' + esc(T("edMinutes")) + '</label>' +
     '<select id="edMin">' + G.MINUTES.map(function(m){ return '<option value="' + m + '"' + (m === e.min ? " selected" : "") + '>' + esc(T("factMin", { n: m })) + '</option>'; }).join("") + '</select>' +
-    '<div class="rs-ed-plan" id="edPlan" aria-live="polite"></div>' +
+    '<div class="rs-ed-plan"><div id="edPlan" aria-live="polite"></div><div id="edPlanMore"></div></div>' +
     (edReplacing() ? '<p class="rs-status rs-status-warn" id="edReplaceN">' + esc(T("edReplaceN", { passage: R.goalPassage(pg.goal) })) + '</p>' : '') +
     '<div class="btn-row"><button type="button" class="primary" id="edSave">' + esc(T(edReplacing() ? "edReplace" : "edSave")) + '</button><button type="button" id="edCancel">' + esc(T("edCancel")) + '</button></div>';
   openSheet(h);
@@ -806,33 +884,117 @@ function drawEditor(){
     this.classList.toggle("on", e.wd.indexOf(w) >= 0); this.setAttribute("aria-pressed", String(e.wd.indexOf(w) >= 0));
     edPreview();
   }; });
-  $("edEnd").onchange = function(){ var d = isoToDay(this.value); if (d !== null){ e.end = d; } edPreview(); };
-  if ($("edMockN")) $("edMockN").oninput = function(){ var n = parseInt(this.value, 10); e.mock = n > 0 ? Math.min(n, 60) : 0; edPreview(); };
+  $("edEnd").onchange = function(){ // An emptied field is no date: the plan must never show one the field doesn't.
+    e.end = isoToDay(this.value); e.wasEnd = null; edPreview(); };
+  if ($("edMockN")){
+    $("edMockN").oninput = function(){ var n = parseInt(this.value, 10); e.mock = n > 0 ? Math.min(n, G.MOCK_MAX) : 0; edPreview(); };
+    // On leaving it, the field shows the number the plan uses.
+    $("edMockN").onchange = function(){ this.value = e.mock; };
+  }
   $("edMin").onchange = function(){ e.min = +this.value; edPreview(); };
   $("edWhole").onclick = function(){ var n = (e.chapters || []).length; e.c1 = 1; e.v1 = 1; e.c2 = n; e.v2 = edCount(n); drawEditor(); };
   $("edCancel").onclick = closeSheet;
   $("edSave").onclick = edSave;
 }
-var PB = { passage: "pbPassage", endPast: "pbEndPast", mockMin: "pbMockMin", noDays: "pbNoDays", runupTooLong: "pbRunup", noLearnDays: "pbNoLearn" };
+var PB = { passage: "pbPassage", noEnd: "pbNoEnd", endPast: "pbEndPast", endFar: "pbFar", noDays: "pbNoDays" };
+// The date that fits everything the player chose (0 = none).
+function edBetterDay(g){
+  var n = G.keys(g).length, L = G.learned(g, pg.store);
+  n -= G.keys(g).filter(function(k){ return L[k]; }).length;
+  return G.betterEnd(g, pg.today, n);
+}
+// v2.206.0 (the owner, 25 Dec 2026, on "0 verses to learn" for Rv 1:1-3:
+// "Is there a user experience to fix here?"): every number in this box
+// stands with its reason, and only a missing answer closes Save, with that
+// reason beside the field too. tests/check-v22060.js holds both for every
+// kind of plan.
 function edPreview(){
-  var box = $("edPlan"), save = $("edSave");
-  if (!box || !pg.ed) return;
+  var box = $("edPlan"), more = $("edPlanMore"), save = $("edSave"), e = pg.ed;
+  if (!box || !e) return;
+  pg.today = R.day(Date.now());
   var g = edGoal(), pb = G.problem(g, pg.today), wb = $("edWhole");
   if (wb){ wb.classList.toggle("on", edWhole()); wb.setAttribute("aria-pressed", String(edWhole())); }
-  if (pb){ box.innerHTML = '<p class="rs-status rs-status-warn">' + esc(T(PB[pb])) + '</p>'; if (save) save.disabled = true; return; }
-  if (save) save.disabled = false;
-  var plan = G.plan(g, pg.today, G.learnedFrom(pg.store));
-  var days = plan.plan.length, last = plan.plan.length ? plan.plan[plan.plan.length - 1].d : pg.today;
-  var h = '<p>' + esc(T("edPlanA", { t: plan.remaining }) + " " + (days ? T("edPlanB", { d: days, n: plan.perDayMax }) + " " : "") + T("edPlanC", { date: R.fmtDay(plan.mockStart) })) + '</p>';
-  if (days) h += '<p class="note">' + esc(T("edEarly", { date: R.fmtDay(last), n: g.end - last })) + '</p>';
-  if (plan.status === "tight") h += '<p class="rs-status rs-status-warn">' + esc(T("stTight", { m: plan.minutesNeeded, min: g.min })) + '</p>';
-  if (plan.status === "unrealistic") h += '<p class="rs-status rs-status-warn">' + esc(T("stUnreal")) + '</p>';
-  h += '<p class="note">' + esc(T("edMinNote", { m: G.MIN_PER_VERSE })) + '</p>';
-  box.innerHTML = h;
+  [["edEndWhy", /^(noEnd|endPast|endFar)$/], ["edDaysWhy", /^noDays$/]].forEach(function(w){
+    var el = $(w[0]), on = w[1].test(pb);
+    if (el){ el.textContent = on ? T(PB[pb]) : ""; el.classList.toggle("hidden", !on); }
+  });
+  if (save) save.disabled = !!pb;
+  if (pb){
+    box.innerHTML = '<p>' + esc(T(PB[pb])) + '</p>';
+    var use = /^end|^noEnd/.test(pb) && g.wd ? edBetterDay(Object.assign({}, g, { end: pg.today + 1 })) : 0;
+    more.innerHTML = use ? edMoveBtn(use) : "";
+    edWireMore();
+    return;
+  }
+  var had = edLearned(g), plan = G.plan(g, pg.today, G.learned(g, pg.store));
+  box.innerHTML = edPlanText(g, plan, had);
+  more.innerHTML = edPlanMore(g, plan, had);
+  edWireMore();
+}
+function edMoveBtn(day){ return '<div class="btn-row"><button type="button" id="edMove" data-end="' + day + '">' + esc(T("edBetter", { date: R.fmtDay(day) })) + '</button></div>'; }
+// What the plan holds, in the order a person asks: how much, by when, the
+// mock tests, and what is different from what they picked.
+function edPlanText(g, plan, had){
+  var t = plan.total, r = plan.remaining, days = plan.plan.length, p = function(s, cls){ return '<p' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(s) + '</p>'; };
+  var what = g.again ? (!r ? T("edAgainAll", { t: t }) : plan.learned ? T("edAgainP", { n: plan.learned, t: t, r: r }) : T("edAgainA", { t: t })) :
+    !r ? T(t === 1 ? "edAllL1" : "edAllL", { t: t }) : had.length ? T("edMix", { t: t, n: had.length, r: r }) : T("edPlanA", { t: t });
+  var h = '<p class="rs-ed-by">' + icon("cal") + esc(T("goalBy", { date: R.fmtDay(g.end) })) + '</p>' + p(what);
+  if (r){
+    var last = plan.plan[days - 1].d, time = timeText(plan.minutesNeeded);
+    h += p(days > 1 ? T("edPlanB", { d: days, n: plan.perDayMax, time: time }) : T("edPlanB1", { date: R.fmtDay(last), time: time }));
+    if (plan.everyDay) h += p(T("edEvery", { date: R.fmtDay(g.end) }));
+    if (plan.status === "tight") h += p(plan.minutesNeeded > 480 ? T("edHuge") : T("edTight", { min: timeText(g.min) }));
+    if (days > 1 && plan.status !== "tight" && !plan.fitted) h += p(T("edEarly", { date: R.fmtDay(last), n: g.end - last }));
+  }
+  var md = R.fmtDay(plan.mockStart);
+  h += p(plan.fitted ? T(plan.mockDays > 0 ? "edFit" : "edFitD", { date: md, n: g.mock }) : plan.mockStart <= pg.today ? T("edPlanCT", { date: R.fmtDay(g.end) }) :
+    plan.mockDays > 0 ? T("edPlanC", { date: md, n: plan.mockDays }) : T("edPlanCD", { date: md }));
+  if (r) h += p(T("edMinNote", { m: G.MIN_PER_VERSE }), "note");
+  return h;
+}
+// What the player can do about it: a date that fits, and the verses they
+// have already learned.
+function edPlanMore(g, plan, had){
+  var h = "", e = pg.ed;
+  if (plan.status === "tight" || plan.fitted || plan.everyDay){
+    var day = edBetterDay(g);
+    if (day > g.end) h += '<p class="note rs-ed-better">' + esc(plan.status === "tight" ? T("edBetterP", { date: R.fmtDay(day), min: timeText(g.min) }) :
+      plan.everyDay ? T("edBetterW", { date: R.fmtDay(day) }) : T("edBetterM", { date: R.fmtDay(day), n: g.mock })) + '</p>' + edMoveBtn(day);
+  } else if (e.wasEnd && e.wasEnd !== e.end) h += '<div class="btn-row"><button type="button" class="rs-quiet" id="edMove" data-back="1" data-end="' + e.wasEnd + '">' + esc(T("edBack", { date: R.fmtDay(e.wasEnd) })) + '</button></div>';
+  if (!had.length) return h;
+  var seg = function(on, v, label){ return '<button type="button" class="rv-ver-btn' + (on ? " on" : "") + '" data-again="' + v + '" aria-pressed="' + on + '">' + esc(label) + '</button>'; };
+  var need = had.filter(function(k){ return pg.store.r[k].n; }).length;
+  var other = had.filter(function(k){ var tr = pg.store.r[k].tr; return R.VERSIONS.indexOf(tr) >= 0 && tr !== g.tr; }).length;
+  h += '<span class="rv-label rs-ed-gap" id="edLearnedL">' + esc(T("edLearnedQ")) + '</span><div class="rv-ver-seg" role="group" aria-labelledby="edLearnedL">' + seg(!g.again, 0, T("edSkip")) + seg(!!g.again, 1, T("edAgain")) + '</div>';
+  if (g.again) h += '<p class="note">' + esc(T("edAgainN")) + '</p>';
+  if (need) h += '<p class="note">' + esc(T(had.length === 1 ? "edNeedsRv1" : "edNeedsRv", { n: need })) + '</p>';
+  if (other) h += '<p class="note">' + esc(T(had.length === 1 ? "edOtherV1" : "edOtherV", { n: other, ver: R.verName(g.tr) })) + '</p>';
+  return h + '<details class="rs-more"' + (e.which ? " open" : "") + ' id="edWhich"><summary>' + esc(T("edWhich", { n: had.length })) + '</summary>' +
+    chips(had.map(function(k){ return chip(k, R.verName(trOf(k)), pg.store.r[k].n ? "rs-chip-warn" : ""); }), true) + '</details>';
+}
+function edWireMore(){
+  var e = pg.ed, more = $("edPlanMore"), mv = $("edMove"), wh = $("edWhich");
+  if (mv) mv.onclick = function(){
+    e.wasEnd = this.getAttribute("data-back") ? null : e.end;
+    e.end = parseInt(this.getAttribute("data-end"), 10);
+    $("edEnd").value = dayToISO(e.end);
+    edPreview();
+    // The button is gone or new: keep the keyboard where it was.
+    var b = $("edMove") || $("edSave");
+    try { b.focus({ preventScroll: true }); } catch(err){}
+  };
+  if (wh) wh.ontoggle = function(){ e.which = wh.open; };
+  more.querySelectorAll("[data-again]").forEach(function(b){ b.onclick = function(){
+    var v = this.getAttribute("data-again");
+    e.again = v === "1";
+    edPreview();
+    try { more.querySelector('[data-again="' + v + '"]').focus({ preventScroll: true }); } catch(err){}
+  }; });
 }
 function edSave(){
+  pg.today = R.day(Date.now());
   var g = edGoal();
-  if (G.problem(g, pg.today)) return;
+  if (G.problem(g, pg.today)){ edPreview(); return; }   // midnight passed with the sheet open
   var btn = $("edSave");
   if (btn) btn.disabled = true;
   var old = pg.goal && pg.goal.id !== g.id ? pg.goal.id : null;
@@ -840,7 +1002,7 @@ function edSave(){
     pg.goals[g.id] = g; pg.goal = g; pg.saveFail = false;
     // One goal at a time for now: a new goal replaces the old one.
     if (old){ delete pg.goals[old]; G.remove(old).catch(function(){}); }
-    var keep = G.todayToKeep(g, G.plan(g, pg.today, G.learnedFrom(pg.store)), pg.today);
+    var keep = G.todayToKeep(g, G.plan(g, pg.today, G.learned(g, pg.store)), pg.today);
     if (keep) G.patch(g, { today: keep }).catch(function(){});
     closeSheet();
   }, function(){
@@ -972,8 +1134,9 @@ function boot(){
   document.addEventListener("tp-review-closed", function(){ pg.owner = null; load(); });
   document.addEventListener("visibilitychange", function(){ if (!document.hidden && !pg.ed && !pg.ts) load(); });
   window.addEventListener("hashchange", function(){
-    if (window.location.hash === "#test" && pg.goal && !pg.ts && G.plan(pg.goal, R.day(Date.now()), G.learnedFrom(pg.store)).testOpen) openTest();
+    if (window.location.hash === "#test" && pg.goal && !pg.ts && G.plan(pg.goal, R.day(Date.now()), G.learned(pg.goal, pg.store)).testOpen) openTest();
     if (window.location.hash === "#new" && pg.store && !pg.ed && !pg.ts) openEditor(null);
+    if (window.location.hash === "#edit" && pg.goal && !pg.goal.done && !pg.ed && !pg.ts) openEditor(pg.goal);
   });
 }
 window.TPReviewPage = { boot: boot };

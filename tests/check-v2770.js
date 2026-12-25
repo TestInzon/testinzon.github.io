@@ -62,7 +62,7 @@ check("Home loads goals.js", /<script src="goals\.js\?v=[\d.]+"><\/script>/.test
 // ── 3. review.html#new opens the editor ──
 check("#new opens the editor after loading", /window\.location\.hash === "#new" && !pg\.ed && !pg\.ts\) openEditor\(null\)/.test(page));
 check("#new opens it on a hash change too", /window\.location\.hash === "#new" && pg\.store && !pg\.ed && !pg\.ts\) openEditor\(null\)/.test(page));
-check("closing the editor clears #new", /window\.location\.hash === "#test" \|\| window\.location\.hash === "#new"\) try/.test(page));
+check("closing the editor clears #new", /if \(\/\^#\(test\|new\|edit\)\$\/\.test\(window\.location\.hash\)\) try/.test(page));
 
 // ── 4. One plan at a time: a new plan says it replaces the current one ──
 check("the editor knows when a new plan replaces one", /function edReplacing\(\)\{ return !!\(pg\.ed && !pg\.ed\.id && pg\.goal\); \}/.test(page));
@@ -138,7 +138,7 @@ check("reviews list each verse with its own translation", /chips\(c0\.rv\.map\(f
 check("new verses list with the plan's translation, learned ones marked", /chip\(k, R\.verName\(pg\.goal\.tr\), learned\[k\] \? "rs-chip-done" : "rs-chip-new"\)/.test(dayFn));
 check("the mock test names the passage, translation and verse count", /T\("dayMockP", \{ passage: R\.goalPassage\(pg\.goal\), ver: R\.verName\(pg\.goal\.tr\), t: G\.keys\(pg\.goal\)\.length \}\)/.test(dayFn));
 check("today gets Start review, Learn and Take a mock test as they apply", /if \(today\) btns\.push\('<button type="button" id="rsDayRv">'/.test(dayFn)
-  && /if \(today && c0\.add\.some/.test(dayFn) && /if \(today && !pg\.goal\.done && G\.plan\(pg\.goal, pg\.today, G\.learnedFrom\(pg\.store\)\)\.testOpen\)/.test(dayFn));
+  && /if \(today && c0\.add\.some/.test(dayFn) && /if \(today && !pg\.goal\.done && G\.plan\(pg\.goal, pg\.today, G\.learned\(pg\.goal, pg\.store\)\)\.testOpen\)/.test(dayFn));
 check("other days get no Start button", (dayFn.match(/btns\.push/g) || []).length === 3 && (dayFn.match(/if \(today/g) || []).length === 3);
 check("the buttons are wired on every paint and after every tap", /\n  wireDay\(\);/.test(page) && /box\.outerHTML = dayInfoHTML\(pg\.cal\);\n      wireDay\(\);/.test(page));
 check("on a phone the panel is brought into view (gently, and not with reduced motion)", /scrollIntoView\(\{ block: "nearest", behavior: window\.matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches \? "auto" : "smooth" \}\)/.test(page));

@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.206.0] — 2026-12-25 AEDT — A study plan explains its numbers, and a short one saves
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: Rv 1:1-3 by 31 December showed "0 verses to learn", "Analyse and stress test this thoroughly"; and "is there a way we can still let users Save Plan even though their plan seems unrealistic?" **Files:** goals.js, review-page.js, review.js, review.css, app-common.js, tests/check-v22060.js (new), check-v2700.js, check-v2770.js. EN + KO. No Firebase change.
+
+- **Cause of the 0:** the plan leaves out verses that were already learned, and printed what was left without saying so. Now: "You've already learned all 3 verses, so this plan goes straight to mock tests", or "20 verses: 2 already learned, 18 to learn", with the list, which need review, and which were learned in another version.
+- **Learn them again:** a choice beside it. The plan then counts only what is recited with every word right since it was made, in its own version. Reviews, counts and achievements stay as they are.
+- **Any date from tomorrow on saves.** The date stays the player's. When time is short the mock tests start later, down to the date itself, and keep up to a quarter of the days. When none of the chosen weekdays come before the date, every day left is a study day. The box says each of these, and one tap uses a date that fits, with a way back.
+- **Save closes only for a missing answer** (no date, today or earlier, more than ten years on, no weekday), with the reason at that field too. An emptied date field used to keep the old date in silence.
+- **After saving:** no red lines. A missed day moves the mock tests, not the player into a dead end. A passed plan gets "Set a new date" and keeps what was learned. Big days hand Fast & Victorious up to five verses at a time. Changing a plan no longer loses its mock tests.
+- **Check:** 14,400 kinds of plan in both languages fail it if a number stands without its reason or Save closes where a plan can exist; plans are lived day by day; day numbers are held in six time zones.
+
 ## 🚀 [2.205.0] — 2026-12-25 AEDT — 13 Pages on your phone's home screen
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: "add a button in the setting to install this page into the homescreen? for mobile. (but greyed out if not available on their device)". **Files:** homescreen.js (NEW, on every page), manifest.webmanifest and manifest-test.webmanifest (NEW), assets/homescreen/ (NEW), tools/build-homescreen-icons.py (NEW), settings.html, index.html, app-common.js, app.css, icons.css, icons.js, leave-seat.js, the head of every page, tests/check-v22050.js (NEW) and four older checks that list the site's files. EN + KO. No Firebase change.

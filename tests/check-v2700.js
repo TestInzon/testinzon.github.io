@@ -62,8 +62,8 @@ check("today's verses are the first day's share", JSON.stringify(p0.todayKeys) =
   check("run-up " + m + " days: mock tests start on date − " + m, p.mockStart === end - m && p.plan.every(x => x.d < end - m) && p.plan[p.plan.length - 1].d === end - m - 1);
 });
 check("the presets are 3 days, 1 week and 2 weeks", JSON.stringify(gx.G_RUNUPS) === "[3,7,14]");
-check("a run-up that starts today leaves no days to learn", gx.gProblem(Object.assign({}, base, { mock: end - today }), today) === "runupTooLong");
-check("a run-up of 0 days is refused", gx.gProblem(Object.assign({}, base, { mock: 0 }), today) === "mockMin");
+check("mock days that would start today no longer stop a save (v2.206.0): they start later", gx.gProblem(Object.assign({}, base, { mock: end - today }), today) === "" && gx.gPlan(Object.assign({}, base, { mock: end - today }), today, {}).mockStart > today);
+check("0 days before is the date itself (v2.206.0)", gx.gProblem(Object.assign({}, base, { mock: 0 }), today) === "" && gx.gPlan(Object.assign({}, base, { mock: 0 }), today, {}).mockStart === end);
 check("a date today or earlier is refused", gx.gProblem(Object.assign({}, base, { end: today }), today) === "endPast");
 check("no study days is refused", gx.gProblem(Object.assign({}, base, { wd: "" }), today) === "noDays");
 check("a passage that ends before it starts is refused", gx.gProblem(Object.assign({}, base, { c1: 2, c2: 1 }), today) === "passage" &&
@@ -72,7 +72,7 @@ check("a passage that ends before it starts is refused", gx.gProblem(Object.assi
   const sat = dayOf(2026, 12, 26), g = Object.assign({}, base, { wd: "0", end: sat + 6 + 3, mock: 3 });   // mock from Fri 1 Jan... learning days Sat 26–Thu 31 Dec, one Sunday
   check("a Sunday-only plan learns on the one Sunday before the run-up", gx.gPlan(g, sat, {}).plan.map(p => gx.gWeekday(p.d)).join() === "0");
   const g2 = Object.assign({}, base, { wd: "0", end: sat + 4, mock: 3 });   // learning days Sat 26 only
-  check("no chosen weekday before the run-up is refused", gx.gProblem(g2, sat) === "noLearnDays");
+  check("a weekday that only comes after the mock days would start moves them (v2.206.0)", gx.gProblem(g2, sat) === "" && gx.gPlan(g2, sat, {}).plan.map(p => gx.gWeekday(p.d)).join() === "0");
 }
 
 // ── 4. Study days only on the weekdays chosen ──
@@ -96,12 +96,12 @@ check("a passage that ends before it starts is refused", gx.gProblem(Object.assi
   const p2 = gx.gPlan(base, later, on);
   check("on time is not behind", p2.behind === 0 && p2.status === "onTrack" && p2.remaining === 71 - expected);
   // Too close to the run-up for the minutes chosen.
-  const tight = Object.assign({}, base, { min: 10 }), last = end - 7 - 3;   // three learning days left
+  const tight = Object.assign({}, base, { min: 10 }), last = end - 7 - 3;   // three days before the mock tests would start
   const p3 = gx.gPlan(tight, last, {});
-  check("71 verses in 3 days at 10 minutes is too tight", p3.plan.length === 3 && p3.perDayMax === 24 && p3.status === "tight" && p3.minutesNeeded === 120);
-  // No learning day left before the run-up.
+  check("71 verses ten days before the date at 10 minutes: learning takes all ten days, and it says it is tight (v2.206.0)", p3.plan.length === 10 && p3.perDayMax === 8 && p3.status === "tight" && p3.minutesNeeded === 40 && p3.mockStart === end);
+  // No chosen weekday left before the mock tests would start.
   const p4 = gx.gPlan(Object.assign({}, base, { wd: "1" }), end - 7 - 1, {});   // the day before the run-up is a Saturday
-  check("no study day left before the run-up is unrealistic", gx.gWeekday(end - 8) === 6 && p4.plan.length === 0 && p4.status === "unrealistic");
+  check("the last chosen weekday before the date still counts (v2.206.0)", gx.gWeekday(end - 8) === 6 && p4.plan.length === 1 && gx.gWeekday(p4.plan[0].d) === 1 && p4.plan[0].keys.length === 71);
 }
 
 // ── 6. Today's list stays put once shown ──
@@ -121,7 +121,8 @@ check("a passage that ends before it starts is refused", gx.gProblem(Object.assi
   const all = {}; keys.forEach(k => all[k] = true);
   check("all learned before the run-up: tests can start", gx.gPlan(base, today, all).status === "learned" && gx.gPlan(base, today, all).testOpen);
   check("in the run-up: mock tests", gx.gPlan(base, end - 3, all).status === "mock");
-  check("in the run-up with gaps: says so", gx.gPlan(base, end - 3, {}).status === "mockGaps");
+  check("in the mock days with verses left: learning goes on, and a test is open (v2.206.0)", gx.gPlan(base, end - 3, {}).plan.length === 3 && gx.gPlan(base, end - 3, {}).testOpen);
+  check("on the date with verses left: says so", gx.gPlan(base, end, {}).status === "mockGaps");
   check("after the date: past", gx.gPlan(base, end + 1, all).status === "past");
   const g = Object.assign({}, base);
   gx.gAddTest(g, end - 2, 70, 71);
@@ -181,7 +182,7 @@ check("a passage that ends before it starts is refused", gx.gProblem(Object.assi
   check("Next: box 1 due tomorrow, then 3, 7, 14 days on", JSON.stringify(days("1:4")) === JSON.stringify([1, 4, 11, 25].filter(d => cal.start + 35 > t + d)));
   const first = cal.cells.find(c => c.rv.some(x => x.k === "1:4")).rv.find(x => x.k === "1:4");
   check("Next: the first one is real, the rest are 'if you pass'", first.proj === false && cal.cells.filter(c => c.rv.some(x => x.k === "1:4" && x.proj)).length === days("1:4").length - 1);
-  const g = Object.assign({}, base, { made: t, end: t + 20, mock: 7 }), plan = gx.gPlan(g, t, {});
+  const g = Object.assign({}, base, { made: t, end: t + 20, mock: 7, min: 30 }), plan = gx.gPlan(g, t, {});
   const cal2 = px.pgCalendar(store, t, [1, 3, 7, 14, 30], () => "niv2011", plan, g);
   check("Next: goal verses sit on their study days", cal2.cells.filter(c => c.add.length).length === plan.plan.filter(p => p.d - cal2.start < 35).length);
   check("Next: mock days run from the run-up to the date", cal2.cells.filter(c => c.mock).map(c => c.d).join() === Array.from({ length: 8 }, (_, i) => t + 13 + i).join());
@@ -214,18 +215,18 @@ check("pacing uses the coded estimate, shown to the player", /G_MIN_PER_VERSE = 
 // ── 11. English and Korean together; drawn icons, no emoji labels ──
 function table(src, decl){ const i = src.indexOf(decl), s = src.indexOf("{", i); let d = 0, j = s; for (; j < src.length; j++){ if (src[j] === "{") d++; else if (src[j] === "}" && --d === 0) break; } return vm.runInNewContext("(" + src.slice(s, j + 1) + ")"); }
 const S = table(pageSrc, "var S = {"), RV = table(rvSrc, "var RV_STR = {");
-const NEW_RV = ["more", "refRange", "chapRange", "chapOne", "gCardH", "gNewToday", "gNewDone", "gLearn", "gRestDay", "gAllLearned", "gMockDay", "gTakeTest", "gDone", "gPast", "gTight", "gUnreal"];
+const NEW_RV = ["more", "refRange", "chapRange", "chapOne", "gCardH", "gNewToday", "gNewDone", "gLearn", "gRestDay", "gAllLearned", "gAllLearnedD", "gMockGaps", "gLearnNext", "gNewDate", "gMockDay", "gTakeTest", "gDone", "gPast", "gTight"];
 const ph = s => (s.match(/\{\w+\}/g) || []).sort().join();
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/u;
 Object.keys(S).map(k => ["review-page.js", k, S[k]]).concat(NEW_RV.map(k => ["review.js", k, RV[k]])).forEach(([f, k, e]) => {
   check(f + " " + k + ": English and Korean", !!e && !!e.en && !!e.ko && /[가-힣]/.test(e.ko));
-  check(f + " " + k + ": Korean has the same {blanks} as English", !!e && ph(e.en) === ph(e.ko) && (!e.one || ph(e.one) === ph(e.en)));
+  check(f + " " + k + ": Korean has the same {blanks} as English", !!e && ph(e.en) === ph(e.ko) && (!e.one || ph(e.one) === ph(e.en) || ph(e.one + "{" + (e.count || "n") + "}") === ph(e.en)));   // "the next one" may leave the number out
   check(f + " " + k + ": no emoji", !!e && !EMOJI.test(e.en + e.ko + (e.one || "")));
 });
 check("summary strings read", Object.keys(S).length > 100);
 const used = k => new RegExp('T\\("' + k + '"').test(pageSrc) || new RegExp('"' + k + '"').test(pageSrc.replace(/var S = \{[\s\S]*?\n\};/, ""));
 Object.keys(S).forEach(k => check("review-page.js " + k + " is shown somewhere", used(k)));
-NEW_RV.forEach(k => check("review.js " + k + " is shown somewhere", new RegExp('rvT\\("' + k + '"').test(rvSrc)));
+NEW_RV.forEach(k => check("review.js " + k + " is shown somewhere", new RegExp('rvT\\([^{]*"' + k + '"').test(rvSrc)));
 check("the page draws its icons from the site's kit", /RRG\.ic\(n\)/.test(pageSrc) && !/<svg class="rs-ic/.test(pageSrc));
 
 console.log("check-v2700: " + pass + "/" + (pass + fail));
