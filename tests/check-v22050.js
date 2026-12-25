@@ -105,7 +105,8 @@ is("opened from an iPhone's home screen", "inside", "someAppIos", { iosApp: true
   { const w = open(UA.someAppIos, { iosApp: true, touch: 5 }), a = new w.Media(), b = new w.Media(), hide = h => { w.document.hidden = h; w.don.visibilitychange.forEach(f => f()); };
     a.play(); hide(true); check("leaving the app stops the music", a.paused); b.play(); check("nothing starts while away", b.paused); hide(false); check("coming back goes on", !a.paused && !b.paused);
     a.pause(); hide(true); hide(false); check("what was stopped stays stopped", a.paused && !b.paused); }
-  { const w = open(UA.iphone, { touch: 5 }); check("in a browser tab the music is left alone", !w.don.visibilitychange); }
+  // v2.219.0: in a browser tab too (a locked phone and a second tab used to play on)
+  { const w = open(UA.iphone, { touch: 5 }), a = new w.Media(), hide = h => { w.document.hidden = h; w.don.visibilitychange.forEach(f => f()); }; a.play(); hide(true); check("in a browser tab the music stops as well", a.paused); hide(false); check("and goes on", !a.paused); }
 
   // a phone ends the app when it likes; a seat in a room must be there when it opens again
   { const store = m => ({ m, get length(){ return m.size; }, key: i => [...m.keys()][i], getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }), loc = store(new Map());

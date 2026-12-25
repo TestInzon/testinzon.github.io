@@ -37,7 +37,7 @@
   const CLIPS = { deal: ["imp-deal", .8], flip: ["imp-flip", .8], reveal: ["imp-word", .7], sting: ["imp-sting", .8], debate: ["imp-debate", .8], hush: ["imp-hush", .75],
     unmask: ["imp-unmask", .95], heart: ["imp-heart", .8], clue: ["imp-clue", .6, "stamp"], sus: ["imp-sus", .75, "sting"], vote: ["imp-vote", .7, "stamp"], ready: ["imp-ready", .7, "ready"], away: ["imp-away", .8, "streakLost"], caught: ["imp-caught", .8, "win"] };
   // Each loop's length in seconds, exactly as made (tools/impostor-sounds.py).
-  const BEDS = { "imp-bed": 20, "imp-bed-vote": 12 };
+  const BEDS = { "imp-bed": 20, "imp-bed-vote": 12, "imp-bed-lobby": 64 };
   let loadedSounds = false;
   function sfx(name, opts){
     const S = window.TPSfx, c = CLIPS[name]; if (!S) return;
@@ -46,18 +46,37 @@
       else S.play((c && c[2]) || name, opts);
     } catch(e){}
   }
-  // The suspense under a round: tiptoe and plucked bass while the clues and
-  // the debate run, a clock and a low string while the room votes. It steps
-  // back behind a scene.
+  // The suspense. Before and after a round: slow and wide, a room at night
+  // (it can stand under a long lobby). In a round: tiptoe and plucked bass
+  // while the clues and the debate run, a clock and a low string while the
+  // room votes. It steps back behind a scene, the narrator and the podium.
+  // v2.219.0 (the owner, 25 Dec 2026: "I don't hear the game background music"):
+  // it now starts with the press on Play, like the other games' music, and
+  // plays on the first page, in the lobby and under the results too. The
+  // levels are measured against Stamp the Word's: before, a round's music
+  // was 13 dB quieter than that, next to nothing on a phone.
+  const LEVEL = { lobby: 1.3, round: 1.1, behind: .35 };
+  let playNow = false;
+  function plays(){ return playNow || !!impState.room; }
+  function toggleMute(){ musicPrefSet({ muted: !musicPrefMuted() }); bed(); }
+  function podium(){ const p = document.getElementById("impPodium"); return !!p && !p.hidden && !!(window.Podium3D && Podium3D.active && Podium3D.active()); }
   function bed(){
     const S = window.TPSfx;
     const muted = musicPrefMuted() || !musicPrefEnabled();
+    if (RRG.musicTop) RRG.musicTop(plays() && musicPrefEnabled(), toggleMute);
     ["impMuteBtn", "mpMuteBtn"].forEach(function(id){ const btn = document.getElementById(id);
       if (btn){ btn.setAttribute("aria-pressed", muted ? "true" : "false"); btn.classList.toggle("hidden", !musicPrefEnabled()); btn.classList.toggle("lv3-ic-sound", !muted); btn.classList.toggle("lv3-ic-mute", muted); } });
     if (!S || !S.bed) return;
     const room = impState.room, phase = room && room.status === "playing" ? (room.imp || {}).phase : "";
-    const name = ["night", "clues", "reveal", "debate"].indexOf(phase) !== -1 ? "imp-bed" : phase === "vote" || phase === "steal" ? "imp-bed-vote" : "";
-    S.bed(name, muted ? 0 : musicPrefVolume() * ((now && !now.soft) || (window.ImpNarrator && ImpNarrator.speaking()) ? .12 : .35), BEDS[name]);
+    const name = ["night", "clues", "reveal", "debate"].indexOf(phase) !== -1 ? "imp-bed" : phase === "vote" || phase === "steal" ? "imp-bed-vote" : plays() ? "imp-bed-lobby" : "";
+    const behind = (now && !now.soft) || (window.ImpNarrator && ImpNarrator.speaking()) || podium();
+    S.bed(name, muted ? 0 : musicPrefVolume() * LEVEL[name === "imp-bed-lobby" ? "lobby" : "round"] * (behind ? LEVEL.behind : 1), BEDS[name]);
+  }
+  // Called once, when the page is ready: did they come by Play?
+  function arrive(){
+    try { if (window.sessionStorage.getItem("rrgMusicPlayNow") === "1"){ window.sessionStorage.removeItem("rrgMusicPlayNow"); playNow = true; } } catch(e){}
+    if (playNow && window.TPSfx && TPSfx.wake) TPSfx.wake(bed);
+    bed();
   }
   function t(key, p){ return RRG.t(key, p); }
   function esc(s){ return escapeHTML(s); }
@@ -610,5 +629,5 @@
     const li = document.querySelectorAll("#impClueList li"); if (li.length) again(li[li.length - 1], "cine-land");
     impMoment("clue", { pid: pid, n: n, total: total });
   }
-  window.ImpCine = { sync: sync, clue: clue, reset: reset, chat: chat, sfx: sfx, bed: bed, busy: function(){ return !!now && !now.soft; } };
+  window.ImpCine = { sync: sync, clue: clue, reset: reset, chat: chat, sfx: sfx, bed: bed, arrive: arrive, toggleMute: toggleMute, busy: function(){ return !!now && !now.soft; } };
 })();

@@ -6896,6 +6896,7 @@ function renderShell(){
       '<span class="tb-word">13 Pages <b>Project</b></span></a>' +
       '</span>' +
       '<span class="tb-session-slot" id="tbSessionSlot"></span>' +
+      rrgMusicTopHTML() +
       // v2.79.0: friends online, beside the player's picture.
       rrgFriendsOnlineBtnHTML() +
       (hasId
@@ -6906,6 +6907,8 @@ function renderShell(){
     rrgSyncMenuAria();
     const chipBtn = $("profileChipBtn");
     if (chipBtn) chipBtn.addEventListener("click", rrgToggleProfilePanel);
+    const musBtn = $("tbMusicBtn");
+    if (musBtn) musBtn.addEventListener("click", function(){ if (rrgMusicTop.toggle) rrgMusicTop.toggle(); });
     const foBtn = $("tbFriendsBtn");
     if (foBtn){
       foBtn.addEventListener("click", rrgToggleFriendsOnline);
@@ -7484,6 +7487,35 @@ RRG.friendsOnlineHTML = function(layout){
 };
 // The top-bar count: hidden when nobody is online (a control that
 // doesn't apply is hidden), up to three small pictures and the count.
+// v2.219.0: wherever a game's music plays there is a way to stop it in one tap.
+// The lobby's bar and the round have their own button; on every other screen
+// (a game's first page, choosing verses, the results) this one stands in the
+// top bar. Each game tells it: RRG.musicTop(is music on here, what a tap does).
+const rrgMusicTop = { on: false, toggle: null, wait: null };
+function rrgMusicTopShown(){
+  return rrgMusicTop.on && !["mpMuteBtn", "roundMuteBtn", "impMuteBtn"].some(function(id){
+    const b = $(id); return !!b && b.getClientRects().length > 0;
+  });
+}
+function rrgMusicTopHTML(){
+  if (!window.TPSfx && !rrgMusicTop.on) return "";
+  const off = musicPrefMuted();
+  return '<button type="button" class="tb-music lv3-ic ' + (off ? "lv3-ic-mute" : "lv3-ic-sound") + '" id="tbMusicBtn" aria-label="' + escapeHTML(rrgT("sd.muteAria")) +
+    '" title="' + escapeHTML(rrgT("sd.muteAria")) + '" aria-pressed="' + (off ? "true" : "false") + '"' + (rrgMusicTopShown() ? "" : " hidden") + '></button>';
+}
+function rrgMusicTopPaint(){
+  const b = $("tbMusicBtn"); if (!b) return;
+  const off = musicPrefMuted(), hide = !rrgMusicTopShown();
+  if (b.hidden !== hide) b.hidden = hide;
+  b.classList.toggle("lv3-ic-mute", off); b.classList.toggle("lv3-ic-sound", !off);
+  b.setAttribute("aria-pressed", off ? "true" : "false");
+}
+RRG.musicTop = function(on, toggle){
+  rrgMusicTop.on = !!on; rrgMusicTop.toggle = toggle;
+  rrgMusicTopPaint();
+  // the screen may still be changing hands: look once more when it has
+  if (!rrgMusicTop.wait) rrgMusicTop.wait = setTimeout(function(){ rrgMusicTop.wait = null; rrgMusicTopPaint(); }, 220);
+};
 function rrgFriendsOnlineBtnHTML(){
   if (!RRG.user || !window.TPStatus) return "";
   const list = RRG.onlineFriends();
@@ -8168,6 +8200,7 @@ const GAME_CARDS = {
     cover: "assets/covers/cover-origin-rebuilt.webp",
     coverEn: "assets/covers/cover-origin-rebuilt-en.webp",
     icon: "assets/icons/icon-origin.webp",
+    music: false,   // reading has no music
     desc: "Read the words of Revelation, hide them, and let them rise back to you."
   },
   showdown: {
@@ -8176,6 +8209,7 @@ const GAME_CARDS = {
     cover: "assets/covers/cover-showdown-rebuilt.webp",
     coverEn: "assets/covers/cover-showdown-rebuilt-en.webp",
     icon: "assets/icons/icon-showdown.webp",
+    music: true,
     desc: "Recite the passage from memory — fastest and most faithful wins."
   },
   /* v2.28.0 (the owner, 21 Dec 2026): Stamp the Word ships; its
@@ -8194,6 +8228,7 @@ const GAME_CARDS = {
     cover: "assets/covers/cover-stamp-rebuilt.webp",
     coverEn: "assets/covers/cover-stamp-rebuilt-en.webp",
     icon: "assets/icons/icon-stamp.webp",
+    music: true,
     desc: "The verse is there — with words missing. Stamp them in and race the clock."
   },
   /* The owner, 24 Dec 2026: Impostor is back. Its old cover showed two of
@@ -8206,6 +8241,7 @@ const GAME_CARDS = {
     cover: "assets/covers/cover-impostor-smirk.webp",
     coverEn: "assets/covers/cover-impostor-smirk-en.webp",
     icon: "assets/icons/icon-impostor.webp",
+    music: true,
     desc: "Everyone knows the word but the impostor(s). Give a clue, debate, and find them."
   }
 };
@@ -8247,15 +8283,16 @@ function rrgGameCardEl(){
     if (!def || !def.url) return;
     // v2.37.0 (the owner's testing notes, 22 Dec 2026): the music
     // starts from pressing ▶ Play now. This tap is the gesture
-    // that unlocks audio, and for the two GAME pages it is
+    // that unlocks audio, and for every card with music: true it is
     // recorded in sessionStorage, so the game page's music
     // engine wakes already unlocked and the music plays from
     // the moment the page lands — no second tap, and the hub
     // and Origin pages themselves stay silent (the engine
-    // lives only in the game pages). Origin's card carries no
-    // mark: reading has no music.
+    // lives only in the game pages). Every card says for itself
+    // whether its page has music: naming the games here once left
+    // Impostor out (check-v22190).
     try {
-      if (el._gameKey === "showdown" || el._gameKey === "stamp")
+      if (def.music)
         window.sessionStorage.setItem("rrgMusicPlayNow", "1");
     } catch(e){}
     window.location.href = def.url;

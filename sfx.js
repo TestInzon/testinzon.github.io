@@ -44,14 +44,29 @@
     } catch(e){ ctx = null; }
     return ctx;
   }
+  /* The first touch. A finger only counts for the browser once it lifts
+     (pointerup, touchend, click), a mouse and a key as they go down, so every
+     one of them is a chance; a phone call or a locked phone leaves the sound
+     "interrupted", and the next touch takes it up again. */
+  var TOUCHES = ["pointerdown", "keydown", "touchstart", "pointerup", "touchend", "click"];
+  function resume(){ if (ctx && ctx.state !== "running" && ctx.state !== "closed" && ctx.resume) { try { var p = ctx.resume(); if (p && p.catch) p.catch(function(){}); } catch(e){} } }
   function unlock(){
     unlocked = true;
-    var c = ensure();
-    if (c && c.state === "suspended" && c.resume) { try { c.resume(); } catch(e){} }
+    if (ensure()) resume();
   }
-  ["pointerdown", "keydown", "touchstart"].forEach(function(ev){
+  TOUCHES.forEach(function(ev){
     window.addEventListener(ev, unlock, { capture: true, passive: true });
   });
+  /* A page opened by a press on the one before (Play on Home): most browsers
+     let that press count here too. Where one doesn't, nothing is queued up:
+     the first touch starts it, as everywhere else. */
+  function wake(done){
+    if (unlocked || document.prerendering) return;
+    var c = ensure(); if (!c) return;
+    var on = function(){ if (c.state !== "running" || unlocked) return; unlocked = true; if (done) done(); };
+    try { c.addEventListener("statechange", on); } catch(e){}
+    resume(); on();
+  }
 
   /* C major pentatonic, by name. */
   var N = { C4:261.63, D4:293.66, E4:329.63, G4:392.00, A4:440.00,
@@ -229,19 +244,21 @@
      skipped, never played late. */
   var VOICE_LINES = ["ready", "3", "2", "1", "go"];
   var VOICE_V = "2.65.0", VOICE_GAIN = 0.9, VOICE_LATE_MS = 250;
-  var voiceRaw = {}, voiceBuf = {}, voiceBusy = {}, voiceNow = null;
+  var voiceRaw = {}, voiceBuf = {}, voiceBusy = {}, voiceWait = {}, voiceNow = null;
   function voiceKey(line, lang){ return (lang === "ko" ? "ko" : "en") + "-" + line; }
   function voiceDecode(key, done){
     var c = ensure();
-    if (!c || !voiceRaw[key] || voiceBusy[key]) return;
+    if (!c || !voiceRaw[key]) return;
+    if (voiceBusy[key]){ if (done) (voiceWait[key] = voiceWait[key] || []).push(done); return; }
     voiceBusy[key] = true;
     var copy = voiceRaw[key].slice(0);
-    var ok = function(b){ voiceBuf[key] = b; voiceBusy[key] = false; if (done) done(); };
+    var ok = function(b){ voiceBuf[key] = b; voiceBusy[key] = false; if (done) done(); (voiceWait[key] || []).splice(0).forEach(function(f){ f(); }); };
     var bad = function(){ voiceBusy[key] = false; };
     try { var p = c.decodeAudioData(copy, ok, bad); if (p && p.catch) p.catch(bad); } catch(e){ bad(); }
   }
   function voiceFetch(key, done){
-    if (voiceRaw[key] || voiceBusy["f" + key] || !window.fetch) return;
+    if (voiceRaw[key] || !window.fetch) return;
+    if (voiceBusy["f" + key]){ if (done) (voiceWait["f" + key] = voiceWait["f" + key] || []).push(done); return; }   /* already on its way: told when it lands */
     voiceBusy["f" + key] = true;
     fetch("assets/" + (key.slice(0, 4) === "sfx/" ? key + ".mp3?v=" + CLIP_V : "announcer/" + key + ".mp3?v=" + VOICE_V)).then(function(r){
       if (!r.ok) throw new Error(r.status);
@@ -249,6 +266,7 @@
     }).then(function(ab){
       voiceRaw[key] = ab; voiceBusy["f" + key] = false;
       if (unlocked) voiceDecode(key, done);
+      (voiceWait["f" + key] || []).splice(0).forEach(function(f){ f(); });
     }).catch(function(){ voiceBusy["f" + key] = false; });
   }
   function preloadVoice(lang){
@@ -391,10 +409,12 @@
      the sound of a place (Impostor's rain, wind, fire) and follows the
      effects' switch and volume, like every other sound of the scene. */
   function loop(effects){
-    var on = null, want = null;
+    var on = null, want = null, again = null;
+    /* a file that didn't come (a bad line) is asked for again while it's wanted */
+    function ask(key){ voiceFetch(key, sync); if (!again) again = setTimeout(function(){ again = null; if (want && !on) sync(); }, 6000); }
     function set(name, vol, loopSec){
       if (name && !/^[a-z0-9-]+$/.test(name)) return;
-      want = name && vol > 0 ? { name: name, vol: Math.min(1, vol), sec: loopSec } : null;
+      want = name && vol > 0 ? { name: name, vol: Math.min(1.5, vol), sec: loopSec } : null;   /* over 1: a loop mastered quiet (peaks at .62) */
       sync();
     }
     function sync(){
@@ -404,10 +424,12 @@
           var old = on; on = null;
           old.g.gain.cancelScheduledValues(ctx.currentTime); old.g.gain.setTargetAtTime(0, ctx.currentTime, 0.25); old.s.stop(ctx.currentTime + 1.5);
         }
-        if (!w || !unlocked) return;
-        var c = ensure(), key = clipKey(w.name); if (!c) return;
-        if (c.state === "suspended" && c.resume) { try { c.resume(); } catch(e){} }
-        if (!voiceBuf[key]){ if (voiceRaw[key]) voiceDecode(key, sync); else voiceFetch(key, sync); return; }
+        if (!w) return;
+        var key = clipKey(w.name);
+        if (!unlocked){ ask(key); return; }   /* here already when the first touch comes */
+        var c = ensure(); if (!c) return;
+        resume();
+        if (!voiceBuf[key]){ if (voiceRaw[key]) voiceDecode(key, sync); else ask(key); return; }
         if (!on){
           var s = c.createBufferSource(), g = c.createGain();
           s.buffer = voiceBuf[key]; s.loop = true; s.loopStart = 0.2; s.loopEnd = 0.2 + w.sec;
@@ -418,7 +440,8 @@
       } catch(e){}
     }
     document.addEventListener("visibilitychange", sync);
-    ["pointerdown", "keydown", "touchstart"].forEach(function(ev){ window.addEventListener(ev, function(){ if (want && !on) sync(); }, { capture: true, passive: true }); });
+    window.addEventListener("pageshow", sync);
+    TOUCHES.forEach(function(ev){ window.addEventListener(ev, function(){ if (want && !on) sync(); }, { capture: true, passive: true }); });
     return { set: set, sync: sync, name: function(){ return on ? on.name : ""; } };
   }
   var bedLoop = loop(false), ambLoop = loop(true), bed = bedLoop.set, amb = ambLoop.set;
@@ -432,6 +455,7 @@
     play: play,
     clip: clip,
     clipReady: clipReady,
+    wake: wake,
     bed: bed,
     bedName: bedLoop.name,
     amb: amb,

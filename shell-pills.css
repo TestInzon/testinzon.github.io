@@ -15,6 +15,7 @@
      blue (#063279), 6.2:1 there, 6.7:1 over the hero blue.
    - On the game pages the comic ink outline and hard shadow come off
      the pills and the menu disc. */
+html:not([data-theme="dark"]) .tb-music,
 html:not([data-theme="dark"]) .tb-pill-left,
 html:not([data-theme="dark"]) .tb-chip,
 html:not([data-theme="dark"]) .tb-session{
@@ -39,6 +40,7 @@ html:not([data-theme="dark"]) .tb-menu{
    pill's orange 3.4:1 (both large, bold); over the dark hero blue
    13.7:1, 8.4:1 and 6.6:1. The session pill's orange moves to the
    lighter dark-mode orange #F79009. */
+html[data-theme="dark"] .tb-music,
 html[data-theme="dark"] .tb-pill-left,
 html[data-theme="dark"] .tb-chip,
 html[data-theme="dark"] .tb-session{
@@ -63,6 +65,7 @@ html[data-theme="dark"] .tb-menu{
    motion). Readability, computed over the darkest backgrounds: light
    mode at 60% white, the name 6.5:1 and "Project" 4.4:1 over the dark
    game stage; dark mode at 66%, the name 5.2:1 even over pure white. */
+html.lg-on:not([data-theme="dark"]) .tb-music,
 html.lg-on:not([data-theme="dark"]) .tb-pill-left,
 html.lg-on:not([data-theme="dark"]) .tb-chip,
 html.lg-on:not([data-theme="dark"]) .tb-session{
@@ -71,6 +74,7 @@ html.lg-on:not([data-theme="dark"]) .tb-session{
           backdrop-filter:blur(3px) url(#lg-warp) saturate(1.6) brightness(1.04);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(255,255,255,.15), 0 1px 2px rgba(8,28,70,.10), 0 8px 24px -8px rgba(8,28,70,.35);
 }
+html.lg-on[data-theme="dark"] .tb-music,
 html.lg-on[data-theme="dark"] .tb-pill-left,
 html.lg-on[data-theme="dark"] .tb-chip,
 html.lg-on[data-theme="dark"] .tb-session{

@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.219.0] — 2026-12-25 AEDT — Impostor has its music, from the press on Play
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.218.0). **Asked by:** the owner, 25 Dec 2026 (voice): "I don't hear the game background music", inside Impostor or once it is chosen on Home. **Files:** app-common.js, sfx.js, impostor-cine.js, impostor.html, stamp.html, fast-victorious.html, homescreen.js, app.css, shell-pills.css, assets/sfx/imp-bed-lobby.mp3 (NEW), tools/impostor-lobby.py (NEW), tests/check-v22190.js (NEW). EN + KO. No Firebase change.
+
+- **Why it was silent:** Play on Home told only Stamp the Word and Fast & Victorious to start their music; the names stood in the code, and Impostor wasn't among them. Its first page, lobby and results had no music at all, and in a round it was 13 dB quieter than Stamp the Word's (-35 against -22 LUFS at the usual volume), next to nothing on a phone.
+- **Now** it plays from the press on Play: on the first page, in the lobby, through the round and under the results. The first page, lobby and results have a new piece, slow and wide, 64 seconds before it repeats, drawn by our own code, so no licence and no credit. A round keeps its tiptoe bass, the vote its clock.
+- **Levels, measured:** lobby -24, round -25, vote -24 LUFS (Stamp the Word -22). It steps back behind a scene, the narrator and the podium. Nobody has judged it by ear yet.
+- **Every game says for itself** whether it has music (GAME_CARDS, `music`), and Play goes by that.
+- **The same gap elsewhere:** in a browser that wants a touch on every page, as Safari does, Stamp the Word and Fast & Victorious stayed silent even after that touch. Any touch now starts them. Found and tested with a browser made to behave that way, not on an iPhone.
+- **A mute button wherever music plays:** the three first pages, choosing verses and the results had none. It stands in the top bar beside the player's picture. On an iPhone, where a page can't set the volume, mute now says so outright.
+- **Leaving the page stops the music** in a browser tab too, not only in the app on the home screen; coming back goes on.
+- **Check:** check-v22190 goes through every card in GAME_CARDS, runs the sound code in a browser that says no at first, and tries every phase of a round.
+
 ## 🚀 [2.218.0] — 2026-12-25 AEDT — The cockatoo is called Sunny
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: the cockatoo's old name and Kiki "are a little bit too close to each other", then "Let's do Sunny." **Files:** app-common.js, origin.html, index.html, race3d.js, podium3d-scene.js, characters3d/API.md, tests/check-v22180.js, tests/check-v21520.js. EN + KO. No Firebase change.

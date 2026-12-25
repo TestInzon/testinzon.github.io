@@ -109,8 +109,10 @@
     w.addEventListener("pagehide", aside);
   } catch(e){}
 
-  // ── music stops when the person leaves the app, and goes on when they come back ──
-  if (inside && w.HTMLMediaElement){
+  // ── music stops when the person leaves the page, and goes on when they come back ──
+  // v2.219.0: in a browser tab too, not only on the home screen: a locked phone or
+  // another tab played on, and two games open sounded at once.
+  if (w.HTMLMediaElement){
     var play = w.HTMLMediaElement.prototype.play, known = [], waiting = [];
     w.HTMLMediaElement.prototype.play = function(){
       if (known.indexOf(this) < 0) known.push(this);
