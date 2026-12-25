@@ -71,6 +71,7 @@ function warm(ids, free){
 /* Fast & Victorious and Stamp the Word: called again and again during a match */
 function warmRoom(){
   var room = typeof mpState !== "undefined" && mpState.active && mpState.room, stage = document.getElementById("stageRoot");
+  if (window.StampCine && StampCine.closing && StampCine.closing() && StampCine.mode() === "film") return;   // the ending has the device to itself
   if (!room || now || document.hidden || (room.status !== "playing" && room.status !== "finished")) { since = 0; return; }
   var typing = function(){ return !stage || stage.dataset.stage === "round"; };
   // the first seconds of a match belong to the start itself

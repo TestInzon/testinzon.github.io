@@ -1,5 +1,6 @@
 # stamp-cine-sounds.py: the sound of Stamp the Word's opening film (assets/sfx/st-film.mp3)
-# and the heavy stamp under its 3, 2, 1 (st-press.mp3, st-press-last.mp3).
+# and the heavy stamp under its 3, 2, 1 (st-press.mp3, st-press-last.mp3), and of its ending
+# (st-end.mp3: five papers stamped, all of them held up, the great stamp once more; marks: E there).
 #   python3 tools/stamp-cine-sounds.py PACKS_DIR [outdir]
 # st-film is one piece, ten seconds, cut to the film's own marks (T in stamp-cine3d.js): wind
 # and a choir-like air over the clouds, the river, birds, twelve notes of a harp for the twelve
@@ -70,3 +71,25 @@ for name,last in (('st-press',0),('st-press-last',1)):
     put(x,thud(150,41,.6,6.5),at,.9); put(x,hit('impactPlate_heavy_002',d=.4,rate=.75,hi=2600),at,.16); x=hall(x,1.1 if last else .7,.20,2600)
     if not last: put(x,whoosh(.34,220,2200,.28),.80+at-.34,.16)
     save(name,x,-17.5,.3 if last else .02)
+# the ending, 6.6 seconds: the stamps go along the front desks, my own last; the papers go up; the great stamp leaves a golden seal
+L=6.9; t=np.arange(int(L*SR))/SR; m=S(L); h=S(L)
+for i,at in enumerate((.42,.65,.88,1.11,1.34)):
+    big=2.6 if i==4 else 1.8+.1*i; p=-.5+.12*i
+    add(h,hit('impactWood_light_00%d'%(0,2,4,1,2)[i],d=.14,rate=.9),at,.34*big,p); add(h,hit('bookPlace%d'%(1,3,2,3,1)[i],hi=4200),at,.30*big,p); add(h,thud(150,70,.12,20),at,.16*big,p)
+    add(m,pluck(440*2**(((65,69,72,77,81)[i]-69)/12),1.1),at+.03,.08*big,p)
+for at,p in ((.55,.6),(.79,-.7),(1.02,.4),(1.22,.7)): add(h,hit('impactWood_light_003',d=.1,rate=1.1),at,.07,p)      # the rows behind
+for at,n,p in ((1.92,'bookFlip1',.5),(1.98,'bookFlip3',-.5),(2.05,'bookFlip2',.1),(2.13,'bookFlip1',-.2)): x=band(ken(n),300,7000); add(h,fade(x/np.abs(x).max(),.01,.05),at,.17,p)      # up go the papers
+add(m,whoosh(.5,300,3800,.6),1.72,.26)
+for i,n in enumerate([53,57,60,65,69,72,77,81,84,89,93,96]): add(m,pluck(440*2**((n-69)/12),1.6),1.98+i*.045,.17-.005*i,-.6+i*.1)
+chord([53,60,65,69,72,77],1.95,1.35,.95); chord([55,58,62,67,74,79],3.0,1.3,.9)
+chord([53,60,65,69,77,81],4.13,2.5,1.35)
+add(m,whoosh(.55,160,2400,.5),3.63,.55); at=4.15
+for x,g in ((hit('impactPlank_medium_001',d=.3,rate=.72),.85),(hit('impactPunch_heavy_000',d=.3,rate=.8),.7),(hit('impactWood_heavy_001',d=.3,rate=.7),.45),(thud(150,41,.6,6.5),.9),(hit('impactPlate_heavy_002',d=.4,rate=.75,hi=2600),.18)): add(h,x,at,g*.62)
+for i,n in enumerate([65,72,77,81,84,89,93,96,101]): add(m,pluck(440*2**((n-69)/12),2.0),4.24+i*.04,.19-.008*i,-.5+i*.12)      # and there it stands
+for i,n in enumerate([89,93,96,101,96,101]): add(m,pluck(440*2**((n-69)/12),1.3),4.95+i*.11,.075,.5-.2*i)
+for c in (0,1): h[:,c]=hall(h[:,c],1.4,.20,3000)
+m+=h*1.7
+m[:,0]=band(m[:,0],45); m[:,1]=band(m[:,1],45); m*=np.interp(t,[0,.05,5.7,6.6,L],[0,1,1,0,0])[:,None]
+db=loud2(m); m*=10**((-19.5-np.percentile(db[int(.4*SR):int(5.8*SR)],90))/20); m=np.tanh(m*1.25)/1.25
+subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-b:a','96k','-map_metadata','-1',os.path.join(OUT,'st-end.mp3')],input=m[:int(6.6*SR)].astype('<f4').tobytes(),check=True)
+db=loud2(m); print('st-end peak %.2f bytes %d'%(np.abs(m).max(),os.path.getsize(os.path.join(OUT,'st-end.mp3'))),' '.join('%.1f:%.0f'%(k/2,db[int(k/2*SR)]) for k in range(0,14)))

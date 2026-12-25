@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.269.0] — 2026-12-26 AEDT — Stamp the Word: a match ends back in the hall, papers marked, everyone celebrating
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, yes to "Should the ending go back to this hall too, with papers marked and everyone celebrating?". **Files:** stamp-cine.js, stamp-cine.css, stamp-cine3d.js, stamp-hall.js, stamp.html, ready.js, podium3d.js, assets/stamp-film (four pictures), assets/sfx/st-end.mp3, tools/stamp-cine-sounds.py, tests/check-v22690.js. No Firebase change.
+
+- **Six seconds between a match's last round and its podium:** little stamps come down along the desks and mark every paper, everybody holds theirs up, the great stamp lands once more and leaves a golden seal. "Well done, everyone!" / "모두 참 잘했어요!"
+- **The same for everybody:** one mark for all, no place, no points, no winner; that is the podium's to say, right after it.
+- **The same moment on every device,** in the room's own time. The podium keeps all of its time, and Ready its 45 seconds.
+- The host and co-hosts can skip it for the room; alone you skip it yourself. Not between rounds, nor for a round played again or words practised.
+- Without 3D, on a weak line or with less movement asked for: two still pictures and the words.
+- Seen on a private copy only: the 3D (our browser for Test draws none). Real phones and the sound by ear unchecked.
+
 ## 🚀 [2.268.0] — 2026-12-26 AEDT — Names in the 3D race on plates in the team's colour
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, a thumbs-up on "Names in the 3D race: on plates in the team's colour". **Files:** race3d.js, tests/check-v22680.js (NEW). EN + KO. No Firebase change.

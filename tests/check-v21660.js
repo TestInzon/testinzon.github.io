@@ -21,7 +21,7 @@ const judge = (seats, me, have) => { const log = []; vm.runInNewContext(RULE + "
 [["fast-victorious.html", fv, "sdRecapBuild"], ["stamp.html", st, "stRecapBuild"]].forEach(([file, src, name]) => {
   const body = fn(src, name), at = body.indexOf("RRG.allTogether("), line = body.slice(at, body.indexOf("\n", at));
   check(file + ": only for the end of a match, with everybody in the picture", at > body.indexOf('if (mode === "game"){') && at < body.indexOf("else gr.hidden = true") && /^RRG\.allTogether\(plan\.rows\.map\(function\(r\)\{ return r\.player; \}\), me && me\.player, /.test(line));
-  check(file + ": no 3D, a skip or teams have a say in it", at < body.indexOf("window.Podium3D") && !/Podium3D|snapped|TPTeams/.test(line) && !/allTogether/.test(src.replace(line, "")));
+  check(file + ": no 3D, a skip or teams have a say in it", !body.slice(0, at).includes("window.Podium3D") && !/Podium3D|snapped|TPTeams/.test(line) && !/allTogether/.test(src.replace(line, "")));
   check(file + ": the message waits until the picture's time is over", /plan\.deadline - \(mpServerNow\(\) \|\| Date\.now\(\)\) \+ 900\)/.test(line));
 });
 

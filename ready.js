@@ -35,9 +35,10 @@ function state(room, away){
 }
 /* What the round's end writes: until when the results may stay. A final with two
    or more in the room has its podium first (recapEndsAt, as before). */
-function stamp(room, final, now){
-  var n = Object.keys((room && room.players) || {}).length, podium = final && n >= 2, show = RRG.recapMs;
-  return { beatWindowMs: podium ? show : READ_MS, recapEndsAt: podium ? now + show : null, beatEndsAt: now + READ_MS + (podium ? show : 0) };
+/* film: how long the match's ending is shown before all that (Stamp the Word); everybody's results, podium and limit come that much later */
+function stamp(room, final, now, film){
+  var n = Object.keys((room && room.players) || {}).length, podium = final && n >= 2, show = RRG.recapMs, from = now + (final && film || 0);
+  return { beatWindowMs: podium ? show : READ_MS, recapEndsAt: podium ? from + show : null, beatEndsAt: from + READ_MS + (podium ? show : 0) };
 }
 /* The scoreboard's own movements keep the pace they had (RRG.beatMs), from the
    moment the round ended; then the board stands. */

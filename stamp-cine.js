@@ -16,6 +16,13 @@
      StampCine.on()             is something of it on the screen?
      StampCine.end(go)          the round opens (go), or the start was called off
      StampCine.busy             a function of the page's: true while somebody types
+   The ending (the owner, 25 Dec 2026, yes to "back to this hall too, with
+   papers marked and everyone celebrating"): six seconds between a match's
+   last round and its podium, for everyone at once in the room's time too.
+     StampCine.ENDING           how long it is (ms); the round's end adds it on
+     StampCine.finale(o)        o = { left(), people(), may(), skip(), done() };
+                                left() below nothing takes it away
+     StampCine.closing()        is the ending on the screen?
    A device that can't draw it, is too slow, or hasn't loaded it yet is shown
    three pictures from the film, and without those the page's own count. */
 (function(){
@@ -24,9 +31,10 @@ if (typeof document === "undefined" || !document.createElement) return;
 var V = (function(){ var s = document.currentScript, m = s && /\?v=[\d.]+/.exec(s.src || ""); return m ? m[0] : ""; })();
 var PV = "?v=1";                                                                    // the pictures' own number
 var T = { river: 2700, tree: 4900, door: 6400, hall: 7300, desk: 8700, count: 10000, beat: 800, end: 12400 };   // as in stamp-cine3d.js
-var SOUNDS = ["st-film", "st-press", "st-press-last"];
+var E = { mark: 0, up: 2000, all: 3700, blow: 4150, end: 6000 };                                               // the ending's, as in stamp-cine3d.js
+var SOUNDS = ["st-end", "st-film", "st-press", "st-press-last"];
 var CUTS = [0, T.river, T.tree, T.hall, T.desk, T.count], AHEAD = 7900, SLOW = 45;
-var TX = { en: { skip: "Skip", cancel: "Cancel", ready: "Get ready…" }, ko: { skip: "건너뛰기", cancel: "취소", ready: "준비하세요…" } };
+var TX = { en: { skip: "Skip", cancel: "Cancel", ready: "Get ready…", well: "Well done!", wellAll: "Well done, everyone!" }, ko: { skip: "건너뛰기", cancel: "취소", ready: "준비하세요…", well: "참 잘했어요!", wellAll: "모두 참 잘했어요!" } };
 function lang(){ try { return RRG.langPref() === "ko" ? "ko" : "en"; } catch(e){ return "en"; } }
 function t(k){ return TX[lang()][k]; }
 function media(q){ try { return window.matchMedia(q).matches; } catch(e){ return false; } }
@@ -52,7 +60,7 @@ function lite(){
 }
 
 /* ---------- getting it ready ---------- */
-var F = null, fKey = "", slim = null, making = null, wish = null, wishAt = 0, timer = 0;
+var endSoon = 0, F = null, fKey = "", slim = null, making = null, wish = null, wishAt = 0, timer = 0;
 function box(){ var w = window.innerWidth, h = window.innerHeight; return { w: w, h: Math.max(160, h - 2 * bar(h)) }; }
 function bar(h){ return Math.max(44, Math.round(h * 0.065)); }
 function tall(){ var b = box(); return b.w / b.h < 1; }
@@ -68,7 +76,7 @@ function rest(){
 }
 function near(people){
   if (!people || !people.length) return;
-  pictures();
+  pictures(); if (!endSoon) endSoon = setTimeout(function(){ pictures(true); }, 2500);
   if (window.TPSfx && TPSfx.preloadClips) TPSfx.preloadClips(SOUNDS);
   if (!ok()) return;
   var k = keyOf(people); if (!wish || keyOf(wish) !== k){ wish = people; wishAt = Date.now(); }
@@ -104,9 +112,9 @@ function drop(){ if (F){ var f = F; F = null; fKey = ""; try { f.dispose(); } ca
 
 /* three pictures from the film, one set for wide screens and one for tall ones */
 var pics = {};
-function pictures(){
-  var w = tall() ? "tall" : "wide"; if (pics[w]) return pics[w];
-  return pics[w] = ["mountain", "tree", "hall"].map(function(n){ var i = new Image(); i.decoding = "async"; i.alt = ""; i.src = "assets/stamp-film/" + n + "-" + w + ".webp" + PV; i.setAttribute("data-shot", n); if (i.decode) i.decode().catch(function(){}); return i; });
+function pictures(end){   // and two from the ending
+  var w = (tall() ? "tall" : "wide"), k = w + (end ? "-end" : ""); if (pics[k]) return pics[k];
+  return pics[k] = (end ? ["marked", "cheer"] : ["mountain", "tree", "hall"]).map(function(n){ var i = new Image(); i.decoding = "async"; i.alt = ""; i.src = "assets/stamp-film/" + n + "-" + w + ".webp" + PV; i.setAttribute("data-shot", n); if (i.decode) i.decode().catch(function(){}); return i; });
 }
 function picFor(e){ var l = pictures(), i = l[e < T.tree ? 0 : e < T.hall ? 1 : 2]; return i.complete && i.naturalWidth ? i : null; }
 
@@ -119,15 +127,16 @@ function build(){
   dom = { root: r, view: el("sc-view", r), top: el("sc-top", r), low: el("sc-low", r) };
   dom.pic = el("sc-pic", dom.view); dom.flash = el("sc-flash", dom.view); dom.card = el("sc-card", dom.view); dom.num = el("sc-num", dom.view);
   dom.cardTitle = el("sc-card-title", dom.card); dom.cardRef = el("sc-card-ref", dom.card);
-  dom.get = el("sc-get", dom.view); dom.line = el("sc-line", dom.top);
+  dom.get = el("sc-get", dom.view); dom.well = el("sc-well", dom.view); dom.line = el("sc-line", dom.top);
   [dom.view, dom.top].forEach(function(n){ n.setAttribute("aria-hidden", "true"); });   // the page's own count, under it, is what is read out
   dom.cancel = el("sc-btn sc-cancel", dom.low, "", "button"); dom.skip = el("sc-btn sc-skip", dom.low, "", "button");
   dom.cancel.type = dom.skip.type = "button";
   dom.cancel.addEventListener("click", function(){ if (now && now.o.cancel) now.o.cancel(); });
-  dom.skip.addEventListener("click", function(){ if (now && now.o.skip && now.o.left() > 3600) now.o.skip(); });
+  dom.skip.addEventListener("click", function(){ if (now && now.o.skip && now.o.left() > (now.fin ? 700 : 3600)) now.o.skip(); });
   return dom;
 }
 function show(o){
+  if (now && now.fin) end(true);
   if (now) return;
   build(); clearTimeout(dom.bye);
   now = { o: o, heard: {}, mode: "", shot: -1, lang: "", at: 0, n: 0, sum: 0, eased: false, lastCard: "" };
@@ -178,16 +187,56 @@ function slam(){ dom.num.classList.remove("sc-slam"); void dom.num.offsetWidth; 
 function end(go){
   if (!now) return; var S = now; now = null; if (S.raf) cancelAnimationFrame(S.raf); document.body.classList.remove("sc-live");
   if (!go && window.TPSfx && TPSfx.stopClip) SOUNDS.concat("stOpen").forEach(function(n){ TPSfx.stopClip(n); });
+  if (S.fin && S.o.done) setTimeout(S.o.done, 0);
   dom.root.classList.add(go ? "sc-out" : "sc-off");
   dom.bye = setTimeout(function(){ if (now) return; dom.root.hidden = true; dom.pic.textContent = ""; if (F && F.canvas.parentNode) F.canvas.parentNode.removeChild(F.canvas); }, go && !calm() ? 380 : 200);
 }
 document.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && now && dom && !dom.skip.hidden) dom.skip.click(); });
 window.addEventListener("resize", function(){ if (now) size(); });
 
+/* ---------- the ending ---------- */
+function finale(o){
+  if (now) return !!now.fin;
+  if (!(o.left() > 900)) return false;
+  build(); clearTimeout(dom.bye); pictures(true);
+  now = { o: o, fin: true, heard: {}, mode: "", shot: -1, at: 0, n: 0, sum: 0 };
+  /* it stands at once, whole: the results under it aren't to be seen first */
+  dom.root.className = "sc sc-end" + (calm() ? " sc-calm" : ""); dom.root.hidden = false; dom.root.setAttribute("data-mode", ""); document.body.classList.add("sc-live");
+  dom.pic.textContent = ""; [dom.card, dom.line, dom.get, dom.well].forEach(function(n){ n.classList.remove("sc-in"); }); dom.num.textContent = ""; dom.cancel.hidden = true;
+  size(); closing(); return true;
+}
+function endPic(e){ var l = pictures(true), i = l[e < E.up ? 0 : 1]; return i.complete && i.naturalWidth ? i : null; }
+function choose2(e){
+  var S = now, m = F && !flat && !S.weak && !making && F.tall === tall() ? "film" : endPic(e) ? "pic" : "none";
+  if (m === "film") size();
+  if (m !== S.mode){ S.mode = m; dom.root.setAttribute("data-mode", m); if (m === "film" && F.canvas.parentNode !== dom.view) dom.view.insertBefore(F.canvas, dom.view.firstChild); }
+  if (m === "pic"){ var p = endPic(e); if (dom.pic.firstChild !== p){ dom.pic.textContent = ""; dom.pic.appendChild(p); p.classList.remove("sc-push"); void p.offsetWidth; p.classList.add("sc-push"); } }
+}
+function closing(){
+  if (!now || !now.fin) return; var S = now, at = performance.now(), left = S.o.left(); S.raf = 0;
+  if (!(left > 0)){ if (S.e < E.end - 500 && window.TPSfx && TPSfx.stopClip) TPSfx.stopClip("st-end"); end(true); return; }   // skipped: its sound goes with it
+  var e = S.e = Math.max(0, E.end - left), i = e < E.up ? 0 : e < E.all ? 1 : 2;
+  try {
+    if (i !== S.shot){ S.shot = i; choose2(e); if (i < 2 && !calm()) flash(); S.at = 0; S.skipN = 3; }   // on coming in, and as the papers go up
+    if (S.mode === "none" && endPic(e)) choose2(e);
+    var L = lang(), many = S.o.people().length > 1; if (S.k !== L + many){ S.k = L + many; dom.well.textContent = t(many ? "wellAll" : "well"); dom.skip.textContent = t("skip"); }
+    on(dom.well, "sc-in", e >= E.up + 250 || S.mode === "none"); dom.skip.hidden = !(S.o.may() && left > 700);
+    if (!S.heard.end && e < E.blow - 300 && window.TPSfx && TPSfx.clipReady && TPSfx.clipReady("st-end")) S.heard.end = clip("st-end", 1, e / 1000);
+    if (S.mode === "film" && F){
+      size(); F.finale(e, false, S.here || (S.here = S.o.people().map(function(p){ return p.id; })));
+      if (S.at && !document.hidden){ if (S.skipN > 0) S.skipN--; else { S.n++; S.sum += Math.min(400, at - S.at); if (S.n >= 14){ var ms = S.sum / S.n; S.n = S.sum = 0; if (ms > SLOW && !forced()){ if (!S.eased){ S.eased = true; F.lighter(); S.skipN = 4; } else if (ms > SLOW * 1.6){ S.weak = true; giveUp(); } } } } }
+      S.at = at;
+    }
+  } catch(x){ if (window.console && console.warn) console.warn("stamp-cine", x); S.weak = true; giveUp(); if (S.mode === "film") choose2(e); }
+  if (now === S) S.raf = requestAnimationFrame(closing);
+}
+
 var Cine = window.StampCine = {
   /* a room's film is as long for everyone. Alone, only a device that can draw it waits for it */
   ahead: function(alone){ return !alone || (ok() && (F || picFor(0))) ? AHEAD : 0; },
-  near: near, show: show, end: end,
+  near: near, show: show, end: end, finale: finale, ENDING: E.end, closing: function(){ return !!now && !!now.fin; },
+  /* alone, only a device with something to show waits for it */
+  canEnd: function(){ return !!((F && ok()) || endPic(0)); },
   on: function(){ return !!now && now.mode !== "none" && now.mode !== ""; },
   mode: function(){ return now ? now.mode : ""; },
   ready: function(){ return !!F && !making; },

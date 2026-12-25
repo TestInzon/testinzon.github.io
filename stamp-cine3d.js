@@ -9,11 +9,15 @@
    film began. All screens show the same moment, a slow one only shows fewer. */
 import { THREE, TAU, clamp, lerp, ease, easeOut, back, rnd, soft } from './podium3d-kit.js?v=1';
 import { mountain, petals, riverAt, H, LIFE, HALL } from './mountain3d.js';
-import { hall, desks, numbers, bigStamp, DESK, ROOM } from './stamp-hall.js';
+import { hall, desks, numbers, bigStamp, medal, DESK, ROOM } from './stamp-hall.js';
 import { POSES, KIND_POSES } from './characters3d.js';
 
 /* the film's own marks; stamp-cine.js has the same numbers */
 export const T = { river: 2700, tree: 4900, door: 6400, hall: 7300, desk: 8700, count: 10000, beat: 800, end: 12400 };
+/* the ending (the owner, 25 Dec 2026, yes to "the ending goes back to this hall too, with papers marked and
+   everyone celebrating"): the stamps come down on the papers, everybody holds theirs up, and a golden seal
+   stands where the numbers were. Nobody is picked out: who won is the podium's to say, and that comes next */
+export const E = { mark: 0, up: 2000, all: 3700, blow: 4150, end: 6000 };
 const V = (x, y, z) => new THREE.Vector3(x, y, z), seg = (e, a, b) => clamp((e - a) / (b - a), 0, 1);
 
 /* hands on the desk, and two more ways to sit at a test */
@@ -22,11 +26,12 @@ POSES.desk = { sit: 1, L: { a: [.34, -.70, .62], f: [-.30, .06, .95], curl: .3 }
 POSES.deskThink = { sit: 1, L: { a: [.34, -.70, .62], f: [-.30, .06, .95], curl: .3 }, R: { a: [.40, -.45, .80], f: [-.45, .80, .40], curl: .6 } };
 POSES.deskHands = { sit: 1, L: { a: [.75, .10, .45], f: [.20, .95, .25], curl: .1 }, R: { a: [.75, .10, .45], f: [.20, .95, .25], curl: .1 }, fan: 1 };
 POSES.deskPray = { ...POSES.pray, sit: 1 };
+POSES.deskShow = { sit: 1, L: { a: [.75, .10, .45], f: [.20, .95, .25], curl: .1 }, R: { a: [.80, .20, .45], f: [.15, .97, .20], curl: 1 }, fan: .6 };
 KIND_POSES.wings.desk = { sit: 1, L: { a: [.55, -.72, .42], f: [.30, -.40, .86] }, R: { a: [.55, -.72, .42], f: [.30, -.40, .86] }, fan: .15 };
 KIND_POSES.fins.desk = { sit: 1, L: W, R: W };
 KIND_POSES.wings.deskThink = KIND_POSES.wings.desk; KIND_POSES.fins.deskThink = KIND_POSES.fins.desk;
 KIND_POSES.wings.deskPray = { ...KIND_POSES.wings.pray, sit: 1 }; KIND_POSES.fins.deskPray = { ...KIND_POSES.fins.pray, sit: 1 };
-KIND_POSES.wings.deskHands = { sit: 1, L: { a: [.80, .45, .20], f: [.72, .66, .2] }, R: { a: [.80, .45, .20], f: [.72, .66, .2] }, fan: 1 };
+KIND_POSES.wings.deskHands = { sit: 1, L: { a: [.80, .45, .20], f: [.72, .66, .2] }, R: { a: [.80, .45, .20], f: [.72, .66, .2] }, fan: 1 }; KIND_POSES.wings.deskShow = KIND_POSES.wings.deskHands;
 
 /* who sits where: the players in front, my own character in the middle, then
    whoever of the ten isn't playing, so the hall is always full */
@@ -71,7 +76,7 @@ export async function make(o) {
   const old = actors, t0 = tab, h0 = holder; actors = list; tab = tab2; holder = hold; hold.visible = true; inn.add(hold); if (h0) { inn.remove(h0); old.forEach(a => { try { a.c.dispose(); } catch (x) {} }); wipe(t0.group); }
   roles(); spot = ''; return true; }
   let holder = null;
-  const num = numbers(lite), press = bigStamp(lite), stage = new THREE.Group(); stage.position.set(0, stoneY + 0.06, room.sz); for (const n in num) { num[n].scale.setScalar(big); stage.add(num[n]); } press.scale.setScalar(big / 1.95); stage.add(press); inn.add(stage);
+  const num = numbers(lite), press = bigStamp(lite), stage = new THREE.Group(); stage.position.set(0, stoneY + 0.06, room.sz); for (const n in num) { num[n].scale.setScalar(big); stage.add(num[n]); } press.scale.setScalar(big / 1.95); stage.add(press); const crown = medal(lite); stage.add(crown); inn.add(stage);
   const pet = petals(lite ? 40 : 110, 17, 0.13); inn.add(pet);
   /* what flies out from under the stamp: gold, and a ring of light */
   const SN = lite ? 46 : 130, sp = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.1), new THREE.MeshBasicMaterial({ fog: false }), SN), D = new THREE.Object3D(), cc = new THREE.Color(); for (let i = 0; i < SN; i++) sp.setColorAt(i, cc.set(['#ffd24a', '#fff3b8', '#ff8a3c', '#ffffff'][i % 4])); sp.frustumCulled = false; stage.add(sp);
@@ -150,6 +155,11 @@ export async function make(o) {
   }
 
   /* ---------- the stamp and the numbers ---------- */
+  function burst(u, n) {
+    /* sparks, ring, dust */
+    sp.visible = ring.visible = true; const f = (1 - Math.exp(-3 * u)) / 3; for (let i = 0; i < SN; i++) { const a = rnd(i + n * 50) * TAU, v = 9 + rnd(i + n * 31) * 15, w = 3 + rnd(i + n * 17) * 9; D.position.set(Math.cos(a) * (2.3 + v * f), 0.1 + w * f * 1.5 - 5.5 * u * u, Math.sin(a) * (2.3 + v * f)); D.rotation.set(u * 9 + i, u * 7, i); D.scale.setScalar(Math.max(0.001, (0.6 + rnd(i) * 1.1) * (1 - u / 0.72))); D.updateMatrix(); sp.setMatrixAt(i, D.matrix); } sp.instanceMatrix.needsUpdate = true;
+    ring.scale.setScalar(2.4 + 5 * easeOut(u / 0.5)); ringM.opacity = 0.9 * Math.max(0, 1 - u / 0.4); dust.forEach((q, i) => { const a = i / dust.length * TAU + n, k = easeOut(u / 0.7), r = 2.6 + 3.2 * k; q.visible = u < 0.7; q.position.set(Math.cos(a) * r, 0.35 + k * 0.7, Math.sin(a) * r); q.scale.setScalar(1.3 + 2.4 * k); q.quaternion.copy(cam.quaternion); q.material.opacity = 0.55 * (1 - k); });
+  }
   function blow(e) {
     const s = (e - T.count) / 1000, B = T.beat / 1000, hi = tall ? 13 : 10.5, full = 2.06 * big; for (const n in num) num[n].visible = false; sp.visible = ring.visible = false; for (const m of dust) m.visible = false;
     press.visible = s > -1.2; if (s < -0.16) { press.position.y = lerp(hi + 6, hi, ease((s + 1.2) / 1.0)); press.rotation.y = s * 0.4; return 0; }
@@ -157,17 +167,56 @@ export async function make(o) {
     const n = Math.min(2, Math.floor(s / B)), u = s - n * B, nr = 3 - n, up = u < 0.09 ? 0 : easeOut((u - 0.09) / 0.42), lastOne = false, down = clamp((u - (B - 0.15)) / 0.15, 0, 1);
     let y = hi * up; if (down > 0) y = hi * (1 - down * down * down); if (n === 2 && down > 0) y = hi * (1 - down * down * down * 0.0); press.position.y = y; press.rotation.y = 0.3 * n + u * 0.25;
     const m = num[nr], grow = u < 0.09 ? 0 : clamp(back((u - 0.09) / 0.26), 0, 1.12), room_ = Math.max(0.02, y / full); m.visible = u > 0.085; const sy = Math.min(grow, down > 0 ? room_ : 9); m.scale.set(big * (1 + (1 - Math.min(1, sy)) * 0.35), big * Math.max(0.02, sy), big); m.rotation.set(0, lerp(-0.5, 0.06, easeOut((u - 0.09) / 0.35)) + 0.05 * Math.sin(u * 5), 0);
-    /* sparks, ring, dust */
-    sp.visible = ring.visible = true; const f = (1 - Math.exp(-3 * u)) / 3; for (let i = 0; i < SN; i++) { const a = rnd(i + n * 50) * TAU, v = 9 + rnd(i + n * 31) * 15, w = 3 + rnd(i + n * 17) * 9; D.position.set(Math.cos(a) * (2.3 + v * f), 0.1 + w * f * 1.5 - 5.5 * u * u, Math.sin(a) * (2.3 + v * f)); D.rotation.set(u * 9 + i, u * 7, i); D.scale.setScalar(Math.max(0.001, (0.6 + rnd(i) * 1.1) * (1 - u / 0.72))); D.updateMatrix(); sp.setMatrixAt(i, D.matrix); } sp.instanceMatrix.needsUpdate = true;
-    ring.scale.setScalar(2.4 + 5 * easeOut(u / 0.5)); ringM.opacity = 0.9 * Math.max(0, 1 - u / 0.4); dust.forEach((q, i) => { const a = i / dust.length * TAU + n, k = easeOut(u / 0.7), r = 2.6 + 3.2 * k; q.visible = u < 0.7; q.position.set(Math.cos(a) * r, 0.35 + k * 0.7, Math.sin(a) * r); q.scale.setScalar(1.3 + 2.4 * k); q.quaternion.copy(cam.quaternion); q.material.opacity = 0.55 * (1 - k); });
+    burst(u, n);
     return Math.exp(-u * 6);
   }
+
+  /* ---------- the ending ---------- */
+  const strike = i => { const s = actors[i].s, front = actors.filter(a => a.s.row === 0).length; return s.row === 0 ? 0.42 + (i === 0 ? front - 1 : i - 1) * (0.92 / Math.max(1, front - 1)) : 0.5 + rnd(i * 2.3) * 0.85; };   // mine is the last in front
+  const hands = [];
+  function joy(a, e, t, dt) {
+    const s = e / 1000, u = s - strike(a.i), r = rnd(a.i * 3.7 + 1); let pose = 'desk', face = 'smile', look = null, lean = 0, y = 0, roll = 0;
+    if (e < E.up) { face = u < -0.1 ? (r < 0.4 ? 'worried' : 'focused') : u < 0.25 ? 'surprised' : 'excited'; look = L1.set(a.s.x, a.s.y + DESK.h, a.s.z + DESK.z + 0.2); if (u > 0.5) look = L1.copy(eye); lean = 0.07 * (1 - ease((u - 0.2) / 0.3)); y = u > 0 && u < 0.26 ? Math.sin(u / 0.26 * Math.PI) * 0.06 : 0; }
+    else { const w = 6.2 + r * 1.4; pose = 'deskShow'; face = r < 0.34 ? 'cheering' : r < 0.67 ? 'excited' : 'laughing'; look = L1.copy(eye); y = Math.abs(Math.sin(t * w + r * 6)) * (e < E.all ? 0.12 : 0.2); roll = Math.sin(t * w + r * 6) * 0.05; if (Math.abs(e - E.blow - 120) < 160) face = 'surprised'; }
+    const instant = a.fresh || dt > 0.25; a.fresh = false;
+    if (a.pose !== pose || instant) { a.c.pose(pose, { hold: 9e9, instant, speed: 12 }); a.pose = pose; } if (a.face !== face || instant) { a.c.express(face, { hold: 9e9, instant }); a.face = face; }
+    a.g.position.y = a.s.y + DESK.seat + y; a.g.rotation.set(0, 0, roll); a.c.bodyTo.lean = lean; a.c.lookAt(look); a.c.update(instant ? 0.5 : dt, t);
+    if (e >= E.up) { const q = hands[a.i] = hands[a.i] || { p: V(0, 0, 0), k: 1, z: 0 }, b = a.c.bones.handR; a.g.updateMatrixWorld(true); b.getWorldPosition(q.p); q.p.x -= 0.26 + 0.075 * Math.max(0, a.s.x); q.p.y += 0.48;   /* beside the face, from where the camera is */
+      q.p.z += 0.30; q.z = 0.14 * Math.sin(t * 7 + r * 9) + 0.1; q.k = 1; }
+  }
+  function endCam(e) {
+    if (e < E.up) { // low along the front desks, from the far side to my own
+      const k = seg(e, 0, E.up), u = ease(k * 0.94 + 0.03), front = actors.filter(a => a.s.row === 0), far = front.reduce((p, a) => Math.abs(a.s.x - mine.s.x) > Math.abs(p.s.x - mine.s.x) ? a : p, mine), x = lerp(far.s.x * 0.8, mine.s.x, u); fov(tall ? 48 : 36); const d = clamp(fitH(tall ? 3.3 : 5.0), 4.9, 8);
+      eye.set(x + (far.s.x > mine.s.x ? 0.5 : -0.5) * (1 - u), lerp(3.35, 2.9, u), DESK.z + d * lerp(0.98, 0.86, k)); L0.set(x, tall ? 2.0 : 1.28, 0.3); cam.lookAt(L0); return; }
+    if (e < E.all) { // everybody's paper goes up
+      const k = seg(e, E.up, E.all), u = easeOut(k); fov(tall ? 50 : 38); const d = clamp(fitH(tall ? 6.3 : 12.6), 8, 17); eye.set(lerp(1.5, 0.3, u), lerp(1.7, 2.2, u), DESK.z + d * lerp(0.92, 1, k)); L0.set(0, tall ? 2.5 : 2.05, -0.6); cam.lookAt(L0); return; }
+    countView(1); eye.copy(last.p); L0.copy(last.t); const s = (e - E.all) / 1000, u = (e - E.blow) / 1000, q = u > 0 ? Math.exp(-u * 8) : 0; eye.z += 0.55 * s; eye.y += 0.12 * s; eye.y += Math.sin(u * 70) * 0.12 * q; eye.x += Math.sin(u * 53) * 0.05 * q; cam.lookAt(L0); cam.rotation.z += Math.sin(u * 47) * 0.007 * q;
+  }
+  function crowned(e) { // the great stamp once more; what it leaves standing is the seal
+    const u = (e - E.blow) / 1000, hi = tall ? 13 : 10.5; for (const n in num) num[n].visible = false; crown.visible = sp.visible = ring.visible = false; for (const m of dust) m.visible = false; press.visible = e >= E.all; if (e < E.all) return 0;
+    if (u < 0) { const k = clamp((u + 0.17) / 0.17, 0, 1); press.position.y = hi * (1 - k * k * k); press.rotation.y = u * 0.4; return 0; }
+    press.position.y = hi * 1.3 * (u < 0.09 ? 0 : easeOut((u - 0.09) / 0.5)); press.rotation.y = u * 0.25; const grow = u < 0.09 ? 0 : clamp(back((u - 0.09) / 0.3), 0, 1.12); crown.visible = u > 0.085; crown.scale.set(big * 0.86, big * 0.86 * Math.max(0.02, grow), big * 0.86); crown.rotation.y = lerp(-1.4, 0, easeOut((u - 0.09) / 0.6)) + 0.12 * Math.sin(u * 2.6);
+    burst(u, 5); return Math.exp(-u * 3);
+  }
+  /* confetti over everybody, in the colours of the hall */
+  const CN = lite ? 70 : 190, conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.15, 0.09), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }), CN); for (let i = 0; i < CN; i++) conf.setColorAt(i, cc.set(['#ffd24a', '#d8382c', '#2f6fc0', '#fffaf0', '#7ed0a0', '#ff9ec4'][i % 6])); conf.frustumCulled = false; conf.visible = false; inn.add(conf);
+  function toss(e) { const s = (e - E.up) / 1000; conf.visible = s > 0; if (s <= 0) return;
+    for (let i = 0; i < CN; i++) { const s0 = i % 3 === 0 ? 0 : (E.blow - E.up) / 1000, u = s - s0 - rnd(i + 5) * 0.12, side = i % 2 ? 1 : -1, w = 1 - Math.exp(-2.6 * Math.max(0, u)); D.position.set(side * (tall ? 4.6 : 8.2) - side * w * (1 + rnd(i) * (tall ? 7 : 13)), 1.6 + w * (4.6 + rnd(i + 11) * 5) - 1.15 * u * u - 0.4 * u + Math.sin(u * 5 + i) * 0.1, lerp(-6, 4.5, rnd(i + 23)) + Math.sin(u * 3 + i) * 0.25); D.rotation.set(u * (5 + i % 5), u * 3 + i, u * (3 + i % 4)); D.scale.setScalar(u > 0 && D.position.y > 0 ? 0.8 + rnd(i + 2) * 0.7 : 0.0001); D.updateMatrix(); conf.setMatrixAt(i, D.matrix); } conf.instanceMatrix.needsUpdate = true; }
+  /* here: the players still in the room; whoever has left keeps a seat, but not a name */
+  function finale(e, still, here) {
+    if (dead) return; e = clamp(e, 0, E.end); const t = 60 + e / 1000, cut = e < E.up ? 'x' : e < E.all ? 'y' : 'z', dt = was === null || still || spot.length > 1 || !'xyz'.includes(spot) || !spot ? 1 : clamp((e - was) / 1000, 0, 1); was = e;
+    if (cut !== spot) { spot = cut; if (cut !== 'z') for (const a of actors) a.fresh = true; } if (here) tab.plates.forEach((p, i) => { p.visible = !actors[i].s.name || here.includes(actors[i].s.id); });
+    stage.visible = true; const hit = crowned(e); endCam(e); cam.updateMatrixWorld(); for (const a of actors) joy(a, e, t, dt);
+    tab.marks(i => e / 1000 - strike(i), e >= E.up ? i => hands[i] : null); toss(e); room.update(t, { hit: hit + (e >= E.blow ? 0.25 : 0) }); pet.tick(t, eye); gl.render(inn, cam); L1.set(0, 0, 0);
+  }
+  /* the hall as it was before the test, for the next match */
+  function reset() { crown.visible = conf.visible = false; tab.plates.forEach(p => { p.visible = true; }); was = null; spot = ''; }
 
   let was = null, spot = '';
   function draw(e, still, clean) {   // clean: the hall without the stamp and its numbers, for the still pictures
     if (dead) return; e = Math.min(e, T.end); const t = 40 + e / 1000, dt = was === null || still ? 1 : clamp((e - was) / 1000, 0, 1); was = e;
     if (e < T.hall) { if (!out) buildOut(); outside(e); cam.updateMatrixWorld(); mt.tick(t, { eye, doors: ease(seg(e, T.door + 60, T.door + 620)) }); gl.render(out, cam); return; }
-    const cut = e < T.desk ? 'a' : e < T.count ? 'b' : 'c'; if (cut !== spot) { spot = cut; for (const a of actors) a.fresh = a.fresh || cut !== 'c'; }
+    const cut = e < T.desk ? 'a' : e < T.count ? 'b' : 'c'; if (cut !== spot) { if (spot && 'xyz'.includes(spot)) reset(); spot = cut; for (const a of actors) a.fresh = a.fresh || cut !== 'c'; }
     const hit = blow(e); stage.visible = !clean; inside(e); cam.updateMatrixWorld(); for (const a of actors) act(a, e, t, dt);
     tab.update(t, { jump: e >= T.count ? (() => { const u = ((e - T.count) % T.beat) / 1000; return u < 0.34 ? Math.sin(u / 0.34 * Math.PI) : 0; })() : 0, who: drop ? drop.i : -1, drop: drop ? (e - T.hall - 1050) / 1000 : -1 });
     room.update(t, { hit }); pet.tick(t, eye); gl.render(inn, cam);
@@ -178,12 +227,12 @@ export async function make(o) {
     const lost = 260, g = gl.getContext(), buf = new Uint8Array(4), one = async e => { await rest(); let best = 1e9; for (let i = 0; i < 2; i++) { const a = performance.now(); draw(e, true); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, buf); best = Math.min(best, performance.now() - a); if (best > lost) break; } return best; }, ms = [];
     if (all) { await rest(); if (!out) buildOut(); await rest(); if (gl.compileAsync) await gl.compileAsync(out, cam); await one(300); ms.push(await one(1500)); if (ms[0] > lost && !o.keep) return ms[0];   // hopeless: no more pictures drawn for nothing
       ms.push(await one(5600)); await one(6900); }
-    if (gl.compileAsync) await gl.compileAsync(inn, cam); await one(T.count + 300); ms.push(await one(T.hall + 700)); await one(T.desk + 500); ms.push(await one(T.count + 500)); was = null; spot = ''; return Math.max(...ms);
+    if (gl.compileAsync) await gl.compileAsync(inn, cam); await one(T.count + 300); ms.push(await one(T.hall + 700)); await one(T.desk + 500); ms.push(await one(T.count + 500)); for (const e of [900, E.up + 300, E.blow + 300]) { await rest(); finale(e, true); } reset(); was = null; spot = ''; return Math.max(...ms);
   }
   function lighter() { px = Math.max(0.6, Math.min(px, 1) * 0.75); gl.shadowMap.enabled = false; key.castShadow = false; resize(Wd, Ht); }
   /* the outside is only needed once */
   function endOut() { if (!out) return; out.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); if (q.uniforms) for (const k in q.uniforms) { const x = q.uniforms[k].value; if (x && x.isTexture) x.dispose(); } q.dispose(); }); if (m.isInstancedMesh) m.dispose(); }); out = mt = null; }
   function dispose() { if (dead) return; endOut(); dead = true; for (const a of actors) try { a.c.dispose(); } catch (x) {} out = inn; mt = null; const s = inn; s.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); q.dispose(); }); if (m.isInstancedMesh) m.dispose(); }); out = null; gl.dispose(); try { gl.forceContextLoss(); } catch (x) {} }
   if (!await seat(o.people)) return null;
-  return { canvas, draw, resize, warm, lighter, endOut, dispose, seat, hasOut: () => !!out, tall, lite, info: () => gl.info.render, actors: () => actors, cam };
+  return { canvas, draw, finale, resize, warm, lighter, endOut, dispose, seat, hasOut: () => !!out, tall, lite, info: () => gl.info.render, actors: () => actors, cam };
 }

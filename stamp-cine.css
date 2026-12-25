@@ -37,6 +37,12 @@ body.sc-live .sf-bar{ visibility:hidden; }
 .sc-card.sc-in .sc-card-ref{ animation:sfStampIn .5s cubic-bezier(.2,1.3,.35,1) .34s both; }
 .sc-get{ position:absolute; left:0; right:0; bottom:5%; text-align:center; font-family:var(--font-comic); font-size:clamp(1.5rem, 1.1rem + 2vw, 2.8rem); letter-spacing:.04em; color:#FFF; -webkit-text-stroke:.2em #17335c; paint-order:stroke fill; opacity:0; transform:translateY(8px); transition:opacity .25s, transform .25s; }
 .sc-get.sc-in{ opacity:1; transform:none; }
+.sc-well{ position:absolute; left:0; right:0; bottom:5%; padding:0 4vw; text-align:center; font-family:var(--font-comic); font-size:clamp(1.8rem, 1.2rem + 3.2vw, 4rem); line-height:1.15; letter-spacing:.04em; color:var(--comic-gold); -webkit-text-stroke:.2em #17335c; paint-order:stroke fill; opacity:0; }
+.sc-well.sc-in{ opacity:1; animation:sfStampIn .5s cubic-bezier(.2,1.3,.35,1) both; }
+/* the ending stands there at once; a device with neither film nor picture has the words on the bars' own black */
+.sc-end{ animation:none; }
+.sc.sc-end[data-mode=""], .sc.sc-end[data-mode="none"]{ background:#05070D; box-shadow:0 160px 0 #05070D; pointer-events:auto; }
+.sc.sc-end[data-mode="none"] > .sc-view{ visibility:visible; background:#17335c; } .sc-end[data-mode="none"] .sc-well{ bottom:44%; }
 .sc-num{ position:absolute; left:0; right:0; top:27%; transform:translateY(-50%); text-align:center; font-family:var(--font-comic); font-size:min(32vh, 44vw); line-height:1; color:var(--comic-gold); -webkit-text-stroke:.07em var(--ink-line); paint-order:stroke fill; text-shadow:.04em .05em 0 var(--comic-red), .07em .08em 0 var(--ink-line); }
 .sc-num.sc-slam{ animation:scSlam .32s cubic-bezier(.2,1.25,.35,1) both; }
 @keyframes scSlam{ 0%{ transform:translateY(-50%) scale(2.6); opacity:0; } 60%{ transform:translateY(-50%) scale(.95); opacity:1; } 100%{ transform:translateY(-50%) scale(1); opacity:1; } }
@@ -50,7 +56,7 @@ body.sc-live .sf-bar{ visibility:hidden; }
 .sc-skip{ margin-left:auto; }
 .sc-btn:hover{ background:#3D4963; color:#FFFFFF; } .sc-btn:active{ transform:scale(.96); }
 .sc-btn:focus-visible{ outline:3px solid var(--comic-gold); outline-offset:2px; }
-@media (max-height:520px) and (orientation:landscape){ .sc-card{ bottom:5%; } .sc-card-ref{ font-size:clamp(1.4rem, 9vh, 2.4rem); } }
+@media (max-height:520px) and (orientation:landscape){ .sc-well{ bottom:3%; font-size:clamp(1.3rem, 8.4vh, 2.4rem); } .sc-card{ bottom:5%; } .sc-card-ref{ font-size:clamp(1.4rem, 9vh, 2.4rem); } }
 
 /* reduced motion: the pictures and the words stand still */
 .sc-calm, .sc-calm *{ animation:none !important; transition:none !important; }
