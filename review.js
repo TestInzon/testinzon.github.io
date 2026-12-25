@@ -729,7 +729,16 @@ function rvShowVerse(){
   document.getElementById("rvCheck").onclick = function(){ rvCheck(false); };
   document.getElementById("rvDontKnow").onclick = function(){ rvCheck(true); };
   var t = document.getElementById("rvInput");
+  rvTyped(t);
   try { t.focus(); } catch(e){}
+}
+// v2.397.0 (the owner, 26 Dec 2026): reviews and mock tests refuse pasted words, as a race does.
+// Speaking them stays fine here: studying isn't a race.
+function rvTyped(box){
+  if (window.TPTyped && box) TPTyped.watch(box, function(){
+    document.documentElement.style.setProperty("--rv-say", Math.round(box.getBoundingClientRect().bottom - 58) + "px");
+    RRG.toast(RRG.t("sd.typedOnly"));
+  }, { voice: true });
 }
 function rvMarksHTML(targetTokens, grade){
   return targetTokens.map(function(t, i){
@@ -889,7 +898,7 @@ window.TPReview = {
   day: rvDay, dayToDate: rvDayToDate, keyParts: rvKeyParts, sortKeys: rvSortKeys, counts: rvCounts, dueKeys: rvDueKeys,
   nextDay: rvNextDay, log: rvLog, passed: rvPassed, tokenise: tokeniseWords, grade: gradeRecitation,
   T: rvT, lang: rvLang, esc: esc, fmtDay: rvFmtDay, verName: rvVerName, defaultTr: rvTranslation, refList: rvRefList,
-  goalPassage: rvGoalPassage, loadText: rvLoadText, verseText: rvVerseText, marksHTML: rvMarksHTML,
+  goalPassage: rvGoalPassage, loadText: rvLoadText, verseText: rvVerseText, marksHTML: rvMarksHTML, typed: rvTyped,
   hasRRG: rvHasRRG, active: rvActive, owner: rvOwner, load: function(){ return rvLoad().then(function(res){ if (window.TPBell) TPBell.dues(res.store); return res; }); },
   // The summary page starts a review with the store it loaded; closing
   // the sheet tells it to read the store again ("tp-review-closed").

@@ -10,6 +10,8 @@
    than one honest typist stopped. Letters are never counted, however fast they come.
    What you deleted or moved is yours: undo, a keyboard's own "put back", cut and paste elsewhere.
    A copy of words that still stand in the box is a paste.
+   Where studying isn't a race (v2.397.0: reviews and mock tests) the box takes a voice: only what is
+   pasted or dropped stays out there.
    Script writing into the box (a new round, a draft brought back) is not a player's hand and is
    left alone. Nothing here is sent or kept. */
 (function(root){
@@ -29,7 +31,7 @@
   /* whole words that arrived between a and b: a letter that opens a new word isn't one, a letter with its space is */
   function whole(a, b){ var n = words(b) - words(a), l = letters(b) - letters(a); return n > 0 && (l >= 2 || (l === 1 && /\s/.test(added(a, b)))) ? n : 0; }
 
-  /* o: { now: a clock, told: called once a round when something stayed out }. The judge knows no page. */
+  /* o: { now: a clock, told: called once a round when something stayed out, voice: speech may go in }. The judge knows no page. */
   function judge(o){
     var held = "", had = [], run = [], comp = null, cut = null, tail = 0, told = false;
     function fresh(v){ held = v; had = []; run = []; comp = null; cut = null; tail = 0; told = false; }
@@ -61,6 +63,7 @@
         part = added(a, b);
         if ((n || PASTED.test(type)) && part.trim() && own(part, b)){ held = b; return null; }
         if (PASTED.test(type)) return out(a);
+        if (o.voice){ held = b; return null; }
         if (/dictat/i.test(type)) return out(a, true);
         if (n >= MANY) return comp ? (comp.dead = true, out(comp.base, true)) : out(a, true);
         if (comp && n && whole(comp.base, b) >= MANY && !own(added(comp.base, b), b)){ comp.dead = true; return out(comp.base, true); }
@@ -74,9 +77,10 @@
     };
   }
 
-  /* The box itself. Goes on before anything else listens to it, so that what stayed out counts nowhere. */
-  function watch(box, told){
-    var J = judge({ now: function(){ return performance.now(); }, told: told }), was = null, clip = "", log = [], seen = [];
+  /* The box itself. Goes on before anything else listens to it, so that what stayed out counts nowhere.
+     may: { voice: true } where speaking the words is as good as typing them */
+  function watch(box, told, may){
+    var J = judge({ now: function(){ return performance.now(); }, told: told, voice: !!(may && may.voice) }), was = null, clip = "", log = [], seen = [];
     function look(){ var l = { v: box.value, s: box.selectionStart, e: box.selectionEnd }; seen.push(l); if (seen.length > 40) seen.shift(); return l; }
     box.setAttribute("writingsuggestions", "false");   // the browser's own half sentences; a keyboard's suggestions stay
     box.addEventListener("paste", function(e){ try { clip = e.clipboardData.getData("text/plain"); } catch(x){ clip = ""; } });

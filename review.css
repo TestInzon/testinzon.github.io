@@ -8,6 +8,9 @@
 .today-panel .rv-link:hover{ text-decoration:underline; }
 
 html.rv-open, html.rv-open body{ overflow:hidden; }
+/* v2.397.0: a short message shows above the open sheet. What is said about the typing box stands in the box's own
+   foot (--rv-say, review.js): where the eyes are, over no other words, and no phone keyboard covers it. */
+html.rv-open .rrg-toast{ z-index:1700; top:var(--rv-say, calc(10px + env(safe-area-inset-top, 0px))); bottom:auto; }
 .rv-sheet{ position:fixed; inset:0; box-shadow:0 160px 0 rgba(6,24,56,.55); z-index:1600; display:flex; align-items:flex-start; justify-content:center;
   padding:max(16px, env(safe-area-inset-top)) 16px 16px; overflow-y:auto;
   background:rgba(6,24,56,.55); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }

@@ -18,6 +18,8 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
 await new Promise(f => srv.listen(0, "127.0.0.1", f)); const base = "http://127.0.0.1:" + srv.address().port;
 const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", args: ["--no-sandbox", "--no-proxy-server", "--mute-audio", "--disable-gpu", "--disable-webgl", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
 
+// The pages here share one clipboard: whoever copies or cuts keeps it until the words are pasted.
+let queue = Promise.resolve(); const alone = f => { const turn = queue.then(f); queue = turn.catch(() => {}); return turn; };
 async function round(lang, view, name){
   const ctx = await b.createBrowserContext(); await ctx.overridePermissions(base, ["clipboard-read", "clipboard-write", "clipboard-sanitized-write"]).catch(() => {});
   const p = await ctx.newPage(), errs = []; await p.setViewport(view); p.on("pageerror", e => errs.push(e.message.slice(0, 160))); await p.evaluateOnNewDocument(pretendFirebase);
@@ -32,7 +34,7 @@ async function round(lang, view, name){
   const at = { p, c, W, say, val: () => p.evaluate(() => document.getElementById("typeInput").value), put: text => c.send("Input.insertText", { text }), ime: text => c.send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length }),
     said: () => p.evaluate(() => { const s = window.__said || []; window.__said = []; return s; }), key: (k, commands, modifiers = 2) => c.send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code: "Key" + k.toUpperCase(), windowsVirtualKeyCode: k.toUpperCase().charCodeAt(0), modifiers, commands }).then(() => c.send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code: "Key" + k.toUpperCase(), modifiers })),
     // an empty box, as a new round gives it
-    empty: () => p.evaluate(() => { const i = document.getElementById("typeInput"); i.blur(); for (const v of ["the round before", ""]){ i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); } i.focus(); window.__said = []; }), clip: t => p.evaluate(t => navigator.clipboard.writeText(t), t),
+    empty: () => p.evaluate(() => { const i = document.getElementById("typeInput"); i.blur(); for (const v of ["the round before", ""]){ i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); } i.focus(); window.__said = []; }), clip: t => alone(() => p.evaluate(t => navigator.clipboard.writeText(t), t)),
     done: async () => { check(say + "nothing broke on the page", !errs.length, errs.join(" | ")); await ctx.close(); } };
   await p.bringToFront(); await at.empty(); return at;
 }
@@ -53,7 +55,7 @@ async function honest(lang, view, name){
   await r.put(w[0] + " "); await sleep(300); await r.put(w[1] + " "); await sleep(300); await r.put("zz "); await r.p.evaluate(n => document.getElementById("typeInput").setSelectionRange(n, n), w[0].length); await r.p.keyboard.type("!"); await clean("the cursor moved back", `${w[0]}! ${w[1]} zz `);
   const whole = w.slice(0, 9).join(" ") + " "; await r.p.keyboard.type(whole, { delay: 0 }); await r.key("a", ["selectAll"]); await r.p.keyboard.press("Backspace"); check(say + "all of it deleted", await r.val() === ""); await r.key("z", ["undo"]); await clean("and brought back with undo", whole);
   await r.p.keyboard.type(whole, { delay: 0 }); await r.key("a", ["selectAll"]); await r.p.keyboard.press("Backspace"); await r.put(whole); await clean("brought back by the keyboard's own button", whole);
-  await r.p.keyboard.type(whole, { delay: 0 }); await r.key("a", ["selectAll"]); await r.key("x", ["cut"]); check(say + "cut", await r.val() === ""); await r.key("v", ["paste"]); await clean("cut and put back", whole);
+  await r.p.keyboard.type(whole, { delay: 0 }); await r.key("a", ["selectAll"]); await alone(async () => { await r.key("x", ["cut"]); check(say + "cut", await r.val() === ""); await r.key("v", ["paste"]); await sleep(40); }); await clean("cut and put back", whole);
   await r.done();
 }
 async function stopped(lang, view, name){
@@ -62,7 +64,7 @@ async function stopped(lang, view, name){
   await r.clip(w.join(" ")); await r.key("v", ["paste"]); await out("the whole passage pasted", ""); check(say + "the round goes on", await r.p.evaluate(() => sdStage.soloPhase) === "recite");
   await r.key("v", ["paste"]); await sleep(60); check(say + "a second paste stays out quietly", await r.val() === "" && !(await r.said()).length); await r.p.keyboard.type(w[0] + " "); check(say + "and typing goes on", await r.val() === w[0] + " "); await r.empty();
   await r.p.keyboard.type(w[0] + " "); await r.clip(w[1]); await r.key("v", ["paste"]); await out("one word pasted", w[0] + " "); await r.empty();
-  await r.p.keyboard.type(w.slice(0, 3).join(" ") + " "); await r.key("a", ["selectAll"]); await r.key("c", ["copy"]); await r.p.keyboard.press("End"); await r.key("v", ["paste"]); await out("a copy of what still stands", w.slice(0, 3).join(" ") + " "); await r.empty();
+  await r.p.keyboard.type(w.slice(0, 3).join(" ") + " "); await r.key("a", ["selectAll"]); await alone(async () => { await r.key("c", ["copy"]); await r.p.keyboard.press("End"); await r.key("v", ["paste"]); }); await out("a copy of what still stands", w.slice(0, 3).join(" ") + " "); await r.empty();
   const q = await r.p.evaluate(() => { const b = document.getElementById("typeInput").getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }), data = { items: [{ mimeType: "text/plain", data: w.slice(0, 6).join(" ") }], dragOperationsMask: 1 };
   for (const type of ["dragEnter", "dragOver", "drop"]) await r.c.send("Input.dispatchDragEvent", { type, x: q[0], y: q[1], data }); await out("text dropped from outside", ""); await r.empty();
   await r.p.keyboard.type(w[0] + " "); await r.put(w.slice(1, 12).join(" ")); await out("a keyboard's own clipboard", w[0] + " "); await r.p.keyboard.type(w[1] + " "); check(say + "typing after it goes in", await r.val() === w[0] + " " + w[1] + " "); await r.empty();
@@ -77,6 +79,35 @@ async function stopped(lang, view, name){
   check(say + "the race and the counters go by what stands there", await r.p.evaluate(() => sdLocalAttempted()) === 0);
   await r.done();
 }
+// v2.397.0 (the owner, 26 December 2026): reviews and mock tests refuse what is pasted; speaking the words stays fine there.
+async function study(lang, view, name){
+  const ctx = await b.createBrowserContext(); await ctx.overridePermissions(base, ["clipboard-read", "clipboard-write", "clipboard-sanitized-write"]).catch(() => {});
+  const p = await ctx.newPage(), errs = [], say = lang + " " + name + ", "; await p.setViewport(view); p.on("pageerror", e => errs.push(e.message.slice(0, 160))); await p.evaluateOnNewDocument(pretendFirebase);
+  await p.evaluateOnNewDocument(l => { const d = new Date(), day = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), tr = l === "ko" ? "korean" : "niv2011", rec = { b: 1, d: day, n: false, l: 0, t: 0, tr }; try {
+    localStorage.setItem("tp_lang", l); localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "turtle", description: "" })); localStorage.setItem("rrgGuestReview", JSON.stringify({ v: 1, r: { "1:1": rec, "1:2": rec, "1:3": rec } }));
+    localStorage.setItem("rrgGuestGoals", JSON.stringify({ v: 1, g: { g1: { v: 1, id: "g1", c1: 1, v1: 1, c2: 1, v2: 3, vc: "20", tr, end: day + 3, mock: 7, wd: "0123456", min: 15, made: day - 5, at: Date.now() - 4e8 } } })); } catch(e){} }, lang);
+  await p.goto(base + "/review.html", { waitUntil: "load" }); await p.waitForFunction(() => document.getElementById("rsStart") && document.getElementById("rsTest"), { timeout: 20000 }); await p.bringToFront(); await sleep(500);
+  await p.evaluate(() => { RRG.toast = (f => function(m){ (window.__said = window.__said || []).push(m); return f.apply(this, arguments); })(RRG.toast); });
+  const c = await p.createCDPSession(), put = text => c.send("Input.insertText", { text }), ime = text => c.send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length }), press = id => p.evaluate(id => document.getElementById(id).click(), id);
+  const key = (k, commands) => c.send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code: "Key" + k.toUpperCase(), windowsVirtualKeyCode: k.toUpperCase().charCodeAt(0), modifiers: 2, commands }).then(() => c.send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code: "Key" + k.toUpperCase(), modifiers: 2 }));
+  const W = await p.evaluate(l => TPReview.loadText(l === "ko" ? "korean" : "niv2011").then(ch => ["1:1", "1:2", "1:3"].map(k => TPReview.verseText(ch, k).split(/\s+/))), lang), note = await p.evaluate(() => RRG.t("sd.typedOnly"));
+  for (const [what, box, next] of [["a review", "rvInput", ["rvCheck", "rvNext"]], ["a mock test", "tsInput", ["tsCheck", "tsNext"]]]){
+    const val = () => p.evaluate(id => document.getElementById(id).value, box), said = () => p.evaluate(() => { const s = window.__said || []; window.__said = []; return s; }), here = say + what + ": ";
+    await press(box === "rvInput" ? "rsStart" : "rsTest"); if (box === "tsInput"){ await p.waitForSelector("#tsGo"); await sleep(300); await press("tsGo"); } await p.waitForSelector("#" + box); await sleep(400); await p.waitForFunction(() => !document.getAnimations().some(a => a.playState === "running" && a.effect && a.effect.target && a.effect.target.closest(".rv-sheet"))); await said();
+    await alone(async () => { await p.evaluate(t => navigator.clipboard.writeText(t), W[0].join(" ")); await key("v", ["paste"]); }); await sleep(350); let s = await said(); check(here + "the verse pasted stays out", await val() === "", await val()); check(here + "and is explained once", s.length === 1 && s[0] === note, JSON.stringify(s));
+    const seen = await p.evaluate(id => { const t = document.querySelector(".rrg-toast.show"), sheet = t && [...document.querySelectorAll(".rv-sheet")].find(x => !x.classList.contains("hidden")), r = t && t.getBoundingClientRect(), k = document.getElementById(id).getBoundingClientRect(); return t ? { above: +getComputedStyle(t).zIndex > +getComputedStyle(sheet).zIndex, inside: r.top >= k.top && r.left >= k.left && r.right <= k.right && r.bottom <= k.bottom, at: [r.top, r.bottom, r.left, r.right, k.top, k.bottom, k.left, k.right].map(Math.round).join() } : {}; }, box);
+    check(here + "the line stands above the open card, in the box itself, over no other words", seen.above && seen.inside, JSON.stringify(seen)); if (process.env.TP_PIC) await p.screenshot({ path: `${process.env.TP_PIC}/${lang}-${name}-${box}.png` });
+    await key("v", ["paste"]); await sleep(60); check(here + "a second paste stays out quietly", await val() === "" && !(await said()).length);
+    const q = await p.evaluate(id => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, box), data = { items: [{ mimeType: "text/plain", data: W[0].join(" ") }], dragOperationsMask: 1 }; for (const type of ["dragEnter", "dragOver", "drop"]) await c.send("Input.dispatchDragEvent", { type, x: q[0], y: q[1], data }); await sleep(60); check(here + "text dropped from outside stays out", await val() === "", await val());
+    // half the verse spoken as Android does it, the rest as an iPhone does, then all of it cut and put back
+    const half = Math.ceil(W[0].length / 2); await p.focus("#" + box); for (let n = 1; n <= half; n += 3) await ime(W[0].slice(0, n).join(" ")); await put(W[0].slice(0, half).join(" ")); for (const w of W[0].slice(half)) await put(" " + w); await sleep(60); check(here + "the verse spoken goes in", await val() === W[0].join(" "), await val());
+    await key("a", ["selectAll"]); await alone(async () => { await key("x", ["cut"]); check(here + "cut", await val() === ""); await key("v", ["paste"]); await sleep(40); }); s = await said(); check(here + "and put back", await val() === W[0].join(" ") && !s.length, JSON.stringify([await val(), s]));
+    await press(next[0]); await sleep(200); check(here + "and it passes", await p.evaluate(id => !!document.querySelector("#" + id + " .rv-pass"), box.replace("Input", "Result")));
+    await press(next[1]); await sleep(500); await p.waitForSelector("#" + box); await p.focus("#" + box); await p.keyboard.type(W[1].slice(0, 6).join(" ") + " "); check(here + "the next verse typed goes in", await val() === W[1].slice(0, 6).join(" ") + " ", await val()); await said(); await key("v", ["paste"]); await sleep(60); check(here + "and refuses a paste too", await val() === W[1].slice(0, 6).join(" ") + " " && (await said()).length === 1, await val());
+    if (box === "rvInput"){ await p.evaluate(() => { const x = [...document.querySelectorAll(".rv-sheet:not(.hidden) .rv-close")].pop(); x.click(); }); await p.waitForFunction(() => !document.documentElement.classList.contains("rv-open") && document.getElementById("rsTest"), { timeout: 8000 }); await sleep(600); }
+  }
+  check(say + "nothing broke on the page", !errs.length, errs.join(" | ")); await ctx.close();
+}
 const only = process.argv[2];
-await Promise.all([honest("en", PHONE, "phone"), stopped("en", PHONE, "phone"), honest("ko", PHONE, "phone"), stopped("ko", DESK, "computer")].map(x => x.catch(e => bad.push("stopped short: " + e.message.slice(0, 300)))));
-await b.close(); srv.close(); console.log(bad.length ? bad.map(x => "  ✗ " + x).join("\n") + `\ntyped: ${pass} passed, ${bad.length} failed, FAILED` : `typed: ${pass} checks, typed words go in, pasted and spoken ones don't, passed`); process.exit(bad.length ? 1 : 0);
+await Promise.all([honest("en", PHONE, "phone"), stopped("en", PHONE, "phone"), honest("ko", PHONE, "phone"), stopped("ko", DESK, "computer"), study("en", PHONE, "phone"), study("ko", PHONE, "phone"), study("ko", { ...PHONE, width: 320, height: 640 }, "small phone"), study("en", DESK, "computer"), study("ko", DESK, "computer")].map(x => x.catch(e => bad.push("stopped short: " + e.message.slice(0, 300)))));
+await b.close(); srv.close(); console.log(bad.length ? bad.map(x => "  ✗ " + x).join("\n") + `\ntyped: ${pass} passed, ${bad.length} failed, FAILED` : `typed: ${pass} checks, typed words go in, pasted ones never do, spoken ones only in reviews and mock tests, passed`); process.exit(bad.length ? 1 : 0);

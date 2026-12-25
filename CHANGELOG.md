@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.397.0] — 2026-12-26 AEDT — Reviews and mock tests ask for typed or spoken words
+
+- **Asked by:** the owner, 26 Dec 2026, asked whether Reviews and mock tests should refuse pasted text, since reviews
+  pay shells: "Yes".
+- **Files:** typed.js, review.js, review-page.js, review.css, home.html, review.html
+- 📋 A verse that is pasted or dropped into the box stays out, in reviews and in mock tests. The line is the one from
+  Fast & Victorious, "Only typed words count. Keep going!", in Korean too, once per verse.
+- 🎙️ Speaking the verse still works there: studying isn't a race, and some people need it. In a race it stays out as before.
+- ↩️ One's own words can be cut and put back.
+- 💬 Short messages were hidden behind the open review card; now they stand above it, this one in the foot of the typing box.
+- A phone keyboard's own clipboard button hands its text over as if it was spoken, so there a paste can still get in.
+- No Firebase change. Revert point: the version before.
+- **Checks:** tests/check-v2-pasted.js, tests/typed.mjs (reviews and mock tests with a real browser's paste, drop, cut and
+  pretend voice, English and Korean, phone and computer size). Real phones unchecked.
+
 ## 🚀 [2.396.0] — 2026-12-26 AEDT — Impostor's first category has the owner's own Korean name
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "예수님은 여러 이름으로 불려 왔어요...". **Files:** impostor-bank.js, tests/check-v22350.js. No Firebase change.

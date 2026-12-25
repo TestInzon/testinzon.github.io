@@ -1071,6 +1071,7 @@ function testVerse(){
   $("tsInput").addEventListener("keydown", function(e){
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); var b = $(ts.checked ? "tsNext" : "tsCheck"); if (b) b.click(); }
   });
+  R.typed($("tsInput"));
   try { $("tsInput").focus(); } catch(e){}
 }
 function testGrade(gaveUp){
