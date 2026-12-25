@@ -67,7 +67,6 @@ m=new(.85); put(m,hit('impactPlank_medium_002',d=.3),.1,.8); put(m,hit('bookPlac
 for i,f in enumerate((C5,E5,G5)): put(m,tri(f,.5,.17),.2+i*.05)
 put(m,tri(C6*2,.35,.05),.34); save('k-seal',m,-19,.12)
 m=new(.95); put(m,whoosh(.46,240,2000,.4),0,.32); slam(m,.42); put(m,thud(196,52,.45,8),.42,.4); save('k-open',m,-17,.12)
-m=new(1.05); put(m,hit('impactBell_heavy_001',d=.95,rate=.818),.12,.8); put(m,hit('impactPunch_heavy_002'),.12,.45); save('k-time',m*np.interp(T(1.05),[0,.55,1.05],[1,1,0]),-14,.2)
 for n,r in (('k-tock',1.),('k-tock-hi',1.3348)):
     m=new(.32); put(m,hit('impactWood_medium_003',rate=r,hi=3000),.006,.8); put(m,(drive(hit('impactSoft_medium_002')[0],2),.004),.146,.34); save(n,m,-23)
 m=new(1.15); put(m,hit('impactPlate_heavy_002',d=.35,hi=5000),.1,.6); put(m,hit('impactPlank_medium_002'),.1,.6)
@@ -102,7 +101,7 @@ def pluck(f):
     """one plucked string from Kenney's Music Jingles (the last note of jingles_PIZZI07, a D with nothing beside it), at another pitch"""
     x=ken('jingles_PIZZI07'); x=x[int(.700*SR):]; x=np.interp(np.arange(0,len(x)-1,f/294.3),np.arange(len(x)),x); k=int(env(x)[:int(.1*SR)].argmax()); s=max(0,k-int(.012*SR))
     y=fade(x[s:],.002,.05); return y/np.max(np.abs(y)),(k-s)/SR
-def sweet(name,x):
+def sweet(name,x,hangs=.5):
     """no two strong overtones within a semitone and a half of each other at one moment, and gone in half a second"""
     k=int(.12*SR)
     for a in range(0,len(x)-k,k//2):
@@ -110,7 +109,17 @@ def sweet(name,x):
         if X.max()<1e-3*len(x)**.5: continue
         p=[i for i in range(2,len(X)-2) if X[i]>X[i-1] and X[i]>=X[i+1] and X[i]>X.max()*.3 and X[i]>=X[max(0,i-22):i+23].max()]
         for i,j in zip(p,p[1:]): c=1200*np.log2(f[j]/f[i]); assert c>150 or c<25,(name,'rubs',round(f[i]),round(f[j]),round(c))
-    e=env(x,10); assert e[int(.5*SR):].max(initial=0)<e.max()*.06,(name,'hangs on'); return x
+    e=env(x,10); assert e[int(hangs*SR):].max(initial=0)<e.max()*.06,(name,'hangs on'); return x
 C4=261.63
 m=new(.53); put(m,pluck(C5),.014,.8); put(m,pluck(C4),.014,.3); put(m,pluck(E5),.109,.75); put(m,hit('impactWood_light_002',.002,.03,300,2200),.014,.1); save('k-hello',sweet('k-hello',m),-25,.12)
 m=new(.48); put(m,pluck(E5),.014,.6); put(m,pluck(C5),.099,.8); put(m,pluck(C4),.099,.3); save('k-bye',sweet('k-bye',band(m,0,2400)),-31,.12)
+# Stamp the Word, "time's up" (v2.394.0): two low brass notes over the stamp's own thump, down onto the home note, like the close
+# of a match. It was that church bell too. Falling and low, so it is neither the win (four notes up) nor the bell in the corner.
+def brass(f,d):
+    """the held last note of jingles_SAX07 (a D with only its own overtones), at another pitch"""
+    x=ken('jingles_SAX07')[int(.735*SR):]; x=np.interp(np.arange(0,len(x)-1,f/293.66),np.arange(len(x)),x)[:int(d*SR)]; return x/np.max(np.abs(x))*np.interp(np.arange(len(x))/SR,[0,.012,d*.45,d],[0,1,.62,0])
+G3,D4,G4=196.,293.66,392.
+m=new(1.12)
+for f,g in ((G3,.5),(D4,.32),(G4,.42)): put(m,brass(f,.2),.12,g)
+for f,g in ((C4/2,.42),(C4,.52),(G3,.3),(G4,.16)): put(m,brass(f,.72),.29,g)
+sweet('k-over',m,hangs=1.03); put(m,hit('impactPunch_heavy_002'),.12,1.); put(m,hit('impactPlank_medium_002',d=.3),.12,.5); put(m,hit('impactPunch_medium_002',.004,.25),.29,.35); save('k-over',m,-17,.2)

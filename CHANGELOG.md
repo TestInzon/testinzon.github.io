@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.394.0] — 2026-12-26 AEDT — Stamp's "time's up" sounds like the close of a match
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, asked whether Stamp's "time's up" should change too, since it was cut from the same church bell as the bell's first sounds: "Yes pls". **Files:** sfx.js, assets/sfx/k-over.mp3 (k-time.mp3 is gone), tools/kenney-sounds.py, tests/bell.mjs. No Firebase change.
+
+- Two low brass notes over the stamp's own thump, stepping down onto the home note. Falling and low, so it is neither the win (four notes up) nor the bell in the corner (two plucked strings). The thump still lands with the word on the screen. Cut from Kenney's Music Jingles and Impact Sounds (CC0, no credit needed).
+- tests/bell.mjs listens to this file too: no two strong notes that rub, over within a second. The old one fails.
+
 ## 🚀 [2.393.0] — 2026-12-26 AEDT — Wommy, Finn, Lumi, Roo and Wally in finer 3D
 
 - **Asked by:** the owner, 25 and 26 Dec 2026: the avatars recreated in

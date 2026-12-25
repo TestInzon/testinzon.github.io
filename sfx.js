@@ -164,7 +164,8 @@
     stSeal:   [120, function(t, j){ noise(t + 0.1, 0.18, { kind: "lowpass", freq: 700, to: 150, gain: 0.45 }); tone(N.G3, t + 0.1, 0.28, { gain: 0.32, to: 58 });
                                     [N.C5, N.E5, N.G5].forEach(function(f, i){ tone(f, t + 0.2 + i * 0.05, 0.42, { type: "triangle", gain: 0.08 }); }); tone(N.C6 * 2, t + 0.34, 0.35, { gain: 0.03 }); }],
     stOpen:   [800, function(t, j){ noise(t, 0.44, { freq: 240, to: 1900, gain: 0.16, q: 0.7, attack: 0.36 }); noise(t + 0.42, 0.2, { kind: "lowpass", freq: 620, to: 140, gain: 0.46 }); tone(N.G3, t + 0.42, 0.42, { gain: 0.34, to: 52 }); }],
-    stTime:   [800, function(t, j){ noise(t + 0.12, 0.16, { kind: "lowpass", freq: 520, gain: 0.36 }); [[N.G3, 0.24], [N.D4 * 1.01, 0.1], [N.A4 * 1.02, 0.07]].forEach(function(p){ tone(p[0], t + 0.12, 0.8, { gain: p[1] }); }); }],
+/* v2.394.0: time's up: two low brass notes over the stamp, down onto the home note, like the close of a match (it was the church bell the owner found eerie) */
+    stTime:   [800, function(t, j){ noise(t + 0.06, 0.16, { kind: "lowpass", freq: 520, gain: 0.36 }); [[N.G3, 0, 0.2, 0.12], [N.D4, 0, 0.2, 0.07], [N.C3, 0.17, 0.7, 0.12], [N.C4, 0.17, 0.7, 0.12], [N.G4, 0.17, 0.7, 0.04]].forEach(function(p){ tone(p[0], t + 0.06 + p[1], p[2], { type: "triangle", gain: p[3], attack: 0.012 }); }); }],
     stTock:   [300, function(t, j, o){ tone(o && o.hi ? N.G4 : N.D4, t, 0.05, { type: "triangle", gain: 0.13 }); noise(t, 0.05, { kind: "lowpass", freq: 420, gain: 0.2 }); tone(82, t + 0.14, 0.12, { gain: 0.16, to: 55 }); }],
     stHeat:   [300, function(t, j){ noise(t, 0.3, { freq: 500, to: 4200, gain: 0.13, q: 0.6, attack: 0.18 }); tone(N.E6, t + 0.26, 0.16, { type: "triangle", gain: 0.1 }); }],
     stBest:   [800, function(t, j){ noise(t + 0.1, 0.12, { kind: "lowpass", freq: 900, gain: 0.4 }); tone(N.G3, t + 0.1, 0.25, { gain: 0.26, to: 65 }); [N.C5, N.E5, N.G5, N.C6, N.E6].forEach(function(f, i){ tone(f, t + 0.22 + i * 0.07, 0.4, { type: "triangle", gain: 0.1 }); }); }],
@@ -361,7 +362,7 @@
     stSlam:     [["k-slam"], 0.7],
     stSeal:     [["k-seal"], 0.7],
     stOpen:     [["k-open"], 0.65],
-    stTime:     [["k-time"], 0.6],
+    stTime:     [["k-over"], 0.85],
     stTock:     [["k-tock"], 0.8],
     stTockHi:   [["k-tock-hi"], 0.85],
     stBest:     [["k-best"], 0.8],
@@ -383,7 +384,7 @@
   /* v2.213.0: some recordings begin with a silence before their hit. That much of it
      is left out (seconds), so the hit falls where the seal, the word or the page does.
      tests/beats.mjs measures every one against the screen. */
-  var LEAD = { "k-seal": 0.045, "k-best": 0.045, "k-time": 0.06, "k-page-1": 0.214 }, kenLead = 0;
+  var LEAD = { "k-seal": 0.045, "k-best": 0.045, "k-over": 0.06, "k-page-1": 0.214 }, kenLead = 0;
   function has(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
   function preload(names){ (names || []).forEach(function(n){ if (has(KEN, n)) KEN[n][0].forEach(function(f){ voiceFetch(clipKey(f)); }); }); }
   /* The next take that is in memory, never the one just heard if there is another. */
