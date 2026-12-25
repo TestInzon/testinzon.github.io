@@ -223,12 +223,15 @@ body.imp-page #lobbyPanel .imp-set-name{ color:var(--ink); font-weight:700; }
    it on every shape. */
 body.imp-page .game-bg{ background-color:#0B1433; }
 @media (max-aspect-ratio:57/100){ body.imp-page .game-bg{ background-position:100% 35%; } }
+@media (min-aspect-ratio:53/100) and (max-aspect-ratio:57/100){ body.imp-page .game-bg{ background-size:auto 109lvh; background-position:100% 35%; } }
 /* on a phone the game's name stands over WHO?: the sky goes darker there */
 @media (max-aspect-ratio:57/100){ body.imp-page .game-bg::after, html[data-theme] body.imp-page .game-bg::after{ background:linear-gradient(180deg, rgba(5,9,22,.8) 0%, rgba(5,9,22,.7) 17%, rgba(5,9,22,.2) 36%, rgba(5,9,22,.3) 60%, rgba(5,9,22,.72) 100%); } }
-@media (min-aspect-ratio:57/100) and (max-aspect-ratio:74/100){ body.imp-page .game-bg{ background-position:-68.7lvh 35%; } }
-@media (min-aspect-ratio:74/100) and (max-aspect-ratio:87/100){ body.imp-page .game-bg{ background-size:auto 118lvh; background-position:-81lvh 35%; } }
-@media (min-aspect-ratio:87/100) and (max-aspect-ratio:106/100){ body.imp-page .game-bg{ background-position:-36.4lvh 35%; } }
-@media (min-aspect-ratio:106/100) and (max-aspect-ratio:124/100){ body.imp-page .game-bg{ background-size:auto 118lvh; background-position:-42.9lvh 35%; } }
+@media (min-aspect-ratio:57/100) and (max-aspect-ratio:65/100){ body.imp-page .game-bg{ background-position:-76.8lvh 35%; } }
+@media (min-aspect-ratio:65/100) and (max-aspect-ratio:77/100){ body.imp-page .game-bg{ background-size:auto 118lvh; background-position:-90.6lvh 35%; } }
+@media (min-aspect-ratio:77/100) and (max-aspect-ratio:83/100){ body.imp-page .game-bg{ background-size:auto 127lvh; background-position:-97.5lvh 35%; } }
+@media (min-aspect-ratio:83/100) and (max-aspect-ratio:88/100){ body.imp-page .game-bg{ background-position:-41.3lvh 35%; } }
+@media (min-aspect-ratio:88/100) and (max-aspect-ratio:105/100){ body.imp-page .game-bg{ background-position:-36.4lvh 35%; } }
+@media (min-aspect-ratio:105/100) and (max-aspect-ratio:124/100){ body.imp-page .game-bg{ background-size:auto 118lvh; background-position:-42.9lvh 35%; } }
 @media (min-aspect-ratio:124/100) and (max-aspect-ratio:142/100){ body.imp-page .game-bg{ background-position:0 35%; } }
 @media (min-aspect-ratio:142/100) and (max-aspect-ratio:156/100){ body.imp-page .game-bg{ background-size:auto 110lvh; background-position:0 35%; } }
 body.imp-page:has(#stageRoot:is([data-stage="pregame"], [data-stage="round"])) #sdHero{ display:none; }

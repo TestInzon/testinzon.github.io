@@ -146,7 +146,7 @@ const inBook = n => new RegExp("\\b" + n + ":\\s*\\[").test(book), clips = {};
 for (const m of code.slice(code.indexOf("const CLIPS"), code.indexOf("const BEDS")).matchAll(/(\w+): \["([a-z-]+)", [.\d]+(?:, "(\w+)")?\]/g)) clips[m[1]] = [m[2], m[3] || m[1]];
 check("every sound it plays is in the sound book, or a file with a stand-in there (" + asked.length + ")", asked.length > 12 && Object.keys(clips).length > 10 &&
   asked.every(n => clips[n] ? inBook(clips[n][1]) && fs.statSync(path.join(root, "assets/sfx/" + clips[n][0] + ".mp3")).size > 2000 : inBook(n)));
-for (const f of ["assets/cards/impostor-front-group.webp", "assets/cards/impostor-back-wolf-smirk.webp"]){
+for (const f of ["assets/cards/impostor-front-accessories.webp", "assets/cards/impostor-back-wolf-smirk.webp"]){
   const b = fs.readFileSync(path.join(root, f)), i = b.indexOf(Buffer.from([0x9d, 0x01, 0x2a]));
   const w = b.readUInt16LE(i + 3) & 0x3fff, h = b.readUInt16LE(i + 5) & 0x3fff;
   check(f + " is used, light, sharp and card-shaped", code.includes(f) && b.length < 120 * 1024 && w >= 464 && Math.abs(w / h - 118 / 158) < 0.005);

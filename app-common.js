@@ -8269,8 +8269,8 @@ const GAME_CARDS = {
   origin: {
     title: "Origin",
     url: "origin.html",
-    cover: "assets/covers/cover-origin-rebuilt.webp",
-    coverEn: "assets/covers/cover-origin-rebuilt-en.webp",
+    cover: "assets/covers/cover-origin-accessories.webp",
+    coverEn: "assets/covers/cover-origin-accessories-en.webp",
     icon: "assets/icons/icon-origin.webp",
     music: false,   // reading has no music
     desc: "Read the words of Revelation, hide them, and let them rise back to you."
@@ -8278,8 +8278,8 @@ const GAME_CARDS = {
   showdown: {
     title: "Fast & Victorious",
     url: "fast-victorious.html",
-    cover: "assets/covers/cover-showdown-rebuilt.webp",
-    coverEn: "assets/covers/cover-showdown-rebuilt-en.webp",
+    cover: "assets/covers/cover-showdown-accessories.webp",
+    coverEn: "assets/covers/cover-showdown-accessories-en.webp",
     icon: "assets/icons/icon-showdown.webp",
     music: true,
     desc: "Recite the passage from memory — fastest and most faithful wins."
@@ -8297,8 +8297,8 @@ const GAME_CARDS = {
   stamp: {
     title: "Stamp the Word",
     url: "stamp.html",
-    cover: "assets/covers/cover-stamp-rebuilt.webp",
-    coverEn: "assets/covers/cover-stamp-rebuilt-en.webp",
+    cover: "assets/covers/cover-stamp-accessories.webp",
+    coverEn: "assets/covers/cover-stamp-accessories-en.webp",
     icon: "assets/icons/icon-stamp.webp",
     music: true,
     desc: "The verse is there — with words missing. Stamp them in and race the clock."
@@ -8310,8 +8310,8 @@ const GAME_CARDS = {
   impostor: {
     title: "Impostor",
     url: "impostor.html",
-    cover: "assets/covers/cover-impostor-smirk.webp",
-    coverEn: "assets/covers/cover-impostor-smirk-en.webp",
+    cover: "assets/covers/cover-impostor-accessories.webp",
+    coverEn: "assets/covers/cover-impostor-accessories-en.webp",
     icon: "assets/icons/icon-impostor.webp",
     music: true,
     desc: "Everyone knows the word but the impostor(s). Give a clue, debate, and find them."

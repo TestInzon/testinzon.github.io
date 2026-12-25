@@ -6,8 +6,10 @@
 #fvCine[data-on]{ visibility:visible; }
 #fvCine > *, #fvCine .cn-cam > *{ position:absolute; }
 .cn-cam{ inset:0; }
-.cn-bg{ inset:-2%; background-size:cover; background-position:center 30%; background-image:url("assets/backdrops/bg-fv-en.webp"); }
-html[lang^="ko"] .cn-bg{ background-image:url("assets/backdrops/bg-fv-ko.webp"); }
+.cn-bg{ inset:-2%; background-size:cover; background-position:center 30%; background-image:url("assets/backdrops/bg-fv-inked-en.webp"); }
+html[lang^="ko"] .cn-bg{ background-image:url("assets/backdrops/bg-fv-inked-ko.webp"); }
+html[data-backdrop="soft"] .cn-bg{ background-image:url("assets/backdrops/bg-fv-soft-en.webp"); }
+html[data-backdrop="soft"][lang^="ko"] .cn-bg{ background-image:url("assets/backdrops/bg-fv-soft-ko.webp"); }
 .cn-shade{ inset:0; background:radial-gradient(ellipse 75% 55% at 50% 42%, rgba(6,10,24,.30), rgba(6,10,24,.74)); }
 /* speed lines, only while they rush past */
 .cn-lines{ left:50%; top:46%; width:240vmax; height:240vmax; margin:-120vmax 0 0 -120vmax; opacity:0;

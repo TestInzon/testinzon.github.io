@@ -29,7 +29,7 @@
      · every sound goes through sfx.js, so its switch and volume hold.  */
 (function(){
   "use strict";
-  const IMP_CARD_FRONT = "assets/cards/impostor-front-group.webp";
+  const IMP_CARD_FRONT = "assets/cards/impostor-front-accessories.webp";
   const IMP_CARD_BACK = "assets/cards/impostor-back-wolf-smirk.webp";
   [IMP_CARD_FRONT, IMP_CARD_BACK].forEach(function(src){ const img = new Image(); img.src = src; });
 

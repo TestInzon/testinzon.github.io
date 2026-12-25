@@ -2406,23 +2406,48 @@ body.game-page .game-bg{ position:fixed; top:0; left:0; width:100%; height:100vh
 /* v2.56.9 (the owner: "Here it is for the korean with vehicles"): Korean now
    shows the karts too (bg-fv-ko.webp, 두두두두 / 콰콰콰), matching the
    English art; the old running-animals file is retired. */
-body.fv-page .game-bg{ background-image:url("assets/backdrops/bg-fv-ko.webp"); }
-body.stamp-page .game-bg{ background-image:url("assets/backdrops/bg-stamp.webp"); }
-body.imp-page .game-bg{ background-image:url("assets/backdrops/bg-impostor-ko.webp"); }
+body.fv-page .game-bg{ background-image:url("assets/backdrops/bg-fv-inked-ko.webp"); }
+body.stamp-page .game-bg{ background-image:url("assets/backdrops/bg-stamp-inked-ko.webp"); }
+body.imp-page .game-bg{ background-image:url("assets/backdrops/bg-impostor-inked-ko.webp"); }
 /* v2.53.2 (the owner, 23 Dec 2026: "Stamp the Word English Game Background",
    "when english version"): the same scene with English sound words
    (BANG! BANG! / RUMBLE!) whenever the game is in English. Korean
    keeps the original art. Keyed on <html lang>, which the language
    switch updates live, so changing language swaps it at once; any
    language other than Korean gets the English art, as the covers do. */
-html:not([lang^="ko"]) body.stamp-page .game-bg{ background-image:url("assets/backdrops/bg-stamp-en.webp"); }
+html:not([lang^="ko"]) body.stamp-page .game-bg{ background-image:url("assets/backdrops/bg-stamp-inked-en.webp"); }
 /* v2.53.4 (the owner: "fast and victorious background for english"): the same
    rule for Fast & Victorious. */
-html:not([lang^="ko"]) body.fv-page .game-bg{ background-image:url("assets/backdrops/bg-fv-en.webp"); }
+html:not([lang^="ko"]) body.fv-page .game-bg{ background-image:url("assets/backdrops/bg-fv-inked-en.webp"); }
 /* v2.184.0 (the owner: "we need to make ... a background photo" for
    Impostor): a moonlit village, SHH... / WHO? and 쉿... / 누구?, by the
    same rule. Which part shows on which screen: impostor-cine.css. */
-html:not([lang^="ko"]) body.imp-page .game-bg{ background-image:url("assets/backdrops/bg-impostor-en.webp"); }
+html:not([lang^="ko"]) body.imp-page .game-bg{ background-image:url("assets/backdrops/bg-impostor-inked-en.webp"); }
+/* v2.244.0: the same three scenes in the soft 3D look, kept for a player who
+   picks it. Nothing sets data-backdrop="soft" on <html> yet, so nobody sees
+   them and no browser fetches them. Same framing, same words. */
+html[data-backdrop="soft"] body.fv-page .game-bg{ background-image:url("assets/backdrops/bg-fv-soft-ko.webp"); }
+html[data-backdrop="soft"] body.stamp-page .game-bg{ background-image:url("assets/backdrops/bg-stamp-soft-ko.webp"); }
+html[data-backdrop="soft"] body.imp-page .game-bg{ background-image:url("assets/backdrops/bg-impostor-soft-ko.webp"); }
+html[data-backdrop="soft"]:not([lang^="ko"]) body.fv-page .game-bg{ background-image:url("assets/backdrops/bg-fv-soft-en.webp"); }
+html[data-backdrop="soft"]:not([lang^="ko"]) body.stamp-page .game-bg{ background-image:url("assets/backdrops/bg-stamp-soft-en.webp"); }
+html[data-backdrop="soft"]:not([lang^="ko"]) body.imp-page .game-bg{ background-image:url("assets/backdrops/bg-impostor-soft-en.webp"); }
+/* v2.244.0: which part of the picture a narrower screen gets, so that no face
+   is cut in two. Fast & Victorious: a phone sees Paddy, a tablet Paddy and Roo,
+   a square window Wommy to Roo. Stamp: a phone sees the golden stamp, a tablet
+   the stamp and Maggie, a square window Wally too. 1lvh of screen is 7.2 px of
+   the picture. Impostor's are in impostor-cine.css; check-v2532 measures all. */
+@media (max-aspect-ratio:62/100){ body.game-page.fv-page .game-bg{ background-position:-65.5lvh 35%; } }
+@media (min-aspect-ratio:62/100) and (max-aspect-ratio:85/100){ body.game-page.fv-page .game-bg{ background-position:-86lvh 35%; } }
+@media (min-aspect-ratio:85/100) and (max-aspect-ratio:110/100){ body.game-page.fv-page .game-bg{ background-position:-66lvh 35%; } }
+@media (min-aspect-ratio:110/100) and (max-aspect-ratio:130/100){ body.game-page.fv-page .game-bg{ background-position:-47lvh 35%; } }
+@media (min-aspect-ratio:130/100) and (max-aspect-ratio:141/100){ body.game-page.fv-page .game-bg{ background-position:100% 35%; } }
+@media (min-aspect-ratio:141/100) and (max-aspect-ratio:163/100){ body.game-page.fv-page .game-bg{ background-position:-14lvh 35%; } }
+@media (max-aspect-ratio:55/100){ body.game-page.stamp-page .game-bg{ background-position:-69.5lvh 35%; } }
+@media (min-aspect-ratio:55/100) and (max-aspect-ratio:73/100){ body.game-page.stamp-page .game-bg{ background-position:-86lvh 35%; } }
+@media (min-aspect-ratio:73/100) and (max-aspect-ratio:109/100){ body.game-page.stamp-page .game-bg{ background-position:-68lvh 35%; } }
+@media (min-aspect-ratio:109/100) and (max-aspect-ratio:133/100){ body.game-page.stamp-page .game-bg{ background-position:-44.4lvh 35%; } }
+@media (min-aspect-ratio:133/100) and (max-aspect-ratio:158/100){ body.game-page.stamp-page .game-bg{ background-position:-19.4lvh 35%; } }
 body.game-page .game-bg::after{ content:""; position:absolute; inset:0; background:var(--paper); opacity:.85; }
 html[data-theme="dark"] body.game-page .game-bg::after{ opacity:.88; }
 @keyframes gameBgIn{ from{ opacity:0; } to{ opacity:1; } }
@@ -2700,7 +2725,7 @@ body.game-page .recap-gather img{ width:32px; height:32px; border-radius:50%; ba
 
 /* v2.162.0: "Voiced by …", the last line of the three games. On the picture behind the
    panels, so white with a soft shadow; in the flow, so it covers nothing; away in a match. */
-.voiced-by{ text-align:center; font-size:.72rem; line-height:1.4; margin:18px 0 0; color:rgba(255,255,255,.8); text-shadow:0 1px 3px rgba(0,0,0,.75); pointer-events:none; }
+.voiced-by{ text-align:center; font-size:.72rem; line-height:1.4; margin:18px 0 0; color:rgba(255,255,255,.92); text-shadow:0 0 2px rgba(0,0,0,.95), 0 1px 3px rgba(0,0,0,.95), 0 0 9px rgba(0,0,0,.8); pointer-events:none; }
 body.in-round .voiced-by,
 body:has(#stageRoot:is([data-stage="countdown"], [data-stage="round"], [data-stage="holding"])) .voiced-by{ display:none; }
 

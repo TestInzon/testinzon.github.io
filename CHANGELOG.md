@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.244.0] — 2026-12-25 AEDT — The owner's new covers, backgrounds and Impostor card, everyone with their accessory
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** assets/covers (8 NEW, 8 old out), assets/backdrops (12 NEW, 6 old out, full-size pictures in source/), assets/cards/impostor-front-accessories.webp (NEW), app.css, impostor-cine.css, fv-cine.css, app-common.js, home.html, impostor-cine.js, tests/check-v2532.js, check-v21000.js
+
+- **Covers and card:** the four covers and the card front are the owner's own pictures now: hat, goggles, bow tie, headband, wattle, neckerchief and beret as on the character sheets. Korean covers carry the Korean words of before; two small words on the race cover that were misdrawn read 말씀 now.
+- **Backgrounds:** the three games' pictures in the same drawn look, in English and Korean. Retouched: Wally's eyes by the golden stamp (one light each) and Wommy's blush in the kart race.
+- **Every shape of screen:** Fast & Victorious and Stamp the Word now choose their part of the picture as Impostor does, so no face is cut in two from a tall phone to a wide screen. Impostor's parts are set anew for the new picture, hats and ears included. check-v2532 measures all three.
+- **Waiting, not shown:** the same three backgrounds in a soft 3D look, English and Korean. They show only with `data-backdrop="soft"` on `<html>`, which nothing sets yet.
+- **"Voiced by …"** has a stronger shadow: the new pictures are brighter behind it.
+
 ## 🚀 [2.243.0] — 2026-12-25 AEDT — Picking verses: two boxes, Chapters and Verses, that open when tapped
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "can we make the chapter and verse selectors easier still? Like a drop down box each", "whilst still keeping the simple and non-populated look to make it less busy". **Files:** app-common.js, verse-picker.css, tests/check-v2440.js, tests/swaps.mjs. EN + KO. No Firebase change.
