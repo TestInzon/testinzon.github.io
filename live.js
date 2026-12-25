@@ -101,6 +101,7 @@ function point(el, x, y, flag, soon){
   var px = Math.round(Math.max(0, Math.min(1, (x - b.left) / b.width)) * 100), py = Math.round(Math.max(0, Math.min(1, (y - b.top) / b.height)) * 100);
   var was = parse(out.want);
   if (!flag && was.spot === s.key && Math.abs(was.x - px) < 3 && Math.abs(was.y - py) < 5) return;
+  if (flag === "p" && out.sent === s.key + "." + px + "." + py + "p") px = px ? px - 1 : 1;   /* the same place tapped again is a new tap */
   send(s.key + "." + px + "." + py + (flag || ""), soon);
 }
 var lastMove = 0;
@@ -150,6 +151,11 @@ function step(id, n){
   var s = seen[id] || (seen[id] = { v: "", at: 0, step: Date.now() });
   if (s.n !== n){ s.n = n; s.step = Date.now(); }
 }
+function botHand(id, now){
+  var n = 0;
+  for (var i = 0; i < id.length; i++) n = (n * 31 + id.charCodeAt(i)) % 997;
+  return ((now / 1000 + n) % 11) < 4 + n % 3 ? "type" : "think";
+}
 function stateOf(id, p, done){
   var s = seen[id];
   if (!s || !p) return "";
@@ -162,6 +168,10 @@ function stateOf(id, p, done){
     if (now - s.step >= THINK_MS) return "think";
     return v.hot >= 3 ? "hot" + v.hot : "type";
   }
+  /* Everyone has something to write (Impostor's clues): writing, or still
+     thinking it over. A bot has no hands to watch, and nobody is told who is
+     one there, so its line comes and goes like anybody's. */
+  if (page.turn && page.turn(room(), id)) return p.isBot ? botHand(id, now) : v.typing ? "type" : "think";
   if (v.spot && now - s.at < 20000){
     if (v.typing && v.spot === "ch") return "chat";
     var sp = page.spots.filter(function(q){ return q.key === v.spot || (q.each && v.spot.indexOf(q.key) === 0); })[0];
@@ -272,7 +282,7 @@ function says(){
   var r = room(), z = zone(), pl = (r && r.players) || {}, me = page && page.me();
   document.querySelectorAll("[data-lv-say]").forEach(function(el){
     var id = el.getAttribute("data-lv-say"), p = pl[id];
-    var st = z === "off" || !p || id === me || p.heldOut || (p.isBot && z !== "play") ? "" : stateOf(id, p, page.done && page.done(r, id));
+    var st = z === "off" || !p || id === me || p.heldOut || (p.isBot && z !== "play" && !(page.turn && page.turn(r, id))) ? "" : stateOf(id, p, page.done && page.done(r, id));
     if (st === "off") st = "";   /* the seat says so itself */
     var kind = st.replace(/\d+$/, "").replace(/^at:.*/, "at"), txt = words(st);
     if (el.textContent !== txt) el.textContent = txt;

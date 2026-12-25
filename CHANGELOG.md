@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.137.0] — 2026-12-25 AEDT — Impostor feels live too
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.136.0). **Asked by:** the owner, 25 Dec 2026: "the games should … feel live", in all three. **Files:** impostor.html, live.js, live.css, tests/check-v21370.js (NEW), check-v21310. EN + KO. No Firebase rules change.
+
+- **Impostor:** everyone's pointer with their avatar and name in the lobby, the clues, the debate and the results, so you can point at the clue you doubt. While the clues are written, each player reads "typing…" or "thinking…" until theirs is in, bots included. The same switch as in the other games turns it off.
+- **Nothing gives anyone away:** the card, the twelve words, the night, the vote and the impostor's guess are never told on. During the night, the vote and the guess nothing is sent or shown.
+- **Clock:** set by the round trip, as in the other games. On a very slow line a player's vote and clue clocks were over a second out, now under a tenth.
+- **Fixed (all three):** tapping the same place twice on a phone shows twice; the lobby no longer moves by a few pixels when somebody's line appears.
+- **Check:** `tests/check-v21370.js`.
+
+---
+
 ## 🚀 [2.136.0] — 2026-12-25 AEDT — The ten characters in 3D, shaped after their sheets, with faces
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.135.0). **Asked by:** the owner, 25 Dec 2026: "really refine them to really match the character sheets", show "their facial expressions based on what's happening to them", and faces and body language must not give the impostor away. **Files:** characters3d.js (NEW), characters3d/ (NEW: the ten characters, a light and a full one each, API.md on how to use them), race3d.js, tests/check-v21360.js (NEW). No words on the pages, so nothing to translate. No Firebase change.

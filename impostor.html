@@ -35,12 +35,12 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.136.0">
-<link rel="stylesheet" href="status.css?v=2.136.0">
-<link rel="stylesheet" href="icons.css?v=2.136.0">
-<link rel="stylesheet" href="logo-shine.css?v=2.136.0">
-<script src="icons.js?v=2.136.0"></script>
-<script src="ach-toast.js?v=2.136.0"></script>
+<link rel="stylesheet" href="app.css?v=2.137.0">
+<link rel="stylesheet" href="status.css?v=2.137.0">
+<link rel="stylesheet" href="icons.css?v=2.137.0">
+<link rel="stylesheet" href="logo-shine.css?v=2.137.0">
+<script src="icons.js?v=2.137.0"></script>
+<script src="ach-toast.js?v=2.137.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -93,14 +93,15 @@
 })();
 </script>
 <!-- v2.94.0: the shared menu, pills, sounds and connection care, as on every page. -->
-<link rel="stylesheet" href="nav-groups.css?v=2.136.0">
-<script src="nav-groups.js?v=2.136.0" defer></script>
-<link rel="stylesheet" href="shell-pills.css?v=2.136.0">
-<link rel="stylesheet" href="impostor-cine.css?v=2.136.0">
-<link rel="stylesheet" href="still-here.css?v=2.136.0">
-<script src="sfx.js?v=2.136.0"></script>
-<script src="conn.js?v=2.136.0"></script>
-<script src="liquid-glass.js?v=2.136.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.137.0">
+<script src="nav-groups.js?v=2.137.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.137.0">
+<link rel="stylesheet" href="impostor-cine.css?v=2.137.0">
+<link rel="stylesheet" href="still-here.css?v=2.137.0">
+<link rel="stylesheet" href="live.css?v=2.137.0">
+<script src="sfx.js?v=2.137.0"></script>
+<script src="conn.js?v=2.137.0"></script>
+<script src="liquid-glass.js?v=2.137.0" defer></script>
 </head>
 <body class="narrow menu-drawer">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -229,6 +230,7 @@
       <p class="note" id="impCountNote" role="status"></p>
     </div>
     <label class="imp-toggle"><input type="checkbox" id="impBotsImpToggle" checked> <span data-i18n="imp.botsCanImp">Bots can be the impostor</span></label>
+    <label class="imp-toggle"><input type="checkbox" id="impSeeToggle" checked> <span data-i18n="sd.lv.see">See each other live</span></label>
     <div class="btn-row">
       <button id="impStartBtn" class="primary" data-i18n="imp.startRound">Start round</button>
     </div>
@@ -348,17 +350,18 @@
 </div>
 <div id="impPlayerMenu" class="player-menu hidden" role="menu"></div>
 
-<script src="firebase-config.js?v=2.136.0"></script>
-<script src="status.js?v=2.136.0"></script>
-<script src="app-common.js?v=2.136.0"></script>
-<script src="still-here.js?v=2.136.0"></script>
-<script src="impostor-bank.js?v=2.136.0"></script>
-<script src="impostor-rounds.js?v=2.136.0"></script>
+<script src="firebase-config.js?v=2.137.0"></script>
+<script src="status.js?v=2.137.0"></script>
+<script src="app-common.js?v=2.137.0"></script>
+<script src="still-here.js?v=2.137.0"></script>
+<script src="live.js?v=2.137.0"></script>
+<script src="impostor-bank.js?v=2.137.0"></script>
+<script src="impostor-rounds.js?v=2.137.0"></script>
 <!-- the film: scenes and sound, told by the page what is true -->
-<script src="impostor-cine.js?v=2.136.0"></script>
+<script src="impostor-cine.js?v=2.137.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.136.0"></script>
+<script src="safe.js?v=2.137.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -1306,7 +1309,11 @@ function impInit(){
     try {
       impState.db.ref(".info/serverTimeOffset").on("value", function(snap){
         const v = snap && typeof snap.val === "function" ? snap.val() : null;
-        impState.serverOffsetMs = (typeof v === "number" && isFinite(v)) ? v : null;
+        // v2.137.0: Firebase's own figure is late by as much as the line is slow,
+        // so in a room it is set by the round trip (live.js) and only kept here.
+        const n = (typeof v === "number" && isFinite(v)) ? v : null, was = impState.serverOffsetMs;
+        if (n === null || !impTuneStop || was === null || Math.abs(n - was) > 3000) impState.serverOffsetMs = n;
+        impTuneClock();
       });
     } catch(e){}
     impSetStatus(RRG.t("imp.ready"));
@@ -1672,6 +1679,7 @@ function impAttachRoom(isHost){
   }
   impState.roomCb = function(snap){ impOnRoomValue(snap); };
   impState.roomRef.on("value", impState.roomCb);
+  impTuneClock();
   // My own reveal node — the ONLY private read in the game. No
   // client ever attaches to another player's reveal.
   const revealRef = impState.roomRef.child("reveals/" + impState.playerId);
@@ -1713,9 +1721,17 @@ function impDetachRoom(){
   impState.roomCb = null; impState.revealCb = null; impState.revealRef = null;
   impChatDetach();
 }
+let impTuneStop = null;
+function impTuneClock(){
+  if (impTuneStop) impTuneStop();
+  impTuneStop = null;
+  if (window.TPLive && impState.code && impState.roomRef && impState.playerId)
+    impTuneStop = TPLive.tuneClock(impState.roomRef.child("players/" + impState.playerId + "/tk"), function(off){ impState.serverOffsetMs = off; });
+}
 function impOnRoomValue(snap){
   const room = snap.val();
   if (!room){ impLeaveLocal(RRG.t("imp.roomClosed")); return; }
+  if (window.TPLive && TPLive.take(room)) return;   // v2.137.0: only somebody's pointer moved
   impState.room = room;
   impReadClues(room); impReadGhost(room); impReadNight(room);
   // v2.22.1: publish the round state for the invite banner's
@@ -1888,6 +1904,8 @@ function impLeaveLocal(msg){
   window.__rrgRoundActive = false;
   if (typeof RRG !== "undefined" && RRG.inviteBannerSync) RRG.inviteBannerSync();
   impDetachRoom();
+  if (impTuneStop){ impTuneStop(); impTuneStop = null; }
+  if (window.TPLive) TPLive.reset();
   if (typeof RRG !== "undefined" && RRG.roomLinkDone) RRG.roomLinkDone();
   impState.code = null; impState.playerId = null; impState.room = null;
   impState.roomRef = null; impState.myReveal = null; impState.deal = null;
@@ -2241,6 +2259,7 @@ function impRenderRoom(){
   if (inLobby && impCanManage()){
     if (imp.nextCat && impState.catSeen !== imp.nextCat){ impState.catSeen = imp.nextCat; if (impCategoryById(window.IMPOSTOR_BANK, imp.nextCat)) $("impCategorySel").value = imp.nextCat; }
     $("impBotsImpToggle").checked = imp.botsCanImpostor !== false;
+    $("impSeeToggle").checked = room.liveSee !== false;
     // v2.23.0 (F4): the start gate counts who can actually be
     // dealt in — an offline ghost seat does not count.
     const seated = impDealSeatedIds(room).length;
@@ -2268,6 +2287,7 @@ function impRenderRoom(){
   // stage is derived from the room state this render just drew.
   impApplyStage();
   ImpCine.sync(room);   // last: the film shows what changed
+  if (window.TPLive) TPLive.refresh();   // the vote opens: every pointer goes at once
   if (!inLobby) impBankRound(room);
 }
 // v2.133.0: how the next round is played. The host and co-hosts set it, and
@@ -2315,7 +2335,7 @@ function impRenderPlayers(room, imp, inLobby){
     if (p.online === false) badges += RRG.t("sd.offlineSuffix");
     const pts = session[pid] ? session[pid].points : null;
     html += "<li data-imp-player-row=\"" + pid + "\">" + avatarHTML(p) + " <span><b>" + escapeHTML(p.name || RRG.t("shell.player")) + "</b>" + badges +
-      (pts !== null ? " · " + RRG.ic("trophy") + pts : "") + "</span>";
+      (pts !== null ? " · " + RRG.ic("trophy") + pts : "") + "<span class=\"lv-say\" data-lv-say=\"" + pid + "\"></span></span>";
     if (inLobby && !isMe && (impIsHost() || (p.isBot && impCanManage()))){
       html += " <button type=\"button\" class=\"danger\" data-imp-remove=\"" + pid + "\">✕</button>";
     }
@@ -3847,6 +3867,38 @@ function impRenderCategories(){
     if (impState.roomRef && impCanManage()){
       impState.roomRef.update({ "imp/botsCanImpostor": $("impBotsImpToggle").checked });
     }
+  });
+  $("impSeeToggle").addEventListener("change", function(){
+    const on = $("impSeeToggle").checked;
+    if (impState.roomRef && impCanManage()) impState.roomRef.child("liveSee").set(on ? null : false).catch(function(){ $("impSeeToggle").checked = impState.room.liveSee !== false; });
+  });
+  /* v2.137.0: the players see each other live, as in the other two games
+     (live.js). What may never be told on, because it could give away the
+     impostor or a word: the card, the grid of words, the night, the vote, the
+     guess. None of them is a place in this list, and during the night, the
+     vote and the guess nothing is sent or shown at all. */
+  if (window.TPLive) TPLive.attach({
+    me: function(){ return impState.playerId; },
+    room: function(){ return impState.code ? impState.room : null; },
+    ref: function(){ return impState.roomRef; },
+    zone: function(room){
+      if (room.status === "lobby") return "free";
+      const ph = (room.imp || {}).phase;
+      return ph === "clues" || ph === "reveal" || ph === "debate" || ph === "results" ? "free" : "off";
+    },
+    turn: function(room, pid){ const i = (room && room.status === "playing" && room.imp) || {}; return i.phase === "clues" && !(i.clues || {})[pid] && !impWatching(room, pid); },
+    spots: [
+      { key: "s", sel: "#impPlayerList > li", each: true },
+      { key: "cq", sel: "#impClueList > li", each: true },
+      { key: "ci", sel: "#impClueRow" },
+      { key: "ch", sel: "#impChatWrap", fold: "#impChatPill" },
+      { key: "rd", sel: "#impReadyRow" },
+      { key: "cd", sel: "#impRoomCodeBig" },
+      { key: "st", sel: "#impHostSetup", say: "set" },
+      { key: "bt", sel: "#impBotPanel" },
+      { key: "nx", sel: "#impNextRoundRow" },
+      { key: "rs", sel: "#impResultArea" }
+    ]
   });
   $("impCineToggle").addEventListener("change", function(){
     if (impState.roomRef && impCanManage()) impState.roomRef.child("imp/cinematic").set($("impCineToggle").checked).catch(function(){});

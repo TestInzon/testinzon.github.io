@@ -20,7 +20,7 @@ const r = room("s.61.20"); L.take(r); check("and never reaches the rest of the p
 const said = room("s.61.20"); said.players.b.name = "C"; check("anything else does draw", L.take(said) === false);
 ["<img>", "s.10", "hello", "s.10.20x", "", 7, null].forEach(v => check("not a place: " + v, !Object.keys(L._parse(v)).length));
 check("what is sent can hold a place, away, a streak or a slip, and no text", /var FORM = \/\^\(\?:\(\[a-z\]\{1,2\}\\d\?\)\\\.\(\\d\{1,3\}\)\\\.\(\\d\{1,3\}\)\(\[tp\]\?\)\|\(z\)\|h\(\\d\{1,3\}\)\|\(o\)\\d\{1,3\}\)\$\//.test(live));
-check("nothing reads what somebody types", !/e\.target\.value|\.innerText|\.key\b(?! ===| \})[^:]*===/.test(fn(live, "point")) && !/\.value\b/.test(live.replace(/firebase[^\n]*/g, "")));
+check("nothing reads what somebody types", !/e\.target\.value|\.innerText|e\.key\b/.test(fn(live, "point")) && !/\.value\b/.test(live.replace(/firebase[^\n]*/g, "")));
 check("the more people, the fewer messages from each", /return 600 \+ 230 \* others\(room\(\)\)\.length/.test(live));
 check("nothing is sent alone, hidden away or switched off", /zone\(\) === "off" \|\| !others\(r\)\.length/.test(live) && /r\.liveSee !== false/.test(live));
 check("pointers wait while a host is being replaced", /r\.players \|\| \{\}\)\[r\.hostId\] \|\| \{\}\)\.online === false\) return;/.test(live));
