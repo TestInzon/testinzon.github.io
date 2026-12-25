@@ -65,7 +65,8 @@ cats.forEach(c => ["medium", "hard"].forEach(level => { const said = {}; for (le
 check("short words keep their size", ["Veil", "Alpha and Omega", "Ark of the Covenant", "휘장", "유대 지파의 사자"].every(w => G.impWordSize(w) === ""));
 check("phrases are set smaller", G.impWordSize(LONG) === " xlong" && G.impWordSize(G.impBankEntry(G.BANK, LONG).ko) === " xlong" && all.every(w => [w.w, w.ko].every(t => t.length < 30 || G.impWordSize(t))));
 const cine = read("impostor-cine.js"), css = read("impostor-cine.css") + read("app.css");
-check("on the card, the board, the last guess and its scene", (html.match(/impWordSize\(impWordLabel\(/g) || []).length >= 3 && (cine.match(/impWordSize\(/g) || []).length >= 3 && [".cine-role .cine-word.xlong", ".cine-guess .xlong", ".cine-scene > .cine-word.xlong", ".imp-word.xlong", ".imp-chip:is(.long, .xlong)"].every(s => css.includes(s)));
+// The card itself holds one small block of text since v2.255.0, whole for the longest phrase on every screen: tests/hidden.mjs measures it.
+check("on the board, the last guess and its scene", (html.match(/impWordSize\(impWordLabel\(/g) || []).length >= 2 && (cine.match(/impWordSize\(/g) || []).length >= 2 && [".cine-guess .xlong", ".cine-scene > .cine-word.xlong", ".imp-chip:is(.long, .xlong)"].every(s => css.includes(s)));
 // 6. A category's name can be the start of a sentence ("Jesus has been referred to as…"): it stands on its own, never inside a text.
 const texts = read("app-common.js").split("\n").filter(l => /^\s*"imp\.[\w.]+":/.test(l) && l.includes("{category}"));
 check("a text that carries the category ends with it, or gives it a line (" + texts.length + " texts)", texts.length === 2 && texts.every(l => (l.match(/\{category\}/g) || []).length === 2 && !/\{category\}(?!"|<\/p>)/.test(l)));

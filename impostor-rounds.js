@@ -255,13 +255,15 @@ function impLeavers(room, imp, deal){
 
 // ── Night ──
 function impNightTargets(room){
-  const mates = (impState.myReveal || {}).partners || [];   // only an impostor's card has any
-  return impAliveIds(room).filter(function(pid){ return pid !== impState.playerId && mates.indexOf(pid) === -1; });
+  return impAliveIds(room).filter(function(pid){ return pid !== impState.playerId; });   // v2.255.0: the other impostor too, or one tile fewer tells the room
 }
 function impNightPick(pid){
   const room = impState.room, imp = (room && room.imp) || {}, me = impState.playerId;
   if (imp.phase !== "night" || imp.quiet || impWatching(room, me) || impNightTargets(room).indexOf(pid) === -1) return;
   if (impNowMs() < (imp.nightFrom || 0) || (impState.nightPick && impState.nightPick.key === impDayKey(room) && impState.nightPick.pid === pid)) return;
+  const with2 = (impState.myReveal || {}).round === room.round && (impState.myReveal || {}).partners || [];   // only an impostor's card has any
+  impState.nightMate = with2.indexOf(pid) !== -1 ? impDayKey(room) : "";
+  if (impState.nightMate){ ImpCine.sfx("ready"); impRenderNight(room, imp, "night"); return; }   // said in words, and the pick stays what it was
   impState.nightPick = { key: impDayKey(room), pid: pid };
   ImpCine.sfx("ready");
   impRenderNight(room, imp, "night");

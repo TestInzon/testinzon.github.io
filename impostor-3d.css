@@ -66,8 +66,7 @@ body.imp-page #stageMain .i3-places .i3-place.mine{ border-color:var(--accent); 
 .cine.film .cine-tally-row{ background:rgba(12,9,30,.8); min-height:44px; padding:4px 10px; } .cine.film .cine-tally-row.top{ background:#B3200F; }
 .cine.film .cine-tally-row > .avatar-img{ width:32px; height:32px; }
 .cine.film .cine-scene > .cine-card, .cine.film .cine-plate, .cine.film .cine-duel{ display:none; }   /* the picture shows it */
-.cine.film .cine-deal{ margin-top:auto; } .cine.film .cine-card{ --cw:min(46vw, 200px, 27vh); }
-.cine.film .cine-role .cine-word{ font-size:calc(var(--cw) * .118); }   /* the longest word stays whole on the smaller card */
+.cine.film .cine-deal{ margin-top:auto; } .cine.film .cine-card{ --cw:min(52vw, 210px, 30vh); } @media (max-height:700px) and (orientation:portrait){ .cine.film .cine-deal .cine-card{ --cw:min(44vw, 21.5vh); } }
 .cine.film .cine-under{ min-height:0; padding:10px 16px; border-radius:18px; background:rgba(8,5,20,.72); }
 .cine.film .cine-guess:not(:empty), .cine.film .cine-scene > .cine-word:not(:empty){ padding:4px 18px 6px; border-radius:16px; background:rgba(8,5,20,.76); }
 .cine-title{ margin:auto 0 !important; } .cine-scene.is-title > :not(.cine-title){ display:none; } .cine-scene:not(.is-title) > .cine-title{ display:none; }

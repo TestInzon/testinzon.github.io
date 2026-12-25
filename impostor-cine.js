@@ -212,11 +212,16 @@
         { at: wait + 900, fn: function(){ const b = part("cine-deal"); if (b){ b.classList.add("ready"); try { b.focus({ preventScroll: true }); } catch(e){} } } },
         { at: wait + 20000, key: true, fn: function(){ close(); } }   // left alone: the board still has "Show my card"
       ],
-      tap: function(){
+      tap: function(e){
         if (!scene.opened){
           if (scene.next < 2){ run(scene, 0); run(scene, 1); schedule(scene, wait); return; }   // straight to the card
           if (scene.next >= 3 || still()) open();
           return;
+        }
+        // v2.255.0: a tap on the card turns it over and back, so nobody beside you reads it; a tap anywhere else goes on.
+        if (e && e.target && e.target.closest && e.target.closest(".cine-deal")){
+          const down = part("cine-card").classList.toggle("is-open") === false;
+          sfx("flip"); label(down); return;
         }
         if (performance.now() > scene.openedAt + 700) close();
       }
@@ -231,6 +236,10 @@
       // breath for every card, asked for by the turn, never by what is on it.
       setTimeout(function(){ if (now === scene) sfx("secret"); }, 340);
     }
+    function label(down){
+      const b = part("cine-deal"), s = t(down ? "imp.showCard" : "imp.hideCard").replace(/<[^>]*>/g, "");
+      if (b) b.setAttribute("aria-label", down ? s : (part("cine-role").textContent || "") + ". " + s);
+    }
     function paint(){
       const rev = impState.myReveal, box = part("cine-role"), under = part("cine-under");
       if (!box || !scene.opened) return;
@@ -238,16 +247,15 @@
       const key = mine ? mine.role + (mine.word || "") : "";
       if (scene.painted === key) return;
       scene.painted = key;
-      const wolf = !!mine && mine.role === "impostor";
-      part("back").className = "cine-face back role" + (wolf ? " wolf" : "");
-      root.classList.toggle("danger", wolf);
+      // v2.255.0 (the owner, 25 Dec 2026: "prioritise the impostors being able to keep
+      // their identity hidden"): one blue card for everyone. Nothing here may depend
+      // on the role but the words, which impCardText writes.
       if (!mine) box.innerHTML = "<p>" + esc(t("imp.cardOnWay")) + "</p>";
       else if (mine.role === "locked") box.innerHTML = "<p>" + esc(t("imp.cardLocked")) + "</p>";
-      else if (wolf) box.innerHTML = wolfHTML();
-      else box.innerHTML = t("imp.theWordIs") + '<p class="cine-word' + impWordSize(impWordLabel(mine.word)) + '">' + esc(impWordLabel(mine.word)) + "</p>";
-      under.innerHTML = (mine && mine.role !== "locked" ? (wolf ? t("imp.youAreImpRole") : "") + impCardNote(impState.room, mine) : "") +
+      else box.innerHTML = '<p class="imp-card-text">' + impCardHTML(impCardText(impState.room, mine)) + "</p>";
+      under.innerHTML = (mine && mine.role !== "locked" ? impCardGoal(impState.room) + '<p class="cine-turn">' + esc(t("imp.cardTurn")) + "</p>" : "") +
         '<button type="button" class="primary cine-go">' + esc(t("imp.cineReady")) + "</button>";
-      again(under, "cine-in");
+      again(under, "cine-in"); label(false);
     }
     // The card can land while the scene is on.
     scene.refresh = paint;

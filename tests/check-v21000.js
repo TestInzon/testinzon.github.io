@@ -46,11 +46,11 @@ function stage(lang, opt){
     $: i => els[i] || (els[i] = node(i)), avatarHTML: p => "<img " + (p.name || "") + ">",
     impReducedMotion: () => !!opt.still, impIsDesktop: () => false, impNowMs: () => clock, impServerNow: () => clock, impRestTaps: ms => { ctx.rested = ms; }, musicPrefMuted: () => !!opt.muted, musicPrefEnabled: () => true, musicPrefVolume: () => .5,
     impSeatedIds: r => Object.keys(r.players), encodeURIComponent,
-    impPlayerName: (r, pid) => (r.players[pid] || {}).name || "?", impWordLabel: w => w, impWordSize: () => "", impCategoryLabel: i => "CAT", impWatching: (r, pid) => !!opt.watching,
+    impPlayerName: (r, pid) => (r.players[pid] || {}).name || "?", impWordLabel: w => w, impKo: () => lang === "ko", IMP_HANGUL: /[\uAC00-\uD7A3]/, IMP_CARD_LONG: { en: 100, ko: 88 }, impWordSize: () => "", impCategoryLabel: i => "CAT", impWatching: (r, pid) => !!opt.watching,
     impState: { code: "ABC", playerId: "me", room: null, myReveal: null },
     impMoment: n => moments.push(n), impCinematic: r => ((r || {}).imp || {}).cinematic !== false, impCanWrite: () => false, impTwoHidden: i => (i || {}).count > 1, impLong: i => ((i || {}).days || 1) > 1, IMP_SILENCE_MIN: 5, IMP_DAYS: 4
   });
-  vm.runInContext(["impImpostorIds", "impCardNote"].map(n => html.slice(html.indexOf("function " + n + "("), html.indexOf("\n}", html.indexOf("function " + n + "(")) + 2).replace(/^(function impImpostorIds.*)[\s\S]*$/, "$1")).join("\n"), ctx);
+  vm.runInContext(["impImpostorIds", "impWide", "impCardHTML", "impCardGoal", "impCardText"].map(n => html.slice(html.indexOf("function " + n + "("), html.indexOf("\n}", html.indexOf("function " + n + "(")) + 2).replace(/^(function impImpostorIds.*)[\s\S]*$/, "$1")).join("\n"), ctx);
   ctx.window.TPSfx = { play: (n) => { sounds.push({ at: clock, n }); } };
   vm.runInContext(code, ctx);
   const cine = ctx.window.ImpCine;
@@ -78,9 +78,9 @@ for (const lang of ["en", "ko"]){
   s.run(600); s.tap(); s.run(500);
   check(L + "the next tap goes to the board, and the word leaves the page", s.root.hidden && s.root.parts[".cine-scene"].innerHTML === "");
   s = stage(lang); s.draw(lobby); s.ctx.impState.myReveal = { round: 1, role: "impostor" }; s.draw(at("clues")); s.run(1500);
-  check(L + "nor is the role", !s.shown().includes("back-wolf"));
+  check(L + "nor is the role", !s.shown().includes(T("imp.cardImp")));
   s.tap(); s.run(500);
-  check(L + "the impostor turns over the wolf", s.shown().includes("back-wolf") && s.shown().includes(T("imp.youAreImpRole")) && s.sounds.some(x => x.n === "hush"));   // v2.221.0: the same sound as for everyone, check-v22210
+  check(L + "the impostor turns over the same card as everyone, and is told in words", !s.shown().includes("back-wolf") && !s.root.cls.has("danger") && s.shown().includes(T("imp.cardImp")) && s.sounds.some(x => x.n === "hush"));   // v2.221.0: the same sound as for everyone, check-v22210
   s.ctx.document.hidden = true; s.handlers.visibilitychange();
   check(L + "switching tabs hides it", s.root.hidden && s.root.parts[".cine-scene"].innerHTML === "");
   s = stage(lang); s.draw(lobby); s.draw(at("clues")); s.run(1500); s.tap(); s.run(100);

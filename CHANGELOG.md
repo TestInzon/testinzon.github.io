@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.255.0] — 2026-12-25 AEDT — Impostor: nobody can tell from a screen who the impostor is
+**Status:** on Test. The owner, 25 Dec 2026: "prioritise the impostors being able to keep their identity hidden".
+- **One card for everyone.** The impostor's card was a picture on a dark red page, with more text under it. Now every card is the same blue card with one small block of text, about as long whether the word is short, a whole phrase, or not known. The role is the first sentence. A tap turns the card face down again.
+- **The night.** With two impostors, each one's page had one name fewer to pick from, another heading and another line. Now everyone gets the same names, heading and lines; pressing the other impostor is answered in words and changes nothing. Everybody sees how many have picked.
+- **Out of the round.** The impostors' names and the word stood open on the page of whoever was out. They now show when asked for, and can be hidden again.
+- **Small things.** An error about a clue no longer says that this player has a word. An open card closes when the round moves on.
+- On a phone held sideways the dealt card stands beside its text instead of over it.
+- Checks: check-v22550 (every card's length, every line that asks for a role), tests/hidden.mjs (the page as the impostor and as anybody else, compared as painted through a whole round, ten screens and more, English and Korean).
+
 ## 🚀 [2.254.0] — 2026-12-25 AEDT — Stamp the Word starts at 30% hidden, like Origin
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "also default % to hide on stamp can be 50%?", "or maybe 30% like Origin". **Files:** stamp.html, app-common.js, glide.js, tests/check-v21140.js, tests/check-v2680.js, tests/check-v22100.js, tests/check-v22280.js. No Firebase change.

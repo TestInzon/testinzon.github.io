@@ -21,5 +21,7 @@ node tests/opening.mjs 2>&1 || fail=1
 node tests/moves.mjs 2>&1 || fail=1
 # each recorded hit against what lands on screen (needs a browser too)
 node tests/beats.mjs 2>&1 || fail=1
+# the impostor's page against everybody else's, as painted (needs a browser too)
+node tests/hidden.mjs 2>&1 || fail=1
 [ $fail -eq 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit $fail

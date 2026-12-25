@@ -53,13 +53,8 @@
 .cine-face.back{ background:#D8200F; transform:rotateY(180deg); }
 .cine-face.back.role{ background:repeating-conic-gradient(from 0deg at 50% 46%, #0A4DB3 0deg 9deg, #0E5CD0 9deg 18deg); display:flex; }
 .cine-role{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:12px; color:#FFF; }
-.cine-face.wolf .cine-role{ padding:0; }
-.cine-role .imp-role{ margin:0; font-size:min(1rem, calc(var(--cw) * .1)); font-weight:600; }
-.cine-role .cine-word{ font-size:min(clamp(1.25rem, 6.4vw, 1.75rem), calc(var(--cw) * .15)); font-weight:800; line-height:1.15; text-wrap:balance; overflow-wrap:anywhere; }
-/* whole phrases: set by the card's own width, so none is cut (check-v22350) */
-.cine-role .cine-word.long, .cine.film .cine-role .cine-word.long{ font-size:max(12.5px, calc(var(--cw) * .1)); line-height:1.2; letter-spacing:0; }
-.cine-role .cine-word.xlong, .cine.film .cine-role .cine-word.xlong{ font-size:max(11.5px, calc(var(--cw) * .084)); line-height:1.2; letter-spacing:0; }
-.cine-role:has(.long, .xlong){ padding:8px; gap:5px; }
+/* v2.255.0: one block of text in one size on every card, the impostor's too: read in the hand, not from across a table */
+.cine-role .imp-card-text{ color:inherit; font-size:max(12.5px, calc(var(--cw) * .074)); line-height:1.3; overflow-wrap:anywhere; }
 .cine-card.tremble{ animation:cineTremble .16s linear infinite; }
 @keyframes cineTremble{ 0%,100%{ transform:none; } 25%{ transform:translate(-2px,1px) rotate(-.6deg); } 75%{ transform:translate(2px,-1px) rotate(.6deg); } }
 .cine-card.beat{ animation:cineBeat .5s ease-out; }
@@ -73,7 +68,7 @@
 .cine-deal.ready .cine-card:not(.is-open){ animation:cineBreathe 1.7s ease-in-out infinite; }
 @keyframes cineBreathe{ 0%,100%{ transform:none; } 50%{ transform:translateY(-7px) rotate(1.2deg); } }
 .cine-under{ min-height:150px; display:flex; flex-direction:column; align-items:center; gap:8px; max-width:440px; font-size:1rem; line-height:1.4; }
-.cine-under .imp-role{ margin:0; font-size:1.35rem; font-weight:800; color:#FFD24A; }
+.cine-under .imp-card-goal{ margin:0; } .cine-turn{ font-size:.92rem; color:#AFC6EA; }
 .cine-hint{ font-weight:700; color:#FFD24A; opacity:0; animation:cineFade .4s ease-out 1s both; }
 .cine-go, .cine-go:hover{ margin-top:4px; min-width:170px; }
 /* who the room chose */
@@ -203,9 +198,15 @@ body.imp-page #lobbyPanel .imp-set-name{ color:var(--ink); font-weight:700; }
 .imp-how li{ margin:3px 0; }
 .cine-confetti{ position:fixed; z-index:1300; left:0; top:0; width:10px; height:14px; border-radius:2px; pointer-events:none; }
 @media (max-height:640px){
-  .cine-card{ --cw:min(34vw, 150px, 30vh); }
+  .cine-card{ --cw:min(34vw, 150px, 30vh); } .cine-deal .cine-card{ --cw:min(44vw, 170px, 34vh); }   /* the dealt card holds all its words */
   .cine-under{ min-height:0; font-size:.92rem; gap:5px; }
   .cine-tally{ gap:4px; } .cine-tally-row{ min-height:40px; padding:3px 10px; } .cine-tally-row > .avatar-img{ width:30px; height:30px; } .cine-tally-votes .avatar-img{ width:22px; height:22px; }
+}
+/* a phone on its side: the dealt card at the left, everything said beside it */
+@media (max-height:480px) and (orientation:landscape){
+  .cine .cine-scene:has(.cine-deal):not(.is-title){ display:grid; grid-template-columns:auto minmax(0, 1fr); align-content:center; align-items:center; gap:6px 24px; padding:8px 0; }
+  .cine-scene:not(.is-title) > .cine-deal{ grid-column:1; grid-row:1 / span 4; margin:0; } .cine-scene:not(.is-title) > .cine-deal .cine-card{ --cw:min(32vw, 190px, 48vh); }
+  .cine-scene:has(.cine-deal):not(.is-title) > :not(.cine-deal){ grid-column:2; margin:0; } .cine-scene:has(.cine-deal) .cine-under{ max-width:none; }
 }
 /* reduced motion: the same scenes, as clean cuts */
 .cine.still, .cine.still *, .cine.still::after{ animation:none !important; transition:none !important; }
