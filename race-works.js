@@ -2,7 +2,7 @@
    bridge, a gallery, the ramp where the lanes part, trees, houses, and the
    place behind the cars at the 3, 2, 1. Only the tracks that use it load it. */
 import { THREE, P, merge, paint, glow, sky, tex, rnd, clamp, lerp, HP, TAU } from './podium3d-kit.js?v=2';
-export { bendsOf } from './race-shapes.js?v=2.380.0';
+export { bendsOf } from './race-shapes.js?v=2.382.0';
 export { THREE, P, merge, paint, glow, sky, tex, rnd, clamp, lerp, HP, TAU };
 export const C = h => new THREE.Color(h);
 export const box = new THREE.BoxGeometry(1, 1, 1), ball = new THREE.IcosahedronGeometry(1, 1), rock = new THREE.IcosahedronGeometry(1, 0), cyl = new THREE.CylinderGeometry(1, 1, 1, 10), cone = new THREE.ConeGeometry(1, 1, 8), bead = new THREE.OctahedronGeometry(1, 1), pole = new THREE.CylinderGeometry(0.5, 0.5, 1, 6);

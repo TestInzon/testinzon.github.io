@@ -2,8 +2,8 @@
    falls back to. Bends to both sides, grandstands full of people, tents, flags,
    a lake in the middle and an airship. */
 import { THREE, P, merge, rnd, clamp, lerp, HP, TAU } from '../podium3d-kit.js?v=2';
-import { bird, FOLKS } from '../race-life.js?v=2.380.0';
-import { bendsOf } from '../race-shapes.js?v=2.380.0';
+import { bird, FOLKS } from '../race-life.js?v=2.382.0';
+import { bendsOf } from '../race-shapes.js?v=2.382.0';
 const ball = new THREE.IcosahedronGeometry(1, 1), trunk = new THREE.CylinderGeometry(0.18, 0.25, 2.2, 7), box = new THREE.BoxGeometry(1, 1, 1), bale = new THREE.CylinderGeometry(0.55, 0.55, 1.1, 12), tent = new THREE.ConeGeometry(1, 1, 8), pole = new THREE.CylinderGeometry(0.05, 0.06, 1, 6);
 const FLAG = ['#e8414f', '#ffd24a', '#2f8fe0', '#3fae6a'];
 const flagGeo = i => () => { const L = []; P(L, pole, '#e9edf2', [0, 1.7, 0], undefined, [1, 3.4, 1]); P(L, box, FLAG[i], [0.75, 2.95, 0], undefined, [1.4, 0.8, 0.05]); return merge(L); };

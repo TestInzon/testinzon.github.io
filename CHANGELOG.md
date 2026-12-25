@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.382.0] — 2026-12-26 AEDT — Real short fur on the 3D characters
+
+- **Asked by:** the owner, 25 Dec 2026: finer 3D characters, realistic, nothing
+  clipping over each other.
+- 🐨 Wommy, Koda, Paddy, Wally and Roo have a coat of short fur in 3D: in My
+  house, on the podiums and round Impostor's table. Up close single hairs show,
+  and the edge of an ear or a cheek is soft.
+- It lies flat under hats, bands, goggles, scarves and clothes, and stays clear
+  of the eyes and the mouth in every expression.
+- Nothing more is downloaded, and nobody moves, stands or sits differently. The
+  simpler models (races, small or slow phones, big crowds) stay as they were. A
+  device that draws too slowly gets thinner fur, then none, by itself.
+- No Firebase change. To go back: `fur: false` in characters3d.js, or
+  revert point: v2.381.0.
+- **Checks:** check-v23820.js lays a band round a furry ball and looks under it.
+  Seen in the three places on a private copy. Real phones unchecked.
+
 ## 🚀 [2.381.0] — 2026-12-26 AEDT — My house: "Wardrobe" stays inside its blue pill on narrow phones
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.233.0, 2.371.0; the owner, 25 Dec 2026: "do a stress test on functions we haven't done it on yet". **Files:** selector.css, house.css, app.css, tests/pressable.mjs, tests/vehicles.mjs, tests/check-v23810.js. No Firebase change.

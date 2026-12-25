@@ -57,7 +57,7 @@ check("nor does what they always wear (characters3d-own.js)", !SECRET.test(bare(
 check("nor does the list of moments", !SECRET.test(JSON.stringify(O.REACTIONS)));
 check("it asks nobody: no room, no database, no storage, no other script's data", !/firebase|localStorage|sessionStorage|\broom\b|\bwindow\b|document\.|globalThis|postMessage|addEventListener/.test(code));
 check("chance comes from the player's id and the clock only", !/Math\.random|Date\.now|crypto/.test(code));
-check("a character is made from its size, a player's id, its look, calm and shadows only", [...new Set(code.match(/\bo\.\w+/g))].every(k => ["o.detail", "o.look", "o.seed", "o.calm", "o.shadows", "o.hold", "o.strength", "o.instant", "o.then", "o.thenHold", "o.speed", "o.cull", "o.y"].includes(k)));
+check("a character is made from its size, a player's id, its look, calm and shadows only", [...new Set(code.match(/\bo\.\w+/g))].every(k => ["o.detail", "o.look", "o.seed", "o.calm", "o.shadows", "o.hold", "o.strength", "o.instant", "o.then", "o.thenHold", "o.speed", "o.cull", "o.y", "o.fur"].includes(k)));
 // every page and script that uses them: what is handed over is never a role
 const files = fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f) && f !== "characters3d.js"), users = files.filter(f => /characters3d\.js|loadCharacter\(/.test(read(f)));
 check("the race uses them", users.includes("race3d.js"));
@@ -68,7 +68,7 @@ users.forEach(f => {
 check("these checks would catch one", SECRET.test("c.react(isImpostor ? 'accused' : 'idle')") && SECRET.test("c.express(p.id === room.impId ? 'worried' : 'smile')"));
 
 // ── the same everywhere ──
-check("light or full, the clock is the same", !/detail/.test(code.replace(/o\.detail === 'light'/, "")));
+check("light or full, the clock is the same", !/detail/.test(code.replace(/o\.detail === 'light'/, "").replace(/o\.detail !== 'light' && o\.fur/, "")));
 const V = (read("CHANGELOG.md").match(/^## .*?\[(\d+\.\d+\.\d+)\]/m) || [])[1];
 check("the race loads this version's file", new RegExp("from './characters3d\\.js\\?v=" + V.replace(/\./g, "\\.") + "'").test(r3));
 check("drivers face the screen at the start and over the line, and the road between them ", /const to = film \|\| !go && !this\.home \? 1 : 0;/.test(r3) && /who\.lookAt\(this\.sight\(/.test(r3));

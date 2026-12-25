@@ -7,6 +7,7 @@
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { putOn, dyeOf, needs } from './characters3d-own.js?v=5';
+import { Coat, HAIR } from './characters3d-fur.js?v=1';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
 /* the site's avatar ids */
@@ -342,6 +343,7 @@ class Character {
     const iris = IRIS[(o.look || {}).eye]; if (iris){ const u = this.material.userData.u; u.uIrisC.value.set(iris[0]); u.uIrisLow.value.set(iris[1]); }
     const dye = dyeOf(this.id, o.look); if (dye && dye.skin){ const u = this.material.userData.u, c = col(dye.hex); u.uDye.value.set(c.r, c.g, c.b, 1); u.uDyeH.value.set(...dye.skin); }
     this.own = putOn(this, o); // what this character always wears, or null when it is part of the model
+    this.coat = o.detail !== 'light' && o.fur !== false && HAIR[this.id] ? new Coat(this) : null; // short fur, where the animal has it
     this.update(0, 0);
   }
   flat(p) {
@@ -378,15 +380,16 @@ class Character {
   }
   talk(on) { this.talkTo = on ? 1 : 0; return this; }
   lookAt(v) { this.lookTarget = v ? v.clone() : null; return this; }
-  wear(obj, socket) { (this.sockets[socket] || this.bones[socket] || this.root).add(obj); return obj; }
+  wear(obj, socket) { (this.sockets[socket] || this.bones[socket] || this.root).add(obj); if (this.coat) { this.coat.on.push(obj); this.coat.stale = true; } return obj; }
   /* the character's own piece makes way where a game's clothes sit on the same spot. spots: a list of 'head', 'ear', 'neck' */
-  stepAside(spots) { for (const q of [this.own, ...this.acc]) if (q) q.visible = !spots.includes(q.userData.spot); return this; }
+  stepAside(spots) { for (const q of [this.own, ...this.acc]) if (q) q.visible = !spots.includes(q.userData.spot); if (this.coat) this.coat.stale = true; return this; }
   /* a fitted garment: the body's own surface, pushed out by `offset`, wherever keep(x, y, z, bone) is true.
      It bends with the body and needs no fitting. */
   garment(keep, offset, material) {
     const g = this.mesh.geometry, P = g.attributes.position, N = g.attributes.normal, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, ix = g.index.array, names = this.skeleton.bones.map(b => b.name);
     const map = new Int32Array(P.count).fill(-1), pos = [], nor = [], uv = [], si = [], sw = [], idx = [], ok = new Uint8Array(P.count), U = g.attributes.uv;
     for (let i = 0; i < P.count; i++) ok[i] = keep(P.getX(i) * 2.2, P.getY(i) * 2.2, P.getZ(i) * 2.2, names[SI.getX(i)]) ? 1 : 0;
+    if (this.coat) { this.coat.cloth.push(ok); this.coat.stale = true; }
     const off = typeof offset === 'function' ? offset : () => offset;
     const put = i => { if (map[i] < 0) { map[i] = pos.length / 3; const x = P.getX(i), y = P.getY(i), z = P.getZ(i), d = off(x * 2.2, y * 2.2, z * 2.2) / 2.2, l = Math.hypot(N.getX(i), N.getY(i), N.getZ(i)) || 1, a = N.getX(i) / l, b = N.getY(i) / l, c = N.getZ(i) / l; pos.push(x + a * d, y + b * d, z + c * d); nor.push(a, b, c); uv.push(U.getX(i), U.getY(i)); si.push(SI.getX(i), SI.getY(i), SI.getZ(i), SI.getW(i)); sw.push(SW.getX(i), SW.getY(i), SW.getZ(i), SW.getW(i)); } return map[i]; };
     for (let t = 0; t < ix.length; t += 3) if (ok[ix[t]] && ok[ix[t + 1]] && ok[ix[t + 2]]) idx.push(put(ix[t]), put(ix[t + 1]), put(ix[t + 2]));
@@ -405,6 +408,7 @@ class Character {
     this.talking += (this.talkTo - this.talking) * k;
     if (this.anim) { if (this.animOld !== this.anim) { this.animOld = this.anim; this.animW = 0; } this.animW += (1 - this.animW) * kb; } else this.animW *= 1 - kb;
     this.pose_(now, dt); this.face_(now);
+    if (this.coat && this.coat.stale) this.coat.fit();
     return this;
   }
   pose_(now, dt) {
@@ -504,7 +508,7 @@ class Character {
     const J = this.bones.jaw; if (J) J.rotation.x = Math.max(f.jaw, f.open * .6, f.o * .4, tk * .6) * (this.info.jaw ?? .10);
   }
   dispose() {
-    this.root.removeFromParent(); this.material.dispose(); this.skeleton.dispose();
+    this.root.removeFromParent(); if (this.coat) this.coat.dispose(); this.material.dispose(); this.skeleton.dispose();
     if (--this.entry.users <= 0) { this.entry.geo?.dispose(); this.entry.tex?.dispose(); for (const [k, v] of cache) if (v === this.entry) cache.delete(k); }
   }
 }
