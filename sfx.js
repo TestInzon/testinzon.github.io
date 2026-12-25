@@ -332,19 +332,23 @@
     /* Fast & Victorious, and the podium */
     boom:       [["k-boom"], 1.1]
   }, kenLast = {};
+  /* v2.213.0: some recordings begin with a silence before their hit. That much of it
+     is left out (seconds), so the hit falls where the seal, the word or the page does.
+     tests/beats.mjs measures every one against the screen. */
+  var LEAD = { "k-seal": 0.045, "k-best": 0.045, "k-time": 0.06, "k-page-1": 0.214 }, kenLead = 0;
   function has(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
   function preload(names){ (names || []).forEach(function(n){ if (has(KEN, n)) KEN[n][0].forEach(function(f){ voiceFetch(clipKey(f)); }); }); }
   /* The next take that is in memory, never the one just heard if there is another. */
   function kenBuf(name){
     if (!has(KEN, name)) return null;
     var f = KEN[name][0], from = has(kenLast, name) ? kenLast[name] : -1;
-    for (var i = 1; i <= f.length; i++){ var k = (from + i) % f.length, b = voiceBuf[clipKey(f[k])]; if (b){ kenLast[name] = k; return b; } }
+    for (var i = 1; i <= f.length; i++){ var k = (from + i) % f.length, b = voiceBuf[clipKey(f[k])]; if (b){ kenLast[name] = k; kenLead = LEAD[f[k]] || 0; return b; } }
     return null;
   }
   function kenPlay(name, o){
     var key = name === "stTock" && o.hi ? "stTockHi" : name, buf = kenBuf(key);
     if (!buf) return false;
-    clipStart(name, buf, { gain: KEN[key][1] * (o.soft ? 0.55 : 1), rate: jitter() });
+    clipStart(name, buf, { gain: KEN[key][1] * (o.soft ? 0.55 : 1), rate: jitter(), at: kenLead });
     return true;
   }
   function clipStart(name, buf, o){
@@ -366,7 +370,7 @@
       lastAny = (window.performance && performance.now()) || asked;   /* a press that plays a clip needs no tap */
       var key = clipKey(name), asked = Date.now();
       var ken = kenBuf(name);
-      if (ken){ clipStart(name, ken, { gain: (o.gain == null ? 0.7 : o.gain) * KEN[name][1], at: o.at }); return true; }
+      if (ken){ clipStart(name, ken, { gain: (o.gain == null ? 0.7 : o.gain) * KEN[name][1], at: (o.at || 0) + kenLead }); return true; }
       if (voiceBuf[key]){ clipStart(name, voiceBuf[key], o); return true; }
       var late = function(){ var w = Date.now() - asked; if (w <= VOICE_LATE_MS && voiceBuf[key] && enabled() && !document.hidden) clipStart(name, voiceBuf[key], { gain: o.gain, at: (o.at || 0) + w / 1000 }); };
       if (voiceRaw[key]) voiceDecode(key, late); else voiceFetch(key, late);

@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.213.0] — 2026-12-25 AEDT — Sounds and shakes come with what lands
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.212.0). **Asked by:** the owner, 25 Dec 2026, with a video on animating with Claude: "see what you can learn from here and implement to 13 pages and projects moving forward". **Files:** sfx.js, stamp-film.js, stamp-film.css, fv-cine.js, tests/beats.mjs (NEW), tests/check-v22130.js (NEW), tests/run-all.sh. EN + KO. No Firebase change.
+
+- Each recording's loud moment was measured against the moment the thing touches down on screen. **Before → now,** sound after landing: Stamp's title card 218 ms → 2 ms before it; TIME! 60 → 2; a verse sealed 45 → 0; new best 46 → 2; Fast & Victorious' 3, 2, 1 128 ms too early → 38; its score 86 too early → 30. One of the three page turns came 0.2 s after the other two; now all three come at once.
+- The shake, ring and ink in Stamp came 80 to 115 ms after the word or seal; now within 11 ms.
+- Nothing about when typing opens, how long a round lasts or how a game is scored changes. The verse on Stamp's title card lands 0.2 s later than before, inside the same count.
+- Measured, not heard: nobody has judged it by ear yet, and phones add a delay of their own to every sound.
+- **Check:** tests/beats.mjs plays ten moments in a browser, finds the hit in each recording and fails when sound, shake and landing drift apart.
+
 ## 🚀 [2.212.0] — 2026-12-25 AEDT — A game's cover flies into its card, and pages fade into each other
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.211.0). **Asked by:** the owner, 25 Dec 2026, with a video on animating with Claude: "see what you can learn from here and implement to 13 pages and projects moving forward". **Files:** motion.css, app-common.js, tests/moves.mjs (NEW), tests/check-v22120.js (NEW), tests/run-all.sh. EN + KO. No Firebase change.

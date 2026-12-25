@@ -42,7 +42,8 @@ await Promise.all([{ n: "phone, Korean, dark", w: 390, h: 844, ko: 1, dark: 1 },
     const from = back ? f.card : f.tile, to = back ? f.tile : f.card, way = far(from, to); let step = 0; for (let i = 1; i < f.at.length; i++) step = Math.max(step, far(f.at[i], f.at[i - 1]));
     check(n + ": starts on one picture, ends on the other", far(f.at[0], from) < 1.6 && far(f.at.at(-1), to) < 1.6, [f.at[0], from, f.at.at(-1), to]);
     check(n + ": no jump", step <= Math.max(14, way * .3), [step, way]); check(n + ": one picture at a time, and taps go through it", f.hidden === "hidden" && f.through); check(n + ": short", f.D <= 400, f.D);
-    await sleep(f.D + 380);
+    // a busy computer may take longer, but it must end by itself
+    await p.waitForFunction(k => { const e = document.getElementById("gameCard"); return !document.querySelector(".tc-flyer") && e.hidden === k && !e.querySelector(".tc-body").getAnimations().length; }, { timeout: 6000 }, back).catch(() => 0);
     const l = await p.evaluate(() => { const e = document.getElementById("gameCard"); return { fly: document.querySelectorAll(".tc-flyer").length, on: e.classList.contains("tc-flying"), hid: e.hidden, see: getComputedStyle(document.getElementById("tcCover")).visibility, word: getComputedStyle(e.querySelector(".tc-body")).opacity }; });
     check(n + ": nothing left behind", !l.fly && !l.on && l.hid === back && l.see === "visible" && l.word === "1", l);
   }

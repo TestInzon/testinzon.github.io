@@ -27,6 +27,7 @@
   }
   function q(s){ return root && root.querySelector(s); }
   function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+  var SLAM = "cubic-bezier(.2,1.25,.35,1)";   // how a slammed thing falls, as in Stamp the Word
   /* Every movement goes through here, so a cut stops all of them. */
   function move(node, frames, opts){
     if (!node || !node.animate || still()) return null;
@@ -121,10 +122,11 @@
     q(".cn-num").innerHTML = "<span>" + n + "</span>";
     if (deep) try { Race3D.beat(n); } catch(e){}
     snd("clip", "boom", { gain: .7 });
-    move(q(".cn-num span"), [{ transform: "scale(2.2) rotate(8deg)", opacity: 0 }, { transform: "scale(.9) rotate(-3deg)", opacity: 1, offset: .5 },
+    // v2.213.0: it touches down with the hit in the recording, and the camera with it
+    move(q(".cn-num span"), [{ transform: "scale(2.2) rotate(8deg)", opacity: 0, easing: SLAM }, { transform: "scale(.9) rotate(-3deg)", opacity: 1, offset: .5 },
       { transform: "scale(1.05) rotate(0)", offset: .75 }, { transform: "scale(1)", opacity: 1 }], { duration: 380, easing: "ease-out" });
-    move(q(".cn-cam"), [{ transform: "scale(1.05) rotate(" + (n % 2 ? .5 : -.5) + "deg)" }, { transform: "none" }], { duration: 420, delay: 130, fill: "none" });
-    move(q(".cn-lines"), [{ opacity: .5, transform: "scale(.8)" }, { opacity: 0, transform: "scale(1.15)" }], { duration: 500, delay: 100 });
+    move(q(".cn-cam"), [{ transform: "scale(1.05) rotate(" + (n % 2 ? .5 : -.5) + "deg)" }, { transform: "none" }], { duration: 420, delay: 45, fill: "none" });
+    move(q(".cn-lines"), [{ opacity: .5, transform: "scale(.8)" }, { opacity: 0, transform: "scale(1.15)" }], { duration: 500, delay: 45 });
     root.querySelectorAll(".cn-kart").forEach(function(k, i){   // every kart strains at the line
       move(k.querySelector(".rb-rig"), [{ transform: "none" }, { transform: "translateX(3px) rotate(-3deg)", offset: .3 }, { transform: "none" }], { duration: 420, delay: 60 + i * 22, fill: "none" });
     });
@@ -215,7 +217,7 @@
         if (v !== shown){ shown = v; node.textContent = v + "%"; if (now - tickAt > 48){ tickAt = now; snd("play", "tick"); } }
         if (f < 1){ requestAnimationFrame(step); return; }
         end(); snd("clip", "boom", { gain: .5 });
-        if (node.animate) node.animate([{ transform: "scale(1.55) rotate(-5deg)" }, { transform: "scale(.95)" , offset: .5 }, { transform: "none" }], { duration: 340, easing: "ease-out" });
+        if (node.animate) node.animate([{ transform: "scale(1.55) rotate(-5deg)", easing: SLAM }, { transform: "scale(.95)" , offset: .5, easing: "ease-out" }, { transform: "none" }], { duration: 340 });
       })(t0);
     });
   }

@@ -17,7 +17,7 @@ body.stamp-page #countdownPanel:has(#countNum:not(.cd-wait)) .cd-get{ opacity:0;
 body.stamp-page #countdownPanel #countRound:empty{ display:none; }
 body.stamp-page #countdownPanel .cd-ref{ margin:10px 0 18px; padding:.16em .5em .1em; max-width:100%; font-family:var(--font-comic); font-weight:400; font-size:clamp(2rem, 1.1rem + 4.4vw, 4.4rem); line-height:1.12; letter-spacing:.03em;
   color:var(--comic-gold); border:.09em solid var(--comic-gold); border-radius:.18em; background:#0B0E16; -webkit-text-stroke:0; text-shadow:.05em .05em 0 var(--ink-line);
-  transform:rotate(-3deg); animation:sfStampIn .5s cubic-bezier(.2,1.3,.35,1) .12s both; }
+  transform:rotate(-3deg); animation:sfStampIn .5s cubic-bezier(.2,1.3,.35,1) .34s both; } /* v2.213.0: lands on the slam in its sound (k-open, 0.42 s) */
 body.stamp-page #countdownPanel .cd-num{ font-size:clamp(7rem, 5rem + 12vw, 13rem); }
 /* a phone on its side: the words left, the number right, both between the black
    bars. Stacked, the lower half of the 3, 2, 1 went behind the bottom bar. */

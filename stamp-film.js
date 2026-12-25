@@ -57,6 +57,10 @@ function flecks(x, y, n, spread){
     gone(f, 760);
   }
 }
+/* v2.213.0: what is slammed or sealed first touches its place about 55 ms after it
+   starts (stamp-film.css); its recording hits then, and so do the ring, the ink and the
+   shake. They used to come up to a tenth of a second behind. tests/beats.mjs measures it. */
+var LANDS = 55;
 /* A word slammed on the middle of the screen. */
 function slam(text, opts){
   opts = opts || {};
@@ -71,7 +75,7 @@ function slam(text, opts){
     var c = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     ring(c.x, c.y, true); flecks(c.x, c.y, 18, Math.min(320, window.innerWidth * 0.42));
     shake(opts.shake, true);
-  }, 170);
+  }, LANDS);
   setTimeout(function(){ el.classList.add("sf-out"); }, hold);
   gone(el, hold + 260);
 }
@@ -89,7 +93,7 @@ window.StampFilm = {
     sound("stSlam", { soft: true });
     if (!n || calm()) return;
     var c = centre(n);
-    setTimeout(function(){ ring(c.x, c.y, true); shake(document.getElementById("countdownPanel")); }, 140);
+    setTimeout(function(){ ring(c.x, c.y, true); shake(document.getElementById("countdownPanel")); }, LANDS);
   },
   go: function(text){ slam(text, { hold: 520, cls: "sf-go", sound: "stSlam" }); },
   /* one word stamped: el is the word in the verse */
@@ -125,7 +129,7 @@ window.StampFilm = {
     L().appendChild(g);
     seal(g, text);
     var ms = calm() ? 420 : last ? 1250 : 640;
-    setTimeout(function(){ if (!calm()) flecks(r.left + r.width / 2, r.top + r.height / 2, 12, 150); shake(document.getElementById("testPanel")); }, 130);
+    setTimeout(function(){ if (!calm()) flecks(r.left + r.width / 2, r.top + r.height / 2, 12, 150); shake(document.getElementById("testPanel")); }, LANDS);
     gone(g, ms);
   },
   /* the last ten seconds: once a second; 0 puts everything back */
@@ -175,7 +179,7 @@ window.StampFilm = {
     seal(host, text, true).firstChild.setAttribute("data-i18n", "st.newBest");
     sound("stBest");
     if (calm()) return;
-    setTimeout(function(){ var s = host.querySelector(".sf-seal"); if (s){ var c = centre(s); flecks(c.x, c.y, 20, 170); } }, 150);
+    setTimeout(function(){ var s = host.querySelector(".sf-seal"); if (s){ var c = centre(s); flecks(c.x, c.y, 20, 170); } }, LANDS);
   },
   /* a podium place landing */
   place: function(el, place){
