@@ -8,7 +8,7 @@
 .today-panel .rv-link:hover{ text-decoration:underline; }
 
 html.rv-open, html.rv-open body{ overflow:hidden; }
-.rv-sheet{ position:fixed; inset:0; z-index:1600; display:flex; align-items:flex-start; justify-content:center;
+.rv-sheet{ position:fixed; inset:0; box-shadow:0 160px 0 rgba(6,24,56,.55); z-index:1600; display:flex; align-items:flex-start; justify-content:center;
   padding:max(16px, env(safe-area-inset-top)) 16px 16px; overflow-y:auto;
   background:rgba(6,24,56,.55); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
 .rv-sheet.hidden{ display:none; }

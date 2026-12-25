@@ -90,9 +90,11 @@ html[lang^="ko"] .cn-num span.go{ font-size:16vh; font-size:min(72cqh, 25cqw, 15
 #fvTag{ position:fixed; z-index:1385; left:50%; top:calc(58px + env(safe-area-inset-top, 0px)); pointer-events:none; visibility:hidden; font-family:var(--font-comic);
   font-size:clamp(1.3rem, 1.1rem + .9vw, 1.9rem); letter-spacing:.04em; line-height:1; padding:9px 20px 8px; background:var(--comic-gold); color:#101318;
   border:3px solid var(--ink-line); box-shadow:4px 4px 0 var(--ink-line); transform:translateX(-50%) skewX(-8deg); white-space:nowrap; }
-#fvEdge{ position:fixed; inset:0; z-index:1384; pointer-events:none; opacity:0; box-shadow:inset 0 0 16px 4px rgba(255,194,26,.85); transition:opacity .5s ease; }
+/* sides and top as high as the screen gets when a phone's address bar slides away; the bottom glow is held at the bottom edge by the browser itself */
+#fvEdge{ position:fixed; top:0; left:0; width:100%; height:calc(100vh + 40px); height:calc(100lvh + 40px); z-index:1384; pointer-events:none; opacity:0; color:rgba(255,194,26,.85); box-shadow:inset 0 0 16px 4px; transition:opacity .5s ease; }
+#fvEdge::after{ content:""; position:fixed; left:-30px; right:-30px; bottom:0; height:60px; box-shadow:inset 0 0 16px 4px; clip-path:inset(30px 30px 0 30px); }
 #fvEdge.on{ opacity:1; }
-#fvEdge.hot{ box-shadow:inset 0 0 18px 5px rgba(232,53,43,.9); }
+#fvEdge.hot{ color:rgba(232,53,43,.9); } #fvEdge.hot, #fvEdge.hot::after{ box-shadow:inset 0 0 18px 5px; }
 
 body.fv-page #stageMain{ position:relative; }
 

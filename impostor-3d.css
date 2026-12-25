@@ -52,7 +52,7 @@ body.imp-page #stageMain .i3-places .i3-place.mine{ border-color:var(--accent); 
 /* the clue is shown in the picture: the page's own card stays for screen readers */
 .i3 #impSpot:not(.hidden){ position:absolute; width:1px; height:1px; min-height:0; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); }
 /* behind a scene */
-#imp3dFull{ position:fixed; inset:0; z-index:1499; background:#0D0918; overflow:hidden; }
+#imp3dFull{ position:fixed; inset:0; box-shadow:0 160px 0 #0D0918; z-index:1499; background:#0D0918; overflow:hidden; }
 #imp3dFull > .i3-still{ filter:brightness(.6); }
 .cine.film.solid, .cine.film.soft{ background:none; }
 .cine.film::after{ display:none; }
@@ -73,7 +73,7 @@ body.imp-page #stageMain .i3-places .i3-place.mine{ border-color:var(--accent); 
 .cine-title{ margin:auto 0 !important; } .cine-scene.is-title > :not(.cine-title){ display:none; } .cine-scene:not(.is-title) > .cine-title{ display:none; }
 .cine.film .cine-title{ animation:cineRise .5s cubic-bezier(.2,.8,.2,1) both; }
 /* the places' clash when their votes are level */
-.i3-clash{ position:fixed; inset:0; z-index:1502; overflow:hidden; background:#0D0918; transition:opacity .24s ease; } .i3-clash.out{ opacity:0; }
+.i3-clash{ position:fixed; inset:0; box-shadow:0 160px 0 #0D0918; z-index:1502; overflow:hidden; background:#0D0918; transition:opacity .24s ease; } .i3-clash.out{ opacity:0; }
 .i3-clash > div{ position:absolute; inset:0; }
 .i3-clash img{ width:100%; height:100%; object-fit:cover; display:block; }
 .i3-clash b{ position:absolute; left:50%; top:0; width:92%; text-align:center; color:#FFF; font-size:clamp(1.6rem, 8vw, 3rem); font-weight:800; text-shadow:0 3px 0 #12081F, 0 0 16px #12081F, 0 0 5px #12081F; }

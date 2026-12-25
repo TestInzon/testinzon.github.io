@@ -3,7 +3,7 @@
    page's theme, cinema bars, one card in the light. Loaded by impostor.html
    only. Motion is transform and opacity alone; .still (reduced motion)
    turns every scene into clean cuts. */
-.cine{ position:fixed; inset:0; z-index:1500; overflow:hidden; color:#F4F7FC; text-align:center; opacity:1;
+.cine{ position:fixed; inset:0; box-shadow:0 160px 0 #02050E; /* also under a phone's address bar as it slides away */ z-index:1500; overflow:hidden; color:#F4F7FC; text-align:center; opacity:1;
   display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
 .cine[hidden], .cine-mood[hidden]{ display:none; }
 .cine.solid{ background:radial-gradient(circle at 50% 44%, #12305F 0%, #081634 46%, #030814 100%); cursor:pointer; }
@@ -81,8 +81,10 @@
 .cine-guess.right .is-it{ color:#FFD24A; } .cine-guess.right span:not(.is-it){ opacity:.35; } .cine-guess.gone{ opacity:.45; }
 .cine-guess.wrong{ opacity:.5; text-decoration:line-through; text-decoration-thickness:4px; text-decoration-color:#FF5A4D; }
 .cine-scene > .cine-word{ color:#FFD24A; }
-/* the mood: the edges close in while the room votes or waits on a guess */
-.cine-mood{ position:fixed; inset:0; z-index:1100; pointer-events:none; background:radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(3,10,30,.46) 100%); animation:cineMood 2.3s ease-in-out infinite; }
+/* the mood: the edges close in while the room votes or waits on a guess. As high as the screen gets
+   when a phone's address bar slides away (100lvh): at inset:0 the strip under the bar stayed bright
+   until the finger lifted, and the layer was made anew (the owner: "seems to lag when Im scrolling") */
+.cine-mood{ position:fixed; top:0; left:0; width:100%; height:100vh; height:100lvh; will-change:opacity; contain:strict; z-index:1100; pointer-events:none; background:radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(3,10,30,.46) 100%); animation:cineMood 2.3s ease-in-out infinite; }
 .cine-mood[data-mood="steal"]{ background:radial-gradient(ellipse at 50% 45%, transparent 48%, rgba(122,12,8,.5) 100%); }
 .cine-mood.fast{ animation-duration:1.24s; }
 .cine-mood[data-mood="night"]{ background:radial-gradient(ellipse at 50% 40%, rgba(6,16,44,.18) 30%, rgba(3,8,26,.72) 100%); }

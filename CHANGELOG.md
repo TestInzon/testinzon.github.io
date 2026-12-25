@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.222.0] — 2026-12-25 AEDT — The dark edge no longer lags behind when a phone's address bar slides away
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "the vignette in voting phase seems to lag when Im scrolling down the page (on mobile at least)". **Files:** impostor-cine.css, impostor-3d.css, fv-cine.css, stamp-film.css, stamp-film.js, app.css, review.css, still-here.css, origin.html, tests/check-v22220.js (NEW). No words changed. No Firebase change.
+
+- **Cause:** the layer was as high as the page last heard the screen was. When the address bar slides away the page hears it late (Android when the finger lifts, iPhone in steps), so a strip at the bottom stayed bright and the layer was then made anew. Measured at 390 x 664 to 720: a strip of 56 px, and a new layer each time the bar came or went. Now: 0 px, and one layer throughout.
+- **Fixed:** the vote's edge has the height the screen gets without the bar (100lvh) and a layer of its own.
+- **The same fault elsewhere, fixed too:** the red edge at the end of a round in Stamp the Word, the gold and red edge in Fast & Victorious, Impostor's scenes, the film behind them and the clash of places, the dimmed page behind Home's game card, a friend's card, a review, "Still here?" and Origin's keyboard help. The look is as before.
+- **check-v22220** goes through every fixed full-screen layer on every page; the version before fails it.
+- Tried at phone size on a slowed-down private copy that plays the address bar. No real phone yet.
+
 ## 🚀 [2.221.0] — 2026-12-25 AEDT — Impostor: what is heard never tells who the impostor is
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.220.0). **Asked by:** the owner, 25 Dec 2026, on the card's sound for people playing in one room: "Same for everyone". The top bar: found while looking over Impostor's new mute button on small phones. **Files:** impostor-cine.js, impostor-rounds.js, app.css, tests/check-v22210.js, tests/check-v21000.js, tests/check-v22190.js. EN + KO. No Firebase change.

@@ -29,7 +29,7 @@ function L(){
   if (layer) return layer;
   layer = make("sf-layer", document.body);
   layer.setAttribute("aria-hidden", "true");
-  make("sf-bar sf-top", layer); make("sf-bar sf-bottom", layer); make("sf-edge", layer);
+  make("sf-bar sf-top", layer); make("sf-bar sf-bottom", layer); make("sf-edge", document.body).setAttribute("aria-hidden", "true");
   return layer;
 }
 function again(el, cls){ if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }

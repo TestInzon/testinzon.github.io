@@ -1,6 +1,6 @@
 /* still-here.css — v2.110.0 · the "Still here?" card (still-here.js):
    the cover art's look, on the three game pages. */
-.still{ position:fixed; inset:0; z-index:1500; display:flex; align-items:center; justify-content:center; padding:18px;
+.still{ position:fixed; inset:0; box-shadow:0 160px 0 rgba(10,12,18,.62); z-index:1500; display:flex; align-items:center; justify-content:center; padding:18px;
   background:rgba(10,12,18,.62); opacity:0; transition:opacity .2s ease; }
 .still[hidden]{ display:none; }
 .still.on{ opacity:1; }
