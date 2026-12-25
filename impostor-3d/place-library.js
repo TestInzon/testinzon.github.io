@@ -104,7 +104,7 @@ export default Object.assign(library, {
     finn(T) { coat(T, { c: '#274a78', edge: '#c9a45c', lapel: '#1c385e', btn: '#c9a45c', top: 28, bottom: 16 }); T.bow('#f1e6d2', '#c9a45c', 0.94, 1.0); monocle(T); }, // keeper of the sea charts
     wommy(T) { knit(T, { c: '#6f8a4a', c2: '#e8dcb8', cuff: '#4f6b3a', pat: 'diamond' }); scarf(T, '#b5533a', '#e8c06a'); }, // the archivist, down in the stacks
     lumi(T) { vest(T, { c: '#8a5fa8', edge: '#5f3d7a', btn: '#ffd76a', shirt: '#fdf3e6', cuff: '#8a5fa8', span: 94, side: 64 }); T.bow('#ffd76a', '#e0a93a', 0.93, 1.1); glasses(T, '#ff7aa2'); }, // the storyteller of the children's corner
-    koki(T) { robe(T, { c: '#7d2230', edge: '#fee23d', cut: 0.1 }); }, // the choir gallery's reader, the crest left free
+    koki(T) { robe(T, { c: '#7d2230', edge: '#fee23d', cut: 0.15 }); }, // the choir gallery's reader, the crest left free
     koda(T) { knit(T, { c: '#59606e', c2: '#a9cf8f', cuff: '#3a3f4b', pat: 'stripe' }); T.bow('#7fae62', '#4d6e4b', 0.95); glasses(T, '#3a3f4b'); }, // the night librarian
     paddy(T) { vest(T, { c: '#8a5636', edge: '#5b3420', btn: '#e8c871', shirt: '#dfe8ea', cuff: '#5b3420' }); T.tie('#3b7fa6'); lampHat(T, '#e8c871', '#5b3420'); }, // the treasure-map reader, lamp on the brow
     kiki(T) { coat(T, { c: '#3f6b58', edge: '#e8dcb8', lapel: '#2f5344', btn: '#e8c871', on: p => p.check('#4d7d68', 18, 0.45) }); T.bow('#c8503c', '#8f2a38', 0.95, 1.1); glasses(T, '#c98a44'); }, // the professor of birdsong

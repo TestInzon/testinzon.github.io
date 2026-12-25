@@ -95,7 +95,7 @@ export default Object.assign(train, {
     finn(T) { coat(T, { c: '#f1ece0', edge: '#1f4e86', lapel: '#1f4e86', btn: '#d9a441', top: 24, bottom: 10 }); T.bow('#1f4e86', '#d9a441', 0.94, 1.0); peaked(T, '#f3f1ea', '#1f4e86', '#d9a441', 0.3, { z: 0.12, nod: -0.22, up: -0.08 }); }, // the ship's captain, on land for once
     wommy(T) { shirt(T, { c: '#5a7a9a', cuff: '#3f5a78', on: p => { p.stripes('#e8eef4', 12, 5); p.apron('#3f5a78', '#28405a', 0.76, 58); } }); T.kerchief('#c0392b'); T.hat(HATS.cap('#5a7a9a', '#3f5a78', '#e8eef4', 0.27), -0.03, { side: -0.04, z: 0.06 }); }, // the engine driver
     lumi(T) { vest(T, { c: '#2f8a86', edge: '#d9a441', btn: '#ffd76a', shirt: '#fdf6e6', cuff: '#2f8a86', span: 94, side: 64 }); scarf(T, '#ff9db5', '#fdf6e6'); }, // off to see the sea
-    koki(T) { coat(T, { c: '#7d2230', edge: '#fee23d', lapel: '#5f1824', btn: '#fee23d', top: 26, bottom: 12, belt: '#2a1a14', buckle: '#fee23d', cut: 0.1 }); }, // the guard with the whistle
+    koki(T) { coat(T, { c: '#7d2230', edge: '#fee23d', lapel: '#5f1824', btn: '#fee23d', top: 26, bottom: 12, belt: '#2a1a14', buckle: '#fee23d', cut: 0.15 }); }, // the guard with the whistle
     koda(T) { robe(T, { c: '#5a6a8a', edge: '#a9cf8f', on: p => p.stripes('#6a7a9a', 18, 8, 0.7) }); nightcap(T, '#5a6a8a', '#a9cf8f'); }, // from the sleeping car
     paddy(T) { coat(T, { c: '#4d6e4b', edge: '#8a5a34', lapel: '#8a5a34', btn: '#e8c871', on: p => p.check('#5f8360', 20, 0.45) }); T.tie('#c48a3a'); T.hat(HATS.bowler('#4d6e4b', '#8a5a34', 0.3), -0.04); }, // the travelling salesman, a case full of maps
     kiki(T) { vest(T, { c: '#1d2436', edge: '#d9a441', btn: '#d9a441', shirt: '#fbfaf4', cuff: '#d9a441' }); T.bow('#c0392b', '#8f2a38', 0.95, 1.1); }, // the dining-car waiter

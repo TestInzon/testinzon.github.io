@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.165.0] — 2026-12-25 AEDT — The ten characters, third round: wings, a bill, a flower and glasses that fit
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.164.0). **Asked by:** the owner, 25 Dec 2026: more rounds on the 3D characters "to really match the character sheets". **Files:** characters3d/ (kiki, koki, lumi, maggie, paddy, fit.json), characters3d.js (the files' own number), impostor-3d/ (wardrobe.js, place-library.js, place-lodge.js, place-train.js), tests/check-v21360.js. No words changed. No Firebase change.
+
+- **Kiki, Koki and Maggie** have fuller wings that stand out at the shoulder and reach round the back. **Paddy's** bill is a ridge between the eyes now, so both eyes are whole. **Lumi's** flower faces you from the front and the side.
+- **Fixed in Impostor: glasses and eyeglasses stood beside the eye** as soon as the head turned, because they were level with the beak's tip. They sit on the skin over the eye now. Koki's coat no longer pokes through the scarf.
+- **Koda's closed smile stays:** the sheet draws it for "Happy" and in two of its views, and the open one is the excited face.
+- Seen on a private copy, on software drawing: a full match with bots in Fast & Victorious (phone size, Korean) and Stamp the Word, and an Impostor round with ten in the detective's room, each to its podium; all ten in the clothes of all six places. check-v21360 asks that glasses are placed by the eye.
+
 ## 🚀 [2.164.0] — 2026-12-25 AEDT — Four more places for Impostor: the old library, the night train, the snowy lodge, the forest camp
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "have at least 7 environments ready", "a very lively setting where things are moving around", like "a moving train", with "sound effects of those things"; the lodge with "snowfall from the sky"; and "B rolls like this for all of the scenes". **Files:** impostor-3d/scenery.js, place-library.js, place-train.js, place-lodge.js, place-camp.js (NEW), places.js, film.js, game.js, wardrobe.js, podium3d.js, podium3d-impostor.js, impostor.html, app-common.js, assets/places/, assets/sfx/i3-*.mp3, tools/impostor-3d-sounds.py. **No Firebase change.**

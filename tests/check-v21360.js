@@ -72,6 +72,8 @@ const V = (read("CHANGELOG.md").match(/^## .*?\[(\d+\.\d+\.\d+)\]/m) || [])[1];
 check("the race loads this version's file", new RegExp("from './characters3d\\.js\\?v=" + V.replace(/\./g, "\\.") + "'").test(r3));
 check("drivers face the screen, so their faces can be seen", /this\.who\.lookAt\(camera\.position\)/.test(r3));
 check("no pale seat beside a turned driver", !/th\.seat/.test(bare(r3)));
+const ward = read("impostor-3d/wardrobe.js");
+check("glasses stand on the skin over the eye, not level with the beak's tip", /function eyeSkin\(/.test(ward) && ["glasses", "monocle"].every(n => { const b = ward.slice(ward.indexOf("function " + n + "(")).split("\n")[0]; return /eyeSkin\(T/.test(b) && !/sockets\.face/.test(b); }));
 check("nobody looks cross: no brow pulled down hard", Object.entries(O.EXPRESSIONS).every(([, e]) => (e.tilt || 0) >= -0.3));
 check("the simple figure stands in when a file can't come", /setTimeout\(plain, 6000\)/.test(r3) && /\}, plain\);/.test(r3));
 console.log((fail ? "FAILED" : "OK") + " check-v21360: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
