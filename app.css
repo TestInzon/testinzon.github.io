@@ -1030,7 +1030,7 @@ body.in-round .sidebar{ display:none !important; }
 @media (max-width:1099px){
   body.in-round:has(.sd-chat-pill:not([hidden])) .roundbar{ padding-right:62px; }
   body.in-round .sd-chat-pill{ top:8px; right:12px; bottom:auto; width:38px; height:38px; padding:0; justify-content:center; box-shadow:none; }
-  body.in-round .sd-chat-pill .sd-pill-count{ position:absolute; top:-5px; right:-5px; margin:0; }
+  body.in-round .sd-chat-pill .sd-pill-count{ top:-5px; right:-5px; }
 }
 .leave-round-ask{ display:none; }
 body.in-round .leave-round-ask{ display:block; position:fixed; z-index:71; top:62px; right:10px; width:min(340px, calc(100vw - 20px)); padding:16px; box-sizing:border-box;
@@ -1766,6 +1766,8 @@ html.sd-guest-setup #sdHold{ display:none; }
 .sd-pill-count{ background:var(--red); color:#fff; border-radius:var(--radius-pill); font-size:.75rem;
   font-weight:700; padding:1px 7px; margin-left:7px; }
 .sd-pill-count[hidden]{ display:none; }
+/* The count sits on the button's corner, so a new message never moves the icon. */
+.sd-chat-pill .sd-pill-count{ position:absolute; top:-6px; right:-4px; margin:0; }
 .sd-sheet{ position:fixed; left:0; right:0; bottom:0; height:70dvh; z-index:1150; background:var(--panel);
   border-top:1px solid var(--border); border-radius:20px 20px 0 0; box-shadow:var(--shadow-3);
   transform:translateY(105%); transition:transform .25s cubic-bezier(0.22,0.61,0.21,1);

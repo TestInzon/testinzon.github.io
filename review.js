@@ -652,7 +652,7 @@ function rvText(tr){
 function rvTop(i, n){
   return '<div class="rv-top"><h2 id="rvSheetH">' + esc(rvT("sheetH")) + '</h2>' +
     (n ? '<span class="rv-progress">' + esc(rvT("progress", { i: i, n: n })) + '</span>' : '') +
-    '<button type="button" class="rv-close" id="rvClose" aria-label="' + esc(rvT("close")) + '">✕</button></div>';
+    '<button type="button" class="rv-close" id="rvClose" aria-label="' + esc(rvT("close")) + '"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button></div>';
 }
 function rvWireClose(){
   var c = document.getElementById("rvClose");

@@ -35,13 +35,13 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.192.0">
-<link rel="stylesheet" href="status.css?v=2.192.0">
-<link rel="stylesheet" href="icons.css?v=2.192.0">
-<script src="icons.js?v=2.192.0"></script>
-<script src="ach-toast.js?v=2.192.0"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.192.0">
-<link rel="stylesheet" href="verse-picker.css?v=2.192.0">
+<link rel="stylesheet" href="app.css?v=2.193.0">
+<link rel="stylesheet" href="status.css?v=2.193.0">
+<link rel="stylesheet" href="icons.css?v=2.193.0">
+<script src="icons.js?v=2.193.0"></script>
+<script src="ach-toast.js?v=2.193.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.193.0">
+<link rel="stylesheet" href="verse-picker.css?v=2.193.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -95,24 +95,24 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.192.0">
-<link rel="stylesheet" href="still-here.css?v=2.192.0">
-<link rel="stylesheet" href="stamp-film.css?v=2.192.0">
-<link rel="stylesheet" href="podium3d.css?v=2.192.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.192.0">
-<script src="nav-groups.js?v=2.192.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.193.0">
+<link rel="stylesheet" href="still-here.css?v=2.193.0">
+<link rel="stylesheet" href="stamp-film.css?v=2.193.0">
+<link rel="stylesheet" href="podium3d.css?v=2.193.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.193.0">
+<script src="nav-groups.js?v=2.193.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.192.0">
-<script src="sfx.js?v=2.192.0"></script>
-<script src="plain.js?v=2.192.0"></script>
-<script src="conn.js?v=2.192.0"></script>
-<script src="leave-seat.js?v=2.192.0"></script>
-<script src="tally.js?v=2.192.0"></script>
-<script src="liquid-glass.js?v=2.192.0" defer></script>
-<script src="visits.js?v=2.192.0" async></script>
-<link rel="stylesheet" href="lobby.css?v=2.192.0">
-<link rel="stylesheet" href="live.css?v=2.192.0">
-<script src="lobby.js?v=2.192.0"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.193.0">
+<script src="sfx.js?v=2.193.0"></script>
+<script src="plain.js?v=2.193.0"></script>
+<script src="conn.js?v=2.193.0"></script>
+<script src="leave-seat.js?v=2.193.0"></script>
+<script src="tally.js?v=2.193.0"></script>
+<script src="liquid-glass.js?v=2.193.0" defer></script>
+<script src="visits.js?v=2.193.0" async></script>
+<link rel="stylesheet" href="lobby.css?v=2.193.0">
+<link rel="stylesheet" href="live.css?v=2.193.0">
+<script src="lobby.js?v=2.193.0"></script>
 </head>
 <body class="game-page stamp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -128,7 +128,7 @@
 <div class="game-bg" aria-hidden="true"></div>
 <div id="topbar"></div>
 <div id="sidebar"></div>
-<div class="roundbar" id="roundbar"><span class="round-label" id="roundLabel"></span><button type="button" class="round-exit lv3-ic lv3-ic-sound" id="roundMuteBtn" aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria" aria-pressed="false"></button><button type="button" class="round-exit" id="roundExitBtn" aria-label="Exit round" data-i18n-aria="sd.exitAria">✕</button></div>
+<div class="roundbar" id="roundbar"><span class="round-label" id="roundLabel"></span><button type="button" class="round-exit lv3-ic lv3-ic-sound" id="roundMuteBtn" aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria" aria-pressed="false"></button><button type="button" class="round-exit" id="roundExitBtn" aria-label="Exit round" data-i18n-aria="sd.exitAria"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button></div>
 <!-- v2.2.9 (the owner: "let's do the same for the showdown with the word
      Showdown under it"): the hero band replaces the old brand header,
      mirroring the sign-in page (v2.2.6) and Origin (v2.8.7) — the
@@ -202,7 +202,7 @@ try {
       <button type="button" class="sd-strip-chat" id="railStripChatBtn" aria-label="Open chat" data-i18n-aria="sd.openChat"><span class="tp-ic tp-ic-chat" aria-hidden="true"></span><span class="sd-badge-count" id="railUnread" hidden>0</span></button>
     </div>
     <div class="sd-rail-body">
-      <div class="sd-rail-head"><span class="sd-rail-title" id="railTitle" data-i18n="sd.playersTab">Players</span><span class="sd-rail-code" id="railCode"></span><button type="button" class="sd-rail-toggle" id="railToggleBtn" aria-label="Collapse the side panel" data-i18n-aria="sd.railCollapse">›</button></div>
+      <div class="sd-rail-head"><span class="sd-rail-title" id="railTitle" data-i18n="sd.playersTab">Players</span><span class="sd-rail-code" id="railCode"></span><button type="button" class="sd-rail-toggle" id="railToggleBtn" aria-label="Collapse the side panel" data-i18n-aria="sd.railCollapse"><span class="tp-ic tp-ic-right" aria-hidden="true"></span></button></div>
       <div class="sd-rail-players" id="railPlayersSlot"></div>
       <div class="sd-rail-chat" id="railChatSlot"></div>
     </div>
@@ -245,7 +245,7 @@ try {
   <div class="sd-sheet-tabs">
     <button type="button" class="sd-tab" id="sheetTabPlayers" data-i18n="sd.playersTab">Players</button>
     <button type="button" class="sd-tab active" id="sheetTabChat" data-i18n="sd.chatTab">Chat</button>
-    <button type="button" class="sd-sheet-close" id="sheetCloseBtn" aria-label="Close chat" data-i18n-aria="sd.closeChat">✕</button>
+    <button type="button" class="sd-sheet-close" id="sheetCloseBtn" aria-label="Close chat" data-i18n-aria="sd.closeChat"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button>
   </div>
   <div class="sd-sheet-slot" id="sheetPlayersSlot" hidden></div>
   <div class="sd-sheet-slot" id="sheetChatSlot"></div>
@@ -253,7 +253,7 @@ try {
 <div id="sdAnnounce" class="sd-announce" hidden><canvas class="sd-announce-canvas" id="sdAnnounceCloud" width="380" height="260"></canvas><div class="sd-announce-content" id="sdAnnounceContent"></div></div>
 <div id="peekOverlay" class="peek-overlay" hidden>
   <div class="peek-card">
-    <div class="peek-head"><b id="peekTitle" data-i18n="sd.peek">Peek at the text</b><button type="button" class="sd-sheet-close" id="peekCloseBtn" aria-label="Close" data-i18n-aria="common.close">✕</button></div>
+    <div class="peek-head"><b id="peekTitle" data-i18n="sd.peek">Peek at the text</b><button type="button" class="sd-sheet-close" id="peekCloseBtn" aria-label="Close" data-i18n-aria="common.close"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button></div>
     <div id="peekText"></div>
   </div>
 </div>
@@ -655,7 +655,7 @@ try {
          wiring) now opens from Invite friends or an open seat, as a
          pop-over card — it no longer stretches the lobby. -->
     <div class="lv3-pop" id="lvInvitePop" role="dialog" aria-labelledby="lvInviteTitle" hidden>
-      <div class="lv3-pop-head"><b id="lvInviteTitle" data-i18n="sd.lv.inviteFriends">Invite friends</b><button type="button" class="lv3-pop-x" id="lvInviteClose" aria-label="Close" data-i18n-aria="common.close">✕</button></div>
+      <div class="lv3-pop-head"><b id="lvInviteTitle" data-i18n="sd.lv.inviteFriends">Invite friends</b><button type="button" class="lv3-pop-x" id="lvInviteClose" aria-label="Close" data-i18n-aria="common.close"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button></div>
       <div id="lobbyInviteArea" class="hidden">
         <p class="note u-flat" data-i18n="sd.lv.inviteNote">Tick friends, then send. The invite shows on their homepage.</p>
         <div class="invite-list" id="inviteFriendsList"></div>
@@ -848,22 +848,22 @@ try {
      (the owner, 25 Dec 2026). The same line on all three games: tests/check-v21600.js. -->
 <footer class="voiced-by" data-i18n="credit.voiced">Voiced by elevenlabs.io</footer>
 
-<script src="translations-niv2011.js?v=2.192.0"></script>
-<script src="translations-niv1984.js?v=2.192.0"></script>
-<script src="translations-korean.js?v=2.192.0"></script>
-<script src="firebase-config.js?v=2.192.0"></script>
-<script src="status.js?v=2.192.0"></script>
-<script src="app-common.js?v=2.192.0"></script>
-<script src="still-here.js?v=2.192.0"></script>
-<script src="race-bar.js?v=2.192.0"></script>
-<script src="live.js?v=2.192.0"></script>
-<script src="fair.js?v=2.192.0"></script>
-<script src="stamp-words.js?v=2.192.0"></script>
-<script src="stamp-film.js?v=2.192.0"></script>
-<script src="podium3d.js?v=2.192.0"></script>
+<script src="translations-niv2011.js?v=2.193.0"></script>
+<script src="translations-niv1984.js?v=2.193.0"></script>
+<script src="translations-korean.js?v=2.193.0"></script>
+<script src="firebase-config.js?v=2.193.0"></script>
+<script src="status.js?v=2.193.0"></script>
+<script src="app-common.js?v=2.193.0"></script>
+<script src="still-here.js?v=2.193.0"></script>
+<script src="race-bar.js?v=2.193.0"></script>
+<script src="live.js?v=2.193.0"></script>
+<script src="fair.js?v=2.193.0"></script>
+<script src="stamp-words.js?v=2.193.0"></script>
+<script src="stamp-film.js?v=2.193.0"></script>
+<script src="podium3d.js?v=2.193.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.192.0"></script>
+<script src="safe.js?v=2.193.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -1717,8 +1717,8 @@ function mpDrawRoom(room){
       '<span class="lv-say" data-lv-say="' + escapeHTML(p.playerId) + '"></span></span>' +
       (state ? '<span class="seat-pill ' + pillCls + '" data-pill></span>' : "") +
       acctAddButtonHTML(p) +
-      (showBotRemove ? '<button type="button" class="bot-remove" data-remove-bot="' + escapeHTML(p.playerId) + '" aria-label="' + escapeHTML(RRG.t("sd.removeBot")) + '">✕</button>' : "") +
-      (isMe ? "" : '<button type="button" class="row-menu-btn" data-menu-for="' + escapeHTML(p.playerId) + '" aria-label="' + escapeHTML(RRG.t("sd.playerOptions")) + '">⋯</button>') +
+      (showBotRemove ? '<button type="button" class="bot-remove" data-remove-bot="' + escapeHTML(p.playerId) + '" aria-label="' + escapeHTML(RRG.t("sd.removeBot")) + '"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button>' : "") +
+      (isMe ? "" : '<button type="button" class="row-menu-btn" data-menu-for="' + escapeHTML(p.playerId) + '" aria-label="' + escapeHTML(RRG.t("sd.playerOptions")) + '"><span class="tp-ic tp-ic-dots" aria-hidden="true"></span></button>') +
       "</span></li>";
   }).join("") + (room.status === "lobby" && window.TPLobby ? TPLobby.openSeatsHTML(players.length, MP_MAX_PLAYERS) : "");
   // v2.93.0: the rows are rebuilt only when a seat really changes; the
@@ -7100,7 +7100,7 @@ function sdSyncStageChrome(d){
     try { const v = sessionStorage.getItem("tp_rail_collapsed"); if (v !== null) collapsed = v === "1"; } catch(e){}
     if (collapsed === null) collapsed = window.innerWidth < 1280;
     root.setAttribute("data-rail", collapsed ? "collapsed" : "open");
-    $("railToggleBtn").textContent = collapsed ? "‹" : "›";
+    $("railToggleBtn").innerHTML = RRG.ic(collapsed ? "left" : "right");
     $("railToggleBtn").setAttribute("aria-label", RRG.t(collapsed ? "sd.expandRail" : "sd.collapseRail"));
     // The strip's avatar stack mirrors the room.
     const stack = $("railStripAvatars");

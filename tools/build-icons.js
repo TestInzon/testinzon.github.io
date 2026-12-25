@@ -34,6 +34,12 @@ const ICONS = {
   bell:     "<path d='M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z'/><path d='M10 20.5a2.2 2.2 0 0 0 4 0'/>",
   key:      "<circle cx='7.5' cy='15.5' r='4'/><path d='M10.4 12.6L20 3'/><path d='M16.5 6.5l2.5 2.5M14 9l2 2'/>",
   signout:  "<path d='M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4'/><path d='M15 8l4 4-4 4'/><path d='M19 12H9.5'/>",
+  // signs that stand alone in a button: drawn, because a typed sign sits where the device's font puts it
+  menu:     "<path d='M4 6.5h16M4 12h16M4 17.5h16'/>",
+  dots:     "<g fill='%23000' stroke='none'><circle cx='4.5' cy='12' r='2.1'/><circle cx='12' cy='12' r='2.1'/><circle cx='19.5' cy='12' r='2.1'/></g>",
+  left:     "<path d='M15.25 5.5L8.75 12l6.5 6.5'/>",
+  right:    "<path d='M8.75 5.5l6.5 6.5-6.5 6.5'/>",
+  minus:    "<path d='M5 12h14'/>",
   plus:     "<path d='M12 5v14M5 12h14'/>",
   trash:    "<path d='M4 6.5h16'/><path d='M9 6.5V4.5h6v2'/><path d='M6 6.5l1 13a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5l1-13'/><path d='M10 10.5v6M14 10.5v6'/>",
   copy:     "<rect x='8.5' y='8.5' width='12' height='12' rx='2'/><path d='M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3'/>",
@@ -76,7 +82,13 @@ const ICONS = {
 };
 const enc = s => s.replace(/</g, "%3C").replace(/>/g, "%3E").replace(/#/g, "%23").replace(/"/g, "'");
 const HEAD = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'>";
-function svg(k){ return HEAD + ICONS[k].replace(/%23/g, "#") + "</svg>"; }
+// How far each drawing's middle is from the middle of its square (measured as painted): it is
+// moved back by that much, so an icon alone in a button stands in the middle. Not play: a
+// triangle looks centred when its point is a little further out.
+const OFF = { user:[0,.5], users:[0,.5], userplus:[.5,.5], book:[0,.5], gamepad:[0,1], bell:[0,1.4], key:[-.25,-.75], signout:[-.5,0], trash:[0,.75], inbox:[0,1],
+  search:[.5,.5], star:[0,-.55], chart:[0,2], trophy:[0,.5], flag:[-.5,.25], chat:[0,1.07], puzzle:[-1.5,1], vote:[0,.5], heart:[0,.45], letters:[-.25,.5] };
+const mid = k => OFF[k] ? "<g transform='translate(" + -OFF[k][0] + " " + -OFF[k][1] + ")'>" + ICONS[k] + "</g>" : ICONS[k];
+function svg(k){ return HEAD + mid(k).replace(/%23/g, "#") + "</svg>"; }
 function css(){
   const vars = Object.keys(ICONS).map(k => "  --tp-i-" + k + ":url(\"data:image/svg+xml," + enc(svg(k)) + "\");").join("\n");
   const cls = Object.keys(ICONS).map(k => ".tp-ic-" + k + "{ --tp-i:var(--tp-i-" + k + "); }").join("\n");
@@ -92,8 +104,13 @@ function css(){
     "/* colour for a status dot (bot level, the results legend, the race crown) */\n" +
     ".tp-c-green{ background:#12B76A !important; } .tp-c-amber{ background:#F5A524 !important; } .tp-c-orange{ background:#F97316 !important; }\n" +
     ".tp-c-red{ background:#E5484D !important; } .tp-c-gold{ background:#E8B007 !important; }\n" +
-    "/* where an icon stands alone (menu icons, the big mail mark, chat buttons) it needs no gap */\n" +
-    ".sb-icon > .tp-ic, .ob-mail > .tp-ic, .big > .tp-ic, .sd-strip-chat > .tp-ic, .track-art-wrap > .tp-ic{ margin-right:0; }\n" +
+    "/* An icon alone in a button has no label beside it, so no gap (the owner, 25 Dec 2026:\n" +
+    "   a gap for a label that isn't there pushed the chat icon to the left). A button that\n" +
+    "   shows only an icon always carries an aria-label: that is how it is known here, so\n" +
+    "   nobody has to add it to a list. tests/check-v21930.js holds both sides to it. */\n" +
+    ":is(button, a, summary, kbd, [role=\"button\"])[aria-label] > .tp-ic:is(:only-child, :has(+ [class*=\"count\"]), :has(+ [class*=\"badge\"]), :has(+ [class*=\"unread\"])){ display:block; margin:0 auto; pointer-events:none; }\n" +
+    "/* circles that aren't buttons and hold only an icon */\n" +
+    ".sb-icon > .tp-ic, .ob-mail > .tp-ic, .big > .tp-ic, .track-art-wrap > .tp-ic, .pp-identity-arrow > .tp-ic{ margin-right:0; }\n" +
     "/* flex rows that already space their children with gap (Home's grand headings) */\n" +
     "body.grand .panel > h2 > .tp-ic{ margin-right:0; }\n" +
     "h1 > .tp-ic:has(+ .gold){ color:var(--accent, #0A5BD3); }\n" +

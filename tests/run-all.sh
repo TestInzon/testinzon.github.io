@@ -7,5 +7,7 @@ for f in tests/check-v2*.js; do
   out=$(node "$f" 2>&1) || { fail=1; echo "$out" | grep -v "^PASS" | head -20; }
   echo "$out" | tail -1
 done
+# every sign in its button, measured as painted (needs a browser; says NOT RUN without one)
+node tests/center.mjs 2>&1 || fail=1
 [ $fail -eq 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit $fail

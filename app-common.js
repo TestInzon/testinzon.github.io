@@ -751,9 +751,9 @@ function createCarousel(container, options){
   container.appendChild(stage);
   const nav = document.createElement("div");
   nav.className = "car-nav";
-  nav.innerHTML = '<button type="button" class="car-arrow" data-car-prev aria-label="' + rrgT("carousel.prev") + '">‹</button>' +
+  nav.innerHTML = '<button type="button" class="car-arrow" data-car-prev aria-label="' + rrgT("carousel.prev") + '"><span class="tp-ic tp-ic-left" aria-hidden="true"></span></button>' +
     '<span class="car-front-name"></span>' +
-    '<button type="button" class="car-arrow" data-car-next aria-label="' + rrgT("carousel.next") + '">›</button>';
+    '<button type="button" class="car-arrow" data-car-next aria-label="' + rrgT("carousel.next") + '"><span class="tp-ic tp-ic-right" aria-hidden="true"></span></button>';
   container.appendChild(nav);
   const nameEl = nav.querySelector(".car-front-name");
   function offsetFor(i){
@@ -1871,7 +1871,7 @@ function achPopEnsure(){
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-label", rrgT("ach.details"));
   el.innerHTML =
-    '<button type="button" class="ach-pop-x" aria-label="' + rrgT("common.close") + '">✕</button>' +
+    '<button type="button" class="ach-pop-x" aria-label="' + rrgT("common.close") + '"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button>' +
     '<div class="ach-pop-head"><span class="ach-pop-badge"></span><span class="ach-pop-name"></span></div>' +
     '<div class="ach-pop-how"></div>' +
     '<div class="ach-pop-meta"></div>';
@@ -6764,7 +6764,7 @@ function renderShell(){
       // to the true state (the drawer's open class at ≤899px, the
       // remembered sidebar state on desktop), not a hard-coded
       // placeholder that a later sync has to correct.
-      '<button type="button" class="tb-menu" id="sbToggleBtn" aria-label="' + rrgDoorBadgeLabel(doorTotal) + '" aria-controls="projSidebar" aria-expanded="' + (rrgMenuOpenNow() ? "true" : "false") + '">☰' +
+      '<button type="button" class="tb-menu" id="sbToggleBtn" aria-label="' + rrgDoorBadgeLabel(doorTotal) + '" aria-controls="projSidebar" aria-expanded="' + (rrgMenuOpenNow() ? "true" : "false") + '"><span class="tp-ic tp-ic-menu" aria-hidden="true"></span>' +
       // v2.18.3: the door badge — the combined waiting count on
       // the button itself (see rrgDoorBadgeCount). aria-hidden:
       // the button's label carries the count for assistive tech.
@@ -7216,7 +7216,7 @@ function renderProfilePanel(){
     '<a class="pp-head pp-identity" href="profile.html">' + avatarHTML(idn) +
       '<div class="pp-head-main"><b>' + escapeHTML(idn.name || (idn.guest ? rrgT("shell.guest") : rrgT("shell.player"))) + "</b>" +
       '<span class="desc-line">' + escapeHTML(idn.description || rrgT("common.noDesc")) + "</span></div>" +
-      '<span class="pp-identity-arrow" aria-hidden="true">›</span></a>' +
+      '<span class="pp-identity-arrow" aria-hidden="true"><span class="tp-ic tp-ic-right" aria-hidden="true"></span></span></a>' +
     // v2.37.0: a Settings row of its own, for guests too (the
     // Account section's All settings row is retired — same
     // destination, and this is the button the owner asked for).
@@ -7796,7 +7796,7 @@ function rrgFpEl(){
     el.hidden = true;
     el.innerHTML =
       '<div class="tc-card" role="dialog" aria-modal="true" aria-label="' + rrgT("home.fpAria") + '" data-i18n-aria="home.fpAria">' +
-        '<button type="button" class="tc-close" id="fpClose" aria-label="' + rrgT("common.close") + '" data-i18n-aria="common.close">✕</button>' +
+        '<button type="button" class="tc-close" id="fpClose" aria-label="' + rrgT("common.close") + '" data-i18n-aria="common.close"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button>' +
         '<div class="fp-body" id="fpBody"></div>' +
       '</div>';
     document.body.appendChild(el);
@@ -8105,7 +8105,7 @@ function rrgGameCardEl(){
   el.hidden = true;
   el.innerHTML =
     '<div class="tc-card" role="dialog" aria-modal="true" aria-labelledby="tcTitle">' +
-      '<button type="button" class="tc-close" id="tcClose" aria-label="' + rrgT("common.close") + '">✕</button>' +
+      '<button type="button" class="tc-close" id="tcClose" aria-label="' + rrgT("common.close") + '"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button>' +
       '<div class="tc-cover"><img id="tcCover" alt=""></div>' +
       '<div class="tc-body">' +
         '<div class="tc-head"><img class="tc-icon" id="tcIcon" alt=""><h2 class="tc-title" id="tcTitle"></h2></div>' +

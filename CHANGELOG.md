@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.193.0] — 2026-12-25 AEDT — Every sign in the middle of its button
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026 ("can we center the chat icon in the chat bubble at the bottom right of the lobby on phone? how can we prevent this lack of centering that we've seen twice now"). **Files:** tools/build-icons.js, icons.css, app.css, lobby.css, the three games, origin.html, friends.html, app-common.js, review.js, tests/center.mjs, tests/check-v21930.js, tests/run-all.sh. EN + KO.
+
+- **The chat button** in Impostor's lobby: its icon stood 3 px left and 1 px low. It kept the gap that is there for a label beside it. The three games now have the same button, and the count of new messages sits on its corner, so it never moves the icon.
+- **Why it can't come back:** an icon alone in a button gets no label gap by itself; before, each such place had to be added to a list, and this one was missed.
+- **Signs are drawn, not typed:** the close, menu, three dots, plus, minus and arrow signs stood where the device's font put them, up to 2 px off. 25 drawings are moved to the middle of their square.
+- **New check:** tests/center.mjs opens every page at phone and computer size, measures the painted pixels of about 220 signs, and fails when one stands off the middle.
+- **Fixed:** the button that removes a bot in Fast & Victorious had no name for a screen reader.
+
 ## 🚀 [2.192.0] — 2026-12-25 AEDT — Recorded sounds by Kenney come first, where they fit
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: "prioritise Kenney's sounds but make sure they do fit the scenes". **Files:** sfx.js, stamp.html, stamp-film.js, assets/sfx/k-*.mp3 (27 NEW, 183 kB in all), tools/kenney-sounds.py (NEW, cuts them), tests/check-v21920.js (NEW), every page (`?v=2.192.0`). The same in English and Korean. No Firebase change.
