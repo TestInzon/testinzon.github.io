@@ -35,11 +35,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.118.0">
-<link rel="stylesheet" href="status.css?v=2.118.0">
-<link rel="stylesheet" href="icons.css?v=2.118.0">
-<script src="icons.js?v=2.118.0"></script>
-<script src="ach-toast.js?v=2.118.0"></script>
+<link rel="stylesheet" href="app.css?v=2.119.0">
+<link rel="stylesheet" href="status.css?v=2.119.0">
+<link rel="stylesheet" href="icons.css?v=2.119.0">
+<script src="icons.js?v=2.119.0"></script>
+<script src="ach-toast.js?v=2.119.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -89,6 +89,7 @@
   try {
     if (/[?&](oobCode|mode=signIn)/.test(window.location.search)) return;
     if (window.sessionStorage && window.sessionStorage.getItem("rrgNoAutoHome")) return;
+    if (/[?&]pw=new(&|$)/.test(window.location.search)) return; // v2.119.0: back from choosing a new password, here to sign in
     // v2.13.0: an Add account in flight must never be bounced home
     // by the ACTIVE account's cached profile — this page is signing
     // in a different account, in its own slot.
@@ -136,14 +137,14 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.118.0">
-<script src="nav-groups.js?v=2.118.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.119.0">
+<script src="nav-groups.js?v=2.119.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.118.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.118.0">
-<script src="sfx.js?v=2.118.0"></script>
-<script src="conn.js?v=2.118.0"></script>
-<script src="liquid-glass.js?v=2.118.0" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.119.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.119.0">
+<script src="sfx.js?v=2.119.0"></script>
+<script src="conn.js?v=2.119.0"></script>
+<script src="liquid-glass.js?v=2.119.0" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -178,7 +179,10 @@
       <li data-i18n-html="signin.benefit3"><b>Keep your friends</b> — add them once, play together any time</li>
       <li data-i18n-html="signin.benefit4"><b>Your name &amp; character</b> — recognised everywhere in the project</li>
     </ul>
-    <button type="button" class="primary ob-wide" id="choiceSignInBtn" data-i18n="signin.signInCreate">Sign in / Create account</button>
+    <div class="ob-two">
+      <button type="button" class="primary ob-wide" id="choiceCreateBtn" data-i18n="pw.create">Create account</button>
+      <button type="button" class="ob-wide" id="choiceSignInBtn" data-i18n="pw.signIn">Sign in</button>
+    </div>
     <button type="button" class="ob-wide" id="choiceGuestBtn" data-i18n="signin.guest">Continue as guest</button>
     <p class="ob-note" id="guestNote" data-i18n="signin.guestNote">Guests play in full — just no saved stats, friends or personal trackers. You can sign in any time.</p>
     <p class="ob-note hidden" id="cementNote" data-i18n="signin.cementNote">Making your guest profile into an account: sign in or create your account below, and your name, character and description carry across. Your stats start fresh.</p>
@@ -186,20 +190,48 @@
   </div>
 
   <div class="ob-step hidden" id="stepEmail">
-    <h2 data-i18n="signin.signInH">Sign in</h2>
-    <p class="ob-sub" data-i18n="signin.quickWay">The quick way in — no email to wait for.</p>
+    <h2 id="emailH" data-i18n="signin.signInH">Sign in</h2>
+    <p class="ob-tell hidden" id="emailTell" role="status"></p>
+    <p class="ob-sub" data-i18n="signin.quickWay">One tap with the Google account you already have.</p>
     <button type="button" class="ob-google ob-wide" id="googleBtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> <span data-i18n="signin.google">Continue with Google</span></button>
     <p class="field-error" id="googleError"></p>
-    <div class="ob-divider"><span data-i18n="signin.orEmail">or use an email link</span></div>
-    <p class="ob-sub" data-i18n="signin.magicSub">No password to remember — we email you a magic sign-in link. Tap it and you're in.</p>
-    <div class="ob-field">
-      <label for="emailInput" data-i18n="signin.email">Email</label>
-      <input type="email" id="emailInput" placeholder="you@example.com" autocomplete="email">
-    </div>
-    <p class="field-error" id="emailError"></p>
-    <button type="button" class="primary ob-wide" id="sendLinkBtn" data-i18n="signin.sendLink">Email me a sign-in link</button>
-    <p class="ob-note" data-i18n="signin.spamNote">The link is emailed from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
+    <div class="ob-divider"><span data-i18n="signin.orEmail">or use your email</span></div>
+    <!-- v2.119.0: a real form with the usual names, so phones offer to
+         save the password and to fill it in. -->
+    <form id="pwForm" novalidate>
+      <div class="ob-field">
+        <label for="emailInput" data-i18n="signin.email">Email</label>
+        <input type="email" id="emailInput" name="email" placeholder="you@example.com" autocomplete="username" autocapitalize="none" spellcheck="false">
+      </div>
+      <div class="ob-field">
+        <label for="pwInput" data-i18n="pw.password">Password</label>
+        <span class="pw-wrap"><input type="password" id="pwInput" name="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="200" aria-describedby="pwHint emailError"><button type="button" id="pwShowBtn" data-i18n="pw.show" aria-controls="pwInput">Show</button></span>
+        <p class="ob-hint" id="pwHint" data-i18n="pw.hint">At least 8 characters. A few words together are easy to remember.</p>
+      </div>
+      <p class="field-error" id="emailError" role="alert"></p>
+      <button type="submit" class="primary ob-wide" id="pwGoBtn" data-i18n="pw.signIn">Sign in</button>
+    </form>
+    <button type="button" class="ob-textbtn" id="pwForgotBtn" data-i18n="pw.forgot">Forgot or never set a password?</button>
+    <button type="button" class="ob-textbtn" id="pwModeBtn" data-i18n="pw.toCreate">New here? Create an account</button>
+    <button type="button" class="ob-textbtn" id="sendLinkBtn" data-i18n="signin.sendLink">Email me a sign-in link</button>
     <button type="button" class="ob-textbtn" id="emailBackBtn" data-i18n="common.back">← Back</button>
+  </div>
+
+  <div class="ob-step hidden" id="stepReset">
+    <div class="ob-mail"><span class="tp-ic tp-ic-lock" aria-hidden="true"></span></div>
+    <h2 data-i18n="pw.resetH">Set a new password</h2>
+    <form id="resetForm" novalidate>
+      <p class="ob-sub" data-i18n="pw.resetSub">We'll email you a link to choose one. Your name, friends and progress stay as they are.</p>
+      <div class="ob-field">
+        <label for="resetEmailInput" data-i18n="signin.email">Email</label>
+        <input type="email" id="resetEmailInput" name="email" placeholder="you@example.com" autocomplete="username" autocapitalize="none" spellcheck="false">
+      </div>
+      <p class="field-error" id="resetError" role="alert"></p>
+      <button type="submit" class="primary ob-wide" id="resetBtn" data-i18n="pw.resetBtn">Email me the link</button>
+    </form>
+    <p class="ob-tell hidden" id="resetDone" role="status"></p>
+    <p class="ob-note" data-i18n="pw.spam">It comes from noreply@thirteen-pages-project.firebaseapp.com. Look in your spam folder too.</p>
+    <button type="button" class="ob-textbtn" id="resetBackBtn" data-i18n="pw.backSignIn">← Back to sign in</button>
   </div>
 
   <div class="ob-step hidden" id="stepSent">
@@ -235,15 +267,6 @@
     <div class="ob-mail"><span class="tp-ic tp-ic-check" aria-hidden="true"></span></div>
     <h2 data-i18n="signin.verifiedH">Verified!</h2>
     <p class="ob-sub" data-i18n="signin.verifiedSub">You may now close this tab — your other device is being signed in.</p>
-  </div>
-
-  <div class="ob-step hidden" id="stepLinkGoogle">
-    <h2 data-i18n="signin.linkGoogleH">That email already has an account</h2>
-    <p class="ob-sub"><b id="linkGoogleEmail">Your email</b><span data-i18n="signin.linkGooglePost"> already signs in with an email link — so Google can't simply be added as a second, separate account (you'd end up with two accounts, and your progress lives in the first one).</span></p>
-    <p class="ob-sub" data-i18n="signin.linkGoogleP2">Instead: sign in once with an email link, and we'll connect Google to this same account automatically. From then on, either way in works — same name, same progress.</p>
-    <button type="button" class="primary ob-wide" id="linkGoogleSendBtn" data-i18n="signin.sendLink">Email me a sign-in link</button>
-    <p class="ob-note" data-i18n="signin.spamNote">The link is emailed from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.</p>
-    <button type="button" class="ob-textbtn" id="linkGoogleBackBtn" data-i18n="common.back">← Back</button>
   </div>
 
   <div class="ob-step hidden" id="stepConfirmEmail">
@@ -329,6 +352,7 @@
     <p class="ob-sub" id="doneSub" data-i18n="signin.doneSubAcct">Your stats, personal trackers and friends will now be saved every time you play.</p>
     <p class="ob-done-code" id="doneCodeWrap"><span data-i18n="signin.friendCodeLine">Your friend code: </span><span class="friend-code" id="doneCode">------</span></p>
     <p class="ob-note" id="doneCodeNote" data-i18n="signin.doneCodeNote">Share your friend code so friends can add you.</p>
+    <p class="ob-note hidden" id="doneConfirmNote"></p>
     <p class="ob-note hidden" id="doneGuestNote" data-i18n="signin.doneGuestNote">You're playing as a guest — this profile lives on this device only. Sign in any time to save it forever.</p>
     <button type="button" class="primary ob-wide" id="doneHomeBtn" data-i18n="signin.goHome">Go to your homepage</button>
   </div>
@@ -336,13 +360,13 @@
   <p class="note u-center" id="flowStatus"></p>
 </div>
 
-<script src="firebase-config.js?v=2.118.0"></script>
+<script src="firebase-config.js?v=2.119.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.118.0"></script>
+<script src="safe.js?v=2.119.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.118.0"></script>
-<script src="app-common.js?v=2.118.0"></script>
+<script src="status.js?v=2.119.0"></script>
+<script src="app-common.js?v=2.119.0"></script>
 <script>
 "use strict";
 // ── Sign-in / entry page ──
@@ -371,6 +395,7 @@ if (ADD_MODE){
   $("choiceGuestBtn").classList.add("hidden");
   $("guestNote").classList.add("hidden");
 }
+const PW_RETURN = /[?&]pw=new(&|$)/.test(window.location.search);
 function setStatus(msg){ $("flowStatus").textContent = msg || ""; }
 function shake(){
   const card = $("flowCard");
@@ -378,7 +403,7 @@ function shake(){
   void card.offsetWidth;
   card.classList.add("shake");
 }
-const STEP_IDS = ["stepLoading", "stepChoice", "stepEmail", "stepSent", "stepPair", "stepVerified", "stepLinkGoogle", "stepConfirmEmail", "stepLinkProblem", "stepName", "stepAvatar", "stepDesc", "stepDone"];
+const STEP_IDS = ["stepLoading", "stepChoice", "stepEmail", "stepSent", "stepPair", "stepVerified", "stepReset", "stepConfirmEmail", "stepLinkProblem", "stepName", "stepAvatar", "stepDesc", "stepDone"];
 function showStep(step){
   // v2.116.0: each step opens at its top, not where the last one was scrolled to
   if (flow.step !== step && window.scrollY > 0) window.scrollTo(0, 0);
@@ -513,10 +538,17 @@ function startProfileFlow(mode){
 function refreshChoice(){
   const off = !RRG.available;
   $("choiceSignInBtn").disabled = off;
+  $("choiceCreateBtn").disabled = off;
   $("acctOffNote").classList.toggle("hidden", !off);
 }
 function route(){
   if (!RRG.ready || flow.routed || flow.suppressRoute) return;
+  if (RRG.user && !RRG.profile) return; // v2.119.0: still loading; it reports again when it has the profile
+  if (PW_RETURN && !RRG.user){ // the link in the email brought them back to sign in
+    if (flow.step === "loading"){ tellEmail("pw.useNew"); openEmailStep("signin"); }
+    refreshChoice();
+    return;
+  }
   if (RRG.user && RRG.profileComplete()){
     // v2.41.0: a cement journey that ends by signing into
     // an EXISTING account keeps that account's identity —
@@ -596,30 +628,6 @@ async function sendLink(){
     $("sendLinkBtn").disabled = false;
   }
 }
-// The account-exists panel's send (v2.5.16's detour): a PLAIN link,
-// exactly as before v2.18.0 — its job is to sign THIS browser in so
-// the stashed Google credential can be linked onto the account, so
-// it deliberately carries no hand-off.
-async function sendLinkPlain(){
-  const email = $("emailInput").value.trim();
-  const errorEl = $("emailError");
-  if (!RRG.validEmail(email)){
-    errorEl.textContent = RRG.t("signin.enterEmail");
-    $("emailInput").focus();
-    return;
-  }
-  errorEl.textContent = "";
-  try {
-    await RRG.sendLink(email);
-    showSent(email, false);
-  } catch(e){
-    errorEl.textContent = RRG.t("signin.sendFailed");
-    // The account-exists panel's error field lives on the (hidden)
-    // email step, so mirror the failure to the status line where
-    // the player can see it.
-    setStatus(RRG.t("signin.sendFailed"));
-  }
-}
 async function finishProfile(){
   const nameCheck = validateUsername($("pfNameInput").value);
   if (!nameCheck.ok){
@@ -682,6 +690,8 @@ async function finishProfile(){
   $("doneCodeWrap").classList.remove("hidden");
   $("doneCodeNote").classList.remove("hidden");
   $("doneGuestNote").classList.add("hidden");
+  $("doneConfirmNote").classList.toggle("hidden", !flow.confirmEmail);
+  $("doneConfirmNote").textContent = flow.confirmEmail ? RRG.t("pw.confirmNote", { email: flow.confirmEmail }) : "";
   showStep("done");
 }
 // ── Google sign-in (v2.5.16) ──
@@ -690,11 +700,87 @@ async function finishProfile(){
 // path for every method). Only the account-exists answer needs page
 // UI: the panel that explains the email-link detour and sends it.
 function showLinkGooglePanel(email){
-  if (email){
-    $("linkGoogleEmail").textContent = email;
-    $("emailInput").value = email;
+  if (email) $("emailInput").value = email;
+  tellEmail("pw.linkGoogle", { email: email || RRG.t("signin.email") });
+  openEmailStep("signin");
+}
+// ── Email and password (v2.119.0) ──
+// One form for both: "create" for somebody new, "signin" for the rest. Only
+// the heading, the button and what a password manager is told differ.
+let pwMode = "signin", pwTell = null, pwBusy = false;
+const pwShow = RRG.wirePasswordShow($("pwShowBtn"), $("pwInput"));
+function setI18n(id, key){ $(id).setAttribute("data-i18n", key); }
+function tellEmail(key, params){ pwTell = key ? { key: key, params: params } : null; }
+function paintEmailStep(){
+  const create = pwMode === "create";
+  setI18n("emailH", create ? "pw.createH" : "signin.signInH");
+  setI18n("pwGoBtn", create ? "pw.create" : "pw.signIn");
+  setI18n("pwModeBtn", create ? "pw.toSignIn" : "pw.toCreate");
+  $("pwInput").setAttribute("autocomplete", create ? "new-password" : "current-password");
+  $("pwHint").classList.toggle("hidden", !create);
+  $("pwForgotBtn").classList.toggle("hidden", create);
+  $("emailTell").classList.toggle("hidden", !pwTell);
+  $("emailTell").textContent = pwTell ? RRG.t(pwTell.key, pwTell.params) : "";
+  RRG.applyI18n($("stepEmail"));
+}
+function openEmailStep(mode){
+  pwMode = mode;
+  $("emailError").textContent = "";
+  $("googleError").textContent = "";
+  paintEmailStep();
+  if (flow.step !== "email") showStep("email");
+}
+function pwFail(key, field){
+  $("emailError").textContent = RRG.t(key, { email: $("emailInput").value.trim() });
+  shake();
+  if (field) $(field).focus();
+}
+async function submitPassword(ev){
+  ev.preventDefault();
+  if (pwBusy) return;
+  const email = $("emailInput").value.trim(), password = $("pwInput").value;
+  $("emailError").textContent = "";
+  if (!RRG.validEmail(email)) return pwFail("signin.enterEmail", "emailInput");
+  const problem = pwMode === "create" ? RRG.passwordProblem(password, email) : password ? "" : "pw.errEmpty";
+  if (problem) return pwFail(problem, "pwInput");
+  pwBusy = true;
+  $("pwGoBtn").disabled = true;
+  // Routing waits while a Google sign-in put aside earlier is connected.
+  flow.suppressRoute = true;
+  try {
+    const res = await (pwMode === "create" ? RRG.signUpWithPassword(email, password) : RRG.signInWithPassword(email, password));
+    if (res.status === "exists"){ openEmailStep("signin"); pwFail(res.key, "pwInput"); return; }
+    if (res.status === "error"){ pwFail(res.key, res.key === "pw.errMismatch" ? "pwInput" : ""); return; }
+    pwShow.hide();
+    if (res.status === "created") flow.confirmEmail = email;
+    let link = "none";
+    try { link = ADD_MODE ? "none" : await RRG.consumePendingGoogleLink(); } catch(e){}
+    if (link !== "none"){
+      setStatus(RRG.t(link === "linked" ? "signin.googleLinked" : "signin.googleLinkFailed"));
+      await new Promise(function(r){ setTimeout(r, 2600); });
+      setStatus("");
+    }
+  } finally {
+    pwBusy = false;
+    $("pwGoBtn").disabled = false;
+    flow.suppressRoute = false;
+    route();
   }
-  showStep("linkGoogle");
+}
+async function submitReset(ev){
+  ev.preventDefault();
+  const email = $("resetEmailInput").value.trim();
+  $("resetError").textContent = "";
+  $("resetDone").classList.add("hidden");
+  if (!RRG.validEmail(email)){ $("resetError").textContent = RRG.t("signin.enterEmail"); shake(); $("resetEmailInput").focus(); return; }
+  $("resetBtn").disabled = true;
+  try {
+    const res = await RRG.sendPasswordReset(email);
+    if (res.status !== "sent"){ $("resetError").textContent = RRG.t(res.key); shake(); return; }
+    $("resetDone").textContent = RRG.t("pw.resetSent", { email: email });
+    $("resetDone").classList.remove("hidden");
+    $("emailInput").value = email;
+  } finally { $("resetBtn").disabled = false; }
 }
 async function googleSignIn(){
   const errorEl = $("googleError");
@@ -715,13 +801,23 @@ async function googleSignIn(){
     $("googleBtn").disabled = false;
   }
 }
-$("choiceSignInBtn").addEventListener("click", function(){ showStep("email"); });
+$("choiceSignInBtn").addEventListener("click", function(){ tellEmail(); openEmailStep("signin"); });
+$("choiceCreateBtn").addEventListener("click", function(){ tellEmail(); openEmailStep("create"); });
+$("pwForm").addEventListener("submit", submitPassword);
+$("pwModeBtn").addEventListener("click", function(){ tellEmail(); openEmailStep(pwMode === "create" ? "signin" : "create"); });
+$("pwForgotBtn").addEventListener("click", function(){
+  $("resetEmailInput").value = $("emailInput").value.trim();
+  $("resetError").textContent = "";
+  $("resetDone").classList.add("hidden");
+  showStep("reset");
+});
+$("resetForm").addEventListener("submit", submitReset);
+$("resetBackBtn").addEventListener("click", function(){ openEmailStep("signin"); });
+document.addEventListener("tp-lang-change", paintEmailStep);
 $("choiceGuestBtn").addEventListener("click", function(){ if (ADD_MODE) return; startProfileFlow("guest"); });
 $("addCancelBtn").addEventListener("click", function(){ RRG.cancelAdd(); rrgGo("home.html"); });
 $("emailBackBtn").addEventListener("click", function(){ showStep("choice"); });
 $("googleBtn").addEventListener("click", googleSignIn);
-$("linkGoogleSendBtn").addEventListener("click", sendLinkPlain);
-$("linkGoogleBackBtn").addEventListener("click", function(){ showStep("email"); });
 $("sendLinkBtn").addEventListener("click", sendLink);
 $("resendBtn").addEventListener("click", sendLink);
 $("sentBackBtn").addEventListener("click", function(){ stopHandoffWait(true); showStep("email"); });

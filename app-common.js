@@ -3181,7 +3181,7 @@ const RRG_STRINGS = {
   "linkErr.tooMany.body": { en: "There have been a lot of sign-in attempts in a short time, so new ones are paused briefly. Wait a few minutes, then send yourself a fresh link below.", ko: "짧은 시간에 로그인 시도가 많아서 새 시도가 잠시 멈췄어요. 몇 분 기다린 뒤 아래에서 새 링크를 받아 주세요." },
   "linkErr.handoff.title": { en: "That hand-off took too long", ko: "기기 간 연결이 너무 오래 걸렸어요" },
   "linkErr.handoff.body": { en: "Your other device verified the link, but more than 10 minutes had passed by the time this device came to use it, so the hand-off was dropped. Send yourself a fresh link below and open it sooner.", ko: "다른 기기에서 링크를 확인했지만, 이 기기가 사용하러 왔을 때는 이미 10분이 지나 연결이 취소됐어요. 아래에서 새 링크를 받고 더 빨리 열어 주세요." },
-  "google.failed":   { en: "Google sign-in didn't work just then. Please try again, or use an email link.", ko: "Google 로그인이 방금 실패했어요. 다시 시도하거나 이메일 링크를 사용해 주세요." },
+  "google.failed":   { en: "Google sign-in didn't work just then. Please try again, or use your email and a password.", ko: "Google 로그인이 방금 실패했어요. 다시 시도하거나 이메일과 비밀번호로 들어와 주세요." },
   /* ── game title cards ── */
   "game.origin.desc": { en: "Read the words of Revelation, hide them, and let them rise back to you.", ko: "계시록의 말씀을 읽고, 숨기고, 다시 떠오르게 하세요." },
   "game.showdown.desc": { en: "Recite the passage from memory — fastest and most faithful wins.", ko: "본문을 외워서 암송하세요 — 가장 빠르고 정확하게 외우는 사람이 이겨요." },
@@ -3208,10 +3208,9 @@ const RRG_STRINGS = {
   "signin.cementNote": { en: "Making your guest profile into an account: sign in or create your account below, and your name, character and description carry across. Your stats start fresh.", ko: "게스트 프로필을 계정으로 만드는 중이에요: 아래에서 로그인하거나 계정을 만들면 이름, 캐릭터, 설명이 그대로 이어져요. 기록은 새로 시작해요." },
   "signin.acctOff":    { en: "Accounts are unavailable right now — you can still continue as a guest.", ko: "지금은 계정을 쓸 수 없어요 — 게스트로 계속할 수 있어요." },
   "signin.signInH":    { en: "Sign in", ko: "로그인" },
-  "signin.quickWay":   { en: "The quick way in — no email to wait for.", ko: "가장 빠른 길 — 기다릴 이메일이 없어요." },
+  "signin.quickWay":   { en: "One tap with the Google account you already have.", ko: "이미 있는 Google 계정으로 한 번에 들어와요." },
   "signin.google":     { en: "Continue with Google", ko: "Google로 계속하기" },
-  "signin.orEmail":    { en: "or use an email link", ko: "또는 이메일 링크로" },
-  "signin.magicSub":   { en: "No password to remember — we email you a magic sign-in link. Tap it and you're in.", ko: "기억할 비밀번호가 없어요 — 로그인 링크를 이메일로 보내 드려요. 누르면 바로 들어와요." },
+  "signin.orEmail":    { en: "or use your email", ko: "또는 이메일로" },
   "signin.email":      { en: "Email", ko: "이메일" },
   "signin.sendLink":   { en: "Email me a sign-in link", ko: "로그인 링크 받기" },
   "signin.spamNote":   { en: "The link is emailed from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.", ko: "링크는 noreply@thirteen-pages-project.firebaseapp.com에서 발송돼요 — 받은편지함에 없으면 스팸함을 확인해 주세요." },
@@ -3232,9 +3231,6 @@ const RRG_STRINGS = {
   "signin.diffEmail":  { en: "Use a different email", ko: "다른 이메일 사용하기" },
   "signin.verifiedH":  { en: "Verified!", ko: "인증 완료!" },
   "signin.verifiedSub": { en: "You may now close this tab — your other device is being signed in.", ko: "이 탭을 닫으셔도 돼요 — 다른 기기가 로그인 중이에요." },
-  "signin.linkGoogleH": { en: "That email already has an account", ko: "이미 계정이 있는 이메일이에요" },
-  "signin.linkGooglePost": { en: " already signs in with an email link — so Google can't simply be added as a second, separate account (you'd end up with two accounts, and your progress lives in the first one).", ko: " 계정은 이미 이메일 링크로 로그인해요 — 그래서 Google을 두 번째 별도 계정으로 그냥 추가할 수는 없어요 (계정이 두 개가 되고, 기록은 첫 번째 계정에 남거든요)." },
-  "signin.linkGoogleP2": { en: "Instead: sign in once with an email link, and we'll connect Google to this same account automatically. From then on, either way in works — same name, same progress.", ko: "대신 이메일 링크로 한 번 로그인하면, Google이 같은 계정에 자동으로 연결돼요. 그다음부터는 어느 쪽으로 들어와도 돼요 — 이름도 기록도 같아요." },
   "signin.sendFresh":  { en: "Send a fresh link", ko: "새 링크 보내기" },
   "signin.freshPre":   { en: "The fresh link goes to ", ko: "새 링크는 " },
   "signin.freshPost":  { en: ". Open it in this browser if you can — it finishes here, with no extra step.", ko: "로 가요. 가능하면 이 브라우저에서 여세요 — 추가 단계 없이 여기서 끝나요." },
@@ -3276,8 +3272,54 @@ const RRG_STRINGS = {
   "signin.verifying":  { en: "Verifying your link…", ko: "링크 확인 중…" },
   "signin.googleLinked": { en: "✓ Google is now connected to your account — from here on, either way in works.", ko: "✓ Google이 계정에 연결됐어요 — 이제 어느 쪽으로 들어와도 돼요." },
   "signin.googleLinkFailed": { en: "You're signed in ✓ — Google couldn't be connected this time, but nothing is lost: you can try connecting it again from this page whenever you like.", ko: "로그인됐어요 ✓ — 이번에는 Google을 연결하지 못했지만, 잃은 것은 없어요. 이 페이지에서 언제든 다시 연결할 수 있어요." },
-  "signin.googleDidntFinish": { en: "Google sign-in didn't finish — please try again, or use an email link.", ko: "Google 로그인이 끝나지 않았어요 — 다시 시도하거나 이메일 링크를 이용해 주세요." },
+  "signin.googleDidntFinish": { en: "Google sign-in didn't finish. Please try again, or use your email and a password.", ko: "Google 로그인이 끝나지 않았어요. 다시 시도하거나 이메일과 비밀번호로 들어와 주세요." },
   "signin.stillWaiting": { en: "Still waiting — the link doesn't seem to have been opened yet. If you did open it and saw “Verified!”, give this screen a moment. Otherwise, check your email and open the link, or send a fresh one.", ko: "아직 기다리는 중이에요 — 링크가 아직 열리지 않은 것 같아요. 열었는데 “인증 완료!”가 보였다면, 이 화면에 잠시 시간을 주세요. 아니라면 이메일을 확인해 링크를 열거나, 새 링크를 보내세요." },
+  /* ── email and password (v2.119.0) ── */
+  "pw.createH":     { en: "Create your account", ko: "계정 만들기" },
+  "pw.password":    { en: "Password", ko: "비밀번호" },
+  "pw.hint":        { en: "At least 8 characters. A few words together are easy to remember.", ko: "8자 이상이에요. 단어 몇 개를 이어 쓰면 외우기 쉬워요." },
+  "pw.show":        { en: "Show", ko: "보기" },
+  "pw.hide":        { en: "Hide", ko: "숨기기" },
+  "pw.create":      { en: "Create account", ko: "계정 만들기" },
+  "pw.signIn":      { en: "Sign in", ko: "로그인" },
+  "pw.toSignIn":    { en: "Already have an account? Sign in", ko: "이미 계정이 있나요? 로그인" },
+  "pw.toCreate":    { en: "New here? Create an account", ko: "처음인가요? 계정 만들기" },
+  "pw.forgot":      { en: "Forgot or never set a password?", ko: "비밀번호를 잊었거나 만든 적이 없나요?" },
+  "pw.errEmpty":    { en: "Please enter your password.", ko: "비밀번호를 입력해 주세요." },
+  "pw.errShort":    { en: "That password is too short. Use at least 8 characters.", ko: "비밀번호가 너무 짧아요. 8자 이상으로 정해 주세요." },
+  "pw.errCommon":   { en: "That password is one of the first anybody would guess. Please choose another.", ko: "누구나 먼저 떠올릴 비밀번호예요. 다른 것으로 정해 주세요." },
+  "pw.errIsEmail":  { en: "That password is too close to your email. Please choose another.", ko: "이메일과 너무 비슷한 비밀번호예요. 다른 것으로 정해 주세요." },
+  "pw.errMismatch": { en: "That email and password don't go together. Check both. If you joined with Google, use the Google button. If you never set a password, set one with the link below.", ko: "이메일과 비밀번호가 맞지 않아요. 둘 다 확인해 주세요. Google로 가입했다면 Google 버튼을 쓰고, 비밀번호를 만든 적이 없다면 아래 링크로 정해 주세요." },
+  "pw.errExists":   { en: "That email already has an account, and this isn't its password. Sign in with the right one, use the Google button, or set a new password below.", ko: "이미 계정이 있는 이메일인데, 비밀번호가 달라요. 맞는 비밀번호로 로그인하거나, Google 버튼을 쓰거나, 아래에서 새 비밀번호를 정해 주세요." },
+  "pw.errManyTries": { en: "Too many tries. Wait a few minutes, or set a new password.", ko: "시도가 너무 많았어요. 몇 분 기다리거나 새 비밀번호를 정해 주세요." },
+  "pw.errManyNew":  { en: "Many people on this network have just joined, so new accounts are paused for a while. Turn off Wi-Fi to use mobile data, or try again in an hour.", ko: "이 네트워크에서 방금 많은 분이 가입해서 새 계정이 잠시 멈췄어요. Wi-Fi를 끄고 모바일 데이터로 해 보거나, 한 시간 뒤에 다시 시도해 주세요." },
+  "pw.errManyMail": { en: "No more of these emails can go out for now. Try again tomorrow, or use the Google button if your address is a Google one.", ko: "지금은 이 이메일을 더 보낼 수 없어요. 내일 다시 시도하거나, Google 주소라면 Google 버튼을 써 주세요." },
+  "pw.errNetwork":  { en: "The connection dropped. Check you're online and try again.", ko: "연결이 끊겼어요. 온라인인지 확인하고 다시 시도해 주세요." },
+  "pw.errOther":    { en: "That didn't work just then. Please try again.", ko: "방금은 안 됐어요. 다시 시도해 주세요." },
+  "pw.errCurrent":  { en: "That isn't your current password.", ko: "현재 비밀번호가 아니에요." },
+  "pw.errPopup":    { en: "Your browser stopped the Google window. Allow pop-ups for this site and try again.", ko: "브라우저가 Google 창을 막았어요. 이 사이트의 팝업을 허용하고 다시 시도해 주세요." },
+  "pw.errOtherGoogle": { en: "That's a different Google account. Choose the one you're signed in with here.", ko: "다른 Google 계정이에요. 여기에 로그인한 계정을 골라 주세요." },
+  "pw.resetH":      { en: "Set a new password", ko: "새 비밀번호 정하기" },
+  "pw.resetSub":    { en: "We'll email you a link to choose one. Your name, friends and progress stay as they are.", ko: "비밀번호를 정하는 링크를 이메일로 보내 드려요. 이름, 친구, 진도는 그대로예요." },
+  "pw.resetBtn":    { en: "Email me the link", ko: "링크 받기" },
+  "pw.resetSent":   { en: "If {email} has an account, the link is on its way. Choose your password there, then sign in here.", ko: "{email}에 계정이 있다면 링크가 곧 도착해요. 거기서 비밀번호를 정한 뒤 여기서 로그인하세요." },
+  "pw.spam":        { en: "It comes from noreply@thirteen-pages-project.firebaseapp.com. Look in your spam folder too.", ko: "noreply@thirteen-pages-project.firebaseapp.com에서 보내요. 스팸함도 확인해 주세요." },
+  "pw.backSignIn":  { en: "← Back to sign in", ko: "← 로그인으로 돌아가기" },
+  "pw.useNew":      { en: "Sign in with your new password.", ko: "새 비밀번호로 로그인하세요." },
+  "pw.linkGoogle":  { en: "{email} already has an account here. Sign in with its password once, and Google is connected to it: same name, same progress.", ko: "{email}은 이미 여기에 계정이 있어요. 그 비밀번호로 한 번 로그인하면 Google이 연결돼요. 이름도 진도도 그대로예요." },
+  "pw.confirmNote": { en: "We've sent an email to {email} to confirm it's yours. No rush, you can play now.", ko: "{email}로 본인 확인 이메일을 보냈어요. 급하지 않으니 지금 바로 플레이하세요." },
+  "pw.panelH":      { en: "Password", ko: "비밀번호" },
+  "pw.panelSet":    { en: "Set a password to sign in with your email too. Google checks it's you first.", ko: "비밀번호를 정하면 이메일로도 로그인할 수 있어요. 먼저 Google이 본인인지 확인해요." },
+  "pw.panelChange": { en: "Changing it signs you out on your other devices.", ko: "바꾸면 다른 기기에서는 로그아웃돼요." },
+  "pw.current":     { en: "Current password", ko: "현재 비밀번호" },
+  "pw.new":         { en: "New password", ko: "새 비밀번호" },
+  "pw.setBtn":      { en: "Set password", ko: "비밀번호 정하기" },
+  "pw.changeBtn":   { en: "Change password", ko: "비밀번호 바꾸기" },
+  "pw.saved":       { en: "Saved. Use it with your email from now on.", ko: "저장했어요. 이제 이메일과 함께 쓰세요." },
+  "pw.linkSent":    { en: "The link is on its way to {email}. After you've chosen a password, sign in again with it.", ko: "{email}로 링크를 보냈어요. 비밀번호를 정한 뒤 그걸로 다시 로그인하세요." },
+  "pw.unconfirmed": { en: "This email isn't confirmed yet. Open the link we sent you.", ko: "아직 확인되지 않은 이메일이에요. 보내 드린 링크를 열어 주세요." },
+  "pw.sendAgain":   { en: "Send it again", ko: "다시 보내기" },
+  "pw.sentAgain":   { en: "Sent. Look in your spam folder too.", ko: "보냈어요. 스팸함도 확인해 주세요." },
   /* ── home page (home.html) ── */
   // v2.32.0: "home.tagline" is REMOVED with the line itself —
   // The owner's call, 22 Dec 2026: with Profile and Friends on pages
@@ -5542,6 +5584,122 @@ RRG.emailLinkErrorInfo = function(err){
   }
   return { title: title, message: message, code: code };
 };
+// ── Email and password (v2.119.0) ──
+// The owner, 25 Dec 2026: "set up a password way to get in" without Google.
+// Firebase's free plan sends five sign-in links a day for the whole site, so
+// the sixth person waited for an email that never came. A password account
+// needs no email: the confirmation (1,000 a day) and the forgotten-password
+// link (150 a day) come on top, and nobody waits for them.
+// One address is one account. Firebase itself refuses a second one, and the
+// site then offers the ways into the first. What the page says never tells
+// whether an address has an account, but for "already has an account" when
+// creating one: Firebase answers that itself, to anybody who asks.
+RRG.PW_MIN = 8;
+const RRG_PW_COMMON = ("password passw0rd 12345678 123456789 1234567890 87654321 11223344 qwertyui qwerty123 qwertyuiop asdfghjk asdf1234 1q2w3e4r 1qaz2wsx abcd1234 abc12345 abcdefgh iloveyou iloveyou1 " +
+  "sunshine football baseball princess superman trustno1 letmein1 welcome1 admin123 jesus123 jesuschrist revelation revelation1 13pages 13pagesproject qlalfqjsgh dkssudgktpdy tkfkdgody").split(" ");
+// "" = fine, otherwise the string that says what is wrong.
+RRG.passwordProblem = function(password, email){
+  const p = String(password || ""), low = p.toLowerCase(), who = String(email || "").toLowerCase().split("@")[0];
+  if (!p) return "pw.errEmpty";
+  if (p.length < RRG.PW_MIN) return "pw.errShort";
+  if (/^(.)\1*$/.test(p) || RRG_PW_COMMON.indexOf(low) !== -1 || /^(password|qwerty)\d*[!.]?$/.test(low)) return "pw.errCommon";
+  if (who.length > 2 && (low === who || low === String(email).toLowerCase() || low.replace(/[\d!.]+$/, "") === who)) return "pw.errIsEmail";
+  return "";
+};
+// What went wrong, in words that say what to do. doing: create, signin, reset, change.
+RRG.passwordErrorKey = function(err, doing){
+  const code = String((err && err.code) || ""), text = code + " " + String((err && err.message) || "");
+  if (/network-request-failed/.test(code)) return "pw.errNetwork";
+  if (/invalid-email|missing-email/.test(code)) return "signin.enterEmail";
+  if (/weak-password|password-does-not-meet/.test(code)) return "pw.errShort";
+  if (/user-disabled/.test(code)) return "linkErr.disabled.body";
+  if (/too-many|quota|exceed/i.test(text)) return doing === "create" ? "pw.errManyNew" : doing === "reset" ? "pw.errManyMail" : "pw.errManyTries";
+  if (/invalid-credential|invalid-login|wrong-password|user-not-found|user-mismatch/i.test(text)) return doing === "change" ? "pw.errCurrent" : "pw.errMismatch";
+  return "pw.errOther";
+};
+// Firebase writes its emails in the language the page is in.
+function rrgMailUrl(tail){
+  RRG._auth.languageCode = langPref();
+  return new URL("index.html" + (tail || ""), window.location.href).href;
+}
+RRG.sendConfirmEmail = async function(){
+  const user = RRG._auth && RRG._auth.currentUser;
+  if (!user || user.isAnonymous || !user.email) return false;
+  await user.sendEmailVerification({ url: rrgMailUrl() });
+  return true;
+};
+// { status: "created" | "signed-in" | "exists" | "error", key }
+RRG.signUpWithPassword = async function(email, password){
+  if (!RRG._auth) return { status: "error", key: "common.accountsUnavailable" };
+  try {
+    await RRG._auth.createUserWithEmailAndPassword(email, password);
+  } catch(e){
+    if (!e || e.code !== "auth/email-already-in-use") return { status: "error", key: RRG.passwordErrorKey(e, "create") };
+    // Somebody who forgot they had joined, with the right password: let them in.
+    const again = await RRG.signInWithPassword(email, password);
+    return again.status === "signed-in" ? again : { status: "exists", key: again.key === "pw.errMismatch" ? "pw.errExists" : again.key };
+  }
+  // Nobody waits for the confirmation, and a full mailbox quota stops nobody.
+  RRG.sendConfirmEmail().catch(function(){});
+  return { status: "created" };
+};
+RRG.signInWithPassword = async function(email, password){
+  if (!RRG._auth) return { status: "error", key: "common.accountsUnavailable" };
+  try {
+    await RRG._auth.signInWithEmailAndPassword(email, password);
+    return { status: "signed-in" };
+  } catch(e){ return { status: "error", key: RRG.passwordErrorKey(e, "signin") }; }
+};
+// The same answer whether or not the address has an account. Choosing a
+// password this way also proves whose address it is: Firebase then signs out
+// everybody else and drops whatever sign-ins were on the account before.
+RRG.sendPasswordReset = async function(email){
+  if (!RRG._auth) return { status: "error", key: "common.accountsUnavailable" };
+  try {
+    await RRG._auth.sendPasswordResetEmail(email, { url: rrgMailUrl("?pw=new") });
+  } catch(e){
+    if (!e || e.code !== "auth/user-not-found") return { status: "error", key: RRG.passwordErrorKey(e, "reset") };
+  }
+  return { status: "sent" };
+};
+RRG.hasPassword = function(){
+  const user = RRG._auth && RRG._auth.currentUser;
+  return !!user && (user.providerData || []).some(function(p){ return p && p.providerId === "password"; });
+};
+// Set a first password (a Google account) or change one. Whoever holds an
+// unlocked phone can't do either: Google, or the present password, is asked first.
+RRG.setPassword = async function(current, next){
+  const user = RRG._auth && RRG._auth.currentUser;
+  if (!user || user.isAnonymous || !user.email) return { status: "error", key: "common.accountsUnavailable" };
+  const make = firebase.auth.EmailAuthProvider.credential;
+  try {
+    if (RRG.hasPassword()){
+      await user.reauthenticateWithCredential(make(user.email, current));
+      await user.updatePassword(next);
+    } else {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ login_hint: user.email });
+      await user.reauthenticateWithPopup(provider);
+      try { await user.linkWithCredential(make(user.email, next)); }
+      catch(e){ if (!e || e.code !== "auth/email-already-in-use") throw e; await user.updatePassword(next); await user.reload(); }
+    }
+    return { status: "saved" };
+  } catch(e){
+    const code = (e && e.code) || "";
+    if (/popup-closed|cancelled-popup/.test(code)) return { status: "cancelled" };
+    if (/popup-blocked/.test(code)) return { status: "error", key: "pw.errPopup" };
+    if (!RRG.hasPassword() && /user-mismatch/.test(code)) return { status: "error", key: "pw.errOtherGoogle" };
+    return { status: "error", key: RRG.passwordErrorKey(e, "change") };
+  }
+};
+// A password field's Show button, the same on every page.
+RRG.wirePasswordShow = function(btn, input){
+  const paint = function(){ const on = input.type === "text"; const key = on ? "pw.hide" : "pw.show"; btn.setAttribute("data-i18n", key); btn.textContent = rrgT(key); btn.setAttribute("aria-pressed", on ? "true" : "false"); };
+  btn.addEventListener("click", function(){ input.type = input.type === "text" ? "password" : "text"; paint(); input.focus(); });
+  document.addEventListener("tp-lang-change", paint);
+  paint();
+  return { hide: function(){ input.type = "password"; paint(); } };
+};
 // ── Cross-device email-link hand-off (v2.18.0 — the owner, 19 Dec 2026) ──
 // The owner's ask: "sign in via email on desktop but verify using a
 // different device that has that email." An email link signs in
@@ -5803,6 +5961,8 @@ RRG.consumePendingGoogleLink = async function(){
   if (!stash) return "none";
   const user = RRG._auth && RRG._auth.currentUser;
   if (!user || user.isAnonymous) return "none";
+  // v2.119.0: only onto the account that address belongs to.
+  if (stash.email && String(user.email || "").toLowerCase() !== stash.email.toLowerCase()){ RRG.clearPendingGoogleLink(); return "none"; }
   RRG.clearPendingGoogleLink();
   const credential = RRG.pendingGoogleCredential(stash);
   if (!credential){

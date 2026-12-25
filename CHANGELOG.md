@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.119.0] — 2026-12-25 AEDT — Sign in with an email and a password
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.118.0). **Asked by:** the owner, 25 Dec 2026: "let's also set up a password way to get in … without Google login". **Files:** app-common.js, index.html, account.html, app.css, icons.js, tests/check-v21190.js (NEW). EN + KO.
+
+**Why:** Firebase's free plan sends five sign-in links a day for the whole site. The sixth person without Google waited for an email that never came.
+
+- **Added:** Create account and Sign in are two buttons now. An email and a password are enough; nobody waits for an email. One to confirm the address follows by itself (1,000 a day), and a full quota stops nobody.
+- **Added:** "Forgot or never set a password?" emails a link to choose one (150 a day). It works for accounts that came by link or by Google too: same name, friends and progress.
+- **Added:** Account has a Password panel. Changing it asks for the present one; a Google account sets its first after Google has checked who it is. An address that isn't confirmed yet can have its email sent again.
+- **Changed:** Google on an address that already has an account asks for that account's password once and is then connected to it (it used to send a sign-in link).
+- One address is one account. Signing up first with somebody else's address gains nothing: when the owner of the address comes with Google or sets a password by email, Firebase drops the first password, every session and any other sign-in tied to it.
+- A wrong password and an unknown address read the same, and so does asking for a new password.
+- Firebase's emails are in the language the page is in.
+- **Check:** `tests/check-v21190.js`.
+- No Firebase change: email and password was already on.
+
 ## 🚀 [2.118.0] — 2026-12-25 AEDT — Every achievement can be earned, and none hides another
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.117.0). **Asked by:** the owner, 25 Dec 2026: "test to see if they are all achievable" and "good and rewarding". **Files:** ach-toast.js (new), app-common.js, fast-victorious.html, origin.html, tools/build-icons.js, icons.css, tests/check-v21180.js (new), check-v2480, check-v2500, check-v2580, check-v2700, check-v2910, check-v2-scripts. EN + KO.

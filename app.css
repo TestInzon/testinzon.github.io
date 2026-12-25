@@ -268,9 +268,9 @@ h1 .gold{ color:var(--accent); }
   .range-title{ font-size:.68rem; letter-spacing:.03em; }
   .range-arrow{ font-size:1.05rem; }
 }
-select, textarea, input[type="text"], input[type="email"]{ font-family:inherit; font-size:1rem; color:var(--ink); background:var(--field-bg);
+select, textarea, input[type="text"], input[type="email"], input[type="password"]{ font-family:inherit; font-size:1rem; color:var(--ink); background:var(--field-bg);
   border:1px solid var(--border-strong); border-radius:var(--radius-3); padding:9px var(--space-3); }
-select:focus, textarea:focus, input[type="text"]:focus, input[type="email"]:focus{
+select:focus, textarea:focus, input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus{
   outline:none; border-color:var(--accent); box-shadow:var(--ring-focus); }
 /* v2.25.2 (audit F9/F10): placeholder text takes the theme's
    lightest ink instead of the browser's fixed grey (#757575
@@ -459,6 +459,17 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .ob-field{ margin-top:14px; }
 .ob-field label{ display:block; font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-light); margin-bottom:var(--space-1); }
 .ob-field input{ width:100%; }
+/* v2.119.0: a password field with its Show button inside, on the sign-in and Account pages. */
+.pw-wrap{ position:relative; display:block; }
+.pw-wrap input{ width:100%; padding-right:92px; }
+.pw-wrap button{ position:absolute; right:5px; top:50%; transform:translateY(-50%); min-width:0; min-height:0; margin:0; padding:6px 10px;
+  background:none; border:none; box-shadow:none; color:var(--accent); font-size:.88rem; font-weight:600; }
+.pw-wrap button:hover, .pw-wrap button:active{ background:none; box-shadow:none; transform:translateY(-50%); text-decoration:underline; }
+.ob-hint{ font-size:.86rem; color:var(--ink-light); margin-top:6px; }
+.ob-two{ display:flex; gap:10px; } .ob-two > .primary{ flex-grow:1.5 !important; } .ob-two > .ob-wide{ flex:1 1 0; min-width:0; padding-left:10px; padding-right:10px; }
+.ob-tell{ background:var(--accent-tint); border:1px solid var(--accent-border); border-radius:var(--radius-3); padding:10px 14px; margin-bottom:12px; font-size:.95rem; overflow-wrap:anywhere; }
+.ob-step form + .ob-tell{ margin-top:14px; margin-bottom:0; }
+.pw-form{ max-width:420px; } .pw-form .field{ margin-top:12px; } .pw-form .btn-row{ margin-top:14px; }
 .ob-mail{ font-size:2.7rem; text-align:center; line-height:1.1; }
 /* v2.107.0: the two-digit number that ties the two sign-in devices together. */
 .ob-pair{ text-align:center; margin:var(--space-3) 0 0; }
