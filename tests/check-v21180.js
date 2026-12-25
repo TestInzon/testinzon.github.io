@@ -156,4 +156,16 @@ PROGRAMS.forEach(p => check("group " + p.id + " has a heading in the string tabl
   check(k + ": the hub and Origin say the same, in both languages", !!line(app) && line(app) === line(org));
 });
 fs.readdirSync(root).filter(f => /\.html$/.test(f)).forEach(f => { const s = read(f); if (/icons\.js\?v/.test(s)) check(f + " loads the queue right after the icons", /<script src="icons\.js\?v=[\d.]+"><\/script>\n<script src="ach-toast\.js\?v=/.test(s)); });
+// ── 4. The last answer of a round is saved too (v2.124.0) ──
+// On the host's screen the last hand-in ends the round at once. The save asked
+// "is a round being played?" after that, so a host who finished last, or played
+// a room alone, had nothing saved. Here the hand-in ends the round.
+["playing", "lobby"].forEach(st => {
+  const saved = [], el = { classList: { add(){}, remove(){} }, focus(){} };
+  const c = vm.createContext({ $: () => el, RRG: { t: k => k, toast(){} }, mode: "typing", lastRoundDurationMs: 0, soloRoundStartedAt: 1, mpNow: () => 2, Date,
+    getPassage: () => ({ tokens: [1] }), tokeniseWords: () => ["a"], gradeRecitation: () => ({ pct: 100 }), targetFreeze(){}, showResult(){},
+    mpState: { active: true, roundStartedAt: 1, room: { status: st } }, recordStats: (g, m) => saved.push(m) });
+  vm.runInContext("function mpSubmitResult(){ mpState.room = { status: 'finished' }; }\n" + fn(fv, "gradeFromText") + "\ngradeFromText('a');", c);
+  check(st === "playing" ? "the answer that ends the round is saved" : "an answer outside a round is not", saved.join() === (st === "playing" ? "multiplayer" : ""));
+});
 console.log("check-v21180: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

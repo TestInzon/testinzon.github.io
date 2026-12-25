@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.124.0] — 2026-12-25 AEDT — A host who finishes last keeps their game
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.123.0). **Asked by:** the owner, 25 Dec 2026, on achievements: "test to see if they are all achievable". **Files:** fast-victorious.html, tests/check-v21180.js. EN + KO.
+
+- **Fixed:** in a Fast & Victorious room, a host whose answer was the last one in had nothing saved: no game in My stats, no verses memorised, no achievements. The same for a host playing a room alone. Their own answer ends the round on their screen, and the save asked "is a round being played?" only after that. It asks first now. Everybody else's games were always saved, and so were solo ones. Games already lost can't be brought back.
+- **Looked for elsewhere:** Stamp the Word saves from the results, and Impostor keeps nothing yet, so neither has it.
+- **Check:** check-v21180 hands in an answer that ends the round and wants it saved; an answer outside a round still isn't.
+- No Firebase change.
+
+---
+
 ## 🚀 [2.123.0] — 2026-12-25 AEDT — The "13 Pages is busy" note is readable on a phone
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.122.0). **Found by:** using up each limit on the private copy and looking at the phone. **Files:** shell-pills.css, app.css, origin.html, tests/check-v21220.js, tests/limits.js.
