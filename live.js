@@ -56,6 +56,11 @@ function others(r){
   return Object.keys(pl).filter(function(id){ return id !== me && !pl[id].isBot && pl[id].online !== false; });
 }
 
+/* v2.142.0: someone the page keeps quiet (Impostor: out of the round and
+   knowing who it is, or silenced for the day) points at nothing: nothing is
+   sent for them, and nothing they sent is drawn. */
+function quiet(r, id){ return !!(page.quiet && page.quiet(r, id)); }
+
 /* ── what this player sends ── */
 function gap(){ return 600 + 230 * others(room()).length; }
 function send(v, soon){
@@ -66,7 +71,7 @@ function send(v, soon){
 function flush(){
   out.timer = 0;
   var r = room(), ref = page && page.ref();
-  if (!r || !ref || out.want === out.sent || zone() === "off" || !others(r).length) return;
+  if (!r || !ref || out.want === out.sent || zone() === "off" || quiet(r, page.me()) || !others(r).length) return;
   /* A host who has dropped out is about to be replaced: that changes the
      whole room at once, and pointers going on would keep starting it over. */
   if (((r.players || {})[r.hostId] || {}).online === false) return;
@@ -248,7 +253,7 @@ function paint(){
   var r = room(), z = zone(), keep = {}, now = Date.now(), pl = (r && r.players) || {}, me = page && page.me();
   if (r && z === "free") others(r).forEach(function(id){
     var s = seen[id], v = s && parse(s.v);
-    if (!v || !v.spot || now - s.at > FADE_MS) return;
+    if (!v || !v.spot || now - s.at > FADE_MS || quiet(r, id)) return;
     var at = find(v.spot);
     if (!at) return;
     var c = cursor(id, pl[id]);
@@ -283,7 +288,7 @@ function says(){
   var r = room(), z = zone(), pl = (r && r.players) || {}, me = page && page.me();
   document.querySelectorAll("[data-lv-say]").forEach(function(el){
     var id = el.getAttribute("data-lv-say"), p = pl[id];
-    var st = z === "off" || !p || id === me || p.heldOut || (p.isBot && z !== "play" && !(page.turn && page.turn(r, id))) ? "" : stateOf(id, p, page.done && page.done(r, id));
+    var st = z === "off" || !p || id === me || p.heldOut || quiet(r, id) || (p.isBot && z !== "play" && !(page.turn && page.turn(r, id))) ? "" : stateOf(id, p, page.done && page.done(r, id));
     if (st === "off") st = "";   /* the seat says so itself */
     var kind = st.replace(/\d+$/, "").replace(/^at:.*/, "at"), txt = words(st);
     if (el.textContent !== txt) el.textContent = txt;
@@ -334,7 +339,7 @@ function tuneClock(ref, set){
 
 window.TPLive = {
   /* { me, room, ref: functions; zone(room): "free" | "play" | "off";
-       spots: [{ key, sel, each, no, fold, say }], carets(room), done(room, id), typing(el), painted(), united(room): teams } */
+       spots: [{ key, sel, each, no, fold, say }], quiet(room, id), carets(room), done(room, id), typing(el), painted(), united(room): teams } */
   attach: function(o){
     page = o;
     if (!ticker) ticker = setInterval(function(){ if (room() && !document.hidden) refresh(); }, 1000);

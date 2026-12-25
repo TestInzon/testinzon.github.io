@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.142.0] — 2026-12-25 AEDT — Impostor: what a first full round on Test showed
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.141.0). **Asked by:** the owner, 25 Dec 2026: put each part on Test and play it there. **Found by:** playing a two-impostor round on Test with six bots, voted out on day 2 by a tie. **Files:** impostor.html, live.js, app-common.js, race3d.js (its version number only), tests/check-v21420.js (NEW). EN + KO. No Firebase change.
+
+- **Fixed:** bots said "that's the one I was thinking of" with nobody named. The clues go up together now, so a bot names whose clue it means. An innocent bot picks one that fits its word; an impostor picks anyone.
+- **Fixed:** the live pointers (v2.137.0) also showed people who were voted out, who know who the impostors are, so a pointer resting on a clue could give one away. Nothing is sent or drawn for them, nor for someone silenced, until the results.
+- **Fixed:** once only bots were left to vote, those watching waited out a 90 second debate that said "0 of 0 ready". It's 15 seconds now, and the page says the vote starts soon.
+- **Fixed:** the last impostor found was listed as "In to the end".
+- **Fixed:** the chat jumped back to its first line when it moved on the page.
+- **Fixed:** two names are joined with "and", and the night clock has no stray dot for those who are out.
+
+---
+
 ## 🚀 [2.141.0] — 2026-12-25 AEDT — Impostor has the other games' front page and lobby
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "elements that can be the same to take advantage of familiarity should be the same between the relevant parts of the site". **Files:** impostor.html, impostor-cine.css/.js, lobby.css, app.css, app-common.js, icons.js, tests/check-v21410.js (NEW), four older checks.

@@ -35,16 +35,16 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.141.0">
-<link rel="stylesheet" href="status.css?v=2.141.0">
-<link rel="stylesheet" href="icons.css?v=2.141.0">
-<link rel="stylesheet" href="logo-shine.css?v=2.141.0">
+<link rel="stylesheet" href="app.css?v=2.142.0">
+<link rel="stylesheet" href="status.css?v=2.142.0">
+<link rel="stylesheet" href="icons.css?v=2.142.0">
+<link rel="stylesheet" href="logo-shine.css?v=2.142.0">
 <!-- v2.138.0: the frame, the comic look and the lobby of the other two games. -->
-<link rel="stylesheet" href="game-frame.css?v=2.141.0">
+<link rel="stylesheet" href="game-frame.css?v=2.142.0">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.141.0">
-<script src="icons.js?v=2.141.0"></script>
-<script src="ach-toast.js?v=2.141.0"></script>
+<link rel="stylesheet" href="comic.css?v=2.142.0">
+<script src="icons.js?v=2.142.0"></script>
+<script src="ach-toast.js?v=2.142.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -97,16 +97,16 @@
 })();
 </script>
 <!-- v2.94.0: the shared menu, pills, sounds and connection care, as on every page. -->
-<link rel="stylesheet" href="nav-groups.css?v=2.141.0">
-<script src="nav-groups.js?v=2.141.0" defer></script>
-<link rel="stylesheet" href="shell-pills.css?v=2.141.0">
-<link rel="stylesheet" href="still-here.css?v=2.141.0">
-<link rel="stylesheet" href="live.css?v=2.141.0">
-<link rel="stylesheet" href="lobby.css?v=2.141.0">
-<link rel="stylesheet" href="impostor-cine.css?v=2.141.0">
-<script src="sfx.js?v=2.141.0"></script>
-<script src="conn.js?v=2.141.0"></script>
-<script src="liquid-glass.js?v=2.141.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.142.0">
+<script src="nav-groups.js?v=2.142.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.142.0">
+<link rel="stylesheet" href="still-here.css?v=2.142.0">
+<link rel="stylesheet" href="live.css?v=2.142.0">
+<link rel="stylesheet" href="lobby.css?v=2.142.0">
+<link rel="stylesheet" href="impostor-cine.css?v=2.142.0">
+<script src="sfx.js?v=2.142.0"></script>
+<script src="conn.js?v=2.142.0"></script>
+<script src="liquid-glass.js?v=2.142.0" defer></script>
 </head>
 <body class="game-page imp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -413,20 +413,20 @@
 </div>
 <div id="impPlayerMenu" class="player-menu hidden" role="menu"></div>
 
-<script src="firebase-config.js?v=2.141.0"></script>
-<script src="status.js?v=2.141.0"></script>
-<script src="app-common.js?v=2.141.0"></script>
-<script src="still-here.js?v=2.141.0"></script>
-<script src="live.js?v=2.141.0"></script>
-<script src="impostor-bank.js?v=2.141.0"></script>
-<script src="impostor-rounds.js?v=2.141.0"></script>
-<script src="lobby.js?v=2.141.0"></script>
+<script src="firebase-config.js?v=2.142.0"></script>
+<script src="status.js?v=2.142.0"></script>
+<script src="app-common.js?v=2.142.0"></script>
+<script src="still-here.js?v=2.142.0"></script>
+<script src="live.js?v=2.142.0"></script>
+<script src="impostor-bank.js?v=2.142.0"></script>
+<script src="impostor-rounds.js?v=2.142.0"></script>
+<script src="lobby.js?v=2.142.0"></script>
 <!-- the film: scenes and sound, told by the page what is true -->
-<script src="impostor-cine.js?v=2.141.0"></script>
-<script src="impostor-narrator.js?v=2.141.0"></script>
+<script src="impostor-cine.js?v=2.142.0"></script>
+<script src="impostor-narrator.js?v=2.142.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.141.0"></script>
+<script src="safe.js?v=2.142.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -440,6 +440,7 @@ const IMP_MAX_PLAYERS = 10;
 const IMP_CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const IMP_MAX_CLUE_WORDS = 5;      // RESEARCH.md §2: hard-capped clues
 const IMP_DEBATE_MS = 90 * 1000;   // the debate clock (RESEARCH.md §3)
+const IMP_BOTS_DEBATE_MS = 15000;   // v2.142.0: only bots are left to vote, and those who are out are watching
 // v2.24.0 — "an absent player can never block a round" (the
 // rule, shared with Showdown): the clocks that keep an absent
 // player from stalling this game. The clue clock runs once for
@@ -2542,7 +2543,7 @@ function impRenderStanding(room, imp, phase){
   const box = $("impGhostBox");
   box.classList.toggle("hidden", !out);
   if (out) impPaint("impGhostBox", "<p class=\"imp-role\">" + escapeHTML(RRG.t("imp.outYou")) + "</p>" + (g && g.impostors
-    ? "<p>" + RRG.t(g.impostors.length > 1 ? "imp.ghostSees" : "imp.ghostSeesOne", { names: escapeHTML(g.impostors.map(function(pid){ return impPlayerName(room, pid); }).join(", ")), word: escapeHTML(impWordLabel(g.word)) }) + "</p>" : ""));
+    ? "<p>" + RRG.t(g.impostors.length > 1 ? "imp.ghostSees" : "imp.ghostSeesOne", { names: escapeHTML(g.impostors.map(function(pid){ return impPlayerName(room, pid); }).join(RRG.t("imp.nameAnd"))), word: escapeHTML(impWordLabel(g.word)) }) + "</p>" : ""));
   const note = $("impHushNote");
   note.classList.toggle("hidden", out || !(hush || other));
   note.classList.toggle("mine", hush);
@@ -2635,7 +2636,7 @@ function impRenderReady(room, imp, phase){
   $("impReadyBtn").setAttribute("aria-pressed", mine ? "true" : "false");
   $("impReadyBtn").classList.toggle("primary", !mine);
   impPaint("impReadySeats", alone ? "" : impSeatsHTML(room, st.need, function(pid){ return st.ready.indexOf(pid) !== -1; }, "imp.readyMark"));
-  $("impReadyNote").textContent = alone ? RRG.t("imp.readyAlone") : RRG.t(mine ? "imp.readyWait" : "imp.readyCount", { n: st.ready.length, total: st.need.length });
+  $("impReadyNote").textContent = alone ? RRG.t("imp.readyAlone") : !st.need.length ? RRG.t("imp.readyNobody") : RRG.t(mine ? "imp.readyWait" : "imp.readyCount", { n: st.ready.length, total: st.need.length });
 }
 // Press again to take it back: the talk isn't over until everyone says so.
 function impToggleReady(){
@@ -2746,7 +2747,7 @@ function impRenderResults(room, imp, phase){
 // Who each player voted for, once it can't sway anyone: it says where the
 // points came from.
 function impVotedForHTML(room, imp, r, pid){
-  const ids = impImpostorIds(r), out = (imp.out || {})[pid];
+  const ids = impImpostorIds(r), out = (imp.out || {})[pid] || (r.caught && pid === r.accusedId ? { day: imp.day } : null);   // the last one found went out on the last vote
   if (impLong(imp)) return "<small class=\"imp-res-vote\">" + escapeHTML(out ? RRG.t(out.left ? "imp.resLeft" : "imp.resOut", { day: out.day }) : RRG.t("imp.resIn")) + "</small>";
   const to = (imp.votes || {})[pid], right = ids.indexOf(to) !== -1 && ids.indexOf(pid) === -1;
   return "<small class=\"imp-res-vote" + (right ? " right" : "") + "\">" + (right ? RRG.ic("check") : "") +
@@ -2811,7 +2812,7 @@ function impTickClues(){
     const ends = imp.phase === "night" ? (imp.quiet ? 0 : impNowMs() < imp.nightFrom ? 0 : imp.nightEndsAt) : imp.phase === "clues" ? imp.turnEndsAt : 0;
     const left = typeof ends === "number" && ends ? ends - impNowMs() : 0, text = left > 0 ? RRG.t("imp.clueClock", { s: Math.ceil(left / 1000) }) : "";
     $("impClueClock").textContent = imp.phase === "clues" ? text : "";
-    $("impNightClock").textContent = imp.phase === "night" ? text : "";
+    $("impNightClock").textContent = imp.phase !== "night" ? "" : $("impNightNote").textContent ? text : text.replace(/^ · /, "");
     if (imp.phase === "night" && impState.nightOpen !== impDayKey(room) + (impNowMs() >= imp.nightFrom)){ impState.nightOpen = impDayKey(room) + (impNowMs() >= imp.nightFrom); impRenderNight(room, imp, "night"); }
     if (imp.phase === "reveal"){ impRenderClues(room, imp, "reveal"); }
     if (imp.phase === "clues" && left > 0 && left < 1200 && impCanWrite(room) && $("impClueInput").value.trim()) impSubmitClue(true);
@@ -3166,7 +3167,7 @@ function impDrawTie(deal, dayKey, leaders){
   return deal.draws[dayKey];
 }
 function impResolveWithAccused(room, imp, deal, accusedId, tied){
-  if (tied) impChatPushEventT("imp.eventTie", { names: tied.map(function(pid){ return impPlayerName(room, pid); }).join(", "), name: impPlayerName(room, accusedId) });
+  if (tied) impChatPushEventT("imp.eventTie", { names: tied.map(function(pid){ return impPlayerName(room, pid); }).join(tied.length === 2 ? RRG.t("imp.nameAnd") : ", "), name: impPlayerName(room, accusedId) });
   if (impLong(imp)){ impVoteOver(room, imp, deal, accusedId, tied); return; }
   if (accusedId === deal.impostorId) impOpenGuess(room, accusedId, tied);
   else impFinishRound(room, imp, deal, accusedId, [], "", tied);
@@ -3306,8 +3307,9 @@ function impHostWatch(room){
   }
   if (phase === "reveal"){
     if (impNowMs() >= imp.revealAt + (imp.revealOrder || []).length * impShowStep(imp) + 400 && impOnce("debate:" + dayKey)){
-      impState.roomRef.update({ "imp/phase": "debate", "imp/debateEndsAt": impNowMs() + IMP_DEBATE_MS });
-      impChatPushEventT("imp.eventAllClues");
+      const people = impVoterIds(room).some(function(pid){ return !(room.players[pid] || {}).isBot; });
+      impState.roomRef.update({ "imp/phase": "debate", "imp/debateEndsAt": impNowMs() + (people ? IMP_DEBATE_MS : IMP_BOTS_DEBATE_MS) });
+      impChatPushEventT(people ? "imp.eventAllClues" : "imp.eventBotsOnly");
     }
     return;
   }
@@ -3544,6 +3546,17 @@ function impBotDoSteal(botId){
   }, delay);
 }
 const IMP_BOT_AGREE = ["imp.botAgree1", "imp.botAgree2", "imp.botAgree3", "imp.botAgree4", "imp.botAgree5"];
+// v2.142.0: the clues go up together, so "that one" says nothing. A bot names
+// whose clue it means: an innocent one that fits the word it knows, an
+// impostor anyone at all (never leaving its partner out would be a tell too).
+function impBotAgreesWith(room, imp, deal, pid, entries, difficulty, rand){
+  const others = impAliveIds(room).filter(function(o){ return o !== pid && imp.clues && imp.clues[o] && imp.clues[o].text; });
+  const word = (entries || []).find(function(e){ return e.w === deal.word; });
+  if (impImpostorIds(deal).indexOf(pid) !== -1 || difficulty === "easy" || !word) return others.length ? impPickRandom(others, rand) : null;
+  const how = others.map(function(o){ return impClueSuspicion(imp.clues[o].text, word, entries); }), least = Math.min.apply(null, how);
+  const fits = others.filter(function(o, i){ return how[i] === least; });
+  return fits.length ? impPickRandom(fits, rand) : null;
+}
 const IMP_BOT_SUSPECT = ["imp.botSuspect1", "imp.botSuspect2", "imp.botSuspect3"];
 // v2.100.1: a bot's last word fits its round (the impostor used to say
 // "I had no idea!" right after guessing the word).
@@ -3586,6 +3599,7 @@ function impBotDebateLines(room, imp){
       chance = 0.3;
       line = impPickRandom(IMP_BOT_AGREE, Math.random);
     }
+    if (line && !about){ const w = impBotAgreesWith(room, imp, deal, pid, entries, diff, Math.random); if (w) about = impPlayerName(room, w); else line = null; }
     if (line && Math.random() < chance){
       const at = 4000 + Math.random() * 16000;   // a room of quick deciders still hears them
       const botName = p.name, botPid = pid;
@@ -3740,6 +3754,8 @@ function impApplyStage(){
     } else {
       el.classList.remove("stage-leave");
       target.appendChild(el);
+      const log = id === "chatWrap" && $("impChatMessages");
+      if (log) log.scrollTop = log.scrollHeight;   // moving it sends it back to its first line
       if (home === "main" && !first) entered.push(el);
     }
   });
@@ -3974,6 +3990,12 @@ function impRenderCategories(){
       if (room.status === "lobby") return "free";
       const ph = (room.imp || {}).phase;
       return ph === "clues" || ph === "reveal" || ph === "debate" || ph === "results" ? "free" : "off";
+    },
+    // v2.142.0: whoever is out knows who it is, and a pointer resting on the
+    // right clue would tell the rest. Silenced for the day: no pointing either.
+    quiet: function(room, pid){
+      const i = (room && room.status === "playing" && room.imp) || {};
+      return !!i.phase && i.phase !== "results" && (impIsOut(room, pid) || i.phase !== "clues" && impSilenced(room, pid));
     },
     turn: function(room, pid){ const i = (room && room.status === "playing" && room.imp) || {}; return i.phase === "clues" && !(i.clues || {})[pid] && !impWatching(room, pid); },
     spots: [
