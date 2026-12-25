@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.172.0] — 2026-12-25 AEDT — Impostor: whoever is voted out keeps their seat for their own scene
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: the vote and the banishing told by the camera; found by us in a round with two impostors. **Files:** impostor-3d/game.js, tests/check-v21490.js. No words changed. No Firebase change.
+
+- **Fixed: when a round goes on after a vote, the player who was voted out vanished from the table at once,** so the count, the turned card and the walk away showed an empty chair. The room settles a vote before the screen has told it; the film now waits for the scene. Their chair stays empty after that, also through the next vote.
+- Seen on a private copy, on software drawing: a round with two impostors through both votes to the podium in Korean, and first votes in English in the village and on the bridge. check-v21490 now asks for it.
+
 ## 🚀 [2.170.0] — 2026-12-25 AEDT — Bots that type like people
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.169.0). **Asked by:** the owner, 25 Dec 2026, yes to slowing down the bots in Fast & Victorious after one ran 200 words ahead on a phone. **Files:** fast-victorious.html, tests/check-v21700.js (NEW). EN + KO.

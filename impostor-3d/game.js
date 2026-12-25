@@ -177,7 +177,10 @@ function lobby(room) {
 function picture(place) { const i = win.querySelector('.i3-still'), u = thumb(place); if (!i.src.endsWith(u)) i.src = u; if (have && have.split('|')[0] !== place) holder.classList.remove('on'); plate.textContent = T('imp3d.' + place); }
 const text = (room, pid) => { const c = (((room || {}).imp || {}).clues || {})[pid] || {}; return c.text ? impClueText(c) : ''; };
 function texts(room) { if (!F || !room) return; for (const m of marks) if (m.k === 'clue' && m.pid) { const x = text(room, m.pid); if (x) F.write(m.seat, x); } }
-function out(room) { if (!F || !room) return; F.gone.clear(); if ((room.imp || {}).phase === 'results') return; const o = (room.imp || {}).out || {}; cast.forEach((x, i) => { if (o[x.pid] && !marks.some(m => m.k === 'leave' && m.seat === i && now() - m.at < 3.4)) F.gone.add(i); }); }
+/* the vote is settled in the room before it is told on the screen: whoever it sent out keeps their seat through the count, the clash and the turned card, until they walk off */
+const VOTED = ['choose', 'count', 'tie', 'accused', 'reveal'];
+const stays = (imp, pid, k) => (imp.last || {}).accusedId === pid && !['reveal', 'debate', 'vote'].includes(imp.phase) && VOTED.includes(k);
+function out(room) { if (!F || !room) return; F.gone.clear(); const imp = room.imp || {}; if (imp.phase === 'results') return; const o = imp.out || {}, k = (marks.filter(m => m.at <= now()).pop() || {}).k; cast.forEach((x, i) => { if (o[x.pid] && !stays(imp, x.pid, k) && !marks.some(m => m.k === 'leave' && m.seat === i && now() - m.at < 3.4)) F.gone.add(i); }); }
 const lights = { clues: 1, reveal: 0.9, debate: 0.45, vote: 0 }; // a day passes: morning when they write, evening when they talk, night when they vote
 const light = (room, k) => impCinematic(room) ? { day: lights[k] } : {};
 function playing(room, fresh) {
