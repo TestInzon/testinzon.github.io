@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.271.0] — 2026-12-26 AEDT — Stamp the Word: nothing from the round lies on the ending
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Found by:** playing the new ending on Test. **Files:** stamp.html, tests/check-v22690.js, tests/check-v21180.js. No Firebase change.
+
+- A line like "Joel stamped that verse first!" stayed up on the ending's picture and named the one ahead before the podium did. It goes as the ending begins, and none comes once the round is over.
+- A badge won at the end waits until ending and podium are over, in a room of one and alone too.
+
 ## 🚀 [2.270.0] — 2026-12-25 AEDT — The race track also when you play alone; cars that keep rolling between words; a sprint to the line for whoever finishes first
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.269.0). **Asked by:** the owner, 25 Dec 2026: "when playing multiplayer but Im actually playing alone, suddenly I can't see the live race track", "yes please single player too", "make the animation smoother on the vehicles, if they have to go slower to not look like they're constantly stopping waiting for the finished word", and "if a person is really slow in the beginning but then suddenly picks up at the end and his car is lagging … but they actually finished first, animate their car like zooming past". **Files:** race-motion.js (new), race-bar.js, app-common.js, race3d.js, app.css, sfx.js, fast-victorious.html, stamp.html. EN + KO. No Firebase change.

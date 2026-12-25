@@ -271,7 +271,7 @@ check("Stamp: a skip is written down as one, and the others are never bots or wa
   check("Stamp: what the last round wins back counts towards More than at first!", s2.back === 6 && s2.dn === 1);
 }
 { // the page's own hook: saved at once, the message held back until the lobby
-  const run = (room, have) => { const log = []; vm.runInNewContext(fn(st, "stUnlock") + "; stUnlock(['st_run', 'st_first'], room);", { room, log, Date, Math, window: { TPAch: 1 }, TPAch: { covered: ms => log.push(ms) }, mpServerNow: () => 1000, RRG: { achievements: have, recapMs: 10500, beatMs: () => 4000, unlockAchievement: id => log.push(id) } }); return log.join(); };
+  const run = (room, have) => { const log = []; vm.runInNewContext(fn(st, "stEndHold") + fn(st, "stUnlock") + "; stUnlock(['st_run', 'st_first'], room);", { room, log, stCineFinLeft: () => 0, Date, Math, window: { TPAch: 1 }, TPAch: { covered: ms => log.push(ms) }, mpServerNow: () => 1000, RRG: { achievements: have, recapMs: 10500, beatMs: () => 4000, unlockAchievement: id => log.push(id) } }); return log.join(); };
   check("Stamp: at a match's end the message waits for the podium to end, between rounds only for the score", run({ status: "finished", recapEndsAt: 8000, beatEndsAt: 53000, players: { a: 1, b: 1 } }, {}) === "7900,st_run,st_first" && run({ status: "scoreboard" }, {}) === "1500,st_run,st_first" && run(null, null) === "1500,st_run,st_first");
   check("Stamp: nothing new, nothing held", run(null, { st_run: 1, st_first: 1 }) === "" && run(null, { st_first: 1 }) === "1500,st_run");
 }
