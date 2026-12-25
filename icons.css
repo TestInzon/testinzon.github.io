@@ -28,6 +28,7 @@
   --tp-i-left:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.25 5.5L8.75 12l6.5 6.5'/%3E%3C/svg%3E");
   --tp-i-right:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.75 5.5l6.5 6.5-6.5 6.5'/%3E%3C/svg%3E");
   --tp-i-minus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+  --tp-i-expand:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.8 10.2L20 4M14.5 4H20v5.5M10.2 13.8L4 20M9.5 20H4v-5.5'/%3E%3C/svg%3E");
   --tp-i-plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
   --tp-i-trash:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(0 -0.75)'%3E%3Cpath d='M4 6.5h16'/%3E%3Cpath d='M9 6.5V4.5h6v2'/%3E%3Cpath d='M6 6.5l1 13a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5l1-13'/%3E%3Cpath d='M10 10.5v6M14 10.5v6'/%3E%3C/g%3E%3C/svg%3E");
   --tp-i-phone:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6.5' y='2.5' width='11' height='19' rx='2.5'/%3E%3Cpath d='M10.5 18h3'/%3E%3C/svg%3E");
@@ -102,6 +103,7 @@
 .tp-ic-left{ --tp-i:var(--tp-i-left); }
 .tp-ic-right{ --tp-i:var(--tp-i-right); }
 .tp-ic-minus{ --tp-i:var(--tp-i-minus); }
+.tp-ic-expand{ --tp-i:var(--tp-i-expand); }
 .tp-ic-plus{ --tp-i:var(--tp-i-plus); }
 .tp-ic-trash{ --tp-i:var(--tp-i-trash); }
 .tp-ic-phone{ --tp-i:var(--tp-i-phone); }

@@ -1,0 +1,70 @@
+/* backdrop-view.css — v2.291.0 · a background, big (backdrop-view.js).
+   Dark in both themes, like the games' own stage: the picture is what shines. */
+.bdv{ --t:calc(64px + env(safe-area-inset-top)); --b:calc(136px + env(safe-area-inset-bottom)); --x:0px;
+  position:fixed; inset:0; z-index:1400; background:#05070D; box-shadow:0 160px 0 #05070D; color:#fff; opacity:0; transition:opacity .2s ease; }
+.bdv.show{ opacity:1; }
+.bdv-track{ position:absolute; inset:0; display:flex; overflow:auto hidden; overscroll-behavior:contain; scroll-snap-type:x mandatory; scrollbar-width:none; outline:none; }
+.bdv-track::-webkit-scrollbar{ display:none; }
+.bdv-slide{ position:relative; flex:0 0 100%; display:flex; align-items:center; justify-content:center; box-sizing:border-box; height:100%; padding:var(--t) var(--x) var(--b); overflow:hidden; scroll-snap-align:center; scroll-snap-stop:always; }
+/* the whole picture, as large as what is left over allows */
+.bdv-pic{ position:relative; flex:none; width:min(100vw - 2 * var(--x), (100dvh - var(--t) - var(--b)) * 16 / 9); aspect-ratio:16 / 9; overflow:hidden; transform:scale(.97); transition:transform .28s cubic-bezier(.22,.61,.21,1); }
+.bdv.show .bdv-pic{ transform:none; }
+.bdv-pic img{ position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; user-select:none; -webkit-user-drag:none; }
+.bdv-big{ opacity:0; transition:opacity .25s ease; }
+.bdv-big.here{ opacity:1; }
+/* behind the game: the frame is the whole screen, the picture waits under it */
+.bdv-slide iframe{ position:absolute; top:0; left:0; width:100%; height:100%; border:0; background:none; opacity:0; visibility:hidden; pointer-events:none; transition:opacity .25s ease, visibility 0s linear .25s; }
+.bdv.in-game iframe.here{ opacity:1; visibility:visible; transition:opacity .25s ease; }
+
+.bdv-top{ position:absolute; top:0; left:0; right:0; display:flex; align-items:center; gap:12px; box-sizing:border-box; min-height:var(--t); padding:calc(10px + env(safe-area-inset-top)) 12px 10px 18px; pointer-events:none; }
+.bdv-name{ flex:1; min-width:0; margin:0; font-size:1.05rem; font-weight:600; line-height:1.3; color:#fff; }
+.bdv-look{ white-space:nowrap; }
+.bdv-name b{ margin-left:4px; font-weight:800; }
+.bdv-name .tp-ic{ width:16px; height:16px; margin:0 0 0 7px; vertical-align:-2px; }
+.bdv button, .bdv a{ pointer-events:auto; }
+.bdv .bdv-round{ flex:none; display:flex; align-items:center; justify-content:center; width:44px; height:44px; min-height:0; margin:0; padding:0; border:1px solid rgba(255,255,255,.28); border-radius:50%; background:#1A2130; color:#fff; box-shadow:none; cursor:pointer; }
+.bdv .bdv-round:hover{ background:#2A3448; border-color:rgba(255,255,255,.5); color:#fff; }
+.bdv-round .tp-ic{ width:20px; height:20px; margin:0; }
+.bdv-foot{ position:absolute; bottom:0; left:0; right:0; display:grid; grid-template-columns:44px minmax(0, 300px) 44px; justify-content:center; align-items:center; gap:10px 12px; box-sizing:border-box;
+  padding:12px 12px calc(14px + env(safe-area-inset-bottom)); pointer-events:none; }
+.bdv.in-game .bdv-top{ background:linear-gradient(180deg, rgba(5,7,13,.82), rgba(5,7,13,0)); }
+.bdv.in-game .bdv-foot{ background:linear-gradient(0deg, rgba(5,7,13,.92) 55%, rgba(5,7,13,0)); padding-top:44px; }
+.bdv .tp-seg{ --seg-line:rgba(255,255,255,.28); --seg-bg:#1A2130; --seg-ink:#fff; --seg-on:#fff; --seg-on-ink:#10182A; display:grid; width:100%; }
+.bdv-act{ grid-column:1 / -1; justify-self:center; width:max-content; max-width:calc(100vw - 24px); display:flex; align-items:center; justify-content:center; gap:10px 16px; min-height:48px; }
+.bdv .bdv-use{ display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; min-width:180px; min-height:48px; margin:0; padding:8px 24px; border:1px solid transparent; border-radius:999px; background:#0064D1; color:#fff; font:600 1rem/1.2 "Lexend","Noto Sans KR",sans-serif; text-align:center; text-decoration:none; box-shadow:none; cursor:pointer; }
+.bdv .bdv-use:hover{ background:#0057B8; color:#fff; }
+.bdv .bdv-use.on, .bdv .bdv-use.on:hover{ background:#1A2130; border-color:rgba(255,255,255,.28); }
+.bdv :is(button, a):focus-visible{ outline:3px solid #7DB8FF; outline-offset:2px; }
+.bdv-left{ min-width:0; font-size:.9rem; line-height:1.3; color:#E6ECF5; }
+.bdv-left .bd-steps{ padding-top:6px; }
+.bdv-left .bd-steps i{ background:rgba(255,255,255,.28); }
+.bdv-left .bd-steps i.got{ background:#7DB8FF; }
+
+/* room at the sides: the arrows stand there */
+@media (min-width:900px){
+  .bdv{ --x:76px; }
+  .bdv-pic{ border-radius:12px; }
+  .bdv-foot{ grid-template-columns:minmax(0, 300px); }
+  .bdv-prev, .bdv-next{ position:fixed; top:calc(var(--t) + (100dvh - var(--t) - var(--b)) / 2 - 22px); }
+  .bdv-prev{ left:16px; } .bdv-next{ right:16px; }
+}
+/* a phone on its side: one row under the picture, the name beside it */
+@media (max-height:480px) and (min-width:560px){
+  .bdv{ --t:6px; --b:calc(62px + env(safe-area-inset-bottom)); }
+  .bdv-top{ align-items:flex-start; padding-top:10px; }
+  .bdv-name{ max-width:calc((100vw - (100dvh - 68px) * 16 / 9) / 2 - 24px); }
+  .bdv:not(.in-game) .bdv-look{ display:block; } .bdv:not(.in-game) .bdv-name b{ margin:0; }
+  .bdv-top{ justify-content:space-between; } .bdv-name{ flex:none; }
+  .bdv-foot, .bdv.in-game .bdv-foot{ display:flex; flex-wrap:nowrap; gap:10px; padding-top:7px; padding-bottom:calc(7px + env(safe-area-inset-bottom)); }
+  .bdv-prev, .bdv-next{ position:static; }
+  .bdv .tp-seg{ width:auto; flex:0 1 250px; } .bdv .tp-seg > button{ padding:4px 8px; }
+  .bdv-act{ width:auto; flex:0 1 auto; max-width:none; }
+  .bdv-act{ min-height:0; gap:10px; } .bdv .bdv-use{ min-height:46px; min-width:0; padding:6px 18px; font-size:.95rem; }
+  .bdv.in-game .bdv-name{ max-width:none; }
+}
+/* a small one on its side: no room beside the picture, so the name lies on it */
+@media (max-height:480px) and (min-width:560px) and (max-width:799px){
+  .bdv:not(.in-game) .bdv-name{ max-width:none; margin-left:calc((100vw - (100dvh - 68px) * 16 / 9) / 2 - 6px); padding:4px 12px; border-radius:999px; background:rgba(5,7,13,.78); font-size:.92rem; }
+  .bdv:not(.in-game) .bdv-look{ display:inline; } .bdv:not(.in-game) .bdv-name b{ margin-left:4px; }
+}
+@media (prefers-reduced-motion: reduce){ .bdv, .bdv-pic, .bdv-big, .bdv-slide iframe, .bdv.in-game iframe.here{ transition:none; } .bdv-pic{ transform:none; } }

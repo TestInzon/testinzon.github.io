@@ -67,7 +67,7 @@ check("Origin knows panel.accountPage in both languages", /"panel\.accountPage":
 
 // Same shell as Settings: the same shared files at the same version.
 const assets = s => [...s.matchAll(/(?:src|href)="([a-z0-9-]+\.(?:js|css))\?v=([0-9.]+)"/g)].map(m => m[1] + "@" + m[2]).sort().join(",");
-check("the page loads the same shared files and version as Settings", assets(acc) === assets(set.replace(/<(?:script src="music\.js|script src="backdrop\.js|link rel="stylesheet" href="backdrop\.css)[^>]*>/g, "")));
+check("the page loads the same shared files and version as Settings", assets(acc) === assets(set.replace(/<(?:script src="music\.js|script src="backdrop(?:-view)?\.js|link rel="stylesheet" href="backdrop(?:-view)?\.css)[^>]*>/g, "")));
 check("no emoji labels on the page (drawn icons only)", !/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(acc.replace(/<!--[\s\S]*?-->/g, "")));
 console.log("check-v2731: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

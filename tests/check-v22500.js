@@ -66,10 +66,10 @@ check("nothing on the account: nothing kept here, and nothing sent back", /if \(
 check("the fresh start before Live clears the device's pick", /drop\("tp_acct_backdrop"\)/.test(read("fresh.js")));
 // Pages and words
 ["home.html", "profile.html", "settings.html"].concat(Object.values(GAMES)).forEach(f => { const h = read(f); check(f + " loads both files before app-common.js", /backdrop\.css\?v=/.test(h) && h.indexOf('src="backdrop.js') > 0 && h.indexOf('src="backdrop.js') < h.indexOf('src="app-common.js')); });
-check("only backdrop.js sets the look", fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f) && f !== "backdrop.js").every(f => !/data-backdrop|dataset\.backdrop/.test(read(f))));
+check("only backdrop.js sets the look (backdrop-view.js: in its own frame)", fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f) && f !== "backdrop.js" && f !== "backdrop-view.js").every(f => !/data-backdrop|dataset\.backdrop/.test(read(f))));
 const used = [...new Set((src + app + read("settings.html")).match(/\bbd\.(?:h|note|[a-zA-Z]+)(?=")/g))];
 used.forEach(k => check(k + " in English and Korean", new RegExp('"' + k.replace(".", "\\.") + '": \\{ en: "[^"]+", ko: "[^"]*[가-힣][^"]*" \\}').test(app)));
 check("the words were found", used.length >= 18);
-check("nothing looks closed: no faded tile", !/\.bd-(tile|locked|pic)[^{]*\{[^}]*(opacity|grayscale)/.test(css));
+check("what can be pressed never looks closed (only the locked picture itself is grey, since v2.291.0)", !/\.bd-(tile|locked)[^{]*\{[^}]*(opacity|grayscale)/.test(css));
 check("less movement: the picture stands at once", /prefers-reduced-motion: reduce[\s\S]*\.bd-wipe, \.bd-news \.bd-wipe img\{ animation:none; \}/.test(css));
 console.log("check-v22500: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

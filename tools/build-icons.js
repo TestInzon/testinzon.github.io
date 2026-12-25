@@ -41,6 +41,7 @@ const ICONS = {
   left:     "<path d='M15.25 5.5L8.75 12l6.5 6.5'/>",
   right:    "<path d='M8.75 5.5l6.5 6.5-6.5 6.5'/>",
   minus:    "<path d='M5 12h14'/>",
+  expand:   "<path d='M13.8 10.2L20 4M14.5 4H20v5.5M10.2 13.8L4 20M9.5 20H4v-5.5'/>",
   plus:     "<path d='M12 5v14M5 12h14'/>",
   trash:    "<path d='M4 6.5h16'/><path d='M9 6.5V4.5h6v2'/><path d='M6 6.5l1 13a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5l1-13'/><path d='M10 10.5v6M14 10.5v6'/>",
   phone:    "<rect x='6.5' y='2.5' width='11' height='19' rx='2.5'/><path d='M10.5 18h3'/>",

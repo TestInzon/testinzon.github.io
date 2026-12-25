@@ -18,6 +18,7 @@
 
      TPBackdrop.count(of), open(of), choice(of), choose(of, "soft" | "")
      TPBackdrop.panelHTML()          the choice, for Settings
+     TPBackdrop.picture(of, look, small), way(of), stepsHTML(n)   for backdrop-view.js
      TPBackdrop.sync(), hear(uid)  called by app-common.js
      TPBackdrop.gone(), waiting()    for the shells' own card (shells.js)
      window.__tpPrizeWait            a game page's "not now", if it has one   */
@@ -42,7 +43,8 @@
   function ko(){ return (root.getAttribute("lang") || "").indexOf("ko") === 0; }
   function still(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
   function name(of){ return t("nav." + of); }
-  function small(of, soft){ return "assets/backdrops/small/bg-" + FILE[of] + (soft ? "-soft-" : "-inked-") + (ko() ? "ko" : "en") + ".webp"; }
+  function picture(of, soft, little){ return "assets/backdrops/" + (little ? "small/" : "") + "bg-" + FILE[of] + (soft ? "-soft-" : "-inked-") + (ko() ? "ko" : "en") + ".webp"; }
+  function small(of, soft){ return picture(of, soft, true); }
   function known(){ var r = R(); return !!(r && r.user && r.achievements); }
 
   // ── What is unlocked ──
@@ -82,7 +84,7 @@
       setTimeout(function(){ old.remove(); }, 900);
     };
     img.onload = img.onerror = go;
-    img.src = "assets/backdrops/bg-" + FILE[OF] + (next ? "-soft-" : "-inked-") + (ko() ? "ko" : "en") + ".webp";
+    img.src = picture(OF, next, false);
   }
 
   // ── The news ──
@@ -177,19 +179,45 @@
   });
 
   // ── The choice, in Settings ──
-  // Every picture is in full colour, open or not. A locked one is a way in too:
-  // it leads to the achievements still to earn (a guest: to the sign-in page).
+  // The picture opens big (backdrop-view.js) and chooses nothing; the button under
+  // it chooses. A 3D one still locked is grey (the owner, 25 Dec 2026: "for the
+  // unlockable 3d backgrounds, maybe grey it out?"): the picture alone, since all
+  // of it can be pressed. Under it stands the way to it: the achievements still to
+  // earn (a guest: the sign-in page). Once earned, the colour comes back in, once,
+  // when the player has it in view: MARK_KEY is who saw which one grey on this device.
+  var MARK_KEY = "tp_bd_grey";
+  function marks(){ try { var m = JSON.parse(localStorage.getItem(MARK_KEY) || "null"); return m && R().user && m.uid === R().user.uid ? m : { of: {} }; } catch(e){ return { of: {} }; } }
+  function mark(of, on){
+    var m = marks(); if (!known() || !!m.of[of] === on) return;
+    m.uid = R().user.uid; if (on) m.of[of] = 1; else delete m.of[of];
+    try { localStorage.setItem(MARK_KEY, JSON.stringify(m)); } catch(e){}
+  }
+  function colour(box){
+    [].forEach.call(box.querySelectorAll("[data-bd-back]"), function(e){
+      var of = e.getAttribute("data-bd-back"), seen = false, done = function(){
+        if (!document.contains(e)) return io && io.disconnect();
+        if (!seen || document.hidden || card || fresh().length) return setTimeout(done, 400);   // the news first
+        if (io) io.disconnect();
+        mark(of, false); e.removeAttribute("data-bd-back"); e.classList.remove("bd-grey");
+      }, io = window.IntersectionObserver ? new IntersectionObserver(function(l){ var was = seen; seen = l[l.length - 1].isIntersecting; if (seen && !was) setTimeout(done, 350); }, { threshold: .7 }) : null;
+      if (io) io.observe(e); else { seen = true; done(); }
+    });
+  }
+  function way(of){ return R().user ? "profile.html#ach-" + of : "index.html"; }
+  function stepsHTML(n){ return '<span class="bd-steps" aria-hidden="true">' + [0, 1, 2, 3, 4].map(function(i){ return "<i" + (i < n ? ' class="got"' : "") + "></i>"; }).join("") + "</span>"; }
   function tile(of, soft){
-    var r = R(), has = open(of), on = soft ? choice(of) === "soft" : choice(of) !== "soft", n = Math.min(NEED, count(of));
-    var img = '<span class="bd-pic"><img src="' + small(of, soft) + '" alt="" loading="lazy">';
+    var r = R(), has = open(of), on = soft ? choice(of) === "soft" : choice(of) !== "soft", n = Math.min(NEED, count(of)), look = soft ? "3D" : "2D", who = escapeHTML(name(of) + ", " + look);
+    if (soft && r.user && r.achievements && !has) mark(of, true);
+    var grey = soft && !has && (!r.user || r.achievements), back = soft && has && marks().of[of];
+    var top = '<button type="button" class="bd-see" data-bd-see="' + of + '" data-bd-pic="' + (soft ? "soft" : "") + '" aria-haspopup="dialog" aria-label="' + escapeHTML(t("bd.see", { game: name(of), look: look })) + '">' +
+      '<span class="bd-pic' + (grey || back ? " bd-grey" : "") + '"' + (back ? ' data-bd-back="' + of + '"' : "") + '><img src="' + small(of, soft) + '" alt="" loading="lazy"></span><span class="bd-grow" aria-hidden="true"><span class="tp-ic tp-ic-expand"></span></span></button>';
     if (!soft || has)
-      return '<button type="button" class="bd-tile' + (on ? " on" : "") + '" data-bd-of="' + of + '" data-bd-look="' + (soft ? "soft" : "") + '" aria-pressed="' + on + '" aria-label="' + escapeHTML(name(of) + ", " + (soft ? "3D" : "2D")) + '">' +
-        img + '</span><span class="bd-words"><b>' + (soft ? "3D" : "2D") + "</b><span>" + escapeHTML(on ? t("bd.on") : t("set.use")) + "</span></span></button>";
-    if (r.user && !r.achievements) return '<div class="bd-tile" aria-busy="true">' + img + '</span><span class="bd-words"><b>3D</b><span>&nbsp;</span></span></div>';
+      return '<div class="bd-tile' + (on ? " on" : "") + '">' + top + '<div class="bd-words"><b>' + look + '</b><button type="button" class="bd-use" data-bd-of="' + of + '" data-bd-look="' + (soft ? "soft" : "") + '" aria-pressed="' + on + '" aria-label="' + who + ": " + escapeHTML(on ? t("bd.on") : t("set.use")) + '">' +
+        (on ? '<span class="tp-ic tp-ic-check" aria-hidden="true"></span>' : "") + escapeHTML(on ? t("bd.on") : t("set.use")) + "</button></div></div>";
+    if (r.user && !r.achievements) return '<div class="bd-tile" aria-busy="true">' + top + '<div class="bd-words"><b>3D</b><span>&nbsp;</span></div></div>';
     var line = r.user ? t("bd.progress", { n: n, of: NEED }) : t("bd.guest");
-    return '<a class="bd-tile bd-locked" href="' + (r.user ? "profile.html#ach-" + of : "index.html") + '" aria-label="' + escapeHTML(name(of) + ", 3D. " + (r.user ? t("bd.progressIn", { n: n, of: NEED, game: name(of) }) + " " + t("bd.how") : line)) + '">' +
-      img + '</span><span class="bd-words"><b>3D<span class="tp-ic tp-ic-lock" aria-hidden="true"></span></b><span>' + escapeHTML(line) + "</span>" +
-      '<span class="bd-steps" aria-hidden="true">' + [0, 1, 2, 3, 4].map(function(i){ return "<i" + (i < n ? ' class="got"' : "") + "></i>"; }).join("") + "</span></span></a>";
+    return '<div class="bd-tile">' + top + '<a class="bd-words bd-locked" href="' + way(of) + '" aria-label="' + escapeHTML(name(of) + ", 3D. " + (r.user ? t("bd.progressIn", { n: n, of: NEED, game: name(of) }) + " " + t("bd.how") : line)) + '">' +
+      '<b>3D<span class="tp-ic tp-ic-lock" aria-hidden="true"></span></b><span>' + escapeHTML(line) + "</span>" + stepsHTML(n) + "</a></div>";
   }
   function panelHTML(){
     return GAMES.map(function(of){
@@ -205,5 +233,5 @@
     paint();
     if (!timer && fresh().length) timer = setInterval(tick, 300);
   }
-  window.TPBackdrop = { NEED: NEED, GAMES: GAMES, count: count, open: open, choice: choice, choose: choose, panelHTML: panelHTML, hear: hear, sync: sync, busy: busy, gone: gone, waiting: function(){ return !!card || fresh().length > 0; } };
+  window.TPBackdrop = { NEED: NEED, GAMES: GAMES, count: count, open: open, choice: choice, choose: choose, panelHTML: panelHTML, colour: colour, stepsHTML: stepsHTML, picture: picture, way: way, hear: hear, sync: sync, busy: busy, gone: gone, waiting: function(){ return !!card || fresh().length > 0; } };
 })();

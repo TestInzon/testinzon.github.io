@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.291.0] — 2026-12-26 AEDT — Backgrounds: see a picture big before choosing it; the locked 3D ones are grey
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "in the background selector in settings allow to preview the pictures bigger", "for the unlockable 3d backgrounds, maybe grey it out?" **Follows:** 2.250.0. **Files:** backdrop-view.js, backdrop-view.css (NEW, Settings only), tests/check-v22910.js (NEW), backdrop.js, backdrop.css, settings.html, icons.css (an "expand" sign), app-common.js (words), tests/check-v22500.js. EN + KO. No Firebase change.
+
+- **A tap on a picture opens it big:** whole, as wide as the screen allows, with its game and "2D" or "3D" above it. Swipe, arrows or arrow keys go through all six. It chooses nothing; "Use this one" does, in the same view, which stays open. On the page the choice is a button of its own now, under the picture.
+- **"In the game"** shows it behind the game's first screen, on this very screen: the game's own style files in a frame, so the crop, the dimming and the card are the real ones.
+- **Closed by** the X, a tap beside the picture, Escape or the phone's back; the focus goes back to the picture that was opened.
+- **Locked 3D ones are grey in Settings:** the picture alone; frame, lock, "3 of 5 achievements" and the sign that it opens keep their full look, since all of it can be pressed. Big, it is in colour, as something to look forward to, with how many are left and the way to them. Once earned, the colour comes back in, once, after the news and when it is in view (tp_bd_grey on the device, for that account).
+- **Weight:** a big picture is fetched only for the one looked at, after a rest; the small one stands there until then, and stays if there is no line.
+
 ## 🚀 [2.290.0] — 2026-12-26 AEDT — Fast & Victorious: see each race track move before you pick it, and fly over it before the start
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026 ("can we optimise where the race track selection can go and with previews like the imposter one? in the selection and B rolls with the map", "dramatic camera angles", "the characters in the room can also be featured in the preview. the cover arts can be stills of the overview of the map", "with sounds as well in the preview"). **Files:** race-fly.js (NEW), race-track.js, race-track.css, race3d.js, race-road.js, race-life.js, fv-cine.js, race-places.js, fast-victorious.html, app-common.js, assets/tracks, assets/sfx/fly-*.mp3, tools/race-fly-sounds.py (NEW), tests/check-v22900.js (NEW). No Firebase change.

@@ -39,17 +39,30 @@ body.game-page .game-bg.bd-was.go{ opacity:0; }
 /* ── The choice, in Settings ── */
 .bd-game{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--space-2); margin-top:14px; }
 .bd-name{ grid-column:1 / -1; display:flex; align-items:center; font-weight:600; }
-.bd-tile{ display:flex; flex-direction:column; min-width:0; padding:5px; text-align:left; font:inherit; color:var(--ink); text-decoration:none; box-shadow:none;
-  border:1px solid var(--border); border-radius:var(--radius-4); background:var(--inset-2); }
-.bd-tile .bd-pic{ border-radius:calc(var(--radius-4) - 6px); }   /* 5px gap, 1px line */
-button.bd-tile, a.bd-tile{ cursor:pointer; }
-button.bd-tile:hover, a.bd-tile:hover{ border-color:var(--accent); background:var(--inset-2); color:var(--ink); }
-.bd-tile.on, button.bd-tile.on:hover{ border-color:var(--accent); background:var(--accent-tint); box-shadow:0 0 0 2px rgba(0,100,209,.25); }
+.bd-tile{ display:flex; flex-direction:column; min-width:0; padding:5px; border:1px solid var(--border); border-radius:var(--radius-4); background:var(--inset-2); }
+.bd-tile.on{ border-color:var(--accent); background:var(--accent-tint); box-shadow:0 0 0 2px rgba(0,100,209,.25); }
 [data-theme="dark"] .bd-tile.on{ box-shadow:0 0 0 2px rgba(76,154,255,.35); }
-.bd-words{ display:flex; flex-direction:column; flex:1; padding:8px 7px 5px; line-height:1.35; }
+/* the picture: a tap opens it big, and the sign in its corner says so */
+.bd-tile .bd-see{ --r:calc(var(--radius-4) - 6px); position:relative; display:block; width:100%; min-height:0; margin:0; padding:0; border:0; border-radius:var(--r); background:none; box-shadow:none; cursor:zoom-in; }   /* 5px gap, 1px line */
+.bd-tile .bd-see:hover{ background:none; }
+.bd-see .bd-pic{ border-radius:var(--r); }
+.bd-see .bd-pic img{ transition:transform .28s cubic-bezier(.22,.61,.21,1), filter 1.1s ease, opacity 1.1s ease; }
+.bd-see .bd-pic.bd-grey img{ filter:grayscale(1); opacity:.62; }   /* the picture alone: all around it can be pressed and looks it */
+.bd-see:hover .bd-pic img{ transform:scale(1.03); }
+.bd-see:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+.bd-grow{ position:absolute; right:6px; bottom:6px; display:flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:rgba(5,7,13,.78); color:#fff; }
+.bd-grow .tp-ic{ width:16px; height:16px; margin:0; }
+.bd-words{ display:flex; flex:1; padding:8px 5px 5px 7px; line-height:1.35; color:var(--ink); text-decoration:none; }
 .bd-words b{ font-weight:600; }
-.bd-words > span{ font-size:.83rem; font-weight:400; color:var(--ink-light); }
-.bd-tile.on .bd-words > span{ color:var(--accent); font-weight:600; }
+div.bd-words{ align-items:center; justify-content:space-between; gap:6px; }
+.bd-words .bd-use{ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:0; min-height:40px; margin:0; padding:4px 14px; border:1px solid var(--accent); border-radius:999px; background:var(--panel); color:var(--accent); font:600 .88rem/1.2 "Lexend","Noto Sans KR",sans-serif; box-shadow:none; cursor:pointer; }
+.bd-words .bd-use:hover{ background:var(--accent); color:var(--on-accent); }
+.bd-tile.on .bd-use, .bd-tile.on .bd-use:hover{ padding:4px 6px; border-color:transparent; background:none; color:var(--accent); }
+.bd-words .bd-use .tp-ic{ width:15px; height:15px; margin:0; }
+@media (max-width:480px){ .bd-grow{ width:26px; height:26px; right:5px; bottom:5px; } .bd-grow .tp-ic{ width:14px; height:14px; } }
+a.bd-words{ flex-direction:column; border-radius:calc(var(--radius-4) - 6px); }
+a.bd-words:hover{ color:var(--ink); } a.bd-words:hover > span{ text-decoration:underline; }
+a.bd-words > span{ font-size:.83rem; font-weight:400; color:var(--ink-light); }
 .bd-words b .tp-ic{ width:15px; height:15px; margin:0 0 0 6px; vertical-align:-2px; }
 .bd-steps{ display:flex; gap:4px; margin-top:auto; padding-top:7px; }
 .bd-steps i{ flex:1; height:5px; border-radius:3px; background:var(--border); }
@@ -64,5 +77,6 @@ button.bd-tile:hover, a.bd-tile:hover{ border-color:var(--accent); background:va
 @media (prefers-reduced-motion: reduce){
   .bd-news .bd-wipe, .bd-news .bd-wipe img{ animation:none; }
   .bd-news .bd-shine{ display:none; }
+  .bd-see .bd-pic img, .bd-see:hover .bd-pic img{ transition:none; transform:none; }
   body.game-page .game-bg.bd-was{ display:none; }
 }

@@ -14,7 +14,7 @@ html[data-theme="dark"]{ --press-ink:rgba(255,255,255,.17); }
   transition-duration:0s !important;                                           /* at once; it comes back softly */
 }
 /* a picture that fills the whole thing lies over that tint */
-[data-held] > :is(img, picture, video, canvas):not(.avatar-img){ filter:brightness(.88); }
+[data-held] > :is(img, picture, video, canvas, .bd-pic):not(.avatar-img){ filter:brightness(.88); }
 /* words with nothing round them: they grow pale, a tint would be a bare square */
 [data-press="words"][data-held]{ box-shadow:none !important; opacity:.55; }
 

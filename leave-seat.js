@@ -38,8 +38,8 @@
     room: ["rrgSeatToken", "impKey:*", "impDeal:*", "impMyClue", "sdRoundDraft", "sdSavedRooms", "stRoundLog", "stMatchLog"],
     // invites on their way in or out, the passage they came to study, a guest on the way to an account (this tab)
     tab: ["rrgCreateInvite", "rrgJoinInvite", "tpStudyPassage", "tpStampPractice", "rrgCementGuest", "rrgNoAutoHome"],
-    // the device: the invites they sent, a half-made Google link, and switches whose account copy comes back on sign-in
-    device: ["tp_app_seat", "rrgSentInvites", "rrgPendingGoogleLink", "tp_show_achievements", "tp_show_status", "tp_device_notifications"]
+    // the device: the invites they sent, a half-made Google link, switches whose account copy comes back on sign-in, and which 3D pictures they saw locked
+    device: ["tp_app_seat", "rrgSentInvites", "rrgPendingGoogleLink", "tp_show_achievements", "tp_show_status", "tp_device_notifications", "tp_bd_grey"]
   };
   // Copies of what the account keeps: "tp_of|<name>" says whose each is.
   var COPIES = { fvBest: ["tp_pb|*"], "*": ["tp_acct_{}"] };
