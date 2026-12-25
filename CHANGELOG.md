@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.384.0] — 2026-12-26 AEDT — My house: the four tabs fit their frame on computers, too
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.381.0. **Files:** house.css, tests/pressable.mjs, tests/vehicles.mjs. No Firebase change.
+
+- After 2.381.0 the four words asked for 1.4 px more than their frame has on a wide screen in English, so the last tab stood nearer to the edge than the others. tests/center.mjs found it. Less room beside each word, now on every screen: 9 px at least.
+- tests/vehicles.mjs waits until every car is out of the garage, however busy the computer is.
+- tests/pressable.mjs measured this at phone widths only; now at 1440, too.
+
 ## 🚀 [2.383.0] — 2026-12-26 AEDT — Waiting for a place, you get into the room when one opens
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "do a stress test on functions we haven't done it on yet". **Files:** app-common.js, tests/check-v23830.js (new). No Firebase change.
