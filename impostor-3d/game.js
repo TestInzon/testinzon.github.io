@@ -86,7 +86,7 @@ function load() {
   return loading;
 }
 const castOf = (room, ids) => ids.map(pid => ({ pid, c: Math.max(0, ORDER.indexOf((room.players[pid] || {}).avatarId || seenAvatar[pid])), look: (room.players[pid] || {}).look || null })); const seenAvatar = {};
-const keyOf = w => [w.place, w.cast.map(x => x.c + x.pid + ((x.look || {}).col || '')).join(), level, w.fast ? 1 : 0].join('|');
+const keyOf = w => [w.place, w.cast.map(x => x.c + x.pid + ((x.look || {}).col || '') + ((x.look || {}).eye || '')).join(), level, w.fast ? 1 : 0].join('|');
 const seat = pid => cast.findIndex(x => x.pid === pid);
 /* ask for a film; the heavy part runs a moment later, so a tap or a scene is drawn first */
 function wish(w, soon) { want = w; if (mod && keyOf(w) === have) return; clearTimeout(timer); if (mod) timer = setTimeout(() => build(want), soon); else load(); }

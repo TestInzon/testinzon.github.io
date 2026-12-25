@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.296.0] — 2026-12-26 AEDT — My house: 7,000 shells to test with, more shells for playing together, a line for every vehicle, and your own eye colour
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** testing.json, fresh.js, shells.js, shells.css, house.js, house.css, review.js, origin.html, app-common.js, app.css, index.html, profile.html, fast-victorious.html, stamp.html, characters3d.js, race3d.js, stamp-cine.js, impostor-3d/game.js, avatars/looks (300 pictures), tests/check-v22790.js, tests/check-v2950.js. No Firebase change.
+
+- **7,000 shells to test with**, once for each account, at the Test address only and beside what is earned. They are cleared in the reset before Live: testing.json closes them first, a reset account never gets them again, and Live's address doesn't count them.
+- **The line under Home's week is gone** (the owner). How shells work says it.
+- **A round together pays by how many finish it.** The owner: "completing full rounds with more people score more shells per participant (not including bots)". 12 each with one other person, 15 with two, 18 with three, 20 with four or more. Alone stays 5.
+- **Reviews pay by the verse.** 2 each, 20 at most a day, and up to 10 more for days in a row. Stopping half way pays for what was done, and in pieces it comes to the same.
+- **Origin pays for one thing:** a chapter with every word hidden and every one of them revealed, 10, once. Its achievements stay, without shells, and it no longer counts as the round that doubles the daily gift.
+- **The daily gift starts at 5** (5, 6, 7, 8, 9, 10, 12).
+- **How shells work reads its numbers from the same table the shells come from**, and so does every other line that names one. The check fails when a text holds a figure of its own.
+- **Each vehicle has a line of its own**, like the car's. That a vehicle is for all characters and goes the same speed stands by the price and in How shells work.
+- **Eye colours, free:** Default, brown, light brown, hazel, green, blue and grey, under the characters at set-up and in the profile. The face comes closer for a moment when one is picked. They show wherever the character does, on pictures and in 3D, for guests too.
+- The question before spending stands clear of the buttons on a computer.
+
 ## 🚀 [2.295.0] — 2026-12-26 AEDT — The dove 13: the tab's icon, and four icons to pick from for the phone
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, with two drawings: "I found the new favicon and icons when they are installed as apps from the settings"; "they can choose which icon to install to their phone with and which colour. for default favicon let's use the blue one". **Files:** assets/favicon.svg (NEW), assets/favicon.ico, assets/favicon-192.png, assets/homescreen/ (40 pictures, the old ones gone), manifest*.webmanifest (eight), homescreen.js, app-common.js, settings.html, origin.html, app.css, the icon lines of every page, tools/build-app-icons.py, tools/dove-line.svg, tools/dove-solid.svg (NEW), tests/check-v22950.js (NEW), check-v22050.js, check-v21730.js, check-v22000.js. EN + KO. No Firebase change. The big logo stays everywhere.

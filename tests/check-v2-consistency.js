@@ -235,6 +235,7 @@ check("no Korean string drops a particle after 호스트 (호스트은/호스트
 // behind. A key counts as used if any page names it in quotes, or it
 // sits under a prefix built in code (each listed with its builder).
 const DYN = [
+  [/^eyes\./, /rrgT\("eyes\." \+/],
   [/^set\.hs\./, /"set\.hs\." \+/],                          // On your phone: what this device can do
   [/^lv\./, /t\("lv\." \+ state/],                       // live.js: what a player is doing
   [/^ach\./, /rrgT\("ach\." \+ def\.id/],                 // achName / achHowto / achDetail

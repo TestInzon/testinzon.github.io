@@ -12,7 +12,12 @@
     fun: ["Fun", "신나는"], wow: ["Wow", "놀라운"], epic: ["Epic", "굉장한"],
     yours: ["Yours", "내 것"], on: ["In use", "사용 중"], onWear: ["Wearing it", "쓰는 중"],
     carP: ["{who}'s very own. It never costs a thing.", "{who}만의 자동차예요. 언제나 무료예요."],
-    ridesP: ["For all your characters. The same speed.", "내 캐릭터 모두가 탈 수 있어요. 속도는 같아요."],
+    // v2.296.0: each vehicle has a line of its own, like the car; who may ride it and how fast stands by the price
+    skateboardP: ["Four little wheels, and no brakes to speak of. {who} has never been happier.", "작은 바퀴 네 개와 {who}. 그거면 충분해요."],
+    hoverboardP: ["It never touches the ground. Puddles are somebody else's problem.", "바닥에 닿는 법이 없어요. 물웅덩이는 남의 일이지요."],
+    motorbikeP: ["You hear it before you see it. The whole street knows {who} is home.", "모습보다 소리가 먼저 와요. {who}의 집은 조용할 날이 없어요."],
+    gliderP: ["No engine and no wheels, only wind. The best view of the whole race.", "엔진도 바퀴도 없이 바람으로만 날아요. 경주에서 전망이 가장 좋아요."],
+    allP: ["For all your characters. Every vehicle goes the same speed.", "내 캐릭터 모두가 탈 수 있어요. 속도는 모두 같아요."],
     wearP: ["Only for {who}, in your picture and games.", "{who}만 쓸 수 있어요. 사진과 게임에서 보여요."],
     ownP: ["The colour {who} always had.", "{who}의 원래 색이에요."],
     ride: ["Ride this", "이걸 타기"], wear: ["Wear this", "이걸로 하기"],
@@ -101,7 +106,7 @@
               function(k){ return l(COLOUR[k]); }, function(k){ return k === wornCol() ? esc(t("onWear")) : k === "own" || T.owned("c-" + who + "-" + k) ? esc(t("yours")) : costHTML(40); });
     var lv = g && C.RIDES[on] ? C.RIDES[on].level : "";
     h += '<div class="hs-info" aria-live="polite"><h2>' + esc(g ? t(on) : l(PIECE[who]) + ", " + l(COLOUR[on]).toLowerCase()) + (lv ? ' <span class="hs-tag ' + lv + '">' + esc(t(lv)) + "</span>" : "") + "</h2>";
-    h += "<p>" + esc(g ? t(on === "car" ? "carP" : "ridesP", { who: name() }) : t(on === "own" ? "ownP" : "wearP", { who: name() })) + "</p>";
+    if (asking !== it || !it) h += "<p>" + esc(g ? t(on + "P", { who: name() }) : t(on === "own" ? "ownP" : "wearP", { who: name() })) + "</p>";
     var go = "";
     if (owned) go = worn ? '<p class="hs-now">' + RRG.ic("check") + esc(t(g ? "on" : "onWear")) + "</p>" : '<button type="button" class="primary" data-hs="use">' + esc(t(g ? "ride" : "wear")) + "</button>";
     else if (have < cost){
@@ -114,7 +119,7 @@
       go = '<button type="button" data-hs="no">' + esc(t("no")) + '</button><button type="button" class="primary" data-hs="yes">' + T.icon() + esc(t("yes", { n: T.fmt(cost) })) + "</button>";
     }
     else go = '<button type="button" class="primary" data-hs="get">' + T.icon() + esc(t(g ? "get" : "getFor", { n: T.fmt(cost), who: name() })) + "</button>";
-    return h + '</div><div class="hs-go">' + go + '</div><p class="hs-said" role="status">' + esc(said) + '</p><div class="hs-more"><button type="button" data-hs="how">' + esc(t("howT")) + '</button><a href="profile.html#edit">' + esc(t("change")) + "</a></div>";
+    return h + '</div><div class="hs-go">' + go + '</div><p class="hs-said" role="status">' + esc(said) + '</p>' + (g && it && !owned && !said ? '<p class="hs-note">' + esc(t("allP")) + "</p>" : "") + '<div class="hs-more"><button type="button" data-hs="how">' + esc(t("howT")) + '</button><a href="profile.html#edit">' + esc(t("change")) + "</a></div>";
   }
   function paint(){
     if (!RRG.identity() && !rrgCachedIdentity()) return;

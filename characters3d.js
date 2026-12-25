@@ -274,6 +274,8 @@ vec3 drawFace(vec3 base) {
 }
 `;
 const col = h => new THREE.Color(h);
+/* v2.296.0: an eye colour somebody chose (shells.js, EYES): the top and the light foot of the iris; the pupil, the glints and the white stay */
+const IRIS = { brown: ['#3a1802', '#7c4a28'], light: ['#74460f', '#d29a5c'], hazel: ['#5f4e16', '#b5a058'], green: ['#3f6c49', '#90c69a'], blue: ['#336c98', '#88c4f2'], grey: ['#626c77', '#c6cfd8'] };
 function makeMaterial(tex, F, opts) {
   const m = new THREE.MeshStandardMaterial({ map: tex, roughness: .72, metalness: 0 });
   const e = F.eye, b = F.brow, k = F.mouth, u = {
@@ -337,6 +339,7 @@ class Character {
     this.body = this.flat(POSES.stand); this.bodyTo = this.flat(POSES.stand); this.poseName = 'stand'; this.anim = ''; this.animOld = ''; this.animW = 0;
     this.talking = 0; this.talkTo = 0; this.lookTarget = null; this.look = { x: 0, y: 0 }; this.after = []; this.poseAt = 0; this.now = 0; this.speed = 9;
     this.express('smile', { instant: true });
+    const iris = IRIS[(o.look || {}).eye]; if (iris){ const u = this.material.userData.u; u.uIrisC.value.set(iris[0]); u.uIrisLow.value.set(iris[1]); }
     const dye = dyeOf(this.id, o.look); if (dye && dye.skin){ const u = this.material.userData.u, c = col(dye.hex); u.uDye.value.set(c.r, c.g, c.b, 1); u.uDyeH.value.set(...dye.skin); }
     this.own = putOn(this, o); // what this character always wears, or null when it is part of the model
     this.update(0, 0);
@@ -506,7 +509,7 @@ class Character {
   }
 }
 /* o: { detail: 'full' | 'light', seed: player id, calm: reduced motion, shadows: bool,
-        look: what the player wears ({ col: 'c-koala-sky' }, shells.js); one that isn't this character's is left out } */
+        look: what the player wears ({ col: 'c-koala-sky', eye: 'hazel' }, shells.js); one that isn't this character's is left out } */
 export async function loadCharacter(id, o = {}) {
   id = AVATAR_TO_CHARACTER[id] || id; if (!CHARACTER_IDS.includes(id)) id = CHARACTER_IDS[0];
   const e = fetchModel(id, o.detail === 'light'); e.users++;

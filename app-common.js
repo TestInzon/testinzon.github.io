@@ -300,7 +300,7 @@ const AVATARS = [
 ];
 // v2.279.0 (the owner, 25 Dec 2026: "different colours purchaseable for an
 // avatar's accessory"): what somebody wears travels beside their avatarId as
-// look: { col: "c-koala-sky", ride: "v-glider" } (shells.js). A look that
+// look: { col: "c-koala-sky", ride: "v-glider", eye: "hazel" } (shells.js). A look that
 // belongs to another character, or that this page doesn't know, is not shown.
 // A record without one of its own (a row, a chat line, a result) is looked up
 // among the people in this page's room, and "me" is this player.
@@ -316,6 +316,7 @@ function avatarLook(record){
   return null;
 }
 function avatarColour(record){ return record && window.TPShellsCore ? TPShellsCore.colourOf(record.avatarId, avatarLook(record)) : ""; }
+function avatarEye(record){ return record && window.TPShellsCore ? TPShellsCore.eyeOf(avatarLook(record)) : ""; }
 function avatarRide(record){
   const m = /^v-([a-z]+)$/.exec((avatarLook(record) || {}).ride || "");
   return m && window.TPShellsCore && TPShellsCore.RIDES[m[1]] ? m[1] : "";
@@ -327,24 +328,29 @@ function avatarSrc(record){
 // Everybody else's pages: a friend reads profile/look, a room its own copy
 // beside the seat (written after the seat is there, never as part of it).
 window.TPLook = {
-  now: function(){ return window.TPShells && RRG.user ? TPShells.look((RRG.profile || {}).avatarId || "") : {}; },
-  same: function(a, b){ a = a || {}; b = b || {}; return (a.col || "") === (b.col || "") && (a.ride || "") === (b.ride || ""); },
+  // v2.296.0: the eyes are free and belong to the person, not to a character
+  // or the house: an account keeps them in profile/look, a guest beside the name.
+  eye: function(){ return window.TPShellsCore ? TPShellsCore.eyeOf(RRG.user ? (RRG.profile || {}).look : (guestGet() || {}).look) : ""; },
+  of: function(id, eye){ return Object.assign({}, window.TPShells && RRG.user ? TPShells.look(id) : {}, eye ? { eye: eye } : {}); },
+  now: function(){ return TPLook.of((RRG.profile || {}).avatarId || "", TPLook.eye()); },
+  same: function(a, b){ a = a || {}; b = b || {}; return ["col", "ride", "eye"].every(function(k){ return (a[k] || "") === (b[k] || ""); }); },
+  some: function(l){ return l.col || l.ride || l.eye ? l : null; },
   sync: function(){
     if (!RRG.user || !RRG.profile || !RRG.profile.avatarId || !window.TPShells || !TPShells.known()) return;
     const want = TPLook.now();
     if (TPLook.same(RRG.profile.look, want)) return;
     RRG.profile.look = want;
-    RRG._db.ref("users/" + RRG.user.uid + "/profile/look").set(want.col || want.ride ? want : null).catch(function(){});
+    RRG._db.ref("users/" + RRG.user.uid + "/profile/look").set(TPLook.some(want)).catch(function(){});
     rrgEmit();
   },
   told: {},
   // each game hands in its own seat whenever the room changes
   seat: function(ref, rec){
-    if (!ref || !rec || rec.isBot || !RRG.user || !window.TPShells || !TPShells.known()) return;
-    const want = TPShells.look(rec.avatarId), key = String(ref) + "|" + JSON.stringify(want);
+    if (!ref || !rec || rec.isBot || !window.TPShells || !(RRG.user ? TPShells.known() && RRG.profile : guestGet())) return;
+    const want = TPLook.of(rec.avatarId, TPLook.eye()), key = String(ref) + "|" + JSON.stringify(want);
     if (TPLook.same(rec.look, want) || TPLook.told[key]) return;
     TPLook.told[key] = 1; setTimeout(function(){ delete TPLook.told[key]; }, 5000);
-    ref.child("look").set(want.col || want.ride ? want : null).catch(function(){});
+    ref.child("look").set(TPLook.some(want)).catch(function(){});
   }
 };
 function avatarById(id){
@@ -783,6 +789,7 @@ function createCarousel(container, options){
     // render-mapping rule, applied to the carousel too.
   }
   let selIdx = indexOf(options.selectedId || DEFAULT_AVATAR_ID);
+  let eye = window.TPShellsCore ? TPShellsCore.eyeOf({ eye: options.eye }) : "";
   container.innerHTML = "";
   container.classList.add("car-wrap");
   const stage = document.createElement("div");
@@ -796,7 +803,7 @@ function createCarousel(container, options){
     // v2.27.0: the picker shows character name + species (the owner's
     // cast have names of their own now — Finn, Wommy, Lumi,
     // Sunny — where the old cast were named by species alone).
-    b.innerHTML = '<img src="' + av.src + '" alt="' + escapeHTML(avatarName(av)) + '"><span class="avatar-name">' + escapeHTML(avatarName(av)) + '</span><span class="avatar-species">' + escapeHTML(avatarSpecies(av)) + "</span>";
+    b.innerHTML = '<span class="car-face"><img src="' + avatarSrc({ avatarId: av.id, look: TPLook.of(av.id, eye) }) + '" alt="' + escapeHTML(avatarName(av)) + '"></span><span class="avatar-name">' + escapeHTML(avatarName(av)) + '</span><span class="avatar-species">' + escapeHTML(avatarSpecies(av)) + "</span>";
     b.addEventListener("click", function(){ select(av.id, true); });
     stage.appendChild(b);
     return b;
@@ -809,6 +816,49 @@ function createCarousel(container, options){
     '<button type="button" class="car-arrow" data-car-next aria-label="' + rrgT("carousel.next") + '"><span class="tp-ic tp-ic-right" aria-hidden="true"></span></button>';
   container.appendChild(nav);
   const nameEl = nav.querySelector(".car-front-name");
+  // v2.296.0: the eyes, right under the characters and in every place that has
+  // this carousel. The first is the character's own colour; a pick goes with
+  // the person when the character changes. The face comes closer for a moment.
+  const eyes = document.createElement("div");
+  let zoomTimer = null;
+  eyes.className = "eye-pick";
+  function eyeText(k){ return rrgT("eyes." + (k || "own")); }
+  function paintEyes(){
+    if (!window.TPShellsCore) return;
+    const keep = eyes.contains(document.activeElement);
+    eyes.innerHTML = '<div class="eye-title">' + escapeHTML(rrgT("eyes.title")) + '</div><div class="eye-row" role="radiogroup" aria-label="' + escapeHTML(rrgT("eyes.title")) + '">' +
+      [""].concat(TPShellsCore.EYES).map(function(k){
+        return '<button type="button" class="eye-opt" role="radio" aria-checked="' + (k === eye) + '" tabindex="' + (k === eye ? 0 : -1) + '" data-eye="' + k + '"><i class="eye-' + (k || (AVATARS[selIdx].id === "dolphin" ? "finn" : "own")) + '" aria-hidden="true"></i><span>' + escapeHTML(eyeText(k)) + "</span></button>";
+      }).join("") + "</div>";
+    if (keep) eyes.querySelector('[aria-checked="true"]').focus({ preventScroll: true });
+  }
+  function faces(){
+    cards.forEach(function(card, i){
+      const img = card.querySelector("img"), src = avatarSrc({ avatarId: AVATARS[i].id, look: TPLook.of(AVATARS[i].id, eye) });
+      if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+    });
+  }
+  function setEye(k, fire){
+    k = window.TPShellsCore ? TPShellsCore.eyeOf({ eye: k }) : "";
+    if (k === eye && !fire) return;
+    eye = k; faces(); paintEyes();
+    if (!fire) return;
+    stage.classList.add("closer"); clearTimeout(zoomTimer);
+    zoomTimer = setTimeout(function(){ stage.classList.remove("closer"); }, 2400);
+    if (window.TPSfx) TPSfx.play("toggleOn");
+    if (typeof options.onSelect === "function") options.onSelect(AVATARS[selIdx].id);
+  }
+  eyes.addEventListener("click", function(ev){ const b = ev.target.closest(".eye-opt"); if (b) setEye(b.getAttribute("data-eye"), true); });
+  eyes.addEventListener("keydown", function(ev){
+    const all = [""].concat(window.TPShellsCore ? TPShellsCore.EYES : []), by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key];
+    if (!by) return;
+    ev.preventDefault(); setEye(all[(all.indexOf(eye) + by + all.length) % all.length], true);
+  });
+  container.appendChild(eyes);
+  document.addEventListener("tp-lang-change", function(){
+    cards.forEach(function(card, i){ card.querySelector(".avatar-name").textContent = avatarName(AVATARS[i]); card.querySelector(".avatar-species").textContent = avatarSpecies(AVATARS[i]); });
+    render();
+  });
   function offsetFor(i){
     const n = AVATARS.length;
     let off = i - selIdx;
@@ -863,11 +913,12 @@ function createCarousel(container, options){
       card.classList.toggle("front", off === 0);
     });
     nameEl.textContent = avatarName(AVATARS[selIdx]) + " · " + avatarSpecies(AVATARS[selIdx]);
+    paintEyes();
   }
   function select(id, fire){
     const idx = indexOf(id);
     if (idx !== selIdx){
-      selIdx = idx;
+      selIdx = idx; stage.classList.remove("closer");
       render();
       if (fire && typeof options.onSelect === "function") options.onSelect(id);
     } else {
@@ -892,7 +943,9 @@ function createCarousel(container, options){
   render();
   return {
     getSelected: function(){ return AVATARS[selIdx].id; },
-    setSelected: function(id){ select(id, false); },
+    setSelected: function(id, withEye){ select(id, false); if (withEye !== undefined) setEye(withEye, false); },
+    getEye: function(){ return eye; },
+    getLook: function(){ return TPLook.of(AVATARS[selIdx].id, eye); },
     refresh: render
   };
 }
@@ -3241,6 +3294,14 @@ const RRG_STRINGS = {
   "carousel.choose": { en: "Choose {name}", ko: "{name} 선택" },
   "carousel.prev":   { en: "Previous character", ko: "이전 캐릭터" },
   "carousel.next":   { en: "Next character", ko: "다음 캐릭터" },
+  "eyes.title": { en: "Eye colour", ko: "눈 색깔" },
+  "eyes.own":   { en: "Default", ko: "기본" },
+  "eyes.brown": { en: "Brown", ko: "갈색" },
+  "eyes.light": { en: "Light brown", ko: "밝은 갈색" },
+  "eyes.hazel": { en: "Hazel", ko: "헤이즐" },
+  "eyes.green": { en: "Green", ko: "초록" },
+  "eyes.blue":  { en: "Blue", ko: "파랑" },
+  "eyes.grey":  { en: "Grey", ko: "회색" },
   /* ── music track taglines (titles + artist are proper names) ── */
   /* ── achievements: section chrome ── */
   "ach.title":       { en: "Achievements", ko: "업적" },
@@ -3629,7 +3690,7 @@ const RRG_STRINGS = {
   /* v2.54.0 (the owner, 23 Dec 2026): Edit mode edits the card in
      place; the tracker switches live in Settings only. */
   "profile.editHint":  { en: "Change any part of your card, then save.", ko: "카드에서 바꾸고 싶은 부분을 고친 뒤 저장하세요." },
-  "profile.changeChar": { en: "Change character", ko: "캐릭터 바꾸기" },
+  "profile.changeChar": { en: "Change character or eyes", ko: "캐릭터나 눈 바꾸기" },
   "profile.closeChar": { en: "▲ Hide characters", ko: "▲ 캐릭터 숨기기" },
   "profile.trackerLink": { en: "Choose who can see these in Settings", ko: "이 기록의 공개 범위는 설정에서 고르세요" },
   /* v2.41.0 (Wave 4d — the owner's testing note #22 sidenote):
@@ -6040,7 +6101,7 @@ RRG.identity = function(){
   if (g){
     return {
       name: g.name || "", avatarId: g.avatarId || "",
-      description: g.description || "", showCounters: g.showCounters,
+      description: g.description || "", look: g.look || null, showCounters: g.showCounters,
       showVerses: g.showVerses, showWords: g.showWords,
       friendCode: "", guest: true
     };
@@ -6144,7 +6205,7 @@ RRG.saveProfile = async function(data){
     updates.displayName = check.name;
   }
   if (data.avatarId !== undefined && data.avatarId) updates.avatarId = data.avatarId;
-  if (updates.avatarId && RRG.user && window.TPShells) updates.look = TPShells.look(updates.avatarId);   // each character keeps its own
+  if (data.eye !== undefined || (updates.avatarId && RRG.user)) updates.look = TPLook.of(updates.avatarId || (RRG.identity() || {}).avatarId, data.eye !== undefined ? data.eye : TPLook.eye());   // each character keeps its own colours, the eyes go along
   if (data.description !== undefined){
     const d = validateDescription(data.description);
     if (!d.ok) return false;
@@ -6188,6 +6249,7 @@ RRG.saveProfile = async function(data){
   const g = guestGet() || {};
   if (updates.username) g.name = updates.username;
   if (updates.avatarId) g.avatarId = updates.avatarId;
+  if (updates.look) g.look = updates.look;
   if (updates.description !== undefined) g.description = updates.description;
   if (updates.showCounters !== undefined) g.showCounters = updates.showCounters;
   if (updates.showVerses !== undefined) g.showVerses = updates.showVerses;

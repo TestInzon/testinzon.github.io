@@ -80,7 +80,7 @@ for (const m of app.matchAll(/\bcover(?:En)?: "([^"]+)"/g)) inUse.add(m[1]);
 const imp = fs.readFileSync(path.join(root, "impostor-cine.js"), "utf8");
 for (const m of imp.matchAll(/const IMP_CARD_(?:FRONT|BACK) = "([^"]+)"/g)) inUse.add(m[1]);
 // v2.279.0: what characters wear from My house; shells.js names each one, check-v22790.js finds each one
-for (const [id, cols] of Object.entries(require(path.join(root, "shells.js")) && globalThis.TPShellsCore.COLS)) for (const c of cols) inUse.add("avatars/looks/" + id + "-" + c + ".webp");
+for (const [id, cols] of Object.entries(require(path.join(root, "shells.js")) && globalThis.TPShellsCore.COLS)) for (const c of [""].concat(cols.map(c => "-" + c))) for (const e of [""].concat(globalThis.TPShellsCore.EYES.map(e => "-" + e))) if (c || e) inUse.add("avatars/looks/" + id + c + e + ".webp");
 const spare = files.filter(f => /^(avatars|assets\/(covers|cards))\//.test(f) && !inUse.has(f));
 check("avatars/, assets/covers/ and assets/cards/ hold only what the site uses" + (spare.length ? ": " + spare.join(", ") : ""), !spare.length);
 check("every one in use is there", [...inUse].every(f => files.includes(f)));

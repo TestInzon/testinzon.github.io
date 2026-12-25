@@ -424,7 +424,7 @@ function rvVerseText(chapters, key){
 // v2.65.4: drawn icons from the site's kit (RRG.ic) in place of the
 // 📅 and 💪 emoji; nothing if an older shared script lacks the kit.
 function rvIc(name){ return rvHasRRG() && typeof RRG.ic === "function" ? RRG.ic(name) : ""; }
-var rv = { goal: null, goalHTML: "", store: null, today: 0, queue: [], i: 0, passed: 0, failed: 0, texts: {}, trSel: {}, checked: false, owner: null, gen: 0, saveFails: 0 };
+var rv = { goal: null, goalHTML: "", store: null, today: 0, queue: [], i: 0, passed: 0, failed: 0, paid: 0, texts: {}, trSel: {}, checked: false, owner: null, gen: 0, saveFails: 0 };
 // The version this verse is reviewed in: the player's pick in this
 // sitting, else the version on its record, else the site language's.
 function rvTrOf(key){
@@ -489,7 +489,7 @@ function rvPaint(panel, store){
     }
     html += '<p class="rv-counts">' + rvIc("shield") + esc(c.needsReview ? rvT("counts", { m: c.memorised, r: c.needsReview }) : rvT("countsNone", { m: c.memorised })) + '</p>';
     if (c.due) html += '<div class="btn-row"><button type="button" class="primary" id="rvStart">' + esc(rvT("start")) + '</button>' +
-      (window.TPShells && TPShells.worth() ? '<span class="sh-count sh-worth" role="img" aria-label="' + esc(TPShells.words("plus", { n: TPShells.worth() })) + '">' + TPShells.icon() + '<b aria-hidden="true">+' + TPShells.worth() + '</b></span>' : "") + '</div>';
+      (window.TPShells && TPShells.worth(c.due) ? '<span class="sh-count sh-worth" role="img" aria-label="' + esc(TPShells.words("plus", { n: TPShells.worth(c.due) })) + '">' + TPShells.icon() + '<b aria-hidden="true">+' + TPShells.worth(c.due) + '</b></span>' : "") + '</div>';
     if (!RRG.user) html += '<p class="note rv-device">' + esc(rvT("device")) + '</p>';
   }
   if (rv.saveFails) html += '<p class="note rv-save-fail" role="alert">' + esc(rvT("saveFail")) + '</p>';
@@ -650,7 +650,7 @@ function rvOpen(){
   rv.today = rvDay(Date.now());
   rv.queue = rvDueKeys(rv.store, rv.today);
   if (!rv.queue.length) return;
-  rv.i = 0; rv.passed = 0; rv.failed = 0; rv.checked = false; rv.trSel = {};
+  rv.i = 0; rv.passed = 0; rv.failed = 0; rv.paid = 0; rv.checked = false; rv.trSel = {};
   var el = rvSheet();
   rvFill(el, '<div class="rv-card"><p class="rv-loading">…</p></div>');
   el.classList.remove("hidden");
@@ -820,10 +820,18 @@ function rvDone(){
     '<div class="btn-row"><button type="button" class="primary" id="rvBack">' + esc(rvT("backHome")) + '</button></div></div>');
   rvWireClose();
   document.getElementById("rvBack").onclick = rvClose;
-  if (window.TPShells) TPShells.review(nd);
+  rvPay(true, nd);
   sfx("finish");
 }
+// Shells by the verse (shells.js): a sitting closed half way pays for what was
+// done, the rest pays when it is done, and nothing is counted twice.
+function rvPay(all, next){
+  var n = rv.passed + rv.failed - rv.paid;
+  if (!window.TPShells || n < 1) return;
+  rv.paid += n; TPShells.review({ n: n, all: all, next: next });
+}
 function rvClose(){
+  rvPay(false, null);
   var el = document.getElementById("rvSheet");
   if (el) el.classList.add("hidden");
   document.documentElement.classList.remove("rv-open");

@@ -12,7 +12,7 @@
        worn   { koala: { col: "sky" } }, ride: "glider"   what is on now
        gift   { n, k, at, a, x }    step, day, when, how many, doubled
        rev    { n, d, nx, w, u }    review days in a row; next day with reviews; rests used
-       day    { k, solo, tog, verse, p, done }   today's counts
+       day    { k, solo, tog, verse, rv, p, done }   today's counts (rv: verses reviewed)
        wk     { k, f }              friends met this week
        week   { <day>: 1 opened | 2 reviewed }   the row on Home
        v      { "20": bits }        verses that have paid;  ch, ach: the same
@@ -20,8 +20,12 @@
    · Everything that decides a number is in core below, without a page or a
      clock of its own: tests/check-v22790.js runs it, and the plan's prices.
    · Winning pays nothing extra. Bots are nobody. No shells for an open page.
+   · v2.296.0, the owner: more shells for each the more people finish a round
+     together, Reviews by how many verses are in them, Origin only for a whole
+     chapter hidden and revealed, the daily gift from 5. Every number a player
+     reads comes from P below: never write one into a text (the check looks).
 
-     TPShells.round(o), verses(keys), review(next), chapter(c), badge(id), gift()
+     TPShells.round(o), verses(keys), review(o), chapter(c), badge(id), gift()
      TPShells.have(), owned(id), buy(id), wear(...), TPShells.line(el) and the news
    A page without app-common.js (Origin) hands in what is needed: TPShells.use(). */
 (function(root){
@@ -29,10 +33,10 @@
 
   // ── Numbers ── (13pages/my-house/prices.py worked them out)
   var P = {
-    welcome: 35, gift: [2, 3, 4, 6, 8, 10, 12],
-    review: 10, streak: 10, rest: 2,
-    verse: 3, verseDay: 10, chapter: 20, badge: 20, one: 50,
-    solo: 5, soloDay: 3, two: 15, four: 20, togDay: 8, samePair: 5,
+    welcome: 35, gift: [5, 6, 7, 8, 9, 10, 12],
+    review: 2, reviewMax: 20, streak: 10, rest: 2,      // a verse, the most for a day's verses, the most for days in a row
+    verse: 3, verseDay: 10, chapter: 10, badge: 20, one: 50,
+    solo: 5, soloDay: 3, tog: [12, 15, 18, 20], togDay: 8, samePair: 5,      // tog: with one other person, two, three, four or more
     friend: 5, friendWeek: 5, dayCap: 400, pct: 60, words: 5
   };
   var DAY = 86400000, NEW_DAY = 20 * 3600000, GIFT_GAP = 6 * 3600000, KEEP = 14;
@@ -60,7 +64,11 @@
   function copy(v){ return v ? JSON.parse(JSON.stringify(v)) : {}; }
   function dayNo(ms, offMin){ return Math.floor((ms - offMin * 60000) / DAY); }
   function weekNo(day){ return Math.floor((day + 3) / 7); }          // weeks begin on Monday
-  function balance(h){ var p = (h && h.purse) || {}; return Math.max(0, num(p.earned) - num(p.spent)); }
+  // To try things before Live: shells of their own (house/test), given and counted at the Test address only
+  var TEST_AT = "testinzon.github.io";
+  function onTest(){ return !!root.location && root.location.hostname === TEST_AT; }
+  function trial(h){ return onTest() && h && h.test ? Math.max(0, num(h.test.left)) : 0; }
+  function balance(h){ var p = (h && h.purse) || {}; return Math.max(0, num(p.earned) - num(p.spent)) + trial(h); }
   // Days missed, forgiven or not. Only days that had reviews waiting count, and two a week are free.
   function streakAfter(rev, day){
     var n = num(rev.n), w = num(rev.w), u = num(rev.u), from = Math.max(num(rev.d) + 1, num(rev.nx));
@@ -83,7 +91,13 @@
     var step = giftStep(g, c.day), today = ((h && h.day) || {}).k === c.day && h.day.done;
     return { open: open, step: step, base: P.gift[step], n: P.gift[step] * (today ? 2 : 1), taken: num(g.k) === c.day, a: num(g.a), doubled: !!g.x, done: !!today };
   }
-  function reviewWorth(h, day){ var rev = (h && h.rev) || {}; return rev.d === day ? 0 : P.review + Math.min(streakAfter(rev, day).n, P.streak); }
+  // Reviews: what n more verses are worth today, on top of rv already paid. Two sittings pay what one does.
+  function versesWorth(rv, n){ var top = function(x){ return Math.min(P.reviewMax, P.review * x); }; return top(num(rv) + Math.max(0, Math.floor(num(n)))) - top(num(rv)); }
+  function reviewWorth(h, day, n){
+    var rev = (h && h.rev) || {}, d = (h && h.day) || {};
+    return n > 0 ? versesWorth(d.k === day ? d.rv : 0, n) + (rev.d === day ? 0 : Math.min(streakAfter(rev, day).n, P.streak)) : 0;
+  }
+  function togPays(others){ return P.tog[Math.min(others, P.tog.length) - 1]; }
   function mark(h, day, bit){
     var w = h.week = h.week || {};
     w[day] = num(w[day]) | bit;
@@ -111,7 +125,7 @@
         else {
           d.tog = num(d.tog) + 1;
           if (pair){ d.p = d.p || {}; d.p[pair] = num(d.p[pair]) + 1; }
-          add("together", people.length >= 3 ? P.four : P.two, { people: people.length + 1 });
+          add("together", togPays(people.length), { people: people.length + 1 });
         }
         var wk = weekNo(c.day);
         if (!h.wk || h.wk.k !== wk) h.wk = { k: wk };
@@ -139,21 +153,25 @@
       add("verse", fresh * P.verse, { count: fresh });
     }
     else if (ev.type === "review"){
-      var rev = h.rev || {};
-      if (rev.d === c.day) return null;
-      var s = streakAfter(rev, c.day);
-      add("review", P.review + Math.min(s.n, P.streak), { days: s.n + 1 });
-      h.rev = { n: s.n + 1, d: c.day, nx: num(ev.next) > c.day ? ev.next : c.day + 1, w: s.w, u: s.u };
-      mark(h, c.day, 2); finished = true;
+      // n: the verses of this sitting. all: nothing is left for today, and only then do days in a row count
+      var rev = h.rev || {}, count = Math.max(0, Math.floor(num(ev.n))), pays = versesWorth(d.rv, count), s = streakAfter(rev, c.day), done = !!ev.all && count > 0 && rev.d !== c.day;
+      if (!done && !pays) return null;
+      if (count) d.rv = num(d.rv) + count;
+      add("review", pays, { count: count });
+      if (done){
+        add("streak", Math.min(s.n, P.streak), { days: s.n + 1 });
+        h.rev = { n: s.n + 1, d: c.day, nx: num(ev.next) > c.day ? ev.next : c.day + 1, w: s.w, u: s.u };
+        mark(h, c.day, 2); finished = true;
+      }
     }
     else if (ev.type === "chapter"){
       h.ch = h.ch || {};
       if (h.ch[ev.c]) return null;
-      h.ch[ev.c] = 1; add("chapter", P.chapter, { c: ev.c }); finished = true;
+      h.ch[ev.c] = 1; add("chapter", P.chapter, { c: ev.c });      // the one thing Origin pays for; it isn't a round
     }
     else if (ev.type === "badge"){
       h.ach = h.ach || {};
-      if (h.ach[ev.id]) return null;
+      if (h.ach[ev.id] || /^origin_/.test(ev.id)) return null;
       h.ach[ev.id] = 1; add("badge", ev.id === "all_one" ? P.one : P.badge, { id: ev.id });
     }
     else if (ev.type === "gift"){
@@ -196,7 +214,9 @@
     if (!cost || owned[item]) return null;
     if (balance(h) < cost) return null;
     owned[item] = cost;
-    h.purse = Object.assign({}, h.purse, { spent: num(h.purse.spent) + cost, last: item });
+    var free = Math.min(cost, trial(h));      // the shells for testing go first: earned ones stay as they are
+    if (free) h.test.left = trial(h) - free;
+    if (cost > free) h.purse = Object.assign({}, h.purse, { spent: num(h.purse.spent) + cost - free, last: item });
     if (wear) wear(h);
     return h;
   }
@@ -208,25 +228,35 @@
     return look;
   }
 
-  root.TPShellsCore = { P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, price: price, apply: apply, buy: buyCore, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, dayNo: dayNo, weekNo: weekNo };
+  /* The owner, 25 Dec 2026: "on the accounts before we go live, give us 7000
+     shells to test with. obviously part of the full reset before go live".
+     Test and Live share the accounts, so three locks: the shells exist at the
+     Test address only; testing.json says whether they are still given (it is
+     closed before the reset, and is asked anew each time, so a page left open
+     hears it too); and an account that has been reset (freshStart) never gets
+     them again. No answer means no. */
+  function mayTry(file){ return onTest() && !!file && !num(file.closed) && num(file.shells) > 0 ? Math.floor(num(file.shells)) : 0; }
+  function giveTest(was, n){ if (!(n > 0) || (was && was.test)) return null; var h = copy(was); h.test = { had: n, left: n }; return h; }
+
+  root.TPShellsCore = { mayTry: mayTry, giveTest: giveTest, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, price: price, apply: apply, buy: buyCore, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   // ── Words ──
   var S = {
     one: { en: "{n} shell", ko: "조가비 {n}개" }, many: { en: "{n} shells", ko: "조가비 {n}개" },
     plus: { en: "+{n} shells", ko: "조가비 +{n}" },
-    together: { en: "Round together {n}", ko: "함께한 라운드 {n}" }, solo: { en: "Round alone {n}", ko: "혼자 한 라운드 {n}" },
+    together: { en: "Round with {m} people {n}", ko: "{m}명이 함께한 라운드 {n}" }, togethers: { en: "Rounds together {n}", ko: "함께한 라운드 {n}" }, solo: { en: "Round alone {n}", ko: "혼자 한 라운드 {n}" },
     friend: { en: "First round with a friend this week {n}", ko: "이번 주 친구와 첫 라운드 {n}" }, verse: { en: "New verses {n}", ko: "새 구절 {n}" },
-    review: { en: "Reviews {n}", ko: "복습 {n}" }, chapter: { en: "Chapter finished {n}", ko: "한 장 완료 {n}" }, badge: { en: "Achievement {n}", ko: "업적 {n}" },
+    review: { en: "Reviews {n}", ko: "복습 {n}" }, streak: { en: "Days in a row {n}", ko: "이어서 한 날 {n}" }, chapter: { en: "Chapter finished {n}", ko: "한 장 완료 {n}" }, badge: { en: "Achievement {n}", ko: "업적 {n}" },
     gift: { en: "Daily gift {n}", ko: "오늘의 선물 {n}" }, double: { en: "Daily gift doubled {n}", ko: "오늘의 선물 두 배 {n}" },
     welcome: { en: "Welcome gift {n}", ko: "환영 선물 {n}" }, guest: { en: "Brought from your guest play {n}", ko: "게스트 때 모은 조가비 {n}" },
-    low: { en: "Get 60% right to earn shells for a round.", ko: "60% 이상 맞히면 조가비를 받아요." },
-    soloDay: { en: "Rounds alone give shells three times a day. Play with others for more.", ko: "혼자 하는 라운드는 하루 세 번까지 조가비를 받아요. 함께하면 더 받을 수 있어요." },
+    low: { en: "Get {pct}% right to earn shells for a round.", ko: "{pct}% 이상 맞히면 조가비를 받아요." },
+    soloDay: { en: "Rounds alone give shells {soloDay} times a day. Play with others for more.", ko: "혼자 하는 라운드는 하루 {soloDay}번까지 조가비를 받아요. 함께하면 더 받을 수 있어요." },
     togDay: { en: "That's all the shells for rounds today. More tomorrow.", ko: "오늘 라운드로 받을 조가비는 다 받았어요. 내일 또 만나요." },
-    pair: { en: "Five rounds with the same person give shells each day. Invite one more for more.", ko: "같은 사람과는 하루 다섯 번까지 조가비를 받아요. 한 명 더 초대해 보세요." },
+    pair: { en: "Playing with only the same person gives shells {samePair} times a day. Invite somebody else too.", ko: "같은 사람과 둘이서는 하루 {samePair}번까지 조가비를 받아요. 다른 사람도 초대해 보세요." },
     owe: { en: "{n} more tomorrow", ko: "내일 {n}개 더" },
     popT: { en: "You got {n} shells!", ko: "조가비 {n}개를 모았어요!" },
-    pop1: { en: "You get shells for playing, learning and reviewing. Playing together gives the most.", ko: "게임하고, 배우고, 복습하면 조가비를 모아요. 함께하면 가장 많이 모아요." },
+    pop1: { en: "You get shells for playing, learning and reviewing. The more people play together, the more each one gets.", ko: "게임하고, 배우고, 복습하면 조가비를 모아요. 함께하는 사람이 많을수록 저마다 더 많이 받아요." },
     pop2: { en: "Spend them in My house on new vehicles, accessories and colours.", ko: "내 집에서 새 탈것, 소품, 색깔로 바꿀 수 있어요." },
     popGo: { en: "See My house", ko: "내 집 보기" }, popLater: { en: "Later", ko: "나중에" }, popOk: { en: "Got it", ko: "알겠어요" },
     popFoot: { en: "You can read this again in My house.", ko: "내 집에서 다시 읽을 수 있어요." },
@@ -237,23 +267,32 @@
     gHintTaken: { en: "Finish a round today and get {n} more.", ko: "오늘 라운드를 하나 끝내면 {n}개를 더 받아요." },
     gWas2: { en: "Doubled, because you finished a round.", ko: "라운드를 끝내서 두 배가 됐어요." },
     gNext: { en: "Tomorrow: {n}.", ko: "내일은 {n}개예요." }, gSoon: { en: "Today's gift opens a little later.", ko: "오늘의 선물은 조금 뒤에 열려요." },
-    rowL: { en: "This week", ko: "이번 주" }, rowKey: { en: "Shell: you opened 13 Pages. Blue ring: you did your Reviews.", ko: "조가비: 13 Pages를 연 날. 파란 고리: 복습한 날." },
+    rowL: { en: "This week", ko: "이번 주" },
     dOpen: { en: "opened", ko: "들어옴" }, dRev: { en: "Reviews done", ko: "복습함" }, dNone: { en: "nothing yet", ko: "아직 없음" }, dToday: { en: "today", ko: "오늘" },
     house: { en: "My house", ko: "내 집" }, goIn: { en: "Go in", ko: "들어가기" }, have: { en: "You have {n} shells", ko: "조가비 {n}개가 있어요" },
     guestKeep: { en: "You're a guest, so your shells stay on this device. Sign in to keep them and to buy things.", ko: "지금은 게스트라서 조가비가 이 기기에만 있어요. 로그인하면 계속 모으고 쓸 수 있어요." },
     how: { en: "How shells work", ko: "조가비 이야기" },
-    h1: { en: "Play a round together", ko: "함께하는 라운드" }, h1n: { en: "15, or 20 with four or more people", ko: "15개, 네 명부터 20개" },
-    h2: { en: "Finish today's Reviews", ko: "오늘의 복습 끝내기" }, h2n: { en: "10, up to 20 for days in a row", ko: "10개, 여러 날 이어 하면 20개까지" },
-    h3: { en: "Get a new verse all right, every word hidden", ko: "모든 단어를 가리고 새 구절 다 맞히기" }, h3n: { en: "3 each", ko: "구절마다 3개" },
-    h4: { en: "Play a round alone", ko: "혼자 하는 라운드" }, h4n: { en: "5, three times a day", ko: "5개, 하루 세 번" },
-    h5: { en: "Earn an achievement", ko: "업적 얻기" }, h5n: { en: "20", ko: "20개" },
-    h6: { en: "Finish a chapter in Origin for the first time", ko: "Origin에서 한 장 처음 끝내기" }, h6n: { en: "20", ko: "20개" },
-    h7: { en: "First round with a friend each week", ko: "매주 친구와 첫 라운드" }, h7n: { en: "5 more, for five friends", ko: "5개 더, 친구 다섯 명까지" },
-    h8: { en: "Open 13 Pages each day", ko: "매일 13 Pages 열기" }, h8n: { en: "2, up to 12 for days in a row. A finished round doubles it", ko: "2개, 여러 날 이어 오면 12개까지. 라운드를 끝내면 두 배" },
-    hWin: { en: "Winning gives nothing extra, and bots don't count as people. Get 60% right and the round counts.", ko: "이겨도 더 받지 않고, 봇은 사람 수에 들어가지 않아요. 60% 이상 맞히면 돼요." }
+    // How shells work. No figure is written here: {tog1} and the rest are P's own (NUM)
+    h1: { en: "Finish a round together", ko: "함께 라운드 끝내기" }, h1n: { en: "{tog1} each with one other person, {tog2} with two, {tog3} with three, {tog4} with four or more", ko: "나 말고 한 명이면 {tog1}개씩, 두 명 {tog2}개, 세 명 {tog3}개, 네 명부터 {tog4}개" },
+    h7: { en: "First round with a friend each week", ko: "매주 친구와 첫 라운드" }, h7n: { en: "{friend} more, for up to {friendWeek} friends", ko: "{friend}개 더, 친구 {friendWeek}명까지" },
+    h4: { en: "Finish a round alone", ko: "혼자 라운드 끝내기" }, h4n: { en: "{solo}, up to {soloDay} times a day", ko: "{solo}개, 하루 {soloDay}번까지" },
+    h2: { en: "Do today's Reviews", ko: "오늘의 복습 하기" }, h2n: { en: "{review} a verse, up to {reviewMax}. Finish them days in a row for up to {streak} more", ko: "구절마다 {review}개, {reviewMax}개까지. 여러 날 이어서 다 끝내면 {streak}개까지 더" },
+    h3: { en: "Get a new verse all right in a game, every word hidden", ko: "게임에서 모든 단어를 가리고 새 구절 다 맞히기" }, h3n: { en: "{verse} a verse", ko: "구절마다 {verse}개" },
+    h6: { en: "Hide every word of a chapter in Origin, then reveal them all", ko: "Origin에서 한 장의 단어를 모두 가리고 전부 드러내기" }, h6n: { en: "{chapter}, once for each chapter", ko: "{chapter}개, 장마다 한 번" },
+    h5: { en: "Earn an achievement, Origin's aside", ko: "업적 얻기 (Origin 업적은 빼고)" }, h5n: { en: "{badge}, and {one} for “We are one!”", ko: "{badge}개, “우리는 하나!”는 {one}개" },
+    h8: { en: "Open 13 Pages each day", ko: "매일 13 Pages 열기" }, h8n: { en: "{gift1}, up to {giftTop} for days in a row. A finished round doubles it", ko: "{gift1}개, 여러 날 이어 오면 {giftTop}개까지. 라운드를 끝내면 두 배" },
+    hWin: { en: "Bots don't count as people, and winning gives nothing extra. In the typing games a round counts from {pct}% right.", ko: "봇은 사람 수에 들어가지 않고, 이겨도 더 받지 않아요. 말씀 게임에서는 {pct}% 이상 맞혀야 해요." },
+    tryT: { en: "{n} shells to test with. They go before 13 Pages opens.", ko: "테스트용 조가비 {n}개예요. 13 Pages를 열기 전에 사라져요." },
+    hRow: { en: "The week: a shell on each day you opened 13 Pages, a blue ring when you did your Reviews.", ko: "이번 주 표시: 13 Pages를 연 날은 조가비, 복습한 날은 파란 고리예요." },
+    hTry: { en: "Your {n} shells for testing go before 13 Pages opens, and so does everything you got here.", ko: "테스트용 조가비 {n}개와 여기서 받은 것은 13 Pages를 열기 전에 모두 사라져요." },
+    hUse: { en: "A colour belongs to one character. A vehicle is for all your characters, and every vehicle goes the same speed.", ko: "색깔은 한 캐릭터의 것이에요. 탈것은 내 캐릭터 모두가 탈 수 있고, 속도는 모두 같아요." }
   };
+  // Every figure a text can name, by its name in P: a price changed there is changed in every text
+  var NUM = { gift1: P.gift[0], giftTop: P.gift[P.gift.length - 1] };
+  Object.keys(P).forEach(function(k){ if (typeof P[k] === "number") NUM[k] = P[k]; });
+  P.tog.forEach(function(n, i){ NUM["tog" + (i + 1)] = n; });
   function ko(){ return (document.documentElement.getAttribute("lang") || "").indexOf("ko") === 0; }
-  function w(k, p){ var s = (S[k] || {})[ko() ? "ko" : "en"] || k; return p ? s.replace(/\{(\w+)\}/g, function(m, x){ return p[x] == null ? "" : p[x]; }) : s; }
+  function w(k, p){ var s = (S[k] || {})[ko() ? "ko" : "en"] || k; return s.replace(/\{(\w+)\}/g, function(m, x){ return p && p[x] != null ? p[x] : NUM[x] != null ? NUM[x] : p ? "" : m; }); }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function fmt(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, ","); }
   function amount(n){ return w(n === 1 ? "one" : "many", { n: fmt(n) }); }
@@ -278,11 +317,11 @@
     if (own) return own();
     var r = R(), boot = root.__rrgBoot || {};
     if (!r){   // before the page's own scripts: what this device remembers
-      if (boot.account && boot.account.uid) return { uid: boot.account.uid, avatarId: (boot.account.profile || {}).avatarId };
-      return boot.guest ? { guest: true, avatarId: (read("rrgGuestProfile") || {}).avatarId } : null;
+      if (boot.account && boot.account.uid) return { uid: boot.account.uid, avatarId: (boot.account.profile || {}).avatarId, look: (boot.account.profile || {}).look };
+      return boot.guest ? { guest: true, avatarId: (read("rrgGuestProfile") || {}).avatarId, look: (read("rrgGuestProfile") || {}).look } : null;
     }
     var idn = r.identity ? r.identity() : null;
-    return { uid: r.user ? r.user.uid : !r._authResolved && boot.account ? boot.account.uid || "" : "", db: r._db, guest: !r.user && r._authResolved !== false && !!(idn && idn.guest), now: r.serverNow && r.serverNow(), friends: Object.keys(r.friends || {}), avatarId: (idn || {}).avatarId };
+    return { uid: r.user ? r.user.uid : !r._authResolved && boot.account ? boot.account.uid || "" : "", db: r._db, guest: !r.user && r._authResolved !== false && !!(idn && idn.guest), now: r.serverNow && r.serverNow(), friends: Object.keys(r.friends || {}), avatarId: (idn || {}).avatarId, look: (idn || {}).look };
   }
   function clock(){ var p = who(), now = (p && p.now) || Date.now(); return { now: now, day: dayNo(now, new Date(now).getTimezoneOffset()) }; }
   function tell(){ cbs.forEach(function(f){ try { f(house); } catch(e){} }); paintGift(); }
@@ -295,13 +334,29 @@
   function hear(uid, v){
     me = uid; heard = true; house = v || {}; write(CACHE + uid, house);
     var g = read(GUEST);
-    if (!house.purse && g && g.purse && !hear.moved){ hear.moved = true; run({ type: "guest", n: balance(g), house: g }).then(function(r){ if (r){ write(GUEST, null); told(r); } }); }
+    tryShells(uid);
+    if (!house.purse && g && g.purse && onTest() && !hear.asked){ hear.asked = true; testing().then(function(f){   // a guest from before the reset brings nothing along
+      if (!f) return; if (num(f.closed) && !(num(g.born) > num(f.closed))) write(GUEST, null); hear.sure = true; if (me === uid) hear(uid, house); }); }
+    else if (!house.purse && g && g.purse && !hear.moved && (hear.sure || !onTest())){ hear.moved = true; run({ type: "guest", n: balance(g), house: g }).then(function(r){ if (r){ write(GUEST, null); told(r); } }); }
     else if (g && house.purse) write(GUEST, null);   // an account with shells of its own keeps those
     waits.splice(0).forEach(function(f){ f(); });
     if (house.purse && !house.told && !first) first = num(house.purse.earned);   // earned before, and never told what shells are
     tell(); newsSoon();
   }
   function known(){ mine(); return heard ? Promise.resolve() : new Promise(function(ok){ waits.push(ok); setTimeout(ok, 8000); }); }
+
+  // ── 7,000 to test with (see mayTry) ──
+  function testing(){ return fetch("testing.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }
+  function tryShells(uid){
+    var page = /(^|\/)(|(home|house|profile|friends|settings|account)\.html)$/.test(root.location.pathname), p = who();   // not over a game or a sign-in
+    if (!page || !onTest() || (house && house.test) || tryShells.at === uid || !p || !p.db) return;
+    tryShells.at = uid;
+    Promise.all([testing(), p.db.ref("users/" + uid + "/freshStart").once("value")]).then(function(a){
+      var n = mayTry(a[0]);
+      if (!n || a[1].val()) return null;
+      return change(function(h){ var g = me === uid ? giveTest(h, n) : null; return g && { h: g, parts: [], got: 0, note: "" }; });
+    }).then(function(r){ if (r) chipShow(icon() + '<span class="sh-why"><span>' + esc(w("tryT", { n: fmt(r.h.test.had) })) + "</span></span>", 9000); }).catch(function(){});
+  }
 
   // One change after the other. Resolves with what came of it, or null.
   var chain = Promise.resolve();
@@ -313,7 +368,7 @@
       if (!p.uid){
         if (!p.guest) return null;
         out = fn(read(GUEST) || {}, { now: c.now, day: c.day, stamp: c.now });
-        if (out){ house = out.h; write(GUEST, house); tell(); }
+        if (out){ house = out.h; if (!house.born) house.born = c.now; write(GUEST, house); tell(); }
         return out;
       }
       if (!p.db || !heard) return null;
@@ -343,9 +398,10 @@
   }
   function lineHTML(){
     if (!line || (!line.got && !line.note)) return "";
-    var by = {}, order = ["together", "solo", "review", "chapter", "friend", "verse", "double", "gift", "badge", "welcome", "guest"];
+    var by = {}, order = ["together", "solo", "review", "streak", "chapter", "friend", "verse", "double", "gift", "badge", "welcome", "guest"];
+    var rounds = line.parts.filter(function(p){ return p.k === "together"; });
     line.parts.forEach(function(p){ by[p.k] = num(by[p.k]) + p.n; });
-    var text = order.filter(function(k){ return by[k]; }).map(function(k){ return "<span>" + esc(w(k, { n: by[k] })) + "</span>"; });
+    var text = order.filter(function(k){ return by[k]; }).map(function(k){ return "<span>" + esc(w(k === "together" && rounds.length > 1 ? "togethers" : k, { n: by[k], m: (rounds[0] || {}).people })) + "</span>"; });
     if (line.owe) text.push("<span>" + esc(w("owe", { n: line.owe })) + "</span>");
     if (!line.got) return icon() + '<span class="sh-why"><span>' + esc(w(line.note)) + "</span></span>";
     return icon() + '<b class="sh-n">' + esc(w("plus", { n: fmt(line.got) })) + '</b><span class="sh-why">' + text.join("") + "</span>";
@@ -361,10 +417,11 @@
   }
   // Origin has no screen of results: the line comes up for a moment at the foot of the page
   var chip = null, chipT = 0;
-  function floatLine(){
+  function floatLine(){ chipShow(lineHTML(), 5200); }
+  function chipShow(html, ms){
     if (!chip){ chip = document.createElement("div"); chip.className = "sh-line sh-float"; chip.setAttribute("role", "status"); document.body.appendChild(chip); void chip.offsetWidth; }
-    chip.innerHTML = lineHTML(); chip.classList.add("show"); sound(); clearTimeout(chipT);
-    chipT = setTimeout(function(){ chip.classList.remove("show"); line = null; }, 5200);
+    chip.innerHTML = html; chip.classList.add("show"); sound(); clearTimeout(chipT);
+    chipT = setTimeout(function(){ chip.classList.remove("show"); line = null; }, ms);
   }
   function clear(){ if (line){ line = null; paintLines(false); } }
   // the two typing games: a new round, an empty line
@@ -380,7 +437,7 @@
   function newsSoon(){ if (first && !popTimer && !(house || {}).told) popTimer = setInterval(popTick, 300); }
   function busy(){
     var bd = root.TPBackdrop, d = document.documentElement;
-    if (pop || document.getElementById("bdNews") || (bd && (bd.busy() || bd.waiting()))) return true;
+    if (pop || document.getElementById("flowCard") || document.getElementById("bdNews") || (bd && (bd.busy() || bd.waiting()))) return true;
     return d.classList.contains("rv-open") && !!document.querySelector("#rvInput:not([readonly])");
   }
   function inRoom(){
@@ -449,11 +506,11 @@
     if (g.taken){ var up = giftStep(h.gift, c.day + 1); if (g.doubled) hint = w("gWas2") + " " + w("gNext", { n: P.gift[up] }); }
     return '<div class="sh-gift">' + icon("sh-mid") + '<div class="sh-gift-t"><h2>' + esc(title) + "</h2><p>" + esc(hint) + "</p></div>" +
       (g.open ? '<button type="button" class="primary" data-shells-get>' + esc(w("gGet")) + "</button>" : '<span class="sh-done tp-ic tp-ic-check" aria-hidden="true"' + (g.taken ? "" : " hidden") + "></span>") + "</div>" +
-      weekHTML(h, c) + '<p class="note sh-key">' + esc(w("rowKey")) + "</p>";
+      weekHTML(h, c);
   }
   // The room on the door: the picture My house took last, as long as it still shows what is worn; else the room as it came
   var PIC = "tp_house_pic";
-  function picKey(){ var p = who() || {}; return [p.uid || "guest", p.avatarId, JSON.stringify(lookOf(mine(), p.avatarId))].join("|"); }
+  function picKey(){ var p = who() || {}; return [p.uid || "guest", p.avatarId, JSON.stringify(lookOf(mine(), p.avatarId)) + eyeOf(p.look)].join("|"); }
   function picture(src){ if (/^data:image/.test(src || "")) write(PIC, { k: picKey(), src: src }); }
   function doorHTML(){
     var h = mine(), p = who() || {}, id = COLS[p.avatarId] ? p.avatarId : "dolphin", own = read(PIC);
@@ -482,7 +539,7 @@
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) paintGift(); });   // a new day under an open page
 
   function howHTML(){
-    return '<ul class="sh-say">' + saying() + '</ul><ul class="sh-how">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function(i){ return "<li><span>" + esc(w("h" + i)) + "</span><b>" + esc(w("h" + i + "n")) + "</b></li>"; }).join("") + '</ul><p class="note">' + esc(w("hWin")) + "</p>";
+    return '<ul class="sh-say">' + saying() + '</ul><ul class="sh-how">' + [1, 7, 4, 2, 3, 6, 5, 8].map(function(i){ return "<li><span>" + esc(w("h" + i)) + "</span><b>" + esc(w("h" + i + "n")) + "</b></li>"; }).join("") + '</ul><p class="note">' + esc(w("hWin")) + '</p><p class="note">' + esc(w("hUse")) + '</p><p class="note">' + esc(w("hRow")) + "</p>" + (onTest() && mine().test ? '<p class="note">' + esc(w("hTry", { n: fmt(mine().test.had) })) + "</p>" : "");
   }
 
   root.TPShells = {
@@ -497,12 +554,13 @@
       return run(Object.assign({ type: "round", friends: p.friends || [] }, o)).then(told);
     },
     verses: function(keys){ return keys && keys.length ? run({ type: "verses", verses: keys }).then(told) : Promise.resolve(null); },
-    review: function(next){ line = null; return run({ type: "review", next: next }).then(told); },
+    // o: { n: verses of this sitting, all: nothing left for today, next: the next day with reviews }
+    review: function(o){ line = null; return run(Object.assign({ type: "review" }, o)).then(told); },
     chapter: function(c){ return run({ type: "chapter", c: String(c) }).then(told); },
     badge: function(id){ return run({ type: "badge", id: id }).then(told); },
     clear: clear,
     picture: picture,
-    worth: function(){ return reviewWorth(mine(), clock().day); },
+    worth: function(n){ return reviewWorth(mine(), clock().day, n); },
     buy: function(item, wear){ return change(function(h){ var n = buyCore(h, item, wear); return n ? { h: n } : null; }); },
     wear: function(fn){ return change(function(h){ h = copy(h); fn(h); return { h: h }; }); },
     look: function(avatarId){ return lookOf(mine(), avatarId); },
