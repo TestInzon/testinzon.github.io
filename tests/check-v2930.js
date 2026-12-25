@@ -2,7 +2,7 @@
 // ten seats (24 Dec 2026). Fails if any of these comes back:
 //  1 a second match in the same room opening dead (reused round number)
 //  2 a seat field left over from the last round (stWords, stWord)
-//  3 a phone or Korean keyboard's word refused after the first one
+//  3 (a phone or Korean keyboard's word refused: nothing is typed any more)
 //  4 a solo round, or a room where everyone is done, waiting out the clock
 //  5 the room waiting on a host who is gone, or closing on everyone
 //  6 a refresh losing the points; a second start writing them back to 0
@@ -29,31 +29,7 @@ check("no seat reset is written by hand", (st.match(/\+ "\/stVerse"\] =/g) || []
   check("a stamp writes its fields (" + fields + ")", fields.length >= 4);
   fields.forEach(f => check("the reset covers " + f, ("players/a/" + f) in c.u)); }
 
-// 3 — the word box, driven the way keyboards drive it
-function box(words){
-  const el = { value: "", disabled: false, focus(){} }, got = [], wrong = [];
-  const c = { $: () => el, stPlay: { finished: false }, i: 0, window: {}, got, wrong,
-    stExpected: () => c.i < words.length ? { norm: c.normWord(words[c.i]) } : null, stStampWord(){ got.push(words[c.i]); c.i++; }, stWrongWord(){ wrong.push(el.value); } };
-  vm.createContext(c);
-  vm.runInContext(fn("normWord") + "\nconst stTyped = { used: '', commit: false };\n" + src("stInputClear", "stTypedRest", "stInputSync", "stOnInput", "stOnComposed", "stCommitInput"), c);
-  return { el, got, wrong, input(v, composing){ el.value = v; c.stOnInput({ isComposing: !!composing }); }, end(){ c.stOnComposed(); }, commit(){ c.stCommitInput(); } };
-}
-{ const b = box(["the", "revelation", "from"]); // Android: each space arrives as text
-  for (const w of ["the", "revelation", "from"]){ for (const ch of w + " ") b.input(b.el.value + ch); }
-  check("Android: three words with spaces all stamp", b.got.length === 3 && !b.wrong.length && b.el.value === ""); }
-{ const b = box(["the", "revelation"]); // Gboard composes English, then hands over with the space
-  b.input("t", true); b.input("the", true); check("a word still held by the keyboard stamps at once", b.got.length === 1 && b.el.value === "the");
-  b.end(); b.input(b.el.value + " "); b.input("revelation", true); b.end();
-  check("...and the next one follows cleanly", b.got.length === 2 && !b.wrong.length && b.el.value === ""); }
-{ const b = box(["예수", "그리스도의"]); // Korean, typed straight on: 수 briefly becomes 숙
-  ["ㅇ", "예", "옛", "예수", "예숙", "예수그", "예수그리스도의"].forEach(v => b.input(v, true)); b.end();
-  check("Korean: both words stamp with no space between, none wrong", b.got.length === 2 && !b.wrong.length && b.el.value === ""); }
-{ const b = box(["예수", "그리스도의"]); b.input("예수", true); b.end(); b.input(" "); b.input("그리스도의", true); b.end();
-  check("Korean: with a space too", b.got.length === 2 && !b.wrong.length); }
-{ const b = box(["the", "word"]); b.input("the", true); b.input("The ", false); b.input("word", false);
-  check("a keyboard's own capital on a stamped word isn't a mistake", b.got.length === 2 && !b.wrong.length); }
-{ const b = box(["the"]); b.input("teh "); check("a wrong word still counts as wrong, once, and stays for fixing", b.wrong.length === 1 && b.el.value === "teh"); b.commit(); check("...and again on Enter", b.wrong.length === 2 && !b.got.length); }
-check("a composing key is left to the keyboard", /if \(e\.isComposing \|\| e\.keyCode === 229\)/.test(st) && /addEventListener\("compositionend", stOnComposed\)/.test(st));
+// 3 — the word box is gone (v2.310.0, taps only): tests/check-v23100.js plays the taps
 
 // 4 — solo ends when done; a room ends when nobody is left to play
 check("finishing or skipping the last verse can end a solo round", /stSoloMaybeDone\(\)/.test(fn("stCompleteVerse")) && /stSoloMaybeDone\(\)/.test(fn("stSkipVerse")));
@@ -93,7 +69,7 @@ check("solo draws a fresh seed", /seed: "solo\|" \+ Math\.random\(\)/.test(fn("s
   this.a = [{norm:"his"},{norm:"god"},{norm:"his"},{norm:"zz",decoy:true}]; a[2].spent = true; stBankSpend(a, ["his"]);
   this.b = [{norm:"his"},{norm:"god"},{norm:"his"}]; stBankSpend(b, ["his","god"]);`, c);
   check("the chip that was tapped is the one that goes", !c.a[0].spent && c.a[2].spent && !c.a[3].spent);
-  check("typed or restored words spend one chip each", c.b.filter(x => x.spent).length === 2 && !c.b[2].spent); }
+  check("restored words spend one chip each", c.b.filter(x => x.spent).length === 2 && !c.b[2].spent); }
 check("a spent chip keeps its place", /\.st-chip\.st-spent\{ visibility:hidden; \}/.test(css) && /st-spent/.test(fn("stRenderBank")));
 check("hiding starts at 10%", (st.match(/id="st(Lobby)?HideRange" min="10"/g) || []).length === 2);
 
@@ -102,7 +78,7 @@ check("the pickers get the passage, never the whole room", /mpApplyPassage\(room
 check("a failed link or invite is explained", (st.match(/await mpJoinRoom\(\);\n\s+stJoinSettle\(\);/g) || []).length === (st.match(/await mpJoinRoom\(\);/g) || []).length && /RRG\.toast\(why\)/.test(fn("stJoinSettle")));
 check("points show in a room, not only solo", /row\.hidden = !stPlay;/.test(fn("stLivePaint")));
 check("phone seats share the row evenly", !/#mpPlayerList\{ grid-template-columns:1fr 1fr/.test(lob));
-check("the typing row and Skip really go once you have finished", /#stInputRow\[hidden\], #stSkipRow\[hidden\]\{ display:none; \}/.test(css));
+check("Skip really goes once you have finished", /#stSkipRow\[hidden\]\{ display:none; \}/.test(css));
 check("the podium comes before the ranking", /\[data-recap-mode="game"\] #recapBoardWrap\{ order:1;/.test(css));
 ["st.timeUp", "st.sequenceDone", "st.waitLine", "st.matchTie"].forEach(k => { const m = app.match(new RegExp('"' + k.replace(".", "\\.") + '":\\s*\\{ en: "([^"]+)", ko: "([^"]+)"')); check(k + " has English and Korean", !!(m && m[1] && /[가-힣]/.test(m[2]))); });
 

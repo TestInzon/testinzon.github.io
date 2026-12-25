@@ -27,8 +27,8 @@ check("a Korean syllable counts letter by letter", c.keys("한") === 3 && c.keys
 check("English on a phone is 36 words a minute, on a keyboard 52", Math.round(c.PACE.keys.en.phone / 5) === 36 && Math.round(c.PACE.keys.en.keyboard / 5) === 52);
 check("the constants name where they come from", ["Palin", "Dhakal", "Choi 2017", "Brysbaert", "Rhiu"].every(s => app.includes(s)));
 
-// ── Stamp the Word, as it opens: Auto length, 3 rounds, 30% of the words hidden (v2.254.0), word bank on ──
-const D = (over) => Object.assign({ hidePct: 30, len: 0, rounds: 3, whole: false, wordBank: true }, over);
+// ── Stamp the Word, as it opens: Auto length, 3 rounds, 30% of the words hidden (v2.254.0), everybody taps ──
+const D = (over) => Object.assign({ hidePct: 30, len: 0, rounds: 3, whole: false }, over);
 check("the setup opens on Auto, timed rounds, three rounds, 30% hidden", /data-st-len="0" class="active"/.test(st) && /data-st-kind="timed" class="active"/.test(st) && /id="stRoundsRange" min="1" max="10" step="1" value="3"/.test(st) && /id="stHideRange" min="10" max="100" step="5" value="30"/.test(st));
 // ── v2.254.0, the owner: "default % to hide on stamp can be 50%?", "or maybe 30% like Origin" ──
 check("Stamp starts at the same share as Origin, in the setup, the lobby and a room without the setting", /const ST_HIDE_START = 30;/.test(st) && /\nlet globalPct=30;/.test(read("origin.html")) && /id="stLobbyHideRange" min="10" max="100" step="5" value="30"/.test(st) &&
@@ -39,18 +39,18 @@ check("Stamp starts at the same share as Origin, in the setup, the lobby and a r
 check("at 30% every verse has something to stamp", vers.every(ver => T[ver].every(ch => ch.verses.every(v => c.stMaskFor(c.tokeniseWords(v[1]).length, 30, "x").length > 0))));
 check("a room without the setting plays Auto too", /len: typeof s\.roundLenSec === "number" \? s\.roundLenSec : 0,/.test(st));
 check("hosts can still set their own, before the room and in it", [0, 60, 90, 120, 180].every(n => st.includes('data-st-len="' + n + '"') && st.includes('data-st-len-lobby="' + n + '"')));
-// What an average player needs for the round really dealt, however they play it.
+// What an average player needs for the round really dealt.
 function needSec(ver, p, s, start){
   const r = c.round(Object.assign({ ver }, p), s, 1, "seed", 0), w = [];
   r.verses.forEach((v, i) => c.tokeniseWords(c.versesFor(ver, v.c).find(x => x[0] === v.v)[1]).forEach((t, k) => w.push({ w: t.raw, hidden: r.masks[i].includes(k) })));
-  return Math.max(...(s.wordBank ? ["tap", "keyboard"] : ["phone", "keyboard"]).map(h => c.blanks(w, lang(ver), h))) / 1000;
+  return c.blanks(w, lang(ver), "tap") / 1000;
 }
 vm.runInContext("this.versesFor = versesFor;", c);
 const passages = [];
 for (let ch = 1; ch <= 22; ch++){ passages.push(P(ch, 1, ch, 99)); passages.push(P(ch, 1, ch, 1)); passages.push(P(ch, 3, ch, 5)); }
 passages.push(P(1, 1, 1, 3), P(20, 1, 22, 99), P(1, 1, 3, 99), P(1, 1, 22, 99));
 let least = 1, tight = [];
-for (const ver of vers) for (const p of passages) for (const over of [{}, { wordBank: false }, { hidePct: 10 }, { hidePct: 50 }, { hidePct: 50, wordBank: false }, { hidePct: 100 }, { hidePct: 100, wordBank: false }, { rounds: 1 }, { rounds: 10 }]){
+for (const ver of vers) for (const p of passages) for (const over of [{}, { hidePct: 10 }, { hidePct: 50 }, { hidePct: 100 }, { rounds: 1 }, { rounds: 10 }]){
   const s = c.settle(D(over), Object.assign({ ver }, p)), need = needSec(ver, p, s), match = s.roundLenSec * s.roundsTotal;
   // A passage an average player can do in three minutes with time to spare
   // has to fit in ONE round; a longer one is spread over the match's rounds.

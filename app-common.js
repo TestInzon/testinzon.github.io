@@ -1648,12 +1648,12 @@ const ACHIEVEMENT_DEFS = [
   // coming first, and the two for playing together go to everyone who played.
   { id: "st_first", art: "st_first", name: "Take the scroll!", program: "stamp", howto: "Finish your first round of Stamp the Word." },   // Revelation 10:8
   { id: "st_match", art: "st_match", name: "Let us rejoice!", program: "stamp", howto: "Finish a match with at least one other person." },   // Revelation 19:7
-  { id: "st_clean", art: "st_clean", name: "Bright and clean!", program: "stamp", howto: "Finish a round of 3 verses or more with no miss, hint or skip, at least half the words hidden." },   // Revelation 19:8
+  { id: "st_clean", art: "st_clean", name: "Bright and clean!", program: "stamp", howto: "Finish a round of 3 verses or more with no miss or skip, at least half the words hidden." },   // Revelation 19:8
   { id: "st_run", art: "st_run", name: "Hold on!", program: "stamp", howto: "Stamp 60 words in a row in one round without a miss, or 35 in the Korean Bible." },   // Revelation 3:11
-  { id: "st_back", art: "st_back", name: "More than at first!", program: "stamp", howto: "Win back 25 words you once missed, without a hint." },   // Revelation 2:19
+  { id: "st_back", art: "st_back", name: "More than at first!", program: "stamp", howto: "Win back 25 words you once missed." },   // Revelation 2:19
   { id: "st_many", art: "st_many", name: "Like rushing waters!", program: "stamp", howto: "Stamp 300 words together in one round, with 3 or more people. In the Korean Bible, 180." },   // Revelation 19:6
   { id: "st_whole", art: "st_whole", name: "Never grew weary!", program: "stamp", howto: "Finish a Whole passage match of 10 verses or more without skipping a verse." },   // Revelation 2:3
-  { id: "st_heart", art: "st_heart", name: "Sweet as honey!", program: "stamp", howto: "Stamp 3 verses in one round with every word hidden, the word bank off and no hints." },   // Revelation 10:9
+  { id: "st_heart", art: "st_heart", name: "Sweet as honey!", program: "stamp", howto: "Stamp 3 whole verses in one round with every word hidden and no wrong tap in them." },   // Revelation 10:9
   { id: "st_days", art: "st_days", name: "Day and night!", program: "stamp", howto: "Stamp a whole verse on 7 different days." },   // Revelation 4:8
   { id: "st_book", art: "st_book", name: "Trustworthy and true!", program: "stamp", howto: "Stamp a whole verse in each of the 22 chapters." },   // Revelation 22:6
   // 🎭 Impostor (v2.132.0, the owner, 25 Dec 2026: "let's make impostor
@@ -3350,17 +3350,17 @@ const RRG_STRINGS = {
   "ach.st_match.name": { en: "Let us rejoice!", ko: "크게 기뻐하자!" },
   "ach.st_match.howto": { en: "Finish a match with at least one other person.", ko: "다른 사람과 함께 경기를 끝까지 하세요." },
   "ach.st_clean.name": { en: "Bright and clean!", ko: "빛나고 깨끗하다!" },
-  "ach.st_clean.howto": { en: "Finish a round of 3 verses or more with no miss, hint or skip, at least half the words hidden.", ko: "3절 이상, 단어를 절반 이상 숨긴 라운드를 틀리거나 힌트를 쓰거나 건너뛰지 않고 끝내세요." },
+  "ach.st_clean.howto": { en: "Finish a round of 3 verses or more with no miss or skip, at least half the words hidden.", ko: "3절 이상, 단어를 절반 이상 숨긴 라운드를 틀리거나 건너뛰지 않고 끝내세요." },
   "ach.st_run.name": { en: "Hold on!", ko: "굳게 잡았다!" },
   "ach.st_run.howto": { en: "Stamp 60 words in a row in one round without a miss, or 35 in the Korean Bible.", ko: "한 라운드에서 틀리지 않고 60단어를 연속으로 찍으세요. 개역한글은 35단어예요." },
   "ach.st_back.name": { en: "More than at first!", ko: "처음 것보다 많도다!" },
-  "ach.st_back.howto": { en: "Win back 25 words you once missed, without a hint.", ko: "전에 놓쳤던 단어 25개를 힌트 없이 되찾으세요." },
+  "ach.st_back.howto": { en: "Win back 25 words you once missed.", ko: "전에 놓쳤던 단어 25개를 되찾으세요." },
   "ach.st_many.name": { en: "Like rushing waters!", ko: "많은 물소리 같다!" },
   "ach.st_many.howto": { en: "Stamp 300 words together in one round, with 3 or more people. In the Korean Bible, 180.", ko: "3명 이상이 한 라운드에서 모두 합해 300단어를 찍으세요. 개역한글은 180단어예요." },
   "ach.st_whole.name": { en: "Never grew weary!", ko: "게으르지 않았다!" },
   "ach.st_whole.howto": { en: "Finish a Whole passage match of 10 verses or more without skipping a verse.", ko: "10절 이상을 본문 전체 방식으로, 한 절도 건너뛰지 않고 끝내세요." },
   "ach.st_heart.name": { en: "Sweet as honey!", ko: "꿀같이 달다!" },
-  "ach.st_heart.howto": { en: "Stamp 3 verses in one round with every word hidden, the word bank off and no hints.", ko: "단어를 모두 숨기고 단어 은행을 끈 채, 한 라운드에서 3절을 힌트 없이 찍으세요." },
+  "ach.st_heart.howto": { en: "Stamp 3 whole verses in one round with every word hidden and no wrong tap in them.", ko: "단어를 모두 숨긴 채, 한 라운드에서 3절을 한 번도 잘못 누르지 않고 찍으세요." },
   "ach.st_days.name": { en: "Day and night!", ko: "밤낮 쉬지 않고!" },
   "ach.st_days.howto": { en: "Stamp a whole verse on 7 different days.", ko: "서로 다른 7일에 한 절 이상씩 찍으세요." },
   "ach.st_book.name": { en: "Trustworthy and true!", ko: "신실하고 참되다!" },
@@ -4211,6 +4211,7 @@ const RRG_STRINGS = {
   "race.atLine":       { en: "You're at the line!", ko: "결승선 앞이에요!" },
   "race.you":          { en: "You", ko: "나" },
   "lv.type":           { en: "typing…", ko: "입력 중…" },
+  "lv.stamp":          { en: "stamping…", ko: "찍는 중…" },
   "lv.think":          { en: "thinking…", ko: "생각 중…" },
   "lv.hot":            { en: "{n} in a row", ko: "{n}연속" },
   "lv.slip":           { en: "oops!", ko: "앗!" },
@@ -4323,8 +4324,6 @@ const RRG_STRINGS = {
   "sd.lv.leave":       { en: "Leave", ko: "나가기" },
   "st.lv.hide":        { en: "Hide words", ko: "단어 숨기기" },
   "st.lv.length":      { en: "Round length", ko: "라운드 길이" },
-  "st.lv.bank":        { en: "Word bank", ko: "단어 은행" },
-  "st.lv.bankSub":     { en: "Missing words appear as chips to tap", ko: "빠진 단어가 누를 수 있는 칩으로 나와요" },
   "st.lv.matchBoard":  { en: "Match points", ko: "경기 점수" },
   "sd.roundsNote":     { en: "The results show between rounds. The next one starts when everyone's ready.", ko: "라운드 사이에 결과가 나와요. 모두 준비되면 다음 라운드가 시작돼요." },
   "sd.roundOfMatch":   { en: "Round {x} of {n}", ko: "{n}라운드 중 {x}라운드" },
@@ -4410,18 +4409,12 @@ const RRG_STRINGS = {
   /* v2.41.0 (Wave 4d — the owner's testing note #23): the word
      bank, a room setting ON by default. Korean is Muse's
      draft, as everywhere. */
-  "st.bankLabel":      { en: "Word bank", ko: "단어 은행" },
-  "st.bankNote":       { en: "Missing words appear as chips to tap. Typing works too. With it off, First letter gives a hint, and that word earns 5.", ko: "빠진 단어가 누를 수 있는 칩으로 나와요. 직접 입력해도 돼요. 단어 은행을 끄면 첫소리 버튼이 힌트를 주고, 그 단어는 5점이에요." },
-  "st.bankOnShort":    { en: "Word bank on", ko: "단어 은행 켜짐" },
-  "st.bankOffShort":   { en: "Word bank off", ko: "단어 은행 꺼짐" },
-  "st.bankChangedOn":  { en: "{name} turned the word bank on.", ko: "{name} 님이 단어 은행을 켰어요." },
-  "st.bankChangedOff": { en: "{name} turned the word bank off.", ko: "{name} 님이 단어 은행을 껐어요." },
+  "st.bankLabel":      { en: "Missing words", ko: "빠진 단어" },
+  "st.bankNote":       { en: "Tap the missing words in order. Each wrong tap in a row brings a longer pause, 4 seconds at most.", ko: "빠진 단어를 순서대로 누르세요. 틀린 단어를 잇달아 누를수록 쉬는 시간이 길어져요. 길어도 4초예요." },
   "st.roundOf":        { en: "Round {x} of {n}", ko: "{n}라운드 중 {x}라운드" },
   "st.matchBoard":     { en: "Match points", ko: "경기 점수" },
   "st.noPointsYet":    { en: "No points yet — the board fills as the rounds land.", ko: "아직 점수가 없어요 — 라운드가 끝나면 게시판이 채워져요." },
   "st.roundH":         { en: "Stamp the words", ko: "단어를 찍으세요" },
-  "st.inputPh":        { en: "Type the word…", ko: "단어를 입력하세요…" },
-  "st.stampBtn":       { en: "Stamp", ko: "찍기" },
   "st.skipBtn":        { en: "Skip verse", ko: "구절 건너뛰기" },
   "st.firstStamp":     { en: "{name} stamped that verse first!", ko: "{name}님이 그 구절을 가장 먼저 완성했어요!" },
   "st.sequenceDone":   { en: "You finished every verse!", ko: "모든 구절을 마쳤어요!" },
@@ -4466,19 +4459,18 @@ const RRG_STRINGS = {
      line for a wrong word. */
   "st.soloNextLine":   { en: "Tap Next round when you're ready.", ko: "준비되면 다음 라운드를 누르세요." },
   "st.liveScore":      { en: "{n} pts", ko: "{n}점", one: "{n} pt" },
-  "st.notNext":        { en: "That word doesn't go here. Try another one.", ko: "이 자리에 맞는 단어가 아니에요. 다른 단어를 골라 보세요." },
+  "st.notNext":        { en: "Not this word. Look again!", ko: "이 단어가 아니에요. 다시 보세요!" },
+  "st.notNextRest":    { en: "Take a breath, then look again.", ko: "숨을 고르고 다시 보세요." },
   "st.soloFinal":      { en: "Final score: {n} pts", ko: "최종 점수: {n}점", one: "Final score: {n} pt" },
   "st.soloRoundScore": { en: "Round {x} of {n} — {pts} pts", ko: "{n}라운드 중 {x}라운드 — {pts}점", one: "Round {x} of {n} — {pts} pt", count: "pts" },
   /* v2.98.0 (the owner, 24 Dec 2026: build the ideas): rounds carry on, runs
      earn extra, the first-letter hint, missed words, saved results. */
   "st.pointsNote":     { en: "10 points a word, 30 a verse. In a row, each word earns 5 more from the 5th and 10 more from the 10th.", ko: "단어마다 10점, 구절마다 30점이에요. 연속으로 맞히면 5번째부터 5점, 10번째부터 10점을 더 받아요." },
   "st.liveStreakBonus": { en: "{n} in a row! +{x} a word", ko: "{n}연속 정답! 단어마다 +{x}점" },
-  "st.hintBtn":        { en: "First letter", ko: "첫소리" },
   "st.carryOn":        { en: "Carrying on from {ref}.", ko: "{ref}부터 이어서 해요." },
   "st.wordsH":         { en: "{n} words to look at again", ko: "다시 볼 단어 {n}개", one: "{n} word to look at again" },
   "st.wordsNone":      { en: "No words missed. Well stamped!", ko: "놓친 단어가 없어요. 잘했어요!" },
   "st.wordsKey":       { en: "Red words are the ones you missed.", ko: "빨간 단어가 놓친 단어예요." },
-  "st.wordsKeyHint":   { en: "Red words are the ones you missed. Orange ones took a hint.", ko: "빨간 단어는 놓친 단어, 주황 단어는 힌트를 쓴 단어예요." },
   "st.wordsClear":     { en: "{n} more verses with nothing missed.", ko: "놓친 단어가 없는 구절이 {n}개 더 있어요.", one: "{n} more verse with nothing missed." },
   "st.yourVerses":     { en: "Your last match", ko: "지난 경기" },
   "st.seeWords":       { en: "Words you missed: {n}", ko: "놓친 단어 {n}개 보기" },
@@ -4501,7 +4493,7 @@ const RRG_STRINGS = {
   "st.statWords":      { en: "Words stamped: ", ko: "찍은 단어: " },
   "st.statRun":        { en: "Most in a row: ", ko: "최다 연속 정답: " },
   "st.practiseH":      { en: "Missed in Stamp the Word", ko: "말씀 도장에서 놓친 단어" },
-  "st.practiseP":      { en: "Stamp a word right without a hint and it leaves this list.", ko: "힌트 없이 맞히면 이 목록에서 빠져요." },
+  "st.practiseP":      { en: "Stamp a word right and it leaves this list.", ko: "맞히면 이 목록에서 빠져요." },
   "st.practiseBtn":    { en: "Practise these words", ko: "이 단어들 연습하기" },
   "st.practiseMore":   { en: "And {n} more verses.", ko: "그리고 구절 {n}개 더 있어요.", one: "And {n} more verse." },
   "st.timeUp":         { en: "The round is over.", ko: "라운드가 끝났어요." },
@@ -4958,11 +4950,8 @@ function paceBlanksMs(words, lang, how){
 function paceReciteMs(words, lang, device){
   return words.reduce(function(ms, w){ return ms + paceTypeMs(w, lang, device); }, 0) + Math.ceil(words.length / PACE.wordsAThought) * PACE.thinkMs;
 }
-// Stamp the Word: with the word bank on, a phone taps and a computer taps
-// or types; with it off everyone types, slowest on a phone.
-function paceStampMs(words, lang, bank){
-  return bank ? Math.max(paceBlanksMs(words, lang, "tap"), paceBlanksMs(words, lang, "keyboard")) : paceBlanksMs(words, lang, "phone");
-}
+// Stamp the Word: everyone taps, on every device (v2.310.0).
+function paceStampMs(words, lang){ return paceBlanksMs(words, lang, "tap"); }
 // Stamp's Auto round length, in seconds. A round holds the whole passage
 // up to three minutes; a longer passage is spread over the match, since
 // each round carries on where the last one stopped. Never under the 90

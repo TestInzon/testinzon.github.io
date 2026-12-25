@@ -1,5 +1,5 @@
 // check-v2980 — Stamp the Word: rounds carry on through the passage, runs
-// earn extra, the first-letter hint, missed words, saved results
+// earn extra, missed words, saved results
 // (24 Dec 2026). It runs the page's own functions. node tests/check-v2980.js
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
@@ -8,19 +8,13 @@ function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n);
 const st = read("stamp.html"), app = read("app-common.js"), rv = read("review.js"), rules = JSON.parse(read("database.rules.json")).rules;
 const fn = name => { const i = st.search(new RegExp("\\n(async )?function " + name + "\\(")); if (i < 0) return ""; return st.slice(i, st.indexOf("\n}", i) + 2); };
 const c = {}; vm.createContext(c);
-vm.runInContext(st.slice(st.indexOf("//__ST_PURE_START__"), st.indexOf("//__ST_PURE_END__")) + "\nObject.assign(this, { S: ST_SCORES, pts: stWordPoints, extra: stStreakExtra, hint: stHintFor, next: stNextStart, mask: stMaskFor });", c);
+vm.runInContext(st.slice(st.indexOf("//__ST_PURE_START__"), st.indexOf("//__ST_PURE_END__")) + "\nObject.assign(this, { S: ST_SCORES, pts: stWordPoints, extra: stStreakExtra, next: stNextStart, mask: stMaskFor });", c);
 
 // 1 — points
-check("words in a row: 10 a word, 15 from the 5th, 20 from the 10th", [1, 4, 5, 9, 10, 40].map(n => c.pts(n, false)).join() === "10,10,15,15,20,20");
-check("a hinted word earns half and no extra", c.pts(30, true) === 5);
-check("the rules line says what the numbers are", ["10 points a word", "30 a verse", "5 more from the 5th", "10 more from the 10th"].every(t => app.includes(t)) && /그 단어는 5점/.test(app) && c.S.word === 10 && c.S.verse === 30 && c.S.hint === 5);
-check("bots earn the same way", /sim\.points \+= stWordPoints\(sim\.run, false\)/.test(fn("botTick")) && /else \{ sim\.run = 0;/.test(fn("botTick")));
+check("words in a row: 10 a word, 15 from the 5th, 20 from the 10th", [1, 4, 5, 9, 10, 40].map(c.pts).join() === "10,10,15,15,20,20");
+check("the rules line says what the numbers are", ["10 points a word", "30 a verse", "5 more from the 5th", "10 more from the 10th"].every(t => app.includes(t)) && c.S.word === 10 && c.S.verse === 30);
+check("bots earn the same way", /sim\.points \+= stWordPoints\(sim\.run\)/.test(fn("botTick")) && /else \{ sim\.run = 0;/.test(fn("botTick")));
 check("no word is scored outside the one function", !/\+= ST_SCORES\.word/.test(st));
-
-// 2 — the hint
-check("English: the first letter, past a quote mark", c.hint("“Write,") === "W" && c.hint("seven") === "s");
-check("Korean: the first consonant, never the whole syllable", c.hint("예수") === "ㅇ" && c.hint("그") === "ㄱ" && c.hint("힘") === "ㅎ" && c.hint("‘빛") === "ㅂ");
-check("the hint shows only with the word bank off", /b\.hidden = !settings \|\| settings\.wordBank \|\| stPlay\.finished/.test(fn("stRenderHint")) && /#stHintBtn\[hidden\]\{ display:none; \}/.test(read("app.css")));
 
 // 3 — rounds carry on
 const P = (v, bot) => ({ stVerse: v, isBot: bot });
@@ -38,14 +32,14 @@ check("words missed before are hidden first, and the share still holds", c.mask(
 
 // 4 — which words were missed
 { const g = { stPlay: null, stSfx: { run: 0 }, window: { sessionStorage: { setItem(){} } } }; vm.createContext(g);
-  vm.runInContext(["stLogNote", "stLogKeep", "stExpectedIdx", "stHinted", "stRoundVerses", "stMergeRounds"].map(fn).join("\n") + "\nfunction stExpected(){ return true; }\nthis.note = stLogNote; this.list = stRoundVerses; this.merge = stMergeRounds;", g);
+  vm.runInContext(["stLogMiss", "stLogKeep", "stExpectedIdx", "stRoundVerses", "stMergeRounds"].map(fn).join("\n") + "\nfunction stExpected(){ return true; }\nthis.note = stLogMiss; this.list = stRoundVerses; this.merge = stMergeRounds;", g);
   const play = { verses: [{ c: 1, v: 1 }, { c: 1, v: 2 }, { c: 1, v: 3 }], masks: [[0, 2], [1, 3], [4]], verseIdx: 0, wordIdx: 0, log: {}, logKey: "" };
-  g.stPlay = play; g.note("m", 2); g.note("m", 2); play.verseIdx = 1; g.note("h", 1); g.note("h", 3); g.note("m", 3); play.wordIdx = 1;
+  g.stPlay = play; g.note(2); g.note(2); play.verseIdx = 1; g.note(3); play.wordIdx = 1;
   const l = g.list(play);
-  check("a word missed twice counts once; one missed after a hint is missed", l.length === 2 && l[0].m.join() === "2" && l[0].clean.join() === "0" && l[1].h.join() === "1" && l[1].m.join() === "3");
-  check("the verse the clock cut off only counts words you met; later ones not at all", l[1].clean.length === 0 && !l.some(v => v.v === 3));
-  const m = g.merge([[{ c: 1, v: 2, k: "1:2", m: [], h: [3], clean: [1] }], [{ c: 1, v: 1, k: "1:1", m: [0], h: [], clean: [] }, { c: 1, v: 2, k: "1:2", m: [3], h: [], clean: [] }]]);
-  check("rounds join in passage order, a miss in any round standing", m.map(v => v.k).join() === "1:1,1:2" && m[1].m.join() === "3" && !m[1].h.length); }
+  check("a word missed twice counts once", l.length === 2 && l[0].m.join() === "2" && l[0].clean.join() === "0" && l[1].m.join() === "3");
+  check("the verse the clock cut off only counts words you met; later ones not at all", l[1].clean.join() === "1" && !l.some(v => v.v === 3));
+  const m = g.merge([[{ c: 1, v: 2, k: "1:2", m: [], clean: [1] }], [{ c: 1, v: 1, k: "1:1", m: [0], clean: [] }, { c: 1, v: 2, k: "1:2", m: [3], clean: [] }]]);
+  check("rounds join in passage order, a miss in any round standing", m.map(v => v.k).join() === "1:1,1:2" && m[1].m.join() === "3"); }
 check("a refresh keeps the round's log", /stLogResume\(\)/.test(fn("stPlayInit")));
 
 // 5 — what is saved
@@ -69,13 +63,13 @@ const W = require(path.join(root, "stamp-words.js"));
   check("one due sooner, or not memorised, is left alone", W.sooner({ d: 102 }, 101) === undefined && W.sooner({ d: 90 }, 101) === undefined && W.sooner(null, 101) === undefined);
   const e = {}; vm.createContext(e); vm.runInContext("var RV_DAY_MS = 86400000;\n" + rv.slice(rv.indexOf("function rvDay("), rv.indexOf("function rvDayToDate(")) + "this.d = rvDay;", e);
   check("the same day number as the reviews", [0, 1798000000000, 1798089849262].every(ms => e.d(ms) === W.day(ms))); }
-check("a best is kept per setup, alone and in a room apart", W.setupKey({ roundsTotal: 3, roundLenSec: 90, hidePct: 50, wordBank: true }, false) === "s-r3-s90-h50-b1" && W.setupKey({ roundsTotal: 3, roundLenSec: 90, hidePct: 50, wordBank: false }, true) === "m-r3-s90-h50-b0");
+check("a best is kept per setup, alone and in a room apart", W.setupKey({ roundsTotal: 3, roundLenSec: 90, hidePct: 50 }, false) === "s-r3-s90-h50-b1" && W.setupKey({ roundsTotal: 3, roundLenSec: 90, hidePct: 50 }, true) === "m-r3-s90-h50-b1");
 check("the store sits in the player's own stats, which the rules already let only them write", /"users\/" \+ u\.uid \+ "\/stats"/.test(read("stamp-words.js")) && rules.users.$uid[".write"].indexOf("auth != null && auth.uid === $uid && ") === 0 && rules.users.$uid[".read"] === "auth != null && auth.uid === $uid");
 check("memorised verses are never written here", !/versesMemorised/.test(read("stamp-words.js")));
 check("a practice round never counts as a match or a best", /final && !solo\.practice/.test(fn("stSoloSave")));
 
 // 6 — words, both languages
-const keys = [...new Set([...st.matchAll(/RRG\.t\((?:hints \? )?"(st\.[A-Za-z]+)"/g), ...read("review-page.js").matchAll(/RRG\.t\("(st\.[A-Za-z]+)"/g), ...st.matchAll(/data-i18n="(st\.[A-Za-z]+)"/g)].map(m => m[1]).concat(["st.wordsKey", "st.wordsKeyHint", "st.bestNew", "st.bestIs", "st.seeWordsNone"]))];
+const keys = [...new Set([...st.matchAll(/RRG\.t\("(st\.[A-Za-z]+)"/g), ...read("review-page.js").matchAll(/RRG\.t\("(st\.[A-Za-z]+)"/g), ...st.matchAll(/data-i18n="(st\.[A-Za-z]+)"/g)].map(m => m[1]).concat(["st.wordsKey", "st.bestNew", "st.bestIs", "st.seeWordsNone"]))];
 keys.forEach(k => { const m = app.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":\\s*\\{ en: "([^"]+)", ko: "([^"]+)"')); check(k + " has English and Korean with the same blanks", !!m && /[가-힣]/.test(m[2]) && (m[1].match(/\{\w+\}/g) || []).sort().join() === (m[2].match(/\{\w+\}/g) || []).sort().join()); });
 console.log("check-v2980: " + (fail ? fail + " failed, " : "") + pass + " passed");
 process.exit(fail ? 1 : 0);

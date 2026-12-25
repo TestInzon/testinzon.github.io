@@ -55,11 +55,11 @@ check("Next round acts only from a result (double tap)", /soloPhase !== "result"
 })();
 check("F&V: Try again runs the round start (fresh clock)", /\$\("retryBtn"\)[\s\S]{0,900}startSoloRound\(true\)/.test(fv));
 check("F&V: the typing box is selected when a round opens, solo and room", /inp\.focus\(/.test(fn(fv, "sdFocusTyping")) && /d\.stage === "recite" \|\| \(d\.stage === "round" && d\.beat === "recite"\)\)\) sdFocusTyping\(\)/.test(fv));
-check("Stamp: the word box is selected when a round opens", (st.match(/stInputFocus\((stSolo\.settings|stRoomSettings\(room\))\)/g) || []).length === 2 && /focus\(\{ preventScroll: true \}\)/.test(fn(st, "stInputFocus")));
+check("Stamp: a keyboard starts at the chips when a round opens, solo and room", (st.match(/[ )]stBankFocus\(\);/g) || []).length === 2 && /focus\(\{ preventScroll: true \}\)/.test(fn(st, "stBankFocus")));
 
 // 4
 check("Stamp solo: score and run are on screen", /id="stLiveScore"/.test(st) && /id="stLiveStreak"/.test(st) && /stLivePaint\(\)/.test(fn(st, "stRenderVerse")));
-check("Stamp: typing and tapping share one wrong-word path", (st.match(/else stWrongWord\(/g) || []).length === 2 && /stSfx\.run = 0/.test(fn(st, "stWrongWord")) && /sfx\(/.test(fn(st, "stWrongWord")) && /st-wrong/.test(fn(st, "stWrongWord")));
+check("Stamp: one wrong-word path", (st.match(/[^n] stWrongWord\(/g) || []).length === 1 && /stSfx\.run = 0/.test(fn(st, "stWrongWord")) && /sfx\(/.test(fn(st, "stWrongWord")) && /st-wrong/.test(fn(st, "stWrongWord")));
 const css = read("app.css");
 check("the wrong word turns red and its line keeps its place", /#stageMain \.st-chip\.st-wrong[^{]*\{[^}]*color:var\(--red\)/.test(css) && /#stFeedback\{ min-height:/.test(css));
 

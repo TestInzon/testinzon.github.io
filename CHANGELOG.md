@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.310.0] — 2026-12-26 AEDT — Stamp the Word: taps only
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "the point of stamp is to also help people who are a bit slower to memorise revelation by using the word bank maybe we remove the ability to type altogether", "yes taps only", "remove the option to select whether it's word bank on or off", "no need to add similar words that don't belong", "wrong consecutive taps lead to a longer pause", "we have to scale the bot speed as well". **Files:** stamp.html, app-common.js, stamp-words.js, icons.js, app.css, tests/check-v23100.js (NEW) and the checks that spoke of typing. No Firebase change.
+
+- **One way to answer, for everybody:** tap the missing words. The box to type in, its button, the First letter hint and the word bank's switch are gone, alone and in rooms; rooms and saved set-ups that had the bank off play like any other. Best scores go on.
+- **A wrong tap rests the bank:** 1 second, 2 for the next in a row, then 3, 4 at most; a right tap starts it over. The chips go quiet, a small ring runs in the line above them. A double tap, or a tap while a new verse's chips are still coming in, is no mistake.
+- **Nothing moves under a finger:** the verse has its whole height from the start (a word is wider than its blank, so it used to grow and push the chips down), and a chip is changed, never drawn again. With many words hidden on a phone the verse stays in sight above the chips.
+- **On a computer** the mouse, or Tab with Enter or Space; the place moves on to the next chip. No other keys, so nobody has a faster way than a phone.
+- **The computer players tap too:** they read, think and tap at the measured averages, with slips and the same rests. Medium takes an average person's time (2.4 seconds a word with every word hidden, 2.8 at 30%), easy about half as long again, hard about two thirds (before: 1.8, 3.3 and 1.1 seconds a word).
+- Auto round length goes by tapping. "Sweet as honey!" is now three whole verses in a round with every word hidden and no wrong tap in them.
+
 ## 🚀 [2.309.0] — 2026-12-26 AEDT — Race track preview: the cars are always in sight
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.290.0, found while filming a clip of it. **Files:** race-fly.js, tools/race-fly-spots.js (NEW), tests/check-v22900.js. No Firebase change.

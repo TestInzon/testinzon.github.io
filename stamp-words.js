@@ -9,11 +9,11 @@
      best: { "<setup>": points },
      miss: { "<ch:v>": { w: "3,7", tr, t } },
      back, d, dn, ch }
-   · best is kept per setup (rounds, length, hide %, word bank; alone or
-     in a room), since 10 long rounds always outscore 1 short one.
-   · miss holds the places (word numbers in that translation) missed, or
-     stamped with a hint. Stamping a word right, unaided, clears it. At
-     most SW_MAX verses, the oldest dropping first.
+   · best is kept per setup (rounds, length, hide %; alone or in a room),
+     since 10 long rounds always outscore 1 short one. "-b1" at its end is
+     from when the word bank could be off: those bests go on.
+   · miss holds the places (word numbers in that translation) missed. Stamping
+     a word right clears it. At most SW_MAX verses, the oldest dropping first.
    · v2.145.0, for the achievements: back = missed words won back, dn = days with
      a whole verse stamped (d = the last one, as a day number), ch = the
      chapters with a whole verse stamped, one bit each (bit 0 = chapter 1).
@@ -33,8 +33,8 @@ var SW_DAY_MS = 86400000;
 // A whole passage (v2.114.0) is measured against the same passage only:
 // its points grow with its length.
 function swSetupKey(s, inRoom, p){
-  if (s.whole) return (inRoom ? "m" : "s") + "-w" + [p.ver, p.chapter, p.from, p.endChapter || p.chapter, p.to].join("_") + "-h" + s.hidePct + "-b" + (s.wordBank ? 1 : 0);
-  return (inRoom ? "m" : "s") + "-r" + s.roundsTotal + "-s" + s.roundLenSec + "-h" + s.hidePct + "-b" + (s.wordBank ? 1 : 0);
+  if (s.whole) return (inRoom ? "m" : "s") + "-w" + [p.ver, p.chapter, p.from, p.endChapter || p.chapter, p.to].join("_") + "-h" + s.hidePct + "-b1";
+  return (inRoom ? "m" : "s") + "-r" + s.roundsTotal + "-s" + s.roundLenSec + "-h" + s.hidePct + "-b1";
 }
 // The same local day number the reviews use (review.js rvDay).
 function swDay(ms){ return Math.floor((ms - new Date(ms).getTimezoneOffset() * 60000) / SW_DAY_MS); }

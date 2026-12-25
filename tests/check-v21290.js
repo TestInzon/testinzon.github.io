@@ -8,7 +8,7 @@ let pass = 0, fail = 0; const check = (n, ok) => { ok ? pass++ : (fail++, consol
 const F = require("../fair.js").TPFair, fv = read("fast-victorious.html"), st = read("stamp.html");
 const cut = (s, a, b) => s.slice(s.indexOf(a), s.indexOf(b, s.indexOf(a)));
 const g = new Function(cut(fv, "function normWord(", "//__PURE_END__") + cut(fv, "function sdBestRun(", "const SESSION_FINISH_POINTS") + "return { tokenise: tokeniseWords, grade: gradeRecitation, bestRun: sdBestRun };")();
-const s = new Function(cut(st, "const ST_SCORES", "// The hint:") + "return { points: r => stWordPoints(r, false), verse: ST_SCORES.verse + ST_SCORES.firstStamp, S: ST_SCORES };")();
+const s = new Function(cut(st, "const ST_SCORES", "// Where the next round starts") + "return { points: r => stWordPoints(r), verse: ST_SCORES.verse + ST_SCORES.firstStamp, S: ST_SCORES };")();
 // ── Fast & Victorious ──
 [["EN", "The revelation from Jesus Christ, which God gave him to show his servants what must soon take place."], ["KO", "예수 그리스도의 계시라 이는 하나님이 그에게 주사 반드시 속히 될 일을 그 종들에게 보이시려고"]].forEach(([l, text]) => {
   const tokens = g.tokenise(text), o = Object.assign({ key: l, tokens }, g), words = text.split(" ");

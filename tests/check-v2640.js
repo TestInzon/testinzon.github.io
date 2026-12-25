@@ -34,7 +34,7 @@ const LOBBY_IDS = ["lobbyPanel","mpLobbyTitle","mpGameStatus","shareBlock","room
   "pgLeaveConfirm","pgLeaveYes","pgLeaveNo","lvPlayerCount","lvInviteBtn","lvInvitePop","lvInviteClose"];
 const FV_IDS = ["lobbyRoundsRange","lobbyRoundsLabel","lobbyLiveRow","lobbyLiveCounter","hidePctLobbyAnchor"];
 const ST_IDS = ["stLobbySettings","stLobbySettingsLine","stLobbyControls","stLobbyHideRange","stLobbyHideLabel","stLobbyLenModes",
-  "stLobbyRoundsRange","stLobbyRoundsLabel","stLobbyBankToggle"];
+  "stLobbyRoundsRange","stLobbyRoundsLabel"];
 
 for (const [p, s] of Object.entries(pages)){
   const ids = LOBBY_IDS.concat(p === "stamp.html" ? ST_IDS : FV_IDS);

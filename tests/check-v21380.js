@@ -76,14 +76,14 @@ const fn = name => { const i = st.indexOf("\nfunction " + name + "("); if (i < 0
 const c = { RRG: { t: k => k }, stTokensFor: (v, ch, ve) => [ch + ":" + ve], out: null }; vm.createContext(c);
 vm.runInContext(["stBackOn", "stStillMissed", "stPlayBack", "stMergeRounds"].map(fn).join("\n"), c);
 check("only the last of several timed rounds", c.stBackOn({ roundsTotal: 3 }, 3) && !c.stBackOn({ roundsTotal: 3 }, 2) && !c.stBackOn({ roundsTotal: 1 }, 1) && !c.stBackOn({ roundsTotal: 3, whole: true }, 3));
-const v = (ch, ve, m, h, clean, b) => ({ c: ch, v: ve, k: ch + ":" + ve, m, h, clean, b: b || 0 });
-const missed = c.stStillMissed([[v(1, 2, [3], [], [1]), v(1, 1, [4, 2], [5], [])], [v(1, 1, [], [], [4])]]);
-check("missed and hinted words come back, in the passage's order", eq(missed.map(x => [x.c, x.v, x.mask]), [[1, 1, [2, 5]], [1, 2, [3]]]));
+const v = (ch, ve, m, clean, b) => ({ c: ch, v: ve, k: ch + ":" + ve, m, clean, b: b || 0 });
+const missed = c.stStillMissed([[v(1, 2, [3], [1]), v(1, 1, [4, 2, 5], [])], [v(1, 1, [], [4])]]);
+check("missed words come back, in the passage's order", eq(missed.map(x => [x.c, x.v, x.mask]), [[1, 1, [2, 5]], [1, 2, [3]]]));
 check("one put right since doesn't", missed[0].mask.indexOf(4) < 0);
 { const p = c.stPlayBack({ verses: [{ v: 9 }], masks: [[0]], back: 0, backWords: 0 }, missed, "niv2011");
   check("they stand in front of the round's verses", p.back === 2 && p.backWords === 3 && p.verses.length === 3 && eq(p.masks, [[2, 5], [3], [0]]) && p.verses[2].v === 9);
   const q = { verses: [1], masks: [[0]], back: 0 }; check("nothing missed, nothing added", c.stPlayBack(q, [], "x").back === 0 && q.verses.length === 1); }
-{ const m = c.stMergeRounds([[v(1, 1, [4, 2], [], [1])], [v(1, 1, [2], [], [4], 1)]]).find(x => x.k === "1:1");
+{ const m = c.stMergeRounds([[v(1, 1, [4, 2], [1])], [v(1, 1, [2], [4], 1)]]).find(x => x.k === "1:1");
   check("a word won back turns from missed to won", eq(m.won, [4]) && eq(m.m, [2])); }
 { const s = { stPlay: { back: 1, verses: [1, 2], masks: [[0], [0]], points: 0, verseIdx: 0, wordIdx: 1, streak: 0, finished: false }, claims: [] };
   const src = fn("stCompleteVerse"); check("no 30 and no first stamp for a verse won back", /if \(doneIdx >= stPlay\.back\)\{[^}]*ST_SCORES\.verse;\s*stClaimFirst\(doneIdx - stPlay\.back\);\s*\}/.test(src) && (src.match(/stClaimFirst\(/g) || []).length === 1); }

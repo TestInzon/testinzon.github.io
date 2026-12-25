@@ -212,6 +212,7 @@ function words(state){
   if (!state) return "";
   if (state.indexOf("hot") === 0) return t("lv.hot", { n: state.slice(3) });
   if (state.indexOf("at:") === 0) return t("lv." + state.slice(3));
+  if (state === "type" && page.hand) return t("lv." + page.hand);   /* Stamp the Word: nothing is typed there */
   return t("lv." + state);
 }
 

@@ -2050,21 +2050,33 @@ body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:
 @keyframes stStampPop{ 0%{ transform:scale(1.45) rotate(-4deg); opacity:.4; } 60%{ transform:scale(.94); opacity:1; } 100%{ transform:scale(1) rotate(0deg); opacity:1; } }
 .st-blank{ color:var(--ink-light); border-bottom:3px dashed var(--border); padding:0 .15em; letter-spacing:.1em; }
 .st-blank.st-active{ border-bottom-color:var(--accent); color:var(--accent); }
-.st-input-row input{ flex:1; }
 /* v2.41.0 (Wave 4d — the owner's testing note #23): the word
    bank — the current verse's missing words as chips under
    the verse. A chip press is transform-only; a wrong chip
    wears the shared .st-shake (cut under reduced motion by
    the one block above, like every Stamp motion). */
-.st-bank{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 2px; min-height:42px; }
+.st-bank{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 2px; min-height:42px; outline:none; }
+.st-bank .st-chip{ transition:opacity .16s ease; touch-action:manipulation; }
+/* v2.310.0: the bank rests after a wrong tap. Its chips can still be read; the
+   ring in the line above them runs once round while they rest. */
+.st-bank.st-resting .st-chip:not(.st-wrong){ opacity:var(--off); }
+.st-bank.st-resting .st-chip{ pointer-events:none; }
+.st-ring{ width:1.25em; height:1.25em; margin-left:.45em; vertical-align:-.26em; transform:rotate(-90deg); fill:none; stroke-width:4; animation:stRingOut .2s ease var(--rest) forwards; }
+.st-ring circle:first-child{ stroke:var(--border); }
+.st-ring circle:last-child{ stroke:var(--accent); stroke-linecap:round; stroke-dasharray:100; animation:stRing var(--rest) linear both; }
+@keyframes stRing{ from{ stroke-dashoffset:0; } to{ stroke-dashoffset:100; } }
+@keyframes stRingOut{ to{ opacity:0; } }
 .st-chip{ font:inherit; font-weight:600; padding:9px 16px; border-radius:999px;
   border:1px solid var(--border); background:var(--panel); color:var(--ink); cursor:pointer; }
 .st-chip:hover{ border-color:var(--accent); }
 .st-chip:active{ transform:scale(.95); }
 .st-shake{ animation:stShake .3s ease-in-out; }
 /* v2.94.1: the rows' own flex kept them on screen after they were hidden, so
-   the box and Skip stayed, dead, while you waited for the others */
-#stInputRow[hidden], #stSkipRow[hidden]{ display:none; }
+   Skip stayed, dead, while you waited for the others */
+#stSkipRow[hidden]{ display:none; }
+/* v2.310.0: right under the chips now, so it must not look like one of them */
+body.game-page.stamp-page #stSkipRow{ margin-top:14px; padding-top:12px; border-top:1px solid var(--border); }
+body.game-page.stamp-page #stageMain #stSkipBtn{ border-radius:var(--radius-pill); box-shadow:none; background:transparent; min-height:44px; padding:8px 18px; font-size:.95rem; font-weight:600; }
 /* v2.98.0: the words you missed, on the solo result, the lobby's sheet and
    the reviews page */
 #stWordsBox h3, .peek-card h3{ font-size:1.05rem; margin:0 0 10px; }
@@ -2074,13 +2086,12 @@ body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:
 .st-words li:last-child{ border-bottom:0; }
 .st-words .st-verse-ref{ display:block; margin-bottom:2px; }
 .st-miss{ color:var(--red); font-weight:700; }
-.st-miss.st-hint-w{ color:var(--orange-text); }
 /* v2.138.0: the last round's own words, and the ones won back */
 .st-won{ color:var(--green-text); font-weight:700; }
 .st-back-tag{ display:inline-block; margin-left:6px; padding:2px 9px; border:2px solid var(--ink-line); border-radius:var(--radius-pill); background:var(--comic-gold); color:#101318; font-size:.92em; letter-spacing:0; }
 .st-saved:empty{ display:none; }
 .st-last{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:8px; font-size:.95rem; }
-.st-last[hidden], #stHintBtn[hidden]{ display:none; }
+.st-last[hidden]{ display:none; }
 /* v2.114.0: Stamp's match choice, and the card for a whole passage left
    half way (one flat colour, an ink edge on the left). */
 body.stamp-page #stSettings .note{ margin-bottom:16px; }
@@ -2120,7 +2131,9 @@ body.game-page.stamp-page #testPanel:not(.st-finished) .st-wait-line{ display:no
   body.game-page.stamp-page.in-round #testPanel .live-grade:not([hidden]) + .target-bar #stClockLabel{ visibility:hidden; }
   body.game-page.stamp-page .st-verse{ line-height:1.75; padding:10px 14px; font-size:1.15rem; min-height:0; }
   body.game-page.stamp-page #stageMain .st-chip{ padding:8px 12px; min-height:44px; }
-  body.game-page.stamp-page .st-input-row input{ min-width:0; }
+  /* v2.310.0: with many words hidden the chips go on below the screen: the verse stays in sight above them */
+  body.game-page.stamp-page.in-round .st-verse{ position:sticky; top:62px; z-index:3; }
+  body.game-page.stamp-page .st-bank{ gap:7px; }
   /* v2.131.0: the race stands above the verse. It used to come after
      everything else, below the edge of the screen, so nobody saw it. */
   body.game-page.stamp-page.in-round #testPanel .racebar{ margin-top:2px; }
@@ -2151,10 +2164,10 @@ body.stamp-page #stageRoot[data-stage="results"]:has(#recapPanel:not(.hidden)) #
 body.stamp-page #recapPanel[data-recap-mode="game"]:not(.hidden){ display:flex; flex-direction:column; }
 body.stamp-page #recapPanel[data-recap-mode="game"] #recapBoardWrap{ order:1; margin-top:12px; visibility:hidden; opacity:1; }
 body.stamp-page #recapPanel[data-recap-mode="game"]:is([data-recap-phase="reveal-1"],[data-recap-phase="gather"],[data-recap-phase="rest"]) #recapBoardWrap{ visibility:visible; }
-/* v2.89.0: a wrong word turns red where it was tapped or typed, and the
+/* v2.89.0: a wrong word turns red where it was tapped, and the
    line that says so keeps its place, so the chips never move under a
    finger. The ID outranks the frame's own button rules. */
-#stageMain .st-chip.st-wrong, #stageMain #stInput.st-wrong{ background:var(--danger-tint); border-color:var(--red); color:var(--red); }
+#stageMain .st-chip.st-wrong{ background:var(--danger-tint); border-color:var(--red); color:var(--red); }
 #stFeedback{ min-height:1.6em; margin:6px 0 0; }
 @keyframes stShake{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-6px); } 75%{ transform:translateX(6px); } }
 
