@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.268.0] — 2026-12-26 AEDT — Names in the 3D race on plates in the team's colour
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, a thumbs-up on "Names in the 3D race: on plates in the team's colour". **Files:** race3d.js, tests/check-v22680.js (NEW). EN + KO. No Firebase change.
+
+- **In a team match** the name behind each car stands on a blue plate with white letters or a gold one with dark letters, as in the flat race. Gold's coloured letters read as brown on the road.
+- **Your own** has a white rim and the arrow on the plate.
+- Without teams the names stay as they were. Looked at on all seven tracks.
 ## 🚀 [2.267.0] — 2026-12-26 AEDT — Fast & Victorious: every car stays whole, above the line with the faces
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** our own look at the seven tracks. **Files:** race-road.js (view: foot), race3d.js, four pictures in assets/tracks, tests/check-v22560.js. No Firebase change.

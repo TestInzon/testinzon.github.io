@@ -7,9 +7,9 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.267.0';
-import { makeRoad } from './race-road.js?v=2.267.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.267.0';
+import { loadCharacter } from './characters3d.js?v=2.268.0';
+import { makeRoad } from './race-road.js?v=2.268.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.268.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -534,15 +534,25 @@ function decalTex(name, th) {
 // v2.151.0 (the owner: "the name formatting behind the car models are differently
 // formatted between myself and the bot"): one style for everybody, white with
 // the car's or the team's colour round it. Your own has a small gold arrow.
-function nameTex(label, col, me) {
+/* v2.268.0: in a team match the name stands on a plate in the team's colour, as in the flat race: blue with
+   white letters, gold with dark ones (gold letters read as brown on the road). */
+function nameTex(label, col, me, team) {
   const cv = document.createElement('canvas'); cv.width = 640; cv.height = 200;
   const x = cv.getContext('2d'); let txt = String(label).toUpperCase();
   let fs = 150; x.font = '800 ' + fs + 'px "Baloo 2", system-ui, sans-serif';
-  const W = me ? 520 : 600;   // room for the arrow
+  const W = (me ? 520 : 600) - (team ? 30 : 0);   // room for the arrow, and for a plate's edges
   while (fs > 60 && x.measureText(txt).width > W) { fs -= 8; x.font = '800 ' + fs + 'px "Baloo 2", system-ui, sans-serif'; }
   /* v2.97.0: at its smallest size a 20-letter name is still too wide (Korean letters twice over) and lost its beginning: end it with … */
   if (x.measureText(txt).width > W) { let n = txt.length; while (n > 1 && x.measureText(txt.slice(0, n) + '…').width > W) n--; txt = txt.slice(0, n).trim() + '…'; }
   x.textAlign = 'right'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+  const plate = { 1: ['#1450C8', '#FFFFFF'], 2: ['#FFC21A', '#101318'] }[team];
+  if (plate) {
+    const w = Math.min(600, x.measureText(txt).width), r = 598 - w - (me ? fs * 0.5 + 14 : 0), h = fs * 1.12, y = 100 - h / 2;
+    const left = Math.max(8, r - 26); x.beginPath(); x.roundRect(left, y, 632 - left, h, h * 0.24); x.fillStyle = plate[0]; x.fill(); x.lineWidth = 9; x.strokeStyle = me ? '#ffffff' : '#101318'; x.stroke();
+    x.fillStyle = plate[1]; x.fillText(txt, 610, 107);
+    if (me) { const e = 610 - w - 18, k = fs * 0.24; x.beginPath(); x.moveTo(e - k * 1.5, 100 - k); x.lineTo(e, 100); x.lineTo(e - k * 1.5, 100 + k); x.closePath(); x.fillStyle = plate[1]; x.fill(); }
+    const p = new THREE.CanvasTexture(cv); p.colorSpace = THREE.SRGBColorSpace; p.anisotropy = 8; return p;
+  }
   x.lineWidth = 26; x.strokeStyle = col; x.strokeText(txt, 620, 108);
   x.fillStyle = '#ffffff'; x.fillText(txt, 620, 108);
   if (me) { const r = 620 - Math.min(600, x.measureText(txt).width) - 26, h = fs * 0.24;
@@ -795,8 +805,8 @@ class Car {
       c.root.scale.setScalar(k); c.root.rotation.y = Math.PI / 2; c.root.position.set(-0.06, -0.42, 0);
       this.who = c; this.ride.add(c.root); c.pose('drive', { instant: true }); this.hop = 1;
     }, plain);
-    /* v2.138.0: with teams the name is in the team's colour; mine has the lighter letters */
-    const nt = nameTex(label || ch.name, team === 1 ? '#1450C8' : team === 2 ? '#B87400' : ch.tag, me);
+    /* with teams the name is on the team's plate; mine has a white rim and the arrow */
+    const nt = nameTex(label || ch.name, ch.tag, me, team);
     const nm = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.16).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ map: nt, transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
     nm.position.set(-5.0, 0.03, 0); this.root.add(nm); this.label3 = nm;
