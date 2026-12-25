@@ -265,7 +265,7 @@ window.TPCharacter = (function(){
     warm().then(put); setTimeout(put, 260);   // the three in front are there when it opens; a slow line doesn't hold it up
   }
   function close(){
-    if (!st) return; var was = st; st = null; sheet.hidden = true;
+    if (!st) return; var was = st; st = null; sheet.hidden = true; q(".cp-ring").inert = false;
     var f = was.from; f = f && f.id && document.getElementById(f.id) || f; if (f && f.isConnected && f.focus) f.focus({ preventScroll: true });
     if (!was.did) return;
     var c = document.querySelector("#profileChipBtn img"); if (c && c.animate && !calm()) c.animate([{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.22,.61,.21,1)" });

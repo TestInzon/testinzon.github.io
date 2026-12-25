@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.345.0] — 2026-12-26 AEDT — Change your character as often as you like
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.330.0, found by playing it on Test. **Files:** character.js, tests/character.mjs. No Firebase change.
+
+- After one change, the window for changing character opened a second time on the same page but its characters didn't answer. They do now, and the check changes, opens again and turns.
+
 ## 🚀 [2.341.0] — 2026-12-26 AEDT — The bell: one line for new 3D backgrounds
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.318.0, found by playing it on Test. **Files:** bell.js, tests/check-v23180.js. No Firebase change.
