@@ -72,6 +72,12 @@
     const behind = (now && !now.soft) || !!(window.ImpNarrator && ImpNarrator.speaking()) || podium();
     TPMusic.now(part ? { of: "impostor", scene: part, behind: behind } : null);
   }
+  // Not now for the 3D background's news (backdrop.js): only outside a round, or
+  // once its results stand and the podium is over. It says nothing about roles.
+  window.__tpPrizeWait = function(){
+    const room = impState.room; if (!room) return false;
+    return !!now || podium() || room.status === "starting" || (room.status === "playing" && ((room.imp || {}).phase !== "results" || impState.bankKey !== impState.code + ":" + room.round));
+  };
   // Called once, when the page is ready: did they come by Play?
   function arrive(){
     if (window.TPMusic && TPMusic.arrive()) playNow = true;

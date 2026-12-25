@@ -642,6 +642,13 @@ function rrgPrefAdopt(key, value){
 rrgWatchPref("musicFor", function(v){
   if (rrgPrefAdopt("musicFor", v)) try { document.dispatchEvent(new CustomEvent("tp-sound-change", { detail: { kind: "music" } })); } catch(e){}
 });
+// Which picture stands behind each game (backdrop.js, v2.250.0).
+rrgWatchPref("backdrop", function(v){
+  // Nothing on the account means nothing here either: a guest earns no picture,
+  // so a copy left on the device is from before the badges were cleared.
+  if (v == null){ rrgPrefSetLocal("backdrop", {}); } else rrgPrefAdopt("backdrop", v);
+  if (window.TPBackdrop) TPBackdrop.hear(rrgPrefWatchUid);
+});
 // The last game setup on a game's Choose stage (v2.68.0). opts:
 //   read()     → the setup as shown now (a plain object)
 //   apply(v)   → put a saved setup back on the controls
@@ -846,7 +853,7 @@ function createCarousel(container, options){
 // to load, RRG.available stays false and every page degrades gracefully.
 const RRG = {
   available: false, ready: false, user: null, profile: null, stats: null,
-  achievements: null, _achPending: {}, _achWait: [], _toastTimer: null,
+  achievements: null, _achPending: {}, _achOnWay: 0, _achWait: [], _toastTimer: null,
   saveError: "",
   friends: {}, friendInfo: {}, invites: {},
   // v2.14.0: friend requests (see the friend-request block below).
@@ -1653,7 +1660,9 @@ function achievementsHTML(earned){
       return a.i - b.i;
     }).map(function(x){ return x.def; });
     const programLabel = rrgIc(group.ic) + rrgT(group.key);
-    html += '<div class="ach-group">' + programLabel + "</div>";
+    const prize = typeof window !== "undefined" && window.TPBackdrop && earned === RRG.achievements && TPBackdrop.GAMES.indexOf(program) >= 0;   // v2.250.0: only on my own list
+    html += '<div class="ach-group"' + (prize ? ' id="ach-' + program + '"' : "") + ">" + programLabel + "</div>";
+    if (prize) html += achPrizeHTML(program);
     html += '<div class="ach-collapsible"><div class="ach-clip"><div class="ach-grid">';
     ordered.forEach(function(def){
       const rec = got[def.id];
@@ -1677,6 +1686,13 @@ function achievementsHTML(earned){
   return html + "</div>";
 }
 RRG.achievementsHTML = achievementsHTML;
+// v2.250.0: what a game's achievements are for: its 3D background (backdrop.js).
+function achPrizeHTML(program){
+  const n = TPBackdrop.count(program), need = TPBackdrop.NEED;
+  return '<a class="ach-prize" href="settings.html?backdrop=' + program + '">' +
+    '<span class="tp-ic tp-ic-' + (n < need ? "lock" : "check") + '" aria-hidden="true"></span><span>' +
+    escapeHTML(n < need ? rrgT("bd.prize", { n: n, of: need }) : rrgT(TPBackdrop.choice(program) ? "bd.prizeOn" : "bd.prizeOpen")) + "</span></a>";
+}
 // The same section, headings and tile size, with the tiles left blank.
 function achPendingHTML(){
   let html = '<div class="ach-section ach-pending" aria-busy="true"><div class="ach-title">' + rrgLabel("ach.title") + '</div>';
@@ -2052,14 +2068,16 @@ RRG.unlockAchievement = function(id){
   if (RRG.achievements[id]) return false;
   if (RRG._achPending[id]) return false;
   RRG._achPending[id] = true;
+  RRG._achOnWay++;   // saved here already, its message still to come (backdrop.js waits for it)
   try {
     RRG._db.ref("users/" + RRG.user.uid + "/achievements/" + id)
       .set({ ts: firebase.database.ServerValue.TIMESTAMP, program: def.program })
       .then(function(){
+        RRG._achOnWay--;
         TPAch.push({ name: achName(def) + (def.detail ? " (" + achDetail(def) + ")" : ""), art: def.art, first: def.program === "together" });   // v2.118.0: queued (ach-toast.js)
       })
-      .catch(function(){ delete RRG._achPending[id]; });
-  } catch(e){ delete RRG._achPending[id]; return false; }
+      .catch(function(){ delete RRG._achPending[id]; RRG._achOnWay--; });
+  } catch(e){ delete RRG._achPending[id]; RRG._achOnWay--; return false; }
   return true;
 };
 // The end of a game with a group picture of ten (v2.166.0). seats: everybody in
@@ -3568,6 +3586,27 @@ const RRG_STRINGS = {
   "set.trackSaved": { en: "Saved. {place}: {title}.", ko: "저장했어요. {place}: {title}." },
   "set.musicOn":       { en: "Music on.", ko: "음악을 켰어요." },
   "set.musicOff": { en: "Music off. Games and Origin stay silent for you.", ko: "음악을 껐어요. 게임과 Origin이 조용해요." },
+  /* v2.250.0: the picture behind each game, 3D as the prize (backdrop.js) */
+  "bd.h": { en: "Backgrounds", ko: "배경" },
+  "bd.note": { en: "The picture behind each game, on your screen only. Earn 5 of a game's achievements to unlock its 3D one.", ko: "게임마다 뒤에 보이는 그림이에요. 내 화면에만 보여요. 한 게임의 업적을 5개 얻으면 그 게임의 3D 배경이 열려요." },
+  "bd.on": { en: "Selected", ko: "선택됨" },
+  "bd.progress": { en: "{n} of {of} achievements", ko: "업적 {of}개 중 {n}개" },
+  "bd.progressIn": { en: "{n} of {of} achievements in {game}.", ko: "{game} 업적 {of}개 중 {n}개." },
+  "bd.how": { en: "See what's left to earn.", ko: "남은 업적 보기." },
+  "bd.guest": { en: "Sign in to earn achievements", ko: "로그인하면 업적을 얻을 수 있어요" },
+  "bd.saved": { en: "Saved. {game}: {look} background.", ko: "저장했어요. {game}: {look} 배경." },
+  "bd.oneT": { en: "3D background unlocked!", ko: "3D 배경이 열렸어요!" },
+  "bd.manyT": { en: "3D backgrounds unlocked!", ko: "3D 배경이 열렸어요!" },
+  "bd.oneD": { en: "You have {n} achievements in {game}.", ko: "{game} 업적을 {n}개 얻었어요." },
+  "bd.manyD": { en: "Earned with your achievements in {games}.", ko: "{games} 업적으로 얻었어요." },
+  "bd.and": { en: "and", ko: "그리고" },
+  "bd.useNow": { en: "Use it now", ko: "지금 사용하기" },
+  "bd.useAll": { en: "Use them now", ko: "모두 사용하기" },
+  "bd.later": { en: "Keep 2D", ko: "2D로 둘게요" },
+  "bd.where": { en: "You can switch any time in Settings.", ko: "설정에서 언제든 바꿀 수 있어요." },
+  "bd.prize": { en: "{n} of {of} for the 3D background", ko: "3D 배경까지 {of}개 중 {n}개" },
+  "bd.prizeOpen": { en: "3D background unlocked. Use it", ko: "3D 배경이 열렸어요. 사용하기" },
+  "bd.prizeOn": { en: "3D background in use", ko: "3D 배경 사용 중" },
   "set.privacyH":      { en: "Personal trackers", ko: "개인 진도표" },
   "set.privacyNote":   { en: "Choose which of your personal trackers friends can see on your profile — each one separately. Your game stats and match history are never shown to friends. Off means only you can see that tracker.", ko: "내 프로필에서 친구가 볼 수 있는 개인 진도표를 각각 고르세요. 게임 기록과 경기 내역은 친구에게 절대 보이지 않아요. 끄면 그 진도표는 나만 볼 수 있어요." },
   "set.versesT":       { en: "Verses memorised", ko: "외운 구절" },
@@ -8493,3 +8532,4 @@ function rrgWireGameCards(){
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", rrgWireGameCards);
 else rrgWireGameCards();
+if (window.TPBackdrop) RRG.onChange(function(){ TPBackdrop.sync(); });   // v2.250.0

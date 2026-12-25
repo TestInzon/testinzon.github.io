@@ -2424,8 +2424,8 @@ html:not([lang^="ko"]) body.fv-page .game-bg{ background-image:url("assets/backd
    same rule. Which part shows on which screen: impostor-cine.css. */
 html:not([lang^="ko"]) body.imp-page .game-bg{ background-image:url("assets/backdrops/bg-impostor-inked-en.webp"); }
 /* v2.244.0: the same three scenes in the soft 3D look, kept for a player who
-   picks it. Nothing sets data-backdrop="soft" on <html> yet, so nobody sees
-   them and no browser fetches them. Same framing, same words. */
+   has earned and picked it: backdrop.js sets data-backdrop="soft" on <html>
+   before the first paint. Nobody else fetches them. Same framing, same words. */
 html[data-backdrop="soft"] body.fv-page .game-bg{ background-image:url("assets/backdrops/bg-fv-soft-ko.webp"); }
 html[data-backdrop="soft"] body.stamp-page .game-bg{ background-image:url("assets/backdrops/bg-stamp-soft-ko.webp"); }
 html[data-backdrop="soft"] body.imp-page .game-bg{ background-image:url("assets/backdrops/bg-impostor-soft-ko.webp"); }

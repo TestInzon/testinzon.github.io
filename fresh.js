@@ -52,6 +52,7 @@
     each("tp_pb|", function(k){ if (old((read(k) || {}).at)) drop(k); });
     var half = read("stWholeKeep"); if (half && half.o && old(half.at)) drop("stWholeKeep");
     each("rrgAccountCache", function(k){ var c = read(k); if (c && c.stats && old(c.savedAt)){ c.stats = null; write(k, c); } });
+    drop("tp_acct_backdrop");   // the 3D backgrounds are locked again, and their news comes anew (backdrop.js)
     try { localStorage.setItem(MET_KEY, String(at)); } catch(e){}
   }
   function met(){ try { return Number(localStorage.getItem(MET_KEY)) || 0; } catch(e){ return 0; } }

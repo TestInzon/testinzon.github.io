@@ -56,5 +56,5 @@
     push({ name: name, art: art, line: t("ach.guest", { label: name }) });
     return true;
   }
-  root.TPAch = { setup: function(fn){ show = fn; }, push: push, covered: covered, words: words, paint: paint, guest: guest };
+  root.TPAch = { setup: function(fn){ show = fn; }, push: push, covered: covered, busy: function(){ return waiting.length > 0 || Date.now() < freeAt; }, words: words, paint: paint, guest: guest };
 })(typeof window !== "undefined" ? window : this);

@@ -45,7 +45,10 @@ const NEVER_ONE = {
   "imp.voteLocked": "a ratio (\"1 of 3 votes in\")",
   "tm.roundWin": "a team's name, not a count",
   "tm.matchWin": "a team's name, not a count",
-  "tm.last": "a team's name, not a count"
+  "tm.last": "a team's name, not a count",
+  "bd.progress": "a ratio (\"1 of 5 achievements\")",
+  "bd.progressIn": "a ratio (\"1 of 5 achievements\")",
+  "bd.oneD": "a 3D background takes TPBackdrop.NEED = 5"
 };
 check("MAX_ACCOUNTS is still above 1", /const MAX_ACCOUNTS = ([2-9]|\d\d)/.test(read("app-common.js")));
 check("the Stealing guess line still has its own one-guess string", /allowance > 1 \? RRG\.t\("imp\.stealGuessesN"/.test(read("impostor.html")));

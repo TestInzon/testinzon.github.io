@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.250.0] — 2026-12-25 AEDT — The 3D backgrounds are a prize: five achievements in a game open its 3D one
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "I am thinking to allow one of those styles to become a reward for completing a certain amount of achievements", "Yes, 3D is the prize". **Files:** backdrop.js, backdrop.css (NEW), assets/backdrops/small (12 NEW), tests/check-v22500.js (NEW), app-common.js, ach-toast.js, fresh.js, impostor-cine.js, app.css (a comment), the three game pages, home, profile, settings, six checks. EN + KO. No Firebase change.
+
+- **Everybody sees the 2D pictures.** Five of a game's own achievements open that game's 3D one. "We are one!", Origin's and study plans' don't count towards it.
+- **The news:** one card, once, on Home, Profile, Settings or in a game: the 3D picture is drawn across the 2D one, with "Use it now" and "Keep 2D". It waits for the achievement's own message, a round, the wait between rounds, films and the podium, and goes at once when a round starts under it. Several games at once share one card. Answered on one device, it closes on the others.
+- **Settings, Backgrounds:** each game with its two pictures side by side. A locked one stays in full colour, says how far along the player is ("3 of 5 achievements") and leads to the ones still to earn; a guest is led to signing in, because only an account keeps achievements.
+- **Profile:** a line above each game's achievements says how many are left for the 3D background.
+- **Kept with the account** (prefs/backdrop), so it is the same on every device, and each player in a room sees their own. It is on the page before the first paint: no flash of the other picture, and only the one in use is fetched. While the page is open, one fades into the other.
+- **When achievements are cleared** (the fresh start before Live) the pick no longer counts and goes too; earned anew, it is told anew.
+
 ## 🚀 [2.249.0] — 2026-12-25 AEDT — "Lots of people are playing" only when they are
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.248.0). **Asked by:** the owner, 25 Dec 2026, who saw "13 Pages is busy right now" with 8 of 100 places taken: the note should say that it's only a matter of time, and should not come when it isn't meant to. **Files:** conn.js, tally.js, app-common.js, tests/check-v22490.js (NEW), four older checks. EN + KO. No Firebase change.

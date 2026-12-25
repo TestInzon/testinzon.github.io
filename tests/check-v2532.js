@@ -7,7 +7,7 @@ const css = fs.readFileSync(path.join(root, "app.css"), "utf8");
 // WebP VP8 (lossy) frame size from the header.
 function webpSize(f){ const b = fs.readFileSync(f); const i = b.indexOf("VP8 "); if (i < 0) return null; const o = i + 8 + 6; return [b.readUInt16LE(o) & 0x3fff, b.readUInt16LE(o + 2) & 0x3fff]; }
 // The owner's own set (25 Dec 2026): each scene in two looks and two languages. "inked" is what everyone
-// sees; "soft" waits behind html[data-backdrop="soft"], which nothing sets yet.
+// sees; "soft" stands behind html[data-backdrop="soft"], the prize (backdrop.js).
 const PAGES = { fv: "fv-page", stamp: "stamp-page", impostor: "imp-page" }, CAP = { fv: 400, stamp: 400, impostor: 250 };
 const rule = (sel, file) => css.indexOf("\n" + sel + " .game-bg{ background-image:url(\"assets/backdrops/" + file + ".webp\"); }");
 for (const g in PAGES) for (const look of ["inked", "soft"]){
