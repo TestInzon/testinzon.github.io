@@ -39,7 +39,7 @@ const ORDER = ["playersAnchor", "mpPlayerList", "startBox", "sessionBoardAnchor"
 const R = phase => ({ status: "playing", round: 1, imp: { phase } });
 for (const desktop of [false, true]) for (const still of [false, true]){
   const L = (desktop ? "desktop" : "phone") + (still ? ", reduced motion" : "") + ": ", p = page(desktop, still);
-  // since v2.138.0 a phone's lobby chat is behind its button
+  // since v2.141.0 a phone's lobby chat is behind its button
   const lobby = () => p.byId.lobbyPanel.childNodes.map(n => n.id).join() === ORDER.filter(i => desktop || i !== "chatWrap").join() &&
     p.byId.impRoundPanel.parentNode.id !== "stageMain" && (desktop || p.byId.chatWrap.parentNode.id === "impSheetChatSlot") && p.byId.lobbyPanel.parentNode.id === "stageMain";
   p.go(null); p.go({ status: "lobby" }); check(L + "a new lobby has everything in place", lobby());

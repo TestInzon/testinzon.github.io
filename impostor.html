@@ -35,16 +35,16 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.153.0">
-<link rel="stylesheet" href="status.css?v=2.153.0">
-<link rel="stylesheet" href="icons.css?v=2.153.0">
-<link rel="stylesheet" href="logo-shine.css?v=2.153.0">
-<!-- v2.138.0: the frame, the comic look and the lobby of the other two games. -->
-<link rel="stylesheet" href="game-frame.css?v=2.153.0">
+<link rel="stylesheet" href="app.css?v=2.154.0">
+<link rel="stylesheet" href="status.css?v=2.154.0">
+<link rel="stylesheet" href="icons.css?v=2.154.0">
+<link rel="stylesheet" href="logo-shine.css?v=2.154.0">
+<!-- v2.141.0: the frame, the comic look and the lobby of the other two games. -->
+<link rel="stylesheet" href="game-frame.css?v=2.154.0">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.153.0">
-<script src="icons.js?v=2.153.0"></script>
-<script src="ach-toast.js?v=2.153.0"></script>
+<link rel="stylesheet" href="comic.css?v=2.154.0">
+<script src="icons.js?v=2.154.0"></script>
+<script src="ach-toast.js?v=2.154.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -97,18 +97,18 @@
 })();
 </script>
 <!-- v2.94.0: the shared menu, pills, sounds and connection care, as on every page. -->
-<link rel="stylesheet" href="nav-groups.css?v=2.153.0">
-<script src="nav-groups.js?v=2.153.0" defer></script>
-<link rel="stylesheet" href="shell-pills.css?v=2.153.0">
-<link rel="stylesheet" href="still-here.css?v=2.153.0">
-<link rel="stylesheet" href="live.css?v=2.153.0">
-<link rel="stylesheet" href="lobby.css?v=2.153.0">
-<link rel="stylesheet" href="impostor-cine.css?v=2.153.0">
-<link rel="stylesheet" href="impostor-3d.css?v=2.153.0">
-<script src="sfx.js?v=2.153.0"></script>
-<script src="plain.js?v=2.153.0"></script>
-<script src="conn.js?v=2.153.0"></script>
-<script src="liquid-glass.js?v=2.153.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.154.0">
+<script src="nav-groups.js?v=2.154.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.154.0">
+<link rel="stylesheet" href="still-here.css?v=2.154.0">
+<link rel="stylesheet" href="live.css?v=2.154.0">
+<link rel="stylesheet" href="lobby.css?v=2.154.0">
+<link rel="stylesheet" href="impostor-cine.css?v=2.154.0">
+<link rel="stylesheet" href="impostor-3d.css?v=2.154.0">
+<script src="sfx.js?v=2.154.0"></script>
+<script src="plain.js?v=2.154.0"></script>
+<script src="conn.js?v=2.154.0"></script>
+<script src="liquid-glass.js?v=2.154.0" defer></script>
 </head>
 <body class="game-page imp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -170,7 +170,7 @@
     <div class="field"><label for="impNameInput" data-i18n="sd.displayName">Your display name</label>
       <input type="text" id="impNameInput" maxlength="24" placeholder="e.g. Grace" data-i18n-ph="sd.namePh" autocomplete="name"></div>
   </div>
-  <!-- v2.138.0: a friend's code comes first, as in the other two games. -->
+  <!-- v2.141.0: a friend's code comes first, as in the other two games. -->
   <div class="join-first" id="joinFirst">
     <label for="impRoomCodeInput" class="setup-ask" data-i18n="sd.joinH">Got a room code?</label>
     <div class="join-row">
@@ -192,7 +192,7 @@
 </div>
 
 <div class="panel hidden lv3" id="lobbyPanel">
-  <!-- v2.138.0: the lobby the other two games have (lobby.css + lobby.js),
+  <!-- v2.141.0: the lobby the other two games have (lobby.css + lobby.js),
        with their ids: same parts, same places. The round has a panel of its
        own below, so nothing of the lobby shows in it. -->
   <div class="lv3-main">
@@ -277,8 +277,8 @@
       <button type="button" id="pgBarCopyBtn" class="lv3-ic lv3-ic-copy" data-i18n="sd.lv.copyInvite">Copy invite</button>
       <button type="button" id="lvInviteBtn" class="lv3-ic lv3-ic-userplus" aria-expanded="false" aria-controls="lvInvitePop" data-i18n="sd.lv.inviteFriends">Invite friends</button>
     </div>
-    <div class="lv3-pop" id="lvInvitePop" hidden>
-      <div class="lv3-pop-head"><b data-i18n="sd.lv.inviteFriends">Invite friends</b><button type="button" class="lv3-pop-x" id="lvInviteClose" aria-label="Close" data-i18n-aria="common.close">✕</button></div>
+    <div class="lv3-pop" id="lvInvitePop" role="dialog" aria-labelledby="lvInviteTitle" hidden>
+      <div class="lv3-pop-head"><b id="lvInviteTitle" data-i18n="sd.lv.inviteFriends">Invite friends</b><button type="button" class="lv3-pop-x" id="lvInviteClose" aria-label="Close" data-i18n-aria="common.close">✕</button></div>
       <div id="lobbyInviteArea" class="hidden">
         <p class="note u-flat" data-i18n="sd.lv.inviteNote">Tick friends, then send. The invite shows on their homepage.</p>
         <div class="invite-list" id="inviteFriendsList"></div>
@@ -306,7 +306,7 @@
   </div>
 </div>
 
-<!-- v2.138.0: the round's own panel. -->
+<!-- v2.141.0: the round's own panel. -->
 <div class="panel hidden" id="impRoundPanel">
   <button type="button" id="impMuteBtn" class="mute-btn lv3-ic lv3-ic-sound" aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria" aria-pressed="false"></button>
   <p class="note imp-notice" id="impNotice" role="status" hidden></p>
@@ -415,23 +415,23 @@
 </div>
 <div id="impPlayerMenu" class="player-menu hidden" role="menu"></div>
 
-<script src="firebase-config.js?v=2.153.0"></script>
-<script src="status.js?v=2.153.0"></script>
-<script src="app-common.js?v=2.153.0"></script>
-<script src="still-here.js?v=2.153.0"></script>
-<script src="live.js?v=2.153.0"></script>
-<script src="impostor-bank.js?v=2.153.0"></script>
-<script src="impostor-rounds.js?v=2.153.0"></script>
-<script src="lobby.js?v=2.153.0"></script>
+<script src="firebase-config.js?v=2.154.0"></script>
+<script src="status.js?v=2.154.0"></script>
+<script src="app-common.js?v=2.154.0"></script>
+<script src="still-here.js?v=2.154.0"></script>
+<script src="live.js?v=2.154.0"></script>
+<script src="impostor-bank.js?v=2.154.0"></script>
+<script src="impostor-rounds.js?v=2.154.0"></script>
+<script src="lobby.js?v=2.154.0"></script>
 <!-- the film: scenes and sound, told by the page what is true -->
-<script src="impostor-cine.js?v=2.153.0"></script>
-<script src="impostor-narrator.js?v=2.153.0"></script>
+<script src="impostor-cine.js?v=2.154.0"></script>
+<script src="impostor-narrator.js?v=2.154.0"></script>
 <!-- v2.149.0: the 3D film (impostor-3d/). It loads itself, only in a room and only where the device can draw it. -->
-<script type="importmap">{ "imports": { "./impostor-3d/film.js": "./impostor-3d/film.js?v=2.153.0", "./impostor-3d/kit.js": "./impostor-3d/kit.js?v=2.153.0", "./impostor-3d/cast.js": "./impostor-3d/cast.js?v=2.153.0", "./impostor-3d/stage.js": "./impostor-3d/stage.js?v=2.153.0", "./impostor-3d/ease.js": "./impostor-3d/ease.js?v=2.153.0", "./impostor-3d/tie.js": "./impostor-3d/tie.js?v=2.153.0", "./impostor-3d/places.js": "./impostor-3d/places.js?v=2.153.0", "./impostor-3d/townsfolk.js": "./impostor-3d/townsfolk.js?v=2.153.0" } }</script>
-<script type="module" src="impostor-3d/game.js?v=2.153.0"></script>
+<script type="importmap">{ "imports": { "./impostor-3d/film.js": "./impostor-3d/film.js?v=2.154.0", "./impostor-3d/kit.js": "./impostor-3d/kit.js?v=2.154.0", "./impostor-3d/cast.js": "./impostor-3d/cast.js?v=2.154.0", "./impostor-3d/stage.js": "./impostor-3d/stage.js?v=2.154.0", "./impostor-3d/ease.js": "./impostor-3d/ease.js?v=2.154.0", "./impostor-3d/tie.js": "./impostor-3d/tie.js?v=2.154.0", "./impostor-3d/places.js": "./impostor-3d/places.js?v=2.154.0", "./impostor-3d/townsfolk.js": "./impostor-3d/townsfolk.js?v=2.154.0" } }</script>
+<script type="module" src="impostor-3d/game.js?v=2.154.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.153.0"></script>
+<script src="safe.js?v=2.154.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -2235,7 +2235,9 @@ function impOpenPlayerMenu(playerId, rowEl){
   // point against a guessed 248×260 box, which in the desktop
   // rail dropped it at the far right of the screen, detached
   // from its row.
-  const r = rowEl && rowEl.getBoundingClientRect ? rowEl.getBoundingClientRect() : null;
+  // v2.154.0: from the ⋯ it opens under the ⋯, not under the whole card.
+  const from = (rowEl && rowEl.querySelector && rowEl.querySelector(".row-menu-btn")) || rowEl;
+  const r = from && from.getBoundingClientRect ? from.getBoundingClientRect() : null;
   const w = menu.offsetWidth, h = menu.offsetHeight;
   let left = 8, top = 8;
   if (r){
@@ -2401,7 +2403,7 @@ function impBareTag(key){ return RRG.t(key).replace(/^[ ·]+/, ""); }   // " · 
 function impRenderPlayers(room, imp, inLobby){
   const order = impPlayerOrder(room);
   const session = (imp && imp.session && imp.session.scores) || {};
-  // v2.138.0: the seats of the other two games (lobby.css), in the lobby and in
+  // v2.141.0: the seats of the other two games (lobby.css), in the lobby and in
   // the side panel of a round.
   const html = order.map(function(pid){
     const p = room.players[pid];

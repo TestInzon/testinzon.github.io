@@ -1,6 +1,6 @@
-// check-v21380.js — v2.138.0 · Impostor's front page and lobby are the other two
-// games' own: same parts, same ids, same places. node tests/check-v21380.js
-// The old ids are listed so that work begun before v2.138.0 can't bring one back.
+// check-v21410.js — v2.141.0 · Impostor's front page and lobby are the other two
+// games' own: same parts, same ids, same places. node tests/check-v21410.js
+// The old ids are listed so that work begun before v2.141.0 can't bring one back.
 const fs = require("fs"), path = require("path"), read = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 let pass = 0, fail = 0; const check = (n, ok) => { ok ? pass++ : (fail++, console.log("FAIL  " + n)); };
 const imp = read("impostor.html"), st = read("stamp.html"), fv = read("fast-victorious.html"), app = read("app-common.js"), lcss = read("lobby.css");
@@ -25,4 +25,4 @@ check("the first line says how many a round needs", /"imp\.lobbyNeed":\s*\{ en: 
 check("the seats and badges are lobby.js's", /TPLobby\.openSeatsHTML/.test(imp) && /TPLobby\.badgeHTML\(p\)/.test(imp) && /TPLobby\.setCount/.test(imp));
 check("the chat button steps aside for the leave question", /body:has\(#pgLeaveConfirm:not\(\[hidden\]\)\) \.sd-chat-pill\{ display:none; \}/.test(lcss));
 ["imp.lv.category", "imp.lobbyNeed", "imp.lobbyReadyHost", "imp.lobbyReady"].forEach(k => check("both languages: " + k, new RegExp('"' + k.replace(/\./g, "\\.") + '":\\s*\\{ en: "[^"]+", ko: "[^"]*[가-힣][^"]*"').test(app)));
-console.log((fail ? "FAILED" : "OK") + " check-v21380: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
+console.log((fail ? "FAILED" : "OK") + " check-v21410: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

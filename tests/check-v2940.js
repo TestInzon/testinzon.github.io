@@ -111,7 +111,7 @@ const lockCode = html.slice(html.indexOf("const IMP_KEY_STORE"), html.indexOf("f
   check("every text the page asks for exists" + (missing.length ? " — " + missing.join(", ") : ""), !missing.length);
   const koLatin = [...app.matchAll(/"(imp\.[A-Za-z0-9]+|nav\.impostor|page\.impostor)":\s*\{ en: "(?:[^"\\]|\\.)*", ko: "((?:[^"\\]|\\.)*)"/g)].filter(m => /Impostor/.test(m[2])).map(m => m[1]);
   check("Korean texts call the game 임포스터" + (koLatin.length ? " — " + koLatin.join(", ") : ""), !koLatin.length);
-  // since v2.138.0 Impostor's stage has the other games' name, so one rule reaches all three
+  // since v2.141.0 Impostor's stage has the other games' name, so one rule reaches all three
   ["[data-layout=\"rail\"]{", "[data-layout=\"rail\"][data-rail=\"collapsed\"]{", "[data-rail=\"collapsed\"] .sd-rail-body{", "[data-rail=\"collapsed\"] .sd-rail-strip{"].forEach(s =>
     check("side panel rule reaches Impostor's stage: " + s, css.split("\n").some(l => l.includes("#stageRoot" + s.slice(0, -1)))));
   check("the chat never opens as a sheet by itself", (html.match(/impSheetSet\(true/g) || []).length === (html.match(/addEventListener\("click", function\(\)\{ impSheetSet\(true/g) || []).length);

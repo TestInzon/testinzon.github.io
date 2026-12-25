@@ -22,7 +22,7 @@ function read(f){ return fs.readFileSync(path.join(root, f), "utf8"); }
 
 const common = read("app-common.js");
 
-// 1. Tag/suffix strings start with a space (four since v2.138.0: Impostor shows badges).
+// 1. Tag/suffix strings start with a space (four since v2.141.0: Impostor shows badges).
 const tagRe = /"([\w.]+(?:Tag|Suffix))"\s*:\s*\{\s*en:\s*("(?:[^"\\]|\\.)*")\s*,\s*ko:\s*("(?:[^"\\]|\\.)*")/g;
 // imp.cluePassedTag stands alone after "Name: " (its own gap), so it is not glued on.
 const STANDALONE = { "imp.cluePassedTag": true };

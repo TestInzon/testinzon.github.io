@@ -66,9 +66,8 @@
     open("count",
       '<div class="cn-cam"><div class="cn-bg"></div><div class="cn-shade"></div><div class="cn-lines"></div>' +
       '<div class="cn-road"><div class="cn-startline"></div></div></div>' +
-      '<div class="cn-num"></div>' +
-      '<div class="cn-top"><span class="cn-ready">' + esc(o.ready) + '</span><span class="cn-ref">' + esc(o.ref) + "</span></div>" +
-      '<div class="cn-lights"><i></i><i></i><i></i></div>' +
+      '<div class="cn-stack"><div class="cn-top"><span class="cn-ready">' + esc(o.ready) + '</span><span class="cn-ref">' + esc(o.ref) + "</span></div>" +
+      '<div class="cn-lights"><i></i><i></i><i></i></div><div class="cn-num"></div></div>' +
       '<div class="cn-bar t"></div><div class="cn-bar b"></div><div class="cn-flash"></div>');
     var road = q(".cn-road"), rh = road.offsetHeight, rw = road.offsetWidth, rows = rs.length > 1 ? 2 : 1, cols = Math.ceil(rs.length / rows);
     var bar = q(".cn-bar.b").offsetHeight, laneH = (rh - bar - 14) / rows;
@@ -92,7 +91,7 @@
     move(q(".cn-bar.b"), [{ transform: "translateY(101%)" }, { transform: "none" }], { duration: 420 });
     move(q(".cn-ready"), [{ transform: "translateX(-60vw) skewX(-20deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 480, easing: "cubic-bezier(.2,1.3,.4,1)" });
     move(q(".cn-ref"), [{ transform: "translateX(60vw) skewX(-8deg)", opacity: 0 }, { transform: "skewX(-8deg)", opacity: 1 }], { duration: 480, delay: 110, easing: "cubic-bezier(.2,1.3,.4,1)" });
-    move(q(".cn-lights"), [{ transform: "translate(-50%,-70vh)" }, { transform: "translate(-50%,0)" }], { duration: 560, delay: 200, easing: "cubic-bezier(.3,1.25,.5,1)" });
+    move(q(".cn-lights"), [{ transform: "translate(0,-70vh)" }, { transform: "translate(0,0)" }], { duration: 560, delay: 200, easing: "cubic-bezier(.3,1.25,.5,1)" });
     if (still()) root.querySelectorAll(".cn-bar").forEach(function(b){ b.style.transform = "none"; });
     snd("clip", "grid", { gain: .42, at: Math.max(0, 5 - left / 1000) });
   }
@@ -102,8 +101,8 @@
     root.querySelectorAll(".cn-lights i").forEach(function(l, i){ l.classList.toggle("on", i < 4 - n); });
     q(".cn-num").innerHTML = "<span>" + n + "</span>";
     snd("clip", "boom", { gain: .7 });
-    move(q(".cn-num span"), [{ transform: "translateY(-50%) scale(3.2) rotate(8deg)", opacity: 0 }, { transform: "translateY(-50%) scale(.9) rotate(-3deg)", opacity: 1, offset: .5 },
-      { transform: "translateY(-50%) scale(1.05) rotate(0)", offset: .75 }, { transform: "translateY(-50%) scale(1)", opacity: 1 }], { duration: 380, easing: "ease-out" });
+    move(q(".cn-num span"), [{ transform: "scale(2.2) rotate(8deg)", opacity: 0 }, { transform: "scale(.9) rotate(-3deg)", opacity: 1, offset: .5 },
+      { transform: "scale(1.05) rotate(0)", offset: .75 }, { transform: "scale(1)", opacity: 1 }], { duration: 380, easing: "ease-out" });
     move(q(".cn-cam"), [{ transform: "scale(1.05) rotate(" + (n % 2 ? .5 : -.5) + "deg)" }, { transform: "none" }], { duration: 420, delay: 130, fill: "none" });
     move(q(".cn-lines"), [{ opacity: .5, transform: "scale(.8)" }, { opacity: 0, transform: "scale(1.15)" }], { duration: 500, delay: 100 });
     root.querySelectorAll(".cn-kart").forEach(function(k, i){   // every kart strains at the line
@@ -112,12 +111,12 @@
   }
   function go(text){
     snd("stopClip", "grid"); snd("clip", "launch", { gain: .75 });
-    if (scene !== "count"){ open("count", '<div class="cn-cam"><div class="cn-lines"></div></div><div class="cn-num"></div><div class="cn-flash"></div>'); }
+    if (scene !== "count"){ open("count", '<div class="cn-cam"><div class="cn-lines"></div></div><div class="cn-stack"><div class="cn-num"></div></div><div class="cn-flash"></div>'); }
     root.setAttribute("data-scene", "go"); scene = "go";
     q(".cn-num").innerHTML = '<span class="go">' + esc(text) + "</span>";
     // a still card, but never in front of the box: only the word stays
-    if (still()){ Array.prototype.forEach.call(root.children, function(c){ if (!c.classList.contains("cn-num")) c.style.display = "none"; }); later(cut, 650); return; }
-    move(q(".cn-num span"), [{ transform: "translateY(-50%) scale(.3)", opacity: 0 }, { transform: "translateY(-50%) scale(1.18) rotate(-5deg)", opacity: 1, offset: .22 }, { transform: "translateY(-50%) scale(1) rotate(-3deg)", opacity: 1, offset: .68 }, { transform: "translateY(-50%) scale(1.7) rotate(-3deg)", opacity: 0 }], { duration: 760, easing: "ease-out" });
+    if (still()){ root.querySelectorAll("#fvCine > :not(.cn-stack), .cn-top, .cn-lights").forEach(function(c){ c.style.display = "none"; }); later(cut, 650); return; }
+    move(q(".cn-num span"), [{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1.18) rotate(-5deg)", opacity: 1, offset: .22 }, { transform: "scale(1) rotate(-3deg)", opacity: 1, offset: .68 }, { transform: "scale(1.7) rotate(-3deg)", opacity: 0 }], { duration: 760, easing: "ease-out" });
     move(q(".cn-flash"), [{ opacity: .6 }, { opacity: 0 }], { duration: 240 });
     move(q(".cn-lines"), [{ opacity: .9, transform: "scale(.7)" }, { opacity: .7, offset: .5 }, { opacity: 0, transform: "scale(1.6)" }], { duration: 620 });
     root.querySelectorAll(".cn-kart").forEach(function(k, i){
@@ -130,7 +129,7 @@
     move(q(".cn-bg"), [{ transform: "scale(1.2)", opacity: 1 }, { transform: "scale(1.65)", opacity: 0 }], { duration: 340, delay: 40, easing: "ease-in" });
     move(q(".cn-shade"), [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
     move(q(".cn-top"), [{ opacity: 1 }, { opacity: 0, transform: "translateY(-40px)" }], { duration: 200 });
-    move(q(".cn-lights"), [{ transform: "translate(-50%,0)" }, { transform: "translate(-50%,-60vh)" }], { duration: 380, delay: 200, easing: "ease-in" });
+    move(q(".cn-lights"), [{ transform: "translate(0,0)" }, { transform: "translate(0,-60vh)" }], { duration: 380, delay: 200, easing: "ease-in" });
     move(q(".cn-road"), [{ transform: "none" }, { transform: "translateY(110%)" }], { duration: 300, delay: 420, easing: "ease-in" });
     move(q(".cn-bar.t"), [{ transform: "none" }, { transform: "translateY(-101%)" }], { duration: 320, delay: 60 });
     move(q(".cn-bar.b"), [{ transform: "none" }, { transform: "translateY(101%)" }], { duration: 320, delay: 60 });

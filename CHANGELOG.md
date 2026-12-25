@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.154.0] — 2026-12-25 AEDT — Invites open beside the button you press
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026, on his phone: "the pop up is a little bit far away from where I initially pressed invite"; "it looks like it's blocking the numbers, the 3, 2, 1 countdown"; "no need to add the line where it says, afterwards, add me as a friend with my friend code"; "make it more satisfying with maybe some emojis". **Files:** lobby.js, lobby.css, fv-cine.js, fv-cine.css, app-common.js, stamp.html, fast-victorious.html, impostor.html, tests/check-v21540.js. No Firebase change.
+
+- **Fixed, all three games: Invite opened its list far from your finger, or off the screen.** The list hung from the room code card. After a round the lobby is longer, so the Invite seat at the top opened it below the bottom of the screen and seemed to do nothing. It now opens under (or over) the button that was pressed, between the top pills and the bottom bar, and scrolls inside when there are many friends. The bot list and the player menu do the same.
+- **Fixed: a press on a seat could be lost** when the seats were drawn again under the finger. It counts now.
+- **Fixed, Fast & Victorious: the start lights stood over the 3, 2, 1.** The words, the lights and the number each have their own room now, on phones, sideways, on tablets and computers.
+- **Changed: the copied invite.** An emoji for each game, the link alone on its line, an empty line, then the room code. No friend code. Browsers inside chat apps keep the line breaks too.
+- **Why the checks missed it:** they asked whether a thing opens, in a fresh lobby. check-v21540 asks where it opens and what it covers, and the journey now goes through two rounds first.
+
 ## 🚀 [2.153.0] — 2026-12-25 AEDT — Everybody can sign up at once
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.152.0). **Asked by:** the owner, 25 Dec 2026: once 13 Pages is announced, "they'll all start to sign up … I don't want it to be limited where only a few people can sign up on the spot". **Found by:** 300 pretend people signing up in 30 seconds on a private copy. **Files:** plain.js (NEW), conn.js, app-common.js, index.html, origin.html, every page (one script more), tests/check-v21530.js (NEW), limits.js, check-v2530, check-v2-scripts. EN + KO. No Firebase change.

@@ -42,31 +42,88 @@
     return out;
   }
 
+  // ── A pop-over opens at the button that was pressed (v2.154.0) ──
+  // The owner, 25 Dec 2026, on his phone: "the pop up is a little bit far away
+  // from where I initially pressed invite". It hung from the room code card,
+  // while the Invite he pressed is an empty seat, two screens up. Now it goes
+  // under the button, or over it where there is more room, always between the
+  // top pills and the bottom bar; what doesn't fit scrolls inside it.
+  // It is placed on the page, not on the glass, so it moves with its button.
+  var GAP = 8, EDGE = 12;
+  function placeBy(pop, by){
+    var home = pop.offsetParent || document.documentElement, h = home.getBoundingClientRect(), b = by.getBoundingClientRect();
+    var vv = window.visualViewport, vh = vv ? vv.offsetTop + vv.height : window.innerHeight, vw = document.documentElement.clientWidth;
+    var bar = $("pgBar"), menu = document.querySelector("#topbar .tb-menu, #topbar button"), top = EDGE, bottom = vh - EDGE;
+    if (menu){ var m = menu.getBoundingClientRect(); if (m.bottom > 0 && m.bottom < vh / 3) top = m.bottom + EDGE; }
+    if (bar && !bar.hidden){ var br = bar.getBoundingClientRect(); if (br.top < bottom && br.top > top) bottom = br.top - EDGE; }
+    pop.style.maxHeight = "none"; pop.style.left = pop.style.right = pop.style.top = pop.style.bottom = "auto";
+    var w = pop.offsetWidth, need = pop.scrollHeight + pop.offsetHeight - pop.clientHeight, below = bottom - b.bottom - GAP, above = b.top - GAP - top;
+    var under = below >= need || below >= above, room = Math.max(under ? below : above, Math.min(need, 220, bottom - top)), hgt = Math.min(need, room);
+    var y = under ? Math.min(b.bottom + GAP, bottom - hgt) : Math.max(b.top - GAP - hgt, top);
+    var x = Math.max(EDGE, Math.min(b.left + b.width / 2 - w / 2, vw - EDGE - w));
+    pop.style.maxHeight = room + "px";
+    pop.style.left = (x - h.left - home.clientLeft) + "px"; pop.style.top = (y - h.top - home.clientTop) + "px";
+    pop.style.setProperty("--pop-from", (b.left + b.width / 2 - x) + "px " + (under ? "0" : "100%"));
+  }
+
   // ── Invite friends pop-over ──
   function inviteAvailable(){
     var area = $("lobbyInviteArea");
     return !!(area && !area.classList.contains("hidden"));
   }
-  function popSet(open){
+  var from = "";   // which Invite opened it: the seats are redrawn when somebody joins, so its name is kept, not the button
+  function opener(){ return (from && document.querySelector(from)) || $("lvInviteBtn"); }
+  function replace(){ if (popOpen() && opener()) placeBy($("lvInvitePop"), opener()); }
+  function popSet(open, sel){
     var pop = $("lvInvitePop"), btn = $("lvInviteBtn");
     if (!pop) return;
+    var was = opener();
+    if (open) from = sel || "#lvInviteBtn";
     pop.hidden = !open;
-    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (btn) btn.setAttribute("aria-expanded", open && from === "#lvInviteBtn" ? "true" : "false");
     if (open){
+      replace();
       var first = pop.querySelector("input, button:not(.lv3-pop-x), a");
       if (first) try { first.focus({ preventScroll: true }); } catch(e){}
-    }
+      if (window.ResizeObserver && !pop._watched){
+        pop._watched = true;   // the list fills in, a friend comes online, somebody takes a seat
+        var ro = new ResizeObserver(function(){ requestAnimationFrame(replace); });
+        Array.prototype.forEach.call(pop.children, function(c){ ro.observe(c); });
+        if ($("mpPlayerList")) ro.observe($("mpPlayerList"));
+      }
+    } else if (was && pop.contains(document.activeElement)) try { was.focus({ preventScroll: true }); } catch(e){}
   }
   function popOpen(){ return !!($("lvInvitePop") && !$("lvInvitePop").hidden); }
+  if (window.addEventListener) window.addEventListener("resize", replace);
+
+  // A seat pressed while the seats are drawn again (somebody joins, a friend's
+  // state changes) is a new seat by the time the finger lifts, and the browser
+  // then reports no click. The press still counts, on the seat that stands there.
+  var held = null, SEAT = "#mpPlayerList button, #mpPlayerList [data-player-row], #mpPlayerList [data-imp-player-row]";
+  document.addEventListener("pointerdown", function(ev){
+    var b = ev.target && ev.target.closest && ev.target.closest(SEAT);
+    held = b ? { el: b, x: ev.clientX, y: ev.clientY } : null;
+  }, true);
+  document.addEventListener("click", function(){ held = null; }, true);
+  document.addEventListener("pointerup", function(ev){
+    var h = held; if (!h || h.el.isConnected || Math.abs(ev.clientX - h.x) + Math.abs(ev.clientY - h.y) > 24) return;
+    setTimeout(function(){
+      if (held !== h) return;   // the click came after all
+      held = null;
+      var at = document.elementFromPoint(h.x, h.y), b = at && at.closest && at.closest(SEAT);
+      if (b && b.className === h.el.className) b.click();
+    }, 60);
+  }, true);
 
   document.addEventListener("click", function(ev){
     var tgt = ev.target;
     if (!tgt || !tgt.closest) return;
-    if (tgt.closest("#lvInviteBtn")){ popSet(!popOpen()); return; }
+    if (tgt.closest("#mpAddBotBtn")) requestAnimationFrame(function(){ var m = $("botDifficultyRow"); if (m && m.offsetParent) placeBy(m, $("mpAddBotBtn")); });
+    if (tgt.closest("#lvInviteBtn")){ popSet(!popOpen() || from !== "#lvInviteBtn", "#lvInviteBtn"); return; }
     if (tgt.closest("#lvInviteClose")){ popSet(false); return; }
     if (tgt.closest("[data-lv-invite]")){
-      if (inviteAvailable()) popSet(true);
-      else { var copy = $("pgBarCopyBtn"); if (copy) copy.click(); }
+      if (inviteAvailable()) popSet(!popOpen() || from !== "[data-lv-invite]", "[data-lv-invite]");
+      else { var copy = $("pgBarCopyBtn"); if (copy) copy.click(); sayCopied(); }
       return;
     }
     // A difficulty picked closes the bot menu (the page adds the bot).
@@ -84,10 +141,19 @@
   });
   document.addEventListener("keydown", function(ev){
     if (ev.key !== "Escape") return;
-    if (popOpen()){ popSet(false); var b = $("lvInviteBtn"); if (b) b.focus(); }
+    if (popOpen()){ var b = opener(); popSet(false); if (b) b.focus({ preventScroll: true }); }
     var row = $("botDifficultyRow");
     if (row && !row.classList.contains("hidden")){ row.classList.add("hidden"); var a = $("mpAddBotBtn"); if (a) a.focus(); }
   });
+
+  // A guest's Invite copies the invite, and the line that says so is at the top
+  // of the lobby: off the screen, it is said where they are.
+  function sayCopied(){
+    setTimeout(function(){
+      var line = $("mpGameStatus"), r = line && line.getBoundingClientRect();
+      if (r && line.textContent && r.bottom < 70 && typeof RRG !== "undefined" && RRG.toast) RRG.toast(line.textContent);
+    }, 350);
+  }
 
   // v2.64.4: the player menu's buttons get drawn icons; the label's
   // own leading emoji (shared strings still carry them for other
@@ -101,5 +167,5 @@
     var ic = MENU_ICON[action];
     return '<button type="button" data-menu-action="' + action + '"' + (ic ? ' class="lv3-ic lv3-ic-' + ic + '"' : "") + ">" + plainLabel(label) + "</button>";
   }
-  window.TPLobby = { setCount: setCount, badgeHTML: badgeHTML, openSeatsHTML: openSeatsHTML, menuButtonHTML: menuButtonHTML, plainLabel: plainLabel, closeInvite: function(){ popSet(false); } };
+  window.TPLobby = { setCount: setCount, badgeHTML: badgeHTML, openSeatsHTML: openSeatsHTML, placeBy: placeBy, menuButtonHTML: menuButtonHTML, plainLabel: plainLabel, closeInvite: function(){ popSet(false); } };
 })();

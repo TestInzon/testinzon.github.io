@@ -53,6 +53,14 @@ function rrgReload(){
 }
 function copyText(text){
   function fallback(){
+    // v2.154.0: a box of several lines first (browsers inside chat apps); a prompt has one line and loses the breaks
+    try {
+      const box = document.createElement("textarea");
+      box.value = text; box.setAttribute("readonly", ""); box.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(box); box.select(); box.setSelectionRange(0, text.length);
+      const done = document.execCommand("copy"); box.remove();
+      if (done) return true;
+    } catch(e){}
     if (typeof window.prompt === "function"){ window.prompt(rrgT("common.copyThis"), text); return true; }
     return false;
   }
@@ -2647,12 +2655,14 @@ RRG.gameName = function(game){
 };
 // v2.116.0: what Copy invite puts on the clipboard, the same for every game.
 // The link opens the room itself; a new visitor makes a guest profile on the way in.
+// v2.154.0 (the owner): emojis, an empty line before "Or open", and no friend code
+// ("no need to add the line"). The emojis are for the message, never for the page.
 RRG.inviteText = function(game, code){
   const name = RRG.gameName(game), lines = [
-    rrgT("sd.inviteLine1", { game: name, url: new URL(RRG.gameUrl(game) + "?code=" + code, window.location.href).href }),
+    rrgT(game === "impostor" ? "sd.inviteLine1Imp" : game === "stamp" ? "sd.inviteLine1Stamp" : "sd.inviteLine1", { game: name }),
+    new URL(RRG.gameUrl(game) + "?code=" + code, window.location.href).href,   // alone on its line: a chat app takes nothing else into it
+    "",
     rrgT("sd.inviteLine2", { game: name, code: code })];
-  const mine = (RRG.profile && RRG.profile.friendCode) || "";
-  if (mine) lines.push(rrgT("sd.inviteLine4", { code: mine }));
   return lines.join("\n");
 };
 // v2.116.0: the one way from being a guest to signing in, for every page. Their
@@ -3800,9 +3810,10 @@ const RRG_STRINGS = {
   // (signin.guestNote, under the Continue as guest button).
   /* v2.116.0: one invite for all three games, with a link that opens the room.
      Stamp's used to say "Join my Fast & Victorious match!", and none had a link. */
-  "sd.inviteLine1":    { en: "Play {game} with me: {url}", ko: "{game} 같이 해요: {url}" },
-  "sd.inviteLine2":    { en: "Or open {game} and enter the room code {code}.", ko: "{game}에서 방 코드 {code}를 입력해도 돼요." },
-  "sd.inviteLine4":    { en: "Afterwards, add me as a friend with my friend code: {code}", ko: "그리고 내 친구 코드로 친구를 추가해요: {code}" },
+  "sd.inviteLine1":    { en: "🏎️ Race me in {game}!", ko: "🏎️ {game}, 나랑 같이 달려요!" },
+  "sd.inviteLine1Stamp": { en: "📖 Play {game} with me!", ko: "📖 {game}, 나랑 같이 찍어요!" },
+  "sd.inviteLine1Imp": { en: "🕵️ Play {game} with me!", ko: "🕵️ {game}, 나랑 같이 해요!" },
+  "sd.inviteLine2":    { en: "🔑 Or open {game} and enter the room code {code}.", ko: "🔑 {game}에서 방 코드 {code}를 입력해도 돼요." },
   "sd.inviteCopied":   { en: "Invite copied — paste it anywhere to share.", ko: "초대를 복사했어요 — 어디에든 붙여넣어 공유하세요." },
   "sd.copyFailed":     { en: "Couldn't copy automatically — the room code is {code}.", ko: "자동으로 복사하지 못했어요 — 방 코드는 {code}예요." },
   "sd.roundLabel":     { en: "{label} — reciting from memory", ko: "{label} — 기억해서 암송 중" },

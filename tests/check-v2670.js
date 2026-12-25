@@ -41,14 +41,15 @@ function htmlCode(src){
     .replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script>)/g, (a, o, b, c) => o + jsCode(b) + c)
     .replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/g, (a, o, b, c) => o + cssCode(b) + c);
 }
-const ALLOW = [/\bemoji:\s*"[^"]*"/g];
+// v2.154.0: the copied invite is a message to a friend, not the page, and the owner asked for emojis in it.
+const ALLOW = [/\bemoji:\s*"[^"]*"/g, /"sd\.inviteLine[^\n]*/g];
 const site = fs.readdirSync(root).filter(f => /\.(html|js|css)$/.test(f) && !/^translations-/.test(f));
 check("site files found", site.length > 25);
 let exempt = 0;
 for (const f of site){
   const src = read(f);
   let code = f.endsWith(".html") ? htmlCode(src) : f.endsWith(".css") ? cssCode(src) : jsCode(src);
-  for (const re of ALLOW) code = code.replace(re, m => { if (EMOJI.test(m)) exempt++; return ""; });
+  for (const re of ALLOW) code = code.replace(re, m => { if (re === ALLOW[0] && EMOJI.test(m)) exempt++; return ""; });
   const bad = code.split("\n").filter(l => EMOJI.test(l));
   check(f + ": no emoji outside comments" + (bad.length ? " — " + bad.length + " line(s), first: " + bad[0].trim().slice(0, 90) : ""), !bad.length);
 }

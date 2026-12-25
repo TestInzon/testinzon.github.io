@@ -43,7 +43,8 @@ for (const lang of ["en", "ko"]) for (const [game, file, name] of [["showdown", 
   check(file + " " + lang + ": the invite has the room's link", text.includes("https://x.test/" + file + "?code=ABC234"));
   check(file + " " + lang + ": it names this game and no other, and the code", text.includes(table[name][lang]) && !others.some(k => text.includes(table[k][lang])) && /ABC234\D*$/.test(text));
   ctx.RRG.profile = { friendCode: "FRIEND" };
-  check(file + " " + lang + ": a signed-in player's friend code goes with it", ctx.RRG.inviteText(game, "ABC234").includes("FRIEND"));
+  // v2.154.0 (the owner, 25 Dec 2026): "no need to add the line where it says, afterwards, add me as a friend".
+  check(file + " " + lang + ": no friend code in a game invite", ctx.RRG.inviteText(game, "ABC234") === text && !/friend|친구/i.test(text));
   check(file + ": Copy invite uses it", read(file).includes('copyText(RRG.inviteText("' + game + '", '));
 }
 

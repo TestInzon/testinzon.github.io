@@ -18,22 +18,26 @@ html[lang^="ko"] .cn-bg{ background-image:url("assets/backdrops/bg-fv-ko.webp");
 .cn-flash{ inset:0; background:#FFF; opacity:0; }
 
 /* the grid */
-.cn-top{ z-index:1; /* the lights drop in behind the words */ left:0; right:0; top:clamp(48px, 11vh, 120px); padding:0 16px; }
+/* v2.154.0: the words, the lights and the count each have their own room, one
+   under the other, above the road. They were placed by hand, and on a phone the
+   lights stood over the 3, 2, 1. The number takes what is left, never more. */
+.cn-stack{ left:0; right:0; top:clamp(44px, 10vh, 112px); bottom:calc(clamp(150px, 31vh, 320px) + 6px); display:flex; flex-direction:column; align-items:center; }
+.cn-top{ z-index:1; /* the lights drop in behind the words */ position:relative; flex:none; max-width:100%; box-sizing:border-box; padding:0 16px; }
 .cn-ready{ display:block; font-size:clamp(2.2rem, 1.5rem + 3.6vw, 4.6rem); line-height:1.05; letter-spacing:.03em; color:#FFF;
   -webkit-text-stroke:7px var(--cn-line); paint-order:stroke fill; text-shadow:5px 6px 0 var(--cn-line); }
-.cn-ref{ display:inline-block; margin-top:10px; padding:5px 16px 4px; background:var(--comic-gold); color:#101318; border:3px solid var(--cn-line);
+.cn-ref{ display:inline-block; text-wrap:balance; margin-top:10px; padding:5px 16px 4px; background:var(--comic-gold); color:#101318; border:3px solid var(--cn-line);
   font-size:clamp(1rem, .85rem + .7vw, 1.5rem); letter-spacing:.03em; transform:skewX(-8deg); box-shadow:4px 4px 0 var(--cn-line); }
-.cn-lights{ left:50%; top:clamp(150px, 30.5vh, 320px); display:flex; gap:10px; padding:10px 14px; background:#171B25; border:3px solid var(--cn-line);
-  border-radius:12px; box-shadow:4px 5px 0 var(--cn-line); transform:translateX(-50%); }
+.cn-lights{ flex:none; margin-top:clamp(10px, 2vh, 20px); display:flex; gap:10px; padding:10px 14px; background:#171B25; border:3px solid var(--cn-line);
+  border-radius:12px; box-shadow:4px 5px 0 var(--cn-line); }
 .cn-lights i{ display:block; width:clamp(26px, 5.4vh, 44px); height:clamp(26px, 5.4vh, 44px); border-radius:50%; border:3px solid var(--cn-line);
   background:radial-gradient(circle at 38% 32%, #4A2A2E, #2A1418 70%); }
 .cn-lights i.on{ background:radial-gradient(circle at 38% 30%, #FFD2C4 0 12%, #FF4A35 34%, #C3140B 90%); box-shadow:0 0 26px 5px rgba(255,74,53,.75); }
 #fvCine[data-scene="go"] .cn-lights i{ background:radial-gradient(circle at 38% 30%, #E6FFD9 0 12%, #4BE35B 34%, #118A2A 90%); box-shadow:0 0 30px 8px rgba(75,227,91,.8); }
-.cn-num{ left:0; right:0; top:53%; height:0; }
-.cn-num span{ display:inline-block; font-size:clamp(9rem, 26vh, 19rem); line-height:1; transform:translateY(-50%); color:var(--comic-gold); position:relative;
+.cn-num{ z-index:2; position:relative; flex:1 1 0; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; container-type:size; }
+.cn-num span{ display:inline-block; font-size:22vh; font-size:min(86cqh, 60cqw, 19rem); line-height:1; color:var(--comic-gold); position:relative;
   -webkit-text-stroke:12px var(--cn-line); paint-order:stroke fill; text-shadow:9px 9px 0 var(--comic-red), 14px 15px 0 var(--cn-line); }
-.cn-num span.go{ font-size:clamp(7.4rem, min(28vh, 30vw), 20rem); letter-spacing:.01em; }
-html[lang^="ko"] .cn-num span.go{ font-size:clamp(5.4rem, min(22vh, 24vw), 15rem); }
+.cn-num span.go{ font-size:18vh; font-size:min(86cqh, 34cqw, 20rem); letter-spacing:.01em; }
+html[lang^="ko"] .cn-num span.go{ font-size:16vh; font-size:min(72cqh, 25cqw, 15rem); }
 .cn-road{ left:-4%; right:-4%; bottom:0; height:clamp(150px, 31vh, 320px); background:#2B303B; border-top:5px solid var(--cn-line);
   box-shadow:inset 0 7px 0 #E8352B, inset 0 12px 0 #FFF; }
 .cn-road::before{ content:""; position:absolute; left:0; right:0; top:52%; height:5px; background:repeating-linear-gradient(90deg, rgba(255,255,255,.6) 0 34px, transparent 34px 68px); }
@@ -47,10 +51,11 @@ html[lang^="ko"] .cn-num span.go{ font-size:clamp(5.4rem, min(22vh, 24vw), 15rem
 
 /* a phone on its side: the title left, the lights right, the count between */
 @media (max-height:520px){
-  .cn-top{ right:62%; top:15%; padding:0 0 0 12px; }
+  .cn-stack{ flex-direction:row; align-items:stretch; top:max(34px, 10vh); }
+  .cn-top{ width:32%; align-self:center; padding:0 0 0 12px; }
   .cn-ready{ font-size:1.7rem; -webkit-text-stroke-width:5px; } .cn-ref{ font-size:.95rem; }
-  .cn-lights{ left:81%; top:17%; }
-  .cn-num{ top:36%; } .cn-num span, .cn-num span.go{ font-size:44vh; }
+  .cn-lights{ order:3; align-self:center; justify-content:center; margin:0 calc(16% - 71px); }
+  .cn-num{ width:auto; }
 }
 
 /* the finish line, the winner */

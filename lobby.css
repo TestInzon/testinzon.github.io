@@ -141,8 +141,8 @@ body.game-page #stageMain #lobbyPanel.lv3 .lv3-code-btns button{ min-height:46px
 body.game-page #stageMain #lobbyPanel.lv3 .lv3-code-btns button:hover{ background:var(--inset-2); }
 
 /* the Invite friends pop-over */
-.lv3-pop{ position:absolute; z-index:40; top:calc(100% + 10px); right:0; width:min(360px, calc(100vw - 32px));
-  padding:14px 16px 16px; background:var(--comic-paper); border:3px solid var(--ink-line); border-radius:18px; box-shadow:var(--comic-shadow); }
+.lv3-pop{ position:absolute; z-index:40; width:min(360px, calc(100vw - 32px));
+  box-sizing:border-box; overflow-y:auto; overscroll-behavior:contain; padding:14px 16px 16px; background:var(--comic-paper); border:3px solid var(--ink-line); border-radius:18px; box-shadow:var(--comic-shadow); }
 .lv3-pop[hidden]{ display:none; }
 .lv3-pop-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px;
   font:800 1.05rem/1.2 "Lexend","Noto Sans KR",sans-serif; color:var(--ink); }
@@ -150,7 +150,13 @@ body.game-page #stageMain #lobbyPanel.lv3 .lv3-pop-x{ min-height:0; width:34px; 
   border-width:2px; box-shadow:none; font-size:.95rem; background:var(--comic-paper); color:var(--ink); }
 body.game-page #lobbyPanel.lv3 #lobbyInviteArea{ margin:0; padding:0; border:0; }
 body.game-page #lobbyPanel.lv3 .lv3-pop .note{ font-size:.9rem; }
-body.game-page #lobbyPanel.lv3 .lv3-pop .invite-list{ max-height:260px; }
+/* v2.154.0: the list gives way first, so Send stays in sight on a short screen */
+.lv3-pop:not([hidden]){ display:flex; flex-direction:column; }
+.lv3-pop-head{ flex:none; }
+body.game-page #lobbyPanel.lv3 .lv3-pop #lobbyInviteArea:not(.hidden){ display:flex; flex-direction:column; min-height:0; }
+body.game-page #lobbyPanel.lv3 .lv3-pop .invite-list{ flex:0 1 auto; min-height:0; max-height:260px; }
+body.game-page #lobbyPanel.lv3 .lv3-pop .invite-list:not(:empty){ min-height:52px; }
+@media (max-height:480px){ body.game-page #lobbyPanel.lv3 .lv3-pop #lobbyInviteArea > .note.u-flat{ display:none; } }
 body.game-page #stageMain #lobbyPanel.lv3 .lv3-pop .invite-send-row button{ width:100%; min-height:48px; }
 
 /* ══ 3 · SEATS ══ */
@@ -310,7 +316,6 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
   #stageRoot[data-stage="pregame"] #lobbyPanel.lv3 #shareBlock{ grid-area:code; }
   #lobbyPanel.lv3 .lv3-chat{ grid-area:chat; }
   body.game-page #lobbyPanel.lv3 .share-block{ grid-template-columns:auto 1fr; }
-  .lv3-pop{ left:0; right:auto; top:auto; bottom:calc(100% + 10px); }
 }
 @media (max-width:899px){
   #lobbyPanel.lv3 #mpPlayerList{ grid-template-columns:repeat(4, minmax(0,1fr)); }
@@ -376,3 +381,4 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
 }
 /* asking "Leave this room?" on a phone, the chat button lay over the answer */
 body:has(#pgLeaveConfirm:not([hidden])) .sd-chat-pill{ display:none; }
+body:has(#lvInvitePop:not([hidden])) .sd-chat-pill{ display:none; }
