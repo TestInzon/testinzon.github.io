@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.277.0] — 2026-12-26 AEDT — Left alone in a room: the Start button is there at once
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026 (latecomers wait in the room; found while playing v2.275.0). **Files:** fast-victorious.html, stamp.html, tests/check-v22750.js. No words changed. No Firebase change.
+
+- When everybody who was playing lost their line, whoever waited got the lobby, but became its host, with the Start button, only up to half a minute later. Now both come together.
+
 ## 🚀 [2.276.0] — 2026-12-26 AEDT — Nobody gives a thumbs down any more; whoever isn't first claps
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "players not 1st place shouldn't do thumbs down"; "i saw platypus doing it when he was 2nd place in fast and victorious". **Files:** characters3d.js, podium3d-scene.js, tests/check-v22760.js. No Firebase change.

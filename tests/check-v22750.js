@@ -39,5 +39,6 @@ for (const f of ["fast-victorious.html", "stamp.html"]){ const s = read(f), join
   check(f + ": who leaves hands over by the room as it is now, and tries again when the heir has gone", /ref\.once\("value"\)/.test(leave) && /for \(let i = 0; i < 4; i\+\+\)/.test(leave) && /mpDepartRemoteSeat\(ref, now, myId\)/.test(leave) && !/mpPickHeir\(room/.test(leave));
   check(f + ": a host's seat that goes during a sweep is seen at once", /if \(now && now !== room && now\.players && !now\.players\[now\.hostId\]\) mpSweepOffline\(now\);/.test(s));
   check(f + ": the watch over lost seats is always told which room", !/mpSweepOffline\(\)/.test(s));
+  check(f + ": who is left alone is the host before the lobby comes", /if \(room\.hostId !== mpState\.playerId\) await mpSweepHostGone\(false\);\s*try \{ await mpState\.roomRef\.update\(/.test(s));
   check(f + ": late.js comes before what uses it", s.indexOf('src="late.js') > 0 && s.indexOf('src="late.js') < s.indexOf('src="ready.js') && s.indexOf('href="late.css') > 0); }
 console.log("check-v22750: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);
