@@ -6,7 +6,7 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn } from './characters3d-own.js?v=2';
+import { putOn } from './characters3d-own.js?v=3';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
 /* the site's avatar ids */
@@ -120,7 +120,7 @@ export const REACTIONS = {
 
 /* ---------- files ---------- */
 const BASE = new URL('./characters3d/', import.meta.url).href;
-const version = '?v=3'; // raise this number whenever a file in characters3d/ changes
+const version = '?v=4'; // raise this number whenever a file in characters3d/ changes
 /* files are stored squeezed (.glb.gz); a browser that can't unsqueeze them takes the plain one */
 const SQUEEZED = typeof DecompressionStream === 'function';
 function bytes(key) {
@@ -192,13 +192,13 @@ vec3 drawFace(vec3 base) {
     float er = (uEye.z + uEye.w) * .5, in_ = aa((r - 1.) * er) * aa((y - yu) * er) * aa((yl - y) * er);
     float shut = smoothstep(.8, 1., L.x);
     /* white, iris, pupil, glints */
-    vec3 w = mix(vec3(1., .985, .975), vec3(.66, .61, .62), smoothstep(.45, 1.05, y + .25 * r) * .55) * mix(1., .86, smoothstep(.76, 1., r));
-    vec2 ic = vec2(uIris.y + uGaze.x * sg, uIris.z + uGaze.y), i = q - ic; float ir = length(i) / uIris.x;
-    vec3 k = mix(uIrisC, uIrisLow, smoothstep(.15, -1., i.y / uIris.x)); k = mix(k, uIrisC * .22, smoothstep(.80, 1., ir));
+    vec3 w = mix(vec3(1., .985, .975), vec3(.66, .61, .62), smoothstep(.45, 1.05, y + .25 * r) * .40) * mix(1., .90, smoothstep(.76, 1., r));
+    vec2 ic = vec2(uIris.y + uGaze.x * sg, uIris.z + uGaze.y), i = (q - ic) / vec2(1., uGlint.w); float ir = length(i) / uIris.x;
+    vec3 k = mix(uIrisC, uIrisLow, smoothstep(.15, -1., i.y / uIris.x)); k = mix(k, uIrisC * .22, smoothstep(.86, 1., ir));
     k = mix(k, vec3(.004), 1. - smoothstep(uIris.w - .10, uIris.w + .04, ir));
     w = mix(w, k, aa((ir - 1.) * uIris.x));
     float g = aa(length(i - vec2(-uGlint.x, uGlint.y)) - uGlint.z * (1. + .25 * uSpark));
-    g = max(g, .8 * aa(length(i - vec2(uGlint.x * .9, -uGlint.y * .95)) - uGlint.z * mix(.30, .58, uSpark)));
+    g = max(g, uSpark * .9 * aa(length(i - vec2(uGlint.x * .9 - uGlint.z * .5, -uGlint.y * .95)) - uGlint.z * mix(.26, .52, uSpark)));
     g = max(g, uSpark * aa(length(i - vec2(uGlint.x * .75, uGlint.y * .55)) - uGlint.z * .33));
     w = mix(w, vec3(1.), g);
     /* soft socket shadow on the skin around the eye */
@@ -207,7 +207,7 @@ vec3 drawFace(vec3 base) {
     float lidShade = (1. - in_) * aa((r - 1.) * er) * L.x * (1. - shut); c *= 1. - .10 * lidShade;
     c = mix(c, w, in_); cGloss = in_;
     /* lashes: a ring that thickens at the top while open, one clean stroke when closed */
-    float th = mix(.025, .125, smoothstep(-.35, .75, y + .10 * e.x)) + .05 * smoothstep(.35, 1., e.x) * smoothstep(-.1, .6, y);
+    float th = mix(.025, .100, smoothstep(-.35, .75, y + .10 * e.x)) + .05 * smoothstep(.35, 1., e.x) * smoothstep(-.1, .6, y);
     float ring = aa((r - 1. - th) * er) * (1. - aa((r - .985) * er)) * aa((y - yu - .06) * er) * aa((yl - y) * er) * smoothstep(-.75, -.1, y);
     float sl = 2.3 * L.z * e.x, st = (abs(y - yu) / sqrt(1. + sl * sl) - mix(.085, .180, shut) * (1. - .55 * e.x * e.x * step(e.x, 0.))) * er;
     float lid = aa(st) * smoothstep(1.16, 1.04, abs(e.x)) * smoothstep(.03, .12, L.x);
@@ -255,7 +255,7 @@ const col = h => new THREE.Color(h);
 function makeMaterial(tex, F, opts) {
   const m = new THREE.MeshStandardMaterial({ map: tex, roughness: .72, metalness: 0 });
   const e = F.eye, b = F.brow, k = F.mouth, u = {
-    uEye: { value: new THREE.Vector4(e.x, e.y, e.rx, e.ry) }, uIris: { value: new THREE.Vector4(e.ir, e.ix, e.iy, e.pr) }, uGlint: { value: new THREE.Vector4(...e.glint, 0) },
+    uEye: { value: new THREE.Vector4(e.x, e.y, e.rx, e.ry) }, uIris: { value: new THREE.Vector4(e.ir, e.ix, e.iy, e.pr) }, uGlint: { value: new THREE.Vector4(...e.glint, e.ia || 1) },
     uLidL: { value: new THREE.Vector4() }, uLidR: { value: new THREE.Vector4() }, uGaze: { value: V(0, 0, 0) }, uIrisC: { value: col(e.iris) }, uIrisLow: { value: col(e.irisLow || e.iris) }, uLash: { value: col(e.lash) },
     uBrow: { value: new THREE.Vector4(b ? b.x : 0, b ? b.y : 0, b ? b.w : 1, 0) }, uBrowL: { value: new THREE.Vector4() }, uBrowR: { value: new THREE.Vector4() }, uBrowC: { value: col(b ? b.col : '#000') },
     uHasMouth: { value: k ? 1 : 0 }, uMouth: { value: new THREE.Vector4() }, uMouthB: { value: new THREE.Vector4() }, uMouthC: { value: new THREE.Vector4(k ? (k.ow || .035) : 1, k ? (k.oh || .046) : 1, k ? (k.oy || -.035) : 0, 0) },
@@ -270,7 +270,10 @@ function makeMaterial(tex, F, opts) {
       .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = drawFace(diffuseColor.rgb);')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .26, max(vMask.g, cGloss * .2));')
       /* soft edge light and a little glow through the skin, as on the sheets */
-      .replace('#include <opaque_fragment>', `{ float fr = 1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.);
+      .replace('#include <opaque_fragment>', `{ /* shade on the sheets is warm and full of colour, never grey */
+          float dm = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) + .002, li = dot(outgoingLight, vec3(.3, .55, .15)) / (dot(diffuseColor.rgb, vec3(.3, .55, .15)) + .002);
+          vec3 wm = pow((diffuseColor.rgb + .002) / dm, vec3(.20 * (1. - smoothstep(.45, 1.15, li)))); outgoingLight *= mix(wm / dot(wm, vec3(.3, .55, .15)), vec3(1.), cGloss);
+          float fr = 1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.);
           outgoingLight += diffuseColor.rgb * (.05 + .05 * diffuseColor.rgb) * (1. - cGloss);
           outgoingLight += diffuseColor.rgb * uRim * (.16 * fr + .60 * fr * fr * fr) * (1. - cGloss) * mix(.55, 1., vMask.b); }
         #include <opaque_fragment>`);
@@ -308,6 +311,7 @@ class Character {
     this.face = { ...FACE0 }; this.faceTo = { ...FACE0 }; this.expression = 'smile';
     this.body = this.flat(POSES.stand); this.bodyTo = this.flat(POSES.stand); this.poseName = 'stand'; this.anim = ''; this.animOld = ''; this.animW = 0;
     this.talking = 0; this.talkTo = 0; this.lookTarget = null; this.look = { x: 0, y: 0 }; this.after = []; this.poseAt = 0; this.now = 0; this.speed = 9;
+    this.express('smile', { instant: true });
     this.own = putOn(this, o); // what this character always wears, or null when it is part of the model
     this.update(0, 0);
   }

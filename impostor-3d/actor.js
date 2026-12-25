@@ -18,7 +18,7 @@ export function letGo() { for (const p of hold.values()) p.then(c => c.dispose()
 /* from the shoulder to the tip of the hand or wing, and how much a long wing is drawn in to sit at a table */
 /* how far back from the table somebody sits: a coat, a round tummy or folded wings need room when they lean in to write.
    Measured with every outfit in every movement; check-v21880 measures it again */
-const BACK = { kiki: 0.21, maggie: 0.22, wommy: 0.1, paddy: 0.1, roo: 0.09, koda: 0.045 };
+const BACK = { kiki: 0.21, maggie: 0.30, wommy: 0.1, paddy: 0.15, koki: 0.06, roo: 0.09, koda: 0.045 };
 const UP = { wommy: 0.03, maggie: 0.02, paddy: 0.015 }; // so no foot comes out under the stool
 const TIP = { finn: 0.37, wommy: 0.46, lumi: 0.56, koki: 0.44, koda: 0.5, paddy: 0.5, kiki: 0.88, roo: 0.42, wally: 0.46, maggie: 1.28 };
 /* the size of a hand from the point it reaches with: how far it goes on, and how thick it is */

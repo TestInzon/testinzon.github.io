@@ -9,12 +9,12 @@ const quiet = () => new Proxy(function(){}, { get: (t, k) => k === Symbol.toPrim
 const element = () => ({ width: 1, height: 1, style: {}, getContext: quiet, addEventListener(k, f){ if (k === "load") setTimeout(() => f.call(this)); }, removeEventListener(){} });
 globalThis.document = { createElement: element, createElementNS: element }; globalThis.self = globalThis;
 globalThis.fetch = async u => { const b = fs.readFileSync(new URL(String(u).split("?")[0])); return { ok: true, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
-const WANT = { koda: ["head", 0xa487b6], paddy: ["head", 0x189d96], kiki: ["neck", 0xd2391f], roo: ["head", 0xf76c18], wally: ["ear", 0xffca28], finn: ["neck", 0xf2c743], maggie: ["head", 0xb3261f] };
+const WANT = { koda: ["head", 0xa88dbd], paddy: ["head", 0x1fb0a8], kiki: ["neck", 0xd2391f], roo: ["head", 0xfb7220], wally: ["ear", 0xffca28], finn: ["neck", 0xf2c743], maggie: ["head", 0xbb2a22] };
 
 (async () => {
   const url = f => pathToFileURL(path.join(root, f)).href, THREE = await import(url("vendor/three-0.160.0.module.min.js")), C3 = await import(url("characters3d.js")), own = read("characters3d-own.js"), src = read("characters3d.js");
   const O = await import(url("characters3d-own.js") + (src.match(/characters3d-own\.js(\?v=\d+)/) || [])[1]), V = (...a) => new THREE.Vector3(...a);
-  check("its address was raised with it: change HASH here and ?v= in characters3d.js together", crypto.createHash("sha1").update(own).digest("hex").slice(0, 12) === "79b0488ec96e" && /from '\.\/characters3d-own\.js\?v=2'/.test(src));
+  check("its address was raised with it: change HASH here and ?v= in characters3d.js together", crypto.createHash("sha1").update(own).digest("hex").slice(0, 12) === "d5df794f6067" && /from '\.\/characters3d-own\.js\?v=3'/.test(src));
   check("loadCharacter puts it on, so no game can forget it", /this\.own = putOn\(this, o\)/.test(src));
   check("exactly these seven are made here; the leaf, the hibiscus and the scarf are in the models", Object.keys(O.PIECES).sort().join() === Object.keys(WANT).sort().join());
 

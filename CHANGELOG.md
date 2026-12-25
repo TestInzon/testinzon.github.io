@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.242.0] — 2026-12-25 AEDT — All ten 3D characters redrawn to match the owner's character sheets
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "improve them all as much as you can to match the character sheets". **Files:** characters3d/ (all ten, full and light), characters3d.js, characters3d-own.js, impostor-3d/actor.js, tests/check-v22420.js (NEW), tests/check-v22250.js. No Firebase change.
+
+- **Colours measured from the sheets:** Paddy a warm brown, Wally red with a cream face, Kiki cream with the brown stripe and orange feet, Lumi a fresher green with dark spots and plates, Finn a lighter face, Wommy redder, Roo's pink inner ears, Maggie's white patches and black tip on the beak.
+- **Shapes:** softer feathers in rows on Kiki, Sunny and Maggie, a fuller crest on Sunny, rounder ears and more body on Koda, a friendly open bill on Paddy, two teeth on Wommy, toes and fingers with creases.
+- **What they wear:** Koda's bucket hat has a brim all round with stitching, Roo's headband is wider with one white stripe, Paddy's goggles sit lower, Wally's wattle has olive leaves, Finn's neckerchief ends in points, Maggie's beret is bigger and slouches.
+- **Eyes in all ten:** taller, with a brown ring (blue for Finn) and one clear shine. Shade is warm now, never grey.
+- **Kept:** the 15 faces, the 13 poses, every height. Two poses changed a little: Koda's paws and Maggie's wings stay clear of the bigger hats when they cheer or jump. In Impostor, Maggie, Paddy and Sunny sit a little further back, for their rounder tummies.
+- **Light models:** Roo's nose, Paddy's fingers and a corner of Kiki's beak had vanished from the versions slow devices get. Fixed, and check-v22420 compares each light model with its full one from in front and behind.
+- **Speed:** ten in a race take 177 ms a picture on our slow test computer against 176 before (six readings each): no real difference.
+- Seen on the private copy: faces, poses, clothes in all seven places, race, 3-2-1, podium with ten. Real phones not seen.
+
 ## 🚀 [2.241.0] — 2026-12-25 AEDT — Impostor's first category is now "Jesus has been referred to as…"
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "how about "References of Jesus" → "Jesus has been referred to as…"". **Files:** impostor-bank.js, impostor.html, app-common.js, app.css, impostor-cine.css, impostor-3d.css, tests/check-v22350.js, tests/check-v22230.js. No Firebase change.

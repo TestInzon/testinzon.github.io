@@ -15,6 +15,7 @@ c.lookAt(new Vector3(...));   // world point; null = straight ahead. Head and ey
 c.dispose();
 ```
 Faces: smile happy excited laughing surprised curious prayerful (the sheets' six + calm) worried determined cheering sad thinking focused proud oops.
+  Paddy and Koda smile with an open bill or mouth, as on their sheets: a character can have its own version of a face (expr in its own file).
 
 ## Clothes
 Use these three, so nothing breaks when a model changes:
