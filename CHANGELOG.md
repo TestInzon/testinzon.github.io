@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.363.0] — 2026-12-26 AEDT — Faces under the race wear their own colours
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.320.0, found by tests/ahead.mjs. **Files:** race-watch.js, tests/check-v23200.js. No Firebase change.
+
+- In Fast & Victorious the line of faces under the race, for whoever is home, showed a character without its own eyes or accessories, and fetched the plain picture in the middle of the race. It asks for the player's whole row now, as every other place does.
+
 ## 🚀 [2.362.0] — 2026-12-26 AEDT — Change your character right in My house
 
 - The owner: "for change character in My House, maybe have the carousel up and

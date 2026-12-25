@@ -42,5 +42,7 @@ check("faces and the line are 44 high", /button\.rw-face\{[^}]*width:44px; heigh
 check("keys and what is said aloud", /role="slider" tabindex="0"/.test(src) && ["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"].every(k => src.includes(k)) && /aria-valuetext/.test(src) && /aria-pressed/.test(src));
 check("with less movement asked for: no nudge, no glide", /prefers-reduced-motion:reduce[^\n]*rw-hand[^\n]*animation:none/.test(css) && /S\.held \|\| still/.test(src));
 ["hint", "end", "atEnd", "bar", "face", "home", "go", "with"].forEach(k => { const m = app.match(new RegExp('"rw\\.' + k + '":\\s*\\{ en: "([^"]+)", ko: "([^"]+)"')); check("words: rw." + k, !!m && /[가-힣]/.test(m[2]) && (m[1].match(/\{\w+\}/g) || []).sort().join() === (m[2].match(/\{\w+\}/g) || []).sort().join()); });
+// until now the faces were asked for by character alone, so a bot with hazel eyes stood there plain, and its plain picture was fetched mid race
+check("a face wears what its player wears: the whole row is asked, not a part of it", /avatarSrc\(r\)/.test(src) && !/avatarSrc\(\{/.test(src));
 check("it reads no typing of anybody's", !/typeInput|stInput|transcript|submission/.test(src));
 console.log("check-v23200: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

@@ -137,7 +137,7 @@ window.RaceWatch = (function(){
     list.forEach(function(r){
       have[r.id] = true; let f = box._faces[r.id];
       if (!f){ f = box._faces[r.id] = document.createElement("button"); f.type = "button"; f.dataset.id = r.id; f.innerHTML = '<img alt="">'; f.addEventListener("click", function(e){ if (!e.detail) follow(r.id); }); faces.appendChild(f); }   // a press is told by the drag above; this is the keyboard's
-      const rec = avatarById(r.avatarId) || avatarById(DEFAULT_AVATAR_ID), img = f.firstChild, src = rec ? avatarSrc({ avatarId: rec.id, look: r.look }) : ""; if (src && img.getAttribute("src") !== src) img.setAttribute("src", src);
+      const rec = avatarById(r.avatarId) || avatarById(DEFAULT_AVATAR_ID), img = f.firstChild, src = rec ? avatarSrc(r) : ""; if (src && img.getAttribute("src") !== src) img.setAttribute("src", src);
       const c = "rw-face" + (r.me ? " me" : "") + (r.team ? " tm-" + r.team : "") + (r.finished ? " home" : "") + (S.mode === "follow" && S.id === r.id ? " rw-with" : ""); if (f.className !== c) f.className = c;
       const bot = isBotSeat(r.id) ? " (" + t("sd.botSign") + ")" : "", l = r.finished ? t("rw.home", { name: r.name + bot }) : t("rw.face", { name: r.name + bot }); if (f.getAttribute("aria-label") !== l) f.setAttribute("aria-label", l);
       f.tabIndex = r.finished ? -1 : 0;
