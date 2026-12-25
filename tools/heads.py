@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # tools/heads.py: makes the light .webp the pages show from each head picture's PNG, the master (v2.316.0: 103 KB for all ten instead of 515).
 # After a head picture changed: raise ?v= everywhere, then run this. It writes avatars/*.webp for the PNGs that changed and puts their sums
-# in tests/check-v22080.js. Look at the new one enlarged beside its PNG.   python3 tools/heads.py   Needs Pillow.
+# in tests/check-v22080.js. Look at the new one enlarged beside its PNG. Its colours and eyes (avatars/looks, avatars/big) need the new head too: tools/looks.py.   python3 tools/heads.py   Needs Pillow.
 import hashlib, io, os, re
 from PIL import Image
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); check = os.path.join(root, "tests/check-v22080.js"); s = open(check, encoding="utf8").read()

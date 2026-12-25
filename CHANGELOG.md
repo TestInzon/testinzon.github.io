@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.350.0] — 2026-12-26 AEDT — Maggie has her softer feathers in every colour and eye
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.312.0. **Files:** avatars/looks/magpie-*, avatars/big/magpie-e-*, shells.js, character.js, tools/looks.py, tests/looks.json, tests/check-v23500.js. No Firebase change.
+
+- Whoever had given Maggie another beret colour or eye colour still saw her old feathers in lists, lobbies and races. Those 34 small pictures come from her new head now.
+- Her coloured eyes sit exactly inside the iris, in the close look too: the colour ran a little over the edge at the top of one eye.
+- New check: for all ten characters, every small picture is held against the large one, pixel by pixel.
+
 ## 🚀 [2.345.0] — 2026-12-26 AEDT — Change your character as often as you like
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.330.0, found by playing it on Test. **Files:** character.js, tests/character.mjs. No Firebase change.

@@ -57,7 +57,7 @@
   var EYES = ["brown", "light", "hazel", "green", "blue", "grey"];
   function colourOf(id, look){ var m = /^c-([a-z]+)-([a-z]+)$/.exec((look || {}).col || ""); return m && m[1] === id && COLS[id] && COLS[id].indexOf(m[2]) >= 0 ? m[2] : ""; }
   function eyeOf(look){ var e = (look || {}).eye; return EYES.indexOf(e) >= 0 ? e : ""; }
-  function face(id, look){ var c = colourOf(id, look), e = eyeOf(look); return COLS[id] && (c || e) ? "avatars/looks/" + id + (c ? "-" + c : "") + (e ? "-" + e : "") + ".webp?v=1" : ""; }
+  function face(id, look){ var c = colourOf(id, look), e = eyeOf(look); return COLS[id] && (c || e) ? "avatars/looks/" + id + (c ? "-" + c : "") + (e ? "-" + e : "") + ".webp?v=2" : ""; }
 
   // ── The core: a house in, an event, a house out ──
   function num(v){ return typeof v === "number" && isFinite(v) ? v : 0; }
@@ -475,7 +475,7 @@
     if (!calm){ calm = Date.now(); return; }
     if (Date.now() - calm >= 1600) popShow();
   }
-  function saying(){ return '<li><img src="avatars/turtle.webp?v=6" alt="" width="40" height="40"><span>' + esc(w("pop1")) + '</span></li><li><img src="avatars/looks/koala-sun.webp" alt="" width="40" height="40"><span>' + esc(w("pop2")) + "</span></li>"; }
+  function saying(){ return '<li><img src="avatars/turtle.webp?v=6" alt="" width="40" height="40"><span>' + esc(w("pop1")) + '</span></li><li><img src="avatars/looks/koala-sun.webp?v=2" alt="" width="40" height="40"><span>' + esc(w("pop2")) + "</span></li>"; }
   function popShow(){
     var room = inRoom(), el = document.createElement("div"), back = document.activeElement;
     el.className = "tc-backdrop sh-pop"; el.id = "shPop";

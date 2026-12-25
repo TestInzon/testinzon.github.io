@@ -132,7 +132,7 @@ window.TPCharacter = (function(){
     // picture stands in until the large one is there: the face, and on it only what a colour or other eyes change.
     var close = null, watcher = null, grown = null;
     function layers(){
-      var id = ids[sel], l = H().look(id, eye), col = core ? core.colourOf(id, l) : "", p = H().root + "avatars/big/" + id, list = [p + ".webp?v=1"]; if (col) list.push(p + "-" + col + ".webp?v=1"); if (eye) list.push(p + "-e-" + eye + ".webp?v=1");
+      var id = ids[sel], l = H().look(id, eye), col = core ? core.colourOf(id, l) : "", p = H().root + "avatars/big/" + id, list = [p + ".webp?v=2"]; if (col) list.push(p + "-" + col + ".webp?v=2"); if (eye) list.push(p + "-e-" + eye + ".webp?v=2");
       var key = list.join(), pic = close.querySelector(".car-big"), first = pic.querySelector("img"), small = face(id, eye); if (first.getAttribute("src") !== small) first.src = small; close._key = key;
       Promise.all(list.map(load)).then(function(ok){
         if (!close || close._key !== key) return; var was = pic.querySelector("span"), now = document.createElement("span"); if (ok.indexOf(false) >= 0){ if (was) was.remove(); return; }   // one is missing: the small picture stays
