@@ -100,7 +100,7 @@ check("conn.js waits for the parked note before letting go", /TPStatus\.beforeRe
 const raw1 = /info\.presence && info\.presence\.online/;
 const readers = ["friends.html", "fast-victorious.html", "stamp.html", "impostor.html"].filter(f => raw1.test(read(f)));
 check("status surfaces go through RRG.statusOf, not the raw record" + (readers.length ? " (" + readers.join(", ") + ")" : ""), !readers.length && !raw1.test(app.replace(/RRG\.statusOf = function[\s\S]*?\n};/, "")));
-check("dots take a status string (four colours)", /typeof online === "string"/.test(app) && /TPStatus\.dotClass\(st\)/.test(app));
+check("dots take a status string (four colours)", /typeof online === "string"/.test(app) && /TPStatus\.dotLook\(st, key\)/.test(app));   // v2.174.0: dotClass and the fade together
 const decide = app.slice(app.indexOf("function rrgNotifyDecide"), app.indexOf("RRG.notifyDecide"));
 check("hub: Busy keeps device pop-ups quiet", /TPStatus\.chosen\(\) === "busy"\) return false/.test(decide));
 const fire = app.slice(app.indexOf("function rrgNotifyFire"), app.indexOf("RRG.notifyFire"));

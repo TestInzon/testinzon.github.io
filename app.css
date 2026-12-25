@@ -434,11 +434,13 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .ob-glow{ position:relative; padding:var(--space-4) var(--space-1) 6px; margin-bottom:6px; }
 .ob-glow::before{ content:""; position:absolute; left:6%; right:6%; top:0; height:118px; border-radius:50%;
   background:radial-gradient(closest-side, rgba(0,100,209,.22), rgba(0,100,209,0)); }
-.ob-hero{ position:relative; display:flex; justify-content:center; gap:7px; flex-wrap:wrap; }
+/* v2.174.0 (the owner): the ten stand in two rows of five, on every screen. Where
+   five don't fit at full size they get smaller together, never 4, 4 and 2. */
+.ob-hero{ position:relative; display:grid; grid-template-columns:repeat(5, minmax(0, 54px)); justify-content:center; gap:8px; }
 /* v2.27.0: the strip carries seven faces now (the Aussie cast
    replaced the original five) — wrapping keeps the row inside
    the card on a narrow phone instead of squeezing the faces. */
-.ob-hero img{ width:54px; height:54px; border-radius:var(--radius-round); object-fit:cover; object-position:center; background:var(--inset);
+.ob-hero img{ width:100%; height:auto; aspect-ratio:1; box-sizing:border-box; border-radius:var(--radius-round); object-fit:cover; object-position:center; background:var(--inset);
   border:2px solid var(--surface); box-shadow:var(--shadow-2); }
 .ob-benefits{ list-style:none; margin:var(--space-4) 0 var(--space-1); }
 .ob-benefits li{ background:var(--inset-2); border:1px solid var(--border); border-radius:var(--radius-3);
@@ -763,7 +765,7 @@ input[type="text"].confirm-input{ letter-spacing:.1em; text-transform:uppercase;
   h1{ font-size:1.55rem; }
   .score-big{ font-size:2.4rem; }
   .ob-card{ padding:var(--space-5) 18px 20px; }
-  .ob-hero img{ width:44px; height:44px; }
+  .ob-hero{ grid-template-columns:repeat(5, minmax(0, 44px)); }
   .game-tiles{ grid-template-columns:1fr; }
   .car-stage{ height:196px; }
   .car-card{ width:112px; margin-left:-56px; }

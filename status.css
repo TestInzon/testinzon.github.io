@@ -4,13 +4,19 @@
    Colours: Available green (the long-standing .pdot.on), Away orange,
    Busy red, Appear offline / Offline grey (the plain .pdot). */
 .avatar-wrap{ position:relative; display:inline-block; flex:none; line-height:0; }
+:root{ --st-available:#22A06B; --st-away:#F08C00; --st-busy:#E5484D; --st-offline:#B7C5D3; }
+html[data-theme="dark"]{ --st-offline:#6B7E92; }
 .pdot{ position:absolute; right:-1px; bottom:-1px; width:11px; height:11px; border-radius:50%;
   background:#B7C5D3; border:2px solid var(--panel, #fff); box-sizing:content-box; }
-.pdot.on{ background:#22A06B; }
-.pdot.st-away{ background:#F08C00; }
-.pdot.st-busy{ background:#E5484D; }
-.pdot.st-offline{ background:#B7C5D3; }
-html[data-theme="dark"] .pdot.st-offline{ background:#6B7E92; }
+.pdot.on{ background:var(--st-available); }
+.pdot.st-away{ background:var(--st-away); }
+.pdot.st-busy{ background:var(--st-busy); }
+.pdot.st-offline{ background:var(--st-offline); }
+/* v2.174.0 (the owner): the light fades into its new colour. --was and the delay
+   come from TPStatus.dotLook, so a dot drawn again halfway carries on from there. */
+.pdot{ --was:var(--st-offline); }
+.pdot.turn{ animation:pdotTurn .6s ease both; }
+@keyframes pdotTurn{ from{ background-color:var(--was); } }
 /* The chip in the top bar: the dot sits on the avatar's edge. */
 .tb-chip .avatar-wrap{ line-height:0; }
 .tb-chip .pdot{ right:-2px; bottom:-2px; width:10px; height:10px; border-color:var(--panel, #fff); }
@@ -47,12 +53,15 @@ html[data-theme="dark"] .status-pick .sp-dot.st-offline{ background:#6B7E92; box
 .status-pick .sp-check{ flex:none; width:18px; height:18px; border-radius:50%; position:relative;
   border:2px solid var(--border-strong, #C9D6E4); box-sizing:border-box; transition:background-color .18s ease, border-color .18s ease; }
 .status-pick .sp-opt.sel .sp-check{ background:var(--accent, #0064D1); border-color:var(--accent, #0064D1); }
-.status-pick .sp-opt.sel .sp-check::after{ content:""; position:absolute; left:4.5px; top:1.5px; width:4px; height:8px;
-  border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
-html[data-theme="dark"] .status-pick .sp-opt.sel .sp-check::after{ border-color:#0D141B; }
+/* v2.174.0: the tick is a drawing whose middle is the ring's middle. It was two
+   borders of a turned box, placed by eye with left and top, and sat too high. */
+.status-pick .sp-opt.sel .sp-check::after{ content:""; position:absolute; inset:0; background:#fff;
+  -webkit-mask:var(--sp-tick) center / 100% 100% no-repeat; mask:var(--sp-tick) center / 100% 100% no-repeat; }
+.status-pick{ --sp-tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.6 7.3L5.9 9.5L10.4 4.5'/%3E%3C/svg%3E"); }
+html[data-theme="dark"] .status-pick .sp-opt.sel .sp-check::after{ background:#0D141B; }
 .status-pick.compact .sp-opt{ padding:10px; gap:10px; }
 .status-pick.compact .sp-text b{ font-size:.92rem; font-weight:600; }
-@media (prefers-reduced-motion: reduce){ .status-pick .sp-opt, .status-pick .sp-check{ transition:none; } }
+@media (prefers-reduced-motion: reduce){ .status-pick .sp-opt, .status-pick .sp-check{ transition:none; } .pdot.turn{ animation:none; } }
 
 /* ── Friends online (v2.79.0) ── the Home row, the top-bar count and
    its pop-over. Pictures wear the status dot from avatarPresenceHTML. */

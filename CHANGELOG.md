@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.174.0] — 2026-12-25 AEDT — The status light fades, the tick is centred, two rows of five
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: the light on the picture "fades into that color", "the tick mark on that available status doesn't look centered in the circle", and the ten on the sign-in page as "two rows of 5 characters each". **Files:** status.js, status.css, app-common.js, app.css, origin.html, friends.html, profile.html, impostor.html, tests/check-v21740.js. No Firebase change.
+
+- **Changed:** when a status changes, the light fades into its new colour in 0.6 seconds: on your picture on every page, on your profile, and on friends. Pages draw their bars again right after a change, so the light's last colour is remembered and the fade carries on. With less motion set on the device, it changes at once.
+- **Fixed:** the tick in the chosen status sat up to 1 pixel too high. It was two borders of a turned box, placed by eye; it is a centred drawing now.
+- **Changed:** the ten characters on the sign-in page stand in two rows of five on every screen (they stood 6 and 4, or 7 and 3). On a very narrow phone they get a little smaller together.
+- **Fixed:** your own profile page showed a green light whatever status you had chosen.
+- **Fixed, Impostor:** the chat button has a name for screen readers.
+
 ## 🚀 [2.173.0] — 2026-12-25 AEDT — Signing out leaves the room, and nothing of the last person stays
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, on a phone: "I've signed out of … one of my accounts to test … signing in. But it still says at the top, return to session, even though I'm not signed in." **Files:** leave-seat.js (new), app-common.js, stamp.html, fast-victorious.html, impostor.html, origin.html, index.html, profile.html and every page's script list, tests/check-v21730.js, tests/check-v2-scripts.js, tests/check-v2680.js. EN + KO. No Firebase rules change.

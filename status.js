@@ -139,6 +139,29 @@
      hub re-reads its friends on a timer and redraws only on change,
      so this is informational; kept for tests. */
   function dotClass(st){ return st === "available" ? " on" : (valid(st) ? " st-" + st : ""); }
+  /* v2.174.0 (the owner: the light "fades into that color"). Pages draw their
+     bars and lists again whole, often right after a change, and a new dot has no
+     old colour to fade from. So what each dot showed last is kept here, by name:
+     "me", or the friend's uid. look() is for a dot being written as HTML, paintDot
+     for one that stands there already. */
+  var TURN_MS = 600, dots = {};
+  function dotLook(st, key, from){
+    var d = key && (dots[key] || (dots[key] = { st: st })), now = Date.now(), cls = dotClass(st);
+    if (!d) return { cls: cls, style: "" };
+    if (d.st !== st){ d.was = from || (valid(d.st) ? "var(--st-" + d.st + ")" : ""); d.at = now; d.st = st; }
+    var gone = d.was ? now - d.at : TURN_MS;
+    return gone < TURN_MS ? { cls: cls + " turn", style: "--was:" + d.was + ";animation-delay:-" + gone + "ms" } : { cls: cls, style: "" };
+  }
+  function paintDot(dot, st, key){
+    if (!dot) return;
+    if (dots[key] && dots[key].st === st && dot.classList.contains(dotClass(st).trim())) return;   /* a fade on its way isn't started over */
+    var from = "", look;
+    try { if (/\bpdot\b/.test(dot.className)) from = getComputedStyle(dot).backgroundColor; } catch(e){}
+    look = dotLook(st, key, from);
+    dot.className = "pdot"; dot.setAttribute("style", look.style);
+    void dot.offsetWidth;
+    dot.className = "pdot" + look.cls;
+  }
   function seenLabel(st, l){ return st === "offline" ? t("status.seen.offline", l) : t("status." + st, l); }
   /* The picker, one component for every place it appears: the top-bar
      profile panel (compact) and Settings (with a line under each). */
@@ -300,7 +323,7 @@
   window.TPStatus = {
     STATUSES: STATUSES, IDLE_MS: IDLE_MS, PARK_CAP_MS: PARK_CAP_MS, STR: STR,
     BEAT_MS: BEAT_MS, BEAT_STALE_MS: BEAT_STALE_MS, OLD_CONN_MS: OLD_CONN_MS, connLive: connLive, staleConnKeys: staleConnKeys,
-    t: t, valid: valid, effective: effective, read: read, dotClass: dotClass, seenLabel: seenLabel,
+    t: t, valid: valid, effective: effective, read: read, dotClass: dotClass, dotLook: dotLook, paintDot: paintDot, seenLabel: seenLabel,
     pickerHTML: pickerHTML, syncPickers: syncPickers, cacheGet: cacheGet, cacheSet: cacheSet,
     onRegistered: onRegistered, onUnregistered: onUnregistered, beforeRelease: beforeRelease,
     publish: publish, save: save,

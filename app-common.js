@@ -304,7 +304,8 @@ function avatarHTML(record){
   const av = avatarById(record && record.avatarId) || avatarById(DEFAULT_AVATAR_ID);
   return '<img class="avatar-img" decoding="sync" src="' + av.src + '" alt="' + escapeHTML(avatarName(av)) + '">';
 }
-function avatarPresenceHTML(record, online){
+// key (v2.174.0): whose light it is, "me" or a uid, so a change fades (TPStatus.dotLook).
+function avatarPresenceHTML(record, online, key){
   // v2.21.1: online === null renders the wrap with NO dot at all —
   // "no presence information to show" (the person hides their
   // status, or this client doesn't track their presence). A
@@ -317,8 +318,9 @@ function avatarPresenceHTML(record, online){
   if (typeof online === "string"){
     const st = (window.TPStatus && TPStatus.valid(online)) ? online : "offline";
     const label = window.TPStatus ? TPStatus.seenLabel(st, langPref()) : st;
+    const look = window.TPStatus ? TPStatus.dotLook(st, key) : { cls: "", style: "" };
     return '<span class="avatar-wrap">' + avatarHTML(record) +
-      '<span class="pdot' + (window.TPStatus ? TPStatus.dotClass(st) : "") + '" role="img" aria-label="' + escapeHTML(label) + '" title="' + escapeHTML(label) + '"></span></span>';
+      '<span class="pdot' + look.cls + '"' + (look.style ? ' style="' + look.style + '"' : "") + ' role="img" aria-label="' + escapeHTML(label) + '" title="' + escapeHTML(label) + '"></span></span>';
   }
   return '<span class="avatar-wrap">' + avatarHTML(record) +
     '<span class="pdot' + (online ? " on" : "") + '"></span></span>';
@@ -7234,15 +7236,16 @@ function rrgMyStatusShown(){
 }
 function rrgChipAvatarHTML(avatarId){
   const st = rrgMyStatusShown();
-  return st ? avatarPresenceHTML({ avatarId: avatarId }, st) : avatarHTML({ avatarId: avatarId });
+  return st ? avatarPresenceHTML({ avatarId: avatarId }, st, "me") : avatarHTML({ avatarId: avatarId });
 }
 function rrgPaintChipDot(){
   const st = rrgMyStatusShown();
-  const dot = document.querySelector("#profileChipBtn .pdot");
-  if (!dot || !st) return;
+  if (!st) return;
   const label = TPStatus.seenLabel(st, langPref());
-  dot.className = "pdot" + TPStatus.dotClass(st);
-  dot.setAttribute("aria-label", label); dot.setAttribute("title", label);
+  document.querySelectorAll("#profileChipBtn .pdot, #profileAvatar .pdot").forEach(function(dot){
+    TPStatus.paintDot(dot, st, "me");
+    dot.setAttribute("aria-label", label); dot.setAttribute("title", label);
+  });
 }
 if (window.TPStatus) TPStatus.onChange(rrgPaintChipDot);
 // One delegated handler for every picker on the page (the panel's
@@ -7301,7 +7304,7 @@ RRG.onlineFriends = function(){
 // One friend, as a button: picture with its dot, name, status.
 function rrgFoItemHTML(f){
   return '<button type="button" class="fo-item" data-fo-uid="' + escapeHTML(f.fuid) + '">' +
-    avatarPresenceHTML(f.info, f.st) +
+    avatarPresenceHTML(f.info, f.st, f.fuid) +
     '<span class="fo-text"><b class="fo-name" title="' + escapeHTML(f.name) + '">' + escapeHTML(f.name) + '</b>' +
     '<span class="fo-st fo-st-' + f.st + '">' + escapeHTML(TPStatus.seenLabel(f.st, langPref())) + "</span></span></button>";
 }
