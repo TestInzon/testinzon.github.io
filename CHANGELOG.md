@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.155.0] — 2026-12-25 AEDT — The count can be read on a phone held sideways
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026, on the start lights: find it before he does. **Files:** stamp-film.css, lobby.css, tests/check-v21550.js. No Firebase change.
+
+- **Fixed, Stamp the Word:** on a phone held sideways the lower half of the 3, 2, 1 went behind the black bar. The words stand left and the number right now, both between the bars.
+- **Fixed, all three games:** the invite list showed an empty space where Send invites belongs until a friend was ticked. The button is there from the start, pale until then.
+
 ## 🚀 [2.154.0] — 2026-12-25 AEDT — Invites open beside the button you press
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026, on his phone: "the pop up is a little bit far away from where I initially pressed invite"; "it looks like it's blocking the numbers, the 3, 2, 1 countdown"; "no need to add the line where it says, afterwards, add me as a friend with my friend code"; "make it more satisfying with maybe some emojis". **Files:** lobby.js, lobby.css, fv-cine.js, fv-cine.css, app-common.js, stamp.html, fast-victorious.html, impostor.html, tests/check-v21540.js. No Firebase change.

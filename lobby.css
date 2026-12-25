@@ -158,6 +158,8 @@ body.game-page #lobbyPanel.lv3 .lv3-pop .invite-list{ flex:0 1 auto; min-height:
 body.game-page #lobbyPanel.lv3 .lv3-pop .invite-list:not(:empty){ min-height:52px; }
 @media (max-height:480px){ body.game-page #lobbyPanel.lv3 .lv3-pop #lobbyInviteArea > .note.u-flat{ display:none; } }
 body.game-page #stageMain #lobbyPanel.lv3 .lv3-pop .invite-send-row button{ width:100%; min-height:48px; }
+/* the note says "Tick friends, then send": Send is there from the start, pale until somebody is ticked */
+body.game-page #lobbyPanel.lv3 .lv3-pop #inviteSendBtn:not(.show){ visibility:visible; opacity:.45; pointer-events:none; }
 
 /* ══ 3 · SEATS ══ */
 #lobbyPanel.lv3 #mpPlayerList{ list-style:none; margin:0; padding:0; display:grid; gap:16px 12px;
