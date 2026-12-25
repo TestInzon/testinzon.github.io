@@ -1,54 +1,70 @@
-/* verse-picker.css — v2.114.0 · the tap passage picker (rrgVersePicker in
+/* verse-picker.css — v2.243.0 · the passage picker (rrgVersePicker in
    app-common.js), one look for every page that has it: the setup and the
    lobby of Stamp the Word and Fast & Victorious, and the study plan. The
    owner, 25 Dec 2026: "elements that can be the same to take advantage of
-   familiarity should be the same between the relevant parts of the site".
-   The games draw it in ink and comic letters (comic.css); the study plan's
-   sheet (.rv-card) is a calm page, so its own colours come first below. */
-.rv-card .vp{ --comic-blue:#1450C8; --comic-gold:#F29A00; --comic-line-w:0; --comic-shadow-sm:none; --comic-paper:var(--panel); --ink-line:transparent; --font-comic:inherit; margin:0; }
-.rv-card .vp .vp-ref{ font-weight:800; font-size:1.45rem; letter-spacing:0; }
-.rv-card .vp button{ border-radius:12px; font-weight:600; }
+   familiarity should be the same between the relevant parts of the site",
+   and then "like a drop down box each", "simple and non-populated".
+   Two boxes that look like the page's own drop-down boxes; the numbers
+   open under them, in the page. The games draw it in ink (comic.css); the
+   study plan's sheet (.rv-card) is a calm page, so its own colours and
+   thinner lines come first below. */
+body.game-page .vp{ --vp-edge:2px; --vp-line:var(--ink-line); --vp-shade:2px 2px 0 var(--ink-line); --vp-r:12px; --vp-pad:10px; }
+.rv-card .vp{ --vp-edge:1px; --vp-line:var(--border-strong); --vp-shade:none; --vp-r:12px; --vp-pad:10px; --comic-paper:var(--panel); --comic-gold:#F29A00; }
 
 body.game-page .vp-on .range-picker{ display:none; }
 :is(body.game-page, .rv-card) .vp{ margin:14px 0; }
-body.game-page .lv3-scope-editor .vp{ margin:4px 0 12px; }
-:is(body.game-page, .rv-card) .vp-now{ margin:0 0 12px; padding:11px 16px 13px;
-  background:var(--comic-blue); color:#FFF; border:var(--comic-line-w) solid var(--ink-line); border-radius:14px; box-shadow:var(--comic-shadow-sm); }
-:is(body.game-page, .rv-card) .vp-ref{ display:block; margin-bottom:4px; font-family:var(--font-comic); font-weight:400; font-size:clamp(1.7rem, 1.4rem + 1vw, 2.2rem); line-height:1.1; letter-spacing:.03em; }
-html[lang="ko"] :is(body.game-page, .rv-card) .vp-ref{ letter-spacing:0; }
-:is(body.game-page, .rv-card) .vp-count, :is(body.game-page, .rv-card) .vp-words{ font-weight:600; font-size:.95rem; }
-:is(body.game-page, .rv-card) .vp-hint{ font-weight:600; line-height:1.45; margin:0 0 10px; }
-/* A phone keeps room for two lines above the numbers, so they stay
-   under the thumb when the words change after a tap. */
-@media (max-width:560px){
-  :is(body.game-page, .rv-card) .vp-words{ display:none; }
-  :is(body.game-page, .rv-card) .vp-hint{ display:flex; align-items:flex-end; min-height:2.9em; }
-}
-:is(body.game-page, .rv-card) .vp-label{ font-weight:600; margin:16px 0 8px; }
-/* Every chapter is in sight: a row that scrolled sideways showed five
-   of the 22 and nobody could tell there were more. */
-:is(body.game-page, .rv-card) .vp-chapters,
-:is(body.game-page, .rv-card) .vp-verses{ display:grid; grid-template-columns:repeat(auto-fill, minmax(46px, 1fr)); gap:8px; }
+.rv-card .vp{ margin:0; }
+body.game-page .lv3-scope-editor .vp{ margin:0 0 12px; }
+:is(body.game-page, .rv-card) .vp [hidden]{ display:none !important; }
+
+/* ── the two boxes ── */
+:is(body.game-page, .rv-card) .vp-boxes{ display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 6fr); gap:12px; max-width:460px; }
+:is(body.game-page, .rv-card) .vp-field{ display:flex; flex-direction:column; gap:var(--space-1); min-width:0; }
+:is(body.game-page, .rv-card) .vp-cap{ font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-light); }
 /* #stageMain in the button rules (v2.89.0): the frame's
    `#stageMain button` padding (10px 20px) outranks them otherwise. */
+:is(body.game-page #stageMain, .rv-card) .vp button.vp-box{ position:relative; width:100%; min-width:0; min-height:52px; margin:0; padding:9px 34px 9px 12px; text-align:left;
+  font-family:inherit; font-size:1.05rem; font-weight:400; line-height:1.25; letter-spacing:0; text-transform:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink); background:var(--field-bg);
+  border:var(--vp-edge) solid var(--vp-line); border-radius:var(--vp-r); box-shadow:none; transform:none; }
+:is(body.game-page #stageMain, .rv-card) .vp button.vp-box[aria-expanded="true"]{ outline:3px solid var(--accent); outline-offset:-1px; }
+:is(body.game-page, .rv-card) .vp-box::after{ content:""; position:absolute; right:15px; top:50%; width:8px; height:8px; margin-top:-7px;
+  border:solid var(--ink-light); border-width:0 2px 2px 0; transform:rotate(45deg); }
+:is(body.game-page, .rv-card) .vp-box[aria-expanded="true"]::after{ margin-top:-2px; transform:rotate(225deg); }
+
+@media (max-width:380px){ :is(body.game-page, .rv-card) .vp-boxes{ gap:8px; } :is(body.game-page #stageMain, .rv-card) .vp button.vp-box{ padding:9px 25px 9px 9px; font-size:.95rem; } :is(body.game-page, .rv-card) .vp-box::after{ right:10px; } }
+
+/* ── what opens under them ──
+   Its corners follow from the number buttons': radius + gap + edge. */
+:is(body.game-page, .rv-card) .vp-fold{ box-sizing:border-box; max-width:640px; margin-top:10px; padding:var(--vp-pad); background:var(--inset, var(--field-bg));
+  border:var(--vp-edge) solid var(--vp-line); border-radius:calc(var(--vp-r) + var(--vp-pad) + var(--vp-edge)); }
+:is(body.game-page, .rv-card) .vp-hint{ font-size:clamp(.86rem, 4vw, 1rem); font-weight:600; line-height:1.4; margin:0 0 10px; }
+/* The words change after a tap: the numbers must not move under the finger. */
+@media (max-width:350px){ :is(body.game-page, .rv-card) .vp-hint{ display:flex; align-items:flex-end; min-height:2.8em; } }
+:is(body.game-page, .rv-card) .vp-sides:not([hidden]) + .vp-hint{ margin-top:12px; }
+/* Every number is in sight: no row that scrolls sideways, no long list. */
+:is(body.game-page, .rv-card) .vp-chapters,
+:is(body.game-page, .rv-card) .vp-verses{ display:grid; grid-template-columns:repeat(auto-fill, minmax(42px, 1fr)); gap:7px; }
 :is(body.game-page #stageMain, .rv-card) .vp-chapters .vp-ch,
-:is(body.game-page #stageMain, .rv-card) .vp-verses .vp-v{ min-width:0; min-height:48px; padding:0; margin:0; font-size:1.05rem; }
+:is(body.game-page #stageMain, .rv-card) .vp-verses .vp-v{ min-width:0; min-height:46px; padding:0; margin:0; font-size:1.05rem; font-weight:600;
+  border-width:var(--vp-edge); border-radius:var(--vp-r); box-shadow:var(--vp-shade); }
 :is(body.game-page #stageMain, .rv-card) .vp-ch.in-sel,
 :is(body.game-page #stageMain, .rv-card) .vp-v.in-sel{ background:color-mix(in srgb, var(--accent) 30%, var(--comic-paper)); }
 :is(body.game-page #stageMain, .rv-card) .vp-ch.is-full,
 :is(body.game-page #stageMain, .rv-card) .vp-v.is-edge{ background:var(--accent); color:var(--on-accent); }
-:is(body.game-page, .rv-card) .vp-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-top:16px; }
 /* The one you tapped first, while the picker waits for the last. */
 :is(body.game-page #stageMain, .rv-card) .vp button.is-from{ outline:3px solid var(--comic-gold); outline-offset:1px; }
-:is(body.game-page #stageMain, .rv-card) .vp button.vp-more{ margin:0; min-height:46px; padding:0 14px; font-size:.95rem; }
-:is(body.game-page #stageMain, .rv-card) .vp button.vp-again{ min-height:44px; margin:0; padding:0 4px; background:none; border:0; box-shadow:none; color:var(--ink);
-  font-size:.95rem; font-weight:700; text-decoration:underline; text-underline-offset:4px; }
-:is(body.game-page #stageMain, .rv-card) .vp button.vp-again.is-off{ visibility:hidden; }
-:is(body.game-page, .rv-card) .vp-more::after{ content:""; display:inline-block; width:.5em; height:.5em; margin-left:.7em; vertical-align:.18em;
-  border:solid currentColor; border-width:0 3px 3px 0; transform:rotate(45deg); }
-:is(body.game-page, .rv-card) .vp-more[aria-expanded="true"]::after{ transform:rotate(225deg); vertical-align:-.06em; }
+:is(body.game-page, .rv-card) .vp-acts{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+:is(body.game-page #stageMain, .rv-card) .vp-acts button{ min-height:46px; margin:0; padding:0 18px; font-size:1rem; font-weight:600; border-width:var(--vp-edge); border-radius:var(--vp-r); box-shadow:var(--vp-shade); }
+:is(body.game-page #stageMain, .rv-card) .vp-acts .vp-done.is-ask{ background:var(--accent); color:var(--on-accent); }
+
+/* ── the one line that says what is picked ── */
+:is(body.game-page, .rv-card) .vp-now{ margin:12px 0 0; line-height:1.45; color:var(--ink); }
+:is(body.game-page, .rv-card) .vp-ref{ font-weight:700; }
+/* On a phone it stays one line. */
+@media (max-width:560px){ :is(body.game-page, .rv-card) .vp-words{ display:none; } }
+
 /* Newly picked numbers pop one after another, from the first to the last. */
 @media (prefers-reduced-motion: no-preference){
-  :is(body.game-page, .rv-card) .vp-pop{ animation:vpPop .26s cubic-bezier(.2,1.5,.4,1) backwards; }
+  :is(body.game-page, .rv-card) .vp-pop{ animation:vpPop .2s cubic-bezier(.2,1.5,.4,1) backwards; }
 }
 @keyframes vpPop{ from{ transform:scale(.72) rotate(-5deg); } }

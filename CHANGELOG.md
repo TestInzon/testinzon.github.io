@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.243.0] — 2026-12-25 AEDT — Picking verses: two boxes, Chapters and Verses, that open when tapped
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "can we make the chapter and verse selectors easier still? Like a drop down box each", "whilst still keeping the simple and non-populated look to make it less busy". **Files:** app-common.js, verse-picker.css, tests/check-v2440.js, tests/swaps.mjs. EN + KO. No Firebase change.
+
+- **At rest** the 22 numbers are gone from the page: **Chapters** (1, 20 to 22) and **Verses** (All verses, 9 to 20, 2:4–3:6) stand side by side under Version and look like it. Under them one plain line: Revelation 20–22 · 63 verses · 1,730 words (the words only where there is room, not on phones).
+- **Chapters:** a tap opens the numbers under the box, in the page. Tap the first, then the last, and it closes by itself. For one chapter, tap it and then **Only chapter 5**, or the same number again.
+- **Verses:** in one chapter the same two taps. Over several chapters first where to start, then where to stop, each with that chapter's own numbers; Start and Stop can also be changed alone, and **All verses** takes it back.
+- A tap elsewhere or Escape closes a box and keeps the pick. After a finished pick and after the switch from start to stop, a double tap changes nothing.
+- **Gone, since the boxes say it:** the blue banner, "To pick again, tap any chapter", Start over, Pick single verses.
+- **The same in** Fast & Victorious, Stamp the Word, both lobbies' Change and the study plan. Still no long scrolling lists: the first version had four, and from and to got mixed up.
+- **Keyboard and screen readers:** Enter opens a box and goes to its numbers, the arrows, Home and End move among them, focus returns to the box. What opens is brought clear of the top bar and the Play button.
+- **Check:** check-v2440 plays the new picker: one chapter, several, verses, across chapters, a changed mind, double taps, Escape, a pick changed from elsewhere.
+
 ## 🚀 [2.242.0] — 2026-12-25 AEDT — All ten 3D characters redrawn to match the owner's character sheets
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "improve them all as much as you can to match the character sheets". **Files:** characters3d/ (all ten, full and light), characters3d.js, characters3d-own.js, impostor-3d/actor.js, tests/check-v22420.js (NEW), tests/check-v22250.js. No Firebase change.

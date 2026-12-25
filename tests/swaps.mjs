@@ -17,7 +17,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ALLOWED = [
   // [page, the button, what changes at once, why that is right]
   [/^(index|stamp|fast-victorious)/, /^(Create account|Sign in|Continue as guest|← |New here|Already|Forgot|Play |Single|Multi|혼자|멀티|계정|로그인|게스트|비밀번호)|Btn$/, /^went|^came/, "a whole step gives way to the next, which slides in by itself"],
-  [/^(stamp|fast-victorious)/, /^\d+$/, /vp-words/, "the head of the passage picker: words that read differently in one line, pressed many times in a row"],
+  [/^(stamp|fast-victorious)/, /^\d+$|^(All verses|모든 절)$/, /vp-(ref|count|words|box|now)/, "the passage picker's boxes and its line: they say the pick anew in their own place, pressed twice in a row"],
   [/^settings/, /^(Preview|Use|Stop|미리|사용|멈)/, /button\.small/, "the music rows: a button changes its word in its own place"]
 ];
 let puppeteer, chromium;
@@ -55,7 +55,7 @@ const PRESS = async i => { const e = SWL()[i], W = ms => new Promise(r => setTim
   await rest(); return { out, left: l1.concat(left()), same: sign() === was }; };
 const pages = fs.readdirSync(root).filter(f => f.endsWith(".html") && !/^(emailed|showdown|home|origin|busy)\.html$/.test(f)).map(f => [f]);   // home and origin: only layers, and the text itself; the others: nothing to press
 const G = ["stamp.html", "fast-victorious.html"];
-const VIEWS = pages.concat([["index.html", ["js:openEmailStep('signin')"]], ["index.html", ["js:openEmailStep('create')"]], ["review.html", [], PLAN]], G.map(f => [f, ["#modeSoloBtn"]]), G.map(f => [f, ["#modeMultiBtn"]]), G.map(f => [f, ["#modeSoloBtn", ".vp-more"]]));
+const VIEWS = pages.concat([["index.html", ["js:openEmailStep('signin')"]], ["index.html", ["js:openEmailStep('create')"]], ["review.html", [], PLAN]], G.map(f => [f, ["#modeSoloBtn"]]), G.map(f => [f, ["#modeMultiBtn"]]), G.map(f => [f, ["#modeSoloBtn", ".vp-box-ch"]]), G.map(f => [f, ["#modeSoloBtn", ".vp-box-v"]]));
 const SIZES = [{ w: 390, h: 844 }, { w: 1280, h: 800, ko: 1, dark: 1 }, { w: 320, h: 640, ko: 1 }, { w: 1280, h: 800 }], all = process.argv.includes("all"); // "all": every view at every size, some minutes
 const jobs = VIEWS.flatMap((v, i) => (all ? SIZES : [SIZES[i % 4]]).map(o => [v, o]));
 const only = process.argv.slice(2).find(x => x !== "all"); let presses = 0;
@@ -67,8 +67,8 @@ await Promise.all([...Array(+process.env.SW_N || 9)].map(async () => { let j; wh
   if (p) await p.shut(); } }));
 if (!only) check("it pressed enough to mean something", presses > 80, presses);
 // typing never waits: the first letters land while the page still moves
-{ const p = await open("/stamp.html", { w: 390, h: 844 }, ["#modeSoloBtn"]); await p.evaluate(() => { const i = document.createElement("input"); i.id = "swType"; document.getElementById("setupPanel").append(i); window.busy = 0; i.oninput = () => { busy += TPGlide.busy() ? 1 : 0; }; TPGlide.around(i, () => { document.querySelector(".vp-single").after(Object.assign(document.createElement("p"), { textContent: "x", style: "height:300px" })); }); i.focus({ preventScroll: true }); }); await p.keyboard.type("abc"); const r = await p.evaluate(() => [document.getElementById("swType").value, busy]); check("typing never waits for the movement", r[0] === "abc" && r[1] > 0, r); await p.shut(); }
+{ const p = await open("/stamp.html", { w: 390, h: 844 }, ["#modeSoloBtn"]); await p.evaluate(() => { const i = document.createElement("input"); i.id = "swType"; document.getElementById("setupPanel").append(i); window.busy = 0; i.oninput = () => { busy += TPGlide.busy() ? 1 : 0; }; TPGlide.around(i, () => { document.querySelector(".vp-fold").after(Object.assign(document.createElement("p"), { textContent: "x", style: "height:300px" })); }); i.focus({ preventScroll: true }); }); await p.keyboard.type("abc"); const r = await p.evaluate(() => [document.getElementById("swType").value, busy]); check("typing never waits for the movement", r[0] === "abc" && r[1] > 0, r); await p.shut(); }
 // less motion asked for: only the change
-{ const p = await open("/stamp.html", { w: 390, h: 844, calm: 1 }, ["#modeSoloBtn"]); const r = await p.evaluate(async () => { const x = await SW.press(document.querySelector(".vp-more")); return [x.lit, !!document.querySelector("[data-glide-copy]"), document.querySelector(".vp-single").hidden]; }); check("less motion: it just opens", r[0] === 0 && !r[1] && !r[2], r); await p.shut(); }
+{ const p = await open("/stamp.html", { w: 390, h: 844, calm: 1 }, ["#modeSoloBtn"]); const r = await p.evaluate(async () => { const x = await SW.press(document.querySelector(".vp-box")); return [x.lit, !!document.querySelector("[data-glide-copy]"), document.querySelector(".vp-fold").hidden]; }); check("less motion: it just opens", r[0] === 0 && !r[1] && !r[2], r); await p.shut(); }
 bad.slice(0, 25).forEach(x => console.log("FAIL  swaps: " + x)); if (bad.length > 25) console.log("… and " + (bad.length - 25) + " more"); console.log("swaps: " + pass + "/" + (pass + bad.length) + " (" + presses + " presses)");
 await b.close(); srv.close(); process.exit(bad.length ? 1 : 0);
