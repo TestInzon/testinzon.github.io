@@ -92,6 +92,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **The same for everybody:** nothing that is fetched knows a role or a word, and the check holds it to that.
 - **The check plays the games.** tests/ahead.mjs plays whole matches with a pretend Firebase and fails when a count or a round downloads anything; tests/check-v23160.js reads the lists.
 
+- Added with v2.319.0: v2.317.0 had left three lines of race3d.js under the number before, so Fast & Victorious fetched the road twice. v2.319.0 put it right; check-v23160 now fails when any line in race3d.js or in a page's list carries another number than the pages.
+
 ## 🚀 [2.315.0] — 2026-12-26 AEDT — Stamp the Word: the winner is called once the points are in
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Found by:** playing a match on Test. **Files:** stamp.html, tests/check-v21010.js.
