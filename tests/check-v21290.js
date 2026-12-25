@@ -44,7 +44,7 @@ const s = new Function(cut(st, "const ST_SCORES", "// The hint:") + "return { po
   check("only a round in play is looked at", F.stamps(Object.assign(room({ stRound: 500 }), { status: "scoreboard" }), o).players.x.stRound === 500);
 }
 // ── Both games look first ──
-[["fast-victorious.html", fv, /mpRenderRoom\(mpFair\(room\)\);/], ["stamp.html", st, /TPFair\.stamps\(room,[\s\S]{0,220}mpRenderRoom\(room\);/]].forEach(([f, src, re]) => {
+[["fast-victorious.html", fv, /mpRenderRoom\(mpGateHold\(mpFair\(room\)\)\);/], ["stamp.html", st, /TPFair\.stamps\(room,[\s\S]{0,220}mpRenderRoom\(mpGateHold\(room\)\);/]].forEach(([f, src, re]) => {
   const on = cut(src, "function mpOnRoomValue(", "function mpAttachRoom(");
   check(f + ": the room goes through fair.js before it is shown", re.test(on));
   check(f + ": and there is no other way in", (src.match(/\bmpRenderRoom\([^)]*(snap|\.val\()/g) || []).length === 0 && /<script src="fair\.js\?v=/.test(src));

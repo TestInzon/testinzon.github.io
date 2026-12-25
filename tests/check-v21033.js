@@ -13,7 +13,7 @@ const css = read("app.css"), cine = read("fv-cine.css"), common = read("app-comm
 
 // the tags, painted in a small stand-in page
 function el(){ const kids = {}; return { dataset: {}, style: {}, firstChild: {}, textContent: "", innerHTML: "", appendChild(){}, remove(){}, getAttribute: () => "x", setAttribute(){}, querySelector(q){ return kids[q] || (kids[q] = el()); } }; }
-const box = { document: { createElement: el }, RRG: { ic: () => "", t: k => k }, escapeHTML: x => x, SD_VEHICLE_OF: {}, sdVehicleHTML: () => "", sdRaceAnim: { set(){}, watch(){} }, avatarById: () => null, DEFAULT_AVATAR_ID: "", sdRaceLabels(){} };
+const box = { window: {}, document: { createElement: el }, RRG: { ic: () => "", t: k => k }, escapeHTML: x => x, SD_VEHICLE_OF: {}, sdVehicleHTML: () => "", sdRaceAnim: { set(){}, watch(){} }, avatarById: () => null, DEFAULT_AVATAR_ID: "", sdRaceLabels(){} };
 vm.createContext(box); vm.runInContext(fn(read("race-bar.js"), "rrgRaceBarPaint"), box);
 const shell = el(); box.rrgRaceBarPaint(shell, [
   { id: "a", name: "A", p: 1, finished: true, sub: { pct: 71 } }, { id: "b", name: "B", p: .4, finished: false, sub: null }, { id: "c", name: "C", p: 1, finished: true }]);

@@ -83,7 +83,7 @@ check("the chat's box and Send stay inside the side panel", /\.chat-row input\{ 
   check("a piece that didn't move isn't written", /if \(el && el\._tf !== v\)/.test(anim)); }
 
 // ── seen in the ten-player match on Test (v2.94.2) ──
-check("a new round starts its cars on the line", /s\.tgt === 0 && s\.x > 0\.1/.test(rb));
+check("a new round starts its cars on the line", (m => { const b = { window: {} }; require("vm").runInNewContext(m + ";this.M = RaceMotion", b); b.M.set("a", 0, 0); b.M.set("a", 1, 1000); b.M.set("a", 0, 9000); return b.M.at("a", 9000).x === 0; })(rb.slice(rb.indexOf("const RaceMotion"), rb.indexOf("const sdRaceAnim"))));
 check("the waiting board is redrawn only when it changed", /sdSeatsPaint\(board, ranked\.map/.test(fv));
 check("ten players keep the countdown's side panel to themselves", !/put\("mpPlayerList", "railPlayers"\); put\("sessionBoardWrap"/.test(fv));
 check("an empty Finish puts you back in the box", /sd\.nothingToGrade"\)\); \$\("typeInput"\)\.focus/.test(fv));

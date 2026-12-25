@@ -134,6 +134,9 @@
     win:      [800, function(t, j){ [[N.C5,0],[N.E5,.1],[N.G5,.2],[N.C6,.32]].forEach(function(p){ tone(p[0], t + p[1], 0.22, { type: "triangle", gain: 0.15 }); });
                                     tone(N.E6, t + 0.32, 0.5, { gain: 0.09 }); tone(N.G6, t + 0.32, 0.5, { gain: 0.06 }); }],
     finish:   [800, function(t, j){ tone(N.G4, t, 0.16, { type: "triangle", gain: 0.13 }); tone(N.C5, t + 0.13, 0.16, { type: "triangle", gain: 0.13 }); tone(N.E5, t + 0.26, 0.34, { type: "triangle", gain: 0.12 }); }],
+    /* v2.131.0: passing someone on the road, and being passed */
+    racePass: [1500, function(t, j){ noise(t, 0.26, { freq: 500, to: 3200, gain: 0.07, q: 0.8, attack: 0.05 }); tone(N.E5 * j, t + 0.1, 0.09, { type: "triangle", gain: 0.08 }); tone(N.A5 * j, t + 0.18, 0.13, { type: "triangle", gain: 0.08 }); }],
+    racePassed:[1500,function(t, j){ noise(t, 0.3, { freq: 2600, to: 420, gain: 0.07, q: 0.8, attack: 0.05 }); }],
     /* Stamp the Word */
     stamp:    [60,  function(t, j){ noise(t, 0.07, { kind: "lowpass", freq: 900, gain: 0.3 }); tone(N.G5 * j, t + 0.01, 0.09, { type: "triangle", gain: 0.1 }); }],
     stampBad: [60,  function(t, j){ noise(t, 0.09, { kind: "lowpass", freq: 380, gain: 0.32 }); tone(N.C3, t, 0.12, { gain: 0.14 }); }],

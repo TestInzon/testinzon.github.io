@@ -724,9 +724,24 @@ function buildTrack(lanes) {
   return D;
 }
 
+/* ---------- what a player is doing, drawn once each ---------- */
+const bubbles = {};
+function bubbleTex(kind) {
+  if (bubbles[kind]) return bubbles[kind];
+  const cv = document.createElement('canvas'); cv.width = 160; cv.height = 122; const x = cv.getContext('2d');
+  x.lineWidth = 8; x.lineJoin = 'round'; x.strokeStyle = '#101114'; x.fillStyle = kind === 'hot' ? '#FFC21A' : kind === 'slip' ? '#FFD9D4' : '#ffffff';
+  x.beginPath(); x.roundRect(8, 8, 144, 80, 34); x.moveTo(42, 84); x.lineTo(34, 114); x.lineTo(70, 88); x.stroke(); x.fill();
+  x.fillStyle = '#101114'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (kind === 'think') for (const i of [0, 1, 2]) { x.beginPath(); x.arc(48 + i * 32, 48, 9, 0, 7); x.fill(); }
+  else if (kind === 'hot') { x.fillStyle = '#D92D20'; x.beginPath(); x.moveTo(82, 16); x.bezierCurveTo(84, 36, 110, 42, 106, 64); x.bezierCurveTo(103, 82, 56, 84, 54, 60); x.bezierCurveTo(53, 48, 64, 44, 66, 34); x.bezierCurveTo(74, 40, 74, 46, 74, 46); x.bezierCurveTo(82, 38, 80, 26, 82, 16); x.fill(); }
+  else { x.font = '900 64px system-ui, sans-serif'; x.fillText(kind === 'slip' ? '!' : 'zz', 80, 46); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return bubbles[kind] = t;
+}
+const motion = () => typeof RaceMotion === "undefined" ? null : RaceMotion;   // a top-level const of race-bar.js, which loads first
 /* ---------- a car with its driver and real-feeling motion ---------- */
 class Car {
-  constructor(ch, lane, label, me) {
+  constructor(ch, lane, label, me, id) {
+    this.id = id;
     const G = build(ch), sp = G.spec, w = sp.w;
     this.ch = ch; this.sp = sp; this.name = ch.name; this.lane = lane; this.z = 0.6 + lane * LANE_W + LANE_W / 2 - 0.6;
     this.root = new THREE.Group(); this.yawG = new THREE.Group(); this.body = new THREE.Group();
@@ -768,27 +783,42 @@ class Car {
     this.reset();
   }
   reset() {
-    this.p = 0; this.x = GARAGE_X; this.held = true; this.v = 0; this.a = 0; this.dist = 0; this.spin = 0;
+    this.p = 0; this.x = GARAGE_X; this.v = 0; this.a = 0; this.dist = 0; this.spin = 0;
     this.pitch = 0; this.pitchV = 0; this.bob = 0; this.bobV = 0; this.yaw = 0; this.yawV = 0;
     this.tilt = 0; this.tiltV = 0; this.shake = 0; this.shakeV = 0; this.cheer = 0; this.cheerT = 0;
     this.skidT = 0; this.burnT = 0; this.puff = 0; this.lastSkidX = null; this.done = false;
     this.root.position.set(this.x, 0, this.z);
   }
+  // v2.131.0: what the player is doing, in a bubble over their car (live.js)
+  say(kind) {
+    if (kind === (this.said || '')) return;
+    this.said = kind;
+    if (!this.bubble) { this.bubble = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false })); this.bubble.scale.set(2.5, 1.9, 1); this.bubble.position.set(1.1, 3.5, 0); this.bubble.renderOrder = 9; this.root.add(this.bubble); }
+    this.bubble.visible = !!kind; this.pop = 1;
+    if (kind) { this.bubble.material.map = bubbleTex(kind); this.bubble.material.needsUpdate = true; }
+  }
   setProgress(p) {
-    p = clamp(p, 0, 1);
+    p = clamp(p, 0, 1); motion().set(this.id, p, performance.now());
     if (p < this.p - 0.001) { this.shakeV += 6; this.yawV += (Math.random() < .5 ? -1 : 1) * 0.5; }
     if (p >= 1 && this.p < 1) { this.cheerT = 2.6; SOUND.finish(this); }
     this.p = p;
   }
   update(dt, t) {
-    const target = this.held ? GARAGE_X : TRACK_START + this.p * TRACK_LEN, err = target - this.x;
-    const vd = clamp(err * 2.0, -4.5, 9.5);
-    let a = (vd - this.v) * 3.2;
+    // v2.131.0: where a car is comes from RaceMotion (race-bar.js), the same
+    // sum the flat road uses, for this very moment: both races agree, and a
+    // slow device skips frames, not metres. The roll out of the garage is only
+    // for show and runs out on its own.
+    const m = motion().at(this.id, t * 1000), sec = (t * 1000 - m.born) / 1000 - 0.25 - this.lane * 0.05;
+    const garage = m.x > 0.02 && sec < 0 ? 0 : (GARAGE_X - TRACK_START) * (sec <= 0 ? 1 : Math.max(0, 1 - sec / 0.9) ** 2);
+    const vPrev = this.v, was = this.x;
+    this.x = TRACK_START + m.x * TRACK_LEN + garage;
+    this.v = clamp(m.v * TRACK_LEN + (garage && sec > 0 ? 5 * (1 - sec / 0.9) : 0), -9, 12);
+    let a = clamp(m.a * TRACK_LEN * 0.22, -15, 7.5);
     const braking = this.v * a < 0 && Math.abs(this.v) > 0.4;
-    a = braking ? clamp(a, -15, 15) : clamp(a, -5.5, 7.5);
-    const vPrev = this.v;
-    this.v += a * dt; this.x += this.v * dt; this.a = a;
-    if (Math.abs(err) < 0.02 && Math.abs(this.v) < 0.05) this.v = 0;
+    if (!braking) a = Math.max(a, -5.5);
+    this.a = a; const vd = this.v + a * 0.2;
+    if (Math.abs(this.x - was) > 8) { this.lastSkidX = null; }
+    if (this.pop > 0 && this.bubble) { this.pop = Math.max(0, this.pop - dt * 5); const k = 1 + Math.sin(this.pop * Math.PI) * 0.25; this.bubble.scale.set(2.5 * k, 1.9 * k, 1); }
     this.dist += this.v * dt;
     // launch from standstill: wheelspin and tyre smoke
     if (Math.abs(vPrev) < 1.6 && a > 4.5) { if (this.burnT <= 0) SOUND.launch(this); if (this.burnT <= 0 && this.sp.springy) this.bobV += 0.9; this.burnT = Math.max(this.burnT, 0.35); }
@@ -973,9 +1003,8 @@ function syncField(rows) {
   rows.forEach((r, i) => {
     let c = keep.get(r.id);
     if (c && c.lang === lang() && c.lane === i && c.label === r.name && c.avatarId === r.avatarId && c.me === !!r.me) { keep.delete(r.id); byId.set(r.id, c); return; }
-    c = new Car(charFor(r.avatarId), i, r.name, !!r.me);
+    c = new Car(charFor(r.avatarId), i, r.name, !!r.me, r.id);
     c.label = r.name; c.avatarId = r.avatarId; c.me = !!r.me; c.lang = lang();
-    setTimeout(() => { c.held = false; }, 400 + i * 60);
     scene.add(c.root); byId.set(r.id, c);
   });
   for (const c of keep.values()) scene.remove(c.root);
@@ -1008,11 +1037,11 @@ function paint(shell, rows) {
   const hh = Math.round(Math.min(Math.max(200, 200 + (rows.length - 4) * 20), Math.max(200, tallH * share)));
   if (host.style.height !== hh + 'px') { host.style.height = hh + 'px'; resize(); }
   syncField(rows);
-  for (const r of rows) { const c = byId.get(r.id); if (c) c.setProgress(r.finished ? 1 : r.p); }
+  for (const r of rows) { const c = byId.get(r.id); if (c) { c.setProgress(r.finished ? 1 : r.p); c.say(window.TPLive ? window.TPLive.over(r.id) : ''); } }
   if (!running) { running = true; requestAnimationFrame(loop); }
   return true;
 }
 for (const ch of CHARS) build(ch);
-window.Race3D = { ok: !!renderer, paint, version: '2.54.0' };
+window.Race3D = { ok: !!renderer, paint, version: '2.54.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / TRACK_LEN : null; } };
 document.dispatchEvent(new CustomEvent('race3d-ready'));
 if (typeof window.sdRenderRace === 'function') { try { window.sdRenderRace(); } catch (e) {} }

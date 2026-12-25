@@ -10,7 +10,7 @@ const AV = ["dolphin","wombat","turtle","cockatoo","koala","platypus","kookaburr
   const h = fs.readFileSync(path.join(root, f), "utf8");
   const ac = h.indexOf('<script src="app-common.js'), rbi = h.indexOf('<script src="race-bar.js');
   check(f + " loads race-bar.js right after app-common.js", ac > -1 && rbi > ac && rbi - ac < 120);
-  check(f + " paints its bar with the shared painter", /rrgRaceBarPaint\(shell, rows\);/.test(h));
+  check(f + " paints its bar with the shared painter", /rrgRacePaint\(/.test(h) && /rrgRaceBarPaint\(shell, rows\)/.test(rb.slice(rb.indexOf("function rrgRacePaint("))));
   check(f + " has no race-car or truck emoji left", !/rb-veh|🏎️<\/span>|🚚<\/span>/.test(h));
 });
 const map = rb.slice(rb.indexOf("const SD_VEHICLE_OF"), rb.indexOf("const SD_VEHICLES"));

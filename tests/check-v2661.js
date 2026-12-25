@@ -23,7 +23,7 @@ for (const page of ["fast-victorious.html", "stamp.html"]){
   c.mpServerNow = () => c.now; c.Date = { now: () => c.now };
   vm.createContext(c);
   vm.runInContext(consts + "\n" + sliceFn(s, "sdCountdownTick") + "\nthis.first = mpStartAtNow() - mpServerNow(); this.later = mpStartAtNow(true) - mpServerNow();", c);
-  check(page + ": a match's first count is READY + 3-2-1 (4.8s)", c.first === 4800);
+  check(page + ": a match's first count is READY + 3-2-1 (4.5s since v2.131.0)", c.first === 4500);
   check(page + ": a later round's count is 3-2-1 alone (2.4s)", c.later === 2400);
   const count = (startAt) => { said.length = 0; c.sdStage.cdShown = null; c.mpState.room = { startAt, passage: { label: "Rev 1" } };
     const end = startAt; for (; c.now < end; c.now += 100){ vm.runInContext("sdCountdownTick()", c); if (c.now === startAt - 2350 && num.classList.set.has("cd-wait")) said.push("WAIT-SHOWN-IN-3"); } return said.join(); };
@@ -33,8 +33,8 @@ for (const page of ["fast-victorious.html", "stamp.html"]){
   check(page + ": a later round says 3, 2, 1 with no READY", r2 === "3,2,1" && !num.classList.set.has("cd-wait"));
   // The starter's flip timer matches the startAt it wrote, at each site.
   const startFn = sliceFn(s, "mpStartMatch"), nextFn = sliceFn(s, page === "stamp.html" ? "stAdvanceRound" : "mpNextRound");
-  check(page + ": starting a match uses the first-round count", /mpStartAtNow\(\)/.test(startFn) && !/mpStartAtNow\(true\)/.test(startFn) && /\}, MP_COUNTDOWN_MS\)\);/.test(startFn));
-  check(page + ": the next round uses the later-round count for startAt and its flip", /startAt: mpStartAtNow\(true\)/.test(nextFn) && /\}, mpCountdownMs\(true\)\)\);/.test(nextFn) && !/MP_COUNTDOWN_MS/.test(nextFn));
+  check(page + ": starting a match uses the first-round count", /mpStartAtNow\(\)/.test(startFn) && !/mpStartAtNow\(true\)/.test(startFn) && /\}, MP_COUNTDOWN_MS - MP_START_LEAD_MS\)\);/.test(startFn));
+  check(page + ": the next round uses the later-round count for startAt and its flip", /startAt: mpStartAtNow\(true\)/.test(nextFn) && /\}, mpCountdownMs\(true\) - MP_START_LEAD_MS\)\);/.test(nextFn) && !/MP_COUNTDOWN_MS/.test(nextFn));
   const calls = (s.match(/mpStartAtNow\((true)?\)/g) || []).length;
   check(page + ": no other place computes a start (2 call sites)", calls === 2);
 }
@@ -46,7 +46,7 @@ const sc = { now: 1000, timers: [], sdStage: {}, sdApplyStage(){}, stSoloBegin()
 sc.Date = { now: () => sc.now }; sc.setTimeout = (f, ms) => { sc.timers.push(ms); return 1; };
 vm.createContext(sc);
 vm.runInContext(consts + "\n" + sliceFn(st, "stSoloCountdown") + "\nvar stSolo = { round: 1 }; stSoloCountdown(); this.a = [stSolo.startAt - Date.now(), timers[0]]; stSolo.round = 2; stSoloCountdown(); this.b = [stSolo.startAt - Date.now(), timers[1]];", sc);
-check("stamp.html: solo round 1 counts READY + 3-2-1, and begins when it ends", sc.a[0] === 4800 && sc.a[1] === 4800);
+check("stamp.html: solo round 1 counts READY + 3-2-1, and begins when it ends", sc.a[0] === 4500 && sc.a[1] === 4500);
 check("stamp.html: solo round 2 counts 3-2-1 alone, and begins when it ends", sc.b[0] === 2400 && sc.b[1] === 2400);
 console.log("check-v2661: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

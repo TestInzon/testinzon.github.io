@@ -1,0 +1,88 @@
+/* live.css — v2.131.0 · the players in a room see each other (live.js) and the
+   line under the race that says who you are chasing (race-bar.js).
+   Only transform and opacity move. */
+.lv-layer{ position:absolute; left:0; top:0; width:0; height:0; z-index:35; pointer-events:none; }
+.lv-cur{ position:absolute; left:0; top:0; will-change:transform; transition:transform .85s cubic-bezier(.22,.8,.3,1), opacity .25s ease; font-family:var(--font, inherit); }
+.lv-cur.lv-new{ opacity:0; transition:opacity .25s ease; }
+.lv-cur.lv-rest{ opacity:.55; }
+.lv-arrow{ position:absolute; left:-3px; top:-2px; display:block; filter:drop-shadow(0 2px 2px rgba(0,0,0,.28)); }
+.lv-who{ position:absolute; left:12px; top:15px; display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 9px 0 2px;
+  border:2px solid #101114; border-radius:16px; background:var(--lv); color:#fff; white-space:nowrap; box-shadow:0 2px 0 rgba(16,17,20,.35); transform-origin:0 0; }
+.lv-who img{ width:24px; height:24px; border-radius:50%; background:#F2F4F8; flex:none; }
+.lv-who b{ max-width:104px; overflow:hidden; text-overflow:ellipsis; font-size:.78rem; font-weight:700; line-height:1; padding:3px 0; }
+.lv-cur.lv-flip .lv-who{ left:auto; right:-4px; top:22px; }
+/* typing: three dots after the name */
+.lv-who em{ display:none; gap:3px; align-items:center; padding-left:1px; }
+.lv-cur.lv-typing .lv-who em{ display:inline-flex; }
+.lv-who em i{ width:5px; height:5px; border-radius:50%; background:#fff; animation:lvDot 1.1s infinite ease-in-out; }
+.lv-who em i:nth-child(2){ animation-delay:.16s; } .lv-who em i:nth-child(3){ animation-delay:.32s; }
+@keyframes lvDot{ 0%,60%,100%{ transform:none; opacity:.6; } 30%{ transform:translateY(-3px); opacity:1; } }
+/* a tap or a click: a ring from the point of the arrow */
+.lv-cur.lv-press::before{ content:""; position:absolute; left:-15px; top:-15px; width:30px; height:30px; border-radius:50%; border:3px solid var(--lv); opacity:0; animation:lvPress .6s .55s ease-out 1; }
+@keyframes lvPress{ 0%{ transform:scale(.2); opacity:.95; } 100%{ transform:scale(1.5); opacity:0; } }
+
+/* While stamping: a rival stands in the blank they have got to; once you are
+   past it, small and under the word, so nobody covers one. */
+.lv-cur[data-as="in"], .lv-cur[data-as="end"], .lv-cur[data-as="under"]{ transition-duration:.45s, .25s; }
+.lv-cur:not([data-as="point"]) .lv-arrow, .lv-cur:not([data-as="point"]) .lv-who em{ display:none; }
+.lv-cur:not([data-as="point"]) .lv-who{ left:0; right:auto; top:0; height:18px; padding:0; gap:0; border-color:var(--lv); background:var(--lv); box-shadow:none; }
+.lv-cur:not([data-as="point"]) .lv-who img{ width:14px; height:14px; }
+.lv-cur:not([data-as="point"]) .lv-who b{ display:none; }
+.lv-cur[data-as="under"] .lv-who{ transform:scale(.72); }
+/* What everyone is doing, under their name */
+.lv-say{ display:block; min-height:0; font-size:.74rem; line-height:1.25; font-weight:600; color:var(--ink-mid); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lv-say:empty{ display:none; }
+.lv-say[data-k="hot"]{ color:#A33F00; }
+.lv-say[data-k="slip"]{ color:var(--red-ink, #B3261E); }
+.lv-say[data-k="done"]{ color:var(--green-ink, #0B6B43); }
+:root[data-theme="dark"] .lv-say[data-k="hot"], .dark .lv-say[data-k="hot"]{ color:#FFB37A; }
+:root[data-theme="dark"] .lv-say[data-k="slip"], .dark .lv-say[data-k="slip"]{ color:#FF9B92; }
+:root[data-theme="dark"] .lv-say[data-k="done"], .dark .lv-say[data-k="done"]{ color:#6FDCA8; }
+/* in the lobby on a phone it runs on under the ⋯ button */
+@media (max-width:699px){ body.game-page #lobbyPanel.lv3 .seat-card .lv-say{ margin-right:-30px; } }
+/* the row keeps its height whether or not there is something to say */
+body.game-page .sd-rail-players .seat-card .lv-say{ height:1.25em; }
+body.game-page .sd-rail-players .seat-card .lv-say:empty{ display:block; }
+
+/* Who you are chasing */
+.rb-chase{ margin:2px 0 0; min-height:1.5em; font-weight:700; font-size:.95rem; line-height:1.5; color:var(--ink); }
+.rb-chase > span{ display:inline-block; transform-origin:0 50%; }
+.rb-chase > span[data-k="up"]{ color:var(--green-ink, #0B6B43); }
+.rb-chase > span[data-k="down"]{ color:#A33F00; }
+:root[data-theme="dark"] .rb-chase > span[data-k="up"], .dark .rb-chase > span[data-k="up"]{ color:#6FDCA8; }
+:root[data-theme="dark"] .rb-chase > span[data-k="down"], .dark .rb-chase > span[data-k="down"]{ color:#FFB37A; }
+.rb-flash{ animation:rbFlash .5s cubic-bezier(.2,1.4,.4,1) 1; }
+@keyframes rbFlash{ 0%{ transform:scale(.8); opacity:.2; } 55%{ transform:scale(1.08); opacity:1; } 100%{ transform:none; } }
+
+/* The bubble over a car on the flat road */
+body.game-page .rb-say{ display:none; position:absolute; left:34px; top:-13px; z-index:5; min-width:20px; height:17px; padding:0 4px; border-radius:9px; border:2px solid #101114;
+  background:#fff; color:#101114; font-size:11px; font-weight:900; line-height:13px; text-align:center; }
+body.game-page .rb-say[data-k="think"], body.game-page .rb-say[data-k="away"], body.game-page .rb-say[data-k="slip"], body.game-page .rb-say[data-k="hot"]{ display:block; }
+body.game-page .rb-say[data-k="think"]::before{ content:"•••"; letter-spacing:1px; font-size:9px; }
+body.game-page .rb-say[data-k="away"]::before{ content:"zz"; }
+body.game-page .rb-say[data-k="slip"]{ background:#FFD9D4; } body.game-page .rb-say[data-k="slip"]::before{ content:"!"; }
+body.game-page .rb-say[data-k="hot"]{ background:#FFC21A; } body.game-page .rb-say[data-k="hot"]::before{ content:""; display:inline-block; width:9px; height:11px; margin-top:1px;
+  background:#D92D20; clip-path:path("M5 0C5.4 2.6 9 3.6 8.6 7C8.3 10 1.4 10.6 .8 7C.5 5.3 2 4.6 2.4 3C3.3 3.7 3.4 4.6 3.4 4.6C4.6 3.4 4.4 1.5 5 0Z"); }
+
+/* The slim race above the verse on a phone: a camera that follows the pack */
+body.game-page .racebar.rb-slim .rb-title{ display:none; }
+body.game-page .racebar.rb-slim .rb-chase{ margin:0; font-size:.86rem; line-height:1.4; min-height:1.4em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+body.game-page .racebar.rb-slim .rb-track{ height:48px; margin:2px 0 8px; border-radius:11px; overflow:hidden; }
+body.game-page .racebar.rb-slim .rb-track::before{ display:none; }
+.rb-dash{ display:none; }
+body.game-page .racebar.rb-slim .rb-dash{ display:block; position:absolute; left:0; right:-60px; top:25px; height:3px; will-change:transform;
+  background:repeating-linear-gradient(90deg, rgba(255,255,255,.34) 0 14px, transparent 14px 30px); }
+body.game-page .racebar.rb-slim .rb-marker.lane-a{ top:-1px; }
+body.game-page .racebar.rb-slim .rb-marker.lane-b{ top:10px; }
+body.game-page .racebar.rb-slim .rb-marker.is-me{ z-index:3; }
+body.game-page .racebar.rb-slim .rb-marker.is-me .rb-av{ border-color:#FFC21A; }
+body.game-page .racebar.rb-slim .rb-name{ display:none; }
+body.game-page .racebar.rb-slim .rb-say{ top:1px; }
+body.game-page .racebar.rb-slim .rb-say[data-k="hot"]{ display:none; }
+body.game-page .racebar.rb-slim .rb-finish{ border-radius:0; right:auto; left:0; }
+
+@media (prefers-reduced-motion: reduce){
+  .lv-cur, .lv-cur.lv-new{ transition:opacity .2s; }
+  .lv-who em i, .rb-flash{ animation:none; }
+  .lv-cur.lv-press::before{ animation:none; }
+}

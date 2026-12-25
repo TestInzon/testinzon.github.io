@@ -20,6 +20,6 @@ check("labels stay on the road", /left < 0 \|\| right > W/.test(lab));
 check("columns try both directions (middle of a narrow road)", /const cols = \[0, dir, 2 \* dir, -dir, -2 \* dir\];/.test(lab));
 check("second row steps away from the road, not over the pictures", /best\.row === 1 \? out/.test(lab));
 check("the track's margin holds two label rows", /body\.game-page \.rb-track\{ position:relative; height:106px; margin:30px 0;/.test(css));
-check("the 3D race still comes first", fvPaint.indexOf("Race3D.paint(shell, rows)") > -1 && fvPaint.indexOf("Race3D.paint(shell, rows)") < fvPaint.indexOf("rrgRaceBarPaint("));
+check("the 3D race still comes first", /rrgRacePaint\(/.test(fvPaint) && (x => x.indexOf("Race3D.paint(shell, rows)") > -1 && x.indexOf("Race3D.paint(shell, rows)") < x.indexOf("rrgRaceBarPaint("))(rb.slice(rb.indexOf("function rrgRacePaint("))));
 console.log("check-v2592: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

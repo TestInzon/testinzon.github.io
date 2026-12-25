@@ -1,0 +1,337 @@
+/* live.js — v2.131.0 · the players in a room see each other live
+   ─────────────────────────────────────────────────────────────
+   The owner, 25 Dec 2026: "the games should really feel like they are
+   competing with other people. And should feel live, especially if
+   they're away from each other … see everyone's whereabouts, like what
+   are they thinking … even if it means being able to see each other's
+   cursors, with their avatar or name on it."
+
+   One file for every game, and for anything else people do together:
+   · pointers: in a lobby, between rounds and wherever a page says the
+     players are free, each player's avatar and name stands where they
+     point; on a phone it goes to where they tap or type;
+   · places: while they play, the page says which element a player has got
+     to, and they stand in it (Stamp the Word: the blank they are on);
+   · what they are doing, beside their name and over their car: typing,
+     thinking, on a run, a slip, away.
+
+   What goes over the wire: one short text, "lv", in the player's own
+   seat. A phone and a computer lay the same page out differently, so it
+   is never a place on the screen: it is a named part of the page and how
+   far across and down that part ("s3.50.40": the fourth seat card). Only
+   parts a page has listed are ever named, so a private card, a vote or a
+   word bank cannot be told on.
+
+   The free plan has 100 places and 10 GB a month, so:
+   · nothing is sent when nobody else is there to see it, when the page is
+     hidden, or when nothing changed;
+   · a pointer is sent at most every 0.8 to 1.9 seconds (longer in a fuller
+     room) and glides between; during a round the state rides along with
+     the progress the game writes anyway;
+   · "lv" alone never redraws the page (take() below).
+   Everything moves by transform. With reduced motion nothing glides. */
+(function(){
+"use strict";
+if (typeof document === "undefined" || !document.createElement) return;
+var FORM = /^(?:([a-z]{1,2}\d?)\.(\d{1,3})\.(\d{1,3})([tp]?)|(z)|h(\d{1,3})|(o)\d{1,3})$/;
+var THINK_MS = 5000, TYPE_MS = 2600, FADE_MS = 14000, SLIP_MS = 1800;
+var COLOUR = { dolphin: "#1874B4", wombat: "#8A5530", turtle: "#2F7F2C", cockatoo: "#A85B08", koala: "#4A4F57",
+  platypus: "#5A3A22", kookaburra: "#1F5FA8", magpie: "#2F353D", kangaroo: "#B5501A", wallaby: "#8B2E1E" };
+var page = null, layer = null, seen = {}, cursors = {}, lastSig = "", lastSeat = {}, ticker = 0;
+var out = { want: "", sent: "", at: 0, timer: 0, typingTill: 0, slips: 0, hot: 0 };
+
+function t(k, p){ return RRG.t(k, p); }
+function parse(v){
+  var m = typeof v === "string" ? FORM.exec(v) : null;
+  if (!m) return {};
+  if (m[1]) return { spot: m[1], x: Math.min(100, +m[2]), y: Math.min(100, +m[3]), typing: m[4] === "t", press: m[4] === "p" };
+  if (m[5]) return { away: true };
+  if (m[7]) return { slip: true };
+  return { hot: +m[6] };
+}
+function room(){ return page && page.room(); }
+function zone(){ var r = room(); return page && r && r.liveSee !== false ? page.zone(r) : "off"; }
+function others(r){
+  var me = page.me(), pl = (r && r.players) || {};
+  return Object.keys(pl).filter(function(id){ return id !== me && !pl[id].isBot && pl[id].online !== false; });
+}
+
+/* ── what this player sends ── */
+function gap(){ return 600 + 230 * others(room()).length; }
+function send(v, soon){
+  out.want = v;
+  if (out.timer){ if (!soon) return; clearTimeout(out.timer); }
+  out.timer = setTimeout(flush, Math.max(soon ? 60 : 0, out.at + gap() - Date.now()));
+}
+function flush(){
+  out.timer = 0;
+  var r = room(), ref = page && page.ref();
+  if (!r || !ref || out.want === out.sent || zone() === "off" || !others(r).length) return;
+  /* A host who has dropped out is about to be replaced: that changes the
+     whole room at once, and pointers going on would keep starting it over. */
+  if (((r.players || {})[r.hostId] || {}).online === false) return;
+  out.sent = out.want; out.at = Date.now();
+  ref.child("players/" + page.me() + "/lv").set(out.sent).catch(function(){});
+}
+/* During a round: the text to write along with the player's progress. */
+function ride(){
+  var v = document.hidden ? "z" : out.hot >= 3 ? "h" + Math.min(999, out.hot) : "";
+  out.want = out.sent = v; out.at = Date.now();
+  if (out.timer){ clearTimeout(out.timer); out.timer = 0; }
+  return v || null;
+}
+function spotOf(el){
+  if (!el || !el.closest) return null;
+  for (var i = 0; i < page.spots.length; i++){
+    var s = page.spots[i], hit = el.closest(s.sel);
+    if (!hit) continue;
+    if (s.no && el.closest(s.no)) return null;
+    if (!s.each) return { key: s.key, el: hit };
+    var n = Array.prototype.indexOf.call(hit.parentNode.children, hit);
+    return n >= 0 && n < 10 ? { key: s.key + n, el: hit } : null;
+  }
+  return null;
+}
+function point(el, x, y, flag, soon){
+  if (!page || zone() !== "free") return;
+  var s = spotOf(el);
+  if (!s) return;
+  var b = s.el.getBoundingClientRect();
+  if (!b.width || !b.height) return;
+  var px = Math.round(Math.max(0, Math.min(1, (x - b.left) / b.width)) * 100), py = Math.round(Math.max(0, Math.min(1, (y - b.top) / b.height)) * 100);
+  var was = parse(out.want);
+  if (!flag && was.spot === s.key && Math.abs(was.x - px) < 3 && Math.abs(was.y - py) < 5) return;
+  send(s.key + "." + px + "." + py + (flag || ""), soon);
+}
+var lastMove = 0;
+document.addEventListener("pointermove", function(e){
+  if (!page || e.pointerType === "touch" || Date.now() - lastMove < 120) return;
+  lastMove = Date.now();
+  if (Date.now() < out.typingTill) return;
+  point(e.target, e.clientX, e.clientY, "", false);
+}, { passive: true });
+document.addEventListener("pointerdown", function(e){ if (page) point(e.target, e.clientX, e.clientY, "p", true); }, { passive: true, capture: true });
+document.addEventListener("input", function(e){
+  if (!page || !e.target || !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || /^(checkbox|range)$/.test(e.target.type)) return;
+  var b = e.target.getBoundingClientRect(), first = Date.now() >= out.typingTill;
+  out.typingTill = Date.now() + TYPE_MS;
+  if (page.typing) page.typing(e.target);
+  if (first) point(e.target, b.left + b.width * 0.3, b.top + b.height * 0.3, "t", true);
+  clearTimeout(out.stop);
+  out.stop = setTimeout(function(){ if (/t$/.test(out.want)) send(out.want.slice(0, -1), true); }, TYPE_MS);
+}, { passive: true, capture: true });
+document.addEventListener("visibilitychange", function(){
+  if (!page || zone() === "off") return;
+  if (document.hidden){ out.back = out.want; out.at = 0; send("z", true); }
+  else { out.at = 0; send(out.want === "z" ? (/^[a-z]+\d?\./.test(out.back || "") ? out.back.replace(/[tp]$/, "") : "") : out.want, true); refresh(); }
+});
+
+/* ── what this player sees ── */
+/* A page hands every room it gets to take(). The live texts are lifted out
+   and kept here; true means nothing else changed, so there is nothing to
+   draw again. With ten people pointing, that is most of what arrives. */
+function take(r){
+  var pl = (r && r.players) || {}, now = Date.now(), moved = false;
+  Object.keys(pl).forEach(function(id){
+    var v = typeof pl[id].lv === "string" ? pl[id].lv : "";
+    delete pl[id].lv; delete pl[id].tk;   /* tk: a clock being set (tuneClock) */
+    var s = seen[id];
+    if (!s){ seen[id] = { v: v, at: v ? now - FADE_MS + 6000 : 0, step: now }; moved = moved || !!v; }
+    else if (s.v !== v){ s.v = v; s.at = now; s.fresh = true; moved = true; }
+  });
+  Object.keys(seen).forEach(function(id){ if (!pl[id]) delete seen[id]; });
+  var sig = JSON.stringify(r), same = sig === lastSig;
+  lastSig = sig;
+  if (same && moved) refresh();
+  return same;
+}
+/* The page says how far a player has got; a change means they are at it. */
+function step(id, n){
+  var s = seen[id] || (seen[id] = { v: "", at: 0, step: Date.now() });
+  if (s.n !== n){ s.n = n; s.step = Date.now(); }
+}
+function stateOf(id, p, done){
+  var s = seen[id];
+  if (!s || !p) return "";
+  if (p.online === false) return "off";
+  if (done) return "done";
+  var v = parse(s.v), now = Date.now();
+  if (v.away) return "away";
+  if (zone() === "play"){
+    if (v.slip && now - s.at < SLIP_MS) return "slip";
+    if (now - s.step >= THINK_MS) return "think";
+    return v.hot >= 3 ? "hot" + v.hot : "type";
+  }
+  if (v.spot && now - s.at < 20000){
+    if (v.typing && v.spot === "ch") return "chat";
+    var sp = page.spots.filter(function(q){ return q.key === v.spot || (q.each && v.spot.indexOf(q.key) === 0); })[0];
+    return sp && sp.say ? "at:" + sp.say : "";
+  }
+  return "";
+}
+function words(state){
+  if (!state) return "";
+  if (state.indexOf("hot") === 0) return t("lv.hot", { n: state.slice(3) });
+  if (state.indexOf("at:") === 0) return t("lv." + state.slice(3));
+  return t("lv." + state);
+}
+
+function L(){
+  if (layer) return layer;
+  layer = document.createElement("div");
+  layer.className = "lv-layer";
+  layer.setAttribute("aria-hidden", "true");
+  document.body.appendChild(layer);
+  return layer;
+}
+var ARROW = '<svg class="lv-arrow" viewBox="0 0 24 26" width="22" height="24"><path d="M3 2 L20 13 L12 14.4 L8.4 22.5 Z" fill="var(--lv)" stroke="#101114" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+function cursor(id, p){
+  var c = cursors[id];
+  if (!c){
+    c = document.createElement("div");
+    c.className = "lv-cur lv-new";
+    c.innerHTML = ARROW + '<span class="lv-who"><img alt=""><b></b><em><i></i><i></i><i></i></em></span>';
+    L().appendChild(c);
+    cursors[id] = c;
+  }
+  var rec = avatarById(p.avatarId) || avatarById(DEFAULT_AVATAR_ID), img = c.querySelector("img"), b = c.querySelector("b");
+  if (rec && img.getAttribute("src") !== rec.src) img.setAttribute("src", rec.src);
+  if (b.textContent !== (p.name || "")) b.textContent = p.name || "";
+  c.style.setProperty("--lv", COLOUR[p.avatarId] || "#1450C8");
+  return c;
+}
+function shown(el){
+  if (!el || !el.isConnected) return null;
+  var b = el.getBoundingClientRect();
+  return b.width && b.height ? b : null;
+}
+/* Where a named part is on THIS screen; on a phone the chat may be folded
+   into its button. */
+function find(key){
+  for (var i = 0; i < page.spots.length; i++){
+    var s = page.spots[i], el = null;
+    if (s.each){
+      if (!/\d$/.test(key) || key.slice(0, -1) !== s.key) continue;
+      el = document.querySelectorAll(s.sel)[+key.slice(-1)];
+    } else if (s.key === key) el = document.querySelector(s.sel);
+    else continue;
+    var b = shown(el);
+    if (b) return { b: b, fold: false };
+    el = s.fold && document.querySelector(s.fold);
+    b = shown(el);
+    return b ? { b: b, fold: true, fixed: getComputedStyle(el).position === "fixed" } : null;
+  }
+  return null;
+}
+function put(c, x, y, cls){
+  x = Math.round(x + window.scrollX); y = Math.round(y + window.scrollY);
+  var tf = "translate(" + x + "px," + y + "px)";
+  /* a name near the right edge opens to the left */
+  c.classList.toggle("lv-flip", x > window.scrollX + document.documentElement.clientWidth - 130);
+  if (c._tf !== tf){ c._tf = tf; c.style.transform = tf; }
+  if (c.dataset.as !== cls) c.dataset.as = cls;
+  if (c.classList.contains("lv-new")) requestAnimationFrame(function(){ requestAnimationFrame(function(){ c.classList.remove("lv-new"); }); });
+}
+function drop(id){ var c = cursors[id]; if (!c) return; delete cursors[id]; c.classList.add("lv-new"); setTimeout(function(){ c.remove(); }, 260); }
+function paint(){
+  var r = room(), z = zone(), keep = {}, now = Date.now(), pl = (r && r.players) || {}, me = page && page.me();
+  if (r && z === "free") others(r).forEach(function(id){
+    var s = seen[id], v = s && parse(s.v);
+    if (!v || !v.spot || now - s.at > FADE_MS) return;
+    var at = find(v.spot);
+    if (!at) return;
+    var c = cursor(id, pl[id]);
+    keep[id] = true;
+    put(c, at.b.left + at.b.width * (at.fold ? 0.2 : v.x / 100), at.b.top + at.b.height * (at.fold ? 0.1 : v.y / 100), "point");
+    c.classList.toggle("lv-typing", !!v.typing);
+    c.classList.toggle("lv-rest", now - s.at > 6000);
+    if (s.fresh && v.press){ c.classList.remove("lv-press"); void c.offsetWidth; c.classList.add("lv-press"); }
+    s.fresh = false;
+  });
+  if (r && z === "play" && page.carets){
+    var on = [];
+    page.carets(r).forEach(function(q){
+      if (q.id === me || !pl[q.id] || !q.el) return;
+      var b = shown(q.el);
+      if (!b) return;
+      var n = on.filter(function(e){ return e === q.el; }).length;
+      on.push(q.el);
+      if (n > 3) return;
+      var c = cursor(q.id, pl[q.id]);
+      keep[q.id] = true;
+      /* in a blank there is room to stand; by a word already there, only
+         under it; in the blank being filled in, at its far end */
+      var w = 18, x = q.at === "under" ? b.left + n * 11 : q.at === "end" ? b.right - 6 - n * 11 : b.left + (b.width - w) / 2 + n * 10;
+      put(c, x, q.at === "under" ? b.bottom - 6 : b.top + (b.height - w) / 2, q.at);
+      c.classList.toggle("lv-rest", stateOf(q.id, pl[q.id]) === "think" || stateOf(q.id, pl[q.id]) === "away");
+    });
+  }
+  Object.keys(cursors).forEach(function(id){ if (!keep[id]) drop(id); });
+}
+function says(){
+  var r = room(), z = zone(), pl = (r && r.players) || {}, me = page && page.me();
+  document.querySelectorAll("[data-lv-say]").forEach(function(el){
+    var id = el.getAttribute("data-lv-say"), p = pl[id];
+    var st = z === "off" || !p || id === me || p.heldOut || (p.isBot && z !== "play") ? "" : stateOf(id, p, page.done && page.done(r, id));
+    if (st === "off") st = "";   /* the seat says so itself */
+    var kind = st.replace(/\d+$/, "").replace(/^at:.*/, "at"), txt = words(st);
+    if (el.textContent !== txt) el.textContent = txt;
+    if (el.dataset.k !== kind) el.dataset.k = kind;
+  });
+}
+/* For the race: what to show over a player's car. */
+function over(id){
+  var r = room(), p = r && (r.players || {})[id];
+  if (!p || zone() !== "play" || id === page.me()) return "";
+  var st = stateOf(id, p, page.done && page.done(r, id));
+  return st === "think" || st === "away" || st === "slip" ? st : /^hot(\d+)/.test(st) && +st.slice(3) >= 10 ? "hot" : "";
+}
+var due = 0;
+function refresh(){
+  if (due || !page) return;
+  due = requestAnimationFrame(function(){ due = 0; if (!page) return; paint(); says(); if (page.painted) page.painted(); });
+}
+function reset(){
+  lastSig = ""; seen = {}; out.want = out.sent = ""; out.hot = 0; out.typingTill = 0;
+  if (out.timer){ clearTimeout(out.timer); out.timer = 0; }
+  Object.keys(cursors).forEach(drop);
+}
+window.addEventListener("resize", refresh);
+
+/* The server's clock, set properly. Firebase's own figure
+   (.info/serverTimeOffset) reads as late as the message that brought it was
+   slow: on a line a second behind, that player's round opened a second after
+   everyone else's. So a player's page writes the server's time to its own
+   seat a few times and halves the round trip, keeping the quickest. */
+function tuneClock(ref, set){
+  var best = null, n = 0, over = false;
+  (function once(){
+    if (over || n++ >= 4) return;
+    var t0 = Date.now(), p0 = performance.now();
+    ref.set(firebase.database.ServerValue.TIMESTAMP).then(function(){
+      var trip = performance.now() - p0;
+      return ref.once("value").then(function(s){
+        var v = s.val();
+        if (typeof v !== "number" || over) return;
+        if (!best || trip < best.trip){ best = { trip: trip, off: Math.round(v - (t0 + trip / 2)) }; set(best.off, trip); }
+        setTimeout(once, 500);
+      });
+    }).catch(function(){ setTimeout(once, 900); });
+  })();
+  return function(){ over = true; };
+}
+
+window.TPLive = {
+  /* { me, room, ref: functions; zone(room): "free" | "play" | "off";
+       spots: [{ key, sel, each, no, fold, say }], carets(room), done(room, id), typing(el), painted() } */
+  attach: function(o){
+    page = o;
+    if (!ticker) ticker = setInterval(function(){ if (room() && !document.hidden) refresh(); }, 1000);
+  },
+  take: take, reset: reset, refresh: refresh, step: step, over: over, ride: ride,
+  hot: function(n){ out.hot = n; },
+  slip: function(){ out.hot = 0; if (zone() === "play") send("o" + (out.slips = (out.slips + 1) % 1000), false); },
+  tuneClock: tuneClock,
+  zone: zone, _parse: parse, _state: stateOf, _out: out
+};
+})();

@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.131.0] — 2026-12-25 AEDT — The games feel live, and the race is the same on every screen
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.130.0). **Asked by:** the owner, 25 Dec 2026: "the games should really feel like they are competing with other people. And should feel live … being able to see each other's cursors, with their avatar or name on it"; the progress bar "can be implemented into" Stamp the Word; the 3D race and the flat one in step; typing "as soon as possible"; "fair and square no matter what device you're coming from". **Files:** live.js, live.css (NEW), race-bar.js, race3d.js, fast-victorious.html, stamp.html, app-common.js, app.css, sfx.js, tests/check-v21310.js (NEW), limits.js and seven older checks. EN + KO. No Firebase rules change. Impostor follows.
+
+- **See each other:** in the lobby and on the results, everyone's pointer moves with their avatar and name. On a phone the avatar goes to where you tap or type. During a round it shows who is typing, thinking, away or on a streak, and in Stamp each avatar stands at its own word. Places only: never a letter that was typed, never an answer. Hosts can switch it off ("See each other live"), and nothing glides with reduced motion.
+- **Stamp the Word has the same race** as Fast & Victorious: 3D where the device can draw it, the flat road everywhere else, and on phones above the verse, where it used to sit below the screen. A line under it says who is just ahead, and who you passed.
+- **One race on every device:** both roads take a car's place from the same sum of the moment itself, so dropped frames no longer cost ground, and your own car stands where the others see it. It used to run half a second ahead on your own screen. Three screens side by side: within 0.2% of the road, never a different leader.
+- **One moment to start:** the start is sent 1.5 seconds ahead and every page opens the box at that moment. Before, a slow line or a phone opened up to 1.3 seconds after the host. The clock is set by the round trip, because Firebase's own figure is late by as much as the line is slow. The opening line is 0.3 seconds shorter.
+- **Fair:** a slow phone's late opening is given back. In Stamp the last stamps before the bell count from a slow line too, and the first-stamp bonus goes to whoever stamped first, not to whoever's message arrived first.
+- **Data:** about 10% more in a round, 24 KB a minute in a full lobby (tests/limits.js).
+- **Check:** `tests/check-v21310.js`.
+
+---
+
 ## 🚀 [2.130.0] — 2026-12-25 AEDT — Impostor: ready to vote, co-hosts, the count, and its own sounds
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.129.0). **Asked by:** the owner, 25 Dec 2026: finish the talk sooner when everyone has decided; no name box for people who have a name; the good parts of Among Us; "suspicious sounds", "detective vibes", "hiding vibes"; "you should be able to have a host and co-host, no matter what game it is"; and to stress test it. **Files:** impostor.html, impostor-cine.js/.css, sfx.js, app-common.js, icons.js, stamp.html, fast-victorious.html, assets/sfx/imp-*.mp3 (new), tools/impostor-sounds.py (new), tests/check-v21300.js (new), check-v21000, check-v2947. EN + KO.

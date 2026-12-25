@@ -2025,11 +2025,19 @@ body.game-page.stamp-page #testPanel:not(.st-finished) .st-wait-line{ display:no
   body.game-page.stamp-page #testPanel #stRoundLine{ margin:0 0 4px; }
   body.game-page.stamp-page.in-round #testPanel .live-grade,
   body.game-page.stamp-page #testPanel .target-bar{ margin-bottom:6px; }
+  /* v2.131.0: the time left stands at the end of the points' row, which makes
+     room for the race where it can be seen */
+  body.game-page.stamp-page.in-round #testPanel .live-grade:not([hidden]){ min-height:34px; margin-bottom:0; padding-right:78px; flex-wrap:nowrap; align-items:center; }
+  body.game-page.stamp-page.in-round #testPanel .live-grade:not([hidden]) .lg-chip{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:0 1 auto; }
+  body.game-page.stamp-page.in-round #testPanel .live-grade:not([hidden]) .lg-chip.ok{ flex:none; }
+  body.game-page.stamp-page.in-round #testPanel .live-grade:not([hidden]) + .target-bar{ margin-top:-34px; }
+  body.game-page.stamp-page.in-round #testPanel .live-grade:not([hidden]) + .target-bar #stClockLabel{ visibility:hidden; }
   body.game-page.stamp-page .st-verse{ line-height:1.75; padding:10px 14px; font-size:1.15rem; min-height:0; }
   body.game-page.stamp-page #stageMain .st-chip{ padding:8px 12px; min-height:44px; }
   body.game-page.stamp-page .st-input-row input{ min-width:0; }
-  /* the race rides under the words on a phone, never between them */
-  body.game-page.stamp-page #testPanel .racebar{ order:5; }
+  /* v2.131.0: the race stands above the verse. It used to come after
+     everything else, below the edge of the screen, so nobody saw it. */
+  body.game-page.stamp-page.in-round #testPanel .racebar{ margin-top:2px; }
 }
 /* the players beside a round: small round buttons, so every name shows */
 body.game-page .sd-rail-players .seat-card .player-line{ gap:6px; }

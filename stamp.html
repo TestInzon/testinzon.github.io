@@ -35,13 +35,13 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.130.0">
-<link rel="stylesheet" href="status.css?v=2.130.0">
-<link rel="stylesheet" href="icons.css?v=2.130.0">
-<script src="icons.js?v=2.130.0"></script>
-<script src="ach-toast.js?v=2.130.0"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.130.0">
-<link rel="stylesheet" href="verse-picker.css?v=2.130.0">
+<link rel="stylesheet" href="app.css?v=2.131.0">
+<link rel="stylesheet" href="status.css?v=2.131.0">
+<link rel="stylesheet" href="icons.css?v=2.131.0">
+<script src="icons.js?v=2.131.0"></script>
+<script src="ach-toast.js?v=2.131.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.131.0">
+<link rel="stylesheet" href="verse-picker.css?v=2.131.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -95,18 +95,19 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.130.0">
-<link rel="stylesheet" href="still-here.css?v=2.130.0">
-<link rel="stylesheet" href="stamp-film.css?v=2.130.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.130.0">
-<script src="nav-groups.js?v=2.130.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.131.0">
+<link rel="stylesheet" href="still-here.css?v=2.131.0">
+<link rel="stylesheet" href="stamp-film.css?v=2.131.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.131.0">
+<script src="nav-groups.js?v=2.131.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.130.0">
-<script src="sfx.js?v=2.130.0"></script>
-<script src="conn.js?v=2.130.0"></script>
-<script src="liquid-glass.js?v=2.130.0" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.130.0">
-<script src="lobby.js?v=2.130.0"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.131.0">
+<script src="sfx.js?v=2.131.0"></script>
+<script src="conn.js?v=2.131.0"></script>
+<script src="liquid-glass.js?v=2.131.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.131.0">
+<link rel="stylesheet" href="live.css?v=2.131.0">
+<script src="lobby.js?v=2.131.0"></script>
 </head>
 <body class="game-page stamp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -626,6 +627,11 @@ try {
             <label class="lv3-set-main" for="stLobbyBankToggle"><span class="lv3-set-label" data-i18n="st.lv.bank">Word bank</span><span class="lv3-set-val lv3-set-small" data-i18n="st.lv.bankSub">Tap the missing words from a list</span></label>
             <input type="checkbox" id="stLobbyBankToggle" checked>
           </div>
+          <div class="lv3-set switch-row" id="lobbySeeRow">
+            <span class="lv3-set-ic lv3-ic-eye" aria-hidden="true"></span>
+            <label class="lv3-set-main" for="lobbySee"><span class="lv3-set-label" data-i18n="sd.lv.see">See each other live</span><span class="lv3-set-val lv3-set-small" data-i18n="sd.lv.seeSub">Everyone's avatar shows where they are and what they're doing</span></label>
+            <input type="checkbox" id="lobbySee" checked>
+          </div>
         </div>
       </div>
     </div>
@@ -790,7 +796,7 @@ try {
        the v2.28.0 points rows; the points themselves still
        ride the player list's pills and the scoreboard, as
        they always have. -->
-  <div class="racebar" id="stRace" hidden></div>
+  <div class="racebar" id="stRace" data-slim hidden></div>
   <!-- v2.39.0 (note #19): the finished-sequence wait line.
        Its box is reserved from the round's first render
        (min-height in app.css), so the words landing when
@@ -837,20 +843,21 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.130.0"></script>
-<script src="translations-niv1984.js?v=2.130.0"></script>
-<script src="translations-korean.js?v=2.130.0"></script>
-<script src="firebase-config.js?v=2.130.0"></script>
-<script src="status.js?v=2.130.0"></script>
-<script src="app-common.js?v=2.130.0"></script>
-<script src="still-here.js?v=2.130.0"></script>
-<script src="race-bar.js?v=2.130.0"></script>
-<script src="fair.js?v=2.130.0"></script>
-<script src="stamp-words.js?v=2.130.0"></script>
-<script src="stamp-film.js?v=2.130.0"></script>
+<script src="translations-niv2011.js?v=2.131.0"></script>
+<script src="translations-niv1984.js?v=2.131.0"></script>
+<script src="translations-korean.js?v=2.131.0"></script>
+<script src="firebase-config.js?v=2.131.0"></script>
+<script src="status.js?v=2.131.0"></script>
+<script src="app-common.js?v=2.131.0"></script>
+<script src="still-here.js?v=2.131.0"></script>
+<script src="race-bar.js?v=2.131.0"></script>
+<script src="live.js?v=2.131.0"></script>
+<script src="fair.js?v=2.131.0"></script>
+<script src="stamp-words.js?v=2.131.0"></script>
+<script src="stamp-film.js?v=2.131.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.130.0"></script>
+<script src="safe.js?v=2.131.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -1240,7 +1247,7 @@ function mpServerNow(){
 // and a short pause before "Three". The count is READY + 3 numerals.
 const MP_COUNTDOWN_BEAT_MS = 800;
 const MP_COUNTDOWN_NUM_MS = 3 * MP_COUNTDOWN_BEAT_MS;
-const MP_COUNTDOWN_READY_MS = 2400;
+const MP_COUNTDOWN_READY_MS = 2100;   // v2.131.0: was 2400; the longer line, English, is 2.06 s
 const MP_COUNTDOWN_MS = MP_COUNTDOWN_READY_MS + MP_COUNTDOWN_NUM_MS;
 // v2.66.1 (the owner, 23 Dec 2026: "only before the first"): the READY beat
 // and its line open a match only; every later round counts 3-2-1.
@@ -1559,6 +1566,7 @@ function stSeatReset(updates, id, points){
   updates["players/" + id + "/stVerse"] = null;
   updates["players/" + id + "/stWord"] = null;
   updates["players/" + id + "/stWords"] = null;
+  updates["players/" + id + "/stFin"] = null;
 }
 function stRenderReadyStart(room, canManage, players){
   // v2.36.0 (Wave 2): the Ready button rendering is gone with
@@ -1568,7 +1576,7 @@ function stRenderReadyStart(room, canManage, players){
   $("mpStartBtn").classList.toggle("hidden", !canManage || room.status !== "lobby");
   $("mpStartBtn").disabled = !(canManage && players.length >= 1 && room.status === "lobby");
   $("mpStartBtn").textContent = RRG.t("sd.lv.start");
-  $("mpCancelStartBtn").classList.toggle("hidden", !(canManage && room.status === "starting"));
+  $("mpCancelStartBtn").classList.toggle("hidden", !(canManage && room.status === "starting" && !room.gate));
 }
 // v2.92.0: one drawing at a time. A write made while the room is being drawn
 // (a bot's first word count, a healed seat) reaches this page's own listener
@@ -1647,6 +1655,9 @@ function mpDrawRoom(room){
     (room.status === "finished" || room.status === "scoreboard") ? RRG.t("sd.matchFinished") :
     room.status === "starting" ? RRG.t("sd.matchStarting") : RRG.t("sd.lv.title");
   stRenderLobbySettings(room, canManage);
+  // v2.131.0: the room's "See each other live", on unless switched off
+  $("lobbySee").checked = room.liveSee !== false;
+  $("lobbySee").disabled = !(canManage && room.status === "lobby");
   mpSetPassageLocked(true);
   // v2.93.0: the room's passage, on every change. This passed the whole
   // room, so the pickers went blank and Preview opened empty.
@@ -1706,7 +1717,8 @@ function mpDrawRoom(room){
     return '<li data-pid="' + escapeHTML(p.playerId) + '" data-player-row="' + escapeHTML(p.playerId) + '" class="' + rowCls + '"><span class="player-line">' +
       avatarHTML(p) +
       '<span class="seat-main"><span class="seat-name"><b>' + escapeHTML(p.name || RRG.t("shell.player")) + "</b>" +
-      (window.TPLobby ? TPLobby.badgeHTML(p) : (p.isHost ? RRG.t("sd.hostTag") : (p.isCoHost ? RRG.t("sd.coHostTag") : ""))) + "</span></span>" +
+      (window.TPLobby ? TPLobby.badgeHTML(p) : (p.isHost ? RRG.t("sd.hostTag") : (p.isCoHost ? RRG.t("sd.coHostTag") : ""))) + "</span>" +
+      '<span class="lv-say" data-lv-say="' + escapeHTML(p.playerId) + '"></span></span>' +
       (state ? '<span class="seat-pill ' + pillCls + '" data-pill></span>' : "") +
       acctAddButtonHTML(p) +
       (showBotRemove ? '<button type="button" class="bot-remove" data-remove-bot="' + escapeHTML(p.playerId) + '" aria-label="' + escapeHTML(RRG.t("sd.removeBot")) + '">✕</button>' : "") +
@@ -1724,6 +1736,8 @@ function mpDrawRoom(room){
   });
   sdStage.prevPlayers = {};
   players.forEach(function(p){ sdStage.prevPlayers[p.playerId] = true; });
+  players.forEach(function(p){ if (window.TPLive) TPLive.step(p.playerId, p.stWords || 0); });
+  if (window.TPLive) TPLive.refresh();
   mpRenderSessionBoard(room);
   stRenderReadyStart(room, canManage, players);
   botSyncPanel(room, players);
@@ -1817,6 +1831,9 @@ function mpDrawRoom(room){
 
 function mpResetLocal(message){
   const guestLeft = !!mpState.room && !mpState.isHost;
+  mpGateDrop();
+  if (mpTuneStop){ mpTuneStop(); mpTuneStop = null; }
+  if (window.TPLive) TPLive.reset();
   botStopAll();
   stStopClock(); stStopBeat(); stUnwatchClaims(); stRecapStop();
   stPlay = null;
@@ -1901,6 +1918,7 @@ function mpOnRoomValue(snapshot){
     return;
   }
   const room = snapshot.val();
+  if (window.TPLive && TPLive.take(room)) return;   // only somebody's pointer moved
   if (room && room.status === "closed"){
     // v2.5.2: a room closed by the old lobby deadline (Live) says so;
     // any other close reads as the host closing the room, as before.
@@ -1913,12 +1931,15 @@ function mpOnRoomValue(snapshot){
   }
   // v2.129.0 (fair.js): points nobody could have by now are cut to what is possible.
   try { TPFair.stamps(room, { points: function(run){ return stWordPoints(run, false); }, verse: ST_SCORES.verse + ST_SCORES.firstStamp, now: mpServerNow() }); } catch(e){}
-  mpRenderRoom(room);
+  mpRenderRoom(mpGateHold(room));
 }
 function mpAttachRoom(ref, code, isHost, name, returning){
   mpState.roomRef = ref; mpState.roomCode = code; mpState.isHost = isHost;
   mpState.playerName = name; mpState.active = true; mpState.leaving = false;
   mpState.lobbyRound = null; mpState.playingRound = null;
+  if (window.TPLive) TPLive.reset();
+  mpGateDrop();
+  rrgRace3DLoad();
   // Item 4: record the live session so every other page's top bar can
   // offer "↩ Return to Session". Cleared in mpResetLocal. v2.16.0: the
   // record also carries this tab's seat token (see the seat-token
@@ -1937,11 +1958,53 @@ function mpAttachRoom(ref, code, isHost, name, returning){
   ref.on("value", mpOnRoomValue, function(error){
     mpSetGameStatus(RRG.t("sd.connProblem", { msg: (error && error.message ? error.message : RRG.t("sd.connFallback")) }));
   });
+  mpTuneClock();
 }
 // v2.52.0 (conn.js): a tab in a match or lobby never lets go of its
 // live connection, hidden or idle, so nobody is dropped mid-match.
 window.__tpConnHold = function(){ return !!(mpState && mpState.active); };
 // v2.110.0: the "Still here?" question (still-here.js).
+// ── v2.131.0: the players see each other live (live.js) ──
+$("lobbySee").addEventListener("change", function(){
+  const on = this.checked;
+  if (mpState.roomRef && mpState.room && mpState.room.status === "lobby" && mpCanManage())
+    mpState.roomRef.child("liveSee").set(on ? null : false).catch(function(){ $("lobbySee").checked = mpState.room.liveSee !== false; });
+  else this.checked = !(mpState.room && mpState.room.liveSee === false);
+});
+if (window.TPLive) TPLive.attach({
+  me: function(){ return mpState.playerId; },
+  room: function(){ return mpState.active && !mpState.leaving ? mpState.room : null; },
+  ref: function(){ return mpState.roomRef; },
+  zone: function(room){
+    if (room.status === "starting") return "off";
+    if (room.status !== "playing") return "free";
+    const st = $("stageRoot").dataset.stage;
+    return stPlay && !stPlay.finished && st === "round" ? "play" : "free";
+  },
+  // The parts of the page a pointer can be on. The reciting panel, the word
+  // bank and the answers are not in the list, so they are never told on.
+  spots: [
+    { key: "s", sel: "#mpPlayerList > li", each: true },
+    { key: "ch", sel: "#chatWrap", fold: "#sdChatPill" },
+    { key: "pa", sel: ".lv3-set-passage", say: "set" },
+    { key: "st", sel: ".lv3-setgrid", say: "set" },
+    { key: "cd", sel: "#shareBlock" },
+    { key: "bd", sel: "#recapPanel" },
+    { key: "sc", sel: "#leaderboardPanel" },
+    { key: "wt", sel: "#waitingPanel" },
+    { key: "lb", sel: "#lobbyPanel" }
+  ],
+  // Where the others are in this verse: at the blank they have got to. It
+  // shows how far they are, never a word.
+  carets: function(room){
+    if (!stPlay || stPlay.solo || stPlay.finished) return [];
+    const blanks = $("stVerse").querySelectorAll(".st-blank, .st-filled");
+    return mpPlayerEntries(room).filter(function(p){ return p.playerId !== mpState.playerId && !p.heldOut && p.online !== false && (p.stVerse || 0) === stPlay.verseIdx && blanks[p.stWord || 0]; })
+      .map(function(p){ const n = p.stWord || 0; return { id: p.playerId, el: blanks[n], at: n < stPlay.wordIdx ? "under" : n === stPlay.wordIdx ? "end" : "in" }; });
+  },
+  done: function(room, id){ return !!(room.stampRound && stSeatDone(room, (room.players || {})[id] || {})); },
+  painted: function(){ if (mpState.room && mpState.room.status === "playing") stRenderRace(mpState.room); }
+});
 TPStill.watch({
   inLobby: function(){ return mpState.active && !mpState.leaving && mpState.room && mpState.room.status === "lobby"; },
   ref: function(){ return mpState.roomRef; },
@@ -2127,6 +2190,33 @@ function mpClearStartTimers(){
   (mpState.startTimers || []).forEach(function(t){ clearTimeout(t); });
   mpState.startTimers = [];
 }
+// v2.131.0: the server's clock, set by round trips (live.js, tuneClock) once in
+// a room and again after a dropped line. Until then, Firebase's own figure.
+let mpTuneStop = null;
+function mpTuneClock(){
+  if (mpTuneStop) mpTuneStop();
+  mpTuneStop = null;
+  if (window.TPLive && mpState.active && mpState.roomRef && mpState.playerId)
+    mpTuneStop = TPLive.tuneClock(mpState.roomRef.child("players/" + mpState.playerId + "/tk"), function(off){ mpState.serverOffsetMs = off; });
+}
+// v2.131.0 (the owner, 25 Dec 2026: "start their typing … as soon as
+// possible", "fair and square no matter what device"): the round reaches
+// every device about a second and a half before it starts, and each opens it
+// by the server's clock at the one shared moment. It used to open when the
+// message arrived, after the count, so a slow connection lost that time
+// while the round's clock was already running. Until the moment comes the
+// page is shown the count it is in the middle of.
+const MP_START_LEAD_MS = 1500;
+const mpGate = { room: null, timer: 0 };
+function mpGateDrop(){ clearTimeout(mpGate.timer); mpGate.timer = 0; mpGate.room = null; }
+function mpGateHold(room){
+  mpGateDrop();
+  const now = mpServerNow() || Date.now(), left = room.status === "playing" && typeof room.startedAt === "number" ? room.startedAt - now : 0;
+  if (left <= 15 || left > 8000) return room;
+  mpGate.room = room;
+  mpGate.timer = setTimeout(function(){ const r = mpGate.room; mpGate.room = null; if (r && mpState.active) mpRenderRoom(mpGateHold(r)); }, left);
+  return Object.assign({}, room, { status: "starting", startAt: room.startedAt, gate: true });
+}
 function mpStillStarting(){
   return !!(mpState.active && mpState.room && mpState.room.status === "starting");
 }
@@ -2157,7 +2247,7 @@ async function mpStartMatch(){
     mpClearStartTimers();
     mpState.startTimers.push(setTimeout(function(){
       if (mpStillStarting() && mpState.room) mpCompleteStart(mpState.room);
-    }, MP_COUNTDOWN_MS));
+    }, MP_COUNTDOWN_MS - MP_START_LEAD_MS));
   } catch(e){
     mpSetGameStatus(RRG.t("sd.startFailed"));
   }
@@ -2180,9 +2270,12 @@ async function mpCompleteStart(room){
   const seq = stBuildRound(room.passage, settings, room.matchRound || 1, mpState.roomCode + "|" + (room.round || 1),
     // v2.98.0: a match's first round opens the passage; the rest carry on.
     (room.matchRound || 1) > 1 ? room.stNext : 0);
+  // v2.131.0: the round is timed from the moment it opens, for everyone.
+  const now = mpServerNow() || Date.now();
+  const goAt = typeof room.startAt === "number" ? Math.max(room.startAt, now) : now;
   const updates = {
     status: "playing",
-    startedAt: typeof room.startAt === "number" ? room.startAt : Date.now(),
+    startedAt: goAt,
     startAt: null,
     stampRound: {
       matchRound: room.matchRound || 1,
@@ -2190,9 +2283,9 @@ async function mpCompleteStart(room){
       masks: seq.masks,
       start: (room.matchRound || 1) > 1 ? (room.stNext || 0) : 0,
       // v2.114.0: a whole passage has no deadline until it is done.
-      at: mpServerNow() || Date.now(),
+      at: goAt,
       lenSec: settings.roundLenSec,
-      endsAt: settings.whole ? null : (mpServerNow() || Date.now()) + settings.roundLenSec * 1000
+      endsAt: settings.whole ? null : goAt + settings.roundLenSec * 1000
     },
     claims: null
   };
@@ -2203,14 +2296,14 @@ async function mpCompleteStart(room){
   });
   try {
     await mpState.roomRef.update(updates);
-    chatPushEventT("sd.matchStarted");
+    setTimeout(function(){ chatPushEventT("sd.matchStarted"); }, Math.max(0, goAt - now));
   } catch(e){
     try { mpState.roomRef.child("startLock").remove(); } catch(e2){}
     mpSetGameStatus(RRG.t("sd.startFailed"));
   }
 }
 async function mpCancelStart(){
-  if (!mpState.roomRef || !mpState.room || mpState.room.status !== "starting") return;
+  if (!mpState.roomRef || !mpState.room || mpState.room.status !== "starting" || mpState.room.gate) return;
   if (!mpCanManage()) return;
   mpClearStartTimers();
   try {
@@ -2775,7 +2868,7 @@ function stPlayNew(verses, masks){
     log: {}, best: 0, logKey: "" };
 }
 function stExpected(){
-  if (!stPlay || stPlay.finished) return null;
+  if (!stPlay || stPlay.finished || stPlay.over) return null;   // over: the time is up
   const verse = stPlay.verses[stPlay.verseIdx];
   const mask = stPlay.masks[stPlay.verseIdx] || [];
   if (!verse || stPlay.wordIdx >= mask.length) return null;
@@ -2967,6 +3060,7 @@ function stRenderVerse(){
   const refLine = RRG.refText("Revelation " + verse.c + ":" + verse.v) + (stPlay.ver ? " · " + RRG.verName(stPlay.ver) : "");
   box.innerHTML = '<div class="st-verse-ref">' + escapeHTML(refLine) + "</div>" + html;
   box.setAttribute("data-heat", String(stHeat(stSfx.run)));
+  if (window.TPLive && !stPlay.solo) TPLive.refresh();
   // The next verse slides in under the sealed one, already in play.
   const verseKey = stPlay.verseIdx + "|" + stPlay.masks.length + "|" + (stPlay.solo ? (stSolo ? stSolo.round : 0) : stPlay.logKey);
   if (box._verse !== verseKey){ box._verse = verseKey; box.classList.remove("sf-in"); void box.offsetWidth; box.classList.add("sf-in"); }
@@ -3007,6 +3101,7 @@ function stWrongWord(el){
   if (!el) return;
   sfx(stSfx.run >= 5 ? "streakLost" : "stampBad");
   stSfx.run = 0;
+  if (window.TPLive && !stPlay.solo) TPLive.slip();
   stLogNote("m", stExpectedIdx());
   el.classList.remove("st-shake");
   void el.offsetWidth;
@@ -3046,12 +3141,14 @@ function stWriteProgress(immediate){
     // v2.93.0: a write still waiting when its round closed must not
     // land on the next one (it also threw on a cleared round).
     if (!mpState.roomRef || stPlay !== play) return;
+    play.told = play.words;
     mpState.roomRef.child("players/" + mpState.playerId).update({
       // v2.39.0: stWords rides along — stamped words so
       // far, the race bar's per-seat progress signal.
       // v2.93.0: stWord, the place in the verse, so a refresh
       // comes back to the same word with the same points.
-      stRound: stPlay.points, stVerse: stPlay.verseIdx, stWord: stPlay.wordIdx, stWords: stPlay.words
+      stRound: stPlay.points, stVerse: stPlay.verseIdx, stWord: stPlay.wordIdx, stWords: stPlay.words,
+      lv: window.TPLive ? TPLive.ride() : null
     }).catch(function(){});
   };
   if (immediate){ if (stPlay.writeTimer) clearTimeout(stPlay.writeTimer); write(); return; }
@@ -3069,16 +3166,29 @@ function stAfterProgress(){
 function stClaimFirst(verseIdx){
   if (!stPlay || stPlay.solo || !mpState.roomRef || !mpState.room) return;
   const mr = mpState.room.matchRound || 1, play = stPlay;
-  mpState.roomRef.child("claims/" + mr + "/" + verseIdx).transaction(function(cur){
-    return cur ? undefined : { by: mpState.playerId, at: firebase.database.ServerValue.TIMESTAMP };
-  }).then(function(res){
-    if (res && res.committed && res.snapshot && res.snapshot.val() &&
-        res.snapshot.val().by === mpState.playerId && stPlay === play){
+  const ref = mpState.roomRef.child("claims/" + mr + "/" + verseIdx);
+  play.claimTill = Math.max(play.claimTill || 0, Date.now() + ST_CLAIM_MS + 100);
+  ref.transaction(stClaim(mpState.playerId, mpNowEst())).then(function(res){
+    if (!res || !res.committed) return;
+    setTimeout(function(){
+      const now = ((((mpState.room || {}).claims || {})[mr] || {})[verseIdx] || {}).by;
+      if (stPlay !== play || now !== mpState.playerId) return;
       stPlay.points += ST_SCORES.firstStamp;
       stFeedback(RRG.t("st.firstYou"));
       stAfterProgress();
-    }
+    }, ST_CLAIM_MS);
   }).catch(function(){});
+}
+// v2.131.0: first is whoever finished the verse first, not whoever's message
+// got there first: a claim carries its moment (t, the server's clock), and for
+// a second and a half an earlier one takes its place. Then the bonus lands.
+const ST_CLAIM_MS = 1500;
+function stClaim(by, t){
+  return function(cur){
+    if (!cur) return { by: by, t: t, at: firebase.database.ServerValue.TIMESTAMP };
+    if (cur.by === by || typeof cur.t !== "number" || typeof cur.at !== "number" || t >= cur.t || mpNowEst() - cur.at > ST_CLAIM_MS - 300) return undefined;
+    return { by: by, t: t, at: cur.at };
+  };
 }
 let stClaimsRef = null, stClaimsCb = null;
 function stWatchClaims(room){
@@ -3087,10 +3197,14 @@ function stWatchClaims(room){
   const mr = room.matchRound || 1;
   stClaimsRef = mpState.roomRef.child("claims/" + mr);
   stClaimsCb = stClaimsRef.on("child_added", function(snap){
-    const claim = snap.val() || {};
-    if (!claim.by || claim.by === mpState.playerId) return;
-    const p = (room.players || {})[claim.by] || {};
-    RRG.toast(RRG.t("st.firstStamp", { name: p.name || RRG.t("shell.player") }));
+    const key = snap.key, old = snap.val() || {};
+    if (typeof old.at === "number" && mpNowEst() - old.at > 6000) return;   // from before a refresh
+    setTimeout(function(){
+      const claim = (((mpState.room || {}).claims || {})[mr] || {})[key] || {};
+      if (!claim.by || claim.by === mpState.playerId) return;
+      const p = (mpState.room.players || {})[claim.by] || {};
+      RRG.toast(RRG.t("st.firstStamp", { name: p.name || RRG.t("shell.player") }));
+    }, ST_CLAIM_MS);
   });
 }
 function stUnwatchClaims(){
@@ -3124,6 +3238,7 @@ function stStampWord(){
   const hinted = stHinted();
   if (!hinted) stSfx.run++;
   stPlay.best = Math.max(stPlay.best, stSfx.run);
+  if (window.TPLive && !stPlay.solo) TPLive.hot(stSfx.run);
   if (hinted) sfx("stamp");
   else if (stSfx.run === 5 || stSfx.run === 10 || stSfx.run === 20) sfx("streak", { level: stSfx.run === 5 ? 1 : stSfx.run === 10 ? 2 : 3 });
   else sfx("stamp");
@@ -3298,8 +3413,10 @@ function stRaceRows(room){
     if (p.heldOut) return;
     let words, finished = false;
     if (p.playerId === mpState.playerId && stPlay && !stPlay.solo){
-      words = stPlay.words;
-      finished = !!stPlay.finished;
+      // v2.131.0: your own car stands where the room was last told you are, so
+      // it is at the same place on every screen (as in Fast & Victorious).
+      words = stPlay.told === undefined ? stPlay.words : stPlay.told;
+      finished = !!stPlay.finished && words >= stPlay.words;
     } else {
       words = typeof p.stWords === "number" ? p.stWords : 0;
       finished = words >= total || (verseCount > 0 && (p.stVerse || 0) >= verseCount);
@@ -3316,8 +3433,9 @@ function stRaceRows(room){
 function stPaintRace(shell, rows){
   // v2.62.1 (the owner, 23 Dec 2026): the same character vehicles as Fast &
   // Victorious (race-bar.js), in place of the truck.
-  rrgRaceBarPaint(shell, rows);
+  rrgRacePaint(shell, rows, stRaceTotal(mpState.room));   // v2.131.0: 3D or flat, as in Fast & Victorious
 }
+document.addEventListener("race3d-ready", function(){ if (mpState.room) stRenderRace(mpState.room); });
 function stRenderRace(room){
   if (!room) return;
   const rows = stRaceRows(room);
@@ -3441,6 +3559,7 @@ function stClockStart(room){
 function stStopClock(){
   if (mpState.stClockTimer){ clearInterval(mpState.stClockTimer); mpState.stClockTimer = null; }
 }
+function mpNowEst(){ return mpServerNow() || Date.now(); }
 function stClockTick(roomArg){
   const room = mpState.room || roomArg;
   if (!room || room.status !== "playing" || !room.stampRound){ stStopClock(); return; }
@@ -3451,12 +3570,13 @@ function stClockTick(roomArg){
     stWholeWait(room, now);
     return;
   }
-  const remain = room.stampRound.endsAt - now;
+  const remain = room.stampRound.endsAt + (!whole && stPlay && stPlay.late || 0) - now;
   if (whole) stRenderElapsed(now - (room.stampRound.at || now));
   else stRenderClock(remain, room.stampRound.lenSec);
   if (remain <= 0){
     stStopClock();
-    stWriteProgress(true);
+    if (stPlay) stPlay.over = true;
+    stWriteFinal();
     const inp = $("stInput");
     if (inp) inp.disabled = true;
     if (stPlay) stFilm("over", RRG.t(stPlay.finished ? "st.allSealed" : whole ? "st.wholeStop" : "st.time"), stPlay.finished);
@@ -3464,8 +3584,38 @@ function stClockTick(roomArg){
     // still playing a moment later banks it instead (the
     // status claim inside stBankRound makes it exactly once).
     // (v2.93.0: everyone else's turn is stStepInArm's.)
-    if (mpState.isHost) setTimeout(function(){ if (mpState.room) stBankRound(mpState.room); }, 350);
+    if (mpState.isHost) stBankWhenIn();
   }
+}
+// v2.131.0 (the owner: "fair and square no matter what device"): the points
+// were added up a third of a second after the time ran out, with whatever had
+// arrived by then, so on a weak connection the last words stamped in time
+// didn't count. Each device now says when all of its round is in (stFin), and
+// the host adds up once everyone present has, or after two and a half seconds.
+const ST_LATE_MS = 2500;
+function stWriteFinal(){
+  const play = stPlay, room = mpState.room;
+  if (!play || play.solo || !mpState.roomRef || !room) return;
+  const round = room.round || 1, wait = Math.max(0, (play.claimTill || 0) - Date.now());
+  stWriteProgress(true);
+  setTimeout(function(){
+    if (!mpState.roomRef || stPlay !== play) return;
+    if (wait) stWriteProgress(true);
+    mpState.roomRef.child("players/" + mpState.playerId + "/stFin").set(round).catch(function(){});
+  }, wait);
+}
+function stAllIn(room){
+  return mpPlayerEntries(room).every(function(p){ return p.isBot || p.heldOut || p.online === false || p.stFin === (room.round || 1); });
+}
+function stBankWhenIn(){
+  const from = Date.now(), round = (mpState.room || {}).round || 1;
+  const look = function(){
+    const room = mpState.room;
+    if (!mpState.active || !room || room.status !== "playing" || (room.round || 1) !== round) return;
+    if (Date.now() - from >= ST_LATE_MS || (Date.now() - from >= 300 && stAllIn(room))) stBankRound(room);
+    else setTimeout(look, 80);
+  };
+  look();
 }
 // v2.93.0: everyone has stamped everything, so nobody is left to race
 // the clock for: the round ends now instead of sitting out its time.
@@ -3546,7 +3696,7 @@ function stStepInArm(room){
     (room.status === "scoreboard" || room.status === "finished") ? room.beatEndsAt : null;
   if (typeof due !== "number") return;
   const status = room.status, round = room.round || 1;
-  const wait = Math.max(0, due - (mpServerNow() || Date.now())) + stStepInDelay(room);
+  const wait = Math.max(0, due - (mpServerNow() || Date.now())) + stStepInDelay(room) + (status === "playing" ? ST_LATE_MS : 0);
   mpState.stepInTimer = setTimeout(function(){
     mpState.stepInTimer = null;
     const now = mpState.room;
@@ -3681,7 +3831,7 @@ async function stAdvanceRound(room){
   mpClearStartTimers();
   mpState.startTimers.push(setTimeout(function(){
     if (mpStillStarting() && mpState.room) mpCompleteStart(mpState.room);
-  }, mpCountdownMs(true)));
+  }, mpCountdownMs(true) - MP_START_LEAD_MS));
 }
 // ── The scoreboard (between rounds and at the end) ──
 function stRenderScoreboard(room){
@@ -4666,10 +4816,14 @@ function stBotWordDelayMs(difficultyKey, rand){
    v2.30.0: the fallback follows the registry again — the
    cast of ten. */
 const BOT_AVATAR_FALLBACK = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "magpie", "kangaroo", "wallaby"];
-function botRandomAvatarId(rand){
+// v2.131.0: one nobody in the room has, while there is one, so that faces on
+// the road and in the verse can be told apart.
+function botRandomAvatarId(rand, used){
   const rng = rand || Math.random;
   const ids = (typeof AVATARS !== "undefined" && AVATARS && AVATARS.length)
     ? AVATARS.map(function(a){ return a.id; }) : BOT_AVATAR_FALLBACK;
+  const free = ids.filter(function(id){ return (used || []).indexOf(id) < 0; });
+  if (free.length) return free[Math.floor(rng() * free.length)];
   return ids[Math.floor(rng() * ids.length)];
 }
 // Shows/hides the host's Add-a-bot control and reflects the
@@ -4721,7 +4875,7 @@ async function mpAddBot(difficultyKey){
   }
   const botId = mpMakeId("bot");
   const record = {
-    name: name, avatarId: botRandomAvatarId(null), isHost: false,
+    name: name, avatarId: botRandomAvatarId(null, Object.keys(players).map(function(id){ return players[id].avatarId; })), isHost: false,
     online: true, joinedAt: mpServerNow() || Date.now(),
     isBot: true, difficulty: difficultyKey
   };
@@ -4830,13 +4984,15 @@ function botTick(botId){
     if (sim.wordIdx >= mask.length){
       sim.points += ST_SCORES.verse;
       const doneIdx = sim.verseIdx;
-      mpState.roomRef.child("claims/" + (room.matchRound || 1) + "/" + doneIdx).transaction(function(cur){
-        return cur ? undefined : { by: botId, at: firebase.database.ServerValue.TIMESTAMP };
-      }).then(function(res){
-        if (res && res.committed && sim && mpState.bots[botId] === sim){
+      mpState.roomRef.child("claims/" + (room.matchRound || 1) + "/" + doneIdx).transaction(stClaim(botId, mpNowEst())).then(function(res){
+        if (!res || !res.committed) return;
+        const mr = room.matchRound || 1;
+        setTimeout(function(){
+          const by = ((((mpState.room || {}).claims || {})[mr] || {})[doneIdx] || {}).by;
+          if (by !== botId || mpState.bots[botId] !== sim) return;
           sim.points += ST_SCORES.firstStamp;
           botWriteProgress(botId, sim);
-        }
+        }, ST_CLAIM_MS);
       }).catch(function(){});
       sim.verseIdx++;
       sim.wordIdx = 0;
@@ -4855,7 +5011,8 @@ function botWriteProgress(botId, sim){
   let words = sim.wordIdx || 0;
   for (let i = 0; i < sim.verseIdx && i < sim.masks.length; i++) words += (sim.masks[i] || []).length;
   mpState.roomRef.child("players/" + botId).update({
-    stRound: sim.points, stVerse: Math.min(sim.verseIdx, 999), stWord: sim.wordIdx || 0, stWords: words
+    stRound: sim.points, stVerse: Math.min(sim.verseIdx, 999), stWord: sim.wordIdx || 0, stWords: words,
+    lv: sim.run >= 3 ? "h" + Math.min(999, sim.run) : null
   }).catch(function(){});
 }
 
@@ -4880,7 +5037,10 @@ function mpInit(){
   try {
     db.ref(".info/serverTimeOffset").on("value", function(snap){
       const v = snap && typeof snap.val === "function" ? snap.val() : null;
-      mpState.serverOffsetMs = (typeof v === "number" && isFinite(v)) ? v : null;
+      const n = (typeof v === "number" && isFinite(v)) ? v : null, was = mpState.serverOffsetMs;
+      // v2.131.0: a clock already set by round trips stays until the next ones
+      if (n === null || !mpTuneStop || was === null || Math.abs(n - was) > 3000) mpState.serverOffsetMs = n;
+      mpTuneClock();
     });
   } catch(e){}
   mpSetStatus(RRG.t("sd.mpReady"), "sd.mpReady");
@@ -7007,6 +7167,10 @@ function sdMaybeGo(prevStage){
   const goKey = mpState.roomCode + "|" + (room.startAt || (room.stampRound && room.stampRound.at) || "") + "|" + (room.round || 1);
   if (prevStage !== "countdown" || sdStage.goShownFor === goKey) return;
   sdStage.goShownFor = goKey;
+  // v2.131.0: a slow device draws the round a moment after it opened. That
+  // moment is given back, so it costs the player nothing.
+  const play = stPlay, at = (room.stampRound || {}).at;
+  if (play && typeof at === "number") requestAnimationFrame(function(){ play.late = Math.max(0, Math.min(2000, mpNowEst() - at)); });
   sfx("go"); if (window.StampFilm) stFilm("go", RRG.t("sd.go")); else sdAnnounce(RRG.t("sd.go"), null, 650); sfxSay("go");
 }
 // Pixel clouds: small drifting squares in the Project palette

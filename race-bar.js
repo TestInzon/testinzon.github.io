@@ -77,6 +77,34 @@ function sdVehicleHTML(k){
    prefers-reduced-motion: no wobble, lean or hops; racers jump straight to
    their progress. One rAF loop for every visible race bar, stopped when none
    is showing. */
+/* v2.131.0 (the owner, 25 Dec 2026: the 3D race and the flat one have to
+   match in timing). Where a racer is, for both of them: one spring, worked
+   out from the moment itself and never added up frame by frame. The flat
+   road and race3d.js each had their own motion, and both lost time whenever
+   a device dropped frames; now a phone at 10 frames a second and a computer
+   at 120 put a car in the same place at the same moment. p is 0 at the
+   start line and 1 at the finish. */
+const RaceMotion = (function(){
+  const W = 4.6, all = {};
+  function at(id, now){
+    const s = all[id];
+    if (!s) return { x: 0, v: 0, a: 0, born: now };
+    const t = Math.max(0, (now - s.t) / 1000), A = s.x - s.tgt, B = s.v + W * A, e = Math.exp(-W * t);
+    const x = s.tgt + (A + B * t) * e, v = (B - W * (A + B * t)) * e;
+    if (Math.abs(x - s.tgt) < 0.0003 && Math.abs(v) < 0.0005) return { x: s.tgt, v: 0, a: 0, born: s.born };
+    return { x: x, v: v, a: W * W * (s.tgt - x) - 2 * W * v, born: s.born };
+  }
+  function set(id, p, now){
+    p = Math.max(0, Math.min(1, p || 0));
+    const s = all[id];
+    if (s && s.tgt === p) return;
+    // v2.94.2: a new round starts on the line, never by rolling back to it.
+    if (!s || (p === 0 && s.tgt > 0.1)){ all[id] = { x: s ? 0 : p, v: 0, tgt: p, t: now, born: now }; return; }
+    const m = at(id, now);
+    s.x = m.x; s.v = m.v; s.t = now; s.tgt = p;
+  }
+  return { set: set, at: at, drop: function(id){ delete all[id]; } };
+})();
 const sdRaceAnim = (function(){
   const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const shells = new Set();
@@ -88,9 +116,8 @@ const sdRaceAnim = (function(){
   function set(m, p){
     const s = st(m);
     s.tgt = Math.max(0, Math.min(1, p));
-    // v2.94.2: a new round starts on the line (the cars used to roll back
-    // from the last finish while their names already stood at the start).
-    if (s.x === null || reduce || (s.tgt === 0 && s.x > 0.1)){ s.x = s.tgt; s.v = 0; m.style.setProperty("--p", String(Math.round(s.x * 1000) / 1000)); }
+    RaceMotion.set(m._id, s.tgt, performance.now());
+    if (s.x === null || reduce){ s.x = reduce ? s.tgt : RaceMotion.at(m._id, performance.now()).x; m.style.setProperty("--p", String(Math.round(s.x * 1000) / 1000)); }
     if (!reduce) m.classList.add("rb-phys");
   }
   function watch(shell){
@@ -98,17 +125,14 @@ const sdRaceAnim = (function(){
     shells.add(shell);
     if (!running){ running = true; last = 0; requestAnimationFrame(tick); }
   }
-  function step(m, dt, road){
-    const s = st(m);
-    const k = 26, c = 2 * Math.sqrt(k) * 0.85;           // the racer glides on a spring
-    const a = k * (s.tgt - s.x) - c * s.v;
-    s.v += a * dt; s.x += s.v * dt;
-    if (Math.abs(s.tgt - s.x) < 0.0004 && Math.abs(s.v) < 0.0004){ s.x = s.tgt; s.v = 0; }
-    const vpx = s.v * road, apx = a * road;
+  function step(m, dt, road, now){
+    const s = st(m), at = RaceMotion.at(m._id, now), was = s.x;
+    s.x = at.x; s.v = at.v;
+    const apx = at.a * road;
     // Wheels never leave the road: they only turn, exactly with the distance
     // travelled (forward on a gain, backward on a slip). --d is px travelled;
     // each wheel turns d / r radians (its own --k = 57.3 / r).
-    s.rot += vpx * dt;
+    s.rot += Math.abs(s.x - was) < 0.5 ? (s.x - was) * road : 0;   // a jump back to the line isn't driven
     // The body does the cartoon inertia on soft suspension:
     // speeding up, the nose lifts and the body stretches; braking or
     // slipping back, the nose dips and the body squashes; then it rocks
@@ -134,10 +158,28 @@ const sdRaceAnim = (function(){
       m._pc = { body: rig && rig.querySelector(".rb-body"), wheels: rig ? Array.prototype.slice.call(rig.querySelectorAll(".rb-w")) : [] };
       m._pc.ks = m._pc.wheels.map(function(w){ return parseFloat(w.style.getPropertyValue("--k")) || 9; });
     }
-    put(m, "translateX(" + (s.x * 100).toFixed(2) + "%)");
+    const cam = m._cam;
+    put(m, "translateX(" + ((cam ? (s.x - cam.a) / (cam.b - cam.a) : s.x) * 100).toFixed(2) + "%)");
     put(m._pc.body, "translateY(" + s.by.toFixed(1) + "px) rotate(" + s.lean.toFixed(1) + "deg) scale(" +
       (1 + s.sq * 0.45).toFixed(2) + "," + (1 - s.sq * 0.6).toFixed(2) + ")");
     m._pc.wheels.forEach(function(w, i){ put(w, "rotate(" + (s.rot * m._pc.ks[i]).toFixed(0) + "deg)"); });
+  }
+  // v2.131.0: on the slim road the camera follows the pack, as the 3D race
+  // does on a phone; the whole road there put ten cars on one spot.
+  function camera(shell, track, slim, dt, now){
+    const ms = shell._markers || {}, ids = Object.keys(ms);
+    if (!slim){ if (shell._cam){ shell._cam = null; ids.forEach(function(id){ ms[id]._cam = null; }); const f = track.querySelector(".rb-finish"); if (f) f.style.transform = ""; } return; }
+    let lo = 1, hi = 0;
+    ids.forEach(function(id){ const x = RaceMotion.at(id, now).x; lo = Math.min(lo, x); hi = Math.max(hi, x); });
+    if (!ids.length) lo = 0;
+    const b = Math.min(1, Math.max(hi + 0.08, lo + 0.26)), a = Math.max(0, Math.min(lo - 0.03, b - 0.3));
+    const c = shell._cam || (shell._cam = { a: a, b: b }), k = Math.min(1, dt * 2.5);
+    c.a += (a - c.a) * k; c.b += (b - c.b) * k;
+    ids.forEach(function(id){ ms[id]._cam = c; });
+    const px = (track.clientWidth - 62) / (c.b - c.a);
+    if (!shell._dash){ shell._dash = document.createElement("i"); shell._dash.className = "rb-dash"; track.insertBefore(shell._dash, track.firstChild); }
+    put(shell._dash, "translateX(" + (-((c.a * px) % 30)).toFixed(1) + "px)");
+    put(track.querySelector(".rb-finish"), "translateX(" + ((1 - c.a) * px + 48).toFixed(1) + "px)");
   }
   function tick(now){
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now;
@@ -145,8 +187,10 @@ const sdRaceAnim = (function(){
     shells.forEach(function(shell){
       if (shell.hidden || !shell.isConnected || !shell.offsetParent){ shells.delete(shell); return; }
       const track = shell.querySelector(".rb-track"); if (!track) return;
-      const road = Math.max(1, track.clientWidth - 62);
-      Object.keys(shell._markers || {}).forEach(function(id){ step(shell._markers[id], dt, road); });
+      const slim = shell.classList.contains("rb-slim");
+      const road = Math.max(1, track.clientWidth - 62) / (slim && shell._cam ? shell._cam.b - shell._cam.a : 1);
+      camera(shell, track, slim, dt, now);
+      Object.keys(shell._markers || {}).forEach(function(id){ step(shell._markers[id], dt, road, now); });
       any = true;
     });
     if (any) requestAnimationFrame(tick); else running = false;
@@ -240,8 +284,9 @@ function rrgRaceBarPaint(shell, rows){
     let m = shell._markers[r.id];
     if (!m){
       m = document.createElement("div");
+      m._id = r.id;
       m.className = "rb-marker";
-      m.innerHTML = '<span class="rb-cluster"><span class="rb-rig" aria-hidden="true"></span><span class="rb-name"></span></span>';
+      m.innerHTML = '<span class="rb-cluster"><span class="rb-rig" aria-hidden="true"></span><span class="rb-name"></span><span class="rb-say" aria-hidden="true"></span></span>';
       track.appendChild(m);
       shell._markers[r.id] = m;
     }
@@ -253,6 +298,8 @@ function rrgRaceBarPaint(shell, rows){
     const av = m.querySelector(".rb-av");
     const avRec = avatarById(r.avatarId) || avatarById(DEFAULT_AVATAR_ID);
     if (avRec && av.getAttribute("src") !== avRec.src) av.setAttribute("src", avRec.src);
+    const say = m.querySelector(".rb-say"), what = window.TPLive ? TPLive.over(r.id) : "";
+    if (say.dataset.k !== what) say.dataset.k = what;
     const crown = m.querySelector(".rb-crown");
     if (crown) crown.hidden = !(leader && leader.id === r.id);
     const avImg = m.querySelector(".rb-av");
@@ -271,4 +318,82 @@ function rrgRaceBarPaint(shell, rows){
   });
   sdRaceLabels(track, rows, shell._markers);
   sdRaceAnim.watch(shell);
+}
+
+/* v2.131.0 — the one race both games show: the 3D race where the browser can
+   draw it, else the flat road, and under either the line that says who you
+   are chasing. A phone in the middle of a Stamp the Word round has no room
+   for the big race, so there it is a slim road above the verse (.rb-slim).
+   total = how many words the road is long. */
+function rrgRacePaint(shell, rows, total){
+  if (!shell) return;
+  if (!rows){ shell.hidden = true; return; }
+  shell.hidden = false;
+  if (!shell.firstChild){
+    shell.innerHTML = '<div class="rb-title">' + RRG.ic("flag") + escapeHTML(RRG.t("sd.raceH")) + '</div>' +
+      '<div class="rb-track"><div class="rb-finish"></div></div>';
+  }
+  if (!shell.querySelector(".rb-chase")){
+    const line = document.createElement("p");
+    line.className = "rb-chase";
+    line.innerHTML = '<span></span>';
+    shell.insertBefore(line, shell.children[1] || null);
+  }
+  rrgChase(shell, rows, total);
+  const slim = shell.hasAttribute("data-slim") && window.innerWidth <= 600;
+  shell.classList.toggle("rb-slim", slim);
+  if (!slim && window.Race3D && window.Race3D.ok && window.Race3D.paint(shell, rows)) return;
+  shell.classList.remove("r3d");
+  rrgRaceBarPaint(shell, rows);
+}
+/* Who is next to you on the road, in words: the one ahead, or, in front, the
+   one behind. Passing someone, or being passed, is said first for a moment.
+   It speaks of the road only: who wins is settled by the score. */
+/* Stamp the Word fetches the 3D race only once there is a room to race in. */
+const RB_VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })();
+function rrgRace3DLoad(){
+  if (window.Race3D || document.querySelector('script[src^="race3d.js"]')) return;
+  const s = document.createElement("script");
+  s.type = "module"; s.src = "race3d.js" + RB_VER;
+  document.head.appendChild(s);
+}
+const RB_PASS_MS = 2200;
+function rrgChase(shell, rows, total){
+  const el = shell.querySelector(".rb-chase > span"), me = rows.filter(function(r){ return r.me; })[0];
+  if (!el) return;
+  const c = shell._chase || (shell._chase = { ahead: null, said: 0 }), now = performance.now();
+  let txt = "", kind = "";
+  if (me && total > 0){
+    const w = function(r){ return r.finished ? total : Math.round(r.p * total); };
+    const mine = w(me), rest = rows.filter(function(r){ return !r.me; });
+    if (me.finished){ txt = RRG.t("race.over"); kind = "lead"; c.ahead = null; }
+    else {
+      const ahead = rest.filter(function(r){ return w(r) > mine; }).sort(function(a, b){ return w(a) - w(b); });
+      const behind = rest.filter(function(r){ return w(r) < mine; }).sort(function(a, b){ return w(b) - w(a); });
+      const level = rest.filter(function(r){ return w(r) === mine; });
+      const ids = {}; ahead.forEach(function(r){ ids[r.id] = true; });
+      if (c.ahead){
+        const passed = behind.filter(function(r){ return c.ahead[r.id]; })[0];
+        const passedBy = ahead.filter(function(r){ return !c.ahead[r.id] && c.back[r.id]; })[0];
+        if (passed || passedBy){
+          c.txt = RRG.t(passed ? "race.passed" : "race.passedBy", { name: (passed || passedBy).name });
+          c.kind = passed ? "up" : "down"; c.till = now + RB_PASS_MS;
+          if (now - c.said > 3000 && shell.offsetParent){ c.said = now; try { if (window.TPSfx) window.TPSfx.play(passed ? "racePass" : "racePassed"); } catch(e){} }
+        }
+      }
+      // level pegging keeps the side each was last on, so a pass is told once
+      const back = {}; behind.forEach(function(r){ back[r.id] = true; });
+      level.forEach(function(r){ if (c.ahead && c.ahead[r.id]) ids[r.id] = true; else if (c.back && c.back[r.id]) back[r.id] = true; });
+      c.ahead = ids; c.back = back;
+      if (c.till > now){ txt = c.txt; kind = c.kind; }
+      else if (ahead.length) txt = RRG.t("race.chase", { n: w(ahead[0]) - mine, name: ahead[0].name });
+      else if (level.length && mine > 0){ txt = RRG.t("race.level", { name: level[0].name }); }
+      else if (behind.length){ txt = RRG.t("race.lead", { n: mine - w(behind[0]), name: behind[0].name }); kind = "lead"; }
+      else txt = RRG.t("race.off");
+    }
+    if (c.till > now && !c.timer) c.timer = setTimeout(function(){ c.timer = 0; if (shell.isConnected && shell._rows) rrgChase(shell, shell._rows, shell._total); }, c.till - now + 20);
+  }
+  shell._rows = rows; shell._total = total;
+  if (el.textContent !== txt) el.textContent = txt;
+  if (el.dataset.k !== kind){ el.dataset.k = kind; if (kind === "up" || kind === "down"){ el.classList.remove("rb-flash"); void el.offsetWidth; el.classList.add("rb-flash"); } }
 }
