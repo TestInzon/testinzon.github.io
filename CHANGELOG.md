@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.340.0] — 2026-12-26 AEDT — Origin's window at the top right shows you once
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.330.0, found by playing it on Test. **Files:** origin.html, character.css, tests/character.mjs, tests/check-v23300.js. No Firebase change.
+
+- Joining two pieces of work had left your picture and name twice, one above the other, in Origin's window at the top right. Both checks look for that now.
+- My profile in Edit mode: a little air between the line at the top and what stands under it.
+
 ## 🚀 [2.332.0] — 2026-12-26 AEDT — Commits: 🎨 stands for looks, 🐨 for characters
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "change in looks can be 🎨". **Follows:** 2.321.0. **Files:** docs/COMMITS.md, .gitmessage.

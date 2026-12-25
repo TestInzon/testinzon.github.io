@@ -106,6 +106,7 @@
 .pp-head:has(.pp-photo) .pp-identity{ flex:1; min-width:0; display:flex; align-items:center; gap:12px; margin:0; padding:8px; }
 
 /* ── My profile: the card is the way into Edit mode ── */
+#editHint{ margin-bottom:12px; }   /* air between the line and what it speaks of */
 .tap-photo{ position:relative; display:inline-flex; }
 #profileAvatar{ display:inline-flex; border-radius:50%; cursor:pointer; }
 .tap-photo .pen{ left:-4px; bottom:0; width:26px; height:26px; }

@@ -30,7 +30,7 @@ async function quick(url, o){
   const p = await open(url, o), n = url + " " + o.w + "x" + o.h + (o.ko ? " KO" : " EN") + (o.dark ? " dark" : "") + (o.calm ? " calm" : ""), check = (w, ok, x) => { if (ok) pass++; else bad.push(n + ": " + w + (x === undefined ? "" : " " + JSON.stringify(x))); };
   try {
     const was = await p.evaluate(mine), pill = await p.evaluate(pic);
-    await p.hit("#profileChipBtn"); await p.till(() => document.getElementById("ppPhotoBtn") && document.getElementById("ppPhotoBtn").getClientRects().length); await sleep(350); await p.hit("#ppPhotoBtn");
+    await p.hit("#profileChipBtn"); await p.till(() => document.getElementById("ppPhotoBtn") && document.getElementById("ppPhotoBtn").getClientRects().length); await sleep(350); check("who you are stands in the panel once", await p.evaluate(() => { const b = document.getElementById("ppPhotoBtn").closest("[role=dialog],.profile-panel,.pp-panel") || document.getElementById("ppPhotoBtn").parentNode.parentNode; return b.querySelectorAll("a[href*='profile.html']").length; }) === 1); await p.hit("#ppPhotoBtn");
     check("the photo opens the window", await p.till(() => { const s = document.getElementById("characterSheet"); return s && !s.hidden; })); await sleep(450);
     const see = () => p.evaluate(() => {
       const q = s => document.querySelector("#characterSheet " + s), R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }, c = R(q(".cp-card")), y = R(q(".cp-yes")), x = R(q(".cp-x")), at = document.elementFromPoint((y[0] + y[2]) / 2, (y[1] + y[3]) / 2);
