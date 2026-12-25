@@ -1,6 +1,6 @@
 # kenney-sounds.py: the games' recorded sounds, cut from Kenney's packs (assets/sfx/k-*.mp3).
 #   python3 tools/kenney-sounds.py PACKS_DIR [outdir]
-# Casino Audio, Impact Sounds and RPG Audio by Kenney (kenney.nl): public domain, CC0, no credit
+# Casino Audio, Impact Sounds, RPG Audio and Music Jingles by Kenney (kenney.nl): public domain, CC0, no credit
 # needed. PACKS_DIR is the unpacked folder. Where a moment needs a tune, a whoosh or a deep tail
 # Kenney has none of, that layer is drawn here. Needs numpy and ffmpeg.
 import numpy as np, subprocess, sys, os, glob
@@ -95,8 +95,22 @@ m=read(os.path.join(HERE,'boom.mp3')); m=np.concatenate([m,new(.05)]); m/=np.max
 put(m,hit('impactPunch_medium_002',.012,.25),.03,.75); put(m,hit('impactPlank_medium_001',d=.25),.03,.4); save('k-boom',m,-14,.25)
 
 # ── The bell at the top right (bell.js) ──
-# a small hand bell: the big one from Impact Sounds, rung three and a half times as fast, so it is small, with
-# the treble rounded off. Opening it swings twice, there and back; closing it is one lower, quieter touch.
-def ding(rate,d): return hit('impactBell_heavy_001',.003,d,300,4200,rate)
-m=new(.95); put(m,ding(3.5,.5),.012,.8); put(m,ding(4.2,.4),.165,.42); put(m,hit('impactGlass_light_003',.002,.05,900,5000),.012,.12); save('k-bell',hall(m,.7,.16,3800),-27,.25)
-m=new(.6); put(m,ding(2.9,.4),.012,.8); save('k-bell-off',hall(m,.5,.16,3000),-33,.2)
+# v2.392.0: two plucked notes, a bright step up on opening and the same step back down, softer, on closing. The pair before
+# (v2.318.0) was a big church bell rung fast, and the owner found it "really eerie": its overtones stand a minor third
+# and a semitone apart, so they rub against each other, and an echo drew that out. sweet() lets no such sound through again.
+def pluck(f):
+    """one plucked string from Kenney's Music Jingles (the last note of jingles_PIZZI07, a D with nothing beside it), at another pitch"""
+    x=ken('jingles_PIZZI07'); x=x[int(.700*SR):]; x=np.interp(np.arange(0,len(x)-1,f/294.3),np.arange(len(x)),x); k=int(env(x)[:int(.1*SR)].argmax()); s=max(0,k-int(.012*SR))
+    y=fade(x[s:],.002,.05); return y/np.max(np.abs(y)),(k-s)/SR
+def sweet(name,x):
+    """no two strong overtones within a semitone and a half of each other at one moment, and gone in half a second"""
+    k=int(.12*SR)
+    for a in range(0,len(x)-k,k//2):
+        X=np.abs(np.fft.rfft(x[a:a+k]*np.hanning(k),1<<17)); f=np.fft.rfftfreq(1<<17,1/SR); X[f<150]=0
+        if X.max()<1e-3*len(x)**.5: continue
+        p=[i for i in range(2,len(X)-2) if X[i]>X[i-1] and X[i]>=X[i+1] and X[i]>X.max()*.3 and X[i]>=X[max(0,i-22):i+23].max()]
+        for i,j in zip(p,p[1:]): c=1200*np.log2(f[j]/f[i]); assert c>150 or c<25,(name,'rubs',round(f[i]),round(f[j]),round(c))
+    e=env(x,10); assert e[int(.5*SR):].max(initial=0)<e.max()*.06,(name,'hangs on'); return x
+C4=261.63
+m=new(.53); put(m,pluck(C5),.014,.8); put(m,pluck(C4),.014,.3); put(m,pluck(E5),.109,.75); put(m,hit('impactWood_light_002',.002,.03,300,2200),.014,.1); save('k-hello',sweet('k-hello',m),-25,.12)
+m=new(.48); put(m,pluck(E5),.014,.6); put(m,pluck(C5),.099,.8); put(m,pluck(C4),.099,.3); save('k-bye',sweet('k-bye',band(m,0,2400)),-31,.12)

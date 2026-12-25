@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.392.0] — 2026-12-26 AEDT — The bell at the top right sounds warm
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "The bell sounds really eerie on click and off click." **Files:** sfx.js, assets/sfx/k-hello.mp3, assets/sfx/k-bye.mp3 (k-bell.mp3 and k-bell-off.mp3 are gone), tools/kenney-sounds.py, tests/bell.mjs, tests/check-v23180.js. No Firebase change.
+
+- Opening the list: two plucked strings, a step up. Closing it: the same step down, softer. Both without an echo and over in half a second. Cut from Kenney's Music Jingles (CC0, no credit needed).
+- Why the first pair was eerie: it was one big church bell rung fast. Its overtones stand a minor third and a semitone apart, so they rub against each other, and an echo drew that out.
+- New check: tests/bell.mjs listens to both files and fails when two strong notes in one sound rub, when a sound hangs on, or when closing isn't the softer one. It refuses the old pair. The tool that cuts the sounds refuses such a sound too.
+
 ## 🚀 [2.391.0] — 2026-12-26 AEDT — The new vehicles in every picture, and stronger paint
 
 - **Asked by:** the owner, 25 Dec 2026: use Blender overnight to recreate our

@@ -3,6 +3,9 @@
 // touches or squeezes anything at any width, with music, friends online, Return to Session and long names, English and
 // Korean; the list doesn't open, sticks out, or doesn't close by Esc, a press beside it, the bell itself or the start of
 // a round; the bell shows itself in a round; a corner inside doesn't follow the list's own.
+// (v2.392.0) And it listens: the two recorded sounds of opening and closing hold no two strong notes that rub against each
+// other, are gone in half a second, start at once, and closing is the softer one. The first pair was a church bell rung
+// fast, a minor third and a semitone in one sound with an echo behind it: "really eerie" (the owner, 26 Dec 2026).
 // "node tests/bell.mjs home" looks at one page. tests/run-all.sh runs it; without a browser it says NOT RUN.
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -51,5 +54,13 @@ await Promise.all([...Array(+process.env.BE_N || 4)].map(async () => { let j; wh
   await p.click("#tbBell"); await sleep(250); await p.evaluate(() => document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))); await sleep(350); s = await S(p); check(f + ": a press beside it closes it", !s.open, s);
   await p.goto(base + "/" + f, { waitUntil: "load" }); await p.waitForSelector("#tbBell"); await p.click("#tbBell"); await sleep(250); await p.evaluate(() => document.body.classList.add("in-round")); await sleep(500); s = await S(p); check(f + ": a round starts, list and bell are gone", !s.open && s.away, s);
 } catch (e){ bad.push(f + " " + what + " " + (p && p.url()) + " " + e.message.split("\n")[0]); } finally { if (p) await p.shut(); } } }));
+if (!only){ const p = await b.newPage(); await p.goto(base + "/busy.html", { waitUntil: "load" }); const src = fs.readFileSync(path.join(root, "sfx.js"), "utf8"), take = n => (src.match(new RegExp("\\n    " + n + ": +\\[\\[\"([\\w-]+)\"")) || [])[1];
+  const hear = f => p.evaluate(async f => { const c = new OfflineAudioContext(1, 44100, 44100), a = await c.decodeAudioData(await (await fetch(f)).arrayBuffer()), x = a.getChannelData(0), R = a.sampleRate, W = Math.round(R * .01), e = []; for (let i = 0; i + W <= x.length; i += W){ let s = 0; for (let k = 0; k < W; k++) s += x[i + k] ** 2; e.push(Math.sqrt(s / W)); }
+    const top = Math.max(...e), first = e.findIndex(v => v > top * .3) * 10, last = (e.length - [...e].reverse().findIndex(v => v > top * .06)) * 10, rub = [], N = Math.round(R * .12);
+    for (let s = 0; s + N < x.length; s += N >> 1){ if (e[Math.floor((s + N / 2) / W)] < top * .1) continue; const P = []; for (let q = 200; q < 3200; q *= 2 ** (1 / 60)){ let re = 0, im = 0; for (let k = 0; k < N; k++){ const v = x[s + k] * (.5 - .5 * Math.cos(2 * Math.PI * k / N)), w = 2 * Math.PI * q * k / R; re += v * Math.cos(w); im += v * Math.sin(w); } P.push([q, Math.hypot(re, im)]); }
+      const m = Math.max(...P.map(v => v[1])), pk = P.filter((v, i) => i > 1 && i < P.length - 2 && v[1] > m * .3 && v[1] === Math.max(...P.slice(i - 2, i + 3).map(u => u[1]))); pk.forEach((v, i) => { if (i){ const c = 1200 * Math.log2(v[0] / pk[i - 1][0]); if (c < 150) rub.push(Math.round(pk[i - 1][0]) + " against " + Math.round(v[0])); } }); }
+    return { top, first, last, rub: [...new Set(rub)] }; }, f);
+  const up = await hear("assets/sfx/" + take("bell") + ".mp3"), down = await hear("assets/sfx/" + take("bellOff") + ".mp3");
+  for (const [n, s] of [["opening", up], ["closing", down]]){ check("the sound of " + n + " has no notes that rub", !s.rub.length, s.rub); check("the sound of " + n + " starts at once and is gone in half a second", s.first <= 60 && s.last <= 500, s); } check("closing is the softer one", down.top < up.top * .75, [up.top, down.top]); await p.close(); }
 if (!only) check("it found the bell on every page that has the pill", bells >= 14, bells);
 await b.close(); srv.close(); bad.slice(0, 20).forEach(x => console.log("FAIL  " + x)); console.log("bell: " + pass + "/" + (pass + bad.length)); process.exit(bad.length ? 1 : 0);
