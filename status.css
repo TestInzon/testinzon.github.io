@@ -136,7 +136,7 @@ html[data-theme="dark"] .fo-list .fo-item .avatar-img{ border-color:var(--ink, #
   box-shadow:var(--pill-shadow, 0 2px 8px rgba(16,20,24,.08)); backdrop-filter:blur(6px);
   transition:transform .18s cubic-bezier(.2,.8,.3,1.4), box-shadow .18s ease, border-color .18s ease; }
 .tb-friends:hover, .tb-friends:focus-visible{ transform:translateY(-1px); border-color:var(--accent, #0064D1); outline:none; }
-.tb-friends + .tb-chip{ margin-left:0; }
+.tb-friends ~ .tb-chip{ margin-left:0; }
 .tbf-faces{ display:flex; }
 .tbf-face{ display:inline-flex; width:26px; height:26px; border-radius:50%; overflow:hidden; margin-left:-8px;
   box-shadow:0 0 0 2px var(--panel, #fff); background:var(--inset, #EAF1F8); }

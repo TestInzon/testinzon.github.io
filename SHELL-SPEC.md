@@ -55,9 +55,8 @@ Implementations of this spec:
 
 1. `span.tb-pill-left` — the floating left pill (v2.5.0), containing:
    - `button.tb-menu#sbToggleBtn` — "☰", `aria-label="Show or hide the sidebar"`
-     (the label gains a waiting suffix while anything waits — see the
-     Door badge below), carrying as its last child
-     `span.tb-badge#sbDoorBadge` (v2.18.3, the door badge).
+     (until v2.318.0 it carried the door badge; what waits is the bell's now,
+     see The bell below).
    - `a.tb-mark` → hub home — `img.tb-logo` (`assets/logo-icon.png`, alt "")
      + `span.tb-word` = `13 Pages <b>Project</b>`.
 2. `span.tb-session-slot#tbSessionSlot` — the Return to Session pill slot;
@@ -148,6 +147,21 @@ display "99+", no visibility setting. It exists so the door
 badge's invites component is traceable — see the traceability
 rule in the door-badge section below. Both copies change
 together, like every shell element.
+
+**The bell (v2.318.0 — the owner, 25 Dec 2026):** `button.tb-bell#tbBell` with
+its list `#bellPop`, right before the profile chip on every page that has
+one, Origin included (`bell.js`, `bell.css`; after the friends pill and the
+music button). It replaces the door badge on the menu button: one place
+says that something waits, and it can be answered there. A number for people
+who wait for an answer (invites, friend requests), a dot for the rest, and
+only for what hasn't been seen. While a round is played it keeps its place
+but isn't there. What gives way when the bar gets full is measured by
+bell.js (`fit`), not guessed by widths: the site's name, the player's name,
+the friends pill, the logo, the gaps. **A new notice goes into this list
+(`items` in bell.js), never into a new badge.** The menu items keep their
+own badges, so every number can still be traced (below).
+
+The door badge (v2.18.3 to v2.318.0) and its history:
 
 **Door badge (v2.18.3 — the owner, 19 Dec 2026: a waiting count must
 show on the persistent UI, "not just when unfolding the hamburger
@@ -521,11 +535,8 @@ next time?"):
   `aria-expanded` INITIALISED to the true state at render — the
   drawer's open class at ≤899px, the remembered sidebar state on
   desktop — then kept in sync on every toggle/close path (D3).
-  Since **v2.18.3** the label gains the suffix ` — N waiting`
-  while the door badge's combined count N is non-zero, and returns
-  to the plain string at zero (see Door badge above) — the badge
-  span itself is `aria-hidden`, so the label is the count's one
-  accessible voice.
+  Until v2.318.0 the label also said how many things wait; the bell's
+  own label says it now ("What's new, 2 waiting").
 - **Sidebar persistence:** `localStorage rrgSidebar`, values
   `"expanded" | "hidden"` (a legacy `"mini"` loads as shown and is
   re-persisted), applied pre-paint by the identical snippet in

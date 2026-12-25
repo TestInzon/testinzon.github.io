@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.318.0] — 2026-12-26 AEDT — A bell beside the pill: everything that waits, in one list
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, on the shells card: "remove this from homescreen and ponder appending this to a notification area that can be expanded to see this interactive view"; "yes please" to a bell on every page; "sound effect when pressed?". **Files:** bell.js, bell.css, assets/sfx/k-bell.mp3 and k-bell-off.mp3 (NEW), app-common.js, origin.html, every page with the pill, shell-pills.css, comic.css, status.css, shells.js, shells.css, ach-toast.js, review.js, sfx.js, leave-seat.js, SHELL-SPEC.md, tests/check-v23180.js and tests/bell.mjs (NEW). No Firebase change.
+
+- **The bell** stands right before the player's picture on every page that has it, Origin and the games too. A number means people wait for an answer, a dot that something else is new. Seen once, on any device or tab, it is quiet.
+- **One list, the most urgent first:** game invites (Join, Dismiss) and friend requests (Accept, Decline), answered right there; today's shells, one line with Collect that opens into the whole card, the week and the way into My house; verses to review; new achievements; a 3D background unlocked. Each line leads where it belongs. With nothing there, a kind line says what will come.
+- **Said once:** the red count on the menu button, the shell on the player's picture and the Collect row in the picture's window are gone; the bell has them. Invites stay at the top of Home as well. What is answered or withdrawn while the list is open says so in its place, so nothing moves under a finger.
+- **Quiet while playing:** from the count to the results the bell isn't there, the list closes and what comes waits, in Impostor the same for everybody. An invite no longer lies over the words of somebody who plays alone.
+- **Sound:** Kenney's small bell at the press, a lighter touch on closing, through the site's sound switch. Never by itself; news only moves the bell a little.
+- **Room for it:** beside the friends count, the music button, Return to Session and long names the bar was already full on phones. bell.js now measures what fits and lets the site's name, the player's name, the friends and the logo give way in that order; nothing runs off or is squeezed from 320 px up, in English and Korean.
+- **Marks** of what was seen are kept in the account's settings (prefs/bell) and go with the thing itself. No connection of its own; reviews are read at most once a day.
+- **So it stays:** tests/check-v23180.js runs the list's rules, tests/bell.mjs opens it on every page in a real browser and measures the bar at eleven widths.
+
 ## 🚀 [2.317.0] — 2026-12-26 AEDT — "Return to Session" can be read on every page
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "ensure the audits and self checks catches ux ui issues like this before I need to catch it". **Files:** shell-pills.css, tests/pressable.mjs.

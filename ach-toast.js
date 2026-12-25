@@ -23,6 +23,8 @@
     up = { list: list, at: Date.now() };
     freeAt = up.at + ms;
     show(list, ms);
+    // v2.318.0: said long enough on a page somebody looks at, so the bell needn't say it again (bell.js)
+    setTimeout(function(){ if (up && up.list === list && root.TPBell && !document.hidden) root.TPBell.saw(list.filter(function(x){ return x.id; }).map(function(x){ return "a:" + x.id; })); }, SEEN);
   }
   function push(item){
     if (waiting.some(function(w){ return w.name === item.name; })) return;

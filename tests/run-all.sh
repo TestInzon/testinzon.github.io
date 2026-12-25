@@ -18,8 +18,9 @@ done
 ( one node tests/center.mjs --all ) &
 # what can be pressed never looks switched off, and the switched off all look the same; the impostor's page against everybody else's
 ( one node tests/pressable.mjs; one node tests/hidden.mjs ) &
-# the podium and "We are one!" clear of every button, on small screens; whatever can be pressed answers a finger, in its own shape
-( one node tests/ending.mjs; one node tests/press.mjs ) &
+# the podium and "We are one!" clear of every button, on small screens; whatever can be pressed answers a finger, in its own shape;
+# the bell and its list, and all that can stand beside the pill, at every width
+( one node tests/ending.mjs; one node tests/press.mjs; one node tests/bell.mjs ) &
 wait
 # Then what moves:
 # nothing within a page changes at once: presses everything a guest can reach
@@ -32,12 +33,12 @@ wait
 # Last, whole matches with the 3D on: a count or a round downloads nothing that wasn't there before
 ( one node tests/ahead.mjs ) &
 wait
-for n in swaps center ending pressable hidden press lands glide opening moves beats ahead; do
+for n in swaps center ending pressable hidden press bell lands glide opening moves beats ahead; do
   if [ "$(cat "$side/$n.mjs.code")" = 0 ]; then tail -1 "$side/$n.mjs.out"; continue; fi
   cat "$side/$n.mjs.out"; echo "$n once more, alone:"
   if [ $n = center ]; then node tests/center.mjs --all 2>&1 || fail=1; else node "tests/$n.mjs" 2>&1 || fail=1; fi
 done
-ran=$(ls "$side"/*.mjs.code | wc -l); [ "$ran" -eq 12 ] || { fail=1; echo "only $ran of the 12 browser checks ran"; }
+ran=$(ls "$side"/*.mjs.code | wc -l); [ "$ran" -eq 13 ] || { fail=1; echo "only $ran of the 13 browser checks ran"; }
 rm -r "$side"
 [ $fail -eq 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit $fail

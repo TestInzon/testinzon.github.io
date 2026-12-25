@@ -988,6 +988,7 @@ RRG.trackersFromStats = trackersFromStats;
 function rrgEmit(){
   rrgCacheAccount();
   RRG._cbs.slice().forEach(function(cb){ try { cb(RRG); } catch(e){} });
+  rrgBell();
 }
 // ── Local account cache (smooth loading, the owner's standing rule, v2.0.4) ──
 // The signed-in profile, stats and friends are mirrored into localStorage
@@ -1518,7 +1519,7 @@ function rrgAttachUserListeners(){
     // v2.19.0: pending game invites are a door-badge component,
     // so the badge re-renders from inside this listener too —
     // the same piggyback pattern as the two sidebar badges.
-    rrgRenderDoorBadge();
+    if (window.TPBell) TPBell.came("i");   // v2.318.0
     // v2.22.1: the Home item's own invite badge rides the same
     // piggyback (the door count's invites component is traceable
     // to exactly one badged menu item — see SHELL-SPEC).
@@ -1544,6 +1545,7 @@ function rrgAttachUserListeners(){
     rrgSyncRequestListeners();
     rrgHealFriendRequests();
     rrgRenderFriendBadge();
+    if (window.TPBell) TPBell.came("f");   // v2.318.0
     // v2.20.0: a genuinely new incoming request may also pop a
     // device notification (the engine baselines the first sync).
     rrgNotifyObserveFriendRequests();
@@ -2186,7 +2188,7 @@ RRG.unlockAchievement = function(id){
       .then(function(){
         RRG._achOnWay--;
         if (window.TPShells) TPShells.badge(id);
-        TPAch.push({ name: achName(def) + (def.detail ? " (" + achDetail(def) + ")" : ""), art: def.art, first: def.program === "together" });   // v2.118.0: queued (ach-toast.js)
+        TPAch.push({ name: achName(def) + (def.detail ? " (" + achDetail(def) + ")" : ""), art: def.art, id: id, first: def.program === "together" });   // v2.118.0: queued (ach-toast.js)
       })
       .catch(function(){ delete RRG._achPending[id]; RRG._achOnWay--; });
   } catch(e){ delete RRG._achPending[id]; RRG._achOnWay--; return false; }
@@ -2338,7 +2340,6 @@ function rrgRenderFriendBadge(){
   const total = rrgFriendRequestCount();
   badge.textContent = total > 99 ? "99+" : String(total);
   badge.hidden = total <= 0;
-  rrgRenderDoorBadge();
 }
 RRG.friendRequestCount = rrgFriendRequestCount;
 // v2.22.1: the Home item's invite badge — the owner (19 Dec 2026),
@@ -2361,43 +2362,10 @@ function rrgRenderHomeBadge(){
   badge.hidden = total <= 0;
 }
 RRG.renderHomeBadge = rrgRenderHomeBadge;
-// v2.18.3: the DOOR badge (the owner, 19 Dec 2026: a waiting count
-// must show on the persistent UI, "not just when unfolding the
-// hamburger menu" — and for a friend request too, "not just
-// message"). span.tb-badge#sbDoorBadge rides the menu button
-// itself — the one shell control visible on every page without
-// opening anything — and shows the COMBINED count: incoming
-// friend requests + pending game invites. It is a MIRROR, never
-// a second counter: the sum is computed here from the same state
-// the two sidebar badges render from, and it re-renders from
-// inside their own renderers, so it can never drift from them.
-// Guests have no account: always zero, never a badge. The badge
-// itself is aria-hidden duplication; the count reaches assistive
-// tech through the button's label instead (rrgDoorBadgeLabel).
-function rrgDoorBadgeCount(){
-  if (!RRG.user) return 0;
-  // v2.19.0: pending game invites join the combined count. The
-  // invites state is the same RRG.invites the listener above
-  // maintains for the homepage cards — still one mirror, never
-  // a second counter — and, like friend requests, invites have
-  // no visibility pref, so they always count.
-  return rrgFriendRequestCount() +
-    Object.keys(RRG.invites || {}).length;
-}
-function rrgDoorBadgeLabel(total){
-  return total > 0 ? rrgT("shell.menuWaiting", { n: total }) : rrgT("shell.menu");
-}
-function rrgRenderDoorBadge(){
-  const total = rrgDoorBadgeCount();
-  const badge = $("sbDoorBadge");
-  if (badge){
-    badge.textContent = total > 99 ? "99+" : String(total);
-    badge.hidden = total <= 0;
-  }
-  const btn = $("sbToggleBtn");
-  if (btn) btn.setAttribute("aria-label", rrgDoorBadgeLabel(total));
-}
-RRG.doorBadgeCount = rrgDoorBadgeCount;
+// v2.318.0: the red count that stood on the menu button (v2.18.3) is the bell's
+// now (bell.js): one place on every page says what waits, and answers it. The
+// counts beside Home and Friends in the menu stay.
+function rrgBell(){ if (window.TPBell) TPBell.sync(); }
 // ── Device notifications (v2.20.0 — the owner, 19 Dec 2026: "allow
 // users to receive notifications on their desktop / phone device
 // when receiving message or friend request?"; Muse laid out
@@ -2559,12 +2527,13 @@ function rrgNotifyViewingRequests(){
     // anywhere on that page is "already looking at it" (the
     // requests section renders at the top of the surface and is
     // never folded; §4 of the declutter research).
-    return rrgNotifyPageIs(/(^|\/)friends\.html$/);
+    return (!!window.TPBell && TPBell.isOpen()) || rrgNotifyPageIs(/(^|\/)friends\.html$/);
   } catch(e){ return false; }
 }
 function rrgNotifyViewingInvites(){
   try {
     if (typeof document === "undefined" || document.visibilityState !== "visible") return false;
+    if (window.TPBell && TPBell.isOpen()) return true;
     if (!rrgNotifyPageIs(/(^|\/)home\.html$/)) return false;
     // v2.22.1: only the panel itself counts as "already looking
     // at it" — home.html keeps window.__rrgInvitesVisible true
@@ -3047,6 +3016,7 @@ function rrgInviteBannerObserve(){
   Object.keys(map).forEach(function(code){
     if (st.known[code]) return;
     st.known[code] = true;
+    if (window.TPBell && TPBell.isOpen()) return;   // v2.318.0: it stands in the open list already
     st.queue.push(code);
   });
   // A record that left (joined, dismissed, swept) is forgotten,
@@ -3063,9 +3033,9 @@ function rrgInviteBannerSync(){
   if (!RRG.user){ rrgInviteBannerHide(); return; }
   if (st.endedCode) return; // the ended state owns the card until it fades
   st.queue = st.queue.filter(function(code){ return !!(RRG.invites && RRG.invites[code]); });
-  if (window.__rrgRoundActive === true){
-    // A round is being played: the invite waits. The game page
-    // calls RRG.inviteBannerSync again when the round ends.
+  if (window.__rrgRoundActive === true || (window.TPBell && TPBell.quiet())){
+    // A round is being played, alone too: the invite waits (it lay over the words to tap).
+    // The game page or the bell calls RRG.inviteBannerSync again when the round ends.
     st.shown = null;
     rrgInviteBannerHide();
     return;
@@ -3088,7 +3058,10 @@ function rrgInviteBannerSync(){
   void el.offsetWidth; // restart the fade-in if it was mid-dismiss
   el.classList.add("show");
 }
-RRG.inviteBannerSync = rrgInviteBannerSync;
+RRG.inviteBannerSync = function(){ rrgInviteBannerSync(); rrgBell(); };   // a round begins or ends: the bell hears it too
+RRG.joinInvite = rrgInviteBannerJoin;
+RRG.dismissInvite = rrgInviteBannerDismiss;
+RRG.inviteBannerSeen = function(){ inviteBannerState.queue = []; rrgInviteBannerSync(); };   // v2.318.0: the bell's list is open and holds them all
 // v2.94.3: leaving a room takes its invite code out of the address. A refresh
 // afterwards used to walk straight back into the room just left.
 RRG.roomLinkDone = function(){
@@ -3196,7 +3169,6 @@ const RRG_STRINGS = {
   "shell.player":    { en: "Player", ko: "플레이어" },
   "shell.account":   { en: "Account", ko: "계정" },
   "shell.menu":      { en: "Show or hide the sidebar", ko: "사이드바 열기/닫기" },
-  "shell.menuWaiting": { en: "Show or hide the sidebar — {n} waiting", ko: "사이드바 열기/닫기 — {n}개 대기 중" },
   "shell.session":   { en: "Return to Session", ko: "세션으로 돌아가기" },
   "shell.sessionTitle": { en: "You have a Fast & Victorious session waiting", ko: "빠른 승리 세션이 기다리고 있어요" },
   /* v2.23.0: the session record names its game; an Impostor
@@ -5281,6 +5253,7 @@ RRG.fmtTime = function(ts, opts){
 // English as their source of truth; the suite holds table-en and
 // def in step, so the two can never drift).
 function achName(def){ return rrgT("ach." + def.id + ".name"); }
+RRG.achName = function(def){ return achName(def) + (def.detail ? " (" + achDetail(def) + ")" : ""); };
 function achDetail(def){ return def.detail ? rrgT("ach." + def.id + ".detail") : ""; }
 function achHowto(def){ return rrgT("ach." + def.id + ".howto"); }
 function avatarName(av){ return av ? rrgT("avatar." + av.id) : ""; }
@@ -7242,11 +7215,6 @@ function renderShell(){
   const bar = $("topbar");
   if (bar){
     bar.className = "topbar";
-    // v2.18.3: the door badge's first paint comes from the live
-    // counters, exactly like the sidebar badges below — the pill
-    // is written into the button here and kept live in place by
-    // rrgRenderDoorBadge from the two badge listeners.
-    const doorTotal = rrgDoorBadgeCount();
     bar.innerHTML =
       // v2.5.0: the menu button + mark travel inside ONE floating pill
       // (.tb-pill-left) — the bar itself is transparent now and the
@@ -7258,12 +7226,7 @@ function renderShell(){
       // to the true state (the drawer's open class at ≤899px, the
       // remembered sidebar state on desktop), not a hard-coded
       // placeholder that a later sync has to correct.
-      '<button type="button" class="tb-menu" id="sbToggleBtn" aria-label="' + rrgDoorBadgeLabel(doorTotal) + '" aria-controls="projSidebar" aria-expanded="' + (rrgMenuOpenNow() ? "true" : "false") + '"><span class="tp-ic tp-ic-menu" aria-hidden="true"></span>' +
-      // v2.18.3: the door badge — the combined waiting count on
-      // the button itself (see rrgDoorBadgeCount). aria-hidden:
-      // the button's label carries the count for assistive tech.
-      '<span class="tb-badge" id="sbDoorBadge" aria-hidden="true"' + (doorTotal > 0 ? "" : " hidden") + ">" +
-      (doorTotal > 99 ? "99+" : String(doorTotal)) + "</span></button>" +
+      '<button type="button" class="tb-menu" id="sbToggleBtn" aria-label="' + rrgT("shell.menu") + '" aria-controls="projSidebar" aria-expanded="' + (rrgMenuOpenNow() ? "true" : "false") + '"><span class="tp-ic tp-ic-menu" aria-hidden="true"></span></button>' +
       '<a class="tb-mark" href="home.html"><img class="tb-logo" src="assets/logo-icon.webp" alt="">' +
       '<span class="tb-word">13 Pages <b>Project</b></span></a>' +
       '</span>' +
@@ -7279,6 +7242,7 @@ function renderShell(){
     rrgSyncMenuAria();
     const chipBtn = $("profileChipBtn");
     if (chipBtn) chipBtn.addEventListener("click", rrgToggleProfilePanel);
+    if (window.TPBell) TPBell.place();   // v2.318.0: the bell, right before the pill
     const musBtn = $("tbMusicBtn");
     if (musBtn) musBtn.addEventListener("click", function(){ if (rrgMusicTop.toggle) rrgMusicTop.toggle(); });
     const foBtn = $("tbFriendsBtn");
@@ -7721,7 +7685,6 @@ function renderProfilePanel(){
     // Account section's All settings row is retired — same
     // destination, and this is the button the owner asked for).
     // v2.279.0 (the owner): My house "accessible in various parts of the UI", with what is in the purse
-    '<div class="pp-gift" data-shells-day="row" hidden></div>' +
     '<a class="pp-action pp-house" href="house.html">' + rrgLabel("panel.house") + (window.TPShells ? '<span class="sh-count">' + TPShells.icon() + '<b data-shells-count>' + TPShells.fmt(TPShells.have()) + '</b></span>' : "") + '</a>' +
     '<a class="pp-action" href="settings.html">' + rrgLabel("panel.settings") + '</a>';
   // v2.75.0: the online status picker (status.js), signed-in only —
@@ -7940,6 +7903,7 @@ function rrgCloseFriendsOnline(){
 }
 function rrgToggleFriendsOnline(){ if (rrgFoOpen) rrgCloseFriendsOnline(); else rrgOpenFriendsOnline(); }
 RRG.closeFriendsOnline = rrgCloseFriendsOnline;
+RRG.closeProfilePanel = function(){ if (profilePanelOpen) rrgCloseProfilePanel(); };
 document.addEventListener("click", function(ev){
   const t = ev.target;
   if (!t || !t.closest) return;

@@ -16,7 +16,7 @@ check("the block exists", fo.length > 2000);
 check("reads the player's own friends list, friends' public profile and presence", /users\/" \+ uid \+ "\/friends"/.test(fo) && /users\/" \+ f \+ "\/profile"/.test(fo) && /"presence\/" \+ f/.test(fo));
 check("every friend goes through the one reader rule (showStatus included)", /TPStatus\.read\(raw, tpFoNow\(\), i\.show, legacy\)/.test(fo) && /filter\(function\(x\)\{ return x\.st !== "offline"; \}\)/.test(fo));
 check("hidden with nobody online", /!list\.length\) \{ if \(btn\) btn\.remove\(\)/.test(fo));
-check("sits right before the player's picture", /bar\.insertBefore\(btn, chip\)/.test(fo));
+check("sits right before the bell, or the player's picture", /before = bell && bell\.parentNode === bar \? bell : chip/.test(fo) && /bar\.insertBefore\(btn, before\)/.test(fo));
 check("attached with presence, dropped on sign-out", /tpStatusAttach\(\);\s*tpFoAttach\(\);/.test(o) && /tpFoDetach\(\);\s*uid = null;/.test(o));
 check("opening one pop-over closes the other", /function tpOpenPanel\(\)\{\s*if \(tpFo\.open\) tpFoClose\(\);/.test(o) && /function tpFoOpen\(\)\{\s*if \(panelOpen\) tpClosePanel\(\);/.test(o));
 // Strings, from status.js

@@ -519,7 +519,7 @@
     }
     return '<ul class="sh-week" aria-label="' + esc(w("rowL")) + '">' + out + "</ul>";
   }
-  function giftHTML(row){
+  function giftHTML(){
     var h = mine(), c = clock(), g = giftNow(h, c), next = P.gift[Math.min(P.gift.length - 1, g.step)], title, hint;
     if (g.open){ title = w("gToday", { n: g.n }); hint = g.done ? w("gWas2") : w("gHint"); }
     else if (g.taken){
@@ -527,8 +527,8 @@
       hint = g.doubled ? w("gWas2") + " " + w("gNext", { n: next }) : w("gHintTaken", { n: g.a });
     } else { title = w("gToday", { n: g.n }); hint = w("gSoon"); }
     if (g.taken){ var up = giftStep(h.gift, c.day + 1); if (g.doubled) hint = w("gWas2") + " " + w("gNext", { n: P.gift[up] }); }
-    return '<div class="sh-gift">' + icon("sh-mid") + '<div class="sh-gift-t"><h2>' + esc(title) + "</h2>" + (row && g.open ? "" : "<p>" + esc(hint) + "</p>") + "</div>" +
-      (g.open ? '<button type="button" class="primary" data-shells-get>' + esc(w("gGet")) + "</button>" : '<span class="sh-done tp-ic tp-ic-check" aria-hidden="true"' + (g.taken ? "" : " hidden") + "></span>") + "</div>" + (row ? "" : weekHTML(h, c));
+    return '<div class="sh-gift">' + icon("sh-mid") + '<div class="sh-gift-t"><h2>' + esc(title) + "</h2>" + "<p>" + esc(hint) + "</p>" + "</div>" +
+      (g.open ? '<button type="button" class="primary" data-shells-get>' + esc(w("gGet")) + "</button>" : '<span class="sh-done tp-ic tp-ic-check" aria-hidden="true"' + (g.taken ? "" : " hidden") + "></span>") + "</div>" + weekHTML(h, c);
   }
   // The room on the door: the picture My house took last, as long as it still shows what is worn; else the room as it came
   var PIC = "tp_house_pic";
@@ -542,12 +542,10 @@
   /* The daily card is one piece, for wherever it stands (v2.307.0, the owner: off
      Home, "a notification area that can be expanded to see this interactive view"):
        <div data-shells-day></div>          today's gift and the week
-       <div data-shells-day="door"></div>   the same with My house's door
-       <div data-shells-day="row"></div>    only today's gift, and only while it can be collected
-     <html data-gift> while it can: the menu and the picture at the top show a shell (shells.css). */
-  var tookAt = 0;
+       <div data-shells-day="door"></div>   the same with My house's door: in the bell's list (bell.js, v2.318.0),
+     where today's shells are said and collected on every page. <html data-gift> while
+     they can be: My house in the menu shows a shell (shells.css). */
   function dayHTML(kind){
-    if (kind === "row") return giftNow(mine(), clock()).open || Date.now() - tookAt < 6000 ? giftHTML(true) : "";
     var day = '<div class="sh-day">' + giftHTML() + "</div>";
     return kind === "door" ? day + doorHTML() : day;
   }
@@ -567,8 +565,8 @@
     btn.disabled = true;
     var el = btn.closest("[data-shells-day]"), again = btn === document.activeElement;
     run({ type: "gift" }).then(function(r){
-      var today = el && el.querySelector(".sh-week .today i");
-      if (r){ sound(); tookAt = Date.now(); if (r.first && r.got) first = r.got; if (today) today.classList.add("sh-land"); }
+      var today = (el || document).querySelector(".sh-week .today i");
+      if (r){ sound(); if (r.first && r.got) first = r.got; if (today) today.classList.add("sh-land"); }
       setTimeout(function(){ taking = false; paintGift(); newsSoon(); if (again && el && document.contains(el)){ el.tabIndex = -1; el.focus({ preventScroll: true }); } }, r ? 420 : 0);
     });
   }
@@ -582,6 +580,7 @@
 
   root.TPShells = {
     use: function(f){ own = f; }, hear: hear, core: root.TPShellsCore, icon: icon, words: w, fmt: fmt, amount: amount,
+    gift: function(){ var h = mine(), g = giftNow(h, clock()), p = who(); g.known = heard; return p && (p.uid || p.guest) ? g : null; },   // v2.318.0: today's, for the bell's line
     house: mine, known: function(){ mine(); return heard; }, have: function(){ return balance(mine()); }, owned: function(item){ return !!((mine().owned || {})[item]); },
     guest: function(){ var p = who(); return !!(p && !p.uid && p.guest); },
     onChange: function(f){ cbs.push(f); },

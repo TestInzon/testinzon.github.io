@@ -93,3 +93,10 @@ save('k-lib-thud',far(hit('bookClose',.02,.2,0,1800)[0],1.4,.5),-19,.4)
 # ── The race and the podium ──
 m=read(os.path.join(HERE,'boom.mp3')); m=np.concatenate([m,new(.05)]); m/=np.max(np.abs(m)); k=int(env(m,10)[:int(.2*SR)].argmax())/SR
 put(m,hit('impactPunch_medium_002',.012,.25),.03,.75); put(m,hit('impactPlank_medium_001',d=.25),.03,.4); save('k-boom',m,-14,.25)
+
+# ── The bell at the top right (bell.js) ──
+# a small hand bell: the big one from Impact Sounds, rung three and a half times as fast, so it is small, with
+# the treble rounded off. Opening it swings twice, there and back; closing it is one lower, quieter touch.
+def ding(rate,d): return hit('impactBell_heavy_001',.003,d,300,4200,rate)
+m=new(.95); put(m,ding(3.5,.5),.012,.8); put(m,ding(4.2,.4),.165,.42); put(m,hit('impactGlass_light_003',.002,.05,900,5000),.012,.12); save('k-bell',hall(m,.7,.16,3800),-27,.25)
+m=new(.6); put(m,ding(2.9,.4),.012,.8); save('k-bell-off',hall(m,.5,.16,3000),-33,.2)

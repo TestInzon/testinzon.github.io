@@ -524,6 +524,7 @@ function rvRenderCard(){
   return rvLoad().then(function(res){
     if (gen !== rv.gen || res.owner !== rvOwner()) return;
     rv.store = res.store; rv.owner = res.owner;
+    if (window.TPBell) TPBell.dues(rv.store);   // v2.318.0: how many are due, for the bell
     rvPaint(panel, rv.store);
     rvLoadGoal(gen);
   }).catch(function(err){
@@ -748,10 +749,12 @@ function rvSave(key, ok, tr){
     rv.store = rvGuestLoad();
     var rg = rvApply(rv.store, key, ok, today, now, tr);
     rvGuestSave(rv.store);
+    if (window.TPBell) TPBell.dues(rv.store);
     return rg;
   }
   var uid = RRG.user.uid;
   var rec = rvApply(rv.store, key, ok, today, now, tr);
+  if (window.TPBell) TPBell.dues(rv.store);
   try {
     rvStatsRef(uid).child("review/" + key).transaction(function(cur){
       var one = rvEmpty();
@@ -881,7 +884,7 @@ window.TPReview = {
   nextDay: rvNextDay, log: rvLog, passed: rvPassed, tokenise: tokeniseWords, grade: gradeRecitation,
   T: rvT, lang: rvLang, esc: esc, fmtDay: rvFmtDay, verName: rvVerName, defaultTr: rvTranslation, refList: rvRefList,
   goalPassage: rvGoalPassage, loadText: rvLoadText, verseText: rvVerseText, marksHTML: rvMarksHTML,
-  hasRRG: rvHasRRG, active: rvActive, owner: rvOwner, load: rvLoad,
+  hasRRG: rvHasRRG, active: rvActive, owner: rvOwner, load: function(){ return rvLoad().then(function(res){ if (window.TPBell) TPBell.dues(res.store); return res; }); },
   // The summary page starts a review with the store it loaded; closing
   // the sheet tells it to read the store again ("tp-review-closed").
   openReview: function(store, owner){ if (!store) return; rv.store = store; rv.owner = owner; rvOpen(); },

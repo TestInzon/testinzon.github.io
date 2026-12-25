@@ -1,0 +1,72 @@
+/* bell.css — v2.318.0 · the bell beside the pill at the top right and its list (bell.js).
+   The bell wears the pills' own glass, hover and press (shell-pills.css, comic.css).
+   Corners inside the list = the list's corner minus the gap to it. */
+.tb-bell{ position:relative; flex:none; display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; min-height:40px; margin-left:auto; padding:0; box-sizing:border-box;
+  border:1px solid var(--border, #DCE5EE); border-radius:50%; background:var(--pill-bg); color:var(--ink, #101418); box-shadow:var(--pill-shadow); backdrop-filter:blur(6px); font:inherit; cursor:pointer; pointer-events:auto; }
+.tb-bell .tp-ic{ width:21px; height:21px; margin:0; transform-origin:50% 12%; }
+.tb-friends ~ .tb-bell, .tb-music:not([hidden]) ~ .tb-bell, html .tb-bell ~ .tb-chip{ margin-left:0; }
+.tb-bell.is-away{ visibility:hidden; }   /* a round is played: its place stays, so nothing beside it moves */
+/* the number for people who wait, a dot for the rest: outside the ring, so the bell itself stays whole */
+.bell-n{ position:absolute; top:-6px; right:-6px; min-width:20px; height:20px; padding:0 5px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; border-radius:999px;
+  background:#D92D20; color:#fff; font-size:.74rem; font-weight:700; line-height:1; pointer-events:none; animation:bellIn .28s cubic-bezier(.22,.61,.21,1) both; }
+.bell-n.is-dot{ top:0; right:0; min-width:11px; width:11px; height:11px; padding:0; }
+.bell-n[hidden]{ display:none; }
+@keyframes bellIn{ from{ opacity:0; transform:scale(.4); } to{ opacity:1; transform:none; } }
+
+.pp-panel.bell-pop{ --bell-r:24px; --bell-gap:10px; width:min(392px, calc(100vw - 24px)); padding:var(--bell-gap); border-radius:var(--bell-r); color:var(--ink, #101418); outline:none; overscroll-behavior:contain; line-height:1.4; }
+.bell-pop .bell-title{ margin:6px 10px 6px; font-size:1.12rem; line-height:1.3; font-weight:700; }
+.bell-list{ list-style:none; margin:0; padding:0; }
+.bell-item{ position:relative; border-radius:calc(var(--bell-r) - var(--bell-gap)); }
+.bell-item + .bell-item::before{ content:""; display:block; height:1px; margin:0 10px; background:var(--border, #DCE5EE); }
+.bell-row{ position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:10px; }
+.bell-go{ flex:1; min-width:0; display:flex; align-items:center; gap:12px; margin:-10px; padding:10px; border:0; border-radius:calc(var(--bell-r) - var(--bell-gap)); background:none; box-shadow:none; color:inherit; font:inherit; font-weight:400; text-align:left; text-decoration:none; cursor:pointer; }
+.bell-go:hover{ background:var(--inset-2, #EFF5FB); color:inherit; }
+.bell-go > .tp-ic{ flex:none; width:16px; height:16px; margin:0; color:var(--ink-light, #5B6B7B); }
+.bell-pic{ flex:none; width:44px; height:44px; box-sizing:border-box; border-radius:12px; object-fit:cover; display:flex; align-items:center; justify-content:center; }
+.bell-face .avatar-img{ width:44px; height:44px; margin:0; border:0; vertical-align:0; }
+.bell-sign{ background:var(--inset, #EAF1F8); color:var(--accent, #0064D1); }
+.bell-sign .tp-ic{ width:23px; height:23px; margin:0; }
+.bell-sign .sh-ic{ width:31px; height:31px; margin:0; vertical-align:0; }
+.is-shells .bell-sign{ background:#FFE9E1; color:inherit; }
+[data-theme="dark"] .is-shells .bell-sign{ background:#4A2B26; }
+.bell-art :is(svg, img){ width:44px; height:44px; margin:0; }
+.bell-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; overflow-wrap:anywhere; }
+.bell-l{ font-size:.98rem; line-height:1.35; }
+.bell-go .bell-l{ font-weight:600; }
+.bell-s{ font-size:.86rem; line-height:1.35; color:var(--ink-mid, #3D4C5C); }
+.bell-do{ flex:none; width:100%; display:flex; gap:8px; padding-left:56px; box-sizing:border-box; }
+.bell-pop .bell-do button, .bell-pop .bell-get{ min-height:40px; padding:0 18px; border-radius:999px; font-family:inherit; font-size:.93rem; font-weight:600; line-height:1.2; cursor:pointer; }
+.bell-pop .bell-row .primary{ border:1px solid var(--accent, #0064D1); background:var(--accent, #0064D1); color:#fff; box-shadow:none; }
+[data-theme="dark"] .bell-pop .bell-row .primary{ color:#0D141B; }
+.bell-pop .bell-row .bell-no{ border:1px solid var(--border-strong, #C9D6E4); background:var(--panel, #fff); color:var(--ink, #101418); box-shadow:none; }
+.bell-get{ flex:none; position:relative; }
+.bell-note{ width:100%; margin:4px 0 0; padding-left:56px; box-sizing:border-box; font-size:.86rem; color:#A3260F; }
+[data-theme="dark"] .bell-note{ color:#FFB4A8; }
+/* new since the list was last opened */
+.bell-p{ position:relative; flex:none; }
+.bell-item.is-new .bell-p::after{ content:""; position:absolute; right:-4px; top:-4px; width:10px; height:10px; border:2px solid var(--panel, #fff); border-radius:50%; background:var(--accent, #0064D1); }
+.bell-pop .bell-all{ display:block; width:100%; min-height:44px; margin:0; padding:0 10px; border:0; border-radius:calc(var(--bell-r) - var(--bell-gap)); background:none; box-shadow:none; color:var(--accent, #0064D1); font-family:inherit; font-size:.93rem; font-weight:600; cursor:pointer; }
+.bell-pop .bell-all:hover{ background:var(--inset-2, #EFF5FB); }
+.bell-end{ margin:8px 10px 8px; font-size:.88rem; color:var(--ink-mid, #3D4C5C); text-wrap:pretty; }
+.bell-end:empty{ display:none; }
+
+/* today's shells: the line opens into the card itself, where it stands */
+.bell-l .tp-ic{ width:14px; height:14px; margin:0 0 0 6px; vertical-align:-1px; color:var(--ink-light, #5B6B7B); transition:transform .26s cubic-bezier(.22,.61,.21,1); }
+.is-open .bell-l .tp-ic{ transform:rotate(90deg); }
+.is-shells .sh-done{ width:24px; height:24px; margin:0; }
+.bell-fold .sh-gift{ display:none; }
+.bell-fold{ display:grid; grid-template-rows:0fr; visibility:hidden; transition:grid-template-rows .3s cubic-bezier(.22,.61,.21,1), visibility 0s linear .3s; }
+.bell-fold-in{ min-height:0; overflow:hidden; opacity:0; transition:opacity .2s ease; }
+.is-open .bell-fold{ grid-template-rows:1fr; visibility:visible; transition:grid-template-rows .3s cubic-bezier(.22,.61,.21,1), visibility 0s; }
+.is-open .bell-fold-in{ opacity:1; }
+.bell-fold [data-shells-day]{ grid-template-columns:minmax(0, 1fr); gap:14px; padding:6px 0 0; }
+.bell-fold .sh-day{ padding:0 10px; }
+.bell-fold .sh-door{ border-radius:calc(var(--bell-r) - var(--bell-gap)); }
+@media (prefers-reduced-motion: reduce){ .bell-n{ animation:none; } .bell-fold, .bell-fold-in, .is-open .bell-fold, .bell-l .tp-ic{ transition:none; } }
+
+/* ── Room for it: bell.js measures the bar and says what gives way (fit) ── */
+html .tb-bell ~ .tb-chip{ min-width:0; }
+.topbar.fit-word .tb-word, .topbar.fit-mark .tb-mark, html .topbar.fit-friends .tb-friends, html .topbar.fit-name .tb-chip > span:last-child{ display:none; }
+html .topbar.fit-name .tb-chip{ padding-right:4px; flex:none; }
+.topbar.fit-tight{ gap:4px; }
+html .topbar.fit-tight .tb-session{ max-width:92px; padding:0 10px; min-height:40px; box-sizing:border-box; display:inline-flex; align-items:center; white-space:normal; text-align:center; line-height:1.15; font-size:.8rem; word-break:keep-all; }

@@ -1,0 +1,396 @@
+/* bell.js — v2.318.0 · the bell beside the pill at the top right, and its list.
+   The owner, 25 Dec 2026, on the shells card: "remove this from homescreen and
+   ponder appending this to a notification area that can be expanded to see this
+   interactive view", then "yes please" to a bell on every page, and "sound
+   effect when pressed?".
+
+   · One list for everything that is waiting, the most urgent first: game
+     invites, friend requests, today's shells (opens in place into the whole card
+     of shells.js), reviews due, new achievements, a 3D background unlocked.
+     Answered here it is gone everywhere, because it is the same record; nothing
+     is counted twice, so the menu button's own red count is gone.
+   · The bell shows a number for people who wait for an answer, a dot for the
+     rest, and only for what hasn't been seen. Seen = the list was opened, or the
+     thing stood in front of the player anyway (SEES: the invites on Home, the
+     requests on Friends, an achievement's own message...). Kept at
+     users/<uid>/prefs/bell/<key>: 1, so a second device or tab knows it too; a
+     guest's on this device (tp_bell). A key goes once its thing is gone.
+   · While a round is played (count, film, vote, podium) the bell isn't there,
+     the list closes, and what comes waits: quiet(). In Impostor it is the room
+     that says so, never a role, so it is the same for everybody at the table.
+   · No sound by itself. Opening rings it softly, closing touches it (sfx.js).
+   · No connection of its own, one small listener. Reviews are read at most once
+     a day here (stats/review), else review.js says how many are due (dues()).
+   · What decides is in core, without a page: tests/check-v23180.js runs it.
+
+     TPBell.sync()      something may have changed: called by app-common.js, Origin, shells.js
+     TPBell.saw(keys)   seen elsewhere     TPBell.dues(store)   from review.js
+     TPBell.close(), isOpen()
+   A page without app-common.js (Origin) hands in what is needed: TPBell.use(). */
+(function(root){
+  "use strict";
+  var DAY = 86400000, KEEP = 3 * DAY, FIRST = 3, NEED = 5, MOST = 80;
+
+  // ── The core ──
+  function num(v){ return typeof v === "number" && isFinite(v) ? v : 0; }
+  function dayNo(ms, offMin){ return Math.floor((ms - offMin * 60000) / DAY); }
+  // A key may not hold . # $ / [ ] (it is a name in the database).
+  function key(kind, id, ts){ return kind + ":" + String(id).replace(/[.#$\/\[\]\s]/g, "-") + (ts ? "_" + num(ts).toString(36) : ""); }
+  function latest(map){ return Object.keys(map || {}).map(function(k){ return [k, map[k] || {}]; }).sort(function(a, b){ return num(b[1].ts) - num(a[1].ts) || (a[0] < b[0] ? -1 : 1); }); }
+  function dueNow(h, day){ var n = 0; Object.keys(h || {}).forEach(function(d){ if (+d <= day) n += num(h[d]); }); return n; }
+  function histogram(r){ var h = {}; Object.keys(r || {}).forEach(function(k){ var d = r[k] && r[k].d; if (/^\d+:\d+$/.test(k) && typeof d === "number") h[d] = (h[d] || 0) + 1; }); return h; }
+  /* s: { now, day, account, invites, requests, ach, told, gift, due, seen }
+     ach: null until it is known; gift: TPShells.gift(); due: verses; told: backgrounds the player has heard of */
+  function items(s){
+    var out = [], seen = s.seen || {}, add = function(o){ o.fresh = o.keys.some(function(k){ return !seen[k]; }) && !o.calm; out.push(o); };
+    if (s.account) latest(s.invites).forEach(function(p){ add({ kind: "invite", id: p[0], keys: [key("i", p[0], p[1].ts)], who: p[1].from || "", game: p[1].game || "showdown", ts: num(p[1].ts), people: true }); });
+    if (s.account) latest(s.requests).forEach(function(p){ add({ kind: "request", id: p[0], keys: [key("f", p[0], p[1].ts)], who: p[1].name || "", info: p[1].info, ts: num(p[1].ts), people: true }); });
+    if (s.gift) add({ kind: "shells", id: "shells", keys: [key("g", s.day)], gift: s.gift, calm: !s.gift.open || !s.gift.known });
+    if (s.due > 0) add({ kind: "review", id: "review", keys: [key("r", s.day)], n: s.due });
+    if (s.account && s.ach){
+      var got = latest(s.ach).filter(function(p){ return p[1].ts && s.now - p[1].ts < KEEP; });
+      if (got.length) add({ kind: "badges", id: "badges", keys: got.map(function(p){ return key("a", p[0]); }), of: got.map(function(p){ return { id: p[0], program: p[1].program || "" }; }) });
+      ["showdown", "stamp", "impostor"].forEach(function(g){
+        var ts = Object.keys(s.ach).filter(function(id){ return (s.ach[id] || {}).program === g; }).map(function(id){ return num(s.ach[id].ts); }).sort(function(a, b){ return a - b; });
+        if (ts.length >= NEED && ts[NEED - 1] && s.now - ts[NEED - 1] < KEEP) add({ kind: "backdrop", id: "backdrop-" + g, keys: [key("b", g)], game: g, calm: !!(s.told || {})[g] });
+      });
+    }
+    return out;
+  }
+  function count(list){ return { people: list.filter(function(i){ return i.people && i.fresh; }).length, any: list.some(function(i){ return i.fresh; }) }; }
+  // What to write: new keys in, keys of things that are gone out. A kind that hasn't loaded yet keeps its keys.
+  function marks(seen, list, add, knows){
+    var here = {}, up = {};
+    list.forEach(function(i){ i.keys.forEach(function(k){ here[k] = 1; }); });
+    add.forEach(function(k){ if (!seen[k]) up[k] = 1; });
+    Object.keys(seen).forEach(function(k){ if (!here[k] && !up[k] && knows[k.charAt(0)]) up[k] = null; });
+    return up;
+  }
+  root.TPBellCore = { items: items, count: count, marks: marks, key: key, dueNow: dueNow, histogram: histogram, dayNo: dayNo, KEEP: KEEP, FIRST: FIRST };
+  if (typeof document === "undefined") return;
+
+  // ── Words ──
+  var S = {
+    title: { en: "What's new", ko: "새 소식" }, newN: { en: "What's new, {n} waiting", ko: "새 소식 {n}개" }, dot: { en: "What's new, something waits", ko: "새 소식 있음" },
+    invite: { en: "<b>{name}</b> invited you to {game}", ko: "<b>{name}</b>님이 {game}에 초대했어요" }, friend: { en: "A friend", ko: "친구" },
+    join: { en: "Join", ko: "참가" }, dismiss: { en: "Dismiss", ko: "닫기" }, gameOver: { en: "That game has ended", ko: "그 게임은 종료됐어요" },
+    request: { en: "<b>{name}</b> sent you a friend request", ko: "<b>{name}</b>님이 친구 요청을 보냈어요" }, someone: { en: "Someone", ko: "누군가" },
+    accept: { en: "Accept", ko: "수락" }, decline: { en: "Decline", ko: "거절" }, friends: { en: "You and <b>{name}</b> are now friends", ko: "<b>{name}</b>님과 친구가 됐어요" }, gone: { en: "This request isn't there any more", ko: "이 요청은 더 이상 없어요" },
+    failed: { en: "That didn't go through. Please try again.", ko: "처리하지 못했어요. 다시 시도해 주세요." }, offline: { en: "You're offline. Try again once you're back online.", ko: "오프라인이에요. 다시 연결되면 눌러 주세요." },
+    all: { en: "Show {n} more", ko: "{n}개 더 보기" },
+    shells: { en: "Today's shells", ko: "오늘의 조가비" },
+    due1: { en: "1 verse to review today", ko: "오늘 복습할 구절 1개" }, dueN: { en: "{n} verses to review today", ko: "오늘 복습할 구절 {n}개" }, dueD: { en: "A few minutes keep them fresh.", ko: "잠깐이면 다시 또렷해져요." },
+    ach1: { en: "New achievement", ko: "새 업적" }, achN: { en: "{n} new achievements", ko: "새 업적 {n}개" }, more: { en: "and {n} more", ko: "외 {n}개" },
+    bd: { en: "3D background unlocked", ko: "3D 배경이 열렸어요" }, bdD: { en: "{game}, in Settings", ko: "{game}, 설정에서" },
+    calm: { en: "Nothing else right now. Invites and friend requests come here.", ko: "지금은 이게 전부예요. 초대와 친구 요청이 여기로 와요." },
+    none: { en: "All quiet. Invites, friend requests and new achievements come here.", ko: "조용하네요. 초대, 친구 요청, 새 업적이 여기로 와요." },
+    wait: { en: "Looking for news…", ko: "새 소식을 찾는 중…" }
+  };
+  function lang(){ return (document.documentElement.getAttribute("lang") || "").indexOf("ko") === 0 ? "ko" : "en"; }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function w(k, p){ var s = S[k][lang()]; return p ? s.replace(/\{(\w+)\}/g, function(m, x){ return p[x] == null ? "" : esc(p[x]); }) : s; }
+  function ago(ts){
+    var s = Math.max(0, (now() - ts) / 1000), u = s < 3600 ? ["minute", 60] : s < DAY / 1000 ? ["hour", 3600] : ["day", 86400], n = Math.floor(s / u[1]);
+    try { return ts ? new Intl.RelativeTimeFormat(lang(), { numeric: "auto", style: "short" }).format(n ? -n : 0, n ? u[0] : "second") : ""; } catch(e){ return ""; }
+  }
+  function ic(n){ return '<span class="tp-ic tp-ic-' + n + '" aria-hidden="true"></span>'; }
+
+  // ── Whose news ── the hub's app-common.js, or what Origin hands in
+  var own = null;
+  function R(){ return typeof RRG !== "undefined" ? RRG : null; }
+  var hub = {
+    me: function(){ var r = R(); if (!r) return null; var idn = r.identity ? r.identity() : null; return { uid: r.user ? r.user.uid : "", guest: !r.user && !!(idn && idn.guest), db: r._db, now: r.serverNow && r.serverNow() }; },
+    invites: function(){ return R().invites || {}; },
+    requests: function(){ var r = R(), m = (r.friendRequests || {}).in || {}, out = {}; Object.keys(m).forEach(function(u){ var i = (r.friendReqInfo || {})[u] || {}; out[u] = { name: i.name || (m[u] || {}).name, ts: (m[u] || {}).ts, info: i }; }); return out; },
+    ach: function(){ return R().achievements || null; },
+    face: function(info){ return typeof avatarHTML === "function" ? avatarHTML(info || {}) : ""; },
+    badge: function(id){ var r = R(), d = (r.ACHIEVEMENT_DEFS || []).filter(function(x){ return x.id === id; })[0]; return d ? { name: r.achName ? r.achName(d) : "", art: d.art } : null; },
+    game: function(g){ return R().gameName(g); },
+    join: function(code){ R().joinInvite(code); }, dismiss: function(code){ R().dismissInvite(code); },
+    accept: function(u){ return R().acceptFriendRequest(u); }, decline: function(u){ return R().declineFriendRequest(u); },
+    banner: function(){ var r = R(); if (r.inviteBannerSync) r.inviteBannerSync(); },
+    opening: function(){ var r = R(); if (r.closeProfilePanel) r.closeProfilePanel(); if (r.closeFriendsOnline) r.closeFriendsOnline(); if (r.inviteBannerSeen) r.inviteBannerSeen(); if (r.sweepDeadInvites) r.sweepDeadInvites(); }
+  };
+  function src(){ return own || hub; }
+  function me(){ try { return src().me() || {}; } catch(e){ return {}; } }
+  function now(){ return me().now || Date.now(); }
+  function today(){ var t = now(); return dayNo(t, new Date(t).getTimezoneOffset()); }
+
+  // ── What was seen ──
+  var KEY = "tp_bell", DUE = "tp_bell_due", seen = {}, who = null, ref = null, cb = null, heard = false, since = 0;
+  function read(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } }
+  function write(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function follow(){
+    var p = me(), id = p.uid || (p.guest ? "guest" : "");
+    if (id !== who){
+      if (ref) try { ref.off("value", cb); } catch(e){}
+      ref = cb = null; who = id; heard = !p.uid; since = Date.now(); kept = {}; loaded = { i: false, f: false };
+      if (openAt && !id) close(true);
+      var mine = read(KEY); seen = mine && mine.who === id && mine.k ? mine.k : {};
+    }
+    if (p.uid && p.db && !ref){
+      ref = p.db.ref("users/" + p.uid + "/prefs/bell");
+      cb = function(s){ heard = true; seen = s.val() || {}; write(KEY, { who: who, k: seen }); paint(); };
+      ref.on("value", cb, function(){});
+    }
+    return p;
+  }
+  function saw(keys){
+    var p = follow(); if (!who) return;
+    var l = list(), g = l.gift, up = marks(seen, l, [].concat(keys), { i: p.guest || loaded.i, f: p.guest || loaded.f, g: !!g, r: l.dueKnown, a: !!src().ach && (p.guest || !!src().ach()), b: !!src().ach && (p.guest || !!src().ach()) });
+    var ks = Object.keys(up); if (!ks.length) return;
+    ks.forEach(function(k){ if (up[k]) seen[k] = 1; else delete seen[k]; });
+    if (Object.keys(seen).length > MOST) Object.keys(seen).slice(0, -MOST).forEach(function(k){ delete seen[k]; up[k] = null; });
+    write(KEY, { who: who, k: seen });
+    if (ref) try { var q = ref.update(up); if (q && q.catch) q.catch(function(){}); } catch(e){}
+    paint();
+  }
+
+  // ── Reviews due ── how many verses on which day, from review.js, or read here once a day
+  var asking = 0;
+  function dueStore(){
+    if (who === "guest"){ var g = read("rrgGuestReview"); return g && g.r ? { day: today(), h: histogram(g.r) } : { day: today(), h: {} }; }
+    var d = read(DUE); return d && d.who === who && d.h ? d : null;
+  }
+  function dues(store){ if (!store) return; follow(); if (who && who !== "guest") write(DUE, { who: who, day: today(), at: Date.now(), h: histogram(store.r) }); paint(); }
+  function ask(old){
+    var p = me(), d = dueStore(); if (!p.uid || !p.db || Date.now() - asking < 60000 || document.hidden) return;
+    if (d && d.day === today() && Date.now() - num(d.at) < old) return;
+    asking = Date.now(); var u = p.uid;
+    p.db.ref("users/" + u + "/stats/review").once("value").then(function(s){ if (who === u){ write(DUE, { who: u, day: today(), at: Date.now(), h: histogram(s.val()) }); paint(); } }).catch(function(){});
+  }
+
+  // ── The list of now ──
+  var loaded = { i: false, f: false };
+  function told(){ var v = read("tp_acct_backdrop") || {}, t = Object.assign({}, v.told); ["showdown", "stamp", "impostor"].forEach(function(g){ if (v[g] === "soft") t[g] = 1; if (root.TPBackdrop) t[g] = 1; }); return t; }   // where backdrop.js is, its own card tells it
+  function list(){
+    var p = me(), x = src(), sh = root.TPShells, day = today(), d = dueStore(), gift = sh && sh.gift ? sh.gift() : null, h = sh ? sh.house() : null;
+    var due = d ? dueNow(d.h, day) : 0; if (h && h.rev && h.rev.d === day) due = 0;     // done on another device
+    var l = items({ now: now(), day: day, account: !!p.uid, invites: p.uid ? x.invites() : {}, requests: p.uid ? x.requests() : {}, ach: p.uid ? x.ach() : {}, told: told(), gift: gift, due: due, seen: seen });
+    l.gift = gift; l.dueKnown = !!d; return l;
+  }
+
+  // ── Not now ──
+  function quiet(){
+    var b = document.body;
+    if (!b || b.classList.contains("in-round")) return true;
+    try { if (root.Podium3D && root.Podium3D.active && root.Podium3D.active()) return true; } catch(e){}
+    var go = document.getElementById("rdBtn"); if (go && !go.hidden && b.classList.contains("rdbar-on")) return false;   // the results stand until everyone is Ready: time to look
+    if (root.__tpPrizeWait) try { return !!root.__tpPrizeWait(); } catch(e){ return true; }   // a game's own word; in Impostor its results stand while the room still says "playing"
+    return root.__rrgRoundActive === true;
+  }
+
+  // ── The bell ──
+  var btn = null, held = false, wasQuiet = null, calm = 0, rang = "";
+  function make(){
+    btn = document.createElement("button"); btn.type = "button"; btn.id = "tbBell"; btn.className = "tb-bell";
+    btn.setAttribute("aria-haspopup", "dialog"); btn.setAttribute("aria-expanded", "false");
+    btn.innerHTML = ic("bell") + '<span class="bell-n" aria-hidden="true" hidden></span>';
+    btn.addEventListener("click", function(){ if (openAt) close(); else open(); });
+    btn.addEventListener("focus", function(){ held = true; }); btn.addEventListener("blur", function(){ if (btn.isConnected) held = false; });
+  }
+  // The bar is drawn anew now and then: the same bell goes back in, right before the pill.
+  function place(){
+    var bar = document.querySelector(".topbar"), chip = document.getElementById("profileChipBtn");
+    if (!bar || !chip || chip.parentNode !== bar){ if (btn) btn.remove(); return false; }
+    if (!btn) make();
+    if (chip.previousElementSibling !== btn){ bar.insertBefore(btn, chip); if (held && (!document.activeElement || document.activeElement === document.body)) btn.focus({ preventScroll: true }); }
+    return true;
+  }
+  function still(){ try { return document.hidden || !Element.prototype.animate || root.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return true; } }
+  function swing(soft){
+    var i = btn && btn.querySelector(".tp-ic"); if (!i || still()) return;
+    i.animate([0, 15, -12, 8, -5, 2, 0].map(function(d){ return { transform: "rotate(" + (soft ? d * .6 : d) + "deg)" }; }), { duration: soft ? 420 : 760, easing: "ease-out" });
+  }
+  function paint(){
+    var on = place(); if (!on){ if (openAt) close(true); return; }
+    var q = quiet(); if (wasQuiet && !q){ calm = calm || Date.now(); if (Date.now() - calm < 1200) q = true, setTimeout(sync, 400); } else calm = 0;   // between two films there can be a moment's rest
+    if (q !== wasQuiet){ calm = 0; var over = wasQuiet === true && !q; wasQuiet = q; btn.classList.toggle("is-away", q); btn.inert = q; if (q && openAt) close(true); if (over && src().banner) src().banner(); }   // the round is over: an invite that waited shows now
+    var l = list(), c = count(l), known = heard || Date.now() - since > 4000, n = btn.querySelector(".bell-n");
+    if (openAt){ var add = []; l.forEach(function(i){ if (i.fresh) i.keys.forEach(function(k){ if (!seen[k]) add.push(k); }); }); draw(l); if (add.length) saw(add); }
+    var show = !openAt && !q && known && c.any, text = show && c.people ? (c.people > 9 ? "9+" : String(c.people)) : "", sig = show ? text || "." : "";
+    n.textContent = text; n.classList.toggle("is-dot", show && !text); if (n.hidden === show) n.hidden = !show;
+    if (sig && sig !== rang && rang !== null) swing(true);          // something came: it moves a little, without a sound
+    rang = sig;
+    var says = !show ? w("title") : c.people ? w("newN", { n: c.people }) : w("dot");
+    if (btn.getAttribute("aria-label") !== says){ btn.setAttribute("aria-label", says); btn.setAttribute("title", w("title")); }
+  }
+
+  // ── The list ──
+  var pop = null, openAt = 0, unfolded = false, whole = false, kept = {}, rows = {}, watcher = null, freshAt = {}, order = [];
+  function build(){
+    pop = document.createElement("div"); pop.id = "bellPop"; pop.className = "pp-panel bell-pop"; pop.tabIndex = -1;
+    pop.setAttribute("role", "dialog"); pop.setAttribute("aria-labelledby", "bellT");
+    pop.innerHTML = '<h2 class="bell-title" id="bellT"></h2><ul class="bell-list"></ul><p class="bell-end" role="status"></p>';
+    pop.addEventListener("click", press);
+    document.body.appendChild(pop);
+  }
+  function pic(i){ return '<span class="bell-p">' + face(i) + "</span>"; }
+  function face(i){
+    if (i.kind === "invite") return '<img class="bell-pic" src="assets/icons/icon-' + ({ stamp: "stamp", impostor: "impostor" }[i.game] || "showdown") + '.webp" alt="" width="44" height="44">';
+    if (i.kind === "request") return '<span class="bell-pic bell-face">' + src().face(i.info) + "</span>";
+    if (i.kind === "backdrop") return '<img class="bell-pic" src="assets/backdrops/small/bg-' + { showdown: "fv", stamp: "stamp", impostor: "impostor" }[i.game] + "-soft-" + lang() + '.webp" alt="" width="44" height="44">';
+    var art = i.kind === "badges" ? badgePic(i) : "";
+    return '<span class="bell-pic ' + (art ? "bell-art" : "bell-sign") + '">' + (i.kind === "shells" ? root.TPShells.icon() : art || ic(i.kind === "badges" ? "trophy" : "calendar")) + "</span>";
+  }
+  function badgePic(i){ var b = src().badge(i.of[0].id); return b && b.art && root.TPIcons && TPIcons.badge ? TPIcons.badge(b.art) : ""; }
+  function text(title, sub){ return '<span class="bell-t"><span class="bell-l">' + title + "</span>" + (sub ? '<span class="bell-s">' + sub + "</span>" : "") + "</span>"; }
+  function row(i){
+    var k = kept[i.kind + i.id], t, note = k && k.note ? '<p class="bell-note" role="alert">' + k.note + "</p>" : "";
+    if (k && k.done) return pic(i) + text(k.done);
+    if (i.kind === "invite" || i.kind === "request"){
+      var inv = i.kind === "invite", name = i.who || w(inv ? "friend" : "someone");
+      t = inv ? w("invite", { name: name, game: src().game(i.game) }) : w("request", { name: name });
+      return pic(i) + text(t, esc(ago(i.ts))) + '<span class="bell-do"><button type="button" class="primary" data-bell="' + (inv ? "join" : "accept") + '"' + (k && k.busy ? " disabled" : "") + ">" + w(inv ? "join" : "accept") + '</button><button type="button" class="bell-no" data-bell="' + (inv ? "dismiss" : "decline") + '"' + (k && k.busy ? " disabled" : "") + ">" + w(inv ? "dismiss" : "decline") + "</button></span>" + note;
+    }
+    if (i.kind === "review") return link("review.html", i, w(i.n === 1 ? "due1" : "dueN", { n: i.n }), w("dueD"));
+    if (i.kind === "badges"){
+      var names = i.of.map(function(o){ var b = src().badge(o.id); return b && b.name; }).filter(Boolean), more = i.of.length - Math.min(2, names.length);
+      if (!names.length){ names = i.of.map(function(o){ return /^(showdown|stamp|impostor)$/.test(o.program) ? src().game(o.program) : ""; }).filter(function(g, n, all){ return g && all.indexOf(g) === n; }); more = 0; }   // Origin knows its own by name, the others by their game
+      return link("profile.html#ach-" + (i.of[0].program || "showdown"), i, i.of.length === 1 ? w("ach1") : w("achN", { n: i.of.length }), esc(names.slice(0, 2).join(", ")) + (names.length && more > 0 ? " " + w("more", { n: more }) : ""));
+    }
+    if (i.kind === "backdrop") return link("settings.html#backdropPanel", i, w("bd"), w("bdD", { game: src().game(i.game) }));
+    // the line is the head of the card that opens under it, in the card's own words (shells.js), so nothing stands there twice
+    var card = rows.shellsshells && rows.shellsshells.li.querySelector(".sh-gift"), say = function(q){ var e = card && card.querySelector(q); return e ? esc(e.textContent) : ""; };
+    return '<button type="button" class="bell-go" data-bell="fold" aria-expanded="' + unfolded + '" aria-controls="bellShells">' + pic(i) + text((say("h2") || w("shells")) + ic("right"), say("p")) + "</button>" +
+      (i.gift.open ? '<button type="button" class="primary bell-get" data-shells-get>' + esc(root.TPShells.words("gGet")) + "</button>" : i.gift.taken ? '<span class="sh-done tp-ic tp-ic-check" aria-hidden="true"></span>' : "");
+  }
+  function link(href, i, a, b){ return '<a class="bell-go" href="' + href + '">' + pic(i) + text(a, b) + ic("right") + "</a>"; }
+  // Rows keep their place while the list is open: what is answered or gone says so where it stood, so nothing moves under a finger.
+  function draw(l){
+    if (!pop) return;
+    if (rows.shellsshells) root.TPShells.repaint();
+    var ul = pop.querySelector(".bell-list"), first = !ul.children.length, ids = {}, people = l.filter(function(i){ return i.people; }), rest = l.filter(function(i){ return !i.people; });
+    pop.querySelector(".bell-title").textContent = w("title");
+    Object.keys(rows).forEach(function(id){ var r = rows[id]; if (r.i.people && !people.some(function(i){ return i.kind + i.id === id; })) people.push(r.i); });
+    people = people.filter(function(i){
+      var id = i.kind + i.id, k = kept[id], here = l.indexOf(i) >= 0;
+      if (!here && !(k && (k.done || k.busy))) kept[id] = { done: w(i.kind === "invite" ? "gameOver" : "gone") };
+      return !(k && k.away);
+    });
+    var old = function(i){ return order.indexOf(i.kind + i.id); };
+    if (!first) people.sort(function(a, b){ return old(a) - old(b); });       // those that came since stand on top, the others don't change places
+    order = people.map(function(i){ return i.kind + i.id; });
+    var hide = whole ? 0 : Math.max(0, people.length - FIRST); if (hide === 1) hide = 0;
+    var show = people.slice(0, people.length - hide).concat(hide ? [{ kind: "all", id: "all", n: hide }] : [], rest), at = null;
+    show.forEach(function(i){
+      var id = i.kind + i.id, r = rows[id], html; if (r || i.kind !== "shells") html = i.kind === "all" ? '<button type="button" class="bell-all" data-bell="all">' + w("all", { n: i.n }) + "</button>" : '<div class="bell-row">' + row(i) + "</div>";
+      ids[id] = 1; if (i.fresh) freshAt[id] = 1;
+      if (!r){
+        var li = document.createElement("li"); li.className = "bell-item is-" + i.kind; li.setAttribute("data-id", id);
+        li.innerHTML = '<div class="bell-in"></div>' + (i.kind === "shells" ? '<div class="bell-fold" id="bellShells"><div class="bell-fold-in"><div data-shells-day="door"></div></div></div>' : "");
+        r = rows[id] = { li: li, html: "" };
+        if (i.kind === "shells"){ ul.appendChild(li); root.TPShells.repaint(); html = '<div class="bell-row">' + row(i) + "</div>"; }
+        if (!first) grow(li);
+      }
+      r.i = i;
+      if (r.html !== html){ var f = r.li.contains(document.activeElement) && document.activeElement.getAttribute("data-bell"); r.html = html; r.li.firstElementChild.innerHTML = html; if (f){ var b = r.li.querySelector('[data-bell="' + f + '"]'); if (b) b.focus({ preventScroll: true }); else pop.focus({ preventScroll: true }); } }
+      r.li.classList.toggle("is-new", !!freshAt[id]);
+      if (i.kind === "shells"){ r.li.classList.toggle("is-open", unfolded); r.li.querySelector(".bell-fold").inert = !unfolded; }
+      var next = at ? at.nextElementSibling : ul.firstElementChild; if (next !== r.li) ul.insertBefore(r.li, next);
+      at = r.li;
+    });
+    Object.keys(rows).forEach(function(id){ if (!ids[id]){ shrink(rows[id].li); delete rows[id]; } });
+    var busy = (!who || !heard) && Date.now() - Math.max(since, openAt) < 6000 && !l.length, some = show.some(function(i){ return i.kind !== "shells"; });
+    var end = pop.querySelector(".bell-end"), says = busy ? w("wait") : !show.length ? w("none") : some ? "" : w("calm");
+    if (end.textContent !== says) end.textContent = says;
+  }
+  function grow(li){ if (still()) return; requestAnimationFrame(function(){ if (!li.isConnected) return; var h = li.offsetHeight; li.style.overflow = "clip"; li.animate([{ height: 0, opacity: 0 }, { height: h + "px", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.22,.61,.21,1)" }).onfinish = function(){ li.style.overflow = ""; }; }); }
+  function shrink(li){ if (still() || !li.isConnected) return li.remove(); li.inert = true; li.style.overflow = "clip"; var a = li.animate([{ height: li.offsetHeight + "px", opacity: 1 }, { height: 0, opacity: 0 }], { duration: 200, easing: "ease-in", fill: "forwards" }); a.onfinish = function(){ li.remove(); }; setTimeout(function(){ li.remove(); }, 600); }
+
+  function press(ev){
+    var b = ev.target.closest && ev.target.closest("[data-bell]"); if (!b) return;
+    var li = b.closest(".bell-item"), r = rows[li.getAttribute("data-id")], what = b.getAttribute("data-bell"), i = r && r.i, id = i && i.kind + i.id; if (!i) return;
+    if (what === "fold"){ unfolded = !unfolded; draw(list()); return; }
+    if (what === "all"){ whole = true; draw(list()); pop.focus({ preventScroll: true }); return; }
+    if (navigator.onLine === false){ kept[id] = { note: w("offline") }; return draw(list()); }
+    if (what === "join"){ close(true); src().join(i.id); return; }
+    if (what === "dismiss"){ kept[id] = { done: " ", away: true }; src().dismiss(i.id); return draw(list()); }
+    kept[id] = { busy: true }; draw(list());
+    var yes = what === "accept";
+    Promise.resolve(src()[what](i.id)).then(function(o){
+      kept[id] = o && o.ok ? (yes ? { done: w("friends", { name: i.who || w("someone") }) } : { done: " ", away: true }) : { note: w("failed") };
+      if (yes && o && o.ok && root.TPSfx) TPSfx.play("confirm");
+    }, function(){ kept[id] = { note: w("failed") }; }).then(function(){ if (openAt) draw(list()); });
+  }
+
+  function open(){
+    if (openAt || quiet() || !place()) return;
+    try { src().opening(); } catch(e){}
+    if (!pop) build();
+    pop.querySelector(".bell-list").innerHTML = ""; rows = {}; kept = {}; freshAt = {}; order = []; unfolded = whole = false; openAt = Date.now();
+    btn.setAttribute("aria-expanded", "true"); btn.classList.add("is-open");
+    paint(); ask(900000);
+    pop.scrollTop = 0; pop.classList.remove("pp-open"); void pop.offsetWidth; pop.classList.add("pp-open");
+    try { pop.focus({ preventScroll: true }); } catch(e){}
+    if (root.TPSfx) TPSfx.play("bell"); swing(false);
+    if (root.CloseWatcher) try { watcher = new root.CloseWatcher(); watcher.onclose = function(){ watcher = null; close(); }; } catch(e){ watcher = null; }   // the phone's back
+  }
+  function close(silent){
+    if (!openAt) return; openAt = 0;
+    var inside = pop.contains(document.activeElement);
+    pop.classList.remove("pp-open"); btn.setAttribute("aria-expanded", "false"); btn.classList.remove("is-open");
+    if (watcher){ var x = watcher; watcher = null; x.onclose = null; try { x.destroy(); } catch(e){} }
+    if (inside && silent !== true && btn.isConnected) try { btn.focus({ preventScroll: true }); } catch(e){}
+    if (silent !== true && root.TPSfx) TPSfx.play("bellOff");
+    paint();
+  }
+  document.addEventListener("pointerdown", function(ev){ if (openAt && !pop.contains(ev.target) && !btn.contains(ev.target) && !(ev.target.closest && ev.target.closest(".tc-backdrop"))) close(); }, true);
+  document.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && openAt && !document.documentElement.classList.contains("tc-open")) close(); });
+  document.addEventListener("focusin", function(ev){ if (openAt && ev.target !== document.body && !pop.contains(ev.target) && ev.target !== btn && !(ev.target.closest && ev.target.closest(".tc-backdrop"))) close(true); });
+
+  // ── What stands in front of the player anyway has been seen ──
+  var SEES = { "home.html": "ri", "friends.html": "f", "review.html": "r", "profile.html": "a", "house.html": "g" }, sees = SEES[(location.pathname.split("/").pop() || "index.html")] || "";
+  function look(){
+    if (!sees || document.hidden || document.prerendering || !heard || quiet()) return;
+    var keys = [];
+    list().forEach(function(i){ var k = i.keys[0].charAt(0); if (i.fresh && sees.indexOf(k) >= 0 && (k !== "i" || root.__rrgInvitesVisible === true)) keys = keys.concat(i.keys); });
+    if (keys.length) saw(keys);
+  }
+
+  // ── Room for it ──
+  // The menu, the bell and the face stay whole on every width. What gives way, one after the other, until it fits: the site's
+  // name beside the logo, the player's name, the friends (one tap away in the menu), the logo, the gaps. Measured, not guessed: with a
+  // music button, friends and "Return to Session" there are too many combinations for fixed widths.
+  var FIT = ["", "word", "word name", "word friends", "word friends name", "word friends name mark", "word friends name mark tight"], watched = null, ro = null, mo = null;
+  function fits(bar){
+    var face = bar.lastElementChild; while (face && !face.offsetWidth) face = face.previousElementSibling; if (!face) return true;
+    var r = face.getBoundingClientRect(), edge = bar.getBoundingClientRect().right - (parseFloat(getComputedStyle(bar).paddingRight) || 0), name = face.classList.contains("tb-chip") && face.lastElementChild;
+    if (r.right > edge + 1 || r.width < 39) return false;
+    return !name || !name.getClientRects().length || name.tagName !== "SPAN" || name.clientWidth >= 36 || name.scrollWidth <= name.clientWidth + 1 && name.offsetHeight < 28;
+  }
+  function fit(){
+    var bar = document.querySelector(".topbar"), n = 0; if (!bar || !bar.offsetWidth) return;
+    do { "word name friends mark tight".split(" ").forEach(function(c){ bar.classList.toggle("fit-" + c, (" " + FIT[n] + " ").indexOf(" " + c + " ") >= 0); }); } while (!fits(bar) && ++n < FIT.length);
+  }
+  function room(){
+    var bar = document.querySelector(".topbar"); if (!bar || bar === watched) return; watched = bar;
+    if (ro) ro.disconnect(); if (mo) mo.disconnect();
+    if (root.ResizeObserver){ ro = new ResizeObserver(fit); ro.observe(bar); }
+    if (root.MutationObserver){ mo = new MutationObserver(fit); mo.observe(bar, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden"] }); }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    fit();
+  }
+
+  // ── When to look again ──
+  var due = 0;
+  function sync(){ if (due) return; due = 1; Promise.resolve().then(function(){ due = 0; follow(); paint(); }); }
+  function start(){
+    follow(); paint(); room();
+    if (root.TPShells) TPShells.onChange(sync);
+    var st = document.getElementById("stageRoot");
+    if (root.MutationObserver){ new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] }); if (st) new MutationObserver(sync).observe(st, { attributes: true, attributeFilter: ["data-stage", "data-beat"] }); }
+    // the game's own clock moves a count or the podium on without telling anybody
+    if (st || document.getElementById("impStage") || typeof impState !== "undefined") setInterval(function(){ if (btn && quiet() !== wasQuiet) paint(); }, 400);
+    var day = today(), n = 0;
+    setInterval(function(){ if (document.hidden) return; look(); if (today() !== day){ day = today(); paint(); } if (++n % 4 === 0 && !quiet()) ask(DAY); }, 1500);
+    setTimeout(function(){ if (root.TPSfx && TPSfx.preload) TPSfx.preload(["bell", "bellOff"]); paint(); }, 4100);
+  }
+  document.addEventListener("tp-lang-change", function(){ kept = {}; sync(); });
+  document.addEventListener("tp-backdrop-change", sync);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) sync(); });
+  root.addEventListener("storage", function(ev){ if (ev.key === KEY && who === "guest"){ var v = read(KEY); if (v && v.who === who) seen = v.k || {}; } if (/^(tp_bell|tp_house|rrgGuestReview)/.test(ev.key || "")) sync(); });
+  root.addEventListener("pagehide", function(){ close(true); });
+  root.TPBell = { use: function(o){ own = o; }, sync: sync, place: function(){ paint(); room(); }, saw: function(k){ saw(k); }, dues: dues, open: open, close: function(){ close(true); }, isOpen: function(){ return !!openAt; }, quiet: quiet, came: function(kind){ loaded[kind] = true; }, core: root.TPBellCore };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})(typeof window !== "undefined" ? window : globalThis);

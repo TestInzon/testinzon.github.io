@@ -31,25 +31,15 @@
 .sh-quiet:hover{ background:var(--inset); color:var(--ink); }
 .sh-pop .note{ margin:12px 0 0; text-align:center; }
 
-/* ── Today's gift and the week: My house, the window at the top right ── */
+/* ── Today's gift and the week: My house, the bell's list ── */
 :root{ --sh-pic:none; }   /* the drawing itself: shells.js */
 [data-shells-day][hidden]{ display:none; }
 [data-shells-day]:focus{ outline:none; }
 [data-shells-day="door"]{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:16px 20px; align-items:center; }
-/* a gift is waiting: a shell on My house in the menu, and on the picture at the top */
-.sb-item[href$="house.html"]::after, .tb-chip::before{ content:""; display:none; flex:none; background:var(--sh-pic) center / contain no-repeat; }
+/* a gift is waiting: a shell on My house in the menu */
+.sb-item[href$="house.html"]::after{ content:""; display:none; flex:none; background:var(--sh-pic) center / contain no-repeat; }
 html[data-gift] .sb-item[href$="house.html"]::after{ display:block; width:24px; height:24px; margin-left:auto; }
-.tb-chip{ position:relative; }
-html[data-gift] .tb-chip::before{ display:block; position:absolute; z-index:1; top:-5px; left:-5px; width:22px; height:22px; pointer-events:none; }
 html .pp-house{ display:flex; align-items:center; } .pp-house .sh-count{ margin-left:auto; }
-.pp-gift{ margin:0 0 4px; padding:10px 12px; border-radius:14px; background:#FFF1EC; }
-[data-theme="dark"] .pp-gift{ background:#3A2623; }
-.pp-gift .sh-gift h2{ margin:0; font-size:1rem; line-height:1.3; }
-.pp-gift .sh-gift button{ min-width:86px; min-height:40px; margin:0; padding:0 18px; border:0; border-radius:999px; background:#0064D1; color:#fff; box-shadow:none; font:inherit; font-weight:600; cursor:pointer; }   /* Origin has no .primary */
-.pp-gift .sh-gift button:hover{ background:#0053AE; }
-[data-theme="dark"] .pp-gift .sh-gift button{ background:#4C9BFF; color:#0D141B; }
-[data-theme="dark"] .pp-gift .sh-gift button:hover{ background:#7DB6FF; color:#0D141B; }
-.pp-gift .sh-gift .sh-mid{ width:34px; height:34px; }
 .sh-day{ min-width:0; }
 .sh-gift{ display:flex; align-items:center; gap:12px; }
 .sh-gift-t{ flex:1; min-width:0; }

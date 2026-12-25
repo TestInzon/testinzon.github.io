@@ -1341,33 +1341,14 @@ html.rrg-booted #homeMain.hidden{ display:block !important; }
   border-radius:999px; background:var(--red); color:#fff; font-size:.76rem; font-weight:700;
   display:inline-flex; align-items:center; justify-content:center; line-height:1; }
 .sb-badge[hidden]{ display:none; }
-/* v2.18.3: the DOOR badge — the owner (19 Dec 2026): a waiting count
-   must show on the persistent UI, "not just when unfolding the
-   hamburger menu". The .sb-badge pill's values verbatim,
-   re-anchored onto the menu button itself: absolutely positioned
-   straddling the button's TOP-LEFT corner (the top-right corner
-   belongs to the mark that sits beside the button inside the
-   pill), on the now position:relative .tb-menu. It is the COMBINED
-   count — friend requests + game invites — mirrored
-   from the same state that drives the two in-menu badges (see
-   rrgDoorBadgeCount in app-common.js). Absolute + pointer-events
-   none: it never moves the button, the pill or anything else,
-   never takes a click from the button, and [hidden] hides it at
-   zero exactly as on .sb-badge. Mirrored in origin.html. */
-.tb-badge{ position:absolute; top:-6px; left:-6px; min-width:22px; height:22px; padding:0 6px;
-  border-radius:999px; background:var(--red); color:#fff; font-size:.76rem; font-weight:700;
-  display:inline-flex; align-items:center; justify-content:center; line-height:1; pointer-events:none; }
-.tb-badge[hidden]{ display:none; }
 /* v2.25.2 (audit F4): the badges keep white counts, so in
    dark their red deepens to the light theme's red — white
    on #F97066 was 2.79:1, on #D92D20 it is 4.83:1. The base
    rules stay on var(--red) (light is untouched); this is
    Origin's .wc-badge dark-override pattern, applied to
-   every white-on-red count: the sidebar badges, the door
-   badge and the Showdown rail /
-   sheet counts. */
+   every white-on-red count: the sidebar badges and the
+   Showdown rail / sheet counts. */
 [data-theme="dark"] .sb-badge,
-[data-theme="dark"] .tb-badge,
 [data-theme="dark"] .sd-badge-count,
 [data-theme="dark"] .sd-pill-count{ background:#D92D20; }
 /* ── v2.8.0 — Showdown lobby session release (the owner, 18 Dec 2026) ──

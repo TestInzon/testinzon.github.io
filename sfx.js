@@ -194,6 +194,9 @@
     rideHoverboard:[300, function(t, j){ tone(110 * j, t, 0.9, { type: "sine", gain: 0.16, to: N.C4 * j }); tone(N.A3 * j, t, 0.9, { type: "triangle", gain: 0.06, to: N.C5 * j }); noise(t + 0.1, 0.8, { freq: 900, to: 2600, gain: 0.05, q: 0.8, attack: 0.3 }); }],
     rideGlider:    [300, function(t, j){ noise(t, 0.16, { freq: 420 * j, gain: 0.16, q: 1 }); noise(t + 0.12, 1.2, { freq: 500 * j, to: 1300 * j, gain: 0.17, q: 0.8, attack: 0.45 }); }],
     shell:    [500, function(t, j){ tone(N.E5 * j, t, 0.16, { type: "sine", gain: 0.17 }); tone(N.E5 * j * 4, t, 0.04, { type: "sine", gain: 0.03 }); tone(N.A5 * j, t + 0.1, 0.24, { type: "sine", gain: 0.15 }); tone(N.A5 * j * 4, t + 0.1, 0.04, { type: "sine", gain: 0.025 }); }],
+    /* v2.318.0: the bell at the top right opens and closes its list; Kenney's small bell is on its way (KEN below) */
+    bell:     [120, function(t, j){ [[N.A5, 0, 0.09], [N.E6, 0, 0.03], [N.C6, 0.15, 0.045]].forEach(function(p){ tone(p[0] * j, t + p[1], 0.42, { gain: p[2] }); }); }],
+    bellOff:  [120, function(t, j){ tone(N.E5 * j, t, 0.26, { gain: 0.05 }); }],
     /* achievements */
     achievement:[800,function(t, j){ tone(N.C6, t, 0.12, { type: "triangle", gain: 0.13 }); tone(N.G6, t + 0.09, 0.12, { type: "triangle", gain: 0.12 });
                                     tone(N.C6 * 2, t + 0.18, 0.4, { gain: 0.08 }); noise(t + 0.18, 0.3, { kind: "highpass", freq: 6000, gain: 0.03 }); }]
@@ -366,7 +369,10 @@
     "i3-creak":  [["k-lib-creak"], 0.65],
     "i3-thud":   [["k-lib-thud"], 0.8],
     /* Fast & Victorious, and the podium */
-    boom:       [["k-boom"], 1.1]
+    boom:       [["k-boom"], 1.1],
+    /* the bell at the top right */
+    bell:       [["k-bell"], 1],
+    bellOff:    [["k-bell-off"], 1]
   }, kenLast = {};
   /* v2.213.0: some recordings begin with a silence before their hit. That much of it
      is left out (seconds), so the hit falls where the seal, the word or the page does.
