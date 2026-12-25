@@ -23,7 +23,7 @@ async function serve(){ const list = []; const srv = http.createServer((q, r) =>
 const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", args: ["--no-sandbox", "--no-proxy-server", "--mute-audio", "--autoplay-policy=no-user-gesture-required", "--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding",
   "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
 async function visitor(s, o = {}){ const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true }); p.errs = []; p.on("pageerror", e => p.errs.push(e.message.slice(0, 160))); await p.evaluateOnNewDocument(pretendFirebase);
-  await p.evaluateOnNewDocument((lang, o) => { try { localStorage.setItem("tp_lang", lang); if (o.name) localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "turtle", description: "" })); } catch(e){}
+  await p.evaluateOnNewDocument((lang, o) => { try { localStorage.setItem("tp_lang", lang); if (o.name) localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "turtle", description: "", look: { eye: "green" } })); } catch(e){}
     if (o.saver) Object.defineProperty(navigator, "connection", { value: { saveData: true, effectiveType: "4g", addEventListener(){} } });
     for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"].forEach(f => { C.prototype[f] = function(){}; });   // 3D is on, but nothing is painted: this computer would be all day at it
   }, LANG, o); return p; }
@@ -34,6 +34,16 @@ const settled = async (p, s, ms = 60000) => { const t = Date.now(); let last = -
 const touch = async p => { await p.mouse.click(3, 420); await sleep(200); };   // sounds wait for a first touch
 const names = l => l.map(x => x.u + (x.gone ? " (missing)" : " " + x.kb + " KB")).slice(0, 12).join(", ") + (l.length > 12 ? " and " + (l.length - 12) + " more" : "");
 const stage = p => p.evaluate(() => typeof impState !== "undefined" ? impState.room && impState.room.status + "/" + (impState.room.imp || {}).phase : (mpState.room || {}).status + "/" + document.getElementById("stageRoot").dataset.stage);
+
+/* v2.373.0: what a computer player wears is drawn by lot, so a picture missing from the lists showed only in some runs. Here everybody wears something that needs pictures of its
+   own: other eyes, or two accessories in other colours and other eyes. And nobody's plain head may show anywhere, or it would be fetched just then. Before the first one comes in. */
+const dressed = p => p.evaluate(() => { const C = TPShellsCore; let n = 0;
+  C.botLook = (players, id) => { if (n++ % 2 === 0) return { eye: "hazel" }; const have = C.pieces(id), two = have.find(q => q !== have[0] && C.apart(id, q, have[0])), look = { eye: "blue", acc: {} }; let w = C.dress({}, id, have[0], C.COLS[id][0]); if (two) w = C.dress(w, id, two, C.COLS[id][1]);
+    Object.keys(w.acc).forEach(q => { look.acc["a-" + id + "-" + q] = w.acc[q]; }); return look; };
+  window.__plain = {}; setInterval(() => { const now = typeof impState !== "undefined" ? impState.room : mpState.room; if (!now) return; const A = Object.values(now.players || {}), worn = A.filter(x => x.look && C.face(x.avatarId, x.look, true)).map(x => x.avatarId), bare = A.filter(x => !worn.includes(x.avatarId)).map(x => x.avatarId); window.__worn = Math.max(window.__worn || 0, worn.length);
+    document.querySelectorAll('img[src*="avatars/"]').forEach(i => { const m = /avatars\/([a-z]+)\.webp(?![^#]*#wear)/.exec(i.getAttribute("src")); if (!m || !worn.includes(m[1]) || bare.includes(m[1]) || !i.getClientRects().length) return;
+      const q = []; for (let e = i; e && e !== document.body && q.length < 4; e = e.parentElement) q.push(e.id ? "#" + e.id : "." + String(e.className).split(" ")[0]); __plain[m[1] + " in " + q.reverse().join(" ")] = now.status; }); }, 120); });
+const own = async (p, say) => { const [plain, worn] = await p.evaluate(() => [__plain, window.__worn]).catch(() => [{}, 0]); check(say + ": all three are dressed", worn === 3, String(worn)); check(say + ": everybody wears their own look wherever they show", !Object.keys(plain).length, JSON.stringify(plain)); };
 
 function done(say, s, from, p, only){
   const late = s.list.slice(from).filter(x => !/favicon/.test(x.u) && !(s.over && x.t >= s.over && /\/(race-tracks\/|race-works|race-life|assets\/tracks\/|assets\/sfx\/(rp-|fv2-race|fv2-last))/.test(x.u)));   // once a match is over the next one's track may come
@@ -58,21 +68,21 @@ async function typing(of){   // Fast & Victorious, Stamp the Word: two bots, two
   await p.evaluate(() => { const set = (i, v) => { const e = document.getElementById(i); if (e){ e.value = String(v); e.dispatchEvent(new Event("change", { bubbles: true })); } }; set("chapterSel", 1); set("endChapterSel", 1); set("fromSel", 1); set("toSel", 2); document.getElementById("mpCreateBtn").click(); });
   if (!await until(p, () => mpState.active && mpState.room && mpState.room.status === "lobby", 20000)){ check(say + ": a room opens", false, p.errs.join(" | ")); s.srv.close(); return p.close(); }
   await p.evaluate(() => { window.__said = []; mpState.roomRef.child("status").on("value", x => __said.push([Date.now(), x.val()])); });   // the page's own clock: this computer's 3D can hold it up for seconds
-  await p.evaluate(async () => { mpAddBot("hard"); await new Promise(r => setTimeout(r, 400)); mpAddBot("hard"); const r = mpState.roomRef; r.child("settings/roundLenSec").set(30); r.child("matchRounds").set(2); r.child("settings/matchRounds").set(2); });
+  await dressed(p); await p.evaluate(async () => { mpAddBot("hard"); await new Promise(r => setTimeout(r, 400)); mpAddBot("hard"); const r = mpState.roomRef; r.child("settings/roundLenSec").set(30); r.child("matchRounds").set(2); r.child("settings/matchRounds").set(2); });
   check(say + ": the lobby goes quiet", await settled(p, s, 90000)); const seen = [], from = s.list.length; s.t0 = Date.now(); if (process.env.TP_SAY) follow(p, s);
   await p.evaluate(() => document.getElementById("mpStartBtn").click());
   for (let r = 1; r <= 2; r++){
     if (!await until(p, r => mpState.room && mpState.room.status === "playing" && (mpState.room.matchRound || 1) === r, 60000, r)){ check(say + ": round " + r + " opens", false, await stage(p) + " " + p.errs.join(" | ")); break; } seen.push(r);
     await sleep(9000); await p.evaluate(() => mpEndRound()); await until(p, () => mpState.room && /scoreboard|finished/.test(mpState.room.status), 60000); await sleep(4000);
     if (r === 1) await p.evaluate(FV => document.getElementById(FV ? "mpNextRoundBtn" : "stNextRoundBtn").click(), FV); }
-  await sleep(12000); s.over = await p.evaluate(() => (__said.filter(x => /scoreboard|finished/.test(x[1])).pop() || [1e15])[0]); check(say + ": both rounds were played", seen.length === 2, seen.join() + " " + p.errs.join(" | ")); done(say, s, from, p); await p.close().catch(() => {}); s.srv.close(); }
+  await sleep(12000); s.over = await p.evaluate(() => (__said.filter(x => /scoreboard|finished/.test(x[1])).pop() || [1e15])[0]); check(say + ": both rounds were played", seen.length === 2, seen.join() + " " + p.errs.join(" | ")); await own(p, say); done(say, s, from, p); await p.close().catch(() => {}); s.srv.close(); }
 
 async function acting(){   // Impostor: two bots, one round with its film, to the results
   const s = await serve(), p = await visitor(s, { name: true }), say = "impostor" + (LANG === "ko" ? " in Korean" : "");
   await p.goto(s.base + "/impostor.html?3d=always&film=full", { waitUntil: "load" }); await until(p, () => typeof impState !== "undefined" && impState.db, 15000); await sleep(1500);
   await touch(p); await p.evaluate(() => { const i = document.getElementById("impNameInput"); if (i) i.value = "Grace"; document.getElementById("impCreateBtn").click(); });
   if (!await until(p, () => impState.room && impState.room.status === "lobby", 20000)){ check(say + ": a room opens", false, p.errs.join(" | ")); s.srv.close(); return p.close(); }
-  await p.evaluate(async () => { for (const l of ["easy", "medium"]){ await impAddBot(l); await new Promise(r => setTimeout(r, 300)); } });
+  await dressed(p); await p.evaluate(async () => { for (const l of ["easy", "medium"]){ await impAddBot(l); await new Promise(r => setTimeout(r, 300)); } });
   check(say + ": the lobby goes quiet", await settled(p, s, 90000)); const from = s.list.length; s.t0 = Date.now(); if (process.env.TP_SAY) follow(p, s);
   await p.evaluate(() => document.getElementById("mpStartBtn").click()); check(say + ": the round begins", await until(p, () => impState.room.status === "playing", 20000), await stage(p));
   await p.evaluate(() => { setInterval(() => { const r = impState.room; if (!r || r.status !== "playing" || (window.ImpCine && ImpCine.busy())) return; const m = r.imp, vis = q => [...document.querySelectorAll(q)].filter(b => b.offsetParent && !b.disabled), one = q => { const b = vis(q); if (b.length) b[0].click(); };
@@ -80,7 +90,7 @@ async function acting(){   // Impostor: two bots, one round with its film, to th
     const b = document.getElementById("impReadyBtn"); if (m.phase === "debate" && b && b.offsetParent && b.getAttribute("aria-pressed") === "false") b.click();
     if (m.phase === "vote") (document.querySelector("[data-imp-vote].picked") || vis("[data-imp-vote]")[0] || b).click(); if (m.phase === "night") one("[data-imp-night]"); if (m.phase === "steal") one("[data-imp-steal]:not(.picked)"); one("[data-imp-tie]"); }, 700); });
   check(say + ": the round comes to its results", await until(p, () => impState.room && impState.room.imp && impState.room.imp.phase === "results", 200000), await stage(p) + " " + p.errs.join(" | ")); await sleep(12000);
-  done(say, s, from, p); await p.close().catch(() => {}); s.srv.close(); }
+  await own(p, say); done(say, s, from, p); await p.close().catch(() => {}); s.srv.close(); }
 
 if (!only || only === "showdown" || only === "stamp") await Promise.all(["showdown", "stamp"].filter(g => !only || g === only).map(typing));
 if (!only || only === "impostor") await acting();
