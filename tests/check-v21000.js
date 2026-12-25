@@ -48,7 +48,7 @@ function stage(lang, opt){
     impSeatedIds: r => Object.keys(r.players), encodeURIComponent,
     impPlayerName: (r, pid) => (r.players[pid] || {}).name || "?", impWordLabel: w => w, impCategoryLabel: i => "CAT", impWatching: (r, pid) => !!opt.watching,
     impState: { code: "ABC", playerId: "me", room: null, myReveal: null },
-    impMoment: n => moments.push(n), impCinematic: r => ((r || {}).imp || {}).cinematic !== false, impCanWrite: () => false, impLong: i => ((i || {}).days || 1) > 1, IMP_SILENCE_MIN: 5, IMP_DAYS: 4
+    impMoment: n => moments.push(n), impCinematic: r => ((r || {}).imp || {}).cinematic !== false, impCanWrite: () => false, impTwoHidden: i => (i || {}).count > 1, impLong: i => ((i || {}).days || 1) > 1, IMP_SILENCE_MIN: 5, IMP_DAYS: 4
   });
   vm.runInContext(["impImpostorIds", "impCardNote"].map(n => html.slice(html.indexOf("function " + n + "("), html.indexOf("\n}", html.indexOf("function " + n + "(")) + 2).replace(/^(function impImpostorIds.*)[\s\S]*$/, "$1")).join("\n"), ctx);
   ctx.window.TPSfx = { play: (n) => { sounds.push({ at: clock, n }); } };

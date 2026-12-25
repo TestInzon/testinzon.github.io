@@ -555,7 +555,7 @@
       if (impCanWrite(room)) yourTurn(1700);
     }
     else if (is.phase === "debate"){ impMoment("debate"); title(t("imp.cineDebate"), t("imp.cineDebateSub"), "debate"); }
-    else if (is.phase === "vote"){ impMoment(is.day > 1 && is.day === imp.days ? "vote-last" : "vote"); title(t("imp.voteH"), t("imp.cineVoteSub"), "sting", "danger"); }
+    else if (is.phase === "vote"){ impMoment(is.day > 1 && is.day === imp.days ? "vote-last" : "vote"); title(t(impTwoHidden(imp) ? "imp.voteH2" : "imp.voteH"), t("imp.cineVoteSub"), "sting", "danger"); }
     else if (is.phase === "steal"){ impMoment("banished", { pid: (imp.result || {}).accusedId }); if (was.phase === "vote") tally(room); verdict(room); cue(function(){ impMoment("guess"); }); }
     else if (is.phase === "results"){
       const r = imp.result || {}, two = impImpostorIds(r).length > 1;

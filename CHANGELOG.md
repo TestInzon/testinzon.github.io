@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.178.0] — 2026-12-25 AEDT — Impostor: its words leave room for a second impostor
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026, on the first of the three steps on Impostor's front page: "impostor(s)", "so that they know that there could be more than one". **Files:** app-common.js, impostor.html, impostor-cine.js, impostor-rounds.js, home.html, tests/check-v21780.js. No Firebase change.
+
+- **Changed:** step one says "Everyone gets the secret word except the impostor(s)." / 임포스터(들). The line under the title, Impostor's tile on Home, its title card, the lobby's switch for bots and seven achievements' how-to lines no longer say there is only one either.
+- **Fixed:** with two impostors still hidden the vote asks "Who are the impostors?", and players who are out read "The impostor is choosing." at night when there is only one. Both follow what every screen already shows, so nothing is given away.
+
 ## 🚀 [2.177.0] — 2026-12-25 AEDT — After the link in an email: a small page that says to go back
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026, after a real sign-up: the confirmation email "landed in spam", and Continue after its link should not go to Home, "so that the user doesn't have two pages open", one in the email app and one in the browser. **Files:** emailed.html (new), app-common.js, index.html, account.html, app.css, visits.js, tests/check-v21770.js, tests/check-v21190.js, tests/check-v2670.js. No Firebase change.

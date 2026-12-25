@@ -1531,13 +1531,13 @@ const ACHIEVEMENT_DEFS = [
   // (impRoundEarns, impStoreEarns), once the results have been shown. None
   // can be had only by spoiling a round: being caught counts after a clue.
   { id: "imp_first",      art: "imp_first",      name: "Come and see!",           program: "impostor", howto: "Finish your first round of Impostor." },   // John 1:46
-  { id: "imp_vote",       art: "imp_vote",       name: "Found them false!",       program: "impostor", howto: "Vote for the impostor." },   // Revelation 2:2
-  { id: "imp_catch",      art: "imp_catch",      name: "Hurled down!",            program: "impostor", howto: "Catch the impostor together and keep the word." },   // Revelation 12:10
-  { id: "imp_blameless",  art: "imp_blameless",  name: "Blameless!",              program: "impostor", howto: "Vote for the impostor and get no votes yourself." },   // Revelation 14:5
-  { id: "imp_escape",     art: "imp_escape",     name: "In sheep's clothing!",    program: "impostor", howto: "Get away as the impostor." },   // Matthew 7:15
-  { id: "imp_caught",     art: "imp_caught",     name: "Out in the open!",        program: "impostor", howto: "Get caught as the impostor after giving your clue." },   // Mark 4:22
-  { id: "imp_steal",      art: "imp_steal",      name: "Searched it out!",        program: "impostor", howto: "Get caught as the impostor, then name the secret word." },   // Proverbs 25:2
-  { id: "imp_both",       art: "imp_both",       name: "Shrewd and innocent!",    program: "impostor", howto: "Win one round as the impostor and one against the impostor." },   // Matthew 10:16
+  { id: "imp_vote",       art: "imp_vote",       name: "Found them false!",       program: "impostor", howto: "Vote for an impostor." },   // Revelation 2:2
+  { id: "imp_catch",      art: "imp_catch",      name: "Hurled down!",            program: "impostor", howto: "Catch the impostor(s) together and keep the word." },   // Revelation 12:10
+  { id: "imp_blameless",  art: "imp_blameless",  name: "Blameless!",              program: "impostor", howto: "Vote for an impostor and get no votes yourself." },   // Revelation 14:5
+  { id: "imp_escape",     art: "imp_escape",     name: "In sheep's clothing!",    program: "impostor", howto: "Get away as an impostor." },   // Matthew 7:15
+  { id: "imp_caught",     art: "imp_caught",     name: "Out in the open!",        program: "impostor", howto: "Get caught as an impostor after giving your clue." },   // Mark 4:22
+  { id: "imp_steal",      art: "imp_steal",      name: "Searched it out!",        program: "impostor", howto: "Get caught as an impostor, then name the secret word." },   // Proverbs 25:2
+  { id: "imp_both",       art: "imp_both",       name: "Shrewd and innocent!",    program: "impostor", howto: "Win one round as an impostor and one against the impostor(s)." },   // Matthew 10:16
   { id: "imp_days",       art: "imp_days",       name: "Met together again!",     program: "impostor", howto: "Finish a round with other people on three different days." },   // Hebrews 10:25
   { id: "imp_rounds",     art: "imp_rounds",     name: "Endured patiently!",      program: "impostor", howto: "Finish 20 rounds of Impostor." },   // Revelation 3:10
   // 📖 Origin — the owner's set (18 Dec 2026, ~2:55–3:03 AM AEDT).
@@ -3174,19 +3174,19 @@ const RRG_STRINGS = {
   "ach.imp_first.name": { en: "Come and see!", ko: "와 보라!" },
   "ach.imp_first.howto": { en: "Finish your first round of Impostor.", ko: "임포스터 한 라운드를 끝까지 함께하세요." },
   "ach.imp_vote.name": { en: "Found them false!", ko: "거짓을 드러냈다!" },
-  "ach.imp_vote.howto": { en: "Vote for the impostor.", ko: "임포스터에게 투표하세요." },
+  "ach.imp_vote.howto": { en: "Vote for an impostor.", ko: "임포스터에게 투표하세요." },
   "ach.imp_catch.name": { en: "Hurled down!", ko: "쫓겨났다!" },
-  "ach.imp_catch.howto": { en: "Catch the impostor together and keep the word.", ko: "함께 임포스터를 잡고 단어를 지키세요." },
+  "ach.imp_catch.howto": { en: "Catch the impostor(s) together and keep the word.", ko: "함께 임포스터(들)를 잡고 단어를 지키세요." },
   "ach.imp_blameless.name": { en: "Blameless!", ko: "흠이 없다!" },
-  "ach.imp_blameless.howto": { en: "Vote for the impostor and get no votes yourself.", ko: "임포스터에게 투표하고, 나는 한 표도 받지 마세요." },
+  "ach.imp_blameless.howto": { en: "Vote for an impostor and get no votes yourself.", ko: "임포스터에게 투표하고, 나는 한 표도 받지 마세요." },
   "ach.imp_escape.name": { en: "In sheep's clothing!", ko: "양의 옷을 입었다!" },
-  "ach.imp_escape.howto": { en: "Get away as the impostor.", ko: "임포스터가 되어 잡히지 않고 빠져나가세요." },
+  "ach.imp_escape.howto": { en: "Get away as an impostor.", ko: "임포스터가 되어 잡히지 않고 빠져나가세요." },
   "ach.imp_caught.name": { en: "Out in the open!", ko: "다 드러났다!" },
-  "ach.imp_caught.howto": { en: "Get caught as the impostor after giving your clue.", ko: "임포스터가 되어 단서를 준 뒤 잡혀 보세요." },
+  "ach.imp_caught.howto": { en: "Get caught as an impostor after giving your clue.", ko: "임포스터가 되어 단서를 준 뒤 잡혀 보세요." },
   "ach.imp_steal.name": { en: "Searched it out!", ko: "살펴서 찾아냈다!" },
-  "ach.imp_steal.howto": { en: "Get caught as the impostor, then name the secret word.", ko: "임포스터로 잡힌 뒤 비밀 단어를 맞히세요." },
+  "ach.imp_steal.howto": { en: "Get caught as an impostor, then name the secret word.", ko: "임포스터로 잡힌 뒤 비밀 단어를 맞히세요." },
   "ach.imp_both.name": { en: "Shrewd and innocent!", ko: "지혜롭고 순결하다!" },
-  "ach.imp_both.howto": { en: "Win one round as the impostor and one against the impostor.", ko: "임포스터로 한 번, 임포스터를 잡는 편으로 한 번 이기세요." },
+  "ach.imp_both.howto": { en: "Win one round as an impostor and one against the impostor(s).", ko: "임포스터로 한 번, 임포스터를 잡는 편으로 한 번 이기세요." },
   "ach.imp_days.name": { en: "Met together again!", ko: "다시 모였다!" },
   "ach.imp_days.howto": { en: "Finish a round with other people on three different days.", ko: "서로 다른 사흘 동안 다른 사람들과 라운드를 끝내세요." },
   "ach.imp_rounds.name": { en: "Endured patiently!", ko: "인내로 지켰다!" },
@@ -3280,7 +3280,7 @@ const RRG_STRINGS = {
   "game.showdown.desc": { en: "Recite the passage from memory — fastest and most faithful wins.", ko: "본문을 외워서 암송하세요 — 가장 빠르고 정확하게 외우는 사람이 이겨요." },
   /* v2.28.0: Stamp the Word joins the cards (the owner, 21 Dec 2026). */
   "game.stamp.desc": { en: "The verse is there — with words missing. Stamp them in and race the clock.", ko: "구절은 있지만 단어가 빠져 있어요. 단어를 찍어 넣고 시계와 겨루세요." },
-  "game.impostor.desc": { en: "Everyone knows the word but one. Give a clue, debate, and find the impostor.", ko: "한 사람만 빼고 모두 단어를 알아요. 단서를 주고, 토론하고, 임포스터를 찾아내세요." },
+  "game.impostor.desc": { en: "Everyone knows the word but the impostor(s). Give a clue, debate, and find them.", ko: "임포스터(들)만 빼고 모두 단어를 알아요. 단서를 주고, 토론하고, 찾아내세요." },
   "game.playNow":    { en: "Play now", ko: "지금 플레이" },
   "game.soon":       { en: "In development", ko: "개발 중" },
   /* ── sign-in page (index.html) ── */
@@ -3403,7 +3403,7 @@ const RRG_STRINGS = {
   "home.openOrigin":   { en: "Open Origin", ko: "Origin 열기" },
   "home.planNew":     { en: "Create study plan", ko: "공부 계획 만들기" },
   "home.planOpen":    { en: "Open study plan", ko: "공부 계획 열기" },
-  "home.tileImpostorSub": { en: "One player doesn't know the word. Give a clue, debate and find them, with bots or friends, 3 to 10 players.", ko: "한 사람만 단어를 몰라요. 단서를 주고 토론하며 찾아내세요. 봇이나 친구들과 함께, 3명부터 10명까지." },
+  "home.tileImpostorSub": { en: "Everyone knows the word but the impostor(s). Give a clue, debate and find them, with bots or friends, 3 to 10 players.", ko: "임포스터(들)만 단어를 몰라요. 단서를 주고 토론하며 찾아내세요. 봇이나 친구들과 함께, 3명부터 10명까지." },
   "home.play":         { en: "Play", ko: "플레이" },
   "home.profileH":     { en: "Your profile", ko: "내 프로필" },
   "home.copy":         { en: "Copy", ko: "복사" },
@@ -4187,10 +4187,10 @@ const RRG_STRINGS = {
   "st.firstYou":       { en: "You stamped that verse first!", ko: "이 구절을 가장 먼저 완성했어요!" },
   "st.recapWhole":     { en: "You earned {pts}", ko: "{pts}을 얻었어요" },
   /* ── impostor page (impostor.html) ── */
-  "imp.tagline":       { en: "Everyone knows the word but the impostor. Find the pretender.", ko: "임포스터만 단어를 몰라요. 가짜를 찾아내세요." },
+  "imp.tagline":       { en: "Everyone knows the word but the impostor(s). Find who's pretending.", ko: "임포스터(들)만 단어를 몰라요. 가짜를 찾아내세요." },
   "imp.setupH":        { en: "Play Impostor · 3–10 players", ko: "임포스터 플레이 · 3–10명" },
   "imp.createRoom":    { en: "Create a room", ko: "방 만들기" },
-  "imp.how1": { en: "Everyone gets the secret word except the impostor.", ko: "임포스터만 빼고 모두 비밀 단어를 받아요." },
+  "imp.how1": { en: "Everyone gets the secret word except the impostor(s).", ko: "임포스터(들)만 빼고 모두 비밀 단어를 받아요." },
   "imp.how2": { en: "Everyone writes a clue at once. Read them one by one, then debate.", ko: "모두 동시에 단서를 써요. 하나씩 읽어 본 뒤 토론하세요." },
   "imp.how3":          { en: "Vote. A caught impostor gets a last guess at the word.", ko: "투표하세요. 잡힌 임포스터는 마지막으로 단어를 맞혀 볼 수 있어요." },
   "imp.cineRound":     { en: "Round {round} · {name}", ko: "라운드 {round} · {name}" },
@@ -4226,7 +4226,7 @@ const RRG_STRINGS = {
   "imp.cineWordWas":   { en: "The word was", ko: "정답은" },
   "imp.resultPts":     { en: "+{n} pts", ko: "+{n}점", one: "+{n} pt" },
   "imp.sessionTally":  { en: "Session tally", ko: "세션 점수" },
-  "imp.botsCanImp":    { en: "Bots can be the impostor", ko: "봇도 임포스터가 될 수 있어요" },
+  "imp.botsCanImp":    { en: "Bots can be impostors", ko: "봇도 임포스터가 될 수 있어요" },
   "imp.startRound":    { en: "Start round", ko: "라운드 시작" },
   "imp.showCard":      { en: "Show my card", ko: "내 카드 보기" },
   "imp.hideCard":      { en: "Hide my card", ko: "내 카드 숨기기" },
@@ -4290,6 +4290,7 @@ const RRG_STRINGS = {
   "imp.nightImpNote": { en: "They can't talk or vote for a day. Only you see this.", ko: "하루 동안 말도 투표도 못 해요. 나만 볼 수 있어요." },
   "imp.nightMate": { en: "{a} picked {b}.", ko: "{a}님은 {b}님을 골랐어요." },
   "imp.nightWatch": { en: "The impostors are choosing.", ko: "임포스터가 고르고 있어요." },
+  "imp.nightWatchOne": { en: "The impostor is choosing.", ko: "임포스터가 고르고 있어요." },
   "imp.nightSees": { en: "{a} picked {b}.", ko: "{a}님은 {b}님을 골랐어요." },
   "imp.cineNight": { en: "Night falls.", ko: "밤이 됐어요." },
   "imp.cineNightSub": { en: "Somebody is still awake.", ko: "누군가는 아직 깨어 있어요." },
@@ -4336,6 +4337,7 @@ const RRG_STRINGS = {
   "imp.resIn": { en: "In to the end", ko: "끝까지 남음" },
   "imp.resSilenced": { en: "Silenced, no vote", ko: "침묵해서 투표 못 함" },
   "imp.voteH":         { en: "Who is the impostor?", ko: "누가 임포스터일까요?" },
+  "imp.voteH2": { en: "Who are the impostors?", ko: "누가 임포스터일까요?" },
   "imp.removed":       { en: "The host removed you from the room.", ko: "호스트가 나를 방에서 내보냈어요." },
   "imp.hostAway":      { en: "{name}, the host, lost connection. If they aren't back within a minute, someone else becomes host.", ko: "호스트 {name}님의 연결이 끊겼어요. 1분 안에 돌아오지 않으면 다른 사람이 호스트가 돼요." },
   "imp.eventHostGoneRound": { en: "The host left, so that round doesn't count. You're back in the lobby with your points.", ko: "호스트가 나가서 그 라운드는 무효예요. 점수는 그대로 로비로 돌아왔어요." },
@@ -8057,7 +8059,7 @@ const GAME_CARDS = {
     cover: "assets/covers/cover-impostor-smirk.webp",
     coverEn: "assets/covers/cover-impostor-smirk-en.webp",
     icon: "assets/icons/icon-impostor.webp",
-    desc: "Everyone knows the word but one. Give a clue, debate, and find the impostor."
+    desc: "Everyone knows the word but the impostor(s). Give a clue, debate, and find them."
   }
 };
 RRG.GAME_CARDS = GAME_CARDS;

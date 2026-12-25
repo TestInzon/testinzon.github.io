@@ -34,6 +34,8 @@ const IMP_ROUND_FIELDS = ["day", "days", "count", "past", "last", "out", "ghost"
 function impClears(fields){ const u = {}; fields.forEach(function(f){ u["imp/" + f] = null; }); return u; }
 
 // ── Who is in, who is out ──
+// Two are still hidden (v2.178.0): the number is on every card, who was found is on every screen.
+function impTwoHidden(imp){ const out = (imp && imp.out) || {}; return ((imp && imp.count) || 1) > 1 && !Object.keys(out).some(function(o){ return out[o].role === "impostor"; }); }
 function impLong(imp){ return ((imp && imp.days) || 1) > 1; }
 function impCinematic(room){ return ((room && room.imp) || {}).cinematic !== false; }
 function impDayKey(room){ return room.round + "." + (((room.imp || {}).day) || 1); }
