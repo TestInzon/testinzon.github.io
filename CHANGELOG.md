@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.258.0] — 2026-12-25 AEDT — Fast & Victorious: choose the race track; the Mountain, and a circuit with bends
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "they can choose different race tracks", "if it's a long passage … then it needs to be a long track", "make it so that the track isn't just 1 line", "if they're going round after round … they can at least progress in the map", "in the maps it must be immersive". **Files:** race-track.js, race-track.css, race-road.js, race-life.js, race-tracks/circuit.js, race-tracks/mountain.js, assets/tracks (ALL NEW), tests/check-v22560.js (NEW), race3d.js, race-bar.js, app-common.js, fast-victorious.html, five checks. EN + KO. No Firebase change.
+
+- **The choice:** alone a pick that is remembered, in a room a vote as for Impostor's places. The most votes win; level votes, or none, are drawn, and every page draws the same one. Two tracks so far, five more to come.
+- **The road is a real one now:** bends to both sides, climbs, dips, bridges, tunnels, and places where the lanes part and meet again. How far a car has to go is still only the share of words done, in every lane alike.
+- **As long as the passage:** a few verses are one short stretch, a long passage goes the whole way up.
+- **Round after round goes on up the map:** each round starts where the last one ended, and the last round ends at the top. The next match goes on from there; after the top it begins anew. Trying the same round again is the same stretch. Whoever comes late sees where the room is.
+- **The Mountain:** round and round it, green and full of fruit trees at the foot, fading to a white top, a river running down, blossoms in the air, no animals. The whole mountain stands behind the cars at the 3, 2, 1.
+- **The circuit:** grandstands with people who cheer, tents, flags, a lake, birds, an airship. Stamp the Word races there too.
+- What lives beside the road moves by the room's clock, so it is the same on every screen; it grows calm on the last stretch, stands still when fewer movements are asked for, and there is less of it on phones.
+- Only the chosen track is fetched. If it isn't ready by the 3, 2, 1, the race runs on the circuit. The flat road takes the track's colours.
+- Seen on a private copy only: the 3D (our browser for Test draws none). Real phones unchecked.
+
 ## 🚀 [2.257.0] — 2026-12-25 AEDT — Stamp the Word opens with a film: up the Mountain, into the hall, and a golden stamp for the 3, 2, 1
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "epic scenes like both other games, but this time the characters are about to start doing a test", "3D countdown and all. with all the characters present. sound effects and all". **Files:** stamp-cine.js, stamp-cine.css, stamp-cine3d.js, stamp-hall.js, assets/stamp-film (6), assets/sfx/st-film, st-press, st-press-last, tools/stamp-cine-sounds.py, tests/check-v22570.js (NEW), stamp.html, mountain3d.js, check-v2661.js, check-v2500.js, check-v21730.js, check-v2-scripts.js. EN + KO. No Firebase change.

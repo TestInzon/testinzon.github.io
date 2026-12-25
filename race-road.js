@@ -1,0 +1,127 @@
+/* race-road.js: the road of the live 3D race (race3d.js), for every race track.
+   The owner, 25 Dec 2026: "have the tracks adjust as well if it's a long
+   passage … go around the whole mountain, spiralling upwards", "make it so
+   that the track isn't just 1 line", "add some complexity and texture".
+
+   A road is a curve: s metres along its middle, 0 on the start line, LEN on
+   the finish. A place (race-tracks/<id>.js) says how it turns and climbs and
+   what stands beside it. What never depends on the place is who leads: a car
+   stands at s = the share of its words done, and every lane at the same s is
+   side by side, the inner and the outer one, and both ways where the road parts.
+
+   The road and everything beside it are built in pieces of 24 metres that
+   exist only near the picture, so 60 metres and 10,000 cost the same.
+
+     const R = makeRoad({ len, lanes, laneW, track, from, to, words, tex })
+       R.at(s, lat, y, out)      a point: s along, lat across (0 = the middle,
+                                 + towards the camera), y above the road
+       R.stand(obj, s, lat, y)   puts something on the road, facing along it
+       R.show(a, b)              the pieces between a and b (a few at a time)
+       R.view(cam, a, b, o)      a camera that sees all of a to b
+       R.tick(t)                 what moves by itself (water, flags)
+       R.group, R.width, R.dispose() */
+import { THREE, P, merge, paint, rnd, clamp, lerp, HP } from './podium3d-kit.js?v=1';
+import { makeLife } from './race-life.js?v=2.258.0';
+
+export const PIECE = 24, BEFORE = 60, AFTER = 90, STEP = 1;
+const smooth = (x, a, b) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+/* a bump: 0 outside c ± (half + soft), 1 inside c ± half */
+export const bump = (s, c, half, soft) => smooth(s, c - half - soft, c - half) * (1 - smooth(s, c + half, c + half + soft));
+
+export function makeRoad(o) {
+  const { len, lanes, laneW, track } = o, W = lanes * laneW + 1.2, H = W / 2, S0 = -BEFORE, S1 = len + AFTER, N = Math.ceil((S1 - S0) / STEP) + 1;
+  const from = o.from || 0, to = o.to === undefined ? 1 : o.to;
+  const way = s => from + (to - from) * s / len;                      // how far on the map this is, 0 to 1
+  const c = { len, lanes, W, H, way, from, to, rnd, clamp, lerp, smooth, bump, lite: o.lite, long: len > 60 };
+  c.marks = track.marks ? track.marks(c) : [];                         // [{ kind, s, half }]: bridges, tunnels, partings, humps
+  c.near = (s, kind, pad = 0) => c.marks.find(m => (!kind || m.kind === kind) && Math.abs(s - m.s) < m.half + pad);
+  /* the curve, added up once in steps of a metre */
+  const px = new Float64Array(N), py = new Float64Array(N), pz = new Float64Array(N), th = new Float64Array(N), gr = new Float64Array(N);
+  const calm = s => smooth(s, 1, 9) * (1 - smooth(s, len - 9, len - 1));   // straight and level at the start and the finish
+  const i0 = Math.round(-S0 / STEP);
+  const go = dir => { for (let i = i0 + dir; i >= 0 && i < N; i += dir) { const s = S0 + (i - dir / 2) * STEP, k = calm(s); th[i] = th[i - dir] + dir * STEP * track.turn(s, c) * k; gr[i] = track.climb(s, c) * k; const a = (th[i] + th[i - dir]) / 2, g = Math.atan(gr[i]), f = Math.cos(g) * STEP * dir; px[i] = px[i - dir] + Math.cos(a) * f; pz[i] = pz[i - dir] - Math.sin(a) * f; py[i] = py[i - dir] + Math.sin(g) * STEP * dir; } };
+  go(1); go(-1);
+  const mid = Math.ceil(lanes / 2) * laneW - (H - 0.6);               // lat of the line where the road parts
+  const gapAt = s => { let g = 0; for (const m of c.marks) if (m.kind === 'split') g = Math.max(g, bump(s, m.s, m.half * 0.45, m.half * 0.55) * m.gap); return g; };
+  const liftAt = (s, far) => { let y = 0; for (const m of c.marks) { if (m.kind === 'hump') y += bump(s, m.s, 0.6, m.half) * m.high; if (m.kind === 'split' && far === (m.over !== 'near')) y += bump(s, m.s, m.half * 0.25, m.half * 0.6) * (m.high || 0); } return y; };
+  const read = (A, s) => { const u = clamp((s - S0) / STEP, 0, N - 1.001), i = Math.floor(u), k = u - i; return A[i] + (A[i + 1] - A[i]) * k; };
+  /* lat is where it would be on the closed road; the parting moves it aside. free: no parting, for land and scenery. */
+  function at(s, lat, y, out, free) {
+    const a = read(th, s), far = lat < mid, g = free ? 0 : gapAt(s) / 2, l = lat + (g ? (far ? -g : g) : 0);
+    return out.set(read(px, s) + Math.sin(a) * l, read(py, s) + (free ? 0 : liftAt(s, far)) + y, read(pz, s) + Math.cos(a) * l);
+  }
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), R = new THREE.Vector3(), U = new THREE.Vector3(), M = new THREE.Matrix4();
+  function basis(s, lat, q) { at(s - 0.6, lat, 0, A); at(s + 0.6, lat, 0, B); B.sub(A).normalize(); const a = read(th, s); R.set(Math.sin(a), 0, Math.cos(a)); U.crossVectors(R, B).normalize(); R.crossVectors(B, U); return q.setFromRotationMatrix(M.makeBasis(B, U, R)); }
+  function stand(obj, s, lat, y = 0) { at(s, lat, y, obj.position); basis(s, lat, obj.quaternion); }
+
+  /* ---------- one piece ---------- */
+  const group = new THREE.Group(), solid = paint(), live = new Map(), ticks = new Set(), v = new THREE.Vector3();
+  const life = makeLife({ track, group, lite: o.lite }), V = { look: new THREE.Vector3(), X: new THREE.Vector3(1, 0, 0), F: new THREE.Vector3(0, 0, 1), d: 40, wide: 40, on: false };
+  const m0 = 12.4, m1 = m0 + Math.floor((len - 6 - m0) / 2.4 + 1e-6) * 2.4, mats = {};
+  const roadMat = k => mats[k] || (mats[k] = new THREE.MeshLambertMaterial({ map: k === 'start' ? o.tex(-14, m0, { start: true }) : k === 'finish' ? o.tex(m1, len + 12, { finish: true }) : (() => { const t = o.tex(0, 24, {}); t.wrapS = THREE.RepeatWrapping; return t; })() }));
+  const plain = track.road.base;
+  /* a ribbon along the road between two edges; f(s) gives [lat, y] of either edge */
+  function ribbon(u0, u1, step, fa, fb, uv, free) {
+    const n = Math.max(1, Math.ceil((u1 - u0) / step)), pos = new Float32Array((n + 1) * 6), nor = new Float32Array((n + 1) * 6), tx = new Float32Array((n + 1) * 4), ix = [];
+    for (let i = 0; i <= n; i++) { const s = u0 + (u1 - u0) * i / n, a = fa(s), b = fb(s); at(s, a[0], a[1], v, free); v.toArray(pos, i * 6); at(s, b[0], b[1], v, free); v.toArray(pos, i * 6 + 3); if (uv) { const w = uv(s); tx.set([w[0], w[1], w[0], w[2]], i * 4); } if (i < n) { const q = i * 2; ix.push(q, q + 1, q + 2, q + 2, q + 1, q + 3); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (uv) g.setAttribute('uv', new THREE.BufferAttribute(tx, 2)); g.setIndex(ix); g.computeVertexNormals(); return g;
+  }
+  function piece(k) {
+    const g = new THREE.Group(), a = k * PIECE, b = a + PIECE, own = [], add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); g.add(m); own.push(geo); return m; };
+    // the road itself, in two halves that lie side by side unless the road parts
+    const cuts = [[-14, m0, 'start'], [m0, m1, 'mid'], [m1, len + 12, 'finish']], E = 1e-3;
+    for (const [p, q, kind] of cuts) { const u0 = Math.max(a, p), u1 = Math.min(b, q); if (u1 - u0 < 0.01) continue; const U = s => kind === 'mid' ? (s - m0) / 24 : (s - p) / (q - p), w = (mid + H) / W;
+      add(ribbon(u0, u1, 1.5, () => [-H, 0], () => [mid - E, 0], s => [U(s), 1, 1 - w]), roadMat(kind)); add(ribbon(u0, u1, 1.5, () => [mid + E, 0], () => [H, 0], s => [U(s), 1 - w, 0]), roadMat(kind)); }
+    const L = [], kb = track.kerb || ['#e8414f', '#ffffff'];
+    // before the garages and beyond the finish the road simply goes on
+    for (const [p, q] of [[a, Math.min(b, -14)], [Math.max(a, len + 12), b]]) if (q - p > 0.01) L.push({ g: ribbon(p, q, 3, () => [-H, 0], () => [H, 0]).toNonIndexed(), col: plain });
+    for (let s = a; s < b - 0.1; s += 1.2) { const col = kb[Math.round((s - a) / 1.2) % 2], e = s + 1.2, gap = gapAt(s + 0.6); curb(L, s, e, -H - 0.4, -H, col); curb(L, s, e, H, H + 0.4, col); if (gap > 0.35) { curb(L, s, e, mid - 0.4, mid - E, col); curb(L, s, e, mid + E, mid + 0.4, col); } }
+    track.piece(L, { a, b, k, ...c, at, gapAt, mid, ribbon, veil: (u0, u1, col, a) => { const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: a, depthWrite: false }); own.push(m); for (const [x, y] of [[-H, mid - E], [mid + E, H]]) add(ribbon(u0, u1, 1.5, () => [x, 0.03], () => [y, 0.03]), m); }, liftAt, strip: (u0, u1, step, fa, fb, col, free = false) => { const n = Math.max(1, Math.ceil((u1 - u0) / step)); let i = 0; L.push({ g: ribbon(u0, u1, step, fa, fb, null, free).toNonIndexed(), col: typeof col === 'function' ? v => { const q = i++, t = (Math.floor(q / 6) + [0, 0, 1, 1, 0, 1][q % 6]) / n; return col(v, u0 + (u1 - u0) * t); } : col }); }, put, add, g, live: (kind, s, lat, y = 0, turn = 0, size = 1) => { at(s, lat, y, T); Q.setFromEuler(EU.set(0, read(th, s) + turn, 0)); life.add(k, kind, T, Q, size); }, ticks: f => own.push(f) && ticks.add(f), P: (geo, col, s, lat, y, rot, scl, on = true) => put(L, geo, col, s, lat, y, rot, scl, on), HP });
+    if (L.length) add(merge(L), solid);
+    signs(g, own, a, b); group.add(g); live.set(k, { g, own });
+  }
+  const T = new THREE.Vector3(), Q = new THREE.Quaternion(), EU = new THREE.Euler(), E2 = new THREE.Quaternion(), ONE = [1, 1, 1];
+  /* a shape beside the road: turned with it, upright. on = false: it keeps its place where the road parts or humps. */
+  function put(L, geo, col, s, lat, y, rot, scl = ONE, on) {
+    at(s, lat, y, T, !on); Q.setFromEuler(EU.set(0, read(th, s), 0)); if (rot) Q.multiply(E2.setFromEuler(EU.set(...rot)));
+    const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.applyMatrix4(M.compose(T, Q, v.set(...scl))); L.push({ g, col });
+  }
+  const box = new THREE.BoxGeometry(1, 1, 1);
+  function curb(L, s, e, l0, l1, col) { const g = box.toNonIndexed(), p = g.attributes.position; for (let i = 0; i < p.count; i++) { at(p.getX(i) < 0 ? s : e, p.getZ(i) < 0 ? l0 : l1, 0.07 + p.getY(i) * 0.14, v); p.setXYZ(i, v.x, v.y, v.z); } L.push({ g, col }); }
+  /* every 25 words their number, or the quarters of a short road */
+  function signs(g, own, a, b) {
+    const list = [], n = o.words || 0; if (c.long && n) { const one = len / n; for (let i = Math.max(1, Math.ceil(a / one / 25)); i * 25 * one < b && i * 25 < n; i++) list.push([i * 25 * one, String(i * 25)]); } else if (!c.long) for (const q of [25, 50, 75]) if (len * q / 100 >= a && len * q / 100 < b) list.push([len * q / 100, q + '%']);
+    for (const [s, txt] of list) { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 48; const x = cv.getContext('2d'); x.fillStyle = 'rgba(255,255,255,.7)'; x.font = '800 40px "Baloo 2",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 64, 27);
+      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const geo = new THREE.PlaneGeometry(2.7, 1).rotateX(-HP), mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), m = new THREE.Mesh(geo, mat); stand(m, s, H - 1.15, 0.012); g.add(m); own.push(geo, mat, t); }
+  }
+  function drop(k) { const p = live.get(k); live.delete(k); life.gone(k); group.remove(p.g); for (const x of p.own) if (typeof x === 'function') ticks.delete(x); else x.dispose(); }
+  const lo = Math.floor(S0 / PIECE) + 1, hi = Math.floor((len + AFTER) / PIECE) - 1;
+  /* what a to b needs, now; and one more piece ahead when there is time (spare) */
+  function show(a, b, spare) {
+    const k0 = Math.max(lo, Math.floor((a - 14) / PIECE)), k1 = Math.min(hi, Math.floor((b + 14) / PIECE)); let made = 0;
+    for (let k = k0; k <= k1; k++) if (!live.has(k)) { piece(k); made++; }
+    if (spare && !made && k1 + 1 <= hi && !live.has(k1 + 1)) { piece(k1 + 1); made++; }
+    for (const k of [...live.keys()]) if (k < k0 - 1 || k > k1 + 2) { drop(k); made++; }
+    if (made) life.sort(); return made;
+  }
+  /* The camera: outside the bend, across from the middle of the picture, as
+     far away as everything between a and b needs. It never rolls. */
+  const X = new THREE.Vector3(), Y = new THREE.Vector3(), F = new THREE.Vector3(), look = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+  function view(cam, a, b, { el = 0.86, top = 2.6, fill = 1, low = 0.6, land = 0 } = {}) {
+    const vf = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2), hf = vf * cam.aspect, n = 9, pts = [];
+    at(a, 0, 0, A, true); at(b, 0, 0, B, true); X.subVectors(B, A); const rise = X.y; X.y = 0; X.normalize();
+    F.set(-X.z, 0, X.x);                                               // from the road towards the camera
+    F.multiplyScalar(Math.cos(el)).addScaledVector(UP, Math.sin(el));  // unit vector from what is looked at to the camera
+    Y.crossVectors(F, X).normalize();
+    for (let i = 0; i <= n; i++) { const s = a + (b - a) * i / n, g = gapAt(s) / 2; at(s, -H - g - 0.4, top, v, true); pts.push(v.dot(X), v.dot(Y), v.dot(F)); if (land && i > 2 && i < n - 2) { at(s, -H - g - land, 0.6 * land, v, true); pts.push(v.dot(X), v.dot(Y), v.dot(F)); } at(s, H + g + low, 0, v, true); pts.push(v.dot(X), v.dot(Y), v.dot(F)); }
+    // the middle of the picture, then how far back
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < pts.length; i += 3) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]); }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; at((a + b) / 2, 0, 0, look, true); const cf = look.dot(F);
+    let d = 1; for (let i = 0; i < pts.length; i += 3) d = Math.max(d, Math.abs(pts[i] - cx) / hf + pts[i + 2] - cf, Math.abs(pts[i + 1] - cy) / (vf * fill) + pts[i + 2] - cf);
+    look.set(0, 0, 0).addScaledVector(X, cx).addScaledVector(Y, cy).addScaledVector(F, cf);
+    cam.position.copy(look).addScaledVector(F, d); cam.up.copy(UP); cam.lookAt(look); V.look.copy(look); V.X.copy(X); V.F.set(-X.z, 0, X.x); V.d = d; V.wide = 2 * d * hf; V.on = true; return { d, rise };
+  }
+  return { group, width: W, len, words: o.words, at, stand, show, view, marks: c.marks, way, gapAt, mid,
+    tick(t, s) { for (const f of ticks) f(t); life.tick(t, s || { joy: 0.5, calm: 0 }, V.on ? V : null); },
+    dispose() { for (const k of [...live.keys()]) drop(k); life.dispose(); for (const k in mats) { mats[k].map.dispose(); mats[k].dispose(); } solid.dispose(); box.dispose(); group.removeFromParent(); } };
+}

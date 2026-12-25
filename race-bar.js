@@ -424,6 +424,7 @@ function rbPhone(){ return RB_PHONE ? RB_PHONE.matches : window.innerWidth <= 60
 function rrgRacePaint(shell, rows, total){
   if (!shell) return;
   shell._args = [shell, rows, total];
+  if (window.RaceTrack){ const k = RaceTrack.now().id; if (shell.dataset.track !== k) shell.dataset.track = k; }
   if (!rows){ shell.hidden = true; return; }
   if (shell.hidden){ shell.hidden = false; shell._seen = shell._ro ? !!shell.offsetParent : shell._seen; }
   if (!rbSeen(shell)){ shell._round = ""; return; }
@@ -462,7 +463,7 @@ function rrgRaceRow(room, p){
 function rrgSoloWarm(){
   if (typeof sdSoloRacer !== "function" || !window.Race3D || !window.Race3D.ok) return;
   const stage = document.getElementById("stageRoot"), free = function(){ return !document.hidden && !mpState.active && !!stage && sdWantsSolo() && (stage.dataset.stage === "countdown" ? !!soloMatch && soloMatch.startAt - Date.now() > 2500 : !/round|recite/.test(stage.dataset.stage || "")); };
-  if (free()) window.Race3D.warm([sdSoloRacer()], free, 0);
+  if (free()){ if (window.RaceTrack) RaceTrack.want(); window.Race3D.warm([sdSoloRacer()], free, 0); }
 }
 function rrgRaceWarm(room){
   if (!room || !window.Race3D || !window.Race3D.ok || typeof mpPlayerEntries !== "function") return;
@@ -474,6 +475,7 @@ function rrgRaceWarm(room){
     return r.status !== "playing" || !stage || stage.dataset.stage !== "round";
   };
   if (!free()) return;
+  if (window.RaceTrack) RaceTrack.want();   // the track that is voted for, or the next stretch of it
   const rows = mpPlayerEntries(room).filter(function(p){ return !p.heldOut; }).map(function(p){ return rrgRaceRow(room, p); });
   if (rows.length >= (typeof sdSoloRacer === "function" ? 1 : 2)) window.Race3D.warm(rows, free, typeof stRaceTotal === "function" ? stRaceTotal(room) : typeof sdRaceTotal === "function" ? sdRaceTotal() : 0);
 }

@@ -16,7 +16,7 @@ vm.runInContext(rb.slice(rb.indexOf("function rrgRaceFrame("), rb.indexOf("/* Wh
 const num = re => { const m = re.exec(r3); if (!m) throw new Error("not found: " + re); return m; };
 const opt = s => vm.runInNewContext("(" + s + ")", { BAY0: -13, LEN: 0 });
 const TRACK = +num(/TRACK_LEN = (\d+)/)[1], lenFor = vm.runInNewContext("const TRACK_LEN = " + TRACK + ";" + num(/const lenFor = [^\n]+/)[0] + "; lenFor", { Math });
-const thin = opt(num(/thin \? (\{[^}]*\})/)[1]), wide = opt(num(/\n\s+: (\{ span: 60[^}]*\})/)[1]);
+const thin = opt(num(/thin \? (\{[^}]*\})/)[1]), wide = opt(num(/\n\s+: (\{ span: 48[^}]*\})/)[1]);
 
 // One player types every word of a passage while another is `ahead` words in front. Counts pixels in the picture.
 function drive(total, ahead, view, len, o, frameless){
@@ -54,7 +54,7 @@ for (const [name, view, road, box] of roads){
   check(name + " (" + view + " px): the picture stands still between a few moves", rare);
   check(name + " (" + view + " px): 200 words ahead looks like it", lost === 0);
 }
-check("a short passage keeps the whole road in the picture on a computer", lenFor(60) === TRACK && c.rrgRoadLen(1138, 200, false) === 1138);
+check("a short passage keeps the whole road in the picture on a computer", lenFor(40) === TRACK && c.rrgRoadLen(1138, 200, false) === 1138);
 check("the long road is built from whole pieces", [67, 300, 2004, 11409].every(t => Math.abs((lenFor(t) - 18.4) / 24 % 1) < 1e-9 && lenFor(t) >= t * 0.9));
 
 // ── the pages use it ──

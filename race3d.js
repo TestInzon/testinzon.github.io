@@ -7,7 +7,9 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.257.0';
+import { loadCharacter } from './characters3d.js?v=2.258.0';
+import { makeRoad } from './race-road.js?v=2.258.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.258.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -22,7 +24,7 @@ const SKY = '#bfe6ff';
 scene.background = new THREE.Color(SKY);
 scene.fog = new THREE.Fog(SKY, 120, 260);
 const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 500);
-scene.add(new THREE.HemisphereLight('#f4fbff', '#c3cfd8', 1.5));
+const dome = new THREE.HemisphereLight('#f4fbff', '#c3cfd8', 1.5); scene.add(dome);
 const sun = new THREE.DirectionalLight('#fff6e8', 1.9);
 sun.position.set(6, 12, 9);
 scene.add(sun);
@@ -596,6 +598,7 @@ const pMat = new THREE.ShaderMaterial({
   vec3 col=mix(vec3(0.5,0.53,0.58),vec3(0.98,0.98,0.99),vS);col*=0.9+0.12*(1.0-gl_PointCoord.y);gl_FragColor=vec4(col,a);}`
 });
 const smoke = new THREE.Points(pGeo, pMat); smoke.frustumCulled = false; scene.add(smoke);
+const vP = new THREE.Vector3(), vV = new THREE.Vector3(), qM = new THREE.Quaternion();
 function emit(x, y, z, vx, vy, vz, size, grow, life, a0, shade) {
   const i = pNext; pNext = (pNext + 1) % NP;
   pPos[i * 3] = x; pPos[i * 3 + 1] = y; pPos[i * 3 + 2] = z;
@@ -624,10 +627,11 @@ const sAge = new Float32Array(NS).fill(99); let sNext = 0;
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpC = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
 for (let i = 0; i < NS; i++) { skid.setMatrixAt(i, tmpM.makeScale(0, 0, 0)); skid.setColorAt(i, ROAD); }
 skid.frustumCulled = false; scene.add(skid);
-function addMark(x0, x1, z, yaw) {
+function addMark(car, x0, x1, z, yaw) {   // x and z are the car's own, as in puffAt
+  if (Math.abs(x1 - x0) > 1.5) return;   // a car put somewhere else, not driven there
   const i = sNext; sNext = (sNext + 1) % NS;
-  tmpQ.setFromAxisAngle(up, yaw);
-  tmpM.compose(new THREE.Vector3((x0 + x1) / 2, 0.02, z), tmpQ, new THREE.Vector3(Math.abs(x1 - x0) + 0.04, 1, 1));
+  tmpQ.copy(car.root.quaternion).multiply(qM.setFromAxisAngle(up, yaw)); vP.set((x0 + x1) / 2, 0.02, z).applyQuaternion(car.root.quaternion).add(car.root.position);
+  tmpM.compose(vP, tmpQ, new THREE.Vector3(Math.abs(x1 - x0) + 0.04, 1, 1));
   skid.setMatrixAt(i, tmpM); sAge[i] = 0; skid.setColorAt(i, MARK);
   skid.instanceMatrix.needsUpdate = true; skid.instanceColor.needsUpdate = true;
 }
@@ -652,86 +656,42 @@ let trackGroup = null;
    the whole of it in the picture on a computer, as always; in a long one every
    word is worth nearly a metre, or 200 words were less than a car's length. */
 let LEN = TRACK_LEN, words = 0;
-const lenFor = total => !(total > 66) ? TRACK_LEN : 18.4 + 24 * Math.ceil((total * 0.9 - 18.4) / 24);
-let scenery = [], signs = new Map();
+const lenFor = total => !(total > 48) ? TRACK_LEN : 18.4 + 24 * Math.ceil((total * 1.25 - 18.4) / 24);
 function paintRoad(u0, u1, D, lanes, o) {
-  const len = u1 - u0, cv = document.createElement('canvas'), ppu = 24;
+  const len = u1 - u0, cv = document.createElement('canvas'), ppu = 24, C = place.road;
   cv.width = Math.min(4096, Math.round(len * ppu)); cv.height = Math.round(D * ppu);
   const x = cv.getContext('2d'), sx = cv.width / len, sy = cv.height / D, X = u => (u - u0) * sx, Z = v => v * sy;
-  x.fillStyle = '#59616e'; x.fillRect(0, 0, cv.width, cv.height);
-  for (let i = 0; i < len * 29; i++) { x.fillStyle = Math.random() < .5 ? '#626b78' : '#525a66'; x.fillRect(Math.random() * cv.width, Math.random() * cv.height, 2, 2); }
+  x.fillStyle = C.base; x.fillRect(0, 0, cv.width, cv.height);
+  for (let i = 0; i < len * 29; i++) { x.fillStyle = C.specks[Math.random() < .5 ? 0 : 1]; x.fillRect(Math.random() * cv.width, Math.random() * cv.height, 2, 2); }
   if (o.start) {
     x.fillStyle = '#aab3bd'; x.fillRect(0, 0, X(BAY1), cv.height);
     for (let i = 0; i < 900; i++) { x.fillStyle = Math.random() < .5 ? '#b5bec7' : '#9fa8b2'; x.fillRect(Math.random() * X(BAY1), Math.random() * cv.height, 2, 2); }
-    x.fillStyle = '#f2c230'; for (let l = 0; l <= lanes; l++) x.fillRect(X(BAY0), Z(0.6 + l * LANE_W - 0.6) - 3, X(BAY1) - X(BAY0), 6);
+    x.fillStyle = '#f2c230'; for (let l = 0; l <= lanes; l++) x.fillRect(X(BAY0), Z(0.6 + l * RW - 0.6) - 3, X(BAY1) - X(BAY0), 6);
   }
   x.fillStyle = '#ffffff';
   x.fillRect(0, Z(0.25), cv.width, 4); x.fillRect(0, Z(D - 0.25) - 4, cv.width, 4);
-  for (let l = 1; l < lanes; l++) for (let u = u0; u < u1 - 0.1; u += 2.4) x.fillRect(X(u), Z(0.6 + l * LANE_W) - 1.5, 1.2 * sx, 3);
+  for (let l = 1; l < lanes; l++) for (let u = u0; u < u1 - 0.1; u += 2.4) x.fillRect(X(u), Z(0.6 + l * RW) - 1.5, 1.2 * sx, 3);
   if (o.start) x.fillRect(X(TRACK_START) - 3, Z(0.25), 6, Z(D - 0.5));
   if (o.finish) { const cs = 0.45;
     for (let c = 0; c < 3; c++) for (let r = 0; r * cs < D - 0.5; r++) {
       x.fillStyle = (c + r) % 2 ? '#111' : '#fff';
       x.fillRect(X(TRACK_START + LEN) + c * cs * sx, Z(0.25 + r * cs), cs * sx + 1, cs * sy + 1);
     } }
-  if (o.quarters) { x.fillStyle = 'rgba(255,255,255,.5)'; x.font = `800 ${Math.round(sy * 0.9)}px "Baloo 2",sans-serif`;
-    for (const q of [25, 50, 75]) x.fillText(q + '%', X(TRACK_START + LEN * q / 100) - sy * 0.7, Z(D) - 6); }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return tex;
 }
-function roadPiece(g, u0, u1, D, tex) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(u1 - u0, D).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex }));
-  m.position.set((u0 + u1) / 2, 0, D / 2 - 0.6); g.add(m);
-}
-/* What a long road needs only near the camera goes along with it, in whole
-   steps of its own pattern, so nobody sees it move; and every 25 words their
-   number stands on the road. */
-function dress(a, b) {
-  for (const s of scenery) { const x = s.free ? (a + b) / 2 : clamp(Math.floor((a - 40 - s.from) / s.step) * s.step, 0, Math.max(0, Math.ceil((LEN + 60 - s.to) / s.step) * s.step)); if (s.o.position.x !== x + (s.at || 0)) s.o.position.x = x + (s.at || 0); }
-  if (LEN === TRACK_LEN || !trackGroup) return;
-  const one = LEN / words, from = Math.max(1, Math.ceil((a - 4) / one / 25)), to = Math.min(Math.floor((words - 1) / 25), Math.floor((b + 4) / one / 25));
-  for (const [n, m] of signs) if (n < from || n > to) { trackGroup.remove(m); m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); signs.delete(n); }
-  for (let n = from; n <= to; n++) if (!signs.has(n)) {
-    const cv = document.createElement('canvas'); cv.width = 128; cv.height = 48; const x = cv.getContext('2d');
-    x.fillStyle = 'rgba(255,255,255,.62)'; x.font = '800 44px "Baloo 2",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n * 25, 64, 27);
-    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-    m.position.set(n * 25 * one, 0.012, trackD - 1.75); trackGroup.add(m); signs.set(n, m);
-  }
-}
+/* The place raced in (race-tracks/), and which stretch of it: from and to are
+   shares of its whole map, so round after round goes further up. */
+let place = CIRCUIT, stretch = [0, 1], road = null, RW = LANE_W;
+const laneFor = n => n <= 4 ? LANE_W : LANE_W - (Math.min(10, n) - 4) * 0.08;   // ten lanes leave room for the land beside them
+const latOf = lane => (lane + 0.5) * RW - trackD / 2 + 0.6;
 function buildTrack(lanes) {
-  if (trackGroup) { scene.remove(trackGroup); trackGroup.traverse(o => { o.geometry?.dispose?.(); if (o.material?.map) o.material.map.dispose(); }); }
-  scenery = []; signs = new Map();
-  const g = new THREE.Group(), D = lanes * LANE_W + 1.2, far = LEN > TRACK_LEN, len = far ? 144 : X1 - X0, end = X0 + len;
-  if (!far) roadPiece(g, X0, X1, D, paintRoad(X0, X1, D, lanes, { start: true, finish: true, quarters: true }));
-  else {
-    const m0 = X0 + 26.4, m1 = LEN - 6;   // whole dashes, and whole pieces of 24, between the start and the finish
-    roadPiece(g, X0, m0, D, paintRoad(X0, m0, D, lanes, { start: true }));
-    const mid = paintRoad(0, 24, D, lanes, {}); mid.wrapS = THREE.RepeatWrapping; mid.repeat.x = Math.round((m1 - m0) / 24); roadPiece(g, m0, m1, D, mid);
-    roadPiece(g, m1, LEN + 12, D, paintRoad(m1, LEN + 12, D, lanes, { finish: true }));
-  }
-  const grass = new THREE.Mesh(new THREE.PlaneGeometry(600, 400).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#86c95c' }));
-  grass.position.set(30, -0.02, 0); g.add(grass);
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(600, 160).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#3fb6e8' }));
-  sea.position.set(30, 0.01, -110); g.add(sea);
-  const sand = new THREE.Mesh(new THREE.PlaneGeometry(600, 8).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#f3dfa6' }));
-  sand.position.set(30, 0, -27); g.add(sand);
-  if (far) for (const o of [grass, sea, sand]) scenery.push({ o, free: true });
-  const nk = Math.ceil(len / 1.2) * 2, kerb = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 0.14, 0.4), new THREE.MeshLambertMaterial({ color: 0xffffff }), nk);
-  let k = 0;
-  for (const zz of [-0.8, D - 0.4]) for (let u = X0; u < end - 0.1; u += 1.2, k++) {
-    kerb.setMatrixAt(k, tmpM.makeTranslation(u + 0.6, 0.07, zz)); kerb.setColorAt(k, tmpC.set(k % 2 ? '#e8414f' : '#ffffff'));
-  }
-  g.add(kerb); if (far) { kerb.frustumCulled = false; scenery.push({ o: kerb, from: X0, to: end, step: 2.4 }); }
-  const nt = 26, trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.25, 2.2, 8), new THREE.MeshLambertMaterial({ color: '#8a5a33' }), nt);
-  const crown = new THREE.InstancedMesh(new THREE.SphereGeometry(1.4, 12, 8), new THREE.MeshLambertMaterial({ color: '#3f9a46' }), nt);
-  for (let i = 0; i < nt; i++) {
-    const tx = X0 - 8 + i * (len + 16) / nt + Math.sin(i * 7.1) * 1.5, tz = -6 - (i % 3) * 4 - Math.abs(Math.sin(i * 3.3)) * 3, s = 0.8 + (i % 4) * 0.15;
-    trunk.setMatrixAt(i, tmpM.compose(new THREE.Vector3(tx, 1.1 * s, tz), tmpQ.identity(), new THREE.Vector3(s, s, s)));
-    crown.setMatrixAt(i, tmpM.compose(new THREE.Vector3(tx, 2.7 * s, tz), tmpQ.identity(), new THREE.Vector3(s * 1.1, s * 0.9, s * 1.1)));
-  }
-  g.add(trunk, crown);
-  if (far) for (const o of [trunk, crown]) { const p = len + 16; o.frustumCulled = false; const o2 = o.clone(); g.add(o2); for (const [q, at] of [[o, 0], [o2, p]]) scenery.push({ o: q, from: X0 + 20, to: X0, step: p, at }); }
+  if (road) { road.dispose(); scene.remove(trackGroup); trackGroup.traverse(o => { o.geometry?.dispose?.(); if (o.material?.map) o.material.map.dispose(); }); }
+  RW = laneFor(lanes); const g = new THREE.Group(), D = lanes * RW + 1.2, L = place.light;
+  scene.background.set(place.sky); scene.fog.color.set(place.fog[0]); scene.fog.near = place.fog[1]; scene.fog.far = place.fog[2];
+  dome.color.set(L.sky); dome.groundColor.set(L.ground); dome.intensity = L.amb; sun.color.set(L.sun); sun.intensity = L.sunK; sun.position.set(...L.at); ROAD.set(place.road.base);
+  road = makeRoad({ len: LEN, lanes, laneW: RW, track: place, from: stretch[0], to: stretch[1], words, lite: innerWidth < 700, tex: (u0, u1, o) => paintRoad(u0, u1, D, lanes, o) });
+  scene.add(road.group); g.position.z = 0.6 - D / 2;   // the garages stand where the road is still straight
   // pit garages: back wall, bay dividers, a canopy at the back
   const wallM = new THREE.MeshLambertMaterial({ color: '#e4ebf1' }), blueM = new THREE.MeshLambertMaterial({ color: '#1874B4' }), redM = new THREE.MeshLambertMaterial({ color: '#e8414f' });
   const z0 = -0.6, z1 = D - 0.6, zc = (z0 + z1) / 2, zl = z1 - z0;
@@ -741,7 +701,7 @@ function buildTrack(lanes) {
   box(2.4, 0.12, zl, wallM, BAY0 + 1.05, 2.2, zc);
   box(2.4, 0.06, zl, blueM, BAY0 + 1.05, 2.29, zc);
   for (let l = 0; l <= lanes; l++) {
-    const zz = l * LANE_W;
+    const zz = l * RW;
     box(BAY1 - BAY0, 0.8, 0.12, wallM, (BAY0 + BAY1) / 2, 0.4, zz);
     box(0.3, 0.84, 0.16, redM, BAY1, 0.42, zz);
   }
@@ -839,7 +799,7 @@ class Car {
     const nt = nameTex(label || ch.name, team === 1 ? '#1450C8' : team === 2 ? '#B87400' : ch.tag, me);
     const nm = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.16).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ map: nt, transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
-    nm.position.set(-5.0, 0.03, 0); this.root.add(nm);
+    nm.position.set(-5.0, 0.03, 0); this.root.add(nm); this.label3 = nm;
     this.reset();
   }
   reset() {
@@ -847,7 +807,18 @@ class Car {
     this.pitch = 0; this.pitchV = 0; this.bob = 0; this.bobV = 0; this.yaw = 0; this.yawV = 0;
     this.tilt = 0; this.tiltV = 0; this.shake = 0; this.shakeV = 0; this.cheer = 0; this.cheerT = 0;
     this.skidT = 0; this.burnT = 0; this.puff = 0; this.lastSkidX = null; this.done = false;
-    this.root.position.set(this.x, 0, this.z);
+    this.stand();
+  }
+  /* on the road, or in its box on the start line (grid), where the road is straight */
+  stand() {
+    if (grid || !road) { this.root.position.set(this.x, 0, this.z); this.root.quaternion.identity(); } else { road.stand(this.root, this.x, latOf(this.lane)); this.lieDown(); }
+  }
+  /* the name lies on the road behind the car, also where the road bends or climbs */
+  lieDown() { const n = this.label3; if (!n) return; road.stand(n, this.x - 5, latOf(this.lane), 0.05); qM.copy(this.root.quaternion).invert(); n.position.sub(this.root.position).applyQuaternion(qM); n.quaternion.premultiply(qM); }
+  /* smoke from a place on the car: it leaves where the car really is, on a bend or a climb */
+  puffAt(x, y, z, vx, vy, vz, size, grow, life, a0, shade) {
+    vP.set(x, y, z).applyQuaternion(this.root.quaternion).add(this.root.position); vV.set(vx, vy, vz).applyQuaternion(this.root.quaternion);
+    emit(vP.x, vP.y, vP.z, vV.x, vV.y, vV.z, size, grow, life, a0, shade);
   }
   // v2.131.0: what the player is doing, in a bubble over their car (live.js)
   say(kind) {
@@ -924,14 +895,13 @@ class Car {
     this.cheerT -= dt; const ch = this.cheerT > 0 ? 1 : 0;
     this.cheer += (ch - this.cheer) * Math.min(1, dt * 6);
     this.flips.forEach((f, i) => { f.rotation.z = -0.4 + this.cheer * (1.8 + Math.sin(t * 14 + i * 2) * 0.35); });
-    this.root.position.x = this.x;
+    this.stand();
     // effects
-    const z = this.z;
     if (this.burnT > 0 || this.skidT > 0) {
       const n = this.skidT > 0 ? 2 : 1;
       for (let k = 0; k < n; k++) for (const s of [1, -1]) {
         const back = this.v < 0 ? this.sp.w.fx : this.sp.w.rx, wz = this.sp.w.z;
-        emit(this.x + back + (Math.random() - .5) * 0.4, 0.25, z + wz * s + (Math.random() - .5) * 0.3,
+        this.puffAt(back + (Math.random() - .5) * 0.4, 0.25, wz * s + (Math.random() - .5) * 0.3,
           -this.v * 0.25 + (Math.random() - .5) * 1.2, 0.6 + Math.random() * 0.8, (Math.random() - .5) * 1.4 + s * 0.5,
           0.45, 1.5, 0.8 + Math.random() * 0.5, 0.38, 1);
       }
@@ -939,8 +909,8 @@ class Car {
       if (this.lastSkidX !== null && Math.abs(cur - this.lastSkidX) > 0.05) {
         for (const s of [1, -1]) {
           const w = this.sp.w;
-          addMark(this.lastSkidX + w.rx, cur + w.rx, z + w.z * s, this.yaw);
-          if (this.skidT > 0) addMark(this.lastSkidX + w.fx, cur + w.fx, z + w.z * s, this.yaw);
+          addMark(this, this.lastSkidX - cur + w.rx, w.rx, w.z * s, this.yaw);
+          if (this.skidT > 0) addMark(this, this.lastSkidX - cur + w.fx, w.fx, w.z * s, this.yaw);
         }
       }
       this.lastSkidX = cur;
@@ -949,8 +919,8 @@ class Car {
     this.puff += dt * (2.5 + Math.max(0, a) * 1.6 + Math.abs(this.v) * 0.3);
     while (this.puff > 1) {
       this.puff -= 1;
-      for (const [ex, ey, ez] of this.sp.ex) emit(this.x + ex, ey + this.bob, z + ez, -1.2 - Math.max(this.v, 0) * 0.15, 0.25, (Math.random() - .5) * 0.3, 0.32, 0.9, 0.7, a > 3 ? 0.5 : 0.28, 0.35);
-      if (this.sp.chimney) { const [cx, cy, cz] = this.sp.chimney; emit(this.x + cx, cy + this.bob, z + cz, -0.6 - Math.max(this.v, 0) * 0.3, 1.2, (Math.random() - .5) * 0.3, 0.42, 1.2, 1.0, 0.45, 0.6); }
+      for (const [ex, ey, ez] of this.sp.ex) this.puffAt(ex, ey + this.bob, ez, -1.2 - Math.max(this.v, 0) * 0.15, 0.25, (Math.random() - .5) * 0.3, 0.32, 0.9, 0.7, a > 3 ? 0.5 : 0.28, 0.35);
+      if (this.sp.chimney) { const [cx, cy, cz] = this.sp.chimney; this.puffAt(cx, cy + this.bob, cz, -0.6 - Math.max(this.v, 0) * 0.3, 1.2, (Math.random() - .5) * 0.3, 0.42, 1.2, 1.0, 0.45, 0.6); }
     }
   }
 }
@@ -1047,8 +1017,9 @@ const byId = new Map(); // seat id -> Car
 const CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 let langBuilt = '', lanesBuilt = 0, laneOf = new Map(), running = false, shellNow = null, sig = '';
 let frame = null, framed = false;
-const look = new THREE.Vector3(), camSpan = { a: 0, b: 0, ready: false };
+const camSpan = { a: 0, b: 0, ready: false };
 function fitCamera(dt = 1) {
+  if (!road) return;
   const w = host.clientWidth || 1, h = host.clientHeight || 1; camera.aspect = w / h; camera.updateProjectionMatrix();
   let a = BAY0 - 3.5, b = TRACK_START + LEN + 3;
   const cs = [...byId.values()], thin = w < 700; framed = (thin || LEN > TRACK_LEN) && cs.length > 0;
@@ -1057,16 +1028,12 @@ function fitCamera(dt = 1) {
     let lo = Infinity, hi = -Infinity, me = -Infinity;
     for (const c of cs) { lo = Math.min(lo, c.x); hi = Math.max(hi, c.x); if (c.me) me = c.x; }
     frame = rrgRaceFrame(frame, me === -Infinity ? hi : me, lo, hi, thin ? { span: 26, tail: 6.4, nose: 3.4, min: BAY0 - 0.6, top: LEN + 5 }
-      : { span: 60, tail: 8, nose: 5, min: BAY0 - 3.5, top: LEN + 5 });
+      : { span: 48, tail: 8, nose: 5, min: BAY0 - 3.5, top: LEN + 5 });
     a = frame.a; b = a + frame.span;
   }
   const k = camSpan.ready ? Math.min(1, dt * 2.5) : 1; camSpan.ready = true;
-  camSpan.a += (a - camSpan.a) * k; camSpan.b += (b - camSpan.b) * k; dress(camSpan.a, camSpan.b);
-  const el = 0.98, vf = THREE.MathUtils.degToRad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
-  const dist = Math.max((camSpan.b - camSpan.a) / 2 / Math.tan(hf), (trackD * Math.sin(el) / 2 + 2.2) / Math.tan(vf));
-  look.set((camSpan.a + camSpan.b) / 2, 0.5, trackD / 2 - 0.6);
-  camera.position.set(look.x, look.y + Math.sin(el) * dist, look.z + Math.cos(el) * dist);
-  camera.lookAt(look);
+  camSpan.a += (a - camSpan.a) * k; camSpan.b += (b - camSpan.b) * k;
+  road.show(camSpan.a, camSpan.b, true); road.view(camera, camSpan.a, camSpan.b, { land: byId.size > 6 ? 5 : 6 });
 }
 /* v2.151.0: a narrow screen shows a part of the road, so the whole of it runs
    along the bottom: a line to the flag with everybody's face on it. */
@@ -1107,7 +1074,7 @@ function syncField(rows, total) {
   if (grid) return;   // the cars are on the start line; the race takes them over a moment later
   const s = fieldSig(rows), long = total ? lenFor(total) : LEN;
   if (total) words = total;
-  if (long !== LEN) { LEN = long; lanesBuilt = 0; }
+  if (long !== LEN) { LEN = long; lanesBuilt = 0; } else if (road && !running && road.words !== words) lanesBuilt = 0;
   if (s === sig && lanesBuilt) return;
   const keep = new Map(byId); sig = s;
   if (rows.length !== lanesBuilt || lang() !== langBuilt) { trackD = buildTrack(rows.length); lanesBuilt = rows.length; langBuilt = lang(); camSpan.ready = false; frame = null; }
@@ -1150,11 +1117,12 @@ let warmed = '', warming = false;
 let grid = null, gridOk = null, line = null;
 const gcam = new THREE.PerspectiveCamera(44, 1, 0.3, 400), LINE_X = 2.75;
 async function buildLine() {
-  const m = await import('./podium3d-places.js' + new URL(import.meta.url).search);
-  const place = await m.PLACES.finish({ grid: true, lite: innerWidth < 700, half: 13, front: LINE_X + 0.4, cars: [], sign: '' });
-  const s = new THREE.Scene(), l = place.light; s.background = new THREE.Color(l.bg); s.fog = new THREE.Fog(l.fog[0], 46, 130);
-  s.add(new THREE.HemisphereLight(l.sky, l.ground, l.amb)); const key = new THREE.DirectionalLight(l.key, l.keyK); key.position.set(5, 11, 13); s.add(key);
-  s.add(place.group);
+  const o = { grid: true, lite: innerWidth < 700, half: 13, front: LINE_X + 0.4, cars: [], sign: '', from: stretch[0], to: stretch[1] }, id = place.id;
+  const at = place.line ? await place.line(o) : await (await import('./podium3d-places.js' + new URL(import.meta.url).search)).PLACES.finish(o);
+  if (line) { line.scene.traverse(o => { if (o.isMesh && o.geometry && !line.cars.getObjectById(o.id)) o.geometry.dispose(); const m = o.material; if (m && m.map && o.isMesh && !line.cars.getObjectById(o.id)) m.map.dispose(); }); }
+  const s = new THREE.Scene(), l = at.light; s.background = new THREE.Color(l.bg); s.fog = new THREE.Fog(l.fog[0], ...(l.reach || [46, 130]));
+  s.add(new THREE.HemisphereLight(l.sky, l.ground, l.amb)); const key = new THREE.DirectionalLight(l.key, l.keyK); key.position.set(...(l.from || [5, 11, 13])); s.add(key);
+  s.add(at.group);
   const cars = new THREE.Group(); cars.rotation.y = -Math.PI / 2; s.add(cars);   // a car drives along x; here it faces the camera, along z
   const slots = new THREE.Group(); cars.add(slots);
   // the gate over the line: two striped posts, a beam, and the lamps hung from it
@@ -1171,7 +1139,7 @@ async function buildLine() {
   const lamps = [-1.16, 0, 1.16].map(x => { const m = new THREE.Mesh(new THREE.CircleGeometry(0.46, 28), new THREE.MeshBasicMaterial({ color: '#3a1a1e', fog: false })); m.position.set(x, 0, 0.27); hung.add(m);
     const h = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), new THREE.MeshBasicMaterial({ map: glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0.42, color: '#ff4a35' })); h.position.set(x, 0, 0.3); h.visible = false; hung.add(h);
     const g = new THREE.Mesh(new THREE.CircleGeometry(0.13, 14), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.35, fog: false })); g.position.set(x - 0.14, 0.16, 0.29); hung.add(g); return { m, h }; });
-  line = { scene: s, place, cars, slots, gate, posts, beam, hung, lamps, n: 0 };
+  line = { id, scene: s, place: at, cars, slots, gate, posts, beam, hung, lamps, n: 0 };
 }
 /* v2.180.0: a painted box on the road for each car, and its name standing in front of it */
 function paintSlots(n) {
@@ -1221,7 +1189,7 @@ function size(W, H) { renderer.setPixelRatio(lineRatio(W, H)); renderer.setSize(
 /* made and timed ahead, in the lobby, like the race itself */
 async function warmLine(rows, free) {
   if (gridOk === false) return;
-  if (!line) { await buildLine(); await rest(); if (!free() || running || grid) return; }
+  if (!line || line.id !== place.id) { await buildLine(); await rest(); if (!free() || running || grid) return; }
   if (gridOk && line.n === rows.length) return;
   moveIn(rows); const W = innerWidth, H = innerHeight, gl = renderer.getContext(), px = new Uint8Array(4), times = [];
   try {
@@ -1272,8 +1240,9 @@ const ready = rows => !!renderer && Race3D.ok && warmed === fieldSig(rows);
 function giveUp() { window.Race3D.ok = false; running = false; quiet(); document.dispatchEvent(new CustomEvent('race3d-off')); }
 async function warm(rows, free, total) {
   if (!renderer || warming || !window.Race3D.ok || running || grid) return;
+  settle();
   if (ready(rows)) { if (total && lenFor(total) !== LEN) { await rest(); if (free() && !running && ready(rows)) syncField(rows, total); }
-    if (rows.some(r => r.me) && gridOk !== false && !(line && gridOk && line.n === rows.length)) { warming = true; try { await warmLine(rows, free); } catch (e) { gridOk = false; } finally { warming = false; } if (gridOk) document.dispatchEvent(new CustomEvent('race3d-line')); } return; }
+    if (rows.some(r => r.me) && gridOk !== false && !(line && line.id === place.id && gridOk && line.n === rows.length)) { warming = true; try { await warmLine(rows, free); } catch (e) { gridOk = false; } finally { warming = false; } if (gridOk) document.dispatchEvent(new CustomEvent('race3d-line')); } return; }
   warming = true;
   try {
     for (let i = 0; i < rows.length; i++) {
@@ -1297,18 +1266,22 @@ async function warm(rows, free, total) {
     draw(); for (const o of all) o.frustumCulled = true;
     for (let n = 0; n < 3; n++) { await rest(); if (!free() || running) return; times.push(draw()); }
     times.sort((a, b) => a - b);
-    if (times[1] > SLOW_MS && !ALWAYS) { if (pixelRatio > 1) { pixelRatio = 1; return; } giveUp(); return; }
+    if (times[1] > SLOW_MS && !ALWAYS) { if (pixelRatio > 1) { pixelRatio = 1; return; } if (place !== CIRCUIT) { heavy.add(place.id); return; } giveUp(); return; }
     warmed = fieldSig(rows);
     if (rows.some(r => r.me) && gridOk !== false) try { await warmLine(rows, free); } catch (e) { gridOk = false; }
   } catch (e) { giveUp(); } finally { warming = false; if (gridOk && ready(rows) && line && line.n === rows.length) document.dispatchEvent(new CustomEvent('race3d-line')); }
 }
 let last = 0, frames = 0, crawl = 0, fpsT = 0, slow = 0, tallW = 0, tallH = 0;
+/* the room's own clock, so that what lives beside the road is the same on every screen; and how the race stands: calm on the last stretch */
+const clock = () => ((typeof mpServerNow === 'function' && mpServerNow()) || Date.now()) / 1000 % 3600;
+let nowMood = { joy: 0.35, calm: 0 };
+function mood() { let me = null, top = 0; for (const c of byId.values()) { top = Math.max(top, c.p); if (c.me) me = c; } nowMood.joy = top >= 1 ? 1 : 0.35 + top * 0.3; const near = me && me.p < 1 ? THREE.MathUtils.smoothstep(me.p, 0.8, 0.9) : 0; nowMood.calm += (near - nowMood.calm) * 0.03; return nowMood; }
 function loop(now) {
   if (!running) return;
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; const t = now / 1000;
   for (const c of byId.values()) c.update(dt, t);
-  updateSmoke(dt); updateMarks(dt); fitCamera(dt); drawStrip(now); engineSounds(dt, [...byId.values()]);
+  road.tick(CALM ? 1 : clock(), mood()); updateSmoke(dt); updateMarks(dt); fitCamera(dt); drawStrip(now); engineSounds(dt, [...byId.values()]);
   renderer.render(scene, camera);
   frames++; fpsT += dt;
   if (fpsT >= 1) { const fps = frames / fpsT; frames = 0; fpsT = 0; slow = fps < 45 ? slow + 1 : 0;
@@ -1340,7 +1313,20 @@ function paint(shell, rows, total) {
   return true;
 }
 for (const ch of CHARS) build(ch);
-window.Race3D = { ok: !!renderer, paint, warm, ready, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / LEN : null; }, seen: id => { const c = byId.get(id); return c ? (new THREE.Vector3(c.x, 0.5, c.z).project(camera).x + 1) / 2 * host.clientWidth : null; } };
+/* another place, or another stretch of the same one. It is fetched first; until
+   it is here, and while a race is on, the road stays as it is. */
+const defs = { circuit: CIRCUIT }, heavy = new Set(); let wanted = { id: 'circuit', from: 0, to: 1 };
+function want(id, from = 0, to = 1) {
+  wanted = { id, from, to }; if (defs[id] !== undefined) return defs[id];
+  return defs[id] = import('./race-tracks/' + id + '.js' + new URL(import.meta.url).search).then(m => defs[id] = m.default).catch(() => { defs[id] = null; setTimeout(() => { delete defs[id]; }, 8000); });
+}
+/* too heavy for this device: the circuit instead, with everybody in the same places on it */
+function settle() {
+  const def = heavy.has(wanted.id) ? CIRCUIT : defs[wanted.id]; if (!def || def.then || running || grid) return;
+  if (def === place && wanted.from === stretch[0] && wanted.to === stretch[1]) return;
+  place = def; stretch = [wanted.from, wanted.to]; lanesBuilt = 0; sig = ''; warmed = '';
+}
+window.Race3D = { ok: !!renderer, want, settle, place: () => [place.id, ...stretch], paint, info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, marks: road && road.marks, len: LEN }), warm, ready, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / LEN : null; }, seen: id => { const c = byId.get(id); return c ? (new THREE.Vector3(c.x, 0.5, c.z).project(camera).x + 1) / 2 * host.clientWidth : null; } };
 /* a racer's own car, parked: for the winner podium (podium3d-places.js) */
 function parked(id) {
   const G = build(charFor(id)), sp = G.spec, w = sp.w, g = new THREE.Group();
