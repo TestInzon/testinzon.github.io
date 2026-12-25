@@ -13,6 +13,8 @@ node tests/center.mjs --all 2>&1 || fail=1
 node tests/glide.mjs 2>&1 || fail=1
 # nothing within a page changes at once: presses everything a guest can reach (needs a browser too)
 node tests/swaps.mjs 2>&1 || fail=1
+# whatever can be pressed answers a finger, in its own shape (needs a browser too)
+node tests/press.mjs 2>&1 || fail=1
 # a game opens whole, never half built (needs a browser too)
 node tests/opening.mjs 2>&1 || fail=1
 # cards that stay in place, pages that fade (needs a browser too)

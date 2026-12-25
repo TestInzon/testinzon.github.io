@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.252.0] — 2026-12-25 AEDT — A press takes the shape of what is pressed, on every page
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, with a picture of a player's card in a lobby on a phone: "a blue rectangular overlay appears over it … Is there a way at least the hitbox can be removed or mask to the shape of the card". **Files:** press.js, press.css (NEW, on every page), app.css, comic.css, tests/press.mjs, tests/press-kit.mjs, tests/check-v22520.js. No Firebase change.
+
+- **Cause:** the browser marks a tap with a square of its own. v2.2.0 had switched it off for a list of things (buttons, links and a few more), and the players' cards are list items, not on that list.
+- **Now:** the square is off for the whole page, and whatever shows a hand answers in its own shape: it goes down into its shadow by exactly the shadow's length and takes a light tint inside its corners. Words with nothing round them grow pale for a moment. A small button on a card answers alone. Light and dark, the same everywhere.
+- A quick tap is always seen; a finger that only scrolls past leaves no flash. With less motion asked for nothing moves, the tint stays. The space bar presses too, and the keyboard's ring stays.
+- Holding a finger on a button or a card no longer selects its words in blue. Text to read can still be selected.
+- No list to fall off any more: press.js finds what is pressable by itself. tests/press.mjs puts a finger on everything a guest can reach, on every page.
+- Seen in our browser with a pretend finger, lobbies and rounds of all three games too; not on a real phone.
+
 ## 🚀 [2.250.0] — 2026-12-25 AEDT — The 3D backgrounds are a prize: five achievements in a game open its 3D one
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "I am thinking to allow one of those styles to become a reward for completing a certain amount of achievements", "Yes, 3D is the prize". **Files:** backdrop.js, backdrop.css (NEW), assets/backdrops/small (12 NEW), tests/check-v22500.js (NEW), app-common.js, ach-toast.js, fresh.js, impostor-cine.js, app.css (a comment), the three game pages, home, profile, settings, six checks. EN + KO. No Firebase change.

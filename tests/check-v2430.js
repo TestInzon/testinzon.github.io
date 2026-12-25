@@ -24,6 +24,6 @@ check("legibility: no rule restyles body text font", !/(^|\})\s*body\s*\{[^}]*fo
 check("legibility: no rule targets plain paragraphs", !/(^|[\s,}])p\s*[{,]/.test(css));
 check("legibility: Origin's verse containers are not targeted", !/\.(verse|chapter|ch-text|passage)\b/.test(css));
 check("dark theme: comic paper and shadow redefined for dark", /html\[data-theme="dark"\]\{[^}]*--comic-paper/.test(css));
-check("motion: press-down effect off under reduced motion", /prefers-reduced-motion[\s\S]*button:active/.test(css));
+check("motion: press-down effect off under reduced motion", /prefers-reduced-motion: reduce\)\{ \[data-held\]\{ translate:none; \}/.test(require("fs").readFileSync(require("path").join(__dirname, "..", "press.css"), "utf8"))); // v2.252.0: press.css presses, for every page
 console.log("check-v2430: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

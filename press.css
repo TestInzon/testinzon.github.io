@@ -1,0 +1,26 @@
+/* press.css — a press, in the shape of the thing pressed. Read press.js first.
+   The one place for it: no other rule may give a pressed thing a shadow or push it down. */
+
+/* the browser's own square tap mark, off for the whole page (it is handed down to everything) */
+html{ -webkit-tap-highlight-color:transparent; }
+
+:root{ --press-ink:rgba(16,19,26,.13); --press-x:0px; --press-y:0px; --press-rest:0 0 0 0 transparent; --press-tr:all 0s; } /* press.js measures the rest */
+html[data-theme="dark"]{ --press-ink:rgba(255,255,255,.17); }
+
+[data-press]{ transition:var(--press-tr), translate .09s ease-out !important; }
+[data-held]{
+  translate:var(--press-x) var(--press-y); /* down, onto its own shadow */
+  box-shadow:inset 0 0 0 100vmax var(--press-ink), var(--press-rest) !important; /* a tint that follows its corners */
+  transition-duration:0s !important;                                           /* at once; it comes back softly */
+}
+/* a picture that fills the whole thing lies over that tint */
+[data-held] > :is(img, picture, video, canvas):not(.avatar-img){ filter:brightness(.88); }
+/* words with nothing round them: they grow pale, a tint would be a bare square */
+[data-press="words"][data-held]{ box-shadow:none !important; opacity:.55; }
+
+/* holding a finger on a button or a card must not select its words: that is the same square blue.
+   Text to read (and Origin's words) can still be selected. */
+button, summary, [role=button], [role=switch], [role=tab], [data-press="touch"]:not(.blank){ -webkit-user-select:none; user-select:none; }
+button, [role=button], [data-press="touch"]:not(a){ -webkit-touch-callout:none; }
+
+@media (prefers-reduced-motion: reduce){ [data-held]{ translate:none; } [data-press]{ transition:var(--press-tr) !important; } }

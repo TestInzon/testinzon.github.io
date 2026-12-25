@@ -94,7 +94,6 @@ button, .tile-cta span{
   transition:transform .08s ease, box-shadow .08s ease;
 }
 button:hover{ border-color:var(--ink-line); }
-button:active:not(:disabled){ transform:translate(3px,3px); box-shadow:0 0 0 var(--ink-line); }
 button.primary, .tile-cta span,
 body.game-page .arc-start{
   background:var(--comic-blue); color:#FFF; border-color:var(--ink-line);
@@ -173,7 +172,6 @@ body.game-page #modePanel .mode-choice .mc-ico circle{ fill:currentColor; stroke
 
 @media (prefers-reduced-motion: reduce){
   button, .tile-cta span, .game-tile{ transition:none; }
-  button:active:not(:disabled){ transform:none; }
 }
 
 /* v2.44.0 — the mode cards carry the ink line like every other

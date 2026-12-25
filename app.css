@@ -1287,21 +1287,10 @@ body.game-page #inviteSendBtn.show{ visibility:visible; opacity:1; }
 @media (max-width:355px){ .topbar:has(.tb-session) .tb-mark{ display:none; } }
 .tb-music:not([hidden]) ~ .tb-friends, .tb-music:not([hidden]) ~ .tb-chip, .tb-music:not([hidden]) ~ .tb-signin{ margin-left:0; }
 
-/* ── Button tap highlight (v2.2.0, item 16) ──
-   The owner: pressed buttons "light up blue briefly" beyond their graphic
-   on mobile. That flash is the browser's tap highlight — an overlay
-   painted over the element's whole box (and it reads as spilling past
-   pill graphics). It is switched off for the project's interactive
-   elements, :active feedback is confined to each element's own box,
-   and keyboard focus keeps a visible ring drawn INSIDE the bounds
-   (negative outline offset) so nothing ever paints outside a button.
-   No global * reset — form fields keep their own focus treatment. */
-button, a, select, input, textarea, label,
-.sb-item, .game-tile, .car-card, .track-row, .invite-row, .kebab{
-  -webkit-tap-highlight-color: transparent; }
+/* ── Buttons (v2.2.0; pressing since v2.252.0 in press.css, for everything that shows a hand) ──
+   Keyboard focus keeps a visible ring drawn INSIDE the bounds (negative
+   outline offset) so nothing ever paints outside a button. */
 button, a{ touch-action:manipulation; }
-button:active, .sb-item:active, .game-tile:active,
-.tb-chip:active, .tb-session:active{ box-shadow:none; }
 button:focus-visible, a:focus-visible{
   outline:2px solid var(--accent); outline-offset:-2px; }
 
@@ -2291,18 +2280,15 @@ body.game-page .arc-btn{ font-family:var(--font-pixel); font-size:.78rem; font-w
   line-height:1.55; letter-spacing:.01em; min-height:56px; padding:14px 20px;
   border-radius:14px; border:2px solid transparent;
   flex:1 1 180px; transition:transform .06s ease, box-shadow .06s ease, background .15s; }
-body.game-page .arc-btn:active{ transform:translateY(4px); }
 body.game-page .arc-start{ background:var(--arcade-blue); border-color:var(--arcade-blue-edge);
   color:var(--on-arcade-blue); box-shadow:0 6px 0 var(--arcade-blue-edge), 0 10px 22px var(--live-glow); }
 body.game-page .arc-start:hover{ background:var(--arcade-blue); border-color:var(--arcade-blue-edge); color:var(--on-arcade-blue); }
-body.game-page .arc-start:active{ box-shadow:0 2px 0 var(--arcade-blue-edge), 0 4px 10px var(--live-glow); }
 
 /* v2.53.1: dark mode's pressed Ready was 3.7:1 (dark ink on the deep green); white reads 5.0:1. */
 
 body.game-page .arc-leave{ background:var(--arcade-red); border-color:var(--arcade-red-edge);
   color:var(--on-arcade-red); box-shadow:0 5px 0 var(--arcade-red-edge); }
 body.game-page .arc-leave:hover{ background:var(--arcade-red); border-color:var(--arcade-red-edge); color:var(--on-arcade-red); }
-body.game-page .arc-leave:active{ box-shadow:0 1px 0 var(--arcade-red-edge); }
 body.game-page .arc-btn:disabled{ opacity:.45; box-shadow:none; transform:none; }
 
 /* ── v2.38.0 — Wave 4a: the unified pre-game page + Leave
