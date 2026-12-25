@@ -1,0 +1,55 @@
+// limits.js — every outside service 13 Pages leans on, what it allows, and
+// what a full church night needs of it. Read by check-v21220.js, which fails
+// when a page uses a service or a counted Firebase call that is not in here,
+// when a night needs more than a limit allows and nothing is done about it,
+// or when an entry was last read too long ago.
+//
+// Adding a service, a new kind of email or a new sign-in? Add it here first:
+// read the provider's OWN page, write the figure, the page and the day you
+// read it, then try what a person sees when it is used up. Test and Live
+// share one Firebase project, so they share its limits too.
+"use strict";
+// The crowd the figures are held against. Nobody knows the real one yet: a guess.
+const crowd = { atOnce: 100, inOneHour: 100, inOneDay: 300, roundsEach: 20, nightsInMonth: 8 };
+const R = "2026-12-25";
+const AUTH = "https://firebase.google.com/docs/auth/limits";
+const RTDB = "https://firebase.google.com/docs/database/usage/limits";
+const PLAN = "https://firebase.google.com/pricing";
+const PAGES = "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits";
+// need: what the crowd above uses. seen: the words (string-table keys) a person
+// gets when it is used up; or quiet: why nobody needs to be told. plan: what we
+// do where the need comes near the limit. calls: the Firebase calls it counts.
+const limits = [
+  { id: "places", what: "Database connections open at once", max: 100, need: c => c.atOnce, source: PLAN, read: R,
+    says: "13 Pages is busy right now", plan: "Guests on Home, Origin or alone in a game hold none. When all are taken, whoever has been away 15 minutes makes room (conn.js). The paid plan allows 200,000." },
+  { id: "download", what: "Database downloads, GB a month (then the database is off until the next month)", max: 10,
+    // Measured Dec 25, 2026, with ten players in Fast & Victorious: 0.057 MB in each page for a lobby and a round, 0.087 with what travels around it.
+    need: c => c.inOneDay * c.nightsInMonth * c.roundsEach * 0.087 / 1000, source: PLAN, read: R, says: "13 Pages is busy right now" },
+  { id: "stored", what: "Database size, GB", max: 1, need: c => c.inOneDay * 0.0001, source: PLAN, read: R, quiet: "Rooms are cleared after a day; an account is a few KB (0.1 MB allowed for here)." },
+  { id: "writes", what: "Database writes a second", max: 1000, need: c => c.atOnce / 10 * 6, source: RTDB, read: R, quiet: "Slowed down for a moment, not refused. A ten-player room writes 4 to 6 a second." },
+  { id: "new-ids", what: "New accounts and new guests an hour from one network address", max: 100, need: c => c.inOneHour, source: AUTH, read: R,
+    calls: ["signInAnonymously", "createUserWithEmailAndPassword"], seen: ["sd.guestLimit", "pw.errManyNew"], plan: "The owner, Dec 25, 2026: leave it, people come on their own mobile data. A phone company can put many phones behind one address, so the words work both ways round." },
+  { id: "google", what: "Google sign-ins an hour from one network address (createAuthURI)", max: 120, need: c => c.inOneHour, source: AUTH, read: R,
+    calls: ["signInWithPopup", "signInWithRedirect", "reauthenticateWithPopup"], seen: ["google.limit"], plan: "Email and password work beside it, and a guest needs neither." },
+  { id: "confirm", what: "Emails confirming an address a day", max: 1000, need: c => c.inOneDay, source: AUTH, read: R,
+    calls: ["sendEmailVerification"], quiet: "Nobody waits for it; it can be sent again from Account." },
+  { id: "reset", what: "Emails to set a new password a day", max: 150, need: c => c.inOneDay * 0.1, source: AUTH, read: R, calls: ["sendPasswordResetEmail"], seen: ["pw.errManyMail"] },
+  { id: "tries", what: "Sign-in tries (Firebase gives no figure: it pauses an address after many wrong ones)", max: null, source: AUTH, read: R, calls: ["signInWithEmailAndPassword"], seen: ["pw.errManyTries"] },
+  { id: "traffic", what: "GitHub Pages traffic, GB a month (a soft limit)", max: 100, need: c => c.inOneDay * c.nightsInMonth * 0.0071, source: PAGES, read: R,
+    quiet: "Beyond it GitHub may not serve the site, or writes to the owner. A first visit to every page is 7.1 MB (measured Dec 25, 2026)." },
+  { id: "size", what: "GitHub Pages site size, GB", max: 1, need: () => 0.09, source: PAGES, read: R, quiet: "Ours is 0.09 GB." },
+  { id: "builds", what: "GitHub Pages releases an hour (a soft limit)", max: 10, need: () => 4, source: PAGES, read: R, quiet: "Only we notice: a release may come late. Keep a launch hour to a few." },
+  { id: "umami", what: "Umami events a month, free plan (then it stops counting until the next month)", max: 100000, need: c => c.inOneDay * c.nightsInMonth * 12, source: "https://umami.is/pricing", read: R, quiet: "Only the owner's figures stop; players notice nothing." },
+  { id: "goatcounter", what: "GoatCounter, free (\"reasonable public usage\", no figure)", max: null, source: "https://www.goatcounter.com/", read: R, quiet: "Only the owner's figures." },
+  { id: "fonts", what: "Google Fonts (no figure found; their FAQ page would not open for us)", max: null, source: "https://fonts.google.com/faq", read: R, quiet: "Without them the pages use the phone's own letters." },
+  { id: "sdk", what: "Firebase's own scripts from Google (no figure found)", max: null, source: "https://firebase.google.com/docs/web/alt-setup", read: R, quiet: "Kept by the browser after the first visit." }
+];
+// Every outside address a page may talk to, and the entries that cover it.
+const hosts = {
+  "firebaseio.com": ["places", "download", "stored", "writes"], "identitytoolkit.googleapis.com": ["new-ids", "confirm", "reset", "tries"],
+  "securetoken.googleapis.com": ["new-ids"], "www.googleapis.com": ["google"], "apis.google.com": ["google"], "thirteen-pages-project.firebaseapp.com": ["google"],
+  "www.gstatic.com": ["sdk"], "fonts.googleapis.com": ["fonts"], "fonts.gstatic.com": ["fonts"],
+  "gc.zgo.at": ["goatcounter"], "goatcounter.com": ["goatcounter"], "cloud.umami.is": ["umami"], "umami.dev": ["umami"]
+};
+module.exports = { crowd, limits, hosts };
+if (require.main === module) limits.forEach(l => console.log((l.max === null ? "   -" : (l.need(crowd) / l.max * 100).toFixed(0).padStart(4) + "%") + "  " + l.what + (l.max === null ? "" : ": " + +l.need(crowd).toFixed(2) + " of " + l.max)));

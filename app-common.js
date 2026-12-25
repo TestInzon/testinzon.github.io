@@ -3163,6 +3163,7 @@ const RRG_STRINGS = {
   "del.reauth":      { en: "For safety, Firebase needs a fresh sign-in before deleting. Sign out, sign in again, then delete straight away.", ko: "안전을 위해 삭제 전에 새 로그인이 필요해요. 로그아웃했다가 다시 로그인한 뒤 바로 삭제해 주세요." },
   "del.failed":      { en: "The account couldn't be fully deleted just then ({err}). Some data may already have been removed.", ko: "계정을 완전히 삭제하지 못했어요 ({err}). 일부 데이터는 이미 지워졌을 수 있어요." },
   "del.done":        { en: "Account deleted.", ko: "계정을 삭제했어요." },
+  "google.limit":    { en: "Many people on this network have just signed in, so Google sign-in is paused for a while. Turn off Wi-Fi to use mobile data, or try again in an hour.", ko: "이 네트워크에서 방금 많은 분이 로그인해서 Google 로그인이 잠시 멈췄어요. Wi-Fi를 끄고 모바일 데이터를 쓰거나, 한 시간 뒤에 다시 시도해 주세요." },
   "google.failed":   { en: "Google sign-in didn't work just then. Please try again, or use your email and a password.", ko: "Google 로그인이 방금 실패했어요. 다시 시도하거나 이메일과 비밀번호로 들어와 주세요." },
   /* ── game title cards ── */
   "game.origin.desc": { en: "Read the words of Revelation, hide them, and let them rise back to you.", ko: "계시록의 말씀을 읽고, 숨기고, 다시 떠오르게 하세요." },
@@ -3638,7 +3639,7 @@ const RRG_STRINGS = {
   "sd.enterName":      { en: "Please enter your display name first.", ko: "먼저 표시 이름을 입력해 주세요." },
   "sd.nameNotAllowed": { en: "That name isn’t allowed — please choose another.", ko: "쓸 수 없는 이름이에요 — 다른 이름을 정해 주세요." },
   "sd.createFailed":   { en: "A room could not be created just then. Please check your connection and try again.", ko: "방금 방을 만들지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
-  "sd.guestLimit":     { en: "Too many new players joined from this Wi-Fi in the last hour. Switch to mobile data and try again, or sign in if you have an account.", ko: "지난 한 시간 동안 이 와이파이에서 새로 들어온 사람이 너무 많아요. 모바일 데이터로 바꿔서 다시 시도하거나, 계정이 있으면 로그인해 주세요." },
+  "sd.guestLimit":     { en: "Too many new players joined from this network in the last hour. Switch from Wi-Fi to mobile data, or the other way round, and try again. If you have an account, sign in.", ko: "지난 한 시간 동안 이 네트워크에서 새로 들어온 사람이 너무 많아요. 와이파이는 모바일 데이터로, 모바일 데이터는 와이파이로 바꿔서 다시 시도해 주세요. 계정이 있으면 로그인해 주세요." },
   "sd.enterCode":      { en: "Please enter the six-character room code exactly as the host gave it to you.", ko: "호스트가 알려 준 여섯 자리 방 코드를 정확히 입력해 주세요." },
   "sd.codeNotFound":   { en: "That room code was not found. Check the code and try again.", ko: "그 방 코드를 찾을 수 없어요. 코드를 확인하고 다시 시도해 주세요." },
   "sd.codeOtherGame":  { en: "That code is for a different game.", ko: "다른 게임의 방 코드예요." },
@@ -5616,6 +5617,9 @@ RRG.pendingGoogleCredential = function(stash){
       stash.idToken || null, stash.accessToken || null);
   } catch(e){ return null; }
 };
+// A service has a limit and it is used up: say that, never just "try again"
+// (every limit is listed in tests/limits.js).
+RRG.overLimit = function(err){ return /too-many|quota|exceed/i.test(String((err && err.code) || "") + " " + String((err && err.message) || "")); };
 RRG.signInWithGoogle = async function(){
   if (!RRG._auth) return { status: "error", message: rrgT("common.accountsUnavailable") };
   const provider = new firebase.auth.GoogleAuthProvider();
@@ -5649,7 +5653,7 @@ RRG.signInWithGoogle = async function(){
         return { status: "error", message: rrgT("google.failed") };
       }
     }
-    return { status: "error", message: rrgT("google.failed") };
+    return { status: "error", message: rrgT(RRG.overLimit(e) ? "google.limit" : "google.failed") };
   }
 };
 RRG.resolveGoogleRedirect = async function(){

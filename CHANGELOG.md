@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.122.0] — 2026-12-25 AEDT — Every limit is listed, and checked before a crowd meets it
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.121.0). **Asked by:** the owner, 25 Dec 2026, on learning late that only five sign-in links a day could go out: limits belong in testing the journey, and "let's prevent me needing to find it first before you do". **Files:** tests/limits.js (NEW), tests/check-v21220.js (NEW), app-common.js. EN + KO.
+
+- **Added:** `tests/limits.js` lists what every outside service allows (Firebase, GitHub Pages, both visitor counters, Google Fonts), from the provider's own page with the day it was read, beside what a full night needs. The crowd in it is a guess: 100 people at once, 300 in a day, eight nights a month. `node tests/limits.js` prints how full each one gets.
+- **Added:** `tests/check-v21220.js` fails when a page uses a service or a counted sign-in or email that isn't on the list, when a night needs more than 80% of a limit and no plan stands beside it, when somebody who meets a limit gets no words in English and Korean, or when a figure is older than 120 days.
+- **Tight, with a plan beside them:** 100 connections at once, 100 new accounts or guests an hour from one network, 120 Google sign-ins an hour from one network. **Roomy:** 10 GB of database downloads a month (a ten-player round is 0.09 MB a player), storage, emails to confirm an address or set a password, GitHub's traffic.
+- **Fixed:** Google sign-in stopped by a limit said "Please try again". It says why now, and what to do.
+- **Changed:** a guest stopped by the hourly limit is told to swap Wi-Fi and mobile data either way: phone companies put many phones behind one address too.
+- No Firebase change.
+
+---
+
 ## 🚀 [2.121.0] — 2026-12-25 AEDT — An Impostor invite link opens the room
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.120.0). **Found by:** the last round on Test after the new Firebase rules went in. **Files:** impostor.html, app-common.js, tests/check-v21210.js (NEW). EN + KO.
