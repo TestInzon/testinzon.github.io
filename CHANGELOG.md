@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.196.0] — 2026-12-25 AEDT — The welcome line is gone
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026 ("we don't need [that] line anywhere"). **Files:** index.html, app-common.js, tests/check-v21960.js. EN + KO.
+
+- **Sign-in page:** the line under the logo is taken out in both languages; it stood nowhere else. The card moves up into its place.
+
 ## 🚀 [2.195.0] — 2026-12-25 AEDT — The credits say that some artwork was made with Grok
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: "some of the graphics were made in grok, yes we can append it to the bottom of the settings", and the wording. **Files:** settings.html, app-common.js, tests/check-v21600.js. EN + KO. No Firebase change.

@@ -3285,7 +3285,6 @@ const RRG_STRINGS = {
   "game.playNow":    { en: "Play now", ko: "지금 플레이" },
   "game.soon":       { en: "In development", ko: "개발 중" },
   /* ── sign-in page (index.html) ── */
-  "signin.tagline":    { en: "Read it. Hide it. Recite it. Welcome to the 13 Pages Project.", ko: "읽고, 숨기고, 암송하세요. 13페이지 프로젝트에 오신 것을 환영합니다." },
   "signin.logoAlt":    { en: "13 Pages — Alpha and Omega over an open book", ko: "13페이지 — 열린 책 위의 알파와 오메가" },
   "signin.addMode":    { en: "<b>Adding another account</b> — sign in with the new account below. Your current account stays signed in on this device.", ko: "<b>다른 계정 추가 중</b> — 아래에서 새 계정으로 로그인하세요. 현재 계정은 이 기기에 그대로 로그인되어 있어요." },
   "signin.addCancel":  { en: "← Cancel adding an account", ko: "← 계정 추가 취소" },
