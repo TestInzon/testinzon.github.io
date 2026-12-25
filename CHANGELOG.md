@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.130.0] — 2026-12-25 AEDT — Impostor: ready to vote, co-hosts, the count, and its own sounds
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.129.0). **Asked by:** the owner, 25 Dec 2026: finish the talk sooner when everyone has decided; no name box for people who have a name; the good parts of Among Us; "suspicious sounds", "detective vibes", "hiding vibes"; "you should be able to have a host and co-host, no matter what game it is"; and to stress test it. **Files:** impostor.html, impostor-cine.js/.css, sfx.js, app-common.js, icons.js, stamp.html, fast-victorious.html, assets/sfx/imp-*.mp3 (new), tools/impostor-sounds.py (new), tests/check-v21300.js (new), check-v21000, check-v2947. EN + KO.
+
+- **Ready to vote:** every person in the debate has the button, with small faces and a count ("2 of 3 ready"). When the last person presses, the vote opens. Bots are never waited for, a second press takes it back, and someone whose connection is gone for a minute drops out of the count. The host's "End debate" stays.
+- **Co-hosts:** as in Stamp and Fast & Victorious, with the same menu, marks and order when a host goes (the co-host there longest, then the player there longest). A co-host adds bots, picks the category, starts, ends a debate and starts the next round. The word stays on the host's device: a co-host's press is an ask that the host's page carries out.
+- **The vote:** each player's clue is on their tile. A vote takes two taps on the same player, because it locks. A tick shows who has voted, never for whom.
+- **The count:** when the votes are in, everyone sees who voted for whom, a face at a time, then the verdict. The results keep it beside each name, so the points explain themselves.
+- **Phrases to tap** in the debate and the results. They travel as keys, so a Korean player and an English player each read their own language. A bot that is named answers.
+- **Play again** deals the next round from the results, and the others read who they wait for.
+- **Sounds:** fourteen of its own and two loops (tiptoe bass for the clues and the debate, a clock for the vote), made by our own code, so no licence and nothing taken from another game. The loops follow the Music switch, with a mute button on the page as in the other games.
+- **Name box:** hidden in all three games for anyone who already has a name. Guests without one still get it.
+- **Fixed:** the last vote could be missing from the other players' screens when the vote closed, because the host's page counted its own vote before the server had it.
+- No Firebase rules change.
+
 ## 🚀 [2.129.0] — 2026-12-25 AEDT — A made-up score never counts
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.128.0). **Asked by:** the owner, 25 Dec 2026: close the gap where a player in a room can fake their own score. **Files:** fair.js (NEW), fast-victorious.html, stamp.html, tests/check-v21290.js (NEW). No Firebase change, no change to the games' rules or points.

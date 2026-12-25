@@ -9,7 +9,7 @@
    and this file compares it with the last one:
      a round starts   → the deal: your card, face down, tap to turn it
      debate, vote, tie → a title card that never takes a tap
-     the vote is over → the verdict: who the room chose, then the wolf
+     the vote is over → the count, then the verdict: the room's choice, the wolf
      a last guess     → the guess, then the word
      the results      → the points count up
    Rules it keeps:
@@ -27,7 +27,33 @@
   const IMP_CARD_BACK = "assets/cards/impostor-back-wolf-smirk.webp";
   [IMP_CARD_FRONT, IMP_CARD_BACK].forEach(function(src){ const img = new Image(); img.src = src; });
 
-  function sfx(name, opts){ try { if (window.TPSfx) window.TPSfx.play(name, opts); } catch(e){} }
+  // Its own recordings (v2.130.0, the owner: suspicious sounds, "detective
+  // vibes", "hiding vibes"), made for this game by code. Until one has
+  // loaded, the drawn sound of the same moment plays instead.
+  const CLIPS = { deal: ["imp-deal", .8], flip: ["imp-flip", .8], reveal: ["imp-word", .7], sting: ["imp-sting", .8], debate: ["imp-debate", .8], hush: ["imp-hush", .75],
+    unmask: ["imp-unmask", .95], heart: ["imp-heart", .8], clue: ["imp-clue", .6, "stamp"], sus: ["imp-sus", .75, "sting"], vote: ["imp-vote", .7, "stamp"], ready: ["imp-ready", .7, "ready"], away: ["imp-away", .8, "streakLost"], caught: ["imp-caught", .8, "win"] };
+  // Each loop's length in seconds, exactly as made (tools/impostor-sounds.py).
+  const BEDS = { "imp-bed": 20, "imp-bed-vote": 12 };
+  let loadedSounds = false;
+  function sfx(name, opts){
+    const S = window.TPSfx, c = CLIPS[name]; if (!S) return;
+    try {
+      if (c && S.clipReady && S.clipReady(c[0])) S.clip(c[0], { gain: c[1] * (opts && opts.soft ? .6 : 1) });
+      else S.play((c && c[2]) || name, opts);
+    } catch(e){}
+  }
+  // The suspense under a round: tiptoe and plucked bass while the clues and
+  // the debate run, a clock and a low string while the room votes. It steps
+  // back behind a scene.
+  function bed(){
+    const S = window.TPSfx, btn = document.getElementById("impMuteBtn");
+    const muted = musicPrefMuted() || !musicPrefEnabled();
+    if (btn){ btn.setAttribute("aria-pressed", muted ? "true" : "false"); btn.classList.toggle("hidden", !musicPrefEnabled()); }
+    if (!S || !S.bed) return;
+    const room = impState.room, phase = room && room.status === "playing" ? (room.imp || {}).phase : "";
+    const name = phase === "clues" || phase === "debate" ? "imp-bed" : phase === "vote" || phase === "steal" ? "imp-bed-vote" : "";
+    S.bed(name, muted ? 0 : musicPrefVolume() * (now && !now.soft ? .12 : .35), BEDS[name]);
+  }
   function t(key, p){ return RRG.t(key, p); }
   function esc(s){ return escapeHTML(s); }
   function still(){ return impReducedMotion(); }
@@ -198,7 +224,39 @@
     });
   }
 
-  // ── 3. The verdict ──
+  // ── 3. The count: who voted for whom, one face at a time ──
+  function tally(room){
+    const imp = room.imp || {}, votes = imp.votes || {}, seats = impSeatedIds(room), by = {};
+    seats.forEach(function(v){ if (votes[v]) (by[votes[v]] = by[votes[v]] || []).push(v); });
+    const rows = Object.keys(by).sort(function(a, b){ return by[b].length - by[a].length || seats.indexOf(a) - seats.indexOf(b); });
+    const cast = rows.reduce(function(n, id){ return n + by[id].length; }, 0), accused = (imp.result || {}).accusedId;
+    if (!cast) return;
+    // Seat order, not row by row: the lead can change hands as they land.
+    const order = seats.filter(function(v){ return votes[v]; }), gap = Math.min(330, 2300 / cast);
+    const steps = [{ at: 0, fn: function(){ sfx("hush"); } }];
+    order.forEach(function(v, i){
+      steps.push({ at: 500 + i * gap, fn: function(){
+        const n = el().querySelector('[data-voter="' + i + '"]'); if (n) n.classList.add("on");
+        sfx("vote");
+      } });
+    });
+    const end = 500 + cast * gap + 250;
+    steps.push({ at: end, key: true, fn: function(){
+      const box = part("cine-tally"), top = el().querySelector(".is-accused");
+      if (box) box.classList.add("settled"); if (top) top.classList.add("top");
+      sfx("sus");
+    } });
+    steps.push({ at: end + 1000, key: true, fn: function(){ close(); } });
+    play({
+      restUntil: performance.now() + 700, steps: steps,
+      html: '<p class="cine-line cine-in">' + esc(t("imp.cineVoteIn")) + '</p><div class="cine-tally">' + rows.map(function(id){
+        return '<div class="cine-tally-row' + (id === accused ? " is-accused" : "") + '">' + avatarHTML((room.players || {})[id] || {}) + "<b>" + esc(impPlayerName(room, id)) + '</b><span class="cine-tally-votes">' +
+          by[id].map(function(v){ return '<span data-voter="' + order.indexOf(v) + '" role="img" aria-label="' + esc(impPlayerName(room, v)) + '">' + avatarHTML((room.players || {})[v] || {}) + "</span>"; }).join("") + "</span></div>";
+      }).join("") + "</div>" + (cast < seats.length ? '<p class="cine-sub">' + esc(t("imp.cineTallyNone", { n: seats.length - cast })) + "</p>" : "")
+    });
+  }
+
+  // ── 4. The verdict ──
   function flip(line, tone){
     const c = part("cine-card"); if (!c) return;
     c.classList.remove("tremble"); c.classList.add("is-open");
@@ -217,7 +275,9 @@
     const r = (room.imp || {}).result || {}, away = !!r.impostorId && r.impostorId !== r.accusedId;
     const impId = r.impostorId || r.accusedId, name = impPlayerName(room, impId);
     const steps = [{ at: 0, fn: function(){ sfx("hush"); } }];
-    let at = 900;
+    // The count has just been shown: straight to the name.
+    const counted = !!r.accusedId && Object.keys((room.imp || {}).votes || {}).length > 0;
+    let at = counted ? 60 : 900;
     const beat = function(){ sfx("heart"); again(part("cine-card"), "beat"); };
     if (r.accusedId){
       steps.push({ at: at, fn: function(){
@@ -242,16 +302,16 @@
       if (away){ part("cine-plate").innerHTML = plateHTML(impId); again(part("cine-plate"), "cine-pop"); }
       flip(t("imp.cineWas", { name: name }), "hot");
     } });
-    steps.push({ at: at + 1100, fn: function(){ say("cine-sub", t(away ? "imp.cineAway" : "imp.cineLast", { name: name })); } });
+    steps.push({ at: at + 1100, fn: function(){ say("cine-sub", t(away ? "imp.cineAway" : "imp.cineLast", { name: name })); if (away) sfx("away"); } });
     steps.push({ at: at + 2700, key: true, fn: function(){ close(); } });
     play({
       restUntil: performance.now() + 700, done: done, steps: steps,
-      html: '<p class="cine-line cine-in">' + esc(t("imp.cineVoteIn")) + "</p>" + cardHTML(wolfHTML()) +
+      html: '<p class="cine-line cine-in">' + (counted ? "" : esc(t("imp.cineVoteIn"))) + "</p>" + cardHTML(wolfHTML()) +
         '<div class="cine-plate"></div><p class="cine-sub"></p>'
     });
   }
 
-  // ── 4. The last guess ──
+  // ── 5. The last guess ──
   function lastGuess(room, done){
     const r = room.imp.result, picks = (r.stealPicks || []).map(impWordLabel), name = impPlayerName(room, r.impostorId);
     const word = impWordLabel(r.word);
@@ -270,7 +330,7 @@
     ];
     if (r.stealSuccess) steps.push({ at: 4300, key: true, fn: function(){ close(); } });
     else {
-      steps.push({ at: 3300, key: true, fn: function(){ say("cine-line", t("imp.cineWordWas")); say("cine-word", word); sfx("reveal"); } });
+      steps.push({ at: 3300, key: true, fn: function(){ say("cine-line", t("imp.cineWordWas")); say("cine-word", word); sfx("caught"); } });
       steps.push({ at: 5200, key: true, fn: function(){ close(); } });
     }
     play({
@@ -280,7 +340,7 @@
     });
   }
 
-  // ── 5. The results: rows rise, points count, then the last note ──
+  // ── 6. The results: rows rise, points count, then the last note ──
   function results(room){
     const r = (room.imp || {}).result || {}, area = document.getElementById("impResultArea");
     if (!area || r.voided) return;
@@ -328,7 +388,7 @@
 
   // ── The mood under a vote and a last guess: the edges close in, and a
   // heart beats at the start and again in the last ten seconds. ──
-  let heartAt = 0, beats = 0, warnedAt = 0;
+  let heartAt = 0, beats = 0, warnedAt = 0, bedOn = false;
   function setMood(kind){
     el();
     if (mood.getAttribute("data-mood") === (kind || "")) return;
@@ -337,6 +397,7 @@
   }
   function tick(){
     const room = impState.room, imp = (room && room.status === "playing" && room.imp) || null;
+    if (!!room !== bedOn || imp){ bedOn = !!room; bed(); }
     if (!imp) return;
     const at = impNowMs(), phase = imp.phase;
     const ends = phase === "vote" ? (imp.tie && !imp.tiePick ? imp.tie.endsAt : imp.voteEndsAt) : phase === "steal" ? imp.stealEndsAt : phase === "clues" ? imp.turnEndsAt : imp.debateEndsAt;
@@ -361,11 +422,13 @@
     return { code: impState.code, lobby: lobby, round: room.round || 0, phase: lobby ? "lobby" : imp.phase || "clues",
       players: Object.keys(room.players || {}), turn: lobby ? "" : imp.turnPid || "",
       clues: lobby ? 0 : Object.keys(imp.clues || {}).length, votes: lobby ? 0 : Object.keys(imp.votes || {}).length, tie: !lobby && !!imp.tie && !imp.tiePick,
-      myVote: !lobby && !!(imp.votes || {})[impState.playerId] };
+      myVote: !lobby && !!(imp.votes || {})[impState.playerId], ready: lobby ? 0 : Object.keys(imp.ready || {}).length };
   }
   function sync(room){
     if (!room || room.status === "closed") return;
     if (!ticking) ticking = setInterval(tick, 125);
+    if (!loadedSounds && window.TPSfx && window.TPSfx.preloadClips){ loadedSounds = true; window.TPSfx.preloadClips(Object.keys(CLIPS).map(function(k){ return CLIPS[k][0]; }).concat(Object.keys(BEDS))); }
+    bed();
     const was = last && last.code === impState.code ? last : null, is = last = snap(room), imp = room.imp || {};
     setMood(is.phase === "vote" ? "vote" : is.phase === "steal" ? "steal" : "");
     if (now && now.refresh) now.refresh();
@@ -376,11 +439,12 @@
     if (joined.length) sfx(room.players[joined[0]].isBot ? "bot" : "join"); else if (left) sfx("leave");
     if (is.phase === was.phase && is.round === was.round){
       if (is.clues > was.clues){
-        sfx("stamp");
+        sfx("clue");
         const li = document.querySelectorAll("#impClueList li:not(.imp-pending)");
         if (li.length) again(li[li.length - 1], "cine-land");
       }
-      if (is.votes > was.votes) sfx(is.myVote && !was.myVote ? "stamp" : "tick");
+      if (is.votes > was.votes) sfx(is.myVote && !was.myVote ? "vote" : "tick");
+      if (is.ready > was.ready) sfx("ready");
       if (is.tie && !was.tie) title(t("imp.cineTie"), room.hostId === impState.playerId ? t("imp.cineTieYou") : t("imp.cineTieHost", { name: impPlayerName(room, room.hostId) }), "sting", "danger");
       if (is.turn !== was.turn && is.turn === impState.playerId) yourTurn(350);
       return;
@@ -396,13 +460,13 @@
     endTitle();
     if (is.phase === "debate") title(t("imp.cineDebate"), t("imp.cineDebateSub"), "debate");
     else if (is.phase === "vote") title(t("imp.voteH"), t("imp.cineVoteSub"), "sting", "danger");
-    else if (is.phase === "steal") verdict(room);
+    else if (is.phase === "steal"){ if (was.phase === "vote") tally(room); verdict(room); }
     else if (is.phase === "results"){
       const r = imp.result || {};
       if (r.voided){ reset(true); sfx("leave"); return; }
       // Points wait under the film, and count once it has gone.
       const show = function(){ if (impState.room && (impState.room.imp || {}).phase === "results") results(impState.room); };
-      if (r.caught) lastGuess(room, show); else verdict(room, show);
+      if (r.caught) lastGuess(room, show); else { if (was.phase === "vote") tally(room); verdict(room, show); }
     }
   }
   function endTitle(){ if (now && (now.soft || now.tone === "deal")) close(true); }
@@ -417,6 +481,7 @@
     waiting = [];
     if (now) close(true);
     if (!keep){ last = null; if (root) setMood(""); }
+    bed();
   }
   document.addEventListener("visibilitychange", function(){ if (document.hidden && now && now.hide) now.hide(); });
   document.addEventListener("keydown", function(e){
@@ -425,7 +490,7 @@
   // Someone else's new message, not the history.
   function chat(msgs){
     const at = impServerNow() || Date.now();
-    if (msgs.some(function(m){ return !m.event && m.from !== impState.playerId && typeof m.at === "number" && at - m.at < 6000; })) sfx("chat");
+    if (msgs.some(function(m){ return !m.event && m.from !== impState.playerId && typeof m.at === "number" && at - m.at < 6000; })) sfx(msgs.some(function(m){ return m.key === "imp.qSuspect" || /^imp\.botSuspect/.test(m.key || ""); }) ? "sus" : "chat");
   }
-  window.ImpCine = { sync: sync, reset: reset, chat: chat, sfx: sfx, busy: function(){ return !!now && !now.soft; } };
+  window.ImpCine = { sync: sync, reset: reset, chat: chat, sfx: sfx, bed: bed, busy: function(){ return !!now && !now.soft; } };
 })();

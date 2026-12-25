@@ -44,7 +44,8 @@ function stage(lang, opt){
       getElementById: i => els[i] || (els[i] = node(i)), querySelectorAll: () => [] },
     RRG: { t: (k, p) => word(k, lang, p), ic: () => "" }, escapeHTML: s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"),
     $: i => els[i] || (els[i] = node(i)), avatarHTML: p => "<img " + (p.name || "") + ">",
-    impReducedMotion: () => !!opt.still, impIsDesktop: () => false, impNowMs: () => clock, impServerNow: () => clock, impRestTaps: ms => { ctx.rested = ms; },
+    impReducedMotion: () => !!opt.still, impIsDesktop: () => false, impNowMs: () => clock, impServerNow: () => clock, impRestTaps: ms => { ctx.rested = ms; }, musicPrefMuted: () => !!opt.muted, musicPrefEnabled: () => true, musicPrefVolume: () => .5,
+    impSeatedIds: r => Object.keys(r.players), encodeURIComponent,
     impPlayerName: (r, pid) => (r.players[pid] || {}).name || "?", impWordLabel: w => w, impCategoryLabel: i => "CAT", impWatching: (r, pid) => !!opt.watching,
     impState: { code: "ABC", playerId: "me", room: null, myReveal: null }
   });
@@ -136,7 +137,11 @@ for (const lang of ["en", "ko"]){
 // sounds exist; pictures exist, sharp and light
 const asked = [...new Set([...code.matchAll(/sfx\((?:[^()"]*\? )?"([a-zA-Z]+)"(?: : "([a-zA-Z]+)")?/g)].flatMap(m => [m[1], m[2]]).filter(Boolean).concat("debate", "sting", "reveal", "stamp", "tick"))];
 const book = sfxjs.slice(sfxjs.indexOf("var BOOK = {"), sfxjs.indexOf("var lastAt"));
-check("every sound it plays is in the sound book (" + asked.length + ")", asked.length > 12 && asked.every(n => new RegExp("\\b" + n + ":\\s*\\[").test(book)));
+// v2.130.0: or a recording of its own, with a drawn sound to stand in until it has loaded
+const inBook = n => new RegExp("\\b" + n + ":\\s*\\[").test(book), clips = {};
+for (const m of code.slice(code.indexOf("const CLIPS"), code.indexOf("const BEDS")).matchAll(/(\w+): \["([a-z-]+)", [.\d]+(?:, "(\w+)")?\]/g)) clips[m[1]] = [m[2], m[3] || m[1]];
+check("every sound it plays is in the sound book, or a file with a stand-in there (" + asked.length + ")", asked.length > 12 && Object.keys(clips).length > 10 &&
+  asked.every(n => clips[n] ? inBook(clips[n][1]) && fs.statSync(path.join(root, "assets/sfx/" + clips[n][0] + ".mp3")).size > 2000 : inBook(n)));
 for (const f of ["assets/cards/impostor-front-group.webp", "assets/cards/impostor-back-wolf-smirk.webp"]){
   const b = fs.readFileSync(path.join(root, f)), i = b.indexOf(Buffer.from([0x9d, 0x01, 0x2a]));
   const w = b.readUInt16LE(i + 3) & 0x3fff, h = b.readUInt16LE(i + 5) & 0x3fff;

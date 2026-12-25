@@ -97,7 +97,58 @@
 #impStageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impCategoryLine, #impGrid, #impRevealBox){ order:5; }
 #impStageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impClueArea, #impChatInline){ order:3; }
 #impStageRoot[data-beat="results"] :is(#impCategoryLine, #impGrid, #impRevealBox){ display:none; }
-#impStageRoot[data-beat="vote"] #impVoteList, #impTieList{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+/* v2.130.0: ready, voted, the phrases, and who voted for whom */
+#impLobbyPanel{ position:relative; }
+#impMuteBtn{ position:absolute; top:12px; right:12px; z-index:2; width:44px; height:44px; padding:0; }
+#impMuteBtn::before{ content:""; width:20px; height:20px; background:currentColor; -webkit-mask:var(--imp-mute) center / contain no-repeat; mask:var(--imp-mute) center / contain no-repeat; }
+#impMuteBtn{ --imp-mute:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5L6 9H2v6h4l5 4V5z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E"); }
+#impMuteBtn[aria-pressed="true"]{ --imp-mute:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5L6 9H2v6h4l5 4V5z'/%3E%3Cpath d='M22 9l-6 6'/%3E%3Cpath d='M16 9l6 6'/%3E%3C/svg%3E"); }
+#impLobbyTitle, #impPhaseLabel{ padding-right:52px; }
+#impPhaseLabel{ min-height:36px; display:flex; align-items:center; }
+#impReadyRow{ align-items:center; }
+#impReadyRow > .hidden{ display:none; }
+.imp-seats{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 2px; }
+.imp-seats:empty{ display:none; }
+.imp-seat{ position:relative; width:36px; height:36px; opacity:.55; }
+.imp-seat.done{ opacity:1; animation:cinePop .36s cubic-bezier(.2,1.3,.4,1) both; }
+.imp-seat .avatar-img{ width:36px; height:36px; border-radius:50%; display:block; }
+.imp-seat-tick{ display:flex; align-items:center; justify-content:center; border-radius:50%; background:#12875A; color:#FFF; }
+.imp-seat-tick{ position:absolute; right:-5px; bottom:-4px; width:18px; height:18px; font-size:11px; border:2px solid var(--panel); box-sizing:content-box; }
+.imp-seat-tick[hidden]{ display:none; }
+.imp-vote-btn .imp-seat{ flex:none; width:44px; height:44px; opacity:1; }
+.imp-vote-btn .imp-seat-tick{ width:20px; height:20px; font-size:12px; color:#FFF; }
+.imp-vote-who{ display:flex; flex-direction:column; min-width:0; }
+.imp-vote-who small{ font-size:.86rem; font-weight:500; color:var(--ink-mid); overflow-wrap:anywhere; }
+.imp-vote-btn.picked{ border-color:var(--accent); background:var(--accent); color:var(--on-accent); }
+.imp-vote-btn.picked .imp-vote-who small{ color:inherit; font-weight:700; }
+#impRoundArea.imp-choosing #impClueArea{ display:none; }
+.imp-quick{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0 2px; }
+.imp-quick[hidden]{ display:none; }
+.imp-quick button{ min-height:40px; padding:6px 13px; border-radius:999px; font-size:.92rem; font-weight:600; display:inline-flex; align-items:center; gap:7px; }
+.imp-quick .avatar-img{ width:26px; height:26px; }
+.imp-quick-ask{ flex-basis:100%; font-weight:700; }
+/* the side panel has ten names and the chat to hold as well */
+#impRail .imp-quick{ gap:5px; margin:6px 0 0; }
+#impRail .imp-quick button{ min-height:32px; padding:3px 10px; font-size:.84rem; }
+#impStageRoot[data-beat="debate"] #impRail .sd-rail-players{ min-height:84px; flex-shrink:3; }
+#impStageRoot[data-beat="debate"] #impRail .chat-wrap{ margin-top:8px; padding-top:8px; }
+.imp-res-vote{ display:flex; align-items:center; gap:5px; font-size:.86rem; font-weight:500; color:var(--ink-mid); }
+.imp-res-vote .tp-ic{ margin:0; }
+.imp-res-vote.right{ color:#12875A; font-weight:700; }
+[data-theme="dark"] .imp-res-vote.right{ color:#7DE0B1; }
+/* the count: a row each, the voters' faces landing one by one */
+.cine-tally{ width:min(92vw, 440px); display:flex; flex-direction:column; gap:8px; text-align:left; }
+.cine-tally-row{ display:flex; align-items:center; gap:10px; min-height:52px; padding:6px 12px; border-radius:16px; background:rgba(255,255,255,.08); transition:background-color .3s ease, transform .3s ease, opacity .3s ease; }
+.cine-tally-row > .avatar-img{ width:40px; height:40px; flex:none; border-radius:50%; }
+.cine-tally-row b{ flex:1; min-width:0; overflow-wrap:anywhere; font-size:1.05rem; }
+.cine-tally-votes{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:3px; max-width:58%; }
+.cine-tally-votes .avatar-img{ width:28px; height:28px; border-radius:50%; border:2px solid #FFF; }
+.cine-tally-votes > span{ opacity:0; }
+.cine-tally-votes > span.on{ opacity:1; animation:cineVote .34s cubic-bezier(.2,1.2,.4,1) both; }
+@keyframes cineVote{ 0%{ opacity:0; transform:translateY(-26px) scale(1.7); } 100%{ opacity:1; transform:none; } }
+.cine-tally-row.top{ background:#B3200F; transform:scale(1.04); }
+.cine-tally.settled .cine-tally-row:not(.top){ opacity:.4; }
+#impStageRoot[data-beat="vote"] #impVoteList, #impTieList{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }
 #impVoteList .imp-vote-btn, #impTieList .imp-vote-btn{ min-height:64px; font-size:1.05rem; font-weight:700; border-radius:18px; min-width:0; overflow-wrap:anywhere; text-align:left; }
 #impVoteList .avatar-img, #impTieList .avatar-img{ width:44px; height:44px; flex:none; }
 @keyframes cineSpot{ 0%{ transform:scale(.95); opacity:.3; } 45%{ transform:scale(1.03); opacity:1; } 100%{ transform:none; } }
@@ -113,10 +164,11 @@
 @media (max-height:640px){
   .cine-card{ --cw:min(34vw, 150px, 30vh); }
   .cine-under{ min-height:0; font-size:.92rem; gap:5px; }
+  .cine-tally{ gap:4px; } .cine-tally-row{ min-height:40px; padding:3px 10px; } .cine-tally-row > .avatar-img{ width:30px; height:30px; } .cine-tally-votes .avatar-img{ width:22px; height:22px; }
 }
 /* reduced motion: the same scenes, as clean cuts */
 .cine.still, .cine.still *, .cine.still::after{ animation:none !important; transition:none !important; }
 .cine.still .cine-hint{ opacity:1; }
 @media (prefers-reduced-motion: reduce){
-  .cine-mood, #impClueRow.cine-spot, #impClueList li.cine-land, .cine-pop, .cine-rise .imp-res-list li{ animation:none !important; }
+  .imp-seat.done, .cine-mood, #impClueRow.cine-spot, #impClueList li.cine-land, .cine-pop, .cine-rise .imp-res-list li{ animation:none !important; }
 }

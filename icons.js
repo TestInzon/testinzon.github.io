@@ -43,7 +43,7 @@
     // Impostor
     "imp.setupH": "mask", "imp.createRoom": "plus", "imp.lobbyTitle": "mask", "imp.sessionTally": "trophy", "imp.botsCanImp": "bot",
     "imp.startRound": "play", "imp.hideCard": "eyeoff", "imp.showCard": "eye", "imp.cluesH": "pencil", "imp.voteH": "vote",
-    "imp.nextRound": "play", "imp.roomChat": "chat",
+    "imp.again": "play", "imp.roomChat": "chat",
     // Origin
     "org.sealedBtn": "heart",
     // bot levels keep their colour as a drawn dot

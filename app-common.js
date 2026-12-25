@@ -4017,7 +4017,7 @@ const RRG_STRINGS = {
   "imp.cineYouNow":    { en: "It's your turn.", ko: "내 차례예요." },
   "imp.cineDebate":    { en: "Debate", ko: "토론" },
   "imp.cineDebateSub": { en: "Whose clue didn't fit?", ko: "누구의 단서가 어색했나요?" },
-  "imp.cineVoteSub":   { en: "Your vote is secret.", ko: "투표는 비밀이에요." },
+  "imp.cineVoteSub": { en: "Secret until everyone has voted.", ko: "모두 투표할 때까지 비밀이에요." },
   "imp.cineTie":       { en: "It's a tie.", ko: "동점이에요." },
   "imp.cineTieYou":    { en: "It's up to you.", ko: "내가 정해요." },
   "imp.cineTieHost":   { en: "It's up to {name}.", ko: "{name}님이 정해요." },
@@ -4047,7 +4047,36 @@ const RRG_STRINGS = {
   "imp.giveClue":      { en: "Give clue", ko: "단서 주기" },
   "imp.debatePre":     { en: "Debate — ", ko: "토론 — " },
   "imp.debatePost":    { en: " left. Talk it out in the chat, then everyone votes.", ko: " 남았어요. 채팅에서 토론한 뒤 모두 투표하세요." },
-  "imp.endDebate":     { en: "End debate — vote now", ko: "토론 끝 — 지금 투표" },
+  "imp.endDebate": { en: "End debate, vote now", ko: "토론 끝, 바로 투표" },
+  "imp.readyBtn": { en: "Ready to vote", ko: "투표 준비됐어요" },
+  "imp.readyUndo": { en: "Wait, not yet", ko: "잠깐, 아직이에요" },
+  "imp.readyCount": { en: "{n} of {total} ready. The vote starts when everyone is.", ko: "{total}명 중 {n}명 준비됐어요. 모두 준비되면 투표를 시작해요." },
+  "imp.readyWait": { en: "You're ready. {n} of {total} so far.", ko: "나는 준비됐어요. 지금까지 {total}명 중 {n}명이에요." },
+  "imp.readyAlone": { en: "The vote starts when you're ready.", ko: "준비되면 바로 투표를 시작해요." },
+  "imp.readyMark": { en: "ready", ko: "준비됨" },
+  "imp.votedMark": { en: "voted", ko: "투표함" },
+  "imp.voteAgain": { en: "Tap again to vote", ko: "한 번 더 누르면 투표" },
+  "imp.noClue": { en: "no clue", ko: "단서 없음" },
+  "imp.votedFor": { en: "Voted for {name}", ko: "{name}님에게 투표" },
+  "imp.votedNone": { en: "Didn't vote", ko: "투표 안 함" },
+  "imp.again": { en: "Play again", ko: "한 판 더" },
+  "imp.waitNext": { en: "Waiting for {name} to start the next round.", ko: "{name}님이 다음 라운드를 시작하길 기다려요." },
+  "imp.cineTallyNone": { en: "{n} didn't vote", ko: "{n}명은 투표하지 않았어요" },
+  "imp.qSuspect": { en: "I suspect {name}.", ko: "{name}님이 의심스러워요." },
+  "imp.qSuspectBtn": { en: "I suspect…", ko: "의심스러운 사람…" },
+  "imp.qWhy": { en: "{name}, why that clue?", ko: "{name}님, 왜 그 단서예요?" },
+  "imp.qWhyBtn": { en: "Why that clue?", ko: "왜 그 단서예요?" },
+  "imp.qTrust": { en: "I trust {name}.", ko: "{name}님을 믿어요." },
+  "imp.qTrustBtn": { en: "I trust…", ko: "믿는 사람…" },
+  "imp.qNotMe": { en: "It isn't me!", ko: "저 아니에요!" },
+  "imp.qAgree": { en: "I agree.", ko: "저도 그렇게 생각해요." },
+  "imp.qVote": { en: "Let's vote.", ko: "이제 투표해요." },
+  "imp.qPlayed": { en: "Well played!", ko: "잘했어요!" },
+  "imp.qFooled": { en: "You fooled me!", ko: "감쪽같이 속았어요!" },
+  "imp.qMore": { en: "One more round?", ko: "한 판 더 할까요?" },
+  "imp.botDeny1": { en: "it isn't me, honest", ko: "정말 저 아니에요" },
+  "imp.botDeny2": { en: "my clue fits, think about it", ko: "제 단서 맞아요, 잘 생각해 봐요" },
+  "imp.botDeny3": { en: "me? look at the other clues", ko: "저요? 다른 단서도 보세요" },
   "imp.voteH":         { en: "Who is the impostor?", ko: "누가 임포스터일까요?" },
   "imp.tieNote":       { en: "It's a tie — host, pick who the group accuses:", ko: "동점이에요 — 호스트가 그룹이 지목할 사람을 고르세요:" },
   "imp.tieOther":      { en: "It's a tie between {names}. {host} is choosing who the group accuses.", ko: "{names} 동점이에요. {host}님이 그룹이 지목할 사람을 고르고 있어요." },
@@ -4064,14 +4093,14 @@ const RRG_STRINGS = {
   "imp.botReact3":     { en: "so close!", ko: "아깝다!" },
   "imp.botReact4":     { en: "good round everyone", ko: "모두 잘했어요" },
   "imp.botReact5":     { en: "I had no idea!", ko: "전혀 몰랐어!" },
-  "imp.nextRound":     { en: "Back to the lobby — next round", ko: "로비로 — 다음 라운드" },
+  "imp.nextRound": { en: "Back to the lobby", ko: "로비로 돌아가기" },
   "imp.roomChat":      { en: "Room chat", ko: "방 채팅" },
   "imp.chatPh":        { en: "Message the room…", ko: "방에 메시지…" },
   "imp.unavailable":   { en: "Multiplayer is unavailable in this browser right now.", ko: "지금 이 브라우저에서는 멀티플레이를 쓸 수 없어요." },
   "imp.ready":         { en: "Create a room, or join one with a friend's code.", ko: "방을 만들거나 친구의 코드로 참가하세요." },
-  "imp.playingAsSigned": { en: "Playing as {avatar} <b>{name}</b> — signed in, so the room sees your profile name, picture and description.", ko: "지금 {avatar} <b>{name}</b>로 플레이 중 — 로그인해서 방에서는 내 프로필 이름, 사진, 설명이 보여요." },
-  "imp.playingAsGuestProfile": { en: "Playing as {avatar} <b>{name}</b> — your guest profile from the hub.", ko: "지금 {avatar} <b>{name}</b>로 플레이 중 — 허브의 게스트 프로필이에요." },
-  "imp.playingAsOneOff": { en: "Playing as a one-off guest — type any display name below, or set up your profile on the Home page and it will be used here automatically.", ko: "일회성 게스트로 플레이 중 — 아래에 표시 이름을 입력하거나, 홈 페이지에서 프로필을 만들면 여기서 자동으로 쓰여요." },
+  "imp.playingAsSigned": { en: "Playing as {avatar} <b>{name}</b>", ko: "{avatar} <b>{name}</b>님으로 플레이해요" },
+  "imp.playingAsGuestProfile": { en: "Playing as {avatar} <b>{name}</b>", ko: "{avatar} <b>{name}</b>님으로 플레이해요" },
+  "imp.playingAsOneOff": { en: "Pick a name and play. To keep one for next time, set up your profile on the Home page.", ko: "이름만 정하면 바로 플레이할 수 있어요. 다음에도 쓰려면 홈 페이지에서 프로필을 만드세요." },
   "imp.giveName":      { en: "Give yourself a display name first — that's how the room will know you.", ko: "먼저 표시 이름을 정하세요 — 방에서는 그 이름으로 알아요." },
   "imp.nameKinder":    { en: "That name can't be used — please choose a kinder one.", ko: "쓸 수 없는 이름이에요 — 더 다정한 이름을 골라 주세요." },
   "imp.creating":      { en: "Creating your room…", ko: "방을 만드는 중…" },
@@ -4125,8 +4154,8 @@ const RRG_STRINGS = {
   "imp.clueDup":       { en: "That clue's already been given — try another.", ko: "이미 나온 단서예요 — 다른 단서를 써 보세요." },
   "imp.nudgeTooMuch":  { en: "That clue gives too much away — try another.", ko: "그 단서는 너무 많이 드러내요 — 다른 단서를 써 보세요." },
   "imp.voteSpectators": { en: "Spectators watch the vote — {cast} of {total} in.", ko: "관중은 투표를 지켜봐요 — {total}명 중 {cast}명 투표." },
-  "imp.voteLocked":    { en: "Your vote is locked in for {name}. {cast} of {total} votes in.", ko: "{name}에게 투표가 확정됐어요. {total}명 중 {cast}명 투표." },
-  "imp.voteTap":       { en: "Tap who you think the impostor is — votes are secret and lock the moment you cast. {cast} of {total} in.", ko: "임포스터라고 생각하는 사람을 누르세요 — 투표는 비밀이고 누르는 순간 확정돼요. {total}명 중 {cast}명 투표." },
+  "imp.voteLocked": { en: "You voted for {name}. {cast} of {total} have voted.", ko: "{name}님에게 투표했어요. {total}명 중 {cast}명 투표." },
+  "imp.voteTap": { en: "Tap a player, then tap again to vote. {cast} of {total} have voted.", ko: "플레이어를 누르고, 한 번 더 누르면 투표돼요. {total}명 중 {cast}명 투표." },
   "imp.stealSelfPre":  { en: "Guess the word: ", ko: "단어를 맞혀 보세요. " },
   "imp.stealGuessesN": { en: "you get {n} guesses at this player count. ", ko: "이 인원에서는 {n}번 맞힐 수 있어요. " },
   "imp.stealGuessOne": { en: "one guess only. ", ko: "기회는 한 번뿐이에요. " },
@@ -4144,8 +4173,8 @@ const RRG_STRINGS = {
   "imp.chatDebate":    { en: "Debate time — say what you think, then vote.", ko: "토론 시간 — 생각을 말한 뒤 투표하세요." },
   "imp.chatPausesImp": { en: "Chat pauses while clues and votes are happening — it reopens for the debate.", ko: "단서와 투표 중에는 채팅이 멈춰요 — 토론 때 다시 열려요." },
   "imp.chatKind":      { en: "That message can't be sent — please keep it kind.", ko: "그 메시지는 보낼 수 없어요 — 다정하게 써 주세요." },
-  "imp.eventAllClues": { en: "All clues are in — debate! You have 90 seconds.", ko: "단서가 다 모였어요 — 토론 시간! 90초가 있어요." },
-  "imp.eventVoteNow":  { en: "Debate over — everyone votes now. Votes lock the moment they're cast.", ko: "토론 끝 — 이제 모두 투표하세요. 투표는 누르는 순간 확정돼요." },
+  "imp.eventAllClues": { en: "All clues are in. Talk it over for up to 90 seconds.", ko: "단서가 다 모였어요. 최대 90초 동안 토론하세요." },
+  "imp.eventVoteNow": { en: "The debate is over. Time to vote.", ko: "토론이 끝났어요. 이제 투표하세요." },
   "imp.eventCaught":   { en: "Caught! {name} was the impostor — they get {n} {noun} at the word.", ko: "잡혔어요! {name}님이 임포스터였어요 — 단어 맞히기 기회가 {n}번 있어요." },
   "imp.guessNoun1":    { en: "guess", ko: "추측" },
   "imp.guessNounN":    { en: "guesses", ko: "추측" },
@@ -5309,6 +5338,18 @@ RRG.profileComplete = function(){
   if (!RRG.user) return false;
   const name = RRG.username();
   return !!name && validateUsername(name).ok;
+};
+// v2.130.0 (the owner, 25 Dec 2026): someone who already has a name isn't
+// asked for one again, in any of the three games. Their name goes into
+// the box the game reads, and the box is put away. It comes back for a
+// guest without a name, and when the name can't be used in a room.
+RRG.nameField = function(input, row){
+  if (!input || !row) return;
+  const idn = RRG.identity() || rrgCachedIdentity(), name = (idn && idn.name) || "";
+  const known = !!tidyUsername(name) && !containsProfanity(name);
+  if (known){ input.value = name; input.dataset.autofilled = "1"; }
+  else if (input.dataset.autofilled === "1" || (name && !input.value.trim())){ input.value = name; delete input.dataset.autofilled; }
+  row.classList.toggle("hidden", known);
 };
 RRG.identity = function(){
   if (RRG.user && RRG.profile){

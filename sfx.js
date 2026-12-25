@@ -292,7 +292,7 @@
      name: all). Same switch, volume, first-touch and hidden-tab rules as the
      rest, and switching effects off or leaving the tab stops a clip midway. A
      clip that isn't ready within a quarter second is skipped, never late. */
-  var CLIP_V = "2.102.0", clipOn = [];
+  var CLIP_V = "2.130.0", clipOn = [];
   function clipKey(name){ return "sfx/" + name; }
   function preloadClips(names){ (names || []).forEach(function(n){ if (/^[a-z0-9-]+$/.test(n)) voiceFetch(clipKey(n)); }); }
   function clipStart(name, buf, o){
@@ -310,6 +310,7 @@
       if (!/^[a-z0-9-]+$/.test(name) || !enabled() || !unlocked || document.hidden || document.prerendering) return false;
       var c = ensure(); if (!c) return false;
       if (c.state === "suspended" && c.resume) { try { c.resume(); } catch(e){} }
+      lastAny = (window.performance && performance.now()) || asked;   /* a press that plays a clip needs no tap */
       var key = clipKey(name), asked = Date.now();
       if (voiceBuf[key]){ clipStart(name, voiceBuf[key], o); return true; }
       var late = function(){ var w = Date.now() - asked; if (w <= VOICE_LATE_MS && voiceBuf[key] && enabled() && !document.hidden) clipStart(name, voiceBuf[key], { gain: o.gain, at: (o.at || 0) + w / 1000 }); };
@@ -317,6 +318,44 @@
     } catch(e){}
     return false;
   }
+  /* v2.130.0 · is this clip in memory? A game can then play its code-made
+     sound at once instead, never both. */
+  function clipReady(name){ return !!voiceBuf[clipKey(name)]; }
+  /* v2.130.0 · a bed: one quiet loop under a game (Impostor's suspense). It
+     is background music, so it follows the Music switch, mute and volume the
+     page hands it, not the effects': bed(name, volume) each time something
+     changes, bed("") to end it. A new name crossfades. Silent in a hidden
+     tab and before the first touch, like everything here. The files hold
+     their loop with a margin of itself at both ends, so where a browser
+     starts reading makes no gap. */
+  var bedNow = null, bedWant = null;
+  function bed(name, vol, loopSec){
+    if (name && !/^[a-z0-9-]+$/.test(name)) return;
+    bedWant = name && vol > 0 ? { name: name, vol: Math.min(1, vol), sec: loopSec } : null;
+    bedSync();
+  }
+  function bedSync(){
+    try {
+      var w = document.hidden || document.prerendering ? null : bedWant;
+      if (bedNow && (!w || w.name !== bedNow.name)){
+        var old = bedNow; bedNow = null;
+        old.g.gain.cancelScheduledValues(ctx.currentTime); old.g.gain.setTargetAtTime(0, ctx.currentTime, 0.25); old.s.stop(ctx.currentTime + 1.5);
+      }
+      if (!w || !unlocked) return;
+      var c = ensure(), key = clipKey(w.name); if (!c) return;
+      if (c.state === "suspended" && c.resume) { try { c.resume(); } catch(e){} }
+      if (!voiceBuf[key]){ if (voiceRaw[key]) voiceDecode(key, bedSync); else voiceFetch(key, bedSync); return; }
+      if (!bedNow){
+        var s = c.createBufferSource(), g = c.createGain();
+        s.buffer = voiceBuf[key]; s.loop = true; s.loopStart = 0.2; s.loopEnd = 0.2 + w.sec;
+        g.gain.value = 0; s.connect(g); g.connect(c.destination); s.start(c.currentTime, 0.2);
+        bedNow = { name: w.name, s: s, g: g, vol: -1 };
+      }
+      if (bedNow.vol !== w.vol){ bedNow.vol = w.vol; bedNow.g.gain.cancelScheduledValues(c.currentTime); bedNow.g.gain.setTargetAtTime(w.vol, c.currentTime, 0.35); }
+    } catch(e){}
+  }
+  document.addEventListener("visibilitychange", function(){ bedSync(); });
+  ["pointerdown", "keydown", "touchstart"].forEach(function(ev){ window.addEventListener(ev, function(){ if (bedWant && !bedNow) bedSync(); }, { capture: true, passive: true }); });
   function stopClip(name){
     clipOn.forEach(function(x){ if (name && x.name !== name) return;
       try { x.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.06); x.s.stop(ctx.currentTime + 0.35); } catch(e){} });
@@ -326,6 +365,9 @@
   window.TPSfx = {
     play: play,
     clip: clip,
+    clipReady: clipReady,
+    bed: bed,
+    bedName: function(){ return bedNow ? bedNow.name : ""; },
     stopClip: stopClip,
     preloadClips: preloadClips,
     say: say,
