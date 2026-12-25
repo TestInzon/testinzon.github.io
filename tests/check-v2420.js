@@ -31,7 +31,7 @@ for (const g of games){
 }
 check("frame: hero keeps only the game name (logo, tagline, Home link hidden)", /#sdHero \.logo-band img,[\s\S]*?#sdHero \.home-tagline,[\s\S]*?\{\s*display:none/.test(frame) && /#sdHero \.logo-band-word\{/.test(frame));
 check("frame: range sliders have a visible full-width track", /input\[type="range"\]\{\s*width:100%/.test(frame));
-check("frame: credits footer hidden in games", /body\.game-page\s+footer\.credits[^{]*\{[^}]*display:\s*none/.test(frame));
+check("frame: no credits in the games, they are in Settings", games.every(g => !/class="[^"]*credit/.test(read(g))));
 check("frame: sidebar closed by default in games (drawer at every width)", /body\.game-page:not\(\.sb-drawer-open\)\s+#sidebar[^{]*\{[^}]*display:\s*none/.test(frame) && /function rrgDrawerMode\(\)\{[\s\S]*?game-page/.test(read("app-common.js")));
 check("frame: corner cast decor hidden (it covered controls)", /body\.game-page\s+\.stage-decor[^{]*\{[^}]*display:\s*none/.test(frame));
 check("frame: stage uses the full viewport width", /#stageRoot[^{]*\{[^}]*width:\s*100%/.test(frame));

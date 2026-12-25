@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.160.0] — 2026-12-25 AEDT — One quiet place for every credit
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "make all our attributions as discreet as possible", in Settings "at the very bottom". **Files:** settings.html, impostor.html, stamp.html, fast-victorious.html, app-common.js, app.css, game-frame.css, tests/check-v21600.js (NEW), tests/check-v21400.js, tests/check-v2420.js. EN + KO. No Firebase change.
+
+- **Changed:** the voice credits are off Impostor's, Stamp's and Fast & Victorious's first screens. One small "Credits" / "출처" part is the last thing in Settings: the narrator's and the race announcer's voices (elevenlabs.io), the music, and whose the Bible texts are.
+- **Fixed: the music's credit could not be seen.** All six tracks are Kevin MacLeod's under CC BY 4.0, which asks for his name, his site and the licence. The line was still in the two game pages, but the full-screen look (since v2.42.0) had hidden it. He names a credits screen in a game's settings as the usual place.
+- **Read, and no credit on the page needed:** the fonts (Open Font License), three.js (MIT: its licence is beside the file), and the sounds, icons, badges, 3D characters and places made by our own code.
+- **Check:** `check-v21600` fails if the credits leave Settings, stop being last, miss a track or a language, or turn up on another page.
+
+---
+
 ## 🚀 [2.159.0] — 2026-12-25 AEDT — A slow device gets the 3D podium too
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** follow-up to the winner podium. **Files:** podium3d.js, tests/check-v21520.js, CHANGELOG.md

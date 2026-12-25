@@ -9,7 +9,7 @@
 
    What it does, in order:
    (1) the game owns the screen — the page column, the hero
-       band, the credits footer, the corner cast and the open
+       band, the corner cast and the open
        sidebar step aside; only the two corner pills remain
        (the ☰ menu opens as a drawer on demand — app-common.js
        rrgDrawerMode);
@@ -48,7 +48,6 @@ body.game-page #sdHero .logo-band-word{
   font-size:clamp(2rem, 1.2rem + 3.5vw, 4rem); line-height:1.05;
   color:#fff; text-shadow:0 4px 24px rgba(0,0,0,.55), 0 2px 0 rgba(0,0,0,.35);
 }
-body.game-page footer.credits{ display:none; }
 body.game-page .stage-decor{ display:none; }
 /* The menu is a closed drawer at every width on game pages
    (rrgDrawerMode in app-common.js); it shows only while the

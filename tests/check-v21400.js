@@ -81,7 +81,6 @@ const html = read("impostor.html"), app = read("app-common.js"), css = read("imp
 check("impostor.html loads it after the film", html.indexOf("impostor-narrator.js?v=") > html.indexOf("impostor-cine.js?v=") && html.indexOf("impostor-cine.js?v=") > 0);
 check("the subtitle never takes a tap", /\.imp-narrator\{[^}]*pointer-events:none/.test(css));
 check("the music steps back while it speaks", /ImpNarrator\.speaking\(\)\) \? \.12/.test(read("impostor-cine.js")));
-const credit = { "impostor.html": "credit.narrator", "settings.html": "credit.voices", "fast-victorious.html": "credit.announcer", "stamp.html": "credit.announcer" };
-check("the voices are credited wherever they are heard, in both languages", Object.keys(credit).every(f => read(f).includes('data-i18n="' + credit[f] + '"') && new RegExp('"' + credit[f].replace(".", "\\.") + '":\\s*\\{ en: "[^"]*elevenlabs\\.io", ko: "[^"]*[가-힣][^"]*elevenlabs\\.io"').test(app)));
+// The credits themselves: the foot of Settings, tests/check-v21600.js
 console.log("check-v21400: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

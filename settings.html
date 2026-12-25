@@ -35,11 +35,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.159.0">
-<link rel="stylesheet" href="status.css?v=2.159.0">
-<link rel="stylesheet" href="icons.css?v=2.159.0">
-<script src="icons.js?v=2.159.0"></script>
-<script src="ach-toast.js?v=2.159.0"></script>
+<link rel="stylesheet" href="app.css?v=2.160.0">
+<link rel="stylesheet" href="status.css?v=2.160.0">
+<link rel="stylesheet" href="icons.css?v=2.160.0">
+<script src="icons.js?v=2.160.0"></script>
+<script src="ach-toast.js?v=2.160.0"></script>
 <script>
 // v2.73.1: old links to Settings' Account panel (settings.html#account,
 // from bookmarks or a cached page) go to the Account page's accounts
@@ -99,14 +99,14 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.159.0">
-<script src="nav-groups.js?v=2.159.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.160.0">
+<script src="nav-groups.js?v=2.160.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.159.0">
-<script src="sfx.js?v=2.159.0"></script>
-<script src="plain.js?v=2.159.0"></script>
-<script src="conn.js?v=2.159.0"></script>
-<script src="liquid-glass.js?v=2.159.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.160.0">
+<script src="sfx.js?v=2.160.0"></script>
+<script src="plain.js?v=2.160.0"></script>
+<script src="conn.js?v=2.160.0"></script>
+<script src="liquid-glass.js?v=2.160.0" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -163,7 +163,6 @@
     <div class="setting-text"><b data-i18n="set.sfxOnOff">Sound effects on/off</b><span data-i18n="set.sfxOnOffSub">Turn every sound effect off, everywhere in the game.</span></div>
     <label class="switch-row"><input type="checkbox" id="setSfxEnabled" data-sfx-quiet></label>
   </div>
-  <p class="note voice-credit" data-i18n="credit.voices">Narrator and race announcer voices: elevenlabs.io</p>
 </div>
 
 <div class="panel" id="privacyPanel">
@@ -210,13 +209,22 @@
   </div>
 </div>
 
-<script src="firebase-config.js?v=2.159.0"></script>
+<!-- Every credit the site owes, in one quiet place (the owner, 25 Dec 2026).
+     Keep it the last thing on the page: tests/check-v21600.js. -->
+<footer class="credits" id="siteCredits">
+  <h2 data-i18n="credit.title">Credits</h2>
+  <p data-i18n="credit.voices">Narrator and race announcer voices: elevenlabs.io</p>
+  <p data-i18n-html="credit.music">Music: “Pixelland”, “Bit Quest”, “Fluffing a Duck”, “Bit Shift”, “Kawai Kitsune” and “Blip Stream” by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons: By Attribution 4.0</a></p>
+  <p data-i18n="credit.bible">Bible text: Holy Bible, New International Version®, NIV® © 1973, 1978, 1984, 2011 Biblica, Inc.® · 성경전서 개역한글판, Korean Bible Society</p>
+</footer>
+
+<script src="firebase-config.js?v=2.160.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.159.0"></script>
+<script src="safe.js?v=2.160.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.159.0"></script>
-<script src="app-common.js?v=2.159.0"></script>
+<script src="status.js?v=2.160.0"></script>
+<script src="app-common.js?v=2.160.0"></script>
 <script>
 "use strict";
 // ── Settings ──

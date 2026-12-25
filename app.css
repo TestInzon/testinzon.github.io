@@ -392,8 +392,11 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .leaderboard th, .leaderboard td{ padding:var(--space-2) 6px; border-bottom:1px solid var(--hairline); text-align:left; vertical-align:top; }
 .leaderboard th{ font-size:.78rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-light); background:var(--inset-2); }
 #mpRoomCodeInput{ text-transform:uppercase; letter-spacing:.12em; }
-.credits{ text-align:center; font-size:.8rem; color:var(--ink-light); padding:10px var(--space-2) 0; line-height:1.6; }
-.credits a{ color:var(--accent); }
+/* the site's credits, the last thing in Settings: small, no card, still readable */
+.credits{ text-align:center; font-size:.76rem; color:var(--ink-light); max-width:560px; margin:0 auto; padding:var(--space-2) var(--space-2) var(--space-3); line-height:1.6; }
+.credits h2{ font-size:.76rem; font-weight:600; color:inherit; margin:0; }
+.credits p{ margin:4px 0 0; }
+.credits a{ color:inherit; text-decoration:underline; text-underline-offset:2px; }
 
 /* ── Presence avatars & description lines (v2.0.0) ── */
 .avatar-wrap{ position:relative; display:inline-block; flex:none; line-height:0; }

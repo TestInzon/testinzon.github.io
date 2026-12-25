@@ -523,7 +523,7 @@ function profilePreviewHTML(identity, opts){
 
 // ── Background music: tracks & per-player preferences ──
 // Six licence-clean instrumental tracks (see research-v2.md §3 and the
-// credits line in game.html). Preferences are per player, in localStorage,
+// credits at the foot of settings.html). Preferences are per player, in localStorage,
 // and are shared by the game page and the Settings page.
 // v2.0.3 (16 Dec 2026): the set is now all 8-bit / chiptune — the owner found
 // the original five too serious and asked for whimsical, cute, retro-game
@@ -3504,10 +3504,14 @@ const RRG_STRINGS = {
   "set.volume":        { en: "Volume", ko: "음량" },
   "set.musicOnOff":    { en: "Music on/off", ko: "음악 켜기/끄기" },
   "set.musicOnOffSub": { en: "Turn all background music off, everywhere in the game.", ko: "게임 전체의 배경 음악을 꺼요." },
-  // v2.140.0: the recorded voices' credit, asked for by the plan they were made on
-  "credit.narrator":   { en: "Narrator's voice: elevenlabs.io", ko: "내레이션 음성: elevenlabs.io" },
-  "credit.announcer":  { en: "Race announcer's voice: elevenlabs.io", ko: "레이스 안내 음성: elevenlabs.io" },
+  // The credits at the foot of Settings. The voices: asked for by the plan they were made
+  // on. The music: CC BY 4.0. The Bibles: whose text it is (no "used by permission": none was given).
+  "credit.title":      { en: "Credits", ko: "출처" },
   "credit.voices":     { en: "Narrator and race announcer voices: elevenlabs.io", ko: "내레이션과 레이스 안내 음성: elevenlabs.io" },
+  "credit.music": {
+    en: "Music: “Pixelland”, “Bit Quest”, “Fluffing a Duck”, “Bit Shift”, “Kawai Kitsune” and “Blip Stream” by Kevin MacLeod (<a href=\"https://incompetech.com\" target=\"_blank\" rel=\"noopener\">incompetech.com</a>), licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">Creative Commons: By Attribution 4.0</a>",
+    ko: "음악: “Pixelland”, “Bit Quest”, “Fluffing a Duck”, “Bit Shift”, “Kawai Kitsune”, “Blip Stream”, Kevin MacLeod (<a href=\"https://incompetech.com\" target=\"_blank\" rel=\"noopener\">incompetech.com</a>), 이용 허락: <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">크리에이티브 커먼즈 저작자표시 4.0</a>" },
+  "credit.bible":      { en: "Bible text: Holy Bible, New International Version®, NIV® © 1973, 1978, 1984, 2011 Biblica, Inc.® · 성경전서 개역한글판, Korean Bible Society", ko: "성경 본문: 성경전서 개역한글판, 대한성서공회 · Holy Bible, New International Version®, NIV® © 1973, 1978, 1984, 2011 Biblica, Inc.®" },
   "set.sfxH":          { en: "Sound effects", ko: "효과음" },
   "set.sfxNote": { en: "Taps, the countdown, right and wrong words, results. Separate from the music.", ko: "탭, 카운트다운, 맞고 틀린 단어, 결과 소리예요. 음악과는 따로예요." },
   "set.sfxVolume":     { en: "Effects volume", ko: "효과음 볼륨" },
