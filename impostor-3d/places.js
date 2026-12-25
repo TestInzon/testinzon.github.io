@@ -196,11 +196,11 @@ export const ready = async id => { if (!PLACES[id] && MORE[id]) { const m = (awa
 
 /* ---------- what every place shares: the table, stools and the lamp above ---------- */
 export function makeTable(kit, R, place) {
-  const g = new THREE.Group(), L = [], own = PLACES[place], wood = own.wood || (place === 'study' ? '#7a4524' : '#94613a'), y = 0.2;
+  const g = new THREE.Group(), L = [], F = [], own = PLACES[place], wood = own.wood || (place === 'study' ? '#7a4524' : '#94613a'), y = 0.2;
   cyl(L, R, R, 0.14, v => { const s = Math.floor((v.x + 20) / 0.62); return C(wood).multiplyScalar(0.86 + rnd(s) * 0.3); }, [0, y - 0.07, 0], [0, 0, 0], 64); P(L, new THREE.TorusGeometry(R, 0.085, 10, 72), shade(wood, 0.72), [0, y - 0.07, 0], [HP, 0, 0]);
   lathe(L, [[0.9, FLOOR], [0.7, FLOOR + 0.15], [0.28, FLOOR + 0.5], [0.24, -0.6], [0.5, 0.05]], shade(wood, 0.62));
   const T = y + 0.012, paper = (w, h, draw, x, z, rot, lift = 0, round) => { const m = new THREE.Mesh(round ? new THREE.CircleGeometry(w / 2, 40) : new THREE.PlaneGeometry(w, h), toon({ map: canvasTex(512, Math.round(512 * h / w), draw) })); m.rotation.set(-HP, 0, rot); m.position.set(x, T + lift, z); m.receiveShadow = true; g.add(m); };
-  if (own.table) own.table(L, T, Math.min(1.25, R * 0.5), paper, R);
+  if (own.table) own.table(L, T, Math.min(1.25, R * 0.5), paper, R, F);
   else if (place === 'study') { // a case spread out on an old desk table: city map, notes, magnifying glass, tea
     const s = Math.min(1.25, R * 0.52);
     paper(2.1 * s, 1.5 * s, (c, w, h) => { c.fillStyle = '#e6d3a8'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c9ae78'; c.lineWidth = 3; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(w * i / 4, 0); c.lineTo(w * i / 4, h); c.stroke(); } c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke(); c.strokeStyle = '#8fb3c4'; c.lineWidth = 26; c.beginPath(); c.moveTo(0, h * 0.72); c.bezierCurveTo(w * 0.3, h * 0.5, w * 0.55, h * 0.98, w, h * 0.62); c.stroke(); c.strokeStyle = '#a88c5c'; c.lineWidth = 4; for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(rnd(i) * w, 0); c.lineTo(rnd(i + 20) * w, h); c.stroke(); c.beginPath(); c.moveTo(0, rnd(i + 40) * h); c.lineTo(w, rnd(i + 60) * h); c.stroke(); } c.strokeStyle = '#c23a34'; c.lineWidth = 7; c.setLineDash([16, 12]); c.beginPath(); c.moveTo(w * 0.2, h * 0.75); c.lineTo(w * 0.42, h * 0.3); c.lineTo(w * 0.74, h * 0.4); c.stroke(); c.setLineDash([]); c.beginPath(); c.arc(w * 0.74, h * 0.4, 22, 0, TAU); c.stroke(); }, 0, 0, 0.12);
@@ -213,7 +213,8 @@ export function makeTable(kit, R, place) {
     cyl(L, 0.42, 0.34, 0.09, '#a5743c', [-0.42 * s, T + 0.05, 0], [0, 0, 0], 24); P(L, new THREE.TorusGeometry(0.42, 0.035, 8, 28), '#8a5c2c', [-0.42 * s, T + 0.095, 0], [HP, 0, 0]); for (const [x, z, q] of [[-0.13, 0.05, 0.3], [0.13, -0.06, -0.4], [0, 0.13, 1.4]]) { P(L, S(0.15, 14, 10), '#c98a44', [-0.42 * s + x, T + 0.15, z], [0, q, 0], [1.5, 0.7, 0.85]); }
     for (const [x, z, c] of [[0.42, 0.18, '#c8443a'], [0.6, -0.05, '#8fae4a'], [0.36, -0.12, '#d0603a']]) { P(L, S(0.105, 12, 10), c, [x * s, T + 0.09, z * s], [0, 0, 0], [1, 0.9, 1]); rod(L, [x * s, T + 0.17, z * s], [x * s + 0.02, T + 0.23, z * s], 0.01, '#5b3a28', 0.008, 5); }
     cyl(L, 0.075, 0.09, 0.15, '#7fa0b4', [0.02, T + 0.08, -0.22 * s]); for (let i = 0; i < 7; i++) P(L, S(0.05, 8, 6), ['#ffd76a', '#ff9db5', '#ffffff'][i % 3], [0.02 + Math.cos(i * 0.9) * 0.08, T + 0.2 + (i % 2) * 0.04, -0.22 * s + Math.sin(i * 0.9) * 0.08]); }
-  g.add(solid(L, kit.set, kit.ink)); g.userData.top = y + 0.02; return g;
+  g.add(solid(L, kit.set, kit.ink)); if (F.length) g.add(solid(F, kit.set, null)); // F: small food and paper, clearer without a drawn outline
+  g.userData.top = y + 0.02; return g;
 }
 export function stool(L, x, z, place) { const [c, on] = PLACES[place].seat || (place === 'study' ? ['#5b3420', '#6d3a2a'] : ['#7b4c30', '#94613a']); cyl(L, 0.5, 0.46, 0.16, on, [x, -0.5, z], [0, 0, 0], 24); for (let i = 0; i < 4; i++) { const a = i * HP + 0.78; rod(L, [x + Math.cos(a) * 0.32, -0.56, z + Math.sin(a) * 0.32], [x + Math.cos(a) * 0.44, FLOOR, z + Math.sin(a) * 0.44], 0.06, c, 0.05, 8); } }
 export function makeLamp(kit, place) { // hangs at the same spot in every place, so the light on every face is the same

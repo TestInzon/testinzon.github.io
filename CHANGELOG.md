@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.188.0] — 2026-12-25 AEDT — Impostor: fish and chips you can recognise, and nothing goes through the table
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, on the bridge: "let's make it more obvious", and "Lumi's camera is clipping the table". **Files:** impostor-3d/ (place-bridge.js, place-camp.js, places.js, actor.js, film.js), tests/check-v21880.js (NEW). No words changed. No Firebase change.
+
+- **Fish and chips on the Harbour Bridge:** a battered fish with its tail, a heap of thick chips, a lemon wedge and white sauce, in an open tray on blue checked paper. Kept low, so no card is hidden behind it.
+- **Lumi's camera** hangs higher and stays above the tabletop.
+- **The same fault elsewhere, all fixed:** coats and ties of six characters, the field glasses in the camp, hands resting at the table's edge, cards and clue slips on their way up, and whoever hops off their stool. Everyone sits as far back as their clothes need, hands rest on the table, wings beside it, and a card or slip never dips under the top.
+- **check-v21880** plays the film without a screen and measures it: ten people in the clothes of all seven places, every movement, tables of 3 to 10. The version before fails it.
+- Seen on a private copy, on software drawing. A real phone is still to be tried.
+
 ## 🚀 [2.186.0] — 2026-12-25 AEDT — The lobby's chat box is in view on a computer
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.185.0). **Asked by:** the owner, 25 Dec 2026: to stress test the games "as much as we can". Found in the ten-player rehearsal. **Files:** lobby.css, tests/check-v21860.js (NEW). No Firebase change.

@@ -31,8 +31,8 @@ export function makeFilm(canvas, opt) {
   const seats = opt.cast.map((_, i) => seat(i)), top = 0.22;
   const room = PLACES[opt.place](kit); scene.add(room.group);
   scene.add(makeTable(kit, Rt, opt.place)); const lamp = makeLamp(kit, opt.place); scene.add(lamp);
-  const st = []; for (const s of seats) stool(st, s.x, s.z, opt.place); scene.add(solid(st, kit.set, kit.ink));
   const A = opt.cast.map((c, i) => { const a = makeActor(c, opt.place, kit, opt.people[i]); a.root.position.set(seats[i].x, 0, seats[i].z); a.root.rotation.y = seats[i].ry; scene.add(a.root); a.s = seats[i]; a.seat = i; return a; });
+  const st = []; for (const a of A) { const k = 1 + a.back / Rs; stool(st, a.s.x * k, a.s.z * k, opt.place); } scene.add(solid(st, kit.set, kit.ink)); // a stool stands where its sitter needs it
   // slips of paper with the clues, pencils
   const slips = A.map(a => { const g = new THREE.Group(), e = []; P(e, RB(0.74, 0.44, 0.012, 0.005), '#fff8e6'); g.add(solid(e, kit.set, kit.ink)); a.body.add(g); const pe = []; rod(pe, [0, 0, 0], [0, 0.42, 0], 0.028, '#f2b632', 0.028, 6); rod(pe, [0, 0, 0], [0, -0.08, 0], 0.028, '#f3dcb8', 0.004, 6); P(pe, S(0.03, 8, 6), '#e8657a', [0, 0.43, 0]); const p = solid(pe, kit.set, kit.ink); a.body.add(p); return { g, p, line: null }; });
   const writeSlip = c => { const S0 = slips[c.seat]; if (!S0 || !c.text || S0.text === c.text) return; if (S0.line) { S0.line.material.map.dispose(); S0.line.material.dispose(); S0.line.geometry.dispose(); S0.g.remove(S0.line); } S0.text = c.text; const tx = canvasTex(296, 176, (x, w, h) => { x.fillStyle = '#fff8e6'; x.fillRect(0, 0, w, h); x.fillStyle = '#9db4dd'; for (let k = 1; k < 5; k++) x.fillRect(10, k * 36, w - 20, 2); x.fillStyle = '#2a2140'; x.textAlign = 'center'; x.textBaseline = 'middle'; let f = 62; do { x.font = `${f}px ${opt.font}`; f -= 2; } while (x.measureText(c.text).width > w - 30); x.fillText(c.text, w / 2, h / 2 + 4); }); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.416), new THREE.MeshBasicMaterial({ map: tx, color: '#efe6d8' })); m.position.z = 0.009; slips[c.seat].g.add(m); slips[c.seat].line = m; };
@@ -178,7 +178,7 @@ export function makeFilm(canvas, opt) {
       if (i === m.seat) hit(a, 0.35, { ...REST, lid: 0, brow: 0.8, worry: 0.5, mouth: 0.3, oh: 1, ay: 1.0, az: 0.78, by: 1.0, bz: 0.78 }); // both hands at the mouth: not a word today
       else hit(a + r(48) * 0.4, 0.4, { ...REST, ...look(i, hd(m.seat)), brow: 0.5, lid: 0.03 });
     },
-    leave(p, i, t, m, r, hit) { if (i === m.seat) { hit(m.at, 0.4, { ...REST, brow: 0.3, tilt: 0.12 }); const u = Math.max(0, t - m.at - 0.5); p.bob += Math.abs(Math.sin(u * 6.5)) * 0.16 * (u > 0 ? 1 : 0); } else hit(m.at + r(49) * 0.4, 0.5, { ...REST, ...look(i, V(seats[m.seat].x * 1.6, 0, seats[m.seat].z * 1.6)), brow: 0.35, ay: 0.2, az: 0.8 }); }
+    leave(p, i, t, m, r, hit) { if (i === m.seat) { hit(m.at, 0.4, { ...REST, brow: 0.3, tilt: 0.12 }); const u = Math.max(0, t - m.at - 0.5); p.bob += Math.abs(Math.sin(u * 6.5)) * 0.16 * ease((u - 0.12) / 0.45); } else hit(m.at + r(49) * 0.4, 0.5, { ...REST, ...look(i, V(seats[m.seat].x * 1.6, 0, seats[m.seat].z * 1.6)), brow: 0.35, ay: 0.2, az: 0.8 }); }
   };
   function act(i, t) {
     const p = { ...REST }, r = n => rnd(i * 17.3 + n), hit = (at, d, b) => { if (t > at) mixPose(p, b, ease((t - at) / d)); };
@@ -194,6 +194,8 @@ export function makeFilm(canvas, opt) {
   const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), eu = new THREE.Euler();
   const Qe = (q, e) => q.setFromEuler(eu.set(e[0], e[1], e[2], 'YXZ'));
   const shown = (i, t) => { let on = null; for (const m of marks) { if (m.at > t) break; if (m.k === 'accused' || m.k === 'reveal' || m.k === 'hunt' || m.k === 'after' || m.k === 'deal') on = m.seat === i ? (on || m) : null; } return on; };
+  // whatever is lifted, turned or held at the table stays above it: half its width and height, and how big it is just now
+  const ex = V(0, 0, 0), clear = (o, w, h, s = 1) => { let d = 0.012; for (const [x, y] of [[w, 0], [0, h]]) d += Math.abs(ex.set(x, y, 0).applyQuaternion(o.quaternion).y) * s; o.position.y = Math.max(o.position.y, 0.206 + d); };
   function cardAt(a, t) {
     const i = a.seat, c = a.card, dm = lastOf(t, 'deal'); c.visible = false; if (!dm) return;
     const rx = 0.98, d = dm.at + 0.35 + i * 0.16, down = dm.at + 4.65; if (t <= d) return; c.visible = true;
@@ -202,15 +204,16 @@ export function makeFilm(canvas, opt) {
     let h = ease((t - d - 1.15) / 0.45) - ease((t - down) / 0.4); const side = ease((t - down) / 0.4); p.z += side * 0.42; p.x += side * 0.05;
     const up = shown(i, t), rv = lastOf(t, 'reveal', m => m.seat === i), T = rv && up ? rv.at + rv.d : Infinity;
     if (up) { const u = ease((t - up.at) / 0.5); h = Math.max(h, u); p.z -= u * 0.42; }
-    p.lerp(V(0.8, 0.38, 0), h); qA.slerp(Qe(qB, [-0.12, HP, 0]), h);
-    c.position.copy(p); c.quaternion.copy(qA); c.scale.setScalar(1);
-    if (t > T - 0.45) { const f = ease((t - T + 0.45) / 0.55), g = back((t - T) / 0.5); qB.setFromAxisAngle(UP, f * Math.PI); c.quaternion.premultiply(qB); c.position.y += f * 0.02; c.position.x += 0.12 * g; c.scale.setScalar(1 + 0.18 * clamp(g, 0, 1.2)); }
+    p.lerp(V(0.8, 0.38, 0), h); qA.slerp(Qe(qB, [-0.3, HP, 0]), h); let z = 1 - 0.12 * h;
+    c.position.copy(p); c.quaternion.copy(qA);
+    if (t > T - 0.45) { const f = ease((t - T + 0.45) / 0.55), g = back((t - T) / 0.5); qB.setFromAxisAngle(UP, f * Math.PI); c.quaternion.premultiply(qB); c.position.y += f * 0.02; c.position.x += 0.12 * g; z *= 1 + 0.1 * clamp(g, 0, 1.2); }
+    c.scale.setScalar(z); clear(c, 0.25, 0.328, z);
     c.userData.inner.map = t > T - 0.45 && rv.wolf ? wolf : plain;
   }
   function slipAt(a, t) {
     const i = a.seat, { g, p } = slips[i], first = marks.find(m => m.k === 'write'), mine = marks.find(m => m.k === 'clue' && m.seat === i), w = !!first && t > first.at - 0.2; g.visible = w; p.visible = false; if (!w) return;
     const u = mine ? ease((t - mine.at - 0.15) / 0.45) - ease((t - mine.at - CLUE + 0.1) / 0.4) : 0, inK = easeOut((t - first.at + 0.2) / 0.4), up = shown(i, t), cl = up ? ease((t - up.at + 0.3) / 0.5) : 0;
-    g.position.set(lerp(lerp(1.5, 0.98, inK), 0.8, u), lerp(top + 0.03, 0.34, u), -0.04 - cl * 0.62); eu.set(lerp(-HP, -0.08, u), HP, 0, 'YXZ'); g.quaternion.setFromEuler(eu);
+    g.position.set(lerp(lerp(1.5, 0.98, inK), 0.8, u), lerp(top + 0.03, 0.34, u), -0.04 - cl * 0.62); eu.set(lerp(-HP, -0.08, u), HP, 0, 'YXZ'); g.quaternion.setFromEuler(eu); clear(g, 0.37, 0.22);
     if (slips[i].line) slips[i].line.visible = !!mine && t > mine.at; // nobody's words show before their turn
     const cur = nowAt(t); p.visible = cur.k === 'write' && (cur.who === undefined || cur.who === i); p.position.set(0.86 + Math.sin(t * 13 + i * 2) * 0.05, top + 0.14, 0.16 + Math.sin(t * 6.5 + i) * 0.09); p.rotation.set(0.35, 0, -0.5);
   }
@@ -282,9 +285,10 @@ export function makeFilm(canvas, opt) {
     let s = LENS[m.k](t - m.at, m, tall); if (still) { const held = F.held && F.held.id === (s.id || m.k + m.i) ? F.held : { id: s.id || m.k + m.i, s: LENS[m.k](Math.min(t - m.at + 2.5, Math.max(0, m.end - m.at - 0.01)), m, tall) }; F.held = held; if ((held.s.id || held.id) === held.id) s = held.s; }
     const br = s.br ? room.broll[s.br] : null, inside = !br || !br.out;
     for (const a of A) {
-      const s0 = seats[a.seat], lv = m.k === 'leave' && m.seat === a.seat ? Math.max(0, t - m.at - 0.5) : 0, far = 1 + ease(lv / 2.6) * 1.9 / Rs; a.root.visible = !F.gone.has(a.seat) && lv < 2.7;
-      if (room.exit && lv) { const e = s0.x < 0 ? -1 : 1; a.root.position.set(s0.x + e * ease(lv / 2.7) * 4.6, 0, s0.z); a.root.rotation.y = lerp(s0.ry, e > 0 ? (s0.ry > Math.PI ? TAU : 0) : Math.PI, ease(lv / 0.5)); } // along the path, behind the others
+      const s0 = seats[a.seat], lv = m.k === 'leave' && m.seat === a.seat ? Math.max(0, t - m.at - 0.5) : 0, far = 1 + (ease(lv / 2.6) * 1.9 + ease(lv / 0.3) * 0.45) / Rs; a.root.visible = !F.gone.has(a.seat) && lv < 2.7;
+      if (room.exit && lv) { const e = s0.x < 0 ? -1 : 1, b = 1 + ease(lv / 0.35) * 0.5 / Rs; a.root.position.set(s0.x * b + e * ease(lv / 2.7) * 4.6, 0, s0.z * b); a.root.rotation.y = lerp(s0.ry, e > 0 ? (s0.ry > Math.PI ? TAU : 0) : Math.PI, ease(lv / 0.5)); } // a step back, then along the path, behind the others
       else { a.root.position.set(s0.x * far, 0, s0.z * far); a.root.rotation.y = s0.ry + ease(lv / 0.5) * Math.PI; } if (!a.root.visible) continue; // hops away from the table, back to the room
+      if (lv) a.root.position.y = 0.2 * ease(lv / 0.15) * (1 - ease((lv - 0.6) / 0.35)); // up off the stool first, so no tail is dragged through it
       a.pose(act(a.seat, t), t); cardAt(a, t); slipAt(a, t); if (lv) { a.card.visible = false; slips[a.seat].g.visible = false; }
     }
 

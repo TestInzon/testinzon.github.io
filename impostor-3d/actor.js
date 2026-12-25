@@ -16,34 +16,40 @@ export async function cast(ids, light) {
 export function letGo() { for (const p of hold.values()) p.then(c => c.dispose()).catch(() => {}); hold.clear(); }
 
 /* from the shoulder to the tip of the hand or wing, and how much a long wing is drawn in to sit at a table */
+/* how far back from the table somebody sits: a coat, a round tummy or folded wings need room when they lean in to write.
+   Measured with every outfit in every movement; check-v21880 measures it again */
+const BACK = { kiki: 0.21, maggie: 0.22, wommy: 0.1, paddy: 0.1, roo: 0.09, koda: 0.045 };
+const UP = { wommy: 0.03, maggie: 0.02, paddy: 0.015 }; // so no foot comes out under the stool
 const TIP = { finn: 0.37, wommy: 0.46, lumi: 0.56, koki: 0.44, koda: 0.5, paddy: 0.5, kiki: 0.88, roo: 0.42, wally: 0.46, maggie: 1.28 };
+/* the size of a hand from the point it reaches with: how far it goes on, and how thick it is */
+const PALM = { finn: [0.12, 0.06], wommy: [0.14, 0.08], lumi: [0.18, 0.2], koki: [0.45, 0.26], koda: [0.18, 0.13], paddy: [0.14, 0.08], kiki: [0.48, 0.28], roo: [0.18, 0.16], wally: [0.16, 0.13], maggie: [0.46, 0.26] };
 /* where the hands go for a card, a slip of paper and a pencil: ahead, up, to the side */
-const GRIP = { hold: [[0.72, 0.3, 0.24], [0.72, 0.3, -0.24]], slip: [[0.72, 0.26, 0.3], [0.72, 0.26, -0.38]], pen: [[0.82, 0.36, 0.17], [0.74, 0.27, -0.26]] };
+const GRIP = { hold: [[0.72, 0.42, 0.24], [0.72, 0.42, -0.24]], slip: [[0.72, 0.36, 0.3], [0.72, 0.36, -0.38]], pen: [[0.82, 0.36, 0.17], [0.74, 0.27, -0.26]] };
 
 /* both arms reach for a point; the arm grows a little when it is just too short, as in a cartoon */
 const ax = V(0, 0, 0), bx = V(0, 0, 0), pole = V(0, 0, 0), tmp = V(0, 0, 0);
-function reach(M, target, g) {
+function reach(M, target, g, on) { // on: how far the hand is over the table, 0 to 1; the elbow comes up with it
   const max = (M.l1 + M.l2) * 1.32; tmp.copy(target).sub(M.at); let d = tmp.length(); if (d > max) { tmp.multiplyScalar(max / d); d = max; } const far = Math.max(1, d / ((M.l1 + M.l2) * 0.985)), a = M.l1 * far, b = M.l2 * far; d = Math.max(d, Math.abs(a - b) + 0.02);
-  ax.copy(tmp).normalize(); pole.set((M.wing ? 0.6 : 1) * g, -0.45, 0.05); pole.addScaledVector(ax, -pole.dot(ax)).normalize(); // elbows out and down
+  ax.copy(tmp).normalize(); pole.set((M.wing ? 0.6 : 1) * g, lerp(-0.45, 0.35, on), lerp(0.05, -0.3, on)); pole.addScaledVector(ax, -pole.dot(ax)).normalize(); // elbows out and down
   const c = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1), s = Math.sqrt(1 - c * c); bx.copy(ax).multiplyScalar(c).addScaledVector(pole, s);
   return { up: bx.clone(), fore: tmp.clone().addScaledVector(bx, -a).normalize(), far };
 }
 
 export function makeActor(i, place, kit, C) { // C: a character from cast(); kit: { cloth, card }
   const root = new THREE.Group(), body = new THREE.Group(), hand = new THREE.Group(); root.add(body); body.add(hand);
-  const K = SIZE[C.id] || 1.2, lift = clamp(0.98 - (C.info.face.eye.y - (C.info.sitDrop ?? 0.16)) * K - SEAT, 0, 0.3), SY = SEAT + lift; // somebody small sits on a cushion, so every face is at the same height
-  if (lift > 0.03) { const L = []; P(L, RB(0.66, lift + 0.05, 0.66, 0.06), '#8e2f45'); P(L, RB(0.68, 0.03, 0.68, 0.012), '#e0b04c', [0, 0.01, 0]); const m = new THREE.Mesh(merge(L), kit.cloth); m.position.y = SEAT + lift / 2 - 0.02; m.castShadow = m.receiveShadow = !kit.light; root.add(m); }
-  C.root.scale.setScalar(K); C.root.position.y = SY; C.root.rotation.y = Math.PI / 2; body.add(C.root); // the film's seats look along x
+  const K = SIZE[C.id] || 1.2, lift = clamp(0.98 - (C.info.face.eye.y - (C.info.sitDrop ?? 0.16)) * K - SEAT, 0, 0.3) + (UP[C.id] || 0), SY = SEAT + lift, BX = BACK[C.id] || 0; // somebody small sits on a cushion, so every face is at the same height
+  if (lift > 0.03) { const L = []; P(L, RB(0.66, lift + 0.05, 0.66, 0.06), '#8e2f45'); P(L, RB(0.68, 0.03, 0.68, 0.012), '#e0b04c', [0, 0.01, 0]); const m = new THREE.Mesh(merge(L), kit.cloth); m.position.set(-BX, SEAT + lift / 2 - 0.02, 0); m.castShadow = m.receiveShadow = !kit.light; root.add(m); }
+  C.root.scale.setScalar(K); C.root.position.set(-BX, SY, 0); C.root.rotation.y = Math.PI / 2; body.add(C.root); // the film's seats look along x
   const card = kit.card ? kit.card() : null; if (card) hand.add(card);
-  const B = C.bones, wp = n => B[n].getWorldPosition(V(0, 0, 0)), arm = {}; C.root.removeFromParent(); const r0 = C.root.rotation.y; C.root.rotation.y = 0; C.root.scale.setScalar(1); C.root.position.y = 0;
+  const B = C.bones, wp = n => B[n].getWorldPosition(V(0, 0, 0)), arm = {}; C.root.removeFromParent(); const r0 = C.root.rotation.y; C.root.rotation.y = 0; C.root.scale.setScalar(1); C.root.position.set(0, 0, 0);
   for (const b of Object.values(B)) { b.quaternion.identity(); b.scale.setScalar(1); b.position.copy(b.userData.rest); } C.root.updateMatrixWorld(true);
   for (const s of ['L', 'R']) { const a = wp('arm' + s), f = wp('fore' + s), l1 = f.distanceTo(a), full = TIP[C.id] * 0.9 - l1, size = Math.min(1, 0.5 / full); arm[s] = { at: a.clone(), l1, l2: full * size, size, wing: C.info.kind === 'wings', fore: B['fore' + s].userData.rest.clone(), hand: B['hand' + s].userData.rest.clone() }; }
   const clothes = dress(C, place, kit); // measured and dressed standing up, as the characters were drawn
-  C.root.rotation.y = r0; C.root.scale.setScalar(K); C.root.position.y = SY; body.add(C.root);
+  C.root.rotation.y = r0; C.root.scale.setScalar(K); C.root.position.set(-BX, SY, 0); body.add(C.root);
   C.pose('sit', { instant: true });
   const wings = C.info.kind === 'wings' || C.info.kind === 'fins', F = C.face, b = C.body, drop = C.info.sitDrop ?? 0.16;
   const target = V(0, 0, 0), HANG = C.hang;
-  const A = { i, C, root, body, hand, card, clothes };
+  const A = { i, C, back: BX, root, body, hand, card, clothes };
   A.pose = (p, t) => {
     /* face */
     const up = Math.max(0, p.brow), down = Math.max(0, -p.brow), shut = p.lid > 0.86;
@@ -57,9 +63,13 @@ export function makeActor(i, place, kit, C) { // C: a character from cast(); kit
     for (const [s, k, q] of [['R', 1, p.armA], ['L', -1, p.armB]]) { // the film's +z is the character's own right
       const g = -k, c = Math.cos(q[1]); let x = 0.1 + c * Math.cos(q[0]) * 0.66, y = 0.44 + Math.sin(q[1]) * 0.66, z = k * (0.5 - c * Math.sin(q[0]) * 0.66);
       for (const n in GRIP) if (p[n] > 0) { const G = GRIP[n][k > 0 ? 0 : 1]; x = lerp(x, G[0], p[n]); y = lerp(y, G[1], p[n]); z = lerp(z, G[2], p[n]); }
-      target.set(-z / K, (y - SY) / K + drop - p.bob, x / K); const M = arm[s], fit = C.entry.fit, v = (target.y - fit.y0) / (fit.y1 - fit.y0);
+      /* a hand is either short of the table or on top of it, never in it: 0.575 is where the edge begins, seen from the stool */
+      const M = arm[s], [far, thick] = PALM[C.id], dip = Math.max(0, p.lean), rest = 0.2 + thick + dip * 0.5, edge = 0.575 - far - dip * 0.35; // leaning in brings the hands forward and down
+      if (M.wing && x > edge && y < rest + 0.12) x = lerp(edge, x, clamp((y - rest) / 0.12, 0, 1)); // wings rest in the lap: up on the table they would cover the beak
+      const on = clamp((x - edge + 0.075) / 0.1, 0, 1); if (y < rest && !M.wing) y = lerp(y, rest, on);
+      target.set(-z / K, (y - SY) / K + drop - p.bob, (x + BX) / K); const fit = C.entry.fit, v = (target.y - fit.y0) / (fit.y1 - fit.y0);
       if (v < 1.05) { const deg = Math.atan2(target.x, target.z) * 57.3, r = Math.hypot(target.x, target.z) || 1e-3, q = fit.at(clamp(v, 0, 1), deg, M.wing ? 0.24 : 0.15), R = Math.hypot(q.x, q.z); if (r < R) { target.x *= R / r; target.z *= R / r; } } // never inside the tummy
-      const w = reach(M, target, g);
+      const w = reach(M, target, g, M.wing ? 0 : on * clamp((1 - y) / 0.25, 0, 1));
       b['a' + s][0] = w.up.x * g; b['a' + s][1] = w.up.y; b['a' + s][2] = w.up.z; b['f' + s][0] = w.fore.x * g; b['f' + s][1] = w.fore.y; b['f' + s][2] = w.fore.z;
       b['curl' + s] = p.curl ?? 0.35; b['point' + s] = p.point ? 1 : 0; b['palm' + s] = 0; b['fan' + s] = wings ? 0.1 : 0; grip[s] = w.far;
     }
