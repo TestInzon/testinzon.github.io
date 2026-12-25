@@ -41,7 +41,7 @@ function down(p, id, now){
 /* ── who the results wait for ── */
 function state(room, now, away){
   var pl = (room && room.players) || {}, need = Object.keys(pl).filter(function(id){
-    return pl[id] && !pl[id].isBot && down(pl[id], id, now) < GONE_MS && !(away && away(id) >= AWAY_MS);
+    return pl[id] && !pl[id].isBot && !(root.TPLate && root.TPLate.is(room, id)) && down(pl[id], id, now) < GONE_MS && !(away && away(id) >= AWAY_MS);
   });
   var ready = need.filter(function(id){ return pl[id].rd === (room.round || 1); });
   return { need: need, ready: ready, all: need.length > 0 && ready.length === need.length };
@@ -50,7 +50,7 @@ function state(room, now, away){
    first (recapEndsAt, as before). film: how long the match's ending is shown before
    all that (Stamp the Word); everybody's results and podium come that much later. */
 function stamp(room, final, now, film){
-  var n = Object.keys((room && room.players) || {}).length, podium = final && n >= 2, show = RRG.recapMs, from = now + (final && film || 0);
+  var n = (root.TPLate ? root.TPLate.ids(room) : Object.keys((room && room.players) || {})).length, podium = final && n >= 2, show = RRG.recapMs, from = now + (final && film || 0);
   return { beatWindowMs: podium ? show : OPEN_MS, recapEndsAt: podium ? from + show : null, beatEndsAt: from + OPEN_MS + (podium ? show : 0) };
 }
 /* The scoreboard's own movements keep the pace they had (RRG.beatMs), from the
@@ -124,6 +124,8 @@ function tick(room){
   var open = !page.hold(room, now), manage = page.manage(), mine = (room.players[me] || {}).rd === (room.round || 1);
   var alone = st.need.length === 1 && st.need[0] === me, key = room.beatEndsAt + "|" + (room.round || 1);
   if (shown.key !== key || shown.open !== open) shown = { key: key, open: open, at: Date.now() };
+  /* whoever waits for the next match has nothing to be ready for (late.js) */
+  if (root.TPLate && root.TPLate.is(room, me) && !manage){ hide(); return at; }
   var bar = $("rdBar");
   bar.classList.toggle("podium", !open);
   bar.classList.toggle("alone", alone);

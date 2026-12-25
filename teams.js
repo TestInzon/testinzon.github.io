@@ -27,7 +27,8 @@
 (function(root){
   "use strict";
   //__TM_PURE_START__
-  function ids(room){ return Object.keys((room && room.players) || {}).sort(function(x, y){
+  // v2.275.0: whoever waits for the next match has no team in this one (late.js)
+  function ids(room){ return (root.TPLate ? root.TPLate.ids(room) : Object.keys((room && room.players) || {})).sort(function(x, y){
     var a = room.players[x], b = room.players[y];
     return (a.joinedAt || 0) - (b.joinedAt || 0) || (x < y ? -1 : 1);
   }); }

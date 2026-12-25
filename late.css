@@ -1,0 +1,16 @@
+/* late.css — v2.275.0 · the line for whoever waits for the next match (late.js): the
+   first thing on the page, over the race, the count and the results alike. */
+.late-note{ display:flex; align-items:center; gap:12px; margin:0 0 14px; padding:12px 16px; border-radius:16px;
+  background:var(--comic-gold); color:#101318; border:2.5px solid #101318; box-shadow:var(--shadow-1); }
+.late-note.hidden{ display:none; }
+.late-note p{ margin:0; line-height:1.4; color:inherit; text-wrap:pretty; }
+.late-note b{ font-weight:800; }
+.late-ic{ flex:none; width:28px; height:28px; animation:lateTurn 6s cubic-bezier(.6,0,.3,1) infinite; }
+@keyframes lateTurn{ 0%, 82%{ transform:none; } 100%{ transform:rotate(180deg); } }
+/* the line says it all: nobody here waits for "the others", and a clock without a time is just a dash */
+body.is-late #waitingPanel > .px-h, body.is-late .wait-clock.no-time{ display:none; }
+/* between two rounds there is no race to look at yet */
+body.late-count #waitingPanel{ display:none; }
+@media (prefers-reduced-motion:reduce){ .late-ic{ animation:none; } }
+/* the ✕ steps out of a round one is typing; whoever watches has Leave game */
+body.is-late #roundExitBtn{ display:none !important; }

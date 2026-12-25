@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.275.0] — 2026-12-26 AEDT — Whoever comes while a match is on waits in the room
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, a thumbs-up on "Latecomers wait in the room and join when the match ends". **Files:** late.js, late.css (NEW), fast-victorious.html, stamp.html, teams.js, ready.js, app-common.js, tests/check-v22750.js (NEW), check-v2640.js, check-v2-scripts.js. EN + KO. No Firebase change: the rules in force let each player write their own seat.
+
+- **Fast & Victorious and Stamp the Word:** a code or a link to a match that has started used to be turned away. Now the newcomer takes a free seat, sees the race, the results and the chat, and plays from the next match. A gold line at the top says so all the time: "You're in next. Round 2 of 3 is on now, and you join when this match ends."
+- **Nobody else is held up:** a latecomer has no car, team, place on the podium or say in Ready until they play. The chat says "... joined the room and plays from the next match", the list says "In next".
+- **When the match ends** they are in the lobby like everyone, with a team when there are teams, or straight in when the host plays again.
+- **If everybody who was playing leaves,** whoever waits gets the lobby and can start, instead of watching an empty road. Somebody whose line dropped gets a minute to come back first. This also frees a player who sat a round out and was then left alone.
+- **Somebody whose own line dropped** can come back by the link or the code into their own seat, mid-round. The same person on a second page is told that they are already in.
+- **Two people leaving right after each other** (the host and the next in line) could leave a host behind whom nobody could reach, and the room stood still for good. Whoever leaves now goes by the room as it is at that moment. Stamp also noticed a missing host only every 15 seconds; now at once. Found while trying the line above; Fast & Victorious and Stamp the Word.
+- A full room (ten) still says it is full.
+- Corrected: who sat a round out was told "back in from the next lobby"; it is the next round.
 ## 🚀 [2.274.0] — 2026-12-26 AEDT — Stamp the Word: the ending's words stay clear of the name plates
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Found by:** looking at the ending frame by frame. **Files:** stamp-cine.js, stamp-cine.css, stamp-cine3d.js, assets/stamp-film (two pictures), tests/check-v22690.js. No Firebase change.

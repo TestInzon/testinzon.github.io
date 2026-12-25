@@ -60,7 +60,7 @@ for (const [p, s] of Object.entries(pages)){
   // Chat: system lines are stored by key; a reload is not a new arrival.
   check(p + ": no system line is stored pre-translated", !/chatPushEvent\(RRG\.t\(/.test(s) && /function chatPushEventT\(key, params\)/.test(s));
   check(p + ": a reload that takes back its own seat does not announce a join",
-    /function mpAttachRoom\(ref, code, isHost, name, returning\)/.test(s) && /if \(!returning\) chatPushEventT\("sd\.joinedRoom"/.test(s) &&
+    /function mpAttachRoom\(ref, code, isHost, name, returning, waits\)/.test(s) && /if \(!returning\) chatPushEventT\(waits \? "late\.joined" : "sd\.joinedRoom"/.test(s) &&
     /mpAttachRoom\(mpState\.db\.ref\("rooms\/" \+ s\.code\), s\.code, room\.hostId === s\.playerId, s\.name \|\| players\[s\.playerId\]\.name \|\| "Player", true\)/.test(s));
   check(p + ": chat lines redraw on a language switch", /div\.__tpEvent\) div\.textContent = chatEventLine\(div\.__tpEvent\)/.test(s));
   // Run the reader-side line builder: a Korean reader sees Korean for a keyed line.
