@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.123.0] — 2026-12-25 AEDT — The "13 Pages is busy" note is readable on a phone
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.122.0). **Found by:** using up each limit on the private copy and looking at the phone. **Files:** shell-pills.css, app.css, origin.html, tests/check-v21220.js, tests/limits.js.
+
+- **Fixed:** when all 100 places are taken, the note was squeezed to half a phone's width, one or two words a line, over the main button. It uses the whole width now and sits above that button. The unlock messages had the same fault waiting for a longer text.
+- **Why it slipped through:** its words had been checked, but nobody had looked at it on a phone.
+- **Check:** `check-v21220` fails if a centred note has no width of its own.
+
+---
+
 ## 🚀 [2.122.0] — 2026-12-25 AEDT — Every limit is listed, and checked before a crowd meets it
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.121.0). **Asked by:** the owner, 25 Dec 2026, on learning late that only five sign-in links a day could go out: limits belong in testing the journey, and "let's prevent me needing to find it first before you do". **Files:** tests/limits.js (NEW), tests/check-v21220.js (NEW), app-common.js. EN + KO.

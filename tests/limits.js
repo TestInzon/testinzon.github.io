@@ -38,7 +38,7 @@ const limits = [
   { id: "traffic", what: "GitHub Pages traffic, GB a month (a soft limit)", max: 100, need: c => c.inOneDay * c.nightsInMonth * 0.0071, source: PAGES, read: R,
     quiet: "Beyond it GitHub may not serve the site, or writes to the owner. A first visit to every page is 7.1 MB (measured Dec 25, 2026)." },
   { id: "size", what: "GitHub Pages site size, GB", max: 1, need: () => 0.09, source: PAGES, read: R, quiet: "Ours is 0.09 GB." },
-  { id: "builds", what: "GitHub Pages releases an hour (a soft limit)", max: 10, need: () => 4, source: PAGES, read: R, quiet: "Only we notice: a release may come late. Keep a launch hour to a few." },
+  { id: "builds", what: "GitHub Pages releases an hour (a soft limit)", max: 10, need: () => 4, source: PAGES, read: R, quiet: "Only we notice: a release may come late. Dec 25, 2026 had nine in 80 minutes; in the launch hour, make as few as possible." },
   { id: "umami", what: "Umami events a month, free plan (then it stops counting until the next month)", max: 100000, need: c => c.inOneDay * c.nightsInMonth * 12, source: "https://umami.is/pricing", read: R, quiet: "Only the owner's figures stop; players notice nothing." },
   { id: "goatcounter", what: "GoatCounter, free (\"reasonable public usage\", no figure)", max: null, source: "https://www.goatcounter.com/", read: R, quiet: "Only the owner's figures." },
   { id: "fonts", what: "Google Fonts (no figure found; their FAQ page would not open for us)", max: null, source: "https://fonts.google.com/faq", read: R, quiet: "Without them the pages use the phone's own letters." },

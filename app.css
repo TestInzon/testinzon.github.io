@@ -1337,7 +1337,7 @@ html.rrg-booted #homeMain.hidden{ display:block !important; }
 .rrg-toast{ position:fixed; left:50%; bottom:22px; transform:translate(-50%, 8px); z-index:1500;
   background:var(--panel); color:var(--ink); border:1px solid var(--accent); border-radius:var(--radius-pill);
   box-shadow:var(--pill-shadow); padding:10px 18px; font-weight:600; font-size:.95rem;
-  opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; max-width:92vw; text-align:center; }
+  opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; width:max-content; max-width:92vw; text-align:center; }
 .rrg-toast.show{ opacity:1; transform:translate(-50%, 0); }
 /* The profile achievements section: the whole registry, earned
    entries full-colour with date + program, the rest greyed. */

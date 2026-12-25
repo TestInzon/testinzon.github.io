@@ -52,4 +52,8 @@ limits.flatMap(l => l.seen || []).forEach(k => { const m = word(k); if (m) check
 check("Google sign-in tells a used-up limit from a failure", /RRG\.overLimit\(e\) \? "google\.limit" : "google\.failed"/.test(app));
 { const f = new Function("RRG", /RRG\.overLimit = function[^\n]+/.exec(app)[0] + "return RRG.overLimit;")({});
   check("a used-up limit is known by code or words", f({ code: "auth/too-many-requests" }) && f({ code: "auth/quota-exceeded" }) && f({ message: "QUOTA_EXCEEDED : Exceeded daily quota for email sign-in." }) && !f({ code: "auth/network-request-failed" }) && !f(null)); }
+// 5. v2.123.0: the note a full site shows was squeezed to half a phone's width:
+// a box placed at left:50% only gets half the screen unless it is given a width.
+{ const bad = []; files.forEach(f => { for (const m of src[f].replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/position:\s*fixed/.test(m[2]) && /left:\s*50%/.test(m[2]) && /max-width/.test(m[2]) && !/(^|[;\s])width:/.test(m[2])) bad.push(f + " " + m[1].trim().split("\n").pop()); });
+  check("a centred note has a width of its own, or a phone squeezes it: " + bad.join(", "), !bad.length); }
 console.log((fail ? "FAILED" : "OK") + " check-v21220: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
