@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.393.0] — 2026-12-26 AEDT — Wommy, Finn, Lumi, Roo and Wally in finer 3D
+
+- **Asked by:** the owner, 25 and 26 Dec 2026: the avatars recreated in
+  Blender, with the shadows of the originals.
+- 🐨 Five faces are drawn from 3D models now, each with its accessories, every
+  colour and eye colour. The soft light and shade is measured on the
+  originals, so they sit beside the other five as before.
+- 🧢 Each accessory is a picture of its own over the bare face, as before:
+  no picture for every combination, about the same weight.
+- No Firebase change. Revert point: v2.392.0 (its pictures are the originals).
+- **Checks:** check-v23500, 23590, 22080, 21730; every hat and colour looked
+  at, small sizes on light and dark. Real phones unchecked. Koda, Paddy,
+  Sunny, Maggie and Kiki follow.
+
 ## 🚀 [2.392.0] — 2026-12-26 AEDT — The bell at the top right sounds warm
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "The bell sounds really eerie on click and off click." **Files:** sfx.js, assets/sfx/k-hello.mp3, assets/sfx/k-bye.mp3 (k-bell.mp3 and k-bell-off.mp3 are gone), tools/kenney-sounds.py, tests/bell.mjs, tests/check-v23180.js. No Firebase change.

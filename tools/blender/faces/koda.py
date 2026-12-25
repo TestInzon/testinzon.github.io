@@ -48,13 +48,13 @@ def own(c):
         fur('fur_ear',V,F,c.n(150000),out,ed,lambda p,q:np.tile(lin(C['fur'])*.95,(len(p),1)),c.mf,lambda p,isin=isin:~isin(p)&(hf(p)>-.05),seed=3+s,clump=.6,clumps=c.n(3500),tilt=1.32)
         fur('fuzz_ear',V,F,c.n(90000),lambda p,nn,ce=ce,s=s:(p-(ce+np.array([-s*.9,0,.9])))+np.array([0,0,-.3]),lambda p:np.full(len(p),.26),lambda p,q:np.tile(lin(C['ear']),(len(p),1)),c.mf,lambda p,isin=isin:isin(p)&(hf(p)>0),seed=9+s,clump=.6)
 # ---------- hat ----------
-HAT=dict(at=(-.02,.14,-.12),tilt=-31)
+HAT=dict(at=(-.02,.10,-.17),tilt=-31)
 def frame():
     a=math.radians(HAT['tilt']); R=np.array([[1,0,0],[0,math.cos(a),-math.sin(a)],[0,math.sin(a),math.cos(a)]]); return R,np.array(HAT['at'])
 def hatlocal(p): R,o=frame(); return (p-o) @ R
 def fabric(name,col,rings,scale=26):
     m=N(name); tc=m.n('TexCoord'); w1=m.n('TexNoise',ins={'Vector':tc.outputs['Object'],'Scale':3.2,'Detail':4}); w2=m.n('TexNoise',ins={'Vector':tc.outputs['Object'],'Scale':scale,'Detail':3}); a=attr(m,'Col').outputs['Color']
-    c1=m.mix(m.step(.35,.7,w1.outputs[0]),a,m.mix(1.,a,(1.16,1.14,1.12),'MULTIPLY')); c1=m.mix(m.math('MULTIPLY',m.step(.45,.62,w2.outputs[0]),.30),c1,m.mix(1.,c1,(.72,.72,.76),'MULTIPLY')); b=m.n('Bump',ins={'Strength':.4,'Distance':.02,'Height':w2.outputs[0]}); m.bsdf(Base_Color=c1,Roughness=.9,Specular_IOR_Level=.1,Sheen_Weight=.35,Normal=b.outputs[0]); return m.m
+    c1=m.mix(m.step(.35,.7,w1.outputs[0]),a,m.mix(1.,a,(1.16,1.14,1.12),'MULTIPLY')); c1=m.mix(m.math('MULTIPLY',m.step(.42,.62,w2.outputs[0]),.55),c1,m.mix(1.,c1,(.72,.72,.76),'MULTIPLY')); b=m.n('Bump',ins={'Strength':.8,'Distance':.03,'Height':w2.outputs[0]}); m.bsdf(Base_Color=c1,Roughness=.9,Specular_IOR_Level=.1,Sheen_Weight=.35,Normal=b.outputs[0]); return m.m
 def buckethat(c,col='9478A8'):
     # half profile: inside of the crown, band, brim (over and under)
     crown=[(1e-4,3.62),(.45,3.60),(.95,3.55),(1.42,3.36),(1.76,3.0),(1.96,2.52),(2.12,1.95),(2.24,1.28),(2.36,.92),(2.40,.82)]
@@ -65,7 +65,7 @@ def buckethat(c,col='9478A8'):
     wob=.030*np.sin(3*a+.7)[None]*ss(2.4,3.3,rr)+.012*np.sin(7*a)[None]*ss(2.4,3.3,rr); V[...,2]+=wob; V[...,:2]*=(1+.012*np.sin(2*a+1)[None]*ss(0,2,rr))[...,None]
     pf=field(V.reshape(-1,3),1.4,77).reshape(V.shape[:2])*.035*top[:,None]; V[...,2]+=pf
     # stitched rings on the brim, a seam at the band, two seams over the crown
-    s=(t-d[len(crown)])/.135; ring=np.exp(-((s-np.round(s))/.17)**2)*(br|un); seam=np.exp(-((t-d[len(crown)-1]-.02)/.022)**2); H=-(ring*.022+seam*.05); V[...,2]+=H[:,None]; dark=np.clip(.55*ring+.95*seam,0,1)[:,None]*np.ones(k)[None]
+    s=(t-d[len(crown)])/.135; ring=np.exp(-((s-np.round(s))/.20)**2)*(br|un); seam=np.exp(-((t-d[len(crown)-1]-.02)/.030)**2)+.75*np.exp(-((t-d[3]-.0)/.028)**2)+.45*np.exp(-((t-d[len(crown)-1]+.16)/.020)**2); H=-(ring*.022+seam*.05); V[...,2]+=H[:,None]; dark=np.clip(.72*ring+.98*seam,0,1)[:,None]*np.ones(k)[None]
     I=np.arange(len(pr)*k).reshape(-1,k); F=np.stack([I[:-1],np.roll(I[:-1],-1,1),np.roll(I[1:],-1,1),I[1:]],-1).reshape(-1,4); R,o=frame(); cl=lin(col)[None]*(1-dark.reshape(-1,1)*.75)**np.array([1,1.1,.9]); cl[np.repeat(un,k)]*=.62
     vcol(mesh('hat',V.reshape(-1,3) @ R.T+o,F,fabric('hat',col,8,34)),'Col',cl)
 def hatkeep(p): q=hatlocal(p); r=np.hypot(q[:,0],q[:,1]); return ~((q[:,2]>.72)&(r<2.5))

@@ -197,11 +197,11 @@ def inside(p,pts,soft=.06,rough=0.,seed=0):
     if rough: d=d+rough*(field(p,7,seed+3)*.6+field(p,16,seed+4)*.4)
     return ss(soft,-soft,d)*(p[:,1]<.2)
 def mirror(pts,axis): return [(2*axis-x,y) for x,y in pts]
-def mandible(name,u,y,w,ztop,zedge,power,mat,colour,n=130,m=150,cx=0.,upper=True,roundness=.5,rounds=3,drop=None,groove=None):
+def mandible(name,u,y,w,ztop,zedge,power,mat,colour,n=130,m=150,cx=0.,upper=True,roundness=.5,rounds=3,drop=None,groove=None,bell=0.):
     """half a beak: sections from the root (first) to the tip (last). ztop = ridge (or keel), zedge = the biting edge, both in picture rows; power = how pointed the section is"""
     t=np.linspace(0,1,n); f=lambda v:P(np.array(u,float),np.array(v,float))(t); Y,W_=f(y),np.maximum(f(w),.004); T_,E_=Z(f(ztop)),Z(f(zedge)); pw=f(power) if np.ndim(power) else np.full(n,power); a=np.linspace(0,1,m//2); s=np.sin((a*2-1)*np.pi/2); R=[]
     for i in range(n):
-        o=np.stack([cx+s*W_[i],np.full(len(s),Y[i]),E_[i]+(T_[i]-E_[i])*(1-np.abs(s)**pw[i])],1); q=np.stack([cx+s[::-1]*W_[i]*.97,np.full(len(s),Y[i]),E_[i]+(E_[i]-T_[i])*.10*(1-np.abs(s)**2)],1); 
+        o=np.stack([cx+s*W_[i],np.full(len(s),Y[i]),E_[i]+(T_[i]-E_[i])*((1-np.abs(s)**pw[i])*(1-bell*(1-t[i]))+bell*(1-t[i])*(.5+.5*np.cos(np.pi*s)))],1); q=np.stack([cx+s[::-1]*W_[i]*.97,np.full(len(s),Y[i]),E_[i]+(E_[i]-T_[i])*.10*(1-np.abs(s)**2)],1); 
         if drop is not None: dz=drop(o[:,0]-cx,t[i]); o[:,2]+=dz*(np.abs(s)**2); q[:,2]+=dz[::-1]*(np.abs(s)**2)
         R.append(np.r_[o,q])
     R=np.array(R); k=R.shape[1]; V=np.r_[R.reshape(-1,3),R[0].mean(0)[None],R[-1].mean(0)[None]]; I=np.arange(n*k).reshape(n,k); F=np.stack([I[:-1],np.roll(I[:-1],-1,1),np.roll(I[1:],-1,1),I[1:]],-1).reshape(-1,4); e=len(V)-1; F=np.r_[F,np.stack([I[-1],np.roll(I[-1],-1),np.full(k,e),np.full(k,e)],1)]; 

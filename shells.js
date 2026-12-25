@@ -84,8 +84,8 @@
   function face(id, look, plain){
     var on = wearing(id, look), e = eyeOf(look), c = on.length === 1 && on[0][0] === "own" ? on[0][1] : null;
     if (!COLS[id]) return "";
-    if (c !== null) return c || e ? "avatars/looks/" + id + (c ? "-" + c : "") + (e ? "-" + e : "") + ".webp?v=3" : "";
-    var src = "avatars/" + id + ".webp?v=7#wear=" + on.map(function(p){ return p.join("."); }).join("+") + (e ? "~" + e : "");      // no picture of its own: put together below
+    if (c !== null) return c || e ? "avatars/looks/" + id + (c ? "-" + c : "") + (e ? "-" + e : "") + ".webp?v=4" : "";
+    var src = "avatars/" + id + ".webp?v=8#wear=" + on.map(function(p){ return p.join("."); }).join("+") + (e ? "~" + e : "");      // no picture of its own: put together below
     return root.TPWear && !plain ? root.TPWear.src(src) : src;
   }
   function lookKey(l){ l = l || {}; var a = l.acc || {}; return [l.col || "", l.ride || "", l.eye || "", l.off || ""].concat(Object.keys(a).sort().map(function(k){ return k + ":" + a[k]; })).join("|").replace(/^\|+$/, ""); }
@@ -356,7 +356,7 @@
      avatars/wear/ (the bare character, each piece in each colour, each colour of eyes), and kept on this device. Until it
      is there the <img> asks for an address that ends in #wear=..., which shells.css keeps unseen: never a bare head. */
   root.TPWear = (function(){
-    var FACE_KEEP = "tp_face|1|", MOST = 40, V = "?v=1", known = {}, asked = {};
+    var FACE_KEEP = "tp_face|2|", MOST = 40, V = "?v=2", known = {}, asked = {};
     function get(k){ try { return localStorage.getItem(FACE_KEEP + k); } catch(e){ return null; } }
     function put(k, v){
       for (var tries = 0; tries < 3; tries++) try {
@@ -387,10 +387,10 @@
     // the same, large, for the close look at a face (character.js): the pictures to lay over each other, or null where the usual ones do
     function big(id, look){
       var p = parts(root.TPShellsCore.face(id, look, true)), e = eyeOf(look); if (!p) return null; if (e) p.pop();
-      return p.map(function(f){ return f.replace("wear/", "wear/big/"); }).concat(e ? "avatars/big/" + id + "-e-" + e + ".webp?v=3" : []);
+      return p.map(function(f){ return f.replace("wear/", "wear/big/"); }).concat(e ? "avatars/big/" + id + "-e-" + e + ".webp?v=4" : []);
     }
     // always a list, also for somebody who wears only what the character always had
-    function large(id, look){ var c = colourOf(id, look), e = eyeOf(look), p = "avatars/big/" + id; return big(id, look) || [p + ".webp?v=3"].concat(c ? p + "-" + c + ".webp?v=3" : [], e ? p + "-e-" + e + ".webp?v=3" : []); }
+    function large(id, look){ var c = colourOf(id, look), e = eyeOf(look), p = "avatars/big/" + id; return big(id, look) || [p + ".webp?v=4"].concat(c ? p + "-" + c + ".webp?v=4" : [], e ? p + "-e-" + e + ".webp?v=4" : []); }
     return { parts: parts, big: big, large: large, src: function(src){
       if (known[src]) return known[src];
       var k = src.split("#wear=").join("|").replace(/^.*\/|\.webp[^|]*/g, ""), was = get(k);
@@ -678,7 +678,7 @@
     if (!calm){ calm = Date.now(); return; }
     if (Date.now() - calm >= 1600) popShow();
   }
-  function saying(){ return '<li><img src="avatars/turtle.webp?v=7" alt="" width="40" height="40"><span>' + esc(w("pop1")) + '</span></li><li><img src="avatars/looks/koala-sun.webp?v=3" alt="" width="40" height="40"><span>' + esc(w("pop2")) + "</span></li>"; }
+  function saying(){ return '<li><img src="avatars/turtle.webp?v=8" alt="" width="40" height="40"><span>' + esc(w("pop1")) + '</span></li><li><img src="avatars/looks/koala-sun.webp?v=4" alt="" width="40" height="40"><span>' + esc(w("pop2")) + "</span></li>"; }
   function popShow(){
     var room = inRoom(), el = document.createElement("div"), back = document.activeElement;
     el.className = "tc-backdrop sh-pop"; el.id = "shPop";

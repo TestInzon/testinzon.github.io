@@ -5,11 +5,11 @@
 "use strict";
 const fs = require("fs"), path = require("path"), crypto = require("crypto"), root = path.join(__dirname, "..");
 let pass = 0, fail = 0; const check = (n, ok) => { if (ok) pass++; else { fail++; console.log("FAIL  " + n); } };
-const VERSION = "7";
-const SUMS = { dolphin: "262097c6b298536f", wombat: "513849d787233be8", turtle: "b983b8c84e82e98f", cockatoo: "935bb0ae7d46df3f", koala: "a976153cdc1879a7", platypus: "a940e029b5a44e90", kookaburra: "599f09a147261987", magpie: "d42fe7493c0db78d", kangaroo: "f56ac575966bfa84", wallaby: "c31d4f38bbf689b3" };
+const VERSION = "8";
+const SUMS = { dolphin: "adfe6062e3b30574", wombat: "79d98a0817bf0119", turtle: "77fb13b025c2d4b8", cockatoo: "935bb0ae7d46df3f", koala: "a976153cdc1879a7", platypus: "a940e029b5a44e90", kookaburra: "599f09a147261987", magpie: "d42fe7493c0db78d", kangaroo: "44f81896dd58bc67", wallaby: "713bb0613be789e5" };
 // v2.316.0: the pages show the .webp beside each PNG (a fifth of the size, looked at enlarged side by side); the PNG stays as the master. After a PNG changed: python3 tools/heads.py.
-const LIGHT = { cockatoo: "c323d3e6d91d69d1", dolphin: "ce06ae034235f65d", kangaroo: "91fbdb5411c67db9", koala: "f0d7c024b9de8e9b", kookaburra: "08fa99a1f1e4b502", magpie: "0d786a9f04d951f3", platypus: "98e1667f1ddb7e5f", turtle: "eae421ea41f2792d", wallaby: "df153a49b80a89c9", wombat: "d1493347448bf989" };
-const FROM = { dolphin: "262097c6b298536f", wombat: "513849d787233be8", turtle: "b983b8c84e82e98f", cockatoo: "935bb0ae7d46df3f", koala: "a976153cdc1879a7", platypus: "a940e029b5a44e90", kookaburra: "599f09a147261987", magpie: "d42fe7493c0db78d", kangaroo: "f56ac575966bfa84", wallaby: "c31d4f38bbf689b3" };   // the PNG each was made from (tools/heads.py writes both lines)
+const LIGHT = { cockatoo: "c323d3e6d91d69d1", dolphin: "849c56339f2432a0", kangaroo: "905c03eb5efd2e1e", koala: "f0d7c024b9de8e9b", kookaburra: "08fa99a1f1e4b502", magpie: "0d786a9f04d951f3", platypus: "98e1667f1ddb7e5f", turtle: "3ffc5fa1c5b75c4d", wallaby: "6dce610c5d5c900c", wombat: "41396b3167166aa8" };
+const FROM = { dolphin: "adfe6062e3b30574", wombat: "79d98a0817bf0119", turtle: "77fb13b025c2d4b8", cockatoo: "935bb0ae7d46df3f", koala: "a976153cdc1879a7", platypus: "a940e029b5a44e90", kookaburra: "599f09a147261987", magpie: "d42fe7493c0db78d", kangaroo: "44f81896dd58bc67", wallaby: "713bb0613be789e5" };   // the PNG each was made from (tools/heads.py writes both lines)
 const ids = Object.keys(SUMS);
 const wide = b => { const k = b.toString("latin1", 12, 16); return k === "VP8X" ? [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)] : k === "VP8L" ? [1 + (b.readUInt32LE(21) & 16383), 1 + (b.readUInt32LE(21) >> 14 & 16383)] : [b.readUInt16LE(26) & 16383, b.readUInt16LE(28) & 16383]; };
 for (const id of ids){ const b = fs.readFileSync(path.join(root, "avatars", id + ".png"));
