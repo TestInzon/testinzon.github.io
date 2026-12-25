@@ -1,7 +1,7 @@
 /* vehicles3d.js : what a character can ride instead of its own car.
    x forwards, y up, z across. Every one keeps inside a lane: 3.8 long, 2.2 wide, 3.0 high. Looks only.
    They take the colours of the character's own car, so everybody's looks like theirs. */
-import { THREE, P, merge, rod, box, cyl, ball, cone, put, HP, TAU, clamp } from './podium3d-kit.js?v=1';
+import { THREE, P, merge, rod, box, cyl, ball, cone, put, HP, TAU, clamp } from './podium3d-kit.js?v=2';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: 0 }), TWO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: THREE.DoubleSide });
 const RB = (L, w, h, d, r, c, p, q) => P(L, new RoundedBoxGeometry(w, h, d, 4, r), c, p, q);

@@ -79,12 +79,12 @@ export const KIND_POSES = {
   fins: { clap: { L: { a: [.50, -.60, .62], f: [-.55, .10, .83] }, R: { a: [.50, -.60, .62], f: [-.55, .10, .83] } }, think: { L: { a: [.55, -.45, .70], f: [-.35, .45, .82] }, R: HANG }, pray: { L: { a: [.50, -.60, .62], f: [-.55, .10, .83] }, R: { a: [.50, -.60, .62], f: [-.55, .10, .83] } }, sit: { sit: 1, L: HANG, R: HANG }, droop: { L: HANG, R: HANG } }
 };
 
-/* the two longest wings each clap in their own way: tips together in front, below the face */
-const both = q => ({ L: q, R: q, fan: 0 }), OWN_POSES = { kiki: { clap: both({ a: [.05, -.30, .95], f: [-.85, .02, .52], palm: -1.2, curl: 0 }) }, maggie: { clap: both({ a: [.26, -.50, .82], f: [-.68, .16, .72], palm: -1, curl: 0 }) } };
+/* wings clap in their own way: flat sides facing, tips together in front, below the face, the lighter feathers in sight */
+const beat = palm => { const q = { a: [.05, -.30, .95], f: [-.85, .02, .52], palm, curl: 0 }; return { clap: { L: q, R: q, fan: 0 } }; }, OWN_POSES = { koki: beat(.9), kiki: beat(-1.2), maggie: beat(.95) };
 
 /* where the wrists are when the palms meet, from the body's own middle: half a hand's thickness to the side, up, ahead (and how much wider than the others they open) */
-const CLAP = { wommy: [.048, .94, .48], lumi: [.066, .95, .48], koda: [.052, .90, .46], paddy: [.112, .97, .54], roo: [.050, .95, .42], wally: [.043, .86, .42], finn: [.054, .87, .42], koki: [.153, .50, .31], kiki: [.185, .84, .69, 2.4] };
-const TIPS = { finn: [-.75, .45, .50], koki: [-.75, .50, .45] }; // which way a fin or the feathers point then
+const CLAP = { wommy: [.048, .94, .48], lumi: [.066, .95, .48], koda: [.052, .90, .46], paddy: [.112, .97, .54], roo: [.050, .95, .42], wally: [.043, .86, .42], finn: [.054, .87, .42], koki: [.135, .46, .38, 1.3], kiki: [.185, .84, .69, 2.4], maggie: [.42, .70, .66, 1.3] };
+const TIPS = { finn: [-.75, .45, .50] }; // which way a fin points then
 
 /* ---------- which moment shows which face ----------
    The one shared list. Games send the public moment; every game shows the same face for it.
@@ -412,7 +412,6 @@ class Character {
     if (an === 'jump') { const h = Math.abs(Math.sin(t * 3.6)); up = h * .38 * w; sq = Math.max(0, .25 - h) * .24 * w; legK = h * w; armL = armR = -.10 * h * w; }
     if (an === 'talk') { armL = Math.sin(t * 3.1) * .16 * w; armR = Math.sin(t * 2.3 + 1) * .08 * w; nod += Math.sin(t * 3.7) * .035 * w; }
     if (an === 'wave') { armR = Math.sin(t * 7.5) * .30 * w; sway += Math.sin(t * 3.75) * .025 * w; }
-    if (an === 'clap' && !CLAP[this.id]) armL = armR = Math.pow(Math.abs(Math.sin(t * 7.4)), .8) * w; // long wings beat together in front as a whole
     if (an === 'point') armL = Math.sin(Math.min(1, since * 3) * Math.PI) * .12 * w;
     const sit = b.sit, hipY = info.sitDrop ?? .16;
     B.root.position.y = up - sit * hipY + b.y; B.root.rotation.set(b.lean, b.turn, sway * .5 + b.roll, 'YXZ');
@@ -429,11 +428,10 @@ class Character {
     /* arms */
     for (const s of ['L', 'R']) {
       const g = s === 'L' ? 1 : -1, R = this.armRest[s], a = b['a' + s], f = b['f' + s], wob = s === 'L' ? armL : armR, sit_ = kind === 'wings' ? .0 : 0;
-      const cl = CLAP[this.id] ? this.clapArm(s, g, b.clap, t) : null;
+      const cl = this.clapArm(s, g, b.clap, t);
       vb.set(a[0] * g, a[1], a[2]); if (cl) vb.normalize().lerp(cl.a, b.clap); dirTo(R.a, vb, qa); B['arm' + s].quaternion.copy(qa);
       vc.set(f[0] * g, f[1], f[2]).normalize(); if (cl) vc.lerp(cl.f, b.clap).normalize(); qb.setFromUnitVectors(R.f, vc);
-      if (wob && an === 'clap') { qc.setFromAxisAngle(va.set(0, 1, 0), wob * .38 * g); B['arm' + s].quaternion.premultiply(qc); qb.premultiply(qc); }
-      else if (wob) { qc.setFromEuler(ea.set(0, 0, wob * g)); if (an === 'cheer' || an === 'jump') B['arm' + s].quaternion.premultiply(qc); qb.premultiply(qc); }
+      if (wob) { qc.setFromEuler(ea.set(0, 0, wob * g)); if (an === 'cheer' || an === 'jump') B['arm' + s].quaternion.premultiply(qc); qb.premultiply(qc); }
       if (this.thumbRest[s]) this.thumbUp(s, g, qb, b); else if (b['palm' + s]) qb.premultiply(qc.setFromAxisAngle(va.set(f[0] * g, f[1], f[2]).normalize(), b['palm' + s] * g));
       qa.copy(B['arm' + s].quaternion).invert().multiply(qb); B['fore' + s].quaternion.copy(qa);
       if (cl) this.clapHand(s, g, b.clap, qb);

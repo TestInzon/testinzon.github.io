@@ -4,6 +4,7 @@
    Nothing here knows who the impostor is until the moment "reveal" says so: tests/check compares the pixels. */
 import { THREE, clamp, lerp, ease, easeOut, back, rnd, wob, uni, toon, inkMat, glowMat, solid, canvasTex, shaft, P, merge, S, RB, rod, TAU, HP } from './stage.js';
 import { makeActor } from './actor.js';
+import { clearOf } from '../podium3d-kit.js?v=2';
 export { cast, letGo } from './actor.js';
 import { PLACES, makeTable, makeLamp, stool } from './places.js';
 export { ready } from './places.js';
@@ -317,7 +318,7 @@ export function makeFilm(canvas, opt) {
 
     // the shadow on the wall behind the one who was caught
     wolfS.visible = bad > 0.01; if (wolfS.visible) { const e = seats[rv.seat], l = Math.hypot(e.x, e.z), g = back((t - T - 0.1) / 0.7); wolfS.position.set(e.x / l * room.wall, 3.0, e.z / l * room.wall); wolfS.lookAt(0, 3.0, 0); wolfS.scale.setScalar(Math.max(0.01, 0.35 + 0.65 * g)); wolfS.scale.x *= 1 + 0.02 * Math.sin(t * 3); wm.opacity = 0.94 * bad; wb.opacity = 0.75 * bad * (0.94 + 0.06 * Math.sin(t * 5)); we.opacity = bad * ease((t - T - 0.45) / 0.2); }
-    conf.visible = !!won && !still && t - af.at < 9; if (conf.visible) { for (let i = 0; i < 130; i++) { const u = t - af.at - rnd(i) * 0.5, y = u < 0 ? -9 : 0.6 + 5.2 * u - 2.1 * u * u; o3.position.set((rnd(i + 5) - 0.5) * 7 * (0.35 + Math.min(1, u) * 0.75), Math.max(-1.86, y + rnd(i + 2) * 1.2), (rnd(i + 8) - 0.6) * 6); o3.rotation.set(u * (2 + rnd(i) * 5), i, u * (1 + rnd(i + 1) * 4)); o3.updateMatrix(); conf.setMatrixAt(i, o3.matrix); } conf.instanceMatrix.needsUpdate = true; }
+    conf.visible = !!won && !still && t - af.at < 9; if (conf.visible) { const clear = clearOf(cam, A.filter(a => a.root.visible).map(a => { a.C.root.getWorldPosition(o3.position); return { x: o3.position.x, y: o3.position.y, z: o3.position.z, h: a.C.height * a.C.root.scale.x }; })); for (let i = 0; i < 130; i++) { const u = t - af.at - rnd(i) * 0.5, y = u < 0 ? -9 : 0.6 + 5.2 * u - 2.1 * u * u; o3.position.set((rnd(i + 5) - 0.5) * 7 * (0.35 + Math.min(1, u) * 0.75), Math.max(-1.86, y + rnd(i + 2) * 1.2), (rnd(i + 8) - 0.6) * 6); o3.rotation.set(u * (2 + rnd(i) * 5), i, u * (1 + rnd(i + 1) * 4)); o3.scale.setScalar(Math.max(1e-4, clear(o3.position))); o3.updateMatrix(); conf.setMatrixAt(i, o3.matrix); } conf.instanceMatrix.needsUpdate = true; }
 
     // lens
     if (br) { [scene.fog.near, scene.fog.far] = br.fog || (br.out ? [60, 170] : [30, 120]); cam.far = br.far || 160; for (const c of scene.children) if (c.userData.set) { c.userData.was = c.visible; c.visible = inside && c.visible; } }

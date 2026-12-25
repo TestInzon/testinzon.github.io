@@ -25,7 +25,7 @@
      treeShape(kind, { lite, far })   0 round, 1 slim, 2 bush: one geometry, its
                    own shade in it, to be coloured by shade(h)
      petals(), puffs(), cloudTex(), skyDome(), leafy()   for a scene beside it */
-import { THREE, TAU, HP, P, merge, box, cyl, ball, cone, rod, slab, paint, glow, tex, soft, flags, rnd, clamp, lerp, ease } from './podium3d-kit.js?v=1';
+import { THREE, TAU, HP, P, merge, box, cyl, ball, cone, rod, slab, paint, glow, tex, soft, flags, rnd, clamp, lerp, ease } from './podium3d-kit.js?v=2';
 
 const smooth = (a, b, x) => ease((x - a) / (b - a)), C = h => new THREE.Color(h);
 /* soft noise from the place alone: every device grows the same mountain */

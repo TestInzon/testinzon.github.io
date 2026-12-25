@@ -10,7 +10,7 @@
      desks(seats)        the desks with all that lies on them
      numbers(), bigStamp()  the 3, 2, 1 and the golden stamp
      medal()                the golden seal that stands there when the test is over */
-import { THREE, TAU, HP, P, merge, box, cyl, ball, cone, rod, slab, paint, glow, tex, soft, beam, flags, rnd, clamp, lerp, ease, easeOut } from './podium3d-kit.js?v=1';
+import { THREE, TAU, HP, P, merge, box, cyl, ball, cone, rod, slab, paint, glow, tex, soft, beam, flags, rnd, clamp, lerp, ease, easeOut } from './podium3d-kit.js?v=2';
 import { treeShape, shade } from './mountain3d.js';
 
 const C = h => new THREE.Color(h), GOLD = '#f0b93a', PALE = '#ffe08a', STONE = '#fffaf0', mesh = (L, m, sh) => { const q = new THREE.Mesh(merge(L), m || paint()); q.receiveShadow = !!sh; return q; };

@@ -20,7 +20,7 @@
        R.view(cam, a, b, o)      a camera that sees all of a to b
        R.tick(t)                 what moves by itself (water, flags)
        R.group, R.width, R.dispose() */
-import { THREE, P, merge, paint, glow, rnd, clamp, lerp, HP } from './podium3d-kit.js?v=1';
+import { THREE, P, merge, paint, glow, rnd, clamp, lerp, HP } from './podium3d-kit.js?v=2';
 import { makeLife } from './race-life.js?v=2.270.0';
 
 export const PIECE = 24, BEFORE = 60, AFTER = 90, STEP = 1;

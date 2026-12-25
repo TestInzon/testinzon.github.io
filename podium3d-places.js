@@ -5,7 +5,7 @@
              and burst into the sky as seals.
    Each is { group, light, update(t, { e, joy, won, calm }), lighter() }.
    Ground is y = 0, the podium stands at the middle and faces +z. */
-import { THREE, TAU, HP, P, put, merge, box, cyl, ball, cone, rod, slab, paint, glow, tex, soft, sky, flags, crowd, stripes, rnd, clamp, lerp, ease, easeOut } from './podium3d-kit.js?v=1';
+import { THREE, TAU, HP, P, put, merge, box, cyl, ball, cone, rod, slab, paint, glow, tex, soft, sky, flags, crowd, stripes, rnd, clamp, lerp, ease, easeOut } from './podium3d-kit.js?v=2';
 
 const mesh = (L, m, sh) => { const q = new THREE.Mesh(merge(L), m || paint()); q.receiveShadow = !!sh; return q; };
 function stand(L, w, rows, spots, cols, roof) { // a grandstand, front edge at z = 0, going back

@@ -40,5 +40,11 @@ const renderer = () => new Proxy({ shadowMap: {}, info: { render: {} } }, { get:
   check("Impostor's film: no thumb points down (" + worst.toFixed(2) + ", " + at + ")", worst < 0.3); film.dispose();
   const pod = read("podium3d-scene.js"); check("on the podium whoever isn't first claps with the clap itself", /pose = 'clap'/.test(pod) && !/'pray'/.test(pod));
   check("only one clap: no scene turns the arms of a character by hand", !/bones\[n\]\.quaternion/.test(pod));
+  /* flying paper: never over a face or a hand, whole beside and behind people (v2.284.0) */
+  const { clearOf } = await load("podium3d-kit.js"), cam = new THREE.PerspectiveCamera(34, 1.6, 0.3, 200); cam.position.set(2, 2.2, 10); cam.lookAt(0, 1.2, 0); cam.updateMatrixWorld();
+  const clear = clearOf(cam, [{ x: 0, y: 0, z: 0, h: 2 }]), toward = (x, y, k) => new THREE.Vector3(x, y, 0.3).lerp(cam.position, k);
+  check("paper before a face, a chest or a raised hand is gone, however near the camera", [0.03, 0.2, 0.5, 0.8].every(k => [[0, 1.6], [0, 1], [0.6, 1.2], [-0.6, 1.2]].every(([x, y]) => clear(toward(x, y, k)) === 0)));
+  check("paper beside, above and behind people is whole", [[2.4, 1.2, 1], [-2.4, 1.2, 1], [0, 4, 1], [0, 1.4, -1.5]].every(p => clear(new THREE.Vector3(...p)) === 1));
+  check("all three endings keep their paper off people", ["podium3d-scene.js", "stamp-cine3d.js", "impostor-3d/film.js"].every(f => /clearOf\(cam, /.test(read(f)) && /clear\((dm|D|o3)\.position\)/.test(read(f))));
   console.log((fail ? "FAILED" : "OK") + " check-v22760: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log("FAIL  the characters could not be read: " + (e && e.stack || e)); process.exit(1); });

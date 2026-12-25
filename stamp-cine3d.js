@@ -7,7 +7,7 @@
    and a golden stamp that brings down the 3, the 2 and the 1.
    Every picture is worked out from one number, e: the milliseconds since the
    film began. All screens show the same moment, a slow one only shows fewer. */
-import { THREE, TAU, clamp, lerp, ease, easeOut, back, rnd, soft } from './podium3d-kit.js?v=1';
+import { THREE, TAU, clamp, lerp, ease, easeOut, back, rnd, soft, clearOf } from './podium3d-kit.js?v=2';
 import { mountain, petals, riverAt, H, LIFE, HALL } from './mountain3d.js';
 import { hall, desks, numbers, bigStamp, medal, DESK, ROOM } from './stamp-hall.js';
 import { POSES, KIND_POSES } from './characters3d.js';
@@ -208,8 +208,8 @@ export async function make(o) {
   }
   /* confetti over everybody, in the colours of the hall */
   const CN = lite ? 70 : 190, conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.15, 0.09), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }), CN); for (let i = 0; i < CN; i++) conf.setColorAt(i, cc.set(['#ffd24a', '#d8382c', '#2f6fc0', '#fffaf0', '#7ed0a0', '#ff9ec4'][i % 6])); conf.frustumCulled = false; conf.visible = false; inn.add(conf);
-  function toss(e) { const s = (e - E.up) / 1000; conf.visible = s > 0; if (s <= 0) return;
-    for (let i = 0; i < CN; i++) { const s0 = i % 3 === 0 ? 0 : (E.blow - E.up) / 1000, u = s - s0 - rnd(i + 5) * 0.12, side = i % 2 ? 1 : -1, w = 1 - Math.exp(-2.6 * Math.max(0, u)); D.position.set(side * (tall ? 4.6 : 8.2) - side * w * (1 + rnd(i) * (tall ? 7 : 13)), 1.6 + w * (4.6 + rnd(i + 11) * 5) - 1.15 * u * u - 0.4 * u + Math.sin(u * 5 + i) * 0.1, lerp(-6, 4.5, rnd(i + 23)) + Math.sin(u * 3 + i) * 0.25); D.rotation.set(u * (5 + i % 5), u * 3 + i, u * (3 + i % 4)); D.scale.setScalar(u > 0 && D.position.y > 0 ? 0.8 + rnd(i + 2) * 0.7 : 0.0001); D.updateMatrix(); conf.setMatrixAt(i, D.matrix); } conf.instanceMatrix.needsUpdate = true; }
+  function toss(e) { const s = (e - E.up) / 1000; conf.visible = s > 0; if (s <= 0) return; const clear = clearOf(cam, actors.map(a => ({ x: a.s.x, y: a.g.position.y, z: a.s.z, h: (a.c.height || 2) })));
+    for (let i = 0; i < CN; i++) { const s0 = i % 3 === 0 ? 0 : (E.blow - E.up) / 1000, u = s - s0 - rnd(i + 5) * 0.12, side = i % 2 ? 1 : -1, w = 1 - Math.exp(-2.6 * Math.max(0, u)); D.position.set(side * (tall ? 4.6 : 8.2) - side * w * (1 + rnd(i) * (tall ? 7 : 13)), 1.6 + w * (4.6 + rnd(i + 11) * 5) - 1.15 * u * u - 0.4 * u + Math.sin(u * 5 + i) * 0.1, lerp(-6, 4.5, rnd(i + 23)) + Math.sin(u * 3 + i) * 0.25); D.rotation.set(u * (5 + i % 5), u * 3 + i, u * (3 + i % 4)); D.scale.setScalar(u > 0 && D.position.y > 0 ? Math.max(0.0001, (0.8 + rnd(i + 2) * 0.7) * clear(D.position)) : 0.0001); D.updateMatrix(); conf.setMatrixAt(i, D.matrix); } conf.instanceMatrix.needsUpdate = true; }
   /* here: the players still in the room; whoever has left keeps a seat, but not a name */
   function finale(e, still, here, words = 0.17) {
     if (dead) return; e = clamp(e, 0, E.end); const t = 60 + e / 1000, cut = e < E.up ? 'x' : e < E.all ? 'y' : 'z', dt = was === null || still || spot.length > 1 || !'xyz'.includes(spot) || !spot ? 1 : clamp((e - was) / 1000, 0, 1); was = e;

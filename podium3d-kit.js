@@ -11,6 +11,14 @@ export const easeOut = k => 1 - Math.pow(1 - clamp(k, 0, 1), 3);
 export const back = k => { k = clamp(k, 0, 1) - 1; return 1 + 2.7 * k * k * k + 1.7 * k * k; };
 export const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
+/* paper that flies between the camera and somebody grows small before it covers the face or the hands. Give it the camera and where
+   people stand ({ x, y, z, h: height }); it answers a size from 0 to 1 for a place in the air. Behind people, paper keeps its size. */
+export function clearOf(cam, people) {
+  const I = cam.matrixWorldInverse.elements, look = (x, y, z) => { const d = -(I[2] * x + I[6] * y + I[10] * z + I[14]); return { d, x: (I[0] * x + I[4] * y + I[8] * z + I[12]) / d, y: (I[1] * x + I[5] * y + I[9] * z + I[13]) / d }; };
+  const L = people.map(p => ({ ...look(p.x, p.y + p.h * 0.6, p.z), h: p.h })).filter(p => p.d > 0.2);
+  return v => { const q = look(v.x, v.y, v.z); if (q.d < 0.3) return 0; let k = 1; for (const p of L) if (q.d < p.d + p.h * 0.1) k = Math.min(k, clamp((Math.hypot((q.x - p.x) * p.d / (p.h * 0.52), (q.y - p.y) * p.d / (p.h * 0.6)) - 1 - 0.1 / q.d) / 0.3, 0, 1)); return k; };
+}
+
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V1 = new THREE.Vector3(), V2 = new THREE.Vector3();
 export function P(L, geo, col, pos = [0, 0, 0], rot = [0, 0, 0], scl = [1, 1, 1]) {
   const g = geo.index ? geo.toNonIndexed() : geo.clone();

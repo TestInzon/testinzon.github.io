@@ -2,7 +2,7 @@
    with the mountain on the far side; the greenery is lush at the foot and
    white at the top (the owner, 25 Dec 2026: "nice fading from green to a white
    capped top", "with a river flowing through it"). way: 0 is the foot, 1 the top. */
-import { THREE, P, merge, paint, sky, tex, rnd, clamp, lerp, HP, TAU } from '../podium3d-kit.js?v=1';
+import { THREE, P, merge, paint, sky, tex, rnd, clamp, lerp, HP, TAU } from '../podium3d-kit.js?v=2';
 
 /* the tree with its twelve fruits, drawn for the film (mountain3d.js): it stands at the very top. Without it the top is the snow alone. */
 const grand = await import('../mountain3d.js?v=2.267.0').catch(() => null);

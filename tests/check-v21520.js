@@ -38,7 +38,7 @@ check("the scene is never told a role", !/impostor(?!-3d)|isImp|\brole\b/i.test(
 
 // the shared shapes have a number of their own: a changed file under an old
 // number would reach some browsers in its old form
-const kitV = [S, L].map(f => (f.match(/podium3d-kit\.js\?v=(\d+)'/) || [])[1]).join(), KIT = { 1: "6254d6bb6732" }, sum = require("crypto").createHash("sha256").update(K).digest("hex").slice(0, 12);
+const kitV = [S, L].map(f => (f.match(/podium3d-kit\.js\?v=(\d+)'/) || [])[1]).join(), KIT = { 1: "6254d6bb6732", 2: "d08b79837fbb" }, sum = require("crypto").createHash("sha256").update(K).digest("hex").slice(0, 12);
 check("podium3d-kit.js: its number was raised with its last change (now " + sum + ")", KIT[kitV.split(",")[0]] === sum && new Set(kitV.split(",")).size === 1);
 
 // 5. teams: a whole team together; the group picture: everybody the same

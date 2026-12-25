@@ -5,7 +5,7 @@
    room(id, day)        the place, as podium3d-scene.js wants one
    dress(c, id)         puts a character (characters3d.js) in its clothes
    Nothing here is told who anybody was: a podium only knows points. */
-import { THREE, crowd, rnd } from './podium3d-kit.js?v=1';
+import { THREE, crowd, rnd } from './podium3d-kit.js?v=2';
 import { PLACES, ready as fetchPlace } from './impostor-3d/places.js';
 import { dress as wear } from './impostor-3d/wardrobe.js';
 import { toon, glowMat } from './impostor-3d/stage.js';

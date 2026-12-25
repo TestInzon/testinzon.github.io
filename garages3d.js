@@ -1,6 +1,6 @@
 /* garages3d.js : one kit, ten homes. Each is a room open to the front with a wide door at the back,
    its own walls, view and things. The character stands at the left, the vehicle at the right. Metres of the race's scene. */
-import { THREE, P, merge, rod, box, cyl, ball, cone, tex, HP, TAU, clamp, rnd } from './podium3d-kit.js?v=1';
+import { THREE, P, merge, rod, box, cyl, ball, cone, tex, HP, TAU, clamp, rnd } from './podium3d-kit.js?v=2';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82, side: THREE.DoubleSide }), GLOW = new THREE.MeshBasicMaterial({ vertexColors: true });
 const RB = (L, w, h, d, r, c, p, q) => P(L, new RoundedBoxGeometry(w, h, d, 2, r), c, p, q);

@@ -12,7 +12,7 @@
      · nobody looks sad: everyone who isn't on a step comes to clap;
      · it ends on everybody: the steps sink away and all of them run in for
        one group picture, side by side in the order of their seats. */
-import { THREE, TAU, HP, P, merge, slab, box, ball, cyl, paint, glow, tex, soft, beam, rnd, clamp, lerp, ease, easeOut, back } from './podium3d-kit.js?v=1';
+import { THREE, TAU, HP, P, merge, slab, box, ball, cyl, paint, glow, tex, soft, beam, rnd, clamp, lerp, ease, easeOut, back, clearOf } from './podium3d-kit.js?v=2';
 
 const GAP = 1.62, RISE = 0.5, BENCH = 0.85, HEIGHTS = { 1: 2.05, 2: 1.4, 3: 0.95 };
 const TOP = { 1: '#ffd65c', 2: '#e3ebf5', 3: '#eba873' }, SIDE = { 1: '#e39a00', 2: '#93a4ba', 3: '#a85c2c' };
@@ -170,12 +170,14 @@ export async function make(o) {
   conf.frustumCulled = false; conf.visible = false; for (let i = 0; i < CN; i++) conf.setColorAt(i, cc.set(cols[i % 6])); scene.add(conf);
   function confetti(u) { // u = seconds since the winner landed
     conf.visible = CN > 0 && u > 0; if (!conf.visible) return;
+    const clear = clearOf(cam, actors.filter(a => a.out.visible).map(a => ({ x: a.out.position.x, y: a.out.position.y, z: a.out.position.z, h: a.h })));
     for (let i = 0; i < CN; i++) {
       const s = i % 2 ? 1 : -1, d = rnd(i) * 0.25, late = i % 3 === 0; let x, y, z;
       if (!late && u < 7) { const v = Math.max(0, u - d), k = 1.5, f = (1 - Math.exp(-k * v)) / k; x = s * (lay.x1 - lay.mid + 1.6) + lay.mid - s * f * (3 + rnd(i + 5) * 10); y = 0.4 + f * (12 + rnd(i + 9) * 11) - v * v * 0.16 - v * 1.5; z = 1.5 + f * (rnd(i + 3) - 0.6) * 9; if (y < 0.05) y = -5; }
       else { const len = 6 + rnd(i) * 3, v = (u + rnd(i + 2) * len) % len; x = lay.mid + (rnd(i + 4) - 0.5) * (total + 8); y = 10 - v * 1.75; z = (rnd(i + 6) - 0.55) * 11 + 2; if (y < 0.03 || v > u + 0.01) y = -5; }
-      dm.position.set(x + Math.sin(u * 2 + i) * 0.18, y, z); dm.rotation.set(u * (2 + rnd(i) * 4) + i, u * 1.7 + i, i); dm.updateMatrix(); conf.setMatrixAt(i, dm.matrix);
+      dm.position.set(x + Math.sin(u * 2 + i) * 0.18, y, z); dm.rotation.set(u * (2 + rnd(i) * 4) + i, u * 1.7 + i, i); dm.scale.setScalar(Math.max(1e-4, clear(dm.position))); dm.updateMatrix(); conf.setMatrixAt(i, dm.matrix);
     }
+    dm.scale.setScalar(1);
     conf.instanceMatrix.needsUpdate = true;
   }
   /* droplets for a dolphin's landing */

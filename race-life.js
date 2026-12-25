@@ -7,7 +7,7 @@
      flyers   birds, an airship: they cross the picture (track.flyers)
      air      petals, seeds, dust: a box of them that goes along with the
               picture, thin enough that no car is ever hidden (track.air) */
-import { THREE, P, merge, paint, glow, crowd, rnd, TAU, HP } from './podium3d-kit.js?v=1';
+import { THREE, P, merge, paint, glow, crowd, rnd, TAU, HP } from './podium3d-kit.js?v=2';
 
 /* the townsfolk of the winner podium's stands: fox, rabbit, badger, mouse, frog, hedgehog */
 let town = null; const folk = i => { town = town || crowd(Array.from({ length: 12 }, () => [0, 0, 0, 0])); return town.children[i * 2].geometry.clone(); };

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.288.0] — 2026-12-26 AEDT — Maggie and Sunny clap where it can be seen; confetti keeps off faces
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Found by:** looking at the clap enlarged. **Files:** characters3d.js, podium3d-kit.js (its number is 2 now, wherever it is loaded), podium3d-scene.js, stamp-cine3d.js, impostor-3d/film.js, tests/check-v22760.js, tests/check-v21520.js, tests/check-v21490.js. No Firebase change.
+
+- Maggie's black wings on black feathers looked like folded arms: they now open wide with the white feathers in sight, and the tips meet below the beak. Sunny claps the same way, the yellow undersides showing in between.
+- A piece of confetti close to the camera could lie over a face or a hand. Pieces shrink away before anybody, and stay whole beside, above and behind people, at the end of all three games.
+
 ## 🚀 [2.285.0] — 2026-12-26 AEDT — My house: two things we found playing it on Test
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** house.css, house.js, shells.js, assets/house (forty pictures), tests/check-v22790.js. No Firebase change.
