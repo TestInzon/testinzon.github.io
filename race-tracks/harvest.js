@@ -1,7 +1,7 @@
 /* race-tracks/harvest.js: wheat to both sides, wind in it, people bringing in
    the sheaves, a windmill, a river with a mill wheel. Late sun all day long. */
-import { THREE, P, merge, rnd, clamp, lerp, HP, TAU, C, box, ball, rock, cyl, cone, pole, mix, speck, slopes, gully, bends, order, DEEP, bridge, gallery, parting, leaves, startPlace, puffs, beside } from '../race-works.js?v=2.320.0';
-import { bird } from '../race-life.js?v=2.320.0';
+import { THREE, P, merge, rnd, clamp, lerp, HP, TAU, C, box, ball, rock, cyl, cone, pole, mix, speck, slopes, gully, bendsOf, order, DEEP, bridge, gallery, parting, leaves, startPlace, puffs, beside } from '../race-works.js?v=2.376.0';
+import { bird } from '../race-life.js?v=2.376.0';
 const WHEAT = mix('#d99a2b', '#f7d46a'), STUB = mix('#d9b25e', '#ecd08a'), GRASS = mix('#7fae45', '#a3c75a'), late = f => clamp((f - 0.4) / 0.5, 0, 1);
 const sheaf = (L, x, y, z, k, tilt = 0) => { P(L, cone, '#e0a838', [x, y + 0.42 * k, z], [Math.PI, 0, tilt], [0.34 * k, 0.8 * k, 0.34 * k]); P(L, cone, '#f3cb5c', [x, y + 0.4 * k, z], [0, 0, tilt], [0.42 * k, 0.85 * k, 0.42 * k]); for (let i = 0; i < 5; i++) P(L, cone, i % 2 ? '#f7d97c' : '#ffe9a0', [x - Math.sin(tilt) * 0.85 * k + Math.cos(i * 1.26) * 0.2 * k, y + 1.02 * k, z + Math.sin(i * 1.26) * 0.2 * k], [Math.sin(i * 1.26) * 0.5, 0, tilt - Math.cos(i * 1.26) * 0.5], [0.13 * k, 0.6 * k, 0.13 * k]); P(L, cyl, '#a8622c', [x, y + 0.5 * k, z], [0, 0, tilt], [0.25 * k, 0.12 * k, 0.25 * k]); };
 /* the people of the harvest: fox, rabbit, badger and mouse in straw hats, a sheaf in their arms */
@@ -18,24 +18,25 @@ export default {
   id: 'harvest', sky: f => '#' + mix('#fdeec6', '#ffd49a')(late(f)).getHexString(), fog: f => ['#' + mix('#f9e6b4', '#f9c98a')(late(f)).getHexString(), 110, 250],
   light: f => ({ sky: '#fffaf0', ground: '#d9b56a', amb: 1.42, sun: '#' + mix('#fff0c8', '#ffcb85')(late(f)).getHexString(), sunK: 2, at: [7, lerp(11, 7, late(f)), 8] }),
   road: { base: '#7f766b', specks: ['#8d8478', '#72695f'] },
-  turn: bends(s => 0.027 * Math.sin(s / 18 + 1) + 0.009 * Math.sin(s / 8)), climb: s => 0.08 * Math.sin(s / 13),
+  turn: bendsOf('harvest'), climb: s => 0.08 * Math.sin(s / 13),
   marks: order(['split', 'bridge', 'hump', 'tunnel'], { bridge: { half: 6 }, split: { half: 20, gap: 7, high: 2.6 }, tunnel: { half: 6 }, hump: { half: 5, high: 1.1 } }, 48),
   kinds: Object.fromEntries([0, 1, 2, 3].map(i => ['reaper' + i, { make: reaper(i), move: 'cheer' }]).concat([['stook', { make: stook, move: 'sway' }], ['sails', { make: sails, move: 'spin' }], ['wheel', { make: wheel, move: 'spin' }]])),
   flyers: [{ make: () => bird('#8a6443', '#a47c58', '#6d4d33'), n: 16, flock: 8, speed: 5, y: 3.4, z: 5, size: 0.5, flap: 14 }],
   air: { n: 62, colors: ['#ffe9a8', '#fff6d6', '#f6cf6a'], size: 0.2, wind: [1.3, 0.12], opacity: 0.85 },
   piece(L, c) {
-    const { a, b, H, k } = c, cut = gully(c), q = ((k % 4) + 4) % 4, land = (s, d, f) => { const e = Math.max(0, d - 1.4); return lerp(Math.min(1, e / 6) * (Math.sin(s * 0.13 + d * 0.21) * 0.35 + Math.sin(s * 0.06) * 0.6) + (f ? e * 0.16 : -e * 0.08) - 0.1, -DEEP, cut(s)); };
+    const { a, b, H, k } = c, cut = gully(c), q = ((k % 4) + 4) % 4, land = c.flat((s, d, f) => { const e = Math.max(0, d - 1.4); return lerp(Math.min(1, e / 6) * (Math.sin(s * 0.13 + d * 0.21) * 0.35 + Math.sin(s * 0.06) * 0.6) + (f ? e * 0.16 : -e * 0.08) - 0.1, -DEEP, cut(s)); });
     const ok = s => cut(s) < 0.03, add = (geo, col, s, l, y, rot, scl) => c.P(geo, col === 'leaf' ? leaves('#4f8a3c', '#a9c95a', y + c.at(s, l, 0, new THREE.Vector3(), true).y, scl[1]) : col, s, l, y, rot, scl);
     slopes(c, [0.2, 1.4, 3, 8.4, 9.6, 20, 34], [0.2, 1.4, 2.6, 12, 20], land, (s, d, f, v) => d < 2.4 || (f && d > 8.4 && d < 9.6) ? GRASS(speck(v.x, v.z)) : STUB(speck(v.x, v.z) * 0.6 + (Math.sin(d * 5) > 0 ? 0.4 : 0)));
     // standing wheat: a block with a bright top that waves, cut away where the road crosses the river and where the people work
-    const open = q === 1 || q === 2, step = 1, field = (f, d0, d1, u0, u1) => { const sg = f ? -1 : 1, up = s => 1.05 * c.smooth(s, u0, u0 + 0.8) * (1 - c.smooth(s, u1 - 0.8, u1)) * (ok(s) ? 1 : 0), top = d => s => [sg * (H + d), land(s, d, f) + up(s) * (1 + 0.1 * Math.sin(s * 0.8 + d * 0.9))];
+    const open = q === 1 || q === 2, step = 1, field = (f, d0, d1, u0, u1) => { const sg = f ? -1 : 1, up = s => (f ? 1.05 : 0.45) * c.smooth(s, u0, u0 + 0.8) * (1 - c.smooth(s, u1 - 0.8, u1)) * (ok(s) ? 1 : 0), top = d => s => [sg * (H + d), land(s, d, f) + up(s) * (1 + 0.1 * Math.sin(s * 0.8 + d * 0.9))];
       const n = d1 - d0 > 7 ? 8 : 5, front = f ? d0 : d1; for (let i = 0; i < n; i++) { const p = lerp(d0, d1, i / n), r = lerp(d0, d1, (i + 1) / n); c.strip(u0, u1, step, f ? top(r) : top(p), f ? top(p) : top(r), (v, s) => WHEAT((i % 2 ? 0.55 : 0.28) + 0.22 * Math.sin(s * 0.7 + (p + r) * 0.4) + speck(v.x, v.z) * 0.3), true); } c.strip(u0, u1, step, top(front), s => [sg * (H + front) + 0.12, land(s, front, f) - 0.1], (v, s) => mix('#b5761d', '#dfa53a')(speck(v.x, s)), true); };
-    field(1, 9.8, 19, a, q ? b : a + 9.5); if (open) field(1, 3, 8, a, a + 7); else field(1, 3, 8, a, b); if (q !== 3) field(0, 2.8, 8.5, a, b);
+    field(1, 9.8, 19, a, q ? b : a + 9.5); if (open) field(1, 3, 8, a, a + 7); else field(1, 3, 8, a, b); if (q !== 3) field(0, 3.8, 9.5, a, b);   /* the near crop is young and low: it never hides the edge of the road */
     for (let i = 0; i < 60; i++) { const f = i % 4, s = a + rnd(i * 3 + a) * 24, d = f ? 3 + rnd(i + a) * 0.5 : 9.9 + rnd(i) * 0.3; if (!ok(s) || (open && f && s > a + 6)) continue; c.P(cone, '#ffe08a', s, -H - d, land(s, d, 1) + 1.1 + rnd(i) * 0.12, [0, 0, (rnd(i + 2) - 0.5) * 0.7], [0.07, 0.5, 0.07]); }
     for (let i = 0; i < (c.lite ? 70 : 130); i++) { const s = a + rnd(i * 5.1 + a + 40) * 24, d = i % 3 ? 10.4 + rnd(i * 2.3 + a) * 8 : 3.6 + rnd(i * 2.3 + a) * 4; if (!ok(s) || (open && i % 3 === 0 && s > a + 6) || (!q && i % 3 && s > a + 9)) continue; c.P(cone, i % 2 ? '#fff0b0' : '#e9ad3c', s, -H - d, land(s, d, 1) + 1.25, [0, 0, (rnd(i + 2) - 0.5) * 0.8], [0.1, 0.62, 0.1]); }
+    if (open && ok(a + 15) && c.fits(a + 15, -H - 5, 4)) c.note(a + 14, -H - 3.8, 1.3);
     if (open) for (let i = 0; i < 4; i++) { const s = a + 9.5 + i * 3.6; if (!ok(s)) continue; c.live('reaper' + ((i + k + 80) % 4), s, -H - 3 - rnd(i + a) * 1.6, land(s, 4, 1), (rnd(i + a) - 0.5) * 1.2, 1.35); c.live('stook', s + 1.8, -H - 6 - rnd(i) * 1.5, land(s, 7, 1), i, 1.3); }
-    if (q === 2 && ok(a + 21)) { const y = land(a + 21, 9, 1); mill(add, a + 21, -H - 9, y); c.live('sails', a + 21, -H - 7.1, y + 4.9, 0, 0.95); }
-    if (q === 0 && ok(a + 14)) { barn(add, a + 16.5, -H - 13, land(a + 16.5, 13, 1) - 0.2); }
+    if (q === 2 && ok(a + 21) && c.fits(a + 21, -H - 9, 3)) { const y = land(a + 21, 9, 1); mill(add, a + 21, -H - 9, y); c.live('sails', a + 21, -H - 7.1, y + 4.9, 0, 0.95); }
+    if (q === 0 && ok(a + 14) && c.fits(a + 16.5, -H - 13, 4)) { barn(add, a + 16.5, -H - 13, land(a + 16.5, 13, 1) - 0.2); }
     for (let i = 0; i < 4; i++) { const s = a + 2 + i * 6; if (ok(s) && !(q === 0 && i > 0 && i < 4)) poplar(add, s, -H - 21 - rnd(i + a) * 2, land(s, 21, 1), 1 + rnd(i) * 0.4); }
     if (q === 3) for (let i = 0; i < 22; i++) { const s = a + 1 + i * 1.05, d = 2.8 + (i % 3) * 1.1; if (ok(s)) sun(add, s, H + d, land(s, d, 0), 0.8); }
     for (let i = 0; i < 26; i++) { const f = i % 2, s = a + rnd(i * 5 + a) * 24; if (ok(s)) c.P(rock, ['#e8414f', '#ffffff', '#5f86e0'][i % 3], s, (f ? -1 : 1) * (H + 1.3 + rnd(i) * 1), 0.12, null, [0.13, 0.13, 0.13]); }

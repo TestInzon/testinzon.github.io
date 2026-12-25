@@ -51,12 +51,12 @@ check("no file is left half merged", !marks.length, marks);
   const imp = f => import(url.pathToFileURL(path.join(root, f)).href), THREE = await imp("vendor/three-0.160.0.module.min.js"), { makeFilm } = await imp("race-fly.js");
   const gl = { setPixelRatio(){}, setSize(){}, render(){}, setRenderTarget(){}, domElement: { height: 540, width: 960, parentNode: null } };
   const cars = Array.from({ length: 10 }, (_, i) => ({ me: i === 3, root: new THREE.Group(), lieDown(){}, feel(){}, x: 0 }));
-  let film = null; const S = { renderer: gl, pMat: { uniforms: { uScale: { value: 1 } } }, busy: () => false, cars: () => cars, def: async id => (await imp("race-tracks/" + id + ".js")).default, paper: () => new THREE.Texture(), ratio: () => 1, clock: () => 5, always: () => true, calm: () => false, take(f){ film = f; }, give(){ film = null; },
+  let film = null; const S = { renderer: gl, pMat: { uniforms: { uScale: { value: 1 } } }, busy: () => false, cars: () => cars.slice(), def: async id => (await imp("race-tracks/" + id + ".js")).default, paper: () => new THREE.Texture(), ratio: () => 1, clock: () => 5, always: () => true, calm: () => false, take(f){ film = f; }, give(){ film = null; },
     drive(){ for (const c of cars) if (c.root.visible){ const g = film.car(c, 0); c.x = g.x; film.stand(c); } } };
   const F = makeFilm(S), box = { appendChild(){} }, v = new THREE.Vector3(), q = new THREE.Vector3();
   for (const id of LIST){
     const W = await F.ready(id); check(id + ": its world stands", !!W); if (!W) continue;
-    if (id !== "mountain"){ const a = W.road.at(0, 0, 0, new THREE.Vector3(), true), b = W.road.at(312, 0, 0, new THREE.Vector3(), true); check(id + ": the ring closes", a.distanceTo(b) < 0.8, a.distanceTo(b)); }
+    if (id !== "mountain"){ const a = W.road.at(0, 0, 0, new THREE.Vector3(), true), b = W.road.at(W.ring, 0, 0, new THREE.Vector3(), true); check(id + ": the road closes", a.distanceTo(b) < 0.8, a.distanceTo(b)); }
     check(id + ": six views of the place, no two alike", W.views.length === 6 && new Set(W.views.map(x => JSON.stringify(x))).size === 6 && W.views[0].name === "map");
     const roll = F.roll(W, 0), l = Array.from({ length: 24 }, (_, i) => roll(i)); check(id + ": the place and the cars take turns", l.every((x, i) => !x.car === (i % 2 === 0)));
     check(id + ": the second time round shows other views", l.slice(0, 6).filter(x => !x.car).every(x => !l.slice(6, 12).includes(x))); check(id + ": a loop is 20 to 32 seconds", l.slice(0, 6).reduce((a, x) => a + x.T, 0) > 20 && l.slice(0, 6).reduce((a, x) => a + x.T, 0) < 32);
@@ -64,7 +64,7 @@ check("no file is left half merged", !marks.length, marks);
     for (const [n, shot] of [...W.views, ...[0, 1, 2, 3].flatMap(n => F.cast(W, n)), ...t.slice(0, 3)].entries()) for (const [w, h] of [[960, 540], [390, 760]]){ let near = 1e9, under = 1e9, seen = 0;
       for (let k = 0; k <= 1.001; k += 0.1){ F.still({ W, shot, t: shot.T * Math.min(1, k), box, w, h }); F.cam.updateMatrixWorld(); if (shot.alt) { seen++; continue; } const p = F.cam.position;
         if (![p.x, p.y, p.z].every(Number.isFinite)) under = -99;
-        if (!shot.air) for (let s = 0; s < 312; s += 2) for (const lat of [-4, 0, 4]){ W.road.at(s, lat, 0, v, true); if (Math.hypot(v.x - p.x, v.z - p.z) < 1.6) under = Math.min(under, p.y - v.y); }
+        if (!shot.air) for (let s = 0; s < W.ring; s += 2) for (const lat of [-4, 0, 4]){ W.road.at(s, lat, 0, v, true); if (Math.hypot(v.x - p.x, v.z - p.z) < 1.6) under = Math.min(under, v.y - p.y > 2.4 ? 9 : p.y - v.y); }   // or well below, where one road goes over the other
         for (const c of cars) if (c.root.visible){ q.copy(c.root.position); q.y += 0.9; near = Math.min(near, q.distanceTo(p)); v.copy(q).project(F.cam); if (v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) seen++; } }
       const N = id + " " + shot.name + " (" + n + ", " + w + "x" + h + ")"; check(N + ": the camera stays above the road", under > 0.4, under); check(N + ": it never goes through a car", near > 1.5, near.toFixed(2)); if (shot.car || shot.at !== undefined) check(N + ": cars are in the picture", seen > 3, seen); }
     // nothing of the place stands between the camera and your own car, in ten loops of the cars' shots: no kerb of a climb, no post, no road overhead

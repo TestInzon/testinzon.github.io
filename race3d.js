@@ -7,10 +7,10 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.375.0';
-import { VEHICLES, mount } from './vehicles3d.js?v=2.375.0';
-import { makeRoad } from './race-road.js?v=2.375.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.375.0';
+import { loadCharacter } from './characters3d.js?v=2.376.0';
+import { VEHICLES, mount } from './vehicles3d.js?v=2.376.0';
+import { makeRoad } from './race-road.js?v=2.376.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.376.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -20,7 +20,7 @@ let renderer;
 try { renderer = window.__raceCarsOnly ? null : new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
 catch (e) { renderer = null; }
 let pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-if (renderer) { renderer.setPixelRatio(pixelRatio); host.appendChild(renderer.domElement); }
+if (renderer) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap /* as the starting grid's: another kind would have every material built anew */; renderer.setPixelRatio(pixelRatio); host.appendChild(renderer.domElement); }
 const scene = new THREE.Scene();
 const SKY = '#bfe6ff';
 scene.background = new THREE.Color(SKY);
@@ -705,7 +705,7 @@ function buildTrack(lanes) {
   if (road) { road.dispose(); scene.remove(trackGroup); trackGroup.traverse(o => { o.geometry?.dispose?.(); if (o.material?.map) o.material.map.dispose(); }); }
   RW = laneFor(lanes); const g = new THREE.Group(), D = lanes * RW + 1.2, now = x => typeof x === 'function' ? x(stretch[0]) : x, L = now(place.light), fog = now(place.fog);   // a place may change with how far on its map the race is: a day goes by
   scene.background.set(now(place.sky)); scene.fog.color.set(fog[0]); scene.fog.near = fog[1]; scene.fog.far = fog[2];
-  dome.color.set(L.sky); dome.groundColor.set(L.ground); dome.intensity = L.amb; sun.color.set(L.sun); sun.intensity = L.sunK; sun.position.set(...L.at); ROAD.set(place.road.base);
+  dome.color.set(L.sky); dome.groundColor.set(L.ground); dome.intensity = L.amb; sun.color.set(L.sun); sun.intensity = L.sunK; sun.position.set(...L.at); shadeSun(); ROAD.set(place.road.base);
   road = makeRoad({ len: LEN, lanes, laneW: RW, track: place, from: stretch[0], to: stretch[1], words, lite: innerWidth < 700, tex: (u0, u1, o) => paintRoad(u0, u1, D, lanes, o) });
   scene.add(road.group); g.position.z = 0.6 - D / 2;   // the garages stand where the road is still straight
   // pit garages: back wall, bay dividers, a canopy at the back
@@ -1103,6 +1103,14 @@ let langBuilt = '', lanesBuilt = 0, laneOf = new Map(), running = false, shellNo
 let frame = null, framed = false;
 const FOOT = 26;   // the line with the faces (.r3d-strip) covers this much of the picture's bottom
 const camSpan = { a: 0, b: 0, ready: false }; let camLow = 0;
+/* v2.371.0: trees, stands and bridges throw their shadow on the ground (the cars bring their own). Nothing beside the
+   road moves, so it is drawn anew only when the picture has gone on a few metres; a device that can't keep up does without. */
+const SHADE = { on: false, at: new THREE.Vector3(1e6, 0, 0), dir: new THREE.Vector3() };
+try { SHADE.on = localStorage.getItem('tp_raceShade') !== 'no' && (navigator.hardwareConcurrency || 8) > 4 && (navigator.deviceMemory || 8) > 3; } catch (e) {}
+if (new URLSearchParams(location.search).get('shade') === '1') SHADE.on = true;
+function shadeSun() { SHADE.dir.copy(sun.position).normalize(); SHADE.at.set(1e6, 0, 0); sun.castShadow = SHADE.on; if (!SHADE.on) return; const q = sun.shadow, c = q.camera, r = innerWidth < 700 ? 30 : 46; q.mapSize.setScalar(innerWidth < 700 ? 1024 : 1536); q.autoUpdate = false; q.bias = -0.0008; q.normalBias = 0.12; c.left = c.bottom = -r; c.right = c.top = r; c.near = 5; c.far = 150; c.updateProjectionMatrix(); if (!sun.target.parent) scene.add(sun.target); }
+function shade(made) { road.point((camSpan.a + camSpan.b) / 2, -4, 0, vS); if (!made && vS.distanceTo(SHADE.at) < 7) return; SHADE.at.copy(vS); sun.target.position.copy(vS); sun.position.copy(vS).addScaledVector(SHADE.dir, 75); sun.shadow.needsUpdate = true; }
+function noShade() { SHADE.on = false; sun.castShadow = false; try { localStorage.setItem('tp_raceShade', 'no'); } catch (e) {} }
 function fitCamera(dt = 1) {
   if (!road) return;
   const w = host.clientWidth || 1, h = host.clientHeight || 1; camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -1127,7 +1135,7 @@ function fitCamera(dt = 1) {
   // where a map ends in something worth seeing, the picture opens up towards it at the last
   const k = camSpan.ready ? Math.min(1, dt * quick) : 1; camSpan.ready = true;
   camSpan.a += (a - camSpan.a) * k; camSpan.b += (b - camSpan.b) * k;
-  road.show(camSpan.a, camSpan.b, true); road.view(camera, camSpan.a, camSpan.b, { el: 0.86 - camLow * 0.3, foot: framed && !(shellNow && shellNow.classList.contains('rw-on')) ? FOOT / h : 0, low: framed ? 0.6 : 1, land: (byId.size > 6 ? 5 : 6) - (framed && thin ? 2 : 0) + (place.grand && stretch[1] > 0.97 ? 3.5 * THREE.MathUtils.smoothstep(camSpan.b, LEN - 12, LEN + 5) : 0) });
+  const made = road.show(camSpan.a, camSpan.b, true); if (SHADE.on) shade(made); road.view(camera, camSpan.a, camSpan.b, { el: 0.86 - camLow * 0.3, foot: framed && !(shellNow && shellNow.classList.contains('rw-on')) ? FOOT / h : 0, low: framed ? 0.6 : 1, land: (byId.size > 6 ? 5 : 6) - (framed && thin ? 2 : 0) + (place.grand && stretch[1] > 0.97 ? 3.5 * THREE.MathUtils.smoothstep(camSpan.b, LEN - 12, LEN + 5) : 0) });
 }
 /* v2.151.0: a narrow screen shows a part of the road, so the whole of it runs
    along the bottom: a line to the flag with everybody's face on it. */
@@ -1150,7 +1158,7 @@ function drawStrip(now) {
 function resize() {
   if (!renderer || grid) return;
   const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
-  renderer.setPixelRatio(pixelRatio); renderer.setSize(w, h, false);
+  renderer.setDrawingBufferSize(w, h, pixelRatio);   // one step: each change of size waits for what is still being drawn
   pMat.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
   fitCamera();
 }
@@ -1381,7 +1389,7 @@ async function warm(rows, free, total) {
     draw(); for (const o of all) o.frustumCulled = true;
     for (let n = 0; n < 3; n++) { await rest(); if (!free() || running) return; times.push(draw()); }
     times.sort((a, b) => a - b);
-    if (times[1] > SLOW_MS && !ALWAYS) { if (pixelRatio > 1) { pixelRatio = 1; return; } if (place !== CIRCUIT) { heavy.add(place.id); return; } giveUp(); return; }
+    if (times[1] > SLOW_MS && !ALWAYS) { if (SHADE.on) { noShade(); return; } if (pixelRatio > 1) { pixelRatio = 1; return; } if (place !== CIRCUIT) { heavy.add(place.id); return; } giveUp(); return; }
     warmed = fieldSig(rows);
     if (rows.some(r => r.me) && gridOk !== false) try { await warmLine(rows, free); } catch (e) { gridOk = false; }
   } catch (e) { giveUp(); } finally { warming = false; if (gridOk && ready(rows) && line && line.n === rows.length) document.dispatchEvent(new CustomEvent('race3d-line')); }
@@ -1402,7 +1410,8 @@ function loop(now) {
   if (fpsT >= 1) { const fps = frames / fpsT; frames = 0; fpsT = 0; slow = fps < 45 ? slow + 1 : 0;
     crawl = fps < 14 && !document.hidden ? crawl + 1 : 0;   // v2.143.0: nobody types beside a slide show
     if (crawl >= 2 && pixelRatio <= 1 && !ALWAYS) { giveUp(); return; }
-    if (slow >= 2 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.25); slow = 0; resize(); } }
+    if (slow >= 2 && SHADE.on && !ALWAYS) { noShade(); slow = 0; }
+    else if (slow >= 2 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.25); slow = 0; resize(); } }
   // nothing to draw once the shell is hidden: stop until the next paint
   if (!shellNow || shellNow.hidden || !host.isConnected || !host.offsetParent) { running = false; last = 0; quiet(); }
 }
@@ -1456,3 +1465,4 @@ window.Race3D.parked = parked;
 Object.assign(window.Race3D, { fly: () => flying(), calmed: () => !!warmed && !warming, grid: startGrid, beat, launch: launchGrid, lineEnd, lineReady: () => !!gridOk });
 document.dispatchEvent(new CustomEvent('race3d-ready'));
 if (typeof window.sdRenderRace === 'function') { try { window.sdRenderRace(); } catch (e) {} }
+window.Race3D.shade = () => { SHADE.at.set(1e6, 0, 0); return SHADE.on; };   // for the checks: the shadows drawn anew

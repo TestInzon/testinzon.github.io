@@ -1,8 +1,8 @@
 /* race-tracks/blossom.js: a valley of cherry trees and tiled Korean roofs,
    wooden bridges, lanterns, people in hanbok; petals over all of it (the
    owner, 25 Dec 2026: "cherry blossom petals flying across the screen"). */
-import { THREE, P, merge, rnd, clamp, lerp, HP, TAU, C, box, ball, rock, cyl, cone, pole, mix, speck, slopes, gully, bends, order, DEEP, bridge, gallery, parting, leaves, startPlace, puffs, beside } from '../race-works.js?v=2.320.0';
-import { bird } from '../race-life.js?v=2.320.0';
+import { THREE, P, merge, rnd, clamp, lerp, HP, TAU, C, box, ball, rock, cyl, cone, pole, mix, speck, slopes, gully, bendsOf, order, DEEP, bridge, gallery, parting, leaves, startPlace, puffs, beside } from '../race-works.js?v=2.376.0';
+import { bird } from '../race-life.js?v=2.376.0';
 const GRASS = mix('#5f9f5a', '#8cc46e'), FALLEN = mix('#f6b6cc', '#ffdbe6'), PINK = [['#ee8fb2', '#ffdbe8'], ['#f3a3c0', '#fff0f5'], ['#e57ba4', '#ffc9dc']], dusk = f => clamp((f - 0.45) / 0.45, 0, 1);
 const cherry = (add, s, l, y, k, i) => { add(cyl, '#5b4038', s, l, y + 0.9 * k, [0, 0, 0.14], [0.19 * k, 1.9 * k, 0.19 * k]); add(cyl, '#5b4038', s + 0.5 * k, l, y + 1.9 * k, [0, 0, -0.9], [0.1 * k, 1.3 * k, 0.1 * k]); add(cyl, '#5b4038', s - 0.6 * k, l, y + 1.85 * k, [0, 0, 0.9], [0.1 * k, 1.2 * k, 0.1 * k]); const p = 'pink' + (Math.abs(i) % 3); for (const [x, z, h, r] of [[0, 0, 2.9, 1.15], [1.05, 0.2, 2.45, 0.9], [-1.1, 0.1, 2.4, 0.95], [0.35, 0.75, 2.25, 0.75], [-0.4, -0.6, 2.75, 0.85]]) add(ball, p, s + x * k, l + z * k, y + h * k, [i, x, 0], [r * k, r * k * 0.74, r * k]); };
 /* a tiled roof with lifted corners */
@@ -19,21 +19,21 @@ export default {
   id: 'blossom', sky: f => '#' + mix('#dff1fa', '#f4c9d4')(dusk(f)).getHexString(), fog: f => ['#' + mix('#f3e8f0', '#e9b3c6')(dusk(f)).getHexString(), 105, 240],
   light: f => ({ sky: '#fff8fb', ground: '#b9c79a', amb: lerp(1.5, 1.35, dusk(f)), sun: '#' + mix('#fff6e6', '#ffc79e')(dusk(f)).getHexString(), sunK: 1.95, at: [6, lerp(12, 8, dusk(f)), 8] }),
   road: { base: '#867d78', specks: ['#938a84', '#7a716c'] }, kerb: ['#f7f2ea', '#b9aea4'],
-  turn: bends(s => 0.029 * Math.sin(s / 16 + 0.8) + 0.01 * Math.sin(s / 6)), climb: s => 0.09 * Math.sin(s / 12 + 0.5),
+  turn: bendsOf('blossom'), climb: s => 0.09 * Math.sin(s / 12 + 0.5),
   marks: order(['bridge', 'split', 'hump', 'tunnel'], { bridge: { half: 8 }, split: { half: 20, gap: 7, high: 2.6 }, tunnel: { half: 7 }, hump: { half: 5, high: 1.1 } }, 47),
   kinds: Object.fromEntries([0, 1, 2, 3].map(i => ['guest' + i, { make: guest(i), move: 'cheer' }]).concat([['lamp0', { make: lantern('#ff6f61'), move: 'sway', glow: true }], ['lamp1', { make: lantern('#ffc95c'), move: 'sway', glow: true }]])),
   flyers: [{ make: () => bird('#23262e', '#f4f6fa', '#2f4f8a', 1), n: 4, flock: 2, speed: 3.8, y: 4, z: 5, size: 0.9, flap: 7 }],
   air: { n: 150, make: petal, colors: ['#ffc2d6', '#ffdbe7', '#ff9fbf', '#ffffff'], size: 0.62, wind: [3.4, 0.8], opacity: 0.95 },
   piece(L, c) {
-    const { a, b, H, k } = c, cut = gully(c), q = ((k % 3) + 3) % 3, land = (s, d, f) => { const e = Math.max(0, d - 1.4); return lerp(Math.min(1, e / 5) * (Math.sin(s * 0.17 + d * 0.2) * 0.4 + Math.sin(s * 0.07) * 0.5) + (f ? Math.max(0, e - 9) * 0.55 : -e * 0.1) - 0.1, -DEEP, cut(s)); };
+    const { a, b, H, k } = c, cut = gully(c), q = ((k % 3) + 3) % 3, land = c.flat((s, d, f) => { const e = Math.max(0, d - 1.4); return lerp(Math.min(1, e / 5) * (Math.sin(s * 0.17 + d * 0.2) * 0.4 + Math.sin(s * 0.07) * 0.5) + (f ? Math.max(0, e - 9) * 0.55 : -e * 0.1) - 0.1, -DEEP, cut(s)); });
     slopes(c, [0.2, 1.4, 4, 8, 13, 20, 30], [0.2, 1.4, 4, 9, 18], land, (s, d, f, v) => d < 3.2 ? FALLEN(speck(v.z, v.x)) : GRASS(speck(v.x, v.z)).lerp(FALLEN(0.6), d < 9 ? 0.3 : 0.06));
     const ok = s => cut(s) < 0.05, paintOf = (col, s, l, y, r, on) => typeof col === 'string' && col.startsWith('pink') ? leaves(...PINK[+col[4]], y + c.at(s, l, 0, new THREE.Vector3(), on !== false).y, r) : col, add = (geo, col, s, l, y, rot, scl) => c.P(geo, paintOf(col, s, l, y, scl[1]), s, l, y, rot, scl);
-    const N = c.lite ? 5 : 7; for (let i = 0; i < N; i++) { const s = a + (i + rnd(i + a) * 0.7) * 24 / N, d = (i % 2 ? 2.9 : 9) + rnd(i * 3 + a) * (i % 2 ? 1.5 : 7); if (ok(s) && !(q === 1 && i % 2 === 0 && Math.abs(s - a - 12) < 6)) cherry(add, s, -H - d, land(s, d, 1), (i % 2 ? 0.9 : 1.15) + rnd(i + a) * 0.35, i + k); }
-    if (q === 1 && ok(a + 12)) { house(add, a + 12, -H - 9.5, land(a + 12, 9.5, 1), 7, 4.2, 1.05); }
-    if (q === 2 && ok(a + 6)) { house(add, a + 6, -H - 14, land(a + 6, 14, 1) - 0.2, 5, 3.4, 0.95, '#56606b'); for (let i = 0; i < 9; i++) { const s = a + 13 + i * 1.1; if (ok(s)) { add(box, i % 2 ? '#cbbfae' : '#bdb09d', s, -H - 7, land(s, 7, 1) + 0.5, null, [1.12, 1.1, 0.5]); add(ROOF, '#4c5662', s, -H - 7, land(s, 7, 1) + 1, null, [0.6, 0.36, 0.55]); } } }
+    const N = c.lite ? 5 : 7; for (let i = 0; i < N; i++) { const s = a + (i + rnd(i + a) * 0.7) * 24 / N, d = (i % 2 ? 2.9 : 9) + rnd(i * 3 + a) * (i % 2 ? 1.5 : 7); if (ok(s) && c.fits(s, -H - d, 2) && !(q === 1 && i % 2 === 0 && Math.abs(s - a - 12) < 6)) cherry(add, s, -H - d, land(s, d, 1), (i % 2 ? 0.9 : 1.15) + rnd(i + a) * 0.35, i + k); }
+    if (q === 1 && ok(a + 12) && c.fits(a + 12, -H - 9.5, 5)) { c.note(a + 12, -H - 4, 1.8); house(add, a + 12, -H - 9.5, land(a + 12, 9.5, 1), 7, 4.2, 1.05); }
+    if (q === 2 && ok(a + 6) && c.fits(a + 6, -H - 14, 4)) { house(add, a + 6, -H - 14, land(a + 6, 14, 1) - 0.2, 5, 3.4, 0.95, '#56606b'); for (let i = 0; i < 9; i++) { const s = a + 13 + i * 1.1; if (ok(s)) { add(box, i % 2 ? '#cbbfae' : '#bdb09d', s, -H - 7, land(s, 7, 1) + 0.5, null, [1.12, 1.1, 0.5]); add(ROOF, '#4c5662', s, -H - 7, land(s, 7, 1) + 1, null, [0.6, 0.36, 0.55]); } } }
     for (let i = 0; i < 3; i++) { const s = a + 4 + i * 8; if (!ok(s) || c.near(s, 'tunnel', 3)) continue; c.P(pole, wood, s, -H - 1.5, 1.5, null, [0.16, 3, 0.16]); c.P(box, wood, s, -H - 1.1, 2.95, null, [0.12, 0.12, 1.1]); c.live('lamp' + ((i + k + 60) % 2), s, -H - 0.75, 2.35, 0, 0.9); }
     for (let i = 0; i < 4; i++) { const s = a + 5.5 + i * 5 + rnd(i + a) * 2; if (ok(s)) c.live('guest' + ((i + k + 80) % 4), s, -H - 2 - rnd(i * 2 + a) * 1.2, land(s, 2.5, 1), (rnd(i + a) - 0.5) * 0.9, 1.3); }
-    for (let i = 0; i < 5; i++) { const s = a + 2 + i * 4.8, d = 5 + rnd(i + a) * 5; if (ok(s)) { if (i % 2) cherry(add, s, H + d + 2, land(s, d + 2, 0) - 1.4, 0.75, i + k); else c.P(ball, i % 4 ? '#6fae5c' : '#f4a8c2', s, H + 2.4 + rnd(i), land(s, 3, 0) + 0.2, null, [0.8, 0.55, 0.7]); } }
+    for (let i = 0; i < 5; i++) { const s = a + 2 + i * 4.8, d = 5 + rnd(i + a) * 5; if (ok(s)) { if (i % 2 && c.fits(s, H + d + 2, 2)) cherry(add, s, H + d + 2, land(s, d + 2, 0) - 1.4, 0.75, i + k); else if (i % 2 === 0) c.P(ball, i % 4 ? '#6fae5c' : '#f4a8c2', s, H + 2.4 + rnd(i), land(s, 3, 0) + 0.2, null, [0.8, 0.55, 0.7]); } }
     for (let i = 0; i < 5; i++) { const s = a + rnd(i * 9 + a) * 24, r = 0.35 + rnd(i) * 0.45; if (ok(s)) c.P(rock, '#a7a39c', s, (i % 2 ? -1 : 1) * (H + 1.6 + rnd(i + 3) * 3), 0.1, [i, i, 0], [r * 1.3, r * 0.8, r]); }
     for (const m of c.marks) {
       if (m.kind === 'bridge') bridge(c, m, { water: (v, s) => speck(v.x, v.z) > 0.9 ? '#ffd3e1' : speck(v.z, v.x) > 0.93 ? '#dff4ff' : '#4fb0cf', wall: wood, rail: true, post: wood, knob: '#e2a13a', under: '#7f3426' });

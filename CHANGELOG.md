@@ -14,6 +14,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.376.0] — 2026-12-26 AEDT — Every race track has a shape of its own
+
+- **Asked by:** the owner, 26 Dec 2026: "not all the maps should be circle or
+  close to perfect circle. maybe the mountain one can as it spirals from bottom
+  to top", and "let's make it realistic, nothing clipping over each other".
+- Circuit: a long straight, a hairpin and S-bends. Outback: a boomerang round
+  the great rock. Beach road: a long island with bays, a headland and a channel
+  under two bridges. Harvest: square turns along the edges of the fields. Night
+  city: a figure of eight with a road over a road. Blossom valley: along a
+  winding river and back over it. Only the Mountain stays round.
+- One file (race-shapes.js) holds the outlines. The race, the preview, the
+  flight before a match and the seven pictures all read the same line, so what
+  you choose is what you race on. In the race the bends are softer than on the
+  map, so that nobody gets dizzy; every lane still costs the same.
+- Trees, stands and bridges throw shadows. A device that can't keep up goes on
+  without them, and stays so.
+- Found and fixed on the way: beams of the bridges stuck out through roads that
+  bend or climb; wheat in front of the road hid its edge; at the starting grid
+  an empty row of bunting left an error behind.
+- **Checks:** check-v23790.js (new): no two outlines alike, only the Mountain
+  near a circle, nothing stands on a lane or comes up through the road, room
+  under the flyover, no steep climbs. check-v22900.js follows the new cameras.
+- **To draw anew:** when a road changes, run tools/race-fly-spots.js.
+
 ## 🚀 [2.375.0] — 2026-12-26 AEDT — A room no longer stands still when everybody loses the line at once
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "do a stress test on functions we haven't done it on yet". **Files:** impostor.html, fast-victorious.html, stamp.html, tests/check-v23750.js (new). No Firebase change.

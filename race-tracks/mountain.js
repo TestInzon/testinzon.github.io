@@ -5,7 +5,7 @@
 import { THREE, P, merge, paint, sky, tex, rnd, clamp, lerp, HP, TAU } from '../podium3d-kit.js?v=2';
 
 /* the tree with its twelve fruits, drawn for the film (mountain3d.js): it stands at the very top. Without it the top is the snow alone. */
-const grand = await import('../mountain3d.js?v=2.320.0').catch(() => null);
+const grand = await import('../mountain3d.js?v=2.376.0').catch(() => null);
 
 const C = h => new THREE.Color(h), LOW = [C('#2f8a3c'), C('#4aa63f'), C('#6dbb45')], TOP = [new THREE.Color(0.86, 0.95, 1.04), new THREE.Color(1.06, 1.1, 1.12), new THREE.Color(1.24, 1.25, 1.26)] /* a little over 1: white stays white on the shady side */, t0 = new THREE.Color(), t1 = new THREE.Color();
 const white = h => { const k = clamp((h - 0.5) / 0.36, 0, 1); return k * k * (3 - 2 * k); };
@@ -92,7 +92,7 @@ export default {
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); c.add(g, flow()); c.ticks(t => { flow().map.offset.y = (t * 0.42) % 1; });
         c.strip(m.s - 9, m.s + 9, 3, () => [-H, -7.4], () => [H, -7.4], '#6f8a5b');
         for (let i = 0; i < 12; i++) c.P(blob, '#ffffff', m.s + (rnd(i) - 0.5) * 5, -H - 5.5 + rnd(i + 4) * 1.6, -6.6, null, [0.5, 0.35, 0.5]);
-        for (const e of [-1, 1]) { const l = e * (H + 0.62); for (let x = -7; x < 7; x += 1) c.P(stone, '#d8cfbd', m.s + x + 0.5, l, 0.42, null, [1.02, 0.84, 0.34]); for (let x = -7; x <= 7; x += 3.5) { c.P(stone, '#c4b9a4', m.s + x, l, 0.62, null, [0.7, 1.24, 0.6]); c.P(rock, '#efe7d6', m.s + x, l, 1.42, null, [0.34, 0.34, 0.34]); } c.P(stone, '#b3a78f', m.s, e * (H - 0.1), -0.55, null, [14.6, 1, 0.8]); }
+        for (const e of [-1, 1]) { const l = e * (H + 0.62); for (let x = -7; x < 7; x += 1) c.P(stone, '#d8cfbd', m.s + x + 0.5, l, 0.42, null, [1.02, 0.84, 0.34]); for (let x = -7; x <= 7; x += 3.5) { c.P(stone, '#c4b9a4', m.s + x, l, 0.62, null, [0.7, 1.24, 0.6]); c.P(rock, '#efe7d6', m.s + x, l, 1.42, null, [0.34, 0.34, 0.34]); } for (let x = -6; x < 7; x += 2) c.P(stone, '#b3a78f', m.s + x, e * (H - 0.1), -0.55, null, [2.15, 1, 0.8]); }
       }
       if (m.kind === 'tunnel') { // a gallery in the rock, open towards the camera: a roof over the first lane, arches across the road
         const u0 = Math.max(a, m.s - m.half), u1 = Math.min(b, m.s + m.half), top = 6.4, over = Math.min(3, H * 0.5);
