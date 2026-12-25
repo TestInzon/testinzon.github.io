@@ -35,10 +35,10 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.115.0">
-<link rel="stylesheet" href="status.css?v=2.115.0">
-<link rel="stylesheet" href="icons.css?v=2.115.0">
-<script src="icons.js?v=2.115.0"></script>
+<link rel="stylesheet" href="app.css?v=2.116.0">
+<link rel="stylesheet" href="status.css?v=2.116.0">
+<link rel="stylesheet" href="icons.css?v=2.116.0">
+<script src="icons.js?v=2.116.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -126,13 +126,13 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.115.0">
-<script src="nav-groups.js?v=2.115.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.116.0">
+<script src="nav-groups.js?v=2.116.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.115.0">
-<script src="sfx.js?v=2.115.0"></script>
-<script src="conn.js?v=2.115.0"></script>
-<script src="liquid-glass.js?v=2.115.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.116.0">
+<script src="sfx.js?v=2.116.0"></script>
+<script src="conn.js?v=2.116.0"></script>
+<script src="liquid-glass.js?v=2.116.0" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -168,7 +168,7 @@
            two friend groups below: the requests, the sent list
            and the add-by-code row stay visible whatever is
            typed (the declutter research's do-not-hide list). -->
-      <div class="field"><label for="friendSearchInput" data-i18n="friends.searchPh">Search friends</label>
+      <div class="field" id="friendSearchField"><label for="friendSearchInput" data-i18n="friends.searchPh">Search friends</label>
         <input type="text" id="friendSearchInput" placeholder="Search friends" data-i18n-ph="friends.searchPh" autocomplete="off"></div>
       <div class="row">
         <div class="field"><label for="friendCodeInput" data-i18n="home.friendCode">Friend code</label>
@@ -196,7 +196,10 @@
         <div id="friendsOfflineList"></div>
       </div>
     </div>
-    <p class="note hidden" id="friendsGuestNote" data-i18n="home.friendsGuestNote">Sign in to keep a friends list — guests can't save friends yet. Your name and character still show up properly in every match.</p>
+    <div class="hidden" id="friendsGuestNote">
+      <p class="note u-flat" data-i18n="home.friendsGuestNote">Sign in to add friends, see who's online and invite them to a game.</p>
+      <div class="btn-row"><button type="button" class="primary" id="friendsSignInBtn" data-i18n="panel.signin">Sign in / create account</button></div>
+    </div>
   </div>
 </div>
 
@@ -208,13 +211,13 @@
      (This comment rode with the surface from home.html in
      v2.32.0 — the modal's remaining hub user is this page.) -->
 
-<script src="firebase-config.js?v=2.115.0"></script>
+<script src="firebase-config.js?v=2.116.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.115.0"></script>
+<script src="safe.js?v=2.116.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.115.0"></script>
-<script src="app-common.js?v=2.115.0"></script>
+<script src="status.js?v=2.116.0"></script>
+<script src="app-common.js?v=2.116.0"></script>
 <script>
 "use strict";
 // ── Friends page ──
@@ -372,6 +375,7 @@ function renderFriends(){
   // and while any request is pending the panel isn't "empty", so
   // the no-friends empty state steps aside for them.
   const reqCount = renderFriendRequests();
+  $("friendSearchField").classList.toggle("hidden", !ids.length);   // v2.116.0: nothing to search yet; the box looked like the way to find people
   $("friendsEmpty").classList.toggle("hidden", ids.length > 0 || reqCount > 0);
   if (!ids.length){
     $("friendsGroups").classList.add("hidden");
@@ -483,6 +487,7 @@ $("addFriendBtn").addEventListener("click", async function(){
 // The search field filters on every keystroke. The input lives
 // OUTSIDE the two lists renderFriends rebuilds, so typing never
 // loses the caret or the focus.
+$("friendsSignInBtn").addEventListener("click", function(){ RRG.goSignIn(); });
 $("friendSearchInput").addEventListener("input", function(){
   fr.query = $("friendSearchInput").value.normalize("NFC").trim().toLowerCase();
   renderFriends();

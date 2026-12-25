@@ -14,6 +14,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.116.0] — 2026-12-25 AEDT — A first-time visitor finds the way
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.115.0). **Asked by:** the owner, 25 Dec 2026: "ensure the audits and self checks catches ux ui issues like this before I need to catch it", and "elements that can be the same … should be the same between the relevant parts of the site". **Files:** app-common.js, stamp.html, fast-victorious.html, impostor.html, account.html, friends.html, settings.html, profile.html, home.html, index.html, origin.html, app.css, game-frame.css, stamp-film.css, tests/check-v21160.js (NEW), check-v2566, check-v2660, check-v2740, check-v2890. EN + KO.
+
+**Why the earlier checks missed the chapter picker:** the test players set the verses by script, so none of them ever had to find a button. Every page was gone round again as someone who has a goal and has never seen the site. What that found:
+
+**Getting to a friend**
+- **Fixed:** Copy invite in Stamp the Word said "Join my Fast & Victorious match!", and told people to press "Join a match", which no button is called. All three games share one invite now: this game's name, a link that opens the room, and the code.
+- **Changed:** in Multiplayer the box for a friend's code comes first. It sat under the verses and all the match settings, two screens down on a phone. How it went is said beside the button.
+- **Fixed:** stepping out of a round (✕) in a room left no way back until something changed in the room, and the bar said "Waiting for the host to start". Back to the round is there at once.
+- **Changed:** the host reads "press Start match when everyone's in"; the others keep "the host can start".
+
+**First visit**
+- **Fixed:** opening Stamp the Word or Fast & Victorious for the first time on a phone showed a bare picture; the name form began 650px down. The game's name and the form are on top now.
+- **Fixed (Stamp the Word, phones):** the title's landing made the page wider than the screen. Sign in was cut off and taps landed beside the buttons.
+- **Changed:** Play, Create a match and Join as guest stay at the bottom of the screen while the settings scroll, as Start does in the lobby. Everything for a match is in one panel. "← Change" is "← Back".
+- **Fixed:** Sign in on the Account page sent a guest straight back to Home. Account and Friends have a real button now, and the guest's name and character go along (`RRG.goSignIn`).
+
+**The hub**
+- **Changed:** Settings explains each part in a line or two, and says once, on top, where choices are saved. Track names no longer break inside the word on a phone.
+- **Changed:** Friends hides its search box until there is someone to search for. Account and Settings titles have the same colour as the other pages. Origin says "Tap", not "Click".
+- **Check:** `tests/check-v21160.js`, among others: every button a sentence names must exist, the invite must name its own game, no page may grow wider than a phone.
+- No Firebase rules change.
+
 ## 🚀 [2.115.0] — 2026-12-25 AEDT — Tighter database rules in force
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.114.0). **Asked by:** the owner, 25 Dec 2026: "Yes" to turning on guest ids and putting the new rules in. **Files:** database.rules.json, app-common.js, stamp.html, fast-victorious.html, impostor.html, tests/check-v21150.js (NEW), check-v2660, v2680, v2750, v2980, v2-consistency. EN + KO.

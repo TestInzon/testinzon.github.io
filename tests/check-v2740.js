@@ -32,6 +32,6 @@ fs.readdirSync(root).filter(f => f.endsWith(".html")).forEach(f => {
     check(f + " (" + (id || cls) + " after a button row, near line " + line + "): at least 12px gap", covered[kind] || inline >= 12);
   }
 });
-check("found the button rows followed by a section (Preview passage in both games, the room-code rows)", seen >= 5);
+check("found the button rows followed by a section (v2.116.0: Preview passage in Stamp, Impostor's room code; the games' own code row stands first now)", seen >= 1);
 console.log(fail ? `check-v2740: ${pass} passed, ${fail} FAILED` : `check-v2740: all ${pass} passed`);
 process.exit(fail ? 1 : 0);

@@ -35,10 +35,10 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.115.0">
-<link rel="stylesheet" href="status.css?v=2.115.0">
-<link rel="stylesheet" href="icons.css?v=2.115.0">
-<script src="icons.js?v=2.115.0"></script>
+<link rel="stylesheet" href="app.css?v=2.116.0">
+<link rel="stylesheet" href="status.css?v=2.116.0">
+<link rel="stylesheet" href="icons.css?v=2.116.0">
+<script src="icons.js?v=2.116.0"></script>
 <script>
 // v2.73.1: old links to Settings' Account panel (settings.html#account,
 // from bookmarks or a cached page) go to the Account page's accounts
@@ -98,33 +98,34 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.115.0">
-<script src="nav-groups.js?v=2.115.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.116.0">
+<script src="nav-groups.js?v=2.116.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.115.0">
-<script src="sfx.js?v=2.115.0"></script>
-<script src="conn.js?v=2.115.0"></script>
-<script src="liquid-glass.js?v=2.115.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.116.0">
+<script src="sfx.js?v=2.116.0"></script>
+<script src="conn.js?v=2.116.0"></script>
+<script src="liquid-glass.js?v=2.116.0" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
 <div id="topbar"></div>
 <div id="sidebar"></div>
 <header>
-  <h1><span class="tp-ic tp-ic-gear" aria-hidden="true"></span><span class="gold" data-i18n="set.title">Settings</span></h1>
+  <h1><span class="tp-ic tp-ic-gear" aria-hidden="true"></span><span data-i18n="set.title">Settings</span></h1>
+  <p class="note u-center" data-i18n="set.savedNote">Every change saves by itself: to your account when you're signed in, so it follows you to any device. As a guest it stays on this device.</p>
 </header>
 
 
 <div class="panel" id="appearancePanel">
   <h2 data-i18n="set.appearanceH">Appearance</h2>
-  <p class="note u-flat" data-i18n="set.themeNote">One theme for the whole 13 Pages Project — the hub, Fast & Victorious, Stamp the Word and 13 Pages Origin all follow it. Auto follows your device's light/dark setting. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
+  <p class="note u-flat" data-i18n="set.themeNote">The look of every page. Auto follows your device.</p>
   <div class="theme-seg" role="group" aria-label="Theme" data-i18n-aria="theme.label">
     <button type="button" class="theme-seg-btn" data-theme-value="light" data-i18n="theme.light">Light</button>
     <button type="button" class="theme-seg-btn" data-theme-value="dark" data-i18n="theme.dark">Dark</button>
     <button type="button" class="theme-seg-btn" data-theme-value="auto" data-i18n="theme.auto">Auto</button>
   </div>
     <p class="note" id="themeStatus"></p>
-  <p class="note u-flat" data-i18n="set.langNote">One language for the whole Project's buttons, menus and messages — the Bible text itself already carries both languages in the games. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device.</p>
+  <p class="note u-flat" data-i18n="set.langNote">Buttons, menus and messages. The Bible version is picked in Origin and in each game.</p>
   <div class="theme-seg lang-seg" role="group" aria-label="Language" data-i18n-aria="lang.label">
     <button type="button" class="theme-seg-btn" data-lang-value="en">English</button>
     <button type="button" class="theme-seg-btn" data-lang-value="ko">한국어</button>
@@ -134,7 +135,7 @@
 
 <div class="panel" id="musicSettingsPanel">
   <h2 data-i18n="set.musicH">Music</h2>
-  <p class="note u-flat" data-i18n="set.musicNote">Background music belongs to the games: it starts when you press Play now on a game's title card, and plays at the volume set here. Music is on by default — turn it off here, or from the Game music switch in the profile panel. The track you choose here is the one you hear; there's no separate picker in the game any more (just a mute button there). If you're signed in, your music choices are saved to your account and follow you; as a guest they live on this device.</p>
+  <p class="note u-flat" data-i18n="set.musicNote">Plays in the games. Pick the track and how loud it is.</p>
   <div class="track-list" id="setTrackList"></div>
   <div class="music-controls">
     <div class="field"><label for="setVolume" data-i18n="set.volume">Volume</label>
@@ -150,7 +151,7 @@
 
 <div class="panel" id="sfxPanel">
   <h2 data-i18n="set.sfxH">Sound effects</h2>
-  <p class="note u-flat" data-i18n="set.sfxNote">Short sounds for taps, the countdown, right and wrong words, stamps, results and more. They are separate from the music: turning one off leaves the other alone. If you're signed in, these choices are saved to your account and follow you; as a guest they live on this device.</p>
+  <p class="note u-flat" data-i18n="set.sfxNote">Taps, the countdown, right and wrong words, results. Separate from the music.</p>
   <div class="music-controls">
     <div class="field"><label for="setSfxVolume" data-i18n="set.sfxVolume">Effects volume</label>
       <input type="range" id="setSfxVolume" min="0" max="100" step="1"></div>
@@ -188,7 +189,7 @@
 
 <div class="panel" id="notifyPanel">
   <h2 data-i18n="set.notifyH">Notifications</h2>
-  <p class="note u-flat" data-i18n="set.notifyNote">Get a pop-up on this device when a friend sends you a friend request or an invite to a game. The pop-ups work while the site is open in a tab — if the browser is fully closed, nothing pops, and the badges will be waiting when you next open the site. On an iPhone, adding the site to your Home Screen gives the best result. If you're signed in, your choice is saved to your account and follows you; as a guest it lives on this device. Turning the switch on asks your browser for permission — if the browser says no, the switch turns back off and tells you how to allow it.</p>
+  <p class="note u-flat" data-i18n="set.notifyNote">A pop-up on this device when a friend sends you a request or an invite, while the site is open in a tab. On an iPhone, add the site to your Home Screen first.</p>
   <div class="setting-row">
     <div class="setting-text"><b data-i18n="set.notifyT">Device notifications</b><span data-i18n="set.notifySub">Pop up on this device for friend requests and game invites.</span></div>
     <label class="switch-row"><input type="checkbox" id="setDeviceNotify"></label>
@@ -206,13 +207,13 @@
   </div>
 </div>
 
-<script src="firebase-config.js?v=2.115.0"></script>
+<script src="firebase-config.js?v=2.116.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.115.0"></script>
+<script src="safe.js?v=2.116.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.115.0"></script>
-<script src="app-common.js?v=2.115.0"></script>
+<script src="status.js?v=2.116.0"></script>
+<script src="app-common.js?v=2.116.0"></script>
 <script>
 "use strict";
 // ── Settings ──

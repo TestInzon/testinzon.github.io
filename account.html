@@ -35,10 +35,10 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.115.0">
-<link rel="stylesheet" href="status.css?v=2.115.0">
-<link rel="stylesheet" href="icons.css?v=2.115.0">
-<script src="icons.js?v=2.115.0"></script>
+<link rel="stylesheet" href="app.css?v=2.116.0">
+<link rel="stylesheet" href="status.css?v=2.116.0">
+<link rel="stylesheet" href="icons.css?v=2.116.0">
+<script src="icons.js?v=2.116.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -90,20 +90,20 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.115.0">
-<script src="nav-groups.js?v=2.115.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.116.0">
+<script src="nav-groups.js?v=2.116.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.115.0">
-<script src="sfx.js?v=2.115.0"></script>
-<script src="conn.js?v=2.115.0"></script>
-<script src="liquid-glass.js?v=2.115.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.116.0">
+<script src="sfx.js?v=2.116.0"></script>
+<script src="conn.js?v=2.116.0"></script>
+<script src="liquid-glass.js?v=2.116.0" defer></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
 <div id="topbar"></div>
 <div id="sidebar"></div>
 <header>
-  <h1><span class="tp-ic tp-ic-user" aria-hidden="true"></span><span class="gold" data-i18n="acct.pageTitle">Account</span></h1>
+  <h1><span class="tp-ic tp-ic-user" aria-hidden="true"></span><span data-i18n="acct.pageTitle">Account</span></h1>
 </header>
 
 <!-- v2.73.1 (the owner, 23 Dec 2026: "put the Accounts page separate from
@@ -114,7 +114,8 @@
 </div>
 <div class="panel hidden" id="acctGuestPanel">
   <h2 data-i18n="set.accountH">Account</h2>
-  <p class="note u-flat" data-i18n-html="set.acctGuest">Account controls need an account. You're playing as a guest, so there's nothing to sign out of or delete — your guest profile lives only on this device. Sign in from the <a href="index.html">sign-in page</a> to get account controls.</p>
+  <p class="note u-flat" data-i18n="set.acctGuest">Sign in to see your account here: online status, other accounts on this device, sign out and delete.</p>
+  <div class="btn-row"><button type="button" class="primary" id="acctSignInBtn" data-i18n="panel.signin">Sign in / create account</button></div>
 </div>
 
 <div id="acctMain" class="hidden">
@@ -192,13 +193,13 @@
   } catch(e){}
 })();
 </script>
-<script src="firebase-config.js?v=2.115.0"></script>
+<script src="firebase-config.js?v=2.116.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.115.0"></script>
+<script src="safe.js?v=2.116.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.115.0"></script>
-<script src="app-common.js?v=2.115.0"></script>
+<script src="status.js?v=2.116.0"></script>
+<script src="app-common.js?v=2.116.0"></script>
 <script>
 "use strict";
 // ── Account page (v2.73.1) ──
@@ -242,6 +243,7 @@ function renderAccount(){
     $("acctGuestPanel").classList.remove("hidden");
   }
 }
+$("acctSignInBtn").addEventListener("click", function(){ RRG.goSignIn(); });
 // The online status picker is a shared component; when its script
 // is loaded it exposes window.TPStatusPicker.mount(el).
 function mountStatusPicker(){

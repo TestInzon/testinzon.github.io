@@ -153,3 +153,24 @@ body.game-page.pgbar-on{ padding-bottom:124px; }
 /* (7) v2.44.0 — small fixes from the v2.43.0 walk:
    the target time and the running clock share one line. */
 body.game-page .target-line{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+
+/* (8) v2.116.0 — THE SETUP STEP, for someone who has never seen it.
+   A friend's code comes first in Multiplayer, and the one button that goes on
+   (Play, Create a match) stays at the bottom of the screen while the settings
+   above it scroll, as Start does in the lobby. */
+body.game-page .join-first{ margin:0 0 18px; padding-bottom:18px; border-bottom:2px dashed color-mix(in srgb, var(--ink) 25%, transparent); }
+body.game-page .join-row{ display:flex; gap:10px; align-items:stretch; }
+body.game-page #stageMain .join-row input{ flex:1 1 7em; width:7em; min-width:0; max-width:260px; }
+body.game-page #stageMain .join-row button{ flex:none; margin:0; }
+body.game-page .setup-ask{ display:block; margin:0 0 10px; font:700 1.1rem/1.35 "Lexend","Noto Sans KR",sans-serif; letter-spacing:0; text-transform:none; color:var(--ink); }
+body.game-page #setupPanel .note{ margin-bottom:16px; }
+body.game-page .join-first #mpStatus{ margin:8px 0 0; }
+body.game-page .join-first input{ text-transform:uppercase; }
+body.game-page .join-first input::placeholder{ text-transform:none; }
+body.game-page #multiplayerPanel{ margin-top:22px; padding-top:18px; border-top:2px dashed color-mix(in srgb, var(--ink) 25%, transparent); }
+body.game-page #multiplayerPanel > h2{ margin-top:0; }
+body.game-page .setup-go{ position:sticky; bottom:0; z-index:6; margin:14px calc(-1 * clamp(20px, 3vw, 40px)) calc(-1 * clamp(20px, 3vw, 40px));
+  padding:12px clamp(20px, 3vw, 40px) calc(16px + env(safe-area-inset-bottom)); background:var(--comic-paper); border-radius:0 0 15px 15px; border-top:2px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+body.game-page .setup-go button{ flex:1 1 auto; margin:0; }
+body.game-page #guestSetupPanel{ padding:clamp(20px, 3vw, 40px); }
+body.game-page #multiplayerPanel .row{ margin-bottom:14px; }

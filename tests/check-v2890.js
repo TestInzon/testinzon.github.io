@@ -97,7 +97,7 @@ check("Account's status panel is there from the start", /<div class="panel" id="
   });
 })();
 check("both results mark words through the one maker", /RRG\.markedWordHTML/.test(fn(fv, "showResult")) && /RRG\.markedWordHTML/.test(read("review.js")) && !/class="w-(missed|misspelt|wrong)"/.test(fv + read("review.js")));
-check("room wording is hidden while setting up solo", /data-choosestep="solo"\] #setupPanel \.room-only\{ display:none/.test(css) && /class="room-only" data-i18n="st\.hideNoteRoom"/.test(st) && /class="room-only" data-i18n="sd\.hideNoteRoom"/.test(fv));
+check("room wording is hidden while setting up solo", /data-choosestep="solo"\] #setupPanel :is\(\.room-only, \.multi-only\)\{ display:none/.test(css) && /class="room-only" data-i18n="st\.hideNoteRoom"/.test(st) && /class="room-only" data-i18n="sd\.hideNoteRoom"/.test(fv));
 check("Stamp's solo result uses its own line", /st\.soloNextLine/.test(fn(st, "stSoloPaint")) && !/st\.beatLine/.test(fn(st, "stSoloEndRound")));
 
 // 7

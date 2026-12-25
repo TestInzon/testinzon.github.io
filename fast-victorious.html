@@ -35,12 +35,12 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.115.0">
-<link rel="stylesheet" href="status.css?v=2.115.0">
-<link rel="stylesheet" href="icons.css?v=2.115.0">
-<script src="icons.js?v=2.115.0"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.115.0">
-<link rel="stylesheet" href="verse-picker.css?v=2.115.0">
+<link rel="stylesheet" href="app.css?v=2.116.0">
+<link rel="stylesheet" href="status.css?v=2.116.0">
+<link rel="stylesheet" href="icons.css?v=2.116.0">
+<script src="icons.js?v=2.116.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.116.0">
+<link rel="stylesheet" href="verse-picker.css?v=2.116.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -94,18 +94,18 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.115.0">
-<link rel="stylesheet" href="still-here.css?v=2.115.0">
-<link rel="stylesheet" href="fv-cine.css?v=2.115.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.115.0">
-<script src="nav-groups.js?v=2.115.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.116.0">
+<link rel="stylesheet" href="still-here.css?v=2.116.0">
+<link rel="stylesheet" href="fv-cine.css?v=2.116.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.116.0">
+<script src="nav-groups.js?v=2.116.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.115.0">
-<script src="sfx.js?v=2.115.0"></script>
-<script src="conn.js?v=2.115.0"></script>
-<script src="liquid-glass.js?v=2.115.0" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.115.0">
-<script src="lobby.js?v=2.115.0"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.116.0">
+<script src="sfx.js?v=2.116.0"></script>
+<script src="conn.js?v=2.116.0"></script>
+<script src="liquid-glass.js?v=2.116.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.116.0">
+<script src="lobby.js?v=2.116.0"></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -230,7 +230,7 @@ try {
   <p class="avail-note" id="gsNameAvail"></p>
   <div class="field"><label data-i18n="signin.chooseChar">Choose your character</label>
     <div id="gsCarousel"></div></div>
-  <div class="field"><label for="gsDescInput" data-i18n="signin.descLabel">Description</label>
+  <div class="field"><label for="gsDescInput" data-i18n="sd.descOptional">Description (you can skip this)</label>
     <textarea id="gsDescInput" class="small-area" placeholder="e.g. Learning Revelation one verse at a time" data-i18n-ph="signin.descPh"></textarea>
     <div class="counter" id="gsDescCount">0 / 100</div></div>
   <p class="field-error" id="gsError"></p>
@@ -238,8 +238,8 @@ try {
     <div class="preview-label" data-i18n="signin.seeYou">This is how friends will see you</div>
     <div id="gsPreview"></div>
   </div>
-  <div class="btn-row"><button id="gsJoinBtn" type="button" class="primary" data-i18n="sd.guestSetupJoin">Join as guest</button></div>
   <p class="note u-center"><a href="index.html" data-i18n="sd.guestSetupSignIn">Sign in / create an account instead</a></p>
+  <div class="btn-row setup-go"><button id="gsJoinBtn" type="button" class="primary" data-i18n="sd.guestSetupJoin">Join as guest</button></div>
 </div>
 <div id="stageStore" class="stage-store" aria-hidden="true"></div>
 <button type="button" id="sdChatPill" class="sd-chat-pill lv3-ic lv3-ic-chat" aria-label="Open chat" data-i18n-aria="sd.openChat" hidden><span class="sd-pill-count" id="sdChatPillCount" hidden>0</span></button>
@@ -365,7 +365,19 @@ try {
 </div>
 
 <div class="panel" id="setupPanel">
-  <button type="button" class="change-step" id="changeStepBtn" data-i18n="sd.changeStep">← Change</button>
+  <button type="button" class="change-step" id="changeStepBtn" data-i18n="common.back">← Back</button>
+  <!-- v2.116.0 (first-time visitor check): everything Multiplayer needs is
+       in this one panel. A friend's code comes first: it used to sit under
+       the verses and the match settings, two screens down on a phone. -->
+  <div class="multi-only join-first" id="joinFirst">
+    <label for="mpRoomCodeInput" class="setup-ask" data-i18n="sd.joinH">Got a room code?</label>
+    <div class="join-row">
+      <input type="text" id="mpRoomCodeInput" maxlength="6" placeholder="ABC234" autocomplete="off" autocapitalize="characters">
+      <button id="mpJoinBtn" data-i18n="sd.joinWithCode">Join with code</button>
+    </div>
+    <div id="joinStatusSlot"></div>
+  </div>
+  <p class="multi-only setup-ask" data-i18n="sd.orMake">Or make a match of your own</p>
   <h2 class="px-h" data-i18n="sd.setupH">2 · Choose your verses</h2>
   <!-- v2.78.0 (the owner, 24 Dec 2026): arriving from a study plan's
        "Learn them in Fast & Victorious", the page opens here (not on
@@ -482,44 +494,40 @@ try {
   <div class="solo-only solo-live-row">
     <label class="switch-row"><input type="checkbox" id="soloLiveCounter" checked> <b data-i18n="sd.liveCounterT">Live score counter</b></label>
   </div>
-  <div class="btn-row solo-only"><button id="soloBtn" class="primary arc-btn arc-start" data-i18n="sd.playSolo">Play by yourself</button></div>
   <p class="note solo-only" data-i18n="sd.soloNote">No room, no code, no waiting — a solo round with the verses above.</p>
-</div>
-
-<div class="panel" id="multiplayerPanel">
-  <h2 class="px-h" data-i18n="sd.mpH">Multiplayer · 2–10 players</h2>
-  <!-- v2.32.0 (the owner, 22 Dec 2026): the "Playing as … — your stats
-       and personal trackers are being saved." line that sat here
-       is REMOVED, both variants (signed-in and guest) — "Dont
-       need this area." The guest warning now lives at the guest
-       choice on the sign-in page instead. -->
-  <div class="row">
-    <div class="field"><label for="mpNameInput" data-i18n="sd.displayName">Your display name</label>
-      <input type="text" id="mpNameInput" maxlength="24" placeholder="e.g. Grace" data-i18n-ph="sd.namePh" autocomplete="name"></div>
-  </div>
-  <!-- v2.36.0 (Wave 2 — the owner's testing notes, 22 Dec 2026):
-       the 🎤 Speaking match mode is REMOVED — rooms are
-       typing-only, so there is no mode to pick here. Rooms
-       still write inputMode: "typing" for older readers. -->
-  <!-- v2.28.0: the match's rounds count, chosen at creation
-       and changeable in the lobby (host / co-hosts). Default 1
-       = a single round, exactly as before this release. -->
-  <div class="row">
-    <div class="field"><label for="mpRoundsRange"><span data-i18n="sd.roundsSetting">Rounds in this match</span>: <b id="mpRoundsLabel">1</b></label>
-      <input type="range" id="mpRoundsRange" min="1" max="10" step="1" value="1">
-      <p class="note" data-i18n="sd.roundsNote">With more than one round, the scoreboard pauses between rounds, then the next round starts on its own.</p>
+  <div class="multi-only" id="multiplayerPanel">
+    <h2 class="px-h" data-i18n="sd.mpH">Multiplayer · 2–10 players</h2>
+    <!-- v2.32.0 (the owner, 22 Dec 2026): the "Playing as … — your stats
+         and personal trackers are being saved." line that sat here
+         is REMOVED, both variants (signed-in and guest) — "Dont
+         need this area." The guest warning now lives at the guest
+         choice on the sign-in page instead. -->
+    <div class="row">
+      <div class="field"><label for="mpNameInput" data-i18n="sd.displayName">Your display name</label>
+        <input type="text" id="mpNameInput" maxlength="24" placeholder="e.g. Grace" data-i18n-ph="sd.namePh" autocomplete="name"></div>
+    </div>
+    <!-- v2.36.0 (Wave 2 — the owner's testing notes, 22 Dec 2026):
+         the 🎤 Speaking match mode is REMOVED — rooms are
+         typing-only, so there is no mode to pick here. Rooms
+         still write inputMode: "typing" for older readers. -->
+    <!-- v2.28.0: the match's rounds count, chosen at creation
+         and changeable in the lobby (host / co-hosts). Default 1
+         = a single round, exactly as before this release. -->
+    <div class="row">
+      <div class="field"><label for="mpRoundsRange"><span data-i18n="sd.roundsSetting">Rounds in this match</span>: <b id="mpRoundsLabel">1</b></label>
+        <input type="range" id="mpRoundsRange" min="1" max="10" step="1" value="1">
+        <p class="note" data-i18n="sd.roundsNote">With more than one round, the scoreboard pauses between rounds, then the next round starts on its own.</p>
+      </div>
+    </div>
+    <p class="note" data-i18n="sd.mpNote">Friends join with your link or the room code, from anywhere.</p>
+    <div id="createStatusSlot">
+      <p class="note" id="mpStatus" data-i18n="sd.checkingMp">Checking multiplayer…</p>
+    </div>
+    <div class="btn-row setup-go">
+      <button id="mpCreateBtn" class="primary" data-i18n="sd.createMatch">Create a match</button>
     </div>
   </div>
-  <div class="btn-row">
-    <button id="mpCreateBtn" class="primary" data-i18n="sd.createMatch">Create a match</button>
-  </div>
-  <div class="row" style="margin-top:14px;">
-    <div class="field"><label for="mpRoomCodeInput" data-i18n="sd.roomCode">Room code</label>
-      <input type="text" id="mpRoomCodeInput" maxlength="6" placeholder="ABC234" autocomplete="off"></div>
-    <div class="field"><button id="mpJoinBtn" data-i18n="sd.joinWithCode">Join with code</button></div>
-  </div>
-  <p class="note" id="mpStatus" data-i18n="sd.checkingMp">Checking multiplayer…</p>
-  <p class="note" data-i18n="sd.mpNote">The host creates a match from the verses selected above. Friends can join from another computer, network or country with the six-character code. Solo play always remains available.</p>
+  <div class="btn-row solo-only setup-go"><button id="soloBtn" class="primary arc-btn arc-start" data-i18n="sd.playSolo">Play by yourself</button></div>
 </div>
 
 <div class="panel hidden lv3" id="lobbyPanel">
@@ -852,18 +860,18 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.115.0"></script>
-<script src="translations-niv1984.js?v=2.115.0"></script>
-<script src="translations-korean.js?v=2.115.0"></script>
-<script src="firebase-config.js?v=2.115.0"></script>
-<script src="status.js?v=2.115.0"></script>
-<script src="app-common.js?v=2.115.0"></script>
-<script src="still-here.js?v=2.115.0"></script>
-<script src="race-bar.js?v=2.115.0"></script>
-<script src="fv-cine.js?v=2.115.0"></script>
+<script src="translations-niv2011.js?v=2.116.0"></script>
+<script src="translations-niv1984.js?v=2.116.0"></script>
+<script src="translations-korean.js?v=2.116.0"></script>
+<script src="firebase-config.js?v=2.116.0"></script>
+<script src="status.js?v=2.116.0"></script>
+<script src="app-common.js?v=2.116.0"></script>
+<script src="still-here.js?v=2.116.0"></script>
+<script src="race-bar.js?v=2.116.0"></script>
+<script src="fv-cine.js?v=2.116.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.115.0"></script>
+<script src="safe.js?v=2.116.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -1965,7 +1973,7 @@ function mpDrawRoom(room){
       $("leaderboardPanel").classList.add("hidden");
       targetHide();
       exitRoundChrome();
-      mpSetGameStatus(players.length >= 2 ? RRG.t("sd.shareCode") : RRG.t("sd.startNowOrWait"));
+      mpSetGameStatus(players.length >= 2 ? RRG.t(mpState.isHost ? "sd.shareCodeHost" : "sd.shareCode") : RRG.t("sd.startNowOrWait"));
     }
     mpRegisterDisconnect();
     // v2.29.0 (R4 — state as a headline): the banner's tint
@@ -1982,8 +1990,8 @@ function mpDrawRoom(room){
         statusEl.dataset.kind = "waiting";
         // v2.61.1: matched in either language, so a live language
         // switch redraws the standing line instead of keeping it.
-        if (statusEl.textContent === "" || RRG.isText(statusEl.textContent, "sd.shareCode") || RRG.isText(statusEl.textContent, "sd.startNowOrWait")){
-          statusEl.textContent = players.length >= 2 ? RRG.t("sd.shareCode") : RRG.t("sd.startNowOrWait");
+        if (statusEl.textContent === "" || RRG.isText(statusEl.textContent, "sd.shareCode") || RRG.isText(statusEl.textContent, "sd.shareCodeHost") || RRG.isText(statusEl.textContent, "sd.startNowOrWait")){
+          statusEl.textContent = players.length >= 2 ? RRG.t(mpState.isHost ? "sd.shareCodeHost" : "sd.shareCode") : RRG.t("sd.startNowOrWait");
         }
       }
     }
@@ -4136,7 +4144,7 @@ async function mpRemoveBot(botId){
     // next change; after a removal it returns to the standing line.
     if (mpState.room && mpState.room.status === "lobby"){
       const left = Object.keys(mpState.room.players || {}).filter(function(id){ return id !== botId; }).length;
-      mpSetGameStatus(left >= 2 ? RRG.t("sd.shareCode") : RRG.t("sd.startNowOrWait"));
+      mpSetGameStatus(left >= 2 ? RRG.t(mpState.isHost ? "sd.shareCodeHost" : "sd.shareCode") : RRG.t("sd.startNowOrWait"));
     }
   }
   catch(e){ mpSetGameStatus(RRG.t("sd.botRemoveFailed")); }
@@ -4890,14 +4898,7 @@ function mpCopyInvite(){
   // The room invite text lives with the account glue because it mentions
   // the player's friend code when they have one.
   if (!mpState.roomCode) return;
-  const code = (RRG.profile && RRG.profile.friendCode) || "";
-  const lines = [
-    RRG.t("sd.inviteLine1"),
-    RRG.t("sd.inviteLine2", { code: mpState.roomCode }),
-    RRG.t("sd.inviteLine3")
-  ];
-  if (code) lines.push(RRG.t("sd.inviteLine4", { code: code }));
-  copyText(lines.join("\n")).then(function(ok){
+  copyText(RRG.inviteText("showdown", mpState.roomCode)).then(function(ok){
     shareCaptionFlash(ok ? RRG.t("sd.copiedCode") :
       RRG.t("sd.copyFailed", { code: mpState.roomCode }));
   });
@@ -4929,6 +4930,8 @@ function roundExit(){
     // keeps playing, and Back to the round clears it.
     sdStage.roundExited = true;
     sdApplyStage();
+    // v2.116.0: Back to the round is there at once, not with the room's next change.
+    if (mpState.room) mpRenderRoom(mpState.room);
   } else {
     $("testPanel").classList.add("hidden");
     $("resultPanel").classList.add("hidden");
@@ -6319,8 +6322,11 @@ $("changeBtn").addEventListener("click", function(){
   sdApplyStage();
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
-$("mpCreateBtn").addEventListener("click", mpCreateRoom);
-$("mpJoinBtn").addEventListener("click", mpJoinRoom);
+// v2.116.0: the line that says how it went stands beside the button pressed.
+function mpStatusBeside(slot){ const el = $("mpStatus"), to = $(slot); if (el && to && el.parentNode !== to) to.appendChild(el); }
+$("mpCreateBtn").addEventListener("click", function(){ mpStatusBeside("createStatusSlot"); mpCreateRoom(); });
+$("mpJoinBtn").addEventListener("click", function(){ mpStatusBeside("joinStatusSlot"); mpJoinRoom(); });
+$("mpRoomCodeInput").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); $("mpJoinBtn").click(); } });
 // v2.113.0: a passage picked under Change but not set yet is the one the
 // host means to play. Start used to begin the old one without a word.
 $("mpStartBtn").addEventListener("click", async function(){
@@ -6633,7 +6639,7 @@ function sdPlacements(stage, beat, desktop){
       // the desktop line the lobby chat waits in the sheet.
       if (!desktop) put("chatWrap", "sheetChat");
     } else {
-      put("sdHero", "main"); put("modePanel", "main"); put("setupPanel", "main"); put("multiplayerPanel", "main");
+      put("sdHero", "main"); put("modePanel", "main"); put("setupPanel", "main");
     }
   } else if (stage === "recite"){
     put("testPanel", "main");
@@ -6673,7 +6679,7 @@ function sdPlacements(stage, beat, desktop){
   }
   return P;
 }
-const SD_STAGE_IDS = ["sdHero", "modePanel", "setupPanel", "multiplayerPanel", "lobbyPanel",
+const SD_STAGE_IDS = ["sdHero", "modePanel", "setupPanel", "lobbyPanel",
   "testPanel", "waitingPanel", "recapPanel", "resultPanel", "leaderboardPanel", "sessionBoardWrap", "countdownPanel",
   "endRoundWrap", "closeGameWrap", "leaveWrap", "mpPlayerList", "chatWrap"];
 function sdHomeEl(home){
@@ -7803,14 +7809,8 @@ function sdSetChooseStep(step){
     void shown.offsetWidth;
     shown.classList.add("choose-enter");
   }
-  if (step === "multi"){
-    const mp = $("multiplayerPanel");
-    if (mp && !sdReducedMotion()){
-      mp.classList.remove("choose-enter");
-      void mp.offsetWidth;
-      mp.classList.add("choose-enter");
-    }
-  }
+  // v2.116.0: a step opens at its top, not where the last one was scrolled to.
+  if (window.scrollY > 0) window.scrollTo(0, 0);
 }
 $("modeSoloBtn").addEventListener("click", function(){ sdSetChooseStep("solo"); });
 $("modeMultiBtn").addEventListener("click", function(){ sdSetChooseStep("multi"); });
@@ -8078,6 +8078,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.115.0"></script>
+<script type="module" src="race3d.js?v=2.116.0"></script>
 </body>
 </html>

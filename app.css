@@ -363,6 +363,12 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
    widths, single local margins) — and are listed in the
    v2.22.0 CHANGELOG entry. */
 .u-flat{ font-style:normal; }
+/* v2.116.0: a line of help never touches the control it explains. */
+.note + .theme-seg, .note + .music-controls, .note + .track-list, .note + .setting-row{ margin-top:12px; }
+.theme-seg + .note:not(:empty){ margin-top:12px; }
+.theme-seg + .note + .note, .theme-seg + .note:empty + .note{ margin-top:20px; }
+#ownCodeWrap{ margin-bottom:16px; }
+#ownCodeWrap ~ .field{ margin-bottom:14px; }
 .u-center{ text-align:center; }
 .u-mb0{ margin-bottom:0; }
 
@@ -653,6 +659,10 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .track-art{ width:100%; height:100%; object-fit:cover; display:block; image-rendering:pixelated; }
 .track-main{ flex:1; min-width:0; }
 .track-title{ font-weight:600; font-size:.97rem; }
+@media (max-width:480px){ /* v2.116.0: the name had 45px left and broke inside the word */
+  .track-list .track-row{ flex-wrap:wrap; } .track-list .track-main{ flex:1 1 calc(100% - 60px); }
+  .track-list .track-row > button:first-of-type{ margin-left:50px; }
+}
 .track-sub{ font-size:.83rem; color:var(--ink-light); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .track-row .badge{ font-size:.75rem; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.05em; }
 /* Collapsible tail of a music picker (v2.0.4): rows beyond the first
@@ -1691,7 +1701,10 @@ html.sd-restoring #stageRoot, html.sd-restoring #sdHero{ visibility:hidden; }
    gate then raises the setup over it). */
 #guestSetupPanel{ display:none; }
 html.sd-guest-setup #guestSetupPanel{ display:block; }
-html.sd-guest-setup #stageRoot, html.sd-guest-setup #sdHero{ visibility:hidden; }
+/* v2.116.0: only the game's name stays above the form. The hidden stage kept
+   its height, so on a phone the form began 650px down, under a bare picture. */
+html.sd-guest-setup #stageMain > :not(#sdHero), html.sd-guest-setup .stage-decor{ display:none !important; }
+html.sd-guest-setup #stageRoot, html.sd-guest-setup #sdHero{ visibility:visible; }
 html.sd-guest-setup #sdHold{ display:none; }
 /* ── The rail (desktop) ── */
 .sd-rail{ background:var(--panel); border:1px solid var(--border); border-radius:var(--radius-5);
@@ -1816,6 +1829,7 @@ html.sd-guest-setup #sdHold{ display:none; }
 .mp-list li.row-crown .player-line{ display:block; animation:sdSettle .45s ease-out; }
 .title-line.title-fly{ animation:sdTitleFly .55s cubic-bezier(0.22,0.61,0.21,1); transform-origin:left center; }
 .title-line.title-fly-grand{ animation:sdTitleFlyGrand .75s cubic-bezier(0.22,0.61,0.21,1); }
+@media (max-width:640px){ .title-line.title-fly-grand{ animation-name:sdTitleFly; } }   /* v2.116.0: at 1.7 times it was wider than a phone, and so was the page */
 @keyframes sdTitleFly{ 0%{ opacity:0; transform:translateY(-10px) scale(1.35); } 100%{ opacity:1; transform:none; } }
 @keyframes sdTitleFlyGrand{ 0%{ opacity:0; transform:translateY(-16px) scale(1.7); } 100%{ opacity:1; transform:none; } }
 .leaderboard tr.winner-row td{ background:var(--green-tint); animation:sdWinnerRise .6s cubic-bezier(0.22,0.61,0.21,1); }
@@ -2165,13 +2179,11 @@ body.game-page #mpPlayerList li.seat-card.row-crown .player-line{ display:flex; 
    nothing can snap. The incoming panel rises in on the house
    curve (transform/opacity only); reduced motion cuts it. */
 #stageRoot[data-stage="pregame"][data-choosestep="mode"] #setupPanel,
-#stageRoot[data-stage="pregame"][data-choosestep="mode"] #multiplayerPanel,
 #stageRoot[data-stage="pregame"][data-choosestep="solo"] #modePanel,
-#stageRoot[data-stage="pregame"][data-choosestep="solo"] #multiplayerPanel,
 #stageRoot[data-stage="pregame"][data-choosestep="multi"] #modePanel{ display:none; }
 #stageRoot[data-stage="pregame"][data-choosestep="multi"] #setupPanel .solo-only{ display:none; }
 /* v2.89.0: and nothing about rooms or hosts while setting up solo. */
-#stageRoot[data-stage="pregame"][data-choosestep="solo"] #setupPanel .room-only{ display:none; }
+#stageRoot[data-stage="pregame"][data-choosestep="solo"] #setupPanel :is(.room-only, .multi-only){ display:none; }
 body.game-page .choose-enter{ animation:chooseRise .3s cubic-bezier(0.22,0.61,0.21,1) both; }
 @keyframes chooseRise{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
 @media (prefers-reduced-motion: reduce){

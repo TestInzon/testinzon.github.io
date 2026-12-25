@@ -79,12 +79,11 @@ check("Origin adopts music and sound on sign-in, beside theme and language", /tp
 check("Settings redraws music/sound when the account's values arrive", /addEventListener\("tp-sound-change", function\(\)\{ try \{ renderMusicSettings\(\); \} catch\(e\)\{\} \}\)/.test(set));
 const S = '"((?:[^"\\\\]|\\\\.)*)"';
 function entry(k){ const m = new RegExp('"' + k.replace(/\./g, "\\.") + '":\\s*\\{ en: ' + S + ', ko: ' + S).exec(app); return m ? { en: m[1], ko: m[2] } : null; }
-["set.musicNote", "set.sfxNote"].forEach(k => {
-  const e = entry(k);
-  check(k + " says it follows a signed-in player (en)", !!e && /saved to your account and follow you/.test(e.en));
-  check(k + " says it follows a signed-in player (ko)", !!e && /계정에 저장되어 따라다니고/.test(e.ko));
-});
-check("Appearance names Stamp the Word too (en/ko)", /Fast & Victorious, Stamp the Word and 13 Pages Origin all follow it/.test(entry("set.themeNote").en) && /빠른 승리, 말씀 도장, 13페이지 Origin/.test(entry("set.themeNote").ko));
+// v2.116.0: said once, at the top of the page, for every setting on it.
+const saved = entry("set.savedNote");
+check("Settings says its choices follow a signed-in player (en)", !!saved && /to your account when you're signed in, so it follows you to any device/.test(saved.en) && /data-i18n="set\.savedNote"/.test(set));
+check("Settings says its choices follow a signed-in player (ko)", !!saved && /계정에 저장되어 어느 기기에서나 따라다니고/.test(saved.ko));
+check("the look belongs to every page (en/ko)", /every page/.test(entry("set.themeNote").en) && /모든 페이지/.test(entry("set.themeNote").ko));
 
 console.log("check-v2660: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);
