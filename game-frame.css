@@ -162,6 +162,8 @@ body.game-page .join-first{ margin:0 0 18px; padding-bottom:18px; border-bottom:
 body.game-page .join-row{ display:flex; gap:10px; align-items:stretch; }
 body.game-page #stageMain .join-row input{ flex:1 1 7em; width:7em; min-width:0; max-width:260px; }
 body.game-page #stageMain .join-row button{ flex:none; margin:0; }
+@media (max-width:380px){ body.game-page #stageMain .join-row input{ padding-left:12px; padding-right:6px; letter-spacing:.04em; } body.game-page #stageMain .join-row button{ padding-left:14px; padding-right:14px; } }
+body.game-page #guestSetupPanel .field{ margin-top:14px; }
 body.game-page .setup-ask{ display:block; margin:0 0 10px; font:700 1.1rem/1.35 "Lexend","Noto Sans KR",sans-serif; letter-spacing:0; text-transform:none; color:var(--ink); }
 body.game-page #setupPanel .note{ margin-bottom:16px; }
 body.game-page .join-first #mpStatus{ margin:8px 0 0; }

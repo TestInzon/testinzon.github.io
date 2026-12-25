@@ -3309,7 +3309,7 @@ const RRG_STRINGS = {
   "home.statsGuestNote": { en: "Sign in to save your stats and personal trackers between visits. As a guest, this session's memorised verses are counted below your profile — just for this session.", ko: "로그인하면 기록과 진도표가 방문할 때마다 저장돼요. 게스트인 동안은 이번 세션에 외운 구절만 프로필 아래에 표시돼요." },
   "home.invitesH":     { en: "Game invites", ko: "게임 초대" },
   "home.friendsH":     { en: "Friends", ko: "친구" },
-  "home.friendCode":   { en: "Friend code", ko: "친구 코드" },
+  "home.friendCode":   { en: "Add a friend by their code", ko: "친구의 코드로 추가" },
   "home.sendRequest":  { en: "Send friend request", ko: "친구 요청 보내기" },
   "home.requestsLabel": { en: "Friend requests", ko: "친구 요청" },
   "home.sentLabel":    { en: "Sent", ko: "보낸 요청" },

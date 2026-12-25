@@ -571,6 +571,9 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .friend-row .avatar-img{ width:42px; height:42px; }
 .friend-main{ flex:1; min-width:0; }
 .friend-main b{ font-size:1rem; }
+/* A request: the name keeps its line, and the answer goes under it on a phone. */
+@media (max-width:480px){ .friend-row.is-req{ flex-wrap:wrap; } .friend-row.is-req .friend-main{ flex:1 0 calc(100% - 64px); }
+  .friend-row.is-req [data-req-accept], .friend-row.is-req [data-req-cancel]{ margin-left:53px; } }
 .kebab{ flex:none; width:36px; height:36px; padding:0; border-radius:var(--radius-round); font-size:1.05rem; line-height:1; }
 .row-menu{ position:absolute; right:4px; top:48px; z-index:5; background:var(--surface); border:1px solid var(--border);
   border-radius:var(--radius-3); box-shadow:var(--shadow-2); padding:6px; min-width:170px; }
@@ -1107,7 +1110,7 @@ body.in-round .roundbar{ display:flex; }
    OUTSIDE the summary view it toggles, so the switch is
    standing in both modes; the tracker prefs block is the
    panel switches' new home, in the page's own rhythm. */
-.edit-mode-row{ margin:10px 0 2px; }
+.edit-mode-row{ margin:10px 0 12px; }
 /* v2.54.0: Edit mode edits the card in place — each input sits
    in its field's own spot; the character picker opens under the
    card; Save / Cancel take the card buttons' row. */
@@ -1127,6 +1130,7 @@ body.in-round .roundbar{ display:flex; }
 .pp-section{ border-top:1px solid var(--hairline); padding-top:12px; margin-top:12px; }
 .pp-section-title{ font-size:.76rem; font-weight:700; text-transform:uppercase;
   letter-spacing:.07em; color:var(--ink-light); margin-bottom:8px; }
+#cementBox{ margin-top:20px; }
 .pp-switch{ display:flex; padding:4px 0; font-size:.95rem; }
 /* v2.5.19: line-height is EXPLICIT on .pp-action. The class is
    rendered by both <button> and <a> (Edit profile is a button on

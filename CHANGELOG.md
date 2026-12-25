@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.125.0] — 2026-12-25 AEDT — Becoming friends and playing together, tried by tapping only
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.124.0). **Asked by:** the owner, 25 Dec 2026: "ensure the audits and self checks catches ux ui issues like this before I need to catch it". **Files:** friends.html, app-common.js, app.css, game-frame.css, stamp.html, fast-victorious.html, tests/check-v21250.js (NEW). EN + KO.
+
+Two people made accounts, became friends, invited and joined, on a phone, pressing only what they could see. It worked from end to end. What was unclear on the way:
+
+- **Fixed:** the box for a friend's code was called "Friend code", right under "Your friend code". It is "Add a friend by their code" now.
+- **Fixed:** a friend request squeezed the name into two halves between the buttons. The answer goes under the name on a phone.
+- **Fixed (Stamp the Word, Fast & Victorious):** the lobby went on saying "your friend has been invited" after the friend had sat down. It turns to what comes next.
+- **Fixed (small phones):** the room code's example was cut off; labels touched the line above them in the guest form and on the profile.
+- **Check:** `tests/check-v21250.js`.
+- No Firebase change.
+
+---
+
 ## 🚀 [2.124.0] — 2026-12-25 AEDT — A host who finishes last keeps their game
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.123.0). **Asked by:** the owner, 25 Dec 2026, on achievements: "test to see if they are all achievable". **Files:** fast-victorious.html, tests/check-v21180.js. EN + KO.
