@@ -309,13 +309,13 @@ window.IMPOSTOR_BANK = {
           tagsKo: ["열매", "낙원", "상급", "에베소", "약속"],
           clues: [
             { t: "reward", k: "상급", s: 1 }, { t: "fruit", k: "열매", s: 2 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 2 },
-            { t: "in the paradise of god", k: "하나님의 낙원에 있다", s: 3 }, { t: "promised to ephesus", k: "에베소에 주신 약속", s: 3 }, { t: "for those with washed robes", k: "두루마기를 빤 자들", s: 3 }
+            { t: "in the paradise of god", k: "하나님의 낙원에 있다", s: 3 }, { t: "the church in ephesus", k: "에베소 교회", s: 3 }, { t: "for those with washed robes", k: "두루마기를 빤 자들", s: 3 }
           ] },
         { w: "Crown of Life", ko: "생명의 면류관", tier: 1, tags: ["head", "faithful", "reward", "smyrna", "promise"],
           tagsKo: ["머리", "충성", "상급", "서머나", "약속"],
           clues: [
             { t: "honour", k: "영예", s: 1 }, { t: "worn on the head", k: "머리에 쓴다", s: 2 }, { t: "for the faithful", k: "충성한 자를 위한 것", s: 2 },
-            { t: "faithful until death", k: "죽도록 충성한 자에게", s: 3 }, { t: "promised to smyrna", k: "서머나에 주신 약속", s: 3 }, { t: "after the trial", k: "시험을 견딘 뒤에", s: 3 }
+            { t: "faithful until death", k: "죽도록 충성한 자에게", s: 3 }, { t: "the church in smyrna", k: "서머나 교회", s: 3 }, { t: "after the trial", k: "시험을 견딘 뒤에", s: 3 }
           ] },
         { w: "Hidden Manna", ko: "감추었던 만나", tier: 2, tags: ["manna", "hidden", "food", "reward", "heaven"],
           tagsKo: ["만나", "감춤", "양식", "상급", "하늘"],
@@ -326,7 +326,7 @@ window.IMPOSTOR_BANK = {
         { w: "Not be hurt at all by the Second Death", ko: "둘째 사망의 해를 받지 아니함", tier: 3, tags: ["safety", "fire", "resurrection", "smyrna", "promise"],
           tagsKo: ["안전", "불", "부활", "서머나", "약속"],
           clues: [
-            { t: "safe", k: "안전하다", s: 1 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 2 }, { t: "promised to smyrna", k: "서머나에 주신 약속", s: 2 },
+            { t: "safe", k: "안전하다", s: 1 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 2 }, { t: "the church in smyrna", k: "서머나 교회", s: 2 },
             { t: "lake of fire", k: "불못", s: 3 }, { t: "first resurrection", k: "첫째 부활", s: 3 }, { t: "no power over them", k: "그들을 다스리지 못한다", s: 3 }
           ] },
         { w: "White Stone", ko: "흰 돌", tier: 2, tags: ["stone", "white", "name", "reward", "hidden"],
@@ -339,43 +339,43 @@ window.IMPOSTOR_BANK = {
           tagsKo: ["권세", "만국", "다스림", "두아디라", "약속"],
           clues: [
             { t: "strong", k: "강하다", s: 1 }, { t: "authority", k: "권세", s: 2 }, { t: "held in the hand", k: "손에 잡는다", s: 2 },
-            { t: "rules the nations", k: "만국을 다스린다", s: 3 }, { t: "breaks pottery", k: "질그릇을 깨뜨린다", s: 3 }, { t: "promised to thyatira", k: "두아디라에 주신 약속", s: 3 }
+            { t: "rules the nations", k: "만국을 다스린다", s: 3 }, { t: "breaks pottery", k: "질그릇을 깨뜨린다", s: 3 }, { t: "the church in thyatira", k: "두아디라 교회", s: 3 }
           ] },
         { w: "Morning Star", ko: "새벽 별", tier: 2, tags: ["light", "sky", "reward", "thyatira", "promise"],
           tagsKo: ["빛", "하늘", "상급", "두아디라", "약속"],
           clues: [
             { t: "shines", k: "빛난다", s: 1 }, { t: "in the sky", k: "하늘에 있다", s: 2 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 2 },
-            { t: "seen before sunrise", k: "해 뜨기 전에 보인다", s: 3 }, { t: "promised to thyatira", k: "두아디라에 주신 약속", s: 3 }, { t: "with authority over nations", k: "만국을 다스리는 권세와 함께", s: 3 }
+            { t: "seen before sunrise", k: "해 뜨기 전에 보인다", s: 3 }, { t: "the church in thyatira", k: "두아디라 교회", s: 3 }, { t: "with authority over nations", k: "만국을 다스리는 권세와 함께", s: 3 }
           ] },
         { w: "Dressed in White", ko: "흰 옷을 입음", tier: 2, tags: ["clothing", "clean", "worthy", "sardis", "promise"],
           tagsKo: ["의복", "깨끗함", "합당함", "사데", "약속"],
           clues: [
             { t: "clean", k: "깨끗하다", s: 1 }, { t: "robe", k: "두루마기", s: 2 }, { t: "walk with him", k: "그와 함께 다닌다", s: 2 },
-            { t: "never soiled", k: "더럽히지 않았다", s: 3 }, { t: "washed in the blood", k: "피에 씻었다", s: 3 }, { t: "promised to sardis", k: "사데에 주신 약속", s: 3 }
+            { t: "never soiled", k: "더럽히지 않았다", s: 3 }, { t: "washed in the blood", k: "피에 씻었다", s: 3 }, { t: "the church in sardis", k: "사데 교회", s: 3 }
           ] },
         { w: "Name written in the Book of Life", ko: "생명책에 기록된 이름", tier: 1, tags: ["record", "lamb", "judgement", "sardis", "promise"],
           tagsKo: ["명단", "어린 양", "심판", "사데", "약속"],
           clues: [
-            { t: "known in heaven", k: "하늘에서 안다", s: 1 }, { t: "belongs to the lamb", k: "어린 양에게 속한다", s: 2 }, { t: "promised to sardis", k: "사데에 주신 약속", s: 2 },
+            { t: "known in heaven", k: "하늘에서 안다", s: 1 }, { t: "belongs to the lamb", k: "어린 양에게 속한다", s: 2 }, { t: "the church in sardis", k: "사데 교회", s: 2 },
             { t: "never blotted out", k: "지워지지 않는다", s: 3 }, { t: "may enter the city", k: "성에 들어간다", s: 3 }, { t: "searched at the judgement", k: "심판 때 찾아본다", s: 3 }
           ] },
         { w: "Pillar in the Temple of God", ko: "하나님 성전의 기둥", tier: 2, tags: ["building", "strength", "overcomer", "philadelphia", "promise"],
           tagsKo: ["건물", "든든함", "이기는 자", "빌라델비아", "약속"],
           clues: [
             { t: "firm", k: "든든하다", s: 1 }, { t: "holds up a building", k: "건물을 받친다", s: 2 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 2 },
-            { t: "never goes out again", k: "다시 나가지 않는다", s: 3 }, { t: "promised to philadelphia", k: "빌라델비아에 주신 약속", s: 3 }, { t: "three names on it", k: "세 가지가 쓰인다", s: 3 }
+            { t: "never goes out again", k: "다시 나가지 않는다", s: 3 }, { t: "the church in philadelphia", k: "빌라델비아 교회", s: 3 }, { t: "three names on it", k: "세 가지가 쓰인다", s: 3 }
           ] },
         { w: "Name of God, New Jerusalem, and Jesus’ new name written on him", ko: "하나님의 이름과 새 예루살렘의 이름과 예수님의 새 이름이 기록됨", tier: 3, tags: ["identity", "three", "city", "philadelphia", "promise"],
           tagsKo: ["신분", "셋", "성", "빌라델비아", "약속"],
           clues: [
-            { t: "identity", k: "신분", s: 1 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 2 }, { t: "promised to philadelphia", k: "빌라델비아에 주신 약속", s: 2 },
+            { t: "identity", k: "신분", s: 1 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 2 }, { t: "the church in philadelphia", k: "빌라델비아 교회", s: 2 },
             { t: "three of them together", k: "셋이 함께 있다", s: 3 }, { t: "given to the pillar", k: "기둥이 받는다", s: 3 }, { t: "a city coming down", k: "내려오는 성", s: 3 }
           ] },
         { w: "Right to sit on Jesus’ throne", ko: "예수님의 보좌에 함께 앉을 권세", tier: 2, tags: ["reigning", "father", "overcomer", "laodicea", "promise"],
           tagsKo: ["왕노릇", "아버지", "이기는 자", "라오디게아", "약속"],
           clues: [
             { t: "honour", k: "영예", s: 1 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 2 }, { t: "reign with him", k: "그와 더불어 왕노릇", s: 2 },
-            { t: "promised to laodicea", k: "라오디게아에 주신 약속", s: 3 }, { t: "just as he overcame", k: "그가 이기신 것같이", s: 3 }, { t: "as with his father", k: "아버지와 하신 것같이", s: 3 }
+            { t: "the church in laodicea", k: "라오디게아 교회", s: 3 }, { t: "just as he overcame", k: "그가 이기신 것같이", s: 3 }, { t: "as with his father", k: "아버지와 하신 것같이", s: 3 }
           ] },
         { w: "Mystery of the 7 Stars 7 Golden Lampstands", ko: "일곱 별과 일곱 금 촛대의 비밀", tier: 3, tags: ["churches", "angels", "hand", "patmos", "vision"],
           tagsKo: ["교회", "사자", "손", "밧모", "환상"],

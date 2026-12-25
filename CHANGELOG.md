@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.237.0] — 2026-12-25 AEDT — Impostor: a bot that is the impostor no longer says the same clue every time
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, with his new list of words; found while playing it on Test. **Files:** impostor.html, impostor-bank.js, tests/check-v22350.js. EN + KO. No Firebase change.
+
+- A Hard bot as the impostor opened every round of a topic with one or two set clues ("king of beasts" in every round about Jesus), so anyone who had played before could spot it. Now five clues or more a topic, none the same more than about half the time. It is caught about as often as before.
+- The clues about the seven churches name the church ("the church in Ephesus") instead of "promised to Ephesus", which fitted every promise on the list.
+
 ## 🚀 [2.236.0] — 2026-12-25 AEDT — No bare strip under the wallpaper while the keyboard is open
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, with a picture from a race on a phone: "the wallpaper rose up too high and the black started showing". **Files:** keyboard.js (NEW, on every page), app.css, app-common.js, origin.html, tests/check-v22360.js (NEW). No Firebase change.

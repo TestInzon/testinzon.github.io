@@ -56,6 +56,10 @@ const N = 1500, hit = {};
 cats.forEach(c => { let caught = 0; for (let i = 0; i < N; i++){ const w = c.words[i % c.words.length], prior = []; for (let p = 0; p < 4; p++){ const cl = G.impBotFaithfulClue(w, "medium", prior); prior.push({ text: cl.t, ko: cl.k, by: "p" + p }); } if (G.impMakeImpostorBrain({ entries: c.words }, "medium").steal(prior, "x", 1)[0] === w.w) caught++; } hit[c.id] = caught / N; });
 check("four bots' clues lead to the word in every topic (" + Object.keys(hit).map(k => k + " " + Math.round(hit[k] * 100) + "%").join(", ") + ")", Object.values(hit).every(x => x > 0.85));
 
+// An impostor's bot used to say one and the same clue in every round of a topic ("king of beasts"), so anyone could spot it.
+cats.forEach(c => ["medium", "hard"].forEach(level => { const said = {}; for (let i = 0; i < 400; i++){ const x = G.impMakeImpostorBrain({ entries: c.words }, level).giveClue([]).t; said[x] = (said[x] || 0) + 1; }
+  const top = Object.keys(said).sort((x, y) => said[y] - said[x])[0]; check(c.id + ", " + level + ": the impostor's bot has four openings or more, none over 60% (" + top + " " + Math.round(said[top] / 4) + "%)", Object.keys(said).length > 3 && said[top] < 240); }));
+
 // 5. Sizes: no phrase at the size of a short word.
 check("short words keep their size", ["Veil", "Alpha and Omega", "Ark of the Covenant", "휘장", "유대 지파의 사자"].every(w => G.impWordSize(w) === ""));
 check("phrases are set smaller", G.impWordSize(LONG) === " xlong" && G.impWordSize(G.impBankEntry(G.BANK, LONG).ko) === " xlong" && all.every(w => [w.w, w.ko].every(t => t.length < 30 || G.impWordSize(t))));
