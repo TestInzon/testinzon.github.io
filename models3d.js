@@ -2,7 +2,7 @@
    A file holds shapes only: points, faces, how open each point is to the sky, and which ink it takes. The three inks of a
    character's own car (main, dark, trim) are filled in here, so one motorbike suits everybody. Knows nothing about a game. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-const BASE = new URL('./vehicles3d/', import.meta.url).href, version = '?v=1'; // raise this number whenever a file in vehicles3d/ changes
+const BASE = new URL('./vehicles3d/', import.meta.url).href, version = '?v=2'; // raise this number whenever a file in vehicles3d/ changes
 const SQUEEZED = typeof DecompressionStream === 'function', files = new Map(), done = new Map();
 /* how each stuff takes the light: roughness, how much of a mirror it is, how much of its own colour it keeps */
 const STUFF = { paint: [.38, .30, 1], plastic: [.55, .10, 1], rubber: [.9, .03, 1], metal: [.42, .55, .8], glass: [.1, .5, 1], cloth: [1, 0, 1], wood: [.6, .08, 1], light: [.25, .35, 1.12], chrome: [.2, 1, .5] };
@@ -43,6 +43,12 @@ const mirror = s => {
 };
 COAT.onBeforeCompile = mirror; COAT.customProgramCacheKey = () => 'coat2';
 export const PANE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, transparent: true, opacity: .42, side: THREE.DoubleSide, depthWrite: false }); PANE.onBeforeCompile = mirror; PANE.customProgramCacheKey = () => 'coat2';
+/* parts drawn by code in the same paint, chrome and rubber: [[geometry, colour, stuff], ...] becomes one mesh */
+export function coated(list) {
+  const n = list.reduce((a, [g]) => a + g.attributes.position.count, 0), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Uint8Array(n * 4), skin = new Uint8Array(n * 4), idx = []; let at = 0;
+  for (const [g, c, stuff] of list) { const P = g.attributes.position, k = new THREE.Color(c), S = STUFF[stuff], q = [k.r, k.g, k.b].map(v => Math.sqrt(Math.min(1, v)) * 255); pos.set(P.array, at * 3); nor.set(g.attributes.normal.array, at * 3); for (let i = 0; i < P.count; i++) { col.set([...q, 255], (at + i) * 4); skin.set([S[0] * 255, S[1] * 255, S[2] * 200, 235], (at + i) * 4); } for (const i of g.index.array) idx.push(i + at); at += P.count; g.dispose(); }
+  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(pos, 3)); o.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); o.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); o.setAttribute('skin4', new THREE.BufferAttribute(skin, 4, true)); o.setIndex(idx); return new THREE.Mesh(o, COAT);
+}
 const NONE = new THREE.BufferGeometry(); NONE.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); NONE.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(9), 3)); NONE.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .6, 0), .1);
 /* a mesh drawn by code becomes the model from the file: at once if the file is here, else as soon as it is. If it can't be
    had, or takes long, the drawn one shows. size: a wheel's own size beside the file's (the same wheel, larger) */

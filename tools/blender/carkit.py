@@ -127,9 +127,13 @@ def cockpit(y=.96,seat='dark',cloth='#2b2f36',wheel='#23272e'):
     soft(seat,[_box(.2,.98,.98,.09,T((-.70+X,y+.24,0),(0,0,.10))),_box(.20,.62,.13,.06,T((-.62+X,y+.10,.47),(0,0,.10))),_box(.20,.62,.13,.06,T((-.62+X,y+.10,-.47),(0,0,.10))),_box(.18,.28,.5,.09,T((-.75+X,y+.76,0),(0,0,.10)))],fine=.03,smooth=5,tris=900,stuff='plastic')
     for i,z in enumerate((-.25,0,.25)): box(cloth,.10,.62,.23,.045,(-.605+X,y+.24,z),(0,0,.10),'cloth')
     box(cloth,.07,.18,.36,.03,(-.665+X,y+.76,0),(0,0,.10),'cloth')
-    tube(wheel,[(.74-.2*math.sin(a)*math.sin(.55),y+.24+.2*math.sin(a)*math.cos(.55),.2*math.cos(a)) for a in [i/20*2*math.pi for i in range(20)]],.034,'rubber',6,1,True)
-    for a in (math.pi/2*3,.35,math.pi-.35): rod('#c9ced6',(.745,y+.235,0),(.74-.19*math.sin(a)*math.sin(.55),y+.24+.19*math.sin(a)*math.cos(.55),.19*math.cos(a)),.018,'metal',6)
-    ball('trim',(.03,.06,.06),(.732,y+.245,0),(0,0,.55),'plastic',12,8); rod('#2b2f36',(1.0,y-.04,0),(.76,y+.22,0),.035,'plastic')
+    steering(wheel)
+def steering(col='#23272e',r=.29):
+    """the wheel by itself, round the middle, its face to the driver (-x); the game puts it where this driver's hands reach. sc: the column, one metre along x"""
+    g=dict(grp='st'); tube(col,[(0,r*math.sin(a),r*math.cos(a)) for a in [i/20*2*math.pi for i in range(20)]],.031,'rubber',6,1,True,**g)
+    for a in (math.pi*1.5,.12,math.pi-.12): tube('#c9ced6',[(.03,.05*math.sin(a),.05*math.cos(a)),(.035,r*.55*math.sin(a),r*.55*math.cos(a)),(.0,(r-.01)*math.sin(a),(r-.01)*math.cos(a))],.019,'metal',6,2,**g)
+    ball('#2b2f36',(.05,.085,.085),(.03,0,0),(0,0,0),'plastic',12,8,**g); ball('trim',(.02,.045,.045),(-.012,0,0),(0,0,0),'plastic',10,6,**g)
+    rod('#2b2f36',(0,0,0),(1,0,0),.030,'plastic',10,grp='sc')
 def mirrors(b,x,y,z,col='main'):
     for k in (1,-1):
         p,n=on(b,(x,3,z*k*.9),(0,-1,0)); p=p or Vector((x,y-.2,z*k*.9)); tube('#2b2f36',[p-Vector((0,.03,0)),(x+.02,(p.y+y)/2,z*k*.97),(x,y,z*k)],.02,'plastic',6,3); ball(col,(.06,.085,.11),(x,y,z*k*1.03),(0,0,0),'paint',14,10); cyl('#dfeaf4',.072,.072,.012,(x-.055,y,z*k*1.03),(0,0,HP),'chrome',14,0)

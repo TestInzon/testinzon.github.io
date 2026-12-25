@@ -312,6 +312,8 @@ const hash = (s, n) => { let h = 2166136261 ^ n; for (const ch of String(s)) h =
 const Q = () => new THREE.Quaternion(), qa = Q(), qb = Q(), qc = Q(), va = V(0, 0, 0), vb = V(0, 0, 0), vc = V(0, 0, 0), vd = V(0, 0, 0), ve = V(0, 0, 0), m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4(), ea = new THREE.Euler();
 const dirTo = (from, to, out) => out.setFromUnitVectors(from, va.copy(to).normalize());
 
+const SHRUG = .06;   // how far a shoulder comes forward to a bar
+const GIVE = 1.16;   // how much longer an arm may get to reach what it holds: a sixth, no more
 class Character {
   constructor(entry, m, o) {
     this.entry = entry; this.info = m.info; this.id = m.info.id; this.name = m.info.name; this.height = m.info.height; this.seed = o.seed ?? this.id;
@@ -330,7 +332,7 @@ class Character {
     this.armRest = {}; for (const s of ['L', 'R']) this.armRest[s] = { a: wp('fore' + s).sub(wp('arm' + s)).normalize(), f: wp('hand' + s).sub(wp('fore' + s)).normalize() };
     const ra = m.info.restArm || 0, dn = v => { const w = v.clone().applyAxisAngle(V(0, 0, 1), -ra); return [w.x, w.y, w.z]; }; this.hang = { a: dn(this.armRest.L.a), f: dn(this.armRest.L.f) };
     /* where a thumb points while the arm hangs, square to the hand; wings, fins and mittens without a thumb have none */
-    this.armAt = { L: wp('armL'), R: wp('armR') };
+    this.armAt = { L: wp('armL'), R: wp('armR') }; this.handAt = { L: wp('handL'), R: wp('handR') };
     this.thumbRest = {}; for (const s of ['L', 'R']) if (this.bones['thumb' + s]) { const f = this.armRest[s].f, t = wp('thumb' + s).sub(wp('fingers' + s).add(wp('index' + s)).multiplyScalar(.5)); this.thumbRest[s] = t.addScaledVector(f, -t.dot(f)).normalize(); }
     this.sockets = {};
     for (const [n, [b, at]] of Object.entries(m.info.sockets || {})) {
@@ -443,9 +445,9 @@ class Character {
       if (this.thumbRest[s]) this.thumbUp(s, g, qb, b); else if (b['palm' + s]) qb.premultiply(qc.setFromAxisAngle(va.set(f[0] * g, f[1], f[2]).normalize(), b['palm' + s] * g));
       qa.copy(B['arm' + s].quaternion).invert().multiply(qb); B['fore' + s].quaternion.copy(qa);
       if (cl) this.clapHand(s, g, b.clap, qb);
-      const c = b['curl' + s], pt = b['point' + s];
+      const held = this.grips && this.grips[s] ? this.gripArm(s, g, this.grips[s]) : this.letGo(s), c = mix(b['curl' + s], .95, held), pt = b['point' + s] * (1 - held);
       if (B['fingers' + s]) this.curl(s, c, pt, g);
-      if (B['fan1' + s]) this.fan(s, b['fan' + s], g, t, an, w);
+      if (B['fan1' + s]) this.fan(s, b['fan' + s] * (1 - held), g, t, an, w, held ? mix(1, this.palm(s).fold, held) : 1);
     }
     /* legs, ears, tail */
     for (const s of ['L', 'R']) { const g = s === 'L' ? 1 : -1, L = B['leg' + s], Ft = B['foot' + s]; if (L) { const lg = -(sit * (info.sitLeg ?? 1.35)) - (s === 'L' ? b.legL : b.legR) - legK * .35; L.rotation.set(lg, sit * .22 * g, sit * .10 * g); if (Ft) Ft.rotation.x = sit * (info.sitFoot ?? .1) + legK * .5; }
@@ -476,6 +478,44 @@ class Character {
     }
     r[0] = vb.x; r[1] = vb.y; r[2] = vb.z; r[3] = vc.x; r[4] = vc.y; r[5] = vc.z; return r;
   }
+  /* the hands hold something: a wheel, a handlebar, the bar of a glider. g: { L, R }, each an Object3D in the middle of the
+     place to hold: its x runs along the bar, its y points from the bar to the back of the hand, userData.r is the bar's
+     half thickness. The palm lies on the bar and never in it; the wheel turns, the hands go with it. null lets go */
+  hold(g) { this.grips = g; return this; }
+  /* where the bar lies in a hand, read from the model once: how far from the wrist, and how far the palm's skin is from the bone */
+  palm(s) {
+    const m = this.entry, all = m.palms || (m.palms = {}); const key = s + (this.grips && this.grips.kind || ''); if (all[key]) return all[key]; const g = this.mesh.geometry, P = g.attributes.position, I = g.attributes.skinIndex, W = g.attributes.skinWeight, N = this.skeleton.bones.map(b => /^(hand|fingers|index|thumb|fan\d)/.test(b.name) && b.name.endsWith(s)), f = this.armRest[s].f, H = this.handAt[s], sg = s === 'L' ? 1 : -1;
+    const n = V(0, 0, 0).crossVectors(f, V(0, 0, 1)).normalize(); if (n.x * sg > 0) n.negate(); const D = [], v = V(0, 0, 0);
+    for (let i = 0; i < P.count; i++) { let k = 0; for (let q = 1; q < 4; q++) if (W.getComponent(i, q) > W.getComponent(i, k)) k = q; if (!N[I.getComponent(i, k)]) continue; v.set(P.getX(i) * 2.2, P.getY(i) * 2.2, P.getZ(i) * 2.2).sub(H); D.push([v.dot(f), v.dot(n)]); }
+    const far = D.map(d => d[0]).sort((a, b) => a - b)[Math.floor(D.length * .96)] || .1, at = clamp(far * .52, .03, .11); let skin = 0; for (const d of D) if (Math.abs(d[0] - at) < .03) skin = Math.max(skin, d[1]);
+    return all[key] = { n, at, skin: Math.min(skin, .09), i: Array.from({ length: P.count }, (_, i) => i).filter(i => { let k = 0; for (let q = 1; q < 4; q++) if (W.getComponent(i, q) > W.getComponent(i, k)) k = q; return N[I.getComponent(i, k)]; }), n_: 0, fold: clamp(.24 / far, .5, 1) };
+  }
+  /* one arm, from the shoulder to the bar: the elbow out and down, a little give in both halves when it is just too far.
+     Out of reach (a driver turned to the screen) the hand lets go softly */
+  gripArm(s, g, bar) {
+    const B = this.bones, A = B['arm' + s], F = B['fore' + s], H = B['hand' + s], C = B.chest, p = this.palm(s), t = this.gripAt || (this.gripAt = { b: V(0, 0, 0), y: V(0, 0, 0), n: V(0, 0, 0), f: V(0, 0, 0), w: V(0, 0, 0), e: V(0, 0, 0), h: V(0, 0, 0), a: V(0, 0, 0) });
+    if (s === 'L' || !this.grips.L) C.updateWorldMatrix(true, false); bar.updateWorldMatrix(true, false);
+    C.worldToLocal(t.b.setFromMatrixPosition(bar.matrixWorld)); C.worldToLocal(t.y.set(0, 1, 0).applyMatrix4(bar.matrixWorld)).sub(t.b); const k1 = t.y.length(), r = (bar.userData.r || .03) * k1; t.y.divideScalar(k1);
+    const l1 = F.userData.rest.length(), l2 = H.userData.rest.length(), S0 = A.userData.rest || (A.userData.rest = A.position.clone());
+    t.f.copy(t.b).sub(S0); const far = t.f.length(), over = clamp(far - (l1 + l2) - p.at * .8, 0, SHRUG); A.position.copy(S0).addScaledVector(t.f.divideScalar(far), over); let k = 1, a = l1;   // the shoulder comes forward first, as ours do
+    for (let i = 0; i < 4; i++) {
+      t.n.copy(t.y).negate().addScaledVector(t.f, t.y.dot(t.f)).normalize(); t.w.copy(t.b).addScaledVector(t.n, -(p.skin + r)).addScaledVector(t.f, -p.at).sub(A.position);
+      const d = t.w.length(); k = Math.max(1, d / ((l1 + l2) * .985)); const c = Math.min(k, GIVE), m1_ = l1 * c, m2_ = l2 * c, D = Math.min(d, (m1_ + m2_) * .999); a = m1_; const x = clamp((D * D + m1_ * m1_ - m2_ * m2_) / (2 * D), -m1_, m1_), h = Math.sqrt(Math.max(0, m1_ * m1_ - x * x));
+      t.a.copy(t.w).divideScalar(d); t.h.set(g * .8, -.6, -.15); t.h.addScaledVector(t.a, -t.h.dot(t.a)).normalize(); t.e.copy(t.a).multiplyScalar(x).addScaledVector(t.h, h); t.f.copy(t.a).multiplyScalar(D).sub(t.e).normalize();
+    }
+    const w = 1 - clamp((k - 1.36) / .3, 0, 1), c = Math.min(k, GIVE); if (w <= 0) return this.letGo(s);
+    const R = this.armRest[s]; dirTo(R.a, t.e, qa); m1.makeBasis(R.f, p.n, vc.crossVectors(R.f, p.n)); m2.makeBasis(t.f, t.n, vd.crossVectors(t.f, t.n)); m2.multiply(m1.transpose()); qb.setFromRotationMatrix(m2); qb.premultiply(qc.copy(qa).invert());
+    A.quaternion.slerp(qa, w); F.quaternion.slerp(qb, w); H.quaternion.slerp(qc.identity(), w); (this.held || (this.held = {}))[s] = true;
+    F.position.copy(F.userData.rest).multiplyScalar(1 + (c - 1) * w); H.position.copy(H.userData.rest).multiplyScalar(1 + (c - 1) * w);
+    if (p.n_ < 6 && w === 1) this.settle(s, p, bar, r / k1); return w;
+  }
+  /* the first times a hand holds a bar: measured on its own skin, fingers bent, how far it still is from the bar or in it, and set right */
+  settle(s, p, bar, r) {
+    p.n_++; if (p.n_ < 2) return; this.root.updateMatrixWorld(true); bar.updateWorldMatrix(true, false); const v = V(0, 0, 0), M = bar.matrixWorld.clone().invert().multiply(this.mesh.matrixWorld), k = V(0, 0, 0).setFromMatrixColumn(this.bones.chest.matrixWorld, 0).length() / V(0, 0, 0).setFromMatrixColumn(bar.matrixWorld, 0).length(); let d = 9;
+    for (const i of p.i) { this.mesh.getVertexPosition(i, v); v.applyMatrix4(M); if (Math.abs(v.x) < .11) d = Math.min(d, Math.hypot(v.y, v.z) - r); }
+    if (d < 9) p.skin = clamp(p.skin - (d - .002) / k * .9, -.02, .2);
+  }
+  letGo(s) { if (this.held && this.held[s]) { const A = this.bones['arm' + s]; if (A.userData.rest) A.position.copy(A.userData.rest); const F = this.bones['fore' + s], H = this.bones['hand' + s]; F.position.copy(F.userData.rest); H.position.copy(H.userData.rest); H.quaternion.identity(); this.held[s] = false; } return 0; }
   /* turn a raised hand about its own length until the thumb points where the pose wants it, never under the hand */
   thumbUp(s, g, q, b) {
     const f = va.copy(this.armRest[s].f).applyQuaternion(q), w = b['up' + s], H = this.bones['hand' + s].quaternion.identity(); if (w < .001) return;
@@ -510,9 +550,9 @@ class Character {
     qc.setFromAxisAngle(V(0, 0, 1), -g * c * .7); B['thumb' + s].quaternion.copy(qc);
     B['fingers' + s].scale.setScalar(1 - .42 * c); B['index' + s].scale.setScalar(1 - .42 * c * (1 - pt) + .18 * pt * c); B['thumb' + s].scale.setScalar(1 - .25 * c);
   }
-  fan(s, k, g, t, an, w) {
+  fan(s, k, g, t, an, w, fold = 1) {
     const B = this.bones, n = this.info.fans || 5, flap = an === 'wave' || an === 'cheer' || an === 'jump' ? Math.sin(t * 9) * .06 * w : 0;
-    for (let i = 1; i <= n; i++) { const b = B['fan' + i + s]; if (!b) continue; const r = b.userData.open || (b.userData.open = (this.info.fanOpen || [])[i - 1] || [0, 0, 0]); b.rotation.set(r[0] * k, r[1] * k * g, (r[2] * k + flap * i / n) * g); }
+    for (let i = 1; i <= n; i++) { const b = B['fan' + i + s]; if (!b) continue; const r = b.userData.open || (b.userData.open = (this.info.fanOpen || [])[i - 1] || [0, 0, 0]); b.rotation.set(r[0] * k, r[1] * k * g, (r[2] * k + flap * i / n) * g); b.scale.setScalar(fold); }   // long feathers slide together round a bar
   }
   face_(now) {
     const f = this.face, u = this.material.userData.u, F = this.info.face, e = F.eye, b = F.brow, m = F.mouth;

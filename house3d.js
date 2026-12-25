@@ -7,7 +7,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { garage } from './garages3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.394.0';
+import { model } from './models3d.js?v=2.395.0';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
 
 const V = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -41,7 +41,7 @@ export async function open(canvas, o) {
     if (spin) { spin.parent.removeFromParent(); spin = null; }
     who.root.removeFromParent();
     if (car.v && !want.close) { const m = mount(car.v, who); spin = m.spin; car.v.root.add(m.g); spin.rotation.set(0, car.v.seat.stand ? 0 : -(car.v.seat.turn || 0) * .75, car.v.seat.lean || 0); who.express('happy', { instant: true }); }
-    else { S.add(who.root); who.root.scale.setScalar(1.02); who.root.position.set(-1.5, .02, .95); who.root.rotation.set(0, .22, 0); who.pose(want.close ? 'stand' : 'present', { instant: true }); who.express('smile', { instant: true }); }
+    else { who.hold(null); S.add(who.root); who.root.scale.setScalar(1.02); who.root.position.set(-1.5, .02, .95); who.root.rotation.set(0, .22, 0); who.pose(want.close ? 'stand' : 'present', { instant: true }); who.express('smile', { instant: true }); }
     const riding = !!(car.v && !want.close); plate.position.set(riding ? .2 : 1.12, 0, riding ? .35 : -.35); if (rug) rug.visible = !riding; camTo = want.close ? SHOT.close : riding ? SHOT.ride : SHOT.car; turnTo = riding ? -.5 : -.62;
     if (!cam) { cam = { ...camTo }; turn = turnTo; }
   };

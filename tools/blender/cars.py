@@ -190,7 +190,7 @@ if __name__=='__main__':
         t=time.time(); s=make(n); w=s['w']; print(n,tris(),round(time.time()-t,1))
         for o in list(PARTS):
             if o['grp']=='body': continue
-            for x,y,z in {'wf':[(w['fx'],w['fr'],k*w['z']) for k in (1,-1)],'wr':[(w['rx'],w['rr'],k*w['z']) for k in (1,-1)],'paddle':[(*(s.get('paddle') or [0,0])[:2],0)]}[o['grp']]:
+            for x,y,z in {'wf':[(w['fx'],w['fr'],k*w['z']) for k in (1,-1)],'wr':[(w['rx'],w['rr'],k*w['z']) for k in (1,-1)],'paddle':[(*(s.get('paddle') or [0,0])[:2],0)],'st':[(.5,s['cy']+.3,0)],'sc':[]}[o['grp']]:
                 c=o.copy(); bpy.context.collection.objects.link(c); c.matrix_world=C @ Matrix.Translation((x,y,z)) @ C.inverted(); PARTS.append(c)
             o.hide_render=True
         pal=dict(zip(('main','dark','trim'),TH[n])); S=int(os.environ.get('S','620'))

@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.395.0] — 2026-12-26 AEDT — Hands on the wheel, the handlebar and the glider's bar
+
+- **Asked by:** the owner, 26 Dec 2026: hands touch what they hold and never
+  go through it; wheel and bars come closer, arms grow a little at most; the
+  glider is held as people hold one.
+- 🚗 The steering wheel is a part of its own now, set for each driver in place
+  and size, and it turns a little while driving. 🏍️ The handlebar and 🪂 the
+  glider's frame are set for each rider too.
+- 🙌 `Character.hold()` puts both palms on a bar: the shoulder comes forward,
+  the elbow bends, an arm grows by a sixth at most, long feathers fold.
+- 📸 All hundred pictures of My house are drawn anew.
+- No Firebase change. Revert point: v2.394.0.
+- **Checks:** check-v23940 (ten characters, three things to hold, straight and
+  turned), 23900, tests/vehicles.mjs. Real phones unchecked.
+
 ## 🚀 [2.394.0] — 2026-12-26 AEDT — Stamp's "time's up" sounds like the close of a match
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, asked whether Stamp's "time's up" should change too, since it was cut from the same church bell as the bell's first sounds: "Yes pls". **Files:** sfx.js, assets/sfx/k-over.mp3 (k-time.mp3 is gone), tools/kenney-sounds.py, tests/bell.mjs. No Firebase change.

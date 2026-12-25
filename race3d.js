@@ -7,11 +7,11 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.394.0';
-import { VEHICLES, mount } from './vehicles3d.js?v=2.394.0';
-import { fit, model } from './models3d.js?v=2.394.0';
-import { makeRoad } from './race-road.js?v=2.394.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.394.0';
+import { loadCharacter } from './characters3d.js?v=2.395.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.395.0';
+import { fit, model } from './models3d.js?v=2.395.0';
+import { makeRoad } from './race-road.js?v=2.395.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.395.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -350,9 +350,6 @@ const CHARS = [
 function cockpit(L, th, y = 0.96) {
   P(L, new THREE.TorusGeometry(0.5, 0.09, 10, 30), th.dark, [0.02, y, 0], [HP, 0, 0], [1.25, 1, 1]);
   P(L, RB(0.28, 0.9, 0.98, 0.12), th.dark, /* a dark seat: a pale one beside a turned driver looked like a bandaged arm */ [-0.64, y + 0.24, 0], [0, 0, 0.12]);
-  const sw = new THREE.TorusGeometry(0.2, 0.04, 8, 24); sw.rotateY(HP); sw.rotateZ(0.55);
-  P(L, sw, '#2b2f36', [0.74, y + 0.24, 0]);
-  rod(L, [1.0, y - 0.04, 0], [0.76, y + 0.22, 0], 0.035, '#2b2f36');
 }
 function pipes(L, pts) {
   for (const [x, y, z] of pts) {
@@ -540,6 +537,8 @@ function decalTex(name, th) {
 /* v2.268.0: in a team match the name stands on a plate in the team's colour, as in the flat race: blue with
    white letters, gold with dark ones (gold letters read as brown on the road). */
 /* v2.361.0: a bot's name is followed by the small robot (botSignDraw, app-common.js), in the ink of the letters */
+/* hands on a wheel or a bar stay there: the body turns to the screen only as far as the arms allow, the head goes the rest of the way */
+const held = a => clamp(a, -.12, .12);
 const TAIL = .5;   // a driver sits on the tail: at full length it came out under the car
 function nameTex(label, col, me, team, bot) {
   const sign = bot && typeof botSignDraw === 'function' ? botSignDraw : null, gap = sign ? 130 : 0;   // the robot and the space before it: the picture grows to the left, so the letters stay as large as anybody's
@@ -794,6 +793,7 @@ class Car {
       this.wheels.push({ w: m, r }); if (wx > 0) this.front.push(steer);
     }
     if (G.paddle) { const pw = G.wear(new THREE.Mesh(G.paddle, MAT), 'paddle'); pw.position.set(...sp.paddle.slice(0, 2), 0); this.body.add(pw); this.wheels.push({ w: pw, r: sp.paddle[2] }); }
+    this.helm = helm(G.key, sp.cy, (m, part) => G.wear(m, part)); this.body.add(this.helm.all);
     const rider = new THREE.Group(); rider.position.set(0.02, sp.cy - 0.1, 0); this.body.add(rider);
     this.head = new THREE.Group(); this.head.rotation.order = 'YZX'; rider.add(this.head);
     this.head.add(new THREE.Mesh(G.figure, MAT));
@@ -816,7 +816,7 @@ class Car {
       if (this.V) { this.who = c; const m = mount(this.V, c); this.spinG = m.spin; this.V.root.add(m.g); this.hop = 1; return; }
       const h = c.info, k = 2.05 / (h.head.top - (h.sitDrop ?? 0.16));
       c.root.scale.setScalar(k); c.root.rotation.y = Math.PI / 2; c.root.position.set(-0.06, -0.42, 0);
-      this.who = c; this.ride.add(c.root); c.pose('drive', { instant: true }); if (c.bones.tail1) c.bones.tail1.scale.setScalar(TAIL); this.hop = 1;
+      this.who = c; this.ride.add(c.root); c.pose('drive', { instant: true }).hold(this.helm.holds); if (c.bones.tail1) c.bones.tail1.scale.setScalar(TAIL); this.hop = 1;
     }, plain);
     /* with teams the name is on the team's plate; mine has a white rim and the arrow */
     const nt = nameTex(label || ch.name, ch.tag, me, team, typeof isBotSeat === 'function' && isBotSeat(id)), wide = nt.image.width / 640;
@@ -839,7 +839,7 @@ class Car {
     const V = this.V, up = V.fly ? (Math.abs(this.v) > .25 || this.x > .5 || CALM ? 1 : .3) : 0; this.air += (up - this.air) * Math.min(1, dt * 2.2);
     this.body.position.y += (V.fly || 0) * this.air; V.update({ dt, t: t + this.lane, v: this.v, calm: CALM });
     if (!this.spinG) return;
-    this.spinG.rotation.set(0, go ? (film || grid).turn(this) * (V.seat.stand ? .4 : .7) : -.6 * (1 - this.fwd), (V.seat.lean || 0) + this.head.rotation.z * .5); this.spinG.scale.setScalar(1 + (this.grow || 0) * .12);
+    this.spinG.rotation.set(0, V.holds ? held(go ? (film || grid).turn(this) : -.6 * (1 - this.fwd)) : go ? (film || grid).turn(this) * .4 : -.6 * (1 - this.fwd), (V.seat.lean || 0) + this.head.rotation.z * .5);
   }
   reset() {
     this.p = 0; this.x = GARAGE_X; this.v = 0; this.a = 0; this.dist = 0; this.spin = 0;
@@ -948,6 +948,7 @@ class Car {
     this.streak(rush);
     this.yawG.rotation.y = this.yaw;
     for (const f of this.front) f.rotation.y = -this.yaw * 1.4;
+    this.turnW = (this.turnW || 0) + (clamp(this.yaw * 3 + (this.v > .4 && !CALM ? Math.sin(t * 1.3 + this.lane) * .07 : 0), -.22, .22) - (this.turnW || 0)) * Math.min(1, dt * 8); this.helm.w.rotation.x = this.turnW;
     // v2.270.0 (the owner, 25 Dec 2026: "probably best they look forward while travelling"): on the road a driver's body,
     // head and eyes go the way the car goes, into the bend and up the hill; on the start line and once over the finish
     // they turn to the screen. A soft turn between the two.
@@ -956,10 +957,10 @@ class Car {
     if (this.who) {
       // the road is seen from high up: whoever faces the screen leans back
       // for it, and a face grows a little for a moment when it has something to say
-      if (go) this.ride.rotation.set(0, stage.turn(this), this.head.rotation.z + 0.1);
-      else this.ride.rotation.set(0, this.head.rotation.y - 0.3 * off, this.head.rotation.z + 0.18 + 0.08 * off);
+      if (go) this.ride.rotation.set(0, held(stage.turn(this)), this.head.rotation.z + .04);
+      else this.ride.rotation.set(0, held(this.head.rotation.y - .3 * off), this.head.rotation.z * .6 + .04 + .02 * off);
       this.hop = Math.max(0, (this.hop || 0) - dt * 3); this.ride.position.y = CALM ? 0 : Math.sin(this.hop * Math.PI) * 0.35;
-      this.grow = (this.grow || 0) + ((performance.now() < (this.feltTill || 0) + 500 ? 1 : 0) - (this.grow || 0)) * Math.min(1, dt * 9); this.ride.scale.setScalar(1 + this.grow * 0.22);
+      this.grow = (this.grow || 0) + ((performance.now() < (this.feltTill || 0) + 500 ? 1 : 0) - (this.grow || 0)) * Math.min(1, dt * 9); this.who.bones.head.scale.setScalar(1 + this.grow * .16);
       if (film) film.eyes(this); else this.who.lookAt(this.sight((grid ? gcam : camera).position, off)); this.who.update(dt, t);
     }
     if (this.V) this.rideOn(dt, t, go);
@@ -1463,7 +1464,7 @@ function parked(id, ride, near) {
   add(SHADOW_GEO, SHADOW_MAT, 0, 0.03, 0); add(G.body, MAT, 0, 0, 0, 'body');
   for (const s of [1, -1]) { add(G.wf, MAT, w.fx, w.fr, w.z * s, 'wf'); add(G.wr, MAT, w.rx, w.rr, w.z * s, 'wr'); }
   if (G.paddle) add(G.paddle, MAT, sp.paddle[0], sp.paddle[1], 0, 'paddle');
-  return g;
+  const h = helm(G.key, sp.cy, (m, part) => G.wear(m, part, near)); g.add(h.all); g.userData.holds = h.holds; return g;
 }
 window.Race3D.parked = parked; window.Race3D.TAIL = TAIL; window.Race3D.built = (id, ride) => model(ride && VEHICLES[ride] ? ride : charFor(id).key).then(() => true, () => false);   // its model is here (the tools' pictures wait for it)
 Object.assign(window.Race3D, { fly: () => flying(), calmed: () => !!warmed && !warming, grid: startGrid, beat, launch: launchGrid, lineEnd, lineReady: () => !!gridOk });
