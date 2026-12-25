@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.186.0] — 2026-12-25 AEDT — The lobby's chat box is in view on a computer
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.185.0). **Asked by:** the owner, 25 Dec 2026: to stress test the games "as much as we can". Found in the ten-player rehearsal. **Files:** lobby.css, tests/check-v21860.js (NEW). No Firebase change.
+
+- **Fixed:** in the lobby of all three games, on a common laptop, the box to write a message stood behind the bottom bar until you scrolled. The room code and the chat now keep to the height of the screen and stay beside you while you scroll through the settings. Phones are unchanged.
+
 ## 🚀 [2.185.0] — 2026-12-25 AEDT — Sign-in buttons first, on phones
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026 ("yes" to the buttons above the four benefits on phones). **Files:** index.html, app.css, tests/check-v21850.js. EN + KO.

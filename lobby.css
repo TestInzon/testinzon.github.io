@@ -285,6 +285,14 @@ body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button.active{ background:var
 #stageRoot[data-stage="pregame"] #lobbyPanel.lv3 #chatWrap .chat-box{ flex:1 1 auto; height:auto; min-height:260px; max-height:62vh;
   background:var(--comic-paper); }
 
+/* v2.186.0: on a computer the code and the chat stay in view. The chat used to
+   be as tall as the settings beside it, so its message box stood behind the
+   bottom bar on a common laptop, and a new player saw nowhere to write. */
+@media (min-width:1100px){
+  #lobbyPanel.lv3 .lv3-side{ align-self:start; position:sticky; top:84px; height:max(440px, calc(100vh - 250px)); }
+  #stageRoot[data-stage="pregame"] #lobbyPanel.lv3 #chatWrap .chat-box{ min-height:110px; max-height:none; }
+}
+
 /* ══ 6 · THE BOTTOM BAR: Leave · (waiting) · Start ══ */
 body.game-page .pg-bar .pg-bar-mid[hidden]{ display:none; }
 body.game-page .pg-bar .pg-bar-actions{ margin-left:auto; }
