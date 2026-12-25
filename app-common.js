@@ -5382,15 +5382,22 @@ RRG.setLang = function(value){
     if (value !== rrgLangHeldAs) RRG.toast(rrgT("lang.heldNote"));
     return false;
   }
-  const changed = value !== rrgLangDrawn();
   lsSet(LANG_KEY, value);
+  // v2.300.0: the selector first, then all the words of the page (soft.js, after)
+  const draw = function(){
+    RRG.langTurning = "";
+    const changed = value !== rrgLangDrawn();
+    langApply();
+    // Pages re-render their dynamic content off this event (and
+    // off RRG's own change emit, which renderShell rides on).
+    if (changed) rrgLangChanged(value);
+  };
+  RRG.langTurning = value;   // chosen here a moment ago, its words are on their way
+  langSyncControls();
   if (RRG.user && RRG._db){
     try { RRG._db.ref("users/" + RRG.user.uid + "/prefs/lang").set(value); } catch(e){}
   }
-  langApply();
-  // Pages re-render their dynamic content off this event (and
-  // off RRG's own change emit, which renderShell rides on).
-  if (changed) rrgLangChanged(value);
+  if (window.TPSoft) TPSoft.after(".lang-seg", draw); else draw();
   return true;
 };
 // v2.72.0: a game holds the language for its countdown and round
@@ -5416,6 +5423,7 @@ function rrgLangAdoptAccount(value){
   if (LANG_VALUES.indexOf(value) < 0) return;
   // v2.72.0: mid-round it waits on the device (RRG.langHold).
   if (rrgLangHeldAs){ lsSet(LANG_KEY, value); return; }
+  if (value === RRG.langTurning) return;   // our own choice, back from the account
   if (value !== langPref()) lsSet(LANG_KEY, value);
   if (value !== rrgLangDrawn()){
     langApply();

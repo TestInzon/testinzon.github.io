@@ -27,13 +27,44 @@ window.TPSoft = (function(){
     var s = seg.getBoundingClientRect(), r = b.getBoundingClientRect(), x = r.left - s.left - seg.clientLeft, y = r.top - s.top - seg.clientTop;
     return "inset(" + [y, seg.clientWidth - x - r.width, seg.clientHeight - y - r.height, x].map(function(n){ return n.toFixed(2) + "px"; }).join(" ") + " round " + getComputedStyle(b).borderTopLeftRadius + ")";
   }
-  function end(st){ if (!st.over) return; clearTimeout(st.timer); st.anims.forEach(function(a){ a.onfinish = null; a.cancel(); }); st.over.remove(); st.over = null; st.seg.style.position = ""; }
-  function slide(st, from, to){
-    var seg = st.seg, start = st.over ? getComputedStyle(st.over).clipPath : hole(seg, from), all = sides(seg);
+  // One clock for every pill. A page that changes its colours or all its words in the same moment draws nothing
+  // for a while; a movement on the wall clock would be over by then (the owner, 25 Dec 2026: "maybe apply the
+  // sliding to the light dark auto selector. to the EN to KR language selector": they did slide, unseen). So the
+  // pill goes on by what has been drawn: a late picture takes it one step further, not to the end.
+  var STEP = 22, live = [], clock = 0;
+  function tick(now){
+    clock = 0;
+    live.slice().forEach(function(st){
+      if (!st.seg.isConnected) return moved(st);
+      st.t += st.now ? Math.min(STEP, now - st.now) : 0; st.now = now;
+      if (st.t >= st.ms) return end(st);
+      st.anims.forEach(function(a){ a.currentTime = st.t; }); st.hole = getComputedStyle(st.over).clipPath;
+    });
+    if (live.length) go();
+  }
+  function go(){ if (!clock) clock = requestAnimationFrame(tick); }
+  // drawn anew on the way (the panel, when the account answers): the new frame takes the pill over where it is
+  function moved(st){
+    var at = st.hole, left = st.ms - st.t, n = sides(st.seg).length, name = st.seg.className, box = st.box; end(st);
+    var t = Array.prototype.filter.call(document.querySelectorAll(".tp-seg"), function(e){ var q = e.getBoundingClientRect(); return e.className === name && sides(e).length === n && q.width && Math.abs(q.left - box.left) < 40 && Math.abs(q.top - box.top) < 160; })[0];
+    if (t && chosen(t) && !still()) slide(watch(t, true), null, chosen(t), at, Math.max(120, left));
+  }
+  function end(st){ if (!st.over) return; clearTimeout(st.timer); live = live.filter(function(x){ return x !== st; }); st.anims.forEach(function(a){ a.cancel(); }); st.over.remove(); st.over = null; st.seg.style.position = ""; }
+  // Something big that belongs to the choice (all words of the page, another language) waits until the pill is there,
+  // so the press answers at once. The last choice counts; nothing to slide, nothing to wait for.
+  var later = null;
+  function after(which, change){
+    var seen = !still() && Array.prototype.some.call(document.querySelectorAll(which), function(e){ return e.getClientRects().length; });
+    if (!seen){ later = null; return change(); }
+    var first = !later, from = performance.now(); later = change; if (!first) return;
+    requestAnimationFrame(function wait(){ if (later && live.length && performance.now() - from < 1500) return requestAnimationFrame(wait); var f = later; later = null; if (f) f(); });
+  }
+  function slide(st, from, to, at, ms){
+    var seg = st.seg, start = at || (st.over ? getComputedStyle(st.over).clipPath : hole(seg, from)), all = sides(seg);
     end(st);
-    var frame = getComputedStyle(seg), ink = frame.getPropertyValue("--seg-on-ink"), off = frame.getPropertyValue("--seg-ink"), over = document.createElement("span");
+    var ink = "var(--seg-on-ink)", off = "var(--seg-ink)", over = document.createElement("span");
     over.setAttribute("aria-hidden", "true"); over.setAttribute("data-glide-copy", ""); over.className = "tp-seg-pill";
-    over.style.cssText = "position:absolute;inset:0;pointer-events:none;background:" + frame.getPropertyValue("--seg-on");
+    over.style.cssText = "position:absolute;inset:0;pointer-events:none;background:var(--seg-on)";   // by name: light and dark change on the way
     all.forEach(function(b){
       var c = getComputedStyle(b), t = document.createElement("span"); t.innerHTML = b.innerHTML;
       Array.prototype.forEach.call(t.querySelectorAll("[id]"), function(e){ e.removeAttribute("id"); });
@@ -41,12 +72,13 @@ window.TPSoft = (function(){
       ["font", "letterSpacing", "textAlign", "textTransform", "whiteSpace", "wordBreak", "padding", "gap", "opacity"].forEach(function(k){ t.style[k] = c[k]; });
       over.appendChild(t);
     });
-    var goal = hole(seg, to), o = { duration: MS, easing: SOFT };
+    var goal = hole(seg, to), o = { duration: ms || MS, easing: SOFT, fill: "forwards" };
     seg.style.position = "relative"; seg.appendChild(over); st.over = over;
     var plain = { backgroundColor: "transparent", color: off };
     st.anims = all.map(function(b){ return b.animate([plain, plain], o); });   // under the picture nothing is chosen yet
-    var run = over.animate([{ clipPath: start }, { clipPath: goal }], o); st.anims.push(run);
-    run.onfinish = function(){ end(st); }; st.timer = setTimeout(function(){ end(st); }, MS + 400);
+    st.anims.push(over.animate([{ clipPath: start }, { clipPath: goal }], o)); st.anims.forEach(function(a){ a.pause(); a.currentTime = 0; });
+    st.ms = o.duration; st.t = 0; st.now = 0; st.box = seg.getBoundingClientRect(); st.hole = start; live.push(st); go();
+    st.timer = setTimeout(function(){ end(st); }, 2500);   // a page out of sight draws nothing
   }
   function watch(seg, seen){
     var st = known.get(seg); if (st){ if (seen) st.seen = true; return st; }
@@ -166,5 +198,5 @@ window.TPSoft = (function(){
   function backs(){ BACK.forEach(function(b){ Array.prototype.forEach.call(document.querySelectorAll(b[0]), function(e){ back(e, b[1]); }); }); }
   function start(){ all(); backs(); new MutationObserver(function(){ backs(); }).observe(document.body, { childList: true }); }   // cards made when first needed
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-  return { MS: MS, gone: gone, fill: fill, steady: steady, watch: watch };
+  return { MS: MS, after: after, gone: gone, fill: fill, steady: steady, watch: watch };
 })();

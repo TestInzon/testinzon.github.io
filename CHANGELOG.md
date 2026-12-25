@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.300.0] — 2026-12-26 AEDT — Light, Dark, Auto and English, 한국어 slide where it can be seen
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "maybe apply the sliding to the light dark auto selector. to the EN to KR language selector. these ones also look like sliders fit". **Files:** soft.js, app-common.js, origin.html, app.css, review-page.js, the three games' chat sheet, tests/check-v22890.js, tests/swaps.mjs. No Firebase change.
+
+- **Why they seemed not to slide:** they did, but both redraw the page in that very moment. Nothing is drawn meanwhile, and the movement, timed by the wall clock, was over when the next picture came. Now the pill goes on by what has been drawn: a late picture takes it one step further, not to the end. Its colours change with light and dark on the way, and a panel that is drawn anew halfway takes the pill over where it is.
+- **Language:** the pill answers at once, then the words of the whole page change. The last of several quick taps counts.
+- **Origin:** going from light to dark held a slow phone up for about six seconds, because each of eleven thousand words faded to its new colour. They change at once now, as on every other page: about one second.
+- **Two more selectors of the same kind:** Players and Chat in the games' sheet on phones, and when mock tests start in the study plan.
+- **So it can't come back:** check-v22890 finds a selector by its rule (whatever fills the chosen one of a few with the accent) instead of by a list, and tests/swaps.mjs holds the page up right after the press and counts the places the pill is seen in. On the version before all six fail with one place.
+
 ## 🚀 [2.299.0] — 2026-12-26 AEDT — The solid dove's middle feather bends evenly
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.295.0. **Files:** tools/dove-solid.svg and the pictures made from it (assets/favicon.svg, favicon.ico, favicon-192.png, assets/homescreen/solid-*).

@@ -845,7 +845,7 @@ function edWords(){
 }
 function drawEditor(){
   var e = pg.ed;
-  var seg = function(id, items){ return '<div class="' + (id === "tr" ? "tp-seg wide" : "rv-ver-seg") + '" role="group">' + items.map(function(it){
+  var seg = function(id, items){ return '<div class="' + (id === "wd" ? "rv-ver-seg" : "tp-seg wide") + '" role="group">' + items.map(function(it){
     return '<button type="button" class="rv-ver-btn' + (it.on ? " on" : "") + '" data-' + id + '="' + it.v + '" aria-pressed="' + !!it.on + '">' + esc(it.label) + '</button>';
   }).join("") + '</div>'; };
   var h = top(T("edH")) +

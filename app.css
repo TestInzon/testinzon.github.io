@@ -1846,8 +1846,6 @@ html.sd-guest-setup #sdHold{ display:none; }
 .sd-sheet.open{ transform:translateY(0); }
 .sd-sheet-grab{ width:44px; height:5px; border-radius:var(--radius-pill); background:var(--border-strong); margin:0 auto var(--space-2); flex:none; touch-action:none; cursor:grab; }
 .sd-sheet-tabs{ display:flex; gap:var(--space-2); align-items:center; margin-bottom:var(--space-2); flex:none; }
-.sd-sheet-tabs .sd-tab{ border-radius:var(--radius-pill); padding:6px 14px; font-weight:600; }
-.sd-sheet-tabs .sd-tab.active{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 .sd-sheet-close{ margin-left:auto; width:34px; height:34px; padding:0; border-radius:var(--radius-round); line-height:1; }
 .sd-sheet-slot{ flex:1; min-height:0; display:flex; flex-direction:column; overflow-y:auto; }
 .sd-sheet-slot[hidden]{ display:none; }
