@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.191.0] — 2026-12-25 AEDT — The busy times' count stays out of the way
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.190.0). **Asked by:** follows v2.182.0. **Files:** tally.js, busy.html, tests/check-v21820.js. EN + KO. No Firebase change.
+
+- **Joining first:** a new connection is left to the page for a second before the count asks for its place, so it never competes with somebody joining a room.
+- **Nobody missed:** when somebody's four seats are still held by connections that ended badly, the page looks again a minute later (before, it waited for the next connection).
+- **Korean on phones:** the hours under the chart read 0시, 6시, 12시, 18시, 24시; two of the longer ones touched.
+- **Checked against the real database,** now that the rule is in: a guest takes one seat and gives it back, other accounts can't read the notes, a made-up note is refused.
+
+---
+
 ## 🚀 [2.190.0] — 2026-12-25 AEDT — Seven achievements that were too easy ask for more; "Another tongue!"
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: "test to see if they are good and rewarding", then "yes" to making the seven that were too easy harder, and "Another tongue! is fine". **Files:** fast-victorious.html, origin.html, app-common.js, goals.js, review-page.js, tests/check-v21180.js, check-v2581, 2630, 2770, 2850. No Firebase change. EN + KO.

@@ -27,11 +27,14 @@ const same = (n, a, b) => check(n + ": " + JSON.stringify(a), JSON.stringify(a) 
   same("21, still up", due(21, { 25: "a" }), { note: [], down: [] }); same("20", due(20, { 25: "a" }), { note: [], down: [25] }); same("100", due(100, { 25: "a", 50: "b", 75: "c" }), { note: [100], down: [] }); same("86", due(86, { 25: "a", 50: "b", 75: "c", 100: "d" }), { note: [], down: [] });
   // a pretend database: sits once, right after asking for the clean-up; without the rule it stops
   const run = async allowed => { const log = [], on = {}; let auth; const ref = p => ({ child: c => ref(p + "/" + c), on: (e, f) => { on[p] = f; }, get: async () => { log.push("get " + p); if (!allowed) throw new Error("Permission denied"); return { val: () => null }; }, update: async v => { log.push("update " + Object.keys(v).map(k => k.replace(/\d+/g, "#")).join()); }, remove: async () => { log.push("remove"); }, onDisconnect: () => ({ remove: async () => { log.push("on leaving, remove " + p.replace(/\d+/g, "#")); }, cancel: async () => {} }) });
-    w.TPTally.attach({ app: { auth: () => ({ onAuthStateChanged: f => { auth = f; } }) }, ref }, { TIMESTAMP: 1 });
+    w.TPTally.attach({ app: { auth: () => ({ onAuthStateChanged: f => { auth = f; } }) }, ref }, { TIMESTAMP: 1 }, 0);
     on[".info/connected"]({ val: () => true }); await new Promise(r => setTimeout(r, 30)); const guest = log.length; auth({ uid: "me" }); await new Promise(r => setTimeout(r, 60)); const one = log.length; if (!allowed){ on[".info/connected"]({ val: () => false }); on[".info/connected"]({ val: () => true }); await new Promise(r => setTimeout(r, 60)); } return { guest, log, again: log.length - one }; };
   const yes = await run(true), no = await run(false);
   check("somebody with no ID asks for nothing", yes.guest === 0 && no.guest === 0);
   const u = yes.log.findIndex(x => /^update/.test(x)), l = yes.log.findIndex(x => /^on leaving/.test(x)); check("the clean-up is asked for before the seat is taken", l >= 0 && l < u); same("one seat, with its pass", yes.log[u], "update seats/#,pass/me/#");
   check("without the rule it never writes, and doesn't ask again", !no.log.some(x => /update|leaving/.test(x)) && no.again === 0);
+  check("a new connection is left to the page for a second (v2.191.0)", /calm = 1000;/.test(code) && /else soon\(\);/.test(code) && /TPTally\.attach\(db\)/.test(read("conn.js")));
+  check("somebody whose four seats hang is looked at again (v2.191.0)", /setTimeout\(sit, 60000\)/.test(code));
+  check("the hours under the chart are short in Korean (v2.191.0)", /ko\(\) \? h \+ "시"/.test(busy));
   console.log("check-v21820: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);
 })();

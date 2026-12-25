@@ -30,9 +30,12 @@
   /* Firebase hands numbered seats over as a list with gaps once most are taken. */
   function taken(seats){ return Object.keys(seats || {}).filter(function(k){ return seats[k]; }).length; }
   function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-  function attach(db, SV){
+  /* calm: how long a new connection is left to the page itself first, so that joining a room is never held up by the count. */
+  function attach(db, SV, calm){
+    if (calm === undefined) calm = 1000;
     SV = SV || root.firebase.database.ServerValue;
-    var auth = db.app.auth(), base = db.ref("tally"), uid = null, live = false, line = 0, seat = null, busy = false, off = false, offset = 0, timer = null;
+    var auth = db.app.auth(), base = db.ref("tally"), uid = null, live = false, line = 0, seat = null, busy = false, off = false, offset = 0, timer = null, first = null, lost = 0;
+    function soon(){ clearTimeout(first); first = setTimeout(sit, calm); }
     var read = async function(path){ return (await base.child(path).get()).val() || {}; };
     db.ref(".info/serverTimeOffset").on("value", function(s){ offset = s.val() || 0; });
     async function sit(){
@@ -64,6 +67,8 @@
       }
       busy = false;
       if (seat === null && live && uid && mine !== undefined && mine !== line) sit();
+      /* Four of theirs still taken (a connection that ended badly can hold on for a minute or two): look again later. */
+      else if (seat === null && live && uid && !off){ clearTimeout(timer); timer = setTimeout(sit, 60000); }
     }
     function stand(){ if (seat === null) return; base.child("seats/" + seat).onDisconnect().cancel().catch(function(){}); base.child("seats/" + seat).remove().catch(function(){}); seat = null; clearTimeout(timer); }
     async function look(){
@@ -80,8 +85,8 @@
         catch(e){ await wait(60 + Math.random() * 240 * (tries + 1)); }                     /* the number moved, or somebody noted it */
       }
     }
-    auth.onAuthStateChanged(function(u){ var id = u ? u.uid : null; if (id === uid) return; if (uid && live) stand(); seat = null; uid = id; sit(); });
-    db.ref(".info/connected").on("value", function(s){ live = !!s.val(); if (live) line++; seat = null; clearTimeout(timer); if (live) sit(); });
+    auth.onAuthStateChanged(function(u){ var id = u ? u.uid : null; if (id === uid) return; if (uid && live) stand(); seat = null; uid = id; soon(); });
+    db.ref(".info/connected").on("value", function(s){ live = !!s.val(); if (live) line++; else if (seat !== null) lost = Date.now(); seat = null; clearTimeout(timer); if (live){ if (Date.now() - lost < 60000) sit(); else soon(); } });  /* a dropped line that is back takes its place again at once */
   }
   /* Turned away, the site is full. ask(path, options) is conn.js's plain web
      request under the database, slot the number of this page's waiting note. */
