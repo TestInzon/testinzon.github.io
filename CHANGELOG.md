@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.315.0] — 2026-12-26 AEDT — Stamp the Word: the winner is called once the points are in
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Found by:** playing a match on Test. **Files:** stamp.html, tests/check-v21010.js.
+
+- Between a match's last round and its points the page took the totals of the round before: "Ruth wins the match with 600 pts!" lay over the ending's picture, and Ruth had 955. It now waits for the points, and the podium calls the winner. No other game had it.
+
 ## 🚀 [2.314.0] — 2026-12-26 AEDT — Every bot rides something of its own
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** shells.js, fast-victorious.html, stamp.html, impostor.html, tests/check-v22790.js. No Firebase change.

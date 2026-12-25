@@ -24,6 +24,11 @@ check("the next verse is live under the sealed one", /stFilm\("sealed"[^\n]*\n\s
 check("leaving a round clears it", /stage === "pregame"\) stFilm\("clear"\)/.test(fn("stFilmStage")) && /stFilmStage\(d\.stage\)/.test(st));
 check("time is called once, then the score", /stPlay\.over\) return;/.test(fn("stSoloTimeUp")) && /stSoloEndRound\(\)/.test(fn("stSoloTimeUp")) && /stSoloTimeUp\(\)/.test(fn("stSoloClockTick")));
 check("the last ten seconds are only for someone still stamping", /!stPlay\.finished && secs <= 10/.test(fn("stRenderClock")));
+{ // v2.315.0: played with the sums still on their way, then there
+  const f = st.slice(st.indexOf("function stRecapBannerHeld(room){")), src = f.slice(0, f.indexOf("\n}") + 2);
+  const held = new Function("stRecapData", "stRecap", "RRG", "mpServerNow", src + "\nreturn stRecapBannerHeld;")(() => ({ groups: [{ place: 1 }] }), {}, { podiumAt: () => ({ 1: 3000 }), recapMs: 9000 }, () => 100000);
+  check("no winner before the last round's points are in, then not before the podium shows them", held({ status: "finished" }) === true && held({ status: "finished", beatEndsAt: 109000, recapEndsAt: 109000 }) === true && held({ status: "finished", beatEndsAt: 105000, recapEndsAt: 105000 }) === false && held({ status: "playing" }) === false);
+}
 check("with a podium, the winner is called when it shows them", /d\.stage === "results" && !stRecapBannerHeld\(mpState\.room\)\) sdAnnounceResults\(\)/.test(st) && /sdAnnounceResults\(\)/.test(fn("stRecapRenderGame")));
 check("the seal that stays on the page follows a change of language", /seal\(host, text, true\)\.firstChild\.setAttribute\("data-i18n", "st\.newBest"\)/.test(js));
 check("the last screen lands on the match's score", /stSolo\.round >= stSolo\.settings\.roundsTotal \? stSolo\.total : pts/.test(fn("stSoloEndRound")));
