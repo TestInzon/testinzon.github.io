@@ -1928,28 +1928,28 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.217.0">
-<script src="grand.js?v=2.217.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.217.0">
-<link rel="stylesheet" href="icons.css?v=2.217.0">
-<script src="icons.js?v=2.217.0"></script>
-<script src="ach-toast.js?v=2.217.0"></script>
-<script src="nav-groups.js?v=2.217.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.218.0">
+<script src="grand.js?v=2.218.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.218.0">
+<link rel="stylesheet" href="icons.css?v=2.218.0">
+<script src="icons.js?v=2.218.0"></script>
+<script src="ach-toast.js?v=2.218.0"></script>
+<script src="nav-groups.js?v=2.218.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.217.0">
-<link rel="stylesheet" href="status.css?v=2.217.0">
-<link rel="stylesheet" href="motion.css?v=2.217.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.217.0">
-<script src="sfx.js?v=2.217.0"></script>
-<script src="plain.js?v=2.217.0"></script>
-<script src="conn.js?v=2.217.0"></script>
-<script src="leave-seat.js?v=2.217.0"></script>
-<script src="tally.js?v=2.217.0"></script>
-<script src="fresh.js?v=2.217.0"></script>
-<script src="status.js?v=2.217.0"></script>
-<script src="liquid-glass.js?v=2.217.0" defer></script>
-<script src="homescreen.js?v=2.217.0"></script>
-<script src="visits.js?v=2.217.0" async></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.218.0">
+<link rel="stylesheet" href="status.css?v=2.218.0">
+<link rel="stylesheet" href="motion.css?v=2.218.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.218.0">
+<script src="sfx.js?v=2.218.0"></script>
+<script src="plain.js?v=2.218.0"></script>
+<script src="conn.js?v=2.218.0"></script>
+<script src="leave-seat.js?v=2.218.0"></script>
+<script src="tally.js?v=2.218.0"></script>
+<script src="fresh.js?v=2.218.0"></script>
+<script src="status.js?v=2.218.0"></script>
+<script src="liquid-glass.js?v=2.218.0" defer></script>
+<script src="homescreen.js?v=2.218.0"></script>
+<script src="visits.js?v=2.218.0" async></script>
 </head>
 <body class="grand">
 
@@ -2245,7 +2245,7 @@ var TP_STRINGS = {
   "avatar.dolphin": { en: "Finn", ko: "핀" },
   "avatar.wombat": { en: "Wommy", ko: "워미" },
   "avatar.turtle": { en: "Lumi", ko: "루미" },
-  "avatar.cockatoo": { en: "Koki", ko: "코키" },
+  "avatar.cockatoo": { en: "Sunny", ko: "써니" },
   "avatar.koala": { en: "Koda", ko: "코다" },
   "avatar.platypus": { en: "Paddy", ko: "패디" },
   "avatar.kookaburra": { en: "Kiki", ko: "키키" },
@@ -4292,7 +4292,7 @@ init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.217.0"></script>
+<script src="safe.js?v=2.218.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──
@@ -5424,7 +5424,7 @@ init();
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  var TP_AVATAR_NAMES = { dolphin: "Finn", wombat: "Wommy", turtle: "Lumi", cockatoo: "Koki", koala: "Koda", platypus: "Paddy", kookaburra: "Kiki", magpie: "Maggie", kangaroo: "Roo", wallaby: "Wally" };
+  var TP_AVATAR_NAMES = { dolphin: "Finn", wombat: "Wommy", turtle: "Lumi", cockatoo: "Sunny", koala: "Koda", platypus: "Paddy", kookaburra: "Kiki", magpie: "Maggie", kangaroo: "Roo", wallaby: "Wally" };
   function tpAvatarName(avatarId){ return TP_STRINGS["avatar." + avatarId] ? tpT("avatar." + avatarId) : tpT("avatar.dolphin"); }
   function tpAvatarHTML(idn){
     var id = AVATAR_IDS.indexOf(idn && idn.avatarId) >= 0 ? idn.avatarId : "dolphin";

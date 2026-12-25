@@ -7,7 +7,7 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.217.0';
+import { loadCharacter } from './characters3d.js?v=2.218.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -215,7 +215,7 @@ const CHARS = [
     },
     car: 'outrigger', th: { main: '#27b3a6', dark: '#16756d', trim: '#ff6f91', seat: '#fff3d6' } },
 
-  { key: 'koki', name: 'Koki', tag: '#B5650D', arm: ['wing', '#F8EDE2', '#FEE23D'], shoulder: [0.08, 0.46, 0.5],
+  { key: 'koki', name: 'Sunny', tag: '#B5650D', arm: ['wing', '#F8EDE2', '#FEE23D'], shoulder: [0.08, 0.46, 0.5],
     figure() {
       const L = [], fe = '#F8EDE2';
       lathe(L, SEATED, fe, [0, 0, 0], [1, 1, 1.02]);

@@ -266,13 +266,13 @@ function validateDescription(raw){
 // The owner's Aussie cast of seven, from
 // the character sheets he supplied the same morning: Finn the
 // Dolphin (Sydney), Wommy the Wombat (Tasmania), Lumi the Sea
-// Turtle (Samoa), Koki the Cockatoo (Wollongong), Koda the
+// Turtle (Samoa), Sunny the Cockatoo (Wollongong), Koda the
 // Koala, Paddy the Platypus and Kiki the Kookaburra.
 // v2.30.0 (the owner, 22 Dec 2026 — "let's do all 10 avatars"):
 // the cast grows to TEN — Maggie the Magpie, Roo the Kangaroo
 // and Wally the Wallaby join (crops by Sir Art, gate-passed
 // under AVATAR-CROP-SPEC; Maggie's head height 0.44 is the
-// recorded margin-wins deviation), and Koki's crop is Sir
+// recorded margin-wins deviation), and Sunny's crop is Sir
 // Art's re-cut (face +15%). Blue the Emu is NOT in the cast —
 // The owner's decision (22 Dec 2026): concept art only.
 // There are no emoji avatars: a player who hasn't chosen one
@@ -290,7 +290,7 @@ const AVATARS = [
   { id: "dolphin", name: "Finn", src: "avatars/dolphin.png?v=4" },
   { id: "wombat", name: "Wommy", src: "avatars/wombat.png?v=4" },
   { id: "turtle", name: "Lumi", src: "avatars/turtle.png?v=4" },
-  { id: "cockatoo", name: "Koki", src: "avatars/cockatoo.png?v=4" },
+  { id: "cockatoo", name: "Sunny", src: "avatars/cockatoo.png?v=4" },
   { id: "koala", name: "Koda", src: "avatars/koala.png?v=4" },
   { id: "platypus", name: "Paddy", src: "avatars/platypus.png?v=4" },
   { id: "kookaburra", name: "Kiki", src: "avatars/kookaburra.png?v=4" },
@@ -771,7 +771,7 @@ function createCarousel(container, options){
     b.setAttribute("aria-label", rrgT("carousel.choose", { name: avatarName(av) }));
     // v2.27.0: the picker shows character name + species (the owner's
     // cast have names of their own now — Finn, Wommy, Lumi,
-    // Koki — where the old cast were named by species alone).
+    // Sunny — where the old cast were named by species alone).
     b.innerHTML = '<img src="' + av.src + '" alt="' + escapeHTML(avatarName(av)) + '"><span class="avatar-name">' + escapeHTML(avatarName(av)) + '</span><span class="avatar-species">' + escapeHTML(avatarSpecies(av)) + "</span>";
     b.addEventListener("click", function(){ select(av.id, true); });
     stage.appendChild(b);
@@ -3136,7 +3136,7 @@ const RRG_STRINGS = {
   "avatar.wombat.species": { en: "Wombat", ko: "웜뱃" },
   "avatar.turtle":     { en: "Lumi", ko: "루미" },
   "avatar.turtle.species": { en: "Sea turtle", ko: "바다거북" },
-  "avatar.cockatoo":   { en: "Koki", ko: "코키" },
+  "avatar.cockatoo":   { en: "Sunny", ko: "써니" },
   "avatar.cockatoo.species": { en: "Cockatoo", ko: "유황앵무" },
   "avatar.koala":      { en: "Koda", ko: "코다" },
   "avatar.koala.species": { en: "Koala", ko: "코알라" },
@@ -4509,7 +4509,7 @@ const RRG_STRINGS = {
   "imp.resultCaughtSteal": { en: "Caught — but {name} guessed the word and stole points back!", ko: "잡혔어요 — 하지만 {name}님이 단어를 맞혀 점수를 되찾았어요!" },
   "imp.resultCaught":  { en: "Caught! {name} was the impostor.", ko: "잡았어요! {name}님이 임포스터였어요." },
   "imp.resultAway":    { en: "{name} was the impostor — and got away with it!", ko: "{name}님이 임포스터였어요 — 그리고 빠져나갔어요!" },
-  "imp.cardFrontAlt":  { en: "Card front: Koda, Koki, Wally and Lumi eye each other, wondering who the impostor is", ko: "카드 앞면: 누가 임포스터인지 서로 의심스럽게 바라보는 코다, 코키, 월리, 루미" },
+  "imp.cardFrontAlt":  { en: "Card front: Koda, Sunny, Wally and Lumi eye each other, wondering who the impostor is", ko: "카드 앞면: 누가 임포스터인지 서로 의심스럽게 바라보는 코다, 써니, 월리, 루미" },
   "imp.cardBackAlt":   { en: "Card back: the impostor, a wolf dressed in a sheep's wool", ko: "카드 뒷면: 양털을 뒤집어쓴 늑대, 임포스터" },
   "imp.resultWordLine": { en: "<p>The word was <b>{word}</b> ({category}).</p>", ko: "<p>정답은 <b>{word}</b>! ({category})</p>" },
   "imp.chatDebate":    { en: "Debate time — say what you think, then vote.", ko: "토론 시간 — 생각을 말한 뒤 투표하세요." },

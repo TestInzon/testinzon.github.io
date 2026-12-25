@@ -71,7 +71,7 @@ export const PARTY = {
   turtle: { len: 4.6, at(u) { // Lumi: spins on her shell, legs in the air, and springs up
     const down = ease(seg(u, 0.1, 0.6)) - ease(seg(u, 2.3, 2.8)), sp = ease(seg(u, 0.4, 2.5));
     return { rx: -1.35 * down, y: -0.42 * down + hop(clamp(u - 2.4, 0, 0.7), 0.7001, 1.1), spin: TAU * 3 * sp, pose: 'cheer', face: u < 2.6 ? 'laughing' : 'happy', rz: u > 3.1 ? Math.sin(u * 6) * 0.1 : 0 }; } },
-  cockatoo: { len: 4, at(u) { // Koki: flutters up, bobbing his crest to the beat
+  cockatoo: { len: 4, at(u) { // Sunny: flutters up, bobbing his crest to the beat
     const up = ease(seg(u, 0, 0.7)) - ease(seg(u, 2.3, 3)); return { y: up * (1.25 + 0.18 * Math.sin(u * 9)), x: up * Math.sin(u * 3.1) * 0.3, rz: Math.sin(u * 3.1) * -0.18, rx: up ? 0.12 * Math.sin(u * 9) : 0.1 * Math.sin(u * 11), pose: u % 0.36 < 0.18 && up > 0.1 ? 'cheer' : up > 0.1 ? 'present' : 'cheer', face: 'excited', quick: true }; } },
   koala: { len: 4, at(u) { // Koda: a slow sway that bursts into a star jump
     if (u < 0.75) return { rz: Math.sin(u * 4.2) * 0.2, x: Math.sin(u * 4.2) * 0.12, pose: 'wave', face: 'happy' };

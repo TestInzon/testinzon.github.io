@@ -30,7 +30,7 @@ check("the same words in English and Korean", Object.keys(tx.en).join() === Obje
 check("every game ends on the same line", tx.en.one === "We are one" && tx.ko.one === "우리는 하나");
 
 // 4. who is in it
-const ten = ["finn", "wommy", "lumi", "koki", "koda", "paddy", "kiki", "roo", "wally", "maggie"], party = S.slice(S.indexOf("PARTY = {"), S.indexOf("\n};", S.indexOf("PARTY = {")));
+const ten = ["finn", "wommy", "lumi", "sunny", "koda", "paddy", "kiki", "roo", "wally", "maggie"], party = S.slice(S.indexOf("PARTY = {"), S.indexOf("\n};", S.indexOf("PARTY = {")));
 check("each of the ten has a celebration of its own", ten.every(n => new RegExp("\\b" + n + "\\b", "i").test(party)) && (party.match(/at\(u\)/g) || []).length === 10);
 check("never the chick, the eagle, the lion, the sheep or the tiger", !/\b(chick|eagle|lion|sheep|tiger)\b/i.test(all));
 check("nobody is sad on it", !/['"](sad|worried|droop|crying)['"]/.test(all));

@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.218.0] — 2026-12-25 AEDT — The cockatoo is called Sunny
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: the cockatoo's old name and Kiki "are a little bit too close to each other", then "Let's do Sunny." **Files:** app-common.js, origin.html, index.html, race3d.js, podium3d-scene.js, characters3d/API.md, tests/check-v22180.js, tests/check-v21520.js. EN + KO. No Firebase change.
+
+- **The cockatoo's name is Sunny, 써니 in Korean,** wherever it shows or a screen reader says it: the character picker, the pictures' descriptions on every page, the sign-in page, Origin, the 3D race car and Impostor's card.
+- **Whoever chose the cockatoo keeps it.** Only the name changed; the saved choice ("cockatoo") and the 3D model's own key stay as they were. No recording and no picture says a character's name, so none had to be made again.
+- check-v22180 fails if the old name comes back in either language, if the lists of names disagree, or if two of the ten names are only one letter apart.
+
 ## 🚀 [2.217.0] — 2026-12-25 AEDT — The ten characters wear their new look
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, sending ten new character sheets: "make these as the currently set ones". **Files:** avatars/ (ten pictures), app-common.js, index.html, origin.html, stamp.html, fast-victorious.html, tests/check-v22080.js. No words changed. No Firebase change.
