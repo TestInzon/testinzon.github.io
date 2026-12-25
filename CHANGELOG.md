@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.159.0] — 2026-12-25 AEDT — A slow device gets the 3D podium too
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** follow-up to the winner podium. **Files:** podium3d.js, tests/check-v21520.js, CHANGELOG.md
+
+- **Fixed (Fast & Victorious):** a device on which the 3D race had been too slow went straight to the flat podium. It now gets the simple 3D scene first, as in the other two games, and the flat podium only if that is too slow as well. Found in a real team match on a slow computer.
+- **Cause:** the podium took "the race was too slow" to mean "no 3D at all", though the podium has a lighter scene of its own.
+- **Check:** `tests/check-v21520.js` now fails if a slow race switches the podium off.
+
+---
+
 ## 🚀 [2.158.0] — 2026-12-25 AEDT — The ten characters, second round: closer to their sheets
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.157.0). **Asked by:** the owner, 25 Dec 2026: "do some more iterations and improvements on the models … to really match the character sheets"; "let's place everything straight away into the test GitHub". **Files:** characters3d/ (all ten models), characters3d.js, race3d.js, tests/check-v21360.js. No words on any page changed. No Firebase change.

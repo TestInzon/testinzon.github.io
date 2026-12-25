@@ -20,7 +20,7 @@ check("nothing in the scene runs on the device's own clock or dice", !/Date\.now
 check("it only draws: it never writes to the room", !/\.(set|update|transaction|push)\(\s*["{]|roomRef/.test(P));
 const w = P.slice(P.indexOf("var rest = "), P.indexOf("var keep = []"));
 check("while somebody types only the files are fetched, nothing is made", /if \(free && !free\(\)\) return [^\n]*prefetch\(/.test(w) && /dataset\.stage === "round"/.test(w) && /requestIdleCallback/.test(w));
-check("the flat podium takes over without 3D, when it is late and when it is too slow", /!window\.Race3D\.ok\) return false/.test(P) && /e > S\.until/.test(P) && /avg > 170/.test(P) && (P.match(/flat\(S\)/g) || []).length >= 4);
+check("a device too slow for the 3D race gets the simple scene; the flat podium takes over without 3D, when it is late and when it is too slow", /can = !!g &&/.test(P) && /!window\.Race3D\.ok\)\) return true/.test(P) && /e > S\.until/.test(P) && /avg > 170/.test(P) && (P.match(/flat\(S\)/g) || []).length >= 4);
 check("it can be skipped, and goes away with the results page", /el\("p3-skip"/.test(P) && html.every(h => /onSkip: (sd|st)RecapSnap/.test(h) && h.includes("Podium3D.close()")) && /at - S\.gone > 2500\) close\(\)/.test(P));
 check("less movement asked for: still pictures", /prefers-reduced-motion/.test(P) && /S\.still !== still/.test(P));
 

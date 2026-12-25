@@ -31,7 +31,6 @@ function clip(n, g, at){ var S = sfx(); if (S && S.clip) try { S.clip(n, { gain:
 
 var can = null;
 function ok(){
-  if (window.Race3D && !window.Race3D.ok) return false;   // it was tried on this device, and is too slow or missing
   if (can !== null) return can;
   try { var c = document.createElement("canvas"), g = c.getContext("webgl2") || c.getContext("webgl"); can = !!g && "noModule" in HTMLScriptElement.prototype; var x = g && g.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } catch(e){ can = false; }
   return can;
@@ -40,7 +39,8 @@ function ok(){
 function lite(){
   var n = navigator, touch = false; try { touch = window.matchMedia("(pointer: coarse)").matches; } catch(e){}
   if (n.connection && n.connection.saveData) return true;
-  if (window.Imp3D && Imp3D.level < 2) return true;   // Impostor's film has found out already
+  // the race or Impostor's film has found out already: too slow for all of it, so the simple scene is tried
+  if ((window.Imp3D && Imp3D.level < 2) || (window.Race3D && !window.Race3D.ok)) return true;
   return touch && ((n.deviceMemory && n.deviceMemory <= 4) || ((n.hardwareConcurrency || 8) <= 4 && !/iPhone|iPad|Macintosh/.test(n.userAgent || "")));
 }
 function detail(n){ return lite() || n > 6 || (window.innerWidth < 700 && n > 4) ? "light" : "full"; }
