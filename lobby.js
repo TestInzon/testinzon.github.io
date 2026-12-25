@@ -167,5 +167,13 @@
     var ic = MENU_ICON[action];
     return '<button type="button" data-menu-action="' + action + '"' + (ic ? ' class="lv3-ic lv3-ic-' + ic + '"' : "") + ">" + plainLabel(label) + "</button>";
   }
-  window.TPLobby = { setCount: setCount, badgeHTML: badgeHTML, openSeatsHTML: openSeatsHTML, placeBy: placeBy, menuButtonHTML: menuButtonHTML, plainLabel: plainLabel, closeInvite: function(){ popSet(false); } };
+  // v2.248.0: a setting shows what the room has, also on the page of the host
+  // or co-host who touched it last. That page used to skip a control that still
+  // had the focus, so after a co-host's change it went on showing the old one.
+  // Only a slider being dragged right now is left alone.
+  var heldNow = null;
+  document.addEventListener("pointerdown", function(e){ heldNow = e.target; }, true);
+  ["pointerup", "pointercancel"].forEach(function(k){ document.addEventListener(k, function(){ heldNow = null; }, true); });
+  function isHeld(el){ return !!el && heldNow === el; }
+  window.TPLobby = { held: isHeld, setCount: setCount, badgeHTML: badgeHTML, openSeatsHTML: openSeatsHTML, placeBy: placeBy, menuButtonHTML: menuButtonHTML, plainLabel: plainLabel, closeInvite: function(){ popSet(false); } };
 })();

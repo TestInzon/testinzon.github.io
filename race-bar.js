@@ -504,8 +504,8 @@ function rrgChase(shell, rows, total){
     else if (me.team){
       // v2.138.0: two teams: how far mine is on the whole, against theirs
       const of = function(us){ const l = rows.filter(function(r){ return !r.offline && (r.team === me.team) === us; }); return l.length ? l.reduce(function(n, r){ return n + w(r); }, 0) / l.length : 0; };
-      const gap = Math.round(of(true) - of(false));
-      txt = !of(true) && !of(false) ? RRG.t("race.off") : gap > 0 ? RRG.t("race.teamLead", { n: gap }) : gap < 0 ? RRG.t("race.teamChase", { n: -gap }) : RRG.t("race.teamLevel");
+      const gap = Math.round(of(true) - of(false)), alone = !rows.some(function(r){ return !r.offline && r.team !== me.team; });   // nobody to be ahead of
+      txt = alone ? RRG.t("tm.forTeam") : !of(true) && !of(false) ? RRG.t("race.off") : gap > 0 ? RRG.t("race.teamLead", { n: gap }) : gap < 0 ? RRG.t("race.teamChase", { n: -gap }) : RRG.t("race.teamLevel");
       if (gap > 0) kind = "lead";
       c.ahead = null;
     }

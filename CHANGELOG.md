@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.248.0] — 2026-12-25 AEDT — Two teams under stress: whoever leaves, nobody is ranked again
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "stress test Teams mode in multiplayer". **Files:** teams.js, teams.css, fast-victorious.html, stamp.html, lobby.js, race-bar.js, app-common.js, tests/check-v22480.js (NEW), tests/check-v22390.js. EN + KO. No Firebase change.
+
+- **A whole team left or dropped in a round:** the match turned back into players ranked one by one, with a winner by name, points, places and a crown. "Is this a team match" asked for somebody in both teams at that very moment. Now it stays one: nobody wins that round, and if the match ends there the podium holds everybody, "All together!". If the winning team is still there, it wins.
+- **While others finish** the team averages were shown, and each one who came in moved them: anybody could read off how that player did. No average is shown before all are in.
+- **"Move to the Gold team"** in a menu opened a moment earlier moved the player back when the co-host had just made the same move. It now does what it says or nothing.
+- **Whoever is moved is told** ("You're in the Gold team now."). An empty team is filled as the next round starts, no longer in the middle of the results, and a team with only offline people in it counts as empty.
+- **Lobby settings** (both lobbies): the page of the host or co-host who touched a switch or slider last kept showing that, also after the other one had changed it. Every control shows the room; only a slider under the finger is left alone.
+- **A win counted twice** for an account open on two devices in the room.
+- **A link or invite to a match that has started, is full or is gone** opened "How do you want to play?" without a word. It now says so, with the way in, as Stamp the Word has since v2.93.0.
+- **Between rounds** an empty card, "Leaderboard", stood under the results. **Play again from the beginning** forgot how everybody had been doing, so "Even up the teams" dealt blind.
+- **Check:** check-v22480 plays each way of leaving through the page's own functions, in both languages, and looks for a player's name or number.
+
 ## 🚀 [2.247.0] — 2026-12-25 AEDT — Race Day and Stamp by Stamp, written anew for a real band
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "can we make them more upbeat and use a variety of different instruments commonly used in games according to their theme?", "Car racing theme for Fast & Victorious", "Heavenly and sports theme for Stamp the Word", and trumpets for Stamp the Word too. **Files:** assets/sfx (5 NEW, 5 old out), tools/band.py, race-day.py, stamp-by-stamp.py (NEW), tools/game-music.py (out), music.js, sfx.js, tests/check-v22470.js (NEW), check-v22380.js. EN + KO. No Firebase change.

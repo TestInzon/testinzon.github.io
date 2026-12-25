@@ -20,6 +20,8 @@
    · A team wins or loses as one: no points, places, titles or numbers per
      player while there are teams. Your own accuracy is on your page only, and
      achievements earned against yourself still count.
+   · Until everybody is in, no average is shown: with each one who finishes it
+     would give away how they did.
    For a podium: TPTeams.match(room) = { a, b, win: 0|1|2, rounds } and
    TPTeams.side(room, 1|2) = the ids in Blue | Gold, in the order they came. */
 (function(root){
@@ -35,10 +37,22 @@
     return p && (p.team === 1 || p.team === 2) ? p.team : 0;
   }
   function side(room, team){ return ids(room).filter(function(id){ return of(room, id) === team; }); }
-  // Both teams have somebody: only then is there anything to win.
-  function live(room){ return on(room) && side(room, 1).length > 0 && side(room, 2).length > 0; }
+  // A team match: teams are on and there is more than one of us, whoever has
+  // left since included. It used to ask for somebody in BOTH teams, so when a
+  // whole team left in a round the rest were ranked one by one again, with a
+  // winner, points and places (v2.248.0).
+  function live(room){
+    if (!on(room)) return false;
+    var in1 = side(room, 1), in2 = side(room, 2), all = {};
+    if (!in1.length && !in2.length) return false;
+    in1.concat(in2, Object.keys(room.submissions || {})).forEach(function(id){ all[id] = 1; });
+    return Object.keys(all).length > 1;
+  }
   // Who still needs a team, and which: the smaller one, in the order people
   // came, so every page works out the same. An empty team gets the newest.
+  // As a round starts, whoever is offline sits it out, so a team with only
+  // them in it is empty too. While the results are up nobody is moved: those
+  // are still the teams that played.
   function need(room){
     var out = {}, n = [0, 0, 0], all = ids(room);
     if (!on(room)) return out;
@@ -48,10 +62,10 @@
       var t = n[2] < n[1] ? 2 : 1;
       out[id] = t; n[t]++;
     });
-    if (all.length > 1 && (!n[1] || !n[2])){
-      var last = all[all.length - 1], to = n[1] ? 2 : 1;
-      out[last] = to;
-    }
+    if (room.status === "finished") return out;
+    var here = room.status === "starting" ? all.filter(function(id){ return room.players[id].online !== false; }) : all, h = [0, 0, 0];
+    here.forEach(function(id){ h[out[id] || of(room, id)]++; });
+    if (here.length > 1 && (!h[1] || !h[2])) out[here[here.length - 1]] = h[1] ? 2 : 1;
     return out;
   }
   // Fresh, even teams: sizes as equal as can be, averages as close as can be.
@@ -136,6 +150,13 @@
     if (!list.length) return null;
     return result(avg(list.map(function(r){ return r.a; })), avg(list.map(function(r){ return r.b; })), { rounds: list.length });
   }
+  // How the match ends. When nobody had anyone to run against, or the team
+  // that won has gone, there is no winner: everybody ends it together.
+  function final(room){
+    var m = match(room);
+    if (m && (!m.win || side(room, m.win).length)) return m;
+    return live(room) || m ? { a: null, b: null, win: 0, rounds: 0, together: true } : null;
+  }
   // 88 and 84, or 88.3 and 87.9 where whole numbers would read as a draw.
   function shown(s){
     var a = Math.round(s.a), b = Math.round(s.b);
@@ -159,5 +180,5 @@
     }).join("") + "</div>";
   }
   root.TPTeams = { on: on, of: of, side: side, live: live, need: need, deal: deal, roundOf: roundOf, award: award,
-    round: round, match: match, shown: shown, name: name, chip: chip, scoreHTML: scoreHTML };
+    round: round, match: match, final: final, shown: shown, name: name, chip: chip, scoreHTML: scoreHTML };
 })(typeof window !== "undefined" ? window : module.exports);

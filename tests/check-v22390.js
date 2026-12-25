@@ -47,7 +47,7 @@ check("F&V: from the beginning goes to round 1 and draws from the first range", 
 { const p = fn(fv, "mpPlayAgain"), l = fn(fv, "mpAutoReturnLobby"), q = fn(st, "stPlayAgain"), r = fn(st, "stAutoReturnLobby");
   check("F&V: playing again and the way to the lobby take the same claim", [p, l].every(f => /"\|final\|" \+ \(room\.round \|\| 1\)/.test(f) && /mpClaimFlip\(key\)/.test(f) && /sdMatchReset\(room\)/.test(f)));
   check("Stamp: the same", [q, r].every(f => /"\|final\|" \+ \(room\.round \|\| 1\)/.test(f) && /return cur === "finished" \? "(starting|lobby)" : undefined/.test(f) && /stMatchReset\(room\)/.test(f)));
-  check("points start from nought", /session: \{ lastRound: 0 \}/.test(p) && /totals: \{\}/.test(q)); check("only the host and co-hosts", [p, q].every(f => /!mpCanManage\(\)/.test(f)));
+  check("points start from nought, how people have been doing stays known", /session: \{ lastRound: 0, acc: /.test(p) && /totals: \{\}/.test(q)); check("only the host and co-hosts", [p, q].every(f => /!mpCanManage\(\)/.test(f)));
   check("the button shows only when a match is over, for who may press it", /mpPlayAgainBtn/.test(fn(fv, "sdBeatRender")) && /mr >= total && mpCanManage\(\)/.test(fn(fv, "sdBeatRender")) && /final && mpCanManage\(\)/.test(fn(st, "stRenderScoreboard")));
   check("Stamp: the countdown and its buttons ride at the top of the results", /stRecapHome\(true\)/.test(fn(st, "stRecapArm")) && /stRecapHome\(false\)/.test(fn(st, "stRecapStop")) && st.indexOf('id="recapHeadSlot"') < st.indexOf('id="gameRecap"')); }
 

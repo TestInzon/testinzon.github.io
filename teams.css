@@ -21,7 +21,6 @@ body.game-page .seat-card .seat-main .tm-chip{ align-self:center; margin-top:3px
 .tm-line{ margin:2px 0 8px; font-weight:600; color:var(--ink-mid); }
 .tm-line[hidden]{ display:none; }
 .tm-cap{ margin:0 0 6px; font-size:.92rem; font-weight:600; color:var(--ink-mid); }
-#teamWait{ margin:0 0 14px; }
 #recapTeams{ margin:10px 0 14px; }
 #recapTeams .tm-cap{ margin:8px 0 0; }
 /* the score */
@@ -35,7 +34,6 @@ body.game-page .seat-card .seat-main .tm-chip{ align-self:center; margin-top:3px
 .tm-track i{ display:block; height:100%; transform-origin:0 50%; animation:tmGrow .8s cubic-bezier(.2,.9,.3,1) both; }
 .tm-1 .tm-track i{ background:var(--comic-blue); }
 .tm-2 .tm-track i{ background:var(--comic-gold); }
-#teamWait .tm-track i{ animation:none; }
 @keyframes tmGrow{ from{ transform:scaleX(0); } }
 /* the race: a name in its team's colour, mine with a white rim */
 body.game-page .rb-marker.tm-1 .rb-name, body.game-page .rb-marker.tm-1.is-me .rb-name{ background:var(--comic-blue); color:#fff; }
@@ -43,6 +41,9 @@ body.game-page .rb-marker.tm-2 .rb-name, body.game-page .rb-marker.tm-2.is-me .r
 body.game-page .rb-marker.is-me.tm-2 .rb-name::before{ border-left-color:#101318; }
 .wb-name .tm-chip{ margin-left:7px; font-size:.68rem; padding:1px 7px; border-width:1.5px; }
 .recap-runners .tm-one{ font-family:var(--font-comic); font-size:1.4rem; line-height:1.2; letter-spacing:.02em; color:var(--comic-gold); text-align:center; }
+/* v2.248.0: between rounds the winner's line stands in the recap, and with no
+   table of players only this card's heading was left: an empty box */
+#leaderboardPanel:has(table.leaderboard[hidden]):not(:has(#winnerBanner)){ display:none; }
 /* the podium */
 body.fv-page .podium-block.tm-pod{ flex:0 1 270px; }
 body.fv-page .podium-block.tm-pod .podium-names::before{ content:""; display:inline-block; width:.62em; height:.62em; margin-right:.32em; border-radius:50%; border:2px solid #fff; vertical-align:.04em; }
