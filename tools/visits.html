@@ -35,7 +35,7 @@
 <style>body{font:16px/1.5 system-ui;margin:24px;max-width:900px}td,th{padding:4px 10px;text-align:left;border-bottom:1px solid #9995;overflow-wrap:anywhere}</style>
 </head>
 <body>
-<button id="go">Open every page</button> <span id="s"></span>
+<button id="go">Open every page</button> <button id="skip"></button> <span id="s"></span>
 <table><thead><tr><th>Opened</th><th>Visits</th><th>Sent to and what</th><th>Answer</th><th>The page</th></tr></thead><tbody id="t"></tbody></table>
 <script>
 // Each with something private in its address: none of it may show under "Sent".
@@ -47,6 +47,11 @@ function look(w){
   try { skip = w.localStorage.getItem("skipgc") === "t" ? ", this browser is left out of the count" : ""; } catch(e){}
   return (file ? file.name.split("?")[1] : "no visits.js: an older copy") + ", " + w.document.visibilityState + (w.tpVisit ? "" : ", not counted") + (w.navigator.webdriver ? ", robot" : "") + skip;
 }
+// Our own test browsers: left out of the count, on this site, until pressed again.
+var skip = document.getElementById("skip"), isOut = function(){ return localStorage.getItem("skipgc") === "t"; };
+var paint = function(){ skip.textContent = isOut() ? "This browser is left out. Count it again" : "Leave this browser out of the count"; };
+skip.addEventListener("click", function(){ if (isOut()) localStorage.removeItem("skipgc"); else localStorage.setItem("skipgc", "t"); paint(); });
+paint();
 function listen(w, seen){
   var real = w.fetch;
   w.fetch = function(u){
@@ -66,7 +71,7 @@ document.getElementById("go").addEventListener("click", async function(){
     w.location.replace(new URL("../" + LIST[i], location.href).href);
     for (var until = Date.now() + 8000, heard = null; Date.now() < until;){   // eight seconds, whatever page it ends on
       try { if (w.location.href !== "about:blank" && w.document !== heard){ heard = w.document; listen(w, seen); } } catch(e){}
-      await wait(heard && heard.readyState === "complete" ? 250 : 4);
+      await wait(until - Date.now() > 4000 || !heard || heard.readyState !== "complete" ? 4 : 250);   // close together at first: a page may pass on to another
       if (!heard || heard.readyState !== "complete") continue;
       try { w.performance.getEntriesByType("resource").forEach(function(e){ if (/goatcounter|zgo\.at/.test(e.name)) if (!(e.name in seen)) seen[e.name] = e.responseStatus; }); page = look(w); } catch(e){ page = String(e); }
     }
