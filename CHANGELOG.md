@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.138.0] — 2026-12-25 AEDT — Two teams in Fast & Victorious, and winning back your words in Stamp the Word
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.137.0). **Asked by:** the owner, 25 Dec 2026: make the games more fun, "cashing in on familiarity"; then "Let's do those" to these two; and teams united, no star players. **Files:** teams.js, teams.css (new), fast-victorious.html, fv-cine.js, live.js, race-bar.js, race3d.js, lobby.js, stamp.html, fair.js, app.css, app-common.js, tests/check-v21380.js (new), check-v2-scripts, check-v2567, check-v2901, check-v21110. EN + KO.
+
+- **Two teams (Fast & Victorious, off by default):** a switch in the match settings, for the host and co-hosts. Players are split evenly as they come. Anyone can switch, the host can move people from their menu, and "Even up the teams" deals new teams from how people have done so far.
+- **The better average accuracy wins** the round, so three can play two, and the match goes to the better average of its rounds. Rounds take as long as before. Somebody who leaves isn't counted against their team; somebody who stays and types nothing is.
+- **A team wins or loses as one** (the owner: "if the team loses, the team loses. And the team wins, the team wins"; "we are one"). While there are teams nobody has points, a place, a title or a number that others can see: the results and the recap show the two teams, the race says how far "we" are ahead or behind, and the finish is "For our team!". Your own accuracy is on your own page only. Achievements earned against yourself still count; the ones for beating others don't.
+- Team colours and names are on every tile, on the names in the race, while playing, and on a podium for two teams, which ends with "We are one!" for both.
+- **Win back your words (Stamp the Word, timed matches of two rounds or more):** the last round starts with the words that player missed in the earlier ones, then goes on with the passage. 10 points a word like any other, but no 30 for the verse and no first stamp, so missing a word on purpose never pays. Words won back are green in the list at the end.
+- The race bar and the check for impossible scores know about these extra words, so nobody looks finished early and no honest score is cut. While somebody is in their own words, no avatar stands in the verse, because nobody else is there.
+- Whole-passage matches and one-round matches are as they were.
+- **Fixed (all three games):** a player who refreshed during a round could read as offline to everyone else until the match ended, because their next word called off the change that brings them back. Found while playing this build; check-v21110 now covers it.
+- No Firebase rules change.
+
 ## 🚀 [2.137.0] — 2026-12-25 AEDT — Impostor feels live too
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.136.0). **Asked by:** the owner, 25 Dec 2026: "the games should … feel live", in all three. **Files:** impostor.html, live.js, live.css, tests/check-v21370.js (NEW), check-v21310. EN + KO. No Firebase rules change.

@@ -35,13 +35,13 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.137.0">
-<link rel="stylesheet" href="status.css?v=2.137.0">
-<link rel="stylesheet" href="icons.css?v=2.137.0">
-<script src="icons.js?v=2.137.0"></script>
-<script src="ach-toast.js?v=2.137.0"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.137.0">
-<link rel="stylesheet" href="verse-picker.css?v=2.137.0">
+<link rel="stylesheet" href="app.css?v=2.138.0">
+<link rel="stylesheet" href="status.css?v=2.138.0">
+<link rel="stylesheet" href="icons.css?v=2.138.0">
+<script src="icons.js?v=2.138.0"></script>
+<script src="ach-toast.js?v=2.138.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.138.0">
+<link rel="stylesheet" href="verse-picker.css?v=2.138.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -95,19 +95,20 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.137.0">
-<link rel="stylesheet" href="still-here.css?v=2.137.0">
-<link rel="stylesheet" href="fv-cine.css?v=2.137.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.137.0">
-<script src="nav-groups.js?v=2.137.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.138.0">
+<link rel="stylesheet" href="still-here.css?v=2.138.0">
+<link rel="stylesheet" href="fv-cine.css?v=2.138.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.138.0">
+<script src="nav-groups.js?v=2.138.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.137.0">
-<script src="sfx.js?v=2.137.0"></script>
-<script src="conn.js?v=2.137.0"></script>
-<script src="liquid-glass.js?v=2.137.0" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.137.0">
-<link rel="stylesheet" href="live.css?v=2.137.0">
-<script src="lobby.js?v=2.137.0"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.138.0">
+<script src="sfx.js?v=2.138.0"></script>
+<script src="conn.js?v=2.138.0"></script>
+<script src="liquid-glass.js?v=2.138.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.138.0">
+<link rel="stylesheet" href="live.css?v=2.138.0">
+<script src="lobby.js?v=2.138.0"></script>
+<link rel="stylesheet" href="teams.css?v=2.138.0">
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -284,6 +285,7 @@ try {
        reserved (min-height) whether or not a grace is
        running yet, so its number landing moves nothing. -->
   <div class="wait-clock"><span class="wait-clock-label" data-i18n="sd.waitTimeLeft">Time left</span><span class="wait-clock-num" id="waitingClock">–</span></div>
+  <div id="teamWait" hidden></div>
   <div class="racebar" id="raceBarWait" hidden></div>
   <div class="wait-board" id="waitingBoard"></div>
   <p class="note" id="waitingLine"></p>
@@ -567,6 +569,12 @@ try {
         </div>
       </div>
     </div>
+    <!-- v2.138.0: two teams. Which one is yours, a way across, and fresh even teams. -->
+    <div class="tm-bar" id="teamBar" hidden>
+      <span class="tm-mine" id="teamMine"></span>
+      <span class="tm-acts"><button type="button" id="teamSwitchBtn" data-i18n="tm.switch">Switch team</button><button type="button" id="teamDealBtn" data-i18n="tm.deal">Even up the teams</button></span>
+      <p class="note" id="teamNote"></p>
+    </div>
     <span id="playersAnchor" class="hidden"></span><ul class="mp-list" id="mpPlayerList"></ul>
     <p class="note" id="botNote"></p>
     <!-- v2.8.0: the session leaderboard — points in THIS room,
@@ -634,6 +642,12 @@ try {
         <span class="lv3-set-ic lv3-ic-gauge" aria-hidden="true"></span>
         <label class="lv3-set-main" for="lobbyLiveCounter"><span class="lv3-set-label" data-i18n="sd.lv.live">Live score counter</span><span class="lv3-set-val lv3-set-small" data-i18n="sd.lv.liveSub">Shows ✓ and ✗ counts while you recite.</span></label>
         <input type="checkbox" id="lobbyLiveCounter" checked>
+      </div>
+      <!-- v2.138.0 (the owner, 25 Dec 2026): two teams. -->
+      <div class="lobby-live-row lv3-set switch-row" id="lobbyTeamsRow">
+        <span class="lv3-set-ic lv3-ic-user" aria-hidden="true"></span>
+        <label class="lv3-set-main" for="lobbyTeams"><span class="lv3-set-label" data-i18n="tm.set">Two teams</span><span class="lv3-set-val lv3-set-small" data-i18n="tm.setSub">The better average accuracy wins</span></label>
+        <input type="checkbox" id="lobbyTeams">
       </div>
       <div class="lv3-set switch-row" id="lobbySeeRow">
         <span class="lv3-set-ic lv3-ic-eye" aria-hidden="true"></span>
@@ -776,6 +790,7 @@ try {
        down on a phone, and the room went back to the lobby before anyone
        could scroll there. -->
   <div id="recapHeadSlot"></div>
+  <div id="recapTeams" hidden></div>
   <p class="note" id="recapYou"></p>
   <div id="gameRecap" hidden>
     <span class="fv-spot l" aria-hidden="true"></span><span class="fv-spot r" aria-hidden="true"></span>
@@ -794,6 +809,7 @@ try {
        at the top of the screen is easy to miss and scrolls away
        on a phone). Drawn by reciteRefPaint. -->
   <p class="recite-ref" id="reciteRef"></p>
+  <p class="tm-line" id="teamLine" hidden></p>
   <!-- v2.8.0 (the owner): the target time — roughly how long an average
        reciter would take for this passage, from its word count.
        The bar fills toward it; passing it only changes the colour.
@@ -869,20 +885,21 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.137.0"></script>
-<script src="translations-niv1984.js?v=2.137.0"></script>
-<script src="translations-korean.js?v=2.137.0"></script>
-<script src="firebase-config.js?v=2.137.0"></script>
-<script src="status.js?v=2.137.0"></script>
-<script src="app-common.js?v=2.137.0"></script>
-<script src="still-here.js?v=2.137.0"></script>
-<script src="race-bar.js?v=2.137.0"></script>
-<script src="live.js?v=2.137.0"></script>
-<script src="fair.js?v=2.137.0"></script>
-<script src="fv-cine.js?v=2.137.0"></script>
+<script src="translations-niv2011.js?v=2.138.0"></script>
+<script src="translations-niv1984.js?v=2.138.0"></script>
+<script src="translations-korean.js?v=2.138.0"></script>
+<script src="firebase-config.js?v=2.138.0"></script>
+<script src="status.js?v=2.138.0"></script>
+<script src="app-common.js?v=2.138.0"></script>
+<script src="still-here.js?v=2.138.0"></script>
+<script src="race-bar.js?v=2.138.0"></script>
+<script src="live.js?v=2.138.0"></script>
+<script src="fair.js?v=2.138.0"></script>
+<script src="teams.js?v=2.138.0"></script>
+<script src="fv-cine.js?v=2.138.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.137.0"></script>
+<script src="safe.js?v=2.138.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -1182,13 +1199,22 @@ function mpRenderLeaderboard(room){
   } else {
     $("winnerBanner").innerHTML = RRG.t("sd.winnerPre") + avatarHTML(top) + " <b>" + escapeHTML(top.name || RRG.t("shell.player")) + "</b> — " + sdNum(top.pct) + "%";
   }
+  // v2.138.0: with teams, the round has a winning team, not a winning player.
+  const teams = TPTeams.round(room);
+  if (teams){
+    const n = TPTeams.shown(teams);
+    $("winnerBanner").textContent = teams.win ? RRG.t("tm.roundWin", { team: TPTeams.name(teams.win), a: n[teams.win - 1], b: n[2 - teams.win] }) : RRG.t("tm.roundDraw", { a: n[0] });
+  }
   // v2.8.0: each finisher's title for this round and the session
   // points they earned sit with their row, once the session
   // engine has awarded the round (it lands a moment after the
   // submissions; the room listener re-renders when it does).
   const round = room.round || 1;
   const sp = (room.session && room.session.players) || {};
-  $("leaderboardBody").innerHTML = entries.map(function(entry, index){
+  // A team wins or loses as one: nobody is ranked in it, and only your own
+  // page says how you did.
+  document.querySelector("#leaderboardPanel table.leaderboard").hidden = TPTeams.live(room);
+  $("leaderboardBody").innerHTML = TPTeams.live(room) ? "" : entries.map(function(entry, index){
     const details = [];
     if (entry.misspelt) details.push(RRG.t("sd.detMisspelt", { n: entry.misspelt }));
     if (entry.wrong) details.push(RRG.t("sd.detWrong", { n: entry.wrong }));
@@ -1229,7 +1255,7 @@ function mpBankOwnTitle(room){
   // v2.118.0: every how-to line met, not only the one title shown. Before,
   // the best player in a room earned the fewest, and "Rooted and built up!"
   // (stay for three rounds) never came to anyone who did stay.
-  if (rec && rec.titleKey) String(rec.fits || rec.titleKey).split(",").forEach(function(k){ RRG.unlockAchievement("showdown_" + k); });
+  if (rec && (rec.fits || rec.titleKey)) String(rec.fits || rec.titleKey).split(",").forEach(function(k){ RRG.unlockAchievement("showdown_" + k); });
 }
 function mpCancelDisconnect(){
   (mpState.discRefs || []).forEach(function(r){
@@ -1865,6 +1891,7 @@ function mpDrawRoom(room){
     if (document.activeElement !== lc) lc.checked = sdRoomLiveCounterOn(room);
     lc.disabled = !(canManage && room.status === "lobby");
   }
+  mpTeamsPaint(room, canManage);
   // v2.8.0: the hide % is the room's setting — the slider shows
   // it, and only the host / co-hosts can move it (and only in
   // the lobby). Solo, the slider is simply the player's own.
@@ -1881,7 +1908,7 @@ function mpDrawRoom(room){
     }
     slider.disabled = !(room.status === "lobby" && canManage);
   }
-  sdSeatsPaint($("mpPlayerList"), players.map(function(player){
+  sdSeatsPaint($("mpPlayerList"), (TPTeams.on(room) ? players.slice().sort(function(a, b){ return (TPTeams.of(room, a.playerId) || 3) - (TPTeams.of(room, b.playerId) || 3); }) : players).map(function(player){
     // v2.29.0 (R3 — players as seats): the row is a card. The
     // state words the line used to carry after an em dash now
     // ride in a coloured pill (waiting grey / reciting blue /
@@ -1897,7 +1924,7 @@ function mpDrawRoom(room){
       // v2.92.0: the word count and "Reciting" are separate pieces, so the
       // narrow side panel keeps the count and gives the name the room; a
       // seat that sits this round out says so (it read "Reciting").
-      state = player.heldOut ? RRG.t("sd.satOut") : typeof player.progressWords === "number"
+      state = player.heldOut ? RRG.t("sd.satOut") : typeof player.progressWords === "number" && !TPTeams.live(room)
         ? "<i class=\"p-long\">" + RRG.t("sd.reciting") + " · </i>" + RRG.t("sd.nWords", { n: player.progressWords })
         : RRG.t("sd.reciting");
       pillCls = player.heldOut ? "pill-wait" : "pill-live";
@@ -1906,6 +1933,7 @@ function mpDrawRoom(room){
     // pill simply says the seat is in the room, and a
     // finished room's pill carries the seat's session points
     // (Stamp's scoreboard pill has always read that way).
+    else if (room.status === "finished" && TPTeams.live(room)){ state = ""; pillCls = "pill-done"; }
     else if (room.status === "finished"){
       state = RRG.t("sd.sessionPts", { n: ((room.session && room.session.players && room.session.players[player.playerId] || {}).points || 0) });
       pillCls = "pill-done";
@@ -1948,7 +1976,7 @@ function mpDrawRoom(room){
     if (player.isHost && prevRow && !prevRow.isHost) rowCls += " row-crown";
     return "<li class=\"" + rowCls + "\" data-player-row=\"" + escapeHTML(player.playerId) + "\"><span class=\"player-line\">" + avatar +
       "<span class=\"seat-main\"><span class=\"seat-name\"><b>" + escapeHTML(player.name || RRG.t("shell.player")) + "</b>" +
-      (window.TPLobby ? TPLobby.badgeHTML(player) : (player.isHost ? RRG.t("sd.hostTag") : (player.isCoHost ? RRG.t("sd.coHostTag") : ""))) + "</span>" +
+      (window.TPLobby ? TPLobby.badgeHTML(player) : (player.isHost ? RRG.t("sd.hostTag") : (player.isCoHost ? RRG.t("sd.coHostTag") : ""))) + "</span>" + TPTeams.chip(TPTeams.of(room, player.playerId)) +
       "<span class=\"lv-say\" data-lv-say=\"" + escapeHTML(player.playerId) + "\"></span>" +
       (player.description ? "<span class=\"desc-line\">" + escapeHTML(player.description) + "</span>" : "") + "</span>" +
       (state ? "<span class=\"seat-pill " + pillCls + "\"><!--s-->" + state + "<!--e--></span>" : "") + acctAddButtonHTML(player) + removeBtn + "</span></li>";
@@ -2110,7 +2138,7 @@ function mpDrawRoom(room){
       });
       if (firstId && firstId !== mpState.playerId){
         const fp = (room.players || {})[firstId];
-        if (fp) RRG.toast(RRG.t("sd.firstFinished", { name: fp.name || RRG.t("shell.player") }));
+        if (fp && !TPTeams.live(room)) RRG.toast(RRG.t("sd.firstFinished", { name: fp.name || RRG.t("shell.player") }));
       }
     }
     if (mpAllSubmitted(room)){
@@ -2322,6 +2350,7 @@ if (window.TPLive) TPLive.attach({
   me: function(){ return mpState.playerId; },
   room: function(){ return mpState.active && !mpState.leaving ? mpState.room : null; },
   ref: function(){ return mpState.roomRef; },
+  united: function(room){ return TPTeams.live(room); },
   zone: function(room){
     if (room.status === "starting") return "off";
     if (room.status !== "playing") return "free";
@@ -2670,6 +2699,8 @@ function sdMatchWinnerLine(room){
   // The match-end screen names the match winner by total
   // session points (kept to this one line — the session
   // board below already carries the standings).
+  const tm = TPTeams.match(room);
+  if (tm) return tm.win ? RRG.t("tm.matchWin", { team: TPTeams.name(tm.win) }) : RRG.t("tm.matchDraw");
   const sp = (room && room.session && room.session.players) || {};
   let bestId = null, bestPts = -1;
   Object.keys(sp).forEach(function(id){
@@ -2812,6 +2843,16 @@ function sdRecapData(room){
     const g = groups[groups.length - 1];
     if (g && g.place === r.newRank) g.rows.push(r); else groups.push({ place: r.newRank, rows: [r] });
   });
+  // v2.138.0: with teams, the podium is the teams'.
+  const tm = TPTeams.match(room);
+  if (tm){
+    const n = TPTeams.shown(tm), of = function(k){ return rows.filter(function(r){ return TPTeams.of(room, r.id) === k; }); };
+    const pts = function(k){ return RRG.t("tm.avg", { n: n[k - 1] }); };
+    const teamGroups = tm.win ? [{ place: 1, rows: of(tm.win), name: TPTeams.name(tm.win), total: pts(tm.win), team: tm.win },
+        { place: 2, rows: of(3 - tm.win), name: TPTeams.name(3 - tm.win), total: pts(3 - tm.win), team: 3 - tm.win }] :
+      [{ place: 1, rows: of(1).concat(of(2)), name: RRG.t("tm.draw"), total: pts(1), team: 3 }];
+    if (teamGroups.every(function(g){ return g.rows.length; })) return { rows: rows, oldOrder: oldOrder, newOrder: newOrder, landings: landings, groups: teamGroups, teams: tm };
+  }
   return { rows: rows, oldOrder: oldOrder, newOrder: newOrder, landings: landings, groups: groups };
 }
 function sdRecapSchedule(plan, mode, windowMs){
@@ -2884,13 +2925,14 @@ function sdRecapBuildPodium(plan){
     const block = document.createElement("div");
     block.className = "podium-block";
     block.setAttribute("data-place", String(place));
-    const names = g.rows.map(function(r){ return escapeHTML(r.player.name || RRG.t("shell.player")); }).join(" & ");
+    if (g.team) block.className += " tm-pod tm-" + g.team;
+    const names = g.team ? escapeHTML(g.name) : g.rows.map(function(r){ return escapeHTML(r.player.name || RRG.t("shell.player")); }).join(" & ");
     const avatars = g.rows.map(function(r){ return avatarHTML(r.player); }).join("");
-    const champ = place === 1 ? g.rows.filter(function(r){ return !!r.titleKey; })[0] : null;
+    const champ = place === 1 && !g.team ? g.rows.filter(function(r){ return !!r.titleKey; })[0] : null;
     const def = champ ? titleDef(champ.titleKey) : null;
     block.innerHTML = "<div class=\"podium-top\"><span class=\"podium-avatars\">" + avatars + "</span>" +
       "<span class=\"podium-names\">" + names + "</span>" +
-      "<span class=\"podium-total\">" + escapeHTML(RRG.t("sd.sessionPts", { n: g.rows[0].newTotal })) + "</span>" +
+      "<span class=\"podium-total\">" + escapeHTML(g.team ? g.total : RRG.t("sd.sessionPts", { n: g.rows[0].newTotal })) + "</span>" +
       (def ? "<span class=\"title-line\">" + RRG.badge(def.art) + escapeHTML(sdTitleText(def.key)) + "</span>" : "") +
       "</div><div class=\"podium-step\"><span class=\"podium-trophy " + (medal[place] || "") + "\">" + sdTrophySVG() + "</span>" +
       "<span class=\"podium-place\">" + place + "</span></div>";
@@ -2905,7 +2947,9 @@ function sdRecapBuildPodium(plan){
           escapeHTML(RRG.t("sd.sessionPts", { n: r.newTotal })) + "</span>";
       }).join("");
     }).join("") : "";
-  const offPodium = plan.newOrder.filter(function(r){ return r.newRank > 3; });
+  // Won, lost or level, the last word is the team's.
+  if (plan.teams) $("recapRunners").innerHTML = '<span class="tm-one">' + escapeHTML(RRG.t(!plan.teams.win ? "tm.oneDraw" : plan.teams.win === TPTeams.of(mpState.room, mpState.playerId) ? "tm.oneWin" : "tm.oneLose")) + "</span>";
+  const offPodium = plan.teams ? [] : plan.newOrder.filter(function(r){ return r.newRank > 3; });
   $("recapGather").innerHTML = offPodium.map(function(r){ return avatarHTML(r.player); }).join("");
 }
 function sdRecapLayout(plan, order, disp, reduced){
@@ -3053,11 +3097,20 @@ function sdRecapBuild(plan, mode, room){
   $("recapTitle").textContent = RRG.t($("recapTitle").getAttribute("data-i18n"));
   const me = plan.rows.filter(function(r){ return r.id === mpState.playerId; })[0];
   const total = room.matchRounds || 1;
-  $("recapYou").textContent = me && me.gained > 0 ?
+  const united = TPTeams.live(room), mySub = (room.submissions || {})[mpState.playerId];
+  $("recapBoardWrap").hidden = united;
+  $("recapYou").textContent = united && mySub && TPTeams.of(room, mpState.playerId) ? RRG.t("tm.you", { pct: mySub.pct || 0 }) : me && me.gained > 0 ?
     RRG.t("sd.recapYou", { pct: ((room.submissions || {})[me.id] || {}).pct || 0, pts: RRG.t("sd.pts", { n: me.gained }) }) :
     (total > 1 ? RRG.t("sd.roundOfMatch", { x: room.matchRound || 1, n: total }) : "");
   $("recapBoardWrap").classList.add("pre");
   sdRecapBuildBoard(plan);
+  const teamBox = $("recapTeams"), teamNow = mode === "round" ? TPTeams.round(room) : null;
+  teamBox.hidden = !teamNow;
+  if (teamNow){
+    const mine = TPTeams.of(room, mpState.playerId), so = TPTeams.match(room), n = TPTeams.shown(so);
+    teamBox.innerHTML = TPTeams.scoreHTML(teamNow, mine) +
+      (so.rounds > 1 ? '<p class="tm-cap">' + escapeHTML(RRG.t("tm.matchSoFar", { blue: n[0], gold: n[1] })) + "</p>" : "");
+  }
   const gr = $("gameRecap");
   gr.classList.remove("risen", "holding", "won");
   if (mode === "game"){ gr.hidden = false; sdRecapBuildPodium(plan); }
@@ -3614,8 +3667,9 @@ function mpMenuActions(room, viewerId, targetId, canRequest){
   if (targetId === viewerId) return [];
   const viewerIsHost = room.hostId === viewerId;
   const viewerManages = viewerIsHost || !!viewer.isCoHost;
-  if (target.isBot) return viewerManages ? ["viewProfile", "removeBot"] : ["viewProfile"];
-  const actions = ["viewProfile"];
+  const move = room.teams === true && room.status === "lobby" && viewerManages ? ["moveTeam"] : [];   // v2.138.0
+  if (target.isBot) return viewerManages ? ["viewProfile"].concat(move, "removeBot") : ["viewProfile"];
+  const actions = ["viewProfile"].concat(move);
   if (canRequest) actions.push("sendFriendRequest");
   if (!viewerIsHost) return actions;
   actions.push(target.isCoHost ? "removeCoHost" : "makeCoHost");
@@ -3825,7 +3879,7 @@ async function mpAwardRoundPoints(room){
   try {
     const result = await mpState.roomRef.child("session").transaction(function(current){
       if (sessionAlreadyAwarded(current, round)) return;
-      return sessionAwardRound(current || null, entries, ctx).session;
+      return TPTeams.award(sessionAwardRound(current || null, entries, ctx).session, room, entries, current || null);
     });
     if (result && result.committed && result.snapshot){
       const session = result.snapshot.val();
@@ -3837,7 +3891,9 @@ async function mpAwardRoundPoints(room){
         const rec = session && session.players && session.players[entry.playerId];
         if (rec && rec.titleRound === round) parts.push((names[entry.playerId] || "Player") + " +" + (rec.lastPoints || 0));
       });
-      if (parts.length) chatPushEventT("sd.roundPoints", { round: round, parts: parts.join(" · ") });
+      const tm = TPTeams.round(Object.assign({}, room, { session: session })), n = tm && TPTeams.shown(tm);
+      if (tm) chatPushEventT(["tm.chatDraw", "tm.chatBlue", "tm.chatGold"][tm.win], { round: round, a: n[tm.win === 2 ? 1 : 0], b: n[tm.win === 2 ? 0 : 1] });
+      else if (parts.length && !TPTeams.live(room)) chatPushEventT("sd.roundPoints", { round: round, parts: parts.join(" · ") });
     }
   } catch(e){}
   if (mpAwardInFlight === flightKey) mpAwardInFlight = "";
@@ -3862,12 +3918,13 @@ function mpRenderSessionBoard(room){
     if (byPoints) return byPoints;
     return String(a.player.name || "").localeCompare(String(b.player.name || ""));
   });
-  const anyPoints = rows.some(function(r){ return (r.rec.points || 0) > 0; });
+  const anyPoints = !TPTeams.on(room) && rows.some(function(r){ return (r.rec.points || 0) > 0; });
   // v2.62.0: the lobby hides an empty board (lobby.css).
   const boardWrap = $("sessionBoardWrap");
   if (boardWrap) boardWrap.classList.toggle("is-empty", !anyPoints);
   if (!anyPoints){
     board.innerHTML = '<li><span class="note">' + escapeHTML(RRG.t("sd.noGamesYet")) + '</span></li>';
+    mpBankOwnTitle(room);
     return;
   }
   board.innerHTML = rows.map(function(r){
@@ -3916,7 +3973,8 @@ function mpOpenPlayerMenu(playerId, rowEl){
     viewProfile: RRG.t("home.viewProfile"), sendFriendRequest: RRG.t("fr.sendRequest"),
     makeCoHost: RRG.t("sd.menuMakeCoHost"), removeCoHost: RRG.t("sd.menuRemoveCoHost"),
     promoteHost: RRG.t("sd.menuPromoteHost"), removePlayer: RRG.t("sd.menuRemovePlayer"),
-    removeBot: RRG.t("sd.menuRemovePlayer")
+    removeBot: RRG.t("sd.menuRemovePlayer"),
+    moveTeam: RRG.t("tm.move", { team: TPTeams.name(TPTeams.of(room, playerId) === 1 ? 2 : 1) })
   };
   // v2.23.0 (finding 7): Send friend request shows only when
   // both sides are signed in and not already connected — the
@@ -4025,7 +4083,85 @@ function mpMenuDispatch(action, playerId){
   else if (action === "promoteHost") mpPromoteHost(playerId);
   else if (action === "removePlayer") mpRemovePlayer(playerId);
   else if (action === "removeBot") mpRemoveBot(playerId);
+  else if (action === "moveTeam") mpTeamMove(playerId);
 }
+// ── v2.138.0: two teams (teams.js holds the rules) ──
+// Every page works out the same seats for people without a team, so it
+// doesn't matter which manager's page writes them.
+function mpTeamsSeat(room){
+  if (!mpState.roomRef || !mpCanManage() || room.status === "playing" || room.status === "closed") return;
+  const need = TPTeams.need(room), updates = {};
+  Object.keys(need).forEach(function(id){ updates["players/" + id + "/team"] = need[id]; });
+  if (Object.keys(updates).length) mpState.roomRef.update(updates).catch(function(){});
+}
+function mpTeamsPaint(room, canManage){
+  const box = $("lobbyTeams"), bar = $("teamBar"), on = TPTeams.on(room), lobby = room.status === "lobby";
+  if (document.activeElement !== box || box.disabled) box.checked = on;
+  box.disabled = !(canManage && lobby);
+  mpTeamsSeat(room);
+  const mine = TPTeams.of(room, mpState.playerId), few = Object.keys(room.players || {}).length < 2;
+  bar.hidden = !(on && lobby);
+  if (bar.hidden) $("teamNote").textContent = "";   // "New teams…" is old news after a match
+  if (!bar.hidden){
+    $("teamMine").innerHTML = mine ? RRG.t("tm.youAre", { team: TPTeams.chip(mine) }) : "";
+    $("teamSwitchBtn").hidden = few;
+    $("teamDealBtn").hidden = few || !canManage;
+    const note = few ? RRG.t("tm.few") : "";
+    if (note || $("teamNote").dataset.k === "few") $("teamNote").textContent = note;
+    $("teamNote").dataset.k = note ? "few" : "";
+  }
+  // During the match: whose side you're on, and the match so far.
+  const line = $("teamLine"), live = TPTeams.live(room) && !!mine, so = live ? TPTeams.match(room) : null;
+  line.hidden = !live;
+  if (live){
+    const n = so ? TPTeams.shown(so) : null;
+    const h = RRG.t("tm.youAre", { team: TPTeams.chip(mine) }) + (n ? " " + escapeHTML(RRG.t("tm.soFar", { a: n[mine - 1], b: n[2 - mine] })) : "");
+    if (line.__html !== h){ line.__html = h; line.innerHTML = h; }
+  }
+  // While others finish: the averages of everyone who has handed in.
+  const wait = $("teamWait"), subs = live && room.status === "playing" ? TPTeams.roundOf(room, mpSortSubmissions(room.submissions || {})) : null;
+  wait.hidden = !(subs && subs.a !== null && subs.b !== null);
+  if (!wait.hidden){
+    const h = '<p class="tm-cap">' + escapeHTML(RRG.t("tm.soFarRound")) + "</p>" + TPTeams.scoreHTML({ a: subs.a, b: subs.b, win: 0 }, mine);
+    if (wait.__html !== h){ wait.__html = h; wait.innerHTML = h; }
+  }
+}
+function mpTeamSet(id, team){ return mpState.roomRef.child("players/" + id + "/team").set(team).catch(function(){ mpSetGameStatus(RRG.t("sd.changeSaveFailed")); }); }
+function mpTeamMove(id){
+  const room = mpState.room;
+  if (!room || room.status !== "lobby" || !TPTeams.on(room) || !(id === mpState.playerId || mpCanManage())) return;
+  const from = TPTeams.of(room, id), to = from === 1 ? 2 : 1;
+  if (!from) return;
+  const say = function(t){ $("teamNote").textContent = t; };
+  if (TPTeams.side(room, from).length < 2){
+    // The last one there: with one person on the other side the two swap places,
+    // or two friends could never change colours.
+    const other = TPTeams.side(room, to);
+    if (other.length === 1 && mpCanManage()){
+      const u = {}; u["players/" + id + "/team"] = to; u["players/" + other[0] + "/team"] = from;
+      mpState.roomRef.update(u).catch(function(){}); say(""); return;
+    }
+    say(RRG.t("tm.last", { team: TPTeams.name(from) })); return;
+  }
+  say(""); mpTeamSet(id, to);
+}
+$("teamSwitchBtn").addEventListener("click", function(){ mpTeamMove(mpState.playerId); });
+$("teamDealBtn").addEventListener("click", function(){
+  const room = mpState.room;
+  if (!room || room.status !== "lobby" || !mpCanManage()) return;
+  const deal = TPTeams.deal(room), updates = {};
+  Object.keys(deal).forEach(function(id){ updates["players/" + id + "/team"] = deal[id]; });
+  if (!Object.keys(updates).length) return;
+  mpState.roomRef.update(updates).then(function(){ $("teamNote").textContent = RRG.t("tm.dealt"); }).catch(function(){ mpSetGameStatus(RRG.t("sd.changeSaveFailed")); });
+});
+$("lobbyTeams").addEventListener("change", function(){
+  const on = this.checked, room = mpState.room;
+  if (!(mpState.active && mpState.roomRef && room && room.status === "lobby" && mpCanManage())){ this.checked = TPTeams.on(room); return; }
+  const updates = { teams: on || null };
+  Object.keys(room.players || {}).forEach(function(id){ if (!on) updates["players/" + id + "/team"] = null; });
+  if (on){ const need = TPTeams.need(Object.assign({}, room, { teams: true })); Object.keys(need).forEach(function(id){ updates["players/" + id + "/team"] = need[id]; }); }
+  mpState.roomRef.update(updates).then(function(){ chatPushEventT(on ? "tm.chatOn" : "tm.chatOff"); }).catch(function(){ $("lobbyTeams").checked = TPTeams.on(mpState.room); });
+});
 // v2.23.0 (finding 7): the room player's profile card — the
 // shared modal in its no-actions form. A signed-in player opens
 // under their account uid (full public profile, achievements
@@ -4851,7 +4987,9 @@ function acctMaybeRecordWin(room){
   // which are written at submission time in recordStats.
   const won = ownEntry.pct === top.pct && ownEntry.correct === top.correct &&
     (ownEntry.durationMs || 0) === (top.durationMs || 0);
-  if (!won) return;
+  // With teams, everybody in the winning team has won, and nobody else.
+  const tm = TPTeams.live(room) ? TPTeams.roundOf(room, entries) : null, mine = tm && TPTeams.of(room, mpState.playerId);
+  if (tm && tm.a !== null && tm.b !== null ? !(mine && (mine === 1 ? tm.a >= tm.b : tm.b >= tm.a)) : !won) return;
   try {
     RRG.db().ref("users/" + RRG.user.uid + "/stats/wins").transaction(function(current){
       return (current || 0) + 1;
@@ -6122,7 +6260,7 @@ function sdCineCross(grade, late){
   if (late){ FVCine.cross({ big: RRG.t("sd.cnTime"), late: true }); return; }
   const n = 1 + Object.keys((mpState.room && mpState.room.submissions) || {}).filter(function(id){ return id !== mpState.playerId; }).length;
   FVCine.cross({ big: RRG.t("sd.cnFinish"), avatarId: sdMyAvatarId(),
-    sub: mpState.active ? RRG.t("sd.cnPlace", { nth: sdNth(n) }) : (lastRoundDurationMs != null ? mpFormatDuration(lastRoundDurationMs) : "") });
+    sub: TPTeams.live(mpState.room) ? RRG.t("tm.forTeam") : mpState.active ? RRG.t("sd.cnPlace", { nth: sdNth(n) }) : (lastRoundDurationMs != null ? mpFormatDuration(lastRoundDurationMs) : "") });
 }
 // Alone, the score is the ending: it runs up, lands, and gets its word. In a
 // room the round's winner and the podium are, so it just stands there.
@@ -7523,7 +7661,23 @@ function sdAnnounceResults(){
   if (!room || room.status !== "finished") return;
   const round = room.round || 1;
   const entries = mpSortSubmissions(room.submissions || {});
-  if (sdStage.winnerAnnouncedRound !== round && entries.length > 1){
+  // v2.138.0: a team's moment. The points (and with them the averages) land
+  // a breath after the results open, so it waits for them.
+  if (TPTeams.live(room) && sdStage.winnerAnnouncedRound !== round && entries.length > 1){
+    const tm = TPTeams.round(room);
+    if (tm){
+      sdStage.winnerAnnouncedRound = round;
+      if (typeof room.recapEndsAt !== "number"){
+        if (!tm.win) sfx("finish");
+        else {
+          const n = TPTeams.shown(tm);
+          FVCine.winner({ pre: RRG.t("sd.cnWinner"), name: TPTeams.name(tm.win), me: TPTeams.of(room, mpState.playerId) === tm.win,
+            avatars: TPTeams.side(room, tm.win).map(function(id){ return (avatarById(room.players[id].avatarId) || avatarById(DEFAULT_AVATAR_ID)).src; }),
+            sub: RRG.t("tm.to", { a: n[tm.win - 1], b: n[2 - tm.win] }) });
+        }
+      }
+    }
+  } else if (sdStage.winnerAnnouncedRound !== round && entries.length > 1){
     const top = entries[0];
     const tied = entries.filter(function(e){ return e.pct === top.pct && e.correct === top.correct && (e.durationMs || 0) === (top.durationMs || 0); });
     if (tied.length <= 1 && typeof room.recapEndsAt === "number"){
@@ -7554,7 +7708,7 @@ function sdAnnounceResults(){
         setTimeout(function(){
           if (!mpState.room || mpState.room.status !== "finished") return;
           // v2.102.0: not over a podium that already shows it under your own name
-          const top = sdRecap.plan && sdRecap.plan.mode === "game" && sdRecap.plan.groups[0].rows.filter(function(r){ return !!r.titleKey; })[0];
+          const top = sdRecap.plan && sdRecap.plan.mode === "game" && !sdRecap.plan.teams && sdRecap.plan.groups[0].rows.filter(function(r){ return !!r.titleKey; })[0];
           if (top && top.id === mpState.playerId) return;
           sfx("achievement");
           sdAnnounce((def ? RRG.badge(def.art, "tp-badge-lg") : "") + escapeHTML(sdTitleText(rec.titleKey)), mine, 1000);
@@ -7578,7 +7732,7 @@ function sdRenderWaiting(){
     const p = players[id];
     return p && !p.isBot && !subs[id] && !p.heldOut && p.online !== false;
   }).map(function(id){ return players[id].name || RRG.t("shell.player"); });
-  line.textContent = still.length ? RRG.t("sd.stillReciting", { names: still.join(", ") }) : "";
+  line.textContent = still.length && !TPTeams.live(room) ? RRG.t("sd.stillReciting", { names: still.join(", ") }) : "";
   // v2.39.0 (Wave 4b — note #19): the waiting centrepiece —
   // the big clock, the race and the standings ride along
   // with the line on every render of the beat.
@@ -7650,7 +7804,7 @@ function sdRaceRows(){
     else pfrac = Math.min(1, Math.max(0, (typeof p.progressWords === "number" ? p.progressWords : 0) / total));
     rows.push({ id: p.playerId, name: p.name || RRG.t("shell.player"), avatarId: p.avatarId || "",
       p: pfrac, finished: finished, me: p.playerId === mpState.playerId,
-      offline: p.online === false, lane: i % 2, sub: sub || null });
+      offline: p.online === false, lane: i % 2, sub: sub || null, team: TPTeams.live(room) ? TPTeams.of(room, p.playerId) : 0 });
   });
   return rows.length >= 2 ? rows : null;
 }
@@ -7769,12 +7923,18 @@ function sdRenderWaitBoard(){
       key: r.finished ? -(subs[r.id] ? subs[r.id].pct : 0) : -r.p };
   }).concat(extra);
   ranked.sort(function(a, b){ return (a.sort - b.sort) || (a.key - b.key); });
+  // With teams: who is in and who isn't yet, my team first, and nobody's number.
+  if (TPTeams.live(room)){
+    const my = TPTeams.of(room, mpState.playerId);
+    ranked.forEach(function(r){ r.team = TPTeams.of(room, r.id); r.state = r.done ? RRG.t("sd.finishedState") : ""; });
+    ranked.sort(function(a, b){ return (a.team === my ? 0 : 1) - (b.team === my ? 0 : 1) || String(a.name).localeCompare(String(b.name)); });
+  }
   // v2.94.2: redrawn only when it changed, or every face blinked with each word
   sdSeatsPaint(board, ranked.map(function(r){
     const avRec = avatarById(r.avatarId) || avatarById(DEFAULT_AVATAR_ID);
     return '<div class="wb-row' + (r.me ? " is-me" : "") + (r.done ? " is-done" : "") + '">' +
       '<img src="' + (avRec ? avRec.src : "") + '" alt="">' +
-      '<span class="wb-name">' + escapeHTML(r.name) + '</span>' +
+      '<span class="wb-name">' + escapeHTML(r.name) + (r.team ? TPTeams.chip(r.team) : "") + '</span>' +
       '<span class="wb-state"><!--s-->' + (r.ic ? RRG.ic(r.ic) : "") + escapeHTML(r.state) + '<!--e--></span></div>';
   }).join(""), ".wb-state");
 }
@@ -8220,6 +8380,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.137.0"></script>
+<script type="module" src="race3d.js?v=2.138.0"></script>
 </body>
 </html>

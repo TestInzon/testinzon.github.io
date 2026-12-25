@@ -93,7 +93,7 @@
   // own leading emoji (shared strings still carry them for other
   // pages) is dropped here.
   var MENU_ICON = { viewProfile: "user", sendFriendRequest: "userplus", makeCoHost: "star", removeCoHost: "star",
-    promoteHost: "crown", removePlayer: "door", removeBot: "door" };
+    promoteHost: "crown", moveTeam: "repeat", removePlayer: "door", removeBot: "door" };
   function plainLabel(label){
     return String(label == null ? "" : label).replace(/^[^0-9A-Za-z\u00C0-\u024F\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]+/, "");
   }

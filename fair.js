@@ -59,10 +59,16 @@
   function stamps(room, o){
     var sr = room && room.stampRound, masks = sr && sr.masks;
     if (!masks || room.status !== "playing") return room;
-    var total = masks.reduce(function(n, m){ return n + (m ? m.length : 0); }, 0), verses = masks.length;
-    if (typeof o.now === "number" && typeof room.startedAt === "number") total = Math.min(total, Math.max(0, Math.floor((o.now - room.startedAt + SLACK_MS) / STAMP_MS)));
+    var all = masks.reduce(function(n, m){ return n + (m ? m.length : 0); }, 0), verses = masks.length;
+    var fast = typeof o.now === "number" && typeof room.startedAt === "number" ? Math.max(0, Math.floor((o.now - room.startedAt + SLACK_MS) / STAMP_MS)) : Infinity;
+    /* v2.138.0: the last round starts with a player's own missed words; nobody
+       can have missed more than the rounds before had (twice this one's, since
+       rounds differ in length). */
+    var before = 2 * all * Math.max(0, (room.matchRound || 1) - 1);
     Object.keys(room.players || {}).forEach(function(id){
       var p = room.players[id]; if (!p || typeof p !== "object") return;
+      if (p.stBackW !== undefined && !(p.stBackW >= 0 && ok(p.stBackW, before))) p.stBackW = 0;
+      var total = Math.min(all + (p.stBackW || 0), fast);
       if (p.stWords !== undefined && !ok(p.stWords, total)) p.stWords = total;
       if (p.stRound === undefined) return;
       var best = 0, done = Math.min(verses, Math.max(0, p.stVerse || 0));

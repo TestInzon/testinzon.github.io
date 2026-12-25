@@ -29,9 +29,12 @@ const app = read("app-common.js"), games = ["stamp.html", "fast-victorious.html"
 {
   let u = null; const c = vm.createContext({ RRG: {}, Object });
   vm.runInContext(app.slice(app.indexOf("RRG.healSeat ="), app.indexOf("RRG.seatId = function(){")), c);
-  c.RRG.healSeat({ transaction: f => { u = f; return { catch(){} }; } });
-  const back = u({ name: "A", online: false, offlineSince: 5 });
-  check("a seat comes back online whole", back.name === "A" && back.online === true && back.offlineSince === null);
+  // v2.138.0: on the online mark alone; a change to the whole seat was called
+  // off by the next stamped word, and the player stayed offline to the others.
+  let seat = "", gone = "";
+  c.RRG.healSeat({ transaction(){ seat = "whole"; return Promise.resolve({}); }, child: k => ({ transaction: f => { seat = k; u = f; return { then: g => { g({ committed: true }); return { catch(){} }; } }; }, remove: () => { gone = k; } }) });
+  check("a seat comes back online, and its drop mark goes", u(false) === true && gone === "offlineSince");
+  check("a stamp at that moment can't call it off", seat === "online");
   check("a seat that has gone isn't half written back", u(null) === undefined);
 }
 for (const f of games){

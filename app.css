@@ -1992,6 +1992,9 @@ body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:
 .st-words .st-verse-ref{ display:block; margin-bottom:2px; }
 .st-miss{ color:var(--red); font-weight:700; }
 .st-miss.st-hint-w{ color:var(--orange-text); }
+/* v2.138.0: the last round's own words, and the ones won back */
+.st-won{ color:var(--green-text); font-weight:700; }
+.st-back-tag{ display:inline-block; margin-left:6px; padding:2px 9px; border:2px solid var(--ink-line); border-radius:var(--radius-pill); background:var(--comic-gold); color:#101318; font-size:.92em; letter-spacing:0; }
 .st-saved:empty{ display:none; }
 .st-last{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:8px; font-size:.95rem; }
 .st-last[hidden], #stHintBtn[hidden]{ display:none; }

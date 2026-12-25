@@ -1,0 +1,56 @@
+/* teams.css — v2.138.0 · two teams (teams.js): Blue in the site's blue, Gold in
+   the comic gold. Every place that shows a team also says its name in words. */
+.tm-chip{ display:inline-flex; align-items:center; gap:5px; padding:2px 9px; border-radius:var(--radius-pill); border:2px solid var(--ink-line);
+  font:700 .78rem/1.35 "Lexend","Noto Sans KR",sans-serif; white-space:nowrap; vertical-align:middle; }
+.tm-chip.tm-1{ background:var(--comic-blue); color:#fff; }
+.tm-chip.tm-2{ background:var(--comic-gold); color:#101318; }
+html[data-theme="dark"] .tm-chip{ border-color:#000; }
+/* lobby */
+.tm-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin:0 0 18px; }
+.tm-bar[hidden]{ display:none; }
+.tm-mine{ font-weight:600; color:var(--ink); }
+.tm-acts{ display:flex; flex-wrap:wrap; gap:8px; }
+body.game-page #stageMain #lobbyPanel.lv3 .tm-acts button{ min-height:42px; margin:0; padding:6px 14px; font:700 .92rem/1.2 "Lexend","Noto Sans KR",sans-serif; letter-spacing:0;
+  border-width:2px; border-radius:12px; box-shadow:var(--comic-shadow-sm); background:var(--comic-paper); color:var(--ink); }
+body.game-page #stageMain #lobbyPanel.lv3 .tm-acts button[hidden]{ display:none; }
+body.game-page #stageMain #lobbyPanel.lv3 .tm-acts button:hover{ background:var(--inset-2); }
+.tm-bar .note{ flex:1 1 100%; margin:0; }
+.tm-bar .note:empty{ display:none; }
+body.game-page .seat-card .seat-main .tm-chip{ align-self:center; margin-top:3px; }
+/* the round, and the wait */
+.tm-line{ margin:2px 0 8px; font-weight:600; color:var(--ink-mid); }
+.tm-line[hidden]{ display:none; }
+.tm-cap{ margin:0 0 6px; font-size:.92rem; font-weight:600; color:var(--ink-mid); }
+#teamWait{ margin:0 0 14px; }
+#recapTeams{ margin:10px 0 14px; }
+#recapTeams .tm-cap{ margin:8px 0 0; }
+/* the score */
+.tm-score{ display:grid; gap:8px; }
+.tm-row{ display:grid; grid-template-columns:1fr auto; gap:3px 10px; align-items:baseline; }
+.tm-name{ font-weight:700; color:var(--ink); }
+.tm-you{ font-style:normal; font-weight:600; font-size:.85em; color:var(--ink-mid); }
+.tm-num{ font:800 1.15rem/1 "Lexend",sans-serif; color:var(--ink); font-variant-numeric:tabular-nums; }
+.tm-row.is-win .tm-num{ font-size:1.5rem; }
+.tm-track{ grid-column:1 / -1; height:16px; border:2px solid var(--ink-line); border-radius:9px; background:var(--inset); overflow:hidden; }
+.tm-track i{ display:block; height:100%; transform-origin:0 50%; animation:tmGrow .8s cubic-bezier(.2,.9,.3,1) both; }
+.tm-1 .tm-track i{ background:var(--comic-blue); }
+.tm-2 .tm-track i{ background:var(--comic-gold); }
+#teamWait .tm-track i{ animation:none; }
+@keyframes tmGrow{ from{ transform:scaleX(0); } }
+/* the race: a name in its team's colour, mine with a white rim */
+body.game-page .rb-marker.tm-1 .rb-name, body.game-page .rb-marker.tm-1.is-me .rb-name{ background:var(--comic-blue); color:#fff; }
+body.game-page .rb-marker.tm-2 .rb-name, body.game-page .rb-marker.tm-2.is-me .rb-name{ background:var(--comic-gold); color:#101318; }
+body.game-page .rb-marker.is-me.tm-1 .rb-name, body.game-page .rb-marker.is-me.tm-2 .rb-name{ box-shadow:0 0 0 2px #fff; }
+.wb-name .tm-chip{ margin-left:7px; font-size:.68rem; padding:1px 7px; border-width:1.5px; }
+.recap-runners .tm-one{ font-family:var(--font-comic); font-size:1.4rem; line-height:1.2; letter-spacing:.02em; color:var(--comic-gold); text-align:center; }
+/* the podium */
+body.fv-page .podium-block.tm-pod{ flex:0 1 270px; }
+body.fv-page .podium-block.tm-pod .podium-names::before{ content:""; display:inline-block; width:.62em; height:.62em; margin-right:.32em; border-radius:50%; border:2px solid #fff; vertical-align:.04em; }
+body.fv-page .podium-block.tm-pod.tm-1 .podium-names::before{ background:#3B7BFF; }
+body.fv-page .podium-block.tm-pod.tm-2 .podium-names::before{ background:var(--comic-gold); }
+body.fv-page .podium-block.tm-pod.tm-3 .podium-names::before{ display:none; }
+/* the round winner's scene, with a whole team */
+.cn-who .cn-faces{ display:inline-flex; }
+.cn-who.many .cn-faces{ flex-wrap:wrap; justify-content:center; max-width:min(46vw, 340px); gap:4px; }
+.cn-who.many img{ width:clamp(46px, 11vw, 84px) !important; height:clamp(46px, 11vw, 84px) !important; }
+@media (prefers-reduced-motion: reduce){ .tm-track i{ animation:none; } }

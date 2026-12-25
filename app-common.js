@@ -3888,6 +3888,42 @@ const RRG_STRINGS = {
   "sd.lv.change":      { en: "Change", ko: "변경" },
   "sd.lv.rounds":      { en: "Rounds", ko: "라운드" },
   "sd.lv.live":        { en: "Live score counter", ko: "실시간 점수 카운터" },
+  // v2.138.0: two teams (Fast & Victorious)
+  "tm.set":            { en: "Two teams", ko: "두 팀으로 겨루기" },
+  "tm.setSub":         { en: "Win as one: the better average accuracy wins", ko: "하나 되어 겨뤄요: 평균 정확도가 높은 팀이 이겨요" },
+  "tm.blue":           { en: "Blue team", ko: "파랑 팀" },
+  "tm.gold":           { en: "Gold team", ko: "노랑 팀" },
+  "tm.youAre":         { en: "We are the {team}", ko: "우리는 {team}" },
+  "tm.yours":          { en: "our team", ko: "우리 팀" },
+  "tm.switch":         { en: "Switch team", ko: "팀 바꾸기" },
+  "tm.deal":           { en: "Even up the teams", ko: "팀 고르게 나누기" },
+  "tm.dealt":          { en: "New teams, as even as can be.", ko: "실력이 비슷하게 팀을 새로 나눴어요." },
+  "tm.few":            { en: "Teams start once there are two players.", ko: "두 명부터 팀으로 겨룰 수 있어요." },
+  "tm.last":           { en: "The {team} needs at least one player. Someone else has to join it first.", ko: "{team}에는 적어도 한 명이 있어야 해요. 다른 사람이 먼저 들어와야 해요." },
+  "tm.move":           { en: "Move to the {team}", ko: "{team}으로 옮기기" },
+  "tm.chatOn":         { en: "The match is now two teams.", ko: "이제 두 팀으로 겨뤄요." },
+  "tm.chatOff":        { en: "Teams are off: everyone plays for themselves.", ko: "팀을 풀었어요. 이제 각자 겨뤄요." },
+  "tm.soFar":          { en: "· match so far {a}% to {b}%", ko: "· 지금까지 {a}% 대 {b}%" },
+  "tm.soFarRound":     { en: "Team averages so far this round", ko: "이번 라운드 팀 평균 (지금까지)" },
+  "tm.matchSoFar":     { en: "Match so far: Blue {blue}%, Gold {gold}%", ko: "지금까지: 파랑 {blue}%, 노랑 {gold}%" },
+  "tm.roundWin":       { en: "{team} wins the round, {a}% to {b}%", ko: "{team} 라운드 승리, {a}% 대 {b}%" },
+  "tm.roundDraw":      { en: "A draw: {a}% each", ko: "비겼어요: 똑같이 {a}%" },
+  "tm.matchWin":       { en: "{team} wins the match!", ko: "{team}이 경기에서 이겼어요!" },
+  "tm.matchDraw":      { en: "The match is a draw!", ko: "경기가 비겼어요!" },
+  "tm.draw":           { en: "It's a draw!", ko: "비겼어요!" },
+  "tm.you":            { en: "You got {pct}% this round, and it counts for all of us.", ko: "이번 라운드에서 {pct}%를 맞혔어요. 우리 모두의 점수가 돼요." },
+  "tm.forTeam":        { en: "For our team!", ko: "우리 팀을 위해!" },
+  "tm.oneWin":         { en: "We won it together. We are one!", ko: "함께 이겼어요. 우리는 하나!" },
+  "tm.oneLose":        { en: "We ran it together. We are one!", ko: "함께 달렸어요. 우리는 하나!" },
+  "tm.oneDraw":        { en: "Side by side to the end. We are one!", ko: "끝까지 나란히! 우리는 하나!" },
+  "tm.chatBlue":       { en: "Round {round}: Blue team, {a}% to {b}%", ko: "라운드 {round}: 파랑 팀 승리, {a}% 대 {b}%" },
+  "tm.chatGold":       { en: "Round {round}: Gold team, {a}% to {b}%", ko: "라운드 {round}: 노랑 팀 승리, {a}% 대 {b}%" },
+  "tm.chatDraw":       { en: "Round {round}: a draw, {a}% each", ko: "라운드 {round}: 무승부, 똑같이 {a}%" },
+  "race.teamLead":     { en: "We're {n} words ahead, together", ko: "우리 팀이 {n}단어 앞서 있어요", one: "We're {n} word ahead, together" },
+  "race.teamChase":    { en: "We're {n} words behind. We can do this!", ko: "우리 팀이 {n}단어 뒤예요. 할 수 있어요!", one: "We're {n} word behind. We can do this!" },
+  "race.teamLevel":    { en: "Both teams are level", ko: "두 팀이 나란히 달려요" },
+  "tm.avg":            { en: "{n}% on average", ko: "평균 {n}%" },
+  "tm.to":             { en: "{a}% to {b}%", ko: "{a}% 대 {b}%" },
   "sd.lv.liveSub":     { en: "Shows ✓ and ✗ counts while you recite", ko: "암송하는 동안 ✓·✗ 개수를 보여 줘요" },
   "sd.lv.codeCaption": { en: "Friends join with this code.", ko: "친구는 이 코드로 들어와요." },
   "sd.lv.copyInvite":  { en: "Copy invite", ko: "초대 복사" },
@@ -3951,6 +3987,17 @@ const RRG_STRINGS = {
   "st.timeLeft":       { en: "Time left", ko: "남은 시간" },
   "st.roundsLabel":    { en: "Rounds", ko: "라운드 수" },
   "st.roundsNote":     { en: "Each round carries on where the last one stopped, and points add up.", ko: "라운드마다 지난 라운드가 멈춘 곳에서 이어지고, 점수는 쌓여요." },
+  // v2.138.0: win back your words, the last round of a match
+  "st.backNote":       { en: "The last round starts with the words you missed.", ko: "마지막 라운드는 놓친 단어부터 시작해요." },
+  "st.oneRoundNote":   { en: "One round, and points add up as you go.", ko: "한 라운드 동안 점수를 쌓아요." },
+  "st.backTitle":      { en: "Last round: win back your words", ko: "마지막 라운드: 놓친 단어 되찾기" },
+  "st.backFirst":      { en: "First, the {n} words you missed. Then on with the passage.", ko: "먼저 놓친 단어 {n}개부터 해요. 그다음은 본문을 이어서 해요.", one: "First, the {n} word you missed. Then on with the passage." },
+  "st.backNone":       { en: "You missed nothing, so it's straight on with the passage.", ko: "놓친 단어가 없어요! 바로 본문을 이어서 해요." },
+  "st.backMark":       { en: "Win it back", ko: "되찾기" },
+  "st.wonBack":        { en: "Won back!", ko: "되찾았어요!" },
+  "st.backDone":       { en: "That's all of them. On with the passage!", ko: "모두 했어요. 이제 본문을 이어서 해요!" },
+  "st.wordsAllWon":    { en: "You won back all {n} words you missed!", ko: "놓친 단어 {n}개를 모두 되찾았어요!", one: "You won back the {n} word you missed!" },
+  "st.wordsKeyWon":    { en: "Green ones you won back.", ko: "초록 단어는 되찾은 단어예요." },
   "st.kindLabel":      { en: "Match", ko: "경기 방식" },
   "st.kindTimed":      { en: "Timed rounds", ko: "시간 제한" },
   "st.kindWhole":      { en: "Whole passage", ko: "본문 전체" },
@@ -5381,8 +5428,10 @@ RRG.clearHostedRooms = async function(){
 // lobby that had already cleared it.
 RRG.healSeat = function(ref){
   try {
-    ref.transaction(function(cur){
-      return cur ? Object.assign({}, cur, { online: true, offlineSince: null }) : undefined;
+    // v2.138.0: only the mark itself. Asking for the whole seat was called off
+    // by the next stamped word, and the player read as offline until the end.
+    ref.child("online").transaction(function(cur){ return cur === false ? true : undefined; }).then(function(res){
+      if (res && res.committed) return ref.child("offlineSince").remove();
     }).catch(function(){});
   } catch(e){}
 };

@@ -164,6 +164,7 @@ function stateOf(id, p, done){
   var v = parse(s.v), now = Date.now();
   if (v.away) return "away";
   if (zone() === "play"){
+    if (page.united && page.united(room())) return "type";   /* v2.138.0: with teams, nobody's streak or slip is pointed out */
     if (v.slip && now - s.at < SLIP_MS) return "slip";
     if (now - s.step >= THINK_MS) return "think";
     return v.hot >= 3 ? "hot" + v.hot : "type";
@@ -333,7 +334,7 @@ function tuneClock(ref, set){
 
 window.TPLive = {
   /* { me, room, ref: functions; zone(room): "free" | "play" | "off";
-       spots: [{ key, sel, each, no, fold, say }], carets(room), done(room, id), typing(el), painted() } */
+       spots: [{ key, sel, each, no, fold, say }], carets(room), done(room, id), typing(el), painted(), united(room): teams } */
   attach: function(o){
     page = o;
     if (!ticker) ticker = setInterval(function(){ if (room() && !document.hidden) refresh(); }, 1000);

@@ -290,7 +290,7 @@ function rrgRaceBarPaint(shell, rows){
       track.appendChild(m);
       shell._markers[r.id] = m;
     }
-    m.className = "rb-marker lane-" + (r.lane ? "b" : "a") + (r.me ? " is-me" : "");
+    m.className = "rb-marker lane-" + (r.lane ? "b" : "a") + (r.me ? " is-me" : "") + (r.team ? " tm-" + r.team : "");
     // v2.62.1: each character drives its own little vehicle (built once per avatar)
     const vk = SD_VEHICLE_OF[r.avatarId] || "kart";
     if (m.dataset.veh !== vk){ m.querySelector(".rb-rig").innerHTML = sdVehicleHTML(vk); m.dataset.veh = vk; }
@@ -301,12 +301,13 @@ function rrgRaceBarPaint(shell, rows){
     const say = m.querySelector(".rb-say"), what = window.TPLive ? TPLive.over(r.id) : "";
     if (say.dataset.k !== what) say.dataset.k = what;
     const crown = m.querySelector(".rb-crown");
-    if (crown) crown.hidden = !(leader && leader.id === r.id);
+    if (crown) crown.hidden = !(leader && leader.id === r.id) || !!r.team;
     const avImg = m.querySelector(".rb-av");
     const nm = m.querySelector(".rb-name");
     // v2.103.3: once in, the tag is the score, the same as the list under the road
     const pc = " · " + (r.finished ? "✓ " : "") + (r.finished && r.sub && typeof r.sub.pct === "number" ? r.sub.pct : Math.round(r.p * 100)) + "%";
-    if (nm.textContent !== r.name + pc) nm.innerHTML = '<span class="rb-nm">' + escapeHTML(r.name) + '</span><span class="rb-pc">' + pc + "</span>";
+    const tag = r.team ? "" : pc;   // v2.138.0: a team is one, so no number of its own per player
+    if (nm.textContent !== r.name + tag) nm.innerHTML = '<span class="rb-nm">' + escapeHTML(r.name) + '</span><span class="rb-pc">' + tag + "</span>";
     /* Near the finish the label right-aligns to the
        cluster instead of running off the road's edge. */
     const flip = r.p > 0.8;
@@ -367,6 +368,14 @@ function rrgChase(shell, rows, total){
     const w = function(r){ return r.finished ? total : Math.round(r.p * total); };
     const mine = w(me), rest = rows.filter(function(r){ return !r.me; });
     if (me.finished){ txt = RRG.t("race.over"); kind = "lead"; c.ahead = null; }
+    else if (me.team){
+      // v2.138.0: two teams: how far mine is on the whole, against theirs
+      const of = function(us){ const l = rows.filter(function(r){ return !r.offline && (r.team === me.team) === us; }); return l.length ? l.reduce(function(n, r){ return n + w(r); }, 0) / l.length : 0; };
+      const gap = Math.round(of(true) - of(false));
+      txt = !of(true) && !of(false) ? RRG.t("race.off") : gap > 0 ? RRG.t("race.teamLead", { n: gap }) : gap < 0 ? RRG.t("race.teamChase", { n: -gap }) : RRG.t("race.teamLevel");
+      if (gap > 0) kind = "lead";
+      c.ahead = null;
+    }
     else {
       const ahead = rest.filter(function(r){ return w(r) > mine; }).sort(function(a, b){ return w(a) - w(b); });
       const behind = rest.filter(function(r){ return w(r) < mine; }).sort(function(a, b){ return w(b) - w(a); });

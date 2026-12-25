@@ -42,7 +42,10 @@ const NEVER_ONE = {
   "imp.goalGroup": "a long round has IMP_DAYS = 4 votes",
   "imp.nightQuiet": "IMP_SILENCE_MIN = 5 players",
   "imp.hushNeed": "IMP_SILENCE_MIN = 5 players",
-  "imp.voteLocked": "a ratio (\"1 of 3 votes in\")"
+  "imp.voteLocked": "a ratio (\"1 of 3 votes in\")",
+  "tm.roundWin": "a team's name, not a count",
+  "tm.matchWin": "a team's name, not a count",
+  "tm.last": "a team's name, not a count"
 };
 check("MAX_ACCOUNTS is still above 1", /const MAX_ACCOUNTS = ([2-9]|\d\d)/.test(read("app-common.js")));
 check("the Stealing guess line still has its own one-guess string", /allowance > 1 \? RRG\.t\("imp\.stealGuessesN"/.test(read("impostor.html")));

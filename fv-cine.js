@@ -165,7 +165,7 @@
   function winner(o){
     after(function(){
       var ms = 1700;
-      open("winner", '<div class="cn-dim"></div><div class="cn-lines"></div><div class="cn-slash gold"></div><div class="cn-words"><div><div class="cn-who"><img alt="" src="' + esc(o.avatar) + '"><span><span class="cn-pre">' +
+      open("winner", '<div class="cn-dim"></div><div class="cn-lines"></div><div class="cn-slash gold"></div><div class="cn-words"><div><div class="cn-who' + (o.avatars && o.avatars.length > 1 ? " many" : "") + '"><span class="cn-faces">' + (o.avatars || [o.avatar]).map(function(a){ return '<img alt="" src="' + esc(a) + '">'; }).join("") + '</span><span><span class="cn-pre">' +
         esc(o.pre) + '</span><span class="cn-big' + (String(o.name).length > 9 ? " long" : "") + '">' + esc(o.name) + '</span><span class="cn-sub">' + esc(o.sub) + "</span></span></div></div></div>");
       hold(ms);
       if (o.me){ snd("clip", "fanfare", { gain: .7 }); snd("clip", "cheer", { gain: .45 }); rain(); }

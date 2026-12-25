@@ -7,7 +7,7 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.137.0';
+import { loadCharacter } from './characters3d.js?v=2.138.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -529,7 +529,7 @@ function decalTex(name, th) {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
-function nameTex(label, col, me) {
+function nameTex(label, col, me, mine) {
   const cv = document.createElement('canvas'); cv.width = 640; cv.height = 200;
   const x = cv.getContext('2d'); let txt = String(label).toUpperCase();
   let fs = 150; x.font = '800 ' + fs + 'px "Baloo 2", system-ui, sans-serif';
@@ -538,7 +538,7 @@ function nameTex(label, col, me) {
   if (x.measureText(txt).width > 600) { let n = txt.length; while (n > 1 && x.measureText(txt.slice(0, n) + '…').width > 600) n--; txt = txt.slice(0, n).trim() + '…'; }
   x.textAlign = 'right'; x.textBaseline = 'middle'; x.lineJoin = 'round';
   x.lineWidth = 26; x.strokeStyle = me ? '#f2c230' : col; x.strokeText(txt, 620, 108);
-  x.fillStyle = me ? '#1d2029' : '#ffffff'; x.fillText(txt, 620, 108);
+  x.fillStyle = me ? '#1d2029' : mine ? '#ffe680' : '#ffffff'; x.fillText(txt, 620, 108);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 const cache = {};
@@ -741,7 +741,7 @@ function bubbleTex(kind) {
 const motion = () => typeof RaceMotion === "undefined" ? null : RaceMotion;   // a top-level const of race-bar.js, which loads first
 /* ---------- a car with its driver and real-feeling motion ---------- */
 class Car {
-  constructor(ch, lane, label, me, id) {
+  constructor(ch, lane, label, me, id, team) {
     this.id = id;
     const G = build(ch), sp = G.spec, w = sp.w;
     this.ch = ch; this.sp = sp; this.name = ch.name; this.lane = lane; this.z = 0.6 + lane * LANE_W + LANE_W / 2 - 0.6;
@@ -790,7 +790,8 @@ class Car {
       c.root.scale.setScalar(k); c.root.rotation.y = Math.PI / 2; c.root.position.set(-0.06, -0.42, 0);
       this.who = c; this.ride.add(c.root); c.pose('drive', { instant: true }); this.hop = 1;
     }, plain);
-    const nt = nameTex(label || ch.name, ch.tag, me);
+    /* v2.138.0: with teams the name is in the team's colour; mine has the lighter letters */
+    const nt = nameTex(label || ch.name, team === 1 ? '#1450C8' : team === 2 ? '#B87400' : ch.tag, me && !team, me);
     const nm = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.16).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ map: nt, transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
     nm.position.set(-5.0, 0.03, 0); this.root.add(nm);
@@ -1020,16 +1021,16 @@ if (window.ResizeObserver) new ResizeObserver(resize).observe(host);
 function clearCars() { for (const c of byId.values()) c.leave(); byId.clear(); }
 // (Re)build the field when the set of racers changes: lanes follow seat order.
 function syncField(rows) {
-  const s = lang() + '#' + rows.map(r => r.id + ':' + (r.avatarId || '') + ':' + r.name + ':' + (r.me ? 1 : 0)).join('|');
+  const s = lang() + '#' + rows.map(r => r.id + ':' + (r.avatarId || '') + ':' + r.name + ':' + (r.me ? 1 : 0) + ':' + (r.team || 0)).join('|');
   if (s === sig) return;
   const keep = new Map(byId); sig = s;
   if (rows.length !== lanesBuilt || lang() !== langBuilt) { trackD = buildTrack(rows.length); lanesBuilt = rows.length; langBuilt = lang(); camSpan.ready = false; }
   byId.clear();
   rows.forEach((r, i) => {
     let c = keep.get(r.id);
-    if (c && c.lang === lang() && c.lane === i && c.label === r.name && c.avatarId === r.avatarId && c.me === !!r.me) { keep.delete(r.id); byId.set(r.id, c); return; }
-    c = new Car(charFor(r.avatarId), i, r.name, !!r.me, r.id);
-    c.label = r.name; c.avatarId = r.avatarId; c.me = !!r.me; c.lang = lang();
+    if (c && c.lang === lang() && c.lane === i && c.label === r.name && c.avatarId === r.avatarId && c.me === !!r.me && c.team === (r.team || 0)) { keep.delete(r.id); byId.set(r.id, c); return; }
+    c = new Car(charFor(r.avatarId), i, r.name, !!r.me, r.id, r.team);
+    c.team = r.team || 0; c.label = r.name; c.avatarId = r.avatarId; c.me = !!r.me; c.lang = lang();
     scene.add(c.root); byId.set(r.id, c);
   });
   for (const c of keep.values()) c.leave();
