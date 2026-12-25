@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.232.0] — 2026-12-25 AEDT — Impostor: the last seconds of the vote have a film of their own
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "countdown before the voting finish on imposter should have an epic animation as well !" **Files:** impostor-count.js and impostor-count.css (NEW), impostor.html, impostor-cine.js, still-here.css and still-here.js (a class renamed), app-common.js (one line, EN and KO), tests/check-v22320.js (NEW), tests/beats.mjs. No Firebase change.
+
+- **Ten** strikes once: "Last chance to vote!" / "마지막 투표 기회예요!". Nine to six only the heart and the dark edge. **Five and four** land, **three, two and one** come harder each time, gold to red, with rings, while the dark closes in. At **zero** two walls slam shut on "TIME'S UP!" / "시간 종료!" with a boom and sparks, and open on the count of the votes.
+- **Clear of the names:** a number stands in the empty part beside them and scrolls with the page; where the names fill a small phone it stands in the top bar. Nothing takes a tap, and a name picked but not tapped again still counts.
+- **The same moment on every device:** the room's clock. Whoever comes in late or back to the tab gets the number that is on, without its slam. Everyone has voted: it goes at once, no wall.
+- **Fast mode:** three, two, one and the walls. **Less motion:** still numbers and a still wall, no flash.
+- **Sounds:** Kenney's slam, tick and boom, with our heartbeat and rise. The same for everyone.
+- **Fixed on the way: Impostor's scenes could not be seen by players who ask for less movement** (since v2.110.0). The "Still here?" card was styled as ".still", the word the scenes use for less movement, so they took the card's opacity 0 (.cine.still, and the new walls). The card is ".still-ask" now. Swept every page: no other pair of parts shares a name; the check fails if one ever does.
+- check-v22320 plays it on a clock of its own; tests/beats.mjs measures sound against slam (within 21 ms).
+- Whole votes played on a private copy, phone and computer sizes, light and dark, EN and KO. No real phone, nobody has listened yet.
+
 ## 🚀 [2.230.0] — 2026-12-25 AEDT — Setting up a game: what opens or swaps moves in its place, and a check that finds sudden changes
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "let's implement this smooth switch where we can and is appropriate". **Files:** stamp.html, fast-victorious.html, impostor.html, tests/swaps.mjs, tests/swap-kit.mjs, tests/check-v22280.js, tests/glide.mjs, tests/run-all.sh. EN + KO, no words changed. No Firebase change.

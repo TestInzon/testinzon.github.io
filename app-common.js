@@ -4287,6 +4287,7 @@ const RRG_STRINGS = {
   "imp.cineReady":     { en: "I'm ready", ko: "준비됐어요" },
   "imp.cineDebate":    { en: "Debate", ko: "토론" },
   "imp.cineDebateSub": { en: "Whose clue didn't fit?", ko: "누구의 단서가 어색했나요?" },
+  "imp.voteLast": { en: "Last chance to vote!", ko: "마지막 투표 기회예요!" },
   "imp.cineVoteSub": { en: "Secret until everyone has voted.", ko: "모두 투표할 때까지 비밀이에요." },
   "imp3d.ask":         { en: "Where shall we play? Tap a place to see it and vote.", ko: "어디에서 할까요? 장소를 누르면 미리 보고 투표해요." },
   "imp3d.voted":       { en: "Your vote is in. Tap another place to change it.", ko: "투표했어요. 다른 장소를 누르면 바꿀 수 있어요." },

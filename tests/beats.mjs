@@ -74,6 +74,15 @@ await Promise.all([(async () => {
   await p.evaluate(() => { FVCine.clear(); const d = document.createElement("div"); d.id = "tpbP"; d.textContent = "0%"; d.style.cssText = "position:fixed;left:300px;top:300px"; document.body.appendChild(d); });
   await beat(p, "Fast & Victorious, the score", 'FVCine.score(document.getElementById("tpbP"), 5)', "#tpbP", { wait: 900 });
 })()]);
+// on its own: the two above keep the computer busy, and a late frame reads as an early sound
+await (async () => {
+  // the last seconds of Impostor's vote (v2.232.0): a number, and the walls at zero
+  const p = await page("/impostor.html"); await p.evaluate(() => { const real = impNowMs; window.tpbAt = 0; window.impNowMs = () => real() + tpbAt; });
+  // two seconds before the number, as in a game; the clock then jumps to its last 60 ms
+  const TICK = "ImpCount.tick({key:tpbK,ends:tpbE,fast:true,still:false,heart(){}})", ready = ms => "new Promise(q=>{ImpCount.stop();tpbAt=0;tpbK='b'+Math.random();tpbE=impNowMs()+4700;" + TICK + ";setTimeout(()=>{tpbAt+=tpbE-impNowMs()-" + (ms + 700) + ";" + TICK + ";setTimeout(q,350)},250)})", at = ms => "tpbAt+=tpbE-impNowMs()-" + (ms + 60) + ";" + TICK;
+  const one = async (name, ms, el, rest) => { await p.evaluate(ready(ms)); await beat(p, name, at(ms), el, { wait: 400, again: ready(ms), rest }); };
+  await one("Impostor, the vote's 3", 3000, '.vc[data-n="3"].hit .vc-num'); await one("Impostor, the vote's 1", 1000, '.vc[data-n="1"].hit .vc-num'); await one("Impostor, the walls at zero", 0, ".vc-wall .vc-time", 900);
+})();
 await b.close(); srv.close();
 if (process.argv.includes("-v") || bad.length) console.log(lines.map(l => "  " + l).join("\n"));
 if (bad.length){ console.log("beats: " + bad.length + " off the beat\n  " + bad.join("\n  ")); process.exit(1); }

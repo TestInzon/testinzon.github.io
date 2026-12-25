@@ -1,0 +1,50 @@
+/* impostor-count.css — v2.232.0 · the last seconds of the vote (impostor-count.js).
+   Only transform and opacity move; nothing here takes a tap. The full-screen
+   layers are 100lvh high, so a phone's address bar can't leave a strip (check-v22220). */
+.vc-near{ position:fixed; top:0; left:0; width:100%; height:100vh; height:100lvh; z-index:1101; pointer-events:none; opacity:0; will-change:transform, opacity; transform:scale(1.5);
+  background:radial-gradient(ellipse at 50% 46%, transparent 46%, rgba(70,6,14,.34) 70%, rgba(24,2,8,.86) 100%); transition:opacity .24s ease, transform .5s cubic-bezier(.2,.8,.2,1); }
+/* the number stands on the page, not on the glass: it scrolls with the names it keeps clear of */
+.vc{ position:absolute; left:0; width:100%; z-index:1102; overflow:hidden; pointer-events:none; }
+.vc-in{ position:absolute; width:0; height:0; font-family:var(--font-comic); line-height:1; color:#FFD24A; }
+.vc-num, .vc-ring, .vc-dark{ position:absolute; left:0; top:0; }
+.vc-dark{ width:1.5em; height:1.5em; margin:-.75em 0 0 -.75em; background:radial-gradient(circle, rgba(6,9,22,.86) 0%, rgba(6,9,22,.62) 42%, rgba(6,9,22,0) 70%); }
+.vc-num{ width:2em; height:1em; margin:-.5em 0 0 -1em; text-align:center; font-weight:400; transform:rotate(var(--tilt)); -webkit-text-stroke:.075em #0A0D14; paint-order:stroke fill; text-shadow:.045em .055em 0 #0A0D14; }
+.vc-ring{ width:1.1em; height:1.1em; margin:-.55em 0 0 -.55em; box-sizing:border-box; border:.035em solid currentColor; border-radius:50%; opacity:0; }
+.vc-line{ position:absolute; left:-46vw; width:92vw; top:calc(var(--s) * .5 + 8px); font-size:clamp(1.15rem, 5vw, 1.7rem); text-align:center; letter-spacing:.03em; color:#FFF; }
+.vc-line span{ display:inline-block; padding:.28em .7em .24em; background:#0A0D14; border-radius:10px; }
+.vc[data-n="3"] .vc-in{ color:#FFB02E; } .vc[data-n="2"] .vc-in{ color:#FF7A2A; } .vc[data-n="1"] .vc-in{ color:#FF4436; }
+.vc.hit .vc-num{ animation:vcSlam .2s cubic-bezier(.2,1.25,.35,1) both; }
+.vc.hit .vc-dark{ animation:vcIn .12s ease-out both; }
+.vc.hit .vc-ring{ animation:vcRing .56s cubic-bezier(.15,.7,.3,1) .05s both; } .vc.hit .vc-ring.two{ animation-duration:.8s; animation-delay:.13s; }
+.vc.hit .vc-line{ animation:vcIn .3s ease-out .16s both; }
+.vc[data-n="2"].hit .vc-in, .vc[data-n="1"].hit .vc-in{ animation:vcTremble .11s linear .32s 5; }
+.vc.out .vc-in{ animation:vcOut .18s ease-in both; }
+@keyframes vcSlam{ from{ opacity:0; transform:scale(2.1) rotate(calc(var(--tilt) * -2)); } 35%{ opacity:1; } to{ opacity:1; transform:rotate(var(--tilt)); } }
+@keyframes vcIn{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes vcOut{ to{ opacity:0; transform:scale(1.3); } }
+@keyframes vcRing{ from{ opacity:.95; transform:scale(.55); } to{ opacity:0; transform:scale(1.75); } }
+@keyframes vcTremble{ 0%,100%{ transform:none; } 25%{ transform:translate(-.012em,.008em); } 75%{ transform:translate(.012em,-.008em); } }
+/* zero: two walls slam shut and open again on the count of the votes */
+.vc-wall{ position:fixed; top:0; left:0; width:100%; height:100vh; height:100lvh; z-index:1503; overflow:hidden; pointer-events:none; }
+.vc-half{ position:absolute; left:0; width:100%; height:calc(50% + 1px); will-change:transform; }
+.vc-half.up{ top:0; background:linear-gradient(180deg, #030814 0%, #0C2147 100%); animation:vcUp .3s linear both; }
+.vc-half.down{ bottom:0; background:linear-gradient(0deg, #030814 0%, #0C2147 100%); animation:vcDown .3s linear both; }
+.vc-seam{ position:absolute; left:0; width:100%; top:50%; height:6px; margin-top:-3px; background:linear-gradient(90deg, transparent, #FFD24A 22%, #FFF3C4 50%, #FFD24A 78%, transparent); animation:vcSeam .34s cubic-bezier(.15,.8,.3,1) .12s both; }
+.vc-time{ position:absolute; left:4%; width:92%; top:50%; height:1.2em; margin-top:-.6em; line-height:1.2; text-align:center; font-family:var(--font-comic); font-weight:400; font-size:clamp(3rem, 17vw, 9rem); letter-spacing:.02em; color:#FFD24A;
+  -webkit-text-stroke:.07em #0A0D14; paint-order:stroke fill; text-shadow:.045em .055em 0 #0A0D14; animation:vcTime .2s cubic-bezier(.2,1.25,.35,1) .07s both; }
+.vc-flash{ position:absolute; inset:0; background:#FFF1C9; opacity:0; animation:vcFlash .34s ease-out .12s; }
+.vc-wall.open .vc-half.up{ animation:vcUpOff .34s cubic-bezier(.4,0,.2,1) both; } .vc-wall.open .vc-half.down{ animation:vcDownOff .34s cubic-bezier(.4,0,.2,1) both; }
+.vc-wall.open :is(.vc-spark){ display:none; } .vc-wall.open :is(.vc-seam, .vc-time){ animation:vcOut .16s ease-in both; } .vc-wall.open .vc-flash{ animation:none; }
+/* they meet at 120 ms (40%), spring back a finger's breadth and stay shut */
+@keyframes vcUp{ 0%{ transform:translateY(-101%); animation-timing-function:cubic-bezier(.5,0,.9,.5); } 40%{ transform:none; animation-timing-function:ease-out; } 58%{ transform:translateY(-1.6%); animation-timing-function:ease-in; } 78%, 100%{ transform:none; } }
+@keyframes vcDown{ 0%{ transform:translateY(101%); animation-timing-function:cubic-bezier(.5,0,.9,.5); } 40%{ transform:none; animation-timing-function:ease-out; } 58%{ transform:translateY(1.6%); animation-timing-function:ease-in; } 78%, 100%{ transform:none; } }
+@keyframes vcUpOff{ to{ transform:translateY(-101%); } }
+@keyframes vcDownOff{ to{ transform:translateY(101%); } }
+/* sparks off the seam */
+.vc-spark{ position:absolute; left:var(--x); top:50%; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50% 0; background:#FFE08A; opacity:0; animation:vcSpark .62s cubic-bezier(.12,.7,.35,1) .12s both; }
+@keyframes vcSpark{ 0%{ opacity:1; transform:scale(1.5); } 100%{ opacity:0; transform:translate(var(--dx), var(--dy)) rotate(200deg) scale(.4); } }
+@keyframes vcSeam{ from{ opacity:0; transform:scaleX(.1); } to{ opacity:1; transform:none; } }
+@keyframes vcTime{ from{ opacity:0; transform:scale(1.9); } 35%{ opacity:1; } to{ opacity:1; transform:none; } }
+@keyframes vcFlash{ 0%{ opacity:.5; } 100%{ opacity:0; } }
+.vc-wall.still *{ animation:none !important; }
+@media (prefers-reduced-motion: reduce){ .vc *, .vc-wall *{ animation:none !important; } .vc-near{ transition:none; } }

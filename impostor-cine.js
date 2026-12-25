@@ -513,6 +513,11 @@
     const left = typeof ends === "number" ? ends - at : Infinity, last = left > 0 && left <= 10000;
     if (mood) mood.classList.toggle("fast", last);
     if (now && !now.soft) return;   // a scene has its own sound
+    // The vote's last seconds have a film and a heart of their own (impostor-count.js).
+    if (phase === "vote" && typeof ends === "number" && window.ImpCount){
+      ImpCount.tick({ key: impState.code + ":" + (room.round || 0) + ":" + (imp.day || 1), ends: ends, fast: !impCinematic(room), still: still(), heart: function(soft){ sfx("heart", { soft: soft }); } });
+      if (left <= (impCinematic(room) ? 10200 : 3200)) return;
+    }
     if (phase === "vote" || phase === "steal"){
       const every = last ? 620 : 1150, t0 = performance.now();
       if (t0 - heartAt >= every && (last || beats < (phase === "steal" ? 8 : 5))){ heartAt = t0; beats++; sfx("heart", { soft: !last }); }
@@ -539,6 +544,7 @@
     if (!loadedSounds && window.TPSfx && window.TPSfx.preloadClips){ loadedSounds = true; window.TPSfx.preloadClips(Object.keys(CLIPS).map(function(k){ return CLIPS[k][0]; }).concat(Object.keys(BEDS))); }
     bed();
     const was = last && last.code === impState.code ? last : null, is = last = snap(room), imp = room.imp || {};
+    if (window.ImpCount && was && was.phase === "vote" && is.phase !== "vote") ImpCount.over();
     setMood(is.phase === "night" ? "night" : is.phase === "vote" ? "vote" : is.phase === "steal" ? "steal" : "");
     if (now && now.refresh) now.refresh();
     if (!was) return;   // the first draw is never a scene
@@ -615,7 +621,7 @@
   function reset(keep){
     waiting = [];
     if (now) close(true);
-    if (!keep){ last = null; if (root) setMood(""); }
+    if (!keep){ last = null; if (root) setMood(""); if (window.ImpCount) ImpCount.stop(); }
     bed();
   }
   document.addEventListener("visibilitychange", function(){ if (document.hidden && now && now.hide) now.hide(); });

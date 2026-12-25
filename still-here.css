@@ -1,28 +1,28 @@
 /* still-here.css — v2.110.0 · the "Still here?" card (still-here.js):
    the cover art's look, on the three game pages. */
-.still{ position:fixed; inset:0; box-shadow:0 160px 0 rgba(10,12,18,.62); z-index:1500; display:flex; align-items:center; justify-content:center; padding:18px;
+.still-ask{ position:fixed; inset:0; box-shadow:0 160px 0 rgba(10,12,18,.62); z-index:1500; display:flex; align-items:center; justify-content:center; padding:18px;
   background:rgba(10,12,18,.62); opacity:0; transition:opacity .2s ease; }
-.still[hidden]{ display:none; }
-.still.on{ opacity:1; }
+.still-ask[hidden]{ display:none; }
+.still-ask.on{ opacity:1; }
 .still-card{ width:min(360px, 100%); max-height:calc(100dvh - 36px); overflow:auto; box-sizing:border-box; padding:24px 22px 26px; text-align:center;
   background:#FFF; color:#101114; border:3px solid #101114; border-radius:20px; box-shadow:7px 7px 0 #101114;
   transform:translateY(26px) scale(.86) rotate(-2deg); transition:transform .38s cubic-bezier(.2,1.5,.4,1); }
-.still.on .still-card{ transform:none; }
+.still-ask.on .still-card{ transform:none; }
 html[data-theme="dark"] .still-card{ background:#171C26; color:#FFF; box-shadow:7px 7px 0 #000; }
 .still-face{ position:relative; width:128px; height:128px; margin:0 auto 14px; }
 .still-face svg{ position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
 .still-face circle{ fill:none; }
 .still-track{ stroke:#101114; stroke-width:15; }
 .still-ring{ stroke:#FFC21A; stroke-width:9; stroke-dasharray:101; stroke-linecap:butt; transition:stroke-dashoffset 1s linear; }
-.still.late .still-ring{ stroke:#E8352B; }
-.still[data-mode="asked"] .still-ring{ stroke:#8A93A3; stroke-dashoffset:0 !important; transition:none; }
+.still-ask.late .still-ring{ stroke:#E8352B; }
+.still-ask[data-mode="asked"] .still-ring{ stroke:#8A93A3; stroke-dashoffset:0 !important; transition:none; }
 .still-av{ position:absolute; inset:18px; border-radius:50%; overflow:hidden; background:#FFF; }
 .still-av img{ display:block; width:100%; height:100%; object-fit:cover; }
-.still[data-mode="asked"] .still-av img{ filter:grayscale(1); }
+.still-ask[data-mode="asked"] .still-av img{ filter:grayscale(1); }
 .still-n{ position:absolute; right:-4px; bottom:-2px; min-width:40px; height:40px; box-sizing:border-box; padding:0 7px; line-height:35px; border-radius:20px;
   background:#1450C8; color:#FFF; border:3px solid #101114; font-size:1.1rem; font-weight:800; font-variant-numeric:tabular-nums; }
 .still-n:empty{ display:none; }
-.still.late .still-n{ background:#D92D20; }
+.still-ask.late .still-n{ background:#D92D20; }
 .still-t{ margin:0 0 8px; font-family:"Bangers", "Black Han Sans", "Noto Sans KR", "Lexend", sans-serif; font-weight:400; font-size:2rem; line-height:1.1; letter-spacing:.03em; }
 .still-p{ margin:0 0 18px; font-size:1rem; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; }
 .still-btns{ display:flex; flex-direction:column; gap:12px; }
@@ -30,6 +30,6 @@ html[data-theme="dark"] .still-card{ background:#171C26; color:#FFF; box-shadow:
 .still-btns .still-yes{ background:#FFC21A; color:#101114; }
 .still-btns button[hidden]{ display:none; }
 @media (prefers-reduced-motion:reduce){
-  .still, .still-card, .still-ring{ transition:none; }
+  .still-ask, .still-card, .still-ring{ transition:none; }
   .still-card{ transform:none; }
 }

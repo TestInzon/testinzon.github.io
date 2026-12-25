@@ -32,7 +32,7 @@
   function build(){
     if (el) return;
     el = document.createElement("div");
-    el.className = "still"; el.hidden = true;
+    el.className = "still-ask"; el.hidden = true;
     el.innerHTML =
       '<div class="still-card" role="alertdialog" aria-modal="true" aria-labelledby="stillT" aria-describedby="stillP">' +
         '<div class="still-face"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="still-track" cx="60" cy="60" r="52"/><circle class="still-ring" cx="60" cy="60" r="52" pathLength="100"/></svg><span class="still-av"></span><b class="still-n" aria-hidden="true"></b></div>' +
