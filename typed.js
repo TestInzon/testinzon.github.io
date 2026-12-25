@@ -76,11 +76,11 @@
 
   /* The box itself. Goes on before anything else listens to it, so that what stayed out counts nowhere. */
   function watch(box, told){
-    var J = judge({ now: function(){ return performance.now(); }, told: told }), was = null, clip = "", log = [];
-    function look(){ return { v: box.value, s: box.selectionStart, e: box.selectionEnd }; }
+    var J = judge({ now: function(){ return performance.now(); }, told: told }), was = null, clip = "", log = [], seen = [];
+    function look(){ var l = { v: box.value, s: box.selectionStart, e: box.selectionEnd }; seen.push(l); if (seen.length > 40) seen.shift(); return l; }
     box.setAttribute("writingsuggestions", "false");   // the browser's own half sentences; a keyboard's suggestions stay
     box.addEventListener("paste", function(e){ try { clip = e.clipboardData.getData("text/plain"); } catch(x){ clip = ""; } });
-    box.addEventListener("compositionstart", function(){ J.sync(box.value); J.begin(box.value); });
+    box.addEventListener("compositionstart", function(){ look(); J.sync(box.value); J.begin(box.value); });
     box.addEventListener("compositionend", function(){ J.end(); });
     box.addEventListener("beforeinput", function(e){
       was = look(); J.sync(was.v);
@@ -96,7 +96,8 @@
       was = null;
       if (back === null) return;
       box.value = back;
-      var at = back === a.v ? a.s : back.length; try { box.setSelectionRange(at, at); } catch(x){}
+      var then = seen.filter(function(l){ return l.v === back; }).pop(), at = then ? then.e : back.length;   // the cursor where it stood, after what was marked
+      try { box.setSelectionRange(at, at); } catch(x){}
       e.stopImmediatePropagation();
       box.dispatchEvent(new Event("input", { bubbles: true }));   // the counters, the race and the draft go by what stands there now
     });

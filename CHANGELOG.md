@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.372.0] — 2026-12-26 AEDT — Fast & Victorious: the cursor stays where it was
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.369.0, found by playing it on Test. **Files:** typed.js, tests/typed.mjs. No Firebase change.
+
+- When pasted or spoken words stayed out, the cursor could stand at the start of the box, so typing went on in the wrong place. It stands where it was now, behind anything that was marked.
+
 ## 🚀 [2.371.0] — 2026-12-26 AEDT — Small faults on the pages around the games
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: the stress test of "everything else we haven't done", second part. **Files:** leave-seat.js, goals.js, index.html, app-common.js, origin.html, app.css. **Check:** tests/check-v23710.js. No Firebase change.
