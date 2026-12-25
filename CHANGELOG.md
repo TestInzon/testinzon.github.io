@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.385.0] — 2026-12-26 AEDT — Cleaner pictures for two race tracks
+
+- The seven tracks' still pictures drawn anew: Harvest and Blossom valley no
+  longer cut the wheels off the cars in front in a wide window.
+- The check of the tracks' shapes (v2.376.0) had lost its file to another
+  release with the same number; it is back as check-v23760-tracks.js.
+
 ## 🚀 [2.384.0] — 2026-12-26 AEDT — My house: the four tabs fit their frame on computers, too
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.381.0. **Files:** house.css, tests/pressable.mjs, tests/vehicles.mjs. No Firebase change.
