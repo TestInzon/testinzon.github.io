@@ -75,5 +75,5 @@ const said = [];
   said.push(`${lang} ${hide}%: ` + ["easy", "medium", "hard"].map(d => `${d} ${got[d + "S"].toFixed(2)} s a word (${got[d].toFixed(2)})`).join(", "));
   check(`${lang}, ${hide}% hidden: medium is an average person, easy slower, hard faster`, Math.abs(got.medium - 1) < .07 && got.easy > 1.35 && got.easy < 1.65 && got.hard > .55 && got.hard < .75, got); }));
 check("a wrong tap costs a computer player the same rest", B.delay("medium", 0, "en", 2, () => .5) - B.delay("medium", 0, "en", 0, () => .5) === 2000);
-check("the rest goes into its next try, and its slips count once a word, as anybody's", /stBotWordDelayMs\(sim\.difficulty, stBotReads\(sim\), sim\.lang, sim\.wrongs\)/.test(fn("botTick")) && /if \(!sim\.wrongs\) sim\.facts\.slips\+\+; sim\.wrongs = \(sim\.wrongs \|\| 0\) \+ 1;/.test(fn("botTick")));
+check("the rest goes into its next try, and its slips count once a word, as anybody's", /stBotWordDelayMs\(sim\.difficulty, stBotReads\(sim\), sim\.lang, wrongs\)/.test(fn("botNext")) && /botNext\(botId, sim, sim\.wrongs\)/.test(fn("botTick")) && /if \(!sim\.wrongs\) sim\.facts\.slips\+\+; sim\.wrongs = \(sim\.wrongs \|\| 0\) \+ 1;/.test(fn("botStep")));
 console.log(said.join("\n")); console.log(`check-v23100: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

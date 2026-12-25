@@ -13,7 +13,7 @@ vm.runInContext(st.slice(st.indexOf("//__ST_PURE_START__"), st.indexOf("//__ST_P
 // 1 — points
 check("words in a row: 10 a word, 15 from the 5th, 20 from the 10th", [1, 4, 5, 9, 10, 40].map(c.pts).join() === "10,10,15,15,20,20");
 check("the rules line says what the numbers are", ["10 points a word", "30 a verse", "5 more from the 5th", "10 more from the 10th"].every(t => app.includes(t)) && c.S.word === 10 && c.S.verse === 30);
-check("bots earn the same way", /sim\.points \+= stWordPoints\(sim\.run\)/.test(fn("botTick")) && /else \{ sim\.run = 0;/.test(fn("botTick")));
+check("bots earn the same way", /sim\.points \+= stWordPoints\(sim\.run\)/.test(fn("botStep")) && /else \{ sim\.run = 0;/.test(fn("botStep")));
 check("no word is scored outside the one function", !/\+= ST_SCORES\.word/.test(st));
 
 // 3 — rounds carry on

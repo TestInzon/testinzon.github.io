@@ -377,10 +377,11 @@ var AWAY_GAP_MS = 2500;
 var fresh = true, beat = Date.now(), naps = 0, asking = null, askedFor = "", heardAt = Date.now(), restUntil = 0;
 function heard(){ fresh = true; beat = heardAt = Date.now(); }
 function doubt(){ fresh = false; naps++; }
-function known(){ if (Date.now() - beat > AWAY_GAP_MS){ doubt(); beat = Date.now(); } return fresh; }
+function known(){ if (typeof mpState !== "undefined" && mpState.alone) return true;   /* v2.398.0: that room is in this page */
+  if (Date.now() - beat > AWAY_GAP_MS){ doubt(); beat = Date.now(); } return fresh; }
 function here(){
   var mp = typeof mpState !== "undefined", s = mp ? mpState : typeof impState !== "undefined" ? impState : null, r = s && s.room;
-  if (!r || !s.roomRef || !s.playerId || s.leaving) return null;
+  if (!r || !s.roomRef || !s.playerId || s.leaving || s.alone) return null;
   var imp = r.imp || {};
   return { ref: s.roomRef.child("players/" + s.playerId + "/tk"), lobby: r.status === "lobby", at: [mp ? s.roomCode : s.code, r.status, r.round || 1, !!r.gate, imp.phase || "", imp.day || 0].join("|") };
 }

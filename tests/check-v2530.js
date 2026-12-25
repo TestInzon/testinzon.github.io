@@ -84,7 +84,7 @@ w.advance(11000);
 check("no note in the first seconds", !w.T.state().busy);
 w.advance(6000);
 check("after 12s without a connection: the busy note shows", w.T.state().busy && w.doc.note.classList.contains("on"));
-check("it says it's still connecting, not that it's crowded (v2.249.0: nothing said so), and that solo still works", /^Still connecting you/.test(w.doc.note.kids["tpc-t"].textContent) && /Solo practice/.test(w.doc.note.kids["tpc-s"].textContent));
+check("it says it's still connecting, not that it's crowded (v2.249.0: nothing said so), and that solo still works", /^Still connecting you/.test(w.doc.note.kids["tpc-t"].textContent) && /Single player/.test(w.doc.note.kids["tpc-s"].textContent));
 const before = db.onCalls; w.advance(20000);
 check("it retries by itself", db.onCalls > before);
 const b2 = db.onCalls; w.doc.note.kids["tpc-b"].click();
@@ -102,7 +102,7 @@ const ac = read("app-common.js"), o = read("origin.html"), fv = read("fast-victo
 check("hub pages: connected only while signed in", /TPConn\.attach\(RRG\._db, \{ wanted: function\(\)\{ return !!RRG\.user; \}, plain: rrgIsSigninPage, who: function\(\)\{ return RRG\.user && RRG\.user\.uid; \}, token:/.test(ac));
 check("Origin: connected only for a signed-in reader", /TPConn\.attach\(tpDB\(\), \{ wanted: function\(\)\{ return !!uid; \}, who: function\(\)\{ return uid; \}, token:/.test(o));
 for (const [n, s] of [["F&V", fv], ["Stamp", st]]){
-  check(n + ": a match or lobby holds the connection", /window\.__tpConnHold = function\(\)\{ return !!\(mpState && mpState\.active\); \};/.test(s));
+  check(n + ": a match or lobby holds the connection", /window\.__tpConnHold = function\(\)\{ return !!\(mpState && mpState\.active && !mpState\.alone\); \};/.test(s));
   // v2.134.0: they ask through RRG.roomsOpen (TPConn.open), which also says why when there is no way in.
   check(n + ": create, join and restore ask for it", /async function mpCreateRoom\(\)\{[\s\S]{0,700}await RRG\.roomsOpen\(mpSetStatus, \$\("mpCreateBtn"\)\)/.test(s) && /async function mpJoinRoom\(\)\{[\s\S]{0,900}await RRG\.roomsOpen\(mpSetStatus, \$\("mpJoinBtn"\)\)/.test(s) && /rrgSessionGet\(\) \|\| window\.sessionStorage\.getItem\("rrgCreateInvite"\)/.test(s));
 }

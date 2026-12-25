@@ -122,7 +122,8 @@ function tick(room){
   if (!on){ hide(); return Infinity; }
   var at = due(room, now, away), st = state(room, now, away), final = page.final(room);
   var open = !page.hold(room, now), manage = page.manage(), mine = (room.players[me] || {}).rd === (room.round || 1);
-  var alone = st.need.length === 1 && st.need[0] === me, key = room.beatEndsAt + "|" + (room.round || 1);
+  var solo = !!(page.alone && page.alone());   /* v2.398.0, alone with bots (alone.js): nobody to be ready for, so the buttons say what they do */
+  var alone = !solo && st.need.length === 1 && st.need[0] === me, key = room.beatEndsAt + "|" + (room.round || 1);
   if (shown.key !== key || shown.open !== open) shown = { key: key, open: open, at: Date.now() };
   /* whoever waits for the next match has nothing to be ready for (late.js) */
   if (root.TPLate && root.TPLate.is(room, me) && !manage){ hide(); return at; }
@@ -130,21 +131,24 @@ function tick(room){
   bar.classList.toggle("podium", !open);
   bar.classList.toggle("alone", alone);
   bar.classList.toggle("final", final);
+  bar.classList.toggle("solo", solo);
   var btn = $("rdBtn");
-  set(btn, "hidden", !open);
+  set(btn, "hidden", !open || solo);
   set($("rdTop"), "hidden", !open);
   html(btn, RRG.label(mine ? "imp.readyUndo" : "rd.btn"));
   btn.setAttribute("aria-pressed", mine ? "true" : "false");
   btn.classList.toggle("primary", !mine);
-  html($("rdSeats"), alone ? "" : faces(room, st));
+  html($("rdSeats"), alone || solo ? "" : faces(room, st));
   /* The host's button: the host's and co-hosts', or with none of them there, that of
      whoever is Ready. Once Ready is pressed it is the one that stands out. */
   var gone = !st.all && lost(room), may = manage || (gone && mine);
   [].forEach.call($("rdHost").querySelectorAll(".rd-now"), function(b){
     b.classList.toggle("hidden", !may || b.hasAttribute("data-final") !== final);
-    b.classList.toggle("primary", open && mine);
+    b.classList.toggle("primary", solo ? !final : open && mine);
+    if (final && b.hasAttribute("data-final")){ var k = solo ? "sd.changeVerses" : "rd.toLobby"; if (b.getAttribute("data-i18n") !== k){ b.setAttribute("data-i18n", k); b.textContent = t(k); } }
   });
-  set($("rdNote"), "textContent", st.all ? t(alone ? (final ? "rd.goLobby" : "rd.goNext") : "rd.all") :
+  [].forEach.call($("rdHost").querySelectorAll("button:not(.rd-now)"), function(b){ b.classList.toggle("primary", solo); });   /* Play again from the beginning */
+  set($("rdNote"), "textContent", solo ? (final ? "" : t("rd.aloneNext")) : st.all ? t(alone ? (final ? "rd.goLobby" : "rd.goNext") : "rd.all") :
     alone ? t(final ? "rd.aloneLobby" : "rd.aloneNext") :
     gone ? t("rd.hostAway") : mine ? waits(room, st) : t(final ? "rd.countLobby" : "rd.countNext", { n: st.ready.length, total: st.need.length }));
   set(bar, "hidden", !open && !manage);

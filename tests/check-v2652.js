@@ -11,7 +11,7 @@ const i = css.indexOf("@media (max-width:699px){");
 let depth = 0, j = i;
 for (; j < css.length; j++){ if (css[j] === "{") depth++; else if (css[j] === "}"){ depth--; if (depth === 0) break; } }
 const phone = i < 0 ? "" : css.slice(i, j);
-const corner = phone.search(/\.seat-card:has\(\.row-menu-btn\):has\(\.bot-remove\) \.seat-main,\s*body\.game-page #lobbyPanel\.lv3 \.seat-card:has\(\.row-menu-btn\) \.seat-main\{ padding-right:26px; \}/);
+const corner = phone.search(/\.seat-card:has\(\.row-menu-btn\):has\(\.bot-remove\) \.seat-main,\s*body\.game-page :is\(#lobbyPanel, #soloPlayers\)\.lv3 \.seat-card:has\(\.row-menu-btn\) \.seat-main\{ padding-right:26px; \}/);
 const fr = phone.indexOf(".seat-card:has(button[data-addfriend]) .seat-main{ padding-right:30px; }");
 check("phone: room kept beside Stamp's ⋯", corner > 0);
 // v2.92.0: with no ⋯ on the card, the ✕ sits on the card's corner, clear of the name.

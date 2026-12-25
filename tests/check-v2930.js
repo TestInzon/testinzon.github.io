@@ -33,7 +33,7 @@ check("no seat reset is written by hand", (st.match(/\+ "\/stVerse"\] =/g) || []
 
 // 4 — solo ends when done; a room ends when nobody is left to play
 check("finishing or skipping the last verse can end a solo round", /stSoloMaybeDone\(\)/.test(fn("stCompleteVerse")) && /stSoloMaybeDone\(\)/.test(fn("stSkipVerse")));
-{ const c = {}; vm.createContext(c);
+{ const c = { mpState: { bots: {}, roomCode: "A" } }; vm.createContext(c);
   vm.runInContext("function mpPlayerEntries(r){ return r.p; }\n" + ["stSeatDone", "stSeatsIn", "stAllDone"].map(fn).join("\n"), c);
   const R = p => ({ stampRound: { verses: [1, 2] }, p });
   check("one still stamping: the round goes on", !c.stAllDone(R([{ stVerse: 2 }, { stVerse: 1 }])));

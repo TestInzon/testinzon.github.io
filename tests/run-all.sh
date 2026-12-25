@@ -35,7 +35,8 @@ wait
 # Last, whole matches with the 3D on: a count or a round downloads nothing that wasn't there before;
 # pasted and spoken words stay out of a race, typed ones never do
 ( one node tests/ahead.mjs ) &
-( one node tests/typed.mjs ) &
+# and matches alone with bots, which never reach Firebase
+( one node tests/typed.mjs; one node tests/alone.mjs ) &
 # every vehicle on every track, as everybody sees it, and fair
 ( one node tests/vehicles.mjs ) &
 wait

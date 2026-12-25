@@ -28,7 +28,7 @@ const reply = (status, body) => () => ({ ok: status < 300, status, text: async (
   const cases = [["full", full, /^Lots of people are playing/, /^지금 함께하는 분이 많아요/], ["places free, a line that won't open", reply(200), /^Still connecting you/, /^아직 연결하는 중/], ["no answer at all", () => { throw new Error("net"); }, /^Still connecting you/, /^아직 연결하는 중/], ["not allowed to look", reply(401), /^Still connecting you/, /^아직 연결하는 중/],
     ["used up, by its number", reply(402), /closed until early next month/, /다음 달 초에 다시 열려요/], ["used up, by its words", reply(503, '{"error":"Your database has exceeded its bandwidth quota"}'), /closed until early next month/, /다음 달 초에 다시 열려요/],
     ["down", reply(503, '{"error":"unavailable"}'), /isn't available right now/, /지금은 함께 플레이할 수 없어요/]];
-  for (const [name, answer, en, ko] of cases) for (const [lang, re, alone, cant] of [["en", en, /Solo practice .*Origin/, /can't load right now/], ["ko", ko, /혼자 연습.*Origin은 (계속 )?할 수 있어요/, /지금은 불러올 수 없어요/]]){
+  for (const [name, answer, en, ko] of cases) for (const [lang, re, alone, cant] of [["en", en, /Single player.*bots.*Origin/, /can't load right now/], ["ko", ko, /혼자 플레이.*봇.*Origin은 (계속 )?할 수 있어요/, /지금은 불러올 수 없어요/]]){
     const w = world(lang, answer); let got = null; w.T.open().then(v => got = v); await w.go(9000);
     check(name + " " + lang + ": nothing is said in the first seconds", w.note() === "" && got === null); await w.go(9000);
     check(name + " " + lang + ": the reason, and what still works", re.test(w.note()) && alone.test(w.note()) && got === false && re.test(w.T.says()));

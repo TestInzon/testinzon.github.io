@@ -14,6 +14,31 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.398.0] — 2026-12-26 AEDT — Bots in single player
+
+- **Asked by:** the owner, 26 Dec 2026: "Can they still do single player things
+  and single player games or multiplayer with bots?", "Maybe bots can be added
+  in the single player mode as well."
+- ✨ In Single player, Fast & Victorious and Stamp the Word have the lobby's own
+  Players part before the verses: Add bot, then Easy, Medium or Hard, up to nine.
+  With a bot the button says Start match, and the match is a room's: the race
+  with everybody in it, the round's badges, the results and the podium. Without
+  one, playing alone is what it was.
+- 🛡️ Such a match runs on the player's own device (alone.js keeps the room in
+  the page's memory). It takes none of the 100 places and needs no line, so it
+  works while the site is full or the internet is gone. A refresh goes on where
+  the match was.
+- ⚡ Once every person in a round is done, in a room too, the bots no longer
+  keep them waiting for minutes: the rest of their time runs by in about four
+  seconds. Each ends with the words and the time it would have had.
+- Shells are those of a round alone; a bot is never company. No chat, code or
+  lobby: a match starts from the set-up and ends there, with the same bots.
+- No Firebase change. Revert point: v2.397.0.
+- **Checks:** check-v23980, tests/alone.mjs (new, in run-all). On the private
+  copy with an account: site full, line gone, line dropped, closed at the
+  results, refreshed five times, left, played again; English and Korean, 344 px
+  to a computer. Real phones unchecked.
+
 ## 🚀 [2.397.0] — 2026-12-26 AEDT — Reviews and mock tests ask for typed or spoken words
 
 - **Asked by:** the owner, 26 Dec 2026, asked whether Reviews and mock tests should refuse pasted text, since reviews

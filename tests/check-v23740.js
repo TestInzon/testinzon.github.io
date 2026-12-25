@@ -78,7 +78,7 @@ const at = (t, off = -660) => ({ now: t, day: C.dayNo(t, off), stamp: t }), all 
   // 4. Where it is called from
   const app = read("app-common.js"), fv = read("fast-victorious.html"), st = read("stamp.html"), sh = read("shells.js");
   check("the account's achievements are looked through once a page", /if \(firstSeen && window\.TPShells\) TPShells\.badges\(RRG\.achievements\)/.test(app));
-  check("leaving after a finished round pays for it, before the seat goes", /sdLeaveShells\(room\);\n  mpState\.leaving = true/.test(fv) && /const myId = mpState\.playerId;\n  stLeaveShells\(room\);/.test(st));
+  check("leaving after a finished round pays for it, before the seat goes", /sdLeaveShells\(room\);\n  if \(mpState\.alone\)\{ TPAlone\.leave\(room\); return; \}\n  mpState\.leaving = true/.test(fv) && /const myId = mpState\.playerId;\n  stLeaveShells\(room\);/.test(st));
   const lv = fv.slice(fv.indexOf("function sdLeaveShells"), fv.indexOf("function sdLeaveShells") + 900); check("only what was handed in, once, by the same key, and bots are nobody", /mpState\.shellsFor === key/.test(lv) && /if \(!mine/.test(lv) && /!ps\[id\]\.isBot/.test(lv));
   check("the fresh start before Live drops what waits, too", /each\("tp_house\|", drop\)/.test(read("fresh.js")) && /DUE = "tp_house\|due\|"/.test(sh));
   check("a new day opens the gift under a page that stands in front", /setInterval\(newDay, 30000\)/.test(sh));

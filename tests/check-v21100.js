@@ -202,7 +202,7 @@ check("a page whose take-on is refused does nothing", R1.on() && !R1.probes && !
   check("a device clock that is wrong by a year changes nothing", (await run({ AAAAAA: P("me", { me: off(0.2) }) }, { AAAAAA: { id: "me", at: T } }, 0, { local: T + 365 * DAY })).gone.length === 0);
   check("a refused look is tried again another day", !!(await run({}, L, 0, { refuse: 1 })).list.AAAAAA);
   check("cleared or gone: off the list", !(await run({}, L)).list.AAAAAA && !(await run({ AAAAAA: P("me", { me: off(2) }) }, L)).list.AAAAAA);
-  GAMES.forEach(f => check(f + ": remembers the rooms it hosts", /if \(mpState\.isHost\) RRG\.hostedRoom\(mpState\.roomCode, mpState\.playerId\);/.test(read(f)))); check("impostor.html: remembers the rooms it hosts", /RRG\.hostedRoom\(impState\.code, impState\.playerId\)/.test(read("impostor.html")));
+  GAMES.forEach(f => check(f + ": remembers the rooms it hosts", /if \(mpState\.isHost && !mpState\.alone\) RRG\.hostedRoom\(mpState\.roomCode, mpState\.playerId\);/.test(read(f)))); check("impostor.html: remembers the rooms it hosts", /RRG\.hostedRoom\(impState\.code, impState\.playerId\)/.test(read("impostor.html")));
 }
 
 // ── 4 · what counts as activity ──

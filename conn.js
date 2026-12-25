@@ -314,9 +314,9 @@
   function texts(){
     var ko = (document.documentElement.lang || "").indexOf("ko") === 0;
     if (navigator.onLine === false) return ko
-      ? { t: "지금 오프라인이에요.", s: "혼자 연습과 Origin은 계속 할 수 있어요. 다시 연결되면 바로 이어져요." }
-      : { t: "You're offline right now.", s: "Solo practice and Origin still work. Everything picks up again when you're back online." };
-    var solo = { en: "Solo practice in Stamp the Word and Fast & Victorious still works, and so does Origin.", ko: "말씀 도장과 빠른 승리의 혼자 연습, 그리고 Origin은 계속 할 수 있어요." };
+      ? { t: "지금 오프라인이에요.", s: "혼자 플레이(봇과도 가능)와 Origin은 계속 할 수 있어요. 다시 연결되면 바로 이어져요." }
+      : { t: "You're offline right now.", s: "Single player, with or without bots, and Origin still work. Everything picks up again when you're back online." };
+    var solo = { en: "Single player in Stamp the Word and Fast & Victorious still works, with bots too, and so does Origin.", ko: "말씀 도장과 빠른 승리의 혼자 플레이(봇과도 가능), 그리고 Origin은 계속 할 수 있어요." };
     var alone = ko ? solo.ko : solo.en;
     /* Signed in: solo results go to the account, and can't get there. */
     var acct = !who() ? "" : ko ? "계정은 안전하지만, 그때까지의 결과와 변경은 저장되지 않아요. " : "Your account is safe, but results and changes until then won't be saved. ";
@@ -328,8 +328,8 @@
       : { t: "Playing together isn't available right now. Please try again later.", s: acct + alone, b: "Try now" };
     /* Signed in, everything but rooms goes on by plain request (v2.153.0). */
     var rest = ko
-      ? (who() && reached ? "혼자 연습과 Origin은 그대로 되고 모두 저장돼요." : "혼자 연습과 Origin은 할 수 있어요.")
-      : (who() && reached ? "Solo practice and Origin work, and everything is saved." : "Solo practice and Origin still work.");
+      ? (who() && reached ? "혼자 플레이(봇과도 가능)와 Origin은 그대로 되고 모두 저장돼요." : "혼자 플레이(봇과도 가능)와 Origin은 할 수 있어요.")
+      : (who() && reached ? "Single player, with bots too, and Origin work, and everything is saved." : "Single player, with bots too, and Origin still work.");
     if (crowd) return ko
       ? { t: "지금 함께하는 분이 많아요!", s: "누군가 나가면 바로 자리가 나요. 계속 시도하고 있어요. " + rest, b: "지금 다시 시도" }
       : { t: "Lots of people are playing right now!", s: "A place opens as soon as someone leaves. We keep trying for you. " + rest, b: "Try now" };

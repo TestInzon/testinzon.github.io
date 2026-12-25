@@ -37,7 +37,7 @@ function world({ lang = "en", taken = 0, answers = true, user = "me" } = {}){
     for (const [name, o, re] of [["full", { taken: 99 }, LOTS], ["half taken", { taken: 50 }, LOTS], ["20 taken", { taken: 20 }, LINE], ["nobody else there", { taken: 0 }, LINE], ["no answer at all", { taken: 99, answers: false }, LINE]]){
       const w = world(Object.assign({ lang, user }, o)); w.silent(false); w.attach(); const early = await w.go(11000), said = await w.go(9000);
       check(who + ", " + name + ": nothing in the first seconds, then the right words from the start", !early.length && said.length > 0 && said.every(s => re.test(s)));
-      check("  says what works meanwhile", lang === "en" ? /Solo practice and Origin/.test(w.say()) : /혼자 연습과 Origin/.test(w.say()));
+      check("  says what works meanwhile", lang === "en" ? /Single player, with bots too, and Origin/.test(w.say()) : /혼자 플레이\(봇과도 가능\)와 Origin/.test(w.say()));
       check("  saved only when signed in and answered", /everything is saved|모두 저장돼요/.test(w.say()) === !!(user && w.answers)); check("  no dash", !/[—–]/.test(w.say()));
     }
   }

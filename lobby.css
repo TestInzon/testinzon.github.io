@@ -163,22 +163,22 @@ body.game-page #stageMain #lobbyPanel.lv3 .lv3-pop .invite-send-row button{ widt
 body.game-page #lobbyPanel.lv3 .lv3-pop #inviteSendBtn:not(.show){ visibility:visible; opacity:var(--off); }
 
 /* ══ 3 · SEATS ══ */
-#lobbyPanel.lv3 #mpPlayerList{ list-style:none; margin:0; padding:0; display:grid; gap:16px 12px;
+:is(#lobbyPanel, #soloPlayers).lv3 :is(#mpPlayerList, #soloSeats){ list-style:none; margin:0; padding:0; display:grid; gap:16px 12px;
   grid-template-columns:repeat(5, minmax(0,1fr)); }
-body.game-page #lobbyPanel.lv3 #mpPlayerList li.seat-card{ position:relative; margin:0; min-height:124px; padding:16px 8px 12px;
+body.game-page :is(#lobbyPanel, #soloPlayers).lv3 :is(#mpPlayerList, #soloSeats) li.seat-card{ position:relative; margin:0; min-height:124px; padding:16px 8px 12px;
   border:2px solid var(--ink-line); border-radius:16px; background:var(--comic-paper); box-shadow:var(--comic-shadow-sm); cursor:pointer; }
-html[data-theme="dark"] body.game-page #lobbyPanel.lv3 #mpPlayerList li.seat-card{ border-color:#000; background:var(--inset); }
-body.game-page #lobbyPanel.lv3 #mpPlayerList li.seat-card:hover{ transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink-line); }
-body.game-page #lobbyPanel.lv3 .seat-card .player-line{ height:100%; display:flex; flex-direction:column; align-items:center;
+html[data-theme="dark"] body.game-page :is(#lobbyPanel, #soloPlayers).lv3 :is(#mpPlayerList, #soloSeats) li.seat-card{ border-color:#000; background:var(--inset); }
+body.game-page :is(#lobbyPanel, #soloPlayers).lv3 :is(#mpPlayerList, #soloSeats) li.seat-card:hover{ transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink-line); }
+body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .player-line{ height:100%; display:flex; flex-direction:column; align-items:center;
   justify-content:flex-start; gap:6px; text-align:center; flex-wrap:nowrap; }
-body.game-page #lobbyPanel.lv3 .seat-card .avatar-img{ width:58px; height:58px; padding:3px; border-radius:50%;
+body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .avatar-img{ width:58px; height:58px; padding:3px; border-radius:50%;
   background:var(--inset); border:2px solid var(--border-strong); object-fit:contain; }
-body.game-page #lobbyPanel.lv3 #mpPlayerList li.seat-card.is-me .avatar-img{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-tint); }
-body.game-page #lobbyPanel.lv3 .seat-card .seat-main{ flex:none; width:100%; }
-body.game-page #lobbyPanel.lv3 .seat-card .seat-name{ white-space:normal; overflow:hidden; text-overflow:clip;
+body.game-page :is(#lobbyPanel, #soloPlayers).lv3 :is(#mpPlayerList, #soloSeats) li.seat-card.is-me .avatar-img{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-tint); }
+body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .seat-main{ flex:none; width:100%; }
+body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .seat-name{ white-space:normal; overflow:hidden; text-overflow:clip;
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere;
   font:700 1rem/1.25 "Lexend","Noto Sans KR",sans-serif; color:var(--ink); }
-body.game-page #lobbyPanel.lv3 .seat-card .desc-line{ display:none; }
+body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .desc-line{ display:none; }
 /* the Host / Co-host badge rides the card's top edge */
 .seat-badge{ display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:var(--radius-pill);
   font:800 .74rem/1.3 "Lexend","Noto Sans KR",sans-serif; white-space:nowrap; vertical-align:2px;
@@ -186,17 +186,17 @@ body.game-page #lobbyPanel.lv3 .seat-card .desc-line{ display:none; }
 .seat-badge::before{ width:.95em; height:.95em; }
 .seat-badge.is-host{ --lv3-i:var(--lv3-i-crown); background:var(--comic-gold); color:var(--ink-line); border-color:var(--ink-line); }
 .seat-badge.is-cohost{ --lv3-i:var(--lv3-i-star); background:var(--accent-tint); color:var(--accent); border-color:var(--accent-border); }
-body.game-page #lobbyPanel.lv3 .seat-card .seat-badge{ position:absolute; top:-12px; left:50%; transform:translateX(-50%); border-width:2px; }
-body.game-page #lobbyPanel.lv3 .seat-card .seat-pill{ margin:0; }
-body.game-page #lobbyPanel.lv3 .seat-card .seat-pill.pill-off{ background:var(--inset); color:var(--ink-mid); border-color:var(--border-strong); }
+body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .seat-badge{ position:absolute; top:-12px; left:50%; transform:translateX(-50%); border-width:2px; }
+body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .seat-pill{ margin:0; }
+body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .seat-pill.pill-off{ background:var(--inset); color:var(--ink-mid); border-color:var(--border-strong); }
 /* the friend buttons and a bot's ✕ stay small inside the card */
-body.game-page #stageMain #lobbyPanel.lv3 .seat-card button.small{ min-height:32px; padding:3px 10px; font-size:.8rem; border-width:2px; box-shadow:none; border-radius:10px; }
-body.game-page #stageMain #lobbyPanel.lv3 .seat-card .bot-remove{ position:absolute; top:6px; right:6px; min-height:0; width:28px; height:28px;
+body.game-page #stageMain :is(#lobbyPanel, #soloPlayers).lv3 .seat-card button.small{ min-height:32px; padding:3px 10px; font-size:.8rem; border-width:2px; box-shadow:none; border-radius:10px; }
+body.game-page #stageMain :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .bot-remove{ position:absolute; top:6px; right:6px; min-height:0; width:28px; height:28px;
   padding:0 !important; border-radius:50%; border-width:2px; box-shadow:none; font-size:.8rem; line-height:1; background:var(--comic-paper); color:var(--ink-mid); }
 /* Stamp's ⋯ menu button rides the top-right corner; a bot's ✕ moves left */
-body.game-page #stageMain #lobbyPanel.lv3 .seat-card .row-menu-btn{ position:absolute; top:6px; right:6px; min-height:0; width:28px; height:28px;
+body.game-page #stageMain :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .row-menu-btn{ position:absolute; top:6px; right:6px; min-height:0; width:28px; height:28px;
   padding:0; border-radius:50%; border-width:2px; box-shadow:none; font-size:.9rem; line-height:1; background:var(--comic-paper); color:var(--ink-mid); }
-body.game-page #stageMain #lobbyPanel.lv3 .seat-card:has(.row-menu-btn) .bot-remove{ right:auto; left:6px; }
+body.game-page #stageMain :is(#lobbyPanel, #soloPlayers).lv3 .seat-card:has(.row-menu-btn) .bot-remove{ right:auto; left:6px; }
 /* open seats */
 #lobbyPanel.lv3 #mpPlayerList li.seat-open{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
   min-height:124px; padding:10px 6px; border-radius:16px; border:2px dashed color-mix(in srgb, var(--ink-mid) 40%, transparent);
@@ -224,14 +224,14 @@ body.game-page #stageMain #lobbyPanel.lv3 .seat-open-btn:focus-visible{ outline:
 
 /* Add bot: a small menu under its button */
 .lv3-addbot{ position:relative; }
-body.game-page #stageMain #lobbyPanel.lv3 #mpAddBotBtn{ min-height:44px; padding:6px 16px; font-size:.95rem; font-family:"Lexend","Noto Sans KR",sans-serif;
+body.game-page #stageMain :is(#lobbyPanel, #soloPlayers).lv3 :is(#mpAddBotBtn, #soloAddBotBtn){ min-height:44px; padding:6px 16px; font-size:.95rem; font-family:"Lexend","Noto Sans KR",sans-serif;
   font-weight:700; letter-spacing:0; border-width:2px; border-radius:14px; box-shadow:var(--comic-shadow-sm); background:var(--comic-paper); color:var(--ink); }
 .lv3-botmenu{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; display:flex; flex-direction:column; gap:6px;
   min-width:170px; padding:8px; background:var(--comic-paper); border:3px solid var(--ink-line); border-radius:16px; box-shadow:var(--comic-shadow-sm); }
 .lv3-botmenu.hidden{ display:none; }
-body.game-page #stageMain #lobbyPanel.lv3 .lv3-botmenu button{ min-height:44px; justify-content:flex-start; gap:10px; display:flex; align-items:center;
+body.game-page #stageMain :is(#lobbyPanel, #soloPlayers).lv3 .lv3-botmenu button{ min-height:44px; justify-content:flex-start; gap:10px; display:flex; align-items:center;
   padding:6px 12px; font-size:.95rem; border-width:2px; box-shadow:none; border-radius:12px; background:var(--comic-paper); color:var(--ink); }
-body.game-page #stageMain #lobbyPanel.lv3 .lv3-botmenu button:hover{ background:var(--inset-2); }
+body.game-page #stageMain :is(#lobbyPanel, #soloPlayers).lv3 .lv3-botmenu button:hover{ background:var(--inset-2); }
 .lv3-diff{ width:12px; height:12px; border-radius:50%; border:2px solid var(--ink-line); flex:none; }
 .lv3-diff.d-easy{ background:#12B76A; } .lv3-diff.d-medium{ background:var(--comic-gold); } .lv3-diff.d-hard{ background:#D92D20; }
 
@@ -325,25 +325,25 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
   body.game-page #lobbyPanel.lv3 .share-block{ grid-template-columns:auto 1fr; }
 }
 @media (max-width:899px){
-  #lobbyPanel.lv3 #mpPlayerList{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+  :is(#lobbyPanel, #soloPlayers).lv3 :is(#mpPlayerList, #soloSeats){ grid-template-columns:repeat(4, minmax(0,1fr)); }
 }
 @media (max-width:699px){
   #stageRoot[data-stage="pregame"] #lobbyPanel.lv3{ gap:20px; padding:18px 14px 20px; }
   body.game-page #lobbyPanel.lv3 .game-status{ font-size:.9rem; padding:6px 12px 6px 10px; }
   /* seats become two-column rows: avatar left, name right */
-  #lobbyPanel.lv3 #mpPlayerList{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px 10px; } /* v2.92.0: minmax, or one long name widened its column past the screen */
-  body.game-page #lobbyPanel.lv3 #mpPlayerList li.seat-card{ min-height:68px; padding:10px; }
-  body.game-page #lobbyPanel.lv3 .seat-card .player-line{ flex-direction:row; text-align:left; align-items:center; gap:7px; flex-wrap:wrap; }
-  body.game-page #lobbyPanel.lv3 .seat-card .avatar-img{ width:38px; height:38px; padding:2px; }
-  body.game-page #lobbyPanel.lv3 .seat-card .seat-main{ flex:1 1 calc(100% - 45px); width:auto; }   /* v2.94.8: a "Reciting" chip goes under the name; beside it, "Grace" was cut to "G" */
-  body.game-page #lobbyPanel.lv3 .seat-card .seat-pill{ font-size:.75rem; padding:2px 8px; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  :is(#lobbyPanel, #soloPlayers).lv3 :is(#mpPlayerList, #soloSeats){ grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px 10px; } /* v2.92.0: minmax, or one long name widened its column past the screen */
+  body.game-page :is(#lobbyPanel, #soloPlayers).lv3 :is(#mpPlayerList, #soloSeats) li.seat-card{ min-height:68px; padding:10px; }
+  body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .player-line{ flex-direction:row; text-align:left; align-items:center; gap:7px; flex-wrap:wrap; }
+  body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .avatar-img{ width:38px; height:38px; padding:2px; }
+  body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .seat-main{ flex:1 1 calc(100% - 45px); width:auto; }   /* v2.94.8: a "Reciting" chip goes under the name; beside it, "Grace" was cut to "G" */
+  body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .seat-pill{ font-size:.75rem; padding:2px 8px; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
   /* v2.65.3: one line, cut with … rather than broken mid-word ("Bartholome/w") */
-  body.game-page #lobbyPanel.lv3 .seat-card .seat-name{ font-size:.95rem; display:block; -webkit-line-clamp:unset; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; overflow-wrap:normal; }
+  body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .seat-name{ font-size:.95rem; display:block; -webkit-line-clamp:unset; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; overflow-wrap:normal; }
   /* v2.361.0: a bot's robot stands under its name here, so the name keeps the whole line */
-  body.game-page #lobbyPanel.lv3 .seat-card .seat-name .tp-nm{ display:flex; flex-direction:column; align-items:flex-start; line-height:1.15; }
-  body.game-page #lobbyPanel.lv3 .seat-card .seat-name .tp-nm > :first-child{ max-width:100%; }
-  body.game-page #lobbyPanel.lv3 .seat-card .seat-name .tp-bot{ align-self:flex-start; margin:2px 0 0; }
-  body.game-page #lobbyPanel.lv3 .seat-card .seat-badge{ left:10px; transform:none; top:-11px; font-size:.7rem; }
+  body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .seat-name .tp-nm{ display:flex; flex-direction:column; align-items:flex-start; line-height:1.15; }
+  body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .seat-name .tp-nm > :first-child{ max-width:100%; }
+  body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .seat-name .tp-bot{ align-self:flex-start; margin:2px 0 0; }
+  body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .seat-badge{ left:10px; transform:none; top:-11px; font-size:.7rem; }
   /* one open seat is enough on a phone: it invites */
   #lobbyPanel.lv3 #mpPlayerList li.seat-open:not(.seat-invite){ display:none; }
   #lobbyPanel.lv3 #mpPlayerList li.seat-open{ min-height:68px; }
@@ -368,20 +368,20 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
      corner instead of taking the name's room ("Debo…") */
   body.game-page .pg-bar #mpStartBtn{ white-space:nowrap; padding-left:14px; padding-right:14px; font-size:1.1rem; }
   /* v2.65.2: a long name ran under a bot's ✕ or Stamp's ⋯ in the corner */
-  body.game-page #stageMain #lobbyPanel.lv3 .seat-card:not(:has(.row-menu-btn)) .bot-remove{ top:-10px; right:-8px; }
-  body.game-page #stageMain #lobbyPanel.lv3 .seat-card:has(.row-menu-btn) .bot-remove{ top:-10px; left:-8px; }   /* v2.94.8: it covered the bot's face (Stamp) */
-  body.game-page #lobbyPanel.lv3 .seat-card:has(.row-menu-btn):has(.bot-remove) .seat-main,
-  body.game-page #lobbyPanel.lv3 .seat-card:has(.row-menu-btn) .seat-main{ padding-right:26px; }
+  body.game-page #stageMain :is(#lobbyPanel, #soloPlayers).lv3 .seat-card:not(:has(.row-menu-btn)) .bot-remove{ top:-10px; right:-8px; }
+  body.game-page #stageMain :is(#lobbyPanel, #soloPlayers).lv3 .seat-card:has(.row-menu-btn) .bot-remove{ top:-10px; left:-8px; }   /* v2.94.8: it covered the bot's face (Stamp) */
+  body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card:has(.row-menu-btn):has(.bot-remove) .seat-main,
+  body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card:has(.row-menu-btn) .seat-main{ padding-right:26px; }
   /* v2.65.1: a stranger's friend-request button squeezed the name to
      nothing in a phone row; it becomes a round drawn icon in the card's
      corner (its words stay for screen readers). */
-  body.game-page #stageMain #lobbyPanel.lv3 .seat-card button[data-addfriend]{ position:absolute; top:6px; right:6px; width:30px; height:30px;
+  body.game-page #stageMain :is(#lobbyPanel, #soloPlayers).lv3 .seat-card button[data-addfriend]{ position:absolute; top:6px; right:6px; width:30px; height:30px;
     min-height:0; padding:0; font-size:0; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; --lv3-i:var(--lv3-i-userplus); }
-  body.game-page #stageMain #lobbyPanel.lv3 .seat-card button[data-addfriend]::before{ content:""; width:16px; height:16px; background:currentColor;
+  body.game-page #stageMain :is(#lobbyPanel, #soloPlayers).lv3 .seat-card button[data-addfriend]::before{ content:""; width:16px; height:16px; background:currentColor;
     -webkit-mask:var(--lv3-i) center / contain no-repeat; mask:var(--lv3-i) center / contain no-repeat; }
-  body.game-page #stageMain #lobbyPanel.lv3 .seat-card:has(.row-menu-btn) button[data-addfriend]{ right:40px; }
-  body.game-page #lobbyPanel.lv3 .seat-card:has(button[data-addfriend]) .seat-main{ padding-right:30px; }
-  body.game-page #lobbyPanel.lv3 .seat-card:has(button[data-addfriend]):has(.row-menu-btn) .seat-main{ padding-right:64px; }
+  body.game-page #stageMain :is(#lobbyPanel, #soloPlayers).lv3 .seat-card:has(.row-menu-btn) button[data-addfriend]{ right:40px; }
+  body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card:has(button[data-addfriend]) .seat-main{ padding-right:30px; }
+  body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card:has(button[data-addfriend]):has(.row-menu-btn) .seat-main{ padding-right:64px; }
 }
 /* v2.360.0: "Waiting for the host to start" in two lines on the narrow phones too, not three of two words */
 @media (max-width:374px){ body.game-page .pg-bar .pg-bar-main:has(.lv3-wait){ gap:8px; } body.game-page .pg-bar .pg-bar-actions:has(#mpStartBtn.hidden){ gap:8px; } body.game-page .pg-bar-main:has(#mpStartBtn.hidden) #mpLeaveBtn{ padding:0 10px; } body.game-page .pg-bar .lv3-wait{ gap:6px; padding:0 6px; font-size:.86rem; } }
@@ -394,3 +394,27 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
 /* asking "Leave this room?" on a phone, the chat button lay over the answer */
 body:has(#pgLeaveConfirm:not([hidden])) .sd-chat-pill{ display:none; }
 body:has(#lvInvitePop:not([hidden])) .sd-chat-pill{ display:none; }
+
+/* ══ 7 · PLAYERS IN SINGLE PLAYER (v2.398.0, alone.js) ══
+   The same head, menu and cards, in the set-up. A card says the level: these bots
+   are one's own. No code, no seats to fill, no chat. */
+#soloPlayers.lv3{ margin:14px 0 22px; padding:0; }
+#soloPlayers.lv3 .lv3-sec-head{ margin-bottom:0; }
+#soloPlayers.lv3 #soloNote{ margin:8px 0 0; }
+#soloPlayers.lv3 #soloSeats[hidden], #soloPlayers.lv3 #soloAddBot[hidden]{ display:none; }
+#soloPlayers.lv3 #soloSeats{ margin-top:14px; }
+body.game-page #soloPlayers.lv3 #soloSeats li.seat-card{ cursor:default; }
+body.game-page #soloPlayers.lv3 #soloSeats li.seat-card:hover{ transform:none; box-shadow:var(--comic-shadow-sm); }
+.al-level{ display:inline-flex; align-items:center; gap:6px; margin-top:3px; font:600 .82rem/1.2 "Lexend","Noto Sans KR",sans-serif; color:var(--ink-mid); }
+.al-level .lv3-diff{ width:10px; height:10px; }
+/* the narrowest phones: Add bot stays beside its heading, "Barnabas" stays whole */
+@media (max-width:372px){
+  #soloPlayers.lv3 .lv3-sec-head{ gap:8px; }
+  #soloPlayers.lv3 .lv3-spacer{ display:none; }
+  #soloAddBot{ margin-left:auto; }
+  body.game-page #stageMain #soloPlayers.lv3 #soloAddBotBtn{ padding:6px 11px; }
+  body.game-page #soloPlayers.lv3 #soloSeats .seat-name{ font-size:.8rem; }
+  body.game-page #soloPlayers.lv3 #soloSeats .avatar-img{ width:32px; height:32px; }
+  body.game-page #soloPlayers.lv3 #soloSeats .seat-main{ flex-basis:calc(100% - 39px); }
+}
+html.tp-alone :is(#sdChatPill, #railStripChatBtn, #sdRail #railUnread){ display:none !important; }

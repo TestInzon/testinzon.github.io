@@ -196,7 +196,7 @@
     once("heads", function(){ add(heads()); });   // v2.368.0: a bot in other eyes or an accessory shows its plain head on the finish
     if (of === "stamp" && window.StampCine && StampCine.fetch) once("film", function(){ StampCine.fetch(add); });
     /* with others: the podium's scripts and sounds, whoever stands on it; then its characters, once the room has settled */
-    if (mpState.enabled && window.Podium3D && Podium3D.ok()) once("stand", function(){ add(function(){ return imports("podium3d-scene.js" + VER, {}).then(function(){ return imports("podium3d-places.js" + VER, {}); }).then(function(){ clips(["roll", "boom", "fanfare", "cheer"]); }); }); });
+    if ((mpState.enabled || room) && window.Podium3D && Podium3D.ok()) once("stand", function(){ add(function(){ return imports("podium3d-scene.js" + VER, {}).then(function(){ return imports("podium3d-places.js" + VER, {}); }).then(function(){ clips(["roll", "boom", "fanfare", "cheer"]); }); }); });
     if (room && room.status === "lobby") podium(faces(room));
     badges(of);
     if (window.TPMusic && !track) once("last", function(){ TPMusic.ready(of, "last"); });   // Race Day has a version for every track: it comes with the place
@@ -211,7 +211,7 @@
     badges("impostor"); podium(faces(room)); once("podium", function(){ if (window.Podium3D && Podium3D.ok()) add(function(){ return imports("podium3d-impostor.js" + VER, map); }); });
   }
   function readMap(){ var e = document.querySelector('script[type="importmap"]'), map = {}; if (e) try { var q = JSON.parse(e.textContent).imports; Object.keys(q).forEach(function(k){ map[full(k)] = full(q[k]); }); } catch(x){} return map; }
-  function roomNow(){ return typeof impState !== "undefined" ? impState.room : mpState.active ? mpState.room : null; }
+  function roomNow(){ return typeof impState !== "undefined" ? impState.room : mpState.active ? mpState.room : window.TPAlone ? TPAlone.crowd() : null; }
   var OWN = { impostor: hidden };
   var mine = Object.keys(GAMES).filter(function(k){ return GAMES[k].music && GAMES[k].page === at + ".html"; })[0];
   if (mine) setInterval(function(){

@@ -503,7 +503,8 @@ function rrgSoloWarm(){
   const stage = document.getElementById("stageRoot"), free = function(){ return !document.hidden && !mpState.active && !!stage && (stage.dataset.stage === "countdown" ? !!rrgSoloRound() && rrgSoloRound().startAt - Date.now() > 2500 : !/round|recite/.test(stage.dataset.stage || "")); };
   // the length of a drawn passage is known once it is drawn, at the count
   const known = typeof sdRaceTotal === "function" && (stage.dataset.stage === "countdown" || typeof passageSource === "undefined" || passageSource !== "random");
-  if (free()){ if (window.RaceTrack) RaceTrack.want(); window.Race3D.warm([rrgSoloRacer()], free, known ? sdRaceTotal() : 0); }
+  const crowd = window.TPAlone ? TPAlone.crowd() : null;   // v2.398.0: the bots in the set-up race too
+  if (free()){ if (window.RaceTrack) RaceTrack.want(); window.Race3D.warm(crowd ? mpPlayerEntries(crowd).map(function(p){ return rrgRaceRow(crowd, p); }) : [rrgSoloRacer()], free, known ? sdRaceTotal() : 0); }
 }
 function rrgRaceWarm(room){
   if (!room || !window.Race3D || !window.Race3D.ok || typeof mpPlayerEntries !== "function") return;
