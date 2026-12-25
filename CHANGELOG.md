@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.207.0] — 2026-12-25 AEDT — Typing stays quick on a slow phone in a full room
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.206.0). **Asked by:** the owner, 25 Dec 2026: "prioritize on making sure that the game is fair and square no matter what device you're coming from, whether fast or slow". Found in the stress test. **Files:** live.js, race-bar.js, app-common.js, fast-victorious.html, stamp.html, tests/check-v22070.js (NEW), check-v2592, check-v21430, check-v21970. No Firebase change.
+
+- **Fixed:** with nine others typing, a phone six times slower than our computer showed your own letter 0.9 seconds late in Fast & Victorious. Now 0.2 to 0.3 seconds; alone in the room it is 0.15. On a phone four times slower: 0.30 to 0.13. Stamp the Word: 0.22 to 0.15.
+- A page that needs long to draw the others' counts draws several of them together, half a second at most. Your own words, and everything that matters (someone finishing, dropping, a new host, the last seconds), are drawn at once. A quick page draws every count, as before.
+- The race no longer measures the page for every word and every frame, a race nobody sees isn't drawn, and the moving dots behind the page slow down when the page is busy.
+
 ## 🚀 [2.206.0] — 2026-12-25 AEDT — A study plan explains its numbers, and a short one saves
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: Rv 1:1-3 by 31 December showed "0 verses to learn", "Analyse and stress test this thoroughly"; and "is there a way we can still let users Save Plan even though their plan seems unrealistic?" **Files:** goals.js, review-page.js, review.js, review.css, app-common.js, tests/check-v22060.js (new), check-v2700.js, check-v2770.js. EN + KO. No Firebase change.

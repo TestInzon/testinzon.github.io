@@ -7609,7 +7609,7 @@ function initProjectBackground(){
   const mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   let W = 0, H = 0, dots = [];
   let builtW = 0, builtH = 0, spacing = 24, ampY = 0, ampX = 0;
-  let raf = null, running = false, startT = 0, lastDraw = -100;
+  let raf = null, running = false, startT = 0, lastDraw = -100, lastFrame = 0, tired = 0;
 
   /* True parallax (v2.2.2): the field drifts at PARALLAX × the scroll
      distance. parCur lerps toward that target every animation frame,
@@ -7618,7 +7618,12 @@ function initProjectBackground(){
      the grid spacing (see draw()), so the drift is seamless. */
   const PARALLAX = 0.15, PAR_LERP = 0.12;
   let parCur = 0;
-  function scrollPos(){
+  /* v2.207.0: asked for only when the page was scrolled. Sixty times a second
+     it made the browser lay out the whole page, in a race too. */
+  let scrolled = true, scrollY = 0;
+  window.addEventListener("scroll", function(){ scrolled = true; }, { passive: true });
+  function scrollPos(){ if (scrolled){ scrolled = false; scrollY = scrollNow(); } return scrollY; }
+  function scrollNow(){
     const y = window.scrollY || window.pageYOffset || 0;
     if (y) return y;
     const de = document.documentElement;
@@ -7695,7 +7700,10 @@ function initProjectBackground(){
     /* Glide the parallax offset toward its target every frame (the
        draw itself stays throttled to ~30 fps below). */
     parCur += (scrollPos() * PARALLAX - parCur) * PAR_LERP;
-    if (now - lastDraw >= 33) { draw(now - startT); lastDraw = now; } /* ~30 fps is plenty */
+    /* v2.207.0: when frames come slowly the page has better things to draw */
+    if (now - lastFrame > 60) tired = Math.min(20, tired + 1); else if (tired) tired -= 0.25;
+    lastFrame = now;
+    if (now - lastDraw >= (tired >= 5 ? 250 : 33)) { draw(now - startT); lastDraw = now; } /* ~30 fps is plenty */
     raf = window.requestAnimationFrame(frame);
   }
   function start(){

@@ -4,8 +4,8 @@
 // missing (before: 12 to 20% of the time with four cars, a third with ten).   node tests/check-v21970.js
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
-const src = fs.readFileSync(path.join(__dirname, "../race-bar.js"), "utf8"), i = src.indexOf("function sdRaceLabels(");
-const c = { rrgSeenAt: m => m.at }; vm.runInNewContext(src.slice(i, src.indexOf("\n}", i) + 2), c);
+const src = fs.readFileSync(path.join(__dirname, "../race-bar.js"), "utf8"), i = src.indexOf("function rbWidth("), j = src.indexOf("function sdRaceLabels(");
+const c = { rrgSeenAt: m => m.at }; vm.runInNewContext("const RB_WIDE = new Map();\n" + src.slice(i, src.indexOf("\n}", j) + 2), c);
 let pass = 0, fail = 0; const check = (n, ok) => { if (ok) pass++; else { fail++; console.log("FAIL  " + n); } };
 let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 [[320, 2, 0, .5], [320, 4, 0, .8], [412, 4, 0, .8], [320, 6, 2, 1.5], [320, 10, 14, 3], [412, 10, 9, 3], [980, 10, 4, 3]].forEach(([W, n, most, jumps]) => {

@@ -215,7 +215,7 @@ const sdRaceAnim = (function(){
   // phone; the whole of it there put ten cars on one spot.
   function camera(shell, track, slim, dt, now){
     const ms = shell._markers || {}, ids = Object.keys(ms);
-    const view = Math.max(1, track.clientWidth - 62), total = shell._total || 0, len = rrgRoadLen(view, total, slim), far = len > view + 1;
+    const view = Math.max(1, rbWidth(track) - 62), total = shell._total || 0, len = rrgRoadLen(view, total, slim), far = len > view + 1;
     if (shell.classList.contains("rb-far") !== far) shell.classList.toggle("rb-far", far);
     if (!far){ if (shell._cam){ shell._cam = shell._frame = null; ids.forEach(function(id){ ms[id]._cam = null; }); const f = track.querySelector(".rb-finish"); if (f) f.style.transform = ""; rrgEdges(track, [], 1, 0, 1); ids.forEach(function(id){ ms[id].style.visibility = ""; ms[id]._off = false; }); } return; }
     let lo = 1, hi = 0;
@@ -231,7 +231,7 @@ const sdRaceAnim = (function(){
     if (!c.now && Math.abs(c.a - a) + Math.abs(c.b - b) < 0.02 * (b - a)){ c.now = true; if (!slim && shell._rows) sdRaceLabels(track, shell._rows, ms); }
     if (now - (shell._edgeAt || 0) > 200){ shell._edgeAt = now; rrgEdges(track, shell._rows, total, c.a - 0.03 * (c.b - c.a), c.b + 0.04 * (c.b - c.a)); }
     ids.forEach(function(id){ ms[id]._cam = c; });
-    const px = (track.clientWidth - 62) / (c.b - c.a);
+    const px = (rbWidth(track) - 62) / (c.b - c.a);
     if (!shell._dash){ shell._dash = document.createElement("i"); shell._dash.className = "rb-dash"; track.insertBefore(shell._dash, track.firstChild); }
     put(shell._dash, "translateX(" + (-((c.a * px) % 30)).toFixed(1) + "px)");
     put(track.querySelector(".rb-finish"), "translateX(" + ((1 - c.a) * px + 48).toFixed(1) + "px)");
@@ -240,10 +240,11 @@ const sdRaceAnim = (function(){
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now;
     let any = false;
     shells.forEach(function(shell){
-      if (shell.hidden || !shell.isConnected || !shell.offsetParent){ shells.delete(shell); return; }
+      if (shell.hidden || !shell.isConnected){ shells.delete(shell); return; }
+      if (!rbSeen(shell)){ shells.delete(shell); return; }
       const track = shell.querySelector(".rb-track"); if (!track) return;
       const slim = shell.classList.contains("rb-slim");
-      const road = Math.max(1, track.clientWidth - 62) / (shell._cam ? shell._cam.b - shell._cam.a : 1);
+      const road = Math.max(1, rbWidth(track) - 62) / (shell._cam ? shell._cam.b - shell._cam.a : 1);
       camera(shell, track, slim, dt, now);
       Object.keys(shell._markers || {}).forEach(function(id){ step(shell._markers[id], dt, road, now); });
       any = true;
@@ -265,8 +266,43 @@ const sdRaceAnim = (function(){
    free (a ten-seat pile-up): the least-overlapping spot. Same in every
    language; tests/check-v2592.js holds it. */
 function rrgSeenAt(m, p){ const c = m && m._cam; return c ? (p - c.a) / (c.b - c.a) : p; }   // 0 to 1 across the picture
+/* v2.207.0: measuring makes the browser lay the page out again, and with ten
+   racing this file did it some twenty times for every word anybody wrote. The
+   road's width is measured when it changes, a name's once (a digit counts as
+   any other digit). */
+const RB_WIDE = new Map();
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("resize", function(){ RB_WIDE.clear(); });
+if (typeof document !== "undefined" && document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function(){ RB_WIDE.clear(); });
+function rbWidth(track){
+  if (track._w) return track._w;
+  if (typeof ResizeObserver === "undefined") return track.clientWidth;
+  if (!track._ro){ track._ro = new ResizeObserver(function(){ track._w = track.clientWidth; }); track._ro.observe(track); }
+  return (track._w = track.clientWidth);
+}
+/* A road nobody sees isn't drawn; the moment it comes on the page it is, with
+   the newest numbers (the observer speaks before that picture is shown). */
+function rbSeen(shell){
+  if (typeof ResizeObserver === "undefined") return !!shell.offsetParent;
+  if (!shell._ro){
+    shell._ro = new ResizeObserver(function(){
+      const on = !!shell.offsetParent, came = on && !shell._seen;
+      shell._seen = on;
+      if (came && shell._args) rrgRacePaint.apply(null, shell._args);
+    });
+    shell._ro.observe(shell);
+    shell._seen = !!shell.offsetParent;
+  }
+  return shell._seen;
+}
+function rbNameWidth(nm, slim){
+  if (!nm.textContent) return nm.offsetWidth || 80;
+  const key = (slim ? "s" : "") + nm.textContent.replace(/\d/g, "0") + (nm.parentNode && nm.parentNode.parentNode && nm.parentNode.parentNode.classList.contains("is-me") ? "*" : "");
+  let w = RB_WIDE.get(key);
+  if (!w){ w = nm.offsetWidth || 0; if (w) RB_WIDE.set(key, w); }
+  return w || 80;
+}
 function sdRaceLabels(track, rows, markers){
-  const W = track.clientWidth;
+  const W = rbWidth(track), slim = !!(track.parentNode && track.parentNode.classList && track.parentNode.classList.contains("rb-slim"));
   if (!W) return;
   const GAP = 4, ROW = 13, road = W - 62;
   [0, 1].forEach(function(lane){
@@ -276,7 +312,7 @@ function sdRaceLabels(track, rows, markers){
     inLane.forEach(function(r){
       const m = markers[r.id]; if (!m) return;
       const nm = m.querySelector(".rb-name"); if (!nm) return;
-      const w = nm.offsetWidth || 80;
+      const w = rbNameWidth(nm, slim);
       const at = rrgSeenAt(m, r.p);
       if (at < -0.03 || at > 1.04) return;   // out of the picture: a tag at the edge says so
       const mx = 2 + Math.max(0, Math.min(1, at)) * road;
@@ -383,10 +419,14 @@ function rrgRaceBarPaint(shell, rows){
    are chasing. A phone in the middle of a Stamp the Word round has no room
    for the big race, so there it is a slim road above the verse (.rb-slim).
    total = how many words the road is long. */
+const RB_PHONE = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(max-width:600px)") : null;
+function rbPhone(){ return RB_PHONE ? RB_PHONE.matches : window.innerWidth <= 600; }
 function rrgRacePaint(shell, rows, total){
   if (!shell) return;
+  shell._args = [shell, rows, total];
   if (!rows){ shell.hidden = true; return; }
-  shell.hidden = false;
+  if (shell.hidden){ shell.hidden = false; shell._seen = shell._ro ? !!shell.offsetParent : shell._seen; }
+  if (!rbSeen(shell)){ shell._round = ""; return; }
   if (!shell.firstChild){
     shell.innerHTML = '<div class="rb-title">' + RRG.ic("flag") + escapeHTML(RRG.t("sd.raceH")) + '</div>' +
       '<div class="rb-track"><div class="rb-finish"></div></div>';
@@ -398,13 +438,12 @@ function rrgRacePaint(shell, rows, total){
     shell.insertBefore(line, shell.children[1] || null);
   }
   rrgChase(shell, rows, total);
-  const slim = shell.hasAttribute("data-slim") && window.innerWidth <= 600;
+  const slim = shell.hasAttribute("data-slim") && rbPhone();
   shell.classList.toggle("rb-slim", slim);
   // v2.143.0: 3D or flat is settled once, when a round's road first shows, and
   // 3D only when all of it is ready. Nobody waits for a car.
   const room = typeof mpState === "undefined" ? null : mpState.room, round = room ? String(room.startedAt) : "";
-  if (!shell.offsetParent) shell._round = "";
-  else if (shell._round !== round){ shell._round = round; shell._deep = !!(window.Race3D && window.Race3D.ok && window.Race3D.ready(rows)); }
+  if (shell._round !== round){ shell._round = round; shell._deep = !!(window.Race3D && window.Race3D.ok && window.Race3D.ready(rows)); }
   if (!slim && shell._round && shell._deep && window.Race3D.ok && window.Race3D.paint(shell, rows, total)) return;
   shell.classList.remove("r3d");
   rrgRaceBarPaint(shell, rows);

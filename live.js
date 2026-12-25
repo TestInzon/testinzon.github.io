@@ -151,6 +151,29 @@ function take(r){
   if (same && moved) refresh();
   return same;
 }
+/* v2.207.0: with ten in a room, a slow phone spent all its time drawing the
+   others' counts, and its own keys came up a second late. The page always
+   knows the newest room; when drawing one takes long, and nothing but counts
+   has changed, the next drawing waits (half a second at most). Your own seat,
+   who is here, who is done and every change of stage are drawn at once. */
+var calm = { at: 0, cost: 0, sig: "", timer: 0 };
+var COUNTS = /^(progressWords|stRound|stVerse|stWord|stWords|stBackW|claims|chat)$/;
+function matters(r){
+  var me = page ? page.me() : "";
+  return JSON.stringify(r, function(k, v){ return k === me ? JSON.stringify(v) : COUNTS.test(k) ? undefined : v; });
+}
+function wait(r, again){
+  var sig = matters(r), left = Math.min(500, calm.cost * 8) - (performance.now() - calm.at);
+  var hold = r.status === "playing" && sig === calm.sig && calm.cost > 12 && left > 4;
+  calm.sig = sig;
+  if (hold){ if (!calm.timer) calm.timer = setTimeout(function(){ calm.timer = 0; again(); }, left); return true; }
+  clearTimeout(calm.timer); calm.timer = 0;
+  return false;
+}
+function drew(from){
+  calm.at = performance.now();
+  calm.cost = calm.cost * 0.6 + (calm.at - from) * 0.4;
+}
 /* The page says how far a player has got; a change means they are at it. */
 function step(id, n){
   var s = seen[id] || (seen[id] = { v: "", at: 0, step: Date.now() });
@@ -308,6 +331,7 @@ function refresh(){
   due = requestAnimationFrame(function(){ due = 0; if (!page) return; paint(); says(); if (page.painted) page.painted(); });
 }
 function reset(){
+  clearTimeout(calm.timer); calm = { at: 0, cost: 0, sig: "", timer: 0 };
   lastSig = ""; seen = {}; out.want = out.sent = ""; out.hot = 0; out.typingTill = 0;
   if (out.timer){ clearTimeout(out.timer); out.timer = 0; }
   Object.keys(cursors).forEach(drop);
@@ -344,7 +368,7 @@ window.TPLive = {
     page = o;
     if (!ticker) ticker = setInterval(function(){ if (room() && !document.hidden) refresh(); }, 1000);
   },
-  take: take, reset: reset, refresh: refresh, step: step, over: over, ride: ride,
+  take: take, wait: wait, drew: drew, reset: reset, refresh: refresh, step: step, over: over, ride: ride,
   hot: function(n){ out.hot = n; },
   slip: function(){ out.hot = 0; if (zone() === "play") send("o" + (out.slips = (out.slips + 1) % 1000), false); },
   tuneClock: tuneClock,

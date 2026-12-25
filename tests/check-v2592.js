@@ -14,7 +14,7 @@ const lab = rb.slice(rb.indexOf("function sdRaceLabels("), rb.indexOf("function 
 const fvPaint = fv.slice(fv.indexOf("function sdPaintRace("), fv.indexOf("function sdRenderRace("));
 check("sdPaintRace hands label placement to sdRaceLabels after painting", /sdRaceLabels\(track, rows, shell\._markers\);/.test(paint));
 check("the old 11%-gap rule is gone", !/>= 0\.11/.test(paint) && !/dy\[r\.id\]/.test(paint));
-check("labels are measured, not guessed from progress", /offsetWidth/.test(lab));
+check("labels are measured, not guessed from progress", /rbNameWidth\(nm, slim\)/.test(lab) && /nm\.offsetWidth/.test(rb));
 check("a spot must clear every label in its row (pixel overlap)", /Math\.min\(right, q\.right\) - Math\.max\(left, q\.left\) \+ GAP/.test(lab));
 check("labels stay on the road", /left < 0 \|\| right > W/.test(lab));
 check("a name steps clear on either side (middle of a narrow road)", /steps\.push\(q\.right \+ GAP - x0, q\.left - GAP - w - x0\)/.test(lab));   // v2.197.0
