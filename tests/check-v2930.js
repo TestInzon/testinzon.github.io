@@ -73,7 +73,9 @@ check("the results screen arms it", /room\.status === "finished"\)\{\n    mpArmS
   const r = [{ playerId: "a", isHost: true }, { playerId: "b", online: false }, { playerId: "bot", isBot: true }, { playerId: "c" }, { playerId: "d" }];
   const mine = c.stStepInDelay(r); c.mpState.playerId = "d"; const next = c.stStepInDelay(r);
   check("the longest-seated player present steps in, the next a little later", mine === 4000 && next > mine); }
-["starting", "playing", "scoreboard"].forEach(s => check("a step-in exists for " + s, new RegExp('status === "' + s + '"\\) (mpCompleteStart|stBankRound|stAdvanceRound)\\(now\\)').test(fn("stStepInArm"))));
+/* v2.272.0: the results have no time limit, so only everyone's Ready is stepped in for (stBeatTick) */
+check("the results: whoever is next steps in once all are ready", /over < \(gone && mpPickHeir\(room, room\.hostId\) === mpState\.playerId \? 0 : stStepInDelay\(room\)\)/.test(fn("stBeatTick")) && !/scoreboard/.test(fn("stStepInArm")));
+["starting", "playing"].forEach(s => check("a step-in exists for " + s, new RegExp('status === "' + s + '"\\) (mpCompleteStart|stBankRound|stAdvanceRound)\\(now\\)').test(fn("stStepInArm"))));
 
 // 6 — points survive
 check("a refresh resumes the seat", ["verseIdx = Math.min(own.stVerse", "wordIdx = own.stWord", "points = own.stRound"].every(t => fn("stPlayInit").includes(t)));

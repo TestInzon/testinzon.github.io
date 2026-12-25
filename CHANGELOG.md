@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.272.0] — 2026-12-26 AEDT — No time limit on the results
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "remove the 45 second timer, leave it to host / cohost to press on". **Files:** ready.js, ready.css, live.js, fast-victorious.html, stamp.html, app-common.js, tests/check-v22590.js, check-v21100.js, check-v2920.js, check-v2930.js
+
+- **The 45 seconds and their clock are gone** in Fast & Victorious and Stamp the Word, after a round and after the last one. The room goes on when everyone has pressed Ready, or when the host or a co-host presses Next round (after the last round: Back to the lobby, or Play again).
+- **The host's button stands out** in blue once the host is Ready. The others read who they're waiting for, by name.
+- **Nobody is left waiting for a host who isn't there:** when the host and every co-host have been gone for ten seconds, or have given no sign for a minute, the bar says so and whoever is Ready can press on. It goes back to the host as soon as they do anything.
+- A page nobody is looking at never moves a room on, so a room with everyone away stays where it is.
+- **Fixed on the way:** if the last person who wasn't Ready refreshed their page, the round started without them. A refresh or a short drop is now waited for, ten seconds.
+- When all 100 places are taken, "Still here?" may ask on the results too, after 15 minutes away, as in a lobby: without a limit a forgotten room would have kept its places.
+- The note beside Rounds said the next round starts by itself; now it says when everyone's ready.
+- An older copy of the page in the same room: as a guest it cuts nothing short; as the host it still goes on at its own 45 seconds until it is refreshed.
+
 ## 🚀 [2.271.0] — 2026-12-26 AEDT — Stamp the Word: nothing from the round lies on the ending
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Found by:** playing the new ending on Test. **Files:** stamp.html, tests/check-v22690.js, tests/check-v21180.js. No Firebase change.

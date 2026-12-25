@@ -44,7 +44,7 @@ GAMES.concat("impostor.html").forEach(f => {
   const s = read(f);
   check(f + ": no lobby deadline is written or read", !/lobbyStamp|lobbyExpiresAt|LOBBY_TTL|ExpireLobby|LobbyExpired/.test(s));
   check(f + ": asks the quiet instead", /<script src="still-here\.js\?v=/.test(s) && /<link rel="stylesheet" href="still-here\.css\?v=/.test(s) && /TPStill\.watch\(\{/.test(s));
-  check(f + ": in the lobby only", /inLobby: function\(\)\{[^}]*\.status === "lobby"; \}/.test(s));
+  check(f + ": in the lobby, and in the two games' results, which have no time limit (v2.272.0)", f === "impostor.html" ? /inLobby: function\(\)\{[^}]*\.status === "lobby"; \}/.test(s) : /inLobby: function\(\)\{[^}]*\(TPReady\.on\(mpState\.room\) \|\| mpState\.room\.status === "lobby"\); \}/.test(s));
 });
 
 { // The room must have been told before the connection goes: Impostor's seat stayed behind once.

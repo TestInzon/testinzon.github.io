@@ -374,6 +374,8 @@ window.TPLive = {
   tuneClock: tuneClock,
   /* v2.259.0: how long ago this player left the page, in ms; 0 while they are on it. */
   away: function(id){ var s = seen[id]; return s && parse(s.v).away ? Math.max(1, Date.now() - s.at) : 0; },
+  /* v2.272.0: when this player last did anything the others can see (0: not yet). */
+  sign: function(id){ var s = seen[id]; return s ? s.at : 0; },
   zone: zone, _parse: parse, _state: stateOf, _out: out
 };
 })();

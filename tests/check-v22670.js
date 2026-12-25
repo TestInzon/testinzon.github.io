@@ -16,7 +16,7 @@ const RRG = { recapMs: 13200, beatMs: n => Math.min(10, 4 * n) * 1000 }, c = vm.
 const two = { round: 1, players: { a: {}, b: {} } }, one = { round: 1, players: { a: {} } }, now = 1e6;
 const A = Object.assign({}, two, R.stamp(two, true, now, E.end)), B = Object.assign({}, two, R.stamp(two, true, now)), S = R.span(A, true);
 check("the podium begins when the ending is over", S.startAt === now + E.end && S.windowMs === 13200, S); check("and the limit for Ready comes as much later", A.beatEndsAt - B.beatEndsAt === E.end && A.recapEndsAt - B.recapEndsAt === E.end);
-check("between rounds nothing is put in front", R.stamp(two, false, now, E.end).beatEndsAt === now + 45000); check("only a match's last round asks for it", /TPReady\.stamp\(room, isFinal, bankNow, typeof StampCine !== "undefined" \? StampCine\.ENDING : 0\)/.test(st));
+check("between rounds nothing is put in front", R.stamp(two, false, now, E.end).beatEndsAt === now + 86400000); check("only a match's last round asks for it", /TPReady\.stamp\(room, isFinal, bankNow, typeof StampCine !== "undefined" \? StampCine\.ENDING : 0\)/.test(st));
 const left = (room, at, seen) => { const x = vm.createContext({ mpState: { active: true, room, finSeen: seen }, StampCine: { ENDING: E.end }, mpServerNow: () => at, Date: { now: () => at } }); return vm.runInContext("(" + fn(st, "stCineFinLeft") + ")()", x); };
 const F = Object.assign({ status: "finished" }, A), F1 = Object.assign({ status: "finished" }, one, R.stamp(one, true, now, E.end));
 check("everyone reads the same time left from the room", left(F, now + 1000) === E.end - 1000 && left(F, now + E.end) === 0); check("in a room of one too", left(F1, now + 1000) === E.end - 1000);

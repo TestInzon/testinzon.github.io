@@ -1,4 +1,4 @@
-/* ready.css — v2.259.0 · the bar at the bottom of the results (ready.js): faces with
+/* ready.css — v2.259.0, v2.272.0 · the bar at the bottom of the results (ready.js): faces with
    ticks, one line, Ready, and quieter beside it what the host may do. Same place and
    paper as the lobby's bar with Start (.pg-bar in app.css). */
 body.rdbar-on{ padding-bottom:calc(var(--rd-h, 120px) + 12px); }
@@ -17,9 +17,6 @@ body.game-page .rd-bar[hidden], .rd-bar [hidden]{ display:none !important; }
 @keyframes rdPop{ from{ transform:scale(.7); } to{ transform:none; } }
 .rd-words{ min-width:0; font-weight:600; line-height:1.3; }
 .rd-words p{ margin:0; }
-.rd-clock:empty{ display:none; }
-.rd-clock{ color:var(--ink); font-weight:800; font-variant-numeric:tabular-nums; }
-.rd-bar.last .rd-note{ font-size:.86rem; color:var(--ink-mid); }
 .rd-act{ display:flex; align-items:center; gap:10px; flex:none; box-sizing:border-box; }
 .rd-act #rdBtn{ min-height:52px; min-width:190px; margin:0; white-space:nowrap; }
 .rd-host{ display:flex; align-items:center; gap:10px; }
@@ -68,6 +65,7 @@ body.game-page :is(#recapPanel, #leaderboardPanel){ overflow-x:clip; }
 @media (max-height:560px) and (max-width:1099px){
   .rd-seats{ display:none; }
   .rd-main{ gap:6px; }
+  .rd-top{ padding-bottom:4px; }
   body.game-page .rd-bar{ padding-top:6px; padding-bottom:calc(6px + env(safe-area-inset-bottom)); }
   .rd-act #rdBtn, .rd-host button{ min-height:46px; }
   .rd-bar .rd-act{ gap:6px 10px; }
@@ -75,10 +73,14 @@ body.game-page :is(#recapPanel, #leaderboardPanel){ overflow-x:clip; }
 }
 @media (max-height:560px) and (min-width:640px) and (max-width:1099px){   /* on its side: one row */
   .rd-main{ max-width:none; flex-direction:row; align-items:center; gap:14px; padding:0 64px 0 52px; }
-  .rd-top{ flex:1 1 0; text-align:left; justify-content:flex-start; }
+  .rd-top{ flex:1 1 0; text-align:left; justify-content:flex-start; padding-bottom:0; }
   body.game-page .rd-bar .rd-act{ flex:2 1 0; flex-wrap:nowrap; padding:0; }
-  .rd-bar.final .rd-top{ flex:0 1 150px; }
+  .rd-bar.final .rd-top{ flex:1 1 0; }
+  .rd-words{ font-size:.88rem; }
   .rd-bar.final .rd-act #rdBtn{ flex:0 0 118px; }
+  .rd-bar.final .rd-act #rdBtn:not(.primary){ padding-left:8px; padding-right:8px; font-size:.86rem; }
+  .rd-bar.final:not(.podium) .rd-act{ flex:1 1 0; }
+  .rd-bar.final:not(.podium) .rd-act:has(#rdHost button:not(.hidden) ~ button:not(.hidden)){ flex:2.4 1 0; }
   .rd-bar.final .rd-host .tp-ic, .rd-bar.final #rdBtn .tp-ic{ display:none; }
   .rd-bar.final:not(.podium) .rd-host{ flex:1 1 0; margin-left:0; }
 }

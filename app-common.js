@@ -2729,7 +2729,7 @@ RRG.gameUrl = function(game){
 // player, capped at 10 seconds (or until the host / a
 // co-host starts the next round).
 // v2.259.0: this is only the pace of the scoreboard's own movements now.
-// How long it stays is ready.js's: until everyone is ready, 45 seconds at most.
+// How long it stays is ready.js's: until everyone is ready or the host presses on.
 RRG.beatMs = function(playerCount){
   const n = Math.max(1, playerCount || 1);
   return Math.min(10, 4 * n) * 1000;
@@ -4176,16 +4176,16 @@ const RRG_STRINGS = {
   "st.lv.bank":        { en: "Word bank", ko: "단어 은행" },
   "st.lv.bankSub":     { en: "Missing words appear as chips to tap", ko: "빠진 단어가 누를 수 있는 칩으로 나와요" },
   "st.lv.matchBoard":  { en: "Match points", ko: "경기 점수" },
-  "sd.roundsNote":     { en: "The scoreboard shows between rounds, then the next one starts by itself.", ko: "라운드 사이에 점수판이 잠깐 나오고, 다음 라운드가 저절로 시작돼요." },
+  "sd.roundsNote":     { en: "The results show between rounds. The next one starts when everyone's ready.", ko: "라운드 사이에 결과가 나와요. 모두 준비되면 다음 라운드가 시작돼요." },
   "sd.roundOfMatch":   { en: "Round {x} of {n}", ko: "{n}라운드 중 {x}라운드" },
   "sd.nextRound":      { en: "Next round", ko: "다음 라운드" },
-  "sd.beatLine":       { en: "Next round in {s}s…", ko: "{s}초 후 다음 라운드로 넘어갑니다…" },
-  "sd.lobbyIn":        { en: "Back to the lobby in {s}s…", ko: "{s}초 후 로비로 돌아갑니다…" },
   // v2.259.0: the results stay until everyone is ready (ready.js).
   "rd.btn":            { en: "Ready", ko: "준비 완료" },
   "rd.countNext":      { en: "{n} of {total} ready for the next round.", ko: "다음 라운드 준비 완료: {total}명 중 {n}명" },
   "rd.countLobby":     { en: "{n} of {total} ready to go back to the lobby.", ko: "로비로 갈 준비 완료: {total}명 중 {n}명" },
-  "rd.wait":           { en: "You're ready. Waiting for {n} more.", ko: "나는 준비됐어요. {n}명을 더 기다리고 있어요." },
+  "rd.wait":           { en: "You're ready. Waiting for {name}.", ko: "나는 준비됐어요. {name}님을 기다리고 있어요." },
+  "rd.waitMore":       { en: "You're ready. Waiting for {name} and {n} more.", ko: "나는 준비됐어요. {name}님 외 {n}명을 기다리고 있어요." },
+  "rd.hostAway":       { en: "The host seems to be away. Anyone who's ready can move on.", ko: "호스트가 자리를 비운 것 같아요. 준비된 사람이 넘어갈 수 있어요." },
   "rd.all":            { en: "Everyone's ready!", ko: "모두 준비됐어요!" },
   "rd.goNext":         { en: "Here comes the next round!", ko: "다음 라운드로 갑니다!" },
   "rd.goLobby":        { en: "Back to the lobby!", ko: "로비로 갑니다!" },

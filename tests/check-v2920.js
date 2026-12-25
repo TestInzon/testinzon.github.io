@@ -26,13 +26,14 @@ check("no round time is measured with the device clock", !/Date\.now\(\) - \(?mp
 const watch = fn(fv, "sdRoundWatchArm");
 check("a player who stepped out is still handed in and swept", /graceTick\(\)/.test(watch) && /mpSweepOffline\(room\)/.test(watch));
 check("a new round brings a stepped-out player back", /mpState\.roundStartedAt = [\s\S]{0,600}sdStage\.roundExited = false;/.test(fv));
-{ const c = { can: false, mpState: { playerId: "b", leaving: false }, mpPickHeir: () => "b" }; c.mpCanManage = () => c.can; vm.runInNewContext(fn(fv, "mpCanAdvance"), c);
+{ const c = { can: false, mpState: { playerId: "b", leaving: false }, mpPickHeir: () => "b", TPReady: { on: () => true }, TPLive: { away: () => 0 } }; c.mpCanManage = () => c.can; vm.runInNewContext(fn(fv, "mpCanAdvance"), c);
   const r = on => ({ hostId: "a", players: { a: { online: on }, b: { online: true } } });
   check("the host moves the room on", (c.can = true, c.mpCanAdvance(r(true), 0))); c.can = false;
   check("others wait while the host is there", c.mpCanAdvance(r(true), 1000) === false);
   check("host gone: the next in line moves the room on", c.mpCanAdvance(r(false), 0) === true);
   check("host's phone asleep: the next in line steps in after 6 s", c.mpCanAdvance(r(true), 7000) === true);
-  c.mpState.playerId = "c"; check("only one other player does", c.mpCanAdvance(r(false), 0) === false); }
+  c.mpState.playerId = "c"; check("only one other player does", c.mpCanAdvance(r(false), 0) === false);
+  check("v2.272.0: the results never hang on one page: later on, any page does", c.mpCanAdvance(r(false), 3001) === true && c.mpCanAdvance(r(true), 7000) === false && c.mpCanAdvance(r(true), 9001) === true && (c.TPReady.on = () => false, c.mpCanAdvance(r(false), 9001) === false)); }
 ["mpNextRound", "mpAutoReturnLobby"].forEach(n => check(n + " is claimed by one client", /await mpClaimFlip\(key\)/.test(fn(fv, n)) && /mpCanAdvance\(/.test(fn(fv, n))));
 check("a countdown whose starter went to sleep still opens the round", /mpCanAdvance\(room, late\)/.test(fn(fv, "mpCountOverdue")) && /mpCountOverdue\(room\)/.test(fv));
 check("the leave mark is registered once per seat and connection", /if \(mpDiscKey === key\) return;/.test(fv) && /mpConnEpoch\+\+/.test(fv));
