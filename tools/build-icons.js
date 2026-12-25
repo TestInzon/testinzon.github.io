@@ -103,6 +103,11 @@ function css(){
     ".ach-badge .tp-badge, .ach-pop-badge .tp-badge{ display:block; width:40px; height:40px; margin:0; }\n" +
     ".ach-tile.locked .tp-badge{ filter:grayscale(1); }\n" +
     "#rrgToast .tp-badge, #achToast .tp-badge{ width:1.7em; height:1.7em; vertical-align:-.55em; }\n" +
+    "/* several unlocked together (ach-toast.js): the badges stand in a row above the names */\n" +
+    "#rrgToast, #achToast{ width:max-content; }\n" +
+    "#rrgToast.many, #achToast.many{ border-radius:18px; max-width:min(92vw, 420px); }\n" +
+    ".toast-badges{ display:flex; justify-content:center; gap:6px; margin-bottom:6px; }\n" +
+    ".toast-badges .tp-badge{ width:2.4em !important; height:2.4em !important; margin:0; }\n" +
     ".sb-icon > .tp-ic{ vertical-align:-.2em; }\n.track-art-wrap > .tp-ic{ width:22px; height:22px; color:var(--ink-mid, #5B6573); }\n";
 }
 if (require.main === module){

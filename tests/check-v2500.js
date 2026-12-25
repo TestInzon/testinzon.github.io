@@ -97,7 +97,7 @@ check("F&V: hand-in, then a solo result", /sfx\("handin"\);\s*sdCineCross\(grade
 check("F&V: titles chime", /sfx\("achievement"\);\s*sdAnnounce\(\(def/.test(fv));
 check("Stamp: stamp, wrong stamp and a broken run", /else sfx\("stamp"\);/.test(st) && /sfx\(stSfx\.run >= 5 \? "streakLost" : "stampBad"\);/.test(st));
 check("Origin: quiet flick and verse chime", /TPSfx\.play\(verseDone \? "seal" : "flick"\)/.test(o));
-check("Origin: milestones and achievements", /TPSfx\.play\(def\.milestone \? "milestone" : "achievement"\)/.test(o));
+check("Origin: milestones and achievements", /TPSfx\.play\(list\.every\(function\(x\)\{ return x\.milestone; \}\) \? "milestone" : "achievement"\)/.test(o));
 check("hub achievements chime", /window\.TPSfx\.play\("achievement"\);\s*\/\/ v2\.50\.0/.test(ac));
 check("Settings: own switch and volume, apart from music", /id="setSfxEnabled"/.test(se) && /id="setSfxVolume"/.test(se) && /TPSfx\.set\(\{ enabled:/.test(se));
 check("profile panel switch on hub pages and Origin", /id="ppSfxEnabled"/.test(ac) && /id="ppSfxEnabled"/.test(o));

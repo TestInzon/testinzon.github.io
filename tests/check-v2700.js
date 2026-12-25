@@ -205,7 +205,7 @@ check("goals hand today's verses to Fast & Victorious once", /sessionStorage\.se
 check("goals are the player's own stats (no rules change)", /"users\/" \+ uid \+ "\/stats\/goals"/.test(goalsSrc) && !/ref\("(?!users\/)/.test(goalsSrc));
 check("guest goals stay on the device, apart from accounts", /G_GUEST_KEY = "rrgGuestGoals"/.test(goalsSrc) && /if \(!RRG\.user\)\{\s*var g = guestAll\(\)/.test(goalsSrc));
 check("the page is named for the shell", /review\\\.html\$\/\.test\(p\)\) return "review"/.test(app));
-check("the achievement is listed for study goals", /id: "goal_kept",[^}]*program: "goal"/.test(app) && /\["showdown", "origin", "goal"\]/.test(app));
+check("the achievement is listed for study goals", /id: "goal_kept",[^}]*program: "goal"/.test(app) && /const ACH_PROGRAMS = \[[\s\S]*?id: "goal",[\s\S]*?\];/.test(app));
 check("the mock test never changes review records", !/rvSave|rvApply|review\/" \+/.test(block(pageSrc, "function openTest", "// ── Boot ──")));
 check("an account update reloads the page only when the player changes (v2.70.1: it redrew on every presence tick)", /RRG\.onChange\(function\(\)\{[^}]*if \(!pg\.store \|\| R\.owner\(\) !== pg\.owner\) load\(\); \}\);/.test(pageSrc));
 check("the Today card redraws only when the player or availability changes (v2.70.2)", /var key = \(rvActive\(\) \? "on\|" : "off\|"\) \+ \(RRG\.ready \? rvOwner\(\) : ""\);\s*if \(key === lastKey\) return;/.test(rvSrc));

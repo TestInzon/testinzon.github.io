@@ -20,6 +20,7 @@ function sliceArray(src, decl){ const i = src.indexOf(decl); if (i < 0) return n
 
 const app = read("app-common.js"), fv = read("fast-victorious.html"), org = read("origin.html"), css = read("app.css");
 const DEFS = vm.runInNewContext("(" + sliceArray(app, "const ACHIEVEMENT_DEFS") + ")");
+const PROGRAMS = vm.runInNewContext("(" + sliceArray(app, "const ACH_PROGRAMS") + ")");
 const TITLES = vm.runInNewContext("(" + sliceArray(fv, "const TITLE_DEFS") + ")");
 const ORIGIN = vm.runInNewContext("(" + sliceArray(org, "var TP_ACHIEVEMENTS") + ")");
 check("registry, title pool and Origin mirror read", DEFS.length > 15 && TITLES.length > 10 && ORIGIN.length === 10);
@@ -46,7 +47,7 @@ const pushed = {};
 let m; const PUSH = /cands\.push\("(\w+)"\)/g;
 while ((m = PUSH.exec(award))) pushed[m[1]] = true;
 check("sessionAwardRound pushes titles", Object.keys(pushed).length >= 10);
-check("titles bank as showdown_<key>", /RRG\.unlockAchievement\("showdown_" \+ rec\.titleKey\)/.test(fv));
+check("titles bank as showdown_<key>", /String\(rec\.fits \|\| rec\.titleKey\)\.split\(","\)\.forEach\(function\(k\)\{ RRG\.unlockAchievement\("showdown_" \+ k\); \}\)/.test(fv));
 const showdown = DEFS.filter(d => d.program === "showdown");
 check("Fast & Victorious achievements and titles are the same set, in the same order",
   JSON.stringify(showdown.map(d => d.id)) === JSON.stringify(TITLES.map(t => "showdown_" + t.key)));
@@ -64,7 +65,7 @@ check("Origin's milestone loop still unlocks every milestone", /if \(def\.milest
 DEFS.filter(d => d.program === "origin").forEach(d => {
   check("Origin " + d.id + ": has an unlock path", !!tpUnlocked[d.id] || typeof d.milestone === "number");
 });
-check("every achievement is Fast & Victorious, Origin or a study goal", DEFS.every(d => d.program === "showdown" || d.program === "origin" || d.program === "goal"));
+check("every achievement belongs to a group shown on the profile", DEFS.every(d => PROGRAMS.some(p => p.id === d.program)));
 // v2.70.0: the study-goal achievement is earned when a mock test passes every verse.
 DEFS.filter(d => d.program === "goal").forEach(d => {
   check("study goal " + d.id + ": review-page.js unlocks it", read("review-page.js").indexOf('RRG.unlockAchievement("' + d.id + '")') !== -1);
@@ -103,7 +104,7 @@ Object.keys(appD).concat(Object.keys(orgD)).forEach(k => {
 // map that still holds showdown_watchman (the owner has one, 21 Dec 2026).
 {
   const ctx = { RRG: { fmtDate: () => "21 Dec 2026" }, escapeHTML: s => String(s), rrgT: k => k, rrgLabel: k => k, rrgIc: () => "", rrgBadge: () => "",
-    achName: d => d.name, achDetail: d => d.detail, ACHIEVEMENT_DEFS: DEFS };
+    achName: d => d.name, achDetail: d => d.detail, ACHIEVEMENT_DEFS: DEFS, ACH_PROGRAMS: PROGRAMS };
   vm.runInNewContext(sliceFn(app, "achievementsHTML") + ";this.html = achievementsHTML({ showdown_watchman: { ts: 1766300000000, program: 'showdown' }, showdown_pressed: { ts: 1766300000000, program: 'showdown' } });", ctx);
   const tiles = (ctx.html.match(/class="ach-tile/g) || []).length;
   check("a stored watchman record draws no tile", ctx.html.indexOf("showdown_watchman") === -1 && ctx.html.indexOf("Watchman") === -1);

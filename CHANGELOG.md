@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.118.0] — 2026-12-25 AEDT — Every achievement can be earned, and none hides another
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.117.0). **Asked by:** the owner, 25 Dec 2026: "test to see if they are all achievable" and "good and rewarding". **Files:** ach-toast.js (new), app-common.js, fast-victorious.html, origin.html, tools/build-icons.js, icons.css, tests/check-v21180.js (new), check-v2480, check-v2500, check-v2580, check-v2700, check-v2910, check-v2-scripts. EN + KO.
+
+**How it was tested:** all 24 were earned by playing, in solo games, rooms, Origin and a study plan, on a private copy with real accounts of its own.
+
+- **Fixed:** in a room, a player kept only the achievement of the one title shown. So the best reciter earned the fewest, and "Rooted and built up!" (stay for three rounds) went to nobody who stayed all three, because "Diligent as the ant!" always came first. A round now keeps every achievement whose how-to line was met. The title beside each name is still one, the highest.
+- **Fixed:** achievements earned together replaced each other's message in hundredths of a second: a first perfect game earned four and showed one. They now share one message with their badges, and wait for the message before them ("finished first!"). The same on Origin.
+- **Added:** a guest who earns one is told, once a visit, that signing in earns achievements. Before, only the study plan said so.
+- **Changed:** a short message is no longer squeezed into half the width of a phone.
+- **Prevention:** `check-v21180` plays each achievement by its how-to line through the page's own award code. One that is listed without a way to earn it, English and Korean words, a badge or a group on the profile fails.
+- No Firebase rules change.
+
 ## 🚀 [2.117.0] — 2026-12-25 AEDT — Whole passage: the setup says how a room ends
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.116.0). **Files:** stamp.html, verse-picker.css, tests/check-v21140.js. EN + KO.

@@ -34,6 +34,7 @@ function sliceArray(src, head){
   return "[]";
 }
 const DEFS = vm.runInNewContext("(" + sliceArray(app, "const ACHIEVEMENT_DEFS") + ")");
+const PROGRAMS = vm.runInNewContext("(" + sliceArray(app, "const ACH_PROGRAMS") + ")");
 const TITLES = vm.runInNewContext("(" + sliceArray(fv, "const TITLE_DEFS") + ")");
 const ORIGIN = vm.runInNewContext("(" + sliceArray(org, "var TP_ACHIEVEMENTS") + ")");
 check("registries read (" + DEFS.length + " achievements, " + TITLES.length + " titles, " + ORIGIN.length + " Origin)", DEFS.length >= 24 && TITLES.length === 13 && ORIGIN.length === 10);
@@ -97,7 +98,7 @@ function sliceFn(src, name){
 }
 {
   const ctx = { window: win, TPIcons: win.TPIcons, RRG: { fmtDate: () => "24 Dec 2026" }, escapeHTML: s => String(s), rrgT: k => k, rrgLabel: k => k, rrgIc: () => "",
-    achName: d => d.name, achDetail: d => d.detail, ACHIEVEMENT_DEFS: DEFS };
+    achName: d => d.name, achDetail: d => d.detail, ACHIEVEMENT_DEFS: DEFS, ACH_PROGRAMS: PROGRAMS };
   vm.runInNewContext(sliceFn(app, "rrgBadge") + ";" + sliceFn(app, "achievementsHTML") + ";this.html = achievementsHTML({ showdown_rooted: { ts: 1766500000000, program: 'showdown' } });", ctx);
   const n = (ctx.html.match(/<img class="tp-badge"/g) || []).length;
   check("every achievement tile draws its badge (" + n + "/" + DEFS.length + ")", n === DEFS.length);
@@ -105,9 +106,9 @@ function sliceFn(src, name){
   check("no emoji in the tiles", !/\p{Extended_Pictographic}/u.test(ctx.html));
 }
 check("the detail pop-up draws the badge", /\.ach-pop-badge"\)\.innerHTML = rrgBadge\(c\.art\)/.test(app) && /art: def\.art,/.test(app));
-check("hub toast: message as text, badge put in front", /el\.textContent = msg;\s*const b = badgeArt \? rrgBadge\(badgeArt\) : "";\s*if \(b\) el\.insertAdjacentHTML\("afterbegin", b\);/.test(app));
-check("hub unlock toast passes the art and no emoji", /RRG\.toast\(rrgT\("ach\.unlocked", \{ label: achName\(def\)[^;]*\}\), def\.art\);/.test(app));
-check("Origin toast: message as text, badge put in front", /el\.textContent = msg;[\s\S]{0,260}TPIcons\.badge\(badgeArt\)/.test(org) && /tpToast\(tpT\("ach\.unlocked", \{ label: tpT\("ach\." \+ def\.id \+ "\.name"\)[^;]*\}\), def\.art\);/.test(org));
+check("both toasts: message as text, badges put in front (ach-toast.js)", /el\.textContent = msg;[\s\S]{0,160}if \(pics\) el\.insertAdjacentHTML\("afterbegin"/.test(read("ach-toast.js")) && /TPAch\.paint\(el, msg, arts\)/.test(app) && /TPAch\.paint\(el, msg, arts\)/.test(org));
+check("hub unlock passes the name and the art", /TPAch\.push\(\{ name: achName\(def\)[^;]*, art: def\.art \}\);/.test(app));
+check("Origin unlock passes the name and the art", /TPAch\.push\(\{ name: tpAchLabel\(def\), art: def\.art,/.test(org));
 check("Origin loads the icon kit before its script", org.indexOf('src="icons.js') > 0 && org.indexOf('src="icons.js') < org.indexOf("TP_ACHIEVEMENTS"));
 check("all four F&V title lines draw the badge", (fv.match(/RRG\.badge\(def\.art\) \+ escapeHTML\(sdTitleText\(def\.key\)\)/g) || []).length === 4);
 check("the title announcement draws the large badge", fv.indexOf('sdAnnounce((def ? RRG.badge(def.art, "tp-badge-lg") : "")') !== -1);

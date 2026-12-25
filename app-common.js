@@ -1521,6 +1521,17 @@ const ACHIEVEMENT_DEFS = [
   // name is Revelation 3:8, "yet you have kept my word".
   { id: "goal_kept",                  art: "goal_kept", name: "Kept my word!",        program: "goal",   howto: "Pass every verse of a study plan's whole passage in one mock test." }
 ];
+// The groups on a profile, in order (v2.118.0: one list; a new game or study
+// page with achievements is added here and nowhere else).
+const ACH_PROGRAMS = [
+  { id: "showdown", ic: "gamepad", key: "nav.showdown" },
+  { id: "origin",   ic: "book",    key: "nav.origin" },
+  { id: "goal",     ic: "key",     key: "ach.groupGoal" }
+];
+function achProgramLabel(id){
+  const p = ACH_PROGRAMS.filter(function(x){ return x.id === id; })[0];
+  return p ? rrgT(p.key) : "";
+}
 const ACHIEVEMENT_BY_ID = {};
 ACHIEVEMENT_DEFS.forEach(function(def){ ACHIEVEMENT_BY_ID[def.id] = def; });
 function achievementDef(id){ return ACHIEVEMENT_BY_ID[id] || null; }
@@ -1573,7 +1584,8 @@ function achievementsHTML(earned){
   if (!earned) return achPendingHTML();
   const got = earned;
   let html = '<div class="ach-section"><div class="ach-title">' + rrgLabel("ach.title") + '</div>';
-  ["showdown", "origin", "goal"].forEach(function(program){
+  ACH_PROGRAMS.forEach(function(group){
+    const program = group.id;
     const defs = ACHIEVEMENT_DEFS.filter(function(d){ return d.program === program; });
     const ordered = defs.map(function(def, i){ return { def: def, i: i }; }).sort(function(a, b){
       const ra = got[a.def.id], rb = got[b.def.id];
@@ -1585,7 +1597,7 @@ function achievementsHTML(earned){
       }
       return a.i - b.i;
     }).map(function(x){ return x.def; });
-    const programLabel = program === "goal" ? rrgIc("key") + rrgT("ach.groupGoal") : program === "showdown" ? rrgIc("gamepad") + rrgT("nav.showdown") : rrgIc("book") + rrgT("nav.origin");   // v2.58.1: from the string table (was fixed English); v2.70.0: study goals
+    const programLabel = rrgIc(group.ic) + rrgT(group.key);
     html += '<div class="ach-group">' + programLabel + "</div>";
     html += '<div class="ach-collapsible"><div class="ach-clip"><div class="ach-grid">';
     ordered.forEach(function(def){
@@ -1613,9 +1625,9 @@ RRG.achievementsHTML = achievementsHTML;
 // The same section, headings and tile size, with the tiles left blank.
 function achPendingHTML(){
   let html = '<div class="ach-section ach-pending" aria-busy="true"><div class="ach-title">' + rrgLabel("ach.title") + '</div>';
-  [["showdown", rrgIc("gamepad") + rrgT("nav.showdown")], ["origin", rrgIc("book") + rrgT("nav.origin")], ["goal", rrgIc("key") + rrgT("ach.groupGoal")]].forEach(function(p){
-    const n = Math.min(4, ACHIEVEMENT_DEFS.filter(function(d){ return d.program === p[0]; }).length);
-    html += '<div class="ach-group">' + p[1] + '</div><div class="ach-grid">' + '<div class="ach-tile" aria-hidden="true"></div>'.repeat(n) + "</div>";
+  ACH_PROGRAMS.forEach(function(p){
+    const n = Math.min(4, ACHIEVEMENT_DEFS.filter(function(d){ return d.program === p.id; }).length);
+    html += '<div class="ach-group">' + rrgIc(p.ic) + rrgT(p.key) + '</div><div class="ach-grid">' + '<div class="ach-tile" aria-hidden="true"></div>'.repeat(n) + "</div>";
   });
   return html + "</div>";
 }
@@ -1788,14 +1800,13 @@ rrgWireAchievements();
 const ACH_POP_HOLD_MS = 450, ACH_POP_GRACE_MS = 250;
 let achPopEl = null, achPopTile = null, achPopPinned = false;
 let achPopCloseTimer = null, achPopPress = null, achPopHoldAt = 0;
-function achPopProgramLabel(program){ return program === "goal" ? rrgT("ach.groupGoal") : program === "showdown" ? rrgT("nav.showdown") : rrgT("nav.origin"); }
 // The popover's words for one achievement, as data (stub-tested).
 function achPopContent(def, earned, when){
   return {
     art: def.art,
     name: achName(def) + (def.detail ? " (" + achDetail(def) + ")" : ""),
     how: achHowto(def),
-    meta: earned ? rrgT("ach.earned") + (when ? " " + when : "") + " · " + achPopProgramLabel(def.program) : rrgT("ach.notYetEarned")
+    meta: earned ? rrgT("ach.earned") + (when ? " " + when : "") + " · " + achProgramLabel(def.program) : rrgT("ach.notYetEarned")
   };
 }
 // Where the popover goes for a tile rect, as data (stub-tested):
@@ -1974,7 +1985,12 @@ rrgWireAchPop();
 // too; this is the backstop).
 RRG.unlockAchievement = function(id){
   const def = achievementDef(id);
-  if (!def || !RRG.user || !RRG._db) return false;
+  if (!def || !RRG._db) return false;
+  if (!RRG.user){   // v2.118.0: a guest hears, once a visit, that an account keeps them
+    const who = RRG.identity();
+    if (who && who.guest && window.TPAch) TPAch.guest(achName(def), def.art, rrgT);
+    return false;
+  }
   if (RRG.achievements && RRG.achievements[id]) return false;
   if (RRG._achPending[id]) return false;
   RRG._achPending[id] = true;
@@ -1982,8 +1998,7 @@ RRG.unlockAchievement = function(id){
     RRG._db.ref("users/" + RRG.user.uid + "/achievements/" + id)
       .set({ ts: firebase.database.ServerValue.TIMESTAMP, program: def.program })
       .then(function(){
-        if (window.TPSfx) window.TPSfx.play("achievement");   // v2.50.0
-        RRG.toast(rrgT("ach.unlocked", { label: achName(def) + (def.detail ? " (" + achDetail(def) + ")" : "") }), def.art);
+        TPAch.push({ name: achName(def) + (def.detail ? " (" + achDetail(def) + ")" : ""), art: def.art });   // v2.118.0: queued (ach-toast.js)
       })
       .catch(function(){ delete RRG._achPending[id]; });
   } catch(e){ delete RRG._achPending[id]; return false; }
@@ -1998,7 +2013,17 @@ RRG.unlockAchievement = function(id){
 // the message itself is always set as text.
 function rrgBadge(art, cls){ return window.TPIcons && typeof TPIcons.badge === "function" ? TPIcons.badge(art, cls) : ""; }
 RRG.badge = rrgBadge;
+// v2.118.0: unlocks go through the queue in ach-toast.js, which shows them
+// here with their badges; every other message tells the queue it is up.
 RRG.toast = function(msg, badgeArt){
+  if (window.TPAch) TPAch.covered(3600);
+  rrgToastShow(msg, badgeArt ? [badgeArt] : [], 3600);
+};
+if (window.TPAch) TPAch.setup(function(list, ms){
+  if (window.TPSfx) window.TPSfx.play("achievement");   // v2.50.0
+  rrgToastShow(list[0].line || TPAch.words(list, rrgT), list.map(function(x){ return x.art; }), ms);
+});
+function rrgToastShow(msg, arts, ms){
   try {
     let el = document.getElementById("rrgToast");
     if (!el){
@@ -2008,15 +2033,13 @@ RRG.toast = function(msg, badgeArt){
       el.setAttribute("role", "status");
       document.body.appendChild(el);
     }
-    el.textContent = msg;
-    const b = badgeArt ? rrgBadge(badgeArt) : "";
-    if (b) el.insertAdjacentHTML("afterbegin", b);
+    if (window.TPAch) TPAch.paint(el, msg, arts); else el.textContent = msg;
     void el.offsetWidth; // restart the fade if it was mid-dismiss
     el.classList.add("show");
     if (RRG._toastTimer) clearTimeout(RRG._toastTimer);
-    RRG._toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3600);
+    RRG._toastTimer = setTimeout(function(){ el.classList.remove("show"); }, ms);
   } catch(e){}
-};
+}
 // ── Slider fill paint (v2.22.0) ──
 // The owned slider (app.css, UI clean-up phase 1) draws its
 // filled portion from the --p custom property. This paints --p
@@ -3030,6 +3053,9 @@ const RRG_STRINGS = {
   "ach.details":     { en: "Achievement details", ko: "업적 상세" },
   "ach.groupGoal":   { en: "Study plans", ko: "공부 계획" },
   "ach.unlocked":    { en: "Achievement unlocked — {label}", ko: "업적을 달성했어요 — {label}" },
+  "ach.unlockedMany": { en: "{n} achievements unlocked — {label}", ko: "업적 {n}개를 달성했어요 — {label}", one: "{n} achievement unlocked — {label}" },
+  "ach.andMore":     { en: " and {n} more", ko: " 외 {n}개" },
+  "ach.guest":       { en: "{label} Sign in to earn achievements.", ko: "{label} 로그인하면 업적을 얻을 수 있어요." },
   /* ── achievements: the 24 names + how-tos (en = ACHIEVEMENT_DEFS) ── */
   "ach.showdown_perfect.name": { en: "Perfect scroll!", ko: "완벽한 두루마리!" },
   "ach.showdown_perfect.howto": { en: "Score 100% in a Fast & Victorious game.", ko: "빠른 승리 게임에서 100%를 기록하세요." },

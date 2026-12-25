@@ -1,0 +1,159 @@
+// check-v21180 — an achievement can't ship half finished (v2.118.0).
+// The owner, 25 Dec 2026: "test to see if they are all achievable".
+// What that test found: in a room only the one title shown was kept, so the
+// best reciter earned the fewest and "Rooted and built up!" (stay for three
+// rounds) went to nobody who stayed; and unlocks landing together replaced
+// each other within hundredths of a second, so most were never seen.
+// check-v2580 only looked for the award in the code. This one PLAYS it:
+//  1. EARN below holds one played case per achievement, by its how-to line,
+//     run through the page's own award code. A listed achievement with no
+//     case fails, and so does one whose case doesn't earn it.
+//  2. each has English and Korean words, a badge file from the builder, and a
+//     group on the profile;
+//  3. unlocks share one queue (ach-toast.js), and guests are told once.
+// Adding one? Registry + words in app-common.js, art in tools/build-badges.js,
+// the award in its page, and a case here.
+// node tests/check-v21180.js
+"use strict";
+const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, "..");
+const read = f => fs.readFileSync(path.join(root, f), "utf8");
+let pass = 0, fail = 0;
+const check = (n, ok) => { ok ? pass++ : (fail++, console.log("FAIL  " + n)); };
+const app = read("app-common.js"), fv = read("fast-victorious.html"), org = read("origin.html"), rev = read("review-page.js");
+function block(src, head, open, close){
+  const i = src.indexOf(head); if (i < 0) return "";
+  let d = 0; for (let k = src.indexOf(open, i); k < src.length; k++){ if (src[k] === open) d++; else if (src[k] === close && --d === 0) return src.slice(i, k + 1); }
+  return "";
+}
+const fn = (src, name) => block(src, "function " + name + "(", "{", "}");
+const list = (src, decl) => { const b = block(src, decl, "[", "]"); return b ? vm.runInNewContext("(" + b.slice(b.indexOf("[")) + ")") : []; };
+const DEFS = list(app, "const ACHIEVEMENT_DEFS"), PROGRAMS = list(app, "const ACH_PROGRAMS"), MIRROR = list(org, "var TP_ACHIEVEMENTS");
+check("registry and groups read", DEFS.length >= 24 && PROGRAMS.length >= 3);
+
+// ── 1a. Fast & Victorious: play rounds through the page's own award code ──
+const pure = fv.slice(fv.indexOf("//__SESSION_PURE_START__"), fv.indexOf("//__SESSION_PURE_END__"));
+const G = vm.createContext({ console });
+vm.runInContext(pure, G);
+// rounds: [[pct, run, words, ms] per player]; null = no sheet handed in.
+function room(rounds, ver){
+  let s = null;
+  rounds.forEach((r, i) => {
+    const e = r.map((x, k) => x && { playerId: "p" + k, pct: x[0], correct: Math.round(x[0] * x[2] / 100), wrong: 0, total: x[2], bestRun: x[1], durationMs: x[3] || 60000 + k * 1000 }).filter(Boolean)
+      .sort((a, b) => b.pct - a.pct || a.durationMs - b.durationMs);
+    G.args = [s, e, { round: i + 1, playersPresent: r.map((x, k) => "p" + k), translation: ver || "niv2011", wordCount: 73 }];
+    s = vm.runInContext("sessionAwardRound(args[0], args[1], args[2]).session", G);
+  });
+  return s.players;
+}
+// Everything a player banked over the whole session, round by round.
+function banked(rounds, who, ver){
+  const got = {};
+  rounds.forEach((r, i) => { const p = room(rounds.slice(0, i + 1), ver)["p" + who]; if (p && p.titleKey) p.fits.split(",").forEach(k => got["showdown_" + k] = 1); });
+  return got;
+}
+const A = [100, 73, 73], C = [75, 3, 73], L = [60, 2, 73];   // perfect, fair and low rounds
+const EARN = {
+  showdown_perfect: () => banked([[A, C]], 0),
+  showdown_noAddSubtract: () => banked([[[96, 24, 73], C]], 0),
+  showdown_haste: () => banked([[[92, 11, 73, 50000], [98, 30, 73, 70000]]], 0),
+  showdown_tongue: () => banked([[A, [85, 25, 73]]], 1),
+  showdown_star: () => banked([[[88, 7, 73], C]], 0),
+  showdown_growing: () => banked([[A, L], [A, C]], 1),
+  showdown_fruit: () => banked([[A, [84, 5, 73]], [A, [82, 5, 73]]], 1),
+  showdown_race: () => banked([[A, [75, 3, 100]]], 1),
+  showdown_diligent: () => banked([[A, C], [A, C], [A, C]], 1),
+  showdown_rooted: () => banked([[A, C], [A, C], [A, C]], 1),
+  showdown_sowed: () => banked([[A, L]], 1),
+  showdown_seed: () => banked([[A, C]], 1),
+  showdown_pressed: () => banked([[A, L]], 1)
+};
+check("a perfect reciter keeps every line met, not only the title shown", (g => ["perfect", "noAddSubtract", "haste", "tongue", "star", "seed", "pressed"].every(k => g["showdown_" + k]))(banked([[A, C]], 0)));
+check("the title shown is still one, the highest", room([[A, C]]).p0.titleKey === "perfect");
+check("nothing extra: a low first round is no win, no fruit, no haste", (g => !["perfect", "noAddSubtract", "haste", "tongue", "star", "fruit", "race", "diligent", "rooted"].some(k => g["showdown_" + k]))(banked([[A, L]], 1)));
+check("Korean: 15 words in a row", !!banked([[A, [80, 15, 73]]], 1, "korean").showdown_tongue && !banked([[A, [80, 15, 73]]], 1).showdown_tongue);
+{
+  const asked = [], ctx = { RRG: { user: { uid: "u" }, unlockAchievement: id => asked.push(id) }, mpState: { roomCode: "R", playerId: "p1" }, sdSavedFor: () => "u" };
+  vm.runInNewContext(fn(fv, "mpBankOwnTitle") + ";mpBankOwnTitle({ session: { players: { p1: { titleKey: 'race', fits: 'race,pressed' } } } }); mpBankOwnTitle({ session: { players: { p1: { titleKey: 'star' } } } });", ctx);
+  check("the page banks each line met; a round scored by an older page still banks its title", asked.join() === "showdown_race,showdown_pressed,showdown_star");
+}
+
+// ── 1b. Origin: its own judgement of words and chapters ──
+function origin(total, chapters, blackout){
+  const got = {}, T = { niv2011: [1], niv1984: [1], korean: [1] };
+  const ctx = { uid: "u", wrOwner: "u", wrServerRead: true, total, TRANSLATIONS: T, TP_ACHIEVEMENTS: MIRROR, tpProgress: { chapters: chapters || {}, blackout: blackout || {} }, tpUnlock: id => { got[id] = 1; } };
+  vm.runInNewContext(fn(org, "tpCheckWordAchievements") + fn(org, "tpEvaluateChapterAchievements") + ";tpCheckWordAchievements();tpEvaluateChapterAchievements();", ctx);
+  return got;
+}
+const ch = (...n) => n.reduce((o, x) => (o[x] = true, o), {}), all22 = ch(...Array.from({ length: 22 }, (_, i) => i + 1));
+Object.assign(EARN, {
+  origin_first_light: () => origin(1),
+  origin_words_100: () => origin(100), origin_words_500: () => origin(500), origin_words_1000: () => origin(1000), origin_words_5000: () => origin(5000),
+  origin_first_chapter: () => origin(0, { korean: ch(15) }),
+  origin_letters: () => origin(0, { niv2011: ch(2, 3) }),
+  origin_blackout: () => origin(0, { niv2011: ch(15) }, { niv2011: ch(15) }),
+  origin_all_chapters: () => origin(0, { niv2011: all22 }),
+  origin_second_translation: () => origin(0, { niv2011: ch(15), korean: ch(15) })
+});
+check("Origin gives nothing early", Object.keys(origin(0)).length === 0 && !origin(99).origin_words_100 && !origin(0, { niv2011: ch(2), korean: ch(3) }).origin_letters);
+
+// ── 1c. Study plans: the mock test's own ending ──
+function mock(passed, oneChapter){
+  const got = {}, el = { classList: { remove(){} } };
+  const ctx = { pg: { ts: { pass: passed, keys: [1, 2, 3], ch: oneChapter ? 2 : 0, missed: [] }, goal: { tests: "" } }, R: { day: () => 1 }, Date,
+    G: { addTest(){}, patch: () => ({ then(ok){ ok(); } }) }, T: k => k, top: s => s, esc: s => s, chips: () => "", chip: () => "", openSheet(){}, closeSheet(){}, $: () => el, window: {},
+    RRG: { user: { uid: "u" }, unlockAchievement: id => { got[id] = 1; } } };
+  vm.runInNewContext(fn(rev, "testDone") + ";testDone();", ctx);
+  return got;
+}
+EARN.goal_kept = () => mock(3);
+check("a mock test with a miss, or of one chapter only, doesn't earn it", !mock(2).goal_kept && !mock(3, true).goal_kept);
+
+// ── 1d. Every listed achievement has a case, and its case earns it ──
+DEFS.forEach(d => {
+  if (!EARN[d.id]){ check(d.id + " is listed, but no played case here shows how it is earned (add one to EARN)", false); return; }
+  let got = {}; try { got = EARN[d.id](); } catch(e){ console.log("      " + d.id + ": " + e.message); }
+  check(d.id + " is earned by doing what its how-to says", !!got[d.id]);
+});
+Object.keys(EARN).forEach(id => check("the case for " + id + " belongs to a listed achievement", DEFS.some(d => d.id === id)));
+
+// ── 2. Words, badge, group ──
+const S = '"((?:[^"\\\\]|\\\\.)*)"', built = require(path.join(root, "tools/build-badges.js")).SET.map(b => b.key);
+const words = {}; for (const m of app.matchAll(new RegExp('^\\s*"(ach\\.[\\w.]+)":\\s*\\{\\s*en:\\s*' + S + '\\s*,\\s*ko:\\s*' + S, "gm"))) words[m[1]] = [JSON.parse('"' + m[2] + '"'), JSON.parse('"' + m[3] + '"')];
+DEFS.forEach(d => {
+  const name = words["ach." + d.id + ".name"], how = words["ach." + d.id + ".howto"];
+  check(d.id + ": name in English and Korean", !!name && name[0] === d.name && /[가-힣]/.test(name[1]));
+  check(d.id + ": how-to in English and Korean, the same as the registry", !!how && how[0] === d.howto && /[가-힣]/.test(how[1]) && how[0] !== how[1]);
+  check(d.id + ": a badge the builder draws, in badges/", built.includes(d.art) && fs.existsSync(path.join(root, "badges", d.art + ".svg")));
+  check(d.id + ": a group on the profile", PROGRAMS.some(p => p.id === d.program));
+});
+check("no badge without an achievement", built.every(k => DEFS.some(d => d.art === k)));
+check("no two achievements share a badge", new Set(DEFS.map(d => d.art)).size === DEFS.length);
+PROGRAMS.forEach(p => check("group " + p.id + " has a heading in the string table and at least one achievement", app.includes('"' + p.key + '":') && DEFS.some(d => d.program === p.id)));
+
+// ── 3. The message: one queue, nothing lost, guests told once ──
+{
+  let now = 0, timers = []; const shown = [], store = {};
+  const w = { sessionStorage: { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; } } };
+  const ctx = { window: w, Date: { now: () => now }, Math, setTimeout: (f, ms) => { timers.push({ f, at: now + ms }); return timers.length; } };
+  vm.runInNewContext(read("ach-toast.js"), ctx);
+  const run = to => { for (;;){ const n = timers.filter(t => t.at <= to).sort((a, b) => a.at - b.at)[0]; if (!n) break; timers = timers.filter(t => t !== n); now = n.at; n.f(); } now = to; };
+  const Q = w.TPAch, one = n => ({ name: n, art: "perfect" }); Q.setup((l, ms) => shown.push({ at: now, ms, n: l.map(x => x.name), line: l[0].line }));
+  ["A!", "B!", "C!", "D!"].forEach(n => Q.push(one(n))); run(3000);
+  check("four together make one message naming all four, up for longer", shown.length === 1 && shown[0].n.join("") === "A!B!C!D!" && shown[0].ms > 3600);
+  Q.push(one("E!")); run(20000);
+  check("a later one waits for the message before it", shown.length === 2 && shown[1].at >= shown[0].at + shown[0].ms);
+  Q.push(one("F!")); run(21500); Q.covered(3600); run(40000);
+  check("one covered too early comes back after the other message", shown.length === 4 && shown[3].n[0] === "F!" && shown[3].at >= 21500 + 3600);
+  Q.push(one("G!")); run(43500); Q.covered(3600); run(60000);
+  check("one already read doesn't", shown.length === 5);
+  const t = (k, p) => k + ":" + (p.n || "") + ":" + (p.label || "");
+  check("words: one name, several, and a cap of three", Q.words([one("A!")], t) === "ach.unlocked::A!" && Q.words([one("A!"), one("B!")], t) === "ach.unlockedMany:2:A! B!" && Q.words([1, 2, 3, 4, 5].map(n => one(n + "!")), t) === "ach.unlockedMany:5:1! 2! 3!ach.andMore:2:");
+  Q.guest("H!", "perfect", t); Q.guest("I!", "perfect", t); run(80000);
+  check("a guest is told once a visit", shown.length === 6 && shown[5].line === "ach.guest::H!");
+}
+["ach.unlocked", "ach.unlockedMany", "ach.andMore", "ach.guest"].forEach(k => {
+  const line = s => (s.match(new RegExp('"' + k.replace(".", "\\.") + '":\\s*(\\{.*\\})')) || [])[1];
+  check(k + ": the hub and Origin say the same, in both languages", !!line(app) && line(app) === line(org));
+});
+fs.readdirSync(root).filter(f => /\.html$/.test(f)).forEach(f => { const s = read(f); if (/icons\.js\?v/.test(s)) check(f + " loads the queue right after the icons", /<script src="icons\.js\?v=[\d.]+"><\/script>\n<script src="ach-toast\.js\?v=/.test(s)); });
+console.log("check-v21180: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

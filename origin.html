@@ -1919,20 +1919,21 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.117.0">
-<script src="grand.js?v=2.117.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.117.0">
-<link rel="stylesheet" href="icons.css?v=2.117.0">
-<script src="icons.js?v=2.117.0"></script>
-<script src="nav-groups.js?v=2.117.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.118.0">
+<script src="grand.js?v=2.118.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.118.0">
+<link rel="stylesheet" href="icons.css?v=2.118.0">
+<script src="icons.js?v=2.118.0"></script>
+<script src="ach-toast.js?v=2.118.0"></script>
+<script src="nav-groups.js?v=2.118.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.117.0">
-<link rel="stylesheet" href="status.css?v=2.117.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.117.0">
-<script src="sfx.js?v=2.117.0"></script>
-<script src="conn.js?v=2.117.0"></script>
-<script src="status.js?v=2.117.0"></script>
-<script src="liquid-glass.js?v=2.117.0" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.118.0">
+<link rel="stylesheet" href="status.css?v=2.118.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.118.0">
+<script src="sfx.js?v=2.118.0"></script>
+<script src="conn.js?v=2.118.0"></script>
+<script src="status.js?v=2.118.0"></script>
+<script src="liquid-glass.js?v=2.118.0" defer></script>
 </head>
 <body class="grand">
 
@@ -2197,6 +2198,9 @@ var TP_STRINGS = {
   "avatar.kangaroo": { en: "Roo", ko: "루" },
   "avatar.wallaby": { en: "Wally", ko: "월리" },
   "ach.unlocked": { en: "Achievement unlocked — {label}", ko: "업적을 달성했어요 — {label}" },
+  "ach.unlockedMany": { en: "{n} achievements unlocked — {label}", ko: "업적 {n}개를 달성했어요 — {label}", one: "{n} achievement unlocked — {label}" },
+  "ach.andMore":     { en: " and {n} more", ko: " 외 {n}개" },
+  "ach.guest":       { en: "{label} Sign in to earn achievements.", ko: "{label} 로그인하면 업적을 얻을 수 있어요." },
   "ach.origin_first_light.name": { en: "First light!", ko: "첫 빛!" },
   "ach.origin_words_100.name": { en: "Every word counts!", ko: "모든 단어가 소중하다!" },
   "ach.origin_words_100.detail": { en: "100 words revealed", ko: "단어 100개 드러냄" },
@@ -4220,7 +4224,7 @@ init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.117.0"></script>
+<script src="safe.js?v=2.118.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──
@@ -4698,7 +4702,8 @@ init();
   var tpProgress = { chapters: {}, blackout: {} };
   var tpProgressRef = null, tpProgressCb = null, tpProgressLoaded = false;
   var tpAchTimer = null, tpToastTimer = null;
-  function tpToast(msg, badgeArt){
+  /* v2.118.0: unlocks are shown by the queue in ach-toast.js, as on the hub. */
+  function tpToast(msg, arts, ms){
     var el = document.getElementById("achToast");
     if (!el) {
       el = document.createElement("div");
@@ -4706,14 +4711,17 @@ init();
       el.setAttribute("role", "status");
       document.body.appendChild(el);
     }
-    el.textContent = msg;
-    // v2.91.0: the achievement's drawn badge leads the toast (icons.js).
-    if (badgeArt && window.TPIcons && TPIcons.badge) el.insertAdjacentHTML("afterbegin", TPIcons.badge(badgeArt));
+    TPAch.paint(el, msg, arts);
     void el.offsetWidth;
     el.classList.add("show");
     if (tpToastTimer) clearTimeout(tpToastTimer);
-    tpToastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3600);
+    tpToastTimer = setTimeout(function(){ el.classList.remove("show"); }, ms);
   }
+  TPAch.setup(function(list, ms){
+    if (window.TPSfx) TPSfx.play(list.every(function(x){ return x.milestone; }) ? "milestone" : "achievement");
+    tpToast(list[0].line || TPAch.words(list, tpT), list.map(function(x){ return x.art; }), ms);
+  });
+  function tpAchLabel(def){ return tpT("ach." + def.id + ".name") + (def.detail ? " (" + tpT("ach." + def.id + ".detail") + ")" : ""); }
   function tpUnlock(id){
     if (!uid || tpAchHeld[id] || tpAchPending[id]) return;
     var def = null;
@@ -4723,7 +4731,7 @@ init();
     try {
       tpDB().ref("users/" + uid + "/achievements/" + id)
         .set({ ts: firebase.database.ServerValue.TIMESTAMP, program: "origin" })
-        .then(function(){ if (window.TPSfx) TPSfx.play(def.milestone ? "milestone" : "achievement"); tpToast(tpT("ach.unlocked", { label: tpT("ach." + def.id + ".name") + (def.detail ? " (" + tpT("ach." + def.id + ".detail") + ")" : "") }), def.art); })
+        .then(function(){ TPAch.push({ name: tpAchLabel(def), art: def.art, milestone: !!def.milestone }); })
         .catch(function(){ delete tpAchPending[id]; });
     } catch(e){ delete tpAchPending[id]; }
   }
@@ -4806,6 +4814,9 @@ init();
     if (translationsUsed >= 2) tpUnlock("origin_second_translation");
   }
   function tpSyncChapterFacts(){
+    if (!uid && wrOwner === "guest" && Object.keys(tpDeriveChapterFacts().chapters).length){   /* v2.118.0: as RRG.unlockAchievement does for guests */
+      TPAch.guest(tpT("ach.origin_first_chapter.name"), "first_chapter", tpT); return;
+    }
     if (!uid || !tpProgressRef || !tpProgressLoaded) return;
     var before = JSON.stringify(tpProgress);
     tpMergeFacts(tpProgress, tpDeriveChapterFacts());

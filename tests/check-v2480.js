@@ -67,7 +67,7 @@ check("only the current owner's words are ever sent", /if \(!uid \|\| wrOwner !=
 
 // ── Fast & Victorious: titles bank only where this account's game was saved ──
 const bank = fn(fv, "mpBankOwnTitle"), rec = fn(fv, "recordStats");
-check("titles bank only in rooms where this account's game was saved", /if \(sdSavedFor\(mpState\.roomCode\) !== RRG\.user\.uid\) return;/.test(bank));
+check("titles bank only in rooms where this account's game was saved", /if \(RRG\.user && sdSavedFor\(mpState\.roomCode\) !== RRG\.user\.uid\) return;/.test(bank));
 check("the mark is set only after the save succeeds, for the same account", /\.then\(function\(saved\)\{\s*if \(saved && roomAtHandIn && RRG\.user && RRG\.user\.uid === uidAtHandIn\)/.test(rec));
 const ctx2 = { window: { sessionStorage: (function(){ const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; })() }, JSON };
 vm.createContext(ctx2);

@@ -140,5 +140,10 @@ h1 > .tp-ic:has(+ .gold){ color:var(--accent, #0A5BD3); }
 .ach-badge .tp-badge, .ach-pop-badge .tp-badge{ display:block; width:40px; height:40px; margin:0; }
 .ach-tile.locked .tp-badge{ filter:grayscale(1); }
 #rrgToast .tp-badge, #achToast .tp-badge{ width:1.7em; height:1.7em; vertical-align:-.55em; }
+/* several unlocked together (ach-toast.js): the badges stand in a row above the names */
+#rrgToast, #achToast{ width:max-content; }
+#rrgToast.many, #achToast.many{ border-radius:18px; max-width:min(92vw, 420px); }
+.toast-badges{ display:flex; justify-content:center; gap:6px; margin-bottom:6px; }
+.toast-badges .tp-badge{ width:2.4em !important; height:2.4em !important; margin:0; }
 .sb-icon > .tp-ic{ vertical-align:-.2em; }
 .track-art-wrap > .tp-ic{ width:22px; height:22px; color:var(--ink-mid, #5B6573); }
