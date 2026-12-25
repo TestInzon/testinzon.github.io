@@ -35,26 +35,32 @@
 </head>
 <body>
 <button id="go">Open every page</button> <span id="s"></span>
-<table><thead><tr><th>Opened</th><th>Visits</th><th>Sent to and what</th><th>Answer</th></tr></thead><tbody id="t"></tbody></table>
+<table><thead><tr><th>Opened</th><th>Visits</th><th>Sent to and what</th><th>Answer</th><th>The page</th></tr></thead><tbody id="t"></tbody></table>
 <script>
 // Each with something private in its address: none of it may show under "Sent".
 var LIST = ["index.html", "home.html", "origin.html?verse=3", "stamp.html?code=ZZZZZZ", "fast-victorious.html?code=ZZZZZZ", "showdown.html?code=ZZZZZZ", "impostor.html?code=ZZZZZZ", "friends.html", "profile.html#edit", "review.html", "settings.html", "settings.html#account", "account.html"];
 var wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+// Why a page may have sent nothing.
+function look(w){
+  var file = w.performance.getEntriesByType("resource").filter(function(e){ return /\/visits\.js/.test(e.name); })[0], skip = "";
+  try { skip = w.localStorage.getItem("skipgc") === "t" ? ", this browser is left out of the count" : ""; } catch(e){}
+  return (file ? file.name.split("?")[1] : "no visits.js: an older copy") + ", " + w.document.visibilityState + (w.tpVisit ? "" : ", not counted") + (w.navigator.webdriver ? ", robot" : "") + skip;
+}
 document.getElementById("go").addEventListener("click", async function(){
   var w = window.open("about:blank", "tpVisitsWatch", "width=420,height=760"), say = document.getElementById("s"), body = document.getElementById("t");
   if (!w){ say.textContent = "The browser stopped the second window."; return; }
   body.textContent = "";
   for (var i = 0; i < LIST.length; i++){
     say.textContent = (i + 1) + " of " + LIST.length;
-    var seen = {};
+    var seen = {}, page = "";
     w.location.replace("about:blank"); await wait(300);
     w.location.replace(new URL("../" + LIST[i], location.href).href);
     for (var n = 0; n < 32; n++){   // eight seconds, whatever page it ends on
       await wait(250);
-      try { w.performance.getEntriesByType("resource").forEach(function(e){ if (/goatcounter|zgo\.at/.test(e.name)) seen[e.name] = e.responseStatus; }); } catch(e){}
+      try { w.performance.getEntriesByType("resource").forEach(function(e){ if (/goatcounter|zgo\.at/.test(e.name)) seen[e.name] = e.responseStatus; }); page = look(w); } catch(e){ page = String(e); }
     }
     var keys = Object.keys(seen), tr = document.createElement("tr");
-    [LIST[i], keys.length, keys.map(decodeURIComponent).join("  +  ") || "nothing", keys.map(function(k){ return seen[k] || "none"; }).join(", ")].forEach(function(x){ var td = document.createElement("td"); td.textContent = x; tr.appendChild(td); });
+    [LIST[i], keys.length, keys.map(decodeURIComponent).join("  +  ") || "nothing", keys.map(function(k){ return seen[k] || "none"; }).join(", "), page].forEach(function(x){ var td = document.createElement("td"); td.textContent = x; tr.appendChild(td); });
     body.appendChild(tr);
   }
   w.close(); say.textContent = "Done";
