@@ -56,11 +56,11 @@ function smoothed(p) { const l = []; for (let i = 0; i + 1 < p.length; i++) { co
 /* Bridges, tunnels, partings and humps on the whole map: bridges where the river is, the others one after
    another wherever the road is straight enough. make: how long each is (race-tracks/<id>.js). */
 export function marksOf(S, kinds, make) {
-  const l = S.bridges.map(s => ({ kind: 'bridge', s, ...make.bridge })), n = S.ring, rest = kinds.filter(k => k !== 'bridge' || !S.river && !S.cross).sort((a, b) => make[b].half - make[a].half);   // the long ones first, while there is room
+  const l = S.bridges.map(s => ({ kind: 'bridge', s, ...make.bridge })).concat((S.falls || []).map(s => ({ kind: 'fall', s, ...make.fall }))), n = S.ring, rest = kinds.filter(k => k !== 'bridge' || !S.river && !S.cross).sort((a, b) => make[b].half - make[a].half);   // the long ones first, while there is room
   if (S.cross) l.push({ kind: 'bridge', s: S.cross[1], ...make.bridge, over: S.cross[0] });
   const bend = (a, b) => { let m = 0; for (let i = Math.floor(a); i <= b; i++) m = Math.max(m, Math.abs(S.k[((i % n) + n) % n])); return m; };
   const free = (s, h) => s - h > 15 && s + h < n - 14 && !(S.cross && S.cross.some(q => Math.abs(q - s) < h + 14)) && !l.some(m => Math.abs(m.s - s) < m.half + h + 7);
-  for (let i = 0, miss = 0; miss < rest.length; i++) { const kind = rest[i % rest.length], h = make[kind].half, i0 = Math.round(n * (0.13 + i * 0.29)) % n; let got = null; for (let j = 0; j < n && got === null; j++) { const s = (i0 + j) % n; if (free(s, h) && bend(s - h, s + h) < (kind === 'hump' ? 0.05 : 0.018)) got = s; } if (got === null || l.filter(m => m.kind === kind).length > 1) miss++; else { miss = 0; l.push({ kind, s: got, ...make[kind] }); } }
+  for (let i = 0, miss = 0; miss < rest.length; i++) { const kind = rest[i % rest.length], h = make[kind].half, i0 = Math.round(n * (0.13 + i * 0.29)) % n; let got = null; for (let j = 0; j < n && got === null; j++) { const s = (i0 + j) % n; if (free(s, h) && bend(s - h, s + h) < (kind === 'hump' ? 0.05 : S.open ? 0.024 : 0.018)) got = s; } if (got === null || l.filter(m => m.kind === kind).length > 1) miss++; else { miss = 0; l.push({ kind, s: got, ...make[kind] }); } }
   return l.sort((a, b) => a.s - b.s);
 }
 /* The bends of the race: the same ones, one after the other as on the map, each round where the last one
@@ -68,3 +68,21 @@ export function marksOf(S, kinds, make) {
 export const bendsOf = id => (s, c) => { const S = shapeOf(id), n = S.ring, lead = first(S), u = lead + c.from * n + s; let k = 0; for (let j = -3; j <= 3; j++) k += S.k[((Math.floor(u) + j * 2) % n + n) % n] / 7; return (k > 0 ? 0.026 * Math.tanh(k / 0.045) : -0.036 * Math.tanh(-k / 0.055)) + 0.004 * Math.sin(s / 6.5); };
 /* the first bend: a race doesn't spend its first round on the straight */
 const first = S => { let i = 0; while (i < S.ring && Math.abs(S.k[i]) < 0.02) i++; return i - 16; };
+/* The Mountain has no ring: its road starts at the foot, winds round it and ends below the white top.
+   high(r): the slope of the mountain, r metres from its middle. x, z, y, th begin PRE metres before the start line. */
+export const PRE = 60, RISE = 78, FOOT = 130, high = r => RISE * Math.pow(1 - Math.min(r, FOOT) / FOOT, 1.5);
+export function spiralOf() {
+  if (cache.mountain) return cache.mountain;
+  const ring = 620, n = PRE + ring + 96, x = new Float64Array(n), z = new Float64Array(n), y = new Float64Array(n), th = new Float64Array(n), y0 = high(116), y1 = high(27), back = h => FOOT * (1 - Math.pow(Math.max(h, 0) / RISE, 2 / 3));
+  // steadily up; the height says how far out that is, a wobble makes the bends; level at the start and the finish
+  const climb = s => { const k = Math.min(1, Math.max(0, (s - 6) / (ring - 26))); return y0 + (y1 - y0) * k; }, out = s => back(climb(s)) + (s < 0 ? -s * 0.16 : 0) - Math.max(0, s - ring + 20) * 0.02 + 3.4 * Math.sin(s / 21) * Math.min(1, Math.max(0, s / 60)) * Math.min(1, Math.max(0, (ring - s) / 60));
+  let a = Math.PI * 0.62; const at = (s, o) => { const r = out(s); return [Math.cos(o) * r, -Math.sin(o) * r]; };   // anticlockwise seen from above: the mountain is always on the left
+  const ang = new Float64Array(n); ang[PRE] = a; for (const d of [1, -1]) { a = Math.PI * 0.62; for (let i = PRE + d; i >= 0 && i < n; i += d) { const s = i - PRE - d / 2, dr = out(s + 0.5) - out(s - 0.5); a += d * Math.sqrt(Math.max(0.05, 1 - dr * dr)) / out(s); ang[i] = a; } }
+  for (let i = 0; i < n; i++) { const p = at(i - PRE, ang[i]); x[i] = p[0]; z[i] = p[1]; y[i] = climb(i - PRE) - y0; }
+  for (let i = 0; i < n; i++) { const p = Math.max(0, i - 1), q = Math.min(n - 1, i + 1); let t = Math.atan2(-(z[q] - z[p]), x[q] - x[p]); if (i) t = th[i - 1] + ((t - th[i - 1] + Math.PI * 3) % TAU + TAU) % TAU - Math.PI; th[i] = t; }
+  const k = Float64Array.from({ length: ring }, (_, i) => th[PRE + i + 1] - th[PRE + i]);
+  // the river: from the snow down the same side, then out into the valley; the road passes it wherever both are the same way round
+  const way = r => Math.PI * 1.36 + 0.07 * Math.sin(r / 19) + Math.max(0, r - 110) * 0.0016, river = []; for (let r = 12; r <= 330; r += r < 130 ? 4 : 10) river.push([Math.cos(way(r)) * r, -Math.sin(way(r)) * r]);
+  const falls = []; for (let i = PRE + 20; i < PRE + ring - 24; i++) { const d = j => { const r = out(j - PRE); return ((ang[j] - way(r)) % TAU + TAU + Math.PI) % TAU - Math.PI; }; if (d(i) < 0 && d(i + 1) >= 0 && d(i + 1) - d(i) < 1) falls.push(i + 0.5 - PRE); }
+  return cache.mountain = { id: 'mountain', open: true, ring, x, z, y, th, k, heart: [0, 0], river, bridges: [], falls, cross: null, base: y0 };
+}

@@ -7,7 +7,7 @@
      flyers   birds, an airship: they cross the picture (track.flyers)
      air      petals, seeds, dust: a box of them that goes along with the
               picture, thin enough that no car is ever hidden (track.air) */
-import { THREE, P, merge, paint, glow, crowd, rnd, TAU, HP } from './podium3d-kit.js?v=2';
+import { THREE, P, merge, paint, glow, crowd, rnd, TAU, HP, clamp } from './podium3d-kit.js?v=2';
 
 /* the townsfolk of the winner podium's stands: fox, rabbit, badger, mouse, frog, hedgehog */
 let town = null; const folk = i => { town = town || crowd(Array.from({ length: 12 }, () => [0, 0, 0, 0])); return town.children[i * 2].geometry.clone(); };
@@ -46,7 +46,7 @@ export function makeLife(o) {
       d.position.copy(V.look).addScaledVector(V.X, x * dir).addScaledVector(V.F, -z); d.position.y += y; d.rotation.set(0, Math.atan2(-V.X.z, V.X.x) + (dir < 0 ? Math.PI : 0), 0); const z0 = f.size * (0.85 + r * 0.3), flap = f.flap ? Math.sin(t * f.flap + r * 20) * 0.9 + 0.25 : 1; d.scale.set(z0, z0 * flap, z0); d.updateMatrix(); f.m.setMatrixAt(i, d.matrix); } f.m.instanceMatrix.needsUpdate = true; }
     if (air) { const bx = V.wide * 1.25, by = 13, bz = Math.min(46, V.d * 0.95), w = t + 1.7 * Math.sin(t * 0.41) + 0.8 * Math.sin(t * 0.93), c = v.copy(V.look).addScaledVector(V.F, bz * 0.36), show = Math.round(A.n * (1 - 0.75 * s.calm)), cx = c.dot(V.X), cz = c.dot(V.F), yaw = Math.atan2(-V.X.z, V.X.x);
       for (let i = 0; i < A.n; i++) { const r = rnd(i), r2 = rnd(i + 300), r3 = rnd(i + 600), x = mod(r * bx + w * A.wind[0] * (0.7 + r2 * 0.6) - cx, bx) - bx / 2, y = by - mod(r2 * by + t * A.wind[1] * (0.7 + r3 * 0.6), by), z = mod(r3 * bz + Math.sin(t * 0.5 + r * 9) * 1.2 - cz, bz) - bz / 2;
-        d.position.copy(c).addScaledVector(V.X, x).addScaledVector(V.F, z); d.position.y = V.look.y - 1.5 + y; d.rotation.set(t * (1.1 + r) + r * 9, yaw + t * (0.7 + r2) + r3 * 9, t * 0.6 + r2 * 9); d.scale.setScalar(i < show ? A.size * (0.7 + r * 0.7) : 0.0001); d.updateMatrix(); air.setMatrixAt(i, d.matrix); } air.instanceMatrix.needsUpdate = true; }
+        d.position.copy(c).addScaledVector(V.X, x).addScaledVector(V.F, z); d.position.y = V.look.y - 1.5 + y; d.rotation.set(t * (1.1 + r) + r * 9, yaw + t * (0.7 + r2) + r3 * 9, t * 0.6 + r2 * 9); d.scale.setScalar(i < show ? A.size * (0.7 + r * 0.7) * clamp((V.d - z - bz * 0.36) / 12, 0.25, 1) : 0.0001); d.updateMatrix(); air.setMatrixAt(i, d.matrix); } air.instanceMatrix.needsUpdate = true; }
   }
   return { add, sort, tick, gone(k) { here.delete(k); }, dispose() { for (const p of pools.values()) { p.m.geometry.dispose(); p.m.dispose(); } for (const f of flyers) { f.m.geometry.dispose(); f.m.dispose(); } if (air) { air.geometry.dispose(); air.material.dispose(); air.dispose(); } skin.dispose(); lamp.dispose(); } };
 }

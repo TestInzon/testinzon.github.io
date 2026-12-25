@@ -14,6 +14,33 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.403.0] — 2026-12-26 AEDT — The Mountain and Harvest become places in a whole world
+
+- **Asked by:** the owner, 26 Dec 2026, on the seven tracks: ride "on the
+  ground itself based on the theme" with markers for the line; "like this is
+  a whole world somehow. And I'm just entering into that one spot"; no wheat
+  "atop water", but wheat swaying; nobody submerged; and the Mountain's river
+  as "a river turned waterfall, every time they pass the river".
+- 🏔️ **Mountain:** a path of trodden earth winds up it, in a green valley
+  with villages, fields, woods, a lake and white ranges far away. Wherever
+  the river meets the path it leaps over it from a ledge of rock, and the
+  riders go behind the water. The sound is dull behind it and opens up again
+  after. Never within 30 metres of the start or the finish. The same for all.
+- 🌾 **Harvest:** a farm track between wheat that sways, with fields, hedges,
+  villages and hills to the horizon, and new reapers and sheaves.
+- 🪧 Posts and whitewashed stones show the line on both sides, chalk dashes
+  the lanes; the wheels leave a little dust.
+- 🏁 The world itself now stands behind the cars at the 3, 2, 1.
+- 🐛 The wheat over Harvest's river came from fields that kept only their
+  middle clear of the water. Land, water and everything on it now come from
+  one map, and a check measures all of it on every track: nothing on water,
+  nothing floating or sunk, no ground through the road, no wheel under water.
+- 📱 Lighter land, trees and pictures on small screens; everything stands
+  still for whoever asked for less movement.
+- 🧪 Check: tests/check-v23980-worlds.js.
+- The other five tracks are as before. No Firebase change.
+  Revert point: v2.391.0.
+
 ## 🚀 [2.402.0] — 2026-12-26 AEDT — Single player without the line under Players
 
 - **Asked by:** the owner, 26 Dec 2026: "Ww dont need "Play alone or add bots.

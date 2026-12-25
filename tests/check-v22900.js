@@ -47,7 +47,7 @@ check("no file is left half merged", !marks.length, marks);
 // 5. Every world, every shot
 (async () => {
   const ctx = new Proxy({}, { get: (o, k) => k in o ? o[k] : k === "createRadialGradient" || k === "createLinearGradient" ? () => ({ addColorStop(){} }) : k === "measureText" ? () => ({ width: 10 }) : () => {}, set: (o, k, v) => (o[k] = v, true) });
-  global.document = { createElement: () => ({ getContext: () => ctx, width: 1, height: 1, style: {} }), hidden: false }; global.window = global; global.innerWidth = 1200; global.requestIdleCallback = f => setImmediate(f); global.requestAnimationFrame = () => 0; global.cancelAnimationFrame = () => {};
+  global.document = { createElement: () => ({ getContext: () => ctx, width: 1, height: 1, style: {} }), hidden: false }; global.window = global; require("./worlds-for-node.js")(global); global.innerWidth = 1200; global.requestIdleCallback = f => setImmediate(f); global.requestAnimationFrame = () => 0; global.cancelAnimationFrame = () => {};
   const imp = f => import(url.pathToFileURL(path.join(root, f)).href), THREE = await imp("vendor/three-0.160.0.module.min.js"), { makeFilm } = await imp("race-fly.js");
   const gl = { setPixelRatio(){}, setSize(){}, render(){}, setRenderTarget(){}, domElement: { height: 540, width: 960, parentNode: null } };
   const cars = Array.from({ length: 10 }, (_, i) => ({ me: i === 3, root: new THREE.Group(), lieDown(){}, feel(){}, x: 0 }));

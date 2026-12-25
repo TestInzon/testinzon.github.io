@@ -7,9 +7,9 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { if (ok) pass++; else { fai
 const LIST = JSON.parse(/var LIST = (\[[^\]]+\])/.exec(fs.readFileSync(path.join(root, "race-track.js"), "utf8"))[1]);
 (async () => {
   const ctx = new Proxy({}, { get: (o, k) => k in o ? o[k] : k === "createRadialGradient" || k === "createLinearGradient" ? () => ({ addColorStop(){} }) : k === "measureText" ? () => ({ width: 10 }) : () => {}, set: (o, k, v) => (o[k] = v, true) });
-  global.document = { createElement: () => ({ getContext: () => ctx, width: 1, height: 1, style: {} }), hidden: false }; global.window = global; global.innerWidth = 1200; global.requestIdleCallback = f => setImmediate(f); global.requestAnimationFrame = () => 0; global.cancelAnimationFrame = () => {};
+  global.document = { createElement: () => ({ getContext: () => ctx, width: 1, height: 1, style: {} }), hidden: false }; global.window = global; require("./worlds-for-node.js")(global); global.innerWidth = 1200; global.requestIdleCallback = f => setImmediate(f); global.requestAnimationFrame = () => 0; global.cancelAnimationFrame = () => {};
   const imp = f => import(url.pathToFileURL(path.join(root, f)).href), THREE = await imp("vendor/three-0.160.0.module.min.js"), { shapeOf } = await imp("race-shapes.js"), { makeFilm } = await imp("race-fly.js"), { makeRoad } = await imp("race-road.js");
-  const defs = {}; for (const id of LIST) defs[id] = (await imp("race-tracks/" + id + ".js")).default;
+  await (await imp("race-world.js")).ready(); const defs = {}; for (const id of LIST) defs[id] = (await imp("race-tracks/" + id + ".js")).default;
 
   // 1. The outlines: no two alike, only the Mountain near a circle, and each one what it is meant to be
   const circle = Array.from({ length: 432 }, (_, i) => [Math.cos(i / 432 * 2 * Math.PI), Math.sin(i / 432 * 2 * Math.PI)]);

@@ -7,11 +7,11 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.402.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.402.0';
-import { fit, model } from './models3d.js?v=2.402.0';
-import { makeRoad } from './race-road.js?v=2.402.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.402.0';
+import { loadCharacter } from './characters3d.js?v=2.403.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.403.0';
+import { fit, model } from './models3d.js?v=2.403.0';
+import { makeRoad, bump } from './race-road.js?v=2.403.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.403.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -607,12 +607,12 @@ const attr = (arr, n) => new THREE.BufferAttribute(arr, n).setUsage(THREE.Dynami
 pGeo.setAttribute('position', attr(pPos, 3)); pGeo.setAttribute('aSize', attr(pSize, 1));
 pGeo.setAttribute('aAlpha', attr(pAlpha, 1)); pGeo.setAttribute('aShade', attr(pShade, 1));
 const pMat = new THREE.ShaderMaterial({
-  uniforms: { uScale: { value: 400 } }, transparent: true, depthWrite: false,
+  uniforms: { uScale: { value: 400 }, uDust: { value: new THREE.Color('#d9b98a') } }, transparent: true, depthWrite: false,
   vertexShader: `uniform float uScale;attribute float aSize;attribute float aAlpha;attribute float aShade;varying float vA;varying float vS;
   void main(){vA=aAlpha;vS=aShade;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=aSize*uScale/-mv.z;gl_Position=projectionMatrix*mv;}`,
-  fragmentShader: `varying float vA;varying float vS;
+  fragmentShader: `uniform vec3 uDust;varying float vA;varying float vS;
   void main(){vec2 c=gl_PointCoord-0.5;float d=length(c);if(d>0.5)discard;float a=smoothstep(0.5,0.08,d)*vA;
-  vec3 col=mix(vec3(0.5,0.53,0.58),vec3(0.98,0.98,0.99),vS);col*=0.9+0.12*(1.0-gl_PointCoord.y);gl_FragColor=vec4(col,a);}`
+  vec3 col=mix(vec3(0.5,0.53,0.58),vec3(0.98,0.98,0.99),min(vS,1.0));if(vS>1.5)col=uDust;col*=0.9+0.12*(1.0-gl_PointCoord.y);gl_FragColor=vec4(col,a);}`
 });
 const smoke = new THREE.Points(pGeo, pMat); smoke.frustumCulled = false; scene.add(smoke);
 const vP = new THREE.Vector3(), vS = new THREE.Vector3(), vV = new THREE.Vector3(), qM = new THREE.Quaternion();
@@ -674,11 +674,28 @@ let trackGroup = null;
    word is worth nearly a metre, or 200 words were less than a car's length. */
 let LEN = TRACK_LEN, words = 0;
 const lenFor = total => !(total > 48) ? TRACK_LEN : 18.4 + 24 * Math.ceil((total * 1.25 - 18.4) / 24);
+/* A track on the ground itself: trodden earth, the wheel ruts of every lane, whitewashed dashes between them that have
+   worn thin, and an edge that frays out into the land (race-tracks/, road.dirt: base, rut, pale, tuft). */
+function paintDirt(x, cv, X, Z, u0, u1, D, lanes, o, C, RW) {
+  const len = u1 - u0, w = cv.width, h = cv.height, T = Math.PI * 2, wave = (u, n, p) => Math.sin(u / 24 * T * n + p), R = i => { const q = Math.sin(i * 127.1 + 311.7) * 43758.5453; return q - Math.floor(q); };
+  const blot = (cx, cy, r, col, a) => { for (const dx of [-w, 0, w]) { if (cx + dx < -r || cx + dx > w + r) continue; const g = x.createRadialGradient(cx + dx, cy, 0, cx + dx, cy, r); g.addColorStop(0, col); g.addColorStop(1, col + '00'); x.globalAlpha = a; x.fillStyle = g; x.fillRect(cx + dx - r, cy - r, r * 2, r * 2); } x.globalAlpha = 1; };
+  for (let i = 0; i < len * D * 0.16; i++) blot(R(i) * w, R(i + 90) * h, (0.7 + R(i + 180) * 1.8) * h / D, C.pale, 0.14);
+  for (let l = 0; l < lanes; l++) for (const k of [-0.56, 0.56]) for (let j = 0; j < 3; j++) { x.strokeStyle = C.rut; x.globalAlpha = [0.1, 0.13, 0.16][j]; x.lineWidth = Z([0.5, 0.32, 0.16][j]); x.beginPath(); for (let u = u0; u <= u1 + 0.01; u += 0.5) { const y = Z(0.6 + (l + 0.5) * RW + k + 0.05 * wave(u, 2, l * 1.7 + k) + 0.03 * wave(u, 5, l + k * 4)); u === u0 ? x.moveTo(X(u), y) : x.lineTo(X(u), y); } x.stroke(); } x.globalAlpha = 1;
+  for (let i = 0; i < len * D * 0.12; i++) blot(R(i + 500) * w, R(i + 590) * h, (0.5 + R(i + 680) * 1.4) * h / D, C.base, 0.4);   // here and there the ruts are filled in again
+  for (let i = 0; i < len * D * 5; i++) { x.globalAlpha = 0.35 + R(i + 7) * 0.4; x.fillStyle = C.specks[i % 2]; const r = 1 + R(i + 3) * 2.4; x.fillRect(R(i * 1.7) * w, R(i * 2.3 + 40) * h, r, r * 0.8); } x.globalAlpha = 1;
+  // between the lanes: a little that grows there, and the dashes
+  for (let l = 1; l < lanes; l++) { const y = 0.6 + l * RW; for (let u = u0; u < u1; u += 0.16) { const q = R(u * 9.1 + l * 31); if (q < 0.4) { x.globalAlpha = 0.5; x.fillStyle = C.tuft; x.fillRect(X(u), Z(y + (R(u * 5.3 + l) - 0.5) * 0.3), 2 + q * 6, 2); } }
+    x.fillStyle = C.chalk || '#fffaf0'; for (let u = u0; u < u1 - 0.1; u += 2.4) for (let j = 0; j < 14; j++) { x.globalAlpha = 0.42 + R(u * 3 + j + l * 7) * 0.5; x.fillRect(X(u + j * 0.09), Z(y) - 2 + R(u + j) * 1.4, 0.1 * w / len, 3); } } x.globalAlpha = 1;
+  if (o.start) { x.fillStyle = '#fffaf0'; x.globalAlpha = 0.75; for (let l = 0; l <= lanes; l++) x.fillRect(X(BAY0), Z(l * RW) + 4, X(BAY1) - X(BAY0), 5); x.globalAlpha = 0.95; x.fillRect(X(TRACK_START) - 4, Z(0.5), 8, Z(D - 1)); x.globalAlpha = 1; }
+  // the edge frays out
+  x.globalCompositeOperation = 'destination-out'; for (const side of [0, 1]) for (let i = 0; i < w; i += 2) { const u = u0 + i / w * len, e = 0.3 + 0.12 * wave(u, 3, side * 2) + 0.09 * wave(u, 8, side + 1) + 0.12 * R(i + side * 999), y0 = side ? h - Z(e + 0.22) : 0; const q = x.createLinearGradient(0, side ? h - Z(e + 0.22) : Z(e + 0.22), 0, side ? h - Z(e) : Z(e)); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, '#000'); x.fillStyle = q; x.fillRect(i, y0, 2, Z(e + 0.22)); } x.globalCompositeOperation = 'source-over';
+}
 function paintRoad(u0, u1, D, lanes, o, C = place.road, RW = laneNow()) {
   const len = u1 - u0, cv = document.createElement('canvas'), ppu = 24;
   cv.width = Math.min(4096, Math.round(len * ppu)); cv.height = Math.round(D * ppu);
   const x = cv.getContext('2d'), sx = cv.width / len, sy = cv.height / D, X = u => (u - u0) * sx, Z = v => v * sy;
   x.fillStyle = C.base; x.fillRect(0, 0, cv.width, cv.height);
+  if (C.dirt) paintDirt(x, cv, X, Z, u0, u1, D, lanes, o, C, RW); else {
   for (let i = 0; i < len * 29; i++) { x.fillStyle = C.specks[Math.random() < .5 ? 0 : 1]; x.fillRect(Math.random() * cv.width, Math.random() * cv.height, 2, 2); }
   if (o.start) {
     x.fillStyle = '#aab3bd'; x.fillRect(0, 0, X(BAY1), cv.height);
@@ -689,6 +706,7 @@ function paintRoad(u0, u1, D, lanes, o, C = place.road, RW = laneNow()) {
   x.fillRect(0, Z(0.25), cv.width, 4); x.fillRect(0, Z(D - 0.25) - 4, cv.width, 4);
   for (let l = 1; l < lanes; l++) for (let u = u0; u < u1 - 0.1; u += 2.4) x.fillRect(X(u), Z(0.6 + l * RW) - 1.5, 1.2 * sx, 3);
   if (o.start) x.fillRect(X(TRACK_START) - 3, Z(0.25), 6, Z(D - 0.5));
+  }
   if (o.finish) { const cs = 0.45;
     for (let c = 0; c < 3; c++) for (let r = 0; r * cs < D - 0.5; r++) {
       x.fillStyle = (c + r) % 2 ? '#111' : '#fff';
@@ -707,7 +725,7 @@ function buildTrack(lanes) {
   if (road) { road.dispose(); scene.remove(trackGroup); trackGroup.traverse(o => { o.geometry?.dispose?.(); if (o.material?.map) o.material.map.dispose(); }); }
   RW = laneFor(lanes); const g = new THREE.Group(), D = lanes * RW + 1.2, now = x => typeof x === 'function' ? x(stretch[0]) : x, L = now(place.light), fog = now(place.fog);   // a place may change with how far on its map the race is: a day goes by
   scene.background.set(now(place.sky)); scene.fog.color.set(fog[0]); scene.fog.near = fog[1]; scene.fog.far = fog[2];
-  dome.color.set(L.sky); dome.groundColor.set(L.ground); dome.intensity = L.amb; sun.color.set(L.sun); sun.intensity = L.sunK; sun.position.set(...L.at); shadeSun(); ROAD.set(place.road.base);
+  dome.color.set(L.sky); dome.groundColor.set(L.ground); dome.intensity = L.amb; sun.color.set(L.sun); sun.intensity = L.sunK; sun.position.set(...L.at); shadeSun(); ROAD.set(place.road.base); if (place.road.dust) pMat.uniforms.uDust.value.set(place.road.dust);
   road = makeRoad({ len: LEN, lanes, laneW: RW, track: place, from: stretch[0], to: stretch[1], words, lite: innerWidth < 700, tex: (u0, u1, o) => paintRoad(u0, u1, D, lanes, o) });
   scene.add(road.group); g.position.z = 0.6 - D / 2;   // the garages stand where the road is still straight
   // pit garages: back wall, bay dividers, a canopy at the back
@@ -988,6 +1006,8 @@ class Car {
       }
       this.lastSkidX = cur;
     } else this.lastSkidX = null;
+    // dust behind the wheels where the track is the ground itself; a shade over 1.5 is dust
+    const dust = !grid && (film ? film.dust : place.road.dust); if (dust && !(this.V && !this.wheels.length) && Math.abs(this.v) > 1.2) { this.dustT = (this.dustT || 0) + dt * Math.min(9, 1.5 + Math.abs(this.v) * 0.8); while (this.dustT > 1) { this.dustT -= 1; const w = this.sp.w; this.puffAt(w.rx - 0.2, 0.14, w.z * (Math.random() < 0.5 ? 1 : -1), -this.v * 0.12, 0.25 + Math.random() * 0.35, (Math.random() - 0.5) * 0.7, 0.3, 1.25, 0.9 + Math.random() * 0.4, 0.3, 2); } }
     if (this.name3) this.name3.visible = !!grid;
     this.puff += dt * (2.5 + Math.max(0, a) * 1.6 + Math.abs(this.v) * 0.3);
     while (this.puff > 1) {
@@ -1010,7 +1030,7 @@ function audio() {
     if (!sfx.ctx) {
       sfx.ctx = new (window.AudioContext || window.webkitAudioContext)();
       const comp = sfx.ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 6;
-      sfx.master = sfx.ctx.createGain(); sfx.master.connect(comp); comp.connect(sfx.ctx.destination);
+      sfx.master = sfx.ctx.createGain(); sfx.veil = sfx.ctx.createBiquadFilter(); sfx.veil.type = 'lowpass'; sfx.veil.frequency.value = 20000; sfx.veil.Q.value = 0.4; sfx.master.connect(sfx.veil); sfx.veil.connect(comp); comp.connect(sfx.ctx.destination);
     }
     if (sfx.ctx.state === 'suspended') sfx.ctx.resume();
     sfx.master.gain.setValueAtTime(sfxVol(), sfx.ctx.currentTime);
@@ -1060,7 +1080,16 @@ function setVoice(v, hz, bright, vol) {
   v.o1.frequency.setTargetAtTime(hz, t, 0.08); v.o2.frequency.setTargetAtTime(hz * 1.5, t, 0.08);
   v.f.frequency.setTargetAtTime(bright, t, 0.08); v.g.gain.setTargetAtTime(vol, t, 0.1);
 }
-function quiet() { if (sfx.ctx && sfx.wind) windVoice(0); if (sfx.ctx && sfx.eng) { setVoice(sfx.eng, 40, 200, 0); setVoice(sfx.pack, 40, 200, 0); } }
+/* Behind a waterfall (race-works.js, fall): the race and the place sound dull while the player's own car is under the water, its roar
+   comes near, and all of it opens up again on the other side. Heard by whoever drives there; it says nothing about the game. */
+let under = 0, roar = 0;
+function falls(me) {
+  let u = 0, r = 0; if (me && road) for (const m of road.marks) if (m.kind === 'fall') { u = Math.max(u, bump(me.x, m.s, 2.4, 2.6)); r = Math.max(r, bump(me.x, m.s, 3, 15)); }
+  const t = sfx.ctx.currentTime; if (Math.abs(u - under) > 0.01) { under = u; sfx.veil.frequency.setTargetAtTime(20000 * Math.pow(0.034, u), t, 0.07); if (window.TPSfx && TPSfx.dull) TPSfx.dull(u); }
+  if (!sfx.fall) { if (!r) return; if (!noiseBuf) hiss(t, .01, { gain: .0002 }); const s = sfx.ctx.createBufferSource(), f = sfx.ctx.createBiquadFilter(), g = sfx.ctx.createGain(); s.buffer = noiseBuf; s.loop = true; s.playbackRate.value = 0.55; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(sfx.ctx.destination); s.start(); sfx.fall = { f, g }; }
+  if (Math.abs(r - roar) > 0.004) { roar = r; sfx.fall.g.gain.setTargetAtTime(r * r * 0.11 * sfxVol(), t, 0.09); sfx.fall.f.frequency.setTargetAtTime(700 + 900 * r * (1 - 0.55 * u), t, 0.09); }
+}
+function quiet() { if (sfx.ctx && (under || roar)) falls(null); if (sfx.ctx && sfx.wind) windVoice(0); if (sfx.ctx && sfx.eng) { setVoice(sfx.eng, 40, 200, 0); setVoice(sfx.pack, 40, 200, 0); } }
 let soundTick = 0;
 function engineSounds(dt, cars) {
   soundTick += dt; if (soundTick < 0.05) return; soundTick = 0;
@@ -1075,7 +1104,7 @@ function engineSounds(dt, cars) {
     setVoice(sfx.eng, (42 + sp * 11 + th * 18) * rv.hz, (260 + sp * 120 + th * 900) * Math.min(1.6, rv.hz), (0.04 + Math.min(1, sp / 9) * 0.06 + th * 0.03 - (braking ? 0.02 : 0)) * rv.vol);
     windVoice(rv.wind ? rv.wind * (.012 + Math.min(1, sp / 9) * .075 + th * .02) : 0, (rv.tone || 600) * (1 + Math.min(1, sp / 9)));
   } else { setVoice(sfx.eng, 40, 200, 0); windVoice(0); }
-  setVoice(sfx.pack, 38 + avg * 8, 220 + avg * 70, n ? 0.01 + Math.min(1, avg / 9) * 0.025 : 0);
+  falls(me); setVoice(sfx.pack, 38 + avg * 8, 220 + avg * 70, n ? 0.01 + Math.min(1, avg / 9) * 0.025 : 0);
 }
 /* v2.279.0: what somebody bought sounds like itself: a motorcycle sings higher, a hoverboard hums, and on a
    skateboard or under a hang glider there is only the wind of going fast */
@@ -1228,10 +1257,10 @@ let warmed = '', warming = false;
 let grid = null, gridOk = null, line = null;
 const gcam = new THREE.PerspectiveCamera(44, 1, 0.3, 400), LINE_X = 2.75;
 async function buildLine() {
-  const o = { grid: true, lite: innerWidth < 700, half: 13, front: LINE_X + 0.4, cars: [], sign: '', from: stretch[0], to: stretch[1] }, id = place.id;
+  const o = { grid: true, lite: innerWidth < 700, half: 13, front: LINE_X + 0.4, cars: [], sign: '', from: stretch[0], to: stretch[1], paper: () => paintRoad(0, 24, 29.4, 10, {}, place.road, LANE_W) }, id = place.id;
   const at = place.line ? await place.line(o) : await (await import('./podium3d-places.js' + new URL(import.meta.url).search)).PLACES.finish(o);
-  if (line) { line.scene.traverse(o => { if (o.isMesh && o.geometry && !line.cars.getObjectById(o.id)) o.geometry.dispose(); const m = o.material; if (m && m.map && o.isMesh && !line.cars.getObjectById(o.id)) m.map.dispose(); }); }
-  const s = new THREE.Scene(), l = at.light; s.background = new THREE.Color(l.bg); s.fog = new THREE.Fog(l.fog[0], ...(l.reach || [46, 130]));
+  if (line) { if (line.place.end) line.place.end(); line.scene.traverse(o => { if (o.isMesh && o.geometry && !line.cars.getObjectById(o.id)) o.geometry.dispose(); const m = o.material; if (m && m.map && o.isMesh && !line.cars.getObjectById(o.id)) m.map.dispose(); }); }
+  const s = new THREE.Scene(), l = at.light; s.background = new THREE.Color(l.bg); gcam.far = l.far || 400; s.fog = new THREE.Fog(l.fog[0], ...(l.reach || [46, 130]));
   s.add(new THREE.HemisphereLight(l.sky, l.ground, l.amb)); const key = new THREE.DirectionalLight(l.key, l.keyK); key.position.set(...(l.from || [5, 11, 13])); s.add(key);
   s.add(at.group);
   const cars = new THREE.Group(); cars.rotation.y = -Math.PI / 2; s.add(cars);   // a car drives along x; here it faces the camera, along z
@@ -1356,8 +1385,8 @@ let film = null, fly = null, flown = null;
 const stageOf = { renderer, scene, MAT, smoke, skid, pMat, calm: () => CALM, clock: () => clock(), always: () => ALWAYS,
   ratio: () => pixelRatio, cars: () => [...byId.values()], def: id => want2(id), busy: () => warming || running || !!grid,
   paper: (track, u0, u1, D, lanes, lw, o) => paintRoad(u0, u1, D, lanes, o, track.road, lw),
-  take(f) { film = f; quiet(); for (const c of byId.values()) { f.scene.add(c.root); c.say(''); c.lastSkidX = null; } f.scene.add(smoke, skid); for (let i = 0; i < NP; i++) pLife[i] = 0; for (let i = 0; i < NS; i++) sAge[i] = 7, skid.setMatrixAt(i, tmpM.makeScale(0, 0, 0)); skid.instanceMatrix.needsUpdate = true; },
-  give() { film = null; for (const c of byId.values()) { scene.add(c.root); c.root.visible = true; c.x = GARAGE_X; c.v = 0; c.dist = 0; c.burnT = 0; c.skidT = 0; c.lastSkidX = null; c.stand(); } scene.add(smoke, skid); for (let i = 0; i < NP; i++) pLife[i] = 0;
+  take(f) { film = f; if (f.dust) pMat.uniforms.uDust.value.set(f.dust); quiet(); for (const c of byId.values()) { f.scene.add(c.root); c.say(''); c.lastSkidX = null; } f.scene.add(smoke, skid); for (let i = 0; i < NP; i++) pLife[i] = 0; for (let i = 0; i < NS; i++) sAge[i] = 7, skid.setMatrixAt(i, tmpM.makeScale(0, 0, 0)); skid.instanceMatrix.needsUpdate = true; },
+  give() { film = null; if (place.road.dust) pMat.uniforms.uDust.value.set(place.road.dust); for (const c of byId.values()) { scene.add(c.root); c.root.visible = true; c.x = GARAGE_X; c.v = 0; c.dist = 0; c.burnT = 0; c.skidT = 0; c.lastSkidX = null; c.stand(); } scene.add(smoke, skid); for (let i = 0; i < NP; i++) pLife[i] = 0;
     if (renderer.domElement.parentNode !== host) host.insertBefore(renderer.domElement, host.firstChild); resize(); },
   drive(dt, t) { for (const c of byId.values()) if (c.root.visible) c.update(dt, t); updateSmoke(dt); updateMarks(dt); } };
 const want2 = async id => { const d = defs[id]; if (d && !d.then) return d; if (d) return d; const w = wanted; const p = want(id); wanted = w; return p; };
@@ -1446,7 +1475,7 @@ for (const ch of CHARS) build(ch);
 const defs = { circuit: CIRCUIT }, heavy = new Set(); let wanted = { id: 'circuit', from: 0, to: 1 };
 function want(id, from = 0, to = 1) {
   wanted = { id, from, to }; if (defs[id] !== undefined) return defs[id];
-  return defs[id] = import('./race-tracks/' + id + '.js' + new URL(import.meta.url).search).then(m => defs[id] = m.default).catch(() => { defs[id] = null; setTimeout(() => { delete defs[id]; }, 8000); });
+  return defs[id] = import('./race-tracks/' + id + '.js' + new URL(import.meta.url).search).then(async m => { if (m.default.world) await (await import('./race-world.js' + new URL(import.meta.url).search)).ready(); return defs[id] = m.default; }).catch(() => { defs[id] = null; setTimeout(() => { delete defs[id]; }, 8000); });
 }
 /* too heavy for this device: the circuit instead, with everybody in the same places on it */
 function settle() {

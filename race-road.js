@@ -21,7 +21,8 @@
        R.tick(t)                 what moves by itself (water, flags)
        R.group, R.width, R.dispose() */
 import { THREE, P, merge, paint, glow, rnd, clamp, lerp, HP } from './podium3d-kit.js?v=2';
-import { makeLife } from './race-life.js?v=2.402.0';
+import { makeLife } from './race-life.js?v=2.403.0';
+import { soil, tufts, thing, wind } from './race-world.js?v=2.403.0';
 
 export const PIECE = 24, BEFORE = 60, AFTER = 90, STEP = 1;
 const smooth = (x, a, b) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
@@ -41,7 +42,8 @@ export function makeRoad(o) {
   const calm = s => smooth(s, 1, 9) * (1 - smooth(s, len - 9, len - 1));   // straight and level at the start and the finish
   const i0 = Math.round(-S0 / STEP);
   const go = dir => { for (let i = i0 + dir; i >= 0 && i < N; i += dir) { const s = S0 + (i - dir / 2) * STEP, k = calm(s); th[i] = th[i - dir] + dir * STEP * track.turn(s, c) * k; gr[i] = track.climb(s, c) * k; const a = (th[i] + th[i - dir]) / 2, g = Math.atan(gr[i]), f = Math.cos(g) * STEP * dir; px[i] = px[i - dir] + Math.cos(a) * f; pz[i] = pz[i - dir] - Math.sin(a) * f; py[i] = py[i - dir] + Math.sin(g) * STEP * dir; } };
-  if (path) for (let i = 0; i < N; i++) { const s = S0 + i * STEP, n = Math.floor(s / path.ring), u = s - n * path.ring; px[i] = path.x[u]; pz[i] = path.z[u]; py[i] = path.y[u]; th[i] = path.th[u] + n * (path.th[path.ring] - path.th[0]); }
+  if (path && path.open) for (let i = 0; i < N; i++) { const u = Math.min(path.x.length - 1, i); px[i] = path.x[u]; pz[i] = path.z[u]; py[i] = path.y[u]; th[i] = path.th[u]; }
+  else if (path) for (let i = 0; i < N; i++) { const s = S0 + i * STEP, n = Math.floor(s / path.ring), u = s - n * path.ring; px[i] = path.x[u]; pz[i] = path.z[u]; py[i] = path.y[u]; th[i] = path.th[u] + n * (path.th[path.ring] - path.th[0]); }
   else { go(1); go(-1); }
   /* How far the land beside the road is its own: up to where another stretch of the road, or the middle
      of a bend, is as near. Past it nothing is built, so land never folds over itself or lies on the road. */
@@ -56,19 +58,22 @@ export function makeRoad(o) {
   /* lat is where it would be on the closed road; the parting moves it aside. free: no parting, for land and scenery. */
   function at(s, lat, y, out, free) {
     const a = read(th, s), far = lat < mid, g = free ? 0 : gapAt(s) / 2; let l = lat + (g ? (far ? -g : g) : 0);
-    if (lat < -H - 0.41 || lat > H + 0.41) { const m = room(s, lat < 0) * (map ? 1 : 1.06); if (l < -m) l = -m; else if (l > m) l = m; if (map) { const k = sunk(s, l), h = read(py, s); y = Math.max(y + k * (map.base + (l > 0 && map.rise ? map.rise * (1 - wet) : 0) - h), map.base + 0.05 - h); } }
+    if (map && map.ground && !raw && !free && (lat < -H - 1.25 || lat > H + 1.25)) { const m = room(s, lat < 0); if (l < -m) l = -m; else if (l > m) l = m; out.set(read(px, s) + Math.sin(a) * l, 0, read(pz, s) + Math.cos(a) * l); out.y = map.ground(out.x, out.z) + y; return out; }   // on the land itself
+    if (!(map && map.ground) && (lat < -H - 0.41 || lat > H + 0.41)) { const m = room(s, lat < 0) * (map ? 1 : 1.06); if (l < -m) l = -m; else if (l > m) l = m; if (map) { const k = sunk(s, l), h = read(py, s); y = Math.max(y + k * (map.base + (l > 0 && map.rise ? map.rise * (1 - wet) : 0) - h), map.base + 0.05 - h); } }
     return out.set(read(px, s) + Math.sin(a) * l, read(py, s) + (free ? 0 : liftAt(s, far)) + y, read(pz, s) + Math.cos(a) * l);
   }
-  let wet = 0; const v = new THREE.Vector3(), w = new THREE.Vector3(), room = (s, far) => read(own[far ? 0 : 1], s);
+  let raw = false, wet = 0; const v = new THREE.Vector3(), w = new THREE.Vector3(), room = (s, far) => read(own[far ? 0 : 1], s);
   /* seen from the air the land comes down to the level ground round the map: 0 beside the road, 1 at its edge */
-  const sunk = (s, l) => { wet = 0; if (!map) return 0; const d = Math.abs(l) - H, D = Math.min(room(s, l < 0) - H, l < 0 ? map.far : map.near); let k = D < 0.6 ? (d > 0.5 ? 1 : 0) : smooth(d, Math.min(map.from || 3, D * 0.3), D); if (map.river && d > 1 && k < 1) { point(s, l, 0, w); wet = smooth(d, 1, 3) * (1 - smooth(map.river(w.x, w.z), 5.4, 11)); k = Math.max(k, wet); } return k; };
+  const sunk = (s, l) => { wet = 0; if (!map || map.ground) return 0; const d = Math.abs(l) - H, D = Math.min(room(s, l < 0) - H, l < 0 ? map.far : map.near); let k = D < 0.6 ? (d > 0.5 ? 1 : 0) : smooth(d, Math.min(map.from || 3, D * 0.3), D); if (map.river && d > 1 && k < 1) { point(s, l, 0, w); wet = smooth(d, 1, 3) * (1 - smooth(map.river(w.x, w.z), 5.4, 11)); k = Math.max(k, wet); } return k; };
   /* is there room for something r metres big */
   const fits = (s, l, r = 0) => { const m = Math.abs(l) + r * 0.8; if (room(s, l < 0) < m || r >= 2 && (room(s - r, l < 0) < m || room(s + r, l < 0) < m)) return false; if (!map || !map.taken) return true; point(s, l, 0, v); return !map.taken(v.x, v.z, r); };
   c.tint = map && map.hue ? (col, s, l) => { const k = sunk(s, l); return k > 0.02 ? hue.set(col).lerp(edge[l < 0 ? 0 : 1], k) : col; } : (col) => col; const hue = new THREE.Color(), edge = [map && map.hue, map && (map.shore || map.hue)].map(h => new THREE.Color(h || '#fff'));   // and into its colour
-  const scenes = []; c.note = (s, l, y) => { if (map) scenes.push([s, l, y]); };   // where there is something to look at, for the film
+  const scenes = [], people = []; c.note = (s, l, y) => { if (map) scenes.push([s, l, y]); };   // where there is something to look at, for the film
+  c.place = (s, l, y) => { const p = at(s, l, y, new THREE.Vector3()); return [p.x, p.y, p.z]; }; const dirt = !!track.road.dirt; c.dirt = dirt;
   c.room = room; c.fits = fits; c.high = s => read(py, s);
-  c.flat = f => map ? (s, d, far) => f(s, d, far) * (1 - sunk(s, far ? -H - d : H + d)) : f;
-  c.lay = (s, l, y) => map ? y * (1 - sunk(s, l)) : y;               // the same for a height given by itself
+  c.world = map && map.ground ? map : null; c.raw = f => { const w = raw; raw = true; try { f(); } finally { raw = w; } };   // raw: heights are counted from the road, not from the land (bridges, roofs)
+  c.flat = f => c.world ? () => 0 : map ? (s, d, far) => f(s, d, far) * (1 - sunk(s, far ? -H - d : H + d)) : f;
+  c.lay = (s, l, y) => c.world ? 0 : map ? y * (1 - sunk(s, l)) : y;               // the same for a height given by itself
   /* a point beside the road as it is, for a camera */
   const point = (s, lat, y, out) => { const a = read(th, s); return out.set(read(px, s) + Math.sin(a) * lat, read(py, s) + y, read(pz, s) + Math.cos(a) * lat); };
   const A = new THREE.Vector3(), B = new THREE.Vector3(), R = new THREE.Vector3(), U = new THREE.Vector3(), M = new THREE.Matrix4();
@@ -76,10 +81,10 @@ export function makeRoad(o) {
   function stand(obj, s, lat, y = 0) { at(s, lat, y, obj.position); basis(s, lat, obj.quaternion); }
 
   /* ---------- one piece ---------- */
-  const group = new THREE.Group(), solid = paint(), lit = glow(), live = new Map(), ticks = new Set();
+  const group = new THREE.Group(), earth = c.world ? c.world.soil : soil(), solid = paint(), lit = glow(), live = new Map(), ticks = new Set();
   const life = makeLife({ track, group, lite: o.lite, crowd: o.crowd }), V = { look: new THREE.Vector3(), X: new THREE.Vector3(1, 0, 0), F: new THREE.Vector3(0, 0, 1), d: 40, wide: 40, on: false };
   const m0 = 12.4, m1 = m0 + Math.floor((len - 6 - m0) / 2.4 + 1e-6) * 2.4, mats = {};
-  const roadMat = k => mats[k] || (mats[k] = new THREE.MeshLambertMaterial({ map: k === 'start' ? o.tex(-14, m0, { start: true }) : k === 'finish' ? o.tex(m1, len + 12, { finish: true }) : (() => { const t = o.tex(0, 24, {}); t.wrapS = THREE.RepeatWrapping; return t; })() }));
+  const roadMat = k => mats[k] || (mats[k] = new THREE.MeshLambertMaterial({ ...(dirt ? { transparent: true, polygonOffset: true, polygonOffsetFactor: -1 } : {}), map: k === 'start' ? o.tex(-14, m0, { start: true }) : k === 'finish' ? o.tex(m1, len + 12, { finish: true }) : (() => { const t = o.tex(0, 24, {}); t.wrapS = THREE.RepeatWrapping; return t; })() }));
   const plain = track.road.base;
   /* a ribbon along the road between two edges; f(s) gives [lat, y] of either edge */
   function ribbon(u0, u1, step, fa, fb, uv, free) {
@@ -88,26 +93,39 @@ export function makeRoad(o) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (uv) g.setAttribute('uv', new THREE.BufferAttribute(tx, 2)); g.setIndex(ix); g.computeVertexNormals(); return g;
   }
   function piece(k) {
-    const g = new THREE.Group(), a = k * PIECE, b = a + PIECE, own = [], add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.receiveShadow = mat.isMeshLambertMaterial === true; m.castShadow = mat === solid; g.add(m); own.push(geo); return m; };
+    const g = new THREE.Group(), a = k * PIECE, b = a + PIECE, own = [], add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.receiveShadow = mat.isMeshLambertMaterial === true; if (mat === earth) m.renderOrder = -2; else if (dirt && mat.map) m.renderOrder = -1; m.castShadow = mat === solid; g.add(m); own.push(geo); return m; };
     // the road itself, in two halves that lie side by side unless the road parts
     const cuts = [[-14, m0, 'start'], [m0, m1, 'mid'], [m1, len + 12, 'finish']], E = 1e-3;
     for (const [p, q, kind] of cuts) { const u0 = Math.max(a, p), u1 = Math.min(b, q); if (u1 - u0 < 0.01) continue; const U = s => kind === 'mid' ? (s - m0) / 24 : (s - p) / (q - p), w = (mid + H) / W;
       add(ribbon(u0, u1, 1.5, () => [-H, 0], () => [mid - E, 0], s => [U(s), 1, 1 - w]), roadMat(kind)); add(ribbon(u0, u1, 1.5, () => [mid + E, 0], () => [H, 0], s => [U(s), 1 - w, 0]), roadMat(kind)); }
-    const L = [], S = [], kb = track.kerb || ['#e8414f', '#ffffff'];
+    const L = [], S = [], kb = dirt ? null : track.kerb || ['#e8414f', '#ffffff'];
     // before the garages and beyond the finish the road simply goes on
-    for (const [p, q] of [[a, Math.min(b, -14)], [Math.max(a, len + 12), b]]) if (q - p > 0.01) L.push({ g: ribbon(p, q, 3, () => [-H, 0], () => [H, 0]).toNonIndexed(), col: plain });
-    for (let s = a; s < b - 0.1; s += 1.2) { const col = kb[Math.round((s - a) / 1.2) % 2], e = s + 1.2, gap = gapAt(s + 0.6); curb(L, s, e, -H - 0.4, -H, col); curb(L, s, e, H, H + 0.4, col); if (gap > 0.35) { curb(L, s, e, mid - 0.4, mid - E, col); curb(L, s, e, mid + E, mid + 0.4, col); } }
-    track.piece(L, { a, b, k, ...c, at, gapAt, mid, ribbon, veil: (u0, u1, col, a) => { const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: a, depthWrite: false }); own.push(m); for (const [x, y] of [[-H, mid - E], [mid + E, H]]) add(ribbon(u0, u1, 1.5, () => [x, 0.03], () => [y, 0.03]), m); }, liftAt, strip: (u0, u1, step, fa, fb, col, free = false) => { const n = Math.max(1, Math.ceil((u1 - u0) / step)); let i = 0; L.push({ g: ribbon(u0, u1, step, fa, fb, null, free).toNonIndexed(), col: typeof col === 'function' ? v => { const q = i++, t = (Math.floor(q / 6) + [0, 0, 1, 1, 0, 1][q % 6]) / n; return col(v, u0 + (u1 - u0) * t); } : col }); }, put, add, g, live: (kind, s, lat, y = 0, turn = 0, size = 1) => { if (Math.abs(lat) > H + 1 && !fits(s, lat, 0.6)) return; at(s, lat, y, T); Q.setFromEuler(EU.set(0, read(th, s) + turn, 0)); life.add(k, kind, T, Q, size); }, shine: (geo, col, s, lat, y, rot, scl, on = true) => put(S, geo, col, s, lat, y, rot, scl, on), turned: s => read(th, s), own: x => own.push(x), ticks: f => own.push(f) && ticks.add(f), P: (geo, col, s, lat, y, rot, scl, on = true) => put(L, geo, col, s, lat, y, rot, scl, on), HP });
+    for (const [p, q] of [[a, Math.min(b, -14)], [Math.max(a, len + 12), b]]) if (q - p > 0.01) { if (dirt) { const u = p < 0 ? 0 : len + 12, w = (mid + H) / W; add(ribbon(p, q, 3, () => [-H, 0], () => [H, 0], s => [(s - m0) / 24, 1, 0]), roadMat('mid')); } else L.push({ g: ribbon(p, q, 3, () => [-H, 0], () => [H, 0]).toNonIndexed(), col: plain }); }
+    if (kb) for (let s = a; s < b - 0.1; s += 1.2) { const col = kb[Math.round((s - a) / 1.2) % 2], e = s + 1.2, gap = gapAt(s + 0.6); curb(L, s, e, -H - 0.4, -H, col); curb(L, s, e, H, H + 0.4, col); if (gap > 0.35) { curb(L, s, e, mid - 0.4, mid - E, col); curb(L, s, e, mid + E, mid + 0.4, col); } }
+    track.piece(L, { a, b, k, ...c, land: (f, ds, high, hue) => land(add, own, a, b, f, c.world ? [-1.3, 0, 0.7, 1.6, 2.8] : [-1.3, ...ds], c.world ? (s, d) => d > 1.5 ? -0.16 : -0.1 : high, hue), turf: (u0, u1, step, fa, fb, hue) => { const g = ribbon(u0, u1, step, fa, fb, null, true), p = g.attributes.position, col = new Float32Array(p.count * 3), uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); if (c.world) uv.set(c.world.uv(v.x, v.z), i * 2); else hue(v, u0 + (u1 - u0) * (i >> 1) / (p.count / 2 - 1)).toArray(col, i * 3); } if (c.world) g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); else g.setAttribute('color', new THREE.BufferAttribute(col, 3)); add(g, earth); }, grow: list => { if (list.length) { const m = tufts(list); g.add(m); own.push({ dispose: () => m.dispose() }); } }, kit: (name, s, lat, y = 0, turn = 0, size = 1, on = true, white = 0) => { const q = thing(name); if (q && (Math.abs(lat) <= H + 1 || fits(s, lat, 0.6))) put(L, q, white ? { white: g => SNOW(g, white) }.white : null, s, lat, y, [0, turn, 0], typeof size === 'number' ? [size, size, size] : size, on); }, at, gapAt, mid, ribbon, veil: (u0, u1, col, a) => { const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: a, depthWrite: false }); own.push(m); for (const [x, y] of [[-H, mid - E], [mid + E, H]]) add(ribbon(u0, u1, 1.5, () => [x, 0.03], () => [y, 0.03]), m); }, liftAt, strip: (u0, u1, step, fa, fb, col, free = false) => { const n = Math.max(1, Math.ceil((u1 - u0) / step)); let i = 0; L.push({ g: ribbon(u0, u1, step, fa, fb, null, free).toNonIndexed(), col: typeof col === 'function' ? v => { const q = i++, t = (Math.floor(q / 6) + [0, 0, 1, 1, 0, 1][q % 6]) / n; return col(v, u0 + (u1 - u0) * t); } : col }); }, put, add, g, live: (kind, s, lat, y = 0, turn = 0, size = 1) => { if (Math.abs(lat) > H + 1 && !fits(s, lat, 0.6)) return; at(s, lat, y, T); people.push([T.x, T.z]); Q.setFromEuler(EU.set(0, read(th, s) + turn, 0)); life.add(k, kind, T, Q, size); }, shine: (geo, col, s, lat, y, rot, scl, on = true) => put(S, geo, col, s, lat, y, rot, scl, on), turned: s => read(th, s), own: x => own.push(x), ticks: f => own.push(f) && ticks.add(f), P: (geo, col, s, lat, y, rot, scl, on = true) => put(L, geo, col, s, lat, y, rot, scl, on), HP });
     if (L.length) add(merge(L), solid); if (S.length) add(merge(S), lit);
     signs(g, own, a, b); group.add(g); live.set(k, { g, own });
+  }
+  /* The land on one side of the road: one smooth skin across all of ds (metres from the road's edge), so there are no
+     steps and no stripes. high(s, d): its height; hue(s, d, point): its colour. In a whole world only the verge is built:
+     the land itself is there already (race-world.js) and gives the colour. */
+  function land(add, own, a, b, f, ds, high, hue) {
+    const sg = f ? -1 : 1, n = Math.ceil((b - a) / 2), m = ds.length, W0 = c.world, pos = new Float32Array((n + 1) * m * 3), nor = new Float32Array((n + 1) * m * 3), tx = W0 ? new Float32Array((n + 1) * m * 2) : null, col = W0 ? null : new Float32Array((n + 1) * m * 3), ix = [], p = new THREE.Vector3(), q = new THREE.Vector3(), r = new THREE.Vector3(), k = new THREE.Color();
+    const spot = (s, d, out) => { at(s, sg * (H + d), d <= 0 ? -0.03 : high(s, d), out); return out; };
+    for (let i = 0; i <= n; i++) for (let j = 0; j < m; j++) { const s = a + (b - a) * i / n, d = ds[j], o = i * m + j; spot(s, d, p).toArray(pos, o * 3); spot(s + 0.5, d, q); spot(s - 0.5, d, r); q.sub(r); const e = Math.min(0.5, 0.2 + d * 0.1); spot(s, d + e, r); const y = r.clone(); if (d > 0.01) { spot(s, Math.max(0.01, d - e), r); y.sub(r); } else y.sub(p); q.cross(y).normalize(); if (q.y < 0) q.negate(); if (!isFinite(q.y) || q.y < 0.02) q.set(0, 1, 0); q.toArray(nor, o * 3);
+      if (W0) { const u = W0.uv(p.x, p.z); tx[o * 2] = u[0]; tx[o * 2 + 1] = u[1]; } else k.set(hue(s, d, p)).toArray(col, o * 3);
+      if (i < n && j < m - 1) { const z = o + m; if (f) ix.push(o, z, o + 1, o + 1, z, z + 1); else ix.push(o, o + 1, z, z, o + 1, z + 1); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (tx) g.setAttribute('uv', new THREE.BufferAttribute(tx, 2)); else g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(ix); add(g, earth);
   }
   const T = new THREE.Vector3(), Q = new THREE.Quaternion(), EU = new THREE.Euler(), E2 = new THREE.Quaternion(), ONE = [1, 1, 1];
   /* a shape beside the road: turned with it, upright. on = false: it keeps its place where the road parts or humps. */
   function put(L, geo, col, s, lat, y, rot, scl = ONE, on) {
     if (on && Math.abs(lat) > H + 1 && !fits(s, lat, 0.6)) return;
     at(s, lat, y, T, !on); Q.setFromEuler(EU.set(0, read(th, s), 0)); if (rot) Q.multiply(E2.setFromEuler(EU.set(...rot)));
-    const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.applyMatrix4(M.compose(T, Q, v.set(...scl))); L.push({ g, col });
+    const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.applyMatrix4(M.compose(T, Q, v.set(...scl))); L.push({ g, col: col === null ? OWN(g) : col && col.length === 1 && col.name === 'white' ? col(g) : col });
   }
+  const SNOW = (g, w) => { const f = OWN(g), n = g.attributes.normal, k2 = new THREE.Color(); let i = 0; return () => { const k = f(), y = n.getY(i++); return k2.copy(k).lerp(new THREE.Color(0.93, 0.97, 1).multiplyScalar(0.72 + 0.5 * k.g), clamp(w * (0.95 + 0.4 * y), 0, 1)); }; };
+  const OWN = g => { const a = g.attributes.color, k = new THREE.Color(); let i = 0; return () => k.fromBufferAttribute(a, i++); };
   const box = new THREE.BoxGeometry(1, 1, 1);
   function curb(L, s, e, l0, l1, col) { const g = box.toNonIndexed(), p = g.attributes.position; for (let i = 0; i < p.count; i++) { at(p.getX(i) < 0 ? s : e, p.getZ(i) < 0 ? l0 : l1, 0.07 + p.getY(i) * 0.14, v); p.setXYZ(i, v.x, v.y, v.z); } L.push({ g, col }); }
   /* every 25 words their number, or the quarters of a short road */
@@ -147,7 +165,7 @@ export function makeRoad(o) {
   }
   /* the film's camera (race-fly.js) isn't view()'s: it says itself where what flies and drifts belongs */
   function eye(at3, x, f, d, wide) { V.look.copy(at3); V.X.copy(x); V.F.copy(f); V.d = d; V.wide = wide; V.on = true; }
-  return { group, width: W, len, words: o.words, at, point, room, fits, scenes, stand, show, view, eye, marks: c.marks, way, gapAt, mid,
-    tick(t, s) { for (const f of ticks) f(t); life.tick(t, s || { joy: 0.5, calm: 0 }, V.on ? V : null); },
-    dispose() { for (const k of [...live.keys()]) drop(k); life.dispose(); for (const k in mats) { mats[k].map.dispose(); mats[k].dispose(); } solid.dispose(); lit.dispose(); box.dispose(); group.removeFromParent(); } };
+  return { group, people, width: W, len, words: o.words, at, point, room, fits, scenes, stand, show, view, eye, marks: c.marks, way, gapAt, mid,
+    tick(t, s) { wind(s && s.calm ? 0 : t); for (const f of ticks) f(t); life.tick(t, s || { joy: 0.5, calm: 0 }, V.on ? V : null); },
+    dispose() { for (const k of [...live.keys()]) drop(k); life.dispose(); if (!c.world) earth.dispose(); for (const k in mats) { mats[k].map.dispose(); mats[k].dispose(); } solid.dispose(); lit.dispose(); box.dispose(); group.removeFromParent(); } };
 }

@@ -471,7 +471,7 @@
         if (!on){
           var s = c.createBufferSource(), g = c.createGain();
           s.buffer = voiceBuf[key]; s.loop = true; s.loopStart = 0.2; s.loopEnd = 0.2 + w.sec;
-          g.gain.value = 0; s.connect(g); g.connect(effects ? master : c.destination); s.start(c.currentTime + wait, 0.2);
+          g.gain.value = 0; s.connect(g); g.connect(effects ? veiled() : c.destination); s.start(c.currentTime + wait, 0.2);
           on = { name: w.name, s: s, g: g, vol: -1, t0: c.currentTime + wait, fresh: !!w.how.hit || !!wait };
         }
         if (on.vol !== w.vol){ on.vol = w.vol; on.g.gain.cancelScheduledValues(c.currentTime); on.g.gain.setTargetAtTime(w.vol, c.currentTime, on.fresh ? 0.02 : 0.35); on.fresh = false; }
@@ -482,6 +482,10 @@
     TOUCHES.forEach(function(ev){ window.addEventListener(ev, function(){ if (want && !on) sync(); }, { capture: true, passive: true }); });
     return { set: set, sync: sync, name: function(){ return on ? on.name : ""; } };
   }
+  /* the sound of a place, heard through something (a waterfall between you and it): dull(0) as it is, dull(1) muffled */
+  var veil = null;
+  function veiled(){ if (!veil){ veil = ctx.createBiquadFilter(); veil.type = "lowpass"; veil.frequency.value = 20000; veil.Q.value = 0.4; veil.connect(master); } return veil; }
+  function dull(k){ if (veil) veil.frequency.setTargetAtTime(20000 * Math.pow(0.034, Math.min(1, Math.max(0, +k || 0))), ctx.currentTime, 0.07); }
   var bedLoop = loop(false), ambLoop = loop(true), bed = bedLoop.set, amb = ambLoop.set;
   function stopClip(name){
     clipOn.forEach(function(x){ if (name && x.name !== name) return;
@@ -498,6 +502,7 @@
     bed: bed,
     bedName: bedLoop.name,
     amb: amb,
+    dull: dull,
     ambName: ambLoop.name,
     stopClip: stopClip,
     preloadClips: preloadClips,

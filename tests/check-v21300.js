@@ -73,7 +73,7 @@ const clips = [...cine.slice(cine.indexOf("const CLIPS"), cine.indexOf("let load
 check("every sound has its file, light enough for a phone (" + clips.length + ")", clips.length >= 13 && clips.concat(beds.map(b => b[1])).every(c => { const n = fs.statSync(path.join(root, "assets/sfx", c + ".mp3")).size; return n > 2000 && n < (c === "imp-bed-lobby" ? 600000 : 200000); }));   // v2.219.0: the lobby's loop is a minute long
 const maker = read("tools/impostor-sounds.py") + read("tools/impostor-lobby.py");
 check("each loop is as long as the page says", beds.length === 3 && beds.every(b => maker.includes("exactly " + b[2] + " s")) && maker.includes("32*B*SR") && maker.includes("12*SR") && maker.includes("96*B*SR"));
-check("the loop follows the music switch, the rest the effects", /musicPrefMuted\(\) \|\| !musicPrefEnabled\(\)/.test(cine) && /g\.connect\(effects \? master : c\.destination\)/.test(sfx) && /bedLoop = loop\(false\), ambLoop = loop\(true\)/.test(sfx));
+check("the loop follows the music switch, the rest the effects", /musicPrefMuted\(\) \|\| !musicPrefEnabled\(\)/.test(cine) && /g\.connect\(effects \? (master|veiled\(\)) : c\.destination\)/.test(sfx) && /bedLoop = loop\(false\), ambLoop = loop\(true\)/.test(sfx));
 check("a hidden tab is silent", /document\.hidden \|\| document\.prerendering \|\| \(effects && !enabled\(\)\) \? null : want/.test(sfx) && /visibilitychange", sync\)/.test(sfx));
 check("reduced motion keeps the ticks still", /\.imp-seat\.pop, [^{]*\.cine-mood/.test(css));
 console.log("check-v21190: " + pass + "/" + (pass + fail));

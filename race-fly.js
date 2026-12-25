@@ -13,8 +13,9 @@
        F.roll(W), F.trip(W, ms)   which shots: the loop in the lobby, the flight before a race
        F.stop()             gives the canvas and the cars back
        F.still(o)           one frame, for the pictures (tools) */
-import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves } from './race-works.js?v=2.402.0';
-import { shapeOf, marksOf } from './race-shapes.js?v=2.402.0';
+import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves } from './race-works.js?v=2.403.0';
+import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.403.0';
+import { loadWorld, wind } from './race-world.js?v=2.403.0';
 import { makeRoad } from './race-road.js';
 
 const LANES = 4, LW = 2.5, LAP = 312, SPEED = 12.5, H = (LANES * LW + 1.2) / 2;
@@ -23,7 +24,7 @@ const soft = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 /* The road laid along its outline, up and down as the track goes, level where a bridge crosses the
    water. Where the road crosses itself, one way goes HIGH over the other. */
 const HIGH = 7.4;
-function lay(T, S) {
+export function lay(T, S) { if (S.open) return S;
   const n = S.ring, y = new Float64Array(n + 1), c = { len: n, from: 0, to: 1, way: s => s / n }, bump = (s, m, half, wide) => 1 - soft((Math.abs(((s - m) % n + n * 1.5) % n - n / 2) - half) / wide);
   let up = 0; for (let s = 0; s < n; s++) up += T.climb(s, c); up /= n; for (let s = 0; s < n; s++) y[s + 1] = y[s] + (T.climb(s + 0.5, c) - up) * 0.8;
   for (let s = 0; s <= n; s++) { let k = soft((s - 2) / 14) * (1 - soft((s - n + 16) / 14)); for (const b of S.bridges) k *= 1 - bump(s, b, 11, 14); if (S.cross) for (const b of S.cross) k *= 1 - bump(s, b, 16, 16); y[s] = y[s] * k + (S.cross ? HIGH * bump(s, S.cross[1], 13, 42) : 0); }
@@ -61,8 +62,7 @@ const PLACES = {
     for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + 0.4, x = Math.cos(a) * 11, z = Math.sin(a) * 11; P(L, box, '#ffffff', [x, 0.25, z], [0, a, 0], [2.2, 0.5, 0.8]); P(L, cone, ['#e8414f', '#ffd24a', '#ffffff', '#2f8fe0', '#ff8a3c'][i], [x, 1.8, z], [0, a, 0], [1, 2.6, 0.12]); } }, round(L) {
     strew(80, 33, 170, (i, x, z) => tree(L, '#3f9a46', '#7cc75a', x, z, 1.1 + rnd(i) * 0.9)); strew(16, 38, 160, (i, x, z) => { P(L, box, ['#fbf6ea', '#ffe3b3', '#ffd3c9', '#d8ecff'][i % 4], [x, 1.5, z], [0, i, 0], [5, 4, 4]); P(L, cone4, ['#d9584a', '#c2703c', '#5a7fae'][i % 3], [x, 4.6, z], [0, i + TAU / 8, 0], [4.2, 2.4, 3.6]); }, 40);
     strew(16, 130, 420, (i, x, z) => hill(L, i % 2 ? '#79bd66' : '#6fb48a', x, z, 45 + rnd(i) * 40, 12 + rnd(i + 3) * 16, -2), 70); } },
-  mountain: { sky: [[0, '#4fa8e8'], [0.55, '#a9dcf6'], [0.9, '#e9f7fb'], [1, '#f6fbf4']], base: ['#58b04a', -14], round(L) {
-    strew(130, 34, 210, (i, x, z) => tree(L, '#2f8a3c', '#6dbb45', x, z, 1.6 + rnd(i) * 1.6, -14)); strew(14, 150, 420, (i, x, z) => hill(L, i % 2 ? '#6fbb62' : '#7cc0a0', x, z, 50 + rnd(i) * 40, 16 + rnd(i + 3) * 22, -16), 70); } },
+  mountain: { sky: [[0, '#4fa8e8'], [0.55, '#a9dcf6'], [0.9, '#e4f3f7'], [1, '#e9f4f0']], haze: '#dcebee', reach: [160, 5600], base: ['#58b04a', -14] },
   outback: { sky: [[0, '#4f9fd8'], [0.55, '#f0c79a'], [1, '#f6d9b4']], base: ['#c96a34', -3.6], river: '#3f9fa8', far: 24, near: 18, big: 21, grand(L) {
     // one great red rock in the middle of it all
     const R = mix('#a5401f', '#e07a45'); hill(L, '#cf7440', 0, 0, 21, 4.4, 0); for (const [x, z, a, b, h] of [[0, 0, 12.5, 7.5, 12], [6, 2, 8, 6, 9.6], [-7, -1.5, 7.5, 6, 8.6], [1.5, 4, 7, 5, 7]]) P(L, monolith, v => R(v.y / 12 + 0.25 * Math.sin(v.x * 1.9 + v.z * 1.3)), [x, 2.6, z], undefined, [a, h, b]); }, round(L) {
@@ -73,9 +73,9 @@ const PLACES = {
     for (let i = 0; i < 6; i++) P(L, cyl, i % 2 ? '#e8414f' : '#ffffff', [0, -3 + i * 1.9, 0], undefined, [1.75 - i * 0.12, 1.9, 1.75 - i * 0.12]); P(L, cyl, '#39424f', [0, 7.6, 0], undefined, [1.5, 0.3, 1.5]); P(S, cyl, '#fff3b0', [0, 8.5, 0], undefined, [0.85, 1.6, 0.85]); P(L, cone, '#e8414f', [0, 10, 0], undefined, [1.3, 1.5, 1.3]); }, round(L) {
     strew(18, 42, 230, (i, x, z) => { P(L, box, '#ffffff', [x, -5.4, z], [0, i, 0], [4.4, 1.1, 1.5]); P(L, cone, ['#ffffff', '#e8414f', '#ffd24a', '#2f8fe0'][i % 4], [x, -1.6, z], [0, i, 0], [2.1, 6, 0.2]); });
     strew(11, 78, 300, (i, x, z) => { hill(L, '#f0dca0', x, z, 17 + rnd(i) * 8, 1.6, -6.3); hill(L, '#5fb457', x, z, 12 + rnd(i) * 7, 6 + rnd(i) * 9, -6); }, 50); } },
-  harvest: { sky: [[0, '#6fb4e2'], [0.5, '#c4e2ee'], [1, '#fdeec2']], base: ['#d9b45c', -3.7], river: '#49b3dc', far: 24, near: 20, big: 21, grand(L) {
+  harvest: { sky: [[0, '#6fb4e2'], [0.5, '#c4e2ee'], [1, '#fdeec2']], base: ['#d9b45c', -3.7], river: '#49b3dc', haze: '#f3e6c4', reach: [120, 4600], far: 24, near: 20, big: 21, grand(L, S, whole) {
     // a great windmill on the hill in the middle
-    hill(L, '#a3c75a', 0, 0, 21, 6.6, 0); P(L, new THREE.CylinderGeometry(2.4, 3.8, 11, 12), '#f7efe0', [0, 11, 0]); P(L, cone, '#b8473f', [0, 18.4, 0], undefined, [3.5, 4, 3.5]); P(L, box, '#7a5638', [0, 7.6, 3.4], [-0.12, 0, 0], [1.6, 3.2, 0.3]);
+    if (!whole) hill(L, '#a3c75a', 0, 0, 21, 6.6, 0); P(L, new THREE.CylinderGeometry(2.4, 3.8, 11, 12), '#f7efe0', [0, 11, 0]); P(L, cone, '#b8473f', [0, 18.4, 0], undefined, [3.5, 4, 3.5]); P(L, box, '#7a5638', [0, 7.6, 3.4], [-0.12, 0, 0], [1.6, 3.2, 0.3]);
     const A = []; for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; P(A, box, '#7a5638', [Math.cos(a) * 4, Math.sin(a) * 4, 0], [0, 0, a], [8, 0.3, 0.25]); P(A, box, '#fdf6e6', [Math.cos(a) * 4.8 - Math.sin(a) * 0.85, Math.sin(a) * 4.8 + Math.cos(a) * 0.85, 0], [0, 0, a], [6, 1.5, 0.1]); }
     return { arms: merge(A), at: [0, 15.4, 3.6], turn: 0.7 }; }, round(L) {
     strew(120, 30, 240, (i, x, z, r) => { const a = Math.floor(rnd(i) * 4) * 0.4; P(L, disc4, ['#e8c25c', '#f0cf70', '#c9a546', '#a9c25c', '#8fb552', '#dcb04a'][i % 6], [x, -3.66 + i * 0.002, z], [0, a, 0], [15 + rnd(i + 2) * 14, 1, 11 + rnd(i + 4) * 10]); if (i % 2) for (let j = 0; j < 4; j++) P(L, ball, leaves('#4f8a3c', '#a9c95a', -0.2, 3.4), [x + j * 3 - 6, -0.2, z + 9], undefined, [1.1, 3.4, 1.1]); });
@@ -99,34 +99,34 @@ const VIEWS = {};   // per map, from its own marks: filled in below
 const banks = p => p.river && ((x, z) => { const R = p.river; let d = 1e9; for (let i = 1; i < R.length; i++) { const [ax, az] = R[i - 1], dx = R[i][0] - ax, dz = R[i][1] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); d = Math.min(d, Math.hypot(ax + dx * t - x, az + dz * t - z)); } return d; });
 const taken = (p, Z, bank) => { const [hx, hz] = p.heart, big = Math.min(Z.big, Math.max(6, Math.min(...Array.from(p.x, (x, i) => Math.hypot(x - hx, p.z[i] - hz))) - H - 2)) - 1; return (x, z, r) => Z.big > 5 && Math.hypot(x - hx, z - hz) < big + r * 0.5 || !!bank && bank(x, z) < 5 + r * 0.6; };
 async function makeWorld(S, T, lite, alive) {
-  const Z = PLACES[T.id] || PLACES.circuit, spiral = T.id === 'mountain', shape = spiral ? null : shapeOf(T.id) || shapeOf('circuit'), path = shape && lay(T, shape), bank = path && banks(path), track = { ...T, flyers: (T.flyers || []).filter(f => !f.level) }, ring = path ? path.ring : LAP, now = x => typeof x === 'function' ? x(0.15) : x;
+  const land = T.world ? await loadWorld(T.id, lite) : null; if (!alive()) { if (land) land.use().end(); return null; } if (T.world && !land) return null;   // without its land the pictures stay
+  const Z = PLACES[T.id] || PLACES.circuit, shape = T.id === 'mountain' ? spiralOf() : shapeOf(T.id) || shapeOf('circuit'), path = shape && lay(T, shape), bank = land ? land.wet : path && banks(path), track = { ...T, flyers: (T.flyers || []).filter(f => !f.level) }, ring = path ? path.ring : LAP, now = x => typeof x === 'function' ? x(0.15) : x;
   const scene = new THREE.Scene(), L = now(T.light), fog = now(T.fog), own = [];
   const dome = new THREE.HemisphereLight(L.sky, Z.ground || L.ground, L.amb), sun = new THREE.DirectionalLight(L.sun, L.sunK); sun.position.set(...L.at); scene.add(dome, sun);
-  scene.fog = new THREE.Fog(fog[0], fog[1], fog[2]);
+  scene.fog = new THREE.Fog(fog[0], fog[1], fog[2]); const here = land && land.use(); if (land) { scene.add(here.group); scene.fog.color.set(Z.haze); }
   const air = sky(Z.sky, (c, w, h) => { if (T.id === 'city') { for (let i = 0; i < 160; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.3 + rnd(i) * 0.6) + ')'; c.beginPath(); c.arc(rnd(i + 9) * w, rnd(i + 3) * h * 0.4, 0.7 + rnd(i + 5), 0, TAU); c.fill(); } return; }
     for (let i = 0; i < 12; i++) { c.fillStyle = 'rgba(255,255,255,.7)'; const x = w * (0.1 + 0.8 * rnd(i)), y = h * (0.3 + rnd(i + 20) * 0.13), k = 0.5 + rnd(i + 40); for (let j = 0; j < 6; j++) { c.beginPath(); c.ellipse(x + (j - 2.5) * 17 * k, y - Math.sin(j / 5 * Math.PI) * 9 * k, 19 * k, 9 * k, 0, 0, TAU); c.fill(); } } });
-  air.scale.setScalar(9); scene.add(air);
-  const road = makeRoad({ len: ring - 5.6, lanes: LANES, laneW: LW, track, from: 0, to: 1, words: 0, lite, path, map: path && { base: Z.base[1], far: Z.far, near: Z.near, from: Z.from, hue: T.id === 'city' ? null : Z.base[0], shore: Z.shore, rise: Z.rise, river: bank, taken: taken(path, Z, bank) }, marks: path && marksOf(path, T.marks.plan.kinds, T.marks.plan.make), crowd: 90, tex: (u0, u1, q) => S.paper(T, u0, u1, LANES * LW + 1.2, LANES, LW, q) });
+  air.scale.setScalar(land ? 70 : 9); scene.add(air);
+  const road = makeRoad({ len: ring - 5.6, lanes: LANES, laneW: LW, track, from: 0, to: 1, words: 0, lite, path, map: land ? { ground: land.height, uv: land.uv, soil: land.ground, river: land.wet, taken: taken(path, Z, bank) } : path && { base: Z.base[1], far: Z.far, near: Z.near, from: Z.from, hue: T.id === 'city' ? null : Z.base[0], shore: Z.shore, rise: Z.rise, river: bank, taken: taken(path, Z, bank) }, marks: path && marksOf(path, T.marks.plan.kinds, T.marks.plan.make), crowd: 90, tex: (u0, u1, q) => S.paper(T, u0, u1, LANES * LW + 1.2, LANES, LW, q) });
   scene.add(road.group);
-  const W = { id: T.id, ring, scene, road, marks: road.marks, fog: [fog[1], fog[2]], air, lite, dispose() { road.dispose(); for (const x of own) x.dispose(); air.geometry.dispose(); air.material.map.dispose(); air.material.dispose(); } };
+  const W = { id: T.id, ring, scene, road, marks: road.marks, fog: land ? Z.reach : [fog[1], fog[2]], whole: !!land, land, air, lite, dust: T.road.dust, dispose() { road.dispose(); if (here) here.end(); for (const x of own) x.dispose(); air.geometry.dispose(); air.material.map.dispose(); air.material.dispose(); } };
   for (let k = 0; k < ring / 24; k++) { await rest(); if (!alive()) { W.dispose(); return null; } road.show(14, k * 24 + 9); }   // one piece after another
   const mid = W.mid = new THREE.Vector3(), v = new THREE.Vector3(), way = [], X = [1e9, -1e9, 1e9, -1e9]; let low = 0, n = 0; for (let s = 0; s < ring; s += 3) { road.point(s, 0, 0, v); way.push([v.x, v.z]); mid.y += v.y; n++; low = Math.min(low, v.y); X[0] = Math.min(X[0], v.x); X[1] = Math.max(X[1], v.x); X[2] = Math.min(X[2], v.z); X[3] = Math.max(X[3], v.z); }
   mid.set((X[0] + X[1]) / 2, mid.y / n, (X[2] + X[3]) / 2); W.half = [(X[1] - X[0]) / 2 + H + 3, (X[3] - X[2]) / 2 + H + 3]; W.out = Math.hypot(...W.half);
   W.heart = path ? new THREE.Vector3(path.heart[0], 0, path.heart[1]) : mid.clone(); if (path && path.river) for (const p of path.river) way.push(p);
   clearOf = (x, z, gap = 0) => { let d = 1e9; for (const p of way) d = Math.min(d, Math.hypot(p[0] - mid.x - x, p[1] - mid.z - z)); return Math.min(d - H, Z.grand ? Math.hypot(W.heart.x - mid.x - x, W.heart.z - mid.z - z) - Z.big + 12 : 1e9); };
-  { const g = new THREE.CircleGeometry(700, 48).rotateX(-Math.PI / 2), m = new THREE.MeshLambertMaterial({ color: Z.base[0] }), q = new THREE.Mesh(g, m); q.position.set(mid.x, Math.min(Z.base[1], low - 0.4), mid.z); scene.add(q); own.push(g, m); }
+  if (land && land.sway) { const g = land.sway((x, z) => !road.people.some(p => Math.hypot(p[0] - x, p[1] - z) < 2.4)); scene.add(g); own.push(g); }
+  if (!land) { const g = new THREE.CircleGeometry(700, 48).rotateX(-Math.PI / 2), m = new THREE.MeshLambertMaterial({ color: Z.base[0] }), q = new THREE.Mesh(g, m); q.position.set(mid.x, Math.min(Z.base[1], low - 0.4), mid.z); scene.add(q); own.push(g, m); }
   if (T.id !== 'city') { // the sun's shadows, laid once: nothing here moves but the cars, which bring their own
     const w = Math.max(...W.half) + 20, c = sun.shadow.camera, d = new THREE.Vector3(...L.at).normalize(); sun.position.copy(mid).addScaledVector(d, 170); sun.target.position.copy(mid); scene.add(sun.target); c.left = c.bottom = -w; c.right = c.top = w; c.near = 20; c.far = 330;
     sun.castShadow = true; sun.shadow.mapSize.setScalar(lite ? 1024 : 2048); sun.shadow.normalBias = lite ? 0.4 : 0.25; sun.shadow.bias = -0.0006; sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true; own.push(sun.shadow); }
   await rest(); if (!alive()) { W.dispose(); return null; }
-  { const lit = paint(), lamp = glow(), all = W.round = new THREE.Group(), part = (f, at) => { const l = [], S1 = [], g = new THREE.Group(); g.position.set(at.x, 0, at.z); const move = f.call(Z, l, S1); g.add(new THREE.Mesh(merge(l), lit)); if (S1.length) g.add(new THREE.Mesh(merge(S1), lamp)); if (move) { const a = new THREE.Mesh(move.arms, lit); a.position.set(...move.at); g.add(a); W.move = t => { a.rotation.z = -t * move.turn; }; } all.add(g); return g; };
-    part(Z.round, mid); if (Z.grand) { const g = part(Z.grand, W.heart), room = Math.min(...way.map(p => Math.hypot(p[0] - W.heart.x, p[1] - W.heart.z))) - H - 2; g.scale.setScalar(clamp(room / Z.big, 0.4, 1)); W.heartRoom = room; }
-    if (path && path.river) { const p = path.river, y = Z.deep || Math.max(Z.base[1] + 0.12, -3.32), pos = []; for (let i = 0; i + 1 < p.length; i++) { const q = [p[i], p[i + 1]].map((c, j) => { const a = p[Math.max(0, i + j - 1)], b = p[Math.min(p.length - 1, i + j + 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = 4.6 + Math.sin((i + j) * 0.5) * 0.7; return [[c[0] - (b[1] - a[1]) / m * w, y, c[1] + (b[0] - a[0]) / m * w], [c[0] + (b[1] - a[1]) / m * w, y, c[1] - (b[0] - a[0]) / m * w]]; }); pos.push(...q[0][0], ...q[1][0], ...q[0][1], ...q[1][0], ...q[1][1], ...q[0][1]); }
+  { const lit = paint(), lamp = glow(), all = W.round = new THREE.Group(), part = (f, at) => { const l = [], S1 = [], g = new THREE.Group(); g.position.set(at.x, 0, at.z); const move = f.call(Z, l, S1, !!land); if (!l.length) return g; g.add(new THREE.Mesh(merge(l), lit)); if (S1.length) g.add(new THREE.Mesh(merge(S1), lamp)); if (move) { const a = new THREE.Mesh(move.arms, lit); a.position.set(...move.at); g.add(a); W.move = t => { a.rotation.z = -t * move.turn; }; } all.add(g); return g; };
+    if (!land) part(Z.round, mid); if (Z.grand) { const g = part(Z.grand, W.heart), room = Math.min(...way.map(p => Math.hypot(p[0] - W.heart.x, p[1] - W.heart.z))) - H - 2; g.scale.setScalar(clamp(room / Z.big, 0.4, 1)); W.heartRoom = room; }
+    if (path && path.river && !land) { const p = path.river, y = Z.deep || Math.max(Z.base[1] + 0.12, -3.32), pos = []; for (let i = 0; i + 1 < p.length; i++) { const q = [p[i], p[i + 1]].map((c, j) => { const a = p[Math.max(0, i + j - 1)], b = p[Math.min(p.length - 1, i + j + 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = 4.6 + Math.sin((i + j) * 0.5) * 0.7; return [[c[0] - (b[1] - a[1]) / m * w, y, c[1] + (b[0] - a[0]) / m * w], [c[0] + (b[1] - a[1]) / m * w, y, c[1] - (b[0] - a[0]) / m * w]]; }); pos.push(...q[0][0], ...q[1][0], ...q[0][1], ...q[1][0], ...q[1][1], ...q[0][1]); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); all.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: Z.river, side: THREE.DoubleSide }))); }
     all.traverse(x => { if (x.geometry) own.push(x.geometry, x.material); }); own.push(lit, lamp); scene.add(all); }
-  if (T.id !== 'city') scene.traverse(x => { if (x.isMesh && !x.isInstancedMesh && x !== air && x.material.type === 'MeshLambertMaterial') { x.receiveShadow = true; x.castShadow = !x.material.transparent && !x.material.map; } });
-  if (spiral) { // the mountain seen whole is the one behind the start line (race-tracks/mountain.js)
-    await rest(); if (!alive()) { W.dispose(); return null; } const q = T.line({ from: 0, front: 3.2, lite }); q.group.visible = false; scene.add(q.group); W.alt = q; q.group.traverse(x => { if (x.geometry) own.push(x.geometry); }); }
+  if (T.id !== 'city') scene.traverse(x => { if (x.isMesh && !x.isInstancedMesh && x !== air && !x.userData.shared && x.material.type === 'MeshLambertMaterial') { x.receiveShadow = true; x.castShadow = x.renderOrder >= 0 && !x.material.transparent && !x.material.map; } });
   return W;
 }
 const rest = () => new Promise(done => window.requestIdleCallback ? requestIdleCallback(done, { timeout: 300 }) : setTimeout(done, 30));
@@ -137,20 +137,18 @@ const lat = lane => (lane + 0.5) * LW - LANES * LW / 2;
 
 const lite = () => innerWidth < 700;
 export function makeFilm(S) {
-  const cam = new THREE.PerspectiveCamera(40, 1, 0.25, 1500), worlds = new Map(), A = new THREE.Vector3(), B = new THREE.Vector3(), X = new THREE.Vector3(), F0 = new THREE.Vector3(), order = new Map();
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.25, 7500), worlds = new Map(), A = new THREE.Vector3(), B = new THREE.Vector3(), X = new THREE.Vector3(), F0 = new THREE.Vector3(), order = new Map();
   let on = null;
   const point = (W, p, s, out) => p.length === 1 ? out.set(W.heart.x, W.heart.y + p[0], W.heart.z) : W.road.point(p[0] + s, p[1], p[2], out);
   const lead = (W, shot, t) => (shot.at === undefined ? 60 : shot.at) + SPEED * t;
   function aim(W, shot, t, w, h) {
     const k = soft(t / shot.T), q = lerp(t / shot.T, k, 0.6), s = shot.car ? (shot.still ? shot.s : lead(W, shot, t)) : 0, f = shot.fov || 42, asp = w / h;
-    if (W.alt) { W.alt.group.visible = !!shot.alt; W.road.group.visible = W.round.visible = !shot.alt; }
-    if (shot.alt) { const [p, q2, l, l2] = shot.alt; A.set(...p); X.set(...q2); cam.position.lerpVectors(A, X, q); A.set(...l); X.set(...(l2 || l)); B.lerpVectors(A, X, q); }
-    else if (shot.whole) { const [a0, a1, e0, e1, n0, n1] = shot.whole, a = lerp(a0, a1, q) * TAU, e = lerp(e0, e1, q) * Math.PI / 180, vt = Math.tan(f * Math.PI / 360) * clamp(1.45 / asp, 1, 1.75), w = Math.abs(Math.sin(a)) * W.half[0] + Math.abs(Math.cos(a)) * W.half[1], h = Math.abs(Math.sin(a)) * W.half[1] + Math.abs(Math.cos(a)) * W.half[0];
-      const r = Math.max(w / (vt * asp) + h * Math.cos(e) * 0.8, h * Math.sin(e) / vt + h * Math.cos(e)) / lerp(n0, n1, q); B.copy(W.mid); B.y = 0; cam.position.set(B.x + Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, B.z + Math.sin(a) * Math.cos(e) * r); }
+    if (shot.whole) { const [a0, a1, e0, e1, n0, n1] = shot.whole, a = lerp(a0, a1, q) * TAU, e = lerp(e0, e1, q) * Math.PI / 180, vt = Math.tan(f * Math.PI / 360) * clamp(1.45 / asp, 1, 1.75), w = Math.abs(Math.sin(a)) * W.half[0] + Math.abs(Math.cos(a)) * W.half[1], h = Math.abs(Math.sin(a)) * W.half[1] + Math.abs(Math.cos(a)) * W.half[0];
+      const r = Math.max(w / (vt * asp) + h * Math.cos(e) * 0.8, h * Math.sin(e) / vt + h * Math.cos(e)) / lerp(n0, n1, q); B.copy(W.mid); B.y = shot.up || 0; cam.position.set(B.x + Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, B.z + Math.sin(a) * Math.cos(e) * r); }
     else if (shot.air) { const [a0, a1, r0, r1, y0, y1, ly = 0] = shot.air, a = lerp(a0, a1, q) * TAU, r = lerp(r0, r1, q); cam.position.set(W.mid.x + Math.cos(a) * r, W.mid.y + lerp(y0, y1, q), W.mid.z + Math.sin(a) * r); B.copy(W.mid); B.y += ly; }
     else { point(W, shot.from, s, A); point(W, shot.to || shot.from, s, X); cam.position.lerpVectors(A, X, q); point(W, shot.look, s, A); point(W, shot.look2 || shot.look, s, X); B.lerpVectors(A, X, q); }
     cam.fov = 2 * Math.atan(Math.tan(f * Math.PI / 360) * clamp(1.45 / asp, 1, 1.75)) * 180 / Math.PI; cam.aspect = asp; cam.up.set(0, 1, 0); cam.lookAt(B); cam.updateProjectionMatrix();
-    W.air.position.copy(cam.position); const far = shot.air || shot.alt || shot.whole ? 2.8 : shot.far || 1.25; W.scene.fog.near = W.fog[0] * far; W.scene.fog.far = W.fog[1] * far;
+    W.air.position.copy(cam.position); const far = shot.air || shot.whole ? 2.8 : shot.far || 1.25; if (W.whole) { W.scene.fog.near = W.fog[0]; W.scene.fog.far = W.fog[1]; } else { W.scene.fog.near = W.fog[0] * far; W.scene.fog.far = W.fog[1] * far; }
     // what flies and drifts goes along with the picture
     F0.subVectors(cam.position, B); const d = Math.min(26, F0.length()); X.set(1, 0, 0).applyQuaternion(cam.quaternion).setY(0).normalize(); F0.setY(0).normalize(); A.copy(cam.position).addScaledVector(F0, -d); A.y = Math.max(B.y, cam.position.y - 4); W.road.eye(A, X, F0, d, 24);
   }
@@ -168,13 +166,13 @@ export function makeFilm(S) {
     for (const [k, w] of worlds) if (worlds.size > 2 && w !== W && (!on || on.W !== w)) { worlds.delete(k); w.dispose(); }
     return W;
   }
-  function tick(W, t) { W.road.tick(t, { joy: 0.7, calm: 0 }); if (W.move) W.move(t); if (W.alt) W.alt.update(t); }
+  function tick(W, t) { wind(S.calm() ? 0 : t); W.road.tick(t, { joy: 0.7, calm: 0 }); if (W.move) W.move(t); }
   /* everything of a new world is drawn once, small and unseen, so that no cut has to wait for it */
   async function first(W) {
     while (S.busy()) await new Promise(done => setTimeout(done, 120));
     aim(W, { air: [0, 0, 120, 120, 60, 60, 0], T: 1 }, 0, 160, 90); if (S.renderer.compileAsync) await S.renderer.compileAsync(W.scene, cam); await rest(); while (S.busy()) await new Promise(done => setTimeout(done, 120));
-    const l = [], rt = new THREE.WebGLRenderTarget(16, 9); W.scene.traverse(x => { if (x.isMesh && x.frustumCulled) { x.frustumCulled = false; l.push(x); } }); const alt = W.alt && W.alt.group; if (alt) alt.visible = W.road.group.visible = W.round.visible = true;
-    S.renderer.setRenderTarget(rt); S.renderer.render(W.scene, cam); S.renderer.setRenderTarget(null); rt.dispose(); for (const x of l) x.frustumCulled = true; if (alt) alt.visible = false;
+    const l = [], rt = new THREE.WebGLRenderTarget(16, 9); W.scene.traverse(x => { if (x.isMesh && x.frustumCulled) { x.frustumCulled = false; l.push(x); } });
+    S.renderer.setRenderTarget(rt); S.renderer.render(W.scene, cam); S.renderer.setRenderTarget(null); rt.dispose(); for (const x of l) x.frustumCulled = true;
   }
   /* ---------- playing ----------
      o = { box, W, next(i): the i-th shot, left(): ms until it is over (the flight; every screen shows the same moment) or nothing,
@@ -185,7 +183,7 @@ export function makeFilm(S) {
     const same = on && on.taken && on.box === o.box; if (same) cancelAnimationFrame(ask); else stop();
     const G = on = { ...o, i: -1, few: thin, last: 0, w: 0, h: 0, n: 0, sum: 0, slow: 0, sum0: 0, taken: false }; film.t = 0; if (same) take(); ask = requestAnimationFrame(loop); return G;
   }
-  function take() { on.taken = true; film.scene = on.W.scene; S.take(film); field(); on.box.appendChild(S.renderer.domElement); on.w = 0; on.last = 0; }
+  function take() { on.taken = true; film.scene = on.W.scene; film.dust = on.W.dust; S.take(film); field(); on.box.appendChild(S.renderer.domElement); on.w = 0; on.last = 0; }
   /* the race needs its things for a moment (somebody came in, another track): the last picture stands */
   function hold() {
     if (!on || !on.taken) return; const c = S.renderer.domElement; on.taken = false;
@@ -227,7 +225,7 @@ export function makeFilm(S) {
 const clear = ({ marks, ring }, need, n) => { const l = []; for (let s = 16; s < ring - need - 14; s += 6) if (!marks.some(m => m.kind !== 'hump' && m.kind !== 'tunnel' && s + need > m.s - m.half - 2 && s - 18 < m.s + m.half + 2)) l.push(s); return l.length ? l[n % l.length] : 100; };
 /* where on each map the cameras of the cars see them all the way: no kerb of a climb, no post, no road overhead
    in between. Measured by tools/race-fly-spots.js, which writes the next line; run it again when a road changes. */
-const SPOTS = {circuit:{rush:[180,360,35,280,110,230,320,70],faces:[130,365,15,245,305,70,185,100],side:[150,365,15,255,80,310,200,115],chase:[130,365,15,245,305,70,185,100],crane:[130,365,15,245,305,70,185,100]},mountain:{rush:[145,45,240,190,105,175,225,55],faces:[125,15,200,160,95,180,110,140],side:[135,15,205,170,110,150,185,120],chase:[125,240,15,180,55,210,150,35],crane:[100,245,15,170,55,135,200,75]},outback:{rush:[135,365,20,275,210,65,170,40],faces:[170,365,15,265,95,315,215,130],side:[150,365,15,255,305,195,120,335],chase:[145,365,15,255,80,200,310,45],crane:[140,365,15,250,75,195,305,105]},beach:{rush:[145,345,240,55,290,190,110,215],faces:[150,365,45,255,310,95,200,70],side:[160,365,25,260,90,210,310,125],chase:[160,365,15,260,85,210,310,120],crane:[130,365,15,245,305,70,185,100]},harvest:{rush:[100,370,235,20,165,315,275,65],faces:[110,365,235,15,300,60,145,265],side:[115,350,235,15,290,75,150,320],chase:[120,365,240,15,180,300,65,150],crane:[125,365,245,15,185,305,70,215]},city:{rush:[115,370,240,20,175,310,65,275],faces:[130,365,15,245,305,70,185,100],side:[100,365,205,15,285,150,55,325],chase:[130,365,15,245,305,70,185,100],crane:[120,365,240,15,180,300,65,210]},blossom:{rush:[100,370,220,20,290,160,60,330],faces:[130,365,15,245,305,70,185,100],side:[115,365,240,15,180,300,65,145],chase:[130,365,15,245,305,70,185,100],crane:[130,365,15,245,305,70,185,100]}};
+const SPOTS = {circuit:{rush:[180,360,35,280,110,230,320,70],faces:[130,365,15,245,305,70,185,100],side:[150,365,15,255,80,310,200,115],chase:[130,365,15,245,305,70,185,100],crane:[130,365,15,245,305,70,185,100]},mountain:{rush:[255,560,20,405,150,330,480,200],faces:[275,555,15,415,145,345,485,210],side:[280,555,15,415,155,485,345,215],chase:[255,555,15,405,155,330,480,105],crane:[230,555,15,390,120,310,470,175]},outback:{rush:[135,365,20,275,210,65,170,40],faces:[170,365,15,265,95,315,215,130],side:[150,365,15,255,305,195,120,335],chase:[145,365,15,255,80,200,310,45],crane:[140,365,15,250,75,195,305,105]},beach:{rush:[145,345,240,55,290,190,110,215],faces:[150,365,45,255,310,95,200,70],side:[160,365,25,260,90,210,310,125],chase:[160,365,15,260,85,210,310,120],crane:[130,365,15,245,305,70,185,100]},harvest:{rush:[105,370,235,20,170,315,65,145],faces:[110,365,235,15,300,60,145,265],side:[120,350,235,15,290,75,150,320],chase:[120,365,240,15,180,300,65,150],crane:[125,365,245,15,185,305,70,215]},city:{rush:[115,370,240,20,175,310,65,275],faces:[130,365,15,245,305,70,185,100],side:[100,365,205,15,285,150,55,325],chase:[130,365,15,245,305,70,185,100],crane:[120,365,240,15,180,300,65,210]},blossom:{rush:[100,370,220,20,290,160,60,330],faces:[130,365,15,245,305,70,185,100],side:[115,365,240,15,180,300,65,145],chase:[130,365,15,245,305,70,185,100],crane:[130,365,15,245,305,70,185,100]}};
 /* the city's roads have a rail of light: the camera on the ground looks over it */
 const place = (c, s, id) => c.still ? { ...c, ...(id === 'city' ? { from: [c.from[0], c.from[1], 1.45], to: [c.to[0], c.to[1], 1.55] } : null), s: s + 10, at: s + 10 + c.at, by: s + 10 } : { ...c, at: s };
 export const CAST = CARS, castAt = place;
@@ -236,17 +234,19 @@ const bridge = (W, b, e = 1) => ({ name: 'bridge', T: 4.2, from: [b - 2, e * (H 
 const through = t => ({ name: 'tunnel', T: 4, from: [t - 20, 1.7, 1.7], to: [t + 26, 0.6, 2], look: [t - 2, -1, 1.9], look2: [t + 46, -1, 1.5], fov: 56, at: t - 3, few: 1 });
 const parted = p => ({ name: 'split', T: 4.2, from: [p + 34, -0.5, 7.5], to: [p + 24, 0.4, 4.4], look: [p - 4, 0, 0.6], look2: [p + 2, 0, 1], fov: 44, at: p - 30, by: p + 27 });
 /* the outline of the road, plain to see: from high up, coming down and round a little */
-const over = (a = 0.25) => ({ name: 'map', T: 4.8, whole: [a - 0.035, a + 0.035, 56, 44, 1, 1.08], fov: 40 });
+const over = (a = 0.25, e0 = 56, e1 = 44, n = 1, up = 0) => ({ name: 'map', T: 4.8, up, whole: [a - 0.035, a + 0.035, e0, e1, n, n * 1.08], fov: 40 });
 const rise = (a, r = 66) => ({ name: 'rise', T: 4.6, air: [a, a + 0.07, r, r + 28, 5, 34, 2], fov: 46 });
 /* the grand thing of the place with the cars going by in front of it: from the other side of the road, where that comes nearest to it */
 const heart = (W, y) => { const v = new THREE.Vector3(); let b = null; for (let s = 30; s < W.ring - 30; s += 2) { if (W.marks.some(m => m.kind !== 'hump' && Math.abs(m.s - s) < m.half + 5)) continue; W.road.point(s, 0, 0, v); const d = v.distanceTo(W.heart), e = W.road.point(s, 1, 0, new THREE.Vector3()).distanceTo(W.heart) < d ? 1 : -1; if (W.road.room(s, e > 0) > H + 4 && (!b || d < b.d)) b = { s, d, e }; } const { s, e } = b; return { name: 'heart', T: 4.4, from: [s - 3, -e * (H + 2.4), 1.7], to: [s + 4, -e * (H + 3), 3.2], look: [y], fov: 48, at: s - 24, by: s }; };
 /* along what stands at the far side of the road (road.scenes, noted by the track itself): the n-th of them */
 const folk = (W, n, o = {}) => { const l = W.road.scenes.filter(([s]) => s > 24 && s < W.ring - 60 && !W.marks.some(m => m.kind !== 'hump' && Math.abs(m.s - s) < m.half + 6)).sort((a, b) => a[0] - b[0]), [s, d, y] = l[n % l.length] || [100, -H - 4, 1.4]; return { name: 'folk', T: 4.2, from: [s - 8, -H + 2.6, 1.9], to: [s + 1, -H + 1.4, 1.7], look: [s, d, y], look2: [s + 5, d, y], fov: 46, ...o }; };
 VIEWS.circuit = (m, W) => [over(), heart(W, 1), folk(W, 1), parted(all(m, 'split')[0]), rise(0.62), { ...folk(W, 2), name: 'stand', from: [folk(W, 2).look[0] - 14, H + 1.6, 1.4], to: [folk(W, 2).look[0] - 3, H + 1.2, 1.9], at: folk(W, 2).look[0] - 32, by: folk(W, 2).look[0] - 6 }];
-VIEWS.mountain = m => { const b = all(m, 'bridge'), p = all(m, 'split'), t = all(m, 'tunnel');
-  return [{ name: 'map', T: 4.8, alt: [[-22, 9, -14], [14, 19, -22], [0, 12.5, -62], [0, 12.5, -62]], fov: 42 }, { name: 'high', T: 4.6, from: [196, H + 30, 6], to: [212, H + 27, 17], look: [206, -4, 1], look2: [214, -4, 1.5], fov: 46, at: 176 }, bridge(null, b[1]), { name: 'summit', T: 4.4, from: [296, 2.4, 1.8], to: [303, 0.6, 3.4], look: [309, -H - 3.4, 3.4], look2: [309, -H - 3.6, 5.2], fov: 50 }, parted(p[0]), through(t[0])]; };
+/* the river leaps over the road: seen from the valley side, and from behind the water with the cars */
+const leaping = (s, e = 1) => ({ name: 'fall', T: 4.4, from: [s - 17 * e, H + 13, 1.4], to: [s - 11 * e, H + 15, 3.4], look: [s, -1, 3.2], look2: [s + 1, -1, 3], fov: 50, at: s - 25, by: s });
+const behind = s => ({ name: 'behind', T: 4, from: [s - 17, -3.4, 2.3], to: [s + 6, -4.4, 2.1], look: [s + 4, 2.6, 2.2], look2: [s + 17, 5.4, 1.4], fov: 58, at: s - 6, few: 1 });
+VIEWS.mountain = (m, W) => { const f = all(m, 'fall'), top = W.ring - 3.1; return [over(0.22, 26, 12, 0.96, 15), leaping(f[0]), { name: 'summit', T: 4.4, from: [top - 14, 2.4, 2.2], to: [top - 7, 0.8, 3.6], look: [top - 1, -H - 3.4, 3.4], look2: [top - 1, -H - 3.6, 5], fov: 50 }, behind(f[1]), parted(all(m, 'split')[0]), rise(0.3, 230)]; };
 VIEWS.outback = (m, W) => [over(), heart(W, 7), folk(W, 0), bridge(W, all(m, 'bridge')[0]), through(all(m, 'tunnel')[0]), rise(0.35)];
 VIEWS.beach = (m, W) => { const [s, d, y] = W.road.scenes[Math.floor(W.road.scenes.length * 0.6)]; return [over(), heart(W, 3), { name: 'surf', T: 4.4, from: [s - 4, d - 14, -4.4], to: [s + 3, d - 11, -3.6], look: [s, d, y], look2: [s + 4, d + 8, -1.4], fov: 46, at: s - 12 }, bridge(W, all(m, 'bridge')[1], -1), parted(all(m, 'split')[0]), rise(0.3)]; };
-VIEWS.harvest = (m, W) => [over(), heart(W, 9), folk(W, 1), bridge(W, all(m, 'bridge')[0]), parted(all(m, 'split')[0]), rise(0.35)];
+VIEWS.harvest = (m, W) => [over(0.25, 36, 17, 1.05, 4), heart(W, 9), folk(W, 1), bridge(W, all(m, 'bridge')[0]), parted(all(m, 'split')[0]), rise(0.35)];
 VIEWS.city = (m, W) => { const x = m.find(q => q.over); return [over(), heart(W, 12), folk(W, 1), { name: 'cross', T: 4.4, from: [x.over - 34, H + 1.4, 2.2], to: [x.over - 22, H - 0.4, 3.4], look: [x.over, 0, 4.6], look2: [x.over + 4, 0, 5], fov: 54, at: x.over - 40, by: x.over - 24 }, through(all(m, 'tunnel')[0]), rise(0.35)]; };
 VIEWS.blossom = (m, W) => [over(), heart(W, 8), folk(W, 1), bridge(W, all(m, 'bridge')[1]), through(all(m, 'tunnel')[0]), rise(0.35)];
