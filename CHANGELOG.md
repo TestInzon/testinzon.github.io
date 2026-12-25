@@ -14,6 +14,31 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.114.0] — 2026-12-25 AEDT — Whole passage, fairer default times, one picker everywhere
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.113.0). **Asked by:** the owner, 25 Dec 2026: yes to a "Whole passage" choice in Stamp the Word; "elements that can be the same to take advantage of familiarity should be the same between the relevant parts of the site"; "ensure default time limits are tested to the average typing speeds". **Files:** stamp.html, stamp-words.js, fast-victorious.html, review-page.js, review.css, review.html, app-common.js, app.css, lobby.css, game-frame.css, verse-picker.css (NEW), tests/check-v21140.js (NEW), tests/run-all.sh, and checks 2440, 2460, 2680, 2890, 2901, 2930, 2980. EN + KO.
+
+**Whole passage (Stamp the Word, alone and in rooms)**
+- **Added:** Match: Timed rounds or Whole passage, in the setup and the lobby. No time limit; every verse once, first to last. The clock counts up.
+- **Rooms:** it ends when everyone has finished. A player who has dropped isn't waited for. Once somebody is done, a player who stamps nothing for three minutes isn't either; they are warned for the last 30 seconds. The host can press End round at any time. Points earned always count.
+- **Alone:** it is kept on the device after every word, so a refresh or a locked phone can carry on. "Finish here" ends it early and shows the score. The result says how many verses and how long.
+- Personal bests for a whole passage are kept per passage.
+
+**Default times** (the sums and their sources are in app-common.js, PACE)
+- **Stamp:** the default round length is now Auto, worked out for the passage, was 90 seconds. An average player needs 1:54 for the three verses the page opens with; Auto gives 2:30. A passage of up to three minutes fits in one round; a longer one is spread over the match. Hosts can still pick 60, 90, 120 or 180.
+- **Fast & Victorious:** the target time is 24 words a minute plus 8 seconds, was 30 words a minute. After the first player finishes, the others now have at least until the target time (it was half the first player's time, which cut average typists off).
+- **Impostor:** 45 seconds a clue and 90 seconds to debate are long enough. Unchanged.
+- **Check:** `tests/check-v21140.js` works this out for every chapter and verse, in all three translations, and fails if a default gets too tight.
+
+**One picker**
+- **Changed:** the study plan has the same tap picker as the two games (it was four dropdowns). Its look moved to verse-picker.css, shared by all three.
+- **Changed:** what is picked in the game setups is solid blue, as in the picker and the lobby.
+- **Fixed:** on a phone, a study plan or review sheet longer than the screen ran past its own background.
+- **Fixed:** Start match ran off a 320 pixel wide screen.
+- **Fixed:** Korean said "나님이" when you stamped a verse first.
+- run-all.sh runs each check once, not twice.
+- No Firebase rules change.
+
 ## 🚀 [2.113.0] — 2026-12-25 AEDT — Pick whole chapters in two taps
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.112.0). **Asked by:** the owner, 24 Dec 2026: "make chapter and verse selection easier as my friend couldn't figure out how to select Rv 20 - Rv 22". **Files:** app-common.js, game-frame.css, comic.css, stamp.html, fast-victorious.html, review-page.js, tests/check-v2440.js (rewritten), check-v2460, check-v2890. EN + KO.

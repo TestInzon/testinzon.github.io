@@ -35,11 +35,12 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.113.0">
-<link rel="stylesheet" href="status.css?v=2.113.0">
-<link rel="stylesheet" href="icons.css?v=2.113.0">
-<script src="icons.js?v=2.113.0"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.113.0">
+<link rel="stylesheet" href="app.css?v=2.114.0">
+<link rel="stylesheet" href="status.css?v=2.114.0">
+<link rel="stylesheet" href="icons.css?v=2.114.0">
+<script src="icons.js?v=2.114.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.114.0">
+<link rel="stylesheet" href="verse-picker.css?v=2.114.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -93,18 +94,18 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.113.0">
-<link rel="stylesheet" href="still-here.css?v=2.113.0">
-<link rel="stylesheet" href="fv-cine.css?v=2.113.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.113.0">
-<script src="nav-groups.js?v=2.113.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.114.0">
+<link rel="stylesheet" href="still-here.css?v=2.114.0">
+<link rel="stylesheet" href="fv-cine.css?v=2.114.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.114.0">
+<script src="nav-groups.js?v=2.114.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.113.0">
-<script src="sfx.js?v=2.113.0"></script>
-<script src="conn.js?v=2.113.0"></script>
-<script src="liquid-glass.js?v=2.113.0" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.113.0">
-<script src="lobby.js?v=2.113.0"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.114.0">
+<script src="sfx.js?v=2.114.0"></script>
+<script src="conn.js?v=2.114.0"></script>
+<script src="liquid-glass.js?v=2.114.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.114.0">
+<script src="lobby.js?v=2.114.0"></script>
 </head>
 <body class="game-page fv-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -386,7 +387,7 @@ try {
        picker logic below are unchanged. -->
   <!-- v2.44.0: the tap verse picker renders here; the range
        selects below stay as its source of truth (hidden by
-       game-frame.css while the picker is on). -->
+       verse-picker.css while the picker is on). -->
   <div class="vp" id="vpHost"></div>
   <div class="range-picker">
     <div class="range-block range-from">
@@ -851,18 +852,18 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.113.0"></script>
-<script src="translations-niv1984.js?v=2.113.0"></script>
-<script src="translations-korean.js?v=2.113.0"></script>
-<script src="firebase-config.js?v=2.113.0"></script>
-<script src="status.js?v=2.113.0"></script>
-<script src="app-common.js?v=2.113.0"></script>
-<script src="still-here.js?v=2.113.0"></script>
-<script src="race-bar.js?v=2.113.0"></script>
-<script src="fv-cine.js?v=2.113.0"></script>
+<script src="translations-niv2011.js?v=2.114.0"></script>
+<script src="translations-niv1984.js?v=2.114.0"></script>
+<script src="translations-korean.js?v=2.114.0"></script>
+<script src="firebase-config.js?v=2.114.0"></script>
+<script src="status.js?v=2.114.0"></script>
+<script src="app-common.js?v=2.114.0"></script>
+<script src="still-here.js?v=2.114.0"></script>
+<script src="race-bar.js?v=2.114.0"></script>
+<script src="fv-cine.js?v=2.114.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.113.0"></script>
+<script src="safe.js?v=2.114.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -981,17 +982,24 @@ const MP_CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 // session block: at least half the passage's graded words actually
 // attempted), and when it does start it never runs shorter than
 // MP_GRACE_MIN_MS, however quick the first finisher was.
+// v2.114.0 (the owner, 25 Dec 2026: "ensure default time limits are
+// tested to the average typing speeds"): half of a quick finisher's time
+// cut an average typist off (first home on Rv 1:1-3 in 1:01, the rest
+// out at 1:31, when an average phone typist needs 2:39). It now never
+// runs out before the round's target time, which is that average player's
+// time and a little over.
 const MP_GRACE_FRACTION = 0.5;
 const MP_GRACE_MIN_MS = 20000;
-function graceMsFor(firstDurationMs){
-  return Math.max(MP_GRACE_MIN_MS, Math.round(Math.max(0, firstDurationMs || 0) * MP_GRACE_FRACTION));
+function graceMsFor(firstDurationMs, wordCount){
+  const first = Math.max(0, firstDurationMs || 0);
+  return Math.max(MP_GRACE_MIN_MS, Math.round(first * MP_GRACE_FRACTION), targetTimeMs(wordCount || 0) - first);
 }
 function mpStartGraceTimer(submission){
   if (!mpState.roomRef) return Promise.resolve();
   if (!submission || !isRealAttempt(submission.correct, submission.wrong, submission.total)) return Promise.resolve();
   return mpState.roomRef.child("graceEndsAt").transaction(function(current){
     if (typeof current === "number") return; // already running — the first real attempt set it
-    return mpNow() + graceMsFor(submission.durationMs);
+    return mpNow() + graceMsFor(submission.durationMs, submission.total);
   }).catch(function(){});
 }
 let mpState = {
@@ -3272,12 +3280,19 @@ function mpSubmitResult(grade, text){
 // Player-facing wording: this feature is the "target time",
 // never "par" (the owner, 18 Dec 2026).
 //__SESSION_PURE_START__
-const TARGET_TIME_WPM = { typing: 30 };
+// v2.114.0: 24 words a minute, was 30. An average player on a phone types
+// a passage out by heart at about 30 (English) or 28 (Korean) a minute,
+// thinking included, so 30 was already past them; the sums are in
+// app-common.js (PACE) and tests/check-v21140.js. The eight seconds are
+// for finding the first word; they carry the short verses full of long
+// names, where a word takes longest.
+const TARGET_TIME_WPM = { typing: 24 };
+const TARGET_START_MS = 8000;
 function targetTimeMs(wordCount){
   // v2.36.0 (Wave 2): typing pace only — the speaking pace
   // (90 wpm) went with the Speaking mode.
   if (!(wordCount > 0)) return 0;
-  return Math.round((wordCount / TARGET_TIME_WPM.typing) * 60) * 1000;
+  return TARGET_START_MS + Math.round((wordCount / TARGET_TIME_WPM.typing) * 60) * 1000;
 }
 // v2.9.0: a REAL attempt — at least half the passage's graded
 // words actually attempted, where attempted = correct + wrong
@@ -8063,6 +8078,6 @@ sdRestoreFailSafe();
 
 
 </script>
-<script type="module" src="race3d.js?v=2.113.0"></script>
+<script type="module" src="race3d.js?v=2.114.0"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@ const root = path.join(__dirname, "..");
 const read = f => { const t = fs.readFileSync(path.join(root, f), "utf8"); return /\.html$/.test(f) ? t.replace(/\?v=[\w.]+"/g, '"') : t; };
 let pass = 0, fail = 0;
 function check(name, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + name); } }
-const common = read("app-common.js"), frame = read("game-frame.css");
+const common = read("app-common.js"), frame = read("verse-picker.css");
 const src = common.slice(common.indexOf("const VP_START"), common.indexOf("RRG.versePicker = rrgVersePicker;"));
 
 // ── pins ──
@@ -23,21 +23,23 @@ for (const g of ["fast-victorious.html", "stamp.html"]){
   check(g + ": every range on the page has a picker", (h.match(/<div class="range-picker">/g) || []).length === (h.match(/RRG\.versePickerOn\(\{/g) || []).length);
   check(g + ": the selects stay (source of truth)", ["chapterSel","fromSel","endChapterSel","toSel","lbChapterSel","lbFromSel","lbEndChapterSel","lbToSel"].every(id => h.includes('id="' + id + '"')));
   check(g + ": sdVp is a var (renderStudy may run first)", /\nvar sdVp = RRG\.versePickerOn/.test(h) && /\nvar sdLbVp = RRG\.versePickerOn/.test(h));
-  check(g + ": renderStudy keeps both in step", /function renderStudy\(\)\{[\s\S]*?sdVp\.refresh\(\);[\s\S]{0,120}?sdLbVp\.refresh\(\);\n\}/.test(h));
+  check(g + ": renderStudy keeps both in step", /function renderStudy\(\)\{[\s\S]*?sdVp\.refresh\(\);[\s\S]{0,120}?sdLbVp\.refresh\(\);/.test(h));
   check(g + ": opening the editor starts from the room's passage", /if \(sdLbVp\) sdLbVp\.refresh\(true\);\n  \$\("lobbyScopeEditor"\)\.classList\.remove\("hidden"\)/.test(h));
   check(g + ": Start plays the passage picked but not set yet", /\$\("mpStartBtn"\)\.addEventListener\("click", async function\(\)\{\n  if \(!\$\("lobbyScopeEditor"\)\.classList\.contains\("hidden"\)\)\{\n    await mpSetLobbyPassage\(\);/.test(h));
 }
 for (const f of fs.readdirSync(root).filter(f => /\.html$/.test(f) && !/^(stamp|fast-victorious)/.test(f)))
   check(f + ": no from/to dropdowns without a picker", !/class="range-picker"/.test(read(f)));
 check("css: selects hide only while a picker is on", /\.vp-on \.range-picker\{ display:none/.test(frame));
-check("css: every chapter is in sight, no sideways row", /\.vp-chapters,\nbody\.game-page \.vp-verses\{ display:grid/.test(frame) && !/vp-chapters[^}]*overflow-x/.test(frame));
+check("css: every chapter is in sight, no sideways row", /\.vp-chapters,\n:is\([^)]*\) \.vp-verses\{ display:grid/.test(frame) && !/vp-chapters[^}]*overflow-x/.test(frame));
 check("css: numbers are at least 46 by 48", /minmax\(46px, 1fr\)/.test(frame) && /\.vp-verses \.vp-v\{[^}]*min-height:48px/.test(frame));
-check("css: the pop is off for reduced motion", /no-preference\)\{\n  body\.game-page \.vp-pop/.test(frame));
-// The study plan's own From chapter, run as it stands in the page.
-const plan = read("review-page.js"), handler = (plan.match(/\$\("edC1"\)\.onchange = (function\(\)\{.*\});/) || [])[1];
-const from = (e, c) => { const n = { 1: 20, 2: 29, 20: 15, 22: 21 }; vm.runInNewContext("(" + handler + ").call({ value: c })", { e, c: String(c), edCount: x => n[x], drawEditor(){} }); return [e.c1, e.v1, e.c2, e.v2].join(","); };
-check("study plan: a first chapter past the last one takes the whole chapter", from({ c1: 1, v1: 1, c2: 1, v2: 20 }, 2) === "2,1,2,29" && from({ c1: 1, v1: 1, c2: 1, v2: 3 }, 20) === "20,1,20,15");
-check("study plan: a first chapter before it leaves the end alone", from({ c1: 1, v1: 4, c2: 22, v2: 9 }, 20) === "20,1,22,9");
+check("css: the pop is off for reduced motion", /no-preference\)\{\n  :is\([^)]*\) \.vp-pop/.test(frame));
+// v2.114.0: the study plan has the same picker, not four dropdowns.
+const plan = read("review-page.js");
+check("study plan: the same tap picker, no from/to dropdowns", /RRG\.versePicker\(\{/.test(plan) && !/edC1|edV1|edC2|edV2/.test(plan));
+check("study plan: a redraw of the sheet keeps the picker as it stands", /if \(host\) slot\.replaceWith\(host\);/.test(plan));
+for (const f of ["stamp.html", "fast-victorious.html", "review.html"]) check(f + ": loads the picker's look", /href="verse-picker\.css"/.test(read(f)));
+check("css: one look for the games and the study plan's sheet", frame.split("\n").filter(l => /\.vp-(ref|ch|v|more|again|chapters|verses|hint)\b/.test(l) && /\{/.test(l)).every(l => /, \.rv-card\)|^\.rv-card/.test(l)));
+check("css: a sheet longer than the phone keeps its background to the end", !/\.rv-sheet\{[^}]*align-items:stretch/.test(read("review.css")));
 
 // ── a small page to play on ──
 class El {

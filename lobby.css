@@ -257,7 +257,7 @@ body.game-page #stageMain #lobbyPanel.lv3 .lv3-set-acts button:hover{ background
 #lobbyPanel.lv3 #stLobbyControls:not(.hidden){ display:contents; }
 #lobbyPanel.lv3 #stLobbySettings:has(#stLobbyControls:not(.hidden)) #stLobbySettingsLine{ display:none; }
 #lobbyPanel.lv3 .lv3-summary{ font-size:.98rem; font-weight:600; color:var(--ink); }
-#lobbyPanel.lv3 .lv3-seg{ display:inline-flex; flex-wrap:nowrap; gap:0; margin:0; border:2px solid var(--ink-line); border-radius:12px; overflow:hidden; background:var(--comic-paper); }
+#lobbyPanel.lv3 .lv3-seg{ display:inline-flex; flex:none; flex-wrap:nowrap; white-space:nowrap; gap:0; margin:0; border:2px solid var(--ink-line); border-radius:12px; overflow:hidden; background:var(--comic-paper); }
 body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button{ min-height:40px; padding:4px 14px; border:0; border-radius:0; box-shadow:none; margin:0;
   font:700 .92rem/1 "Lexend","Noto Sans KR",sans-serif; letter-spacing:0; background:transparent; color:var(--ink-mid); }
 body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button + button{ border-left:1px solid var(--border-strong); }
@@ -329,10 +329,10 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
   #lobbyPanel.lv3 #mpPlayerList li.seat-open{ min-height:68px; }
   body.game-page #stageMain #lobbyPanel.lv3 .seat-open-btn{ min-height:64px; flex-direction:row; justify-content:flex-start; padding:0 10px; }
   .seat-ghost{ width:40px; height:40px; }
-  .lv3-setgrid{ grid-template-columns:1fr; }
+  .lv3-setgrid{ grid-template-columns:minmax(0,1fr); }
   .lv3-set.wide{ flex-wrap:wrap; }
-  #lobbyPanel.lv3 .lv3-seg{ width:100%; }
-  body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button{ flex:1 1 0; padding:4px 6px; }
+  #lobbyPanel.lv3 .lv3-seg{ width:100%; flex:1 1 100%; }
+  body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button{ flex:1 1 0; min-width:0; padding:4px 6px; }
   .lv3-set.wide .lv3-set-acts{ width:100%; }
   .lv3-set.wide .lv3-set-acts > span{ flex:1 1 0; }
   body.game-page #stageMain #lobbyPanel.lv3 .lv3-set.wide .lv3-set-acts button{ width:100%; }
@@ -363,4 +363,10 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
   body.game-page #stageMain #lobbyPanel.lv3 .seat-card:has(.row-menu-btn) button[data-addfriend]{ right:40px; }
   body.game-page #lobbyPanel.lv3 .seat-card:has(button[data-addfriend]) .seat-main{ padding-right:30px; }
   body.game-page #lobbyPanel.lv3 .seat-card:has(button[data-addfriend]):has(.row-menu-btn) .seat-main{ padding-right:64px; }
+}
+/* v2.114.0: on the narrowest phones Start match ran off the screen. */
+@media (max-width:350px){
+  body.game-page .pg-bar #mpStartBtn{ min-width:0; gap:6px; padding-left:8px; padding-right:8px; font-size:.95rem; }
+  #lobbyPanel.lv3 #stLobbyKindModes{ white-space:normal; }
+  body.game-page #stageMain #lobbyPanel.lv3 #stLobbyLenModes button{ padding:4px 0; font-size:.82rem; }
 }

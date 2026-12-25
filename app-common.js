@@ -3835,6 +3835,7 @@ const RRG_STRINGS = {
   "st.mpNote":         { en: "The host creates a match from the verses and settings above. Friends can join from another computer, network or country with the six-character code. Solo play always remains available.", ko: "호스트는 위의 구절과 설정으로 경기를 만들어요. 친구들은 여섯 자리 코드로 다른 컴퓨터, 네트워크, 나라에서도 들어올 수 있어요. 혼자 플레이는 언제나 가능해요." },
   "st.soloNote":       { en: "No room, no code, no waiting — a solo match with the verses and settings above.", ko: "방도, 코드도, 기다림도 없이 — 위의 구절과 설정으로 혼자 경기를 해요." },
   /* v2.61.1: round-length buttons (were "60s" in Korean too). */
+  "st.lenAuto":      { en: "Auto", ko: "자동" },
   "st.len60":        { en: "60s", ko: "60초" },
   "st.len90":        { en: "90s", ko: "90초" },
   "st.len120":       { en: "120s", ko: "120초" },
@@ -3847,8 +3848,29 @@ const RRG_STRINGS = {
   "st.lenLabel":       { en: "Round length", ko: "라운드 길이" },
   "st.timeLeft":       { en: "Time left", ko: "남은 시간" },
   "st.roundsLabel":    { en: "Rounds", ko: "라운드 수" },
-  "st.roundsNote":     { en: "How many rounds the match runs. Each round carries on where the last one stopped, and points add up.", ko: "경기가 몇 라운드로 진행될지 정해요. 라운드마다 지난 라운드가 멈춘 곳에서 이어지고, 점수는 쌓여요." },
-  "st.lobbySettings":  { en: "{pct}% hidden · {sec}s a round · {rounds} rounds", ko: "{pct}% 숨김 · 라운드당 {sec}초 · {rounds}라운드", one: "{pct}% hidden · {sec}s a round · {rounds} round", count: "rounds" },
+  "st.roundsNote":     { en: "Each round carries on where the last one stopped, and points add up.", ko: "라운드마다 지난 라운드가 멈춘 곳에서 이어지고, 점수는 쌓여요." },
+  "st.kindLabel":      { en: "Match", ko: "경기 방식" },
+  "st.kindTimed":      { en: "Timed rounds", ko: "시간 제한" },
+  "st.kindWhole":      { en: "Whole passage", ko: "본문 전체" },
+  "st.autoNote":       { en: "Auto is {t} a round, enough for an average player to get through these verses.", ko: "자동은 라운드당 {t}, 보통 속도로 이 본문을 다 할 수 있는 시간이에요." },
+  "st.wholeNote":      { en: "No time limit. Every verse once, first to last. It ends when you finish the last one.", ko: "시간 제한이 없어요. 첫 절부터 마지막 절까지 한 번씩 하고, 마지막 절을 마치면 끝나요." },
+  "st.wholeNoteRoom":  { en: "No time limit. Every verse once, first to last. It ends when everyone has finished.", ko: "시간 제한이 없어요. 첫 절부터 마지막 절까지 한 번씩 하고, 모두 마치면 끝나요." },
+  "st.lobbyWhole":     { en: "{pct}% hidden · whole passage, no time limit", ko: "{pct}% 숨김 · 본문 전체, 시간 제한 없음" },
+  "st.kindChangedWhole": { en: "{name} set the match to the whole passage.", ko: "{name} 님이 경기를 본문 전체로 바꿨어요." },
+  "st.kindChangedTimed": { en: "{name} set the match to timed rounds.", ko: "{name} 님이 경기를 시간 제한으로 바꿨어요." },
+  "st.timeSoFar":      { en: "Time so far", ko: "지금까지" },
+  "st.waitWhole":      { en: "You finished! {n} players are still going.", ko: "다 마쳤어요! 아직 {n}명이 하고 있어요.", one: "You finished! {n} player is still going." },
+  "st.spectateWhole":  { en: "You're watching this match. You'll have a seat in the next one.", ko: "이번 경기는 관전 중이에요. 다음 경기부터 자리에 앉아요." },
+  "st.idleWarn":       { en: "The others are done. Stamp a word within {s} seconds to keep going.", ko: "다른 사람들은 끝났어요. 계속하려면 {s}초 안에 도장을 찍어 주세요.", one: "The others are done. Stamp a word within {s} second to keep going.", count: "s" },
+  "st.wholeStop":      { en: "That's it!", ko: "여기까지!" },
+  "st.wholeDone":      { en: "All {n} verses done in {t}.", ko: "{n}절을 모두 {t} 만에 마쳤어요.", one: "{n} verse done in {t}." },
+  "st.wholePart":      { en: "You got through {x} of {n} verses in {t}.", ko: "{n}절 중 {x}절을 {t} 동안 했어요.", one: "You got through {x} of {n} verse in {t}." },
+  "st.endWhole":       { en: "Finish here", ko: "여기서 마치기" },
+  "st.endWholeAsk":    { en: "Finish here and see your score?", ko: "여기서 마치고 점수를 볼까요?" },
+  "st.keepLine":       { en: "You're part way through {ref}: verse {x} of {n}.", ko: "{ref} 하던 중이에요: {n}절 중 {x}번째 절." },
+  "st.keepGo":         { en: "Carry on", ko: "이어서 하기" },
+  "st.keepDrop":       { en: "Forget it", ko: "지우기" },
+  "st.lobbySettings":  { en: "{pct}% hidden · {t} a round · {rounds} rounds", ko: "{pct}% 숨김 · 라운드당 {t} · {rounds}라운드", one: "{pct}% hidden · {t} a round · {rounds} round", count: "rounds" },
   /* v2.41.0 (Wave 4d — the owner's testing note #23): the word
      bank, a room setting ON by default. Korean is Muse's
      draft, as everywhere. */
@@ -3933,7 +3955,8 @@ const RRG_STRINGS = {
   "st.practiseBtn":    { en: "Practise these words", ko: "이 단어들 연습하기" },
   "st.practiseMore":   { en: "And {n} more verses.", ko: "그리고 구절 {n}개 더 있어요.", one: "And {n} more verse." },
   "st.timeUp":         { en: "The round is over.", ko: "라운드가 끝났어요." },
-  "st.raceYou":        { en: "You", ko: "나" },
+  "st.firstYou":       { en: "You stamped that verse first!", ko: "이 구절을 가장 먼저 완성했어요!" },
+  "st.recapWhole":     { en: "You earned {pts}", ko: "{pts}을 얻었어요" },
   /* ── impostor page (impostor.html) ── */
   "imp.tagline":       { en: "Everyone knows the word but one. Find the pretender.", ko: "한 사람만 단어를 몰라요. 가짜를 찾아내세요." },
   "imp.setupH":        { en: "Play Impostor · 3–10 players", ko: "임포스터 플레이 · 3–10명" },
@@ -4202,6 +4225,71 @@ function rrgLabel(key, params){
 }
 RRG.label = rrgLabel;
 function rrgDecorate(el, key){ if (typeof TPIcons !== "undefined" && TPIcons) TPIcons.decorate(el, key); }
+
+//__PACE_START__
+// ── How long an average player needs (v2.114.0) ──
+// The owner, 25 Dec 2026: "ensure default time limits are tested to the
+// average typing speeds". Every default clock is set from here, and
+// tests/check-v21140.js works the sums over short and long passages.
+// Measured averages:
+//   typing, English: phone 36.2 words a minute (37,000 people, Palin et
+//     al. 2019), keyboard 51.56 (168,000 people, Dhakal et al. 2018); a
+//     typing-test word is five key presses.
+//   typing, Korean: phone 249 key presses a minute (Choi 2017), keyboard
+//     361 (30 students, 2011).
+//   silent reading: 238 English words a minute (Brysbaert 2019), 202
+//     Korean (Rhiu et al. 2017).
+//   bringing one thing to mind 1.35 s, moving to it and tapping 1.0 s
+//     (Card, Moran and Newell's keystroke-level model; Holleis et al. for
+//     phones).
+// Assumed: each blank is brought to mind on its own; in a whole recital
+// one pause covers five words. SPARE is what a default adds on top.
+const PACE = {
+  keys: { en: { phone: 181, keyboard: 258 }, ko: { phone: 249, keyboard: 361 } },
+  read: { en: 238, ko: 202 },
+  thinkMs: 1350, tapMs: 1000, wordsAThought: 5, spare: 1.2
+};
+// The key presses a word takes: a Korean syllable is typed letter by
+// letter (한 = ㅎㅏㄴ), and a few of its letters take two.
+function paceKeys(word){
+  return Array.from(String(word || "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")).reduce(function(n, ch){
+    const at = ch.codePointAt(0) - 0xAC00;
+    if (at < 0 || at >= 11172) return n + 1;
+    const mid = Math.floor(at % 588 / 28), end = at % 28;
+    return n + 1 + ([9, 10, 11, 14, 15, 16, 19].indexOf(mid) >= 0 ? 2 : 1) + (!end ? 0 : [3, 5, 6, 9, 10, 11, 12, 13, 14, 15, 18].indexOf(end) >= 0 ? 2 : 1);
+  }, 0);
+}
+function paceLang(ver){ return ver === "korean" ? "ko" : "en"; }
+// Typing one word and the space after it.
+function paceTypeMs(word, lang, device){ return (paceKeys(word) + 1) / PACE.keys[lang][device] * 60000; }
+// Filling in blanks: every word is read or recalled, the hidden ones are
+// tapped or typed. words: [{ w, hidden }], hidden being the share of times
+// it is (1, 0 or between); how: "tap", "phone", "keyboard".
+function paceBlanksMs(words, lang, how){
+  return words.reduce(function(ms, x){
+    const h = Number(x.hidden);
+    return ms + (1 - h) * 60000 / PACE.read[lang] + h * (PACE.thinkMs + (how === "tap" ? PACE.tapMs : paceTypeMs(x.w, lang, how)));
+  }, 0);
+}
+// Typing a whole passage out by heart.
+function paceReciteMs(words, lang, device){
+  return words.reduce(function(ms, w){ return ms + paceTypeMs(w, lang, device); }, 0) + Math.ceil(words.length / PACE.wordsAThought) * PACE.thinkMs;
+}
+// Stamp the Word: with the word bank on, a phone taps and a computer taps
+// or types; with it off everyone types, slowest on a phone.
+function paceStampMs(words, lang, bank){
+  return bank ? Math.max(paceBlanksMs(words, lang, "tap"), paceBlanksMs(words, lang, "keyboard")) : paceBlanksMs(words, lang, "phone");
+}
+// Stamp's Auto round length, in seconds. A round holds the whole passage
+// up to three minutes; a longer passage is spread over the match, since
+// each round carries on where the last one stopped. Never under the 90
+// seconds that used to be the default.
+function paceRoundSec(needMs, rounds){
+  const need = needMs * PACE.spare / 1000;
+  return Math.max(90, Math.ceil(Math.min(need, Math.max(180, need / Math.max(1, rounds))) / 15) * 15);
+}
+//__PACE_END__
+RRG.pace = { P: PACE, keys: paceKeys, lang: paceLang, typeMs: paceTypeMs, blanksMs: paceBlanksMs, reciteMs: paceReciteMs, stampMs: paceStampMs, roundSec: paceRoundSec };
 
 // ── The tap passage picker (v2.44.0, whole chapters first since v2.113.0) ──
 // The owner, 24 Dec 2026: "make chapter and verse selection easier as my

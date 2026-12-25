@@ -209,14 +209,6 @@ var S = {
   // Goal editor
   edH:        { en: "Study plan", ko: "공부 계획" },
   edPassage:  { en: "Passage", ko: "본문" },
-  edFrom:     { en: "From", ko: "시작" },
-  edTo:       { en: "To", ko: "끝" },
-  edFromCh:   { en: "From chapter", ko: "시작 장" },
-  edFromV:    { en: "From verse", ko: "시작 절" },
-  edToCh:     { en: "To chapter", ko: "끝 장" },
-  edToV:      { en: "To verse", ko: "끝 절" },
-  chapter:    { en: "Chapter {n}", ko: "{n}장" },
-  verse:      { en: "Verse {n}", ko: "{n}절" },
   edVer:      { en: "Version", ko: "번역본" },
   edBy:       { en: "Know it by", ko: "외울 날짜" },
   edRunup:    { en: "Start full mock tests", ko: "모의시험 시작" },
@@ -742,13 +734,36 @@ function edGoal(){
   return { v: 1, id: e.id || G.newId(), c1: e.c1, v1: e.v1, c2: e.c2, v2: e.v2, vc: vc.join(","), tr: e.tr,
     end: e.end, mock: e.mock, wd: e.wd, min: e.min, made: pg.today, at: Date.now(), tests: "", done: 0 };
 }
-function opts(n, sel, label, from){
-  var h = "";
-  for (var i = from || 1; i <= n; i++) h += '<option value="' + i + '"' + (i === sel ? " selected" : "") + '>' + esc(T(label, { n: i })) + '</option>';
-  return h;
+// v2.114.0: the same tap picker as the games' setup (it was four
+// dropdowns). The sheet is drawn anew on some taps, so the picker is made
+// once per editor and moved into each new sheet, where it was.
+function edPicker(){
+  var e = pg.ed, slot = $("edVp"), host = e.vp;
+  if (host) slot.replaceWith(host);
+  else {
+    host = e.vp = slot;
+    host.className = "vp";
+    e.vpApi = RRG.versePicker({
+      host: host,
+      chapters: function(){ return (e.chapters || []).map(function(c){ return c.chapter; }); },
+      verses: function(ch){ var out = []; for (var i = 1; i <= edCount(ch); i++) out.push(i); return out; },
+      get: function(){ return { c1: e.c1, v1: e.v1, c2: e.c2, v2: e.v2 }; },
+      set: function(r){ e.c1 = r.c1; e.v1 = r.v1; e.c2 = r.c2; e.v2 = r.v2; edPreview(); },
+      words: edWords
+    });
+  }
+  e.vpApi.refresh();
+}
+function edWords(){
+  var e = pg.ed, n = 0;
+  (e.chapters || []).forEach(function(c){ c.verses.forEach(function(v){
+    if ((c.chapter > e.c1 || (c.chapter === e.c1 && v[0] >= e.v1)) && (c.chapter < e.c2 || (c.chapter === e.c2 && v[0] <= e.v2)))
+      n += String(v[1]).split(/[\s\u2013\u2014-]+/).filter(function(w){ return /[\p{L}\p{N}]/u.test(w); }).length;
+  }); });
+  return n;
 }
 function drawEditor(){
-  var e = pg.ed, nch = (e.chapters || []).length;
+  var e = pg.ed;
   var seg = function(id, items){ return '<div class="rv-ver-seg" role="group">' + items.map(function(it){
     return '<button type="button" class="rv-ver-btn' + (it.on ? " on" : "") + '" data-' + id + '="' + it.v + '" aria-pressed="' + !!it.on + '">' + esc(it.label) + '</button>';
   }).join("") + '</div>'; };
@@ -756,12 +771,7 @@ function drawEditor(){
     '<span class="rv-label">' + esc(T("edVer")) + '</span>' + seg("tr", R.VERSIONS.map(function(t){ return { v: t, label: R.verName(t), on: t === e.tr }; })) +
     '<span class="rv-label rs-ed-gap">' + esc(T("edPassage")) + '</span>' +
     '<button type="button" class="rv-ver-btn rs-ed-whole' + (edWhole() ? " on" : "") + '" id="edWhole" aria-pressed="' + edWhole() + '">' + esc(T("edWhole")) + '</button>' +
-    '<div class="rs-ed-grid"><span class="rs-ed-sub">' + esc(T("edFrom")) + '</span>' +
-      '<select id="edC1" aria-label="' + esc(T("edFromCh")) + '">' + opts(nch, e.c1, "chapter") + '</select>' +
-      '<select id="edV1" aria-label="' + esc(T("edFromV")) + '">' + opts(edCount(e.c1), e.v1, "verse") + '</select>' +
-      '<span class="rs-ed-sub">' + esc(T("edTo")) + '</span>' +
-      '<select id="edC2" aria-label="' + esc(T("edToCh")) + '">' + opts(nch, e.c2, "chapter", e.c1) + '</select>' +
-      '<select id="edV2" aria-label="' + esc(T("edToV")) + '">' + opts(edCount(e.c2), e.v2, "verse", e.c2 === e.c1 ? e.v1 : 1) + '</select></div>' +
+    '<div id="edVp"></div>' +
     '<label class="rv-label rs-ed-gap" for="edEnd">' + esc(T("edBy")) + '</label>' +
     '<input type="date" id="edEnd" value="' + dayToISO(e.end) + '" min="' + dayToISO(pg.today + 1) + '">' +
     '<span class="rv-label rs-ed-gap">' + esc(T("edRunup")) + '</span>' +
@@ -776,6 +786,7 @@ function drawEditor(){
     (edReplacing() ? '<p class="rs-status rs-status-warn" id="edReplaceN">' + esc(T("edReplaceN", { passage: R.goalPassage(pg.goal) })) + '</p>' : '') +
     '<div class="btn-row"><button type="button" class="primary" id="edSave">' + esc(T(edReplacing() ? "edReplace" : "edSave")) + '</button><button type="button" id="edCancel">' + esc(T("edCancel")) + '</button></div>';
   openSheet(h);
+  edPicker();
   edPreview();
   var el = sheet();
   el.querySelectorAll("[data-tr]").forEach(function(b){ b.onclick = function(){ e.tr = this.getAttribute("data-tr"); e.chapters = null; loadEdText(); }; });
@@ -791,13 +802,6 @@ function drawEditor(){
     this.classList.toggle("on", e.wd.indexOf(w) >= 0); this.setAttribute("aria-pressed", String(e.wd.indexOf(w) >= 0));
     edPreview();
   }; });
-  // v2.113.0: a new first chapter past the last one takes the whole chapter, as
-  // To chapter does. It kept the old last verse: from 1:1-20 to "chapter 2"
-  // left 2:1-20 of 29, and nothing said so.
-  $("edC1").onchange = function(){ e.c1 = +this.value; e.v1 = 1; if (e.c2 < e.c1){ e.c2 = e.c1; e.v2 = edCount(e.c2); } drawEditor(); };
-  $("edV1").onchange = function(){ e.v1 = +this.value; if (e.c2 === e.c1 && e.v2 < e.v1) e.v2 = e.v1; drawEditor(); };
-  $("edC2").onchange = function(){ e.c2 = +this.value; e.v2 = edCount(e.c2); drawEditor(); };
-  $("edV2").onchange = function(){ e.v2 = +this.value; edPreview(); };
   $("edEnd").onchange = function(){ var d = isoToDay(this.value); if (d !== null){ e.end = d; } edPreview(); };
   if ($("edMockN")) $("edMockN").oninput = function(){ var n = parseInt(this.value, 10); e.mock = n > 0 ? Math.min(n, 60) : 0; edPreview(); };
   $("edMin").onchange = function(){ e.min = +this.value; edPreview(); };

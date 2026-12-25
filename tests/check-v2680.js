@@ -86,7 +86,7 @@ function setupBlock(src, key){
   return src.slice(i, src.indexOf("\n});", i));
 }
 [["fast-victorious.html", fv, "fvSetup", ["versionSel", "chapterSel", "endChapterSel", "fromSel", "toSel", "passSourceChosen", "passSourceRandom", "hidePctRange", "soloRoundsRange", "mpRoundsRange", "soloLiveCounter"]],
- ["stamp.html", st, "stSetup", ["versionSel", "chapterSel", "endChapterSel", "fromSel", "toSel", "stHideRange", "stRoundsRange", "stLenModes", "stBankToggle"]]].forEach(function(g){
+ ["stamp.html", st, "stSetup", ["versionSel", "chapterSel", "endChapterSel", "fromSel", "toSel", "stHideRange", "stRoundsRange", "stLenModes", "stKindModes", "stBankToggle"]]].forEach(function(g){
   const b = setupBlock(g[1], g[2]);
   check(g[0] + ": has a setup memory", !!b);
   const readPart = b.slice(b.indexOf("read:"), b.indexOf("apply:"));

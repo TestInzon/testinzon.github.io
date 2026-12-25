@@ -35,11 +35,12 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.113.0">
-<link rel="stylesheet" href="status.css?v=2.113.0">
-<link rel="stylesheet" href="icons.css?v=2.113.0">
-<script src="icons.js?v=2.113.0"></script>
-<link rel="stylesheet" href="game-frame.css?v=2.113.0">
+<link rel="stylesheet" href="app.css?v=2.114.0">
+<link rel="stylesheet" href="status.css?v=2.114.0">
+<link rel="stylesheet" href="icons.css?v=2.114.0">
+<script src="icons.js?v=2.114.0"></script>
+<link rel="stylesheet" href="game-frame.css?v=2.114.0">
+<link rel="stylesheet" href="verse-picker.css?v=2.114.0">
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -93,18 +94,18 @@
 </script>
 <!-- v2.43.0: the cover-art comic look (the owner, 23 Dec 2026, "Whole site") — loaded last so it sits over app.css, game-frame.css and Origin's own styles. -->
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comic.css?v=2.113.0">
-<link rel="stylesheet" href="still-here.css?v=2.113.0">
-<link rel="stylesheet" href="stamp-film.css?v=2.113.0">
-<link rel="stylesheet" href="nav-groups.css?v=2.113.0">
-<script src="nav-groups.js?v=2.113.0" defer></script>
+<link rel="stylesheet" href="comic.css?v=2.114.0">
+<link rel="stylesheet" href="still-here.css?v=2.114.0">
+<link rel="stylesheet" href="stamp-film.css?v=2.114.0">
+<link rel="stylesheet" href="nav-groups.css?v=2.114.0">
+<script src="nav-groups.js?v=2.114.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.113.0">
-<script src="sfx.js?v=2.113.0"></script>
-<script src="conn.js?v=2.113.0"></script>
-<script src="liquid-glass.js?v=2.113.0" defer></script>
-<link rel="stylesheet" href="lobby.css?v=2.113.0">
-<script src="lobby.js?v=2.113.0"></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.114.0">
+<script src="sfx.js?v=2.114.0"></script>
+<script src="conn.js?v=2.114.0"></script>
+<script src="liquid-glass.js?v=2.114.0" defer></script>
+<link rel="stylesheet" href="lobby.css?v=2.114.0">
+<script src="lobby.js?v=2.114.0"></script>
 </head>
 <body class="game-page stamp-page">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -269,7 +270,7 @@ try {
        exactly as stRenderClock reads it) and the live
        race. The clock's box is reserved (min-height)
        whether or not a round is running. -->
-  <div class="wait-clock"><span class="wait-clock-label" data-i18n="sd.waitTimeLeft">Time left</span><span class="wait-clock-num" id="stWaitClock">–</span></div>
+  <div class="wait-clock"><span class="wait-clock-label" id="stWaitClockLabel" data-i18n="sd.waitTimeLeft">Time left</span><span class="wait-clock-num" id="stWaitClock">–</span></div>
   <div class="racebar" id="stRaceWait" hidden></div>
   <p class="note" id="waitingLine"></p>
 </div>
@@ -284,7 +285,7 @@ try {
 <div class="end-round-wrap" id="endRoundWrap" hidden>
   <button type="button" id="endRoundBtn" data-i18n="sd.endRound">End round</button>
   <div class="confirm-box" id="endRoundConfirm" hidden>
-    <span data-i18n="sd.endRoundAsk">End the round for everyone?</span>
+    <span id="endRoundAsk" data-i18n="sd.endRoundAsk">End the round for everyone?</span>
     <button type="button" id="endRoundYes" data-i18n="sd.endRound">End round</button>
     <button type="button" id="endRoundNo" data-i18n="common.cancel">Cancel</button>
   </div>
@@ -349,6 +350,13 @@ try {
 
 <div class="panel" id="setupPanel">
   <button type="button" class="change-step" id="changeStepBtn" data-i18n="sd.changeStep">← Change</button>
+  <!-- v2.114.0: a whole passage left half way (a refresh, a locked
+       phone, Leave) waits here on this device. -->
+  <div class="st-keep solo-only" id="stKeep" hidden>
+    <p id="stKeepLine"></p>
+    <div class="btn-row"><button type="button" class="primary" id="stKeepGo" data-i18n="st.keepGo">Carry on</button>
+      <button type="button" id="stKeepDrop" data-i18n="st.keepDrop">Forget it</button></div>
+  </div>
   <h2 class="px-h" data-i18n="sd.setupH">2 · Choose your verses</h2>
   <div class="row">
     <div class="field"><label for="versionSel" data-i18n="sd.version">Version</label>
@@ -366,7 +374,7 @@ try {
        picker logic below are unchanged. -->
   <!-- v2.44.0: the tap verse picker renders here; the range
        selects below stay as its source of truth (hidden by
-       game-frame.css while the picker is on). -->
+       verse-picker.css while the picker is on). -->
   <div class="vp" id="vpHost"></div>
   <div class="range-picker">
     <div class="range-block range-from">
@@ -402,23 +410,31 @@ try {
        them in the lobby (the lobby carries its own copy). -->
   <div id="stSettings">
     <p class="range-title" data-i18n="st.settingsH">Stamp settings</p>
+    <!-- v2.114.0 (the owner's yes, 25 Dec 2026): a match can run in timed
+         rounds, or go through every verse once with no time limit. -->
+    <div class="field"><label data-i18n="st.kindLabel">Match</label>
+      <div class="modes st-kind u-mb0" id="stKindModes">
+        <button type="button" data-st-kind="timed" class="active" data-i18n="st.kindTimed">Timed rounds</button>
+        <button type="button" data-st-kind="whole" data-i18n="st.kindWhole">Whole passage</button>
+      </div></div>
+    <p class="note" id="stKindNote"></p>
     <div class="row">
       <div class="field"><label for="stHideRange"><span data-i18n="st.hidePre">Hide: </span><b id="stHideLabel">50%</b><span data-i18n="st.hidePost"> of the words</span></label>
         <input type="range" id="stHideRange" min="10" max="100" step="5" value="50"></div>
     </div>
     <p class="note"><span data-i18n="st.hideNote">How much of each verse is blanked out.</span> <span class="room-only" data-i18n="st.hideNoteRoom">Everyone in the room sees the same blanks, set by the host or a co-host.</span></p>
-    <div class="row">
+    <div class="row" id="stTimedRow">
       <div class="field"><label data-i18n="st.lenLabel">Round length</label>
-        <div class="modes u-mb0" id="stLenModes">
+        <div class="modes st-lens u-mb0" id="stLenModes">
+          <button type="button" data-st-len="0" class="active" data-i18n="st.lenAuto">Auto</button>
           <button type="button" data-st-len="60" data-i18n="st.len60">60s</button>
-          <button type="button" data-st-len="90" class="active" data-i18n="st.len90">90s</button>
+          <button type="button" data-st-len="90" data-i18n="st.len90">90s</button>
           <button type="button" data-st-len="120" data-i18n="st.len120">120s</button>
           <button type="button" data-st-len="180" data-i18n="st.len180">180s</button>
         </div></div>
       <div class="field"><label for="stRoundsRange"><span data-i18n="st.roundsLabel">Rounds</span>: <b id="stRoundsLabel">3</b></label>
         <input type="range" id="stRoundsRange" min="1" max="10" step="1" value="3"></div>
     </div>
-    <p class="note" data-i18n="st.roundsNote">How many rounds the match runs. Each round carries on where the last one stopped, and points add up.</p>
     <!-- v2.41.0 (the owner, 23 Dec 2026 — testing note #23): the
          word bank, ON by default: the current verse's
          missing words as tappable chips under the verse.
@@ -561,23 +577,32 @@ try {
         <p class="note lv3-set wide lv3-summary" id="stLobbySettingsLine"></p>
         <div id="stLobbyControls">
           <div class="lv3-set wide">
+            <span class="lv3-set-ic lv3-ic-blocks" aria-hidden="true"></span>
+            <div class="lv3-set-main"><span class="lv3-set-label" data-i18n="st.kindLabel">Match</span><span class="lv3-set-val lv3-set-small" id="stLobbyKindNote"></span></div>
+            <div class="modes u-mb0 lv3-seg" id="stLobbyKindModes">
+              <button type="button" data-st-kind-lobby="timed" class="active" data-i18n="st.kindTimed">Timed rounds</button>
+              <button type="button" data-st-kind-lobby="whole" data-i18n="st.kindWhole">Whole passage</button>
+            </div>
+          </div>
+          <div class="lv3-set wide">
             <span class="lv3-set-ic lv3-ic-eyeoff" aria-hidden="true"></span>
             <div class="lv3-set-main">
               <label class="lv3-set-label" for="stLobbyHideRange"><span data-i18n="st.lv.hide">Hide while reciting</span> <b id="stLobbyHideLabel">50%</b></label>
               <input type="range" id="stLobbyHideRange" min="10" max="100" step="5" value="50">
             </div>
           </div>
-          <div class="lv3-set wide">
+          <div class="lv3-set wide" id="stLobbyLenRow">
             <span class="lv3-set-ic lv3-ic-clock" aria-hidden="true"></span>
             <div class="lv3-set-main"><span class="lv3-set-label" data-i18n="st.lv.length">Round length</span></div>
             <div class="modes u-mb0 lv3-seg" id="stLobbyLenModes">
+              <button type="button" data-st-len-lobby="0" class="active" data-i18n="st.lenAuto">Auto</button>
               <button type="button" data-st-len-lobby="60" data-i18n="st.len60">60s</button>
-              <button type="button" data-st-len-lobby="90" class="active" data-i18n="st.len90">90s</button>
+              <button type="button" data-st-len-lobby="90" data-i18n="st.len90">90s</button>
               <button type="button" data-st-len-lobby="120" data-i18n="st.len120">120s</button>
               <button type="button" data-st-len-lobby="180" data-i18n="st.len180">180s</button>
             </div>
           </div>
-          <div class="lv3-set">
+          <div class="lv3-set" id="stLobbyRoundsRow">
             <span class="lv3-set-ic lv3-ic-repeat" aria-hidden="true"></span>
             <div class="lv3-set-main">
               <label class="lv3-set-label" for="stLobbyRoundsRange"><span data-i18n="sd.lv.rounds">Rounds</span> <b id="stLobbyRoundsLabel">3</b></label>
@@ -738,7 +763,7 @@ try {
        time (stampRound.endsAt); the bar and the figures are
        this client's rendering of that one deadline. -->
   <div class="target-bar" id="stClockBar">
-    <div class="target-line"><span data-i18n="st.timeLeft">Time left</span><span id="stClock">0:00</span></div>
+    <div class="target-line"><span id="stClockLabel" data-i18n="st.timeLeft">Time left</span><span id="stClock">0:00</span></div>
     <div class="target-track"><div id="stClockFill" class="target-fill"></div></div>
   </div>
   <!-- The live race (v2.39.0, Wave 4b — the owner's testing
@@ -801,19 +826,19 @@ try {
   <p><span class="tp-ic tp-ic-music" aria-hidden="true"></span>Music: "Pixelland", "Bit Quest", "Fluffing a Duck", "Bit Shift", "Kawai Kitsune" and "Blip Stream" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 — <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p>
 </footer>
 
-<script src="translations-niv2011.js?v=2.113.0"></script>
-<script src="translations-niv1984.js?v=2.113.0"></script>
-<script src="translations-korean.js?v=2.113.0"></script>
-<script src="firebase-config.js?v=2.113.0"></script>
-<script src="status.js?v=2.113.0"></script>
-<script src="app-common.js?v=2.113.0"></script>
-<script src="still-here.js?v=2.113.0"></script>
-<script src="race-bar.js?v=2.113.0"></script>
-<script src="stamp-words.js?v=2.113.0"></script>
-<script src="stamp-film.js?v=2.113.0"></script>
+<script src="translations-niv2011.js?v=2.114.0"></script>
+<script src="translations-niv1984.js?v=2.114.0"></script>
+<script src="translations-korean.js?v=2.114.0"></script>
+<script src="firebase-config.js?v=2.114.0"></script>
+<script src="status.js?v=2.114.0"></script>
+<script src="app-common.js?v=2.114.0"></script>
+<script src="still-here.js?v=2.114.0"></script>
+<script src="race-bar.js?v=2.114.0"></script>
+<script src="stamp-words.js?v=2.114.0"></script>
+<script src="stamp-film.js?v=2.114.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.113.0"></script>
+<script src="safe.js?v=2.114.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -1073,7 +1098,7 @@ function mpCleanName(){
 }
 function mpSetPassageLocked(locked){
   ["versionSel", "chapterSel", "endChapterSel", "fromSel", "toSel", "stHideRange", "stRoundsRange"].forEach(function(id){ $(id).disabled = locked; });
-  document.querySelectorAll("#stLenModes [data-st-len]").forEach(function(b){ b.disabled = locked; });
+  document.querySelectorAll("#stLenModes [data-st-len], #stKindModes [data-st-kind]").forEach(function(b){ b.disabled = locked; });
   // v2.2.8: the solo start locks too while a room is live — a solo
   // round and a match never run at once.
   const soloBtn = $("soloBtn"); if (soloBtn) soloBtn.disabled = locked;
@@ -1405,8 +1430,13 @@ async function mpSweepPlaying(room, players, iAmHost){
 function sdRenderEndRound(room){
   const wrap = $("endRoundWrap");
   if (!wrap) return;
-  const show = !!(mpState.active && room && room.status === "playing" && mpState.isHost);
+  // v2.114.0: alone, a whole passage can be ended early for its score.
+  const alone = !mpState.active && !!stSolo && stSolo.settings.whole && !!stPlay && stPlay.solo;
+  const show = alone || !!(mpState.active && room && room.status === "playing" && mpState.isHost);
   wrap.hidden = !show;
+  [["endRoundBtn", alone ? "st.endWhole" : "sd.endRound"], ["endRoundYes", alone ? "st.endWhole" : "sd.endRound"], ["endRoundAsk", alone ? "st.endWholeAsk" : "sd.endRoundAsk"]].forEach(function(x){
+    if ($(x[0]).getAttribute("data-i18n") !== x[1]){ $(x[0]).setAttribute("data-i18n", x[1]); $(x[0]).textContent = RRG.t(x[1]); }
+  });
   if (!show){
     // A hidden control rests in its un-asked state — the
     // confirm never lingers into the next round.
@@ -1944,7 +1974,7 @@ async function mpCreateRoom(){
       // The creator's Stamp settings become the room's
       // settings (host / co-hosts may change them in the
       // lobby): hide %, round length, rounds in the match.
-      settings: stReadSettings(),
+      settings: stSeedSettings(),
       totals: {},
       passage: passageData,
       players: {}
@@ -2139,8 +2169,10 @@ async function mpCompleteStart(room){
       verses: seq.verses,
       masks: seq.masks,
       start: (room.matchRound || 1) > 1 ? (room.stNext || 0) : 0,
+      // v2.114.0: a whole passage has no deadline until it is done.
+      at: mpServerNow() || Date.now(),
       lenSec: settings.roundLenSec,
-      endsAt: (mpServerNow() || Date.now()) + settings.roundLenSec * 1000
+      endsAt: settings.whole ? null : (mpServerNow() || Date.now()) + settings.roundLenSec * 1000
     },
     claims: null
   };
@@ -2599,33 +2631,85 @@ function mpViewPlayerProfile(playerId){
 // between rounds is the owner's formula, shared with Fast &
 // Victorious through RRG.beatMs (4 × seated players seconds,
 // capped at 10).
-function stReadSettings(){
+// v2.114.0: a match is timed rounds or the whole passage. `len` and
+// `rounds` are what was picked (len 0 = Auto); roundLenSec and
+// roundsTotal are what is played: Auto worked out for the passage, and
+// one round without a clock (roundLenSec 0) for a whole passage.
+function stSettle(s, passage){
+  s.roundsTotal = s.whole ? 1 : s.rounds;
+  s.roundLenSec = s.whole ? 0 : s.len || stAutoSec(passage, s);
+  return s;
+}
+function stReadSettings(passage){
   const hide = $("stHideRange") ? parseInt($("stHideRange").value, 10) : 50;
   const rounds = $("stRoundsRange") ? parseInt($("stRoundsRange").value, 10) : 3;
-  let len = 90;
   const active = document.querySelector("#stLenModes [data-st-len].active");
-  if (active) len = parseInt(active.getAttribute("data-st-len"), 10) || 90;
-  return {
+  const kind = document.querySelector("#stKindModes [data-st-kind].active");
+  return stSettle({
     hidePct: Math.min(100, Math.max(ST_HIDE_MIN, isNaN(hide) ? 50 : hide)),
-    roundLenSec: len,
-    roundsTotal: Math.min(10, Math.max(1, isNaN(rounds) ? 3 : rounds)),
+    len: active ? parseInt(active.getAttribute("data-st-len"), 10) || 0 : 0,
+    rounds: Math.min(10, Math.max(1, isNaN(rounds) ? 3 : rounds)),
+    whole: !!kind && kind.getAttribute("data-st-kind") === "whole",
     // v2.41.0 (note #23): the word bank, ON by default —
     // the Choose switch is its seed, like every setting
     // above.
     wordBank: $("stBankToggle") ? $("stBankToggle").checked : true
-  };
+  }, passage || pickerPassageData());
+}
+// What a new room is given: the picks themselves, so Auto follows the
+// lobby's own passage, hide %, rounds and word bank.
+function stSeedSettings(){
+  const s = stReadSettings();
+  return { hidePct: s.hidePct, roundLenSec: s.len, roundsTotal: s.rounds, whole: s.whole, wordBank: s.wordBank };
 }
 function stRoomSettings(room){
   const s = (room && room.settings) || {};
-  return {
+  return stSettle({
     hidePct: typeof s.hidePct === "number" ? Math.max(ST_HIDE_MIN, s.hidePct) : 50,
-    roundLenSec: typeof s.roundLenSec === "number" ? s.roundLenSec : 90,
-    roundsTotal: typeof s.roundsTotal === "number" ? s.roundsTotal : 3,
+    len: typeof s.roundLenSec === "number" ? s.roundLenSec : 0,
+    rounds: typeof s.roundsTotal === "number" ? s.roundsTotal : 3,
+    whole: s.whole === true,
     // v2.41.0 (note #23): a room written before the bank
     // existed has no field — it reads ON, the default the owner
     // asked for.
     wordBank: typeof s.wordBank === "boolean" ? s.wordBank : true
-  };
+  }, room && room.passage);
+}
+// v2.114.0 (the owner, 25 Dec 2026: "ensure default time limits are tested
+// to the average typing speeds"): Auto is the default round length, long
+// enough for an average player (the sums and their sources are in
+// app-common.js, PACE). The old 90 seconds were too short even for the
+// three verses the page opens with. The same answer on every device.
+const stAutoMemo = {};
+function stAutoSec(passage, s){
+  if (!passage || !passage.ver) return 90;
+  const key = [passage.ver, passage.chapter, passage.from, passage.endChapter || passage.chapter, passage.to, s.hidePct, s.rounds, s.wordBank,
+    passage.practice ? JSON.stringify(passage.practice) : ""].join("|");
+  if (stAutoMemo[key]) return stAutoMemo[key];
+  const words = [];
+  stVerseList(passage).forEach(function(v){
+    const tokens = tokeniseWords(v[1]), hidden = stMaskFor(tokens.length, s.hidePct, "").length / Math.max(1, tokens.length);
+    tokens.forEach(function(t){ words.push({ w: t.raw, hidden: hidden }); });
+  });
+  if (!words.length) return 90;
+  return stAutoMemo[key] = RRG.pace.roundSec(RRG.pace.stampMs(words, RRG.pace.lang(passage.ver), s.wordBank), s.rounds);
+}
+function stClockText(ms){
+  const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60);
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(t % 60).padStart(2, "0");
+}
+// "Round 1 of 3", or that this is the whole passage.
+function stRoundName(settings, x){ return settings.whole ? RRG.t("st.kindWhole") : RRG.t("st.roundOf", { x: x, n: settings.roundsTotal }); }
+// The line under the match choice, in the setup and in the lobby.
+function stKindNote(s, inRoom){
+  return s.whole ? RRG.t(inRoom ? "st.wholeNoteRoom" : "st.wholeNote") :
+    s.len ? RRG.t("st.roundsNote") : RRG.t("st.autoNote", { t: stClockText(s.roundLenSec * 1000) }) + " " + RRG.t("st.roundsNote");
+}
+function stPaintKind(){
+  if (!$("stKindNote")) return;
+  const s = stReadSettings();
+  $("stTimedRow").hidden = s.whole;
+  $("stKindNote").textContent = stKindNote(s, false);
 }
 function stTokensFor(ver, ch, v){
   const list = versesFor(ver, ch);
@@ -2643,10 +2727,13 @@ function stTokensFor(ver, ch, v){
 // stNextStart); the verses before it follow at the end, so every round
 // is the full course. missedIn (alone only) gives a verse's words to
 // hide first.
-function stBuildRound(passage, settings, matchRound, seedBase, start, missedIn){
-  let list = passage.practice ? passage.practice.map(function(p){
+function stVerseList(passage){
+  return passage.practice ? passage.practice.map(function(p){
     return (versesFor(passage.ver, p.c).filter(function(v){ return v[0] === p.v; })[0] || [p.v, ""]).slice(0, 2).concat(p.c);
   }) : versesInRange(passage);
+}
+function stBuildRound(passage, settings, matchRound, seedBase, start, missedIn){
+  let list = stVerseList(passage);
   const from = list.length ? (start || 0) % list.length : 0;
   if (from) list = list.slice(from).concat(list.slice(0, from));
   const verses = [], masks = [];
@@ -2865,8 +2952,7 @@ function stRenderVerse(){
   if (box._verse !== verseKey){ box._verse = verseKey; box.classList.remove("sf-in"); void box.offsetWidth; box.classList.add("sf-in"); }
   if (line){
     const roundNo = stPlay.solo ? (stSolo ? stSolo.round : 1) : ((mpState.room && mpState.room.matchRound) || 1);
-    const roundTotal = stPlay.solo ? (stSolo ? stSolo.settings.roundsTotal : 1) : stRoomSettings(mpState.room).roundsTotal;
-    line.textContent = RRG.t("st.roundOf", { x: roundNo, n: roundTotal }) +
+    line.textContent = stRoundName(stPlay.solo && stSolo ? stSolo.settings : stRoomSettings(mpState.room), roundNo) +
       " · " + RRG.refText("Revelation " + verse.c + ":" + verse.v) +
       " (" + (stPlay.verseIdx + 1) + "/" + stPlay.verses.length + ")";
   }
@@ -2953,7 +3039,7 @@ function stWriteProgress(immediate){
 }
 function stAfterProgress(){
   stRenderVerse();
-  if (stPlay.solo) stSyncFinishedChrome(null);
+  if (stPlay.solo){ stSyncFinishedChrome(null); stKeepSave(); }
   else if (mpState.room) stRenderRace(mpState.room);
   stWriteProgress(false);
 }
@@ -2969,7 +3055,7 @@ function stClaimFirst(verseIdx){
     if (res && res.committed && res.snapshot && res.snapshot.val() &&
         res.snapshot.val().by === mpState.playerId && stPlay === play){
       stPlay.points += ST_SCORES.firstStamp;
-      stFeedback(RRG.t("st.firstStamp", { name: RRG.t("st.raceYou") }));
+      stFeedback(RRG.t("st.firstYou"));
       stAfterProgress();
     }
   }).catch(function(){});
@@ -3007,8 +3093,8 @@ function stFilmStage(stage){
   if (stage === "countdown"){
     const room = mpState.room;
     const at = room ? (room.matchRound || 1) : stSolo ? stSolo.round : 1;
-    const all = room ? stRoomSettings(room).roundsTotal : stSolo ? stSolo.settings.roundsTotal : 1;
-    $("countRound").textContent = all > 1 ? RRG.t("st.roundOf", { x: at, n: all }) : "";
+    const now = room ? stRoomSettings(room) : stSolo ? stSolo.settings : null;
+    $("countRound").textContent = now && (now.whole || now.roundsTotal > 1) ? stRoundName(now, at) : "";
   } else if (stage === "pregame") stFilm("clear");
   else if (stage !== "round") stFilm("last", 0);
 }
@@ -3276,7 +3362,7 @@ function stPlayInit(room){
     inp.disabled = !!own.heldOut;
     if (!own.heldOut) stInputFocus(stRoomSettings(room));
   }
-  stFeedback(own.heldOut ? RRG.t("st.spectating") : stCarryLine(sr.start, stPlay));
+  stFeedback(own.heldOut ? RRG.t(sr.lenSec === 0 ? "st.spectateWhole" : "st.spectating") : stCarryLine(sr.start, stPlay));
 }
 // v2.98.0: a round that carries on says from where.
 function stCarryLine(start, play){
@@ -3311,6 +3397,22 @@ function stRenderClock(remainMs, lenSec){
     if (wl.textContent !== line) wl.textContent = line;
   }
 }
+// v2.114.0: with no time limit the clock counts up, and its bar fills
+// with the words stamped.
+function stRenderElapsed(ms){
+  const txt = stClockText(ms), total = stPlay ? stPlay.masks.reduce(function(n, m){ return n + m.length; }, 0) : 0;
+  stFilm("last", 0);
+  $("stClock").textContent = $("stWaitClock").textContent = txt;
+  $("stClockFill").style.width = (total ? Math.min(100, stPlay.finished ? 100 : stPlay.words / total * 100) : 0) + "%";
+}
+// The clock says what it counts.
+function stClockLabels(whole){
+  [["stClockLabel", "st.timeLeft"], ["stWaitClockLabel", "sd.waitTimeLeft"]].forEach(function(x){
+    const key = whole ? "st.timeSoFar" : x[1];
+    if ($(x[0]).getAttribute("data-i18n") === key) return;
+    $(x[0]).setAttribute("data-i18n", key); $(x[0]).textContent = RRG.t(key);
+  });
+}
 function stClockStart(room){
   if (mpState.stClockTimer){ stClockTick(room); return; }
   mpState.stClockTimer = setInterval(function(){ stClockTick(); }, 250);
@@ -3322,14 +3424,22 @@ function stStopClock(){
 function stClockTick(roomArg){
   const room = mpState.room || roomArg;
   if (!room || room.status !== "playing" || !room.stampRound){ stStopClock(); return; }
-  const remain = room.stampRound.endsAt - (mpServerNow() || Date.now());
-  stRenderClock(remain, room.stampRound.lenSec);
+  const now = mpServerNow() || Date.now(), whole = room.stampRound.lenSec === 0;
+  stClockLabels(whole);
+  if (whole && typeof room.stampRound.endsAt !== "number"){
+    stRenderElapsed(now - (room.stampRound.at || now));
+    stWholeWait(room, now);
+    return;
+  }
+  const remain = room.stampRound.endsAt - now;
+  if (whole) stRenderElapsed(now - (room.stampRound.at || now));
+  else stRenderClock(remain, room.stampRound.lenSec);
   if (remain <= 0){
     stStopClock();
     stWriteProgress(true);
     const inp = $("stInput");
     if (inp) inp.disabled = true;
-    if (stPlay) stFilm("over", RRG.t(stPlay.finished ? "st.allSealed" : "st.time"), stPlay.finished);
+    if (stPlay) stFilm("over", RRG.t(stPlay.finished ? "st.allSealed" : whole ? "st.wholeStop" : "st.time"), stPlay.finished);
     // The host banks the round; a manager who sees the room
     // still playing a moment later banks it instead (the
     // status claim inside stBankRound makes it exactly once).
@@ -3341,11 +3451,48 @@ function stClockTick(roomArg){
 // the clock for: the round ends now instead of sitting out its time.
 // Points are untouched. A seat that is watching or has dropped is not
 // waited for; one that is still playing always is.
+function stSeatDone(room, p){ return (p.stVerse || 0) >= (room.stampRound.verses || []).length; }
+function stSeatsIn(room){
+  if (!room || !room.stampRound || !(room.stampRound.verses || []).length) return [];
+  return mpPlayerEntries(room).filter(function(p){ return !p.heldOut && (p.isBot || p.online !== false); });
+}
 function stAllDone(room){
-  const n = room && room.stampRound ? (room.stampRound.verses || []).length : 0;
-  if (!n) return false;
-  const seats = mpPlayerEntries(room).filter(function(p){ return !p.heldOut && (p.isBot || p.online !== false); });
-  return seats.length > 0 && seats.every(function(p){ return (p.stVerse || 0) >= n; });
+  const seats = stSeatsIn(room), whole = seats.length && room.stampRound.lenSec === 0, now = Date.now();
+  return seats.length > 0 && seats.every(function(p){ return stSeatDone(room, p) || (whole && stSeatIdle(room, p, now) >= ST_IDLE_MS); }) &&
+    seats.some(function(p){ return stSeatDone(room, p); });
+}
+// v2.114.0: no clock ends a whole passage, so once somebody has finished,
+// a player who hasn't stamped a word for three minutes stops holding up
+// the rest. Their points count. Each device watches the seats move; the
+// host's calls the end.
+const ST_IDLE_MS = 180000, ST_IDLE_WARN_MS = 30000;
+const stMoved = {};
+function stSeatIdle(room, p, now){
+  const mark = mpState.roomCode + "|" + (room.round || 1) + "|" + (p.stWords || 0) + "|" + (p.stVerse || 0) + "|" + (p.online !== false);
+  if (!stMoved[p.playerId] || stMoved[p.playerId].mark !== mark) stMoved[p.playerId] = { mark: mark, at: now };
+  const first = stMoved.first && stMoved.first.key === mpState.roomCode + "|" + (room.round || 1) ? stMoved.first.at : now;
+  return now - Math.max(first, stMoved[p.playerId].at);
+}
+// Every tick of a whole passage in a room: who is still going, and
+// whether that is anyone.
+function stWholeWait(room, serverNow){
+  const seats = stSeatsIn(room), key = mpState.roomCode + "|" + (room.round || 1), now = Date.now();
+  if (seats.some(function(p){ return stSeatDone(room, p); })){ if (!stMoved.first || stMoved.first.key !== key) stMoved.first = { key: key, at: now }; }
+  seats.forEach(function(p){ stSeatIdle(room, p, now); });
+  const going = seats.filter(function(p){ return !stSeatDone(room, p); });
+  const line = $("stWaitLine"), done = !!(stPlay && stPlay.finished);
+  const txt = done && going.length ? RRG.t("st.waitWhole", { n: going.length }) : "";
+  if (line.textContent !== txt) line.textContent = txt;
+  const me = done ? null : going.filter(function(p){ return p.playerId === mpState.playerId; })[0];
+  // Everyone else is done or idle too: say so before it ends.
+  const left = me ? Math.ceil((ST_IDLE_MS - stSeatIdle(room, me, now)) / 1000) : 999;
+  if (me && left <= ST_IDLE_WARN_MS / 1000 && going.every(function(p){ return p === me || stSeatIdle(room, p, now) >= ST_IDLE_MS - ST_IDLE_WARN_MS; })){
+    if (!stMoved.warned) sfx("streakLost");
+    stMoved.warned = true;
+    stFeedback(RRG.t("st.idleWarn", { s: Math.max(0, left) }));
+  } else if (stMoved.warned){ stMoved.warned = false; stFeedback(""); }
+  $("stFeedback").classList.toggle("st-warn", !!stMoved.warned);
+  stMaybeAllDone(room);
 }
 function stMaybeAllDone(room){
   if (!mpState.isHost || !stAllDone(room)) return;
@@ -3356,7 +3503,8 @@ function stMaybeAllDone(room){
   // still on its way is counted.
   mpState.roomRef.child("stampRound/endsAt").transaction(function(cur){
     const t = (mpServerNow() || Date.now()) + 1200;
-    return typeof cur === "number" && t < cur ? t : undefined;
+    // v2.114.0: a whole passage has no deadline yet, so it gets one now.
+    return room.stampRound.lenSec === 0 ? (typeof cur === "number" ? undefined : t) : typeof cur === "number" && t < cur ? t : undefined;
   }).catch(function(){});
 }
 // v2.93.0: "an absent player can never block a round" now covers the
@@ -3541,7 +3689,7 @@ function stRenderScoreboard(room){
       // podium underneath it. The moment 1st lands (a
       // server-time derivation, the same on every phone)
       // the banner takes its winner/tie text as always.
-      banner.textContent = RRG.t("st.roundOf", { x: room.matchRound || 1, n: stRoomSettings(room).roundsTotal });
+      banner.textContent = stRoundName(stRoomSettings(room), room.matchRound || 1);
     }
     else if (final){
       const top = rows[0].total;
@@ -3549,7 +3697,7 @@ function stRenderScoreboard(room){
       if (rows.length > 1 && tops.length > 1) banner.textContent = RRG.t("st.matchTie", { n: top });
       else banner.textContent = RRG.t("st.matchWinner", { name: rows[0].p.name || RRG.t("shell.player"), n: top });
     } else {
-      banner.textContent = RRG.t("st.roundOf", { x: room.matchRound || 1, n: stRoomSettings(room).roundsTotal });
+      banner.textContent = stRoundName(stRoomSettings(room), room.matchRound || 1);
     }
   }
   $("leaderboardBody").innerHTML = rows.map(function(r, i){
@@ -3843,9 +3991,9 @@ function stRecapBuild(plan, mode, room){
   $("recapTitle").setAttribute("data-i18n", mode === "game" ? "st.gameRecapH" : "st.recapH");
   $("recapTitle").textContent = RRG.t($("recapTitle").getAttribute("data-i18n"));
   const me = plan.rows.filter(function(r){ return r.id === mpState.playerId; })[0];
-  const total = stRoomSettings(room).roundsTotal;
+  const now = stRoomSettings(room), total = now.roundsTotal;
   $("recapYou").textContent = me && me.gained > 0 ?
-    RRG.t("st.recapYou", { pts: RRG.t("sd.pts", { n: me.gained }) }) :
+    RRG.t(now.whole ? "st.recapWhole" : "st.recapYou", { pts: RRG.t("sd.pts", { n: me.gained }) }) :
     (total > 1 ? RRG.t("st.roundOf", { x: room.matchRound || 1, n: total }) : "");
   $("recapBoardWrap").classList.remove("dim");
   $("recapBoardWrap").classList.toggle("pre", mode === "round");
@@ -3966,7 +4114,7 @@ function stRenderLobbySettings(room, canManage){
   // v2.41.0 (note #23): the bank's state rides the summary
   // line too, so a plain player sees it as a fact like the
   // rest — the switch itself is a manager's control.
-  if (line) line.textContent = RRG.t("st.lobbySettings", { pct: s.hidePct, sec: s.roundLenSec, rounds: s.roundsTotal }) +
+  if (line) line.textContent = (s.whole ? RRG.t("st.lobbyWhole", { pct: s.hidePct }) : RRG.t("st.lobbySettings", { pct: s.hidePct, t: stClockText(s.roundLenSec * 1000), rounds: s.roundsTotal })) +
     " · " + RRG.t(s.wordBank ? "st.bankOnShort" : "st.bankOffShort");
   const bt = $("stLobbyBankToggle");
   if (bt && document.activeElement !== bt) bt.checked = s.wordBank;
@@ -3980,12 +4128,17 @@ function stRenderLobbySettings(room, canManage){
   }
   const rr = $("stLobbyRoundsRange");
   if (rr && document.activeElement !== rr){
-    rr.value = String(s.roundsTotal);
+    rr.value = String(s.rounds);
     const lbl = $("stLobbyRoundsLabel");
-    if (lbl) lbl.textContent = String(s.roundsTotal);
+    if (lbl) lbl.textContent = String(s.rounds);
   }
+  document.querySelectorAll("#stLobbyKindModes [data-st-kind-lobby]").forEach(function(b){
+    b.classList.toggle("active", (b.getAttribute("data-st-kind-lobby") === "whole") === s.whole);
+  });
+  $("stLobbyKindNote").textContent = stKindNote(s, true);
+  $("stLobbyLenRow").hidden = $("stLobbyRoundsRow").hidden = s.whole;
   document.querySelectorAll("#stLobbyLenModes [data-st-len-lobby]").forEach(function(b){
-    b.classList.toggle("active", parseInt(b.getAttribute("data-st-len-lobby"), 10) === s.roundLenSec);
+    b.classList.toggle("active", parseInt(b.getAttribute("data-st-len-lobby"), 10) === s.len);
   });
   // v2.33.0: the passage-scope editor is a manager's control
   // and a lobby one — when it doesn't apply, the whole wrap
@@ -4107,6 +4260,7 @@ function sdSoloStart(practice){
   if (mpState.active) return;
   if (!practice && transGateBlock()) return;
   if (stSolo && stSolo.timer) clearTimeout(stSolo.timer);
+  if (!practice && stReadSettings().whole) stKeepDrop();
   stSolo = { settings: stReadSettings(), passage: pickerPassageData(),
     round: 1, total: 0, startAt: 0, endsAt: 0, timer: null,
     // v2.93.0: a fresh set of blanks every match. The seed was fixed,
@@ -4116,7 +4270,8 @@ function sdSoloStart(practice){
   if (practice){
     stSolo.passage = { ver: practice.tr, label: RRG.t("st.practiseLabel"), practice: practice.keys.map(function(k){ const p = k.split(":"); return { c: +p[0], v: +p[1] }; }) };
     stSolo.practice = practice;
-    stSolo.settings.roundsTotal = 1;
+    stSolo.settings.rounds = 1;
+    stSettle(stSolo.settings, stSolo.passage);
   }
   sdStage.goShownFor = null;
   stSoloCountdown();
@@ -4138,6 +4293,8 @@ function stSoloBegin(){
   const seq = stBuildRound(stSolo.passage, stSolo.settings, stSolo.round, stSolo.seed, stSolo.start,
     // Alone, the words you missed before are the first to be hidden.
     function(k){ return window.TPStampWords ? TPStampWords.missedIn(TPStampWords.store(), k, stSolo.passage.ver) : []; });
+  const kept = stSolo.kept;
+  if (kept) seq.masks = kept.masks;
   const verses = seq.verses.map(function(v){
     return { c: v.c, v: v.v, tokens: stTokensFor(stSolo.passage.ver, v.c, v.v) };
   });
@@ -4145,6 +4302,12 @@ function stSoloBegin(){
   stPlay.solo = true;
   stSfx.run = 0;
   stPlay.ver = stSolo.passage.ver;
+  if (kept){
+    stSolo.kept = null;
+    stPlay.verseIdx = kept.i; stPlay.wordIdx = kept.w; stPlay.points = kept.pts; stPlay.words = kept.n;
+    stPlay.log = kept.log || {}; stPlay.best = kept.best || 0; stSfx.run = kept.run || 0;
+  }
+  stSolo.playAt = Date.now() - (kept ? kept.ms : 0);
   stFeedback(stCarryLine(stSolo.start, stPlay));
   stSkipEmptyVerses();
   sdStage.soloPhase = "round";
@@ -4154,13 +4317,16 @@ function stSoloBegin(){
   const inp = $("stInput");
   if (inp){ stInputClear(); inp.disabled = false; stInputFocus(stSolo.settings); }
   stStopClock();
-  stSolo.endsAt = Date.now() + stSolo.settings.roundLenSec * 1000;
+  stSolo.endsAt = stSolo.settings.whole ? 0 : Date.now() + stSolo.settings.roundLenSec * 1000;
+  stClockLabels(stSolo.settings.whole);
+  sdRenderEndRound(null);
   mpState.stClockTimer = setInterval(stSoloClockTick, 250);
   stSoloClockTick();
   musicSoloRoundStart();
 }
 function stSoloClockTick(){
   if (!stSolo || sdStage.soloPhase !== "round"){ stStopClock(); return; }
+  if (stSolo.settings.whole){ stSolo.ms = Date.now() - stSolo.playAt; stRenderElapsed(stSolo.ms); return; }
   const remain = stSolo.endsAt - Date.now();
   stRenderClock(remain, stSolo.settings.roundLenSec);
   if (remain <= 0) stSoloTimeUp();
@@ -4174,7 +4340,8 @@ function stSoloTimeUp(){
   $("stInput").disabled = true;
   $("stBank").querySelectorAll("button").forEach(function(b){ b.disabled = true; });
   ["stWordBtn", "stSkipBtn", "stHintBtn"].forEach(function(id){ $(id).disabled = true; });
-  stFilm("over", RRG.t(play.finished ? "st.allSealed" : "st.time"), play.finished);
+  stFilm("over", RRG.t(play.finished ? "st.allSealed" : stSolo.settings.whole ? "st.wholeStop" : "st.time"), play.finished);
+  stKeepDrop();
   setTimeout(function(){
     ["stWordBtn", "stSkipBtn"].forEach(function(id){ $(id).disabled = false; });
     if (stPlay === play && stSolo && sdStage.soloPhase === "round") stSoloEndRound();
@@ -4191,6 +4358,7 @@ function stSoloEndRound(){
     stSolo.log.push(verses);
     stSolo.run = Math.max(stSolo.run, stPlay.best);
     stSolo.start = stNextStart(stSolo.start, stPlay.verses.length, [{ stVerse: stPlay.verseIdx }]);
+    stSolo.reach = { done: Math.min(stPlay.verseIdx, stPlay.verses.length), all: stPlay.verses.length };
   }
   sdStage.soloPhase = "result";
   sdApplyStage();
@@ -4271,6 +4439,7 @@ function stSoloPaint(){
   // v2.101.0: the last screen lands on the match's score, not the round's.
   $("stSoloCounts").textContent = final ? RRG.t("st.soloFinal", { n: stSolo.total }) : RRG.t("st.soloRoundScore", { x: stSolo.round, n: stSolo.settings.roundsTotal, pts: stSolo.total });
   $("stSoloLine").textContent = !final ? RRG.t("st.soloNextLine") :
+    stSolo.settings.whole ? RRG.t(stSolo.reach.done >= stSolo.reach.all ? "st.wholeDone" : "st.wholePart", { x: stSolo.reach.done, n: stSolo.reach.all, t: stClockText(stSolo.ms || 0) }) :
     stSolo.settings.roundsTotal > 1 ? RRG.t("st.recapYou", { pts: RRG.t("sd.pts", { n: stSolo.lastPts || 0 }) }) : "";
   $("stWordsBox").innerHTML = stWordsHTML(final ? stMergeRounds(stSolo.log) : stSolo.log[stSolo.log.length - 1], stSolo.passage.ver, "h3");
   $("stSavedLine").textContent = RRG.user ? stSavedLines(stSolo.saved, stSolo.match).join(" ") :
@@ -4279,7 +4448,7 @@ function stSoloPaint(){
 function stSoloSave(verses, final){
   const solo = stSolo, at = solo.round;
   solo.saved = null;
-  solo.match = final && !solo.practice && window.TPStampWords ? { setup: TPStampWords.setupKey(solo.settings, false), points: solo.total, won: false } : null;
+  solo.match = final && !solo.practice && window.TPStampWords ? { setup: TPStampWords.setupKey(solo.settings, false, solo.passage), points: solo.total, won: false } : null;
   if (RRG.user) stSaveRound(solo.id + "|" + at, solo.passage.ver, verses, stPlay ? stPlay.words : 0, solo.run, solo.match).then(function(res){
     if (stSolo !== solo || solo.round !== at) return;
     solo.saved = res;
@@ -4322,7 +4491,7 @@ function stRoomMatchEnd(room){
   if (!mine || mine.done || typeof room.beatEndsAt !== "number") return;
   const totals = room.totals || {}, pts = totals[mpState.playerId] || 0;
   const seats = Object.keys(room.players || {});
-  const match = { setup: window.TPStampWords ? TPStampWords.setupKey(stRoomSettings(room), true) : "", points: pts,
+  const match = { setup: window.TPStampWords ? TPStampWords.setupKey(stRoomSettings(room), true, room.passage) : "", points: pts,
     won: seats.length > 1 && pts > 0 && seats.every(function(id){ return (totals[id] || 0) <= pts; }) };
   mine.done = true; mine.points = pts;
   stMatchSet(mine);
@@ -4370,8 +4539,44 @@ function stSoloExit(){
   stPlay = null;
   stStopClock();
   sdStage.soloPhase = "choose";
+  sdRenderEndRound(null);
+  stKeepPaint();
   sdApplyStage();
 }
+// ── v2.114.0: a whole passage alone is kept on this device as it goes ──
+// It can take the better part of an hour, so a refresh or a locked phone
+// must not lose it. One at a time; it goes once the score is shown.
+const ST_KEEP_KEY = "stWholeKeep";
+function stKeepSave(){
+  if (!stPlay || !stPlay.solo || stPlay.finished || !stSolo || !stSolo.settings.whole || stSolo.practice || !stPlay.words) return;
+  try { window.localStorage.setItem(ST_KEEP_KEY, JSON.stringify({ set: stSolo.settings, p: stSolo.passage, id: stSolo.id, seed: stSolo.seed, masks: stPlay.masks,
+    i: stPlay.verseIdx, w: stPlay.wordIdx, pts: stPlay.points, n: stPlay.words, log: stPlay.log, best: stPlay.best, run: stSfx.run, ms: Date.now() - stSolo.playAt })); } catch(e){}
+}
+function stKeepGet(){
+  try {
+    const d = JSON.parse(window.localStorage.getItem(ST_KEEP_KEY) || "null");
+    return d && d.set && d.p && Array.isArray(d.masks) && d.i < d.masks.length ? d : null;
+  } catch(e){ return null; }
+}
+function stKeepDrop(){
+  try { window.localStorage.removeItem(ST_KEEP_KEY); } catch(e){}
+  stKeepPaint();
+}
+function stKeepPaint(){
+  const d = stKeepGet();
+  $("stKeep").hidden = !d;
+  if (d) $("stKeepLine").textContent = RRG.t("st.keepLine", { ref: RRG.refText(refLabel(d.p)), x: d.i + 1, n: d.masks.length });
+}
+function stKeepGo(){
+  const d = stKeepGet();
+  if (!d || mpState.active || transPartMissing(d.p.ver)) return;
+  if (stSolo && stSolo.timer) clearTimeout(stSolo.timer);
+  stSolo = { settings: d.set, passage: d.p, round: 1, total: 0, startAt: 0, endsAt: 0, timer: null, seed: d.seed, start: 0, log: [], run: 0, id: d.id, kept: d };
+  sdStage.goShownFor = null;
+  stSoloCountdown();
+}
+$("stKeepGo").addEventListener("click", stKeepGo);
+$("stKeepDrop").addEventListener("click", stKeepDrop);
 
 // ── Bots (v2.7.0 — the owner, 17 Dec 2026, 11:37 PM AEDT) ──
 // "how about it can be a feature when making a lobby to add bots?
@@ -5812,6 +6017,7 @@ function renderStudy(){
   // v2.44.0: keep the tap picker in step with the selects.
   if (typeof sdVp !== "undefined" && sdVp) sdVp.refresh();
   if (typeof sdLbVp !== "undefined" && sdLbVp) sdLbVp.refresh();
+  if (typeof stPaintKind === "function") stPaintKind();
 }
 $("versionSel").addEventListener("change", buildSelectors);
 $("chapterSel").addEventListener("change", buildVerseSelectors);
@@ -5953,6 +6159,23 @@ $("stLobbyHideRange").addEventListener("input", function(){
 $("stLobbyRoundsRange").addEventListener("input", function(){
   $("stLobbyRoundsLabel").textContent = $("stLobbyRoundsRange").value;
   stWriteSetting({ roundsTotal: parseInt($("stLobbyRoundsRange").value, 10) });
+});
+$("stKindModes").addEventListener("click", function(e){
+  const btn = e.target.closest("[data-st-kind]");
+  if (!btn) return;
+  $("stKindModes").querySelectorAll("[data-st-kind]").forEach(function(b){ b.classList.toggle("active", b === btn); });
+});
+$("stSettings").addEventListener("click", stPaintKind);
+["input", "change"].forEach(function(ev){ $("stSettings").addEventListener(ev, stPaintKind); });
+$("stLobbyKindModes").addEventListener("click", function(e){
+  const btn = e.target.closest("[data-st-kind-lobby]");
+  if (!btn || !mpState.room || !mpCanManage()) return;
+  const whole = btn.getAttribute("data-st-kind-lobby") === "whole", before = stRoomSettings(mpState.room).whole;
+  stWriteSetting({ whole: whole });
+  if (before !== whole && mpState.room.status === "lobby"){
+    const me = (mpState.room.players || {})[mpState.playerId] || {};
+    chatPushEventT(whole ? "st.kindChangedWhole" : "st.kindChangedTimed", { name: me.name || RRG.t("shell.player") });
+  }
 });
 $("stLobbyLenModes").addEventListener("click", function(e){
   const btn = e.target.closest("[data-st-len-lobby]");
@@ -6754,7 +6977,7 @@ function sdMaybeGo(prevStage){
     return;
   }
   // v2.92.0: keyed by the round's own start (Close game replays the number)
-  const goKey = mpState.roomCode + "|" + (room.startAt || (room.stampRound && room.stampRound.endsAt) || "") + "|" + (room.round || 1);
+  const goKey = mpState.roomCode + "|" + (room.startAt || (room.stampRound && room.stampRound.at) || "") + "|" + (room.round || 1);
   if (prevStage !== "countdown" || sdStage.goShownFor === goKey) return;
   sdStage.goShownFor = goKey;
   sfx("go"); if (window.StampFilm) stFilm("go", RRG.t("sd.go")); else sdAnnounce(RRG.t("sd.go"), null, 650); sfxSay("go");
@@ -6879,7 +7102,7 @@ function sdRenderWaiting(){
   // parity with Fast & Victorious): the waiting panel's
   // static .hidden class comes off in its own renderer.
   $("waitingPanel").classList.remove("hidden");
-  line.textContent = RRG.t("st.spectating");
+  line.textContent = RRG.t(mpState.room && stRoomSettings(mpState.room).whole ? "st.spectateWhole" : "st.spectating");
   // v2.39.0 (Wave 4b — note #19): the spectator watches
   // the race from here — the race bar rides in this panel
   // too, and its big clock is kept by stRenderClock.
@@ -6946,7 +7169,7 @@ $("endRoundNo").addEventListener("click", function(){
   $("endRoundConfirm").hidden = true;
   $("endRoundBtn").hidden = false;
 });
-$("endRoundYes").addEventListener("click", function(){ mpEndRound(); });
+$("endRoundYes").addEventListener("click", function(){ if (mpState.active) mpEndRound(); else stSoloTimeUp(); });
 // v2.26.1: Close game — the same two-step, the sterner
 // question (mpCloseGame does the abort itself).
 $("closeGameBtn").addEventListener("click", function(){
@@ -7054,6 +7277,7 @@ document.addEventListener("tp-lang-change", function(){
   if (typeof mpState !== "undefined" && mpState.room) mpRenderRoom(mpState.room);
   if (typeof gameOnAccountChange === "function") gameOnAccountChange();
   stSoloPaint();
+  stPaintKind(); stKeepPaint();
   // v2.62.0: keyed chat lines follow the language switch too.
   document.querySelectorAll("#chatMessages .chat-event").forEach(function(div){
     if (div.__tpEvent) div.textContent = chatEventLine(div.__tpEvent);
@@ -7071,7 +7295,9 @@ var stSetupMem = rrgSetupMemory("stSetup", {
       ver: $("versionSel").value,
       c1: parseInt($("chapterSel").value, 10), v1: parseInt($("fromSel").value, 10),
       c2: parseInt($("endChapterSel").value, 10), v2: parseInt($("toSel").value, 10),
-      hide: st.hidePct, len: st.roundLenSec, rounds: st.roundsTotal, bank: st.wordBank
+      // `secs` came with v2.114.0. `len` was filled in with the old 90 second
+      // default for everyone, picked or not, and would hide Auto.
+      hide: st.hidePct, secs: st.len, rounds: st.rounds, bank: st.wordBank, whole: st.whole
     };
   },
   apply: function(v){
@@ -7082,10 +7308,10 @@ var stSetupMem = rrgSetupMemory("stSetup", {
     rrgSetControl($("toSel"), v.v2);
     if (typeof v.hide === "number") rrgSetControl($("stHideRange"), v.hide, "input");
     if (typeof v.rounds === "number") rrgSetControl($("stRoundsRange"), v.rounds, "input");
-    if (typeof v.len === "number"){
-      const btn = document.querySelector('#stLenModes [data-st-len="' + v.len + '"]');
-      if (btn) btn.click();
-    }
+    const secs = typeof v.secs === "number" ? v.secs : v.len && v.len !== 90 ? v.len : 0;
+    const btn = document.querySelector('#stLenModes [data-st-len="' + secs + '"]');
+    if (btn) btn.click();
+    document.querySelector('#stKindModes [data-st-kind="' + (v.whole ? "whole" : "timed") + '"]').click();
     if (typeof v.bank === "boolean") rrgSetControl($("stBankToggle"), v.bank, "change");
     renderStudy();
   },
@@ -7095,8 +7321,9 @@ var stSetupMem = rrgSetupMemory("stSetup", {
     return true;
   },
   watch: [["versionSel", "change"], ["chapterSel", "change"], ["endChapterSel", "change"], ["fromSel", "change"], ["toSel", "change"],
-          ["stHideRange", "input"], ["stRoundsRange", "input"], ["stLenModes", "click"], ["stBankToggle", "change"]].map(function(p){ return [$(p[0]), p[1]]; })
+          ["stHideRange", "input"], ["stRoundsRange", "input"], ["stLenModes", "click"], ["stKindModes", "click"], ["stBankToggle", "change"]].map(function(p){ return [$(p[0]), p[1]]; })
 });
+stPaintKind(); stKeepPaint();
 initAnalytics();
 RRG.init();
 RRG.onChange(gameOnAccountChange);

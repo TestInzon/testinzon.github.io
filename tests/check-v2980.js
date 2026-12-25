@@ -29,7 +29,7 @@ check("a fast bot doesn't pull people along; bots alone do move", c.next(0, 20, 
 check("past the end it comes round, and a finished course starts where it did", c.next(15, 20, [P(8)]) === 3 && c.next(0, 3, [P(3)]) === 0);
 check("nobody moved: the same verse again; an old room with no start: the first", c.next(5, 20, [P(0)]) === 5 && c.next(undefined, 20, [P(undefined)]) === 0);
 { const b = { versesInRange: () => [1, 2, 3, 4].map(v => [v, "a b c", 1]), versesFor: () => [[9, "x y z"]], tokeniseWords: t => t.split(" "), stMaskFor: c.mask };
-  vm.createContext(b); vm.runInContext(fn("stBuildRound") + "\nthis.f = stBuildRound;", b);
+  vm.createContext(b); vm.runInContext(fn("stVerseList") + fn("stBuildRound") + "\nthis.f = stBuildRound;", b);
   const r = b.f({}, { hidePct: 50 }, 2, "s", 2), d = b.f({ ver: "x", practice: [{ c: 3, v: 9 }] }, { hidePct: 30 }, 1, "s", 0, () => [2]);
   check("every round is the full course, from its start", r.verses.map(v => v.v).join() === "3,4,1,2" && r.masks.length === 4);
   check("practice plays only its verses, missed words hidden first", d.verses.length === 1 && d.verses[0].c === 3 && d.masks[0].join() === "2"); }

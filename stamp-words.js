@@ -26,7 +26,10 @@
 //__SW_PURE_START__
 var SW_MAX = 60;
 var SW_DAY_MS = 86400000;
-function swSetupKey(s, inRoom){
+// A whole passage (v2.114.0) is measured against the same passage only:
+// its points grow with its length.
+function swSetupKey(s, inRoom, p){
+  if (s.whole) return (inRoom ? "m" : "s") + "-w" + [p.ver, p.chapter, p.from, p.endChapter || p.chapter, p.to].join("_") + "-h" + s.hidePct + "-b" + (s.wordBank ? 1 : 0);
   return (inRoom ? "m" : "s") + "-r" + s.roundsTotal + "-s" + s.roundLenSec + "-h" + s.hidePct + "-b" + (s.wordBank ? 1 : 0);
 }
 // The same local day number the reviews use (review.js rvDay).

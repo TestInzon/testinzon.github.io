@@ -34,7 +34,9 @@ html.rv-open, html.rv-open body{ overflow:hidden; }
 .rv-actions button{ min-height:44px; }
 .rv-loading{ text-align:center; color:var(--ink-light); padding:30px 0; }
 @media (max-width:600px){
-  .rv-sheet{ padding:0; align-items:stretch; }
+  /* Not stretch: a sheet longer than the screen then ran past its own
+     background, with the page showing through its lower half (v2.114.0). */
+  .rv-sheet{ padding:0; }
   .rv-card{ margin-top:0; max-width:none; min-height:100%; border-radius:0; border:0; padding:16px 16px 24px;
     padding-top:max(16px, env(safe-area-inset-top)); }
   .rv-ref{ font-size:1.3rem; }
@@ -189,7 +191,6 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
 
 /* Goal editor */
 .rs-ed-gap{ margin-top:16px; }
-.rs-ed-grid{ display:grid; grid-template-columns:auto 1fr 1fr; gap:8px 10px; align-items:center; }
 .rs-ed-whole{ margin:0 0 10px; }
 .rs-ed-sub{ font-size:.9rem; color:var(--ink-mid); }
 .rs-ed-custom{ display:block; margin:10px 0 6px; }
@@ -221,8 +222,6 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
   .rs-m-rv{ grid-row:1; padding:0 4px; }
   .rs-m-new{ grid-row:2; padding:0 3px; }
   .rs-m-est{ grid-row:3; padding:0 3px; border-width:1px; }
-  .rs-ed-grid{ grid-template-columns:1fr 1fr; }
-  .rs-ed-grid .rs-ed-sub{ grid-column:1 / -1; }
 }
 #rsClose{ display:inline-grid; place-items:center; }
 .rv-ref-ver{ font-weight:500; font-size:.72em; color:var(--ink-light); }

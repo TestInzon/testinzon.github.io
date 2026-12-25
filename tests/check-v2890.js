@@ -104,8 +104,8 @@ check("Stamp's solo result uses its own line", /st\.soloNextLine/.test(fn(st, "s
 check("Your reviews never claims nothing has slipped", !/No verse has slipped|놓친 구절이 없어요/.test(read("review-page.js")));
 
 // 9
-const gf = read("game-frame.css");
-check("picker buttons outrank the frame's button padding", /#stageMain \.vp-verses \.vp-v\{[^}]*padding:0/.test(gf) && /#stageMain \.vp-chapters \.vp-ch,/.test(gf));
+const gf = read("verse-picker.css");
+check("picker buttons outrank the frame's button padding", /#stageMain, \.rv-card\) \.vp-verses \.vp-v\{[^}]*padding:0/.test(gf) && /#stageMain, \.rv-card\) \.vp-chapters \.vp-ch,/.test(gf));
 
 // 11 — an outlined box must not wear a pale top-to-bottom gradient. Read
 // every stylesheet and page style: a rule (or the same selector's rules)

@@ -1971,6 +1971,18 @@ body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:
 .st-saved:empty{ display:none; }
 .st-last{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:8px; font-size:.95rem; }
 .st-last[hidden], #stHintBtn[hidden]{ display:none; }
+/* v2.114.0: Stamp's match choice, and the card for a whole passage left
+   half way (one flat colour, an ink edge on the left). */
+body.stamp-page #stSettings .st-kind button{ flex:1 1 0; }
+body.stamp-page #stSettings .note{ margin-bottom:16px; }
+body.stamp-page #stSettings .modes{ margin-bottom:10px; }
+body.stamp-page #stSettings .st-lens{ flex-wrap:wrap; gap:8px; }
+body.stamp-page #stSettings .st-lens button{ flex:1 1 auto; }
+#stTimedRow[hidden], #stLobbyLenRow[hidden], #stLobbyRoundsRow[hidden], .st-keep[hidden]{ display:none !important; }
+body.game-page #stFeedback.st-warn{ padding:10px 14px; border-radius:12px; background:var(--comic-gold, #FFC21A); color:#101114; font-weight:700; }
+.st-keep{ margin:0 0 18px; padding:14px 16px; border-radius:14px; background:var(--comic-gold, var(--accent-tint)); color:#101114; }
+.st-keep p{ margin:0 0 10px; font-weight:700; }
+.st-keep .btn-row{ margin:0; }
 .st-chip.st-spent{ visibility:hidden; }   /* v2.93.0: a stamped chip keeps its place */
 /* v2.93.0: the clock, the verse and the word bank share the first screen
    (the bank used to start below the fold on a phone, and on a laptop once
@@ -2065,8 +2077,10 @@ body.game-page #stClock{ font-family:var(--font-pixel); font-size:.8rem; }
    active state they shipped with. The Choose / lobby / chat /
    invite-panel halves of R1 are markup (the extra primaries
    lost the class) — see the v2.29.0 changelog. */
-body.game-page .modes button.active{ background:var(--accent-tint); border-color:var(--accent-border); color:var(--accent); }
-body.game-page .modes button.active:hover{ background:var(--accent-tint); border-color:var(--accent-border); color:var(--accent); }
+/* v2.114.0: what is picked is solid blue, as in the passage picker and the
+   lobby (it was a pale tint with a blue edge). */
+body.game-page .modes button.active,
+body.game-page .modes button.active:hover{ background:var(--accent); border-color:var(--ink-line, var(--accent)); color:var(--on-accent); }
 
 /* R2 — THE SHARE BLOCK: room code + tap-to-copy + Invite
    friends in one block at the top of the lobby. The code
