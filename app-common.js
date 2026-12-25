@@ -3530,6 +3530,7 @@ const RRG_STRINGS = {
     en: "Music: “Pixelland”, “Bit Quest”, “Fluffing a Duck”, “Bit Shift”, “Kawai Kitsune” and “Blip Stream” by Kevin MacLeod (<a href=\"https://incompetech.com\" target=\"_blank\" rel=\"noopener\">incompetech.com</a>), licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">Creative Commons: By Attribution 4.0</a>",
     ko: "음악: “Pixelland”, “Bit Quest”, “Fluffing a Duck”, “Bit Shift”, “Kawai Kitsune”, “Blip Stream”, Kevin MacLeod (<a href=\"https://incompetech.com\" target=\"_blank\" rel=\"noopener\">incompetech.com</a>), 이용 허락: <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">크리에이티브 커먼즈 저작자표시 4.0</a>" },
   "credit.bible":      { en: "Bible text: Holy Bible, New International Version®, NIV® © 1973, 1978, 1984, 2011 Biblica, Inc.® · 성경전서 개역한글판, Korean Bible Society", ko: "성경 본문: 성경전서 개역한글판, 대한성서공회 · Holy Bible, New International Version®, NIV® © 1973, 1978, 1984, 2011 Biblica, Inc.®" },
+  "credit.art":        { en: "Partial artwork created with Grok", ko: "일부 그림은 Grok으로 제작" },
   "set.sfxH":          { en: "Sound effects", ko: "효과음" },
   "set.sfxNote": { en: "Taps, the countdown, right and wrong words, results. Separate from the music.", ko: "탭, 카운트다운, 맞고 틀린 단어, 결과 소리예요. 음악과는 따로예요." },
   "set.sfxVolume":     { en: "Effects volume", ko: "효과음 볼륨" },

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.195.0] — 2026-12-25 AEDT — The credits say that some artwork was made with Grok
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: "some of the graphics were made in grok, yes we can append it to the bottom of the settings", and the wording. **Files:** settings.html, app-common.js, tests/check-v21600.js. EN + KO. No Firebase change.
+
+- **Settings, the last line of the credits:** "Partial artwork created with Grok" / "일부 그림은 Grok으로 제작", as small as the others. Grok's brand guidelines ask for the words "Created with Grok" where its pictures are published. The line doesn't say which pictures.
+- **The check** asks for the line, that it claims only a part, and that every credit has its Korean.
+
 ## 🚀 [2.194.0] — 2026-12-25 AEDT — Stamp the Word: the three page turns equally loud
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Files:** assets/sfx/k-page-2.mp3, k-page-3.mp3, tools/kenney-sounds.py, sfx.js (a new number, so no browser keeps the old files), every page (`?v=2.194.0`). No Firebase change.
