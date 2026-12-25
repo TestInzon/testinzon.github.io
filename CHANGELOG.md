@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.317.0] — 2026-12-26 AEDT — "Return to Session" can be read on every page
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "ensure the audits and self checks catches ux ui issues like this before I need to catch it". **Files:** shell-pills.css, tests/pressable.mjs.
+
+- **Top bar, during a match:** the orange words of "Return to Session" / 세션으로 돌아가기 stood on see-through glass and were hard to read over a game's dark picture (3.4 to 1, measured on Test). The pill's ground is now nearly whole, like the friends count's beside it, light and dark.
+- **tests/pressable.mjs** also puts that pill, which is there only during a match, on every page and fails if its words or the name's fall below 4.5 to 1 over whatever may lie behind. It catches the old colours.
+
 ## 🚀 [2.316.0] — 2026-12-26 AEDT — The games are fetched ahead of time: nothing left to download once a round is on
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** ahead.js (new), app-common.js, sfx.js, stamp-cine.js, impostor-narrator.js, impostor-3d/game.js, race-track.js, race-fly.js, race-tracks/*.js, all pages, avatars/*.webp (new), tests/check-v23160.js, tests/ahead.mjs, tests/pretend-room.mjs, tests/run-all.sh. EN + KO. No Firebase change, no service worker.

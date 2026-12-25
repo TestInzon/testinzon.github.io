@@ -7,6 +7,9 @@
 //  2. switched off, every one of them looks the same: the one opacity in app.css, --off.
 //  3. (v2.308.0) no ordinary word or name is cut in two by the end of a line: beside the
 //     friends count, "Bartholomew" read "Barth / olo…" in the top bar of a phone.
+//  4. (v2.317.0) the see-through pills of the top bar can be read over whatever lies behind:
+//     a game's dark stage in light, plain white in dark. At least 4.5 to 1, resting and with
+//     the bent glass; "Return to Session" (there only during a match) had 3.4.
 // tests/run-all.sh runs it. Needs a browser like tests/center.mjs; says NOT RUN without one.
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -49,6 +52,12 @@ export const cut = () => { const out = new Set(), W = document.createTreeWalker(
     for (const m of n.data.matchAll(/[A-Za-z0-9'’]+|[가-힣]+/g)){ if (m[0].length < 2 || m[0].length > 14) continue; const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
       if (new Set([...r.getClientRects()].filter(q => q.width > 1).map(q => Math.round(q.top / 6))).size > 1) out.add([e.id ? "#" + e.id : e.tagName.toLowerCase() + " in #" + ((e.closest("[id]") || {}).id || "?"), `"${m[0]}" is cut in two by the end of a line`].join("|")); } }
   return [...out].map(x => x.split("|")); };
+export const glass = () => { const slot = document.getElementById("tbSessionSlot"), H = document.documentElement, out = []; if (slot) slot.innerHTML = '<a class="tb-session" href="stamp.html">Return to Session</a>';
+  const st = document.createElement("style"); st.textContent = "html *{ transition:none !important; animation:none !important; }"; document.head.append(st);
+  const rgb = c => (c.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number), lum = c => { const f = c.slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }, behind = H.dataset.theme === "dark" ? [255, 255, 255] : [27, 38, 56], was = H.classList.contains("lg-on");
+  for (const lg of [false, true]){ H.classList.toggle("lg-on", lg); for (const e of document.querySelectorAll(".tb-session, .tb-chip")){ if (!e.checkVisibility()) continue; const q = getComputedStyle(e), c = rgb(q.color), g = rgb(q.backgroundColor), k = g[3] === undefined ? 1 : g[3], x = lum(c), y = lum([0, 1, 2].map(i => g[i] * k + behind[i] * (1 - k))), C = (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
+    if (C < 4.5) out.push(["a." + e.classList[0], `words hard to read over what may lie behind${lg ? ", bent glass" : ""}, ${C.toFixed(1)} to 1`]); } }
+  H.classList.toggle("lg-on", was); st.remove(); if (slot) slot.innerHTML = ""; return out; };
 if (path.resolve(process.argv[1] || "") === fileURLToPath(import.meta.url)){
 let puppeteer, chromium;
 for (const dir of [process.env.TP_BROWSER, root, path.join(root, ".."), "/home/claude/rig"].filter(Boolean)){
@@ -66,6 +75,7 @@ await Promise.all([0, 1, 2, 3].map(async () => { let j; while (j = jobs.shift())
   await p.goto(base + "/" + f, { waitUntil: "load" }); await new Promise(r => setTimeout(r, 1500));
   await p.evaluate(() => { const c = document.getElementById("profileChipBtn"); if (c) c.click(); }); await new Promise(r => setTimeout(r, 500));
   for (const [e, why] of await p.evaluate(() => { const c = document.getElementById("profileChipBtn"); if (c && !document.querySelector(".tb-friends")){ const f = document.createElement("button"); f.className = "tb-friends"; f.innerHTML = '<span style="width:30px;height:30px"></span><span>12</span>'; c.before(f); } }).then(() => p.evaluate(cut))) bad.set(e + why, `${f} ${w}px ${lang} ${theme}: ${e}: ${why}`);
+  for (const [e, why] of await p.evaluate(glass)) bad.set(e + why.replace(/[\d.]+ to 1/, ""), `${f} ${w}px ${lang} ${theme}: ${e}: ${why}`);
   const m = await p.evaluate(measure, Object.keys(NOT).join(), MIN, OFF, true); n += m.n; for (const [e, why] of m.out.concat(m.off)) bad.set(e + why.replace(/[\d.]+ to 1/, ""), `${f} ${w}px ${lang} ${theme}: ${e}: ${why}`); await ctx.close(); } catch (e){ failed++; console.log("  ✗ " + j.join(" ") + ": " + e.message.slice(0, 140)); } }));
 await b.close(); srv.close(); for (const l of [...bad.values()].sort()) console.log("  ✗ " + l);
 const few = n < 800; if (few) console.log("  ✗ only " + n + " looked at: the check itself isn't looking any more");
