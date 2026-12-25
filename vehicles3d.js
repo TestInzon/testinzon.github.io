@@ -3,6 +3,7 @@
    They take the colours of the character's own car, so everybody's looks like theirs. */
 import { THREE, P, merge, rod, box, cyl, ball, cone, put, HP, TAU, clamp } from './podium3d-kit.js?v=2';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
+import { fit } from './models3d.js?v=2.390.0';
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: 0 }), TWO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: THREE.DoubleSide });
 const RB = (L, w, h, d, r, c, p, q) => P(L, new RoundedBoxGeometry(w, h, d, 4, r), c, p, q);
 const mesh = (L, m = MAT) => new THREE.Mesh(merge(L), m);
@@ -54,8 +55,8 @@ export const VEHICLES = {
     for (const s of [1, -1]) { tube(F, [0, .25, .5, .75, 1].map(t => at(.5 + s * t * .5, .0)), .04, '#ffffff'); rod(F, [-.28, .02, 0], [-.42, .16, s * .72], .022, GREY); }
     rod(F, [.46, .04, 0], [-1.62, .02, 0], .032, GREY); ball(F, .06, c.dark, [.48, .04, 0]); rod(F, [-.42, .05, 0], [-.42, .52, 0], .022, GREY); ball(F, .035, c.dark, [-.42, .53, 0]);
     for (const p of [[.44, .05, 0], [-1.58, .04, 0], at(.03, .5), at(.97, .5)]) rod(F, [-.42, .52, 0], p, .007, '#8b94a1', 5);
-    wing.add(mesh(F)); wing.position.set(-.66, 1.78, 0); wing.rotation.z = .20; wing.scale.set(1.12, 1.1, 1.0);
-    const A = []; for (const s of [1, -1]) rod(A, [-.85, 1.60, s * .03], [.22, .22, s * .62], .032, GREY); rod(A, [.22, .22, .64], [.22, .22, -.64], .04, INK); for (const s of [1, -1]) rod(A, [.22, .22, s * .30], [.22, .22, s * .54], .055, c.dark); r.add(mesh(A));
+    fit(sail, 'glider', 'wing', c); const spars = mesh(F); wing.add(spars); fit(spars, 'glider', '', c); wing.position.set(-.66, 1.90, 0); wing.rotation.z = .20; wing.scale.set(1.12, 1.1, 1.0);
+    const A = []; for (const s of [1, -1]) rod(A, [-.85, 1.60, s * .03], [.22, .22, s * .62], .032, GREY); rod(A, [.22, .22, .64], [.22, .22, -.64], .04, INK); for (const s of [1, -1]) rod(A, [.22, .22, s * .30], [.22, .22, s * .54], .055, c.dark); r.add(fit(mesh(A), 'glider', 'body', c));
     const w = new Wind(16, [-2.6, 2.5, -.1, 1.9, -1.05, 1.15]); r.add(w.o);
     // light strings of air off the two wing tips
     return { root: r, fly: .55, seat: { at: [-.24, .86, 0], tilt: -.80, pose: 'fly', tall: 2.2, turn: .92, lean: 0 }, update({ dt, t, v, calm }) {
@@ -72,8 +73,8 @@ export const VEHICLES = {
     ball(L, .19, c.main, [.86, 1.2, 0], [.9, 1, 1]); ball(L, .155, '#fff6c8', [.95, 1.2, 0], [.75, 1, 1]);
     for (const [x, q] of [[1.12, .1], [-1.06, -.2]]) P(L, new THREE.TorusGeometry(.56, .1, 8, 20, 1.9), c.main, [x, .46, 0], [0, 0, .62 + q], [1, 1, 1.5]);
     P(L, new THREE.TorusGeometry(.2, .035, 6, 18), c.trim, [.32, 1.02, .325], [0, .1, 0], [1.2, .7, .3]); P(L, new THREE.TorusGeometry(.2, .035, 6, 18), c.trim, [.32, 1.02, -.325], [0, .1, 0], [1.2, .7, .3]);
-    r.add(mesh(L)); const f = wheel(.48, .27, c.trim), b = wheel(.48, .31, c.trim); f.position.set(1.12, .48, 0); b.position.set(-1.06, .48, 0); r.add(f, b);
-    return { root: r, wheels: [f, b], wr: .48, seat: { at: [-.36, 1.12, 0], pose: 'drive', tall: 2.1, turn: .62, lean: -.10 }, ex: [[-1.3, .36, .36]], update({ t, v, calm }) { r.rotation.x = calm ? 0 : Math.sin(t * 2.1) * .035 * clamp(Math.abs(v), 0, 1); } };
+    const body = fit(mesh(L), 'motorbike', 'body', c), glass = fit(mesh([]), 'motorbike', 'glass', c); r.add(body, glass); const f = fit(wheel(.48, .27, c.trim), 'motorbike', 'wf', c), b = fit(wheel(.48, .31, c.trim), 'motorbike', 'wf', c); f.position.set(1.12, .48, 0); b.position.set(-1.06, .48, 0); r.add(f, b);
+    return { root: r, wheels: [f, b], wr: .48, seat: { at: [-.36, 1.12, 0], pose: 'drive', tall: 2.1, turn: .62, lean: -.10 }, ex: [[-1.32, .40, .335]], update({ t, v, calm }) { r.rotation.x = calm ? 0 : Math.sin(t * 2.1) * .035 * clamp(Math.abs(v), 0, 1); } };
   } },
   skateboard: { make(c) {
     const r = new THREE.Group(), L = [], y = x => .36 + .26 * Math.pow(clamp((Math.abs(x) - .78) / .5, 0, 1), 1.6), hw = x => .36 * Math.sqrt(clamp(1 - Math.pow(Math.max(0, Math.abs(x) - .8) / .5, 2.2), 0, 1)) + .001;
@@ -81,7 +82,7 @@ export const VEHICLES = {
     sheet(L, top(.045), 34, 6, INK); sheet(L, (u, v) => top(-.03)(u, 1 - v), 34, 6, c.main);
     for (const s of [1, -1]) { sheet(L, (u, v) => { const x = 1.3 - 2.6 * (s > 0 ? u : 1 - u); return [x, y(x) - .03 + .075 * v, s * hw(x)]; }, 34, 1, c.trim); }
     for (const x of [.72, -.72]) { box(L, .2, .1, .18, GREY, [x, .28, 0]); rod(L, [x, .2, .3], [x, .2, -.3], .035, GREY); }
-    r.add(mesh(L, TWO)); const ws = []; for (const x of [.72, -.72]) for (const s of [1, -1]) { const w = wheel(.15, .15, c.trim, c.main); w.position.set(x, .15, s * .33); r.add(w); ws.push(w); }
+    r.add(fit(mesh(L, TWO), 'skateboard', 'body', c)); const ws = []; for (const x of [.72, -.72]) for (const s of [1, -1]) { const w = fit(wheel(.15, .15, c.trim, c.main), 'skateboard', 'wf', c); w.position.set(x, .15, s * .33); r.add(w); ws.push(w); }
     const w = new Wind(7, [-2.2, 1.6, .2, 2.2, -.8, .9]); r.add(w.o);
     return { root: r, wheels: ws, wr: .15, seat: { at: [0, .41, 0], stand: 1, pose: 'board', tall: 2.25, face: .95, turn: 0, lean: -.07 }, ex: [], update({ dt, t, v, calm }) { w.o.visible = !calm; if (!calm) w.update(dt, v * .8); r.rotation.x = calm ? 0 : Math.sin(t * 1.7) * .05 * clamp(Math.abs(v), 0, 1); } };
   } },
@@ -91,7 +92,7 @@ export const VEHICLES = {
     sheet(L, S(.09, .93), 36, 8, v => Math.abs(v.z) < .055 || (Math.abs(v.x) > .62 && Math.abs(v.x) < .74) ? c.trim : c.main); sheet(L, (u, v) => S(-.12, .7)(u, 1 - v), 36, 8, c.dark);
     for (const s of [1, -1]) { const rim = (d, k) => u => { const x = 1.36 - 2.72 * (s > 0 ? u : 1 - u); return [x, y(x) + d, s * hw(x) * k]; }, A = rim(.09, .93), B = rim(.0, 1.04), C = rim(-.12, .7); sheet(L, (u, v) => { const p = v < .5 ? [A(u), B(u), v * 2] : [B(u), C(u), v * 2 - 1]; return p[0].map((q, i) => q + (p[1][i] - q) * p[2]); }, 36, 4, v => v.y > y(v.x) + .03 ? c.trim : c.dark); }
     for (const x of [.78, -.78]) { P(L, new THREE.CylinderGeometry(.30, .24, .16, 24), GREY, [x, -.16, 0]); P(L, new THREE.TorusGeometry(.27, .045, 8, 26), c.main, [x, -.20, 0], [HP, 0, 0]); }
-    r.add(mesh(L, TWO));
+    r.add(fit(mesh(L, TWO), 'hoverboard', 'body', c));
     // two soft rings of light under it: it floats on air
     const G = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, c: { value: new THREE.Color('#8fe6ff') } }, vertexShader: 'varying vec2 u; void main(){ u = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: 'uniform float t; uniform vec3 c; varying vec2 u; void main(){ float r = length(u), w = fract(r * 1.6 - t * 1.4); float a = smoothstep(1.0, .35, r) * (.35 + .65 * smoothstep(.0, .5, w) * smoothstep(1.0, .5, w)); gl_FragColor = vec4(c, a * .85); }' });

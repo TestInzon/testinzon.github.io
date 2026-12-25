@@ -7,10 +7,11 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.389.0';
-import { VEHICLES, mount } from './vehicles3d.js?v=2.389.0';
-import { makeRoad } from './race-road.js?v=2.389.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.389.0';
+import { loadCharacter } from './characters3d.js?v=2.390.0';
+import { VEHICLES, mount } from './vehicles3d.js?v=2.390.0';
+import { fit, model } from './models3d.js?v=2.390.0';
+import { makeRoad } from './race-road.js?v=2.390.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.390.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -372,7 +373,7 @@ const CARS = {
     P(L, S(1, 32, 16), th.trim, [-1.5, 1.62, 0], [0, 0, 0.12], [0.34, 0.055, 1.18]);
     P(L, S(1, 24, 12), th.main, [-1.5, 1.645, 0], [0, 0, 0.12], [0.08, 0.04, 1.1]);
     pipes(L, [[-1.62, 0.76, 0.32], [-1.62, 0.76, -0.32]]);
-    return { w: W(), ex: [[-1.85, 0.76, 0.32], [-1.85, 0.76, -0.32]], decal: [-0.25, 0.6, 1.003, 1.42, 0.355], cy: 0.96 };
+    return { w: W(), ex: [[-1.85, 0.66, 0.32], [-1.85, 0.66, -0.32]], decal: [0.04, 0.6, 1.006, 1.16, 0.29], cy: 0.96 };
   },
   buggy(L, th) { // Tasmanian bush buggy: wooden panels, roll cage, leaf spoiler, knobbly tyres
     P(L, RB(2.9, 0.55, 1.4, 0.18), th.main, [0, 0.82, 0]);
@@ -390,7 +391,7 @@ const CARS = {
     P(L, RB(0.85, 0.42, 1.05, 0.16), th.dark, [-1.15, 1.08, 0]);
     leaf(L, [-1.5, 1.66, 0], [0, 0, 0.12], 0.62, th.trim, '#3f7d3a');
     pipes(L, [[-1.6, 0.85, 0.38]]);
-    return { w: W({ fx: 1.1, fr: 0.44, rx: -1.05, rr: 0.5, z: 1.02, knob: true }), ex: [[-1.83, 0.85, 0.38]], decal: [-0.25, 0.78, 1.01, 1.3, 0.36], cy: 1.08 };
+    return { w: W({ fx: 1.1, fr: 0.44, rx: -1.05, rr: 0.5, z: 1.02, knob: true }), ex: [[-1.83, 0.82, 0.38]], decal: [0.02, 0.8, 0.95, 1.0, 0.27], cy: 1.08 };
   },
   outrigger(L, th) { // Samoan outrigger canoe kart with hibiscus on the bow
     P(L, S(1, 40, 20), th.main, [0.05, 0.72, 0], [0, 0, 0], [1.8, 0.42, 0.76]);
@@ -405,7 +406,7 @@ const CARS = {
     for (const s of [1, -1]) rod(L, [-1.3, 1.1, 0.3 * s], [-1.45, 1.45, 0.3 * s], 0.04, '#3a4250');
     P(L, S(1, 28, 12), th.trim, [-1.5, 1.48, 0], [0, 0, 0.12], [0.3, 0.05, 0.85]);
     pipes(L, [[-1.75, 0.72, 0.28], [-1.75, 0.72, -0.28]]);
-    return { w: W({ z: 0.92 }), ex: [[-1.98, 0.72, 0.28], [-1.98, 0.72, -0.28]], decal: [0.05, 1.0, 1.585, 1.5, 0.3], free: true, cy: 0.96 };
+    return { w: W({ z: 0.92 }), ex: [[-1.98, 0.66, 0.28], [-1.98, 0.66, -0.28]], decal: [0.05, 0.985, 1.575, 1.1, 0.22], cy: 0.96, free: true };
   },
   coastal(L, th) { // Wollongong coast roadster with two crest-feather fins
     P(L, RB(3.1, 0.45, 1.45, 0.2), th.main, [0, 0.6, 0]);
@@ -419,7 +420,7 @@ const CARS = {
     lamps(L, 1.98, 0.62, 0.36); cockpit(L, th, 0.9);
     P(L, RB(0.95, 0.38, 1.1, 0.16), th.dark, [-1.12, 0.86, 0]);
     pipes(L, [[-1.65, 0.64, 0.3], [-1.65, 0.64, -0.3]]);
-    return { w: W(), ex: [[-1.88, 0.64, 0.3], [-1.88, 0.64, -0.3]], decal: [-0.2, 0.56, 0.983, 1.5, 0.34], cy: 0.9 };
+    return { w: W(), ex: [[-1.88, 0.56, 0.3], [-1.88, 0.56, -0.3]], decal: [0.05, 0.54, 0.986, 1.12, 0.24], cy: 0.9 };
   },
   bubble(L, th) { // gum-leaf bubble car with big round lamps
     P(L, RB(2.7, 0.5, 1.4, 0.24), th.main, [0, 0.68, 0]);
@@ -432,7 +433,7 @@ const CARS = {
     for (let i = 0; i < 3; i++) leaf(L, [-1.15, 1.5 + i * 0.04, (i - 1) * 0.22], [0, (i - 1) * 0.5, 0.35], 0.42, '#9cbf8c', '#6a8f5c');
     for (let i = 0; i < 3; i++) P(L, S(0.07, 10, 8), '#7a5a3a', [-1.35 - i * 0.08, 1.42, (i - 1) * 0.12]);
     pipes(L, [[-1.65, 0.72, 0.35]]);
-    return { w: W({ fr: 0.4, rr: 0.44 }), ex: [[-1.88, 0.72, 0.35]], decal: [0.0, 0.68, 0.703, 1.2, 0.32], cy: 0.98 };
+    return { w: W({ fr: 0.4, rr: 0.44 }), ex: [[-1.85, 0.62, 0.35]], decal: [0.05, 0.7, 0.655, 1.0, 0.25], cy: 0.98 };
   },
   paddle(L, th) { // river paddle-steamer racer: wooden deck, red funnel, paddle wheel
     P(L, RB(3.0, 0.6, 1.45, 0.2), th.main, [0, 0.64, 0]);
@@ -445,7 +446,7 @@ const CARS = {
     rod(L, [-1.12, 1.85, 0], [-1.12, 1.95, 0], 0.2, '#22262d', 0.2, 18);
     lamps(L, 1.86, 0.7, 0.3); cockpit(L, th, 0.98);
     for (const s of [1, -1]) P(L, new THREE.TorusGeometry(0.58, 0.04, 8, 28, Math.PI), th.dark, [-1.78, 0.68, 0.6 * s]);
-    return { w: W({ fr: 0.34, rr: 0.38, rx: -0.95 }), ex: [], chimney: [-1.12, 2.0, 0], decal: [0.2, 0.64, 0.728, 1.3, 0.34], cy: 0.98, paddle: [-1.78, 0.68, 0.55] };
+    return { w: W({ fr: 0.34, rr: 0.38, rx: -0.95 }), ex: [], chimney: [-1.26, 1.98, 0], decal: [0.08, 0.7, 0.652, 1.2, 0.27], cy: 0.98, paddle: [-1.78, 0.68, 0.55] };
   },
   wing(L, th) { // kookaburra wing racer: beak nose, brown wings with blue tips
     P(L, RB(3.0, 0.45, 1.4, 0.2), th.main, [0, 0.6, 0]);
@@ -457,7 +458,7 @@ const CARS = {
     for (const s of [1, -1]) rod(L, [-1.3, 1.0, 0.32 * s], [-1.48, 1.42, 0.32 * s], 0.04, '#3a4250');
     P(L, S(1, 28, 12), v => t.copy(A).lerp(B, sstep(Math.abs(v.z), 0.72, 0.9)), [-1.52, 1.46, 0], [0, 0, 0.12], [0.32, 0.05, 1.12]);
     pipes(L, [[-1.65, 0.64, 0.3], [-1.65, 0.64, -0.3]]);
-    return { w: W(), ex: [[-1.88, 0.64, 0.3], [-1.88, 0.64, -0.3]], decal: [-0.25, 0.848, 0.84, 1.5, 0.375], top: true, free: true, cy: 0.9 };
+    return { w: W(), ex: [[-1.88, 0.56, 0.3], [-1.88, 0.56, -0.3]], decal: [0.06, 0.6, 0.632, 1.1, 0.24], cy: 0.9 };
   },
   ute(L, th) { // outback ute: bull bar, spotlights, snorkel, spare tyre in the tray
     P(L, RB(3.2, 0.6, 1.5, 0.15), th.main, [0, 0.86, 0]);
@@ -472,7 +473,7 @@ const CARS = {
     rod(L, [0.62, 1.0, 0.78], [0.62, 1.85, 0.78], 0.07, '#2b2f36'); P(L, new THREE.ConeGeometry(0.1, 0.2, 12), '#2b2f36', [0.7, 1.87, 0.78], [0, 0, -HP]);
     lamps(L, 1.62, 1.0, 0.45); cockpit(L, th, 1.12);
     pipes(L, [[-1.7, 0.72, 0.42]]);
-    return { w: W({ fx: 1.12, fr: 0.46, rx: -1.05, rr: 0.5, z: 1.02, knob: true }), ex: [[-1.93, 0.72, 0.42]], decal: [-0.2, 0.84, 0.753, 1.5, 0.38], cy: 1.12 };
+    return { w: W({ fx: 1.12, fr: 0.46, rx: -1.05, rr: 0.5, z: 1.02, knob: true }), ex: [[-1.93, 0.64, 0.42]], decal: [0.05, 0.86, 0.685, 1.05, 0.27], cy: 1.12 };
   },
   hopper(L, th) { // wattle-gold hopper on bouncy springs
     P(L, RB(2.6, 0.55, 1.35, 0.25), th.main, [0, 0.74, 0]);
@@ -484,7 +485,7 @@ const CARS = {
     P(L, new THREE.ConeGeometry(0.16, 0.7, 14), th.dark, [-1.45, 1.4, 0], [0, 0, 0.9], [1, 1, 0.4]);
     for (let i = 0; i < 9; i++) P(L, S(0.075, 10, 8), '#f6d32d', [-1.62 + Math.cos(i * 2.4) * 0.12, 1.55 + Math.sin(i * 1.7) * 0.08, Math.sin(i * 2.4) * 0.16]);
     pipes(L, [[-1.5, 0.78, 0.35]]);
-    return { w: W({ fx: 1.02, rx: -0.98, rr: 0.44, z: 0.95 }), ex: [[-1.73, 0.78, 0.35]], decal: [0.0, 0.74, 0.678, 1.3, 0.34], cy: 0.98, springy: true };
+    return { w: W({ fx: 1.02, rx: -0.98, rr: 0.44, z: 0.95 }), ex: [[-1.71, 0.66, 0.32]], decal: [0.05, 0.78, 0.595, 1.0, 0.25], cy: 0.98, springy: true };
   },
   swooper(L, th) { // magpie swooper: sleek black and white, yellow beak nose with a black tip
     P(L, RB(3.2, 0.42, 1.35, 0.18), th.main, [0, 0.56, 0]);
@@ -498,7 +499,7 @@ const CARS = {
     P(L, S(1, 28, 12), th.main, [-1.75, 1.23, 0], [0, 0, 0.12], [0.55, 0.045, 0.42]);
     P(L, S(1, 28, 12), th.trim, [-1.6, 1.25, 0], [0, 0, 0.12], [0.18, 0.04, 0.4]);
     pipes(L, [[-1.7, 0.6, 0.3], [-1.7, 0.6, -0.3]]);
-    return { w: W(), ex: [[-1.93, 0.6, 0.3], [-1.93, 0.6, -0.3]], decal: [-0.2, 0.56, 0.953, 1.5, 0.32], cy: 0.88 };
+    return { w: W(), ex: [[-1.93, 0.52, 0.3], [-1.93, 0.52, -0.3]], decal: [0.05, 0.52, 0.976, 1.12, 0.23], cy: 0.88 };
   }
 };
 function wheelGeo(r, th, knob) {
@@ -539,6 +540,7 @@ function decalTex(name, th) {
 /* v2.268.0: in a team match the name stands on a plate in the team's colour, as in the flat race: blue with
    white letters, gold with dark ones (gold letters read as brown on the road). */
 /* v2.361.0: a bot's name is followed by the small robot (botSignDraw, app-common.js), in the ink of the letters */
+const TAIL = .5;   // a driver sits on the tail: at full length it came out under the car
 function nameTex(label, col, me, team, bot) {
   const sign = bot && typeof botSignDraw === 'function' ? botSignDraw : null, gap = sign ? 130 : 0;   // the robot and the space before it: the picture grows to the left, so the letters stay as large as anybody's
   const cv = document.createElement('canvas'); cv.width = 640 + gap; cv.height = 200;
@@ -579,7 +581,8 @@ function build(ch) {
   if (cache[ck]) return cache[ck];
   const L = [], spec = CARS[ch.car](L, ch.th);
   const X = []; if (ch.extra) ch.extra(X);
-  const g = { body: merge(L), spec, extra: X.length ? merge(X) : null, figure: merge(ch.figure()), arm: armGeo(...ch.arm),
+  const ink = { main: ch.th.main, dark: ch.th.dark, trim: ch.th.trim }, tiny = { ...ink, small: true }, big = spec.w.rr / spec.w.fr;
+  const g = { key: ch.key, ink, wear: (m, part, near) => fit(m, ch.key, part === 'wr' ? 'wf' : part, near ? ink : tiny, part === 'wr' ? big : 1), body: merge(L), spec, extra: X.length ? merge(X) : null, figure: merge(ch.figure()), arm: armGeo(...ch.arm),
     wf: wheelGeo(spec.w.fr, ch.th, spec.w.knob), wr: wheelGeo(spec.w.rr, ch.th, spec.w.knob),
     paddle: spec.paddle ? paddleGeo(ch.th) : null, decal: decalTex(charName(ch), ch.th) };
   return (cache[ck] = g);
@@ -770,7 +773,7 @@ class Car {
     this.root = new THREE.Group(); this.yawG = new THREE.Group(); this.body = new THREE.Group();
     this.root.add(this.yawG); this.yawG.add(this.body);
     const sh = new THREE.Mesh(SHADOW_GEO, SHADOW_MAT); sh.position.y = 0.025; this.root.add(sh);
-    this.body.add(new THREE.Mesh(G.body, MAT));
+    this.body.add(G.wear(new THREE.Mesh(G.body, MAT), 'body'));
     const dm = new THREE.MeshStandardMaterial({ map: G.decal, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -1 });
     let [dx, dy, dz, dw, dh] = sp.decal;
     if (!sp.free) {
@@ -787,10 +790,10 @@ class Car {
     this.wheels = []; this.front = [];
     for (const [wx, r, g] of [[w.fx, w.fr, G.wf], [w.rx, w.rr, G.wr]]) for (const s of [1, -1]) {
       const steer = new THREE.Group(); steer.position.set(wx, r, w.z * s);
-      const m = new THREE.Mesh(g, MAT); steer.add(m); this.yawG.add(steer);
+      const m = G.wear(new THREE.Mesh(g, MAT), wx > 0 ? 'wf' : 'wr'); steer.add(m); this.yawG.add(steer);
       this.wheels.push({ w: m, r }); if (wx > 0) this.front.push(steer);
     }
-    if (G.paddle) { const pw = new THREE.Mesh(G.paddle, MAT); pw.position.set(...sp.paddle.slice(0, 2), 0); this.body.add(pw); this.wheels.push({ w: pw, r: sp.paddle[2] }); }
+    if (G.paddle) { const pw = G.wear(new THREE.Mesh(G.paddle, MAT), 'paddle'); pw.position.set(...sp.paddle.slice(0, 2), 0); this.body.add(pw); this.wheels.push({ w: pw, r: sp.paddle[2] }); }
     const rider = new THREE.Group(); rider.position.set(0.02, sp.cy - 0.1, 0); this.body.add(rider);
     this.head = new THREE.Group(); this.head.rotation.order = 'YZX'; rider.add(this.head);
     this.head.add(new THREE.Mesh(G.figure, MAT));
@@ -813,7 +816,7 @@ class Car {
       if (this.V) { this.who = c; const m = mount(this.V, c); this.spinG = m.spin; this.V.root.add(m.g); this.hop = 1; return; }
       const h = c.info, k = 2.05 / (h.head.top - (h.sitDrop ?? 0.16));
       c.root.scale.setScalar(k); c.root.rotation.y = Math.PI / 2; c.root.position.set(-0.06, -0.42, 0);
-      this.who = c; this.ride.add(c.root); c.pose('drive', { instant: true }); this.hop = 1;
+      this.who = c; this.ride.add(c.root); c.pose('drive', { instant: true }); if (c.bones.tail1) c.bones.tail1.scale.setScalar(TAIL); this.hop = 1;
     }, plain);
     /* with teams the name is on the team's plate; mine has a white rim and the arrow */
     const nt = nameTex(label || ch.name, ch.tag, me, team, typeof isBotSeat === 'function' && isBotSeat(id)), wide = nt.image.width / 640;
@@ -825,7 +828,7 @@ class Car {
   /* another vehicle in place of the car: the car's own parts are put away, its wheels and smoke replaced */
   mountUp(ride) {
     this.rode = ride;
-    const t = this.ch.th, V = this.V = VEHICLES[ride].make({ main: t.main, dark: t.dark, trim: t.trim }), seat = this.ride.parent;
+    const t = this.ch.th, V = this.V = VEHICLES[ride].make({ main: t.main, dark: t.dark, trim: t.trim, small: true }), seat = this.ride.parent;
     for (const m of [...this.body.children]) if (m !== seat) m.visible = false;
     for (const w of this.wheels) if (w.w.parent !== this.body) w.w.parent.visible = false;
     this.sp = { ...this.sp, ex: V.ex || [], chimney: null, springy: false, w: { ...this.sp.w, z: .2 } }; this.wheels = (V.wheels || []).map(w => ({ w, r: V.wr })); this.front = []; this.air = 0; this.plain = [];
@@ -897,7 +900,7 @@ class Car {
      between racers says so with a dispose() of its own. */
   leave() {
     this.gone = true; this.root.removeFromParent(); if (this.who) { this.who.root.removeFromParent(); this.who.dispose(); }
-    const free = m => { if (m.geometry) m.geometry.dispose(); for (const q of [].concat(m.material || [])) if (q.type !== 'MeshStandardMaterial') q.dispose(); };
+    const free = m => { if (m.userData && m.userData.model) return; /* shared by all of its kind (models3d.js) */ if (m.geometry) m.geometry.dispose(); for (const q of [].concat(m.material || [])) if (q.type !== 'MeshStandardMaterial') q.dispose(); };
     const n = this.label3; n.material.map.dispose(); free(n); for (const d of this.stick) d.geometry.dispose(); this.stick[0].material.dispose();
     if (this.lines) free(this.lines); if (this.bubble) this.bubble.material.dispose();
     if (this.V) { if (this.V.dispose) this.V.dispose(); else this.V.root.traverse(free); }
@@ -1451,17 +1454,18 @@ function settle() {
   place = def; stretch = [wanted.from, wanted.to]; lanesBuilt = 0; sig = ''; warmed = '';
 }
 window.Race3D = { ok: !!renderer, span: () => clamp((camSpan.b - camSpan.a) / LEN, 0.02, 1), want, settle, place: () => [place.id, ...stretch], paint, info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, marks: road && road.marks, len: LEN }), warm, ready, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / LEN : null; }, riding: id => { const c = byId.get(id); return c ? { ride: c.rode || 'car', seated: !!c.who, y: c.body.position.y, wheels: c.wheels.length } : null; }, seen: id => { const c = byId.get(id); return c ? (new THREE.Vector3(c.x, 0.5, c.z).project(camera).x + 1) / 2 * host.clientWidth : null; } };
-/* a racer's own car, parked: for the winner podium (podium3d-places.js) */
-function parked(id, ride) {
-  if (ride && VEHICLES[ride]) { const t = charFor(id).th, V = VEHICLES[ride].make({ main: t.main, dark: t.dark, trim: t.trim }), g = new THREE.Group(), s = new THREE.Mesh(SHADOW_GEO, SHADOW_MAT); V.update({ dt: 0, t: 0, v: 0, calm: true }); s.position.y = .03; if (V.fly && ride !== 'glider') V.root.position.y = V.fly; if (ride === 'glider') V.root.rotation.z = .3; g.add(s, V.root); return g; }
+/* a racer's own car, parked: for the winner podium (podium3d-places.js), with the race's light models, which are here already;
+   near: the full ones, for My house (house3d.js) */
+function parked(id, ride, near) {
+  if (ride && VEHICLES[ride]) { const t = charFor(id).th, V = VEHICLES[ride].make({ main: t.main, dark: t.dark, trim: t.trim, small: !near }), g = new THREE.Group(), s = new THREE.Mesh(SHADOW_GEO, SHADOW_MAT); V.update({ dt: 0, t: 0, v: 0, calm: true }); s.position.y = .03; if (V.fly && ride !== 'glider') V.root.position.y = V.fly; if (ride === 'glider') V.root.rotation.z = .3; g.add(s, V.root); return g; }
   const G = build(charFor(id)), sp = G.spec, w = sp.w, g = new THREE.Group();
-  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
-  add(SHADOW_GEO, SHADOW_MAT, 0, 0.03, 0); add(G.body, MAT, 0, 0, 0);
-  for (const s of [1, -1]) { add(G.wf, MAT, w.fx, w.fr, w.z * s); add(G.wr, MAT, w.rx, w.rr, w.z * s); }
-  if (G.paddle) add(G.paddle, MAT, sp.paddle[0], sp.paddle[1], 0);
+  const add = (geo, mat, x, y, z, part) => { const m = new THREE.Mesh(geo, mat); if (part) G.wear(m, part, near); m.position.set(x, y, z); g.add(m); return m; };
+  add(SHADOW_GEO, SHADOW_MAT, 0, 0.03, 0); add(G.body, MAT, 0, 0, 0, 'body');
+  for (const s of [1, -1]) { add(G.wf, MAT, w.fx, w.fr, w.z * s, 'wf'); add(G.wr, MAT, w.rx, w.rr, w.z * s, 'wr'); }
+  if (G.paddle) add(G.paddle, MAT, sp.paddle[0], sp.paddle[1], 0, 'paddle');
   return g;
 }
-window.Race3D.parked = parked;
+window.Race3D.parked = parked; window.Race3D.TAIL = TAIL; window.Race3D.built = (id, ride) => model(ride && VEHICLES[ride] ? ride : charFor(id).key).then(() => true, () => false);   // its model is here (the tools' pictures wait for it)
 Object.assign(window.Race3D, { fly: () => flying(), calmed: () => !!warmed && !warming, grid: startGrid, beat, launch: launchGrid, lineEnd, lineReady: () => !!gridOk });
 document.dispatchEvent(new CustomEvent('race3d-ready'));
 if (typeof window.sdRenderRace === 'function') { try { window.sdRenderRace(); } catch (e) {} }

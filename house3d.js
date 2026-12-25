@@ -7,6 +7,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { garage } from './garages3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
+import { model } from './models3d.js?v=2.390.0';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
 
 const V = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -21,8 +22,8 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), casts = o => o.traverse(
 /* a vehicle standing on the plate, and how high it floats */
 async function vehicle(ride, id) {
   const g = new THREE.Group(); let v = null;
-  if (ride === 'car' || !VEHICLES[ride]) { const c = (await cars()).parked(AVATAR[id]); g.add(c); g.scale.setScalar(.84); }
-  else { const t = TINT[id]; v = VEHICLES[ride].make({ main: t[0], dark: t[1], trim: t[2] }); g.add(v.root); g.scale.setScalar(.94); }
+  if (ride === 'car' || !VEHICLES[ride]) { const R3 = await cars(); await R3.built(AVATAR[id]); const c = R3.parked(AVATAR[id], '', true); g.add(c); g.scale.setScalar(.84); }
+  else { await model(ride).catch(() => {}); const t = TINT[id]; v = VEHICLES[ride].make({ main: t[0], dark: t[1], trim: t[2] }); g.add(v.root); g.scale.setScalar(.94); }
   g.position.y = .1 + (v && v.fly || 0) * .94; casts(g); return { g, v, ride };
 }
 export async function open(canvas, o) {

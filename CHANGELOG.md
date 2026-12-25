@@ -14,6 +14,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.390.0] — 2026-12-26 AEDT — Every car and vehicle built anew in Blender
+
+- **Asked by:** the owner, 25 Dec 2026: use Blender overnight to recreate our
+  3D things, realistic, nothing clipping over each other.
+- 🚗 The ten characters' own cars, the motorbike, the hang glider, the
+  skateboard and the hoverboard have moulded bodies, real wheels with
+  spokes and tyres, mudguards, lamps with glass, mirrors, chrome that
+  mirrors the sky and shade in the corners. Finn's surfboard, Paddy's
+  paddle wheel, Kiki's beak and wings, Maggie's stripes and beak and the
+  others' themes are all still there.
+- 🐛 Nothing stands in a driver any more: the buggy's bars ran through
+  Wommy, seats touched heads, wheels stood inside the side boxes, Maggie's
+  tail came out under her car, the glider's frame went through its rider.
+- As fast as before: the race uses lighter copies, a little less to draw
+  than the old cars. About 35 kB a car, fetched in the lobby. If a file
+  can't be had, the drawn car of before shows.
+- No Firebase change. Revert point: v2.389.0.
+- **Checks:** check-v23900.js (files, lanes, heads clear of the car),
+  tests/vehicles.mjs on all seven tracks. The pictures of the vehicles in
+  My house and of the tracks follow in a later release. Real phones
+  unchecked.
+
 ## 🚀 [2.389.0] — 2026-12-26 AEDT — A bot keeps its robot in Impostor's chat
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, the same night's stress test of the games. **Files:** impostor.html, tests/check-v23790.js. No Firebase change.
