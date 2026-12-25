@@ -44,8 +44,12 @@
      is connected at a page's start in the three games only; and the "busy"
      note is about rooms alone.
    · If a connection is wanted but hasn't come within 12 seconds while
-     the device is online, a small note says 13 Pages is busy and that
-     it's trying again (and that solo practice and Origin still work).
+     the device is online, a small note says so, and that solo practice and
+     Origin still work. v2.249.0: it says "Lots of people are playing" only when
+     a plain web request found half the places or more taken (tally.js counts
+     them); otherwise "Still connecting you…", because then it is this
+     person's own line. The 12 seconds are counted while they are looking: a
+     page back from the background, or a phone that was locked, starts afresh.
      It retries by itself (every 15s in front, every 60s behind),
      and "Try now" retries at once. Offline devices get a plain
      "you're offline" note instead. The note goes the moment the
@@ -155,6 +159,9 @@
   /* Why can't we get in? "" = full or not known yet, "off" = this month's free
      allowance is gone, "down" = the database itself says it can't. */
   var why = "", whyAt = 0, turnedAway = false;
+  /* The places really are taken (v2.249.0): crowd = half or more counted, and we
+     still can't get in though plain requests are answered (reached). */
+  var CROWD = 50, crowd = false, reached = false;
   var asking = Promise.resolve();
   function findWhy(){
     if (now() - whyAt < 10000 || navigator.onLine === false) return asking;
@@ -162,18 +169,25 @@
     asking = Promise.race([look(), new Promise(function(r){ setTimeout(r, 5000); })]);
     return asking;
   }
-  async function look(){
-    var w = "";
+  async function counted(){
     try {
-      var res = await ask("", {});
+      var res = await web("tally/seats", {}), s = res.ok && await res.json();
+      return s ? Object.keys(s).filter(function(k){ return s[k]; }).length : 0;
+    } catch(e){ return 0; }
+  }
+  async function look(){
+    var w = "", many = counted(), got = false;
+    try {
+      var res = await ask("", {}); got = true;
       if (res.status >= 400 && res.status !== 401 && res.status !== 403){
         var said = ""; try { said = await res.text(); } catch(e){}
         w = res.status === 402 || /exceed|quota|over.{0,12}limit|bandwidth/i.test(said) ? "off" : "down";
       }
     } catch(e){}
-    if (connected) w = "";
+    many = await many >= CROWD;
+    if (connected){ w = ""; many = false; }
     if (w) turnedAway = true;
-    if (w !== why){ why = w; setBusyText(); }
+    if (w !== why || many !== crowd || got !== reached){ why = w; crowd = many; reached = got; setBusyText(); }
   }
   async function leaveNote(){
     if (why || hidden || navigator.onLine === false || now() - lastInput >= AWAY_MS) return;
@@ -313,10 +327,15 @@
       ? { t: "지금은 함께 플레이할 수 없어요. 조금 뒤에 다시 시도해 주세요.", s: acct + alone, b: "지금 다시 시도" }
       : { t: "Playing together isn't available right now. Please try again later.", s: acct + alone, b: "Try now" };
     /* Signed in, everything but rooms goes on by plain request (v2.153.0). */
-    var rest = !who() ? alone : ko ? "함께 플레이는 자리가 나면 열려요. 계정과 혼자 연습, Origin은 그대로 되고 모두 저장돼요." : "Playing together opens as soon as there's room. Your account, solo practice and Origin all work, and everything is saved.";
+    var rest = ko
+      ? (who() && reached ? "혼자 연습과 Origin은 그대로 되고 모두 저장돼요." : "혼자 연습과 Origin은 할 수 있어요.")
+      : (who() && reached ? "Solo practice and Origin work, and everything is saved." : "Solo practice and Origin still work.");
+    if (crowd) return ko
+      ? { t: "지금 함께하는 분이 많아요!", s: "누군가 나가면 바로 자리가 나요. 계속 시도하고 있어요. " + rest, b: "지금 다시 시도" }
+      : { t: "Lots of people are playing right now!", s: "A place opens as soon as someone leaves. We keep trying for you. " + rest, b: "Try now" };
     return ko
-      ? { t: "13 Pages가 지금 붐벼요. 다시 연결하는 중…", s: rest, b: "지금 다시 시도" }
-      : { t: "13 Pages is busy right now. Trying again…", s: rest, b: "Try now" };
+      ? { t: "아직 연결하는 중이에요…", s: "인터넷이 잠시 느린 것 같아요. 계속 시도하고 있어요. " + rest, b: "지금 다시 시도" }
+      : { t: "Still connecting you…", s: "Your internet may be slow right now. We keep trying for you. " + rest, b: "Try now" };
   }
   function put(el, t){ if (el && el.textContent !== t) el.textContent = t; }
   function setBusyText(){
@@ -351,18 +370,30 @@
     if (!fold()) note.classList.add("on");
     else findWhy().then(function(){ if (why !== "off") unfold(); });
   }
-  function hideBusy(){ busyShown = false; why = ""; whyAt = 0; takeNoteBack(); if (note) note.classList.remove("on"); }
+  function hideBusy(){ busyShown = false; why = ""; whyAt = 0; crowd = false; takeNoteBack(); if (note) note.classList.remove("on"); }
 
   /* v2.111.0: did this page's own connection go for a while? A locked phone
      stops the clock here too, so a long gap between ticks counts. */
   var tickedAt = 0, sleptAt = 0, downAt = 0, backAt = 0;
+  /* Back in front of the player: a line cut meanwhile gets its 12 seconds from
+     now, and a note from before goes unless its reason was seen just now. */
+  function woke(again){
+    if (connected) return;
+    wantedSince = now();
+    if (busyShown && !((why || crowd) && now() - whyAt < 60000)) hideBusy();
+    if (again) retryNow();
+  }
   function tick(){
-    if (tickedAt && now() - tickedAt > 45000) sleptAt = now();
+    var gap = tickedAt ? now() - tickedAt : 0;
+    if (gap > 45000) sleptAt = now();
+    if (gap > 15000 && !hidden) woke(true);
     tickedAt = now();
     var on = shouldBeOnline();
     setOnline(on);
     if (on && !connected && dbs.length){
-      if (now() - wantedSince >= BUSY_AFTER_MS){ showBusy(); scheduleRetry(); }
+      var gone = now() - wantedSince;
+      if (gone >= BUSY_AFTER_MS - 5000 && !hidden) findWhy();      /* so that the note knows its reason when it comes */
+      if (gone >= BUSY_AFTER_MS){ if (!hidden) showBusy(); scheduleRetry(); }
       if (busyShown){ setBusyText(); if (now() - noteAt >= 20000) leaveNote(); }
     }
     listen(away() >= AWAY_MS);
@@ -394,7 +425,7 @@
   }, { passive: true });
   document.addEventListener("visibilitychange", function(){
     hidden = !!document.hidden;
-    if (!hidden){ gaveWay = false; lastInput = now(); }
+    if (!hidden){ gaveWay = false; lastInput = now(); woke(); }
     else takeNoteBack();
     tell(); tick();
   });
@@ -407,6 +438,7 @@
       if (!db) return;
       for (var i = 0; i < dbs.length; i++) if (dbs[i].db === db) return;
       dbs.push({ db: db, opts: opts || {} });
+      if (dbs.length === 1) wantedSince = now();
       /* The places taken, and when 25, 50, 75 and 100 are reached (tally.js). */
       if (window.TPTally && dbs.length === 1){ try { TPTally.attach(db); } catch(e){} }
       if (window.TPPlain) TPPlain.attach(db, {

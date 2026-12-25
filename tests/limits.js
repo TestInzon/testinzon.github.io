@@ -26,7 +26,7 @@ const PAGES = "https://docs.github.com/en/pages/getting-started-with-github-page
 // do where the need comes near the limit. calls: the Firebase calls it counts.
 const limits = [
   { id: "places", what: "Database connections open at once", max: 100, need: c => c.atOnce, source: PLAN, read: R,
-    says: "13 Pages is busy right now", plan: "Guests on Home, Origin or alone in a game hold none. When all are taken, whoever has been away 15 minutes makes room (conn.js). The paid plan allows 200,000.",
+    says: "Lots of people are playing right now", plan: "Guests on Home, Origin or alone in a game hold none. When all are taken, whoever has been away 15 minutes makes room (conn.js). The paid plan allows 200,000.",
     beyond: "Signing up takes no place, and everything of an account's own goes by plain web request while the site is full (plain.js, v2.153.0): 1,000 pretend people signed up in 50 seconds on a private copy. Only rooms wait." },
   { id: "download", what: "Database downloads, GB a month (then the database is off until the next month)", max: 10,
     // Measured Dec 25, 2026, with ten players in Fast & Victorious: 0.057 MB in each page for a lobby and a round, 0.087 with what travels around it.

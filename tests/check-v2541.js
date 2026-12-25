@@ -99,6 +99,6 @@ for (const p of PAGES){
 }
 // Strings that live outside the dictionaries carry both languages.
 const conn = read("conn.js");
-check("conn.js: the busy and offline notes have Korean", /지금 오프라인이에요/.test(conn) && /13 Pages가 지금 붐벼요/.test(conn) && /지금 다시 시도/.test(conn));
+check("conn.js: the busy and offline notes have Korean", /지금 오프라인이에요/.test(conn) && /지금 함께하는 분이 많아요/.test(conn) && /아직 연결하는 중이에요/.test(conn) && /지금 다시 시도/.test(conn));
 console.log("check-v2541: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

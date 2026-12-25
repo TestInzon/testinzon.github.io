@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.249.0] — 2026-12-25 AEDT — "Lots of people are playing" only when they are
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.248.0). **Asked by:** the owner, 25 Dec 2026, who saw "13 Pages is busy right now" with 8 of 100 places taken: the note should say that it's only a matter of time, and should not come when it isn't meant to. **Files:** conn.js, tally.js, app-common.js, tests/check-v22490.js (NEW), four older checks. EN + KO. No Firebase change.
+
+- **Why it came:** the 12 seconds without a connection were counted from when the line dropped. A phone that was locked, or a closed lid, came back with them long used up, so the note showed at once and went a moment later. They now start when the player is back in front of the page.
+- **Really full** (50 or more places counted and still no way in): "Lots of people are playing right now! A place opens as soon as someone leaves. We keep trying for you."
+- **Otherwise** it is this person's own line: "Still connecting you… Your internet may be slow right now."
+- **A guest who asks for a room** gets their guest ID while waiting, since only somebody with one may ask how many places are taken.
+- **Signing out gives the counted place back.** It stood there for a day before: once signed out, neither the page nor Firebase's own clean-up may empty it, so a plain request with the pass they had does.
+- **Replayed on a private copy:** back from the background, a locked phone, a closed lid, Wi-Fi to mobile, folding, a second tab, after a round, slow and blocked lines, no answer, and a full site as a member and as a guest. Not on a real phone.
+
+---
+
 ## 🚀 [2.248.0] — 2026-12-25 AEDT — Two teams under stress: whoever leaves, nobody is ranked again
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "stress test Teams mode in multiplayer". **Files:** teams.js, teams.css, fast-victorious.html, stamp.html, lobby.js, race-bar.js, app-common.js, tests/check-v22480.js (NEW), tests/check-v22390.js. EN + KO. No Firebase change.

@@ -84,7 +84,7 @@ w.advance(11000);
 check("no note in the first seconds", !w.T.state().busy);
 w.advance(6000);
 check("after 12s without a connection: the busy note shows", w.T.state().busy && w.doc.note.classList.contains("on"));
-check("it says it's busy and trying again, and that solo still works", /busy right now\. Trying again/.test(w.doc.note.kids["tpc-t"].textContent) && /Solo practice/.test(w.doc.note.kids["tpc-s"].textContent));
+check("it says it's still connecting, not that it's crowded (v2.249.0: nothing said so), and that solo still works", /^Still connecting you/.test(w.doc.note.kids["tpc-t"].textContent) && /Solo practice/.test(w.doc.note.kids["tpc-s"].textContent));
 const before = db.onCalls; w.advance(20000);
 check("it retries by itself", db.onCalls > before);
 const b2 = db.onCalls; w.doc.note.kids["tpc-b"].click();

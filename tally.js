@@ -34,7 +34,7 @@
   function attach(db, SV, calm){
     if (calm === undefined) calm = 1000;
     SV = SV || root.firebase.database.ServerValue;
-    var auth = db.app.auth(), base = db.ref("tally"), uid = null, live = false, line = 0, seat = null, busy = false, off = false, offset = 0, timer = null, first = null, lost = 0;
+    var auth = db.app.auth(), base = db.ref("tally"), uid = null, live = false, line = 0, seat = null, busy = false, off = false, offset = 0, timer = null, first = null, lost = 0, tok = "";
     function soon(){ clearTimeout(first); first = setTimeout(sit, calm); }
     var read = async function(path){ return (await base.child(path).get()).val() || {}; };
     db.ref(".info/serverTimeOffset").on("value", function(s){ offset = s.val() || 0; });
@@ -70,6 +70,13 @@
       /* Four of theirs still taken (a connection that ended badly can hold on for a minute or two): look again later. */
       else if (seat === null && live && uid && !off){ clearTimeout(timer); timer = setTimeout(sit, 60000); }
     }
+    /* Once they have signed out, neither this page nor the server's own clean-up may
+       empty the seat any more (v2.249.0: it stood there for a day): a plain request
+       with the pass they had a moment ago does. */
+    function gave(n, was){
+      try { var u = new URL(base.child("seats/" + n).toString()); u.pathname += ".json"; u.searchParams.set("auth", was); root.fetch(u.href, { method: "DELETE", keepalive: true }).catch(function(){}); } catch(e){}
+    }
+    if (auth.onIdTokenChanged) auth.onIdTokenChanged(function(u){ if (!u) return; var id = u.uid; u.getIdToken().then(function(t){ if (auth.currentUser && auth.currentUser.uid === id) tok = { id: id, t: t }; }).catch(function(){}); });
     function stand(){ if (seat === null) return; base.child("seats/" + seat).onDisconnect().cancel().catch(function(){}); base.child("seats/" + seat).remove().catch(function(){}); seat = null; clearTimeout(timer); }
     async function look(){
       for (var tries = 0; tries < 6; tries++){
@@ -85,7 +92,7 @@
         catch(e){ await wait(60 + Math.random() * 240 * (tries + 1)); }                     /* the number moved, or somebody noted it */
       }
     }
-    auth.onAuthStateChanged(function(u){ var id = u ? u.uid : null; if (id === uid) return; if (uid && live) stand(); seat = null; uid = id; soon(); });
+    auth.onAuthStateChanged(function(u){ var id = u ? u.uid : null; if (id === uid) return; if (uid && seat !== null){ if (tok && tok.id === uid) gave(seat, tok.t); else if (live) stand(); } clearTimeout(timer); seat = null; uid = id; soon(); });
     db.ref(".info/connected").on("value", function(s){ live = !!s.val(); if (live) line++; else if (seat !== null) lost = Date.now(); seat = null; clearTimeout(timer); if (live){ if (Date.now() - lost < 60000) sit(); else soon(); } });  /* a dropped line that is back takes its place again at once */
   }
   /* Turned away, the site is full. ask(path, options) is conn.js's plain web

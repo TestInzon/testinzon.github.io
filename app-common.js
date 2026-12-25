@@ -5761,8 +5761,11 @@ RRG.roomsOpen = async function(say, btn){
   if (!window.TPConn || !TPConn.open || TPConn.state().connected){ if (window.TPConn) TPConn.need(60000); return true; }
   const slow = setTimeout(function(){ say(rrgT("sd.connecting")); }, 700);
   if (btn) btn.disabled = true;
+  /* A guest needs an id for the room anyway, and only somebody with one may ask
+     how many places are taken (v2.249.0): so a full site can say that it is full. */
+  const early = setTimeout(function(){ if (!TPConn.state().connected) RRG.seatId(); }, 3000);
   const ok = await TPConn.open();
-  clearTimeout(slow);
+  clearTimeout(slow); clearTimeout(early);
   if (btn) btn.disabled = false;
   say(ok ? "" : TPConn.says());
   return ok;
