@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.203.0] — 2026-12-25 AEDT — When the host goes, the match really goes on
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.202.0). **Asked by:** the owner, 25 Dec 2026: "let's also stress test them as much as we can", with a host, a co-host, a member and seven bots. **Files:** fast-victorious.html, stamp.html, impostor.html, tests/check-v21100. No Firebase change.
+
+- **Fixed:** in Fast & Victorious, when the host's page closed during a round, the co-host's page took over and wrote for the bots at once, before the server had agreed. That changed the room under the claim, so the server turned it down. The co-host's page went on believing it was the host, nobody else did, and the next round never ended.
+- The one who takes over now claims the host's place alone and does nothing with it until the server has said yes. The same in all three games. In a crowded room this also takes one message where it took the whole room, over and over.
+- Why the checks missed it: they gave the claim a server with nobody else writing. The rehearsal had seven bots.
+
 ## 🚀 [2.202.0] — 2026-12-25 AEDT — A short line under the logo
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026 (the English is the owner's own). **Files:** index.html, app-common.js, app.css, tests/check-v21960.js, tests/center.mjs. EN + KO.

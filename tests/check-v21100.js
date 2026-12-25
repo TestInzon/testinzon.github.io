@@ -24,13 +24,16 @@ for (const f of GAMES){
   for (const status of ["lobby", "starting", "playing", "finished"].concat(f === "stamp.html" ? "scoreboard" : [])) for (const me of ["a", "b"]) for (const seat of [true, false]){
     const room = P({ a: { joinedAt: 2, name: "A" }, b: { joinedAt: 5, name: "B", isCoHost: true } });
     room.status = status; if (seat) room.players.h.online = false; else delete room.players.h;   // handed to someone just leaving
-    let out; const said = [];
+    let out, quiet; const said = [];
     const k = vm.createContext({ mpOfflineStale: p => !!p && p.online === false, mpSetGameStatus(){}, chatPushEventT: x => said.push(x),
-      RRG: { t: x => x, toast(){} }, mpState: { playerId: me, roomRef: { transaction: async u => { out = u(room); return { committed: !!out, snapshot: { exists: () => true, child: () => ({ val: () => "B" }) } }; } } } });
+      RRG: { t: x => x, toast(){} }, mpState: { playerId: me, room: room, roomRef: {
+        // v2.203.0: the claim is on the host's place alone, and the page mustn't believe it before the server does
+        child: at => ({ transaction: async (u, done, locally) => { quiet = at === "hostId" && locally === false; const v = u(room[at]); if (v === undefined) return { committed: false }; room[at] = v; out = room; return { committed: true }; } }),
+        update: async ups => { for (const x in ups){ const way = x.split("/"), last = way.pop(), o = way.reduce((r, q) => r[q], room); if (ups[x] === null) delete o[last]; else o[last] = ups[x]; } } } } });
     vm.runInContext(fn(s, "mpPickHeir") + "\n" + fn(s, "mpSweepHostGone"), k);
     await k.mpSweepHostGone(status === "lobby");
     if (me === "a") check(f + " " + status + ": only the heir takes over", !out);
-    else check(f + " " + status + ": the room passes on and stays open", out && out.hostId === "b" && out.status === status && out.players.b.isHost && !out.players.b.isCoHost && said[0] === "sd.nowHost" &&
+    else check(f + " " + status + ": the room passes on and stays open", out && out.hostId === "b" && out.status === status && out.players.b.isHost && !out.players.b.isCoHost && said[0] === "sd.nowHost" && quiet &&
       (status === "lobby" || !seat ? !out.players.h : out.players.h.isHost === false));
     k.mpStaleConfirmed = () => false; vm.runInContext(fn(s, "mpHostLost"), k); if (!seat) check(f + ": a missing host is noticed at once", k.mpHostLost({ hostId: "h", players: { a: {} } }) === true && k.mpHostLost({ hostId: "a", players: { a: {} } }) === false);
   }
