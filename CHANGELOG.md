@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.157.0] — 2026-12-25 AEDT — Impostor has a winner podium
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: the podium "for all of them", "a environment behind it", and every game ending on everybody together. **Files:** podium3d-impostor.js, tests/check-v21570.js (NEW), podium3d.js, podium3d-scene.js, podium3d.css, impostor.html, stamp.html, impostor-3d/game.js. EN + KO, no new words. No Firebase change.
+
+- **New (Impostor):** a round ends on the same 3D podium as the other two games: third, second, first, a celebration for each character, then the group picture, "We are one" / "우리는 하나".
+- **In the place the room voted for, in its clothes:** the detective's room or the village square, with townsfolk cheering behind. It is morning when the room found the impostor, and night when the impostor got away or guessed the word. A place that is added to Impostor later has its podium at once.
+- **Points alone decide the steps.** Level points share one, and two impostors who got away stand side by side. Whoever has no points claps.
+- **It gives nothing away:** it starts after the reveal is over and is never told who anybody was. The results and "Play again" stand under it the whole time, and Skip goes to the group picture.
+- **Without 3D** the results stand as before. A slow device gets the simpler scene, then two still pictures. A round that was called off, or a page refreshed on the results, has no podium.
+- **Fixed (Stamp the Word):** after a refresh in the lobby, the line over the round named another passage than the room's.
+- **Fixed (all three games):** the scene's memory is given back as soon as the results page is gone.
+- **Not known:** how it runs on real phones, and how it sounds to a person.
+- **Check:** `tests/check-v21570.js`: 17 checks.
+
+---
+
 ## 🚀 [2.156.0] — 2026-12-25 AEDT — Impostor's 3D scenes have the real characters, in new clothes
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: models that "really match the character sheets", "clothed um to the theme of the environments", their clothes "also themed to the character themselves", and their "facial expressions based on what's happening to them". **Files:** impostor-3d/actor.js, wardrobe.js (NEW), film.js, game.js, kit.js (less), cast.js (gone), impostor-3d.css, impostor.html, assets/places/, tests/check-v21490.js. No words changed. No Firebase change.

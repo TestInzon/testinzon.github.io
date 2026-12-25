@@ -40,6 +40,7 @@ function ok(){
 function lite(){
   var n = navigator, touch = false; try { touch = window.matchMedia("(pointer: coarse)").matches; } catch(e){}
   if (n.connection && n.connection.saveData) return true;
+  if (window.Imp3D && Imp3D.level < 2) return true;   // Impostor's film has found out already
   return touch && ((n.deviceMemory && n.deviceMemory <= 4) || ((n.hardwareConcurrency || 8) <= 4 && !/iPhone|iPad|Macintosh/.test(n.userAgent || "")));
 }
 function detail(n){ return lite() || n > 6 || (window.innerWidth < 700 && n > 4) ? "light" : "full"; }
@@ -88,7 +89,7 @@ function open(host, o){
   if (now && now.key === o.key && now.host === host) return now;
   close();
   if (!ok() || !host) return null;
-  var S = now = { key: o.key, host: host, o: o, shift: 0, dead: false, heard: {}, calm: calm(), first: o.at[1], frames: 0, slow: 0 };
+  var S = now = { key: o.key, host: host, o: o, shift: 0, dead: false, heard: {}, calm: calm() || !!o.still, first: o.at[1], frames: 0, slow: 0 };
   var n = o.order.length;
   host.classList.add("p3-on");
   var box = S.box = el("p3" + (S.calm ? " p3-calm" : ""), host); box.setAttribute("data-place", o.place);
@@ -100,13 +101,16 @@ function open(host, o){
   S.flash = el("p3-flash", box); S.flash.setAttribute("aria-hidden", "true");
   if (!S.calm){ S.skip = el("p3-skip", box, t("skip"), "button"); S.skip.type = "button"; S.skip.addEventListener("click", function(){ skip(); }); }
   S.lang = lang(); S.label();
+  /* one device's own clock (Impostor, whose film ends at its own moment on each): it starts with the first picture */
+  if (o.local){ S.t0 = 0; o.clock = function(){ return S.t0 ? performance.now() - S.t0 : 0; }; S.wait = performance.now() + 9000; }
   var born = o.clock(), slim = lite();
   // too late for the winner's own moment: the flat podium takes over
   S.until = S.calm ? 1e12 : Math.max(S.first - 900, born + 1600);
-  load().then(function(m){
+  Promise.all([load(), o.set ? import("./podium3d-impostor.js" + V) : null]).then(function(got){
+    var m = got[0], X = got[1], set = X && (X.has(o.set.place) ? o.set.place : "village");
     if (S.dead) return null;
     var d = detail(n), rect = S.view.getBoundingClientRect();
-    return m[0].make({ groups: o.groups, others: o.others, order: o.order, people: o.people, team: o.team, sched: { revealAt: o.at }, place: m[1].PLACES[o.place] || m[1].PLACES.festival,
+    return m[0].make({ groups: o.groups, others: o.others, order: o.order, people: o.people, team: o.team, sched: { revealAt: o.at }, place: X ? X.room(set, o.set.day) : m[1].PLACES[o.place] || m[1].PLACES.festival, dress: X ? function(c){ X.dress(c, set, slim); } : null,
       character: function(id, c){ c.detail = d; return m[2].loadCharacter(id, c); }, lite: slim, calm: S.calm, narrow: rect.width < rect.height * 1.2, sign: o.sign,
       cars: o.order.map(function(id){ return o.people[id].avatarId; }), epoch: 0 });
   }).then(function(scene){
@@ -138,7 +142,8 @@ function loop(S){
 function frame(S, at){
   var e = time(S), o = S.o;
   if (S.lang !== lang()){ S.lang = lang(); S.label(); S.capKey = ""; S.curtain.firstChild.textContent = t("soon"); if (S.skip) S.skip.textContent = t("skip"); }
-  if (!S.scene){ if (e > S.until && !S.skipped && !Podium3D.keep) flat(S); else words(S, e); return; }
+  if (!S.scene){ if ((o.local ? at > S.wait : e > S.until) && !S.skipped && !Podium3D.keep) flat(S); else words(S, e); return; }
+  if (o.local && !S.t0) S.t0 = at;
   if (!S.shown){ S.shown = true; S.box.classList.add("p3-ready"); S.lastAt = 0; }
   // the results page is gone (back in the lobby): nothing to draw, and soon nothing to keep
   if (S.host.offsetParent === null) { S.lastAt = 0; S.gone = S.gone || at; if (at - S.gone > 2500) close(); return; }
@@ -180,14 +185,14 @@ function words(S, e){
   if (!S.calm && !S.flashed && e >= S.first + PHOTO){ S.flashed = true; if (e < S.first + PHOTO + 400){ S.flash.classList.add("on"); if (S.skip) S.skip.classList.add("off"); } else if (S.skip) S.skip.classList.add("off"); }
 }
 function sounds(S, e){
-  var o = S.o, f = S.first;
+  var o = S.o, f = S.first, v = o.loud || 1;
   function cue(k, at, fn){ if (S.heard[k] || e < at) return; S.heard[k] = true; if (e - at < 400) fn((e - at) / 1000); }
   if (o.sounds){
-    cue("roll", f - 2600, function(d){ clip("roll", .75, d); });
-    [3, 2].forEach(function(p){ if (o.at[p]) cue("p" + p, o.at[p], function(){ clip("boom", .6); }); });
-    cue("win", f + 120, function(){ clip("fanfare", .75); clip("cheer", .5); });
+    cue("roll", f - 2600, function(d){ clip("roll", .75 * v, d); });
+    [3, 2].forEach(function(p){ if (o.at[p]) cue("p" + p, o.at[p], function(){ clip("boom", .6 * v); }); });
+    cue("win", f + 120, function(){ clip("fanfare", .75 * v); clip("cheer", .5 * v); });
   }
-  cue("photo", f + PHOTO, function(){ clip("cheer", .45); var T = sfx(); if (T && T.play) try { T.play("tick"); } catch(x){} });
+  cue("photo", f + PHOTO, function(){ clip("cheer", .45 * v); var T = sfx(); if (T && T.play) try { T.play("tick"); } catch(x){} });
 }
 /* too slow to enjoy: first a lighter picture, then a slow slide show, or the
    flat podium if the winner hasn't been shown yet */
@@ -235,7 +240,19 @@ function recap(host, plan, x){
     others: bySeat(plan.groups.filter(function(g){ return g.place > 3; }).reduce(function(a, g){ return a.concat(g.rows); }, [])),
     order: order, people: people, at: plan.sched.revealAt, clock: function(){ return x.now() - plan.startAt; }, place: x.place, team: !!plan.teams, teamName: x.teamName, sign: x.sign || "", sounds: x.sounds, onSkip: x.onSkip, onFlat: x.onFlat });
 }
+/* Impostor: the end of a round. rows: [{ id, name, avatarId, me, points }] in the
+   order of the seats. Points alone decide the steps; level points share one.
+   Whoever has none claps with everyone, and all stand in the group picture. */
+function round(host, x){
+  var got = x.rows.map(function(r){ return r.points; }).filter(function(p, i, a){ return p > 0 && a.indexOf(p) === i; }).sort(function(a, b){ return b - a; }).slice(0, 3);
+  if (x.rows.length < 2 || !got.length) return null;
+  var ids = function(rows){ return rows.map(function(r){ return r.id; }); }, people = {}, places = got.map(function(p, i){ return i + 1; });
+  x.rows.forEach(function(r){ people[r.id] = { name: r.name, avatarId: r.avatarId, me: r.me }; });
+  return open(host, { key: x.key, groups: got.map(function(p, i){ return { place: i + 1, ids: ids(x.rows.filter(function(r){ return r.points === p; })), total: x.total(p) }; }),
+    others: ids(x.rows.filter(function(r){ return got.indexOf(r.points) < 0; })), order: ids(x.rows), people: people, at: RRG.podiumAt(places), clock: function(){ return 0; }, local: true, set: { place: x.place, day: x.day }, place: "round",
+    still: !!(window.Imp3D && Imp3D.level === 0) && !Podium3D.keep, sounds: true, loud: .7, onFlat: x.onEnd, onSkip: function(){} });
+}
 setInterval(warmRoom, 1500);
-/* keep: for tests on a computer without a graphics chip */
-var Podium3D = window.Podium3D = { recap: recap, ok: ok, warm: warm, open: open, close: close, skip: skip, active: function(){ return !!now; }, state: function(){ return now; }, keep: false, text: TX };
+/* keep: for tests on a computer without a graphics chip (?3d=always, as in race3d.js) */
+var Podium3D = window.Podium3D = { recap: recap, ok: ok, warm: warm, round: round, open: open, close: close, skip: skip, active: function(){ return !!now; }, state: function(){ return now; }, keep: /[?&]3d=always/.test(location.search), text: TX };
 })();

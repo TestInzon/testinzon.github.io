@@ -50,3 +50,5 @@ body .p3-on#gameRecap:not([hidden]), .p3-on{ padding:0 !important; border:0 !imp
 .p3-skip.off{ opacity:0; visibility:hidden; }
 .p3-calm *, .p3-calm *::before, .p3-calm *::after{ animation:none !important; transition:none !important; }
 @media (prefers-reduced-motion: reduce){ .p3 *, .p3 *::before, .p3 *::after{ animation:none !important; transition:none !important; } }
+/* Impostor: the table steps aside while the podium stands, so one scene is drawn at a time */
+#impRoundPanel:has(#impPodium:not([hidden])) > #imp3d{ display:none; }

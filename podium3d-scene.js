@@ -111,6 +111,7 @@ export async function make(o) {
   const place = await o.place({ lite, calm, span: lay.x1 - lay.x0, half: Math.max(lay.x1, -lay.x0), front: lay.front, first, marks: o.sched.revealAt, cars: o.cars || [], sign: o.sign || '' });
   if (dead) return null;
   scene.add(place.group);
+  gl.localClippingEnabled = !!place.clip;   // a room is open on the camera's side
   const li = place.light;
   scene.background = new THREE.Color(li.bg); if (li.fog) scene.fog = new THREE.Fog(li.fog[0], li.fog[1], li.fog[2]);
   scene.add(new THREE.HemisphereLight(li.sky, li.ground, li.amb));
@@ -146,6 +147,7 @@ export async function make(o) {
     if (dead) { c.dispose && c.dispose(); return; }
     const out = new THREE.Group(), turn = new THREE.Group(), inn = new THREE.Group(), blob = new THREE.Mesh(shadowG, shadowM);
     out.add(turn); turn.position.y = 0.95; turn.add(inn); inn.position.y = -0.95; inn.add(c.root); scene.add(out, blob);
+    if (o.dress) try { o.dress(c); } catch (x) { console.warn('podium3d', x); }   // clothes of the place
     if (!lite) c.root.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } });
     actors.push({ id, c, sp, out, turn, inn, blob, kind: KNOWN(who.avatarId), pose: '', face: '', i, h: c.height || 2, at: new THREE.Vector3() });
   }));

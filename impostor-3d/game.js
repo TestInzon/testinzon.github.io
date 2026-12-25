@@ -281,7 +281,7 @@ function join() {
   C.chat = m => { say(m); try { chat(m); } catch (e) {} };
   document.addEventListener('imp:moment', e => { if (level < 0 || !impState.room) return; try { if (impState.room.status === 'playing' && !roundKey) onRoom(impState.room, true); const f = ON[e.detail.name]; if (f && want) f(e.detail); } catch (x) { console.warn('imp3d', x); } });
   addEventListener('resize', () => { clearTimeout(join.t); join.t = setTimeout(size, 120); }); document.addEventListener('tp-lang-change', () => { have = ''; if (impState.room) onRoom(impState.room); if (want) wish(want, 200); });
-  window.Imp3D = { opens, live: () => !!want && level >= 0, get film() { return F; }, get level() { return level; }, get marks() { return marks; } };
+  window.Imp3D = { opens, live: () => !!want && level >= 0, get film() { return F; }, get level() { return level; }, get marks() { return marks; }, get place() { return want ? want.place : ''; } };
   if (impState.room) onRoom(impState.room);
 }
 join();
