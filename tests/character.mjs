@@ -20,7 +20,11 @@ async function open(url, o){
   await p.setViewport({ width: o.w, height: o.h, isMobile: o.w < 900, hasTouch: o.w < 900 }); if (o.calm) await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   await p.evaluateOnNewDocument((l, t, a) => { try { if (localStorage.seeded) return; localStorage.seeded = 1; localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Guest", avatarId: a, description: "" })); } catch (e){} }, o.ko ? "ko" : "en", o.dark ? "dark" : "light", o.is || "turtle");
   await p.goto(base + "/" + url, { waitUntil: "load" }); await p.waitForFunction(() => { const c = document.getElementById("profileChipBtn"); return c && c.getClientRects().length && window.TPCharacter; }, { timeout: 20000 }); await sleep(700);
-  p.hit = async s => { const at = await p.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, s); if (!at) throw new Error("no " + s); if (o.w < 900) await p.touchscreen.tap(...at); else await p.mouse.click(...at); };
+  p.hit = async s => { const at = await p.evaluate(async s => {   // a finger waits until the thing stands still, however busy the computer
+    const place = () => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, till = performance.now() + 5000; let was = place(), same = 0;
+    while (was && same < 4 && performance.now() < till){ await new Promise(f => requestAnimationFrame(f)); const now = place(); same = now && Math.abs(now[0] - was[0]) < .5 && Math.abs(now[1] - was[1]) < .5 ? same + 1 : 0; was = now; }
+    return was;
+  }, s); if (!at) throw new Error("no " + s); if (o.w < 900) await p.touchscreen.tap(...at); else await p.mouse.click(...at); };
   p.till = (f, ...a) => p.waitForFunction(f, { timeout: 8000, polling: 50 }, ...a).then(() => true, () => false);
   p.settled = () => p.till(() => { const n = document.querySelector("#characterSheet .car-near"); return !!n && ![n, n.querySelector(".car-big")].some(e => e.getAnimations().some(a => a.playState === "running")); });   // grown all the way, however busy the computer
   return p;

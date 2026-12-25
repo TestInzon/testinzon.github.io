@@ -28,6 +28,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 - After one change, the window for changing character opened a second time on the same page but its characters didn't answer. They do now, and the check changes, opens again and turns.
 
+- Added with v2.345.0: on a busy computer tests/character.mjs could tap a character that was still turning into the middle, miss it and call that a fault. It now waits until what it taps stands still, as a person would. Nothing on the site changes.
+
 ## 🚀 [2.341.0] — 2026-12-26 AEDT — The bell: one line for new 3D backgrounds
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.318.0, found by playing it on Test. **Files:** bell.js, tests/check-v23180.js. No Firebase change.
