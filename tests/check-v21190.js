@@ -37,7 +37,7 @@ const no = code => async () => { throw { code }; };
   const words = []; for (const c of ["auth/wrong-password", "auth/user-not-found", "auth/invalid-credential", "auth/invalid-login-credentials"]) words.push((await world({ signInWithEmailAndPassword: no(c) }).signInWithPassword("a", "b")).key);
   check("sign-in never tells which of the two was wrong", words.every(w => w === "pw.errMismatch"));
   calls.length = 0; const a = await R.sendPasswordReset("a@example.com"), b = await world({ sendPasswordResetEmail: no("auth/user-not-found") }).sendPasswordReset("a@example.com");
-  check("nor does asking for a new password", a.status === "sent" && b.status === "sent" && calls[0] === "reset:ko:https://x.test/p/index.html?pw=new");
+  check("nor does asking for a new password", a.status === "sent" && b.status === "sent" && calls[0] === "reset:ko:https://x.test/p/emailed.html?did=password&l=ko");
   // limits
   const lim = R.passwordErrorKey; check("each limit says what to do", ["create", "reset", "signin"].map(d => lim({ code: "auth/too-many-requests" }, d)).join() === "pw.errManyNew,pw.errManyMail,pw.errManyTries" && lim({ code: "auth/internal-error", message: "QUOTA_EXCEEDED : Exceeded daily quota" }, "reset") === "pw.errManyMail");
   // changing it: who you are comes first

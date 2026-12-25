@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.177.0] — 2026-12-25 AEDT — After the link in an email: a small page that says to go back
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026, after a real sign-up: the confirmation email "landed in spam", and Continue after its link should not go to Home, "so that the user doesn't have two pages open", one in the email app and one in the browser. **Files:** emailed.html (new), app-common.js, index.html, account.html, app.css, visits.js, tests/check-v21770.js, tests/check-v21190.js, tests/check-v2670.js. No Firebase change.
+
+- **New:** Continue, after confirming an address or choosing a new password, opens emailed.html: what happened, close this page, go back to 13 Pages; and a quiet link for anyone who closed the first page. English and Korean, in the language of the email. It doesn't connect to Firebase, so it takes none of the 100 places.
+- **New:** the page left open notices the confirmation by itself, on coming back to it or within a quarter of a minute: the reminder on Account goes, and the last sign-up screen says the address is confirmed. It asks for ten minutes at most, by plain web requests.
+- **Fixed:** the last sign-up screen and the reminder on Account now say who the email comes from and to look in the spam folder too, as the new-password step already did.
+
 ## 🚀 [2.176.0] — 2026-12-25 AEDT — Impostor: the place's sound steps back while the narrator talks
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: a narrator, and sounds of the place; found by us that only the music made room. **Files:** impostor-3d/game.js, tests/check-v21490.js. No words changed. No Firebase change.

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>
+// ── Clean start on Live (v2.106.0) ──
+// The site that stood at 13pages.github.io before this one kept its
+// saves in the browser under the three keys below, and nothing else.
+// A visitor's first page here clears them, once, before any other
+// script reads storage; everything they do afterwards stays. It does
+// nothing at any other address, Test included. A sign-in is never
+// touched, nor a save this site made (only ours carries "nl"). The
+// snippet is identical in every page and stays the first script:
+// tests/check-v21060.js.
+(function(){
+  if (window.location.hostname !== "13pages.github.io") return;
+  try {
+    var ls = window.localStorage, done = "tp_clean_start";
+    if (ls.getItem(done)) return;
+    try { ls.setItem(done, "1"); } catch(e){}
+    if ((ls.getItem("thirteenPages") || "").indexOf('"nl":') < 0) ls.removeItem("thirteenPages");
+    ls.removeItem("thirteenPagesKbHint");
+    ls.removeItem("heavenlyExamBuddy");
+    if (!ls.getItem(done)) ls.setItem(done, "1"); // full storage: there is room now
+  } catch(e){} // storage blocked: nothing was saved, nothing to clear
+})();
+</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com *.firebaseio.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: *.firebaseio.com wss://&#42;.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://revelation-reciting-game.goatcounter.com https://13pages.goatcounter.com; frame-src 'self' https://thirteen-pages-project.firebaseapp.com *.firebaseio.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>13 Pages Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css?v=2.177.0">
+<script>
+// ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
+// The Project theme preference (localStorage tp_theme:
+// light | dark | auto — shared with 13 Pages Origin on this
+// origin) is resolved and put on <html> before first paint, so a
+// dark-theme player never sees a flash of light. This snippet is
+// identical in every hub page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_theme");
+    if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
+    var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<script>
+// ── Pre-paint language (v2.21.0, the owner's no-snapping rule) ──
+// The Project language preference (localStorage tp_lang:
+// en | ko — shared with 13 Pages Origin on this origin) is
+// resolved and put on <html lang> before first paint, so a
+// Korean player never sees a flash of English chrome. With no
+// stored choice, a Korean device (navigator.language ko-*)
+// preselects Korean for this page only — nothing is stored
+// until the player picks a language. This snippet is identical
+// in every page; the live engine is in app-common.js.
+(function(){
+  try {
+    var v = window.localStorage.getItem("tp_lang");
+    if (v !== "en" && v !== "ko"){
+      v = /^ko/i.test(window.navigator.language || "") ? "ko" : "en";
+      window.__tpLang = v;
+    }
+    if (v === "ko") document.documentElement.setAttribute("lang", "ko");
+  } catch(e){}
+})();
+</script>
+<!-- v2.177.0 (the owner, 25 Dec 2026): Continue in Firebase's emails opened Home,
+     so 13 Pages was open twice: in the mail app and in the browser it was
+     started in. It ends here now: what happened, close this page, go back.
+     A page can't close itself, so the words do it. No Firebase on this page:
+     it takes none of the 100 places, and works in a mail app's own browser and
+     on another device, signed in or not. The page left open notices by itself
+     (RRG.watchConfirmed). Address: emailed.html?did=confirmed|password&l=en|ko
+     (rrgMailUrl, app-common.js). -->
+<link rel="stylesheet" href="logo-shine.css?v=2.177.0">
+<script src="safe.js?v=2.177.0"></script>
+<script src="visits.js?v=2.177.0" async></script>
+</head>
+<body class="narrow emailed">
+<main>
+<div class="logo-band"><span class="logo-shine"><img src="assets/logo-full.webp" alt="13 Pages" width="1152" height="928"></span></div>
+<div class="ob-card">
+  <div class="ob-step">
+    <svg class="emailed-tick" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26"/><path d="M17 29.5l7.5 7.5L40 21"/></svg>
+    <h2 id="emH">Your email is confirmed</h2>
+    <p class="ob-sub" id="emSub">You can close this page and go back to 13 Pages.</p>
+    <p class="ob-note"><a id="emOpen" href="home.html">Closed it already? Open 13 Pages here</a></p>
+  </div>
+</div>
+</main>
+<script>
+// Its own few words, in both languages: the site's string table is far bigger than this page.
+(function(){
+  var WORDS = {
+    confirmed: {
+      en: ["Your email is confirmed", "You can close this page and go back to 13\u00a0Pages.", "Closed it already? Open 13\u00a0Pages here"],
+      ko: ["이메일이 확인됐어요", "이 페이지를 닫고 13\u00a0Pages로 돌아가세요.", "이미 닫으셨나요? 여기서 13\u00a0Pages 열기"] },
+    password: {
+      en: ["Your new password is set", "Close this page, go back to 13\u00a0Pages and sign in with it.", "Closed it already? Sign in here"],
+      ko: ["새 비밀번호를 정했어요", "이 페이지를 닫고 13\u00a0Pages로 돌아가 새 비밀번호로 로그인하세요.", "이미 닫으셨나요? 여기서 로그인하기"] }
+  };
+  var q = new URLSearchParams(window.location.search), did = q.get("did") === "password" ? "password" : "confirmed";
+  // The language the email was written in; a mail app's browser knows no choice of ours.
+  var l = q.get("l"); if (l !== "en" && l !== "ko") l = document.documentElement.lang === "ko" ? "ko" : "en";
+  document.documentElement.lang = l;
+  var w = WORDS[did][l], $ = function(id){ return document.getElementById(id); };
+  $("emH").textContent = w[0]; $("emSub").textContent = w[1]; $("emOpen").textContent = w[2];
+  if (did === "password") $("emOpen").href = "index.html?pw=new";
+  document.title = w[0] + " — 13 Pages";
+})();
+</script>
+</body>
+</html>

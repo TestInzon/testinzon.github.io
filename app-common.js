@@ -3370,6 +3370,7 @@ const RRG_STRINGS = {
   "pw.useNew":      { en: "Sign in with your new password.", ko: "새 비밀번호로 로그인하세요." },
   "pw.linkGoogle":  { en: "{email} already has an account here. Sign in with its password once, and Google is connected to it: same name, same progress.", ko: "{email}은 이미 여기에 계정이 있어요. 그 비밀번호로 한 번 로그인하면 Google이 연결돼요. 이름도 진도도 그대로예요." },
   "pw.confirmNote": { en: "We've sent an email to {email} to confirm it's yours. No rush, you can play now.", ko: "{email}로 본인 확인 이메일을 보냈어요. 급하지 않으니 지금 바로 플레이하세요." },
+  "pw.confirmed":   { en: "Your email is confirmed.", ko: "이메일이 확인됐어요." },
   "pw.panelH":      { en: "Password", ko: "비밀번호" },
   "pw.panelSet":    { en: "Set a password to sign in with your email too. Google checks it's you first.", ko: "비밀번호를 정하면 이메일로도 로그인할 수 있어요. 먼저 Google이 본인인지 확인해요." },
   "pw.panelChange": { en: "Changing it signs you out on your other devices.", ko: "바꾸면 다른 기기에서는 로그아웃돼요." },
@@ -5845,14 +5846,36 @@ RRG.passwordErrorKey = function(err, doing){
   return "pw.errOther";
 };
 // Firebase writes its emails in the language the page is in.
-function rrgMailUrl(tail){
+// Continue, after the link, opens emailed.html: it says what happened and to go
+// back, so nobody ends up with 13 Pages open twice (v2.177.0, the owner).
+function rrgMailUrl(did){
   RRG._auth.languageCode = langPref();
-  return new URL("index.html" + (tail || ""), window.location.href).href;
+  return new URL("emailed.html?did=" + did + "&l=" + langPref(), window.location.href).href;
 }
+// The page they left open notices the confirmation when they come back to it,
+// or within a quarter of a minute if it was in view all along (confirmed on
+// another device). Plain requests, so no place is taken; it stops after ten
+// minutes, or once the address is confirmed.
+RRG.watchConfirmed = function(waiting, done){
+  let asked = 0, over = false;
+  const until = Date.now() + 10 * 60000;
+  const look = function(gap){
+    const user = RRG._auth && RRG._auth.currentUser;
+    if (over || document.visibilityState === "hidden" || !user || user.isAnonymous || !waiting() || Date.now() - asked < gap) return;
+    asked = Date.now();
+    if (user.emailVerified){ over = true; done(); return; }
+    user.reload().then(function(){ if (!over && user.emailVerified){ over = true; done(); } }).catch(function(){});
+  };
+  const back = function(){ look(2000); };
+  document.addEventListener("visibilitychange", back);
+  window.addEventListener("focus", back);
+  window.addEventListener("pageshow", back);
+  const timer = setInterval(function(){ if (over || Date.now() > until) clearInterval(timer); else look(15000); }, 5000);
+};
 RRG.sendConfirmEmail = async function(){
   const user = RRG._auth && RRG._auth.currentUser;
   if (!user || user.isAnonymous || !user.email) return false;
-  await user.sendEmailVerification({ url: rrgMailUrl() });
+  await user.sendEmailVerification({ url: rrgMailUrl("confirmed") });
   return true;
 };
 // { status: "created" | "signed-in" | "exists" | "error", key }
@@ -5883,7 +5906,7 @@ RRG.signInWithPassword = async function(email, password){
 RRG.sendPasswordReset = async function(email){
   if (!RRG._auth) return { status: "error", key: "common.accountsUnavailable" };
   try {
-    await RRG._auth.sendPasswordResetEmail(email, { url: rrgMailUrl("?pw=new") });
+    await RRG._auth.sendPasswordResetEmail(email, { url: rrgMailUrl("password") });
   } catch(e){
     if (!e || e.code !== "auth/user-not-found") return { status: "error", key: RRG.passwordErrorKey(e, "reset") };
   }

@@ -2631,3 +2631,10 @@ body.game-page .recap-gather img{ width:32px; height:32px; border-radius:50%; ba
 .voiced-by{ text-align:center; font-size:.72rem; line-height:1.4; margin:18px 0 0; color:rgba(255,255,255,.8); text-shadow:0 1px 3px rgba(0,0,0,.75); pointer-events:none; }
 body.in-round .voiced-by,
 body:has(#stageRoot:is([data-stage="countdown"], [data-stage="round"], [data-stage="holding"])) .voiced-by{ display:none; }
+
+/* ── After the link in an email (emailed.html, v2.177.0) ── */
+body.emailed{ min-height:100vh; min-height:100dvh; margin:0 auto; padding:var(--space-5) var(--space-4); display:flex; align-items:center; box-sizing:border-box; }
+.emailed main{ width:100%; }
+.emailed .logo-band{ margin-bottom:var(--space-4); }
+.emailed-tick{ display:block; width:56px; height:56px; margin:0 auto var(--space-3); fill:none; stroke:var(--green); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.emailed .ob-note a{ display:inline-block; padding:var(--space-2) var(--space-1); color:var(--accent); text-underline-offset:3px; }

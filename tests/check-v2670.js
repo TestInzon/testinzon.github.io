@@ -82,7 +82,7 @@ check("coloured dots keep their colour over the paint", /\.tp-c-green\{ backgrou
 check("Home's grand headings space the icon with their own gap, not twice", /body\.grand \.panel > h2 > \.tp-ic\{ margin-right:0; \}/.test(kit));
 check("dot colours are in the kit", ["green", "amber", "red"].every(c => read("icons.css").includes(".tp-c-" + c + "{")));
 // every page loads the kit, icons.js before the shared script
-for (const p of site.filter(f => f.endsWith(".html") && f !== "showdown.html")){
+for (const p of site.filter(f => f.endsWith(".html") && f !== "showdown.html" && f !== "emailed.html")){   // emailed.html draws one tick of its own
   const s = read(p), i = s.search(/<script src="icons\.js(\?v=[0-9.]+)?"><\/script>/), a = s.search(/<script src="app-common\.js/);
   check(p + ": loads icons.css", /<link rel="stylesheet" href="icons\.css(\?v=[0-9.]+)?">/.test(s));
   check(p + ": loads icons.js" + (a >= 0 ? " before app-common.js" : ""), i >= 0 && (a < 0 || i < a));
