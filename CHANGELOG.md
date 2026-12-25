@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.214.0] — 2026-12-25 AEDT — A game's card opens in its own place again
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.213.0). **Asked by:** the owner, 25 Dec 2026: "actually Im not a big fan of how it's implemented in the homepage when clicking one of the activities. maybe only consider it for ui that doesn't introduce layers on top". **Files:** app-common.js, motion.css, tests/moves.mjs, tests/check-v22120.js, tests/run-all.sh. EN + KO. No Firebase change.
+
+- **Gone:** the cover that flew from its tile on Home into the card and back, and the step in through the cover on Play now (both from v2.212.0). The card's code is the same as in v2.211.0 again.
+- **Stays:** one page fades into the next, a game opens whole, and sounds come with what lands.
+- **The rule from now on:** a thing may travel only between two states of the same surface. Nothing flies into or out of a card, pop-up, sheet or menu that opens on top.
+- **Check:** tests/moves.mjs now looks at every frame while each card opens and closes, and fails if anything travels, a copy appears or the card leaves its place; check-v22120 fails if any page or script gives a part of its own such a flight.
+
 ## 🚀 [2.213.0] — 2026-12-25 AEDT — Sounds and shakes come with what lands
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.212.0). **Asked by:** the owner, 25 Dec 2026, with a video on animating with Claude: "see what you can learn from here and implement to 13 pages and projects moving forward". **Files:** sfx.js, stamp-film.js, stamp-film.css, fv-cine.js, tests/beats.mjs (NEW), tests/check-v22130.js (NEW), tests/run-all.sh. EN + KO. No Firebase change.

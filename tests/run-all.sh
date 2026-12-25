@@ -13,7 +13,7 @@ node tests/center.mjs 2>&1 || fail=1
 node tests/glide.mjs 2>&1 || fail=1
 # a game opens whole, never half built (needs a browser too)
 node tests/opening.mjs 2>&1 || fail=1
-# covers that fly, pages that fade (needs a browser too)
+# cards that stay in place, pages that fade (needs a browser too)
 node tests/moves.mjs 2>&1 || fail=1
 # each recorded hit against what lands on screen (needs a browser too)
 node tests/beats.mjs 2>&1 || fail=1

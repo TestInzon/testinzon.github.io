@@ -35,19 +35,7 @@ html.game-opening body::after{ content:""; position:fixed; left:50%; top:46%; wi
 }
 ::view-transition{ pointer-events:none; }
 ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root){ animation-duration:.2s; animation-timing-function:cubic-bezier(.22,.61,.21,1); }
-/* Play now: the camera goes in through the cover, and the game is behind it.
-   app-common.js names the cover only as the button is pressed. */
-.tc-backdrop.tc-going #tcCover{ view-transition-name:game-cover; }
-::view-transition-old(game-cover):only-child{ animation:coverThrough .42s cubic-bezier(.45,0,.85,.55) both; }
-@keyframes coverThrough{ 0%{ transform:none; opacity:1; } 45%{ opacity:1; } 100%{ transform:scale(3.4); opacity:0; } }
-
-/* ── A game's picture flies from its tile on Home into its card, and back (v2.212.0) ──
-   The same picture was in both places and the card just faded in over it.
-   app-common.js (rrgCoverFly) moves one copy between the two; the card's own
-   picture waits under it. Play can be pressed all the while. */
-.tc-flyer{ position:fixed; z-index:1401; margin:0; pointer-events:none; object-fit:cover; transform-origin:0 0; will-change:transform; }
-.tc-backdrop.tc-flying #tcCover{ visibility:hidden; }
-.tc-close{ transition:opacity .18s ease; } .tc-backdrop.tc-flying .tc-close{ opacity:0; }
-.tc-backdrop.tc-flying .tc-card{ transition:none; transform:none; }
-.tc-backdrop.show.tc-flying .tc-body{ animation:cardWords .26s cubic-bezier(.22,.61,.21,1) .08s both; }
-@keyframes cardWords{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+/* v2.214.0, the owner, 25 Dec 2026, on a cover that flew from Home into its card:
+   "maybe only consider it for ui that doesn't introduce layers on top". So nothing
+   gets a view-transition-name, and nothing flies into or out of a card, pop-up, sheet
+   or menu that opens on top; those open and close with their own fade. */

@@ -1,10 +1,11 @@
-// tests/moves.mjs — (v2.212.0, the owner, 25 December 2026, on a video about animation:
-// "see what you can learn from here and implement to 13 pages"). On Home, in a real browser
-// with the network off: taps each game's tile, holds its flying picture still at many
-// moments, closes the card, presses Play in the middle of a flight, and steps to other pages.
-// Fails if: the picture doesn't start on its tile or end on the card, jumps, or is left
-// behind; Play can't be pressed while it flies; a page changes with a hard cut; a tap on
-// the new page is lost while the old one fades; or less motion gets any of it.
+// tests/moves.mjs — (v2.212.0; since v2.214.0 the other way round. The owner, 25 December 2026,
+// on a cover that flew from Home into its card: "not a big fan of how it's implemented in the
+// homepage when clicking one of the activities. maybe only consider it for ui that doesn't
+// introduce layers on top"). In a real browser with the network off: taps each game's tile on
+// Home, looks at every frame while the card opens and closes, presses Play, steps to other pages.
+// Fails if: anything travels between a tile and its card or a copy of a picture appears; the
+// card does more than fade and settle in its own place; Play or a page change does more than
+// the plain fade; a tap on the new page is lost while the old one fades; or less motion gets it.
 // tests/run-all.sh runs it; without a browser it says NOT RUN (see center.mjs).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -23,43 +24,40 @@ async function home(o){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({ width: o.w, height: o.h, isMobile: o.w < 800, hasTouch: o.w < 800 });
   if (o.calm) await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   await p.evaluateOnNewDocument((l, t) => { try { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); localStorage.setItem("rrgGuestProfile", '{"name":"Guest","avatarId":"turtle","description":""}'); } catch (e){}
-    addEventListener("pagereveal", e => { window.TPV = { ran: !!e.viewTransition }; if (e.viewTransition) e.viewTransition.ready.then(() => { TPV.ready = true; }, x => { TPV.skip = String(x); }); });
+    addEventListener("pagereveal", e => { window.TPV = { ran: !!e.viewTransition }; if (e.viewTransition) e.viewTransition.ready.then(() => { TPV.ready = true; TPV.parts = [...new Set(document.getAnimations().map(a => a.effect && a.effect.pseudoElement).filter(x => x && /view-transition/.test(x)))]; }, x => { TPV.skip = String(x); }); });
     addEventListener("click", e => { window.TPC = e.target.tagName + "." + e.target.className; if (sessionStorage.tpOnlyLook){ e.preventDefault(); e.stopImmediatePropagation(); } }, true); }, o.ko ? "ko" : "en", o.dark ? "dark" : "light");
   await p.goto(base + "/home.html", { waitUntil: "load" }); await sleep(900); return p;
 }
-// in the page: tap, hold, look at every moment
-const film = (sel, back) => { const tile = document.querySelector(sel), pic = tile.querySelector(".tile-visual"); const door = t => t.matches("a") ? t : t.querySelector('a[href="origin.html"]'); const box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
-  if (back) document.getElementById("tcClose").click(); else { tile.scrollIntoView({ block: "center" }); door(tile).click(); }
-  const f = document.querySelector(".tc-flyer"); if (!f) return { none: true }; const a = f.getAnimations()[0], D = a.effect.getTiming().duration, at = []; a.pause(); for (let t = 0; t <= D; t += 20){ a.currentTime = Math.min(t, D - .01); at.push(box(f)); }
-  const cover = document.getElementById("tcCover"), q = document.elementFromPoint(innerWidth / 2, box(cover)[1] + 20);
-  const out = { D, at, tile: box(pic), card: box(cover), hidden: getComputedStyle(cover).visibility, through: !q || !q.closest(".tc-flyer") }; a.play(); return out; };
-const far = (a, c) => Math.max(...a.map((v, i) => Math.abs(v - c[i])));
+// in the page: tap, and look at every frame until nothing moves
+const film = async (sel, back) => { const tile = document.querySelector(sel), door = tile.matches("a") ? tile : tile.querySelector('a[href="origin.html"]');
+  if (!back) tile.scrollIntoView({ block: "center" }); const pic = tile.querySelector(".tile-visual"), box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
+  const came = [], see = new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && (n.matches("img, picture, canvas") || n.querySelector("img")) && !n.closest("#gameCard")) came.push(n.className || n.tagName); }))); const was = box(pic), at = [];
+  if (back) document.getElementById("tcClose").click(); else door.click(); see.observe(document.body, { childList: true, subtree: true });
+  const beside = [...document.body.children].filter(e => /fly|ghost|copy/i.test(e.className)).length, card = document.querySelector("#gameCard .tc-card"), cover = document.getElementById("tcCover"), t0 = performance.now(); let blink = 0;
+  while (performance.now() - t0 < 600){ const h = document.getElementById("gameCard").hidden; if (!h){ at.push(box(card)); if (getComputedStyle(cover).visibility !== "visible") blink++; } await new Promise(requestAnimationFrame); }
+  see.disconnect(); const e = document.getElementById("gameCard");
+  return { at, came, beside, blink, tileMoved: Math.max(...was.map((v, i) => Math.abs(v - box(pic)[i]))), hid: e.hidden, on: e.classList.contains("show"), names: [...document.querySelectorAll("*")].filter(x => { const n = getComputedStyle(x).viewTransitionName; return n && n !== "none" && n !== "root"; }).length }; };
+const mid = b => [b[0] + b[2] / 2, b[1] + b[3] / 2];
 await Promise.all([{ n: "phone, Korean, dark", w: 390, h: 844, ko: 1, dark: 1 }, { n: "computer", w: 1280, h: 800 }, { n: "small phone", w: 320, h: 568 }].map(async o => {
   const p = await home(o), tiles = await p.evaluate(() => [...document.querySelectorAll(".game-tile.has-cover")].map((t, i) => { t.id = t.id || "tpTile" + i; return "#" + t.id; }));
   check(o.n + ": the games are there", tiles.length === 4, tiles);
   for (const t of tiles) for (const back of [false, true]){
-    const f = await p.evaluate(film, t, back), n = o.n + " " + t + (back ? " closes" : " opens"); if (f.none){ check(n + ": it flies", false); continue; }
-    const from = back ? f.card : f.tile, to = back ? f.tile : f.card, way = far(from, to); let step = 0; for (let i = 1; i < f.at.length; i++) step = Math.max(step, far(f.at[i], f.at[i - 1]));
-    check(n + ": starts on one picture, ends on the other", far(f.at[0], from) < 1.6 && far(f.at.at(-1), to) < 1.6, [f.at[0], from, f.at.at(-1), to]);
-    check(n + ": no jump", step <= Math.max(14, way * .3), [step, way]); check(n + ": one picture at a time, and taps go through it", f.hidden === "hidden" && f.through); check(n + ": short", f.D <= 400, f.D);
-    // a busy computer may take longer, but it must end by itself
-    await p.waitForFunction(k => { const e = document.getElementById("gameCard"); return !document.querySelector(".tc-flyer") && e.hidden === k && !e.querySelector(".tc-body").getAnimations().length; }, { timeout: 6000 }, back).catch(() => 0);
-    const l = await p.evaluate(() => { const e = document.getElementById("gameCard"); return { fly: document.querySelectorAll(".tc-flyer").length, on: e.classList.contains("tc-flying"), hid: e.hidden, see: getComputedStyle(document.getElementById("tcCover")).visibility, word: getComputedStyle(e.querySelector(".tc-body")).opacity }; });
-    check(n + ": nothing left behind", !l.fly && !l.on && l.hid === back && l.see === "visible" && l.word === "1", l);
+    const f = await p.evaluate(film, t, back), n = o.n + " " + t + (back ? " closes" : " opens"), c = f.at.map(mid), m = f.at.map(x => x[2]), sway = c.length ? Math.max(...[0, 1].map(i => Math.max(...c.map(x => x[i])) - Math.min(...c.map(x => x[i])))) : 0;
+    check(n + ": no picture travels, no copy", !f.came.length && !f.beside && !f.names, f); check(n + ": the card keeps its own place", f.at.length > 1 && sway <= 24 && Math.max(...m) - Math.min(...m) <= Math.max(...m) * .1, [sway, Math.min(...m), Math.max(...m)]);
+    check(n + ": its picture stays in it, the tile's in the tile", !f.blink && f.tileMoved < 1.5, [f.blink, f.tileMoved]); check(n + ": it ends", f.hid === back && f.on === !back, f);
   }
-  // Play in the middle of the flight: no waiting, and the game opens through a fade
+  // Play: the page fades into the game, whole, and nothing of the card goes its own way
   await p.evaluate(t => document.querySelector(t).click(), tiles.at(-1)); const r = await p.evaluate(() => { const c = document.getElementById("tcPlay").getBoundingClientRect(); return [c.x + c.width / 2, c.y + c.height / 2]; });
   const go = p.waitForNavigation({ waitUntil: "load" }); await p.mouse.click(...r); await go; await sleep(700);
   const v = await p.evaluate(() => ({ url: location.pathname, v: window.TPV, open: document.documentElement.classList.contains("game-opening") }));
-  check(o.n + ": Play works mid-flight and the page fades in", !/home/.test(v.url) && v.v && v.v.ready && !v.open, v);
+  check(o.n + ": Play works at once and the page just fades", !/home/.test(v.url) && v.v && v.v.ready && !v.open && v.v.parts.length > 0 && v.v.parts.every(x => /\(root\)/.test(x)), v);
   // and from page to page; a tap while the old page still fades reaches the new one
   await p.evaluate(() => { sessionStorage.tpOnlyLook = 1; });
   for (const u of ["/settings.html", "/home.html", "/friends.html"]){ await Promise.all([p.waitForNavigation({ waitUntil: "domcontentloaded" }), p.evaluate(x => { location.href = x; }, u)]); await p.waitForFunction(() => window.TPV && (TPV.ready || TPV.skip || !TPV.ran), { timeout: 4000 }).catch(() => 0);
     await p.mouse.click(o.w / 2, o.h / 2); const s = await p.evaluate(() => ({ v: window.TPV, c: window.TPC })); check(o.n + ": " + u + " fades in and takes a tap at once", s.v && s.v.ready && !!s.c, s); if (s.v && s.v.ready) await sleep(300); }
   await p.close();
 }));
-{ const p = await home({ w: 390, h: 844, calm: 1 }); const f = await p.evaluate(film, "a.game-tile.has-cover", false); check("less motion: the card just opens", f.none === true); await Promise.all([p.waitForNavigation({ waitUntil: "load" }), p.evaluate(() => document.getElementById("tcPlay").click())]); check("less motion: the page just changes", await p.evaluate(() => window.TPV && !TPV.ran)); await p.close(); }
-{ const p = await home({ w: 1280, h: 800 }); const f = await p.evaluate(() => { RRG.openGameCard("stamp"); return [document.querySelectorAll(".tc-flyer").length, document.getElementById("gameCard").classList.contains("show"), document.getElementById("gameCard").classList.contains("tc-flying")]; }); check("opened from the menu, with no tile: the card fades as before", f[0] === 0 && f[1] && !f[2], f); await p.close(); }
+{ const p = await home({ w: 390, h: 844, calm: 1 }); await p.evaluate(() => document.querySelector("a.game-tile.has-cover").click()); await sleep(100); await Promise.all([p.waitForNavigation({ waitUntil: "load" }), p.evaluate(() => document.getElementById("tcPlay").click())]); check("less motion: the page just changes", await p.evaluate(() => window.TPV && !TPV.ran)); await p.close(); }
 await b.close(); srv.close();
 if (bad.length){ console.log("moves: " + bad.length + " wrong\n  " + bad.join("\n  ")); process.exit(1); }
 console.log("moves: " + pass + "/" + pass);
