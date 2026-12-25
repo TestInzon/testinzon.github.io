@@ -1,0 +1,127 @@
+// ── On the home screen (v2.205.0) ──
+// The owner, 25 Dec 2026: "add a button in the setting to install this page
+// into the homescreen? for mobile. (but greyed out if not available on
+// their device)". This file is on every page, in the head. It
+//   · keeps Chrome's offer to install for the button in Settings, so no
+//     page ever shows a pop-up that asks people to install;
+//   · tells Settings what this device can do (state);
+//   · tints the phone's status bar like the page under it;
+//   · opened from the home screen: stops the music when the person leaves,
+//     as an app does (a browser tab may go on playing).
+// There is NO service worker, on purpose. Phones no longer need one to
+// install, and one that kept pages would leave old ones on people's phones
+// after an update. Do not add one that stores anything: tests/check-v22050.js.
+//
+// Test and Live: what gets installed opens the site it was installed from,
+// because the manifest holds no address at all. The one from Test is called
+// "13 Pages Test" and wears a band; everywhere else it is plainly 13 Pages,
+// so nothing has to change when these files go to Live.
+(function(){
+  "use strict";
+  var w = window, d = document, n = w.navigator || {}, root = d.documentElement;
+  var ua = String(n.userAgent || ""), touch = Number(n.maxTouchPoints) || 0;
+  function mq(q){ try { return !!(w.matchMedia && w.matchMedia(q).matches); } catch(e){ return false; } }
+
+  // ── the device ──
+  // An iPad calls itself a Mac, a big Android tablet calls itself Linux; both have fingers on the glass.
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1);
+  var android = /Android/i.test(ua) || (/Linux/.test(ua) && touch > 1 && mq("(pointer: coarse)"));
+  var inside = n.standalone === true || mq("(display-mode: standalone)");
+  // Another app's own browser can't add anything. On an iPhone every real browser says "Safari/".
+  function inApp(){
+    if (inside) return false;
+    return /KAKAOTALK|FBAN|FBAV|FB_IAB|Instagram|\bLine\/|NAVER\(inapp|MicroMessenger|DaumApps|; wv\)/i.test(ua) || (ios && (!/Safari\//.test(ua) || /GSA\//.test(ua)));
+  }
+  // Before iOS 16.4 only Safari could add to the home screen.
+  function oldIosBrowser(){
+    var v = /OS (\d+)_(\d+)/.exec(ua);
+    return ios && !!v && (+v[1] < 16 || (+v[1] === 16 && +v[2] < 4)) && /CriOS|FxiOS|EdgiOS|OPT\/|OPiOS|DuckDuckGo/.test(ua);
+  }
+
+  // ── Test wears its own name and icon ──
+  var test = /^testinzon\./.test(w.location.hostname);
+  function dress(){
+    if (!test) return;
+    var m = d.querySelector('link[rel="manifest"]'), a = d.querySelector('link[rel="apple-touch-icon"]'), t = d.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (m) m.setAttribute("href", "manifest-test.webmanifest");
+    if (a) a.setAttribute("href", "assets/homescreen/apple-touch-icon-test.png");
+    if (t) t.setAttribute("content", "13 Pages Test");
+  }
+  dress();
+
+  // ── the status bar's colour ──
+  // Each page writes its two colours, light and dark, in the meta tag.
+  var bar = d.querySelector('meta[name="theme-color"]');
+  function tint(){ if (bar) bar.setAttribute("content", bar.getAttribute(root.getAttribute("data-theme") === "dark" ? "data-dark" : "data-light")); }
+  tint();
+  if (bar && w.MutationObserver) new w.MutationObserver(tint).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+
+  // ── what the button in Settings can do ──
+  var offer = null, added = false, heard = [];
+  function tell(){ heard.forEach(function(f){ try { f(); } catch(e){} }); }
+  w.addEventListener("beforeinstallprompt", function(ev){ ev.preventDefault(); offer = ev; added = false; tell(); });
+  w.addEventListener("appinstalled", function(){ offer = null; added = true; tell(); });
+  function state(){
+    if (inside) return "inside";          // opened from the home screen
+    if (inApp()) return "inApp";          // inside KakaoTalk, Instagram ...
+    if (oldIosBrowser()) return "safari"; // an old iPhone, not in Safari
+    if (ios) return "ios";                // the steps
+    if (!android) return "computer";
+    if (added) return "added";            // on it already
+    return offer ? "ready" : "android";   // one tap, or the steps by the browser's menu
+  }
+  // Chrome on Android can say whether it is there already.
+  function look(){
+    if (!android || inside || !n.getInstalledRelatedApps) return;
+    try { n.getInstalledRelatedApps().then(function(l){ if (l && l.length && !offer){ added = true; tell(); } }, function(){}); } catch(e){}
+  }
+  // "accepted" | "dismissed" | "none". An offer can be used once; Chrome makes a new one when it likes.
+  function add(){
+    var o = offer; offer = null;
+    if (!o) return Promise.resolve("none");
+    try {
+      return Promise.resolve(o.prompt()).then(function(r){ return r && r.outcome ? r : o.userChoice; })
+        .then(function(r){ return (r && r.outcome) || "dismissed"; }, function(){ return "none"; });
+    } catch(e){ return Promise.resolve("none"); }
+  }
+
+  // ── a phone may close the app at any moment ──
+  // A seat in a room is held by this window (sessionStorage), so another tab can't
+  // take it. The app has one window, and the phone ends it when it likes: without
+  // this, "Return to Session" would refuse the very person whose seat it is. So the
+  // app puts the seat aside when it is left, and a new start of the app picks it up.
+  var KEEP = /^(rrgSeatToken|sdSavedRooms|sdRoundDraft|stRoundLog|stMatchLog|impMyClue|impKey:.*|impDeal:.*)$/;
+  if (inside) try {
+    var ses = w.sessionStorage, loc = w.localStorage;
+    if (!ses.getItem("tp_app")){
+      ses.setItem("tp_app", "1");
+      var was = JSON.parse(loc.getItem("tp_app_seat") || "null"), age = was ? Date.now() - was.at : -1;
+      if (age >= 0 && age < 864e5) for (var key in was.v) if (KEEP.test(key) && ses.getItem(key) === null) ses.setItem(key, String(was.v[key]));   // rooms left behind go after a day
+    }
+    var aside = function(){
+      try {
+        var v = {}, i, k;
+        for (i = 0; i < ses.length; i++){ k = ses.key(i); if (KEEP.test(k)) v[k] = ses.getItem(k); }
+        if (v.rrgSeatToken) loc.setItem("tp_app_seat", JSON.stringify({ at: Date.now(), v: v })); else loc.removeItem("tp_app_seat");
+      } catch(e){}
+    };
+    d.addEventListener("visibilitychange", function(){ if (d.hidden) aside(); });
+    w.addEventListener("pagehide", aside);
+  } catch(e){}
+
+  // ── music stops when the person leaves the app, and goes on when they come back ──
+  if (inside && w.HTMLMediaElement){
+    var play = w.HTMLMediaElement.prototype.play, known = [], waiting = [];
+    w.HTMLMediaElement.prototype.play = function(){
+      if (known.indexOf(this) < 0) known.push(this);
+      if (d.hidden){ if (waiting.indexOf(this) < 0) waiting.push(this); return Promise.resolve(); }
+      return play.apply(this, arguments);
+    };
+    d.addEventListener("visibilitychange", function(){
+      if (d.hidden) known.forEach(function(a){ if (!a.paused){ waiting.push(a); a.pause(); } });
+      else waiting.splice(0).forEach(function(a){ try { var p = play.call(a); if (p && p.catch) p.catch(function(){}); } catch(e){} });
+    });
+  }
+
+  w.TPHomeScreen = { state: state, add: add, look: look, ios: ios, phone: ios || android, inside: inside, onChange: function(f){ heard.push(f); } };
+})();

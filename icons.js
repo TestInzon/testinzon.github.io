@@ -12,7 +12,7 @@
     "panel.settings": "gear", "panel.gameMusic": "music", "panel.account": "user", "panel.signin": "key",
     "panel.signout": "signout", "panel.addSwitch": "plus", "panel.accountPage": "user", "panel.delete": "trash",
     "theme.section": "contrast", "theme.light": "sun", "theme.dark": "moon", "theme.auto": "contrast", "lang.section": "globe",
-    "ach.title": "medal", "set.appearanceH": "contrast", "set.musicH": "music", "set.sfxH": "sound", "set.stop": "stop",
+    "ach.title": "medal", "set.appearanceH": "contrast", "set.hsH": "phone", "set.musicH": "music", "set.sfxH": "sound", "set.stop": "stop",
     "set.privacyH": "chart", "set.versesT": "book", "set.wordsT": "search", "set.achT": "medal",
     "set.statusT": "online", "set.notifyH": "bell", "set.notifyT": "bell",
     "set.accountH": "user", "acct.youH": "key", "acct.statusH": "online", "status.section": "online", "fo.title": "users", "fo.all": "users", "fo.invite": "plus", "fo.addFriend": "plus", "acct.signOutH": "signout", "set.openAccount": "user", "set.devicesH": "users", "set.addAccount": "plus",

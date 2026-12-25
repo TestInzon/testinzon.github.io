@@ -34,12 +34,15 @@
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.204.0">
-<link rel="stylesheet" href="status.css?v=2.204.0">
-<link rel="stylesheet" href="icons.css?v=2.204.0">
-<script src="icons.js?v=2.204.0"></script>
-<script src="ach-toast.js?v=2.204.0"></script>
+<link rel="apple-touch-icon" href="assets/homescreen/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="13 Pages">
+<meta name="theme-color" content="#F7FAFC" data-light="#F7FAFC" data-dark="#0D141B">
+<link rel="stylesheet" href="app.css?v=2.205.0">
+<link rel="stylesheet" href="status.css?v=2.205.0">
+<link rel="stylesheet" href="icons.css?v=2.205.0">
+<script src="icons.js?v=2.205.0"></script>
+<script src="ach-toast.js?v=2.205.0"></script>
 <script>
 // v2.73.1: old links to Settings' Account panel (settings.html#account,
 // from bookmarks or a cached page) go to the Account page's accounts
@@ -99,18 +102,19 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.204.0">
-<script src="nav-groups.js?v=2.204.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.205.0">
+<script src="nav-groups.js?v=2.205.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.204.0">
-<script src="sfx.js?v=2.204.0"></script>
-<script src="plain.js?v=2.204.0"></script>
-<script src="conn.js?v=2.204.0"></script>
-<script src="leave-seat.js?v=2.204.0"></script>
-<script src="tally.js?v=2.204.0"></script>
-<script src="fresh.js?v=2.204.0"></script>
-<script src="liquid-glass.js?v=2.204.0" defer></script>
-<script src="visits.js?v=2.204.0" async></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.205.0">
+<script src="sfx.js?v=2.205.0"></script>
+<script src="plain.js?v=2.205.0"></script>
+<script src="conn.js?v=2.205.0"></script>
+<script src="leave-seat.js?v=2.205.0"></script>
+<script src="tally.js?v=2.205.0"></script>
+<script src="fresh.js?v=2.205.0"></script>
+<script src="liquid-glass.js?v=2.205.0" defer></script>
+<script src="homescreen.js?v=2.205.0"></script>
+<script src="visits.js?v=2.205.0" async></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -137,6 +141,18 @@
     <button type="button" class="theme-seg-btn" data-lang-value="ko">한국어</button>
   </div>
   <p class="note" id="langStatus"></p>
+</div>
+
+<!-- v2.205.0 (the owner, 25 Dec 2026): 13 Pages on the phone's home screen.
+     What each device can do is worked out in homescreen.js. -->
+<div class="panel" id="homeScreenPanel">
+  <h2 data-i18n="set.hsH">On your phone</h2>
+  <div class="setting-row">
+    <div class="setting-text"><b data-i18n="set.hsT">Add to Home Screen</b><span id="hsWhy"></span></div>
+    <button type="button" class="hs-btn" id="hsBtn" disabled></button>
+  </div>
+  <div class="hs-steps" id="hsSteps" hidden></div>
+  <p class="note" id="hsStatus" role="status"></p>
 </div>
 
 <div class="panel" id="musicSettingsPanel">
@@ -222,13 +238,13 @@
   <p data-i18n="credit.art">Partial artwork created with Grok</p>
 </footer>
 
-<script src="firebase-config.js?v=2.204.0"></script>
+<script src="firebase-config.js?v=2.205.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.204.0"></script>
+<script src="safe.js?v=2.205.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.204.0"></script>
-<script src="app-common.js?v=2.204.0"></script>
+<script src="status.js?v=2.205.0"></script>
+<script src="app-common.js?v=2.205.0"></script>
 <script>
 "use strict";
 // ── Settings ──
@@ -421,6 +437,9 @@ window.__rrgStatusSaved = function(st){
 // (RRG.enableDeviceNotifications); a refusal drops the switch
 // back off and the note below says how to re-allow it.
 function renderNotifySetting(){
+  // No phone's browser lets an open page pop up a notice (it takes a service
+  // worker), so the switch doesn't promise it there. The account's choice stays.
+  if (TPHomeScreen.phone){ $("setDeviceNotify").disabled = true; $("setDeviceNotify").checked = false; $("notifyStatus").textContent = RRG.t("set.notifyPhone"); return; }
   if (document.activeElement !== $("setDeviceNotify")) $("setDeviceNotify").checked = RRG.notifyPref();
 }
 $("setDeviceNotify").addEventListener("change", async function(){
@@ -442,6 +461,50 @@ $("setDeviceNotify").addEventListener("change", async function(){
         : RRG.t("set.notifyNoAnswer");
   }
 });
+// ── On your phone (v2.205.0) ──
+// One button, six answers (TPHomeScreen.state): one tap where the browser can
+// do it, the steps where only the person can, greyed out with the reason where
+// neither can. It never asks by itself.
+const hs = { open: false, msg: "", fresh: false };
+function hsStepsHTML(st){
+  const step = function(key){ return "<li>" + RRG.t(key).replace("{share}", '<span class="tp-ic tp-ic-share hs-share" aria-hidden="true"></span>') + "</li>"; };
+  const ios = st === "ios";
+  return "<ol>" + [1, 2, 3].map(function(i){ return step("set.hs." + (ios ? "ios" : "android") + i); }).join("") + "</ol>" +
+    (ios ? '<p class="note">' + RRG.t("set.hs.iosNote") + "</p>" : "");
+}
+function renderHomeScreen(){
+  const st = TPHomeScreen.state(), steps = st === "ios" || st === "android", copy = st === "inApp" || st === "safari";
+  const btn = $("hsBtn"), box = $("hsSteps");
+  if (!steps) hs.open = false;
+  $("hsWhy").textContent = RRG.t(st === "added" && hs.fresh ? "set.hs.added" : "set.hs." + (st === "inApp" && !TPHomeScreen.ios ? "inAppAndroid" : st === "inside" && TPHomeScreen.ios ? "insideIos" : st) + "Why");
+  btn.textContent = RRG.t(steps ? (hs.open ? "set.hs.hide" : "set.hs.show") : st === "inside" || st === "added" ? "set.hs.done" : "set.hs.add");
+  btn.disabled = !(steps || st === "ready");
+  btn.classList.toggle("primary", st === "ready");
+  if (steps){ btn.setAttribute("aria-expanded", hs.open ? "true" : "false"); btn.setAttribute("aria-controls", "hsSteps"); }
+  else { btn.removeAttribute("aria-expanded"); btn.removeAttribute("aria-controls"); }
+  const html = hs.open ? hsStepsHTML(st) : copy ? '<button type="button" class="small" id="hsCopyBtn">' + RRG.label("set.hs.copy") + "</button>" : "";
+  if (box.dataset.sig !== html){ box.dataset.sig = html; box.innerHTML = html; }
+  box.hidden = !html;
+  $("hsStatus").textContent = hs.msg ? RRG.t(hs.msg) : "";
+}
+$("hsBtn").addEventListener("click", function(){
+  if (TPHomeScreen.state() !== "ready"){ hs.open = !hs.open; hs.msg = ""; renderHomeScreen(); return; }
+  hs.msg = "";
+  TPHomeScreen.add().then(function(r){
+    // "accepted" only means the phone has begun; it says itself when it is there
+    if (TPHomeScreen.state() !== "added") hs.msg = r === "accepted" ? "set.hs.adding" : r === "dismissed" ? "set.hs.notNow" : "";
+    if (r === "none") hs.open = true;
+    renderHomeScreen();
+  });
+});
+$("hsSteps").addEventListener("click", function(ev){
+  if (!ev.target.closest || !ev.target.closest("#hsCopyBtn")) return;
+  copyText(window.location.href.split(/[?#]/)[0]).then(function(ok){ hs.msg = ok ? "set.hs.copied" : ""; renderHomeScreen(); });
+});
+TPHomeScreen.onChange(function(){
+  if (TPHomeScreen.state() === "added"){ if (hs.msg === "set.hs.adding"){ hs.fresh = true; if (window.TPSfx) TPSfx.play("confirm"); } hs.msg = ""; }
+  renderHomeScreen();
+});
 document.addEventListener("click", function(ev){
   const t = ev.target;
   if (!t || !t.closest) return;
@@ -452,7 +515,7 @@ document.addEventListener("click", function(ev){
 $("openAccountBtn").addEventListener("click", function(){ window.location.href = "account.html"; });
 renderShell();
 RRG.applyI18n(document);
-document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); renderTrackList(); });
+document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); renderTrackList(); renderHomeScreen(); renderNotifySetting(); });
 document.addEventListener("click", function(ev){
   const t = ev.target;
   if (!t || !t.closest) return;
@@ -460,6 +523,8 @@ document.addEventListener("click", function(ev){
   if (lb) $("langStatus").textContent = RRG.t("set.langSaved", { name: lb.getAttribute("data-lang-value") === "ko" ? "한국어" : "English" });
 });
 renderMusicSettings();
+renderHomeScreen();
+TPHomeScreen.look();
 renderNotifySetting();
 renderAchievementsSetting();
 renderStatusSetting();

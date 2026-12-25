@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.205.0] — 2026-12-25 AEDT — 13 Pages on your phone's home screen
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: "add a button in the setting to install this page into the homescreen? for mobile. (but greyed out if not available on their device)". **Files:** homescreen.js (NEW, on every page), manifest.webmanifest and manifest-test.webmanifest (NEW), assets/homescreen/ (NEW), tools/build-homescreen-icons.py (NEW), settings.html, index.html, app-common.js, app.css, icons.css, icons.js, leave-seat.js, the head of every page, tests/check-v22050.js (NEW) and four older checks that list the site's files. EN + KO. No Firebase change.
+
+- **Settings, On your phone:** Android with Chrome adds it in one tap. iPhone, iPad and other browsers get three short steps under the button. Greyed out, with the reason, on a computer, when it is there already, and inside KakaoTalk, Instagram and the like, where a button copies the link for Safari or Chrome. Nothing ever pops up to ask.
+- **Test and Live:** the manifests hold no address, so what is installed from a site opens that site. On Test it is called "13 Pages Test" and its icon has a TEST band; on Live it is plainly 13 Pages, with nothing to change by hand.
+- **No service worker:** phones no longer need one, and one that kept pages could leave old ones on people's phones. The check stops anyone adding one.
+- **Opened from the home screen:** the status bar takes the page's colour; the music stops when the person leaves and goes on when they come back; when the phone closes the app during a room, Return to Session brings them back to their seat (it was refused before, as if another tab had it).
+- **Google on an iPhone's home screen** may never send word back, so the page no longer waits for it: it says how to go on by email.
+- **Fixed on the way:** Return to Session on Home opened the game's card instead of the session. Device notifications promised pop-ups on phones, which phones don't allow an open page: the switch says so there. One message told people to reload, which an app has no button for.
+- **Not tried:** real phones.
+
 ## 🚀 [2.204.0] — 2026-12-25 AEDT — A small status line, and friends see what you're doing
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: "make the changing status section be a lot smaller", Edit mode "at the other end of Your profile", "allow changing status in the Profile page", and "let it dynamically change to Studying in Origin or Being Fast & Victorious or Stamping the Word". **Files:** status.js, status.css, app-common.js, app.css, conn.js, origin.html, profile.html, settings.html, account.html, friends.html, home.html, stamp.html, fast-victorious.html, impostor.html, tests/check-v22040.js (NEW), check-v2731.js, check-v2750.js, check-v2820.js, check-v21740.js. EN + KO. No Firebase change.

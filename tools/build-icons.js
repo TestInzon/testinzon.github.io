@@ -42,6 +42,9 @@ const ICONS = {
   minus:    "<path d='M5 12h14'/>",
   plus:     "<path d='M12 5v14M5 12h14'/>",
   trash:    "<path d='M4 6.5h16'/><path d='M9 6.5V4.5h6v2'/><path d='M6 6.5l1 13a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5l1-13'/><path d='M10 10.5v6M14 10.5v6'/>",
+  phone:    "<rect x='6.5' y='2.5' width='11' height='19' rx='2.5'/><path d='M10.5 18h3'/>",
+  // the iPhone's own Share sign, as people see it in Safari
+  share:    "<path d='M12 14.5V2.8M8.2 6.4L12 2.6l3.8 3.8'/><path d='M8 10H6.5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16'/>",
   copy:     "<rect x='8.5' y='8.5' width='12' height='12' rx='2'/><path d='M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3'/>",
   send:     "<path d='M21 3L10.5 13.5'/><path d='M21 3l-6.5 18-4-7.5L3 9.5z'/>",
   inbox:    "<path d='M3 13.5h5l1.5 2.5h5l1.5-2.5h5'/><path d='M5.5 5h13l2.5 8.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5.5z'/>",

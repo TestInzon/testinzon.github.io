@@ -3591,8 +3591,39 @@ const RRG_STRINGS = {
   "set.achHidden":     { en: "Saved — your achievements are hidden from friends. You always see your own.", ko: "저장했어요 — 업적이 친구에게 숨겨져요. 내 업적은 항상 내가 볼 수 있어요." },
   "set.statusT":       { en: "Online status", ko: "온라인 상태" },
   "set.statusSub":     { en: "Choose how friends see you.", ko: "친구에게 어떻게 보일지 골라요." },
+  /* v2.205.0: 13 Pages on the home screen (homescreen.js) */
+  "set.hsH": { en: "On your phone", ko: "휴대폰에서" },
+  "set.hsT": { en: "Add to Home Screen", ko: "홈 화면에 추가" },
+  "set.hs.add": { en: "Add", ko: "추가" },
+  "set.hs.show": { en: "Show me how", ko: "방법 보기" },
+  "set.hs.hide": { en: "Hide steps", ko: "방법 닫기" },
+  "set.hs.done": { en: "Added", ko: "추가됨" },
+  "set.hs.readyWhy": { en: "Opens from its own icon, like an app, without the browser's bars.", ko: "아이콘을 누르면 브라우저 주소창 없이 앱처럼 열려요." },
+  "set.hs.androidWhy": { en: "Opens from its own icon, like an app, without the browser's bars.", ko: "아이콘을 누르면 브라우저 주소창 없이 앱처럼 열려요." },
+  "set.hs.iosWhy": { en: "Opens from its own icon, like an app, without the browser's bars.", ko: "아이콘을 누르면 브라우저 주소창 없이 앱처럼 열려요." },
+  "set.hs.addedWhy": { en: "It's on your home screen already. Open it from there.", ko: "이미 홈 화면에 있어요. 거기에서 여세요." },
+  "set.hs.insideWhy": { en: "You opened 13 Pages from your home screen.", ko: "홈 화면에서 13 Pages를 열었어요." },
+  "set.hs.insideIosWhy": { en: "You opened 13 Pages from your home screen. Invite links open in your browser, so join a room here with its code.", ko: "홈 화면에서 13 Pages를 열었어요. 초대 링크는 브라우저에서 열리니, 여기서는 방 코드로 들어가세요." },
+  "set.hs.computerWhy": { en: "For phones and tablets. Open Settings on yours to add it.", ko: "휴대폰과 태블릿용이에요. 휴대폰에서 설정을 열어 추가하세요." },
+  "set.hs.inAppWhy": { en: "This page is open inside another app, which can't add it. Open it in Safari first.", ko: "지금은 다른 앱 안에서 열려 있어 추가할 수 없어요. 먼저 Safari에서 여세요." },
+  "set.hs.inAppAndroidWhy": { en: "This page is open inside another app, which can't add it. Open it in Chrome first.", ko: "지금은 다른 앱 안에서 열려 있어 추가할 수 없어요. 먼저 Chrome에서 여세요." },
+  "set.hs.safariWhy": { en: "On this iPhone only Safari can add it. Open this page in Safari first.", ko: "이 iPhone에서는 Safari에서만 추가할 수 있어요. 먼저 Safari에서 이 페이지를 여세요." },
+  "set.hs.ios1": { en: "Tap {share} <b>Share</b>. If you can't see it, open the browser's menu beside the address first.", ko: "{share} <b>공유</b>를 누르세요. 안 보이면 먼저 주소 옆의 브라우저 메뉴를 여세요." },
+  "set.hs.ios2": { en: "Choose <b>Add to Home Screen</b>. If it isn't there, scroll down or show more of the list.", ko: "<b>홈 화면에 추가</b>를 고르세요. 안 보이면 목록을 내리거나 더 펼치세요." },
+  "set.hs.ios3": { en: "Tap <b>Add</b>, then open 13 Pages from your home screen.", ko: "<b>추가</b>를 누른 뒤, 홈 화면에서 13 Pages를 여세요." },
+  "set.hs.iosNote": { en: "The one on your home screen starts fresh, so sign in there once more. What you did as a guest stays in this browser.", ko: "홈 화면에서 연 13 Pages는 새로 시작하니 거기서 한 번 더 로그인하세요. 게스트로 한 것은 이 브라우저에 남아요." },
+  "set.hs.android1": { en: "Open the browser's menu, the three dots or lines.", ko: "점 세 개나 줄 세 개로 된 브라우저 메뉴를 여세요." },
+  "set.hs.android2": { en: "Find <b>Install</b> or <b>Add to Home screen</b> and tap it. If it isn't there, look under More.", ko: "<b>설치</b> 또는 <b>홈 화면에 추가</b>를 고르세요. 안 보이면 더보기를 여세요." },
+  "set.hs.android3": { en: "Confirm, then open 13 Pages from your home screen.", ko: "확인을 누른 뒤, 홈 화면에서 13 Pages를 여세요." },
+  "set.hs.adding": { en: "Your phone is adding it. This can take a moment.", ko: "휴대폰이 추가하고 있어요. 잠시 걸릴 수 있어요." },
+  "set.hs.added": { en: "Added. Look for 13 Pages on your home screen.", ko: "추가했어요. 홈 화면에서 13 Pages를 찾아보세요." },
+  "set.hs.notNow": { en: "Not added. You can add it here whenever you like.", ko: "추가하지 않았어요. 원할 때 여기서 추가할 수 있어요." },
+  "set.hs.copy": { en: "Copy the link", ko: "링크 복사" },
+  "set.hs.copied": { en: "Copied. Paste it into the address bar there.", ko: "복사했어요. 거기 주소창에 붙여 넣으세요." },
+  "set.notifyPhone": { en: "Phones and tablets can't show these pop-ups. Requests and invites still show inside 13 Pages.", ko: "휴대폰과 태블릿에서는 이 팝업을 띄울 수 없어요. 요청과 초대는 13 Pages 안에서 그대로 보여요." },
+  "google.homeApp": { en: "Still here after Google closes? Use your email instead. No password yet? In Sign in, “Forgot or never set a password?” makes one for the same account.", ko: "Google 창이 닫혔는데 아직 이 화면인가요? 이메일로 들어오세요. 비밀번호가 없다면 로그인 화면의 “비밀번호를 잊었거나 만든 적이 없나요?”에서 같은 계정에 비밀번호를 만들 수 있어요." },
   "set.notifyH":       { en: "Notifications", ko: "알림" },
-  "set.notifyNote": { en: "A pop-up on this device when a friend sends you a request or an invite, while the site is open in a tab. On an iPhone, add the site to your Home Screen first.", ko: "사이트가 탭에 열려 있는 동안, 친구가 요청이나 초대를 보내면 이 기기에 팝업으로 알려요. iPhone에서는 먼저 사이트를 홈 화면에 추가하세요." },
+  "set.notifyNote": { en: "A pop-up on this device when a friend sends you a request or an invite, while the site is open in a tab.", ko: "사이트가 탭에 열려 있는 동안, 친구가 요청이나 초대를 보내면 이 기기에 팝업으로 알려요." },
   "set.notifyT":       { en: "Device notifications", ko: "기기 알림" },
   "set.notifySub":     { en: "Pop up on this device for friend requests and game invites.", ko: "친구 요청이나 게임 초대가 오면 이 기기에 팝업으로 알려요." },
   "set.notifyOffStatus": { en: "Saved — device notifications are off. The badges still count as always.", ko: "저장했어요 — 기기 알림이 꺼져 있어요. 배지는 평소처럼 계속 세요." },
@@ -3890,7 +3921,7 @@ const RRG_STRINGS = {
   "sd.metaWords":      { en: "{label} · {n} words", ko: "{label} · {n}단어", one: "{label} · {n} word" },
   /* ── v2.29.4: the Bible-data recovery (the NaN pickers bug) ── */
   "sd.transLoading":   { en: "Loading the Word…", ko: "말씀을 불러오는 중…" },
-  "sd.transLoadFailed": { en: "The Bible text couldn't load — check your connection, then reload the page.", ko: "성경 본문을 불러오지 못했어요 — 연결을 확인한 뒤 페이지를 새로고침하세요." },
+  "sd.transLoadFailed": { en: "The Bible text couldn't load. Check your connection, then open this page again from Home.", ko: "성경 본문을 불러오지 못했어요. 연결을 확인한 뒤 홈에서 이 페이지를 다시 여세요." },
   "sd.countCorrect":   { en: "Correct", ko: "맞힘" },
   "sd.countMissed":    { en: "Missed", ko: "놓침" },
   "sd.countMisspelt":  { en: "Misspelt", ko: "오타" },
@@ -6076,7 +6107,19 @@ RRG.signInWithGoogle = async function(){
   // The owner has more than one Google account; always offer the chooser.
   provider.setCustomParameters({ prompt: "select_account" });
   try {
-    await RRG._auth.signInWithPopup(provider);
+    const popup = RRG._auth.signInWithPopup(provider);
+    // v2.205.0: opened from an iPhone's home screen, Google shows in a window
+    // of its own that may never send word back, not even that it was closed.
+    // So don't wait for it: say the other way in. If word does come, the page
+    // goes on by itself.
+    if (window.TPHomeScreen && TPHomeScreen.inside && TPHomeScreen.ios){
+      const first = await Promise.race([popup, new Promise(function(r){ setTimeout(r, 1500, "waiting"); })]);
+      if (first === "waiting"){
+        popup.catch(function(e){ if (e && e.code === "auth/account-exists-with-different-credential") RRG.stashPendingGoogleLink(e); });
+        return { status: "waiting", message: rrgT("google.homeApp") };
+      }
+    }
+    await popup;
     // Success needs nothing here: onAuthStateChanged loads the
     // account and the page routes — the same path as a password.
     return { status: "signed-in" };
@@ -8281,7 +8324,8 @@ function rrgWireGameCards(){
     if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     const t = ev.target;
     const a = t && t.closest ? t.closest("a, [data-game]") : null;
-    if (!a) return;
+    // "Return to Session" goes straight back in: from the home screen it is the only way back
+    if (!a || a.classList.contains("tb-session")) return;
     const key = rrgGameKeyForLink(a);
     if (!key) return;
     ev.preventDefault();

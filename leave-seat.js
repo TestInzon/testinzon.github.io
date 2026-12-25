@@ -39,7 +39,7 @@
     // invites on their way in or out, the passage they came to study, a guest on the way to an account (this tab)
     tab: ["rrgCreateInvite", "rrgJoinInvite", "tpStudyPassage", "tpStampPractice", "rrgCementGuest", "rrgNoAutoHome"],
     // the device: the invites they sent, a half-made Google link, and switches whose account copy comes back on sign-in
-    device: ["rrgSentInvites", "rrgPendingGoogleLink", "tp_show_achievements", "tp_show_status", "tp_device_notifications"]
+    device: ["tp_app_seat", "rrgSentInvites", "rrgPendingGoogleLink", "tp_show_achievements", "tp_show_status", "tp_device_notifications"]
   };
   // Copies of what the account keeps: "tp_of|<name>" says whose each is.
   var COPIES = { fvBest: ["tp_pb|*"], "*": ["tp_acct_{}"] };
