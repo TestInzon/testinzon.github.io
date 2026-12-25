@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.303.0] — 2026-12-26 AEDT — Maggie's softer picture
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "this is the updated character sheet for Maggie where her feathers are softened and more natural". **Files:** avatars/magpie.png, the address of the ten head pictures (?v=6) in app-common.js, shells.js, index.html, origin.html, fast-victorious.html, stamp.html, tests/check-v22080.js. No Firebase change.
+
+- Maggie's head picture comes from the new sheet: fine, soft feathers without drawn lines. Same size and place in the circle as before, so she still lines up with the other nine.
+- Her pictures in other colours and eye colours (avatars/looks/) and her 3D model follow.
+
 ## 🚀 [2.300.0] — 2026-12-26 AEDT — Light, Dark, Auto and English, 한국어 slide where it can be seen
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "maybe apply the sliding to the light dark auto selector. to the EN to KR language selector. these ones also look like sliders fit". **Files:** soft.js, app-common.js, origin.html, app.css, review-page.js, the three games' chat sheet, tests/check-v22890.js, tests/swaps.mjs. No Firebase change.

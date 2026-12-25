@@ -452,7 +452,7 @@
     if (!calm){ calm = Date.now(); return; }
     if (Date.now() - calm >= 1600) popShow();
   }
-  function saying(){ return '<li><img src="avatars/turtle.png?v=5" alt="" width="40" height="40"><span>' + esc(w("pop1")) + '</span></li><li><img src="avatars/looks/koala-sun.webp" alt="" width="40" height="40"><span>' + esc(w("pop2")) + "</span></li>"; }
+  function saying(){ return '<li><img src="avatars/turtle.png?v=6" alt="" width="40" height="40"><span>' + esc(w("pop1")) + '</span></li><li><img src="avatars/looks/koala-sun.webp" alt="" width="40" height="40"><span>' + esc(w("pop2")) + "</span></li>"; }
   function popShow(){
     var room = inRoom(), el = document.createElement("div"), back = document.activeElement;
     el.className = "tc-backdrop sh-pop"; el.id = "shPop";
