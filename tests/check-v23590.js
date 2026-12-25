@@ -1,0 +1,62 @@
+// check-v23590 — v2.359.0 · the twenty accessories of My house: the same in the wardrobe, in the pictures and in 3D; several
+// at once by where they sit; and what is put on is what was in the hand at the press, however late the answer comes.
+// node tests/check-v23590.js
+const fs = require("fs"), path = require("path"), { pathToFileURL } = require("url"), { registerHooks } = require("module"), root = path.join(__dirname, "..");
+let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : (fail++, console.log("FAIL  " + n + (x === undefined ? "" : "  " + JSON.stringify(x).slice(0, 300)))); };
+const read = f => fs.readFileSync(path.join(root, f), "utf8"), has = f => fs.existsSync(path.join(root, f));
+require(path.join(root, "shells.js")); const C = globalThis.TPShellsCore, IDS = Object.keys(C.COLS), ho = read("house.js"), sh = read("shells.js");
+const all = IDS.flatMap(id => C.pieces(id).map(p => [id, p]));
+
+// 1. Two for each of the ten, at one price, each with a name, a line and its colour, in both languages
+check("two for each of the ten", IDS.length === 10 && IDS.every(id => C.pieces(id).length === 2) && new Set(all.map(a => a[1])).size === 20);
+check("120 each, and none for another character", all.every(([id, p]) => C.price("a-" + id + "-" + p) === 120 && IDS.every(o => o === id || !C.price("a-" + o + "-" + p))));
+const names = Object.fromEntries([...ho.matchAll(/^    ([a-z]+): \["([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)"\]/gm)].map(m => [m[1], m.slice(2)]));
+check("a name and a line of its own, in both", all.every(([, p]) => names[p] && /[가-힣]/.test(names[p][1]) && /[가-힣]/.test(names[p][3]) && !/[가-힣]/.test(names[p][0] + names[p][2])) && new Set(all.map(a => names[a[1]][2])).size === 20, all.filter(a => !names[a[1]]));
+check("no name says a colour: each comes in five", all.every(([, p]) => !/\b(red|blue|green|yellow|pink)\b/i.test(names[p][0]) && !/빨간|파란|초록|노란|분홍/.test(names[p][1])));
+const OWN = (/var OWN = (\{[\s\S]*?\});/.exec(ho) || [])[1]; const own = Function("return " + OWN)(); check("the dot of its own colour shows that colour", IDS.every(id => /^#/.test(own.own[id])) && all.every(([, p]) => /^#[0-9a-f]{6}$/.test(own[p])));
+
+// 2. Every picture is there, small and for the close look
+const files = C.wearFiles(), gone = files.filter(f => !has(f)); check("every picture they are put together from", files.length > 390 && !gone.length, gone.slice(0, 5));
+const fat = files.filter(f => has(f) && fs.statSync(path.join(root, f)).size > (/big/.test(f) ? 70000 : 26000)); check("light enough for a weak line", !fat.length, fat);
+check("the close look at a face shows what is on", /TPWear\.big\(id, l\)/.test(read("character.js")));
+
+// 3. By where they sit: never two on one place, never nothing on, and taking off gives back what was there
+const combos = id => { const P = C.pieces(id), out = [];
+  for (const on of [[], [P[0]], [P[1]], P]) for (const off of ["", id]) for (const c of ["own", C.COLS[id][0]]) out.push({ acc: Object.fromEntries(on.map(p => ["a-" + id + "-" + p, c])), off, col: c === "own" ? "" : "c-" + id + "-" + c });
+  return out; };
+check("never two on one place, never nothing", IDS.every(id => combos(id).every(l => { const w = C.wearing(id, l), at = w.map(q => C.at(id, q[0])); return w.length && new Set(at).size === at.length; })));
+check("putting one on leaves what doesn't stand in its way", IDS.every(id => C.pieces(id).every(p => { const o = C.pieces(id).find(x => x !== p), w = C.dress(C.dress({}, id, o, ""), id, p, "sky"); return w.acc[p] === "sky" && !!w.acc[o] === C.apart(id, p, o); })));
+check("on and off again is as before", IDS.every(id => C.pieces(id).every(p => JSON.stringify(C.undress(C.dress({ col: "sun" }, id, p, ""), id, p)) === '{"col":"sun"}')));
+check("only what is owned is told to others", JSON.stringify(C.lookOf({ owned: { "a-koala-crown": 120 }, worn: { koala: { acc: { crown: "sun", beanie: "own", lamp: "own" } } } }, "koala")) === '{"acc":{"a-koala-crown":"own"}}');
+check("what isn't an accessory shows nothing", C.face("koala", { acc: { "a-koala-lamp": "own", "a-turtle-garland": "own", "__proto__": "own" } }) === "");
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, bots = IDS.flatMap(id => Array.from({ length: 60 }, () => [id, C.botLook({}, id, rnd)]));
+check("bots wear them too, only their own and only what exists", bots.every(([id, l]) => Object.keys(l.acc || {}).every(k => C.price(k) === 120 && k.split("-")[1] === id) && C.wearing(id, l).length) && bots.filter(b => b[1].acc).length > 350 && bots.some(b => !b[1].acc));
+
+// 4. The press: tab, character, piece and colour are taken when the button is pressed
+{
+  const src = ho.slice(ho.indexOf("  function press(){"), ho.indexOf("  function failed("));
+  const run = Function("C", `let tab = "garage", who = "turtle", pick = { garage: "glider", wardrobe: "sunhat", col: "own" }; function item(){ return "x"; }\n${src}\nreturn { press, to: (t, w, g, p, c) => { tab = t; who = w; pick = { garage: g, wardrobe: p, col: c }; } };`)(C);
+  let p = run.press(), h = {}; run.to("wardrobe", "koala", "car", "crown", "sun"); p.on(h); check("a late answer: the vehicle that was bought is the one that is ridden", h.ride === "glider" && Object.keys(h.worn || {}).length === 0 && !p.still(), h);
+  run.to("wardrobe", "turtle", "car", "sunhat", "sky"); p = run.press(); h = { owned: { "c-turtle-sky": 40 } }; run.to("wardrobe", "turtle", "car", "garland", "lav"); p.on(h); check("a late answer: the piece and the colour of the press", JSON.stringify(h.worn) === '{"turtle":{"acc":{"sunhat":"sky"}}}', h);
+  run.to("wardrobe", "turtle", "car", "sunhat", "own"); p = run.press(); run.to("garage", "koala", "car", "crown", "own"); p.off(h); check("a late answer: the piece of the press comes off", Object.keys(h.worn).length === 0, h); 
+  check("every answer goes through it", !/T\.(buy|wear)\([^;]*\b(pick|tab|who)\b/.test(ho) && (ho.match(/T\.(buy|wear)\(/g) || []).length === (ho.match(/T\.(buy\(it, p\.on\)|wear\(p\.(on|off)\))/g) || []).length);
+}
+
+// 5. In 3D: all twenty, worn by the same rules, light enough for ten in a race
+registerHooks({ resolve: (s, c, next) => s === "three" ? { url: pathToFileURL(path.join(root, "vendor/three-0.160.0.module.min.js")).href, shortCircuit: true } : next(s, c) });
+const quiet = () => new Proxy(function(){}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === "width" ? 10 : quiet(), apply: () => quiet(), set: () => true });
+const element = () => ({ width: 1, height: 1, style: {}, getContext: quiet, addEventListener(k, f){ if (k === "load") setTimeout(() => f.call(this)); }, removeEventListener(){} });
+globalThis.document = { createElement: element, createElementNS: element }; globalThis.self = globalThis;
+(async () => {
+  const url = f => pathToFileURL(path.join(root, f)).href, c3 = read("characters3d.js"), o3 = read("characters3d-own.js"), v = (c3.match(/characters3d-own\.js(\?v=\d+)/) || [])[1];
+  check("one address for the shared part, so it is fetched once", new RegExp("characters3d-own\\.js\\" + v + "'").test(read("characters3d-more.js")));
+  const O = await import(url("characters3d-own.js") + v), M = await import(url("characters3d-more.js") + (o3.match(/characters3d-more\.js(\?v=\d+)/) || [])[1]);
+  const keys = all.map(a => a.join("-")); check("all twenty in 3D, and no others", keys.every(k => M.PIECES[k]) && Object.keys(M.PIECES).length === 20, keys.filter(k => !M.PIECES[k]));
+  await O.needs({ acc: {} }); const NAME = Object.fromEntries([...o3.matchAll(/\b([a-z]+): '([a-z]+)'/g)].map(m => [m[1], m[2]]));
+  const odd = []; for (const id of IDS) for (const l of combos(id)) { const a = C.wearing(id, l).map(q => q[0]), b = O.wearing(NAME[id], l); if (a.includes("own") !== b.own || a.length !== b.acc.length + (b.own ? 1 : 0)) odd.push([id, l, a, b.own, b.acc.length]); }
+  check("the same pieces on in the picture and in 3D", !odd.length, odd[0]);
+  const heavy = []; let sum = 0; for (const k of keys) for (const light of [false, true]) { const B = new O.Model(light); M.PIECES[k].make(B); const n = B.done().index.count / 3; if (light) sum += n; if (n > (light ? 2600 : 11000) || n < 60) heavy.push([k, light, n]); }
+  check("light enough: 11,000 triangles near, 2,600 in a full race", !heavy.length && sum / 20 < 1500, [heavy, sum / 20]);
+  check("each says which colours change", keys.every(k => Array.isArray(M.PIECES[k].dyes) && M.PIECES[k].dyes.length));
+  console.log((fail ? "FAILED" : "OK") + ` check-v23590: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
+})().catch(e => { console.log("FAIL  " + (e && e.stack || e)); process.exit(1); });

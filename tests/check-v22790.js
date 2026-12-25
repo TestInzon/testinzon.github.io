@@ -89,7 +89,7 @@ check("what isn't an eye colour shows nothing", C.face("koala", { eye: "red" }) 
 check("free, and never in the house", !/eye/i.test(JSON.stringify([P, C.RIDES])) && C.price("eye-blue") === 0 && !("eye" in C.lookOf({ worn: { koala: { eye: "blue" } } }, "koala")));
 check("every set-up hands the eyes on", ["index.html", "profile.html", "fast-victorious.html", "stamp.html"].every(f => /getEye\(\)/.test(read(f))) && /k === eye/.test(read("character.js")));
 // 9. Two presses, no real money, no luck
-check("a second press that names the price", /a === "get"\)\{ asking = it/.test(ho) && /if \(asking !== it\) return; b\.disabled = true;\s*\n\s*T\.buy\(it, use\)/.test(ho)); check("every change in a transaction", !/\/house"\)\.(set|update)\(/.test(sh + ho + app) && /\/house"\)\.transaction\(/.test(sh));
+check("a second press that names the price", /a === "get"\)\{ asking = it/.test(ho) && /if \(asking !== it\) return; b\.disabled = true; let p = press\(\);\s*\n\s*T\.buy\(it, p\.on\)/.test(ho)); check("every change in a transaction", !/\/house"\)\.(set|update)\(/.test(sh + ho + app) && /\/house"\)\.transaction\(/.test(sh));
 check("no money, no luck", !/stripe|paypal|checkout|US\$|₩|loot|jackpot|Math\.random/i.test(ho + sh.slice(sh.indexOf("(function")).replace("rand = rand || Math.random;", "")));
 // 10. What was bought is looks alone
 const r3 = read("race3d.js"); check("no vehicle changes where a racer is", !/RIDE_VOICE\[[^\]]+\]\.speed|mountUp[^}]*this\.(p|tgt|speed) =/.test(r3) && !/avatarRide|look|ride/i.test(read("race-motion.js").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(override|stride)/g, "")));
@@ -131,7 +131,7 @@ check("what was removed for later isn't on the site", !/balloon|\bscooter\b|\bbo
   check("bots: more bots than vehicles are shared out evenly", even);
   check("bots: some keep their own eyes, and only things that exist", plain > 900 && eyes > 1800 && gone);
   check("bots: what somebody rides comes last", T.botLook({ a: {}, b: { look: { ride: "v-glider" } }, c: { look: { ride: "v-hoverboard" } }, d: { look: { ride: "v-skateboard" } } }, () => .5).ride === "v-motorbike");
-  check("bots: the look is saved with the seat in all three games", ["fast-victorious.html", "stamp.html"].every(f => /isBot: true, difficulty: difficultyKey, look: TPShellsCore\.botLook\(players\)/.test(read(f))) && /difficulty: diff, look: TPShellsCore\.botLook\(room\.players\)/.test(read("impostor.html")));
+  check("bots: the look is saved with the seat in all three games", ["fast-victorious.html", "stamp.html"].every(f => /isBot: true, difficulty: difficultyKey, look: TPShellsCore\.botLook\(players, avatarId\)/.test(read(f))) && /difficulty: diff, look: TPShellsCore\.botLook\(room\.players, avatarId\)/.test(read("impostor.html")));
   check("bots: the level is never asked", !/difficulty/.test(T.botLook.toString()));
 }
 console.log(`check-v22790: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

@@ -287,20 +287,20 @@ const DEFAULT_AVATAR_ID = "dolphin";
 const AVATARS = [
   /* v2.208.0: raise ?v= here, in index.html, origin.html, stamp.html and fast-victorious.html
      whenever a picture in avatars/ changes, so nobody keeps the old one (check-v22080). */
-  { id: "dolphin", name: "Finn", src: "avatars/dolphin.webp?v=6" },
-  { id: "wombat", name: "Wommy", src: "avatars/wombat.webp?v=6" },
-  { id: "turtle", name: "Lumi", src: "avatars/turtle.webp?v=6" },
-  { id: "cockatoo", name: "Sunny", src: "avatars/cockatoo.webp?v=6" },
-  { id: "koala", name: "Koda", src: "avatars/koala.webp?v=6" },
-  { id: "platypus", name: "Paddy", src: "avatars/platypus.webp?v=6" },
-  { id: "kookaburra", name: "Kiki", src: "avatars/kookaburra.webp?v=6" },
-  { id: "magpie", name: "Maggie", src: "avatars/magpie.webp?v=6" },
-  { id: "kangaroo", name: "Roo", src: "avatars/kangaroo.webp?v=6" },
-  { id: "wallaby", name: "Wally", src: "avatars/wallaby.webp?v=6" }
+  { id: "dolphin", name: "Finn", src: "avatars/dolphin.webp?v=7" },
+  { id: "wombat", name: "Wommy", src: "avatars/wombat.webp?v=7" },
+  { id: "turtle", name: "Lumi", src: "avatars/turtle.webp?v=7" },
+  { id: "cockatoo", name: "Sunny", src: "avatars/cockatoo.webp?v=7" },
+  { id: "koala", name: "Koda", src: "avatars/koala.webp?v=7" },
+  { id: "platypus", name: "Paddy", src: "avatars/platypus.webp?v=7" },
+  { id: "kookaburra", name: "Kiki", src: "avatars/kookaburra.webp?v=7" },
+  { id: "magpie", name: "Maggie", src: "avatars/magpie.webp?v=7" },
+  { id: "kangaroo", name: "Roo", src: "avatars/kangaroo.webp?v=7" },
+  { id: "wallaby", name: "Wally", src: "avatars/wallaby.webp?v=7" }
 ];
 // v2.279.0 (the owner, 25 Dec 2026: "different colours purchaseable for an
 // avatar's accessory"): what somebody wears travels beside their avatarId as
-// look: { col: "c-koala-sky", ride: "v-glider", eye: "hazel" } (shells.js). A look that
+// look: { col: "c-koala-sky", ride: "v-glider", eye: "hazel", acc: {...} } (shells.js). A look that
 // belongs to another character, or that this page doesn't know, is not shown.
 // A record without one of its own (a row, a chat line, a result) is looked up
 // among the people in this page's room, and "me" is this player.
@@ -315,8 +315,7 @@ function avatarLook(record){
   } catch(e){}
   return null;
 }
-function avatarColour(record){ return record && window.TPShellsCore ? TPShellsCore.colourOf(record.avatarId, avatarLook(record)) : ""; }
-function avatarEye(record){ return record && window.TPShellsCore ? TPShellsCore.eyeOf(avatarLook(record)) : ""; }
+function avatarDress(record){ return record && window.TPShellsCore ? TPShellsCore.lookKey(avatarLook(record)) : ""; }   // all of it, to see whether anything changed
 function avatarRide(record){
   const m = /^v-([a-z]+)$/.exec((avatarLook(record) || {}).ride || "");
   return m && window.TPShellsCore && TPShellsCore.RIDES[m[1]] ? m[1] : "";
@@ -333,8 +332,8 @@ window.TPLook = {
   eye: function(){ return window.TPShellsCore ? TPShellsCore.eyeOf(RRG.user ? (RRG.profile || {}).look : (guestGet() || {}).look) : ""; },
   of: function(id, eye){ return Object.assign({}, window.TPShells && RRG.user ? TPShells.look(id) : {}, eye ? { eye: eye } : {}); },
   now: function(){ return TPLook.of((RRG.profile || {}).avatarId || "", TPLook.eye()); },
-  same: function(a, b){ a = a || {}; b = b || {}; return ["col", "ride", "eye"].every(function(k){ return (a[k] || "") === (b[k] || ""); }); },
-  some: function(l){ return l.col || l.ride || l.eye ? l : null; },
+  same: function(a, b){ return TPShellsCore.lookKey(a) === TPShellsCore.lookKey(b); },
+  some: function(l){ return l && TPShellsCore.lookKey(l) ? l : null; },
   sync: function(){
     if (!RRG.user || !RRG.profile || !RRG.profile.avatarId || !window.TPShells || !TPShells.known()) return;
     const want = TPLook.now();

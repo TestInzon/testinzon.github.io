@@ -45,7 +45,7 @@ export async function open(canvas, o) {
     if (!cam) { cam = { ...camTo }; turn = turnTo; }
   };
   const show = w => busy = busy.then(async () => {
-    if (dead) return; const n = ++seq, look = w.look || {}, dress = JSON.stringify([look.col || '', look.eye || '']);
+    if (dead) return; const n = ++seq, look = w.look || {}, dress = JSON.stringify([look.col || '', look.eye || '', look.acc || 0, look.off || '']);
     if (!had.has(w.ride)) had.set(w.ride, await vehicle(w.ride, id)); if (dead) return;
     let c = who; if (!who || dressed !== dress) { c = await loadCharacter(id, { detail: o.lite ? 'light' : 'full', shadows: !o.lite, seed: 'me', calm: o.calm, look }); if (dead) { c.dispose(); return; } }
     want = w; if (car !== had.get(w.ride)) { if (car) car.g.removeFromParent(); car = had.get(w.ride); plate.add(car.g); spun = o.calm ? 0 : -1.1; }

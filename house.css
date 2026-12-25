@@ -24,21 +24,32 @@
 :is(#hs#hs#hs, .hs-shelf) > .hs-card.on{ border-color:var(--accent); background:var(--accent-tint); }
 .hs-card img{ display:block; width:92px; height:67px; object-fit:contain; margin-bottom:5px; }
 .hs-card img.round{ width:67px; height:67px; border-radius:50%; object-fit:cover; }
+:is(#hs#hs#hs, .hs-shelf.few) > .hs-card{ flex:1 1 0; }
+.few .hs-card img.round{ width:78px; height:78px; }
 .hs-card b{ display:flex; align-items:center; flex:1 0 auto; font-size:.88rem; font-weight:600; line-height:1.15; text-wrap:balance; }
 .hs-card span{ display:inline-flex; align-items:center; gap:3px; margin-top:3px; font-size:.86rem; font-weight:600; color:var(--ink-mid); }
 .hs-card .sh-ic{ width:19px; height:19px; }
 .hs-card.on span{ color:var(--accent); }
 
+/* the colours of the piece in the hand */
+.hs-dots{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin:8px 0 0 -6px; }
+:is(#hs#hs#hs, .hs-dots) > .hs-dot{ position:relative; flex:none; width:46px; height:46px; min-height:0; margin:0; padding:0; border:0; border-radius:50%; background:none; box-shadow:none; }
+.hs-dot i{ position:absolute; inset:7px; border-radius:50%; box-shadow:inset 0 0 0 1.5px rgba(16,20,24,.22), inset 0 5px 7px rgba(255,255,255,.28); transition:transform .18s ease; }
+.hs-dot::after{ content:""; position:absolute; inset:2px; border:3px solid transparent; border-radius:50%; }
+.hs-dot.on::after{ border-color:var(--accent); }
+.hs-dot .sh-ic{ position:absolute; right:-1px; bottom:-1px; width:20px; height:20px; }
 .hs-info{ padding:10px 4px 0; }
+.hs-info h2 small{ font-size:.95rem; font-weight:600; color:var(--ink-mid); }
 .hs-info h2{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 9px; margin:0; font-size:1.25rem; line-height:1.3; }
 .hs-info p{ margin:4px 0 0; color:var(--ink-mid); line-height:1.45; text-wrap:pretty; }
-.hs-info .hs-ask{ color:var(--ink); }
 .hs-tag{ padding:3px 10px; border-radius:999px; background:#17775A; color:#fff; font-size:.78rem; font-weight:700; }
 .hs-tag.wow{ background:#6B45C2; } .hs-tag.epic{ background:#B8324F; }
 .hs-bar{ height:10px; margin-top:10px; overflow:hidden; border-radius:5px; background:var(--inset); }
 .hs-bar i{ display:block; height:100%; min-width:5px; border-radius:5px; background:#FF8A73; }
 /* the button stays in reach, however short the screen */
-.hs-go{ position:sticky; bottom:10px; z-index:2; display:flex; gap:10px; margin-top:12px; }
+.hs-go{ position:sticky; bottom:10px; z-index:2; display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+.hs-go::before{ content:""; position:absolute; z-index:-1; inset:-16px -4px -10px; background:linear-gradient(transparent, var(--surface) 14px); pointer-events:none; }
+.hs-go .hs-ask{ flex:1 0 100%; margin:0; padding:0 4px; line-height:1.45; text-align:center; }
 .hs-go button{ flex:1 1 0; min-width:0; min-height:50px; margin:0; display:inline-flex; align-items:center; justify-content:center; gap:7px; }
 .hs-go button:not(.primary){ flex:0 1 auto; }
 .hs-go .sh-ic{ width:25px; height:25px; }
@@ -62,3 +73,12 @@
 @media (prefers-reduced-motion: reduce){ .hs-canvas{ transition:none; } .hs-hooray .hs-have .sh-ic, .hs-hooray::after{ animation:none; } }
 /* a computer: as tall as leaves the name and the price in sight above the button */
 @media (min-width:641px) and (min-height:700px){ .hs-view{ height:clamp(205px, calc(100vh - 560px), 430px); height:clamp(205px, calc(100svh - 560px), 430px); } }
+/* v2.359.0: a wide window: the room on the left, tall, and everything to press beside it, so nothing lies under the button */
+@media (min-width:1400px) and (min-height:560px){
+  body.house-page{ max-width:min(1040px, 100vw - 600px); --cw:min(1040px, 100vw - 600px); }
+  .house-panel{ display:grid; grid-template-columns:minmax(0, 1.12fr) minmax(0, 1fr); gap:0 22px; align-items:start; }
+  .hs-view{ position:sticky; top:84px; height:auto; aspect-ratio:1 / 1.08; max-height:calc(100vh - 200px); max-height:calc(100svh - 200px); margin:0; }
+  .hs-side .hs-shelf:not(.few){ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); margin:12px 0 0; padding:2px 0 6px; }
+  .hs-side{ display:flex; flex-direction:column; min-width:0; min-height:100%; }
+  .hs-side #hsBody{ flex:1; }
+}

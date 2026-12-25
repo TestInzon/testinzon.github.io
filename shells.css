@@ -74,3 +74,6 @@ html .pp-house{ display:flex; align-items:center; } .pp-house .sh-count{ margin-
 .sh-how b{ font-weight:600; }
 
 @media (prefers-reduced-motion: reduce){ .sh-line.sh-new *, .sh-pop.show .sh-big, .sh-week .sh-land .sh-ic{ animation:none; } }
+
+/* a face that is still being put together (shells.js, TPWear): nothing rather than a bare head */
+img[src*="#wear="]{ visibility:hidden; }

@@ -66,7 +66,7 @@ export const SKIN = {
     [153,154,156,159,162,166,170,174,178,183,188,193,197,202,206,210,213,215,215,215,214,212,209,206,203,201,198,195,191,185,178,171,165,160,156,154],
     [103,103,104,106,109,112,115,118,122,126,130,134,138,142,146,149,151,153,154,154,153,152,150,149,147,146,146,143,140,133,127,120,114,109,106,104]] }
 };
-class Frame {
+export class Frame {
   constructor(o) { this.o = o; this.q = new THREE.Quaternion().setFromEuler(new THREE.Euler(o.tilt, 0, o.roll, 'ZXY')); this.c = V(...o.c); }
   /* skin: angle in degrees from the front, positive to the character's own left */
   r(a, y) {
@@ -79,7 +79,7 @@ class Frame {
 const F = id => new Frame(SKIN[id]);
 
 /* ---------- a small modeller: everything ends up in one mesh with painted corners ---------- */
-class Model {
+export class Model {
   constructor(light) { this.light = light; this.pos = []; this.nor = []; this.col = []; this.idx = []; }
   /* c: colour, g: gloss 0 cloth .. 1 polished */
   geo(G, m, c, g = 0) {
@@ -102,9 +102,9 @@ class Model {
   }
   done() { const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 4)); G.setIndex(this.idx); G.computeBoundingSphere(); return G; }
 }
-const dark = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
+export const dark = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
 /* a matrix that puts something looking along +z at p, facing yaw, pitch (up) and roll */
-const at = (p, yaw = 0, pitch = 0, roll = 0, s = 1) => new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromEuler(new THREE.Euler(-pitch, yaw, roll, 'YXZ')), Array.isArray(s) ? V(...s) : V(s, s, s));
+export const at = (p, yaw = 0, pitch = 0, roll = 0, s = 1) => new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromEuler(new THREE.Euler(-pitch, yaw, roll, 'YXZ')), Array.isArray(s) ? V(...s) : V(s, s, s));
 
 /* ---------- the seven pieces ---------- */
 export const PIECES = {
@@ -230,37 +230,65 @@ function materials() {
    skin: for the three whose piece is part of the model, where that colour sits in its skin (characters3d.js, dyed) */
 const DYES = { sky: '#4aa8ec', mint: '#4fcfa0', sun: '#f7c531', coral: '#f4695c', rose: '#f291b8', lav: '#9d84d8', navy: '#33508f', cream: '#f6ead6' };
 const WEARS = { koala: 'koda', platypus: 'paddy', kookaburra: 'kiki', kangaroo: 'roo', wallaby: 'wally', dolphin: 'finn', magpie: 'maggie', wombat: 'wommy', turtle: 'lumi', cockatoo: 'koki' };
-const IN_SKIN = { wommy: [1.62, .55, .55, .42], lumi: [5.72, .42, .50, .30], koki: [3.42, .5, .50, .28] };
+/* the three whose piece is part of the model: where its colour sits in the skin, its place, and which loose part of the model it is */
+const IN_SKIN = { wommy: { dye: [1.62, .55, .55, .42], spot: 'ear', is: b => b.min.x > .3 && b.min.y > 1.7 }, lumi: { dye: [5.72, .42, .50, .30], spot: 'ear', is: b => b.min.x > .2 && b.min.y > 1.5 }, koki: { dye: [3.42, .5, .50, .28], spot: 'neck', is: b => b.min.y > .5 && b.max.y < .8 && b.max.x - b.min.x > .45 } };
 export function dyeOf(id, look) {
   const m = /^c-([a-z]+)-([a-z]+)$/.exec(look && look.col || ''); if (!m || WEARS[m[1]] !== id || !DYES[m[2]]) return null;
-  return { hex: DYES[m[2]], skin: IN_SKIN[id] };
+  return { hex: DYES[m[2]], skin: IN_SKIN[id] && IN_SKIN[id].dye };
 }
-/* every painted corner keeps its own light and dark; other colours in the piece (dots, stitches, straps) stay */
-function dye(geo, hex) {
+/* The other accessories (My house, characters3d-more.js), fetched only when somebody wears one. look.acc: { 'a-koala-crown': 'own' | 'sky' },
+   look.off: 'koala' leaves what it always wears at home; so does a piece on the same place, or one that says so (alone) */
+export const MORE = {};
+let more = null;
+export const needs = look => look && look.acc && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=1').then(m => Object.assign(MORE, m.PIECES))) : null;
+export function wearing(id, look) {
+  const acc = Object.entries(look && look.acc || {}).map(([k, c]) => { const m = /^a-([a-z]+)-([a-z]+)$/.exec(k), P = m && WEARS[m[1]] === id && MORE[m[1] + '-' + m[2]]; return P ? { P, key: m[1] + '-' + m[2], hex: DYES[c] || null } : null; }).filter((a, i, A) => a && A.findIndex(x => x && x.P.place === a.P.place) === i);      // one for each place
+  const spot = (PIECES[id] || IN_SKIN[id]).spot, off = acc.length && (WEARS[look.off] === id || acc.some(a => a.P.place === spot || a.P.alone));
+  return { acc, own: !off };
+}
+/* the model without the piece that is part of it */
+const without = new WeakMap();
+function bare(g, id) {
+  if (without.has(g)) return without.get(g);
+  const p = g.attributes.position, I = g.index.array, n = p.count, u = Array.from({ length: n }, (_, i) => i), f = x => { while (u[x] !== x) x = u[x] = u[u[x]]; return x; }, seen = new Map(), B = new Map(), v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(x => Math.round(x * 2e4)).join(); if (seen.has(k)) u[f(i)] = f(seen.get(k)); else seen.set(k, i); }
+  for (let i = 0; i < I.length; i += 3) { u[f(I[i])] = f(I[i + 1]); u[f(I[i])] = f(I[i + 2]); }
+  for (let i = 0; i < n; i++) { const r = f(i); if (!B.has(r)) B.set(r, new THREE.Box3()); B.get(r).expandByPoint(v.set(p.getX(i), p.getY(i), p.getZ(i)).multiplyScalar(2.2)); }
+  const gone = new Set([...B].filter(([, b]) => IN_SKIN[id].is(b)).map(([r]) => r)), J = []; for (let i = 0; i < I.length; i += 3) if (!gone.has(f(I[i]))) J.push(I[i], I[i + 1], I[i + 2]);
+  const o = new THREE.BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); o.setIndex(J); o.boundingSphere = g.boundingSphere; o.boundingBox = g.boundingBox; without.set(g, o); return o;
+}
+/* every painted corner keeps its own light and dark; other colours in the piece (dots, stitches, straps) stay. main: the colours that change, where a piece names them */
+function dye(geo, hex, names) {
   const g = geo.clone(), a = g.attributes.color, n = a.itemSize, A = new Float32Array(a.count * n), T = new THREE.Color(hex), c = new THREE.Color(), lum = q => .3 * q.r + .55 * q.g + .15 * q.b, count = {}, h0 = {}, h1 = {}; let best = '', k = 0;
   for (let i = 0; i < a.count; i++) { const q = c.setRGB(a.getX(i), a.getY(i), a.getZ(i)).getHexString(); count[q] = (count[q] || 0) + 1; if (count[q] > k) { k = count[q]; best = q; } }
-  const main = new THREE.Color('#' + best), L = lum(main); main.getHSL(h0);
+  const only = names && new Set(names.map(x => x.replace('#', ''))), main = new THREE.Color(names ? names[0] : '#' + best), L = lum(main); main.getHSL(h0);
   for (let i = 0; i < a.count; i++) {
     c.setRGB(a.getX(i), a.getY(i), a.getZ(i)); c.getHSL(h1); const far = Math.abs(h1.h - h0.h);
-    if (!(h0.s >= .25 && (h1.s < .25 && h1.l > .5 || Math.min(far, 1 - far) > .12))) { const r = lum(c) / L; c.setRGB(Math.min(1, T.r * r), Math.min(1, T.g * r), Math.min(1, T.b * r)); }
+    if (only ? only.has(c.getHexString()) : !(h0.s >= .25 && (h1.s < .25 && h1.l > .5 || Math.min(far, 1 - far) > .12))) { const r = lum(c) / L; c.setRGB(Math.min(1, T.r * r), Math.min(1, T.g * r), Math.min(1, T.b * r)); }
     A[i * n] = c.r; A[i * n + 1] = c.g; A[i * n + 2] = c.b; if (n > 3) A[i * n + 3] = a.getW(i);
   }
   g.setAttribute('color', new THREE.BufferAttribute(A, n)); return g;
 }
-/* the finished shapes, made once for each character, size and colour */
+/* the finished shapes, made once for each piece, size and colour */
 const made = new Map();
-function shapes(id, light, hex) {
-  const key = id + (light ? '-lite' : '') + (hex || ''); let g = made.get(key);
-  if (!g && hex) { const own = shapes(id, light); g = { solid: dye(own.solid, hex), glass: own.glass }; made.set(key, g); }
-  if (!g) { const M = new Model(light), P = PIECES[id]; P.make(M); g = { solid: M.done(), glass: M.glass ? M.glass.done() : null }; made.set(key, g); }
+function shapes(key0, P, light, hex) {
+  const key = key0 + (light ? '-lite' : '') + (hex || ''); let g = made.get(key);
+  if (!g && hex) { const own = shapes(key0, P, light); g = { solid: dye(own.solid, hex, P.dyes), glass: own.glass }; made.set(key, g); }
+  if (!g) { const M = new Model(light); P.make(M); g = { solid: M.done(), glass: M.glass ? M.glass.done() : null }; made.set(key, g); }
   return g;
 }
-/* puts a character's own piece on; the character must stand at rest, as it is made. Gives back the piece, or null */
-export function putOn(C, o = {}) {
-  const P = PIECES[C.id]; if (!P) return null; materials();
-  const to = dyeOf(C.id, o.look), g = shapes(C.id, o.detail === 'light', to && to.hex), b = C.bones[P.bone], q = new THREE.Group(); q.name = C.id + '-own'; q.userData.spot = P.spot;
+function piece(C, key, P, hex, o) {
+  materials(); const g = shapes(key, P, o.detail === 'light', hex), b = C.bones[P.bone], q = new THREE.Group(); q.name = C.id + '-own'; q.userData.spot = P.spot;
   let w = V(0, 0, 0); for (let n = b; n && n.isBone; n = n.parent) w.add(n.userData.rest); q.position.copy(w).negate();
   const m = new THREE.Mesh(g.solid, solid); m.castShadow = m.receiveShadow = !!o.shadows; m.frustumCulled = o.cull !== false; q.add(m);
   if (g.glass) { const l = new THREE.Mesh(g.glass, glass); l.renderOrder = 1; l.frustumCulled = m.frustumCulled; q.add(l); }
   b.add(q); return q;
+}
+/* puts on what a character wears; it must stand at rest, as it is made. Gives back its own piece, or null when that is part of the model or
+   left off; the others are in C.acc */
+export function putOn(C, o = {}) {
+  const on = wearing(C.id, o.look), P = PIECES[C.id], to = dyeOf(C.id, o.look);
+  C.acc = on.acc.map(a => piece(C, a.key, a.P, a.hex, o));
+  if (!on.own && !P) C.mesh.geometry = bare(C.mesh.geometry, C.id);
+  return on.own && P ? piece(C, C.id, P, to && to.hex, o) : null;
 }

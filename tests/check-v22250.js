@@ -14,7 +14,7 @@ const WANT = { koda: ["head", 0xa88dbd], paddy: ["head", 0x1fb0a8], kiki: ["neck
 (async () => {
   const url = f => pathToFileURL(path.join(root, f)).href, THREE = await import(url("vendor/three-0.160.0.module.min.js")), C3 = await import(url("characters3d.js")), own = read("characters3d-own.js"), src = read("characters3d.js");
   const O = await import(url("characters3d-own.js") + (src.match(/characters3d-own\.js(\?v=\d+)/) || [])[1]), V = (...a) => new THREE.Vector3(...a);
-  check("its address was raised with it: change HASH here and ?v= in characters3d.js together", crypto.createHash("sha1").update(own).digest("hex").slice(0, 12) === "c43479d666a6" && /from '\.\/characters3d-own\.js\?v=4'/.test(src));
+  check("its address was raised with it: change HASH here and ?v= in characters3d.js together", crypto.createHash("sha1").update(own).digest("hex").slice(0, 12) === "77bf5a6a1e37" && /from '\.\/characters3d-own\.js\?v=5'/.test(src));
   check("loadCharacter puts it on, so no game can forget it", /this\.own = putOn\(this, o\)/.test(src));
   check("exactly these seven are made here; the leaf, the hibiscus and the scarf are in the models", Object.keys(O.PIECES).sort().join() === Object.keys(WANT).sort().join());
 
@@ -72,6 +72,6 @@ const WANT = { koda: ["head", 0xa88dbd], paddy: ["head", 0x1fb0a8], kiki: ["neck
     if (place in KEEP) check(place + ": worn where the clothes leave room (" + (kept.join() || "nobody") + ")", kept.join() === KEEP[place]);
     check(place + ": nothing worn goes through a hat or glasses" + clash, !clash);
   }
-  check("a look down stays off the bow tie and the neckerchief", /userData\.spot === 'neck' \? \.16 : \.5\)/.test(src));
+  check("a look down stays off the bow tie and the neckerchief", /userData\.spot === 'neck'\) \? \.16 : \.5\)/.test(src));
   console.log((fail ? "FAILED" : "OK") + " check-v22250: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log("FAIL the characters could not be dressed: " + (e && e.stack || e)); process.exit(1); });

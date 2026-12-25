@@ -21,7 +21,7 @@ def sums(i):
     for f in files(i): h.update(f.encode() + b"\0" + open(os.path.join(A, f), "rb").read())
     return {"head": hashlib.sha256(open(os.path.join(A, i + ".png"), "rb").read()).hexdigest()[:16], "pictures": h.hexdigest()[:16]}
 v = set(re.findall(r"\?v=(\d+)", " ".join(l for l in (js + ch).split("\n") if "avatars/looks/" in l or "avatars/big/" in l and "webp?v=" in l)
-      .replace("avatars/turtle.webp?v=6", "")))
+      .replace("avatars/turtle.webp?v=7", "")))
 if len(v) != 1: sys.exit("The addresses of avatars/looks/ and avatars/big/ carry different numbers: " + str(v))
 v = v.pop(); old = json.load(open(note)) if os.path.exists(note) else {"v": "", "ten": {}}; new = {"v": v, "ten": {}}; bad = []
 for i in COLS:

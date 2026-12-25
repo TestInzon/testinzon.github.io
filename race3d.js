@@ -7,10 +7,10 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.358.0';
-import { VEHICLES, mount } from './vehicles3d.js?v=2.358.0';
-import { makeRoad } from './race-road.js?v=2.358.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.358.0';
+import { loadCharacter } from './characters3d.js?v=2.359.0';
+import { VEHICLES, mount } from './vehicles3d.js?v=2.359.0';
+import { makeRoad } from './race-road.js?v=2.359.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.359.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -1145,7 +1145,7 @@ if (window.ResizeObserver) new ResizeObserver(resize).observe(host);
 function clearCars() { for (const c of byId.values()) c.leave(); byId.clear(); }
 // (Re)build the field when the set of racers changes: lanes follow seat order.
 /* what they wear and ride, only if it is something this page knows and it belongs to this character */
-const rideOf = r => typeof avatarRide === 'function' ? avatarRide(r) : '', wears = r => (typeof avatarColour === 'function' ? avatarColour(r) + avatarEye(r) : '') + '/' + rideOf(r);
+const rideOf = r => typeof avatarRide === 'function' ? avatarRide(r) : '', wears = r => (typeof avatarDress === 'function' ? avatarDress(r) : '') + '/' + rideOf(r);
 const fieldSig = rows => lang() + '#' + rows.map(r => r.id + ':' + (r.avatarId || '') + ':' + r.name + ':' + (r.me ? 1 : 0) + ':' + (r.team || 0) + ':' + wears(r)).join('|');
 const sameCar = (c, r, i) => c && c.lang === lang() && c.lane === i && c.label === r.name && c.avatarId === r.avatarId && c.me === !!r.me && c.team === (r.team || 0) && c.wears === wears(r);
 function newCar(r, i) {

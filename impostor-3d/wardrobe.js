@@ -190,7 +190,7 @@ export function cape(T, c, edge) { T.wear(p => { p.all(c); p.stripes(dark(c, 0.9
 function covered(C, T) {
   const spots = ['neck'], box = o => new THREE.Box3().setFromObject(o); C.root.updateMatrixWorld(true);
   const up = T.onHead.map(box).filter(b => b.max.y > C.info.face.eye.y + C.info.face.eye.ry + 0.2); if (up.length) spots.push('head');
-  if (C.own && C.own.userData.spot === 'ear') { const b = box(C.own); if (up.some(h => h.intersectsBox(b))) spots.push('ear'); }
+  for (const q of [C.own, ...C.acc]) if (q && q.userData.spot === 'ear') { const b = box(q); if (up.some(h => h.intersectsBox(b))) spots.push('ear'); }
   return spots;
 }
 export function dress(C, place, kit) { const fit = measure(C), T = tailor(C, fit, kit), on = WEAR[place] && WEAR[place][C.id]; if (on) { on(T); C.stepAside(covered(C, T)); } else C.stepAside([]); return T.made; }

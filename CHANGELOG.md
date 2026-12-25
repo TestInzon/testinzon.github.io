@@ -14,6 +14,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.359.0] — 2026-12-26 AEDT — Twenty accessories to wear, several at once
+
+- The owner: "allow them to have multiple accessories because some accessories
+  take up only a portion of their face", "by code rather than me getting every
+  combination possible", "make bots have varied accessories". My house,
+  Wardrobe: two more for each of the ten, after the owner's twenty pictures,
+  120 shells each, with a line of their own in English and Korean.
+- One piece for each place (head, ear, neck, body), so a garland and a sun hat
+  go on together. "Take it off" also leaves off what a character always wore.
+  The colours (40) fit every piece, and each piece remembers its own colour.
+- Worn everywhere: the pill, the profile, friends, lobbies, the race, the
+  podium, Impostor, Origin and the close look at a face. No picture is kept for
+  each combination: the browser lays thin pictures over each other once
+  (avatars/wear/) and remembers the result on that device.
+- In 3D: characters3d-more.js, fetched only when somebody wears one, with a
+  lighter shape for a full race.
+- Bots come dressed too: about three in four wear something extra.
+- My house on a wide window: the room stands on the left, everything to press
+  beside it. The question before spending always stands above its button.
+- Fixed: on a slow line, pressing "Yes, spend" and then tapping something else
+  put on the other thing. What was in the hand at the press counts now.
+- A dark dot and a green line are gone from Wommy's pictures.
+- Look, kept as before with two more fields: { acc: { "a-turtle-sunhat": "own" },
+  off: "turtle" }. No Firebase change.
+- Checks: check-v23590 (new).
+
 ## 🚀 [2.358.0] — 2026-12-26 AEDT — What you did stays done: Origin, settings, accounts
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: a stress test of "everything else we haven't done". **Files:** app-common.js, origin.html, leave-seat.js, review.js, home.html, fresh.js, tests/check-v23580.js. No Firebase change.
