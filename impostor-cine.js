@@ -241,7 +241,7 @@
       if (!mine) box.innerHTML = "<p>" + esc(t("imp.cardOnWay")) + "</p>";
       else if (mine.role === "locked") box.innerHTML = "<p>" + esc(t("imp.cardLocked")) + "</p>";
       else if (wolf) box.innerHTML = wolfHTML();
-      else box.innerHTML = t("imp.theWordIs") + '<p class="cine-word">' + esc(impWordLabel(mine.word)) + "</p>";
+      else box.innerHTML = t("imp.theWordIs") + '<p class="cine-word' + impWordSize(impWordLabel(mine.word)) + '">' + esc(impWordLabel(mine.word)) + "</p>";
       under.innerHTML = (mine && mine.role !== "locked" ? (wolf ? t("imp.youAreImpRole") : "") + impCardNote(impState.room, mine) : "") +
         '<button type="button" class="primary cine-go">' + esc(t("imp.cineReady")) + "</button>";
       again(under, "cine-in");
@@ -427,7 +427,7 @@
       { at: 0, fn: function(){ sfx("hush"); } },
       { at: 700, fn: function(){ 
         const g = part("cine-guess");
-        g.innerHTML = picks.length ? picks.map(function(p, i){ return '<span class="' + (p === word ? "is-it" : "") + '">' + esc(p) + "</span>"; }).join("") : "<span>" + esc(t("imp.cineNoGuess")) + "</span>";
+        g.innerHTML = picks.length ? picks.map(function(p, i){ return '<span class="' + (p === word ? "is-it" : "") + impWordSize(p) + '">' + esc(p) + "</span>"; }).join("") : "<span>" + esc(t("imp.cineNoGuess")) + "</span>";
         again(g, "cine-in"); sfx("stamp"); } },
       { at: 1500, fn: function(){ sfx("heart"); } },
       { at: 2300, key: true, fn: function(){
@@ -438,7 +438,7 @@
     ];
     if (r.stealSuccess) steps.push({ at: 4300, key: true, fn: function(){ close(); } });
     else {
-      steps.push({ at: 3300, key: true, fn: function(){ say("cine-line", t("imp.cineWordWas")); say("cine-word", word); sfx("caught"); impMoment("guess-wrong"); } });
+      steps.push({ at: 3300, key: true, fn: function(){ say("cine-line", t("imp.cineWordWas")); say("cine-word", word, impWordSize(word).trim()); sfx("caught"); impMoment("guess-wrong"); } });
       steps.push({ at: 5200, key: true, fn: function(){ close(); } });
     }
     play({

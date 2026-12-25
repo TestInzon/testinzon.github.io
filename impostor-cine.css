@@ -54,8 +54,12 @@
 .cine-face.back.role{ background:repeating-conic-gradient(from 0deg at 50% 46%, #0A4DB3 0deg 9deg, #0E5CD0 9deg 18deg); display:flex; }
 .cine-role{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:12px; color:#FFF; }
 .cine-face.wolf .cine-role{ padding:0; }
-.cine-role .imp-role{ margin:0; font-size:1rem; font-weight:600; }
-.cine-role .cine-word{ font-size:clamp(1.25rem, 6.4vw, 1.75rem); font-weight:800; line-height:1.15; text-wrap:balance; overflow-wrap:anywhere; }
+.cine-role .imp-role{ margin:0; font-size:min(1rem, calc(var(--cw) * .1)); font-weight:600; }
+.cine-role .cine-word{ font-size:min(clamp(1.25rem, 6.4vw, 1.75rem), calc(var(--cw) * .15)); font-weight:800; line-height:1.15; text-wrap:balance; overflow-wrap:anywhere; }
+/* whole phrases: set by the card's own width, so none is cut (check-v22350) */
+.cine-role .cine-word.long, .cine.film .cine-role .cine-word.long{ font-size:max(12.5px, calc(var(--cw) * .1)); line-height:1.2; letter-spacing:0; }
+.cine-role .cine-word.xlong, .cine.film .cine-role .cine-word.xlong{ font-size:max(11.5px, calc(var(--cw) * .084)); line-height:1.2; letter-spacing:0; }
+.cine-role:has(.long, .xlong){ padding:8px; gap:5px; }
 .cine-card.tremble{ animation:cineTremble .16s linear infinite; }
 @keyframes cineTremble{ 0%,100%{ transform:none; } 25%{ transform:translate(-2px,1px) rotate(-.6deg); } 75%{ transform:translate(2px,-1px) rotate(.6deg); } }
 .cine-card.beat{ animation:cineBeat .5s ease-out; }
@@ -78,6 +82,8 @@
 .cine-plate.gone{ opacity:.35; }
 .cine-guess, .cine-scene > .cine-word{ font-size:clamp(1.7rem, 8vw, 3rem); font-weight:800; line-height:1.15; min-height:1.15em; text-wrap:balance; }
 .cine-guess span{ display:block; }
+.cine-guess .long, .cine-scene > .cine-word.long{ font-size:clamp(1.25rem, 6vw, 2.2rem); line-height:1.2; }
+.cine-guess .xlong, .cine-scene > .cine-word.xlong{ font-size:clamp(1.05rem, 4.8vw, 1.7rem); line-height:1.25; }
 .cine-guess.right .is-it{ color:#FFD24A; } .cine-guess.right span:not(.is-it){ opacity:.35; } .cine-guess.gone{ opacity:.45; }
 .cine-guess.wrong{ opacity:.5; text-decoration:line-through; text-decoration-thickness:4px; text-decoration-color:#FF5A4D; }
 .cine-scene > .cine-word{ color:#FFD24A; }
@@ -240,6 +246,7 @@ body.imp-page #stageMain .imp-vote-btn{ padding:8px 10px; gap:8px; border:2px so
 html[data-theme="dark"] body.imp-page #stageMain .imp-vote-btn{ border-color:#000; }
 body.imp-page #stageMain .imp-vote-btn.picked{ background:var(--comic-blue); color:#FFF; }
 body.imp-page #stageMain .imp-quick button{ min-height:42px; padding:6px 13px; font-size:.95rem; border-width:2px; box-shadow:none; }
+@media (max-width:699px){ body.imp-page #stageMain .imp-grid.many .imp-pick{ min-height:44px; padding:5px 13px; font-size:.95rem; border-radius:14px; } }   /* a long list: the clues below it stay near */
 body.imp-page #impRail .imp-quick button{ border-width:2px; box-shadow:none; }
 @media (max-width:640px){ body.imp-page #stageMain .imp-vote-btn .imp-seat, body.imp-page #stageMain .imp-vote-btn .avatar-img{ width:36px; height:36px; } }
 /* on a phone the clue's box has the row to itself */

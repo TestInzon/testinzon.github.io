@@ -46,7 +46,7 @@ function stage(lang, opt){
     $: i => els[i] || (els[i] = node(i)), avatarHTML: p => "<img " + (p.name || "") + ">",
     impReducedMotion: () => !!opt.still, impIsDesktop: () => false, impNowMs: () => clock, impServerNow: () => clock, impRestTaps: ms => { ctx.rested = ms; }, musicPrefMuted: () => !!opt.muted, musicPrefEnabled: () => true, musicPrefVolume: () => .5,
     impSeatedIds: r => Object.keys(r.players), encodeURIComponent,
-    impPlayerName: (r, pid) => (r.players[pid] || {}).name || "?", impWordLabel: w => w, impCategoryLabel: i => "CAT", impWatching: (r, pid) => !!opt.watching,
+    impPlayerName: (r, pid) => (r.players[pid] || {}).name || "?", impWordLabel: w => w, impWordSize: () => "", impCategoryLabel: i => "CAT", impWatching: (r, pid) => !!opt.watching,
     impState: { code: "ABC", playerId: "me", room: null, myReveal: null },
     impMoment: n => moments.push(n), impCinematic: r => ((r || {}).imp || {}).cinematic !== false, impCanWrite: () => false, impTwoHidden: i => (i || {}).count > 1, impLong: i => ((i || {}).days || 1) > 1, IMP_SILENCE_MIN: 5, IMP_DAYS: 4
   });

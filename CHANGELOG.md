@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.235.0] — 2026-12-25 AEDT — Impostor plays the owner's new list of words
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "I've updated the Impostor words by topic, please update the numbering, the korean translations and everything". **Files:** impostor-bank.js, impostor.html, impostor-cine.js, impostor-cine.css, app.css, tests/check-v22350.js, check-v22230.js, check-v2940.js. EN + KO. No Firebase change.
+
+- **Four topics, 55 words**, in his order: References of Jesus (11), Inside & around the Tabernacle (14), Heaven (12), Mysteries, Plagues & Blessings (18). The Korean follows 개역한글. The seven golden lampstands are in, at the owner's own hand; the ruling of 18 Dec 2026 that kept them out no longer holds.
+- **Bots have six clues for every new word**, in both languages, each from the Bible's own text. For a renamed word the old clues stay where they still fit.
+- **Long phrases stay whole.** On the secret card, the board, the last guess and its scene a phrase is set smaller; on a phone the list of 18 is closer together. Also fixed: on a phone on its side, "Alpha and Omega" and others stood over the card's edge.
+- **Clues stay fair with a phrase.** An everyday word in it ("name", "new", "right", "last") may be used on its own in a clue; two of them together ("a new name") may not. "7" and "seven" count as the same word, and "흰옷" as "흰 옷".
+- **Rooms open during the update go on:** topic ids are unchanged, and a word taken off the list still shows in both languages and is never dealt again.
+- Balance, 2,500 pretend rounds a topic and level: bots catch the impostor and accuse an honest person about as often as before; a blind last guess is right 1 time in 18 in the longest topic, 1 in 12 before.
+
 ## 🚀 [2.234.0] — 2026-12-25 AEDT — One note less under the hide percentage, and Impostor's 1 | 2 keeps its width
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, on the same selector ("it doesn't look clean"); seen while pressing it on Test. **Files:** impostor-cine.css, fast-victorious.html, app-common.js, tests/check-v22330.js, tests/check-v2890.js

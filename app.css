@@ -1533,9 +1533,12 @@ html.rrg-booted #homeMain.hidden{ display:block !important; }
    the clue ledger, the vote buttons. Appended only — the shell
    above is untouched, so the geometry gate is unaffected. */
 .imp-phase{ font-weight:700; font-size:1.05rem; margin:14px 0 var(--space-1); }
-.imp-grid{ display:flex; flex-wrap:wrap; gap:var(--space-2); margin:10px 0 var(--space-1); }
+.imp-grid{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); margin:10px 0 var(--space-1); }
 .imp-chip{ display:inline-block; padding:7px var(--space-3); border:1px solid var(--border);
   border-radius:var(--radius-pill); background:var(--inset); color:var(--ink); font-weight:600; font-size:.92rem; }
+.imp-chip{ max-width:100%; box-sizing:border-box; }
+.imp-chip:is(.long, .xlong){ border-radius:18px; line-height:1.3; text-align:left; text-wrap:balance; }   /* a phrase may take two lines */
+@media (max-width:699px){ .imp-grid.many{ gap:6px; } .imp-grid.many .imp-chip{ font-size:.84rem; padding:5px 10px; } }   /* a long list on a phone */
 button.imp-chip{ font:inherit; cursor:pointer; }
 button.imp-chip:hover{ border-color:var(--accent); }
 .imp-chip.picked{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
@@ -1545,6 +1548,8 @@ button.imp-chip:hover{ border-color:var(--accent); }
 .imp-reveal-body{ text-align:center; padding:10px var(--space-1) 2px; }
 .imp-role{ font-size:1.05rem; margin:var(--space-1) 0; }
 .imp-word{ font-size:1.7rem; font-weight:800; letter-spacing:.02em; margin:2px 0 6px; color:var(--accent); }
+.imp-word.long{ font-size:1.35rem; letter-spacing:0; line-height:1.25; text-wrap:balance; }
+.imp-word.xlong{ font-size:1.12rem; letter-spacing:0; line-height:1.3; text-wrap:balance; }
 .imp-clue-list{ list-style:none; margin:6px 0 10px; padding:0; }
 .imp-clue-list li{ padding:7px 10px; border:1px solid var(--border); border-radius:var(--radius-3);
   background:var(--panel); margin:0 0 6px; }
