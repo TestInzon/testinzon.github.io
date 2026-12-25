@@ -52,7 +52,7 @@ ok("in both languages", /"common\.offlineNow": \{ en: "[^"]+", ko: "[^"]+" \}/.t
 
 // 6. a hundred friends, a second press, a second tab
 const fr = body(app, "function rrgSyncFriendListeners", "function rrgDropRequestListeners");
-ok("friends' answers are drawn together", !/rrgEmit\(\)/.test(fr) && (fr.match(/rrgEmitSoon\(\)/g) || []).length >= 5);
+ok("friends' answers are drawn together", !/rrgEmit\(\)/.test(fr) && (fr.match(/rrgEmitSoon\(\)/g) || []).length >= 4);
 ok("a second press on Join does nothing", /if \(!inv\) return;/.test(body(app, "function rrgInviteBannerJoin", "function rrgInviteBannerDismiss")) && /if \(!inv\) return;/.test(read("home.html")) && /if \(!inv\) return;/.test(body(org, "function tpInviteBannerJoin")));
 const eng = {}; vm.createContext(eng); vm.runInContext("var RV_DAY_MS=86400000;" + (rev.match(/function rvDay\(ms\)\{[\s\S]*?\n\}/) || [""])[0] + (rev.match(/function rvAnswered\(.*\n?/) || [""])[0], eng);
 const today = eng.rvDay(Date.now());

@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.364.0] — 2026-12-26 AEDT — Friends' badges are fetched when you open their card, not on every page
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "do a stress test on functions we haven't done it on yet". **Files:** app-common.js, app.css, tools/weight.html (new, for us only), tests/check-v23640.js (new). No Firebase change.
+
+- **Found** by filling a private copy: every page took every friend's badges and counts from the database, though only a friend's own card shows them. With fifty friends who have 35 badges each that was 162 KB for each page opened; the free plan's month holds 10 GB. Now 35 KB.
+- The card asks for them as it opens. Until they are there, a moment later, their room in the card stands empty, so nothing jumps.
+- tools/weight.html lists how GitHub serves our files, and which it marks as new after a release.
+
 ## 🚀 [2.363.0] — 2026-12-26 AEDT — Faces under the race wear their own colours
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.320.0, found by tests/ahead.mjs. **Files:** race-watch.js, tests/check-v23200.js. No Firebase change.

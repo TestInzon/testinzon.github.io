@@ -1632,6 +1632,8 @@ html.tc-open, body.tc-open{ overflow:hidden; }
    keep their popovers — see home.html for the Esc /
    backdrop-press precedence that follows from that. */
 .fp-body{ flex:1 1 auto; min-height:0; overflow-y:auto; padding:16px 18px 18px; }
+/* a friend's badges and counts on their way (fetched as the card opens): their room, empty */
+.fp-coming{ visibility:hidden; }
 .fp-send{ margin-top:16px; }
 
 /* ── v2.19.0: the friend profile modal's invite actions ──

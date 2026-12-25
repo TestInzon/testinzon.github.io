@@ -54,7 +54,7 @@ check("review.js's guest store key is the one app-common writes", /var RV_GUEST_
   check("holding strong = memorised verses not marked needs review (an unreviewed verse holds)", t.verses === 3 && t.holding === 2 && t.words === 7);
 }
 check("both public trackers writers use trackersFromStats", (app.match(/trackers"\)\.set\(trackersFromStats\(/g) || []).length === 3);
-check("friends keep the holding number from the public node", /if \(typeof value\.holding === "number"\) info\.trackers\.holding = value\.holding;/.test(app));
+check("friends keep the holding number from the public node", /if \(typeof value\.holding === "number"\) t\.holding = value\.holding;/.test(fn(app, "rrgFriendMore")));
 check("friends see holding strong only under the verses switch", /trackerVisibleFor\(profileLike, "verses"\) && typeof trackers\.holding === "number"/.test(fn(app, "trackersText")));
 check("Profile's own line shows holding strong", /trackers\.holding/.test(fn(app, "countersText")));
 check("guest Profile shows holding strong from the device", /guestHoldingCount\(\)/.test(read("profile.html")));

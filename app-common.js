@@ -647,7 +647,7 @@ function profilePreviewHTML(identity, opts){
     '<span class="desc-line">' + escapeHTML(identity.description || rrgT("common.noDesc")) + "</span>";
   if (opts.trackers){
     const line = trackersText(opts.trackers, identity);
-    if (line) html += '<div class="counters-line">' + line + "</div>";
+    if (line) html += '<div class="counters-line' + (opts.trackers.coming ? ' fp-coming" aria-hidden="true' : "") + '">' + line + "</div>";
   }
   html += "</div></div>";
   return html;
@@ -1292,8 +1292,7 @@ function rrgDetachUserListeners(){
     const refs = RRG._friendRefs[fuid];
     try { refs.profileRef.off("value", refs.profileCb); } catch(e){}
     try { refs.presenceRef.off("value", refs.presenceCb); } catch(e){}
-    try { refs.trackersRef.off("value", refs.trackersCb); } catch(e){}
-    try { refs.achievementsRef.off("value", refs.achievementsCb); } catch(e){}
+    if (refs.more) refs.more();
   });
   RRG._friendRefs = {};
   // v2.14.0: the request-counterparty hydration listeners go too.
@@ -1306,8 +1305,7 @@ function rrgSyncFriendListeners(){
       const refs = RRG._friendRefs[fuid];
       try { refs.profileRef.off("value", refs.profileCb); } catch(e){}
       try { refs.presenceRef.off("value", refs.presenceCb); } catch(e){}
-      try { refs.trackersRef.off("value", refs.trackersCb); } catch(e){}
-      try { refs.achievementsRef.off("value", refs.achievementsCb); } catch(e){}
+      if (refs.more) refs.more();
       delete RRG._friendRefs[fuid];
       delete RRG.friendInfo[fuid];
     }
@@ -1317,16 +1315,6 @@ function rrgSyncFriendListeners(){
     RRG.friendInfo[fuid] = RRG.friendInfo[fuid] || {};
     const profileRef = db.ref("users/" + fuid + "/profile");
     const presenceRef = db.ref("presence/" + fuid);
-    // v2.2.0 (item 2): friends' game STATS and match history are no
-    // longer fetched at all — they are the owner's business only. The
-    // only numbers that cross to friends are the two personal-tracker
-    // counts on the small public "trackers" node, and each renders
-    // only when its owner allows it (trackerVisibleFor).
-    const trackersRef = db.ref("users/" + fuid + "/trackers");
-    // v2.9.0: a friend's achievements (public node) feed the
-    // achievements section on their profile card; the visibility
-    // switch itself rides on the profile (showAchievements).
-    const achievementsRef = db.ref("users/" + fuid + "/achievements");
     const profileCb = function(snapshot){
       const value = snapshot.val() || {};
       const info = RRG.friendInfo[fuid] || (RRG.friendInfo[fuid] = {});
@@ -1348,24 +1336,36 @@ function rrgSyncFriendListeners(){
       info.presence = rrgNormalizePresence(snapshot.val());
       rrgEmitSoon();
     };
-    const trackersCb = function(snapshot){
-      const info = RRG.friendInfo[fuid] || (RRG.friendInfo[fuid] = {});
-      const value = snapshot.val() || {};
-      info.trackers = { verses: value.verses || 0, words: value.words || 0 };
-      if (typeof value.holding === "number") info.trackers.holding = value.holding;
-      rrgEmitSoon();
-    };
-    const achievementsCb = function(snapshot){
-      const info = RRG.friendInfo[fuid] || (RRG.friendInfo[fuid] = {});
-      info.achievements = snapshot.val() || {};
-      rrgEmitSoon();
-    };
-    RRG._friendRefs[fuid] = { profileRef: profileRef, profileCb: profileCb, presenceRef: presenceRef, presenceCb: presenceCb, trackersRef: trackersRef, trackersCb: trackersCb, achievementsRef: achievementsRef, achievementsCb: achievementsCb };
+    RRG._friendRefs[fuid] = { profileRef: profileRef, profileCb: profileCb, presenceRef: presenceRef, presenceCb: presenceCb };
     profileRef.on("value", profileCb, function(){});
     presenceRef.on("value", presenceCb, function(){});
-    trackersRef.on("value", trackersCb, function(){});
-    achievementsRef.on("value", achievementsCb, function(){});
   });
+}
+// What only a friend's own card shows: the two personal-tracker counts and the
+// achievements (each only where its owner allows it: trackerVisibleFor,
+// achievementsVisibleFor). Their game stats and match history are never fetched
+// (v2.2.0). Fetched when that card is opened (rrgFpRender), and kept up to date
+// from then on. Before v2.364.0 every page fetched them for every friend: with fifty
+// friends 122 of the 162 KB each page took from the database, and the free plan's
+// month holds 10 GB.
+function rrgFriendMore(fuid){
+  const refs = RRG._friendRefs[fuid], db = RRG._db;
+  if (!refs || refs.more || !db) return;
+  const got = [["trackers", function(value){
+    const t = { verses: value.verses || 0, words: value.words || 0 };
+    if (typeof value.holding === "number") t.holding = value.holding;
+    return t;
+  }], ["achievements", function(value){ return value; }]].map(function(f){
+    const ref = db.ref("users/" + fuid + "/" + f[0]);
+    const cb = function(snapshot){
+      const info = RRG.friendInfo[fuid] || (RRG.friendInfo[fuid] = {});
+      info[f[0]] = f[1](snapshot.val() || {});
+      rrgEmitSoon();
+    };
+    ref.on("value", cb, function(){});
+    return { ref: ref, cb: cb };
+  });
+  refs.more = function(){ got.forEach(function(g){ try { g.ref.off("value", g.cb); } catch(e){} }); };
 }
 // v2.14.0: the same hydration for friend-request counterparties, so
 // request rows render with live names and avatars like friend rows (the
@@ -8430,7 +8430,10 @@ function rrgFpHTML(fuid){
   // has no achievements record to show, so the section is
   // absent for them too (never a wall of locked tiles built
   // on no data).
-  const achHTML = (hydrated && RRG.achievementsVisibleFor(info)) ? RRG.achievementsHTML(info.achievements) : "";
+  // v2.364.0: the badges and the counts are fetched as the card opens. Until they
+  // are here their room is kept, empty, so nothing in the card jumps.
+  const achOK = hydrated && RRG.achievementsVisibleFor(info);
+  const achHTML = !achOK ? "" : info.achievements ? RRG.achievementsHTML(info.achievements) : '<div class="fp-coming" aria-hidden="true">' + RRG.achievementsHTML({}) + "</div>";
   // v2.19.0: the modal carries 🎮 Invite to a game beside
   // 💬 Send message; tapping it swaps the two actions for
   // the game chooser (the same two lobby games as the ⋯
@@ -8451,13 +8454,14 @@ function rrgFpHTML(fuid){
     : '<button type="button" class="tc-play fp-invite" data-fp-invite="' + escapeHTML(fuid) + '">' + RRG.label("home.inviteToGame") + '</button>';
   return profilePreviewHTML(
     { name: info.name || (fb && fb.name) || RRG.t("shell.player"), avatarId: info.avatarId || (fb && fb.avatarId) || "", look: info.look || (fb && fb.look) || null, description: info.description || ((RRG.friendReqInfo || {})[fuid] || {}).description || (fb && fb.description) || "", badge: (fb && fb.badge) || "", badgeIc: (fb && fb.badgeIc) || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
-    { trackers: info.trackers, online: online, doing: hydrated ? RRG.doingOf(info) : null }
+    { trackers: info.trackers || (hydrated ? { verses: 0, words: 0, coming: true } : null), online: online, doing: hydrated ? RRG.doingOf(info) : null }
   ) + achHTML + actions;
 }
 function rrgFpRender(){
   const fuid = rrgFp.uid;
   const valid = rrgFp.valid || rrgFpDefaultValid;
   if (!fuid || !valid(fuid)){ rrgFpClose(); return; }
+  rrgFriendMore(fuid);
   const modal = rrgFpEl();
   if (modal.hidden){
     if (rrgFp.timer){ clearTimeout(rrgFp.timer); rrgFp.timer = null; }

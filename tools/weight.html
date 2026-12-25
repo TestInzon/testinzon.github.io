@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- For us only: how GitHub serves this site's files, and what a release does to
+     them. Lists each file's size on the line, how long a browser may keep it,
+     and its mark (ETag). Open it before and after a release: a mark that has
+     changed means that everybody downloads that file again. Not linked. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+// ── Clean start on Live (v2.106.0) ──
+// The site that stood at 13pages.github.io before this one kept its
+// saves in the browser under the three keys below, and nothing else.
+// A visitor's first page here clears them, once, before any other
+// script reads storage; everything they do afterwards stays. It does
+// nothing at any other address, Test included. A sign-in is never
+// touched, nor a save this site made (only ours carries "nl"). The
+// snippet is identical in every page and stays the first script:
+// tests/check-v21060.js.
+(function(){
+  if (window.location.hostname !== "13pages.github.io") return;
+  try {
+    var ls = window.localStorage, done = "tp_clean_start";
+    if (ls.getItem(done)) return;
+    try { ls.setItem(done, "1"); } catch(e){}
+    if ((ls.getItem("thirteenPages") || "").indexOf('"nl":') < 0) ls.removeItem("thirteenPages");
+    ls.removeItem("thirteenPagesKbHint");
+    ls.removeItem("heavenlyExamBuddy");
+    if (!ls.getItem(done)) ls.setItem(done, "1"); // full storage: there is room now
+  } catch(e){} // storage blocked: nothing was saved, nothing to clear
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tool · Weight</title>
+<style>body{font:16px/1.5 system-ui;margin:24px;max-width:1000px}td,th{padding:4px 10px;text-align:left;border-bottom:1px solid #9995;overflow-wrap:anywhere}</style>
+</head>
+<body>
+<p id="s">Asking…</p>
+<table><thead><tr><th>File</th><th>KB on the line</th><th>Kept for</th><th>Mark</th><th>From</th><th>Since last time</th></tr></thead><tbody id="t"></tbody></table>
+<script>
+var FILES = ["home.html", "app-common.js", "app.css", "avatars/dolphin.webp", "assets/logo-full.webp", "assets/covers/cover-stamp-accessories-en.webp", "assets/sfx/st2-play.mp3", "music/pixelland.mp3", "characters3d/finn-lite.glb.gz", "vendor/three-0.160.0.module.min.js"];
+(async function(){
+  var was = {}, now = {}, body = document.getElementById("t"), changed = 0, t0 = Date.now();
+  try { was = JSON.parse(localStorage.getItem("tool_weight") || "{}"); } catch(e){}
+  for (var i = 0; i < FILES.length; i++){
+    var r = await fetch("../" + FILES[i], { method: "HEAD", cache: "no-store" }), h = function(k){ return r.headers.get(k) || ""; };
+    var tag = h("etag"); now[FILES[i]] = tag;
+    var old = was[FILES[i]], say = !old ? "first look" : old === tag ? "the same" : "CHANGED, was " + old;
+    if (old && old !== tag) changed++;
+    var tr = document.createElement("tr");
+    [FILES[i], r.status === 200 ? Math.round(h("content-length") / 1000) + " " + h("content-encoding") : "answer " + r.status, h("cache-control"), tag, h("last-modified"), say].forEach(function(x){ var td = document.createElement("td"); td.textContent = x; tr.appendChild(td); });
+    body.appendChild(tr);
+  }
+  try { localStorage.setItem("tool_weight", JSON.stringify(now)); } catch(e){}
+  document.getElementById("s").textContent = "Done: " + changed + " of " + FILES.length + " marks changed since the last look. " + (Date.now() - t0) + " ms.";
+})();
+</script>
+</body>
+</html>
