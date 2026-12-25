@@ -18,21 +18,26 @@
    Needs nothing of app-common.js: Origin loads this file only when somebody
    picked music for reading.
 
-     TPMusic.now({ of, scene, behind, soft, hit })   what should sound now, or null
+     TPMusic.now({ of, scene, behind, soft, hit, map })   what should sound now, or null
         of      showdown, stamp, impostor, origin
         scene   calm (first page, lobby, results), play, last, vote
         behind  something else has the floor: 3, 2, 1, a voice, the podium
         soft    lower all through: under reading, in Origin
         hit     start on the beat of this very moment (GO!)
+        map     the race map (RaceTrack.now().id): a tune with maps plays its version for it
      TPMusic.sample(track)   a taste of it in Settings, or null
      TPMusic.arrive()    once per page: did they come by the press on Play?
      TPMusic.track(of), choice(of), choose(of, id)                             */
 (function(){
   "use strict";
   var TRACKS = [
-    { id: "own-race", of: "showdown", title: "Race Day", ko: "경주하는 날", mood: "Drums, electric guitars and brass, faster on the last stretch", moodKo: "드럼과 일렉트릭 기타, 금관악기, 막판엔 더 빨라져요", art: "music/art/own-race.png",
+    { id: "own-race", of: "showdown", title: "Race Day", ko: "경주하는 날", mood: "Drums, guitars and brass, played differently on every track, faster on the last stretch", moodKo: "트랙마다 다르게 연주해요. 드럼과 기타, 금관악기, 막판엔 더 빨라져요", art: "music/art/own-race.png",
       bar: 1.6,   // the last stretch is faster, so it comes in on the race's next bar (seconds)
-      loops: { calm: ["fv2-pit", 320 / 7, 1.2], play: ["fv2-race", 64, 0.95], last: ["fv2-last", 240 / 7, 1] } },
+      loops: { calm: ["fv2-pit", 320 / 7, 1.2], play: ["fv2-race", 64, 0.95], last: ["fv2-last", 240 / 7, 1] },
+      /* v2.368.0, the owner, 25 Dec 2026: "Yes each different race day". The same tune on every race map, by other
+         players: fv2-race-<map>, fv2-last-<map> (tools/race-day-maps.py), as long and as loud. The circuit is its
+         home and has the two above. */
+      maps: ["mountain", "outback", "beach", "harvest", "city", "blossom"] },
     { id: "own-stamp", of: "stamp", title: "Stamp by Stamp", ko: "꾹꾹 도장", mood: "Trumpets, harp and bells over a clapping crowd", moodKo: "트럼펫과 하프, 종소리에 관중의 박수까지", art: "music/art/own-stamp.png",
       loops: { calm: ["st2-calm", 160 / 3, 1.3], play: ["st2-play", 2400 / 29, 1.05] } },
     { id: "own-hush", of: "impostor", title: "Who Is It?", ko: "누구일까?", mood: "Tiptoe bass on a night street", moodKo: "밤거리를 살금살금 걷는 베이스", art: "music/art/own-hush.png",
@@ -138,12 +143,22 @@
      while a track isn't. Background music has always been a track here, so the
      page says it is playing one for as long as music sounds. */
   function session(on){ try { var s = navigator.audioSession; if (s && s.type !== (on ? "playback" : "auto")) s.type = on ? "playback" : "auto"; } catch(e){} }
+  /* one part of a game's own tune, in the map's version where there is one */
+  function part(t, scene, map){
+    var l = t.loops[scene]; if (!l || !t.maps || scene === "calm" || t.maps.indexOf(map) < 0) return l;
+    return [l[0] + "-" + map, l[1], l[2]];
+  }
+  /* A loop lies open in memory at about 25 MB: the maps that were raced before make room. */
+  function tidy(t, map){
+    if (!t.maps || !window.TPSfx || !TPSfx.letGo) return;
+    TPSfx.letGo([""].concat(t.maps).filter(function(m){ return m !== (t.maps.indexOf(map) < 0 ? "" : map); }).reduce(function(l, m){ return l.concat(["play", "last"].map(function(s){ return part(t, s, m)[0]; })); }, []));
+  }
   function apply(){
     var S = window.TPSfx, t = want ? want.sample || (enabled() ? track(want.of) : null) : null, vol = quiet() ? 0 : volume() * (want && want.behind ? BEHIND : want && want.soft ? SOFT : 1);
     session(!!t && vol > 0 && !document.hidden);
     if (t && t.loops && S && S.bed){
       extraStop();
-      var l = t.loops[want.scene] || (want.scene === "calm" ? null : t.loops.play);
+      var l = part(t, want.scene, want.map) || (want.scene === "calm" ? null : part(t, "play", want.map));
       S.bed(l[0], vol * l[2], l[1], { hit: !!want.hit, bar: want.scene === "last" && t.bar || 0 });
       heardAs = l[0];
     } else {
@@ -154,9 +169,9 @@
   }
   function now(w){ want = w || null; apply(); }
   /* The next part's files, fetched early: GO! can't wait for a download. */
-  function ready(of, scene){
-    var t = enabled() && track(of), l = t && t.loops && t.loops[scene];
-    if (l && window.TPSfx && TPSfx.preloadClips) TPSfx.preloadClips([l[0]]);
+  function ready(of, scene, map){
+    var t = enabled() && track(of), l = t && t.loops && part(t, scene, map);
+    if (l && window.TPSfx && TPSfx.preloadClips){ if (map) tidy(t, map); TPSfx.preloadClips([l[0]]); if (TPSfx.open) TPSfx.open([l[0]]); }
   }
   function arrive(){
     var came = false;

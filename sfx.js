@@ -257,13 +257,14 @@
      skipped, never played late. */
   var VOICE_LINES = ["ready", "3", "2", "1", "go"];
   var VOICE_V = "2.65.0", VOICE_GAIN = 0.9, VOICE_LATE_MS = 250;
+  var shut = {};   // put away by letGo(): a tap doesn't open it again, only somebody who needs it does
   var voiceRaw = {}, voiceBuf = {}, voiceBusy = {}, voiceWait = {}, voiceNow = null;
   function voiceKey(line, lang){ return (lang === "ko" ? "ko" : "en") + "-" + line; }
   function voiceDecode(key, done){
     var c = ensure();
     if (!c || !voiceRaw[key]) return;
     if (voiceBusy[key]){ if (done) (voiceWait[key] = voiceWait[key] || []).push(done); return; }
-    voiceBusy[key] = true;
+    voiceBusy[key] = true; delete shut[key];
     var copy = voiceRaw[key].slice(0);
     var ok = function(b){ voiceBuf[key] = b; voiceBusy[key] = false; if (done) done(); (voiceWait[key] || []).splice(0).forEach(function(f){ f(); }); };
     var bad = function(){ voiceBusy[key] = false; };
@@ -326,7 +327,7 @@
   /* Decode whatever was fetched before the first touch, as soon as it lands. */
   ["pointerdown", "keydown", "touchstart"].forEach(function(ev){
     window.addEventListener(ev, function(){
-      Object.keys(voiceRaw).forEach(function(k){ if (!voiceBuf[k]) voiceDecode(k); });
+      Object.keys(voiceRaw).forEach(function(k){ if (!voiceBuf[k] && !shut[k]) voiceDecode(k); });
     }, { capture: true, passive: true });
   });
 
@@ -339,6 +340,10 @@
      clip that isn't ready within a quarter second is skipped, never late. */
   var CLIP_V = "2.194.0", clipOn = [];
   function clipKey(name){ return "sfx/" + name; }
+  /* loops of minutes, open in memory: open() has them ready to start on the beat, letGo() frees the ones
+     nobody needs now (the file itself stays, so nothing is fetched twice; one that is playing plays on) */
+  function open(names){ names.forEach(function(n){ var k = clipKey(n); if (unlocked && voiceRaw[k] && !voiceBuf[k]) voiceDecode(k); }); }
+  function letGo(names){ names.forEach(function(n){ var k = clipKey(n); if (voiceBuf[k]){ delete voiceBuf[k]; shut[k] = 1; } }); }
   function preloadClips(names){ (names || []).forEach(function(n){ if (/^[a-z0-9-]+$/.test(n)) voiceFetch(clipKey(n)); }); preload(names); }
 
   /* v2.192.0 · Kenney's recorded sounds first (the owner, 25 Dec 2026:
@@ -494,6 +499,8 @@
     ambName: ambLoop.name,
     stopClip: stopClip,
     preloadClips: preloadClips,
+    open: open,
+    letGo: letGo,
     preload: preload,
     recorded: function(){ var r = {}; Object.keys(KEN).forEach(function(k){ r[k] = KEN[k][0].slice(); }); return r; },
     say: say,

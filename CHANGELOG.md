@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.368.0] — 2026-12-26 AEDT — Every race track plays its own version of Race Day
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "Yes each different race day". **Files:** assets/sfx/fv2-race-*.mp3, fv2-last-*.mp3 (12 NEW), tools/race-day-maps.py (NEW parts), music.js, sfx.js, race-places.js, ahead.js, fast-victorious.html, tests/check-v23680.js (NEW), tests/ahead.mjs. No Firebase change.
+
+- **Seven tracks, seven bands.** The same tune, tempo and length: the Circuit keeps the original; Mountain has horns, a choir and galloping strings; Outback a low twanging guitar, a whistle and stomps; Beach road surf guitar, marimba and steel pan; Harvest fiddle, banjo and squeezebox; Night city synths and arpeggios; Blossom valley plucked silk strings and a flute. Each has its own faster last stretch.
+- **Written by us**, from the free recordings and numbers the first Race Day came from: nothing to credit. All at -17 LUFS (last stretch -16.5), as the original.
+- **Only the raced track's two files are fetched** (1 MB), in the lobby once the track has settled, never during a count or a round. The tracks raced before leave the phone's memory.
+- **A tune picked in Settings still wins** on every track; Settings plays the original as its sample.
+- **Found on the way:** a bot with other eyes or an accessory shows its plain head at the finish, and that picture was fetched mid round (tests/ahead.mjs had failed on it since the bots got looks). It comes in the lobby now.
+
 ## 🚀 [2.367.0] — 2026-12-26 AEDT — Your shells come out under your name when they grow
 
 - The owner asked whether the shells should stand under the pill at the top

@@ -189,16 +189,17 @@
   function faces(room){ var p = room.players || {}; return Object.keys(p).sort().map(function(k){ return p[k].avatarId; }); }
   function typed(of){   // Fast & Victorious, Stamp the Word
     var room = roomNow(), track = window.RaceTrack ? RaceTrack.now().id : "";
-    if (track && window.RacePlaces && (room || !mpState.enabled)) once("place " + track, function(){ var n = RaceTrack.needs(track); clips(n.clips); RacePlaces.ready(track); add(n.pics); });
+    if (track && window.RacePlaces && (room || !mpState.enabled)) once("place " + track, function(){ var n = RaceTrack.needs(track); clips(n.clips); RacePlaces.ready(track); add(n.pics); if (window.TPMusic) ["play", "last"].forEach(function(s){ TPMusic.ready(of, s, track); }); });
     once("letters " + ["versionSel", "chapterSel", "endChapterSel", "fromSel", "toSel"].map(function(i){ return (document.getElementById(i) || {}).value; }), function(){
       var text = (getPassage().verses || []).map(function(v){ return v[1]; }).join(""), bold = document.querySelector("h1,h2,b,strong");
       if (text.length < 9000) letters([[text, document.body], [text, bold]]); });
+    once("heads", function(){ add(heads()); });   // v2.368.0: a bot in other eyes or an accessory shows its plain head on the finish
     if (of === "stamp" && window.StampCine && StampCine.fetch) once("film", function(){ StampCine.fetch(add); });
     /* with others: the podium's scripts and sounds, whoever stands on it; then its characters, once the room has settled */
     if (mpState.enabled && window.Podium3D && Podium3D.ok()) once("stand", function(){ add(function(){ return imports("podium3d-scene.js" + VER, {}).then(function(){ return imports("podium3d-places.js" + VER, {}); }).then(function(){ clips(["roll", "boom", "fanfare", "cheer"]); }); }); });
     if (room && room.status === "lobby") podium(faces(room));
     badges(of);
-    if (window.TPMusic) once("last", function(){ TPMusic.ready(of, "last"); });
+    if (window.TPMusic && !track) once("last", function(){ TPMusic.ready(of, "last"); });   // Race Day has a version for every track: it comes with the place
   }
   function hidden(){   // Impostor
     var room = roomNow(), map = readMap();

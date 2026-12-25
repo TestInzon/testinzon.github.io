@@ -22,11 +22,14 @@
   var PART = { count: .2, race: .32, last: .2, film: .14, look: .16, fly: .3 };
   function has(id){ return Object.prototype.hasOwnProperty.call(MAPS, id); }
   function pick(id){ return has(id) ? id : "circuit"; }
+  var here = "";
+  /* the place before stays open in memory too, the others make room (about 11 MB each) */
+  function move(id){ if (id === here) return; if (TPSfx.letGo) TPSfx.letGo(Object.keys(MAPS).filter(function(m){ return m !== id && m !== here; }).map(function(m){ return "rp-" + m; })); here = id; }
   function now(w){
     if (!window.TPSfx || !TPSfx.amb) return;
     var k = w && PART[w.part];
     if (!k){ TPSfx.amb(null, 0); return; }
-    var id = pick(w.map); TPSfx.amb("rp-" + id, +(k * MAPS[id]).toFixed(3), SEC);
+    var id = pick(w.map); move(id); TPSfx.amb("rp-" + id, +(k * MAPS[id]).toFixed(3), SEC);
   }
   function ready(map){ if (window.TPSfx && TPSfx.preloadClips) TPSfx.preloadClips(["rp-" + pick(map)]); }
   window.RacePlaces = { now: now, ready: ready, has: has, ids: Object.keys(MAPS) };
