@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.128.0] — 2026-12-25 AEDT — Korean visitors start in the Korean Bible everywhere
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.127.0). **Asked by:** the owner, 25 Dec 2026: "elements that can be the same … should be the same between the relevant parts of the site". **Files:** origin.html, stamp.html, fast-victorious.html, tests/check-v21280.js (NEW).
+
+- **Changed:** on a Korean screen the study plan started in 개역한글, but Origin, Stamp the Word and Fast & Victorious in NIV 2011. A first visit starts in 개역한글 on all of them now. Whoever has picked a version keeps it, and nothing changes on an English screen.
+- **Fixed (Origin):** the headings between the verses ("Prologue", "To the Church in Sardis") stood in English in the Korean Bible. All 47 are in Korean now, in that Bible's own words.
+- **Check:** `tests/check-v21280.js`.
+
+---
+
 ## 🚀 [2.127.0] — 2026-12-25 AEDT — The site opens with less to download
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.126.0). **Found by:** measuring what a first visit downloads, for the list of limits. **Files:** assets/logo-full.webp, logo-icon.webp, icons/icon-origin.webp, icon-stamp.webp, icon-showdown.webp (NEW, the same pictures), every page, app-common.js, app.css, logo-shine.css, tests/check-v21270.js (NEW), check-v2690, limits.js.
