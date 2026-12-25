@@ -250,6 +250,7 @@ body.imp-page #impRoundPanel{ max-width:860px; margin-inline:auto; }
 body.imp-page #stageRoot[data-layout="rail"] #impRoundPanel{ max-width:none; }
 .imp-round-leave{ margin-top:22px; padding-top:14px; border-top:1px solid var(--border); }
 .imp-round-leave .confirm-box{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+@media (max-width:374px){ .imp-round-leave .confirm-box{ gap:8px; } .imp-round-leave .confirm-box button{ padding-left:14px; padding-right:14px; } }   /* v2.360.0 */
 .imp-round-leave .confirm-box[hidden], .imp-round-leave [hidden]{ display:none; }
 /* the frame's big buttons are for one action a screen; these come in rows */
 body.imp-page #stageMain #impMuteBtn{ position:absolute; top:12px; right:12px; z-index:2; width:44px; min-width:44px; height:44px; min-height:44px; padding:0; border-width:2px; box-shadow:none; }
@@ -263,10 +264,9 @@ body.imp-page #impRail .imp-quick button{ border-width:2px; box-shadow:none; }
 /* on a phone the clue's box has the row to itself */
 @media (max-width:640px){ body.imp-page #impClueRow{ flex-wrap:wrap; } body.imp-page #stageMain #impClueRow input{ flex:1 1 100%; } body.imp-page #stageMain #impClueRow button{ flex:1 1 auto; } }
 body.imp-page #impSettings .lv3-set{ flex-wrap:nowrap; }
-/* on a phone the 1 | 2 keeps one width, whatever the words beside it say (it grew and shrank with them) */
-@media (min-width:361px) and (max-width:640px){ body.imp-page #impSettings .lv3-seg{ flex:none; width:132px; } }
-/* on the smallest phones the 1 | 2 takes the row under its words, as in the other lobbies */
-@media (max-width:360px){ body.imp-page #impSettings .lv3-set:has(.lv3-seg:not(.hidden)){ flex-wrap:wrap; } body.imp-page #impSettings .lv3-set:has(.lv3-seg) .lv3-set-main{ flex:1 1 60%; } }
+/* v2.360.0: on a phone the 1 | 2 takes the row under its words, as in the other lobbies, so its width doesn't hang on what they say.
+   Beside them it left the words 106px: "Two impostors start / at 7 players, 6 / more to go." in four lines */
+@media (max-width:699px){ body.imp-page #impSettings .lv3-set:has(.lv3-seg:not(.hidden)){ flex-wrap:wrap; } body.imp-page #impSettings .lv3-set:has(.lv3-seg) .lv3-set-main{ flex:1 1 60%; } }
 
 /* The narrator's subtitle (v2.140.0, impostor-narrator.js): one low line over
    any scene or board, never in the way of a tap. */

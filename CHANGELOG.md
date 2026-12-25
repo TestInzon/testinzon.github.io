@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.360.0] — 2026-12-26 AEDT — No more sentences in narrow columns on phones
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** v2.318.0 (the bell), where Home's invite card stood out beside it. **Files:** app.css, home.html, shells.css, impostor-cine.css, lobby.css, tests/pressable.mjs, tests/check-v22330.js. No Firebase change.
+
+- Home: an invite's words have the whole card on a phone, and Join and Dismiss stand below them. A long name used to make fifteen lines of six letters.
+- My house, How shells work: on a phone the shells stand under what earns them.
+- Impostor's lobby: the 1 and 2 stand under "Impostors", so the note beside them is no longer four short lines.
+- Lobbies on the narrowest phones: "Waiting for the host to start" takes two lines.
+- Every "Leave?", "Close?" and "End round?" keeps its two answers side by side. "Cancel" used to drop down alone.
+- New check: every page at two phone widths, English and Korean, with two pretend invites on Home. It fails when a sentence is squeezed into a narrow column, or two answers come apart.
+
 ## 🚀 [2.359.0] — 2026-12-26 AEDT — Twenty accessories to wear, several at once
 
 - The owner: "allow them to have multiple accessories because some accessories

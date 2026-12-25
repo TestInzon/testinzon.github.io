@@ -379,6 +379,8 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
   body.game-page #lobbyPanel.lv3 .seat-card:has(button[data-addfriend]) .seat-main{ padding-right:30px; }
   body.game-page #lobbyPanel.lv3 .seat-card:has(button[data-addfriend]):has(.row-menu-btn) .seat-main{ padding-right:64px; }
 }
+/* v2.360.0: "Waiting for the host to start" in two lines on the narrow phones too, not three of two words */
+@media (max-width:374px){ body.game-page .pg-bar .pg-bar-main:has(.lv3-wait){ gap:8px; } body.game-page .pg-bar .pg-bar-actions:has(#mpStartBtn.hidden){ gap:8px; } body.game-page .pg-bar-main:has(#mpStartBtn.hidden) #mpLeaveBtn{ padding:0 10px; } body.game-page .pg-bar .lv3-wait{ gap:6px; padding:0 6px; font-size:.86rem; } }
 /* v2.114.0: on the narrowest phones Start match ran off the screen. */
 @media (max-width:350px){
   body.game-page .pg-bar #mpStartBtn{ min-width:0; gap:6px; padding-left:8px; padding-right:8px; font-size:.95rem; }

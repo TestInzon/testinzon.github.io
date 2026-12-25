@@ -629,6 +629,8 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
 .row-menu > button:active{ background:var(--inset); }
 .confirm-box{ background:var(--danger-tint-2); border:1px solid var(--danger-border); border-radius:var(--radius-3); padding:10px var(--space-3);
   font-size:.93rem; flex:1; }
+/* v2.360.0: on a phone the question has its line and the two answers stand together below it; "Cancel" used to drop down alone */
+@media (max-width:480px){ .confirm-box > span:first-child{ flex:1 1 100%; text-align:center; } .confirm-box:has(> span:first-child){ justify-content:center; } }
 .empty-state{ background:var(--inset-2); border:1px dashed var(--accent-border); border-radius:var(--radius-4);
   padding:14px var(--space-4); text-align:center; }
 .empty-state .friend-code{ font-size:1.25rem; }
@@ -1230,7 +1232,11 @@ body.in-round .roundbar{ display:flex; }
 /* ── Showdown invites (v2.2.0, item 7) ── */
 .invite-card{ display:flex; align-items:center; gap:var(--space-3); background:var(--accent-tint);
   border:1px solid var(--accent-border); border-radius:var(--radius-4); padding:var(--space-3) 14px; margin-bottom:10px; }
-.invite-card .invite-main{ flex:1; min-width:0; font-size:.97rem; }
+.invite-card .invite-main{ flex:1 1 240px; min-width:0; font-size:.97rem; overflow-wrap:anywhere; }
+/* v2.360.0: the two buttons stay together, and go below the words where there is no room beside them: on a phone they left the
+   words 60px, fifteen lines of six letters. The words ask for 240px; tests/pressable.mjs looks for the same on every page. */
+.invite-card{ flex-wrap:wrap; }
+.invite-do{ display:flex; gap:var(--space-3); }
 .invite-list{ display:flex; flex-direction:column; gap:2px; margin-top:var(--space-2); }
 /* v2.34.0: in the lobby the picker is embedded in the share
    block, so the list caps at four rows (4 x 48px rows + the

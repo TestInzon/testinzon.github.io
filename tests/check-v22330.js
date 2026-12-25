@@ -36,7 +36,7 @@ uses("origin.html", /<div class="[^"]{0,60}theme-seg"/g, 1);
 const loose = []; for (const f of code) for (const m of read(f).matchAll(/class="([^"]{0,80}(?:lv3-seg|theme-seg|lang-seg)(?![\w-])[^"]{0,40})"/g)) if (!/\btp-seg\b/.test(m[1])) loose.push(f + ": " + m[1]);
 check("no selector is left with a frame of its own: " + loose.join(" | "), !loose.length);
 
-check("Impostor's 1 | 2 keeps its width on a phone when the words beside it change", /#impSettings \.lv3-seg\{ flex:none; width:\d+px; \}/.test(read("impostor-cine.css")));
+check("Impostor's 1 | 2 keeps its width on a phone when the words beside it change: it has the row under them to itself (v2.360.0)", /@media \(max-width:699px\)\{ body\.imp-page #impSettings \.lv3-set:has\(\.lv3-seg:not\(\.hidden\)\)\{ flex-wrap:wrap; \}/.test(read("impostor-cine.css")) && /#lobbyPanel\.lv3 \.lv3-seg\{ width:100%; flex:1 1 100%; \}/.test(read("lobby.css")));
 
 // 4. The measuring check still measures, in both languages, light and dark, phone and computer.
 const C = read("tests/center.mjs");

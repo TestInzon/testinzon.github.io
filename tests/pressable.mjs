@@ -10,6 +10,10 @@
 //  4. (v2.317.0) the see-through pills of the top bar can be read over whatever lies behind:
 //     a game's dark stage in light, plain white in dark. At least 4.5 to 1, resting and with
 //     the bent glass; "Return to Session" (there only during a match) had 3.4.
+//  5. (v2.360.0) on a phone no sentence stands in a narrow column because something beside it takes
+//     the room: Home's invite card kept its two buttons beside the words and left them 60px,
+//     fifteen lines of six letters. Home gets two pretend invites, the lobbies their longest notes.
+//     The two answers to a question stay side by side: "Cancel" dropped down alone.
 // tests/run-all.sh runs it. Needs a browser like tests/center.mjs; says NOT RUN without one.
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -52,6 +56,22 @@ export const cut = () => { const out = new Set(), W = document.createTreeWalker(
     for (const m of n.data.matchAll(/[A-Za-z0-9'’]+|[가-힣]+/g)){ if (m[0].length < 2 || m[0].length > 14) continue; const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
       if (new Set([...r.getClientRects()].filter(q => q.width > 1).map(q => Math.round(q.top / 6))).size > 1) out.add([e.id ? "#" + e.id : e.tagName.toLowerCase() + " in #" + ((e.closest("[id]") || {}).id || "?"), `"${m[0]}" is cut in two by the end of a line`].join("|")); } }
   return [...out].map(x => x.split("|")); };
+// Four or more lines in less than half of the row, or three lines of a word or two, while something stands beside them
+export const THIN = { ".rd-act *": "the bar after a round shows these one or two at a time; here all are shown at once", ".pp-identity": "a name and the line under it: two texts" };
+export const thin = not => { const out = new Map(), blocks = new Set(), W = document.createTreeWalker(document.body, 4), inline = /^(SPAN|B|A|EM|I|STRONG|SMALL|CODE|TIME)$/; let n;
+  const show = e => { const u = []; for (let k = e; k && k !== document.body; k = k.parentElement) if (getComputedStyle(k).display === "none" || k.hidden){ u.push([k, k.getAttribute("style"), k.className, k.hidden]); k.hidden = false; k.classList.remove("hidden", "is-hidden"); if (getComputedStyle(k).display === "none") k.style.setProperty("display", inline.test(k.tagName) ? "inline" : k.tagName === "BUTTON" ? "inline-flex" : "block", "important"); } return u; };
+  while (n = W.nextNode()){ let e = n.parentElement; if (!n.data.trim() || !e || e.closest("script,style,textarea,svg,.sr-only,noscript,template,select")) continue; while (e.parentElement && inline.test(e.tagName) && !/flex|grid|block/.test(getComputedStyle(e).display)) e = e.parentElement; if (!e.querySelector("button,select,input") && !e.matches(not)) blocks.add(e); }
+  for (const e of blocks){ const u = show(e), t = (e.innerText || "").trim().replace(/\s+/g, " "), r = document.createRange(); r.selectNodeContents(e);
+    if (t.length > 11 && e.checkVisibility({ checkVisibilityCSS: true })){ const tops = []; for (const x of r.getClientRects()) if (x.width > 2 && x.height > 6 && !tops.some(y => Math.abs(y - x.top) < 9)) tops.push(x.top);
+      const lines = tops.length, per = t.length / lines, B = e.getBoundingClientRect(); if (lines >= 3) for (let c = e; c.parentElement && c.parentElement !== document.body; c = c.parentElement){ const p = c.parentElement, R = p.getBoundingClientRect();
+        if ([...p.children].some(s => { if (s === c) return false; const S = s.getBoundingClientRect(); return S.width > 8 && S.height > 8 && !/absolute|fixed/.test(getComputedStyle(s).position) && S.top < B.bottom - 4 && S.bottom > B.top + 4 && (S.left >= B.right - 2 || S.right <= B.left + 2); })){
+          if ((lines >= 4 && B.width < R.width / 2) || per < (/[가-힣]/.test(t) ? 7 : 11)) out.set(e, [e.id ? "#" + e.id : e.tagName.toLowerCase() + "." + e.className, `"${t.slice(0, 40)}" stands in ${lines} narrow lines, ${Math.round(B.width)} of ${Math.round(R.width)}px`]); break; } if (/panel|card/.test(p.className)) break; } }
+    for (const [x, st, c, h] of u.reverse()){ st === null ? x.removeAttribute("style") : x.setAttribute("style", st); x.className = c; x.hidden = h; } }
+  for (const e of document.querySelectorAll(".confirm-box")){ const k = [...e.querySelectorAll("button")].slice(-2); if (k.length < 2) continue; const u = show(e); for (const s of e.parentElement.children) if (s !== e){ u.push([s, s.getAttribute("style"), s.className, s.hidden]); s.style.setProperty("display", "none", "important"); }   /* the question takes its button's place */
+    const top = k.map(b => b.getBoundingClientRect().top); if (Math.abs(top[0] - top[1]) > 9) out.set(e, ["#" + e.id, `the two answers "${k.map(b => b.textContent.trim()).join('" and "')}" don't stand side by side`]); for (const [x, st, c, h] of u.reverse()){ st === null ? x.removeAttribute("style") : x.setAttribute("style", st); x.className = c; x.hidden = h; } }
+  return [...out.values()]; };
+// what a guest never has, put there with the page's own code: two invites on Home, one from a long name
+export const guests = () => { if (typeof renderInvites !== "function" || typeof RRG === "undefined") return 0; const was = [RRG.user, RRG.invites, RRG.sweepDeadInvites]; RRG.user = { uid: "pretend" }; RRG.sweepDeadInvites = null; RRG.invites = { AB2CDE: { from: "Bartholomew the 3rd", game: "fast-victorious" }, FG3HJK: { from: "수아", game: "stamp" } }; renderInvites(); [RRG.user, , RRG.sweepDeadInvites] = was; return document.querySelectorAll(".invite-card").length; };
 export const glass = () => { const slot = document.getElementById("tbSessionSlot"), H = document.documentElement, out = []; if (slot) slot.innerHTML = '<a class="tb-session" href="stamp.html">Return to Session</a>';
   const st = document.createElement("style"); st.textContent = "html *{ transition:none !important; animation:none !important; }"; document.head.append(st);
   const rgb = c => (c.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number), lum = c => { const f = c.slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }, behind = H.dataset.theme === "dark" ? [255, 255, 255] : [27, 38, 56], was = H.classList.contains("lg-on");
@@ -68,7 +88,7 @@ const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", 
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
 await new Promise(f => srv.listen(0, "127.0.0.1", f)); const base = "http://127.0.0.1:" + srv.address().port;
 const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", args: ["--no-sandbox", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
-const jobs = [], bad = new Map(); let n = 0, failed = 0;
+const jobs = [], bad = new Map(); let n = 0, failed = 0, looked = 0;
 for (const f of fs.readdirSync(root).filter(f => f.endsWith(".html") && !/^showdown|404/.test(f))) for (const v of [[390, 844, "en", "light"], [390, 844, "ko", "dark"], [1440, 900, "en", "dark"], [1440, 900, "ko", "light"]]) jobs.push([f, ...v]);
 await Promise.all([0, 1, 2, 3].map(async () => { let j; while (j = jobs.shift()) try { const [f, w, h, lang, theme] = j, ctx = await b.createBrowserContext(), p = await ctx.newPage(); await p.setViewport({ width: w, height: h, isMobile: w < 800, hasTouch: w < 800 });
   await p.evaluateOnNewDocument((l, t, first) => { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); if (!first) localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Bartholomew", avatarId: "dolphin", description: "" })); }, lang, theme, f === "index.html");
@@ -76,8 +96,11 @@ await Promise.all([0, 1, 2, 3].map(async () => { let j; while (j = jobs.shift())
   await p.evaluate(() => { const c = document.getElementById("profileChipBtn"); if (c) c.click(); }); await new Promise(r => setTimeout(r, 500));
   for (const [e, why] of await p.evaluate(() => { const c = document.getElementById("profileChipBtn"); if (c && !document.querySelector(".tb-friends")){ const f = document.createElement("button"); f.className = "tb-friends"; f.innerHTML = '<span style="width:30px;height:30px"></span><span>12</span>'; c.before(f); } }).then(() => p.evaluate(cut))) bad.set(e + why, `${f} ${w}px ${lang} ${theme}: ${e}: ${why}`);
   for (const [e, why] of await p.evaluate(glass)) bad.set(e + why.replace(/[\d.]+ to 1/, ""), `${f} ${w}px ${lang} ${theme}: ${e}: ${why}`);
+  if (w < 800){ const got = await p.evaluate(guests); if (f === "home.html" && got !== 2) bad.set("home invites", "home.html: the two pretend invites aren't there, so nobody looks at the invite card");
+    await p.evaluate(() => { const e = document.getElementById("impCountNote"); if (e) e.textContent = RRG.t("imp.countNeed", { min: 7, n: 6 }); });
+    for (const W of [w, 344]){ await p.setViewport({ width: W, height: h, isMobile: true, hasTouch: true }); await new Promise(r => setTimeout(r, 250)); looked++; for (const [e, why] of await p.evaluate(thin, Object.keys(THIN).join())) bad.set("thin " + f + e + why.slice(0, 20), `${f} ${W}px ${lang}: ${e}: ${why}`); } await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true }); }
   const m = await p.evaluate(measure, Object.keys(NOT).join(), MIN, OFF, true); n += m.n; for (const [e, why] of m.out.concat(m.off)) bad.set(e + why.replace(/[\d.]+ to 1/, ""), `${f} ${w}px ${lang} ${theme}: ${e}: ${why}`); await ctx.close(); } catch (e){ failed++; console.log("  ✗ " + j.join(" ") + ": " + e.message.slice(0, 140)); } }));
 await b.close(); srv.close(); for (const l of [...bad.values()].sort()) console.log("  ✗ " + l);
 const few = n < 800; if (few) console.log("  ✗ only " + n + " looked at: the check itself isn't looking any more");
-console.log(bad.size || failed || few ? `pressable: ${bad.size} look switched off, differ or are cut in two, ${failed} pages not opened, FAILED` : `pressable: ${n} buttons and links, none looks switched off, no word cut in two, passed`); process.exit(bad.size || failed || few ? 1 : 0);
+console.log(bad.size || failed || few ? `pressable: ${bad.size} look switched off, differ, are cut in two or squeezed, ${failed} pages not opened, FAILED` : `pressable: ${n} buttons and links, none looks switched off, no word cut in two, ${looked} phone views without a narrow column, passed`); process.exit(bad.size || failed || few ? 1 : 0);
 }
