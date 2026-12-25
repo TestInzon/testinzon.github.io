@@ -10,7 +10,7 @@ def read(p):
     b=subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout
     return np.frombuffer(b,np.float32).astype(float)
 def ken(name):
-    p=glob.glob(os.path.join(SRC,'*',name+'.ogg')); assert len(p)==1,(name,p); return read(p[0])
+    p=glob.glob(os.path.join(SRC,'**',name+'.ogg'),recursive=True); assert len(p)==1,(name,p); return read(p[0])
 def band(x,lo=0,hi=0,o=2):
     n=len(x)*2; X=np.fft.rfft(x,n); f=np.fft.rfftfreq(n,1/SR)+1e-6; g=np.ones(len(f))
     if lo: g*=1/np.sqrt(1+(lo/f)**(2*o))
@@ -75,7 +75,7 @@ for i,f in enumerate((C5,E5,G5,C6,E6)): put(m,tri(f,.5,.24),.22+i*.07)
 save('k-best',m,-17,.15)
 # the next verse: one page of a book
 for i in (1,2,3):
-    x=band(ken(f'bookFlip{i}'),200,9000); e=env(x,10); a=np.where(e>e.max()*.06)[0]; x=fade(x[max(0,a[0]-200):a[-1]+900],.006,.06); save(f'k-page-{i}',x/np.max(np.abs(x)),-26)
+    x=band(ken(f'bookFlip{i}'),200,9000); e=env(x,10); a=np.where(e>e.max()*.06)[0]; x=fade(x[max(0,a[0]-200):a[-1]+900],.006,.06); save(f'k-page-{i}',x/np.max(np.abs(x)),(-26,-23.5,-21)[i-1])   # the shorter, the louder: even to the ear after the limiter
 
 # ── Impostor ──
 m=new(.95); put(m,whoosh(.44,420,3000,.32),.16,.34); x=band(ken('card-slide-8'),300,7000); put(m,fade(x/np.max(np.abs(x))),.30,.18)

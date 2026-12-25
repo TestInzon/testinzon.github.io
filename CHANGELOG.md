@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.194.0] — 2026-12-25 AEDT — Stamp the Word: the three page turns equally loud
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Files:** assets/sfx/k-page-2.mp3, k-page-3.mp3, tools/kenney-sounds.py, sfx.js (a new number, so no browser keeps the old files), every page (`?v=2.194.0`). No Firebase change.
+
+- Through the player's limiter, two of the three takes came out up to 6 dB quieter than the first. Now within 1.5 dB.
+
 ## 🚀 [2.193.0] — 2026-12-25 AEDT — Every sign in the middle of its button
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026 ("can we center the chat icon in the chat bubble at the bottom right of the lobby on phone? how can we prevent this lack of centering that we've seen twice now"). **Files:** tools/build-icons.js, icons.css, app.css, lobby.css, the three games, origin.html, friends.html, app-common.js, review.js, tests/center.mjs, tests/check-v21930.js, tests/run-all.sh. EN + KO.
