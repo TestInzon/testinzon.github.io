@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.283.0] — 2026-12-26 AEDT — Stamp the Word: everyone always sees each other
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "for stamp can remove the “See each other live” setting in it". **Files:** stamp.html, live.js, tests/check-v21310.js. No Firebase change.
+
+- The lobby's switch "See each other live" is gone from Stamp the Word; the players' pointers and places are always shown. A room that was switched off with an older page shows everyone too.
+- Fast & Victorious and Impostor keep the switch.
+
 ## 🚀 [2.282.0] — 2026-12-26 AEDT — Kiki's clap can be seen
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.276.0, the clap for whoever isn't first. **Files:** characters3d.js. No Firebase change.

@@ -23,6 +23,9 @@ check("what is sent can hold a place, away, a streak or a slip, and no text", /v
 check("nothing reads what somebody types", !/e\.target\.value|\.innerText|e\.key\b/.test(fn(live, "point")) && !/\.value\b/.test(live.replace(/firebase[^\n]*/g, "")));
 check("the more people, the fewer messages from each", /return 600 \+ 230 \* others\(room\(\)\)\.length/.test(live));
 check("nothing is sent alone, hidden away or switched off", /zone\(\) === "off" \|\| quiet\(r, page\.me\(\)\) \|\| !others\(r\)\.length/.test(live) && /r\.liveSee !== false/.test(live));
+{ const off = Object.assign(room(), { liveSee: false }), free = { me: () => "a", room: () => off, ref: () => null, zone: () => "free", spots: [] };
+  L.attach(free); const shut = L.zone(); L.attach(Object.assign({ always: true }, free)); check("a room switched off: quiet where there is a switch, live in Stamp the Word", shut === "off" && L.zone() === "free");
+  L.attach({ me: () => "a", room: () => null, ref: () => null, zone: () => "off", spots: [] }); }
 check("pointers wait while a host is being replaced", /r\.players \|\| \{\}\)\[r\.hostId\] \|\| \{\}\)\.online === false\) return;/.test(live));
 check("with reduced motion nothing glides", /prefers-reduced-motion/.test(css));
 
@@ -38,7 +41,9 @@ pages.forEach(([f, s]) => {
   check(f + ": the start is sent ahead and held until its moment", /MP_START_LEAD_MS = 1500;/.test(s) && /mpGateHold\(/.test(fn(s, "mpOnRoomValue")) && /Math\.max\(/.test(fn(s, "mpCompleteStart")));
   check(f + ": the clock is set by the round trip", /TPLive\.tuneClock\(/.test(s));
   check(f + ": live.js and its styles are loaded", /<script src="live\.js\?v=/.test(s) && /href="live\.css\?v=/.test(s));
-  check(f + ": the host can switch it off", /id="lobbySee"/.test(s) && /liveSee/.test(s));
+  // v2.283.0: Stamp the Word has no switch for it, and doesn't mind one set by an older page
+  if (f[0] === "f") check(f + ": the host can switch it off", /id="lobbySee"/.test(s) && /liveSee/.test(s));
+  else check(f + ": always on, with nothing left of the switch", !/lobbySee|liveSee|sd\.lv\.see/.test(s) && /TPLive\.attach\(\{\s*always: true,/.test(s));
   const at = s.indexOf("TPLive.attach("), a = s.slice(at, s.indexOf("\n});", at)), sp = a.slice(a.indexOf("spots"));
   check(f + ": no place in the list shows a word of the round", at > 0 && !/stBank|stVerse|typeInput|stInput|data-chip|st-chip|stWord/.test(sp.slice(0, sp.indexOf("]"))));
 });

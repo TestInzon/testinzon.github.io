@@ -50,7 +50,7 @@ function parse(v){
   return { hot: +m[6] };
 }
 function room(){ return page && page.room(); }
-function zone(){ var r = room(); return page && r && r.liveSee !== false ? page.zone(r) : "off"; }
+function zone(){ var r = room(); return page && r && (page.always || r.liveSee !== false) ? page.zone(r) : "off"; }
 function others(r){
   var me = page.me(), pl = (r && r.players) || {};
   return Object.keys(pl).filter(function(id){ return id !== me && !pl[id].isBot && pl[id].online !== false; });
@@ -362,7 +362,7 @@ function tuneClock(ref, set){
 }
 
 window.TPLive = {
-  /* { me, room, ref: functions; zone(room): "free" | "play" | "off";
+  /* { me, room, ref: functions; always: no room can switch it off (Stamp the Word); zone(room): "free" | "play" | "off";
        spots: [{ key, sel, each, no, fold, say }], quiet(room, id), carets(room), done(room, id), typing(el), painted(), united(room): teams } */
   attach: function(o){
     page = o;
