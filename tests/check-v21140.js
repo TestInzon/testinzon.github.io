@@ -108,7 +108,7 @@ const W = require(path.join(root, "stamp-words.js")), wk = (p, room) => W.setupK
 check("whole: a best is kept for that passage, apart from timed ones, in a key Firebase takes", wk(P(20, 1, 22, 21)) !== wk(P(1, 1, 1, 3)) && wk(P(1, 1, 1, 3), true) !== wk(P(1, 1, 1, 3), false) && !/[.#$\/[\]]/.test(wk(P(20, 1, 22, 21))) && !/undefined/.test(wk(P(20, 1, 22, 21))));
 check("whole: alone, it is kept after every word and goes with the score", /stKeepSave\(\)/.test(fn("stAfterProgress")) && /stKeepDrop\(\)/.test(fn("stSoloTimeUp")));
 check("whole: alone, it can be ended early for its score", /st\.endWhole/.test(fn("sdRenderEndRound")) && /else stSoloTimeUp\(\)/.test(st));
-check("whole: the setup says \"everyone\" for a room and \"you\" alone, as soon as it is chosen", /stKindNote\(s, sdStage\.chooseStep === "multi"\)/.test(fn("stPaintKind")) && /stPaintKind\(\);/.test(fn("sdSetChooseStep")));
+check("whole: the setup says \"everyone\" for a room and \"you\" alone, as soon as it is chosen", /stHint\(what, stReadSettings\(\), pickerPassageData\(\), sdStage\.chooseStep === "multi"\)/.test(st) && /TPHint\.paint\(\)/.test(fn("stPaintKind")) && /stPaintKind\(\);/.test(fn("sdSetChooseStep")));
 check("the choice is in the setup and the lobby", /id="stKindModes"/.test(st) && /id="stLobbyKindModes"/.test(st));
 
 console.log("check-v21140: " + pass + "/" + (pass + fail) + " (least time left in Stamp: " + Math.round(least * 100) + "%)");

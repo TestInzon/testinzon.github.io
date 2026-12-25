@@ -14,6 +14,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.404.0] — 2026-12-26 AEDT — Two explanations move into a hold or a hover
+
+- **Asked by:** the owner, 26 Dec 2026, on the line above Next round and the long
+  note under Timed rounds: "remove both but maybe able to show when users long
+  press or have a prolonged hover over a related existing button?"
+- 🎨 Hold a finger on Timed rounds, Whole passage, Auto (Stamp the Word, in the
+  set-up and the lobby) or Next round (alone with bots, both games), or rest the
+  mouse there, and a small card says what it does. Letting go presses nothing; a
+  tap is as quick as ever. The card, the hold and its place are those of an
+  achievement's.
+- Tab and rest shows it too, Escape, a touch or scrolling closes it, screen
+  readers always get the words. Never while a round is played.
+- One shared piece, hint.js: data-hint="name" on any button.
+- 🎨 Fast & Victorious, alone with bots: no "In the room" beside the players
+  during the count, there is no room.
+- No Firebase change. Revert point: v2.403.0.
+- **Checks:** tests/hint.mjs (new, in run-all), check-v21140.
+
 ## 🚀 [2.403.0] — 2026-12-26 AEDT — The Mountain and Harvest become places in a whole world
 
 - **Asked by:** the owner, 26 Dec 2026, on the seven tracks: ride "on the

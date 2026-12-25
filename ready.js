@@ -124,7 +124,7 @@ function tick(room){
   var open = !page.hold(room, now), manage = page.manage(), mine = (room.players[me] || {}).rd === (room.round || 1);
   var solo = !!(page.alone && page.alone());   /* v2.398.0, alone with bots (alone.js): nobody to be ready for, so the buttons say what they do */
   var alone = !solo && st.need.length === 1 && st.need[0] === me, key = room.beatEndsAt + "|" + (room.round || 1);
-  if (shown.key !== key || shown.open !== open) shown = { key: key, open: open, at: Date.now() };
+  if (shown.key !== key || shown.open !== open){ shown = { key: key, open: open, at: Date.now() }; if (root.TPHint) root.TPHint.paint(); }
   /* whoever waits for the next match has nothing to be ready for (late.js) */
   if (root.TPLate && root.TPLate.is(room, me) && !manage){ hide(); return at; }
   var bar = $("rdBar");
@@ -148,7 +148,7 @@ function tick(room){
     if (final && b.hasAttribute("data-final")){ var k = solo ? "sd.changeVerses" : "rd.toLobby"; if (b.getAttribute("data-i18n") !== k){ b.setAttribute("data-i18n", k); b.textContent = t(k); } }
   });
   [].forEach.call($("rdHost").querySelectorAll("button:not(.rd-now)"), function(b){ b.classList.toggle("primary", solo); });   /* Play again from the beginning */
-  set($("rdNote"), "textContent", solo ? (final ? "" : t("rd.aloneNext")) : st.all ? t(alone ? (final ? "rd.goLobby" : "rd.goNext") : "rd.all") :
+  set($("rdNote"), "textContent", solo ? "" : st.all ? t(alone ? (final ? "rd.goLobby" : "rd.goNext") : "rd.all") :
     alone ? t(final ? "rd.aloneLobby" : "rd.aloneNext") :
     gone ? t("rd.hostAway") : mine ? waits(room, st) : t(final ? "rd.countLobby" : "rd.countNext", { n: st.ready.length, total: st.need.length }));
   set(bar, "hidden", !open && !manage);
@@ -167,6 +167,8 @@ function press(){
   ref.child("players/" + me + "/rd").set(on ? room.round || 1 : null).catch(function(){});
 }
 function setup(p){
+  /* alone there is only this button: what it does is its hint, not a line beside it (v2.404.0) */
+  if (root.TPHint) root.TPHint.words("nextRound", function(){ return p.alone && p.alone() ? t("rd.aloneNext") : ""; });
   page = p;
   $("rdBtn").addEventListener("click", press);
   $("rdHost").addEventListener("click", function(e){ if (early()){ e.stopPropagation(); e.preventDefault(); } }, true);

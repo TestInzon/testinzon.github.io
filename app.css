@@ -1610,6 +1610,11 @@ html.tc-open, body.tc-open{ overflow:hidden; }
 .ach-pop-how{ margin-top:5px; font-size:.9rem; line-height:1.4; color:var(--ink-mid); }
 .ach-pop-meta{ margin-top:7px; font-size:.8rem; color:var(--ink-light); }
 @media (prefers-reduced-motion: reduce){ .ach-pop{ transition:none; } }
+/* v2.404.0: a button's own words, on a hold or a resting mouse (hint.js): the same card */
+.tp-hint{ z-index:1600; width:max-content; max-width:min(280px, calc(100vw - 16px)); padding:10px 14px; font-size:.9rem; line-height:1.45; font-weight:500; }
+.tp-hint.show{ pointer-events:none; }
+[data-hint]{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+#stKindModes{ margin-bottom:12px; }   /* no line under it any more */
 /* ── v2.18.4: the friend profile modal (.fp-body / .fp-send) ──
    The owner (19 Dec 2026): the friend profile, rendered inline in
    the Friends panel, blended into the page; he asked for a
