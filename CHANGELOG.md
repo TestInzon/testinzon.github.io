@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.321.0] — 2026-12-26 AEDT — The solid dove looks centred in its icons
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "the weight is a little bit more on the left side, so while the logo is in the middle, it feels misaligned and pushing left. can you move it slightly to the right meaningfully enough to look like it's in the middle". **Follows:** 2.313.0. **Files:** tools/build-app-icons.py, assets/homescreen/solid-*.png, assets/favicon.svg, favicon.ico, favicon-192.png, the eight manifests, homescreen.js, app-common.js, origin.html, the icon lines in every page, tests/check-v22950.js, check-v22050.js.
+
+- **Cause:** the outline stood in the middle, but the thick 1 puts 4.6 % of the dove's width more weight on the left.
+- **Now:** the solid dove stands 7 % of its width further right, in black and blue, on Android, on the iPhone, in Settings and in the tab. In the tab it is a touch smaller, so that no feather comes near the circle's edge. The line dove stays: its thin lines read by their outline.
+- The check measures where the weight of each picture lies, so a new drawing can't fall back to the plain middle.
+- The pictures have new addresses, so phones and browsers fetch them again.
+- **Commits:** docs/COMMITS.md, .gitmessage and tests/check-commits.js now know the emojis that say what kind of change it is (the owner: "use emojis to help present the changes").
+
 ## 🚀 [2.320.0] — 2026-12-26 AEDT — Fast & Victorious: 100% finishes by itself; home first? Look along the race at the others
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.319.0). **Asked by:** the owner, 26 Dec 2026: "once the user gets 100% in the typing for the fast & victorious immediately trigger their Finish"; "when finishing a race before others, allow me to scrub through the preview to see the players lagging behind". **Files:** race-watch.js (NEW), race-bar.js, race3d.js, live.css, app-common.js, fast-victorious.html, stamp.html, tests/check-v23200.js, check-v23200-alone.js, check-v2-scripts.js, check-v21730.js

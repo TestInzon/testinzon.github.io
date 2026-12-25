@@ -12,13 +12,20 @@
 # · His line is 14 of 1600 wide and fades to grey on a phone, so the icons draw it twice as
 #   wide; the 1 then starts a little lower, to keep the gap under the dove's neck.
 # · Test and Live share the pictures; only the name under them differs.
+# · "In the middle" is judged by eye. The solid dove's outline can be centred and still look
+#   pushed to the left, because the thick 1 stands there (the owner, 26 Dec 2026). LEAN moves
+#   a dove to the right by that part of its width. A new drawing needs a new look at this:
+#   tests/check-v22950.js measures where the weight of each picture lies.
+# · Other pictures under an old name? Raise PICS here and in homescreen.js, and "?i=" of the
+#   tab's icon in the pages, or phones and browsers keep the ones they have.
 # It also writes the eight manifests, which differ in name and icons only.
 import json, os, re
 from PIL import Image, ImageDraw
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, "..")
 out = os.path.join(root, "assets", "homescreen"); os.makedirs(out, exist_ok=True)
 BLACK, BLUE, WHITE = (0x23, 0x1F, 0x20), (0x00, 0x64, 0xD1), (255, 255, 255)
-WIDE = 28; S = 2048
+WIDE = 28; S = 2048; PICS = "?i=2"
+LEAN = {"solid": .07, "line": 0}   # the line dove reads by its outline, so it stays
 
 def paths(name): return re.findall(r'<path d="([^"]+)"', open(os.path.join(here, name)).read())
 def points(d):
@@ -46,7 +53,7 @@ for k, ps, pad in (("line", LINE, WIDE / 2), ("solid", SOLID, 0)):
 def dove(kind, colour, height, middle):
     # white square, the dove `height` of it high, its middle at `middle`
     im = Image.new("RGB", (S, S), WHITE); d = ImageDraw.Draw(im); x0, y0, x1, y1 = BOX[kind]; z = S * height / (y1 - y0)
-    put = lambda q: ((q[0] - (x0 + x1) / 2) * z + S / 2, (q[1] - (y0 + y1) / 2) * z + S * middle)
+    put = lambda q: ((q[0] - (x0 + x1) / 2 + LEAN[kind] * (x1 - x0)) * z + S / 2, (q[1] - (y0 + y1) / 2) * z + S * middle)
     if kind == "solid":
         for p in SOLID: d.polygon([put(q) for q in p], fill=colour)
     else:
@@ -70,18 +77,16 @@ for kind in ("line", "solid"):
             json.dump({
                 "name": name, "short_name": name, "description": "A community page for sealing the Word.",
                 "id": "/", "start_url": "home.html", "scope": "./", "display": "standalone", "background_color": "#FFFFFF", "theme_color": "#194990",
-                "icons": [{"src": "assets/homescreen/%s-%s-%s-%d.png" % (kind, tone, w, n), "sizes": "%dx%d" % (n, n), "type": "image/png", "purpose": p} for w, p in (("icon", "any"), ("android", "maskable")) for n in (192, 512)],
+                "icons": [{"src": "assets/homescreen/%s-%s-%s-%d.png%s" % (kind, tone, w, n, PICS), "sizes": "%dx%d" % (n, n), "type": "image/png", "purpose": p} for w, p in (("icon", "any"), ("android", "maskable")) for n in (192, 512)],
                 # any of the four may be the one on the phone, so Chrome is asked about all of them
                 "related_applications": [{"platform": "webapp", "url": file(k, t, tag)} for k in ("line", "solid") for t in ("black", "blue")]
             }, open(os.path.join(root, file(kind, tone, tag)), "w"), indent=2); open(os.path.join(root, file(kind, tone, tag)), "a").write("\n")
 
 # ── the tab ──
-# The smallest circle round the dove, and a rim of 8 % so no feather touches the edge. The
-# stem stands on whole pixels at 16, 32 and 48, so it stays sharp there (a shift of under 1 %).
+# A white circle, the dove in it leaning as in the app icons. The circle is just so large
+# that the stem stands on whole pixels at 16, 32 and 48: a quarter of its width from the left.
 hexa = lambda c: "#%02X%02X%02X" % c
-P = [q for p in SOLID for q in p]; mx, my = 900, 800; far = lambda q: ((q[0] - mx) ** 2 + (q[1] - my) ** 2) ** .5
-for i in range(40000): f = max(P, key=far); mx += (f[0] - mx) / (i + 2); my += (f[1] - my) / (i + 2)
-R = max(map(far, P)) * 1.08; px = R / 8; stem = BOX["solid"][0]; mx = stem - round((stem - mx + R) / px) * px + R
+b = BOX["solid"]; mx, my = (b[0] + b[2]) / 2 - LEAN["solid"] * (b[2] - b[0]), (b[1] + b[3]) / 2; R = 2 * (mx - b[0])
 open(os.path.join(root, "assets", "favicon.svg"), "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%.1f %.1f %.1f %.1f"><circle cx="%.1f" cy="%.1f" r="%.1f" fill="#FFFFFF"/><g fill="%s">%s</g></svg>\n' % (mx - R, my - R, 2 * R, 2 * R, mx, my, R, hexa(BLUE), "".join('<path d="%s"/>' % d for d in paths("dove-solid.svg"))))
 def tab(n):   # for browsers that take no SVG, and the picture on a notice
     many = max(8, 2048 // n) * n; z = many / (2 * R); disc, m = Image.new("L", (many, many), 0), Image.new("L", (many, many), 0)

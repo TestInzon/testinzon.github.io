@@ -46,6 +46,7 @@
   // is kept like the other choices (tp_acct_appIcon, prefs/appIcon on the account).
   // The tab's icon is the same for all and stands in the page. An icon that is on a
   // phone already stays (iPhone) or changes when Chrome likes to ask (Android).
+  var PICS = "?i=2";   // raised when the pictures change (tools/build-app-icons.py)
   var ICONS = ["line-black", "line-blue", "solid-black", "solid-blue"];
   var test = /^testinzon\./.test(w.location.hostname), tag = test ? "-test" : "", worn = "", first = "";
   function icon(){
@@ -59,7 +60,7 @@
     var m = d.querySelector('link[rel="manifest"]'), a = d.querySelector('link[rel="apple-touch-icon"]'), t = d.querySelector('meta[name="apple-mobile-web-app-title"]');
     worn = icon();
     if (m) m.setAttribute("href", "manifest" + (worn === ICONS[0] ? "" : "-" + worn) + tag + ".webmanifest");
-    if (a) a.setAttribute("href", "assets/homescreen/" + worn + "-apple.png");
+    if (a) a.setAttribute("href", "assets/homescreen/" + worn + "-apple.png" + PICS);
     if (t && test) t.setAttribute("content", "13 Pages Test");
   }
   dress(); first = worn;
@@ -155,7 +156,7 @@
   }
 
   w.TPHomeScreen = { ICONS: ICONS, icon: icon, wear: wear, choose: choose,
-    picture: function(v){ return "assets/homescreen/" + v + "-icon-192.png"; },
+    picture: function(v){ return "assets/homescreen/" + v + "-icon-192.png" + PICS; },
     // an iPhone may have read the icon when the page came, so Settings loads anew before the steps
     stale: function(){ return ios && !inside && worn !== first; },
     state: state, add: add, look: look, ios: ios, phone: ios || android, inside: inside, onChange: function(f){ heard.push(f); } };

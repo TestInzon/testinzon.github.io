@@ -15,7 +15,7 @@ const check = (n, ok) => { ok ? pass++ : (fail++, console.log("FAIL  " + n)); };
 const files = fs.readdirSync(root), pages = files.filter(f => /\.html$/.test(f) && f !== "showdown.html"); // showdown only sends old links on
 
 // ── what gets installed ──
-const png = f => { const b = fs.readFileSync(path.join(root, f)); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), kind: b[25], clear: b.includes("tRNS") }; };
+const png = f => { const b = fs.readFileSync(path.join(root, f.split("?")[0])); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), kind: b[25], clear: b.includes("tRNS") }; };
 const solid = (f, n) => { const p = png(f); check(f + ": " + n + " px, nothing see-through", p.w === n && p.h === n && (p.kind === 2 || p.kind === 3) && !p.clear); };
 const man = {};
 // v2.295.0: four icons to pick from, so four manifests for each site
@@ -102,8 +102,8 @@ is("opened from an iPhone's home screen", "inside", "someAppIos", { iosApp: true
   // Test and Live
   { const t = open(UA.iphone, { touch: 5 }).tags, l = open(UA.iphone, { touch: 5, host: "13pages.github.io" }).tags, x = open(UA.iphone, { touch: 5, host: "example.org" }).tags;
     const all = q => Object.values(q).slice(0, 3).map(e => e.a.href || e.a.content).join();
-    check("on Test it wears Test's name, under the same icon", all(t) === "manifest-test.webmanifest,assets/homescreen/line-black-apple.png,13 Pages Test");
-    check("on Live, and anywhere else, it is plainly 13 Pages", all(l) === "manifest.webmanifest,assets/homescreen/line-black-apple.png,13 Pages" && all(x) === all(l)); }
+    check("on Test it wears Test's name, under the same icon", all(t) === "manifest-test.webmanifest,assets/homescreen/line-black-apple.png?i=2,13 Pages Test");
+    check("on Live, and anywhere else, it is plainly 13 Pages", all(l) === "manifest.webmanifest,assets/homescreen/line-black-apple.png?i=2,13 Pages" && all(x) === all(l)); }
   // the status bar
   { const w = open(UA.android, { dark: true }), c = () => w.tags['meta[name="theme-color"]'].a.content; check("the status bar follows light and dark", c() === "#0D141B" && (w.theme(""), c() === "#F7FAFC") && (w.theme("dark"), c() === "#0D141B")); }
   // music
