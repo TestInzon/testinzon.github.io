@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.236.0] — 2026-12-25 AEDT — No bare strip under the wallpaper while the keyboard is open
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, with a picture from a race on a phone: "the wallpaper rose up too high and the black started showing". **Files:** keyboard.js (NEW, on every page), app.css, app-common.js, origin.html, tests/check-v22360.js (NEW). No Firebase change.
+
+- **Cause:** Brave on Android hides its bottom bar while the keyboard is open, but still takes the bar's height off the part of the page it reports as visible (brave/brave-browser#60074; Edge is reported to do the same). The page slides up one bar too far, and past its end nothing is painted: 48 px of bare page colour. In the picture the strip measures 48 px and the wallpaper ends exactly at the end of the page.
+- **Fix, in Brave and Edge on Android only:** the page gets shorter for the keyboard ("interactive-widget=resizes-content"), so nothing slides up. The wallpaper keeps its size, place and shade meanwhile, and what stands at the bottom (lobby bar, chat button, Leave, Origin's arrows) stays out of sight as before. Every other browser is left as it was.
+- **On every page with a wallpaper:** all three games, Origin, Home, sign-in, Friends, Profile and the rest.
+- **Why check-v22220 missed it:** it measures layers against the screen while the address bar slides; this strip lies past the end of the page, where no layer can paint. check-v22360 covers that kind: each page, each wallpaper, and everything that stands at the bottom of the screen.
+- Seen on a private copy that shortens the page as the keyboard would, three phone sizes, light and dark, EN and KO. The fault itself needs a real phone with Brave, so the cure is still to be seen there.
+
 ## 🚀 [2.235.0] — 2026-12-25 AEDT — Impostor plays the owner's new list of words
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "I've updated the Impostor words by topic, please update the numbering, the korean translations and everything". **Files:** impostor-bank.js, impostor.html, impostor-cine.js, impostor-cine.css, app.css, tests/check-v22350.js, check-v22230.js, check-v2940.js. EN + KO. No Firebase change.

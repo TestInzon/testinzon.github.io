@@ -25,7 +25,7 @@ const mail = app.slice(app.indexOf("function rrgMailUrl("), app.indexOf("RRG.wat
 const url = (did, lang) => { const c = { RRG: { _auth: {} }, langPref: () => lang, URL, window: { location: { href: "https://x.test/p/account.html#a" } } }; vm.runInNewContext(mail + ";this.u=rrgMailUrl('" + did + "')", c); return c.u; };
 check("with the language the email is in", url("confirmed", "ko") === "https://x.test/p/emailed.html?did=confirmed&l=ko");
 const loads = [...page.replace(/<!--[\s\S]*?-->/g, "").matchAll(/<script[^>]*\ssrc="([^"?]+)/g)].map(m => m[1]);
-check("no Firebase, no live connection, no shell on it: only " + loads.join(", "), loads.join() === "safe.js,homescreen.js,visits.js" && !/firebase\.|new WebSocket|fetch\(/.test(page.slice(page.indexOf("<body"))));
+check("no Firebase, no live connection, no shell on it: only " + loads.join(", "), loads.join() === "keyboard.js,safe.js,homescreen.js,visits.js" && !/firebase\.|new WebSocket|fetch\(/.test(page.slice(page.indexOf("<body"))));
 const code = page.slice(page.lastIndexOf("<script>") + 8, page.lastIndexOf("</script>"));
 const open = (search, htmlLang) => { const els = {}; const c = { URLSearchParams, document: { documentElement: { lang: htmlLang || "en" }, getElementById: id => els[id] = els[id] || {} } }; c.window = { location: { search } }; vm.runInNewContext(code, c); return { h: els.emH.textContent, sub: els.emSub.textContent, a: els.emOpen.textContent, href: els.emOpen.href, lang: c.document.documentElement.lang, title: c.document.title }; };
 const c1 = open("?did=confirmed&l=en"), c2 = open("?did=confirmed&l=ko"), p1 = open("?did=password&l=en"), p2 = open("?did=password&l=ko");

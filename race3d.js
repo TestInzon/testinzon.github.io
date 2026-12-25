@@ -7,7 +7,7 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.235.0';
+import { loadCharacter } from './characters3d.js?v=2.236.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');

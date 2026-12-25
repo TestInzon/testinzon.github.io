@@ -2693,3 +2693,10 @@ body.emailed{ min-height:100vh; min-height:100dvh; margin:0 auto; padding:var(--
 .emailed .logo-band{ margin-bottom:var(--space-4); }
 .emailed-tick{ display:block; width:56px; height:56px; margin:0 auto var(--space-3); fill:none; stroke:var(--green); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
 .emailed .ob-note a{ display:inline-block; padding:var(--space-2) var(--space-1); color:var(--accent); text-underline-offset:3px; }
+
+/* v2.236.0 · the keyboard is open and the page got shorter for it (keyboard.js: Brave and Edge on
+   Android). What stands at the bottom stays out of sight, as when the keyboard covered it. */
+html.kb-open body.game-page .pg-bar, html.kb-open .sd-chat-pill, html.kb-open body.game-page .leave-wrap,
+html.kb-open .bottom-bar, html.kb-open .float-cluster, html.kb-open .reveal-shield, html.kb-open .reveal-pad{ visibility:hidden; }
+html.kb-open .sd-sheet{ height:100dvh; }
+html.kb-open body.game-page .game-bg::after{ background:var(--kb-wash) !important; }

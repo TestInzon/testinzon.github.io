@@ -7770,6 +7770,7 @@ function initProjectBackground(){
          jitter; rebuild only on a width change or a genuine large height
          change (rotation, fold/unfold, window resize). */
       const nw = window.innerWidth || 0, nh = window.innerHeight || 0;
+      if (document.documentElement.classList.contains("kb-open")) return;   // the keyboard, not the screen (keyboard.js)
       if (nw === builtW && Math.abs(nh - builtH) <= 120) return;
       build();
       if (reduced()) draw(1400);
