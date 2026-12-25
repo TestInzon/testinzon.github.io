@@ -54,7 +54,7 @@ let k = 0; const round = (o = {}) => Object.assign({ type: "round", key: "r" + +
   check("another character's colour shows nothing", C.face("magpie", { col: "c-koala-sun" }) === "" && C.face("koala", { col: "c-koala-<img>" }) === "" && C.face("koala", { col: "c-koala-sun" }).startsWith("avatars/looks/koala-sun.webp")); }
 // 6. Every picture and every word
 const IDS = Object.keys(C.COLS), missing = [];
-IDS.forEach(id => { [`assets/house/${id}.webp`].concat(["car", "skateboard", "hoverboard", "motorbike", "glider"].map(r => `assets/house/${id}-${r}.webp`), C.COLS[id].map(c => `avatars/looks/${id}-${c}.webp`)).forEach(f => { if (!has(f)) missing.push(f); }); });
+IDS.forEach(id => { [`assets/house/${id}.webp`].concat(["car", "skateboard", "hoverboard", "motorbike", "glider"].map(r => `assets/house/${id}-${r}.webp`), Object.keys(C.RIDES).map(r => `assets/house/${id}-on-${r}.webp`), C.COLS[id].map(c => `avatars/looks/${id}-${c}.webp`)).forEach(f => { if (!has(f)) missing.push(f); }); });
 check("ten characters, four colours each, every picture there", IDS.length === 10 && IDS.every(id => C.COLS[id].length === 4) && !missing.length, missing);
 const app = read("app-common.js"); check("they are the ten of the site", IDS.every(id => new RegExp('id: "' + id + '"').test(app)));
 const sh = read("shells.js"), ho = read("house.js"), ko = /[가-힣]/;

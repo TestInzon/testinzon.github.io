@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.285.0] — 2026-12-26 AEDT — My house: two things we found playing it on Test
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** house.css, house.js, shells.js, assets/house (forty pictures), tests/check-v22790.js. No Firebase change.
+
+- On a computer screen the button covered a vehicle's name and price; the picture is now as tall as leaves both in sight.
+- Without 3D the picture went on showing the own car, whatever was tried. Now there is a picture of each character on each vehicle, and Home's door shows it too.
+- The shell stands in the middle of its circle.
+
 ## 🚀 [2.284.0] — 2026-12-26 AEDT — Straight back into a match after closing the page
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026 (latecomers wait in the room; found while playing it on Test). **Files:** fast-victorious.html, stamp.html, app-common.js, tests/check-v22750.js. EN + KO. No Firebase change.

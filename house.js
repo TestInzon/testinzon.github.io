@@ -56,7 +56,7 @@
     return { ride: ride, look: { col: col === "own" ? "" : "c-" + who + "-" + col, eye: (me().look || {}).eye || "" }, close: tab !== "garage" };
   }
   function show(){
-    var s = scene(), key = who + JSON.stringify(s), st = $("hsStill"), src = "assets/house/" + who + ".webp";
+    var s = scene(), key = who + JSON.stringify(s), st = $("hsStill"), src = "assets/house/" + who + (tab === "garage" && s.ride !== "car" ? "-on-" + s.ride : "") + ".webp";   // for a device without 3D
     if (st.getAttribute("src") !== src) st.setAttribute("src", src);
     if (!H3 || key === shown) return;
     shown = key; H3.show(s); snap();

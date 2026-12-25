@@ -267,7 +267,7 @@
     var bands = [.2, .36, .52, .68, .84].map(function(u){ return "M" + f(pt(T * u, .92)) + "Q" + f(pt(T * u - .2, .8)) + " " + f(pt(T * u - .26, .56)); }).join("");
     return '<g stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="' + outer + '" fill="#ff8a73"/><path d="' + bands + '" stroke="#ffe0cb" stroke-width="4.6"/><circle cx="' + (cx - 1) + '" cy="' + cy + '" r="11" fill="#ffb59f"/><path d="M' + line(-T * 1.45, 0) + '" stroke="#74283a" stroke-width="3.2"/><path d="' + mouth + '" fill="#fff3e4" stroke="#74283a" stroke-width="3"/><path d="' + outer + '" stroke="#74283a" stroke-width="3.6"/></g>';
   })();
-  function icon(cls){ return '<svg class="sh-ic' + (cls ? " " + cls : "") + '" viewBox="0 0 64 64" aria-hidden="true">' + ICON + "</svg>"; }
+  function icon(cls){ return '<svg class="sh-ic' + (cls ? " " + cls : "") + '" viewBox="5.5 -1 64 64" aria-hidden="true">' + ICON + "</svg>"; }
 
   // ── Whose shells ──
   var GUEST = "tp_house_guest", CACHE = "tp_house|", me = "", house = null, heard = false, own = null, waits = [], cbs = [];
@@ -457,7 +457,7 @@
   function picture(src){ if (/^data:image/.test(src || "")) write(PIC, { k: picKey(), src: src }); }
   function doorHTML(){
     var h = mine(), p = who() || {}, id = COLS[p.avatarId] ? p.avatarId : "dolphin", own = read(PIC);
-    return '<a class="sh-door" href="house.html"><img src="' + (own && own.k === picKey() && /^data:image\/jpeg;base64,[\w+\/=]+$/.test(own.src) ? own.src : "assets/house/" + id + ".webp") + '" alt="" width="720" height="360"><span class="sh-door-t"><b>' + esc(w("house")) + '</b><span class="sh-count" aria-label="' + esc(w("have", { n: balance(h) })) + '">' + icon() + '<b data-shells-count>' + fmt(balance(h)) + "</b></span><em>" + esc(w("goIn")) + '<span class="tp-ic tp-ic-right" aria-hidden="true"></span></em></span></a>';
+    return '<a class="sh-door" href="house.html"><img src="' + (own && own.k === picKey() && /^data:image\/jpeg;base64,[\w+\/=]+$/.test(own.src) ? own.src : "assets/house/" + id + ((lookOf(h, id).ride || "").replace("v-", "-on-")) + ".webp") + '" alt="" width="720" height="360"><span class="sh-door-t"><b>' + esc(w("house")) + '</b><span class="sh-count" aria-label="' + esc(w("have", { n: balance(h) })) + '">' + icon() + '<b data-shells-count>' + fmt(balance(h)) + "</b></span><em>" + esc(w("goIn")) + '<span class="tp-ic tp-ic-right" aria-hidden="true"></span></em></span></a>';
   }
   var taking = false;
   function paintGift(){
