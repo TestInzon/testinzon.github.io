@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.400.0] — 2026-12-26 AEDT — Block somebody, without them finding out
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, a thumbs-up on preparing it: Block on a person's profile, undone in Settings; whoever is blocked can't send friend requests or invites and isn't told; in a room both joined nothing changes. **Files:** app-common.js, app.css, icons.js, origin.html, settings.html, add.html, stamp.html, fast-victorious.html, impostor.html, tests/check-v24000.js, tests/check-v22000.js. No Firebase change.
+
+- **Block** stands on a person's card, under their name: a friend, somebody who asked, or a person with an account in the same room. It asks once, and ends the friendship and my own request.
+- **They can't tell.** Nothing they do is refused, because an error would tell them. Their request says "sent" and waits, and the blocker's pages leave it out: list, badge, bell, pop-ups, also in Origin and on every device. Invites were for friends only before this.
+- **Unblock** on the same card, on their friend link and under Settings, "Blocked people". A request that still waits is there again.
+- users/<me>/blocked/<them> = { name, code, at }. Only the account itself can read or write it, by the rules in force since 25 Dec 2026.
+
 ## 🚀 [2.399.0] — 2026-12-26 AEDT — The day's shells come by themselves
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "Maybe shells can be automatically collected when they open up 13 pages in case they forget to like click on the notification and press collect", "it flies over to their shells area", "increases the shells like one by one", "it should rapidly count up". **Files:** shells.js, shells.css, bell.js, bell.css, house.js, SHELL-SPEC.md, tests/check-v23990.js, tests/bell.mjs, tests/check-v22790.js, tests/check-v23180.js, tests/check-v23590.js, leave-seat.js, and the guests of the other browser checks, who now have met shells already. No Firebase change.

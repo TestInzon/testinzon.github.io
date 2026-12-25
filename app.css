@@ -1649,6 +1649,16 @@ html.tc-open, body.tc-open{ overflow:hidden; }
 .fp-invite{ margin-top:10px; }
 .fp-back{ margin-top:10px; }
 .fp-choose-note{ margin:0 0 2px; }
+/* v2.400.0: Block, quiet under the person; its question opens in its place */
+.fp-block-btn{ min-height:44px; min-width:88px; margin:4px auto 0; color:var(--ink-light); }
+.fp-block{ margin:12px 0 4px; padding:14px; border:1px solid var(--border); border-radius:var(--radius-3); text-align:center; }
+.fp-block p{ margin:0 0 10px; }
+.fp-block p:focus{ outline:none; }
+.fp-block .fp-block-note:last-child{ margin:10px 0 0; }
+.fp-block .small{ min-height:44px; min-width:112px; margin:0; }
+.fp-block-acts{ display:flex; justify-content:center; gap:10px; }
+.fp-block-acts .small{ flex:0 1 128px; min-width:0; }
+#setBlockedList .small{ min-height:44px; }
 
 /* ── v2.21.0 — Hangul fallback stack (the owner's prevention rule 3c):
    Lexend carries NO Hangul glyphs, so Korean text falls through

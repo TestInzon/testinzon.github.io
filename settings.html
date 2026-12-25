@@ -97,10 +97,10 @@
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<script src="keyboard.js?v=2.399.0"></script>
-<link rel="stylesheet" href="press.css?v=2.399.0">
-<script src="press.js?v=2.399.0"></script>
-<script src="soft.js?v=2.399.0" defer></script>
+<script src="keyboard.js?v=2.400.0"></script>
+<link rel="stylesheet" href="press.css?v=2.400.0">
+<script src="press.js?v=2.400.0"></script>
+<script src="soft.js?v=2.400.0" defer></script>
 <title>13 Pages Project — Settings</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -111,11 +111,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="13 Pages">
 <meta name="theme-color" content="#F7FAFC" data-light="#F7FAFC" data-dark="#0D141B">
-<link rel="stylesheet" href="app.css?v=2.399.0">
-<link rel="stylesheet" href="status.css?v=2.399.0">
-<link rel="stylesheet" href="icons.css?v=2.399.0">
-<script src="icons.js?v=2.399.0"></script>
-<script src="ach-toast.js?v=2.399.0"></script>
+<link rel="stylesheet" href="app.css?v=2.400.0">
+<link rel="stylesheet" href="status.css?v=2.400.0">
+<link rel="stylesheet" href="icons.css?v=2.400.0">
+<script src="icons.js?v=2.400.0"></script>
+<script src="ach-toast.js?v=2.400.0"></script>
 <script>
 // v2.73.1: old links to Settings' Account panel (settings.html#account,
 // from bookmarks or a cached page) go to the Account page's accounts
@@ -175,32 +175,32 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.399.0">
-<script src="nav-groups.js?v=2.399.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.400.0">
+<script src="nav-groups.js?v=2.400.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="selector.css?v=2.399.0">
-<link rel="stylesheet" href="backdrop.css?v=2.399.0">
-<link rel="stylesheet" href="backdrop-view.css?v=2.399.0">
-<link rel="stylesheet" href="shells.css?v=2.399.0">
-<link rel="stylesheet" href="character.css?v=2.399.0">
-<link rel="stylesheet" href="bell.css?v=2.399.0">
-<link rel="stylesheet" href="motion.css?v=2.399.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.399.0">
-<script src="sfx.js?v=2.399.0"></script>
-<script src="plain.js?v=2.399.0"></script>
-<script src="conn.js?v=2.399.0"></script>
-<script src="leave-seat.js?v=2.399.0"></script>
-<script src="tally.js?v=2.399.0"></script>
-<script src="fresh.js?v=2.399.0"></script>
-<script src="backdrop.js?v=2.399.0"></script>
-<script src="backdrop-view.js?v=2.399.0"></script>
-<script src="shells.js?v=2.399.0"></script>
-<script src="character.js?v=2.399.0"></script>
-<script src="liquid-glass.js?v=2.399.0" defer></script>
-<script src="bell.js?v=2.399.0"></script>
-<script src="homescreen.js?v=2.399.0"></script>
-<script src="ahead.js?v=2.399.0" async></script>
-<script src="visits.js?v=2.399.0" async></script>
+<link rel="stylesheet" href="selector.css?v=2.400.0">
+<link rel="stylesheet" href="backdrop.css?v=2.400.0">
+<link rel="stylesheet" href="backdrop-view.css?v=2.400.0">
+<link rel="stylesheet" href="shells.css?v=2.400.0">
+<link rel="stylesheet" href="character.css?v=2.400.0">
+<link rel="stylesheet" href="bell.css?v=2.400.0">
+<link rel="stylesheet" href="motion.css?v=2.400.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.400.0">
+<script src="sfx.js?v=2.400.0"></script>
+<script src="plain.js?v=2.400.0"></script>
+<script src="conn.js?v=2.400.0"></script>
+<script src="leave-seat.js?v=2.400.0"></script>
+<script src="tally.js?v=2.400.0"></script>
+<script src="fresh.js?v=2.400.0"></script>
+<script src="backdrop.js?v=2.400.0"></script>
+<script src="backdrop-view.js?v=2.400.0"></script>
+<script src="shells.js?v=2.400.0"></script>
+<script src="character.js?v=2.400.0"></script>
+<script src="liquid-glass.js?v=2.400.0" defer></script>
+<script src="bell.js?v=2.400.0"></script>
+<script src="homescreen.js?v=2.400.0"></script>
+<script src="ahead.js?v=2.400.0" async></script>
+<script src="visits.js?v=2.400.0" async></script>
 </head>
 <body class="narrow" data-glide>
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -304,7 +304,12 @@
     <div class="setting-text"><b data-i18n="set.statusT">Online status</b><span data-i18n="set.statusSub">Choose how friends see you.</span></div>
     <div id="setStatusPick"></div>
   </div>
-  <p class="note" id="privacyStatus"></p>
+  <!-- v2.400.0: only there when somebody is blocked -->
+  <div id="setBlocked" hidden>
+    <div class="setting-row"><div class="setting-text"><b data-i18n="set.blockedT">Blocked people</b><span data-i18n="set.blockedSub">You don't see friend requests or invites from them.</span></div></div>
+    <div id="setBlockedList"></div>
+  </div>
+  <p class="note" id="privacyStatus" role="status" tabindex="-1"></p>
 </div>
 
 <div class="panel" id="notifyPanel">
@@ -336,15 +341,15 @@
   <p data-i18n="credit.art">Partial artwork created with Grok</p>
 </footer>
 
-<script src="firebase-config.js?v=2.399.0"></script>
+<script src="firebase-config.js?v=2.400.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.399.0"></script>
+<script src="safe.js?v=2.400.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.399.0"></script>
-<script src="app-common.js?v=2.399.0"></script>
-<script src="music.js?v=2.399.0"></script>
-<script src="glide.js?v=2.399.0"></script>
+<script src="status.js?v=2.400.0"></script>
+<script src="app-common.js?v=2.400.0"></script>
+<script src="music.js?v=2.400.0"></script>
+<script src="glide.js?v=2.400.0"></script>
 <script>
 "use strict";
 // ── Settings ──
@@ -458,6 +463,24 @@ function renderPrivacy(){
   if (document.activeElement !== $("setShowVerses")) $("setShowVerses").checked = trackerVisibleFor(idn, "verses");
   if (document.activeElement !== $("setShowWords")) $("setShowWords").checked = trackerVisibleFor(idn, "words");
 }
+// v2.400.0: whoever is blocked (RRG.block), the newest first, by the name they had then.
+let blockedDrawn = "";
+function renderBlocked(){
+  const list = Object.keys(RRG.blocked).sort(function(a, b){ return (RRG.blocked[b].at || 0) - (RRG.blocked[a].at || 0); });
+  const html = list.map(function(uid){
+    return '<div class="friend-row"><div class="friend-main"><b>' + escapeHTML(RRG.blocked[uid].name || RRG.t("shell.player")) + '</b></div><button type="button" class="small" data-unblock="' + escapeHTML(uid) + '">' + RRG.t("block.undo") + "</button></div>";
+  }).join("");
+  if (html === blockedDrawn) return;
+  const had = $("setBlockedList").contains(document.activeElement);
+  blockedDrawn = html; $("setBlockedList").innerHTML = html; $("setBlocked").hidden = !list.length;
+  if (had) ($("setBlockedList").querySelector("button") || $("privacyStatus")).focus({ preventScroll: true });
+}
+$("setBlockedList").addEventListener("click", function(ev){
+  const b = ev.target.closest("[data-unblock]");
+  if (!b || b.disabled) return;
+  b.disabled = true;
+  RRG.unblock(b.getAttribute("data-unblock")).then(function(result){ b.disabled = false; $("privacyStatus").textContent = result.msg; });
+});
 $("setTrackList").addEventListener("click", function(ev){
   const target = ev.target;
   if (!target || !target.closest) return;
@@ -665,7 +688,7 @@ document.addEventListener("click", function(ev){
 $("openAccountBtn").addEventListener("click", function(){ window.location.href = "account.html"; });
 renderShell();
 RRG.applyI18n(document);
-document.addEventListener("tp-lang-change", function(){ if ($("themeStatus").textContent) $("themeStatus").textContent = RRG.t("set.themeSaved", { name: RRG.t("theme." + RRG.themePref()) }); RRG.applyI18n(document); renderTrackList(); $("backdropStatus").textContent = ""; renderBackdrops(); renderHomeScreen(); renderNotifySetting(); });
+document.addEventListener("tp-lang-change", function(){ if ($("themeStatus").textContent) $("themeStatus").textContent = RRG.t("set.themeSaved", { name: RRG.t("theme." + RRG.themePref()) }); RRG.applyI18n(document); renderTrackList(); $("backdropStatus").textContent = ""; renderBackdrops(); renderHomeScreen(); renderNotifySetting(); renderBlocked(); });
 document.addEventListener("click", function(ev){
   const t = ev.target;
   if (!t || !t.closest) return;
@@ -685,7 +708,7 @@ renderStatusSetting();
 RRG.init();
 // v2.65.0: music / sound choices adopted from the account redraw here.
 document.addEventListener("tp-sound-change", function(){ try { renderMusicSettings(); } catch(e){} });
-RRG.onChange(function(){ renderShell(); renderBackdrops(); renderPrivacy(); renderNotifySetting(); renderAchievementsSetting(); renderStatusSetting(); });
+RRG.onChange(function(){ renderShell(); renderBackdrops(); renderPrivacy(); renderBlocked(); renderNotifySetting(); renderAchievementsSetting(); renderStatusSetting(); });
 </script>
 </body>
 </html>

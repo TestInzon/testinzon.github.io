@@ -862,6 +862,8 @@ const RRG = {
   // { in: {uid: {name, code, ts}}, out: {uid: {name, code, ts}} } —
   // a request exists = pending; there is no status field.
   friendRequests: { in: {}, out: {} }, friendReqInfo: {},
+  // v2.400.0: { uid: { name, code, at } }, whoever this account blocked (RRG.block)
+  blocked: {},
   _auth: null, _db: null, _started: false,
   _cbs: [], _listeners: [], _friendRefs: {}, _reqRefs: {}, _presenceRef: null,
   // v2.24.1: per-connection presence state (see rrgSetPresence).
@@ -1272,10 +1274,10 @@ setInterval(function(){
   if (rrgStatusSig && sig !== rrgStatusSig){ rrgStatusSig = sig; rrgEmit(); }
   else rrgStatusSig = sig;
 }, 30000);
-function rrgListen(ref, callback){
+function rrgListen(ref, callback, onFail){
   const wrapped = function(snapshot){ callback(snapshot); };
   RRG._listeners.push({ ref: ref, callback: wrapped });
-  ref.on("value", wrapped, function(){});
+  ref.on("value", wrapped, onFail || function(){});
 }
 function rrgDetachUserListeners(){
   // v2.20.0: the notification ledger dies with the session, so
@@ -1403,6 +1405,48 @@ function rrgDropRequestListeners(ruid){
   (RRG._reqRefs[ruid] || []).forEach(function(r){ try { r.ref.off("value", r.cb); } catch(e){} });
   delete RRG._reqRefs[ruid];
 }
+// What came for this account (v2.400.0). Requests and invites are kept as they came,
+// and everything that shows them gets them without those of a blocked person.
+let rrgCame = { known: false, invites: null, requests: null };
+function rrgInvitesCame(){
+  if (!rrgCame.known || !rrgCame.invites) return;
+  const all = rrgCame.invites, shown = {};
+  Object.keys(all).forEach(function(code){ if (!RRG.blocked[(all[code] || {}).fromUid]) shown[code] = all[code]; });
+  RRG.invites = shown;
+  // v2.19.0: pending game invites are a door-badge component,
+  // so the badge re-renders from inside this listener too —
+  // the same piggyback pattern as the two sidebar badges.
+  if (window.TPBell) TPBell.came("i");   // v2.318.0
+  // v2.22.1: the Home item's own invite badge rides the same
+  // piggyback (the door count's invites component is traceable
+  // to exactly one badged menu item — see SHELL-SPEC).
+  rrgRenderHomeBadge();
+  // v2.20.0: a genuinely new invite may also pop a device
+  // notification (the engine baselines the first sync).
+  rrgNotifyObserveInvites();
+  // v2.22.1: a genuinely new invite also raises the in-page
+  // invite banner, and every delivery re-checks the pending
+  // records against their rooms (the liveness sweep).
+  rrgInviteBannerObserve();
+  rrgSweepDeadInvites();
+  rrgEmit();
+}
+// The local state, the counterparties, the self-heal for crossed requests, the
+// sidebar's Friends badge, the bell and the device notification.
+function rrgRequestsCame(){
+  if (!rrgCame.known || !rrgCame.requests) return;
+  const asked = rrgCame.requests.in || {}, shown = {};
+  Object.keys(asked).forEach(function(them){ if (!RRG.blocked[them]) shown[them] = asked[them]; });
+  RRG.friendRequests = { in: shown, out: rrgCame.requests.out || {} };
+  rrgSyncRequestListeners();
+  rrgHealFriendRequests();
+  rrgRenderFriendBadge();
+  if (window.TPBell) TPBell.came("f");   // v2.318.0
+  // v2.20.0: a genuinely new incoming request may also pop a
+  // device notification (the engine baselines the first sync).
+  rrgNotifyObserveFriendRequests();
+  rrgEmit();
+}
 function rrgAttachUserListeners(){
   // v2.20.0: a fresh sign-in starts a fresh notification ledger
   // (baselines land with each listener's first sync below).
@@ -1436,49 +1480,36 @@ function rrgAttachUserListeners(){
     TPShells.hear(uid, snapshot.val());
     if (window.TPLook) TPLook.sync();
   });
+  // v2.400.0: whoever this account blocked, asked for before requests and invites,
+  // which wait for it: nothing of a blocked person's is shown, not for a moment.
+  RRG.blocked = {}; rrgCame = { known: false, invites: null, requests: null };
+  const came = rrgCame;
+  const blockedAre = function(map){
+    if (came !== rrgCame) return;
+    Object.keys(RRG.blocked).forEach(function(them){ if (!map[them]) notifySeen.frTs[them] = 1; });   // unblocked: their old request is no news
+    RRG.blocked = map; came.known = true;
+    rrgRequestsCame(); rrgInvitesCame(); rrgBlockedTidy();
+    rrgEmit();
+  };
+  rrgListen(db.ref("users/" + uid + "/blocked"), function(snapshot){ blockedAre(snapshot.val() || {}); }, function(){ blockedAre({}); });
   rrgListen(db.ref("users/" + uid + "/friends"), function(snapshot){
     RRG.friends = snapshot.val() || {};
+    rrgBlockedTidy();
     rrgSyncFriendListeners();
     rrgEmit();
   });
   // Showdown invites (v2.2.0, item 7): friends write invitations into
   // users/<uid>/invites/<roomCode>; the homepage shows them as cards.
   rrgListen(db.ref("users/" + uid + "/invites"), function(snapshot){
-    RRG.invites = snapshot.val() || {};
-    // v2.19.0: pending game invites are a door-badge component,
-    // so the badge re-renders from inside this listener too —
-    // the same piggyback pattern as the two sidebar badges.
-    if (window.TPBell) TPBell.came("i");   // v2.318.0
-    // v2.22.1: the Home item's own invite badge rides the same
-    // piggyback (the door count's invites component is traceable
-    // to exactly one badged menu item — see SHELL-SPEC).
-    rrgRenderHomeBadge();
-    // v2.20.0: a genuinely new invite may also pop a device
-    // notification (the engine baselines the first sync).
-    rrgNotifyObserveInvites();
-    // v2.22.1: a genuinely new invite also raises the in-page
-    // invite banner, and every delivery re-checks the pending
-    // records against their rooms (the liveness sweep).
-    rrgInviteBannerObserve();
-    rrgSweepDeadInvites();
-    rrgEmit();
+    came.invites = snapshot.val() || {};
+    rrgInvitesCame();
   });
   // Friend requests (v2.14.0): users/<uid>/friendRequests/{in,out},
   // mirrored entries written by both sides (see the friend-request
-  // block near RRG.sendFriendRequest). The listener keeps the local
-  // state, hydrates the counterparties, runs the cross-request
-  // self-heal and refreshes the sidebar Friends badge.
+  // block near RRG.sendFriendRequest). What a delivery sets off: rrgRequestsCame.
   rrgListen(db.ref("users/" + uid + "/friendRequests"), function(snapshot){
-    const value = snapshot.val() || {};
-    RRG.friendRequests = { in: value.in || {}, out: value.out || {} };
-    rrgSyncRequestListeners();
-    rrgHealFriendRequests();
-    rrgRenderFriendBadge();
-    if (window.TPBell) TPBell.came("f");   // v2.318.0
-    // v2.20.0: a genuinely new incoming request may also pop a
-    // device notification (the engine baselines the first sync).
-    rrgNotifyObserveFriendRequests();
-    rrgEmit();
+    came.requests = snapshot.val() || {};
+    rrgRequestsCame();
   });
   // Theme sync (v2.3.0): the account's stored theme wins on sign-in
   // (see rrgThemeAdoptAccount). No rules change was needed for the
@@ -3393,6 +3424,21 @@ const RRG_STRINGS = {
   "fr.declineAll":   { en: "Decline all", ko: "모두 거절" },
   "fr.declineAllQ":  { en: "Decline all {n} requests? Nobody is told.", ko: "요청 {n}개를 모두 거절할까요? 상대에게는 알리지 않아요.", one: "Decline {n} request? Nobody is told." },
   "fr.manyNote":     { en: "Too many? Get a new link under Share, and the old one stops working.", ko: "너무 많나요? 공유에서 새 링크를 받으면 예전 링크는 더 이상 쓸 수 없어요." },
+  "block.do":        { en: "Block", ko: "차단" },
+  "block.undo":      { en: "Unblock", ko: "차단 해제" },
+  "block.note":      { en: "· blocked", ko: "· 차단함" },
+  "block.ask":       { en: "Block {name}?", ko: "{name}님을 차단할까요?" },
+  "block.why":       { en: "You won't see friend requests or invites from them. They aren't told. You can undo this in Settings.", ko: "이 사람의 친구 요청과 초대가 보이지 않아요. 상대에게는 알리지 않아요. 설정에서 언제든 해제할 수 있어요." },
+  "block.whyFriend": { en: "You'll stop being friends, and you won't see friend requests or invites from them. They aren't told. You can undo the block in Settings.", ko: "친구가 끊기고, 이 사람의 친구 요청과 초대가 보이지 않아요. 상대에게는 알리지 않아요. 차단은 설정에서 언제든 해제할 수 있어요." },
+  "block.is":        { en: "You blocked {name}.", ko: "{name}님을 차단했어요." },
+  "block.done":      { en: "{name} is blocked. You can undo it in Settings.", ko: "{name}님을 차단했어요. 설정에서 해제할 수 있어요." },
+  "block.undone":    { en: "{name} is no longer blocked.", ko: "{name}님의 차단을 해제했어요." },
+  "block.first":     { en: "You blocked {name}. Unblock them in Settings first.", ko: "차단한 사람이에요. 설정에서 {name}님의 차단을 먼저 해제하세요." },
+  "block.failed":    { en: "That didn't work just then. Please check your connection and try again.", ko: "지금은 하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
+  "set.blockedT":    { en: "Blocked people", ko: "차단한 사람" },
+  "set.blockedSub":  { en: "You don't see friend requests or invites from them.", ko: "이 사람들의 친구 요청과 초대는 보이지 않아요." },
+  "add.blockedH":    { en: "You blocked {name}", ko: "{name}님을 차단했어요" },
+  "add.blockedSub":  { en: "Unblock them to add them as a friend.", ko: "친구로 추가하려면 차단을 해제하세요." },
   "fr.friendsNote":  { en: "· friends ✓", ko: "· 친구 ✓" },
   "fr.requestedYou": { en: "Requested you — ", ko: "나에게 요청함 — " },
   "fr.accept":       { en: "✓ Accept", ko: "✓ 수락" },
@@ -5923,7 +5969,7 @@ RRG.init = function(){
       if (window.TPStatus) TPStatus.setChosen(null);
       RRG._gone = RRG._leaving = false;
       RRG.achievements = null; RRG._achPending = {}; RRG._achWait = [];   // v2.358.0: the next person here earns their own
-      RRG.friendRequests = { in: {}, out: {} }; RRG.friendReqInfo = {};
+      RRG.friendRequests = { in: {}, out: {} }; RRG.friendReqInfo = {}; RRG.blocked = {};
       RRG.ready = true;
       rrgEmit();
     }
@@ -6711,6 +6757,7 @@ RRG.timeAgo = rrgTimeAgo;
 RRG.friendState = function(uid){
   if (!uid) return "stranger";
   if (RRG.user && uid === RRG.user.uid) return "self";
+  if (RRG.blocked[uid]) return "blocked";
   if (RRG.friends && RRG.friends[uid]) return "friends";
   const req = RRG.friendRequests || { in: {}, out: {} };
   if (req.in && req.in[uid]) return "in";
@@ -6723,8 +6770,8 @@ RRG.friendStateForCode = function(code){
   // button checked friendship by code the same way).
   if (!code) return "stranger";
   if (RRG.profile && code === RRG.profile.friendCode) return "self";
-  const lists = [RRG.friends || {}, (RRG.friendRequests || {}).in || {}, (RRG.friendRequests || {}).out || {}];
-  const states = ["friends", "in", "out"];
+  const lists = [RRG.blocked, RRG.friends || {}, (RRG.friendRequests || {}).in || {}, (RRG.friendRequests || {}).out || {}];
+  const states = ["blocked", "friends", "in", "out"];
   for (let i = 0; i < lists.length; i++){
     const hit = Object.keys(lists[i]).some(function(uid){ return lists[i][uid] && lists[i][uid].code === code; });
     if (hit) return states[i];
@@ -6889,6 +6936,7 @@ RRG.sendFriendRequest = async function(codeRaw){
     }
     // v2.108.0: the name alone; the rest of a profile is for friends.
     const theirName = (await db.ref("users/" + friendUid + "/profile/username").once("value")).val() || "Player";
+    if (RRG.blocked[friendUid]) return { ok: false, msg: rrgT("block.first", { name: theirName }) };
     // Cross-request rule: they already asked me — sending back IS
     // accepting, and we land straight in the friendship.
     if (((RRG.friendRequests || {}).in || {})[friendUid]){
@@ -6940,6 +6988,56 @@ RRG.removeFriend = async function(friendUid){
   } catch(e){
     return { ok: false, msg: rrgT("fr.removeFailed"), name: name };
   }
+};
+// ── Blocking somebody (v2.400.0, for the owner's question of 26 Dec 2026) ──
+// users/<me>/blocked/<them> = { name, code, at }: like the rest of an account only its
+// owner can read or write it. The blocked person must never find out, so nothing
+// they do is refused: an error would tell them. For them it is what removing a
+// friend, or not answering a request, has always been. Their request stays where
+// it is and only my own pages leave it out (rrgRequestsCame, rrgInvitesCame, and
+// Origin's own two). Invites are for friends alone by the database's rules.
+function rrgBlockUpdates(them){
+  const me = RRG.user.uid, updates = {};
+  updates["users/" + me + "/friends/" + them] = null;
+  updates["users/" + them + "/friends/" + me] = null;
+  updates["users/" + me + "/friendRequests/out/" + them] = null;
+  updates["users/" + them + "/friendRequests/in/" + me] = null;
+  return updates;
+}
+// Asked or accepted on another device in the same moment: the block holds.
+let rrgBlockedTidying = false;
+function rrgBlockedTidy(){
+  const asked = (rrgCame.requests || {}).out || {};
+  const them = Object.keys(RRG.blocked).filter(function(u){ return RRG.friends[u] || asked[u]; });
+  if (!them.length || rrgBlockedTidying || !RRG.user) return;
+  rrgBlockedTidying = true;
+  RRG._db.ref().update(Object.assign.apply(null, them.map(rrgBlockUpdates))).catch(function(){}).then(function(){ rrgBlockedTidying = false; });
+}
+RRG.block = async function(them, who){
+  if (!RRG.user || !them || them === RRG.user.uid) return { ok: false, msg: rrgT("block.failed") };
+  const known = (RRG.friends || {})[them] || ((rrgCame.requests || {}).in || {})[them] || ((RRG.friendRequests || {}).out || {})[them] || {};
+  const name = (RRG.friendInfo[them] || {}).name || (RRG.friendReqInfo[them] || {}).name || (who && who.name) || known.name || "Player";
+  if (rrgOffline()) return { ok: false, msg: rrgT("common.offlineNow") };
+  try {
+    const updates = rrgBlockUpdates(them), mine = RRG.user.uid;
+    updates["users/" + mine + "/blocked/" + them] = { name: name, code: (who && who.code) || known.code || "", at: Date.now() };
+    Object.keys(rrgCame.invites || {}).forEach(function(code){ if ((rrgCame.invites[code] || {}).fromUid === them) updates["users/" + mine + "/invites/" + code] = null; });
+    // an invite of mine that still stands there would let them in
+    const ledger = rrgSentInvitesRead();
+    Object.keys(ledger).forEach(function(key){ if (key.split("|")[0] === them){ updates["users/" + them + "/invites/" + ledger[key]] = null; delete ledger[key]; } });
+    await RRG._db.ref().update(updates);
+    rrgSentInvitesWrite(ledger);
+    return { ok: true, msg: rrgT("block.done", { name: name }), name: name };
+  } catch(e){ return { ok: false, msg: rrgT("block.failed") }; }
+};
+RRG.unblock = async function(them){
+  if (!RRG.user || !them) return { ok: false, msg: rrgT("block.failed") };
+  const name = (RRG.blocked[them] || {}).name || "Player";
+  if (rrgOffline()) return { ok: false, msg: rrgT("common.offlineNow") };
+  try {
+    await RRG._db.ref("users/" + RRG.user.uid + "/blocked/" + them).remove();
+    return { ok: true, msg: rrgT("block.undone", { name: name }), name: name };
+  } catch(e){ return { ok: false, msg: rrgT("block.failed") }; }
 };
 // v2.190.0 (the owner, 25 Dec 2026): "Hidden in my heart!" asks for both
 // halves, in either order: a chapter finished in Origin with every word hidden
@@ -7052,7 +7150,7 @@ RRG.deleteAccount = async function(typed){
     // by my uid (the rules permit it), so no request is left
     // pointing at a deleted account.
     const reqUids = {};
-    Object.keys((RRG.friendRequests || {}).in || {}).forEach(function(u){ reqUids[u] = true; });
+    Object.keys((rrgCame.requests || {}).in || {}).forEach(function(u){ reqUids[u] = true; });   // a blocked person's too
     Object.keys((RRG.friendRequests || {}).out || {}).forEach(function(u){ reqUids[u] = true; });
     const reqUidList = Object.keys(reqUids);
     for (let i = 0; i < reqUidList.length; i++){
@@ -7094,6 +7192,7 @@ function rrgAddButtonHTML(record){
   if (record.uid && record.uid === RRG.user.uid) return "";
   if (record.friendCode === RRG.profile.friendCode) return "";
   const state = record.uid ? RRG.friendState(record.uid) : RRG.friendStateForCode(record.friendCode);
+  if (state === "blocked") return ' <span class="note">' + rrgT("block.note") + '</span>';
   if (state === "friends") return ' <span class="note">' + rrgT("fr.friendsNote") + '</span>';
   if (state === "in" && record.uid){
     return ' <span class="note">' + rrgT("fr.requestedYou") + '</span>' +
@@ -8415,7 +8514,8 @@ function rrgWirePressHold(){
 //              Messages widens it to an existing conversation.
 const rrgFp = {
   uid: "", inviteUid: "", fallback: null, actions: true,
-  valid: null, html: "", timer: null, returnEl: null
+  valid: null, html: "", timer: null, returnEl: null,
+  code: "", blockAsk: 0, blockErr: "", blockBusy: false   // v2.400.0
 };
 function rrgFpDefaultValid(uid){ return !!RRG.friends[uid]; }
 function rrgFpPopoverOpen(){
@@ -8438,6 +8538,20 @@ function rrgFpEl(){
   }
   if (!el._rrgFpWired){ el._rrgFpWired = true; rrgFpWire(el); }
   return el;
+}
+// v2.400.0: Block, under the person and above their badges (a wall of them would hide it), for anybody with an account who isn't me:
+// a friend, somebody who asked or was asked, or a person in this room (opts.code).
+function rrgFpBlockHTML(fuid, name){
+  const state = RRG.user ? RRG.friendState(fuid) : "self", id = escapeHTML(fuid);
+  if (state === "self" || (state === "stranger" && !rrgFp.code)) return "";
+  const line = function(words){ return '<p class="note fp-block-note" role="status">' + words + '</p>'; };
+  const err = rrgFp.blockErr ? line(escapeHTML(rrgFp.blockErr)) : "", off = rrgFp.blockBusy ? " disabled" : "";
+  if (state === "blocked") return '<div class="fp-block">' + line(rrgT("block.is", { name: escapeHTML(name) })) + '<button type="button" class="small" data-fp-unblock="' + id + '"' + off + ">" + rrgT("block.undo") + "</button>" + err + "</div>";
+  if (!rrgFp.blockAsk) return '<button type="button" class="ob-textbtn fp-block-btn" data-fp-block="ask">' + rrgT("block.do") + "</button>";
+  return '<div class="fp-block fp-block-ask"><p id="fpBlockQ" tabindex="-1"><b>' + rrgT("block.ask", { name: escapeHTML(name) }) + "</b></p>" +
+    '<p class="note">' + rrgT(state === "friends" ? "block.whyFriend" : "block.why") + "</p>" +
+    '<div class="fp-block-acts"><button type="button" class="small" data-fp-block="no"' + off + ">" + rrgT("common.cancel") + "</button>" +
+    '<button type="button" class="small danger" data-fp-block="yes"' + off + ">" + rrgT("block.do") + "</button></div>" + err + "</div>";
 }
 function rrgFpHTML(fuid){
   const info = RRG.friendInfo[fuid] || {};
@@ -8479,7 +8593,7 @@ function rrgFpHTML(fuid){
   const showActions = (typeof rrgFp.actions === "function") ? !!rrgFp.actions(fuid) : rrgFp.actions !== false;
   const choosing = (rrgFp.inviteUid === fuid);
   // The Invite pill and its chooser: all three games.
-  const actions = !showActions ? "" : choosing
+  const actions = !showActions || rrgFp.blockAsk ? "" : choosing
     ? '<p class="note fp-choose-note">' + RRG.t("home.inviteNote", { name: escapeHTML(info.name || (fb && fb.name) || RRG.t("shell.player")) }) + '</p>' +
       '<button type="button" class="tc-play fp-send" data-fp-invite-pick="showdown" data-fp-invite-friend="' + escapeHTML(fuid) + '">' + RRG.label("home.pickShowdown") + '</button>' +
       '<button type="button" class="tc-play fp-send" data-fp-invite-pick="stamp" data-fp-invite-friend="' + escapeHTML(fuid) + '">' + RRG.label("home.pickStamp") + '</button>' +
@@ -8489,7 +8603,7 @@ function rrgFpHTML(fuid){
   return profilePreviewHTML(
     { name: info.name || (fb && fb.name) || RRG.t("shell.player"), avatarId: info.avatarId || (fb && fb.avatarId) || "", look: info.look || (fb && fb.look) || null, description: info.description || ((RRG.friendReqInfo || {})[fuid] || {}).description || (fb && fb.description) || "", badge: (fb && fb.badge) || "", badgeIc: (fb && fb.badgeIc) || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
     { trackers: info.trackers || (hydrated ? { verses: 0, words: 0, coming: true } : null), online: online, doing: hydrated ? RRG.doingOf(info) : null }
-  ) + achHTML + actions;
+  ) + (choosing ? "" : rrgFpBlockHTML(fuid, info.name || (fb && fb.name) || RRG.t("shell.player"))) + achHTML + actions;
 }
 function rrgFpRender(){
   const fuid = rrgFp.uid;
@@ -8528,6 +8642,7 @@ function rrgFpClose(){
   rrgFp.inviteUid = "";
   rrgFp.fallback = null;
   rrgFp.html = "";
+  rrgFp.blockAsk = 0; rrgFp.blockErr = "";
   const modal = document.getElementById("friendProfileModal");
   if (!modal || modal.hidden) return;
   modal.classList.remove("show");
@@ -8554,6 +8669,30 @@ function rrgFpClose(){
     }
     rrgFp.returnEl = null;
   }, 200);
+}
+// ask, no, yes, undo. What the card says stays the card's; a finished block closes it.
+function rrgFpBlock(what){
+  if (rrgFp.blockBusy) return;
+  const uid = rrgFp.uid, name = (RRG.friendInfo[uid] || {}).name || (rrgFp.fallback || {}).name || "";
+  rrgFp.blockErr = "";
+  if (what === "ask" || what === "no"){
+    rrgFp.blockAsk = what === "ask" ? Date.now() : 0;
+    rrgFpRender();
+    const to = what === "ask" ? $("fpBlockQ") : document.querySelector('[data-fp-block="ask"]');
+    if (to) to.focus({ preventScroll: true });
+    if (what === "ask"){ const box = document.querySelector(".fp-block-ask"); if (box) box.scrollIntoView({ block: "nearest" }); }
+    return;
+  }
+  if (what === "yes" && Date.now() - rrgFp.blockAsk < 500) return;   // the second half of a double tap
+  rrgFp.blockBusy = true; rrgFpRender();
+  (what === "yes" ? RRG.block(uid, { name: name, code: rrgFp.code }) : RRG.unblock(uid)).then(function(result){
+    rrgFp.blockBusy = false;
+    if (result.ok) RRG.toast(result.msg);
+    if (rrgFp.uid !== uid) return;
+    if (result.ok && what === "yes") return rrgFpClose();
+    if (!result.ok) rrgFp.blockErr = result.msg;
+    rrgFpRender();
+  });
 }
 function rrgFpWire(el){
   $("fpClose").addEventListener("click", function(){ rrgFpClose(); });
@@ -8583,6 +8722,8 @@ function rrgFpWire(el){
       rrgFpRender();
       return;
     }
+    const block = ev.target.closest("[data-fp-block], [data-fp-unblock]");
+    if (block) rrgFpBlock(block.getAttribute("data-fp-block") || "undo");
   });
   // Backdrop press: only a press whose target IS the backdrop
   // (never the card or anything inside it), and never while an
@@ -8609,6 +8750,7 @@ RRG.openFriendProfile = function(uid, opts){
   opts = opts || {};
   rrgFp.uid = uid;
   rrgFp.inviteUid = "";
+  rrgFp.blockAsk = 0; rrgFp.blockErr = ""; rrgFp.code = opts.code || "";
   rrgFp.fallback = opts.fallback || null;
   rrgFp.actions = (opts.actions === undefined) ? true : opts.actions;
   rrgFp.valid = (typeof opts.valid === "function") ? opts.valid : null;
