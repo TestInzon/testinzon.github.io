@@ -59,9 +59,8 @@ check("every Friends online string has Korean" + (ko.length ? " (" + ko.join(", 
 const app = read("app-common.js"), home = read("home.html");
 check("a tap opens the friend's profile card (with Invite to a game)", /closest\("\[data-fo-uid\]"\)[\s\S]{0,200}RRG\.openFriendProfile\(item\.getAttribute\("data-fo-uid"\)\)/.test(app));
 check("the top-bar count sits beside the picture", /rrgFriendsOnlineBtnHTML\(\) \+\s*\(hasId/.test(app));
-check("Home: the panel comes right after the Today card", /id="todayPanel"[^\n]*\n\s*\n\s*<!-- v2\.79\.0[\s\S]{0,300}id="friendsOnlinePanel"/.test(home) && home.indexOf('id="friendsOnlinePanel"') < home.indexOf('id="studyPanel"'));
-check("Home redraws the panel only when it changed", /if \(sig === foSig\) return;/.test(home) && /RRG\.langPref\(\) \+ "#"/.test(home));
+check("Home has no second list: the top bar's is enough (v2.307.0)", !/friendsOnline/.test(home));
 check("opening one top-bar pop-over closes the other", /function rrgOpenFriendsOnline\(\)\{\s*if \(profilePanelOpen\) rrgCloseProfilePanel\(\);/.test(app) && /function rrgOpenProfilePanel\(\)\{\s*if \(rrgFoOpen\) rrgCloseFriendsOnline\(\);/.test(app));
-check("styles in status.css (loaded on every page)", /\.tb-friends\{/.test(read("status.css")) && /\.fo-row\{/.test(read("status.css")));
+check("styles in status.css (loaded on every page)", /\.tb-friends\{/.test(read("status.css")) && /\.fo-list\{/.test(read("status.css")));
 console.log("check-v2790: " + (fail ? fail + " failed, " : "all ") + pass + " passed");
 process.exit(fail ? 1 : 0);

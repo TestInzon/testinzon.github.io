@@ -54,7 +54,6 @@ check("a page that is closing isn't parked (its note kept the player Available)"
 
 // 3. Everywhere a friend's status is named, the doing is too
 ["app-common.js", "origin.html", "friends.html", "home.html", "stamp.html", "fast-victorious.html", "impostor.html", "profile.html"].forEach(f => { const s = read(f), bare = (s.match(/TPStatus\.seenLabel\([^;]*?\)/g) || []).filter(m => (m.match(/,/g) || []).length < 2 && !/\(\s*\)$/.test(m) && !/langPref\($/.test(m)); check(f + ": no status named without it " + bare.join(" "), !bare.length); });
-check("Home redraws its row when it changes", /f\.st \+ ":" \+ \(f\.doing/.test(read("home.html")));
 check("the lobbies' invite lists", ["stamp.html", "fast-victorious.html", "impostor.html"].every(f => /words: RRG\.statusWords\(info\)/.test(read(f)) && /escapeHTML\(r\.words\)/.test(read(f))));
 check("friends list and profile card", /RRG\.doingOf\(info\) \? '<span class="st-doing">'/.test(read("friends.html")) && /opts\.doing \? '<span class="st-doing">'/.test(app) && /doing: hydrated \? RRG\.doingOf\(info\) : null/.test(app));
 

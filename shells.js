@@ -306,6 +306,7 @@
     var bands = [.2, .36, .52, .68, .84].map(function(u){ return "M" + f(pt(T * u, .92)) + "Q" + f(pt(T * u - .2, .8)) + " " + f(pt(T * u - .26, .56)); }).join("");
     return '<g stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="' + outer + '" fill="#ff8a73"/><path d="' + bands + '" stroke="#ffe0cb" stroke-width="4.6"/><circle cx="' + (cx - 1) + '" cy="' + cy + '" r="11" fill="#ffb59f"/><path d="M' + line(-T * 1.45, 0) + '" stroke="#74283a" stroke-width="3.2"/><path d="' + mouth + '" fill="#fff3e4" stroke="#74283a" stroke-width="3"/><path d="' + outer + '" stroke="#74283a" stroke-width="3.6"/></g>';
   })();
+  if (root.document && document.documentElement.style.setProperty) document.documentElement.style.setProperty("--sh-pic", "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="5.5 -1 64 64">' + ICON + "</svg>") + "\")");
   function icon(cls){ return '<svg class="sh-ic' + (cls ? " " + cls : "") + '" viewBox="5.5 -1 64 64" aria-hidden="true">' + ICON + "</svg>"; }
 
   // ── Whose shells ──
@@ -426,6 +427,7 @@
   function clear(){ if (line){ line = null; paintLines(false); } }
   // the two typing games: a new round, an empty line
   document.addEventListener("DOMContentLoaded", function(){
+    paintGift();   // from what this device remembers, before the account has loaded
     var st = document.getElementById("stageRoot");
     if (st && root.MutationObserver) new MutationObserver(function(m){ var s = st.dataset.stage || ""; if (/round|countdown/.test(s) && m[0].oldValue !== s) clear(); }).observe(st, { attributes: true, attributeOldValue: true, attributeFilter: ["data-stage"] });
   });
@@ -486,7 +488,7 @@
     ev.preventDefault(); b[(at + (ev.shiftKey ? b.length - 1 : 1)) % b.length].focus();
   });
 
-  // ── Home: today's gift, the week, the way in ──
+  // ── Today's gift, the week, the way in ──
   function weekHTML(h, c){
     var mon = weekNo(c.day) * 7 - 3, week = (h && h.week) || {}, out = "";
     for (var i = 0; i < 7; i++){
@@ -496,7 +498,7 @@
     }
     return '<ul class="sh-week" aria-label="' + esc(w("rowL")) + '">' + out + "</ul>";
   }
-  function giftHTML(){
+  function giftHTML(row){
     var h = mine(), c = clock(), g = giftNow(h, c), next = P.gift[Math.min(P.gift.length - 1, g.step)], title, hint;
     if (g.open){ title = w("gToday", { n: g.n }); hint = g.done ? w("gWas2") : w("gHint"); }
     else if (g.taken){
@@ -504,9 +506,8 @@
       hint = g.doubled ? w("gWas2") + " " + w("gNext", { n: next }) : w("gHintTaken", { n: g.a });
     } else { title = w("gToday", { n: g.n }); hint = w("gSoon"); }
     if (g.taken){ var up = giftStep(h.gift, c.day + 1); if (g.doubled) hint = w("gWas2") + " " + w("gNext", { n: P.gift[up] }); }
-    return '<div class="sh-gift">' + icon("sh-mid") + '<div class="sh-gift-t"><h2>' + esc(title) + "</h2><p>" + esc(hint) + "</p></div>" +
-      (g.open ? '<button type="button" class="primary" data-shells-get>' + esc(w("gGet")) + "</button>" : '<span class="sh-done tp-ic tp-ic-check" aria-hidden="true"' + (g.taken ? "" : " hidden") + "></span>") + "</div>" +
-      weekHTML(h, c);
+    return '<div class="sh-gift">' + icon("sh-mid") + '<div class="sh-gift-t"><h2>' + esc(title) + "</h2>" + (row && g.open ? "" : "<p>" + esc(hint) + "</p>") + "</div>" +
+      (g.open ? '<button type="button" class="primary" data-shells-get>' + esc(w("gGet")) + "</button>" : '<span class="sh-done tp-ic tp-ic-check" aria-hidden="true"' + (g.taken ? "" : " hidden") + "></span>") + "</div>" + (row ? "" : weekHTML(h, c));
   }
   // The room on the door: the picture My house took last, as long as it still shows what is worn; else the room as it came
   var PIC = "tp_house_pic";
@@ -517,21 +518,37 @@
     return '<a class="sh-door" href="house.html"><img src="' + (own && own.k === picKey() && /^data:image\/jpeg;base64,[\w+\/=]+$/.test(own.src) ? own.src : "assets/house/" + id + ((lookOf(h, id).ride || "").replace("v-", "-on-")) + ".webp") + '" alt="" width="720" height="360"><span class="sh-door-t"><b>' + esc(w("house")) + '</b><span class="sh-count" aria-label="' + esc(w("have", { n: balance(h) })) + '">' + icon() + '<b data-shells-count>' + fmt(balance(h)) + "</b></span><em>" + esc(w("goIn")) + '<span class="tp-ic tp-ic-right" aria-hidden="true"></span></em></span></a>';
   }
   var taking = false;
+  /* The daily card is one piece, for wherever it stands (v2.307.0, the owner: off
+     Home, "a notification area that can be expanded to see this interactive view"):
+       <div data-shells-day></div>          today's gift and the week
+       <div data-shells-day="door"></div>   the same with My house's door
+       <div data-shells-day="row"></div>    only today's gift, and only while it can be collected
+     <html data-gift> while it can: the menu and the picture at the top show a shell (shells.css). */
+  var tookAt = 0;
+  function dayHTML(kind){
+    if (kind === "row") return giftNow(mine(), clock()).open || Date.now() - tookAt < 6000 ? giftHTML(true) : "";
+    var day = '<div class="sh-day">' + giftHTML() + "</div>";
+    return kind === "door" ? day + doorHTML() : day;
+  }
   function paintGift(){
-    var el = document.getElementById("shellsPanel"); if (!el) return;
-    var p = who(), on = !!(p && (p.uid || p.guest)); if (!on && !(root.__rrgBoot && (root.__rrgBoot.account || root.__rrgBoot.guest))) return;
     if (taking) return;
-    var html = '<div class="sh-day">' + giftHTML() + "</div>" + doorHTML();
-    if (el._sh !== html){ el._sh = html; el.innerHTML = html; }
-    el.classList.remove("hidden");
+    var p = who(), boot = root.__rrgBoot || {}, on = !!(p && (p.uid || p.guest)) || !!(boot.account || boot.guest), d = document.documentElement;
+    if (on && (heard || house) && giftNow(mine(), clock()).open) d.setAttribute("data-gift", ""); else d.removeAttribute("data-gift");
+    [].forEach.call(document.querySelectorAll("[data-shells-day]"), function(el){
+      var html = on ? dayHTML(el.getAttribute("data-shells-day")) : "";
+      if (el._sh !== html){ el._sh = html; el.innerHTML = html; }
+      el.hidden = !html;
+    });
+    [].forEach.call(document.querySelectorAll("[data-shells-count]"), function(el){ var n = fmt(balance(mine())); if (el.textContent !== n) el.textContent = n; });
   }
   function take(btn){
     if (taking) return; taking = true;
     btn.disabled = true;
+    var el = btn.closest("[data-shells-day]"), again = btn === document.activeElement;
     run({ type: "gift" }).then(function(r){
-      var el = document.getElementById("shellsPanel"), today = el && el.querySelector(".sh-week .today i");
-      if (r){ sound(); if (r.first && r.got) first = r.got; if (today) today.classList.add("sh-land"); }
-      setTimeout(function(){ taking = false; paintGift(); newsSoon(); }, r ? 420 : 0);
+      var today = el && el.querySelector(".sh-week .today i");
+      if (r){ sound(); tookAt = Date.now(); if (r.first && r.got) first = r.got; if (today) today.classList.add("sh-land"); }
+      setTimeout(function(){ taking = false; paintGift(); newsSoon(); if (again && el && document.contains(el)){ el.tabIndex = -1; el.focus({ preventScroll: true }); } }, r ? 420 : 0);
     });
   }
   document.addEventListener("click", function(ev){ var b = ev.target.closest && ev.target.closest("[data-shells-get]"); if (b) take(b); });

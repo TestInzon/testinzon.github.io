@@ -147,8 +147,7 @@ function fakePage(opts){
   // A guest with nothing memorised sees how to start.
   let p = fakePage({ now: day0 });
   await p.flush(); await p.flush();
-  check("guest with no verses: the card shows", !p.panel.classList.contains("hidden"));
-  check("guest with no verses: it says how to start", /Score 100%/.test(p.panel.innerHTML) && /fast-victorious\.html/.test(p.panel.innerHTML));
+  check("guest with no verses: nothing to say, no card (v2.307.0)", p.panel.classList.contains("hidden") && !p.panel.innerHTML);
   // Signed in: hidden until reviews save to Firebase.
   // (signed-in players: section 7)
   // The guest memorised two verses this session (today).
@@ -238,7 +237,7 @@ function fakePage(opts){
   // Guest data never shows for an account, and an account's never for a guest.
   p = fakePage({ now: day1, user: { uid: "uC" }, tree: {}, local: { rrgGuestReview: JSON.stringify(saved) } });
   await p.flush(); await p.flush();
-  check("an account with nothing memorised doesn't see the guest's verses", /Score 100%/.test(p.panel.innerHTML));
+  check("an account with nothing memorised doesn't see the guest's verses", p.panel.classList.contains("hidden") && !p.panel.innerHTML);
 
   // ── 8. Each verse is reviewed in the version it was learned in (the owner, 23 Dec 2026) ──
   const TR = (() => { const c8 = { window: {} }; vm.createContext(c8); ["niv2011","niv1984","korean"].forEach(f => vm.runInContext(read("translations-" + f + ".js"), c8)); return c8.window.__TRANS_PARTS; })();

@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.307.0] — 2026-12-26 AEDT — Home is Home again: the shells moved into My house, friends online into the top bar
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** home.html, shells.js, shells.css, house.js, house.css, app-common.js, app.css, origin.html, icons.css, icons.js, tools/build-icons.js, review.js, status.css, SHELL-SPEC.md, tests/check-v2520.js, check-v2790.js, check-v2860.js, check-v2890.js, check-v22040.js, check-v22790.js. No Firebase change.
+
+- **The shells card left Home** (the owner). The daily gift, the week and How shells work are the fourth part of My house, Shells; My house opens on it while today's shells wait.
+- **My house has its own row in the menu**, and a row in the window at the top right as before, Origin's too.
+- **Today's shells are two taps away on every page:** a shell stands on the picture at the top and on My house in the menu while they wait; the window at the top right has the Collect button.
+- **Friends online left Home as well:** whoever is online already shows beside the picture at the top, and a tap opens the list.
+- **Today stands on Home only when it has something to say:** no verse learned yet and no plan, no card. No empty place is held for it.
+- The card is one piece, `<div data-shells-day>`, for wherever it goes next.
+- Fixed: the shells in the window at the top right stood out of line on every page but My house.
+
 ## 🚀 [2.306.0] — 2026-12-26 AEDT — The tab's dove on a white circle; no TEST band on the home screen icons
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "maybe the favicon can be white circle with the logos on top. also for the test icons that can be added to homescreen, let's remove the test band". **Follows:** 2.295.0, 2.299.0. **Files:** tools/build-app-icons.py, assets/favicon.svg, favicon.ico, favicon-192.png, homescreen.js, the four manifests for Test, the icon lines in every page, app-common.js and origin.html (the picture on a notice), tests/check-v22950.js, check-v22050.js. Gone: assets/homescreen/*-test.png.

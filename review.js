@@ -476,6 +476,8 @@ function rvLoad(){
 function rvPaint(panel, store){
   var c = rvCounts(store, rv.today);
   var total = c.memorised + c.needsReview;
+  // v2.307.0: no verse learned yet and no plan: nothing for today, so no card
+  if (!total && !rv.goalHTML && !rv.saveFails){ panel.innerHTML = ""; panel.classList.add("hidden"); return; }
   var html = '<h2>' + rvIc("calendar") + esc(rvT("todayH")) + '</h2>';
   if (!total){
     html += '<p class="rv-lead">' + esc(rvT("nothingYet")) + '</p>' +
@@ -602,7 +604,8 @@ function rvLoadGoal(gen){
     if (!g){ if (slot) slot.innerHTML = ""; return; }
     var today = rvDay(Date.now()), out = rvGoalCardHTML(g, rv.store, today);
     rv.goalHTML = out.html;
-    if (slot){ slot.innerHTML = out.html; rvWireGoal(); }
+    if (!slot){ var card = document.getElementById("todayPanel"); if (card && rv.store) rvPaint(card, rv.store); }
+    else { slot.innerHTML = out.html; rvWireGoal(); }
     var keep = G.todayToKeep(g, out.plan, today);
     if (keep) G.patch(g, { today: keep }).catch(function(){});
   }).catch(function(){});

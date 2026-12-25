@@ -65,8 +65,8 @@ check("the wrong word turns red and its line keeps its place", /#stageMain \.st-
 
 // 5
 const home = read("home.html"), grand = read("grand.css"), acct = read("account.html");
-check("Home holds Today's and Friends' places before the page's scripts", home.indexOf('hold("todayPanel"') > 0 && home.indexOf('hold("todayPanel"') < home.indexOf('id="studyPanel"'));
-check("the held cards wait for the account before hiding", /is-held"\) && rvHasRRG\(\) && !RRG\.ready/.test(read("review.js")) && /!RRG\.ready && panel\.classList\.contains\("is-held"\)/.test(home));
+check("Home holds Today's place before the page's scripts", home.indexOf('hold("todayPanel"') > 0 && home.indexOf('hold("todayPanel"') < home.indexOf('id="studyPanel"'));
+check("the held card waits for the account before hiding", /is-held"\) && rvHasRRG\(\) && !RRG\.ready/.test(read("review.js")));
 check("Home's covers keep their shape before the art lands", /:not\(\.no-cover\) \.tile-visual\{[^}]*aspect-ratio:16 \/ 9/.test(grand) && !/has-cover \.tile-visual/.test(grand));
 check("Account's status panel is there from the start", /<div class="panel" id="statusPanel">/.test(acct) && /\.status-hold\{ min-height:/.test(read("status.css")));
 

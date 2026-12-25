@@ -16,6 +16,7 @@ function gear(){
 const ICONS = {
   calendar: "<rect x='3' y='5' width='18' height='16' rx='2.5'/><path d='M3 10h18M8 3v4M16 3v4'/><path d='M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01'/>",
   shield:   "<path d='M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z'/><path d='M8.5 12.2l2.4 2.4 4.6-4.8'/>",
+  garage:   "<path d='M3 10.5L12 4l9 6.5V20H3z'/><path d='M7.5 20v-7.5h9V20M7.5 16.2h9'/>",
   home:     "<path d='M3.5 11L12 4l8.5 7'/><path d='M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5'/>",
   user:     "<circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/>",
   users:    "<circle cx='9' cy='8' r='3.5'/><path d='M2.5 20.5a6.5 6.5 0 0 1 13 0'/><path d='M15.5 4.7a3.5 3.5 0 0 1 0 6.6'/><path d='M18 14.3a6.5 6.5 0 0 1 3.5 6.2'/>",

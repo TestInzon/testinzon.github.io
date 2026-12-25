@@ -3178,6 +3178,7 @@ const RRG_STRINGS = {
   /* ── shared shell ── */
   "nav.home":        { en: "Home", ko: "홈" },
   "nav.friends":     { en: "Friends", ko: "친구" },
+  "nav.house":       { en: "My house", ko: "내 집" },
   "nav.origin":      { en: "Origin", ko: "Origin" },
   "nav.showdown":    { en: "Fast & Victorious", ko: "빠른 승리" },
   /* v2.30.2: Stamp the Word joins the sidebar (the owner, 22 Dec
@@ -7076,6 +7077,7 @@ function rrgPageName(){
   if (/settings\.html$/.test(p)) return "settings";
   if (/account\.html$/.test(p)) return "account";   // v2.73.1: the Account page
   if (/home\.html$/.test(p)) return "home";
+  if (/house\.html$/.test(p)) return "house";   // My house has its row in the menu
   if (/review\.html$/.test(p)) return "review";   // v2.70.0: the review summary page
   return "signin";
 }
@@ -7359,6 +7361,9 @@ function renderShell(){
           // itself (it was home.html#friends until this release —
           // a scroll position wearing a nav item's clothes).
           item("friends.html", rrgIc("users"), rrgT("nav.friends"), "friends") +
+          // v2.307.0 (the owner): My house left Home's top, so it has a row
+          // here, with a shell while the daily gift waits (shells.css)
+          item("house.html", rrgIc("garage"), rrgT("nav.house"), "house") +
           // v2.37.0 (the owner's testing notes, 22 Dec 2026): the
           // activities are GROUPED under the Home shelves'
           // headings — Origin under 📖 Study, the two games
@@ -7727,7 +7732,8 @@ function renderProfilePanel(){
     // Account section's All settings row is retired — same
     // destination, and this is the button the owner asked for).
     // v2.279.0 (the owner): My house "accessible in various parts of the UI", with what is in the purse
-    '<a class="pp-action pp-house" href="house.html">' + rrgLabel("panel.house") + (window.TPShells ? '<span class="sh-count">' + TPShells.icon() + '<b>' + TPShells.fmt(TPShells.have()) + '</b></span>' : "") + '</a>' +
+    '<div class="pp-gift" data-shells-day="row" hidden></div>' +
+    '<a class="pp-action pp-house" href="house.html">' + rrgLabel("panel.house") + (window.TPShells ? '<span class="sh-count">' + TPShells.icon() + '<b data-shells-count>' + TPShells.fmt(TPShells.have()) + '</b></span>' : "") + '</a>' +
     '<a class="pp-action" href="settings.html">' + rrgLabel("panel.settings") + '</a>';
   // v2.75.0: the online status picker (status.js), signed-in only —
   // a guest has no friends to be seen by.
@@ -7774,6 +7780,7 @@ function renderProfilePanel(){
   }
   html += "</div>";
   panel.innerHTML = html;
+  if (window.TPShells) TPShells.repaint();   // today's gift, while it waits
   themeSyncControls();
   langSyncControls();
 }
@@ -7832,9 +7839,9 @@ window.TPStatusPicker = {
 // ── Friends online (v2.79.0 — the owner, 23 Dec 2026: a "Friends
 // Online" section "to encourage users to get started on studying
 // together with mates through ease of visibility") ──
-// Two places, one list: a row on Home under the Today card, and a
-// small count beside the player's picture in the top bar that opens
-// the same list from any hub page. Only friends whose status reads
+// One place since v2.307.0 (the owner: "we don't show this too"): the small
+// count beside the player's picture in the top bar, which opens the list
+// from any hub page, Home too. Only friends whose status reads
 // as not offline (RRG.statusOf, status.js) are listed, so a friend on
 // Appear offline never shows; Away and Busy show in their colours.
 // Tapping a friend opens their profile card, which carries Invite
@@ -7859,12 +7866,11 @@ function rrgFoItemHTML(f){
     '<span class="fo-text"><b class="fo-name" title="' + escapeHTML(f.name) + '">' + escapeHTML(f.name) + '</b>' +
     '<span class="fo-st fo-st-' + f.st + '">' + escapeHTML(TPStatus.seenLabel(f.st, langPref(), f.doing)) + "</span></span></button>";
 }
-// The list's body for both places. layout "row" (Home) or "list"
-// (the top-bar pop-over). Empty states point to the Friends page.
-RRG.friendsOnlineHTML = function(layout){
+// The list's body. Empty states point to the Friends page.
+RRG.friendsOnlineHTML = function(){
   if (!RRG.user || !window.TPStatus) return "";
   const list = RRG.onlineFriends();
-  if (list.length) return '<div class="fo-' + (layout === "list" ? "list" : "row") + '">' + list.map(rrgFoItemHTML).join("") + "</div>";
+  if (list.length) return '<div class="fo-list">' + list.map(rrgFoItemHTML).join("") + "</div>";
   const hasFriends = Object.keys(RRG.friends || {}).length > 0;
   return '<p class="note fo-empty">' + rrgT(hasFriends ? "fo.none" : "fo.noFriends") + "</p>" +
     '<a class="fo-cta" href="friends.html">' + rrgLabel(hasFriends ? "fo.invite" : "fo.addFriend") + "</a>";
@@ -7927,7 +7933,7 @@ function rrgRenderFriendsOnline(){
   const n = RRG.onlineFriends().length;
   pop.setAttribute("aria-label", rrgT("fo.title"));
   pop.innerHTML = '<div class="pp-section-title fo-pop-title">' + rrgLabel("fo.title") + (n ? " · " + n : "") + "</div>" +
-    RRG.friendsOnlineHTML("list") +
+    RRG.friendsOnlineHTML() +
     (n ? '<a class="pp-action fo-all" href="friends.html">' + rrgLabel("fo.all") + "</a>" : "");
 }
 function rrgOpenFriendsOnline(){

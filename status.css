@@ -100,39 +100,9 @@ html[data-theme="dark"] .sp-dot.st-offline{ background:#6B7E92; box-shadow:0 0 0
 html[data-theme="dark"] .status-pick .sp-opt.sel .sp-check::after{ background:#0D141B; }
 @media (prefers-reduced-motion: reduce){ .status-pick .sp-opt, .status-pick .sp-check, .status-line, .status-line .sl-chev, .status-menu, .sp-dot{ transition:none; } .pdot.turn{ animation:none; } }
 
-/* ── Friends online (v2.79.0) ── the Home row, the top-bar count and
-   its pop-over. Pictures wear the status dot from avatarPresenceHTML. */
-.friends-online-panel h2 .fo-count{ display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px;
-  padding:0 7px; margin-left:6px; border-radius:999px; font-size:.78rem; font-weight:700; vertical-align:2px;
-  background:rgba(34,160,107,.14); color:#0E6340; }
-html[data-theme="dark"] .friends-online-panel h2 .fo-count{ background:rgba(34,160,107,.22); color:#7FE0B4; }
-.fo-row{ display:flex; gap:10px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:thin; }
-/* v2.87.2: on wider screens the row wraps, so no friend hides behind a
-   scrollbar; phones keep one swipeable row. */
-@media (min-width:600px){ .fo-row{ flex-wrap:wrap; overflow-x:visible; row-gap:14px; } }
-/* v2.86.0 (the owner: "this kind of box and gradient looks very AI"): no
-   card. The character is the tile: a portrait with the cover art's ink
-   ring, sitting straight on the page, name and status under it. Hover
-   gives it the comic pop (lift + hard offset shadow); press sets it
-   down; keyboard focus draws a blue ring round the portrait. */
-.fo-row .fo-item{ flex:none; display:flex; flex-direction:column; align-items:center; gap:7px; width:94px; padding:4px 2px 6px;
-  border:0; background:none; box-shadow:none; border-radius:0; cursor:pointer; font:inherit; color:var(--ink, #101418); text-align:center;
-  -webkit-tap-highlight-color:transparent; }
-.fo-row .fo-item .avatar-wrap{ border-radius:50%; transition:transform .16s cubic-bezier(.2,.8,.3,1.4), box-shadow .16s ease; }
-.fo-row .fo-item .avatar-img{ width:60px; height:60px; border:2.5px solid var(--ink, #101418); background:var(--paper-2, #EFF5FB); box-sizing:border-box; }
-.fo-row .fo-item .pdot{ width:12px; height:12px; border-width:2.5px; right:0; bottom:0; }
-.fo-row .fo-item:hover .avatar-wrap{ transform:translate(-2px,-2px); box-shadow:3px 3px 0 var(--accent, #0064D1); }
-.fo-row .fo-item:active .avatar-wrap{ transform:none; box-shadow:none; transition-duration:.06s; }
-.fo-row .fo-item:focus-visible{ outline:none; }
-.fo-row .fo-item:focus-visible .avatar-wrap{ box-shadow:0 0 0 3px var(--paper, #F7FAFC), 0 0 0 6px var(--accent, #0064D1); }
-.fo-row .fo-item:hover .fo-name, .fo-row .fo-item:focus-visible .fo-name{ text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px; }
-.fo-row .fo-st{ font-weight:600; }
-.fo-row .fo-st-available{ color:#0E6340; } .fo-row .fo-st-away{ color:#8A4B00; } .fo-row .fo-st-busy{ color:#B3261E; }
-html[data-theme="dark"] .fo-row .fo-st-available{ color:#7FE0B4; } html[data-theme="dark"] .fo-row .fo-st-away{ color:#FFC37A; } html[data-theme="dark"] .fo-row .fo-st-busy{ color:#FF9A92; }
-html[data-theme="dark"] .fo-row .fo-item:hover .avatar-wrap{ box-shadow:3px 3px 0 #8FC1FF; }
-html[data-theme="dark"] .fo-row .fo-item:focus-visible .avatar-wrap{ box-shadow:0 0 0 3px var(--paper, #0D141B), 0 0 0 6px #8FC1FF; }
+/* ── Friends online (v2.79.0) ── the top-bar count and
+   its pop-over (Home's row went with v2.307.0). Pictures wear the status dot from avatarPresenceHTML. */
 .fo-text{ display:flex; flex-direction:column; gap:1px; min-width:0; line-height:1.25; }
-.fo-row .fo-text{ width:100%; }
 .fo-name{ font-weight:700; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .fo-st{ font-size:.78rem; color:var(--ink-light, #5B6B7B); }
 .fo-empty{ margin:0 0 10px; }
@@ -142,7 +112,7 @@ html[data-theme="dark"] .fo-row .fo-item:focus-visible .avatar-wrap{ box-shadow:
 html[data-theme="dark"] .fo-cta{ color:#8FC1FF; border-color:#8FC1FF; }
 html[data-theme="dark"] .fo-cta:hover{ background:rgba(143,193,255,.1); color:#B8D8FF; }
 /* The pop-over list: one row per friend. v2.89.0: plain rows with a
-   thin line between them and the same inked portraits as Home's row. */
+   thin line between them and inked portraits. */
 .fo-list{ display:flex; flex-direction:column; margin-bottom:10px; }
 .fo-list .fo-item{ display:flex; align-items:center; gap:12px; width:100%; padding:9px 6px; border-radius:0; text-align:left;
   cursor:pointer; font:inherit; color:var(--ink, #101418); border:0; background:none; box-shadow:none; transition:background-color .15s ease; }
@@ -175,4 +145,4 @@ html[data-theme="dark"] .fo-list .fo-item .avatar-img{ border-color:var(--ink, #
 .tbf-dot{ width:8px; height:8px; border-radius:50%; background:#22A06B; box-shadow:0 0 0 3px rgba(34,160,107,.18); }
 .tbf-count{ font-size:.92rem; }
 @media (max-width:560px){ .tbf-face:nth-child(n+2){ display:none; } .tb-friends{ padding:4px 10px 4px 5px; gap:5px; } }
-@media (prefers-reduced-motion: reduce){ .fo-item, .fo-row .fo-item .avatar-wrap, .tb-friends{ transition:none; } .fo-row .fo-item:hover .avatar-wrap, .tb-friends:hover{ transform:none; } }
+@media (prefers-reduced-motion: reduce){ .fo-item, .tb-friends{ transition:none; } .tb-friends:hover{ transform:none; } }

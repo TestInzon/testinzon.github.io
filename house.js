@@ -7,7 +7,7 @@
 (function(){
   "use strict";
   var W = {
-    garage: ["Garage", "차고"], wardrobe: ["Wardrobe", "옷장"], badges: ["Badges", "배지"],
+    garage: ["Garage", "차고"], wardrobe: ["Wardrobe", "옷장"], badges: ["Badges", "배지"], shells: ["Shells", "조가비"],
     car: ["Your own car", "내 자동차"], skateboard: ["Skateboard", "스케이트보드"], hoverboard: ["Hoverboard", "호버보드"], motorbike: ["Motorcycle", "오토바이"], glider: ["Hang glider", "행글라이더"],
     fun: ["Fun", "신나는"], wow: ["Wow", "놀라운"], epic: ["Epic", "굉장한"],
     yours: ["Yours", "내 것"], on: ["In use", "사용 중"], onWear: ["Wearing it", "쓰는 중"],
@@ -25,7 +25,7 @@
     ask: ["Spend {n} shells?", "조가비 {n}개를 쓸까요?"], yes: ["Yes, spend {n}", "네, {n}개 쓰기"], no: ["Not yet", "아직이요"],
     left: ["You'll have {n} left.", "{n}개가 남아요."],
     need: ["You have {a} of {b} shells.", "조가비 {b}개 중 {a}개를 모았어요."],
-    how: ["How to get shells", "조가비 모으는 방법"], howT: ["How shells work", "조가비 이야기"], ok: ["Got it", "알겠어요"],
+    how: ["How to get shells", "조가비 모으는 방법"], howT: ["How shells work", "조가비 이야기"],
     guest: ["Sign in to get it", "로그인하고 받기"], guestP: ["Your shells come along when you make an account on this device.", "이 기기에서 계정을 만들면 조가비도 함께 가져가요."],
     got: ["It's yours!", "이제 내 거예요!"], fail: ["That didn't go through. Your shells are safe, try again.", "처리하지 못했어요. 조가비는 그대로 있으니 다시 해 보세요."],
     try3: ["Turn it with a finger", "손가락으로 돌려 보세요"], change: ["Change character", "캐릭터 바꾸기"],
@@ -44,7 +44,7 @@
   function t(k, p){ var s = l(W[k]); return p ? s.replace(/\{(\w+)\}/g, function(m, x){ return p[x] == null ? "" : p[x]; }) : s; }
   var esc = escapeHTML;
 
-  var tab = "garage", who = "", pick = { garage: "", wardrobe: "" }, asking = "", said = "", painted = "", routed = false, H3 = null, opening = "", shown = "";
+  var tab = "", who = "", pick = { garage: "", wardrobe: "" }, asking = "", said = "", painted = "", routed = false, H3 = null, opening = "", shown = "";
   function me(){ return RRG.identity() || rrgCachedIdentity() || {}; }
   function avatar(){ var a = avatarById(me().avatarId); return a ? a.id : DEFAULT_AVATAR_ID; }
   function name(){ return RRG.t("avatar." + who); }
@@ -57,11 +57,12 @@
   function scene(){
     var ride = pick.garage, col = pick.wardrobe;
     if (tab !== "garage") ride = wornRide();
+    if (tab !== "garage") ride = wornRide();
     if (tab !== "wardrobe") col = wornCol();
-    return { ride: ride, look: { col: col === "own" ? "" : "c-" + who + "-" + col, eye: (me().look || {}).eye || "" }, close: tab !== "garage" };
+    return { ride: ride, look: { col: col === "own" ? "" : "c-" + who + "-" + col, eye: (me().look || {}).eye || "" }, close: tab === "wardrobe" || tab === "badges" };
   }
   function show(){
-    var s = scene(), key = who + JSON.stringify(s), st = $("hsStill"), src = "assets/house/" + who + (tab === "garage" && s.ride !== "car" ? "-on-" + s.ride : "") + ".webp";   // for a device without 3D
+    var s = scene(), key = who + JSON.stringify(s), st = $("hsStill"), src = "assets/house/" + who + ((tab === "garage" || tab === "shells") && s.ride !== "car" ? "-on-" + s.ride : "") + ".webp";   // for a device without 3D
     if (st.getAttribute("src") !== src) st.setAttribute("src", src);
     if (!H3 || key === shown) return;
     shown = key; H3.show(s); snap();
@@ -71,7 +72,7 @@
   function snap(){
     clearTimeout(snapT);
     snapT = setTimeout(function(){
-      if (!H3 || tab !== "garage" || pick.garage !== wornRide() || document.hidden) return;
+      if (!H3 || (tab !== "garage" && tab !== "shells") || pick.garage !== wornRide() || document.hidden) return;
       T.picture(H3.picture());
     }, 3600);
   }
@@ -99,6 +100,7 @@
   }
   function costHTML(n){ return T.icon() + T.fmt(n); }
   function bodyHTML(){
+    if (tab === "shells") return '<div class="hs-day" data-shells-day></div><h2 class="hs-how">' + esc(t("howT")) + "</h2>" + T.howHTML();
     if (tab === "badges") return RRG.user ? '<div id="hsBadges"></div>' : '<p class="hs-line">' + esc(t("guestB")) + '</p><div class="hs-go"><button type="button" class="primary" data-hs="signin">' + RRG.label("panel.signin") + "</button></div>";
     var g = tab === "garage", on = pick[tab], it = item(), owned = !it || T.owned(it), worn = on === (g ? wornRide() : wornCol()), cost = C.price(it), have = T.have(), h;
     h = g ? cards(RIDES, on, function(k){ return '<img src="assets/house/' + who + "-" + k + '.webp" alt="" width="130" height="95">'; }, function(k){ return t(k); }, function(k){ return k === wornRide() ? esc(t("on")) : k === "car" || T.owned("v-" + k) ? esc(t("yours")) : costHTML(C.price("v-" + k)); })
@@ -119,11 +121,14 @@
       go = '<button type="button" data-hs="no">' + esc(t("no")) + '</button><button type="button" class="primary" data-hs="yes">' + T.icon() + esc(t("yes", { n: T.fmt(cost) })) + "</button>";
     }
     else go = '<button type="button" class="primary" data-hs="get">' + T.icon() + esc(t(g ? "get" : "getFor", { n: T.fmt(cost), who: name() })) + "</button>";
-    return h + '</div><div class="hs-go">' + go + '</div><p class="hs-said" role="status">' + esc(said) + '</p>' + (g && it && !owned && !said ? '<p class="hs-note">' + esc(t("allP")) + "</p>" : "") + '<div class="hs-more"><button type="button" data-hs="how">' + esc(t("howT")) + '</button><a href="profile.html#edit">' + esc(t("change")) + "</a></div>";
+    return h + '</div><div class="hs-go">' + go + '</div><p class="hs-said" role="status">' + esc(said) + '</p>' + (g && it && !owned && !said ? '<p class="hs-note">' + esc(t("allP")) + "</p>" : "") + '<div class="hs-more"><a href="profile.html#edit">' + esc(t("change")) + "</a></div>";
   }
   function paint(){
     if (!RRG.identity() && !rrgCachedIdentity()) return;
     if (avatar() !== who){ who = avatar(); pick = { garage: "", wardrobe: "" }; asking = ""; }
+    // a shell to collect comes first; else what stands in the room
+    if (!tab) T.repaint();
+    if (!tab) tab = /^#(garage|wardrobe|badges|shells)$/.test(location.hash) ? location.hash.slice(1) : document.documentElement.hasAttribute("data-gift") ? "shells" : "garage";
     if (!pick.garage) pick.garage = wornRide();
     if (!pick.wardrobe) pick.wardrobe = wornCol();
     $("houseLoading").classList.add("hidden"); $("houseWrap").classList.remove("hidden");
@@ -131,12 +136,12 @@
     $("hsView").setAttribute("role", "img"); $("hsView").setAttribute("aria-label", l(HOME[who]) + ". " + t("try3"));
     var n = T.icon() + "<b>" + T.fmt(T.have()) + "</b>", hv = $("hsHave");
     if (hv._h !== n){ hv._h = n; hv.innerHTML = n; hv.setAttribute("aria-label", t("have", { n: T.fmt(T.have()) })); }
-    var tabs = ["garage", "wardrobe", "badges"].map(function(k){ return '<button type="button" role="tab" aria-selected="' + (k === tab) + '" class="' + (k === tab ? "active" : "") + '" data-hs-tab="' + k + '">' + esc(t(k)) + "</button>"; }).join("");
+    var tabs = ["garage", "wardrobe", "badges", "shells"].map(function(k){ return '<button type="button" role="tab" aria-selected="' + (k === tab) + '" class="' + (k === tab ? "active" : "") + '" data-hs-tab="' + k + '">' + esc(t(k)) + "</button>"; }).join("");
     if ($("hsTabs")._h !== tabs){ $("hsTabs")._h = tabs; $("hsTabs").innerHTML = tabs; }
     var html = bodyHTML(), b = $("hsBody"), f = document.activeElement, keep = f && b.contains(f) ? f.getAttribute("data-hs-pick") || f.getAttribute("data-hs") : "";
     if (painted !== html){
       var sh = b.querySelector(".hs-shelf"), at = sh && sh._tab === tab ? sh.scrollLeft : null;
-      painted = html; b.innerHTML = html; sh = b.querySelector(".hs-shelf");
+      painted = html; b.innerHTML = html; if (tab === "shells") T.repaint(); sh = b.querySelector(".hs-shelf");
       if (sh){ sh._tab = tab; var c = sh.querySelector(".on"); var mid = c ? c.offsetLeft - sh.clientWidth / 2 + c.offsetWidth / 2 : 0;
         sh.scrollLeft = at != null ? at : mid; if (at != null) sh.scrollTo({ left: mid, behavior: calm() ? "auto" : "smooth" }); }
       if (keep){ var n2 = b.querySelector('[data-hs-pick="' + keep + '"]') || b.querySelector('[data-hs="' + keep + '"]') || b.querySelector(".hs-go button:not(:disabled)"); if (n2) n2.focus({ preventScroll: true }); }
@@ -155,14 +160,6 @@
     if (window.TPLook) TPLook.sync();
     paint(); snap(); if (got){ $("hsView").classList.remove("hs-hooray"); void $("hsView").offsetWidth; $("hsView").classList.add("hs-hooray"); }
   }
-  function howPop(){
-    var el = document.createElement("div"), back = document.activeElement; el.className = "tc-backdrop sh-pop sh-howpop";
-    el.innerHTML = '<div class="tc-card" role="dialog" aria-modal="true" aria-labelledby="hsHowT"><div class="tc-body">' + T.icon("sh-mid") + '<h2 class="tc-title" id="hsHowT">' + esc(t("howT")) + "</h2>" + T.howHTML() + '<div class="sh-btns"><button type="button" class="tc-play">' + esc(t("ok")) + "</button></div></div></div>";
-    var end = function(){ document.removeEventListener("keydown", key); el.classList.remove("show"); document.documentElement.classList.remove("tc-open"); document.body.classList.remove("tc-open"); setTimeout(function(){ el.remove(); if (back && document.contains(back)) back.focus({ preventScroll: true }); }, 200); };
-    var key = function(e){ if (e.key === "Escape") end(); else if (e.key === "Tab"){ e.preventDefault(); el.querySelector("button").focus(); } };
-    el.addEventListener("click", function(e){ if (e.target === el || e.target.closest("button")) end(); }); document.addEventListener("keydown", key);
-    document.body.appendChild(el); document.documentElement.classList.add("tc-open"); document.body.classList.add("tc-open"); void el.offsetWidth; el.classList.add("show"); el.querySelector("button").focus({ preventScroll: true });
-  }
   document.addEventListener("click", function(ev){
     var q = function(s){ return ev.target.closest && ev.target.closest(s); }, b;
     if ((b = q("[data-hs-tab]"))){ tab = b.getAttribute("data-hs-tab"); asking = said = ""; pick = { garage: wornRide(), wardrobe: wornCol() }; paint(); return; }
@@ -174,7 +171,7 @@
     }
     if (!(b = q("[data-hs]")) || b.disabled) return;
     var a = b.getAttribute("data-hs"), it = item();
-    if (a === "how") howPop();
+    if (a === "how"){ tab = "shells"; asking = said = ""; paint(); var hw = document.querySelector("#hsBody .hs-how"); if (hw) hw.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" }); }
     else if (a === "signin") RRG.goSignIn();
     else if (a === "get"){ asking = it; said = ""; paint(); }
     else if (a === "no"){ asking = ""; paint(); }
