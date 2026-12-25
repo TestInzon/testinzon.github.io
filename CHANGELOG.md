@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.158.0] — 2026-12-25 AEDT — The ten characters, second round: closer to their sheets
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.157.0). **Asked by:** the owner, 25 Dec 2026: "do some more iterations and improvements on the models … to really match the character sheets"; "let's place everything straight away into the test GitHub". **Files:** characters3d/ (all ten models), characters3d.js, race3d.js, tests/check-v21360.js. No words on any page changed. No Firebase change.
+
+- **Maggie** has a feathered bib that comes to a point at the chest, a pointed beak, larger white and pink cheeks, a white back between black shoulders and a tail that belongs to the body. **Koki** has a fuller crest that leans back, a beak that is closed and grey at rest, wings instead of fingers and a tail that is joined on. **Finn** has no ring round the neck: head and body are one shape now. **Wally's** cream follows the muzzle and chin.
+- **Kiki** has a pointed beak from the front, ragged brown patches and a taller crest. **Lumi's** shell has raised plates and a rim from behind. **Paddy's** bill is shut at rest. Wommy, Koda and Paddy have a softer line where head meets body, and Wommy's leaf sits clear of the ear.
+- **Nobody looks cross at rest or while cheering**, and the whites of the eyes are whiter.
+- **Fixed: a pale seat beside a turned driver looked like a bandaged arm.** The seats are dark.
+- **Why the check missed it:** it counted files, bones and sizes and never looked at the surface. check-v21360 now follows every model's skin for creased rings and finds any feather, tail or wing that touches nothing. The first round's models fail it.
+- The podium and Impostor's 3D scenes show the new models too; all ten were seen in both sets of Impostor clothes, which still fit. Seen on a private copy, on software drawing: a full match with five bots in each game, to the podium, one in English and one in Korean. Real phones not tried.
+
 ## 🚀 [2.157.0] — 2026-12-25 AEDT — Impostor has a winner podium
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: the podium "for all of them", "a environment behind it", and every game ending on everybody together. **Files:** podium3d-impostor.js, tests/check-v21570.js (NEW), podium3d.js, podium3d-scene.js, podium3d.css, impostor.html, stamp.html, impostor-3d/game.js. EN + KO, no new words. No Firebase change.

@@ -7,7 +7,7 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.157.0';
+import { loadCharacter } from './characters3d.js?v=2.158.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -344,7 +344,7 @@ const CHARS = [
 /* ---------- the ten cars, each themed on its driver ---------- */
 function cockpit(L, th, y = 0.96) {
   P(L, new THREE.TorusGeometry(0.5, 0.09, 10, 30), th.dark, [0.02, y, 0], [HP, 0, 0], [1.25, 1, 1]);
-  P(L, RB(0.28, 0.9, 0.98, 0.12), th.seat, [-0.64, y + 0.24, 0], [0, 0, 0.12]);
+  P(L, RB(0.28, 0.9, 0.98, 0.12), th.dark, /* a dark seat: a pale one beside a turned driver looked like a bandaged arm */ [-0.64, y + 0.24, 0], [0, 0, 0.12]);
   const sw = new THREE.TorusGeometry(0.2, 0.04, 8, 24); sw.rotateY(HP); sw.rotateZ(0.55);
   P(L, sw, '#2b2f36', [0.74, y + 0.24, 0]);
   rod(L, [1.0, y - 0.04, 0], [0.76, y + 0.22, 0], 0.035, '#2b2f36');

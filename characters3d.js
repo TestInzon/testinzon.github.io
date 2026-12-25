@@ -34,11 +34,11 @@ export const EXPRESSIONS = {
   prayerful: { lid: 1, arc: .42, shift: -.28, up: .12, curve: .85, wide: .66, hx: .10 },
   /* more that the games need, in the same style */
   worried: { up: .30, tilt: .62, curve: -.45, wide: .55, gy: -.10, big: .02, hx: .04, blush: .8 },
-  determined: { up: -.35, tilt: -.60, curve: .55, wide: .7, low: .16, hx: .05 },
-  cheering: { up: -.15, tilt: -.55, teeth: 1, curve: .8, open: 1, wide: .85, jaw: .85 },
+  determined: { up: -.10, tilt: -.22, curve: .85, wide: .8, low: .12, hx: .03 },
+  cheering: { up: .30, tilt: -.12, teeth: 1, curve: .8, open: 1, wide: .85, jaw: .85 },
   sad: { up: .15, tilt: .70, curve: -.7, wide: .6, lid: .22, gy: -.45, hx: .16, blush: .7 },
   thinking: { up: .15, upR: .3, gx: -.45, gy: .5, curve: .1, wide: .5, hz: -.08, hx: -.06 },
-  focused: { up: -.12, tilt: -.18, lid: .12, low: .08, curve: .4, wide: .7 },
+  focused: { up: .05, tilt: -.05, lid: .06, low: .08, curve: .6, wide: .75 },
   proud: { lid: 1, arc: -.38, shift: -.12, teeth: 1, curve: 1.15, wide: 1, up: .3, hx: -.10 },
   oops: { lid: 0, up: .45, tilt: .5, curve: -.15, wide: .75, low: .18, gx: .35, skew: .15 }
 };
@@ -119,7 +119,7 @@ export const REACTIONS = {
 
 /* ---------- files ---------- */
 const BASE = new URL('./characters3d/', import.meta.url).href;
-const version = '?v=1'; // raise this number whenever a file in characters3d/ changes
+const version = '?v=2'; // raise this number whenever a file in characters3d/ changes
 /* files are stored squeezed (.glb.gz); a browser that can't unsqueeze them takes the plain one */
 const SQUEEZED = typeof DecompressionStream === 'function';
 function bytes(key) {
@@ -191,7 +191,7 @@ vec3 drawFace(vec3 base) {
     float er = (uEye.z + uEye.w) * .5, in_ = aa((r - 1.) * er) * aa((y - yu) * er) * aa((yl - y) * er);
     float shut = smoothstep(.8, 1., L.x);
     /* white, iris, pupil, glints */
-    vec3 w = mix(vec3(.93, .90, .89), vec3(.60, .55, .56), smoothstep(.45, 1.05, y + .25 * r) * .75) * mix(1., .80, smoothstep(.72, 1., r));
+    vec3 w = mix(vec3(1., .985, .975), vec3(.66, .61, .62), smoothstep(.45, 1.05, y + .25 * r) * .55) * mix(1., .86, smoothstep(.76, 1., r));
     vec2 ic = vec2(uIris.y + uGaze.x * sg, uIris.z + uGaze.y), i = q - ic; float ir = length(i) / uIris.x;
     vec3 k = mix(uIrisC, uIrisLow, smoothstep(.15, -1., i.y / uIris.x)); k = mix(k, uIrisC * .22, smoothstep(.80, 1., ir));
     k = mix(k, vec3(.004), 1. - smoothstep(uIris.w - .10, uIris.w + .04, ir));
@@ -218,7 +218,7 @@ vec3 drawFace(vec3 base) {
   vec4 B = sg > 0. ? uBrowL : uBrowR;
   vec2 b = p - uBrow.xy - vec2(0., B.x); float an = B.y, ca = cos(an), sa = sin(an); b = vec2(ca * b.x + sa * b.y, -sa * b.x + ca * b.y);
   float u = b.x / uBrow.z; if (abs(u) < 1.2 && B.w > .0005) {
-    float bt = B.w * (1. - .55 * u * u) * mix(1.12, .8, u * .5 + .5), bd = abs(b.y + B.z * u * u) / sqrt(1. + pow(2. * B.z * u / uBrow.z, 2.));
+    float bt = B.w * (1. - .55 * u * u) * mix(1.12, .8, u * .5 + .5) * sqrt(max(0., 1. - pow(abs(u), 5.))), bd = abs(b.y + B.z * u * u) / sqrt(1. + pow(2. * B.z * u / uBrow.z, 2.));
     c = mix(c, uBrowC, aa(max(bd - bt, (abs(u) - 1.) * uBrow.z)));
   }
   /* mouth */
