@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.260.0] — 2026-12-25 AEDT — Stamp the Word's film: lighter on computers, no extra flash between its still pictures
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** follow-up to v2.257.0, seen on Test. **Files:** stamp-cine.js, stamp-cine3d.js, mountain3d.js. No Firebase change.
+
+- Where a device shows the still pictures, the hall flashed white once in the middle of standing there. Now only a change of picture does.
+- The mountain in the film has half as many shapes to draw on a computer (0.8 instead of 1.7 million triangles) and looks the same; phones and tablets already had the light one.
+
 ## 🚀 [2.259.0] — 2026-12-25 AEDT — The results stay until everyone is ready
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "the post round screen changed too quickly after the fast and victorious round. what do you suggest we can do to allow us to still gander at the screen? should we even put a limit on there?", and yes to Ready with a limit of 45 seconds. **Files:** ready.js, ready.css (NEW), fast-victorious.html, stamp.html, app-common.js, app.css, live.js, icons.js, tests/check-v22590.js (NEW), tests/check-v21180.js, tests/check-v2-scripts.js. EN + KO. No Firebase change.

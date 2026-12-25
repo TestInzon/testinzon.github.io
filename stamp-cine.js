@@ -160,7 +160,7 @@ function tick(){
   if (!now) return; var S = now, at = performance.now(); S.raf = 0;
   try {
     var e = T.end - S.o.left(), i = shotOf(e);
-    if (i !== S.shot){ var was = S.shot; S.shot = i; choose(e, i); if (was >= 0 && (i === 3 || was > 3 !== i > 3 && S.mode !== "film") && !calm()) flash(); S.at = 0; S.skipN = 3; if (i >= 3 && F && F.lite && F.hasOut() && S.mode === "film") setTimeout(function(){ if (F) F.endOut(); }, 30); }
+    if (i !== S.shot){ var was = S.shot, before = dom.pic.firstChild; S.shot = i; choose(e, i); if (was >= 0 && (S.mode === "film" ? i === 3 : dom.pic.firstChild !== before) && !calm()) flash(); /* through the doors, and from one still picture to the next */  S.at = 0; S.skipN = 3; if (i >= 3 && F && F.lite && F.hasOut() && S.mode === "film") setTimeout(function(){ if (F) F.endOut(); }, 30); }
     if (S.mode === "none" && picFor(e)) choose(e, i);
     text(e); sounds(e);
     var n = e >= T.count ? 3 - Math.min(2, Math.floor((e - T.count) / T.beat)) : 0; if (n !== S.num){ S.num = n; dom.num.textContent = n || ""; if (S.mode === "pic" && n) slam(); }

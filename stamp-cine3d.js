@@ -52,7 +52,7 @@ export async function make(o) {
 
   /* ---------- outside ---------- */
   let out = null, mt = null;
-  const buildOut = () => { const way = []; for (let i = 0; i <= 24; i++) { const k = i / 24, p = cr(chase, k * 0.97); way.push([p.x + 0.6 * Math.sin(k * 5), p.z + 6.2]); } mt = mountain({ lite: lite || !!o.hand, free: (x, z) => way.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 20) });   // no tree right before the lens
+  const buildOut = () => { const way = []; for (let i = 0; i <= 24; i++) { const k = i / 24, p = cr(chase, k * 0.97); way.push([p.x + 0.6 * Math.sin(k * 5), p.z + 6.2]); } mt = mountain({ lite: lite || !!o.hand, mid: true, free: (x, z) => way.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 20) });   // no tree right before the lens
     const s = new THREE.Scene(), l = mt.light; s.background = new THREE.Color(l.bg); s.fog = new THREE.Fog(...l.fog); s.add(mt, new THREE.HemisphereLight(l.sky, l.ground, l.amb)); const k = new THREE.DirectionalLight(l.key, l.keyK); k.position.set(...l.keyAt); s.add(k); out = s; };
 
   /* ---------- inside ---------- */

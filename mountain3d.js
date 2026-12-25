@@ -11,7 +11,7 @@
    the time it is given.
      mountain(o)   a Group, foot at y = 0, middle at x = z = 0, best side to +z,
                    with .height, .radius, .light and .tick(t, { eye, doors }).
-                   o.lite    for slow devices
+                   o.lite    for slow devices; o.mid between that and full
                    o.mini    very light, to stand behind a race: under 15,000
                              triangles and 6 draw calls, no hall doors, no sky
                    o.around  right from every side; without it only the side
@@ -220,7 +220,7 @@ export function river(points, width) {
 }
 
 export function mountain(o = {}) {
-  const mini = !!o.mini, lite = !!o.lite || mini, bare = !!o.bare || mini, round = !!o.around, g = new THREE.Group(), free = o.free || (() => false);
+  const mini = !!o.mini, lite = !!o.lite || mini, mid = !!o.mid && !lite, bare = !!o.bare || mini, round = !!o.around, g = new THREE.Group(), free = o.free || (() => false);
   const sky = bare ? null : skyDome(620, 0.80, 0.30); if (sky) g.add(sky);
   /* the ground: rings, close together near the top */
   const rings = mini ? 28 : lite ? 84 : 132, rays = mini ? 56 : (lite ? 110 : 190) * (round ? 1.3 : 1) | 0, arc = round ? Math.PI : 2.15, pos = [], col = [], uv = [], idx = [], c = new THREE.Color(), w = new THREE.Color();
@@ -231,7 +231,7 @@ export function mountain(o = {}) {
   const tuft = tex(256, 256, (x, W) => { x.fillStyle = '#f2f2f2'; x.fillRect(0, 0, W, W); for (let i = 0; i < 900; i++) { const a = rnd(i) * W, b = rnd(i + 3) * W, k = 214 + Math.floor(rnd(i + 7) * 41); x.strokeStyle = `rgba(${k},${k},${k},.7)`; x.lineWidth = 2; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + 2, b - 6, a + (rnd(i + 5) - 0.5) * 12, b - 11); x.stroke(); } for (let i = 0; i < 40; i++) { x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.arc(rnd(i + 31) * W, rnd(i + 57) * W, 2.4, 0, TAU); x.fill(); } }); tuft.wrapS = tuft.wrapT = THREE.RepeatWrapping;
   g.add(new THREE.Mesh(land, new THREE.MeshLambertMaterial({ vertexColors: true, map: tuft })));
   /* the trees: the same ones all the way up; only their leaves change */
-  const N = o.trees || (mini ? 120 : (lite ? 1700 : 4600) * (round ? 1.35 : 1)), sets = [[], [], [], [], []], O = new THREE.Object3D(); let seed = 0;
+  const N = o.trees || (mini ? 120 : (lite ? 1700 : mid ? 3600 : 4600) * (round ? 1.35 : 1)), sets = [[], [], [], [], []], O = new THREE.Object3D(); let seed = 0;
   for (let tries = 0; tries < N * 3 && sets.reduce((q, x) => q + x.length, 0) < N; tries++) {
     seed++; const top = rnd(seed) < 0.42, r = top ? 9 + 36 * Math.sqrt(rnd(seed + 0.2)) : TOP + 6 + (R * 0.86 - TOP) * Math.sqrt(rnd(seed + 0.2)), a = (rnd(seed + 0.4) * 2 - 1) * (round ? Math.PI : r < 24 ? 2.6 : 1.7), x = Math.sin(a) * r, z = Math.cos(a) * r;
     if (free(x, z)) continue;
@@ -243,9 +243,9 @@ export function mountain(o = {}) {
     sets[mini ? 3 : r < 47 ? kind : kind === 0 ? 3 : kind === 1 ? 1 : 4].push([x, y - 0.12, z, (kind === 2 ? 0.9 : 1.05) * (0.7 + rnd(seed + 0.8) * 0.75) * (r > 40 ? 1.25 : 0.86) * (mini ? 2.7 : lite ? 1.18 : 1), seed]);
   }
   const leaf = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  sets.forEach((S, k) => { if (!S.length) return; const im = new THREE.InstancedMesh(treeGeo(k > 2 ? (k - 3) * 2 : k, lite || k > 2, k > 2, mini), leaf, S.length); S.forEach((p, i) => { O.position.set(p[0], p[1], p[2]); O.rotation.set((rnd(p[4]) - 0.5) * 0.14, rnd(p[4] + 0.1) * TAU, (rnd(p[4] + 0.3) - 0.5) * 0.14); const s = p[3]; O.scale.set(s, s * (0.9 + rnd(p[4] + 0.5) * 0.3), s); O.updateMatrix(); im.setMatrixAt(i, O.matrix); const j = Math.floor(rnd(p[4] + 0.6) * 5); fade(c.copy(LEAF[j]), w.copy(LEAFW[j]), white(p[1], fbm(p[0] * 0.16 + 80, p[2] * 0.16) * 0.55 + rnd(p[4] + 0.7) * 0.45)); im.setColorAt(i, c); }); im.frustumCulled = false; g.add(im); });
+  sets.forEach((S, k) => { if (!S.length) return; const im = new THREE.InstancedMesh(treeGeo(k > 2 ? (k - 3) * 2 : k, lite || mid || k > 2, k > 2, mini), leaf, S.length); S.forEach((p, i) => { O.position.set(p[0], p[1], p[2]); O.rotation.set((rnd(p[4]) - 0.5) * 0.14, rnd(p[4] + 0.1) * TAU, (rnd(p[4] + 0.3) - 0.5) * 0.14); const s = p[3]; O.scale.set(s, s * (0.9 + rnd(p[4] + 0.5) * 0.3), s); O.updateMatrix(); im.setMatrixAt(i, O.matrix); const j = Math.floor(rnd(p[4] + 0.6) * 5); fade(c.copy(LEAF[j]), w.copy(LEAFW[j]), white(p[1], fbm(p[0] * 0.16 + 80, p[2] * 0.16) * 0.55 + rnd(p[4] + 0.7) * 0.45)); im.setColorAt(i, c); }); im.frustumCulled = false; g.add(im); });
   /* tufts of grass and small flowers, as white as the leaves above them */
-  if (!mini) { const GN = lite ? 420 : 1700, t = []; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, h = 0.34 + rnd(i) * 0.26; P(t, new THREE.ConeGeometry(0.035, h, 3), v => C('#9fcfb0').lerp(C('#ffffff'), clamp(v.y / 0.4, 0, 1)), [Math.cos(a) * 0.12, h / 2 - 0.03, Math.sin(a) * 0.12], [Math.sin(a) * 0.45, 0, -Math.cos(a) * 0.45]); }
+  if (!mini) { const GN = lite ? 420 : mid ? 950 : 1700, t = []; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, h = 0.34 + rnd(i) * 0.26; P(t, new THREE.ConeGeometry(0.035, h, 3), v => C('#9fcfb0').lerp(C('#ffffff'), clamp(v.y / 0.4, 0, 1)), [Math.cos(a) * 0.12, h / 2 - 0.03, Math.sin(a) * 0.12], [Math.sin(a) * 0.45, 0, -Math.cos(a) * 0.45]); }
     for (const [x, z, h] of [[0.05, 0.1, 0.52], [-0.16, -0.04, 0.4]]) { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; ball(t, 0.055, '#ffffff', [x + Math.cos(a) * 0.06, h, z + Math.sin(a) * 0.06], [1, 0.45, 1], 5, 3); } ball(t, 0.035, '#ffd35c', [x, h + 0.03, z], undefined, 5, 3); }
     const im = new THREE.InstancedMesh(merge(t), leaf, GN); let i = 0; for (let k = 0; i < GN && k < GN * 4; k++) { const r = 9.5 + 40 * Math.pow(rnd(k + 0.21), 0.8), a = (rnd(k + 0.43) * 2 - 1) * 1.7, x = Math.sin(a) * r, z = Math.cos(a) * r, d = r * Math.abs(a - riverA(r)); if (Math.abs(x) < HALL.w / 2 + 2.6 && z < HALL.z + HALL.d / 2 + 2.6 || z > 0 && d < riverW(r) + 0.4) continue; const y = ground(x, z), q = white(y, fbm(x * 0.16 + 80, z * 0.16)); O.position.set(x, y, z); O.rotation.set(0, rnd(k) * TAU, 0); O.scale.setScalar(0.8 + rnd(k + 0.7) * 0.9); O.updateMatrix(); im.setMatrixAt(i, O.matrix); im.setColorAt(i, c.copy(GRASS[3]).lerp(w.set('#ffffff'), q)); i++; } im.count = i; im.frustumCulled = false; g.add(im); }
   /* the river */
