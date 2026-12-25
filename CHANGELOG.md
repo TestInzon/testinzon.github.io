@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.381.0] — 2026-12-26 AEDT — My house: "Wardrobe" stays inside its blue pill on narrow phones
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.233.0, 2.371.0; the owner, 25 Dec 2026: "do a stress test on functions we haven't done it on yet". **Files:** selector.css, house.css, app.css, tests/pressable.mjs, tests/vehicles.mjs, tests/check-v23810.js. No Firebase change.
+
+- **Seen on a phone 360 wide, in English:** the four tabs were all as wide as each other, and the longest word stood over the edge of its pill, by 2 px; at 390 it had 2 px left. Now a tab takes what its word needs, on every selector of the site, and My house has at least 5 px at 320 and 8 px from 360.
+- One place says how much room a word has (`--seg-pad`, `--seg-size` on the frame); the tiny letters for phones under 350 are gone.
+- tests/pressable.mjs measures it on every page at 390, 360, 344 and 320, in both languages. On the version before, it fails.
+- tests/vehicles.mjs waits for a page that opens again by itself (v2.365.0) before it looks at the race without its vehicles.
+
 ## 🚀 [2.380.0] — 2026-12-26 AEDT — Impostor's preview: everybody waves, with sound
 
 - **Asked by:** the owner, 26 Dec 2026 (yes to the idea): Impostor's place

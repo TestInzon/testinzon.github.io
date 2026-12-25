@@ -66,7 +66,10 @@
 .hs-note{ margin:8px 0 0; text-align:center; font-size:.9rem; color:var(--ink-mid); }
 .hs-line{ margin:18px 4px 0; text-align:center; }
 #hsBadges{ margin-top:12px; }
-@media (max-width:400px){ .house-page #hsTabs button{ flex:1 1 auto; padding-left:6px; padding-right:6px; font-size:.88rem; } }
+@media (max-width:480px){ .house-page #hsTabs{ --seg-pad:9px; } }
+@media (max-width:379px){ .house-page #hsTabs{ --seg-pad:8px; --seg-size:.86rem; } }
+@media (max-width:359px){ .house-page #hsTabs{ --seg-pad:7px; --seg-size:.82rem; } }
+@media (max-width:339px){ .house-page #hsTabs{ --seg-pad:5px; --seg-size:.8rem; } }
 .hs-day{ margin:16px 4px 0; }
 .hs-how{ margin:22px 4px 0; font-size:1.12rem; }
 #hsBody .sh-say, #hsBody .sh-how, #hsBody .sh-how ~ .note{ margin-left:4px; margin-right:4px; }

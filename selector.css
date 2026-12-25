@@ -16,19 +16,21 @@
    with the pill's own 3px gap on every side. Nobody types a radius for a new one:
    give the frame class "tp-seg" (and "wide" to fill its row), one button per
    choice, .active or .on on the chosen one. tests/center.mjs measures them all.
+   All as wide as each other, until a word needs more than its share (v2.381.0: "Wardrobe" stood over the edge of its
+   pill on a phone 360 wide). Little room for many words: a smaller --seg-pad or --seg-size on the frame.
    Inside a game's panels its colours and thicker edge come from comic.css.
    The :is(#a#b#c, ...) is only there to outrank the games' own button rules. */
-.tp-seg{ --seg-edge:1px; --seg-gap:3px; --seg-h:40px; --seg-r:calc(var(--seg-h) / 2 + var(--seg-gap) + var(--seg-edge));
+.tp-seg{ --seg-pad:14px; --seg-size:.92rem; --seg-edge:1px; --seg-gap:3px; --seg-h:40px; --seg-r:calc(var(--seg-h) / 2 + var(--seg-gap) + var(--seg-edge));
   --seg-line:var(--border, var(--rule, #DCE5EE)); --seg-bg:var(--inset, #EAF1F8); --seg-on:var(--accent, var(--gold, #0064D1)); --seg-on-ink:#fff; --seg-ink:var(--ink-mid, #3D4C5C); }
 [data-theme="dark"] .tp-seg{ --seg-on-ink:#0D141B; }
-:is(#seg#seg#seg, .tp-seg){ display:inline-grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:var(--seg-gap); box-sizing:border-box; min-width:108px; max-width:100%; margin:0; padding:var(--seg-gap);
+:is(#seg#seg#seg, .tp-seg){ display:inline-grid; grid-auto-flow:column; grid-auto-columns:minmax(min-content, 1fr); gap:var(--seg-gap); box-sizing:border-box; min-width:108px; max-width:100%; margin:0; padding:var(--seg-gap);
   border:var(--seg-edge) solid var(--seg-line); border-radius:var(--seg-r); background:var(--seg-bg); overflow:visible; }
 :is(#seg#seg#seg, .tp-seg).wide{ display:grid; width:100%; }
 :is(#seg#seg#seg, .tp-seg).hidden{ display:none; }
-:is(#seg#seg#seg, .tp-seg) > button{ display:flex; align-items:center; justify-content:center; min-width:0; min-height:var(--seg-h); margin:0; padding:4px 14px; box-sizing:border-box;
+:is(#seg#seg#seg, .tp-seg) > button{ display:flex; align-items:center; justify-content:center; min-width:0; min-height:var(--seg-h); margin:0; padding:4px var(--seg-pad); box-sizing:border-box;
   border:0; border-radius:calc(var(--seg-r) - var(--seg-edge) - var(--seg-gap)); background:transparent; color:var(--seg-ink); box-shadow:none; transform:none;
-  font:600 .92rem/1.2 "Lexend","Noto Sans KR",sans-serif; letter-spacing:0; text-align:center; white-space:normal; }
+  font:600 var(--seg-size)/1.2 "Lexend","Noto Sans KR",sans-serif; letter-spacing:0; text-align:center; white-space:normal; }
 :is(#seg#seg#seg, .tp-seg) > button:is(.active, .on), :is(#seg#seg#seg, .tp-seg) > button:is(.active, .on):hover{ background:var(--seg-on); color:var(--seg-on-ink); }
 :is(#seg#seg#seg, .tp-seg) > button:not(.active):not(.on):not(:disabled):hover{ background:color-mix(in srgb, var(--seg-on) 12%, transparent); }
 :is(#seg#seg#seg, .tp-seg) > button:focus-visible{ outline:2px solid var(--seg-on); outline-offset:1px; }
-@media (max-width:640px){ :is(#seg#seg#seg, .tp-seg) > button{ padding:4px 10px; } :is(#seg#seg#seg, .tp-seg):is(.wide, .lv3-seg) > button{ padding:4px 5px; } }
+@media (max-width:640px){ .tp-seg{ --seg-pad:10px; } .tp-seg:is(.wide, .lv3-seg){ --seg-pad:5px; } }
