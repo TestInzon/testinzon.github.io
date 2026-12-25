@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.228.0] — 2026-12-25 AEDT — What opens or swaps within a page moves there: sign-in, Settings, Account, Friends, Profile
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, on Edit mode's movement: "let's implement this smooth switch where we can and is appropriate", and then: "only consider it for ui that doesn't introduce layers on top". **Files:** glide.js, index.html, settings.html, account.html, friends.html, profile.html, busy.html, tests/check-v22280.js. EN + KO, no words changed. No Firebase change.
+
+- **Messages open their own space.** "Copied", "Saved", a wrong password, a theme's note and the like used to push everything below them down at once. Now the line opens like a drawer and what stands below glides along, 0.3 s; closing takes 0.24 s.
+- **Sign in and Create account** turn into each other: the card grows or shrinks, the fields that stay glide.
+- **Nothing that opens on top of a page is touched:** menus, cards, sheets and panels open as before.
+- **The change itself is whole at once,** as it always was: typing and tapping never wait. With less motion asked for, only the change.
+- glide.js finds what moved by itself: a page is marked with data-glide. check-v22280 fails when a new page is neither marked nor left out with a reason.
+- Tried on a private copy at phone and computer sizes, English and Korean, light and dark, guest and signed in, and on a computer slowed six times. Real phones not tried.
+
 ## 🚀 [2.227.0] — 2026-12-25 AEDT — The accessories sit closer to the sheets
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version just below). **Asked by:** the owner, 25 Dec 2026 (the same yes as v2.225.0); seen when the ten were laid beside the sheets. **Files:** characters3d-own.js, characters3d.js, tests/check-v22250.js. No words changed. No Firebase change.
