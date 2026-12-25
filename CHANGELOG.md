@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.201.0] — 2026-12-25 AEDT — Every way in on the first screen
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026 ("as visible as possible. Regardless of the phone size"). **Files:** index.html, app.css, tests/center.mjs, tests/check-v21740.js, tests/check-v21850.js. EN + KO.
+
+- **Sign-in page:** Create account, Sign in and Continue as guest come first on every screen, computers too, and all three stand on the first screen: from an old iPhone SE with its browser's bars (320 x 454) to a phone on its side, a tablet and a small laptop. The logo, the ten and the air around them give way on a short screen; the buttons keep their size and the ten stay 5 and 5.
+- **On its side** the ten and the title stand at the left, the buttons at the right.
+- The two lines about accounts and guests stand under the buttons. There is room for one short line under the logo.
+- **New check:** tests/center.mjs measures this at 14 sizes in both languages at every release.
+
 ## 🚀 [2.200.0] — 2026-12-25 AEDT — The fresh start before Live, ready and switched off
 
 **Status: 🚀 DEPLOYED to Test, SWITCHED OFF** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: "before we do go live, let's ensure to reset everyone's achievements", and yes to clearing the saved progress behind them. **Files:** fresh.js (NEW, on every page with a sign-in), origin.html, app-common.js, stamp.html, fast-victorious.html, tests/check-v22000.js (NEW), check-v2-scripts.js, check-v21730.js, check-v2480.js. No words on screen, so nothing to translate. No Firebase change.

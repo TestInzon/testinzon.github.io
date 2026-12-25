@@ -38,6 +38,6 @@ check("it fills the ring, not placed by eye", /\.sp-check::after\{[^}]*inset:0;[
 // ── 3 · Two rows of five ──
 const strip = read("index.html").match(/<div class="ob-hero">[\s\S]*?<\/div>/)[0];
 check("ten characters stand on the sign-in page", (strip.match(/<img /g) || []).length === 10);
-check("always five to a row, smaller together when it's narrow", (acss.match(/\.ob-hero\{[^}]*grid-template-columns:[^;]*;/g) || []).every(r => /repeat\(5, minmax\(0, \d+px\)\)/.test(r)) && !/\.ob-hero\{[^}]*flex-wrap/.test(acss) && !/\.ob-hero img\{[^}]*width:\d+px/.test(acss));
+check("always five to a row, smaller together when it's narrow", (acss.match(/\.ob-hero\{[^}]*grid-template-columns:[^;]*;/g) || []).every(r => /repeat\(5, minmax\(0, (\d+px|clamp\(\d+px, [^;]+, \d+px\))\)\)/.test(r)) && !/\.ob-hero\{[^}]*flex-wrap/.test(acss) && !/\.ob-hero img\{[^}]*width:\d+px/.test(acss));
 check("impostor: the chat button has a name for a screen reader", /id="impChatPill"[^>]*aria-label/.test(read("impostor.html")));
 console.log(bad ? `check-v21740: ${bad} of ${n} FAILED` : `check-v21740: ${n}/${n} passed`); process.exit(bad ? 1 : 0);

@@ -445,16 +445,37 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .ob-benefits{ list-style:none; margin:var(--space-4) 0 var(--space-1); }
 .ob-benefits li{ background:var(--inset-2); border:1px solid var(--border); border-radius:var(--radius-3);
   padding:9px 13px; margin-bottom:var(--space-2); font-size:.97rem; }
-/* v2.185.0 (the owner): on a phone, upright or on its side, the sign-in buttons stand
-   above the reasons for an account; on a tall, wide screen the reasons come first. */
-@media (min-width:561px) and (min-height:501px){
-  #stepChoice{ display:flex; flex-direction:column; }
-  #stepChoice > .ob-act{ order:1; }
+/* v2.201.0 (the owner: "as visible as possible. Regardless of the phone size"): Create
+   account, Sign in and Continue as guest stand on the first screen everywhere, down to
+   320 x 454 (an old iPhone SE with Safari's bars) and a phone on its side. The logo, the
+   ten and the air around them give way, never the buttons. svh is the height with the
+   browser's bars showing, so nothing jumps when they slide away. */
+.signin{ --sh:1vh; } @supports (height:1svh){ .signin{ --sh:1svh; } }
+.signin{ --lb:clamp(64px, 44 * var(--sh) - 130px, 188px); }
+.signin .logo-band{ height:var(--lb); margin:clamp(2px, 5 * var(--sh) - 20px, 14px) 0 clamp(4px, 2 * var(--sh) - 5px, 6px); }
+.signin .logo-band img{ height:calc(var(--lb) * .84); }
+.signin .home-tagline{ margin:0 0 clamp(6px, 2 * var(--sh) - 2px, 14px); }
+.signin .ob-card{ padding-top:clamp(12px, 4.5 * var(--sh) - 8px, 28px); }
+#stepChoice .ob-glow{ padding-top:0; margin-bottom:clamp(2px, 1 * var(--sh) - 2px, 6px); }
+#stepChoice .ob-hero{ grid-template-columns:repeat(5, minmax(0, clamp(34px, 9.4 * var(--sh) - 8px, 54px))); gap:clamp(5px, 1.4 * var(--sh) - 1px, 8px); }
+#stepChoice h2{ font-size:clamp(1.12rem, 3.3 * var(--sh), 1.35rem); margin-bottom:0; text-wrap:balance; }
+#stepChoice .ob-after{ margin-top:var(--space-3); }
+#stepChoice .ob-after + .ob-note{ margin-top:6px; }
+#stepChoice .ob-benefits{ margin-top:20px; }
+@media (max-width:640px){ .signin{ --lb:clamp(64px, 44 * var(--sh) - 130px, 152px); } }
+/* on its side: the ten and the title at the left, the ways in at the right */
+@media (min-width:560px) and (max-height:480px){
+  .signin .logo-band{ display:none; } /* the corner shows it */
+  .signin .home-tagline{ margin:0 0 4px; }
+  .signin .ob-card{ max-width:760px; margin-top:0; padding:clamp(8px, 8 * var(--sh) - 12px, 16px) 20px; }
+  #stepChoice{ display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto 1fr; column-gap:24px; align-items:start; }
+  #stepChoice.hidden{ display:none; }
+  #stepChoice > *{ grid-column:1; } #stepChoice > .ob-act{ grid-column:2; grid-row:1 / span 2; } #stepChoice > .ob-benefits, #stepChoice > #cementNote{ grid-column:1 / -1; }
+  #stepChoice > #cementNote:not(.hidden){ grid-row:1; } #stepChoice:has(#cementNote:not(.hidden)) > .ob-glow{ grid-row:2; } #stepChoice:has(#cementNote:not(.hidden)) > .ob-act{ grid-row:2 / span 2; }
+  #stepChoice .ob-hero{ grid-template-columns:repeat(5, minmax(0, clamp(32px, 14 * var(--sh), 44px))); }
+  #stepChoice .ob-glow{ margin-top:0; } #stepChoice .ob-act .ob-wide{ margin-top:8px; } #stepChoice .ob-act .ob-two .ob-wide{ margin-top:0; }
 }
-@media (max-width:560px), (max-height:500px){
-  #stepChoice .ob-glow{ margin-top:-10px; padding-top:var(--space-1); }
-  #stepChoice .ob-benefits{ margin-top:20px; }
-}
+@media (min-width:560px) and (max-height:260px){ .signin .home-tagline{ display:none; } }
 .ob-wide{ width:100%; margin-top:10px; padding:var(--space-3) 18px; font-size:1rem; }
 /* Google sign-in (v2.5.16): the standard white pill with the
    multicolour G — white in BOTH themes, per Google's own button
