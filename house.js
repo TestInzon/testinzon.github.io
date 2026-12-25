@@ -112,9 +112,9 @@
   // No 3D here (v2.362.0): the wardrobe shows the face large, with what is being tried
   function face(look){
     var f = $("hsFace"), on = tab === "wardrobe" && $("hsView").classList.contains("no-3d"), list = on ? TPWear.large(who, look) : [], key = list.join();
-    f.classList.toggle("on", on); if (!on || f._key === key) return; f._key = key;
+    if (!on) f.classList.remove("on"); else if (f._ready === key) f.classList.add("on"); if (!on || f._key === key) return; f._key = key;
     Promise.all(list.map(function(s){ return new Promise(function(ok, no){ var i = new Image(); i.alt = ""; i.onload = function(){ ok(i); }; i.onerror = no; i.src = s; }); })).then(function(L){
-      if (f._key !== key) return; f.textContent = ""; L.forEach(function(i){ f.appendChild(i); });
+      if (f._key !== key) return; f.textContent = ""; L.forEach(function(i){ f.appendChild(i); }); f._ready = key; if (tab === "wardrobe") f.classList.add("on");      // the room gives way only once the face is there
     }).catch(function(){ if (f._key === key) f._key = ""; });
   }
   // Home's door shows your own room: your character as dressed, with what it rides (kept on this device only)

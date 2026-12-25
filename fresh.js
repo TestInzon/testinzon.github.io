@@ -54,7 +54,7 @@
     each("rrgAccountCache", function(k){ var c = read(k); if (c && c.stats && old(c.savedAt)){ c.stats = null; write(k, c); } });
     each("tp_house|", drop); drop("tp_house_pic");   // shells, and what they got (shells.js)
     var gh = read("tp_house_guest"); if (gh && !(gh.born && !old(gh.born))) drop("tp_house_guest");   // a guest's shells would go along into a new account
-    each("rrgAccountCache", function(k){ var c = read(k), l = c && c.profile && c.profile.look; if (l && (l.col || l.ride || l.acc)){ delete l.col; delete l.ride; delete l.acc; delete l.off; write(k, c); } });   // the eye colour stays, like the name
+    each("rrgAccountCache", function(k){ var c = read(k), l = c && c.profile && c.profile.look; if (l && (l.col || l.ride || l.acc || l.off)){ delete l.col; delete l.ride; delete l.acc; delete l.off; write(k, c); } });   // the eye colour stays, like the name
     drop("tp_owed");   // a choice still on its way is from before, too (leave-seat.js)
     drop("tp_acct_backdrop");   // the 3D backgrounds are locked again, and their news comes anew (backdrop.js)
     try { localStorage.setItem(MET_KEY, String(at)); } catch(e){}

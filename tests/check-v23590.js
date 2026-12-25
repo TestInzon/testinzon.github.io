@@ -46,6 +46,7 @@ check("bots wear them too, only their own and only what exists", bots.every(([id
 const hh = read("house.html"); check("Change character stands in the room and opens the quick window", /<div class="hs-view"[\s\S]*id="hsChange" data-hs="change"[\s\S]*<div class="hs-side">/.test(hh) && /a === "change"\) TPCharacter\.open\(/.test(ho) && !/profile\.html#edit/.test(ho));
 check("a home behind each", IDS.every(id => has("assets/house/" + id + ".webp") && new RegExp("\\b" + id + ": \\[\"[^\"]+\", \"[^\"]*[가-힣]").test(ho)));
 check("without 3D the wardrobe shows what is tried on", /classList\.add\("no-3d"\); face\(/.test(ho) && /TPWear\.large\(who, look\)/.test(ho));
+check("...and the room gives way only once that face is there", /f\._ready = key; if \(tab === "wardrobe"\) f\.classList\.add\("on"\)/.test(ho) && !/toggle\("on", on\); if \(!on \|\| f\._key/.test(ho));
 
 // v2.367.0: the count under the pill
 {

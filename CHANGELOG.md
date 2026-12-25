@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.373.0] — 2026-12-26 AEDT — My house without 3D: the room waits for the face
+
+- 🐛 On a device without 3D, opening the wardrobe blurred the room a moment before your character's large face was there. Now the room stays clear until the face has loaded, then both change together.
+- 🧹 The fresh start before Live also forgets which character's own accessory was taken off, on a device that kept only that.
 ## 🚀 [2.372.0] — 2026-12-26 AEDT — Fast & Victorious: the cursor stays where it was
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.369.0, found by playing it on Test. **Files:** typed.js, tests/typed.mjs. No Firebase change.
