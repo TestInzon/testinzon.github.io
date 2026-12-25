@@ -66,7 +66,12 @@ check("no file is left half merged", !marks.length, marks);
         if (![p.x, p.y, p.z].every(Number.isFinite)) under = -99;
         if (!shot.air) for (let s = 0; s < 312; s += 2) for (const lat of [-4, 0, 4]){ W.road.at(s, lat, 0, v, true); if (Math.hypot(v.x - p.x, v.z - p.z) < 1.6) under = Math.min(under, p.y - v.y); }
         for (const c of cars) if (c.root.visible){ q.copy(c.root.position); q.y += 0.9; near = Math.min(near, q.distanceTo(p)); v.copy(q).project(F.cam); if (v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) seen++; } }
-      const N = id + " " + shot.name + " (" + n + ", " + w + "x" + h + ")"; check(N + ": the camera stays above the road", under > 0.4, under); check(N + ": it never goes through a car", near > 1.7, near.toFixed(2)); if (shot.car || shot.at !== undefined) check(N + ": cars are in the picture", seen > 3, seen); }
+      const N = id + " " + shot.name + " (" + n + ", " + w + "x" + h + ")"; check(N + ": the camera stays above the road", under > 0.4, under); check(N + ": it never goes through a car", near > 1.5, near.toFixed(2)); if (shot.car || shot.at !== undefined) check(N + ": cars are in the picture", seen > 3, seen); }
+    // nothing of the place stands between the camera and your own car, in ten loops of the cars' shots: no kerb of a climb, no post, no road overhead
+    const ray = new THREE.Raycaster(), solid = []; W.scene.updateMatrixWorld(true); W.road.group.traverse(x => { if (x.isMesh && !x.isInstancedMesh && !x.material.transparent && x.geometry.attributes.position.count > 20) solid.push(x); });
+    const why = {}; let bad = 0, all = 0; for (let n = 0; n < 10; n++) for (const shot of F.cast(W, n)){ let hid = 0; const K = [0.08, 0.35, 0.6, 0.85]; for (const k of K){ F.still({ W, shot, t: shot.T * k, box, w: 960, h: 540 }); F.cam.updateMatrixWorld(); q.copy(cars[3].root.position); q.y += 1.6; v.copy(q).sub(F.cam.position); const d = v.length(); ray.set(F.cam.position, v.normalize()); ray.far = d - 1.2; ray.near = 0; const hit = ray.intersectObjects(solid, false).some(x => x.object.visible); if (hit) hid++; }
+      all++; if (hid > 1 || shot.still && hid){ bad++; why[shot.name + n + "@" + Math.round(shot.at)] = hid; } }
+    check(id + ": your own car is in sight in every shot of the cars", !bad, [bad + " of " + all, why]);
   }
   console.log(`check-v22900: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })();

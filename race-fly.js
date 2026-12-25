@@ -13,8 +13,8 @@
        F.roll(W), F.trip(W, ms)   which shots: the loop in the lobby, the flight before a race
        F.stop()             gives the canvas and the cars back
        F.still(o)           one frame, for the pictures (tools) */
-import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves } from './race-works.js?v=2.297.0';
-import { makeRoad } from './race-road.js?v=2.297.0';
+import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves } from './race-works.js?v=2.309.0';
+import { makeRoad } from './race-road.js?v=2.309.0';
 
 const LANES = 4, LW = 2.5, RING = 312, LEN = 306.4, SPEED = 12.5, H = (LANES * LW + 1.2) / 2;
 const soft = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
@@ -142,7 +142,7 @@ export function makeFilm(S) {
     turn() { return 0; },
     eyes(c) { if (this.shot.eyes) c.who.lookAt(cam.position); else { on.W.road.at(c.x + 14, 0, 1.2, A); c.who.lookAt(A); } } };
   /* the five shots of the cars, each on a stretch of road that is clear; n: another round, other stretches */
-  const cast = (W, n = 0) => CARS.map((c, i) => { const s = clear(W.marks, c.still ? 26 : SPEED * c.T + 16, n * 7 + i * 5 + 2); return c.still ? { ...c, s: s + 10, at: s + 10 + c.at, by: s + 10 } : { ...c, at: s }; });
+  const cast = (W, n = 0) => CARS.map((c, i) => { const l = (SPOTS[W.id] || {})[c.name], s = l && l.length ? l[(n + i) % l.length] : clear(W.marks, c.still ? 26 : SPEED * c.T + 16, n * 7 + i * 5 + 2); return place(c, s, W.id); });
   function field() { const l = S.cars(), me = l.findIndex(c => c.me), cap = on.few || film.shot && film.shot.few ? 4 : 10; if (me > 0) l.unshift(l.splice(me, 1)[0]); order.clear(); l.forEach((c, i) => { order.set(c, i); c.root.visible = i < cap; }); }
   async function ready(id, alive = () => true, small = lite()) {
     if (worlds.has(id)) return worlds.get(id); const T = await S.def(id); if (!T || !alive()) return null;
@@ -200,13 +200,19 @@ export function makeFilm(S) {
   /* the flight before a race: the whole map, its heart, and the cars burst past */
   function trip(W, ms) { const c = cast(W, 1), k = ms / 5200, l = [{ ...W.views[0], T: 2 * k }, { ...W.views[1], T: 1.5 * k }, { ...c[0], T: 1.7 * k, at: c[0].at + 9 }]; if (l[1].at !== undefined) l[1].at += 12; return i => l[i]; }
   function still(o) {   // one frame, t seconds into a shot
-    on = { W: o.W, few: false }; film.scene = o.W.scene; film.shot = o.shot; film.t = o.t; if (!still.on) { S.take(film); still.on = true; } field(); o.box.appendChild(S.renderer.domElement);
+    on = { W: o.W, few: false }; film.scene = o.W.scene; film.shot = o.shot; film.t = o.t; if (still.on !== o.W) { S.take(film); still.on = o.W; } field(); o.box.appendChild(S.renderer.domElement);
     S.renderer.setPixelRatio(o.ratio || 1); S.renderer.setSize(o.w, o.h, false); S.pMat.uniforms.uScale.value = S.renderer.domElement.height / 0.72; aim(o.W, o.shot, o.t, o.w, o.h); S.drive(0.04, performance.now() / 1000); aim(o.W, o.shot, o.t, o.w, o.h); tick(o.W, o.clock || 12); S.renderer.render(o.W.scene, cam);
   }
   return { ready, still, worlds, cast, cam, play, stop, hold, roll, trip, has: id => worlds.has(id), busy: () => !!on, get on() { return on; } };
 }
 /* a stretch of road without a bridge or a parting, so that nothing stands between the cars and the camera; n picks another one */
 const clear = (marks, need, n) => { const l = []; for (let s = 16; s < RING - need - 14; s += 6) if (!marks.some(m => m.kind !== 'hump' && m.kind !== 'tunnel' && s + need > m.s - m.half - 2 && s - 18 < m.s + m.half + 2)) l.push(s); return l.length ? l[n % l.length] : 100; };
+/* where on each ring the cameras of the cars see them all the way: no kerb of a climb, no post, no road overhead
+   in between. Measured by tools/race-fly-spots.js, which writes the next line; run it again when a road changes. */
+const SPOTS = {circuit:{rush:[120,240,21,180,69,210,156,48],faces:[93,246,15,168,54,207,129,33],side:[105,249,15,177,63,141,213,39],chase:[93,249,15,171,54,132,210,33],crane:[93,246,15,168,54,207,129,33]},mountain:{rush:[138,240,42,189,105,57,174,225],faces:[123,15,201,162,93,141,180,108],side:[132,15,210,171,105,150,189,117],chase:[126,15,237,180,51,153,207,33],crane:[102,246,15,174,57,138,204,78]},outback:{rush:[99,246,177,51,138,195,66,84],faces:[90,246,165,39,126,63,222,108],side:[108,171,63,138,84,123,153,96],chase:[105,249,15,177,60,141,207,81],crane:[90,246,15,165,204,51,126,225]},beach:{rush:[147,42,252,198,102,225,63,180],faces:[141,15,246,192,63,219,39,165],side:[66,249,156,15,201,39,225,177],chase:[78,249,162,15,204,45,105,183],crane:[102,246,15,174,57,138,210,36]},harvest:{rush:[99,246,177,54,195,84,63],faces:[90,246,162,42,126,66,108,144],side:[108,249,36,165,72,216,135,150],chase:[108,249,15,177,60,141,204,84],crane:[87,246,162,15,204,51,123,183]},city:{rush:[105,252,177,54,141,78,123,159],faces:[90,246,159,48,123,69,141,105],side:[93,249,162,129,63,111,78,147],chase:[105,249,177,60,141,81,123,159],crane:[81,246,159,15,201,120,48,222]},blossom:{rush:[114,243,42,177,144,198,225,57],faces:[123,15,207,165,90,144,186,105],side:[126,15,210,168,90,147,189,108],chase:[114,249,15,180,63,147,213,39],crane:[93,246,15,168,54,207,129,72]}};
+/* the city's roads have a rail of light: the camera on the ground looks over it */
+const place = (c, s, id) => c.still ? { ...c, ...(id === 'city' ? { from: [c.from[0], c.from[1], 1.45], to: [c.to[0], c.to[1], 1.55] } : null), s: s + 10, at: s + 10 + c.at, by: s + 10 } : { ...c, at: s };
+export const CAST = CARS, castAt = place;
 const all = (m, kind) => m.filter(x => x.kind === kind).map(x => x.s);
 const bridge = b => ({ name: 'bridge', T: 4.2, from: [b - 2, H + 13, -1.2], to: [b + 2.5, H + 8.5, -0.3], look: [b - 7, 0, 1.4], look2: [b + 6, 0, 1.2], fov: 46, at: b - 26, by: b });
 const through = t => ({ name: 'tunnel', T: 4, from: [t - 20, 1.7, 1.7], to: [t + 26, 0.6, 2], look: [t - 2, -1, 1.9], look2: [t + 46, -1, 1.5], fov: 56, at: t - 3, few: 1 });

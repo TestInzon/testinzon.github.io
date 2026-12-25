@@ -1,0 +1,30 @@
+// Where on each track's ring the cameras of the cars (race-fly.js, CARS) see your own car all the
+// way through a shot: tries every 3 metres, keeps up to eight places far from each other, and writes
+// them into race-fly.js (const SPOTS). Run it again when a road, a bridge, a tunnel or a shot changes.
+//   node tools/race-fly-spots.js
+"use strict";
+const fs = require("fs"), path = require("path"), url = require("url"), root = path.join(__dirname, ".."), FILE = path.join(root, "race-fly.js");
+const LIST = JSON.parse(/var LIST = (\[[^\]]+\])/.exec(fs.readFileSync(path.join(root, "race-track.js"), "utf8"))[1]);
+(async () => {
+  const ctx = new Proxy({}, { get: (o, k) => k in o ? o[k] : k === "createRadialGradient" || k === "createLinearGradient" ? () => ({ addColorStop(){} }) : k === "measureText" ? () => ({ width: 10 }) : () => {}, set: (o, k, v) => (o[k] = v, true) });
+  global.document = { createElement: () => ({ getContext: () => ctx, width: 1, height: 1, style: {} }), hidden: false }; global.window = global; global.innerWidth = 1200; global.requestIdleCallback = f => setImmediate(f); global.requestAnimationFrame = () => 0; global.cancelAnimationFrame = () => {};
+  const imp = f => import(url.pathToFileURL(path.join(root, f)).href), THREE = await imp("vendor/three-0.160.0.module.min.js"), { makeFilm, CAST, castAt } = await imp("race-fly.js");
+  const gl = { setPixelRatio(){}, setSize(){}, render(){}, setRenderTarget(){}, domElement: { height: 540, width: 960, parentNode: null } }, cars = Array.from({ length: 10 }, (_, i) => ({ me: i === 0, root: new THREE.Group(), lieDown(){}, feel(){}, x: 0 }));
+  let film = null; const S = { renderer: gl, pMat: { uniforms: { uScale: { value: 1 } } }, busy: () => false, cars: () => cars, def: async id => (await imp("race-tracks/" + id + ".js")).default, paper: () => new THREE.Texture(), ratio: () => 1, clock: () => 5, always: () => true, calm: () => false, take(f){ film = f; }, give(){ film = null; }, drive(){ for (const c of cars) if (c.root.visible){ c.x = film.car(c, 0).x; film.stand(c); } } };
+  const F = makeFilm(S), box = { appendChild(){} }, q = new THREE.Vector3(), v = new THREE.Vector3(), ray = new THREE.Raycaster(), out = {};
+  for (const id of LIST){
+    const W = await F.ready(id), solid = []; W.scene.updateMatrixWorld(true); W.road.group.traverse(x => { if (x.isMesh && !x.isInstancedMesh && !x.material.transparent && x.geometry.attributes.position.count > 20) solid.push(x); });
+    out[id] = {};
+    for (const c of CAST){ const good = [];
+      for (let s = 15; s < 312 - 12.5 * c.T - 12; s += 3){ const shot = castAt(c, s, id); let ok = shot.at > 2;
+        for (let k = 0.04; k < 0.99 && ok; k += 0.07){ F.still({ W, shot, t: shot.T * k, box, w: 960, h: 540 }); F.cam.updateMatrixWorld(); const p = F.cam.position;
+          for (let i = 0; i < 3 && ok; i++){ q.copy(cars[i].root.position); q.y += 1.6; v.copy(q).sub(p); const d = v.length(); ray.set(p, v.normalize()); ray.near = 0; ray.far = d - 1.2; if (d < 2 || ray.intersectObjects(solid, false).some(x => x.object.visible)) ok = false; }
+          for (const x of cars) if (x.root.visible){ q.copy(x.root.position); q.y += 0.9; if (q.distanceTo(p) < 1.9) ok = false; }
+          // and nothing stands right before the lens, where it would fill the picture
+          for (const [x, y] of [[-0.6, 0], [0.6, 0], [0, -0.5], [-0.6, -0.4], [0.6, -0.4], [0, 0.4]]) if (ok){ ray.setFromCamera({ x, y }, F.cam); ray.near = 0; ray.far = y < 0 ? 1.1 : 3.5; if (ray.intersectObjects(solid, false).some(h => h.object.visible)) ok = false; } }
+        if (ok) good.push(s); }
+      const l = good.length ? [good[Math.floor(good.length / 3)]] : []; while (l.length < Math.min(8, good.length)){ let b = null, bd = 5; for (const g of good){ const d = Math.min(...l.map(x => Math.abs(x - g))); if (d > bd){ bd = d; b = g; } } if (b === null) break; l.push(b); }
+      out[id][c.name] = l; }
+    console.log(id, JSON.stringify(out[id])); }
+  const s = fs.readFileSync(FILE, "utf8"); fs.writeFileSync(FILE, s.replace(/^const SPOTS = .*$/m, "const SPOTS = " + JSON.stringify(out).replace(/"/g, "") + ";")); process.exit(0);
+})();

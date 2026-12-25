@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.309.0] — 2026-12-26 AEDT — Race track preview: the cars are always in sight
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.290.0, found while filming a clip of it. **Files:** race-fly.js, tools/race-fly-spots.js (NEW), tests/check-v22900.js. No Firebase change.
+
+- A camera by the road could stand behind the kerb of a climb, a tunnel's post or under a rise, and the cars were hidden. Where each camera stands is now measured on every track, with real lines of sight. The check looks through ten loops of every track and fails if anything stands in the way.
+
 ## 🚀 [2.308.0] — 2026-12-26 AEDT — Three small faults on phones, found by playing
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "ensure the audits and self checks catches ux ui issues like this before I need to catch it". **Files:** lobby.js, shell-pills.css, app.css, ach-toast.js, impostor-narrator.js, impostor-cine.css, tests/pressable.mjs, tests/check-v23080.js (NEW), tests/check-v2970.js
