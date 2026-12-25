@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.276.0] — 2026-12-26 AEDT — Nobody gives a thumbs down any more; whoever isn't first claps
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "players not 1st place shouldn't do thumbs down"; "i saw platypus doing it when he was 2nd place in fast and victorious". **Files:** characters3d.js, podium3d-scene.js, tests/check-v22760.js. No Firebase change.
+
+- **Cause.** On the podium everyone but the winner claps, and that clap was made of folded paws with shaking arms. A raised hand took the shortest way up from hanging, which left the thumb under the closed hand: a thumbs down. Paddy showed it most; Wommy, Lumi, Koda, Roo and Wally had it in other poses too.
+- **A real clap** for all ten: open paws meet palm to palm in front of the chest and part again; Finn's fins and the wings of Sunny, Kiki and Maggie each in their own way, below the face.
+- **A thumb rule for every pose:** while a hand is held up its thumb points up or inwards, turned half in the forearm and half in the wrist. It also holds in the race, at Stamp the Word's desks and in Impostor.
+- **tests/check-v22760.js** follows every hand through every pose, every change between the poses after a match and Impostor's whole film, and fails when a thumb points down or clapping hands don't meet. It fails on the version before.
+
 ## 🚀 [2.275.0] — 2026-12-26 AEDT — Whoever comes while a match is on waits in the room
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, a thumbs-up on "Latecomers wait in the room and join when the match ends". **Files:** late.js, late.css (NEW), fast-victorious.html, stamp.html, teams.js, ready.js, app-common.js, tests/check-v22750.js (NEW), check-v2640.js, check-v2-scripts.js. EN + KO. No Firebase change: the rules in force let each player write their own seat.

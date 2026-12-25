@@ -47,31 +47,41 @@ export const EXPRESSIONS = {
 /* ---------- body ----------
    Arm directions are for the character's left arm (x outwards, y up, z forwards); the right arm mirrors them.
    a: upper arm, f: forearm, palm: turn of the hand, curl: fingers closed 0..1, point: only the first finger straight.
-   fan: how far wings open. leg: legs swung forward (radians). y: body height change. lean/turn/roll: whole body. */
-const HANG = { a: null, f: null, palm: 0, curl: .12 }; // null: hanging just as the sheet draws it
-const P0 = { L: HANG, R: HANG, point: 0, fan: 0, legL: 0, legR: 0, y: 0, lean: 0, turn: 0, roll: 0, chest: 0, sit: 0, tail: 0 };
+   thumb: where the thumb points while the hand is held up (up and in unless a pose says otherwise): a thumb that
+   hangs under a closed hand reads as a thumbs down, and nobody in these games does that (check-v22760).
+   clap: both palms meet in front of the chest, again and again. fan: how far wings open. leg: legs swung forward (radians). y: body height change. lean/turn/roll: whole body. */
+const HANG = { a: null, f: null, palm: 0, curl: .12, thumb: [-.6, .8, -.1] }; // null: hanging just as the sheet draws it
+const P0 = { L: HANG, R: HANG, point: 0, fan: 0, legL: 0, legR: 0, y: 0, lean: 0, turn: 0, roll: 0, chest: 0, sit: 0, tail: 0, clap: 0 };
 export const POSES = {
   stand: {},
   sit: { sit: 1, L: { a: [.25, -.9, .35], f: [-.15, -.55, .8], curl: .25 }, R: { a: [.25, -.9, .35], f: [-.15, -.55, .8], curl: .25 } },
-  talk: { L: { a: [.45, -.85, .25], f: [.35, -.05, .95], palm: 1.2, curl: .1 }, R: { a: [.3, -.95, .1], f: [0, -.75, .65], curl: .2 }, fan: .2, anim: 'talk' },
+  talk: { L: { a: [.45, -.85, .25], f: [.35, -.05, .95], palm: 1.2, curl: .1, thumb: [.3, 1, 0] }, R: { a: [.3, -.95, .1], f: [0, -.75, .65], curl: .2 }, fan: .2, anim: 'talk' },
   wave: { R: { a: [.92, .05, .22], f: [.50, .85, .16], palm: 0, curl: 0 }, fan: 1, only: 'R', anim: 'wave' },
   point: { L: { a: [.86, -.28, .42], f: [.90, .10, .42], curl: 1 }, R: { a: [.45, -.72, .52], f: [-.55, -.10, .83], curl: .1 }, point: 1, fan: .8, only: 'L', anim: 'point' },
-  present: { L: { a: [.85, -.35, .35], f: [.85, .12, .35], palm: 1.5, curl: 0 }, R: { a: [.35, -.85, .35], f: [-.7, -.2, .7], curl: .1 }, fan: .8, only: 'L' },
+  present: { L: { a: [.85, -.35, .35], f: [.85, .12, .35], palm: 1.5, curl: 0, thumb: [0, 1, -.35] }, R: { a: [.35, -.85, .35], f: [-.7, -.2, .7], curl: .1 }, fan: .8, only: 'L' },
   cheer: { L: { a: [.7, -.4, .35], f: [.12, .95, .3], curl: 1 }, R: { a: [.7, -.4, .35], f: [.12, .95, .3], curl: 1 }, fan: .9, up: 1, anim: 'cheer' },
   jump: { L: { a: [.75, .6, .15], f: [.6, .8, .1], curl: 0 }, R: { a: [.75, .6, .15], f: [.6, .8, .1], curl: 0 }, fan: 1, legL: .5, legR: -.35, anim: 'jump' },
   think: { L: { a: [.42, -.52, .74], f: [-.40, .72, .56], curl: .7 }, R: { a: [.45, -.70, .55], f: [-.72, -.02, .70], curl: .3 }, fan: 0 },
   pray: { L: { a: [.45, -.55, .71], f: [-.66, .42, .62], palm: 0, curl: .1 }, R: { a: [.45, -.55, .71], f: [-.66, .42, .62], palm: 0, curl: .1 }, fan: 0 },
+  clap: { L: { a: [.45, -.55, .71], f: [-.60, .30, .74], curl: 0 }, R: { a: [.45, -.55, .71], f: [-.60, .30, .74], curl: 0 }, fan: 0, clap: 1, anim: 'clap' },
   drive: { L: { a: [.25, -.55, .8], f: [-.1, -.05, 1], curl: .6 }, R: { a: [.25, -.55, .8], f: [-.1, -.05, 1], curl: .6 }, sit: 1, fan: .25 },
-  shrug: { L: { a: [.6, -.75, .2], f: [.8, .25, .5], palm: 1.4, curl: 0 }, R: { a: [.6, -.75, .2], f: [.8, .25, .5], palm: 1.4, curl: 0 }, fan: .5 },
+  shrug: { L: { a: [.6, -.75, .2], f: [.8, .25, .5], palm: 1.4, curl: 0, thumb: [0, 1, -.45] }, R: { a: [.6, -.75, .2], f: [.8, .25, .5], palm: 1.4, curl: 0, thumb: [0, 1, -.45] }, fan: .5 },
   droop: { L: { a: [.08, -1, .12], f: [0, -1, .15] }, R: { a: [.08, -1, .12], f: [0, -1, .15] }, chest: .14, fan: 0 }
 };
 
 /* wings and fins reach differently from arms */
 const UP = { a: [.72, .70, .12], f: [.66, .75, .12], curl: 0 }, OUT = { a: [.96, .10, .28], f: [.94, .16, .30], curl: 0 }, FRONT = { a: [.42, -.62, .66], f: [-.50, .45, .74], curl: 0 };
 export const KIND_POSES = {
-  wings: { wave: { R: UP }, cheer: { L: UP, R: UP }, jump: { L: UP, R: UP }, point: { L: { a: [.70, -.05, .71], f: [.60, .05, .80] }, R: HANG }, present: { L: OUT, R: HANG }, talk: { L: { a: [.75, -.55, .35], f: [.78, -.35, .5] }, R: HANG }, think: { L: { a: [.40, -.66, .64], f: [-.45, .30, .84] }, R: HANG, fan: 0 }, pray: { L: FRONT, R: FRONT, fan: 0 }, shrug: { L: { a: [.85, -.40, .35], f: [.9, -.1, .4] }, R: { a: [.85, -.40, .35], f: [.9, -.1, .4] }, fan: .7 }, sit: { sit: 1, L: HANG, R: HANG }, drive: { sit: 1, L: { a: [.30, -.40, .85], f: [-.1, -.05, 1] }, R: { a: [.30, -.40, .85], f: [-.1, -.05, 1] }, fan: .2 }, droop: { L: HANG, R: HANG } },
-  fins: { think: { L: { a: [.55, -.45, .70], f: [-.35, .45, .82] }, R: HANG }, pray: { L: { a: [.50, -.60, .62], f: [-.55, .10, .83] }, R: { a: [.50, -.60, .62], f: [-.55, .10, .83] } }, sit: { sit: 1, L: HANG, R: HANG }, droop: { L: HANG, R: HANG } }
+  wings: { wave: { R: UP }, cheer: { L: UP, R: UP }, jump: { L: UP, R: UP }, point: { L: { a: [.70, -.05, .71], f: [.60, .05, .80] }, R: HANG }, present: { L: OUT, R: HANG }, talk: { L: { a: [.75, -.55, .35], f: [.78, -.35, .5] }, R: HANG }, think: { L: { a: [.40, -.66, .64], f: [-.45, .30, .84] }, R: HANG, fan: 0 }, pray: { L: FRONT, R: FRONT, fan: 0 }, clap: { L: FRONT, R: FRONT, fan: 0 }, shrug: { L: { a: [.85, -.40, .35], f: [.9, -.1, .4] }, R: { a: [.85, -.40, .35], f: [.9, -.1, .4] }, fan: .7 }, sit: { sit: 1, L: HANG, R: HANG }, drive: { sit: 1, L: { a: [.30, -.40, .85], f: [-.1, -.05, 1] }, R: { a: [.30, -.40, .85], f: [-.1, -.05, 1] }, fan: .2 }, droop: { L: HANG, R: HANG } },
+  fins: { clap: { L: { a: [.50, -.60, .62], f: [-.55, .10, .83] }, R: { a: [.50, -.60, .62], f: [-.55, .10, .83] } }, think: { L: { a: [.55, -.45, .70], f: [-.35, .45, .82] }, R: HANG }, pray: { L: { a: [.50, -.60, .62], f: [-.55, .10, .83] }, R: { a: [.50, -.60, .62], f: [-.55, .10, .83] } }, sit: { sit: 1, L: HANG, R: HANG }, droop: { L: HANG, R: HANG } }
 };
+
+/* the two longest wings each clap in their own way: tips together in front, under the beak */
+const both = q => ({ L: q, R: q, fan: 0 }), OWN_POSES = { kiki: { clap: both({ a: [.24, -.66, .72], f: [-.56, .13, .82], palm: 1, curl: 0 }) }, maggie: { clap: both({ a: [.26, -.50, .82], f: [-.68, .16, .72], palm: -1, curl: 0 }) } };
+
+/* where the wrists are when the palms meet, from the body's own middle: half a hand's thickness to the side, up, ahead */
+const CLAP = { wommy: [.048, .94, .48], lumi: [.066, .95, .48], koda: [.052, .90, .46], paddy: [.112, .97, .54], roo: [.050, .95, .42], wally: [.043, .86, .42], finn: [.054, .87, .42], koki: [.153, .50, .31] };
+const TIPS = { finn: [-.75, .45, .50], koki: [-.75, .50, .45] }; // which way a fin or the feathers point then
 
 /* ---------- which moment shows which face ----------
    The one shared list. Games send the public moment; every game shows the same face for it.
@@ -284,7 +294,7 @@ function makeMaterial(tex, F, opts) {
 
 /* ---------- one character ---------- */
 const hash = (s, n) => { let h = 2166136261 ^ n; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
-const Q = () => new THREE.Quaternion(), qa = Q(), qb = Q(), qc = Q(), va = V(0, 0, 0), vb = V(0, 0, 0), ea = new THREE.Euler();
+const Q = () => new THREE.Quaternion(), qa = Q(), qb = Q(), qc = Q(), va = V(0, 0, 0), vb = V(0, 0, 0), vc = V(0, 0, 0), vd = V(0, 0, 0), ve = V(0, 0, 0), m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4(), ea = new THREE.Euler();
 const dirTo = (from, to, out) => out.setFromUnitVectors(from, va.copy(to).normalize());
 
 class Character {
@@ -304,6 +314,9 @@ class Character {
     const wp = n => this.bones[n].getWorldPosition(V(0, 0, 0));
     this.armRest = {}; for (const s of ['L', 'R']) this.armRest[s] = { a: wp('fore' + s).sub(wp('arm' + s)).normalize(), f: wp('hand' + s).sub(wp('fore' + s)).normalize() };
     const ra = m.info.restArm || 0, dn = v => { const w = v.clone().applyAxisAngle(V(0, 0, 1), -ra); return [w.x, w.y, w.z]; }; this.hang = { a: dn(this.armRest.L.a), f: dn(this.armRest.L.f) };
+    /* where a thumb points while the arm hangs, square to the hand; wings, fins and mittens without a thumb have none */
+    this.armAt = { L: wp('armL'), R: wp('armR') };
+    this.thumbRest = {}; for (const s of ['L', 'R']) if (this.bones['thumb' + s]) { const f = this.armRest[s].f, t = wp('thumb' + s).sub(wp('fingers' + s).add(wp('index' + s)).multiplyScalar(.5)); this.thumbRest[s] = t.addScaledVector(f, -t.dot(f)).normalize(); }
     this.sockets = {};
     for (const [n, [b, at]] of Object.entries(m.info.sockets || {})) {
       const g = new THREE.Group(); g.name = 'socket-' + n; const bone = this.bones[b]; if (at) g.position.fromArray(at).sub(wp(b)); bone.add(g); this.sockets[n] = g;
@@ -317,8 +330,8 @@ class Character {
   }
   flat(p) {
     const q = { ...P0, ...p }, o = {};
-    for (const s of ['L', 'R']) { const h = { ...HANG, ...(q[s] || {}) }, skip = q.only && q.only !== s; o['a' + s] = (h.a || this.hang.a).slice(); o['f' + s] = (h.f || this.hang.f).slice(); o['palm' + s] = h.palm; o['curl' + s] = h.curl; o['fan' + s] = skip ? 0 : q.fan; o['point' + s] = skip ? 0 : q.point; }
-    for (const k of ['legL', 'legR', 'y', 'lean', 'turn', 'roll', 'chest', 'sit', 'tail']) o[k] = q[k];
+    for (const s of ['L', 'R']) { const h = { ...HANG, ...(q[s] || {}) }, skip = q.only && q.only !== s; o['a' + s] = (h.a || this.hang.a).slice(); o['f' + s] = (h.f || this.hang.f).slice(); o['palm' + s] = h.palm; o['thumb' + s] = h.thumb.slice(); o['up' + s] = h.f ? 1 : 0; o['curl' + s] = h.curl; o['fan' + s] = skip ? 0 : q.fan; o['point' + s] = skip ? 0 : q.point; }
+    for (const k of ['legL', 'legR', 'y', 'lean', 'turn', 'roll', 'chest', 'sit', 'tail', 'clap']) o[k] = q[k];
     return o;
   }
   /* show a face. hold: seconds before going back to the face it had. strength 0..1 */
@@ -334,7 +347,7 @@ class Character {
   }
   pose(name, o = {}) {
     const p = POSES[name]; if (!p) return this;
-    const own = { ...((KIND_POSES[this.info.kind] || {})[name]), ...((this.info.pose || {})[name]) };
+    const own = { ...((KIND_POSES[this.info.kind] || {})[name]), ...((OWN_POSES[this.id] || {})[name]), ...((this.info.pose || {})[name]) };
     if (o.hold) { const back = this.basePose || 'stand'; this.after = this.after.filter(a => a.kind !== 'pose'); this.after.push({ kind: 'pose', at: this.now + o.hold, run: () => this.pose(back) }); }
     else { this.basePose = name; this.after = this.after.filter(a => a.kind !== 'pose'); }
     this.poseName = name; this.bodyTo = this.flat(own ? { ...p, ...own } : p); this.anim = p.anim || ''; this.poseAt = this.now; this.speed = o.speed || 9;
@@ -386,6 +399,7 @@ class Character {
     if (an === 'jump') { const h = Math.abs(Math.sin(t * 3.6)); up = h * .38 * w; sq = Math.max(0, .25 - h) * .24 * w; legK = h * w; armL = armR = -.10 * h * w; }
     if (an === 'talk') { armL = Math.sin(t * 3.1) * .16 * w; armR = Math.sin(t * 2.3 + 1) * .08 * w; nod += Math.sin(t * 3.7) * .035 * w; }
     if (an === 'wave') { armR = Math.sin(t * 7.5) * .30 * w; sway += Math.sin(t * 3.75) * .025 * w; }
+    if (an === 'clap' && !CLAP[this.id]) armL = armR = Math.pow(Math.abs(Math.sin(t * 7.4)), .8) * w; // long wings beat together in front as a whole
     if (an === 'point') armL = Math.sin(Math.min(1, since * 3) * Math.PI) * .12 * w;
     const sit = b.sit, hipY = info.sitDrop ?? .16;
     B.root.position.y = up - sit * hipY + b.y; B.root.rotation.set(b.lean, b.turn, sway * .5 + b.roll, 'YXZ');
@@ -402,11 +416,14 @@ class Character {
     /* arms */
     for (const s of ['L', 'R']) {
       const g = s === 'L' ? 1 : -1, R = this.armRest[s], a = b['a' + s], f = b['f' + s], wob = s === 'L' ? armL : armR, sit_ = kind === 'wings' ? .0 : 0;
-      dirTo(R.a, vb.set(a[0] * g, a[1], a[2]), qa); B['arm' + s].quaternion.copy(qa);
-      qb.setFromUnitVectors(R.f, va.set(f[0] * g, f[1], f[2]).normalize());
-      if (wob) { qc.setFromEuler(ea.set(0, 0, wob * g)); if (an === 'cheer' || an === 'jump') B['arm' + s].quaternion.premultiply(qc); qb.premultiply(qc); }
-      if (b['palm' + s]) qb.premultiply(qc.setFromAxisAngle(va.set(f[0] * g, f[1], f[2]).normalize(), b['palm' + s] * g));
+      const cl = CLAP[this.id] ? this.clapArm(s, g, b.clap, t) : null;
+      vb.set(a[0] * g, a[1], a[2]); if (cl) vb.normalize().lerp(cl.a, b.clap); dirTo(R.a, vb, qa); B['arm' + s].quaternion.copy(qa);
+      vc.set(f[0] * g, f[1], f[2]).normalize(); if (cl) vc.lerp(cl.f, b.clap).normalize(); qb.setFromUnitVectors(R.f, vc);
+      if (wob && an === 'clap') { qc.setFromAxisAngle(va.set(0, 1, 0), wob * .38 * g); B['arm' + s].quaternion.premultiply(qc); qb.premultiply(qc); }
+      else if (wob) { qc.setFromEuler(ea.set(0, 0, wob * g)); if (an === 'cheer' || an === 'jump') B['arm' + s].quaternion.premultiply(qc); qb.premultiply(qc); }
+      if (this.thumbRest[s]) this.thumbUp(s, g, qb, b); else if (b['palm' + s]) qb.premultiply(qc.setFromAxisAngle(va.set(f[0] * g, f[1], f[2]).normalize(), b['palm' + s] * g));
       qa.copy(B['arm' + s].quaternion).invert().multiply(qb); B['fore' + s].quaternion.copy(qa);
+      if (cl) this.clapHand(s, g, b.clap, qb);
       const c = b['curl' + s], pt = b['point' + s];
       if (B['fingers' + s]) this.curl(s, c, pt, g);
       if (B['fan1' + s]) this.fan(s, b['fan' + s], g, t, an, w);
@@ -417,6 +434,30 @@ class Character {
     if (B.tail1) { const sw = Math.sin(t * 1.4) * (kind === 'fins' ? .02 : .10) * life + (an === 'cheer' ? Math.sin(t * 9) * .2 * w : 0);
       if (kind === 'fins') { B.tail1.rotation.set(-sit * 1.15 + up * .9, 0, sw); if (B.tail2) B.tail2.rotation.set(-sit * .35 + up * 1.2, 0, sw); }
       else { B.tail1.rotation.set(-sit * (info.sitTail ?? -.35) + up * .3, sw, 0); if (B.tail2) B.tail2.rotation.set(up * .3, sw * 1.3, 0); } }
+  }
+  /* turn a raised hand about its own length until the thumb points where the pose wants it, never under the hand */
+  thumbUp(s, g, q, b) {
+    const f = va.copy(this.armRest[s].f).applyQuaternion(q), w = b['up' + s], H = this.bones['hand' + s].quaternion.identity(); if (w < .001) return;
+    const now = vb.copy(this.thumbRest[s]).applyQuaternion(q), T = b['thumb' + s], to = vd.set(T[0] * g, T[1], T[2]); to.addScaledVector(f, -to.dot(f)); if (to.lengthSq() < 1e-4) return; to.normalize();
+    const turn = Math.atan2(ve.crossVectors(now, to).dot(f), now.dot(to)) * w * .5; // half in the forearm, half in the wrist, so neither is wrung
+    q.premultiply(qc.setFromAxisAngle(f, turn)); H.setFromAxisAngle(this.armRest[s].f, turn);
+  }
+  /* clapping: the wrists go to the middle and apart again; a short arm grows a little for it, as in a cartoon */
+  clapArm(s, g, w, t) {
+    const B = this.bones, F = B['fore' + s], H = B['hand' + s];
+    if (w < .002) { if (this.clapped) { F.position.copy(F.userData.rest); H.position.copy(H.userData.rest); H.quaternion.identity(); if (s === 'R') this.clapped = false; } return null; }
+    this.clapped = true; const C = CLAP[this.id], apart = (this.calm ? .3 : Math.pow(Math.abs(Math.sin(t * 7.4)), .8)) * .17, W = ve.set((C[0] + apart) * g, C[1] - apart * .25, C[2] - apart * .5).sub(this.armAt[s]);
+    const l1 = F.userData.rest.length(), l2 = H.userData.rest.length(), d = W.length(), k = Math.max(1, d / ((l1 + l2) * .94)), a = l1 * k, x = (d * d + a * a - l2 * l2 * k * k) / (2 * d), h = Math.sqrt(Math.max(0, a * a - x * x));
+    W.divideScalar(d); const el = vd.set(g * .8, -.6, 0); el.addScaledVector(W, -el.dot(W)).normalize(); const out = this.clapOut || (this.clapOut = { a: V(0, 0, 0), f: V(0, 0, 0) });
+    out.a.copy(W).multiplyScalar(x).addScaledVector(el, h); out.f.copy(W).multiplyScalar(d).sub(out.a).normalize(); out.a.normalize();
+    F.position.copy(F.userData.rest).multiplyScalar(1 + (k - 1) * w); H.position.copy(H.userData.rest).multiplyScalar(1 + (k - 1) * w); return out;
+  }
+  /* the hand itself: fingers up, the palm towards the other one, the thumb on the chest's side */
+  clapHand(s, g, w, fore) {
+    const T = TIPS[this.id]; if (T) { va.copy(this.armRest[s].f).applyQuaternion(fore); vb.set(T[0] * g, T[1], T[2]).normalize(); qa.setFromUnitVectors(va, vb).multiply(fore); this.bones['hand' + s].quaternion.identity().slerp(qc.copy(fore).invert().multiply(qa), w); return; }
+    const f = vd.set(-.06 * g, .86, .50).normalize(), th = ve.set(0, .5, -.86); th.addScaledVector(f, -th.dot(f)).normalize();
+    m1.makeBasis(va.copy(this.armRest[s].f), vb.copy(this.thumbRest[s]), vc.crossVectors(va, vb)); m2.makeBasis(f, th, vc.crossVectors(f, th)); m2.multiply(m1.transpose());
+    qa.setFromRotationMatrix(m2); qc.copy(fore).invert().multiply(qa); this.bones['hand' + s].quaternion.slerp(qc, w);
   }
   curl(s, c, pt, g) {
     const B = this.bones, R = this.armRest[s].f, ax = va.set(0, 0, 1).cross(R).normalize(); // across the palm

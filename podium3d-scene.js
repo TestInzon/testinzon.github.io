@@ -204,7 +204,7 @@ export async function make(o) {
     cam.lookAt(shot.t);
   }
 
-  const TQ = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), LAND = 170; // the winner lands a breath after the drum roll ends
+  const LAND = 170; // the winner lands a breath after the drum roll ends
   function actor(a, e, T, dt) {
     const s = a.sp, t0 = s.place ? at(s.place) : crowdAt + 900 + a.sp.i * 80; let x = s.x, y = s.y, z = s.z, rx = 0, ry = s.turn || 0, rz = 0, spin = 0, sq = 1, pose = 'cheer', face = 'happy', on = true, wet = false;
     const stag = s.n > 1 ? s.i * Math.min(90, 420 / s.n) : 0;   // a group runs up together, a beat apart
@@ -236,11 +236,10 @@ export async function make(o) {
     a.out.visible = on; a.blob.visible = on && lite; if (!on) { a.fresh = true; return; }
     a.out.position.set(x, y, z); a.turn.rotation.set(rx, ry, rz, 'YXZ'); a.inn.rotation.y = spin; a.out.scale.set(1 + (1 - sq) * 0.5, sq, 1 + (1 - sq) * 0.5);
     const floor = k1 > 0.3 ? lay.one[a.id].y : s.y; a.blob.position.set(x, floor + 0.05, z); a.blob.scale.setScalar(clamp(1.1 - (y - floor) * 0.25, 0.35, 1.1));
-    if (a.pose !== pose) { a.c.pose(pose === 'clap' ? 'pray' : pose, { hold: 9e9, instant: !!a.fresh || calm }); a.pose = pose; }
+    if (a.pose !== pose) { a.c.pose(pose, { hold: 9e9, instant: !!a.fresh || calm }); a.pose = pose; }
     if (a.face !== face) { a.c.express(face, { hold: 9e9, instant: !!a.fresh || calm }); a.face = face; }
     if (s.place !== 1 && e > first - 200 && k1 <= 0) a.c.lookAt(a.at.copy(W1).setX(lerp(W1.x, cam.position.x, 0.3))); else a.c.lookAt(a.at.copy(cam.position));
     a.c.update(calm ? 0.0001 : dt, T); if (a.fresh || calm) a.c.update(0.4, T); a.fresh = false;
-    if (pose === 'clap' && !calm && a.c.bones) { const q = Math.pow(Math.abs(Math.sin(T * 7.4 + a.i * 0.9)), 0.8) * 0.42; for (const [n, g] of [['armL', 1], ['armR', -1]]) a.c.bones[n].quaternion.premultiply(TQ.setFromAxisAngle(UP, q * g)); }
     a.wet = wet; a.e1 = k1 >= 1; a.run = k1 > 0 && k1 < 1;
   }
 
