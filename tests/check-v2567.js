@@ -28,7 +28,7 @@ const NEVER_ONE = {
   "imp.clueTooLong": "the clue word limit, a constant above 1",
   "org.noteExam": "an exam level always hides EXAM_PER_LEVEL = 100 words",
   "imp.stealGuessesN": "only called when the allowance is above 1 (imp.stealGuessOne covers 1)",
-  "imp.startReady": "a round needs at least 3 seated players",
+  "imp.lobbyNeed": "the minimum, IMP_MIN_PLAYERS = 3",
   "dueMany": "only called when more than 1 verse is due (dueOne covers 1)",
   "sd.roomPassage": "a seats ratio (\"1 / 10 players\")",
   "sd.roomFullNote": "the room limit, 10 players",

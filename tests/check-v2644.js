@@ -33,7 +33,7 @@ for (const k of ["sd.lobbyChat", "sd.copyInvite"]){
   const line = (ac.match(new RegExp('"' + k.replace(".", "\\.") + '":[^\\n]*')) || [""])[0];
   check(k + " has no emoji in English or Korean", line && !EMOJI.test(line) && /ko: "/.test(line));
 }
-check("impostor menu head names the host in the reader's language", /RRG\.t\("sd\.lv\.host"\)/.test(read("impostor.html")) && !/" 👑 Host"/.test(read("impostor.html")));
+check("impostor menu head names the host in the reader's language", /TPLobby\.badgeHTML\(target\)/.test(read("impostor.html")) && /sd\.lv\.host/.test(read("lobby.js")) && !/" 👑 Host"/.test(read("impostor.html")));
 // run lobby.js: menu buttons drop the label's emoji and carry the icon
 const ctx = { window: {}, document: { getElementById: () => null, addEventListener(){} , querySelectorAll: () => [] }, RRG: { t: k => k } };
 ctx.window = ctx; vm.createContext(ctx);

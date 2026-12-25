@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.141.0] — 2026-12-25 AEDT — Impostor has the other games' front page and lobby
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "elements that can be the same to take advantage of familiarity should be the same between the relevant parts of the site". **Files:** impostor.html, impostor-cine.css/.js, lobby.css, app.css, app-common.js, icons.js, tests/check-v21410.js (NEW), four older checks.
+
+- **Changed (Impostor):** the lobby is the one Stamp the Word and Fast & Victorious have: seats with open places, Host and Co-host badges, the ⋯ menu, "3 / 10", the room code with Copy invite and Invite friends beside it, settings, chat on the right (behind its button on a phone), and Leave and Start always at the bottom. The first line says how many players a round needs. Everyone sees the category and whether bots can be the impostor; only the host saw them. Cinematic mode, the number of impostors and "See each other live" are cards there too.
+- **Fixed (Impostor):** on a phone the box for the clue showed half its hint beside the button; it has the row to itself.
+- **Changed (Impostor):** the front page asks for a friend's code first, with its answer right under it. The page has the comic frame of the other games on the film's midnight blue; no new picture.
+- **Fixed (Impostor):** Leave asks first, in the lobby and in a round (it left at once). "Add bot" closes after a pick, so a second bot takes two taps, not four. The round has a panel of its own; the lobby's buttons no longer show in it.
+- **Fixed (all three games):** on a phone the chat button lay over the answer to "Leave this room?".
+- **For whoever changes Impostor next:** the lobby's ids are the shared ones now (`mpPlayerList`, `mpStartBtn`, `lobbyPanel`, …). `tests/check-v21410.js` names each old id and its new one.
+- **Check:** `tests/check-v21410.js`.
+
+---
+
 ## 🚀 [2.140.0] — 2026-12-25 AEDT — Impostor has a narrator
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.139.0). **Asked by:** the owner, 25 Dec 2026: "a night and day system with like a narration… a really nice voice narration… like a mafia voice narration", with "silenced" and "banished", and the voice "Warm storyteller". **Files:** impostor-narrator.js (NEW), assets/sfx/nar-*.mp3 (NEW, 90), impostor.html, impostor-cine.js/.css, sfx.js, app-common.js, settings.html, stamp.html, fast-victorious.html, tests/check-v21400.js (NEW). EN + KO.

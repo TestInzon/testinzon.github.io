@@ -22,7 +22,7 @@ function read(f){ return fs.readFileSync(path.join(root, f), "utf8"); }
 
 const common = read("app-common.js");
 
-// 1. Tag/suffix strings start with a space.
+// 1. Tag/suffix strings start with a space (four since v2.138.0: Impostor shows badges).
 const tagRe = /"([\w.]+(?:Tag|Suffix))"\s*:\s*\{\s*en:\s*("(?:[^"\\]|\\.)*")\s*,\s*ko:\s*("(?:[^"\\]|\\.)*")/g;
 // imp.cluePassedTag stands alone after "Name: " (its own gap), so it is not glued on.
 const STANDALONE = { "imp.cluePassedTag": true };
@@ -34,7 +34,7 @@ while ((m = tagRe.exec(common))){
   ok(/^\s/.test(en), m[1] + " (en) starts with a space: " + JSON.stringify(en));
   ok(/^\s/.test(ko), m[1] + " (ko) starts with a space: " + JSON.stringify(ko));
 }
-ok(tags >= 5, "found the tag/suffix strings (" + tags + ")");
+ok(tags >= 4, "found the tag/suffix strings (" + tags + ")");
 
 // 2. No unspaced middle dot at a join, in any page or script.
 ok(/<b>" \+ name \+ ":<\/b> " \+ escapeHTML\(RRG\.t\("imp\.cluePassedTag"\)\)/.test(read("impostor.html")), "the clue-passed tag still stands after its own gap");

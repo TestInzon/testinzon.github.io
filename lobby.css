@@ -286,12 +286,15 @@ body.game-page .pg-bar .lv3-wait::before{ content:""; width:14px; height:14px; b
 @keyframes lv3spin{ to{ transform:rotate(360deg); } }
 @media (prefers-reduced-motion:reduce){ body.game-page .pg-bar .lv3-wait::before{ animation:none; } }
 body.game-page .pg-bar-actions:has(#mpStartBtn.hidden):has(#mpRejoinBtn.hidden):has(#mpCancelStartBtn.hidden) .lv3-wait{ display:inline-flex; }
+/* Impostor has no rejoin and no countdown to cancel */
+body.imp-page .pg-bar-actions:has(#mpStartBtn.hidden) .lv3-wait{ display:inline-flex; }
 body.game-page .pg-bar .lv3-ic::before{ width:1.05em; height:1.05em; }
 body.game-page .pg-bar #mpStartBtn.lv3-ic{ gap:12px; }
 
 /* the sheet's Players tab has nothing to show in the lobby (the
    seats are on the page) — the phone chat opens straight to Chat */
-#stageRoot[data-stage="pregame"] ~ #sdSheet #sheetTabPlayers{ display:none; }
+#stageRoot[data-stage="pregame"] ~ #sdSheet #sheetTabPlayers,
+#stageRoot[data-stage="pregame"] ~ #impSheet #impSheetTabPlayers{ display:none; }
 /* the chat button sits above the bottom bar */
 body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
 
@@ -370,3 +373,5 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
   #lobbyPanel.lv3 #stLobbyKindModes{ white-space:normal; }
   body.game-page #stageMain #lobbyPanel.lv3 #stLobbyLenModes button{ padding:4px 0; font-size:.82rem; }
 }
+/* asking "Leave this room?" on a phone, the chat button lay over the answer */
+body:has(#pgLeaveConfirm:not([hidden])) .sd-chat-pill{ display:none; }

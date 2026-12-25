@@ -384,7 +384,6 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
    the other button rows are already followed by a 14px row, a note
    or a heading with its own margin. */
 .btn-row + .row, .btn-row + .field, .btn-row + .range-picker, .btn-row + #stSettings{ margin-top:14px; }
-.room-code{ font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:2rem; font-weight:700; letter-spacing:.18em; color:var(--accent); }
 .mp-list{ list-style:none; margin-top:var(--space-2); }
 .mp-list li{ padding:var(--space-2) 0; border-bottom:1px solid var(--hairline); }
 .mp-list li:last-child{ border-bottom:none; }
@@ -719,30 +718,29 @@ input[type="range"]:focus-visible{ outline:2px solid var(--accent); outline-offs
    on, like the shell's pills. One rule covers every switch on
    the hub: Settings' .switch-row toggles, the profile panel's
    .pp-switch rows and Showdown's mute row (both are .switch-row),
-   plus Impostor's lobby toggle (.imp-toggle). Origin's profile
+   and Impostor's lobby setting. Origin's profile
    panel carries the same treatment in its own stylesheet
    (values identical, its variable names). The invite list's
    checkboxes are NOT switches — they are a multi-select
    checklist and keep the native box (.invite-row input below,
    deliberately). */
-.switch-row input[type="checkbox"], .imp-toggle input[type="checkbox"]{
+.switch-row input[type="checkbox"]{
   -webkit-appearance:none; appearance:none; flex:none; margin:0;
   width:40px; height:22px; border-radius:var(--radius-pill);
   background:var(--border-strong); position:relative; cursor:pointer;
   transition:background .18s ease; }
-.switch-row input[type="checkbox"]::after, .imp-toggle input[type="checkbox"]::after{
+.switch-row input[type="checkbox"]::after{
   content:""; position:absolute; top:2px; left:2px; width:18px; height:18px;
   border-radius:var(--radius-round); background:#fff; box-shadow:var(--shadow-1);
   transition:transform .18s ease; }
-.switch-row input[type="checkbox"]:checked, .imp-toggle input[type="checkbox"]:checked{
+.switch-row input[type="checkbox"]:checked{
   background:var(--accent); }
-.switch-row input[type="checkbox"]:checked::after, .imp-toggle input[type="checkbox"]:checked::after{
+.switch-row input[type="checkbox"]:checked::after{
   transform:translateX(18px); }
-.switch-row input[type="checkbox"]:focus-visible, .imp-toggle input[type="checkbox"]:focus-visible{
+.switch-row input[type="checkbox"]:focus-visible{
   outline:2px solid var(--accent); outline-offset:2px; }
 @media (prefers-reduced-motion: reduce){
-  .switch-row input[type="checkbox"], .switch-row input[type="checkbox"]::after,
-  .imp-toggle input[type="checkbox"], .imp-toggle input[type="checkbox"]::after{ transition:none; } }
+  .switch-row input[type="checkbox"], .switch-row input[type="checkbox"]::after{ transition:none; } }
 
 /* ── Settings (settings.html) ── */
 .setting-row{ display:flex; align-items:center; justify-content:space-between; gap:14px;
@@ -761,7 +759,6 @@ input[type="text"].confirm-input{ letter-spacing:.1em; text-transform:uppercase;
   .panel{ padding:var(--space-4); border-radius:var(--radius-5); }
   h1{ font-size:1.55rem; }
   .score-big{ font-size:2.4rem; }
-    .room-code{ font-size:1.6rem; }
   .ob-card{ padding:var(--space-5) 18px 20px; }
   .ob-hero img{ width:44px; height:44px; }
   .game-tiles{ grid-template-columns:1fr; }
@@ -1497,9 +1494,6 @@ button.imp-chip:hover{ border-color:var(--accent); }
   font:inherit; font-weight:600; cursor:pointer; }
 .imp-vote-btn:hover{ border-color:var(--accent); }
 .imp-vote-btn .avatar-img{ width:30px; height:30px; vertical-align:middle; }
-.imp-toggle{ display:flex; align-items:center; gap:var(--space-2); font-weight:600; margin:10px 0; cursor:pointer; }
-/* .imp-toggle's checkbox is the shared owned SWITCH (see the
-   .switch-row input rule in the music section, v2.22.0). */
 
 /* ── v2.12.0: title-card polish + achievements grid ──
    The owner, reviewing the live title card on his phone (18 Dec
@@ -1683,10 +1677,9 @@ body{ overflow-wrap:break-word; }
 #stageRoot{ position:relative; }
 /* v2.94.0: Impostor's stage has its own id. These rules named only
    #stageRoot, so its side panel fell under the game on a computer. */
-#impStageRoot{ position:relative; }
-#stageRoot[data-layout="rail"], #impStageRoot[data-layout="rail"]{ display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:var(--space-4); align-items:start; }
-#stageRoot[data-layout="rail"][data-rail="collapsed"], #impStageRoot[data-layout="rail"][data-rail="collapsed"]{ grid-template-columns:minmax(0,1fr) 48px; }
-#stageMain, #impStageMain{ min-width:0; }
+#stageRoot[data-layout="rail"]{ display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:var(--space-4); align-items:start; }
+#stageRoot[data-layout="rail"][data-rail="collapsed"]{ grid-template-columns:minmax(0,1fr) 48px; }
+#stageMain{ min-width:0; }
 #stageMain > .panel:last-child{ margin-bottom:0; }
 .stage-enter{ animation:sdRise .3s cubic-bezier(0.22,0.61,0.21,1) both; }
 .stage-leave{ opacity:0 !important; transition:opacity .12s ease; pointer-events:none !important; }
@@ -1739,8 +1732,8 @@ html.sd-guest-setup #sdHold{ display:none; }
 .sd-rail-chat .chat-box{ flex:1; height:auto; min-height:110px; }
 .sd-rail.slim .sd-rail-players{ max-height:none; }
 .sd-rail-strip{ display:none; }
-#stageRoot[data-rail="collapsed"] .sd-rail-body, #impStageRoot[data-rail="collapsed"] .sd-rail-body{ display:none; }
-#stageRoot[data-rail="collapsed"] .sd-rail-strip, #impStageRoot[data-rail="collapsed"] .sd-rail-strip{ display:flex; flex-direction:column; align-items:center; gap:10px; }
+#stageRoot[data-rail="collapsed"] .sd-rail-body{ display:none; }
+#stageRoot[data-rail="collapsed"] .sd-rail-strip{ display:flex; flex-direction:column; align-items:center; gap:10px; }
 .sd-strip-avatars{ display:flex; flex-direction:column; align-items:center; }
 .sd-strip-avatars .avatar-img{ width:26px; height:26px; margin-top:-8px; border:2px solid var(--panel); border-radius:var(--radius-round); background:var(--panel); }
 .sd-strip-avatars .avatar-img:first-child{ margin-top:0; }
@@ -1909,18 +1902,7 @@ html.sd-guest-setup #sdHold{ display:none; }
 /* v2.94.0: a round has the screen to itself (the logo, the room code and
    "share the code" pushed a phone player's own turn off the page), the
    reveal has a clean backdrop, and the chat sits in the page on phones. */
-body:has(#impStageRoot[data-stage="round"]) .logo-band,
-body:has(#impStageRoot[data-stage="round"]) .home-tagline,
-body:has(#impStageRoot[data-stage="round"]) .backlink{ display:none; }
-body:has(#impStageRoot[data-stage="round"]){ padding-top:76px; }
-body.narrow:has(#impStageRoot[data-layout="rail"]){ max-width:min(1080px, calc(100vw - 32px)); --cw:1080px; }
-#impStageRoot[data-stage="round"] #impLobbyPanel > h2,
-#impStageRoot[data-stage="round"] #impLobbyPanel > h2 + p,
-#impStageRoot[data-stage="round"] #impRoomCodeBig,
-#impStageRoot[data-stage="round"] #impGameStatus,
-#impStageRoot[data-stage="round"] #impCopyInviteBtn,
-#impStageRoot[data-stage="round"] #impInviteFriendsBtn{ display:none; }
-#impStageRoot[data-stage="round"] .imp-phase{ margin-top:0; }
+.imp-page .imp-phase{ margin-top:0; }
 #impRoundArea, #impClueArea, #impClueRow, #impDebateArea, #impVoteArea, #impStealArea, #impResultArea{ scroll-margin:84px 0 24px; }
 body.menu-drawer:not(.sb-drawer-open) #sidebar{ display:none; }
 body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:visible; pointer-events:auto; }

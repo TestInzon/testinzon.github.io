@@ -9,8 +9,7 @@ const root = path.join(__dirname, "..");
 const read = f => { const t = fs.readFileSync(path.join(root, f), "utf8"); return /\.html$/.test(f) ? t.replace(/\?v=[\w.]+"/g, '"') : t; };
 let pass = 0, fail = 0;
 function check(name, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + name); } }
-const live = ["fast-victorious.html","stamp.html"];
-const dormant = ["impostor.html"];
+const live = ["fast-victorious.html","stamp.html","impostor.html"];   // Impostor since v2.138.0
 const css = read("comic.css");
 for (const p of live){
   const h = read(p), head = h.slice(0, h.indexOf("</head>"));
@@ -20,7 +19,6 @@ for (const p of live){
     at > head.lastIndexOf('href="app.css"') && at > head.lastIndexOf('href="game-frame.css"') && at > head.lastIndexOf("</style>"));
   check("comic: " + p + " loads the comic fonts", /family=Bangers/.test(head));
 }
-for (const p of dormant) check("comic: dormant " + p + " untouched", !/comic\.css/.test(read(p)));
 // Legibility: reading text never changes
 check("legibility: no rule restyles body text font", !/(^|\})\s*body\s*\{[^}]*font-family/.test(css));
 check("legibility: no rule targets plain paragraphs", !/(^|[\s,}])p\s*[{,]/.test(css));

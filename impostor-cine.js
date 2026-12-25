@@ -50,9 +50,10 @@
   // the debate run, a clock and a low string while the room votes. It steps
   // back behind a scene.
   function bed(){
-    const S = window.TPSfx, btn = document.getElementById("impMuteBtn");
+    const S = window.TPSfx;
     const muted = musicPrefMuted() || !musicPrefEnabled();
-    if (btn){ btn.setAttribute("aria-pressed", muted ? "true" : "false"); btn.classList.toggle("hidden", !musicPrefEnabled()); }
+    ["impMuteBtn", "mpMuteBtn"].forEach(function(id){ const btn = document.getElementById(id);
+      if (btn){ btn.setAttribute("aria-pressed", muted ? "true" : "false"); btn.classList.toggle("hidden", !musicPrefEnabled()); btn.classList.toggle("lv3-ic-sound", !muted); btn.classList.toggle("lv3-ic-mute", muted); } });
     if (!S || !S.bed) return;
     const room = impState.room, phase = room && room.status === "playing" ? (room.imp || {}).phase : "";
     const name = ["night", "clues", "reveal", "debate"].indexOf(phase) !== -1 ? "imp-bed" : phase === "vote" || phase === "steal" ? "imp-bed-vote" : "";

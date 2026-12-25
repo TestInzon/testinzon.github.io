@@ -93,18 +93,14 @@
 @keyframes cineLand{ 0%{ transform:translateX(-26px); opacity:0; } 70%{ transform:translateX(4px); opacity:1; } 100%{ transform:none; opacity:1; } }
 /* what the moment asks for comes first: the vote, the last guess and the
    results sit at the top, with the clues to judge by right under them */
-#impStageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) #impRoundArea:not(.hidden){ display:flex; flex-direction:column; }
-#impStageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impCategoryLine, #impGrid, #impRevealBox){ order:5; }
-#impStageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impClueArea, #impChatInline){ order:3; }
-#impStageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impGhostBox, #impHushNote){ order:0; }
-#impStageRoot[data-beat="results"] :is(#impCategoryLine, #impGrid, #impRevealBox){ display:none; }
+#stageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) #impRoundArea:not(.hidden){ display:flex; flex-direction:column; }
+#stageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impCategoryLine, #impGrid, #impRevealBox){ order:5; }
+#stageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impClueArea, #impChatInline){ order:3; }
+#stageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impGhostBox, #impHushNote){ order:0; }
+#stageRoot[data-beat="results"] :is(#impCategoryLine, #impGrid, #impRevealBox){ display:none; }
 /* v2.130.0: ready, voted, the phrases, and who voted for whom */
-#impLobbyPanel{ position:relative; }
-#impMuteBtn{ position:absolute; top:12px; right:12px; z-index:2; width:44px; height:44px; padding:0; }
-#impMuteBtn::before{ content:""; width:20px; height:20px; background:currentColor; -webkit-mask:var(--imp-mute) center / contain no-repeat; mask:var(--imp-mute) center / contain no-repeat; }
-#impMuteBtn{ --imp-mute:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5L6 9H2v6h4l5 4V5z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E"); }
-#impMuteBtn[aria-pressed="true"]{ --imp-mute:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5L6 9H2v6h4l5 4V5z'/%3E%3Cpath d='M22 9l-6 6'/%3E%3Cpath d='M16 9l6 6'/%3E%3C/svg%3E"); }
-#impLobbyTitle, #impPhaseLabel{ padding-right:52px; }
+#impRoundPanel{ position:relative; }
+#impPhaseLabel{ padding-right:52px; }
 #impPhaseLabel{ min-height:36px; display:flex; align-items:center; }
 #impReadyRow{ align-items:center; }
 #impReadyRow > .hidden{ display:none; }
@@ -131,8 +127,8 @@
 /* the side panel has ten names and the chat to hold as well */
 #impRail .imp-quick{ gap:5px; margin:6px 0 0; }
 #impRail .imp-quick button{ min-height:32px; padding:3px 10px; font-size:.84rem; }
-#impStageRoot[data-beat="debate"] #impRail .sd-rail-players{ min-height:84px; flex-shrink:3; }
-#impStageRoot[data-beat="debate"] #impRail .chat-wrap{ margin-top:8px; padding-top:8px; }
+#stageRoot[data-beat="debate"] #impRail .sd-rail-players{ min-height:84px; flex-shrink:3; }
+#stageRoot[data-beat="debate"] #impRail .chat-wrap{ margin-top:8px; padding-top:8px; }
 /* a tie: the faces come at each other, and the light hops between them */
 .cine-duel{ display:flex; flex-wrap:wrap; justify-content:center; gap:18px 26px; padding:14px 0; }
 .cine-duel > span{ display:flex; flex-direction:column; align-items:center; gap:8px; width:112px; opacity:.5; transform:scale(.92); transition:transform .12s ease, opacity .12s ease; }
@@ -146,14 +142,14 @@
 @keyframes cineFromLeft{ from{ transform:translateX(-60vw) rotate(-14deg); } }
 @keyframes cineFromRight{ from{ transform:translateX(60vw) rotate(14deg); } }
 /* v2.133.0: the lobby's choices, the night, the clue being shown, out and silenced */
-.imp-set{ margin:12px 0; } .imp-set .note{ margin:2px 0 0; }
-.imp-count{ display:flex; align-items:center; gap:12px; font-weight:600; }
-.imp-count .theme-seg-btn{ min-width:52px; }
-.imp-mode{ font-weight:600; }
+.lv3-ic-moon{ --lv3-i:var(--tp-i-moon); } .lv3-ic-mask{ --lv3-i:var(--tp-i-mask); }
+body.imp-page #lobbyPanel .imp-set-name{ color:var(--ink); font-weight:700; }
+.imp-set-need:not(.hidden){ display:block; margin-top:3px; font-weight:700; color:var(--ink); }
+#impCountNote:empty{ display:none; }
 #impNightList{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }
 #impNightList .imp-vote-btn{ min-height:60px; border-radius:18px; min-width:0; overflow-wrap:anywhere; text-align:left; font-weight:700; }
 #impNightList .imp-vote-btn:disabled{ opacity:.55; }
-#impRoundArea.imp-night :is(#impGrid, #impCategoryLine), #impStageRoot[data-beat="reveal"] :is(#impGrid, #impCategoryLine, #impRevealBox){ display:none; }   /* one thing to look at */
+#impRoundArea.imp-night :is(#impGrid, #impCategoryLine), #stageRoot[data-beat="reveal"] :is(#impGrid, #impCategoryLine, #impRevealBox){ display:none; }   /* one thing to look at */
 .imp-spot{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:18px 14px 14px; margin:8px 0 12px; border-radius:22px; text-align:center; color:#F4F7FC; background:radial-gradient(circle at 50% 30%, #12305F 0%, #081634 70%, #050E22 100%); min-height:210px; justify-content:center; box-sizing:border-box; }
 .imp-spot.hidden{ display:none; }
 .imp-spot-face .avatar-img{ width:72px; height:72px; border-radius:50%; border:3px solid #FFF; display:block; }
@@ -185,7 +181,7 @@
 @keyframes cineVote{ 0%{ opacity:0; transform:translateY(-26px) scale(1.7); } 100%{ opacity:1; transform:none; } }
 .cine-tally-row.top{ background:#B3200F; transform:scale(1.04); }
 .cine-tally.settled .cine-tally-row:not(.top){ opacity:.4; }
-#impStageRoot[data-beat="vote"] #impVoteList{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }
+#stageRoot[data-beat="vote"] #impVoteList{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }
 #impVoteList .imp-vote-btn{ min-height:64px; font-size:1.05rem; font-weight:700; border-radius:18px; min-width:0; overflow-wrap:anywhere; text-align:left; }
 #impVoteList .avatar-img{ width:44px; height:44px; flex:none; }
 @keyframes cineSpot{ 0%{ transform:scale(.95); opacity:.3; } 45%{ transform:scale(1.03); opacity:1; } 100%{ transform:none; } }
@@ -209,6 +205,31 @@
 @media (prefers-reduced-motion: reduce){
   .imp-seat.done, .imp-spot .cine-in, .cine-mood, #impClueRow.cine-spot, #impClueList li.cine-land, .cine-pop, .cine-rise .imp-res-list li{ animation:none !important; }
 }
+
+/* v2.141.0: the frame of the other two games around Impostor. Its stage is
+   the film's own midnight blue (no new picture). */
+body.imp-page .game-bg{ background:radial-gradient(circle at 50% 34%, #1B4688 0%, #0B1F47 46%, #040B1C 100%); }
+body.imp-page .game-bg::after{ opacity:0; }
+body.imp-page:has(#stageRoot:is([data-stage="pregame"], [data-stage="round"])) #sdHero{ display:none; }
+body.imp-page #impSetupPanel{ max-width:720px; margin:0 auto; }
+body.imp-page #joinFirst #impStatus{ margin:8px 0 0; }
+body.imp-page .lv3-set-main select{ width:100%; max-width:420px; margin-top:4px; }
+body.imp-page #impRoundPanel{ max-width:860px; margin-inline:auto; }
+body.imp-page #stageRoot[data-layout="rail"] #impRoundPanel{ max-width:none; }
+.imp-round-leave{ margin-top:22px; padding-top:14px; border-top:1px solid var(--border); }
+.imp-round-leave .confirm-box{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.imp-round-leave .confirm-box[hidden], .imp-round-leave [hidden]{ display:none; }
+/* the frame's big buttons are for one action a screen; these come in rows */
+body.imp-page #stageMain #impMuteBtn{ position:absolute; top:12px; right:12px; z-index:2; width:44px; min-width:44px; height:44px; min-height:44px; padding:0; border-width:2px; box-shadow:none; }
+body.imp-page #stageMain .imp-vote-btn{ padding:8px 10px; gap:8px; border:2px solid var(--ink-line); }
+html[data-theme="dark"] body.imp-page #stageMain .imp-vote-btn{ border-color:#000; }
+body.imp-page #stageMain .imp-vote-btn.picked{ background:var(--comic-blue); color:#FFF; }
+body.imp-page #stageMain .imp-quick button{ min-height:42px; padding:6px 13px; font-size:.95rem; border-width:2px; box-shadow:none; }
+body.imp-page #impRail .imp-quick button{ border-width:2px; box-shadow:none; }
+@media (max-width:640px){ body.imp-page #stageMain .imp-vote-btn .imp-seat, body.imp-page #stageMain .imp-vote-btn .avatar-img{ width:36px; height:36px; } }
+/* on a phone the clue's box has the row to itself */
+@media (max-width:640px){ body.imp-page #impClueRow{ flex-wrap:wrap; } body.imp-page #stageMain #impClueRow input{ flex:1 1 100%; } body.imp-page #stageMain #impClueRow button{ flex:1 1 auto; } }
+body.imp-page #impSettings .lv3-set{ flex-wrap:nowrap; }
 
 /* The narrator's subtitle (v2.140.0, impostor-narrator.js): one low line over
    any scene or board, never in the way of a tap. */
