@@ -846,7 +846,7 @@ function createCarousel(container, options){
 // to load, RRG.available stays false and every page degrades gracefully.
 const RRG = {
   available: false, ready: false, user: null, profile: null, stats: null,
-  achievements: null, _achPending: {}, _toastTimer: null,
+  achievements: null, _achPending: {}, _achWait: [], _toastTimer: null,
   saveError: "",
   friends: {}, friendInfo: {}, invites: {},
   // v2.14.0: friend requests (see the friend-request block below).
@@ -1434,6 +1434,8 @@ function rrgAttachUserListeners(){
   // idempotent unlock check) and the achievements-visibility pref.
   rrgListen(db.ref("users/" + uid + "/achievements"), function(snapshot){
     RRG.achievements = snapshot.val() || {};
+    const late = RRG._achWait; RRG._achWait = [];
+    late.forEach(function(id){ RRG.unlockAchievement(id); });
     rrgEmit();
   });
   rrgListen(db.ref("users/" + uid + "/prefs/showAchievements"), function(snapshot){
@@ -1504,6 +1506,20 @@ const ACHIEVEMENT_DEFS = [
   { id: "showdown_sowed",          art: "sowed", name: "Sowed in tears!",            program: "showdown", howto: "Finish a Fast & Victorious game under 70% — every attempt counts." },
   { id: "showdown_seed",           art: "seed", name: "Planted a seed!",            program: "showdown", howto: "Finish your first game of a multiplayer Fast & Victorious session." },
   { id: "showdown_pressed",        art: "pressed", name: "Pressed on!",                program: "showdown", howto: "Finish any Fast & Victorious game." },
+  // 🎭 Impostor (v2.132.0, the owner, 25 Dec 2026: "let's make impostor
+  // achievements and show them as well"). Judged in impostor.html
+  // (impRoundEarns, impStoreEarns), once the results have been shown. None
+  // can be had only by spoiling a round: being caught counts after a clue.
+  { id: "imp_first",      art: "imp_first",      name: "Come and see!",           program: "impostor", howto: "Finish your first round of Impostor." },   // John 1:46
+  { id: "imp_vote",       art: "imp_vote",       name: "Found them false!",       program: "impostor", howto: "Vote for the impostor." },   // Revelation 2:2
+  { id: "imp_catch",      art: "imp_catch",      name: "Hurled down!",            program: "impostor", howto: "Catch the impostor together and keep the word." },   // Revelation 12:10
+  { id: "imp_blameless",  art: "imp_blameless",  name: "Blameless!",              program: "impostor", howto: "Vote for the impostor and get no votes yourself." },   // Revelation 14:5
+  { id: "imp_escape",     art: "imp_escape",     name: "In sheep's clothing!",    program: "impostor", howto: "Get away as the impostor." },   // Matthew 7:15
+  { id: "imp_caught",     art: "imp_caught",     name: "Out in the open!",        program: "impostor", howto: "Get caught as the impostor after giving your clue." },   // Mark 4:22
+  { id: "imp_steal",      art: "imp_steal",      name: "Searched it out!",        program: "impostor", howto: "Get caught as the impostor, then name the secret word." },   // Proverbs 25:2
+  { id: "imp_both",       art: "imp_both",       name: "Shrewd and innocent!",    program: "impostor", howto: "Win one round as the impostor and one against the impostor." },   // Matthew 10:16
+  { id: "imp_days",       art: "imp_days",       name: "Met together again!",     program: "impostor", howto: "Finish a round with other people on three different days." },   // Hebrews 10:25
+  { id: "imp_rounds",     art: "imp_rounds",     name: "Endured patiently!",      program: "impostor", howto: "Finish 20 rounds of Impostor." },   // Revelation 3:10
   // 📖 Origin — the owner's set (18 Dec 2026, ~2:55–3:03 AM AEDT).
   { id: "origin_first_light",         art: "first_light", name: "First light!",        program: "origin", howto: "Reveal your first word in Origin." },
   { id: "origin_words_100",           art: "words_100", name: "Every word counts!",  program: "origin", detail: "100 words revealed",   milestone: 100,   howto: "Reveal 100 words in Origin." },
@@ -1525,6 +1541,7 @@ const ACHIEVEMENT_DEFS = [
 // page with achievements is added here and nowhere else).
 const ACH_PROGRAMS = [
   { id: "showdown", ic: "gamepad", key: "nav.showdown" },
+  { id: "impostor", ic: "mask",    key: "nav.impostor" },
   { id: "origin",   ic: "book",    key: "nav.origin" },
   { id: "goal",     ic: "key",     key: "ach.groupGoal" }
 ];
@@ -1991,7 +2008,10 @@ RRG.unlockAchievement = function(id){
     if (who && who.guest && window.TPAch) TPAch.guest(achName(def), def.art, rrgT);
     return false;
   }
-  if (RRG.achievements && RRG.achievements[id]) return false;
+  // v2.132.0: until my saved ones have arrived, wait: a refresh on a results
+  // screen used to earn an old one again, with today's date.
+  if (!RRG.achievements){ if (RRG._achWait.indexOf(id) < 0) RRG._achWait.push(id); return false; }
+  if (RRG.achievements[id]) return false;
   if (RRG._achPending[id]) return false;
   RRG._achPending[id] = true;
   try {
@@ -3082,6 +3102,26 @@ const RRG_STRINGS = {
   "ach.showdown_seed.howto": { en: "Finish your first game of a multiplayer Fast & Victorious session.", ko: "빠른 승리 멀티플레이어 세션의 첫 게임을 끝내세요." },
   "ach.showdown_pressed.name": { en: "Pressed on!", ko: "끝까지 달렸다!" },
   "ach.showdown_pressed.howto": { en: "Finish any Fast & Victorious game.", ko: "빠른 승리 게임을 끝내세요." },
+  "ach.imp_first.name": { en: "Come and see!", ko: "와 보라!" },
+  "ach.imp_first.howto": { en: "Finish your first round of Impostor.", ko: "임포스터 한 라운드를 끝까지 함께하세요." },
+  "ach.imp_vote.name": { en: "Found them false!", ko: "거짓을 드러냈다!" },
+  "ach.imp_vote.howto": { en: "Vote for the impostor.", ko: "임포스터에게 투표하세요." },
+  "ach.imp_catch.name": { en: "Hurled down!", ko: "쫓겨났다!" },
+  "ach.imp_catch.howto": { en: "Catch the impostor together and keep the word.", ko: "함께 임포스터를 잡고 단어를 지키세요." },
+  "ach.imp_blameless.name": { en: "Blameless!", ko: "흠이 없다!" },
+  "ach.imp_blameless.howto": { en: "Vote for the impostor and get no votes yourself.", ko: "임포스터에게 투표하고, 나는 한 표도 받지 마세요." },
+  "ach.imp_escape.name": { en: "In sheep's clothing!", ko: "양의 옷을 입었다!" },
+  "ach.imp_escape.howto": { en: "Get away as the impostor.", ko: "임포스터가 되어 잡히지 않고 빠져나가세요." },
+  "ach.imp_caught.name": { en: "Out in the open!", ko: "다 드러났다!" },
+  "ach.imp_caught.howto": { en: "Get caught as the impostor after giving your clue.", ko: "임포스터가 되어 단서를 준 뒤 잡혀 보세요." },
+  "ach.imp_steal.name": { en: "Searched it out!", ko: "살펴서 찾아냈다!" },
+  "ach.imp_steal.howto": { en: "Get caught as the impostor, then name the secret word.", ko: "임포스터로 잡힌 뒤 비밀 단어를 맞히세요." },
+  "ach.imp_both.name": { en: "Shrewd and innocent!", ko: "지혜롭고 순결하다!" },
+  "ach.imp_both.howto": { en: "Win one round as the impostor and one against the impostor.", ko: "임포스터로 한 번, 임포스터를 잡는 편으로 한 번 이기세요." },
+  "ach.imp_days.name": { en: "Met together again!", ko: "다시 모였다!" },
+  "ach.imp_days.howto": { en: "Finish a round with other people on three different days.", ko: "서로 다른 사흘 동안 다른 사람들과 라운드를 끝내세요." },
+  "ach.imp_rounds.name": { en: "Endured patiently!", ko: "인내로 지켰다!" },
+  "ach.imp_rounds.howto": { en: "Finish 20 rounds of Impostor.", ko: "임포스터 20라운드를 끝내세요." },
   "ach.origin_first_light.name": { en: "First light!", ko: "첫 빛!" },
   "ach.origin_first_light.howto": { en: "Reveal your first word in Origin.", ko: "Origin에서 첫 단어를 드러내세요." },
   "ach.origin_words_100.name": { en: "Every word counts!", ko: "모든 단어가 소중하다!" },

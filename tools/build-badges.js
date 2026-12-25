@@ -270,9 +270,101 @@ G.key = function(){ // Kept my word!: a golden key
     sparkle(96, 32, 7) + sparkle(32, 96, 5) + sparkle(30, 34, 4);
 };
 
+// ---------- Impostor (v2.132.0) ----------
+// The eye mask every Impostor badge may borrow; w is its width, centre 0,0.
+function mask(cx, cy, s, rot, col, extra){
+  return '<g transform="translate(' + cx + ' ' + cy + ') rotate(' + (rot || 0) + ') scale(' + s + ')">' +
+    '<path data-k="1" d="M0 -9 C8 -16 22 -18 32 -12 C34 2 28 16 16 16 C8 16 4 10 0 8 C-4 10 -8 16 -16 16 C-28 16 -34 2 -32 -12 C-22 -18 -8 -16 0 -9 Z" fill="' + (col || "#E8384F") + '"/>' +
+    '<path d="M-24 -9 C-19 -12 -13 -12 -8 -8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.4"/>' +
+    '<path d="M-24 1 C-19 -6 -11 -5 -7 2 C-11 8 -20 8 -24 1 Z" fill="#FFF6C2"/><path d="M24 1 C19 -6 11 -5 7 2 C11 8 20 8 24 1 Z" fill="#FFF6C2"/>' + (extra || "") + "</g>";
+}
+G.impFirst = function(id){ // Come and see!: a door standing open, light coming out
+  return '<g clip-path="url(#' + id + '-disc)"><path d="M42 92 H76 L88 112 H28 Z" fill="#FFE27A" stroke="none"/></g>' +
+    '<rect data-under="1" x="37" y="33" width="41" height="60" rx="3" fill="#8A4F27"/>' +
+    '<rect data-k="1" x="43" y="39" width="31" height="54" fill="#FFF3B0"/>' +
+    '<path d="M58.5 48 L61 59 L71 62.5 L61 66 L58.5 77 L56 66 L46 62.5 L56 59 Z" fill="#FFC21A" stroke-width="2"/>' +
+    '<path data-under="1" d="M74 39 L93 45.5 V96 L74 93 Z" fill="#D9803A"/>' +
+    '<path d="M79 49 L88.5 52 V66.5 L79 64 Z M79 72 L88.5 74.5 V89 L79 87 Z" fill="#F0A35C" stroke-width="2"/>' +
+    '<circle cx="79.5" cy="68" r="2.4" fill="#FFD23F" stroke-width="1.8"/>' +
+    sparkle(30, 48, 5) + sparkle(88, 34, 4.5);
+};
+G.impVote = function(){ // Found them false!: the mask under a magnifying glass
+  return '<path data-under="1" d="M80 80 L98 98" stroke-width="13"/><path d="M80 80 L98 98" stroke="#C98A3A" stroke-width="7.5"/>' +
+    '<circle data-under="1" cx="58" cy="57" r="33" fill="#C9ECFF"/>' +
+    '<path d="M34 46 A28 28 0 0 1 48 32" fill="none" stroke="#fff" stroke-width="4"/>' +
+    mask(58, 60, 0.74, 0) +
+    '<circle data-under="1" cx="58" cy="57" r="33" fill="none" stroke-width="8"/><circle data-under="1" cx="58" cy="57" r="33" fill="none" stroke="#FFD23F" stroke-width="3.6"/>' +
+    sparkle(97, 38, 6);
+};
+G.impCatch = function(){ // Hurled down!: the mask falls and cracks where it lands
+  return '<path d="M46 32 V46 M64 26 V42 M82 32 V46" stroke="#fff" stroke-width="4"/>' +
+    '<polygon data-under="1" points="' + starPts(64, 78, 31, 21, 11) + '" fill="#FFD23F"/>' +
+    '<polygon points="' + starPts(64, 78, 22, 15, 11) + '" fill="#FF8A1F" stroke="none"/>' +
+    mask(64, 69, 0.94, -14, "#E8384F", '<path d="M4 -13 L-2 -5 L5 0 L-1 9" fill="none" stroke-width="3"/>');
+};
+G.impBlameless = function(){ // Blameless!: "no lie was found in their mouths": clean words
+  return '<path data-k="1" d="M42 30 H86 A14 14 0 0 1 100 44 V68 A14 14 0 0 1 86 82 H66 L48 100 L50 82 H42 A14 14 0 0 1 28 68 V44 A14 14 0 0 1 42 30 Z" fill="#fff"/>' +
+    '<path d="M36 46 A9 9 0 0 1 45 37" fill="none" stroke="#CFE4FF" stroke-width="4"/>' +
+    '<path data-under="1" d="M46 56 L59 69 L84 42" fill="none" stroke-width="14"/><path data-under="1" d="M46 56 L59 69 L84 42" fill="none" stroke="#2FC463" stroke-width="8"/>' +
+    sparkle(98, 92, 6) + sparkle(30, 98, 4.5);
+};
+G.impEscape = function(){ // In sheep's clothing!: a wolf under a fleece hood
+  let wool = "";
+  [[34, 74, 10], [31, 59, 10], [36, 45, 10], [47, 35, 10], [64, 31, 11], [81, 35, 10], [92, 45, 10], [97, 59, 10], [94, 74, 10]].forEach(function(c){ wool += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="#FFFDF6"/>'; });
+  return wool + '<path data-under="1" d="M36 76 C30 50 44 34 64 34 C84 34 98 50 92 76 Z" fill="#FFFDF6" stroke="none"/>' +
+    '<path d="M43 37 L46 56 L59 47 Z M85 37 L82 56 L69 47 Z" fill="#5E6B80"/>' +
+    '<path d="M64 45 C76 45 85 53 86 64 L93 73 L82 77 C78 88 71 98 64 98 C57 98 50 88 46 77 L35 73 L42 64 C43 53 52 45 64 45 Z" fill="#7C8AA3"/>' +
+    '<path d="M64 66 C70 70 76 74 80 78 C76 88 70 95 64 95 C58 95 52 88 48 78 C52 74 58 70 64 66 Z" fill="#E6ECF5" stroke="none"/>' +
+    '<path d="M47 62 L59 67 C57 72 50 71 47 62 Z M81 62 L69 67 C71 72 78 71 81 62 Z" fill="#FFD23F" stroke-width="2"/>' +
+    '<circle cx="55.5" cy="66.8" r="1.9" fill="' + INK + '" stroke="none"/><circle cx="76.5" cy="66.8" r="1.9" fill="' + INK + '" stroke="none"/>' +
+    '<path d="M59 80 H69 L64 86 Z" fill="' + INK + '" stroke-width="2"/>' +
+    '<path d="M58.5 89 C61 92 67 92 71.5 87.5" fill="none" stroke-width="2.4"/>';
+};
+G.impCaught = function(id){ // Out in the open!: the mask in a beam of light
+  return '<g clip-path="url(#' + id + '-disc)"><path d="M56 32 H72 L104 108 H24 Z" fill="#FFF3A6" stroke="none"/><ellipse cx="64" cy="98" rx="36" ry="9" fill="#FFD23F" stroke="none"/></g>' +
+    '<path data-k="1" d="M50 25 H78 L74 40 H54 Z" fill="#8C97AB"/><rect x="51" y="39" width="26" height="6" rx="3" fill="#FFE27A" stroke-width="2.2"/>' +
+    mask(64, 74, 0.84, 0) +
+    '<path d="M32 58 L26 54 M96 58 L102 54 M31 72 H24 M97 72 H104" stroke="#fff" stroke-width="3.5"/>';
+};
+G.impSteal = function(){ // Searched it out!: a king's crown over the word that was hidden
+  return '<rect data-k="1" x="34" y="66" width="60" height="34" rx="6" fill="#fff"/>' +
+    '<path d="M44 78 H84 M50 88 H78" stroke="#1E66F5" stroke-width="5"/>' +
+    '<path d="M36 60 L32 32 L49 45 L64 25 L79 45 L96 32 L92 60 Z" fill="#FFD23F"/>' +
+    '<path d="M42 54 L40 42" fill="none" stroke="#FFF3B0" stroke-width="3"/>' +
+    '<circle cx="64" cy="25" r="4.4" fill="#FF4D6D" stroke-width="2.2"/><circle cx="32" cy="32" r="4" fill="#5FD4FF" stroke-width="2.2"/><circle cx="96" cy="32" r="4" fill="#5FD4FF" stroke-width="2.2"/>' +
+    '<rect data-k="1" x="35" y="55" width="58" height="9" rx="3" fill="#FFB52E"/>' +
+    '<circle cx="50" cy="59.5" r="2" fill="#FF4D6D" stroke="none"/><circle cx="64" cy="59.5" r="2" fill="#5FD4FF" stroke="none"/><circle cx="78" cy="59.5" r="2" fill="#FF4D6D" stroke="none"/>';
+};
+G.impBoth = function(){ // Shrewd and innocent!: the snake and the dove
+  const body = "M35 98 C24 88 32 76 46 78 C60 80 62 66 50 62 C36 57 34 44 45 38";
+  return '<path data-under="1" d="' + body + '" fill="none" stroke-width="15"/><path d="' + body + '" fill="none" stroke="#3CCB5A" stroke-width="9"/>' +
+    '<path d="' + body + '" fill="none" stroke="#A6F0B4" stroke-width="2.4" stroke-dasharray="1 8"/>' +
+    '<path d="M60 38 L68 36 M68 36 L73 32 M68 36 L73 39" fill="none" stroke="#E8384F" stroke-width="2.4"/>' +
+    '<ellipse data-k="1" cx="49" cy="37" rx="12.5" ry="8.5" fill="#3CCB5A"/><circle cx="52" cy="34.5" r="2.8" fill="#fff" stroke-width="1.6"/><circle cx="53" cy="34.5" r="1.2" fill="' + INK + '" stroke="none"/>' +
+    '<path data-k="1" d="M62 88 L50 98 L66 99 C76 106 92 101 96 88 C98 81 98 76 102 72 L95 69 C91 63 82 64 80 72 C78 80 70 84 62 88 Z" fill="#fff"/>' +
+    '<path data-k="1" d="M84 84 C74 80 68 68 71 54 C82 58 91 70 90 82 Z" fill="#EAF3FF"/>' +
+    '<path d="M76 62 C78 68 81 74 85 78" fill="none" stroke-width="1.8"/>' +
+    '<path d="M101 70.5 L108 73.5 L101 76 Z" fill="#FFB52E" stroke-width="2"/><circle cx="93" cy="73" r="1.9" fill="' + INK + '" stroke="none"/>';
+};
+G.impDays = function(){ // Met together again!: three friends round the table
+  function pal(x, y, s, c){ return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path data-k="1" d="M-17 30 C-17 10 -9 4 0 4 C9 4 17 10 17 30 Z" fill="' + c + '"/><circle data-k="1" cx="0" cy="-7" r="12" fill="' + light(c, 0.45) + '"/>' +
+    '<path d="M-4.5 -8 V-7 M4.5 -8 V-7" stroke-width="3.2"/><path d="M-4.5 -2 Q0 2.5 4.5 -2" fill="none" stroke-width="2.2"/></g>'; }
+  return pal(64, 45, 1, "#FFB52E") + pal(44, 58, 1, "#3BA7FF") + pal(84, 58, 1, "#2FC463") +
+    '<ellipse data-under="1" cx="64" cy="91" rx="38.5" ry="13" fill="#D9803A"/><ellipse cx="64" cy="87" rx="38.5" ry="12.5" fill="#F0A35C"/>' +
+    '<rect x="54" y="80" width="9" height="12" rx="1.6" fill="#fff" stroke-width="2" transform="rotate(-14 58 86)"/><rect x="67" y="80" width="9" height="12" rx="1.6" fill="#E8384F" stroke-width="2" transform="rotate(12 71 86)"/>';
+};
+G.impRounds = function(){ // Endured patiently!: an hourglass still running
+  return '<path data-under="1" d="M44 34 H84 C84 52 70 56 70 64 C70 72 84 76 84 94 H44 C44 76 58 72 58 64 C58 56 44 52 44 34 Z" fill="#D8F2FF"/>' +
+    '<path d="M50 45 H78 C75 52 68 55 65.6 60 H62.4 C60 55 53 52 50 45 Z" fill="#FFC83D" stroke-width="1.8"/>' +
+    '<path d="M48 91 C50 82 58 79 64 76 C70 79 78 82 80 91 Z" fill="#FFC83D" stroke-width="1.8"/><path d="M64 61 V76" stroke="#E09A00" stroke-width="2.6"/>' +
+    '<path d="M50 40 C51 46 54 50 57 53" fill="none" stroke="#fff" stroke-width="3"/>' +
+    '<rect data-k="1" x="37" y="26" width="54" height="10" rx="4" fill="#C77D3A"/><rect data-k="1" x="37" y="92" width="54" height="10" rx="4" fill="#C77D3A"/>' +
+    '<path d="M42 30 H70 M42 96 H70" stroke="#F0B77E" stroke-width="2.2"/>' + sparkle(98, 52, 6) + sparkle(28, 74, 5);
+};
+
 // ---------- the badge frame ----------
 const RIMS = {
-  showdown: ["#FFE27A", "#D99000"], origin: ["#7CC0FF", "#0A5BD3"], goal: ["#6BF0C8", "#0E8F6E"],
+  showdown: ["#FFE27A", "#D99000"], origin: ["#7CC0FF", "#0A5BD3"], goal: ["#6BF0C8", "#0E8F6E"], impostor: ["#FF9DB0", "#B3152B"],
   bronze: ["#F2B989", "#9C5524"], silver: ["#F4F7FB", "#8794A8"], gold: ["#FFE27A", "#C98A00"], diamond: ["#C8F6FF", "#1E9BD7"]
 };
 function badgeSVG(id, glyphFn, disc, rim, size, fit){
@@ -333,7 +425,17 @@ const SET = [
   { key: "blackout",      name: "Hidden in my heart!",       glyph: G.blackout,      disc: "#3A2A7A", rim: "origin",   fit: { s: 0.9 }, used: "origin_blackout" },
   { key: "all_chapters",  name: "Rv 22:18-19!",              glyph: G.allChapters,   disc: "#3B3F9A", rim: "origin",   fit: { s: 0.9 }, used: "origin_all_chapters" },
   { key: "second_translation", name: "또 다른 방언!",          glyph: G.secondTranslation, disc: "#FFD15C", rim: "origin", used: "origin_second_translation" },
-  { key: "goal_kept",     name: "Kept my word!",             glyph: G.key,           disc: "#6C3FD9", rim: "goal",     fit: { s: 0.86 }, used: "goal_kept" }
+  { key: "goal_kept",     name: "Kept my word!",             glyph: G.key,           disc: "#6C3FD9", rim: "goal",     fit: { s: 0.86 }, used: "goal_kept" },
+  { key: "imp_first", name: "Come and see!", glyph: G.impFirst, disc: "#3A2A7A", rim: "impostor", used: "imp_first" },
+  { key: "imp_vote", name: "Found them false!", glyph: G.impVote, disc: "#2B5BD7", rim: "impostor", fit: { s: 0.84, dx: -1, dy: -1 }, used: "imp_vote" },
+  { key: "imp_catch", name: "Hurled down!", glyph: G.impCatch, disc: "#2E3A8C", rim: "impostor", fit: { s: 0.92 }, used: "imp_catch" },
+  { key: "imp_blameless", name: "Blameless!", glyph: G.impBlameless, disc: "#5CC4F5", rim: "impostor", fit: { s: 0.86 }, used: "imp_blameless" },
+  { key: "imp_escape", name: "In sheep's clothing!", glyph: G.impEscape, disc: "#7ED957", rim: "impostor", fit: { s: 0.94, dy: 1 }, used: "imp_escape" },
+  { key: "imp_caught", name: "Out in the open!", glyph: G.impCaught, disc: "#26306B", rim: "impostor", used: "imp_caught" },
+  { key: "imp_steal", name: "Searched it out!", glyph: G.impSteal, disc: "#6A3DE8", rim: "impostor", fit: { s: 0.86, dy: 1 }, used: "imp_steal" },
+  { key: "imp_both", name: "Shrewd and innocent!", glyph: G.impBoth, disc: "#FF9A6B", rim: "impostor", fit: { s: 0.84, dx: -2 }, used: "imp_both" },
+  { key: "imp_days", name: "Met together again!", glyph: G.impDays, disc: "#7B61FF", rim: "impostor", fit: { s: 0.88, dy: 1 }, used: "imp_days" },
+  { key: "imp_rounds", name: "Endured patiently!", glyph: G.impRounds, disc: "#1FA89A", rim: "impostor", fit: { s: 0.94 }, used: "imp_rounds" }
 ];
 
 // ---------- write ----------

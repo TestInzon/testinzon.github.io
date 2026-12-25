@@ -19,7 +19,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm"), root = pat
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0;
 const check = (n, ok) => { ok ? pass++ : (fail++, console.log("FAIL  " + n)); };
-const app = read("app-common.js"), fv = read("fast-victorious.html"), org = read("origin.html"), rev = read("review-page.js");
+const app = read("app-common.js"), fv = read("fast-victorious.html"), org = read("origin.html"), rev = read("review-page.js"), imp = read("impostor.html");
 function block(src, head, open, close){
   const i = src.indexOf(head); if (i < 0) return "";
   let d = 0; for (let k = src.indexOf(open, i); k < src.length; k++){ if (src[k] === open) d++; else if (src[k] === close && --d === 0) return src.slice(i, k + 1); }
@@ -108,7 +108,46 @@ function mock(passed, oneChapter){
 EARN.goal_kept = () => mock(3);
 check("a mock test with a miss, or of one chapter only, doesn't earn it", !mock(2).goal_kept && !mock(3, true).goal_kept);
 
-// ── 1d. Every listed achievement has a case, and its case earns it ──
+// ── 1d. Impostor: rounds judged by the page's own code (v2.132.0) ──
+const IMP = vm.createContext({}); vm.runInContext((imp.match(/^const IMP_ROUNDS_GOAL.*$/m) || [""])[0] + ["impTallyVotes", "impRoundFacts", "impRoundEarns", "impStoreMerge", "impStoreEarns"].map(n => fn(imp, n)).join("\n"), IMP);
+const SEATS = ["me", "a", "b", "c"], people = { me: {}, a: {}, b: {}, c: { isBot: true } };
+// o: who the impostor was, who voted for whom, who gave no clue, how it ended
+function impRoom(o){
+  const clues = {}; SEATS.forEach(p => { if (!(o.silent || []).includes(p)) clues[p] = { text: "x" }; });
+  return { players: o.players || people, imp: { clues, votes: o.votes || {}, result: o.voided ? { voided: "left", impostorId: o.who, word: "Lamb" } : { impostorId: o.who, word: "Lamb", caught: !!o.caught, stealSuccess: !!o.stole } } };
+}
+function impPlay(rounds){   // [round, day] pairs, one person's whole history
+  const got = {}; let store = null;
+  rounds.forEach(([o, day], i) => {
+    IMP.a = [impRoom(o), store, "R:" + i, day || 1];
+    const r = vm.runInContext("(function(){ var f = impRoundFacts(a[0], 'me', ['me','a','b','c']); return { ids: impRoundEarns(f), s: impStoreMerge(a[1], f, a[2], a[3]) }; })()", IMP);
+    if (r.s) store = r.s;
+    IMP.s = store; r.ids.concat(vm.runInContext("impStoreEarns(s)", IMP)).forEach(id => { got[id] = 1; });
+  });
+  return got;
+}
+const wolf = { who: "me", votes: { me: "a", a: "b", b: "a", c: "b" } }, caughtWolf = { who: "me", caught: true, votes: { me: "a", a: "me", b: "me", c: "me" } };
+const good = { who: "a", caught: true, votes: { me: "a", a: "b", b: "a", c: "a" } }, poor = { who: "a", votes: { me: "b", a: "me", b: "me", c: "me" } };
+Object.assign(EARN, {
+  imp_first: () => impPlay([[poor]]), imp_vote: () => impPlay([[good]]), imp_catch: () => impPlay([[good]]), imp_blameless: () => impPlay([[good]]),
+  imp_escape: () => impPlay([[wolf]]), imp_caught: () => impPlay([[caughtWolf]]), imp_steal: () => impPlay([[Object.assign({}, caughtWolf, { stole: true })]]),
+  imp_both: () => impPlay([[wolf], [good]]), imp_days: () => impPlay([[poor, 1], [poor, 5], [poor, 9]]), imp_rounds: () => impPlay(Array.from({ length: 20 }, () => [poor]))
+});
+const only = (g, ...ids) => Object.keys(g).sort().join() === ids.sort().join();
+check("Impostor: a wrong vote with votes against me earns only the first round", only(impPlay([[poor]]), "imp_first"));
+check("Impostor: the word stolen back leaves the others without the win, a right vote still counts", only(impPlay([[Object.assign({}, good, { stole: true })]]), "imp_first", "imp_vote", "imp_blameless"));
+check("Impostor: caught without a clue is no achievement (no throwing a round for it)", !impPlay([[Object.assign({}, caughtWolf, { silent: ["me"] })]]).imp_caught);
+check("Impostor: a round that ended early, or one I sat silent through, counts for nothing", only(impPlay([[{ who: "a", voided: true }]])) && only(impPlay([[Object.assign({}, good, { votes: { b: "a" }, silent: ["me"] })]])));
+check("Impostor: two days, or three days with bots alone, are not enough", !impPlay([[poor, 1], [poor, 2], [poor, 2]]).imp_days && !impPlay([1, 2, 3].map(d => [Object.assign({ players: { me: {}, a: { isBot: true }, b: { isBot: true }, c: { isBot: true } } }, poor), d])).imp_days);
+check("Impostor: 19 rounds are not 20; two wins on one side are not both", !impPlay(Array.from({ length: 19 }, () => [poor])).imp_rounds && !impPlay([[good], [good]]).imp_both);
+IMP.b = impRoom(good); check("Impostor: a refresh on the results never counts a round twice", vm.runInContext("(function(){ var f = impRoundFacts(b, 'me', ['me','a','b','c']), s = impStoreMerge(null, f, 'R:1', 1); return s.n === 1 && impStoreMerge(s, f, 'R:1', 1) === undefined; })()", IMP));
+check("Impostor: judged after the film, from the room as it stood at the results", /if \(ImpCine\.busy\(\)\)/.test(fn(imp, "impBankRound")) && /if \(!inLobby\) impBankRound\(room\);/.test(imp));
+// A second impostor, or a new way to end a round, changes who "the impostor"
+// is and what a win is: this fails until impRoundFacts is told about it.
+check("Impostor: with more than one impostor in the code, the achievements know it too", !/impostorIds|impostor2/.test(imp) || /impostorIds|impostor2/.test(fn(imp, "impRoundFacts")));
+check("an unlock waits until the saved ones have arrived", /if \(!RRG\.achievements\)\{ if \(RRG\._achWait/.test(app) && /late\.forEach\(function\(id\)\{ RRG\.unlockAchievement\(id\); \}\)/.test(app));
+
+// ── 1e. Every listed achievement has a case, and its case earns it ──
 DEFS.forEach(d => {
   if (!EARN[d.id]){ check(d.id + " is listed, but no played case here shows how it is earned (add one to EARN)", false); return; }
   let got = {}; try { got = EARN[d.id](); } catch(e){ console.log("      " + d.id + ": " + e.message); }

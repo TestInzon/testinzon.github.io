@@ -35,12 +35,12 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.131.0">
-<link rel="stylesheet" href="status.css?v=2.131.0">
-<link rel="stylesheet" href="icons.css?v=2.131.0">
-<link rel="stylesheet" href="logo-shine.css?v=2.131.0">
-<script src="icons.js?v=2.131.0"></script>
-<script src="ach-toast.js?v=2.131.0"></script>
+<link rel="stylesheet" href="app.css?v=2.132.0">
+<link rel="stylesheet" href="status.css?v=2.132.0">
+<link rel="stylesheet" href="icons.css?v=2.132.0">
+<link rel="stylesheet" href="logo-shine.css?v=2.132.0">
+<script src="icons.js?v=2.132.0"></script>
+<script src="ach-toast.js?v=2.132.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -93,14 +93,14 @@
 })();
 </script>
 <!-- v2.94.0: the shared menu, pills, sounds and connection care, as on every page. -->
-<link rel="stylesheet" href="nav-groups.css?v=2.131.0">
-<script src="nav-groups.js?v=2.131.0" defer></script>
-<link rel="stylesheet" href="shell-pills.css?v=2.131.0">
-<link rel="stylesheet" href="impostor-cine.css?v=2.131.0">
-<link rel="stylesheet" href="still-here.css?v=2.131.0">
-<script src="sfx.js?v=2.131.0"></script>
-<script src="conn.js?v=2.131.0"></script>
-<script src="liquid-glass.js?v=2.131.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.132.0">
+<script src="nav-groups.js?v=2.132.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.132.0">
+<link rel="stylesheet" href="impostor-cine.css?v=2.132.0">
+<link rel="stylesheet" href="still-here.css?v=2.132.0">
+<script src="sfx.js?v=2.132.0"></script>
+<script src="conn.js?v=2.132.0"></script>
+<script src="liquid-glass.js?v=2.132.0" defer></script>
 </head>
 <body class="narrow menu-drawer">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -323,16 +323,16 @@
 </div>
 <div id="impPlayerMenu" class="player-menu hidden" role="menu"></div>
 
-<script src="firebase-config.js?v=2.131.0"></script>
-<script src="status.js?v=2.131.0"></script>
-<script src="app-common.js?v=2.131.0"></script>
-<script src="still-here.js?v=2.131.0"></script>
-<script src="impostor-bank.js?v=2.131.0"></script>
+<script src="firebase-config.js?v=2.132.0"></script>
+<script src="status.js?v=2.132.0"></script>
+<script src="app-common.js?v=2.132.0"></script>
+<script src="still-here.js?v=2.132.0"></script>
+<script src="impostor-bank.js?v=2.132.0"></script>
 <!-- the film: scenes and sound, told by the page what is true -->
-<script src="impostor-cine.js?v=2.131.0"></script>
+<script src="impostor-cine.js?v=2.132.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.131.0"></script>
+<script src="safe.js?v=2.132.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -586,6 +586,56 @@ function impScoreRound(round){
   if (!caught) points[impostorId] = (points[impostorId] || 0) + IMP_SCORES.impostorEscape;
   else if (round.stealSuccess) points[impostorId] = (points[impostorId] || 0) + IMP_SCORES.steal;
   return { points: points, caught: caught, escaped: !caught };
+}
+// ── Achievements (v2.132.0) ──
+// What one finished round was for one player, from the room alone. Null for a
+// round that ended early, a spectator, or a seat that gave no clue and no vote.
+const IMP_ROUNDS_GOAL = 20, IMP_DAYS_GOAL = 3;
+function impRoundFacts(room, me, seated){
+  const imp = (room && room.imp) || {}, r = imp.result || {};
+  if (r.voided || !r.impostorId || !r.word || (seated || []).indexOf(me) === -1) return null;
+  const clued = !!(imp.clues || {})[me], vote = (imp.votes || {})[me] || "";
+  if (!clued && !vote) return null;
+  const isImp = me === r.impostorId, caught = !!r.caught, stole = !!r.stealSuccess;
+  return {
+    isImp: isImp, clued: clued, caught: caught, stole: stole,
+    right: !isImp && vote === r.impostorId, against: impTallyVotes(imp.votes, seated).counts[me] || 0,
+    won: isImp ? !caught || stole : caught && !stole,
+    company: seated.some(function(id){ return id !== me && room.players && room.players[id] && !room.players[id].isBot; })
+  };
+}
+// The ones a single round earns, the best first (the message names three).
+function impRoundEarns(f){
+  const out = [];
+  if (!f) return out;
+  if (f.isImp && f.stole) out.push("imp_steal");
+  if (f.isImp && !f.caught) out.push("imp_escape");
+  if (f.right && !f.against) out.push("imp_blameless");
+  if (!f.isImp && f.won) out.push("imp_catch");
+  if (f.right) out.push("imp_vote");
+  if (f.isImp && f.caught && f.clued) out.push("imp_caught");
+  out.push("imp_first");
+  return out;
+}
+// The player's own running record, users/<uid>/stats/impostor: rounds n, days
+// with other people dn (the last one d), wins on each side. key = one round of
+// one room, so a refresh on the results never counts it twice.
+function impStoreMerge(cur, f, key, day){
+  const s = Object.assign({}, cur || {});
+  if (!f || s.last === key) return undefined;
+  s.last = key;
+  s.n = (s.n || 0) + 1;
+  if (f.won) s[f.isImp ? "wi" : "wf"] = (s[f.isImp ? "wi" : "wf"] || 0) + 1;
+  if (f.company && day > (s.d || 0)){ s.d = day; s.dn = (s.dn || 0) + 1; }
+  return s;
+}
+function impStoreEarns(s){
+  const out = [];
+  if (!s) return out;
+  if (s.wi && s.wf) out.push("imp_both");
+  if ((s.dn || 0) >= IMP_DAYS_GOAL) out.push("imp_days");
+  if ((s.n || 0) >= IMP_ROUNDS_GOAL) out.push("imp_rounds");
+  return out;
 }
 // Rotates a join-ordered id list so it starts at startId
 // (RESEARCH.md §7: the first-clue disadvantage is shared — the
@@ -2153,6 +2203,7 @@ function impRenderRoom(){
   // stage is derived from the room state this render just drew.
   impApplyStage();
   ImpCine.sync(room);   // last: the film shows what changed
+  if (!inLobby) impBankRound(room);
 }
 function impRenderPlayers(room, imp, inLobby){
   const order = impPlayerOrder(room);
@@ -2487,6 +2538,32 @@ function impVotedForHTML(room, imp, r, pid){
   const right = to === r.impostorId && pid !== r.impostorId;
   return "<small class=\"imp-res-vote" + (right ? " right" : "") + "\">" + (right ? RRG.ic("check") : "") +
     escapeHTML(to ? RRG.t("imp.votedFor", { name: impPlayerName(room, to) }) : RRG.t("imp.votedNone")) + "</small>";
+}
+// v2.132.0: the round's achievements, once the film and the points are done, so
+// the message never gives the ending away. Judged on the room as it was at the
+// results: the host may be back in the lobby before then.
+function impBankRound(room){
+  const key = impState.code + ":" + room.round, me = impState.playerId;
+  if ((room.imp || {}).phase !== "results" || impState.bankKey === key) return;
+  impState.bankKey = key;
+  const f = impRoundFacts(room, me, impSeatedIds(room));
+  if (!f) return;
+  const go = function(){
+    if (ImpCine.busy()){ setTimeout(go, 300); return; }
+    setTimeout(function(){
+      impRoundEarns(f).forEach(function(id){ RRG.unlockAchievement(id); });
+      if (!RRG.user || !RRG._db) return;
+      const now = new Date(), day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
+      let kept = null;
+      RRG._db.ref("users/" + RRG.user.uid + "/stats/impostor").transaction(function(cur){
+        kept = impStoreMerge(cur, f, key, day);
+        return kept;
+      }, null, false).then(function(t){
+        if (t && t.committed) impStoreEarns(t.snapshot.val()).forEach(function(id){ RRG.unlockAchievement(id); });
+      }).catch(function(){});
+    }, 1800);
+  };
+  setTimeout(go, 400);
 }
 function impTickDebate(){
   const room = impState.room;

@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.132.0] — 2026-12-25 AEDT — Impostor has its own achievements
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.131.0). **Asked by:** the owner, 25 Dec 2026: "let's make impostor achievements and show them as well", and, once the badges had been shown, "let's place everything straight away into the test". **Files:** impostor.html, app-common.js, tools/build-badges.js, badges/imp_*.svg (NEW), tests/check-v21180.js. EN + KO.
+
+- **Ten achievements, a group of their own on the profile,** each named from a verse: Come and see! (John 1:46, the first round), Found them false! (Revelation 2:2, a right vote), Hurled down! (12:10, caught together), Blameless! (14:5, a right vote and none against you), In sheep's clothing! (Matthew 7:15, got away), Out in the open! (Mark 4:22, caught after a clue), Searched it out! (Proverbs 25:2, caught, then named the word), Shrewd and innocent! (Matthew 10:16, a win on each side), Met together again! (Hebrews 10:25, three different days with other people), Endured patiently! (Revelation 3:10, 20 rounds).
+- **Never spoils the ending:** the message waits for the reveal to finish. A guest is told an account keeps them.
+- **Nothing for throwing a round:** a round that ended early counts for nothing, nor does one sat through without a clue or a vote. A refresh on the results never counts a round twice. Bots don't count as people for the three days.
+- **Kept** at users/<uid>/stats/impostor and users/<uid>/achievements. No Firebase change.
+- **Fixed:** an unlock waits until the saved ones have loaded, so a refresh on a results screen can't give an old one a new date.
+- **Check:** check-v21180 plays all ten through the page's own code. It also fails if a second impostor is added without the achievements knowing.
+
+---
+
 ## 🚀 [2.131.0] — 2026-12-25 AEDT — The games feel live, and the race is the same on every screen
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.130.0). **Asked by:** the owner, 25 Dec 2026: "the games should really feel like they are competing with other people. And should feel live … being able to see each other's cursors, with their avatar or name on it"; the progress bar "can be implemented into" Stamp the Word; the 3D race and the flat one in step; typing "as soon as possible"; "fair and square no matter what device you're coming from". **Files:** live.js, live.css (NEW), race-bar.js, race3d.js, fast-victorious.html, stamp.html, app-common.js, app.css, sfx.js, tests/check-v21310.js (NEW), limits.js and seven older checks. EN + KO. No Firebase rules change. Impostor follows.
