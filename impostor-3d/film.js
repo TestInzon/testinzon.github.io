@@ -3,7 +3,8 @@
    late lands on the right one, and a slow phone only draws fewer frames.
    Nothing here knows who the impostor is until the moment "reveal" says so: tests/check compares the pixels. */
 import { THREE, clamp, lerp, ease, easeOut, back, rnd, wob, uni, toon, inkMat, glowMat, solid, canvasTex, shaft, P, merge, S, RB, rod, TAU, HP } from './stage.js';
-import { makeActor, CHARS } from './cast.js';
+import { makeActor } from './actor.js';
+export { cast, letGo } from './actor.js';
 import { PLACES, makeTable, makeLamp, stool } from './places.js';
 import { tieBands } from './tie.js';
 
@@ -11,12 +12,12 @@ export const CLUE = 3.3; // seconds a clue stays in close-up
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 
 export function makeFilm(canvas, opt) {
-  // opt: cast [character numbers], place, font, pics { front, wolf }, light, marks. Who the impostor is, it is told only at the reveal.
+  // opt: cast [character numbers], people [the loaded characters, from cast()], place, font, pics { front, wolf }, light, marks. Who the impostor is, it is told only at the reveal.
   const N = opt.cast.length, light = opt.light || false;
   const renderer = opt.renderer || new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.keep });
   renderer.shadowMap.enabled = !light; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, 0.1, 140);
-  const kit = { mat: toon({ rim: 1 }), set: toon({}), ink: light ? null : inkMat(), glow: glowMat(), win: glowMat() };
+  const kit = { mat: toon({ rim: 1 }), set: toon({}), ink: light ? null : inkMat(), glow: glowMat(), win: glowMat(), light, cloth: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }) };
   const texL = new THREE.TextureLoader(); const pic = u => { const t = texL.load(u, () => { t.ok = 1; }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
   const front = pic(opt.pics.front), wolf = pic(opt.pics.wolf);
   const cardG = new THREE.PlaneGeometry(0.46, 0.616), edgeG = RB(0.5, 0.656, 0.02, 0.01); edgeG.deleteAttribute('uv'); const edgeL = []; P(edgeL, edgeG, '#fffaf0'); const edgeM = merge(edgeL);
@@ -24,13 +25,13 @@ export function makeFilm(canvas, opt) {
   kit.card = () => { const g = new THREE.Group(), e = new THREE.Mesh(edgeM, kit.set); e.castShadow = true; const a = new THREE.Mesh(cardG, new THREE.MeshBasicMaterial({ map: front, color: '#e4dccf' })); a.position.z = 0.0135; const b = new THREE.Mesh(cardG, new THREE.MeshBasicMaterial({ map: plain, color: '#e4dccf' })); b.position.z = -0.0135; b.rotation.y = Math.PI; g.add(e, a, b); g.userData = { inner: b.material }; if (kit.ink) { const i = new THREE.Mesh(edgeM, kit.ink); g.add(i); } return g; };
 
   /* seats: an arc open to the front, the way a stage or a TV set is, for 3 to 10 people */
-  const spread = N <= 3 ? 2.2 : lerp(2.9, 4.75, (N - 4) / 6), Rs = Math.max(2.5, (N - 1) * 1.46 / spread), Rt = Rs - 0.66;
+  const spread = N <= 3 ? 2.2 : lerp(2.9, 4.75, (N - 4) / 6), Rs = Math.max(2.5, (N - 1) * 1.56 / spread), Rt = Rs - 0.66;
   const seat = i => { const a = -HP + (N > 1 ? (i / (N - 1) - 0.5) * spread : 0); return { a, x: Math.cos(a) * Rs, z: Math.sin(a) * Rs, ry: Math.PI - a }; };
   const seats = opt.cast.map((_, i) => seat(i)), top = 0.22;
   const room = PLACES[opt.place](kit); scene.add(room.group);
   scene.add(makeTable(kit, Rt, opt.place)); const lamp = makeLamp(kit, opt.place); scene.add(lamp);
   const st = []; for (const s of seats) stool(st, s.x, s.z, opt.place); scene.add(solid(st, kit.set, kit.ink));
-  const A = opt.cast.map((c, i) => { const a = makeActor(c, opt.place, kit); a.root.position.set(seats[i].x, 0, seats[i].z); a.root.rotation.y = seats[i].ry; scene.add(a.root); a.s = seats[i]; a.seat = i; return a; });
+  const A = opt.cast.map((c, i) => { const a = makeActor(c, opt.place, kit, opt.people[i]); a.root.position.set(seats[i].x, 0, seats[i].z); a.root.rotation.y = seats[i].ry; scene.add(a.root); a.s = seats[i]; a.seat = i; return a; });
   // slips of paper with the clues, pencils
   const slips = A.map(a => { const g = new THREE.Group(), e = []; P(e, RB(0.74, 0.44, 0.012, 0.005), '#fff8e6'); g.add(solid(e, kit.set, kit.ink)); a.body.add(g); const pe = []; rod(pe, [0, 0, 0], [0, 0.42, 0], 0.028, '#f2b632', 0.028, 6); rod(pe, [0, 0, 0], [0, -0.08, 0], 0.028, '#f3dcb8', 0.004, 6); P(pe, S(0.03, 8, 6), '#e8657a', [0, 0.43, 0]); const p = solid(pe, kit.set, kit.ink); a.body.add(p); return { g, p, line: null }; });
   const writeSlip = c => { const S0 = slips[c.seat]; if (!S0 || !c.text || S0.text === c.text) return; if (S0.line) { S0.line.material.map.dispose(); S0.line.material.dispose(); S0.line.geometry.dispose(); S0.g.remove(S0.line); } S0.text = c.text; const tx = canvasTex(296, 176, (x, w, h) => { x.fillStyle = '#fff8e6'; x.fillRect(0, 0, w, h); x.fillStyle = '#9db4dd'; for (let k = 1; k < 5; k++) x.fillRect(10, k * 36, w - 20, 2); x.fillStyle = '#2a2140'; x.textAlign = 'center'; x.textBaseline = 'middle'; let f = 62; do { x.font = `${f}px ${opt.font}`; f -= 2; } while (x.measureText(c.text).width > w - 30); x.fillText(c.text, w / 2, h / 2 + 4); }); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.416), new THREE.MeshBasicMaterial({ map: tx, color: '#efe6d8' })); m.position.z = 0.009; slips[c.seat].g.add(m); slips[c.seat].line = m; };
@@ -84,12 +85,12 @@ export function makeFilm(canvas, opt) {
     const q = local(i, p), w = clamp(Math.atan2(-q.z, q.x), -1.5, 1.5), v = Math.atan2(py - 1.2, Math.hypot(q.x, q.z));
     return { yaw: clamp(w * share, -1.05, 1.05), gx: clamp((w - clamp(w * share, -1.05, 1.05)) * 2.2, -1, 1), pitch: v * 0.55, gy: clamp(v * 1.5, -1, 1) };
   };
-  const REST = { yaw: 0, pitch: 0, tilt: 0, gx: 0, gy: 0, lid: 0.1, brow: 0, arch: 0, lean: 0, bob: 0, turn: 0, mouth: 0, ay: 0.5, az: -0.5, by: 0.5, bz: -0.5 };
-  const HOLD = { ay: 0.98, az: 0.02, by: 0.98, bz: 0.02 };
+  const REST = { yaw: 0, pitch: 0, tilt: 0, gx: 0, gy: 0, lid: 0.1, brow: 0, arch: 0, lean: 0, bob: 0, turn: 0, mouth: 0, oh: 0, glad: 0, smile: 0.9, worry: 0, hold: 0, slip: 0, pen: 0, ay: 0.5, az: -0.5, by: 0.5, bz: -0.5 };
+  const HOLD = { ay: 0.98, az: 0.02, by: 0.98, bz: 0.02, hold: 1 };
   const mixPose = (a, b, k) => { for (const q in b) a[q] = lerp(a[q], b[q], k); return a; };
   const MOOD = {
-    easy: q => ({ brow: 0.05 + q(4) * 0.3, lid: 0.05, tilt: (q(5) - 0.5) * 0.18 }),
-    wary: q => ({ brow: -0.2 - q(4) * 0.35, lid: 0.14 + q(5) * 0.2, arch: q(6) > 0.5 ? 0.8 : -0.8, lean: 0.06 * q(7) })
+    easy: q => ({ brow: 0.05 + q(4) * 0.3, lid: 0.05, tilt: (q(5) - 0.5) * 0.18, smile: 0.7 + q(6) * 0.4 }),
+    wary: q => ({ brow: -0.2 - q(4) * 0.35, lid: 0.14 + q(5) * 0.2, arch: q(6) > 0.5 ? 0.8 : -0.8, lean: 0.06 * q(7), smile: 0.1 + q(8) * 0.4 })
   };
   // looking about: at somebody, at the table, out into the place; a new look every few seconds
   const glance = (i, k, mood) => {
@@ -103,7 +104,7 @@ export function makeFilm(canvas, opt) {
     mixPose(p, mixPose(glance(i, k - 1, mood), glance(i, k, mood), ease((u - k) * per / 0.45)), ease((t - m.at - rnd(i + 60) * 0.25) / 0.5));
   };
   const writing = (p, i, t, m, r, hit) => {
-    hit(m.at - 0.1 + r(5) * 0.3, 0.5, { ...REST, yaw: (r(6) - 0.5) * 0.3, pitch: -0.36, gy: -0.8, lean: 0.12, ay: 0.55, az: -0.3, by: 0.75, bz: -0.42, tilt: (r(7) - 0.5) * 0.25 });
+    hit(m.at - 0.1 + r(5) * 0.3, 0.5, { ...REST, yaw: (r(6) - 0.5) * 0.3, pitch: -0.36, gy: -0.8, lean: 0.12, ay: 0.55, az: -0.3, by: 0.75, bz: -0.42, pen: 1, tilt: (r(7) - 0.5) * 0.25 });
     if (t < m.at) return;
     p.ay += Math.sin(t * 13 + i * 2) * 0.07; p.az += Math.sin(t * 19 + i) * 0.04; // the pencil
     const per = 4.4 + r(8) * 2, u = (t - m.at - 1.2 - r(8) * 1.6) / per, k = Math.floor(u), s = (u - k) * per, g = k < 0 ? 0 : ease(s / 0.3) - ease((s - 0.9) / 0.3); // a thought: eyes up, then back
@@ -123,7 +124,7 @@ export function makeFilm(canvas, opt) {
     // the writer lifts the slip, the rest turn to it
     clue(p, i, t, m, r, hit) {
       const a = m.at, n = m.i;
-      if (m.seat === i) { hit(a + 0.15, 0.45, { ...REST, ay: 0.7, az: 0.42, by: 0.7, bz: 0.42, yaw: 0, brow: 0.55, lean: 0.03 }); hit(a + 2.6, 0.4, { gx: 0.9, arch: 0.6 }); }
+      if (m.seat === i) { hit(a + 0.15, 0.45, { ...REST, ay: 0.7, az: 0.42, by: 0.7, bz: 0.42, slip: 1, yaw: 0, brow: 0.55, lean: 0.03 }); hit(a + 2.6, 0.4, { gx: 0.9, arch: 0.6 }); }
       else { hit(a + 0.1 + r(n) * 0.4, 0.45, { ...REST, ...look(i, hd(m.seat)), brow: 0.15 }); hit(a + 1.6 + r(n + 20) * 0.6, 0.4, { brow: -0.45, lid: 0.34, arch: r(n + 30) > 0.5 ? 1 : -1, tilt: (r(n + 31) - 0.5) * 0.3 }); }
       if (t > a + CLUE + 0.6) about(p, i, t, { at: a + CLUE + 0.6 }, 'wary');
     },
@@ -146,13 +147,13 @@ export function makeFilm(canvas, opt) {
     },
     accused(p, i, t, m, r, hit) {
       if (i !== m.seat) return hit(m.at + 0.1 + r(40) * 0.3, 0.5, { ...REST, ...look(i, hd(m.seat)), brow: 0.1, lid: 0.1, lean: 0.06 });
-      hit(m.at, 0.4, { ...REST, ...HOLD, yaw: 0, brow: 0.7, lid: 0 }); hit(m.at + 1.0, 0.25, { gx: 0.9 }); hit(m.at + 1.7, 0.25, { gx: -0.9 }); hit(m.at + 2.4, 0.3, { gx: 0, gy: 0, pitch: -0.08, lid: 0.2, brow: 0 });
+      hit(m.at, 0.4, { ...REST, ...HOLD, yaw: 0, brow: 0.5, worry: 0.5, smile: -0.2, lid: 0 }); hit(m.at + 1.0, 0.25, { gx: 0.9 }); hit(m.at + 1.7, 0.25, { gx: -0.9 }); hit(m.at + 2.4, 0.3, { gx: 0, gy: 0, pitch: -0.08, lid: 0.2, brow: 0 });
     },
     // from here on everybody knows
     reveal(p, i, t, m, r, hit) {
       const T = m.at + m.d;
-      if (i === m.seat) { hit(m.at, 0.4, { ...REST, ...HOLD, yaw: 0, lid: 0.15 }); if (m.wolf) hit(T + 0.45, 0.3, { lid: 0.44, brow: -0.55, arch: 1, pitch: 0.05, gy: 0.1, lean: 0.08 }); else hit(T + 0.4, 0.3, { lid: 0.02, brow: 0.9, mouth: 0.6 }); }
-      else hit(T + 0.55 + r(41) * 0.25, 0.25, { ...look(i, hd(m.seat)), brow: 0.95, lid: 0, lean: -0.08, mouth: 0.9, ay: -0.2, az: 0.5, by: -0.2, bz: 0.5 });
+      if (i === m.seat) { hit(m.at, 0.4, { ...REST, ...HOLD, yaw: 0, lid: 0.15 }); if (m.wolf) hit(T + 0.45, 0.3, { lid: 0.3, brow: -0.6, arch: 1, smile: 1.1, pitch: 0.05, gy: 0.1, lean: 0.08 }); else hit(T + 0.4, 0.3, { lid: 0.02, brow: 0.7, mouth: 0.8, smile: 1 }); }
+      else hit(T + 0.55 + r(41) * 0.25, 0.25, { ...look(i, hd(m.seat)), brow: 0.95, lid: 0, lean: -0.08, mouth: 0.9, oh: 1, ay: -0.2, az: 0.5, by: -0.2, bz: 0.5 });
     },
     hunt: (p, i, t, m) => about(p, i, t * 1.6, { at: m.at * 1.6 }, 'wary'),
     guess(p, i, t, m, r, hit) {
@@ -161,8 +162,8 @@ export function makeFilm(canvas, opt) {
     },
     after(p, i, t, m, r, hit) {
       const a = m.at + r(42) * 0.3, glad = m.win === 'none' ? true : (m.win === 'wolf') === [].concat(m.wolf).includes(i);
-      if (glad) { hit(a, 0.3, { ...REST, lid: 0.96, brow: 0.8, mouth: 0.8, ay: 0.1, az: 0.85, by: 0.1, bz: 0.85, pitch: 0.1 }); }
-      else hit(a, 0.35, { ...REST, lid: 0.5, brow: 0.55, tilt: r(44) > 0.5 ? 0.14 : -0.14, pitch: -0.12, ay: 0.9, az: 0.3, by: 0.9, bz: 0.3 }); // "oh no", hands to the cheeks
+      if (glad) { hit(a, 0.3, { ...REST, lid: 1, glad: 1, brow: 0.8, mouth: 0.95, ay: 0.1, az: 0.85, by: 0.1, bz: 0.85, pitch: 0.1 }); }
+      else hit(a, 0.35, { ...REST, lid: 0.25, brow: 0.4, worry: 0.8, smile: -0.5, tilt: r(44) > 0.5 ? 0.14 : -0.14, pitch: -0.12, ay: 0.9, az: 0.3, by: 0.9, bz: 0.3 }); // "oh no", hands to the cheeks
       const calm = ease((t - m.at - 6) / 1.2);
       if (t > a) { const v = ease((t - a) / 0.4) * (1 - calm); if (glad) { p.bob = Math.abs(Math.sin((t - a) * 6 + i)) * 0.09 * v; p.tilt = Math.sin((t - a) * 6 + i * 2) * 0.09 * v; } else p.yaw = Math.sin((t - a) * 3 + i) * 0.12 * v; }
       if (calm > 0) about(p, i, t, { at: m.at + 6 }, 'easy');
@@ -173,7 +174,7 @@ export function makeFilm(canvas, opt) {
     wake(p, i, t, m, r, hit) { const a = m.at + 0.5 + r(47) * 0.7; hit(m.at - 1, 0.1, { ...REST, lid: 1, pitch: -0.4, tilt: r(46) > 0.5 ? 0.16 : -0.16 }); hit(a, 0.5, { ...REST, lid: 0.45, mouth: 0.7, pitch: 0.12, ay: 0.2, az: 0.9, by: 0.2, bz: 0.9 }); hit(a + 1.1, 0.5, { ...REST, lid: 0.06, brow: 0.35 }); if (t > a + 1.8) about(p, i, t, { at: a + 1.8 }, 'easy'); },
     silenced(p, i, t, m, r, hit) {
       ACT.wake(p, i, t, m, r, hit); const a = m.at + 1.9;
-      if (i === m.seat) hit(a, 0.35, { ...REST, lid: 0, brow: 0.9, ay: 1.0, az: 0.78, by: 1.0, bz: 0.78 }); // both hands at the mouth: not a word today
+      if (i === m.seat) hit(a, 0.35, { ...REST, lid: 0, brow: 0.8, worry: 0.5, mouth: 0.3, oh: 1, ay: 1.0, az: 0.78, by: 1.0, bz: 0.78 }); // both hands at the mouth: not a word today
       else hit(a + r(48) * 0.4, 0.4, { ...REST, ...look(i, hd(m.seat)), brow: 0.5, lid: 0.03 });
     },
     leave(p, i, t, m, r, hit) { if (i === m.seat) { hit(m.at, 0.4, { ...REST, brow: 0.3, tilt: 0.12 }); const u = Math.max(0, t - m.at - 0.5); p.bob += Math.abs(Math.sin(u * 6.5)) * 0.16 * (u > 0 ? 1 : 0); } else hit(m.at + r(49) * 0.4, 0.5, { ...REST, ...look(i, V(seats[m.seat].x * 1.6, 0, seats[m.seat].z * 1.6)), brow: 0.35, ay: 0.2, az: 0.8 }); }
@@ -200,7 +201,7 @@ export function makeFilm(canvas, opt) {
     let h = ease((t - d - 1.15) / 0.45) - ease((t - down) / 0.4); const side = ease((t - down) / 0.4); p.z += side * 0.42; p.x += side * 0.05;
     const up = shown(i, t), rv = lastOf(t, 'reveal', m => m.seat === i), T = rv && up ? rv.at + rv.d : Infinity;
     if (up) { const u = ease((t - up.at) / 0.5); h = Math.max(h, u); p.z -= u * 0.42; }
-    p.lerp(V(0.8, 0.5, 0), h); qA.slerp(Qe(qB, [-0.12, HP, 0]), h);
+    p.lerp(V(0.8, 0.38, 0), h); qA.slerp(Qe(qB, [-0.12, HP, 0]), h);
     c.position.copy(p); c.quaternion.copy(qA); c.scale.setScalar(1);
     if (t > T - 0.45) { const f = ease((t - T + 0.45) / 0.55), g = back((t - T) / 0.5); qB.setFromAxisAngle(UP, f * Math.PI); c.quaternion.premultiply(qB); c.position.y += f * 0.02; c.position.x += 0.12 * g; c.scale.setScalar(1 + 0.18 * clamp(g, 0, 1.2)); }
     c.userData.inner.map = t > T - 0.45 && rv.wolf ? wolf : plain;
@@ -282,7 +283,7 @@ export function makeFilm(canvas, opt) {
     for (const a of A) {
       const s0 = seats[a.seat], lv = m.k === 'leave' && m.seat === a.seat ? Math.max(0, t - m.at - 0.5) : 0, far = 1 + ease(lv / 2.6) * 1.9 / Rs; a.root.visible = !F.gone.has(a.seat) && lv < 2.7;
       a.root.position.set(s0.x * far, 0, s0.z * far); a.root.rotation.y = s0.ry + ease(lv / 0.5) * Math.PI; if (!a.root.visible) continue; // hops away from the table, back to the room
-      a.pose(act(a.seat, t)); cardAt(a, t); slipAt(a, t); if (lv) { a.card.visible = false; slips[a.seat].g.visible = false; }
+      a.pose(act(a.seat, t), t); cardAt(a, t); slipAt(a, t); if (lv) { a.card.visible = false; slips[a.seat].g.visible = false; }
     }
 
     // votes: the string leaves each hand and reaches the chosen seat
@@ -329,11 +330,11 @@ export function makeFilm(canvas, opt) {
   F.head = (i, dy = 0.78) => { v3.set(seats[i].x, 1.12 + dy, seats[i].z).project(cam); return [(v3.x + 1) / 2, (1 - v3.y) / 2, v3.z < 1]; };
 
   /* a tied vote: every tied player gets the same stare, the same light and the same turns; only the draw decides */
-  const stare = t => { const b = Math.max(0, Math.sin(t * 5.2)) * 0.03, p = { ...REST, ay: 0.6, az: -0.42, by: 0.6, bz: -0.42, brow: -0.55, lid: 0.2, lean: 0.05 + b, bob: b * 0.6, tilt: Math.sin(t * 5.2) * 0.04 }, q = ease((t - 3.75) / 0.3); if (q > 0) { p.brow = lerp(p.brow, 0.8, q); p.lid = lerp(p.lid, 0, q); p.lean = 0; } p.armA = [p.ay, p.az]; p.armB = [p.by, p.bz]; return p; };
+  const stare = t => { const b = Math.max(0, Math.sin(t * 5.2)) * 0.03, p = { ...REST, ay: 0.6, az: -0.42, by: 0.6, bz: -0.42, brow: -0.55, lid: 0.1, smile: 0.3, lean: 0.05 + b, bob: b * 0.6, tilt: Math.sin(t * 5.2) * 0.04 }, q = ease((t - 3.75) / 0.3); if (q > 0) { p.brow = lerp(p.brow, 0.8, q); p.lid = lerp(p.lid, 0, q); p.lean = 0; } p.armA = [p.ay, p.az]; p.armB = [p.by, p.bz]; return p; };
   F.tie = (t, tied, win, o = {}) => {
     const n = tied.length, W = tieBands(t, n, win, o.seed || 1), H = F.h, w = F.w; let y = 0;
     key.intensity = Lt.keyK; hemi.intensity = Lt.amb; moon.intensity = Lt.moonK; fill.intensity = 0.55; face.intensity = 1.9; wolfS.visible = conf.visible = mute.visible = false; strings.forEach(s => { s.m.visible = s.h.visible = false; });
-    for (const a of A) { a.card.visible = false; slips[a.seat].g.visible = slips[a.seat].p.visible = false; a.root.position.set(seats[a.seat].x, 0, seats[a.seat].z); a.root.rotation.y = seats[a.seat].ry; if (tied.includes(a.seat)) a.pose(stare(t)); }
+    for (const a of A) { a.card.visible = false; slips[a.seat].g.visible = slips[a.seat].p.visible = false; a.root.position.set(seats[a.seat].x, 0, seats[a.seat].z); a.root.rotation.y = seats[a.seat].ry; if (tied.includes(a.seat)) a.pose(stare(t), t); }
     room.update(80 + t, { bt: 80 + t }); renderer.setScissorTest(true); if (cam.view) cam.clearViewOffset(); renderer.setClearColor('#0d0918', 1); renderer.setScissor(0, 0, w, H); renderer.clear();
     for (let k = 0; k < n; k++) {
       const h = W.h[k] * H, big = W.h[k], gap = n > 1 ? 3 * (1 - big) : 0; if (h < 2 + gap) { y += h; continue; }
@@ -345,6 +346,7 @@ export function makeFilm(canvas, opt) {
     renderer.setScissorTest(false); renderer.setViewport(0, 0, F.w, F.h); F.last = { k: 'tie', shot: 'tie', whip: 0, bad: 0, pop: W.hit * 0.5, dim: 0, hush: 0, bands: W };
   };
   F.dispose = keep => {
+    for (const a of A) a.dispose();
     scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) for (const m of [].concat(o.material)) { for (const k of ['map', 'gradientMap']) if (m[k]) m[k].dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); });
     if (key.shadow.map) key.shadow.map.dispose(); if (!keep) { renderer.dispose(); renderer.forceContextLoss(); }
   };

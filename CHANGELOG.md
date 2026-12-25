@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.156.0] — 2026-12-25 AEDT — Impostor's 3D scenes have the real characters, in new clothes
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: models that "really match the character sheets", "clothed um to the theme of the environments", their clothes "also themed to the character themselves", and their "facial expressions based on what's happening to them". **Files:** impostor-3d/actor.js, wardrobe.js (NEW), film.js, game.js, kit.js (less), cast.js (gone), impostor-3d.css, impostor.html, assets/places/, tests/check-v21490.js. No words changed. No Firebase change.
+
+- **Changed:** the ten in Impostor's detective's room and village square are the ones the races use (characters3d.js, v2.136.0), not the simpler figures of v2.149.0. They smile, frown, laugh, gasp, close their eyes and talk; their hands reach for the card, the slip and the pencil.
+- **New clothes:** twenty outfits cut from each one's own body, so they fit and bend: coats, waistcoats, aprons, capes, hats, ties. Leaf, flower, shell and crests stay free.
+- **Fixed:** the turn round the player the room chose went through a neighbour's head when six or more played. The camera now goes over everybody's hats.
+- **Fixed:** a long word broke in two on the card in the 3D scene, and the last guess was hard to read over the picture.
+- **Still true:** nothing tells who the impostor is: the same round drawn with and without the impostor in that seat is the same to the last dot until the card turns, in both places.
+- **Downloads:** 150 to 330 KB for each character in the room (50 to 130 KB on slower phones), shared with the races and kept by the browser.
+- **Check:** `tests/check-v21490.js`.
+
+---
 ## 🚀 [2.155.0] — 2026-12-25 AEDT — The count can be read on a phone held sideways
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026, on the start lights: find it before he does. **Files:** stamp-film.css, lobby.css, tests/check-v21550.js. No Firebase change.

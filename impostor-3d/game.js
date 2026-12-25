@@ -90,19 +90,22 @@ const keyOf = w => [w.place, w.cast.map(x => x.c + x.pid).join(), level, w.fast 
 const seat = pid => cast.findIndex(x => x.pid === pid);
 /* ask for a film; the heavy part runs a moment later, so a tap or a scene is drawn first */
 function wish(w, soon) { want = w; if (mod && keyOf(w) === have) return; clearTimeout(timer); if (mod) timer = setTimeout(() => build(want), soon); else load(); }
-let keep = null;
-function build(w) {
-  clearTimeout(timer); const key = keyOf(w); if (!mod || level < 0 || key === have) return;
+let keep = null, asked = '';
+/* the characters come first (all are kept while somebody is in the room), then the film is made */
+async function build(w) {
+  clearTimeout(timer); const key = keyOf(w); if (!mod || level < 0 || key === have || asked === key) return; asked = key; const lit = level < FULL; let people;
+  try { people = await Promise.race([mod.cast(w.cast.map(x => x.c), lit), new Promise((_, no) => setTimeout(() => no(new Error('the characters are slow to come')), 20000))]); } catch (e) { console.warn('imp3d', e); if (asked === key) asked = ''; if (want && level >= 0 && (build.n = (build.n || 0) + 1) < 3) timer = setTimeout(() => want && build(want), 4000); return; } // the still picture of the place stays, and it is tried again
+  if (asked === key) asked = ''; if (!want || level < 0 || keyOf(want) !== key || have === key) { people.forEach(c => c.dispose()); return; }
   try {
     if (F) { F.dispose(true); F = null; }
     if (!cv || (keep && keep.level !== level)) { if (keep) { keep.r.dispose(); keep.r.forceContextLoss(); keep = null; } cv = document.createElement('canvas'); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); have = ''; F = null; keep = null; cv = null; if (want && level >= 0) setTimeout(() => build(want), 1500); }); holder.firstChild.replaceChildren(cv); }
     const ko = RRG.langPref() === 'ko', light = level < FULL; mod.setQuality(light ? 0.55 : w.cast.length > 6 ? 0.78 : 1); cast = w.cast;
-    F = mod.makeFilm(cv, { cast: cast.map(x => x.c), place: w.place, font: ko ? '"Black Han Sans",Bangers,sans-serif' : 'Bangers,"Black Han Sans",sans-serif', light, fast: w.fast, seed: hash(impState.code || '') % 997, renderer: keep && keep.r, marks, pics: { front: 'assets/cards/impostor-front-group.webp', wolf: 'assets/cards/impostor-back-wolf-smirk.webp' } });
+    F = mod.makeFilm(cv, { cast: cast.map(x => x.c), people, place: w.place, font: ko ? '"Black Han Sans",Bangers,sans-serif' : 'Bangers,"Black Han Sans",sans-serif', light, fast: w.fast, seed: hash(impState.code || '') % 997, renderer: keep && keep.r, marks, pics: { front: 'assets/cards/impostor-front-group.webp', wolf: 'assets/cards/impostor-back-wolf-smirk.webp' } });
     keep = { r: F.renderer, level }; have = key; F.setMarks(marks); out(impState.room); texts(impState.room); size(); warm = 0; drawn = ''; holder.classList.add('on'); draw(performance.now(), true); run(); sound();
   } catch (e) { console.warn('imp3d', e); stop(); }
 }
 function stop() { step(OFF, 'error'); if (F) try { F.dispose(); } catch (e) {} F = null; have = ''; keep = null; cv = null; if (win) win.hidden = true; if (full) full.hidden = true; document.documentElement.classList.remove('i3'); const c = $('impCine'); if (c) c.classList.remove('film'); amb(''); }
-function rest() { if (F) try { F.dispose(); } catch (e) {} F = null; have = ''; keep = null; cv = null; want = null; marks = []; if (holder) { holder.firstChild.replaceChildren(); holder.classList.remove('on'); } document.documentElement.classList.remove('i3'); if (win) win.hidden = true; if (full) full.hidden = true; amb(''); }
+function rest() { if (mod) mod.letGo(); asked = ''; if (F) try { F.dispose(); } catch (e) {} F = null; have = ''; keep = null; cv = null; want = null; marks = []; if (holder) { holder.firstChild.replaceChildren(); holder.classList.remove('on'); } document.documentElement.classList.remove('i3'); if (win) win.hidden = true; if (full) full.hidden = true; amb(''); }
 function push(m, sync = true) { marks = marks.filter(x => x.at < m.at || x.k !== m.k || x.at !== m.at); marks.push(m); if (F && sync) F.setMarks(marks); }
 const cut = at => { marks = marks.filter(m => m.at < at); }; // what was planned gives way to what happened
 

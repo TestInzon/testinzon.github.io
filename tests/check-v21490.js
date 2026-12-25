@@ -5,7 +5,7 @@ const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0;
 function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL " + n); } }
-const game = read("impostor-3d/game.js"), film = read("impostor-3d/film.js"), cast = read("impostor-3d/cast.js"), kit = read("impostor-3d/kit.js"), places = read("impostor-3d/places.js"), folk = read("impostor-3d/townsfolk.js"), cine = read("impostor-cine.js"), html = read("impostor.html"), app = read("app-common.js"), css = read("impostor-3d.css"), sfx = read("sfx.js");
+const game = read("impostor-3d/game.js"), film = read("impostor-3d/film.js"), cast = read("impostor-3d/wardrobe.js"), kit = read("impostor-3d/actor.js"), places = read("impostor-3d/places.js"), folk = read("impostor-3d/townsfolk.js"), cine = read("impostor-cine.js"), html = read("impostor.html"), app = read("app-common.js"), css = read("impostor-3d.css"), sfx = read("sfx.js");
 const files = fs.readdirSync(path.join(root, "impostor-3d")).filter(f => /\.js$/.test(f));
 
 (async function(){
