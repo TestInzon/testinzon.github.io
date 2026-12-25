@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.220.0] — 2026-12-25 AEDT — Kiki's smoother feathers
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.219.0). **Asked by:** the owner, 25 Dec 2026, sending an "updated kiki character sheet". **Files:** avatars/kookaburra.png, app-common.js, index.html, origin.html, stamp.html, fast-victorious.html, tests/check-v22080.js. No words changed. No Firebase change.
+
+- Kiki's head picture is cut again from the owner's newer sheet: smoother feathers and a redrawn beak. The other nine are the same as in v2.217.0.
+- The pictures' address goes from ?v=4 to ?v=5; check-v22080 guards the new one.
+
 ## 🚀 [2.219.0] — 2026-12-25 AEDT — Impostor has its music, from the press on Play
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.218.0). **Asked by:** the owner, 25 Dec 2026 (voice): "I don't hear the game background music", inside Impostor or once it is chosen on Home. **Files:** app-common.js, sfx.js, impostor-cine.js, impostor.html, stamp.html, fast-victorious.html, homescreen.js, app.css, shell-pills.css, assets/sfx/imp-bed-lobby.mp3 (NEW), tools/impostor-lobby.py (NEW), tests/check-v22190.js (NEW). EN + KO. No Firebase change.
