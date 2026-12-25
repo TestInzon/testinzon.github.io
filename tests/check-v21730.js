@@ -132,7 +132,7 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
     // this browser and its tabs
     tp_browser_instance: 1, tp_notify_lease: 1, tpWordsTabId: 1, tpWordsOwner: 1, "tpWordsAlive:": 1, tp_fresh: 1, tp_cine_flat: 1,
     // which accounts are here; each has its own copy or says whose it is
-    tp_accounts: 1, tp_active_slot: 1, tp_add_slot: 1, rrgAccountCache: 1, rrgGoogleRedirect: 1, "tpWordsRevealed:": 1, "tpWordsPending:": 1, tp_online_status_: 1, stWholeKeep: 1, tp_rooms_hosted: 1,
+    tp_accounts: 1, tp_active_slot: 1, tp_add_slot: 1, rrgAccountCache: 1, rrgGoogleRedirect: 1, "tpWordsRevealed:": 1, "tpWordsPending:": 1, tp_online_status_: 1, stWholeKeep: 1, tp_rooms_hosted: 1, tp_hs_steps: 1,
     // a guest's own, kept on this device alone (deleting it would lose their only copy)
     rrgGuestProfile: 1, rrgGuestVerses: 1, rrgGuestReview: 1, rrgGuestGoals: 1, tpAchGuestTold: 1,
     // My house: a guest's shells (they come along to an account made here), the picture on Home's door (it says whose it is)

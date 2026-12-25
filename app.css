@@ -795,6 +795,16 @@ input[type="range"]:focus-visible{ outline:2px solid var(--accent); outline-offs
 .setting-row .hs-btn{ flex:none; max-width:46%; min-height:44px; margin:0; }
 #homeScreenPanel .setting-row:has(+ .hs-steps[hidden]){ border-bottom:none; padding-bottom:2px; }
 .hs-steps{ margin-top:10px; }
+/* v2.295.0: the four app icons on a piece of home screen. Round inside round: the ring's corner = the icon's + the gap. */
+.hs-icons{ --hs:clamp(44px, 14.5vw, 68px); --hr:calc(var(--hs) * .23); display:flex; justify-content:space-evenly; margin:14px 0 6px; padding:14px 6px;
+  border-radius:var(--radius-4); background:linear-gradient(155deg, #A9CDF2, #5B93D3 55%, #3A6FB4); }
+[data-theme="dark"] .hs-icons{ background:linear-gradient(155deg, #3E6592, #244673 55%, #162E50); }
+.hs-icon, .hs-icon:hover{ position:relative; flex:none; min-width:0; min-height:0; margin:0; padding:4px; border:3px solid transparent; border-radius:calc(var(--hr) + 7px); background:none; box-shadow:none; cursor:pointer; }
+.hs-icon img{ display:block; width:var(--hs); height:var(--hs); border-radius:var(--hr); box-shadow:0 2px 6px rgba(4,18,51,.28); }
+.hs-icon.on, .hs-icon.on:hover{ border-color:#fff; }
+.hs-tick{ position:absolute; right:-6px; top:-6px; width:22px; height:22px; display:none; align-items:center; justify-content:center; border-radius:50%; background:#0064D1; color:#fff; box-shadow:0 0 0 2px #fff; }
+.hs-icon.on .hs-tick{ display:flex; }
+.hs-tick .tp-ic{ width:14px; height:14px; margin:0; }
 .hs-steps ol{ margin:0; padding-left:1.5em; }
 .hs-steps li{ padding:5px 0 5px 4px; line-height:1.5; }
 .hs-steps li::marker{ font-weight:700; color:var(--accent); }

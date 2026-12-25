@@ -1,0 +1,55 @@
+{
+  "name": "13 Pages",
+  "short_name": "13 Pages",
+  "description": "A community page for sealing the Word.",
+  "id": "/",
+  "start_url": "home.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#194990",
+  "icons": [
+    {
+      "src": "assets/homescreen/solid-black-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/homescreen/solid-black-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/homescreen/solid-black-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/homescreen/solid-black-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "manifest.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-line-blue.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-solid-black.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-solid-blue.webmanifest"
+    }
+  ]
+}

@@ -51,7 +51,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check("switched off: nothing in the site writes the mark", files.every(f => !/freshStart"?\)?\s*\.(set|update|transaction)|freshStart['"]?\s*[\]:]/.test(read(f))));
 
   // ── What an account holds: sorted by a person. New here? Decide, then add it to the reset script too. ──
-  const GOES = ["achievements", "stats", "trackers", "originProgress", "house"], STAYS = ["profile", "friends", "friendRequests", "invites", "prefs", "freshStart"], PREFS = ["theme", "lang", "music", "musicFor", "sfx", "showAchievements", "showStatus", "onlineStatus", "deviceNotifications", "origin", "fvBest", "backdrop", "fvSetup", "stSetup"];
+  const GOES = ["achievements", "stats", "trackers", "originProgress", "house"], STAYS = ["profile", "friends", "friendRequests", "invites", "prefs", "freshStart"], PREFS = ["theme", "lang", "music", "musicFor", "appIcon", "sfx", "showAchievements", "showStatus", "onlineStatus", "deviceNotifications", "origin", "fvBest", "backdrop", "fvSetup", "stSetup"];
   let seen = 0; files.forEach(f => { for (const m of read(f).matchAll(/["'`]users\/["'`] \+ [^"'`]{1,40} \+ ["'`]\/([A-Za-z]+)(?:\/([A-Za-z]+))?/g)){ seen++; check(f + ": users/…/" + m[1] + " is sorted", GOES.concat(STAYS).includes(m[1])); if (m[1] === "prefs" && m[2]) check(f + ": prefs/" + m[2] + " is sorted", PREFS.includes(m[2])); }
     for (const m of read(f).matchAll(/(?:rrgSetupMemory|rrgWatchPref|rrgSavePref|rrgPrefSet)\("([A-Za-z]+)/g)) check(f + ": the choice " + m[1] + " is sorted", PREFS.includes(m[1])); });
   check("the places were found", seen > 60);

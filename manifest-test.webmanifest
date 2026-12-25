@@ -6,29 +6,29 @@
   "start_url": "home.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#041233",
+  "background_color": "#FFFFFF",
   "theme_color": "#194990",
   "icons": [
     {
-      "src": "assets/homescreen/icon-192-test.png",
+      "src": "assets/homescreen/line-black-icon-192-test.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/homescreen/icon-512-test.png",
+      "src": "assets/homescreen/line-black-icon-512-test.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/homescreen/maskable-192-test.png",
+      "src": "assets/homescreen/line-black-maskable-192-test.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "assets/homescreen/maskable-512-test.png",
+      "src": "assets/homescreen/line-black-maskable-512-test.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -38,6 +38,18 @@
     {
       "platform": "webapp",
       "url": "manifest-test.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-line-blue-test.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-solid-black-test.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-solid-blue-test.webmanifest"
     }
   ]
 }

@@ -692,6 +692,8 @@ function rrgPrefAdopt(key, value){
 rrgWatchPref("musicFor", function(v){
   if (rrgPrefAdopt("musicFor", v)) try { document.dispatchEvent(new CustomEvent("tp-sound-change", { detail: { kind: "music" } })); } catch(e){}
 });
+// Which icon 13 Pages has on a phone (homescreen.js, v2.295.0).
+rrgWatchPref("appIcon", function(v){ rrgPrefAdopt("appIcon", v); if (window.TPHomeScreen) TPHomeScreen.wear(); });
 // Which picture stands behind each game (backdrop.js, v2.250.0).
 rrgWatchPref("backdrop", function(v){
   // Nothing on the account means nothing here either: a guest earns no picture,
@@ -2544,7 +2546,7 @@ function rrgNotifyFire(evt){
   }
   if (!rrgNotifyDecide(evt)) return false;
   try {
-    const n = new window.Notification(evt.title, { body: evt.body, tag: evt.tag, icon: "assets/logo-icon.webp" });
+    const n = new window.Notification(evt.title, { body: evt.body, tag: evt.tag, icon: "assets/favicon-192.png" });
     n.onclick = function(){
       try { window.focus(); } catch(e){}
       rrgGo(evt.url);
@@ -3738,6 +3740,13 @@ const RRG_STRINGS = {
   /* v2.205.0: 13 Pages on the home screen (homescreen.js) */
   "set.hsH": { en: "On your phone", ko: "휴대폰에서" },
   "set.hsT": { en: "Add to Home Screen", ko: "홈 화면에 추가" },
+  "set.hsi.note": { en: "Choose your icon before you add it. One that's already on your home screen may stay as it is.", ko: "추가하기 전에 아이콘을 고르세요. 이미 홈 화면에 있는 아이콘은 그대로일 수 있어요." },
+  "set.hsi.noteAdded": { en: "The icon on your home screen may stay as it is. Your choice counts the next time you add 13 Pages.", ko: "홈 화면에 있는 아이콘은 그대로일 수 있어요. 고른 아이콘은 다음에 13 Pages를 추가할 때 쓰여요." },
+  "set.hsi.which": { en: "App icon", ko: "앱 아이콘" },
+  "set.hsi.line-black": { en: "Line dove, black", ko: "선으로 그린 비둘기, 검은색" },
+  "set.hsi.line-blue": { en: "Line dove, blue", ko: "선으로 그린 비둘기, 파란색" },
+  "set.hsi.solid-black": { en: "Solid dove, black", ko: "꽉 찬 비둘기, 검은색" },
+  "set.hsi.solid-blue": { en: "Solid dove, blue", ko: "꽉 찬 비둘기, 파란색" },
   "set.hs.add": { en: "Add", ko: "추가" },
   "set.hs.show": { en: "Show me how", ko: "방법 보기" },
   "set.hs.hide": { en: "Hide steps", ko: "방법 닫기" },
@@ -8707,3 +8716,4 @@ function rrgWireGameCards(){
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", rrgWireGameCards);
 else rrgWireGameCards();
 if (window.TPBackdrop) RRG.onChange(function(){ TPBackdrop.sync(); });   // v2.250.0
+if (window.TPHomeScreen && TPHomeScreen.wear) RRG.onChange(function(){ TPHomeScreen.wear(); });   // v2.295.0: signed out, the next person starts with the first icon

@@ -18,7 +18,10 @@ const files = fs.readdirSync(root), pages = files.filter(f => /\.html$/.test(f) 
 const png = f => { const b = fs.readFileSync(path.join(root, f)); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), kind: b[25], clear: b.includes("tRNS") }; };
 const solid = (f, n) => { const p = png(f); check(f + ": " + n + " px, nothing see-through", p.w === n && p.h === n && (p.kind === 2 || p.kind === 3) && !p.clear); };
 const man = {};
-for (const [f, name] of [["manifest.webmanifest", "13 Pages"], ["manifest-test.webmanifest", "13 Pages Test"]]){
+// v2.295.0: four icons to pick from, so four manifests for each site
+const LOOKS = ["", "-line-blue", "-solid-black", "-solid-blue"], ALL = LOOKS.flatMap(k => [["manifest" + k + ".webmanifest", "13 Pages", k, ""], ["manifest" + k + "-test.webmanifest", "13 Pages Test", k, "-test"]]);
+check("no manifest that nobody checks", files.filter(f => /webmanifest$/.test(f)).length === ALL.length);
+for (const [f, name, look, tag] of ALL){
   const s = read(f), m = man[f] = JSON.parse(s);
   check(f + " names no address, so it opens the site it was installed from", !/https?:|\/\/|github|13pages\.|testinzon/i.test(s));
   for (const host of ["testinzon.github.io", "13pages.github.io"]){
@@ -28,17 +31,19 @@ for (const [f, name] of [["manifest.webmanifest", "13 Pages"], ["manifest-test.w
   check(f + ": its name", m.name === name && m.short_name === name);
   check(f + ": opens without the browser's bars", m.display === "standalone");
   check(f + ": its colours", /^#[0-9A-F]{6}$/i.test(m.background_color) && /^#[0-9A-F]{6}$/i.test(m.theme_color));
-  check(f + ": lets Chrome say it is there already, never sends to a shop", m.related_applications.length === 1 && m.related_applications[0].platform === "webapp" && m.related_applications[0].url === f && !m.prefer_related_applications);
+  check(f + ": lets Chrome say it is there already, never sends to a shop", m.related_applications.map(r => r.platform + r.url).sort().join() === LOOKS.map(k => "webappmanifest" + k + tag + ".webmanifest").sort().join() && !m.prefer_related_applications);
   for (const p of ["any", "maskable"]) for (const n of [192, 512]) check(f + ": a " + p + " icon of " + n, m.icons.some(i => i.purpose === p && i.sizes === n + "x" + n));
+  check(f + ": every icon is the picked one, with Test's band on Test only", m.icons.length === 4 && m.icons.every(i => i.src.startsWith("assets/homescreen/" + (look.slice(1) || "line-black") + "-") && /-test\.png$/.test(i.src) === !!tag));
   m.icons.forEach(i => solid(i.src, +i.sizes.split("x")[0]));
+  solid("assets/homescreen/" + (look.slice(1) || "line-black") + "-apple" + tag + ".png", 180);
 }
-for (const t of ["", "-test"]) solid("assets/homescreen/apple-touch-icon" + t + ".png", 180);
-check("Test and Live differ in name and icon only", JSON.stringify(man["manifest.webmanifest"]) === JSON.stringify(man["manifest-test.webmanifest"]).replace(/ Test"/g, '"').replace(/-test\./g, "."));
+const same = (f, k) => JSON.stringify(man[f]).replace(/"icons":\[.*?\]/, x => x.split((k.slice(1) || "line-black") + "-").join("")).replace(/ Test"/g, '"').replace(/-test\./g, ".");
+check("all of them differ in name and icon only", new Set(ALL.map(a => same(a[0], a[2]))).size === 1);
 
 // ── every page ──
 pages.forEach(f => {
   const s = read(f), one = r => (s.match(r) || []).length === 1;
-  check(f + ": the manifest, the iPhone's name and icon, once each, plain", one(/<link rel="manifest" href="manifest\.webmanifest">/g) && one(/<meta name="apple-mobile-web-app-title" content="13 Pages">/g) && one(/<link rel="apple-touch-icon" href="assets\/homescreen\/apple-touch-icon\.png">/g));
+  check(f + ": the manifest, the iPhone's name and icon, once each, plain", one(/<link rel="manifest" href="manifest\.webmanifest">/g) && one(/<meta name="apple-mobile-web-app-title" content="13 Pages">/g) && one(/<link rel="apple-touch-icon" href="assets\/homescreen\/line-black-apple\.png">/g));
   check(f + ": two colours for the status bar", /<meta name="theme-color" content="(#\w{6})" data-light="\1" data-dark="#\w{6}">/.test(s));
   const h = s.indexOf('<script src="homescreen.js?v=');
   check(f + ": homescreen.js in the head, after those", h > s.indexOf('name="theme-color"') && h < s.indexOf("</head>") && !/<script src="homescreen\.js[^>]*(defer|async)/.test(s));
@@ -67,14 +72,14 @@ const UA = {
 const code = read("homescreen.js");
 function open(ua, o = {}){
   const on = {}, don = {}, el = a => ({ a, getAttribute(k){ return k in a ? a[k] : null; }, setAttribute(k, v){ a[k] = v; } });
-  const tags = { 'link[rel="manifest"]': el({ href: "manifest.webmanifest" }), 'link[rel="apple-touch-icon"]': el({ href: "assets/homescreen/apple-touch-icon.png" }), 'meta[name="apple-mobile-web-app-title"]': el({ content: "13 Pages" }), 'meta[name="theme-color"]': el({ content: "#F7FAFC", "data-light": "#F7FAFC", "data-dark": "#0D141B" }) };
+  const tags = { 'link[rel="manifest"]': el({ href: "manifest.webmanifest" }), 'link[rel="apple-touch-icon"]': el({ href: "assets/homescreen/line-black-apple.png" }), 'meta[name="apple-mobile-web-app-title"]': el({ content: "13 Pages" }), 'meta[name="theme-color"]': el({ content: "#F7FAFC", "data-light": "#F7FAFC", "data-dark": "#0D141B" }) };
   const html = el(o.dark ? { "data-theme": "dark" } : {}); let seen; const plays = [];
   function Media(){} Media.prototype = { paused: true, play(){ this.paused = false; plays.push(this); return Promise.resolve(); }, pause(){ this.paused = true; } };
   const document = { documentElement: html, hidden: false, querySelector: q => tags[q] || null, addEventListener: (t, f) => { (don[t] = don[t] || []).push(f); } };
   const w = { document, location: { hostname: o.host || "testinzon.github.io" }, HTMLMediaElement: Media, sessionStorage: o.ses, localStorage: o.loc, addEventListener: (t, f) => { on[t] = f; },
     MutationObserver: function(f){ seen = f; this.observe = () => {}; }, matchMedia: q => ({ matches: (q === "(display-mode: standalone)" && !!o.app) || (q === "(pointer: coarse)" && !!o.touch) }),
     navigator: { userAgent: ua, maxTouchPoints: o.touch || 0, standalone: o.iosApp, getInstalledRelatedApps: o.there ? () => Promise.resolve([{ platform: "webapp" }]) : undefined } };
-  vm.runInNewContext(code, { window: w, document, Promise, String, Number, JSON, Date });
+  vm.runInNewContext(code, { window: w, document, Promise, String, Number, JSON, Date, setTimeout: () => 1, clearTimeout(){} });
   return { T: w.TPHomeScreen, tags, html, on, don, document, Media, plays, theme: t => { t ? html.a["data-theme"] = t : delete html.a["data-theme"]; seen(); } };
 }
 const is = (n, want, ua, o) => check(n + " -> " + want, open(UA[ua], Object.assign({ touch: 5 }, o)).T.state() === want);
@@ -97,8 +102,8 @@ is("opened from an iPhone's home screen", "inside", "someAppIos", { iosApp: true
   // Test and Live
   { const t = open(UA.iphone, { touch: 5 }).tags, l = open(UA.iphone, { touch: 5, host: "13pages.github.io" }).tags, x = open(UA.iphone, { touch: 5, host: "example.org" }).tags;
     const all = q => Object.values(q).slice(0, 3).map(e => e.a.href || e.a.content).join();
-    check("on Test it wears Test's name and icon", all(t) === "manifest-test.webmanifest,assets/homescreen/apple-touch-icon-test.png,13 Pages Test");
-    check("on Live, and anywhere else, it is plainly 13 Pages", all(l) === "manifest.webmanifest,assets/homescreen/apple-touch-icon.png,13 Pages" && all(x) === all(l)); }
+    check("on Test it wears Test's name and icon", all(t) === "manifest-test.webmanifest,assets/homescreen/line-black-apple-test.png,13 Pages Test");
+    check("on Live, and anywhere else, it is plainly 13 Pages", all(l) === "manifest.webmanifest,assets/homescreen/line-black-apple.png,13 Pages" && all(x) === all(l)); }
   // the status bar
   { const w = open(UA.android, { dark: true }), c = () => w.tags['meta[name="theme-color"]'].a.content; check("the status bar follows light and dark", c() === "#0D141B" && (w.theme(""), c() === "#F7FAFC") && (w.theme("dark"), c() === "#0D141B")); }
   // music

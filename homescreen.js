@@ -5,6 +5,7 @@
 //   · keeps Chrome's offer to install for the button in Settings, so no
 //     page ever shows a pop-up that asks people to install;
 //   · tells Settings what this device can do (state);
+//   · gives the page the app icon the person picked (v2.295.0);
 //   · tints the phone's status bar like the page under it;
 //   · opened from the home screen: stops the music when the person leaves,
 //     as an app does (a browser tab may go on playing).
@@ -38,16 +39,30 @@
     return ios && !!v && (+v[1] < 16 || (+v[1] === 16 && +v[2] < 4)) && /CriOS|FxiOS|EdgiOS|OPT\/|OPiOS|DuckDuckGo/.test(ua);
   }
 
-  // ── Test wears its own name and icon ──
-  var test = /^testinzon\./.test(w.location.hostname);
-  function dress(){
-    if (!test) return;
-    var m = d.querySelector('link[rel="manifest"]'), a = d.querySelector('link[rel="apple-touch-icon"]'), t = d.querySelector('meta[name="apple-mobile-web-app-title"]');
-    if (m) m.setAttribute("href", "manifest-test.webmanifest");
-    if (a) a.setAttribute("href", "assets/homescreen/apple-touch-icon-test.png");
-    if (t) t.setAttribute("content", "13 Pages Test");
+  // ── Test wears its own name, and everybody the icon they picked ──
+  // The owner, 26 Dec 2026: "they can choose which icon to install to their phone
+  // with and which colour". Four icons, the first until somebody picks. Each has a
+  // manifest of its own, because the browser takes name and icon from there. The pick
+  // is kept like the other choices (tp_acct_appIcon, prefs/appIcon on the account).
+  // The tab's icon is the same for all and stands in the page. An icon that is on a
+  // phone already stays (iPhone) or changes when Chrome likes to ask (Android).
+  var ICONS = ["line-black", "line-blue", "solid-black", "solid-blue"];
+  var test = /^testinzon\./.test(w.location.hostname), tag = test ? "-test" : "", worn = "", first = "";
+  function icon(){
+    try {
+      if (w.TPSeat && w.TPSeat.ofOther && w.TPSeat.ofOther("appIcon")) return ICONS[0];
+      var v = JSON.parse(w.localStorage.getItem("tp_acct_appIcon") || "null");
+      return ICONS.indexOf(v) < 0 ? ICONS[0] : v;
+    } catch(e){ return ICONS[0]; }
   }
-  dress();
+  function dress(){
+    var m = d.querySelector('link[rel="manifest"]'), a = d.querySelector('link[rel="apple-touch-icon"]'), t = d.querySelector('meta[name="apple-mobile-web-app-title"]');
+    worn = icon();
+    if (m) m.setAttribute("href", "manifest" + (worn === ICONS[0] ? "" : "-" + worn) + tag + ".webmanifest");
+    if (a) a.setAttribute("href", "assets/homescreen/" + worn + "-apple" + tag + ".png");
+    if (t && test) t.setAttribute("content", "13 Pages Test");
+  }
+  dress(); first = worn;
 
   // ── the status bar's colour ──
   // Each page writes its two colours, light and dark, in the meta tag.
@@ -57,9 +72,22 @@
   if (bar && w.MutationObserver) new w.MutationObserver(tint).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 
   // ── what the button in Settings can do ──
-  var offer = null, added = false, heard = [];
+  var offer = null, added = false, heard = [], due = 0, late = [];
   function tell(){ heard.forEach(function(f){ try { f(); } catch(e){} }); }
-  w.addEventListener("beforeinstallprompt", function(ev){ ev.preventDefault(); offer = ev; added = false; tell(); });
+  function came(){ due = 0; late.splice(0).forEach(function(f){ f(); }); tell(); }
+  w.addEventListener("beforeinstallprompt", function(ev){ ev.preventDefault(); offer = ev; added = false; came(); });
+  // Another icon is picked: Chrome's offer was for the one before, so it goes, and
+  // Chrome looks at the new manifest and offers again. Until then the button stays as it is.
+  function wear(){
+    if (icon() === worn) return;
+    dress();
+    if (offer || due){ offer = null; clearTimeout(due); due = setTimeout(came, 4000); }
+    tell();
+  }
+  function choose(v){
+    if (ICONS.indexOf(v) < 0 || typeof w.rrgPrefSet !== "function") return;
+    w.rrgPrefSet("appIcon", v); wear();
+  }
   w.addEventListener("appinstalled", function(){ offer = null; added = true; tell(); });
   function state(){
     if (inside) return "inside";          // opened from the home screen
@@ -68,7 +96,7 @@
     if (ios) return "ios";                // the steps
     if (!android) return "computer";
     if (added) return "added";            // on it already
-    return offer ? "ready" : "android";   // one tap, or the steps by the browser's menu
+    return offer || due ? "ready" : "android";   // one tap, or the steps by the browser's menu
   }
   // Chrome on Android can say whether it is there already.
   function look(){
@@ -77,6 +105,7 @@
   }
   // "accepted" | "dismissed" | "none". An offer can be used once; Chrome makes a new one when it likes.
   function add(){
+    if (!offer && due) return new Promise(function(r){ late.push(r); }).then(add);
     var o = offer; offer = null;
     if (!o) return Promise.resolve("none");
     try {
@@ -125,5 +154,9 @@
     });
   }
 
-  w.TPHomeScreen = { state: state, add: add, look: look, ios: ios, phone: ios || android, inside: inside, onChange: function(f){ heard.push(f); } };
+  w.TPHomeScreen = { ICONS: ICONS, icon: icon, wear: wear, choose: choose,
+    picture: function(v){ return "assets/homescreen/" + v + "-icon-192" + tag + ".png"; },
+    // an iPhone may have read the icon when the page came, so Settings loads anew before the steps
+    stale: function(){ return ios && !inside && worn !== first; },
+    state: state, add: add, look: look, ios: ios, phone: ios || android, inside: inside, onChange: function(f){ heard.push(f); } };
 })();

@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.295.0] — 2026-12-26 AEDT — The dove 13: the tab's icon, and four icons to pick from for the phone
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, with two drawings: "I found the new favicon and icons when they are installed as apps from the settings"; "they can choose which icon to install to their phone with and which colour. for default favicon let's use the blue one". **Files:** assets/favicon.svg (NEW), assets/favicon.ico, assets/favicon-192.png, assets/homescreen/ (40 pictures, the old ones gone), manifest*.webmanifest (eight), homescreen.js, app-common.js, settings.html, origin.html, app.css, the icon lines of every page, tools/build-app-icons.py, tools/dove-line.svg, tools/dove-solid.svg (NEW), tests/check-v22950.js (NEW), check-v22050.js, check-v21730.js, check-v22000.js. EN + KO. No Firebase change. The big logo stays everywhere.
+
+- **The tab:** the solid dove in blue for everybody, a lighter blue on a dark tab. One drawing for every size; a picture (16, 32, 48) for browsers that take no drawing.
+- **The phone:** Settings, On your phone, shows four icons as they will look: line or solid, black or blue. The black line dove is the first. The pick is kept like other choices, so it follows the account. A notice on a computer wears the dove too.
+- **Installing takes the icon of that moment.** Android: Chrome's offer for the icon before is dropped, and the button waits for the new one. iPhone: Settings loads anew before it shows the steps. An icon that is on a phone already may stay as it is, and the page says so: an iPhone never changes it, Chrome may offer the change later.
+- **Test** keeps its name and a TEST band; Live is plain. Each icon has its own manifest, because that is where the browser reads it.
+- **The drawings** are traced to clean curves, nowhere more than 3 of 1600 px beside the originals. The line is twice as wide on the app icons: at its own width it fades to grey on a phone.
+- The start picture's ground is white, like the icons.
+
 ## 🚀 [2.291.0] — 2026-12-26 AEDT — Backgrounds: see a picture big before choosing it; the locked 3D ones are grey
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "in the background selector in settings allow to preview the pictures bigger", "for the unlockable 3d backgrounds, maybe grey it out?" **Follows:** 2.250.0. **Files:** backdrop-view.js, backdrop-view.css (NEW, Settings only), tests/check-v22910.js (NEW), backdrop.js, backdrop.css, settings.html, icons.css (an "expand" sign), app-common.js (words), tests/check-v22500.js. EN + KO. No Firebase change.
