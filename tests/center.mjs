@@ -56,16 +56,15 @@ async function one([f, w, h, lang, theme]){
     await p.evaluate(i => { cnList[i].classList.remove("cn-blank"); document.querySelectorAll(".cn-off").forEach(d => d.classList.remove("cn-off")); for (const [x, s, c, h] of cnUndo.reverse()){ s === null ? x.removeAttribute("style") : x.setAttribute("style", s); x.className = c; x.hidden = h; } }, i);
   } await ctx.close(); }
 let failed = 0; await Promise.all([0, 1, 2, 3].map(async () => { let j; while (j = jobs.shift()) await one(j).catch(e => { failed++; console.log("  ✗ " + j.join(" ") + ": " + e.message.slice(0, 140)); }); }));
-// The sign-in page: every way in stands on the first screen, with a line under the logo or without
+// The sign-in page: every way in stands on the first screen, with the line under the logo whole
 // (the owner, 25 December 2026: "as visible as possible. Regardless of the phone size"). The
 // heights are what a phone shows while its browser's bars are there.
 const low = [], SIZES = [[320, 454], [360, 560], [375, 548], [280, 560], [390, 664], [430, 739], [667, 325], [844, 340], [568, 232], [820, 1106], [1180, 746], [1280, 577], [1366, 625], [1440, 780]];
 await Promise.all([0, 1, 2, 3].map(async () => { let z; while (z = SIZES.shift()) for (const lang of ["en", "ko"]){ const [w, h] = z, ctx = await b.createBrowserContext(), p = await ctx.newPage(); await p.setViewport({ width: w, height: h, isMobile: w < 800, hasTouch: w < 800 });
   await p.evaluateOnNewDocument(l => localStorage.setItem("tp_lang", l), lang); await p.goto(base + "/index.html", { waitUntil: "load" }); await new Promise(r => setTimeout(r, 900));
-  const m = await p.evaluate(l => { document.querySelectorAll(".ob-step").forEach(e => e.classList.toggle("hidden", e.id !== "stepChoice")); document.getElementById("acctOffNote").classList.add("hidden");
-    if (!document.querySelector(".signin .home-tagline")){ const e = document.createElement("p"); e.className = "home-tagline"; e.textContent = l === "ko" ? "말씀으로 인 맞은 우리는 하나" : "Sealed with the Word. We are one."; document.querySelector(".logo-band").after(e); }
+  const m = await p.evaluate(() => { document.querySelectorAll(".ob-step").forEach(e => e.classList.toggle("hidden", e.id !== "stepChoice")); document.getElementById("acctOffNote").classList.add("hidden");
     const r = [...document.querySelectorAll("#stepChoice .ob-act button")].map(e => e.getBoundingClientRect()), im = [...document.querySelectorAll(".ob-hero img")].map(e => Math.round(e.getBoundingClientRect().top));
-    return { n: r.length, low: Math.round(Math.max(...r.map(x => x.bottom))), tap: Math.min(...r.map(x => x.height)), rows: [...new Set(im)].map(y => im.filter(k => k === y).length).join("+"), wide: document.documentElement.scrollWidth > innerWidth }; }, lang);
+    return { n: r.length, low: Math.round(Math.max(...r.map(x => x.bottom))), tap: Math.min(...r.map(x => x.height)), rows: [...new Set(im)].map(y => im.filter(k => k === y).length).join("+"), wide: document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll(".signin .home-tagline")].some(e => e.checkVisibility() && e.scrollWidth > e.clientWidth) }; });
   if (m.n !== 3 || m.low > h - 2 || m.tap < 44 || m.rows !== "5+5" || m.wide) low.push(`sign-in ${w}x${h} ${lang}: the lowest button ends at ${m.low}, tap ${m.tap}, the ten stand ${m.rows}${m.wide ? ", wider than the screen" : ""}`); await ctx.close(); } })).catch(e => low.push("sign-in page not opened: " + e.message.slice(0, 120)));
 console.log(low.length ? "  ✗ " + low.join("\n  ✗ ") : "sign-in: every way in on the first screen at 14 sizes, passed");
 await b.close(); srv.close(); for (const l of off.values()) console.log("  ✗ " + l);

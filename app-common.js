@@ -3298,6 +3298,7 @@ const RRG_STRINGS = {
   "signin.addCancel":  { en: "← Cancel adding an account", ko: "← 계정 추가 취소" },
   "signin.loading":    { en: "Loading…", ko: "불러오는 중…" },
   "signin.welcomeH":   { en: "Play together — and keep your progress", ko: "함께 플레이하고, 기록은 그대로" },
+  "signin.line":       { en: "A community page for sealing the Word.", ko: "말씀을 인치는 공동체" }, // the owner's words, 25 Dec 2026
   "signin.welcomeSub": { en: "Reading and reciting are free for everyone. An account simply remembers you between visits.", ko: "읽기와 암송은 누구나 무료예요. 계정은 다음에 왔을 때 나를 기억해 줄 뿐이에요." },
   "signin.benefit1":   { en: "<b>Save your stats</b> — every score, your best %, and your history", ko: "<b>내 기록 저장</b> — 모든 점수, 최고 기록 %와 플레이 내역" },
   "signin.benefit2":   { en: "<b>Your personal trackers</b> — verses memorised and words revealed, growing with you", ko: "<b>나만의 진도표</b> — 외운 구절과 드러낸 단어가 나와 함께 자라요" },

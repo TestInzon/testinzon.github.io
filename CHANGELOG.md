@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.202.0] — 2026-12-25 AEDT — A short line under the logo
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026 (the English is the owner's own). **Files:** index.html, app-common.js, app.css, tests/check-v21960.js, tests/center.mjs. EN + KO.
+
+- **Sign-in page:** "A community page for sealing the Word." / 말씀을 인치는 공동체 stands under the logo, on one line at every width, with every way in still on the first screen.
+
 ## 🚀 [2.201.0] — 2026-12-25 AEDT — Every way in on the first screen
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026 ("as visible as possible. Regardless of the phone size"). **Files:** index.html, app.css, tests/center.mjs, tests/check-v21740.js, tests/check-v21850.js. EN + KO.
