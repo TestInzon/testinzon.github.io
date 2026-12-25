@@ -43,13 +43,15 @@ function swList(w){ return String(w === undefined || w === null ? "" : w).split(
 // store. Returns null when that round is already in it.
 // round: { key, now, tr, words, run, verses: [{ k, miss: [], clean: [] }],
 //          (full: every blank of the verse stamped, none skipped)
-//          match: null | { setup, points, won } }
+//          match: null | { setup, points, won },
+//          redo: null | { words, match }: this round again (v2.239.0), with what
+//          its last try saved; that is replaced, not added to }
 function swMerge(cur, round){
   var s = JSON.parse(JSON.stringify(cur && typeof cur === "object" ? cur : {}));
   if (s.last === round.key) return null;
   var out = { fixed: 0, prev: null };
   s.last = round.key; s.at = round.now;
-  s.words = (s.words || 0) + (round.words || 0);
+  s.words = Math.max(0, (s.words || 0) - (round.redo ? round.redo.words || 0 : 0)) + (round.words || 0);
   s.run = Math.max(s.run || 0, round.run || 0);
   s.miss = s.miss && typeof s.miss === "object" ? s.miss : {};
   (round.verses || []).forEach(function(v){
@@ -60,7 +62,7 @@ function swMerge(cur, round){
     if (kept.length) s.miss[v.k] = { w: kept.sort(function(a, b){ return a - b; }).join(","), tr: round.tr, t: v.miss.length || !s.miss[v.k] ? round.now : (s.miss[v.k].t || round.now) };
     else if (had.length) delete s.miss[v.k];
   });
-  if (out.fixed) s.back = (s.back || 0) + out.fixed;
+  if (out.fixed && !round.redo) s.back = (s.back || 0) + out.fixed;
   var full = (round.verses || []).filter(function(v){ return v.full; });
   if (full.length){
     if (swDay(round.now) > (s.d || 0)){ s.d = swDay(round.now); s.dn = (s.dn || 0) + 1; }
@@ -69,7 +71,7 @@ function swMerge(cur, round){
   var keys = Object.keys(s.miss).sort(function(a, b){ return (s.miss[b].t || 0) - (s.miss[a].t || 0); });
   keys.slice(SW_MAX).forEach(function(k){ delete s.miss[k]; });
   if (round.match){
-    s.matches = (s.matches || 0) + 1;
+    if (!(round.redo && round.redo.match)) s.matches = (s.matches || 0) + 1;
     if (round.match.won) s.wins = (s.wins || 0) + 1;
     s.best = s.best && typeof s.best === "object" ? s.best : {};
     out.prev = typeof s.best[round.match.setup] === "number" ? s.best[round.match.setup] : null;

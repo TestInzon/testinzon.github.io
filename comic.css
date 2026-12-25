@@ -224,3 +224,12 @@ html[data-theme="dark"] .panel h2.px-h{ color:#FFF; }
 
 /* v2.233.0: a choice in a frame (selector.css), in a game's own colours and ink edge */
 body.game-page #stageMain .tp-seg{ --seg-edge:2px; --seg-line:var(--ink-line); --seg-bg:var(--comic-paper); --seg-on:var(--comic-blue); --seg-on-ink:#fff; }
+
+/* v2.239.0 · the ways on from a result (the owner, 25 Dec 2026): one size and
+   one lettering for all of them, a colour for each. Gold is the Start buttons'. */
+body.game-page #stageMain .after-row{ gap:14px; margin-top:22px; align-items:stretch; }
+body.game-page #stageMain .after-row button{ min-height:64px; padding:12px 26px; border-radius:18px; font-family:var(--font-comic); font-weight:400; font-size:1.2rem; letter-spacing:.05em; line-height:1.15; }
+html[lang^="ko"] body.game-page #stageMain .after-row button{ font-synthesis:none; }
+body.game-page #stageMain button.go-gold{ background:var(--comic-gold); color:#101318; border-color:var(--ink-line); }
+body.game-page #stageMain button.go-gold:hover{ background:#FFD24F; color:#101318; }
+@media (max-width:640px){ body.game-page #stageMain .after-row{ flex-direction:column; gap:12px; } body.game-page #stageMain .after-row button{ width:100%; min-height:58px; } }

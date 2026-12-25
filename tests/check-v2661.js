@@ -36,7 +36,9 @@ for (const page of ["fast-victorious.html", "stamp.html"]){
   check(page + ": starting a match uses the first-round count", /mpStartAtNow\(\)/.test(startFn) && !/mpStartAtNow\(true\)/.test(startFn) && /\}, MP_COUNTDOWN_MS - MP_START_LEAD_MS\)\);/.test(startFn));
   check(page + ": the next round uses the later-round count for startAt and its flip", /startAt: mpStartAtNow\(true\)/.test(nextFn) && /\}, mpCountdownMs\(true\) - MP_START_LEAD_MS\)\);/.test(nextFn) && !/MP_COUNTDOWN_MS/.test(nextFn));
   const calls = (s.match(/mpStartAtNow\((true)?\)/g) || []).length;
-  check(page + ": no other place computes a start (2 call sites)", calls === 2);
+  check(page + ": no other place computes a start (3 call sites)", calls === 3);
+  const againFn = sliceFn(s, page === "stamp.html" ? "stPlayAgain" : "mpPlayAgain");   // v2.239.0: the match again, a first round
+  check(page + ": playing again uses the first-round count", /startAt: mpStartAtNow\(\)/.test(againFn) && /\}, MP_COUNTDOWN_MS - MP_START_LEAD_MS\)\);/.test(againFn));
 }
 
 // Stamp solo: round 1 READY + 3-2-1, later rounds 3-2-1.

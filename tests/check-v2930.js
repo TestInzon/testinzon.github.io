@@ -19,9 +19,9 @@ const src = (...n) => n.map(fn).join("\n");
 
 // 1 + 2 — every way back to the lobby gives the next match a new number, and
 // every write that touches a seat's points goes through the one reset
-["mpCloseGame", "stAutoReturnLobby", "stAdvanceRound"].forEach(n =>
+["mpCloseGame", "stMatchReset", "stAdvanceRound"].forEach(n =>
   check(n + " moves the round number on", /round: \(room\.round \|\| 1\) \+ 1/.test(fn(n))));
-["mpCloseGame", "stAutoReturnLobby", "stAdvanceRound", "mpCompleteStart"].forEach(n => check(n + " resets seats through stSeatReset", /stSeatReset\(updates, \w+, (null|0)\)/.test(fn(n))));
+["mpCloseGame", "stMatchReset", "stAdvanceRound", "mpCompleteStart"].forEach(n => check(n + " resets seats through stSeatReset", /stSeatReset\(updates, \w+, (null|0)\)/.test(fn(n))));
 check("no seat reset is written by hand", (st.match(/\+ "\/stVerse"\] =/g) || []).length === 1);
 { const c = { u: {} }; vm.createContext(c); vm.runInContext(src("stSeatReset") + "\nstSeatReset(u, 'a', 0);", c);
   const written = (fn("stWriteProgress").match(/\.update\(\{([\s\S]*?)\}\)/) || [])[1] || "";
@@ -86,7 +86,7 @@ check("the drop mark is written once, and again after a drop", /if \(mpState\.di
   check("a short verse always hides a word", c.f(3, 10, "x").length === 1 && c.f(1, 10, "x").length === 1);
   check("the asked share still holds", c.f(20, 50, "x").length === 10 && c.f(20, 100, "x").length === 20 && c.f(20, 0, "x").length === 0);
   const seeds = new Set(); for (let i = 0; i < 6; i++) seeds.add(c.f(20, 50, "solo|" + i).join()); check("another match, other blanks", seeds.size > 4); }
-check("solo draws a fresh seed", /seed: "solo\|" \+ Math\.random\(\)/.test(fn("sdSoloStart")) && /stSolo\.seed,/.test(fn("stSoloBegin")));
+check("solo draws a fresh seed", /seed: "solo\|" \+ Math\.random\(\)/.test(fn("sdSoloStart")) && /stSolo\.seed \+ \(stSolo\.redo/.test(fn("stSoloBegin")));
 { const c = {}; vm.createContext(c); vm.runInContext(fn("stBankSpend") + `
   this.a = [{norm:"his"},{norm:"god"},{norm:"his"},{norm:"zz",decoy:true}]; a[2].spent = true; stBankSpend(a, ["his"]);
   this.b = [{norm:"his"},{norm:"god"},{norm:"his"}]; stBankSpend(b, ["his","god"]);`, c);

@@ -89,7 +89,7 @@ check("Account's status panel is there from the start", /<div class="panel" id="
     const wait = R.achievementsHTML(null), none = R.achievementsHTML({});
     check(L + ": badges say nothing until the record loads", /ach-pending/.test(wait) && !/locked/.test(wait) && !wait.includes(R.t("ach.notYet")));
     check(L + ": a loaded, empty record still shows Not yet", /locked/.test(none) && none.includes(R.t("ach.notYet")));
-    ["st.soloNextLine", "st.hideNote", "st.liveScore", "st.notNext", "sd.youMissed", "st.hideNoteRoom", "sd.hideNoteRoom"].forEach(k => {
+    ["st.soloNextLine", "st.liveScore", "st.notNext", "sd.youMissed", "st.hideNoteRoom", "sd.hideNoteRoom"].forEach(k => {
       const t = R.t(k, { n: 3 });
       check(L + ": " + k + " is written in this language", t && t !== k && /[가-힣]/.test(t) === (L === "ko"));
       if (!/Room$/.test(k)) check(L + ": " + k + " says nothing of rooms or hosts", !/room|host|호스트|방에|방 안/i.test(t));
@@ -97,7 +97,7 @@ check("Account's status panel is there from the start", /<div class="panel" id="
   });
 })();
 check("both results mark words through the one maker", /RRG\.markedWordHTML/.test(fn(fv, "showResult")) && /RRG\.markedWordHTML/.test(read("review.js")) && !/class="w-(missed|misspelt|wrong)"/.test(fv + read("review.js")));
-check("room wording is hidden while setting up solo", /data-choosestep="solo"\] #setupPanel :is\(\.room-only, \.multi-only\)\{ display:none/.test(css) && /class="room-only" data-i18n="st\.hideNoteRoom"/.test(st) && /class="note room-only" data-i18n="sd\.hideNoteRoom"/.test(fv) && !/scaffold level|이 라운드의 도움 수준/.test(fv + read("app-common.js")));
+check("room wording is hidden while setting up solo", /data-choosestep="solo"\] #setupPanel :is\(\.room-only, \.multi-only\)\{ display:none/.test(css) && /class="note room-only" data-i18n="st\.hideNoteRoom"/.test(st) && /class="note room-only" data-i18n="sd\.hideNoteRoom"/.test(fv) && !/scaffold level|이 라운드의 도움 수준/.test(fv + read("app-common.js")));
 check("Stamp's solo result uses its own line", /st\.soloNextLine/.test(fn(st, "stSoloPaint")) && !/st\.beatLine/.test(fn(st, "stSoloEndRound")));
 
 // 7

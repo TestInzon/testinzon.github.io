@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.239.0] — 2026-12-25 AEDT — After a round: this round again, from the beginning, or other verses
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "Maybe the 'Choose different verses' should be emphasised more?", "Maybe there should even be like 'retry from beginning' and 'retry this round' to make it clearer?", "if it applies to multiplayer too and on other games do so"; and the set-up notes, on his go-ahead. **Files:** fast-victorious.html, stamp.html, stamp-words.js, app-common.js, app.css, comic.css, icons.js, icons.css, tools/build-icons.js, tests/check-v22390.js (NEW), tests/check-v2661.js, tests/check-v2890.js, tests/check-v2930.js, tests/check-v2980.js
+
+- **"Try again" meant two things:** the round just played in Fast & Victorious, the whole match in Stamp the Word. Now each says what it does, in both games: **Retry this round** (이 라운드 다시 하기), **Retry from beginning** (처음부터 다시 하기) and **Choose different verses** (다른 구절 고르기), the last in the gold of the Start buttons. One size, one lettering, full width on phones.
+- **Which ones show:** between rounds, Next round first with Retry this round beside it; after the last round all three; a match of one round keeps one Try again.
+- **A retry replaces, never adds.** In Stamp the Word the round's points, words and missed words are taken back before the new ones count, the match counts once, and words missed and then won back by a retry earn nothing towards an achievement. The verses are the same, the blanks are drawn afresh. In Fast & Victorious a round keeps its verses, and a random match started again draws from the range it began with. As before, every recital is a game in My stats.
+- **In a room** the host and co-hosts get **Play again from the beginning** when the match is over: same people, bots and settings, points from nought, everybody taken along. Left alone, the room goes back to its lobby as before. No retry of one round in rooms. No Firebase change.
+- **Stamp the Word:** the countdown, Next round and Play again stand at the top of the results, as in Fast & Victorious; they were below the first screen.
+- **Set-up:** three notes that repeated their control are gone (playing alone, Stamp's hide percentage, creating a room), and the notes on rounds and random draw are one sentence each. On phones the sliders and selectors have the card's width in both languages.
+- **Impostor** already has Play again.
+- **Check:** check-v22390: the buttons in each case, a retry's sums through the real store, one way only out of a finished room, the words in both languages, and that the notes stay out.
+
 ## 🚀 [2.238.0] — 2026-12-25 AEDT — Fast & Victorious and Stamp the Word have music of their own, and each activity can be given another track
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** music.js (NEW), sfx.js, app-common.js, app.css, icons.css, stamp.html, fast-victorious.html, impostor.html, impostor-cine.js, settings.html, origin.html, five tunes in assets/sfx, three pictures in music/art, tools/game-music.py, tools/tune_kit.py and tools/music-art.py (NEW), tests/check-v22380.js (NEW)

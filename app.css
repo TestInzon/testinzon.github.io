@@ -2065,6 +2065,10 @@ body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:
    half way (one flat colour, an ink edge on the left). */
 body.stamp-page #stSettings .note{ margin-bottom:16px; }
 body.stamp-page #stSettings .tp-seg{ margin-bottom:10px; }
+/* v2.239.0: on a phone a set-up slider or selector has the card's width in both games and both languages
+   (it was as wide as its label), and Stamp's settings keep a line of air now the note between them is gone. */
+body.stamp-page #stSettings > .row{ margin-bottom:12px; }
+@media (max-width:640px){ body.game-page #setupPanel .row > .field{ flex:1 1 100%; min-width:0; } body.game-page #setupPanel .row > .field .tp-seg{ width:100%; } }
 #stTimedRow[hidden], #stLobbyLenRow[hidden], #stLobbyRoundsRow[hidden], .st-keep[hidden]{ display:none !important; }
 body.game-page #stFeedback.st-warn{ padding:10px 14px; border-radius:12px; background:var(--comic-gold, #FFC21A); color:#101114; font-weight:700; }
 .st-keep{ margin:0 0 18px; padding:14px 16px; border-radius:14px; background:var(--comic-gold, var(--accent-tint)); color:#101114; }
@@ -2567,7 +2571,7 @@ body.game-page #recapPanel{ position:relative; }
 /* v2.92.0: the countdown and Next round in one strip */
 .beat-strip{ display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; margin:10px 0 4px; min-height:1.6em; }
 .beat-strip .note{ margin:0; flex:1 1 200px; font-weight:600; }
-.beat-strip button{ flex:none; }
+.beat-strip button{ flex:none; } @media (max-width:640px){ .beat-strip button{ flex:1 1 100%; } }
 #recapHeadSlot .winner-banner{ margin-top:0; }
 /* v2.92.0: the leaderboard on a phone. Six columns made the page wider than
    the screen (the top bar slid off its edge) and broke the details into five
