@@ -202,6 +202,15 @@ G.pressed = function(){ // Pressed on!: forward chevrons, pressing toward the go
     '<path d="M58 38 L84 64 L58 90 L72 90 L98 64 L72 38 Z" fill="#FFD23F"/>' +
     sparkle(98, 34, 5.5);
 };
+G.tracks = function(id){ // On sea and on land!: one road from the shore up to the flag on the mountain
+  const road = "M52 114 C62 104 92 106 93 94 C94 83 60 86 60 76 C60 67 77 69 77 61";
+  return '<g clip-path="url(#' + id + '-disc)">' +
+    '<path d="M46 78 L77 41 L108 78 Z" fill="#3FAE5F"/><path d="M65.3 55 L77 41 L88.7 55 L82.5 52 L77 57 L71.5 52 Z" fill="#fff" stroke-width="2.4"/>' +
+    '<path d="M8 74 H120 V120 H8 Z" fill="#7FD65C"/>' +
+    '<path d="M8 66 C22 60 32 67 42 70 C55 75 52 88 44 95 C38 101 38 110 42 120 H8 Z" fill="#23B5E8"/><path d="M27 77 C31 73.5 35 73.5 39 77 M25 90 C29 86.5 33 86.5 37 90 M30 102 C32.5 100 34 100 36 102" fill="none" stroke="#fff" stroke-width="2.6"/>' +
+    '<path d="' + road + '" fill="none" stroke-width="16"/><path d="' + road + '" fill="none" stroke="#566072" stroke-width="10.5"/><path d="' + road + '" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/></g>' +
+    '<path d="M77 43 V25" stroke-width="3.4"/><path d="M78.5 25.5 H93 L89.5 31 L93 36.5 H78.5 Z" fill="#E8384F" stroke-width="2.8"/>' + sparkle(45, 44, 7) + sparkle(58, 30, 4);
+};
 G.firstLight = function(id){ // First light!: sunrise over the hills
   let rays = "";
   for (let i = 1; i < 8; i++){ const a = 180 + i * 22.5; rays += '<rect x="61" y="36" width="6" height="14" rx="3" fill="#FFE27A" transform="rotate(' + (a - 90 - 180 + 0) + ' 64 80)"/>'; }
@@ -608,6 +617,7 @@ const SET = [
   { key: "sowed",         name: "Sowed in tears!",           glyph: G.sowed,         disc: "#1FA89A", rim: "showdown", used: "showdown_sowed · title" },
   { key: "seed",          name: "Planted a seed!",           glyph: G.seed,          disc: "#7FCB5A", rim: "showdown", used: "showdown_seed · title" },
   { key: "pressed",       name: "Pressed on!",               glyph: G.pressed,       disc: "#1D3F9E", rim: "showdown", fit: { s: 0.88, dx: 2 }, used: "showdown_pressed · title" },
+  { key: "tracks",        name: "On sea and on land!",       glyph: G.tracks,        disc: "#8FD6FA", rim: "showdown", used: "showdown_tracks" },
   { key: "first_light",   name: "First light!",              glyph: G.firstLight,    disc: "#FF9A6B", rim: "origin",   used: "origin_first_light" },
   { key: "words_100",     name: "Every word counts! (100)",  glyph: wordsGlyph("100"), disc: "#2B5BD7", rim: "bronze", used: "origin_words_100" },
   { key: "words_500",     name: "Every word counts! (500)",  glyph: wordsGlyph("500"), disc: "#2B5BD7", rim: "silver", used: "origin_words_500" },

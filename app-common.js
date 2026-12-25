@@ -1575,6 +1575,8 @@ const ACHIEVEMENT_DEFS = [
   { id: "showdown_sowed",          art: "sowed", name: "Sowed in tears!",            program: "showdown", howto: "Finish a Fast & Victorious game under 70% — every attempt counts." },
   { id: "showdown_seed",           art: "seed", name: "Planted a seed!",            program: "showdown", howto: "Finish your first game of a multiplayer Fast & Victorious session." },
   { id: "showdown_pressed",        art: "pressed", name: "Pressed on!",                program: "showdown", howto: "Finish any Fast & Victorious game." },
+  // v2.377.0 (the owner, 26 Dec 2026): the seven race tracks, one after another, alone or in a room.
+  { id: "showdown_tracks",         art: "tracks", name: "On sea and on land!",        program: "showdown", howto: "Finish a Fast & Victorious race on all seven tracks." },   // Revelation 10:2
   // 📮 Stamp the Word (v2.145.0, the owner, 25 Dec 2026: "let's do
   // achievements as well for stamp the word"). Judged in stamp.html
   // (stRoundEarns, stMatchEarns) and stamp-words.js (swEarns). None is for
@@ -3259,6 +3261,8 @@ const RRG_STRINGS = {
   "ach.showdown_seed.howto": { en: "Finish your first game of a multiplayer Fast & Victorious session.", ko: "빠른 승리 멀티플레이어 세션의 첫 게임을 끝내세요." },
   "ach.showdown_pressed.name": { en: "Pressed on!", ko: "끝까지 달렸다!" },
   "ach.showdown_pressed.howto": { en: "Finish any Fast & Victorious game.", ko: "빠른 승리 게임을 끝내세요." },
+  "ach.showdown_tracks.name": { en: "On sea and on land!", ko: "바다와 땅 위에!" },
+  "ach.showdown_tracks.howto": { en: "Finish a Fast & Victorious race on all seven tracks.", ko: "빠른 승리의 일곱 트랙 모두에서 경주를 끝내세요." },
   "ach.st_first.name": { en: "Take the scroll!", ko: "책을 가지라!" },
   "ach.st_first.howto": { en: "Finish your first round of Stamp the Word.", ko: "말씀 도장 한 라운드를 끝내세요." },
   "ach.st_match.name": { en: "Let us rejoice!", ko: "크게 기뻐하자!" },
@@ -6962,6 +6966,7 @@ RRG.recordGame = function(grade, modePlayed, passageInfo){
       stats.totalWordsCorrect = (stats.totalWordsCorrect || 0) + grade.correct;
       stats.totalWords = (stats.totalWords || 0) + grade.total;
       stats.lastPlayed = Date.now();
+      if (passageInfo.track && grade.correct > 0) (stats.tracks = stats.tracks || {})[passageInfo.track] = true;   // v2.377.0: the race tracks this account has raced on
       // v2.63.0 (the owner: "Yes all must be hidden"): only a round with
       // every word hidden memorises its verses (allHidden false = the
       // hide setting left words on screen).

@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.378.0] — 2026-12-26 AEDT — A new achievement: a race on all seven tracks
+
+- **Asked by:** the owner, 26 Dec 2026 (yes to the idea): an achievement for
+  racing all seven tracks.
+- "On sea and on land!" / "바다와 땅 위에!" (Revelation 10:2). Alone or in a room,
+  over as many days as it takes, on any device: the tracks are kept with the
+  account's stats (stats/tracks). A race without one right word doesn't count.
+- No Firebase rules change. The reset before Live clears it with the rest.
+- **Checks:** check-v21180.js plays it: six tracks, the same track twice, an
+  empty sheet, alone and in a room.
+
 ## 🚀 [2.377.0] — 2026-12-26 AEDT — Shared places stand apart on Stamp the Word's podium
 
 - 🐛 On phones, when three people shared second place in Stamp the Word, their faces ran into the winner's. Now shared faces are a little smaller and stand in two rows, each on their own step, as in Fast & Victorious.

@@ -67,6 +67,19 @@ const EARN = {
   showdown_seed: () => banked([[A, C]], 1),
   showdown_pressed: () => banked([[A, L]], 1)
 };
+// v2.377.0: all seven race tracks, saved with the stats of each game, on any device and day
+const TRACKS = JSON.parse(/var LIST = (\[[^\]]+\])/.exec(read("race-track.js"))[1]);
+function raced(plays, alone){ // plays: [track, words right] one after another → what was asked for after each
+  const got = [], RRG = { user: { uid: "u" }, stats: null, unlockAchievement: id => got.push(id) };
+  const ctx = vm.createContext({ RRG, window: { RaceTrack: { LIST: TRACKS } }, RaceTrack: { LIST: TRACKS }, mpState: { roomCode: "R", playerId: "p1" }, sdSavedFor: () => "u", TITLE_RANK: {}, sdSoloTitleKeys: () => [] });
+  const save = app.slice(app.indexOf("return ref.transaction(function(current){", app.indexOf("RRG.recordGame = ")) + 23), body = save.slice(0, save.indexOf("\n    })") + 6);
+  return plays.map(([track, right]) => { ctx.passageInfo = { track, allHidden: true, verseKeys: ["1:1"] }; ctx.grade = { pct: 80, correct: right, total: 20 }; got.length = 0;
+    RRG.stats = vm.runInContext("var verseKeys = ['1:1'], entry = {}; function rrgGoalRelearn(){}; (" + body + ")(RRG.stats)", ctx);
+    vm.runInContext(fn(fv, "sdAllTracks") + ";" + (alone ? fn(fv, "sdBankSoloAchievements") + ";sdBankSoloAchievements({}, {})" : fn(fv, "mpBankOwnTitle") + ";mpBankOwnTitle({ session: { players: { p1: { fits: 'pressed' } } } })"), ctx); return got.includes("showdown_tracks"); });
+}
+EARN.showdown_tracks = () => raced(TRACKS.map(t => [t, 9])).pop() && raced(TRACKS.map(t => [t, 9]), true).pop() ? { showdown_tracks: 1 } : {};
+check("just short: six tracks, the same ones again, or a race without one right word", TRACKS.length === 7 && !raced([...TRACKS.slice(0, 6), TRACKS[0]].map(t => [t, 9])).some(Boolean) && !raced(TRACKS.map((t, i) => [t, i === 3 ? 0 : 9])).some(Boolean) && raced([...TRACKS.map((t, i) => [t, i === 3 ? 0 : 9]), [TRACKS[3], 1]]).join() === "false,false,false,false,false,false,false,true");
+check("the page says which track a game was on", /track: window\.RaceTrack \? RaceTrack\.now\(\)\.id : ""/.test(fv));
 check("a perfect reciter keeps every line met, not only the title shown", (g => ["perfect", "noAddSubtract", "haste", "tongue", "star", "seed", "pressed"].every(k => g["showdown_" + k]))(banked([[A, C]], 0)));
 // v2.190.0 (the owner, 25 Dec 2026): seven were too easy. EARN plays each at
 // its new bar; the lines named "just short" play it one step below.
@@ -85,7 +98,7 @@ check("nothing extra: a low first round is no win, no fruit, no haste", (g => ![
 check("Korean: 15 words in a row", !!banked([[A, [80, 15, 73]]], 1, "korean").showdown_tongue && !banked([[A, [80, 15, 73]]], 1).showdown_tongue);
 {
   const asked = [], ctx = { RRG: { user: { uid: "u" }, unlockAchievement: id => asked.push(id) }, mpState: { roomCode: "R", playerId: "p1" }, sdSavedFor: () => "u" };
-  vm.runInNewContext(fn(fv, "mpBankOwnTitle") + ";mpBankOwnTitle({ session: { players: { p1: { titleKey: 'race', fits: 'race,pressed' } } } }); mpBankOwnTitle({ session: { players: { p1: { titleKey: 'star' } } } });", ctx);
+  vm.runInNewContext("var window = {};" + fn(fv, "sdAllTracks") + fn(fv, "mpBankOwnTitle") + ";mpBankOwnTitle({ session: { players: { p1: { titleKey: 'race', fits: 'race,pressed' } } } }); mpBankOwnTitle({ session: { players: { p1: { titleKey: 'star' } } } });", ctx);
   check("the page banks each line met; a round scored by an older page still banks its title", asked.join() === "showdown_race,showdown_pressed,showdown_star");
 }
 

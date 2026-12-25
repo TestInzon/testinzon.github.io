@@ -48,7 +48,7 @@ let m; const PUSH = /cands\.push\("(\w+)"\)/g;
 while ((m = PUSH.exec(award))) pushed[m[1]] = true;
 check("sessionAwardRound pushes titles", Object.keys(pushed).length >= 10);
 check("titles bank as showdown_<key>", /String\(rec\.fits \|\| rec\.titleKey\)\.split\(","\)\.forEach\(function\(k\)\{ RRG\.unlockAchievement\("showdown_" \+ k\); \}\)/.test(fv));
-const showdown = DEFS.filter(d => d.program === "showdown");
+const showdown = DEFS.filter(d => d.program === "showdown" && d.id !== "showdown_tracks");   // v2.377.0: that one takes seven races, so it is no title of a round
 check("Fast & Victorious achievements and titles are the same set, in the same order",
   JSON.stringify(showdown.map(d => d.id)) === JSON.stringify(TITLES.map(t => "showdown_" + t.key)));
 TITLES.forEach(t => {

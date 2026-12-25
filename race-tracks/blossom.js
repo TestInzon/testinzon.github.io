@@ -1,8 +1,8 @@
 /* race-tracks/blossom.js: a valley of cherry trees and tiled Korean roofs,
    wooden bridges, lanterns, people in hanbok; petals over all of it (the
    owner, 25 Dec 2026: "cherry blossom petals flying across the screen"). */
-import { THREE, P, merge, rnd, clamp, lerp, HP, TAU, C, box, ball, rock, cyl, cone, pole, mix, speck, slopes, gully, bendsOf, order, DEEP, bridge, gallery, parting, leaves, startPlace, puffs, beside } from '../race-works.js?v=2.376.0';
-import { bird } from '../race-life.js?v=2.376.0';
+import { THREE, P, merge, rnd, clamp, lerp, HP, TAU, C, box, ball, rock, cyl, cone, pole, mix, speck, slopes, gully, bendsOf, order, DEEP, bridge, gallery, parting, leaves, startPlace, puffs, beside } from '../race-works.js?v=2.378.0';
+import { bird } from '../race-life.js?v=2.378.0';
 const GRASS = mix('#5f9f5a', '#8cc46e'), FALLEN = mix('#f6b6cc', '#ffdbe6'), PINK = [['#ee8fb2', '#ffdbe8'], ['#f3a3c0', '#fff0f5'], ['#e57ba4', '#ffc9dc']], dusk = f => clamp((f - 0.45) / 0.45, 0, 1);
 const cherry = (add, s, l, y, k, i) => { add(cyl, '#5b4038', s, l, y + 0.9 * k, [0, 0, 0.14], [0.19 * k, 1.9 * k, 0.19 * k]); add(cyl, '#5b4038', s + 0.5 * k, l, y + 1.9 * k, [0, 0, -0.9], [0.1 * k, 1.3 * k, 0.1 * k]); add(cyl, '#5b4038', s - 0.6 * k, l, y + 1.85 * k, [0, 0, 0.9], [0.1 * k, 1.2 * k, 0.1 * k]); const p = 'pink' + (Math.abs(i) % 3); for (const [x, z, h, r] of [[0, 0, 2.9, 1.15], [1.05, 0.2, 2.45, 0.9], [-1.1, 0.1, 2.4, 0.95], [0.35, 0.75, 2.25, 0.75], [-0.4, -0.6, 2.75, 0.85]]) add(ball, p, s + x * k, l + z * k, y + h * k, [i, x, 0], [r * k, r * k * 0.74, r * k]); };
 /* a tiled roof with lifted corners */
