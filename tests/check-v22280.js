@@ -8,11 +8,11 @@ const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0; const check = (n, ok) => { if (ok) pass++; else { fail++; console.log("FAIL  " + n); } };
 // Which part of a page: its <body>, or panels by id. A new page needs a line here.
-const MARKED = { "index.html": 1, "settings.html": 1, "account.html": 1, "friends.html": 1, "profile.html": 1, "busy.html": 1 };
+const MARKED = { "index.html": 1, "settings.html": 1, "account.html": 1, "friends.html": 1, "profile.html": 1, "busy.html": 1, "review.html": 1 };
 const LEFT = {
   "home.html": "its games open as cards on a layer; nothing opens within the page",
   "origin.html": "the text itself: words hidden and shown many times in a row, and they must answer at once",
-  "review.html": "comes next", "stamp.html": "comes next", "fast-victorious.html": "comes next", "impostor.html": "comes next",
+  "stamp.html": "comes next", "fast-victorious.html": "comes next", "impostor.html": "comes next",
   "emailed.html": "nothing to press but its form", "showdown.html": "only sends on to another page"
 };
 const pages = fs.readdirSync(root).filter(f => f.endsWith(".html"));

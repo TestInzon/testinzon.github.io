@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.229.0] — 2026-12-25 AEDT — A day on the review calendar opens in its place
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "let's implement this smooth switch where we can and is appropriate". **Files:** review.html, tests/check-v22280.js. EN + KO, no words changed. No Firebase change.
+
+- **Another day:** the box below the calendar grows or shrinks to the new day while one day's verses fade into the other's. Before, it switched at once and the page below jumped. The same day again: nothing blinks. Quick taps from day to day carry on from what is on screen.
+- The study plan's editor opens on top of the page and stays as it was.
+
 ## 🚀 [2.228.0] — 2026-12-25 AEDT — What opens or swaps within a page moves there: sign-in, Settings, Account, Friends, Profile
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, on Edit mode's movement: "let's implement this smooth switch where we can and is appropriate", and then: "only consider it for ui that doesn't introduce layers on top". **Files:** glide.js, index.html, settings.html, account.html, friends.html, profile.html, busy.html, tests/check-v22280.js. EN + KO, no words changed. No Firebase change.
