@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.211.0] — 2026-12-25 AEDT — A game opens whole
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.210.0). **Asked by:** the owner, 25 Dec 2026, with a video on animating with Claude: "see what you can learn from here and implement to 13 pages and projects moving forward". **Files:** motion.css (NEW), stamp.html, fast-victorious.html, impostor.html and one line in every page with the menu, tests/opening.mjs (NEW), tests/check-v22110.js (NEW), tests/run-all.sh. EN + KO. No Firebase change.
+
+- **Before,** opening Stamp the Word, Fast & Victorious or Impostor painted the page while its code was still loading: empty buttons, a room code panel that then vanished, the title landing twice, Impostor in English for a Korean player. On a slow line that stood for two seconds and more. **Now** the game's backdrop stands alone until the page works, then everything comes in at once and the title lands once.
+- Three quiet gold dots, only when it takes longer than half a second. With less motion on the device they stand still.
+- Nothing waits for it: the page was not usable before that moment anyway. If a file never comes, the page still shows.
+- **Check:** tests/opening.mjs opens all three games on a held-back line, by the menu and by an invite link, and fails if anything but the backdrop is seen too early.
+
 ## 🚀 [2.210.0] — 2026-12-25 AEDT — Edit mode opens and closes in one movement
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.209.0). **Asked by:** the owner, 25 Dec 2026: "smoothen the transition when clicking Edit mode so as if the elements move to their new spots and other elements fade out or fade in from or to a certain direction". **Files:** glide.js (NEW), profile.html, tests/glide.mjs (NEW), tests/check-v22100.js (NEW), tests/run-all.sh, tests/check-v2-scripts.js. EN + KO. No Firebase change.

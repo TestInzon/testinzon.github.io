@@ -1,0 +1,23 @@
+/* motion.css — v2.211.0 · how one screen becomes the next, on every page
+   ─────────────────────────────────────────────────────────────────────
+   The owner, 25 Dec 2026, on a video about animation: "see what you can
+   learn from here and implement to 13 pages". Its lesson: name the exact
+   movement, and give each thing on screen one way to come and go.
+   Kept in one file so every page moves alike. Nothing here ever holds up
+   a tap or a key, and with less motion on the device it all stands still. */
+
+/* ── A game opens ──
+   Its page used to paint half built for as long as its code took to load
+   (two seconds on a slow line): empty buttons, a panel that then vanished,
+   the title landing twice. Now the backdrop stands alone until the page
+   works, then everything comes in at once. Three quiet dots, only when it
+   takes longer than half a second. The class is put on by the first lines
+   of the page and taken off when its code has run. */
+html.game-opening body > :not(.game-bg):not(#projBg){ visibility:hidden !important; }
+html.game-opening body::after{ content:""; position:fixed; left:50%; top:46%; width:76px; height:16px; margin:-8px 0 0 -38px; pointer-events:none; opacity:0;
+  background:radial-gradient(circle closest-side, #FFC21A 92%, transparent) 0 0 / 16px 16px no-repeat,
+    radial-gradient(circle closest-side, #FFC21A 92%, transparent) 30px 0 / 16px 16px no-repeat,
+    radial-gradient(circle closest-side, #FFC21A 92%, transparent) 60px 0 / 16px 16px no-repeat;
+  animation:gameOpening 1.1s ease-in-out .5s infinite; }
+@keyframes gameOpening{ 0%,100%{ opacity:.25; } 50%{ opacity:.95; } }
+@media (prefers-reduced-motion: reduce){ html.game-opening body::after{ animation:none; opacity:.7; } }
