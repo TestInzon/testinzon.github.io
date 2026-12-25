@@ -72,10 +72,10 @@ const ctx = vm.createContext({ escapeHTML: String, avatarName: av => av.name });
 vm.runInContext(app.slice(a, b) + "\nthis.T = { AVATARS, avatarHTML };", ctx);
 const cast = ctx.T.AVATARS;
 check("the cast is ten, with none of the five", cast.length === 10 && !cast.some(c => FIVE.includes(c.id)));
-FIVE.forEach(id => check("an old pick of " + id + " shows Finn", /src="avatars\/dolphin\.png"/.test(ctx.T.avatarHTML({ avatarId: id }))));
+FIVE.forEach(id => check("an old pick of " + id + " shows Finn", /src="avatars\/dolphin\.png(?:\?v=\d+)?"/.test(ctx.T.avatarHTML({ avatarId: id }))));
 
 // Nothing left lying in the folders they were left in.
-const inUse = new Set(cast.map(c => c.src));
+const inUse = new Set(cast.map(c => c.src.split("?")[0]));
 for (const m of app.matchAll(/\bcover(?:En)?: "([^"]+)"/g)) inUse.add(m[1]);
 const imp = fs.readFileSync(path.join(root, "impostor-cine.js"), "utf8");
 for (const m of imp.matchAll(/const IMP_CARD_(?:FRONT|BACK) = "([^"]+)"/g)) inUse.add(m[1]);

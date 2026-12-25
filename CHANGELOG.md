@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.208.0] — 2026-12-25 AEDT — Koda, Paddy, Kiki, Roo and Wally have new pictures
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.207.0). **Asked by:** the owner, 25 Dec 2026: "consider these 10 the new character sheets! we may need to recreate the avatar profile photos". **Files:** avatars/ (koala, platypus, kookaburra, kangaroo, wallaby), app-common.js, index.html, origin.html, stamp.html, fast-victorious.html, tests/check-v22080.js (NEW), check-v2-consistency, check-v2950.
+
+- **Changed:** the head pictures come from the new character sheets made in Canva: Koda with a purple bucket hat, Paddy with turquoise goggles, Kiki with a red bow tie, Roo with an orange headband, Wally with golden wattle. The five faces are about the same size in the circle.
+- The pictures' addresses carry a number now, so nobody keeps an old one. The check fails when a picture changes and its number doesn't, or when one page asks for another number.
+- Finn, Wommy, Lumi, Koki and Maggie follow once their new sheets are approved. Covers, backgrounds and 3D characters are unchanged.
+
 ## 🚀 [2.207.0] — 2026-12-25 AEDT — Typing stays quick on a slow phone in a full room
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.206.0). **Asked by:** the owner, 25 Dec 2026: "prioritize on making sure that the game is fair and square no matter what device you're coming from, whether fast or slow". Found in the stress test. **Files:** live.js, race-bar.js, app-common.js, fast-victorious.html, stamp.html, tests/check-v22070.js (NEW), check-v2592, check-v21430, check-v21970. No Firebase change.

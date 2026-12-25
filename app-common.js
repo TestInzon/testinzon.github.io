@@ -285,16 +285,18 @@ function validateDescription(raw){
 // the GitHub Pages subpath.
 const DEFAULT_AVATAR_ID = "dolphin";
 const AVATARS = [
-  { id: "dolphin", name: "Finn", src: "avatars/dolphin.png" },
-  { id: "wombat", name: "Wommy", src: "avatars/wombat.png" },
-  { id: "turtle", name: "Lumi", src: "avatars/turtle.png" },
-  { id: "cockatoo", name: "Koki", src: "avatars/cockatoo.png" },
-  { id: "koala", name: "Koda", src: "avatars/koala.png" },
-  { id: "platypus", name: "Paddy", src: "avatars/platypus.png" },
-  { id: "kookaburra", name: "Kiki", src: "avatars/kookaburra.png" },
-  { id: "magpie", name: "Maggie", src: "avatars/magpie.png" },
-  { id: "kangaroo", name: "Roo", src: "avatars/kangaroo.png" },
-  { id: "wallaby", name: "Wally", src: "avatars/wallaby.png" }
+  /* v2.208.0: raise ?v= here, in index.html, origin.html, stamp.html and fast-victorious.html
+     whenever a picture in avatars/ changes, so nobody keeps the old one (check-v22080). */
+  { id: "dolphin", name: "Finn", src: "avatars/dolphin.png?v=2" },
+  { id: "wombat", name: "Wommy", src: "avatars/wombat.png?v=2" },
+  { id: "turtle", name: "Lumi", src: "avatars/turtle.png?v=2" },
+  { id: "cockatoo", name: "Koki", src: "avatars/cockatoo.png?v=2" },
+  { id: "koala", name: "Koda", src: "avatars/koala.png?v=2" },
+  { id: "platypus", name: "Paddy", src: "avatars/platypus.png?v=2" },
+  { id: "kookaburra", name: "Kiki", src: "avatars/kookaburra.png?v=2" },
+  { id: "magpie", name: "Maggie", src: "avatars/magpie.png?v=2" },
+  { id: "kangaroo", name: "Roo", src: "avatars/kangaroo.png?v=2" },
+  { id: "wallaby", name: "Wally", src: "avatars/wallaby.png?v=2" }
 ];
 function avatarById(id){
   for (let i = 0; i < AVATARS.length; i++) if (AVATARS[i].id === id) return AVATARS[i];
