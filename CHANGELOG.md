@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.129.0] — 2026-12-25 AEDT — A made-up score never counts
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.128.0). **Asked by:** the owner, 25 Dec 2026: close the gap where a player in a room can fake their own score. **Files:** fair.js (NEW), fast-victorious.html, stamp.html, tests/check-v21290.js (NEW). No Firebase change, no change to the games' rules or points.
+
+- **Fast & Victorious:** the words a player typed always travelled with their result, but every page believed the score written beside them. Now each page marks the words itself. 100% claimed on three words shows, and earns, three words. A time too short to type them in becomes the time the result arrived.
+- **Stamp the Word:** points can't pass what the words and verses stamped so far are worth at best, and words can't come faster than ten a second.
+- **Honest players:** nothing changes. Only a claim that is too high is cut, the limits are past the fastest typists, and nobody is accused.
+- **What it can't see:** pasting the passage instead of typing it, a false number that is still possible, and somebody writing over the points table itself, the match settings or another seat. Those need the database rules.
+- **Check:** `check-v21290` runs fair.js with the games' own marking and points, English and Korean: false scores are cut, honest ones stay to the letter.
+
+---
+
 ## 🚀 [2.128.0] — 2026-12-25 AEDT — Korean visitors start in the Korean Bible everywhere
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.127.0). **Asked by:** the owner, 25 Dec 2026: "elements that can be the same … should be the same between the relevant parts of the site". **Files:** origin.html, stamp.html, fast-victorious.html, tests/check-v21280.js (NEW).
