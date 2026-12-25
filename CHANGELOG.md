@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.126.0] — 2026-12-25 AEDT — One slip loses nothing, and Origin's "?" helps on a phone
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.125.0). **Found by:** the first-time visitor check, going for one goal per page. **Files:** app-common.js, stamp.html, fast-victorious.html, origin.html, app.css, tests/check-v21260.js (NEW), check-v2890. EN + KO.
+
+- **Fixed (Stamp the Word, Fast & Victorious):** in a round alone, ✕ threw away everything typed at the first touch, and it sits right beside the sound button. It asks once now, "Keep going" or "Leave", the same in both games. With nothing typed, or a whole passage that is kept anyway, it leaves at once. In a room nothing changes: Back to the round is there.
+- **Fixed (Origin, phones):** "?" listed keyboard shortcuts on a device without keys. It says what each part of the screen does instead: the covered words, the arrows, 123, Sealed, Randomise, + and −. Computers keep the shortcuts.
+- **Fixed (Stamp the Word, phones):** "Type the missing word…" was cut off in its box.
+- **Check:** `tests/check-v21260.js`.
+- No Firebase change.
+
+---
+
 ## 🚀 [2.125.0] — 2026-12-25 AEDT — Becoming friends and playing together, tried by tapping only
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.124.0). **Asked by:** the owner, 25 Dec 2026: "ensure the audits and self checks catches ux ui issues like this before I need to catch it". **Files:** friends.html, app-common.js, app.css, game-frame.css, stamp.html, fast-victorious.html, tests/check-v21250.js (NEW). EN + KO.

@@ -1053,6 +1053,11 @@ html[data-theme="dark"] .kb-toast-dismiss { color: #4C9AFF; background: #1B2A3A;
 .kb-toast kbd svg { width: 15px; height: 15px; display: block; fill: currentColor; }
 .kbd-pair kbd svg { width: 13px; height: 13px; }
 
+.kb-touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .kb-keys { display: none; } .kb-touch { display: block; } }
+.kb-touch kbd { width: auto; min-width: 24px; padding-left: 7px; padding-right: 7px; white-space: nowrap; }
+.kb-touch .kb-bar { width: 44px; height: 18px; background: #101418; border-color: #101418; }
+html[data-theme="dark"] .kb-touch .kb-bar { background: #3D7BD0; border-color: #3D7BD0; }
 .kb-toast-foot {
   margin-top: 0.9rem;
   padding-top: 0.7rem;
@@ -1920,21 +1925,21 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.125.0">
-<script src="grand.js?v=2.125.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.125.0">
-<link rel="stylesheet" href="icons.css?v=2.125.0">
-<script src="icons.js?v=2.125.0"></script>
-<script src="ach-toast.js?v=2.125.0"></script>
-<script src="nav-groups.js?v=2.125.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.126.0">
+<script src="grand.js?v=2.126.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.126.0">
+<link rel="stylesheet" href="icons.css?v=2.126.0">
+<script src="icons.js?v=2.126.0"></script>
+<script src="ach-toast.js?v=2.126.0"></script>
+<script src="nav-groups.js?v=2.126.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.125.0">
-<link rel="stylesheet" href="status.css?v=2.125.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.125.0">
-<script src="sfx.js?v=2.125.0"></script>
-<script src="conn.js?v=2.125.0"></script>
-<script src="status.js?v=2.125.0"></script>
-<script src="liquid-glass.js?v=2.125.0" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.126.0">
+<link rel="stylesheet" href="status.css?v=2.126.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.126.0">
+<script src="sfx.js?v=2.126.0"></script>
+<script src="conn.js?v=2.126.0"></script>
+<script src="status.js?v=2.126.0"></script>
+<script src="liquid-glass.js?v=2.126.0" defer></script>
 </head>
 <body class="grand">
 
@@ -2018,7 +2023,7 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
         <button class="ctrl-btn" id="sealedToggle" data-i18n="org.sealedBtn">Sealed</button>
         <span class="tooltip-cloud" id="sealedTooltip"><button class="tooltip-close" aria-label="Close tooltip" data-i18n-aria="org.closeTooltip">&#10005;</button><span id="sealedTooltipText"></span></span>
       </span>
-      <button class="ctrl-btn help-btn" id="helpToggle" aria-label="Keyboard shortcuts" data-i18n-aria="org.kbShortcuts"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.05a3.05 3.05 0 1 1 4.05 2.88c-.65.23-1.05.84-1.05 1.53v.79" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17.35" r="1.2"/></svg></button>
+      <button class="ctrl-btn help-btn" id="helpToggle" aria-label="How it works" data-i18n-aria="org.howH"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.05a3.05 3.05 0 1 1 4.05 2.88c-.65.23-1.05.84-1.05 1.53v.79" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17.35" r="1.2"/></svg></button>
     </span>
   </div>
   <!-- v2.78.0 (the owner, 24 Dec 2026): one short line on what the chosen
@@ -2058,13 +2063,27 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
 
 <div class="kb-backdrop" id="kbBackdrop"></div>
 <div class="kb-toast" id="kbToast" role="dialog" aria-labelledby="kbToastTitle">
-  <div class="kb-toast-title" id="kbToastTitle" data-i18n="org.kbShortcuts">Keyboard shortcuts</div>
-  <div class="kb-toast-row"><kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 5.4a1 1 0 0 0-1.4 1.42L15.37 11H4.6a1 1 0 1 0 0 2h10.77l-3.57 3.58a1 1 0 1 0 1.4 1.42l5.3-5.3a1 1 0 0 0 0-1.4Z"/></svg></kbd><span data-i18n="org.kbRevealNext">Reveal next word/phrase</span></div>
-  <div class="kb-toast-row"><kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 5.4a1 1 0 0 1 1.4 1.42L8.63 11H19.4a1 1 0 1 1 0 2H8.63l3.57 3.58a1 1 0 1 1-1.4 1.42l-5.3-5.3a1 1 0 0 1 0-1.4Z"/></svg></kbd><span data-i18n="org.undoReveal">Undo last reveal</span></div>
-  <div class="kb-toast-row"><kbd>R</kbd><span data-i18n="org.kbRandomise">Randomise the chapter</span></div>
-  <div class="kb-toast-row"><span class="kbd-pair"><kbd><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.9 10.6a2.1 2.1 0 1 0-2.02 2.72c.5 0 .78.15.62.62-.2.6-.72 1.2-1.3 1.58-.5.33-.13 1 .42.78 1.5-.6 2.6-2.1 2.6-4.1a4.4 4.4 0 0 0-.32-1.6Z"/></svg></kbd><kbd><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.1"/></svg></kbd></span><span data-i18n="org.kbPrevNext">Previous/Next chapter</span></div>
+  <!-- v2.126.0: a phone has no keys, so there it says what each part of the
+       screen does instead (the "?" used to show keyboard shortcuts there too). -->
+  <div class="kb-keys">
+    <div class="kb-toast-title" id="kbToastTitle" data-i18n="org.kbShortcuts">Keyboard shortcuts</div>
+    <div class="kb-toast-row"><kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 5.4a1 1 0 0 0-1.4 1.42L15.37 11H4.6a1 1 0 1 0 0 2h10.77l-3.57 3.58a1 1 0 1 0 1.4 1.42l5.3-5.3a1 1 0 0 0 0-1.4Z"/></svg></kbd><span data-i18n="org.kbRevealNext">Reveal next word/phrase</span></div>
+    <div class="kb-toast-row"><kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 5.4a1 1 0 0 1 1.4 1.42L8.63 11H19.4a1 1 0 1 1 0 2H8.63l3.57 3.58a1 1 0 1 1-1.4 1.42l-5.3-5.3a1 1 0 0 1 0-1.4Z"/></svg></kbd><span data-i18n="org.undoReveal">Undo last reveal</span></div>
+    <div class="kb-toast-row"><kbd>R</kbd><span data-i18n="org.kbRandomise">Randomise the chapter</span></div>
+    <div class="kb-toast-row"><span class="kbd-pair"><kbd><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.9 10.6a2.1 2.1 0 1 0-2.02 2.72c.5 0 .78.15.62.62-.2.6-.72 1.2-1.3 1.58-.5.33-.13 1 .42.78 1.5-.6 2.6-2.1 2.6-4.1a4.4 4.4 0 0 0-.32-1.6Z"/></svg></kbd><kbd><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.1"/></svg></kbd></span><span data-i18n="org.kbPrevNext">Previous/Next chapter</span></div>
+  </div>
+  <div class="kb-touch">
+    <div class="kb-toast-title" data-i18n="org.howH">How it works</div>
+    <div class="kb-toast-row"><kbd class="kb-bar" aria-hidden="true"></kbd><span data-i18n="org.howTap">Tap a covered word to see it</span></div>
+    <div class="kb-toast-row"><span class="kbd-pair"><kbd>→</kbd><kbd>←</kbd></span><span data-i18n="org.howNext">See the next word, or hide it again</span></div>
+    <div class="kb-toast-row"><kbd>123</kbd><span data-i18n="org.howCount">Show how many words are under each cover</span></div>
+    <div class="kb-toast-row"><kbd data-i18n="org.sealedBtn">Sealed</kbd><span data-i18n="org.howSealed">Hide every word</span></div>
+    <div class="kb-toast-row"><kbd data-i18n="org.randomiseBtn">Randomise</kbd><span data-i18n="org.howRandom">Hide other words</span></div>
+    <div class="kb-toast-row"><span class="kbd-pair"><kbd>+</kbd><kbd>−</kbd></span><span data-i18n="org.howZoom">Bigger or smaller letters</span></div>
+  </div>
   <button class="kb-toast-dismiss" id="kbToastGo" data-i18n="org.kbBegin">Let’s begin!</button>
-  <div class="kb-toast-foot"><span data-i18n="org.kbFootPre">Press </span><kbd>?</kbd><span data-i18n="org.kbFootPost"> to see this again</span></div>
+  <div class="kb-toast-foot kb-keys"><span data-i18n="org.kbFootPre">Press </span><kbd>?</kbd><span data-i18n="org.kbFootPost"> to see this again</span></div>
+  <div class="kb-toast-foot kb-touch" data-i18n="org.howFoot">Tap ? to see this again</div>
 </div>
 <div class="reveal-shield" id="revealShield" aria-hidden="true">
   <span class="rs-layer rs-l1"></span>
@@ -2247,6 +2266,14 @@ var TP_STRINGS = {
   "org.kbRandomise": { en: "Randomise the chapter", ko: "장을 무작위로" },
   "org.kbPrevNext": { en: "Previous/Next chapter", ko: "이전/다음 장" },
   "org.kbBegin": { en: "Let’s begin!", ko: "시작해요!" },
+  "org.howH": { en: "How it works", ko: "사용 방법" },
+  "org.howTap": { en: "Tap a covered word to see it", ko: "가려진 단어를 누르면 보여요" },
+  "org.howNext": { en: "See the next word, or hide it again", ko: "다음 단어 보기, 다시 가리기" },
+  "org.howCount": { en: "Show how many words are under each cover", ko: "가려진 곳마다 단어 수 보기" },
+  "org.howSealed": { en: "Hide every word", ko: "모든 단어 가리기" },
+  "org.howRandom": { en: "Hide other words", ko: "다른 단어 가리기" },
+  "org.howZoom": { en: "Bigger or smaller letters", ko: "글자 크게, 작게" },
+  "org.howFoot": { en: "Tap ? to see this again", ko: "다시 보려면 ?를 누르세요" },
   "org.kbFootPre": { en: "Press ", ko: "다시 보려면 " },
   "org.kbFootPost": { en: " to see this again", ko: "를 누르세요" },
   "org.saved": { en: "✓ Saved", ko: "✓ 저장됨" },
@@ -4225,7 +4252,7 @@ init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.125.0"></script>
+<script src="safe.js?v=2.126.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──

@@ -30,7 +30,7 @@ check("Next round acts only from a result (double tap)", /soloPhase !== "result"
   check(n + ": Leave pill on waiting and results", on("round", "waiting") && on("results") && on("result"));
   check(n + ": placement agrees", !ctx.sdPlacements("round", "recite", false).leaveWrap && !ctx.sdPlacements("recite", "", false).leaveWrap &&
     ctx.sdPlacements("round", "waiting", false).leaveWrap === "main" && ctx.sdPlacements("result", "", false).leaveWrap === "main");
-  check(n + ": the round bar still has its ✕", /id="roundExitBtn"/.test(src) && /\$\("roundExitBtn"\)\.addEventListener\("click", roundExit\)/.test(src));
+  check(n + ": the round bar still has its ✕", /id="roundExitBtn"/.test(src) && /\$\("roundExitBtn"\)\.addEventListener\("click", function\(\)\{[\s\S]{0,500}else roundExit\(\);/.test(src));
   ctx.mpState.active = false;
   const cd = ctx.sdPlacements("countdown", "", true);
   check(n + ": a solo count-in places only the count", Object.keys(cd).join() === "countdownPanel");

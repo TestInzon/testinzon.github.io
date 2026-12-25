@@ -3639,6 +3639,9 @@ const RRG_STRINGS = {
   "sd.enterName":      { en: "Please enter your display name first.", ko: "먼저 표시 이름을 입력해 주세요." },
   "sd.nameNotAllowed": { en: "That name isn’t allowed — please choose another.", ko: "쓸 수 없는 이름이에요 — 다른 이름을 정해 주세요." },
   "sd.createFailed":   { en: "A room could not be created just then. Please check your connection and try again.", ko: "방금 방을 만들지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
+  "sd.leaveRoundAsk": { en: "Leave this round? What you've done in it won't be kept.", ko: "이 라운드에서 나갈까요? 지금까지 한 것은 저장되지 않아요." },
+  "sd.leaveRoundYes": { en: "Leave", ko: "나가기" },
+  "sd.leaveRoundNo":  { en: "Keep going", ko: "계속하기" },
   "sd.guestLimit":     { en: "Too many new players joined from this network in the last hour. Switch from Wi-Fi to mobile data, or the other way round, and try again. If you have an account, sign in.", ko: "지난 한 시간 동안 이 네트워크에서 새로 들어온 사람이 너무 많아요. 와이파이는 모바일 데이터로, 모바일 데이터는 와이파이로 바꿔서 다시 시도해 주세요. 계정이 있으면 로그인해 주세요." },
   "sd.enterCode":      { en: "Please enter the six-character room code exactly as the host gave it to you.", ko: "호스트가 알려 준 여섯 자리 방 코드를 정확히 입력해 주세요." },
   "sd.codeNotFound":   { en: "That room code was not found. Check the code and try again.", ko: "그 방 코드를 찾을 수 없어요. 코드를 확인하고 다시 시도해 주세요." },
@@ -3924,7 +3927,7 @@ const RRG_STRINGS = {
   "st.matchBoard":     { en: "Match points", ko: "경기 점수" },
   "st.noPointsYet":    { en: "No points yet — the board fills as the rounds land.", ko: "아직 점수가 없어요 — 라운드가 끝나면 게시판이 채워져요." },
   "st.roundH":         { en: "Stamp the words", ko: "단어를 찍으세요" },
-  "st.inputPh":        { en: "Type the missing word…", ko: "빠진 단어를 입력하세요…" },
+  "st.inputPh":        { en: "Type the word…", ko: "단어를 입력하세요…" },
   "st.stampBtn":       { en: "Stamp", ko: "찍기" },
   "st.skipBtn":        { en: "Skip verse", ko: "구절 건너뛰기" },
   "st.firstStamp":     { en: "{name} stamped that verse first!", ko: "{name}님이 그 구절을 가장 먼저 완성했어요!" },
@@ -4185,6 +4188,14 @@ const RRG_STRINGS = {
   "org.kbRandomise":   { en: "Randomise the chapter", ko: "장을 무작위로" },
   "org.kbPrevNext":    { en: "Previous/Next chapter", ko: "이전/다음 장" },
   "org.kbBegin":       { en: "Let’s begin!", ko: "시작해요!" },
+  "org.howH": { en: "How it works", ko: "사용 방법" },
+  "org.howTap": { en: "Tap a covered word to see it", ko: "가려진 단어를 누르면 보여요" },
+  "org.howNext": { en: "See the next word, or hide it again", ko: "다음 단어 보기, 다시 가리기" },
+  "org.howCount": { en: "Show how many words are under each cover", ko: "가려진 곳마다 단어 수 보기" },
+  "org.howSealed": { en: "Hide every word", ko: "모든 단어 가리기" },
+  "org.howRandom": { en: "Hide other words", ko: "다른 단어 가리기" },
+  "org.howZoom": { en: "Bigger or smaller letters", ko: "글자 크게, 작게" },
+  "org.howFoot": { en: "Tap ? to see this again", ko: "다시 보려면 ?를 누르세요" },
   "org.kbFootPre":     { en: "Press ", ko: "다시 보려면 " },
   "org.kbFootPost":    { en: " to see this again", ko: "를 누르세요" },
   "org.saved":         { en: "✓ Saved", ko: "✓ 저장됨" },
@@ -5246,6 +5257,29 @@ RRG.seatId = function(){
   const done = function(){ rrgSeatAsk = null; };
   rrgSeatAsk.then(done, done);
   return rrgSeatAsk;
+};
+// v2.126.0: ✕ sits beside the sound button, and in a round alone one slip threw
+// everything typed away. It asks once when there is something to lose; the same
+// in every game. In a room nothing is lost: Back to the round is there.
+RRG.askLeaveRound = function(onLeave){
+  const bar = $("roundbar"), was = $("leaveRoundAsk");
+  if (was){ was.remove(); return; }
+  const box = document.createElement("div");
+  box.id = "leaveRoundAsk"; box.className = "leave-round-ask"; box.setAttribute("role", "alertdialog"); box.setAttribute("aria-labelledby", "leaveRoundQ");
+  box.innerHTML = '<p id="leaveRoundQ" data-i18n="sd.leaveRoundAsk">' + escapeHTML(rrgT("sd.leaveRoundAsk")) + '</p><div class="btn-row"><button type="button" class="primary" data-lr="no" data-i18n="sd.leaveRoundNo">' +
+    escapeHTML(rrgT("sd.leaveRoundNo")) + '</button><button type="button" class="danger" data-lr="yes" data-i18n="sd.leaveRoundYes">' + escapeHTML(rrgT("sd.leaveRoundYes")) + "</button></div>";
+  const back = document.activeElement;
+  const close = function(){ box.remove(); document.removeEventListener("keydown", onKey, true); };
+  const onKey = function(e){ if (e.key === "Escape"){ e.stopPropagation(); close(); } };
+  box.addEventListener("click", function(e){
+    const b = e.target.closest && e.target.closest("[data-lr]"); if (!b) return;
+    close();
+    if (b.getAttribute("data-lr") === "yes") onLeave();
+    else if (back && back.isConnected && back.id !== "roundExitBtn") try { back.focus({ preventScroll: true }); } catch(err){}
+  });
+  document.addEventListener("keydown", onKey, true);
+  bar.parentNode.insertBefore(box, bar.nextSibling);
+  box.querySelector("[data-lr]").focus({ preventScroll: true });
 };
 // Why a room could not be opened or joined: the page's own words, unless this
 // guest got no id because the network has used up its new ones for the hour.
