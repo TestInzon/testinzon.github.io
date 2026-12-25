@@ -241,9 +241,11 @@ const DYN = [
   [/^theme\./, /RRG\.t\("theme\." \+/],                     // settings theme status
   [/^nav\./, /rrgT\("nav\." \+ key\)/],                      // game title card
   [/^game\.\w+\.desc$/, /rrgT\("game\." \+ key \+ "\.desc"\)/],
-  [/^sd\.(diff|botBadge)\./, /RRG\.t\("sd\.(diff|botBadge)\." \+/]
+  [/^sd\.(diff|botBadge)\./, /RRG\.t\("sd\.(diff|botBadge)\." \+/],
+  [/^imp3d\.(study|village)$/, /T\('imp3d\.' \+/]   // the places of Impostor's 3D film
 ];
-const allCode = PAGES.concat(SCRIPTS).map(f => SRC[f]).join("\n");
+const FILM = fs.readdirSync(path.join(root, "impostor-3d")).filter(f => /\.js$/.test(f)).map(f => fs.readFileSync(path.join(root, "impostor-3d", f), "utf8")).join("\n"); // Impostor's 3D film (v2.149.0)
+const allCode = PAGES.concat(SCRIPTS).map(f => SRC[f]).join("\n") + "\n" + FILM;
 DYN.forEach(([, builder]) => check("dynamic string builder still exists: " + builder, builder.test(allCode)));
 const appKeys = Object.keys(dict);
 const unusedKeys = appKeys.filter(k => {
@@ -251,7 +253,7 @@ const unusedKeys = appKeys.filter(k => {
   const esc = k.replace(/\./g, "\\.");
   const def = new RegExp('^\\s*"?' + esc + '"?\\s*:\\s*\\{', "gm");
   const use = new RegExp('["\'`]' + esc + '["\'`]');
-  return !PAGES.concat(SCRIPTS).some(f => use.test(SRC[f].replace(def, "")));
+  return !PAGES.concat(SCRIPTS).some(f => use.test(SRC[f].replace(def, ""))) && !use.test(FILM);
 });
 // Left by the v2.64.0 lobby rebuild (another thread's work, reported to it):
 const KNOWN_UNUSED_STRINGS = ["sd.lobbyH", "sd.sessionBoard", "sd.startMatch", "sd.roomPassage", "sd.matchLobby", "sd.changePassage", "sd.liveCounterSub", "st.matchBoard"];
@@ -265,7 +267,7 @@ KNOWN_UNUSED_STRINGS.forEach(k => { if (unusedKeys.indexOf(k) === -1) knownGone(
 const CSS_FILES = fs.readdirSync(root).filter(f => /\.css$/.test(f));
 const cssText = CSS_FILES.map(f => read(f)).concat(PAGES.map(f => (SRC[f].match(/<style[^>]*>[\s\S]*?<\/style>/g) || []).join("\n"))).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
 const strip = t => t.replace(/<!--[\s\S]*?-->/g, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[\s;{}(,])\/\/[^\n]*/g, "$1").replace(/<style[^>]*>[\s\S]*?<\/style>/g, "");
-const codeText = PAGES.concat(SCRIPTS).map(f => strip(SRC[f])).join("\n");
+const codeText = PAGES.concat(SCRIPTS).map(f => strip(SRC[f])).join("\n") + "\n" + FILM;
 const dynPrefixes = [];
 codeText.replace(/["'][^"'\n]*?([a-z][\w-]*-)["']\s*\+/g, (m0, p) => { dynPrefixes.push(p); return m0; });
 const sels = {};

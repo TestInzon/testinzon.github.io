@@ -73,8 +73,8 @@ const clips = [...cine.slice(cine.indexOf("const CLIPS"), cine.indexOf("const BE
 check("every sound has its file, light enough for a phone (" + clips.length + ")", clips.length >= 13 && clips.concat(beds.map(b => b[1])).every(c => { const n = fs.statSync(path.join(root, "assets/sfx", c + ".mp3")).size; return n > 2000 && n < 200000; }));
 const maker = read("tools/impostor-sounds.py");
 check("each loop is as long as the page says", beds.length === 2 && beds.every(b => maker.includes("exactly " + b[2] + " s")) && maker.includes("32*B*SR") && maker.includes("12*SR"));
-check("the loop follows the music switch, the rest the effects", /musicPrefMuted\(\) \|\| !musicPrefEnabled\(\)/.test(cine) && /g\.connect\(c\.destination\)/.test(sfx.slice(sfx.indexOf("function bedSync"), sfx.indexOf("function stopClip"))));
-check("a hidden tab is silent", /document\.hidden \|\| document\.prerendering \? null : bedWant/.test(sfx) && /visibilitychange", function\(\)\{ bedSync\(\); \}/.test(sfx));
+check("the loop follows the music switch, the rest the effects", /musicPrefMuted\(\) \|\| !musicPrefEnabled\(\)/.test(cine) && /g\.connect\(effects \? master : c\.destination\)/.test(sfx) && /bedLoop = loop\(false\), ambLoop = loop\(true\)/.test(sfx));
+check("a hidden tab is silent", /document\.hidden \|\| document\.prerendering \|\| \(effects && !enabled\(\)\) \? null : want/.test(sfx) && /visibilitychange", sync\)/.test(sfx));
 check("reduced motion keeps the ticks still", /\.imp-seat\.done, [^{]*\.cine-mood/.test(css));
 console.log("check-v21190: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

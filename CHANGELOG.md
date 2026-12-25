@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.149.0] — 2026-12-25 AEDT — Impostor in 3D: vote on the place, and a camera that directs the round
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "a 3D camera direction, so it feels like you're watching like a proper game, like a directed TV show", players "vote which environment", with "a live preview", places that are "very lively", clothes "themed to the environments" and to the character, a "clash" for a tie, and "let's place everything straight away into the test GitHub". **Files:** impostor-3d/ (NEW: nine files), impostor-3d.css (NEW), assets/places/ (NEW), assets/sfx/i3-*.mp3 (NEW, 18), tools/impostor-3d-sounds.py (NEW), impostor.html, impostor-cine.js, sfx.js, app-common.js, tests/check-v21490.js (NEW), check-v2-consistency, check-v21300. EN + KO. No Firebase change.
+
+- **New in the lobby:** "Where shall we play?" Tap a place to see it live, with everyone in the room at the table, and to vote for it. The most votes win. Level votes clash on the screen and one is drawn; every device works out the same one. The first two places are the detective's room and the village square; five more follow (library, night train, snowy lodge, Harbour Bridge, forest camp).
+- **New in the round:** the ten characters sit at the table in clothes for the place, and the camera follows the round: the cards land, everyone writes, each clue is held up close, it turns to whoever talks, votes run as red string, a slow turn round the one the room chose, and the end. Cinematic mode adds the night, the morning, whoever is silenced (a crossed-out speech bubble) and whoever leaves (a hop away from the table). Fast mode has quick cuts and one look at the place.
+- **While people wait:** slow looks from the sky and close up, animals walking by, birds, a train, lamps, weather. Never over a clue, the writing, the vote or the clock.
+- **A tied vote:** the tied players push each other about, all alike, until the one drawn breaks through.
+- **It can't give the impostor away:** the film isn't told who it is until the card turns. The same round drawn with and without the impostor in that seat is the same to the last dot until then, in both places.
+- **Slow devices:** half the detail, then single pictures, then the game as it was before, chosen by how fast the device draws. With less movement asked for, the pictures stand still. Without 3D nothing of this shows.
+- **Longer by a little, in Cinematic:** the opening shows the place for 3 seconds before the cards (a tap skips it), and the verdict takes about 2 seconds more.
+- **Sounds:** made by tools/impostor-3d-sounds.py. They follow the effects' switch and volume, under the music and the narrator.
+- **Not known:** how it runs on real phones, and how it sounds to a person.
+- **Check:** `tests/check-v21490.js`: 28 checks.
+
+---
 ## 🚀 [2.147.0] — 2026-12-25 AEDT — A score never flashes a wrong number on its way up
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.146.0). **Found by:** playing Stamp the Word on Test for its achievements: the score showed "-45183" for a moment before it landed on 1645. **Files:** stamp-film.js, stamp.html, fast-victorious.html, tests/check-v21470.js (NEW). No Firebase change.

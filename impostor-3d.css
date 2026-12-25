@@ -1,0 +1,81 @@
+/* impostor-3d.css — the 3D film's window, the vote on the place, and the film behind a scene.
+   Loaded by impostor.html only. Motion is transform, opacity and clip-path alone. */
+#imp3d{ scroll-margin-top:78px; min-width:0; }
+#impRoundPanel > #imp3d{ margin-bottom:16px; }
+#imp3d[hidden], #imp3dFull[hidden], #imp3dVote[hidden], .i3-bands[hidden]{ display:none; }
+.i3-win{ position:relative; overflow:hidden; background:#0D0918; border-radius:18px; border:2px solid var(--ink-line, #12081F); box-sizing:border-box; height:clamp(190px, 56vw, 300px); }
+html[data-theme="dark"] .i3-win{ border-color:#000; }
+@media (max-width:1099px){ #lobbyPanel.lv3 #imp3d{ grid-area:place; } #stageRoot[data-stage="pregame"] #lobbyPanel.lv3:has(#imp3d:not([hidden])){ grid-template-areas:"title" "place" "players" "settings" "code" "chat"; } }
+#stageRoot[data-stage="round"] .i3-win{ height:clamp(170px, 50vw, 290px); }
+#stageRoot[data-beat="reveal"] .i3-win{ height:clamp(250px, 78vw, 400px); }
+.i3-view, .i3-film, .i3-canvas, .i3-still, .i3-tags, .i3-bands{ position:absolute; inset:0; }
+.i3-still{ width:100%; height:100%; object-fit:cover; }
+.i3-film{ opacity:0; transition:opacity .35s ease; overflow:hidden; pointer-events:none; }
+.i3-film.on{ opacity:1; }
+.i3-canvas canvas{ display:block; width:100% !important; height:100% !important; }
+/* while people talk the picture stays in view: the camera turns to whoever speaks. Not over the keys of a phone. */
+#stageRoot[data-beat="debate"] #imp3d{ position:sticky; top:66px; z-index:3; }
+#stageRoot[data-beat="debate"] .i3-win{ height:132px; }
+@media (min-width:700px){ #stageRoot[data-beat="debate"] .i3-win{ height:min(230px, 32vh); } }
+#stageRoot[data-beat="debate"] .i3-cap{ bottom:6px; padding:4px 12px 5px; } #stageRoot[data-beat="debate"] .i3-cap b{ display:inline; margin-right:8px; }
+#stageRoot[data-beat="debate"] .i3-cap q{ display:inline; font-size:1rem; font-weight:700; }
+/* the clues to talk about come first, right under the picture; the twelve words and the card after them, as in the vote */
+.i3 #stageRoot[data-beat="debate"] #impRoundArea:not(.hidden){ display:flex; flex-direction:column; scroll-margin-top:216px; }
+.i3 #stageRoot[data-beat="debate"] :is(#impCategoryLine, #impGrid, #impRevealBox){ order:5; }
+@media (min-width:700px){ .i3 #stageRoot[data-beat="debate"] #impRoundArea{ scroll-margin-top:310px; } }
+@media (pointer:coarse){ #stageRoot[data-beat="debate"] #impRoundPanel:has(input:focus) #imp3d{ position:static; } }
+@media (max-height:560px){ #stageRoot[data-beat="debate"] #imp3d{ position:static; } }
+/* words over the picture */
+.i3-plate{ position:absolute; left:12px; top:12px; padding:5px 12px; border-radius:999px; background:rgba(10,8,24,.72); color:#FFF; font-size:.86rem; font-weight:700; max-width:calc(100% - 84px); }
+#stageRoot[data-stage="round"] .i3-plate, #imp3dFull .i3-plate{ display:none; }
+.i3-tags span{ position:absolute; left:0; top:0; max-width:84px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:1px 8px; border-radius:999px; background:rgba(10,8,24,.72); color:#FFF; font-size:.78rem; font-weight:700; will-change:transform; }
+.i3-tags span.me{ background:#FFD24A; color:#1B1230; }
+.i3-cap{ position:absolute; left:50%; bottom:10px; width:max-content; max-width:calc(100% - 24px); box-sizing:border-box; transform:translateX(-50%); opacity:0; text-align:center; padding:8px 16px 9px; border-radius:16px; background:rgba(10,8,24,.86); color:#FFF; }
+.i3-cap.up{ opacity:1; animation:i3Cap .32s cubic-bezier(.2,.9,.3,1.1); }
+.i3-cap b{ display:block; font-size:.92rem; color:#FFD24A; overflow-wrap:anywhere; }
+.i3-cap q{ display:block; quotes:"\201C" "\201D"; font-size:clamp(1.15rem, 5.2vw, 1.7rem); font-weight:800; line-height:1.2; overflow-wrap:anywhere; text-wrap:balance; }
+.i3-cap small{ font-size:.8rem; color:#C9D3EE; } .i3-cap small:empty{ display:none; }
+@keyframes i3Cap{ from{ opacity:0; transform:translate(-50%, 16px); } }
+.i3-bands b{ position:absolute; left:0; top:0; width:100%; text-align:center; font-size:clamp(1.3rem, 6vw, 2.2rem); font-weight:800; color:#FFF; text-shadow:0 2px 0 #12081F, 0 0 14px #12081F, 0 0 4px #12081F; }
+/* the vote on the place: every choice always in view, with who chose it */
+.i3-vote{ padding:12px 0 0; }
+.i3-ask{ margin:0 0 8px; font-weight:700; }
+.i3-places{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }
+body.imp-page #stageMain .i3-places .i3-place, body.imp-page #stageMain .i3-places .i3-place:hover{ position:relative; display:flex; flex-direction:column; align-items:stretch; padding:0; margin:0; min-height:0; overflow:hidden; border-radius:16px; border:3px solid var(--border-strong); background:var(--inset); color:var(--ink); text-align:left; }
+body.imp-page #stageMain .i3-places .i3-place.mine{ border-color:var(--accent); }
+.i3-place img{ display:block; } .i3-place > img{ width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
+.i3-place b{ padding:7px 10px 8px; font-size:.92rem; line-height:1.25; }
+.i3-place.mine b{ background:var(--accent); color:var(--on-accent); }
+.i3-n{ position:absolute; right:6px; top:6px; display:flex; align-items:center; }
+.i3-n .avatar-img{ width:26px; height:26px; border-radius:50%; border:2px solid #FFF; margin-left:-9px; }
+.i3-n i{ font-style:normal; font-weight:800; font-size:.86rem; min-width:26px; height:26px; line-height:26px; text-align:center; border-radius:999px; background:#FFD24A; color:#1B1230; margin-left:-6px; padding:0 5px; box-sizing:border-box; z-index:1; }
+/* the clue is shown in the picture: the page's own card stays for screen readers */
+.i3 #impSpot:not(.hidden){ position:absolute; width:1px; height:1px; min-height:0; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); }
+/* behind a scene */
+#imp3dFull{ position:fixed; inset:0; z-index:1499; background:#0D0918; overflow:hidden; }
+#imp3dFull > .i3-still{ filter:brightness(.6); }
+.cine.film.solid, .cine.film.soft{ background:none; }
+.cine.film::after{ display:none; }
+.cine.film .cine-rays{ display:none; }
+.cine.film::before{ content:""; position:absolute; inset:0; z-index:0; background:linear-gradient(180deg, rgba(8,5,20,.72) 0%, rgba(8,5,20,0) 30%, rgba(8,5,20,0) 58%, rgba(8,5,20,.78) 100%); }
+.cine.film .cine-scene{ height:calc(100dvh - 2 * clamp(34px, 7vh, 72px)); max-height:none; justify-content:flex-start; padding:12px 0 92px; }   /* the narrator's subtitle has the lowest line */
+.cine.film .cine-line, .cine.film .cine-sub, .cine.film .cine-kicker{ text-shadow:0 2px 0 #12081F, 0 0 16px #12081F, 0 0 5px #12081F; }
+.cine.film .cine-sub, .cine.film .cine-guess, .cine.film .cine-tally{ margin-top:auto; }
+.cine.film .cine-guess ~ .cine-word{ margin-top:0; }
+.cine.film .cine-tally + .cine-sub{ margin-top:0; }
+.cine.film .cine-tally-row{ background:rgba(12,9,30,.8); min-height:44px; padding:4px 10px; } .cine.film .cine-tally-row.top{ background:#B3200F; }
+.cine.film .cine-tally-row > .avatar-img{ width:32px; height:32px; }
+.cine.film .cine-scene > .cine-card, .cine.film .cine-plate, .cine.film .cine-duel{ display:none; }   /* the picture shows it */
+.cine.film .cine-deal{ margin-top:auto; } .cine.film .cine-card{ --cw:min(46vw, 200px, 27vh); }
+.cine.film .cine-role .cine-word{ font-size:calc(var(--cw) * .118); }   /* the longest word stays whole on the smaller card */
+.cine.film .cine-under{ min-height:0; padding:10px 16px; border-radius:18px; background:rgba(8,5,20,.72); }
+.cine-title{ margin:auto 0 !important; } .cine-scene.is-title > :not(.cine-title){ display:none; } .cine-scene:not(.is-title) > .cine-title{ display:none; }
+.cine.film .cine-title{ animation:cineRise .5s cubic-bezier(.2,.8,.2,1) both; }
+/* the places' clash when their votes are level */
+.i3-clash{ position:fixed; inset:0; z-index:1502; overflow:hidden; background:#0D0918; transition:opacity .24s ease; } .i3-clash.out{ opacity:0; }
+.i3-clash > div{ position:absolute; inset:0; }
+.i3-clash img{ width:100%; height:100%; object-fit:cover; display:block; }
+.i3-clash b{ position:absolute; left:50%; top:0; width:92%; text-align:center; color:#FFF; font-size:clamp(1.6rem, 8vw, 3rem); font-weight:800; text-shadow:0 3px 0 #12081F, 0 0 16px #12081F, 0 0 5px #12081F; }
+@media (min-width:700px){ .i3-win{ height:min(330px, 46vh); } #stageRoot[data-stage="round"] .i3-win{ height:min(300px, 40vh); } #stageRoot[data-beat="reveal"] .i3-win{ height:min(420px, 56vh); } }
+@media (max-height:640px){ .i3-win, #stageRoot[data-stage="round"] .i3-win, #stageRoot[data-beat="reveal"] .i3-win{ height:44vh; } }
+@media (prefers-reduced-motion: reduce){ .i3-cap.up, .cine.film .cine-title{ animation:none; } .i3-film, .i3-clash{ transition:none; } }

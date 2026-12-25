@@ -168,22 +168,32 @@
   // Something for the moment the films before it are over.
   function cue(fn){ if (!now && !waiting.length) fn(); else waiting.push({ cue: fn }); }
 
+  // The 3D film (impostor-3d/game.js), when this device shows it, plays behind
+  // these scenes. They leave it a little more time, and tell it what is next.
+  function film(){ return !still() && window.Imp3D && window.Imp3D.live() ? window.Imp3D : null; }
+  function untilFlip(){ const s = now && now.steps.filter(function(x){ return x.flip && x.at > now.at; })[0]; return s ? s.at - now.at : 0; }
+
   // ── 1. The deal ──
   function deal(room){
-    const imp = room.imp || {};
+    const imp = room.imp || {}, open3d = film() ? window.Imp3D.opens() : null, wait = open3d ? open3d.ms : 0;
     const scene = {
       tone: "deal", opened: false,
-      html: '<p class="cine-kicker">' + esc(t("imp.cineRound", { round: room.round, name: impCategoryLabel(imp.categoryId, imp.categoryName) })) + '</p>' +
+      html: (open3d ? '<p class="cine-line big cine-title">' + esc(open3d.place) + "</p>" : "") + '<p class="cine-kicker">' + esc(t("imp.cineRound", { round: room.round, name: impCategoryLabel(imp.categoryId, imp.categoryName) })) + '</p>' +
         '<p class="cine-line">' + esc(t(imp.count > 1 ? "imp.cineTwo" : "imp.cineOne")) + '</p>' +
         '<button type="button" class="cine-deal" aria-label="' + esc(t("imp.showCard").replace(/<[^>]*>/g, "")) + '">' + cardHTML('<div class="cine-role"></div>', "role") + '</button>' +
         '<div class="cine-under"><p class="cine-hint">' + esc(t("imp.cineTap")) + '</p></div>',
       steps: [
-        { at: 0, fn: function(){ sfx("deal"); } },
-        { at: 900, fn: function(){ const b = part("cine-deal"); if (b){ b.classList.add("ready"); try { b.focus({ preventScroll: true }); } catch(e){} } } },
-        { at: 20000, key: true, fn: function(){ close(); } }   // left alone: the board still has "Show my card"
+        { at: open3d ? open3d.clash : 0, fn: function(){ sceneEl().classList.toggle("is-title", !!open3d); } },
+        { at: wait, fn: function(){ sceneEl().classList.remove("is-title"); sfx("deal"); } },
+        { at: wait + 900, fn: function(){ const b = part("cine-deal"); if (b){ b.classList.add("ready"); try { b.focus({ preventScroll: true }); } catch(e){} } } },
+        { at: wait + 20000, key: true, fn: function(){ close(); } }   // left alone: the board still has "Show my card"
       ],
       tap: function(){
-        if (!scene.opened){ if (scene.next >= 2 || still()) open(); return; }
+        if (!scene.opened){
+          if (scene.next < 2){ run(scene, 0); run(scene, 1); schedule(scene, wait); return; }   // straight to the card
+          if (scene.next >= 3 || still()) open();
+          return;
+        }
         if (performance.now() > scene.openedAt + 700) close();
       }
     };
@@ -240,7 +250,7 @@
     if (!cast) return;
     // Seat order, not row by row: the lead can change hands as they land.
     const order = seats.filter(function(v){ return votes[v]; }), gap = Math.min(330, 2300 / cast);
-    const steps = [{ at: 0, fn: function(){ sfx("hush"); } }];
+    const steps = [{ at: 0, fn: function(){ sfx("hush"); impMoment("count", { votes: votes }); } }];
     order.forEach(function(v, i){
       steps.push({ at: 500 + i * gap, fn: function(){
         const n = el().querySelector('[data-voter="' + i + '"]'); if (n) n.classList.add("on");
@@ -272,13 +282,13 @@
     const n = tied.length, order = tied.slice(), base = Math.max(8, n * 3), hops = base - base % n + order.indexOf(pick), steps = [];
     const light = function(i){ el().querySelectorAll(".cine-duel > span").forEach(function(x, k){ x.classList.toggle("lit", k === i); }); };
     let at = 950;
-    steps.push({ at: 0, fn: function(){ sfx("sting"); impMoment("tie", { pids: order, pick: pick }); } });
+    steps.push({ at: 0, fn: function(){ sfx("sting"); impMoment("tie", { pids: order, pick: pick, ms: untilFlip() }); } });
     for (let i = 0; i <= hops; i++){
       const k = i % n;
       steps.push({ at: Math.round(at), fn: function(){ light(k); sfx("tick"); } });
       at += 70 + 210 * Math.pow(i / hops, 2.4);
     }
-    steps.push({ at: Math.round(at + 80), key: true, fn: function(){
+    steps.push({ at: Math.round(at + 80), key: true, flip: true, fn: function(){
       light(order.indexOf(pick)); const d = part("cine-duel"); if (d) d.classList.add("done");
       again(part("cine-flash"), "on"); again(sceneEl(), "shake"); sfx("unmask");
       say("cine-sub", t("imp.cineDrawn", { name: impPlayerName(room, pick) }));
@@ -294,22 +304,22 @@
 
   // ── 3b. Someone is out, and the round goes on (two impostors) ──
   function banish(room, last){
-    const pid = last.accusedId, name = impPlayerName(room, pid), wolf = last.role === "impostor", left = (room.imp || {}).phase !== "results";
+    const more = film() ? 900 : 0, pid = last.accusedId, name = impPlayerName(room, pid), wolf = last.role === "impostor", left = (room.imp || {}).phase !== "results";
     const beat = function(){ sfx("heart"); again(part("cine-card"), "beat"); };
     play({
       restUntil: performance.now() + 700,
       html: '<p class="cine-line cine-in"></p>' + cardHTML(wolf ? wolfHTML() : '<div class="cine-role cine-clear">' + avatarHTML((room.players || {})[pid] || {}) + "</div>", wolf ? "" : "role") + '<div class="cine-plate"></div><p class="cine-sub"></p>',
       steps: [
         { at: 0, fn: function(){ sfx("hush"); } },
-        { at: 60, fn: function(){ say("cine-line", t("imp.cineChose", { name: name })); part("cine-plate").innerHTML = plateHTML(pid); again(part("cine-plate"), "cine-pop"); beat(); } },
+        { at: 60, fn: function(){ say("cine-line", t("imp.cineChose", { name: name })); part("cine-plate").innerHTML = plateHTML(pid); again(part("cine-plate"), "cine-pop"); beat(); impMoment("chosen", { pid: pid, ms: untilFlip() }); } },
         { at: 1200, fn: function(){ part("cine-card").classList.add("tremble"); beat(); } },
-        { at: 2100, key: true, fn: function(){
+        { at: 2100 + more, key: true, flip: true, fn: function(){
           impMoment(wolf ? "was-impostor" : "was-innocent", { pid: pid });
           if (wolf) flip(t("imp.cineOutImp", { name: name }), "hot");
           else { const c = part("cine-card"); c.classList.remove("tremble"); c.classList.add("is-open"); sfx("flip"); setTimeout(function(){ sfx("away"); }, 300); say("cine-line", t("imp.cineInnocent", { name: name }), "cold"); }
         } },
-        { at: 3200, fn: function(){ if (left) say("cine-sub", t(wolf ? "imp.cineOutImpSub" : (Object.keys((room.imp || {}).out || {}).some(function(o){ return room.imp.out[o].role === "impostor"; }) ? "imp.cineOutInnocentSub1" : "imp.cineOutInnocentSub"))); } },
-        { at: 4700, key: true, fn: function(){ close(); } }
+        { at: 3200 + more, fn: function(){ if (left && more) impMoment("out", { pid: pid }); if (left) say("cine-sub", t(wolf ? "imp.cineOutImpSub" : (Object.keys((room.imp || {}).out || {}).some(function(o){ return room.imp.out[o].role === "impostor"; }) ? "imp.cineOutInnocentSub1" : "imp.cineOutInnocentSub"))); } },
+        { at: 4700 + more * 2, key: true, fn: function(){ close(); } }
       ]
     });
   }
@@ -320,11 +330,11 @@
       restUntil: performance.now() + 700, done: done,
       html: '<p class="cine-line cine-in">' + esc(t("imp.cineTheyWere")) + "</p>" + cardHTML(wolfHTML()) + '<div class="cine-plate"></div><p class="cine-sub"></p>',
       steps: [
-        { at: 0, fn: function(){ sfx("hush"); } },
+        { at: 0, fn: function(){ sfx("hush"); impMoment("hunt"); } },
         { at: 900, fn: function(){ part("cine-card").classList.add("tremble"); sfx("heart"); } },
-        { at: 1900, key: true, fn: function(){ part("cine-plate").innerHTML = ids.map(plateHTML).join(""); again(part("cine-plate"), "cine-pop"); flip(names, "hot"); } },
+        { at: 1900, key: true, fn: function(){ impMoment("unmasked", { pids: ids }); part("cine-plate").innerHTML = ids.map(plateHTML).join(""); again(part("cine-plate"), "cine-pop"); flip(names, "hot"); } },
         { at: 3000, fn: function(){ say("cine-sub", t("imp.cineAway")); sfx("away"); impMoment("impostors-win"); } },
-        { at: 4800, key: true, fn: function(){ close(); } }
+        { at: film() ? 6400 : 4800, key: true, fn: function(){ close(); } }
       ]
     });
   }
@@ -355,29 +365,29 @@
     if (r.accusedId){
       steps.push({ at: at, fn: function(){
         say("cine-line", t("imp.cineChose", { name: impPlayerName(room, r.accusedId) }));
-        part("cine-plate").innerHTML = plateHTML(r.accusedId); again(part("cine-plate"), "cine-pop"); beat();
+        part("cine-plate").innerHTML = plateHTML(r.accusedId); again(part("cine-plate"), "cine-pop"); beat(); impMoment("chosen", { pid: r.accusedId, ms: untilFlip() });
       } });
-      at += 1100;
+      at += 1100 + (film() ? 1500 : 0);
       if (away){
-        steps.push({ at: at, key: true, fn: function(){
+        steps.push({ at: at, key: true, flip: true, fn: function(){
           say("cine-line", t("imp.cineInnocent", { name: impPlayerName(room, r.accusedId) }), "cold");
           part("cine-plate").classList.add("gone"); sfx("streakLost"); impMoment("was-innocent", { pid: r.accusedId });
         } });
         at += 1500;
-        steps.push({ at: at, fn: function(){ say("cine-line", t("imp.cineImpWas")); beat(); } });
+        steps.push({ at: at, fn: function(){ say("cine-line", t("imp.cineImpWas")); beat(); impMoment("hunt"); } });
         at += 1000;
       } else {
         steps.push({ at: at, fn: function(){ part("cine-card").classList.add("tremble"); beat(); } });
         at += 900;
       }
     }
-    steps.push({ at: at, key: true, fn: function(){
+    steps.push({ at: at, key: true, flip: true, fn: function(){
       if (away){ part("cine-plate").innerHTML = plateHTML(impId); again(part("cine-plate"), "cine-pop"); }
       flip(t(two ? "imp.cineOutImp" : "imp.cineWas", { name: name }), "hot");
       impMoment(away ? "impostors-win" : "was-impostor", { pid: impId });
     } });
     steps.push({ at: at + 1100, fn: function(){ say("cine-sub", t(away ? "imp.cineAway" : "imp.cineLast", { name: name })); if (away) sfx("away"); } });
-    steps.push({ at: at + 2700, key: true, fn: function(){ close(); } });
+    steps.push({ at: at + (away && film() ? 5400 : 2700), key: true, fn: function(){ close(); } });
     play({
       restUntil: performance.now() + 700, done: done, steps: steps,
       html: '<p class="cine-line cine-in">' + (counted ? "" : esc(t("imp.cineVoteIn"))) + "</p>" + cardHTML(wolfHTML()) +
@@ -397,14 +407,14 @@
         again(g, "cine-in"); sfx("stamp"); } },
       { at: 1500, fn: function(){ sfx("heart"); } },
       { at: 2300, key: true, fn: function(){
-        const g = part("cine-guess");
+        const g = part("cine-guess"); if (r.stealSuccess) impMoment("guess-right");
         if (r.stealSuccess){ g.classList.add("right"); root.classList.add("danger"); say("cine-line", t("imp.cineRight"), "hot"); again(part("cine-flash"), "on"); sfx("unmask"); }
         else { g.classList.add(picks.length ? "wrong" : "gone"); again(sceneEl(), "shake"); say("cine-line", t(picks.length ? "imp.cineWrong" : "imp.cineNoGuess"), "good"); sfx("stampBad"); }
       } }
     ];
     if (r.stealSuccess) steps.push({ at: 4300, key: true, fn: function(){ close(); } });
     else {
-      steps.push({ at: 3300, key: true, fn: function(){ say("cine-line", t("imp.cineWordWas")); say("cine-word", word); sfx("caught"); } });
+      steps.push({ at: 3300, key: true, fn: function(){ say("cine-line", t("imp.cineWordWas")); say("cine-word", word); sfx("caught"); impMoment("guess-wrong"); } });
       steps.push({ at: 5200, key: true, fn: function(){ close(); } });
     }
     play({

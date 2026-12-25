@@ -331,34 +331,41 @@
      tab and before the first touch, like everything here. The files hold
      their loop with a margin of itself at both ends, so where a browser
      starts reading makes no gap. */
-  var bedNow = null, bedWant = null;
-  function bed(name, vol, loopSec){
-    if (name && !/^[a-z0-9-]+$/.test(name)) return;
-    bedWant = name && vol > 0 ? { name: name, vol: Math.min(1, vol), sec: loopSec } : null;
-    bedSync();
+  /* v2.149.0: two of them. bed is music and follows the Music switch; amb is
+     the sound of a place (Impostor's rain, wind, fire) and follows the
+     effects' switch and volume, like every other sound of the scene. */
+  function loop(effects){
+    var on = null, want = null;
+    function set(name, vol, loopSec){
+      if (name && !/^[a-z0-9-]+$/.test(name)) return;
+      want = name && vol > 0 ? { name: name, vol: Math.min(1, vol), sec: loopSec } : null;
+      sync();
+    }
+    function sync(){
+      try {
+        var w = document.hidden || document.prerendering || (effects && !enabled()) ? null : want;
+        if (on && (!w || w.name !== on.name)){
+          var old = on; on = null;
+          old.g.gain.cancelScheduledValues(ctx.currentTime); old.g.gain.setTargetAtTime(0, ctx.currentTime, 0.25); old.s.stop(ctx.currentTime + 1.5);
+        }
+        if (!w || !unlocked) return;
+        var c = ensure(), key = clipKey(w.name); if (!c) return;
+        if (c.state === "suspended" && c.resume) { try { c.resume(); } catch(e){} }
+        if (!voiceBuf[key]){ if (voiceRaw[key]) voiceDecode(key, sync); else voiceFetch(key, sync); return; }
+        if (!on){
+          var s = c.createBufferSource(), g = c.createGain();
+          s.buffer = voiceBuf[key]; s.loop = true; s.loopStart = 0.2; s.loopEnd = 0.2 + w.sec;
+          g.gain.value = 0; s.connect(g); g.connect(effects ? master : c.destination); s.start(c.currentTime, 0.2);
+          on = { name: w.name, s: s, g: g, vol: -1 };
+        }
+        if (on.vol !== w.vol){ on.vol = w.vol; on.g.gain.cancelScheduledValues(c.currentTime); on.g.gain.setTargetAtTime(w.vol, c.currentTime, 0.35); }
+      } catch(e){}
+    }
+    document.addEventListener("visibilitychange", sync);
+    ["pointerdown", "keydown", "touchstart"].forEach(function(ev){ window.addEventListener(ev, function(){ if (want && !on) sync(); }, { capture: true, passive: true }); });
+    return { set: set, sync: sync, name: function(){ return on ? on.name : ""; } };
   }
-  function bedSync(){
-    try {
-      var w = document.hidden || document.prerendering ? null : bedWant;
-      if (bedNow && (!w || w.name !== bedNow.name)){
-        var old = bedNow; bedNow = null;
-        old.g.gain.cancelScheduledValues(ctx.currentTime); old.g.gain.setTargetAtTime(0, ctx.currentTime, 0.25); old.s.stop(ctx.currentTime + 1.5);
-      }
-      if (!w || !unlocked) return;
-      var c = ensure(), key = clipKey(w.name); if (!c) return;
-      if (c.state === "suspended" && c.resume) { try { c.resume(); } catch(e){} }
-      if (!voiceBuf[key]){ if (voiceRaw[key]) voiceDecode(key, bedSync); else voiceFetch(key, bedSync); return; }
-      if (!bedNow){
-        var s = c.createBufferSource(), g = c.createGain();
-        s.buffer = voiceBuf[key]; s.loop = true; s.loopStart = 0.2; s.loopEnd = 0.2 + w.sec;
-        g.gain.value = 0; s.connect(g); g.connect(c.destination); s.start(c.currentTime, 0.2);
-        bedNow = { name: w.name, s: s, g: g, vol: -1 };
-      }
-      if (bedNow.vol !== w.vol){ bedNow.vol = w.vol; bedNow.g.gain.cancelScheduledValues(c.currentTime); bedNow.g.gain.setTargetAtTime(w.vol, c.currentTime, 0.35); }
-    } catch(e){}
-  }
-  document.addEventListener("visibilitychange", function(){ bedSync(); });
-  ["pointerdown", "keydown", "touchstart"].forEach(function(ev){ window.addEventListener(ev, function(){ if (bedWant && !bedNow) bedSync(); }, { capture: true, passive: true }); });
+  var bedLoop = loop(false), ambLoop = loop(true), bed = bedLoop.set, amb = ambLoop.set;
   function stopClip(name){
     clipOn.forEach(function(x){ if (name && x.name !== name) return;
       try { x.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.06); x.s.stop(ctx.currentTime + 0.35); } catch(e){} });
@@ -370,7 +377,9 @@
     clip: clip,
     clipReady: clipReady,
     bed: bed,
-    bedName: function(){ return bedNow ? bedNow.name : ""; },
+    bedName: bedLoop.name,
+    amb: amb,
+    ambName: ambLoop.name,
     stopClip: stopClip,
     preloadClips: preloadClips,
     say: say,
@@ -381,6 +390,7 @@
     set: function(patch, fromAccount){
       if (patch.enabled !== undefined) lsSet(LS_ON, patch.enabled ? "1" : "0");
       if (patch.enabled === false) stopClip();
+      if (patch.enabled !== undefined) ambLoop.sync();
       if (patch.volume !== undefined) lsSet(LS_VOL, String(Math.min(1, Math.max(0, +patch.volume || 0))));
       if (master && ctx) master.gain.setValueAtTime(volume(), ctx.currentTime);
       // v2.65.0: a signed-in player's choice is saved to their account
