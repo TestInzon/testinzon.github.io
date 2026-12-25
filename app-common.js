@@ -3926,7 +3926,6 @@ const RRG_STRINGS = {
   "late.joined":       { en: "{name} joined the room and plays from the next match", ko: "{name}님이 방에 들어왔어요. 다음 경기부터 함께해요" },
   "late.in":           { en: "You're in!", ko: "이제 함께해요!" },
   "late.alone":        { en: "The others have left, so you're back in the lobby.", ko: "다른 사람들이 모두 나가서 로비로 돌아왔어요." },
-  "late.elsewhere":    { en: "You're already in this match on another page.", ko: "다른 페이지에서 이미 이 경기에 들어와 있어요." },
   "sd.offlineSuffix":  { en: " · offline", ko: " · 오프라인" },
   "sd.removePlayerTitle": { en: "Remove {name}", ko: "{name} 내보내기" },
   "sd.thisPlayer":     { en: "this player", ko: "이 플레이어" },

@@ -40,5 +40,7 @@ for (const f of ["fast-victorious.html", "stamp.html"]){ const s = read(f), join
   check(f + ": a host's seat that goes during a sweep is seen at once", /if \(now && now !== room && now\.players && !now\.players\[now\.hostId\]\) mpSweepOffline\(now\);/.test(s));
   check(f + ": the watch over lost seats is always told which room", !/mpSweepOffline\(\)/.test(s));
   check(f + ": who is left alone is the host before the lobby comes", /if \(room\.hostId !== mpState\.playerId\) await mpSweepHostGone\(false\);\s*try \{ await mpState\.roomRef\.update\(/.test(s));
+  check(f + ": one's own seat is always open to oneself, dropped or not", !/mineNow\.online/.test(join));
+  check(f + ": a closed page's record doesn't stop the link", /sRec\.code === urlCode && (?:sRec\.game === "stamp" && )?mpSeatTokenMatches\(sRec\)/.test(s));
   check(f + ": late.js comes before what uses it", s.indexOf('src="late.js') > 0 && s.indexOf('src="late.js') < s.indexOf('src="ready.js') && s.indexOf('href="late.css') > 0); }
 console.log("check-v22750: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

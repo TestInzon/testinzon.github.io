@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.284.0] — 2026-12-26 AEDT — Straight back into a match after closing the page
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026 (latecomers wait in the room; found while playing it on Test). **Files:** fast-victorious.html, stamp.html, app-common.js, tests/check-v22750.js. EN + KO. No Firebase change.
+
+- Somebody who closed the page in a match and came straight back by the link or the code was told "You're already in this match on another page" for up to a minute, until Firebase noticed the closed page. Now they are back in their own seat at once. The line is gone.
+- The link also failed the first time when the closed page had left its note about the room behind ("That session belongs to another tab"). It now leads straight in.
 ## 🚀 [2.283.0] — 2026-12-26 AEDT — Stamp the Word: everyone always sees each other
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "for stamp can remove the “See each other live” setting in it". **Files:** stamp.html, live.js, tests/check-v21310.js. No Firebase change.
