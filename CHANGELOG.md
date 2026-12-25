@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.264.0] — 2026-12-26 AEDT — The Mountain's top: the tree with its twelve fruits
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "at least progress in the map … they can eventually reach the beautiful and and other amazing scenes". **Files:** race-tracks/mountain.js, race-road.js, race3d.js. No Firebase change.
+
+- When a match ends at the top of the Mountain, the tree with its twelve fruits stands beside the finish (mountain3d.js, the one of Stamp the Word's film), flowers around it, and the picture opens up towards it on the last metres. It is fetched only by those who race on the Mountain.
+- The white up there is a little softer, so that trees and stones stand out.
+- Seen on a private copy only: the 3D. Real phones unchecked.
+
 ## 🚀 [2.263.0] — 2026-12-26 AEDT — Fast & Victorious: five more tracks: Outback, Beach road, Harvest, Night city, Blossom valley
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "7 maps", "in the maps it must be immersive, so if it's music, things flying in the air, animals and people being around, birds flying", "cherry blossom petals flying across the screen". **Files:** race-works.js, race-tracks/outback.js, beach.js, harvest.js, city.js, blossom.js (NEW), five pictures in assets/tracks (NEW), race-road.js, race-life.js, race-track.js, race-track.css, race3d.js, app-common.js, tests/check-v22560.js. EN + KO. No Firebase change.

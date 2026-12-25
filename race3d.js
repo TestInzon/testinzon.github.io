@@ -7,9 +7,9 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.263.0';
-import { makeRoad } from './race-road.js?v=2.263.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.263.0';
+import { loadCharacter } from './characters3d.js?v=2.264.0';
+import { makeRoad } from './race-road.js?v=2.264.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.264.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -1031,9 +1031,10 @@ function fitCamera(dt = 1) {
       : { span: 48, tail: 8, nose: 5, min: BAY0 - 3.5, top: LEN + 5 });
     a = frame.a; b = a + frame.span;
   }
+  // where a map ends in something worth seeing, the picture opens up towards it at the last
   const k = camSpan.ready ? Math.min(1, dt * 2.5) : 1; camSpan.ready = true;
   camSpan.a += (a - camSpan.a) * k; camSpan.b += (b - camSpan.b) * k;
-  road.show(camSpan.a, camSpan.b, true); road.view(camera, camSpan.a, camSpan.b, { land: byId.size > 6 ? 5 : 6 });
+  road.show(camSpan.a, camSpan.b, true); road.view(camera, camSpan.a, camSpan.b, { land: (byId.size > 6 ? 5 : 6) + (place.grand && stretch[1] > 0.97 ? 3.5 * THREE.MathUtils.smoothstep(camSpan.b, LEN - 12, LEN + 5) : 0) });
 }
 /* v2.151.0: a narrow screen shows a part of the road, so the whole of it runs
    along the bottom: a line to the flag with everybody's face on it. */

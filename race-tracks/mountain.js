@@ -4,6 +4,9 @@
    capped top", "with a river flowing through it"). way: 0 is the foot, 1 the top. */
 import { THREE, P, merge, paint, sky, tex, rnd, clamp, lerp, HP, TAU } from '../podium3d-kit.js?v=1';
 
+/* the tree with its twelve fruits, drawn for the film (mountain3d.js): it stands at the very top. Without it the top is the snow alone. */
+const grand = await import('../mountain3d.js?v=2.264.0').catch(() => null);
+
 const C = h => new THREE.Color(h), LOW = [C('#2f8a3c'), C('#4aa63f'), C('#6dbb45')], TOP = [new THREE.Color(0.86, 0.95, 1.04), new THREE.Color(1.06, 1.1, 1.12), new THREE.Color(1.24, 1.25, 1.26)] /* a little over 1: white stays white on the shady side */, t0 = new THREE.Color(), t1 = new THREE.Color();
 const white = h => { const k = clamp((h - 0.5) / 0.36, 0, 1); return k * k * (3 - 2 * k); };
 /* the greenery at height h; n (0 to 1) picks darker or lighter leaves */
@@ -50,7 +53,7 @@ function line(o) {
 }
 
 export default {
-  id: 'mountain', line, flat: { road: '#8b7a68', a: '#58b04a', b: '#eef4f6' },
+  id: 'mountain', line, grand: true, flat: { road: '#8b7a68', a: '#58b04a', b: '#eef4f6' },
   sky: '#cfeaf7', fog: ['#d8eef8', 110, 260], light: { sky: '#f6fcff', ground: '#9fb98f', amb: 1.45, sun: '#fff3dc', sunK: 2.1, at: [5, 12, 8] },
   road: { base: '#8b7a68', specks: ['#998873', '#7d6d5c'] },
   /* always round the mountain, now tighter, now wider */
@@ -66,7 +69,7 @@ export default {
   piece(L, c) {
     const { a, b, H, at, way } = c, n = (x, y) => rnd(Math.round(x * 7) * 1.37 + Math.round(y * 5) * 3.11), rav = s => { let k = 0; for (const m of c.marks) if (m.kind === 'bridge') k = Math.max(k, c.bump(s, m.s, 2.6, 4.6)); return k; };
     const land = (s, d, far) => { const e = Math.max(0, d - 1.4), w = Math.sin(s * 0.21 + d * 0.3) * 0.5 + Math.sin(s * 0.083 - d * 0.17) * 0.9, k = rav(s); return (far ? e * 0.78 + w * Math.min(1, e / 5) : -e * 0.62 + w * Math.min(1, e / 5)) - 0.12 - k * (far ? 7.5 - Math.min(5.5, e * 0.18) : 7.5); };
-    const hue = (y, k = 0.5) => (v, s) => { const h = way(s) + y / 90; return shade(way(s) + y / 90 + (n(v.x, v.z) - 0.5) * 0.1, clamp(k + (n(v.z, v.x) - 0.5) * 0.6, 0, 1)).multiplyScalar(1 + white(h) * 0.2); };
+    const hue = (y, k = 0.5) => (v, s) => { const h = way(s) + y / 90; return shade(way(s) + y / 90 + (n(v.x, v.z) - 0.5) * 0.1, clamp(k + (n(v.z, v.x) - 0.5) * 0.6, 0, 1)).multiplyScalar(1 + white(h) * 0.06); };
     // the slopes
     for (const far of [1, 0]) { const ds = far ? [0.2, 1.4, 3.4, 6.5, 11, 17, 25] : [0.2, 1.4, 3.6, 7, 12, 20], sg = far ? -1 : 1;
       for (let i = 1; i < ds.length; i++) { const f = d => s => [sg * (H + d), land(s, d, far)], p = f(ds[i - 1]), q = f(ds[i]); c.strip(a, b, 2, far ? q : p, far ? p : q, hue(far ? ds[i] * 0.5 : -ds[i] * 0.5, 0.42)); } }
@@ -74,11 +77,14 @@ export default {
     const leafy = (s, l, y, r, k, sq = 0.85, on = true) => { const h = way(s) + y / 90 + (rnd(s * 9 + l) - 0.5) * 0.14, y0 = at(s, l, y, new THREE.Vector3(), !on).y; c.P(blob, v => shade(h, clamp(0.12 + k * 0.3 + (v.y - y0 + r) / (2 * r) * 0.62, 0, 1)), s, l, y, [rnd(s) * 3, rnd(l) * 3, 0], [r, r * sq, r], on); };
     const tree = (s, l, y, k, on = true) => { for (let i = 0; i < 9; i++) { const q = i / 9 * TAU + s, z = 0.35 + rnd(i + s) * 1.15; c.P(fruit, FRUIT[Math.floor(rnd(Math.round(s * 5)) * FRUIT.length)], s + Math.cos(q) * 1.2 * k * (1.5 - z * 0.45), l + Math.abs(Math.sin(q)) * 1.18 * k, y + (1.45 + z) * k, null, [0.17 * k + 0.05, 0.17 * k + 0.05, 0.17 * k + 0.05], on); } c.P(trunk, way(s) > 0.7 ? '#a48d76' : '#7a5638', s, l, y + 0.7 * k, null, [k, 1.8 * k, k], on); leafy(s, l, y + 2.1 * k, 1.25 * k, 0.5, 0.85, on); leafy(s + 0.8 * k, l + 0.3, y + 1.7 * k, 0.9 * k, 0.3, 0.85, on); leafy(s - 0.7 * k, l - 0.4, y + 1.75 * k, 0.95 * k, 0.7, 0.85, on); };
     const T = c.lite ? 7 : 11, open = (s, l) => rav(s) < 0.25;
-    for (let i = 0; i < T; i++) { const [s, l, y] = spot(i, 1, 2.4, 15); if (open(s)) tree(s, l, y, 0.8 + rnd(i + a) * 0.7); }
+    for (let i = 0; i < T; i++) { const [s, l, y] = spot(i, 1, 2.4, 15); if (open(s) && !(grand && c.to > 0.97 && Math.abs(s - c.len - 1) < 7)) tree(s, l, y, 0.8 + rnd(i + a) * 0.7); }
     for (let i = 0; i < T * 1.6; i++) { const [s, l, y] = spot(i + 50, 1, 1.5, 11); if (open(s)) leafy(s, l, y + 0.25, 0.5 + rnd(i + a) * 0.6, rnd(i), 0.7); }
     for (let i = 0; i < T * 0.8; i++) { const [s, l, y] = spot(i + 90, 0, 2.2, 9); if (open(s)) leafy(s, l, y + 0.2, 0.5 + rnd(i + a) * 0.7, rnd(i), 0.7); }
     for (let i = 0; i < 5; i++) { const [s, l, y] = spot(i + 120, i % 2, 1.4, 9), r = 0.4 + rnd(i + a) * 0.7; if (open(s)) c.P(rock, '#a3a9ad', s, l, y, [i, i * 2, 0], [r * 1.3, r, r]); }
     for (let i = 0; i < 26; i++) { const [s, l, y] = spot(i + 160, i % 3, 0.7, 5), h = way(s); if (open(s)) c.P(rock, h > 0.72 ? '#ffffff' : ['#ffd84d', '#ff86b0', '#ffffff', '#b98cff'][i % 4], s, l, y + 0.16, null, [0.13, 0.13, 0.13]); }
+    const top = c.len + 2.5; if (grand && c.to > 0.97 && top >= a && top < b) { // the end of the road up: the tree,
+      const t = grand.tree({ mini: true }), z = 1, l = -H - 3.6; at(top, l, land(top, 3.6, 1) - 0.1, t.position); t.rotation.y = c.turned(top); t.scale.setScalar(z); c.g.add(t); t.traverse(m => { if (m.geometry) c.own(m.geometry), c.own(m.material); }); if (t.tick) c.ticks(t.tick);
+      for (let i = 0; i < 26; i++) { const q = i / 26 * TAU, r = 3 + rnd(i) * 2.5, s = top + Math.cos(q) * r * 1.6, d = 4 + Math.sin(q) * r * 0.7; if (d > 1.5) c.P(rock, ['#ffd84d', '#ff86b0', '#ffffff', '#b98cff'][i % 4], s, -H - d, land(s, d, 1) + 0.2, null, [0.24, 0.24, 0.24]); } }
     for (const m of c.marks) {
       if (m.kind === 'bridge' && m.s >= a && m.s < b) { // the river comes down the mountain, falls, and runs on under the road
         const w = 2.7, R = 26, g = new THREE.BufferGeometry(), pos = [], uv = [], ix = [], v = new THREE.Vector3(); let len = 0, was = null;

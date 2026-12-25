@@ -21,7 +21,7 @@
        R.tick(t)                 what moves by itself (water, flags)
        R.group, R.width, R.dispose() */
 import { THREE, P, merge, paint, glow, rnd, clamp, lerp, HP } from './podium3d-kit.js?v=1';
-import { makeLife } from './race-life.js?v=2.263.0';
+import { makeLife } from './race-life.js?v=2.264.0';
 
 export const PIECE = 24, BEFORE = 60, AFTER = 90, STEP = 1;
 const smooth = (x, a, b) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
@@ -76,7 +76,7 @@ export function makeRoad(o) {
     // before the garages and beyond the finish the road simply goes on
     for (const [p, q] of [[a, Math.min(b, -14)], [Math.max(a, len + 12), b]]) if (q - p > 0.01) L.push({ g: ribbon(p, q, 3, () => [-H, 0], () => [H, 0]).toNonIndexed(), col: plain });
     for (let s = a; s < b - 0.1; s += 1.2) { const col = kb[Math.round((s - a) / 1.2) % 2], e = s + 1.2, gap = gapAt(s + 0.6); curb(L, s, e, -H - 0.4, -H, col); curb(L, s, e, H, H + 0.4, col); if (gap > 0.35) { curb(L, s, e, mid - 0.4, mid - E, col); curb(L, s, e, mid + E, mid + 0.4, col); } }
-    track.piece(L, { a, b, k, ...c, at, gapAt, mid, ribbon, veil: (u0, u1, col, a) => { const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: a, depthWrite: false }); own.push(m); for (const [x, y] of [[-H, mid - E], [mid + E, H]]) add(ribbon(u0, u1, 1.5, () => [x, 0.03], () => [y, 0.03]), m); }, liftAt, strip: (u0, u1, step, fa, fb, col, free = false) => { const n = Math.max(1, Math.ceil((u1 - u0) / step)); let i = 0; L.push({ g: ribbon(u0, u1, step, fa, fb, null, free).toNonIndexed(), col: typeof col === 'function' ? v => { const q = i++, t = (Math.floor(q / 6) + [0, 0, 1, 1, 0, 1][q % 6]) / n; return col(v, u0 + (u1 - u0) * t); } : col }); }, put, add, g, live: (kind, s, lat, y = 0, turn = 0, size = 1) => { at(s, lat, y, T); Q.setFromEuler(EU.set(0, read(th, s) + turn, 0)); life.add(k, kind, T, Q, size); }, shine: (geo, col, s, lat, y, rot, scl, on = true) => put(S, geo, col, s, lat, y, rot, scl, on), turned: s => read(th, s), ticks: f => own.push(f) && ticks.add(f), P: (geo, col, s, lat, y, rot, scl, on = true) => put(L, geo, col, s, lat, y, rot, scl, on), HP });
+    track.piece(L, { a, b, k, ...c, at, gapAt, mid, ribbon, veil: (u0, u1, col, a) => { const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: a, depthWrite: false }); own.push(m); for (const [x, y] of [[-H, mid - E], [mid + E, H]]) add(ribbon(u0, u1, 1.5, () => [x, 0.03], () => [y, 0.03]), m); }, liftAt, strip: (u0, u1, step, fa, fb, col, free = false) => { const n = Math.max(1, Math.ceil((u1 - u0) / step)); let i = 0; L.push({ g: ribbon(u0, u1, step, fa, fb, null, free).toNonIndexed(), col: typeof col === 'function' ? v => { const q = i++, t = (Math.floor(q / 6) + [0, 0, 1, 1, 0, 1][q % 6]) / n; return col(v, u0 + (u1 - u0) * t); } : col }); }, put, add, g, live: (kind, s, lat, y = 0, turn = 0, size = 1) => { at(s, lat, y, T); Q.setFromEuler(EU.set(0, read(th, s) + turn, 0)); life.add(k, kind, T, Q, size); }, shine: (geo, col, s, lat, y, rot, scl, on = true) => put(S, geo, col, s, lat, y, rot, scl, on), turned: s => read(th, s), own: x => own.push(x), ticks: f => own.push(f) && ticks.add(f), P: (geo, col, s, lat, y, rot, scl, on = true) => put(L, geo, col, s, lat, y, rot, scl, on), HP });
     if (L.length) add(merge(L), solid); if (S.length) add(merge(S), lit);
     signs(g, own, a, b); group.add(g); live.set(k, { g, own });
   }
