@@ -1,0 +1,446 @@
+/* 13 Pages: the ten 3D characters.
+   One file for every game, so a character looks and moves the same everywhere.
+   The caller owns the scene, the lights, the camera and the clothes.
+   See characters3d/API.md for how to use it.
+
+   This file is never told who the impostor is, and must stay that way:
+   it takes only public moments (REACTIONS below), a player's id and the clock. */
+import * as THREE from './vendor/three-0.160.0.module.min.js';
+
+export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
+/* the site's avatar ids */
+export const AVATAR_TO_CHARACTER = { dolphin: 'finn', wombat: 'wommy', turtle: 'lumi', cockatoo: 'koki', koala: 'koda', platypus: 'paddy', kookaburra: 'kiki', kangaroo: 'roo', wallaby: 'wally', magpie: 'maggie' };
+
+const HP = Math.PI / 2, TAU = Math.PI * 2;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mix = (a, b, t) => a + (b - a) * t;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+/* ---------- faces ----------
+   lid: 0 open, 1 closed. low: lower lid pushed up. arc: shape of the closed eye (+ calm, - laughing).
+   up/tilt: eyebrow height and angle (+ tilt worried, - tilt determined). upR/tiltR: extra on the right brow only.
+   gx/gy: where the eyes look. curve: smile. open: mouth. wide: mouth width. o: round mouth. skew: crooked mouth.
+   jaw: beak or bill opening. spark: extra light in the eyes. hx/hy/hz: head nod, turn, tilt. */
+const FACE0 = { lid: 0, low: 0, arc: .3, shift: 0, teeth: 0, up: 0, tilt: 0, upR: 0, tiltR: 0, gx: 0, gy: 0, big: 0, curve: 1, open: 0, wide: 1, o: 0, skew: 0, jaw: 0, spark: 0, blush: 1, hx: 0, hy: 0, hz: 0 };
+export const EXPRESSIONS = {
+  /* the calm face on the front view of every sheet */
+  smile: { teeth: 1 },
+  /* the six on the sheets */
+  happy: { curve: .8, open: .8, wide: .84, jaw: .5, up: .35, teeth: 1 },
+  excited: { curve: .8, open: 1, wide: .86, jaw: .85, up: .6, big: .05, spark: 1, teeth: 1 },
+  laughing: { lid: 1, arc: -.42, shift: -.12, curve: .85, open: 1, wide: .9, jaw: .9, up: .45, hx: -.05, teeth: 1 },
+  surprised: { up: .75, o: 1, jaw: .55, big: .07, curve: .2, wide: .6 },
+  curious: { up: .25, tilt: -.05, upR: -.65, tiltR: -.35, gx: .45, gy: .75, curve: -.45, wide: .38, skew: .22, hz: .13, hx: -.05 },
+  prayerful: { lid: 1, arc: .42, shift: -.28, up: .12, curve: .85, wide: .66, hx: .10 },
+  /* more that the games need, in the same style */
+  worried: { up: .30, tilt: .62, curve: -.45, wide: .55, gy: -.10, big: .02, hx: .04, blush: .8 },
+  determined: { up: -.35, tilt: -.60, curve: .55, wide: .7, low: .16, hx: .05 },
+  cheering: { up: -.15, tilt: -.55, teeth: 1, curve: .8, open: 1, wide: .85, jaw: .85 },
+  sad: { up: .15, tilt: .70, curve: -.7, wide: .6, lid: .22, gy: -.45, hx: .16, blush: .7 },
+  thinking: { up: .15, upR: .3, gx: -.45, gy: .5, curve: .1, wide: .5, hz: -.08, hx: -.06 },
+  focused: { up: -.12, tilt: -.18, lid: .12, low: .08, curve: .4, wide: .7 },
+  proud: { lid: 1, arc: -.38, shift: -.12, teeth: 1, curve: 1.15, wide: 1, up: .3, hx: -.10 },
+  oops: { lid: 0, up: .45, tilt: .5, curve: -.15, wide: .75, low: .18, gx: .35, skew: .15 }
+};
+
+/* ---------- body ----------
+   Arm directions are for the character's left arm (x outwards, y up, z forwards); the right arm mirrors them.
+   a: upper arm, f: forearm, palm: turn of the hand, curl: fingers closed 0..1, point: only the first finger straight.
+   fan: how far wings open. leg: legs swung forward (radians). y: body height change. lean/turn/roll: whole body. */
+const HANG = { a: null, f: null, palm: 0, curl: .12 }; // null: hanging just as the sheet draws it
+const P0 = { L: HANG, R: HANG, point: 0, fan: 0, legL: 0, legR: 0, y: 0, lean: 0, turn: 0, roll: 0, chest: 0, sit: 0, tail: 0 };
+export const POSES = {
+  stand: {},
+  sit: { sit: 1, L: { a: [.25, -.9, .35], f: [-.15, -.55, .8], curl: .25 }, R: { a: [.25, -.9, .35], f: [-.15, -.55, .8], curl: .25 } },
+  talk: { L: { a: [.45, -.85, .25], f: [.35, -.05, .95], palm: 1.2, curl: .1 }, R: { a: [.3, -.95, .1], f: [0, -.75, .65], curl: .2 }, fan: .2, anim: 'talk' },
+  wave: { R: { a: [.92, .05, .22], f: [.50, .85, .16], palm: 0, curl: 0 }, fan: 1, only: 'R', anim: 'wave' },
+  point: { L: { a: [.86, -.28, .42], f: [.90, .10, .42], curl: 1 }, R: { a: [.45, -.72, .52], f: [-.55, -.10, .83], curl: .1 }, point: 1, fan: .8, only: 'L', anim: 'point' },
+  present: { L: { a: [.85, -.35, .35], f: [.85, .12, .35], palm: 1.5, curl: 0 }, R: { a: [.35, -.85, .35], f: [-.7, -.2, .7], curl: .1 }, fan: .8, only: 'L' },
+  cheer: { L: { a: [.7, -.4, .35], f: [.12, .95, .3], curl: 1 }, R: { a: [.7, -.4, .35], f: [.12, .95, .3], curl: 1 }, fan: .9, up: 1, anim: 'cheer' },
+  jump: { L: { a: [.75, .6, .15], f: [.6, .8, .1], curl: 0 }, R: { a: [.75, .6, .15], f: [.6, .8, .1], curl: 0 }, fan: 1, legL: .5, legR: -.35, anim: 'jump' },
+  think: { L: { a: [.42, -.52, .74], f: [-.40, .72, .56], curl: .7 }, R: { a: [.45, -.70, .55], f: [-.72, -.02, .70], curl: .3 }, fan: 0 },
+  pray: { L: { a: [.45, -.55, .71], f: [-.66, .42, .62], palm: 0, curl: .1 }, R: { a: [.45, -.55, .71], f: [-.66, .42, .62], palm: 0, curl: .1 }, fan: 0 },
+  drive: { L: { a: [.25, -.55, .8], f: [-.1, -.05, 1], curl: .6 }, R: { a: [.25, -.55, .8], f: [-.1, -.05, 1], curl: .6 }, sit: 1, fan: .25 },
+  shrug: { L: { a: [.6, -.75, .2], f: [.8, .25, .5], palm: 1.4, curl: 0 }, R: { a: [.6, -.75, .2], f: [.8, .25, .5], palm: 1.4, curl: 0 }, fan: .5 },
+  droop: { L: { a: [.08, -1, .12], f: [0, -1, .15] }, R: { a: [.08, -1, .12], f: [0, -1, .15] }, chest: .14, fan: 0 }
+};
+
+/* wings and fins reach differently from arms */
+const UP = { a: [.72, .70, .12], f: [.66, .75, .12], curl: 0 }, OUT = { a: [.96, .10, .28], f: [.94, .16, .30], curl: 0 }, FRONT = { a: [.42, -.62, .66], f: [-.50, .45, .74], curl: 0 };
+export const KIND_POSES = {
+  wings: { wave: { R: UP }, cheer: { L: UP, R: UP }, jump: { L: UP, R: UP }, point: { L: { a: [.70, -.05, .71], f: [.60, .05, .80] }, R: HANG }, present: { L: OUT, R: HANG }, talk: { L: { a: [.75, -.55, .35], f: [.78, -.35, .5] }, R: HANG }, think: { L: { a: [.40, -.66, .64], f: [-.45, .30, .84] }, R: HANG, fan: 0 }, pray: { L: FRONT, R: FRONT, fan: 0 }, shrug: { L: { a: [.85, -.40, .35], f: [.9, -.1, .4] }, R: { a: [.85, -.40, .35], f: [.9, -.1, .4] }, fan: .7 }, sit: { sit: 1, L: HANG, R: HANG }, drive: { sit: 1, L: { a: [.30, -.40, .85], f: [-.1, -.05, 1] }, R: { a: [.30, -.40, .85], f: [-.1, -.05, 1] }, fan: .2 }, droop: { L: HANG, R: HANG } },
+  fins: { think: { L: { a: [.55, -.45, .70], f: [-.35, .45, .82] }, R: HANG }, pray: { L: { a: [.50, -.60, .62], f: [-.55, .10, .83] }, R: { a: [.50, -.60, .62], f: [-.55, .10, .83] } }, sit: { sit: 1, L: HANG, R: HANG }, droop: { L: HANG, R: HANG } }
+};
+
+/* ---------- which moment shows which face ----------
+   The one shared list. Games send the public moment; every game shows the same face for it.
+   Only moments that everybody in the room can already see belong here. */
+export const REACTIONS = {
+  idle: { face: 'smile' },
+  join: { face: 'happy', pose: 'wave', hold: 2.2 },
+  ready: { face: 'determined', hold: 1.6 },
+  countdown: { face: 'focused' },
+  go: { face: 'excited', hold: 1.4 },
+  typing: { face: 'focused' },
+  wordRight: { face: 'happy', hold: .7 },
+  wordWrong: { face: 'oops', hold: 1.1 },
+  streak: { face: 'excited', hold: 1.6 },
+  streakLost: { face: 'surprised', hold: 1.2 },
+  overtake: { face: 'excited', hold: 1.4 },
+  overtaken: { face: 'surprised', hold: 1.2, then: 'determined', thenHold: 1.6 },
+  fallingBehind: { face: 'worried', hold: 1.8 },
+  lastTenSeconds: { face: 'determined' },
+  finish: { face: 'cheering', pose: 'cheer', hold: 2.6 },
+  win: { face: 'laughing', pose: 'cheer' },
+  lose: { face: 'smile', pose: 'stand' },
+  verseSealed: { face: 'proud', hold: 2 },
+  achievement: { face: 'excited', pose: 'jump', hold: 2.2 },
+  reading: { face: 'focused' },
+  thinking: { face: 'thinking', pose: 'think' },
+  praying: { face: 'prayerful', pose: 'pray' },
+  chat: { face: 'happy', hold: 1.2 },
+  laugh: { face: 'laughing', hold: 1.8 },
+  /* Impostor: only what the whole room sees */
+  writingClue: { face: 'thinking' },
+  clueShown: { face: 'curious', hold: 2 },
+  speaking: { face: 'happy', pose: 'talk' },
+  listening: { face: 'curious' },
+  castVote: { face: 'determined', pose: 'point', hold: 2 },
+  accused: { face: 'worried', hold: 2.6 },
+  mostVotes: { face: 'worried', pose: 'shrug' },
+  cleared: { face: 'happy', hold: 2 },
+  reveal: { face: 'surprised', hold: 2 },
+  night: { face: 'prayerful' }, // everybody's eyes are closed, with no exception
+  morning: { face: 'smile' },
+  silenced: { face: 'oops', pose: 'shrug', hold: 2.4 },
+  votedOut: { face: 'sad', pose: 'droop' },
+  away: { face: 'smile', pose: 'stand' }
+};
+
+/* ---------- files ---------- */
+const BASE = new URL('./characters3d/', import.meta.url).href;
+const version = '?v=1'; // raise this number whenever a file in characters3d/ changes
+/* files are stored squeezed (.glb.gz); a browser that can't unsqueeze them takes the plain one */
+const SQUEEZED = typeof DecompressionStream === 'function';
+function bytes(key) {
+  const plain = () => fetch(BASE + key + '.glb' + version).then(r => { if (!r.ok) throw new Error('character file missing: ' + key); return r.arrayBuffer(); });
+  if (!SQUEEZED) return plain();
+  return fetch(BASE + key + '.glb.gz' + version).then(async r => {
+    if (!r.ok) throw 0; const b = await r.arrayBuffer(), h = new Uint8Array(b, 0, 4);
+    return h[0] === 0x67 && h[1] === 0x6c ? b : new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  }).catch(plain);
+}
+const cache = new Map();
+const TYPES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+function parse(buf) {
+  const dv = new DataView(buf), jl = dv.getUint32(12, true), g = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))), bin = 28 + jl;
+  const attr = i => {
+    const a = g.accessors[i], b = g.bufferViews[a.bufferView], T = TYPES[a.componentType], n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[a.type], st = b.byteStride ? b.byteStride / T.BYTES_PER_ELEMENT : n;
+    const arr = new T(buf, bin + b.byteOffset, a.count * st);
+    return st === n ? new THREE.BufferAttribute(arr, n, !!a.normalized) : new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(arr, st), n, 0, !!a.normalized);
+  };
+  const p = g.meshes[0].primitives[0], geo = new THREE.BufferGeometry();
+  for (const [k, n] of [['POSITION', 'position'], ['NORMAL', 'normal'], ['TEXCOORD_0', 'uv'], ['JOINTS_0', 'skinIndex'], ['WEIGHTS_0', 'skinWeight'], ['_MASK', 'cmask']]) geo.setAttribute(n, attr(p.attributes[k]));
+  geo.setIndex(attr(p.indices));
+  const im = attr(g.skins[0].inverseBindMatrices).array, inv = g.skins[0].joints.map((_, i) => new THREE.Matrix4().fromArray(im, i * 16));
+  geo.boundingSphere = new THREE.Sphere(V(0, .45, 0), .85); // stored positions are 1/2.2 of real size
+  return { geo, inv, nodes: g.nodes, joints: g.skins[0].joints, info: g.extras };
+}
+function fetchModel(id, light) {
+  const key = id + (light ? '-lite' : '');
+  let e = cache.get(key);
+  if (!e) {
+    e = { users: 0 };
+    e.ready = Promise.all([
+      bytes(key).then(parse),
+      new THREE.TextureLoader().loadAsync(BASE + key + '.webp' + version)
+    ]).then(([m, tex]) => {
+      tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; e.tex = tex; e.geo = m.geo;
+      return Object.assign(m, { tex });
+    });
+    e.ready.catch(() => cache.delete(key));
+    cache.set(key, e);
+  }
+  return e;
+}
+
+/* ---------- look: skin, eyes, brows and mouth in one material ---------- */
+const FACE_GLSL = /* glsl */`
+uniform vec4 uEye, uIris, uGlint, uLidL, uLidR, uBrow, uBrowL, uBrowR, uMouth, uMouthB, uMouthC;
+uniform vec3 uGaze, uIrisC, uIrisLow, uTeeth, uLash, uBrowC, uLine, uInner, uTongue, uRim;
+uniform float uFaceZ, uHasMouth, uSpark, uPhil;
+varying vec3 vRest; varying vec4 vMask;
+float cGloss = 0.;
+float aa(float d) { float w = max(fwidth(d), 1e-5); return clamp(.5 - d / w, 0., 1.); }
+vec3 drawFace(vec3 base) {
+  if (vMask.r < .5 || vRest.z < uFaceZ) return base;
+  vec3 c = base; float sg = vRest.x < 0. ? -1. : 1.;
+  vec2 p = vec2(abs(vRest.x), vRest.y);
+  /* eye */
+  vec2 q = p - uEye.xy, e = q / (uEye.zw * (1. + uGaze.z)); float r = length(e), y = e.y;
+  vec4 L = sg > 0. ? uLidL : uLidR;
+  if (r < 1.5) {
+    float cv = L.z * (e.x * e.x * 1.1 - .45) + L.w;
+    float yu = mix(1.25, cv, L.x), yl = mix(-1.25, max(cv, -.9), max(L.y * .55, smoothstep(.72, 1., L.x)));
+    float er = (uEye.z + uEye.w) * .5, in_ = aa((r - 1.) * er) * aa((y - yu) * er) * aa((yl - y) * er);
+    float shut = smoothstep(.8, 1., L.x);
+    /* white, iris, pupil, glints */
+    vec3 w = mix(vec3(.93, .90, .89), vec3(.60, .55, .56), smoothstep(.45, 1.05, y + .25 * r) * .75) * mix(1., .80, smoothstep(.72, 1., r));
+    vec2 ic = vec2(uIris.y + uGaze.x * sg, uIris.z + uGaze.y), i = q - ic; float ir = length(i) / uIris.x;
+    vec3 k = mix(uIrisC, uIrisLow, smoothstep(.15, -1., i.y / uIris.x)); k = mix(k, uIrisC * .22, smoothstep(.80, 1., ir));
+    k = mix(k, vec3(.004), 1. - smoothstep(uIris.w - .10, uIris.w + .04, ir));
+    w = mix(w, k, aa((ir - 1.) * uIris.x));
+    float g = aa(length(i - vec2(-uGlint.x, uGlint.y)) - uGlint.z * (1. + .25 * uSpark));
+    g = max(g, .8 * aa(length(i - vec2(uGlint.x * .9, -uGlint.y * .95)) - uGlint.z * mix(.30, .58, uSpark)));
+    g = max(g, uSpark * aa(length(i - vec2(uGlint.x * .75, uGlint.y * .55)) - uGlint.z * .33));
+    w = mix(w, vec3(1.), g);
+    /* soft socket shadow on the skin around the eye */
+    c *= 1. - .20 * (1. - shut) * smoothstep(1.32, 1., r) * step(1., r);
+    /* lids stay in the skin's own colour, a touch darker near the lash */
+    float lidShade = (1. - in_) * aa((r - 1.) * er) * L.x * (1. - shut); c *= 1. - .10 * lidShade;
+    c = mix(c, w, in_); cGloss = in_;
+    /* lashes: a ring that thickens at the top while open, one clean stroke when closed */
+    float th = mix(.025, .125, smoothstep(-.35, .75, y + .10 * e.x)) + .05 * smoothstep(.35, 1., e.x) * smoothstep(-.1, .6, y);
+    float ring = aa((r - 1. - th) * er) * (1. - aa((r - .985) * er)) * aa((y - yu - .06) * er) * aa((yl - y) * er) * smoothstep(-.75, -.1, y);
+    float sl = 2.3 * L.z * e.x, st = (abs(y - yu) / sqrt(1. + sl * sl) - mix(.085, .180, shut) * (1. - .55 * e.x * e.x * step(e.x, 0.))) * er;
+    float lid = aa(st) * smoothstep(1.16, 1.04, abs(e.x)) * smoothstep(.03, .12, L.x);
+    lid *= mix(aa((r - 1.10) * er), 1., shut);
+    if (shut > 0.) { vec2 fl = e - vec2(1.04, L.z * .74 + L.w + .05); fl = vec2(fl.x * .8 + fl.y * .6, -fl.x * .6 + fl.y * .8); lid = max(lid, shut * aa((length(fl / vec2(1.6, .55)) - .10) * er)); }
+    c = mix(c, uLash, max(ring * (1. - shut), lid));
+  }
+  /* brow */
+  vec4 B = sg > 0. ? uBrowL : uBrowR;
+  vec2 b = p - uBrow.xy - vec2(0., B.x); float an = B.y, ca = cos(an), sa = sin(an); b = vec2(ca * b.x + sa * b.y, -sa * b.x + ca * b.y);
+  float u = b.x / uBrow.z; if (abs(u) < 1.2 && B.w > .0005) {
+    float bt = B.w * (1. - .55 * u * u) * mix(1.12, .8, u * .5 + .5), bd = abs(b.y + B.z * u * u) / sqrt(1. + pow(2. * B.z * u / uBrow.z, 2.));
+    c = mix(c, uBrowC, aa(max(bd - bt, (abs(u) - 1.) * uBrow.z)));
+  }
+  /* mouth */
+  if (uHasMouth > .5) {
+    vec2 m = vec2(vRest.x, vRest.y - uMouth.x); float W = uMouth.y, t = uMouthB.x; u = m.x / W; m.y -= uMouthB.z * W * u;
+    float au = min(abs(u), 1.), yu = uMouth.z * u * u - uMouth.w * sin(3.14159 * au), hgt = uMouthB.y * pow(max(0., 1. - u * u), .62), yl = yu - hgt;
+    if (abs(u) < 1.35 && m.y < .2 && m.y > -.4) {
+      float ins = aa(m.y - yu) * aa(yl - m.y) * aa((abs(u) - 1.) * W) * smoothstep(.004, .012, uMouthB.y);
+      float dep = clamp((yu - m.y) / max(hgt, .001), 0., 1.);
+      vec3 mc = mix(uInner * .32, uInner, smoothstep(0., .75, dep));
+      vec2 tg = vec2(m.x / (W * .60), (m.y - (yl + uMouthB.y * .16)) / (uMouthB.y * .42 + .001));
+      float to = aa((length(tg) - 1.) * uMouthB.y * .3); mc = mix(mc, uTongue * (1. - .22 * smoothstep(.12, 0., abs(tg.x)) * step(tg.y, .6)), to);
+      if (uTeeth.z > .02) { /* front teeth under the lip, over the chin when the mouth is closed */
+        vec2 tq = vec2(abs(m.x) - uTeeth.x * .53, m.y - (-uTeeth.y * .5 * uTeeth.z + .004)); float td = length(max(abs(tq) - vec2(uTeeth.x * .5, uTeeth.y * .5 * uTeeth.z) + .013, 0.)) - .013;
+        float tm = aa(td) * aa(m.y - yu); mc = mix(mc, vec3(.95, .91, .86), tm); float out_ = tm * (1. - ins); c = mix(c, vec3(.95, .91, .86), out_); }
+      c = mix(c, mc, ins); cGloss = max(cGloss, ins * .35);
+      float sl = (2. * uMouth.z * u - uMouth.w * 3.14159 * cos(3.14159 * au) * sign(u)) / W;
+      float ln = aa(abs(m.y - yu) / sqrt(1. + sl * sl) - t * (1. - .45 * u * u)) * smoothstep(1.04, .97, abs(u));
+      float l2 = aa(abs(m.y - yl) * .75 - t * .55) * smoothstep(1.02, .95, abs(u)) * smoothstep(.004, .02, uMouthB.y);
+      if (uPhil > 0.) ln = max(ln, aa(max(abs(m.x) - t * .8, abs(m.y - uPhil * .5) - uPhil * .5)));
+      c = mix(c, uLine, max(ln, l2 * .75) * (1. - uMouthB.w));
+    }
+    if (uMouthB.w > .01) {
+      vec2 o = (vec2(vRest.x, vRest.y - uMouth.x) - vec2(0., uMouthC.z)) / (uMouthC.xy * uMouthB.w); float ro = length(o), s = uMouthC.x;
+      c = mix(c, uLine, aa((ro - 1.14) * s)); vec3 mc = mix(uInner * .3, uInner * .85, smoothstep(.6, -.9, o.y)); mc = mix(mc, uTongue, aa((length((o - vec2(0., -.72)) / vec2(.72, .5)) - 1.) * s * .5));
+      c = mix(c, mc, aa((ro - 1.) * s));
+    }
+  }
+  return c;
+}
+`;
+const col = h => new THREE.Color(h);
+function makeMaterial(tex, F, opts) {
+  const m = new THREE.MeshStandardMaterial({ map: tex, roughness: .72, metalness: 0 });
+  const e = F.eye, b = F.brow, k = F.mouth, u = {
+    uEye: { value: new THREE.Vector4(e.x, e.y, e.rx, e.ry) }, uIris: { value: new THREE.Vector4(e.ir, e.ix, e.iy, e.pr) }, uGlint: { value: new THREE.Vector4(...e.glint, 0) },
+    uLidL: { value: new THREE.Vector4() }, uLidR: { value: new THREE.Vector4() }, uGaze: { value: V(0, 0, 0) }, uIrisC: { value: col(e.iris) }, uIrisLow: { value: col(e.irisLow || e.iris) }, uLash: { value: col(e.lash) },
+    uBrow: { value: new THREE.Vector4(b ? b.x : 0, b ? b.y : 0, b ? b.w : 1, 0) }, uBrowL: { value: new THREE.Vector4() }, uBrowR: { value: new THREE.Vector4() }, uBrowC: { value: col(b ? b.col : '#000') },
+    uHasMouth: { value: k ? 1 : 0 }, uMouth: { value: new THREE.Vector4() }, uMouthB: { value: new THREE.Vector4() }, uMouthC: { value: new THREE.Vector4(k ? (k.ow || .035) : 1, k ? (k.oh || .046) : 1, k ? (k.oy || -.035) : 0, 0) },
+    uLine: { value: col(k ? k.line : '#000') }, uInner: { value: col(k ? k.inner : '#000') }, uTongue: { value: col(k ? k.tongue : '#000') },
+    uTeeth: { value: V(0, 0, 0) }, uFaceZ: { value: F.z }, uSpark: { value: 0 }, uPhil: { value: k && k.phil || 0 }, uRim: { value: col(F.rim || '#ffffff') }
+  };
+  m.userData.u = u;
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, u);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 cmask; varying vec3 vRest; varying vec4 vMask;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position * 2.2; vMask = cmask;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FACE_GLSL)
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = drawFace(diffuseColor.rgb);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .26, max(vMask.g, cGloss * .2));')
+      /* soft edge light and a little glow through the skin, as on the sheets */
+      .replace('#include <opaque_fragment>', `{ float fr = 1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.);
+          outgoingLight += diffuseColor.rgb * (.05 + .05 * diffuseColor.rgb) * (1. - cGloss);
+          outgoingLight += diffuseColor.rgb * uRim * (.16 * fr + .60 * fr * fr * fr) * (1. - cGloss) * mix(.55, 1., vMask.b); }
+        #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'tp-character-1';
+  return m;
+}
+
+/* ---------- one character ---------- */
+const hash = (s, n) => { let h = 2166136261 ^ n; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
+const Q = () => new THREE.Quaternion(), qa = Q(), qb = Q(), qc = Q(), va = V(0, 0, 0), vb = V(0, 0, 0), ea = new THREE.Euler();
+const dirTo = (from, to, out) => out.setFromUnitVectors(from, va.copy(to).normalize());
+
+class Character {
+  constructor(entry, m, o) {
+    this.entry = entry; this.info = m.info; this.id = m.info.id; this.name = m.info.name; this.height = m.info.height; this.seed = o.seed ?? this.id;
+    this.calm = !!o.calm; // reduced motion
+    const bones = m.joints.map(j => { const n = m.nodes[j], b = new THREE.Bone(); b.name = n.name; b.position.fromArray(n.translation); b.userData.rest = b.position.clone(); return b; });
+    m.joints.forEach((j, i) => (m.nodes[j].children || []).forEach(c => { const k = m.joints.indexOf(c); if (k >= 0) bones[i].add(bones[k]); }));
+    this.bones = Object.fromEntries(bones.map(b => [b.name, b]));
+    this.root = new THREE.Group(); this.root.name = this.id; this.root.add(bones[0]);
+    this.material = makeMaterial(m.tex, m.info.face, o);
+    this.mesh = new THREE.SkinnedMesh(m.geo, this.material); this.mesh.name = this.id + '-body'; this.mesh.castShadow = this.mesh.receiveShadow = !!o.shadows; this.root.add(this.mesh);
+    this.skeleton = new THREE.Skeleton(bones, m.inv); this.mesh.bind(this.skeleton, new THREE.Matrix4());
+    this.mesh.frustumCulled = o.cull !== false;
+    /* arm rest directions */
+    this.root.updateMatrixWorld(true);
+    const wp = n => this.bones[n].getWorldPosition(V(0, 0, 0));
+    this.armRest = {}; for (const s of ['L', 'R']) this.armRest[s] = { a: wp('fore' + s).sub(wp('arm' + s)).normalize(), f: wp('hand' + s).sub(wp('fore' + s)).normalize() };
+    const ra = m.info.restArm || 0, dn = v => { const w = v.clone().applyAxisAngle(V(0, 0, 1), -ra); return [w.x, w.y, w.z]; }; this.hang = { a: dn(this.armRest.L.a), f: dn(this.armRest.L.f) };
+    this.sockets = {};
+    for (const [n, [b, at]] of Object.entries(m.info.sockets || {})) {
+      const g = new THREE.Group(); g.name = 'socket-' + n; const bone = this.bones[b]; if (at) g.position.fromArray(at).sub(wp(b)); bone.add(g); this.sockets[n] = g;
+    }
+    this.face = { ...FACE0 }; this.faceTo = { ...FACE0 }; this.expression = 'smile';
+    this.body = this.flat(POSES.stand); this.bodyTo = this.flat(POSES.stand); this.poseName = 'stand'; this.anim = ''; this.animOld = ''; this.animW = 0;
+    this.talking = 0; this.talkTo = 0; this.lookTarget = null; this.look = { x: 0, y: 0 }; this.after = []; this.poseAt = 0; this.now = 0; this.speed = 9;
+    this.update(0, 0);
+  }
+  flat(p) {
+    const q = { ...P0, ...p }, o = {};
+    for (const s of ['L', 'R']) { const h = { ...HANG, ...(q[s] || {}) }, skip = q.only && q.only !== s; o['a' + s] = (h.a || this.hang.a).slice(); o['f' + s] = (h.f || this.hang.f).slice(); o['palm' + s] = h.palm; o['curl' + s] = h.curl; o['fan' + s] = skip ? 0 : q.fan; o['point' + s] = skip ? 0 : q.point; }
+    for (const k of ['legL', 'legR', 'y', 'lean', 'turn', 'roll', 'chest', 'sit', 'tail']) o[k] = q[k];
+    return o;
+  }
+  /* show a face. hold: seconds before going back to the face it had. strength 0..1 */
+  express(name, o = {}) {
+    if (!EXPRESSIONS[name]) return this;
+    const s = o.strength ?? 1, own = (this.info.expr || {})[name] || {}, e = { ...EXPRESSIONS[name], ...own };
+    if (o.hold) { const back = this.baseFace || 'smile'; this.after = this.after.filter(a => a.kind !== 'face'); this.after.push({ kind: 'face', at: this.now + o.hold, run: () => o.then ? this.express(o.then, { hold: o.thenHold }) : this.express(back) }); }
+    else { this.baseFace = name; this.after = this.after.filter(a => a.kind !== 'face'); }
+    this.expression = name;
+    for (const k in FACE0) this.faceTo[k] = mix(FACE0[k], e[k] ?? FACE0[k], s);
+    if (o.instant) Object.assign(this.face, this.faceTo);
+    return this;
+  }
+  pose(name, o = {}) {
+    const p = POSES[name]; if (!p) return this;
+    const own = { ...((KIND_POSES[this.info.kind] || {})[name]), ...((this.info.pose || {})[name]) };
+    if (o.hold) { const back = this.basePose || 'stand'; this.after = this.after.filter(a => a.kind !== 'pose'); this.after.push({ kind: 'pose', at: this.now + o.hold, run: () => this.pose(back) }); }
+    else { this.basePose = name; this.after = this.after.filter(a => a.kind !== 'pose'); }
+    this.poseName = name; this.bodyTo = this.flat(own ? { ...p, ...own } : p); this.anim = p.anim || ''; this.poseAt = this.now; this.speed = o.speed || 9;
+    if (o.instant) this.body = this.flat(own ? { ...p, ...own } : p);
+    return this;
+  }
+  /* a public moment from the shared list */
+  react(moment) {
+    const r = REACTIONS[moment]; if (!r) return this;
+    this.express(r.face, { hold: r.hold, then: r.then, thenHold: r.thenHold }); if (r.pose) this.pose(r.pose, { hold: r.hold });
+    return this;
+  }
+  talk(on) { this.talkTo = on ? 1 : 0; return this; }
+  lookAt(v) { this.lookTarget = v ? v.clone() : null; return this; }
+  wear(obj, socket) { (this.sockets[socket] || this.bones[socket] || this.root).add(obj); return obj; }
+  /* a fitted garment: the body's own surface, pushed out by `offset`, wherever keep(x, y, z, bone) is true.
+     It bends with the body and needs no fitting. */
+  garment(keep, offset, material) {
+    const g = this.mesh.geometry, P = g.attributes.position, N = g.attributes.normal, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, ix = g.index.array, names = this.skeleton.bones.map(b => b.name);
+    const map = new Int32Array(P.count).fill(-1), pos = [], nor = [], uv = [], si = [], sw = [], idx = [], ok = new Uint8Array(P.count), U = g.attributes.uv;
+    for (let i = 0; i < P.count; i++) ok[i] = keep(P.getX(i) * 2.2, P.getY(i) * 2.2, P.getZ(i) * 2.2, names[SI.getX(i)]) ? 1 : 0;
+    const off = typeof offset === 'function' ? offset : () => offset;
+    const put = i => { if (map[i] < 0) { map[i] = pos.length / 3; const x = P.getX(i), y = P.getY(i), z = P.getZ(i), d = off(x * 2.2, y * 2.2, z * 2.2) / 2.2, l = Math.hypot(N.getX(i), N.getY(i), N.getZ(i)) || 1, a = N.getX(i) / l, b = N.getY(i) / l, c = N.getZ(i) / l; pos.push(x + a * d, y + b * d, z + c * d); nor.push(a, b, c); uv.push(U.getX(i), U.getY(i)); si.push(SI.getX(i), SI.getY(i), SI.getZ(i), SI.getW(i)); sw.push(SW.getX(i), SW.getY(i), SW.getZ(i), SW.getW(i)); } return map[i]; };
+    for (let t = 0; t < ix.length; t += 3) if (ok[ix[t]] && ok[ix[t + 1]] && ok[ix[t + 2]]) idx.push(put(ix[t]), put(ix[t + 1]), put(ix[t + 2]));
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    G.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); G.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); G.setIndex(idx); G.boundingSphere = g.boundingSphere.clone();
+    const m = new THREE.SkinnedMesh(G, material); m.bind(this.skeleton, new THREE.Matrix4()); m.castShadow = this.mesh.castShadow; this.root.add(m); return m;
+  }
+  /* call once a frame. dt: seconds since the last call. now: a shared clock in seconds, so every device shows the same moment */
+  update(dt, now) {
+    now = this.now = now ?? this.now + dt;
+    for (const a of this.after.slice()) if (now >= a.at) { this.after.splice(this.after.indexOf(a), 1); a.run(); }
+    const F = this.face, T = this.faceTo, k = 1 - Math.exp(-dt * 13), kb = 1 - Math.exp(-dt * this.speed);
+    for (const n in F) F[n] += (T[n] - F[n]) * k;
+    const b = this.body, t = this.bodyTo;
+    for (const n in b) if (Array.isArray(b[n])) for (let i = 0; i < 3; i++) b[n][i] += (t[n][i] - b[n][i]) * kb; else b[n] += (t[n] - b[n]) * kb;
+    this.talking += (this.talkTo - this.talking) * k;
+    if (this.anim) { if (this.animOld !== this.anim) { this.animOld = this.anim; this.animW = 0; } this.animW += (1 - this.animW) * kb; } else this.animW *= 1 - kb;
+    this.pose_(now, dt); this.face_(now);
+    return this;
+  }
+  pose_(now, dt) {
+    const B = this.bones, b = this.body, info = this.info, kind = info.kind, s0 = hash(this.seed, 1) * 10, t = now + s0, an = this.animOld, w = this.animW * (this.calm ? .25 : 1), life = this.calm ? .3 : 1, since = now - this.poseAt;
+    const br = Math.sin(t * 1.9) * life; // breathing
+    let up = 0, hopT = 0, sq = 0, legK = 0, sway = Math.sin(t * .8) * .018 * life, armL = 0, armR = 0, nod = Math.sin(t * .63 + 1) * .02 * life;
+    if (an === 'cheer') { const h = Math.abs(Math.sin(t * 5.2)); up = h * .16 * w; sq = (1 - h) * .035 * w; armL = armR = Math.sin(t * 10.4) * .10 * w; sway += Math.sin(t * 5.2) * .05 * w; }
+    if (an === 'jump') { const h = Math.abs(Math.sin(t * 3.6)); up = h * .38 * w; sq = Math.max(0, .25 - h) * .24 * w; legK = h * w; armL = armR = -.10 * h * w; }
+    if (an === 'talk') { armL = Math.sin(t * 3.1) * .16 * w; armR = Math.sin(t * 2.3 + 1) * .08 * w; nod += Math.sin(t * 3.7) * .035 * w; }
+    if (an === 'wave') { armR = Math.sin(t * 7.5) * .30 * w; sway += Math.sin(t * 3.75) * .025 * w; }
+    if (an === 'point') armL = Math.sin(Math.min(1, since * 3) * Math.PI) * .12 * w;
+    const sit = b.sit, hipY = info.sitDrop ?? .16;
+    B.root.position.y = up - sit * hipY + b.y; B.root.rotation.set(b.lean, b.turn, sway * .5 + b.roll, 'YXZ');
+    B.root.scale.set(1 + sq * .5, 1 - sq, 1 + sq * .5);
+    B.hips.rotation.set(0, 0, -sway * .3);
+    B.chest.rotation.set(b.chest + (sit ? .05 * sit : 0), Math.sin(t * .5) * .02 * life, sway * .4); const cs = 1 + br * .008; B.chest.scale.set(cs, 1 + br * .004, cs);
+    B.neck.scale.set(1 / cs, 1, 1 / cs);
+    /* head: expression, look target, small life */
+    let yaw = 0, pit = 0;
+    if (this.lookTarget) { this.root.updateWorldMatrix(true, false); vb.copy(this.lookTarget); this.root.worldToLocal(vb); vb.y -= 1.4; yaw = clamp(Math.atan2(vb.x, vb.z), -1.15, 1.15); pit = clamp(-Math.atan2(vb.y, Math.hypot(vb.x, vb.z)), -.5, .5); }
+    const lk = 1 - Math.exp(-(dt || 0) * 7); this.look.x += (yaw - this.look.x) * lk; this.look.y += (pit - this.look.y) * lk;
+    const hx = this.face.hx + nod + this.look.y * .75 - b.chest * .4, hy = this.face.hy + this.look.x * .72 + Math.sin(t * .37) * .03 * life, hz = this.face.hz - sway * .5;
+    B.head.rotation.set(hx, hy, hz, 'YXZ');
+    /* arms */
+    for (const s of ['L', 'R']) {
+      const g = s === 'L' ? 1 : -1, R = this.armRest[s], a = b['a' + s], f = b['f' + s], wob = s === 'L' ? armL : armR, sit_ = kind === 'wings' ? .0 : 0;
+      dirTo(R.a, vb.set(a[0] * g, a[1], a[2]), qa); B['arm' + s].quaternion.copy(qa);
+      qb.setFromUnitVectors(R.f, va.set(f[0] * g, f[1], f[2]).normalize());
+      if (wob) { qc.setFromEuler(ea.set(0, 0, wob * g)); if (an === 'cheer' || an === 'jump') B['arm' + s].quaternion.premultiply(qc); qb.premultiply(qc); }
+      if (b['palm' + s]) qb.premultiply(qc.setFromAxisAngle(va.set(f[0] * g, f[1], f[2]).normalize(), b['palm' + s] * g));
+      qa.copy(B['arm' + s].quaternion).invert().multiply(qb); B['fore' + s].quaternion.copy(qa);
+      const c = b['curl' + s], pt = b['point' + s];
+      if (B['fingers' + s]) this.curl(s, c, pt, g);
+      if (B['fan1' + s]) this.fan(s, b['fan' + s], g, t, an, w);
+    }
+    /* legs, ears, tail */
+    for (const s of ['L', 'R']) { const g = s === 'L' ? 1 : -1, L = B['leg' + s], Ft = B['foot' + s]; if (L) { const lg = -(sit * (info.sitLeg ?? 1.35)) - (s === 'L' ? b.legL : b.legR) - legK * .35; L.rotation.set(lg, sit * .22 * g, sit * .10 * g); if (Ft) Ft.rotation.x = sit * (info.sitFoot ?? .1) + legK * .5; }
+      const E = B['ear' + s]; if (E) { const fl = Math.pow(Math.max(0, Math.sin(t * .9 + g * 1.3)), 40) * .22 * life; E.rotation.set(-this.face.up * .10 + this.face.hx * .3, 0, (-this.face.up * .08 + (this.faceTo.tilt > .5 ? -.22 : 0) + fl) * g); } }
+    if (B.tail1) { const sw = Math.sin(t * 1.4) * (kind === 'fins' ? .02 : .10) * life + (an === 'cheer' ? Math.sin(t * 9) * .2 * w : 0);
+      if (kind === 'fins') { B.tail1.rotation.set(-sit * 1.15 + up * .9, 0, sw); if (B.tail2) B.tail2.rotation.set(-sit * .35 + up * 1.2, 0, sw); }
+      else { B.tail1.rotation.set(-sit * (info.sitTail ?? -.35) + up * .3, sw, 0); if (B.tail2) B.tail2.rotation.set(up * .3, sw * 1.3, 0); } }
+  }
+  curl(s, c, pt, g) {
+    const B = this.bones, R = this.armRest[s].f, ax = va.set(0, 0, 1).cross(R).normalize(); // across the palm
+    /* fingers fold towards the body side of the hand */
+    const n = vb.crossVectors(R, V(0, 0, 1)).normalize(), side = n.x * g > 0 ? 1 : -1;
+    qc.setFromAxisAngle(V(0, 0, 1), -g * c * 1.75); B['fingers' + s].quaternion.copy(qc);
+    qc.setFromAxisAngle(V(0, 0, 1), -g * c * 1.75 * (1 - pt)); B['index' + s].quaternion.copy(qc);
+    qc.setFromAxisAngle(V(0, 0, 1), -g * c * .7); B['thumb' + s].quaternion.copy(qc);
+    B['fingers' + s].scale.setScalar(1 - .42 * c); B['index' + s].scale.setScalar(1 - .42 * c * (1 - pt) + .18 * pt * c); B['thumb' + s].scale.setScalar(1 - .25 * c);
+  }
+  fan(s, k, g, t, an, w) {
+    const B = this.bones, n = this.info.fans || 5, flap = an === 'wave' || an === 'cheer' || an === 'jump' ? Math.sin(t * 9) * .06 * w : 0;
+    for (let i = 1; i <= n; i++) { const b = B['fan' + i + s]; if (!b) continue; const r = b.userData.open || (b.userData.open = (this.info.fanOpen || [])[i - 1] || [0, 0, 0]); b.rotation.set(r[0] * k, r[1] * k * g, (r[2] * k + flap * i / n) * g); }
+  }
+  face_(now) {
+    const f = this.face, u = this.material.userData.u, F = this.info.face, e = F.eye, b = F.brow, m = F.mouth;
+    /* blinks come from the player's id and the clock, nothing else */
+    const slot = Math.floor(now / 3.7), at = slot * 3.7 + hash(this.seed, slot) * 2.9, d = now - at, bl = d > 0 && d < .17 ? Math.sin(d / .17 * Math.PI) : 0, lid = Math.max(f.lid, bl);
+    const arc = f.lid > .3 ? f.arc : .38, sh = f.lid > .3 ? f.shift : -.28;
+    u.uLidL.value.set(lid, f.low, arc, sh); u.uLidR.value.set(lid, f.low, arc, sh); u.uTeeth.value.set(...(m && m.teeth || [0, 0]), f.teeth);
+    const gx = clamp(f.gx * .05 + this.look.x * .035, -.055, .055), gy = clamp(f.gy * .05 - this.look.y * .035, -.05, .05);
+    u.uGaze.value.set(gx, gy, f.big); u.uSpark.value = f.spark;
+    if (b) { const R = f.up * .055; const T = b.t * (b.auto ? clamp(Math.abs(f.tilt) * 2.2 + Math.abs(f.tiltR) * 2 - .15, 0, 1) : 1); u.uBrowL.value.set(R, b.rot - f.tilt * .75, b.h, T); u.uBrowR.value.set(R + f.upR * .05, b.rot - (f.tilt + f.tiltR) * .75, b.h, T); }
+    const tk = this.talking * (.35 + .65 * Math.abs(Math.sin(now * 9.1 + Math.sin(now * 3.3) * 2)));
+    if (m) {
+      const W = m.w * f.wide, op = Math.max(f.open, tk * .6) * (m.open || .13);
+      u.uMouth.value.set(m.y, W, m.curve * f.curve * f.wide, m.cleft * (1 - .55 * clamp(f.open * 1.5, 0, 1)) * clamp(f.wide * 1.3 - .2, .2, 1)); u.uMouthB.value.set(m.t, op, f.skew, f.o * (1 - this.talking));
+    }
+    const J = this.bones.jaw; if (J) J.rotation.x = Math.max(f.jaw, f.open * .6, f.o * .4, tk * .6) * (this.info.jaw ?? .10);
+  }
+  dispose() {
+    this.root.removeFromParent(); this.material.dispose(); this.skeleton.dispose();
+    if (--this.entry.users <= 0) { this.entry.geo?.dispose(); this.entry.tex?.dispose(); for (const [k, v] of cache) if (v === this.entry) cache.delete(k); }
+  }
+}
+/* o: { detail: 'full' | 'light', seed: player id, calm: reduced motion, shadows: bool } */
+export async function loadCharacter(id, o = {}) {
+  id = AVATAR_TO_CHARACTER[id] || id; if (!CHARACTER_IDS.includes(id)) id = CHARACTER_IDS[0];
+  const e = fetchModel(id, o.detail === 'light'); e.users++;
+  try { return new Character(e, await e.ready, o); } catch (x) { e.users--; throw x; }
+}

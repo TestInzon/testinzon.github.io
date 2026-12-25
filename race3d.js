@@ -7,6 +7,7 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
+import { loadCharacter } from './characters3d.js?v=2.136.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -554,8 +555,8 @@ function build(ch) {
   const ck = ch.key + ':' + lang();
   if (cache[ck]) return cache[ck];
   const L = [], spec = CARS[ch.car](L, ch.th);
-  if (ch.extra) ch.extra(L);
-  const g = { body: merge(L), spec, figure: merge(ch.figure()), arm: armGeo(...ch.arm),
+  const X = []; if (ch.extra) ch.extra(X);
+  const g = { body: merge(L), spec, extra: X.length ? merge(X) : null, figure: merge(ch.figure()), arm: armGeo(...ch.arm),
     wf: wheelGeo(spec.w.fr, ch.th, spec.w.knob), wr: wheelGeo(spec.w.rr, ch.th, spec.w.knob),
     paddle: spec.paddle ? paddleGeo(ch.th) : null, decal: decalTex(charName(ch), ch.th) };
   return (cache[ck] = g);
@@ -776,6 +777,19 @@ class Car {
       const f = new THREE.Group(); f.position.set(sh2[0], sh2[1], sh2[2] * s); f.add(new THREE.Mesh(G.arm, MAT));
       f.rotation.order = 'YZX'; f.rotation.y = 0.5 * s; this.head.add(f); this.flips.push(f);
     }
+    // v2.136.0: the real character (characters3d.js) takes the seat; the simple
+    // figure drawn above is only for when its file can't be fetched.
+    this.plain = [this.head]; if (G.extra) { const m = new THREE.Mesh(G.extra, MAT); this.body.add(m); this.plain.push(m); }
+    for (const m of this.plain) m.visible = false;
+    this.ride = new THREE.Group(); this.ride.rotation.order = 'YZX'; rider.add(this.ride);
+    const plain = () => { if (!this.who && !this.gone) for (const m of this.plain) m.visible = true; }, wait = setTimeout(plain, 6000);
+    loadCharacter(ch.key, { detail: 'light', seed: id, calm: CALM }).then(c => {
+      clearTimeout(wait); if (this.gone) { c.dispose(); return; }
+      for (const m of this.plain) m.visible = false;
+      const h = c.info, k = 2.05 / (h.head.top - (h.sitDrop ?? 0.16));
+      c.root.scale.setScalar(k); c.root.rotation.y = Math.PI / 2; c.root.position.set(-0.06, -0.42, 0);
+      this.who = c; this.ride.add(c.root); c.pose('drive', { instant: true }); this.hop = 1;
+    }, plain);
     const nt = nameTex(label || ch.name, ch.tag, me);
     const nm = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.16).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ map: nt, transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
@@ -799,10 +813,16 @@ class Car {
   }
   setProgress(p) {
     p = clamp(p, 0, 1); motion().set(this.id, p, performance.now());
-    if (p < this.p - 0.001) { this.shakeV += 6; this.yawV += (Math.random() < .5 ? -1 : 1) * 0.5; }
-    if (p >= 1 && this.p < 1) { this.cheerT = 2.6; SOUND.finish(this); }
+    if (p < this.p - 0.001) { this.feel('wordWrong'); this.shakeV += 6; this.yawV += (Math.random() < .5 ? -1 : 1) * 0.5; }
+    if (p >= 1 && this.p < 1) { this.cheerT = 2.6; SOUND.finish(this); this.feel('finish'); }
     this.p = p;
   }
+  // the faces come from the one shared list, and only from what the whole room can see
+  feel(moment) {
+    const n = performance.now(); if (!this.who || (n < (this.feltTill || 0) && moment !== 'finish')) return;
+    this.feltTill = n + 1200; this.who.react(moment);
+  }
+  leave() { this.gone = true; scene.remove(this.root); if (this.who) this.who.dispose(); }
   update(dt, t) {
     // v2.131.0: where a car is comes from RaceMotion (race-bar.js), the same
     // sum the flat road uses, for this very moment: both races agree, and a
@@ -844,6 +864,10 @@ class Car {
     this.yawG.rotation.y = this.yaw;
     for (const f of this.front) f.rotation.y = -this.yaw * 1.4;
     this.head.rotation.y = -0.42 + this.shake * 0.1; this.head.rotation.z = this.tilt * 0.6 + Math.sin(t * 2 + this.lane) * 0.015;
+    if (this.who) {
+      this.ride.rotation.copy(this.head.rotation); this.hop = Math.max(0, (this.hop || 0) - dt * 3); this.ride.position.y = Math.sin(this.hop * Math.PI) * 0.35;
+      this.who.update(dt, t);
+    }
     this.cheerT -= dt; const ch = this.cheerT > 0 ? 1 : 0;
     this.cheer += (ch - this.cheer) * Math.min(1, dt * 6);
     this.flips.forEach((f, i) => { f.rotation.z = -0.4 + this.cheer * (1.8 + Math.sin(t * 14 + i * 2) * 0.35); });
@@ -966,6 +990,7 @@ const style = document.createElement('style');
 style.textContent = '.racebar.r3d .rb-track{display:none}.r3d-host{position:relative;width:100%;height:200px;border-radius:14px;overflow:hidden;background:#bfe6ff;margin:6px 0 14px}.r3d-host canvas{display:block;width:100%;height:100%}';
 document.head.appendChild(style);
 const byId = new Map(); // seat id -> Car
+const CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 let langBuilt = '', lanesBuilt = 0, laneOf = new Map(), running = false, shellNow = null, sig = '';
 const look = new THREE.Vector3(), camSpan = { a: 0, b: 0, ready: false };
 function fitCamera(dt = 1) {
@@ -992,7 +1017,7 @@ function resize() {
   fitCamera();
 }
 if (window.ResizeObserver) new ResizeObserver(resize).observe(host);
-function clearCars() { for (const c of byId.values()) scene.remove(c.root); byId.clear(); }
+function clearCars() { for (const c of byId.values()) c.leave(); byId.clear(); }
 // (Re)build the field when the set of racers changes: lanes follow seat order.
 function syncField(rows) {
   const s = lang() + '#' + rows.map(r => r.id + ':' + (r.avatarId || '') + ':' + r.name + ':' + (r.me ? 1 : 0)).join('|');
@@ -1007,7 +1032,7 @@ function syncField(rows) {
     c.label = r.name; c.avatarId = r.avatarId; c.me = !!r.me; c.lang = lang();
     scene.add(c.root); byId.set(r.id, c);
   });
-  for (const c of keep.values()) scene.remove(c.root);
+  for (const c of keep.values()) c.leave();
 }
 let last = 0, frames = 0, fpsT = 0, slow = 0, tallW = 0, tallH = 0;
 function loop(now) {
@@ -1038,10 +1063,13 @@ function paint(shell, rows) {
   if (host.style.height !== hh + 'px') { host.style.height = hh + 'px'; resize(); }
   syncField(rows);
   for (const r of rows) { const c = byId.get(r.id); if (c) { c.setProgress(r.finished ? 1 : r.p); c.say(window.TPLive ? window.TPLive.over(r.id) : ''); } }
+  // passed, or passed by: the same face for the same moment in every game
+  const order = rows.slice().sort((a, b) => b.p - a.p).map(r => r.id);
+  order.forEach((id, i) => { const c = byId.get(id); if (!c) return; if (c.rank !== undefined && c.p > 0 && c.p < 1 && c.rank !== i) c.feel(i < c.rank ? 'overtake' : 'overtaken'); c.rank = i; });
   if (!running) { running = true; requestAnimationFrame(loop); }
   return true;
 }
 for (const ch of CHARS) build(ch);
-window.Race3D = { ok: !!renderer, paint, version: '2.54.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / TRACK_LEN : null; } };
+window.Race3D = { ok: !!renderer, paint, version: '2.136.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / TRACK_LEN : null; } };
 document.dispatchEvent(new CustomEvent('race3d-ready'));
 if (typeof window.sdRenderRace === 'function') { try { window.sdRenderRace(); } catch (e) {} }

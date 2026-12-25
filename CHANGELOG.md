@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.136.0] — 2026-12-25 AEDT — The ten characters in 3D, shaped after their sheets, with faces
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.135.0). **Asked by:** the owner, 25 Dec 2026: "really refine them to really match the character sheets", show "their facial expressions based on what's happening to them", and faces and body language must not give the impostor away. **Files:** characters3d.js (NEW), characters3d/ (NEW: the ten characters, a light and a full one each, API.md on how to use them), race3d.js, tests/check-v21360.js (NEW). No words on the pages, so nothing to translate. No Firebase change.
+
+- **Full bodies:** Finn, Wommy, Lumi, Koki, Koda, Paddy, Kiki, Roo, Wally and Maggie, with backs, tails, feet, shell and wings, built from their character sheets and compared with them from four sides.
+- **Faces:** the six on the sheets, the calm one, and eight more in the same style. They blend from one to the next, blink and look around. Thirteen poses: sit, stand, talk, point, wave, cheer and more.
+- **One list for every game:** `REACTIONS` in characters3d.js says which face goes with which moment, so an overtake looks the same everywhere.
+- **In the race (Fast & Victorious and Stamp the Word):** the real characters sit in their cars and react to a slip, passing, being passed and the finish.
+- **The impostor stays hidden:** the characters are never told a role. The check fails if a face, a movement or a look is ever chosen from one.
+- **Slow phones:** the race uses the light ones, 55 to 130 KB each, fetched only for who is racing. Everything runs on the same clock as the full ones. Until a character arrives its seat is empty; if it can't come in 6 seconds the earlier simple figure drives. Not tried on a real phone yet.
+- **Check:** `check-v21360`.
+
+---
+
 ## 🚀 [2.135.0] — 2026-12-25 AEDT — With two impostors, each one earns their own achievements
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.134.0). **Asked by:** the owner, 25 Dec 2026: put the Impostor achievements on Test and try them, and they have to be achievable. **Found by:** reading the ten rules again once v2.133.0 was in. **Files:** impostor.html, tests/check-v21180.js. No new words. No Firebase change.

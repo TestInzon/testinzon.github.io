@@ -1,0 +1,29 @@
+# The ten 3D characters: how to use them
+One module for every game: `characters3d.js`. Files live in `characters3d/` (`<id>.glb.gz` + `<id>.webp`, and a `-lite` pair for slow phones and small views).
+Owner of bodies, faces, movement: thread "Refine the ten 3D characters". Owner of outfits, places, camera: "Give Impostor 3D camera direction".
+
+```js
+import { loadCharacter, REACTIONS } from './characters3d.js?v=…';
+const c = await loadCharacter('wombat' /* avatar id or character id */, { detail: 'full' | 'light', seed: playerId, calm: reducedMotion, shadows: false });
+scene.add(c.root);            // feet on y = 0, faces +z, character's own left is +x, about 2 units tall (c.height)
+c.update(dt, now);            // every frame; now = the shared clock in seconds, so all devices show the same moment
+c.react('accused');           // a moment from the ONE shared list REACTIONS (use this first)
+c.express('worried', { hold: 2, strength: 1, instant: false });
+c.pose('sit' | 'stand' | 'talk' | 'point' | 'wave' | 'cheer' | 'jump' | 'think' | 'pray' | 'present' | 'shrug' | 'droop' | 'drive', { hold, instant });
+c.talk(true);                 // mouth moves while speaking
+c.lookAt(new Vector3(...));   // world point; null = straight ahead. Head and eyes follow
+c.dispose();
+```
+Faces: smile happy excited laughing surprised curious prayerful (the sheets' six + calm) worried determined cheering sad thinking focused proud oops.
+
+## Clothes
+Use these three, so nothing breaks when a model changes:
+1. `c.garment(keep, offset, material)`: the body's own surface pushed outwards. `keep(x, y, z, bone)` gets each point standing with arms out (units above); return true where there is cloth. It bends with the body. Best for coats, vests, shirts, sleeves (`bone` is `armL`, `foreL`, …), trousers.
+2. `c.wear(object3D, socket)`: things that sit on the body and move with it. Sockets: `hat` (top of head), `face` (between the eyes, for glasses), `neck`, `chest`, `back`, `waist`, `handL`, `handR`. Socket axes: x left, y up, z forward.
+3. `c.info.head` = `{ w, front, back, top }` (half-width, front z, back z, top y) and `c.info.neckR` = `[half-width, half-depth]` to size hats and collars. `characters3d/fit.json` has the same, plus the torso outline by height: `[y, halfWidth, front z, back z]`.
+Bones, same names in all ten: root hips chest neck head jaw armL/R foreL/R handL/R legL/R footL/R, plus earL/R, tail1, tail2, crest, fingers and wing feathers where the animal has them. Finn has no legs; Finn, Koki, Kiki and Maggie have no fingers.
+Keep free: Wommy's leaf (left ear), Lumi's hibiscus (left of head) and shell, Koki's crest and scarf, Kiki's crest.
+
+## Fairness and the impostor
+Nothing in `characters3d.js` can be told who the impostor is. Send only moments everybody in the room can already see. Do not pick a face, pose, blink, look or timing from a role. `tests/check-v21360.js` fails if role words appear in the module or in the list.
+Expressions never change timing: 'light' and 'full' run the same clock.
