@@ -68,5 +68,13 @@ const fn = (s, name) => { const i = s.search(new RegExp("\\n(async )?function " 
   ].forEach(([n, o, want]) => check("halfway: " + n, h.f(R(o)) === want, h.f(R(o))));
   const w = fn(st, "stHalfWatch"); check("each second half is the very one the first half uses", ["stBankWrite", "stAdvanceWrite", "stAgainWrite", "mpStartWrite"].every(n => w.includes(n + "(") && (st.match(new RegExp("await " + n + "\\(", "g")) || []).length === 1));
   check("it waits, lets the host go first, and asks", /ST_HALF_MS \+ stStepInDelay\(room\)/.test(w) && asked.test(w) && /setInterval\(stHalfWatch, 1000\)/.test(st));
+  // ── 5. Impostor: a vote thrown away by a dropping line is cast again, but only into the same vote ──
+  { let rejects = 2, casts = [], waits = []; const v = { impDayKey: r => r.round + "." + r.imp.day, setTimeout: f => waits.push(f), impState: { room: { round: 1, imp: { phase: "vote", day: 1 }, players: { b: {} } }, roomRef: { child: p => ({ transaction: f => { casts.push([p, f(null), f("x")]); return rejects-- > 0 ? Promise.reject(new Error("disconnect")) : Promise.resolve({ committed: true }); } }) } } };
+    vm.createContext(v); vm.runInContext(fn(im, "impVoteWrite") + "\nthis.f = impVoteWrite;", v); v.f("b", "z", 0); await turn(); waits.splice(0).forEach(f => f()); await turn(); waits.splice(0).forEach(f => f()); await turn();
+    check("Impostor: a vote thrown away twice is cast a third time", casts.length === 3 && casts.every(c => c[0] === "imp/votes/b" && c[1] === "z" && c[2] === undefined) && !waits.length, casts);
+    rejects = 1; casts = []; v.f("b", "z", 0); await turn(); v.impState.room = { round: 1, imp: { phase: "vote", day: 2 }, players: { b: {} } }; waits.splice(0).forEach(f => f()); await turn(); check("…but never into the next vote", casts.length === 1, casts);
+    check("both people and bots vote that way", (im.match(/impVoteWrite\((impState\.playerId, targetPid|botId, target), 0\)/g) || []).length === 2 && !/child\("imp\/votes\/" \+ (impState\.playerId|botId)\)\.transaction/.test(im)); }
+  // ── 6. the game's own chat lines are drawn once more when the room arrives, so a bot keeps its robot after a refresh ──
+  for (const [name, s] of [["stamp.html", st], ["fast-victorious.html", fv]]) check(name + ": the chat's lines again with the room's first word", /const first = !mpState\.room;\n  mpRenderRoom\([^\n]*\n  if \(first\) chatSayAgain\(\);/.test(fn(s, "mpOnRoomValue")) && (s.match(/chatSayAgain\(\);/g) || []).length === 2);
   console.log((fail ? "FAILED " : "OK ") + "check-v23790: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
 })();

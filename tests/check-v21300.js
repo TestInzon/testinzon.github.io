@@ -33,7 +33,7 @@ T.tap("b", 2000); T.tap("a", 3000); check("another player changes the pick", !ta
 T.tap("a", 3600); check("the same player again votes", taps.join() === "a");
 const rv = fn(html, "impRenderVote");
 check("a vote coming in never redraws the tiles", !/picked|votes\[/.test(rv.slice(rv.indexOf('impPaint("impVoteList", seated'), rv.indexOf('querySelectorAll("[data-imp-vote]")'))));
-check("a vote shows only once the server has it, so the last one is in everyone's count", (html.match(/return (targetPid|target);\s*\}, undefined, false\);/g) || []).length === 2);
+check("a vote shows only once the server has it, so the last one is in everyone's count", /return target;\s*\}, undefined, false\)\)\.catch/.test(html) && (html.match(/child\("imp\/votes\/" \+ \w+\)\.transaction/g) || []).length === 1);
 check("a player picked but not tapped again counts when time runs out", /impState\.votePick && [^\n]*< 2000\) impSubmitVote/.test(html));
 
 // 3. Co-hosts: the same order and powers, and never the word

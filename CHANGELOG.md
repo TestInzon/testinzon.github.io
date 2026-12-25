@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.387.0] — 2026-12-26 AEDT — A vote is no longer lost with the line
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, the same night's stress test of the games. **Files:** impostor.html, fast-victorious.html, stamp.html, tests/check-v23790.js. No Firebase change.
+
+- Impostor: a line that dropped in the very moment of a vote threw the vote away, a person's or a bot's, and everybody waited out the time. It is cast again once the line is back, as long as it is still the same vote.
+- Fast & Victorious, Stamp the Word: after a refresh the game's own chat lines stood there before the room was known, so bots in them had lost their robot. The lines are drawn once more when the room arrives.
+
 ## 🚀 [2.386.0] — 2026-12-26 AEDT — No arm goes into its own body
 
 - **Asked by:** the owner, 25 Dec 2026: realistic 3D, nothing clipping over
