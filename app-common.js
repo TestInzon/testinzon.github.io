@@ -3711,6 +3711,7 @@ const RRG_STRINGS = {
   "set.hs.adding": { en: "Your phone is adding it. This can take a moment.", ko: "휴대폰이 추가하고 있어요. 잠시 걸릴 수 있어요." },
   "set.hs.added": { en: "Added. Look for 13 Pages on your home screen.", ko: "추가했어요. 홈 화면에서 13 Pages를 찾아보세요." },
   "set.hs.notNow": { en: "Not added. You can add it here whenever you like.", ko: "추가하지 않았어요. 원할 때 여기서 추가할 수 있어요." },
+  "set.hs.logo": { en: "This browser puts its own logo on the icon. For one without it, open this page in Chrome and add it there.", ko: "이 브라우저는 아이콘에 자기 로고를 붙여요. 로고 없는 아이콘을 원하면 Chrome에서 이 페이지를 열어 추가하세요." },
   "set.hs.copy": { en: "Copy the link", ko: "링크 복사" },
   "set.hs.copied": { en: "Copied. Paste it into the address bar there.", ko: "복사했어요. 거기 주소창에 붙여 넣으세요." },
   "set.notifyPhone": { en: "Phones and tablets can't show these pop-ups. Requests and invites still show inside 13 Pages.", ko: "휴대폰과 태블릿에서는 이 팝업을 띄울 수 없어요. 요청과 초대는 13 Pages 안에서 그대로 보여요." },

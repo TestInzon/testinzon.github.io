@@ -33,6 +33,23 @@
     if (inside) return false;
     return /KAKAOTALK|FBAN|FBAV|FB_IAB|Instagram|\bLine\/|NAVER\(inapp|MicroMessenger|DaumApps|; wv\)/i.test(ua) || (ios && (!/Safari\//.test(ua) || /GSA\//.test(ua)));
   }
+  // The owner, 26 Dec 2026: "can the webapp installations hide the browser icon on it?"
+  // Only Chrome makes a real app on Android, with a plain icon. The others add a shortcut
+  // and Android puts the browser's logo on it (MDN, "Making PWAs installable"; web.dev,
+  // "Installation"). Settings says so in those, and only there. Samsung Internet makes an
+  // app too, so it isn't named here; people report that Android then blocks it as "built
+  // for an older version" (SamsungInternet/support#123), so the tip sends nobody there.
+  // Brave says it is Chrome in its user agent, and answers only when asked.
+  var logo = false;
+  function putsLogo(){
+    if (/SamsungBrowser\//.test(ua)) return false;
+    var l = ((n.userAgentData || {}).brands || []).map(function(b){ return b.brand; });
+    return /Firefox\/|EdgA\/|OPR\//.test(ua) || (l.length > 0 && l.indexOf("Google Chrome") < 0);
+  }
+  if (android){
+    logo = putsLogo();
+    try { if (!logo && n.brave && n.brave.isBrave) n.brave.isBrave().then(function(y){ if (y === true){ logo = true; tell(); } }, function(){}); } catch(e){}
+  }
   // Before iOS 16.4 only Safari could add to the home screen.
   function oldIosBrowser(){
     var v = /OS (\d+)_(\d+)/.exec(ua);
@@ -159,5 +176,7 @@
     picture: function(v){ return "assets/homescreen/" + v + "-icon-192.png" + PICS; },
     // an iPhone may have read the icon when the page came, so Settings loads anew before the steps
     stale: function(){ return ios && !inside && worn !== first; },
+    // this browser can add it, but its logo will stand on the icon
+    logo: function(){ var s = state(); return logo && (s === "ready" || s === "android"); },
     state: state, add: add, look: look, ios: ios, phone: ios || android, inside: inside, onChange: function(f){ heard.push(f); } };
 })();

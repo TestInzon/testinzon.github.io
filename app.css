@@ -787,7 +787,9 @@ input[type="range"]:focus-visible{ outline:2px solid var(--accent); outline-offs
 .hs-steps li{ padding:5px 0 5px 4px; line-height:1.5; }
 .hs-steps li::marker{ font-weight:700; color:var(--accent); }
 .hs-steps .hs-share{ width:1.3em; height:1.3em; vertical-align:-.25em; margin-right:.1em; color:var(--accent); }
-.hs-steps button.small{ margin:0; min-height:44px; }
+.hs-steps button.small, .hs-tip button.small{ margin:0; min-height:44px; }
+.hs-tip{ margin-top:10px; padding-top:12px; border-top:1px solid var(--hairline); }
+.hs-tip .note{ margin:0 0 10px; }
 #hsStatus:empty{ display:none; }
 .field-error.hint{ color:var(--ink-light); }
 /* v2.73.1: the Account page's delete section is a danger panel of its own. */

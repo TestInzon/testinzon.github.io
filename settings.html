@@ -170,6 +170,7 @@
     <button type="button" class="hs-btn" id="hsBtn" disabled></button>
   </div>
   <div class="hs-steps" id="hsSteps" hidden></div>
+  <div class="hs-tip" id="hsTip" hidden></div>
   <p class="note" id="hsStatus" role="status"></p>
 </div>
 
@@ -556,9 +557,13 @@ function renderHomeScreen(){
   btn.classList.toggle("primary", st === "ready");
   if (steps){ btn.setAttribute("aria-expanded", hs.open ? "true" : "false"); btn.setAttribute("aria-controls", "hsSteps"); }
   else { btn.removeAttribute("aria-expanded"); btn.removeAttribute("aria-controls"); }
-  const html = hs.open ? hsStepsHTML(st) : copy ? '<button type="button" class="small" id="hsCopyBtn">' + RRG.label("set.hs.copy") + "</button>" : "";
+  const html = hs.open ? hsStepsHTML(st) : copy ? '<button type="button" class="small" data-hs-copy>' + RRG.label("set.hs.copy") + "</button>" : "";
   if (box.dataset.sig !== html){ box.dataset.sig = html; box.innerHTML = html; }
   box.hidden = !html;
+  // v2.357.0: a browser that puts its own logo on the icon says so, and how to get one without
+  const tip = $("hsTip"), tipHTML = TPHomeScreen.logo() ? '<p class="note">' + RRG.t("set.hs.logo") + '</p><button type="button" class="small" data-hs-copy>' + RRG.label("set.hs.copy") + "</button>" : "";
+  if (tip.dataset.sig !== tipHTML){ tip.dataset.sig = tipHTML; tip.innerHTML = tipHTML; }
+  tip.hidden = !tipHTML;
   $("hsStatus").textContent = hs.msg ? RRG.t(hs.msg) : "";
 }
 $("hsBtn").addEventListener("click", function(){
@@ -572,8 +577,8 @@ $("hsBtn").addEventListener("click", function(){
     renderHomeScreen();
   });
 });
-$("hsSteps").addEventListener("click", function(ev){
-  if (!ev.target.closest || !ev.target.closest("#hsCopyBtn")) return;
+$("homeScreenPanel").addEventListener("click", function(ev){
+  if (!ev.target.closest || !ev.target.closest("[data-hs-copy]")) return;
   copyText(window.location.href.split(/[?#]/)[0]).then(function(ok){ hs.msg = ok ? "set.hs.copied" : ""; renderHomeScreen(); });
 });
 TPHomeScreen.onChange(function(){

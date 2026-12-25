@@ -67,6 +67,10 @@ const UA = {
   android: "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36",
   tablet: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
   kakaoAndroid: "Mozilla/5.0 (Linux; Android 15; SM-S921N; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.0.0 Mobile Safari/537.36 KAKAOTALK 26.1.0",
+  firefox: "Mozilla/5.0 (Android 15; Mobile; rv:152.0) Gecko/152.0 Firefox/152.0",
+  edge: "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36 EdgA/159.0.0.0",
+  opera: "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36 OPR/95.0.0.0",
+  samsung: "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/30.0 Chrome/146.0.0.0 Mobile Safari/537.36",
   windows: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
 };
 const code = read("homescreen.js");
@@ -78,7 +82,7 @@ function open(ua, o = {}){
   const document = { documentElement: html, hidden: false, querySelector: q => tags[q] || null, addEventListener: (t, f) => { (don[t] = don[t] || []).push(f); } };
   const w = { document, location: { hostname: o.host || "testinzon.github.io" }, HTMLMediaElement: Media, sessionStorage: o.ses, localStorage: o.loc, addEventListener: (t, f) => { on[t] = f; },
     MutationObserver: function(f){ seen = f; this.observe = () => {}; }, matchMedia: q => ({ matches: (q === "(display-mode: standalone)" && !!o.app) || (q === "(pointer: coarse)" && !!o.touch) }),
-    navigator: { userAgent: ua, maxTouchPoints: o.touch || 0, standalone: o.iosApp, getInstalledRelatedApps: o.there ? () => Promise.resolve([{ platform: "webapp" }]) : undefined } };
+    navigator: { userAgent: ua, maxTouchPoints: o.touch || 0, standalone: o.iosApp, userAgentData: o.brands && { brands: o.brands.map(b => ({ brand: b })) }, brave: o.brave && { isBrave: o.brave }, getInstalledRelatedApps: o.there ? () => Promise.resolve([{ platform: "webapp" }]) : undefined } };
   vm.runInNewContext(code, { window: w, document, Promise, String, Number, JSON, Date, setTimeout: () => 1, clearTimeout(){} });
   return { T: w.TPHomeScreen, tags, html, on, don, document, Media, plays, theme: t => { t ? html.a["data-theme"] = t : delete html.a["data-theme"]; seen(); } };
 }
@@ -99,6 +103,18 @@ is("opened from an iPhone's home screen", "inside", "someAppIos", { iosApp: true
   { const w = open(UA.android, { touch: 5 }); w.on.beforeinstallprompt({ preventDefault(){}, prompt(){ throw new Error("used"); } }); check("an offer that fails leaves the steps", (await w.T.add()) === "none" && w.T.state() === "android"); }
   { const w = open(UA.windows), e = offer("accepted"); w.on.beforeinstallprompt(e); check("a computer stays greyed out", w.T.state() === "computer" && e.stopped === 1); }
   { const w = open(UA.android, { touch: 5, there: true }); w.T.look(); await null; await null; check("found on the phone already", w.T.state() === "added"); }
+  // ── the browser's logo on the icon: told where it happens, nowhere else ──
+  { const yes = () => Promise.resolve(true), tip = async (ua, o) => { const w = open(UA[ua], Object.assign({ touch: 5 }, o)); let told = 0; w.T.onChange(() => told++); await null; await null; return { on: w.T.logo(), told, w }; };
+    const chrome = ["Not)A;Brand", "Chromium", "Google Chrome"], brave = ["Not)A;Brand", "Chromium", "Brave"];
+    for (const [n, ua, o] of [["Firefox", "firefox"], ["Edge", "edge", { brands: ["Chromium", "Microsoft Edge"] }], ["Opera", "opera"], ["Brave", "android", { brands: brave, brave: yes }], ["Brave that gives Chrome's names", "android", { brands: chrome, brave: yes }], ["another browser made from Chromium", "android", { brands: ["Chromium", "DuckDuckGo"] }], ["Brave as a big tablet", "tablet", { brave: yes }]])
+      check("the tip shows in " + n, (await tip(ua, o)).on === true);
+    check("Brave that answers late has the page drawn again", (await tip("android", { brave: yes })).told === 1);
+    for (const [n, ua, o] of [["Chrome", "android", { brands: chrome }], ["Chrome that gives no names", "android"], ["a page only pretending to have Brave", "android", { brands: chrome, brave: () => Promise.resolve(false) }], ["Samsung Internet", "samsung", { brands: ["Chromium", "Samsung Internet"] }], ["Safari on an iPhone", "iphone"], ["Brave on an iPhone", "iphone", { brave: yes }], ["Firefox on a computer", "windows", { touch: 0, brave: yes }], ["KakaoTalk", "kakaoAndroid", { brands: ["Chromium", "Android WebView"] }], ["Brave, opened from the home screen", "android", { brave: yes, app: true }]])
+      check("no tip in " + n, (await tip(ua, o)).on === false);
+    { const w = (await tip("android", { brave: yes })).w; w.on.beforeinstallprompt(offer("accepted")); check("the tip stays beside the one tap", w.T.state() === "ready" && w.T.logo()); w.on.appinstalled(); check("and goes once it's added", !w.T.logo()); }
+    const s = read("settings.html"), m = /"set\.hs\.logo": \{ en: "([^"]+)", ko: "([^"]+)" \}/.exec(read("app-common.js"));
+    check("the tip names Chrome in both languages, and nobody else", !!m && [m[1], m[2]].every(t => /Chrome/.test(t) && !/Samsung|삼성/.test(t)) && /[가-힣]/.test(m[2]));
+    check("adding from this browser stays open beside the tip", !/disabled[^;]*logo/i.test(s) && /TPHomeScreen\.logo\(\) \? '<p class="note">'/.test(s)); }
   // Test and Live
   { const t = open(UA.iphone, { touch: 5 }).tags, l = open(UA.iphone, { touch: 5, host: "13pages.github.io" }).tags, x = open(UA.iphone, { touch: 5, host: "example.org" }).tags;
     const all = q => Object.values(q).slice(0, 3).map(e => e.a.href || e.a.content).join();
