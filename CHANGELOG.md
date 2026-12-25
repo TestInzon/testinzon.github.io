@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.221.0] — 2026-12-25 AEDT — Impostor: what is heard never tells who the impostor is
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.220.0). **Asked by:** the owner, 25 Dec 2026, on the card's sound for people playing in one room: "Same for everyone". The top bar: found while looking over Impostor's new mute button on small phones. **Files:** impostor-cine.js, impostor-rounds.js, app.css, tests/check-v22210.js, tests/check-v21000.js, tests/check-v22190.js. EN + KO. No Firebase change.
+
+- **Before,** turning your card played a bright shimmer for the word and a dark sting for the impostor. **Now** every card gets the same held breath, equally loud, a third of a second after the turn, with one or two impostors, in Cinematic and Fast, and with still pictures. A card that lands late or is locked sounds the same too.
+- **Also heard by role:** a clue that gives the word away played the error sound, and only those who know the word can meet it. It is now read under the box, not heard. The night's pick, the narrator, the music, the clues and the board's "Show my card" were already the same for all.
+- **The top bar** fits a phone while a match waits in another game: before, the player's picture stood partly off the screen up to 430 wide. Return to Session, mute and the picture come first; the name, the friends count and on small phones the logo make room.
+- **Check:** check-v22210 plays the same round in the same seat with the word, as the impostor, as one of two and with a locked card, and fails if one sound or its time differs before the results. Five players in one room, one and two impostors: each phone's sounds listed side by side, the same.
+
 ## 🚀 [2.220.0] — 2026-12-25 AEDT — Kiki's smoother feathers
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.219.0). **Asked by:** the owner, 25 Dec 2026, sending an "updated kiki character sheet". **Files:** avatars/kookaburra.png, app-common.js, index.html, origin.html, stamp.html, fast-victorious.html, tests/check-v22080.js. No words changed. No Firebase change.

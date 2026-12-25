@@ -1276,6 +1276,13 @@ body.game-page #inviteSendBtn.show{ visibility:visible; opacity:1; }
 /* a small phone with friends online: the picture stays, its name makes room; the smallest leaves the friends to the menu */
 @media (max-width:410px){ html .tb-music:not([hidden]) ~ .tb-friends ~ .tb-chip{ padding-right:4px; } html .tb-music:not([hidden]) ~ .tb-friends ~ .tb-chip > span:last-child{ display:none; } }
 @media (max-width:349px){ .tb-music:not([hidden]) ~ .tb-friends{ display:none; } }
+/* and while a match waits in another game (Return to Session): that and the menu come first. Before, the picture stood half off a phone's screen. */
+@media (max-width:670px){ .topbar:has(.tb-session):has(.tb-music:not([hidden])) .tb-friends{ display:none; }
+  html .topbar:has(.tb-session):has(.tb-music:not([hidden])) .tb-chip{ padding-right:4px; } html .topbar:has(.tb-session):has(.tb-music:not([hidden])) .tb-chip > span:last-child{ display:none; } }
+@media (max-width:430px){ .topbar:has(.tb-session) .tb-friends{ display:none; } html .topbar:has(.tb-session) .tb-chip{ padding-right:4px; } html .topbar:has(.tb-session) .tb-chip > span:last-child{ display:none; }
+  html .topbar:has(.tb-session):not(:has(.tb-music:not([hidden]))) .tb-friends + .tb-chip{ margin-left:auto; } }
+@media (max-width:410px){ .topbar:has(.tb-session):has(.tb-music:not([hidden])) .tb-mark{ display:none; } }
+@media (max-width:355px){ .topbar:has(.tb-session) .tb-mark{ display:none; } }
 .tb-music:not([hidden]) ~ .tb-friends, .tb-music:not([hidden]) ~ .tb-chip, .tb-music:not([hidden]) ~ .tb-signin{ margin-left:0; }
 
 /* ── Button tap highlight (v2.2.0, item 16) ──

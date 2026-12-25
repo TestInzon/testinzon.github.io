@@ -22,6 +22,8 @@
        board underneath is already live, and any tap moves a scene on;
      · the role and the word are drawn only after the player's own tap,
        and go away when the tab is hidden;
+     · until the results nothing is heard that depends on the role: people
+       play in one room (check-v22210);
      · motion is transform and opacity only, and reduced motion gets the
        same scenes as clean cuts;
      · every sound goes through sfx.js, so its switch and volume hold.  */
@@ -34,7 +36,7 @@
   // Its own recordings (v2.130.0, the owner: suspicious sounds, "detective
   // vibes", "hiding vibes"), made for this game by code. Until one has
   // loaded, the drawn sound of the same moment plays instead.
-  const CLIPS = { deal: ["imp-deal", .8], flip: ["imp-flip", .8], reveal: ["imp-word", .7], sting: ["imp-sting", .8], debate: ["imp-debate", .8], hush: ["imp-hush", .75],
+  const CLIPS = { deal: ["imp-deal", .8], flip: ["imp-flip", .8], reveal: ["imp-word", .7], sting: ["imp-sting", .8], debate: ["imp-debate", .8], hush: ["imp-hush", .75], secret: ["imp-hush", .75, "hush"],
     unmask: ["imp-unmask", .95], heart: ["imp-heart", .8], clue: ["imp-clue", .6, "stamp"], sus: ["imp-sus", .75, "sting"], vote: ["imp-vote", .7, "stamp"], ready: ["imp-ready", .7, "ready"], away: ["imp-away", .8, "streakLost"], caught: ["imp-caught", .8, "win"] };
   // Each loop's length in seconds, exactly as made (tools/impostor-sounds.py).
   const BEDS = { "imp-bed": 20, "imp-bed-vote": 12, "imp-bed-lobby": 64 };
@@ -221,6 +223,10 @@
       paint();
       part("cine-card").classList.add("is-open");
       sfx("flip");
+      // v2.221.0 (the owner, 25 Dec 2026: "Same for everyone"): people play in
+      // one room, so what is heard can't tell who the impostor is. One held
+      // breath for every card, asked for by the turn, never by what is on it.
+      setTimeout(function(){ if (now === scene) sfx("secret"); }, 340);
     }
     function paint(){
       const rev = impState.myReveal, box = part("cine-role"), under = part("cine-under");
@@ -236,7 +242,6 @@
       else if (mine.role === "locked") box.innerHTML = "<p>" + esc(t("imp.cardLocked")) + "</p>";
       else if (wolf) box.innerHTML = wolfHTML();
       else box.innerHTML = t("imp.theWordIs") + '<p class="cine-word">' + esc(impWordLabel(mine.word)) + "</p>";
-      if (mine && mine.role !== "locked") setTimeout(function(){ if (now === scene) sfx(wolf ? "sting" : "reveal"); }, still() ? 0 : 340);
       under.innerHTML = (mine && mine.role !== "locked" ? (wolf ? t("imp.youAreImpRole") : "") + impCardNote(impState.room, mine) : "") +
         '<button type="button" class="primary cine-go">' + esc(t("imp.cineReady")) + "</button>";
       again(under, "cine-in");

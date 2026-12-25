@@ -22,6 +22,9 @@ for (const k of Object.keys(cards)){
   check(k + ": a mute button in the lobby, and one in the top bar where there is no other", /id="mpMuteBtn"/.test(html) && /RRG\.musicTop\(/.test(code) && /src="app-common\.js/.test(html));
   check(k + ": music stops with the page out of sight", /src="homescreen\.js/.test(html) || /TPSfx\.wake/.test(code));
 }
+{ const css = R("app.css"), w = q => new RegExp("@media \\(max-width:(\\d+)px\\)\\{[^@]*" + q), m = q => +(w(q).exec(css) || [0, 0])[1];   // widths added up as measured: menu 50 or 138 with the mark, session 136, mute 44, friends 67, picture 40, gaps 8, edges 12
+  const both = "\\.topbar:has\\(\\.tb-session\\):has\\(\\.tb-music:not\\(\\[hidden\\]\\)\\) ";
+  check("the top bar fits a phone with everything in it", m(both + "\\.tb-friends") >= 482 && m(both + "\\.tb-mark") >= 406 && 12 + 50 + 8 + 136 + 8 + 44 + 8 + 40 + 12 <= 320, [m(both + "\\.tb-friends"), m(both + "\\.tb-mark")]); }
 check("a mute button of a page is known to the top bar", ["mpMuteBtn", "roundMuteBtn", "impMuteBtn"].every(i => app.slice(app.indexOf("function rrgMusicTopShown")).slice(0, 300).includes(i)));
 for (const f of ["stamp.html", "fast-victorious.html"]){ const s = R(f);
   check(f + ": a lifted finger starts what the browser had held back", /\["pointerdown", "keydown", "pointerup", "touchend", "click"\]\.forEach\(function\(ev\)\{ document\.addEventListener\(ev, unlock\)/.test(s) && /el\.paused && !music\.cross && musicInContext\(\)/.test(s));

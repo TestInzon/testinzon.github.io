@@ -80,7 +80,7 @@ for (const lang of ["en", "ko"]){
   s = stage(lang); s.draw(lobby); s.ctx.impState.myReveal = { round: 1, role: "impostor" }; s.draw(at("clues")); s.run(1500);
   check(L + "nor is the role", !s.shown().includes("back-wolf"));
   s.tap(); s.run(500);
-  check(L + "the impostor turns over the wolf", s.shown().includes("back-wolf") && s.shown().includes(T("imp.youAreImpRole")) && s.sounds.some(x => x.n === "sting"));
+  check(L + "the impostor turns over the wolf", s.shown().includes("back-wolf") && s.shown().includes(T("imp.youAreImpRole")) && s.sounds.some(x => x.n === "hush"));   // v2.221.0: the same sound as for everyone, check-v22210
   s.ctx.document.hidden = true; s.handlers.visibilitychange();
   check(L + "switching tabs hides it", s.root.hidden && s.root.parts[".cine-scene"].innerHTML === "");
   s = stage(lang); s.draw(lobby); s.draw(at("clues")); s.run(1500); s.tap(); s.run(100);

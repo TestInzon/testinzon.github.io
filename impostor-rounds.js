@@ -139,7 +139,7 @@ function impSubmitClue(quiet){
   const mine = impState.myReveal && impState.myReveal.round === room.round && impState.myReveal.role === "faithful" ? impState.myReveal.word : null;
   const rude = containsProfanity(text), err = rude ? "" : impClueError(text, mine ? impWordFormsOf(mine) : null, impPastClues(room.imp));
   if (rude || err){
-    if (!quietly){ $("impClueNote").textContent = rude ? RRG.t("imp.chatKind") : impClueErrText(err); ImpCine.sfx("error"); }
+    if (!quietly){ $("impClueNote").textContent = rude ? RRG.t("imp.chatKind") : impClueErrText(err); if (!/gives the word away/.test(err || "")) ImpCine.sfx("error"); }   // v2.221.0: only those who know the word can meet that one, so it is read, not heard
     return;
   }
   impState.clueSending = key;
