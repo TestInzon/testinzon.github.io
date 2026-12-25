@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.386.0] — 2026-12-26 AEDT — No arm goes into its own body
+
+- **Asked by:** the owner, 25 Dec 2026: realistic 3D, nothing clipping over
+  each other.
+- 🐛 When the 3D characters sat, talked, presented something or hung their
+  heads, Wommy, Koda, Paddy, Roo, Wally and Lumi pushed their hands into the
+  belly, and Lumi's arms vanished in the shell. An elbow or a hand that a
+  pose would put inside now comes out to the nearest place on the skin.
+- Hands still meet for praying and clapping, and what the sheets draw close
+  to the body stays close. Finn, Sunny, Kiki and Maggie move as before.
+- 🧪 New tool: tools/clip.mjs measures where a character runs into itself or
+  into what it wears, in every pose, with every accessory and pair.
+- No Firebase change. Revert point: v2.385.0.
+- **Checks:** check-v23860.js follows the hands of seven characters through
+  every pose; it fails for six of them on the version before. Real phones
+  unchecked.
+
 ## 🚀 [2.385.0] — 2026-12-26 AEDT — Cleaner pictures for two race tracks
 
 - The seven tracks' still pictures drawn anew: Harvest and Blossom valley no

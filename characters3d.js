@@ -436,8 +436,9 @@ class Character {
     for (const s of ['L', 'R']) {
       const g = s === 'L' ? 1 : -1, R = this.armRest[s], a = b['a' + s], f = b['f' + s], wob = s === 'L' ? armL : armR, sit_ = kind === 'wings' ? .0 : 0;
       const cl = this.clapArm(s, g, b.clap, t);
-      vb.set(a[0] * g, a[1], a[2]); if (cl) vb.normalize().lerp(cl.a, b.clap); dirTo(R.a, vb, qa); B['arm' + s].quaternion.copy(qa);
-      vc.set(f[0] * g, f[1], f[2]).normalize(); if (cl) vc.lerp(cl.f, b.clap).normalize(); qb.setFromUnitVectors(R.f, vc);
+      const ot = this.outOf(s, g, a, f);
+      vb.set(ot[0], ot[1], ot[2]); if (cl) vb.normalize().lerp(cl.a, b.clap); dirTo(R.a, vb, qa); B['arm' + s].quaternion.copy(qa);
+      vc.set(ot[3], ot[4], ot[5]).normalize(); if (cl) vc.lerp(cl.f, b.clap).normalize(); qb.setFromUnitVectors(R.f, vc);
       if (wob) { qc.setFromEuler(ea.set(0, 0, wob * g)); if (an === 'cheer' || an === 'jump') B['arm' + s].quaternion.premultiply(qc); qb.premultiply(qc); }
       if (this.thumbRest[s]) this.thumbUp(s, g, qb, b); else if (b['palm' + s]) qb.premultiply(qc.setFromAxisAngle(va.set(f[0] * g, f[1], f[2]).normalize(), b['palm' + s] * g));
       qa.copy(B['arm' + s].quaternion).invert().multiply(qb); B['fore' + s].quaternion.copy(qa);
@@ -452,6 +453,28 @@ class Character {
     if (B.tail1) { const sw = Math.sin(t * 1.4) * (kind === 'fins' ? .02 : .10) * life + (an === 'cheer' ? Math.sin(t * 9) * .2 * w : 0);
       if (kind === 'fins') { B.tail1.rotation.set(-sit * 1.15 + up * .9, 0, sw); if (B.tail2) B.tail2.rotation.set(-sit * .35 + up * 1.2, 0, sw); }
       else { B.tail1.rotation.set(-sit * (info.sitTail ?? -.35) + up * .3, sw, 0); if (B.tail2) B.tail2.rotation.set(up * .3, sw * 1.3, 0); } }
+  }
+  /* no arm goes into its own body: an elbow or a hand that a pose would put inside comes out to the nearest place on the skin.
+     How wide the body is at each height is read from the model once; what the sheet draws close to it stays close */
+  girth() {
+    const m = this.entry; if (m.girth) return m.girth; const g = this.mesh.geometry, P = g.attributes.position, I = g.attributes.skinIndex, W = g.attributes.skinWeight, N = this.skeleton.bones.map(b => /^(root|hips|chest)$/.test(b.name)), n = 28, t = Array.from({ length: n }, () => [0, -9, 9]);
+    for (let i = 0; i < P.count; i++) { let k = 0; for (let q = 1; q < 4; q++) if (W.getComponent(i, q) > W.getComponent(i, k)) k = q; if (!N[I.getComponent(i, k)]) continue; const x = Math.abs(P.getX(i)) * 2.2, z = P.getZ(i) * 2.2, r = t[clamp(Math.floor(P.getY(i) * 2.2 / .05), 0, n - 1)]; r[0] = Math.max(r[0], x); r[1] = Math.max(r[1], z); r[2] = Math.min(r[2], z); }
+    return m.girth = t.map((r, i) => r[0] ? r : t.slice(0, i).reverse().find(q => q[0]) || [.01, .01, -.01]);
+  }
+  /* how far a point (with some air round it) stands from the middle of the body: 1 is on the skin. out: moves it there */
+  round(p, air, k, out, hand) {
+    const t = this.girth(), h = clamp(p.y / .05 - .5, 0, t.length - 1.001), i = Math.floor(h), u = h - i, A = t[i], B = t[i + 1], w = (mix(A[0], B[0], u) + air) * k, f = mix(A[1], B[1], u) + air, r = mix(A[2], B[2], u) - air, c = (f + r) / 2, d = (f - r) / 2 * k, q = Math.hypot(p.x / w, (p.z - c) / d);
+    if (out && q < 1 && p.y < 1.12) { const e = Math.max(q, .12), X = p.x / e, Z = c + (p.z - c) / e, l = Math.abs(p.x) / w, v = hand && p.z > c ? clamp((.92 - l) / .3, 0, 1) : 0; p.z = mix(Z, c + d * Math.sqrt(Math.max(0, 1 - l * l)), v); p.x = mix(X, p.x, v); } // a hand in front comes straight forward, so two hands still meet
+    return q;
+  }
+  outOf(s, g, a, f) {
+    const o = this.arms || (this.arms = { L: [0, 0, 0, 0, 0, 0], R: [0, 0, 0, 0, 0, 0] }), r = o[s], S = this.armAt[s], B = this.bones; vb.set(a[0] * g, a[1], a[2]).normalize(); vc.set(f[0] * g, f[1], f[2]).normalize();
+    if (this.info.kind === 'paws' || this.info.kind === 'flippers') {
+      const l1 = B['fore' + s].userData.rest.length(), l2 = B['hand' + s].userData.rest.length() + .07, E = vd, H = ve;
+      const n = this.near || (this.near = {}); if (!n[s]) { E.copy(this.armRest[s].a).set(this.hang.a[0] * g, this.hang.a[1], this.hang.a[2]).normalize().multiplyScalar(l1).add(S); H.set(this.hang.f[0] * g, this.hang.f[1], this.hang.f[2]).normalize().multiplyScalar(l2).add(E); n[s] = [Math.min(1, this.round(E, .07, 1)), Math.min(1, this.round(H, .085, 1))]; }
+      E.copy(vb).multiplyScalar(l1).add(S); H.copy(vc).multiplyScalar(l2).add(E); this.round(E, .07, n[s][0], true); vb.copy(E).sub(S).normalize(); E.copy(vb).multiplyScalar(l1).add(S); this.round(H, .085, n[s][1], true, true); vc.copy(H).sub(E).normalize();
+    }
+    r[0] = vb.x; r[1] = vb.y; r[2] = vb.z; r[3] = vc.x; r[4] = vc.y; r[5] = vc.z; return r;
   }
   /* turn a raised hand about its own length until the thumb points where the pose wants it, never under the hand */
   thumbUp(s, g, q, b) {
