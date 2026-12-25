@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.135.0] — 2026-12-25 AEDT — With two impostors, each one earns their own achievements
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.134.0). **Asked by:** the owner, 25 Dec 2026: put the Impostor achievements on Test and try them, and they have to be achievable. **Found by:** reading the ten rules again once v2.133.0 was in. **Files:** impostor.html, tests/check-v21180.js. No new words. No Firebase change.
+
+- **Fixed:** the impostor voted out first got "Searched it out!" when the other one named the word. It goes only to the one who named it.
+- **Fixed:** the impostor voted out first got no "Out in the open!" when the other one got away. They were caught, so they earn it.
+- **Unchanged:** either one getting away counts as "In sheep's clothing!" for both, as the points do. With one impostor nothing changes.
+
+---
+
 ## 🚀 [2.134.0] — 2026-12-25 AEDT — When playing together can't be opened, the page says why
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.133.0). **Asked by:** the owner, 25 Dec 2026, on staying with the free plan: solo play has to go on when the 100 places are taken or the month's downloads are used up. **Found by:** a private copy with the database full, and switched off. **Files:** conn.js, app-common.js, stamp.html, fast-victorious.html, impostor.html, origin.html, friends.html, profile.html, home.html, review.html, review.js, review-page.js, tests/check-v21340.js (NEW), tests/check-v2530.js, tests/limits.js. EN + KO. No Firebase change.

@@ -35,12 +35,12 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.134.0">
-<link rel="stylesheet" href="status.css?v=2.134.0">
-<link rel="stylesheet" href="icons.css?v=2.134.0">
-<link rel="stylesheet" href="logo-shine.css?v=2.134.0">
-<script src="icons.js?v=2.134.0"></script>
-<script src="ach-toast.js?v=2.134.0"></script>
+<link rel="stylesheet" href="app.css?v=2.135.0">
+<link rel="stylesheet" href="status.css?v=2.135.0">
+<link rel="stylesheet" href="icons.css?v=2.135.0">
+<link rel="stylesheet" href="logo-shine.css?v=2.135.0">
+<script src="icons.js?v=2.135.0"></script>
+<script src="ach-toast.js?v=2.135.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -93,14 +93,14 @@
 })();
 </script>
 <!-- v2.94.0: the shared menu, pills, sounds and connection care, as on every page. -->
-<link rel="stylesheet" href="nav-groups.css?v=2.134.0">
-<script src="nav-groups.js?v=2.134.0" defer></script>
-<link rel="stylesheet" href="shell-pills.css?v=2.134.0">
-<link rel="stylesheet" href="impostor-cine.css?v=2.134.0">
-<link rel="stylesheet" href="still-here.css?v=2.134.0">
-<script src="sfx.js?v=2.134.0"></script>
-<script src="conn.js?v=2.134.0"></script>
-<script src="liquid-glass.js?v=2.134.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.135.0">
+<script src="nav-groups.js?v=2.135.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.135.0">
+<link rel="stylesheet" href="impostor-cine.css?v=2.135.0">
+<link rel="stylesheet" href="still-here.css?v=2.135.0">
+<script src="sfx.js?v=2.135.0"></script>
+<script src="conn.js?v=2.135.0"></script>
+<script src="liquid-glass.js?v=2.135.0" defer></script>
 </head>
 <body class="narrow menu-drawer">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -348,17 +348,17 @@
 </div>
 <div id="impPlayerMenu" class="player-menu hidden" role="menu"></div>
 
-<script src="firebase-config.js?v=2.134.0"></script>
-<script src="status.js?v=2.134.0"></script>
-<script src="app-common.js?v=2.134.0"></script>
-<script src="still-here.js?v=2.134.0"></script>
-<script src="impostor-bank.js?v=2.134.0"></script>
-<script src="impostor-rounds.js?v=2.134.0"></script>
+<script src="firebase-config.js?v=2.135.0"></script>
+<script src="status.js?v=2.135.0"></script>
+<script src="app-common.js?v=2.135.0"></script>
+<script src="still-here.js?v=2.135.0"></script>
+<script src="impostor-bank.js?v=2.135.0"></script>
+<script src="impostor-rounds.js?v=2.135.0"></script>
 <!-- the film: scenes and sound, told by the page what is true -->
-<script src="impostor-cine.js?v=2.134.0"></script>
+<script src="impostor-cine.js?v=2.135.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.134.0"></script>
+<script src="safe.js?v=2.135.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -621,9 +621,12 @@ function impRoundFacts(room, me, seated){
   const before = Object.keys(past).map(function(d){ return past[d] || {}; }), days = before.map(function(p){ return p.votes || {}; }).concat([imp.votes || {}]);
   const now = (imp.clues || {})[me], clued = !!(now && !now.passed) || before.some(function(p){ return !!(p.clues || {})[me]; });
   if (!clued && !days.some(function(v){ return !!v[me]; })) return null;
-  const isImp = ids.indexOf(me) !== -1, caught = !!r.caught, stole = !!r.stealSuccess;
+  const isImp = ids.indexOf(me) !== -1, caught = !!r.caught, stole = !!r.stealSuccess, out = (imp.out || {})[me];
   return {
     isImp: isImp, clued: clued, caught: caught, stole: stole,
+    // With two impostors, what I did myself: voted out, even if the other one
+    // got away; and the last guess belongs to the one who made it.
+    found: isImp && (caught && r.accusedId === me || !!out && !out.left), named: isImp && stole && r.accusedId === me,
     right: !isImp && days.some(function(v){ return ids.indexOf(v[me]) !== -1; }),
     against: days.reduce(function(n, v){ return n + (impTallyVotes(v, seated).counts[me] || 0); }, 0),
     won: isImp ? !caught || stole : caught && !stole,
@@ -634,12 +637,12 @@ function impRoundFacts(room, me, seated){
 function impRoundEarns(f){
   const out = [];
   if (!f) return out;
-  if (f.isImp && f.stole) out.push("imp_steal");
+  if (f.named) out.push("imp_steal");
   if (f.isImp && !f.caught) out.push("imp_escape");
   if (f.right && !f.against) out.push("imp_blameless");
   if (!f.isImp && f.won) out.push("imp_catch");
   if (f.right) out.push("imp_vote");
-  if (f.isImp && f.caught && f.clued) out.push("imp_caught");
+  if (f.found && f.clued) out.push("imp_caught");
   out.push("imp_first");
   return out;
 }

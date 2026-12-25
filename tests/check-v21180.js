@@ -114,7 +114,7 @@ const SEATS = ["me", "a", "b", "c"], people = { me: {}, a: {}, b: {}, c: { isBot
 // o: who the impostor was, who voted for whom, who gave no clue, how it ended
 function impRoom(o){
   const clues = {}; SEATS.forEach(p => { if (!(o.silent || []).includes(p)) clues[p] = { text: "x" }; });
-  return { players: o.players || people, imp: { clues, votes: o.votes || {}, result: o.voided ? { voided: "left", impostorId: o.who, word: "Lamb" } : { impostorId: o.who, word: "Lamb", caught: !!o.caught, stealSuccess: !!o.stole } } };
+  return { players: o.players || people, imp: { clues, votes: o.votes || {}, result: o.voided ? { voided: "left", impostorId: o.who, word: "Lamb" } : { impostorId: o.who, accusedId: o.caught ? o.who : null, word: "Lamb", caught: !!o.caught, stealSuccess: !!o.stole } } };
 }
 function impPlay(rounds){   // [round, day] pairs, one person's whole history
   const got = {}; let store = null;
@@ -145,6 +145,14 @@ check("Impostor: 19 rounds are not 20; two wins on one side are not both", !impP
   const F = o => { IMP.t = two(o); return vm.runInContext("impRoundFacts(t, 'me', ['me','a','b','c'])", IMP); };
   const w = F({ v1: { me: "b", c: "me" }, r: { caught: false } }), x = F({ v2: { me: "a" }, r: { caught: true } }), y = F({ r: { impostorIds: ["a", "me"], caught: false } });
   check("Impostor: two impostors, a right vote on any day, votes against me on any day, and the second impostor's own win", w.right && w.against === 1 && !w.won && x.right && x.won && !x.against && y.isImp && y.won && y.clued);
+}
+{ // v2.135.0: of two impostors, each earns for what they did, not for what the other one did
+  const E = (out, r) => { IMP.t = { players: {}, imp: { clues: {}, votes: {}, out: out, past: { 1: { clues: { me: { text: "x" }, b: { text: "y" } }, votes: {} } }, result: Object.assign({ impostorId: "b", impostorIds: ["b", "me"], word: "Lamb" }, r) } }; return vm.runInContext("impRoundEarns(impRoundFacts(t, 'me', ['me','a','b','c']))", IMP); };
+  const mine = { me: { day: 1, role: "impostor" } }, gone = { me: { day: 1, role: "impostor", left: true } };
+  const away = E(mine, { caught: false, accusedId: null }), other = E(mine, { caught: true, stealSuccess: true, accusedId: "b" }), own = E({ b: mine.me }, { caught: true, stealSuccess: true, accusedId: "me" }), free = E({ b: mine.me }, { caught: false, accusedId: null }), left = E(gone, { caught: true, accusedId: "b" });
+  check("Impostor: voted out first, the other one gets away: caught and a win for both", away.includes("imp_caught") && away.includes("imp_escape"));
+  check("Impostor: only the one who names the word earns Searched it out!", !other.includes("imp_steal") && other.includes("imp_caught") && own.includes("imp_steal") && own.includes("imp_caught"));
+  check("Impostor: the one never found, or one who left, was not caught", !free.includes("imp_caught") && free.includes("imp_escape") && !left.includes("imp_caught"));
 }
 IMP.b = impRoom(good); check("Impostor: a refresh on the results never counts a round twice", vm.runInContext("(function(){ var f = impRoundFacts(b, 'me', ['me','a','b','c']), s = impStoreMerge(null, f, 'R:1', 1); return s.n === 1 && impStoreMerge(s, f, 'R:1', 1) === undefined; })()", IMP));
 check("Impostor: judged after the film, from the room as it stood at the results", /if \(ImpCine\.busy\(\)\)/.test(fn(imp, "impBankRound")) && /if \(!inLobby\) impBankRound\(room\);/.test(imp));
