@@ -45,7 +45,7 @@ window.IMPOSTOR_BANK = {
   categories: [
     {
       id: "titles",
-      name: "Jesus has been referred to as…", nameKo: "예수님은 이렇게 불리셨어요…",
+      name: "Jesus has been referred to as…", nameKo: "예수님은 여러 이름으로 불려 왔어요…",
       words: [
         { w: "Morningstar", ko: "새벽별", tier: 2, tags: ["light", "morning", "sky", "title", "promise"],
           tagsKo: ["빛", "아침", "하늘", "칭호", "약속"],

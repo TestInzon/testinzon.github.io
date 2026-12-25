@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.396.0] — 2026-12-26 AEDT — Impostor's first category has the owner's own Korean name
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "예수님은 여러 이름으로 불려 왔어요...". **Files:** impostor-bank.js, tests/check-v22350.js. No Firebase change.
+
+- "Jesus has been referred to as…" reads "예수님은 여러 이름으로 불려 왔어요…" in Korean, in the owner's words. It replaces a wording that was Claude's. The English name and the saved id stay.
+
 ## 🚀 [2.395.0] — 2026-12-26 AEDT — Hands on the wheel, the handlebar and the glider's bar
 
 - **Asked by:** the owner, 26 Dec 2026: hands touch what they hold and never
