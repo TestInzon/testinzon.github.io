@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.263.0] — 2026-12-26 AEDT — Fast & Victorious: five more tracks: Outback, Beach road, Harvest, Night city, Blossom valley
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "7 maps", "in the maps it must be immersive, so if it's music, things flying in the air, animals and people being around, birds flying", "cherry blossom petals flying across the screen". **Files:** race-works.js, race-tracks/outback.js, beach.js, harvest.js, city.js, blossom.js (NEW), five pictures in assets/tracks (NEW), race-road.js, race-life.js, race-track.js, race-track.css, race3d.js, app-common.js, tests/check-v22560.js. EN + KO. No Firebase change.
+
+- **Outback:** red earth, white gums, a windmill at a tank, kangaroos and emus, cockatoos crossing, dust in the wind.
+- **Beach road:** palms, sunshades, surf, surfers, sailing boats, kites, gulls.
+- **Harvest:** wheat that is cut and bound, people with sheaves, a windmill, a mill at the river, sparrows, chaff in the light.
+- **Night city:** a road high above lit towers, trains, bridges on cables, neon along the kerbs, people on balconies.
+- **Blossom valley:** cherry trees, tiled Korean roofs, red wooden bridges, lanterns, people in hanbok, magpies, and petals across the whole race in gusts.
+- **A day goes by** on four of them: morning at the start of the map, evening at its end.
+- **Each has its own place** behind the cars at the 3, 2, 1.
+- The road bends more gently towards the far side, so that the sea or the towers never fold over themselves.
+- Seen on a private copy only: the 3D (our browser for Test draws none). Real phones unchecked.
+
 ## 🚀 [2.262.0] — 2026-12-25 AEDT — Alone in a room, the race map is silent
 **Status:** on Test. Found on Test itself, minutes after v2.261.0: with nobody else in the room there is no race on the page, but the map's sound played. It now needs two or more players, or a race that shows. **Files:** fast-victorious.html, tests/check-v22610.js. No Firebase change.
 

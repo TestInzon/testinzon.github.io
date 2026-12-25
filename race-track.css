@@ -12,7 +12,7 @@ body.game-page #stageMain .tk-solo .lv3-set-acts button{ min-height:42px; paddin
 .tk-pick{ display:block; }
 .tk-solo .tk-pick{ margin-top:10px; }
 .tk-ask{ margin:0 0 8px; font-weight:700; }
-.tk-places{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }
+.tk-places{ display:grid; grid-template-columns:repeat(auto-fill, minmax(max(118px, 22%), 1fr)); gap:10px; }
 body.game-page #stageMain .tk-places .tk-place, body.game-page #stageMain .tk-places .tk-place:hover{ position:relative; display:flex; flex-direction:column; align-items:stretch; padding:0; margin:0; min-height:0; overflow:hidden;
   border-radius:16px; border:3px solid var(--border-strong); background:var(--inset); color:var(--ink); text-align:left; box-shadow:none; letter-spacing:0; font-family:"Lexend","Noto Sans KR",sans-serif; }
 body.game-page #stageMain .tk-places .tk-place.mine{ border-color:var(--accent); }
@@ -25,5 +25,11 @@ body.game-page #stageMain .tk-places .tk-place.mine{ border-color:var(--accent);
 .tk-n i{ font-style:normal; font-weight:800; font-size:.86rem; min-width:26px; height:26px; line-height:26px; text-align:center; border-radius:999px; background:#FFD24A; color:#1B1230; margin-left:-6px; padding:0 5px; box-sizing:border-box; z-index:1; }
 /* the flat road wears the track's colours */
 body.game-page .racebar[data-track="mountain"] .rb-track{ background:linear-gradient(180deg,#8F7F6C 0%,#7B6B5A 55%,#6A5B4C 100%); }
+body.game-page .racebar[data-track="outback"] .rb-track{ background:linear-gradient(180deg,#8A6450 0%,#75523F 55%,#634434 100%); }
+body.game-page .racebar[data-track="beach"] .rb-track{ background:linear-gradient(180deg,#76808C 0%,#646D79 55%,#565E69 100%); }
+body.game-page .racebar[data-track="harvest"] .rb-track{ background:linear-gradient(180deg,#9C876A 0%,#87735A 55%,#74624C 100%); }
+body.game-page .racebar[data-track="city"] .rb-track{ background:linear-gradient(180deg,#474C70 0%,#373B58 55%,#2B2E47 100%); }
+body.game-page .racebar[data-track="blossom"] .rb-track{ background:linear-gradient(180deg,#938A84 0%,#7F7671 55%,#6D6560 100%); }
 .tk-pick{ scroll-margin:80px 0 130px; }
 @media (max-width:700px){ .tk-pic{ width:80px; height:45px; } .tk-row .tk-n{ order:1; } .lv3-set.wide.tk-row .lv3-set-acts{ order:2; } }
+@media (max-width:420px){ .tk-row .lv3-set-main{ min-width:80px; } }

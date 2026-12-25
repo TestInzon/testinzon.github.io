@@ -15,7 +15,7 @@
    track it is never changes how far anybody has to go. */
 window.RaceTrack = (function(){
   "use strict";
-  var LIST = ["circuit", "mountain"], STEP = 0.25;
+  var LIST = ["circuit", "mountain", "outback", "beach", "harvest", "city", "blossom"], STEP = 0.25;
   var VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })();
   function $(id){ return document.getElementById(id); }
   function t(k, p){ return RRG.t(k, p); }

@@ -20,8 +20,8 @@
        R.view(cam, a, b, o)      a camera that sees all of a to b
        R.tick(t)                 what moves by itself (water, flags)
        R.group, R.width, R.dispose() */
-import { THREE, P, merge, paint, rnd, clamp, lerp, HP } from './podium3d-kit.js?v=1';
-import { makeLife } from './race-life.js?v=2.258.0';
+import { THREE, P, merge, paint, glow, rnd, clamp, lerp, HP } from './podium3d-kit.js?v=1';
+import { makeLife } from './race-life.js?v=2.263.0';
 
 export const PIECE = 24, BEFORE = 60, AFTER = 90, STEP = 1;
 const smooth = (x, a, b) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
@@ -55,7 +55,7 @@ export function makeRoad(o) {
   function stand(obj, s, lat, y = 0) { at(s, lat, y, obj.position); basis(s, lat, obj.quaternion); }
 
   /* ---------- one piece ---------- */
-  const group = new THREE.Group(), solid = paint(), live = new Map(), ticks = new Set(), v = new THREE.Vector3();
+  const group = new THREE.Group(), solid = paint(), lit = glow(), live = new Map(), ticks = new Set(), v = new THREE.Vector3();
   const life = makeLife({ track, group, lite: o.lite }), V = { look: new THREE.Vector3(), X: new THREE.Vector3(1, 0, 0), F: new THREE.Vector3(0, 0, 1), d: 40, wide: 40, on: false };
   const m0 = 12.4, m1 = m0 + Math.floor((len - 6 - m0) / 2.4 + 1e-6) * 2.4, mats = {};
   const roadMat = k => mats[k] || (mats[k] = new THREE.MeshLambertMaterial({ map: k === 'start' ? o.tex(-14, m0, { start: true }) : k === 'finish' ? o.tex(m1, len + 12, { finish: true }) : (() => { const t = o.tex(0, 24, {}); t.wrapS = THREE.RepeatWrapping; return t; })() }));
@@ -72,12 +72,12 @@ export function makeRoad(o) {
     const cuts = [[-14, m0, 'start'], [m0, m1, 'mid'], [m1, len + 12, 'finish']], E = 1e-3;
     for (const [p, q, kind] of cuts) { const u0 = Math.max(a, p), u1 = Math.min(b, q); if (u1 - u0 < 0.01) continue; const U = s => kind === 'mid' ? (s - m0) / 24 : (s - p) / (q - p), w = (mid + H) / W;
       add(ribbon(u0, u1, 1.5, () => [-H, 0], () => [mid - E, 0], s => [U(s), 1, 1 - w]), roadMat(kind)); add(ribbon(u0, u1, 1.5, () => [mid + E, 0], () => [H, 0], s => [U(s), 1 - w, 0]), roadMat(kind)); }
-    const L = [], kb = track.kerb || ['#e8414f', '#ffffff'];
+    const L = [], S = [], kb = track.kerb || ['#e8414f', '#ffffff'];
     // before the garages and beyond the finish the road simply goes on
     for (const [p, q] of [[a, Math.min(b, -14)], [Math.max(a, len + 12), b]]) if (q - p > 0.01) L.push({ g: ribbon(p, q, 3, () => [-H, 0], () => [H, 0]).toNonIndexed(), col: plain });
     for (let s = a; s < b - 0.1; s += 1.2) { const col = kb[Math.round((s - a) / 1.2) % 2], e = s + 1.2, gap = gapAt(s + 0.6); curb(L, s, e, -H - 0.4, -H, col); curb(L, s, e, H, H + 0.4, col); if (gap > 0.35) { curb(L, s, e, mid - 0.4, mid - E, col); curb(L, s, e, mid + E, mid + 0.4, col); } }
-    track.piece(L, { a, b, k, ...c, at, gapAt, mid, ribbon, veil: (u0, u1, col, a) => { const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: a, depthWrite: false }); own.push(m); for (const [x, y] of [[-H, mid - E], [mid + E, H]]) add(ribbon(u0, u1, 1.5, () => [x, 0.03], () => [y, 0.03]), m); }, liftAt, strip: (u0, u1, step, fa, fb, col, free = false) => { const n = Math.max(1, Math.ceil((u1 - u0) / step)); let i = 0; L.push({ g: ribbon(u0, u1, step, fa, fb, null, free).toNonIndexed(), col: typeof col === 'function' ? v => { const q = i++, t = (Math.floor(q / 6) + [0, 0, 1, 1, 0, 1][q % 6]) / n; return col(v, u0 + (u1 - u0) * t); } : col }); }, put, add, g, live: (kind, s, lat, y = 0, turn = 0, size = 1) => { at(s, lat, y, T); Q.setFromEuler(EU.set(0, read(th, s) + turn, 0)); life.add(k, kind, T, Q, size); }, ticks: f => own.push(f) && ticks.add(f), P: (geo, col, s, lat, y, rot, scl, on = true) => put(L, geo, col, s, lat, y, rot, scl, on), HP });
-    if (L.length) add(merge(L), solid);
+    track.piece(L, { a, b, k, ...c, at, gapAt, mid, ribbon, veil: (u0, u1, col, a) => { const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: a, depthWrite: false }); own.push(m); for (const [x, y] of [[-H, mid - E], [mid + E, H]]) add(ribbon(u0, u1, 1.5, () => [x, 0.03], () => [y, 0.03]), m); }, liftAt, strip: (u0, u1, step, fa, fb, col, free = false) => { const n = Math.max(1, Math.ceil((u1 - u0) / step)); let i = 0; L.push({ g: ribbon(u0, u1, step, fa, fb, null, free).toNonIndexed(), col: typeof col === 'function' ? v => { const q = i++, t = (Math.floor(q / 6) + [0, 0, 1, 1, 0, 1][q % 6]) / n; return col(v, u0 + (u1 - u0) * t); } : col }); }, put, add, g, live: (kind, s, lat, y = 0, turn = 0, size = 1) => { at(s, lat, y, T); Q.setFromEuler(EU.set(0, read(th, s) + turn, 0)); life.add(k, kind, T, Q, size); }, shine: (geo, col, s, lat, y, rot, scl, on = true) => put(S, geo, col, s, lat, y, rot, scl, on), turned: s => read(th, s), ticks: f => own.push(f) && ticks.add(f), P: (geo, col, s, lat, y, rot, scl, on = true) => put(L, geo, col, s, lat, y, rot, scl, on), HP });
+    if (L.length) add(merge(L), solid); if (S.length) add(merge(S), lit);
     signs(g, own, a, b); group.add(g); live.set(k, { g, own });
   }
   const T = new THREE.Vector3(), Q = new THREE.Quaternion(), EU = new THREE.Euler(), E2 = new THREE.Quaternion(), ONE = [1, 1, 1];
@@ -123,5 +123,5 @@ export function makeRoad(o) {
   }
   return { group, width: W, len, words: o.words, at, stand, show, view, marks: c.marks, way, gapAt, mid,
     tick(t, s) { for (const f of ticks) f(t); life.tick(t, s || { joy: 0.5, calm: 0 }, V.on ? V : null); },
-    dispose() { for (const k of [...live.keys()]) drop(k); life.dispose(); for (const k in mats) { mats[k].map.dispose(); mats[k].dispose(); } solid.dispose(); box.dispose(); group.removeFromParent(); } };
+    dispose() { for (const k of [...live.keys()]) drop(k); life.dispose(); for (const k in mats) { mats[k].map.dispose(); mats[k].dispose(); } solid.dispose(); lit.dispose(); box.dispose(); group.removeFromParent(); } };
 }

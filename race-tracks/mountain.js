@@ -62,7 +62,7 @@ export default {
     return l;
   },
   /* blossoms and light in the air; no beasts and no birds up here, but trees full of fruit */
-  air: { n: 54, colors: ['#ffffff', '#ffe9f2', '#fff3c4', '#ffffff'], size: 0.2, wind: [1.1, 0.55], opacity: 0.9 },
+  air: { n: 54, colors: ['#ffffff', '#ffe9f2', '#fff3c4', '#ffffff'], size: 0.34, wind: [1.1, 0.55], opacity: 0.9 },
   piece(L, c) {
     const { a, b, H, at, way } = c, n = (x, y) => rnd(Math.round(x * 7) * 1.37 + Math.round(y * 5) * 3.11), rav = s => { let k = 0; for (const m of c.marks) if (m.kind === 'bridge') k = Math.max(k, c.bump(s, m.s, 2.6, 4.6)); return k; };
     const land = (s, d, far) => { const e = Math.max(0, d - 1.4), w = Math.sin(s * 0.21 + d * 0.3) * 0.5 + Math.sin(s * 0.083 - d * 0.17) * 0.9, k = rav(s); return (far ? e * 0.78 + w * Math.min(1, e / 5) : -e * 0.62 + w * Math.min(1, e / 5)) - 0.12 - k * (far ? 7.5 - Math.min(5.5, e * 0.18) : 7.5); };

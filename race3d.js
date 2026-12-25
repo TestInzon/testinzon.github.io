@@ -7,9 +7,9 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.262.0';
-import { makeRoad } from './race-road.js?v=2.262.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.262.0';
+import { loadCharacter } from './characters3d.js?v=2.263.0';
+import { makeRoad } from './race-road.js?v=2.263.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.263.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -687,8 +687,8 @@ const laneFor = n => n <= 4 ? LANE_W : LANE_W - (Math.min(10, n) - 4) * 0.08;   
 const latOf = lane => (lane + 0.5) * RW - trackD / 2 + 0.6;
 function buildTrack(lanes) {
   if (road) { road.dispose(); scene.remove(trackGroup); trackGroup.traverse(o => { o.geometry?.dispose?.(); if (o.material?.map) o.material.map.dispose(); }); }
-  RW = laneFor(lanes); const g = new THREE.Group(), D = lanes * RW + 1.2, L = place.light;
-  scene.background.set(place.sky); scene.fog.color.set(place.fog[0]); scene.fog.near = place.fog[1]; scene.fog.far = place.fog[2];
+  RW = laneFor(lanes); const g = new THREE.Group(), D = lanes * RW + 1.2, now = x => typeof x === 'function' ? x(stretch[0]) : x, L = now(place.light), fog = now(place.fog);   // a place may change with how far on its map the race is: a day goes by
+  scene.background.set(now(place.sky)); scene.fog.color.set(fog[0]); scene.fog.near = fog[1]; scene.fog.far = fog[2];
   dome.color.set(L.sky); dome.groundColor.set(L.ground); dome.intensity = L.amb; sun.color.set(L.sun); sun.intensity = L.sunK; sun.position.set(...L.at); ROAD.set(place.road.base);
   road = makeRoad({ len: LEN, lanes, laneW: RW, track: place, from: stretch[0], to: stretch[1], words, lite: innerWidth < 700, tex: (u0, u1, o) => paintRoad(u0, u1, D, lanes, o) });
   scene.add(road.group); g.position.z = 0.6 - D / 2;   // the garages stand where the road is still straight
