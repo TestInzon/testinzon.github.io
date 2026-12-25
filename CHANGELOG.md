@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.144.0] — 2026-12-25 AEDT — Three Firebase settings tidied up
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.143.0). **Asked by:** the owner, 25 Dec 2026: "Let's do that." **Files:** database.rules.json, tests/check-v21150.js. No page changes. Made in Firebase at about 02:36 UTC, so they hold for every site that uses it.
+
+- **Password length:** Firebase itself now refuses a new password under 8 characters. Until now only our pages asked for 8, and Firebase took 6. A shorter password somebody already has still signs in.
+- **Emailed sign-in links** are switched off in Firebase too. No page has sent one since v2.120.0.
+- **Database rules:** the unused `linkHandoffs` block is out. Everything else in the rules is as it was.
+- **Seen in the real Firebase:** seven characters and a sign-in link are both refused; a wrong password and a forgotten one answer as before.
+- **Check:** `tests/check-v21150.js` fails if the block comes back.
+
+---
+
 ## 🚀 [2.143.0] — 2026-12-25 AEDT — Nobody waits for the 3D race
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.142.0). **Asked by:** the owner, 25 Dec 2026: "start their typing or their activity as soon as possible", "fair and square no matter what device you're coming from". **Found by:** timing the start on a 3D page beside a flat one. **Files:** race3d.js, race-bar.js, tests/check-v21430.js (NEW). No words on the pages, no Firebase change.

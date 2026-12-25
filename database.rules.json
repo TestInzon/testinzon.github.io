@@ -14,22 +14,6 @@
         ".validate": "$code.matches(/^[A-Z2-9]{6}$/)"
       }
     },
-    "linkHandoffs": {
-      "$handoffId": {
-        ".read": "!data.exists() || data.child('ts').val() > now - 900000",
-        ".write": "!data.exists() || !newData.exists()",
-        ".validate": "$handoffId.matches(/^[A-Z2-9]{20,40}$/) && newData.hasChildren(['link', 'ts'])",
-        "link": {
-          ".validate": "newData.isString() && newData.val().length <= 3000 && newData.val().matches(/^https:\\/\\/(testinzon|13pages)\\.github\\.io\\//)"
-        },
-        "ts": {
-          ".validate": "newData.val() === now"
-        },
-        "$other": {
-          ".validate": false
-        }
-      }
-    },
     "presence": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('users').child($uid).child('friends').child(auth.uid).exists())",
