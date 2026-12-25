@@ -14,6 +14,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.401.0] — 2026-12-26 AEDT — Bots neither too easy nor too hard
+
+- **Asked by:** the owner, 26 Dec 2026: "tailor the difficulties of the bots so
+  that they're neither too easy or too hard on all of the three games."
+- 🎯 Measured first, with pretend beginners, average and strong players (typing
+  speeds from two large studies; what each knows by heart is our assumption).
+  Easy beat nearly every beginner in Fast & Victorious and Stamp the Word. In
+  Impostor it was upside down: Medium and Hard described one wrong word, so
+  people found a Hard impostor more often than an Easy one. Found, Medium and
+  Hard named the word 97 times in 100 all the same.
+- Now, in rooms and in single player, English and Korean: a beginner beats Easy
+  about seven times in ten, an average player and Medium win about as often as
+  each other, and so do a strong player and Hard.
+- 🎭 Impostor: an Easy impostor slips, a Hard one says what fits many words of
+  the topic. A found bot names the word less often. Easy bots vote less well,
+  Hard ones better, and Hard ones give clues that don't hand the word over.
+- 🐛 Impostor: only Hard impostors ever said "something felt off about that
+  clue", and Easy ones never spoke at all, so the talk gave them away. A bot
+  now speaks and doubts as often whichever side it is on.
+- No Firebase change. Revert point: v2.400.0.
+- **Checks:** check-v24010 (new: every share, "table" prints them),
+  check-v23100, check-v22350. Pretend players only; real people unchecked.
+
 ## 🚀 [2.400.0] — 2026-12-26 AEDT — Block somebody, without them finding out
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, a thumbs-up on preparing it: Block on a person's profile, undone in Settings; whoever is blocked can't send friend requests or invites and isn't told; in a room both joined nothing changes. **Files:** app-common.js, app.css, icons.js, origin.html, settings.html, add.html, stamp.html, fast-victorious.html, impostor.html, tests/check-v24000.js, tests/check-v22000.js. No Firebase change.

@@ -54,7 +54,7 @@ all.forEach(w => {
   check(w.w + ": its clues point to it, not elsewhere (two of six may lean on a neighbour)" + (lost.length ? " (" + lost.join("; ") + ")" : ""), lost.length < 3);
 });
 const N = 1500, hit = {};
-cats.forEach(c => { let caught = 0; for (let i = 0; i < N; i++){ const w = c.words[i % c.words.length], prior = []; for (let p = 0; p < 4; p++){ const cl = G.impBotFaithfulClue(w, "medium", prior); prior.push({ text: cl.t, ko: cl.k, by: "p" + p }); } if (G.impMakeImpostorBrain({ entries: c.words }, "medium").steal(prior, "x", 1)[0] === w.w) caught++; } hit[c.id] = caught / N; });
+cats.forEach(c => { let caught = 0; for (let i = 0; i < N; i++){ const w = c.words[i % c.words.length], prior = []; for (let p = 0; p < 4; p++){ const cl = G.impBotFaithfulClue(w, "medium", prior); prior.push({ text: cl.t, ko: cl.k, by: "p" + p }); } if (G.impMakeImpostorBrain({ entries: c.words }, "medium", () => 0).steal(prior, "x", 1)[0] === w.w) caught++; } hit[c.id] = caught / N; });
 check("four bots' clues lead to the word in every topic (" + Object.keys(hit).map(k => k + " " + Math.round(hit[k] * 100) + "%").join(", ") + ")", Object.values(hit).every(x => x > 0.85));
 
 // An impostor's bot used to say one and the same clue in every round of a topic ("king of beasts"), so anyone could spot it.
