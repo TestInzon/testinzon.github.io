@@ -302,7 +302,8 @@ DEFS.forEach(d => {
   check(d.id + ": a badge the builder draws, in badges/", built.includes(d.art) && fs.existsSync(path.join(root, "badges", d.art + ".svg")));
   check(d.id + ": a group on the profile", PROGRAMS.some(p => p.id === d.program));
 });
-check("no badge without an achievement", built.every(k => DEFS.some(d => d.art === k)));
+const { TPStampTitles } = require(path.join(root, "stamp-titles.js"));   // v2.304.0: Stamp's badges after a round, each given by a rule there
+check("no badge without an achievement, or a rule that gives it after a round", built.every(k => DEFS.some(d => d.art === k) || TPStampTitles.LIST.some(t => "str_" + t === k)));
 check("no two achievements share a badge", new Set(DEFS.map(d => d.art)).size === DEFS.length);
 PROGRAMS.forEach(p => check("group " + p.id + " has a heading in the string table and at least one achievement", app.includes('"' + p.key + '":') && DEFS.some(d => d.program === p.id)));
 

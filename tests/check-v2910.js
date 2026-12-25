@@ -44,7 +44,10 @@ const exists = a => typeof a === "string" && /^[A-Za-z0-9_]+$/.test(a) && fs.exi
 DEFS.forEach(d => check("achievement " + d.id + " has badge art (" + d.art + ")", exists(d.art) && !("emoji" in d)));
 TITLES.forEach(t => check("title " + t.key + " has badge art", exists(t.art) && !("emoji" in t)));
 ORIGIN.forEach(d => check("Origin " + d.id + " has the same art as the hub", exists(d.art) && (DEFS.find(x => x.id === d.id) || {}).art === d.art));
-const used = new Set(DEFS.map(d => d.art).concat(TITLES.map(t => t.art)));
+// v2.304.0: the badges after a round of Stamp the Word (stamp-titles.js) have art of their own
+const STAMP = require(path.join(root, "stamp-titles.js")).TPStampTitles;
+STAMP.LIST.forEach(k => check("Stamp's badge " + k + " has art", exists(STAMP.def(k).art)));
+const used = new Set(DEFS.map(d => d.art).concat(TITLES.map(t => t.art), STAMP.LIST.map(k => STAMP.def(k).art)));
 const files = fs.readdirSync(path.join(root, "badges")).filter(f => f.endsWith(".svg"));
 check("every badge file is used (" + files.length + " files, " + used.size + " used)", files.every(f => used.has(f.slice(0, -4))));
 
@@ -110,8 +113,10 @@ check("both toasts: message as text, badges put in front (ach-toast.js)", /el\.t
 check("hub unlock passes the name and the art", /TPAch\.push\(\{ name: achName\(def\)[^;]*, art: def\.art\b[^;]*\}\);/.test(app));
 check("Origin unlock passes the name and the art", /TPAch\.push\(\{ name: tpAchLabel\(def\), art: def\.art,/.test(org));
 check("Origin loads the icon kit before its script", org.indexOf('src="icons.js') > 0 && org.indexOf('src="icons.js') < org.indexOf("TP_ACHIEVEMENTS"));
-check("all four F&V title lines draw the badge", (fv.match(/RRG\.badge\(def\.art\) \+ ("<span class=\\"bdg-w\\">" \+ )?escapeHTML\(sdTitleText\(def\.key\)\)/g) || []).length === 5);
-check("a landing badge starts large (v2.273.0)", /setProperty\("--bi", me \? "2\.3" : "1\.9"\)/.test(fv));
+// v2.304.0: the board and the table come from round-badges.js, for both games; the podium line stays here
+const rb = read("round-badges.js");
+check("every F&V title line draws the badge", (fv.match(/RRG\.badge\(def\.art\) \+ escapeHTML\(sdTitleText\(def\.key\)\)/g) || []).length === 2 && (fv.match(/sdBadges\.(tag|line)\(/g) || []).length === 2 && /RRG\.badge\(def\.art\) \+ "<span class=\\"bdg-w\\">" \+ esc\(o\.text\(def\.key\)\)/.test(rb));
+check("a landing badge starts large (v2.273.0)", /setProperty\("--bi", me \? "2\.3" : "1\.9"\)/.test(rb));
 check("no page shows def.emoji any more", !/def\.emoji|c\.emoji/.test(app + fv + org));
 
 // 6. Styles.

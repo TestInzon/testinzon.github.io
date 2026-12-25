@@ -1924,6 +1924,10 @@ html.sd-guest-setup #sdHold{ display:none; }
 @keyframes bdgWords{ 0%{ opacity:0; transform:scale(var(--bs, 1.3)); animation-timing-function:ease-out; } 18%{ opacity:1; transform:scale(var(--bs, 1.3)); animation-timing-function:cubic-bezier(.55,0,.8,.45); } 50%{ transform:scale(.97); animation-timing-function:ease-out; } 100%{ opacity:1; transform:none; } }
 @keyframes bdgSign{ 0%{ opacity:0; transform:scale(calc(var(--bi, 1.9) * .8)); animation-timing-function:ease-out; } 18%{ opacity:1; transform:scale(var(--bi, 1.9)); animation-timing-function:cubic-bezier(.55,0,.8,.45); } 50%{ transform:scale(.86); animation-timing-function:ease-out; } 74%{ transform:scale(1.06); } 100%{ opacity:1; transform:none; } }
 /* the row lights up with it, and a glint runs over it once it has touched down */
+/* v2.304.0: alone in Stamp the Word it is the only badge there is, so it is larger; its place is kept while the score counts up */
+.st-solo-badge{ min-height:46px; margin:4px 0 2px; display:flex; align-items:center; justify-content:center; }
+.st-solo-badge .title-line.bdg{ display:inline-flex; align-items:center; gap:9px; margin:0; font-size:1.05rem; font-weight:700; color:var(--ink); }
+.st-solo-badge .title-line.bdg .tp-badge{ width:42px; height:42px; }
 .recap-row.bdg-on{ position:relative; z-index:1; }
 html[data-theme="dark"] .recap-row:not(.is-me).bdg-on{ --glint:rgba(255,226,138,.3); }
 .recap-row.bdg-on::before, .recap-row.bdg-on::after{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; }

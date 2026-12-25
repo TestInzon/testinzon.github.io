@@ -23,7 +23,7 @@ for (const f of ["fast-victorious.html", "stamp.html", "impostor.html"]){ const 
 const org = read("origin.html"); check("Origin's arrows are really switched off at either end", /x\[0\]\.disabled=x\[1\]/.test(org));
 const fv = read("fast-victorious.html"); check("the ways on stand above the marked passage", fv.indexOf('class="btn-row after-row"') < fv.indexOf('id="resultText"') && fv.indexOf('class="btn-row after-row"') > fv.indexOf('id="resultPanel"'));
 check("a remembered Random draw shows its slider", /function sdSetChooseStep\(step\)\{[\s\S]{0,700}hidePctWrap[\s\S]{0,120}step === "solo"/.test(fv));
-check("a badge lands in one place only, by the room's clock", !/title-fly/.test(fv + app) && (fv.match(/classList\.add\("land"\)/g) || []).length === 1 && /e >= at && !el\.landing/.test(fv) && !/myTitleAnnounced/.test(fv));
+check("a badge lands in one place only, by the room's clock", (() => { const rb = read("round-badges.js"), st = read("stamp.html"); return !/title-fly/.test(fv + app + st) && !/classList\.add\("land"\)/.test(fv + st) && (rb.match(/classList\.add\("land"\)/g) || []).length === 1 && /e >= at && !el\.landing/.test(rb) && !/myTitleAnnounced/.test(fv) && /sdBadges\.frame\(/.test(fv) && /stBadges\.frame\(/.test(st); })());
 check("the table is drawn again only when it changed, and its winner rises once", /if \(body\.__html !== rowsHTML\)/.test(fv) && /sdStage\.roseFor !== riseKey/.test(fv) && !/winner-row td\{[^}]*animation/.test(app));
 check("lands.mjs runs before every release", /node tests\/lands\.mjs/.test(read("tests/run-all.sh")));
 check("the painted check runs before every release", /node tests\/pressable\.mjs/.test(read("tests/run-all.sh")));

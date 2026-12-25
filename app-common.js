@@ -4439,6 +4439,22 @@ const RRG_STRINGS = {
   /* ── v2.40.0 (Wave 4c — the owner's testing note #20): the
      recaps, Stamp's own keys (its F&V twin reuses the
      sd.* set). Korean is a draft, as everywhere. ── */
+  // v2.304.0: the badge after a round (stamp-titles.js), each name from the Bible
+  "st.b.clean":       { en: "Without spot!", ko: "점도 없고 흠도 없다!" },
+  "st.b.sealed":      { en: "Sealed to the end!", ko: "끝까지 인을 쳤다!" },
+  "st.b.swift":       { en: "Quick to hear!", ko: "듣기를 속히 한다!" },
+  "st.b.steps":       { en: "Steady steps!", ko: "걸음마다 굳건하다!" },
+  "st.b.found":       { en: "Lost and found!", ko: "잃은 것을 찾았다!" },
+  "st.b.strong":      { en: "From strength to strength!", ko: "힘을 얻고 더 얻는다!" },
+  "st.b.whole":       { en: "Not one is missing!", ko: "하나도 빠진 것이 없다!" },
+  "st.b.again":       { en: "Up again!", ko: "일곱 번 넘어져도 다시!" },
+  "st.b.lamp":        { en: "Faithful in little!", ko: "작은 일에 충성한다!" },
+  "st.b.deep":        { en: "Into the deep!", ko: "깊은 데로 가라!" },
+  "st.b.kept":        { en: "Treasured in the heart!", ko: "마음에 지켰다!" },
+  "st.b.listen":      { en: "Sat and listened!", ko: "발 아래 앉아 들었다!" },
+  "st.b.voice":       { en: "With one voice!", ko: "한 마음 한 입으로!" },
+  "st.b.stones":      { en: "Living stones!", ko: "산 돌처럼 세워진다!" },
+  "st.b.cord":        { en: "A threefold cord!", ko: "끊어지지 않는 삼겹줄!" },
   "st.recapH":         { en: "Round recap", ko: "라운드 요약" },
   "st.gameRecapH":     { en: "Game recap", ko: "게임 요약" },
   "st.recapYou":       { en: "You earned {pts} this round", ko: "이번 라운드에서 {pts}을 얻었어요" },

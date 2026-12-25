@@ -438,6 +438,96 @@ G.stBook = function(){ // Trustworthy and true!: the whole book, sealed
     '<polygon data-under="1" points="' + starPts(67, 62, 20, 16.4, 14) + '" fill="#FFC83D"/><circle cx="67" cy="62" r="12" fill="#FFE27A" stroke-width="2.2"/>' +
     '<path d="M61 62 L65.6 66.6 L73.6 57.6" fill="none" stroke-width="4"/>' + sparkle(97, 38, 6) + sparkle(32, 74, 5);
 };
+
+// ---------- v2.304.0: the badge everybody gets after a round of Stamp the Word (stamp-titles.js) ----------
+G.tSpot = function(){ // Without spot!: a pearl in its shell
+  return '<path data-k="1" d="M64 82 L31 66 C22 50 34 30 64 29 C94 30 106 50 97 66 Z" fill="#FFC2D4"/>' +
+    '<path d="M64 80 L39 41 M64 80 L51 32 M64 80 L77 32 M64 80 L89 41" stroke="#F0789C" stroke-width="2.6"/><path d="M64 82 L31 66 C22 50 34 30 64 29 C94 30 106 50 97 66 Z" fill="none" data-under="1"/>' +
+    '<path data-k="1" d="M27 74 C34 104 94 104 101 74 C88 84 40 84 27 74 Z" fill="#FF8FB0"/><path d="M36 87 C48 96 66 97 78 93" fill="none" stroke="#FFD3E0" stroke-width="3"/>' +
+    '<circle data-k="1" cx="64" cy="68" r="14" fill="#fff"/><path d="M53 73 A12 12 0 0 0 75 72 C70 77 59 78 53 73 Z" fill="#CFE0F5" stroke="none"/><circle cx="59.5" cy="63" r="3.4" fill="#fff" stroke="#BFD3EC" stroke-width="1.4"/>' +
+    sparkle(84, 57, 6) + sparkle(98, 34, 4.5);
+};
+G.tSealed = function(){ // Sealed to the end!: the scroll with its seven seals
+  let o = '<rect x="34" y="37" width="60" height="25" fill="#FFF1C9"/><path d="M41 45 H87 M41 52 H78" stroke-width="2.2"/>' +
+    '<rect x="25" y="32" width="12" height="35" rx="6" fill="#F2C97D"/><rect x="91" y="32" width="12" height="35" rx="6" fill="#F2C97D"/>';
+  [[34, 74], [64, 74], [94, 74], [44, 86], [84, 86], [54, 98], [74, 98]].sort(function(a, b){ return b[1] - a[1]; }).forEach(function(p){ o += '<path data-under="1" d="M' + p[0] + ' ' + (p[1] - 4) + ' L' + p[0] + ' 62" stroke="' + INK + '" stroke-width="6"/><path data-under="1" d="M' + p[0] + ' ' + (p[1] - 4) + ' L' + p[0] + ' 62" stroke="#FFD23F" stroke-width="2.6"/>'; });
+  [[34, 74], [64, 74], [94, 74], [44, 86], [84, 86], [54, 98], [74, 98]].forEach(function(p){ o += '<circle data-k="1" cx="' + p[0] + '" cy="' + p[1] + '" r="7.6" fill="#E8384F" stroke-width="2.6"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.2" fill="#FF9AA6" stroke="none"/>'; });
+  return o;
+};
+G.tSwift = function(){ // Quick to hear!: an ear, and the word coming in fast
+  return '<path data-k="1" d="M57 88 C50 80 50 70 50 56 C50 39 61 28 76 28 C92 28 102 40 100 57 C98 71 86 74 85 86 C84 101 65 104 57 88 Z" fill="#FFC9A0"/>' +
+    '<path d="M61 58 C61 46 67 40 76 40 C86 40 90 48 88 57 C86 66 74 66 74 77 C74 85 69 86 66 82" fill="none" stroke="#C9713B" stroke-width="4"/><path d="M61 58 C66 53 73 54 74 60" fill="none" stroke="#C9713B" stroke-width="3.4"/>' +
+    '<path d="M42 46 H26 M42 58 H20 M42 70 H26" stroke="' + INK + '" stroke-width="8.6"/><path d="M42 46 H26 M42 58 H20 M42 70 H26" stroke="#FFD23F" stroke-width="4"/>' + sparkle(38, 92, 5);
+};
+G.tSteps = function(){ // Steady steps!: footprints on the way
+  const print = function(x, y, a, flip){ return '<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ') scale(' + (flip ? -1 : 1) + ' 1)">' +
+    '<path data-k="1" d="M-9 4 C-13 -8 -10 -17 0 -17 C10 -17 13 -7 9 5 C7 13 8 18 5 23 C2 28 -5 27 -6 21 C-7 15 -7 10 -9 4 Z" fill="#fff"/>' +
+    [[-9, -23, 3.6], [-2.4, -26, 3.2], [3.6, -25.6, 2.8], [9, -22.6, 2.5]].map(function(t){ return '<circle cx="' + t[0] + '" cy="' + t[1] + '" r="' + t[2] + '" fill="#fff" stroke-width="2.2"/>'; }).join("") + '</g>'; };
+  return '<path data-under="1" d="M34 106 C40 80 50 50 74 24 L104 34 C90 58 88 84 92 106 Z" fill="#F7C56B" stroke-width="2.4"/>' + print(56, 78, 8, false) + print(81, 54, 20, true) + sparkle(32, 46, 5.5) + sparkle(102, 74, 4.5);
+};
+G.tWhole = function(){ // Not one is missing!: every line of the list ticked
+  let o = '<rect x="36" y="28" width="56" height="74" rx="6" fill="#fff"/><rect data-k="1" x="50" y="22" width="28" height="12" rx="5" fill="#FFC83D"/>';
+  [47, 62, 77, 92].forEach(function(y){ o += '<path data-k="1" d="M43 ' + (y - 1) + ' L47.5 ' + (y + 4) + ' L55 ' + (y - 6) + '" fill="none" stroke="' + INK + '" stroke-width="7"/><path data-under="1" d="M43 ' + (y - 1) + ' L47.5 ' + (y + 4) + ' L55 ' + (y - 6) + '" fill="none" stroke="#2FC463" stroke-width="3.6"/><path d="M62 ' + y + ' H84" stroke-width="3" stroke="#7C8BA6"/>'; });
+  return o + sparkle(27, 44, 5) + sparkle(101, 82, 5.5);
+};
+G.tStrong = function(){ // From strength to strength!: each step higher than the last
+  return '<rect data-k="1" x="29" y="80" width="21" height="21" rx="3" fill="#8FD6FA"/><rect data-k="1" x="50" y="66" width="21" height="35" rx="3" fill="#4CA6FF"/><rect data-k="1" x="71" y="50" width="21" height="51" rx="3" fill="#2B5BD7"/>' +
+    '<path data-under="1" d="M29 64 C42 60 54 50 62 38" fill="none" stroke-width="12"/><path data-under="1" d="M29 64 C42 60 54 50 62 38" fill="none" stroke="#FFD23F" stroke-width="6.4"/><polygon data-k="1" points="50,36 74,24 72,50" fill="#FFD23F"/>' +
+    sparkle(98, 38, 6) + sparkle(32, 42, 4.5);
+};
+G.tFound = function(){ // Lost and found!: the lost coin, under the glass
+  return '<path data-under="1" d="M80 80 L99 99" stroke-width="16"/><path d="M80 80 L99 99" stroke="#C98A3A" stroke-width="9"/>' +
+    '<circle data-under="1" cx="60" cy="59" r="30" fill="#DDF3FF"/><circle data-under="1" cx="60" cy="59" r="30" fill="none" stroke="#7C8BA6" stroke-width="5"/><circle cx="60" cy="59" r="33" fill="none"/><circle cx="60" cy="59" r="27" fill="none" stroke-width="2.4"/>' +
+    '<circle data-k="1" cx="60" cy="61" r="17" fill="#FFC83D"/><circle cx="60" cy="61" r="12" fill="#FFE07A" stroke-width="2"/><path data-k="1" d="M60 68.5 C48 60 53 53 60 57.5 C67 53 72 60 60 68.5 Z" fill="#E8384F" stroke-width="2"/>' +
+    '<path d="M39 53 C41 45 46 40 53 38" fill="none" stroke="#fff" stroke-width="4"/>' + sparkle(97, 36, 6);
+};
+G.tLamp = function(){ // Faithful in little!: a small lamp that stays lit
+  return '<path data-under="1" d="M36 68 C22 62 20 84 38 84" fill="none" stroke-width="11"/><path data-under="1" d="M36 68 C22 62 20 84 38 84" fill="none" stroke="#C9713B" stroke-width="5"/>' +
+    '<path data-k="1" d="M33 72 C36 63 50 62 63 65 C74 67 82 62 90 59 C99 56 104 63 99 69 C92 82 82 95 60 95 C42 95 31 86 33 72 Z" fill="#E08A4B"/><path data-k="1" d="M44 95 H76 L82 104 H38 Z" fill="#C9713B"/>' +
+    '<ellipse cx="55" cy="68.5" rx="12" ry="4" fill="#7A3E1D" stroke-width="2.4"/><path d="M41 80 C44 87 52 90 60 90" fill="none" stroke="#F7B27F" stroke-width="3.4"/>' +
+    '<path data-k="1" d="M94 58 C80 52 85 39 95 24 C104 37 109 51 94 58 Z" fill="#FF8A1F"/><path data-k="1" d="M94.500 55 C88 51 90 44 95 37 C100 44 101 51 94.500 55 Z" fill="#FFE07A" stroke-width="1.8"/>' +
+    '<path d="M78 34 L73 30 M76 45 L69 44" stroke="#FFF3A6" stroke-width="3.4"/>' + sparkle(48, 44, 5.5);
+};
+G.tAgain = function(){ // Up again!: the toy that never stays down
+  return '<path d="M27 60 C22 69 22 79 26 88 M101 60 C106 69 106 79 102 88" fill="none" stroke="#fff" stroke-width="4"/>' +
+    '<g transform="rotate(9 64 88)"><path data-k="1" d="M64 58 C84 58 93 71 91 83 C89 98 78 104 64 104 C50 104 39 98 37 83 C35 71 44 58 64 58 Z" fill="#E8384F"/><path d="M39 86 C48 92 80 92 89 86" fill="none" stroke="#FFC83D" stroke-width="5"/><circle data-k="1" cx="64" cy="77" r="4" fill="#FFC83D" stroke-width="2.2"/>' +
+    '<circle data-k="1" cx="64" cy="44" r="20" fill="#FFE3C4"/><path data-k="1" d="M44.500 40 C46 20 82 20 83.500 40 C76 33 52 33 44.500 40 Z" fill="#E8384F"/><circle cx="64" cy="23" r="4.4" fill="#FFC83D" stroke-width="2.4"/>' +
+    '<circle cx="57" cy="45" r="2.5" fill="' + INK + '" stroke="none"/><circle cx="71" cy="45" r="2.5" fill="' + INK + '" stroke="none"/><path d="M57.500 51.500 C60 56.500 68 56.500 70.500 51.500 Z" fill="#fff" stroke-width="2"/><circle cx="51.500" cy="51" r="2.6" fill="#FF9AA6" stroke="none"/><circle cx="76.500" cy="51" r="2.6" fill="#FF9AA6" stroke="none"/></g>';
+};
+G.tDeep = function(id){ // Into the deep!: the boat puts out, the net goes down
+  return '<path data-under="1" d="M62 66 V26" stroke-width="4"/><path data-k="1" d="M66 28 C84 34 90 46 90 58 H66 Z" fill="#fff"/><path data-k="1" d="M58 34 L40 58 H58 Z" fill="#FFD23F"/>' +
+    '<path data-k="1" d="M31 65 H97 C95 77 89 84 80 86 H48 C39 84 33 77 31 65 Z" fill="#C98A3A"/><path d="M34 72 H94" stroke="#F0BC7A" stroke-width="3"/>' +
+    '<g clip-path="url(#' + id + '-disc)"><path data-under="1" d="M8 84 C18 76 26 76 36 84 C46 92 54 92 64 84 C74 76 82 76 92 84 C102 92 110 92 120 84 V120 H8 Z" fill="#1874D0"/><path d="M8 97 C18 90 26 90 36 97 C46 104 54 104 64 97 C74 90 82 90 92 97 C102 104 110 104 120 97" fill="none" stroke="#7CC4F5" stroke-width="3"/></g>' + sparkle(33, 38, 5) + sparkle(99, 47, 4.5);
+};
+G.tKept = function(){ // Treasured in the heart!: a chest with a heart for treasure
+  return '<path data-under="1" d="M34 62 L39 34 C41 27 87 27 89 34 L94 62 Z" fill="#8A4B22"/><path d="M41 58 L45 37 C48 33 80 33 83 37 L87 58 Z" fill="#5B2E13" stroke-width="2.2"/>' +
+    '<path data-k="1" d="M64 76 C38 58 46 38 64 49 C82 38 90 58 64 76 Z" fill="#FF4D7A"/><path d="M52 53 C52 49 55 47 58 48" fill="none" stroke="#fff" stroke-width="3"/>' +
+    '<path data-k="1" d="M30 66 H98 V95 C98 99 96 101 92 101 H36 C32 101 30 99 30 95 Z" fill="#C77D3A"/><path data-under="1" d="M30 66 H98 V74 H30 Z" fill="#FFC83D"/><path d="M42 74 V101 M86 74 V101" stroke-width="2.4"/><rect data-k="1" x="56" y="69" width="16" height="17" rx="4" fill="#FFE07A"/><path d="M64 76 V81" stroke-width="3.6"/>' +
+    sparkle(98, 44, 6) + sparkle(29, 48, 5);
+};
+G.tListen = function(){ // Sat and listened!: at ease, with the open book
+  return '<path data-k="1" d="M28 91 C28 80 46 78 64 82 C82 78 100 80 100 91 C100 102 82 103 64 99 C46 103 28 102 28 91 Z" fill="#2B5BD7"/>' +
+    '<path data-k="1" d="M47 86 C44 66 50 56 64 56 C78 56 84 66 81 86 Z" fill="#4CA6FF"/><circle data-k="1" cx="64" cy="41" r="16.5" fill="#FFD9B8"/>' +
+    '<path d="M54 41 C55.500 38.500 59 38.500 60.500 41 M67.500 41 C69 38.500 72.500 38.500 74 41 M58.500 47.500 C61 51 67 51 69.500 47.500" fill="none" stroke-width="2.4"/><circle cx="52.500" cy="46" r="2.4" fill="#FF9AA6" stroke="none"/><circle cx="75.500" cy="46" r="2.4" fill="#FF9AA6" stroke="none"/>' +
+    '<path data-k="1" d="M47.500 40 C46 22 82 22 80.500 40 C74 30 54 30 47.500 40 Z" fill="#7A4A25"/>' + book(64, 78, 0.7) + sparkle(98, 58, 5.5) + sparkle(30, 62, 4.5);
+};
+G.tVoice = function(){ // With one voice!: three singing as one
+  const head = function(x, y, c, h){ return '<path data-under="1" d="M' + (x - 19) + ' ' + (y + 34) + ' C' + (x - 19) + ' ' + (y + 12) + ' ' + (x + 19) + ' ' + (y + 12) + ' ' + (x + 19) + ' ' + (y + 34) + ' Z" fill="' + c + '"/><circle data-k="1" cx="' + x + '" cy="' + y + '" r="15" fill="#FFD9B8"/><path data-k="1" d="M' + (x - 15) + ' ' + (y - 1) + ' C' + (x - 15) + ' ' + (y - 21) + ' ' + (x + 15) + ' ' + (y - 21) + ' ' + (x + 15) + ' ' + (y - 1) + ' C' + (x + 8) + ' ' + (y - 10) + ' ' + (x - 8) + ' ' + (y - 10) + ' ' + (x - 15) + ' ' + (y - 1) + ' Z" fill="' + h + '"/>' +
+    '<path d="M' + (x - 9) + ' ' + y + ' C' + (x - 8) + ' ' + (y - 2.6) + ' ' + (x - 5) + ' ' + (y - 2.6) + ' ' + (x - 4) + ' ' + y + ' M' + (x + 4) + ' ' + y + ' C' + (x + 5) + ' ' + (y - 2.6) + ' ' + (x + 8) + ' ' + (y - 2.6) + ' ' + (x + 9) + ' ' + y + '" fill="none" stroke-width="2.2"/><ellipse cx="' + x + '" cy="' + (y + 7) + '" rx="4" ry="4.8" fill="#A5222F" stroke-width="2"/>'; };
+  const note = function(x, y, c){ return '<path d="M' + (x + 4) + ' ' + y + ' V' + (y - 15) + ' L' + (x + 13) + ' ' + (y - 18) + '" fill="none" stroke-width="7"/><path data-under="1" d="M' + (x + 4) + ' ' + y + ' V' + (y - 15) + ' L' + (x + 13) + ' ' + (y - 18) + '" fill="none" stroke="' + c + '" stroke-width="3"/><ellipse cx="' + x + '" cy="' + (y + 1) + '" rx="5.500" ry="4.200" fill="' + c + '" stroke-width="2.200"/>'; };
+  return note(40, 45, "#FFD23F") + note(78, 41, "#fff") + head(41, 73, "#2B5BD7", "#4A2A14") + head(87, 73, "#FFC21A", "#8A4B22") + head(64, 66, "#2FC463", "#1F2A44");
+};
+G.tStones = function(){ // Living stones!: built together into one house
+  const st = function(x, y, w, h, c){ return '<rect data-k="1" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="5" fill="' + c + '" stroke-width="2.6"/><path d="M' + (x + 5) + ' ' + (y + 4.5) + ' H' + (x + w * .5) + '" stroke="#fff" stroke-width="2.4" opacity=".75"/>'; };
+  return '<path data-k="1" d="M64 24 L103 56 H25 Z" fill="#E8384F"/><path data-k="1" d="M64 50 C54 43 57 36 64 40 C71 36 74 43 64 50 Z" fill="#fff" stroke-width="2.2"/>' +
+    '<rect data-under="1" x="33" y="57" width="62" height="43" rx="5" fill="' + INK + '"/>' + st(32, 56, 20, 15, "#4CA6FF") + st(52, 56, 24, 15, "#FFD23F") + st(76, 56, 20, 15, "#4CA6FF") + st(32, 71, 27, 15, "#FFD23F") + st(59, 71, 18, 15, "#fff") + st(77, 71, 19, 15, "#FFD23F") + st(32, 86, 18, 15, "#fff") + st(50, 86, 27, 15, "#4CA6FF") + st(77, 86, 19, 15, "#fff");
+};
+G.tCord = function(){ // A threefold cord!: three strands, one rope
+  let o = '<path data-under="1" d="M55 95 L50 107 M64 96 V109 M73 95 L78 107" stroke-width="8"/><path d="M55 95 L50 107" stroke="#4CA6FF" stroke-width="3.6"/><path d="M64 96 V109" stroke="#fff" stroke-width="3.6"/><path d="M73 95 L78 107" stroke="#FFC21A" stroke-width="3.6"/>';
+  const col = ["#4CA6FF", "#FFC21A", "#FFFFFF"];
+  for (let i = 0; i < 7; i++) o += '<g transform="translate(' + (i % 2 ? 71 : 57) + ' ' + (34 + i * 9.3).toFixed(1) + ') rotate(' + (i % 2 ? -38 : 38) + ')"><ellipse data-under="1" rx="16" ry="8" fill="' + col[i % 3] + '" stroke-width="2.8"/><path d="M-8 -2.500 C-3 -4.500 3 -4.500 8 -2.500" fill="none" stroke="' + (i % 3 === 2 ? "#C9D6EA" : "#fff") + '" stroke-width="2"/></g>';
+  return o + '<rect data-k="1" x="45" y="18" width="38" height="13" rx="5" fill="#E8384F"/><rect data-k="1" x="47" y="90" width="34" height="11" rx="5" fill="#E8384F"/>' + sparkle(34, 52, 6) + sparkle(96, 72, 6) + sparkle(94, 40, 4.5);
+};
 G.stMatch = function(){ // Let us rejoice!: friends jumping for joy
   function pal(x, y, s, c, r){ return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + s + ')"><path data-under="1" d="M-8 12 L-19 -9 M8 12 L19 -9" stroke-width="11.5"/><path d="M-8 12 L-19 -9 M8 12 L19 -9" stroke="' + c + '" stroke-width="5.6"/>' +
     '<path d="M-5 28 L-9 38 M5 28 L10 37" stroke-width="10.5"/><path d="M-5 28 L-9 38 M5 28 L10 37" stroke="' + dark(c, 0.25) + '" stroke-width="4.8"/>' +
@@ -549,7 +639,22 @@ const SET = [
   { key: "st_heart", name: "Sweet as honey!", glyph: G.stHeart, disc: "#6A3DE8", rim: "stamp", fit: { s: 0.96, dy: 1 }, used: "st_heart" },
   { key: "st_days", name: "Day and night!", glyph: G.stDays, disc: "#FF9A6B", rim: "stamp", used: "st_days" },
   { key: "st_book", name: "Trustworthy and true!", glyph: G.stBook, disc: "#7ED957", rim: "stamp", fit: { s: 0.96 }, used: "st_book" },
-  { key: "all_one", name: "We are one!", glyph: G.allOne, disc: "#1D3F9E", rim: "together", used: "all_one" }
+  { key: "all_one", name: "We are one!", glyph: G.allOne, disc: "#1D3F9E", rim: "together", used: "all_one" },
+  { key: "str_clean", name: "Without spot!", glyph: G.tSpot, disc: "#1F5FC8", rim: "stamp", fit: { s: 0.94 }, title: "clean" },
+  { key: "str_sealed", name: "Sealed to the end!", glyph: G.tSealed, disc: "#3B79E0", rim: "stamp", fit: { s: 0.86 }, title: "sealed" },
+  { key: "str_swift", name: "Quick to hear!", glyph: G.tSwift, disc: "#0E8F7E", rim: "stamp", fit: { s: 0.88, dx: 1 }, title: "swift" },
+  { key: "str_steps", name: "Steady steps!", glyph: G.tSteps, disc: "#3FAE5A", rim: "stamp", fit: { s: 0.84 }, title: "steps" },
+  { key: "str_whole", name: "Not one is missing!", glyph: G.tWhole, disc: "#FF9A3C", rim: "stamp", fit: { s: 0.92 }, title: "whole" },
+  { key: "str_found", name: "Lost and found!", glyph: G.tFound, disc: "#7A4BE0", rim: "stamp", fit: { s: 0.86, dx: -3, dy: -2 }, title: "found" },
+  { key: "str_strong", name: "From strength to strength!", glyph: G.tStrong, disc: "#FFB3C7", rim: "stamp", fit: { s: 0.94 }, title: "strong" },
+  { key: "str_again", name: "Up again!", glyph: G.tAgain, disc: "#2FA8C9", rim: "stamp", fit: { s: 0.92 }, title: "again" },
+  { key: "str_lamp", name: "Faithful in little!", glyph: G.tLamp, disc: "#24346E", rim: "stamp", fit: { s: 0.88 }, title: "lamp" },
+  { key: "str_deep", name: "Into the deep!", glyph: G.tDeep, disc: "#A9DCFB", rim: "stamp", fit: { s: 0.96 }, title: "deep" },
+  { key: "str_kept", name: "Treasured in the heart!", glyph: G.tKept, disc: "#FFE2A3", rim: "stamp", fit: { s: 0.9 }, title: "kept" },
+  { key: "str_listen", name: "Sat and listened!", glyph: G.tListen, disc: "#C6EBA8", rim: "stamp", fit: { s: 0.94 }, title: "listen" },
+  { key: "str_voice", name: "With one voice!", glyph: G.tVoice, disc: "#7A3FD0", rim: "together", fit: { s: 0.8, dy: -5 }, title: "voice" },
+  { key: "str_stones", name: "Living stones!", glyph: G.tStones, disc: "#A9DCFB", rim: "together", fit: { s: 0.9 }, title: "stones" },
+  { key: "str_cord", name: "A threefold cord!", glyph: G.tCord, disc: "#1D3F9E", rim: "together", fit: { s: 0.88 }, title: "cord" }
 ];
 
 // ---------- write ----------

@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.304.0] — 2026-12-26 AEDT — Stamp the Word: a badge for everybody after each round
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "also after each round they should receive the little badges". **Files:** round-badges.js (NEW, the landing both games share), stamp-titles.js (NEW, who gets which), stamp.html, fast-victorious.html, app.css, app-common.js, badges/str_*.svg (15, NEW), tools/build-badges.js, tests/check-v23040.js (NEW), tests/lands.mjs, tests/check-v2910.js, tests/check-v22730.js, tests/check-v2-scripts.js. No Firebase change.
+
+- After every round everybody gets a badge for something they really did: no slip at all, every verse sealed, all words kept, the most verses first, a long run without a slip, words from an earlier round won back, more words than the round before, up again after many slips, and so on. Somebody without a single word gets a kind one too. The same badge doesn't come twice running while another one fits.
+- Each lands as in Fast & Victorious: after the points, from the last row to the first, with a glint and a soft stamp, at the same moment on every screen, once. The landing now lives in one file for both games.
+- They also stand in the board at the match's end and, the winner's, on the podium. Alone, the badge lands under the score.
+- Fifteen drawings of their own, names in English and Korean. Three are kept for whole teams, all alike.
+- The computer players get theirs by the same rule. A page from before this version still gets its badge.
+
 ## 🚀 [2.303.0] — 2026-12-26 AEDT — Maggie's softer picture
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "this is the updated character sheet for Maggie where her feathers are softened and more natural". **Files:** avatars/magpie.png, the address of the ten head pictures (?v=6) in app-common.js, shells.js, index.html, origin.html, fast-victorious.html, stamp.html, tests/check-v22080.js. No Firebase change.

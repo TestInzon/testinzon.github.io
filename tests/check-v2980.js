@@ -14,7 +14,7 @@ vm.runInContext(st.slice(st.indexOf("//__ST_PURE_START__"), st.indexOf("//__ST_P
 check("words in a row: 10 a word, 15 from the 5th, 20 from the 10th", [1, 4, 5, 9, 10, 40].map(n => c.pts(n, false)).join() === "10,10,15,15,20,20");
 check("a hinted word earns half and no extra", c.pts(30, true) === 5);
 check("the rules line says what the numbers are", ["10 points a word", "30 a verse", "5 more from the 5th", "10 more from the 10th"].every(t => app.includes(t)) && /그 단어는 5점/.test(app) && c.S.word === 10 && c.S.verse === 30 && c.S.hint === 5);
-check("bots earn the same way", /sim\.run\+\+;\s+sim\.points \+= stWordPoints\(sim\.run, false\)/.test(fn("botTick")) && /else sim\.run = 0;/.test(fn("botTick")));
+check("bots earn the same way", /sim\.points \+= stWordPoints\(sim\.run, false\)/.test(fn("botTick")) && /else \{ sim\.run = 0;/.test(fn("botTick")));
 check("no word is scored outside the one function", !/\+= ST_SCORES\.word/.test(st));
 
 // 2 — the hint
