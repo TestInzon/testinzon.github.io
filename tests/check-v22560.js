@@ -3,7 +3,8 @@
 // or none give two pages different tracks, a stretch doesn't join the one before,
 // the last round of several doesn't reach the end of the map, a track lacks a name in
 // a language, a picture, its flat colours or its file, a car's place depends on its
-// lane, a road folds over itself, a page fetches a track nobody chose, or a retry
+// lane, a road folds over itself, a car is cut off by the picture's edge or hidden
+// behind the line with the faces at its foot, a page fetches a track nobody chose, or a retry
 // changes the stretch. node tests/check-v22560.js
 const fs = require("fs"), path = require("path"), vm = require("vm"), url = require("url"), root = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
@@ -38,5 +39,14 @@ check("whoever starts writes the track with the start itself", /status: "startin
       for (let s = 0; s < len; s += 1){ const a = V(R, s, -H), b = V(R, s, H), c = V(R, s + 1, -H), d = V(R, s + 1, H); if (![a.x, a.y, a.z, b.x, b.y, b.z].every(Number.isFinite)) bad++; const l = Math.hypot(c.x - a.x, c.z - a.z), r = Math.hypot(d.x - b.x, d.z - b.z); if (Math.min(l, r) < 0.12) fold++; far = Math.max(far, Math.abs(d.y - b.y)); }
       check(name + ": every place on it is somewhere", !bad); check(name + ": no bend so tight that a side folds", !fold); check(name + ": no jump in height", far < 0.6);
       check(name + ": bridges, tunnels and partings keep off the start and the finish", R.marks.every(m => m.s - m.half > 4 && m.s + m.half < len - 2) && R.marks.every((m, i) => !i || m.s - m.half >= R.marks[i - 1].s + R.marks[i - 1].half - 0.01)); let err = ""; try { R.show(0, len, false); R.tick(5, { joy: 1, calm: 0 }); R.tick(6, { joy: 0, calm: 1 }); R.dispose(); } catch(e){ err = e.message; } check(name + ": it can be built, moved and put away" + (err && " (" + err + ")"), !err); } }
+  // every car whole in the picture (v2.265.0): wherever my own car can be in it, 1 to 10 cars, phone to computer
+  const FOOT = +(/const FOOT = (\d+)/.exec(r3) || [])[1], v = new THREE.Vector3(), o = new THREE.Object3D(); check("the race leaves room for the line with the faces, and a short road for its near kerb", FOOT >= 24 && /foot: framed \? FOOT \/ h : 0, low: framed \? 0\.6 : 1/.test(r3) && /span: 26, tail: 6\.4, nose: 3\.4/.test(r3) && /span: 48, tail: 8, nose: 5/.test(r3));
+  for (const id of LIST){ const track = (await imp("race-tracks/" + id + ".js")).default;
+    for (const [w, h] of [[330, 180], [690, 230], [876, 300], [1100, 320]]) for (const n of [2, 4, 10]) for (const [len, from, to] of [[60, 0, 1], [210, 0, 1], [210, 0.5, 1]]){
+      const laneW = n <= 4 ? 2.5 : 2.5 - (n - 4) * 0.08, R = makeRoad({ len, lanes: n, laneW, track, from, to, words: len / 1.25, lite: true, tex: () => new THREE.Texture() }), cam = new THREE.PerspectiveCamera(32, w / h, 0.5, 500), thin = w < 700, framed = thin || len > 60, span = thin ? 26 : 48, tail = framed ? thin ? 6.4 : 8 : 3.5, nose = framed ? thin ? 3.4 : 5 : 3, spans = [];
+      if (framed) for (let a = thin ? -13.6 : -16.5; a <= len + 5 - span; a += 3) spans.push([a, a + span]); else spans.push([-16.5, len + 3]);
+      let side = 1e9, foot = 1e9; for (const [a, b] of spans){ R.view(cam, a, b, { foot: framed ? FOOT / h : 0, low: framed ? 0.6 : 1, land: (n > 6 ? 5 : 6) - (thin ? 2 : 0) }); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+        for (let s = Math.max(a + tail, 0); s <= Math.min(b - nose, len); s += 3) for (let i = 0; i < n; i++){ R.stand(o, s, (i + 0.5) * laneW - n * laneW / 2, 0); for (const x of [-2.1, 1.9]) for (const y of [0, 2.3]) for (const z of [-0.95, 0.95]){ v.set(x, y, y ? z * 0.4 : z).applyQuaternion(o.quaternion).add(o.position).project(cam); const X = (v.x + 1) / 2 * w, Y = (1 - v.y) / 2 * h; side = Math.min(side, X, w - X, Y); foot = Math.min(foot, h - Y); } } }
+      R.dispose(); check(id + ", " + n + " cars, " + w + "x" + h + ", " + len + " m from " + from + ": every car whole in the picture, above the line with the faces (" + side.toFixed(0) + ", " + foot.toFixed(0) + ")", side >= 1 && foot >= (framed ? FOOT : 1)); } }
   console.log(`check-v22560: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })();

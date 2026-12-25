@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.267.0] — 2026-12-26 AEDT — Fast & Victorious: every car stays whole, above the line with the faces
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** our own look at the seven tracks. **Files:** race-road.js (view: foot), race3d.js, four pictures in assets/tracks, tests/check-v22560.js. No Firebase change.
+
+- No car was cut off by the picture's edge, but the line with everybody's face at the foot of the race lay over the wheels of the car in front, often one's own. The road now stays above that line; cars are as large as before.
+- The pictures of Outback, Harvest, Night city and Blossom valley in the choice are cut anew: all four cars whole.
+- check-v22560 now follows every car over all seven tracks, with 2, 4 and 10 of them, from a phone to a wide screen, and fails if one leaves the picture or goes behind the line.
+- Seen on a private copy only: the 3D. Real phones unchecked.
+
 ## 🚀 [2.266.0] — 2026-12-26 AEDT — The winning team in its own colour
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, a thumbs-up on "Winner's banner: in the winning team's colour, since it's gold even when Blue wins". **Files:** fast-victorious.html, fv-cine.js, podium3d.js, podium3d.css, teams.css, tests/check-v22660.js (NEW). EN + KO. No Firebase change.

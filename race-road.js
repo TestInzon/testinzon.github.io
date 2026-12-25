@@ -21,7 +21,7 @@
        R.tick(t)                 what moves by itself (water, flags)
        R.group, R.width, R.dispose() */
 import { THREE, P, merge, paint, glow, rnd, clamp, lerp, HP } from './podium3d-kit.js?v=1';
-import { makeLife } from './race-life.js?v=2.264.0';
+import { makeLife } from './race-life.js?v=2.267.0';
 
 export const PIECE = 24, BEFORE = 60, AFTER = 90, STEP = 1;
 const smooth = (x, a, b) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
@@ -107,8 +107,9 @@ export function makeRoad(o) {
   /* The camera: outside the bend, across from the middle of the picture, as
      far away as everything between a and b needs. It never rolls. */
   const X = new THREE.Vector3(), Y = new THREE.Vector3(), F = new THREE.Vector3(), look = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-  function view(cam, a, b, { el = 0.86, top = 2.6, fill = 1, low = 0.6, land = 0 } = {}) {
-    const vf = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2), hf = vf * cam.aspect, n = 9, pts = [];
+  function view(cam, a, b, { el = 0.86, top = 2.6, fill = 1, low = 0.6, land = 0, foot = 0 } = {}) {
+    // foot: the share of the picture's height at the bottom that the faces' line covers, so the road stays above it
+    const vt = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2), vf = vt * (1 - foot), hf = vt * cam.aspect, n = 9, pts = [];
     at(a, 0, 0, A, true); at(b, 0, 0, B, true); X.subVectors(B, A); const rise = X.y; X.y = 0; X.normalize();
     F.set(-X.z, 0, X.x);                                               // from the road towards the camera
     F.multiplyScalar(Math.cos(el)).addScaledVector(UP, Math.sin(el));  // unit vector from what is looked at to the camera
@@ -119,6 +120,7 @@ export function makeRoad(o) {
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; at((a + b) / 2, 0, 0, look, true); const cf = look.dot(F);
     let d = 1; for (let i = 0; i < pts.length; i += 3) d = Math.max(d, Math.abs(pts[i] - cx) / hf + pts[i + 2] - cf, Math.abs(pts[i + 1] - cy) / (vf * fill) + pts[i + 2] - cf);
     look.set(0, 0, 0).addScaledVector(X, cx).addScaledVector(Y, cy).addScaledVector(F, cf);
+    if (foot) look.addScaledVector(Y, -foot * vt * d);
     cam.position.copy(look).addScaledVector(F, d); cam.up.copy(UP); cam.lookAt(look); V.look.copy(look); V.X.copy(X); V.F.set(-X.z, 0, X.x); V.d = d; V.wide = 2 * d * hf; V.on = true; return { d, rise };
   }
   return { group, width: W, len, words: o.words, at, stand, show, view, marks: c.marks, way, gapAt, mid,
