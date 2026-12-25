@@ -266,18 +266,26 @@
     var bad = function(){ voiceBusy[key] = false; };
     try { var p = c.decodeAudioData(copy, ok, bad); if (p && p.catch) p.catch(bad); } catch(e){ bad(); }
   }
-  function voiceFetch(key, done){
-    if (voiceRaw[key] || !window.fetch) return;
+  /* v2.316.0: the long loops (music, the sound of a place) are big. Fetched ahead they wait for the small sounds
+     and go one by one, so that on a slow line the count and the stamps aren't held up behind a song. A loop that
+     is due now (soon) goes at once. */
+  var LONG = /^sfx\/(fv2|st2|imp-bed|i3-bed|rp)-/, small = 0, long = 0, queue = [];
+  function more(){ if (small || long) return; var k = queue.shift(); if (k) voiceFetch(k); }
+  function voiceFetch(key, done, soon){
+    if (voiceRaw[key] || !window.fetch) return more();
+    var big = LONG.test(key);
+    if (big && !soon && !voiceBusy["f" + key] && (small || long)){ if (queue.indexOf(key) < 0) queue.push(key); return; }
     if (voiceBusy["f" + key]){ if (done) (voiceWait["f" + key] = voiceWait["f" + key] || []).push(done); return; }   /* already on its way: told when it lands */
-    voiceBusy["f" + key] = true;
-    fetch("assets/" + (key.slice(0, 4) === "sfx/" ? key + ".mp3?v=" + CLIP_V : "announcer/" + key + ".mp3?v=" + VOICE_V)).then(function(r){
+    voiceBusy["f" + key] = true; if (big) long++; else small++;
+    var over = function(){ if (big) long--; else small--; more(); };
+    fetch("assets/" + (key.slice(0, 4) === "sfx/" ? key + ".mp3?v=" + CLIP_V : "announcer/" + key + ".mp3?v=" + VOICE_V), big && !soon ? { priority: "low" } : undefined).then(function(r){
       if (!r.ok) throw new Error(r.status);
       return r.arrayBuffer();
     }).then(function(ab){
-      voiceRaw[key] = ab; voiceBusy["f" + key] = false;
+      voiceRaw[key] = ab; voiceBusy["f" + key] = false; over();
       if (unlocked) voiceDecode(key, done);
       (voiceWait["f" + key] || []).splice(0).forEach(function(f){ f(); });
-    }).catch(function(){ voiceBusy["f" + key] = false; });
+    }).catch(function(){ if (voiceBusy["f" + key]){ voiceBusy["f" + key] = false; over(); } });
   }
   function preloadVoice(lang){
     VOICE_LINES.forEach(function(l){ voiceFetch(voiceKey(l, lang)); });
@@ -400,6 +408,7 @@
       var ken = kenBuf(name);
       if (ken){ clipStart(name, ken, { gain: (o.gain == null ? 0.7 : o.gain) * KEN[name][1], at: (o.at || 0) + kenLead }); return true; }
       if (voiceBuf[key]){ clipStart(name, voiceBuf[key], o); return true; }
+      if (has(KEN, name)){ KEN[name][0].forEach(function(f){ var k = clipKey(f); if (voiceRaw[k]) voiceDecode(k); else voiceFetch(k); }); return false; }   // v2.316.0: it has takes, and no file of its own to ask for
       var late = function(){ var w = Date.now() - asked; if (w <= VOICE_LATE_MS && voiceBuf[key] && enabled() && !document.hidden) clipStart(name, voiceBuf[key], { gain: o.gain, at: (o.at || 0) + w / 1000 }); };
       if (voiceRaw[key]) voiceDecode(key, late); else voiceFetch(key, late);
     } catch(e){}
@@ -421,7 +430,7 @@
   function loop(effects){
     var on = null, want = null, again = null;
     /* a file that didn't come (a bad line) is asked for again while it's wanted */
-    function ask(key){ voiceFetch(key, sync); if (!again) again = setTimeout(function(){ again = null; if (want && (!on || on.name !== want.name)) sync(); }, 6000); }
+    function ask(key){ voiceFetch(key, sync, true); if (!again) again = setTimeout(function(){ again = null; if (want && (!on || on.name !== want.name)) sync(); }, 6000); }
     /* how.hit: a new loop comes in at once, on its first beat (GO!). how.bar:
        it waits for the next bar of the one before it, so many seconds long, and comes
        in on its own first beat: the two may be of different speeds. */
@@ -468,6 +477,7 @@
   document.addEventListener("visibilitychange", function(){ if (document.hidden) stopClip(); });
 
   window.TPSfx = {
+    CLIP_V: CLIP_V,
     play: play,
     clip: clip,
     clipReady: clipReady,

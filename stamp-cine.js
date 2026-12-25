@@ -247,6 +247,14 @@ function closing(){
 var Cine = window.StampCine = {
   /* a room's film is as long for everyone. Alone, only a device that can draw it waits for it */
   ahead: function(alone){ return !alone || (ok() && (F || picFor(0))) ? AHEAD : 0; },
+  /* v2.316.0: the film's scripts and its ten characters, fetched on the set-up page while it is quiet (ahead.js), and not all in the lobby */
+  fetch: function(add){
+    pictures(); pictures(true);
+    if (!ok()) return;
+    var mods = function(){ return Promise.all([import("./characters3d.js" + V), import("./stamp-cine3d.js" + V)]); };
+    add(function(){ return mods().then(function(){ return []; }); });
+    ["finn", "wommy", "lumi", "koki", "koda", "paddy", "kiki", "roo", "wally", "maggie"].forEach(function(id){ add(function(){ return mods().then(function(m){ return m[0].prefetch(id, true); }).then(function(){ return []; }); }); });
+  },
   near: near, show: show, end: end, finale: finale, ENDING: E.end, closing: function(){ return !!now && !!now.fin; },
   /* alone, only a device with something to show waits for it */
   canEnd: function(){ return !!((F && ok()) || endPic(0)); },

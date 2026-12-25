@@ -27,7 +27,7 @@ check("Skip is the host's and the co-hosts', and the round still comes from the 
 check("Cancel is the start's own", /cancel: room \? mpCancelStart/.test(st));
 
 // 3. Nothing of it with the page, nothing while somebody types
-check("3D comes by import, never with the page", !/stamp-cine3d|mountain3d|stamp-hall/.test(st.replace(/<!--[\s\S]*?-->/g, "").replace(/^\s*\/\/.*$/gm, "")) && /import\("\.\/stamp-cine3d\.js" \+ V\)/.test(js));
+check("3D comes by import, never with the page", !/stamp-cine3d|mountain3d|stamp-hall/.test(st.replace(/<!--[\s\S]*?-->|<script type="importmap">.*?<\/script>/g, "").replace(/^\s*\/\/.*$/gm, "")) && /import\("\.\/stamp-cine3d\.js" \+ V\)/.test(js));
 check("work stops while a round is on", /if \(Cine\.busy\(\) \|\| document\.hidden\) return setTimeout\(look/.test(js) && /StampCine\.busy = function\(\)\{[^\n]*"round"/.test(st));
 check("the last picture stands before the round opens", /e < T\.end - 1\d\d/.test(js)); check("nothing of the film takes a press once the round is open", /\.sc-out\{[^}]*pointer-events:none/.test(css));
 

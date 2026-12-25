@@ -89,9 +89,9 @@ check("Origin's versions read", orgSel.length >= 3);
 orgSel.filter(v => !/^ce/.test(v)).forEach(v => check("Origin version " + v + " is one the games and review know", !!rvFiles[v] && fvOpts.indexOf(v) !== -1));
 
 // ── 4. The ten characters are the same ten everywhere ──
-const avatarIds = (app.match(/\{ id: "(\w+)", name: "\w+", src: "avatars\/\w+\.png(?:\?v=\d+)?" \}/g) || []).map(s => s.match(/id: "(\w+)"/)[1]).sort();
+const avatarIds = (app.match(/\{ id: "(\w+)", name: "\w+", src: "avatars\/\w+\.webp(?:\?v=\d+)?" \}/g) || []).map(s => s.match(/id: "(\w+)"/)[1]).sort();
 check("AVATARS registry read (10)", avatarIds.length === 10);
-avatarIds.forEach(id => check("avatar picture exists: " + id, exists("avatars/" + id + ".png")));
+avatarIds.forEach(id => check("avatar picture exists: " + id, exists("avatars/" + id + ".webp") && exists("avatars/" + id + ".png")));
 ["home.html", "profile.html", "friends.html", "index.html"].forEach(f => {
   const m = SRC[f].match(/var avatars = \{([^}]*)\}/);
   check(f + " pre-paint avatar list matches the registry", !!m && JSON.stringify(m[1].match(/\w+(?=:)/g).sort()) === JSON.stringify(avatarIds));

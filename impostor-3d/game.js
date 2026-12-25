@@ -100,7 +100,7 @@ async function build(w) {
     if (F) { F.dispose(true); F = null; }
     if (!cv || (keep && keep.level !== level)) { if (keep) { keep.r.dispose(); keep.r.forceContextLoss(); keep = null; } cv = document.createElement('canvas'); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); have = ''; F = null; keep = null; cv = null; if (want && level >= 0) setTimeout(() => build(want), 1500); }); holder.firstChild.replaceChildren(cv); }
     const ko = RRG.langPref() === 'ko', light = level < FULL; mod.setQuality(light ? 0.55 : w.cast.length > 6 ? 0.78 : 1); cast = w.cast;
-    F = mod.makeFilm(cv, { cast: cast.map(x => x.c), people, place: w.place, font: ko ? '"Black Han Sans",Bangers,sans-serif' : 'Bangers,"Black Han Sans",sans-serif', light, fast: w.fast, seed: hash(impState.code || '') % 997, renderer: keep && keep.r, marks, pics: { front: 'assets/cards/impostor-front-group.webp', wolf: 'assets/cards/impostor-back-wolf-smirk.webp' } });
+    F = mod.makeFilm(cv, { cast: cast.map(x => x.c), people, place: w.place, font: ko ? '"Black Han Sans",Bangers,sans-serif' : 'Bangers,"Black Han Sans",sans-serif', light, fast: w.fast, seed: hash(impState.code || '') % 997, renderer: keep && keep.r, marks, pics: { front: 'assets/cards/impostor-front-accessories.webp', wolf: 'assets/cards/impostor-back-wolf-smirk.webp' } });
     keep = { r: F.renderer, level }; have = key; F.setMarks(marks); out(impState.room); texts(impState.room); size(); warm = 0; drawn = ''; holder.classList.add('on'); draw(performance.now(), true); run(); sound();
   } catch (e) { console.warn('imp3d', e); stop(); }
 }
@@ -252,13 +252,19 @@ const LIFE = { study: [['tick', 0.35], ['train', 0.3], ['thunder', 0.35], ['tick
   train: [['whistle', 0.4], ['cups', 0.4], ['pass', 0.4], ['cups', 0.3]],
   camp: [['frog', 0.35], ['owl', 0.3], ['rustle', 0.4], ['splash', 0.4]],
   bridge: [['gull', 0.4], ['rails', 0.45], ['horn', 0.35], ['gull', 0.3]] };
+const CUES = ['whip', 'pencils', 'string', 'rise', 'cheeky', 'ending', 'sting2', 'boom', 'sneak'];   // the film's own, wherever it plays (tests/check-v23160.js: whatever play() names is here or in LIFE)
 function play(n, g = 0.6, wait = 0) { const S = window.TPSfx; if (!S || !S.clip) return; const go = () => S.clip('i3-' + n, { gain: g }); if (wait) setTimeout(() => { if (F) go(); }, wait * 1000); else go(); }
 function amb(id, v = 0) { const S = window.TPSfx; if (S && S.amb) S.amb(id && v ? 'i3-bed-' + id : '', v, BED); bedOn = id; }
 const told = () => !!(window.ImpNarrator && ImpNarrator.speaking()); // the narrator is talking: the place steps back so every word is heard
 let hush = false; setInterval(() => { const h = told(); if (h !== hush) { hush = h; if (F && want) sound(); } }, 200);
 function sound() {
   const r = impState.room, S = window.TPSfx; if (!S || !want || !r) return; const p = (r.imp || {}).phase, calm = r.status === 'playing' && (p === 'clues' || p === 'debate' || p === 'vote'); amb(want.place, (r.status === 'lobby' ? 0.3 : calm ? 0.16 : 0.34) * (told() ? 0.35 : 1));
-  if (S.preloadClips && want.place !== sound.of) { sound.of = want.place; S.preloadClips([...new Set(LIFE[want.place].map(x => x[0]))].concat(['whip', 'pencils', 'string', 'rise', 'cheeky', 'ending', 'sting2', 'boom']).map(n => 'i3-' + n)); }
+  if (S.preloadClips && want.place !== sound.of) { sound.of = want.place; S.preloadClips([...new Set(LIFE[want.place].map(x => x[0]))].concat(CUES).map(n => 'i3-' + n)); }
+}
+/* v2.316.0: the place the next round will be drawn to, asked for while they wait (ahead.js): its script, its sounds. A tie or no votes at all would otherwise be fetched as the round begins. The same for everybody. */
+function ahead(room) {
+  const S = window.TPSfx, id = drawPlace((room.imp || {}).placeVotes, inRoom(room), impState.code, (room.round || 0) + 1).id; if (level < 0 || !mod || id === ahead.of) return; ahead.of = id;
+  mod.ready(id).catch(() => { ahead.of = ''; }); if (S && S.preloadClips) S.preloadClips([...new Set(LIFE[id].map(x => x[0]).concat(CUES))].map(n => 'i3-' + n).concat('i3-bed-' + id));
 }
 setInterval(() => { // small sounds of the place, at uneven gaps; fewer and softer while people think
   if (!F || !want || document.hidden || !impState.room || told()) return; const t = Date.now(); if (t < nextLife) return; const r = impState.room, p = (r.imp || {}).phase, calm = r.status === 'playing' && (p === 'clues' || p === 'debate' || p === 'vote'); const first = !nextLife; nextLife = t + (calm ? 14000 : 7000) + Math.random() * 9000; if (first) return;
@@ -290,7 +296,7 @@ function join() {
   C.chat = m => { say(m); try { chat(m); } catch (e) {} };
   document.addEventListener('imp:moment', e => { if (level < 0 || !impState.room) return; try { if (impState.room.status === 'playing' && !roundKey) onRoom(impState.room, true); const f = ON[e.detail.name]; if (f && want) f(e.detail); } catch (x) { console.warn('imp3d', x); } });
   addEventListener('resize', () => { clearTimeout(join.t); join.t = setTimeout(size, 120); }); document.addEventListener('tp-lang-change', () => { have = ''; if (impState.room) onRoom(impState.room); if (want) wish(want, 200); });
-  window.Imp3D = { opens, live: () => !!want && level >= 0, get film() { return F; }, get level() { return level; }, get marks() { return marks; }, get place() { return want ? want.place : ''; } };
+  window.Imp3D = { opens, ahead, live: () => !!want && level >= 0, get film() { return F; }, get level() { return level; }, get marks() { return marks; }, get place() { return want ? want.place : ''; } };
   if (impState.room) onRoom(impState.room);
 }
 join();

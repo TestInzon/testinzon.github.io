@@ -108,7 +108,7 @@
     if (!d.cinematic){ if (now || queued) stop(); return; }
     const imp = (impState.room || {}).imp || {};
     const o = { code: impState.code, turn: (d.round || 0) * 5 + (d.day || 1), first: d.first }, get = function(m){ return line(m, o); };
-    if (name === "deal"){ stop(); said = {}; preload(o); return; }
+    if (name === "deal"){ stop(); said = {}; preload(Object.assign({}, o, { first: true })); return; }   // the deal opens the first day, whose night has lines of its own
     // Once a day each: the host's page can flicker back a phase and on again.
     const key = [d.round, d.day, name].join(":");
     if (said[key]) return;
@@ -145,6 +145,12 @@
       .concat(["tie", "was-impostor", "was-innocent", "one-more", "banished"].map(function(m){ return line(m, next); }))
       .filter(function(x){ return x.voiced; }).map(function(x){ return x.clip; }));
   }
+  /* v2.316.0: the first day's lines of the round to come, while everybody waits in the lobby (ahead.js). */
+  function ahead(room){
+    const turn = ((room.round || 0) + 1) * 5 + 1, k = impState.code + turn + lang();
+    if (ahead.for === k || !impCinematic(room)) return;
+    ahead.for = k; preload({ code: impState.code, turn: turn, first: true });
+  }
   document.addEventListener("imp:moment", onMoment);
-  window.ImpNarrator = { line: line, lines: function(){ return LINES; }, stop: stop, speaking: speaking };
+  window.ImpNarrator = { ahead: ahead, line: line, lines: function(){ return LINES; }, stop: stop, speaking: speaking };
 })();

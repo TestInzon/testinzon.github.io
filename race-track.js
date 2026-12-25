@@ -180,7 +180,7 @@ window.RaceTrack = (function(){
 
   /* ── its sound: the place, the cars going by, the sweep; from the first tap on a track on ── */
   function clip(n, g, at){ try { TPSfx.clip(n, { gain: g, at: at || 0 }); } catch(e){} }
-  function hush(){ waits.forEach(clearTimeout); waits = []; ["fly-ride-1", "fly-ride-2", "fly-sweep", "fly-pass-1", "fly-pass-2", "fly-pass-3"].forEach(function(n){ try { TPSfx.stopClip(n); } catch(e){} }); }
+  function hush(){ waits.forEach(clearTimeout); waits = []; HEARD.forEach(function(n){ try { TPSfx.stopClip(n); } catch(e){} }); }
   function quiet(){ hush(); sounds(); }
   function sounds(){ if (typeof musicApply === "function") try { musicApply(); } catch(e){} }
   function cutSound(shot, i, pass){
@@ -191,15 +191,17 @@ window.RaceTrack = (function(){
   }
   /* which place is heard where a track is picked (racePlace, fast-victorious.html) */
   function looking(){ return tapped && !air && up.el && visible(up.el) && !document.hidden ? up.id : ""; }
-  function tap(){ if (tapped) return; tapped = true; if (window.TPSfx && TPSfx.preloadClips) TPSfx.preloadClips(["fly-pass-1", "fly-pass-2", "fly-pass-3", "fly-ride-1", "fly-ride-2", "fly-sweep"]); }
+  var HEARD = ["fly-pass-1", "fly-pass-2", "fly-pass-3", "fly-ride-1", "fly-ride-2", "fly-sweep"];
+  function tap(){ if (tapped) return; tapped = true; if (window.TPSfx && TPSfx.preloadClips) TPSfx.preloadClips(HEARD); }
 
   /* ── the flight before a match's first race (fv-cine.js) ──
      How long it lasts is part of the count, so every screen, with film or
      without, opens the race at the same moment. */
   var FLY = 5200;
+  function above(id){ return shots(id, innerHeight > innerWidth * 1.15); }
   function aloft(box, id, left, long){
     box.innerHTML = '<div class="tk-pics"></div><div class="tk-film"></div>'; tap();
-    air = { box: box.querySelector(".tk-film"), id: id, over: false }; var A = air, pics = box.querySelector(".tk-pics"), l = shots(id, innerHeight > innerWidth * 1.15), n = -1;
+    air = { box: box.querySelector(".tk-film"), id: id, over: false }; var A = air, pics = box.querySelector(".tk-pics"), l = above(id), n = -1;
     up.run++; up.live = false; sounds();
     (function step(){ if (air !== A) return; var i = calm() ? 0 : Math.min(2, Math.floor((long - left()) / long * 3)); if (i !== n){ still(pics, l[i], n < 0); n = i; } setTimeout(step, 120); })();
     if (!can() || !fly || !fly.has(id)){ if (fly) fly.stop(); return clip("fly-sweep", 0.2); }
@@ -217,6 +219,8 @@ window.RaceTrack = (function(){
     [["lobby", vote], ["solo", pick]].forEach(function(w){ var el = build(w[0]); if (el) el.addEventListener("click", function(ev){ var b = ev.target.closest("[data-track]"); if (b) w[1](b.dataset.track); }); });
     alonePaint();
   }
-  return { LIST: LIST, count: count, draw: draw, goOn: goOn, part: part, now: now, want: want, start: start, soloStart: soloStart, lobby: lobby, solo: alonePaint, wire: wire,
+  /* what the vote, the count and the flight show and play on this screen, for ahead.js (v2.316.0): the pictures' addresses, the sounds' names */
+  function needs(id){ return { pics: [picture(id), shots(id)[0]].concat(above(id)), clips: HEARD }; }
+  return { LIST: LIST, needs: needs, count: count, draw: draw, goOn: goOn, part: part, now: now, want: want, start: start, soloStart: soloStart, lobby: lobby, solo: alonePaint, wire: wire,
     pick: pick, picked: function(){ return alone; }, leave: function(){ mine = ""; }, FLY: FLY, fly: aloft, land: land, looking: looking, shown: function(){ return [up.id, !!(fly && fly.on), up.ids.length]; } };
 })();

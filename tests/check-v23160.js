@@ -1,0 +1,73 @@
+// check-v23160.js: what is fetched ahead of time (ahead.js). The owner, 26 Dec 2026: "so less downloading and lagging
+// mid round / game?", "or even from sign up". Reads the lists without a browser: every file on them exists and is the one the
+// games really use, no script is asked for under two addresses (it would come down twice), it is the same for everybody
+// (nothing here may know who the impostor is), and it keeps to its manners: no data with the data saver on, no line to
+// Firebase, no service worker.   node tests/check-v23160.js   tests/ahead.mjs plays the games and looks at the line itself.
+"use strict";
+const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, "..");
+const read = f => fs.readFileSync(path.join(root, f), "utf8"), there = f => fs.existsSync(path.join(root, f.split("?")[0]));
+let pass = 0, fail = 0; const check = (n, ok, x) => { if (ok) pass++; else { fail++; console.log("FAIL  " + n + (x ? ": " + x : "")); } };
+const src = read("ahead.js"), code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+const pages = fs.readdirSync(root).filter(f => /\.html$/.test(f) && /<script src="app-common\.js/.test(read(f)));
+
+const HEADS = (read("app-common.js").match(/\{ id: "\w+", name: "\w+", src: "avatars\/\w+\.webp\?v=\d+"/g) || []).map(s => s.match(/avatars[^"]+/)[0]);
+
+// ── the lists ──
+function load(page, o){ o = o || {}; const asked = [], ls = Object.assign({}, o.ls), store = { getItem: k => k in ls ? ls[k] : null, setItem: (k, v) => { ls[k] = String(v); } };
+  const w = { location: { pathname: "/" + page }, navigator: { connection: o.line || {} }, localStorage: store, sessionStorage: { getItem: () => null, setItem(){} }, URL, JSON, Object, Array, String, Number, Date, Promise, Math, RegExp, performance: { now: () => 0, getEntriesByType: () => [] },
+    addEventListener(){}, setInterval(){}, setTimeout: (f, ms) => setTimeout(f, Math.min(ms, 1)), fetch: (u, q) => { asked.push(u.replace("https://x.test/", "")); if (o.role && q.priority !== "low") asked.push("LOUD"); const f = u.replace("https://x.test/", ""); return Promise.resolve({ ok: there(f), text: () => Promise.resolve(there(f) ? read(f.split("?")[0]) : ""), arrayBuffer: () => Promise.resolve({ byteLength: 10 }) }); } };
+  w.document = { currentScript: { src: "https://x.test/ahead.js?v=9.9.9" }, baseURI: "https://x.test/", documentElement: { lang: o.lang || "en" }, readyState: "complete", hidden: false, getElementById: () => null, querySelector: () => null }; w.AVATARS = HEADS.map(src => ({ src })); w.window = w; vm.createContext(w); vm.runInContext(src, w); return { w, asked, ls, A: w.TPAhead }; }
+const quietly = ms => new Promise(f => setTimeout(f, ms));
+(async () => {
+  const L = load("profile.html"), G = L.A.GAMES, music = read("music.js"), g3 = read("impostor-3d/game.js");
+  check("the games on the list are the four of the site", Object.keys(G).join() === "showdown,stamp,origin,impostor");
+  for (const k of Object.keys(G)){ const g = G[k]; check(k + ": its page is there", there(g.page)); if (!g.back) continue;
+    for (const l of ["en", "ko"]) for (const s of ["inked", "soft"]){ const f = "assets/backdrops/bg-" + g.back + "-" + s + "-" + l + ".webp"; check(k + ": " + f + " is there", there(f)); }
+    const own = new RegExp('of: "' + k + '"[\\s\\S]*?calm: \\["([^"]+)"').exec(music); check(k + ": its first music is the one the page starts with", own && own[1] === g.music && there("assets/sfx/" + g.music + ".mp3"), own && own[1]);
+    (g.mods || []).forEach(f => check(k + ": " + f + " is there", there(f))); (g.pics || []).forEach(f => check(k + ": " + f + " is there and is the one the film shows", there(f) && g3.includes(f))); }
+  L.A.ENGINE.forEach(f => check("every game's 3D: " + f + " is there", there(f)));
+  check("the head pictures are the ten a player can pick, from their own list", /typeof AVATARS/.test(src) && !/avatars\//.test(code) && HEADS.length === 10 && HEADS.every(there));
+
+  // ── who asks for what ──
+  const run = async (page, o, ms) => { const r = load(page, o); await quietly(ms || 400); return r; };
+  const sign = await run("index.html"), home = await run("home.html"), again = await run("home.html", { ls: { tp_last_game: "stamp" } }), thin = await run("home.html", { ls: { tp_last_game: "stamp" }, line: { type: "cellular" } });
+  check("the sign-in page brings Home with its scripts and styles", sign.asked.includes("home.html") && sign.asked.some(u => /^home\.css|^app-common\.js|^status\.js/.test(u)), sign.asked.slice(0, 6).join());
+  check("Home brings what every game draws with, and the ten heads", home.asked.some(u => /three-0/.test(u)) && home.asked.includes("characters3d.js?v=9.9.9") && home.asked.filter(u => /^avatars\//.test(u)).length === 10, home.asked.join());
+  check("Home brings no game to somebody who hasn't played one", !home.asked.some(u => /stamp|fast-v|impostor/.test(u)));
+  check("Home brings the game played last", again.asked.some(u => u === "stamp.html") && again.asked.some(u => /^stamp-cine3d\.js/.test(u)), again.asked.length + " files");
+  check("but not on mobile data", !thin.asked.some(u => u === "stamp.html") && thin.asked.length > 5);
+  for (const p of ["index.html", "home.html"]) for (const line of [{ saveData: true }, { effectiveType: "2g" }, { effectiveType: "slow-2g" }]) check(p + ": nothing at all with " + JSON.stringify(line), !(await run(p, { line, ls: { tp_last_game: "stamp" } }, 60)).asked.length);
+  for (const x of [sign, home, again]) check("everything asked for exists, once each", x.asked.every(u => there(u)) && new Set(x.asked).size === x.asked.length, x.asked.filter((u, i, a) => !there(u) || a.indexOf(u) !== i).join());
+  { const r = load("home.html"); r.A.game("stamp", true); await quietly(500); check("a game's card brings its music, its background, its page", r.asked.some(u => /st2-calm/.test(u)) && r.asked.some(u => /bg-stamp-inked-en/.test(u)) && r.asked.includes("stamp.html")); }
+  { const r = load("home.html", { ls: { rrgMusicEnabled: "0" }, lang: "ko" }); r.A.game("showdown", true); await quietly(500); check("no music for somebody who has it off, and the Korean background in Korean", !r.asked.some(u => /\.mp3/.test(u)) && r.asked.some(u => /bg-fv-inked-ko/.test(u))); }
+  check("a page the person plays on is remembered, on this device alone", load("impostor.html").ls.tp_last_game === "impostor" && !load("house.html").ls.tp_last_game);
+
+  // ── its manners ──
+  check("no line to Firebase, no service worker, no message out", !/firebase|\.ref\(|serviceWorker|sendBeacon|XMLHttp|https?:\/\/[a-z]/i.test(code));
+  check("it waits while somebody types, plays a round, or looks elsewhere", /document\.hidden/.test(code) && /playing\(\)/.test(code) && /keydown/.test(code) && /prerendering/.test(code));
+  check("it goes behind what the page itself asks for", /priority: "low"/.test(code) && !/priority: "high"/.test(code));
+  // the same for everybody in the room: nobody's list of downloads may tell who the impostor is
+  const body = (s, n) => { const i = s.search(new RegExp("function " + n + "\\s*\\(")); let d = 0, j = s.indexOf("{", i); for (let k = j; k < s.length; k++){ if (s[k] === "{") d++; else if (s[k] === "}" && !--d) return s.slice(i, k + 1); } return ""; };
+  const parts = { "ahead.js": code, "impostor-3d/game.js, ahead": body(g3, "ahead"), "impostor-narrator.js, ahead": body(read("impostor-narrator.js"), "ahead") };
+  for (const k of Object.keys(parts)) check(k + " knows no role and no word", parts[k].length > 60 && !/myReveal|role|partners|impostorIds|faithful|secret|impKey|impDeal|playerId/.test(parts[k]));
+  check("what the narrator gets ready is the same first day for all, from the room's code", /first: true/.test(parts["impostor-narrator.js, ahead"]));
+
+  // ── what the film plays is on its list ──
+  { const cues = JSON.parse(/const CUES = (\[[^\]]+\])/.exec(g3)[1].replace(/'/g, '"')), life = (/const LIFE = \{[\s\S]*?\n?\};/.exec(g3) || [""])[0]; const said = [...new Set([...g3.matchAll(/\bplay\('([a-z0-9]+)'/g)].map(m => m[1]))];
+    check("the film's sounds were found", said.length >= 8 && life.length > 200); said.forEach(n => check("the film's sound " + n + " is fetched ahead, and is there", (cues.includes(n) || life.includes("'" + n + "'")) && there("assets/sfx/i3-" + n + ".mp3"))); }
+
+  // ── on every page, once ──
+  check("every page that signs people in has it, once, not in the way", pages.length >= 12 && pages.every(f => (read(f).match(/<script src="ahead\.js\?v=[\d.]+" async><\/script>/g) || []).length === 1), pages.filter(f => !/ahead\.js/.test(read(f))).join());
+  check("a game's card asks for its game", /TPAhead\.game\(/.test(read("app-common.js")));
+
+  // ── one address for each script, or it comes down twice ──
+  const files = [].concat(fs.readdirSync(root).filter(f => /\.js$/.test(f)), ...["race-tracks", "impostor-3d", "vendor"].map(d => fs.readdirSync(path.join(root, d)).filter(f => /\.js$/.test(f)).map(f => d + "/" + f))), by = {};
+  files.forEach(f => { for (const m of read(f).matchAll(/(?:^|[;\n])\s*(?:import|export)\s[^;'"]*?from\s*['"](\.[^'"?]+)(\?v=[\d.]+)?['"]/g)){ const t = path.posix.join(path.posix.dirname(f), m[1]); (by[t] = by[t] || []).push([f, m[2] || ""]); } });
+  Object.keys(by).forEach(t => { const own = [...new Set(by[t].map(x => x[1]).filter(v => v))]; check(t + " is imported under one number", own.length < 2, by[t].map(x => x[0] + " " + x[1]).join(", ")); });
+  check("no address with a number that a merge left as X", !files.concat(pages).some(f => /\?v=X/.test(read(f))));
+  // without a number: only where the page's own list (importmap) gives it one
+  const maps = {}; fs.readdirSync(root).filter(f => /\.html$/.test(f)).forEach(f => { const m = /<script type="importmap">([\s\S]*?)<\/script>/.exec(read(f)); if (m){ const i = JSON.parse(m[1]).imports; maps[f] = Object.keys(i).map(k => k.replace("./", "")); Object.keys(i).forEach(k => check(f + ": " + k + " in its list exists, with a number", there(i[k]) && i[k].startsWith(k + "?v="))); } });
+  const where = { "race-fly": ["fast-victorious.html"], "stamp-": ["stamp.html"], "house3d": ["house.html"], "garages3d": ["house.html"], "impostor-3d/": ["impostor.html"], "podium3d-impostor": ["impostor.html"] };
+  Object.keys(by).filter(t => !/^vendor\//.test(t)).forEach(t => by[t].filter(x => !x[1]).forEach(([f]) => { const w = Object.keys(where).filter(k => f.startsWith(k))[0]; check(f + " imports " + t + " without a number: its page gives it one", w && where[w].every(p => (maps[p] || []).includes(t)), w ? where[w].join() : "add the page here"); }));
+  console.log((fail ? "FAIL " : "PASS ") + "check-v23160: " + pass + " checks" + (fail ? ", " + fail + " failed" : "")); process.exit(fail ? 1 : 0);
+})();

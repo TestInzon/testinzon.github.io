@@ -29,12 +29,15 @@ wait
 # what lands, lands once, however often the room changes; each recorded hit against what lands on screen
 ( one node tests/lands.mjs; one node tests/beats.mjs ) &
 wait
-for n in swaps center ending pressable hidden press lands glide opening moves beats; do
+# Last, whole matches with the 3D on: a count or a round downloads nothing that wasn't there before
+( one node tests/ahead.mjs ) &
+wait
+for n in swaps center ending pressable hidden press lands glide opening moves beats ahead; do
   if [ "$(cat "$side/$n.mjs.code")" = 0 ]; then tail -1 "$side/$n.mjs.out"; continue; fi
   cat "$side/$n.mjs.out"; echo "$n once more, alone:"
   if [ $n = center ]; then node tests/center.mjs --all 2>&1 || fail=1; else node "tests/$n.mjs" 2>&1 || fail=1; fi
 done
-ran=$(ls "$side"/*.mjs.code | wc -l); [ "$ran" -eq 11 ] || { fail=1; echo "only $ran of the 11 browser checks ran"; }
+ran=$(ls "$side"/*.mjs.code | wc -l); [ "$ran" -eq 12 ] || { fail=1; echo "only $ran of the 12 browser checks ran"; }
 rm -r "$side"
 [ $fail -eq 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit $fail

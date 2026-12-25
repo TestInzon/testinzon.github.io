@@ -287,16 +287,16 @@ const DEFAULT_AVATAR_ID = "dolphin";
 const AVATARS = [
   /* v2.208.0: raise ?v= here, in index.html, origin.html, stamp.html and fast-victorious.html
      whenever a picture in avatars/ changes, so nobody keeps the old one (check-v22080). */
-  { id: "dolphin", name: "Finn", src: "avatars/dolphin.png?v=6" },
-  { id: "wombat", name: "Wommy", src: "avatars/wombat.png?v=6" },
-  { id: "turtle", name: "Lumi", src: "avatars/turtle.png?v=6" },
-  { id: "cockatoo", name: "Sunny", src: "avatars/cockatoo.png?v=6" },
-  { id: "koala", name: "Koda", src: "avatars/koala.png?v=6" },
-  { id: "platypus", name: "Paddy", src: "avatars/platypus.png?v=6" },
-  { id: "kookaburra", name: "Kiki", src: "avatars/kookaburra.png?v=6" },
-  { id: "magpie", name: "Maggie", src: "avatars/magpie.png?v=6" },
-  { id: "kangaroo", name: "Roo", src: "avatars/kangaroo.png?v=6" },
-  { id: "wallaby", name: "Wally", src: "avatars/wallaby.png?v=6" }
+  { id: "dolphin", name: "Finn", src: "avatars/dolphin.webp?v=6" },
+  { id: "wombat", name: "Wommy", src: "avatars/wombat.webp?v=6" },
+  { id: "turtle", name: "Lumi", src: "avatars/turtle.webp?v=6" },
+  { id: "cockatoo", name: "Sunny", src: "avatars/cockatoo.webp?v=6" },
+  { id: "koala", name: "Koda", src: "avatars/koala.webp?v=6" },
+  { id: "platypus", name: "Paddy", src: "avatars/platypus.webp?v=6" },
+  { id: "kookaburra", name: "Kiki", src: "avatars/kookaburra.webp?v=6" },
+  { id: "magpie", name: "Maggie", src: "avatars/magpie.webp?v=6" },
+  { id: "kangaroo", name: "Roo", src: "avatars/kangaroo.webp?v=6" },
+  { id: "wallaby", name: "Wally", src: "avatars/wallaby.webp?v=6" }
 ];
 // v2.279.0 (the owner, 25 Dec 2026: "different colours purchaseable for an
 // avatar's accessory"): what somebody wears travels beside their avatarId as
@@ -8683,6 +8683,7 @@ RRG.openGameCard = function(key){
   const def = GAME_CARDS[key];
   if (!def) return false;
   const el = rrgGameCardEl();
+  if (window.TPAhead && def.url) TPAhead.game(key, true);   // v2.316.0: its files start coming while the card is read
   el._gameKey = key;
   if (rrgGameCardTimer){ clearTimeout(rrgGameCardTimer); rrgGameCardTimer = null; }
   el.querySelector("#tcCover").src = rrgGameCover(def);
@@ -8755,7 +8756,15 @@ function rrgWireGameCards(){
       const icon = new Image(); icon.src = GAME_CARDS[k].icon;
     });
   }
-  rrgWarmGameCovers();
+  // v2.316.0: once the page is quiet, one after the other: all four at once
+  // stood in the way of somebody signing in. A game's own page leaves them
+  // out: whoever came by an invite link needs the game first (ahead.js).
+  const coversLater = function(){
+    if (!window.TPAhead) return rrgWarmGameCovers();
+    if (TPAhead.inGame()) return;
+    TPAhead.add(function(){ return Object.keys(GAME_CARDS).map(function(k){ return rrgGameCover(GAME_CARDS[k]); }); });
+  };
+  if (document.readyState === "complete") coversLater(); else window.addEventListener("load", coversLater, { once: true });
   // v2.34.0: a language switch (RRG.setLang, or the account's
   // stored language landing at sign-in — both dispatch
   // tp-lang-change) swaps an OPEN card's cover live, no reload,

@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.316.0] — 2026-12-26 AEDT — The games are fetched ahead of time: nothing left to download once a round is on
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** ahead.js (new), app-common.js, sfx.js, stamp-cine.js, impostor-narrator.js, impostor-3d/game.js, race-track.js, race-fly.js, race-tracks/*.js, all pages, avatars/*.webp (new), tests/check-v23160.js, tests/ahead.mjs, tests/pretend-room.mjs, tests/run-all.sh. EN + KO. No Firebase change, no service worker.
+
+- **The owner: "should the site start pre-loading some of the game so less downloading and lagging mid round", "or even from sign up".** Yes, from the sign-in page on, in steps: there Home and its covers; on Home what every game draws with, the ten faces and the game played last; from the moment a game's card opens, that game; while setting up and in the lobby everything the count, the rounds, the results and the podium need, for the place, the track and the characters that were picked.
+- **It never gets in the way.** One queue behind what the page itself asks for, big files one by one. It waits while somebody taps, types or scrolls, while the page still loads or is hidden, and through every count and round. With the browser's data saver on, or on a 2G line, nothing is fetched ahead; on mobile data Home leaves the last game out.
+- **First visit on a slow line (1.6 Mbit/s), our own copy, asked for in a count or a round:** Stamp the Word 36 files, 1.4 MB, now none; Fast & Victorious 10 files, 0.6 MB, now none; Impostor 14 files, 0.4 MB, and 0.6 MB still on its way as it began, now only what a very slow graphics chip swaps to. The sign-in page is there after 8 s instead of 16, Home after 1 s instead of 21.
+- **No more data than before:** the sign-in page 2.2 MB (2.55), Home 0.4 (0.24), then a whole first game 3.1 to 4.8 MB (3.2 to 4.7), so 5.6 to 7.4 MB in all for somebody who is new (6.0 to 7.5). The four covers had all been fetched at once on every page, before anything else.
+- **The ten faces are WebP now,** 103 KB together instead of 515, looked at enlarged side by side. The PNGs stay as the masters.
+- **Found on the way:** Impostor's film asked for a card picture that doesn't exist (since 2.244.0); its sneaking sound and the picture of the drawn race track always came late; F&V's soft stamp could ask for a sound file that doesn't exist; three scripts came down twice under two numbers; Korean letters came one small file at a time as a round went on.
+- **The same for everybody:** nothing that is fetched knows a role or a word, and the check holds it to that.
+- **The check plays the games.** tests/ahead.mjs plays whole matches with a pretend Firebase and fails when a count or a round downloads anything; tests/check-v23160.js reads the lists.
+
 ## 🚀 [2.315.0] — 2026-12-26 AEDT — Stamp the Word: the winner is called once the points are in
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Found by:** playing a match on Test. **Files:** stamp.html, tests/check-v21010.js.

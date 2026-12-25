@@ -72,11 +72,12 @@ const ctx = vm.createContext({ window: {}, escapeHTML: String, avatarName: av =>
 vm.runInContext(app.slice(a, b) + "\nthis.T = { AVATARS, avatarHTML };", ctx);
 const cast = ctx.T.AVATARS;
 check("the cast is ten, with none of the five", cast.length === 10 && !cast.some(c => FIVE.includes(c.id)));
-FIVE.forEach(id => check("an old pick of " + id + " shows Finn", /src="avatars\/dolphin\.png(?:\?v=\d+)?"/.test(ctx.T.avatarHTML({ avatarId: id }))));
+FIVE.forEach(id => check("an old pick of " + id + " shows Finn", /src="avatars\/dolphin\.webp(?:\?v=\d+)?"/.test(ctx.T.avatarHTML({ avatarId: id }))));
 
 // Nothing left lying in the folders they were left in.
 const inUse = new Set(cast.map(c => c.src.split("?")[0]));
 for (const m of app.matchAll(/\bcover(?:En)?: "([^"]+)"/g)) inUse.add(m[1]);
+for (const c of cast) inUse.add(c.src.split("?")[0].replace(/\.webp$/, ".png"));   // v2.316.0: the PNG each was made from stays beside it (check-v22080.js)
 const imp = fs.readFileSync(path.join(root, "impostor-cine.js"), "utf8");
 for (const m of imp.matchAll(/const IMP_CARD_(?:FRONT|BACK) = "([^"]+)"/g)) inUse.add(m[1]);
 // v2.279.0: what characters wear from My house; shells.js names each one, check-v22790.js finds each one
