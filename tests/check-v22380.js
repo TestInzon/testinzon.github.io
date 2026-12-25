@@ -1,7 +1,7 @@
 // check-v22380: every game has music of its own, and a player picks another track for one activity at a time (the owner,
 // 25 Dec 2026: "I like that background music for impostor actually ! can you make a custom one for Fast & Victorious and
 // Stamp the Word?", "make the other background music just options users can select and for which Activity to override the
-// default music"). The catalogue, the choices and the player are music.js; the tunes come from tools/game-music.py.
+// default music"). The catalogue, the choices and the player are music.js; the tunes, since v2.247.0, from tools/race-day.py and stamp-by-stamp.py (check-v22470).
 //   node tests/check-v22380.js
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, "..");
@@ -34,14 +34,11 @@ check("every track has its picture", T.TRACKS.every(t => fs.existsSync(path.join
 const mp3 = f => { const b = fs.readFileSync(path.join(root, "assets/sfx", f + ".mp3")); let i = b.toString("latin1", 0, 3) === "ID3" ? 10 + ((b[6] & 127) << 21 | (b[7] & 127) << 14 | (b[8] & 127) << 7 | b[9] & 127) : 0, n = 0, sr = 0;
   for (; i < b.length - 4;){ if (b[i] !== 255 || (b[i + 1] & 224) !== 224){ i++; continue; } const v = b[i + 1] >> 3 & 3, br = (v === 3 ? [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320] : [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160])[b[i + 2] >> 4]; sr = [44100, 48000, 32000][b[i + 2] >> 2 & 3] / (v === 3 ? 1 : 2); n += v === 3 ? 1152 : 576; i += Math.floor((v === 3 ? 144 : 72) * br * 1000 / sr) + (b[i + 2] >> 1 & 1); }
   return { sec: n / sr, size: b.length }; };
-const maker = read("tools/game-music.py");
 T.TRACKS.filter(t => t.of).forEach(t => Object.keys(t.loops).forEach(k => { const l = t.loops[k], m = mp3(l[0]);
   check(l[0] + ": long enough for its loop of " + l[1].toFixed(2) + " s", m.sec >= l[1] + 0.4 && m.sec < l[1] + 1.2, m);
-  check(l[0] + ": light enough for a phone", m.size > 60000 && m.size < 700000, m.size); check(l[0] + ": level between .9 and 1.5", l[2] >= .9 && l[2] <= 1.5); }));
+  check(l[0] + ": light enough for a phone", m.size > 60000 && m.size < 860000, m.size); check(l[0] + ": level between .9 and 1.5", l[2] >= .9 && l[2] <= 1.5); }));
 const total = o => Object.values(T.own(o).loops).reduce((a, l) => a + mp3(l[0]).size, 0);
 check("a whole game's music is lighter than the one track it had (2.7 MB at least)", ["showdown", "stamp", "impostor"].every(o => total(o) < 1500000), ["showdown", "stamp", "impostor"].map(total));
-const R = T.own("showdown").loops; check("the race and its last stretch share one beat: 135 a minute, 128 and 64 beats", Math.abs(R.play[1] * 135 / 60 - 128) < 1e-9 && Math.abs(R.last[1] * 135 / 60 - 64) < 1e-9);
-check("the tunes are made here, by code, from nobody's recording", /from tune_kit import/.test(maker) && !/\.(wav|mp3|ogg)["']\s*,\s*["']r|open\(|requests|urllib/.test(maker.replace(/loopfile\([^)]*\)/g, "")));
 
 // 3. Who hears what
 check("nobody picked: each game's own, Origin silent", T.PLACES.every(p => T.choice(p) === "") && T.track("origin") === null && T.track("stamp").id === "own-stamp");
@@ -55,9 +52,9 @@ p = page({}); p.T.choose("stamp", "own-stamp"); check("a game's own tune picked 
 check("the choice follows the account to every page, Origin too", /rrgWatchPref\("musicFor", function\(v\)\{\s*if \(rrgPrefAdopt\("musicFor", v\)\)[^\n]*tp-sound-change/.test(app) && /prefs\/musicFor"\)\.once[\s\S]{0,400}tpReadingMusic\(\)/.test(org) && /addEventListener\("tp-sound-change"/.test(M));
 
 // 4. What sounds
-p = page({}); p.T.now({ of: "showdown", scene: "play", hit: true }); check("the race's own tune, on the beat of GO!", p.last().n === "fv-race" && p.last().how.hit === true && Math.abs(p.last().v - .55) < 1e-9, p.last());
-p.T.now({ of: "showdown", scene: "last" }); check("the last stretch comes in step", p.last().n === "fv-last" && p.last().how.along === true); const loud = p.last().v; p.T.now({ of: "showdown", scene: "last", behind: true }); check("behind a voice or the podium it steps back", p.last().v < loud * .4 && p.last().v > 0);
-p.T.now({ of: "stamp", scene: "vote" }); check("a part a tune hasn't got plays the round's", p.last().n === "st-desk");
+p = page({}); p.T.now({ of: "showdown", scene: "play", hit: true }); check("the race's own tune, on the beat of GO!", p.last().n === "fv2-race" && p.last().how.hit === true && Math.abs(p.last().v - .475) < 1e-9, p.last());
+p.T.now({ of: "showdown", scene: "last" }); check("the last stretch comes in on a bar of the race", p.last().n === "fv2-last" && p.last().how.bar === 1.6); const loud = p.last().v; p.T.now({ of: "showdown", scene: "last", behind: true }); check("behind a voice or the podium it steps back", p.last().v < loud * .4 && p.last().v > 0);
+p.T.now({ of: "stamp", scene: "vote" }); check("a part a tune hasn't got plays the round's", p.last().n === "st2-play");
 p.ls.rrgMusicMuted = "1"; p.T.apply(); check("muted: nothing", p.last().v === 0); p.T.sample(T.byId("own-stamp")); check("but a sample in Settings sounds all the same", p.last().v > .3); p.ls.rrgMusicMuted = "0"; p.ls.rrgMusicEnabled = "0"; p.T.now({ of: "stamp", scene: "play" }); check("Music off: nothing", p.last().n === "");
 p = page({ tp_acct_musicFor: '{"impostor":"bitquest"}' }); p.fire("click"); p.T.now({ of: "impostor", scene: "calm" }); p.wait(2400); const A = p.heard().join(); p.T.now({ of: "impostor", scene: "vote" }); p.wait(300);
 check("an extra is one track all the way through", A === "music/bit-quest.mp3" && p.heard().join() === A && p.els.length === 2 && p.last().n === "", [A, p.heard()]);
@@ -67,7 +64,7 @@ p = page({ tp_acct_musicFor: '{"stamp":"bitquest"}' }); p.T.now({ of: "stamp", s
 
 // 5. The loops' player: the old part goes on until the new one is here, and the new one starts in step
 check("sfx.js keeps playing until the next part has loaded", /if \(on && w && w\.name !== on\.name && !voiceBuf\[clipKey\(w\.name\)\]\)[^\n]*return; \}/.test(sfx));
-check("in step means: as far in as the one before, by its own length", /if \(w && w\.how\.along\) step = \(ctx\.currentTime - old\.t0 \+ old\.off\) % w\.sec/.test(sfx) && /s\.start\(c\.currentTime, 0\.2 \+ step\)/.test(sfx));
+check("on a bar means: the old one plays to its bar's end, the new one starts there on its own first beat", /if \(bar\) wait = bar - Math\.max\(0, ctx\.currentTime - old\.t0\) % bar;/.test(sfx) && /setTargetAtTime\(0, ctx\.currentTime \+ wait, wait \?/.test(sfx) && /s\.start\(c\.currentTime \+ wait, 0\.2\)/.test(sfx));
 
 // 6. The pages say when. The lift is read from the room, so it is the same moment for all and names nobody.
 for (const [f, of] of [["stamp.html", "stamp"], ["fast-victorious.html", "showdown"]]){ const s = read(f), b = s.slice(s.indexOf("// ── Background music (music.js) ──"), s.indexOf("function musicOnLeaveRoom"));

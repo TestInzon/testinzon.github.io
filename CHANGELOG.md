@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.247.0] — 2026-12-25 AEDT — Race Day and Stamp by Stamp, written anew for a real band
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "can we make them more upbeat and use a variety of different instruments commonly used in games according to their theme?", "Car racing theme for Fast & Victorious", "Heavenly and sports theme for Stamp the Word", and trumpets for Stamp the Word too. **Files:** assets/sfx (5 NEW, 5 old out), tools/band.py, race-day.py, stamp-by-stamp.py (NEW), tools/game-music.py (out), music.js, sfx.js, tests/check-v22470.js (NEW), check-v22380.js. EN + KO. No Firebase change.
+
+- **Fast & Victorious, Race Day:** drum kit, electric bass, two electric guitars and a lead guitar, trumpets, trombones, claps and a fast synth line, at 150 beats a minute. The last stretch goes up to 168 and comes in on the race's next bar, at the same moment of the race for everyone.
+- **Stamp the Word, Stamp by Stamp:** trumpets have the tune, over harp, bells, strings, horns, organ, stadium drums and a clapping crowd. Low and soft first, for reading; then strings, then bells, then the crowd, then the trumpets an octave up.
+- **Real instruments:** every one is a recording its maker gave away under CC0, so no credit is needed; tools/band.py names each library. Two sounds are made by code: the synth line and the choir behind the strings.
+- **Impostor's music** is untouched. The new two share no speed, key or tune with it.
+- **In stereo now**, and still lighter than the one track each game had before (1.5 MB or less for a whole game, against 2.7 MB).
+
 ## 🚀 [2.246.0] — 2026-12-25 AEDT — The 3D characters' fur: browns closer to the sheets, light and dark hairs
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, same request as 2.242.0; seen when the ten stood beside their sheets. **Files:** characters3d/ (pictures of Paddy, Wally, Wommy, Roo, Koda, Kiki, Maggie), characters3d.js. No Firebase change.

@@ -3,9 +3,11 @@
    one for Fast & Victorious and Stamp the Word?", and the older tracks are "just
    options users can select and for which Activity to override the default music".
 
-   · Every game has its OWN music, drawn by code (tools/game-music.py,
-     tools/impostor-sounds.py, tools/impostor-lobby.py): short loops, one for
-     each part of the game, played without a gap by sfx.js. Origin has none.
+   · Every game has its OWN music: loops, one for each part of the game, played
+     without a gap by sfx.js. Origin has none. v2.247.0: Race Day and Stamp by Stamp
+     are written anew, for recorded instruments (tools/race-day.py, stamp-by-stamp.py,
+     played by band.py). Impostor's is drawn by code (tools/impostor-sounds.py,
+     tools/impostor-lobby.py).
    · The six tracks by Kevin MacLeod are extras. In Settings a player picks one
      for an activity; it then plays all the way through there.
    · The pick is kept per activity: tp_acct_musicFor on the device, prefs/musicFor
@@ -28,10 +30,11 @@
 (function(){
   "use strict";
   var TRACKS = [
-    { id: "own-race", of: "showdown", title: "Race Day", ko: "경주하는 날", mood: "Quick bass and snaps, lifts on the last stretch", moodKo: "빠른 베이스와 손가락 튕기기, 막판에 고조돼요", art: "music/art/own-race.png",
-      loops: { calm: ["fv-pit", 64, 1.05], play: ["fv-race", 512 / 9, 1.1], last: ["fv-last", 256 / 9, 1.15] } },
-    { id: "own-stamp", of: "stamp", title: "Stamp by Stamp", ko: "꾹꾹 도장", mood: "Warm and steady, a soft stamp on the beat", moodKo: "따뜻하고 차분하게, 박자마자 폭신한 도장 소리", art: "music/art/own-stamp.png",
-      loops: { calm: ["st-tea", 64, 1.1], play: ["st-desk", 76.8, 1.15] } },
+    { id: "own-race", of: "showdown", title: "Race Day", ko: "경주하는 날", mood: "Drums, electric guitars and brass, faster on the last stretch", moodKo: "드럼과 일렉트릭 기타, 금관악기, 막판엔 더 빨라져요", art: "music/art/own-race.png",
+      bar: 1.6,   // the last stretch is faster, so it comes in on the race's next bar (seconds)
+      loops: { calm: ["fv2-pit", 320 / 7, 1.2], play: ["fv2-race", 64, 0.95], last: ["fv2-last", 240 / 7, 1] } },
+    { id: "own-stamp", of: "stamp", title: "Stamp by Stamp", ko: "꾹꾹 도장", mood: "Trumpets, harp and bells over a clapping crowd", moodKo: "트럼펫과 하프, 종소리에 관중의 박수까지", art: "music/art/own-stamp.png",
+      loops: { calm: ["st2-calm", 160 / 3, 1.3], play: ["st2-play", 2400 / 29, 1.05] } },
     { id: "own-hush", of: "impostor", title: "Who Is It?", ko: "누구일까?", mood: "Tiptoe bass on a night street", moodKo: "밤거리를 살금살금 걷는 베이스", art: "music/art/own-hush.png",
       loops: { calm: ["imp-bed-lobby", 64, 1.3], play: ["imp-bed", 20, 1.1], vote: ["imp-bed-vote", 12, 1.1] } },
     // Kevin MacLeod (incompetech), CC BY 4.0: credited at the foot of settings.html
@@ -141,7 +144,7 @@
     if (t && t.loops && S && S.bed){
       extraStop();
       var l = t.loops[want.scene] || (want.scene === "calm" ? null : t.loops.play);
-      S.bed(l[0], vol * l[2], l[1], { hit: !!want.hit, along: want.scene === "last" });
+      S.bed(l[0], vol * l[2], l[1], { hit: !!want.hit, bar: want.scene === "last" && t.bar || 0 });
       heardAs = l[0];
     } else {
       if (S && S.bed) S.bed("");

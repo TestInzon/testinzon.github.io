@@ -1,7 +1,7 @@
 # The instruments of the games' own music, drawn from numbers: a plucked bass,
 # a glassy bell, low strings, brushes, a finger snap, a soft drum. Nothing
 # sampled, nothing copied, no licence to carry. Needs numpy and ffmpeg.
-# Used by tools/impostor-lobby.py and tools/game-music.py.
+# Used by tools/impostor-lobby.py.
 import numpy as np, sys, subprocess, wave, os
 SR=44100; R=np.random.default_rng(11)
 OUT=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets','sfx')

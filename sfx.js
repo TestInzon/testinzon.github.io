@@ -412,8 +412,9 @@
     var on = null, want = null, again = null;
     /* a file that didn't come (a bad line) is asked for again while it's wanted */
     function ask(key){ voiceFetch(key, sync); if (!again) again = setTimeout(function(){ again = null; if (want && (!on || on.name !== want.name)) sync(); }, 6000); }
-    /* how.hit: a new loop comes in at once, on its first beat (GO!). how.along: it
-       takes over in step with the one before it; both are written on the same beat. */
+    /* how.hit: a new loop comes in at once, on its first beat (GO!). how.bar:
+       it waits for the next bar of the one before it, so many seconds long, and comes
+       in on its own first beat: the two may be of different speeds. */
     function set(name, vol, loopSec, how){
       if (name && !/^[a-z0-9-]+$/.test(name)) return;
       want = name && vol > 0 ? { name: name, vol: Math.min(1.5, vol), sec: loopSec, how: how || {} } : null;   /* over 1: a loop mastered quiet (peaks at .62) */
@@ -424,10 +425,10 @@
         var w = document.hidden || document.prerendering || (effects && !enabled()) ? null : want;
         /* the next part of a game's music that isn't here yet: the one that plays goes on till it is */
         if (on && w && w.name !== on.name && !voiceBuf[clipKey(w.name)]){ var nk = clipKey(w.name); if (voiceRaw[nk]) voiceDecode(nk, sync); else ask(nk); return; }
-        var step = 0;
+        var wait = 0;
         if (on && (!w || w.name !== on.name)){
-          var old = on; on = null; if (w && w.how.along) step = (ctx.currentTime - old.t0 + old.off) % w.sec;
-          old.g.gain.cancelScheduledValues(ctx.currentTime); old.g.gain.setTargetAtTime(0, ctx.currentTime, 0.25); old.s.stop(ctx.currentTime + 1.5);
+          var old = on, bar = w && w.how.bar; on = null; if (bar) wait = bar - Math.max(0, ctx.currentTime - old.t0) % bar;
+          old.g.gain.cancelScheduledValues(ctx.currentTime); old.g.gain.setTargetAtTime(0, ctx.currentTime + wait, wait ? 0.03 : 0.25); old.s.stop(ctx.currentTime + wait + 1.5);
         }
         if (!w) return;
         var key = clipKey(w.name);
@@ -438,8 +439,8 @@
         if (!on){
           var s = c.createBufferSource(), g = c.createGain();
           s.buffer = voiceBuf[key]; s.loop = true; s.loopStart = 0.2; s.loopEnd = 0.2 + w.sec;
-          g.gain.value = 0; s.connect(g); g.connect(effects ? master : c.destination); s.start(c.currentTime, 0.2 + step);
-          on = { name: w.name, s: s, g: g, vol: -1, t0: c.currentTime, off: step, fresh: !!w.how.hit };
+          g.gain.value = 0; s.connect(g); g.connect(effects ? master : c.destination); s.start(c.currentTime + wait, 0.2);
+          on = { name: w.name, s: s, g: g, vol: -1, t0: c.currentTime + wait, fresh: !!w.how.hit || !!wait };
         }
         if (on.vol !== w.vol){ on.vol = w.vol; on.g.gain.cancelScheduledValues(c.currentTime); on.g.gain.setTargetAtTime(w.vol, c.currentTime, on.fresh ? 0.02 : 0.35); on.fresh = false; }
       } catch(e){}
