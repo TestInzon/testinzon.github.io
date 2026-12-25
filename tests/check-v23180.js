@@ -29,7 +29,8 @@ check("today's shells taken, or not known yet whether they are: they stand there
 check("a guest has no invites, requests or achievements", kinds(C.items(Object.assign({}, full, { account: false }))) === "shells review");
 check("a request withdrawn and an invite whose room has closed are gone", kinds(C.items(s({ invites: null, requests: null }))) === "");
 const five = Object.fromEntries([1, 2, 3, 4, 5].map(i => ["a" + i, { ts: NOW - 6 * D + i * D, program: "stamp" }]));
-check("the fifth achievement of a game brings its background once", C.items(s({ ach: five })).some(i => i.kind === "backdrop" && i.game === "stamp" && i.fresh) && !C.items(s({ ach: Object.assign({}, five, { a5: null }) })).some(i => i.kind === "backdrop") && !C.items(s({ ach: five, told: { stamp: 1 } })).filter(i => i.kind === "backdrop").some(i => i.fresh));
+check("the fifth achievement of a game brings its background once", C.items(s({ ach: five })).some(i => i.kind === "backdrop" && i.of.join() === "stamp" && i.fresh) && !C.items(s({ ach: Object.assign({}, five, { a5: null }) })).some(i => i.kind === "backdrop") && !C.items(s({ ach: five, told: { stamp: 1 } })).some(i => i.kind === "backdrop") && C.items(s({ ach: five, card: true })).some(i => i.kind === "backdrop" && !i.fresh));
+check("three games' backgrounds are one line", (x => x.length === 1 && x[0].of.length === 3 && x[0].keys.length === 3)(C.items(s({ ach: Object.assign({}, ...["showdown", "stamp", "impostor"].map(g => Object.fromEntries(Object.entries(five).map(([k, v]) => [g + k, { ts: v.ts, program: g }])))) })).filter(i => i.kind === "backdrop")));
 const ten = C.items(s({ invites: Object.fromEntries([...Array(10)].map((_, i) => ["ROOM0" + i, { ts: NOW - i, from: "P" + i }])) })); check("ten invites at once: ten, each with its own mark", C.count(ten).people === 10 && new Set(ten.map(i => i.keys[0])).size === 10 && C.FIRST === 3);
 
 // ── What was seen ──

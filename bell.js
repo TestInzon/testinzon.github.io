@@ -40,7 +40,7 @@
   function dueNow(h, day){ var n = 0; Object.keys(h || {}).forEach(function(d){ if (+d <= day) n += num(h[d]); }); return n; }
   function histogram(r){ var h = {}; Object.keys(r || {}).forEach(function(k){ var d = r[k] && r[k].d; if (/^\d+:\d+$/.test(k) && typeof d === "number") h[d] = (h[d] || 0) + 1; }); return h; }
   /* s: { now, day, account, invites, requests, ach, told, gift, due, seen }
-     ach: null until it is known; gift: TPShells.gift(); due: verses; told: backgrounds the player has heard of */
+     ach: null until it is known; gift: TPShells.gift(); due: verses; told: backgrounds the player has heard of; card: this page tells it itself */
   function items(s){
     var out = [], seen = s.seen || {}, add = function(o){ o.fresh = o.keys.some(function(k){ return !seen[k]; }) && !o.calm; out.push(o); };
     if (s.account) latest(s.invites).forEach(function(p){ add({ kind: "invite", id: p[0], keys: [key("i", p[0], p[1].ts)], who: p[1].from || "", game: p[1].game || "showdown", ts: num(p[1].ts), people: true }); });
@@ -50,10 +50,12 @@
     if (s.account && s.ach){
       var got = latest(s.ach).filter(function(p){ return p[1].ts && s.now - p[1].ts < KEEP; });
       if (got.length) add({ kind: "badges", id: "badges", keys: got.map(function(p){ return key("a", p[0]); }), of: got.map(function(p){ return { id: p[0], program: p[1].program || "" }; }) });
-      ["showdown", "stamp", "impostor"].forEach(function(g){
+      var open = ["showdown", "stamp", "impostor"].filter(function(g){
+        if ((s.told || {})[g]) return false;      // its own card said so, or it is in use
         var ts = Object.keys(s.ach).filter(function(id){ return (s.ach[id] || {}).program === g; }).map(function(id){ return num(s.ach[id].ts); }).sort(function(a, b){ return a - b; });
-        if (ts.length >= NEED && ts[NEED - 1] && s.now - ts[NEED - 1] < KEEP) add({ kind: "backdrop", id: "backdrop-" + g, keys: [key("b", g)], game: g, calm: !!(s.told || {})[g] });
+        return ts.length >= NEED && ts[NEED - 1] && s.now - ts[NEED - 1] < KEEP;
       });
+      if (open.length) add({ kind: "backdrop", id: "backdrop", keys: open.map(function(g){ return key("b", g); }), of: open, calm: !!s.card });
     }
     return out;
   }
@@ -81,7 +83,7 @@
     shells: { en: "Today's shells", ko: "오늘의 조가비" },
     due1: { en: "1 verse to review today", ko: "오늘 복습할 구절 1개" }, dueN: { en: "{n} verses to review today", ko: "오늘 복습할 구절 {n}개" }, dueD: { en: "A few minutes keep them fresh.", ko: "잠깐이면 다시 또렷해져요." },
     ach1: { en: "New achievement", ko: "새 업적" }, achN: { en: "{n} new achievements", ko: "새 업적 {n}개" }, more: { en: "and {n} more", ko: "외 {n}개" },
-    bd: { en: "3D background unlocked", ko: "3D 배경이 열렸어요" }, bdD: { en: "{game}, in Settings", ko: "{game}, 설정에서" },
+    bd: { en: "3D background unlocked", ko: "3D 배경이 열렸어요" }, bdN: { en: "{n} 3D backgrounds unlocked", ko: "3D 배경 {n}개가 열렸어요" }, bdD: { en: "{game}, in Settings", ko: "{game}, 설정에서" },
     calm: { en: "Nothing else right now. Invites and friend requests come here.", ko: "지금은 이게 전부예요. 초대와 친구 요청이 여기로 와요." },
     none: { en: "All quiet. Invites, friend requests and new achievements come here.", ko: "조용하네요. 초대, 친구 요청, 새 업적이 여기로 와요." },
     wait: { en: "Looking for news…", ko: "새 소식을 찾는 중…" }
@@ -162,11 +164,11 @@
 
   // ── The list of now ──
   var loaded = { i: false, f: false };
-  function told(){ var v = read("tp_acct_backdrop") || {}, t = Object.assign({}, v.told); ["showdown", "stamp", "impostor"].forEach(function(g){ if (v[g] === "soft") t[g] = 1; if (root.TPBackdrop) t[g] = 1; }); return t; }   // where backdrop.js is, its own card tells it
+  function told(){ var v = read("tp_acct_backdrop") || {}, t = Object.assign({}, v.told); ["showdown", "stamp", "impostor"].forEach(function(g){ if (v[g] === "soft") t[g] = 1; }); return t; }
   function list(){
     var p = me(), x = src(), sh = root.TPShells, day = today(), d = dueStore(), gift = sh && sh.gift ? sh.gift() : null, h = sh ? sh.house() : null;
     var due = d ? dueNow(d.h, day) : 0; if (h && h.rev && h.rev.d === day) due = 0;     // done on another device
-    var l = items({ now: now(), day: day, account: !!p.uid, invites: p.uid ? x.invites() : {}, requests: p.uid ? x.requests() : {}, ach: p.uid ? x.ach() : {}, told: told(), gift: gift, due: due, seen: seen });
+    var l = items({ now: now(), day: day, account: !!p.uid, invites: p.uid ? x.invites() : {}, requests: p.uid ? x.requests() : {}, ach: p.uid ? x.ach() : {}, told: told(), card: !!root.TPBackdrop /* there its own card comes first */, gift: gift, due: due, seen: seen });
     l.gift = gift; l.dueKnown = !!d; return l;
   }
 
@@ -202,9 +204,10 @@
     var i = btn && btn.querySelector(".tp-ic"); if (!i || still()) return;
     i.animate([0, 15, -12, 8, -5, 2, 0].map(function(d){ return { transform: "rotate(" + (soft ? d * .6 : d) + "deg)" }; }), { duration: soft ? 420 : 760, easing: "ease-out" });
   }
+  function inRoom(){ try { return !!(typeof mpState !== "undefined" ? mpState : impState).room; } catch(e){ return false; } }
   function paint(){
     var on = place(); if (!on){ if (openAt) close(true); return; }
-    var q = quiet(); if (wasQuiet && !q){ calm = calm || Date.now(); if (Date.now() - calm < 1200) q = true, setTimeout(sync, 400); } else calm = 0;   // between two films there can be a moment's rest
+    var q = quiet(); if (wasQuiet && !q && inRoom()){ calm = calm || Date.now(); if (Date.now() - calm < 1200) q = true, setTimeout(sync, 400); } else calm = 0;   // between two films there can be a moment's rest
     if (q !== wasQuiet){ calm = 0; var over = wasQuiet === true && !q; wasQuiet = q; btn.classList.toggle("is-away", q); btn.inert = q; if (q && openAt) close(true); if (over && src().banner) src().banner(); }   // the round is over: an invite that waited shows now
     var l = list(), c = count(l), known = heard || Date.now() - since > 4000, n = btn.querySelector(".bell-n");
     if (openAt){ var add = []; l.forEach(function(i){ if (i.fresh) i.keys.forEach(function(k){ if (!seen[k]) add.push(k); }); }); draw(l); if (add.length) saw(add); }
@@ -229,7 +232,7 @@
   function face(i){
     if (i.kind === "invite") return '<img class="bell-pic" src="assets/icons/icon-' + ({ stamp: "stamp", impostor: "impostor" }[i.game] || "showdown") + '.webp" alt="" width="44" height="44">';
     if (i.kind === "request") return '<span class="bell-pic bell-face">' + src().face(i.info) + "</span>";
-    if (i.kind === "backdrop") return '<img class="bell-pic" src="assets/backdrops/small/bg-' + { showdown: "fv", stamp: "stamp", impostor: "impostor" }[i.game] + "-soft-" + lang() + '.webp" alt="" width="44" height="44">';
+    if (i.kind === "backdrop") return '<img class="bell-pic" src="assets/backdrops/small/bg-' + { showdown: "fv", stamp: "stamp", impostor: "impostor" }[i.of[0]] + "-soft-" + lang() + '.webp" alt="" width="44" height="44">';
     var art = i.kind === "badges" ? badgePic(i) : "";
     return '<span class="bell-pic ' + (art ? "bell-art" : "bell-sign") + '">' + (i.kind === "shells" ? root.TPShells.icon() : art || ic(i.kind === "badges" ? "trophy" : "calendar")) + "</span>";
   }
@@ -249,7 +252,7 @@
       if (!names.length){ names = i.of.map(function(o){ return /^(showdown|stamp|impostor)$/.test(o.program) ? src().game(o.program) : ""; }).filter(function(g, n, all){ return g && all.indexOf(g) === n; }); more = 0; }   // Origin knows its own by name, the others by their game
       return link("profile.html#ach-" + (i.of[0].program || "showdown"), i, i.of.length === 1 ? w("ach1") : w("achN", { n: i.of.length }), esc(names.slice(0, 2).join(", ")) + (names.length && more > 0 ? " " + w("more", { n: more }) : ""));
     }
-    if (i.kind === "backdrop") return link("settings.html#backdropPanel", i, w("bd"), w("bdD", { game: src().game(i.game) }));
+    if (i.kind === "backdrop") return link("settings.html#backdropPanel", i, i.of.length === 1 ? w("bd") : w("bdN", { n: i.of.length }), w("bdD", { game: i.of.map(function(g){ return src().game(g); }).join(", ") }));
     // the line is the head of the card that opens under it, in the card's own words (shells.js), so nothing stands there twice
     var card = rows.shellsshells && rows.shellsshells.li.querySelector(".sh-gift"), say = function(q){ var e = card && card.querySelector(q); return e ? esc(e.textContent) : ""; };
     return '<button type="button" class="bell-go" data-bell="fold" aria-expanded="' + unfolded + '" aria-controls="bellShells">' + pic(i) + text((say("h2") || w("shells")) + ic("right"), say("p")) + "</button>" +

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.341.0] — 2026-12-26 AEDT — The bell: one line for new 3D backgrounds
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.318.0, found by playing it on Test. **Files:** bell.js, tests/check-v23180.js. No Firebase change.
+
+- Three games' 3D backgrounds unlocked in the same days stood in the list as three nearly equal lines. They are one now, with the games' names, and one that has been announced on its own card or is already in use isn't said again.
+- After a round alone the bell is back at once; its place stood empty for a second. In a room it still waits, so it can't blink between the results and the podium.
+
 ## 🚀 [2.340.0] — 2026-12-26 AEDT — Origin's window at the top right shows you once
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.330.0, found by playing it on Test. **Files:** origin.html, character.css, tests/character.mjs, tests/check-v23300.js. No Firebase change.
