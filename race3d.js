@@ -7,7 +7,7 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.142.0';
+import { loadCharacter } from './characters3d.js?v=2.143.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -1024,22 +1024,71 @@ function resize() {
 if (window.ResizeObserver) new ResizeObserver(resize).observe(host);
 function clearCars() { for (const c of byId.values()) c.leave(); byId.clear(); }
 // (Re)build the field when the set of racers changes: lanes follow seat order.
+const fieldSig = rows => lang() + '#' + rows.map(r => r.id + ':' + (r.avatarId || '') + ':' + r.name + ':' + (r.me ? 1 : 0) + ':' + (r.team || 0)).join('|');
+const sameCar = (c, r, i) => c && c.lang === lang() && c.lane === i && c.label === r.name && c.avatarId === r.avatarId && c.me === !!r.me && c.team === (r.team || 0);
+function newCar(r, i) {
+  const c = new Car(charFor(r.avatarId), i, r.name, !!r.me, r.id, r.team);
+  c.team = r.team || 0; c.label = r.name; c.avatarId = r.avatarId; c.me = !!r.me; c.lang = lang(); return c;
+}
+const spare = new Map();   // cars built ahead, in the lobby (warm)
 function syncField(rows) {
-  const s = lang() + '#' + rows.map(r => r.id + ':' + (r.avatarId || '') + ':' + r.name + ':' + (r.me ? 1 : 0) + ':' + (r.team || 0)).join('|');
+  const s = fieldSig(rows);
   if (s === sig) return;
   const keep = new Map(byId); sig = s;
   if (rows.length !== lanesBuilt || lang() !== langBuilt) { trackD = buildTrack(rows.length); lanesBuilt = rows.length; langBuilt = lang(); camSpan.ready = false; }
   byId.clear();
   rows.forEach((r, i) => {
     let c = keep.get(r.id);
-    if (c && c.lang === lang() && c.lane === i && c.label === r.name && c.avatarId === r.avatarId && c.me === !!r.me && c.team === (r.team || 0)) { keep.delete(r.id); byId.set(r.id, c); return; }
-    c = new Car(charFor(r.avatarId), i, r.name, !!r.me, r.id, r.team);
-    c.team = r.team || 0; c.label = r.name; c.avatarId = r.avatarId; c.me = !!r.me; c.lang = lang();
+    if (sameCar(c, r, i)) { keep.delete(r.id); byId.set(r.id, c); return; }
+    c = spare.get(r.id); spare.delete(r.id);
+    if (!sameCar(c, r, i)) { if (c) c.leave(); c = newCar(r, i); }
     scene.add(c.root); byId.set(r.id, c);
   });
   for (const c of keep.values()) c.leave();
 }
-let last = 0, frames = 0, fpsT = 0, slow = 0, tallW = 0, tallH = 0;
+/* v2.143.0 (the owner, 25 Dec 2026: "start their typing … as soon as
+   possible", "fair and square no matter what device"): everything heavy is
+   done ahead, piece by piece, while nobody is typing: the cars, the
+   characters, the shaders and one drawing of it all. It used to happen when
+   the round opened, and the typing box stood still until it was done. The
+   page asks ready() when a round opens; if this isn't finished, or the
+   device draws too slowly, that player has the flat road, which shows the
+   same places at the same moments. ?3d=always keeps 3D on for testing. */
+const ALWAYS = /[?&]3d=always/.test(location.search), SLOW_MS = 45;
+let warmed = '', warming = false;
+const rest = () => new Promise(done => window.requestIdleCallback ? requestIdleCallback(done, { timeout: 500 }) : setTimeout(done, 50));
+const ready = rows => !!renderer && Race3D.ok && warmed === fieldSig(rows);
+function giveUp() { window.Race3D.ok = false; running = false; quiet(); document.dispatchEvent(new CustomEvent('race3d-off')); }
+async function warm(rows, free) {
+  if (!renderer || warming || !window.Race3D.ok || running || ready(rows)) return;
+  warming = true;
+  try {
+    for (let i = 0; i < rows.length; i++) {
+      await rest(); if (!free()) return;
+      const c = byId.get(rows[i].id), sp = spare.get(rows[i].id);
+      if (sameCar(c, rows[i], i) || sameCar(sp, rows[i], i)) continue;
+      if (sp) sp.leave();
+      spare.set(rows[i].id, newCar(rows[i], i));
+    }
+    await rest(); if (!free() || running) return;
+    syncField(rows);
+    for (const c of spare.values()) c.leave(); spare.clear();
+    for (let n = 0; n < 40 && [...byId.values()].some(c => !c.who); n++) await new Promise(done => setTimeout(done, 200));
+    await rest(); if (!free() || running) return;
+    if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera);
+    await rest(); if (!free() || running) return;
+    const all = []; scene.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; all.push(o); } });
+    const gl = renderer.getContext(), px = new Uint8Array(4), times = [];
+    renderer.setPixelRatio(pixelRatio); renderer.setSize(Math.min(1100, innerWidth - 40), 260, false);
+    const draw = () => { const t = performance.now(); renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; };
+    draw(); for (const o of all) o.frustumCulled = true;
+    for (let n = 0; n < 3; n++) { await rest(); if (!free() || running) return; times.push(draw()); }
+    times.sort((a, b) => a - b);
+    if (times[1] > SLOW_MS && !ALWAYS) { if (pixelRatio > 1) { pixelRatio = 1; return; } giveUp(); return; }
+    warmed = fieldSig(rows);
+  } catch (e) { giveUp(); } finally { warming = false; }
+}
+let last = 0, frames = 0, crawl = 0, fpsT = 0, slow = 0, tallW = 0, tallH = 0;
 function loop(now) {
   if (!running) return;
   requestAnimationFrame(loop);
@@ -1049,6 +1098,8 @@ function loop(now) {
   renderer.render(scene, camera);
   frames++; fpsT += dt;
   if (fpsT >= 1) { const fps = frames / fpsT; frames = 0; fpsT = 0; slow = fps < 45 ? slow + 1 : 0;
+    crawl = fps < 14 && !document.hidden ? crawl + 1 : 0;   // v2.143.0: nobody types beside a slide show
+    if (crawl >= 2 && pixelRatio <= 1 && !ALWAYS) { giveUp(); return; }
     if (slow >= 2 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.25); slow = 0; resize(); } }
   // nothing to draw once the shell is hidden: stop until the next paint
   if (!shellNow || shellNow.hidden || !host.isConnected || !host.offsetParent) { running = false; last = 0; quiet(); }
@@ -1075,6 +1126,6 @@ function paint(shell, rows) {
   return true;
 }
 for (const ch of CHARS) build(ch);
-window.Race3D = { ok: !!renderer, paint, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / TRACK_LEN : null; } };
+window.Race3D = { ok: !!renderer, paint, warm, ready, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / TRACK_LEN : null; } };
 document.dispatchEvent(new CustomEvent('race3d-ready'));
 if (typeof window.sdRenderRace === 'function') { try { window.sdRenderRace(); } catch (e) {} }

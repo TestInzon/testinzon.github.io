@@ -343,7 +343,12 @@ function rrgRacePaint(shell, rows, total){
   rrgChase(shell, rows, total);
   const slim = shell.hasAttribute("data-slim") && window.innerWidth <= 600;
   shell.classList.toggle("rb-slim", slim);
-  if (!slim && window.Race3D && window.Race3D.ok && window.Race3D.paint(shell, rows)) return;
+  // v2.143.0: 3D or flat is settled once, when a round's road first shows, and
+  // 3D only when all of it is ready. Nobody waits for a car.
+  const room = typeof mpState === "undefined" ? null : mpState.room, round = room ? String(room.startedAt) : "";
+  if (!shell.offsetParent) shell._round = "";
+  else if (shell._round !== round){ shell._round = round; shell._deep = !!(window.Race3D && window.Race3D.ok && window.Race3D.ready(rows)); }
+  if (!slim && shell._round && shell._deep && window.Race3D.ok && window.Race3D.paint(shell, rows)) return;
   shell.classList.remove("r3d");
   rrgRaceBarPaint(shell, rows);
 }
@@ -352,6 +357,29 @@ function rrgRacePaint(shell, rows, total){
    It speaks of the road only: who wins is settled by the score. */
 /* Stamp the Word fetches the 3D race only once there is a room to race in. */
 const RB_VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })();
+/* Between rounds, and while the count is still far from its end: get the 3D
+   race ready for the people in the room (race3d.js, warm). */
+function rrgRaceWarm(room){
+  if (!room || !window.Race3D || !window.Race3D.ok || typeof mpPlayerEntries !== "function") return;
+  if (window.innerWidth <= 600 && document.querySelector(".racebar[data-slim]")) return;
+  const free = function(){
+    const r = mpState.room, stage = document.getElementById("stageRoot");
+    if (!r || document.hidden) return false;
+    if (r.status === "starting") return typeof r.startAt === "number" && r.startAt - (mpServerNow() || Date.now()) > 2500;
+    return r.status !== "playing" || !stage || stage.dataset.stage !== "round";
+  };
+  if (!free()) return;
+  const rows = mpPlayerEntries(room).filter(function(p){ return !p.heldOut; }).map(function(p){
+    return { id: p.playerId, name: p.name || RRG.t("shell.player"), avatarId: p.avatarId || "", me: p.playerId === mpState.playerId, team: typeof TPTeams !== "undefined" && TPTeams.on(room) ? TPTeams.of(room, p.playerId) : 0 }; });
+  if (rows.length >= 2) window.Race3D.warm(rows, free);
+}
+if (typeof document !== "undefined" && document.addEventListener) setInterval(function(){
+  if (typeof mpState !== "undefined" && mpState.active) rrgRaceWarm(mpState.room); }, 1500);
+// The 3D race gave up on this device (too slow): the flat road takes over at once.
+if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("race3d-off", function(){
+  if (typeof mpState === "undefined" || !mpState.room) return;
+  if (typeof stRenderRace === "function") stRenderRace(mpState.room); else if (typeof sdRenderRace === "function") sdRenderRace();
+});
 function rrgRace3DLoad(){
   if (window.Race3D || document.querySelector('script[src^="race3d.js"]')) return;
   const s = document.createElement("script");

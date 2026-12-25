@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.143.0] — 2026-12-25 AEDT — Nobody waits for the 3D race
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.142.0). **Asked by:** the owner, 25 Dec 2026: "start their typing or their activity as soon as possible", "fair and square no matter what device you're coming from". **Found by:** timing the start on a 3D page beside a flat one. **Files:** race3d.js, race-bar.js, tests/check-v21430.js (NEW). No words on the pages, no Firebase change.
+
+- **Fixed (Fast & Victorious, Stamp the Word):** the cars, the characters and their colours were made when the round opened, and the typing box stood still until that was done. On the test computer, which draws 3D slowly, that player could type 2 seconds after the others and the page then froze for 7. It is all made ready in the lobby and between rounds now, in small pieces, and 3D and flat open within 20 thousandths of a second of each other.
+- **If the host starts before it is ready,** that player has the flat road for the round and 3D from the next one. The two show the same places at the same moments.
+- **A device that draws 3D too slowly** (under about 20 pictures a second when tried in the lobby, or under 14 while playing) keeps the flat road, so typing stays smooth.
+- **Check:** `tests/check-v21430.js`.
+
+---
+
 ## 🚀 [2.142.0] — 2026-12-25 AEDT — Impostor: what a first full round on Test showed
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.141.0). **Asked by:** the owner, 25 Dec 2026: put each part on Test and play it there. **Found by:** playing a two-impostor round on Test with six bots, voted out on day 2 by a tie. **Files:** impostor.html, live.js, app-common.js, race3d.js (its version number only), tests/check-v21420.js (NEW). EN + KO. No Firebase change.
