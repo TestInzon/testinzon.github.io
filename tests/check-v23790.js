@@ -76,5 +76,6 @@ const fn = (s, name) => { const i = s.search(new RegExp("\\n(async )?function " 
     check("both people and bots vote that way", (im.match(/impVoteWrite\((impState\.playerId, targetPid|botId, target), 0\)/g) || []).length === 2 && !/child\("imp\/votes\/" \+ (impState\.playerId|botId)\)\.transaction/.test(im)); }
   // ── 6. the game's own chat lines are drawn once more when the room arrives, so a bot keeps its robot after a refresh ──
   for (const [name, s] of [["stamp.html", st], ["fast-victorious.html", fv]]) check(name + ": the chat's lines again with the room's first word", /const first = !mpState\.room;\n  mpRenderRoom\([^\n]*\n  if \(first\) chatSayAgain\(\);/.test(fn(s, "mpOnRoomValue")) && (s.match(/chatSayAgain\(\);/g) || []).length === 2);
+  check("impostor.html: the chat's lines again with the room's first word, once the chat is there", /const first = !impState\.room;\n  impState\.room = room;/.test(fn(im, "impOnRoomValue")) && /impRenderRoom\(\);\n[^\n]*\n  if \(first && impStage\.chatPrimed\) impChatRender\(room\.chat \|\| \{\}\);/.test(fn(im, "impOnRoomValue")));
   console.log((fail ? "FAILED " : "OK ") + "check-v23790: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
 })();

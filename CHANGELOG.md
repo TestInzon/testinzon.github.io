@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.389.0] — 2026-12-26 AEDT — A bot keeps its robot in Impostor's chat
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, the same night's stress test of the games. **Files:** impostor.html, tests/check-v23790.js. No Firebase change.
+
+- After a refresh a bot in Impostor's chat stood there without its robot until the next message came: v2.387.0 mended this in the other two games only. Found while playing a round on Test. The lines are drawn once more when the room arrives.
+
 ## 🚀 [2.388.0] — 2026-12-26 AEDT — The flat race stands still on short passages
 
 - On a short passage the flat race turned over between its two looks with
