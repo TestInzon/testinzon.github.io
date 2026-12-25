@@ -1,20 +1,24 @@
 
 
-Why
+💡 Why
 
 
-What changed
+🔧 What changed
 - 
 
-Checked
+✅ Checked
 - 
+- ⚠️ 
 
-Files: 
-Check: 
+📁 Files: 
+🧪 Check: 
 
-# First line: what a player notices, in plain words, with the version:
-#   Bots ride their own vehicles in all three games (v2.314.0)
+# First line: an emoji for the kind of change, then what a player notices,
+# in plain words, with the version:
+#   ✨ Bots ride their own vehicles in all three games (v2.314.0)
+# ✨ new  🐛 fault fixed  💅 looks  🎨 pictures, 3D  🔊 sound  ⚡ faster
+# 🌏 words, Korean  🛡️ safety  🧪 checks only  📝 notes  🗑️ taken out  ⏪ back
 # About 70 letters. File names only in the last lines, lines of about 72.
-# "What stays the same" is a part too, if someone may wonder.
-# Say what was not tried. Write "the owner", never a name or an email.
+# "🔒 What stays the same" is a part too, if someone may wonder.
+# ⚠️ says what was not tried. Write "the owner", never a name or an email.
 # The whole guide: docs/COMMITS.md

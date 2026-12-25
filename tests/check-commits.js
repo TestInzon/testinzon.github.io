@@ -9,14 +9,19 @@ const git = (...a) => execFileSync("git", a, { cwd: path.join(__dirname, ".."), 
 const NAMES = ["0357513deb903a056e74a7e475247fc1ffe31d8be4c1d4a31f58dd47ae484100", "50085e67f829bb7ee791bab47bb2ee1b5e3563b5d4127c44412833d2278fc912"];
 const isName = w => NAMES.includes(createHash("sha256").update(w.toLowerCase()).digest("hex"));
 
+// one emoji at the start says the kind of change; the list stands in the guide
+const KINDS = (fs.readFileSync(path.join(__dirname, "../docs/COMMITS.md"), "utf8").match(/^\| \S+ \| \w/gm) || []).map(l => l.split(" ")[1]);
+const bare = s => s.replace(/\uFE0F/g, ""), PART = "(?:\\p{Extended_Pictographic}\\uFE0F? )?";
+
 function faults(text){
-  const lines = text.replace(/^#.*\n?/gm, "").replace(/\s+$/, "").split("\n"), first = lines[0], out = [];
+  const lines = text.replace(/^#.*\n?/gm, "").replace(/\s+$/, "").split("\n"), whole = lines[0], kind = KINDS.find(k => bare(whole).startsWith(bare(k) + " ")), first = kind ? bare(whole).slice(bare(kind).length + 1).trim() : whole, out = [];
   const words = first.replace(/\(v?2\.\d+\.\d+\)/, "").trim();
+  if (!kind) out.push("Open the first line with one of " + KINDS.join(" ") + ".");
   if (!/\(v2\.\d+\.\d+\)$/.test(first)) out.push('End the first line with the version in brackets, like "(v2.314.0)".');
   if (/^v?\d+\.\d+/.test(first) || words.split(/\s+/).length < 3 || /\.(js|mjs|css|html|py|sh|json|md)\b/.test(first)) out.push("Say in the first line what a player notices, in plain words, with no file name.");
   if (first.length > 76) out.push("Shorten the first line to about 72 letters, it has " + first.length + ".");
   if (lines.length > 1 && lines[1].trim()) out.push("Leave the second line empty.");
-  const at = lines.findIndex(l => /^What changed:?$/.test(l.trim())), part = at < 0 ? [] : lines.slice(at + 1), end = part.findIndex(l => /^(Why|What stays the same|Checked|Files|Check|Co-Authored-By)\b/.test(l));
+  const at = lines.findIndex(l => new RegExp("^" + PART + "What changed:?$", "u").test(l.trim())), part = at < 0 ? [] : lines.slice(at + 1), end = part.findIndex(l => new RegExp("^" + PART + "(Why|What stays the same|Checked|Files|Check|Co-Authored-By)\\b", "u").test(l));
   if (!(end < 0 ? part : part.slice(0, end)).some(l => /^- \S/.test(l))) out.push('Add a part "What changed" with a "- " line for each change.');
   const own = lines.filter(l => !/^Co-Authored-By: .*<noreply@[\w.]+>$/i.test(l)).join("\n");
   if (/[\w.+-]+@[\w-]+\.\w/.test(own)) out.push("Take the email address out.");

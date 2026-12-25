@@ -6,26 +6,47 @@ Written for somebody who doesn't code and reads it on GitHub months later.
 
 ## Shape
 
-    Bots ride their own vehicles in all three games (v2.314.0)
+    ✨ Bots ride their own vehicles in all three games (v2.314.0)
 
-    Why
+    💡 Why
     Every bot drove the same car, so a race full of bots looked like copies.
 
-    What changed
+    🔧 What changed
     - Each bot in a room gets a vehicle that no other bot there has: car,
       skateboard, hoverboard, motorcycle or hang glider.
     - Some bots have another eye colour.
     - A bot keeps its look for the whole match, the same on every screen.
 
-    What stays the same
+    🔒 What stays the same
     - Vehicles don't make anyone faster.
 
-    Checked
+    ✅ Checked
     - Ten players in Korean and English on the private copy.
-    - Not yet on a real phone.
+    - ⚠️ Not yet on a real phone.
 
-    Files: shells.js, fast-victorious.html, stamp.html, impostor.html
-    Check: tests/check-v22790.js
+    📁 Files: shells.js, fast-victorious.html, stamp.html, impostor.html
+    🧪 Check: tests/check-v22790.js
+
+## Emojis (the owner, 25 Dec 2026: "use emojis to help present the changes")
+
+The first line opens with one that says the kind of change, always the same for the same kind:
+
+| | |
+|---|---|
+| ✨ | something new |
+| 🐛 | a fault fixed |
+| 💅 | looks, layout, movement |
+| 🎨 | pictures, characters, 3D |
+| 🔊 | sound, music, voices |
+| ⚡ | faster or lighter |
+| 🌏 | words and Korean |
+| 🛡️ | safety and privacy |
+| 🧪 | checks only, nothing a player sees |
+| 📝 | notes only |
+| 🗑️ | something taken out |
+| ⏪ | an earlier version brought back |
+
+The parts keep theirs: 💡 Why, 🔧 What changed, 🔒 What stays the same, ✅ Checked, ⚠️ not tried, 📁 Files. No others inside the lines: they mark, they don't decorate.
 
 ## Rules
 
