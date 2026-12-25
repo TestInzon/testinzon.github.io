@@ -205,6 +205,7 @@ var S = {
   estNote:    { en: "Estimated: verses you plan to learn come up here if you learn them on their day and pass each review before.", ko: "예상: 계획한 날에 외우고 앞의 복습을 모두 통과하면 이날 나올 구절이에요." },
   daySpareP:  { en: "Nothing new is planned. If you miss a study day, the plan moves along and uses this day.", ko: "새로 외울 구절이 없어요. 공부하는 날을 놓치면 계획이 하루씩 밀려 이날을 써요." },
   dayMockCh:  { en: "You can also test one chapter at a time. Kept my word! needs the whole passage in one test.", ko: "한 장씩 시험을 볼 수도 있어요. '내 말을 지켰도다!'는 본문 전체를 한 번에 통과해야 해요." },
+  dayMockChP: { en: "You can also test one chapter at a time. The whole passage in one test completes the plan.", ko: "한 장씩 시험을 볼 수도 있어요. 본문 전체를 한 번에 통과하면 계획을 마쳐요." },
   later:      { en: "{n} more reviews after {date}.", ko: "{date} 이후에 복습 {n}개가 더 있어요.", one: "{n} more review after {date}." },
   // Goal editor
   edH:        { en: "Study plan", ko: "공부 계획" },
@@ -256,6 +257,9 @@ var S = {
   tsChap:     { en: "Chapter {c} ({t} verses)", ko: "{c}장 ({t}개 구절)", one: "Chapter {c} ({t} verse)", count: "t" },
   tsWholeNote:{ en: "Passing every verse of the whole passage in one test completes the plan and earns Kept my word!", ko: "본문 전체를 한 번에 모두 통과하면 계획을 마치고 '내 말을 지켰도다!' 업적을 얻어요." },
   tsChNote:   { en: "Practice one chapter at a time. Kept my word! needs the whole passage in one test.", ko: "한 장씩 연습해요. '내 말을 지켰도다!'는 본문 전체를 한 번에 통과해야 해요." },
+  // v2.190.0: a plan that holds no whole chapter completes, but doesn't earn it.
+  tsPartPlan: { en: "Passing every verse in one test completes the plan. Kept my word! needs a plan with at least one whole chapter.", ko: "모든 구절을 한 번에 통과하면 계획을 마쳐요. '내 말을 지켰도다!'는 한 장 전체 이상이 든 계획이어야 얻어요." },
+  tsChNoteP:  { en: "Practice one chapter at a time. The whole passage in one test completes the plan.", ko: "한 장씩 연습해요. 본문 전체를 한 번에 통과하면 계획을 마쳐요." },
   tsScoreCh:  { en: "Chapter {c}: {p} of {t} verses passed", ko: "{c}장: {t}개 중 {p}개 통과", one: "Chapter {c}: {p} of {t} verse passed", count: "t" },
   tsChPass:   { en: "Chapter {c} passed. Take the whole passage in one test to complete the plan.", ko: "{c}장을 통과했어요. 본문 전체를 한 번에 통과하면 계획을 마쳐요." },
   tsAgain:    { en: "Keep going: review the missed verses and test again.", ko: "계속해요. 놓친 구절을 복습하고 다시 시험을 보세요." },
@@ -534,7 +538,7 @@ function dayInfoHTML(cal){
   }
   if (c0.mock && pg.goal){
     h += '<p class="rs-label">' + esc(T("keyMock")) + '</p><p class="rs-day-mock">' + icon("scroll") + esc(T("dayMockP", { passage: R.goalPassage(pg.goal), ver: R.verName(pg.goal.tr), t: G.keys(pg.goal).length })) + '</p>';
-    if (G.chapters(pg.goal).length > 1) h += '<p class="note">' + esc(T("dayMockCh")) + '</p>';
+    if (G.chapters(pg.goal).length > 1) h += '<p class="note">' + esc(T(G.hasWholeChapter(pg.goal) ? "dayMockCh" : "dayMockChP")) + '</p>';
     if (today && !pg.goal.done && G.plan(pg.goal, pg.today, G.learnedFrom(pg.store)).testOpen) btns.push('<button type="button" id="rsDayTest">' + esc(T("takeTest")) + '</button>');
   }
   // The first Start button is the main one.
@@ -850,7 +854,7 @@ function edSave(){
 // v2.85.0 (the owner, 23 Dec 2026: "All yes" to mock tests one chapter at a
 // time): a plan over two chapters or more lets the player pick the whole
 // passage (the default) or one chapter. Only a whole-passage test with
-// every verse passed completes the plan and earns "Kept my word!".
+// every verse passed completes the plan; "Kept my word!" is for a plan with a whole chapter.
 function partGoal(g, part){
   var counts = String(g.vc || "").split(","), last = part.keys[part.keys.length - 1];
   return { c1: part.c, c2: part.c, v1: R.keyParts(part.keys[0])[1], v2: R.keyParts(last)[1], vc: counts[part.c - g.c1] || "", tr: g.tr };
@@ -858,7 +862,8 @@ function partGoal(g, part){
 function openTest(){
   var g = pg.goal;
   if (!g) return;
-  var keys = G.keys(g), parts = G.chapters(g);
+  var keys = G.keys(g), parts = G.chapters(g), whole = G.hasWholeChapter(g);
+  var allNote = T(whole ? "tsWholeNote" : "tsPartPlan");
   pg.ts = { keys: keys, tr: g.tr, ch: 0, i: 0, pass: 0, missed: [], text: null, checked: false, done: false };
   openSheet(top(T("tsH")) + '<p class="rv-loading">…</p>');
   R.loadText(g.tr).then(function(ch){
@@ -869,10 +874,11 @@ function openTest(){
       pick = '<label class="rv-label" for="tsPart">' + esc(T("tsWhat")) + '</label><select id="tsPart" class="rs-ts-part">' +
         '<option value="0">' + esc(T("tsWhole", { t: keys.length })) + '</option>' +
         parts.map(function(pt){ return '<option value="' + pt.c + '">' + esc(T("tsChap", { c: pt.c, t: pt.keys.length })) + '</option>'; }).join("") +
-        '</select><p class="note" id="tsPartNote">' + esc(T("tsWholeNote")) + '</p>';
+        '</select><p class="note" id="tsPartNote">' + esc(allNote) + '</p>';
     }
     openSheet(top(T("tsH")) + '<p class="rv-ref" id="tsRef">' + esc(R.goalPassage(g)) + '</p>' + pick +
       '<p class="rv-lead" id="tsIntroP">' + esc(T("tsIntro", { ver: R.verName(g.tr), t: keys.length })) + '</p>' +
+      (parts.length > 1 || whole ? '' : '<p class="note">' + esc(allNote) + '</p>') +
       '<div class="btn-row"><button type="button" class="primary" id="tsGo">' + esc(T("tsStart")) + '</button></div>');
     var sel = $("tsPart");
     if (sel) sel.onchange = function(){
@@ -881,7 +887,7 @@ function openTest(){
       pg.ts.keys = part ? part.keys.slice() : keys;
       $("tsRef").textContent = part ? R.goalPassage(partGoal(g, part)) : R.goalPassage(g);
       $("tsIntroP").textContent = T("tsIntro", { ver: R.verName(g.tr), t: pg.ts.keys.length });
-      $("tsPartNote").textContent = part ? T("tsChNote") : T("tsWholeNote");
+      $("tsPartNote").textContent = part ? T(whole ? "tsChNote" : "tsChNoteP") : allNote;
     };
     $("tsGo").onclick = testVerse;
   }, function(){ openSheet(top(T("tsH")) + '<p class="rv-lead">' + esc(T("loadFail")) + '</p>'); });
@@ -924,20 +930,21 @@ function testGrade(gaveUp){
 function testDone(){
   var ts = pg.ts, g = pg.goal, today = R.day(Date.now()), all = ts.pass === ts.keys.length;
   // A chapter test never completes the plan; only the whole passage does.
-  var kept = all && !ts.ch;
+  // v2.190.0: and "Kept my word!" asks for at least one whole chapter in it.
+  var kept = all && !ts.ch, whole = G.hasWholeChapter(g);
   ts.done = true;
   G.addTest(g, today, ts.pass, ts.keys.length, ts.ch);
   var fields = { tests: g.tests, done: g.done || 0 };
   var h = top(T("tsH")) + '<p class="rv-ref">' + esc(ts.ch ? T("tsScoreCh", { c: ts.ch, p: ts.pass, t: ts.keys.length }) : T("tsScore", { p: ts.pass, t: ts.keys.length })) + '</p>' +
     '<p class="rv-lead ' + (all ? "rv-pass" : "") + '">' + esc(kept ? T("tsKept") : all ? T("tsChPass", { c: ts.ch }) : T("tsAgain")) + '</p>';
   if (ts.missed.length) h += '<p class="rs-label">' + esc(T("tsMissedH")) + '</p>' + chips(ts.missed.map(function(k){ return chip(k, "", "rs-chip-warn"); }));
-  if (kept && !RRG.user) h += '<p class="note">' + esc(T("tsGuestAch")) + '</p>';
+  if (kept && whole && !RRG.user) h += '<p class="note">' + esc(T("tsGuestAch")) + '</p>';
   h += '<p class="note rv-save-fail hidden" id="tsSaveFail" role="alert">' + esc(T("tsSaveFail")) + '</p>' +
     '<div class="btn-row"><button type="button" class="primary" id="tsBack">' + esc(T("tsBack")) + '</button></div>';
   openSheet(h);
   $("tsBack").onclick = closeSheet;
   G.patch(g, fields).then(function(){
-    if (kept && RRG.user && RRG.unlockAchievement) RRG.unlockAchievement("goal_kept");
+    if (kept && whole && RRG.user && RRG.unlockAchievement) RRG.unlockAchievement("goal_kept");
   }, function(){ var f = $("tsSaveFail"); if (f) f.classList.remove("hidden"); });
   try { if (window.TPSfx) window.TPSfx.play(all ? "finish" : "wrong"); } catch(e){}
 }

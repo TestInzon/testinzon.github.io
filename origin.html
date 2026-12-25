@@ -1925,25 +1925,25 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.188.0">
-<script src="grand.js?v=2.188.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.188.0">
-<link rel="stylesheet" href="icons.css?v=2.188.0">
-<script src="icons.js?v=2.188.0"></script>
-<script src="ach-toast.js?v=2.188.0"></script>
-<script src="nav-groups.js?v=2.188.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.190.0">
+<script src="grand.js?v=2.190.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.190.0">
+<link rel="stylesheet" href="icons.css?v=2.190.0">
+<script src="icons.js?v=2.190.0"></script>
+<script src="ach-toast.js?v=2.190.0"></script>
+<script src="nav-groups.js?v=2.190.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.188.0">
-<link rel="stylesheet" href="status.css?v=2.188.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.188.0">
-<script src="sfx.js?v=2.188.0"></script>
-<script src="plain.js?v=2.188.0"></script>
-<script src="conn.js?v=2.188.0"></script>
-<script src="leave-seat.js?v=2.188.0"></script>
-<script src="tally.js?v=2.188.0"></script>
-<script src="status.js?v=2.188.0"></script>
-<script src="liquid-glass.js?v=2.188.0" defer></script>
-<script src="visits.js?v=2.188.0" async></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.190.0">
+<link rel="stylesheet" href="status.css?v=2.190.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.190.0">
+<script src="sfx.js?v=2.190.0"></script>
+<script src="plain.js?v=2.190.0"></script>
+<script src="conn.js?v=2.190.0"></script>
+<script src="leave-seat.js?v=2.190.0"></script>
+<script src="tally.js?v=2.190.0"></script>
+<script src="status.js?v=2.190.0"></script>
+<script src="liquid-glass.js?v=2.190.0" defer></script>
+<script src="visits.js?v=2.190.0" async></script>
 </head>
 <body class="grand">
 
@@ -2263,7 +2263,7 @@ var TP_STRINGS = {
   "ach.origin_letters.name": { en: "12 blessings!", ko: "12가지 복!" },
   "ach.origin_blackout.name": { en: "Hidden in my heart!", ko: "마음에 숨겼다!" },
   "ach.origin_all_chapters.name": { en: "Rv 22:18-19!", ko: "계 22:18-19!" },
-  "ach.origin_second_translation.name": { en: "또 다른 방언!", ko: "또 다른 방언!" },
+  "ach.origin_second_translation.name": { en: "Another tongue!", ko: "또 다른 방언!" },
   "notify.aFriend": { en: "A friend", ko: "친구" },
   "notify.someone": { en: "Someone", ko: "누군가" },
   "notify.requestBody": { en: "Sent you a friend request", ko: "친구 요청을 보냈어요" },
@@ -4285,7 +4285,7 @@ init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.188.0"></script>
+<script src="safe.js?v=2.190.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──
@@ -4746,7 +4746,14 @@ init();
      resets whenever the hide % changes — a completed chapter
      would otherwise be forgotten the moment the reader re-hides.
      Facts are derived from the live state (allStates) and merged
-     in, never removed: a completion, once true, stays true. */
+     in, never removed: a completion, once true, stays true.
+     v2.190.0: how much was hidden is kept too: chapters["half-" + translation]
+     for at least half the words, chapters["full-" + translation] for every
+     word. They sit there, not under names of their own, because an older copy
+     of this page saves the whole node back with only chapters and blackout,
+     and would wipe anything else. blackout itself is no longer read or added
+     to: up to v2.188.0 the count of a chapter's words always came out as 0,
+     so every finished chapter was written there, however little was hidden. */
   var TP_ACHIEVEMENTS = [
     { id: "origin_first_light",         art: "first_light", name: "First light!",        program: "origin" },
     { id: "origin_words_100",           art: "words_100", name: "Every word counts!",  program: "origin", detail: "100 words revealed",   milestone: 100 },
@@ -4757,10 +4764,11 @@ init();
     { id: "origin_letters",             art: "letters", name: "12 blessings!",       program: "origin" },
     { id: "origin_blackout",            art: "blackout", name: "Hidden in my heart!", program: "origin" },
     { id: "origin_all_chapters",        art: "all_chapters", name: "Rv 22:18-19!",        program: "origin" },
-    { id: "origin_second_translation",  art: "second_translation", name: "또 다른 방언!",        program: "origin" }
+    { id: "origin_second_translation",  art: "second_translation", name: "Another tongue!",        program: "origin" }
   ];
   var tpAchHeld = {}, tpAchPending = {}, tpAchRef = null, tpAchCb = null;
   var tpProgress = { chapters: {}, blackout: {} };
+  var tpRecited = {}, tpRecitedRef = null, tpRecitedCb = null;   /* v2.190.0: verses recited with every word right */
   var tpProgressRef = null, tpProgressCb = null, tpProgressLoaded = false;
   var tpAchTimer = null, tpToastTimer = null;
   /* v2.118.0: unlocks are shown by the queue in ach-toast.js, as on the hub. */
@@ -4812,7 +4820,7 @@ init();
   /* Chapters: derived from the reading engine's live state.
      A chapter (translation tk, index ci) is complete when it has
      hidden words and every hidden word has been revealed; it is a
-     BLACKOUT completion when every word of the chapter was hidden
+     FULL completion when every word of the chapter was hidden
      (the 100% hide — Origin's blackout mode). */
   function tpChapterComplete(tk, ci){
     if (typeof allStates === "undefined" || !allStates[tk]) return false;
@@ -4824,7 +4832,7 @@ init();
   }
   function tpChapterWordTotal(tk, ci){
     try {
-      var ch = typeof TRANSLATIONS !== "undefined" && TRANSLATIONS[tk] ? TRANSLATIONS[tk].chapters[ci] : null;
+      var ch = typeof TRANSLATIONS !== "undefined" && TRANSLATIONS[tk] ? TRANSLATIONS[tk][ci] : null;
       if (!ch) return 0;
       var w = 0;
       ch.verses.forEach(function(v){ tokenize(v[1]).forEach(function(t){ if (t.t === "w") w++; }); });
@@ -4841,8 +4849,9 @@ init();
         var ci = parseInt(ciKey, 10);
         if (isNaN(ci) || !tpChapterComplete(tk, ci)) return;
         (facts.chapters[tk] = facts.chapters[tk] || {})[String(ci + 1)] = true;
-        if (byCh[ciKey].hiddenSet.size >= tpChapterWordTotal(tk, ci))
-          (facts.blackout[tk] = facts.blackout[tk] || {})[String(ci + 1)] = true;
+        var words = tpChapterWordTotal(tk, ci), hid = byCh[ciKey].hiddenSet.size;
+        if (words && hid * 2 >= words) (facts.chapters["half-" + tk] = facts.chapters["half-" + tk] || {})[String(ci + 1)] = true;
+        if (words && hid >= words) (facts.chapters["full-" + tk] = facts.chapters["full-" + tk] || {})[String(ci + 1)] = true;
       });
     });
     return facts;
@@ -4855,22 +4864,30 @@ init();
       });
     });
   }
+  /* The same two facts and the same judgement as the hub (hiddenInHeart, app-common.js). */
+  function hiddenInHeart(chapters, verses){
+    var chs = {};
+    Object.keys(verses || {}).forEach(function(k){ if (verses[k]) chs[String(k).split(":")[0]] = true; });
+    return ["niv2011", "niv1984", "korean"].some(function(tk){
+      var done = (chapters || {})["full-" + tk] || {};
+      return Object.keys(done).some(function(c){ return !!done[c] && !!chs[c]; });
+    });
+  }
   function tpEvaluateChapterAchievements(){
-    var ch = tpProgress.chapters, anyFirst = false, translationsUsed = 0, letters = false, all22 = false, anyBlackout = false;
+    var ch = tpProgress.chapters, anyFirst = false, translationsUsed = 0, letters = false, all22 = false;
     Object.keys(ch).forEach(function(tk){
       /* v2.63.0: only the reading versions count (the removed 🔖CE
          sets may still sit in older saved progress). */
       if (typeof TRANSLATIONS === "undefined" || !TRANSLATIONS[tk] || !TRANSLATIONS[tk].length) return;
       if (Object.keys(ch[tk] || {}).length) { anyFirst = true; translationsUsed++; }
       if (ch[tk] && ch[tk]["2"] && ch[tk]["3"]) letters = true;
-      var full = true;
-      for (var n = 1; n <= 22; n++) if (!ch[tk] || !ch[tk][String(n)]) full = false;
+      var full = true, half = ch["half-" + tk] || {};
+      for (var n = 1; n <= 22; n++) if (!half[String(n)]) full = false;
       if (full) all22 = true;
     });
-    Object.keys(tpProgress.blackout).forEach(function(tk){ if (typeof TRANSLATIONS !== "undefined" && TRANSLATIONS[tk] && TRANSLATIONS[tk].length && Object.keys(tpProgress.blackout[tk] || {}).length) anyBlackout = true; });
     if (anyFirst) tpUnlock("origin_first_chapter");
     if (letters) tpUnlock("origin_letters");
-    if (anyBlackout) tpUnlock("origin_blackout");
+    if (hiddenInHeart(ch, tpRecited)) tpUnlock("origin_blackout");
     if (all22) tpUnlock("origin_all_chapters");
     if (translationsUsed >= 2) tpUnlock("origin_second_translation");
   }
@@ -6606,6 +6623,9 @@ init();
               tpSyncChapterFacts();
             };
             tpProgressRef.on("value", tpProgressCb, function(){});
+            tpRecitedRef = statsRef.child("versesMemorised");
+            tpRecitedCb = function(snap){ tpRecited = snap.val() || {}; if (tpProgressLoaded) tpEvaluateChapterAchievements(); };
+            tpRecitedRef.on("value", tpRecitedCb, function(){});
             statsRef.child("wordsRevealed").once("value").then(function(snap){
               var v = snap.val();
               /* v2.24.2 (F10): the server value is the
@@ -6637,6 +6657,8 @@ init();
             if (tpProgressRef && tpProgressCb) { try { tpProgressRef.off("value", tpProgressCb); } catch(e){} }
             tpProgressRef = null; tpProgressCb = null; tpProgressLoaded = false;
             tpProgress = { chapters: {}, blackout: {} };
+            if (tpRecitedRef && tpRecitedCb) { try { tpRecitedRef.off("value", tpRecitedCb); } catch(e){} }
+            tpRecitedRef = null; tpRecitedCb = null; tpRecited = {};
             badgesDetach();
             /* v2.24.1: this page's conn is either removed by
                the sign-out path (tpPresenceLeave) or by its

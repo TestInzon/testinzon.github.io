@@ -68,7 +68,7 @@ const SOLO = ["perfect", "tongue", "race", "sowed", "pressed"];
 check("solo list is exactly the round-only titles", /const SOLO_TITLES = \["perfect", "tongue", "race", "sowed", "pressed"\];/.test(fv));
 {
   const c = { tongueRunFor: v => v === "korean" ? 15 : 25 };
-  vm.runInNewContext(fn(fv, "sdBestRun") + "\n" + fn(fv, "sdSoloTitleKeys") + ";this.k=sdSoloTitleKeys;", c);
+  vm.runInNewContext("var RACE_WORDS = 100, RACE_PCT = 70;" + fn(fv, "raceFinished") + "\n" + fn(fv, "sdBestRun") + "\n" + fn(fv, "sdSoloTitleKeys") + ";this.k=sdSoloTitleKeys;", c);
   const marks = n => Array.from({ length: n }, () => ({ status: "correct" }));
   const k = (g, tr, hidden) => c.k(g, { translation: tr }, hidden).slice().sort().join(",");
   check("solo 100%, 120 words, run 120, hidden: perfect, race, tongue, pressed", k({ pct: 100, total: 120, marks: marks(120) }, "niv2011", true) === "perfect,pressed,race,tongue");
@@ -103,9 +103,9 @@ check("a saved removed version falls back to NIV 2011", /if\(!TRANSLATIONS\[curr
 {
   // The chapter achievements count only real versions, even with old CE
   // progress in the saved data.
-  const ev = fn(org, "tpEvaluateChapterAchievements");
+  const ev = fn(org, "hiddenInHeart") + fn(org, "tpEvaluateChapterAchievements");
   const got = [];
-  const c = { TRANSLATIONS: { niv2011: [1], niv1984: [1], korean: [1] }, tpProgress: { chapters: { ce2011: { "1": true } }, blackout: { ce2011: { "1": true } } }, tpUnlock: id => got.push(id) };
+  const c = { tpRecited: { "1:1": true }, TRANSLATIONS: { niv2011: [1], niv1984: [1], korean: [1] }, tpProgress: { chapters: { ce2011: { "1": true }, "full-ce2011": { "1": true } }, blackout: { ce2011: { "1": true } } }, tpUnlock: id => got.push(id) };
   vm.runInNewContext(ev + ";tpEvaluateChapterAchievements();", c);
   check("old CE progress earns no Firstfruits, second translation or Hidden in my heart", got.length === 0);
   c.tpProgress = { chapters: { niv2011: { "1": true }, korean: { "2": true } }, blackout: {} };

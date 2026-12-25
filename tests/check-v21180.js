@@ -57,10 +57,10 @@ const EARN = {
   showdown_noAddSubtract: () => banked([[[96, 24, 73], C]], 0),
   showdown_haste: () => banked([[[92, 11, 73, 50000], [98, 30, 73, 70000]]], 0),
   showdown_tongue: () => banked([[A, [85, 25, 73]]], 1),
-  showdown_star: () => banked([[[88, 7, 73], C]], 0),
+  showdown_star: () => banked([[[88, 7, 73], [5, 1, 73]]], 0),
   showdown_growing: () => banked([[A, L], [A, C]], 1),
   showdown_fruit: () => banked([[A, [84, 5, 73]], [A, [82, 5, 73]]], 1),
-  showdown_race: () => banked([[A, [75, 3, 100]]], 1),
+  showdown_race: () => banked([[A, [70, 3, 100]]], 1),
   showdown_diligent: () => banked([[A, C], [A, C], [A, C]], 1),
   showdown_rooted: () => banked([[A, C], [A, C], [A, C]], 1),
   showdown_sowed: () => banked([[A, L]], 1),
@@ -68,6 +68,18 @@ const EARN = {
   showdown_pressed: () => banked([[A, L]], 1)
 };
 check("a perfect reciter keeps every line met, not only the title shown", (g => ["perfect", "noAddSubtract", "haste", "tongue", "star", "seed", "pressed"].every(k => g["showdown_" + k]))(banked([[A, C]], 0)));
+// v2.190.0 (the owner, 25 Dec 2026): seven were too easy. EARN plays each at
+// its new bar; the lines named "just short" play it one step below.
+check("just short: a room only one player finished gives none of the three that compare, on a perfect round too", [[A], [[96, 24, 73]], [A, null], [[96, 24, 73, 20000], null], [A, [0, 0, 73]], [[96, 24, 73], [0, 0, 73], [0, 0, 73]]].every(r => (g => g.showdown_pressed && !g.showdown_noAddSubtract && !g.showdown_haste && !g.showdown_star)(banked([r], 0))));
+check("and the title on the podium goes by the same rule", room([[[96, 24, 73]]]).p0.titleKey === "seed" && room([[[96, 24, 73], L]]).p0.titleKey === "noAddSubtract");
+check("two finishers are enough whoever they are, and at the bar itself", (g => g.showdown_noAddSubtract && g.showdown_haste && g.showdown_star)(banked([[[95, 24, 73], L]], 0)) && !!banked([[[90, 9, 73, 50000], [98, 30, 73, 70000]]], 0).showdown_haste);
+check("just short: 94% or 89% with company", !banked([[[94, 24, 73], L]], 0).showdown_noAddSubtract && !banked([[[89, 9, 73, 50000], [98, 30, 73, 70000]]], 0).showdown_haste);
+check("just short: 69% of a long passage, or 100% of 99 words, is no finished race", !banked([[A, [69, 3, 100]]], 1).showdown_race && !banked([[A, [100, 99, 99]]], 1).showdown_race && !banked([[A, [7, 3, 230]]], 1).showdown_race);
+{
+  vm.runInContext(fn(fv, "sdSoloTitleKeys"), G);
+  const solo = (pct, total) => { G.g = { pct, total, marks: [] }; return vm.runInContext("sdSoloTitleKeys(g, {}, true)", G).includes("race"); };
+  check("alone it is the same race: 70% of 100 words, not 69%, not 99 words", solo(70, 100) && !solo(69, 100) && !solo(100, 99));
+}
 check("the title shown is still one, the highest", room([[A, C]]).p0.titleKey === "perfect");
 check("nothing extra: a low first round is no win, no fruit, no haste", (g => !["perfect", "noAddSubtract", "haste", "tongue", "star", "fruit", "race", "diligent", "rooted"].some(k => g["showdown_" + k]))(banked([[A, L]], 1)));
 check("Korean: 15 words in a row", !!banked([[A, [80, 15, 73]]], 1, "korean").showdown_tongue && !banked([[A, [80, 15, 73]]], 1).showdown_tongue);
@@ -78,10 +90,12 @@ check("Korean: 15 words in a row", !!banked([[A, [80, 15, 73]]], 1, "korean").sh
 }
 
 // ── 1b. Origin: its own judgement of words and chapters ──
-function origin(total, chapters, blackout){
+const halves = o => Object.assign({}, o, ...Object.keys(o).map(k => ({ ["half-" + k]: o[k] })));
+const full = n => ({ niv2011: { [n]: true }, "half-niv2011": { [n]: true }, "full-niv2011": { [n]: true } });
+function origin(total, chapters, recited, blackout){
   const got = {}, T = { niv2011: [1], niv1984: [1], korean: [1] };
-  const ctx = { uid: "u", wrOwner: "u", wrServerRead: true, total, TRANSLATIONS: T, TP_ACHIEVEMENTS: MIRROR, tpProgress: { chapters: chapters || {}, blackout: blackout || {} }, tpUnlock: id => { got[id] = 1; } };
-  vm.runInNewContext(fn(org, "tpCheckWordAchievements") + fn(org, "tpEvaluateChapterAchievements") + ";tpCheckWordAchievements();tpEvaluateChapterAchievements();", ctx);
+  const ctx = { tpRecited: recited || {}, uid: "u", wrOwner: "u", wrServerRead: true, total, TRANSLATIONS: T, TP_ACHIEVEMENTS: MIRROR, tpProgress: { chapters: chapters || {}, blackout: blackout || {} }, tpUnlock: id => { got[id] = 1; } };
+  vm.runInNewContext(fn(org, "tpCheckWordAchievements") + fn(org, "hiddenInHeart") + fn(org, "tpEvaluateChapterAchievements") + ";tpCheckWordAchievements();tpEvaluateChapterAchievements();", ctx);
   return got;
 }
 const ch = (...n) => n.reduce((o, x) => (o[x] = true, o), {}), all22 = ch(...Array.from({ length: 22 }, (_, i) => i + 1));
@@ -90,17 +104,52 @@ Object.assign(EARN, {
   origin_words_100: () => origin(100), origin_words_500: () => origin(500), origin_words_1000: () => origin(1000), origin_words_5000: () => origin(5000),
   origin_first_chapter: () => origin(0, { korean: ch(15) }),
   origin_letters: () => origin(0, { niv2011: ch(2, 3) }),
-  origin_blackout: () => origin(0, { niv2011: ch(15) }, { niv2011: ch(15) }),
-  origin_all_chapters: () => origin(0, { niv2011: all22 }),
+  origin_blackout: () => origin(0, full(15), { "15:3": true }),
+  origin_all_chapters: () => origin(0, halves({ niv2011: all22 })),
   origin_second_translation: () => origin(0, { niv2011: ch(15), korean: ch(15) })
 });
+check("just short: every word hidden but nothing recited, a verse of another chapter, or a chapter not all hidden", !origin(0, full(15)).origin_blackout && !origin(0, full(15), { "1:15": true, "5:1": true }).origin_blackout && !origin(0, halves({ niv2011: ch(15) }), { "15:3": true }).origin_blackout);
+check("what older versions noted as all hidden isn't believed (they noted every chapter)", !origin(0, { niv2011: all22 }, { "15:3": true }, { niv2011: all22 }).origin_blackout && !origin(0, { niv2011: all22 }, {}, { niv2011: all22 }).origin_all_chapters);
+check("just short: 22 chapters with one of them under half hidden, or the halves in two translations", !origin(0, { niv2011: all22 }).origin_all_chapters && !origin(0, { niv2011: all22, "half-niv2011": ch(...Object.keys(all22).slice(1)) }).origin_all_chapters && !origin(0, { niv2011: all22, korean: ch(1), "half-niv2011": ch(...Object.keys(all22).slice(1)), "half-korean": ch(1) }).origin_all_chapters);
+check("a half-hidden chapter is no second translation and no Firstfruits of its own", !origin(0, halves({ niv2011: ch(15) })).origin_second_translation && Object.keys(origin(0, { "half-niv2011": ch(15) })).length === 0);
+{
+  // The page's own reading of the chapters on screen, with the real Bible files
+  // in the shape the page holds them: a made-up shape hid the word count of 0.
+  const W = vm.createContext({ window: {} }), T = {}; ["korean", "niv2011"].forEach(v => { vm.runInContext(read("translations-" + v + ".js"), W); T[v] = Array.from(W.window.__TRANS_PARTS[v]); });
+  const C = vm.createContext({ TRANSLATIONS: T, parseInt, isNaN }); vm.runInContext(["tokenize", "tpChapterComplete", "tpChapterWordTotal", "tpDeriveChapterFacts"].map(n => fn(org, n)).join("\n"), C);
+  const facts = (tk, ci, share, open) => { const n = vm.runInContext("tpChapterWordTotal('" + tk + "'," + ci + ")", C), set = new Set(Array.from({ length: share(n) }, (_, i) => "k" + i)); C.allStates = { [tk]: { [ci]: { hiddenSet: set, revealedSet: new Set(open === false ? [...set].slice(1) : set) } } }; return JSON.parse(JSON.stringify(vm.runInContext("tpDeriveChapterFacts()", C))).chapters; };
+  ["korean", "niv2011"].forEach(tk => {
+    check(tk + ": every chapter's words are counted", T[tk].length === 22 && T[tk].every((c, i) => vm.runInContext("tpChapterWordTotal('" + tk + "'," + i + ")", C) > 80));
+    const h = "half-" + tk, f = "full-" + tk;
+    check(tk + ": half hidden is kept as half, one word fewer isn't, one short of all isn't all", [0, 14, 21].every(ci => (a => a[tk] && a[h] && !a[f])(facts(tk, ci, n => Math.ceil(n / 2))) && (a => a[tk] && !a[h] && !a[f])(facts(tk, ci, n => Math.ceil(n / 2) - 1)) && (a => a[h] && !a[f])(facts(tk, ci, n => n - 1)) && (a => a[h] && a[f])(facts(tk, ci, n => n))));
+    check(tk + ": the page's own 50% is always at least half", T[tk].every((c, i) => { const n = vm.runInContext("tpChapterWordTotal('" + tk + "'," + i + ")", C); return Math.round(n * 50 / 100) * 2 >= n; }));
+    check(tk + ": an unfinished chapter is kept as nothing", Object.keys(facts(tk, 14, n => n, false)).length === 0);
+  });
+  // An older copy of the page (Live) saves back only what it knows; these must be in there.
+  const old = { chapters: {}, blackout: {} }, v = { chapters: Object.assign(halves({ niv2011: ch(1, 2) }), full(2)), blackout: {} };
+  vm.runInNewContext(fn(org, "tpMergeFacts") + ";tpMergeFacts(old, v)", { old, v });
+  check("they live under chapters, where every version of the page keeps them", JSON.stringify(old) === JSON.stringify(v));
+}
+{
+  // Reciting last, in Fast & Victorious: the hub judges it with the same code.
+  const flat = s => s.replace(/\s+/g, " ");
+  check("the hub and Origin judge Hidden in my heart! alike", fn(app, "hiddenInHeart").length > 100 && flat(fn(app, "hiddenInHeart")) === flat(fn(org, "hiddenInHeart")));
+  const after = (chs, keys, has) => { const got = [], RRG = { user: { uid: "u" }, achievements: has || {}, unlockAchievement: id => got.push(id), _db: { ref: p => ({ once: () => ({ then(f){ f({ val: () => p === "users/u/originProgress/chapters" ? chs : null }); return { catch(){} }; } }) }) } };
+    vm.runInNewContext(fn(app, "hiddenInHeart") + fn(app, "heartAfterRecital") + ";heartAfterRecital('u', keys)", { RRG, keys }); return got.join(); };
+  const list = { "full-korean": [null, true, null, true] };   // how the database hands back 1 and 3
+  check("a verse of the hidden chapter earns it there, one of another chapter doesn't", after(full(15), ["15:3"]) === "origin_blackout" && after(full(15), ["1:5"]) === "" && after(null, ["15:3"]) === "" && after(list, ["2:1"]) === "" && after(list, ["3:1"]) === "origin_blackout" && after(full(15), ["15:3"], { origin_blackout: 1 }) === "");
+  check("only a round with every word right and hidden asks", /if \(grade\.pct >= 100 && verseKeys\.length && passageInfo\.allHidden !== false\) heartAfterRecital\(uid, verseKeys\)/.test(app));
+}
 check("Origin gives nothing early", Object.keys(origin(0)).length === 0 && !origin(99).origin_words_100 && !origin(0, { niv2011: ch(2), korean: ch(3) }).origin_letters);
 
 // ── 1c. Study plans: the mock test's own ending ──
-function mock(passed, oneChapter){
+const GOALS = { window: undefined }; vm.runInNewContext(read("goals.js").replace("if (typeof window === \"undefined\"", "out.G = TPGoals; if (typeof window === \"undefined\""), Object.assign(GOALS, { out: GOALS }));
+// plan: chapter from, verse from, chapter to, verse to; chapters 14 to 16 have 20, 8 and 21 verses
+const plan = (c1, v1, c2, v2) => ({ c1, v1, c2, v2, tests: "", vc: [20, 8, 21].slice(c1 - 14, c2 - 13).join(",") });
+function mock(passed, oneChapter, p){
   const got = {}, el = { classList: { remove(){} } };
-  const ctx = { pg: { ts: { pass: passed, keys: [1, 2, 3], ch: oneChapter ? 2 : 0, missed: [] }, goal: { tests: "" } }, R: { day: () => 1 }, Date,
-    G: { addTest(){}, patch: () => ({ then(ok){ ok(); } }) }, T: k => k, top: s => s, esc: s => s, chips: () => "", chip: () => "", openSheet(){}, closeSheet(){}, $: () => el, window: {},
+  const ctx = { pg: { ts: { pass: passed, keys: [1, 2, 3], ch: oneChapter ? 2 : 0, missed: [] }, goal: p || plan(15, 1, 15, 8) }, R: { day: () => 1 }, Date,
+    G: { hasWholeChapter: GOALS.G.hasWholeChapter, addTest(){}, patch: () => ({ then(ok){ ok(); } }) }, T: k => k, top: s => s, esc: s => s, chips: () => "", chip: () => "", openSheet(){}, closeSheet(){}, $: () => el, window: {},
     RRG: { user: { uid: "u" }, unlockAchievement: id => { got[id] = 1; } } };
   vm.runInNewContext(fn(rev, "testDone") + ";testDone();", ctx);
   return got;
@@ -108,6 +157,9 @@ function mock(passed, oneChapter){
 EARN.goal_kept = () => mock(3);
 EARN.all_one = () => { const got = {}, me = {}, RRG = { unlockAchievement: id => { got[id] = 1; } }, seats = Array.from({ length: 9 }, () => ({})).concat(me);   // the whole of it: check-v21660.js
   vm.runInNewContext(app.slice(app.indexOf("RRG.allTogether = "), app.indexOf("\n};", app.indexOf("RRG.allTogether = ")) + 3) + "RRG.allTogether(seats, me, 0);", { RRG, seats, me, window: {}, Math }); return got; };
+check("just short: a plan of one verse, of a chapter without its last or first verse, or of two part chapters", [plan(15, 3, 15, 3), plan(15, 1, 15, 7), plan(15, 2, 15, 8), plan(14, 2, 15, 7)].every(p => !mock(3, false, p).goal_kept));
+check("a whole chapter inside a longer plan is enough", [plan(14, 20, 15, 8), plan(14, 5, 16, 2), plan(14, 1, 16, 21)].every(p => !!mock(3, false, p).goal_kept));
+check("the study plan's screens say so, and a plan without a whole chapter isn't promised it", /tsPartPlan:.*at least one whole chapter.*한 장 전체 이상/.test(rev) && /T\(whole \? "tsWholeNote" : "tsPartPlan"\)/.test(rev) && /T\(G\.hasWholeChapter\(pg\.goal\) \? "dayMockCh" : "dayMockChP"\)/.test(rev) && /whole \? "tsChNote" : "tsChNoteP"/.test(rev));
 check("a mock test with a miss, or of one chapter only, doesn't earn it", !mock(2).goal_kept && !mock(3, true).goal_kept);
 
 // ── 1d. Impostor: rounds judged by the page's own code (v2.132.0) ──
@@ -245,7 +297,7 @@ const S = '"((?:[^"\\\\]|\\\\.)*)"', built = require(path.join(root, "tools/buil
 const words = {}; for (const m of app.matchAll(new RegExp('^\\s*"(ach\\.[\\w.]+)":\\s*\\{\\s*en:\\s*' + S + '\\s*,\\s*ko:\\s*' + S, "gm"))) words[m[1]] = [JSON.parse('"' + m[2] + '"'), JSON.parse('"' + m[3] + '"')];
 DEFS.forEach(d => {
   const name = words["ach." + d.id + ".name"], how = words["ach." + d.id + ".howto"];
-  check(d.id + ": name in English and Korean", !!name && name[0] === d.name && /[가-힣]/.test(name[1]));
+  check(d.id + ": name in English and Korean", !!name && name[0] === d.name && /[가-힣]/.test(name[1]) && !/[가-힣]/.test(name[0]));
   check(d.id + ": how-to in English and Korean, the same as the registry", !!how && how[0] === d.howto && /[가-힣]/.test(how[1]) && how[0] !== how[1]);
   check(d.id + ": a badge the builder draws, in badges/", built.includes(d.art) && fs.existsSync(path.join(root, "badges", d.art + ".svg")));
   check(d.id + ": a group on the profile", PROGRAMS.some(p => p.id === d.program));

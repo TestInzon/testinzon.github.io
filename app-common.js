@@ -1480,7 +1480,7 @@ function rrgAttachUserListeners(){
 // public view") ──
 // The Showdown session titles become collectable, and Origin
 // gains a set of its own (the owner's names, 18 Dec 2026 ~3:00 AM:
-// "12 blessings!", "Rv 22:18-19!", 또 다른 방언!, 🍇 Firstfruits!).
+// "12 blessings!", "Rv 22:18-19!", "Another tongue!", 🍇 Firstfruits!).
 // Earning one banks it at users/<uid>/achievements/<id> =
 // { ts, program } — publicly readable like the profile and the
 // trackers, writable only by the owner (database.rules.json).
@@ -1500,13 +1500,13 @@ const ACHIEVEMENT_DEFS = [
   // plain sentence for the tile popover, drafted from the real
   // trigger in the awarding code (the owner can reword any of them).
   { id: "showdown_perfect",        art: "perfect", name: "Perfect scroll!",            program: "showdown", howto: "Score 100% in a Fast & Victorious game." },
-  { id: "showdown_noAddSubtract",  art: "noAddSubtract", name: "Does not add or subtract!",  program: "showdown", howto: "Finish a multiplayer Fast & Victorious game with the round's best score, 95% or more." },
-  { id: "showdown_haste",          art: "haste", name: "Eats in haste!",             program: "showdown", howto: "Be the fastest finisher in a multiplayer Fast & Victorious game, scoring 90% or more." },
+  { id: "showdown_noAddSubtract",  art: "noAddSubtract", name: "Does not add or subtract!",  program: "showdown", howto: "Finish a multiplayer Fast & Victorious game with the round's best score, 95% or more, when at least two players finish." },
+  { id: "showdown_haste",          art: "haste", name: "Eats in haste!",             program: "showdown", howto: "Be the fastest finisher in a multiplayer Fast & Victorious game, scoring 90% or more, when at least two players finish." },
   { id: "showdown_tongue",         art: "tongue", name: "Tongue of fire!",            program: "showdown", howto: "Recite words in a row without a mistake in a Fast & Victorious game: 25 in the NIV, 15 in Korean." },
-  { id: "showdown_star",           art: "star", name: "Shining like a star!",       program: "showdown", howto: "Be leading the session board after a multiplayer Fast & Victorious game." },
+  { id: "showdown_star",           art: "star", name: "Shining like a star!",       program: "showdown", howto: "Be leading the session board after a multiplayer Fast & Victorious game that at least two players finish." },
   { id: "showdown_growing",        art: "growing", name: "Growing in the Word!",       program: "showdown", howto: "Make the biggest score jump from your previous game in a multiplayer Fast & Victorious session." },
   { id: "showdown_fruit",          art: "fruit", name: "Bearing fruit!",             program: "showdown", howto: "Score 80% or more in two games in one multiplayer Fast & Victorious session." },
-  { id: "showdown_race",           art: "race", name: "Finished the race!",         program: "showdown", howto: "Finish a Fast & Victorious game on a passage of 100 words or more." },
+  { id: "showdown_race",           art: "race", name: "Finished the race!",         program: "showdown", howto: "Score 70% or more in a Fast & Victorious game on a passage of 100 words or more." },
   { id: "showdown_diligent",       art: "diligent", name: "Diligent as the ant!",       program: "showdown", howto: "Finish three games in one multiplayer Fast & Victorious session." },
   { id: "showdown_rooted",         art: "rooted", name: "Rooted and built up!",       program: "showdown", howto: "Stay for three rounds in one multiplayer Fast & Victorious session." },
   { id: "showdown_sowed",          art: "sowed", name: "Sowed in tears!",            program: "showdown", howto: "Finish a Fast & Victorious game under 70% — every attempt counts." },
@@ -1551,14 +1551,15 @@ const ACHIEVEMENT_DEFS = [
   { id: "origin_words_5000",          art: "words_5000", name: "Every word counts!",  program: "origin", detail: "5,000 words revealed", milestone: 5000,  howto: "Reveal 5,000 words in Origin." },
   { id: "origin_first_chapter",       art: "first_chapter", name: "Firstfruits!",        program: "origin", howto: "Finish a whole chapter in Origin — reveal every hidden word in it." },
   { id: "origin_letters",             art: "letters", name: "12 blessings!",       program: "origin", howto: "Finish chapters 2 and 3 in one translation in Origin — the seven letters." },
-  { id: "origin_blackout",            art: "blackout", name: "Hidden in my heart!", program: "origin", howto: "Finish a chapter in Origin with every word hidden." },
-  { id: "origin_all_chapters",        art: "all_chapters", name: "Rv 22:18-19!",        program: "origin", howto: "Finish all 22 chapters in one translation in Origin." },
-  { id: "origin_second_translation",  art: "second_translation", name: "또 다른 방언!",        program: "origin", howto: "Finish a chapter in a second translation in Origin." },
+  { id: "origin_blackout",            art: "blackout", name: "Hidden in my heart!", program: "origin", howto: "Finish a chapter in Origin with every word hidden, and recite a verse of it in Fast & Victorious with every word right." },
+  { id: "origin_all_chapters",        art: "all_chapters", name: "Rv 22:18-19!",        program: "origin", howto: "Finish all 22 chapters in one translation in Origin, each with at least half its words hidden." },
+  { id: "origin_second_translation",  art: "second_translation", name: "Another tongue!",        program: "origin", howto: "Finish a chapter in a second translation in Origin." },
   // 🗝️ Study goals (v2.70.0, the owner, 23 Dec 2026: "a full-passage test
   // near the date, with an achievement when they pass"). Earned in
-  // review-page.js when a goal's mock test passes every verse. The
+  // review-page.js when a goal's mock test passes every verse and the plan
+  // holds at least one whole chapter. The
   // name is Revelation 3:8, "yet you have kept my word".
-  { id: "goal_kept",                  art: "goal_kept", name: "Kept my word!",        program: "goal",   howto: "Pass every verse of a study plan's whole passage in one mock test." }
+  { id: "goal_kept",                  art: "goal_kept", name: "Kept my word!",        program: "goal",   howto: "Pass every verse of a study plan's whole passage in one mock test, with at least one whole chapter in it." }
 ];
 // The groups on a profile, in order (v2.118.0: one list; a new game or study
 // page with achievements is added here and nowhere else).
@@ -3126,19 +3127,19 @@ const RRG_STRINGS = {
   "ach.showdown_perfect.name": { en: "Perfect scroll!", ko: "완벽한 두루마리!" },
   "ach.showdown_perfect.howto": { en: "Score 100% in a Fast & Victorious game.", ko: "빠른 승리 게임에서 100%를 기록하세요." },
   "ach.showdown_noAddSubtract.name": { en: "Does not add or subtract!", ko: "더하지도 빼지도 않는다!" },
-  "ach.showdown_noAddSubtract.howto": { en: "Finish a multiplayer Fast & Victorious game with the round's best score, 95% or more.", ko: "빠른 승리 멀티플레이어 게임에서 95% 이상으로 라운드 최고 점수를 받으세요." },
+  "ach.showdown_noAddSubtract.howto": { en: "Finish a multiplayer Fast & Victorious game with the round's best score, 95% or more, when at least two players finish.", ko: "두 명 이상이 끝낸 빠른 승리 멀티플레이어 게임에서 95% 이상으로 라운드 최고 점수를 받으세요." },
   "ach.showdown_haste.name": { en: "Eats in haste!", ko: "급히 먹는다!" },
-  "ach.showdown_haste.howto": { en: "Be the fastest finisher in a multiplayer Fast & Victorious game, scoring 90% or more.", ko: "빠른 승리 멀티플레이어 게임에서 90% 이상으로 가장 빨리 끝내세요." },
+  "ach.showdown_haste.howto": { en: "Be the fastest finisher in a multiplayer Fast & Victorious game, scoring 90% or more, when at least two players finish.", ko: "두 명 이상이 끝낸 빠른 승리 멀티플레이어 게임에서 90% 이상으로 가장 빨리 끝내세요." },
   "ach.showdown_tongue.name": { en: "Tongue of fire!", ko: "불의 혀!" },
   "ach.showdown_tongue.howto": { en: "Recite words in a row without a mistake in a Fast & Victorious game: 25 in the NIV, 15 in Korean.", ko: "빠른 승리 게임에서 실수 없이 연속으로 맞히세요. 개역한글은 15단어, NIV는 25단어." },
   "ach.showdown_star.name": { en: "Shining like a star!", ko: "별처럼 빛난다!" },
-  "ach.showdown_star.howto": { en: "Be leading the session board after a multiplayer Fast & Victorious game.", ko: "빠른 승리 멀티플레이어 게임 뒤 세션 순위 맨 위에 오르세요." },
+  "ach.showdown_star.howto": { en: "Be leading the session board after a multiplayer Fast & Victorious game that at least two players finish.", ko: "두 명 이상이 끝낸 빠른 승리 멀티플레이어 게임 뒤 세션 순위 맨 위에 오르세요." },
   "ach.showdown_growing.name": { en: "Growing in the Word!", ko: "말씀 안에서 자란다!" },
   "ach.showdown_growing.howto": { en: "Make the biggest score jump from your previous game in a multiplayer Fast & Victorious session.", ko: "빠른 승리 멀티플레이어 세션에서 지난 게임보다 점수가 가장 크게 오르세요." },
   "ach.showdown_fruit.name": { en: "Bearing fruit!", ko: "열매를 맺는다!" },
   "ach.showdown_fruit.howto": { en: "Score 80% or more in two games in one multiplayer Fast & Victorious session.", ko: "한 빠른 승리 멀티플레이어 세션에서 80% 이상을 두 번 기록하세요." },
   "ach.showdown_race.name": { en: "Finished the race!", ko: "경주를 마쳤다!" },
-  "ach.showdown_race.howto": { en: "Finish a Fast & Victorious game on a passage of 100 words or more.", ko: "100단어 이상의 본문으로 빠른 승리 게임을 끝내세요." },
+  "ach.showdown_race.howto": { en: "Score 70% or more in a Fast & Victorious game on a passage of 100 words or more.", ko: "100단어 이상의 본문으로 빠른 승리 게임을 해서 70% 이상을 받으세요." },
   "ach.showdown_diligent.name": { en: "Diligent as the ant!", ko: "개미처럼 부지런하다!" },
   "ach.showdown_diligent.howto": { en: "Finish three games in one multiplayer Fast & Victorious session.", ko: "한 빠른 승리 멀티플레이어 세션에서 게임 세 번을 끝내세요." },
   "ach.showdown_rooted.name": { en: "Rooted and built up!", ko: "뿌리가 박히고 세워진다!" },
@@ -3210,13 +3211,13 @@ const RRG_STRINGS = {
   "ach.origin_letters.name": { en: "12 blessings!", ko: "12가지 복!" },
   "ach.origin_letters.howto": { en: "Finish chapters 2 and 3 in one translation in Origin — the seven letters.", ko: "Origin에서 한 번역본으로 2장과 3장을 끝내세요 — 일곱 편지예요." },
   "ach.origin_blackout.name": { en: "Hidden in my heart!", ko: "마음에 숨겼다!" },
-  "ach.origin_blackout.howto": { en: "Finish a chapter in Origin with every word hidden.", ko: "Origin에서 모든 단어를 숨긴 채 한 장을 끝내세요." },
+  "ach.origin_blackout.howto": { en: "Finish a chapter in Origin with every word hidden, and recite a verse of it in Fast & Victorious with every word right.", ko: "Origin에서 모든 단어를 숨긴 채 한 장을 끝내고, 그 장의 한 구절을 빠른 승리에서 한 단어도 틀리지 않고 암송하세요." },
   "ach.origin_all_chapters.name": { en: "Rv 22:18-19!", ko: "계 22:18-19!" },
-  "ach.origin_all_chapters.howto": { en: "Finish all 22 chapters in one translation in Origin.", ko: "Origin에서 한 번역본으로 22장을 모두 끝내세요." },
-  "ach.origin_second_translation.name": { en: "또 다른 방언!", ko: "또 다른 방언!" },
+  "ach.origin_all_chapters.howto": { en: "Finish all 22 chapters in one translation in Origin, each with at least half its words hidden.", ko: "Origin에서 한 번역본으로 22장을 모두, 장마다 단어를 절반 이상 숨긴 채 끝내세요." },
+  "ach.origin_second_translation.name": { en: "Another tongue!", ko: "또 다른 방언!" },
   "ach.origin_second_translation.howto": { en: "Finish a chapter in a second translation in Origin.", ko: "Origin에서 두 번째 번역본으로 한 장을 끝내세요." },
   "ach.goal_kept.name": { en: "Kept my word!", ko: "내 말을 지켰도다!" },
-  "ach.goal_kept.howto": { en: "Pass every verse of a study plan's whole passage in one mock test.", ko: "공부 계획의 본문 전체를 한 번의 모의시험에서 모두 통과하세요." },
+  "ach.goal_kept.howto": { en: "Pass every verse of a study plan's whole passage in one mock test, with at least one whole chapter in it.", ko: "한 장 전체 이상이 든 공부 계획의 본문 전체를 한 번의 모의시험에서 모두 통과하세요." },
   /* ── relative time ── */
   "time.justNow":    { en: "just now", ko: "방금" },
   "time.minutes":    { en: "{n}m ago", ko: "{n}분 전" },
@@ -6361,6 +6362,26 @@ RRG.removeFriend = async function(friendUid){
     return { ok: false, msg: rrgT("fr.removeFailed"), name: name };
   }
 };
+// v2.190.0 (the owner, 25 Dec 2026): "Hidden in my heart!" asks for both
+// halves, in either order: a chapter finished in Origin with every word hidden
+// (chapters["full-" + translation] in users/<uid>/originProgress) and a verse of that chapter recited
+// here with every word right (stats.versesMemorised). Origin judges the same
+// two facts with its own copy (tests/check-v21180.js keeps the two alike).
+function hiddenInHeart(chapters, verses){
+  var chs = {};
+  Object.keys(verses || {}).forEach(function(k){ if (verses[k]) chs[String(k).split(":")[0]] = true; });
+  return ["niv2011", "niv1984", "korean"].some(function(tk){
+    var done = (chapters || {})["full-" + tk] || {};
+    return Object.keys(done).some(function(c){ return !!done[c] && !!chs[c]; });
+  });
+}
+function heartAfterRecital(uid, verseKeys){
+  if (!RRG.user || RRG.user.uid !== uid || (RRG.achievements || {}).origin_blackout) return;
+  RRG._db.ref("users/" + uid + "/originProgress/chapters").once("value").then(function(snap){
+    const said = {}; verseKeys.forEach(function(k){ said[k] = true; });
+    if (RRG.user && RRG.user.uid === uid && hiddenInHeart(snap.val(), said)) RRG.unlockAchievement("origin_blackout");
+  }).catch(function(){});
+}
 RRG.recordGame = function(grade, modePlayed, passageInfo){
   // Never rejects: a failed stats write must not disturb results or the
   // leaderboard, so callers can simply fire and forget. The transaction
@@ -6412,6 +6433,7 @@ RRG.recordGame = function(grade, modePlayed, passageInfo){
         const st = (result && result.snapshot && result.snapshot.val()) || {};
         RRG._db.ref("users/" + uid + "/trackers").set(trackersFromStats(st)).catch(function(){});
       } catch(e){}
+      try { if (grade.pct >= 100 && verseKeys.length && passageInfo.allHidden !== false) heartAfterRecital(uid, verseKeys); } catch(e){}
       return true;
     }).catch(function(){ return false; });
   } catch(e){

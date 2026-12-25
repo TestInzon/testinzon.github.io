@@ -95,7 +95,7 @@ check("the test sheet offers the whole passage and each chapter when there are t
 check("the whole passage is the default", /ch: 0/.test(open));
 const done = block(page, "function testDone(){", "\n// ── Boot");
 check("the result records the chapter", /G\.addTest\(g, today, ts\.pass, ts\.keys\.length, ts\.ch\)/.test(done));
-check("the achievement and 'plan completed' need the whole passage", /var kept = all && !ts\.ch;/.test(done) && /if \(kept && RRG\.user && RRG\.unlockAchievement\) RRG\.unlockAchievement\("goal_kept"\)/.test(done) && !/if \(all && RRG\.user/.test(done));
+check("the achievement and 'plan completed' need the whole passage", /var kept = all && !ts\.ch, whole = /.test(done) && /if \(kept && whole && RRG\.user && RRG\.unlockAchievement\) RRG\.unlockAchievement\("goal_kept"\)/.test(done) && !/if \(all && RRG\.user/.test(done));
 check("chapter tests show as chapter lines in the list", /t\.c \? T\("testLineCh"/.test(page));
 check("estimates and catch-up days are drawn and named", /rs-m-est/.test(page) && /rs-spareday/.test(page) && /rs-k-est/.test(page) && /rs-k-spare/.test(page) && /rs-chip-est/.test(page));
 check("estimate and catch-up days can be tapped", /\(c\.est \|\| \[\]\)\.length > 0/.test(block(page, "function dayHas(", "\n}")) && /!!c\.spare/.test(block(page, "function dayHas(", "\n}")));
@@ -115,7 +115,7 @@ check("placeholders match between English and Korean", ["dayEstN", "tsWhole", "t
   return ph(r[1]) === ph(r[2]);
 }));
 check("the achievement's how-to says whole passage, in one test (EN and KO)",
-  /"ach\.goal_kept\.howto": \{ en: "Pass every verse of a study plan's whole passage in one mock test\.", ko: "[^"]*본문 전체[^"]*한 번[^"]*" \}/.test(common));
+  /"ach\.goal_kept\.howto": \{ en: "Pass every verse of a study plan's whole passage in one mock test, with at least one whole chapter in it\.", ko: "[^"]*본문 전체[^"]*한 번[^"]*" \}/.test(common));
 check("chapter notes name the achievement as on its badge", /Kept my word!/.test(row("tsChNote")[1]) && /내 말을 지켰도다!/.test(row("tsChNote")[2]));
 
 // ── 6. Version ──

@@ -34,7 +34,7 @@ check("no Korean string says 목표", strs.filter(r => /목표/.test(r.match(/ko
 check("the panel is called Study plan / 공부 계획", /goalH:\s*\{ en: "Study plan", ko: "공부 계획" \}/.test(page));
 check("the Today card says Study plan / 공부 계획", /gCardH:\s*\{ en: "Study plan: \{passage\} by \{date\}", ko: "공부 계획: /.test(rv));
 check("the achievement speaks of a study plan (EN and KO)", /"ach.goal_kept.howto": \{ en: "[^"]*study plan[^"]*", ko: "[^"]*공부 계획[^"]*" \}/.test(common)
-  && /howto: "Pass every verse of a study plan's whole passage in one mock test\." \}/.test(common));
+  && /howto: "Pass every verse of a study plan's whole passage in one mock test, with at least one whole chapter in it\." \}/.test(common));
 check("the achievement group is Study plans / 공부 계획", /"ach.groupGoal":\s*\{ en: "Study plans", ko: "공부 계획" \}/.test(common));
 // Saved goals keep working: the same storage paths and record shape.
 const goals = read("goals.js");

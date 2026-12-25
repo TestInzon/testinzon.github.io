@@ -29,7 +29,8 @@
      than the minutes the player chose.
    · From the first mock-test day the plan is full mock tests: the
      whole passage, verse by verse, in the goal's version. Passing every
-     verse finishes the goal and earns 🗝️ "Kept my word!".
+     verse finishes the goal and, when the passage holds at least one
+     whole chapter, earns 🗝️ "Kept my word!".
 
    Days are review.js's local calendar day numbers (days since 1 Jan
    1970 on this device's calendar), so weekday = (day + 4) mod 7 with
@@ -158,6 +159,12 @@ function gChapters(goal){
   });
   return out;
 }
+// v2.190.0 (the owner, 25 Dec 2026): "Kept my word!" needs a plan that holds
+// at least one whole chapter; a plan of a verse or two is still a plan.
+function gHasWholeChapter(goal){
+  var counts = gCounts(goal);
+  return gChapters(goal).some(function(p){ var n = counts[p.c - goal.c1] || 0; return n > 0 && p.keys.length >= n; });
+}
 // A test entry is "day:passed/total", with "@chapter" when only one
 // chapter was tested (no "@": the whole passage).
 function gTests(goal){
@@ -167,7 +174,7 @@ function gTests(goal){
   }).filter(Boolean);
 }
 // Only a whole-passage test with every verse passed completes the plan
-// (and earns "Kept my word!"); a chapter test is practice on the way.
+// (and, when it holds a whole chapter, earns "Kept my word!"); a chapter test is practice on the way.
 function gAddTest(goal, day, passed, total, ch){
   var list = String(goal.tests || "").split(",").filter(Boolean);
   list.push(day + ":" + passed + "/" + total + (ch ? "@" + ch : ""));
@@ -180,7 +187,7 @@ function gAddTest(goal, day, passed, total, ch){
 var TPGoals = {
   MIN_PER_VERSE: G_MIN_PER_VERSE, RUNUPS: G_RUNUPS, MINUTES: G_MINUTES,
   weekday: gWeekday, keys: gKeys, mockStart: gMockStart, learnDays: gLearnDays, spread: gSpread,
-  plan: gPlan, problem: gProblem, todayToKeep: gTodayToKeep, tests: gTests, addTest: gAddTest, chapters: gChapters
+  plan: gPlan, problem: gProblem, todayToKeep: gTodayToKeep, tests: gTests, addTest: gAddTest, chapters: gChapters, hasWholeChapter: gHasWholeChapter
 };
 if (typeof window === "undefined" || typeof document === "undefined") return;
 window.TPGoals = TPGoals;

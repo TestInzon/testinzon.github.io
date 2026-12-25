@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.190.0] — 2026-12-25 AEDT — Seven achievements that were too easy ask for more; "Another tongue!"
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: "test to see if they are good and rewarding", then "yes" to making the seven that were too easy harder, and "Another tongue! is fine". **Files:** fast-victorious.html, origin.html, app-common.js, goals.js, review-page.js, tests/check-v21180.js, check-v2581, 2630, 2770, 2850. No Firebase change. EN + KO.
+
+- **Does not add or subtract!, Eats in haste!, Shining like a star!** compare players, yet a room with one player earned them. Now at least two players must finish (a bot counts as a player; somebody who left or handed in an empty sheet doesn't). The title on the podium goes by the same rule.
+- **Finished the race!** came for handing in 7% of a long passage. Now 70% or more, alone and in a room.
+- **Hidden in my heart!** Finishing a chapter in Origin with every word hidden took only taps. Now a verse of that chapter must also be recited in Fast & Victorious with every word right, in either order. **Fixed on the way:** the page counted a chapter's words as 0, so any finished chapter, even with one word in ten hidden, passed for one with every word hidden. What was noted that way isn't used any more.
+- **Rv 22:18-19!** All 22 chapters, each with at least half its words hidden. It counted chapters with one word in ten hidden. Origin kept no note of how much was hidden, so chapters count from now on.
+- **Kept my word!** A plan of one verse earned it. Now the plan must hold at least one whole chapter, and the study plan's screens say so. A shorter plan still completes.
+- **Whoever has one keeps it.** Earned achievements are stored by themselves and nothing here takes one away.
+- **Another tongue!** is the English name of Origin's achievement for a second translation, which showed only its Korean name, 또 다른 방언!, on the English site.
+- check-v21180 plays each of the seven at its new bar and one step below it, and no achievement may show Korean letters as its English name.
+
 ## 🚀 [2.188.0] — 2026-12-25 AEDT — Impostor: fish and chips you can recognise, and nothing goes through the table
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, on the bridge: "let's make it more obvious", and "Lumi's camera is clipping the table". **Files:** impostor-3d/ (place-bridge.js, place-camp.js, places.js, actor.js, film.js), tests/check-v21880.js (NEW). No words changed. No Firebase change.

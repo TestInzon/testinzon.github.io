@@ -250,7 +250,7 @@ G.allChapters = function(){ // Rv 22:18-19!: the whole book, sealed
     '<polygon points="' + starPts(64, 78, 7, 3, 5) + '" fill="#FF8A9A" stroke-width="1.6"/>' +
     sparkle(98, 32, 6) + sparkle(30, 96, 4.5);
 };
-G.secondTranslation = function(id){ // 또 다른 방언!: the globe with two speech bubbles
+G.secondTranslation = function(id){ // Another tongue!: the globe with two speech bubbles
   return '<clipPath id="' + id + '-globe"><circle cx="62" cy="76" r="24"/></clipPath>' +
     '<circle cx="62" cy="76" r="24" fill="#3BA7FF"/>' +
     '<g data-under="1" clip-path="url(#' + id + '-globe)" fill="#4CD964" stroke-width="2"><path d="M40 62 C48 56 56 60 58 68 C60 76 52 80 50 88 C44 90 36 82 40 62 Z"/><path d="M66 54 C76 54 86 62 84 70 C78 72 72 68 68 74 C62 70 62 60 66 54 Z"/><path d="M68 88 C74 84 84 86 86 92 C80 100 70 100 66 96 Z"/></g>' +
@@ -527,7 +527,7 @@ const SET = [
   { key: "letters",       name: "12 blessings!",             glyph: G.letters,       disc: "#7B61FF", rim: "origin",   fit: { s: 0.9 }, used: "origin_letters" },
   { key: "blackout",      name: "Hidden in my heart!",       glyph: G.blackout,      disc: "#3A2A7A", rim: "origin",   fit: { s: 0.9 }, used: "origin_blackout" },
   { key: "all_chapters",  name: "Rv 22:18-19!",              glyph: G.allChapters,   disc: "#3B3F9A", rim: "origin",   fit: { s: 0.9 }, used: "origin_all_chapters" },
-  { key: "second_translation", name: "또 다른 방언!",          glyph: G.secondTranslation, disc: "#FFD15C", rim: "origin", used: "origin_second_translation" },
+  { key: "second_translation", name: "Another tongue!",          glyph: G.secondTranslation, disc: "#FFD15C", rim: "origin", used: "origin_second_translation" },
   { key: "goal_kept",     name: "Kept my word!",             glyph: G.key,           disc: "#6C3FD9", rim: "goal",     fit: { s: 0.86 }, used: "goal_kept" },
   { key: "imp_first", name: "Come and see!", glyph: G.impFirst, disc: "#3A2A7A", rim: "impostor", used: "imp_first" },
   { key: "imp_vote", name: "Found them false!", glyph: G.impVote, disc: "#2B5BD7", rim: "impostor", fit: { s: 0.84, dx: -1, dy: -1 }, used: "imp_vote" },
