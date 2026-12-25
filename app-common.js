@@ -2400,7 +2400,7 @@ function rrgNotifyFire(evt){
   }
   if (!rrgNotifyDecide(evt)) return false;
   try {
-    const n = new window.Notification(evt.title, { body: evt.body, tag: evt.tag, icon: "assets/logo-icon.png" });
+    const n = new window.Notification(evt.title, { body: evt.body, tag: evt.tag, icon: "assets/logo-icon.webp" });
     n.onclick = function(){
       try { window.focus(); } catch(e){}
       rrgGo(evt.url);
@@ -6373,7 +6373,7 @@ function renderShell(){
       // the button's label carries the count for assistive tech.
       '<span class="tb-badge" id="sbDoorBadge" aria-hidden="true"' + (doorTotal > 0 ? "" : " hidden") + ">" +
       (doorTotal > 99 ? "99+" : String(doorTotal)) + "</span></button>" +
-      '<a class="tb-mark" href="home.html"><img class="tb-logo" src="assets/logo-icon.png" alt="">' +
+      '<a class="tb-mark" href="home.html"><img class="tb-logo" src="assets/logo-icon.webp" alt="">' +
       '<span class="tb-word">13 Pages <b>Project</b></span></a>' +
       '</span>' +
       '<span class="tb-session-slot" id="tbSessionSlot"></span>' +
@@ -7642,7 +7642,7 @@ const GAME_CARDS = {
     url: "origin.html",
     cover: "assets/covers/cover-origin-rebuilt.webp",
     coverEn: "assets/covers/cover-origin-rebuilt-en.webp",
-    icon: "assets/icons/icon-origin.png",
+    icon: "assets/icons/icon-origin.webp",
     desc: "Read the words of Revelation, hide them, and let them rise back to you."
   },
   showdown: {
@@ -7650,7 +7650,7 @@ const GAME_CARDS = {
     url: "fast-victorious.html",
     cover: "assets/covers/cover-showdown-rebuilt.webp",
     coverEn: "assets/covers/cover-showdown-rebuilt-en.webp",
-    icon: "assets/icons/icon-showdown.png",
+    icon: "assets/icons/icon-showdown.webp",
     desc: "Recite the passage from memory — fastest and most faithful wins."
   },
   /* v2.28.0 (the owner, 21 Dec 2026): Stamp the Word ships; its
@@ -7668,7 +7668,7 @@ const GAME_CARDS = {
     url: "stamp.html",
     cover: "assets/covers/cover-stamp-rebuilt.webp",
     coverEn: "assets/covers/cover-stamp-rebuilt-en.webp",
-    icon: "assets/icons/icon-stamp.png",
+    icon: "assets/icons/icon-stamp.webp",
     desc: "The verse is there — with words missing. Stamp them in and race the clock."
   },
   /* The owner, 24 Dec 2026: Impostor is back. Its old cover showed two of

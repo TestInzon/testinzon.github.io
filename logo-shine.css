@@ -15,8 +15,8 @@
 .logo-shine > img{ display:block; }
 .logo-shine::after{
   content:""; position:absolute; inset:0; pointer-events:none;
-  -webkit-mask:url(assets/logo-full.png) center / 100% 100% no-repeat;
-          mask:url(assets/logo-full.png) center / 100% 100% no-repeat;
+  -webkit-mask:url(assets/logo-full.webp) center / 100% 100% no-repeat;
+          mask:url(assets/logo-full.webp) center / 100% 100% no-repeat;
   background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 48%, rgba(255,255,255,.12) 54%, transparent 62%) no-repeat;
   background-size:250% 100%; background-position:120% 0;
   animation:logo-shine 7s ease-in-out 3.5s infinite;

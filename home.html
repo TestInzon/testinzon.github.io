@@ -35,11 +35,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.126.0">
-<link rel="stylesheet" href="status.css?v=2.126.0">
-<link rel="stylesheet" href="icons.css?v=2.126.0">
-<script src="icons.js?v=2.126.0"></script>
-<script src="ach-toast.js?v=2.126.0"></script>
+<link rel="stylesheet" href="app.css?v=2.127.0">
+<link rel="stylesheet" href="status.css?v=2.127.0">
+<link rel="stylesheet" href="icons.css?v=2.127.0">
+<script src="icons.js?v=2.127.0"></script>
+<script src="ach-toast.js?v=2.127.0"></script>
 <!-- v2.10.0: the game covers are preloaded so a title card
      opens with its art already in hand — instant, no pop-in.
      v2.27.0: the Impostor cover's preload leaves with the game
@@ -162,18 +162,18 @@
 })();
 </script>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.126.0">
-<script src="grand.js?v=2.126.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.126.0">
+<link rel="stylesheet" href="grand.css?v=2.127.0">
+<script src="grand.js?v=2.127.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.127.0">
 <!-- v2.52.0: spaced review — the Today card and the review sheet (review.js). -->
-<link rel="stylesheet" href="review.css?v=2.126.0">
-<script src="nav-groups.js?v=2.126.0" defer></script>
+<link rel="stylesheet" href="review.css?v=2.127.0">
+<script src="nav-groups.js?v=2.127.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.126.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.126.0">
-<script src="sfx.js?v=2.126.0"></script>
-<script src="conn.js?v=2.126.0"></script>
-<script src="liquid-glass.js?v=2.126.0" defer></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.127.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.127.0">
+<script src="sfx.js?v=2.127.0"></script>
+<script src="conn.js?v=2.127.0"></script>
+<script src="liquid-glass.js?v=2.127.0" defer></script>
 </head>
 <body class="grand">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -197,7 +197,7 @@
      (home.tagline) left the table in the same commit; the
      .home-tagline class itself stays in app.css — the other
      pages' taglines still wear it. -->
-<div class="logo-band with-word"><span class="logo-shine"><img src="assets/logo-full.png" data-i18n-alt="signin.logoAlt" alt="13 Pages — Alpha and Omega over an open book" width="1152" height="928"></span><span class="logo-band-word" data-i18n="home.logoWord">Home</span></div>
+<div class="logo-band with-word"><span class="logo-shine"><img src="assets/logo-full.webp" data-i18n-alt="signin.logoAlt" alt="13 Pages — Alpha and Omega over an open book" width="1152" height="928"></span><span class="logo-band-word" data-i18n="home.logoWord">Home</span></div>
 
 <p class="note u-center grand-chip" id="homeLoading" data-i18n="home.loading">Loading your homepage…</p>
 
@@ -281,7 +281,7 @@
            above it. It reads "Create study plan" with no plan and "Open
            study plan" once there is one; hidden until that is known. -->
       <div class="game-tile tile-two">
-        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-origin.png" alt=""><img class="tile-cover" data-cover="origin" alt="" width="1280" height="720" decoding="async"></div>
+        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-origin.webp" alt=""><img class="tile-cover" data-cover="origin" alt="" width="1280" height="720" decoding="async"></div>
         <div class="tile-title" data-i18n="nav.origin">Origin</div>
         <div class="tile-sub" data-i18n="home.tileOriginSub">The main part of the Project: read Revelation and hide the words as you learn them.</div>
         <div class="tile-cta"><a class="tile-main" href="origin.html"><span data-i18n="home.openOrigin">Open Origin</span></a><a class="tile-alt is-pending" id="planLink" href="review.html#new"><span class="plan-new" data-i18n="home.planNew">Create study plan</span><span class="plan-open hidden" data-i18n="home.planOpen">Open study plan</span></a></div>
@@ -293,7 +293,7 @@
     <h2 data-i18n="home.gamesH">Games</h2>
     <div class="game-tiles">
       <a class="game-tile" href="fast-victorious.html">
-        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-showdown.png" alt=""><img class="tile-cover" data-cover="showdown" alt="" width="1280" height="720" decoding="async"></div>
+        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-showdown.webp" alt=""><img class="tile-cover" data-cover="showdown" alt="" width="1280" height="720" decoding="async"></div>
         <div class="tile-title" data-i18n="nav.showdown">Fast &amp; Victorious</div>
         <div class="tile-sub" data-i18n="home.tileShowdownSub">Recite verses from memory — solo or in multiplayer matches with friends, up to 10 players.</div>
         <div class="tile-cta"><span data-i18n="home.play">Play</span></div>
@@ -302,10 +302,10 @@
            🎮 Games beside Fast & Victorious, wearing the same
            tile treatment as the other icons. v2.29.5: its icon
            is the owner's crowned rectangular silver-blue seal
-           (assets/icons/icon-stamp.png), replacing the v1
+           (assets/icons/icon-stamp.webp), replacing the v1
            placeholder SVG. -->
       <a class="game-tile" href="stamp.html">
-        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-stamp.png" alt=""><img class="tile-cover" data-cover="stamp" alt="" width="1280" height="720" decoding="async"></div>
+        <div class="tile-visual"><img class="tile-icon" src="assets/icons/icon-stamp.webp" alt=""><img class="tile-cover" data-cover="stamp" alt="" width="1280" height="720" decoding="async"></div>
         <div class="tile-title" data-i18n="nav.stamp">Stamp the Word</div>
         <div class="tile-sub" data-i18n="home.tileStampSub">Verses with words missing — stamp them in against the clock, solo or with friends, up to 10 players.</div>
         <div class="tile-cta"><span data-i18n="home.play">Play</span></div>
@@ -323,15 +323,15 @@
 
 </div>
 
-<script src="firebase-config.js?v=2.126.0"></script>
+<script src="firebase-config.js?v=2.127.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.126.0"></script>
+<script src="safe.js?v=2.127.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.126.0"></script>
-<script src="app-common.js?v=2.126.0"></script>
-<script src="review.js?v=2.126.0"></script>
-<script src="goals.js?v=2.126.0"></script>
+<script src="status.js?v=2.127.0"></script>
+<script src="app-common.js?v=2.127.0"></script>
+<script src="review.js?v=2.127.0"></script>
+<script src="goals.js?v=2.127.0"></script>
 <script>
 "use strict";
 // ── Homepage hub ──

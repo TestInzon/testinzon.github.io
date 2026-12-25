@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.127.0] — 2026-12-25 AEDT — The site opens with less to download
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.126.0). **Found by:** measuring what a first visit downloads, for the list of limits. **Files:** assets/logo-full.webp, logo-icon.webp, icons/icon-origin.webp, icon-stamp.webp, icon-showdown.webp (NEW, the same pictures), every page, app-common.js, app.css, logo-shine.css, tests/check-v21270.js (NEW), check-v2690, limits.js.
+
+- **Changed:** the logo and three game icons were 530 to 800 KB each and shown at thumbnail size. Saved at the size they are shown, compared side by side on white and on dark. Home's first visit goes from 4.7 to 1.7 MB, every page together from 7.1 to 4.1 MB. People on mobile data feel that most.
+- The large originals stay in the repo; no page loads them.
+- **Check:** `tests/check-v21270.js` fails when a page loads a picture over 400 KB, or a logo or icon over 160 KB.
+- No Firebase change.
+
+---
+
 ## 🚀 [2.126.0] — 2026-12-25 AEDT — One slip loses nothing, and Origin's "?" helps on a phone
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.125.0). **Found by:** the first-time visitor check, going for one goal per page. **Files:** app-common.js, stamp.html, fast-victorious.html, origin.html, app.css, tests/check-v21260.js (NEW), check-v2890. EN + KO.
