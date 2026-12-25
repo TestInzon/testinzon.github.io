@@ -3246,7 +3246,8 @@ const RRG_STRINGS = {
   "del.reauth":      { en: "For safety, Firebase needs a fresh sign-in before deleting. Sign out, sign in again, then delete straight away.", ko: "안전을 위해 삭제 전에 새 로그인이 필요해요. 로그아웃했다가 다시 로그인한 뒤 바로 삭제해 주세요." },
   "del.failed":      { en: "The account couldn't be fully deleted just then ({err}). Some data may already have been removed.", ko: "계정을 완전히 삭제하지 못했어요 ({err}). 일부 데이터는 이미 지워졌을 수 있어요." },
   "del.done":        { en: "Account deleted.", ko: "계정을 삭제했어요." },
-  "google.limit":    { en: "Many people on this network have just signed in, so Google sign-in is paused for a while. Turn off Wi-Fi to use mobile data, or try again in an hour.", ko: "이 네트워크에서 방금 많은 분이 로그인해서 Google 로그인이 잠시 멈췄어요. Wi-Fi를 끄고 모바일 데이터를 쓰거나, 한 시간 뒤에 다시 시도해 주세요." },
+  "google.limit":    { en: "Many people on this network have just signed in, so Google sign-in is paused for a while. Switch between Wi-Fi and mobile data and try again, or use your email and a password.", ko: "이 네트워크에서 방금 많은 분이 로그인해서 Google 로그인이 잠시 멈췄어요. 와이파이와 모바일 데이터를 바꿔서 다시 시도하거나, 이메일과 비밀번호로 들어와 주세요." },
+  "google.inApp":   { en: "Google doesn't allow signing in from inside another app, like KakaoTalk or Instagram. Open this page in Safari or Chrome, or use your email and a password.", ko: "Google은 카카오톡이나 인스타그램 같은 앱 안에서는 로그인을 허용하지 않아요. Safari나 Chrome에서 이 페이지를 열거나, 이메일과 비밀번호를 써 주세요." },
   "google.failed":   { en: "Google sign-in didn't work just then. Please try again, or use your email and a password.", ko: "Google 로그인이 방금 실패했어요. 다시 시도하거나 이메일과 비밀번호로 들어와 주세요." },
   /* ── game title cards ── */
   "game.origin.desc": { en: "Read the words of Revelation, hide them, and let them rise back to you.", ko: "계시록의 말씀을 읽고, 숨기고, 다시 떠오르게 하세요." },
@@ -3325,7 +3326,7 @@ const RRG_STRINGS = {
   "pw.errMismatch": { en: "That email and password don't go together. Check both. If you joined with Google, use the Google button. If you never set a password, set one with the link below.", ko: "이메일과 비밀번호가 맞지 않아요. 둘 다 확인해 주세요. Google로 가입했다면 Google 버튼을 쓰고, 비밀번호를 만든 적이 없다면 아래 링크로 정해 주세요." },
   "pw.errExists":   { en: "That email already has an account, and this isn't its password. Sign in with the right one, use the Google button, or set a new password below.", ko: "이미 계정이 있는 이메일인데, 비밀번호가 달라요. 맞는 비밀번호로 로그인하거나, Google 버튼을 쓰거나, 아래에서 새 비밀번호를 정해 주세요." },
   "pw.errManyTries": { en: "Too many tries. Wait a few minutes, or set a new password.", ko: "시도가 너무 많았어요. 몇 분 기다리거나 새 비밀번호를 정해 주세요." },
-  "pw.errManyNew":  { en: "Many people on this network have just joined, so new accounts are paused for a while. Turn off Wi-Fi to use mobile data, or try again in an hour.", ko: "이 네트워크에서 방금 많은 분이 가입해서 새 계정이 잠시 멈췄어요. Wi-Fi를 끄고 모바일 데이터로 해 보거나, 한 시간 뒤에 다시 시도해 주세요." },
+  "pw.errManyNew":  { en: "Many people on this network have just joined, so new accounts are paused for up to an hour. Switch between Wi-Fi and mobile data and try again, or go back and continue as a guest. You can make it an account later.", ko: "이 네트워크에서 방금 많은 분이 가입해서 새 계정이 길게는 한 시간쯤 멈췄어요. 와이파이와 모바일 데이터를 바꿔서 다시 시도하거나, 뒤로 가서 게스트로 계속하세요. 계정은 나중에 만들 수 있어요." },
   "pw.errManyMail": { en: "No more of these emails can go out for now. Try again tomorrow, or use the Google button if your address is a Google one.", ko: "지금은 이 이메일을 더 보낼 수 없어요. 내일 다시 시도하거나, Google 주소라면 Google 버튼을 써 주세요." },
   "pw.errDisabled": { en: "This account has been disabled. Please get in touch if you think that's a mistake.", ko: "비활성화된 계정이에요. 잘못된 것 같으면 문의해 주세요." },
   "pw.oldLink":     { en: "Sign-in links by email have ended. Your account is still here: use the Google button, or set a password with the link below.", ko: "이메일 로그인 링크는 이제 쓰지 않아요. 계정은 그대로 있어요. Google 버튼을 쓰거나 아래 링크로 비밀번호를 정해 주세요." },
@@ -5345,9 +5346,9 @@ RRG.init = function(){
     RRG._db = firebase.database(RRG._app);
     RRG._auth = firebase.auth(RRG._app);
     // v2.52.0 (conn.js): this tab keeps a live connection only while
-    // an account is signed in (or until sign-in state is known); a
-    // guest holds none unless a game page says it needs one.
-    if (window.TPConn) window.TPConn.attach(RRG._db, { wanted: function(){ return !RRG._authResolved || !!RRG.user; }, who: function(){ return RRG.user && RRG.user.uid; }, token: function(){ const u = RRG._auth && RRG._auth.currentUser; return u ? u.getIdToken() : ""; } });
+    // an account is signed in; a guest holds none unless a game page
+    // says it needs one. v2.153.0: the sign-in page never holds one.
+    if (window.TPConn) window.TPConn.attach(RRG._db, { wanted: function(){ return !!RRG.user; }, plain: rrgIsSigninPage, who: function(){ return RRG.user && RRG.user.uid; }, token: function(){ const u = RRG._auth && RRG._auth.currentUser; return u ? u.getIdToken() : ""; } });
     RRG.available = true;
     // v2.22.2: keep the server-clock offset fresh (RRG.serverNow).
     try {
@@ -5924,8 +5925,15 @@ RRG.pendingGoogleCredential = function(stash){
 // A service has a limit and it is used up: say that, never just "try again"
 // (every limit is listed in tests/limits.js).
 RRG.overLimit = function(err){ return /too-many|quota|exceed/i.test(String((err && err.code) || "") + " " + String((err && err.message) || "")); };
+// v2.153.0: a link opened inside a chat app shows in that app's own browser,
+// where Google answers "403: disallowed_useragent" on a page with no way back.
+// A church's announcement travels by KakaoTalk, so say it here instead.
+RRG.inAppBrowser = function(ua){
+  return /KAKAOTALK|FBAN|FBAV|FB_IAB|Instagram|\bLine\/|NAVER\(inapp|MicroMessenger|DaumApps|; wv\)/i.test(ua === undefined ? navigator.userAgent : ua);
+};
 RRG.signInWithGoogle = async function(){
   if (!RRG._auth) return { status: "error", message: rrgT("common.accountsUnavailable") };
+  if (RRG.inAppBrowser()) return { status: "error", message: rrgT("google.inApp") };
   const provider = new firebase.auth.GoogleAuthProvider();
   // The owner has more than one Google account; always offer the chooser.
   provider.setCustomParameters({ prompt: "select_account" });

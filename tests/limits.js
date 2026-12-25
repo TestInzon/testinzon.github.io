@@ -11,6 +11,11 @@
 "use strict";
 // The crowd the figures are held against. Nobody knows the real one yet: a guess.
 const crowd = { atOnce: 100, inOneHour: 100, inOneDay: 300, roundsEach: 20, nightsInMonth: 8 };
+// The day 13 Pages is announced in church (January 3, 2027): everybody opens it
+// and signs up in the same few minutes, at worst all on the church's Wi-Fi.
+// A guess on the high side. Where it goes past a limit, "beyond" says what a
+// person can still do; check-v21530.js fails when that is missing.
+const launch = { atOnce: 300, inOneHour: 300, inOneDay: 1000, roundsEach: 10, nightsInMonth: 1 };
 const R = "2026-12-25";
 const AUTH = "https://firebase.google.com/docs/auth/limits";
 const RTDB = "https://firebase.google.com/docs/database/usage/limits";
@@ -21,7 +26,8 @@ const PAGES = "https://docs.github.com/en/pages/getting-started-with-github-page
 // do where the need comes near the limit. calls: the Firebase calls it counts.
 const limits = [
   { id: "places", what: "Database connections open at once", max: 100, need: c => c.atOnce, source: PLAN, read: R,
-    says: "13 Pages is busy right now", plan: "Guests on Home, Origin or alone in a game hold none. When all are taken, whoever has been away 15 minutes makes room (conn.js). The paid plan allows 200,000." },
+    says: "13 Pages is busy right now", plan: "Guests on Home, Origin or alone in a game hold none. When all are taken, whoever has been away 15 minutes makes room (conn.js). The paid plan allows 200,000.",
+    beyond: "Signing up takes no place, and everything of an account's own goes by plain web request while the site is full (plain.js, v2.153.0): 1,000 pretend people signed up in 50 seconds on a private copy. Only rooms wait." },
   { id: "download", what: "Database downloads, GB a month (then the database is off until the next month)", max: 10,
     // Measured Dec 25, 2026, with ten players in Fast & Victorious: 0.057 MB in each page for a lobby and a round, 0.087 with what travels around it.
     // v2.131.0, seeing each other live (live.js), measured the same day in a full room, seven people pointing a third of the time: a round
@@ -30,11 +36,14 @@ const limits = [
   { id: "stored", what: "Database size, GB", max: 1, need: c => c.inOneDay * 0.0001, source: PLAN, read: R, quiet: "Rooms are cleared after a day; an account is a few KB (0.1 MB allowed for here)." },
   { id: "writes", what: "Database writes a second", max: 1000, need: c => c.atOnce / 10 * 6, source: RTDB, read: R, quiet: "Slowed down for a moment, not refused. A ten-player room writes 4 to 6 a second." },
   { id: "new-ids", what: "New accounts and new guests an hour from one network address", max: 100, need: c => c.inOneHour, source: AUTH, read: R,
-    calls: ["signInAnonymously", "createUserWithEmailAndPassword"], seen: ["sd.guestLimit", "pw.errManyNew"], plan: "The owner, Dec 25, 2026: leave it, people come on their own mobile data. A phone company can put many phones behind one address, so the words work both ways round." },
+    calls: ["signInAnonymously", "createUserWithEmailAndPassword"], seen: ["sd.guestLimit", "pw.errManyNew"], plan: "The owner, Dec 25, 2026: leave it, people come on their own mobile data. A phone company can put many phones behind one address, so the words work both ways round.",
+    beyond: "Switch between Wi-Fi and mobile data, or start as a guest: a guest alone needs no new id, and becomes an account later." },
   { id: "google", what: "Google sign-ins an hour from one network address (createAuthURI)", max: 120, need: c => c.inOneHour, source: AUTH, read: R,
-    calls: ["signInWithPopup", "signInWithRedirect", "reauthenticateWithPopup"], seen: ["google.limit"], plan: "Email and password work beside it, and a guest needs neither." },
+    calls: ["signInWithPopup", "signInWithRedirect", "reauthenticateWithPopup"], seen: ["google.limit"], plan: "Email and password work beside it, and a guest needs neither.",
+    beyond: "The same as for new accounts. Inside KakaoTalk and other apps Google never works, and the page says so." },
   { id: "confirm", what: "Emails confirming an address a day", max: 1000, need: c => c.inOneDay, source: AUTH, read: R,
-    calls: ["sendEmailVerification"], quiet: "Nobody waits for it; it can be sent again from Account." },
+    calls: ["sendEmailVerification"], quiet: "Nobody waits for it; it can be sent again from Account.",
+    beyond: "Signing up goes on without the email; it can be sent again the next day." },
   { id: "reset", what: "Emails to set a new password a day", max: 150, need: c => c.inOneDay * 0.1, source: AUTH, read: R, calls: ["sendPasswordResetEmail"], seen: ["pw.errManyMail"] },
   { id: "tries", what: "Sign-in tries (Firebase gives no figure: it pauses an address after many wrong ones)", max: null, source: AUTH, read: R, calls: ["signInWithEmailAndPassword"], seen: ["pw.errManyTries"] },
   { id: "traffic", what: "GitHub Pages traffic, GB a month (a soft limit)", max: 100, need: c => c.inOneDay * c.nightsInMonth * 0.0041, source: PAGES, read: R,
@@ -53,5 +62,5 @@ const hosts = {
   "www.gstatic.com": ["sdk"], "fonts.googleapis.com": ["fonts"], "fonts.gstatic.com": ["fonts"],
   "gc.zgo.at": ["goatcounter"], "goatcounter.com": ["goatcounter"], "cloud.umami.is": ["umami"], "umami.dev": ["umami"]
 };
-module.exports = { crowd, limits, hosts };
+module.exports = { crowd, launch, limits, hosts };
 if (require.main === module) limits.forEach(l => console.log((l.max === null ? "   -" : (l.need(crowd) / l.max * 100).toFixed(0).padStart(4) + "%") + "  " + l.what + (l.max === null ? "" : ": " + +l.need(crowd).toFixed(2) + " of " + l.max)));

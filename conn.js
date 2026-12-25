@@ -38,6 +38,11 @@
      page afresh: after such an answer Firebase's code never tries again by
      itself. Making or joining a room asks TPConn.open() first, so nobody is
      left at "Creating your room…" and no room appears minutes later.
+   · v2.153.0 (the day 13 Pages is announced): signing up takes no place, and
+     neither does an account's own data while the site is full (plain.js).
+     So the sign-in page never connects, unless plain requests fail; a guest
+     is connected at a page's start in the three games only; and the "busy"
+     note is about rooms alone.
    · If a connection is wanted but hasn't come within 12 seconds while
      the device is online, a small note says 13 Pages is busy and that
      it's trying again (and that solo practice and Origin still work).
@@ -56,7 +61,12 @@
   "use strict";
   var AWAY_MS = 15 * 60 * 1000, BUSY_AFTER_MS = 12000, BOOT_GRACE_MS = 8000, NOTE_FRESH_MS = 45000, TAKEN_MS = 240000, PEER_MS = 130000;
   var dbs = [], online = true, connected = false, lastInput = Date.now(), hidden = !!document.hidden;
-  var holdUntil = 0, needUntil = Date.now() + BOOT_GRACE_MS, wantedSince = Date.now();
+  /* A game may be coming back to its room; no other page needs a place before
+     it is known who is there. 300 first visits in a few minutes would
+     otherwise fill the site with people who are only looking. */
+  var GAME = /(stamp|fast-victorious|impostor)(\.html)?$/.test((window.location && window.location.pathname) || "");
+  var holdUntil = 0, needUntil = GAME ? Date.now() + BOOT_GRACE_MS : 0, wantedSince = Date.now();
+  var offSince = Date.now(), plainFails = false;
   var retryTimer = null, retryStep = 0, busyShown = false, everConnected = false;
   var me = "w" + Math.random().toString(36).slice(2, 12), gaveWay = false, offset = null, lobby = null;
 
@@ -71,7 +81,10 @@
     return anyFn("hold");
   }
   function wanted(){ return holding() || now() < needUntil || anyFn("wanted"); }
+  /* The sign-in page: everything there goes by plain request. */
+  function plainPage(){ return !plainFails && anyFn("plain"); }
   function shouldBeOnline(){
+    if (plainPage()) return false;
     if (holding()) return true;                     /* never drop a match or lobby */
     if (!wanted()) return false;
     if (gaveWay) return false;                      /* someone waiting has the place */
@@ -247,7 +260,7 @@
     var gen = ++releaseGen;
     if (on){
       dbs.forEach(function(d){ try { d.db.goOnline(); } catch(e){} });
-      wantedSince = now();
+      wantedSince = now(); if (!connected) offSince = wantedSince;
       return;
     }
     clearRetry(); hideBusy();
@@ -291,9 +304,11 @@
     if (why === "down") return ko
       ? { t: "지금은 함께 플레이할 수 없어요. 조금 뒤에 다시 시도해 주세요.", s: acct + alone, b: "지금 다시 시도" }
       : { t: "Playing together isn't available right now. Please try again later.", s: acct + alone, b: "Try now" };
+    /* Signed in, everything but rooms goes on by plain request (v2.153.0). */
+    var rest = !who() ? alone : ko ? "함께 플레이는 자리가 나면 열려요. 계정과 혼자 연습, Origin은 그대로 되고 모두 저장돼요." : "Playing together opens as soon as there's room. Your account, solo practice and Origin all work, and everything is saved.";
     return ko
-      ? { t: "13 Pages가 지금 붐벼요. 다시 연결하는 중…", s: alone, b: "지금 다시 시도" }
-      : { t: "13 Pages is busy right now. Trying again…", s: alone, b: "Try now" };
+      ? { t: "13 Pages가 지금 붐벼요. 다시 연결하는 중…", s: rest, b: "지금 다시 시도" }
+      : { t: "13 Pages is busy right now. Trying again…", s: rest, b: "Try now" };
   }
   function put(el, t){ if (el && el.textContent !== t) el.textContent = t; }
   function setBusyText(){
@@ -384,11 +399,17 @@
       if (!db) return;
       for (var i = 0; i < dbs.length; i++) if (dbs[i].db === db) return;
       dbs.push({ db: db, opts: opts || {} });
+      if (window.TPPlain) TPPlain.attach(db, {
+        token: (opts || {}).token, feeds: function(){ return !plainPage(); }, only: plainPage,
+        connected: function(){ return connected; }, ever: function(){ return everConnected; }, since: function(){ return offSince; },
+        works: function(){ if (plainFails && !connected && !turnedAway){ plainFails = false; } }, fails: function(){ if (!plainFails){ plainFails = true; tick(); } }
+      });
+      online = online && shouldBeOnline();
       if (!online){ try { db.goOffline(); } catch(e){} }
       try {
         db.ref(".info/connected").on("value", function(s){
           var was = connected; connected = !!(s && s.val());
-          if (was && !connected) downAt = now();
+          if (was && !connected) downAt = offSince = now();
           if (!was && connected && downAt && (now() - downAt >= 45000 || now() - sleptAt < 90000)) backAt = now();
           if (connected){ everConnected = true; retryStep = 0; clearRetry(); hideBusy(); }
           else if (online) wantedSince = now();

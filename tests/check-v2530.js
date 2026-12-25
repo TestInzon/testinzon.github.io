@@ -99,8 +99,8 @@ check("an offline device gets the offline note", /offline right now/.test(w.doc.
 const pages = ["index.html","home.html","friends.html","profile.html","settings.html","origin.html","fast-victorious.html","stamp.html"];
 check("conn.js loads on all 8 pages", pages.every(p => /<script src="conn\.js\?v=[\d.]+"><\/script>/.test(read(p))));
 const ac = read("app-common.js"), o = read("origin.html"), fv = read("fast-victorious.html"), st = read("stamp.html");
-check("hub pages: connected only while signed in", /TPConn\.attach\(RRG\._db, \{ wanted: function\(\)\{ return !RRG\._authResolved \|\| !!RRG\.user; \}, who: function\(\)\{ return RRG\.user && RRG\.user\.uid; \}, token:/.test(ac));
-check("Origin: connected only for a signed-in reader", /TPConn\.attach\(tpDB\(\), \{ wanted: function\(\)\{ return !tpAuthKnown \|\| !!uid; \}, who: function\(\)\{ return uid; \}, token:/.test(o));
+check("hub pages: connected only while signed in", /TPConn\.attach\(RRG\._db, \{ wanted: function\(\)\{ return !!RRG\.user; \}, plain: rrgIsSigninPage, who: function\(\)\{ return RRG\.user && RRG\.user\.uid; \}, token:/.test(ac));
+check("Origin: connected only for a signed-in reader", /TPConn\.attach\(tpDB\(\), \{ wanted: function\(\)\{ return !!uid; \}, who: function\(\)\{ return uid; \}, token:/.test(o));
 for (const [n, s] of [["F&V", fv], ["Stamp", st]]){
   check(n + ": a match or lobby holds the connection", /window\.__tpConnHold = function\(\)\{ return !!\(mpState && mpState\.active\); \};/.test(s));
   // v2.134.0: they ask through RRG.roomsOpen (TPConn.open), which also says why when there is no way in.

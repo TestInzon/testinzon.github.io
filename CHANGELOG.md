@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.153.0] — 2026-12-25 AEDT — Everybody can sign up at once
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.152.0). **Asked by:** the owner, 25 Dec 2026: once 13 Pages is announced, "they'll all start to sign up … I don't want it to be limited where only a few people can sign up on the spot". **Found by:** 300 pretend people signing up in 30 seconds on a private copy. **Files:** plain.js (NEW), conn.js, app-common.js, index.html, origin.html, every page (one script more), tests/check-v21530.js (NEW), limits.js, check-v2530, check-v2-scripts. EN + KO. No Firebase change.
+
+- **Fixed, the big one:** Firebase's free plan holds 100 people connected at once, and signing up needed such a place. Of 300 people 96 got through; the others had an account but stood at the form, and after a reload at "Loading…", until somebody left. Signing up takes no place now: 300 of 300 and 1,000 of 1,000 finished, each with their own name.
+- **While the site is full, an account works as usual:** games alone, achievements, reviews, study plans, friends and settings load and are saved by plain web requests, which Firebase doesn't count as places. Results from then were lost before. Only rooms wait for a place, and the note says so.
+- **People just looking take no place:** a guest held one for the first 8 seconds of every page. Only the three games still do, to bring somebody back to their room.
+- **Links opened inside KakaoTalk, Instagram and other apps:** Google refuses to sign anybody in there and shows an error page with no way back. The Google button now says to open the page in Safari or Chrome, or to use an email and a password.
+- **When one network has used up its 100 new accounts for the hour,** the page also offers going on as a guest and making the account later.
+- **Limits:** `tests/limits.js` now holds the announcement day too (300 at once, 1,000 in a day, a guess). `tests/check-v21530.js` runs 300 sign-ups against a full site and fails when that day outgrows a limit and nothing says what a person can still do.
+
+---
+
 ## 🚀 [2.152.0] — 2026-12-25 AEDT — The winner podium comes to life
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "make it like a scene where the models are animated and celebrated", with "a environment behind it"; "Let's not highlight star players"; "Everything about teams is to be united … we are one". **Files:** podium3d.js, podium3d-scene.js, podium3d-places.js, podium3d-kit.js, podium3d.css (NEW), fast-victorious.html, stamp.html, app-common.js, race3d.js, characters3d.js, tests/check-v21520.js (NEW), check-v2-scripts. EN + KO. No Firebase change.
