@@ -415,6 +415,15 @@ function rrgRacePaint(shell, rows, total){
 const RB_VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })();
 /* Between rounds, and while the count is still far from its end: get the 3D
    race ready for the people in the room (race3d.js, warm). */
+function rrgRaceRow(room, p){
+  return { id: p.playerId, name: p.name || RRG.t("shell.player"), avatarId: p.avatarId || "", me: p.playerId === mpState.playerId, team: typeof TPTeams !== "undefined" && TPTeams.on(room) ? TPTeams.of(room, p.playerId) : 0 };
+}
+/* Alone in Fast & Victorious there is no race, but the 3, 2, 1 has your own car. */
+function rrgSoloWarm(){
+  if (typeof sdSoloRacer !== "function" || !window.Race3D || !window.Race3D.ok) return;
+  const stage = document.getElementById("stageRoot"), free = function(){ return !document.hidden && !mpState.active && !!stage && sdWantsSolo() && !/countdown|round|recite/.test(stage.dataset.stage || ""); };
+  if (free()) window.Race3D.warm([sdSoloRacer()], free, 0);
+}
 function rrgRaceWarm(room){
   if (!room || !window.Race3D || !window.Race3D.ok || typeof mpPlayerEntries !== "function") return;
   if (window.innerWidth <= 600 && document.querySelector(".racebar[data-slim]")) return;
@@ -425,12 +434,12 @@ function rrgRaceWarm(room){
     return r.status !== "playing" || !stage || stage.dataset.stage !== "round";
   };
   if (!free()) return;
-  const rows = mpPlayerEntries(room).filter(function(p){ return !p.heldOut; }).map(function(p){
-    return { id: p.playerId, name: p.name || RRG.t("shell.player"), avatarId: p.avatarId || "", me: p.playerId === mpState.playerId, team: typeof TPTeams !== "undefined" && TPTeams.on(room) ? TPTeams.of(room, p.playerId) : 0 }; });
-  if (rows.length >= 2) window.Race3D.warm(rows, free, typeof stRaceTotal === "function" ? stRaceTotal(room) : typeof sdRaceTotal === "function" ? sdRaceTotal() : 0);
+  const rows = mpPlayerEntries(room).filter(function(p){ return !p.heldOut; }).map(function(p){ return rrgRaceRow(room, p); });
+  if (rows.length >= (typeof sdSoloRacer === "function" ? 1 : 2)) window.Race3D.warm(rows, free, typeof stRaceTotal === "function" ? stRaceTotal(room) : typeof sdRaceTotal === "function" ? sdRaceTotal() : 0);
 }
 if (typeof document !== "undefined" && document.addEventListener) setInterval(function(){
-  if (typeof mpState !== "undefined" && mpState.active) rrgRaceWarm(mpState.room); }, 1500);
+  if (typeof mpState === "undefined") return;
+  if (mpState.active) rrgRaceWarm(mpState.room); else rrgSoloWarm(); }, 1500);
 // The 3D race gave up on this device (too slow): the flat road takes over at once.
 if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("race3d-off", function(){
   if (typeof mpState === "undefined" || !mpState.room) return;

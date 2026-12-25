@@ -7,7 +7,7 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.178.0';
+import { loadCharacter } from './characters3d.js?v=2.179.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -869,18 +869,18 @@ class Car {
     const n = performance.now(); if (!this.who || (n < (this.feltTill || 0) && moment !== 'finish')) return;
     this.feltTill = n + 1200; this.hop = 1; this.who.react(moment);
   }
-  leave() { this.gone = true; scene.remove(this.root); if (this.who) this.who.dispose(); }
+  leave() { this.gone = true; this.root.removeFromParent(); if (this.who) this.who.dispose(); }
   update(dt, t) {
     // v2.131.0: where a car is comes from RaceMotion (race-bar.js), the same
     // sum the flat road uses, for this very moment: both races agree, and a
     // slow device skips frames, not metres. The roll out of the garage is only
     // for show and runs out on its own.
-    const m = motion().at(this.id, t * 1000), sec = (t * 1000 - m.born) / 1000 - 0.25 - this.lane * 0.05;
-    const garage = m.x > 0.02 && sec < 0 ? 0 : (GARAGE_X - TRACK_START) * (sec <= 0 ? 1 : Math.max(0, 1 - sec / 0.9) ** 2);
+    const go = grid && grid.car(this, t * 1000), m = go ? { x: 0, v: 0, a: 0, born: t * 1000 } : motion().at(this.id, t * 1000), sec = (t * 1000 - m.born) / 1000 - 0.25 - this.lane * 0.05;
+    const garage = go ? go.x : (m.x > 0.02 && sec < 0) || m.born - (this.lined || -1e9) < 4000 ? 0 : (GARAGE_X - TRACK_START) * (sec <= 0 ? 1 : Math.max(0, 1 - sec / 0.9) ** 2);
     const vPrev = this.v, was = this.x;
     this.x = TRACK_START + m.x * LEN + garage;
-    this.v = clamp(m.v * LEN + (garage && sec > 0 ? 5 * (1 - sec / 0.9) : 0), -9, 12);
-    let a = clamp(m.a * LEN * 0.22, -15, 7.5);
+    this.v = go ? go.v : clamp(m.v * LEN + (garage && sec > 0 ? 5 * (1 - sec / 0.9) : 0), -9, 12);
+    let a = go ? go.a : clamp(m.a * LEN * 0.22, -15, 7.5);
     const braking = this.v * a < 0 && Math.abs(this.v) > 0.4;
     if (!braking) a = Math.max(a, -5.5);
     this.a = a; const vd = this.v + a * 0.2;
@@ -915,10 +915,11 @@ class Car {
     if (this.who) {
       // the road is seen from high up: drivers lean back and turn towards the
       // screen, and grow a little for a moment, so their faces can be seen
-      this.ride.rotation.set(0, this.head.rotation.y - 0.3, this.head.rotation.z + 0.26);
+      if (go) this.ride.rotation.set(0, grid.turn(this), this.head.rotation.z + 0.1);
+      else this.ride.rotation.set(0, this.head.rotation.y - 0.3, this.head.rotation.z + 0.26);
       this.hop = Math.max(0, (this.hop || 0) - dt * 3); this.ride.position.y = CALM ? 0 : Math.sin(this.hop * Math.PI) * 0.35;
       this.grow = (this.grow || 0) + ((performance.now() < (this.feltTill || 0) + 500 ? 1 : 0) - (this.grow || 0)) * Math.min(1, dt * 9); this.ride.scale.setScalar(1 + this.grow * 0.22);
-      this.who.lookAt(camera.position); this.who.update(dt, t);
+      this.who.lookAt((grid ? gcam : camera).position); this.who.update(dt, t);
     }
     this.cheerT -= dt; const ch = this.cheerT > 0 ? 1 : 0;
     this.cheer += (ch - this.cheer) * Math.min(1, dt * 6);
@@ -944,6 +945,7 @@ class Car {
       }
       this.lastSkidX = cur;
     } else this.lastSkidX = null;
+    if (this.name3) this.name3.visible = !!grid;
     this.puff += dt * (2.5 + Math.max(0, a) * 1.6 + Math.abs(this.v) * 0.3);
     while (this.puff > 1) {
       this.puff -= 1;
@@ -1085,7 +1087,7 @@ function drawStrip(now) {
   }
 }
 function resize() {
-  if (!renderer) return;
+  if (!renderer || grid) return;
   const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
   renderer.setPixelRatio(pixelRatio); renderer.setSize(w, h, false);
   pMat.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
@@ -1102,6 +1104,7 @@ function newCar(r, i) {
 }
 const spare = new Map();   // cars built ahead, in the lobby (warm)
 function syncField(rows, total) {
+  if (grid) return;   // the cars are on the start line; the race takes them over a moment later
   const s = fieldSig(rows), long = total ? lenFor(total) : LEN;
   if (total) words = total;
   if (long !== LEN) { LEN = long; lanesBuilt = 0; }
@@ -1128,12 +1131,149 @@ function syncField(rows, total) {
    same places at the same moments. ?3d=always keeps 3D on for testing. */
 const ALWAYS = /[?&]3d=always/.test(location.search), SLOW_MS = 45;
 let warmed = '', warming = false;
+/* ---------- v2.179.0: the count on the start line ----------
+   The owner, 25 Dec 2026: "during that 3, 2, 1 countdown … it wasn't the 3D
+   models being there and the 3D camera direction being shown. … How can we fix
+   that?" The racers' own cars, lined up in front of the grandstands (the place
+   the winner podium stands in, podium3d-places.js); the camera sweeps along
+   the row, past every face, and settles in front of the player's own car; the
+   start lights come down over the line. fv-cine.js keeps the words, the
+   number and the time: this only draws, on the layer it is given.
+     grid({ box, rows, left, lights })   true: it is on. left: ms until GO;
+                 lights(): where the lights have their room, so that they never
+                 stand on a word or a number
+     beat(n)     3, 2, 1: one more lamp, and every engine strains
+     launch()    green, and they are off
+     lineEnd()   gives the canvas and the cars back to the race
+   It is there only when everything was ready before the count and a drawing of
+   it is quick on this device; otherwise the count keeps its flat grid. */
+let grid = null, gridOk = null, line = null;
+const gcam = new THREE.PerspectiveCamera(44, 1, 0.3, 400), LINE_X = 2.75;
+async function buildLine() {
+  const m = await import('./podium3d-places.js' + new URL(import.meta.url).search);
+  const place = await m.PLACES.finish({ grid: true, lite: innerWidth < 700, half: 13, front: LINE_X + 0.4, cars: [], sign: '' });
+  const s = new THREE.Scene(), l = place.light; s.background = new THREE.Color(l.bg); s.fog = new THREE.Fog(l.fog[0], 46, 130);
+  s.add(new THREE.HemisphereLight(l.sky, l.ground, l.amb)); const key = new THREE.DirectionalLight(l.key, l.keyK); key.position.set(5, 11, 13); s.add(key);
+  s.add(place.group);
+  const cars = new THREE.Group(); cars.rotation.y = -Math.PI / 2; s.add(cars);   // a car drives along x; here it faces the camera, along z
+  const slots = new THREE.Group(); cars.add(slots);
+  // the gate over the line: two striped posts, a beam, and the lamps hung from it
+  const L = [], Q = new THREE.MeshBasicMaterial({ color: '#ffffff' }), gate = new THREE.Group(), hung = new THREE.Group(); s.add(gate); gate.add(hung);
+  for (const k of [1, -1]) for (let i = 0; i < 10; i++) P(L, new THREE.BoxGeometry(0.7, 0.1, 0.7), i % 2 ? '#e8414f' : '#fbfbf7', [k * 14.2, i / 10 + 0.05, 0]);
+  const posts = new THREE.Mesh(merge(L), MAT), T = []; gate.add(posts);
+  for (const y of [-0.35, 0.35]) P(T, new THREE.BoxGeometry(28.6, 0.13, 0.13), '#39424f', [0, y, -0.4]);
+  for (let i = 0; i < 29; i++) P(T, new THREE.BoxGeometry(0.08, 0.86, 0.08), '#39424f', [i - 14, 0, -0.4], [0, 0, i % 2 ? 0.62 : -0.62]);
+  const beam = new THREE.Mesh(merge(T), MAT); gate.add(beam);
+  const B = []; P(B, new RoundedBoxGeometry(3.7, 1.36, 0.5, 3, 0.2), '#171b25'); P(B, new RoundedBoxGeometry(3.94, 1.6, 0.4, 3, 0.24), '#0a0d14', [0, 0, -0.08]);
+  const gl = document.createElement('canvas'); gl.width = gl.height = 64; { const x = gl.getContext('2d'), r = x.createRadialGradient(32, 32, 9, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.85)'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); }
+  const glow = new THREE.CanvasTexture(gl);
+  hung.add(new THREE.Mesh(merge(B), MAT));
+  const lamps = [-1.16, 0, 1.16].map(x => { const m = new THREE.Mesh(new THREE.CircleGeometry(0.46, 28), new THREE.MeshBasicMaterial({ color: '#3a1a1e', fog: false })); m.position.set(x, 0, 0.27); hung.add(m);
+    const h = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), new THREE.MeshBasicMaterial({ map: glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0.42, color: '#ff4a35' })); h.position.set(x, 0, 0.3); h.visible = false; hung.add(h);
+    const g = new THREE.Mesh(new THREE.CircleGeometry(0.13, 14), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.35, fog: false })); g.position.set(x - 0.14, 0.16, 0.29); hung.add(g); return { m, h }; });
+  line = { scene: s, place, cars, slots, gate, posts, beam, hung, lamps, n: 0 };
+}
+/* a painted box on the road for each car, and its name standing in front of it */
+function paintSlots(n) {
+  if (line.n === n) return; line.n = n;
+  line.slots.clear(); const L = [], w = 2.1;
+  for (let i = 0; i < n; i++) { const z = 0.6 + i * LANE_W + LANE_W / 2 - 0.6;
+    P(L, new THREE.BoxGeometry(0.13, 0.02, w), '#ffffff', [1.95, 0.012, z]); for (const k of [1, -1]) P(L, new THREE.BoxGeometry(1.5, 0.02, 0.13), '#ffffff', [1.25, 0.012, z + k * w / 2]); }
+  line.slots.add(new THREE.Mesh(merge(L), MAT));
+}
+function moveIn(rows) {
+  paintSlots(rows.length); line.cars.position.set(rows.length * LANE_W / 2, 0, 0);
+  for (const c of byId.values()) {
+    line.cars.add(c.root);
+    if (!c.name3) { const src = c.root.children.find(o => o.material && o.material.map && o.geometry.parameters && o.geometry.parameters.width === 3.7);
+      c.name3 = new THREE.Sprite(new THREE.SpriteMaterial({ map: src.material.map, transparent: true, depthTest: false, fog: false })); c.name3.scale.set(2.3, 0.72, 1); c.name3.center.set(0.5, 0.5); c.name3.position.set(2.2, 0.16, 0); c.name3.renderOrder = 8; c.root.add(c.name3); }
+  }
+  line.cars.add(smoke, skid);
+}
+function moveOut() { for (const c of byId.values()) { scene.add(c.root); if (c.name3) c.name3.visible = false; } scene.add(smoke, skid); }
+/* where the camera ends: the player's own car in front, as many of the others
+   as fit, all of it in the strip under the number */
+function pose(W, H, rows, q, out) {
+  const n = rows.length, mine = Math.max(0, rows.findIndex(r => r.me)), lane = i => line.cars.position.x - (0.6 + i * LANE_W + LANE_W / 2 - 0.6);
+  const tall = W < H, cap = tall ? 3 : 10, see = Math.min(n, cap), foot = Math.max(34, H * 0.075), strip = Math.max(150, H * 0.31) - foot;
+  gcam.fov = tall ? 50 : 40; const vf = Math.tan(THREE.MathUtils.degToRad(gcam.fov) / 2);
+  const ppu = Math.min(strip * 0.94 / 3.2, W * 0.9 / (see * LANE_W + 0.5)), d1 = H / (2 * vf * ppu);
+  const half = Math.max(0, (n - see) / 2) * LANE_W, x1 = clamp(lane(mine), -half, half);
+  const from = lane(n - 1 === mine && n > 1 ? 0 : n - 1), k = ease(q), yaw = (n > 1 ? 0.62 : 1.15) * (1 - k) * (from <= x1 ? 1 : -1) + (tall ? 0.1 : 0.06), el = 0.05 + 0.1 * k;
+  const x = from + (x1 - from) * k, d = d1 * (0.62 + 0.38 * k);
+  out.position.set(x + Math.sin(yaw) * Math.cos(el) * d, 0.98 + Math.sin(el) * d, Math.cos(yaw) * Math.cos(el) * d + 0.4);
+  gcam.aspect = W / H; gcam.setViewOffset(W, H, 0, -(H - foot - strip * 0.52 - H / 2), W, H);
+  out.lookAt(x, 0.98, 0.4); out.updateMatrixWorld();
+}
+const ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+const ray = new THREE.Vector3();
+function hangLamps(W, H, r, drop) {
+  // the lamps hang over the line exactly where the words leave them room
+  const o = gcam.position; ray.set((r.left + r.width / 2) / W * 2 - 1, 1 - (r.top + r.height / 2) / H * 2, 0.5).unproject(gcam).sub(o);
+  const t = (LINE_X - o.z) / ray.z, x = o.x + ray.x * t, y = o.y + ray.y * t;
+  const upp = 2 * Math.tan(THREE.MathUtils.degToRad(gcam.fov) / 2) * Math.abs(o.z - LINE_X) / H, k = Math.min(r.width * upp / 3.94, r.height * upp / 1.6);
+  line.gate.position.set(0, 0, LINE_X); line.hung.scale.setScalar(k); line.hung.position.set(x, y + drop * 9, 0);
+  line.beam.position.y = y + drop * 9; line.posts.scale.y = y + 0.8;
+}
+const lamp = (i, col) => { const l = line.lamps[i]; l.m.material.color.set(col || '#3a1a1e'); l.h.visible = !!col; if (col) l.h.material.color.set(col); };
+const lineRatio = (W, H) => Math.min(pixelRatio, Math.sqrt(1.5e6 / (W * H)));
+function size(W, H) { renderer.setPixelRatio(lineRatio(W, H)); renderer.setSize(W, H, false); pMat.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(gcam.fov) / 2)); }
+/* made and timed ahead, in the lobby, like the race itself */
+async function warmLine(rows, free) {
+  if (gridOk === false) return;
+  if (!line) { await buildLine(); await rest(); if (!free() || running || grid) return; }
+  if (gridOk && line.n === rows.length) return;
+  moveIn(rows); const W = innerWidth, H = innerHeight, gl = renderer.getContext(), px = new Uint8Array(4), times = [];
+  try {
+    size(W, H); pose(W, H, rows, 1, gcam); for (const i of [0, 1, 2]) lamp(i, '#ff3b28'); for (const c of byId.values()) if (c.name3) c.name3.visible = true;   // everything the count shows is drawn once here
+    if (renderer.compileAsync) await renderer.compileAsync(line.scene, gcam); else renderer.compile(line.scene, gcam);
+    for (let i = 0; i < 4; i++) { await rest(); if (!free() || running || grid) return; const t = performance.now(); renderer.render(line.scene, gcam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (i) times.push(performance.now() - t); }
+    times.sort((a, b) => a - b); gridOk = times[1] <= SLOW_MS || ALWAYS;
+  } finally { if (!grid) moveOut(); }
+}
+function startGrid(o) {
+  const rows = o.rows; if (!renderer || grid || warming || !line || !gridOk || !ready(rows)) return false;
+  running = false; quiet(); moveIn(rows); const now = performance.now(), sweep = Math.max(700, Math.min(2900, o.left - 1700));
+  const G0 = grid = { box: o.box, t0: CALM ? now - 1e5 : now, sweep, go: 0, last: now, W: 0, H: 0, slow: 0,
+    car(c, t) { if (!this.go) return { x: 0.0001, v: 0, a: 0 }; const s = Math.max(0, (t - this.go) / 1000 - c.lane % 3 * 0.02), a = 15; return { x: 0.0001 + a * s * s / 2, v: a * s, a: 7 }; },
+    turn(c) { const p = gcam.position, wx = line.cars.position.x - c.z; return clamp(Math.atan2(p.x - wx, p.z - c.x) * -1, -0.75, 0.75) * -1; } };
+  for (const c of byId.values()) { c.lined = 1e12; c.say(''); c.feltTill = 0; c.feel('ready'); }
+  for (const i of [0, 1, 2]) lamp(i); o.box.appendChild(renderer.domElement);
+  const draw = now => {
+    if (grid !== G0) return;
+    const dt = Math.min(0.05, (now - G0.last) / 1000), W = o.box.clientWidth, H = o.box.clientHeight; G0.last = now;
+    if (W && H) {
+      if (W !== G0.W || H !== G0.H) { G0.W = W; G0.H = H; pose(W, H, rows, 1, gcam); size(W, H); }
+      const e = now - G0.t0; pose(W, H, rows, 1 - Math.pow(1 - clamp(e / sweep, 0, 1), 2.2), gcam); gcam.updateProjectionMatrix();
+      const dr = clamp((e - sweep * 0.55) / 480, 0, 1), up = G0.go ? clamp((now - G0.go - 120) / 300, 0, 1) : 0; hangLamps(W, H, o.lights(), CALM ? 0 : Math.pow(1 - dr, 3) + up * up);
+      for (const c of byId.values()) c.update(dt, now / 1000);
+      line.place.update(now / 1000, { e, joy: G0.go ? 1 : 0.55, won: false, calm: CALM }); updateSmoke(dt); updateMarks(dt);
+      renderer.render(line.scene, gcam);
+    }
+    if (!CALM || !G0.once) requestAnimationFrame(draw); G0.once = true;
+  };
+  G0.draw = draw; draw(now); return true;
+}
+function beat(n) {
+  if (!grid) return; for (let i = 0; i < 3; i++) lamp(i, i < 4 - n ? '#ff3b28' : '');
+  if (CALM) { grid.once = false; grid.draw(performance.now()); return; }
+  for (const c of byId.values()) { c.bobV += 0.8; c.pitchV -= 0.5; c.puff += 5; if (n === 1) { c.burnT = 0.75; c.feltTill = 0; c.feel('countdown'); } }
+}
+function launchGrid() { if (!grid || grid.go) return; grid.go = performance.now(); for (let i = 0; i < 3; i++) lamp(i, '#4be35b'); for (const c of byId.values()) { c.burnT = 0.6; c.feltTill = 0; c.feel('go'); } }
+function lineEnd() {
+  if (!grid) return; grid = null; moveOut(); gcam.clearViewOffset();
+  const now = performance.now(); for (const c of byId.values()) { c.lined = now; c.x = TRACK_START; c.v = 0; c.dist = 0; c.burnT = 0; c.lastSkidX = null; }
+  for (let i = 0; i < NP; i++) pLife[i] = 0;
+  host.insertBefore(renderer.domElement, host.firstChild); camSpan.ready = false; frame = null; resize();
+  if (shellNow && host.offsetParent && !running) { running = true; last = 0; requestAnimationFrame(loop); }
+}
 const rest = () => new Promise(done => window.requestIdleCallback ? requestIdleCallback(done, { timeout: 500 }) : setTimeout(done, 50));
 const ready = rows => !!renderer && Race3D.ok && warmed === fieldSig(rows);
 function giveUp() { window.Race3D.ok = false; running = false; quiet(); document.dispatchEvent(new CustomEvent('race3d-off')); }
 async function warm(rows, free, total) {
-  if (!renderer || warming || !window.Race3D.ok || running) return;
-  if (ready(rows)) { if (total && lenFor(total) !== LEN) { await rest(); if (free() && !running && ready(rows)) syncField(rows, total); } return; }
+  if (!renderer || warming || !window.Race3D.ok || running || grid) return;
+  if (ready(rows)) { if (total && lenFor(total) !== LEN) { await rest(); if (free() && !running && ready(rows)) syncField(rows, total); }
+    if (rows.some(r => r.me) && gridOk !== false && !(line && gridOk && line.n === rows.length)) { warming = true; try { await warmLine(rows, free); } catch (e) { gridOk = false; } finally { warming = false; } } return; }
   warming = true;
   try {
     for (let i = 0; i < rows.length; i++) {
@@ -1182,20 +1322,20 @@ function paint(shell, rows, total) {
   if (!rows) { shell.hidden = true; shell.classList.remove('r3d'); return true; }
   shell.hidden = false; shell.classList.add('r3d');
   // only the visible shell holds the canvas
-  if (host.parentNode !== shell && (shell.offsetParent || !host.isConnected)) { shell.appendChild(host); shellNow = shell; resize(); }
+  if (host.parentNode !== shell && (shell.offsetParent || !host.isConnected)) { shell.appendChild(host); shellNow = shell; if (!grid) resize(); }
   if (host.parentNode !== shell) return true;
   // v2.92.0: on a phone the typing box has to stay in reach under a ten-car
   // race, and the race keeps its height when the keyboard shrinks the window.
   if (innerWidth !== tallW) { tallW = innerWidth; tallH = 0; } tallH = Math.max(tallH, innerHeight);
   const share = innerWidth < 700 && shell.id === 'raceBarRound' ? 0.3 : 0.42;
   const hh = Math.round(Math.min(Math.max(200, 200 + (rows.length - 4) * 20), Math.max(200, tallH * share)));
-  if (host.style.height !== hh + 'px') { host.style.height = hh + 'px'; resize(); }
+  if (host.style.height !== hh + 'px') { host.style.height = hh + 'px'; if (!grid) resize(); }
   syncField(rows, total); rowsNow = rows;
   for (const r of rows) { const c = byId.get(r.id); if (c) { c.setProgress(r.finished ? 1 : r.p); c.say(window.TPLive ? window.TPLive.over(r.id) : ''); } }
   // passed, or passed by: the same face for the same moment in every game
   const order = rows.slice().sort((a, b) => b.p - a.p).map(r => r.id);
   order.forEach((id, i) => { const c = byId.get(id); if (!c) return; if (c.rank !== undefined && c.p > 0 && c.p < 1 && c.rank !== i) c.feel(i < c.rank ? 'overtake' : 'overtaken'); c.rank = i; });
-  if (!running) { running = true; requestAnimationFrame(loop); }
+  if (!running && !grid) { running = true; requestAnimationFrame(loop); }
   return true;
 }
 for (const ch of CHARS) build(ch);
@@ -1210,5 +1350,6 @@ function parked(id) {
   return g;
 }
 window.Race3D.parked = parked;
+Object.assign(window.Race3D, { grid: startGrid, beat, launch: launchGrid, lineEnd, lineReady: () => !!gridOk });
 document.dispatchEvent(new CustomEvent('race3d-ready'));
 if (typeof window.sdRenderRace === 'function') { try { window.sdRenderRace(); } catch (e) {} }

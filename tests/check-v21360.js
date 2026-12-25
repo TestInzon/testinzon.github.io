@@ -70,7 +70,7 @@ check("these checks would catch one", SECRET.test("c.react(isImpostor ? 'accused
 check("light or full, the clock is the same", !/detail/.test(code.replace(/o\.detail === 'light'/, "")));
 const V = (read("CHANGELOG.md").match(/^## .*?\[(\d+\.\d+\.\d+)\]/m) || [])[1];
 check("the race loads this version's file", new RegExp("from './characters3d\\.js\\?v=" + V.replace(/\./g, "\\.") + "'").test(r3));
-check("drivers face the screen, so their faces can be seen", /this\.who\.lookAt\(camera\.position\)/.test(r3));
+check("drivers face the screen, so their faces can be seen", /this\.who\.lookAt\(\(grid \? gcam : camera\)\.position\)/.test(r3));
 check("no pale seat beside a turned driver", !/th\.seat/.test(bare(r3)));
 const ward = read("impostor-3d/wardrobe.js");
 check("glasses stand on the skin over the eye, not level with the beak's tip", /function eyeSkin\(/.test(ward) && ["glasses", "monocle"].every(n => { const b = ward.slice(ward.indexOf("function " + n + "(")).split("\n")[0]; return /eyeSkin\(T/.test(b) && !/sockets\.face/.test(b); }));

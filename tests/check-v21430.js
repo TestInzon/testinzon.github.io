@@ -23,5 +23,5 @@ check("a device that draws too slowly keeps the flat road, before a round and du
 const f = fn(rb, "rrgRaceWarm");
 check("never while typing, and not near the end of the count", /stage\.dataset\.stage !== "round"/.test(f) && /> 2500/.test(f));
 { const row = s => (s.match(/\{ id: p\.playerId[\s\S]*?\}\);/) || [""])[0], keys = ["id", "name", "avatarId", "me", "team"];
-  check("the people it gets ready for are the people in the race", keys.every(k => new RegExp("\\b" + k + ":").test(row(f)) && new RegExp("\\b" + k + ":").test(row(fn(read("fast-victorious.html"), "sdRaceRows")))) && /r\.team \|\| 0/.test(r3.slice(r3.indexOf("const fieldSig"), r3.indexOf("function newCar")))); }
+  check("the people it gets ready for are the people in the race", keys.every(k => new RegExp("\\b" + k + ":").test(fn(rb, "rrgRaceRow")) && new RegExp("\\b" + k + ":").test(row(fn(read("fast-victorious.html"), "sdRaceRows")))) && /r\.team \|\| 0/.test(r3.slice(r3.indexOf("const fieldSig"), r3.indexOf("function newCar")))); }
 console.log((fail ? "FAILED" : "OK") + " check-v21430: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

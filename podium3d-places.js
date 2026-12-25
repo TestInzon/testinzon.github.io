@@ -15,7 +15,9 @@ function stand(L, w, rows, spots, cols, roof) { // a grandstand, front edge at z
   const n = Math.floor(w / cols); for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) if (rnd(i * 13 + r * 7 + w) > 0.24) spots.push([(i + 0.5 - n / 2) * cols + (rnd(i + r * 31) - 0.5) * 0.3, 0.7 + r * 0.75, -r * 1.1 - 0.45, 0]);
 }
 
-/* ---------- Fast & Victorious: the finish line ---------- */
+/* ---------- Fast & Victorious: the finish line ----------
+   o.grid (v2.179.0): the same place seen at the start, for the 3, 2, 1
+   (race3d.js): the road comes towards you, and there is no arch and no podium. */
 export async function finish(o) {
   const g = new THREE.Group(), L = [], G = [], people = [], F = [], w = o.half + 3;
   const cloud = (c, x, y, k, a) => { c.fillStyle = 'rgba(255,238,220,' + a + ')'; for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(x + (i - 2.5) * 20 * k, y - Math.sin(i / 5 * Math.PI) * 11 * k, 22 * k, 11 * k, 0, 0, TAU); c.fill(); } };
@@ -23,27 +25,31 @@ export async function finish(o) {
   /* the track and the finish line under the podium */
   const road = tex(1024, 512, (c, W, H) => { c.fillStyle = '#5a6270'; c.fillRect(0, 0, W, H); for (let i = 0; i < 2600; i++) { c.fillStyle = rnd(i) < 0.5 ? '#636c7a' : '#515966'; c.fillRect(rnd(i + 1) * W, rnd(i + 2) * H, 3, 3); } c.fillStyle = 'rgba(30,32,40,.35)'; for (let i = 0; i < 9; i++) c.fillRect(rnd(i + 5) * W, rnd(i + 9) * H, 200 + rnd(i) * 260, 5); });
   road.wrapS = road.wrapT = THREE.RepeatWrapping; road.repeat.set(5, 1);
-  const rd = new THREE.Mesh(new THREE.PlaneGeometry(110, 21).rotateX(-HP), new THREE.MeshLambertMaterial({ map: road })); rd.position.set(0, 0, 2.2); rd.receiveShadow = !o.lite; g.add(rd);
+  if (o.grid) road.repeat.set(1, 4);
+  const rd = new THREE.Mesh(new THREE.PlaneGeometry(o.grid ? 29 : 110, o.grid ? 76 : 21).rotateX(-HP), new THREE.MeshLambertMaterial({ map: road })); rd.position.set(0, 0, o.grid ? 27 : 2.2); rd.receiveShadow = !o.lite; g.add(rd);
   const chk = tex(512, 128, (c, W, H) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 16; x++) { c.fillStyle = (x + y) % 2 ? '#15171d' : '#f8f8f4'; c.fillRect(x * 32, y * 32, 32, 32); } });
-  for (const z of [o.front + 1.15]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 2 + 8, 1.9).rotateX(-HP), new THREE.MeshLambertMaterial({ map: chk })); m.position.set(0, 0.012, z); m.receiveShadow = !o.lite; g.add(m); chk.wrapS = THREE.RepeatWrapping; chk.repeat.set(Math.round((w * 2 + 8) / 7.6), 1); }
+  for (const z of [o.grid ? o.front : o.front + 1.15]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 2 + 8, 1.9).rotateX(-HP), new THREE.MeshLambertMaterial({ map: chk })); m.position.set(0, 0.012, z); m.receiveShadow = !o.lite; g.add(m); chk.wrapS = THREE.RepeatWrapping; chk.repeat.set(Math.round((w * 2 + 8) / 7.6), 1); }
   const grass = new THREE.Mesh(new THREE.PlaneGeometry(260, 200).rotateX(-HP), new THREE.MeshLambertMaterial({ color: '#7fbf52' })); grass.position.set(0, -0.03, -20); g.add(grass);
   const near = new THREE.Mesh(new THREE.PlaneGeometry(260, 60).rotateX(-HP), new THREE.MeshLambertMaterial({ color: '#8bcb5b' })); near.position.set(0, -0.02, 42.8); g.add(near);
-  for (const z of [-8.4, 12.8]) for (let i = -38; i < 38; i++) box(L, 1.18, 0.16, 0.5, i % 2 ? '#e8414f' : '#fbfbf7', [i * 1.2 + 0.6, 0.06, z]);
+  if (o.grid) for (const x of [-14.7, 14.7]) for (let i = -9; i < 40; i++) box(L, 0.5, 0.16, 1.18, i % 2 ? '#e8414f' : '#fbfbf7', [x, 0.06, i * 1.2 + 0.6]);
+  else for (const z of [-8.4, 12.8]) for (let i = -38; i < 38; i++) box(L, 1.18, 0.16, 0.5, i % 2 ? '#e8414f' : '#fbfbf7', [i * 1.2 + 0.6, 0.06, z]);
   /* the grandstands: one across the back, two at the sides */
   const back = [], bs = []; stand(back, 34, o.lite ? 4 : 6, bs, 1.0, true); put(L, back, [0, 0, -11.2]); bs.forEach(p => people.push([p[0], p[1], p[2] - 11.2, 0]));
   for (const k of [1, -1]) { const s = [], q = []; stand(s, 18, o.lite ? 3 : 5, q, 1.0, false); const a = -k * 0.72, x = k * (20 + w * 0.35), z = -4.5; put(L, s, [x, 0, z], [0, a, 0]); q.forEach(p => people.push([x + p[0] * Math.cos(a) + p[2] * Math.sin(a), p[1], z - p[0] * Math.sin(a) + p[2] * Math.cos(a), a])); }
   /* the finish arch with the game's own name */
   const ax = w + 1.7, ay = 7.1, az = -4.6;
+  if (!o.grid) {
   for (const k of [1, -1]) { for (let i = 0; i < 7; i++) box(L, 0.95, 1.02, 0.95, i % 2 ? '#e8414f' : '#fbfbf7', [k * ax, 0.5 + i * 1.02, az]); box(L, 1.6, 0.4, 1.6, '#2b313c', [k * ax, 0.2, az]); ball(G, 0.42, '#ffe79a', [k * ax, ay + 0.75, az]); }
   const sg = tex(1024, 128, (c, W, H) => { c.fillStyle = '#0c3e66'; c.fillRect(0, 0, W, H); for (let x = 0; x < 64; x++) for (const y of [0, 1]) for (const t of [0, 7]) { c.fillStyle = (x + y) % 2 ? '#15171d' : '#f8f8f4'; c.fillRect(x * 16, (t ? H - 32 : 0) + y * 16 , 16, 16); } c.font = '400 60px Bangers, "Black Han Sans", Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 10; c.strokeStyle = '#101318'; const k = Math.min(1, 900 / c.measureText(o.sign).width); c.translate(W / 2, H / 2 + 3); c.scale(k, 1); c.strokeText(o.sign, 0, 0); c.fillStyle = '#ffd24a'; c.fillText(o.sign, 0, 0); });
   const sw = ax * 2 + 0.95, sh = Math.min(2, sw / 6.6); box(L, sw, sh, 0.5, '#0c3e66', [0, ay, az]); const sm = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: sg })); sm.position.set(0, ay, az + 0.27); g.add(sm);
+  }
   /* flags on poles, bunting to the arch */
   const FC = ['#ffd24a', '#e8414f', '#2f8fe0', '#3fae6a', '#ffffff', '#9a5fd0'];
   for (let i = 0; i < 12; i++) { const x = (i - 5.5) * 3.1, z = -11.4 - (o.lite ? 4 : 6) * 1.1; const y = o.lite ? 8.4 : 9.9; rod(L, [x, y - 2.6, z + 6], [x, y, z + 6], 0.05, '#e9edf2', 6); F.push([x, y, z + 6, 0, 1.5, 0.85, FC[i % 6]]); }
   for (const k of [1, -1]) for (let i = 0; i < 4; i++) { const x = k * (ax + 1.7 + i * 2.6), z = -1.2 + i * 1.7; rod(L, [x, 0, z], [x, 5.4, z], 0.07, '#e9edf2', 7); F.push([x, 5.35, z, k > 0 ? 0 : Math.PI, 1.7, 1.05, FC[(i * 2 + (k > 0 ? 1 : 0)) % 6]]); }
-  const B = []; for (const k of [1, -1]) for (let i = 0; i < 16; i++) { const q = i / 15, x = k * lerp(ax, ax + 13, q), y = lerp(ay, 6.2, q) - Math.sin(q * Math.PI) * 1.5, z = lerp(az, -6.5, q); B.push([x, y, z, 0, 0.62, 0.7, FC[i % 6]]); }
+  const B = []; if (!o.grid) for (const k of [1, -1]) for (let i = 0; i < 16; i++) { const q = i / 15, x = k * lerp(ax, ax + 13, q), y = lerp(ay, 6.2, q) - Math.sin(q * Math.PI) * 1.5, z = lerp(az, -6.5, q); B.push([x, y, z, 0, 0.62, 0.7, FC[i % 6]]); }
   /* tyres, cones, hills and trees */
-  for (const k of [1, -1]) for (let i = 0; i < 5; i++) for (let j = 0; j < 3 - (i % 2); j++) P(L, new THREE.TorusGeometry(0.36, 0.17, 8, 16), j % 2 ? '#fbfbf7' : '#2a2e36', [k * (ax + 0.2 + i * 0.95), 0.18 + j * 0.34, -6.9], [HP, 0, 0]);
+  for (const k of o.grid ? [] : [1, -1]) for (let i = 0; i < 5; i++) for (let j = 0; j < 3 - (i % 2); j++) P(L, new THREE.TorusGeometry(0.36, 0.17, 8, 16), j % 2 ? '#fbfbf7' : '#2a2e36', [k * (ax + 0.2 + i * 0.95), 0.18 + j * 0.34, -6.9], [HP, 0, 0]);
   for (let i = 0; i < 9; i++) ball(L, 13 + rnd(i) * 9, ['#69ab49', '#5b9c47', '#78b957'][i % 3], [(i - 4) * 19, -8.5, -52 - rnd(i + 4) * 12], [1.5, 0.8, 0.8], 18, 10);
   for (let i = 0; i < 18; i++) { const x = (i - 8.5) * 6.4 + rnd(i) * 3, z = -26 - rnd(i + 6) * 12, k = 1 + rnd(i + 8) * 0.8; rod(L, [x, 0, z], [x, 2.6 * k, z], 0.3, '#7a5233', 6); for (let j = 0; j < 3; j++) ball(L, 1.5 * k, ['#3f8f46', '#4a9e4d', '#367f40'][j], [x + (j - 1) * 0.9 * k, (3 + (j % 2) * 0.9) * k, z + rnd(i + j) * 0.8], undefined, 10, 7); }
   const base = mesh(L, null, !o.lite); g.add(base, mesh(G, glow()));

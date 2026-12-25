@@ -49,6 +49,12 @@ html[lang^="ko"] .cn-num span.go{ font-size:16vh; font-size:min(72cqh, 25cqw, 15
   color:#FFF; background:rgba(8,10,16,.85); padding:0 4px; border-radius:3px; }
 .cn-puff{ position:absolute; left:-7px; bottom:4px; width:10px; height:10px; border-radius:50%; background:rgba(226,230,238,.85); opacity:0; }
 
+/* v2.179.0: the real cars on the start line in 3D (race3d.js, grid): the flat road, karts and lights step aside. The
+   lights keep their room in the column; the 3D ones hang exactly there. */
+.cn-deep{ inset:0; display:none; } #fvCine[data-deep] .cn-deep{ display:block; } .cn-deep canvas{ display:block; width:100%; height:100%; }
+#fvCine[data-deep] .cn-bg, #fvCine[data-deep] .cn-road{ display:none; } #fvCine[data-deep] .cn-lights{ visibility:hidden; }
+#fvCine[data-deep] .cn-shade{ background:linear-gradient(rgba(10,16,40,.34), rgba(10,16,40,.06) 40%, transparent 62%); }
+
 /* a phone on its side: the title left, the lights right, the count between */
 @media (max-height:520px){
   .cn-stack{ flex-direction:row; align-items:stretch; top:max(34px, 10vh); }

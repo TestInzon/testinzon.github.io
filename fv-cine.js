@@ -16,6 +16,7 @@
   function still(){ return typeof sdReducedMotion === "function" ? sdReducedMotion() : !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
   function snd(k, a, b){ try { if (window.TPSfx && TPSfx[k]) return TPSfx[k](a, b); } catch(e){} }
   function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  var deep = false;   // the count is played by the real cars in 3D (race3d.js, grid)
   var root = null, scene = "", timers = [], anims = [], busyUntil = 0, waiting = [];
   function el(){
     if (root) return root;
@@ -37,9 +38,10 @@
     anims.push(a); return a;
   }
   function cut(){
+    if (deep){ deep = false; try { Race3D.lineEnd(); } catch(e){} }
     timers.forEach(clearTimeout); timers = [];
     anims.forEach(function(a){ try { a.cancel(); } catch(e){} }); anims = [];
-    if (root){ root.innerHTML = ""; root.removeAttribute("data-on"); root.removeAttribute("data-scene"); }
+    if (root){ root.innerHTML = ""; root.removeAttribute("data-deep"); root.removeAttribute("data-on"); root.removeAttribute("data-scene"); }
     scene = "";
   }
   function open(name, html){
@@ -64,15 +66,19 @@
     // my own kart on the front row, the rest in seat order behind it
     rs.sort(function(a, b){ return (b.me ? 1 : 0) - (a.me ? 1 : 0); });
     open("count",
-      '<div class="cn-cam"><div class="cn-bg"></div><div class="cn-shade"></div><div class="cn-lines"></div>' +
+      '<div class="cn-cam"><div class="cn-bg"></div><div class="cn-deep"></div><div class="cn-shade"></div><div class="cn-lines"></div>' +
       '<div class="cn-road"><div class="cn-startline"></div></div></div>' +
       '<div class="cn-stack"><div class="cn-top"><span class="cn-ready">' + esc(o.ready) + '</span><span class="cn-ref">' + esc(o.ref) + "</span></div>" +
       '<div class="cn-lights"><i></i><i></i><i></i></div><div class="cn-num"></div></div>' +
       '<div class="cn-bar t"></div><div class="cn-bar b"></div><div class="cn-flash"></div>');
+    root.setAttribute("data-deep", "");
+    try { deep = !!(window.Race3D && Race3D.ok && Race3D.grid && o.racers && Race3D.grid({ box: q(".cn-deep"), rows: o.racers, left: Math.max(600, o.left || 0),
+      lights: function(){ return q(".cn-lights").getBoundingClientRect(); } })); } catch(e){ deep = false; }
+    if (!deep) root.removeAttribute("data-deep");
     var road = q(".cn-road"), rh = road.offsetHeight, rw = road.offsetWidth, rows = rs.length > 1 ? 2 : 1, cols = Math.ceil(rs.length / rows);
     var bar = q(".cn-bar.b").offsetHeight, laneH = (rh - bar - 14) / rows;
     var s = Math.min(laneH / (rows === 1 ? 46 : 52), (rw * .8) / (cols * 60 + 34), 3.4);
-    rs.forEach(function(r, i){
+    if (!deep) rs.forEach(function(r, i){
       var k = document.createElement("div"); k.className = "cn-kart" + (r.me ? " me" : "");
       var lane = rows === 1 ? 0 : (i % 2 ? 0 : 1), col = Math.floor(i / rows);
       k.innerHTML = '<i class="cn-puff"></i>' + kart(r.avatarId) + ((r.me && rs.length > 1) || rs.length <= 4 && rs.length > 1 ? "<b>" + esc(r.name) + "</b>" : "");
@@ -91,7 +97,7 @@
     move(q(".cn-bar.b"), [{ transform: "translateY(101%)" }, { transform: "none" }], { duration: 420 });
     move(q(".cn-ready"), [{ transform: "translateX(-60vw) skewX(-20deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 480, easing: "cubic-bezier(.2,1.3,.4,1)" });
     move(q(".cn-ref"), [{ transform: "translateX(60vw) skewX(-8deg)", opacity: 0 }, { transform: "skewX(-8deg)", opacity: 1 }], { duration: 480, delay: 110, easing: "cubic-bezier(.2,1.3,.4,1)" });
-    move(q(".cn-lights"), [{ transform: "translate(0,-70vh)" }, { transform: "translate(0,0)" }], { duration: 560, delay: 200, easing: "cubic-bezier(.3,1.25,.5,1)" });
+    if (!deep) move(q(".cn-lights"), [{ transform: "translate(0,-70vh)" }, { transform: "translate(0,0)" }], { duration: 560, delay: 200, easing: "cubic-bezier(.3,1.25,.5,1)" });
     if (still()) root.querySelectorAll(".cn-bar").forEach(function(b){ b.style.transform = "none"; });
     snd("clip", "grid", { gain: .42, at: Math.max(0, 5 - left / 1000) });
   }
@@ -100,6 +106,7 @@
     if (n === "ready") return;
     root.querySelectorAll(".cn-lights i").forEach(function(l, i){ l.classList.toggle("on", i < 4 - n); });
     q(".cn-num").innerHTML = "<span>" + n + "</span>";
+    if (deep) try { Race3D.beat(n); } catch(e){}
     snd("clip", "boom", { gain: .7 });
     move(q(".cn-num span"), [{ transform: "scale(2.2) rotate(8deg)", opacity: 0 }, { transform: "scale(.9) rotate(-3deg)", opacity: 1, offset: .5 },
       { transform: "scale(1.05) rotate(0)", offset: .75 }, { transform: "scale(1)", opacity: 1 }], { duration: 380, easing: "ease-out" });
@@ -113,6 +120,7 @@
     snd("stopClip", "grid"); snd("clip", "launch", { gain: .75 });
     if (scene !== "count"){ open("count", '<div class="cn-cam"><div class="cn-lines"></div></div><div class="cn-stack"><div class="cn-num"></div></div><div class="cn-flash"></div>'); }
     root.setAttribute("data-scene", "go"); scene = "go";
+    if (deep){ try { Race3D.launch(); } catch(e){} move(q(".cn-deep"), [{ opacity: 1 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration: 360, easing: "linear" }); later(function(){ if (deep){ deep = false; try { Race3D.lineEnd(); } catch(e){} } }, 380); }
     q(".cn-num").innerHTML = '<span class="go">' + esc(text) + "</span>";
     // a still card, but never in front of the box: only the word stays
     if (still()){ root.querySelectorAll("#fvCine > :not(.cn-stack), .cn-top, .cn-lights").forEach(function(c){ c.style.display = "none"; }); later(cut, 650); return; }

@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.179.0] — 2026-12-25 AEDT — 3, 2, 1 with the real cars, in 3D
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.178.0). **Asked by:** the owner, 25 Dec 2026: "during that 3, 2, 1 countdown … it wasn't the 3D models being there and the 3D camera direction being shown. It was like the 2D avatar being shown". **Files:** race3d.js, fv-cine.js, fv-cine.css, race-bar.js, podium3d-places.js, fast-victorious.html, tests/check-v21790.js (NEW), check-v21360, check-v21430. EN + KO, Fast & Victorious, rooms and alone.
+
+- **The racers' own cars line up on the start line** in front of the grandstands, the same place the winner podium stands in. The camera sweeps along the row, past every face, and settles in front of your own car. The start lights come down over the line, one more for each number, and turn green at GO!, when everybody shoots off.
+- **Names** stand in front of each car in the race's one style, with the arrow on your own.
+- **Nothing is longer.** The words, the numbers and the moment you can type are the same as before; the picture is gone 0.4 seconds after GO!. The lights hang exactly in the room the words leave them, on every screen.
+- **Ready ahead or not at all.** It is made in the lobby (or while you choose verses alone), drawn a few times and timed. A device that isn't ready or is slow keeps the flat grid. Reduced motion shows a still picture.
+- **Stamp the Word** keeps its own count.
+- **Check:** check-v21790 runs the camera for 1 to 10 cars on eight screens: your own car, face to name, stands clear of the number.
+
+---
+
 ## 🚀 [2.178.0] — 2026-12-25 AEDT — Impostor: its words leave room for a second impostor
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026, on the first of the three steps on Impostor's front page: "impostor(s)", "so that they know that there could be more than one". **Files:** app-common.js, impostor.html, impostor-cine.js, impostor-rounds.js, home.html, tests/check-v21780.js. No Firebase change.
