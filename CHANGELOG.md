@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.170.0] — 2026-12-25 AEDT — Bots that type like people
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.169.0). **Asked by:** the owner, 25 Dec 2026, yes to slowing down the bots in Fast & Victorious after one ran 200 words ahead on a phone. **Files:** fast-victorious.html, tests/check-v21700.js (NEW). EN + KO.
+
+- **New speeds, words a minute:** easy 20 (was 25), medium 30 (was 40), hard 45 (was 60). 200 words take 10:00, 6:40 and 4:27; before, 8:00, 5:00 and 3:20.
+- **Korean:** 19, 28 and 42, the same share of an average Korean typist.
+- **What they are measured by:** an average player reciting types about 31 words a minute on a phone and 42 at a keyboard (29 and 40 in Korean). So medium is an average phone, hard a little quicker than an average keyboard.
+- **The clocks still fit:** medium and hard finish inside the target time. When somebody quick finishes first, the easy bot can run out of time and hands in what it has, as a person would.
+- **Achievements:** none is for beating a bot. Eats in haste! (first to finish, 90% or more) is within an average player's reach against easy and medium.
+- Accuracy, scoring and Stamp the Word's bots are unchanged. No Firebase change.
+
+---
+
 ## 🚀 [2.169.0] — 2026-12-25 AEDT — Every page counts its visits, with countries, and says nothing private
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.168.0). **Asked by:** the owner, 25 Dec 2026: to see each day "which country every person is coming from", for free, on "all the pages from home to the child pages", without an email in the code, and kept longer than six months: "let's do goat counter then". **Files:** visits.js (NEW), all pages, app-common.js, firebase-config.js, tools/visits.html (NEW, for us only), tests/check-v21690.js (NEW), tests/limits.js, check-v2-scripts.js, check-v2581.js, check-v2680.js, check-v2731.js, check-v2780.js. No words or looks changed. **No Firebase change.**
