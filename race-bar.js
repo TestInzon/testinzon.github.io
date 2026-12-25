@@ -91,7 +91,8 @@ const RaceMotion = (function(){
     if (!s) return { x: 0, v: 0, a: 0, born: now };
     const t = Math.max(0, (now - s.t) / 1000), A = s.x - s.tgt, B = s.v + W * A, e = Math.exp(-W * t);
     const x = s.tgt + (A + B * t) * e, v = (B - W * (A + B * t)) * e;
-    if (Math.abs(x - s.tgt) < 0.0003 && Math.abs(v) < 0.0005) return { x: s.tgt, v: 0, a: 0, born: s.born };
+    if (Math.abs(x - s.tgt) < 0.000002 && Math.abs(v) < 0.000004)   /* finer than a word of the longest passage */
+      return { x: s.tgt, v: 0, a: 0, born: s.born };
     return { x: x, v: v, a: W * W * (s.tgt - x) - 2 * W * v, born: s.born };
   }
   function set(id, p, now){
@@ -105,6 +106,47 @@ const RaceMotion = (function(){
   }
   return { set: set, at: at, drop: function(id){ delete all[id]; } };
 })();
+/* v2.151.0 (the owner, 25 Dec 2026: "when I'm typing the words, I don't see the
+   character models moving forward … it didn't move at all"; and of a bot 200
+   words ahead, "his car's not moving"). Two causes, both roads:
+   · A narrow screen shows a part of the road, and that part travelled along
+     with the cars: they stood still on the screen while the road slid by. Now
+     the picture stands still and the cars move through it; it moves on when
+     the player's own car nears the edge.
+   · One road of a fixed length stood for the whole passage, so in whole
+     chapters a word was less than a dot. A long passage has a longer road now
+     (rrgRoadLen), and whoever is out of the picture has a tag at its edge. */
+function rrgRaceFrame(f, me, lo, hi, o){
+  // its width never changes: a picture that zooms out draws a car backwards while its player types
+  const need = hi - lo + o.tail + o.nose, span = o.span;
+  let a = f ? f.a : lo - o.tail;
+  if (me + o.nose > a + span || me - o.tail < a || (need <= span * 0.7 && (hi + o.nose > a + span || lo - o.tail < a))){
+    a = lo - o.tail;
+    if (me + o.nose > a + span * 0.7) a = me - o.tail;   // room for a few dozen words before it moves again
+  }
+  return { a: Math.max(o.min, Math.min(a, o.top - span)), span: span };
+}
+/* How long the flat road is, in pixels, beside the width there is to show it. */
+function rrgRoadLen(view, total, slim){
+  const least = slim ? view / 0.3 : view, all = (total || 0) * 8;
+  return slim ? Math.max(least, all) : (total || 0) * 5 <= view ? view : Math.max(all, view * 1.3);
+}
+/* Whoever is out of the picture: their face at the edge, and by how many words.
+   a, b: the part of the road that shows, 0 to 1. */
+function rrgEdges(box, rows, total, a, b){
+  let el = box._edges;
+  if (!el){ el = box._edges = document.createElement("div"); el.className = "rb-edges"; el.setAttribute("aria-hidden", "true"); el.innerHTML = '<div data-side="l"></div><div data-side="r"></div>'; box.appendChild(el); }
+  const me = (rows || []).filter(function(r){ return r.me; })[0], w = function(r){ return Math.round((r.finished ? 1 : r.p) * total); };
+  [["l", function(r){ return r.p < a; }, -1], ["r", function(r){ return r.p > b; }, 1]].forEach(function(side, n){
+    const out = (rows || []).filter(function(r){ return !r.me && side[1](r); }).sort(function(x, y){ return (x.p - y.p) * side[2]; });
+    const html = out.slice(0, 3).map(function(r){
+      const av = avatarById(r.avatarId) || avatarById(DEFAULT_AVATAR_ID), d = me && !r.team ? Math.abs(w(r) - w(me)) : 0;
+      return '<span class="rb-edge' + (r.team ? " tm-" + r.team : "") + '">' + (av ? '<img alt="" src="' + av.src + '">' : "") + (d ? "<b>" + (side[2] > 0 ? "+" : "−") + d + "</b>" : "") + "</span>"; }).join("") +
+      (out.length > 3 ? '<span class="rb-edge rb-more"><b>' + (out.length - 3) + "</b></span>" : "");
+    const col = el.children[n];
+    if (col._html !== html){ col._html = html; col.innerHTML = html; }
+  });
+}
 const sdRaceAnim = (function(){
   const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const shells = new Set();
@@ -115,6 +157,7 @@ const sdRaceAnim = (function(){
   }
   function set(m, p){
     const s = st(m);
+    if (p > s.tgt + 1e-6 && s.x !== null) s.kick = 1;   // v2.151.0: every word gives the car a push, however long the passage
     s.tgt = Math.max(0, Math.min(1, p));
     RaceMotion.set(m._id, s.tgt, performance.now());
     if (s.x === null || reduce){ s.x = reduce ? s.tgt : RaceMotion.at(m._id, performance.now()).x; m.style.setProperty("--p", String(Math.round(s.x * 1000) / 1000)); }
@@ -144,6 +187,7 @@ const sdRaceAnim = (function(){
     const byT = Math.min(1.5, Math.abs(apx) * 0.0016);           // suspension sinks under load
     const ba = 260 * (byT - s.by) - 10 * s.byV; s.byV += ba * dt; s.by += s.byV * dt;
     if (s.by < -1.2){ s.by = -1.2; s.byV = 0; }                  // the body stays on its wheels
+    s.kick = Math.max(0, (s.kick || 0) - dt * 3.2);
     draw(m, s);
   }
   // v2.93.1: straight onto the pieces that move, and only when they moved.
@@ -159,22 +203,33 @@ const sdRaceAnim = (function(){
       m._pc.ks = m._pc.wheels.map(function(w){ return parseFloat(w.style.getPropertyValue("--k")) || 9; });
     }
     const cam = m._cam;
-    put(m, "translateX(" + ((cam ? (s.x - cam.a) / (cam.b - cam.a) : s.x) * 100).toFixed(2) + "%)");
-    put(m._pc.body, "translateY(" + s.by.toFixed(1) + "px) rotate(" + s.lean.toFixed(1) + "deg) scale(" +
+    const at = cam ? (s.x - cam.a) / (cam.b - cam.a) : s.x, off = !!cam && (at < -0.03 || at > 1.04);
+    if (m._off !== off){ m._off = off; m.style.visibility = off ? "hidden" : ""; }
+    put(m, "translateX(" + ((off ? 0 : at) * 100).toFixed(2) + "%)");
+    const kick = Math.sin((s.kick || 0) * Math.PI);
+    put(m._pc.body, "translate(" + (kick * 4).toFixed(1) + "px," + (s.by - kick * 1.5).toFixed(1) + "px) rotate(" + (s.lean - kick * 5).toFixed(1) + "deg) scale(" +
       (1 + s.sq * 0.45).toFixed(2) + "," + (1 - s.sq * 0.6).toFixed(2) + ")");
     m._pc.wheels.forEach(function(w, i){ put(w, "rotate(" + (s.rot * m._pc.ks[i]).toFixed(0) + "deg)"); });
   }
-  // v2.131.0: on the slim road the camera follows the pack, as the 3D race
-  // does on a phone; the whole road there put ten cars on one spot.
+  // v2.131.0: the slim road shows a part of the road, as the 3D race does on a
+  // phone; the whole of it there put ten cars on one spot.
   function camera(shell, track, slim, dt, now){
     const ms = shell._markers || {}, ids = Object.keys(ms);
-    if (!slim){ if (shell._cam){ shell._cam = null; ids.forEach(function(id){ ms[id]._cam = null; }); const f = track.querySelector(".rb-finish"); if (f) f.style.transform = ""; } return; }
+    const view = Math.max(1, track.clientWidth - 62), total = shell._total || 0, len = rrgRoadLen(view, total, slim), far = len > view + 1;
+    if (shell.classList.contains("rb-far") !== far) shell.classList.toggle("rb-far", far);
+    if (!far){ if (shell._cam){ shell._cam = shell._frame = null; ids.forEach(function(id){ ms[id]._cam = null; }); const f = track.querySelector(".rb-finish"); if (f) f.style.transform = ""; rrgEdges(track, [], 1, 0, 1); ids.forEach(function(id){ ms[id].style.visibility = ""; ms[id]._off = false; }); } return; }
     let lo = 1, hi = 0;
     ids.forEach(function(id){ const x = RaceMotion.at(id, now).x; lo = Math.min(lo, x); hi = Math.max(hi, x); });
     if (!ids.length) lo = 0;
-    const b = Math.min(1, Math.max(hi + 0.08, lo + 0.26)), a = Math.max(0, Math.min(lo - 0.03, b - 0.3));
+    const mine = ids.filter(function(id){ return ms[id].classList.contains("is-me"); })[0];
+    const was = shell._frame, f = shell._frame = rrgRaceFrame(was, (mine ? RaceMotion.at(mine, now).x : hi) * len, lo * len, hi * len,
+      { span: view, tail: 12, nose: 10, min: 0, top: len });
+    const a = f.a / len, b = (f.a + f.span) / len, moved = !was || was.a !== f.a || was.span !== f.span;
     const c = shell._cam || (shell._cam = { a: a, b: b }), k = Math.min(1, dt * 2.5);
     c.a += (a - c.a) * k; c.b += (b - c.b) * k;
+    if (moved) c.now = false;
+    if (!c.now && Math.abs(c.a - a) + Math.abs(c.b - b) < 0.02 * (b - a)){ c.now = true; if (!slim && shell._rows) sdRaceLabels(track, shell._rows, ms); }
+    if (now - (shell._edgeAt || 0) > 200){ shell._edgeAt = now; rrgEdges(track, shell._rows, total, c.a - 0.03 * (c.b - c.a), c.b + 0.04 * (c.b - c.a)); }
     ids.forEach(function(id){ ms[id]._cam = c; });
     const px = (track.clientWidth - 62) / (c.b - c.a);
     if (!shell._dash){ shell._dash = document.createElement("i"); shell._dash.className = "rb-dash"; track.insertBefore(shell._dash, track.firstChild); }
@@ -188,7 +243,7 @@ const sdRaceAnim = (function(){
       if (shell.hidden || !shell.isConnected || !shell.offsetParent){ shells.delete(shell); return; }
       const track = shell.querySelector(".rb-track"); if (!track) return;
       const slim = shell.classList.contains("rb-slim");
-      const road = Math.max(1, track.clientWidth - 62) / (slim && shell._cam ? shell._cam.b - shell._cam.a : 1);
+      const road = Math.max(1, track.clientWidth - 62) / (shell._cam ? shell._cam.b - shell._cam.a : 1);
       camera(shell, track, slim, dt, now);
       Object.keys(shell._markers || {}).forEach(function(id){ step(shell._markers[id], dt, road, now); });
       any = true;
@@ -209,6 +264,7 @@ const sdRaceAnim = (function(){
    already placed in that row by 4px and stays on the road. Never fully
    free (a ten-seat pile-up): the least-overlapping spot. Same in every
    language; tests/check-v2592.js holds it. */
+function rrgSeenAt(m, p){ const c = m && m._cam; return c ? (p - c.a) / (c.b - c.a) : p; }   // 0 to 1 across the picture
 function sdRaceLabels(track, rows, markers){
   const W = track.clientWidth;
   if (!W) return;
@@ -221,10 +277,13 @@ function sdRaceLabels(track, rows, markers){
       const m = markers[r.id]; if (!m) return;
       const nm = m.querySelector(".rb-name"); if (!nm) return;
       const w = nm.offsetWidth || 80;
-      const mx = 2 + Math.max(0, Math.min(1, r.p)) * road;
-      const flip = r.p > 0.8;
+      const at = rrgSeenAt(m, r.p);
+      if (at < -0.03 || at > 1.04) return;   // out of the picture: a tag at the edge says so
+      const mx = 2 + Math.max(0, Math.min(1, at)) * road;
+      const flip = at > 0.8;
+      nm.style.left = flip ? "auto" : "0"; nm.style.right = flip ? "0" : "auto";
       const x0 = flip ? mx + 48 - w : mx;
-      const dir = r.p > 0.5 ? -1 : 1;
+      const dir = at > 0.5 ? -1 : 1;
       const cols = [0, dir, 2 * dir, -dir, -2 * dir];
       let best = null;
       for (let row = 0; row < 3 && !(best && best.over === 0); row++){
@@ -252,7 +311,7 @@ function sdRaceLabels(track, rows, markers){
       // over the vehicles (or on top of another name) steps out until there
       // is room. The faces still show who is who.
       const cars = best.row === 2 && inLane.some(function(o){
-        const ox = 2 + Math.max(0, Math.min(1, o.p)) * road;
+        const ox = 2 + Math.max(0, Math.min(1, rrgSeenAt(markers[o.id], o.p))) * road;
         return best.left < ox + 50 && best.right > ox + 2; });
       // Two label-widths off, a slow starter's name stood by the finish line.
       const hide = !r.me && (cars || best.over > 0 || Math.abs(best.dx) > w * 1.6);
@@ -310,9 +369,6 @@ function rrgRaceBarPaint(shell, rows){
     if (nm.textContent !== r.name + tag) nm.innerHTML = '<span class="rb-nm">' + escapeHTML(r.name) + '</span><span class="rb-pc">' + tag + "</span>";
     /* Near the finish the label right-aligns to the
        cluster instead of running off the road's edge. */
-    const flip = r.p > 0.8;
-    nm.style.left = flip ? "auto" : "0";
-    nm.style.right = flip ? "0" : "auto";
   });
   Object.keys(shell._markers).forEach(function(id){
     if (!seen[id]){ shell._markers[id].remove(); delete shell._markers[id]; }
@@ -348,7 +404,7 @@ function rrgRacePaint(shell, rows, total){
   const room = typeof mpState === "undefined" ? null : mpState.room, round = room ? String(room.startedAt) : "";
   if (!shell.offsetParent) shell._round = "";
   else if (shell._round !== round){ shell._round = round; shell._deep = !!(window.Race3D && window.Race3D.ok && window.Race3D.ready(rows)); }
-  if (!slim && shell._round && shell._deep && window.Race3D.ok && window.Race3D.paint(shell, rows)) return;
+  if (!slim && shell._round && shell._deep && window.Race3D.ok && window.Race3D.paint(shell, rows, total)) return;
   shell.classList.remove("r3d");
   rrgRaceBarPaint(shell, rows);
 }
@@ -371,7 +427,7 @@ function rrgRaceWarm(room){
   if (!free()) return;
   const rows = mpPlayerEntries(room).filter(function(p){ return !p.heldOut; }).map(function(p){
     return { id: p.playerId, name: p.name || RRG.t("shell.player"), avatarId: p.avatarId || "", me: p.playerId === mpState.playerId, team: typeof TPTeams !== "undefined" && TPTeams.on(room) ? TPTeams.of(room, p.playerId) : 0 }; });
-  if (rows.length >= 2) window.Race3D.warm(rows, free);
+  if (rows.length >= 2) window.Race3D.warm(rows, free, typeof stRaceTotal === "function" ? stRaceTotal(room) : typeof sdRaceTotal === "function" ? sdRaceTotal() : 0);
 }
 if (typeof document !== "undefined" && document.addEventListener) setInterval(function(){
   if (typeof mpState !== "undefined" && mpState.active) rrgRaceWarm(mpState.room); }, 1500);

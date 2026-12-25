@@ -7,7 +7,7 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.150.0';
+import { loadCharacter } from './characters3d.js?v=2.151.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -529,16 +529,22 @@ function decalTex(name, th) {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
-function nameTex(label, col, me, mine) {
+// v2.151.0 (the owner: "the name formatting behind the car models are differently
+// formatted between myself and the bot"): one style for everybody, white with
+// the car's or the team's colour round it. Your own has a small gold arrow.
+function nameTex(label, col, me) {
   const cv = document.createElement('canvas'); cv.width = 640; cv.height = 200;
   const x = cv.getContext('2d'); let txt = String(label).toUpperCase();
   let fs = 150; x.font = '800 ' + fs + 'px "Baloo 2", system-ui, sans-serif';
-  while (fs > 60 && x.measureText(txt).width > 600) { fs -= 8; x.font = '800 ' + fs + 'px "Baloo 2", system-ui, sans-serif'; }
+  const W = me ? 520 : 600;   // room for the arrow
+  while (fs > 60 && x.measureText(txt).width > W) { fs -= 8; x.font = '800 ' + fs + 'px "Baloo 2", system-ui, sans-serif'; }
   /* v2.97.0: at its smallest size a 20-letter name is still too wide (Korean letters twice over) and lost its beginning: end it with … */
-  if (x.measureText(txt).width > 600) { let n = txt.length; while (n > 1 && x.measureText(txt.slice(0, n) + '…').width > 600) n--; txt = txt.slice(0, n).trim() + '…'; }
+  if (x.measureText(txt).width > W) { let n = txt.length; while (n > 1 && x.measureText(txt.slice(0, n) + '…').width > W) n--; txt = txt.slice(0, n).trim() + '…'; }
   x.textAlign = 'right'; x.textBaseline = 'middle'; x.lineJoin = 'round';
-  x.lineWidth = 26; x.strokeStyle = me ? '#f2c230' : col; x.strokeText(txt, 620, 108);
-  x.fillStyle = me ? '#1d2029' : mine ? '#ffe680' : '#ffffff'; x.fillText(txt, 620, 108);
+  x.lineWidth = 26; x.strokeStyle = col; x.strokeText(txt, 620, 108);
+  x.fillStyle = '#ffffff'; x.fillText(txt, 620, 108);
+  if (me) { const r = 620 - Math.min(600, x.measureText(txt).width) - 26, h = fs * 0.24;
+    if (r > h * 1.7) { x.beginPath(); x.moveTo(r - h * 1.5, 100 - h); x.lineTo(r, 100); x.lineTo(r - h * 1.5, 100 + h); x.closePath(); x.lineWidth = 16; x.strokeStyle = '#101318'; x.stroke(); x.fillStyle = '#ffc62e'; x.fill(); } }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 const cache = {};
@@ -642,43 +648,81 @@ function updateMarks(dt) {
 const TRACK_START = 0, TRACK_LEN = 60, X0 = -14, X1 = 72, LANE_W = 2.5, GARAGE_X = -5.3, BAY0 = -13, BAY1 = -3.2;
 const startLights = []; let trackD = 0;
 let trackGroup = null;
-function buildTrack(lanes) {
-  if (trackGroup) { scene.remove(trackGroup); trackGroup.traverse(o => { o.geometry?.dispose?.(); if (o.material?.map) o.material.map.dispose(); }); }
-  const g = new THREE.Group(), D = lanes * LANE_W + 1.2, len = X1 - X0;
-  const cv = document.createElement('canvas'); const ppu = 24;
+/* v2.151.0: how long the road is, in metres of the scene. A short passage has
+   the whole of it in the picture on a computer, as always; in a long one every
+   word is worth nearly a metre, or 200 words were less than a car's length. */
+let LEN = TRACK_LEN, words = 0;
+const lenFor = total => !(total > 66) ? TRACK_LEN : 18.4 + 24 * Math.ceil((total * 0.9 - 18.4) / 24);
+let scenery = [], signs = new Map();
+function paintRoad(u0, u1, D, lanes, o) {
+  const len = u1 - u0, cv = document.createElement('canvas'), ppu = 24;
   cv.width = Math.min(4096, Math.round(len * ppu)); cv.height = Math.round(D * ppu);
-  const x = cv.getContext('2d'), sx = cv.width / len, sy = cv.height / D, X = u => (u - X0) * sx, Z = v => v * sy;
+  const x = cv.getContext('2d'), sx = cv.width / len, sy = cv.height / D, X = u => (u - u0) * sx, Z = v => v * sy;
   x.fillStyle = '#59616e'; x.fillRect(0, 0, cv.width, cv.height);
-  for (let i = 0; i < 2500; i++) { x.fillStyle = Math.random() < .5 ? '#626b78' : '#525a66'; x.fillRect(Math.random() * cv.width, Math.random() * cv.height, 2, 2); }
-  x.fillStyle = '#aab3bd'; x.fillRect(X(X0), 0, X(BAY1) - X(X0), cv.height);
-  for (let i = 0; i < 900; i++) { x.fillStyle = Math.random() < .5 ? '#b5bec7' : '#9fa8b2'; x.fillRect(X(X0) + Math.random() * (X(BAY1) - X(X0)), Math.random() * cv.height, 2, 2); }
-  x.fillStyle = '#f2c230'; for (let l = 0; l <= lanes; l++) x.fillRect(X(BAY0), Z(0.6 + l * LANE_W - 0.6) - 3, X(BAY1) - X(BAY0), 6);
+  for (let i = 0; i < len * 29; i++) { x.fillStyle = Math.random() < .5 ? '#626b78' : '#525a66'; x.fillRect(Math.random() * cv.width, Math.random() * cv.height, 2, 2); }
+  if (o.start) {
+    x.fillStyle = '#aab3bd'; x.fillRect(0, 0, X(BAY1), cv.height);
+    for (let i = 0; i < 900; i++) { x.fillStyle = Math.random() < .5 ? '#b5bec7' : '#9fa8b2'; x.fillRect(Math.random() * X(BAY1), Math.random() * cv.height, 2, 2); }
+    x.fillStyle = '#f2c230'; for (let l = 0; l <= lanes; l++) x.fillRect(X(BAY0), Z(0.6 + l * LANE_W - 0.6) - 3, X(BAY1) - X(BAY0), 6);
+  }
   x.fillStyle = '#ffffff';
   x.fillRect(0, Z(0.25), cv.width, 4); x.fillRect(0, Z(D - 0.25) - 4, cv.width, 4);
-  for (let l = 1; l < lanes; l++) for (let u = X0; u < X1; u += 2.4) x.fillRect(X(u), Z(0.6 + l * LANE_W) - 1.5, 1.2 * sx, 3);
-  x.fillRect(X(TRACK_START) - 3, Z(0.25), 6, Z(D - 0.5));
-  const cs = 0.45;
-  for (let c = 0; c < 3; c++) for (let r = 0; r * cs < D - 0.5; r++) {
-    x.fillStyle = (c + r) % 2 ? '#111' : '#fff';
-    x.fillRect(X(TRACK_START + TRACK_LEN) + c * cs * sx, Z(0.25 + r * cs), cs * sx + 1, cs * sy + 1);
-  }
-  x.fillStyle = 'rgba(255,255,255,.5)'; x.font = `800 ${Math.round(sy * 0.9)}px "Baloo 2",sans-serif`;
-  for (const q of [25, 50, 75]) x.fillText(q + '%', X(TRACK_START + TRACK_LEN * q / 100) - sy * 0.7, Z(D) - 6);
+  for (let l = 1; l < lanes; l++) for (let u = u0; u < u1 - 0.1; u += 2.4) x.fillRect(X(u), Z(0.6 + l * LANE_W) - 1.5, 1.2 * sx, 3);
+  if (o.start) x.fillRect(X(TRACK_START) - 3, Z(0.25), 6, Z(D - 0.5));
+  if (o.finish) { const cs = 0.45;
+    for (let c = 0; c < 3; c++) for (let r = 0; r * cs < D - 0.5; r++) {
+      x.fillStyle = (c + r) % 2 ? '#111' : '#fff';
+      x.fillRect(X(TRACK_START + LEN) + c * cs * sx, Z(0.25 + r * cs), cs * sx + 1, cs * sy + 1);
+    } }
+  if (o.quarters) { x.fillStyle = 'rgba(255,255,255,.5)'; x.font = `800 ${Math.round(sy * 0.9)}px "Baloo 2",sans-serif`;
+    for (const q of [25, 50, 75]) x.fillText(q + '%', X(TRACK_START + LEN * q / 100) - sy * 0.7, Z(D) - 6); }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(len, D).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex }));
-  road.position.set(X0 + len / 2, 0, D / 2 - 0.6); g.add(road);
+  return tex;
+}
+function roadPiece(g, u0, u1, D, tex) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(u1 - u0, D).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex }));
+  m.position.set((u0 + u1) / 2, 0, D / 2 - 0.6); g.add(m);
+}
+/* What a long road needs only near the camera goes along with it, in whole
+   steps of its own pattern, so nobody sees it move; and every 25 words their
+   number stands on the road. */
+function dress(a, b) {
+  for (const s of scenery) { const x = s.free ? (a + b) / 2 : clamp(Math.floor((a - 40 - s.from) / s.step) * s.step, 0, Math.max(0, Math.ceil((LEN + 60 - s.to) / s.step) * s.step)); if (s.o.position.x !== x + (s.at || 0)) s.o.position.x = x + (s.at || 0); }
+  if (LEN === TRACK_LEN || !trackGroup) return;
+  const one = LEN / words, from = Math.max(1, Math.ceil((a - 4) / one / 25)), to = Math.min(Math.floor((words - 1) / 25), Math.floor((b + 4) / one / 25));
+  for (const [n, m] of signs) if (n < from || n > to) { trackGroup.remove(m); m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); signs.delete(n); }
+  for (let n = from; n <= to; n++) if (!signs.has(n)) {
+    const cv = document.createElement('canvas'); cv.width = 128; cv.height = 48; const x = cv.getContext('2d');
+    x.fillStyle = 'rgba(255,255,255,.62)'; x.font = '800 44px "Baloo 2",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n * 25, 64, 27);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    m.position.set(n * 25 * one, 0.012, trackD - 1.75); trackGroup.add(m); signs.set(n, m);
+  }
+}
+function buildTrack(lanes) {
+  if (trackGroup) { scene.remove(trackGroup); trackGroup.traverse(o => { o.geometry?.dispose?.(); if (o.material?.map) o.material.map.dispose(); }); }
+  scenery = []; signs = new Map();
+  const g = new THREE.Group(), D = lanes * LANE_W + 1.2, far = LEN > TRACK_LEN, len = far ? 144 : X1 - X0, end = X0 + len;
+  if (!far) roadPiece(g, X0, X1, D, paintRoad(X0, X1, D, lanes, { start: true, finish: true, quarters: true }));
+  else {
+    const m0 = X0 + 26.4, m1 = LEN - 6;   // whole dashes, and whole pieces of 24, between the start and the finish
+    roadPiece(g, X0, m0, D, paintRoad(X0, m0, D, lanes, { start: true }));
+    const mid = paintRoad(0, 24, D, lanes, {}); mid.wrapS = THREE.RepeatWrapping; mid.repeat.x = Math.round((m1 - m0) / 24); roadPiece(g, m0, m1, D, mid);
+    roadPiece(g, m1, LEN + 12, D, paintRoad(m1, LEN + 12, D, lanes, { finish: true }));
+  }
   const grass = new THREE.Mesh(new THREE.PlaneGeometry(600, 400).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#86c95c' }));
   grass.position.set(30, -0.02, 0); g.add(grass);
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(600, 160).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#3fb6e8' }));
   sea.position.set(30, 0.01, -110); g.add(sea);
   const sand = new THREE.Mesh(new THREE.PlaneGeometry(600, 8).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#f3dfa6' }));
   sand.position.set(30, 0, -27); g.add(sand);
+  if (far) for (const o of [grass, sea, sand]) scenery.push({ o, free: true });
   const nk = Math.ceil(len / 1.2) * 2, kerb = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 0.14, 0.4), new THREE.MeshLambertMaterial({ color: 0xffffff }), nk);
   let k = 0;
-  for (const zz of [-0.8, D - 0.4]) for (let u = X0; u < X1 - 0.1; u += 1.2, k++) {
+  for (const zz of [-0.8, D - 0.4]) for (let u = X0; u < end - 0.1; u += 1.2, k++) {
     kerb.setMatrixAt(k, tmpM.makeTranslation(u + 0.6, 0.07, zz)); kerb.setColorAt(k, tmpC.set(k % 2 ? '#e8414f' : '#ffffff'));
   }
-  g.add(kerb);
+  g.add(kerb); if (far) { kerb.frustumCulled = false; scenery.push({ o: kerb, from: X0, to: end, step: 2.4 }); }
   const nt = 26, trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.25, 2.2, 8), new THREE.MeshLambertMaterial({ color: '#8a5a33' }), nt);
   const crown = new THREE.InstancedMesh(new THREE.SphereGeometry(1.4, 12, 8), new THREE.MeshLambertMaterial({ color: '#3f9a46' }), nt);
   for (let i = 0; i < nt; i++) {
@@ -687,6 +731,7 @@ function buildTrack(lanes) {
     crown.setMatrixAt(i, tmpM.compose(new THREE.Vector3(tx, 2.7 * s, tz), tmpQ.identity(), new THREE.Vector3(s * 1.1, s * 0.9, s * 1.1)));
   }
   g.add(trunk, crown);
+  if (far) for (const o of [trunk, crown]) { const p = len + 16; o.frustumCulled = false; const o2 = o.clone(); g.add(o2); for (const [q, at] of [[o, 0], [o2, p]]) scenery.push({ o: q, from: X0 + 20, to: X0, step: p, at }); }
   // pit garages: back wall, bay dividers, a canopy at the back
   const wallM = new THREE.MeshLambertMaterial({ color: '#e4ebf1' }), blueM = new THREE.MeshLambertMaterial({ color: '#1874B4' }), redM = new THREE.MeshLambertMaterial({ color: '#e8414f' });
   const z0 = -0.6, z1 = D - 0.6, zc = (z0 + z1) / 2, zl = z1 - z0;
@@ -791,7 +836,7 @@ class Car {
       this.who = c; this.ride.add(c.root); c.pose('drive', { instant: true }); this.hop = 1;
     }, plain);
     /* v2.138.0: with teams the name is in the team's colour; mine has the lighter letters */
-    const nt = nameTex(label || ch.name, team === 1 ? '#1450C8' : team === 2 ? '#B87400' : ch.tag, me && !team, me);
+    const nt = nameTex(label || ch.name, team === 1 ? '#1450C8' : team === 2 ? '#B87400' : ch.tag, me);
     const nm = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.16).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ map: nt, transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
     nm.position.set(-5.0, 0.03, 0); this.root.add(nm);
@@ -815,6 +860,7 @@ class Car {
   setProgress(p) {
     p = clamp(p, 0, 1); motion().set(this.id, p, performance.now());
     if (p < this.p - 0.001) { this.feel('wordWrong'); this.shakeV += 6; this.yawV += (Math.random() < .5 ? -1 : 1) * 0.5; }
+    if (p > this.p + 1e-6) { this.kick = 1; this.puff = (this.puff || 0) + 2; }   // v2.151.0: every word gives the car a push, however long the passage
     if (p >= 1 && this.p < 1) { this.cheerT = 2.6; SOUND.finish(this); this.feel('finish'); }
     this.p = p;
   }
@@ -832,9 +878,9 @@ class Car {
     const m = motion().at(this.id, t * 1000), sec = (t * 1000 - m.born) / 1000 - 0.25 - this.lane * 0.05;
     const garage = m.x > 0.02 && sec < 0 ? 0 : (GARAGE_X - TRACK_START) * (sec <= 0 ? 1 : Math.max(0, 1 - sec / 0.9) ** 2);
     const vPrev = this.v, was = this.x;
-    this.x = TRACK_START + m.x * TRACK_LEN + garage;
-    this.v = clamp(m.v * TRACK_LEN + (garage && sec > 0 ? 5 * (1 - sec / 0.9) : 0), -9, 12);
-    let a = clamp(m.a * TRACK_LEN * 0.22, -15, 7.5);
+    this.x = TRACK_START + m.x * LEN + garage;
+    this.v = clamp(m.v * LEN + (garage && sec > 0 ? 5 * (1 - sec / 0.9) : 0), -9, 12);
+    let a = clamp(m.a * LEN * 0.22, -15, 7.5);
     const braking = this.v * a < 0 && Math.abs(this.v) > 0.4;
     if (!braking) a = Math.max(a, -5.5);
     this.a = a; const vd = this.v + a * 0.2;
@@ -861,7 +907,8 @@ class Car {
     this.yawV += -this.yaw * 30 * dt - this.yawV * 5 * dt; this.yaw += this.yawV * dt;
     this.tiltV += (this.pitch * 1.6 - this.tilt) * 60 * dt - this.tiltV * 6 * dt; this.tilt += this.tiltV * dt;
     this.shakeV += -this.shake * 90 * dt - this.shakeV * 7 * dt; this.shake += this.shakeV * dt;
-    this.body.position.y = this.bob; this.body.rotation.z = this.pitch;
+    this.kick = CALM ? 0 : Math.max(0, (this.kick || 0) - dt * 3.2); const push = Math.sin(this.kick * Math.PI);
+    this.body.position.x = push * 0.45; this.body.position.y = this.bob + push * 0.06; this.body.rotation.z = this.pitch + push * 0.07;
     this.yawG.rotation.y = this.yaw;
     for (const f of this.front) f.rotation.y = -this.yaw * 1.4;
     this.head.rotation.y = -0.42 + this.shake * 0.1; this.head.rotation.z = this.tilt * 0.6 + Math.sin(t * 2 + this.lane) * 0.015;
@@ -992,27 +1039,50 @@ const SOUND = {
 const CHAR_BY_AVATAR = { dolphin: 'finn', wombat: 'wommy', turtle: 'lumi', cockatoo: 'koki', koala: 'koda', platypus: 'paddy', kookaburra: 'kiki', magpie: 'maggie', kangaroo: 'roo', wallaby: 'wally' };
 const charFor = id => CHARS.find(c => c.key === (CHAR_BY_AVATAR[id] || 'finn')) || CHARS[0];
 const style = document.createElement('style');
-style.textContent = '.racebar.r3d .rb-track{display:none}.r3d-host{position:relative;width:100%;height:200px;border-radius:14px;overflow:hidden;background:#bfe6ff;margin:6px 0 14px}.r3d-host canvas{display:block;width:100%;height:100%}';
+style.textContent = '.racebar.r3d .rb-track{display:none}.r3d-host{position:relative;width:100%;height:200px;border-radius:14px;overflow:hidden;background:#bfe6ff;margin:6px 0 14px}.r3d-host canvas{display:block;width:100%;height:100%}.r3d-strip{position:absolute;left:10px;right:10px;bottom:5px;height:20px;pointer-events:none}.r3d-host .rb-edges>div{top:44%}.r3d-strip[hidden]{display:none}.r3d-strip i{position:absolute;left:0;right:0;top:7px;height:6px;border-radius:3px;background:rgba(16,19,24,.72);border:1.5px solid #fff}.r3d-strip i::after{content:"";position:absolute;right:-2px;top:-7px;width:9px;height:17px;border:1.5px solid #fff;border-radius:2px;background:repeating-conic-gradient(#f4f6f8 0 25%,#20262d 0 50%) 0 0/6px 6px}.r3d-strip img{position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:2px solid #fff;background:#eff0f4}.r3d-strip img.t1{border-color:#1450c8}.r3d-strip img.t2{border-color:#ffc62e}.r3d-strip img.me{z-index:2;width:22px;height:22px;top:-1px;left:-2px;border-color:#ffc62e;box-shadow:0 0 0 1.5px #101318}';
 document.head.appendChild(style);
 const byId = new Map(); // seat id -> Car
 const CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 let langBuilt = '', lanesBuilt = 0, laneOf = new Map(), running = false, shellNow = null, sig = '';
+let frame = null, framed = false;
 const look = new THREE.Vector3(), camSpan = { a: 0, b: 0, ready: false };
 function fitCamera(dt = 1) {
   const w = host.clientWidth || 1, h = host.clientHeight || 1; camera.aspect = w / h; camera.updateProjectionMatrix();
-  let a = BAY0 - 3.5, b = TRACK_START + TRACK_LEN + 3;
-  const cs = [...byId.values()];
-  if (w < 700 && cs.length) {
-    let lo = Infinity, hi = -Infinity; for (const c of cs) { lo = Math.min(lo, c.x); hi = Math.max(hi, c.x); }
-    a = Math.max(BAY0 - 0.6, lo - 6.5); b = Math.max(hi + 4, a + 24);
+  let a = BAY0 - 3.5, b = TRACK_START + LEN + 3;
+  const cs = [...byId.values()], thin = w < 700; framed = (thin || LEN > TRACK_LEN) && cs.length > 0;
+  if (framed) {
+    // v2.151.0: the picture stands still and the cars move through it (rrgRaceFrame, race-bar.js)
+    let lo = Infinity, hi = -Infinity, me = -Infinity;
+    for (const c of cs) { lo = Math.min(lo, c.x); hi = Math.max(hi, c.x); if (c.me) me = c.x; }
+    frame = rrgRaceFrame(frame, me === -Infinity ? hi : me, lo, hi, thin ? { span: 26, tail: 6.4, nose: 3.4, min: BAY0 - 0.6, top: LEN + 5 }
+      : { span: 60, tail: 8, nose: 5, min: BAY0 - 3.5, top: LEN + 5 });
+    a = frame.a; b = a + frame.span;
   }
   const k = camSpan.ready ? Math.min(1, dt * 2.5) : 1; camSpan.ready = true;
-  camSpan.a += (a - camSpan.a) * k; camSpan.b += (b - camSpan.b) * k;
+  camSpan.a += (a - camSpan.a) * k; camSpan.b += (b - camSpan.b) * k; dress(camSpan.a, camSpan.b);
   const el = 0.98, vf = THREE.MathUtils.degToRad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
   const dist = Math.max((camSpan.b - camSpan.a) / 2 / Math.tan(hf), (trackD * Math.sin(el) / 2 + 2.2) / Math.tan(vf));
   look.set((camSpan.a + camSpan.b) / 2, 0.5, trackD / 2 - 0.6);
   camera.position.set(look.x, look.y + Math.sin(el) * dist, look.z + Math.cos(el) * dist);
   camera.lookAt(look);
+}
+/* v2.151.0: a narrow screen shows a part of the road, so the whole of it runs
+   along the bottom: a line to the flag with everybody's face on it. */
+const strip = document.createElement('div'); strip.className = 'r3d-strip'; strip.setAttribute('aria-hidden', 'true'); strip.innerHTML = '<i></i>'; host.appendChild(strip);
+const faces = new Map(); let stripAt = 0, rowsNow = [];
+function drawStrip(now) {
+  const on = framed; if (strip.hidden === on) { strip.hidden = !on; if (!on) rrgEdges(host, [], 1, 0, 1); }
+  if (!on || now - stripAt < 90) return; stripAt = now;
+  const w = strip.clientWidth - 18; rrgEdges(host, rowsNow, words, (camSpan.a - 1) / LEN, (camSpan.b + 0.5) / LEN);
+  for (const [id, f] of faces) if (!byId.has(id)) { f.remove(); faces.delete(id); }
+  for (const c of byId.values()) {
+    let f = faces.get(c.id);
+    if (!f) { f = document.createElement('img'); f.alt = ''; strip.appendChild(f); faces.set(c.id, f); }
+    const rec = typeof avatarById === 'function' ? avatarById(c.avatarId) || avatarById(DEFAULT_AVATAR_ID) : null;
+    if (rec && f.getAttribute('src') !== rec.src) f.setAttribute('src', rec.src);
+    const cls = (c.me ? 'me' : '') + (c.team ? ' t' + c.team : ''); if (f.className !== cls) f.className = cls;
+    const tf = 'translateX(' + (motion().at(c.id, now).x * w).toFixed(1) + 'px)'; if (f._tf !== tf) { f._tf = tf; f.style.transform = tf; }
+  }
 }
 function resize() {
   if (!renderer) return;
@@ -1031,11 +1101,13 @@ function newCar(r, i) {
   c.team = r.team || 0; c.label = r.name; c.avatarId = r.avatarId; c.me = !!r.me; c.lang = lang(); return c;
 }
 const spare = new Map();   // cars built ahead, in the lobby (warm)
-function syncField(rows) {
-  const s = fieldSig(rows);
-  if (s === sig) return;
+function syncField(rows, total) {
+  const s = fieldSig(rows), long = total ? lenFor(total) : LEN;
+  if (total) words = total;
+  if (long !== LEN) { LEN = long; lanesBuilt = 0; }
+  if (s === sig && lanesBuilt) return;
   const keep = new Map(byId); sig = s;
-  if (rows.length !== lanesBuilt || lang() !== langBuilt) { trackD = buildTrack(rows.length); lanesBuilt = rows.length; langBuilt = lang(); camSpan.ready = false; }
+  if (rows.length !== lanesBuilt || lang() !== langBuilt) { trackD = buildTrack(rows.length); lanesBuilt = rows.length; langBuilt = lang(); camSpan.ready = false; frame = null; }
   byId.clear();
   rows.forEach((r, i) => {
     let c = keep.get(r.id);
@@ -1059,8 +1131,9 @@ let warmed = '', warming = false;
 const rest = () => new Promise(done => window.requestIdleCallback ? requestIdleCallback(done, { timeout: 500 }) : setTimeout(done, 50));
 const ready = rows => !!renderer && Race3D.ok && warmed === fieldSig(rows);
 function giveUp() { window.Race3D.ok = false; running = false; quiet(); document.dispatchEvent(new CustomEvent('race3d-off')); }
-async function warm(rows, free) {
-  if (!renderer || warming || !window.Race3D.ok || running || ready(rows)) return;
+async function warm(rows, free, total) {
+  if (!renderer || warming || !window.Race3D.ok || running) return;
+  if (ready(rows)) { if (total && lenFor(total) !== LEN) { await rest(); if (free() && !running && ready(rows)) syncField(rows, total); } return; }
   warming = true;
   try {
     for (let i = 0; i < rows.length; i++) {
@@ -1071,7 +1144,7 @@ async function warm(rows, free) {
       spare.set(rows[i].id, newCar(rows[i], i));
     }
     await rest(); if (!free() || running) return;
-    syncField(rows);
+    syncField(rows, total);
     for (const c of spare.values()) c.leave(); spare.clear();
     for (let n = 0; n < 40 && [...byId.values()].some(c => !c.who); n++) await new Promise(done => setTimeout(done, 200));
     await rest(); if (!free() || running) return;
@@ -1094,7 +1167,7 @@ function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; const t = now / 1000;
   for (const c of byId.values()) c.update(dt, t);
-  updateSmoke(dt); updateMarks(dt); fitCamera(dt); engineSounds(dt, [...byId.values()]);
+  updateSmoke(dt); updateMarks(dt); fitCamera(dt); drawStrip(now); engineSounds(dt, [...byId.values()]);
   renderer.render(scene, camera);
   frames++; fpsT += dt;
   if (fpsT >= 1) { const fps = frames / fpsT; frames = 0; fpsT = 0; slow = fps < 45 ? slow + 1 : 0;
@@ -1104,7 +1177,7 @@ function loop(now) {
   // nothing to draw once the shell is hidden: stop until the next paint
   if (!shellNow || shellNow.hidden || !host.isConnected || !host.offsetParent) { running = false; last = 0; quiet(); }
 }
-function paint(shell, rows) {
+function paint(shell, rows, total) {
   if (!renderer || !shell) return false;
   if (!rows) { shell.hidden = true; shell.classList.remove('r3d'); return true; }
   shell.hidden = false; shell.classList.add('r3d');
@@ -1117,7 +1190,7 @@ function paint(shell, rows) {
   const share = innerWidth < 700 && shell.id === 'raceBarRound' ? 0.3 : 0.42;
   const hh = Math.round(Math.min(Math.max(200, 200 + (rows.length - 4) * 20), Math.max(200, tallH * share)));
   if (host.style.height !== hh + 'px') { host.style.height = hh + 'px'; resize(); }
-  syncField(rows);
+  syncField(rows, total); rowsNow = rows;
   for (const r of rows) { const c = byId.get(r.id); if (c) { c.setProgress(r.finished ? 1 : r.p); c.say(window.TPLive ? window.TPLive.over(r.id) : ''); } }
   // passed, or passed by: the same face for the same moment in every game
   const order = rows.slice().sort((a, b) => b.p - a.p).map(r => r.id);
@@ -1126,6 +1199,6 @@ function paint(shell, rows) {
   return true;
 }
 for (const ch of CHARS) build(ch);
-window.Race3D = { ok: !!renderer, paint, warm, ready, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / TRACK_LEN : null; } };
+window.Race3D = { ok: !!renderer, paint, warm, ready, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / LEN : null; }, seen: id => { const c = byId.get(id); return c ? (new THREE.Vector3(c.x, 0.5, c.z).project(camera).x + 1) / 2 * host.clientWidth : null; } };
 document.dispatchEvent(new CustomEvent('race3d-ready'));
 if (typeof window.sdRenderRace === 'function') { try { window.sdRenderRace(); } catch (e) {} }

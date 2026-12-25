@@ -2422,7 +2422,9 @@ body.game-page .rb-name{ position:absolute; top:100%; left:0; margin-top:1px; di
   color:#FFFFFF; background:rgba(28,34,42,.86); transform:translateX(var(--ldx,0px)) translateY(var(--ldy,0px)); }
 body.game-page .rb-name .rb-nm{ overflow:hidden; text-overflow:ellipsis; min-width:0; }
 body.game-page .rb-name .rb-pc{ flex:none; white-space:pre; }
-body.game-page .rb-marker.is-me .rb-name{ background:#1D4ED8; color:#FFFFFF; z-index:4; }
+/* v2.151.0: one style for every name; your own has a small gold arrow */
+body.game-page .rb-marker.is-me .rb-name{ z-index:4; }
+body.game-page .rb-marker.is-me .rb-name::before, .cn-kart.me b::before{ content:""; flex:none; display:inline-block; align-self:center; width:0; height:0; margin-right:3px; border:4px solid transparent; border-left:6px solid #FFC62E; border-right:0; }
 body.game-page .rb-marker.lane-a .rb-name{ top:auto; bottom:100%; margin:0 0 1px; }
 body.game-page .rb-marker.is-me .rb-av{ border-color:var(--accent); }
 /* v2.62.1: each character drives a small themed 2D vehicle (fast-victorious.html

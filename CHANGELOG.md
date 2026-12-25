@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.151.0] — 2026-12-25 AEDT — Every word moves your car, on the screen
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.150.0). **Asked by:** the owner, 25 Dec 2026: "when I'm typing the words, I don't see the character models moving forward", "it didn't move at all, even though I can see that it got me at 17 correct words so far", "Apollos is 200 words ahead of you, but his car's not moving", and "the name formatting behind the car models are differently formatted between myself and the bot". **Files:** race-bar.js, race3d.js, app.css, live.css, fv-cine.css, teams.css, tests/check-v21510.js (NEW), check-v2540, check-v2592, check-v2621, check-v2920. EN + KO, Fast & Victorious and Stamp the Word, 3D and flat.
+
+- **Cause 1: on a phone the picture travelled along with the cars,** so they stood still on the screen while the road slid by. The picture stands still now and the cars move through it; it moves on when your own car nears its edge, and never zooms.
+- **Cause 2: one road of a fixed length stood for the whole passage,** so over whole chapters a word was a fraction of a dot, and 200 words less than a car's length. A long passage has a long road now: every word moves the car by at least 5 pixels on every screen, and the car gets a small push with it. In 3D the number of words stands on the road every 25 words.
+- **Whoever is out of the picture** has a tag at its edge: their face and by how many words. Where only a part of the road shows in 3D, a thin line underneath shows everybody on the whole of it.
+- **The smoke** behind a car is its engine running, also while it stands: it says nothing about words.
+- **Every name in the race is written the same way,** with a small gold arrow on your own. Team colours stay.
+- **Why the earlier checks missed it:** they compared each car's place on the road between devices, and that place was right. Nobody asked where the car stood in the picture. check-v21510 counts pixels, word by word, from 8 words to the whole of Revelation, on phones and computers, ahead and behind.
+- No scoring change, no Firebase change.
+
+---
+
 ## 🚀 [2.150.0] — 2026-12-25 AEDT — Invite friends stays inside its card
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.149.0). **Found by:** a match with two guests on Test: on a window about 1100 wide, "Invite friends" stuck out of the room code's card. **Files:** lobby.css, tests/check-v21500.js (NEW). No Firebase change.

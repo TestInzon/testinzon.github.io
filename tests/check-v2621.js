@@ -20,7 +20,7 @@ check("every vehicle is drawn (back, cowl, wheels)", kinds.concat(["kart"]).ever
 check("an unknown avatar gets the plain kart", /SD_VEHICLE_OF\[r\.avatarId\] \|\| "kart"/.test(rb));
 check("wheels turn exactly with the distance travelled (d / r)", /--k:' \+ \(57\.3 \/ r\)/.test(rb) && /"rotate\(" \+ \(s\.rot \* m\._pc\.ks\[i\]\)/.test(rb));
 check("wheels never hop (no vertical wheel offset)", !/wy1|wy2/.test(rb + css));
-check("the body carries the inertia (lean, squash, suspension)", /"translateY\(" \+ s\.by[^;]*rotate\(" \+ s\.lean[^;]*s\.sq/.test(rb));
+check("the body carries the inertia (lean, squash, suspension)", /"px," \+ \(s\.by[^;]*rotate\(" \+ \(s\.lean[^;]*s\.sq/.test(rb));
 check("the body stays on its wheels", /if \(s\.by < -1\.2\)/.test(rb));
 check("reduced motion: no animation loop, racers jump to place", /prefers-reduced-motion: reduce/.test(rb) && /if \(reduce\) return;/.test(rb));
 check("reduced motion: CSS drops the body and wheel transforms", /@media \(prefers-reduced-motion: reduce\)\{ body\.game-page \.rb-body, body\.game-page \.rb-w\{ transform:none; \} \}/.test(css));

@@ -40,7 +40,7 @@ body.game-page .seat-card .seat-main .tm-chip{ align-self:center; margin-top:3px
 /* the race: a name in its team's colour, mine with a white rim */
 body.game-page .rb-marker.tm-1 .rb-name, body.game-page .rb-marker.tm-1.is-me .rb-name{ background:var(--comic-blue); color:#fff; }
 body.game-page .rb-marker.tm-2 .rb-name, body.game-page .rb-marker.tm-2.is-me .rb-name{ background:var(--comic-gold); color:#101318; }
-body.game-page .rb-marker.is-me.tm-1 .rb-name, body.game-page .rb-marker.is-me.tm-2 .rb-name{ box-shadow:0 0 0 2px #fff; }
+body.game-page .rb-marker.is-me.tm-2 .rb-name::before{ border-left-color:#101318; }
 .wb-name .tm-chip{ margin-left:7px; font-size:.68rem; padding:1px 7px; border-width:1.5px; }
 .recap-runners .tm-one{ font-family:var(--font-comic); font-size:1.4rem; line-height:1.2; letter-spacing:.02em; color:var(--comic-gold); text-align:center; }
 /* the podium */

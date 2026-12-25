@@ -66,7 +66,7 @@ check("the floating Leave never covers the last row", /#stageRoot:has\(\.leave-w
 check("lobby seats can shrink on a phone", /repeat\(2,\s*minmax\(0,\s*1fr\)\)/.test(lob));
 check("the chat's box and Send stay inside the side panel", /\.chat-row input\{ flex:1; min-width:0; \}/.test(css) && /\.sd-rail-chat\{ flex:1 0 /.test(css));
 { // ten near the line on a phone: no visible name on another name or on a vehicle
-  const src = rb.slice(rb.indexOf("function sdRaceLabels("), rb.indexOf("function rrgRaceBarPaint("));
+  const src = rb.slice(rb.indexOf("function rrgSeenAt("), rb.indexOf("function rrgRaceBarPaint("));
   const rows = [1, .97, 1, .94, 1, .7, .88, .58, .76, .52].map((p, i) => ({ id: "p" + i, p, lane: i % 2, me: i === 9 }));
   const mk = {}; rows.forEach(r => { const s = { setProperty(k, v){ this[k] = parseFloat(v); } }; mk[r.id] = { el: { offsetWidth: 96, style: s, dataset: {} }, querySelector(){ return this.el; } }; });
   const c = {}; vm.runInNewContext(src, c); c.sdRaceLabels({ clientWidth: 320 }, rows, mk);
