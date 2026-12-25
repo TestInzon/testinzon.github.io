@@ -33,9 +33,9 @@ for (const [f, name, look, tag] of ALL){
   check(f + ": its colours", /^#[0-9A-F]{6}$/i.test(m.background_color) && /^#[0-9A-F]{6}$/i.test(m.theme_color));
   check(f + ": lets Chrome say it is there already, never sends to a shop", m.related_applications.map(r => r.platform + r.url).sort().join() === LOOKS.map(k => "webappmanifest" + k + tag + ".webmanifest").sort().join() && !m.prefer_related_applications);
   for (const p of ["any", "maskable"]) for (const n of [192, 512]) check(f + ": a " + p + " icon of " + n, m.icons.some(i => i.purpose === p && i.sizes === n + "x" + n));
-  check(f + ": every icon is the picked one, with Test's band on Test only", m.icons.length === 4 && m.icons.every(i => i.src.startsWith("assets/homescreen/" + (look.slice(1) || "line-black") + "-") && /-test\.png$/.test(i.src) === !!tag));
+  check(f + ": every icon is the picked one, the same on Test and Live (v2.306.0)", m.icons.length === 4 && m.icons.every(i => i.src.startsWith("assets/homescreen/" + (look.slice(1) || "line-black") + "-") && !/-test\.png$/.test(i.src)));
   m.icons.forEach(i => solid(i.src, +i.sizes.split("x")[0]));
-  solid("assets/homescreen/" + (look.slice(1) || "line-black") + "-apple" + tag + ".png", 180);
+  solid("assets/homescreen/" + (look.slice(1) || "line-black") + "-apple.png", 180);
 }
 const same = (f, k) => JSON.stringify(man[f]).replace(/"icons":\[.*?\]/, x => x.split((k.slice(1) || "line-black") + "-").join("")).replace(/ Test"/g, '"').replace(/-test\./g, ".");
 check("all of them differ in name and icon only", new Set(ALL.map(a => same(a[0], a[2]))).size === 1);
@@ -102,7 +102,7 @@ is("opened from an iPhone's home screen", "inside", "someAppIos", { iosApp: true
   // Test and Live
   { const t = open(UA.iphone, { touch: 5 }).tags, l = open(UA.iphone, { touch: 5, host: "13pages.github.io" }).tags, x = open(UA.iphone, { touch: 5, host: "example.org" }).tags;
     const all = q => Object.values(q).slice(0, 3).map(e => e.a.href || e.a.content).join();
-    check("on Test it wears Test's name and icon", all(t) === "manifest-test.webmanifest,assets/homescreen/line-black-apple-test.png,13 Pages Test");
+    check("on Test it wears Test's name, under the same icon", all(t) === "manifest-test.webmanifest,assets/homescreen/line-black-apple.png,13 Pages Test");
     check("on Live, and anywhere else, it is plainly 13 Pages", all(l) === "manifest.webmanifest,assets/homescreen/line-black-apple.png,13 Pages" && all(x) === all(l)); }
   // the status bar
   { const w = open(UA.android, { dark: true }), c = () => w.tags['meta[name="theme-color"]'].a.content; check("the status bar follows light and dark", c() === "#0D141B" && (w.theme(""), c() === "#F7FAFC") && (w.theme("dark"), c() === "#0D141B")); }

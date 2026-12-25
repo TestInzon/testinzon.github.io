@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.306.0] — 2026-12-26 AEDT — The tab's dove on a white circle; no TEST band on the home screen icons
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "maybe the favicon can be white circle with the logos on top. also for the test icons that can be added to homescreen, let's remove the test band". **Follows:** 2.295.0, 2.299.0. **Files:** tools/build-app-icons.py, assets/favicon.svg, favicon.ico, favicon-192.png, homescreen.js, the four manifests for Test, the icon lines in every page, app-common.js and origin.html (the picture on a notice), tests/check-v22950.js, check-v22050.js. Gone: assets/homescreen/*-test.png.
+
+- **The tab:** the solid blue dove on a white circle with see-through corners, the same on light and dark tabs and on a notice. The dove is as large as the circle allows; the 1 stands on whole pixels at 16, 32 and 48, so it stays sharp.
+- **The home screen:** Test's icons are now Live's own pictures. The name under them, "13 Pages Test", tells the two apart. The addresses are new for Test, so whoever adds it again gets the new picture, not a kept one.
+
 ## 🚀 [2.305.0] — 2026-12-26 AEDT — Backgrounds, "In the game": no strip at the right edge on a computer
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.291.0, seen when it was opened on Test. **Files:** backdrop-view.js, tests/check-v22910.js. No Firebase change.

@@ -10,25 +10,25 @@
   "theme_color": "#194990",
   "icons": [
     {
-      "src": "assets/homescreen/line-black-icon-192-test.png",
+      "src": "assets/homescreen/line-black-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/homescreen/line-black-icon-512-test.png",
+      "src": "assets/homescreen/line-black-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/homescreen/line-black-maskable-192-test.png",
+      "src": "assets/homescreen/line-black-maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "assets/homescreen/line-black-maskable-512-test.png",
+      "src": "assets/homescreen/line-black-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

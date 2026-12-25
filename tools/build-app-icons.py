@@ -1,20 +1,20 @@
 # Draws the tab icon and the four app icons from the owner's two doves (26 Dec 2026):
-#   python3 tools/build-app-icons.py <a bold font file>     (needs Pillow)
+#   python3 tools/build-app-icons.py     (needs Pillow)
 # tools/dove-line.svg and tools/dove-solid.svg are his drawings, traced to clean curves
 # (nowhere more than 2 of 1600 px beside his line). To change a picture, change those.
-# · The tab icon is the solid dove in blue, for everybody; lighter on a dark tab.
+# · The tab icon is the solid dove in blue on a white circle, for everybody and every tab.
 # · App icons: line or solid, black or blue (homescreen.js, "ICONS"), on plain white, a full
 #   square: the phone rounds it. "maskable" ones, which Android may cut to any shape, keep
 #   the dove inside the middle circle of 80 %.
 # · His line is 14 of 1600 wide and fades to grey on a phone, so the icons draw it twice as
 #   wide; the 1 then starts a little lower, to keep the gap under the dove's neck.
-# · The ones for Test carry a band, so two on one phone can be told apart.
+# · Test and Live share the pictures; only the name under them differs.
 # It also writes the eight manifests, which differ in name and icons only.
-import json, os, re, sys
-from PIL import Image, ImageDraw, ImageFont
+import json, os, re
+from PIL import Image, ImageDraw
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, "..")
 out = os.path.join(root, "assets", "homescreen"); os.makedirs(out, exist_ok=True)
-BLACK, BLUE, PALE, MIDDLE, WHITE = (0x23, 0x1F, 0x20), (0x00, 0x64, 0xD1), (0x6C, 0xB2, 0xFF), (0x2B, 0x86, 0xEE), (255, 255, 255)
+BLACK, BLUE, WHITE = (0x23, 0x1F, 0x20), (0x00, 0x64, 0xD1), (255, 255, 255)
 WIDE = 28; S = 2048
 
 def paths(name): return re.findall(r'<path d="([^"]+)"', open(os.path.join(here, name)).read())
@@ -54,38 +54,37 @@ def dove(kind, colour, height, middle):
                 far = ((n[0] - m[0]) ** 2 + (n[1] - m[1]) ** 2) ** .5; many = max(1, int(far / 2))
                 for i in range(many + 1): x, y = m[0] + (n[0] - m[0]) * i / many, m[1] + (n[1] - m[1]) * i / many; d.ellipse((x - w, y - w, x + w, y + w), fill=colour)
     return im
-def band(im, top, foot):
-    d = ImageDraw.Draw(im); d.rectangle((0, round(S * top), S, round(S * foot)), fill=(0xF7, 0x90, 0x09))
-    d.text((S / 2, S * (top + foot) / 2), "TEST", font=ImageFont.truetype(sys.argv[1], round(S * (foot - top) * .78)), fill=(0x10, 0x14, 0x18), anchor="mm")
-    return im
 def save(im, n, name): im.resize((n, n), Image.LANCZOS).quantize(64, dither=Image.Dither.NONE).save(os.path.join(root, "assets", name), optimize=True)
 
 for kind in ("line", "solid"):
     for tone, colour in (("black", BLACK), ("blue", BLUE)):
+        plain, mask = dove(kind, colour, .74 if kind == "line" else .72, .5), dove(kind, colour, .60, .5)
+        for name, im, n in (("icon-192", plain, 192), ("icon-512", plain, 512), ("maskable-192", mask, 192), ("maskable-512", mask, 512), ("apple", plain, 180)):
+            save(im, n, "homescreen/%s-%s-%s.png" % (kind, tone, name))
         for tag in ("", "-test"):
-            tall = .74 if kind == "line" else .72
-            plain = band(dove(kind, colour, .62, .405), .79, .93) if tag else dove(kind, colour, tall, .5)
-            mask = band(dove(kind, colour, .50, .40), .71, .83) if tag else dove(kind, colour, .60, .5)
-            for name, im, n in (("icon-192", plain, 192), ("icon-512", plain, 512), ("maskable-192", mask, 192), ("maskable-512", mask, 512), ("apple", plain, 180)):
-                save(im, n, "homescreen/%s-%s-%s%s.png" % (kind, tone, name, tag))
             file = lambda k, t, g: "manifest%s%s.webmanifest" % ("" if (k, t) == ("line", "black") else "-" + k + "-" + t, g)
             name = "13 Pages" + (" Test" if tag else "")
             json.dump({
                 "name": name, "short_name": name, "description": "A community page for sealing the Word.",
                 "id": "/", "start_url": "home.html", "scope": "./", "display": "standalone", "background_color": "#FFFFFF", "theme_color": "#194990",
-                "icons": [{"src": "assets/homescreen/%s-%s-%s-%d%s.png" % (kind, tone, w, n, tag), "sizes": "%dx%d" % (n, n), "type": "image/png", "purpose": p} for w, p in (("icon", "any"), ("maskable", "maskable")) for n in (192, 512)],
+                "icons": [{"src": "assets/homescreen/%s-%s-%s-%d.png" % (kind, tone, w, n), "sizes": "%dx%d" % (n, n), "type": "image/png", "purpose": p} for w, p in (("icon", "any"), ("maskable", "maskable")) for n in (192, 512)],
                 # any of the four may be the one on the phone, so Chrome is asked about all of them
                 "related_applications": [{"platform": "webapp", "url": file(k, t, tag)} for k in ("line", "solid") for t in ("black", "blue")]
             }, open(os.path.join(root, file(kind, tone, tag)), "w"), indent=2); open(os.path.join(root, file(kind, tone, tag)), "a").write("\n")
 
 # ── the tab ──
-# The stem stands on whole pixels at 16 and 32, so it stays sharp there.
+# The smallest circle round the dove, and a rim of 8 % so no feather touches the edge. The
+# stem stands on whole pixels at 16, 32 and 48, so it stays sharp there (a shift of under 1 %).
 hexa = lambda c: "#%02X%02X%02X" % c
-x0, y0, x1, y1 = BOX["solid"]; side = y1 - y0 + 4; vx, vy = x0 - side / 16 * 1, y0 - 2
-open(os.path.join(root, "assets", "favicon.svg"), "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%.1f %.1f %.1f %.1f"><style>path{fill:%s}@media (prefers-color-scheme:dark){path{fill:%s}}</style>%s</svg>\n' % (vx, vy, side, side, hexa(BLUE), hexa(PALE), "".join('<path d="%s"/>' % d for d in paths("dove-solid.svg"))))
-def tab(n):   # for browsers that take no SVG and so can't change with the tab: a blue that reads on light and dark
-    m = Image.new("L", (n * 32, n * 32), 0); d = ImageDraw.Draw(m); z = n * 32 / side
-    for p in SOLID: d.polygon([((q[0] - vx) * z, (q[1] - vy) * z) for q in p], fill=255)
-    im = Image.new("RGBA", (n, n), MIDDLE + (0,)); im.putalpha(m.resize((n, n), Image.LANCZOS)); return im
+P = [q for p in SOLID for q in p]; mx, my = 900, 800; far = lambda q: ((q[0] - mx) ** 2 + (q[1] - my) ** 2) ** .5
+for i in range(40000): f = max(P, key=far); mx += (f[0] - mx) / (i + 2); my += (f[1] - my) / (i + 2)
+R = max(map(far, P)) * 1.08; px = R / 8; stem = BOX["solid"][0]; mx = stem - round((stem - mx + R) / px) * px + R
+open(os.path.join(root, "assets", "favicon.svg"), "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%.1f %.1f %.1f %.1f"><circle cx="%.1f" cy="%.1f" r="%.1f" fill="#FFFFFF"/><g fill="%s">%s</g></svg>\n' % (mx - R, my - R, 2 * R, 2 * R, mx, my, R, hexa(BLUE), "".join('<path d="%s"/>' % d for d in paths("dove-solid.svg"))))
+def tab(n):   # for browsers that take no SVG, and the picture on a notice
+    many = max(8, 2048 // n) * n; z = many / (2 * R); disc, m = Image.new("L", (many, many), 0), Image.new("L", (many, many), 0)
+    ImageDraw.Draw(disc).ellipse((0, 0, many - 1, many - 1), fill=255)
+    for p in SOLID: ImageDraw.Draw(m).polygon([((q[0] - mx + R) * z, (q[1] - my + R) * z) for q in p], fill=255)
+    im = Image.composite(Image.new("RGB", (n, n), BLUE), Image.new("RGB", (n, n), WHITE), m.resize((n, n), Image.LANCZOS)).convert("RGBA")
+    im.putalpha(disc.resize((n, n), Image.LANCZOS)); return im
 tab(48).save(os.path.join(root, "assets", "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48)], append_images=[tab(16), tab(32)])
-save(dove("solid", BLUE, .72, .5), 192, "favicon-192.png")     # the picture on a notice
+tab(192).save(os.path.join(root, "assets", "favicon-192.png"), optimize=True)

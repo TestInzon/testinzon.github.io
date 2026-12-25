@@ -15,7 +15,7 @@
 //
 // Test and Live: what gets installed opens the site it was installed from,
 // because the manifest holds no address at all. The one from Test is called
-// "13 Pages Test" and wears a band; everywhere else it is plainly 13 Pages,
+// "13 Pages Test"; everywhere else it is plainly 13 Pages,
 // so nothing has to change when these files go to Live.
 (function(){
   "use strict";
@@ -59,7 +59,7 @@
     var m = d.querySelector('link[rel="manifest"]'), a = d.querySelector('link[rel="apple-touch-icon"]'), t = d.querySelector('meta[name="apple-mobile-web-app-title"]');
     worn = icon();
     if (m) m.setAttribute("href", "manifest" + (worn === ICONS[0] ? "" : "-" + worn) + tag + ".webmanifest");
-    if (a) a.setAttribute("href", "assets/homescreen/" + worn + "-apple" + tag + ".png");
+    if (a) a.setAttribute("href", "assets/homescreen/" + worn + "-apple.png");
     if (t && test) t.setAttribute("content", "13 Pages Test");
   }
   dress(); first = worn;
@@ -155,7 +155,7 @@
   }
 
   w.TPHomeScreen = { ICONS: ICONS, icon: icon, wear: wear, choose: choose,
-    picture: function(v){ return "assets/homescreen/" + v + "-icon-192" + tag + ".png"; },
+    picture: function(v){ return "assets/homescreen/" + v + "-icon-192.png"; },
     // an iPhone may have read the icon when the page came, so Settings loads anew before the steps
     stale: function(){ return ios && !inside && worn !== first; },
     state: state, add: add, look: look, ios: ios, phone: ios || android, inside: inside, onChange: function(f){ heard.push(f); } };
