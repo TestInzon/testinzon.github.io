@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.319.0] — 2026-12-26 AEDT — Commits that a person understands
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "each commit should detail well what was changed. easily understandable by human". **Files:** docs/COMMITS.md (NEW), .gitmessage (NEW), README.md, tests/check-commits.js (NEW), tests/run-all.sh.
+
+- A guide with an example, and a template with the parts ready to fill in.
+- The run of all checks now also looks at the commits that aren't on GitHub yet, and says in a line how to put one right. Commits already on GitHub stay as they are.
+- Nothing on the site itself changes.
+
 ## 🚀 [2.318.0] — 2026-12-26 AEDT — A bell beside the pill: everything that waits, in one list
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, on the shells card: "remove this from homescreen and ponder appending this to a notification area that can be expanded to see this interactive view"; "yes please" to a bell on every page; "sound effect when pressed?". **Files:** bell.js, bell.css, assets/sfx/k-bell.mp3 and k-bell-off.mp3 (NEW), app-common.js, origin.html, every page with the pill, shell-pills.css, comic.css, status.css, shells.js, shells.css, ach-toast.js, review.js, sfx.js, leave-seat.js, SHELL-SPEC.md, tests/check-v23180.js and tests/bell.mjs (NEW). No Firebase change.

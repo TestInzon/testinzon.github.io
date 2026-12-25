@@ -6,6 +6,8 @@
 cd "$(dirname "$0")/.." || exit 1
 fail=0; side=$(mktemp -d)
 one(){ n=$(basename "$2"); "$@" > "$side/$n.out" 2>&1; echo $? > "$side/$n.code"; }
+# the commits that aren't on GitHub yet say what changed, in words a person understands (docs/COMMITS.md)
+node tests/check-commits.js || fail=1
 # the suites that only read files, four at a time
 ls tests/check-v2*.js | xargs -P4 -I{} sh -c 'n=$(basename {}); node {} > "$0/$n.out" 2>&1; echo $? > "$0/$n.code"' "$side"
 for f in tests/check-v2*.js; do
