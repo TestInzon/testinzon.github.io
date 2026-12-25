@@ -165,7 +165,7 @@ function words(S, e){
     S.capKey = key; S.cap.textContent = "";
     var list = key === "all" ? [2, 1, 3].map(function(p){ return o.groups.filter(function(x){ return x.place === p; })[0]; }).filter(Boolean) : g ? [g] : [];
     list.forEach(function(x){
-      var c = el("p3-card", S.cap); c.setAttribute("data-p", x.place);
+      var c = el("p3-card", S.cap); c.setAttribute("data-p", x.place); if (x.team) c.setAttribute("data-team", x.team);
       el("p3-rank", c, x.place === 1 ? (o.team && o.groups.length > 1 ? t("t1") : x.ids.length > 1 ? t("w1s") : t("w1")) : t("p" + x.place));
       el("p3-name", c, o.team && o.teamName ? o.teamName(x) : names(o, x.ids));
       if (x.total) el("p3-pts", c, x.total);

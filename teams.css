@@ -46,10 +46,18 @@ body.game-page .rb-marker.is-me.tm-2 .rb-name::before{ border-left-color:#101318
 #leaderboardPanel:has(table.leaderboard[hidden]):not(:has(#winnerBanner)){ display:none; }
 /* the podium */
 body.fv-page .podium-block.tm-pod{ flex:0 1 270px; }
-body.fv-page .podium-block.tm-pod .podium-names::before{ content:""; display:inline-block; width:.62em; height:.62em; margin-right:.32em; border-radius:50%; border:2px solid #fff; vertical-align:.04em; }
-body.fv-page .podium-block.tm-pod.tm-1 .podium-names::before{ background:#3B7BFF; }
-body.fv-page .podium-block.tm-pod.tm-2 .podium-names::before{ background:var(--comic-gold); }
-body.fv-page .podium-block.tm-pod.tm-3 .podium-names::before{ display:none; }
+/* v2.266.0 (the owner, 25 Dec 2026, a thumbs-up on "in the winning team's colour, since it's gold even when Blue wins"):
+   whatever names a winning team wears that team's colour: the line over the results, the strip that flies
+   across, the name on the drawn podium, the card on the 3D one (podium3d.css). Nobody won: neither colour. */
+body.fv-page .winner-banner.tm-0{ background:#FFFDF4; color:#101318; }
+body.fv-page .winner-banner.tm-1{ background:var(--comic-blue); color:#FFF; }
+body.fv-page .winner-banner.tm-2{ background:var(--comic-gold); color:#101318; }
+body.fv-page .podium-block.tm-pod .podium-names{ align-self:center; margin:2px 0; padding:1px 12px 2px; border:3px solid var(--ink-line); border-radius:10px; }
+body.fv-page .podium-block.tm-pod.tm-1 .podium-names{ background:var(--comic-blue); color:#FFF; }
+body.fv-page .podium-block.tm-pod.tm-2 .podium-names{ background:var(--comic-gold); color:#101318; }
+body.fv-page .podium-block.tm-pod.tm-3 .podium-names{ background:#FFFDF4; color:#101318; }
+.cn-slash.tm-2{ background:var(--comic-gold); }
+.cn-words.tm-1 .cn-who .cn-pre{ color:#FFF; }
 /* the round winner's scene, with a whole team */
 .cn-who .cn-faces{ display:inline-flex; }
 .cn-who.many .cn-faces{ flex-wrap:wrap; justify-content:center; max-width:min(46vw, 340px); gap:4px; }

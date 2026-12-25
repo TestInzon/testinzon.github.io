@@ -6,7 +6,7 @@
      count(n, o)  n = "ready" | 3 | 2 | 1; o = { ref, left, racers }
      go()         lights green, the grid launches, the picture opens
      cross(o)     you hand in: { big, sub, avatarId, late }
-     winner(o)    a round's winner: { pre, name, sub, avatar }
+     winner(o)    a round's winner: { pre, name, sub, avatar }, a team: { avatars, team }
      score(el, pct, done)   the number runs up and lands
      lastStretch(text), edge(kind), rain(), after(fn), clear()
    Needs race-bar.js (the karts) and, for sound, sfx.js clips. With reduced
@@ -187,7 +187,7 @@
   function winner(o){
     after(function(){
       var ms = 1700;
-      open("winner", '<div class="cn-dim"></div><div class="cn-lines"></div><div class="cn-slash gold"></div><div class="cn-words"><div><div class="cn-who' + (o.avatars && o.avatars.length > 1 ? " many" : "") + '"><span class="cn-faces">' + (o.avatars || [o.avatar]).map(function(a){ return '<img alt="" src="' + esc(a) + '">'; }).join("") + '</span><span><span class="cn-pre">' +
+      open("winner", '<div class="cn-dim"></div><div class="cn-lines"></div><div class="cn-slash ' + (o.team ? "tm-" + o.team : "gold") + '"></div><div class="cn-words' + (o.team ? " tm-" + o.team : "") + '"><div><div class="cn-who' + (o.avatars && o.avatars.length > 1 ? " many" : "") + '"><span class="cn-faces">' + (o.avatars || [o.avatar]).map(function(a){ return '<img alt="" src="' + esc(a) + '">'; }).join("") + '</span><span><span class="cn-pre">' +
         esc(o.pre) + '</span><span class="cn-big' + (String(o.name).length > 9 ? " long" : "") + '">' + esc(o.name) + '</span><span class="cn-sub">' + esc(o.sub) + "</span></span></div></div></div>");
       hold(ms);
       if (o.me){ snd("clip", "fanfare", { gain: .7 }); snd("clip", "cheer", { gain: .45 }); rain(); }

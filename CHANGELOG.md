@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.266.0] — 2026-12-26 AEDT — The winning team in its own colour
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, a thumbs-up on "Winner's banner: in the winning team's colour, since it's gold even when Blue wins". **Files:** fast-victorious.html, fv-cine.js, podium3d.js, podium3d.css, teams.css, tests/check-v22660.js (NEW). EN + KO. No Firebase change.
+
+- **Fast & Victorious with two teams:** the line over the results, the strip that flies across after a round, the name on the drawn podium and the card on the 3D one are blue when Blue wins and gold when Gold does.
+- **A draw,** or a round only one team finished, is in neither team's colour.
+- Without teams everything stays as it was.
+
 ## 🚀 [2.265.0] — 2026-12-26 AEDT — "We are one!" is seen whole on every screen
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "stress test Teams mode in multiplayer mode". **Files:** app-common.js, podium3d.css, fast-victorious.html, stamp.html, impostor.html, tests/ending.mjs (NEW, in run-all). EN + KO. No Firebase change.

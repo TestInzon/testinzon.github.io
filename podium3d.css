@@ -25,6 +25,10 @@ body .p3-on#gameRecap:not([hidden]), .p3-on{ padding:0 !important; border:0 !imp
 .p3-card[data-p="1"]{ background:#FFD24A; }
 .p3-card[data-p="2"]{ background:#E3EBF5; }
 .p3-card[data-p="3"]{ background:#F0B889; }
+/* v2.266.0: a team's card is in the team's colour; its place stands in words. 3: level, both teams */
+.p3-card[data-team="1"]{ background:var(--comic-blue, #1450C8); color:#FFF; }
+.p3-card[data-team="2"]{ background:var(--comic-gold, #FFC21A); color:#101318; }
+.p3-card[data-team="3"]{ background:#FFFDF4; color:#101318; }
 @keyframes p3Card{ from{ opacity:0; transform:translateY(26px) scale(.86); } }
 .p3-rank{ font-weight:700; font-size:.82rem; line-height:1.25; }
 .p3-name{ font-family:var(--font-comic); font-size:clamp(1.25rem, 1rem + 1.4vw, 2.1rem); line-height:1.12; letter-spacing:.02em; overflow-wrap:anywhere; }
