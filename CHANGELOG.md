@@ -47,7 +47,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below; the rules before it are the ones of 2.144.0). **Asked by:** the owner, 25 Dec 2026, with a yes to this Firebase change. **Files:** database.rules.json, tests/check-v21150.js. Nothing on the pages changes yet.
 
 - **Firebase:** one block, "tally", is added to the rules; everything else stays word for word. It lets the site note the time whenever 25, 50, 75 or 100 places are taken: a mark and a time, no name. Only the owner's account can read the notes. The file here says OWNER_ID in place of the account's id, which stands in Firebase only.
-- **Firebase:** the emails to confirm an address and to set a new password come from "13 Pages", with clearer subjects in English and Korean.
+- **Firebase:** the emails to confirm an address and to set a new password come from "13 Pages". Their subjects stay Firebase's own, which now name 13 Pages too: Firebase stops sending an email in Korean once its subject is changed.
 
 ## 🚀 [2.180.0] — 2026-12-25 AEDT — The 3D count is ready sooner
 
