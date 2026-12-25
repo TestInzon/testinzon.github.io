@@ -212,6 +212,7 @@ window.TPGlide = (function(){
         if (!n.w) continue;
         var c = getComputedStyle(k), pos = c.position;
         n.over = pos === "fixed" || pos === "absolute"; n.flat = c.display === "inline" || k.getAttribute("data-glide") === "off"; n.words = !!words(k);
+        if (c.display === "inline" && k.textContent.trim()) v.words = true;   // words in a span can't be moved alone: their line goes
         if (!k.firstElementChild) n.says = k.textContent;
         if (cur){ if (c.opacity !== "1") n.o = +c.opacity; if (c.clipPath !== "none") n.clip = c.clipPath; }
         n.shut = n.over || n.flat || n.y > hi || n.y + n.h < lo || k.namespaceURI !== root.namespaceURI || k.tagName === "BUTTON" || k.tagName === "SELECT";
@@ -235,10 +236,12 @@ window.TPGlide = (function(){
     var root = b.root, was = b.was, anims = [], placed = [], boxes = [], gone = new Map(), jobs = [], late = [], grew = 0;
     stop();
     if (!root.isConnected) return letGo(b);
+    // soft.js scrolled so that the pressed button stays under the finger: what was seen is seen from there
+    if (b.kept){ b.y += b.kept; was.forEach(function(v){ if (v.w) v.y += b.kept; }); }
     var now = walk(root), dirty = new Set();
     // the place itself is gone (a match begins, another step), or the page went elsewhere: nothing to
     // follow. (A page still gliding to its place is fine: all is measured from its top.)
-    if (!now.get(root).w || !was.get(root).w || (area && !area.getClientRects().length) || Math.abs(window.scrollY - b.y) > window.innerHeight / (b.rolling ? 1 : 4)) return letGo(b);
+    if (!now.get(root).w || !was.get(root).w || (area && !area.getClientRects().length) || Math.abs(window.scrollY - b.y) > window.innerHeight * (b.rolling ? 1 : .6)) return letGo(b);
     var ids = {}, near = function(m, up){ return up && m.has(up) && !m.get(up).shut; };
     was.forEach(function(v, e){ if (v.w && e.id && !e.isConnected) ids[e.id] = v; });
     now.forEach(function(n, e){ if (e.id && !was.has(e) && ids[e.id]){ was.set(e, ids[e.id]); ids[e.id].again = true; } });
@@ -282,7 +285,9 @@ window.TPGlide = (function(){
       // (a list with as many items as before, such as the seats, is the same list:
       // each goes to its new place with what it says now)
       var kind = function(k){ return k.tagName + (k.classList[0] || ""); };
-      if (had.length > 2 && had.length === has.length && has.every(function(k, i){ return (!was.get(k) || !was.get(k).w) && !(now.get(had[i]) || {}).w && kind(k) === kind(had[i]) && kind(k) === kind(has[0]); }))
+      // (and so is a shorter one whose rows say who they are: a friend, a seat)
+      var who = function(k){ return k.tagName === "LI" ? "li" : Object.keys(k.dataset).map(function(x){ return k.dataset[x]; }).join(); };
+      if (had.length && had.length === has.length && has.every(function(k, i){ return (!was.get(k) || !was.get(k).w) && !(now.get(had[i]) || {}).w && kind(k) === kind(had[i]) && (had.length > 2 && kind(k) === kind(has[0]) || who(k) && who(k) === who(had[i])); }))
         return has.forEach(function(k, i){ var p = was.get(had[i]), q = first.get(k).w ? first.get(k) : now.get(k); if (sight(p) || sight(q)) shift(k, p.x - q.x, p.y - q.y, base); });
       if (had.length && has.length && !has.some(function(k){ return was.get(k) && was.get(k).w; }) && !had.some(function(k){ return (now.get(k) || {}).w; })){
         var html = function(l){ return l.map(function(k){ return k.outerHTML; }).join(""); };
@@ -373,5 +378,5 @@ window.TPGlide = (function(){
   document.addEventListener("click", pressed, true);
   document.addEventListener("change", pressed, true);
 
-  return { run: run, stop: stop, still: still, around: around, say: say, rolls: rolls, busy: function(){ return !!cur; }, MS: MS, OPEN: OPEN };
+  return { run: run, stop: stop, still: still, around: around, say: say, rolls: rolls, busy: function(){ return !!cur; }, kept: function(d){ if (before) before.kept = d; }, MS: MS, OPEN: OPEN };
 })();

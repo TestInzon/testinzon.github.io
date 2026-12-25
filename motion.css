@@ -39,3 +39,39 @@ html.game-opening body::after{ content:""; position:fixed; left:50%; top:46%; wi
    "maybe only consider it for ui that doesn't introduce layers on top". So nothing
    gets a view-transition-name, and nothing flies into or out of a card, pop-up, sheet
    or menu that opens on top; those open and close with their own fade. */
+
+/* ── What opens on top of a page ──
+   The owner, 25 Dec 2026: "pressing Preview passage can be animated or have a
+   softer transition into it". One movement for every sheet, card and menu that
+   used to be there from one moment to the next: what lies behind dims, the card
+   rises ten pixels as it fades in, and it goes back the same way, a little
+   quicker. It takes taps from the start, and while it leaves the page
+   underneath already has them again. In a round it is over in an eighth of a
+   second. The page's code only shows and hides, as before (hidden, .hidden); a
+   browser that can't do this shows it at once, as it always did. A menu that is
+   drawn into the page and taken out again leaves through TPSoft.gone (soft.js).
+   Nothing from the page flies into any of them. tests/swaps.mjs fails on
+   anything of this kind that comes or goes in one moment. */
+:root{ --soft-in:.24s; --soft-out:.17s; --soft-rise:10px; }
+body.in-round{ --soft-in:.13s; --soft-out:.1s; --soft-rise:6px; }
+:is(.peek-overlay, .rv-sheet){ transition:opacity var(--soft-in) cubic-bezier(.1,.7,.2,1); }   /* solid early: two texts through each other can't be read */
+:is(.peek-overlay, .rv-sheet) > :is(.peek-card, .rv-card){ transition:transform var(--soft-in) cubic-bezier(.22,.61,.21,1); }
+:is(.lv3-botmenu, .lv3-pop, .player-menu, .row-menu.is-new, .leave-round-ask){ transition:opacity var(--soft-in) cubic-bezier(.1,.7,.2,1), transform var(--soft-in) cubic-bezier(.22,.61,.21,1); }
+@starting-style{
+  :is(.peek-overlay, .rv-sheet){ opacity:0; }
+  :is(.peek-overlay, .rv-sheet:not(.is-in)) > :is(.peek-card, .rv-card){ transform:translateY(var(--soft-rise)); }
+  :is(.lv3-botmenu, .lv3-pop, .player-menu, .row-menu.is-new, .leave-round-ask){ opacity:0; transform:translateY(-6px); }
+}
+:is(.peek-overlay, .lv3-pop)[hidden], :is(.rv-sheet, .lv3-botmenu, .player-menu).hidden{ opacity:0; pointer-events:none; transition-duration:var(--soft-out); transition-timing-function:cubic-bezier(.5,0,.9,.4);
+  transition-property:opacity, transform, display; transition-behavior:allow-discrete; }
+:is(.lv3-pop[hidden], .lv3-botmenu.hidden, .player-menu.hidden){ transform:translateY(-4px); }
+:is(.peek-overlay[hidden], .rv-sheet.hidden) > :is(.peek-card, .rv-card){ transform:translateY(var(--soft-rise)); transition-duration:var(--soft-out); transition-timing-function:ease-in; }
+/* the menu at the top left, on the pages where it is shut away altogether: its own fade (app.css) had nothing to start from */
+body:is(.game-page, .menu-drawer):not(.sb-drawer-open) #sidebar{ transition:display .22s allow-discrete; }
+body:is(.game-page, .menu-drawer).sb-drawer-open .sidebar{ transition:opacity .22s ease, transform .22s ease, visibility 0s; }
+@starting-style{ body:is(.game-page, .menu-drawer).sb-drawer-open .sidebar{ opacity:0; transform:translateY(-6px) scale(.985); } }
+@media (prefers-reduced-motion: reduce){
+  :root, body.in-round{ --soft-in:.1s; --soft-out:.08s; --soft-rise:0px; }
+  :is(.lv3-botmenu, .lv3-pop, .player-menu, .row-menu, .leave-round-ask){ transform:none !important; }
+  body:is(.game-page, .menu-drawer).sb-drawer-open .sidebar{ transition:none; }
+}

@@ -37,5 +37,5 @@ check("nothing on a layer is touched", /n\.over = pos === "fixed" \|\| pos === "
 check("less motion asked for: only the change", /if \(before \|\| !root \|\| still\(\)\) return;/.test(js) && /if \(!root \|\| still\(\) \|\| before \|\| inside\) return change\(\);/.test(js));
 check("the change itself never waits", !/preventDefault|stopPropagation|stopImmediatePropagation/.test(js));
 check("nothing stays behind", /timer: setTimeout\(stop, ms \+ \d+\)/.test(js) && /document\.body\.style\.minHeight = b\.tall;/.test(js));
-check("a page that is still scrolling when the press comes doesn't make the change jump", /b\.rolling \? 1 : 4/.test(js) && /rolling: performance\.now\(\) - rolled < 250/.test(js) && /addEventListener\("scroll", rolls/.test(js));
+check("a page that is still scrolling when the press comes doesn't make the change jump", /b\.rolling \? 1 : \.6/.test(js) && /rolling: performance\.now\(\) - rolled < 250/.test(js) && /addEventListener\("scroll", rolls/.test(js));
 console.log("check-v22280: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

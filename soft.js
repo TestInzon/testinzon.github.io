@@ -1,0 +1,170 @@
+/* soft.js · two small movements that every page shares, and phone's back.
+   ─────────────────────────────────────────────────────────────────────
+   1. The chosen side slides. The owner, 25 Dec 2026: "transitioning from
+      "Timed rounds" to "Whole passage" can be a smoother transition rather than
+      instant". Works for every frame with the class "tp-seg" (selector.css) by
+      itself, whoever or whatever changes the choice: the page only moves .active
+      or .on, as before, and the choice counts from that moment. For a quarter of
+      a second a picture of the frame, drawn as if every side were chosen, lies
+      over it and shows through a hole of the pill's size that slides across. So
+      a label changes colour exactly where the pill is. A new choice on the way
+      starts from where the pill is then.
+   2. What opens on top of a page (a sheet, card, menu) fades and rises a little
+      in motion.css. Here only what CSS can't do: gone(), for something that is
+      taken out of the page; fill(), when an open sheet gets another card.
+   3. A phone's back button closes the sheet that is open, not the page, in
+      browsers that can tell us (CloseWatcher: Chrome, Brave, Edge, Samsung).
+   Fewer movements asked for, or a page out of sight: only the change. */
+window.TPSoft = (function(){
+  "use strict";
+  var MS = 260, SOFT = "cubic-bezier(.22,.61,.21,1)", known = new WeakMap();
+  function still(){ try { return document.hidden || !Element.prototype.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return true; } }
+  function on(b){ return b.classList.contains("active") || b.classList.contains("on"); }
+  function sides(seg){ return Array.prototype.filter.call(seg.children, function(b){ return b.tagName === "BUTTON"; }); }
+  function chosen(seg){ return sides(seg).filter(on)[0] || null; }
+  // the pill's hole, measured from the frame's inside
+  function hole(seg, b){
+    var s = seg.getBoundingClientRect(), r = b.getBoundingClientRect(), x = r.left - s.left - seg.clientLeft, y = r.top - s.top - seg.clientTop;
+    return "inset(" + [y, seg.clientWidth - x - r.width, seg.clientHeight - y - r.height, x].map(function(n){ return n.toFixed(2) + "px"; }).join(" ") + " round " + getComputedStyle(b).borderTopLeftRadius + ")";
+  }
+  function end(st){ if (!st.over) return; clearTimeout(st.timer); st.anims.forEach(function(a){ a.onfinish = null; a.cancel(); }); st.over.remove(); st.over = null; st.seg.style.position = ""; }
+  function slide(st, from, to){
+    var seg = st.seg, start = st.over ? getComputedStyle(st.over).clipPath : hole(seg, from), all = sides(seg);
+    end(st);
+    var frame = getComputedStyle(seg), ink = frame.getPropertyValue("--seg-on-ink"), off = frame.getPropertyValue("--seg-ink"), over = document.createElement("span");
+    over.setAttribute("aria-hidden", "true"); over.setAttribute("data-glide-copy", ""); over.className = "tp-seg-pill";
+    over.style.cssText = "position:absolute;inset:0;pointer-events:none;background:" + frame.getPropertyValue("--seg-on");
+    all.forEach(function(b){
+      var c = getComputedStyle(b), t = document.createElement("span"); t.innerHTML = b.innerHTML;
+      Array.prototype.forEach.call(t.querySelectorAll("[id]"), function(e){ e.removeAttribute("id"); });
+      t.style.cssText = "position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0;left:" + (b.offsetLeft - (seg.offsetParent === b.offsetParent ? seg.offsetLeft + seg.clientLeft : 0)) + "px;top:" + (b.offsetTop - (seg.offsetParent === b.offsetParent ? seg.offsetTop + seg.clientTop : 0)) + "px;width:" + b.offsetWidth + "px;height:" + b.offsetHeight + "px;color:" + ink + ";";
+      ["font", "letterSpacing", "textAlign", "textTransform", "whiteSpace", "wordBreak", "padding", "gap", "opacity"].forEach(function(k){ t.style[k] = c[k]; });
+      over.appendChild(t);
+    });
+    var goal = hole(seg, to), o = { duration: MS, easing: SOFT };
+    seg.style.position = "relative"; seg.appendChild(over); st.over = over;
+    var plain = { backgroundColor: "transparent", color: off };
+    st.anims = all.map(function(b){ return b.animate([plain, plain], o); });   // under the picture nothing is chosen yet
+    var run = over.animate([{ clipPath: start }, { clipPath: goal }], o); st.anims.push(run);
+    run.onfinish = function(){ end(st); }; st.timer = setTimeout(function(){ end(st); }, MS + 400);
+  }
+  function watch(seg, seen){
+    var st = known.get(seg); if (st){ if (seen) st.seen = true; return st; }
+    st = { seg: seg, last: chosen(seg), seen: !!seen, over: null, anims: [] }; known.set(seg, st);
+    new MutationObserver(function(){
+      var was = st.last, now = chosen(seg); if (now === was) return;
+      st.last = now;
+      if (!now || !was || !st.seen || !was.isConnected || !seg.getClientRects().length || still()) return end(st);
+      slide(st, was, now);
+    }).observe(seg, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    // only what somebody could see slides: not a choice restored while the page opens
+    if (window.IntersectionObserver) new IntersectionObserver(function(l){ st.seen = l[l.length - 1].isIntersecting; }).observe(seg); else st.seen = true;
+    return st;
+  }
+  function all(){ Array.prototype.forEach.call(document.querySelectorAll(".tp-seg"), function(s){ watch(s); }); }
+  // A frame drawn after the page opened is watched from the first touch. One that is
+  // drawn anew by the very press (the study plan): its pill comes from the old place.
+  document.addEventListener("pointerdown", function(ev){ var s = ev.target && ev.target.closest && ev.target.closest(".tp-seg"); if (s) watch(s, true); }, true);
+  document.addEventListener("click", function(ev){
+    var s = ev.target && ev.target.closest && ev.target.closest(".tp-seg"); if (!s) return;
+    var st = watch(s, true), i = sides(s).indexOf(chosen(s)), r = s.getBoundingClientRect(), n = sides(s).length;
+    requestAnimationFrame(function(){
+      if (s.isConnected || still()) return;
+      var twin = Array.prototype.filter.call(document.querySelectorAll(".tp-seg"), function(t){ var q = t.getBoundingClientRect(); return !known.has(t) && sides(t).length === n && Math.abs(q.left - r.left) < 2 && Math.abs(q.width - r.width) < 2 && Math.abs(q.top - r.top) < 160; })[0];
+      if (!twin) return;
+      var t2 = watch(twin, true), now = chosen(twin), was = sides(twin)[i]; if (now && was && now !== was) slide(t2, was, now);
+    });
+  }, true);
+
+  // ── what somebody touches stays under the finger ──
+  // Near the foot of a page, a choice that needs fewer settings makes the page
+  // shorter, and the browser then pulls everything down, the pressed button too.
+  // So the room below stays until it is scrolled out of sight.
+  var room = 0;
+  function spare(px){ room = Math.max(0, Math.ceil(px)); document.body.style.paddingBottom = ""; if (room) document.body.style.paddingBottom = (parseFloat(getComputedStyle(document.body).paddingBottom) || 0) + room + "px"; }
+  // the page's own height, without the room and without what glide.js holds up during a press
+  function foot(){ var b = document.body.style, tall = b.minHeight; b.minHeight = ""; var h = document.documentElement.scrollHeight - room; b.minHeight = tall; return h; }
+  window.addEventListener("click", function(ev){
+    var s = ev.target && ev.target.closest && ev.target.closest(".tp-seg"); if (!s || !s.getClientRects().length) return;
+    var top = window.scrollY, y = s.getBoundingClientRect().top;
+    requestAnimationFrame(function(){   // before glide.js looks at the page again, and before the browser pulls
+      if (!s.isConnected) return;
+      // a line above it that became shorter or longer moves it too
+      var to = Math.max(0, s.getBoundingClientRect().top + window.scrollY - y), need = to + window.innerHeight - foot();
+      if (Math.abs(to - top) < 1) to = top;
+      if (need > 0 || room) spare(need);
+      if (window.scrollY !== to) window.scrollTo({ top: to, behavior: "instant" });
+      if (window.scrollY !== top && window.TPGlide) window.TPGlide.kept(window.scrollY - top);
+    });
+  }, true);
+  window.addEventListener("scroll", function(){ if (room && !(window.TPGlide && window.TPGlide.busy())){ var need = window.scrollY + window.innerHeight - foot(); if (need < room) spare(need); } }, { passive: true });
+  var touched = null, at = 0;
+  document.addEventListener("pointerdown", function(ev){ touched = ev.target; at = Infinity; }, true);
+  ["pointerup", "pointercancel"].forEach(function(n){ document.addEventListener(n, function(){ at = Date.now(); }, true); });
+  function held(){
+    var f = document.activeElement; if (f && f.matches && f.matches("input:not([type=checkbox]),textarea,select")) return f;
+    return touched && touched.isConnected && Date.now() - at < 900 ? touched : null;
+  }
+  // A change that somebody else made (the host in a lobby): it moves as gently as
+  // your own, unless that would carry off what you have under your finger or type in.
+  // Then it is made at once and the page follows, so that thing stays where it is.
+  function steady(node, change){
+    var h = held(), r = h && h.getBoundingClientRect(), y = r && r.top > 0 && r.top < window.innerHeight ? r.top : null;
+    if (y !== null && node && node.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING){ change(); var d = h.getBoundingClientRect().top - y; if (Math.abs(d) > .5) window.scrollBy({ top: d, behavior: "instant" }); return; }
+    if (window.TPGlide) window.TPGlide.around(node, change); else change();
+  }
+
+  // ── what opens on top ──
+  function gone(el){
+    if (!el || still() || !el.getClientRects().length) return;
+    var r = el.getBoundingClientRect(), c = el.cloneNode(true);
+    [c].concat(Array.prototype.slice.call(c.querySelectorAll("*"))).forEach(function(e){ e.removeAttribute("id"); });
+    c.setAttribute("aria-hidden", "true"); c.setAttribute("inert", ""); c.setAttribute("data-glide-copy", "");
+    c.style.cssText += ";position:fixed;margin:0;right:auto;bottom:auto;box-sizing:border-box;pointer-events:none;animation:none;left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;";
+    document.body.appendChild(c);
+    var a = c.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-4px)" }], { duration: 160, easing: "ease-in" }), out = function(){ c.remove(); };
+    a.onfinish = out; setTimeout(out, 500);
+  }
+  // A sheet that is open and gets another card (the text has arrived, the next
+  // verse): the card stays where it is, opens to its new height, and what is on
+  // it fades in. A sheet that is still shut just gets its card.
+  function fill(el, html){
+    var old = el.firstElementChild, open = el.isConnected && !el.classList.contains("hidden") && old && old.getClientRects().length && el.__tpUp;
+    if (!open){
+      var shut = !old || !old.getClientRects().length || el.classList.contains("hidden");
+      el.classList.remove("is-in"); el.innerHTML = html;
+      if (shut) el.__tpUp = false;
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.__tpUp = !el.classList.contains("hidden"); }); });
+      return;
+    }
+    var was = old.offsetHeight, y = getComputedStyle(old).transform;
+    el.classList.add("is-in"); el.innerHTML = html;
+    var card = el.firstElementChild; if (!card || still()) return;
+    var h = card.offsetHeight, o = { duration: MS, easing: SOFT };
+    if (y !== "none") card.animate([{ transform: y }, { transform: "none" }], o);
+    Array.prototype.forEach.call(card.children, function(k, i){   // what says the same as before stays as it is
+      var p = old.children[i]; if (p && p.tagName === k.tagName && p.className === k.className && p.textContent === k.textContent) return;
+      k.animate([{ opacity: 0 }, { opacity: 1 }], { duration: MS, easing: "ease-out" });
+    });
+    if (Math.abs(h - was) < 2) return;
+    card.style.overflow = "clip";
+    var a = card.animate([{ height: was + "px", minHeight: 0, boxSizing: "border-box" }, { height: h + "px", minHeight: 0, boxSizing: "border-box" }], o);
+    a.onfinish = a.oncancel = function(){ card.style.overflow = ""; };
+  }
+
+  // ── a phone's back ──
+  var BACK = [["#peekOverlay", "#peekCloseBtn"], [".rv-sheet", ".rv-close"], ["#gameCard", "#tcClose"], ["#friendProfileModal", "#fpClose"], ["#sdSheet", "#sheetCloseBtn"], ["#impSheet", "#impSheetCloseBtn"], ["#lvInvitePop", "#lvInviteClose"]];
+  function back(el, btn){
+    if (!window.CloseWatcher || el.__tpBack) return; el.__tpBack = true;
+    var w = null, open = function(){ return el.isConnected && !el.hidden && !el.classList.contains("hidden"); };
+    var look = function(){
+      if (open() && !w) try { w = new CloseWatcher(); w.onclose = function(){ w = null; var b = open() && el.querySelector(btn); if (b) b.click(); setTimeout(look, 0); }; } catch(e){ w = null; }
+      else if (!open() && w){ var x = w; w = null; x.onclose = null; x.destroy(); }
+    };
+    new MutationObserver(look).observe(el, { attributes: true, attributeFilter: ["hidden", "class"] }); look();
+  }
+  function backs(){ BACK.forEach(function(b){ Array.prototype.forEach.call(document.querySelectorAll(b[0]), function(e){ back(e, b[1]); }); }); }
+  function start(){ all(); backs(); new MutationObserver(function(){ backs(); }).observe(document.body, { childList: true }); }   // cards made when first needed
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  return { MS: MS, gone: gone, fill: fill, steady: steady, watch: watch };
+})();

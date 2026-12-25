@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.289.0] — 2026-12-26 AEDT — Preview passage opens softly, and the chosen side of a selector slides
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "pressing Preview passage can be animated or have a softer transition into it", and "transitioning from Timed rounds to Whole passage can be a smoother transition rather than instant". **Files:** soft.js (NEW), motion.css, glide.js, lobby.css, review.css, review.js, review-page.js, app-common.js, friends.html, stamp.html, fast-victorious.html, impostor.html, every page with a selector (one script line), tests/swaps.mjs, tests/swap-kit.mjs, tests/check-v22890.js (NEW). EN + KO. No Firebase change.
+
+- **Preview passage** (set-up and lobby, both games): the page behind dims and blurs while the sheet rises ten pixels and fades in, a quarter of a second; it goes back the same way, a little quicker, by its button, Escape, a tap beside it, and a phone's back button where the browser tells us (Chrome, Brave, Edge). It takes taps from the first moment, and the page has them again while it fades.
+- **The same movement for everything else that popped open:** a match's words after Stamp, the study plan, the review, Add bot's list, Invite friends, a player's menu, a friend's menu, the menu at the top left in the games, and the question before leaving a round (an eighth of a second there). One list in motion.css.
+- **The study plan and the review** keep their card in place when its text arrives or the next verse comes: it opens to its new height, and only what changed fades in. Before, the whole card started anew at every choice. Escape closes both wherever the focus is.
+- **Selectors:** the blue pill slides to the side pressed and the words change colour exactly where it passes. Every frame of this kind does it by itself (tp-seg): match type, round length, passage source, one or two impostors, theme, language, Bible version. Quick taps end on the last one. When another host changes it, it slides for the others too, and nothing they are touching moves away.
+- **Under the finger:** near the foot of a page the pressed selector ran up to 270 pixels away when the settings below it closed. Now it stays, and the room below goes once it is out of sight.
+- **Settings, music:** the long list opened with two movements at once, one after the other; now with one.
+- **Also:** the seats and a friend's row no longer fade out and in when their list is drawn anew after a press.
+- **Why the check missed it:** tests/swaps.mjs knew only where things stand; it took a layer for something that opens in its own way, and a changed colour for no change. It looks at both now, on Home and Origin too: 28 faults on the version of this morning, none now. check-v22890 holds the lobby's menus, which it can't reach.
+
 ## 🚀 [2.288.0] — 2026-12-26 AEDT — Maggie and Sunny clap where it can be seen; confetti keeps off faces
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Found by:** looking at the clap enlarged. **Files:** characters3d.js, podium3d-kit.js (its number is 2 now, wherever it is loaded), podium3d-scene.js, stamp-cine3d.js, impostor-3d/film.js, tests/check-v22760.js, tests/check-v21520.js, tests/check-v21490.js. No Firebase change.

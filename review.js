@@ -631,9 +631,11 @@ function rvSheet(){
   el.setAttribute("aria-modal", "true");
   el.setAttribute("aria-labelledby", "rvSheetH");
   document.body.appendChild(el);
+  document.addEventListener("keydown", function(e){   // wherever the focus is, as in every sheet
+    if (e.key === "Escape" && !el.classList.contains("hidden")){ e.preventDefault(); rvClose(); }
+  });
   el.addEventListener("keydown", function(e){
-    if (e.key === "Escape"){ e.preventDefault(); rvClose(); }
-    else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){
       e.preventDefault();
       var b = document.getElementById(rv.checked ? "rvNext" : "rvCheck");
       if (b) b.click();
@@ -641,6 +643,8 @@ function rvSheet(){
   });
   return el;
 }
+// The sheet's card, new or changed: in one quiet movement (soft.js).
+function rvFill(el, html){ if (window.TPSoft) TPSoft.fill(el, html); else el.innerHTML = html; }
 function rvOpen(){
   if (!rv.store) return;
   rv.today = rvDay(Date.now());
@@ -648,12 +652,12 @@ function rvOpen(){
   if (!rv.queue.length) return;
   rv.i = 0; rv.passed = 0; rv.failed = 0; rv.checked = false; rv.trSel = {};
   var el = rvSheet();
-  el.innerHTML = '<div class="rv-card"><p class="rv-loading">…</p></div>';
+  rvFill(el, '<div class="rv-card"><p class="rv-loading">…</p></div>');
   el.classList.remove("hidden");
   document.documentElement.classList.add("rv-open");
   sfx("open");
   rvText(rvTrOf(rv.queue[0])).then(function(){ rvShowVerse(); }).catch(function(){
-    el.innerHTML = '<div class="rv-card">' + rvTop() + '<p class="rv-lead">' + esc(rvT("loadFail")) + '</p></div>';
+    rvFill(el, '<div class="rv-card">' + rvTop() + '<p class="rv-lead">' + esc(rvT("loadFail")) + '</p></div>');
     rvWireClose();
   });
 }
@@ -705,7 +709,7 @@ function rvShowVerse(){
   var key = rv.queue[rv.i], p = rvKeyParts(key);
   rv.checked = false;
   var el = rvSheet();
-  el.innerHTML = '<div class="rv-card">' + rvTop(rv.i + 1, rv.queue.length) +
+  rvFill(el, '<div class="rv-card">' + rvTop(rv.i + 1, rv.queue.length) +
     '<p class="rv-ref">' + esc(rvT("ref", { c: p[0], v: p[1] })) + '</p>' +
     rvVerHTML(key) +
     '<label class="rv-label" for="rvInput">' + esc(rvT("prompt")) + '</label>' +
@@ -714,7 +718,7 @@ function rvShowVerse(){
     '<div class="btn-row rv-actions" id="rvActions">' +
       '<button type="button" class="primary" id="rvCheck">' + esc(rvT("check")) + '</button>' +
       '<button type="button" id="rvDontKnow">' + esc(rvT("dontKnow")) + '</button>' +
-    '</div></div>';
+    '</div></div>');
   rvWireClose();
   rvWireVer(key);
   rvText(rvTrOf(key)).catch(function(){});
@@ -808,12 +812,12 @@ function rvDone(){
   var store = rv.store || rvEmpty(), today = rvDay(Date.now());
   var nd = rvNextDay(store, today);
   var el = rvSheet();
-  el.innerHTML = '<div class="rv-card">' + rvTop() +
+  rvFill(el, '<div class="rv-card">' + rvTop() +
     '<p class="rv-ref">' + esc(rvT("doneH")) + '</p>' +
     '<p class="rv-lead">' + esc(rvT("doneLine", { p: rv.passed, r: rv.failed })) + '</p>' +
     (nd !== null ? '<p class="rv-counts">' + esc(rvT("doneNext", { date: rvFmtDay(nd) })) + '</p>' : '') +
     '<p class="sh-line" data-shells-line role="status" hidden></p>' +
-    '<div class="btn-row"><button type="button" class="primary" id="rvBack">' + esc(rvT("backHome")) + '</button></div></div>';
+    '<div class="btn-row"><button type="button" class="primary" id="rvBack">' + esc(rvT("backHome")) + '</button></div></div>');
   rvWireClose();
   document.getElementById("rvBack").onclick = rvClose;
   if (window.TPShells) TPShells.review(nd);

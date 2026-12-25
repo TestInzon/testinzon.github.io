@@ -41,10 +41,7 @@ html.rv-open, html.rv-open body{ overflow:hidden; }
     padding-top:max(16px, env(safe-area-inset-top)); }
   .rv-ref{ font-size:1.3rem; }
 }
-@media (prefers-reduced-motion: no-preference){
-  .rv-card{ animation:rvIn .22s ease-out; }
-  @keyframes rvIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
-}
+/* It opens and closes with motion.css, like every sheet; a new verse in it: TPSoft.fill. */
 /* v2.57.0: the version a verse is reviewed in, one tap to switch. */
 .rv-ver{ margin:0 0 14px; }
 .rv-ver-seg{ display:flex; flex-wrap:wrap; gap:6px; margin-top:2px; }

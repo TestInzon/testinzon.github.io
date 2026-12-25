@@ -719,14 +719,8 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
 /* Collapsible tail of a music picker (v2.0.4): rows beyond the first
    three live in .track-more and expand with a smooth height animation —
    never a sudden jump (the owner's no-snapping rule). */
-.track-more{ display:flex; flex-direction:column; gap:var(--space-2); overflow:hidden;
-  /* v2.1.0 bleed fix: as a flex item of .track-list, the automatic
-     minimum size (min-height:auto) could hold this box open at content
-     height despite max-height:0, so the "hidden" rows showed through
-     over the controls below. min-height:0 lets it truly collapse, and
-     .is-collapsed also visibility-hides the rows once the glide ends. */
-  min-height:0; max-height:0; transition:max-height .45s ease, visibility 0s linear 0s; }
-.track-more.is-collapsed{ visibility:hidden; transition:max-height .45s ease, visibility 0s linear .45s; }
+.track-more{ display:flex; flex-direction:column; gap:var(--space-2); } /* opened and closed by glide.js (it had a movement of its own, and both ran at once) */
+.track-more[hidden]{ display:none; }
 .track-more-btn{ align-self:center; border:none; background:var(--inset-2); color:var(--accent);
   font-weight:600; font-size:.9rem; padding:7px var(--space-4); border-radius:var(--radius-pill); cursor:pointer; }
 .track-more-btn:hover{ background:var(--inset); border:none; }

@@ -722,12 +722,13 @@ function sheet(){
   el.id = "rsSheet"; el.className = "rv-sheet hidden";
   el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "rsSheetH");
   document.body.appendChild(el);
-  el.addEventListener("keydown", function(e){ if (e.key === "Escape"){ e.preventDefault(); closeSheet(); } });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !el.classList.contains("hidden")){ e.preventDefault(); closeSheet(); } });   // wherever the focus is
   return el;
 }
 function openSheet(html){
   var el = sheet();
-  el.innerHTML = '<div class="rv-card">' + html + '</div>';
+  html = '<div class="rv-card">' + html + '</div>';
+  if (window.TPSoft) TPSoft.fill(el, html); else el.innerHTML = html;
   el.classList.remove("hidden");
   document.documentElement.classList.add("rv-open");
   var c = $("rsClose");

@@ -151,7 +151,8 @@ body.game-page #stageMain #lobbyPanel.lv3 .lv3-pop-x{ min-height:0; width:34px; 
 body.game-page #lobbyPanel.lv3 #lobbyInviteArea{ margin:0; padding:0; border:0; }
 body.game-page #lobbyPanel.lv3 .lv3-pop .note{ font-size:.9rem; }
 /* v2.154.0: the list gives way first, so Send stays in sight on a short screen */
-.lv3-pop:not([hidden]){ display:flex; flex-direction:column; }
+.lv3-pop{ flex-direction:column; } /* also while it fades out, when it is hidden already */
+.lv3-pop:not([hidden]){ display:flex; }
 .lv3-pop-head{ flex:none; }
 body.game-page #lobbyPanel.lv3 .lv3-pop #lobbyInviteArea:not(.hidden){ display:flex; flex-direction:column; min-height:0; }
 body.game-page #lobbyPanel.lv3 .lv3-pop .invite-list{ flex:0 1 auto; min-height:0; max-height:260px; }

@@ -5933,13 +5933,13 @@ RRG.seatId = function(){
 // in every game. In a room nothing is lost: Back to the round is there.
 RRG.askLeaveRound = function(onLeave){
   const bar = $("roundbar"), was = $("leaveRoundAsk");
-  if (was){ was.remove(); return; }
+  if (was){ if (window.TPSoft) TPSoft.gone(was); was.remove(); return; }
   const box = document.createElement("div");
   box.id = "leaveRoundAsk"; box.className = "leave-round-ask"; box.setAttribute("role", "alertdialog"); box.setAttribute("aria-labelledby", "leaveRoundQ");
   box.innerHTML = '<p id="leaveRoundQ" data-i18n="sd.leaveRoundAsk">' + escapeHTML(rrgT("sd.leaveRoundAsk")) + '</p><div class="btn-row"><button type="button" class="primary" data-lr="no" data-i18n="sd.leaveRoundNo">' +
     escapeHTML(rrgT("sd.leaveRoundNo")) + '</button><button type="button" class="danger" data-lr="yes" data-i18n="sd.leaveRoundYes">' + escapeHTML(rrgT("sd.leaveRoundYes")) + "</button></div>";
   const back = document.activeElement;
-  const close = function(){ box.remove(); document.removeEventListener("keydown", onKey, true); };
+  const close = function(){ if (window.TPSoft) TPSoft.gone(box); box.remove(); document.removeEventListener("keydown", onKey, true); };
   const onKey = function(e){ if (e.key === "Escape"){ e.stopPropagation(); close(); } };
   box.addEventListener("click", function(e){
     const b = e.target.closest && e.target.closest("[data-lr]"); if (!b) return;

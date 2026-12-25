@@ -4,7 +4,11 @@
 // too, presses each button, switch and list on it, once and once more, and compares the moment
 // before with the very first picture after (tests/swap-kit.mjs; time plays no part). A part that
 // opens, closes or swaps must start from where things stood.
-// Fails if: a press moves something at once, or puts something there or takes it away at once,
+// v2.289.0, the owner, the same day, on "Preview passage" and on "Timed rounds" to "Whole passage": what opens on top
+// of the page, and which side of a selector is chosen, are looked at too. They weren't: the check knew only where
+// things stand, took a layer for something that opens "in its own way", and a changed colour for no change.
+// Fails if: a sheet, card or menu is there or gone in the very first picture (motion.css has the one movement);
+// the filled side of a selector sits elsewhere at once (soft.js slides it in every .tp-seg); a press moves something at once, or puts something there or takes it away at once,
 // unless ALLOWED below says why; pressing again halfway makes a jump; something stays behind;
 // typing waits for the movement; less motion asked for still moves.
 // A NEW PAGE is found by itself (every *.html). A new sudden swap: put data-glide on its page or
@@ -18,6 +22,8 @@ const ALLOWED = [
   // [page, the button, what changes at once, why that is right]
   [/^(index|stamp|fast-victorious)/, /^(Create account|Sign in|Continue as guest|← |New here|Already|Forgot|Play |Single|Multi|혼자|멀티|계정|로그인|게스트|비밀번호)|Btn$/, /^went|^came/, "a whole step gives way to the next, which slides in by itself"],
   [/^(stamp|fast-victorious)/, /^\d+$|^(All verses|모든 절)$/, /vp-(ref|count|words|box|now)/, "the passage picker's boxes and its line: they say the pick anew in their own place, pressed twice in a row"],
+  [/^origin/, /./, /^(halfway: )?(moved|came|went)/, "the text itself: a word or verse is shown or hidden there on purpose, at once; only its sheets and selectors are looked at"],
+  [/^(stamp|fast-victorious)/, /./, /^(halfway: )?moved span\.vp-(count|words) .* \d\d$/, "the same line, when something else is pressed with one verse tapped: it reads shorter, and its words move up to each other"],
   [/^settings/, /^(Preview|Use|Stop|미리|사용|멈)/, /button\.small/, "the music rows: a button changes its word in its own place"]
 ];
 let puppeteer, chromium;
@@ -43,19 +49,22 @@ async function open(url, o, steps, ls){
   await p.goto(base + url, { waitUntil: "load" }); await sleep(500); for (const s of steps || []){ await p.evaluate(q => /^js:/.test(q) ? (0, eval)(q.slice(3)) : document.querySelector(q).click(), s); await sleep(650); } await p.evaluate(kit); return p;
 }
 const FIND = () => { window.SWL = () => [...document.querySelectorAll("button,[role=button],[role=switch],[role=tab],summary,input[type=checkbox],input[type=radio],select")].filter(e => { const r = e.getBoundingClientRect(); return r.width > 3 && r.height > 3 && !e.disabled && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }); });
-  const seen = {}; return SWL().map((e, i) => { const f = e.className + "|" + (e.parentElement.className || ""), layer = (() => { for (let k = e; k && k !== document.body; k = k.parentElement) if (getComputedStyle(k).position === "fixed") return true; })(); seen[f] = (seen[f] || 0) + 1; return { i, layer, n: seen[f], t: (e.innerText || "").trim().replace(/\s+/g, " ").slice(0, 34) || e.getAttribute("aria-label") || e.id }; }).filter(x => x.n <= 2 && !x.layer); };
+  const seen = {}; return SWL().map((e, i) => { const f = e.className + "|" + (e.parentElement.className || ""), layer = (() => { for (let k = e; k && k !== document.body; k = k.parentElement) if (getComputedStyle(k).position === "fixed") return true; })(); seen[f] = (seen[f] || 0) + 1; const sheet = document.querySelector(".rv-sheet:not(.hidden),#profilePanelPop"); return { i, layer: sheet ? !sheet.contains(e) : layer, n: seen[f], t: (e.innerText || "").trim().replace(/\s+/g, " ").slice(0, 34) || e.getAttribute("aria-label") || e.id }; }).filter(x => x.n <= 2 && !x.layer); };
 const PRESS = async i => { const e = SWL()[i], W = ms => new Promise(r => setTimeout(r, ms)); if (!e) return null; const sign = () => location.href + SWL().map(e => e.id || e.className).join(), was = sign();
-  const over = f => { document.getAnimations().forEach(a => { try { if (a.effect.getTiming().iterations !== Infinity) a.finish(); } catch (e){} }); return W(f || 0); }, rest = async () => { let y; for (let k = 0; k < 60; k++){ y = scrollY; await over(50); if (!TPGlide.busy() && scrollY === y) break; } };
+  const over = f => { document.getAnimations().forEach(a => { try { if (a.effect.getTiming().iterations !== Infinity) a.finish(); } catch (e){} }); return W(f || 0); }, rest = async () => { let y; for (let k = 0; k < 60; k++){ y = scrollY; await over(50); if (!(window.TPGlide && TPGlide.busy()) && !document.querySelector(".tp-seg-pill") && scrollY === y) break; } };
   await rest(); const r = e.getBoundingClientRect(); if (r.top < 80 || r.bottom > innerHeight - 90) e.scrollIntoView({ block: "center", behavior: "instant" }); await W(60);
   const how = e.tagName === "SELECT" ? e => { e.selectedIndex = (e.selectedIndex + 1) % e.options.length; e.dispatchEvent(new Event("change", { bubbles: true })); } : undefined, there = () => e.isConnected && e.getClientRects().length;
   const left = () => { const o = []; if (document.querySelector("[data-glide-copy]")) o.push("a copy stays behind"); if (document.body.style.minHeight) o.push("the page's height stays held"); return o; };
-  const say = x => ["moved", "came", "went"].flatMap(k => x[k].map(v => k + " " + v)), a = await SW.press(e, how), out = [say(a)]; await rest(); const l1 = left();
+  const say = x => ["moved", "came", "went", "opened", "closed", "jumped"].flatMap(k => x[k].map(v => k + " " + v)), up = [...SW.over().keys()], a = await SW.press(e, how), out = [say(a)]; await rest(); const l1 = left();
+  const top = [...SW.over().keys()].filter(k => !up.includes(k)), on = () => top.filter(k => SW.over().has(k)); // what it opened goes the same way: Escape, or its own close button
+  if (top.length){ let z = await SW.layer(() => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))); out.push(z.popOut.map(v => "closed " + v)); await over(60); await over(300);
+    const x = on()[0] && on()[0].querySelector("[class*=close]"); if (x){ z = await SW.layer(() => x.click()); out.push(z.popOut.map(v => "closed " + v)); await over(60); await over(300); } }
   if (there()){ out.push(say(await SW.press(e, how))); await W(20); // halfway: press once more
     document.getAnimations().forEach(x => { try { const t = x.effect.getTiming(); if (t.iterations !== Infinity && x.playState === "running"){ x.pause(); x.currentTime = t.duration / 2; } } catch (e){} }); if (there()) out.push(say(await SW.press(e, how)).map(x => "halfway: " + x)); }
   await rest(); return { out, left: l1.concat(left()), same: sign() === was }; };
-const pages = fs.readdirSync(root).filter(f => f.endsWith(".html") && !/^(emailed|showdown|home|origin|busy)\.html$/.test(f)).map(f => [f]);   // home and origin: only layers, and the text itself; the others: nothing to press
+const pages = fs.readdirSync(root).filter(f => f.endsWith(".html") && !/^(emailed|showdown|busy)\.html$/.test(f)).map(f => [f]);   // in those there is nothing to press
 const G = ["stamp.html", "fast-victorious.html"];
-const VIEWS = pages.concat([["index.html", ["js:openEmailStep('signin')"]], ["index.html", ["js:openEmailStep('create')"]], ["review.html", [], PLAN]], G.map(f => [f, ["#modeSoloBtn"]]), G.map(f => [f, ["#modeMultiBtn"]]), G.map(f => [f, ["#modeSoloBtn", ".vp-box-ch"]]), G.map(f => [f, ["#modeSoloBtn", ".vp-box-v"]]));
+const VIEWS = pages.concat([["index.html", ["js:openEmailStep('signin')"]], ["index.html", ["js:openEmailStep('create')"]], ["review.html", [], PLAN], ["review.html", ["#rsGoalEdit"], PLAN], ["origin.html", ["#profileChipBtn"]], ["friends.html", ["#profileChipBtn"]]], G.map(f => [f, ["#modeSoloBtn"]]), G.map(f => [f, ["#modeMultiBtn"]]), G.map(f => [f, ["#modeSoloBtn", ".vp-box-ch"]]), G.map(f => [f, ["#modeSoloBtn", ".vp-box-v"]]));
 const SIZES = [{ w: 390, h: 844 }, { w: 1280, h: 800, ko: 1, dark: 1 }, { w: 320, h: 640, ko: 1 }, { w: 1280, h: 800 }], all = process.argv.includes("all"); // "all": every view at every size, some minutes
 const jobs = VIEWS.flatMap((v, i) => (all ? SIZES : [SIZES[i % 4]]).map(o => [v, o]));
 const only = process.argv.slice(2).find(x => x !== "all"); let presses = 0;
