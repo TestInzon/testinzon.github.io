@@ -41,6 +41,15 @@ await Promise.all([...Array(4)].map(async () => { let j; while ((j = jobs.shift(
   // turned while it stands; and a hand that has scrolled is left alone
   await p.setViewport({ width: 360, height: 640, isMobile: true, hasTouch: true }); await p.evaluate(stand, solid); await sleep(700); await p.setViewport({ width: 640, height: 360, isMobile: true, hasTouch: true }); await sleep(700); let r = await p.evaluate(look); check(f + " " + lang + ": turned sideways", !r.over.length && !r.out, r);
   await p.setViewport({ width: 360, height: 640, isMobile: true, hasTouch: true }); await p.evaluate(stand, solid); const y = await p.evaluate(() => { window.dispatchEvent(new Event("touchmove")); window.scrollTo(0, 333); return scrollY; }); await sleep(800); check(f + " " + lang + ": whoever scrolls is left alone", await p.evaluate(() => scrollY) === y);
+  // a place shared by several: every face stands on its own step, none on the neighbour's, none outside the card
+  if (!solid) for (const w of [320, 344, 390, 768]) for (const shared of [[1, 3, 1], [3, 1, 1], [2, 3, 2], [1, 1, 5]]){
+    await p.setViewport({ width: w, height: 844, isMobile: true, hasTouch: true });
+    const t = await p.evaluate((shared, card) => { const P = document.getElementById("recapPodium");
+      P.innerHTML = [2, 1, 3].map(k => '<div class="podium-block revealed" data-place="' + k + '"><div class="podium-top"><span class="podium-avatars">' + '<img alt="">'.repeat(shared[k - 1]) + '</span><span class="podium-names">' + Array(shared[k - 1]).fill("Tabitha").join(" &\u00a0") + '</span><span class="podium-total">240</span></div><div class="podium-step"><span class="podium-place">' + k + "</span></div></div>").join("");
+      const F = [...P.children].map(b => [...b.querySelectorAll("img")].map(i => i.getBoundingClientRect())), hit = [], C = P.getBoundingClientRect();
+      F.forEach((a, i) => F.forEach((z, j) => { if (j > i) a.forEach(x => z.forEach(y => { if (x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom && y.top < x.bottom) hit.push([i, j]); })); }));
+      return { hit: hit.length, out: F.flat().filter(r => r.left < Math.max(0, C.left - 2) || r.right > Math.min(innerWidth, C.right + 2)).length }; }, shared);
+    check(f + " " + lang + " " + w + ": a place shared by " + shared.join(","), !t.hit && !t.out, t); }
   await c.close(); } }));
 for (const f of fs.readdirSync(root).filter(f => /\.html$/.test(f))){ const s = fs.readFileSync(path.join(root, f), "utf8"), n = (s.match(/Podium3D\.(recap|round|open)\(/g) || []).length; if (n) check(f + ": every podium is shown whole", (s.match(/RRG\.showEnding\(/g) || []).length >= n); }
 bad.slice(0, 25).forEach(x => console.log("FAIL  ending: " + x)); console.log("ending: " + pass + "/" + (pass + bad.length));

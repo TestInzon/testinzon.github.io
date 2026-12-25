@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.377.0] — 2026-12-26 AEDT — Shared places stand apart on Stamp the Word's podium
+
+- 🐛 On phones, when three people shared second place in Stamp the Word, their faces ran into the winner's. Now shared faces are a little smaller and stand in two rows, each on their own step, as in Fast & Victorious.
+- ✍️ In both games the "&" between shared names stays with the next name, so it no longer stands alone on a line.
 ## 🚀 [2.376.0] — 2026-12-26 AEDT — Every race track has a shape of its own
 
 - **Asked by:** the owner, 26 Dec 2026: "not all the maps should be circle or
