@@ -130,7 +130,7 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
     // look, sound, language, layout
     tp_theme: 1, tp_lang: 1, rrgMusicEnabled: 1, rrgMusicTrack: 1, rrgMusicVol: 1, rrgMusicMuted: 1, rrgMusicPlayNow: 1, tpSfxEnabled: 1, tpSfxVol: 1, rrgSidebar: 1, tpNavPinned: 1, tp_rail_collapsed: 1, tp_rail_collapsed_imp: 1, tpcFolded: 1, tpHomeHold: 1, tp_app: 1, thirteenPagesKbHint: 1, tp_hide_pct: 1,
     // this browser and its tabs
-    tp_browser_instance: 1, tp_notify_lease: 1, tpWordsTabId: 1, tpWordsOwner: 1, "tpWordsAlive:": 1, tp_fresh: 1, tp_cine_flat: 1, tpAhead: 1, tp_last_game: 1,
+    tp_browser_instance: 1, tp_notify_lease: 1, tpWordsTabId: 1, tpWordsOwner: 1, "tpWordsAlive:": 1, tp_fresh: 1, tp_cine_flat: 1, tp_rw_seen: 1, tpAhead: 1, tp_last_game: 1,
     // which accounts are here; each has its own copy or says whose it is
     tp_accounts: 1, tp_active_slot: 1, tp_add_slot: 1, rrgAccountCache: 1, rrgGoogleRedirect: 1, "tpWordsRevealed:": 1, "tpWordsPending:": 1, tp_online_status_: 1, stWholeKeep: 1, tp_rooms_hosted: 1, tp_hs_steps: 1,
     // a guest's own, kept on this device alone (deleting it would lose their only copy)

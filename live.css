@@ -102,3 +102,37 @@ body.game-page .racebar.rb-slim .rb-finish{ border-radius:0; right:auto; left:0;
   .lv-who em i, .rb-flash{ animation:none; }
   .lv-cur.lv-press::before{ animation:none; }
 }
+
+/* v2.320.0: looking along the race once you're home (race-watch.js) */
+.rw-on .rb-track, .rw-on .r3d-host{ cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+.rw-held .rb-track, .rw-held .r3d-host, .rw-held .rw-line{ cursor:grabbing; }
+.rw-on .r3d-strip{ display:none; }
+.rw{ margin:0 0 6px; } .rw[hidden]{ display:none; }
+.rw-line{ position:relative; height:44px; cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+.rw-bar{ position:absolute; inset:0; border-radius:12px; outline-offset:2px; }
+.rw-bar::before{ content:""; position:absolute; left:10px; right:10px; top:19px; height:6px; border-radius:3px; background:var(--ink); opacity:.85; }
+.rw-bar::after{ content:""; position:absolute; right:3px; top:9px; width:9px; height:26px; border-radius:2px; box-shadow:0 0 0 1.5px var(--ink); background:repeating-conic-gradient(#f4f6f8 0 25%,#20262d 0 50%) 0 0/6px 6px; }
+.rw-win{ position:absolute; left:0; top:4px; height:36px; box-sizing:border-box; border:3px solid var(--accent); border-radius:12px; background:color-mix(in srgb, var(--accent) 16%, transparent); pointer-events:none; }
+.rw-faces{ position:absolute; left:16px; right:16px; top:0; height:44px; pointer-events:none; }
+body.game-page .racebar button.rw-face{ position:absolute; left:-22px; top:0; width:44px; height:44px; min-width:0; min-height:0; margin:0; padding:0; border:0; background:none; box-shadow:none; transition:none; pointer-events:auto; cursor:pointer; touch-action:pan-y; }
+.rw-face img{ position:absolute; left:8px; top:8px; width:28px; height:28px; box-sizing:border-box; border-radius:50%; border:2.5px solid #fff; box-shadow:0 0 0 1.5px var(--ink); background:#eff0f4; transition:transform .18s cubic-bezier(.3,1.4,.5,1); pointer-events:none; }
+body.game-page .racebar button.rw-face.home{ pointer-events:none; } .rw-face.home img{ transform:scale(.72); } .rw-face.me img{ border-color:#ffc62e; }
+.rw-face.tm-1 img{ border-color:var(--comic-blue); } .rw-face.tm-2 img{ border-color:var(--comic-gold); }
+.racebar .rw-face:not(.home){ z-index:2; } .racebar .rw-face.rw-with{ z-index:3; } .rw-face.rw-with img{ transform:scale(1.22); border-color:var(--accent); }
+body.game-page .racebar button.rw-end{ flex:none; margin:0 0 0 auto; min-width:0; display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 12px 0 10px; border-radius:17px; border:2px solid var(--ink); background:var(--surface); color:var(--ink); box-shadow:none; font:inherit; font-size:.88rem; font-weight:700; white-space:nowrap; cursor:pointer; position:absolute; right:2px; visibility:hidden; opacity:0; transition:opacity .16s; }
+body.game-page .racebar button.rw-end::after{ content:""; position:absolute; inset:-7px -6px; }
+body.game-page .racebar .rw-away button.rw-end{ position:relative; right:auto; visibility:visible; opacity:1; }
+.rw .rw-hint{ position:relative; display:flex; align-items:center; gap:8px; min-height:36px; margin:0 0 4px; padding:0 2px; font-size:.92rem; line-height:1.25; color:var(--ink-mid); }
+.rw-hand{ display:inline-block; width:22px; height:14px; flex:none; background:linear-gradient(currentColor,currentColor) 50% 50%/14px 2px no-repeat;
+  -webkit-mask:none; position:relative; }
+.rw-hand::before, .rw-hand::after{ content:""; position:absolute; top:3.5px; width:5px; height:5px; border:solid currentColor; border-width:2px 0 0 2px; }
+.rw-hand::before{ left:2px; transform:rotate(-45deg); } .rw-hand::after{ right:2px; transform:rotate(135deg); }
+.rw-away:not(.rw-says) .rw-hand, .rw-away:not(.rw-says) .rw-hint-t{ visibility:hidden; }
+.rw-says .rw-hint{ color:var(--ink); font-weight:700; } .rw-says .rw-hand{ display:none; }
+.rw-first:not(.rw-used) .rw-hand{ animation:rw-nudge 1.5s cubic-bezier(.45,0,.3,1) .5s 3; }
+.rw-first:not(.rw-used) .rw-win{ animation:rw-peek 1.5s cubic-bezier(.45,0,.3,1) .5s 3; }
+@keyframes rw-nudge{ 0%,100%{ transform:none; } 50%{ transform:translateX(-10px); } }
+@keyframes rw-peek{ 0%,100%{ translate:0 0; } 50%{ translate:-46px 0; } }
+@media (prefers-reduced-motion:reduce){ .rw-face img, body.game-page .racebar button.rw-end{ transition:none; } .rw .rw-hand, .rw .rw-win{ animation:none; } }
+.rw{ animation:rw-in .28s cubic-bezier(.2,.8,.3,1); } @keyframes rw-in{ from{ opacity:0; transform:translateY(6px); } }
+@media (prefers-reduced-motion:reduce){ .rw{ animation:none; } }

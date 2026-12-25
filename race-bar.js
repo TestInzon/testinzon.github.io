@@ -121,15 +121,15 @@ function rrgRoadLen(view, total, slim){
 }
 /* Whoever is out of the picture: their face at the edge, and by how many words.
    a, b: the part of the road that shows, 0 to 1. */
-function rrgEdges(box, rows, total, a, b){
+function rrgEdges(box, rows, total, a, b, see){   // see(id): it can be seen all the same (3D sees further than a to b)
   let el = box._edges;
   if (!el){ el = box._edges = document.createElement("div"); el.className = "rb-edges"; el.setAttribute("aria-hidden", "true"); el.innerHTML = '<div data-side="l"></div><div data-side="r"></div>'; box.appendChild(el); }
   const me = (rows || []).filter(function(r){ return r.me; })[0], w = function(r){ return Math.round((r.finished ? 1 : r.p) * total); };
   [["l", function(r){ return r.p < a; }, -1], ["r", function(r){ return r.p > b; }, 1]].forEach(function(side, n){
-    const out = (rows || []).filter(function(r){ return !r.me && side[1](r); }).sort(function(x, y){ return (x.p - y.p) * side[2]; });
+    const out = (rows || []).filter(function(r){ return !r.me && side[1](r) && !(see && see(r.id)); }).sort(function(x, y){ return (x.p - y.p) * side[2]; });
     const html = out.slice(0, 3).map(function(r){
       const av = avatarById(r.avatarId) || avatarById(DEFAULT_AVATAR_ID), d = me && !r.team ? Math.abs(w(r) - w(me)) : 0;
-      return '<span class="rb-edge' + (r.team ? " tm-" + r.team : "") + '">' + (av ? '<img alt="" src="' + avatarSrc(r) + '">' : "") + (d ? "<b>" + (side[2] > 0 ? "+" : "−") + d + "</b>" : "") + "</span>"; }).join("") +
+      return '<span class="rb-edge' + (r.team ? " tm-" + r.team : "") + '" data-id="' + r.id + '">' + (av ? '<img alt="" src="' + avatarSrc(r) + '">' : "") + (d ? "<b>" + (side[2] > 0 ? "+" : "−") + d + "</b>" : "") + "</span>"; }).join("") +
       (out.length > 3 ? '<span class="rb-edge rb-more"><b>' + (out.length - 3) + "</b></span>" : "");
     const col = el.children[n];
     if (col._html !== html){ col._html = html; col.innerHTML = html; }
@@ -207,17 +207,21 @@ const sdRaceAnim = (function(){
   // phone; the whole of it there put ten cars on one spot.
   function camera(shell, track, slim, dt, now){
     const ms = shell._markers || {}, ids = Object.keys(ms);
-    const view = Math.max(1, rbWidth(track) - 62), total = shell._total || 0, len = rrgRoadLen(view, total, slim), far = len > view + 1;
+    const view = Math.max(1, rbWidth(track) - 62), total = shell._total || 0, plain = rrgRoadLen(view, total, slim);
+    // v2.320.0: whoever looks along the race (race-watch.js) sees it from closer by, and the picture opens again on the way back
+    const watch = window.RaceWatch ? RaceWatch.view(shell) : null, back = !watch && shell._cam && shell._near && plain <= view + 1 && shell._cam.b - shell._cam.a < 0.985;
+    shell._near = !!watch || back;
+    const len = watch ? Math.max(plain, view * 2.2) : plain, far = len > view + 1 || back;
     if (shell.classList.contains("rb-far") !== far) shell.classList.toggle("rb-far", far);
     if (!far){ if (shell._cam){ shell._cam = shell._frame = null; ids.forEach(function(id){ ms[id]._cam = null; }); const f = track.querySelector(".rb-finish"); if (f) f.style.transform = ""; rrgEdges(track, [], 1, 0, 1); ids.forEach(function(id){ ms[id].style.visibility = ""; ms[id]._off = false; }); } return; }
     let lo = 1, hi = 0;
     ids.forEach(function(id){ const x = RaceMotion.at(id, now).x; lo = Math.min(lo, x); hi = Math.max(hi, x); });
     if (!ids.length) lo = 0;
     const mine = ids.filter(function(id){ return ms[id].classList.contains("is-me"); })[0];
-    const was = shell._frame, f = shell._frame = rrgRaceFrame(was, (mine ? RaceMotion.at(mine, now).x : hi) * len, lo * len, hi * len,
+    const was = shell._frame, f = shell._frame = watch ? { a: Math.max(0, Math.min(len - view, watch.x * len - view / 2)), span: view } : back ? { a: 0, span: view } : rrgRaceFrame(was && was.span === view ? was : null, (mine ? RaceMotion.at(mine, now).x : hi) * len, lo * len, hi * len,
       { span: view, tail: 12, nose: 10, min: 0, top: len });
     const a = f.a / len, b = (f.a + f.span) / len, moved = !was || was.a !== f.a || was.span !== f.span;
-    const c = shell._cam || (shell._cam = { a: a, b: b }), k = Math.min(1, dt * 2.5);
+    const c = shell._cam || (shell._cam = watch ? { a: 0, b: 1 } : { a: a, b: b }), k = Math.min(1, dt * (watch ? watch.fast ? 16 : 5 : 2.5));
     c.a += (a - c.a) * k; c.b += (b - c.b) * k;
     if (moved) c.now = false;
     if (!c.now && Math.abs(c.a - a) + Math.abs(c.b - b) < 0.02 * (b - a)){ c.now = true; if (!slim && shell._rows) sdRaceLabels(track, shell._rows, ms); }
@@ -450,7 +454,7 @@ function rrgRacePaint(shell, rows, total){
   if (!shell) return;
   shell._args = [shell, rows, total];
   if (window.RaceTrack){ const k = RaceTrack.now().id; if (shell.dataset.track !== k) shell.dataset.track = k; }
-  if (!rows){ shell.hidden = true; return; }
+  if (!rows){ shell.hidden = true; if (window.RaceWatch) RaceWatch.paint(shell, null); return; }
   if (shell.hidden){ shell.hidden = false; shell._seen = shell._ro ? !!shell.offsetParent : shell._seen; }
   rrgRaceMove(rows, total);
   if (!rbSeen(shell)){ shell._round = ""; return; }
@@ -475,9 +479,10 @@ function rrgRacePaint(shell, rows, total){
   // v2.143.0: 3D or flat is settled once, when a round's road first shows, and
   // 3D only when all of it is ready. Nobody waits for a car.
   if (shell._round !== key){ shell._round = key; shell._deep = !!(window.Race3D && window.Race3D.ok && window.Race3D.ready(rows)); }
-  if (!slim && shell._round && shell._deep && window.Race3D.ok && window.Race3D.paint(shell, rows, total)) return;
+  if (!slim && shell._round && shell._deep && window.Race3D.ok && window.Race3D.paint(shell, rows, total)){ if (window.RaceWatch) RaceWatch.paint(shell, rows, total); return; }
   shell.classList.remove("r3d");
   rrgRaceBarPaint(shell, rows);
+  if (window.RaceWatch) RaceWatch.paint(shell, rows, total);   // v2.320.0: who is home can look along the race
 }
 /* Who is next to you on the road, in words: the one ahead, or, in front, the
    one behind. Passing someone, or being passed, is said first for a moment.

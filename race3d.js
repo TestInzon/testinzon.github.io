@@ -7,10 +7,10 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.319.0';
-import { VEHICLES, mount } from './vehicles3d.js?v=2.319.0';
-import { makeRoad } from './race-road.js?v=2.319.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.319.0';
+import { loadCharacter } from './characters3d.js?v=2.320.0';
+import { VEHICLES, mount } from './vehicles3d.js?v=2.320.0';
+import { makeRoad } from './race-road.js?v=2.320.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.320.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -1089,7 +1089,7 @@ const CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce
 let langBuilt = '', lanesBuilt = 0, laneOf = new Map(), running = false, shellNow = null, sig = '';
 let frame = null, framed = false;
 const FOOT = 26;   // the line with the faces (.r3d-strip) covers this much of the picture's bottom
-const camSpan = { a: 0, b: 0, ready: false };
+const camSpan = { a: 0, b: 0, ready: false }; let camLow = 0;
 function fitCamera(dt = 1) {
   if (!road) return;
   const w = host.clientWidth || 1, h = host.clientHeight || 1; camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -1103,10 +1103,18 @@ function fitCamera(dt = 1) {
       : { span: 48, tail: 8, nose: 5, min: BAY0 - 3.5, top: LEN + 5 });
     a = frame.a; b = a + frame.span;
   }
+  // v2.320.0: whoever is home looks along the race (race-watch.js): closer by, and lower down while going along with somebody
+  const watch = window.RaceWatch ? window.RaceWatch.view(shellNow) : null; let quick = 2.5;
+  if (watch) {
+    framed = true; const full = LEN + 8, span = Math.min(full, watch.id ? (thin ? 15 : 22) : (thin ? 21 : 32)), mid = TRACK_START + watch.x * LEN + (watch.id ? span * 0.12 : 0);
+    a = clamp(mid - span / 2, BAY0 - 1, LEN + 5 - span * 0.8); b = a + span; quick = watch.fast ? 14 : 4;
+    if (Math.abs(a - camSpan.a) > span * 2.5) camSpan.ready = false;   // far along: a cut, not a rush past everything between
+  }
+  camLow += ((watch && watch.id ? 1 : 0) - camLow) * (CALM ? 1 : Math.min(1, dt * 3));
   // where a map ends in something worth seeing, the picture opens up towards it at the last
-  const k = camSpan.ready ? Math.min(1, dt * 2.5) : 1; camSpan.ready = true;
+  const k = camSpan.ready ? Math.min(1, dt * quick) : 1; camSpan.ready = true;
   camSpan.a += (a - camSpan.a) * k; camSpan.b += (b - camSpan.b) * k;
-  road.show(camSpan.a, camSpan.b, true); road.view(camera, camSpan.a, camSpan.b, { foot: framed ? FOOT / h : 0, low: framed ? 0.6 : 1, land: (byId.size > 6 ? 5 : 6) - (framed && thin ? 2 : 0) + (place.grand && stretch[1] > 0.97 ? 3.5 * THREE.MathUtils.smoothstep(camSpan.b, LEN - 12, LEN + 5) : 0) });
+  road.show(camSpan.a, camSpan.b, true); road.view(camera, camSpan.a, camSpan.b, { el: 0.86 - camLow * 0.3, foot: framed && !(shellNow && shellNow.classList.contains('rw-on')) ? FOOT / h : 0, low: framed ? 0.6 : 1, land: (byId.size > 6 ? 5 : 6) - (framed && thin ? 2 : 0) + (place.grand && stretch[1] > 0.97 ? 3.5 * THREE.MathUtils.smoothstep(camSpan.b, LEN - 12, LEN + 5) : 0) });
 }
 /* v2.151.0: a narrow screen shows a part of the road, so the whole of it runs
    along the bottom: a line to the flag with everybody's face on it. */
@@ -1115,7 +1123,7 @@ const faces = new Map(); let stripAt = 0, rowsNow = [];
 function drawStrip(now) {
   const on = framed; if (strip.hidden === on) { strip.hidden = !on; if (!on) rrgEdges(host, [], 1, 0, 1); }
   if (!on || now - stripAt < 90) return; stripAt = now;
-  const w = strip.clientWidth - 18; rrgEdges(host, rowsNow, words, (camSpan.a - 1) / LEN, (camSpan.b + 0.5) / LEN);
+  const w = strip.clientWidth - 18; rrgEdges(host, rowsNow, words, (camSpan.a - 1) / LEN, (camSpan.b + 0.5) / LEN, id => { const x = window.Race3D.seen(id); return x !== null && x > 16 && x < host.clientWidth - 16; });
   for (const [id, f] of faces) if (!byId.has(id)) { f.remove(); faces.delete(id); }
   for (const c of byId.values()) {
     let f = faces.get(c.id);
@@ -1421,7 +1429,7 @@ function settle() {
   if (def === place && wanted.from === stretch[0] && wanted.to === stretch[1]) return;
   place = def; stretch = [wanted.from, wanted.to]; lanesBuilt = 0; sig = ''; warmed = '';
 }
-window.Race3D = { ok: !!renderer, want, settle, place: () => [place.id, ...stretch], paint, info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, marks: road && road.marks, len: LEN }), warm, ready, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / LEN : null; }, seen: id => { const c = byId.get(id); return c ? (new THREE.Vector3(c.x, 0.5, c.z).project(camera).x + 1) / 2 * host.clientWidth : null; } };
+window.Race3D = { ok: !!renderer, span: () => clamp((camSpan.b - camSpan.a) / LEN, 0.02, 1), want, settle, place: () => [place.id, ...stretch], paint, info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, marks: road && road.marks, len: LEN }), warm, ready, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / LEN : null; }, seen: id => { const c = byId.get(id); return c ? (new THREE.Vector3(c.x, 0.5, c.z).project(camera).x + 1) / 2 * host.clientWidth : null; } };
 /* a racer's own car, parked: for the winner podium (podium3d-places.js) */
 function parked(id, ride) {
   if (ride && VEHICLES[ride]) { const t = charFor(id).th, V = VEHICLES[ride].make({ main: t.main, dark: t.dark, trim: t.trim }), g = new THREE.Group(), s = new THREE.Mesh(SHADOW_GEO, SHADOW_MAT); V.update({ dt: 0, t: 0, v: 0, calm: true }); s.position.y = .03; if (V.fly && ride !== 'glider') V.root.position.y = V.fly; if (ride === 'glider') V.root.rotation.z = .3; g.add(s, V.root); return g; }

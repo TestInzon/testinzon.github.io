@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.320.0] — 2026-12-26 AEDT — Fast & Victorious: 100% finishes by itself; home first? Look along the race at the others
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.319.0). **Asked by:** the owner, 26 Dec 2026: "once the user gets 100% in the typing for the fast & victorious immediately trigger their Finish"; "when finishing a race before others, allow me to scrub through the preview to see the players lagging behind". **Files:** race-watch.js (NEW), race-bar.js, race3d.js, live.css, app-common.js, fast-victorious.html, stamp.html, tests/check-v23200.js, check-v23200-alone.js, check-v2-scripts.js, check-v21730.js
+
+- **The letter that makes every word right finishes your round,** in the same moment: the car crosses the line, the phone's keyboard goes away and your time is the time of that letter, on a slow connection too. In a room and in single player, every round and every retry.
+- **With a word wrong, open or missing nothing happens by itself.** Mend it, wherever it is, and the round finishes. Finish is still there for handing in as it is.
+- The passage counts as right by the same grade the result shows. A word too many costs nothing there, so it doesn't hold you up here either. In a long passage one wrong word can round to 100%; that doesn't finish by itself.
+- Korean: it finishes while the last syllable is still being put together, and nothing of it is left in the next round's box.
+- A full stop, or a press on Finish out of habit, right after the last letter is ignored for a moment, so it can't press what comes next.
+
+- **Once you're home and somebody isn't,** the whole road lies under the race as one line with everybody's face on it. Drag the race or the line sideways to look along it, live; let go and it stays there. In Fast & Victorious and Stamp the Word, 3D and flat, on a phone and a computer.
+- **Tap a face or a car** to go along with that player, closer by: "Ada has 38 words to go". In a round of two teams it names the player and gives no number.
+- **You don't miss a finish:** when somebody comes in close, the picture goes back to the line by itself, once for each of them, unless you're holding it or are going along with that very player. "Finish line" goes back at once.
+- The first time, a small arrow shows that it can be dragged. The page still scrolls under a finger. Keys: left and right, Home and End, Page Up and Page Down from player to player; a screen reader hears who it is and how far they have to go.
+- It shows the cars and nothing else: never what somebody types.
+
 ## 🚀 [2.319.0] — 2026-12-26 AEDT — Commits that a person understands
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "each commit should detail well what was changed. easily understandable by human". **Files:** docs/COMMITS.md (NEW), .gitmessage (NEW), README.md, tests/check-commits.js (NEW), tests/run-all.sh.
