@@ -54,7 +54,7 @@ for (const desktop of [false, true]) for (const still of [false, true]){
 }
 // v2.101.1: the last guess is one screen that says things once.
 const css = fs.readFileSync(path.join(__dirname, "..", "app.css"), "utf8"), app = fs.readFileSync(path.join(__dirname, "..", "app-common.js"), "utf8");
-check("the caught impostor sees the twelve words once", /toggle\("imp-guessing", guessing\)/.test(html) && /imp-guessing > #impCategoryLine, #impRoundArea\.imp-guessing > #impGrid\{ display:none; \}/.test(css));
+check("the caught impostor sees the words once", /toggle\("imp-guessing", guessing\)/.test(html) && /imp-guessing > :is\(#impCategoryLine, #impTopic\), #impRoundArea\.imp-guessing > #impGrid\{ display:none; \}/.test(css));
 check("no secret card once the impostor is known", /phase === "steal" \|\| impWatching\(room, impState\.playerId\)\)\{ box\.classList\.add\("hidden"\)/.test(html));
 check("caught is said once, in the title", !/imp\.caughtH/.test(html + app) && !/"imp\.steal(SelfPre|Other)":[^\n]*(aught|잡혔)/.test(app));
 check("on a desktop the debate keeps its title clear of the corner menu", /\(phase !== "debate" \|\| impIsDesktop\(\)\) && !!el/.test(html));

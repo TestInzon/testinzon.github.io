@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.241.0] — 2026-12-25 AEDT — Impostor's first category is now "Jesus has been referred to as…"
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "how about "References of Jesus" → "Jesus has been referred to as…"". **Files:** impostor-bank.js, impostor.html, app-common.js, app.css, impostor-cine.css, impostor-3d.css, tests/check-v22350.js, tests/check-v22230.js. No Firebase change.
+
+- The first category reads "Jesus has been referred to as…" / "예수님은 이렇게 불리셨어요…" (the Korean is Claude's, the owner to look over). Its saved id stays "titles", so open rooms go on.
+- The name now starts a sentence, so no text puts it in the middle of one: it stands on its own line right above the words, and above the word in the results; the round's chat line ends with it.
+- Fixed on the way: in the lobby on a phone, the category box cut long names ("Inside & around the Tabernacle" too); the name now wraps inside it.
+
 ## 🚀 [2.240.0] — 2026-12-25 AEDT — The strip under the wallpaper, second try, without asking which browser it is
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, about v2.236.0: "Still there on mobile at least (brave browser on fold8)". **Files:** keyboard.js, tools/numbers.js (NEW), every page's viewport line, app.css, tests/check-v22400.js (was check-v22360). No Firebase change.

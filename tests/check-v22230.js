@@ -1,5 +1,5 @@
 // check-v22230 — Word of God (하나님의 말씀) stays out of Impostor's words
-// (the owner, 25 December 2026, on number 11 of Names & Titles of Jesus, now References of Jesus: "let's remove #11 from this one").
+// (the owner, 25 December 2026, on number 11 of Names & Titles of Jesus, now "Jesus has been referred to as…": "let's remove #11 from this one").
 // It may not come back in either language, in any topic, however it is spaced; and the eleven that are left
 // still make whole rounds: clues from the bots, a vote, a last guess. node tests/check-v22230.js
 const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, "..");
@@ -13,7 +13,7 @@ for (const c of cats) for (const w of c.words) check(c.id + ": " + w.w + " is no
 check("asked for by name, the bank doesn't know it", G.impBankEntry(G.BANK, "Word of God") === null);
 for (const f of ["impostor.html", "impostor-rounds.js", "impostor-cine.js", "impostor-narrator.js"]) check(f + " doesn't bring it in by another way", !/word of god|하나님의 ?말씀/i.test(read(f)));
 const titles = cats.find(c => c.id === "titles").words;
-check("References of Jesus has its other eleven", titles.map(w => w.w).join() === "Morningstar,Alpha and Omega,Lamb of God,King of Kings,Lion of Judah,Bridegroom,Root of David,The Amen,Son of God,Immanuel,True Witness");
+check("The first topic has its other eleven", titles.map(w => w.w).join() === "Morningstar,Alpha and Omega,Lamb of God,King of Kings,Lion of Judah,Bridegroom,Root of David,The Amen,Son of God,Immanuel,True Witness");
 const line = read("app-common.js").split("\n").filter(l => /^\s*"imp\.[\w.]+":/.test(l));
 check("no text in the game counts the words (it found " + line.length + " texts)", line.length > 100 && !line.some(l => /\b(eleven|twelve|1[12]) ?(words)?\b|열둘|열두|열하나|1[12]개/i.test(l)));
 for (const level of ["easy", "medium", "hard"]) for (const w of titles){

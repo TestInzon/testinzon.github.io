@@ -21,7 +21,7 @@ html[data-theme="dark"] .i3-win{ border-color:#000; }
 #stageRoot[data-beat="debate"] .i3-cap q{ display:inline; font-size:1rem; font-weight:700; }
 /* the clues to talk about come first, right under the picture; the twelve words and the card after them, as in the vote */
 .i3 #stageRoot[data-beat="debate"] #impRoundArea:not(.hidden){ display:flex; flex-direction:column; scroll-margin-top:216px; }
-.i3 #stageRoot[data-beat="debate"] :is(#impCategoryLine, #impGrid, #impRevealBox){ order:5; }
+.i3 #stageRoot[data-beat="debate"] :is(#impCategoryLine, #impTopic, #impGrid, #impRevealBox){ order:5; }
 @media (min-width:700px){ .i3 #stageRoot[data-beat="debate"] #impRoundArea{ scroll-margin-top:310px; } }
 @media (pointer:coarse){ #stageRoot[data-beat="debate"] #impRoundPanel:has(input:focus) #imp3d{ position:static; } }
 @media (max-height:560px){ #stageRoot[data-beat="debate"] #imp3d{ position:static; } }
