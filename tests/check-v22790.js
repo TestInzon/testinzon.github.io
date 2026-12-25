@@ -84,10 +84,10 @@ check("once for the account, never over a round", /if \(!first \|\| \(house \|\|
 // v2.296.0: the eyes, free: every picture there, the same six everywhere, kept by the person and never by the house
 const ch3 = read("characters3d.js"), eyes = C.EYES, gone = [];
 IDS.forEach(id => [""].concat(C.COLS[id].map(c => "-" + c)).forEach(c => eyes.forEach(e => { if (!has(`avatars/looks/${id}${c}-${e}.webp`)) gone.push(id + c + "-" + e); }))); check("a picture for each character, colour and eye", eyes.length === 6 && !gone.length, gone.slice(0, 5));
-check("the same eyes in 3D, on the picker and in words", eyes.every(e => new RegExp("\\b" + e + ": \\['#").test(ch3) && new RegExp('"eyes\\.' + e + '":\\s*\\{ en: "[^"]+", ko: "[^"]*[가-힣]').test(app) && (e === "brown" || read("app.css").includes(".eye-" + e + "{"))));
+check("the same eyes in 3D, on the picker and in words", eyes.every(e => new RegExp("\\b" + e + ": \\['#").test(ch3) && new RegExp('"eyes\\.' + e + '":\\s*\\{ en: "[^"]+", ko: "[^"]*[가-힣]').test(app) && (e === "brown" || read("character.css").includes(".eye-" + e + "{"))));
 check("what isn't an eye colour shows nothing", C.face("koala", { eye: "red" }) === "" && C.eyeOf({ eye: "__proto__" }) === "" && C.face("koala", { col: "c-koala-sun", eye: "grey" }).startsWith("avatars/looks/koala-sun-grey.webp"));
 check("free, and never in the house", !/eye/i.test(JSON.stringify([P, C.RIDES])) && C.price("eye-blue") === 0 && !("eye" in C.lookOf({ worn: { koala: { eye: "blue" } } }, "koala")));
-check("every set-up hands the eyes on", ["index.html", "profile.html", "fast-victorious.html", "stamp.html"].every(f => /getEye\(\)/.test(read(f))) && /k === eye/.test(app));
+check("every set-up hands the eyes on", ["index.html", "profile.html", "fast-victorious.html", "stamp.html"].every(f => /getEye\(\)/.test(read(f))) && /k === eye/.test(read("character.js")));
 // 9. Two presses, no real money, no luck
 check("a second press that names the price", /a === "get"\)\{ asking = it/.test(ho) && /if \(asking !== it\) return; b\.disabled = true;\s*\n\s*T\.buy\(it, use\)/.test(ho)); check("every change in a transaction", !/\/house"\)\.(set|update)\(/.test(sh + ho + app) && /\/house"\)\.transaction\(/.test(sh));
 check("no money, no luck", !/stripe|paypal|checkout|US\$|₩|loot|jackpot|Math\.random/i.test(ho + sh.slice(sh.indexOf("(function")).replace("rand = rand || Math.random;", "")));

@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.330.0] — 2026-12-26 AEDT — Change your character from the top right, see the face close, tap your profile to edit it
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "clicking on the profile photo or name or description automatically turns on Edit mode. also clicking on the profile photo in the modal after pressing the top right pill initiates a carousel to quickly change character"; "suggest a way to have a closer preview of avatar face when most desired, e.g. when clicking again on the avatar when they're already selected in the carousel". **Files:** character.js, character.css (new), avatars/big/ (new), app-common.js, app.css, profile.html, origin.html, the three games, shells.js, soft.js, motion.css, every page's head, tests/character.mjs, tests/check-v23300.js (new) and nine older checks. No Firebase change.
+
+- **The quick window:** the picture in the panel at the top right is a button of its own, with a small pencil. It opens the ring of ten with today's character in the middle; one press takes the new one, closing changes nothing. The same on every page, Origin too.
+- **In a room:** in a lobby the others see the new character at once. During a match the seat stays as it was, and the window says that the others see it when the game is over. When a match begins the window goes by itself.
+- **The face close by:** a tap on the character in the middle, or a pick of another eye colour, brings the face up to the size of the ring, in its place. Another tap, a swipe, Escape or a phone's back goes back out. Looking never picks or saves anything. The large pictures are made from the same drawings as the small ones (the face once, and one thin layer for each accessory colour and eye colour) and load only when somebody looks.
+- **Profile:** a tap on your own picture, name or description turns on Edit mode and lands on what was tapped: the ring in view, or the cursor in the field. Marking the words with a mouse isn't a tap. The switch stays.
+- **The ring is written once now** (character.js, moved out of app-common.js), turns with the finger, and is the same at sign-up, on Profile, in the games' guest set-up and in the window.
+- **For other pages:** TPCharacter.open({ from, scene, title, go, onDone }) can put a picture behind each character and a line of words under it (the note at the top of character.js).
+- **So it stays:** tests/character.mjs presses all of it at eight sizes, English and Korean, light and dark; check-v23300 holds the rest.
 ## 🚀 [2.321.0] — 2026-12-26 AEDT — The solid dove looks centred in its icons
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "the weight is a little bit more on the left side, so while the logo is in the middle, it feels misaligned and pushing left. can you move it slightly to the right meaningfully enough to look like it's in the middle". **Follows:** 2.313.0. **Files:** tools/build-app-icons.py, assets/homescreen/solid-*.png, assets/favicon.svg, favicon.ico, favicon-192.png, the eight manifests, homescreen.js, app-common.js, origin.html, the icon lines in every page, tests/check-v22950.js, check-v22050.js.

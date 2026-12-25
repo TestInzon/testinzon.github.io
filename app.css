@@ -528,40 +528,6 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
 .preview-main{ min-width:0; flex:1; }
 .preview-main b{ font-size:1.05rem; }
 
-/* ── 3D character carousel (v2.0.0 addendum) ── */
-.car-wrap{ margin:10px 0 2px; }
-.car-stage{ position:relative; height:218px; perspective:900px; overflow:hidden;
-  border-radius:var(--radius-5); background:radial-gradient(closest-side at 50% 42%, rgba(0,100,209,.13), rgba(0,100,209,0) 75%), var(--inset-2);
-  border:1px solid var(--border); touch-action:pan-y; }
-.car-card{ position:absolute; left:50%; top:50%; width:128px; margin-left:-64px; margin-top:-86px;
-  display:flex; flex-direction:column; align-items:center; gap:7px; padding:14px var(--space-2) 11px;
-  background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius-5); cursor:pointer;
-  font-family:inherit; transform-style:preserve-3d; will-change:transform, opacity;
-  transition:transform .38s cubic-bezier(.22,.9,.3,1.05), opacity .38s ease, box-shadow .38s ease, border-color .38s ease; }
-.car-face{ display:block; width:84px; height:84px; box-sizing:border-box; overflow:hidden; border-radius:var(--radius-round); background:var(--inset); border:1px solid var(--border); pointer-events:none; }
-.car-face img{ display:block; width:100%; height:100%; object-fit:cover; transform-origin:50% 54%; transition:transform .45s cubic-bezier(.3,.8,.3,1); }
-/* v2.296.0: a new eye colour is seen close by, for a moment */
-.car-stage.closer .car-card.front .car-face img{ transform:scale(2.1); }
-.car-card .avatar-name{ font-size:.82rem; color:var(--ink-light); }
-.car-card .avatar-species{ font-size:.68rem; color:var(--ink-light); margin-top:-5px; }
-.car-card.front .avatar-species{ color:var(--ink-mid); }
-.car-card.front{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,100,209,.3), var(--shadow-3); }
-[data-theme="dark"] .car-card.front{ box-shadow:0 0 0 3px rgba(76,154,255,.4), var(--shadow-3); }
-.car-card.front .avatar-name{ color:var(--accent); font-size:.95rem; }
-.car-nav{ display:flex; align-items:center; justify-content:center; gap:14px; margin-top:10px; }
-.car-arrow{ width:42px; height:42px; padding:0; border-radius:var(--radius-round); font-size:1.15rem; line-height:1; }
-.car-front-name{ font-weight:700; font-size:1.08rem; min-width:110px; text-align:center; }
-.eye-title{ margin-top:12px; text-align:center; font-size:.92rem; font-weight:600; }
-.eye-row{ display:grid; grid-template-columns:repeat(7, minmax(44px, 1fr)); max-width:440px; margin:4px auto 0; }
-.eye-opt, .eye-opt:hover{ display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; min-height:44px; margin:0; padding:5px 1px 4px; border:0; border-radius:var(--radius-3, 12px); background:none; box-shadow:none; color:var(--ink-mid); font:inherit; font-size:.72rem; font-weight:500; line-height:1.15; text-align:center; text-wrap:balance; cursor:pointer; }
-.eye-opt i{ --a:#3a1802; --b:#7c4a28; position:relative; display:block; width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 34% 28%, #fff 0 11%, transparent 13%), radial-gradient(circle at 50% 50%, #0b0908 0 36%, transparent 40%), radial-gradient(circle at 50% 50%, transparent 58%, rgba(0,0,0,.45) 71%), linear-gradient(var(--a) 28%, var(--b) 88%); }
-.eye-opt[aria-checked="true"]{ color:var(--ink); font-weight:700; }
-.eye-opt[aria-checked="true"] i{ box-shadow:0 0 0 3px var(--surface), 0 0 0 5.5px var(--accent); }
-.eye-opt .eye-own{ --a:#3a2116; --b:#8a5424; } .eye-opt .eye-finn{ --a:#123e58; --b:#3fa6d2; }
-.eye-opt .eye-light{ --a:#5a370f; --b:#bb8650; } .eye-opt .eye-hazel{ --a:#47390f; --b:#9a854c; } .eye-opt .eye-green{ --a:#2f4e36; --b:#7dac86; }
-.eye-opt .eye-blue{ --a:#27506f; --b:#76acd8; } .eye-opt .eye-grey{ --a:#464d55; --b:#a9b2bc; }
-@media (max-width:359px){ .eye-row{ grid-template-columns:repeat(4, minmax(44px, 1fr)); row-gap:4px; } }
-
 /* ── Homepage hub (home.html) ── */
 .profile-card{ display:flex; gap:var(--space-4); align-items:flex-start; flex-wrap:wrap; }
 .profile-card .avatar-img{ width:74px; height:74px; }
@@ -837,9 +803,6 @@ input[type="text"].confirm-input{ letter-spacing:.1em; text-transform:uppercase;
   .ob-card{ padding:var(--space-5) 18px 20px; }
   .ob-hero{ grid-template-columns:repeat(5, minmax(0, 44px)); }
   .game-tiles{ grid-template-columns:1fr; }
-  .car-stage{ height:196px; }
-  .car-card{ width:112px; margin-left:-56px; }
-  .car-face{ width:72px; height:72px; }
   .chat-box{ height:170px; }
   .leaderboard{ font-size:.9rem; }
 }
@@ -1199,7 +1162,11 @@ body.in-round .roundbar{ display:flex; }
 .profile-card .ed-field label{ display:block; font-size:.8rem; font-weight:600; color:var(--ink-light); margin-bottom:4px; }
 .profile-card .ed-field input, .profile-card .ed-field textarea{ width:100%; box-sizing:border-box; }
 .profile-card .ed-field .avail-note:empty, .profile-card .ed-field .field-error:empty{ min-height:0; margin:0; }
-#edCharWrap{ margin-top:12px; }
+/* the ring opens right at the picture it belongs to (v2.330.0): beside it where there is room, under it on a
+   phone; name and description follow below */
+#edCharWrap{ flex:1 1 300px; min-width:0; margin:0; }
+#edCharWrap .car-wrap{ margin:0; }
+#edCharWrap:not(.hidden) ~ .profile-main{ flex-basis:100%; }
 .tracker-link{ margin:6px 0 0; font-size:.86rem; }
 /* v2.56.1: the link takes the theme's accent (the browser's default
    blue/purple failed contrast on the dark card). */

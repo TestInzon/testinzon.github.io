@@ -43,7 +43,7 @@ export const kit = () => { if (window.SW) return; window.SW = (() => {
   }
   // The other half: what opens ON the page (a sheet, card, menu). Whatever how() opens must start
   // unseen or away from its place, whatever it closes must still be there in the first picture.
-  const over = () => { const out = new Map(); for (const e of document.body.querySelectorAll("*")){ if (e.closest("svg,canvas,[data-glide-copy]") || !/fixed|absolute/.test(getComputedStyle(e).position)) continue;
+  const over = () => { const out = new Map(); for (const e of document.body.querySelectorAll("*")){ if (e.closest("svg,canvas,[data-glide-copy],.car-stage" /* the ring of characters is a piece of the page: it comes and goes with its part (tests/glide.mjs) */) || !/fixed|absolute/.test(getComputedStyle(e).position)) continue;
     const c = getComputedStyle(e), r = e.getBoundingClientRect(); if (r.width * r.height < 6000 || r.bottom < 2 || r.top > innerHeight - 2 || r.right < 2 || r.left > innerWidth - 2 || !(+c.zIndex > 0)) continue;
     if (c.backgroundColor === "rgba(0, 0, 0, 0)" && c.backgroundImage === "none" && !(parseFloat(c.borderTopWidth) > 0)) continue; const o = seen(e); if (o < .06 || [...out.keys()].some(k => k.contains(e))) continue; out.set(e, { o, x: r.left, y: r.top, w: r.width, h: r.height, tap: c.pointerEvents !== "none" }); } return out; };
   // a menu that is drawn anew where it stood is still there

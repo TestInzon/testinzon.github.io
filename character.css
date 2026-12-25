@@ -1,0 +1,118 @@
+/* character.css · the ring of characters and the quick window (character.js), on every page, Origin too.
+   Sizes hang on one number, --car-w, the width of the card in front. */
+.car-stage{ --cc:#4FB3E8; }   /* each character's own colour, from character.js */
+.car-wrap{ --car-w:128px; --car-h:218px; margin:10px 0 2px; }
+@media (max-width:560px){ .car-wrap{ --car-w:112px; --car-h:196px; } }
+.car-stage{ position:relative; height:var(--car-h); perspective:900px; overflow:hidden; border-radius:var(--radius-5, 20px); background:var(--inset-2, #EFF5FB); border:1px solid var(--border, #DCE5EE);
+  touch-action:pan-y; cursor:grab; user-select:none; -webkit-user-select:none; }
+.car-stage.is-held{ cursor:grabbing; }
+/* a soft light in the character's own colour, turning into the next one's */
+.car-stage::before{ content:""; position:absolute; inset:0; background-color:color-mix(in srgb, var(--cc, #4FB3E8) 30%, transparent); transition:background-color .38s ease;
+  -webkit-mask:radial-gradient(75% 95% at 50% 46%, #000 12%, transparent 100%); mask:radial-gradient(75% 95% at 50% 46%, #000 12%, transparent 100%); }
+.car-stage > .car-card{ position:absolute; left:50%; top:50%; width:var(--car-w); min-width:0; min-height:0; margin:0 0 0 calc(var(--car-w) / -2); translate:0 -50%; box-sizing:border-box;
+  display:flex; flex-direction:column; align-items:center; gap:calc(var(--car-w) * .05); padding:calc(var(--car-w) * .1) 6px calc(var(--car-w) * .085);
+  background:var(--surface, var(--panel, #fff)); color:var(--ink, #101418); border:1.5px solid var(--border, #DCE5EE); border-radius:var(--radius-5, 20px); box-shadow:none; cursor:inherit; font-family:inherit; line-height:1.25; letter-spacing:0;
+  transition:transform .38s cubic-bezier(.22,.9,.3,1.03), opacity .38s ease, visibility .38s, box-shadow .38s ease, border-color .38s ease; }
+.car-stage.is-held > .car-card{ transition:box-shadow .2s ease, border-color .2s ease; }
+.car-stage > .car-card:not(.front){ cursor:pointer; }
+.car-face{ position:relative; display:block; width:calc(var(--car-w) * .72); height:calc(var(--car-w) * .72); box-sizing:border-box; overflow:hidden; border-radius:50%; background:#EEF0F5; border:1px solid var(--border, #DCE5EE); pointer-events:none; }
+.car-face img{ display:block; width:100%; height:100%; object-fit:cover; }
+/* the sign that the face can be seen close by */
+.car-lens{ position:absolute; left:50%; top:calc(var(--car-w) * .62); margin-left:calc(var(--car-w) * .2); width:26px; height:26px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:var(--surface, var(--panel, #fff)); color:var(--ink-mid, #3D4C5C); border:1px solid var(--border, #DCE5EE); opacity:0; transition:opacity .25s ease; pointer-events:none; }
+.car-lens .tp-ic{ width:14px; height:14px; margin:0; } .front > .car-lens{ opacity:1; } .is-held .car-lens{ opacity:0 !important; }
+.car-stage > .car-card.front{ cursor:zoom-in; } .car-stage.is-held > .car-card.front{ cursor:grabbing; }
+/* the face close by: over the ring and its arrows, the eyes stay in reach below */
+.car-top{ position:relative; }
+.car-near{ position:absolute; inset:0; z-index:30; container-type:size; overflow:hidden; border-radius:var(--radius-5, 20px); background:#EEF0F5; clip-path:inset(0px 0px 0px 0px round var(--radius-5, 20px)); touch-action:pan-y; }
+.car-big{ --side:max(100cqw, 100cqh); position:absolute; left:calc((100cqw - var(--side)) / 2); top:calc((100cqh - var(--side)) * .5); width:var(--side); aspect-ratio:1; transform-origin:0 0; pointer-events:none; }
+.car-big img{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.car-big > span{ animation:car-sharp .18s ease; } @keyframes car-sharp{ from{ opacity:0; } }
+.car-near:not(#cp#cp#cp) > button.car-far{ position:absolute; inset:0; width:100%; height:100%; min-width:0; min-height:0; margin:0; padding:0; border:0; border-radius:inherit; background:transparent; box-shadow:none; cursor:zoom-out; -webkit-tap-highlight-color:transparent; }
+.car-near > button.car-far:focus-visible{ outline:3px solid var(--accent, #0064D1); outline-offset:-3px; }
+.car-back{ position:absolute; right:10px; bottom:10px; width:38px; height:38px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#fff; color:#101418; box-shadow:0 2px 8px rgba(16,42,80,.2); }
+.car-back .tp-ic{ width:16px; height:16px; margin:0; }
+.car-stage > .car-card .avatar-name{ font-size:max(.82rem, calc(var(--car-w) * .118)); font-weight:700; color:var(--ink-mid, #3D4C5C); }
+.car-stage > .car-card .avatar-species{ font-size:max(.68rem, calc(var(--car-w) * .083)); font-weight:500; color:var(--ink-light, #5B6B7B); margin-top:calc(var(--car-w) * -.04); }
+.car-stage > .car-card.front{ border-color:var(--accent, #0064D1); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent, #0064D1) 30%, transparent), var(--shadow-3, 0 4px 16px rgba(16,42,80,.14)); }
+.car-stage > .car-card.front .avatar-name{ color:var(--accent, #0064D1); }
+.car-stage > .car-card:focus-visible{ outline:3px solid var(--accent, #0064D1); outline-offset:3px; }
+.car-nav{ display:flex; align-items:center; justify-content:center; gap:14px; margin-top:10px; }
+.car-nav > .car-arrow{ flex:none; width:44px; height:44px; min-width:0; min-height:0; margin:0; padding:0; border-radius:50%; font-size:1.15rem; line-height:1; }
+.car-front-name{ font-weight:700; font-size:1.08rem; min-width:150px; text-align:center; color:var(--ink, #101418); }
+
+/* ── the eyes ── (v2.296.0, from app.css) */
+.eye-title{ margin-top:12px; text-align:center; font-size:.92rem; font-weight:600; }
+.eye-row{ display:grid; grid-template-columns:repeat(7, minmax(44px, 1fr)); max-width:440px; margin:4px auto 0; }
+.eye-opt, .eye-opt:hover{ display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; min-height:44px; margin:0; padding:5px 1px 4px; border:0; border-radius:var(--radius-3, 12px); background:none; box-shadow:none; color:var(--ink-mid); font:inherit; font-size:.72rem; font-weight:500; line-height:1.15; text-align:center; text-wrap:balance; cursor:pointer; }
+.eye-opt i{ --a:#3a1802; --b:#7c4a28; position:relative; display:block; width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 34% 28%, #fff 0 11%, transparent 13%), radial-gradient(circle at 50% 50%, #0b0908 0 36%, transparent 40%), radial-gradient(circle at 50% 50%, transparent 58%, rgba(0,0,0,.45) 71%), linear-gradient(var(--a) 28%, var(--b) 88%); }
+.eye-opt[aria-checked="true"]{ color:var(--ink); font-weight:700; }
+.eye-opt[aria-checked="true"] i{ box-shadow:0 0 0 3px var(--surface, var(--panel, #fff)), 0 0 0 5.5px var(--accent); }
+.eye-opt .eye-own{ --a:#3a2116; --b:#8a5424; } .eye-opt .eye-finn{ --a:#123e58; --b:#3fa6d2; }
+.eye-opt .eye-light{ --a:#5a370f; --b:#bb8650; } .eye-opt .eye-hazel{ --a:#47390f; --b:#9a854c; } .eye-opt .eye-green{ --a:#2f4e36; --b:#7dac86; }
+.eye-opt .eye-blue{ --a:#27506f; --b:#76acd8; } .eye-opt .eye-grey{ --a:#464d55; --b:#a9b2bc; }
+@media (max-width:359px){ .eye-row{ grid-template-columns:repeat(4, minmax(44px, 1fr)); row-gap:4px; } }
+
+/* ── the quick window ── its way in and out: motion.css */
+.cp-sheet{ position:fixed; inset:0; box-shadow:0 160px 0 rgba(148,163,184,.10); /* also under a phone's address bar */ z-index:1400; display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; background:rgba(148,163,184,.10); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); overscroll-behavior:contain; }
+.cp-sheet[hidden]{ display:none; }
+.cp-card{ position:relative; width:min(440px, 100%); max-height:calc(100dvh - 32px); overflow:auto; box-sizing:border-box; padding:18px; border-radius:24px; background:var(--panel, #fff); color:var(--ink, #101418); border:1px solid var(--border, #DCE5EE);
+  box-shadow:0 24px 60px rgba(16,42,80,.24); font-family:'Lexend','Noto Sans KR',sans-serif; font-size:1rem; line-height:1.4; text-align:center; }
+.cp-card h2{ margin:0 44px 14px; font:700 1.2rem/1.3 'Lexend','Noto Sans KR',sans-serif; letter-spacing:-.01em; text-transform:none; color:inherit; min-height:38px; display:flex; align-items:center; justify-content:center; border:0; padding:0; }
+.cp-card .car-wrap{ --car-w:164px; --car-h:268px; margin:0; }
+.cp-card .car-stage{ border-radius:calc(24px - 6px); }
+.cp-card .car-front-name{ font-size:1.12rem; }
+.cp-scene{ position:absolute; inset:0; background:center / cover no-repeat; opacity:0; transition:opacity .38s ease; }
+.cp-scene.on{ opacity:1; }
+.cp-line{ margin:4px 0 0; font-size:.92rem; color:var(--ink-mid, #3D4C5C); }
+.cp-line:empty, .cp-note:empty{ display:none; }
+.cp-go{ position:sticky; bottom:0; z-index:40; display:grid; margin:6px 0 -8px; padding:8px 0; background:var(--panel, #fff); }   /* a low window scrolls, its button stays in reach */
+.cp-go > *{ grid-area:1 / 1; transition:opacity .2s ease, visibility .2s; }
+.cp-go > .off{ opacity:0; visibility:hidden; pointer-events:none; }
+.cp-now{ margin:0; display:flex; align-items:center; justify-content:center; gap:8px; min-height:50px; color:var(--ink, #101418); }
+.cp-now .tp-ic{ margin:0; width:1.25em; height:1.25em; color:var(--accent, #0064D1); }
+.cp-card:not(#cp#cp#cp) button.cp-yes{ width:100%; min-height:50px; margin:0; padding:10px 20px; border:0; border-radius:999px; background:var(--accent, #0064D1); color:var(--on-accent, #fff); font:700 1.05rem/1.2 'Lexend','Noto Sans KR',sans-serif; letter-spacing:0; text-transform:none; box-shadow:none; cursor:pointer; }
+[data-theme="dark"] .cp-card:not(#cp#cp#cp) button.cp-yes{ color:var(--on-accent, #0D141B); }
+.cp-card:not(#cp#cp#cp) button.cp-x{ position:absolute; top:14px; right:14px; z-index:2; width:44px; height:44px; min-width:0; min-height:0; margin:0; padding:0; display:flex; align-items:center; justify-content:center; border-radius:50%; border:1px solid var(--border, #DCE5EE);
+  background:var(--panel, #fff); color:var(--ink, #101418); box-shadow:none; cursor:pointer; }
+.cp-card:not(#cp#cp#cp) .car-nav > button.car-arrow{ display:flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #C9D6E4); background:var(--panel, #fff); color:var(--ink, #101418); box-shadow:none; cursor:pointer; }
+:is(.cp-x, .car-arrow) .tp-ic{ margin:0; }
+.cp-card button:focus-visible{ outline:3px solid var(--accent, #0064D1); outline-offset:2px; }
+.cp-note{ margin:10px 0 0; font-size:.9rem; color:var(--ink-mid, #3D4C5C); }
+/* who you are now, while you look at the others */
+.cp-card .car-card.is-me::after{ content:""; position:absolute; top:9px; right:9px; width:12px; height:12px; border-radius:50%; background:var(--accent, #0064D1); box-shadow:0 0 0 3px var(--panel, #fff); }
+@media (max-width:380px){ .cp-card{ padding:14px; } .cp-card .car-wrap{ --car-w:144px; --car-h:240px; } }
+@media (max-height:560px){ .cp-card{ padding:12px 14px; } .cp-card h2{ margin-bottom:6px; } .cp-card .car-wrap{ --car-w:116px; --car-h:184px; } .cp-card .car-nav{ margin-top:6px; } .cp-go{ margin-top:0; } :is(.cp-now, .cp-card button.cp-yes){ min-height:44px; } }
+@media (max-width:359px){ .cp-card{ padding:12px; } .cp-card h2{ margin:0 44px 8px; font-size:1.08rem; } .cp-card .car-wrap{ --car-w:116px; --car-h:178px; } .cp-card .car-front-name{ font-size:1rem; } .cp-card .eye-title{ margin-top:6px; } }
+/* a phone on its side: the ring left, the eyes and the button right */
+@media (max-height:430px) and (min-width:560px){
+  .cp-card{ width:min(680px, 100%); display:grid; grid-template-columns:1.1fr 1fr; grid-template-rows:auto auto auto auto auto; column-gap:18px; align-items:center; align-content:center; }
+  .cp-card h2{ grid-column:2; grid-row:1; margin:0 48px 0 0; text-align:left; justify-content:flex-start; } .cp-ring, .cp-ring.car-wrap, .cp-ring .car-wrap{ display:contents; }
+  .cp-card .car-top{ grid-column:1; grid-row:1 / 6; } .cp-card .eye-pick{ grid-column:2; grid-row:3; } .cp-card .eye-title{ margin-top:0; text-align:left; } .cp-card .eye-row{ grid-template-columns:repeat(4, minmax(44px, 1fr)); row-gap:2px; }
+  .cp-line{ grid-column:2; grid-row:2; } .cp-go{ grid-column:2; grid-row:4; position:static; margin:0; padding:6px 0 0; } .cp-note{ grid-column:2; grid-row:5; }
+}
+@media (prefers-reduced-motion: reduce){ .car-stage > .car-card, .car-stage::before, .cp-scene, .cp-go > *{ transition:none; } }
+
+/* ── the window at the top right: the picture is a button of its own ── */
+.pp-head:has(.pp-photo){ display:flex; align-items:center; gap:4px; margin:-8px -8px 4px; }
+:is(#pp#pp#pp, .pp-head) button.pp-photo{ position:relative; flex:none; width:62px; height:62px; min-width:0; min-height:0; margin:0; padding:0; display:flex; align-items:center; justify-content:center; border:0; border-radius:50%; background:transparent; box-shadow:none; cursor:pointer; }
+.pp-photo .avatar-img{ width:46px; height:46px; }
+.pp-photo::before{ content:""; position:absolute; inset:5px; border-radius:50%; border:2px solid transparent; transition:border-color .18s ease; }
+.pp-photo:is(:hover, :focus-visible)::before{ border-color:var(--accent, #0064D1); }
+.pp-photo:focus-visible{ outline:none; }
+.pen{ position:absolute; display:flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:var(--accent, #0064D1); color:var(--on-accent, #fff); box-shadow:0 0 0 2px var(--panel, #fff); font-size:12px; line-height:1; pointer-events:none; }
+[data-theme="dark"] .pen{ color:var(--on-accent, #0D141B); }
+.pen > .tp-ic{ width:12px; height:12px; margin:0; }
+.pp-photo .pen{ right:3px; bottom:3px; }
+.pp-head:has(.pp-photo) .pp-identity{ flex:1; min-width:0; display:flex; align-items:center; gap:12px; margin:0; padding:8px; }
+
+/* ── My profile: the card is the way into Edit mode ── */
+.tap-photo{ position:relative; display:inline-flex; }
+#profileAvatar{ display:inline-flex; border-radius:50%; cursor:pointer; }
+.tap-photo .pen{ left:-4px; bottom:0; width:26px; height:26px; }
+.tap-photo .pen > .tp-ic{ width:14px; height:14px; }
+.desc-line.tap-edit{ color:var(--ink-mid); }   /* it can be pressed, so it isn't the grey of a side note */
+.tap-edit{ width:fit-content; max-width:100%; cursor:pointer; border-radius:8px; }
+.desc-line.tap-edit{ display:block; }
+@media (hover:hover){ .tap-edit.tap-edit{ -webkit-user-select:text; user-select:text; } }   /* a mouse can mark the words; a finger presses */
+.tap-edit:hover{ background:var(--inset-2); box-shadow:0 0 0 5px var(--inset-2); }
+:is(#profileAvatar, .tap-edit):focus-visible{ outline:3px solid var(--accent); outline-offset:3px; }

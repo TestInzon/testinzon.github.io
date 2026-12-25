@@ -54,18 +54,18 @@ html.game-opening body::after{ content:""; position:fixed; left:50%; top:46%; wi
    anything of this kind that comes or goes in one moment. */
 :root{ --soft-in:.24s; --soft-out:.17s; --soft-rise:10px; }
 body.in-round{ --soft-in:.13s; --soft-out:.1s; --soft-rise:6px; }
-:is(.peek-overlay, .rv-sheet){ transition:opacity var(--soft-in) cubic-bezier(.1,.7,.2,1); }   /* solid early: two texts through each other can't be read */
-:is(.peek-overlay, .rv-sheet) > :is(.peek-card, .rv-card){ transition:transform var(--soft-in) cubic-bezier(.22,.61,.21,1); }
+:is(.peek-overlay, .rv-sheet, .cp-sheet){ transition:opacity var(--soft-in) cubic-bezier(.1,.7,.2,1); }   /* solid early: two texts through each other can't be read */
+:is(.peek-overlay, .rv-sheet, .cp-sheet) > :is(.peek-card, .rv-card, .cp-card){ transition:transform var(--soft-in) cubic-bezier(.22,.61,.21,1); }
 :is(.lv3-botmenu, .lv3-pop, .player-menu, .row-menu.is-new, .leave-round-ask){ transition:opacity var(--soft-in) cubic-bezier(.1,.7,.2,1), transform var(--soft-in) cubic-bezier(.22,.61,.21,1); }
 @starting-style{
-  :is(.peek-overlay, .rv-sheet){ opacity:0; }
-  :is(.peek-overlay, .rv-sheet:not(.is-in)) > :is(.peek-card, .rv-card){ transform:translateY(var(--soft-rise)); }
+  :is(.peek-overlay, .rv-sheet, .cp-sheet){ opacity:0; }
+  :is(.peek-overlay, .rv-sheet:not(.is-in), .cp-sheet) > :is(.peek-card, .rv-card, .cp-card){ transform:translateY(var(--soft-rise)); }
   :is(.lv3-botmenu, .lv3-pop, .player-menu, .row-menu.is-new, .leave-round-ask){ opacity:0; transform:translateY(-6px); }
 }
-:is(.peek-overlay, .lv3-pop)[hidden], :is(.rv-sheet, .lv3-botmenu, .player-menu).hidden{ opacity:0; pointer-events:none; transition-duration:var(--soft-out); transition-timing-function:cubic-bezier(.5,0,.9,.4);
+:is(.peek-overlay, .cp-sheet, .lv3-pop)[hidden], :is(.rv-sheet, .lv3-botmenu, .player-menu).hidden{ opacity:0; pointer-events:none; transition-duration:var(--soft-out); transition-timing-function:cubic-bezier(.5,0,.9,.4);
   transition-property:opacity, transform, display; transition-behavior:allow-discrete; }
 :is(.lv3-pop[hidden], .lv3-botmenu.hidden, .player-menu.hidden){ transform:translateY(-4px); }
-:is(.peek-overlay[hidden], .rv-sheet.hidden) > :is(.peek-card, .rv-card){ transform:translateY(var(--soft-rise)); transition-duration:var(--soft-out); transition-timing-function:ease-in; }
+:is(.peek-overlay[hidden], .cp-sheet[hidden], .rv-sheet.hidden) > :is(.peek-card, .rv-card, .cp-card){ transform:translateY(var(--soft-rise)); transition-duration:var(--soft-out); transition-timing-function:ease-in; }
 /* the menu at the top left, on the pages where it is shut away altogether: its own fade (app.css) had nothing to start from */
 body:is(.game-page, .menu-drawer):not(.sb-drawer-open) #sidebar{ transition:display .22s allow-discrete; }
 body:is(.game-page, .menu-drawer).sb-drawer-open .sidebar{ transition:opacity .22s ease, transform .22s ease, visibility 0s; }

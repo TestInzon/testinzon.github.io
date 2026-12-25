@@ -15,9 +15,9 @@ check("the page loads it before its own script", html.indexOf('<script src="glid
 // 1. Every door goes through the movement; the bare swap is only called inside it, or for an arrival.
 const code = html.slice(html.indexOf('"use strict";')).replace(/\/\/[^\n]*/g, "");
 check("closeEditor is called in one place only, inside the movement", (code.match(/closeEditor\(\)/g) || []).length === 2 && /moveCard\("up", function\(\)\{\s*closeEditor\(\);/.test(fn("backToCard")));
-check("openEditor is called bare only for an arrival", (code.match(/openEditor\(\)/g) || []).length === 2 && /if \(behavior === "smooth"\) moveCard\("down", openEditor\); else openEditor\(\);/.test(code));
+check("openEditor is called bare only for an arrival", (code.match(/openEditor\(\)/g) || []).length === 3 && /moveCard\("down", function\(\)\{\s*if \(!prof\.editing\) openEditor\(\);/.test(code) && /if \(behavior === "smooth"\) moveCard\("down", openEditor\); else openEditor\(\);/.test(code));
 check("the switch, Cancel, Escape and Save all use it", /if \(this\.checked\)\{\s*moveCard\("down", openEditor\);/.test(code) && /\} else \{\s*backToCard\(\);/.test(code) && /\$\("edCancelBtn"\)\.addEventListener\("click", function\(\)\{ backToCard\(\); \}\)/.test(code) && /prof\.editing\)\{ ev\.preventDefault\(\); backToCard\(\); \}/.test(code) && /if \(saved\)\{\s*backToCard\(function\(\)\{ setProfileStatus/.test(code));
-check("the character picker uses it, both ways", /moveCard\(open \? "down" : "up", function\(\)\{\s*wrap\.classList\.toggle\("hidden", !open\);/.test(code));
+check("the character picker uses it, both ways", /moveCard\(open \? "down" : "up", function\(\)\{\s*showRing\(open\);/.test(code) && /classList\.toggle\("hidden", !open\)/.test(fn("showRing")));
 check("an arrival at #edit lands without moving", (code.match(/scrollToEditProfile\("auto"\)/g) || []).length === 2);
 // 2. Whatever applyEditMode shows or hides is a part; every part exists; partners name each other.
 const parts = vm.runInNewContext("(" + (html.match(/const CARD_PARTS = (\[[\s\S]*?\n\]);/) || [0, "[]"])[1] + ")"), ids = parts.map(p => p.id);

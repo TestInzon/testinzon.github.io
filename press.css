@@ -15,6 +15,7 @@ html[data-theme="dark"]{ --press-ink:rgba(255,255,255,.17); }
 }
 /* a picture that fills the whole thing lies over that tint */
 [data-held] > :is(img, picture, video, canvas, .bd-pic):not(.avatar-img){ filter:brightness(.88); }
+#profileAvatar[data-held] img, .pp-photo[data-held] img{ filter:brightness(.82); }   /* the character's picture is itself the button */
 /* words with nothing round them: they grow pale, a tint would be a bare square */
 [data-press="words"][data-held]{ box-shadow:none !important; opacity:.55; }
 

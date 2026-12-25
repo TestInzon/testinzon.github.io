@@ -15,7 +15,7 @@ const html = read("profile.html"), css = read("app.css"), app = read("app-common
 const body = html.slice(html.indexOf("<body"));
 const at = id => body.indexOf('id="' + id + '"');
 // 1. Every edit control sits inside the card, in its field's own spot.
-const cardStart = at("profileCard"), cardEnd = at("edCharWrap");
+const cardStart = at("profileCard"), cardEnd = at("profileEditor");
 check("the card and its picker exist", cardStart > 0 && cardEnd > cardStart);
 ["edNameInput", "edDescInput", "edCharBtn"].forEach(id => check(id + " sits inside the card", at(id) > cardStart && at(id) < cardEnd));
 check("the name input sits right after the name line", at("edNameWrap") > at("profileName") && at("edNameWrap") < at("profileDesc"));
@@ -57,7 +57,7 @@ function str(k){ const r = new RegExp('"' + k.replace(/\./g, "\\.") + '":\\s*\\{
   check(k + " has English and Korean (Korean written in Hangul, no English words)", s && s.en && s.ko && /[가-힣]/.test(s.ko) && !/[A-Za-z]{2,}/.test(s.ko));
 });
 const nd = str("home.noDescEdit");
-check("the empty-description hint names the Edit mode switch, not the old button", nd && /Edit mode/.test(nd.en) && /편집 모드/.test(nd.ko) && !/Edit profile/.test(nd.en));
+check("the empty-description hint says to tap it (v2.330.0: that turns on Edit mode)", nd && /Tap to add/.test(nd.en) && /눌러서/.test(nd.ko) && !/Edit profile/.test(nd.en));
 Array.from(html.matchAll(/data-i18n(?:-ph)?="([a-zA-Z0-9_.]+)"/g)).map(x => x[1]).filter((v, i, a) => a.indexOf(v) === i)
   .forEach(k => check("Profile key " + k + " has English and Korean", (() => { const s = str(k); return s && s.en && s.ko; })()));
 // v2.56.8 (the owner): Profile has no tagline, in either language.

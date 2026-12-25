@@ -774,182 +774,6 @@ function rrgSoundAdoptAccount(kind, v){
   try { document.dispatchEvent(new CustomEvent("tp-sound-change", { detail: { kind: kind } })); } catch(e){}
 }
 
-// ── 3D character carousel ──
-// The owner's addendum (16 Dec 2026): the "Choose your character" screen is a 3D
-// carousel — the chosen character sits front and centre, larger; the others
-// fan out to the sides, smaller and angled (CSS 3D transforms). Tapping a
-// side card rotates the carousel to bring that character to the front;
-// arrows and swipe work too. Used in profile creation AND Edit profile.
-function createCarousel(container, options){
-  options = options || {};
-  function indexOf(id){
-    for (let i = 0; i < AVATARS.length; i++) if (AVATARS[i].id === id) return i;
-    return 0; // Finn the Dolphin (the default) — also where an
-    // old-cast or unknown stored id lands in the picker: the
-    // render-mapping rule, applied to the carousel too.
-  }
-  let selIdx = indexOf(options.selectedId || DEFAULT_AVATAR_ID);
-  let eye = window.TPShellsCore ? TPShellsCore.eyeOf({ eye: options.eye }) : "";
-  container.innerHTML = "";
-  container.classList.add("car-wrap");
-  const stage = document.createElement("div");
-  stage.className = "car-stage";
-  const cards = AVATARS.map(function(av){
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "car-card";
-    b.setAttribute("data-avatar", av.id);
-    b.setAttribute("aria-label", rrgT("carousel.choose", { name: avatarName(av) }));
-    // v2.27.0: the picker shows character name + species (the owner's
-    // cast have names of their own now — Finn, Wommy, Lumi,
-    // Sunny — where the old cast were named by species alone).
-    b.innerHTML = '<span class="car-face"><img src="' + avatarSrc({ avatarId: av.id, look: TPLook.of(av.id, eye) }) + '" alt="' + escapeHTML(avatarName(av)) + '"></span><span class="avatar-name">' + escapeHTML(avatarName(av)) + '</span><span class="avatar-species">' + escapeHTML(avatarSpecies(av)) + "</span>";
-    b.addEventListener("click", function(){ select(av.id, true); });
-    stage.appendChild(b);
-    return b;
-  });
-  container.appendChild(stage);
-  const nav = document.createElement("div");
-  nav.className = "car-nav";
-  nav.innerHTML = '<button type="button" class="car-arrow" data-car-prev aria-label="' + rrgT("carousel.prev") + '"><span class="tp-ic tp-ic-left" aria-hidden="true"></span></button>' +
-    '<span class="car-front-name"></span>' +
-    '<button type="button" class="car-arrow" data-car-next aria-label="' + rrgT("carousel.next") + '"><span class="tp-ic tp-ic-right" aria-hidden="true"></span></button>';
-  container.appendChild(nav);
-  const nameEl = nav.querySelector(".car-front-name");
-  // v2.296.0: the eyes, right under the characters and in every place that has
-  // this carousel. The first is the character's own colour; a pick goes with
-  // the person when the character changes. The face comes closer for a moment.
-  const eyes = document.createElement("div");
-  let zoomTimer = null;
-  eyes.className = "eye-pick";
-  function eyeText(k){ return rrgT("eyes." + (k || "own")); }
-  function paintEyes(){
-    if (!window.TPShellsCore) return;
-    const keep = eyes.contains(document.activeElement);
-    eyes.innerHTML = '<div class="eye-title">' + escapeHTML(rrgT("eyes.title")) + '</div><div class="eye-row" role="radiogroup" aria-label="' + escapeHTML(rrgT("eyes.title")) + '">' +
-      [""].concat(TPShellsCore.EYES).map(function(k){
-        return '<button type="button" class="eye-opt" role="radio" aria-checked="' + (k === eye) + '" tabindex="' + (k === eye ? 0 : -1) + '" data-eye="' + k + '"><i class="eye-' + (k || (AVATARS[selIdx].id === "dolphin" ? "finn" : "own")) + '" aria-hidden="true"></i><span>' + escapeHTML(eyeText(k)) + "</span></button>";
-      }).join("") + "</div>";
-    if (keep) eyes.querySelector('[aria-checked="true"]').focus({ preventScroll: true });
-  }
-  function faces(){
-    cards.forEach(function(card, i){
-      const img = card.querySelector("img"), src = avatarSrc({ avatarId: AVATARS[i].id, look: TPLook.of(AVATARS[i].id, eye) });
-      if (img.getAttribute("src") !== src) img.setAttribute("src", src);
-    });
-  }
-  function setEye(k, fire){
-    k = window.TPShellsCore ? TPShellsCore.eyeOf({ eye: k }) : "";
-    if (k === eye && !fire) return;
-    eye = k; faces(); paintEyes();
-    if (!fire) return;
-    stage.classList.add("closer"); clearTimeout(zoomTimer);
-    zoomTimer = setTimeout(function(){ stage.classList.remove("closer"); }, 2400);
-    if (window.TPSfx) TPSfx.play("toggleOn");
-    if (typeof options.onSelect === "function") options.onSelect(AVATARS[selIdx].id);
-  }
-  eyes.addEventListener("click", function(ev){ const b = ev.target.closest(".eye-opt"); if (b) setEye(b.getAttribute("data-eye"), true); });
-  eyes.addEventListener("keydown", function(ev){
-    const all = [""].concat(window.TPShellsCore ? TPShellsCore.EYES : []), by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key];
-    if (!by) return;
-    ev.preventDefault(); setEye(all[(all.indexOf(eye) + by + all.length) % all.length], true);
-  });
-  container.appendChild(eyes);
-  document.addEventListener("tp-lang-change", function(){
-    cards.forEach(function(card, i){ card.querySelector(".avatar-name").textContent = avatarName(AVATARS[i]); card.querySelector(".avatar-species").textContent = avatarSpecies(AVATARS[i]); });
-    render();
-  });
-  function offsetFor(i){
-    const n = AVATARS.length;
-    let off = i - selIdx;
-    while (off > n / 2) off -= n;
-    while (off < -n / 2) off += n;
-    return off;
-  }
-  // Fan geometry per |offset| (v2.0.7). The old linear fan (58% / −42° /
-  // −110px / −0.16 per step) threw the ±2 cards clean off the stage: the
-  // translateZ sits inside the rotateY, so at |offset| 2 the −220px depth
-  // orbited the card a further ~219px sideways on top of its ±116% slide,
-  // landing it entirely outside the stage (clipped by overflow:hidden) —
-  // The owner: "the other two characters are way far off to the side". The fan
-  // is now tuned per offset and verified by projection: front card
-  // unchanged, ±1 much as before (a touch closer, 40° instead of 42°),
-  // ±2 tucked in behind the ±1 cards at a gentler 44° total, projecting
-  // ~58% of the front card's width with a ~30px tappable sliver showing,
-  // inside the stage at both desktop (460px) and mobile (340px) widths.
-  const FAN = [
-    { tx: 0,  rot: 0,  tz: 0,  sc: 1    },
-    { tx: 48, rot: 40, tz: 78, sc: 0.85 },
-    { tx: 73, rot: 44, tz: 81, sc: 0.74 },
-    /* v2.27.0: a FOURTH step — with seven characters the fan
-       reaches |offset| 3, and FAN[3] being undefined threw
-       inside render() (the carousel half-painted, its name
-       never landed, taps died on the same throw). The step
-       continues the tuck: a little further out, a little
-       deeper, a little smaller than ±2, peeking behind it. */
-    { tx: 86, rot: 46, tz: 83, sc: 0.67 },
-    /* v2.30.0: a FIFTH and SIXTH step, same lesson — with
-       ten characters the ring reaches |offset| 5, and an
-       undefined FAN[4]/FAN[5] would throw in render()
-       exactly as FAN[3] did at seven. Both steps continue
-       the tuck's shrinking deltas (tx +8/+5, rot +1/+1,
-       tz +1/+1, sc −0.05/−0.03): further out, deeper,
-       smaller, dimmer (render()'s opacity reaches 0.10 at
-       |offset| 5 — the far side of the ring is a ghost
-       behind the ±3 cards, reached by arrow, swipe or tap
-       as it comes around). */
-    { tx: 94, rot: 47, tz: 84, sc: 0.62 },
-    { tx: 99, rot: 48, tz: 85, sc: 0.59 }
-  ];
-  function render(){
-    cards.forEach(function(card, i){
-      const off = offsetFor(i);
-      const a = Math.abs(off);
-      const f = FAN[a];
-      const sgn = off === 0 ? 0 : (off < 0 ? -1 : 1);
-      card.style.transform = "translateX(" + (sgn * f.tx) + "%) rotateY(" + (-sgn * f.rot) + "deg) translateZ(" + (-f.tz) + "px) scale(" + f.sc + ")";
-      card.style.zIndex = String(10 - a);
-      card.style.opacity = String(1 - a * 0.18);
-      card.classList.toggle("front", off === 0);
-    });
-    nameEl.textContent = avatarName(AVATARS[selIdx]) + " · " + avatarSpecies(AVATARS[selIdx]);
-    paintEyes();
-  }
-  function select(id, fire){
-    const idx = indexOf(id);
-    if (idx !== selIdx){
-      selIdx = idx; stage.classList.remove("closer");
-      render();
-      if (fire && typeof options.onSelect === "function") options.onSelect(id);
-    } else {
-      render();
-    }
-  }
-  nav.querySelector("[data-car-prev]").addEventListener("click", function(){
-    select(AVATARS[(selIdx + AVATARS.length - 1) % AVATARS.length].id, true);
-  });
-  nav.querySelector("[data-car-next]").addEventListener("click", function(){
-    select(AVATARS[(selIdx + 1) % AVATARS.length].id, true);
-  });
-  let startX = null;
-  stage.addEventListener("pointerdown", function(ev){ startX = ev.clientX; });
-  stage.addEventListener("pointerup", function(ev){
-    if (startX === null) return;
-    const dx = ev.clientX - startX;
-    startX = null;
-    if (dx <= -40) select(AVATARS[(selIdx + 1) % AVATARS.length].id, true);
-    else if (dx >= 40) select(AVATARS[(selIdx + AVATARS.length - 1) % AVATARS.length].id, true);
-  });
-  render();
-  return {
-    getSelected: function(){ return AVATARS[selIdx].id; },
-    setSelected: function(id, withEye){ select(id, false); if (withEye !== undefined) setEye(withEye, false); },
-    getEye: function(){ return eye; },
-    getLook: function(){ return TPLook.of(AVATARS[selIdx].id, eye); },
-    refresh: render
-  };
-}
-
 // ── RRG account core ──
 // Sign-in, saved stats and friends (Firebase Auth + RTDB).
 // Guests can do everything without an account; sign-in only adds saved
@@ -3190,6 +3014,7 @@ const RRG_STRINGS = {
   "lang.label":      { en: "Language", ko: "언어" },
   "lang.section":    { en: "Language", ko: "언어" },
   /* ── profile panel (mini settings) ── */
+  "panel.photo":    { en: "Your picture, {name}. Change character", ko: "내 사진, {name}. 캐릭터 바꾸기" },
   "panel.title":     { en: "Profile and mini settings", ko: "프로필과 빠른 설정" },
   /* v2.37.0 (the owner's testing notes, 22 Dec 2026): panel.edit,
      panel.profileStats and panel.allSettings LEAVE the table
@@ -3264,9 +3089,6 @@ const RRG_STRINGS = {
   "avatar.kangaroo.species": { en: "Kangaroo", ko: "캥거루" },
   "avatar.wallaby":    { en: "Wally", ko: "월리" },
   "avatar.wallaby.species": { en: "Wallaby", ko: "왈라비" },
-  "carousel.choose": { en: "Choose {name}", ko: "{name} 선택" },
-  "carousel.prev":   { en: "Previous character", ko: "이전 캐릭터" },
-  "carousel.next":   { en: "Next character", ko: "다음 캐릭터" },
   "eyes.title": { en: "Eye colour", ko: "눈 색깔" },
   "eyes.own":   { en: "Default", ko: "기본" },
   "eyes.brown": { en: "Brown", ko: "갈색" },
@@ -3608,7 +3430,7 @@ const RRG_STRINGS = {
   "home.guestCounters": { en: "{n} verses memorised <span class=\"note\">(this session only)</span>", ko: "외운 구절 {n}개 <span class=\"note\">(이번 세션만)</span>", one: "{n} verse memorised <span class=\"note\">(this session only)</span>" },
   /* v2.54.0: there is no Edit profile button any more — the
      hint names the Edit mode switch that is on the page. */
-  "home.noDescEdit":   { en: "No description yet — turn on Edit mode to add one.", ko: "아직 소개가 없어요 — 편집 모드를 켜서 추가하세요." },
+  "home.noDescEdit":   { en: "No description yet. Tap to add one.", ko: "아직 소개가 없어요. 눌러서 추가해 보세요." },
   "home.noDesc":       { en: "No description yet", ko: "아직 소개가 없어요" },
   "home.statGames":    { en: "Games: ", ko: "게임: " },
   "home.statWins":     { en: "Wins: ", ko: "승리: " },
@@ -3663,6 +3485,8 @@ const RRG_STRINGS = {
   /* v2.54.0 (the owner, 23 Dec 2026): Edit mode edits the card in
      place; the tracker switches live in Settings only. */
   "profile.editHint":  { en: "Change any part of your card, then save.", ko: "카드에서 바꾸고 싶은 부분을 고친 뒤 저장하세요." },
+  "profile.tapName":  { en: "{name}. Edit your name", ko: "{name}. 이름 바꾸기" },
+  "profile.tapDesc":  { en: "{text}. Edit your description", ko: "{text}. 소개 바꾸기" },
   "profile.changeChar": { en: "Change character or eyes", ko: "캐릭터나 눈 바꾸기" },
   "profile.closeChar": { en: "▲ Hide characters", ko: "▲ 캐릭터 숨기기" },
   "profile.trackerLink": { en: "Choose who can see these in Settings", ko: "이 기록의 공개 범위는 설정에서 고르세요" },
@@ -7620,6 +7444,7 @@ function rrgEnsureProfilePanel(){
     panel.addEventListener("click", function(ev){
       const t = ev.target;
       if (!t || !t.closest) return;
+      if (t.closest("#ppPhotoBtn")){ rrgCloseProfilePanel(); TPCharacter.open({ from: $("profileChipBtn") }); return; }
       const switchRow = t.closest("[data-switch-slot]");
       if (switchRow){
         rrgCloseProfilePanel();
@@ -7686,10 +7511,12 @@ function renderProfilePanel(){
     // profile and Profile & stats rows. The head's own classes
     // ride along, so the avatar and name paint exactly where
     // they always have; .pp-identity adds the link's manners.
-    '<a class="pp-head pp-identity" href="profile.html">' + avatarHTML(idn) +
-      '<div class="pp-head-main"><b>' + escapeHTML(idn.name || (idn.guest ? rrgT("shell.guest") : rrgT("shell.player"))) + "</b>" +
-      '<span class="desc-line">' + escapeHTML(idn.description || rrgT("common.noDesc")) + "</span></div>" +
-      '<span class="pp-identity-arrow" aria-hidden="true"><span class="tp-ic tp-ic-right" aria-hidden="true"></span></span></a>' +
+    // v2.330.0 (the owner, 25 Dec 2026): the picture is a button of its own, for a quick change of character
+    '<div class="pp-head"><button type="button" class="pp-photo" id="ppPhotoBtn" aria-haspopup="dialog" aria-label="' + escapeHTML(rrgT("panel.photo", { name: avatarName(avatarById(idn.avatarId) || avatarById(DEFAULT_AVATAR_ID)) })) + '">' + avatarHTML(idn) + '<span class="pen" aria-hidden="true">' + RRG.ic("pencil") + '</span></button>' +
+    '<a class="pp-identity" href="profile.html">' +
+      '<span class="pp-head-main"><b>' + escapeHTML(idn.name || (idn.guest ? rrgT("shell.guest") : rrgT("shell.player"))) + "</b>" +
+      '<span class="desc-line">' + escapeHTML(idn.description || rrgT("common.noDesc")) + "</span></span>" +
+      '<span class="pp-identity-arrow" aria-hidden="true"><span class="tp-ic tp-ic-right" aria-hidden="true"></span></span></a></div>' +
     // v2.37.0: a Settings row of its own, for guests too (the
     // Account section's All settings row is retired — same
     // destination, and this is the button the owner asked for).
@@ -7933,6 +7760,7 @@ function rrgOpenProfilePanel(){
   if (rrgFoOpen) rrgCloseFriendsOnline();
   const panel = rrgEnsureProfilePanel();
   renderProfilePanel();
+  if (window.TPCharacter) TPCharacter.warm();
   profilePanelOpen = true;
   // Force a reflow so the opening transition always runs from the
   // closed state (fade + slight rise — never a snap).

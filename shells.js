@@ -603,4 +603,6 @@
     look: function(avatarId){ return lookOf(mine(), avatarId); },
     howHTML: howHTML, repaint: function(){ mine(); paintLines(); paintGift(); }
   };
+  // another character from the quick window (character.js): a picture of the room shows the new one's
+  if (root.document) root.document.addEventListener("tp-character", function(){ setTimeout(root.TPShells.repaint, 0); });
 })(typeof window !== "undefined" ? window : globalThis);

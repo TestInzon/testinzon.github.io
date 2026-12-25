@@ -69,5 +69,5 @@ check("a short screen gets the four names without the small print", /classList\.
 // 5. Profile
 const prof = read("profile.html"), head = prof.slice(prof.indexOf('<div class="head-row profile-head">'), prof.indexOf('id="editHint"'));
 check("Edit mode stands in the heading's row, and may go under it when it doesn't fit", /<h2 data-i18n="home\.profileH"[\s\S]*id="editModeToggle"/.test(head) && !/edit-mode-row/.test(prof + read("app.css")) && /\.head-row\{[^}]*flex-wrap:wrap/.test(css));
-check("the status line is under the name, for accounts only", /id="profileName">Player<\/div>[\s\S]{0,200}id="profileStatusLine"/.test(prof) && /idn\.guest\) \$\("profileStatusLine"\)\.classList\.add\("hidden"\)/.test(prof));
+check("the status line is under the name, for accounts only", /id="profileName"[^>]*>Player<\/div>[\s\S]{0,200}id="profileStatusLine"/.test(prof) && /idn\.guest\) \$\("profileStatusLine"\)\.classList\.add\("hidden"\)/.test(prof));
 console.log("check-v22040: " + (fail ? fail + " failed, " : "all ") + pass + " passed"); process.exit(fail ? 1 : 0);

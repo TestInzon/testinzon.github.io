@@ -29,18 +29,18 @@ wait
 ( one node tests/swaps.mjs ) &
 # Edit mode on Profile, held still at every moment; a game opens whole, never half built; cards that stay in place, pages that fade
 ( one node tests/glide.mjs; one node tests/opening.mjs; one node tests/moves.mjs ) &
-# what lands, lands once, however often the room changes; each recorded hit against what lands on screen
-( one node tests/lands.mjs; one node tests/beats.mjs ) &
+# what lands, lands once, however often the room changes; each recorded hit against what lands on screen; the quick change of character, its close look, the taps into Edit mode
+( one node tests/lands.mjs; one node tests/beats.mjs; one node tests/character.mjs ) &
 wait
 # Last, whole matches with the 3D on: a count or a round downloads nothing that wasn't there before
 ( one node tests/ahead.mjs ) &
 wait
-for n in swaps center ending pressable hidden press bell lands glide opening moves beats ahead; do
+for n in swaps center ending pressable hidden press bell lands glide opening moves beats character ahead; do
   if [ "$(cat "$side/$n.mjs.code")" = 0 ]; then tail -1 "$side/$n.mjs.out"; continue; fi
   cat "$side/$n.mjs.out"; echo "$n once more, alone:"
   if [ $n = center ]; then node tests/center.mjs --all 2>&1 || fail=1; else node "tests/$n.mjs" 2>&1 || fail=1; fi
 done
-ran=$(ls "$side"/*.mjs.code | wc -l); [ "$ran" -eq 13 ] || { fail=1; echo "only $ran of the 13 browser checks ran"; }
+ran=$(ls "$side"/*.mjs.code | wc -l); [ "$ran" -eq 14 ] || { fail=1; echo "only $ran of the 14 browser checks ran"; }
 rm -r "$side"
 [ $fail -eq 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit $fail
