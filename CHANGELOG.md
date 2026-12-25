@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.370.0] — 2026-12-26 AEDT — Racing alone, the place no longer falls silent before GO
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.261.0 and 2.368.0, found by racing alone on Test. The flight over the track had the place's sound and the race had it, but the 3, 2, 1 between them only in a room. **Files:** fast-victorious.html, tests/check-v22610.js. No Firebase change.
+
 ## 🚀 [2.369.0] — 2026-12-26 AEDT — Fast & Victorious: every race is won by typing
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, on pasting and voice typing: "Block both". **Files:** typed.js (NEW), fast-victorious.html, app-common.js, tools/numbers.js, tests/check-v23690.js (NEW), tests/typed.mjs (NEW), tests/run-all.sh, tests/check-v2-scripts.js. No Firebase change.
