@@ -28,14 +28,14 @@ async function page(o = {}){
     for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"].forEach(f => { C.prototype[f] = function(){}; });
     if (o.flat){ const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function(k){ return /webgl/.test(k) ? null : g.apply(this, arguments); }; } }, LANG, o);
   await p.goto(base + "/fast-victorious.html?3d=always", { waitUntil: "load" });
-  await p.evaluate(() => {   // a road of our own, and ten people on it
+  await road(p); return p;
+}
+const road = p => p.evaluate(() => {   // a road of our own, and ten people on it
     const box = document.createElement("div"); box.className = "racebar"; box.id = "vroad"; box.style.cssText = "position:absolute;left:0;top:0;width:1000px;z-index:9999"; document.body.appendChild(box); soloMatch = { startAt: Date.now(), round: 1, total: 1 };
     window.VW = { kinds: ["car"].concat(Object.keys(TPShellsCore.RIDES)), ids: AVATARS.map(a => a.id).filter(id => TPShellsCore.COLS[id]) };
     window.vrows = (p, turn) => VW.ids.slice(0, 10).map((id, i) => { const k = VW.kinds[(i + (turn || 0)) % VW.kinds.length], v = typeof p === "function" ? p(i) : p; return { id: "r" + i, name: "R" + i, avatarId: id, me: i === 0, team: 0, look: k === "car" ? null : { ride: "v-" + k }, p: v, finished: v >= 1, road: 60, want: k }; });
     window.vpaint = rows => rrgRacePaint(document.getElementById("vroad"), rows, 60);
-  });
-  return p;
-}
+});
 // ── 3D: every vehicle, every track ──
 const p = await page(); if (!await p.waitForFunction(() => window.Race3D, { timeout: 30000 }).then(() => 1, () => 0)) await p.evaluate(() => rrgRace3DLoad());
 if (!await p.waitForFunction(() => window.Race3D && Race3D.ok, { timeout: 30000 }).then(() => 1, () => 0)) check("3D starts here", false, p.errs);
@@ -72,5 +72,8 @@ await p.close();
 // ── Flat: without 3D, and without the vehicles' own file ──
 const flat = q => q.evaluate(async () => { const s = ms => new Promise(r => setTimeout(r, ms)), out = {}; for (let t = 0; t < 5; t++){ const rows = vrows(.1 * t, t); vpaint(rows); await s(80); const road = document.getElementById("vroad"); out.deep = road.classList.contains("r3d"); out.n = road.querySelectorAll(".rb-marker").length; rows.forEach((r, i) => { const m = [...road.querySelectorAll(".rb-marker")].find(x => x._id === r.id), v = m && m.dataset.veh; if (!m || (r.want === "car" ? VW.kinds.slice(1).some(k => v.startsWith(k + "|")) : v !== r.want + "|" + r.avatarId) || !m.querySelector(".rb-rig svg")) (out.wrong = out.wrong || []).push([r.avatarId, r.want, v]); }); } return out; });
 const f = await page({ flat: true }); const fl = await flat(f); check("without 3D: ten on the flat road, each on what they picked", !fl.deep && fl.n === 10 && !fl.wrong, fl); check("without 3D: no fault", !f.errs.length, f.errs); await f.close();
-missing = /vehicles3d\.js$/; const g = await page(); await sleep(3500); const gl = await flat(g); check("the vehicles' file doesn't come: the flat road, and everybody on it", !gl.deep && gl.n === 10 && !gl.wrong, gl); check("the vehicles' file doesn't come: the page goes on", await g.evaluate(() => !!document.getElementById("modeSoloBtn") && !document.getElementById("modeSoloBtn").disabled) && !g.errs.some(e => !/Failed to fetch|import/i.test(e)), g.errs);
+missing = /vehicles3d\.js$/; const g = await page();
+// a page that misses a file opens itself again, up to four times (v2.365.0): our road goes on once it stays
+for (let was = 0, since = Date.now(), t = since; Date.now() - since < 9000 && Date.now() - t < 60000; await sleep(300)){ const at = await g.evaluate(() => performance.timeOrigin).catch(() => 0); if (at !== was){ was = at; since = Date.now(); } }
+if (!await g.evaluate(() => !!window.vrows)) await road(g); await sleep(1000); const gl = await flat(g); check("the vehicles' file doesn't come: the flat road, and everybody on it", !gl.deep && gl.n === 10 && !gl.wrong, gl); check("the vehicles' file doesn't come: the page goes on", await g.evaluate(() => !!document.getElementById("modeSoloBtn") && !document.getElementById("modeSoloBtn").disabled) && !g.errs.some(e => !/Failed to fetch|import/i.test(e)), g.errs);
 await b.close(); srv.close(); bad.forEach(x => console.log("FAIL  " + x)); console.log(`vehicles: ${pass} passed, ${bad.length} failed`); process.exit(bad.length ? 1 : 0);

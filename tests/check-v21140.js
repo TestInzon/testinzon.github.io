@@ -92,7 +92,7 @@ for (const l of ["en", "ko"]){
 const w = c.settle(D({ whole: true, rounds: 5, len: 60 }), Object.assign({ ver: "niv2011" }, P(20, 1, 22, 99)));
 check("whole: one go, no clock, whatever the rounds and length were", w.roundsTotal === 1 && w.roundLenSec === 0 && w.rounds === 5 && w.len === 60);
 check("whole: every verse once, first to last", (r => r.verses.length === 63 && r.verses[0].c === 20 && r.verses[0].v === 1 && r.verses[62].c === 22 && r.verses[62].v === 21)(c.round(Object.assign({ ver: "niv2011" }, P(20, 1, 22, 99)), w, 1, "s", 0)));
-check("whole: the round is written with no deadline", /endsAt: settings\.whole \? null :/.test(fn("mpCompleteStart")));
+check("whole: the round is written with no deadline", /endsAt: settings\.whole \? null :/.test(fn("mpStartWrite")));
 check("whole: a missing deadline never reads as time up", (t => t.indexOf('typeof room.stampRound.endsAt !== "number"') > 0 && t.indexOf('typeof room.stampRound.endsAt !== "number"') < t.indexOf("remain <= 0"))(fn("stClockTick")));
 { const g = { mpState: { roomCode: "ABC234", playerId: "me" }, Date: { now: () => g.t }, t: 0 }; vm.createContext(g);
   vm.runInContext("function mpPlayerEntries(r){ return r.p; }\nvar ST_IDLE_MS = 180000; this.stMoved = {};\n" + ["stSeatDone", "stSeatsIn", "stAllDone", "stSeatIdle"].map(fn).join("\n") + "\nthis.done = stAllDone;", g);

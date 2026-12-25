@@ -47,7 +47,7 @@ check("a word missed twice, or missed and hinted, is one slip", facts(play({ log
 check("won back: the words of one's own verses stamped right", facts(play({ back: 2, verseIdx: 1, wordIdx: 2, log: { 0: { m: [2], h: [] } } })).won === 3 && facts(play({ back: 0, verseIdx: 2 })).won === 0);
 // how the pages use it
 check("the numbers travel with the points and are wiped with them", /stF: TPStampTitles\.word\(stFacts\(stPlay\)\)/.test(fn(st, "stWriteProgress")) && /\/stF"\] = null/.test(fn(st, "stSeatReset")) && /stF: TPStampTitles\.word\(sim\.facts\)/.test(fn(st, "botWriteProgress")));
-check("one page gives them out, in the same write as the points", /updates\.stBadges = \{ round: room\.round \|\| 1/.test(fn(st, "stBankRound")) && (st.match(/TPStampTitles\.give\(/g) || []).length === 2);
+check("one page gives them out, in the same write as the points", /updates\.stBadges = \{ round: room\.round \|\| 1/.test(fn(st, "stBankWrite")) && (st.match(/TPStampTitles\.give\(/g) || []).length === 2);
 check("a badge of another round never shows", /b\.round === \(room\.round \|\| 1\)/.test(fn(st, "stBadgeOf")));
 check("both games share the landing", /TPBadges\.make\(\{/.test(st) && /TPBadges\.make\(\{/.test(fv) && [st, fv].every(s => s.indexOf("round-badges.js") < s.indexOf("TPBadges.make(")));
 check("the points land before the first badge", /landEach: \(b\.at - landStart\) \/ k/.test(fn(st, "stRecapSchedule")));

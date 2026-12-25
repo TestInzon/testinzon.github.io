@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.379.0] — 2026-12-26 AEDT — A match no longer hangs when a phone loses its line
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, "do a stress test on functions we haven't done it on yet or you feel like has changed enough to stress test again". **Files:** live.js, conn.js, fast-victorious.html, stamp.html, impostor.html, tests/check-v23790.js. No Firebase change.
+
+- Found by playing many matches with trouble at random moments on a private copy. When the host's line dropped in the 3, 2, 1, their page opened the round once more on the way back: the results everybody read became a round again, and the match never ended. A page that was away now asks the server first and writes only what is still true (live.js: known, still, when), in all three games, for hosts, co-hosts, bots and one's own answers.
+- Stamp the Word moves a room on in two steps. A page that closed between them left the others on results without an end, or a count without a start. After three seconds the next page in line finishes the step (stHalfWatch).
+- A line that died without a word (a lift, a tunnel) left a player on an old picture for over 100 seconds. The page now asks every ten seconds in a match and takes a new line when nobody answers (conn.js: again).
+- After every reconnect the clock was written before Firebase had signed the line in: refused, sent twice, and now and then a press on Ready was refused with it. It waits a moment now.
+
 ## 🚀 [2.378.0] — 2026-12-26 AEDT — A new achievement: a race on all seven tracks
 
 - **Asked by:** the owner, 26 Dec 2026 (yes to the idea): an achievement for

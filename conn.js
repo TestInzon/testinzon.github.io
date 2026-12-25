@@ -452,6 +452,7 @@
         db.ref(".info/connected").on("value", function(s){
           var was = connected; connected = !!(s && s.val());
           if (was && !connected) downAt = offSince = now();
+          if (!connected && window.TPLive && TPLive.doubt) TPLive.doubt();   // v2.379.0: what this page knows of its room may be old (live.js)
           if (!was && connected && downAt && (now() - downAt >= 45000 || now() - sleptAt < 90000)) backAt = now();
           if (connected){ everConnected = true; retryStep = 0; clearRetry(); hideBusy(); }
           else if (online) wantedSince = now();
@@ -463,6 +464,8 @@
     },
     need: function(ms){ gaveWay = false; needUntil = Math.max(needUntil, now() + (ms || 60000)); tick(); },
     lastInput: function(){ return lastInput; },
+    /* v2.379.0: the line looks alive but nobody answers (live.js): take a new one. */
+    again: function(){ if (online && connected) dbs.forEach(function(d){ try { d.db.goOffline(); d.db.goOnline(); } catch(e){} }); },
     /* For a press that needs the database: true once we're in, false after
        BUSY_AFTER_MS without (the note is up by then, and says why). */
     open: function(){

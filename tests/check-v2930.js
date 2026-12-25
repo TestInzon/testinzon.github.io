@@ -19,9 +19,9 @@ const src = (...n) => n.map(fn).join("\n");
 
 // 1 + 2 — every way back to the lobby gives the next match a new number, and
 // every write that touches a seat's points goes through the one reset
-["mpCloseGame", "stMatchReset", "stAdvanceRound"].forEach(n =>
+["mpCloseGame", "stMatchReset", "stAdvanceWrite"].forEach(n =>
   check(n + " moves the round number on", /round: \(room\.round \|\| 1\) \+ 1/.test(fn(n))));
-["mpCloseGame", "stMatchReset", "stAdvanceRound", "mpCompleteStart"].forEach(n => check(n + " resets seats through stSeatReset", /stSeatReset\(updates, \w+, (null|0)\)/.test(fn(n))));
+["mpCloseGame", "stMatchReset", "stAdvanceWrite", "mpStartWrite"].forEach(n => check(n + " resets seats through stSeatReset", /stSeatReset\(updates, \w+, (null|0)\)/.test(fn(n))));
 check("no seat reset is written by hand", (st.match(/\+ "\/stVerse"\] =/g) || []).length === 1);
 { const c = { u: {} }; vm.createContext(c); vm.runInContext(src("stSeatReset") + "\nstSeatReset(u, 'a', 0);", c);
   const written = (fn("stWriteProgress").match(/\.update\(\{([\s\S]*?)\}\)/) || [])[1] || "";

@@ -348,9 +348,10 @@ function tuneClock(ref, set){
   var best = null, n = 0, over = false;
   (function once(){
     if (over || n++ >= 4) return;
-    var t0 = Date.now(), p0 = performance.now();
+    var t0 = Date.now(), p0 = performance.now(), nap = naps;
     ref.set(firebase.database.ServerValue.TIMESTAMP).then(function(){
       var trip = performance.now() - p0;
+      if (nap === naps) heard();
       return ref.once("value").then(function(s){
         var v = s.val();
         if (typeof v !== "number" || over) return;
@@ -360,6 +361,76 @@ function tuneClock(ref, set){
     }).catch(function(){ setTimeout(once, 900); });
   })();
   return function(){ over = true; };
+}
+
+/* v2.379.0 — a page that was away only writes what is still true. A phone that
+   was locked, or whose line dropped, wakes up believing the room is as it left
+   it: its timers go off at once, and Firebase keeps whatever is written without
+   a line and sends it when the line is back. So a host who lost the line in the
+   3, 2, 1 opened the round once more when they came back: the results everybody
+   was reading turned into a round again, and that match never ended.
+   known(): this page has heard from the server without a gap, so what it knows
+   is true. still(): asks first (a mark in one's own seat; its answer comes after
+   everything that was missed), then says whether the room is where it was: the
+   same room, round and stage. when(fn): does fn at once, or then, or never. */
+var AWAY_GAP_MS = 2500;
+var fresh = true, beat = Date.now(), naps = 0, asking = null, askedFor = "", heardAt = Date.now(), restUntil = 0;
+function heard(){ fresh = true; beat = heardAt = Date.now(); }
+function doubt(){ fresh = false; naps++; }
+function known(){ if (Date.now() - beat > AWAY_GAP_MS){ doubt(); beat = Date.now(); } return fresh; }
+function here(){
+  var mp = typeof mpState !== "undefined", s = mp ? mpState : typeof impState !== "undefined" ? impState : null, r = s && s.room;
+  if (!r || !s.roomRef || !s.playerId || s.leaving) return null;
+  var imp = r.imp || {};
+  return { ref: s.roomRef.child("players/" + s.playerId + "/tk"), lobby: r.status === "lobby", at: [mp ? s.roomCode : s.code, r.status, r.round || 1, !!r.gate, imp.phase || "", imp.day || 0].join("|") };
+}
+/* The line can also die without a word (a lift, a tunnel, a phone that slept):
+   the browser goes on believing in it for minutes, and the player looks at an
+   old picture of the race. So the page asks now and then, and when no answer
+   comes it takes a new line (TPConn.again). Each time a little later, so that a
+   line that is only slow is left alone. */
+var ASK_EVERY_MS = 10000, ASK_LOBBY_MS = 30000, NO_ANSWER_MS = [6000, 15000, 30000];
+function ask(ref){
+  var key = String(ref);
+  if (asking && askedFor === key) return asking;
+  askedFor = key;
+  var late = 0, timer = 0, wait = function(){
+    timer = setTimeout(function(){ if (window.TPConn && TPConn.again) TPConn.again(); late++; wait(); }, NO_ANSWER_MS[Math.min(late, NO_ANSWER_MS.length - 1)]);
+  };
+  var mine = asking = new Promise(function(done){
+    (function once(n){
+      var nap = naps;
+      ref.set(firebase.database.ServerValue.TIMESTAMP).then(function(){
+        /* asleep again since it was asked: the answer may be from before that */
+        if (nap !== naps && n < 20){ once(n + 1); return; }
+        heard(); done(true);
+      }, function(){
+        if (n < 5) setTimeout(function(){ once(n + 1); }, 900); else done(false);
+      });
+    })(0);
+    wait();
+  }).then(function(v){ clearTimeout(timer); if (asking === mine) asking = null; if (!v) restUntil = Date.now() + ASK_EVERY_MS; return v; });
+  return mine;
+}
+function settle(ref){ return known() ? Promise.resolve(true) : ask(ref); }
+function watchLine(){
+  var ok = known(), at = document.hidden ? null : here(), quiet = Date.now() - heardAt;
+  beat = Date.now();
+  if (!at || Date.now() < restUntil) return;
+  if (ok && quiet < (at.lobby ? ASK_LOBBY_MS : ASK_EVERY_MS)) return;
+  /* nobody at the lobby for a while: nothing to keep up with */
+  if (ok && at.lobby && window.TPConn && TPConn.lastInput && Date.now() - TPConn.lastInput() > 120000) return;
+  ask(at.ref);
+}
+setInterval(watchLine, 500);
+function still(){
+  var was = here();
+  if (!was) return Promise.resolve(false);
+  return settle(was.ref).then(function(ok){ var now = ok && here(); return !!now && now.at === was.at; });
+}
+function when(fn){
+  if (known()){ fn(); return; }
+  still().then(function(yes){ if (yes) fn(); });
 }
 
 window.TPLive = {
@@ -373,6 +444,7 @@ window.TPLive = {
   hot: function(n){ out.hot = n; },
   slip: function(){ out.hot = 0; if (zone() === "play") send("o" + (out.slips = (out.slips + 1) % 1000), false); },
   tuneClock: tuneClock,
+  known: known, still: still, when: when, doubt: doubt,
   /* v2.259.0: how long ago this player left the page, in ms; 0 while they are on it. */
   away: function(id){ var s = seen[id]; return s && parse(s.v).away ? Math.max(1, Date.now() - s.at) : 0; },
   /* v2.272.0: when this player last did anything the others can see (0: not yet). */

@@ -27,7 +27,7 @@ check("nobody moved: the same verse again; an old room with no start: the first"
   const r = b.f({}, { hidePct: 50 }, 2, "s", 2), d = b.f({ ver: "x", practice: [{ c: 3, v: 9 }] }, { hidePct: 30 }, 1, "s", 0, () => [2]);
   check("every round is the full course, from its start", r.verses.map(v => v.v).join() === "3,4,1,2" && r.masks.length === 4);
   check("practice plays only its verses, missed words hidden first", d.verses.length === 1 && d.verses[0].c === 3 && d.masks[0].join() === "2"); }
-check("a new match opens the passage again", ["mpCloseGame", "stMatchReset"].every(n => /stNext: null/.test(fn(n))) && /\(room\.matchRound \|\| 1\) > 1 \? room\.stNext : 0/.test(fn("mpCompleteStart")));
+check("a new match opens the passage again", ["mpCloseGame", "stMatchReset"].every(n => /stNext: null/.test(fn(n))) && /\(room\.matchRound \|\| 1\) > 1 \? room\.stNext : 0/.test(fn("mpStartWrite")));
 check("words missed before are hidden first, and the share still holds", c.mask(10, 20, "z", [7, 3]).join() === "3,7" && c.mask(10, 50, "z", [7]).length === 5 && c.mask(10, 50, "z", []).join() === c.mask(10, 50, "z").join());
 
 // 4 — which words were missed

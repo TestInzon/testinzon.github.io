@@ -34,12 +34,12 @@ for (const page of ["fast-victorious.html", "stamp.html"]){
   c.now = 300000; const r2 = count(c.now + c.later);
   check(page + ": a later round says 3, 2, 1 with no READY", r2 === "3,2,1" && !num.classList.set.has("cd-wait"));
   // The starter's flip timer matches the startAt it wrote, at each site.
-  const startFn = sliceFn(s, "mpStartMatch"), nextFn = sliceFn(s, page === "stamp.html" ? "stAdvanceRound" : "mpNextRound");
+  const startFn = sliceFn(s, "mpStartMatch"), nextFn = sliceFn(s, page === "stamp.html" ? "stAdvanceWrite" : "mpNextRound");
   check(page + ": starting a match uses the first-round count", /mpStartAtNow\(\)/.test(startFn) && !/mpStartAtNow\(true\)/.test(startFn) && /\}, mpCountdownMs\(\) - MP_START_LEAD_MS\)\);/.test(startFn));
   check(page + ": the next round uses the later-round count for startAt and its flip", /startAt: mpStartAtNow\(true\)/.test(nextFn) && /\}, mpCountdownMs\(true\) - MP_START_LEAD_MS\)\);/.test(nextFn) && !/MP_COUNTDOWN_MS/.test(nextFn));
   const calls = (s.match(/mpStartAtNow\((true)?\)/g) || []).length;
   check(page + ": no other place computes a start (3 call sites)", calls === 3);
-  const againFn = sliceFn(s, page === "stamp.html" ? "stPlayAgain" : "mpPlayAgain");   // v2.239.0: the match again, a first round
+  const againFn = sliceFn(s, page === "stamp.html" ? "stAgainWrite" : "mpPlayAgain");   // v2.239.0: the match again, a first round
   check(page + ": playing again uses the first-round count", /startAt: mpStartAtNow\(\)/.test(againFn) && /\}, mpCountdownMs\(\) - MP_START_LEAD_MS\)\);/.test(againFn));
 }
 

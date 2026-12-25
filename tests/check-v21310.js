@@ -38,7 +38,7 @@ check("both roads ask the same motion", /RaceMotion\.at\(/.test(rb.slice(rb.inde
 pages.forEach(([f, s]) => {
   check(f + ": your own car stands where the room was told you are", f[0] === "f" ? /sdToldWords\(room, p\) \/ total/.test(fn(s, "sdRaceRows")) && !/sdLocalAttempted/.test(fn(s, "sdRaceRows")) : /stPlay\.told === undefined \? stPlay\.words : stPlay\.told/.test(fn(s, "stRaceRows")) && /play\.told = play\.words;/.test(fn(s, "stWriteProgress")));
   // ── one moment to start ──
-  check(f + ": the start is sent ahead and held until its moment", /MP_START_LEAD_MS = 1500;/.test(s) && /mpGateHold\(/.test(fn(s, "mpOnRoomValue")) && /Math\.max\(/.test(fn(s, "mpCompleteStart")));
+  check(f + ": the start is sent ahead and held until its moment", /MP_START_LEAD_MS = 1500;/.test(s) && /mpGateHold\(/.test(fn(s, "mpOnRoomValue")) && /Math\.max\(/.test(fn(s, f === "stamp.html" ? "mpStartWrite" : "mpCompleteStart")));
   check(f + ": the clock is set by the round trip", /TPLive\.tuneClock\(/.test(s));
   check(f + ": live.js and its styles are loaded", /<script src="live\.js\?v=/.test(s) && /href="live\.css\?v=/.test(s));
   // v2.283.0: Stamp the Word has no switch for it, and doesn't mind one set by an older page
