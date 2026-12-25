@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.259.0] — 2026-12-25 AEDT — The results stay until everyone is ready
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "the post round screen changed too quickly after the fast and victorious round. what do you suggest we can do to allow us to still gander at the screen? should we even put a limit on there?", and yes to Ready with a limit of 45 seconds. **Files:** ready.js, ready.css (NEW), fast-victorious.html, stamp.html, app-common.js, app.css, live.js, icons.js, tests/check-v22590.js (NEW), tests/check-v21180.js, tests/check-v2-scripts.js. EN + KO. No Firebase change.
+
+- **Before:** 4 seconds a player, never more than 10, then the next round came by itself.
+- **Ready**, in Fast & Victorious and Stamp the Word: a bar at the bottom of the results, like the lobby's with Start. Everyone presses Ready when they've seen enough ("Wait, not yet" takes it back); small faces with ticks show who is; a moment after the last one the next round starts.
+- **The limit is 45 seconds.** Its clock shows for the last ten.
+- **The host and co-hosts** can start the next round at any time, from the same bar. After the last round they have Play again from the beginning and Back to the lobby.
+- **After the last round** the podium plays to its end first (or until you skip it); then Ready comes, and the 45 seconds begin there.
+- **Never waited for:** bots, whoever left or lost their line, and whoever has been away from the page for five seconds. One person with bots just presses Ready.
+- The scoreboard's movements keep the pace they had, then the board stands. A tap in the bar's first second does nothing, so the last tap of a round can't press it.
+- If the host's phone is gone, the next in line moves the room on. An older copy of the page in the same room sees the longer time and can't press Ready; the room waits for the limit or the host.
+- Fixed on the way: on phones the badges flying in after a round made the page wider than the screen for a moment.
+- **How:** each player's mark is the round's number in their own seat (rd), which the rules already allow. One file for both games.
+
 ## 🚀 [2.258.0] — 2026-12-25 AEDT — Fast & Victorious: choose the race track; the Mountain, and a circuit with bends
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "they can choose different race tracks", "if it's a long passage … then it needs to be a long track", "make it so that the track isn't just 1 line", "if they're going round after round … they can at least progress in the map", "in the maps it must be immersive". **Files:** race-track.js, race-track.css, race-road.js, race-life.js, race-tracks/circuit.js, race-tracks/mountain.js, assets/tracks (ALL NEW), tests/check-v22560.js (NEW), race3d.js, race-bar.js, app-common.js, fast-victorious.html, five checks. EN + KO. No Firebase change.

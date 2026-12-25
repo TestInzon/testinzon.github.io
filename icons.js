@@ -34,7 +34,7 @@
     "sd.chosenPassage": "book", "sd.randomDraw": "dice", "sd.mpH": "users", "sd.createMatch": "plus", "sd.joinWithCode": "key",
     "sd.lobbyH": "users", "sd.sessionBoard": "trophy", "sd.addBot": "bot", "sd.startMatch": "play", "sd.inviteFriends": "userplus",
     "sd.sendInvites": "send", "sd.leaderboardH": "flag", "sd.hidePre": "eyeoff", "sd.gradeMe": "check", "sd.peek": "eye",
-    "sd.previewPassage": "eye", "sd.tryAgain": "repeat", "sd.retryRound": "repeat", "sd.retryAll": "restart", "sd.playAgain": "restart", "sd.changeVerses": "book", "sd.changePassage": "pencil",
+    "sd.previewPassage": "eye", "sd.tryAgain": "repeat", "sd.retryRound": "repeat", "sd.retryAll": "restart", "sd.playAgain": "restart", "rd.btn": "check", "rd.toLobby": "users", "sd.changeVerses": "book", "sd.changePassage": "pencil",
     "sd.chooseMusic": "music", "sd.guestSetupH": "user", "sd.waitingTitle": "hourglass", "sd.raceH": "flag",
     "sd.waitTimeLeft": "clock", "sd.endRound": "stop", "sd.leaveGame": "signout", "sd.roundsSetting": "repeat",
     "sd.liveCounterT": "chart", "sd.recapH": "trophy", "sd.gameRecapH": "trophy",

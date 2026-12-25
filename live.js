@@ -372,6 +372,8 @@ window.TPLive = {
   hot: function(n){ out.hot = n; },
   slip: function(){ out.hot = 0; if (zone() === "play") send("o" + (out.slips = (out.slips + 1) % 1000), false); },
   tuneClock: tuneClock,
+  /* v2.259.0: how long ago this player left the page, in ms; 0 while they are on it. */
+  away: function(id){ var s = seen[id]; return s && parse(s.v).away ? Math.max(1, Date.now() - s.at) : 0; },
   zone: zone, _parse: parse, _state: stateOf, _out: out
 };
 })();

@@ -2728,6 +2728,8 @@ RRG.gameUrl = function(game){
 // drift apart: the scoreboard shows for 4 seconds per seated
 // player, capped at 10 seconds (or until the host / a
 // co-host starts the next round).
+// v2.259.0: this is only the pace of the scoreboard's own movements now.
+// How long it stays is ready.js's: until everyone is ready, 45 seconds at most.
 RRG.beatMs = function(playerCount){
   const n = Math.max(1, playerCount || 1);
   return Math.min(10, 4 * n) * 1000;
@@ -4132,8 +4134,19 @@ const RRG_STRINGS = {
   "sd.roundsNote":     { en: "The scoreboard shows between rounds, then the next one starts by itself.", ko: "라운드 사이에 점수판이 잠깐 나오고, 다음 라운드가 저절로 시작돼요." },
   "sd.roundOfMatch":   { en: "Round {x} of {n}", ko: "{n}라운드 중 {x}라운드" },
   "sd.nextRound":      { en: "Next round", ko: "다음 라운드" },
-  "sd.beatLine":       { en: "Next round in {s}s — or the host or a co-host can start it now.", ko: "다음 라운드까지 {s}초 — 호스트나 공동 호스트가 지금 시작할 수도 있어요." },
+  "sd.beatLine":       { en: "Next round in {s}s…", ko: "{s}초 후 다음 라운드로 넘어갑니다…" },
   "sd.lobbyIn":        { en: "Back to the lobby in {s}s…", ko: "{s}초 후 로비로 돌아갑니다…" },
+  // v2.259.0: the results stay until everyone is ready (ready.js).
+  "rd.btn":            { en: "Ready", ko: "준비 완료" },
+  "rd.countNext":      { en: "{n} of {total} ready for the next round.", ko: "다음 라운드 준비 완료: {total}명 중 {n}명" },
+  "rd.countLobby":     { en: "{n} of {total} ready to go back to the lobby.", ko: "로비로 갈 준비 완료: {total}명 중 {n}명" },
+  "rd.wait":           { en: "You're ready. Waiting for {n} more.", ko: "나는 준비됐어요. {n}명을 더 기다리고 있어요." },
+  "rd.all":            { en: "Everyone's ready!", ko: "모두 준비됐어요!" },
+  "rd.goNext":         { en: "Here comes the next round!", ko: "다음 라운드로 갑니다!" },
+  "rd.goLobby":        { en: "Back to the lobby!", ko: "로비로 갑니다!" },
+  "rd.aloneNext":      { en: "The next round starts when you're ready.", ko: "준비되면 바로 다음 라운드를 시작해요." },
+  "rd.aloneLobby":     { en: "Back to the lobby when you're ready.", ko: "준비되면 바로 로비로 돌아가요." },
+  "rd.toLobby":        { en: "Back to the lobby", ko: "로비로 돌아가기" },
   "sd.matchWinner":    { en: "Match winner: {name} — {n} session pts", ko: "경기 우승: {name} — 세션 {n}점", one: "Match winner: {name} — {n} session pt" },
   /* ── v2.40.0 (Wave 4c — the owner's testing note #20): the
      recaps. The Korean lines are Muse's drafts, as
@@ -4227,9 +4240,7 @@ const RRG_STRINGS = {
   "st.thRound":        { en: "Round", ko: "라운드" },
   "st.thTotal":        { en: "Total", ko: "합계" },
   "st.nextRound":      { en: "Next round", ko: "다음 라운드" },
-  "st.beatLine":       { en: "Next round in {s}s — or the host or a co-host can start it now.", ko: "다음 라운드까지 {s}초 — 호스트나 공동 호스트가 지금 시작할 수도 있어요." },
   "st.finalLine":      { en: "That was the final round.", ko: "마지막 라운드였어요." },
-  "st.lobbyIn":        { en: "Back to the lobby in {s}s…", ko: "{s}초 후 로비로 돌아갑니다…" },
   "st.matchWinner":    { en: "{name} wins the match with {n} pts!", ko: "{name}님이 {n}점으로 경기에서 이겼어요!", one: "{name} wins the match with {n} pt!" },
   /* ── v2.40.0 (Wave 4c — the owner's testing note #20): the
      recaps, Stamp's own keys (its F&V twin reuses the

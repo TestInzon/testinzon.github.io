@@ -2584,8 +2584,8 @@ body.game-page #testPanel.st-finished #stClock{ font-size:1.3rem; }
 body.game-page #recapPanel{ position:relative; }
 /* v2.92.0: the countdown and Next round in one strip */
 .beat-strip{ display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; margin:10px 0 4px; min-height:1.6em; }
+.beat-strip:has(.note:empty){ display:none; }
 .beat-strip .note{ margin:0; flex:1 1 200px; font-weight:600; }
-.beat-strip button{ flex:none; } @media (max-width:640px){ .beat-strip button{ flex:1 1 100%; } }
 #recapHeadSlot .winner-banner{ margin-top:0; }
 /* v2.92.0: the leaderboard on a phone. Six columns made the page wider than
    the screen (the top bar slid off its edge) and broke the details into five
@@ -2727,7 +2727,7 @@ body.emailed{ min-height:100vh; min-height:100dvh; margin:0 auto; padding:var(--
    html.kb-open: the page got shorter for it. What stands at the bottom stays out of sight, as when
    the keyboard covered it, and the wallpaper keeps its shade. */
 html.kb-open body.game-page .pg-bar, html.kb-open .sd-chat-pill, html.kb-open body.game-page .leave-wrap,
-html.kb-open .bottom-bar, html.kb-open .float-cluster, html.kb-open .reveal-shield, html.kb-open .reveal-pad{ visibility:hidden; }
+html.kb-open body.game-page .rd-bar, html.kb-open .bottom-bar, html.kb-open .float-cluster, html.kb-open .reveal-shield, html.kb-open .reveal-pad{ visibility:hidden; }
 html.kb-open .sd-sheet{ height:100dvh; }
 html.kb-open body.game-page .game-bg::after{ background:var(--kb-wash) !important; }
 /* html.typing: a browser that slides the page instead can slide it past its end (Brave on Android),
