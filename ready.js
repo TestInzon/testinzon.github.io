@@ -101,7 +101,7 @@ function html(el, v){ if (el && el._rd !== v){ el._rd = v; el.innerHTML = v; } }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return "&#" + c.charCodeAt(0) + ";"; }); }
 function faces(room, st){
   return st.need.map(function(id){
-    var p = room.players[id], is = st.ready.indexOf(id) !== -1, name = p.name || t("shell.player"), label = esc(is ? name + ": " + t("imp.readyMark") : name);
+    var p = room.players[id], is = st.ready.indexOf(id) !== -1, name = (p.name || t("shell.player")) + (RRG.isBot(p) ? ", " + t("sd.botSign") : ""), label = esc(is ? name + ": " + t("imp.readyMark") : name);
     return '<span class="rd-seat' + (is ? " done" : "") + '" role="img" aria-label="' + label + '" title="' + label + '">' + page.face(p) + (is ? '<span class="rd-tick">' + RRG.ic("check") + "</span>" : "") + "</span>";
   }).join("");
 }

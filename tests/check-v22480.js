@@ -48,7 +48,7 @@ for (const w in ways){
 const words = lang => (k, v) => { const m = app.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":\\s*\\{ en: "((?:[^"\\\\]|\\\\.)*)", ko: "([^"]*)"')); let s = m ? m[lang === "ko" ? 2 : 1] : "??" + k; Object.keys(v || {}).forEach(x => s = s.split("{" + x + "}").join(v[x])); return s; };
 for (const lang of ["en", "ko"]){
   const t = lang0.t = words(lang), els = {}, $ = id => els[id] || (els[id] = { h: "", get textContent(){ return this.h; }, set textContent(v){ this.h = v; }, get innerHTML(){ return this.h; }, set innerHTML(v){ this.h = v; }, hidden: false, classList: { add(){}, remove(){}, toggle(){}, contains: () => false }, querySelector: () => null });
-  const c = { $, document: { querySelector: () => $("table") }, RRG: { t, ic: () => "", badge: () => "" }, TPTeams: T, mpState: { playerId: "a" }, avatarHTML: () => "", escapeHTML: x => String(x), sdNum: String, sdTitleText: String, titleDef: () => null, targetTimeMs: () => 0, isRealAttempt: () => true, acctAddButtonHTML: () => "", mpFormatDuration: String, mpBankOwnTitle(){}, sdRoomShells(){}, mpSortSubmissions: s => Object.values(s).sort((x, y) => y.pct - x.pct) };
+  const c = { $, document: { querySelector: () => $("table") }, RRG: { t, ic: () => "", badge: () => "" }, TPTeams: T, mpState: { playerId: "a" }, avatarHTML: () => "", escapeHTML: x => String(x), nameHTML: r => String(r.name), botSign: () => "", botWords: String, sdNum: String, sdTitleText: String, titleDef: () => null, targetTimeMs: () => 0, isRealAttempt: () => true, acctAddButtonHTML: () => "", mpFormatDuration: String, mpBankOwnTitle(){}, sdRoomShells(){}, mpSortSubmissions: s => Object.values(s).sort((x, y) => y.pct - x.pct) };
   vm.createContext(c); vm.runInContext(fn(fv, "mpRenderLeaderboard") + fn(fv, "sdMatchWinnerLine"), c);
   for (const w in ways){ const r = room({ submissions: subs([e("a", 100), e("b", 80), e("c", 60), e("d", 0, 0)]), status: "finished" }); ways[w](r); r.session = { lastRound: 1, players: {} };
     els.winnerBanner = undefined; $("winnerBanner"); c.mpRenderLeaderboard(r); const said = els.winnerBanner.h + els.leaderboardBody.h + c.sdMatchWinnerLine(r);
@@ -99,11 +99,11 @@ check("whoever was moved is told", /RRG\.toast\(t\("tm\.now"/.test(read("teams.j
 // ── 7 · the chat, in the order it was said, open at its newest line ──
 ["fast-victorious.html", "stamp.html"].forEach(f => { const s = read(f), kids = [];
   const box = { scrollTop: 0, scrollHeight: 99, get firstChild(){ return kids[0] || null; }, get lastElementChild(){ return kids[kids.length - 1] || null; }, insertBefore(d, b){ kids.splice(b ? kids.indexOf(b) : kids.length, 0, d); } };
-  const c = { $: () => box, chat: { seen: {}, countFrom: Infinity }, sfxChat(){}, chatEventLine: m => m.text, Date, requestAnimationFrame: g => g(), sdChatVisible: () => true,
+  const c = { $: () => box, chat: { seen: {}, countFrom: Infinity }, sfxChat(){}, botWords: String, chatEventLine: m => m.text, Date, requestAnimationFrame: g => g(), sdChatVisible: () => true,
     document: { createElement: () => ({ get previousElementSibling(){ return kids[kids.indexOf(this) - 1] || null; }, get nextSibling(){ return kids[kids.indexOf(this) + 1] || null; } }) } };
   vm.createContext(c); vm.runInContext(fn(s, "chatRender") + fn(s, "chatToEnd"), c);
   ["-c", "-a", "-b", "-d", "-a"].forEach(k => c.chatRender(k, { kind: "event", text: k }));
-  check(f + ": a line stands where it was said (" + kids.map(k => k.textContent) + ")", kids.map(k => k.textContent).join("") === "-a-b-c-d" && box.scrollTop === 99);
+  check(f + ": a line stands where it was said (" + kids.map(k => k.innerHTML) + ")", kids.map(k => k.innerHTML).join("") === "-a-b-c-d" && box.scrollTop === 99);
   check(f + ": moving the chat keeps it at the newest line", /\n  chatToEnd\(\);/.test(fn(s, "sdApplyStage")) && /if \(id === "chatWrap"\) chatToEnd\(\);/.test(fn(s, "sdRestoreAnchor"))); });
 { const s = read("impostor.html"); check("impostor.html: the same", /\.sort\(function\(a, b\)\{\s*return \(chat\[a\]\.at \|\| 0\) - \(chat\[b\]\.at \|\| 0\);/.test(fn(s, "impChatRender")) && /log\.scrollTop = log\.scrollHeight/.test(s)); }
 

@@ -7,10 +7,10 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.360.0';
-import { VEHICLES, mount } from './vehicles3d.js?v=2.360.0';
-import { makeRoad } from './race-road.js?v=2.360.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.360.0';
+import { loadCharacter } from './characters3d.js?v=2.361.0';
+import { VEHICLES, mount } from './vehicles3d.js?v=2.361.0';
+import { makeRoad } from './race-road.js?v=2.361.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.361.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -538,9 +538,11 @@ function decalTex(name, th) {
 // the car's or the team's colour round it. Your own has a small gold arrow.
 /* v2.268.0: in a team match the name stands on a plate in the team's colour, as in the flat race: blue with
    white letters, gold with dark ones (gold letters read as brown on the road). */
-function nameTex(label, col, me, team) {
-  const cv = document.createElement('canvas'); cv.width = 640; cv.height = 200;
-  const x = cv.getContext('2d'); let txt = String(label).toUpperCase();
+/* v2.361.0: a bot's name is followed by the small robot (botSignDraw, app-common.js), in the ink of the letters */
+function nameTex(label, col, me, team, bot) {
+  const sign = bot && typeof botSignDraw === 'function' ? botSignDraw : null, gap = sign ? 130 : 0;   // the robot and the space before it: the picture grows to the left, so the letters stay as large as anybody's
+  const cv = document.createElement('canvas'); cv.width = 640 + gap; cv.height = 200;
+  const x = cv.getContext('2d'); if (gap) x.translate(gap, 0); let txt = String(label).toUpperCase();
   let fs = 150; x.font = '800 ' + fs + 'px "Baloo 2", system-ui, sans-serif';
   const W = (me ? 520 : 600) - (team ? 30 : 0);   // room for the arrow, and for a plate's edges
   while (fs > 60 && x.measureText(txt).width > W) { fs -= 8; x.font = '800 ' + fs + 'px "Baloo 2", system-ui, sans-serif'; }
@@ -549,14 +551,15 @@ function nameTex(label, col, me, team) {
   x.textAlign = 'right'; x.textBaseline = 'middle'; x.lineJoin = 'round';
   const plate = { 1: ['#1450C8', '#FFFFFF'], 2: ['#FFC21A', '#101318'] }[team];
   if (plate) {
-    const w = Math.min(600, x.measureText(txt).width), r = 598 - w - (me ? fs * 0.5 + 14 : 0), h = fs * 1.12, y = 100 - h / 2;
-    const left = Math.max(8, r - 26); x.beginPath(); x.roundRect(left, y, 632 - left, h, h * 0.24); x.fillStyle = plate[0]; x.fill(); x.lineWidth = 9; x.strokeStyle = me ? '#ffffff' : '#101318'; x.stroke();
-    x.fillStyle = plate[1]; x.fillText(txt, 610, 107);
+    const w = Math.min(600, x.measureText(txt).width) + gap, r = 598 - w - (me ? fs * 0.5 + 14 : 0), h = fs * 1.12, y = 100 - h / 2;
+    const left = Math.max(8 - gap, r - 26); x.beginPath(); x.roundRect(left, y, 632 - left, h, h * 0.24); x.fillStyle = plate[0]; x.fill(); x.lineWidth = 9; x.strokeStyle = me ? '#ffffff' : '#101318'; x.stroke();
+    x.fillStyle = plate[1]; x.fillText(txt, 610 - gap, 107); if (sign) sign(x, 610 - 114, 100 - 62, 114, plate[1]);
     if (me) { const e = 610 - w - 18, k = fs * 0.24; x.beginPath(); x.moveTo(e - k * 1.5, 100 - k); x.lineTo(e, 100); x.lineTo(e - k * 1.5, 100 + k); x.closePath(); x.fillStyle = plate[1]; x.fill(); }
     const p = new THREE.CanvasTexture(cv); p.colorSpace = THREE.SRGBColorSpace; p.anisotropy = 8; return p;
   }
-  x.lineWidth = 26; x.strokeStyle = col; x.strokeText(txt, 620, 108);
-  x.fillStyle = '#ffffff'; x.fillText(txt, 620, 108);
+  x.lineWidth = 26; x.strokeStyle = col; x.strokeText(txt, 620 - gap, 108);
+  x.fillStyle = '#ffffff'; x.fillText(txt, 620 - gap, 108);
+  if (sign) sign(x, 620 - 114, 100 - 64, 114, '#ffffff', { ink: col, width: 24 });
   if (me) { const r = 620 - Math.min(600, x.measureText(txt).width) - 26, h = fs * 0.24;
     if (r > h * 1.7) { x.beginPath(); x.moveTo(r - h * 1.5, 100 - h); x.lineTo(r, 100); x.lineTo(r - h * 1.5, 100 + h); x.closePath(); x.lineWidth = 16; x.strokeStyle = '#101318'; x.stroke(); x.fillStyle = '#ffc62e'; x.fill(); } }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
@@ -812,10 +815,10 @@ class Car {
       this.who = c; this.ride.add(c.root); c.pose('drive', { instant: true }); this.hop = 1;
     }, plain);
     /* with teams the name is on the team's plate; mine has a white rim and the arrow */
-    const nt = nameTex(label || ch.name, ch.tag, me, team);
-    const nm = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.16).rotateX(-Math.PI / 2),
+    const nt = nameTex(label || ch.name, ch.tag, me, team, typeof isBotSeat === 'function' && isBotSeat(id)), wide = nt.image.width / 640;
+    const nm = new THREE.Mesh(new THREE.PlaneGeometry(3.7 * wide, 1.16).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ map: nt, transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
-    nm.position.set(-5.0, 0.03, 0); this.root.add(nm); this.label3 = nm;
+    this.nameAt = 5 + 3.7 * (wide - 1) / 2 + (wide > 1 ? 0.25 : 0); this.nameWide = wide; nm.position.set(-this.nameAt, 0.03, 0); this.root.add(nm); this.label3 = nm;
     this.reset();
   }
   /* another vehicle in place of the car: the car's own parts are put away, its wheels and smoke replaced */
@@ -847,7 +850,7 @@ class Car {
     else if (grid || !road) { this.root.position.set(this.x, 0, this.z); this.root.quaternion.identity(); } else { road.stand(this.root, this.x, latOf(this.lane)); this.lieDown(); }
   }
   /* the name lies on the road behind the car, also where the road bends or climbs */
-  lieDown(on = road, lat = latOf(this.lane)) { const n = this.label3; if (!n) return; on.stand(n, this.x - 5, lat, 0.05); qM.copy(this.root.quaternion).invert(); n.position.sub(this.root.position).applyQuaternion(qM); n.quaternion.premultiply(qM); }
+  lieDown(on = road, lat = latOf(this.lane)) { const n = this.label3; if (!n) return; on.stand(n, this.x - this.nameAt, lat, 0.05); qM.copy(this.root.quaternion).invert(); n.position.sub(this.root.position).applyQuaternion(qM); n.quaternion.premultiply(qM); }
   /* smoke from a place on the car: it leaves where the car really is, on a bend or a climb */
   puffAt(x, y, z, vx, vy, vz, size, grow, life, a0, shade) {
     vP.set(x, y, z).applyQuaternion(this.root.quaternion).add(this.root.position); vV.set(vx, vy, vz).applyQuaternion(this.root.quaternion);
@@ -1239,8 +1242,7 @@ function moveIn(rows) {
   paintSlots(rows.length); line.cars.position.set(rows.length * LANE_W / 2, 0, 0);
   for (const c of byId.values()) {
     line.cars.add(c.root);
-    if (!c.name3) { const src = c.root.children.find(o => o.material && o.material.map && o.geometry.parameters && o.geometry.parameters.width === 3.7);
-      c.name3 = new THREE.Sprite(new THREE.SpriteMaterial({ map: src.material.map, transparent: true, depthTest: false, fog: false })); c.name3.scale.set(2.3, 0.72, 1); c.name3.center.set(0.5, 0.5); c.name3.position.set(2.2, 0.16, 0); c.name3.renderOrder = 8; c.root.add(c.name3); }
+    if (!c.name3) { c.name3 = new THREE.Sprite(new THREE.SpriteMaterial({ map: c.label3.material.map, transparent: true, depthTest: false, fog: false })); c.name3.scale.set(2.3 * c.nameWide, 0.72, 1); c.name3.center.set(0.5, 0.5); c.name3.position.set(2.2, 0.16, 0); c.name3.renderOrder = 8; c.root.add(c.name3); }
   }
   line.cars.add(smoke, skid);
 }

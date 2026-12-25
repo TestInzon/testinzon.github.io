@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.361.0] — 2026-12-26 AEDT — A small robot beside every bot's name
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "do bots have indicators when theyre in the game?" **Files:** app-common.js (nameHTML, botWords, botSignDraw), icons.css through tools/build-icons.js, the three games' pages, the race, films, podium and halls, app.css, lobby.css, tests/check-v23610.js. No Firebase change.
+
+- Until now only a bot's own card said that it was one. Now the robot of the "Add bot" button stands beside its name wherever the name shows in the three games: lobby, players' list, chat, messages, the race (flat and 3D), start line, waiting list, results, podium, Stamp's desks, Impostor's clues, votes, film and results. A screen reader says "bot" (봇) once.
+- It says bot, never how strong it is, and nothing about who the impostor is. The impostor's own card is left as it was, so that no card looks different from the side.
+- Long names give way with "…", the robot never. Beside a round and in the lobby on a phone it stands under the name, so the name keeps its room.
+- A person who has the same name as a bot is never called one, and a bot that has left keeps its robot in the chat.
+- In Impostor a bot's card now says Easy, Medium or Hard Bot, as in the other two games.
+- The new check reads every line that writes a player's name; one that writes it without the robot's helper fails unless it is listed with its reason.
+
 ## 🚀 [2.360.0] — 2026-12-26 AEDT — No more sentences in narrow columns on phones
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** v2.318.0 (the bell), where Home's invite card stood out beside it. **Files:** app.css, home.html, shells.css, impostor-cine.css, lobby.css, tests/pressable.mjs, tests/check-v22330.js. No Firebase change.

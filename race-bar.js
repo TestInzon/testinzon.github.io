@@ -399,7 +399,7 @@ function rrgRaceBarPaint(shell, rows){
     // v2.103.3: once in, the tag is the score, the same as the list under the road
     const pc = " · " + (r.finished ? "✓ " : "") + (r.finished && r.sub && typeof r.sub.pct === "number" ? r.sub.pct : Math.round(r.p * 100)) + "%";
     const tag = r.team ? "" : pc;   // v2.138.0: a team is one, so no number of its own per player
-    if (nm.textContent !== r.name + tag) nm.innerHTML = '<span class="rb-nm">' + escapeHTML(r.name) + '</span><span class="rb-pc">' + tag + "</span>";
+    if (nm.textContent !== r.name + tag) nm.innerHTML = '<span class="rb-nm">' + nameHTML(r) + '</span><span class="rb-pc">' + tag + "</span>";
     /* Near the finish the label right-aligns to the
        cluster instead of running off the road's edge. */
   });
@@ -582,6 +582,6 @@ function rrgChase(shell, rows, total){
     if (c.till > now && !c.timer) c.timer = setTimeout(function(){ c.timer = 0; if (shell.isConnected && shell._rows) rrgChase(shell, shell._rows, shell._total); }, c.till - now + 20);
   }
   shell._rows = rows; shell._total = total;
-  if (el.textContent !== txt) el.textContent = txt;
+  if (el.textContent !== txt) el.innerHTML = botWords(txt);   // v2.361.0: whoever is ahead may be a bot
   if (el.dataset.k !== kind){ el.dataset.k = kind; if (kind === "up" || kind === "down"){ el.classList.remove("rb-flash"); void el.offsetWidth; el.classList.add("rb-flash"); } }
 }

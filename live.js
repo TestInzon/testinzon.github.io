@@ -198,8 +198,8 @@ function stateOf(id, p, done){
     return v.hot >= 3 ? "hot" + v.hot : "type";
   }
   /* Everyone has something to write (Impostor's clues): writing, or still
-     thinking it over. A bot has no hands to watch, and nobody is told who is
-     one there, so its line comes and goes like anybody's. */
+     thinking it over. A bot has no hands to watch: its line comes and goes
+     like anybody's (that it is a bot is said beside its name, v2.361.0). */
   if (page.turn && page.turn(room(), id)) return p.isBot ? botHand(id, now) : v.typing ? "type" : "think";
   if (v.spot && now - s.at < 20000){
     if (v.typing && v.spot === "ch") return "chat";

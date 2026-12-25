@@ -109,7 +109,7 @@ function sliceFn(src, name){
   check("no emoji in the tiles", !/\p{Extended_Pictographic}/u.test(ctx.html));
 }
 check("the detail pop-up draws the badge", /\.ach-pop-badge"\)\.innerHTML = rrgBadge\(c\.art\)/.test(app) && /art: def\.art,/.test(app));
-check("both toasts: message as text, badges put in front (ach-toast.js)", /el\.textContent = msg;[\s\S]{0,160}if \(pics\) el\.insertAdjacentHTML\("afterbegin"/.test(read("ach-toast.js")) && /TPAch\.paint\(el, msg, arts\)/.test(app) && /TPAch\.paint\(el, msg, arts\)/.test(org));
+check("both toasts: message as text, badges put in front (ach-toast.js)", /else el\.textContent = msg;[\s\S]{0,160}if \(pics\) el\.insertAdjacentHTML\("afterbegin"/.test(read("ach-toast.js")) && /TPAch\.paint\(el, msg, arts, inRoom && botWords\(msg\)\)/.test(app) && /TPAch\.paint\(el, msg, arts\)/.test(org));
 check("hub unlock passes the name and the art", /TPAch\.push\(\{ name: achName\(def\)[^;]*, art: def\.art\b[^;]*\}\);/.test(app));
 check("Origin unlock passes the name and the art", /TPAch\.push\(\{ name: tpAchLabel\(def\), art: def\.art,/.test(org));
 check("Origin loads the icon kit before its script", org.indexOf('src="icons.js') > 0 && org.indexOf('src="icons.js') < org.indexOf("TP_ACHIEVEMENTS"));

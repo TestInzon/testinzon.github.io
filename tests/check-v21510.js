@@ -65,6 +65,6 @@ check("the smallest word the cars know is less than one of the longest passage",
 check("whoever is out of the picture has a tag at its edge, in both races", /rrgEdges\(track, shell\._rows/.test(rb) && /rrgEdges\(host, rowsNow/.test(r3) && /\.rb-edge\{/.test(live));
 
 // ── every name in one style, a small mark on one's own ──
-check("3D: one way to write a name, mine with an arrow", /function nameTex\(label, col, me, team\)/.test(r3) && (r3.match(/nameTex\(/g) || []).length === 2);
+check("3D: one way to write a name, mine with an arrow", /function nameTex\(label, col, me, team, bot\)/.test(r3) && (r3.match(/nameTex\(/g) || []).length === 2);
 check("flat: my name has the others' colours, and an arrow", /\.rb-marker\.is-me \.rb-name::before[,{]/.test(app) && !/\.rb-marker\.is-me \.rb-name\{[^}]*[ {;](background|color):/.test(app + cine + live));
 console.log("check-v21510: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

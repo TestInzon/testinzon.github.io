@@ -105,7 +105,7 @@ window.RaceWatch = (function(){
   }
   function draw(){
     const shell = S.shell, box = shell && shell._rw; if (!box) return;
-    const say = box.querySelector(".rw-hint-t"), words = said() || t("rw.hint"); if (say.textContent !== words) say.textContent = words;
+    const say = box.querySelector(".rw-hint-t"), words = said() || t("rw.hint"); if (say._said !== words){ say._said = words; say.innerHTML = botWords(words); }   // v2.361.0: a bot's name with its robot
     box.classList.toggle("rw-says", S.mode === "follow");
     const x = here(), bar = box.querySelector(".rw-bar"), away = S.mode !== "end", w = Math.max(1, box.querySelector(".rw-faces").clientWidth);
     box.classList.toggle("rw-away", away);
@@ -139,7 +139,7 @@ window.RaceWatch = (function(){
       if (!f){ f = box._faces[r.id] = document.createElement("button"); f.type = "button"; f.dataset.id = r.id; f.innerHTML = '<img alt="">'; f.addEventListener("click", function(e){ if (!e.detail) follow(r.id); }); faces.appendChild(f); }   // a press is told by the drag above; this is the keyboard's
       const rec = avatarById(r.avatarId) || avatarById(DEFAULT_AVATAR_ID), img = f.firstChild, src = rec ? avatarSrc({ avatarId: rec.id, look: r.look }) : ""; if (src && img.getAttribute("src") !== src) img.setAttribute("src", src);
       const c = "rw-face" + (r.me ? " me" : "") + (r.team ? " tm-" + r.team : "") + (r.finished ? " home" : "") + (S.mode === "follow" && S.id === r.id ? " rw-with" : ""); if (f.className !== c) f.className = c;
-      const l = r.finished ? t("rw.home", { name: r.name }) : t("rw.face", { name: r.name }); if (f.getAttribute("aria-label") !== l) f.setAttribute("aria-label", l);
+      const bot = isBotSeat(r.id) ? " (" + t("sd.botSign") + ")" : "", l = r.finished ? t("rw.home", { name: r.name + bot }) : t("rw.face", { name: r.name + bot }); if (f.getAttribute("aria-label") !== l) f.setAttribute("aria-label", l);
       f.tabIndex = r.finished ? -1 : 0;
     });
     Object.keys(box._faces).forEach(function(id){ if (!have[id]){ box._faces[id].remove(); delete box._faces[id]; } });

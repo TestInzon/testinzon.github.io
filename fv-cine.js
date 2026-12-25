@@ -115,7 +115,7 @@
     if (!deep) rs.forEach(function(r, i){
       var k = document.createElement("div"); k.className = "cn-kart" + (r.me ? " me" : "");
       var lane = rows === 1 ? 0 : (i % 2 ? 0 : 1), col = Math.floor(i / rows);
-      k.innerHTML = '<i class="cn-puff"></i>' + kart(r) + ((r.me && rs.length > 1) || rs.length <= 4 && rs.length > 1 ? "<b>" + esc(r.name) + "</b>" : "");
+      k.innerHTML = '<i class="cn-puff"></i>' + kart(r) + ((r.me && rs.length > 1) || rs.length <= 4 && rs.length > 1 ? "<b>" + nameHTML(r) + "</b>" : "");
       k.style.left = (rw * .87 - (col + 1) * 60 * s - (lane ? 0 : 20 * s) + 26 * s - 26) + "px";
       k.style.bottom = (bar + (rows === 1 ? (laneH - 36 * s) / 2 : (1 - lane) * laneH + 13 * s)) + "px";
       k.style.transform = "scale(" + s.toFixed(3) + ")"; k._s = s; k.style.zIndex = lane ? 2 : 1;
@@ -208,7 +208,7 @@
     after(function(){
       var ms = 1700;
       open("winner", '<div class="cn-dim"></div><div class="cn-lines"></div><div class="cn-slash ' + (o.team ? "tm-" + o.team : "gold") + '"></div><div class="cn-words' + (o.team ? " tm-" + o.team : "") + '"><div><div class="cn-who' + (o.avatars && o.avatars.length > 1 ? " many" : "") + '"><span class="cn-faces">' + (o.avatars || [o.avatar]).map(function(a){ return '<img alt="" src="' + esc(a) + '">'; }).join("") + '</span><span><span class="cn-pre">' +
-        esc(o.pre) + '</span><span class="cn-big' + (String(o.name).length > 9 ? " long" : "") + '">' + esc(o.name) + '</span><span class="cn-sub">' + esc(o.sub) + "</span></span></div></div></div>");
+        esc(o.pre) + '</span><span class="cn-big' + (String(o.name).length > 9 ? " long" : "") + '">' + esc(o.name) + (o.sign || "") + '</span><span class="cn-sub">' + esc(o.sub) + "</span></span></div></div></div>");
       hold(ms);
       if (o.me){ snd("clip", "fanfare", { gain: .7 }); snd("clip", "cheer", { gain: .45 }); rain(); }
       else snd("play", "finish");

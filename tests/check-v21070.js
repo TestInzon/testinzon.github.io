@@ -33,7 +33,7 @@ const fn = (s, name) => { const i = s.indexOf("function " + name + "("); let d =
 });
 check("Origin's tpEsc escapes quotes everywhere it is defined", (read("origin.html").match(/function tpEsc\(s\)\{[\s\S]{0,60}\[&<>"'\]/g) || []).length === (read("origin.html").match(/function tpEsc\(/g) || []).length);
 const fv = read("fast-victorious.html"), st = read("stamp.html");
-check("Fast & Victorious: board figures are numbers", !/\+ (top|entry)\.(pct|correct|total) \+/.test(fv.replace(/textContent = .*/g, "")) && !/data-(points|wins)=\\"" \+ \(r\.rec/.test(fv) && /function sdNum\(v\)\{ return Number\(v\) \|\| 0; \}/.test(fv));
+check("Fast & Victorious: board figures are numbers", !/\+ (top|entry)\.(pct|correct|total) \+/.test(fv.replace(/(textContent|innerHTML = botWords\().*/g, "")) && !/data-(points|wins)=\\"" \+ \(r\.rec/.test(fv) && /function sdNum\(v\)\{ return Number\(v\) \|\| 0; \}/.test(fv));
 check("Stamp the Word: board figures are numbers", !/<b>" \+ r\.total \+/.test(st) && !/data-points="' \+ r\.total/.test(st) && /function stNum\(v\)\{ return Number\(v\) \|\| 0; \}/.test(st));
 check("account ids are escaped in the friends list", !/="' \+ [fr]uid \+ '"/.test(read("friends.html") + read("app-common.js")));
 console.log("check-v21070: " + (fail ? fail + " failed, " : "") + pass + " passed"); process.exit(fail ? 1 : 0);

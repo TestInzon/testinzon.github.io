@@ -107,7 +107,7 @@
   function again(node, cls){ if (!node) return; node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); }
   function say(cls, text, tone){
     const n = part(cls); if (!n) return;
-    n.textContent = text; n.className = cls + (tone ? " " + tone : "");
+    n.innerHTML = botWords(text); n.className = cls + (tone ? " " + tone : "");
     again(n, "cine-in");
   }
   function cardHTML(backHTML, backCls){
@@ -118,7 +118,7 @@
   function wolfHTML(){ return '<img src="' + IMP_CARD_BACK + '" width="118" height="158" alt="' + esc(t("imp.cardBackAlt")) + '">'; }
   function plateHTML(pid){
     const p = ((impState.room || {}).players || {})[pid] || {};
-    return avatarHTML(p) + "<b>" + esc(impPlayerName(impState.room, pid)) + "</b>";
+    return avatarHTML(p) + "<b>" + impNameHTML(impState.room, pid) + "</b>";
   }
 
   // ── A scene: steps on a timeline. A tap runs on to the next key
@@ -271,7 +271,7 @@
     impRestTaps(1400);   // a vote locks at once, so no tap lands on a board nobody can see
     play({
       soft: true, tone: tone,
-      html: '<p class="cine-line big cine-in">' + esc(line) + '</p><p class="cine-sub cine-in">' + esc(sub) + "</p>",
+      html: '<p class="cine-line big cine-in">' + botWords(line) + '</p><p class="cine-sub cine-in">' + esc(sub) + "</p>",
       steps: [ { at: 0, fn: function(){ sfx(sound); } }, { at: 1500, key: true, fn: function(){ close(); } } ]
     });
   }
@@ -303,8 +303,8 @@
     play({
       restUntil: performance.now() + 700, steps: steps,
       html: '<p class="cine-line cine-in">' + esc(t("imp.cineVoteIn")) + '</p><div class="cine-tally">' + rows.map(function(id){
-        return '<div class="cine-tally-row' + ((tied ? tied.indexOf(id) !== -1 : id === accused) ? " is-accused" : "") + '">' + avatarHTML((room.players || {})[id] || {}) + "<b>" + esc(impPlayerName(room, id)) + '</b><span class="cine-tally-votes">' +
-          by[id].map(function(v){ return '<span data-voter="' + order.indexOf(v) + '" role="img" aria-label="' + esc(impPlayerName(room, v)) + '">' + avatarHTML((room.players || {})[v] || {}) + "</span>"; }).join("") + "</span></div>";
+        return '<div class="cine-tally-row' + ((tied ? tied.indexOf(id) !== -1 : id === accused) ? " is-accused" : "") + '">' + avatarHTML((room.players || {})[id] || {}) + "<b>" + impNameHTML(room, id) + '</b><span class="cine-tally-votes">' +
+          by[id].map(function(v){ return '<span data-voter="' + order.indexOf(v) + '" role="img" aria-label="' + esc(impPlayerName(room, v) + (isBotSeat(v) ? ", " + t("sd.botSign") : "")) + '">' + avatarHTML((room.players || {})[v] || {}) + "</span>"; }).join("") + "</span></div>";
       }).join("") + "</div>" + (cast < owed ? '<p class="cine-sub">' + esc(t("imp.cineTallyNone", { n: owed - cast })) + "</p>" : "")
     });
     if (tied) clash(room, tied, accused);
@@ -332,7 +332,7 @@
     play({
       restUntil: performance.now() + 700, steps: steps,
       html: '<p class="cine-line cine-in">' + esc(t("imp.cineTie")) + '</p><div class="cine-duel' + (n === 2 ? " two" : "") + '">' + order.map(function(pid){
-        return "<span>" + avatarHTML((room.players || {})[pid] || {}) + "<b>" + esc(impPlayerName(room, pid)) + "</b></span>";
+        return "<span>" + avatarHTML((room.players || {})[pid] || {}) + "<b>" + impNameHTML(room, pid) + "</b></span>";
       }).join("") + '</div><p class="cine-sub"></p>'
     });
   }
@@ -454,7 +454,7 @@
     }
     play({
       restUntil: performance.now() + 500, done: done, steps: steps,
-      html: '<div class="cine-plate">' + plateHTML(who) + '</div><p class="cine-line cine-in">' + esc(t("imp.cineGuess", { name: name })) + "</p>" +
+      html: '<div class="cine-plate">' + plateHTML(who) + '</div><p class="cine-line cine-in">' + botWords(t("imp.cineGuess", { name: name })) + "</p>" +
         '<p class="cine-guess"></p><p class="cine-word"></p>'
     });
   }

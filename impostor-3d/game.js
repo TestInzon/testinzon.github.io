@@ -16,7 +16,7 @@ const $ = id => document.getElementById(id), q = new URLSearchParams(location.se
 const ORDER = ['dolphin', 'wombat', 'turtle', 'cockatoo', 'koala', 'platypus', 'kookaburra', 'kangaroo', 'wallaby', 'magpie']; // as in kit.js
 export const PLACES = ['study', 'village', 'library', 'train', 'lodge', 'bridge', 'camp'];
 const thumb = id => `assets/places/${id}.webp${VER}`;
-const T = (k, p) => RRG.t(k, p), esc = s => escapeHTML(s), still = () => impReducedMotion(), name = pid => impPlayerName(impState.room, pid);
+const T = (k, p) => RRG.t(k, p), esc = s => escapeHTML(s), still = () => impReducedMotion(), name = pid => impPlayerName(impState.room, pid), named = pid => impNameHTML(impState.room, pid);   // named: with the small robot beside a bot's
 const now = () => (impNowMs() - base) / 1000; let base = 0;
 
 /* ---------- strength ---------- */
@@ -140,16 +140,16 @@ function draw(ts, first) {
 /* ---------- words over the picture ---------- */
 let capKey = '';
 function words(t) {
-  const L = F.last, m = L.m || {}, room = impState.room, imp = (room && room.imp) || {}; let who = '', text = '', small = '';
-  if (m.k === 'clue') { who = cast[m.seat] ? name(cast[m.seat].pid) : ''; const c = (imp.clues || {})[m.pid] || {}; text = c.text ? impClueText(c) : c.box ? '…' : T('imp.noClue'); small = m.total ? T('imp.clueOf', { n: m.n, total: m.total }) : ''; if (t - m.at > 9) who = text = small = ''; }
-  else if (m.k === 'say' && t - m.at < 4.2) { who = name(m.pid); text = m.text; }
-  const key = [who, text, small].join('|'); if (key !== capKey) { capKey = key; cap.children[0].textContent = who; cap.children[1].textContent = text; cap.children[2].textContent = small; cap.classList.remove('up'); if (who) { void cap.offsetWidth; cap.classList.add('up'); } }
+  const L = F.last, m = L.m || {}, room = impState.room, imp = (room && room.imp) || {}; let who = '', by = '', text = '', small = '';
+  if (m.k === 'clue') { who = cast[m.seat] ? name(by = cast[m.seat].pid) : ''; const c = (imp.clues || {})[m.pid] || {}; text = c.text ? impClueText(c) : c.box ? '…' : T('imp.noClue'); small = m.total ? T('imp.clueOf', { n: m.n, total: m.total }) : ''; if (t - m.at > 9) who = text = small = ''; }
+  else if (m.k === 'say' && t - m.at < 4.2) { who = name(by = m.pid); text = m.text; }
+  const key = [who, text, small].join('|'); if (key !== capKey) { capKey = key; cap.children[0].innerHTML = who ? named(by) : ''; cap.children[1].textContent = text; cap.children[2].textContent = small; cap.classList.remove('up'); if (who) { void cap.offsetWidth; cap.classList.add('up'); } }
   // names over heads, in the wide shots
   const lob = room && room.status === 'lobby', show = L.tag && !inFull && (lob || m.k === 'debate' || m.k === 'choose' || m.k === 'write'), roomy = cast.length * 56 <= W;
   if (tags.childElementCount !== cast.length) tags.replaceChildren(...cast.map(() => document.createElement('span')));
-  cast.forEach((x, i) => { const e = tags.children[i], me = x.pid === impState.playerId, s = show && (roomy || me) && !F.gone.has(i) ? F.head(i) : null, ok = s && s[2] && s[0] > 0.02 && s[0] < 0.98 && s[1] > 0.02 && s[1] < 0.9; e.style.visibility = ok ? 'visible' : 'hidden'; if (!ok) return; const n = name(x.pid); if (e.textContent !== n) e.textContent = n; e.classList.toggle('me', me); e.style.transform = `translate(${(s[0] * W).toFixed(1)}px,${(s[1] * H).toFixed(1)}px) translate(-50%,-100%)`; });
+  cast.forEach((x, i) => { const e = tags.children[i], me = x.pid === impState.playerId, s = show && (roomy || me) && !F.gone.has(i) ? F.head(i) : null, ok = s && s[2] && s[0] > 0.02 && s[0] < 0.98 && s[1] > 0.02 && s[1] < 0.9; e.style.visibility = ok ? 'visible' : 'hidden'; if (!ok) return; if (e.textContent !== name(x.pid)) e.innerHTML = named(x.pid); e.classList.toggle('me', me); e.style.transform = `translate(${(s[0] * W).toFixed(1)}px,${(s[1] * H).toFixed(1)}px) translate(-50%,-100%)`; });
   // a tie: whose band is whose
-  const B = L.bands; bands.hidden = !B; if (B) { const n = m.pids || []; if (bands.childElementCount !== n.length) bands.replaceChildren(...n.map(p => { const e = document.createElement('b'); e.textContent = name(p); return e; })); let y = 0; n.forEach((p, k) => { const h = B.h[k], e = bands.children[k]; e.style.transform = `translate(${(B.x[k] * W).toFixed(1)}px,${((y + h) * H).toFixed(1)}px) translateY(-125%)`; e.style.opacity = h * H > 46 ? 1 : 0; y += h; }); }
+  const B = L.bands; bands.hidden = !B; if (B) { const n = m.pids || []; if (bands.childElementCount !== n.length) bands.replaceChildren(...n.map(p => { const e = document.createElement('b'); e.innerHTML = named(p); return e; })); let y = 0; n.forEach((p, k) => { const h = B.h[k], e = bands.children[k]; e.style.transform = `translate(${(B.x[k] * W).toFixed(1)}px,${((y + h) * H).toFixed(1)}px) translateY(-125%)`; e.style.opacity = h * H > 46 ? 1 : 0; y += h; }); }
 }
 
 /* ---------- the whole screen, behind a scene of impostor-cine.js ---------- */

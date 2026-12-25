@@ -62,7 +62,7 @@ for (const [p, s] of Object.entries(pages)){
   check(p + ": a reload that takes back its own seat does not announce a join",
     /function mpAttachRoom\(ref, code, isHost, name, returning, waits\)/.test(s) && /if \(!returning\) chatPushEventT\(waits \? "late\.joined" : "sd\.joinedRoom"/.test(s) &&
     /mpAttachRoom\(mpState\.db\.ref\("rooms\/" \+ s\.code\), s\.code, room\.hostId === s\.playerId, s\.name \|\| players\[s\.playerId\]\.name \|\| "Player", true\)/.test(s));
-  check(p + ": chat lines redraw on a language switch", /div\.__tpEvent\) div\.textContent = chatEventLine\(div\.__tpEvent\)/.test(s));
+  check(p + ": chat lines redraw on a language switch", /div\.__tpEvent\) div\.innerHTML = botWords\(chatEventLine\(div\.__tpEvent\)\)/.test(s));
   // Run the reader-side line builder: a Korean reader sees Korean for a keyed line.
   const fns = s.slice(s.indexOf("function chatEventText(key, params)"), s.indexOf("\n}\n", s.indexOf("function chatEventLine(msg)")) + 3);
   const ctxKo = { RRG: { t: (k, p) => { const e = T[k]; let x = e ? e.ko : k; Object.keys(p || {}).forEach(n => { x = x.split("{" + n + "}").join(String(p[n])); }); return x; }, refText: l => l.replace("Revelation", "계시록") } };

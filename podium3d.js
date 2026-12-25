@@ -84,7 +84,8 @@ function unkeep(){ keep.splice(0).forEach(function(c){ try { c.dispose(); } catc
 
 var now = null;
 function el(cls, parent, text, tag){ var n = document.createElement(tag || "div"); n.className = cls; if (text !== undefined) n.textContent = text; if (parent) parent.appendChild(n); return n; }
-function names(o, ids){ var a = ids.map(function(id){ return (o.people[id] || {}).name || ""; }); return a.length <= 3 ? a.join(t("and")) : a.slice(0, 2).join(", ") + " " + t("more").replace("{n}", a.length - 2); }
+function label(o, id){ return RRG.nameSigned(escapeHTML((o.people[id] || {}).name || ""), id); }   /* v2.361.0: with the robot beside a bot's */
+function names(o, ids){ var a = ids.map(function(id){ return label(o, id); }); return a.length <= 3 ? a.join(t("and")) : a.slice(0, 2).join(", ") + " " + t("more").replace("{n}", a.length - 2); }
 
 function open(host, o){
   if (now && now.key === o.key && now.host === host) return now;
@@ -94,10 +95,10 @@ function open(host, o){
   var n = o.order.length;
   host.classList.add("p3-on");
   var box = S.box = el("p3" + (S.calm ? " p3-calm" : ""), host); box.setAttribute("data-place", o.place);
-  S.view = el("p3-view", box); S.view.setAttribute("role", "img"); S.label = function(){ S.view.setAttribute("aria-label", t("alt") + ": " + o.groups.map(function(g){ return t("p" + g.place) + " " + (o.team && o.teamName ? o.teamName(g) : g.ids.map(function(id){ return o.people[id].name; }).join(", ")); }).join("; ")); };
+  S.view = el("p3-view", box); S.view.setAttribute("role", "img"); S.label = function(){ S.view.setAttribute("aria-label", t("alt") + ": " + o.groups.map(function(g){ return t("p" + g.place) + " " + (o.team && o.teamName ? o.teamName(g) : g.ids.map(function(id){ return o.people[id].name + (RRG.isBot(id) ? " (" + RRG.t("sd.botSign") + ")" : ""); }).join(", ")); }).join("; ")); };
   S.curtain = el("p3-curtain", box); S.curtain.setAttribute("aria-hidden", "true"); el("p3-soon", S.curtain, t("soon"));
   S.tags = el("p3-tags", box); S.tags.setAttribute("aria-hidden", "true"); S.tag = {};
-  o.order.forEach(function(id){ var p = o.people[id], q = el("p3-tag" + (p.me ? " me" : ""), S.tags, p.name); S.tag[id] = q; });
+  o.order.forEach(function(id){ var p = o.people[id], q = el("p3-tag" + (p.me ? " me" : ""), S.tags); q.innerHTML = label(o, id); S.tag[id] = q; });
   S.cap = el("p3-cap", box); S.cap.setAttribute("aria-hidden", "true"); S.one = el("p3-one", box); S.one.setAttribute("aria-hidden", "true");
   S.flash = el("p3-flash", box); S.flash.setAttribute("aria-hidden", "true");
   if (!S.calm){ S.skip = el("p3-skip", box, t("skip"), "button"); S.skip.type = "button"; S.skip.addEventListener("click", function(){ skip(); }); }
@@ -168,7 +169,7 @@ function words(S, e){
     list.forEach(function(x){
       var c = el("p3-card", S.cap); c.setAttribute("data-p", x.place); if (x.team) c.setAttribute("data-team", x.team);
       el("p3-rank", c, x.place === 1 ? (o.team && o.groups.length > 1 ? t("t1") : x.ids.length > 1 ? t("w1s") : t("w1")) : t("p" + x.place));
-      el("p3-name", c, o.team && o.teamName ? o.teamName(x) : names(o, x.ids));
+      el("p3-name", c).innerHTML = o.team && o.teamName ? escapeHTML(o.teamName(x)) : names(o, x.ids);
       if (x.total) el("p3-pts", c, x.total);
       if (x.title) { var q = el("p3-title", c); q.innerHTML = x.title; }
     });

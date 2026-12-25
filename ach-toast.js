@@ -48,9 +48,9 @@
     return t("ach.unlockedMany", { n: names.length, label: label });
   }
   // Message as text, badges in front: beside one name, in a row above several.
-  function paint(el, msg, arts){
+  function paint(el, msg, arts, html){   // html: the message with its robots, already safe (botWords)
     var pics = (arts || []).slice(0, BADGES).map(function(a){ return root.TPIcons && root.TPIcons.badge ? root.TPIcons.badge(a) : ""; }).join("");
-    el.textContent = msg;
+    if (html) el.innerHTML = html; else el.textContent = msg;
     var many = (arts || []).length > 1;
     el.classList.toggle("many", many);
     if (pics) el.insertAdjacentHTML("afterbegin", many ? '<span class="toast-badges">' + pics + "</span>" : pics);

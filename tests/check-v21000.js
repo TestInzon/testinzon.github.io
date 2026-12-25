@@ -30,7 +30,7 @@ function stage(lang, opt){
       addEventListener(e, f){ n.on[e] = f; }, focus(){}, blur(){}, appendChild(){}, querySelectorAll: () => opt.rows || [],
       querySelector: s => n.parts[s] || (n.parts[s] = node(s)), parts: {} };
     Object.defineProperty(n, "className", { get: () => [...set].join(" "), set: v => { set.clear(); String(v).split(/\s+/).filter(Boolean).forEach(x => set.add(x)); } });
-    Object.defineProperty(n, "innerHTML", { get: () => n._h, set: v => { n._h = v; log.push({ at: clock, cls, html: v }); } });
+    Object.defineProperty(n, "innerHTML", { get: () => n._h, set: v => { n._h = v; log.push(/^\.?cine-(line|sub|word)$/.test(cls) ? { at: clock, cls, text: v } : { at: clock, cls, html: v }); } });
     Object.defineProperty(n, "textContent", { get: () => n._t, set: v => { n._t = v; log.push({ at: clock, cls, text: v }); } });
     return n;
   };
@@ -45,7 +45,7 @@ function stage(lang, opt){
     RRG: { t: (k, p) => word(k, lang, p), ic: () => "" }, escapeHTML: s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"),
     $: i => els[i] || (els[i] = node(i)), avatarHTML: p => "<img " + (p.name || "") + ">",
     impReducedMotion: () => !!opt.still, impIsDesktop: () => false, impNowMs: () => clock, impServerNow: () => clock, impRestTaps: ms => { ctx.rested = ms; }, musicPrefMuted: () => !!opt.muted, musicPrefEnabled: () => true, musicPrefVolume: () => .5,
-    impSeatedIds: r => Object.keys(r.players), encodeURIComponent,
+    impSeatedIds: r => Object.keys(r.players), encodeURIComponent, botWords: s => ctx.escapeHTML(s), isBotSeat: () => false, impNameHTML: (r, pid) => ctx.escapeHTML(ctx.impPlayerName(r, pid)),
     impPlayerName: (r, pid) => (r.players[pid] || {}).name || "?", impWordLabel: w => w, impKo: () => lang === "ko", IMP_HANGUL: /[\uAC00-\uD7A3]/, IMP_CARD_LONG: { en: 100, ko: 88 }, impWordSize: () => "", impCategoryLabel: i => "CAT", impWatching: (r, pid) => !!opt.watching,
     impState: { code: "ABC", playerId: "me", room: null, myReveal: null },
     impMoment: n => moments.push(n), impCinematic: r => ((r || {}).imp || {}).cinematic !== false, impCanWrite: () => false, impTwoHidden: i => (i || {}).count > 1, impLong: i => ((i || {}).days || 1) > 1, IMP_SILENCE_MIN: 5, IMP_DAYS: 4

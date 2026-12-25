@@ -406,7 +406,8 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
 /* v2.33.0 (the owner, 22 Dec 2026): the bot badge inside a bot's
    OPENED profile card ("🟢 Easy Bot" — the Add-a-bot colour
    language). Only the game pages' profile caller ever supplies
-   it, and only for a bot; the lobby list shows no bot label. */
+   it, and only for a bot. Beside its name everywhere else stands the
+   small robot (.tp-bot, icons.css; v2.361.0), which doesn't say the level. */
 .bot-badge{ display:inline-block; margin-top:3px; padding:2px 10px; font-size:.8rem; font-weight:700;
   line-height:1.4; color:var(--ink); background:var(--accent-tint);
   border:1px solid var(--accent-border); border-radius:var(--radius-pill); }
@@ -2102,6 +2103,10 @@ body.game-page.stamp-page #testPanel:not(.st-finished) .st-wait-line{ display:no
 /* the players beside a round: small round buttons, so every name shows */
 body.game-page .sd-rail-players .seat-card .player-line{ gap:6px; }
 body.game-page .sd-rail-players .seat-card .seat-main{ flex:1 1 auto; min-width:0; }
+/* v2.361.0: a bot's robot opens the line under its name there, so points of any length leave the name whole */
+body.game-page .sd-rail-players .seat-main:has(.lv-say){ position:relative; }
+body.game-page .sd-rail-players .seat-main:has(.lv-say) .seat-name .tp-bot{ position:absolute; left:0; bottom:0; margin:0; width:15px; height:15px; }
+body.game-page .sd-rail-players .seat-main:has(.tp-bot) .lv-say{ padding-left:19px; }
 body.game-page .sd-rail-players .seat-card .seat-badge{ font-size:0; padding:0; border:0; background:none; }
 body.game-page .sd-rail-players .seat-card .seat-badge::before{ width:14px; height:14px; font-size:14px; color:#C98A00; }
 body.game-page .sd-rail-players .seat-card button.row-menu-btn,
@@ -2516,6 +2521,7 @@ body.game-page .rb-name{ position:absolute; top:100%; left:0; margin-top:1px; di
      white on white in light mode; and a long name gives way to its %, not
      the other way round. */
   color:#FFFFFF; background:rgba(28,34,42,.86); transform:translateX(var(--ldx,0px)) translateY(var(--ldy,0px)); }
+body.game-page .rb-name:has(.tp-bot){ max-width:126px; }   /* v2.361.0: room for a bot's robot, so its name isn't cut for it */
 body.game-page .rb-name .rb-nm{ overflow:hidden; text-overflow:ellipsis; min-width:0; }
 body.game-page .rb-name .rb-pc{ flex:none; white-space:pre; }
 /* v2.151.0: one style for every name; your own has a small gold arrow */

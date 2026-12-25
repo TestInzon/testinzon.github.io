@@ -339,6 +339,10 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
   body.game-page #lobbyPanel.lv3 .seat-card .seat-pill{ font-size:.75rem; padding:2px 8px; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
   /* v2.65.3: one line, cut with … rather than broken mid-word ("Bartholome/w") */
   body.game-page #lobbyPanel.lv3 .seat-card .seat-name{ font-size:.95rem; display:block; -webkit-line-clamp:unset; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; overflow-wrap:normal; }
+  /* v2.361.0: a bot's robot stands under its name here, so the name keeps the whole line */
+  body.game-page #lobbyPanel.lv3 .seat-card .seat-name .tp-nm{ display:flex; flex-direction:column; align-items:flex-start; line-height:1.15; }
+  body.game-page #lobbyPanel.lv3 .seat-card .seat-name .tp-nm > :first-child{ max-width:100%; }
+  body.game-page #lobbyPanel.lv3 .seat-card .seat-name .tp-bot{ align-self:flex-start; margin:2px 0 0; }
   body.game-page #lobbyPanel.lv3 .seat-card .seat-badge{ left:10px; transform:none; top:-11px; font-size:.7rem; }
   /* one open seat is enough on a phone: it invites */
   #lobbyPanel.lv3 #mpPlayerList li.seat-open:not(.seat-invite){ display:none; }

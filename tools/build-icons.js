@@ -68,7 +68,7 @@ const ICONS = {
   mail:     "<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3.5 6.5l8.5 6.5 8.5-6.5'/>",
   warn:     "<path d='M12 3.5l9.5 16.5h-19z'/><path d='M12 10v4.5M12 17.5h.01'/>",
   dice:     "<rect x='3.5' y='3.5' width='17' height='17' rx='3.5'/><path d='M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01'/>",
-  bot:      "<rect x='4' y='8' width='16' height='12' rx='3'/><path d='M12 8V4.5M12 4.5h.01'/><path d='M9 13.5h.01M15 13.5h.01'/><path d='M9.5 17h5'/>",
+  bot:      "<rect x='3' y='9' width='18' height='12' rx='3'/><path d='M12 9V5'/><circle cx='12' cy='4' r='1'/><path d='M8.5 15h.01M15.5 15h.01' stroke-width='3.2'/>",   // the robot on the lobby's Add bot button (lobby.css); botSignDraw (app-common.js) draws the same one on a canvas
   eye:      "<path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/>",
   eyeoff:   "<path d='M3 3l18 18'/><path d='M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6'/>",
   hourglass:"<path d='M6.5 3h11M6.5 21h11'/><path d='M7.5 3v2.5a4.5 4.5 0 0 0 2 3.7L12 11l2.5-1.8a4.5 4.5 0 0 0 2-3.7V3'/><path d='M7.5 21v-2.5a4.5 4.5 0 0 1 2-3.7L12 13l2.5 1.8a4.5 4.5 0 0 1 2 3.7V21'/>",
@@ -108,6 +108,13 @@ function css(){
     "  background:currentColor !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; padding:0 !important;\n" +
     "  -webkit-mask:var(--tp-i) center / contain no-repeat; mask:var(--tp-i) center / contain no-repeat; }\n" +
     cls + "\n" +
+    "/* v2.361.0 (the owner, 25 Dec 2026: \"do bots have indicators when theyre in the game?\"):\n" +
+    "   the robot beside a bot's name, in the ink of that name (botSign, app-common.js) */\n" +
+    ".tp-bot{ display:inline-block; flex:none; width:1.08em; height:1.08em; min-width:13px; min-height:13px; margin:0 0 0 .3em; vertical-align:-.15em; opacity:.82;\n" +
+    "  background:currentColor !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; padding:0 !important;\n" +
+    "  -webkit-mask:var(--tp-i-bot) center / contain no-repeat; mask:var(--tp-i-bot) center / contain no-repeat; }\n" +
+    ".tp-nm{ display:inline-flex; align-items:baseline; max-width:100%; vertical-align:baseline; white-space:nowrap; } .tp-nm > :first-child{ min-width:0; overflow:hidden; text-overflow:ellipsis; padding-right:.12em; margin-right:-.12em; }\n" +   // the padding: a slanted last letter leans past its box
+    ".tp-nm > .tp-bot{ align-self:center; }\n" +
     "/* colour for a status dot (bot level, the results legend, the race crown) */\n" +
     ".tp-c-green{ background:#12B76A !important; } .tp-c-amber{ background:#F5A524 !important; } .tp-c-orange{ background:#F97316 !important; }\n" +
     ".tp-c-red{ background:#E5484D !important; } .tp-c-gold{ background:#E8B007 !important; }\n" +

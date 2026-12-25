@@ -360,6 +360,58 @@ function avatarHTML(record){
   const av = avatarById(record && record.avatarId) || avatarById(DEFAULT_AVATAR_ID);
   return '<img class="avatar-img" decoding="sync" src="' + avatarSrc(record) + '" alt="' + escapeHTML(avatarName(av)) + '">';
 }
+// v2.361.0 (the owner, 25 Dec 2026: "do bots have indicators when theyre in the
+// game?"): a small robot beside a bot's name, wherever a name stands in the three
+// games. It says bot, never the level (the card keeps that), and in Impostor it is
+// the same whatever the bot's part is. One place decides, from the seat's id
+// (a bot's begins with "bot") or its record, so a bot that has left still reads as one.
+//   nameHTML(p)      a player's name, safe, with the robot when it is a bot's
+//   botSign(who)     the robot alone: who = a record, a row with an id, or an id
+//   botWords(text)   a sentence that may name bots of this room, safe, each with its robot
+//   botSignDraw(...) the same robot on a canvas (the 3D race, the desks in Stamp's hall)
+// tests/check-v23610.js fails if a name is drawn past these.
+const rrgBotNames = {};
+function rrgBotRoom(){
+  if (typeof mpState !== "undefined" && mpState) return { code: mpState.roomCode || "", players: (mpState.room || {}).players || {} };
+  if (typeof impState !== "undefined" && impState) return { code: impState.code || "", players: (impState.room || {}).players || {} };
+  return { code: "", players: {} };
+}
+function isBotSeat(who){
+  if (!who) return false;
+  if (typeof who === "object"){ if (who.isBot) return true; who = who.playerId || who.id || ""; }
+  return /^bot_?[a-z0-9]+(_[a-z0-9]+)?$/.test(who) && who.length < 28;   // an account's id is 28 signs
+}
+function botSign(who){
+  return isBotSeat(who) ? '<span class="tp-bot" role="img" aria-label="' + escapeHTML(rrgT("sd.botSign")) + '"></span>' : "";
+}
+// Where there is little room the name gives way (…), never the robot.
+function nameSigned(safe, who){ return isBotSeat(who) ? '<span class="tp-nm"><span>' + safe + "</span>" + botSign(who) + "</span>" : safe; }
+function nameHTML(p){ return nameSigned(escapeHTML((p && p.name) || rrgT("shell.player")), p); }
+function botWords(text){
+  const at = rrgBotRoom(), people = {}, list = [];
+  Object.keys(at.players).forEach(function(id){
+    const p = at.players[id] || {}, name = String(p.name || "");
+    if (!name) return;
+    if (isBotSeat(p) || isBotSeat(id)) rrgBotNames[name] = at.code; else people[name.toLowerCase()] = true;
+  });
+  Object.keys(rrgBotNames).forEach(function(name){ if (rrgBotNames[name] === at.code && !people[name.toLowerCase()]) list.push(escapeHTML(name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")); });
+  const safe = escapeHTML(text == null ? "" : text);
+  if (!list.length) return safe;
+  const out = safe.replace(new RegExp("(^|[^\\p{L}\\p{N}])(" + list.join("|") + ")(?![A-Za-z0-9])", "gu"), function(all, before, name){ return before + nameSigned(name, { isBot: true }); });
+  return out === safe ? safe : "<span>" + out + "</span>";   // one piece: a box that lays its children side by side would pull the sentence apart
+}
+function botSignDraw(c, x, y, size, ink, rim){
+  const k = size / 24;
+  c.save(); c.translate(x, y); c.scale(k, k); c.lineCap = c.lineJoin = "round";
+  [[rim && rim.ink, rim ? rim.width / k : 0], [ink, 0]].forEach(function(lay){
+    if (!lay[0]) return;
+    c.strokeStyle = c.fillStyle = lay[0]; c.lineWidth = 2.2 + lay[1];
+    c.beginPath(); c.roundRect(3, 9, 18, 12, 3); c.moveTo(12, 9); c.lineTo(12, 5); c.moveTo(13, 4); c.arc(12, 4, 1, 0, Math.PI * 2); c.stroke();
+    if (lay[1]) c.fill();
+    c.lineWidth = 3.2 + lay[1]; c.beginPath(); c.moveTo(8.5, 15); c.lineTo(8.51, 15); c.moveTo(15.5, 15); c.lineTo(15.51, 15); c.stroke();
+  });
+  c.restore();
+}
 // key (v2.174.0): whose light it is, "me" or a uid, so a change fades (TPStatus.dotLook).
 // doing (v2.204.0): what they are doing while Available, for the light's words.
 function avatarPresenceHTML(record, online, key, doing){
@@ -2097,15 +2149,16 @@ function rrgBadge(art, cls){ return window.TPIcons && typeof TPIcons.badge === "
 RRG.badge = rrgBadge;
 // v2.118.0: unlocks go through the queue in ach-toast.js, which shows them
 // here with their badges; every other message tells the queue it is up.
-RRG.toast = function(msg, badgeArt){
+// inRoom (v2.361.0): the message is about somebody in this room, who may be a bot.
+RRG.toast = function(msg, badgeArt, inRoom){
   if (window.TPAch) TPAch.covered(3600);
-  rrgToastShow(msg, badgeArt ? [badgeArt] : [], 3600);
+  rrgToastShow(msg, badgeArt ? [badgeArt] : [], 3600, inRoom);
 };
 if (window.TPAch) TPAch.setup(function(list, ms){
   if (window.TPSfx) window.TPSfx.play("achievement");   // v2.50.0
   rrgToastShow(list[0].line || TPAch.words(list, rrgT), list.map(function(x){ return x.art; }), ms);
 });
-function rrgToastShow(msg, arts, ms){
+function rrgToastShow(msg, arts, ms, inRoom){
   try {
     let el = document.getElementById("rrgToast");
     if (!el){
@@ -2115,7 +2168,7 @@ function rrgToastShow(msg, arts, ms){
       el.setAttribute("role", "status");
       document.body.appendChild(el);
     }
-    if (window.TPAch) TPAch.paint(el, msg, arts); else el.textContent = msg;
+    if (window.TPAch) TPAch.paint(el, msg, arts, inRoom && botWords(msg)); else if (inRoom) el.innerHTML = botWords(msg); else el.textContent = msg;
     void el.offsetWidth; // restart the fade if it was mid-dismiss
     el.classList.add("show");
     if (RRG._toastTimer) clearTimeout(RRG._toastTimer);
@@ -4002,7 +4055,7 @@ const RRG_STRINGS = {
   "sd.hostChangeFailed": { en: "The host change could not be saved just then. Please check your connection.", ko: "호스트 변경을 저장하지 못했어요. 연결을 확인해 주세요." },
   "sd.removePlayerFailed": { en: "That player could not be removed just then. Please check your connection.", ko: "그 플레이어를 내보내지 못했어요. 연결을 확인해 주세요." },
   "sd.roomFullNote":   { en: "The room is full — {max} players is the limit.", ko: "방이 가득 찼어요 — {max}명이 한계예요." },
-  "sd.botNote":        { en: "Bots join as ordinary players with a Bible name and a character picture. Pick a difficulty for each one.", ko: "봇은 성경 이름과 캐릭터 사진으로 보통 플레이어처럼 들어와요. 봇마다 난이도를 고르세요." },
+  "sd.botNote":        { en: "Bots join as players with a Bible name, a character picture and a small robot beside the name. Pick a difficulty for each one.", ko: "봇은 성경 이름과 캐릭터 사진으로 들어오고, 이름 옆에 작은 로봇이 있어요. 봇마다 난이도를 고르세요." },
   "sd.botInRoom":      { en: "{name} ({label}) is in the room.", ko: "{name} ({label})이(가) 방에 들어왔어요." },
   "sd.diff.easy":      { en: "Easy", ko: "쉬움" },
   "sd.diff.medium":    { en: "Medium", ko: "보통" },
@@ -4063,6 +4116,7 @@ const RRG_STRINGS = {
   "sd.scopeNote":      { en: "Takes effect from the next round started.", ko: "다음에 시작하는 라운드부터 적용됩니다." },
   "sd.passageChanged": { en: "{name} changed the passage to {label}.", ko: "{name} 님이 본문을 {label} 로 바꿨습니다." },
   "sd.passageChangeFailed": { en: "Couldn't save the new passage — please try again.", ko: "새 본문을 저장하지 못했습니다 — 다시 시도해 주세요." },
+  "sd.botSign":        { en: "bot", ko: "봇" },
   "sd.botBadge.easy":   { en: "Easy Bot", ko: "쉬운 봇" },
   "sd.botBadge.medium": { en: "Medium Bot", ko: "보통 봇" },
   "sd.botBadge.hard":   { en: "Hard Bot", ko: "어려운 봇" },
@@ -4823,6 +4877,7 @@ function rrgIc(name){
   return '<span class="tp-ic tp-ic-' + String(name).replace(/[^a-z0-9-]/g, "") + '" aria-hidden="true"></span>';
 }
 RRG.ic = rrgIc;
+RRG.isBot = isBotSeat; RRG.botSign = botSign; RRG.nameHTML = nameHTML; RRG.nameSigned = nameSigned; RRG.botWords = botWords; RRG.botSignDraw = botSignDraw;
 // v2.67.0: a string with its key's drawn icon in front (icons.js lists
 // which keys carry one), for markup a script builds. Same text as rrgT.
 function rrgLabel(key, params){

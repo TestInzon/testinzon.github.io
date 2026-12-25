@@ -24,8 +24,8 @@ vm.createContext(S); vm.runInContext(fn(rb, "rrgSoloRacer") + "\n" + fn(st, "stS
 let q = S.stSoloRows(); check("Stamp single player: your own character is on the road", q && q.road === 6 && q.rows[0].p === .5 && q.rows[0].me); S.stPlay.words = 6; S.stPlay.finished = true; q = S.stSoloRows(); check("Stamp: over the line at the end", q.rows[0].p === 1 && q.rows[0].finished);
 check("Stamp: the road is drawn at the start and after every word", (st.match(/stRenderRace\(null\);/g) || []).length >= 2);
 // the line above the road
-["en", "ko"].forEach(lang => { let out = ""; const span = { set textContent(v){ out = v; }, get textContent(){ return out; }, dataset: {}, className: "", classList: { toggle(){}, add(){}, remove(){}, contains(){ return false; } }, parentNode: { dataset: {}, classList: { toggle(){}, add(){}, remove(){} }, style: {} } };
-  const C = { RRG: { t: t(lang) }, performance: { now: () => 1e5 }, Date, Math, RB_PASS_MS: 2200, setTimeout(){}, clearTimeout(){}, document: {}, window: {}, escapeHTML: x => x }; vm.createContext(C); vm.runInContext(fn(rb, "rrgChase"), C);
+["en", "ko"].forEach(lang => { let out = ""; const span = { set textContent(v){ out = v; }, get textContent(){ return out; }, set innerHTML(v){ out = v; }, dataset: {}, className: "", classList: { toggle(){}, add(){}, remove(){}, contains(){ return false; } }, parentNode: { dataset: {}, classList: { toggle(){}, add(){}, remove(){} }, style: {} } };
+  const C = { RRG: { t: t(lang) }, performance: { now: () => 1e5 }, Date, Math, RB_PASS_MS: 2200, setTimeout(){}, clearTimeout(){}, document: {}, window: {}, escapeHTML: x => x, botWords: x => x }; vm.createContext(C); vm.runInContext(fn(rb, "rrgChase"), C);
   const shell = { querySelector: () => span }, say = (n, fin) => { C.rrgChase(shell, [{ id: "a", me: true, name: "P", p: n / 48, finished: !!fin, team: 0 }], 48); return out; };
   const L = [0, 8, 47, 48].map(n => say(n)); L.push(say(48, 1));
   check(lang + ": from the start to the line: " + L.join(" | "), L[0] === T["race.offYou"][lang] && /40/.test(L[1]) && /\b1\b|1단어/.test(L[2]) && L[3] === T["race.atLine"][lang] && L[4] === T["race.over"][lang]);

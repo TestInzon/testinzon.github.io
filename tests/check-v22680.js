@@ -18,5 +18,5 @@ for (const team of [1, 2]) for (const me of [false, true]) for (const name of ["
   check(n + ": readable", ratio(r.plate.ink, r.text.ink) >= 4.5);
   check(n + ": the name on it, all of it in the picture (" + [p[0], r.arrow ? r.arrow.arrow : "", r.text.from, r.text.to, p[2]].map(v => v && Math.round(v)) + ")", p[0] >= 4 && p[2] <= 636 && r.text.from > p[0] + 6 && r.text.to < p[2] - 6 && (!me || r.arrow && r.arrow.arrow > p[0] + 4 && r.arrow.end < r.text.from)); }
 check("without teams, no plate", !draw("Grace", false, 0).plate && !draw("Grace", true).plate && draw("Grace", false, 0).outline.outline === "#123456");
-check("the car hands its team over", /nameTex\(label \|\| ch\.name, ch\.tag, me, team\)/.test(s));
+check("the car hands its team over", /nameTex\(label \|\| ch\.name, ch\.tag, me, team, /.test(s));
 console.log("check-v22680: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

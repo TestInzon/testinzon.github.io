@@ -21,7 +21,7 @@ function node(){ const n = { style: {}, attrs: {}, kids: [], _h: "", classList: 
 let made = [], cancelled = 0, clips = [], timers = [], calm = false;
 const page = {}; const box = { console, Math, Date, Object, String, Array, performance: { now: () => 0 }, setTimeout: (f, ms) => { timers.push([f, ms]); return timers.length; }, clearTimeout(){}, requestAnimationFrame(){},
   document: { createElement: () => node(), body: { appendChild(n){ if (n.id) page[n.id] = n; } }, getElementById: () => null },
-  sdReducedMotion: () => calm, avatarById: () => ({ id: "koala", src: "avatars/koala.png" }), DEFAULT_AVATAR_ID: "koala", SD_VEHICLE_OF: {}, sdVehicleKey: () => "", avatarSrc: () => "avatars/koala.png", sdVehicleHTML: () => '<img class="rb-av" alt="">' };
+  sdReducedMotion: () => calm, avatarById: () => ({ id: "koala", src: "avatars/koala.png" }), DEFAULT_AVATAR_ID: "koala", nameHTML: r => r.name, SD_VEHICLE_OF: {}, sdVehicleKey: () => "", avatarSrc: () => "avatars/koala.png", sdVehicleHTML: () => '<img class="rb-av" alt="">' };
 box.window = box; box.innerWidth = 390; box.innerHeight = 844; box.TPSfx = { clip: (n, o) => clips.push(n), stopClip: n => clips.push("stop " + (n || "all")), play(){} };
 vm.createContext(box); vm.runInContext(cine, box); const C = box.FVCine;
 const used = [...new Set([...fv.matchAll(/FVCine\.(\w+)/g)].map(m => m[1]))];
