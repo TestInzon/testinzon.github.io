@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.146.0] — 2026-12-25 AEDT — Korean words on the blue buttons can be read
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.145.0). **Found by:** playing a Korean round of Impostor on Test: "투표 준비됐어요" was a row of white blocks. **Files:** comic.css, race3d.js (its version number only), tests/check-v21460.js (NEW). No Firebase change.
+
+- **Fixed (every page with the comic look, Korean):** the Korean display face has one weight, and the browser thickened it until the strokes ran together. It is drawn as it was made now. English is as it was.
+
+---
+
 ## 🚀 [2.145.0] — 2026-12-25 AEDT — Stamp the Word has its own achievements
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.144.0). **Asked by:** the owner, 25 Dec 2026: "let's do achievements as well for stamp the word", one or two of them for playing together, since "everything about teams is to be united". **Files:** stamp.html, stamp-words.js, app-common.js, tools/build-badges.js, badges/st_*.svg (NEW), tests/check-v21180.js, check-v2581, check-v2901. EN + KO.

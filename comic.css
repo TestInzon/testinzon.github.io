@@ -101,6 +101,11 @@ body.game-page .arc-start{
   font-family:var(--font-comic); font-weight:400; letter-spacing:.05em;
   font-size:1.25rem;
 }
+/* v2.146.0: the Korean display face has one weight. Asked for a bolder one
+   (game-frame.css says 800), the browser thickens it and the strokes run
+   together at button size. */
+html[lang^="ko"] body{ font-synthesis-weight:none; }
+html[lang^="ko"] button.primary, html[lang^="ko"] .tile-cta span, html[lang^="ko"] body.game-page .arc-start{ font-synthesis:none; }
 button.primary:hover, body.game-page .arc-start:hover{ background:#0F44AE; color:#FFF; border-color:var(--ink-line); }
 /* The hero Start / Play / Finish: gold burst buttons, like the cover title. */
 body.game-page .arc-start, #soloBtn, #mpStartBtn{
