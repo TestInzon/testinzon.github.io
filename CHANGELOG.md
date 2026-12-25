@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.216.0] — 2026-12-25 AEDT — Impostor: the vote on the place shows each place from outside
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: pictures "a bit outside, maybe one of the B rolls", so people "clearly more see what that place looks like". **Files:** assets/places/ (six pictures), impostor-3d/places.js, impostor-3d/place-library.js, impostor-3d.css, tests/check-v21490.js. No words changed. No Firebase change.
+
+- **Six new pictures, no table in them:** the detective's house in the rain, the library on its square, the night train on its high bridge, the lodge in the snow, the village square under its lights, the camp by the lake. The Harbour Bridge keeps its picture. Still 640 x 360, 19 to 27 KB each, taken from the game's own scenes.
+- **Two places easier to recognise, in the film too:** the detective's house has a sign with a magnifying glass, someone in a hat at the window and a real sky; the library has books in its windows and an open book over the door.
+- The name of the place you chose now fills its card on a phone.
+- check-v21490 also checks that the seven pictures are the same size and all different.
+- Seen in the lobby on a private copy: phone, dark, English and computer, light, Korean.
+
 ## 🚀 [2.214.0] — 2026-12-25 AEDT — A game's card opens in its own place again
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.213.0). **Asked by:** the owner, 25 Dec 2026: "actually Im not a big fan of how it's implemented in the homepage when clicking one of the activities. maybe only consider it for ui that doesn't introduce layers on top". **Files:** app-common.js, motion.css, tests/moves.mjs, tests/check-v22120.js, tests/run-all.sh. EN + KO. No Firebase change.

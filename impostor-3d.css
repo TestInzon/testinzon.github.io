@@ -44,7 +44,7 @@ html[data-theme="dark"] .i3-win{ border-color:#000; }
 body.imp-page #stageMain .i3-places .i3-place, body.imp-page #stageMain .i3-places .i3-place:hover{ position:relative; display:flex; flex-direction:column; align-items:stretch; padding:0; margin:0; min-height:0; overflow:hidden; border-radius:16px; border:3px solid var(--border-strong); background:var(--inset); color:var(--ink); text-align:left; }
 body.imp-page #stageMain .i3-places .i3-place.mine{ border-color:var(--accent); }
 .i3-place img{ display:block; } .i3-place > img{ width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
-.i3-place b{ padding:7px 10px 8px; font-size:.92rem; line-height:1.25; }
+.i3-place b{ flex:1; padding:7px 10px 8px; font-size:.92rem; line-height:1.25; }
 .i3-place.mine b{ background:var(--accent); color:var(--on-accent); }
 .i3-n{ position:absolute; right:6px; top:6px; display:flex; align-items:center; }
 .i3-n .avatar-img{ width:26px; height:26px; border-radius:50%; border:2px solid #FFF; margin-left:-9px; }
