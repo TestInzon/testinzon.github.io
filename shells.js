@@ -39,6 +39,7 @@
     solo: 5, soloDay: 3, tog: [12, 15, 18, 20], togDay: 8, samePair: 5,      // tog: with one other person, two, three, four or more
     friend: 5, friendWeek: 5, dayCap: 400, pct: 60, words: 5
   };
+  var BADGES_FROM = 1798209300000;   // achievements pay since My house opened
   var DAY = 86400000, NEW_DAY = 20 * 3600000, GIFT_GAP = 6 * 3600000, KEEP = 14;
   // What can be bought. Colours and accessories belong to one character, a vehicle to all.
   var COLS = { dolphin: ["coral", "navy", "mint", "lav"], wombat: ["sun", "coral", "sky", "rose"], turtle: ["sun", "sky", "lav", "cream"], cockatoo: ["coral", "sun", "mint", "navy"],
@@ -125,31 +126,45 @@
     if (weekNo(day) !== w){ w = weekNo(day); u = 0; }
     return { n: n, w: w, u: u };
   }
+  /* v2.374.0: the day of a player's things. A flight west, or another time zone picked
+     on the device, brings yesterday back: the day's counts stay the later day's, or
+     every limit would begin again. A day further ahead than any place on earth can be
+     came from a wrong clock, and counts for nothing. */
+  function ahead(k, day){ return num(k) > day + 1; }
+  function dayOf(h, day){ var k = num(((h && h.day) || {}).k); return k === day + 1 ? k : day; }
+  function giftOf(h, day){ var g = (h && h.gift) || {}; return ahead(g.k, day) ? { n: num(g.n), k: day - 1, a: num(g.a) } : g; }
   function giftStep(gift, day){
     if (!gift || !gift.k) return 0;
     return Math.max(0, Math.min(P.gift.length - 1, num(gift.n) + 1) - Math.max(0, day - gift.k - 1));   // a missed day is one step back
   }
   // Is today's gift there to take, and how much is it?
   function giftNow(h, c){
-    var g = (h && h.gift) || {}, open = c.day > num(g.k) && c.now - num(g.at) >= GIFT_GAP;
-    var step = giftStep(g, c.day), today = ((h && h.day) || {}).k === c.day && h.day.done;
+    var g = giftOf(h, c.day), open = c.day > num(g.k) && c.now - num(g.at) >= GIFT_GAP;
+    var step = giftStep(g, c.day), today = ((h && h.day) || {}).k === dayOf(h, c.day) && h.day.done;
     return { open: open, step: step, base: P.gift[step], n: P.gift[step] * (today ? 2 : 1), taken: num(g.k) === c.day, a: num(g.a), doubled: !!g.x, done: !!today };
   }
   // Reviews: what n more verses are worth today, on top of rv already paid. Two sittings pay what one does.
   function versesWorth(rv, n){ var top = function(x){ return Math.min(P.reviewMax, P.review * x); }; return top(num(rv) + Math.max(0, Math.floor(num(n)))) - top(num(rv)); }
   function reviewWorth(h, day, n){
     var rev = (h && h.rev) || {}, d = (h && h.day) || {};
+    day = dayOf(h, day);
     return n > 0 ? versesWorth(d.k === day ? d.rv : 0, n) + (rev.d === day ? 0 : Math.min(streakAfter(rev, day).n, P.streak)) : 0;
   }
   function togPays(others){ return P.tog[Math.min(others, P.tog.length) - 1]; }
   function mark(h, day, bit){
     var w = h.week = h.week || {};
     w[day] = num(w[day]) | bit;
-    Object.keys(w).forEach(function(k){ if (+k < day - KEEP) delete w[k]; });
+    Object.keys(w).forEach(function(k){ if (+k < day - KEEP || ahead(k, day)) delete w[k]; });
   }
   /* c: { now, day, account, stamp }  now and day by the server's clock; stamp: what stands for "now" in the database */
   function apply(was, ev, c){
     var h = copy(was), parts = [], note = "";
+    // Something that waited for the line counts for the day it was done, as long as nothing newer has happened (due, below)
+    var on = num(ev.day);
+    if (on && on < c.day && on > c.day - 8 && !(num((h.day || {}).k) > on)) c = Object.assign({}, c, { day: on });
+    else c = Object.assign({}, c, { day: dayOf(h, c.day) });
+    if (h.gift && ahead(h.gift.k, c.day)) h.gift = Object.assign(giftOf(h, c.day), { at: 0 });
+    if (h.rev && ahead(h.rev.d, c.day)) h.rev = Object.assign({}, h.rev, { d: c.day - 1, nx: c.day, w: weekNo(c.day), u: 0 });
     var add = function(k, n, x){ if (n > 0) parts.push(Object.assign({ k: k, n: n }, x || {})); };
     var first = !h.purse;
     var d = h.day && h.day.k === c.day ? h.day : h.day = { k: c.day };
@@ -158,7 +173,7 @@
     if (ev.type === "round"){
       h.keys = Array.isArray(h.keys) ? h.keys : [];
       if (!ev.key || h.keys.indexOf(ev.key) >= 0) return null;
-      h.keys = h.keys.concat(ev.key).slice(-12);
+      h.keys = h.keys.concat(ev.key).slice(-20);
       finished = true;
       var people = (ev.people || []).filter(function(id, i, a){ return id && a.indexOf(id) === i; });
       if (num(ev.pct) < P.pct || num(ev.words) < P.words) note = "low";
@@ -198,8 +213,11 @@
     }
     else if (ev.type === "review"){
       // n: the verses of this sitting. all: nothing is left for today, and only then do days in a row count
+      h.keys = Array.isArray(h.keys) ? h.keys : [];
+      if (ev.key && h.keys.indexOf(ev.key) >= 0) return null;      // sent twice over a bad line
       var rev = h.rev || {}, count = Math.max(0, Math.floor(num(ev.n))), pays = versesWorth(d.rv, count), s = streakAfter(rev, c.day), done = !!ev.all && count > 0 && rev.d !== c.day;
       if (!done && !pays) return null;
+      if (ev.key) h.keys = h.keys.concat(ev.key).slice(-20);
       if (count) d.rv = num(d.rv) + count;
       add("review", pays, { count: count });
       if (done){
@@ -229,6 +247,7 @@
     else if (ev.type === "guest"){                     // what a guest had, brought along at sign-up
       if (!first || !(num(ev.n) > 0)) return null;
       ["gift", "rev", "wk", "week", "v", "ch", "keys", "told", "day"].forEach(function(k){ if (ev.house && ev.house[k] != null) h[k] = JSON.parse(JSON.stringify(ev.house[k])); });
+      if (h.gift && ahead(h.gift.k, c.day)) h.gift = giftOf(h, c.day);
       if (h.gift) h.gift.at = c.stamp;
       add("guest", Math.min(P.dayCap, num(ev.n)));
     }
@@ -242,7 +261,7 @@
     if (first && ev.type !== "guest" && parts.length) add("welcome", P.welcome);
     // Into the purse, never more than a day's worth; the rest comes with the next ones.
     var p = h.purse || { earned: 0, spent: 0, today: 0, dayAt: 0 };
-    var newDay = first || (typeof p.dayAt === "number" && c.now - p.dayAt > NEW_DAY + 5000);
+    var newDay = first || (typeof p.dayAt === "number" && (c.now - p.dayAt > NEW_DAY + 5000 || p.dayAt - c.now > DAY));
     var want = parts.reduce(function(n, x){ return n + x.n; }, 0) + num(h.owe);
     var got = Math.min(want, Math.max(0, P.dayCap - (newDay ? 0 : num(p.today))));
     if (got > 0){
@@ -481,6 +500,7 @@
     else if (!house.purse && g && g.purse && !hear.moved && (hear.sure || !onTest())){ hear.moved = true; run({ type: "guest", n: balance(g), house: g }).then(function(r){ if (r){ write(GUEST, null); told(r); } }); }
     else if (g && house.purse) write(GUEST, null);   // an account with shells of its own keeps those
     waits.splice(0).forEach(function(f){ f(); });
+    if (hear.due !== uid){ hear.due = uid; dueSend(uid); }
     if (house.purse && !house.told && !first) first = num(house.purse.earned);   // earned before, and never told what shells are
     tell(); newsSoon();
   }
@@ -499,9 +519,25 @@
     }).then(function(r){ if (r) chipShow(icon() + '<span class="sh-why"><span>' + esc(w("tryT", { n: fmt(r.h.test.had) })) + "</span></span>", 9000); }).catch(function(){});
   }
 
+  /* v2.374.0: what was earned is kept on this device until the account has it. A player
+     who left the results at once, closed the page in a tunnel or stood in a line that
+     never answered got nothing for the round. The next page that knows the account
+     sends it again; each kind pays only once, so twice sent is once paid. */
+  var DUE = "tp_house|due|", DUE_DAYS = 7, going = {}, nth = 0;
+  function waiting(uid){ var l = read(DUE + uid); return Array.isArray(l) ? l.filter(function(x){ return x && x.type && Date.now() - num(x.at) < DUE_DAYS * DAY; }) : []; }
+  function dueSet(uid, l){ write(DUE + uid, l.length ? l.slice(-40) : null); }
+  function dueDone(uid, ref){ delete going[ref]; dueSet(uid, waiting(uid).filter(function(x){ return x.ref !== ref; })); }
+  function dueSend(uid){ waiting(uid).forEach(function(x){ if (!going[x.ref] && me === uid) send(uid, x); }); }
+  // One thing earned, on its way. Taken off the list only once the database has answered.
+  function send(uid, ev){
+    going[ev.ref] = 1;
+    return pay(ev, uid, function(){ dueDone(uid, ev.ref); }).then(function(r){ delete going[ev.ref]; return r; });
+  }
+
   // One change after the other. Resolves with what came of it, or null.
+  // forWhom: only for this account; answered: told when the database has said yes or no.
   var chain = Promise.resolve();
-  function change(fn){
+  function change(fn, forWhom, answered){
     chain = chain.then(function(){ return known(); }).then(function(){
       mine();
       var p = who(), c = clock(), out = null;
@@ -512,20 +548,31 @@
         if (out){ house = out.h; if (!house.born) house.born = c.now; write(GUEST, house); tell(); }
         return out;
       }
-      if (!p.db || !heard) return null;
+      if (!p.db || !heard || (forWhom && p.uid !== forWhom)) return null;
       var stamp = typeof firebase !== "undefined" ? firebase.database.ServerValue.TIMESTAMP : { ".sv": "timestamp" };
       return p.db.ref("users/" + p.uid + "/house").transaction(function(cur){
         out = fn(cur || {}, { now: c.now, day: c.day, stamp: stamp });
         return out ? out.h : cur === null ? null : undefined;
       }, null, false).then(function(t){
+        if (t && answered) answered();
         if (!t || !t.committed || !out) return null;
         var v = t.snapshot.val(); if (v && me === p.uid){ house = v; write(CACHE + me, v); tell(); }
         return out;
-      });
+      }, function(e){ if (answered && /permission/i.test((e && (e.code || e.message)) || "")) answered(); return null; });
     }).catch(function(){ return null; });
     return chain;
   }
-  function run(ev){ var was = 0; return change(function(h, c){ was = balance(h); return apply(h, ev, c); }).then(function(r){ if (r && r.got) drop(was, balance(r.h)); return r; }); }
+  /* the change itself; when the count grew, it comes out at the top right */
+  function pay(ev, u, answered){ var was = 0; return change(function(h, c){ was = balance(h); return apply(h, ev, c); }, u, answered).then(function(r){ if (r && r.got) drop(was, balance(r.h)); return r; }); }
+  function run(ev){
+    var p = who(), c = clock();
+    if (!p || !p.uid || /^(gift|guest)$/.test(ev.type)) return pay(ev);
+    mine();
+    ev = Object.assign({ ref: Date.now() + "-" + (++nth) + "-" + (root.performance ? performance.now() : 0), at: Date.now(), day: c.day }, ev);
+    if (ev.type === "review" && !ev.key) ev.key = "rv|" + ev.ref;
+    dueSet(p.uid, waiting(p.uid).concat(ev));
+    return send(p.uid, ev);
+  }
 
   // ── The count at the top right ──
   // v2.367.0: shells earned: the total comes out under the pill for a moment, counts up and goes back in. Its home is the
@@ -728,7 +775,16 @@
   }
   document.addEventListener("click", function(ev){ var b = ev.target.closest && ev.target.closest("[data-shells-get]"); if (b) take(b); });
   document.addEventListener("tp-lang-change", function(){ paintLines(); paintGift(); });
-  document.addEventListener("visibilitychange", function(){ if (!document.hidden) paintGift(); });   // a new day under an open page
+  // a new day under an open page: also when the page has been in front all along (v2.374.0)
+  var wasOpen = null;
+  function newDay(){
+    if (document.hidden || taking) return;
+    var p = who(), now = !!(p && (p.uid || p.guest)) && (heard || !!house) && giftNow(mine(), clock()).open;
+    if (wasOpen !== null && wasOpen !== now) tell(); else paintGift();
+    wasOpen = now;
+  }
+  document.addEventListener("visibilitychange", newDay);
+  setInterval(newDay, 30000);
 
   function howHTML(){
     return '<ul class="sh-say">' + saying() + '</ul><ul class="sh-how">' + [1, 7, 4, 2, 3, 6, 5, 8].map(function(i){ return "<li><span>" + esc(w("h" + i)) + "</span><b>" + esc(w("h" + i + "n")) + "</b></li>"; }).join("") + '</ul><p class="note">' + esc(w("hWin")) + '</p><p class="note">' + esc(w("hUse")) + '</p><p class="note">' + esc(w("hRow")) + "</p>" + (onTest() && mine().test ? '<p class="note">' + esc(w("hTry", { n: fmt(mine().test.had) })) + "</p>" : "");
@@ -751,6 +807,14 @@
     review: function(o){ line = null; return run(Object.assign({ type: "review" }, o)).then(told); },
     chapter: function(c){ return run({ type: "chapter", c: String(c) }).then(told); },
     badge: function(id){ return run({ type: "badge", id: id }).then(told); },
+    // v2.374.0: the account's achievements, once a page: one that was earned and never paid (the page was left in between) is paid now, without a word
+    badges: function(all){
+      if (!Object.keys(all || {}).length) return;
+      known().then(function(){
+        var p = who(); if (!p || !p.uid || !heard) return;
+        Object.keys(all).forEach(function(id){ if (!/^origin_/.test(id) && num((all[id] || {}).ts) >= BADGES_FROM && !((mine().ach || {})[id])) run({ type: "badge", id: id }); });
+      });
+    },
     clear: clear,
     picture: picture,
     worth: function(n){ return reviewWorth(mine(), clock().day, n); },

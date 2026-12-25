@@ -1500,7 +1500,9 @@ function rrgAttachUserListeners(){
   // v2.9.0: my achievements (for the profile section + the
   // idempotent unlock check) and the achievements-visibility pref.
   rrgListen(db.ref("users/" + uid + "/achievements"), function(snapshot){
+    const firstSeen = !RRG.achievements;
     RRG.achievements = snapshot.val() || {};
+    if (firstSeen && window.TPShells) TPShells.badges(RRG.achievements);   // v2.374.0: the shells of one that was never paid
     const late = RRG._achWait; RRG._achWait = [];
     late.forEach(function(id){ RRG.unlockAchievement(id); });
     rrgEmit();

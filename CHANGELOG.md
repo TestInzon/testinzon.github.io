@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.374.0] — 2026-12-26 AEDT — Shells: what is earned arrives, also when the line is bad or the player is gone
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.279.0, 2.296.0; the owner, 25 Dec 2026: "do a stress test on functions we haven't done it on yet", "focus on accessory and shell and achievements functionalities". **Files:** shells.js, app-common.js, fast-victorious.html, stamp.html, race3d.js, tests/check-v23740.js, tests/vehicles.mjs. No Firebase change.
+
+- **Leaving the results at once, or a line that never answers:** the round's shells were gone for good (11 of 12 times when the page closed within half a second). What was earned now waits on the device until the account has it, and the next page sends it. Each round, verse, review and achievement still pays only once, also when it is sent twice or from two devices.
+- **An achievement's shells** were lost the same way: the achievement stayed, its shells never came. The account's achievements are now looked through once a page, and one that was never paid is paid.
+- **Finishing a round and leaving while others still type or stamp** paid nothing at all, not even what a round alone pays. Now it pays by who had finished by then. Fast & Victorious and Stamp the Word.
+- **The day:** another time zone on the device began the day's limits again; now a day never goes back. A clock far ahead on a guest's device closed the daily gift for as long as it had been ahead; now it opens the next day.
+- **A new day opens the daily gift under a page that has been in front all along.** Before, only after leaving the page and coming back.
+- **The 3D race kept every car it had put away in memory** (five parts for each, the name on the road among them), with each change of a character, a colour or a vehicle, and after each match. Now a car that goes takes its own parts with it: after 240 changes, memory stands where it stood.
+- **tests/vehicles.mjs**, new, with the other browser checks: all vehicles, ten racers, seven tracks. Everybody rides what they picked; the same progress is the same place on the road whatever carries it; changed under way nobody moves; without 3D, or without the vehicles' own file, the flat road shows them all. It never looks at how they look, so it stays as it is for new models. A model that shares its parts between racers brings its own dispose().
+- What rounds, Reviews and things cost and pay is as before.
+
 ## 🚀 [2.373.0] — 2026-12-26 AEDT — My house without 3D: the room waits for the face
 
 - 🐛 On a device without 3D, opening the wardrobe blurred the room a moment before your character's large face was there. Now the room stays clear until the face has loaded, then both change together.

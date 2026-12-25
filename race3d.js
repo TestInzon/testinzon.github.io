@@ -7,10 +7,10 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.373.0';
-import { VEHICLES, mount } from './vehicles3d.js?v=2.373.0';
-import { makeRoad } from './race-road.js?v=2.373.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.373.0';
+import { loadCharacter } from './characters3d.js?v=2.374.0';
+import { VEHICLES, mount } from './vehicles3d.js?v=2.374.0';
+import { makeRoad } from './race-road.js?v=2.374.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.374.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -777,11 +777,12 @@ class Car {
       const x0 = Math.max(dx - dw / 2, w.rx + w.rr + 0.06), x1 = Math.min(dx + dw / 2, w.fx - w.fr - 0.06);
       dx = (x0 + x1) / 2; dw = x1 - x0; dh = Math.min(dh, dw / 3.6);
     }
+    this.stick = [];
     for (const s of [1, -1]) {
       const d = new THREE.Mesh(new THREE.PlaneGeometry(dw, dh), dm);
       d.position.set(dx, dy, s * dz);
       if (sp.top) { d.rotation.x = -Math.PI / 2; } else if (s < 0) d.rotation.y = Math.PI;
-      this.body.add(d);
+      this.body.add(d); this.stick.push(d);
     }
     this.wheels = []; this.front = [];
     for (const [wx, r, g] of [[w.fx, w.fr, G.wf], [w.rx, w.rr, G.wr]]) for (const s of [1, -1]) {
@@ -891,7 +892,16 @@ class Car {
     }
     this.lines.visible = k > 0.04; this.lines.material.opacity = k * 0.9; this.lines.scale.x = 0.4 + k * 0.6;
   }
-  leave() { this.gone = true; this.root.removeFromParent(); if (this.who) this.who.dispose(); }
+  /* what was made for this car alone goes with it: the name on the road, its stickers and wind, and another vehicle's own
+     parts. The body, wheels and figure stay: every car of the same character shares them. A vehicle that shares its parts
+     between racers says so with a dispose() of its own. */
+  leave() {
+    this.gone = true; this.root.removeFromParent(); if (this.who) { this.who.root.removeFromParent(); this.who.dispose(); }
+    const free = m => { if (m.geometry) m.geometry.dispose(); for (const q of [].concat(m.material || [])) if (q.type !== 'MeshStandardMaterial') q.dispose(); };
+    const n = this.label3; n.material.map.dispose(); free(n); for (const d of this.stick) d.geometry.dispose(); this.stick[0].material.dispose();
+    if (this.lines) free(this.lines); if (this.bubble) this.bubble.material.dispose();
+    if (this.V) { if (this.V.dispose) this.V.dispose(); else this.V.root.traverse(free); }
+  }
   update(dt, t) {
     // v2.131.0: where a car is comes from RaceMotion (race-motion.js), the same
     // sum the flat road uses, for this very moment: both races agree, and a
@@ -1431,7 +1441,7 @@ function settle() {
   if (def === place && wanted.from === stretch[0] && wanted.to === stretch[1]) return;
   place = def; stretch = [wanted.from, wanted.to]; lanesBuilt = 0; sig = ''; warmed = '';
 }
-window.Race3D = { ok: !!renderer, span: () => clamp((camSpan.b - camSpan.a) / LEN, 0.02, 1), want, settle, place: () => [place.id, ...stretch], paint, info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, marks: road && road.marks, len: LEN }), warm, ready, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / LEN : null; }, seen: id => { const c = byId.get(id); return c ? (new THREE.Vector3(c.x, 0.5, c.z).project(camera).x + 1) / 2 * host.clientWidth : null; } };
+window.Race3D = { ok: !!renderer, span: () => clamp((camSpan.b - camSpan.a) / LEN, 0.02, 1), want, settle, place: () => [place.id, ...stretch], paint, info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, marks: road && road.marks, len: LEN }), warm, ready, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / LEN : null; }, riding: id => { const c = byId.get(id); return c ? { ride: c.rode || 'car', seated: !!c.who, y: c.body.position.y, wheels: c.wheels.length } : null; }, seen: id => { const c = byId.get(id); return c ? (new THREE.Vector3(c.x, 0.5, c.z).project(camera).x + 1) / 2 * host.clientWidth : null; } };
 /* a racer's own car, parked: for the winner podium (podium3d-places.js) */
 function parked(id, ride) {
   if (ride && VEHICLES[ride]) { const t = charFor(id).th, V = VEHICLES[ride].make({ main: t.main, dark: t.dark, trim: t.trim }), g = new THREE.Group(), s = new THREE.Mesh(SHADOW_GEO, SHADOW_MAT); V.update({ dt: 0, t: 0, v: 0, calm: true }); s.position.y = .03; if (V.fly && ride !== 'glider') V.root.position.y = V.fly; if (ride === 'glider') V.root.rotation.z = .3; g.add(s, V.root); return g; }

@@ -36,13 +36,15 @@ wait
 # pasted and spoken words stay out of a race, typed ones never do
 ( one node tests/ahead.mjs ) &
 ( one node tests/typed.mjs ) &
+# every vehicle on every track, as everybody sees it, and fair
+( one node tests/vehicles.mjs ) &
 wait
-for n in swaps center ending pressable hidden press bell lands glide opening moves beats character ahead typed; do
+for n in swaps center ending pressable hidden press bell lands glide opening moves beats character ahead typed vehicles; do
   if [ "$(cat "$side/$n.mjs.code")" = 0 ]; then tail -1 "$side/$n.mjs.out"; continue; fi
   cat "$side/$n.mjs.out"; echo "$n once more, alone:"
   if [ $n = center ]; then node tests/center.mjs --all 2>&1 || fail=1; else node "tests/$n.mjs" 2>&1 || fail=1; fi
 done
-ran=$(ls "$side"/*.mjs.code | wc -l); [ "$ran" -eq 15 ] || { fail=1; echo "only $ran of the 15 browser checks ran"; }
+ran=$(ls "$side"/*.mjs.code | wc -l); [ "$ran" -eq 16 ] || { fail=1; echo "only $ran of the 16 browser checks ran"; }
 rm -r "$side"
 [ $fail -eq 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit $fail
