@@ -1499,6 +1499,10 @@ const ACHIEVEMENT_DEFS = [
   { id: "st_heart", art: "st_heart", name: "Sweet as honey!", program: "stamp", howto: "Stamp 3 whole verses in one round with every word hidden and no wrong tap in them." },   // Revelation 10:9
   { id: "st_days", art: "st_days", name: "Day and night!", program: "stamp", howto: "Stamp a whole verse on 7 different days." },   // Revelation 4:8
   { id: "st_book", art: "st_book", name: "Trustworthy and true!", program: "stamp", howto: "Stamp a whole verse in each of the 22 chapters." },   // Revelation 22:6
+  // v2.356.0: three of the badges after a round (stamp-titles.js), kept here the first time a round fits them
+  { id: "st_sealed", art: "str_sealed", name: "Sealed to the end!", program: "stamp", howto: "Finish every verse of a round of 3 verses or more without skipping one." },   // after Ephesians 4:30
+  { id: "st_strong", art: "str_strong", name: "From strength to strength!", program: "stamp", howto: "Stamp at least 5 more words than in the round before. In the Korean Bible, 3." },   // Psalm 84:7
+  { id: "st_stones", art: "str_stones", name: "Living stones!", program: "stamp", howto: "Stamp 100 words together in one round of a team match. In the Korean Bible, 60." },   // 1 Peter 2:5
   // 🎭 Impostor (v2.132.0, the owner, 25 Dec 2026: "let's make impostor
   // achievements and show them as well"). Judged in impostor.html
   // (impRoundEarns, impStoreEarns), once the results have been shown. None
@@ -3183,6 +3187,12 @@ const RRG_STRINGS = {
   "ach.st_days.howto": { en: "Stamp a whole verse on 7 different days.", ko: "서로 다른 7일에 한 절 이상씩 찍으세요." },
   "ach.st_book.name": { en: "Trustworthy and true!", ko: "신실하고 참되다!" },
   "ach.st_book.howto": { en: "Stamp a whole verse in each of the 22 chapters.", ko: "22장 모두에서 한 절 이상씩 찍으세요." },
+  "ach.st_sealed.name": { en: "Sealed to the end!", ko: "끝까지 인을 쳤다!" },
+  "ach.st_sealed.howto": { en: "Finish every verse of a round of 3 verses or more without skipping one.", ko: "3절 이상인 라운드를 한 절도 건너뛰지 않고 끝까지 하세요." },
+  "ach.st_strong.name": { en: "From strength to strength!", ko: "힘을 얻고 더 얻는다!" },
+  "ach.st_strong.howto": { en: "Stamp at least 5 more words than in the round before. In the Korean Bible, 3.", ko: "지난 라운드보다 5단어 이상 더 찍으세요. 개역한글은 3단어예요." },
+  "ach.st_stones.name": { en: "Living stones!", ko: "산 돌처럼 세워진다!" },
+  "ach.st_stones.howto": { en: "Stamp 100 words together in one round of a team match. In the Korean Bible, 60.", ko: "팀 경기의 한 라운드에서 다 함께 100단어를 찍으세요. 개역한글은 60단어예요." },
   "ach.all_one.name": { en: "We are one!", ko: "우리는 하나!" },
   "ach.all_one.howto": { en: "Finish any game with ten people and no bots. Everyone in the group picture gets it.", ko: "어떤 게임이든 봇 없이 열 명이 끝까지 함께하세요. 단체 사진에 나온 모두가 받아요." },
   "ach.imp_first.name": { en: "Come and see!", ko: "와 보라!" },

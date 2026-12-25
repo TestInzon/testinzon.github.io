@@ -216,8 +216,8 @@ check("Impostor: with more than one impostor in the code, the achievements know 
 check("an unlock waits until the saved ones have arrived", /if \(!RRG\.achievements\)\{ if \(RRG\._achWait/.test(app) && /late\.forEach\(function\(id\)\{ RRG\.unlockAchievement\(id\); \}\)/.test(app));
 
 // ── 1e. Stamp the Word: a round goes through the page's own log, facts and store (v2.145.0) ──
-const SW = require(path.join(root, "stamp-words.js")), ST = vm.createContext({ stPlay: null });
-vm.runInContext((st.match(/^const ST_ACH = .*$/m) || [""])[0] + "\n" + ["stRoundVerses", "stRoundFacts", "stRoundEarns", "stMatchEarns"].map(n => fn(st, n)).join("\n"), ST);
+const SW = require(path.join(root, "stamp-words.js")), ST = vm.createContext({ stPlay: null, TPStampTitles: require(path.join(root, "stamp-titles.js")).TPStampTitles });
+vm.runInContext((st.match(/^const ST_ACH = .*$/m) || [""])[0] + "\n" + ["stFacts", "stRoundVerses", "stRoundFacts", "stRoundEarns", "stMatchEarns"].map(n => fn(st, n)).join("\n"), ST);
 // o: verses n (chapter c), tokens and blanks a verse, how each verse went (miss, hint, skip: verse numbers), where it stopped
 function stRound(o){
   o = Object.assign({ n: 3, c: 1, tokens: 12, blanks: 6, miss: [], hint: [], skip: [], ver: "niv2011", set: {}, others: [] }, o);
@@ -230,8 +230,8 @@ function stRound(o){
     if (at.m.length) log[v] = at;
   }
   const play = { back: 0, ver: o.ver, words: words + (o.part || 0), best, verseIdx: done, wordIdx: o.part || 0, log, masks: Array.from({ length: o.n }, () => idx), verses: Array.from({ length: o.n }, (_, i) => ({ c: o.c, v: i + 1, tokens: Array(o.tokens).fill({}) })) };
-  ST.a = [play, Object.assign({ whole: false }, o.set), o.practice, o.others.map(w => ({ stWords: w }))];
-  const got = vm.runInContext("(function(){ var v = stRoundVerses(a[0]); return { v: v, ids: stRoundEarns(stRoundFacts(a[0], a[1], v, a[2], a[3])) }; })()", ST);
+  ST.a = [play, Object.assign({ whole: false }, o.set), o.practice, o.others.map(w => ({ stWords: w })), o.last, o.teams];
+  const got = vm.runInContext("(function(){ var v = stRoundVerses(a[0]); return { v: v, ids: stRoundEarns(stRoundFacts(a[0], a[1], v, a[2], a[3], a[4], a[5])) }; })()", ST);
   got.words = play.words; return got;
 }
 const stGot = o => stRound(o).ids.reduce((g, id) => (g[id] = 1, g), {});
@@ -248,6 +248,7 @@ const upTo = n => Array.from({ length: n }, (_, i) => i + 1), bare = { blanks: 1
 Object.assign(EARN, {
   st_first: () => stGot({ stop: 0, part: 1 }), st_clean: () => stGot({}), st_run: () => stGot({ n: 12, miss: [1] }), st_whole: () => stGot({ n: 10, miss: [4], set: passage }), st_heart: () => stGot(bare),
   st_many: () => stGot({ n: 20, others: [100, 80] }), st_match: () => { ST.o = [{ playerId: "a" }]; return { [vm.runInContext("stMatchEarns(1, o)", ST)[0]]: 1 }; },
+  st_sealed: () => stGot({ miss: [1, 2] }), st_strong: () => stGot({ n: 5, stop: 3, last: 13 }), st_stones: () => stGot({ n: 10, others: [40], teams: true }),   // v2.356.0
   st_back: () => stLife([[{ n: 25, miss: upTo(25) }], [{ n: 25 }]]),
   st_days: () => stLife([1, 2, 5, 9, 14, 20, 31].map(d => [{}, d])), st_book: () => stLife(Array.from({ length: 22 }, (_, i) => [{ c: i + 1 }]))
 });
@@ -257,6 +258,10 @@ check("Stamp: 59 in a row are not 60, 60 are; 34 and 35 in Korean", !stGot({ n: 
 check("Stamp: nine verses, a skipped verse, timed rounds or a practice list are no whole passage", ![{ n: 9, set: passage }, { n: 10, skip: [3], set: passage }, { n: 10, stop: 9, set: passage }, { n: 10 }, { n: 10, set: passage, practice: true }].some(o => stGot(o).st_whole));
 check("Stamp: from memory means every word hidden and no wrong tap in three whole verses; a slip in another verse is allowed", !!stGot(Object.assign({}, bare, { n: 4, miss: [1] })).st_heart && ![{ miss: [1] }, { stop: 2 }, { skip: [1] }, { blanks: 11 }].some(o => stGot(Object.assign({}, bare, o)).st_heart));
 check("Stamp: 300 together needs three who stamped; a seat can't add more than the round has", !stGot({ n: 25, others: [150] }).st_many && !stGot({ n: 25, others: [150, 0] }).st_many && !stGot({ n: 20, others: [100, 79] }).st_many && !stGot({ n: 3, others: [999, 999] }).st_many && !!stGot({ n: 10, others: [60, 60], ver: "korean" }).st_many);
+check("Stamp: two verses, a skip or the clock before the last verse seal nothing", ![{ n: 2 }, { skip: [2] }, { n: 4, stop: 3 }].some(o => stGot(o).st_sealed));
+check("Stamp: 4 more words than before are not 5; 3 are enough in Korean; the first round has none before it", !stGot({ last: 14 }).st_strong && !!stGot({ last: 13 }).st_strong && !!stGot({ last: 15, ver: "korean" }).st_strong && !stGot({}).st_strong && !stGot({ last: 0 }).st_strong);
+check("Stamp: 99 together, no teams, or nobody else who stamped are no Living stones!", !stGot({ n: 10, others: [39], teams: true }).st_stones && !stGot({ n: 10, others: [40] }).st_stones && !stGot({ n: 20, others: [0], teams: true }).st_stones && !!stGot({ n: 6, others: [24], teams: true, ver: "korean" }).st_stones);
+check("Stamp: a room and a round alone both hand over the words of the round before", /m\.last\.key === mpState\.roomCode \+ "\|" \+ \(\(room\.round \|\| 1\) - 1\) \? m\.last\.words : 0/.test(fn(st, "stRoomRoundEnd")) && /stSolo\.badge\.before\.words\)/.test(fn(st, "stSoloEndRound")));
 check("Stamp: alone, or without a word stamped, no Let us rejoice!", !vm.runInContext("stMatchEarns(5, []).length + stMatchEarns(0, [{}]).length", ST));
 check("Stamp: 24 won back, or 25 missed again, are not 25", !stLife([[{ n: 24, miss: upTo(24) }], [{ n: 24 }]]).st_back && !stLife([[{ n: 25, miss: upTo(25) }], [{ n: 25, miss: upTo(25) }]]).st_back);
 check("Stamp: six days, or seven rounds in one day, are not seven days; a skipped verse is no day", !stLife([1, 2, 3, 4, 5, 6].map(d => [{}, d])).st_days && !stLife([1, 1, 1, 1, 1, 1, 1].map(d => [{}, d])).st_days && !stLife([1, 2, 3, 4, 5, 6, 7].map(d => [{ n: 1, skip: [1] }, d])).st_days);
@@ -280,7 +285,8 @@ check("Stamp: a skip is written down as one, and the others are never bots or wa
   const T = vm.createContext({ window: {} }); ["korean", "niv1984", "niv2011"].forEach(v => vm.runInContext(read("translations-" + v + ".js"), T));
   const verse = (v, r) => { const [c, n] = r.split(":").map(Number); return T.window.__TRANS_PARTS[v].find(x => x.chapter === c).verses.find(x => x[0] === n)[1].toLowerCase().replace(/\s+/g, ""); };
   const from = { st_first: ["take the scroll", "책을 가지라"], st_match: ["Let us rejoice", "크게 기뻐하"], st_clean: ["bright and clean", "빛나고 깨끗"], st_run: ["Hold on", "굳게 잡"], st_back: ["more than", "처음 것보다 많도다"], st_many: ["like the roar of rushing waters", "많은 물소리"], st_whole: ["not grown weary", "게으르지 아니"], st_heart: ["sweet as honey", "꿀같이 달"], st_days: ["Day and night", "밤낮 쉬지 않고"], st_book: ["trustworthy and true", "신실하고 참"] };
-  DEFS.filter(d => d.program === "stamp").forEach(d => { const ref = (app.match(new RegExp('id: "' + d.id + '".*// Revelation ([\\d:]+)')) || [])[1], w = from[d.id];
+  // (the three that are badges after a round as well keep that badge's words, held in check-v23040.js)
+  DEFS.filter(d => d.program === "stamp" && !d.art.startsWith("str_")).forEach(d => { const ref = (app.match(new RegExp('id: "' + d.id + '".*// Revelation ([\\d:]+)')) || [])[1], w = from[d.id];
     check(d.id + ": its words stand in Revelation " + ref + ", English and Korean", !!ref && !!w && ["niv1984", "niv2011"].every(v => verse(v, ref).includes(w[0].toLowerCase().replace(/\s+/g, ""))) && verse("korean", ref).includes(w[1].replace(/\s+/g, ""))); });
 }
 

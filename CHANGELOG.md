@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.356.0] — 2026-12-26 AEDT — Stamp the Word: three of the badges after a round are achievements too
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.304.0, an idea of ours the owner left to us for the night, his to undo. **Files:** stamp-titles.js, stamp.html, app-common.js, tests/check-v23040.js, tests/check-v21180.js. No Firebase change.
+
+- **Sealed to the end!** Finish every verse of a round of 3 verses or more without skipping one.
+- **From strength to strength!** Stamp at least 5 more words than in the round before, 3 in the Korean Bible.
+- **Living stones!** Stamp 100 words together in one round of a team match, 60 in the Korean Bible. A computer player's words don't count.
+- They stand on the profile under Stamp the Word, English and Korean, with the badge's own drawing, and bring what every achievement brings. Whoever gets the badge gets the achievement, by one and the same rule; it counts also when a better badge landed that round.
+- **Why these three:** they say what no achievement of Stamp the Word said yet. No slip, words in a row and words won back are achievements already, and none is for being first.
+- **The badges' own rules are a little stricter for it:** Sealed to the end! needs 3 verses, From strength to strength! 5 more words instead of one, Living stones! two people who stamp. Whoever is just short gets another badge that fits.
+- Two leftover copies of check-v23040 (check-v23000, check-v23010) are gone; the check itself stays.
+
 ## 🚀 [2.355.0] — 2026-12-26 AEDT — Add friends with a link
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "when pressing Copy a popup option shows if want to copy the code or a direct link to the user's page where they can press add friend (but if they dont have account brings them to sign up page)". **Files:** friend-link.js, friend-link.css, add.html (NEW), friends.html, profile.html, index.html, emailed.html, app-common.js, origin.html, soft.js, icons.js, visits.js, tools/visits.html, tests/check-v23550.js (NEW), check-v2-scripts.js, check-v21730.js, check-v22100.js, check-v22280.js. No Firebase change.
