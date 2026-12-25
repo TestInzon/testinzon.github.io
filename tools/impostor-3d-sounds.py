@@ -18,7 +18,9 @@ def loopify(x,f=2.0):
 def tone(f,d,a=.005,dec=.3,h=(1,.3,.12)): t=T(d); return sum(k*np.sin(2*np.pi*f*(i+1)*t) for i,k in enumerate(h))*env(t,a,dec)
 def put(b,x,at,g=1.0):
     i=int(at*SR); x=x[:max(0,len(b)-i)]; b[i:i+len(x)]+=x*g
+SKIP={'card','heart','push','reveal','sting1','sting3'} # drawn for the sample, not used in the game
 def save(n,x,peak=.8,br='96k'):
+    if n in SKIP: return
     x=x/np.abs(x).max()*peak; k=min(300,len(x)//4)
     if n.startswith('bed'): m=int(.4*SR); x=np.concatenate([x[-int(.2*SR):],x,x[:m]]); br='64k'   # a loop carries a margin of itself at both ends (sfx.js reads 0.2 s in)
     else: x[-k:]*=np.linspace(1,0,k)[:,None]
@@ -103,3 +105,65 @@ print(sorted(os.listdir(OUT)))
 
 # --- places and players bumping into each other when a vote is level: soft, round, playful
 q=T(.7); bm=np.sin(2*np.pi*(70+90*np.exp(-q*16))*q)*np.exp(-q/.16)+.5*filt(noise(len(q)),200,1400)*np.exp(-q/.05)+.25*np.sin(2*np.pi*392*q)*np.exp(-q/.12); save('boom',verb(st(bm),.6,.15),.6)
+
+# --- the old library: a big quiet hall, candles, a page now and then
+air=np.stack([filt(noise(n),60,340,.7) for _ in range(2)],1)*(1+.35*np.sin(2*np.pi*t/9.3))[:,None]
+can=np.zeros((n,2))
+for i in range(46): put(can,st(filt(noise(420),1200,7000)*np.exp(-np.arange(420)/rng.uniform(12,50))*rng.uniform(.3,1.2),rng.uniform(-.6,.6)),rng.uniform(0,D+1.8))
+far=np.zeros((n,2))
+for i in range(12): # somebody walking far off on the boards
+    a=rng.uniform(0,D-2)
+    for j in range(4): put(far,st(filt(noise(2600),90,520)*np.exp(-np.arange(2600)/380),rng.uniform(-.5,.5)),a+j*.55,.5)
+save('bed-library',loopify(air*.42+can*.35+far*.4),.4)
+pgs=np.zeros((int(1.3*SR),2)); l=int(.42*SR); q=np.arange(l)/l; put(pgs,st(filt(noise(l),900,7000)*np.sin(np.pi*q**.6)**2*(1+.6*np.sin(2*np.pi*23*q)),-.3),.02); l=int(.16*SR); put(pgs,st(filt(noise(l),500,3600)*np.hanning(l),.1),.42,.9); save('page',verb(pgs,1.4,.25),.34)
+q=T(1.5); f0=np.cumsum(150+60*np.sin(2*np.pi*.7*q)+26*np.sin(2*np.pi*3.1*q))/SR; ck=np.sign(np.sin(2*np.pi*f0))*np.clip(np.sin(2*np.pi*f0*.13),0,1)**3*np.sin(np.pi*q/1.5)**.7; save('creak',verb(st(filt(ck,260,2100),.35),1.6,.4,2400),.26)
+th=np.zeros((int(.7*SR),2)); q=T(.4); put(th,st(np.sin(2*np.pi*(62+50*np.exp(-q*22))*q)*np.exp(-q/.07)+filt(noise(len(q)),200,1600)*np.exp(-q/.03)*.5,-.3),.02); save('thud',verb(th,1.8,.45,1800),.42)
+# --- the snowy lodge: wind round the house, the fire close by
+wd=np.stack([filt(noise(n),130,520,.6)*(1+.8*np.sin(2*np.pi*t/7.7+k)*np.sin(2*np.pi*t/4.3+k)) for k in(0,.6)],1)
+whs=np.stack([filt(noise(n),560+k*40,680+k*40,2.2)*np.clip(np.sin(2*np.pi*t/7.7+k*.4),0,1)**2 for k in(0,1)],1)
+fr=st(filt(noise(n),50,260),0)*.5
+for i in range(240): put(fr,st(filt(noise(600),700,8000)*np.exp(-np.arange(600)/rng.uniform(12,90))*rng.uniform(.3,2.4),rng.uniform(-.2,.2)),rng.uniform(0,D+1.8))
+save('bed-lodge',np.tanh(loopify(wd*.55+whs*.8+fr*.55)*1.6),.45)
+q=T(3.8); gu=filt(noise(len(q)),160,900,.7)*np.sin(np.pi*(q/3.8)**.8)**2+sum(filt(noise(len(q)),f,f*1.12,2.4) for f in(430,640))*np.sin(np.pi*q/3.8)**4*1.4; save('gust',verb(np.stack([gu*np.linspace(1,.4,len(q)),gu*np.linspace(.4,1,len(q))],1),1.2,.2),.32)
+def pipe(f,d): q=T(d); return (np.sin(2*np.pi*f*q)+.18*np.sin(4*np.pi*f*q)+.05*filt(noise(len(q)),f,f*4))*np.minimum(q/.03,1)*np.minimum((d-q)/.08,1)
+cu=np.zeros((int(2.6*SR),2))
+for a in(0,1.15): put(cu,st(pipe(784,.24),.3),a+.02); put(cu,st(pipe(622,.42),.3),a+.34)
+save('cuckoo',verb(filt(cu[:,0],200,3000)[:,None]*np.array([[.75,.6]]),1.2,.25),.28)
+q=T(2.8); ke=(np.sin(2*np.pi*np.cumsum(1180+240*np.minimum(q/1.4,1)+14*np.sin(2*np.pi*6.5*q))/SR)*.5+filt(noise(len(q)),1500,5200)*.5)*np.clip(q/1.2,0,1)**2*np.clip((2.8-q)/.6,0,1); save('kettle',verb(st(ke,.1),1.0,.25,3600),.16)
+sb=np.zeros((int(3.4*SR),2)) # bells on a sledge going by
+for i in range(13):
+    e=np.sin(np.pi*(i+1)/14)
+    for f in(3100,3720,4480): put(sb,st(np.sin(2*np.pi*f*rng.uniform(.98,1.02)*T(.22))*np.exp(-T(.22)/.05),-.6+i*.1),.05+i*.23+rng.uniform(-.012,.012),e)
+save('sleigh',verb(sb,1.2,.3),.16)
+# --- the night train: rumble, wheels over the joints (a whole number of them in the loop), a creaking carriage
+rum=np.stack([filt(noise(n),32,150)*1.0+filt(noise(n),150,520)*.22 for _ in range(2)],1)*(1+.12*np.sin(2*np.pi*t/5.5))[:,None]
+clk=np.zeros((n,2)); per=D/24
+for i in range(int((D+2)/per)):
+    for j,(a,g0) in enumerate(((0,1),(.13,.8),(.42,.5),(.55,.42))): put(clk,st(filt(noise(2600),110,900)*np.exp(-np.arange(2600)/330)+filt(noise(2600),1500,3800)*np.exp(-np.arange(2600)/70)*.35,(-.3,-.25,.3,.35)[j]),i*per+a,g0)
+save('bed-train',np.tanh(loopify(rum*.6+clk*.55)*.9),.42)
+def blast(d): q=T(d); return sum(np.sin(2*np.pi*f*(1-.03*np.exp(-q/.09))*q+.06*np.sin(2*np.pi*4.6*q))*a for f,a in((523,1),(659,.8),(784,.6),(1046,.18)))*np.minimum(q/.12,1)*np.minimum((d-q)/.25,1)+filt(noise(len(q)),900,3200)*.12*np.minimum((d-q)/.25,1)
+wz=np.zeros((int(3.2*SR),2)); put(wz,st(blast(.7),-.2),.05); put(wz,st(blast(1.7),-.2),1.0); save('whistle',verb(filt(wz[:,0],250,2200)[:,None]*np.array([[.8,.55]]),3,1.1,1600),.26)
+q=T(4.0); e=np.exp(-((q-1.7)/.75)**2); ps=(filt(noise(len(q)),90,1700)*(1+.7*np.sign(np.sin(2*np.pi*6.5*q))))*e; save('pass',verb(np.stack([ps*np.linspace(1,.2,len(q)),ps*np.linspace(.2,1,len(q))],1),.8,.15),.36)
+cp=np.zeros((int(1.4*SR),2))
+for a,f,p,g0 in((0,2350,-.3,1),(.09,2790,.2,.7),(.34,2510,-.1,.6),(.41,3120,.3,.45),(.8,2350,-.2,.4)): put(cp,st(sum(np.sin(2*np.pi*f*r*T(.3))*np.exp(-T(.3)/(.07/r))*k for r,k in((1,1),(2.76,.4),(5.4,.15))),p),a,g0)
+save('cups',verb(cp,.7,.2),.16)
+# --- the forest camp: crickets, water on the shore, the fire, leaves
+cr2=np.zeros((n,2))
+for f0,p,per,ph in((4100,-.7,.83,0),(4480,.6,.97,.3),(3720,.2,1.37,.6),(5050,-.2,1.9,.9)):
+    k=0.0
+    while k<D+1.5:
+        for j in range(3): put(cr2,st(np.sin(2*np.pi*f0*T(.04))*np.hanning(int(.04*SR)),p),k+ph+j*.058,.45)
+        k+=per*rng.uniform(.9,1.25)
+wat=np.stack([filt(noise(n),260,1500)*np.clip(np.sin(2*np.pi*t/3.67+k),0,1)**2 for k in(0,.5)],1)
+f2=np.zeros((n,2))
+for i in range(170): put(f2,st(filt(noise(600),700,8000)*np.exp(-np.arange(600)/rng.uniform(12,80))*rng.uniform(.3,1.8),rng.uniform(.1,.5)),rng.uniform(0,D+1.8))
+trs=np.stack([filt(noise(n),420,2600) for _ in range(2)],1)*(.35+.65*np.clip(np.sin(2*np.pi*t/11+2),0,1)**2)[:,None]
+save('bed-camp',np.tanh(loopify(cr2*.17+wat*.26+f2*.45+trs*.16)*1.5),.42)
+fg=np.zeros((int(2.0*SR),2))
+for a,p in((0,-.4),(.42,.45),(.84,-.35),(1.05,.5)):
+    q=T(.24); put(fg,st(np.sign(np.sin(2*np.pi*(150+30*q)*q))*np.abs(np.sin(2*np.pi*21*q))**2*np.hanning(len(q)),p),a)
+save('frog',verb(filt(fg[:,0],300,1700)[:,None]*np.array([[1,.2]])+filt(fg[:,1],300,1700)[:,None]*np.array([[.2,1]]),1.6,.35,2600),.2)
+ru=np.zeros((int(1.6*SR),2))
+for i in range(34): l=int(rng.uniform(.02,.06)*SR); a=rng.uniform(0,1.3); put(ru,st(filt(noise(l),1600,8000)*np.hanning(l),.45),a,(.4+.6*np.sin(np.pi*a/1.3)**2)*rng.uniform(.4,1))
+save('rustle',verb(ru,.7,.15),.26)
+q=T(1.4); spl=filt(noise(len(q)),300,4200)*np.exp(-q/.12)*np.minimum(q/.01,1)+sum(np.sin(2*np.pi*np.cumsum(f+260*np.clip(q-a,0,.12)/.12)/SR)*np.exp(-np.clip(q-a,0,9)/.05)*(q>a)*.35 for f,a in((420,.12),(560,.22),(380,.34))); save('splash',verb(st(spl,.25),1.6,.35,3200),.28)

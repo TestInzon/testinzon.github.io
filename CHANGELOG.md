@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.164.0] — 2026-12-25 AEDT — Four more places for Impostor: the old library, the night train, the snowy lodge, the forest camp
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "have at least 7 environments ready", "a very lively setting where things are moving around", like "a moving train", with "sound effects of those things"; the lodge with "snowfall from the sky"; and "B rolls like this for all of the scenes". **Files:** impostor-3d/scenery.js, place-library.js, place-train.js, place-lodge.js, place-camp.js (NEW), places.js, film.js, game.js, wardrobe.js, podium3d.js, podium3d-impostor.js, impostor.html, app-common.js, assets/places/, assets/sfx/i3-*.mp3, tools/impostor-3d-sounds.py. **No Firebase change.**
+
+- **The old library / 오래된 도서관:** two floors of books, the planets turning overhead, a ladder that rolls along the shelves, a librarian with a trolley, a small bird that got in, a great book turning its own pages, and a bookcase that opens a little, with eyes behind it. Outside: the domed building on its square.
+- **The night train / 야간열차:** a wooden saloon with the country rushing by both windows, another train passing, the guard on his round and the tea trolley. Outside: the steam train on a stone bridge under the moon.
+- **The snowy lodge / 눈 내리는 산장:** it always snows. The film comes in from the cold to the window, then to the fire. Mountains, a skier, a sledge, a snowman, a cuckoo clock, a kettle over the fire.
+- **The forest camp / 숲속 캠프:** tents and a camp fire beside a lake, torches between the trees, a shadow show inside one tent, a canoe, a jumping fish, fireflies, and a bush with eyes in it.
+- **Each place** has seven scenery shots, a night and a day, walkers, its own sounds, and ten outfits that suit both the place and the character: forty new ones.
+- **The winner podium** stands in the new places too, in their clothes; it waits for the place's file before it is built.
+- **Downloads stay small:** each new place is a file of its own (about 12 KB as sent), fetched only when somebody first looks at it.
+- **Fixed:** snow and rain are placed after the camera, so a cut never shows them a frame late.
+- **Still true:** the same round drawn with and without the impostor in that seat is the same to the last dot until the card turns, in all six places.
+- **Check:** `tests/check-v21490.js` (31 checks: ten outfits in every place, its shots, its day, its sounds, both languages).
+
+---
 ## 🚀 [2.162.0] — 2026-12-25 AEDT — "Voiced by elevenlabs.io" at the foot of the games
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "maybe discretely put 'Voiced by elevenlabs.io' at the very bottom of pages that use elevenlabs", then "no need to put elevenlabs.io attribution in the settings then?". **Files:** impostor.html, stamp.html, fast-victorious.html, settings.html, app-common.js, app.css, tests/check-v21600.js. EN + KO. No Firebase change.

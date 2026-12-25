@@ -31,7 +31,7 @@ check("the results and Play again stand under it", html.indexOf('id="impPodium"'
 // 3. the place and its clothes
 const places = game.match(/PLACES = \[([^\]]+)\]/)[1].match(/\w+/g);
 check("the place comes from the vote (" + places.join(", ") + ")", /Imp3D\.place/.test(pod) && /get place\(\)/.test(game));
-check("every place has its scene and its clothes", places.every(p => new RegExp("\\bPLACES = \\{[^}]*\\b" + p + "\\b").test(read("impostor-3d/places.js")) && new RegExp("\\n  " + p + ": \\{").test(wear)) && /export function dress\(C, place, kit\)/.test(wear) && /impostor-3d\/wardrobe\.js/.test(I));
+check("every place has its scene and its clothes", places.every(p => fs.existsSync(path.join(__dirname, "../impostor-3d/place-" + p + ".js")) ? /export default Object\.assign\(/.test(read("impostor-3d/place-" + p + ".js")) && /\n  wear: \{/.test(read("impostor-3d/place-" + p + ".js")) && /X\.ready\(o\.set\.place\)/.test(read("podium3d.js")) : new RegExp("\\bPLACES = \\{[^}]*\\b" + p + "\\b").test(read("impostor-3d/places.js")) && new RegExp("\\n  " + p + ": \\{").test(wear)) && /export function dress\(C, place, kit\)/.test(wear) && /impostor-3d\/wardrobe\.js/.test(I));
 check("nothing on it runs on the device's own dice", !/Math\.random|Date\.now/.test(I));
 check("Stamp the Word: the line over the round names the room's passage", /r\.passage\.label : refLabel\(getPassage\(\)\)/.test(fn(read("stamp.html"), "stRoundText")));
 console.log((fail ? "FAILED" : "OK") + " check-v21570: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

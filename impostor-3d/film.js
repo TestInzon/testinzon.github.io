@@ -6,6 +6,7 @@ import { THREE, clamp, lerp, ease, easeOut, back, rnd, wob, uni, toon, inkMat, g
 import { makeActor } from './actor.js';
 export { cast, letGo } from './actor.js';
 import { PLACES, makeTable, makeLamp, stool } from './places.js';
+export { ready } from './places.js';
 import { tieBands } from './tie.js';
 
 export const CLUE = 3.3; // seconds a clue stays in close-up
@@ -299,9 +300,7 @@ export function makeFilm(canvas, opt) {
     const zz = m.k === 'sleep' ? ease((t - m.at) / 2) : m.k === 'wake' || m.k === 'silenced' ? 1 - ease((t - m.at) / 1.6) : 0; // how deep the sleep is
     const dim = Math.max(ac ? ease((t - ac.at) / 1.2) * g3 : 0, m.k === 'choose' ? 0.35 * ease((t - m.at) / 1.5) : 0, zz * 0.8), hush = rv ? ease((t - rv.at) / Math.min(1, rv.d)) * (1 - ease((t - T + 0.2) / 0.25)) : 0;
     const bad = rv && rv.wolf ? ease((t - T) / 0.35) * (1 - (af ? ease((t - af.at) / 0.6) : 0)) : 0, pop = t > T && rv.wolf ? Math.exp(-(t - T) * 4) : 0, day = o.day ?? (won ? Math.max(dayAt(t), ease((t - af.at - 0.2) / 2.2)) : dayAt(t)), Dy = room.day, mx = (a, b) => lerp(a, b, day);
-    if (br) aim(cam.position, cam.position, 40); // the rain falls round the lens, so place it first
     if (br) { const [p, q, fv] = br.at(still ? 0.6 : s.k); aim(V(...p), V(...q), asp < 1 ? clamp(fv * 1.22, 20, 62) : fv); }
-    room.update(t, { calm: CALM[m.k], dim, day, bt: br && br.walk !== undefined ? br.walk + s.k * br.d : strollT(t), out: br && br.out, cam: cam.position, bird: br && br.bird ? 3.4 + s.k * br.d : undefined });
     const bright = br && br.out ? 2.3 : br && br.lit ? 2.6 * (1 - day) + day : 1;
     key.intensity = Lt.keyK * mx(1, Dy.lamp) * (1 - 0.3 * dim - 0.42 * hush - zz * 0.45 + pop * 0.7) * (0.985 + 0.015 * Math.sin(t * 13)); hemi.intensity = mx(Lt.amb, Dy.amb) * (1 - 0.5 * dim - 0.2 * hush) * bright; moon.intensity = mx(Lt.moonK, Dy.moonK) * (1 - 0.2 * dim) * (br && br.out ? 1.6 : 1); fill.intensity = 0.55 * (1 - 0.6 * dim); face.intensity = 1.9 * (1 - 0.25 * hush);
     key.color.set(Lt.key).lerp(cc.set('#ff6a8c'), bad * 0.45); hemi.color.set(Lt.sky).lerp(cc.set(Dy.sky), day).lerp(cc.set('#7a3cff'), bad * 0.8); hemi.groundColor.set(Lt.ground).lerp(cc.set(Dy.ground), day); moon.color.set(Lt.moon).lerp(cc.set(Dy.moon), day); scene.background.set(Lt.bg).lerp(cc.set(Dy.bg), day); scene.fog.color.set(Lt.fog[0]).lerp(cc.set(Dy.fog), day); face.color.copy(key.color); uni.rim.value.set(Lt.rim).lerp(cc.set('#ffb13a'), bad); uni.rimK.value = 0.3 + bad * 0.35;
@@ -322,6 +321,8 @@ export function makeFilm(canvas, opt) {
       p.x += wob(t, 1) * 0.022 * hk; p.y += wob(t, 7) * 0.016 * hk; q.x += wob(t, 3) * 0.018 * hk; q.y += wob(t, 5) * 0.014 * hk; if (pop && !still) { p.x += Math.sin(t * 70) * 0.03 * pop; p.y += Math.cos(t * 83) * 0.03 * pop; }
       aim(p, q, fov, still ? 0 : (s.roll || 0)); scene.fog.near = Lt.fog[1]; scene.fog.far = Lt.fog[2]; cam.far = 140;
     }
+    // the place moves last: rain and snow fall round the lens
+    room.update(t, { still, calm: CALM[m.k], dim, day, bt: br && br.walk !== undefined ? br.walk + s.k * br.d : strollT(t), out: br && br.out, cam: cam.position, k: br ? s.k : 0, door: br && br.door ? s.k * br.d : undefined, cuckoo: br && br.cuckoo, ski: br && br.ski || undefined, show: br && br.show ? s.k * br.d : undefined, bush: br && br.bush ? s.k * br.d : undefined, bird: br && br.bird ? 3.4 + s.k * br.d : undefined });
     mute.quaternion.copy(cam.quaternion); frame(asp); renderer.render(scene, cam);
     if (br) for (const c of scene.children) if (c.userData.set) c.visible = c.userData.was;
     F.last = { k: m.k, m, shot: s.id || m.k + m.i, br: s.br, tag: !!s.tag, whip: still ? 0 : s.whip || 0, bad, pop: still ? 0 : pop, dim, hush };

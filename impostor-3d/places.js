@@ -5,15 +5,16 @@
 import { THREE, P, merge, S, RB, rod, TAU, HP, toon, solid, canvasTex, shaft, specks, rnd, ease, clamp, lerp } from './stage.js';
 import { lathe, leaf, xf } from './kit.js';
 import { person, stroll } from './townsfolk.js';
-const FLOOR = -1.9, C = h => new THREE.Color(h);
-const box = (L, w, h, d, c, p, r) => P(L, new THREE.BoxGeometry(w, h, d), c, p, r);
-const cyl = (L, a, b, h, c, p, r, n = 16) => P(L, new THREE.CylinderGeometry(a, b, h, n), c, p, r);
-const shade = (c, k) => '#' + C(c).multiplyScalar(k).getHexString();
-function flicker(t, s = 0) { return 0.86 + 0.09 * Math.sin(t * 9 + s) + 0.05 * Math.sin(t * 23 + s * 3); }
+import { WEAR } from './wardrobe.js';
+export const FLOOR = -1.9, C = h => new THREE.Color(h);
+export const box = (L, w, h, d, c, p, r) => P(L, new THREE.BoxGeometry(w, h, d), c, p, r);
+export const cyl = (L, a, b, h, c, p, r, n = 16) => P(L, new THREE.CylinderGeometry(a, b, h, n), c, p, r);
+export const shade = (c, k) => '#' + C(c).multiplyScalar(k).getHexString();
+export function flicker(t, s = 0) { return 0.86 + 0.09 * Math.sin(t * 9 + s) + 0.05 * Math.sin(t * 23 + s * 3); }
 
 /* scenery shots: { d seconds, out: the set outside, at(u) -> [lens, looking at, up-down view in degrees], still picture at u = 1 }. All slow: a push, a drift to the right, a pan. */
 const mixV = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u), slow = u => u * 0.75 + u * u * (3 - 2 * u) * 0.25;
-const B = (d, p0, p1, q0, q1, f0, f1, o = {}) => ({ d, ...o, at: u => { const k = slow(u); return [mixV(p0, p1, k), mixV(q0, q1, k), f0 + (f1 - f0) * k]; } });
+export const B = (d, p0, p1, q0, q1, f0, f1, o = {}) => ({ d, ...o, at: u => { const k = slow(u); return [mixV(p0, p1, k), mixV(q0, q1, k), f0 + (f1 - f0) * k]; } });
 const cityV = (x, y, z) => [300 + x, y, z];
 const STUDY_B = {
   sky: B(5, cityV(-13, 33, 50), cityV(-1.5, 11.5, 20), cityV(0, 9, 0), cityV(0, 8.2, 2), 44, 36, { out: 1 }),
@@ -187,15 +188,20 @@ function village(kit) {
       const ot = t % 9; owlH.rotation.y = (ease((ot - 1) / 0.5) - ease((ot - 4) / 0.5)) * 1.1 - (ease((ot - 5.5) / 0.5) - ease((ot - 8) / 0.5)) * 0.9; owlH.rotation.z = (ease((ot - 2.2) / 0.4) - ease((ot - 3.4) / 0.4)) * 0.35;
       wash.forEach((m, i) => { m.rotation.x = Math.sin(t * 1.4 + i * 0.8) * 0.22 + 0.08; }); flies.tick(t); for (const w of TF) w(o.bt ?? t); } };
 }
+/* the two above come with the film; each of the others is a file of its own, fetched when somebody first looks at it.
+   Such a file gives: the room (as above), and on it wood, seat: [legs, top], table(L, T, s, paper, R), lamp(L, G) and wear (ten outfits). */
+const MORE = { library: () => import('./place-library.js'), lodge: () => import('./place-lodge.js'), train: () => import('./place-train.js'), camp: () => import('./place-camp.js') };
 export const PLACES = { study, village };
+export const ready = async id => { if (!PLACES[id] && MORE[id]) { const m = (await MORE[id]()).default; WEAR[id] = m.wear; PLACES[id] = m; } };
 
 /* ---------- what every place shares: the table, stools and the lamp above ---------- */
 export function makeTable(kit, R, place) {
-  const g = new THREE.Group(), L = [], wood = place === 'study' ? '#7a4524' : '#94613a', y = 0.2;
+  const g = new THREE.Group(), L = [], own = PLACES[place], wood = own.wood || (place === 'study' ? '#7a4524' : '#94613a'), y = 0.2;
   cyl(L, R, R, 0.14, v => { const s = Math.floor((v.x + 20) / 0.62); return C(wood).multiplyScalar(0.86 + rnd(s) * 0.3); }, [0, y - 0.07, 0], [0, 0, 0], 64); P(L, new THREE.TorusGeometry(R, 0.085, 10, 72), shade(wood, 0.72), [0, y - 0.07, 0], [HP, 0, 0]);
   lathe(L, [[0.9, FLOOR], [0.7, FLOOR + 0.15], [0.28, FLOOR + 0.5], [0.24, -0.6], [0.5, 0.05]], shade(wood, 0.62));
-  const T = y + 0.012, paper = (w, h, draw, x, z, rot, lift = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), toon({ map: canvasTex(512, Math.round(512 * h / w), draw) })); m.rotation.set(-HP, 0, rot); m.position.set(x, T + lift, z); m.receiveShadow = true; g.add(m); };
-  if (place === 'study') { // a case spread out on an old desk table: city map, notes, magnifying glass, tea
+  const T = y + 0.012, paper = (w, h, draw, x, z, rot, lift = 0, round) => { const m = new THREE.Mesh(round ? new THREE.CircleGeometry(w / 2, 40) : new THREE.PlaneGeometry(w, h), toon({ map: canvasTex(512, Math.round(512 * h / w), draw) })); m.rotation.set(-HP, 0, rot); m.position.set(x, T + lift, z); m.receiveShadow = true; g.add(m); };
+  if (own.table) own.table(L, T, Math.min(1.25, R * 0.5), paper, R);
+  else if (place === 'study') { // a case spread out on an old desk table: city map, notes, magnifying glass, tea
     const s = Math.min(1.25, R * 0.52);
     paper(2.1 * s, 1.5 * s, (c, w, h) => { c.fillStyle = '#e6d3a8'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c9ae78'; c.lineWidth = 3; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(w * i / 4, 0); c.lineTo(w * i / 4, h); c.stroke(); } c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke(); c.strokeStyle = '#8fb3c4'; c.lineWidth = 26; c.beginPath(); c.moveTo(0, h * 0.72); c.bezierCurveTo(w * 0.3, h * 0.5, w * 0.55, h * 0.98, w, h * 0.62); c.stroke(); c.strokeStyle = '#a88c5c'; c.lineWidth = 4; for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(rnd(i) * w, 0); c.lineTo(rnd(i + 20) * w, h); c.stroke(); c.beginPath(); c.moveTo(0, rnd(i + 40) * h); c.lineTo(w, rnd(i + 60) * h); c.stroke(); } c.strokeStyle = '#c23a34'; c.lineWidth = 7; c.setLineDash([16, 12]); c.beginPath(); c.moveTo(w * 0.2, h * 0.75); c.lineTo(w * 0.42, h * 0.3); c.lineTo(w * 0.74, h * 0.4); c.stroke(); c.setLineDash([]); c.beginPath(); c.arc(w * 0.74, h * 0.4, 22, 0, TAU); c.stroke(); }, 0, 0, 0.12);
     paper(0.5, 0.62, (c, w, h) => { c.fillStyle = '#f6efe0'; c.fillRect(0, 0, w, h); c.fillStyle = '#8a7f98'; for (let i = 0; i < 9; i++) c.fillRect(50, 60 + i * 58, w - 100 - rnd(i) * 160, 12); }, -0.75 * s, -0.42 * s, 0.5, 0.004);
@@ -209,10 +215,11 @@ export function makeTable(kit, R, place) {
     cyl(L, 0.075, 0.09, 0.15, '#7fa0b4', [0.02, T + 0.08, -0.22 * s]); for (let i = 0; i < 7; i++) P(L, S(0.05, 8, 6), ['#ffd76a', '#ff9db5', '#ffffff'][i % 3], [0.02 + Math.cos(i * 0.9) * 0.08, T + 0.2 + (i % 2) * 0.04, -0.22 * s + Math.sin(i * 0.9) * 0.08]); }
   g.add(solid(L, kit.set, kit.ink)); g.userData.top = y + 0.02; return g;
 }
-export function stool(L, x, z, place) { const c = place === 'study' ? '#5b3420' : '#7b4c30'; cyl(L, 0.5, 0.46, 0.16, place === 'study' ? '#6d3a2a' : '#94613a', [x, -0.5, z], [0, 0, 0], 24); for (let i = 0; i < 4; i++) { const a = i * HP + 0.78; rod(L, [x + Math.cos(a) * 0.32, -0.56, z + Math.sin(a) * 0.32], [x + Math.cos(a) * 0.44, FLOOR, z + Math.sin(a) * 0.44], 0.06, c, 0.05, 8); } }
+export function stool(L, x, z, place) { const [c, on] = PLACES[place].seat || (place === 'study' ? ['#5b3420', '#6d3a2a'] : ['#7b4c30', '#94613a']); cyl(L, 0.5, 0.46, 0.16, on, [x, -0.5, z], [0, 0, 0], 24); for (let i = 0; i < 4; i++) { const a = i * HP + 0.78; rod(L, [x + Math.cos(a) * 0.32, -0.56, z + Math.sin(a) * 0.32], [x + Math.cos(a) * 0.44, FLOOR, z + Math.sin(a) * 0.44], 0.06, c, 0.05, 8); } }
 export function makeLamp(kit, place) { // hangs at the same spot in every place, so the light on every face is the same
   const g = new THREE.Group(), L = [], G = [], y = 0; g.position.y = 4.25;
-  if (place === 'study') { lathe(L, [[0.12, 0.62], [0.2, 0.56], [0.36, 0.34], [0.86, 0.02], [0.9, -0.03]], '#2f7a5a'); P(L, new THREE.TorusGeometry(0.9, 0.035, 8, 40), '#d9a441', [0, -0.03, 0], [HP, 0, 0]); lathe(G, [[0.86, -0.02], [0.34, 0.28], [0.001, 0.4]], '#fff0c0'); P(G, S(0.17, 14, 10), '#fffbe6', [0, 0.08, 0]); rod(L, [0, 0.6, 0], [0, 3, 0], 0.035, '#d9a441'); }
+  if (PLACES[place].lamp) PLACES[place].lamp(L, G);
+  else if (place === 'study') { lathe(L, [[0.12, 0.62], [0.2, 0.56], [0.36, 0.34], [0.86, 0.02], [0.9, -0.03]], '#2f7a5a'); P(L, new THREE.TorusGeometry(0.9, 0.035, 8, 40), '#d9a441', [0, -0.03, 0], [HP, 0, 0]); lathe(G, [[0.86, -0.02], [0.34, 0.28], [0.001, 0.4]], '#fff0c0'); P(G, S(0.17, 14, 10), '#fffbe6', [0, 0.08, 0]); rod(L, [0, 0.6, 0], [0, 3, 0], 0.035, '#d9a441'); }
   else { box(L, 0.62, 0.08, 0.62, '#2c2a3c', [0, -0.1, 0]); box(L, 0.62, 0.08, 0.62, '#2c2a3c', [0, 0.62, 0]); P(L, new THREE.ConeGeometry(0.56, 0.4, 4), '#2c2a3c', [0, 0.85, 0], [0, Math.PI / 4, 0]); for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) box(L, 0.05, 0.7, 0.05, '#2c2a3c', [x * 0.26, 0.26, z * 0.26]); box(G, 0.44, 0.62, 0.44, '#ffe3a0', [0, 0.26, 0]); P(G, S(0.13, 12, 8), '#fffbe6', [0, 0.2, 0], [0, 0, 0], [1, 1.6, 1]); rod(L, [0, 1.02, 0], [0, 1.35, 0], 0.03, '#2c2a3c'); rod(L, [-9, 1.7, 1.0], [0, 1.3, 0], 0.022, '#1a1830', 0.022, 5); rod(L, [0, 1.3, 0], [9, 1.9, 1.4], 0.022, '#1a1830', 0.022, 5); }
   const m = solid(L, kit.set, kit.ink, false); g.add(m, new THREE.Mesh(merge(G), kit.glow)); return g;
 }

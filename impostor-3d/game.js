@@ -14,7 +14,7 @@
      · Everything heavy (three.js, the film, the sounds) loads only once somebody is in a room. */
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), VER = new URL(import.meta.url).search;
 const ORDER = ['dolphin', 'wombat', 'turtle', 'cockatoo', 'koala', 'platypus', 'kookaburra', 'kangaroo', 'wallaby', 'magpie']; // as in kit.js
-export const PLACES = ['study', 'village'];
+export const PLACES = ['study', 'village', 'library', 'train', 'lodge', 'camp'];
 const thumb = id => `assets/places/${id}.webp${VER}`;
 const T = (k, p) => RRG.t(k, p), esc = s => escapeHTML(s), still = () => impReducedMotion(), name = pid => impPlayerName(impState.room, pid);
 const now = () => (impNowMs() - base) / 1000; let base = 0;
@@ -94,7 +94,7 @@ let keep = null, asked = '';
 /* the characters come first (all are kept while somebody is in the room), then the film is made */
 async function build(w) {
   clearTimeout(timer); const key = keyOf(w); if (!mod || level < 0 || key === have || asked === key) return; asked = key; const lit = level < FULL; let people;
-  try { people = await Promise.race([mod.cast(w.cast.map(x => x.c), lit), new Promise((_, no) => setTimeout(() => no(new Error('the characters are slow to come')), 20000))]); } catch (e) { console.warn('imp3d', e); if (asked === key) asked = ''; if (want && level >= 0 && (build.n = (build.n || 0) + 1) < 3) timer = setTimeout(() => want && build(want), 4000); return; } // the still picture of the place stays, and it is tried again
+  try { people = await Promise.race([Promise.all([mod.cast(w.cast.map(x => x.c), lit), mod.ready(w.place)]).then(r => r[0]), new Promise((_, no) => setTimeout(() => no(new Error('the characters are slow to come')), 20000))]); } catch (e) { console.warn('imp3d', e); if (asked === key) asked = ''; if (want && level >= 0 && (build.n = (build.n || 0) + 1) < 3) timer = setTimeout(() => want && build(want), 4000); return; } // the still picture of the place stays, and it is tried again
   if (asked === key) asked = ''; if (!want || level < 0 || keyOf(want) !== key || have === key) { people.forEach(c => c.dispose()); return; }
   try {
     if (F) { F.dispose(true); F = null; }
@@ -243,10 +243,13 @@ function chat(msgs) {
 }
 
 /* ---------- sound: the place itself, under the game's own music and signals ---------- */
-const BED = { study: 22, village: 22 }; let bedOn = '', nextLife = 0, lifeN = 0;
-const LIFE = { study: [['tick', 0.35], ['train', 0.3], ['thunder', 0.35], ['tick', 0.35]], village: [['owl', 0.35], ['wings', 0.4], ['bird', 0.3], ['bell', 0.3]] };
+const BED = 22; let bedOn = '', nextLife = 0, lifeN = 0;
+const LIFE = { study: [['tick', 0.35], ['train', 0.3], ['thunder', 0.35], ['tick', 0.35]], village: [['owl', 0.35], ['wings', 0.4], ['bird', 0.3], ['bell', 0.3]],
+  library: [['page', 0.45], ['creak', 0.35], ['page', 0.35], ['thud', 0.4]], lodge: [['gust', 0.4], ['cuckoo', 0.3], ['kettle', 0.35], ['sleigh', 0.4]],
+  train: [['whistle', 0.4], ['cups', 0.4], ['pass', 0.4], ['cups', 0.3]],
+  camp: [['frog', 0.35], ['owl', 0.3], ['rustle', 0.4], ['splash', 0.4]] };
 function play(n, g = 0.6, wait = 0) { const S = window.TPSfx; if (!S || !S.clip) return; const go = () => S.clip('i3-' + n, { gain: g }); if (wait) setTimeout(() => { if (F) go(); }, wait * 1000); else go(); }
-function amb(id, v = 0) { const S = window.TPSfx; if (S && S.amb) S.amb(id && v ? 'i3-bed-' + id : '', v, BED[id]); bedOn = id; }
+function amb(id, v = 0) { const S = window.TPSfx; if (S && S.amb) S.amb(id && v ? 'i3-bed-' + id : '', v, BED); bedOn = id; }
 function sound() {
   const r = impState.room, S = window.TPSfx; if (!S || !want || !r) return; const p = (r.imp || {}).phase, calm = r.status === 'playing' && (p === 'clues' || p === 'debate' || p === 'vote'); amb(want.place, r.status === 'lobby' ? 0.3 : calm ? 0.16 : 0.34);
   if (S.preloadClips && want.place !== sound.of) { sound.of = want.place; S.preloadClips([...new Set(LIFE[want.place].map(x => x[0]))].concat(['whip', 'pencils', 'string', 'rise', 'cheeky', 'ending', 'sting2', 'boom']).map(n => 'i3-' + n)); }

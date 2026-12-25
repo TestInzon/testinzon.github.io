@@ -42,6 +42,10 @@ const files = fs.readdirSync(path.join(root, "impostor-3d")).filter(f => /\.js$/
   // 4. The faces: the ten, never the five; the townsfolk are neither
   const ten = ["finn", "wommy", "lumi", "koki", "koda", "paddy", "kiki", "roo", "wally", "maggie"];
   check("all ten characters, each with clothes of its own for each place", ten.every(n => new RegExp("\\b" + n + "\\b", "i").test(kit + cast + game)));
+  const ids0 = eval(game.match(/const PLACES = ([^;]+);/)[1]), own = id => fs.existsSync(path.join(root, "impostor-3d/place-" + id + ".js")) ? read("impostor-3d/place-" + id + ".js") : "";
+  check("ten outfits in every place", ids0.every(id => { const t = own(id) ? own(id).slice(own(id).indexOf("wear: {")) : cast.slice(cast.indexOf("  " + id + ": {"), cast.indexOf("\n  }", cast.indexOf("  " + id + ": {"))); return ten.every(n => t.includes(" " + n + "(T) {")); }));
+  check("every place has its sky-high and bird's-eye shots, and a day", ids0.every(id => { const t = own(id) || places.slice(places.indexOf("const " + id.toUpperCase() + "_B")); return /\bsky: B\(/.test(t) && /\bbird: B\(/.test(t) && /\bday: \{/.test(t); }));
+  check("a place of its own file is fetched only when it is looked at", ids0.every(id => !own(id) || new RegExp("\\b" + id + ": \\(\\) => import\\('\\./place-" + id + "\\.js'\\)").test(places)) && /mod\.ready\(w\.place\)/.test(game));
   check("never the chick, the eagle, the lion, the sheep or the tiger", files.every(f => !/\b(chick|eagle|lion|sheep|tiger)\b/i.test(read("impostor-3d/" + f))));
   check("the townsfolk are other animals than the ten", !/\b(koala|kangaroo|wombat|platypus|cockatoo|kookaburra|magpie|turtle|dolphin|wallaby)\b/i.test(folk));
 
@@ -50,9 +54,9 @@ const files = fs.readdirSync(path.join(root, "impostor-3d")).filter(f => /\.js$/
   check("the import map names every file of the film, with this version", files.filter(f => f !== "game.js").every(f => map["./impostor-3d/" + f] === "./impostor-3d/" + f + "?v=" + v) && html.includes('src="impostor-3d/game.js?v=' + v + '"'));
   check("every file a file asks for is there", files.every(f => [...read("impostor-3d/" + f).matchAll(/(?:from|import\() ?'(\.[^']+)'/g)].every(m => fs.existsSync(path.join(root, "impostor-3d", m[1])))));
   const ids = eval(game.match(/const PLACES = ([^;]+);/)[1]);
-  check("each place has a name in English and Korean, a picture, a sound and small sounds", ids.length >= 2 && ids.every(id => new RegExp('"imp3d\\.' + id + '":\\s*\\{ en: "[^"]+", ko: "[^"]*[가-힣]').test(app) && fs.statSync(path.join(root, "assets/places", id + ".webp")).size < 90000 && fs.existsSync(path.join(root, "assets/sfx/i3-bed-" + id + ".mp3")) && new RegExp("LIFE = \\{.*\\b" + id + ": \\[").test(game) && new RegExp("BED = \\{[^}]*\\b" + id + ": \\d").test(game)));
+  check("each place has a name in English and Korean, a picture, a sound and small sounds", ids.length >= 2 && ids.every(id => new RegExp('"imp3d\\.' + id + '":\\s*\\{ en: "[^"]+", ko: "[^"]*[가-힣]').test(app) && fs.statSync(path.join(root, "assets/places", id + ".webp")).size < 90000 && fs.existsSync(path.join(root, "assets/sfx/i3-bed-" + id + ".mp3")) && new RegExp("LIFE = \\{[\\s\\S]*\\b" + id + ": \\[").test(game)));
   check("both words of the vote, EN and KO", ["ask", "voted", "votes"].every(k => new RegExp('"imp3d\\.' + k + '":\\s*\\{ en: "[^"]+", ko: "[^"]*[가-힣]').test(app)));
-  const clips = [...new Set([...game.matchAll(/play\('([\w-]+)'/g)].map(m => m[1]).concat([...game.match(/const LIFE = [^\n]+/)[0].matchAll(/\['([\w-]+)'/g)].map(m => m[1])))];
+  const clips = [...new Set([...game.matchAll(/play\('([\w-]+)'/g)].map(m => m[1]).concat([...game.match(/const LIFE = [\s\S]*? \};/)[0].matchAll(/\['([\w-]+)'/g)].map(m => m[1])))];
   check("every sound it plays has its file (" + clips.length + ")", clips.length > 12 && clips.every(c => fs.existsSync(path.join(root, "assets/sfx/i3-" + c + ".mp3"))));
   check("no sound lies there unused", fs.readdirSync(path.join(root, "assets/sfx")).filter(f => /^i3-/.test(f) && !/^i3-bed-/.test(f)).every(f => clips.includes(f.slice(3, -4))));
 

@@ -106,7 +106,7 @@ function open(host, o){
   var born = o.clock(), slim = lite();
   // too late for the winner's own moment: the flat podium takes over
   S.until = S.calm ? 1e12 : Math.max(S.first - 900, born + 1600);
-  Promise.all([load(), o.set ? import("./podium3d-impostor.js" + V) : null]).then(function(got){
+  Promise.all([load(), o.set ? import("./podium3d-impostor.js" + V).then(function(X){ return X.ready(o.set.place).then(function(){ return X; }); }) : null]).then(function(got){
     var m = got[0], X = got[1], set = X && (X.has(o.set.place) ? o.set.place : "village");
     if (S.dead) return null;
     var d = detail(n), rect = S.view.getBoundingClientRect();

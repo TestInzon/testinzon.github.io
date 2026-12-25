@@ -6,7 +6,7 @@
    dress(c, id)         puts a character (characters3d.js) in its clothes
    Nothing here is told who anybody was: a podium only knows points. */
 import { THREE, crowd, rnd } from './podium3d-kit.js?v=1';
-import { PLACES } from './impostor-3d/places.js';
+import { PLACES, ready as fetchPlace } from './impostor-3d/places.js';
 import { dress as wear } from './impostor-3d/wardrobe.js';
 import { toon, glowMat } from './impostor-3d/stage.js';
 import { setQuality } from './impostor-3d/kit.js';
@@ -14,6 +14,8 @@ import { setQuality } from './impostor-3d/kit.js';
 /* ---------- the place ---------- */
 const mix = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
 export const has = id => !!PLACES[id];
+/* some places are files of their own: have it here before the podium is built (without it, the village stands in) */
+export const ready = id => fetchPlace(id).catch(() => {});
 export function room(id, day) {
   const D = day ? 1 : 0;
   return async function (o) {

@@ -242,7 +242,7 @@ const DYN = [
   [/^nav\./, /rrgT\("nav\." \+ key\)/],                      // game title card
   [/^game\.\w+\.desc$/, /rrgT\("game\." \+ key \+ "\.desc"\)/],
   [/^sd\.(diff|botBadge)\./, /RRG\.t\("sd\.(diff|botBadge)\." \+/],
-  [/^imp3d\.(study|village)$/, /T\('imp3d\.' \+/]   // the places of Impostor's 3D film
+  [/^imp3d\.(study|village|library|train|lodge|bridge|camp)$/, /T\('imp3d\.' \+/]   // the places of Impostor's 3D film
 ];
 const FILM = fs.readdirSync(path.join(root, "impostor-3d")).filter(f => /\.js$/.test(f)).map(f => fs.readFileSync(path.join(root, "impostor-3d", f), "utf8")).join("\n"); // Impostor's 3D film (v2.149.0)
 const allCode = PAGES.concat(SCRIPTS).map(f => SRC[f]).join("\n") + "\n" + FILM;

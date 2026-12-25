@@ -4,7 +4,7 @@
    The same clothes for everybody in the room to see: nothing here knows who the impostor is. */
 import { THREE, P, merge, S, RB, rod, TAU, HP, canvasTex, rnd, clamp } from './stage.js';
 import { lathe, xf, leaf, extrude } from './kit.js';
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
+export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ---------- measuring a body ---------- */
 const TORSO = /^(root|hips|chest|neck|belly)$/, ARM = /^(arm|fore)/;
@@ -46,7 +46,7 @@ function cloth(C, fit, o) {
 
 /* ---------- painting cloth ----------
    Heights go from 0 (the hem) to 1 (the neck), directions in degrees from the front. */
-const dark = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
+export const dark = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
 function painter(c, W, H) {
   const h = H * TRUNK, X = d => W / 2 + d / 360 * W, Y = v => h - v * h, u = W / 1024;
   const T = {
@@ -83,7 +83,7 @@ export const HATS = {
   sou(c, band, r = 0.4) { const L = []; lathe(L, [[r * 1.18, -0.06], [r * 1.12, -0.03], [r * 0.82, 0.03], [r * 0.76, 0.12], [r * 0.6, 0.24], [r * 0.3, 0.3], [0.001, 0.31]], c, [-0.02, 0, 0], [1.05, 1, 1]); lathe(L, [[r * 0.8, 0.035], [r * 0.84, 0.04], [r * 0.81, 0.09], [r * 0.76, 0.095]], band, [-0.02, 0, 0], [1.05, 1, 1]); return L; }
 };
 const bow = (c, knot, k = 1) => { const L = []; for (const s of [1, -1]) P(L, new THREE.ConeGeometry(0.1 * k, 0.2 * k, 18), c, [0, 0, 0.1 * k * s], [HP * -s, 0, 0], [0.45, 1, 1]); P(L, S(0.045 * k, 12, 10), knot, [0.012, 0, 0]); return L; };
-const flower = (L, at, c, r = 0.05) => { for (let i = 0; i < 5; i++) P(L, S(r * 0.62, 10, 8), c, [at[0] + Math.cos(i / 5 * TAU) * r * 0.75, at[1], at[2] + Math.sin(i / 5 * TAU) * r * 0.75], [0, 0, 0], [1, 0.55, 1]); P(L, S(r * 0.42, 10, 8), '#f2a93b', [at[0], at[1] + r * 0.25, at[2]]); };
+export const flower = (L, at, c, r = 0.05) => { for (let i = 0; i < 5; i++) P(L, S(r * 0.62, 10, 8), c, [at[0] + Math.cos(i / 5 * TAU) * r * 0.75, at[1], at[2] + Math.sin(i / 5 * TAU) * r * 0.75], [0, 0, 0], [1, 0.55, 1]); P(L, S(r * 0.42, 10, 8), '#f2a93b', [at[0], at[1] + r * 0.25, at[2]]); };
 
 /* ---------- putting things on ---------- */
 function tailor(C, fit, kit) {
@@ -108,15 +108,45 @@ function tailor(C, fit, kit) {
   };
   return T;
 }
-const wingy = C => C.info.kind === 'wings' || C.info.kind === 'fins';
+export const wingy = C => C.info.kind === 'wings' || C.info.kind === 'fins';
 /* the cuts most outfits start from */
-function coat(T, o) { T.wear(p => { p.all(o.c); if (o.on) o.on(p); p.hem(o.edge, 0, 0.035); p.open(o.top ?? 34, o.bottom ?? 22, o.edge); p.lapel(o.lapel || o.edge, o.edge); if (o.btn) for (const v of [0.46, 0.3, 0.14]) { p.button((o.bottom ?? 22) + 13, v, o.btn); p.button(-(o.bottom ?? 22) - 13, v, o.btn); } if (o.belt) p.belt(o.belt, o.buckle); p.sleeve(o.c, o.cuff || (wingy(T.C) ? dark(o.c, 0.9) : o.edge)); }, { cut: o.cut, sleeve: o.sleeve ?? (wingy(T.C) ? 0.42 : 0.66), off: o.off || 0.045, flare: 0.03 }); }
-function vest(T, o) { T.wear(p => { p.all(o.c); if (o.on) o.on(p); p.open(26, 3, o.edge); if (o.side) for (const s of [1, -1]) { p.shape([[s * o.side, -0.02], [s * (o.side + 4), 0.6], [s * (o.side - 8), 1.02], [s * 130, 1.02], [s * 130, -0.02]], o.shirt); p.line([[s * o.side, 0], [s * (o.side + 4), 0.6], [s * (o.side - 8), 1]], o.edge, 7); } if (o.span) { p.c.save(); p.c.globalCompositeOperation = 'destination-out'; p.c.fillRect(0, 0, p.X(-o.span), 9999); p.c.fillRect(p.X(o.span), 0, 9999, 9999); p.c.restore(); for (const s of [1, -1]) p.line([[s * (o.span - 1.5), 0], [s * (o.span - 1.5), 1]], o.edge, 7); } p.hem(o.edge, 0, 0.03); if (o.btn) for (const v of [0.56, 0.4, 0.24, 0.08]) p.button(7, v, o.btn, 11); for (const s of [1, -1]) p.pocket(s * 42, 0.32, 26, 0.03, dark(o.c, 0.85), o.edge); p.sleeve(o.shirt || o.c, o.cuff || o.edge, 0.16, o.shirt && !o.side ? o.c : null); }, { sleeve: o.shirt ? (wingy(T.C) ? 0.36 : 0.5) : 0, off: 0.042 }); }
-function shirt(T, o) { T.wear(p => { p.all(o.c); if (o.on) o.on(p); p.sleeve(o.sleeve || o.c, o.cuff || dark(o.c, 0.8)); }, { sleeve: o.len ?? (wingy(T.C) ? 0.36 : 0.55), off: 0.036 }); }
-const only = (span, edge) => p => { p.c.save(); p.c.globalCompositeOperation = 'destination-out'; p.c.fillRect(0, 0, p.X(-span), 9999 * 0 + p.Y(0)); p.c.fillRect(p.X(span), 0, 9999, p.Y(0)); p.c.restore(); for (const s of [1, -1]) p.line([[s * (span - 1.5), 0], [s * (span - 1.5), 1]], edge, 7); };
+export function coat(T, o) { T.wear(p => { p.all(o.c); if (o.on) o.on(p); p.hem(o.edge, 0, 0.035); p.open(o.top ?? 34, o.bottom ?? 22, o.edge); p.lapel(o.lapel || o.edge, o.edge); if (o.btn) for (const v of [0.46, 0.3, 0.14]) { p.button((o.bottom ?? 22) + 13, v, o.btn); p.button(-(o.bottom ?? 22) - 13, v, o.btn); } if (o.belt) p.belt(o.belt, o.buckle); p.sleeve(o.c, o.cuff || (wingy(T.C) ? dark(o.c, 0.9) : o.edge)); }, { cut: o.cut, sleeve: o.sleeve ?? (wingy(T.C) ? 0.42 : 0.66), off: o.off || 0.045, flare: 0.03 }); }
+export function vest(T, o) { T.wear(p => { p.all(o.c); if (o.on) o.on(p); p.open(26, 3, o.edge); if (o.side) for (const s of [1, -1]) { p.shape([[s * o.side, -0.02], [s * (o.side + 4), 0.6], [s * (o.side - 8), 1.02], [s * 130, 1.02], [s * 130, -0.02]], o.shirt); p.line([[s * o.side, 0], [s * (o.side + 4), 0.6], [s * (o.side - 8), 1]], o.edge, 7); } if (o.span) { p.c.save(); p.c.globalCompositeOperation = 'destination-out'; p.c.fillRect(0, 0, p.X(-o.span), 9999); p.c.fillRect(p.X(o.span), 0, 9999, 9999); p.c.restore(); for (const s of [1, -1]) p.line([[s * (o.span - 1.5), 0], [s * (o.span - 1.5), 1]], o.edge, 7); } p.hem(o.edge, 0, 0.03); if (o.btn) for (const v of [0.56, 0.4, 0.24, 0.08]) p.button(7, v, o.btn, 11); for (const s of [1, -1]) p.pocket(s * 42, 0.32, 26, 0.03, dark(o.c, 0.85), o.edge); p.sleeve(o.shirt || o.c, o.cuff || o.edge, 0.16, o.shirt && !o.side ? o.c : null); }, { sleeve: o.shirt ? (wingy(T.C) ? 0.36 : 0.5) : 0, off: 0.042 }); }
+export function shirt(T, o) { T.wear(p => { p.all(o.c); if (o.on) o.on(p); p.sleeve(o.sleeve || o.c, o.cuff || dark(o.c, 0.8)); }, { sleeve: o.len ?? (wingy(T.C) ? 0.36 : 0.55), off: 0.036 }); }
+export const only = (span, edge) => p => { p.c.save(); p.c.globalCompositeOperation = 'destination-out'; p.c.fillRect(0, 0, p.X(-span), 9999 * 0 + p.Y(0)); p.c.fillRect(p.X(span), 0, 9999, p.Y(0)); p.c.restore(); for (const s of [1, -1]) p.line([[s * (span - 1.5), 0], [s * (span - 1.5), 1]], edge, 7); };
+
+/* a jumper: rows of a knitted pattern across the chest */
+export function knit(T, o) { T.wear(p => { p.all(o.c); const c = p.c, U = 1024 * p.u, zig = (v, a, n, col, w) => { const l = []; for (let i = 0; i <= n * 2; i++) l.push([-180 + i * 180 / n, v + (i % 2 ? a : -a)]); p.line(l, col, w); };
+    if (o.pat === 'stripe') for (let v = 0.12; v < 0.9; v += 0.2) { p.all(o.c2, v, v + 0.07); }
+    else if (o.pat === 'snow') { p.all(o.c2, 0.6, 0.63); p.all(o.c2, 0.28, 0.31); for (let d = -180; d < 180; d += 30) for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3, r = 22 * p.u; c.strokeStyle = o.c2; c.lineWidth = 6 * p.u; c.beginPath(); c.moveTo(p.X(d) - Math.cos(a) * r, p.Y(0.455) - Math.sin(a) * r); c.lineTo(p.X(d) + Math.cos(a) * r, p.Y(0.455) + Math.sin(a) * r); c.stroke(); } zig(0.72, 0.03, 18, o.c2, 7); zig(0.19, 0.03, 18, o.c2, 7); }
+    else if (o.pat === 'tree') { p.all(o.c2, 0.3, 0.33); for (let d = -168; d < 180; d += 28) p.shape([[d - 9, 0.36], [d, 0.62], [d + 9, 0.36]], o.c2); zig(0.72, 0.025, 20, o.c2, 7); }
+    else for (let d = -180; d < 180; d += 30) { p.shape([[d - 12, 0.45], [d, 0.62], [d + 12, 0.45], [d, 0.28]], o.c2); p.shape([[d - 6, 0.45], [d, 0.535], [d + 6, 0.45], [d, 0.365]], o.cuff); }
+    if (o.on) o.on(p); p.hem(o.cuff, 0, 0.07); p.hem(o.cuff, 0.93, 0.08); p.sleeve(o.c, o.cuff); }, { sleeve: wingy(T.C) ? 0.42 : 0.66, off: 0.046, cut: o.cut }); }
+/* a scarf wound round the neck, one end hanging */
+export function scarf(T, c, c2, v = 0.95) { T.ring(v, 0.075, c, { out: 0.02 }); T.ring(v - 0.045, 0.065, dark(c, 0.92), { out: 0.045 }); const o = T.fit.at(v - 0.04, 28, 0.06), L = []; for (let i = 0; i < 7; i++) { const q = T.fit.at(v - 0.06 - i * 0.055, 28, 0.06); P(L, RB(0.055, 0.075, 0.17, 0.02), i % 2 ? c2 : c, [q.z - o.z, q.y - o.y, 0]); } return T.pin('chest', L, o, [0, -28 / 360 * TAU, 0]); }
+/* a long gown with a band down each side of the front */
+export function robe(T, o) { T.wear(p => { p.all(o.c); p.open(16, 4, o.edge); for (const s of [1, -1]) p.shape([[s * 4, -0.02], [s * 13, -0.02], [s * 27, 1.02], [s * 16, 1.02]], o.edge); p.hem(o.edge, 0, 0.05); if (o.on) o.on(p); p.sleeve(o.c, o.edge); }, { sleeve: wingy(T.C) ? 0.42 : 0.72, off: 0.05, flare: 0.07, cut: o.cut }); }
+/* a lamp on a strap round the brow */
+export function lampHat(T, metal, strap, k = 0.88) { const h = T.C.info.head, p = [], L = []; for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; p.push(V(Math.cos(a) * 0.4 * k, 0, Math.sin(a) * h.w * 0.95 * k)); } P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p, true), 44, 0.034, 8, true), strap); P(L, new THREE.CylinderGeometry(0.1, 0.08, 0.09, 18), metal, [0.44 * k, 0.02, 0], [0, 0, HP]); P(L, S(0.075, 14, 10), '#fff6cf', [0.44 * k + 0.045, 0.02, 0], [0, 0, 0], [0.4, 1, 1]); return T.pin('head', L, V(0, h.top - 0.15, (h.front + h.back) / 2 + 0.05), [0, 0, 0.12]); }
+/* the scholar's square cap */
+export function mortar(T, c, tassel) { const L = [], r = 0.22; lathe(L, [[r, -0.02], [r * 1.02, 0.1], [0.001, 0.12]], c); P(L, RB(0.56, 0.035, 0.56, 0.012), c, [0, 0.14, 0], [0, 0.78, 0]); P(L, S(0.03, 10, 8), tassel, [0, 0.17, 0]); rod(L, [0, 0.165, 0], [0.2, 0.165, 0.26], 0.012, tassel, 0.012, 6); rod(L, [0.2, 0.165, 0.26], [0.2, 0.0, 0.27], 0.012, tassel, 0.03, 6); return T.hat(L, -0.02); }
+
+/* for the cold: a quilted jacket, a bobble hat, ear muffs, goggles pushed up */
+export function puffer(T, o) { T.wear(p => { p.all(o.c); p.all(o.c2, 0.66, 0.8); for (let v = 0.12; v < 1; v += 0.135) p.line([[-181, v], [181, v]], dark(o.c, 0.72), 7); p.line([[0, 0], [0, 1]], o.edge, 12); p.button(0, 0.93, o.edge, 12); for (const s of [1, -1]) p.line([[s * 34, 0.36], [s * 52, 0.18]], o.edge, 8); p.hem(o.edge, 0, 0.05); p.hem(o.edge, 0.93, 0.08); p.sleeve(o.c, o.edge); }, { sleeve: wingy(T.C) ? 0.42 : 0.68, off: 0.062, flare: 0.02, cut: o.cut }); }
+export function beanie(T, c, band, pom, r = 0.32, o = {}) { const L = []; lathe(L, [[r * 1.0, 0.02], [r * 1.0, 0.14], [r * 0.82, 0.27], [r * 0.45, 0.36], [0.001, 0.385]], v => new THREE.Color(Math.floor((Math.atan2(v.z, v.x) + 4) * 7) % 2 ? c : dark(c, 0.86))); lathe(L, [[r * 0.96, -0.05], [r * 1.09, -0.04], [r * 1.1, 0.07], [r * 0.98, 0.08]], band); P(L, S(r * 0.34, 16, 12), pom, [0, 0.42, 0]); return T.hat(L, o.up ?? -0.06, o); }
+export function muffs(T, c, bar) { const h = T.C.info.head, L = [], p = [], y = -0.05; for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI; p.push(V(0, Math.sin(a) * 0.36, Math.cos(a) * h.w * 1.02)); } P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 30, 0.028, 8), bar); for (const k of [1, -1]) P(L, S(0.13, 18, 12), c, [0, y, k * h.w * 1.03], [0, 0, 0], [1, 1, 0.6]); return T.pin('head', L, V(0, h.top - 0.34, (h.front + h.back) / 2)); }
+export function goggles(T, strap, glass, k = 0.88, dy = 0) { const h = T.C.info.head, p = [], L = []; for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; p.push(V(Math.cos(a) * 0.4 * k, 0, Math.sin(a) * h.w * 0.95 * k)); } P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p, true), 44, 0.036, 8, true), strap); P(L, RB(0.09, 0.17, 0.44, 0.045), dark(strap, 0.7), [0.4 * k, 0.03, 0], [0, 0, 0.2]); P(L, RB(0.05, 0.12, 0.37, 0.025), glass, [0.4 * k + 0.04, 0.035, 0], [0, 0, 0.2]); return T.pin('head', L, V(0, h.top - 0.15 + dy, (h.front + h.back) / 2 + 0.05), [0, 0, 0.12]); }
+
+/* for a journey: a captain's cap, a bell hop's round cap, a nightcap with a bobble */
+export function peaked(T, c, band, badge, r = 0.32, o = {}) { const L = []; lathe(L, [[r * 0.94, 0], [r * 0.95, 0.09], [r * 1.22, 0.17], [r * 1.18, 0.21], [0.001, 0.23]], c); lathe(L, [[r * 0.93, -0.01], [r * 0.99, 0], [r * 0.99, 0.09], [r * 0.93, 0.1]], band); P(L, S(r * 0.6, 22, 12), dark(band, 0.6), [r * 0.8, -0.01, 0], [0, 0, -0.32], [0.95, 0.12, 1.15]); P(L, S(0.05, 12, 8), badge, [r * 1.02, 0.09, 0], [0, 0, 0], [0.4, 1.2, 1]); return T.hat(L, o.up ?? -0.05, o); }
+export function pillbox(T, c, band) { const L = [], r = 0.2; lathe(L, [[r, 0], [r * 1.02, 0.17], [r * 0.9, 0.2], [0.001, 0.2]], c); lathe(L, [[r * 0.98, 0], [r * 1.05, 0.005], [r * 1.05, 0.045], [r * 0.98, 0.05]], band); P(L, S(0.035, 10, 8), band, [0, 0.22, 0]); return T.hat(L, -0.03, { side: -0.02, roll: 0.12 }); }
+export function nightcap(T, c, band) { const L = [], r = 0.27, pts = []; lathe(L, [[r * 0.98, -0.02], [r * 1.1, 0], [r * 1.1, 0.08], [r * 0.98, 0.1]], band); lathe(L, [[r, 0.05], [r * 0.86, 0.17], [r * 0.5, 0.29], [0.06, 0.36], [0.001, 0.37]], c); for (const [x, y, z] of [[0, 0.32, 0], [0, 0.42, 0.08], [0, 0.4, 0.22], [0, 0.26, 0.33], [0, 0.12, 0.37]]) pts.push(V(x, y, z)); P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.065, 10), c); P(L, S(0.085, 14, 10), band, [0, 0.06, 0.375]); return T.hat(L, -0.04); }
+
+/* a soft hat with a sloping brim, for the woods and for the sun */
+export function bucket(c, band, r = 0.32) { const L = []; lathe(L, [[r * 1.34, -0.09], [r * 1.36, -0.07], [r * 0.96, 0.02], [r * 0.92, 0.13], [r * 0.82, 0.21], [r * 0.5, 0.235], [0.001, 0.24]], c); lathe(L, [[r * 0.94, 0.02], [r * 1.0, 0.025], [r * 0.97, 0.075], [r * 0.9, 0.08]], band); return L; }
 
 /* ---------- the outfits: the place, seen through each character ---------- */
-const WEAR = {
+export const WEAR = {
   study: {
     finn(T) { coat(T, { c: '#1f4e86', edge: '#e9f1fb', lapel: '#173c69', btn: '#ffd76a' }); T.tie('#e8574a'); T.hat(HATS.fedora('#1f4e86', '#ffffff', 0.4), -0.06, { z: 0.12, nod: -0.22 }); }, // harbour detective
     wommy(T) { coat(T, { c: '#4f6b3a', edge: '#c9a45c', lapel: '#3d5530', btn: '#6b4226', on: p => p.check('#5f7d47', 20, 0.45) }); T.tie('#c9a45c'); T.hat(HATS.cap('#4f6b3a', '#3d5530', '#c9a45c', 0.27), -0.03, { side: -0.04, z: 0.06 }); }, // bush inspector, the leaf left free
@@ -142,11 +172,10 @@ const WEAR = {
     maggie(T) { shirt(T, { c: '#4a2f63', cuff: '#e9b83b', len: 0.4, on: p => { p.hem('#e9b83b', 0, 0.04); p.line([[0, 0], [0, 1]], '#e9b83b', 8); p.shape([[-62, 1.03], [-54, 0.8], [-30, 0.7], [-12, 0.76], [0, 0.66], [12, 0.76], [30, 0.7], [54, 0.8], [62, 1.03]], '#fbfaf4'); p.line([[-54, 0.8], [-30, 0.7], [-12, 0.76], [0, 0.66], [12, 0.76], [30, 0.7], [54, 0.8]], '#d9d3c0', 4); } }); T.ring(0.97, 0.06, '#fbfaf4', { out: 0.02 }); const L = []; P(L, S(0.045, 12, 10), '#e9b83b', [0, 0, 0], [0, 0, 0], [0.6, 1, 1]); T.front(L, 0.9, 0.07); } // the chapel singer
   }
 };
-function glasses(T, c) { const f = T.C.info.face.eye, z = T.C.info.sockets.face[1], L = []; for (const k of [1, -1]) P(L, new THREE.TorusGeometry(Math.max(f.rx, f.ry) * 1.3, 0.014, 8, 34), c, [0, 0, f.x * k], [0, HP + 0.22 * k, 0]); rod(L, [0.03, 0.02, 0.07], [0.03, 0.02, -0.07], 0.012, c); return T.pin('head', L, V(0, f.y, z[2] + 0.07)); }
-function monocle(T) { const f = T.C.info.face.eye, z = T.C.info.sockets.face[1], L = []; P(L, new THREE.TorusGeometry(Math.max(f.rx, f.ry) * 1.4, 0.016, 8, 34), '#e4b63c', [0, 0, 0], [0, HP - 0.25, 0]); return T.pin('head', L, V(f.x, f.y, z[2] + 0.06)); }
-function visor(T, band, green) { const h = T.C.info.head, L = [], p = []; for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; p.push(V(Math.cos(a) * 0.4, 0, Math.sin(a) * h.w * 0.93)); } P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p, true), 44, 0.03, 8, true), band); P(L, S(1, 26, 12), green, [0.47, -0.01, 0], [0, 0, -0.3], [0.17, 0.022, 0.28]); return T.pin('head', L, V(0, h.top - 0.15, (h.front + h.back) / 2 + 0.05), [0, 0, 0.12]); }
-function crown(T) { const h = T.C.info.head, L = []; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, z = Math.sin(a) * h.w * 0.78; if (z < -h.w * 0.2 && Math.cos(a) > -0.3) continue; flower(L, [Math.cos(a) * 0.36, 0, z], ['#ffffff', '#ffd76a', '#ff9db5'][i % 3], 0.075); } return T.pin('head', L, V(0, h.top - 0.13, (h.front + h.back) / 2 + 0.02), [0, 0, 0.06]); }
-function cape(T, c, edge) { T.wear(p => { p.all(c); p.stripes(dark(c, 0.92), 16, 10, 0.7); p.hem(edge, 0, 0.06); p.open(20, 62, edge); p.sleeve(c, edge); }, { sleeve: 0.5, off: 0.06, flare: 0.08 }); T.ring(0.97, 0.05, edge, { out: 0.04 }); }
+export function glasses(T, c) { const f = T.C.info.face.eye, z = T.C.info.sockets.face[1], L = []; for (const k of [1, -1]) P(L, new THREE.TorusGeometry(Math.max(f.rx, f.ry) * 1.3, 0.014, 8, 34), c, [0, 0, f.x * k], [0, HP + 0.22 * k, 0]); rod(L, [0.03, 0.02, 0.07], [0.03, 0.02, -0.07], 0.012, c); return T.pin('head', L, V(0, f.y, z[2] + 0.07)); }
+export function monocle(T) { const f = T.C.info.face.eye, z = T.C.info.sockets.face[1], L = []; P(L, new THREE.TorusGeometry(Math.max(f.rx, f.ry) * 1.4, 0.016, 8, 34), '#e4b63c', [0, 0, 0], [0, HP - 0.25, 0]); return T.pin('head', L, V(f.x, f.y, z[2] + 0.06)); }
+export function visor(T, band, green) { const h = T.C.info.head, L = [], p = []; for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; p.push(V(Math.cos(a) * 0.4, 0, Math.sin(a) * h.w * 0.93)); } P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p, true), 44, 0.03, 8, true), band); P(L, S(1, 26, 12), green, [0.47, -0.01, 0], [0, 0, -0.3], [0.17, 0.022, 0.28]); return T.pin('head', L, V(0, h.top - 0.15, (h.front + h.back) / 2 + 0.05), [0, 0, 0.12]); }
+export function crown(T) { const h = T.C.info.head, L = []; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, z = Math.sin(a) * h.w * 0.78; if (z < -h.w * 0.2 && Math.cos(a) > -0.3) continue; flower(L, [Math.cos(a) * 0.36, 0, z], ['#ffffff', '#ffd76a', '#ff9db5'][i % 3], 0.075); } return T.pin('head', L, V(0, h.top - 0.13, (h.front + h.back) / 2 + 0.02), [0, 0, 0.06]); }
+export function cape(T, c, edge) { T.wear(p => { p.all(c); p.stripes(dark(c, 0.92), 16, 10, 0.7); p.hem(edge, 0, 0.06); p.open(20, 62, edge); p.sleeve(c, edge); }, { sleeve: 0.5, off: 0.06, flare: 0.08 }); T.ring(0.97, 0.05, edge, { out: 0.04 }); }
 
-export const PLACES_WORN = Object.keys(WEAR);
 export function dress(C, place, kit) { const fit = measure(C), T = tailor(C, fit, kit), on = WEAR[place] && WEAR[place][C.id]; if (on) on(T); return T.made; }
