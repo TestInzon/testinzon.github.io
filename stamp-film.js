@@ -161,7 +161,7 @@ window.StampFilm = {
     el.textContent = "0";
     var step = function(now){
       if (el._sfRun !== run) return;
-      var k = Math.min(1, (now - t0) / ms), v = Math.round(n * (1 - Math.pow(1 - k, 3)));
+      var k = Math.min(1, Math.max(0, (now - t0) / ms)), v = Math.round(n * (1 - Math.pow(1 - k, 3)));
       if (v !== shown){ shown = v; el.textContent = String(v); sound("tick"); }
       if (k < 1) requestAnimationFrame(step); else land();
     };

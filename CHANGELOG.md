@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.147.0] — 2026-12-25 AEDT — A score never flashes a wrong number on its way up
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.146.0). **Found by:** playing Stamp the Word on Test for its achievements: the score showed "-45183" for a moment before it landed on 1645. **Files:** stamp-film.js, stamp.html, fast-victorious.html, tests/check-v21470.js (NEW). No Firebase change.
+
+- **Fixed (Stamp the Word and Fast & Victorious):** on a busy page the first frame's time can be earlier than the moment the count began, and the count then ran backwards. Every count now starts at its start: the score after a round, the session's points in both games, and the recap's confetti.
+- **Check:** check-v21470 plays each count with frames that arrive early, and fails for any new count that isn't held at nought.
+
+---
+
 ## 🚀 [2.146.0] — 2026-12-25 AEDT — Korean words on the blue buttons can be read
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.145.0). **Found by:** playing a Korean round of Impostor on Test: "투표 준비됐어요" was a row of white blocks. **Files:** comic.css, race3d.js (its version number only), tests/check-v21460.js (NEW). No Firebase change.
