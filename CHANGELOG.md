@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.253.0] — 2026-12-25 AEDT — The Mountain, first version: a place two games will share (not on any page yet)
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "a very tall Mt. Fuji style" mountain, "lush and green", "nice fading from green to a white capped top", "with a river flowing through it", "a tree of life with 12 fruits". **Files:** mountain3d.js (NEW). No page loads it yet. No Firebase change.
+
+- Trees, meadows and flowers all the way up, the same ones turning white; clear water in falls and bends; a hall and the tree at the top.
+- For Stamp the Word's opening film and for a race track in Fast & Victorious. How to use it stands at the top of the file; a very light version (about 15,000 triangles, 5 draw calls) can stand behind a race and looks right from every side.
+
 ## 🚀 [2.252.0] — 2026-12-25 AEDT — A press takes the shape of what is pressed, on every page
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, with a picture of a player's card in a lobby on a phone: "a blue rectangular overlay appears over it … Is there a way at least the hitbox can be removed or mask to the shape of the card". **Files:** press.js, press.css (NEW, on every page), app.css, comic.css, tests/press.mjs, tests/press-kit.mjs, tests/check-v22520.js. No Firebase change.
