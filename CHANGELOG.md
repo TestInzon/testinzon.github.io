@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.383.0] — 2026-12-26 AEDT — Waiting for a place, you get into the room when one opens
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "do a stress test on functions we haven't done it on yet". **Files:** app-common.js, tests/check-v23830.js (new). No Firebase change.
+
+- **Found** with every place on the site taken: somebody who came by a friend's link was told "We keep trying for you". Then a place opened, the note went away, and nothing else happened: the line still said "Still connecting you…", for good. The same after pressing Create or Join.
+- Now the page goes on by itself as soon as a place opens, and they are in the room. A guest's page also stopped asking for a place after a minute; it now asks for as long as they wait, up to 15 minutes.
+- Not while nobody looks at the page, and not if they pressed something else meanwhile. Then it only says "There's a place for you now. Press the button again." / "이제 자리가 났어요. 버튼을 다시 눌러 주세요."
+
 ## 🚀 [2.382.0] — 2026-12-26 AEDT — Real short fur on the 3D characters
 
 - **Asked by:** the owner, 25 Dec 2026: finer 3D characters, realistic, nothing
