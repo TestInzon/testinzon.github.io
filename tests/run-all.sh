@@ -11,6 +11,8 @@ done
 node tests/center.mjs 2>&1 || fail=1
 # Edit mode on Profile, held still at every moment (needs a browser too)
 node tests/glide.mjs 2>&1 || fail=1
+# nothing within a page changes at once: presses everything a guest can reach (needs a browser too)
+node tests/swaps.mjs 2>&1 || fail=1
 # a game opens whole, never half built (needs a browser too)
 node tests/opening.mjs 2>&1 || fail=1
 # cards that stay in place, pages that fade (needs a browser too)

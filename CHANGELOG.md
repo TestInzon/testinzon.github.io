@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.230.0] — 2026-12-25 AEDT — Setting up a game: what opens or swaps moves in its place, and a check that finds sudden changes
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "let's implement this smooth switch where we can and is appropriate". **Files:** stamp.html, fast-victorious.html, impostor.html, tests/swaps.mjs, tests/swap-kit.mjs, tests/check-v22280.js, tests/glide.mjs, tests/run-all.sh. EN + KO, no words changed. No Firebase change.
+
+- **Choosing a passage:** "Pick single verses", Random draw, Whole passage or Timed rounds, the round's length: what is new opens like a drawer, what goes closes, the buttons below glide along.
+- **In the lobby, for whoever presses:** Change passage, two teams (each seat goes to its new place), a bot's note, Cinematic mode. What another player changes shows at once, as before, and so does everything in a round: nothing about how a game plays is touched.
+- **tests/swaps.mjs** opens every page a guest can reach, presses every button twice and once more halfway, and compares the moment before with the first picture after. A new sudden change on any page fails it. Run with "all" it tries every page at four sizes: 486 presses, all smooth. It can't reach lobbies or signed-in views, which need the server; those were pressed on a private copy.
+
 ## 🚀 [2.229.0] — 2026-12-25 AEDT — A day on the review calendar opens in its place
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "let's implement this smooth switch where we can and is appropriate". **Files:** review.html, tests/check-v22280.js. EN + KO, no words changed. No Firebase change.

@@ -28,7 +28,7 @@ for (const p of ["fast-victorious.html", "stamp.html"]){
     check(p + ": a traveller inside the lobby panel is not retired", r.child === false);
     check(p + ": anything else is retired", r.other === true);
   }
-  for (const [a, b] of [['<div class="panel hidden lv3" id="lobbyPanel">', "<!-- v2.26.1: the click-a-player menu"], ['<div id="pgBar"', '<div class="panel hidden" id="leaderboardPanel">'], ['<button type="button" id="sdChatPill"', '<div id="sdAnnounce"']]){
+  for (const [a, b] of [['<div class="panel hidden lv3" id="lobbyPanel" data-glide="body">', "<!-- v2.26.1: the click-a-player menu"], ['<div id="pgBar"', '<div class="panel hidden" id="leaderboardPanel">'], ['<button type="button" id="sdChatPill"', '<div id="sdAnnounce"']]){
     const i = s.indexOf(a), blk = i < 0 ? "" : s.slice(i, s.indexOf(b, i));
     check(p + ": " + a.slice(0, 30) + "… found and free of emoji labels", blk.length > 50 && !EMOJI.test(blk));
   }

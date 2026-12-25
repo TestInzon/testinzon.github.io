@@ -4,15 +4,16 @@
 // Fails if: a page isn't marked for it and isn't on the list of those left out, with the
 // reason; a message that comes after the server's answer is put in place bare; glide.js
 // touches a layer, takes long, moves with less motion asked for or leaves something behind.
+// The movement itself is looked at in a browser by tests/swaps.mjs (run-all.sh runs it).
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0; const check = (n, ok) => { if (ok) pass++; else { fail++; console.log("FAIL  " + n); } };
 // Which part of a page: its <body>, or panels by id. A new page needs a line here.
-const MARKED = { "index.html": 1, "settings.html": 1, "account.html": 1, "friends.html": 1, "profile.html": 1, "busy.html": 1, "review.html": 1 };
+const MARKED = { "index.html": 1, "settings.html": 1, "account.html": 1, "friends.html": 1, "profile.html": 1, "busy.html": 1, "review.html": 1,
+  "stamp.html": ["setupPanel", "lobbyPanel"], "fast-victorious.html": ["setupPanel", "lobbyPanel"], "impostor.html": ["lobbyPanel"] }   // the games: choosing and waiting, never the round itself;
 const LEFT = {
   "home.html": "its games open as cards on a layer; nothing opens within the page",
   "origin.html": "the text itself: words hidden and shown many times in a row, and they must answer at once",
-  "stamp.html": "comes next", "fast-victorious.html": "comes next", "impostor.html": "comes next",
   "emailed.html": "nothing to press but its form", "showdown.html": "only sends on to another page"
 };
 const pages = fs.readdirSync(root).filter(f => f.endsWith(".html"));
@@ -28,6 +29,7 @@ for (const f of pages){
 const L = { "friends.html": ["friendsStatus"], "profile.html": ["profileStatus"], "account.html": ["pwPanelStatus"], "index.html": [] };
 for (const f in L) for (const id of L[f]) check(f + ": " + id + " never appears bare", !new RegExp('\\$\\("' + id + '"\\)\\.textContent\\s*=(?!=)').test(read(f)) && new RegExp('TPGlide\\.say\\(\\$\\("' + id + '"\\)').test(read(f)));
 check("sign-in's and Settings' later messages too", ["googleError", "emailError"].every(x => read("index.html").includes(x)) && (read("index.html").match(/TPGlide\.(say|around)\(/g) || []).length >= 5 && (read("settings.html").match(/TPGlide\.say\(/g) || []).length >= 2 && (read("account.html").match(/TPGlide\.(say|around)\(|show\(function/g) || []).length >= 8);
+check("run-all.sh runs the browser check", /node tests\/swaps\.mjs 2>&1 \|\| fail=1/.test(read("tests/run-all.sh")));
 // The movement
 const js = read("glide.js"), num = n => +(js.match(new RegExp(n + " = (\\d+)")) || [])[1];
 check("quick: 300 ms at most, closing no slower than opening", num("OPEN") <= 300 && num("CLOSE") <= num("OPEN"));
