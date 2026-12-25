@@ -283,7 +283,8 @@ export function makeFilm(canvas, opt) {
     const br = s.br ? room.broll[s.br] : null, inside = !br || !br.out;
     for (const a of A) {
       const s0 = seats[a.seat], lv = m.k === 'leave' && m.seat === a.seat ? Math.max(0, t - m.at - 0.5) : 0, far = 1 + ease(lv / 2.6) * 1.9 / Rs; a.root.visible = !F.gone.has(a.seat) && lv < 2.7;
-      a.root.position.set(s0.x * far, 0, s0.z * far); a.root.rotation.y = s0.ry + ease(lv / 0.5) * Math.PI; if (!a.root.visible) continue; // hops away from the table, back to the room
+      if (room.exit && lv) { const e = s0.x < 0 ? -1 : 1; a.root.position.set(s0.x + e * ease(lv / 2.7) * 4.6, 0, s0.z); a.root.rotation.y = lerp(s0.ry, e > 0 ? (s0.ry > Math.PI ? TAU : 0) : Math.PI, ease(lv / 0.5)); } // along the path, behind the others
+      else { a.root.position.set(s0.x * far, 0, s0.z * far); a.root.rotation.y = s0.ry + ease(lv / 0.5) * Math.PI; } if (!a.root.visible) continue; // hops away from the table, back to the room
       a.pose(act(a.seat, t), t); cardAt(a, t); slipAt(a, t); if (lv) { a.card.visible = false; slips[a.seat].g.visible = false; }
     }
 
@@ -315,7 +316,7 @@ export function makeFilm(canvas, opt) {
     conf.visible = !!won && !still && t - af.at < 9; if (conf.visible) { for (let i = 0; i < 130; i++) { const u = t - af.at - rnd(i) * 0.5, y = u < 0 ? -9 : 0.6 + 5.2 * u - 2.1 * u * u; o3.position.set((rnd(i + 5) - 0.5) * 7 * (0.35 + Math.min(1, u) * 0.75), Math.max(-1.86, y + rnd(i + 2) * 1.2), (rnd(i + 8) - 0.6) * 6); o3.rotation.set(u * (2 + rnd(i) * 5), i, u * (1 + rnd(i + 1) * 4)); o3.updateMatrix(); conf.setMatrixAt(i, o3.matrix); } conf.instanceMatrix.needsUpdate = true; }
 
     // lens
-    if (br) { scene.fog.near = br.out ? 60 : 30; scene.fog.far = br.out ? 170 : 120; cam.far = 160; for (const c of scene.children) if (c.userData.set) { c.userData.was = c.visible; c.visible = inside && c.visible; } }
+    if (br) { [scene.fog.near, scene.fog.far] = br.fog || (br.out ? [60, 170] : [30, 120]); cam.far = br.far || 160; for (const c of scene.children) if (c.userData.set) { c.userData.was = c.visible; c.visible = inside && c.visible; } }
     else {
       const hk = still ? 0 : (s.hand || 0), p = s.p.clone(), q = s.q.clone(), dist = p.distanceTo(q), drop = (s.drop ?? 0.09) * (tall ? 1 : 0.25), vh = Math.max(s.h, s.w / asp) * (m.k === 'clue' ? F.near || 1 : 1), fov = clamp(2 * Math.atan(vh / 2 / dist) * 180 / Math.PI, 12, 82); q.y -= vh * drop; p.y -= vh * drop * 0.35;
       p.x += wob(t, 1) * 0.022 * hk; p.y += wob(t, 7) * 0.016 * hk; q.x += wob(t, 3) * 0.018 * hk; q.y += wob(t, 5) * 0.014 * hk; if (pop && !still) { p.x += Math.sin(t * 70) * 0.03 * pop; p.y += Math.cos(t * 83) * 0.03 * pop; }

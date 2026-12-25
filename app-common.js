@@ -4207,6 +4207,7 @@ const RRG_STRINGS = {
   "imp3d.library":     { en: "The old library", ko: "오래된 도서관" },
   "imp3d.train":       { en: "The night train", ko: "야간열차" },
   "imp3d.lodge":       { en: "The snowy lodge", ko: "눈 내리는 산장" },
+  "imp3d.bridge":      { en: "Sydney Harbour Bridge", ko: "시드니 하버 브리지" },
   "imp3d.camp":        { en: "The forest camp", ko: "숲속 캠프" },
   "imp.cineTie":       { en: "It's a tie.", ko: "동점이에요." },
   "imp.cineVoteIn":    { en: "The votes are in.", ko: "투표가 끝났어요." },

@@ -167,3 +167,20 @@ ru=np.zeros((int(1.6*SR),2))
 for i in range(34): l=int(rng.uniform(.02,.06)*SR); a=rng.uniform(0,1.3); put(ru,st(filt(noise(l),1600,8000)*np.hanning(l),.45),a,(.4+.6*np.sin(np.pi*a/1.3)**2)*rng.uniform(.4,1))
 save('rustle',verb(ru,.7,.15),.26)
 q=T(1.4); spl=filt(noise(len(q)),300,4200)*np.exp(-q/.12)*np.minimum(q/.01,1)+sum(np.sin(2*np.pi*np.cumsum(f+260*np.clip(q-a,0,.12)/.12)/SR)*np.exp(-np.clip(q-a,0,9)/.05)*(q>a)*.35 for f,a in((420,.12),(560,.22),(380,.34))); save('splash',verb(st(spl,.25),1.6,.35,3200),.28)
+# --- the Harbour Bridge: wind in the steel, cars going by near and far, water a long way down
+wb=np.stack([filt(noise(n),90,520,.6)*(1+.5*np.sin(2*np.pi*t/8.7+k)*np.sin(2*np.pi*t/3.9)) for k in(0,.8)],1)
+hw=np.stack([filt(noise(n),180,900)*.6+filt(noise(n),45,130)*.8 for _ in range(2)],1)
+cs=np.zeros((n,2))
+for i in range(26): # one car after another, from one side to the other
+    d=rng.uniform(2.2,3.6); l=int(d*SR); q=np.arange(l)/l; e=np.sin(np.pi*q)**3; x=filt(noise(l),160,rng.uniform(1100,2100))*e; s0=rng.choice([-1,1]); p=np.clip(s0*(q*2-1),-1,1); a=(p+1)*np.pi/4; at0=rng.uniform(0,D-.5); i0=int(at0*SR); m=min(l,len(cs)-i0); cs[i0:i0+m]+=np.stack([x*np.cos(a),x*np.sin(a)],1)[:m]*rng.uniform(.25,1)
+save('bed-bridge',np.tanh(loopify(wb*.3+hw*.32+cs*.5)*1.1),.42)
+q=T(4.6); e=np.exp(-((q-2.1)/1.1)**2); rl=filt(noise(len(q)),50,420)*e*1.2; rl2=np.zeros((len(q),2)); rl2+=np.stack([rl*np.linspace(1,.3,len(q)),rl*np.linspace(.3,1,len(q))],1)
+for i in range(16):
+    a=.5+i*.21; put(rl2,st(filt(noise(1800),700,3200)*np.exp(-np.arange(1800)/160),-.5+i*.065),a,.9*np.exp(-((a-2.1)/1.1)**2)); put(rl2,st(filt(noise(1800),700,3200)*np.exp(-np.arange(1800)/160),-.5+i*.065),a+.07,.7*np.exp(-((a-2.1)/1.1)**2))
+save('rails',verb(rl2,1.2,.25),.36)
+def horn(d): q=T(d); return sum(np.sin(2*np.pi*f*q+.4*np.sin(2*np.pi*f*q))*a for f,a in((147,1),(148.2,.7),(220,.35)))*np.minimum(q/.14,1)*np.minimum((d-q)/.4,1)
+hz=np.zeros((int(2.6*SR),2)); put(hz,st(horn(2.2),.45),.05); save('horn',verb(filt(hz[:,0],90,1100)[:,None]*np.array([[.45,.85]]),3.4,.9,1200),.32)
+gz=np.zeros((int(2.4*SR),2))
+for a,d,f,g0 in((0,.42,1150,.9),(.5,.24,1320,1),(.8,.24,1320,.9),(1.1,.22,1290,.7),(1.36,.2,1250,.5)):
+    q=T(d); ph=2*np.pi*np.cumsum(f*(1+.28*np.sin(np.pi*np.minimum(q/d*1.3,1)))+25*np.sin(2*np.pi*31*q))/SR; put(gz,st((np.sin(ph)+.5*np.sin(2*ph)+.3*np.sin(3*ph))*np.hanning(len(q))**.6,-.3),a,g0)
+save('gull',verb(filt(gz[:,0],700,5200)[:,None]*np.array([[.8,.5]]),1.6,.4,3400),.16)

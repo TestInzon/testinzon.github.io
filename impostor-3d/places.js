@@ -190,7 +190,7 @@ function village(kit) {
 }
 /* the two above come with the film; each of the others is a file of its own, fetched when somebody first looks at it.
    Such a file gives: the room (as above), and on it wood, seat: [legs, top], table(L, T, s, paper, R), lamp(L, G) and wear (ten outfits). */
-const MORE = { library: () => import('./place-library.js'), lodge: () => import('./place-lodge.js'), train: () => import('./place-train.js'), camp: () => import('./place-camp.js') };
+const MORE = { library: () => import('./place-library.js'), lodge: () => import('./place-lodge.js'), train: () => import('./place-train.js'), camp: () => import('./place-camp.js'), bridge: () => import('./place-bridge.js') };
 export const PLACES = { study, village };
 export const ready = async id => { if (!PLACES[id] && MORE[id]) { const m = (await MORE[id]()).default; WEAR[id] = m.wear; PLACES[id] = m; } };
 

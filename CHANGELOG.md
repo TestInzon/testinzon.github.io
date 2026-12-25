@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.168.0] — 2026-12-25 AEDT — Impostor's seventh place: the Sydney Harbour Bridge
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "Let's do the bridge instead then", on its footpath, "it'd be good if they can also see the cars", with a "sky high look at the bridge like slowly panning in". **Files:** impostor-3d/place-bridge.js (NEW), places.js, film.js, game.js, scenery.js, podium3d-impostor.js, impostor.html, app-common.js, assets/places/bridge.webp, assets/sfx/i3-bed-bridge, rails, horn, gull (NEW, drawn by our own code), tools/impostor-3d-sounds.py, tests/check-v21490.js. EN + KO. **No Firebase change.**
+
+- **The table stands on the eastern footpath,** beside eight lanes of cars and a bus, with trains, the steel arch overhead, and ferries and sails on the harbour far below. Animal townsfolk stroll and jog by. All ten characters have clothes of their own for it.
+- **Seven looks around it:** from the sky over the harbour, from right above the cars, from the water under the deck, along the traffic, up the arch, down the path, and a gull on the fence.
+- **A high fence the whole way,** and whoever leaves walks off along the path, never near the edge. On the podium the paving runs on to the front, so nobody stands by open water.
+- **It sounds like a bridge:** wind and passing cars, a train over the joints, a ferry's horn, gulls. The sounds never follow a player and drop back while people write and talk.
+- **Fixed:** the sun and moon of an outside view now face the camera. Seen on a private copy, on software drawing: a round with six players and bots in English, a fast one in Korean to its podium, and the same picture for everyone whoever the impostor is, until the card turns. A real phone and the sounds by ear are still to be tried.
+
 ## 🚀 [2.166.0] — 2026-12-25 AEDT — We are one!: an achievement for a group picture of ten
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.165.0). **Asked by:** the owner, 25 Dec 2026, saying yes to the idea. **Files:** app-common.js, ach-toast.js, fast-victorious.html, stamp.html, impostor.html, tools/build-badges.js, badges/all_one.svg (NEW), tests/check-v21660.js (NEW), check-v21180.js. EN + KO. No Firebase change.

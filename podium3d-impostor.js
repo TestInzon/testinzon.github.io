@@ -25,6 +25,7 @@ export function room(id, day) {
        nearer than the podium's front is left out, but for the ground */
     const inside = p.wall < 7.2, K = inside ? 1.55 : 1.3, cut = [new THREE.Plane(new THREE.Vector3(0, 0, -1), o.front + 2.6), new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.2)];
     p.group.scale.setScalar(K); p.group.position.set(0, -p.floor * K - 0.02, inside ? -1.2 : -2.4); g.add(p.group);
+    if (p.apron) p.group.add(p.apron()); // ground right up to the camera, where a place has an edge
     p.group.traverse(m => { m.castShadow = false; if (m.isPointLight || m.isSpotLight) m.distance *= K; });
     p.group.traverse(m => { if (m.isMesh && m.material) for (const q of [].concat(m.material)) if (!q.uniforms && q.side !== THREE.BackSide) { q.clippingPlanes = cut; q.clipIntersection = true; } });
     /* the townsfolk stand behind the podium and cheer */

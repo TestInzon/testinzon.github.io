@@ -14,7 +14,7 @@
      · Everything heavy (three.js, the film, the sounds) loads only once somebody is in a room. */
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), VER = new URL(import.meta.url).search;
 const ORDER = ['dolphin', 'wombat', 'turtle', 'cockatoo', 'koala', 'platypus', 'kookaburra', 'kangaroo', 'wallaby', 'magpie']; // as in kit.js
-export const PLACES = ['study', 'village', 'library', 'train', 'lodge', 'camp'];
+export const PLACES = ['study', 'village', 'library', 'train', 'lodge', 'bridge', 'camp'];
 const thumb = id => `assets/places/${id}.webp${VER}`;
 const T = (k, p) => RRG.t(k, p), esc = s => escapeHTML(s), still = () => impReducedMotion(), name = pid => impPlayerName(impState.room, pid);
 const now = () => (impNowMs() - base) / 1000; let base = 0;
@@ -247,7 +247,8 @@ const BED = 22; let bedOn = '', nextLife = 0, lifeN = 0;
 const LIFE = { study: [['tick', 0.35], ['train', 0.3], ['thunder', 0.35], ['tick', 0.35]], village: [['owl', 0.35], ['wings', 0.4], ['bird', 0.3], ['bell', 0.3]],
   library: [['page', 0.45], ['creak', 0.35], ['page', 0.35], ['thud', 0.4]], lodge: [['gust', 0.4], ['cuckoo', 0.3], ['kettle', 0.35], ['sleigh', 0.4]],
   train: [['whistle', 0.4], ['cups', 0.4], ['pass', 0.4], ['cups', 0.3]],
-  camp: [['frog', 0.35], ['owl', 0.3], ['rustle', 0.4], ['splash', 0.4]] };
+  camp: [['frog', 0.35], ['owl', 0.3], ['rustle', 0.4], ['splash', 0.4]],
+  bridge: [['gull', 0.4], ['rails', 0.45], ['horn', 0.35], ['gull', 0.3]] };
 function play(n, g = 0.6, wait = 0) { const S = window.TPSfx; if (!S || !S.clip) return; const go = () => S.clip('i3-' + n, { gain: g }); if (wait) setTimeout(() => { if (F) go(); }, wait * 1000); else go(); }
 function amb(id, v = 0) { const S = window.TPSfx; if (S && S.amb) S.amb(id && v ? 'i3-bed-' + id : '', v, BED); bedOn = id; }
 function sound() {

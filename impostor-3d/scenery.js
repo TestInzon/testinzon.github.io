@@ -12,7 +12,7 @@ export function sky(g, o) {
   mk(R, new THREE.MeshBasicMaterial({ map: night, side: THREE.BackSide, fog: false }), 0.4); const D2 = mk(R - 2, dm, 0.9); D2.renderOrder = -3;
   const pic = (t, s, at) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false })); m.position.set(at[0], 10, at[1]); m.renderOrder = -2; g.add(m); return m; };
   const moon = pic(glowT('#fff1c9', 'rgba(255,240,200,.5)', 'rgba(255,240,200,0)'), R * 0.27, o.moon || [11, -R * 0.76]), sun = pic(glowT('#fffbe6', 'rgba(255,226,150,.8)', 'rgba(255,205,130,0)'), R * 0.4, o.sun || [-R * 0.16, -R * 0.75]), my = o.my ?? R * 0.32;
-  return D => { dm.opacity = D; D2.visible = sun.visible = D > 0.001; sun.material.opacity = Math.min(1, D * 1.6); sun.position.y = 1 + my * 0.75 * D; sun.lookAt(0, 2, 0); moon.material.opacity = 1 - D; moon.position.y = my - D * 9; moon.lookAt(0, 2, 0); };
+  const mid = new THREE.Vector3(), face = m => { mid.set(0, 2, 0); g.updateWorldMatrix(true, false); m.lookAt(g.localToWorld(mid)); }; return D => { dm.opacity = D; D2.visible = sun.visible = D > 0.001; sun.material.opacity = Math.min(1, D * 1.6); sun.position.y = 1 + my * 0.75 * D; face(sun); moon.material.opacity = 1 - D; moon.position.y = my - D * 9; face(moon); };
 }
 /* snow (or rain) in a box that follows the lens, so a few hundred flakes fill any view */
 export function falling(g, n, o = {}) {

@@ -63,6 +63,8 @@ const files = fs.readdirSync(path.join(root, "impostor-3d")).filter(f => /\.js$/
   // 6. A device that can't: the game as it was
   check("no 3D, no window: the scenes and the lobby of before", /const s = now && now\.steps|return !still\(\) && window\.Imp3D && window\.Imp3D\.live\(\)/.test(cine) && /if \(level < 0\) return/.test(game) && /function stop\(\)/.test(game));
   check("it steps down when a device draws too slowly", /fps < 17/.test(game) && /level === FULL \? LIGHT : STILLS/.test(game));
+  { const b = fs.readFileSync(path.join(__dirname, "..", "impostor-3d/place-bridge.js"), "utf8"), pod = fs.readFileSync(path.join(__dirname, "..", "podium3d-impostor.js"), "utf8");
+    check("the bridge: a high fence, nobody leaves over the edge, no open edge on the podium", /\[8\.75, -1, 3\.9\]/.test(b) && /exit: 1, apron/.test(b) && /if \(p\.apron\) p\.group\.add\(p\.apron\(\)\)/.test(pod) && /room\.exit && lv/.test(film)); }
   check("one picture at a time: the last place is thrown away before the next is made", /if \(F\) \{ F\.dispose\(true\); F = null; \}/.test(game));
   check("leaving the room frees it all", /if \(!k\) \{ roundKey = [^}]*rest\(\); \}/.test(game));
   check("less movement when asked for: no ride, no clash, still words", /tied && !still\(\)/.test(game) && /show\(t, \{ still: still\(\)/.test(game) && /prefers-reduced-motion/.test(css));
