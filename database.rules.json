@@ -290,6 +290,66 @@
           ".validate": false
         }
       }
+    },
+    "tally": {
+      "seats": {
+        ".read": "auth != null",
+        "$n": {
+          ".write": "auth != null && ((!data.exists() && newData.val() === now && ((newData.parent().parent().child('pass').child(auth.uid).child('0').child('n').val() === $n && newData.parent().parent().child('pass').child(auth.uid).child('0').child('t').val() === now) || (newData.parent().parent().child('pass').child(auth.uid).child('1').child('n').val() === $n && newData.parent().parent().child('pass').child(auth.uid).child('1').child('t').val() === now) || (newData.parent().parent().child('pass').child(auth.uid).child('2').child('n').val() === $n && newData.parent().parent().child('pass').child(auth.uid).child('2').child('t').val() === now) || (newData.parent().parent().child('pass').child(auth.uid).child('3').child('n').val() === $n && newData.parent().parent().child('pass').child(auth.uid).child('3').child('t').val() === now))) || (!newData.exists() && (!data.exists() || data.val() < now - 86400000 || ((root.child('tally').child('pass').child(auth.uid).child('0').child('n').val() === $n && root.child('tally').child('pass').child(auth.uid).child('0').child('t').val() === data.val()) || (root.child('tally').child('pass').child(auth.uid).child('1').child('n').val() === $n && root.child('tally').child('pass').child(auth.uid).child('1').child('t').val() === data.val()) || (root.child('tally').child('pass').child(auth.uid).child('2').child('n').val() === $n && root.child('tally').child('pass').child(auth.uid).child('2').child('t').val() === data.val()) || (root.child('tally').child('pass').child(auth.uid).child('3').child('n').val() === $n && root.child('tally').child('pass').child(auth.uid).child('3').child('t').val() === data.val())))))",
+          ".validate": "$n.matches(/^([0-9]|[1-9][0-9]|1[01][0-9])$/)"
+        }
+      },
+      "pass": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          "$k": {
+            ".write": "auth != null && auth.uid === $uid && newData.exists() && !root.child('tally').child('seats').child(newData.child('n').val()).exists() && newData.parent().parent().parent().child('seats').child(newData.child('n').val()).val() === now && (!data.exists() || root.child('tally').child('seats').child(data.child('n').val()).val() !== data.child('t').val())",
+            ".validate": "$k.matches(/^[0-3]$/) && newData.hasChildren(['n', 't'])",
+            "n": {
+              ".validate": "newData.isString()"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "c": {
+        ".read": "auth != null",
+        "now": {
+          ".write": "auth != null && newData.parent().child('at').val() === now"
+        },
+        "at": {
+          ".write": "auth != null && newData.val() === now && newData.parent().child('now').val() === ((root.child('tally').child('seats/0').exists() ? 1 : 0) + (root.child('tally').child('seats/1').exists() ? 1 : 0) + (root.child('tally').child('seats/2').exists() ? 1 : 0) + (root.child('tally').child('seats/3').exists() ? 1 : 0) + (root.child('tally').child('seats/4').exists() ? 1 : 0) + (root.child('tally').child('seats/5').exists() ? 1 : 0) + (root.child('tally').child('seats/6').exists() ? 1 : 0) + (root.child('tally').child('seats/7').exists() ? 1 : 0) + (root.child('tally').child('seats/8').exists() ? 1 : 0) + (root.child('tally').child('seats/9').exists() ? 1 : 0) + (root.child('tally').child('seats/10').exists() ? 1 : 0) + (root.child('tally').child('seats/11').exists() ? 1 : 0) + (root.child('tally').child('seats/12').exists() ? 1 : 0) + (root.child('tally').child('seats/13').exists() ? 1 : 0) + (root.child('tally').child('seats/14').exists() ? 1 : 0) + (root.child('tally').child('seats/15').exists() ? 1 : 0) + (root.child('tally').child('seats/16').exists() ? 1 : 0) + (root.child('tally').child('seats/17').exists() ? 1 : 0) + (root.child('tally').child('seats/18').exists() ? 1 : 0) + (root.child('tally').child('seats/19').exists() ? 1 : 0) + (root.child('tally').child('seats/20').exists() ? 1 : 0) + (root.child('tally').child('seats/21').exists() ? 1 : 0) + (root.child('tally').child('seats/22').exists() ? 1 : 0) + (root.child('tally').child('seats/23').exists() ? 1 : 0) + (root.child('tally').child('seats/24').exists() ? 1 : 0) + (root.child('tally').child('seats/25').exists() ? 1 : 0) + (root.child('tally').child('seats/26').exists() ? 1 : 0) + (root.child('tally').child('seats/27').exists() ? 1 : 0) + (root.child('tally').child('seats/28').exists() ? 1 : 0) + (root.child('tally').child('seats/29').exists() ? 1 : 0) + (root.child('tally').child('seats/30').exists() ? 1 : 0) + (root.child('tally').child('seats/31').exists() ? 1 : 0) + (root.child('tally').child('seats/32').exists() ? 1 : 0) + (root.child('tally').child('seats/33').exists() ? 1 : 0) + (root.child('tally').child('seats/34').exists() ? 1 : 0) + (root.child('tally').child('seats/35').exists() ? 1 : 0) + (root.child('tally').child('seats/36').exists() ? 1 : 0) + (root.child('tally').child('seats/37').exists() ? 1 : 0) + (root.child('tally').child('seats/38').exists() ? 1 : 0) + (root.child('tally').child('seats/39').exists() ? 1 : 0) + (root.child('tally').child('seats/40').exists() ? 1 : 0) + (root.child('tally').child('seats/41').exists() ? 1 : 0) + (root.child('tally').child('seats/42').exists() ? 1 : 0) + (root.child('tally').child('seats/43').exists() ? 1 : 0) + (root.child('tally').child('seats/44').exists() ? 1 : 0) + (root.child('tally').child('seats/45').exists() ? 1 : 0) + (root.child('tally').child('seats/46').exists() ? 1 : 0) + (root.child('tally').child('seats/47').exists() ? 1 : 0) + (root.child('tally').child('seats/48').exists() ? 1 : 0) + (root.child('tally').child('seats/49').exists() ? 1 : 0) + (root.child('tally').child('seats/50').exists() ? 1 : 0) + (root.child('tally').child('seats/51').exists() ? 1 : 0) + (root.child('tally').child('seats/52').exists() ? 1 : 0) + (root.child('tally').child('seats/53').exists() ? 1 : 0) + (root.child('tally').child('seats/54').exists() ? 1 : 0) + (root.child('tally').child('seats/55').exists() ? 1 : 0) + (root.child('tally').child('seats/56').exists() ? 1 : 0) + (root.child('tally').child('seats/57').exists() ? 1 : 0) + (root.child('tally').child('seats/58').exists() ? 1 : 0) + (root.child('tally').child('seats/59').exists() ? 1 : 0) + (root.child('tally').child('seats/60').exists() ? 1 : 0) + (root.child('tally').child('seats/61').exists() ? 1 : 0) + (root.child('tally').child('seats/62').exists() ? 1 : 0) + (root.child('tally').child('seats/63').exists() ? 1 : 0) + (root.child('tally').child('seats/64').exists() ? 1 : 0) + (root.child('tally').child('seats/65').exists() ? 1 : 0) + (root.child('tally').child('seats/66').exists() ? 1 : 0) + (root.child('tally').child('seats/67').exists() ? 1 : 0) + (root.child('tally').child('seats/68').exists() ? 1 : 0) + (root.child('tally').child('seats/69').exists() ? 1 : 0) + (root.child('tally').child('seats/70').exists() ? 1 : 0) + (root.child('tally').child('seats/71').exists() ? 1 : 0) + (root.child('tally').child('seats/72').exists() ? 1 : 0) + (root.child('tally').child('seats/73').exists() ? 1 : 0) + (root.child('tally').child('seats/74').exists() ? 1 : 0) + (root.child('tally').child('seats/75').exists() ? 1 : 0) + (root.child('tally').child('seats/76').exists() ? 1 : 0) + (root.child('tally').child('seats/77').exists() ? 1 : 0) + (root.child('tally').child('seats/78').exists() ? 1 : 0) + (root.child('tally').child('seats/79').exists() ? 1 : 0) + (root.child('tally').child('seats/80').exists() ? 1 : 0) + (root.child('tally').child('seats/81').exists() ? 1 : 0) + (root.child('tally').child('seats/82').exists() ? 1 : 0) + (root.child('tally').child('seats/83').exists() ? 1 : 0) + (root.child('tally').child('seats/84').exists() ? 1 : 0) + (root.child('tally').child('seats/85').exists() ? 1 : 0) + (root.child('tally').child('seats/86').exists() ? 1 : 0) + (root.child('tally').child('seats/87').exists() ? 1 : 0) + (root.child('tally').child('seats/88').exists() ? 1 : 0) + (root.child('tally').child('seats/89').exists() ? 1 : 0) + (root.child('tally').child('seats/90').exists() ? 1 : 0) + (root.child('tally').child('seats/91').exists() ? 1 : 0) + (root.child('tally').child('seats/92').exists() ? 1 : 0) + (root.child('tally').child('seats/93').exists() ? 1 : 0) + (root.child('tally').child('seats/94').exists() ? 1 : 0) + (root.child('tally').child('seats/95').exists() ? 1 : 0) + (root.child('tally').child('seats/96').exists() ? 1 : 0) + (root.child('tally').child('seats/97').exists() ? 1 : 0) + (root.child('tally').child('seats/98').exists() ? 1 : 0) + (root.child('tally').child('seats/99').exists() ? 1 : 0) + (root.child('tally').child('seats/100').exists() ? 1 : 0) + (root.child('tally').child('seats/101').exists() ? 1 : 0) + (root.child('tally').child('seats/102').exists() ? 1 : 0) + (root.child('tally').child('seats/103').exists() ? 1 : 0) + (root.child('tally').child('seats/104').exists() ? 1 : 0) + (root.child('tally').child('seats/105').exists() ? 1 : 0) + (root.child('tally').child('seats/106').exists() ? 1 : 0) + (root.child('tally').child('seats/107').exists() ? 1 : 0) + (root.child('tally').child('seats/108').exists() ? 1 : 0) + (root.child('tally').child('seats/109').exists() ? 1 : 0) + (root.child('tally').child('seats/110').exists() ? 1 : 0) + (root.child('tally').child('seats/111').exists() ? 1 : 0) + (root.child('tally').child('seats/112').exists() ? 1 : 0) + (root.child('tally').child('seats/113').exists() ? 1 : 0) + (root.child('tally').child('seats/114').exists() ? 1 : 0) + (root.child('tally').child('seats/115').exists() ? 1 : 0) + (root.child('tally').child('seats/116').exists() ? 1 : 0) + (root.child('tally').child('seats/117').exists() ? 1 : 0) + (root.child('tally').child('seats/118').exists() ? 1 : 0) + (root.child('tally').child('seats/119').exists() ? 1 : 0))"
+        },
+        "up": {
+          "$m": {
+            ".write": "auth != null && newData.parent().parent().child('at').val() === now && ((!data.exists() && newData.isString() && newData.parent().parent().parent().child('marks').child(newData.val()).child('m').val() === $m && newData.parent().parent().parent().child('marks').child(newData.val()).child('t').val() === now && (($m === '25' && newData.parent().parent().child('now').val() >= 25) || ($m === '50' && newData.parent().parent().child('now').val() >= 50) || ($m === '75' && newData.parent().parent().child('now').val() >= 75) || ($m === '100' && (newData.parent().parent().child('now').val() >= 100 || (newData.parent().parent().child('now').val() >= 50 && root.child('waiting').child(newData.parent().parent().parent().child('marks').child(newData.val()).child('w').val()).child('t').val() > now - 45000))))) || (data.exists() && !newData.exists() && (($m === '25' && newData.parent().parent().child('now').val() <= 20) || ($m === '50' && newData.parent().parent().child('now').val() <= 45) || ($m === '75' && newData.parent().parent().child('now').val() <= 70) || ($m === '100' && (newData.parent().parent().child('now').val() <= 45 || (newData.parent().parent().child('now').val() <= 85 && root.child('tally').child('marks').child(data.val()).child('t').val() < now - 3600000))))))"
+          }
+        }
+      },
+      "marks": {
+        "$id": {
+          ".write": "auth != null && !data.exists() && newData.child('m').isString() && !root.child('tally').child('c/up').child(newData.child('m').val()).exists() && newData.parent().parent().child('c/up').child(newData.child('m').val()).val() === $id",
+          ".validate": "newData.hasChildren(['m', 't']) && $id.matches(/^[A-Za-z0-9]{20}$/)",
+          "m": {
+            ".validate": "newData.val().matches(/^(25|50|75|100)$/)"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "w": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9]$/)"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        ".read": "auth != null && auth.uid === 'OWNER_ID'"
+      }
     }
   }
 }

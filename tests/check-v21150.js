@@ -12,6 +12,10 @@ const open = []; (function walk(o, p) { Object.keys(o).forEach(k => { if (k === 
 check("nothing is open to somebody without an id, but one user name at a time: " + open.join(", "), open.join() === "usernames/$name/.read");
 check("no list can be read whole", ["usernames", "friendCodes", "presence", "users", "rooms"].every(k => !R[k][".read"]) && !R[".read"] && !R[".write"]);
 check("the unused sign-in hand-over place stays out of the rules", !R.linkHandoffs);
+// v2.181.0: the busy times. The file here says OWNER_ID; the real id stands in Firebase only, never in this public repository.
+const T = R.tally || {}, marks = T.marks || {};
+check("the busy times are read by the owner alone, and the id isn't in this file", marks[".read"] === "auth != null && auth.uid === 'OWNER_ID'" && !/auth\.uid === '(?!OWNER_ID')/.test(JSON.stringify(R)));
+check("a mark holds a number and a time, nothing about who, and nobody changes one", Object.keys(marks.$id || {}).sort().join() === "$other,.validate,.write,m,t,w" && marks.$id.$other[".validate"] === false && /!data\.exists\(\)/.test(marks.$id[".write"]));
 check("old private messages are closed", !R.dms && !R.users.$uid.dmIndex);
 check("a guest id can't write an account, a user name, a friend code or presence", [R.users.$uid, R.usernames.$name, R.friendCodes.$code, R.presence.$uid].every(n => /sign_in_provider !== 'anonymous'/.test(n[".write"])));
 check("a room is changed by the people in it", /data\.child\('players'\)\.child\(auth\.uid\)\.exists\(\)/.test(R.rooms.$roomCode[".write"]));
