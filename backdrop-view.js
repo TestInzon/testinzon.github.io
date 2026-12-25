@@ -47,7 +47,7 @@
     var link = function(h){ return '<link rel="stylesheet" href="' + h + '">'; }, a = root.getAttribute("data-theme");
     return '<!doctype html><html lang="' + esc(root.getAttribute("lang") || "en") + '"' + (a ? ' data-theme="' + esc(a) + '"' : "") + (look ? ' data-backdrop="' + look + '"' : "") + '><head><meta charset="utf-8">' +
       link(FONTS) + STYLES.concat(OWN[of] || []).map(function(f){ return link(f + ".css" + V); }).join("") +
-      "<style>html,body{overflow:hidden!important}body.game-page .game-bg{animation:none!important}</style></head>" +
+      "<style>html,body{overflow:hidden!important;scrollbar-gutter:auto!important}body.game-page .game-bg{animation:none!important}</style></head>" +
       '<body class="game-page ' + PAGE[of] + '" inert><div class="game-bg"></div><div id="sdHero"><div class="logo-band with-word"><span class="logo-band-word">' + esc(RRG.gameName(of)) + '</span></div></div>' +
       '<div id="stageRoot" data-stage="setup" data-layout="single"><div id="stageMain">' + first(of) + "</div></div></body></html>";
   }

@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.305.0] — 2026-12-26 AEDT — Backgrounds, "In the game": no strip at the right edge on a computer
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.291.0, seen when it was opened on Test. **Files:** backdrop-view.js, tests/check-v22910.js. No Firebase change.
+
+- On a computer the game's frame kept eight pixels free for a scroll bar it never shows, and the picture under it looked through there.
+
 ## 🚀 [2.304.0] — 2026-12-26 AEDT — Stamp the Word: a badge for everybody after each round
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "also after each round they should receive the little badges". **Files:** round-badges.js (NEW, the landing both games share), stamp-titles.js (NEW, who gets which), stamp.html, fast-victorious.html, app.css, app-common.js, badges/str_*.svg (15, NEW), tools/build-badges.js, tests/check-v23040.js (NEW), tests/lands.mjs, tests/check-v2910.js, tests/check-v22730.js, tests/check-v2-scripts.js. No Firebase change.

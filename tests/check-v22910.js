@@ -59,6 +59,7 @@ check("covers the screen, also under a sliding address bar", /\.bdv\{[^}]*inset:
 check("nothing flies: a fade and a small scale, none with less movement", /transform:scale\(\.97\)/.test(css) && !/view-transition-name/.test(js + css) && /prefers-reduced-motion: reduce\)\{ \.bdv, \.bdv-pic/.test(css));
 check("no script runs in the game's frame", /setAttribute\("sandbox", "allow-same-origin"\)/.test(js) && !/allow-scripts/.test(js));
 
+check("the frame keeps no strip free for a scroll bar (the picture under it looked through there on Test)", /html,body\{overflow:hidden!important;scrollbar-gutter:auto!important\}/.test(js));
 // In the game: held against the pages themselves
 const pages = { showdown: "fast-victorious.html", stamp: "stamp.html", impostor: "impostor.html" }, cls = vm.runInNewContext("(" + /PAGE = (\{[^}]*\})/.exec(js)[1] + ")"), styles = vm.runInNewContext(/STYLES = (\[[^\]]*\])/.exec(js)[1]), own = vm.runInNewContext("(" + /OWN = (\{[^}]*\})/.exec(js)[1] + ")");
 Object.keys(pages).forEach(g => {
