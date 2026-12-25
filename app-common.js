@@ -3349,11 +3349,12 @@ const RRG_STRINGS = {
   "pw.errShort":    { en: "That password is too short. Use at least 8 characters.", ko: "비밀번호가 너무 짧아요. 8자 이상으로 정해 주세요." },
   "pw.errCommon":   { en: "That password is one of the first anybody would guess. Please choose another.", ko: "누구나 먼저 떠올릴 비밀번호예요. 다른 것으로 정해 주세요." },
   "pw.errIsEmail":  { en: "That password is too close to your email. Please choose another.", ko: "이메일과 너무 비슷한 비밀번호예요. 다른 것으로 정해 주세요." },
-  "pw.errMismatch": { en: "That email and password don't go together. Check both. If you joined with Google, use the Google button. If you never set a password, set one with the link below.", ko: "이메일과 비밀번호가 맞지 않아요. 둘 다 확인해 주세요. Google로 가입했다면 Google 버튼을 쓰고, 비밀번호를 만든 적이 없다면 아래 링크로 정해 주세요." },
+  "pw.errMismatch": { en: "That email and password don't go together. Check both. If you've ever used the Google button here, use it again: it may have switched off an older password. Or set a new password with the link below.", ko: "이메일과 비밀번호가 맞지 않아요. 둘 다 확인해 주세요. 여기서 Google 버튼을 쓴 적이 있다면 예전 비밀번호가 꺼졌을 수 있으니 Google 버튼으로 로그인하세요. 아래 링크로 새 비밀번호를 정해도 돼요." },
   "pw.errExists":   { en: "That email already has an account, and this isn't its password. Sign in with the right one, use the Google button, or set a new password below.", ko: "이미 계정이 있는 이메일인데, 비밀번호가 달라요. 맞는 비밀번호로 로그인하거나, Google 버튼을 쓰거나, 아래에서 새 비밀번호를 정해 주세요." },
   "pw.errManyTries": { en: "Too many tries. Wait a few minutes, or set a new password.", ko: "시도가 너무 많았어요. 몇 분 기다리거나 새 비밀번호를 정해 주세요." },
   "pw.errManyNew":  { en: "Many people on this network have just joined, so new accounts are paused for up to an hour. Switch between Wi-Fi and mobile data and try again, or go back and continue as a guest. You can make it an account later.", ko: "이 네트워크에서 방금 많은 분이 가입해서 새 계정이 길게는 한 시간쯤 멈췄어요. 와이파이와 모바일 데이터를 바꿔서 다시 시도하거나, 뒤로 가서 게스트로 계속하세요. 계정은 나중에 만들 수 있어요." },
   "pw.errManyMail": { en: "No more of these emails can go out for now. Try again tomorrow, or use the Google button if your address is a Google one.", ko: "지금은 이 이메일을 더 보낼 수 없어요. 내일 다시 시도하거나, Google 주소라면 Google 버튼을 써 주세요." },
+  "pw.errManyConfirm": { en: "No more of these emails can go out for now. Nothing waits for it, so try again tomorrow.", ko: "지금은 이 이메일을 더 보낼 수 없어요. 급한 일이 아니니 내일 다시 시도해 주세요." },
   "pw.errDisabled": { en: "This account has been disabled. Please get in touch if you think that's a mistake.", ko: "비활성화된 계정이에요. 잘못된 것 같으면 문의해 주세요." },
   "pw.oldLink":     { en: "Sign-in links by email have ended. Your account is still here: use the Google button, or set a password with the link below.", ko: "이메일 로그인 링크는 이제 쓰지 않아요. 계정은 그대로 있어요. Google 버튼을 쓰거나 아래 링크로 비밀번호를 정해 주세요." },
   "pw.errNetwork":  { en: "The connection dropped. Check you're online and try again.", ko: "연결이 끊겼어요. 온라인인지 확인하고 다시 시도해 주세요." },
@@ -3369,7 +3370,12 @@ const RRG_STRINGS = {
   "pw.backSignIn":  { en: "← Back to sign in", ko: "← 로그인으로 돌아가기" },
   "pw.useNew":      { en: "Sign in with your new password.", ko: "새 비밀번호로 로그인하세요." },
   "pw.linkGoogle":  { en: "{email} already has an account here. Sign in with its password once, and Google is connected to it: same name, same progress.", ko: "{email}은 이미 여기에 계정이 있어요. 그 비밀번호로 한 번 로그인하면 Google이 연결돼요. 이름도 진도도 그대로예요." },
-  "pw.confirmNote": { en: "We've sent an email to {email} to confirm it's yours. No rush, you can play now.", ko: "{email}로 본인 확인 이메일을 보냈어요. 급하지 않으니 지금 바로 플레이하세요." },
+  "pw.askH":        { en: "Is this your email?", ko: "이 이메일이 맞나요?" },
+  "pw.askWhy":      { en: "You'll sign in with it. If you forget your password, the link for a new one goes there.", ko: "로그인할 때 쓰는 주소예요. 비밀번호를 잊으면 새로 정하는 링크도 이리로 가요." },
+  "pw.askYes":      { en: "Yes, create my account", ko: "맞아요, 계정 만들기" },
+  "pw.askNo":       { en: "No, change it", ko: "아니요, 고칠게요" },
+  "pw.askMean":     { en: "Did you mean {email}?", ko: "혹시 {email}인가요?" },
+  "pw.doneMail":    { en: "Next time, sign in with {email}.", ko: "다음에는 {email}로 로그인하세요." },
   "pw.confirmed":   { en: "Your email is confirmed.", ko: "이메일이 확인됐어요." },
   "pw.panelH":      { en: "Password", ko: "비밀번호" },
   "pw.panelSet":    { en: "Set a password to sign in with your email too. Google checks it's you first.", ko: "비밀번호를 정하면 이메일로도 로그인할 수 있어요. 먼저 Google이 본인인지 확인해요." },
@@ -3380,9 +3386,10 @@ const RRG_STRINGS = {
   "pw.changeBtn":   { en: "Change password", ko: "비밀번호 바꾸기" },
   "pw.saved":       { en: "Saved. Use it with your email from now on.", ko: "저장했어요. 이제 이메일과 함께 쓰세요." },
   "pw.linkSent":    { en: "The link is on its way to {email}. After you've chosen a password, sign in again with it.", ko: "{email}로 링크를 보냈어요. 비밀번호를 정한 뒤 그걸로 다시 로그인하세요." },
-  "pw.unconfirmed": { en: "This email isn't confirmed yet. Open the link we sent you.", ko: "아직 확인되지 않은 이메일이에요. 보내 드린 링크를 열어 주세요." },
+  "pw.unconfirmed": { en: "Confirming this email keeps your password working if you ever use the Google button too.", ko: "이 이메일을 확인해 두면 나중에 Google 버튼을 써도 비밀번호를 계속 쓸 수 있어요." },
+  "pw.sendConfirm": { en: "Email me a link to confirm", ko: "확인 링크 받기" },
   "pw.sendAgain":   { en: "Send it again", ko: "다시 보내기" },
-  "pw.sentAgain":   { en: "Sent. Look in your spam folder too.", ko: "보냈어요. 스팸함도 확인해 주세요." },
+  "pw.sentConfirm": { en: "Sent. Open the link in that email, then come back here.", ko: "보냈어요. 이메일의 링크를 연 뒤 여기로 돌아오세요." },
   /* ── home page (home.html) ── */
   // v2.32.0: "home.tagline" is REMOVED with the line itself —
   // The owner's call, 22 Dec 2026: with Profile and Friends on pages
@@ -5815,12 +5822,32 @@ RRG.saveProfile = async function(data){
   return true;
 };
 RRG.validEmail = function(email){ return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email); };
+// v2.198.0: one slip away from a mail service many people use (gmial.com,
+// naver.con)? Then the address it was probably meant to be, otherwise "".
+const RRG_MAIL_HOSTS = "gmail.com naver.com hanmail.net daum.net kakao.com nate.com outlook.com hotmail.com icloud.com yahoo.com".split(" ");
+const RRG_MAIL_REAL = "mail.com ymail.com email.com gmx.com live.com";
+RRG.emailMeant = function(email){
+  const at = String(email).lastIndexOf("@"), who = email.slice(0, at + 1), host = email.slice(at + 1).toLowerCase();
+  if (at < 1 || RRG_MAIL_HOSTS.indexOf(host) !== -1 || RRG_MAIL_REAL.split(" ").indexOf(host) !== -1) return "";
+  const known = { "hanmail.com": "hanmail.net", "daum.com": "daum.net", "naver.net": "naver.com" }[host];
+  if (known) return who + known;
+  // one letter missing, added, wrong, or two swapped
+  const slip = function(a, b){
+    let i = 0; while (i < a.length && a[i] === b[i]) i++;
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1) ||
+      (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  };
+  const hit = RRG_MAIL_HOSTS.filter(function(h){ return slip(host, h); })[0];
+  return hit ? who + hit : "";
+};
 // ── Email and password (v2.119.0) ──
 // The owner, 25 Dec 2026: "set up a password way to get in" without Google.
 // Firebase's free plan sends five sign-in links a day for the whole site, so
 // the sixth person waited for an email that never came. A password account
-// needs no email: the confirmation (1,000 a day) and the forgotten-password
-// link (150 a day) come on top, and nobody waits for them.
+// needs no email. The forgotten-password link (150 a day) goes out when it is
+// asked for, and so does the confirmation (1,000 a day), from Account. Signing
+// up sends nothing since v2.198.0: the owner's landed in spam, and nobody needs
+// it to play. The address is shown back before the account is made instead.
 // One address is one account. Firebase itself refuses a second one, and the
 // site then offers the ways into the first. What the page says never tells
 // whether an address has an account, but for "already has an account" when
@@ -5837,14 +5864,14 @@ RRG.passwordProblem = function(password, email){
   if (who.length > 2 && (low === who || low === String(email).toLowerCase() || low.replace(/[\d!.]+$/, "") === who)) return "pw.errIsEmail";
   return "";
 };
-// What went wrong, in words that say what to do. doing: create, signin, reset, change.
+// What went wrong, in words that say what to do. doing: create, signin, reset, confirm, change.
 RRG.passwordErrorKey = function(err, doing){
   const code = String((err && err.code) || ""), text = code + " " + String((err && err.message) || "");
   if (/network-request-failed/.test(code)) return "pw.errNetwork";
   if (/invalid-email|missing-email/.test(code)) return "signin.enterEmail";
   if (/weak-password|password-does-not-meet/.test(code)) return "pw.errShort";
   if (/user-disabled/.test(code)) return "pw.errDisabled";
-  if (/too-many|quota|exceed/i.test(text)) return doing === "create" ? "pw.errManyNew" : doing === "reset" ? "pw.errManyMail" : "pw.errManyTries";
+  if (/too-many|quota|exceed/i.test(text)) return doing === "create" ? "pw.errManyNew" : doing === "reset" ? "pw.errManyMail" : doing === "confirm" ? "pw.errManyConfirm" : "pw.errManyTries";
   if (/invalid-credential|invalid-login|wrong-password|user-not-found|user-mismatch/i.test(text)) return doing === "change" ? "pw.errCurrent" : "pw.errMismatch";
   return "pw.errOther";
 };
@@ -5875,6 +5902,9 @@ RRG.watchConfirmed = function(waiting, done){
   window.addEventListener("pageshow", back);
   const timer = setInterval(function(){ if (over || Date.now() > until) clearInterval(timer); else look(15000); }, 5000);
 };
+// Confirming is offered on Account, never asked for. What it is good for:
+// Firebase drops the password of an address nobody confirmed when Google signs
+// in with that address (it can't tell the owner from somebody who typed it).
 RRG.sendConfirmEmail = async function(){
   const user = RRG._auth && RRG._auth.currentUser;
   if (!user || user.isAnonymous || !user.email) return false;
@@ -5892,8 +5922,6 @@ RRG.signUpWithPassword = async function(email, password){
     const again = await RRG.signInWithPassword(email, password);
     return again.status === "signed-in" ? again : { status: "exists", key: again.key === "pw.errMismatch" ? "pw.errExists" : again.key };
   }
-  // Nobody waits for the confirmation, and a full mailbox quota stops nobody.
-  RRG.sendConfirmEmail().catch(function(){});
   return { status: "created" };
 };
 RRG.signInWithPassword = async function(email, password){

@@ -483,6 +483,11 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .ob-two{ display:flex; gap:10px; } .ob-two > .primary{ flex-grow:1.5 !important; } .ob-two > .ob-wide{ flex:1 1 0; min-width:0; padding-left:10px; padding-right:10px; }
 .ob-tell{ background:var(--accent-tint); border:1px solid var(--accent-border); border-radius:var(--radius-3); padding:10px 14px; margin-bottom:12px; font-size:.95rem; overflow-wrap:anywhere; }
 .ob-step form + .ob-tell{ margin-top:14px; margin-bottom:0; }
+.ob-ask{ margin-top:var(--space-4); background:var(--accent-tint); border-radius:var(--radius-3); padding:var(--space-4); outline:none; scroll-margin:var(--space-4); }
+.ob-ask h3{ margin:0; font-size:1rem; }
+.ob-ask-mail{ margin:var(--space-2) 0; font-size:1.2rem; font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
+.ob-ask .ob-wide{ margin-top:var(--space-3); overflow-wrap:anywhere; word-break:keep-all; }
+.ob-step.asking #pwGoBtn, .ob-step.asking #emailError, .ob-step.asking #pwHint, .ob-step.asking > .ob-textbtn{ display:none; }
 .pw-form{ max-width:420px; } .pw-form .field{ margin-top:12px; } .pw-form .btn-row{ margin-top:14px; }
 .ob-mail{ font-size:2.7rem; text-align:center; line-height:1.1; }
 .ob-checks{ list-style:none; margin:10px 0 2px; font-size:.92rem; }

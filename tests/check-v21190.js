@@ -28,7 +28,7 @@ const no = code => async () => { throw { code }; };
     .forEach(([p, want]) => check("password “" + p + "” → " + (want || "fine"), R.passwordProblem(p, "Graceful@example.com") === want));
   // nobody waits for an email to join
   let r = await R.signUpWithPassword("a@example.com", "seven golden lamps"); await new Promise(z => setTimeout(z, 5));
-  check("joining works even when no confirmation can be sent", r.status === "created" && calls.join() === "create,confirm:ko");
+  check("joining sends no email at all", r.status === "created" && calls.join() === "create");
   r = await world({ createUserWithEmailAndPassword: no("auth/email-already-in-use") }).signUpWithPassword("a@example.com", "x");
   check("joining again with the right password signs in", r.status === "signed-in");
   r = await world({ createUserWithEmailAndPassword: no("auth/email-already-in-use"), signInWithEmailAndPassword: no("auth/invalid-credential") }).signUpWithPassword("a@example.com", "x");

@@ -13,8 +13,7 @@ const app = read("app-common.js"), index = read("index.html"), acct = read("acco
 
 // ── Where an email is announced ──
 const near = (s, a, b, len) => { const i = s.indexOf(a); return i >= 0 && s.slice(i, i + len).includes(b); };
-check("the last sign-up screen says who it's from and to look in spam", near(index, 'id="doneConfirmNote"', 'id="doneSpamNote" data-i18n="pw.spam"', 200) && /\$\("doneSpamNote"\)\.classList\.toggle\("hidden", !flow\.confirmEmail\)/.test(index));
-check("so does the reminder on Account", near(acct, 'data-i18n="pw.unconfirmed"', 'data-i18n="pw.spam"', 200));
+check("Account does, once one has been asked for", near(acct, 'id="confirmStatus"', 'class="note hidden" id="confirmSpam" data-i18n="pw.spam"', 200) && /await RRG\.sendConfirmEmail\(\);[\s\S]{0,80}\$\("confirmSpam"\)\.classList\.remove\("hidden"\)/.test(acct));
 check("and the new-password step", near(index, 'id="resetDone"', 'data-i18n="pw.spam"', 200));
 const row = k => (app.match(new RegExp('"' + k.replace(".", "\\.") + '":\\s*\\{ en: "([^"]+)", ko: "([^"]+)"')) || []).slice(1);
 const spam = row("pw.spam"); check("in both languages, with the sender's address", spam.length === 2 && spam.every(s => s.includes("noreply@thirteen-pages-project.firebaseapp.com")) && /spam/.test(spam[0]) && /스팸/.test(spam[1]));
@@ -50,7 +49,7 @@ check("nothing from the address is shown", !JSON.stringify(open("?did=%3Cb%3Ehi&
   verified = true; now += 16000; tick(); await settle(); check("in view all along, it notices too, and says it once", said === 1);
   const r = reloads; now += 16000; tick(); on.focus(); await settle(); check("then it stops", reloads === r && said === 1 && cleared);
   user.emailVerified = verified = false; cleared = false; vm.runInNewContext(watch, c); c.RRG.watchConfirmed(() => true, () => said++); now += 11 * 60000; tick(); check("it doesn't ask for ever", cleared);
-  check("Account and the last sign-up screen both watch", /RRG\.watchConfirmed\(/.test(acct) && /RRG\.watchConfirmed\(/.test(index));
+  check("Account watches", /RRG\.watchConfirmed\(/.test(acct));
   check("no other page needs it", !fs.readdirSync(root).filter(f => /\.html$/.test(f) && !/^(account|index)\.html$/.test(f)).some(f => /pw\.unconfirmed/.test(read(f))));
   console.log("check-v21770: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);
 })();

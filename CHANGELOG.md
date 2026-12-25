@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.198.0] — 2026-12-25 AEDT — Signing up sends no email; it shows your address back instead
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: the confirmation landed in spam again, under the new name too, and nobody needs it to play. **Files:** index.html, account.html, app-common.js, app.css, tests/limits.js, tests/check-v21980.js (new), check-v21190.js, check-v21770.js. EN + KO. No Firebase change.
+
+- **Sign-up:** nothing is emailed. Before the account is made the page asks "Is this your email?" with the address in large letters; one tap changes it. A common slip (gmial.com, naver.con) gets "Did you mean ...?", and one tap puts it right. A second Enter doesn't skip the question. The last screen says what to sign in with next time.
+- **Why before and not after:** Firebase only changes an account's address through an email to the new one, so a slip has to be caught while there is no account yet.
+- **Account:** instead of "Open the link we sent you", one calm line says what confirming is good for, with a button that sends the email when asked. The spam hint shows then. When the day's emails are used up it says to try tomorrow.
+- **What confirming is good for:** when somebody signs in with Google on an address nobody has confirmed, Firebase keeps the account but switches off its password. It can't tell the owner from somebody who typed the address. The message for a wrong password now says so, with both ways on: the Google button, or a new password.
+- The email for a new password stays as it was, with its spam hint.
+
 ## 🚀 [2.197.0] — 2026-12-25 AEDT — A name stays with its car while two cars pass
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.196.0). **Asked by:** the owner, 25 Dec 2026: to be "visible to each other", and to stress test the games "as much as we can". Found in a real room of four on Test. **Files:** race-bar.js, tests/check-v21970.js (NEW), check-v2592. No Firebase change.

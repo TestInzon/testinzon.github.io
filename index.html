@@ -35,11 +35,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.197.0">
-<link rel="stylesheet" href="status.css?v=2.197.0">
-<link rel="stylesheet" href="icons.css?v=2.197.0">
-<script src="icons.js?v=2.197.0"></script>
-<script src="ach-toast.js?v=2.197.0"></script>
+<link rel="stylesheet" href="app.css?v=2.198.0">
+<link rel="stylesheet" href="status.css?v=2.198.0">
+<link rel="stylesheet" href="icons.css?v=2.198.0">
+<script src="icons.js?v=2.198.0"></script>
+<script src="ach-toast.js?v=2.198.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -137,18 +137,18 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.197.0">
-<script src="nav-groups.js?v=2.197.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.198.0">
+<script src="nav-groups.js?v=2.198.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.197.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.197.0">
-<script src="sfx.js?v=2.197.0"></script>
-<script src="plain.js?v=2.197.0"></script>
-<script src="conn.js?v=2.197.0"></script>
-<script src="leave-seat.js?v=2.197.0"></script>
-<script src="tally.js?v=2.197.0"></script>
-<script src="liquid-glass.js?v=2.197.0" defer></script>
-<script src="visits.js?v=2.197.0" async></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.198.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.198.0">
+<script src="sfx.js?v=2.198.0"></script>
+<script src="plain.js?v=2.198.0"></script>
+<script src="conn.js?v=2.198.0"></script>
+<script src="leave-seat.js?v=2.198.0"></script>
+<script src="tally.js?v=2.198.0"></script>
+<script src="liquid-glass.js?v=2.198.0" defer></script>
+<script src="visits.js?v=2.198.0" async></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -216,6 +216,17 @@
         <p class="ob-hint" id="pwHint" data-i18n="pw.hint">At least 8 characters. A few words together are easy to remember.</p>
       </div>
       <p class="field-error" id="emailError" role="alert"></p>
+      <!-- v2.198.0: nothing is emailed at sign-up, so this is where a slip in the
+           address shows, before the account exists. Editing the field above
+           puts it away again. -->
+      <div class="ob-ask hidden" id="askBox" role="group" aria-labelledby="askH" tabindex="-1">
+        <h3 id="askH" data-i18n="pw.askH">Is this your email?</h3>
+        <p class="ob-ask-mail" id="askMail"></p>
+        <button type="button" class="primary ob-wide hidden" id="askMeanBtn"></button>
+        <p class="ob-hint" data-i18n="pw.askWhy">You'll sign in with it. If you forget your password, the link for a new one goes there.</p>
+        <button type="submit" class="primary ob-wide" id="askYesBtn" data-i18n="pw.askYes">Yes, create my account</button>
+        <button type="button" class="ob-wide" id="askNoBtn" data-i18n="pw.askNo">No, change it</button>
+      </div>
       <button type="submit" class="primary ob-wide" id="pwGoBtn" data-i18n="pw.signIn">Sign in</button>
     </form>
     <button type="button" class="ob-textbtn" id="pwForgotBtn" data-i18n="pw.forgot">Forgot or never set a password?</button>
@@ -302,8 +313,7 @@
     <p class="ob-sub" id="doneSub" data-i18n="signin.doneSubAcct">Your stats, personal trackers and friends will now be saved every time you play.</p>
     <p class="ob-done-code" id="doneCodeWrap"><span data-i18n="signin.friendCodeLine">Your friend code: </span><span class="friend-code" id="doneCode">------</span></p>
     <p class="ob-note" id="doneCodeNote" data-i18n="signin.doneCodeNote">Share your friend code so friends can add you.</p>
-    <p class="ob-note hidden" id="doneConfirmNote"></p>
-    <p class="ob-note hidden" id="doneSpamNote" data-i18n="pw.spam">It comes from noreply@thirteen-pages-project.firebaseapp.com. Look in your spam folder too.</p>
+    <p class="ob-note hidden" id="doneMailNote"></p>
     <p class="ob-note hidden" id="doneGuestNote" data-i18n="signin.doneGuestNote">You're playing as a guest — this profile lives on this device only. Sign in any time to save it forever.</p>
     <button type="button" class="primary ob-wide" id="doneHomeBtn" data-i18n="signin.goHome">Go to your homepage</button>
   </div>
@@ -311,13 +321,13 @@
   <p class="note u-center" id="flowStatus"></p>
 </div>
 
-<script src="firebase-config.js?v=2.197.0"></script>
+<script src="firebase-config.js?v=2.198.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.197.0"></script>
+<script src="safe.js?v=2.198.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.197.0"></script>
-<script src="app-common.js?v=2.197.0"></script>
+<script src="status.js?v=2.198.0"></script>
+<script src="app-common.js?v=2.198.0"></script>
 <script>
 "use strict";
 // ── Sign-in / entry page ──
@@ -329,7 +339,7 @@
 // signed-in player is never asked for email again (Firebase persistence).
 const flow = {
   mode: "account", step: "loading", profileStarted: false,
-  suppressRoute: false, routed: false, carousel: null, confirmEmail: ""
+  suppressRoute: false, routed: false, carousel: null, madeWith: ""
 };
 // ── Add-account mode (v2.13.0) ──
 // Settings' "Add account" stashes tp_add_slot and sends the player
@@ -599,14 +609,7 @@ async function finishProfile(){
   $("doneCodeWrap").classList.remove("hidden");
   $("doneCodeNote").classList.remove("hidden");
   $("doneGuestNote").classList.add("hidden");
-  $("doneConfirmNote").classList.toggle("hidden", !flow.confirmEmail);
-  $("doneSpamNote").classList.toggle("hidden", !flow.confirmEmail);   // v2.177.0: the owner's went to spam, and nothing here said to look there
-  $("doneConfirmNote").textContent = flow.confirmEmail ? RRG.t("pw.confirmNote", { email: flow.confirmEmail }) : "";
-  // v2.177.0: confirmed while they stood here: said in the same place.
-  if (flow.confirmEmail) RRG.watchConfirmed(function(){ return flow.step === "done"; }, function(){
-    $("doneConfirmNote").textContent = RRG.t("pw.confirmed");
-    $("doneSpamNote").classList.add("hidden");
-  });
+  paintDoneMail();
   showStep("done");
 }
 // ── Google sign-in (v2.5.16) ──
@@ -622,7 +625,7 @@ function showLinkGooglePanel(email){
 // ── Email and password (v2.119.0) ──
 // One form for both: "create" for somebody new, "signin" for the rest. Only
 // the heading, the button and what a password manager is told differ.
-let pwMode = "signin", pwTell = null, pwBusy = false;
+let pwMode = "signin", pwTell = null, pwBusy = false, pwAsked = "";
 const pwShow = RRG.wirePasswordShow($("pwShowBtn"), $("pwInput"));
 function setI18n(id, key){ $(id).setAttribute("data-i18n", key); }
 function tellEmail(key, params){ pwTell = key ? { key: key, params: params } : null; }
@@ -638,8 +641,34 @@ function paintEmailStep(){
   $("emailTell").textContent = pwTell ? RRG.t(pwTell.key, pwTell.params) : "";
   RRG.applyI18n($("stepEmail"));
 }
+// v2.198.0: the last screen says once more what to sign in with.
+function paintDoneMail(){
+  $("doneMailNote").classList.toggle("hidden", !flow.madeWith);
+  $("doneMailNote").textContent = flow.madeWith ? RRG.t("pw.doneMail", { email: flow.madeWith }) : "";
+}
+// "Is this your email?" stands where the button was, until it is answered or
+// the address is changed.
+function paintAsk(){
+  const mail = $("emailInput").value.trim(), meant = RRG.emailMeant(mail);
+  // a long address breaks before its @, not in the middle of ".com"
+  const put = function(id, text){ $(id).innerHTML = escapeHTML(text).replace("@", "<wbr>@"); };
+  put("askMail", mail);
+  $("askMeanBtn").classList.toggle("hidden", !meant);
+  put("askMeanBtn", meant ? RRG.t("pw.askMean", { email: meant }) : "");
+  $("askYesBtn").classList.toggle("primary", !meant);   // a likely slip: the corrected one is the main button
+}
+function showAsk(on){
+  $("stepEmail").classList.toggle("asking", on);
+  $("askBox").classList.toggle("hidden", !on);
+  if (!on) return;
+  paintAsk();
+  $("askBox").focus({ preventScroll: true });
+  $("askBox").scrollIntoView({ block: "nearest" });
+}
 function openEmailStep(mode){
   pwMode = mode;
+  pwAsked = "";
+  showAsk(false);
   $("emailError").textContent = "";
   $("googleError").textContent = "";
   paintEmailStep();
@@ -658,6 +687,8 @@ async function submitPassword(ev){
   if (!RRG.validEmail(email)) return pwFail("signin.enterEmail", "emailInput");
   const problem = pwMode === "create" ? RRG.passwordProblem(password, email) : password ? "" : "pw.errEmpty";
   if (problem) return pwFail(problem, "pwInput");
+  if (pwMode === "create" && pwAsked !== email){ pwAsked = email; showAsk(true); return; }
+  showAsk(false);
   pwBusy = true;
   $("pwGoBtn").disabled = true;
   // Routing waits while a Google sign-in put aside earlier is connected.
@@ -667,7 +698,7 @@ async function submitPassword(ev){
     if (res.status === "exists"){ openEmailStep("signin"); pwFail(res.key, "pwInput"); return; }
     if (res.status === "error"){ pwFail(res.key, res.key === "pw.errMismatch" ? "pwInput" : ""); return; }
     pwShow.hide();
-    if (res.status === "created") flow.confirmEmail = email;
+    if (res.status === "created") flow.madeWith = email;
     let link = "none";
     try { link = ADD_MODE ? "none" : await RRG.consumePendingGoogleLink(); } catch(e){}
     if (link !== "none"){
@@ -719,6 +750,9 @@ async function googleSignIn(){
 $("choiceSignInBtn").addEventListener("click", function(){ tellEmail(); openEmailStep("signin"); });
 $("choiceCreateBtn").addEventListener("click", function(){ tellEmail(); openEmailStep("create"); });
 $("pwForm").addEventListener("submit", submitPassword);
+$("emailInput").addEventListener("input", function(){ pwAsked = ""; showAsk(false); });
+$("askNoBtn").addEventListener("click", function(){ pwAsked = ""; showAsk(false); $("emailInput").focus(); });
+$("askMeanBtn").addEventListener("click", function(){ $("emailInput").value = pwAsked = RRG.emailMeant($("emailInput").value.trim()); showAsk(true); });
 $("pwModeBtn").addEventListener("click", function(){ tellEmail(); openEmailStep(pwMode === "create" ? "signin" : "create"); });
 $("pwForgotBtn").addEventListener("click", function(){
   $("resetEmailInput").value = $("emailInput").value.trim();
@@ -728,7 +762,7 @@ $("pwForgotBtn").addEventListener("click", function(){
 });
 $("resetForm").addEventListener("submit", submitReset);
 $("resetBackBtn").addEventListener("click", function(){ openEmailStep("signin"); });
-document.addEventListener("tp-lang-change", paintEmailStep);
+document.addEventListener("tp-lang-change", function(){ paintEmailStep(); paintAsk(); paintDoneMail(); });
 $("choiceGuestBtn").addEventListener("click", function(){ if (ADD_MODE) return; startProfileFlow("guest"); });
 $("addCancelBtn").addEventListener("click", function(){ RRG.cancelAdd(); rrgGo("home.html"); });
 $("emailBackBtn").addEventListener("click", function(){ showStep("choice"); });
