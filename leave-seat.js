@@ -1,0 +1,283 @@
+/* leave-seat.js — v2.173.0 · signing out leaves the room, and nothing
+   of the last person stays on the device
+   ─────────────────────────────────────────────────────────────────
+   The owner, 25 Dec 2026: "I've signed out of … one of my accounts … But
+   it still says at the top, return to session, even though I'm not signed
+   in." The room was remembered for the DEVICE (rrgActiveSession), with no
+   word of whose it was, and only leaving through the game cleared it. So
+   it outlived every way of signing out, and the seat stayed in the room
+   as a ghost. Now, for every page (Origin too, which has no app-common.js):
+   · Whose room it is counts. "Return to Session" shows, and a game goes
+     back in, only for the person whose seat it is (TPSeat.mine). A guest's
+     seat has an id of its own, so guests keep theirs.
+   · Whoever stops being the person on this device leaves the room first,
+     by the games' own rules: the seat is freed, a host hands over, an
+     empty room closes (TPSeat.leave, awaited before each sign-out).
+   · A sign-out made somewhere else (another tab, a session that ended by
+     itself, a guest signing in) is noticed as it happens. The last token
+     the person had, kept in memory only, still opens the door to leave by.
+   · Then what is theirs goes from the device (THEIRS, below). Sound, look
+     and language are the device's own and stay. A new key that belongs to
+     a person must be put on that list: tests/check-v21730.js fails for any
+     stored key it has not been told about.
+   A room is left with plain web requests, so it takes no place on the free
+   plan. No Firebase settings or rules change.
+
+     TPSeat.watch(auth, db, slot)   once, when the page's sign-in starts
+     TPSeat.page({ id, code, leave, quiet, reset })   a game page
+     TPSeat.leave(user, why, slot)  before a sign-out; a promise
+     TPSeat.mine()                  the record, if it is this person's
+     TPSeat.shows()                 may "Return to Session" show?
+     TPSeat.who()                   whose copies are these: a uid, or "" */
+(function(){
+  "use strict";
+  var KEY = "rrgActiveSession", NOTE = "tpSeatLeft", OF = "tp_of|", ID = /^[A-Za-z0-9]{28}$/;
+  // What belongs to the person, by where it is kept. "x*" = every key that starts with x.
+  var THEIRS = {
+    // the room and the round they were in (this tab)
+    room: ["rrgSeatToken", "impKey:*", "impDeal:*", "impMyClue", "sdRoundDraft", "sdSavedRooms", "stRoundLog", "stMatchLog"],
+    // invites on their way in or out, the passage they came to study, a guest on the way to an account (this tab)
+    tab: ["rrgCreateInvite", "rrgJoinInvite", "tpStudyPassage", "tpStampPractice", "rrgCementGuest", "rrgNoAutoHome"],
+    // the device: the invites they sent, a half-made Google link, and switches whose account copy comes back on sign-in
+    device: ["rrgSentInvites", "rrgPendingGoogleLink", "tp_show_achievements", "tp_show_status", "tp_device_notifications"]
+  };
+  // Copies of what the account keeps: "tp_of|<name>" says whose each is.
+  var COPIES = { fvBest: ["tp_pb|*"], "*": ["tp_acct_{}"] };
+  var ORIGIN = "thirteenPages";   // Origin's reading place says whose it is itself (o)
+
+  var page = null, auth = null, db = null, slot = null, known = false, seen = null, busy = {}, cbs = [], waiters = [], onWay = null;
+
+  function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function put(k, v){ try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch(e){} }
+  function json(k){ try { return JSON.parse(get(k) || "null"); } catch(e){ return null; } }
+  function drop(store, names){
+    try {
+      names.forEach(function(n){
+        if (n.slice(-1) !== "*"){ store.removeItem(n); return; }
+        var all = []; for (var i = 0; i < store.length; i++) all.push(store.key(i));
+        all.forEach(function(k){ if (k && k.indexOf(n.slice(0, -1)) === 0) store.removeItem(k); });
+      });
+    } catch(e){}
+  }
+  function read(){ var s = json(KEY); return s && s.code ? s : null; }
+  function clear(){ if (get(KEY)) put(KEY, ""); paint(); }
+  function paint(){ cbs.forEach(function(f){ try { f(); } catch(e){} }); }
+  function accounts(){ var l = json("tp_accounts"); return Array.isArray(l) ? l.filter(function(e){ return e && e.uid; }) : []; }
+  function activeSlot(){ return Number(get("tp_active_slot")) || 0; }
+  // The same account kept in another slot has only moved there.
+  function elsewhere(uid, from){ return !!uid && accounts().some(function(e){ return e.uid === uid && Number(e.slot) !== Number(from); }); }
+
+  // ── Who is here ──
+  function who(){
+    if (known) return seen && !seen.guest ? seen.uid : "";
+    var at = activeSlot(), e = accounts().filter(function(a){ return Number(a.slot) === at; })[0];
+    return e ? e.uid : "";
+  }
+  // "yes", "no", or "wait" until sign-in has said who is here.
+  function whose(s){
+    var me = who();
+    if (!ID.test(s.playerId || "")) return s.who === undefined || s.who === me ? "yes" : "no";
+    if (s.playerId === (known && seen ? seen.uid : me)) return "yes";
+    if (known) return "no";
+    return !me && s.who === "" ? "yes" : "wait";
+  }
+  function mine(){ var s = read(); return s && whose(s) === "yes" ? s : null; }
+  function settled(){ return known || !db ? Promise.resolve() : timed(new Promise(function(r){ waiters.push(r); }), 6000); }
+  function timed(p, ms){ return Promise.race([Promise.resolve(p).catch(function(){}), new Promise(function(r){ setTimeout(r, ms); })]); }
+  // Left over from before (or from a page that was closed when it ended):
+  // nobody on this device owns it any more, so it goes.
+  function tidy(){
+    if (!known || (slot !== null && Number(slot) !== activeSlot())) return;
+    var s = read(), here = accounts().map(function(e){ return e.uid; }), me = who();
+    if (me) here.push(me);
+    if (s && whose(s) === "no" && here.indexOf(s.playerId) < 0 && !(page && page.id())){ drop(sessionStorage, THEIRS.room); clear(); }
+    copies(function(uid){ return here.indexOf(uid) < 0; });
+    if (!here.length) drop(localStorage, ["rrgSentInvites"]);
+  }
+
+  // ── What is theirs goes ──
+  function copies(gone){
+    try {
+      var marks = []; for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (k && k.indexOf(OF) === 0) marks.push(k); }
+      marks.forEach(function(m){
+        if (!gone(get(m))) return;
+        var name = m.slice(OF.length);
+        drop(localStorage, (COPIES[name] || COPIES["*"]).map(function(n){ return n.replace("{}", name); }).concat([m]));
+      });
+    } catch(e){}
+    var o = json(ORIGIN);
+    if (o && o.o && gone(o.o)) put(ORIGIN, "");
+  }
+  // Whose copy is this? Taking it for someone new drops the last person's.
+  function claim(name){
+    var me = who(), was = get(OF + name);
+    if (was && was !== me) copies(function(uid){ return uid === was; });
+    put(OF + name, me);
+  }
+  function forget(uid, why){
+    drop(sessionStorage, THEIRS.room);
+    if (why === "signedIn") return;   // a guest with an account now: still the same person
+    drop(sessionStorage, THEIRS.tab);
+    drop(localStorage, THEIRS.device);
+    if (uid) copies(function(u){ return u === uid; });
+  }
+
+  // ── Leaving the room ──
+  // Who takes over: the same order as the game's own (mpPickHeir, impPickSuccessor).
+  function heirOf(room, id){
+    var ps = room.players || {}, imp = room.game === "impostor";
+    var list = Object.keys(ps).filter(function(k){ return k !== id && ps[k] && !ps[k].isBot; });
+    var on = list.filter(function(k){ return ps[k].online !== false; });
+    if (on.length || !imp) list = on;
+    return list.sort(function(a, b){
+      return (ps[b].isCoHost ? 1 : 0) - (ps[a].isCoHost ? 1 : 0) || (ps[a].joinedAt || 0) - (ps[b].joinedAt || 0) || (a < b ? -1 : 1);
+    })[0] || "";
+  }
+  // Impostor's round lives on its host's device, so it ends with them and
+  // counts for nobody (impLobbyUpdates: the round's fields, cleared).
+  var ROUND = ["clues", "open", "revealOrder", "revealAt", "votes", "tie", "tiePick", "ready", "result", "stealPicks", "debateEndsAt", "voteEndsAt", "turnEndsAt", "stealEndsAt", "silenced", "night", "gnight", "nightFrom", "nightEndsAt", "quiet",
+    "day", "days", "count", "past", "last", "out", "ghost", "gchat", "turnPid", "clueNudge", "lastImpostorId", "categoryId", "categoryName", "grid", "turnOrder", "names"];
+  function changes(room, id){
+    var ps = room.players || {}, imp = room.game === "impostor", up = {}, lines = [], name = String((ps[id] || {}).name || "");
+    lines.push([imp ? "imp.eventLeft" : "sd.leftRoom", { name: name }, name + " left the room"]);
+    if (room.hostId === id){
+      var heir = heirOf(room, id);
+      if (!heir) return null;   // nobody is left in it: the room closes
+      if (imp && room.status === "playing" && (room.imp || {}).phase !== "results"){
+        Object.assign(up, lobbyAgain(room));
+        lines.push(["imp.eventHostGoneRound", {}, "The host left, so that round doesn't count."]);
+      }
+      up.hostId = heir;
+      up["players/" + heir + "/isHost"] = true;
+      up["players/" + heir + "/isCoHost"] = false;
+      up["players/" + heir + "/coHostSince"] = null;
+      if (imp) up["imp/ask"] = null;
+      lines.push(["sd.nowHost", { name: String(ps[heir].name || "") }, (ps[heir].name || "") + " is now the host"]);
+    }
+    Object.keys(up).forEach(function(k){ if (k.indexOf("players/" + id + "/") === 0) delete up[k]; });
+    up["players/" + id] = null;
+    lines.forEach(function(l){
+      var m = { key: l[0], params: l[1], text: l[2], at: { ".sv": "timestamp" } };
+      if (imp){ m.from = "system"; m.name = ""; m.event = true; } else m.kind = "event";
+      up["chat/" + db.ref("rooms").push().key] = m;
+    });
+    return up;
+  }
+  function lobbyAgain(room){
+    var up = { status: "lobby", reveals: null };
+    ROUND.forEach(function(k){ up["imp/" + k] = null; });
+    up["imp/phase"] = "lobby";
+    Object.keys(room.players || {}).forEach(function(k){ if (room.players[k] && room.players[k].spectator) up["players/" + k + "/spectator"] = false; });
+    return up;
+  }
+  // true = the seat is free (or was already).
+  function depart(code, id, token){
+    if (!db || !code || !token) return Promise.resolve(false);
+    var ask = function(path, method, body){
+      var u = new URL(db.ref(path).toString());
+      u.pathname += ".json"; u.searchParams.set("auth", token);
+      return fetch(u.href, { method: method || "GET", body: body ? JSON.stringify(body) : undefined, cache: "no-store", keepalive: !!method });
+    };
+    return ask("rooms/" + code).then(function(r){
+      if (!r.ok) return false;
+      return r.json().then(function(room){
+        if (!room || !(room.players || {})[id]) return true;
+        var up = changes(room, id);
+        if (up) return ask("rooms/" + code, "PATCH", up).then(function(x){ return x.ok; });
+        // the room closes, and its invites go with it
+        var sent = json("rrgSentInvites") || {};
+        return ask("rooms/" + code, "DELETE").then(function(x){
+          return Promise.all(Object.keys(sent).filter(function(k){ return sent[k] === code; }).map(function(k){
+            return ask("users/" + k.split("|")[0] + "/invites/" + code, "DELETE").catch(function(){});
+          })).then(function(){ return x.ok; });
+        });
+      });
+    }).catch(function(){ return false; });
+  }
+
+  // Before a sign-out, while the person may still write to their own seat.
+  function leave(user, why, from){
+    var uid = user ? user.uid : "", guest = !user || !!user.isAnonymous;
+    if (elsewhere(uid, from === undefined ? slot : from)) return Promise.resolve();
+    var s = read(), held = page ? page.id() : "", own = function(id){ return !!id && (id === uid || (!ID.test(id) && (from === undefined || Number(from) === Number(slot)))); };
+    var work = Promise.resolve();
+    busy[uid] = true;
+    if (own(held) || (s && own(s.playerId))){
+      // this person's other tabs in the room let go quietly, with the reason
+      put(NOTE, JSON.stringify({ id: own(held) ? held : s.playerId, why: why || "signedOut", at: Date.now() })); put(NOTE, "");
+      if (own(held)) work = timed(page.leave(), 8000);
+      else {
+        clear();
+        work = timed(Promise.resolve(user ? user.getIdToken() : "").then(function(tok){ return depart(s.code, s.playerId, tok); }), 8000);
+      }
+    }
+    return work.then(function(){
+      var left = read(); if (left && own(left.playerId)) clear();
+      forget(guest ? "" : uid, why);
+      setTimeout(function(){ delete busy[uid]; }, 3000);
+    });
+  }
+  // The person is gone and this page wasn't asked first.
+  function gone(was, user){
+    if (busy[was.uid] || elsewhere(was.uid, slot)) return;
+    var why = user && was.guest && !user.isAnonymous ? "signedIn" : user && !user.isAnonymous ? "switched" : "signedOut";
+    var s = read(), held = page && page.id() === was.uid, code = held ? page.code() : s && s.playerId === was.uid ? s.code : "";
+    if (code){
+      if (held) page.quiet();
+      if (s && s.playerId === was.uid) clear();
+      var way = timed(depart(code, was.uid, was.token), 4000);
+      onWay = way; way.then(function(){ if (onWay === way) onWay = null; });
+      way.then(function(ok){ if (held && page.id() === was.uid) page.reset(why, code, !ok); });
+    }
+    forget(was.guest ? "" : was.uid, why);
+    if (why !== "signedIn") try { document.dispatchEvent(new CustomEvent("tp-person-left", { detail: { why: why } })); } catch(e){}
+  }
+  // A session that has ended (a new password set elsewhere, the account closed)
+  // must sign this page out. Firebase means to do it when a new token is refused,
+  // but its compat build loses that answer, so the page went on as that person
+  // until the next one. Its own renewal runs five minutes before a token ends:
+  // with four left it has been refused, so ask once more and act on the answer.
+  function expires(t){ try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000; } catch(e){ return 0; } }
+  function ended(now){
+    var u = auth && auth.currentUser, left = seen && seen.token ? expires(seen.token) - Date.now() : Infinity;
+    if (!u || (!now && left > 4 * 60000)) return Promise.resolve(false);
+    return u.getIdToken(true).then(function(){ return false; }, function(e){
+      if (["auth/user-disabled", "auth/user-token-expired"].indexOf(e && e.code) < 0 || auth.currentUser !== u) return false;
+      return auth.signOut().then(function(){ return true; });
+    });
+  }
+  window.addEventListener("storage", function(e){
+    if (e.key === KEY) paint();
+    if (e.key !== NOTE || !e.newValue || !page) return;
+    var n = null; try { n = JSON.parse(e.newValue); } catch(err){}
+    if (n && n.id && n.id === page.id()){ var code = page.code(); page.quiet(); page.reset(n.why, code, false); }
+  });
+
+  window.TPSeat = {
+    watch: function(a, database, at){
+      auth = a; db = database; slot = at === undefined ? null : at;
+      setInterval(ended, 60000, false);
+      auth.onIdTokenChanged(function(user){
+        var was = seen, uid = user ? user.uid : "";
+        if (!user) seen = null;
+        else {
+          if (!was || was.uid !== uid) seen = { uid: uid, guest: !!user.isAnonymous, token: "" };
+          var mineNow = seen;
+          user.getIdToken().then(function(t){ mineNow.token = t; }).catch(function(){});
+        }
+        known = true;
+        waiters.splice(0).forEach(function(f){ f(); });
+        if (was && was.uid !== uid) gone(was, user);
+        tidy(); paint();
+        setTimeout(tidy, 0);   // once the page has crossed them off the device's list
+      });
+    },
+    page: function(o){ page = o; },
+    leave: leave, mine: mine, who: who, settled: settled, claim: claim, clear: clear,
+    leaving: function(){ return onWay; },   // a seat being given up: the page moves on after it
+    ofOther: function(name){ var w = get(OF + name); return !!w && w !== who(); },
+    shows: function(){ return !!mine(); },
+    onChange: function(f){ cbs.push(f); },
+    _ended: ended, _heirOf: heirOf, _changes: changes, _lobbyAgain: lobbyAgain, THEIRS: THEIRS, COPIES: COPIES
+  };
+})();

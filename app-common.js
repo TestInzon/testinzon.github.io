@@ -36,6 +36,9 @@ function ssSet(key, value){
 function rrgGo(url){
   // Page navigation in one place (the test harness hooks window.__rrgTestGo).
   if (typeof window.__rrgTestGo === "function"){ window.__rrgTestGo(url); return; }
+  // v2.173.0: someone's seat is being given up from this page: that first.
+  const way = window.TPSeat && TPSeat.leaving();
+  if (way){ way.then(function(){ window.location.replace(url); }); return; }
   window.location.replace(url);
 }
 function rrgReload(){
@@ -605,11 +608,12 @@ const RRG_PREF_WATCH = {};
 let rrgPrefWatchUid = null;
 function rrgPrefLocalKey(key){ return "tp_acct_" + key; }
 function rrgPrefGet(key, fallback){
+  if (typeof TPSeat !== "undefined" && TPSeat.ofOther(key)) return fallback;   // v2.173.0: the last person's (leave-seat.js)
   const raw = lsGet(rrgPrefLocalKey(key));
   if (raw == null) return fallback;
   try { return JSON.parse(raw); } catch(e){ return fallback; }
 }
-function rrgPrefSetLocal(key, value){ lsSet(rrgPrefLocalKey(key), JSON.stringify(value)); }
+function rrgPrefSetLocal(key, value){ if (typeof TPSeat !== "undefined") TPSeat.claim(key); lsSet(rrgPrefLocalKey(key), JSON.stringify(value)); }
 function rrgPrefSet(key, value){ rrgPrefSetLocal(key, value); rrgSavePref(key, value); }
 // A page asks to hear its key's account value: cb(value) on every
 // change, signed in only. Registered before or after sign-in.
@@ -631,6 +635,7 @@ function rrgPrefAttachAll(db, uid){
 // returns true when that changed anything; an empty account takes
 // the device's copy (a player's first sign-in keeps their setup).
 function rrgPrefAdopt(key, value){
+  if (typeof TPSeat !== "undefined") TPSeat.claim(key);   // v2.173.0: never another account's copy
   if (value == null){
     const local = rrgPrefGet(key, null);
     if (local != null) rrgSavePref(key, local);
@@ -3766,6 +3771,9 @@ const RRG_STRINGS = {
   "sd.startCancelled": { en: "Start cancelled", ko: "시작이 취소됐어요" },
   "sd.cancelFailed":   { en: "The start could not be cancelled just then. Please check your connection.", ko: "방금 시작을 취소하지 못했어요. 연결을 확인해 주세요." },
   "sd.rematchFailed":  { en: "The rematch could not be set up. Please check your connection and try again.", ko: "다음 경기를 준비하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
+  "seat.signedOut":    { en: "You're signed out, so you left the room.", ko: "로그아웃되어 방에서 나왔어요." },
+  "seat.switched":     { en: "You switched accounts, so you left the room.", ko: "계정을 바꿔서 방에서 나왔어요." },
+  "seat.signedIn":     { en: "You signed in, so you left the room as a guest. To go back in, join with the code {code}.", ko: "로그인해서 게스트로는 방에서 나왔어요. 다시 들어가려면 코드 {code}로 참가하세요." },
   "sd.leftMatch":      { en: "You left the match. Solo play is available as normal.", ko: "경기에서 나왔어요. 혼자 플레이는 평소처럼 할 수 있어요." },
   "sd.sendingResult":  { en: "Sending your result…", ko: "결과를 보내는 중…" },
   "sd.resultSendFailed": { en: "Your result could not be sent. Check your connection, then tap Finish again to retry.", ko: "결과를 보내지 못했어요. 연결을 확인하고 완료를 다시 눌러 재시도하세요." },
@@ -5186,9 +5194,20 @@ async function rrgSlotSignOutVerified(slot){
     const auth = firebase.auth(rrgSlotApp(slot));
     await rrgSlotAuthSettled(auth);
     if (!auth.currentUser || auth.currentUser.isAnonymous) return true;
+    if (window.TPSeat) await TPSeat.leave(auth.currentUser, "signedOut", slot);   // v2.173.0: out of the room first
     await auth.signOut();
     return !auth.currentUser;
   } catch(e){ return false; }
+}
+// v2.173.0: the person using this device steps aside for another account:
+// their seat in a room goes with them, while they are still signed in.
+async function rrgActiveLeaves(why){
+  if (!window.TPSeat || !RRG.available) return;
+  try {
+    const slot = rrgActiveSlot(), auth = slot === RRG._slot ? RRG._auth : firebase.auth(rrgSlotApp(slot));
+    await rrgSlotAuthSettled(auth);
+    await TPSeat.leave(auth.currentUser, why, slot);
+  } catch(e){}
 }
 function rrgAccountsRead(){
   try {
@@ -5230,6 +5249,9 @@ function rrgAccountsUpsert(entry){
   displaced.forEach(function(e){ rrgSlotSignOutVerified(e.slot); });
 }
 function rrgAccountsDrop(slot){
+  // v2.173.0: with its name, picture and friends, or the next account in this
+  // slot was painted as the last one for a moment.
+  lsSet(slot === 0 ? ACCOUNT_CACHE_KEY : ACCOUNT_CACHE_KEY + "_acct" + slot, "");
   rrgAccountsWrite(rrgAccountsRead().filter(function(e){ return e.slot !== slot; }));
 }
 // Refresh the boot slot's registry entry from the live user +
@@ -5281,12 +5303,17 @@ RRG.beginAddAccount = async function(){
 };
 // Add-mode completion (called by the sign-in page): the add slot
 // becomes the active slot and the flag clears.
+let rrgAdding = null;   // asked twice, both wait: the page moves on only once the last person has left their room
 RRG.finishAdd = function(){
   const add = RRG.addSlot();
-  if (add === null) return false;
-  lsSet(ADD_SLOT_KEY, "");
-  rrgSetActiveSlot(add);
-  return true;
+  if (add === null) return Promise.resolve(false);
+  if (!rrgAdding) rrgAdding = rrgActiveLeaves("switched").then(function(){
+    rrgAdding = null;
+    lsSet(ADD_SLOT_KEY, "");
+    rrgSetActiveSlot(add);
+    return true;
+  });
+  return rrgAdding;
 };
 RRG.cancelAdd = function(){ lsSet(ADD_SLOT_KEY, ""); };
 // Switch the active account. Nothing is signed out: the chosen
@@ -5294,11 +5321,12 @@ RRG.cancelAdd = function(){ lsSet(ADD_SLOT_KEY, ""); };
 // no fresh link, no Google prompt. The old account's presence
 // conn carries its own onDisconnect (rrgSetPresence), so its
 // entry is removed as this page's connection closes.
-RRG.switchAccount = function(slot){
+RRG.switchAccount = async function(slot){
   slot = rrgNormalizeSlot(slot);
   const hadAdd = RRG.addSlot() !== null;
   lsSet(ADD_SLOT_KEY, ""); // switching abandons any in-flight add
   if (!hadAdd && slot === rrgActiveSlot()) return;
+  if (slot !== rrgActiveSlot()) await rrgActiveLeaves("switched");
   rrgSetActiveSlot(slot);
   // v2.13.1: a genuine reload, on the spot — rrgGo(current URL) was a
   // same-document no-op whenever the URL carried a fragment.
@@ -5379,6 +5407,7 @@ RRG.init = function(){
     // says it needs one. v2.153.0: the sign-in page never holds one.
     if (window.TPConn) window.TPConn.attach(RRG._db, { wanted: function(){ return !!RRG.user; }, plain: rrgIsSigninPage, who: function(){ return RRG.user && RRG.user.uid; }, token: function(){ const u = RRG._auth && RRG._auth.currentUser; return u ? u.getIdToken() : ""; } });
     RRG.available = true;
+    if (window.TPSeat) TPSeat.watch(RRG._auth, RRG._db, RRG._slot);   // v2.173.0
     // v2.22.2: keep the server-clock offset fresh (RRG.serverNow).
     try {
       RRG._db.ref(".info/serverTimeOffset").on("value", function(snap){
@@ -5987,6 +6016,8 @@ RRG.signInWithGoogle = async function(){
       // when the browser comes back to the sign-in page.
       try { lsSet(GOOGLE_REDIRECT_KEY, "1"); } catch(e2){}
       try {
+        // v2.173.0: a guest's seat can't be given up from the page they come back on
+        if (window.TPSeat && RRG._auth.currentUser && RRG._auth.currentUser.isAnonymous) await TPSeat.leave(RRG._auth.currentUser, "signedIn");
         await RRG._auth.signInWithRedirect(provider);
         return { status: "redirect" };
       } catch(e3){
@@ -6052,6 +6083,8 @@ RRG.consumePendingGoogleLink = async function(){
 RRG.signOut = async function(){
   RRG.clearPendingGoogleLink();
   if (!RRG._auth) return;
+  // v2.173.0: out of the room they are in, and what is theirs off this device.
+  if (window.TPSeat) await TPSeat.leave(RRG._auth.currentUser, "signedOut");
   // v2.24.1: presence leaves properly first (per-connection —
   // rrgPresenceLeave removes this browser's conns and flips
   // the legacy mirror only if none remain), while this client
@@ -6060,6 +6093,12 @@ RRG.signOut = async function(){
   // signed out — F7's bug in its purest form.
   try { await rrgPresenceLeave(); } catch(e){}
   try { await RRG._auth.signOut(); } catch(e){}
+};
+// v2.173.0: the one way out of guest mode, for every page. A guest in a room
+// leaves it; the next person here starts with a clean page.
+RRG.leaveGuest = async function(){
+  if (window.TPSeat){ await TPSeat.settled(); await TPSeat.leave(RRG._auth && RRG._auth.currentUser, "signedOut"); }
+  guestClear();
 };
 // ── Friend requests (v2.14.0 — the owner, 19 Dec 2026) ──────────────
 // Adding a friend is a REQUEST now, not an instant mutual add
@@ -6359,6 +6398,7 @@ RRG.deleteAccount = async function(typed){
   if (typed !== "DELETE") return { ok: false, msg: rrgT("del.typeDelete") };
   const user = RRG.user, uid = user.uid, db = RRG._db;
   const myCode = RRG.profile && RRG.profile.friendCode;
+  if (window.TPSeat) await TPSeat.leave(RRG._auth.currentUser, "signedOut");   // v2.173.0
   try {
     // Remove me from every friend's list first — the rules allow writing
     // the entry keyed by my own uid in someone else's friends list.
@@ -6452,6 +6492,7 @@ function rrgSessionGet(){
   } catch(e){ return null; }
 }
 function rrgSessionSet(s){
+  if (s && s.who === undefined) s.who = RRG.user ? RRG.user.uid : "";   // v2.173.0: whose room it is (leave-seat.js)
   try { lsSet(SESSION_KEY, s ? JSON.stringify(s) : ""); } catch(e){}
 }
 function rrgSessionClear(){ rrgSessionSet(null); }
@@ -6983,7 +7024,7 @@ function rrgInstallPreloads(){
 function rrgRenderSessionPill(){
   const slot = $("tbSessionSlot");
   if (!slot) return;
-  const s = rrgSessionGet();
+  const s = window.TPSeat ? TPSeat.mine() : rrgSessionGet();   // v2.173.0: only for the person whose seat it is
   const game = s && s.code ? (s.game === "impostor" ? "impostor" : s.game === "stamp" ? "stamp" : "showdown") : "";
   const here = window.location.pathname.split("/").pop().toLowerCase();
   const onOwnPage = (game === "impostor" && here === "impostor.html") || (game === "showdown" && here === "fast-victorious.html") || (game === "stamp" && here === "stamp.html");
@@ -7016,6 +7057,9 @@ function rrgVerifySessionPill(s){
   }).catch(function(){});
 }
 RRG.verifySessionPill = rrgVerifySessionPill;
+// v2.173.0: a game page whose player signed out somewhere else says why it let go.
+RRG.leftWords = function(why, code){ return rrgT(why === "signedIn" ? "seat.signedIn" : why === "switched" ? "seat.switched" : "seat.signedOut", { code: code }); };
+if (window.TPSeat) TPSeat.onChange(rrgRenderSessionPill);
 
 // ── Profile panel (v2.2.0, items 11+12) ──
 // The owner: clicking the profile at top right should open "a smooth but
@@ -7074,8 +7118,7 @@ function rrgEnsureProfilePanel(){
         // profile still stored, and the induction page simply
         // forwarded the guest straight back in.)
         rrgCloseProfilePanel();
-        guestClear();
-        rrgGo("index.html");
+        RRG.leaveGuest().then(function(){ rrgGo("index.html"); });
         return;
       }
     });

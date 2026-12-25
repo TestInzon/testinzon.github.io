@@ -1925,23 +1925,24 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.172.0">
-<script src="grand.js?v=2.172.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.172.0">
-<link rel="stylesheet" href="icons.css?v=2.172.0">
-<script src="icons.js?v=2.172.0"></script>
-<script src="ach-toast.js?v=2.172.0"></script>
-<script src="nav-groups.js?v=2.172.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.173.0">
+<script src="grand.js?v=2.173.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.173.0">
+<link rel="stylesheet" href="icons.css?v=2.173.0">
+<script src="icons.js?v=2.173.0"></script>
+<script src="ach-toast.js?v=2.173.0"></script>
+<script src="nav-groups.js?v=2.173.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.172.0">
-<link rel="stylesheet" href="status.css?v=2.172.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.172.0">
-<script src="sfx.js?v=2.172.0"></script>
-<script src="plain.js?v=2.172.0"></script>
-<script src="conn.js?v=2.172.0"></script>
-<script src="status.js?v=2.172.0"></script>
-<script src="liquid-glass.js?v=2.172.0" defer></script>
-<script src="visits.js?v=2.172.0" async></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.173.0">
+<link rel="stylesheet" href="status.css?v=2.173.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.173.0">
+<script src="sfx.js?v=2.173.0"></script>
+<script src="plain.js?v=2.173.0"></script>
+<script src="conn.js?v=2.173.0"></script>
+<script src="leave-seat.js?v=2.173.0"></script>
+<script src="status.js?v=2.173.0"></script>
+<script src="liquid-glass.js?v=2.173.0" defer></script>
+<script src="visits.js?v=2.173.0" async></script>
 </head>
 <body class="grand">
 
@@ -4200,9 +4201,11 @@ function setupTooltip(host,btn,tooltip){
 let saveTimer=null;
 function debounceSave(showIndicator){clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveState(showIndicator),500);}
 
+let saveOff=false; /* v2.173.0: the reader is signing out; their page is not the next person's */
 function saveState(showIndicator){
+  if(saveOff)return;
   try{
-    const d={v:4,t:currentTranslation,p:globalPct,dk:darkMode,ci:currentChapterIdx,lp:lastPct,wc:wordCountOn,sm:sealedMode,sp:preSealedPct,sw:preSealedWc,rs:readScale,el:examLevel,nl:normalLayout,s:{}};
+    const d={v:4,o:TPSeat.who(),t:currentTranslation,p:globalPct,dk:darkMode,ci:currentChapterIdx,lp:lastPct,wc:wordCountOn,sm:sealedMode,sp:preSealedPct,sw:preSealedWc,rs:readScale,el:examLevel,nl:normalLayout,s:{}};
     for(const tk in allStates){d.s[tk]={};for(const ci in allStates[tk]){d.s[tk][ci]={h:Array.from(allStates[tk][ci].hiddenSet),r:Array.from(allStates[tk][ci].revealedSet)};}}
     localStorage.setItem('thirteenPages',JSON.stringify(d));
     /* v2.68.0: a signed-in reader's Origin follows them (tpOriginSync, below). */
@@ -4216,6 +4219,7 @@ function loadState(){
   try{
     const raw=localStorage.getItem('thirteenPages')||localStorage.getItem('heavenlyExamBuddy');if(!raw)return;
     const d=JSON.parse(raw);
+    if(d.o&&d.o!==TPSeat.who())return; /* v2.173.0: another account's place (leave-seat.js) */
     if(d.v===4||d.v===3){
       if(d.t)currentTranslation=d.t;
       if(d.p!==undefined&&d.p!==null)globalPct=(d.p==='exam')?'exam':d.p;
@@ -4280,7 +4284,7 @@ init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.172.0"></script>
+<script src="safe.js?v=2.173.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──
@@ -4900,12 +4904,8 @@ init();
   function tpGameName(game){ return tpT(game === "impostor" ? "nav.impostor" : game === "stamp" ? "nav.stamp" : "nav.showdown"); }
   function renderSessionPill(){
     if (!sessionSlot) return;
-    var s = null;
-    try {
-      var raw = localStorage.getItem("rrgActiveSession");
-      s = raw ? JSON.parse(raw) : null;
-    } catch(e){}
-    if (s && s.code) {
+    var s = TPSeat.mine();   /* v2.173.0: only for the person whose seat it is */
+    if (s) {
       /* v2.23.0: the record names its game (a record without the
          field is a Showdown one) — the pill routes to that game's
          page, with its own waiting title. */
@@ -4920,6 +4920,7 @@ init();
     }
   }
   renderSessionPill();
+  TPSeat.onChange(renderSessionPill);
   /* v2.8.15 (audit D21): the hub re-renders its session pill every
      time its shell re-renders (identity changes included); here the
      flag lives in localStorage and can change in ANOTHER tab — a
@@ -5268,13 +5269,15 @@ init();
         if (uid !== forUid) return;
         var v = snap.val(), localRaw = null, local = null;
         try { localRaw = localStorage.getItem("thirteenPages"); local = localRaw ? JSON.parse(localRaw) : null; } catch(e){}
+        if (local && local.o && local.o !== uid) local = null;   /* v2.173.0: another account's */
         tpOrgSynced = {};
         if (!v || !v.set || tpOrgTouched) { if (local && local.v === 4) tpOrgWrite(tpOrgParts(local), true); return; }
         var d = tpOrgFromAccount(v);
         var parts = tpOrgParts(d);
         Object.keys(parts).forEach(function(k){ tpOrgSynced[k] = JSON.stringify(parts[k]); });
+        d.o = uid;
         var next = JSON.stringify(d);
-        if (local && JSON.stringify(tpOrgParts(local)) === JSON.stringify(parts)) return;
+        if (local && local.o === uid && JSON.stringify(tpOrgParts(local)) === JSON.stringify(parts)) return;
         try { localStorage.setItem("thirteenPages", next); } catch(e){ return; }
         if (window.tpOriginReapply) { try { window.tpOriginReapply(); } catch(e){} }
       }).catch(function(){});
@@ -5391,16 +5394,25 @@ init();
          none remain), while this client is still authed and
          allowed to write its own presence node; then the
          sign-out itself. */
-      tpPresenceLeave().then(function(){
-        try { tpAuth().signOut(); } catch(e){}
-      });
+      /* v2.173.0 (leave-seat.js): first out of the room they are in and
+         the last of their reading saved; then a clean page. */
+      var u = tpAuth().currentUser;
+      if (tpOrgPending) tpOrgWrite(tpOrgParts(tpOrgPending), false);
+      saveOff = true;
+      TPSeat.leave(u, "signedOut").then(tpPresenceLeave).then(function(){
+        return tpAuth().signOut();
+      }).catch(function(){}).then(function(){ window.location.reload(); });
     }
   }
+  /* Signed out in another tab, or the session ended by itself. */
+  document.addEventListener("tp-person-left", function(){ if (wrOwner !== "guest" && !saveOff){ saveOff = true; (TPSeat.leaving() || Promise.resolve()).then(function(){ window.location.reload(); }); } });
   function tpLeaveGuest(){
     tpClosePanel();
-    try { localStorage.removeItem(LS_GUEST); } catch(e){}
-    chipIdentity = null;
-    tpShowSignIn();
+    TPSeat.settled().then(function(){ return TPSeat.leave(fbReady ? tpAuth().currentUser : null, "signedOut"); }).then(function(){
+      try { localStorage.removeItem(LS_GUEST); } catch(e){}
+      chipIdentity = null;
+      tpShowSignIn();
+    });
   }
 
   /* __TP_PANEL_BEGIN__ ── Profile panel ──
@@ -6196,7 +6208,9 @@ init();
       tpAvatarHTML({ avatarId: entry.avatarId || "" }) +
       '<span class="pp-acct-name">' + tpEsc(entry.username || entry.email || tpT("shell.account")) + '</span></button>';
   }
-  function tpSwitchAccount(slot){
+  async function tpSwitchAccount(slot){
+    /* v2.173.0: the reader stepping aside leaves their room first */
+    if (slot !== tpActiveSlot() && fbReady){ if (tpOrgPending) tpOrgWrite(tpOrgParts(tpOrgPending), false); saveOff = true; await TPSeat.leave(tpAuth().currentUser, "switched"); }
     try {
       localStorage.removeItem("tp_add_slot");
       if (slot === 0) localStorage.removeItem("tp_active_slot");
@@ -6528,6 +6542,7 @@ init();
            reader (saving the words count, presence); a guest reading
            Origin holds none. */
         if (window.TPConn) window.TPConn.attach(tpDB(), { wanted: function(){ return !!uid; }, who: function(){ return uid; }, token: function(){ var u = tpAuth().currentUser; return u ? u.getIdToken() : ""; } });
+        TPSeat.watch(tpAuth(), tpDB(), tpActiveSlot());   /* v2.173.0 */
         tpAuth().onAuthStateChanged(function(user){
           /* v2.108.0: a guest's game seat is not an account (app-common.js, RRG.seatId). */
           if (user && user.isAnonymous) user = null;

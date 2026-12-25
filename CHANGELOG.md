@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.173.0] — 2026-12-25 AEDT — Signing out leaves the room, and nothing of the last person stays
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, on a phone: "I've signed out of … one of my accounts to test … signing in. But it still says at the top, return to session, even though I'm not signed in." **Files:** leave-seat.js (new), app-common.js, stamp.html, fast-victorious.html, impostor.html, origin.html, index.html, profile.html and every page's script list, tests/check-v21730.js, tests/check-v2-scripts.js, tests/check-v2680.js. EN + KO. No Firebase rules change.
+
+- **Fixed:** "Return to Session" stayed after signing out, and the person's seat stayed in the room. Signing out now leaves the room first, by the rules each game already has: the seat is freed, a host hands over, an empty room closes with its invites.
+- **Every way out:** the Sign out buttons, Origin's too; signing out in another tab; a session that ends by itself; deleting the account; switching, adding or removing an account; leaving guest mode; a guest signing in. In the middle of a match as well. A page that was in the room says why it let go.
+- **Whose room it is:** the pill shows, and a game goes back in, only for the person whose seat it is. Guests keep theirs, and a refresh in a match still returns them. A record left from before is dropped.
+- **Also cleared, or tied to its owner:** invites they sent, an invite or room they were on the way to, a half-played round and its words, the room's code in the join box, privacy and notification switches, an account's remembered name, picture and friends once it is removed. The next person no longer inherits the last one's Fast & Victorious bests, game setup or Origin place, which could even be saved to their account.
+- **Unchanged:** sound, look and language are the device's own. A guest's study plan and reviews exist only on the device, so they stay.
+- **Cause:** the room was remembered for the device, with no word of whose it was. Also, Firebase's own code misses its answer when a session has ended, so an open page went on as that person; the page now checks for itself.
+- **Check:** `tests/check-v21730.js` signs out in each way against a pretend room, and fails if a page signs someone out without leaving the seat, or stores a new key without saying whether it is a person's or the device's.
+
+---
+
 ## 🚀 [2.172.0] — 2026-12-25 AEDT — Impostor: whoever is voted out keeps their seat for their own scene
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: the vote and the banishing told by the camera; found by us in a round with two impostors. **Files:** impostor-3d/game.js, tests/check-v21490.js. No words changed. No Firebase change.

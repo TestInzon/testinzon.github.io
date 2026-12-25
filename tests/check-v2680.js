@@ -104,7 +104,7 @@ function setupBlock(src, key){
   const ls = {}, writes = [];
   const localStorage = { getItem: k => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = String(v); }, key: i => Object.keys(ls)[i], get length(){ return Object.keys(ls).length; } };
   let watcher = null;
-  const c = { localStorage, rrgSavePref: (k, v) => writes.push([k, v]), rrgWatchPref: (k, f) => { if (k === "fvBest") watcher = f; }, JSON, Object, encodeURIComponent, decodeURIComponent };
+  const c = { TPSeat: { claim(){} }, localStorage, rrgSavePref: (k, v) => writes.push([k, v]), rrgWatchPref: (k, f) => { if (k === "fvBest") watcher = f; }, JSON, Object, encodeURIComponent, decodeURIComponent };
   const i = fv.indexOf("function sdPbBetter("), j = fv.indexOf('\nRRG.nameField($("mpNameInput")', i);
   vm.runInNewContext(fv.slice(i, j), c);
   ls["tp_pb|Revelation 2:1-3|typing"] = JSON.stringify({ pct: 70, ms: 8000 });
