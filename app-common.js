@@ -3464,6 +3464,7 @@ const RRG_STRINGS = {
   "signin.guestNote":  { en: "Guests play in full — just no saved stats, friends or personal trackers. You can sign in any time.", ko: "게스트도 온전히 플레이할 수 있어요 — 다만 기록, 친구, 진도표는 저장되지 않아요. 언제든 로그인할 수 있어요." },
   "signin.cementNote": { en: "Making your guest profile into an account: sign in or create your account below, and your name, character and description carry across. Your stats start fresh.", ko: "게스트 프로필을 계정으로 만드는 중이에요: 아래에서 로그인하거나 계정을 만들면 이름, 캐릭터, 설명이 그대로 이어져요. 기록은 새로 시작해요." },
   "signin.acctOff":    { en: "Accounts are unavailable right now — you can still continue as a guest.", ko: "지금은 계정을 쓸 수 없어요 — 게스트로 계속할 수 있어요." },
+  "signin.acctAgain":  { en: "Load the page again", ko: "페이지 다시 불러오기" },
   "signin.signInH":    { en: "Sign in", ko: "로그인" },
   "signin.quickWay":   { en: "One tap with the Google account you already have.", ko: "이미 있는 Google 계정으로 한 번에 들어와요." },
   "signin.google":     { en: "Continue with Google", ko: "Google로 계속하기" },

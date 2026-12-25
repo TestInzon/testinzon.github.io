@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.371.0] — 2026-12-26 AEDT — Small faults on the pages around the games
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: the stress test of "everything else we haven't done", second part. **Files:** leave-seat.js, goals.js, index.html, app-common.js, origin.html, app.css. **Check:** tests/check-v23710.js. No Firebase change.
+
+- In a browser that refuses to store anything, the pages no longer break off while they find out who is signed in.
+- A study plan removed in one tab or on one device no longer comes back from another that still showed it.
+- When the account service can't be reached, the sign-in page offers "Load the page again" beside its note.
+- In Origin the Tab key no longer stops on the round "Randomise" button while it is hidden.
+- "Share" stands at the beginning of its line when it doesn't fit beside the friend code.
+- My house on very narrow phones: the four tabs no longer touch.
+
 ## 🚀 [2.370.0] — 2026-12-26 AEDT — Racing alone, the place no longer falls silent before GO
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.261.0 and 2.368.0, found by racing alone on Test. The flight over the track had the place's sound and the race had it, but the 3, 2, 1 between them only in a room. **Files:** fast-victorious.html, tests/check-v22610.js. No Firebase change.

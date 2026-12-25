@@ -295,6 +295,9 @@ select{ -webkit-appearance:none; appearance:none; padding-right:34px;
 [data-theme="dark"] select{
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%238496A8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 button.small{ padding:3px 14px; font-size:.8rem; margin-left:var(--space-2); }
+/* v2.371.0: when Share goes to the next line, it stands at the line's beginning */
+#profileCodeWrap, #ownCodeWrap{ display:flex; flex-wrap:wrap; align-items:center; gap:6px var(--space-2); } #profileCodeWrap .small, #ownCodeWrap .small{ margin:0; }
+@media (max-width:350px){ button[data-hs-tab]{ font-size:.72rem !important; padding-inline:2px !important; } }
 .acct-stats{ font-size:1rem; color:var(--ink-mid); margin-top:6px; }
 .acct-stats span{ display:inline-block; margin-right:14px; }
 .friend-code{ font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight:700; letter-spacing:.14em; color:var(--accent); }

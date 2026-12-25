@@ -311,8 +311,10 @@ TPGoals.save = function(goal){
 };
 TPGoals.patch = function(goal, fields){
   Object.keys(fields).forEach(function(k){ goal[k] = fields[k]; });
-  if (!RRG.user){ var g = guestAll(); g[goal.id] = goal; guestPut(g); return Promise.resolve(goal); }
-  return ref(RRG.user.uid).child(goal.id).update(fields).then(function(){ return goal; });
+  // v2.371.0: a plan removed in another tab or on another device stays removed.
+  if (!RRG.user){ var g = guestAll(); if (g[goal.id]){ Object.assign(g[goal.id], fields); guestPut(g); } return Promise.resolve(goal); }
+  var at = ref(RRG.user.uid).child(goal.id);
+  return at.child("id").once("value").then(function(sn){ return sn.exists() ? at.update(fields) : null; }).then(function(){ return goal; });
 };
 TPGoals.remove = function(id){
   if (!RRG.user){ var g = guestAll(); delete g[id]; guestPut(g); return Promise.resolve(); }

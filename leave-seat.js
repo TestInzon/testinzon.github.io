@@ -51,8 +51,10 @@
   function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function put(k, v){ try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch(e){} }
   function json(k){ try { return JSON.parse(get(k) || "null"); } catch(e){ return null; } }
-  function drop(store, names){
+  // The store goes by name: with storage switched off, only naming it throws.
+  function drop(kind, names){
     try {
+      var store = window[kind];
       names.forEach(function(n){
         if (n.slice(-1) !== "*"){ store.removeItem(n); return; }
         var all = []; for (var i = 0; i < store.length; i++) all.push(store.key(i));
@@ -91,9 +93,9 @@
     if (!known || (slot !== null && Number(slot) !== activeSlot())) return;
     var s = read(), here = accounts().map(function(e){ return e.uid; }), me = who();
     if (me) here.push(me);
-    if (s && whose(s) === "no" && here.indexOf(s.playerId) < 0 && !(page && page.id())){ drop(sessionStorage, THEIRS.room); clear(); }
+    if (s && whose(s) === "no" && here.indexOf(s.playerId) < 0 && !(page && page.id())){ drop("sessionStorage", THEIRS.room); clear(); }
     copies(function(uid){ return here.indexOf(uid) < 0; });
-    if (!here.length) drop(localStorage, ["rrgSentInvites"]);
+    if (!here.length) drop("localStorage", ["rrgSentInvites"]);
   }
 
   // ── What is theirs goes ──
@@ -103,7 +105,7 @@
       marks.forEach(function(m){
         if (!gone(get(m))) return;
         var name = m.slice(OF.length);
-        drop(localStorage, (COPIES[name] || COPIES["*"]).map(function(n){ return n.replace("{}", name); }).concat([m]));
+        drop("localStorage", (COPIES[name] || COPIES["*"]).map(function(n){ return n.replace("{}", name); }).concat([m]));
       });
     } catch(e){}
     var o = json(ORIGIN);
@@ -145,10 +147,10 @@
     delete m[key]; put(OWED, Object.keys(m).length ? JSON.stringify(m) : "");
   }
   function forget(uid, why){
-    drop(sessionStorage, THEIRS.room);
+    drop("sessionStorage", THEIRS.room);
     if (why === "signedIn") return;   // a guest with an account now: still the same person
-    drop(sessionStorage, THEIRS.tab);
-    drop(localStorage, THEIRS.device);
+    drop("sessionStorage", THEIRS.tab);
+    drop("localStorage", THEIRS.device);
     if (uid) copies(function(u){ return u === uid; });
   }
 
