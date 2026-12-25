@@ -29,7 +29,7 @@
     how: ["How to get shells", "조가비 모으는 방법"], howT: ["How shells work", "조가비 이야기"],
     guest: ["Sign in to get it", "로그인하고 받기"], guestP: ["Your shells come along when you make an account on this device.", "이 기기에서 계정을 만들면 조가비도 함께 가져가요."],
     got: ["It's yours!", "이제 내 거예요!"], fail: ["That didn't go through. Your shells are safe, try again.", "처리하지 못했어요. 조가비는 그대로 있으니 다시 해 보세요."],
-    try3: ["Turn it with a finger", "손가락으로 돌려 보세요"], change: ["Change character", "캐릭터 바꾸기"],
+    try3: ["Turn it with a finger", "손가락으로 돌려 보세요"], change: ["Change character", "캐릭터 바꾸기"], comes: ["Your {what} comes along.", "{what}도 함께 가요."],
     guestB: ["Sign in to collect achievements.", "로그인하면 업적을 모을 수 있어요."],
     have: ["You have {n} shells", "조가비 {n}개가 있어요"], close: ["Close", "닫기"]
   };
@@ -89,6 +89,8 @@
     if (w.acc){ l.acc = {}; Object.keys(w.acc).forEach(function(q){ l.acc["a-" + who + "-" + q] = w.acc[q]; }); if (w.off) l.off = who; }
     return l;
   }
+  // The line under a character in the quick window: its home, and that what you ride comes along (v2.362.0)
+  function comes(id){ var r = wornRide(); return l(HOME[id]) + (r === "car" ? "" : ". " + t("comes", { what: t(r).toLowerCase() })); }
   function pieceName(p){ return p === "own" ? l(PIECE[who]) : l(ACC[p]); }
   function item(){
     if (tab !== "wardrobe") return pick.garage === "car" ? "" : "v-" + pick.garage;
@@ -103,8 +105,17 @@
   function show(){
     var s = scene(), key = who + JSON.stringify(s), st = $("hsStill"), src = "assets/house/" + who + ((tab === "garage" || tab === "shells") && s.ride !== "car" ? "-on-" + s.ride : "") + ".webp";   // for a device without 3D
     if (st.getAttribute("src") !== src) st.setAttribute("src", src);
+    face(s.look);
     if (!H3 || key === shown) return;
     shown = key; H3.show(s); snap();
+  }
+  // No 3D here (v2.362.0): the wardrobe shows the face large, with what is being tried
+  function face(look){
+    var f = $("hsFace"), on = tab === "wardrobe" && $("hsView").classList.contains("no-3d"), list = on ? TPWear.large(who, look) : [], key = list.join();
+    f.classList.toggle("on", on); if (!on || f._key === key) return; f._key = key;
+    Promise.all(list.map(function(s){ return new Promise(function(ok, no){ var i = new Image(); i.alt = ""; i.onload = function(){ ok(i); }; i.onerror = no; i.src = s; }); })).then(function(L){
+      if (f._key !== key) return; f.textContent = ""; L.forEach(function(i){ f.appendChild(i); });
+    }).catch(function(){ if (f._key === key) f._key = ""; });
   }
   // Home's door shows your own room: your character as dressed, with what it rides (kept on this device only)
   var snapT = 0;
@@ -122,13 +133,13 @@
     if (opening === who) return;
     opening = who; shown = "";
     if (H3){ H3.end(); H3 = null; var c = $("hsCanvas"), n = c.cloneNode(); c.replaceWith(n); }
-    $("hsView").classList.remove("is-3d");
+    $("hsView").classList.remove("is-3d", "no-3d");
     var mine = who;
     import("./house3d.js" + VER).then(function(m){ return m.open($("hsCanvas"), { id: mine, calm: calm(), lite: lite(), badges: Math.min(5, Object.keys(RRG.achievements || {}).length) }); }).then(function(h){
       if (who !== mine){ h.end(); return; }
       H3 = h; size(); shown = JSON.stringify(who + JSON.stringify(scene())); var s = scene(); shown = who + JSON.stringify(s);
       return h.show(s).then(function(){ if (H3 !== h) return; size(); h.start(); snap(); requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("hsView").classList.add("is-3d"); }); }); });
-    }).catch(function(e){ console.warn("house", e); if (opening === mine) opening = mine; });   // no 3D here: the picture of the garage stays
+    }).catch(function(e){ console.warn("house", e); if (who === mine){ $("hsView").classList.add("no-3d"); face(scene().look); } });   // no 3D here: the picture of the garage stays
   }
   if (window.ResizeObserver) new ResizeObserver(size).observe($("hsView"));
 
@@ -162,7 +173,7 @@
       go = '<p class="hs-ask"><b>' + esc(t("ask", { n: T.fmt(cost) })) + "</b> " + esc(t("left", { n: T.fmt(have - cost) })) + "</p>" + '<button type="button" data-hs="no">' + esc(t("no")) + '</button><button type="button" class="primary" data-hs="yes">' + T.icon() + esc(t("yes", { n: T.fmt(cost) })) + "</button>";
     }
     else go = '<button type="button" class="primary" data-hs="get">' + T.icon() + esc(t(g ? "get" : /^c-/.test(it) ? "getCol" : "getFor", { n: T.fmt(cost), who: name() })) + "</button>";
-    return h + '</div><div class="hs-go">' + go + '</div><p class="hs-said" role="status">' + esc(said) + '</p>' + (it && !owned && !said ? '<p class="hs-note">' + esc(t(g ? "allP" : "wearP", { who: name() })) + "</p>" : "") + '<div class="hs-more"><a href="profile.html#edit">' + esc(t("change")) + "</a></div>";
+    return h + '</div><div class="hs-go">' + go + '</div><p class="hs-said" role="status">' + esc(said) + '</p>' + (it && !owned && !said ? '<p class="hs-note">' + esc(t(g ? "allP" : "wearP", { who: name() })) + "</p>" : "");
   }
   function paint(){
     if (!RRG.identity() && !rrgCachedIdentity()) return;
@@ -177,6 +188,7 @@
     $("hsView").setAttribute("role", "img"); $("hsView").setAttribute("aria-label", l(HOME[who]) + ". " + t("try3"));
     var n = T.icon() + "<b>" + T.fmt(T.have()) + "</b>", hv = $("hsHave");
     if (hv._h !== n){ hv._h = n; hv.innerHTML = n; hv.setAttribute("aria-label", t("have", { n: T.fmt(T.have()) })); }
+    var cb = $("hsChange"), ct = RRG.ic("users") + "<span>" + esc(t("change")) + "</span>"; if (cb._h !== ct){ cb._h = ct; cb.innerHTML = ct; }
     var tabs = ["garage", "wardrobe", "badges", "shells"].map(function(k){ return '<button type="button" role="tab" aria-selected="' + (k === tab) + '" class="' + (k === tab ? "active" : "") + '" data-hs-tab="' + k + '">' + esc(t(k)) + "</button>"; }).join("");
     if ($("hsTabs")._h !== tabs){ $("hsTabs")._h = tabs; $("hsTabs").innerHTML = tabs; }
     var html = bodyHTML(), b = $("hsBody"), f = document.activeElement, keep = f && b.contains(f) ? f.getAttribute("data-hs-pick") || f.getAttribute("data-hs-col") || f.getAttribute("data-hs") : "";
@@ -227,7 +239,8 @@
     }
     if (!(b = q("[data-hs]")) || b.disabled) return;
     var a = b.getAttribute("data-hs"), it = item();
-    if (a === "how"){ tab = "shells"; asking = said = ""; paint(); var hw = document.querySelector("#hsBody .hs-how"); if (hw) hw.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" }); }
+    if (a === "change") TPCharacter.open({ from: b, scene: function(id){ return { src: "assets/house/" + id + ".webp", line: comes(id) }; }, onDone: function(){ asking = said = ""; if (who) paint(); } });
+    else if (a === "how"){ tab = "shells"; asking = said = ""; paint(); var hw = document.querySelector("#hsBody .hs-how"); if (hw) hw.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" }); }
     else if (a === "signin") RRG.goSignIn();
     else if (a === "get"){ asking = it; said = ""; paint(); }
     else if (a === "no"){ asking = ""; paint(); }

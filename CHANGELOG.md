@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.362.0] — 2026-12-26 AEDT — Change your character right in My house
+
+- The owner: "for change character in My House, maybe have the carousel up and
+  ready after pressing a button". The button stands in the room itself, always
+  in sight, and opens the quick window (character.js) with each character's own
+  home behind it and a line saying that your vehicle comes along.
+- Where a device can't draw 3D, the wardrobe shows the face large with what is
+  being tried on, and the room keeps the character in the picture on narrow
+  and on wide windows.
+- Checks: check-v23590 (more in it).
+
 ## 🚀 [2.361.0] — 2026-12-26 AEDT — A small robot beside every bot's name
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "do bots have indicators when theyre in the game?" **Files:** app-common.js (nameHTML, botWords, botSignDraw), icons.css through tools/build-icons.js, the three games' pages, the race, films, podium and halls, app.css, lobby.css, tests/check-v23610.js. No Firebase change.

@@ -63,7 +63,7 @@
 .cp-card .car-front-name{ font-size:1.12rem; }
 .cp-scene{ position:absolute; inset:0; background:center / cover no-repeat; opacity:0; transition:opacity .38s ease; }
 .cp-scene.on{ opacity:1; }
-.cp-line{ margin:4px 0 0; font-size:.92rem; color:var(--ink-mid, #3D4C5C); }
+.cp-line{ margin:4px 0 0; text-wrap:balance; font-size:.92rem; color:var(--ink-mid, #3D4C5C); }
 .cp-line:empty, .cp-note:empty{ display:none; }
 .cp-go{ position:sticky; bottom:0; z-index:40; display:grid; margin:6px 0 -8px; padding:8px 0; background:var(--panel, #fff); }   /* a low window scrolls, its button stays in reach */
 .cp-go > *{ grid-area:1 / 1; transition:opacity .2s ease, visibility .2s; }

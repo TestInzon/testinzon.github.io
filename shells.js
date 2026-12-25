@@ -370,7 +370,9 @@
       var p = parts(root.TPShellsCore.face(id, look, true)), e = eyeOf(look); if (!p) return null; if (e) p.pop();
       return p.map(function(f){ return f.replace("wear/", "wear/big/"); }).concat(e ? "avatars/big/" + id + "-e-" + e + ".webp?v=3" : []);
     }
-    return { parts: parts, big: big, src: function(src){
+    // always a list, also for somebody who wears only what the character always had
+    function large(id, look){ var c = colourOf(id, look), e = eyeOf(look), p = "avatars/big/" + id; return big(id, look) || [p + ".webp?v=3"].concat(c ? p + "-" + c + ".webp?v=3" : [], e ? p + "-e-" + e + ".webp?v=3" : []); }
+    return { parts: parts, big: big, large: large, src: function(src){
       if (known[src]) return known[src];
       var k = src.split("#wear=").join("|").replace(/^.*\/|\.webp[^|]*/g, ""), was = get(k);
       if (was && /^data:image\/jpeg;base64,[\w+\/=]+$/.test(was)) return known[src] = was;

@@ -42,6 +42,11 @@ check("bots wear them too, only their own and only what exists", bots.every(([id
   check("every answer goes through it", !/T\.(buy|wear)\([^;]*\b(pick|tab|who)\b/.test(ho) && (ho.match(/T\.(buy|wear)\(/g) || []).length === (ho.match(/T\.(buy\(it, p\.on\)|wear\(p\.(on|off)\))/g) || []).length);
 }
 
+// v2.362.0: the quick window in the room, each in front of its own home; and the face large where there is no 3D
+const hh = read("house.html"); check("Change character stands in the room and opens the quick window", /<div class="hs-view"[\s\S]*id="hsChange" data-hs="change"[\s\S]*<div class="hs-side">/.test(hh) && /a === "change"\) TPCharacter\.open\(/.test(ho) && !/profile\.html#edit/.test(ho));
+check("a home behind each", IDS.every(id => has("assets/house/" + id + ".webp") && new RegExp("\\b" + id + ": \\[\"[^\"]+\", \"[^\"]*[가-힣]").test(ho)));
+check("without 3D the wardrobe shows what is tried on", /classList\.add\("no-3d"\); face\(/.test(ho) && /TPWear\.large\(who, look\)/.test(ho));
+
 // 5. In 3D: all twenty, worn by the same rules, light enough for ten in a race
 registerHooks({ resolve: (s, c, next) => s === "three" ? { url: pathToFileURL(path.join(root, "vendor/three-0.160.0.module.min.js")).href, shortCircuit: true } : next(s, c) });
 const quiet = () => new Proxy(function(){}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === "width" ? 10 : quiet(), apply: () => quiet(), set: () => true });
