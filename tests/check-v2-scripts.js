@@ -30,7 +30,7 @@ win.window=win;win.self=win;win.globalThis=win;
 
 const ctx = vm.createContext(win);
 // The pages' order: config, connection, shared helpers, then the rest.
-const FILES = ["keyboard.js", "icons.js", "ach-toast.js", "firebase-config.js", "safe.js", "plain.js", "conn.js", "tally.js", "leave-seat.js", "fresh.js", "homescreen.js", "visits.js", "status.js", "app-common.js", "glide.js", "impostor-count.js", "sfx.js", "nav-groups.js", "grand.js", "liquid-glass.js", "race-bar.js", "live.js", "fair.js", "podium3d.js", "teams.js", "fv-cine.js", "lobby.js", "still-here.js", "review.js", "goals.js", "stamp-words.js", "stamp-film.js", "review-page.js", "impostor-bank.js", "impostor-rounds.js", "impostor-cine.js", "impostor-narrator.js", "translations-niv2011.js", "translations-niv1984.js", "translations-korean.js"];
+const FILES = ["keyboard.js", "icons.js", "ach-toast.js", "firebase-config.js", "safe.js", "plain.js", "conn.js", "tally.js", "leave-seat.js", "fresh.js", "homescreen.js", "visits.js", "status.js", "app-common.js", "glide.js", "impostor-count.js", "sfx.js", "music.js", "nav-groups.js", "grand.js", "liquid-glass.js", "race-bar.js", "live.js", "fair.js", "podium3d.js", "teams.js", "fv-cine.js", "lobby.js", "still-here.js", "review.js", "goals.js", "stamp-words.js", "stamp-film.js", "review-page.js", "impostor-bank.js", "impostor-rounds.js", "impostor-cine.js", "impostor-narrator.js", "translations-niv2011.js", "translations-niv1984.js", "translations-korean.js"];
 FILES.forEach(f => {
   if (!fs.existsSync(f)) { check(f + " exists", false); return; }
   let err = null;

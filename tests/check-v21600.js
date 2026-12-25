@@ -27,7 +27,7 @@ check("every page that plays one names elevenlabs.io, in both languages", word("
 check("as the very last thing on the page", loud.every(f => !/<(div|section|p|button|footer)\b/.test(read(f).split(line)[1].split("<script")[0])));
 check("and no page that plays none", pages.filter(f => !loud.includes(f)).every(f => !/voiced-by|elevenlabs/i.test(read(f))));
 check("it is away in a match, and takes no tap", /body\.in-round \.voiced-by,\s*body:has\(#stageRoot:is\([^)]*\[data-stage="round"\][^{]*\{ display:none; \}/.test(css) && /\.voiced-by\{[^}]*pointer-events:none/.test(css) && !/\.voiced-by\{[^}]*position:/.test(css));
-const tracks = [...app.slice(app.indexOf("const MUSIC_TRACKS")).split("];")[0].matchAll(/title: "([^"]+)", by: "([^"]+)"/g)];
+const tracks = [...read("music.js").split("\n  ];")[0].matchAll(/title: "([^"]+)", by: "([^"]+)"/g)];
 check("every track that can be picked is named, with who made it", tracks.length > 0 && tracks.every(t => word("music").every(s => s.includes("“" + t[1] + "”") && s.includes(t[2]))));
 check("the music's site and licence are linked", both("music", /href="https:\/\/incompetech\.com"/) && both("music", /href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"/));
 check("each Bible version says whose text it is", both("bible", /NIV® © 1973, 1978, 1984, 2011 Biblica, Inc\./) && both("bible", /개역한글판/) && /Korean Bible Society/.test(word("bible")[0]) && /대한성서공회/.test(word("bible")[1]));

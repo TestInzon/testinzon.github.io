@@ -80,7 +80,7 @@ check("leaving the room ends it within half a second", w.stopped.length === 1 &&
 const html = read("impostor.html"), app = read("app-common.js"), css = read("impostor-cine.css");
 check("impostor.html loads it after the film", html.indexOf("impostor-narrator.js?v=") > html.indexOf("impostor-cine.js?v=") && html.indexOf("impostor-cine.js?v=") > 0);
 check("the subtitle never takes a tap", /\.imp-narrator\{[^}]*pointer-events:none/.test(css));
-check("the music steps back while it speaks", /const behind = [^;]*ImpNarrator\.speaking\(\)\)[^;]*;/.test(read("impostor-cine.js")) && /behind \? LEVEL\.behind : 1/.test(read("impostor-cine.js")));
+check("the music steps back while it speaks", /const behind = [^;]*ImpNarrator\.speaking\(\)\)[^;]*;/.test(read("impostor-cine.js")) && /want\.behind \? BEHIND/.test(read("music.js")));
 // The voices' credit: the foot of the page, tests/check-v21600.js
 console.log("check-v21400: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

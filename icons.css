@@ -18,6 +18,7 @@
   --tp-i-contrast:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 3a9 9 0 0 1 0 18z' fill='%23000'/%3E%3C/svg%3E");
   --tp-i-globe:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18'/%3E%3Cpath d='M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z'/%3E%3C/svg%3E");
   --tp-i-music:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5.5l11-2V16'/%3E%3Ccircle cx='6.5' cy='18' r='2.5'/%3E%3Ccircle cx='17.5' cy='16' r='2.5'/%3E%3C/svg%3E");
+  --tp-i-mute:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5L6 9H2.5v6H6l5 4z'/%3E%3Cpath d='M21.5 9.5l-5 5'/%3E%3Cpath d='M16.5 9.5l5 5'/%3E%3C/svg%3E");
   --tp-i-sound:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5L6 9H2.5v6H6l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M18.5 5.5a9.2 9.2 0 0 1 0 13'/%3E%3C/svg%3E");
   --tp-i-bell:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(0 -1.4)'%3E%3Cpath d='M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z'/%3E%3Cpath d='M10 20.5a2.2 2.2 0 0 0 4 0'/%3E%3C/g%3E%3C/svg%3E");
   --tp-i-key:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(0.25 0.75)'%3E%3Ccircle cx='7.5' cy='15.5' r='4'/%3E%3Cpath d='M10.4 12.6L20 3'/%3E%3Cpath d='M16.5 6.5l2.5 2.5M14 9l2 2'/%3E%3C/g%3E%3C/svg%3E");
@@ -90,6 +91,7 @@
 .tp-ic-contrast{ --tp-i:var(--tp-i-contrast); }
 .tp-ic-globe{ --tp-i:var(--tp-i-globe); }
 .tp-ic-music{ --tp-i:var(--tp-i-music); }
+.tp-ic-mute{ --tp-i:var(--tp-i-mute); }
 .tp-ic-sound{ --tp-i:var(--tp-i-sound); }
 .tp-ic-bell{ --tp-i:var(--tp-i-bell); }
 .tp-ic-key{ --tp-i:var(--tp-i-key); }

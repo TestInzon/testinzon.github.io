@@ -69,7 +69,7 @@ check("every phrase has English and Korean (" + q.length + ")", q.length >= 12 &
 check("a phrase is stored as its key", /impChatPush\(impState\.roomRef, \{ from: impState\.playerId, name: [^\n]*key: key, params: who \?/.test(html));
 
 // 6. Sounds: made here, loops that meet, the right switch for each
-const clips = [...cine.slice(cine.indexOf("const CLIPS"), cine.indexOf("const BEDS")).matchAll(/\["(imp-[a-z-]+)"/g)].map(m => m[1]), beds = [...cine.matchAll(/"(imp-bed[a-z-]*)": (\d+)/g)];
+const clips = [...cine.slice(cine.indexOf("const CLIPS"), cine.indexOf("let loadedSounds")).matchAll(/\["(imp-[a-z-]+)"/g)].map(m => m[1]), beds = [...read("music.js").matchAll(/"(imp-bed[a-z-]*)", (\d+)/g)];
 check("every sound has its file, light enough for a phone (" + clips.length + ")", clips.length >= 13 && clips.concat(beds.map(b => b[1])).every(c => { const n = fs.statSync(path.join(root, "assets/sfx", c + ".mp3")).size; return n > 2000 && n < (c === "imp-bed-lobby" ? 600000 : 200000); }));   // v2.219.0: the lobby's loop is a minute long
 const maker = read("tools/impostor-sounds.py") + read("tools/impostor-lobby.py");
 check("each loop is as long as the page says", beds.length === 3 && beds.every(b => maker.includes("exactly " + b[2] + " s")) && maker.includes("32*B*SR") && maker.includes("12*SR") && maker.includes("96*B*SR"));

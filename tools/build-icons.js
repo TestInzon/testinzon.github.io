@@ -30,6 +30,7 @@ const ICONS = {
   contrast: "<circle cx='12' cy='12' r='9'/><path d='M12 3a9 9 0 0 1 0 18z' fill='%23000'/>",
   globe:    "<circle cx='12' cy='12' r='9'/><path d='M3 12h18'/><path d='M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z'/>",
   music:    "<path d='M9 18V5.5l11-2V16'/><circle cx='6.5' cy='18' r='2.5'/><circle cx='17.5' cy='16' r='2.5'/>",
+  mute:     "<path d='M11 5L6 9H2.5v6H6l5 4z'/><path d='M21.5 9.5l-5 5'/><path d='M16.5 9.5l5 5'/>",
   sound:    "<path d='M11 5L6 9H2.5v6H6l5 4z'/><path d='M15.5 8.5a5 5 0 0 1 0 7'/><path d='M18.5 5.5a9.2 9.2 0 0 1 0 13'/>",
   bell:     "<path d='M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z'/><path d='M10 20.5a2.2 2.2 0 0 0 4 0'/>",
   key:      "<circle cx='7.5' cy='15.5' r='4'/><path d='M10.4 12.6L20 3'/><path d='M16.5 6.5l2.5 2.5M14 9l2 2'/>",

@@ -1,0 +1,183 @@
+/* music.js · v2.238.0 · the music of every activity, in one place.
+   The owner, 25 Dec 2026: Impostor's own music is liked, "can you make a custom
+   one for Fast & Victorious and Stamp the Word?", and the older tracks are "just
+   options users can select and for which Activity to override the default music".
+
+   · Every game has its OWN music, drawn by code (tools/game-music.py,
+     tools/impostor-sounds.py, tools/impostor-lobby.py): short loops, one for
+     each part of the game, played without a gap by sfx.js. Origin has none.
+   · The six tracks by Kevin MacLeod are extras. In Settings a player picks one
+     for an activity; it then plays all the way through there.
+   · The pick is kept per activity: tp_acct_musicFor on the device, prefs/musicFor
+     on the account. The one pick for everything from before (rrgMusicTrack,
+     prefs/music.track) still counts where it used to play, Fast & Victorious and
+     Stamp the Word, until that activity gets a pick here. An older page that saves
+     the old shape writes prefs/music alone, so it can't wipe these.
+   Needs nothing of app-common.js: Origin loads this file only when somebody
+   picked music for reading.
+
+     TPMusic.now({ of, scene, behind, soft, hit })   what should sound now, or null
+        of      showdown, stamp, impostor, origin
+        scene   calm (first page, lobby, results), play, last, vote
+        behind  something else has the floor: 3, 2, 1, a voice, the podium
+        soft    lower all through: under reading, in Origin
+        hit     start on the beat of this very moment (GO!)
+     TPMusic.sample(track)   a taste of it in Settings, or null
+     TPMusic.arrive()    once per page: did they come by the press on Play?
+     TPMusic.track(of), choice(of), choose(of, id)                             */
+(function(){
+  "use strict";
+  var TRACKS = [
+    { id: "own-race", of: "showdown", title: "Race Day", ko: "경주하는 날", mood: "Quick bass and snaps, lifts on the last stretch", moodKo: "빠른 베이스와 손가락 튕기기, 막판에 고조돼요", art: "music/art/own-race.png",
+      loops: { calm: ["fv-pit", 64, 1.05], play: ["fv-race", 512 / 9, 1.1], last: ["fv-last", 256 / 9, 1.15] } },
+    { id: "own-stamp", of: "stamp", title: "Stamp by Stamp", ko: "꾹꾹 도장", mood: "Warm and steady, a soft stamp on the beat", moodKo: "따뜻하고 차분하게, 박자마자 폭신한 도장 소리", art: "music/art/own-stamp.png",
+      loops: { calm: ["st-tea", 64, 1.1], play: ["st-desk", 76.8, 1.15] } },
+    { id: "own-hush", of: "impostor", title: "Who Is It?", ko: "누구일까?", mood: "Tiptoe bass on a night street", moodKo: "밤거리를 살금살금 걷는 베이스", art: "music/art/own-hush.png",
+      loops: { calm: ["imp-bed-lobby", 64, 1.3], play: ["imp-bed", 20, 1.1], vote: ["imp-bed-vote", 12, 1.1] } },
+    // Kevin MacLeod (incompetech), CC BY 4.0: credited at the foot of settings.html
+    { id: "pixelland", title: "Pixelland", by: "Kevin MacLeod", mood: "Whimsical · retro-game chiptune", moodKo: "엉뚱하고 신나는 옛날 게임 음악", src: "music/pixelland.mp3", art: "music/art/pixelland.png" },
+    { id: "bitquest", title: "Bit Quest", by: "Kevin MacLeod", mood: "Bouncy · 8-bit adventure", moodKo: "통통 튀는 8비트 모험", src: "music/bit-quest.mp3", art: "music/art/bit-quest.png" },
+    { id: "fluffingduck", title: "Fluffing a Duck", by: "Kevin MacLeod", mood: "Silly · the famous duck strut", moodKo: "우스꽝스러운 오리 걸음", src: "music/fluffing-a-duck.mp3", art: "music/art/fluffing-a-duck.png" },
+    { id: "bitshift", title: "Bit Shift", by: "Kevin MacLeod", mood: "Happy · swingin' 8-bit bleeps", moodKo: "흥겨운 8비트 스윙", src: "music/bit-shift.mp3", art: "music/art/bit-shift.png" },
+    { id: "kawaikitsune", title: "Kawai Kitsune", by: "Kevin MacLeod", mood: "Cute · gentle bleeps and bloops", moodKo: "귀엽고 부드러운 소리", src: "music/kawai-kitsune.mp3", art: "music/art/kawai-kitsune.png" },
+    { id: "blipstream", title: "Blip Stream", by: "Kevin MacLeod", mood: "Playful · a stream of 8-bit blips", moodKo: "장난스러운 8비트 물결", src: "music/blip-stream.mp3", art: "music/art/blip-stream.png" }
+  ];
+  var PLACES = ["showdown", "stamp", "impostor", "origin"], BEFORE = { showdown: 1, stamp: 1 };   // where the one pick from before played
+  var BEHIND = 0.35, SOFT = 0.6, LOOP_FADE = 2.5, SWITCH_FADE = 1, FADE_IN = 2000;
+
+  function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function put(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function byId(id){ return TRACKS.filter(function(t){ return t.id === id; })[0] || null; }
+  function own(of){ return TRACKS.filter(function(t){ return t.of === of; })[0] || null; }
+  function enabled(){ return get("rrgMusicEnabled") !== "0"; }
+  function muted(){ return get("rrgMusicMuted") === "1"; }
+  /* A sample in Settings is meant to be heard, also by whoever has music off or muted. */
+  function quiet(){ return muted() && !(want && want.sample); }
+  function volume(){ var v = parseFloat(get("rrgMusicVol")); return isNaN(v) ? 0.5 : Math.min(1, Math.max(0, v)); }
+
+  // ── Who plays what ──
+  function picks(){
+    if (window.TPSeat && TPSeat.ofOther && TPSeat.ofOther("musicFor")) return {};
+    try { var v = JSON.parse(get("tp_acct_musicFor") || "null"); return v && typeof v === "object" ? v : {}; } catch(e){ return {}; }
+  }
+  /* "" is the activity's own music (Origin: none). A track that is no longer there counts as that too. */
+  function choice(of){
+    var p = picks(), id = typeof p[of] === "string" ? p[of] : BEFORE[of] ? get("rrgMusicTrack") || "" : "", t = byId(id);
+    return t && t.of !== of ? id : "";
+  }
+  function choose(of, id){
+    if (PLACES.indexOf(of) < 0) return;
+    var p = Object.assign({}, picks()), t = byId(id);
+    p[of] = t && t.of !== of ? id : "";
+    if (window.TPSeat && TPSeat.claim) TPSeat.claim("musicFor");
+    put("tp_acct_musicFor", JSON.stringify(p));
+    if (typeof rrgSavePref === "function") rrgSavePref("musicFor", p); else if (window.tpSavePref) window.tpSavePref("musicFor", p);
+  }
+  function track(of){ return byId(choice(of)) || own(of); }
+
+  // ── The player ──
+  // An extra: two audio elements that hand over to each other, so the end of a
+  // track runs into its start. Volume is always level × share, so volume and
+  // mute hold in the middle of a crossfade too.
+  var E = { els: [null, null], shares: [1, 0], at: 0, cross: null, crossT: null, level: 0, levelT: null, id: "" };
+  var want = null, unlocked = false, heardAs = "";
+  function mix(){
+    for (var i = 0; i < 2; i++){ var el = E.els[i]; if (!el) continue;
+      el.volume = Math.min(1, Math.max(0, E.level * E.shares[i]));
+      if (el.muted !== quiet()) el.muted = quiet();   // an iPhone ignores a page's volume, so mute has to be said outright
+    }
+  }
+  function levelTo(target, ms, done){
+    if (E.levelT) clearInterval(E.levelT);
+    var from = E.level, t0 = Date.now(), dur = Math.max(30, ms || 240);
+    E.levelT = setInterval(function(){
+      var k = Math.min(1, (Date.now() - t0) / dur); E.level = from + (target - from) * k; mix();
+      if (k >= 1){ clearInterval(E.levelT); E.levelT = null; if (done) done(); }
+    }, 30);
+  }
+  function start(el){ if (!unlocked || !el) return; var p = el.play(); if (p && p.catch) p.catch(function(){}); }
+  function halt(el){ if (el) try { el.pause(); } catch(e){} }
+  function ensure(){
+    [0, 1].forEach(function(i){ if (E.els[i]) return; var el = E.els[i] = new Audio(); el.preload = "auto"; if (!el.addEventListener) return;
+      el.addEventListener("timeupdate", function(){ nearEnd(i); });
+      el.addEventListener("ended", function(){ if (E.cross || i !== E.at || !E.id) return; try { el.currentTime = 0; } catch(e){} start(el); });   // a tab whose timers were held back
+    });
+  }
+  function crossTo(src, sec){
+    ensure(); var to = 1 - E.at, el = E.els[to]; halt(el); el.src = src; try { el.currentTime = 0; } catch(e){} start(el);
+    E.cross = { from: E.at, to: to, t0: Date.now(), dur: Math.max(200, sec * 1000) }; E.at = to;
+    if (E.crossT) clearInterval(E.crossT); E.crossT = setInterval(crossTick, 50); crossTick();
+  }
+  function crossTick(){
+    var c = E.cross; if (!c){ clearInterval(E.crossT); E.crossT = null; return; }
+    var k = Math.min(1, (Date.now() - c.t0) / c.dur); E.shares[c.from] = 1 - k; E.shares[c.to] = k; mix();
+    if (k >= 1){ halt(E.els[c.from]); E.cross = null; clearInterval(E.crossT); E.crossT = null; }
+  }
+  function nearEnd(i){
+    if (E.cross || i !== E.at) return; var el = E.els[i], d = el.duration, t = byId(E.id); if (!d || !isFinite(d) || !t) return;
+    var left = d - el.currentTime, fade = Math.min(LOOP_FADE, d / 3); if (left <= fade && left > 0) crossTo(t.src, fade);
+  }
+  function extraStop(){
+    if (!E.id && E.level === 0) return;
+    levelTo(0, 450, function(){ halt(E.els[0]); halt(E.els[1]); E.cross = null; if (E.crossT){ clearInterval(E.crossT); E.crossT = null; } E.shares = [1, 0]; E.at = 0; E.id = ""; });
+  }
+  function extra(t, vol){
+    ensure(); var silent = !E.id && E.level === 0;
+    if (E.id !== t.id){
+      var el = E.els[E.at], on = !!E.id && !!el && !el.paused; E.id = t.id;
+      if (on || (E.cross && unlocked)) crossTo(t.src, SWITCH_FADE);
+      else { E.shares = [0, 0]; E.shares[E.at] = 1; el.src = t.src; try { el.currentTime = 0; } catch(e){} start(el); }
+    } else if (!E.cross && E.els[E.at].paused) start(E.els[E.at]);
+    if (E.levelT && E.goal === vol) return;
+    if (E.goal !== vol || E.level !== vol || silent){ E.goal = vol; levelTo(vol, silent ? (want.sample ? 300 : FADE_IN) : 240); } else mix();
+  }
+  /* On an iPhone with its ring switch off, sounds drawn by a page are silent
+     while a track isn't. Background music has always been a track here, so the
+     page says it is playing one for as long as music sounds. */
+  function session(on){ try { var s = navigator.audioSession; if (s && s.type !== (on ? "playback" : "auto")) s.type = on ? "playback" : "auto"; } catch(e){} }
+  function apply(){
+    var S = window.TPSfx, t = want ? want.sample || (enabled() ? track(want.of) : null) : null, vol = quiet() ? 0 : volume() * (want && want.behind ? BEHIND : want && want.soft ? SOFT : 1);
+    session(!!t && vol > 0 && !document.hidden);
+    if (t && t.loops && S && S.bed){
+      extraStop();
+      var l = t.loops[want.scene] || (want.scene === "calm" ? null : t.loops.play);
+      S.bed(l[0], vol * l[2], l[1], { hit: !!want.hit, along: want.scene === "last" });
+      heardAs = l[0];
+    } else {
+      if (S && S.bed) S.bed("");
+      if (t && t.src) extra(t, vol); else extraStop();
+      heardAs = t && t.src ? t.id : "";
+    }
+  }
+  function now(w){ want = w || null; apply(); }
+  /* The next part's files, fetched early: GO! can't wait for a download. */
+  function ready(of, scene){
+    var t = enabled() && track(of), l = t && t.loops && t.loops[scene];
+    if (l && window.TPSfx && TPSfx.preloadClips) TPSfx.preloadClips([l[0]]);
+  }
+  function arrive(){
+    var came = false;
+    try { if (window.sessionStorage.getItem("rrgMusicPlayNow") === "1"){ window.sessionStorage.removeItem("rrgMusicPlayNow"); came = true; } } catch(e){}
+    if (came){ unlocked = true; if (window.TPSfx && TPSfx.wake) TPSfx.wake(apply); }
+    return came;
+  }
+  /* A finger counts for the browser only once it lifts, and Safari doesn't take
+     the press on Home as one for the next page. So any touch that finds a track
+     due but standing still starts it, softly. */
+  function touched(){
+    var el = E.els[E.at], due = !unlocked || (!!E.id && !!el && el.paused && !E.cross);
+    if (!due) return;
+    var again = unlocked; unlocked = true;
+    if (again && E.id){ E.level = 0; E.goal = -1; mix(); }
+    apply();
+  }
+  ["pointerdown", "keydown", "pointerup", "touchend", "click"].forEach(function(ev){ document.addEventListener(ev, touched); });
+  document.addEventListener("visibilitychange", function(){ if (want) apply(); });
+  document.addEventListener("tp-sound-change", function(){ if (want) apply(); });
+
+  function ko(){ return document.documentElement.getAttribute("lang") === "ko"; }
+  window.TPMusic = { TRACKS: TRACKS, PLACES: PLACES, byId: byId, own: own, track: track, choice: choice, choose: choose, now: now, apply: apply, ready: ready, arrive: arrive,
+    title: function(t){ return t ? (ko() && t.ko) || t.title : ""; }, mood: function(t){ return (ko() && t.moodKo) || t.mood; },
+    sample: function(t){ now(t ? { sample: t, scene: "play" } : null); },   // Settings: the round's part of a game's own
+    state: function(){ return { want: want, heard: heardAs, level: E.level }; } };
+})();

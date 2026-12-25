@@ -26,9 +26,9 @@ for (const k of Object.keys(cards)){
   const both = "\\.topbar:has\\(\\.tb-session\\):has\\(\\.tb-music:not\\(\\[hidden\\]\\)\\) ";
   check("the top bar fits a phone with everything in it", m(both + "\\.tb-friends") >= 482 && m(both + "\\.tb-mark") >= 406 && 12 + 50 + 8 + 136 + 8 + 44 + 8 + 40 + 12 <= 320, [m(both + "\\.tb-friends"), m(both + "\\.tb-mark")]); }
 check("a mute button of a page is known to the top bar", ["mpMuteBtn", "roundMuteBtn", "impMuteBtn"].every(i => app.slice(app.indexOf("function rrgMusicTopShown")).slice(0, 300).includes(i)));
-for (const f of ["stamp.html", "fast-victorious.html"]){ const s = R(f);
-  check(f + ": a lifted finger starts what the browser had held back", /\["pointerdown", "keydown", "pointerup", "touchend", "click"\]\.forEach\(function\(ev\)\{ document\.addEventListener\(ev, unlock\)/.test(s) && /el\.paused && !music\.cross && musicInContext\(\)/.test(s));
-  check(f + ": mute is said outright (an iPhone ignores volume)", /el\.muted = musicPrefMuted\(\)/.test(s)); }
+{ const s = R("music.js");   // v2.238.0: one player for every game
+  check("a lifted finger starts what the browser had held back", /\["pointerdown", "keydown", "pointerup", "touchend", "click"\]\.forEach\(function\(ev\)\{ document\.addEventListener\(ev, touched\)/.test(s) && /el\.paused && !E\.cross/.test(s));
+  check("mute is said outright (an iPhone ignores volume)", /el\.muted = quiet\(\)/.test(s) && /function quiet\(\)\{ return muted\(\)/.test(s)); }
 
 /* sfx.js itself, with a browser that says yes only to a lifted finger */
 function room(allowed){
@@ -56,15 +56,16 @@ const rest = () => new Promise(r => setImmediate(() => setImmediate(r)));
   r = room(true); r.S.preloadClips(["imp-bed"]); r.S.bed("imp-bed", .5, 20); r.touch("click"); await rest(); check("a loop asked for while its file is on the way starts when it lands", r.S.bedName() === "imp-bed" && r.asked.length === 1, r.asked);
 
   /* Impostor: which loop, when, how loud */
-  const bed = cine.slice(cine.indexOf("  const LEVEL = "), cine.indexOf("  // Called once, when the page is ready"));
-  const got = []; const X = { impState: { room: null }, musicPrefMuted: () => X.m, musicPrefEnabled: () => X.e, musicPrefVolume: () => .5, musicPrefSet: p => { X.m = p.muted; }, RRG: { musicTop: o => { X.top = o; } }, document: { getElementById: () => null }, m: false, e: true, now: null, BEDS: vm.runInNewContext("(" + /const BEDS = (\{.*?\});/.exec(cine)[1] + ")"), window: {} };
-  X.window.TPSfx = X.TPSfx = { bed: (...a) => got.push(a) }; const C = vm.createContext(X); vm.runInContext(bed + ";globalThis.go = (room, play) => { impState.room = room; playNow = play; bed(); }; globalThis.tap = toggleMute;", C);
+  const bed = cine.slice(cine.indexOf("  let playNow = false;"), cine.indexOf("  // Called once, when the page is ready")), BEDS = { "imp-bed-lobby": 64, "imp-bed": 20, "imp-bed-vote": 12 };
+  const got = []; const X = { impState: { room: null }, musicPrefMuted: () => X.m, musicPrefEnabled: () => X.e, musicPrefSet: p => { X.m = p.muted; }, RRG: { musicTop: o => { X.top = o; } }, m: false, e: true, now: null, BEDS,
+    document: { getElementById: () => null, addEventListener(){}, documentElement: { getAttribute: () => null }, hidden: false }, localStorage: { getItem: k => k === "rrgMusicMuted" ? (X.m ? "1" : "0") : k === "rrgMusicEnabled" ? (X.e ? "1" : "0") : null, setItem(){} }, navigator: {}, setInterval, clearInterval, window: {} };
+  X.window.TPSfx = X.TPSfx = { bed: (...a) => got.push(a) }; const C = vm.createContext(X); vm.runInContext(R("music.js") + ";var TPMusic = window.TPMusic;" + bed + ";globalThis.go = (room, play) => { impState.room = room; playNow = play; bed(); }; globalThis.tap = toggleMute;", C);
   const at = (room, play) => { X.go(room, play); return got[got.length - 1]; }, R1 = ph => ({ status: "playing", imp: { phase: ph } });
   check("first page after Play", at(null, true)[0] === "imp-bed-lobby" && X.top === true); check("first page without Play: silent, as in the other games", at(null, false)[0] === "" && X.top === false);
   check("lobby", at({ status: "lobby" }, false)[0] === "imp-bed-lobby");
   const want = { night: "imp-bed", clues: "imp-bed", reveal: "imp-bed", debate: "imp-bed", vote: "imp-bed-vote", steal: "imp-bed-vote", results: "imp-bed-lobby" };
   for (const ph in want){ const g = at(R1(ph), false); check("round, " + ph, g[0] === want[ph] && g[1] > .3 && g[2] === X.BEDS[want[ph]], g); }
-  X.tap(); check("the button mutes", got[got.length - 1][1] === 0); X.tap(); check("and unmutes", got[got.length - 1][1] > .3); X.e = false; check("the Music switch ends it, and the button goes", at(R1("vote"), true)[1] === 0 && X.top === false);
+  X.tap(); check("the button mutes", got[got.length - 1][1] === 0); X.tap(); check("and unmutes", got[got.length - 1][1] > .3); X.e = false; check("the Music switch ends it, and the button goes", at(R1("vote"), true)[0] === "" && X.top === false);
 
   for (const f in X.BEDS) check(f + ".mp3 is there and small enough for a phone", (s => s > 60000 && s < 600000)(fs.statSync(path.join(__dirname, "../assets/sfx/" + f + ".mp3")).size));
   console.log("check-v22190: " + (n - bad) + "/" + n); process.exit(bad ? 1 : 0);

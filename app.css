@@ -684,6 +684,17 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 .chat-row button{ line-height:1; }
 
 /* ── Background music (fast-victorious.html + settings.html) ── */
+/* v2.238.0: which activity the list below is for, and what plays there now */
+.music-for{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--space-2); margin:12px 0 14px; }
+.music-for .music-for-btn{ display:flex; align-items:center; gap:10px; min-width:0; min-height:56px; padding:9px var(--space-3); text-align:left; font-size:.93rem; font-weight:400; line-height:1.3;
+  border:1px solid var(--border); border-radius:var(--radius-4); background:var(--inset-2); color:var(--ink); }
+.music-for .music-for-btn > .tp-ic{ flex:none; margin:0; width:22px; height:22px; color:var(--ink-light); }
+.music-for-main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.music-for-main b{ font-weight:600; }
+.music-for-main > span{ font-size:.83rem; color:var(--ink-light); overflow:hidden; text-overflow:ellipsis; }
+.music-for .music-for-btn.on{ border-color:var(--accent); background:var(--accent-tint); box-shadow:0 0 0 2px rgba(0,100,209,.25); }
+.music-for .music-for-btn.on > .tp-ic{ color:var(--accent); }
+[data-theme="dark"] .music-for .music-for-btn.on{ box-shadow:0 0 0 2px rgba(76,154,255,.35); }
 .track-list{ display:flex; flex-direction:column; gap:var(--space-2); margin-top:6px; }
 .track-row{ display:flex; align-items:center; gap:10px; background:var(--inset-2);
   border:1px solid var(--border); border-radius:var(--radius-4); padding:9px var(--space-3); }

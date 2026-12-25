@@ -38,8 +38,6 @@
   // loaded, the drawn sound of the same moment plays instead.
   const CLIPS = { deal: ["imp-deal", .8], flip: ["imp-flip", .8], reveal: ["imp-word", .7], sting: ["imp-sting", .8], debate: ["imp-debate", .8], hush: ["imp-hush", .75], secret: ["imp-hush", .75, "hush"],
     unmask: ["imp-unmask", .95], heart: ["imp-heart", .8], clue: ["imp-clue", .6, "stamp"], sus: ["imp-sus", .75, "sting"], vote: ["imp-vote", .7, "stamp"], ready: ["imp-ready", .7, "ready"], away: ["imp-away", .8, "streakLost"], caught: ["imp-caught", .8, "win"] };
-  // Each loop's length in seconds, exactly as made (tools/impostor-sounds.py).
-  const BEDS = { "imp-bed": 20, "imp-bed-vote": 12, "imp-bed-lobby": 64 };
   let loadedSounds = false;
   function sfx(name, opts){
     const S = window.TPSfx, c = CLIPS[name]; if (!S) return;
@@ -57,27 +55,26 @@
   // plays on the first page, in the lobby and under the results too. The
   // levels are measured against Stamp the Word's: before, a round's music
   // was 13 dB quieter than that, next to nothing on a phone.
-  const LEVEL = { lobby: 1.3, round: 1.1, behind: .35 };
+  // v2.238.0: the loops and their levels are in music.js, with every other game's,
+  // and a player can pick another track for Impostor in Settings.
   let playNow = false;
   function plays(){ return playNow || !!impState.room; }
   function toggleMute(){ musicPrefSet({ muted: !musicPrefMuted() }); bed(); }
   function podium(){ const p = document.getElementById("impPodium"); return !!p && !p.hidden && !!(window.Podium3D && Podium3D.active && Podium3D.active()); }
   function bed(){
-    const S = window.TPSfx;
     const muted = musicPrefMuted() || !musicPrefEnabled();
     if (RRG.musicTop) RRG.musicTop(plays() && musicPrefEnabled(), toggleMute);
     ["impMuteBtn", "mpMuteBtn"].forEach(function(id){ const btn = document.getElementById(id);
       if (btn){ btn.setAttribute("aria-pressed", muted ? "true" : "false"); btn.classList.toggle("hidden", !musicPrefEnabled()); btn.classList.toggle("lv3-ic-sound", !muted); btn.classList.toggle("lv3-ic-mute", muted); } });
-    if (!S || !S.bed) return;
+    if (!window.TPMusic) return;
     const room = impState.room, phase = room && room.status === "playing" ? (room.imp || {}).phase : "";
-    const name = ["night", "clues", "reveal", "debate"].indexOf(phase) !== -1 ? "imp-bed" : phase === "vote" || phase === "steal" ? "imp-bed-vote" : plays() ? "imp-bed-lobby" : "";
-    const behind = (now && !now.soft) || (window.ImpNarrator && ImpNarrator.speaking()) || podium();
-    S.bed(name, muted ? 0 : musicPrefVolume() * LEVEL[name === "imp-bed-lobby" ? "lobby" : "round"] * (behind ? LEVEL.behind : 1), BEDS[name]);
+    const part = ["night", "clues", "reveal", "debate"].indexOf(phase) !== -1 ? "play" : phase === "vote" || phase === "steal" ? "vote" : plays() ? "calm" : "";
+    const behind = (now && !now.soft) || !!(window.ImpNarrator && ImpNarrator.speaking()) || podium();
+    TPMusic.now(part ? { of: "impostor", scene: part, behind: behind } : null);
   }
   // Called once, when the page is ready: did they come by Play?
   function arrive(){
-    try { if (window.sessionStorage.getItem("rrgMusicPlayNow") === "1"){ window.sessionStorage.removeItem("rrgMusicPlayNow"); playNow = true; } } catch(e){}
-    if (playNow && window.TPSfx && TPSfx.wake) TPSfx.wake(bed);
+    if (window.TPMusic && TPMusic.arrive()) playNow = true;
     bed();
   }
   function t(key, p){ return RRG.t(key, p); }
@@ -541,7 +538,7 @@
   function sync(room){
     if (!room || room.status === "closed") return;
     if (!ticking) ticking = setInterval(tick, 125);
-    if (!loadedSounds && window.TPSfx && window.TPSfx.preloadClips){ loadedSounds = true; window.TPSfx.preloadClips(Object.keys(CLIPS).map(function(k){ return CLIPS[k][0]; }).concat(Object.keys(BEDS))); }
+    if (!loadedSounds && window.TPSfx && window.TPSfx.preloadClips){ loadedSounds = true; window.TPSfx.preloadClips(Object.keys(CLIPS).map(function(k){ return CLIPS[k][0]; })); if (window.TPMusic) ["play", "vote"].forEach(function(p){ TPMusic.ready("impostor", p); }); }
     bed();
     const was = last && last.code === impState.code ? last : null, is = last = snap(room), imp = room.imp || {};
     if (window.ImpCount && was && was.phase === "vote" && is.phase !== "vote") ImpCount.over();

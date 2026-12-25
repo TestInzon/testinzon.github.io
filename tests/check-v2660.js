@@ -33,11 +33,10 @@ check("writes under users/<uid> are still the owner's only", rules[".write"].ind
   const ls = {}, writes = [], events = [];
   const c = {
     lsGet: k => (k in ls ? ls[k] : null), lsSet: (k, v) => { ls[k] = v; },
-    MUSIC_TRACKS: [{ id: "bitquest" }, { id: "pixelland" }],
     RRG: { user: { uid: "U1" }, _db: { ref: p => ({ set: v => { writes.push([p, JSON.parse(JSON.stringify(v))]); return { catch(){} }; } }) } },
     window: {}, document: { dispatchEvent: e => events.push(e) }, CustomEvent: function(t, o){ this.type = t; this.detail = o && o.detail; }
   };
-  const src = [fn(app, "musicTrackById"), fn(app, "musicPrefEnabled"), fn(app, "musicPrefTrack"), fn(app, "musicPrefVolume"), fn(app, "musicPrefMuted"),
+  const src = [fn(app, "musicPrefEnabled"), fn(app, "musicPrefTrack"), fn(app, "musicPrefVolume"), fn(app, "musicPrefMuted"),
     fn(app, "musicPrefSet"), fn(app, "rrgSavePref"), fn(app, "rrgSoundAdoptAccount")].join("\n");
   vm.runInNewContext(src + ";this.set=musicPrefSet;this.adopt=rrgSoundAdoptAccount;", c);
   c.set({ track: "pixelland" });
@@ -48,7 +47,7 @@ check("writes under users/<uid> are still the owner's only", rules[".write"].ind
   check("a guest's music choice stays on the device", writes.length === 0 && ls.rrgMusicVol === "0.2");
   c.adopt("music", { enabled: false, track: "gone-track", volume: 0.9 });
   check("the account's music choice is adopted on sign-in", ls.rrgMusicEnabled === "0" && ls.rrgMusicVol === "0.9");
-  check("a track that no longer exists adopts as Automatic", ls.rrgMusicTrack === "");
+  // v2.238.0: what is no longer in the catalogue is sorted out where the tracks are, in music.js (check-v22380)
   check("pages are told to redraw", events.length === 1 && events[0].type === "tp-sound-change");
   c.adopt("sfx", { enabled: false, volume: 0.3 });
   check("the account's sound-effect choice is adopted (no TPSfx on the page)", ls.tpSfxEnabled === "0" && ls.tpSfxVol === "0.3");

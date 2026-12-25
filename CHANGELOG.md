@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.238.0] — 2026-12-25 AEDT — Fast & Victorious and Stamp the Word have music of their own, and each activity can be given another track
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** music.js (NEW), sfx.js, app-common.js, app.css, icons.css, stamp.html, fast-victorious.html, impostor.html, impostor-cine.js, settings.html, origin.html, five tunes in assets/sfx, three pictures in music/art, tools/game-music.py, tools/tune_kit.py and tools/music-art.py (NEW), tests/check-v22380.js (NEW)
+
+The owner: "I like that background music for impostor actually ! can you make a custom one for Fast & Victorious and Stamp the Word?" and "make the other background music just options users can select and for which Activity to override the default music".
+
+- **Race Day / 경주하는 날** (Fast & Victorious): 135 beats a minute. On the last stretch it lifts: the same beat, twice the drum, strings above. The moment is read from the room (the first car, anyone's, at 85% of the road, or somebody home), so it is the same on every screen and names nobody.
+- **Stamp by Stamp / 꾹꾹 도장** (Stamp the Word): 100 beats a minute, a soft stamp on the beat. Both have a calmer part for the first page, the lobby and the results. Made by tools/game-music.py with the instruments of Impostor's lobby (tools/tune_kit.py); nothing sampled, no credit needed.
+- **Settings, Music**: four activities, each with what plays there; tap one and pick for it. The six tracks by Kevin MacLeod are there for every one, and so are the other games' own. Origin has none unless one is picked, and then loads the player only for whoever did; it is softer under reading and has the mute button in the top bar.
+- A track picked before stays in Fast & Victorious and Stamp the Word, where it used to play. The new choice is kept beside it (prefs/musicFor), so an older page can't wipe it. No Firebase change.
+- One player for all, music.js, in place of a copy in each game. A new part of a tune waits for its file while the old one plays on. On an iPhone the page says that it plays music, so the ring switch should no longer silence it as it would a page's own sounds (not tried on a real one).
+
+
 ## 🚀 [2.237.0] — 2026-12-25 AEDT — Impostor: a bot that is the impostor no longer says the same clue every time
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, with his new list of words; found while playing it on Test. **Files:** impostor.html, impostor-bank.js, tests/check-v22350.js. EN + KO. No Firebase change.

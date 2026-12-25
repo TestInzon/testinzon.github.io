@@ -546,47 +546,11 @@ function profilePreviewHTML(identity, opts){
   return html;
 }
 
-// ── Background music: tracks & per-player preferences ──
-// Six licence-clean instrumental tracks (see research-v2.md §3 and the
-// credits at the foot of settings.html). Preferences are per player, in localStorage,
-// and are shared by the game page and the Settings page.
-// v2.0.3 (16 Dec 2026): the set is now all 8-bit / chiptune — the owner found
-// the original five too serious and asked for whimsical, cute, retro-game
-// music. All are Kevin MacLeod (incompetech), CC BY 4.0, and each has a
-// pixel-art thumbnail (art) shown beside its name in both pickers. A
-// stored preference or room pick naming a track that no longer exists
-// falls back gracefully: musicPrefTrack validates against the catalogue,
-// and the game page validates room picks the same way.
-// v2.0.4: "Fluffing a Duck" joins as the sixth track (the owner asked for it
-// by name; it is only ~1:07, and the game page's crossfade loop keeps it
-// seamless). Display order below is the catalogue order both pickers use.
-const MUSIC_TRACKS = [
-  { id: "pixelland", title: "Pixelland", by: "Kevin MacLeod", mood: "Whimsical · retro-game chiptune", src: "music/pixelland.mp3", art: "music/art/pixelland.png" },
-  { id: "bitquest", title: "Bit Quest", by: "Kevin MacLeod", mood: "Bouncy · 8-bit adventure", src: "music/bit-quest.mp3", art: "music/art/bit-quest.png" },
-  { id: "fluffingduck", title: "Fluffing a Duck", by: "Kevin MacLeod", mood: "Silly · the famous duck strut", src: "music/fluffing-a-duck.mp3", art: "music/art/fluffing-a-duck.png" },
-  { id: "bitshift", title: "Bit Shift", by: "Kevin MacLeod", mood: "Happy · swingin' 8-bit bleeps", src: "music/bit-shift.mp3", art: "music/art/bit-shift.png" },
-  { id: "kawaikitsune", title: "Kawai Kitsune", by: "Kevin MacLeod", mood: "Cute · gentle bleeps and bloops", src: "music/kawai-kitsune.mp3", art: "music/art/kawai-kitsune.png" },
-  { id: "blipstream", title: "Blip Stream", by: "Kevin MacLeod", mood: "Playful · a stream of 8-bit blips", src: "music/blip-stream.mp3", art: "music/art/blip-stream.png" }
-];
-// Both music pickers (Settings + game lobby) show only the first
-// MUSIC_PICKER_FIRST tracks until the player expands the list (the owner,
-// v2.0.4) — unless their own pick sits further down, so it stays visible.
-const MUSIC_PICKER_FIRST = 3;
-function musicPickerInitialExpanded(pickId){
-  if (!pickId) return false;
-  for (let i = 0; i < MUSIC_TRACKS.length; i++){
-    if (MUSIC_TRACKS[i].id === pickId) return i >= MUSIC_PICKER_FIRST;
-  }
-  return false;
-}
-// The track a player hears when they have never chosen one (their
-// Settings pick is "Automatic"). v2.2.5: Bit Quest (the owner) — before
-// that, Pixelland. A stored pick always wins over this default.
-const MUSIC_DEFAULT_TRACK = "bitquest";
-function musicTrackById(id){
-  for (let i = 0; i < MUSIC_TRACKS.length; i++) if (MUSIC_TRACKS[i].id === id) return MUSIC_TRACKS[i];
-  return null;
-}
+// ── Background music: per-player preferences ──
+// The tracks, which one plays in which activity, and the player itself are in
+// music.js (v2.238.0), which the game pages and Settings load. Here is only what
+// every page needs: on or off, how loud, muted, and the account's copy. Kept in
+// localStorage and shared by every page.
 // v2.13.2 (the owner): music defaulted to OFF — only an explicit "1"
 // enabled it. v2.37.0 (the owner's testing notes, 22 Dec 2026)
 // SUPERSEDES that: music is ON by default — only an explicit "0"
@@ -594,12 +558,9 @@ function musicTrackById(id){
 // panel's Game music switch) disables it. A stored choice
 // always wins over the default, exactly as before.
 function musicPrefEnabled(){ return lsGet("rrgMusicEnabled") !== "0"; }
-function musicPrefTrack(){
-  const id = lsGet("rrgMusicTrack") || "";
-  // A preference saved against an older catalogue (e.g. a v2.0.0 track
-  // removed in v2.0.3) counts as "Automatic", never a dead pick.
-  return musicTrackById(id) ? id : "";
-}
+// The one pick for everything, from before v2.238.0. It is only carried along
+// (Live still saves it); what plays where is TPMusic's (music.js).
+function musicPrefTrack(){ return lsGet("rrgMusicTrack") || ""; }
 function musicPrefVolume(){
   const v = parseFloat(lsGet("rrgMusicVol"));
   // v2.13.2 (the owner): the unset fallback was 5%. v2.37.0 (the owner's
@@ -677,6 +638,10 @@ function rrgPrefAdopt(key, value){
   lsSet(rrgPrefLocalKey(key), next);
   return true;
 }
+// Which track plays in which activity (music.js) follows a signed-in player too.
+rrgWatchPref("musicFor", function(v){
+  if (rrgPrefAdopt("musicFor", v)) try { document.dispatchEvent(new CustomEvent("tp-sound-change", { detail: { kind: "music" } })); } catch(e){}
+});
 // The last game setup on a game's Choose stage (v2.68.0). opts:
 //   read()     → the setup as shown now (a plain object)
 //   apply(v)   → put a saved setup back on the controls
@@ -729,7 +694,7 @@ function rrgSoundAdoptAccount(kind, v){
   if (!v || typeof v !== "object") return;
   if (kind === "music"){
     if (typeof v.enabled === "boolean") lsSet("rrgMusicEnabled", v.enabled ? "1" : "0");
-    if (typeof v.track === "string") lsSet("rrgMusicTrack", musicTrackById(v.track) ? v.track : "");
+    if (typeof v.track === "string") lsSet("rrgMusicTrack", v.track);
     if (typeof v.volume === "number" && isFinite(v.volume)) lsSet("rrgMusicVol", String(Math.min(1, Math.max(0, v.volume))));
   } else if (kind === "sfx"){
     const patch = {};
@@ -3572,10 +3537,10 @@ const RRG_STRINGS = {
   "set.themeSaved":    { en: "Theme saved — {name} it is, across the whole Project.", ko: "테마를 저장했어요 — 프로젝트 전체가 {name} 모드예요." },
   "set.langSaved":     { en: "Language saved — {name} it is, across the whole Project.", ko: "언어를 저장했어요 — 프로젝트 전체가 {name}로 표시돼요." },
   "set.musicH":        { en: "Music", ko: "음악" },
-  "set.musicNote": { en: "Plays in the games. Pick the track and how loud it is.", ko: "게임에서 흘러요. 곡과 음량을 골라 보세요." },
+  "set.musicNote": { en: "Each game has its own music, and Origin has none. Tap one to choose something else for it.", ko: "게임마다 고유의 음악이 있고, Origin에는 없어요. 하나를 눌러 다른 곡으로 바꿔 보세요." },
   "set.volume":        { en: "Volume", ko: "음량" },
   "set.musicOnOff":    { en: "Music on/off", ko: "음악 켜기/끄기" },
-  "set.musicOnOffSub": { en: "Turn all background music off, everywhere in the game.", ko: "게임 전체의 배경 음악을 꺼요." },
+  "set.musicOnOffSub": { en: "Turn all background music off, in the games and in Origin.", ko: "게임과 Origin의 배경 음악을 모두 꺼요." },
   // The voices: asked for by the plan they were made on, at the foot of every page that
   // plays one. The rest are at the foot of Settings. The music: CC BY 4.0. The Bibles: whose text it is (no "used by permission": none was given).
   "credit.title":      { en: "Credits", ko: "출처" },
@@ -3592,15 +3557,17 @@ const RRG_STRINGS = {
   "set.sfxOnOffSub":   { en: "Turn every sound effect off, everywhere in the game.", ko: "게임 전체의 효과음을 꺼요." },
   "set.stop":          { en: "Stop", ko: "정지" },
   "set.preview":       { en: "Preview", ko: "미리 듣기" },
-  "set.yours":         { en: "♪ Yours", ko: "♪ 내 곡" },
+  "set.yours": { en: "♪ Selected", ko: "♪ 선택됨" },
   "set.use":           { en: "Use", ko: "사용" },
-  "set.automatic":     { en: "Automatic", ko: "자동" },
-  "set.autoSub":       { en: "{title} — the friendly default", ko: "{title} — 친근한 기본 곡" },
+  "set.musicFor":      { en: "Which activity", ko: "어디에서 들을까요" },
+  "set.ownMusic":      { en: "The game's own music", ko: "이 게임의 고유 음악" },
+  "set.noMusic":       { en: "No music", ko: "음악 없음" },
+  "set.noMusicSub":    { en: "Origin stays quiet", ko: "Origin은 조용해요" },
   "set.showLess":      { en: "Show less ▴", ko: "접기 ▴" },
   "set.showAllMusic":  { en: "Show all music ▾", ko: "모든 음악 보기 ▾" },
-  "set.trackSaved":    { en: "Saved — that's the track you'll hear.", ko: "저장했어요 — 이 곡이 흘러나와요." },
+  "set.trackSaved": { en: "Saved. {place}: {title}.", ko: "저장했어요. {place}: {title}." },
   "set.musicOn":       { en: "Music on.", ko: "음악을 켰어요." },
-  "set.musicOff":      { en: "Music off — the game will stay silent for you.", ko: "음악을 껐어요 — 게임이 조용해요." },
+  "set.musicOff": { en: "Music off. Games and Origin stay silent for you.", ko: "음악을 껐어요. 게임과 Origin이 조용해요." },
   "set.privacyH":      { en: "Personal trackers", ko: "개인 진도표" },
   "set.privacyNote":   { en: "Choose which of your personal trackers friends can see on your profile — each one separately. Your game stats and match history are never shown to friends. Off means only you can see that tracker.", ko: "내 프로필에서 친구가 볼 수 있는 개인 진도표를 각각 고르세요. 게임 기록과 경기 내역은 친구에게 절대 보이지 않아요. 끄면 그 진도표는 나만 볼 수 있어요." },
   "set.versesT":       { en: "Verses memorised", ko: "외운 구절" },
