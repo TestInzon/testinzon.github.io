@@ -287,16 +287,16 @@ const DEFAULT_AVATAR_ID = "dolphin";
 const AVATARS = [
   /* v2.208.0: raise ?v= here, in index.html, origin.html, stamp.html and fast-victorious.html
      whenever a picture in avatars/ changes, so nobody keeps the old one (check-v22080). */
-  { id: "dolphin", name: "Finn", src: "avatars/dolphin.png?v=2" },
-  { id: "wombat", name: "Wommy", src: "avatars/wombat.png?v=2" },
-  { id: "turtle", name: "Lumi", src: "avatars/turtle.png?v=2" },
-  { id: "cockatoo", name: "Koki", src: "avatars/cockatoo.png?v=2" },
-  { id: "koala", name: "Koda", src: "avatars/koala.png?v=2" },
-  { id: "platypus", name: "Paddy", src: "avatars/platypus.png?v=2" },
-  { id: "kookaburra", name: "Kiki", src: "avatars/kookaburra.png?v=2" },
-  { id: "magpie", name: "Maggie", src: "avatars/magpie.png?v=2" },
-  { id: "kangaroo", name: "Roo", src: "avatars/kangaroo.png?v=2" },
-  { id: "wallaby", name: "Wally", src: "avatars/wallaby.png?v=2" }
+  { id: "dolphin", name: "Finn", src: "avatars/dolphin.png?v=3" },
+  { id: "wombat", name: "Wommy", src: "avatars/wombat.png?v=3" },
+  { id: "turtle", name: "Lumi", src: "avatars/turtle.png?v=3" },
+  { id: "cockatoo", name: "Koki", src: "avatars/cockatoo.png?v=3" },
+  { id: "koala", name: "Koda", src: "avatars/koala.png?v=3" },
+  { id: "platypus", name: "Paddy", src: "avatars/platypus.png?v=3" },
+  { id: "kookaburra", name: "Kiki", src: "avatars/kookaburra.png?v=3" },
+  { id: "magpie", name: "Maggie", src: "avatars/magpie.png?v=3" },
+  { id: "kangaroo", name: "Roo", src: "avatars/kangaroo.png?v=3" },
+  { id: "wallaby", name: "Wally", src: "avatars/wallaby.png?v=3" }
 ];
 function avatarById(id){
   for (let i = 0; i < AVATARS.length; i++) if (AVATARS[i].id === id) return AVATARS[i];
