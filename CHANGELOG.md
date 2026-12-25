@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.204.0] — 2026-12-25 AEDT — A small status line, and friends see what you're doing
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: "make the changing status section be a lot smaller", Edit mode "at the other end of Your profile", "allow changing status in the Profile page", and "let it dynamically change to Studying in Origin or Being Fast & Victorious or Stamping the Word". **Files:** status.js, status.css, app-common.js, app.css, conn.js, origin.html, profile.html, settings.html, account.html, friends.html, home.html, stamp.html, fast-victorious.html, impostor.html, tests/check-v22040.js (NEW), check-v2731.js, check-v2750.js, check-v2820.js, check-v21740.js. EN + KO. No Firebase change.
+
+- **Status is one small line:** the light, the words, an arrow. A tap opens the four choices beside it. The same line stands in the top-bar panel (Origin's too), Settings, Account and now under the name on Profile.
+- **Profile:** Edit mode stands at the other end of "Your profile".
+- **What an Available player is doing:** "Studying in Origin", "Being Fast & Victorious", "Stamping the Word", "Not being an Impostor" (Origin에서 공부하는 중, 빠르게 승리하는 중, 말씀에 도장 찍는 중, 절대 임포스터 아님). On Home's row, the friends list, the profile card, the top-bar list and the lobbies' invite lists.
+- **When it counts:** while that page is open in front, lobby and results included. A page out of sight for a minute stops counting, unless the player sits in a room there. With several pages open, a game comes before Origin.
+- **Never shown, never written down:** while Away (automatic too: not shown), Busy or Appear offline. An older page simply reads "Available".
+- **It costs nothing extra:** the word rides on the connection entry a page writes anyway, and goes with it.
+- **Also fixed:** closing one of two open pages could leave a player "Available" for ten minutes, then Away for an hour, after the last page closed too.
+
 ## 🚀 [2.203.0] — 2026-12-25 AEDT — When the host goes, the match really goes on
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.202.0). **Asked by:** the owner, 25 Dec 2026: "let's also stress test them as much as we can", with a host, a co-host, a member and seven bots. **Files:** fast-victorious.html, stamp.html, impostor.html, tests/check-v21100. No Firebase change.

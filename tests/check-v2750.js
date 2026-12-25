@@ -69,7 +69,7 @@ check("friends see Appear offline as plain Offline", S.seenLabel("offline", "en"
 const noKo = Object.keys(S.STR).filter(k => !S.STR[k].en || !S.STR[k].ko || S.STR[k].ko === S.STR[k].en);
 check("every status string has its Korean counterpart" + (noKo.length ? " (" + noKo.join(", ") + ")" : ""), !noKo.length);
 const pk = S.pickerHTML("busy", { lang: "ko" });
-check("the picker: four options, the choice checked, Korean labels", (pk.match(/data-status-pick=/g) || []).length === 4 && /aria-checked="true" data-status-pick="busy"/.test(pk) && pk.indexOf("자리 비움") >= 0 && pk.indexOf("오프라인으로 표시") >= 0);
+check("the status line names the choice in Korean; the menu holds four (v2.204.0)", /data-status-cur="busy"/.test(pk) && pk.indexOf("바쁨") >= 0 && /STATUSES\.map\([\s\S]{0,300}role="menuitemradio"/.test(read("status.js")));
 check("the picker has no emoji", !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(S.pickerHTML("available", {}) + S.pickerHTML("available", { lang: "ko" })));
 
 // ── 3. The writer: a parked note before conn.js lets go, never while offline ──
@@ -107,11 +107,11 @@ const fire = app.slice(app.indexOf("function rrgNotifyFire"), app.indexOf("RRG.n
 check("hub: Busy shows a friend request as the usual toast instead", /=== "busy"[\s\S]{0,200}RRG\.toast\(/.test(fire));
 check("hub: the invite banner and Home are untouched by Busy", !/busy/i.test(app.slice(app.indexOf("function rrgInviteBannerSync"), app.indexOf("RRG.inviteBannerSync"))));
 check("Origin: Busy keeps pop-ups quiet too", /=== "busy"\) \{[\s\S]{0,200}tpToast\(/.test(origin));
-check("hub panel: the picker for a signed-in player", /TPStatus\.pickerHTML\(rrgMyStatusNow\(\), \{ compact: true/.test(app) && /!idn\.guest && RRG\.user/.test(app));
-check("Origin panel: the same picker", /TPStatus\.pickerHTML\([\s\S]{0,120}\{ compact: true, lang: tpLangPref\(\) \}/.test(origin));
+check("hub panel: the status line for a signed-in player", /TPStatus\.pickerHTML\(rrgMyStatusNow\(\), \{ at: "panel"/.test(app) && /!idn\.guest && RRG\.user/.test(app));
+check("Origin panel: the same line", /TPStatus\.pickerHTML\([\s\S]{0,120}\{ at: "panel", lang: tpLangPref\(\) \}/.test(origin));
 check("top-bar chip wears the player's own dot (hub + Origin)", /rrgChipAvatarHTML\(chipAv\)/.test(app) && /tpPaintChipDot\(\)/.test(origin));
-check("Settings: the picker replaces the old switch", /id="setStatusPick"/.test(settings) && !/id="setShowStatus"/.test(settings) && /TPStatus\.pickerHTML\(cur/.test(settings));
-check("one handler saves a tap to the account", /closest\("\.status-pick \[data-status-pick\]"\)[\s\S]{0,200}RRG\.setOnlineStatus\(st\)/.test(app));
+check("Settings: the status line replaces the old switch", /id="setStatusPick"/.test(settings) && !/id="setShowStatus"/.test(settings) && /TPStatusPicker\.mount\(/.test(settings));
+check("one handler saves a tap to the account (hub + Origin)", /TPStatus\.onPick\(function\(st\)\{\s*if \(RRG\.setOnlineStatus\(st\)/.test(app) && /TPStatus\.onPick\(function\(pst\)\{[\s\S]{0,300}TPStatus\.save\(tpDB\(\), uid, pst\)/.test(origin));
 const save = read("status.js").slice(read("status.js").indexOf("function save"), read("status.js").indexOf("function selfShown"));
 check("a choice saves to the account (follows every device) and mirrors the old switch", /prefs\/onlineStatus/.test(save) && /prefs\/showStatus/.test(save) && /profile\/showStatus/.test(save) && /presence\/" \+ uid \+ "\/status/.test(read("status.js")));
 // Every page that shows statuses loads both files.

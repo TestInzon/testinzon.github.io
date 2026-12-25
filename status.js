@@ -1,4 +1,4 @@
-/* status.js — v2.75.0 · the player's online status, shared by the hub
+/* status.js — v2.204.0 · the player's online status, shared by the hub
    (app-common.js) and Origin (origin.html, which loads no app-common).
    ─────────────────────────────────────────────────────────────────
    The owner, 23 Dec 2026: "allow users to change their Online status…
@@ -41,7 +41,28 @@
    PARK_CAP_MS → green if the last input was under IDLE_MS ago, else
    orange; nothing → grey. A parked tab that is then closed cannot
    write anything (it holds no connection), so its record simply ages
-   out after PARK_CAP_MS. */
+   out after PARK_CAP_MS.
+
+   WHAT AN AVAILABLE PLAYER IS DOING (v2.204.0, the owner, 25 Dec 2026:
+   "for those who are Available, let it dynamically change to Studying in
+   Origin or Being Fast & Victorious or Stamping the Word…"). It rides on the
+   connection entry itself: presence/<uid>/conns/<connId> = { t, a }, a =
+   one of DOINGS. So it goes the moment the page goes, costs no write of its
+   own when a page opens, and an older page simply reads "Available".
+   · It counts while the page of that game (or Origin) is open in front:
+     choosing, lobby, round, results alike. A page hidden for HID_MS stops
+     counting, unless the player sits in a room there.
+   · Written only while the choice is Available. Away, Busy and Appear offline
+     write none, and doing() answers only where read() says "available", so
+     an automatic Away hides it too.
+   · Several pages at once: a game comes before Origin (DOINGS' order).
+   · Impostor's word is the same for everybody in the room.
+
+   THE LINE AND ITS MENU (same day: "four big selectors just doesn't sit
+   right"). pickerHTML draws one small line: the light, the words, an arrow.
+   A tap opens the four choices beside it. The menu is one element at the end
+   of <body>, placed by hand, so no panel can cut it off and it is the same on
+   every page, Origin included. A page says what a choice does with onPick. */
 (function(){
   "use strict";
   var STATUSES = ["available", "away", "busy", "offline"];
@@ -64,6 +85,10 @@
     return false;
   }
   var PARK_CAP_MS = 60 * 60 * 1000;
+  /* What can be shown, the first one winning when several pages are open. */
+  var DOINGS = ["impostor", "showdown", "stamp", "origin"];
+  var DOING_PAGES = { "impostor": "impostor", "fast-victorious": "showdown", "stamp": "stamp", "origin": "origin" };
+  var HID_MS = 60 * 1000;
   var CACHE_PREFIX = "tp_online_status_";
   var STR = {
     "status.available":     { en: "Available", ko: "대화 가능" },
@@ -71,9 +96,13 @@
     "status.busy":          { en: "Busy", ko: "바쁨" },
     "status.offline":       { en: "Appear offline", ko: "오프라인으로 표시" },
     "status.seen.offline":  { en: "Offline", ko: "오프라인" },
-    "status.sub.available": { en: "Friends see you online. After 10 minutes without activity you show as Away.", ko: "친구에게 대화 가능으로 보여요. 10분 동안 활동이 없으면 자리 비움으로 보여요." },
-    "status.sub.away":      { en: "Friends see you as away until you change it.", ko: "바꿀 때까지 친구에게 자리 비움으로 보여요." },
-    "status.sub.busy":      { en: "Friends see you as busy. Pop-ups stay quiet, and invites and requests still show on Home and as a toast.", ko: "친구에게 바쁨으로 보여요. 팝업은 조용해지고, 초대와 요청은 홈과 알림 메시지로 계속 보여요." },
+    "status.doing.origin":   { en: "Studying in Origin", ko: "Origin에서 공부하는 중" },
+    "status.doing.showdown": { en: "Being Fast & Victorious", ko: "빠르게 승리하는 중" },
+    "status.doing.stamp":    { en: "Stamping the Word", ko: "말씀에 도장 찍는 중" },
+    "status.doing.impostor": { en: "Not being an Impostor", ko: "절대 임포스터 아님" },
+    "status.sub.available": { en: "Friends also see what you're doing. Away by itself after 10 quiet minutes.", ko: "대화 가능과 지금 하는 것이 친구에게 보여요. 10분 동안 활동이 없으면 자리 비움으로 바뀌어요." },
+    "status.sub.away":      { en: "Until you change it.", ko: "바꿀 때까지 그대로예요." },
+    "status.sub.busy":      { en: "Pop-ups stay quiet. Invites and requests still show on Home.", ko: "팝업은 조용해지고, 초대와 요청은 홈에 계속 보여요." },
     "status.sub.offline":   { en: "Friends always see you as offline, whatever you're doing.", ko: "무엇을 하든 친구에게 항상 오프라인으로 보여요." },
     "status.group":         { en: "Online status", ko: "온라인 상태" },
     "status.section":       { en: "Status", ko: "상태" },
@@ -138,6 +167,17 @@
      (A parked record crossing the 10-minute or the cap mark.) The
      hub re-reads its friends on a timer and redraws only on change,
      so this is informational; kept for tests. */
+  /* What a friend is doing, or null. Only ever beside "available". */
+  function doing(raw, now, showStatus, legacyOnline){
+    if (read(raw, now, showStatus, legacyOnline) !== "available") return null;
+    var conns = raw.conns || {}, idle = raw.idle || {}, seen = {};
+    keys(conns).forEach(function(k){
+      if (idle[k] || !connLive(conns[k], now) || !conns[k]) return;
+      if (DOINGS.indexOf(conns[k].a) >= 0) seen[conns[k].a] = 1;
+    });
+    for (var i = 0; i < DOINGS.length; i++) if (seen[DOINGS[i]]) return DOINGS[i];
+    return null;
+  }
   function dotClass(st){ return st === "available" ? " on" : (valid(st) ? " st-" + st : ""); }
   /* v2.174.0 (the owner: the light "fades into that color"). Pages draw their
      bars and lists again whole, often right after a change, and a new dot has no
@@ -162,37 +202,150 @@
     void dot.offsetWidth;
     dot.className = "pdot" + look.cls;
   }
-  function seenLabel(st, l){ return st === "offline" ? t("status.seen.offline", l) : t("status." + st, l); }
-  /* The picker, one component for every place it appears: the top-bar
-     profile panel (compact) and Settings (with a line under each). */
+  function seenLabel(st, l, d){
+    if (st === "available" && DOINGS.indexOf(d) >= 0) return t("status.doing." + d, l);
+    return st === "offline" ? t("status.seen.offline", l) : t("status." + st, l);
+  }
+  /* ── The status line and its menu ──
+     pickerHTML(cur, { lang, at, disabled }): at names the place ("panel",
+     "settings", "account", "profile"), so a line that is drawn again while its
+     menu is open is found again. */
+  function lineWords(cur, l){ return seenLabel(cur, l, cur === "available" ? selfDoing() : null); }
+  function lineText(cur, l){ return cur === "offline" ? t("status.offline", l) : lineWords(cur, l); }
+  function lineLabel(cur, l){
+    var own = t("status." + cur, l), words = lineText(cur, l);
+    return t("status.group", l) + ": " + own + (words !== own ? ", " + words : "");
+  }
   function pickerHTML(cur, opts){
     opts = opts || {}; var l = lang(opts.lang);
-    var html = '<div class="status-pick' + (opts.compact ? " compact" : "") + '" role="radiogroup" aria-label="' + esc(t("status.group", l)) + '">';
-    STATUSES.forEach(function(s){
-      var on = s === cur;
-      html += '<button type="button" class="sp-opt' + (on ? " sel" : "") + '" role="radio" aria-checked="' + (on ? "true" : "false") + '" data-status-pick="' + s + '">' +
-        '<span class="sp-dot st-' + s + '" aria-hidden="true"></span>' +
-        '<span class="sp-text"><b>' + esc(t("status." + s, l)) + "</b>" +
-        (opts.compact ? "" : '<span class="sp-sub">' + esc(t("status.sub." + s, l)) + "</span>") + "</span>" +
-        '<span class="sp-check" aria-hidden="true"></span></button>';
-    });
-    return html + "</div>";
+    if (!valid(cur)) cur = "available";
+    return '<button type="button" class="status-line" data-status-open="' + esc(opts.at || "line") + '" data-status-cur="' + cur + '" data-lang="' + l + '" aria-haspopup="menu" aria-expanded="false" aria-label="' + esc(lineLabel(cur, l)) + '"' + (opts.disabled ? " disabled" : "") + ">" +
+      '<span class="sp-dot st-' + cur + '" aria-hidden="true"></span><span class="sl-text">' + esc(lineText(cur, l)) + '</span><span class="sl-chev" aria-hidden="true"></span></button>';
   }
+  function menuHTML(cur, l){
+    return STATUSES.map(function(s){
+      var on = s === cur;
+      return '<button type="button" class="sp-opt' + (on ? " sel" : "") + '" role="menuitemradio" tabindex="-1" aria-checked="' + (on ? "true" : "false") + '" data-status-pick="' + s + '">' +
+        '<span class="sp-dot st-' + s + '" aria-hidden="true"></span>' +
+        '<span class="sp-text"><b>' + esc(t("status." + s, l)) + '</b><span class="sp-sub">' + esc(t("status.sub." + s, l)) + "</span></span>" +
+        '<span class="sp-check" aria-hidden="true"></span></button>';
+    }).join("");
+  }
+  /* Every line on the page shows cur (nothing given: each keeps its own choice
+     and only the words are looked at again). Written only where it differs. */
   function syncPickers(cur, root){
     try {
-      (root || document).querySelectorAll(".status-pick [data-status-pick]").forEach(function(b){
+      (root || document).querySelectorAll(".status-line").forEach(function(b){
+        var c = valid(cur) ? cur : b.getAttribute("data-status-cur"), l = b.getAttribute("data-lang");
+        var words = lineText(c, l), text = b.querySelector(".sl-text"), dot = b.querySelector(".sp-dot");
+        if (b.getAttribute("data-status-cur") !== c){ b.setAttribute("data-status-cur", c); if (dot) dot.className = "sp-dot st-" + c; }
+        if (text && text.textContent !== words) text.textContent = words;
+        b.setAttribute("aria-label", lineLabel(c, l));
+      });
+      if (menu && !menu.hidden && valid(cur)) menu.querySelectorAll("[data-status-pick]").forEach(function(b){
         var on = b.getAttribute("data-status-pick") === cur;
-        b.classList.toggle("sel", on);
-        b.setAttribute("aria-checked", on ? "true" : "false");
+        b.classList.toggle("sel", on); b.setAttribute("aria-checked", on ? "true" : "false");
       });
     } catch(e){}
   }
+  var menu = null, menuAt = null, menuBy = null, pickers = [], closeTimer = null;
+  function shown(e){ return !!(e && e.isConnected && e.getClientRects().length); }
+  function opener(){
+    if (shown(menuBy)) return menuBy;
+    menuBy = null;
+    document.querySelectorAll('.status-line[data-status-open="' + menuAt + '"]').forEach(function(b){ if (!menuBy && shown(b)) menuBy = b; });
+    if (menuBy) menuBy.setAttribute("aria-expanded", "true");
+    return menuBy;
+  }
+  function menuOpen(){ return !!(menu && !menu.hidden && menuAt); }
+  /* Beside its line, under it or over it, wherever it fits; always whole on the
+     screen. A short screen gets the names without the small print. */
+  function place(){
+    var b = opener(); if (!b){ closeMenu(false); return; }
+    var r = b.getBoundingClientRect(), vv = window.visualViewport, GAP = 6, EDGE = 12;
+    var top = (vv ? vv.offsetTop : 0) + EDGE, bottom = (vv ? vv.offsetTop + vv.height : window.innerHeight) - EDGE, vw = document.documentElement.clientWidth;
+    if (r.bottom < top || r.top > bottom){ closeMenu(false); return; }
+    menu.style.maxHeight = "none"; menu.classList.remove("tight");
+    var below = bottom - r.bottom - GAP, above = r.top - GAP - top;
+    /* Too little room on either side: the names alone, so all four are seen. */
+    if (menu.offsetHeight > Math.max(below, above)) menu.classList.add("tight");
+    var need = menu.offsetHeight, w = menu.offsetWidth, under = below >= need || (above < need && below >= above);
+    var room = under ? below : above, h = Math.min(need, room >= Math.min(need, 120) ? room : bottom - top);
+    var y = under ? Math.min(r.bottom + GAP, bottom - h) : Math.max(r.top - GAP - h, top);
+    var x = Math.max(EDGE, Math.min(r.left + r.width / 2 > vw / 2 ? r.right - w : r.left, vw - EDGE - w));
+    menu.style.maxHeight = h + "px"; menu.style.left = x + "px"; menu.style.top = y + "px";
+    menu.style.transformOrigin = (r.left + r.width / 2 - x) + "px " + (under ? "0" : "100%");
+  }
+  function makeMenu(){
+    menu = document.createElement("div");
+    menu.className = "status-menu status-pick"; menu.id = "tpStatusMenu"; menu.hidden = true;
+    menu.setAttribute("role", "menu");
+    document.body.appendChild(menu);
+    /* The pages close their own panels on a press outside them; the menu stands
+       outside every panel, so its presses stay with it. */
+    menu.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
+    menu.addEventListener("click", function(e){
+      e.stopPropagation();
+      var o = e.target && e.target.closest ? e.target.closest("[data-status-pick]") : null;
+      if (!o || !menuOpen()) return;
+      var st = o.getAttribute("data-status-pick");
+      closeMenu(true);
+      pickers.forEach(function(fn){ try { fn(st); } catch(err){} });
+      syncPickers(st);
+    });
+  }
+  function openMenu(by){
+    if (!menu) makeMenu();
+    clearTimeout(closeTimer);
+    var l = lang(by.getAttribute("data-lang")), cur = by.getAttribute("data-status-cur");
+    menuBy = by; menuAt = by.getAttribute("data-status-open");
+    menu.setAttribute("aria-label", t("status.group", l)); menu.setAttribute("lang", l);
+    menu.innerHTML = menuHTML(cur, l);
+    menu.hidden = false; menu.classList.remove("open");
+    by.setAttribute("aria-expanded", "true");
+    place();
+    void menu.offsetWidth; menu.classList.add("open");
+    var on = menu.querySelector(".sel") || menu.querySelector(".sp-opt");
+    if (on) try { on.focus({ preventScroll: true }); } catch(e){ on.focus(); }
+  }
+  function closeMenu(back){
+    if (!menuOpen()) return;
+    var b = opener(); menuAt = null; menuBy = null;
+    if (b) b.setAttribute("aria-expanded", "false");
+    if (back && b) try { b.focus({ preventScroll: true }); } catch(e){ b.focus(); }
+    menu.classList.remove("open");
+    closeTimer = setTimeout(function(){ if (!menuOpen()) menu.hidden = true; }, 180);
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-status-open]") : null;
+    if (!b || b.disabled) return;
+    if (menuOpen() && opener() === b) closeMenu(true); else openMenu(b);
+  });
+  window.addEventListener("pointerdown", function(e){
+    if (!menuOpen() || menu.contains(e.target)) return;
+    var b = opener(); if (b && b.contains(e.target)) return;
+    closeMenu(false);
+  }, true);
+  window.addEventListener("keydown", function(e){
+    if (!menuOpen()){
+      var b = e.key === "ArrowDown" && e.target && e.target.closest ? e.target.closest("[data-status-open]") : null;
+      if (b && !b.disabled){ e.preventDefault(); openMenu(b); }
+      return;
+    }
+    if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); closeMenu(true); return; }
+    if (e.key === "Tab"){ closeMenu(true); return; }
+    var all = [].slice.call(menu.querySelectorAll(".sp-opt")), i = all.indexOf(document.activeElement), n = all.length;
+    var to = e.key === "ArrowDown" ? (i + 1) % n : e.key === "ArrowUp" ? (i + n - 1) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+    if (to >= 0){ e.preventDefault(); e.stopPropagation(); all[to].focus(); }
+  }, true);
+  window.addEventListener("scroll", function(e){ if (menuOpen() && !(e.target && e.target.nodeType === 1 && menu.contains(e.target))) place(); }, true);
+  window.addEventListener("resize", function(){ if (menuOpen()) place(); });
   function cacheGet(uid){ try { var v = localStorage.getItem(CACHE_PREFIX + uid); return valid(v) ? v : null; } catch(e){ return null; } }
   function cacheSet(uid, st){ try { localStorage.setItem(CACHE_PREFIX + uid, st); } catch(e){} }
 
   /* ── The writer: this page's idle + parked records ── */
   var TS = function(){ return window.firebase && firebase.database ? firebase.database.ServerValue.TIMESTAMP : Date.now(); };
-  var w = { db: null, uid: null, connId: null, chosen: null, registered: false, idleOn: false };
+  var w = { db: null, uid: null, connId: null, chosen: null, registered: false, idleOn: false, sent: null };
   var listeners = [];
   var localLast = Date.now();
   function lastInput(){
@@ -200,8 +353,32 @@
     return localLast;
   }
   function base(){ return w.db.ref("presence/" + w.uid); }
+  /* What this page would show its player as doing. */
+  var pageName = String((window.location && window.location.pathname) || "").split("/").pop().replace(/\.html$/, "");
+  var pageDoing = Object.prototype.hasOwnProperty.call(DOING_PAGES, pageName) ? DOING_PAGES[pageName] : null;
+  var hiddenAt = document.hidden ? 1 : 0;
+  function inRoom(){ try { return !!(window.TPConn && TPConn.state && TPConn.state().holding); } catch(e){ return false; } }
+  function myDoing(){
+    if (!pageDoing || w.chosen !== "available") return null;
+    return !hiddenAt || Date.now() - hiddenAt < HID_MS || inRoom() ? pageDoing : null;
+  }
+  function selfDoing(){ return w.idleOn ? null : myDoing(); }
+  /* This page's connection entry, the one shape every writer uses. */
+  function connEntry(){
+    var e = { t: TS() }, d = myDoing();
+    if (d) e.a = d;
+    w.sent = d;
+    return e;
+  }
+  function syncDoing(){
+    if (!w.registered || !w.db || !w.uid || !w.chosen || w.chosen === "offline" || myDoing() === w.sent) return;
+    try { if (window.TPConn && TPConn.state && !TPConn.state().connected) return; } catch(e){}
+    try { base().child("conns/" + w.connId).set(connEntry()).catch(function(){}); } catch(e){}
+    notify();
+  }
   function notify(){ listeners.forEach(function(fn){ try { fn(); } catch(e){} }); }
   function checkIdle(){
+    syncDoing();
     var idle = Date.now() - lastInput() >= IDLE_MS;
     if (!w.registered || !w.db || !w.uid){ if (w.idleOn !== idle){ w.idleOn = idle; notify(); } return; }
     if (idle === w.idleOn) return;
@@ -310,24 +487,29 @@
     window.addEventListener(ev, onInput, { capture: true, passive: true });
   });
   window.addEventListener("pointermove", function(){ if (w.idleOn) onInput(); else localLast = Date.now(); }, { passive: true });
-  document.addEventListener("visibilitychange", function(){ if (!document.hidden){ onInput(); } });
+  document.addEventListener("visibilitychange", function(){
+    hiddenAt = document.hidden ? Date.now() : 0;
+    if (!hiddenAt){ onInput(); syncDoing(); }
+  });
   setInterval(checkIdle, 15000);
   /* The check-in: while this page holds a registered, connected entry,
      re-write it every BEAT_MS (one tiny write per tab per 5 minutes). */
   setInterval(function(){
     if (!w.registered || !w.db || !w.uid || w.chosen === "offline") return;
     try { if (window.TPConn && TPConn.state && !TPConn.state().connected) return; } catch(e){}
-    try { base().child("conns/" + w.connId).set({ t: TS() }).catch(function(){}); } catch(e){}
+    try { base().child("conns/" + w.connId).set(connEntry()).catch(function(){}); } catch(e){}
   }, BEAT_MS);
+  listeners.push(function(){ syncPickers(); });
 
   window.TPStatus = {
     STATUSES: STATUSES, IDLE_MS: IDLE_MS, PARK_CAP_MS: PARK_CAP_MS, STR: STR,
+    DOINGS: DOINGS, DOING_PAGES: DOING_PAGES, HID_MS: HID_MS, doing: doing, selfDoing: selfDoing, connEntry: connEntry,
     BEAT_MS: BEAT_MS, BEAT_STALE_MS: BEAT_STALE_MS, OLD_CONN_MS: OLD_CONN_MS, connLive: connLive, staleConnKeys: staleConnKeys,
     t: t, valid: valid, effective: effective, read: read, dotClass: dotClass, dotLook: dotLook, paintDot: paintDot, seenLabel: seenLabel,
-    pickerHTML: pickerHTML, syncPickers: syncPickers, cacheGet: cacheGet, cacheSet: cacheSet,
+    pickerHTML: pickerHTML, syncPickers: syncPickers, onPick: function(fn){ pickers.push(fn); }, closeMenu: function(){ closeMenu(false); }, cacheGet: cacheGet, cacheSet: cacheSet,
     onRegistered: onRegistered, onUnregistered: onUnregistered, beforeRelease: beforeRelease,
     publish: publish, save: save,
-    setChosen: function(st){ w.chosen = valid(st) ? st : null; notify(); },
+    setChosen: function(st){ w.chosen = valid(st) ? st : null; syncDoing(); notify(); },
     chosen: function(){ return w.chosen; },
     selfShown: selfShown,
     idle: function(){ return w.idleOn; },

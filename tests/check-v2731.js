@@ -37,7 +37,7 @@ check("what follows you across devices is on the Account page", /data-i18n="set\
 // Online status: the shared picker, mounted when present; never an empty box.
 // v2.89.0: it stands from the first paint, so nothing below it moves.
 check("status panel stands from the start", /<div class="panel" id="statusPanel">/.test(acc));
-check("the shared picker mounts before and after the account loads", /window\.TPStatusPicker/.test(acc) && /p\.mount\(mount\)/.test(acc) && (acc.match(/^    mountStatusPicker\(\);/gm) || []).length === 2);
+check("the shared picker mounts before and after the account loads", /window\.TPStatusPicker/.test(acc) && /p\.mount\(mount, "account"\)/.test(acc) && (acc.match(/^    mountStatusPicker\(\);/gm) || []).length === 2);
 
 // Settings keeps its own panels and points to the page.
 ["appearancePanel", "musicSettingsPanel", "sfxPanel", "privacyPanel", "notifyPanel"].forEach(id => check("Settings keeps #" + id, set.indexOf('id="' + id + '"') > 0));

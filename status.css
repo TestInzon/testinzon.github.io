@@ -1,5 +1,5 @@
-/* status.css — v2.75.0 · online status: the four dot colours and the
-   status picker (status.js). Loaded by the hub pages and Origin, so
+/* status.css — v2.204.0 · online status: the four dot colours, the status
+   line and its menu (status.js). Loaded by the hub pages and Origin, so
    the dot and the picker look the same everywhere.
    Colours: Available green (the long-standing .pdot.on), Away orange,
    Busy red, Appear offline / Offline grey (the plain .pdot). */
@@ -21,14 +21,50 @@ html[data-theme="dark"]{ --st-offline:#6B7E92; }
 .tb-chip .avatar-wrap{ line-height:0; }
 .tb-chip .pdot{ right:-2px; bottom:-2px; width:10px; height:10px; border-color:var(--panel, #fff); }
 
-/* ── The picker ── a drawn dot and a drawn check, no emoji. v2.89.0
-   (the owner, 24 Dec 2026, on the outlined box with a pale gradient: "looks
-   very AI"): plain rows with a thin line between them; only the chosen
-   one is filled, in solid pale Muse blue. */
-.status-hold{ min-height:268px; }
+/* ── The status line ── v2.204.0 (the owner, 25 Dec 2026: "a lot smaller
+   and/or tucked away without being hard to see. four big selectors just
+   doesn't sit right"). One small line: the light, the words, an arrow that
+   says it opens. The same in the panel, Settings, Account and Profile. */
+.status-line{ display:inline-flex; align-items:center; gap:9px; max-width:100%; min-height:36px; padding:6px 12px 6px 13px; box-sizing:border-box;
+  border:1px solid var(--border-strong, #C9D6E4); border-radius:999px; background:var(--panel, #fff); color:var(--ink, #101418); box-shadow:none;
+  font:inherit; font-size:.92rem; font-weight:600; line-height:1.25; text-align:left; cursor:pointer; position:relative; -webkit-tap-highlight-color:transparent;
+  transition:border-color .15s ease, background-color .15s ease; }
+/* The finger gets 44px, the eye 36. */
+.status-line::before{ content:""; position:absolute; inset:-5px 0; }
+.status-line:not(:disabled):hover, .status-line[aria-expanded="true"]{ border-color:var(--accent, #0064D1); background:#EFF5FB; color:var(--ink, #101418); transform:none; }
+.status-line:focus-visible{ outline:2px solid var(--accent, #0064D1); outline-offset:2px; }
+.status-line:disabled{ opacity:.55; cursor:default; }
+.status-line .sl-text{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.status-line .sl-chev{ flex:none; width:14px; height:14px; background:var(--ink-light, #5B6B7B); transition:transform .18s ease;
+  -webkit-mask:var(--sl-chev) center / 100% 100% no-repeat; mask:var(--sl-chev) center / 100% 100% no-repeat;
+  --sl-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E"); }
+.status-line[aria-expanded="true"] .sl-chev{ transform:rotate(180deg); }
+html[data-theme="dark"] .status-line{ background:var(--panel, #131C25); color:var(--ink, #EAF1F8); border-color:var(--border-strong, #3A4C5F); }
+html[data-theme="dark"] .status-line:not(:disabled):hover, html[data-theme="dark"] .status-line[aria-expanded="true"]{ background:#16283C; border-color:#8FC1FF; color:var(--ink, #EAF1F8); }
+html[data-theme="dark"] .status-line .sl-chev{ background:var(--ink-light, #A9B8C6); }
+.status-hold{ min-height:36px; }   /* its place on Account, before it is drawn */
+/* A heading with something at its other end: Edit mode on Profile, the status
+   line on Account. What doesn't fit beside it goes under it, never off the page. */
+.head-row{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 14px; }
+.st-doing{ display:block; font-size:.86rem; font-weight:600; line-height:1.35; color:#0E6340; }
+html[data-theme="dark"] .st-doing{ color:#7FE0B4; }
+
+/* The menu it opens, at the end of <body> (status.js places it).
+   Rows: a drawn dot and a drawn check, no emoji. v2.89.0 (the owner, 24 Dec
+   2026, on the outlined box with a pale gradient: "looks very AI"): plain
+   rows with a thin line between them; only the chosen one is filled, in
+   solid pale Muse blue. */
+.status-menu{ position:fixed; left:0; top:0; z-index:1660; width:min(304px, calc(100vw - 24px)); box-sizing:border-box; padding:6px; overflow-y:auto; overscroll-behavior:contain;
+  background:var(--panel, #fff); border:1px solid var(--border, #DCE5EE); border-radius:16px; box-shadow:0 18px 44px rgba(16,42,80,.22);
+  opacity:0; transform:scale(.96); transition:opacity .14s ease, transform .18s cubic-bezier(.2,.8,.3,1.2); }
+.status-menu.open{ opacity:1; transform:none; }
+.status-menu:not(.open){ pointer-events:none; }
+.status-menu[hidden]{ display:none; }
+.status-menu.tight{ padding:4px; } .status-menu.tight .sp-sub{ display:none; } .status-menu.tight .sp-opt{ padding-top:6px; padding-bottom:6px; }
+html[data-theme="dark"] .status-menu{ background:var(--panel, #131C25); border-color:var(--border, #2A3A4A); box-shadow:0 18px 44px rgba(0,0,0,.5); }
 .status-pick{ display:flex; flex-direction:column; }
-.status-pick .sp-opt{ display:flex; align-items:center; gap:12px; width:100%; text-align:left;
-  padding:12px; border-radius:0; cursor:pointer; font:inherit; color:var(--ink, #101418);
+.status-pick .sp-opt{ display:flex; align-items:flex-start; gap:11px; width:100%; text-align:left; flex:none;
+  padding:10px; border-radius:0; cursor:pointer; font:inherit; color:var(--ink, #101418);
   border:0; background:none; box-shadow:none; transition:background-color .15s ease; }
 .status-pick .sp-opt + .sp-opt{ border-top:1px solid var(--border, #DCE5EE); }
 .status-pick .sp-opt:not(:disabled):hover{ background:#EFF5FB; }
@@ -40,15 +76,17 @@ html[data-theme="dark"] .status-pick .sp-opt + .sp-opt{ border-top-color:var(--b
 html[data-theme="dark"] .status-pick .sp-opt:not(:disabled):hover{ background:#16283C; }
 html[data-theme="dark"] .status-pick .sp-opt.sel, html[data-theme="dark"] .status-pick .sp-opt.sel:not(:disabled):hover{ background:#1C3552; }
 html[data-theme="dark"] .status-pick .sp-opt.sel, html[data-theme="dark"] .status-pick .sp-opt.sel + .sp-opt{ border-top-color:transparent; }
-.status-pick .sp-dot{ flex:none; width:12px; height:12px; border-radius:50%; background:#B7C5D3;
+.sp-dot{ flex:none; width:12px; height:12px; border-radius:50%; background:#B7C5D3; transition:background-color .6s ease;
   box-shadow:0 0 0 3px rgba(183,197,211,.25), 0 1px 1px rgba(255,255,255,.7) inset; }
-.status-pick .sp-dot.st-available{ background:#22A06B; box-shadow:0 0 0 3px rgba(34,160,107,.2); }
-.status-pick .sp-dot.st-away{ background:#F08C00; box-shadow:0 0 0 3px rgba(240,140,0,.2); }
-.status-pick .sp-dot.st-busy{ background:#E5484D; box-shadow:0 0 0 3px rgba(229,72,77,.2); }
-html[data-theme="dark"] .status-pick .sp-dot.st-offline{ background:#6B7E92; box-shadow:0 0 0 3px rgba(107,126,146,.25); }
+.status-line .sp-dot{ width:10px; height:10px; }
+.status-pick .sp-opt .sp-dot, .status-pick .sp-opt .sp-check{ margin-top:4px; } .status-pick .sp-opt .sp-check{ margin-top:1px; }
+.sp-dot.st-available{ background:#22A06B; box-shadow:0 0 0 3px rgba(34,160,107,.2); }
+.sp-dot.st-away{ background:#F08C00; box-shadow:0 0 0 3px rgba(240,140,0,.2); }
+.sp-dot.st-busy{ background:#E5484D; box-shadow:0 0 0 3px rgba(229,72,77,.2); }
+html[data-theme="dark"] .sp-dot.st-offline{ background:#6B7E92; box-shadow:0 0 0 3px rgba(107,126,146,.25); }
 .status-pick .sp-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; line-height:1.3; }
 .status-pick .sp-text b{ font-weight:700; font-size:.95rem; }
-.status-pick .sp-sub{ font-size:.84rem; color:var(--ink-light, #5B6B7B); white-space:normal; }
+.status-pick .sp-sub{ font-size:.8rem; color:var(--ink-light, #5B6B7B); white-space:normal; }
 /* The drawn check: a ring, filled with a tick when chosen. */
 .status-pick .sp-check{ flex:none; width:18px; height:18px; border-radius:50%; position:relative;
   border:2px solid var(--border-strong, #C9D6E4); box-sizing:border-box; transition:background-color .18s ease, border-color .18s ease; }
@@ -59,9 +97,7 @@ html[data-theme="dark"] .status-pick .sp-dot.st-offline{ background:#6B7E92; box
   -webkit-mask:var(--sp-tick) center / 100% 100% no-repeat; mask:var(--sp-tick) center / 100% 100% no-repeat; }
 .status-pick{ --sp-tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.6 7.3L5.9 9.5L10.4 4.5'/%3E%3C/svg%3E"); }
 html[data-theme="dark"] .status-pick .sp-opt.sel .sp-check::after{ background:#0D141B; }
-.status-pick.compact .sp-opt{ padding:10px; gap:10px; }
-.status-pick.compact .sp-text b{ font-size:.92rem; font-weight:600; }
-@media (prefers-reduced-motion: reduce){ .status-pick .sp-opt, .status-pick .sp-check{ transition:none; } .pdot.turn{ animation:none; } }
+@media (prefers-reduced-motion: reduce){ .status-pick .sp-opt, .status-pick .sp-check, .status-line, .status-line .sl-chev, .status-menu, .sp-dot{ transition:none; } .pdot.turn{ animation:none; } }
 
 /* ── Friends online (v2.79.0) ── the Home row, the top-bar count and
    its pop-over. Pictures wear the status dot from avatarPresenceHTML. */
@@ -78,7 +114,7 @@ html[data-theme="dark"] .friends-online-panel h2 .fo-count{ background:rgba(34,1
    ring, sitting straight on the page, name and status under it. Hover
    gives it the comic pop (lift + hard offset shadow); press sets it
    down; keyboard focus draws a blue ring round the portrait. */
-.fo-row .fo-item{ flex:none; display:flex; flex-direction:column; align-items:center; gap:7px; width:84px; padding:4px 2px 6px;
+.fo-row .fo-item{ flex:none; display:flex; flex-direction:column; align-items:center; gap:7px; width:94px; padding:4px 2px 6px;
   border:0; background:none; box-shadow:none; border-radius:0; cursor:pointer; font:inherit; color:var(--ink, #101418); text-align:center;
   -webkit-tap-highlight-color:transparent; }
 .fo-row .fo-item .avatar-wrap{ border-radius:50%; transition:transform .16s cubic-bezier(.2,.8,.3,1.4), box-shadow .16s ease; }

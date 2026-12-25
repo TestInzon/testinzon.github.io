@@ -1925,26 +1925,26 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.203.0">
-<script src="grand.js?v=2.203.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.203.0">
-<link rel="stylesheet" href="icons.css?v=2.203.0">
-<script src="icons.js?v=2.203.0"></script>
-<script src="ach-toast.js?v=2.203.0"></script>
-<script src="nav-groups.js?v=2.203.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.204.0">
+<script src="grand.js?v=2.204.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.204.0">
+<link rel="stylesheet" href="icons.css?v=2.204.0">
+<script src="icons.js?v=2.204.0"></script>
+<script src="ach-toast.js?v=2.204.0"></script>
+<script src="nav-groups.js?v=2.204.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.203.0">
-<link rel="stylesheet" href="status.css?v=2.203.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.203.0">
-<script src="sfx.js?v=2.203.0"></script>
-<script src="plain.js?v=2.203.0"></script>
-<script src="conn.js?v=2.203.0"></script>
-<script src="leave-seat.js?v=2.203.0"></script>
-<script src="tally.js?v=2.203.0"></script>
-<script src="fresh.js?v=2.203.0"></script>
-<script src="status.js?v=2.203.0"></script>
-<script src="liquid-glass.js?v=2.203.0" defer></script>
-<script src="visits.js?v=2.203.0" async></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.204.0">
+<link rel="stylesheet" href="status.css?v=2.204.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.204.0">
+<script src="sfx.js?v=2.204.0"></script>
+<script src="plain.js?v=2.204.0"></script>
+<script src="conn.js?v=2.204.0"></script>
+<script src="leave-seat.js?v=2.204.0"></script>
+<script src="tally.js?v=2.204.0"></script>
+<script src="fresh.js?v=2.204.0"></script>
+<script src="status.js?v=2.204.0"></script>
+<script src="liquid-glass.js?v=2.204.0" defer></script>
+<script src="visits.js?v=2.204.0" async></script>
 </head>
 <body class="grand">
 
@@ -4287,7 +4287,7 @@ init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.203.0"></script>
+<script src="safe.js?v=2.204.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──
@@ -5507,17 +5507,6 @@ init();
         if (seg) { tpSetTheme(seg.getAttribute("data-theme-value")); return; }
         var lseg = t.closest("[data-lang-value]");
         if (lseg) { tpSetLang(lseg.getAttribute("data-lang-value")); return; }
-        var spick = t.closest(".status-pick [data-status-pick]");
-        if (spick && uid && window.TPStatus) {
-          var pst = spick.getAttribute("data-status-pick");
-          if (TPStatus.valid(pst)) {
-            try { localStorage.setItem("tp_show_status", pst === "offline" ? "off" : "on"); } catch(e){}
-            TPStatus.save(tpDB(), uid, pst);
-            tpStatusSeen.online = pst; tpStatusSeen.show = pst !== "offline";
-            tpStatusApply(pst);
-          }
-          return;
-        }
       });
       panel.addEventListener("change", function(ev){
         var t = ev.target;
@@ -5569,7 +5558,7 @@ init();
       '<a class="pp-action" href="' + HUB_SETTINGS + '">' + tpLabel("panel.settings") + '</a>' +
       /* v2.75.0: the online status picker, the hub panel's component. */
       ((!idn.guest && uid && window.TPStatus) ? '<div class="pp-section"><div class="pp-section-title">' + (window.TPIcons ? TPIcons.html("online") : "") + TPStatus.t("status.section", tpLangPref()) + '</div>' +
-        TPStatus.pickerHTML(TPStatus.chosen() || TPStatus.cacheGet(uid) || "available", { compact: true, lang: tpLangPref() }) + "</div>" : "") +
+        TPStatus.pickerHTML(TPStatus.chosen() || TPStatus.cacheGet(uid) || "available", { at: "panel", lang: tpLangPref() }) + "</div>" : "") +
       '<div class="pp-section"><div class="pp-section-title">' + tpLabel("theme.section") + '</div>' +
       '<div class="pp-theme">' + tpThemeSegHTML() + "</div></div>" +
       '<div class="pp-section"><div class="pp-section-title">' + tpLabel("lang.section") + '</div>' +
@@ -6317,7 +6306,7 @@ init();
       try { base.onDisconnect().cancel(); } catch(e){}
       connRef.onDisconnect().remove();
       base.onDisconnect().update({ lastSeen: firebase.database.ServerValue.TIMESTAMP });
-      connRef.set({ t: firebase.database.ServerValue.TIMESTAMP }); /* v2.82.0: { t } = a conn that checks in (status.js) */
+      connRef.set(TPStatus.connEntry()); /* the hub's entry: { t, a } (status.js) */
       base.update({ online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP, pv: 2 });
       TPStatus.onRegistered(db, uid, tpPresenceConnId);
     } catch(e){}
@@ -6403,12 +6392,20 @@ init();
       dot = document.createElement("span");
       wrap.appendChild(dot);
     }
-    var label = TPStatus.seenLabel(st, tpLangPref());
+    var label = TPStatus.seenLabel(st, tpLangPref(), TPStatus.selfDoing());
     TPStatus.paintDot(dot, st, "me");
     dot.setAttribute("role", "img");
     dot.setAttribute("aria-label", label); dot.setAttribute("title", label);
   }
   if (window.TPStatus) TPStatus.onChange(tpPaintChipDot);
+  /* A choice from the status line's menu (status.js) is saved here. */
+  if (window.TPStatus) TPStatus.onPick(function(pst){
+    if (!uid || !TPStatus.valid(pst)) return;
+    try { localStorage.setItem("tp_show_status", pst === "offline" ? "off" : "on"); } catch(e){}
+    TPStatus.save(tpDB(), uid, pst);
+    tpStatusSeen.online = pst; tpStatusSeen.show = pst !== "offline";
+    tpStatusApply(pst);
+  });
   /* ── Friends online on Origin's top bar (v2.81.0) ──
      The hub's count (app-common.js v2.79.0), for the page that loads
      no app-common: the player's own friends list (owner-read), each
@@ -6460,7 +6457,7 @@ init();
       var i = tpFo.info[f], raw = i.raw;
       /* The hub's legacy reading of a pre-v2.24.1 record (no pv), so both read alike. */
       var legacy = !!(raw && raw.pv !== 2 && raw.online === true && typeof raw.lastSeen === "number" && tpFoNow() - raw.lastSeen <= 600000);
-      return { fuid: f, info: i, name: i.name || tpT("shell.player"), st: TPStatus.read(raw, tpFoNow(), i.show, legacy) };
+      return { fuid: f, info: i, name: i.name || tpT("shell.player"), st: TPStatus.read(raw, tpFoNow(), i.show, legacy), doing: TPStatus.doing(raw, tpFoNow(), i.show, legacy) };
     }).filter(function(x){ return x.st !== "offline"; }).sort(function(a, b){
       if (TP_FO_ORDER[a.st] !== TP_FO_ORDER[b.st]) return TP_FO_ORDER[a.st] - TP_FO_ORDER[b.st];
       return a.name.localeCompare(b.name);
@@ -6507,7 +6504,7 @@ init();
   }
   function tpFoDot(x, l){
     var look = TPStatus.dotLook(x.st, x.fuid);
-    return '<span class="pdot' + look.cls + '"' + (look.style ? ' style="' + look.style + '"' : "") + ' role="img" aria-label="' + tpEsc(TPStatus.seenLabel(x.st, l)) + '"></span></span>';
+    return '<span class="pdot' + look.cls + '"' + (look.style ? ' style="' + look.style + '"' : "") + ' role="img" aria-label="' + tpEsc(TPStatus.seenLabel(x.st, l, x.doing)) + '"></span></span>';
   }
   function tpFoRender(){
     var pop = tpFoPop(), l = tpLangPref(), list = tpFoList();
@@ -6516,7 +6513,7 @@ init();
       '<div class="fo-list">' + list.map(function(x){
         return '<button type="button" class="fo-item" data-fo-uid="' + tpEsc(x.fuid) + '"><span class="avatar-wrap">' + tpAvatarHTML(x.info) +
           tpFoDot(x, l) +
-          '<span class="fo-text"><b class="fo-name">' + tpEsc(x.name) + '</b><span class="fo-st">' + tpEsc(TPStatus.seenLabel(x.st, l)) + "</span></span></button>";
+          '<span class="fo-text"><b class="fo-name">' + tpEsc(x.name) + '</b><span class="fo-st">' + tpEsc(TPStatus.seenLabel(x.st, l, x.doing)) + "</span></span></button>";
       }).join("") + "</div>" +
       '<a class="pp-action fo-all" href="' + HUB + 'friends.html">' + (window.TPIcons ? TPIcons.html("users") : "") + tpEsc(TPStatus.t("fo.all", l)) + "</a>";
   }

@@ -305,7 +305,8 @@ function avatarHTML(record){
   return '<img class="avatar-img" decoding="sync" src="' + av.src + '" alt="' + escapeHTML(avatarName(av)) + '">';
 }
 // key (v2.174.0): whose light it is, "me" or a uid, so a change fades (TPStatus.dotLook).
-function avatarPresenceHTML(record, online, key){
+// doing (v2.204.0): what they are doing while Available, for the light's words.
+function avatarPresenceHTML(record, online, key, doing){
   // v2.21.1: online === null renders the wrap with NO dot at all —
   // "no presence information to show" (the person hides their
   // status, or this client doesn't track their presence). A
@@ -317,7 +318,7 @@ function avatarPresenceHTML(record, online, key){
   // colours: available green, away orange, busy red, offline grey.
   if (typeof online === "string"){
     const st = (window.TPStatus && TPStatus.valid(online)) ? online : "offline";
-    const label = window.TPStatus ? TPStatus.seenLabel(st, langPref()) : st;
+    const label = window.TPStatus ? TPStatus.seenLabel(st, langPref(), doing) : st;
     const look = window.TPStatus ? TPStatus.dotLook(st, key) : { cls: "", style: "" };
     return '<span class="avatar-wrap">' + avatarHTML(record) +
       '<span class="pdot' + look.cls + '"' + (look.style ? ' style="' + look.style + '"' : "") + ' role="img" aria-label="' + escapeHTML(label) + '" title="' + escapeHTML(label) + '"></span></span>';
@@ -500,7 +501,7 @@ function profilePreviewHTML(identity, opts){
   // opts.online: true/false = the presence dot on/off-state;
   // null (v2.21.1) = no dot at all — the person hides their
   // status, so the card shows no presence information.
-  let html = '<div class="preview-card">' + avatarPresenceHTML(identity, opts.online === null ? null : (typeof opts.online === "string" ? opts.online : opts.online !== false)) +
+  let html = '<div class="preview-card">' + avatarPresenceHTML(identity, opts.online === null ? null : (typeof opts.online === "string" ? opts.online : opts.online !== false), undefined, opts.doing) +
     '<div class="preview-main"><b>' + escapeHTML(identity.name || rrgT("common.yourName")) + "</b>" +
     // v2.33.0 (the owner, 22 Dec 2026): a caller-supplied badge line —
     // the game pages pass it for a BOT's profile only ("🟢 Easy
@@ -508,6 +509,8 @@ function profilePreviewHTML(identity, opts){
     // profile is opened, while the lobby list keeps no bot
     // label (the standing rule). Human callers never pass it.
     (identity.badge ? '<span class="bot-badge">' + (identity.badgeIc ? rrgIc(identity.badgeIc) : "") + escapeHTML(identity.badge) + "</span>" : "") +
+    // v2.204.0: what an Available friend is doing; the light alone can't say it.
+    (opts.doing ? '<span class="st-doing">' + escapeHTML(TPStatus.seenLabel("available", langPref(), opts.doing)) + "</span>" : "") +
     '<span class="desc-line">' + escapeHTML(identity.description || rrgT("common.noDesc")) + "</span>";
   if (opts.trackers){
     const line = trackersText(opts.trackers, identity);
@@ -1051,7 +1054,7 @@ function rrgPresenceRegister(){
     // entry, and stamps the base's lastSeen as it goes.
     connRef.onDisconnect().remove();
     base.onDisconnect().update({ lastSeen: firebase.database.ServerValue.TIMESTAMP });
-    connRef.set({ t: firebase.database.ServerValue.TIMESTAMP }); /* v2.82.0: { t } = a conn that checks in (status.js) */
+    connRef.set(TPStatus.connEntry()); /* { t } = a conn that checks in (v2.82.0), a = what an Available player is doing (v2.204.0) */
     base.update({ online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP, pv: 2 });
     TPStatus.onRegistered(RRG._db, RRG.user.uid, rrgPresenceConnId());
   } catch(e){}
@@ -1223,13 +1226,23 @@ RRG.statusOf = function(info){
   if (!raw) return (p && p.online === true && statusVisibleFor(info)) ? "available" : "offline";
   return TPStatus.read(raw, RRG.serverNow(), info.showStatus, rrgPresenceOnline(raw));
 };
+// v2.204.0: what an Available friend is doing (TPStatus.DOINGS), or null, and
+// the words for both: "Stamping the Word", or "Available" when it's nothing.
+RRG.doingOf = function(info){
+  const raw = info && info.presence && info.presence.raw;
+  return raw && window.TPStatus ? TPStatus.doing(raw, RRG.serverNow(), info.showStatus, rrgPresenceOnline(raw)) : null;
+};
+RRG.statusWords = function(info){
+  const st = RRG.statusOf(info);
+  return window.TPStatus ? TPStatus.seenLabel(st, langPref(), RRG.doingOf(info)) : "";
+};
 // A friend's status can change with no new data (a parked tab
 // crossing the 10-minute mark, or ageing out): re-read every 30s
 // and redraw only when someone's status actually changed.
 let rrgStatusSig = "";
 setInterval(function(){
   if (!RRG.user || !window.TPStatus) return;
-  const sig = RRG.langPref() + "#" + Object.keys(RRG.friendInfo || {}).sort().map(function(k){ return k + ":" + RRG.statusOf(RRG.friendInfo[k]); }).join(",");
+  const sig = RRG.langPref() + "#" + Object.keys(RRG.friendInfo || {}).sort().map(function(k){ return k + ":" + RRG.statusOf(RRG.friendInfo[k]) + ":" + (RRG.doingOf(RRG.friendInfo[k]) || ""); }).join(",");
   if (rrgStatusSig && sig !== rrgStatusSig){ rrgStatusSig = sig; rrgEmit(); }
   else rrgStatusSig = sig;
 }, 30000);
@@ -7264,7 +7277,7 @@ function renderProfilePanel(){
   // a guest has no friends to be seen by.
   if (!idn.guest && RRG.user && window.TPStatus){
     html += '<div class="pp-section"><div class="pp-section-title">' + rrgLabel("status.section") + '</div>' +
-      TPStatus.pickerHTML(rrgMyStatusNow(), { compact: true, lang: langPref() }) + "</div>";
+      TPStatus.pickerHTML(rrgMyStatusNow(), { at: "panel", lang: langPref() }) + "</div>";
   }
   html += '<div class="pp-section"><div class="pp-section-title">' + rrgLabel("theme.section") + '</div>' +
     '<div class="pp-theme">' + themeSegHTML() + "</div></div>";
@@ -7322,42 +7335,37 @@ function rrgMyStatusShown(){
 }
 function rrgChipAvatarHTML(avatarId){
   const st = rrgMyStatusShown();
-  return st ? avatarPresenceHTML({ avatarId: avatarId }, st, "me") : avatarHTML({ avatarId: avatarId });
+  return st ? avatarPresenceHTML({ avatarId: avatarId }, st, "me", TPStatus.selfDoing()) : avatarHTML({ avatarId: avatarId });
 }
 function rrgPaintChipDot(){
   const st = rrgMyStatusShown();
   if (!st) return;
-  const label = TPStatus.seenLabel(st, langPref());
+  const label = TPStatus.seenLabel(st, langPref(), TPStatus.selfDoing());
   document.querySelectorAll("#profileChipBtn .pdot, #profileAvatar .pdot").forEach(function(dot){
     TPStatus.paintDot(dot, st, "me");
     dot.setAttribute("aria-label", label); dot.setAttribute("title", label);
   });
 }
 if (window.TPStatus) TPStatus.onChange(rrgPaintChipDot);
-// One delegated handler for every picker on the page (the panel's
-// and Settings'): a tap saves the choice to the account.
-document.addEventListener("click", function(ev){
-  const b = ev.target && ev.target.closest ? ev.target.closest(".status-pick [data-status-pick]") : null;
-  if (!b) return;
-  const st = b.getAttribute("data-status-pick");
+// One place saves a choice, whichever line opened the menu.
+if (window.TPStatus && TPStatus.onPick) TPStatus.onPick(function(st){
   if (RRG.setOnlineStatus(st) && typeof window.__rrgStatusSaved === "function") window.__rrgStatusSaved(st);
 });
-// v2.75.0: the shared picker for any page that wants one (the
-// Account page mounts it: window.TPStatusPicker.mount(el)). It
-// redraws on account changes only when the choice or the
-// language changed, and is disabled until someone is signed in.
+// v2.75.0: the status line for any page that wants one (Settings, Account
+// and Profile: window.TPStatusPicker.mount(el, "account")). Drawn again only
+// for another language or person; a new choice is painted into it
+// (TPStatus.syncPickers). Switched off until someone is signed in.
 window.TPStatusPicker = {
-  mount: function(el){
+  mount: function(el, at){
     if (!el || !window.TPStatus) return;
     let sig = "";
     const draw = function(){
       const signedIn = !!RRG.user;
       const cur = rrgMyStatusNow() || "available";
-      const next = (signedIn ? 1 : 0) + "|" + cur + "|" + langPref();
-      if (next === sig) return;
+      const next = (signedIn ? 1 : 0) + "|" + langPref();
+      if (next === sig) return TPStatus.syncPickers(cur, el);
       sig = next;
-      el.innerHTML = TPStatus.pickerHTML(cur, { lang: langPref() });
-      el.querySelectorAll("[data-status-pick]").forEach(function(b){ b.disabled = !signedIn; });
+      el.innerHTML = TPStatus.pickerHTML(cur, { at: at, lang: langPref(), disabled: !signedIn });
     };
     draw();
     RRG.onChange(draw);
@@ -7381,7 +7389,7 @@ RRG.onlineFriends = function(){
   return Object.keys(RRG.friends || {}).map(function(fuid){
     const info = RRG.friendInfo[fuid] || {};
     const entry = RRG.friends[fuid] || {};
-    return { fuid: fuid, info: info, name: info.name || entry.name || rrgT("shell.player"), st: RRG.statusOf(info) };
+    return { fuid: fuid, info: info, name: info.name || entry.name || rrgT("shell.player"), st: RRG.statusOf(info), doing: RRG.doingOf(info) };
   }).filter(function(f){ return f.st !== "offline"; }).sort(function(a, b){
     if (FO_ORDER[a.st] !== FO_ORDER[b.st]) return FO_ORDER[a.st] - FO_ORDER[b.st];
     return a.name.localeCompare(b.name);
@@ -7390,9 +7398,9 @@ RRG.onlineFriends = function(){
 // One friend, as a button: picture with its dot, name, status.
 function rrgFoItemHTML(f){
   return '<button type="button" class="fo-item" data-fo-uid="' + escapeHTML(f.fuid) + '">' +
-    avatarPresenceHTML(f.info, f.st, f.fuid) +
+    avatarPresenceHTML(f.info, f.st, f.fuid, f.doing) +
     '<span class="fo-text"><b class="fo-name" title="' + escapeHTML(f.name) + '">' + escapeHTML(f.name) + '</b>' +
-    '<span class="fo-st fo-st-' + f.st + '">' + escapeHTML(TPStatus.seenLabel(f.st, langPref())) + "</span></span></button>";
+    '<span class="fo-st fo-st-' + f.st + '">' + escapeHTML(TPStatus.seenLabel(f.st, langPref(), f.doing)) + "</span></span></button>";
 }
 // The list's body for both places. layout "row" (Home) or "list"
 // (the top-bar pop-over). Empty states point to the Friends page.
@@ -7889,7 +7897,7 @@ function rrgFpHTML(fuid){
     : '<button type="button" class="tc-play fp-invite" data-fp-invite="' + escapeHTML(fuid) + '">' + RRG.label("home.inviteToGame") + '</button>';
   return profilePreviewHTML(
     { name: info.name || (fb && fb.name) || RRG.t("shell.player"), avatarId: info.avatarId || (fb && fb.avatarId) || "", description: info.description || ((RRG.friendReqInfo || {})[fuid] || {}).description || (fb && fb.description) || "", badge: (fb && fb.badge) || "", badgeIc: (fb && fb.badgeIc) || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
-    { trackers: info.trackers, online: online }
+    { trackers: info.trackers, online: online, doing: hydrated ? RRG.doingOf(info) : null }
   ) + achHTML + actions;
 }
 function rrgFpRender(){

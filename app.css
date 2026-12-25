@@ -1149,11 +1149,14 @@ body.in-round .roundbar{ display:flex; }
 .pp-identity-arrow{ flex:none; font-size:1.25rem; line-height:1; color:var(--ink-light); }
 
 /* ── My Profile page (v2.37.0) ──
-   The Edit Mode row sits under the profile panel's heading,
-   OUTSIDE the summary view it toggles, so the switch is
-   standing in both modes; the tracker prefs block is the
+   Edit mode stands at the other end of the profile panel's
+   heading (v2.204.0), OUTSIDE the summary view it toggles, so the
+   switch is standing in both modes; the tracker prefs block is the
    panel switches' new home, in the page's own rhythm. */
-.edit-mode-row{ margin:10px 0 12px; }
+.panel > .head-row{ margin-bottom:var(--space-3); }
+.panel > .head-row:last-child{ margin-bottom:0; }
+.panel > .head-row > h2{ margin:0; }
+.profile-status{ margin:6px 0 8px; }
 /* v2.54.0: Edit mode edits the card in place — each input sits
    in its field's own spot; the character picker opens under the
    card; Save / Cancel take the card buttons' row. */

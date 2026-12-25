@@ -27,7 +27,7 @@ check("the fade ends in the light's own colour", /@keyframes pdotTurn\{ from\{ b
 check("less motion: no fade", /prefers-reduced-motion: reduce\)\{[^@]*\.pdot\.turn\{ animation:none; \}/.test(css));
 for (const s of ["available", "away", "busy", "offline"]) check("--st-" + s + " is a colour", new RegExp("--st-" + s + ":#[0-9A-F]{6}").test(css));
 check("nobody paints a light by hand", ![app, origin, read("friends.html"), read("profile.html"), read("home.html")].some(s => /className = "pdot"|pdot' \+ TPStatus\.dotClass/.test(s)));
-check("your own light is called me, in the bar and on your profile", app.includes('avatarPresenceHTML({ avatarId: avatarId }, st, "me")') && app.includes("#profileAvatar .pdot") && !/avatarPresenceHTML\([^;]*, true\)/.test(read("profile.html")));
+check("your own light is called me, in the bar and on your profile", app.includes('avatarPresenceHTML({ avatarId: avatarId }, st, "me", TPStatus.selfDoing())') && app.includes("#profileAvatar .pdot") && !/avatarPresenceHTML\([^;]*, true\)/.test(read("profile.html")));
 
 // ── 2 · The tick's middle is the ring's middle ──
 const m = css.match(/--sp-tick:url\("[^"]*viewBox='0 0 (\d+) (\d+)'[^"]*d='M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)'/) || [], v = m.slice(1).map(Number);

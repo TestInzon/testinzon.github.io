@@ -273,7 +273,8 @@
     clearRetry(); hideBusy();
     var go = function(){ if (gen !== releaseGen || online) return; dbs.forEach(function(d){ try { d.db.goOffline(); } catch(e){} }); };
     var p = null;
-    try { if (connected && window.TPStatus && TPStatus.beforeRelease) p = TPStatus.beforeRelease(); } catch(e){ p = null; }
+    /* A page that is closing isn't parked: its note would keep the player "Available" for ten minutes after the last page went (v2.204.0). */
+    try { if (connected && !closing && window.TPStatus && TPStatus.beforeRelease) p = TPStatus.beforeRelease(); } catch(e){ p = null; }
     if (!p || typeof p.then !== "function"){ go(); return; }
     var done = false, once = function(){ if (done) return; done = true; go(); };
     p.then(once, once);

@@ -29,9 +29,9 @@ check("the legacy flag cannot revive a conns-era record", rd({ a: NOW - 61 * H }
 check("unknown server time: trust entries (boot window)", S.read({ pv: 2, status: "available", conns: { a: NOW - 61 * H } }, null, true, false) === "available");
 check("Appear offline still grey with a fresh check-in", S.read({ pv: 2, status: "offline", conns: { a: { t: NOW } } }, NOW, true, true) === "offline");
 const st = read("status.js"), app = read("app-common.js"), o = read("origin.html");
-check("hub and Origin write their entry as { t }", /connRef\.set\(\{ t: firebase\.database\.ServerValue\.TIMESTAMP \}\)/.test(app) && /connRef\.set\(\{ t: firebase\.database\.ServerValue\.TIMESTAMP \}\)/.test(o));
+check("hub and Origin write their entry as { t }", /connRef\.set\(TPStatus\.connEntry\(\)\)/.test(app) && /connRef\.set\(TPStatus\.connEntry\(\)\)/.test(o) && /function connEntry\(\)\{\s*var e = \{ t: TS\(\) \}/.test(st));
 const beat = st.slice(st.indexOf("The check-in:"), st.indexOf("}, BEAT_MS);"));
-check("the check-in skips Appear offline, unregistered and disconnected pages, and writes only its own entry", /!w\.registered/.test(beat) && /w\.chosen === "offline"/.test(beat) && /TPConn\.state\(\)\.connected/.test(beat) && /child\("conns\/" \+ w\.connId\)\.set\(\{ t: TS\(\) \}\)/.test(beat) && !/remove\(/.test(beat));
+check("the check-in skips Appear offline, unregistered and disconnected pages, and writes only its own entry", /!w\.registered/.test(beat) && /w\.chosen === "offline"/.test(beat) && /TPConn\.state\(\)\.connected/.test(beat) && /child\("conns\/" \+ w\.connId\)\.set\(connEntry\(\)\)/.test(beat) && !/remove\(/.test(beat));
 check("the hub's online flag uses the same rule", /TPStatus\.connLive\(conns\[k\], RRG\.serverNow\(\)\)/.test(app));
 check("only status.js's own tidy deletes stale entries (v2.83.0, step 2)", !/connLive[\s\S]{0,200}\.remove\(/.test(app + o));
 console.log("check-v2820: " + (fail ? fail + " failed, " : "all ") + pass + " passed");
