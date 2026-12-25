@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.355.0] — 2026-12-26 AEDT — Add friends with a link
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "when pressing Copy a popup option shows if want to copy the code or a direct link to the user's page where they can press add friend (but if they dont have account brings them to sign up page)". **Files:** friend-link.js, friend-link.css, add.html (NEW), friends.html, profile.html, index.html, emailed.html, app-common.js, origin.html, soft.js, icons.js, visits.js, tools/visits.html, tests/check-v23550.js (NEW), check-v2-scripts.js, check-v21730.js, check-v22100.js, check-v22280.js. No Firebase change.
+
+- **Share in place of Copy,** on Friends, My profile and the last step of signing up. It opens a small sheet: the link first, then the code. On a phone "Share link" opens the phone's own share menu.
+- **The link opens a page with one button, "Add friend",** with the person's name and character. It also knows when you're friends already, when your request is waiting, when they asked you too (one tap and you're friends), when it's your own link and when a link no longer works. If they accept while the page is open, it says so.
+- **No account yet:** it says "A friend invited you", with Create account and Sign in, which open that form at once. Afterwards you land back on the friend. The invite is kept through a refresh, a guest's move to an account, Google, a password, and an emailed link for a new password that opens in another browser. It waits a week for somebody who looks around first.
+- Before sign-in it can't say who invited you: the database shows names to signed-in people only, and a name in the link could be written by anybody. So the link carries the code alone.
+- **Whoever shared still accepts each request.** For a link that went too far: "Get a new link and code" ends the old one, friends stay; more than six requests show as five with "Show all" and "Decline all"; the device shows three pop-ups in ten minutes, then one for all of them, in Origin too.
+- The link leads to the site it was made on: Test to Test, Live to Live.
+
 ## 🚀 [2.350.0] — 2026-12-26 AEDT — Maggie has her softer feathers in every colour and eye
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.312.0. **Files:** avatars/looks/magpie-*, avatars/big/magpie-e-*, shells.js, character.js, tools/looks.py, tests/looks.json, tests/check-v23500.js. No Firebase change.

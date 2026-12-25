@@ -22,8 +22,8 @@
     "pw.resetBtn": "mail", "pw.panelH": "lock", "pw.setBtn": "lock", "pw.changeBtn": "lock", "signin.goHome": "home",
     // Home, Friends, Profile
     "home.studyH": "book", "home.gamesH": "gamepad", "home.openOrigin": "book", "home.planNew": "plus", "home.planOpen": "flag", "home.play": "play", "home.profileH": "user",
-    "home.copy": "copy", "home.signOut": "signout", "home.settings": "gear", "home.saveProfile": "save", "home.statsH": "chart",
-    "home.invitesH": "gamepad", "home.friendsH": "users", "home.sendRequest": "send", "home.requestsLabel": "inbox",
+    "home.signOut": "signout", "home.settings": "gear", "home.saveProfile": "save", "home.statsH": "chart",
+    "home.invitesH": "gamepad", "home.friendsH": "users", "home.sendRequest": "send", "fl.share": "share", "fl.shareLink": "share", "fl.copyLink": "copy", "fl.copyCode": "copy", "add.btn": "userplus", "add.toFriends": "users", "home.requestsLabel": "inbox",
     "home.sentLabel": "outbox", "home.statGames": "gamepad", "home.statWins": "trophy", "home.statBest": "star",
     "home.statAvg": "trend", "home.statWords": "letters", "home.inviteToGame": "gamepad", "home.viewProfile": "user",
     "home.removeFriend": "trash", "home.pickShowdown": "gamepad", "home.pickImpostor": "mask", "home.pickStamp": "stamp",

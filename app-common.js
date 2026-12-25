@@ -897,6 +897,23 @@ async function rrgClaimFriendCode(uid){
   }
   return "";
 }
+// A new friend code, and with it a new link (friend-link.js): for somebody whose
+// link was passed around too far. The old one opens nothing any more; friends
+// and requests stay. The new code is taken first, because the database only
+// lets a profile carry a code that is already its own.
+RRG.renewFriendCode = async function(){
+  if (!RRG.user || !RRG.profile) return false;
+  const db = RRG._db, uid = RRG.user.uid, old = RRG.profile.friendCode, code = await rrgClaimFriendCode(uid);
+  if (!code) return false;
+  const updates = {};
+  updates["users/" + uid + "/profile/friendCode"] = code;
+  if (old) updates["friendCodes/" + old] = null;
+  try { await db.ref().update(updates); }
+  catch(e){ db.ref("friendCodes/" + code).remove().catch(function(){}); return false; }
+  if (RRG.profile) RRG.profile.friendCode = code;
+  rrgEmit();
+  return true;
+};
 // ── Presence (v2.24.1 — defect-hunt F7 + F8 + PR3: presence
 // done properly) ─────────────────────────────────────────────
 // The record at presence/<uid> is PER-CONNECTION now:
@@ -2402,6 +2419,11 @@ function rrgNotifyFire(evt){
   } catch(e){ return false; }
 }
 RRG.notifyFire = rrgNotifyFire;
+function rrgNotifyMany(){
+  const now = Date.now();
+  notifySeen.frAt = (notifySeen.frAt || []).filter(function(at){ return now - at < 600000; }).concat(now);
+  return notifySeen.frAt.length > 3;
+}
 function rrgNotifyObserveFriendRequests(){
   if (!RRG.user) return;
   if (notifySeen.uid !== RRG.user.uid) rrgNotifyReset();
@@ -2418,10 +2440,13 @@ function rrgNotifyObserveFriendRequests(){
     const entry = inMap[uid] || {};
     const info = (RRG.friendReqInfo && RRG.friendReqInfo[uid]) || {};
     const name = info.name || entry.name || rrgT("notify.someone");
+    // A link that went round a big group (friend-link.js): after three pop-ups in ten
+    // minutes there is one for all of them, which the next request only rewrites.
+    const many = rrgNotifyMany();
     rrgNotifyFire({
-      kind: "fr", tag: "fr:" + uid,
-      title: name,
-      body: rrgT("notify.requestBody"),
+      kind: "fr", tag: many ? "fr:many" : "fr:" + uid,
+      title: many ? "13 Pages" : name,
+      body: many ? rrgT("notify.manyRequests", { n: Object.keys(inMap).length }) : rrgT("notify.requestBody"),
       url: "friends.html",
       viewing: rrgNotifyViewingRequests()
     });
@@ -2617,13 +2642,14 @@ RRG.inviteText = function(game, code){
 // v2.116.0: the one way from being a guest to signing in, for every page. Their
 // name and character go along to the sign-in page. A plain link to it sent a
 // guest straight back to Home, so nothing seemed to happen.
-RRG.goSignIn = function(){
+// how: "create" or "signin" opens that form at once. A friend's invite that waits goes along (friend-link.js).
+RRG.goSignIn = function(how){
   const g = guestComplete() ? guestGet() : null;
   try {
     if (g) window.sessionStorage.setItem("rrgCementGuest", JSON.stringify({ name: g.name || "", avatarId: g.avatarId || "", description: g.description || "" }));
     window.sessionStorage.setItem("rrgNoAutoHome", "1");
   } catch(e){}
-  rrgGo("index.html");
+  rrgGo(window.TPFriendLink ? TPFriendLink.signIn(how) : "index.html");
 };
 RRG.gameUrl = function(game){
   return game === "impostor" ? "impostor.html" : game === "stamp" ? "stamp.html" : "fast-victorious.html";
@@ -3043,8 +3069,6 @@ const RRG_STRINGS = {
   "common.yourName": { en: "Your name", ko: "내 이름" },
   "common.noDesc":   { en: "No description yet", ko: "아직 소개가 없어요" },
   "common.copyThis": { en: "Copy this:", ko: "복사하세요:" },
-  "common.copied":   { en: "Friend code copied.", ko: "친구 코드를 복사했어요." },
-  "common.copiedSend": { en: "Friend code copied — send it to a friend.", ko: "친구 코드를 복사했어요 — 친구에게 보내세요." },
   "common.online":   { en: "Online", ko: "온라인" },
   "common.offline":  { en: "Offline", ko: "오프라인" },
   "common.accountsUnavailable": { en: "Accounts are unavailable right now.", ko: "지금은 계정을 쓸 수 없어요." },
@@ -3215,6 +3239,54 @@ const RRG_STRINGS = {
   "time.weeks":      { en: "{n}w ago", ko: "{n}주 전" },
   "time.months":     { en: "{n}mo ago", ko: "{n}개월 전" },
   /* ── friend requests ── */
+  // Sharing yourself with a friend, and the page their link opens (friend-link.js, add.html)
+  "fl.share":        { en: "Share", ko: "공유" },
+  "fl.title":        { en: "Share with a friend", ko: "친구에게 공유" },
+  "fl.shareLink":    { en: "Share link", ko: "링크 공유" },
+  "fl.copyLink":     { en: "Copy link", ko: "링크 복사" },
+  "fl.copyCode":     { en: "Copy code", ko: "코드 복사" },
+  "fl.copied":       { en: "Copied", ko: "복사했어요" },
+  "fl.linkCopied":   { en: "Paste it into a message to your friend.", ko: "친구에게 보낼 메시지에 붙여 넣으세요." },
+  "fl.codeCopied":   { en: "Your friend types it in on their Friends page.", ko: "친구가 친구 페이지에서 이 코드를 입력하면 돼요." },
+  "fl.or":           { en: "or give them your code", ko: "또는 코드 알려 주기" },
+  "fl.youDecide":    { en: "You accept each request yourself.", ko: "요청은 하나하나 직접 수락해요." },
+  "fl.message":      { en: "Add me as a friend on 13 Pages!", ko: "13 Pages에서 나를 친구로 추가해 주세요!" },
+  "fl.new":          { en: "Get a new link and code", ko: "새 링크와 코드 받기" },
+  "fl.newAsk":       { en: "Get a new link and code?", ko: "새 링크와 코드를 받을까요?" },
+  "fl.newWhy":       { en: "The old ones stop working. The friends you have stay.", ko: "예전 링크와 코드는 더 이상 쓸 수 없어요. 지금 친구는 그대로예요." },
+  "fl.newYes":       { en: "Get new ones", ko: "새로 받기" },
+  "fl.newBusy":      { en: "One moment…", ko: "잠시만요…" },
+  "fl.newDone":      { en: "This is your new link and code.", ko: "새 링크와 코드예요." },
+  "fl.newFailed":    { en: "That didn't work just then. The old link still works.", ko: "지금은 바꾸지 못했어요. 예전 링크를 그대로 쓸 수 있어요." },
+  "add.title":       { en: "Add a friend", ko: "친구 추가" },
+  "add.invitedH":    { en: "A friend invited you", ko: "친구가 초대했어요" },
+  "add.invitedSub":  { en: "Make a free account, and you can add them right after.", ko: "무료 계정을 만들면 바로 친구로 추가할 수 있어요." },
+  "add.guestNote":   { en: "Your name and character come along.", ko: "지금 쓰는 이름과 캐릭터는 그대로 가져가요." },
+  "add.look":        { en: "Look around first", ko: "먼저 둘러보기" },
+  "add.askH":        { en: "Add {name} as a friend?", ko: "{name}님을 친구로 추가할까요?" },
+  "add.askSub":      { en: "{name} will see your request and can accept it.", ko: "요청을 보내면 {name}님이 수락해요." },
+  "add.btn":         { en: "Add friend", ko: "친구 추가" },
+  "add.inH":         { en: "{name} asked you too", ko: "{name}님도 친구 요청을 보냈어요" },
+  "add.inSub":       { en: "One tap, and you're friends.", ko: "한 번만 누르면 친구가 돼요." },
+  "add.outH":        { en: "Request sent to {name}", ko: "{name}님에게 요청을 보냈어요" },
+  "add.outSub":      { en: "{name} can accept it any time. Then you're friends.", ko: "{name}님이 수락하면 친구가 돼요." },
+  "add.friendsH":    { en: "You and {name} are friends", ko: "{name}님과 친구예요" },
+  "add.friendsSub":  { en: "Study and play together any time.", ko: "언제든 함께 공부하고 플레이하세요." },
+  "add.toFriends":   { en: "See your friends", ko: "내 친구 보기" },
+  "add.selfH":       { en: "This is your own link", ko: "내 링크예요" },
+  "add.selfSub":     { en: "Send it to a friend, and they can add you here.", ko: "친구에게 보내면 여기서 나를 추가할 수 있어요." },
+  "add.goneH":       { en: "This link doesn't work any more", ko: "더 이상 쓸 수 없는 링크예요" },
+  "add.goneSub":     { en: "Ask your friend for a new one.", ko: "친구에게 새 링크를 받아 주세요." },
+  "add.awayH":       { en: "We can't look up your friend right now", ko: "지금은 친구를 찾을 수 없어요" },
+  "add.awaySub":     { en: "The invite is still good. Check your connection and look again.", ko: "초대는 그대로 있어요. 연결을 확인하고 다시 찾아 주세요." },
+  "add.again":       { en: "Look again", ko: "다시 찾기" },
+  "add.slow":        { en: "Still sending. Keep this page open.", ko: "아직 보내는 중이에요. 이 페이지를 열어 두세요." },
+  "add.bar":         { en: "A friend invited you. You can add them as soon as you're in.", ko: "친구가 초대했어요. 로그인하면 바로 추가할 수 있어요." },
+  "add.meet":        { en: "Add the friend who invited you", ko: "나를 초대한 친구 추가하기" },
+  "fr.showAll":      { en: "Show all {n}", ko: "{n}개 모두 보기" },
+  "fr.declineAll":   { en: "Decline all", ko: "모두 거절" },
+  "fr.declineAllQ":  { en: "Decline all {n} requests? Nobody is told.", ko: "요청 {n}개를 모두 거절할까요? 상대에게는 알리지 않아요.", one: "Decline {n} request? Nobody is told." },
+  "fr.manyNote":     { en: "Too many? Get a new link under Share, and the old one stops working.", ko: "너무 많나요? 공유에서 새 링크를 받으면 예전 링크는 더 이상 쓸 수 없어요." },
   "fr.friendsNote":  { en: "· friends ✓", ko: "· 친구 ✓" },
   "fr.requestedYou": { en: "Requested you — ", ko: "나에게 요청함 — " },
   "fr.accept":       { en: "✓ Accept", ko: "✓ 수락" },
@@ -3243,6 +3315,7 @@ const RRG_STRINGS = {
   "notify.aFriend":  { en: "A friend", ko: "친구" },
   "notify.someone":  { en: "Someone", ko: "누군가" },
   "notify.requestBody": { en: "Sent you a friend request", ko: "친구 요청을 보냈어요" },
+  "notify.manyRequests": { en: "{n} friend requests are waiting", ko: "친구 요청 {n}개가 기다리고 있어요" },
   "notify.inviteBody": { en: "Invited you to a game of {game}", ko: "{game} 게임에 초대했어요" },
   "banner.invited":    { en: "{name} invited you to a game of {game}", ko: "{name}님이 {game} 게임에 초대했어요" },
   "banner.join":       { en: "Join", ko: "참가" },
@@ -3316,7 +3389,7 @@ const RRG_STRINGS = {
   "signin.doneSubAcct": { en: "Your stats, personal trackers and friends will now be saved every time you play.", ko: "이제 플레이할 때마다 기록, 진도표, 친구가 저장돼요." },
   "signin.doneSubGuest": { en: "Your character and name are ready — jump in and play.", ko: "캐릭터와 이름이 준비됐어요 — 바로 플레이하세요." },
   "signin.friendCodeLine": { en: "Your friend code: ", ko: "내 친구 코드: " },
-  "signin.doneCodeNote": { en: "Share your friend code so friends can add you.", ko: "친구 코드를 공유하면 친구가 나를 추가할 수 있어요." },
+  "signin.doneCodeNote": { en: "Share your link or code so friends can add you.", ko: "링크나 코드를 공유하면 친구가 나를 추가할 수 있어요." },
   "signin.doneGuestNote": { en: "You're playing as a guest — this profile lives on this device only. Sign in any time to save it forever.", ko: "게스트로 플레이 중이에요 — 이 프로필은 이 기기에만 있어요. 언제든 로그인하면 영원히 저장돼요." },
   "signin.goHome":     { en: "Go to your homepage", ko: "홈으로 가기" },
   "signin.enterEmail": { en: "Please enter your email address.", ko: "이메일 주소를 입력해 주세요." },
@@ -3403,7 +3476,6 @@ const RRG_STRINGS = {
   "home.tileImpostorSub": { en: "Everyone knows the word but the impostor(s). Give a clue, debate and find them, with bots or friends, 3 to 10 players.", ko: "임포스터(들)만 단어를 몰라요. 단서를 주고 토론하며 찾아내세요. 봇이나 친구들과 함께, 3명부터 10명까지." },
   "home.play":         { en: "Play", ko: "플레이" },
   "home.profileH":     { en: "Your profile", ko: "내 프로필" },
-  "home.copy":         { en: "Copy", ko: "복사" },
   "home.guestNote":    { en: "You're playing as a guest — this profile lives on this device only.", ko: "게스트로 플레이 중이에요 — 이 프로필은 이 기기에만 있어요." },
   "home.signOut":      { en: "Sign out", ko: "로그아웃" },
   "home.leaveGuest":   { en: "Leave guest mode", ko: "게스트 모드 종료" },
@@ -3426,7 +3498,7 @@ const RRG_STRINGS = {
   // card directly above, so the line no longer points at a code
   // that isn't under it.
   "home.noFriendsYet": { en: "No friends yet.", ko: "아직 친구가 없어요." },
-  "home.shareCode":    { en: "Share your code, or add someone after a match.", ko: "코드를 공유하거나, 경기가 끝난 뒤 상대를 추가하세요." },
+  "home.shareCode":    { en: "Share your link, or add someone after a match.", ko: "링크를 공유하거나, 경기가 끝난 뒤 상대를 추가하세요." },
   "home.guestCounters": { en: "{n} verses memorised <span class=\"note\">(this session only)</span>", ko: "외운 구절 {n}개 <span class=\"note\">(이번 세션만)</span>", one: "{n} verse memorised <span class=\"note\">(this session only)</span>" },
   /* v2.54.0: there is no Edit profile button any more — the
      hint names the Edit mode switch that is on the page. */
@@ -6141,7 +6213,9 @@ RRG.passwordErrorKey = function(err, doing){
 // back, so nobody ends up with 13 Pages open twice (v2.177.0, the owner).
 function rrgMailUrl(did){
   RRG._auth.languageCode = langPref();
-  return new URL("emailed.html?did=" + did + "&l=" + langPref(), window.location.href).href;
+  // a friend's invite that waits comes along: this email may be opened in another browser
+  const f = did === "password" && window.TPFriendLink ? TPFriendLink.waiting() : "";
+  return new URL("emailed.html?did=" + did + "&l=" + langPref() + (f ? "&f=" + f : ""), window.location.href).href;
 }
 // The page they left open notices the confirmation when they come back to it,
 // or within a quarter of a minute if it was in view all along (confirmed on
@@ -6543,6 +6617,22 @@ RRG.declineFriendRequest = async function(theirUid){
     return { ok: false };
   }
 };
+// For somebody whose link went round a big group: all that wait, in one go, as silently as one.
+RRG.declineAllFriendRequests = async function(){
+  const ids = Object.keys((RRG.friendRequests && RRG.friendRequests.in) || {});
+  if (!RRG.user) return { ok: false };
+  try {
+    for (let i = 0; i < ids.length; i += 50){
+      const updates = {};
+      ids.slice(i, i + 50).forEach(function(id){
+        updates["users/" + RRG.user.uid + "/friendRequests/in/" + id] = null;
+        updates["users/" + id + "/friendRequests/out/" + RRG.user.uid] = null;
+      });
+      await RRG._db.ref().update(updates);
+    }
+    return { ok: true };
+  } catch(e){ return { ok: false }; }
+};
 RRG.cancelFriendRequest = async function(theirUid){
   // The sender's mirror-image cleanup — also silent on the other
   // side: their Incoming row simply isn't there next time.
@@ -6872,6 +6962,7 @@ function rrgPageName(){
   // have shown the top bar's sign-in link there) and the
   // Friends item lit only through Home's #friends hash state.
   if (/friends\.html$/.test(p)) return "friends";
+  if (/add\.html$/.test(p)) return "add";   // what a friend's link opens (friend-link.js)
   if (/profile\.html$/.test(p)) return "profile";
   if (/settings\.html$/.test(p)) return "settings";
   if (/account\.html$/.test(p)) return "account";   // v2.73.1: the Account page

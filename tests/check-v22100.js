@@ -24,7 +24,7 @@ const parts = vm.runInNewContext("(" + (html.match(/const CARD_PARTS = (\[[\s\S]
 const swapped = Array.from(fn("applyEditMode").matchAll(/"([a-zA-Z]+)"/g)).map(m => m[1]).filter(x => new RegExp('id="' + x + '"').test(html) && !/^(profileCard|edNameWrap|edDescWrap)$/.test(x));
 check("every part the switch shows or hides moves (" + swapped.length + ")", swapped.length >= 9 && swapped.every(x => ids.includes(x)));
 const card = html.slice(html.indexOf('<div class="panel" id="profilePanel">'), html.indexOf('<div class="panel" id="statsPanel">'));
-check("everything with a name on the card is a part, or stands inside one", Array.from(card.matchAll(/\sid="([^"]+)"/g)).map(m => m[1]).every(x => ids.includes(x) || /^(profilePanel|editModeToggle|profileView|profileCard|edNameWrap|edDescWrap|profileCode|copyCodeBtn|houseBtn|edCarousel|edSaveBtn|edCancelBtn|signOutBtn|guestLeaveBtn|cementBtn)$/.test(x)));
+check("everything with a name on the card is a part, or stands inside one", Array.from(card.matchAll(/\sid="([^"]+)"/g)).map(m => m[1]).every(x => ids.includes(x) || /^(profilePanel|editModeToggle|profileView|profileCard|edNameWrap|edDescWrap|profileCode|shareCodeBtn|houseBtn|edCarousel|edSaveBtn|edCancelBtn|signOutBtn|guestLeaveBtn|cementBtn)$/.test(x)));
 check("every part exists, once", ids.length === new Set(ids).size && ids.every(x => card.includes('id="' + x + '"')));
 check("partners name each other, and rides lead to a part", parts.every(p => (!p.with || parts.find(q => q.id === p.with && q.with === p.id)) && (!p.ride || ids.includes(p.ride))));
 check("name and description become their fields", parts.find(p => p.id === "profileName").with === "edNameInput" && parts.find(p => p.id === "profileDesc").with === "edDescInput");

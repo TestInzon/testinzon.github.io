@@ -9,7 +9,7 @@ const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0; const check = (n, ok) => { if (ok) pass++; else { fail++; console.log("FAIL  " + n); } };
 // Which part of a page: its <body>, or panels by id. A new page needs a line here.
-const MARKED = { "index.html": 1, "settings.html": 1, "account.html": 1, "friends.html": 1, "profile.html": 1, "busy.html": 1, "review.html": 1, "house.html": 1,
+const MARKED = { "index.html": 1, "settings.html": 1, "account.html": 1, "friends.html": 1, "add.html": 1, "profile.html": 1, "busy.html": 1, "review.html": 1, "house.html": 1,
   "stamp.html": ["setupPanel", "lobbyPanel"], "fast-victorious.html": ["setupPanel", "lobbyPanel"], "impostor.html": ["lobbyPanel"] }   // the games: choosing and waiting, never the round itself;
 const LEFT = {
   "home.html": "its games open as cards on a layer; nothing opens within the page",

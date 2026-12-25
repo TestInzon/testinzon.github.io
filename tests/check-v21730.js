@@ -137,6 +137,8 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
     rrgGuestProfile: 1, rrgGuestVerses: 1, rrgGuestReview: 1, rrgGuestGoals: 1, tpAchGuestTold: 1,
     // My house: a guest's shells (they come along to an account made here), the picture on Home's door (it says whose it is)
     tp_house_guest: 1, tp_house_pic: 1, "tp_house|": 1,
+    // a friend's invite somebody opened here: it waits up to a week for whoever signs in, and signing in is exactly what must not clear it (friend-link.js)
+    tp_friend_invite: 1,
     // helpers whose key is an argument
     rrgActiveSession: 1, tp_fv_solo_live_counter: 1
   };
