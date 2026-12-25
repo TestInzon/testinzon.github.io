@@ -50,7 +50,7 @@ document.getElementById("go").addEventListener("click", async function(){
   var w = window.open("about:blank", "tpVisitsWatch", "width=420,height=760"), say = document.getElementById("s"), body = document.getElementById("t");
   if (!w){ say.textContent = "The browser stopped the second window."; return; }
   body.textContent = "";
-  for (var i = 0; i < LIST.length; i++){
+  for (var i = Number(new URLSearchParams(location.search).get("from")) || 0; i < LIST.length; i++){
     say.textContent = (i + 1) + " of " + LIST.length;
     var seen = {}, page = "";
     w.location.replace("about:blank"); await wait(300);
@@ -63,7 +63,13 @@ document.getElementById("go").addEventListener("click", async function(){
     [LIST[i], keys.length, keys.map(decodeURIComponent).join("  +  ") || "nothing", keys.map(function(k){ return seen[k] || "none"; }).join(", "), page].forEach(function(x){ var td = document.createElement("td"); td.textContent = x; tr.appendChild(td); });
     body.appendChild(tr);
   }
-  w.close(); say.textContent = "Done";
+  // Can this browser reach GoatCounter at all? Asked from here, and from the last page under its policy line (b=153: a robot, not counted).
+  var ask = async function(from, more){
+    var how = { credentials: "omit", referrerPolicy: "no-referrer" }; for (var k in more) how[k] = more[k];
+    try { var a = await Promise.race([from.fetch("https://revelation-reciting-game.goatcounter.com/count?p=%2Fhome.html&t=Home&b=153&rnd=" + Math.random().toString(36).slice(2, 7), how), wait(6000)]); return a ? a.status : "no answer in 6 s"; } catch(e){ return String(e); }
+  };
+  var out = "Done. Asked from here: " + await ask(window) + "; from the page: " + await ask(w) + "; as the page does: " + await ask(w, { keepalive: true, priority: "low" });
+  w.close(); say.textContent = out;
 });
 </script>
 </body>
