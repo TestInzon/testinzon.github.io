@@ -13,6 +13,10 @@
    as before. Rooms, presence and anything else live still need a place.
 
    · Connected: nothing here runs, every call goes straight to Firebase's code.
+   · v2.366.0: a page that opens while the site is full used to stand there for
+     those three seconds, every page anew. Once a page of this tab has waited in
+     vain, the next ones wait only SHORT_MS, until a page gets a place again or
+     two minutes have passed.
    · Not connected for GRACE_MS: once() is answered by whichever way comes
      first; set, update, remove and transaction are sent by plain request, once,
      never both ways. A transaction holds the value's version (ETag), so two
@@ -26,21 +30,29 @@
    conn.js calls attach(); a page needs only this script before conn.js. */
 (function(){
   "use strict";
-  var GRACE_MS = 3000, TRIES = 8, PATHS = /^\/(users|usernames|friendCodes)(\/|$)/;
+  var GRACE_MS = 3000, SHORT_MS = 400, FULL_FOR = 120000, FULL_KEY = "tp_full_at", TRIES = 8, PATHS = /^\/(users|usernames|friendCodes)(\/|$)/;
   var dbs = [], listeners = [], pending = [], O = null;
 
   function entry(ref){ for (var i = 0; i < dbs.length; i++) if (dbs[i].db === ref.database) return dbs[i]; return null; }
   function pathOf(ref){ try { return decodeURIComponent(new URL(ref.toString()).pathname).replace(/\/+$/, "") || "/"; } catch(e){ return ""; } }
   function touches(a, b){ return a === b || a.indexOf(b + "/") === 0 || b.indexOf(a + "/") === 0; }
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  /* Did this tab find the site full a moment ago? (v2.366.0) */
+  var grace = GRACE_MS, marked = null;
+  try { if (Date.now() - Number(sessionStorage.getItem(FULL_KEY) || 0) < FULL_FOR) grace = SHORT_MS; } catch(e){}
+  function mark(full){
+    if (marked === full) return;
+    marked = full; if (!full) grace = GRACE_MS;
+    try { if (full) sessionStorage.setItem(FULL_KEY, String(Date.now())); else sessionStorage.removeItem(FULL_KEY); } catch(e){}
+  }
   /* True = use Firebase's own way, false = no place, go plain. */
   function live(d){
     if (d.connected()) return true;
     if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
-    return d.only() ? false : Date.now() - d.since() >= GRACE_MS ? false : null;
+    return d.only() ? false : Date.now() - d.since() >= (d.ever() ? GRACE_MS : grace) ? false : null;
   }
   async function settle(d){
-    for (;;){ var l = live(d); if (l !== null) return l; await sleep(100); }
+    for (;;){ var l = live(d); if (l !== null){ if (!l && !d.only()) mark(true); return l; } await sleep(100); }
   }
   async function ask(d, url, method, body, headers){
     var tok = "", u = new URL(url), res;
@@ -174,6 +186,7 @@
       try {
         if (!O) patch(Object.getPrototypeOf(db.ref()));
         dbs.push(Object.assign({ db: db }, o));
+        db.ref(".info/connected").on("value", function(s){ if (s && s.val()) mark(false); });
       } catch(e){}
     }
   };

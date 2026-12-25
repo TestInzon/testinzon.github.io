@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.366.0] — 2026-12-26 AEDT — While the site is full, your pages open at once
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "do a stress test on functions we haven't done it on yet". **Files:** plain.js, tests/check-v23660.js (new). No Firebase change.
+
+- **Found** on a private copy with every one of the 100 places taken: somebody signed in waited 3.3 seconds on every page they opened until it knew them, because each page first tried for a place anew.
+- Now the first page still tries for three seconds, and the next ones know: 0.6 seconds. As soon as a page gets a place, or after two minutes, it is as before.
+
 ## 🚀 [2.365.0] — 2026-12-26 AEDT — A page that loses a file on the way gets it again by itself
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "do a stress test on functions we haven't done it on yet". **Files:** every page's head, tests/check-v23650.js (new). No Firebase change.
