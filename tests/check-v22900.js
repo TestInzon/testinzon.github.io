@@ -20,6 +20,7 @@ for (const id of LIST) for (const [k, max] of [["", 60], ["-map", 110], ["-1", 9
 check("in a room: on top, before the players", fv.indexOf('id="lobbyTrack"') > 0 && fv.indexOf('id="lobbyTrack"') < fv.indexOf('class="lv3-players"'));
 check("on a phone too", /grid-template-areas:"title" "place" "players"/.test(css) && /#lobbyTrack\{ grid-area:place/.test(css));
 check("alone: before the rounds", fv.indexOf('id="soloTrack"') > 0 && fv.indexOf('id="soloTrack"') < fv.indexOf('id="soloRoundsRange"'));
+check("alone on a computer: beside the verses, not below the first screen", /@media \(min-width:1000px\)\{[^@]*grid-template-areas:"verses track" "more track"/.test(css) && /<div class="su-cols"><div class="su-verses">/.test(fv));
 check("one block for both", (rt.match(/class="tk-win"/g) || []).length === 1);
 for (const k of ["surprise", "none", "level", "leads", "goesOn", "ask", "voted", "askSolo", "votes", "here", "skip"]){ const m = new RegExp('"trk\\.' + k + '"\\s*:\\s*\\{\\s*en:\\s*"([^"]+)",\\s*ko:\\s*"([^"]+)"').exec(app); check("trk." + k + " in both languages", !!m && /[A-Za-z]/.test(m[1]) && /[가-힣]/.test(m[2])); }
 

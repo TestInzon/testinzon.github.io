@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.297.0] — 2026-12-26 AEDT — Fast & Victorious alone on a computer: the tracks beside the verses
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.290.0, found while playing it on Test. **Files:** fast-victorious.html, race-track.css. No Firebase change.
+
+- Alone on a computer the track window sat below the first screen, beside an empty half. It now stands to the right of the verses, so both are there at first glance. Phones and rooms stay as they were.
+
 ## 🚀 [2.296.0] — 2026-12-26 AEDT — My house: 7,000 shells to test with, more shells for playing together, a line for every vehicle, and your own eye colour
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** testing.json, fresh.js, shells.js, shells.css, house.js, house.css, review.js, origin.html, app-common.js, app.css, index.html, profile.html, fast-victorious.html, stamp.html, characters3d.js, race3d.js, stamp-cine.js, impostor-3d/game.js, avatars/looks (300 pictures), tests/check-v22790.js, tests/check-v2950.js. No Firebase change.

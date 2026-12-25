@@ -54,3 +54,10 @@ body.game-page .racebar[data-track="beach"] .rb-track{ background:linear-gradien
 body.game-page .racebar[data-track="harvest"] .rb-track{ background:linear-gradient(180deg,#9C876A 0%,#87735A 55%,#74624C 100%); }
 body.game-page .racebar[data-track="city"] .rb-track{ background:linear-gradient(180deg,#474C70 0%,#373B58 55%,#2B2E47 100%); }
 body.game-page .racebar[data-track="blossom"] .rb-track{ background:linear-gradient(180deg,#938A84 0%,#7F7671 55%,#6D6560 100%); }
+
+/* v2.291.0: alone on a computer the verses keep to the left and the track stands beside them, so both are there at first glance */
+@media (min-width:1000px){
+  #stageRoot[data-stage="pregame"][data-choosestep="solo"] .su-cols{ display:grid; grid-template-columns:minmax(0,440px) minmax(0,1fr); grid-template-rows:auto 1fr; grid-template-areas:"verses track" "more track"; column-gap:clamp(24px,3vw,44px); }
+  .su-verses{ grid-area:verses; } .su-more{ grid-area:more; }
+  #stageRoot[data-stage="pregame"][data-choosestep="solo"] #soloTrack{ grid-area:track; align-self:start; margin-top:0; }
+}
