@@ -36,6 +36,9 @@ function page(){
 }
 { const g = page(), s = g.shell("stRace"), P = b => g.W.paint(s, [g.row("me", 1), g.row("ada", .2), g.row("ben", b)], 11); P(.5); g.W.follow("ada"); P(10 / 11); check("a short road: one word before the end is close", g.W.state().mode === "end"); }
 check("both roads ask it where to look", /RaceWatch\.view\(shell\)/.test(rb) && /RaceWatch\.view\(shellNow\)/.test(r3) && (rb.match(/RaceWatch\.paint\(shell/g) || []).length === 3);
+// After v2.320.0, seen on Test only: on a short road the flat race turned over between its two looks with every frame, because a
+// yes-or-no was "undefined" there. Runs the very line for a road nobody has looked along yet.
+{ const line = (/back = (!!\([^;]+\));/.exec(rb) || [])[1]; let v; try { v = vm.runInNewContext("(" + line + ")", { watch: null, shell: {}, plain: 300, view: 300 }); } catch(e){ v = e; } check("a road nobody looks along is told yes or no, never nothing", v === false && /far = len > view \+ 1 \|\| back;/.test(rb)); }
 check("both games have it, after the race", [fv, st].every(h => h.indexOf("race-watch.js?v=") > h.indexOf("race-bar.js?v=")));
 check("the page still scrolls up and down under a finger", /\.rw-on \.rb-track, \.rw-on \.r3d-host\{[^}]*touch-action:pan-y/.test(css) && /\.rw-line\{[^}]*touch-action:pan-y/.test(css) && /button\.rw-face\{[^}]*touch-action:pan-y/.test(css));
 check("faces and the line are 44 high", /button\.rw-face\{[^}]*width:44px; height:44px/.test(css) && /\.rw-line\{[^}]*height:44px/.test(css));

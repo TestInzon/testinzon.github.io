@@ -34,4 +34,5 @@ check("the same hand-in as the button, then the keyboard goes", go.indexOf("sdRe
 check("it comes after the letter has counted everywhere else", fv.indexOf('addEventListener("input", sdFinishWhenRight)') > Math.max(fv.lastIndexOf('addEventListener("input", sdDraftSave)'), fv.lastIndexOf('addEventListener("input", function')));
 check("the button hands in only while reciting, so never twice", /\$\("gradeTypeBtn"\)\.addEventListener\("click", function\(\)\{ if \(sdReciting\(\)\) gradeFromText/.test(fv));
 check("a press or a key already on its way lands on nothing", /\["pointerdown", "click", "keydown"\]\.forEach[\s\S]{0,300}sdHomeAt < 700[\s\S]{0,120}stopImmediatePropagation/.test(fv));
+{ const m = /"sd\.reciteInMode":\s*\{ en: "([^"]+)", ko: "([^"]+)"/.exec(fs.readFileSync(path.join(__dirname, "..", "app-common.js"), "utf8")); check("the line above the race says that it finishes by itself", !!m && /by itself/.test(m[1]) && /저절로/.test(m[2])); }
 console.log("check-v23200-alone: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

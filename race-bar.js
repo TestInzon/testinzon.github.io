@@ -209,7 +209,7 @@ const sdRaceAnim = (function(){
     const ms = shell._markers || {}, ids = Object.keys(ms);
     const view = Math.max(1, rbWidth(track) - 62), total = shell._total || 0, plain = rrgRoadLen(view, total, slim);
     // v2.320.0: whoever looks along the race (race-watch.js) sees it from closer by, and the picture opens again on the way back
-    const watch = window.RaceWatch ? RaceWatch.view(shell) : null, back = !watch && shell._cam && shell._near && plain <= view + 1 && shell._cam.b - shell._cam.a < 0.985;
+    const watch = window.RaceWatch ? RaceWatch.view(shell) : null, back = !!(!watch && shell._cam && shell._near && plain <= view + 1 && shell._cam.b - shell._cam.a < 0.985);   // yes or no, never "undefined": classList.toggle(name, undefined) turns it over with every frame
     shell._near = !!watch || back;
     const len = watch ? Math.max(plain, view * 2.2) : plain, far = len > view + 1 || back;
     if (shell.classList.contains("rb-far") !== far) shell.classList.toggle("rb-far", far);

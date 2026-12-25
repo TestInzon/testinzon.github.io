@@ -4001,7 +4001,7 @@ const RRG_STRINGS = {
   "sd.removeBot":      { en: "Remove bot", ko: "봇 제거" },
   "sd.playerOptions":  { en: "Player options", ko: "플레이어 옵션" },
   "sd.backToLobby":    { en: "Back to the lobby.", ko: "로비로 돌아왔어요." },
-  "sd.reciteInMode":   { en: "Recite the passage from memory, then tap Finish to submit your result.", ko: "본문을 기억해서 암송한 뒤 완료를 눌러 결과를 제출하세요." },
+  "sd.reciteInMode":   { en: "Recite the passage from memory. Once every word is right, your round finishes by itself.", ko: "본문을 기억해서 암송하세요. 모든 단어가 맞으면 라운드가 저절로 끝나요." },
   "sd.everyoneFinished": { en: "Everyone has finished — here are the results.", ko: "모두 끝났어요 — 결과예요." },
   "sd.resultIn":       { en: "Your result is in. Waiting for the other players to finish…", ko: "내 결과가 들어갔어요. 다른 플레이어가 끝나길 기다리는 중…" },
   "sd.matchFinishedNote": { en: "Match finished — the room heads back to the lobby on its own for the next game.", ko: "경기가 끝났어요. 다음 경기를 위해 방이 알아서 로비로 돌아갑니다." },

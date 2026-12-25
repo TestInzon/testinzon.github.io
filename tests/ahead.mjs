@@ -6,7 +6,9 @@
 // keeps (GAMES in ahead.js, race-places.js, stamp-cine.js, impostor-3d/game.js), so that it is there before.
 // Also: with the browser's data saver on nothing is fetched ahead, the sign-in page and Home fetch what
 // their lists say, and no file is downloaded twice under two addresses.
-//   node tests/ahead.mjs [showdown|stamp|impostor|pages] [ko]   Needs a browser, as tests/center.mjs does.
+// And: the flat race stands still on a short, a middle and a long passage while nobody does anything, and in all
+// of this no page switches a class with "undefined", which turns it over at every call (v2.320.0's flicker).
+//   node tests/ahead.mjs [showdown|stamp|impostor|pages|still] [ko]   Needs a browser, as tests/center.mjs does.
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs";
 const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), only = process.argv.slice(2).find(x => x !== "ko"), LANG = process.argv.includes("ko") ? "ko" : "en";
 let puppeteer, chromium;
@@ -23,6 +25,7 @@ async function serve(){ const list = []; const srv = http.createServer((q, r) =>
 const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", args: ["--no-sandbox", "--no-proxy-server", "--mute-audio", "--autoplay-policy=no-user-gesture-required", "--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding",
   "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
 async function visitor(s, o = {}){ const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true }); p.errs = []; p.on("pageerror", e => p.errs.push(e.message.slice(0, 160))); await p.evaluateOnNewDocument(pretendFirebase);
+  await p.evaluateOnNewDocument(() => { const own = DOMTokenList.prototype.toggle; window.__turned = []; DOMTokenList.prototype.toggle = function(c, on){ if (arguments.length > 1 && on === undefined && __turned.length < 9) __turned.push(c + " " + String(new Error().stack).split("\n")[2].trim().replace(/https?:\/\/[^/]+/, "")); return own.apply(this, arguments); }; });
   await p.evaluateOnNewDocument((lang, o) => { try { localStorage.setItem("tp_lang", lang); if (o.name) localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "turtle", description: "", look: { eye: "green" } })); } catch(e){}
     if (o.saver) Object.defineProperty(navigator, "connection", { value: { saveData: true, effectiveType: "4g", addEventListener(){} } });
     for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"].forEach(f => { C.prototype[f] = function(){}; });   // 3D is on, but nothing is painted: this computer would be all day at it
@@ -43,7 +46,7 @@ const dressed = p => p.evaluate(() => { const C = TPShellsCore; let n = 0;
   window.__plain = {}; setInterval(() => { const now = typeof impState !== "undefined" ? impState.room : mpState.room; if (!now) return; const A = Object.values(now.players || {}), worn = A.filter(x => x.look && C.face(x.avatarId, x.look, true)).map(x => x.avatarId), bare = A.filter(x => !worn.includes(x.avatarId)).map(x => x.avatarId); window.__worn = Math.max(window.__worn || 0, worn.length);
     document.querySelectorAll('img[src*="avatars/"]').forEach(i => { const m = /avatars\/([a-z]+)\.webp(?![^#]*#wear)/.exec(i.getAttribute("src")); if (!m || !worn.includes(m[1]) || bare.includes(m[1]) || !i.getClientRects().length) return;
       const q = []; for (let e = i; e && e !== document.body && q.length < 4; e = e.parentElement) q.push(e.id ? "#" + e.id : "." + String(e.className).split(" ")[0]); __plain[m[1] + " in " + q.reverse().join(" ")] = now.status; }); }, 120); });
-const own = async (p, say) => { const [plain, worn] = await p.evaluate(() => [__plain, window.__worn]).catch(() => [{}, 0]); check(say + ": all three are dressed", worn === 3, String(worn)); check(say + ": everybody wears their own look wherever they show", !Object.keys(plain).length, JSON.stringify(plain)); };
+const own = async (p, say) => { await steady(say, p); const [plain, worn] = await p.evaluate(() => [__plain, window.__worn]).catch(() => [{}, 0]); check(say + ": all three are dressed", worn === 3, String(worn)); check(say + ": everybody wears their own look wherever they show", !Object.keys(plain).length, JSON.stringify(plain)); };
 
 function done(say, s, from, p, only){
   const late = s.list.slice(from).filter(x => !/favicon/.test(x.u) && !(s.over && x.t >= s.over && /\/(race-tracks\/|race-works|race-life|assets\/tracks\/|assets\/sfx\/(rp-|fv2-race|fv2-last))/.test(x.u)));   // once a match is over the next one's track may come
@@ -53,6 +56,16 @@ function done(say, s, from, p, only){
   check(say + ": no file comes under two addresses", !two.length, two.join(", ")); const again = {}; s.list.forEach(x => { again[x.u] = (again[x.u] || 0) + 1; }); const more = Object.keys(again).filter(u => again[u] > 1 && !/\.html/.test(u)); check(say + ": no file is downloaded twice", !more.length, more.join(", "));
   if (process.env.TP_SAY) console.log("    at", JSON.stringify((s.at || []).map(a => [((a[0] - s.t0) / 1000).toFixed(1), a[1]])), "\n    of the place", s.list.filter(x => /rp-|race-tracks|tracks\//.test(x.u)).map(x => ((x.t - s.t0) / 1000).toFixed(1) + x.u).join(" "));
   console.log("  " + say + ": " + from + " files, " + (s.list.slice(0, from).reduce((n, x) => n + (x.kb || 0), 0) / 1000).toFixed(1) + " MB (unpacked) before the match, " + late.length + " after"); }
+const steady = async (say, p) => { const t = await p.evaluate(() => [...new Set(window.__turned || [])]).catch(() => []); check(say + ": no class is switched with undefined", !t.length, t.join(", ")); };
+async function still(FV){   // the flat race, alone: three passages, nobody types, and its look stays as it is
+  const s = await serve(), p = await visitor(s, { name: true }), g = FV ? "showdown" : "stamp";
+  for (const [len, a, z] of [["short", 8, 8], ["middle", 4, 8], ["long", 1, 20]]){ const say = g + ", the flat race on a " + len + " passage";
+    await p.goto(s.base + "/" + (FV ? "fast-victorious" : "stamp") + ".html", { waitUntil: "load" }); await until(p, () => typeof mpState !== "undefined" && mpState.enabled, 20000); await touch(p);
+    await p.evaluate((a, z) => { document.getElementById("modeSoloBtn").click(); const set = (i, v) => { const e = document.getElementById(i); e.value = String(v); e.dispatchEvent(new Event("change", { bubbles: true })); }; set("chapterSel", 1); set("endChapterSel", 1); set("fromSel", a); set("toSel", z); document.getElementById("soloBtn").click(); }, a, z);
+    if (!await until(p, () => document.getElementById("stageRoot").dataset.stage.match(/^(round|recite)$/) && [...document.querySelectorAll(".racebar")].some(x => x.offsetParent), 40000)){ check(say + ": the round opens", false, await stage(p) + " " + p.errs.join(" | ")); continue; }
+    await sleep(2000); const n = await p.evaluate(async () => { const e = [...document.querySelectorAll(".racebar")].find(x => x.offsetParent); let n = 0, l = e.className, f = 0; const t = performance.now(); while (performance.now() - t < 2500 || f < 20){ await new Promise(r => requestAnimationFrame(r)); f++; if (e.className !== l){ n++; l = e.className; } } return [n, f]; });
+    check(say + " stands still", n[0] < 3, n[0] + " changes in " + n[1] + " pictures"); await steady(say, p); }
+  await p.close().catch(() => {}); s.srv.close(); }
 async function pages(){   // the sign-in page, then Home; and once with the data saver on
   const s = await serve(), p = await visitor(s, {}); await p.goto(s.base + "/index.html", { waitUntil: "load" }); const at = s.list.length; check("sign-in page: goes quiet", await settled(p, s, 40000));
   const got = () => s.list.map(x => x.u); check("sign-in page: Home is on its way", ["/home.html", "/home.css"].some(x => got().slice(at - 1).some(u => u.startsWith(x))) && got().filter(u => /covers\//.test(u)).length === 4, names(s.list.slice(at)));
@@ -94,5 +107,5 @@ async function acting(){   // Impostor: two bots, one round with its film, to th
 
 if (!only || only === "showdown" || only === "stamp") await Promise.all(["showdown", "stamp"].filter(g => !only || g === only).map(typing));
 if (!only || only === "impostor") await acting();
-if (!only || only === "pages") await pages();
+await Promise.all([!only || only === "pages" ? pages() : 0, ...(!only || only === "still" ? [still(true), still(false)] : [])]);
 await b.close(); console.log(bad.length ? bad.map(x => "  ✗ " + x).join("\n") + `\nahead: ${pass} passed, ${bad.length} failed, FAILED` : `ahead: ${pass} checks, nothing is left to download in a round, passed`); process.exit(bad.length ? 1 : 0);

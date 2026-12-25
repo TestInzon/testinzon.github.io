@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.388.0] — 2026-12-26 AEDT — The flat race stands still on short passages
+
+- On a short passage the flat race turned over between its two looks with
+  every picture (since v2.320.0): the class was switched with "undefined".
+- The line above the race says that the round finishes by itself (EN + KO).
+- tests/ahead.mjs still watches the flat race on three passages.
+
 ## 🚀 [2.387.0] — 2026-12-26 AEDT — A vote is no longer lost with the line
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, the same night's stress test of the games. **Files:** impostor.html, fast-victorious.html, stamp.html, tests/check-v23790.js. No Firebase change.

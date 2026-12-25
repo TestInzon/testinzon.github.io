@@ -5,7 +5,7 @@
 import { THREE, P, merge, paint, sky, tex, rnd, clamp, lerp, HP, TAU } from '../podium3d-kit.js?v=2';
 
 /* the tree with its twelve fruits, drawn for the film (mountain3d.js): it stands at the very top. Without it the top is the snow alone. */
-const grand = await import('../mountain3d.js?v=2.386.0').catch(() => null);
+const grand = await import('../mountain3d.js?v=2.388.0').catch(() => null);
 
 const C = h => new THREE.Color(h), LOW = [C('#2f8a3c'), C('#4aa63f'), C('#6dbb45')], TOP = [new THREE.Color(0.86, 0.95, 1.04), new THREE.Color(1.06, 1.1, 1.12), new THREE.Color(1.24, 1.25, 1.26)] /* a little over 1: white stays white on the shady side */, t0 = new THREE.Color(), t1 = new THREE.Color();
 const white = h => { const k = clamp((h - 0.5) / 0.36, 0, 1); return k * k * (3 - 2 * k); };
