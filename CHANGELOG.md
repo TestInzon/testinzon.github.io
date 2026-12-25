@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.278.0] — 2026-12-26 AEDT — Fast & Victorious starts at 3 rounds
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "default rounds is 3 rounds? for fast and victorious and stamp". **Files:** fast-victorious.html, tests/check-v22780.js (NEW)
+
+- **A match starts at 3 rounds**, alone and in a new room; it was 1. Stamp the Word already did.
+- **Whoever picked another number keeps it.** A saved 1 was only the old default, stored for everyone alike, so it counts as never picked; a 1 picked from now on stays.
+- The race track is shared out over the three rounds, as it already was for any number.
+- Impostor has no fixed number of rounds and stays as it is.
+
 ## 🚀 [2.277.0] — 2026-12-26 AEDT — Left alone in a room: the Start button is there at once
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026 (latecomers wait in the room; found while playing v2.275.0). **Files:** fast-victorious.html, stamp.html, tests/check-v22750.js. No words changed. No Firebase change.
