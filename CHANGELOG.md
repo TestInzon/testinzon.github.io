@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.261.0] — 2026-12-25 AEDT — Fast & Victorious: every race map gets the sound of its place
+**Status:** on Test (revert point: the version before). The owner, 25 Dec 2026: "in the maps it must be immersive". **Files:** race-places.js (new), fast-victorious.html, assets/sfx/rp-*.mp3 (seven, about 200 KB each), tools/race-places.py, tools/race-day-maps.py (a sample, not in the game), tests/check-v22610.js. No words on the page, so nothing to translate. No Firebase change.
+- **Seven places:** Circuit (the stands, cheers, flags, an airship), Mountain (a waterfall, a brook, wind in the leaves, fruit dropping in the grass; no animal), Outback (dry wind, cicadas, cockatoos far off), Beach road (surf, gulls), Harvest (wheat in the wind, sparrows, people calling far off), Night city (streets, cars, a train), Blossom valley (a stream, a wooden wind chime, magpies). All drawn by code, no credit needed.
+- **When:** from the count to the last car home, quiet under the music, calmer in the last stretch and under the finish. It follows the sound effects switch, not the music's, and stays whichever track a player picked.
+- **Today** the circuit and the Mountain can be raced, so theirs are the two to hear; the other five wait for their maps, and the check fails if a map comes without a sound. Only the map in use is fetched.
+- impostor-cine.js: a doubled full stop in what a screen reader says of a card.
+
 ## 🚀 [2.260.0] — 2026-12-25 AEDT — Stamp the Word's film: lighter on computers, no extra flash between its still pictures
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** follow-up to v2.257.0, seen on Test. **Files:** stamp-cine.js, stamp-cine3d.js, mountain3d.js. No Firebase change.

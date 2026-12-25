@@ -238,7 +238,7 @@
     }
     function label(down){
       const b = part("cine-deal"), s = t(down ? "imp.showCard" : "imp.hideCard").replace(/<[^>]*>/g, "");
-      if (b) b.setAttribute("aria-label", down ? s : (part("cine-role").textContent || "") + ". " + s);
+      if (b) b.setAttribute("aria-label", down ? s : (part("cine-role").textContent || "") + " " + s);
     }
     function paint(){
       const rev = impState.myReveal, box = part("cine-role"), under = part("cine-under");
