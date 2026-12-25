@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.273.0] — 2026-12-25 AEDT — What can be pressed never looks switched off; everybody's badge has its moment, once
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "Leave button doesn't need to be greyed out if it can still be pressed. greyed out typically means it can't be selected"; the badge under a name "looks like it's placing itself there … multiple times before settling", "but it would be good if it was emphasised indeed for each person that receives a badge". **Files:** selector.css, app.css, comic.css, game-frame.css, lobby.css, review.css, status.css, impostor-cine.css, origin.html, fast-victorious.html, stamp.html, impostor.html, tests/pressable.mjs (NEW), tests/check-v22730.js (NEW), tests/lands.mjs (NEW), stamp-film.js, tests/check-v2500.js, tests/check-v2910.js, tests/run-all.sh
+
+- **Leave**, in the lobby, after a round and in Impostor's round: full dark ink and a clear line, one look. Still quieter than Start, which is filled.
+- **The same elsewhere:** Origin's chapter arrows, its layout switch and home link, "Remove study plan", and the link in the credits had grey ink though they can be pressed.
+- **Switched off looks one way:** nine different fades (from .25 to .7) are one now, in selector.css.
+- **Impostor, Send invites:** ticking a friend never woke the button up, so nobody could be invited from the list since the shared lobby came in. It works like the other two games now, and ticks stay when the list is drawn again.
+- **Fast & Victorious, after a round alone:** the ways on stand above the marked passage; after whole chapters they were dozens of screens down.
+- **Fast & Victorious, set-up:** a remembered Random draw now shows its hide-% slider at once.
+- **tests/pressable.mjs** paints every button and link of every page, light and dark, phone and computer, and fails when one that can be pressed looks switched off, or a switched-off one looks different from the others.
+- **Badges after a round of Fast & Victorious.** The list was drawn again on every change in the room, and each drawing played the landing again; then my own badge flew in once more. Now each badge lands once, on the round's board, after the points: from the last row up to the first the row lights up, the badge comes in bigger and settles with a glint and a soft stamp (Kenney). At most 3 seconds for ten people, at the pace the scoreboard had, before the wait for Ready, by the room's clock, so every screen shows it together and a refresh doesn't play it again. Every badge gets the same care; one's own is a little bigger, and when one's row is below the edge of a phone it lands beside one's own words at the top too. With teams there are no badges, as before; with less movement they are simply there. "Achievement unlocked" waits until they have landed.
+- **Others that landed more than once:** the winner's row in the results table (about 30 times a round), the winner's banner, Stamp's count (its panel came in again after every shake), and in Impostor the faces that are done.
+- **tests/lands.mjs** stirs a made-up room several times a second and fails when anything lands twice or a badge doesn't land.
+- **tests/run-all.sh** runs the checks side by side, three browser checks at a time, none left out; one that fails in company runs again alone and counts only then.
+
 ## 🚀 [2.272.0] — 2026-12-26 AEDT — No time limit on the results
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "remove the 45 second timer, leave it to host / cohost to press on". **Files:** ready.js, ready.css, live.js, fast-victorious.html, stamp.html, app-common.js, tests/check-v22590.js, check-v21100.js, check-v2920.js, check-v2930.js

@@ -146,7 +146,8 @@ body.game-page .pg-bar-code{
 }
 body.game-page .score-big{ color:var(--comic-blue); -webkit-text-stroke:2px var(--ink-line); paint-order:stroke fill; text-shadow:4px 4px 0 var(--comic-gold); }
 body.game-page .pg-bar{ border-top:var(--comic-line-w) solid var(--ink-line); background:var(--comic-paper); backdrop-filter:none; }
-body.game-page .pg-bar #mpLeaveBtn{ border:2px solid var(--ink-line); box-shadow:none; }
+body.game-page .pg-bar #mpLeaveBtn, body.game-page .imp-round-leave #impRoundLeaveBtn{ background:transparent; color:var(--ink); border:2px solid var(--leave-line); border-radius:999px; min-height:44px; padding:8px 14px; font-size:.95rem; font-weight:600; box-shadow:none; }
+body.game-page .pg-bar #mpLeaveBtn:hover, body.game-page .imp-round-leave #impRoundLeaveBtn:hover{ background:var(--inset); border-color:var(--leave-line); }
 body.game-page .st-chip{ border:2px solid var(--ink-line); box-shadow:var(--comic-shadow-sm); border-radius:12px; font-weight:700; }
 body.game-page #modePanel .mode-choice{
   background:var(--comic-paper);

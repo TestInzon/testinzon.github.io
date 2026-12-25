@@ -36,6 +36,7 @@ function again(el, cls){ if (!el) return; el.classList.remove(cls); void el.offs
 function shake(el, hard){
   if (!el || calm()) return;
   var cls = hard ? "sf-shake-hard" : "sf-shake";
+  el.classList.remove("stage-enter");   // v2.273.0: or the panel comes in once more each time the shake lets go of it
   again(el, cls);
   setTimeout(function(){ el.classList.remove(cls); }, 420);
 }

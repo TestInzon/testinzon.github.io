@@ -51,8 +51,6 @@ html.rv-open, html.rv-open body{ overflow:hidden; }
 .rv-ver-btn{ min-height:40px; padding:6px 14px; border-radius:999px; font-size:.9rem; }
 .rv-ver-btn.on{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 .rv-ver-btn.on:hover{ background:var(--accent-hover); border-color:var(--accent-hover); color:var(--on-accent); }
-.rv-ver-btn:disabled{ opacity:.6; }
-.rv-ver-btn.on:disabled{ opacity:1; }
 .rv-ver-hint{ margin-top:6px; }
 
 /* v2.70.0: the Today card opens the summary page (review.html). */
@@ -80,7 +78,7 @@ html.rv-open, html.rv-open body{ overflow:hidden; }
 .rs-status-good{ background:var(--green-tint); border-color:var(--green-border); color:var(--green-text); }
 .rs-status-good .rs-ic{ color:var(--green-text); }
 .rs-link{ display:inline-flex; align-items:center; gap:4px; font-weight:600; color:var(--accent); text-decoration:none; padding:8px 0; min-height:44px; }
-.rs-quiet{ background:transparent; border-color:transparent; color:var(--ink-light); }
+.rs-quiet{ background:transparent; color:var(--ink); }
 .rs-quiet:hover{ color:var(--red); background:var(--danger-tint); }
 
 /* Three numbers that matter. v2.89.0 (the owner, 24 Dec 2026, on the
@@ -150,7 +148,7 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
 /* v2.77.0: a day with nothing on it is a plain cell, not a button (the owner:
    only days with something planned can be tapped). Past days fade. */
 .rs-day.rs-quiet-day{ cursor:default; background:var(--inset-2); border-color:transparent; box-shadow:none; color:var(--ink-light); }
-.rs-day.rs-past-day{ opacity:.45; }
+.rs-day.rs-past-day{ opacity:var(--off); }
 .rs-dnum{ font-size:.92rem; font-variant-numeric:tabular-nums; }
 .rs-dnum small{ font-size:.7rem; color:var(--ink-light); font-weight:600; }
 .rs-marks{ display:flex; flex-wrap:wrap; gap:3px; }

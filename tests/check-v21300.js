@@ -75,6 +75,6 @@ const maker = read("tools/impostor-sounds.py") + read("tools/impostor-lobby.py")
 check("each loop is as long as the page says", beds.length === 3 && beds.every(b => maker.includes("exactly " + b[2] + " s")) && maker.includes("32*B*SR") && maker.includes("12*SR") && maker.includes("96*B*SR"));
 check("the loop follows the music switch, the rest the effects", /musicPrefMuted\(\) \|\| !musicPrefEnabled\(\)/.test(cine) && /g\.connect\(effects \? master : c\.destination\)/.test(sfx) && /bedLoop = loop\(false\), ambLoop = loop\(true\)/.test(sfx));
 check("a hidden tab is silent", /document\.hidden \|\| document\.prerendering \|\| \(effects && !enabled\(\)\) \? null : want/.test(sfx) && /visibilitychange", sync\)/.test(sfx));
-check("reduced motion keeps the ticks still", /\.imp-seat\.done, [^{]*\.cine-mood/.test(css));
+check("reduced motion keeps the ticks still", /\.imp-seat\.pop, [^{]*\.cine-mood/.test(css));
 console.log("check-v21190: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

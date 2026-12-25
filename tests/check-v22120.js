@@ -20,5 +20,5 @@ const flown = files.filter(f => /tc-fly|rrgCoverFly|tc-going/.test(bare(read(f))
 check("nothing flies into a game's card " + flown, !flown.length);
 const open = (js.match(/RRG\.openGameCard = function\([\s\S]*?\n\};/) || [""])[0], close = (js.match(/RRG\.closeGameCard = function\([\s\S]*?\n\};/) || [""])[0];
 check("the card opens and closes by its own fade, with no movement from a script", /classList\.add\("show"\)/.test(open) && /classList\.remove\("show"\)/.test(close) && !/\.animate\(/.test(open + close));
-check("run-all.sh runs the browser check", /node tests\/moves\.mjs 2>&1 \|\| fail=1/.test(run));
+check("run-all.sh runs the browser check", /node tests\/moves\.mjs/.test(run));
 console.log("check-v22120: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

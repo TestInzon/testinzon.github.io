@@ -27,9 +27,9 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com *.firebaseio.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: *.firebaseio.com wss://&#42;.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://revelation-reciting-game.goatcounter.com https://13pages.goatcounter.com; frame-src 'self' https://thirteen-pages-project.firebaseapp.com *.firebaseio.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<script src="keyboard.js?v=2.272.0"></script>
-<link rel="stylesheet" href="press.css?v=2.272.0">
-<script src="press.js?v=2.272.0"></script>
+<script src="keyboard.js?v=2.273.0"></script>
+<link rel="stylesheet" href="press.css?v=2.273.0">
+<script src="press.js?v=2.273.0"></script>
 <title>13 Pages Origin — 13 Pages Project</title>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -335,8 +335,7 @@ body.has-kb .kb-hint { display: inline; }
 .layout-info[hidden] { display: none; }
 .layout-switch { text-align: center; margin: 0 auto 0.5rem; font-size: 0.82rem; }
 .layout-switch[hidden] { display: none; }
-.layout-switch button { display: inline-flex; align-items: center; gap: 0.45em; padding: 0.15rem 0.4rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink-light, inherit); font: inherit; cursor: pointer; opacity: 0.85; }
-.layout-switch button:hover, .layout-switch button:focus-visible { opacity: 1; }
+.layout-switch button { display: inline-flex; align-items: center; gap: 0.45em; padding: 0.15rem 0.4rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink, inherit); font: inherit; cursor: pointer; }
 .layout-switch button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .layout-switch .ls-track { position: relative; width: 2.1em; height: 1.2em; border-radius: 999px; background: rgba(127,160,200,0.35); transition: background 0.15s; flex: none; }
 .layout-switch .ls-knob { position: absolute; top: 0.15em; left: 0.15em; width: 0.9em; height: 0.9em; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.25); transition: transform 0.15s; }
@@ -466,7 +465,7 @@ select {
   border-radius: var(--radius-round);
   border: 1px solid var(--rule);
   background: var(--arrow-bg);
-  color: var(--ink-light);
+  color: var(--ink);
   font-size: 1.2rem;
   display: flex;
   align-items: center;
@@ -482,7 +481,7 @@ select {
 }
 .side-arrow.left { left: max(12px, calc(50% - 380px)); }
 .side-arrow.right { right: max(12px, calc(50% - 380px)); }
-.side-arrow.disabled { opacity: 0.25; pointer-events: none; }
+.side-arrow.disabled { pointer-events: none; }
 
 /* ── CHAPTER CONTENT ── */
 
@@ -645,7 +644,6 @@ select {
 body:not([data-wc="on"]) .wc-badge { display: none; }
 
 /* Toggle button active state (Sealed Mode, Word Count) */
-.ctrl-btn.locked { opacity: 0.4; cursor: default; }
 .ctrl-btn.toggle-active {
   background: var(--gold);
   /* v2.25.2 (audit F3): the text on the accent fill takes
@@ -768,7 +766,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
 
 .bottom-bar .bb-arrow {
   font-size: 1.4rem;
-  color: var(--ink-light);
+  color: var(--ink);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -782,7 +780,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
 @media (hover: hover) {
   .bottom-bar .bb-arrow:hover { color: var(--gold); }
 }
-.bottom-bar .bb-arrow.disabled { opacity: 0.25; pointer-events: none; }
+.bottom-bar .bb-arrow.disabled { pointer-events: none; }
 
 .bottom-bar .bb-title {
   font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -834,7 +832,6 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
 }
 .float-zbtn + .float-zbtn { border-top: 1px solid var(--rule); }
 .float-zbtn:active { background: var(--gold); color: #fff; }
-.float-zbtn:disabled { opacity: 0.35; cursor: default; }
 
 .float-randomise {
   width: 40px;
@@ -1192,7 +1189,6 @@ html[data-theme="dark"] .kb-touch .kb-bar { background: #3D7BD0; border-color: #
 [data-theme="dark"] .reveal-btn:active, [data-theme="dark"] .float-zbtn:active,
 [data-theme="dark"] .randomise-btn:hover, [data-theme="dark"] .float-randomise:hover,
 [data-theme="dark"] .float-randomise:active { color: #0D141B; }
-.reveal-btn:disabled { opacity: 0.35; cursor: default; }
 .reveal-btn svg { width: 19px; height: 19px; display: block; fill: currentColor; }
 
 /* v2.87.0: the phone pad kept the +54px it had over the old bottom tab bar
@@ -1848,7 +1844,7 @@ html.sb-resyncing .sidebar { transition: none !important; }
 .note { font-size: .92rem; color: var(--ink-light); margin-top: 8px; }
 
 .home-link-wrap { max-width: 680px; margin: 0 auto; padding: 10px 2rem 0; }
-.home-link { color: var(--ink-light); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+.home-link { color: var(--ink); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
 @media (hover: hover) { .home-link:hover { color: var(--gold); } }
 /* Words-revealed display removed in v2.7.3 (the owner: the tracker belongs on the
    project homepage, not the reading page). Counting continues silently —
@@ -1928,29 +1924,29 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.272.0">
-<script src="grand.js?v=2.272.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.272.0">
-<link rel="stylesheet" href="icons.css?v=2.272.0">
-<script src="icons.js?v=2.272.0"></script>
-<script src="ach-toast.js?v=2.272.0"></script>
-<script src="nav-groups.js?v=2.272.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.273.0">
+<script src="grand.js?v=2.273.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.273.0">
+<link rel="stylesheet" href="icons.css?v=2.273.0">
+<script src="icons.js?v=2.273.0"></script>
+<script src="ach-toast.js?v=2.273.0"></script>
+<script src="nav-groups.js?v=2.273.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.272.0">
-<link rel="stylesheet" href="status.css?v=2.272.0">
-<link rel="stylesheet" href="selector.css?v=2.272.0">
-<link rel="stylesheet" href="motion.css?v=2.272.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.272.0">
-<script src="sfx.js?v=2.272.0"></script>
-<script src="plain.js?v=2.272.0"></script>
-<script src="conn.js?v=2.272.0"></script>
-<script src="leave-seat.js?v=2.272.0"></script>
-<script src="tally.js?v=2.272.0"></script>
-<script src="fresh.js?v=2.272.0"></script>
-<script src="status.js?v=2.272.0"></script>
-<script src="liquid-glass.js?v=2.272.0" defer></script>
-<script src="homescreen.js?v=2.272.0"></script>
-<script src="visits.js?v=2.272.0" async></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.273.0">
+<link rel="stylesheet" href="status.css?v=2.273.0">
+<link rel="stylesheet" href="selector.css?v=2.273.0">
+<link rel="stylesheet" href="motion.css?v=2.273.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.273.0">
+<script src="sfx.js?v=2.273.0"></script>
+<script src="plain.js?v=2.273.0"></script>
+<script src="conn.js?v=2.273.0"></script>
+<script src="leave-seat.js?v=2.273.0"></script>
+<script src="tally.js?v=2.273.0"></script>
+<script src="fresh.js?v=2.273.0"></script>
+<script src="status.js?v=2.273.0"></script>
+<script src="liquid-glass.js?v=2.273.0" defer></script>
+<script src="homescreen.js?v=2.273.0"></script>
+<script src="visits.js?v=2.273.0" async></script>
 </head>
 <body class="grand">
 
@@ -3332,10 +3328,8 @@ function updateArrows(){
   const l=document.getElementById('arrowLeft'),r=document.getElementById('arrowRight');
   const bl=document.getElementById('bbLeft'),br=document.getElementById('bbRight');
   const b=chapterBounds();
-  l.classList.toggle('disabled',currentChapterIdx<=b.min);
-  r.classList.toggle('disabled',currentChapterIdx>=b.max);
-  bl.classList.toggle('disabled',currentChapterIdx<=b.min);
-  br.classList.toggle('disabled',currentChapterIdx>=b.max);
+  // v2.273.0: really switched off at either end, so it looks and reads like every other switched-off button.
+  [[l,currentChapterIdx<=b.min],[r,currentChapterIdx>=b.max],[bl,currentChapterIdx<=b.min],[br,currentChapterIdx>=b.max]].forEach(function(x){x[0].disabled=x[1];x[0].classList.toggle('disabled',x[1]);});
   document.getElementById('bbTitle').textContent=orgChTitle(chs()[currentChapterIdx],false);
 }
 function updateNav(){
@@ -4296,7 +4290,7 @@ init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.272.0"></script>
+<script src="safe.js?v=2.273.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──
@@ -5246,7 +5240,7 @@ init();
       on = localStorage.getItem("rrgMusicEnabled") !== "0"; muted = localStorage.getItem("rrgMusicMuted") === "1";
     } catch(e){}
     if (pick && on && !window.TPMusic) {
-      if (!tpReadingMusic.asked) { tpReadingMusic.asked = true; var s = document.createElement("script"); s.src = "music.js?v=2.272.0"; s.onload = tpReadingMusic; document.head.appendChild(s); }
+      if (!tpReadingMusic.asked) { tpReadingMusic.asked = true; var s = document.createElement("script"); s.src = "music.js?v=2.273.0"; s.onload = tpReadingMusic; document.head.appendChild(s); }
       return;
     }
     var plays = !!(on && window.TPMusic && TPMusic.track("origin"));

@@ -1,3 +1,11 @@
+/* v2.273.0 · switched off, and not (the owner, 25 Dec 2026: "Leave button doesn't
+   need to be greyed out if it can still be pressed. greyed out typically means it
+   can't be selected"). What can't be pressed is pale, by this one number, on every
+   page; what can be pressed has full ink, however quiet it is. Don't write another
+   opacity for a switched-off control: tests/pressable.mjs measures them all. */
+:root{ --off:.55; }
+:is(button, select, input[type="checkbox"], input[type="radio"], input[type="range"]):disabled{ opacity:var(--off); cursor:not-allowed; }
+
 /* v2.233.0 · one choice out of a few, in a frame (.tp-seg)
    The owner, 25 Dec 2026: the chosen side of Impostor's "1 | 2" didn't fill its
    half, and "the rounded corner should do the cool mathematical matching like we

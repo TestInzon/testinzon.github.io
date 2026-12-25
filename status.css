@@ -33,7 +33,6 @@ html[data-theme="dark"]{ --st-offline:#6B7E92; }
 .status-line::before{ content:""; position:absolute; inset:-5px 0; }
 .status-line:not(:disabled):hover, .status-line[aria-expanded="true"]{ border-color:var(--accent, #0064D1); background:#EFF5FB; color:var(--ink, #101418); transform:none; }
 .status-line:focus-visible{ outline:2px solid var(--accent, #0064D1); outline-offset:2px; }
-.status-line:disabled{ opacity:.55; cursor:default; }
 .status-line .sl-text{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .status-line .sl-chev{ flex:none; width:14px; height:14px; background:var(--ink-light, #5B6B7B); transition:transform .18s ease;
   -webkit-mask:var(--sl-chev) center / 100% 100% no-repeat; mask:var(--sl-chev) center / 100% 100% no-repeat;

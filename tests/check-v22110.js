@@ -17,5 +17,5 @@ games.forEach(p => { const h = read(p), first = h.slice(h.search(/<body class="g
 check("only the backdrop stands while it is down", /html\.game-opening body > :not\(\.game-bg\):not\(#projBg\)\{ visibility:hidden !important; \}/.test(css));
 check("the dots wait half a second and take no taps", /body::after\{[^}]*pointer-events:none[^}]*animation:gameOpening [\d.]+s ease-in-out \.5s infinite/.test(css));
 check("less motion: the dots stand still", /@media \(prefers-reduced-motion: reduce\)\{ html\.game-opening body::after\{ animation:none/.test(css));
-check("run-all.sh runs the browser check", /node tests\/opening\.mjs 2>&1 \|\| fail=1/.test(run));
+check("run-all.sh runs the browser check", /node tests\/opening\.mjs/.test(run));
 console.log("check-v22110: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

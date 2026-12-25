@@ -1,29 +1,40 @@
 #!/bin/sh
 # Runs every check suite; exits non-zero if any fails, so a push can be
 # chained after it (v2.50.0 lesson: a suite failed but the push went on).
+# They run side by side, so a release takes minutes less and doesn't lose its place to the next one.
+# What fails in company runs once more alone, on a quiet computer: only what fails there too counts, so a busy moment isn't taken for a fault.
 cd "$(dirname "$0")/.." || exit 1
-fail=0
+fail=0; side=$(mktemp -d)
+one(){ n=$(basename "$2"); "$@" > "$side/$n.out" 2>&1; echo $? > "$side/$n.code"; }
+# the suites that only read files, four at a time
+ls tests/check-v2*.js | xargs -P4 -I{} sh -c 'n=$(basename {}); node {} > "$0/$n.out" 2>&1; echo $? > "$0/$n.code"' "$side"
 for f in tests/check-v2*.js; do
-  out=$(node "$f" 2>&1) || { fail=1; echo "$out" | grep -v "^PASS" | head -20; }
-  echo "$out" | tail -1
+  n=$(basename "$f"); [ "$(cat "$side/$n.code")" = 0 ] || { fail=1; grep -v "^PASS" "$side/$n.out" | head -20; }
+  tail -1 "$side/$n.out"
 done
-# every sign in its button, measured as painted (needs a browser; says NOT RUN without one)
-node tests/center.mjs --all 2>&1 || fail=1
-# Edit mode on Profile, held still at every moment (needs a browser too)
-node tests/glide.mjs 2>&1 || fail=1
-# nothing within a page changes at once: presses everything a guest can reach (needs a browser too)
-node tests/swaps.mjs 2>&1 || fail=1
-# whatever can be pressed answers a finger, in its own shape (needs a browser too)
-node tests/press.mjs 2>&1 || fail=1
-# a game opens whole, never half built (needs a browser too)
-node tests/opening.mjs 2>&1 || fail=1
-# cards that stay in place, pages that fade (needs a browser too)
-node tests/moves.mjs 2>&1 || fail=1
-# each recorded hit against what lands on screen (needs a browser too)
-node tests/beats.mjs 2>&1 || fail=1
-# the impostor's page against everybody else's, as painted (needs a browser too)
-node tests/hidden.mjs 2>&1 || fail=1
-# the podium and "We are one!" clear of every button, on small screens (needs a browser too)
-node tests/ending.mjs 2>&1 || fail=1
+# The ones that need a browser (they say NOT RUN without one), three at a time: a fourth keeps the computer too busy to time anything.
+# First where things are and how they look:
+# every sign in its button, measured as painted
+( one node tests/center.mjs --all ) &
+# what can be pressed never looks switched off, and the switched off all look the same; the impostor's page against everybody else's
+( one node tests/pressable.mjs; one node tests/hidden.mjs ) &
+# the podium and "We are one!" clear of every button, on small screens; whatever can be pressed answers a finger, in its own shape
+( one node tests/ending.mjs; one node tests/press.mjs ) &
+wait
+# Then what moves:
+# nothing within a page changes at once: presses everything a guest can reach
+( one node tests/swaps.mjs ) &
+# Edit mode on Profile, held still at every moment; a game opens whole, never half built; cards that stay in place, pages that fade
+( one node tests/glide.mjs; one node tests/opening.mjs; one node tests/moves.mjs ) &
+# what lands, lands once, however often the room changes; each recorded hit against what lands on screen
+( one node tests/lands.mjs; one node tests/beats.mjs ) &
+wait
+for n in swaps center ending pressable hidden press lands glide opening moves beats; do
+  if [ "$(cat "$side/$n.mjs.code")" = 0 ]; then tail -1 "$side/$n.mjs.out"; continue; fi
+  cat "$side/$n.mjs.out"; echo "$n once more, alone:"
+  if [ $n = center ]; then node tests/center.mjs --all 2>&1 || fail=1; else node "tests/$n.mjs" 2>&1 || fail=1; fi
+done
+ran=$(ls "$side"/*.mjs.code | wc -l); [ "$ran" -eq 11 ] || { fail=1; echo "only $ran of the 11 browser checks ran"; }
+rm -r "$side"
 [ $fail -eq 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit $fail

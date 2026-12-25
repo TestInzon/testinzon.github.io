@@ -37,5 +37,5 @@ check("copies can't be pressed, focused or read out", /setAttribute\("inert", ""
 check("nothing stays behind", /timer: setTimeout\(stop, MS \+ \d+\)/.test(js) && /c\.placed\.forEach\(function\(e\)\{ e\.remove\(\); \}\)/.test(js));
 // 4. Achievements are drawn again only when they changed (closing used to fold an opened group).
 check("achievements aren't redrawn for nothing", /if \(ach !== prof\.achDrawn\)\{\s*prof\.achDrawn = ach;/.test(html));
-check("run-all.sh runs the browser check", /node tests\/glide\.mjs 2>&1 \|\| fail=1/.test(run));
+check("run-all.sh runs the browser check", /node tests\/glide\.mjs/.test(run));
 console.log("check-v22100: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

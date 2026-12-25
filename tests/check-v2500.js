@@ -94,7 +94,7 @@ for (const [n, s] of [["F&V", fv], ["Stamp", st]]){
 check("F&V: words settle right or wrong, streaks at 5/10/20", /function sdSfxLiveGrade\(\)/.test(fv) && /streak === 5 \|\| streak === 10 \|\| streak === 20/.test(fv) && /sdSettledText\(inp\.value\)/.test(fv));
 check("F&V: last-ten-seconds tick", /remain > 0 && remain <= 10000\) sfx\("warn"\)/.test(fv));
 check("F&V: hand-in, then a solo result", /sfx\("handin"\);\s*sdCineCross\(grade, !!late\);\s*sdCineResult\(grade\);/.test(fv) && /sfx\(grade\.pct >= 80 \? "win" : "finish"\);/.test(fv));
-check("F&V: titles chime", /sfx\("achievement"\);\s*sdAnnounce\(\(def/.test(fv));
+check("F&V: each title lands with a soft stamp (v2.273.0)", /S\.clip\("stamp", \{ gain: me \? \.5 : \.28 \}\)/.test(fv));
 check("Stamp: stamp, wrong stamp and a broken run", /else sfx\("stamp"\);/.test(st) && /sfx\(stSfx\.run >= 5 \? "streakLost" : "stampBad"\);/.test(st));
 check("Origin: quiet flick and verse chime", /TPSfx\.play\(verseDone \? "seal" : "flick"\)/.test(o));
 check("Origin: milestones and achievements", /TPSfx\.play\(list\.every\(function\(x\)\{ return x\.milestone; \}\) \? "milestone" : "achievement"\)/.test(o));

@@ -1,0 +1,65 @@
+// tests/pressable.mjs — (the owner, 25 December 2026: "Leave button doesn't need to be
+// greyed out if it can still be pressed. greyed out typically means it can't be selected").
+// Opens every page in a real browser with the network off, shows every button, link and
+// menu row for a moment, and looks at how it is painted, both ways round:
+//  1. what can be pressed never has the switched-off look: no see-through button, no grey
+//     words or sign on a colourless ground (at least 7 to 1 against what is behind);
+//  2. switched off, every one of them looks the same: the one opacity in app.css, --off.
+// tests/run-all.sh runs it. Needs a browser like tests/center.mjs; says NOT RUN without one.
+import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+// Quiet for a reason, each with it:
+export const NOT = {
+  ".blank, .blank *, .fw, .fw *": "Origin's hidden words and the verse itself",
+  "[tabindex='-1']": "not there to be pressed",
+  ".sr-only, .skip-link": "for screen readers"
+};
+export const MIN = 7, OFF = .55;
+export const measure = (not, MIN, OFF, reveal, live) => {
+  const s = document.createElement("style"); s.textContent = "html *,html *::before,html *::after{ animation:none !important; transition:none !important; }"; if (!live) document.head.append(s);
+  const cv = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true }), seen = {};
+  const rgb = c => seen[c] || (seen[c] = (() => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = "#000"; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; })());
+  const over = (a, b, k) => { const o = a[3] * (k === undefined ? 1 : k); return [0, 1, 2].map(i => a[i] * o + b[i] * (1 - o)).concat(1); };
+  const lum = c => { const f = c.slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
+  const con = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }, chroma = c => (Math.max(...c.slice(0, 3)) - Math.min(...c.slice(0, 3))) / 255;
+  const paper = rgb(getComputedStyle(document.documentElement).getPropertyValue("--panel").trim() || getComputedStyle(document.body).backgroundColor);
+  const ground = e => { const st = []; for (let k = e; k; k = k.parentElement){ const q = getComputedStyle(k); if (q.backgroundImage.includes("gradient")){ const m = q.backgroundImage.match(/rgba?\([^)]+\)/g); if (m){ const cs = m.map(rgb), w = cs.reduce((a, c) => a + c[3], 0) || 1; st.push([0, 1, 2].map(i => cs.reduce((a, c) => a + c[i] * c[3], 0) / w).concat(w / cs.length)); } } else if (q.backgroundImage.includes("url(") && k !== e && !e.closest(".panel,.card,[class*=card]")) return { photo: true, st };
+      const c = rgb(q.backgroundColor); st.push(c); if (c[3] > .97) break; } let b = paper; for (const c of st.reverse()) b = over(c, b); return { c: b, st }; };
+  const name = e => e.id ? "#" + e.id : e.tagName.toLowerCase() + (e.className && e.className.baseVal === undefined ? "." + String(e.className).trim().split(/\s+/).join(".") : "") + (e.parentElement && e.parentElement.id ? " in #" + e.parentElement.id : "");
+  const out = [], off = []; let n = 0;
+  const all = [...document.querySelectorAll("button,a[href],summary,select,[role=button],[role=menuitem],[role=menuitemradio],[role=tab],[role=radio],[role=switch],label.check,label.lv3-set")].filter(e => !e.matches(not) && !e.closest("svg"));
+  for (const e of all){
+    const undo = []; if (reveal) for (let k = e; k && k !== document.body; k = k.parentElement) if (getComputedStyle(k).display === "none" || k.hidden){ undo.push([k, k.getAttribute("style"), k.className, k.hidden]); k.hidden = false; k.classList.remove("hidden", "is-hidden"); if (getComputedStyle(k).display === "none") k.style.setProperty("display", k === e ? "inline-flex" : "block", "important"); }
+    const r = e.getBoundingClientRect(), dis = e.disabled || e.getAttribute("aria-disabled") === "true";
+    if (r.width > 3 && r.height > 3 && getComputedStyle(e).visibility !== "hidden"){
+      if (!dis){ let op = parseFloat(getComputedStyle(e).opacity);
+        const parts = []; const walk = k => { for (const c of k.childNodes){ if (c.nodeType === 3 && c.data.trim()) parts.push(k); else if (c.nodeType === 1 && !c.matches("script,style")){ if (c.matches("svg,.tp-ic")) parts.push(c); else if (getComputedStyle(c).display !== "none") walk(c); } } }; walk(e); if (e.matches("select")) parts.push(e);
+        if (parts.length){ n++; let best = null; for (const k of parts){ const q = getComputedStyle(k), sign = k.matches("svg,.tp-ic"), g = ground(sign && k !== e ? k.parentElement : k); let o = 1; for (let m = k; m; m = m.parentElement){ o *= parseFloat(getComputedStyle(m).opacity); if (m === e) break; }
+            let c = rgb(k.matches("svg") && /^rgb/.test(q.stroke) && q.stroke !== "none" ? q.stroke : q.color); if (k.matches("svg") && q.stroke === "none" && /^rgb/.test(q.fill)) c = rgb(q.fill);
+            const v = g.photo ? { faint: chroma(c) < .2 && lum(c) > .06 && lum(c) < .5, C: 0, c } : (x => ({ C: con(x, g.c), faint: con(x, g.c) < MIN && !(lum(x) < .015 || lum(x) > .85) && chroma(c) < .2 && chroma(g.c) < .25, c, g: g.c }))(over(c, g.c, o)); if (!best || (best.faint && !v.faint) || (best.faint === v.faint && v.C > best.C)) best = v; }
+          const h = a => "#" + a.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+          if (op < .05){ /* not there yet: shown by its own class */ } else if (op < .85) out.push([name(e), `see-through, opacity ${op}`]); else if (best.faint) out.push([name(e), `grey words or sign ${h(best.c)}${best.g ? " on " + h(best.g) + ", " + best.C.toFixed(1) + " to 1" : " over a picture"}`]); } }
+      if (!live && e.matches("button,select")){ const was = e.disabled; e.disabled = true; const o = parseFloat(getComputedStyle(e).opacity); if (o > .05 && Math.abs(o - OFF) > .001) off.push([name(e), `switched off at opacity ${o}, the others at ${OFF}`]); e.disabled = was; } }
+    for (const [x, st, c, h] of undo.reverse()){ st === null ? x.removeAttribute("style") : x.setAttribute("style", st); x.className = c; x.hidden = h; } }
+  s.remove(); return { n, out, off }; };
+if (path.resolve(process.argv[1] || "") === fileURLToPath(import.meta.url)){
+let puppeteer, chromium;
+for (const dir of [process.env.TP_BROWSER, root, path.join(root, ".."), "/home/claude/rig"].filter(Boolean)){
+  try { const q = createRequire(path.join(dir, "x.js")); puppeteer = (await import(q.resolve("puppeteer-core"))).default; chromium = (await import(q.resolve("@sparticuz/chromium"))).default; break; } catch (e){ puppeteer = null; }
+}
+if (!puppeteer || !chromium){ console.log("pressable: NOT RUN, no browser here. After a change to a button's colour, run this where there is one."); process.exit(0); }
+const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
+await new Promise(f => srv.listen(0, "127.0.0.1", f)); const base = "http://127.0.0.1:" + srv.address().port;
+const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", args: ["--no-sandbox", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
+const jobs = [], bad = new Map(); let n = 0, failed = 0;
+for (const f of fs.readdirSync(root).filter(f => f.endsWith(".html") && !/^showdown|404/.test(f))) for (const v of [[390, 844, "en", "light"], [390, 844, "ko", "dark"], [1440, 900, "en", "dark"], [1440, 900, "ko", "light"]]) jobs.push([f, ...v]);
+await Promise.all([0, 1, 2, 3].map(async () => { let j; while (j = jobs.shift()) try { const [f, w, h, lang, theme] = j, ctx = await b.createBrowserContext(), p = await ctx.newPage(); await p.setViewport({ width: w, height: h, isMobile: w < 800, hasTouch: w < 800 });
+  await p.evaluateOnNewDocument((l, t, first) => { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); if (!first) localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "dolphin", description: "" })); }, lang, theme, f === "index.html");
+  await p.goto(base + "/" + f, { waitUntil: "load" }); await new Promise(r => setTimeout(r, 1500));
+  await p.evaluate(() => { const c = document.getElementById("profileChipBtn"); if (c) c.click(); }); await new Promise(r => setTimeout(r, 500));
+  const m = await p.evaluate(measure, Object.keys(NOT).join(), MIN, OFF, true); n += m.n; for (const [e, why] of m.out.concat(m.off)) bad.set(e + why.replace(/[\d.]+ to 1/, ""), `${f} ${w}px ${lang} ${theme}: ${e}: ${why}`); await ctx.close(); } catch (e){ failed++; console.log("  ✗ " + j.join(" ") + ": " + e.message.slice(0, 140)); } }));
+await b.close(); srv.close(); for (const l of [...bad.values()].sort()) console.log("  ✗ " + l);
+const few = n < 800; if (few) console.log("  ✗ only " + n + " looked at: the check itself isn't looking any more");
+console.log(bad.size || failed || few ? `pressable: ${bad.size} look switched off or differ, ${failed} pages not opened, FAILED` : `pressable: ${n} buttons and links, none looks switched off, passed`); process.exit(bad.size || failed || few ? 1 : 0);
+}

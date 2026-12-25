@@ -29,7 +29,7 @@ for (const f of pages){
 const L = { "friends.html": ["friendsStatus"], "profile.html": ["profileStatus"], "account.html": ["pwPanelStatus"], "index.html": [] };
 for (const f in L) for (const id of L[f]) check(f + ": " + id + " never appears bare", !new RegExp('\\$\\("' + id + '"\\)\\.textContent\\s*=(?!=)').test(read(f)) && new RegExp('TPGlide\\.say\\(\\$\\("' + id + '"\\)').test(read(f)));
 check("sign-in's and Settings' later messages too", ["googleError", "emailError"].every(x => read("index.html").includes(x)) && (read("index.html").match(/TPGlide\.(say|around)\(/g) || []).length >= 5 && (read("settings.html").match(/TPGlide\.say\(/g) || []).length >= 2 && (read("account.html").match(/TPGlide\.(say|around)\(|show\(function/g) || []).length >= 8);
-check("run-all.sh runs the browser check", /node tests\/swaps\.mjs 2>&1 \|\| fail=1/.test(read("tests/run-all.sh")));
+check("run-all.sh runs the browser check", /node tests\/swaps\.mjs/.test(read("tests/run-all.sh")));
 // The movement
 const js = read("glide.js"), num = n => +(js.match(new RegExp(n + " = (\\d+)")) || [])[1];
 check("quick: 300 ms at most, closing no slower than opening", num("OPEN") <= 300 && num("CLOSE") <= num("OPEN"));

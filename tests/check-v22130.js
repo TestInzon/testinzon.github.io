@@ -17,5 +17,5 @@ check("the start goes to both ways a recording is played", (sfx.match(/kenLead/g
 check("Fast & Victorious slams as Stamp the Word does", /var SLAM = "cubic-bezier\(\.2,1\.25,\.35,1\)"/.test(cine) && (cine.match(/easing: SLAM/g) || []).length === 2);
 ["go(", "over(", "sealed(", "best(", "score(", "count(", "title("].forEach(f => check("Stamp's " + f.slice(0, -1) + " is measured", beats.includes("StampFilm." + f)));
 check("so are F&V's count and score, and the page turns", /FVCine\.count\(/.test(beats) && /FVCine\.score\(/.test(beats) && /stPage/.test(beats));
-check("run-all.sh runs the measurement", /node tests\/beats\.mjs 2>&1 \|\| fail=1/.test(run));
+check("run-all.sh runs the measurement", /node tests\/beats\.mjs/.test(run));
 console.log("check-v22130: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

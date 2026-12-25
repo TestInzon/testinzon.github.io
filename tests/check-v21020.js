@@ -41,7 +41,7 @@ check("reduced motion: every scene still shows and nothing moves", made.length =
 // ── sound files ──
 C.CLIPS.forEach(n => { const f = path.join(root, "assets/sfx/" + n + ".mp3"); const b = fs.existsSync(f) ? fs.readFileSync(f) : Buffer.alloc(0);
   check("assets/sfx/" + n + ".mp3 is there, a real mp3, and light", b.length > 4000 && b.length < 140000 && (b.toString("latin1", 0, 3) === "ID3" || b[0] === 255)); });
-check("every clip the game plays is in the list it loads early", [...(cine + fv).matchAll(/(?:snd\("clip", |\.clip\()"([a-z]+)"/g)].every(m => C.CLIPS.includes(m[1])));
+check("every clip the game plays is in the list it loads early", [...(cine + fv).matchAll(/(?:snd\("clip", |\.clip\()"([a-z]+)"/g)].every(m => C.CLIPS.includes(m[1]) || (fv.match(/TPSfx\.preload\(\[([^\]]*)\]\)/) || ["", ""])[1].includes('"' + m[1] + '"')));
 
 // ── the podium's cues ──
 const heard = []; const p = vm.createContext({ window: { TPSfx: { clip: (n, o) => heard.push(n) } }, Date, mpServerNow: () => 0 });

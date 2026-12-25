@@ -110,8 +110,8 @@ check("both toasts: message as text, badges put in front (ach-toast.js)", /el\.t
 check("hub unlock passes the name and the art", /TPAch\.push\(\{ name: achName\(def\)[^;]*, art: def\.art\b[^;]*\}\);/.test(app));
 check("Origin unlock passes the name and the art", /TPAch\.push\(\{ name: tpAchLabel\(def\), art: def\.art,/.test(org));
 check("Origin loads the icon kit before its script", org.indexOf('src="icons.js') > 0 && org.indexOf('src="icons.js') < org.indexOf("TP_ACHIEVEMENTS"));
-check("all four F&V title lines draw the badge", (fv.match(/RRG\.badge\(def\.art\) \+ escapeHTML\(sdTitleText\(def\.key\)\)/g) || []).length === 4);
-check("the title announcement draws the large badge", fv.indexOf('sdAnnounce((def ? RRG.badge(def.art, "tp-badge-lg") : "")') !== -1);
+check("all four F&V title lines draw the badge", (fv.match(/RRG\.badge\(def\.art\) \+ ("<span class=\\"bdg-w\\">" \+ )?escapeHTML\(sdTitleText\(def\.key\)\)/g) || []).length === 5);
+check("a landing badge starts large (v2.273.0)", /setProperty\("--bi", me \? "2\.3" : "1\.9"\)/.test(fv));
 check("no page shows def.emoji any more", !/def\.emoji|c\.emoji/.test(app + fv + org));
 
 // 6. Styles.

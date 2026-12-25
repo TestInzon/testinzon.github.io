@@ -121,7 +121,6 @@ function css(){
     "h1 > .tp-ic:has(+ .gold){ color:var(--accent, #0A5BD3); }\n" +
     "/* drawn badge art (achievements, Fast & Victorious titles): TPIcons.badge */\n" +
     ".tp-badge{ display:inline-block; flex:none; width:1.5em; height:1.5em; margin-right:.35em; vertical-align:-.45em; border:0; padding:0; background:none; box-shadow:none; user-select:none; }\n" +
-    ".tp-badge-lg{ width:2.2em; height:2.2em; vertical-align:-.7em; }\n" +
     ".ach-badge .tp-badge, .ach-pop-badge .tp-badge{ display:block; width:40px; height:40px; margin:0; }\n" +
     ".ach-tile.locked .tp-badge{ filter:grayscale(1); }\n" +
     "#rrgToast .tp-badge, #achToast .tp-badge{ width:1.7em; height:1.7em; vertical-align:-.55em; }\n" +
