@@ -673,7 +673,7 @@ function rvWireClose(){
 function rvVerHTML(key){
   var cur = rvTrOf(key);
   return '<div class="rv-ver"><span class="rv-label" id="rvVerL">' + esc(rvT("verLabel")) + '</span>' +
-    '<div class="rv-ver-seg" role="group" aria-labelledby="rvVerL">' +
+    '<div class="tp-seg wide" role="group" aria-labelledby="rvVerL">' +
     RV_VERSIONS.map(function(t){
       return '<button type="button" class="rv-ver-btn' + (t === cur ? ' on' : '') + '" id="rvVer_' + t + '" data-tr="' + t + '" aria-pressed="' + (t === cur) + '">' + esc(rvVerName(t)) + '</button>';
     }).join("") + '</div>' +

@@ -8,7 +8,7 @@ for f in tests/check-v2*.js; do
   echo "$out" | tail -1
 done
 # every sign in its button, measured as painted (needs a browser; says NOT RUN without one)
-node tests/center.mjs 2>&1 || fail=1
+node tests/center.mjs --all 2>&1 || fail=1
 # Edit mode on Profile, held still at every moment (needs a browser too)
 node tests/glide.mjs 2>&1 || fail=1
 # nothing within a page changes at once: presses everything a guest can reach (needs a browser too)

@@ -38,11 +38,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="13 Pages">
 <meta name="theme-color" content="#F7FAFC" data-light="#F7FAFC" data-dark="#0D141B">
-<link rel="stylesheet" href="app.css?v=2.232.0">
-<link rel="stylesheet" href="status.css?v=2.232.0">
-<link rel="stylesheet" href="icons.css?v=2.232.0">
-<script src="icons.js?v=2.232.0"></script>
-<script src="ach-toast.js?v=2.232.0"></script>
+<link rel="stylesheet" href="app.css?v=2.233.0">
+<link rel="stylesheet" href="status.css?v=2.233.0">
+<link rel="stylesheet" href="icons.css?v=2.233.0">
+<script src="icons.js?v=2.233.0"></script>
+<script src="ach-toast.js?v=2.233.0"></script>
 <script>
 // v2.73.1: old links to Settings' Account panel (settings.html#account,
 // from bookmarks or a cached page) go to the Account page's accounts
@@ -102,20 +102,21 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.232.0">
-<script src="nav-groups.js?v=2.232.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.233.0">
+<script src="nav-groups.js?v=2.233.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="motion.css?v=2.232.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.232.0">
-<script src="sfx.js?v=2.232.0"></script>
-<script src="plain.js?v=2.232.0"></script>
-<script src="conn.js?v=2.232.0"></script>
-<script src="leave-seat.js?v=2.232.0"></script>
-<script src="tally.js?v=2.232.0"></script>
-<script src="fresh.js?v=2.232.0"></script>
-<script src="liquid-glass.js?v=2.232.0" defer></script>
-<script src="homescreen.js?v=2.232.0"></script>
-<script src="visits.js?v=2.232.0" async></script>
+<link rel="stylesheet" href="selector.css?v=2.233.0">
+<link rel="stylesheet" href="motion.css?v=2.233.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.233.0">
+<script src="sfx.js?v=2.233.0"></script>
+<script src="plain.js?v=2.233.0"></script>
+<script src="conn.js?v=2.233.0"></script>
+<script src="leave-seat.js?v=2.233.0"></script>
+<script src="tally.js?v=2.233.0"></script>
+<script src="fresh.js?v=2.233.0"></script>
+<script src="liquid-glass.js?v=2.233.0" defer></script>
+<script src="homescreen.js?v=2.233.0"></script>
+<script src="visits.js?v=2.233.0" async></script>
 </head>
 <body class="narrow" data-glide>
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -130,14 +131,14 @@
 <div class="panel" id="appearancePanel">
   <h2 data-i18n="set.appearanceH">Appearance</h2>
   <p class="note u-flat" data-i18n="set.themeNote">The look of every page. Auto follows your device.</p>
-  <div class="theme-seg" role="group" aria-label="Theme" data-i18n-aria="theme.label">
+  <div class="tp-seg theme-seg" role="group" aria-label="Theme" data-i18n-aria="theme.label">
     <button type="button" class="theme-seg-btn" data-theme-value="light" data-i18n="theme.light">Light</button>
     <button type="button" class="theme-seg-btn" data-theme-value="dark" data-i18n="theme.dark">Dark</button>
     <button type="button" class="theme-seg-btn" data-theme-value="auto" data-i18n="theme.auto">Auto</button>
   </div>
     <p class="note" id="themeStatus"></p>
   <p class="note u-flat" data-i18n="set.langNote">Buttons, menus and messages. The Bible version is picked in Origin and in each game.</p>
-  <div class="theme-seg lang-seg" role="group" aria-label="Language" data-i18n-aria="lang.label">
+  <div class="tp-seg theme-seg lang-seg" role="group" aria-label="Language" data-i18n-aria="lang.label">
     <button type="button" class="theme-seg-btn" data-lang-value="en">English</button>
     <button type="button" class="theme-seg-btn" data-lang-value="ko">한국어</button>
   </div>
@@ -239,14 +240,14 @@
   <p data-i18n="credit.art">Partial artwork created with Grok</p>
 </footer>
 
-<script src="firebase-config.js?v=2.232.0"></script>
+<script src="firebase-config.js?v=2.233.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.232.0"></script>
+<script src="safe.js?v=2.233.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.232.0"></script>
-<script src="app-common.js?v=2.232.0"></script>
-<script src="glide.js?v=2.232.0"></script>
+<script src="status.js?v=2.233.0"></script>
+<script src="app-common.js?v=2.233.0"></script>
+<script src="glide.js?v=2.233.0"></script>
 <script>
 "use strict";
 // ── Settings ──

@@ -844,7 +844,7 @@ function edWords(){
 }
 function drawEditor(){
   var e = pg.ed;
-  var seg = function(id, items){ return '<div class="rv-ver-seg" role="group">' + items.map(function(it){
+  var seg = function(id, items){ return '<div class="' + (id === "tr" ? "tp-seg wide" : "rv-ver-seg") + '" role="group">' + items.map(function(it){
     return '<button type="button" class="rv-ver-btn' + (it.on ? " on" : "") + '" data-' + id + '="' + it.v + '" aria-pressed="' + !!it.on + '">' + esc(it.label) + '</button>';
   }).join("") + '</div>'; };
   var h = top(T("edH")) +
@@ -965,7 +965,7 @@ function edPlanMore(g, plan, had){
   var seg = function(on, v, label){ return '<button type="button" class="rv-ver-btn' + (on ? " on" : "") + '" data-again="' + v + '" aria-pressed="' + on + '">' + esc(label) + '</button>'; };
   var need = had.filter(function(k){ return pg.store.r[k].n; }).length;
   var other = had.filter(function(k){ var tr = pg.store.r[k].tr; return R.VERSIONS.indexOf(tr) >= 0 && tr !== g.tr; }).length;
-  h += '<span class="rv-label rs-ed-gap" id="edLearnedL">' + esc(T("edLearnedQ")) + '</span><div class="rv-ver-seg" role="group" aria-labelledby="edLearnedL">' + seg(!g.again, 0, T("edSkip")) + seg(!!g.again, 1, T("edAgain")) + '</div>';
+  h += '<span class="rv-label rs-ed-gap" id="edLearnedL">' + esc(T("edLearnedQ")) + '</span><div class="tp-seg wide" role="group" aria-labelledby="edLearnedL">' + seg(!g.again, 0, T("edSkip")) + seg(!!g.again, 1, T("edAgain")) + '</div>';
   if (g.again) h += '<p class="note">' + esc(T("edAgainN")) + '</p>';
   if (need) h += '<p class="note">' + esc(T(had.length === 1 ? "edNeedsRv1" : "edNeedsRv", { n: need })) + '</p>';
   if (other) h += '<p class="note">' + esc(T(had.length === 1 ? "edOtherV1" : "edOtherV", { n: other, ver: R.verName(g.tr) })) + '</p>';

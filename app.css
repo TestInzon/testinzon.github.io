@@ -326,8 +326,6 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
    the pattern; the badges below follow it. */
 [data-theme="dark"] button.danger{ background:#D92D20; border-color:#D92D20; }
 button:disabled{ opacity:.45; cursor:not-allowed; }
-.modes{ display:flex; gap:10px; margin-bottom:var(--space-3); }
-.modes button.active{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 
 #resultText .vnum{ font-size:.68em; color:var(--accent); vertical-align:super; font-weight:700; margin:0 1px; }
 .hidden{ display:none !important; }
@@ -370,7 +368,6 @@ button:disabled{ opacity:.45; cursor:not-allowed; }
 #ownCodeWrap{ margin-bottom:16px; }
 #ownCodeWrap ~ .field{ margin-bottom:14px; }
 .u-center{ text-align:center; }
-.u-mb0{ margin-bottom:0; }
 
 .btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:var(--space-3); }
 /* v2.74.0 (the owner, 23 Dec 2026: the spacing between "Preview passage"
@@ -1232,14 +1229,8 @@ body.in-round .roundbar{ display:flex; }
    state is driven from the tp_theme preference by the theme engine
    in app-common.js (themeSyncControls) — the markup is identical in
    both homes, so the two can never drift apart. */
-.theme-seg{ display:inline-flex; gap:4px; background:var(--inset); border:1px solid var(--border);
-  border-radius:999px; padding:4px; }
-.theme-seg-btn{ border:1px solid transparent; background:transparent; color:var(--ink-mid);
-  padding:8px 16px; font-size:.92rem; }
-.theme-seg-btn.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
-[data-theme="dark"] .theme-seg-btn.on{ color:#0D141B; }
-.pp-theme .theme-seg{ display:flex; }
-.pp-theme .theme-seg-btn{ flex:1; padding:8px 0; }
+/* The frame and its corners: .tp-seg in selector.css. */
+.pp-theme .theme-seg{ width:100%; }
 
 /* ── Showdown invites (v2.2.0, item 7) ── */
 .invite-card{ display:flex; align-items:center; gap:var(--space-3); background:var(--accent-tint);
@@ -2056,11 +2047,8 @@ body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:
 .st-last[hidden], #stHintBtn[hidden]{ display:none; }
 /* v2.114.0: Stamp's match choice, and the card for a whole passage left
    half way (one flat colour, an ink edge on the left). */
-body.stamp-page #stSettings .st-kind button{ flex:1 1 0; }
 body.stamp-page #stSettings .note{ margin-bottom:16px; }
-body.stamp-page #stSettings .modes{ margin-bottom:10px; }
-body.stamp-page #stSettings .st-lens{ flex-wrap:wrap; gap:8px; }
-body.stamp-page #stSettings .st-lens button{ flex:1 1 auto; }
+body.stamp-page #stSettings .tp-seg{ margin-bottom:10px; }
 #stTimedRow[hidden], #stLobbyLenRow[hidden], #stLobbyRoundsRow[hidden], .st-keep[hidden]{ display:none !important; }
 body.game-page #stFeedback.st-warn{ padding:10px 14px; border-radius:12px; background:var(--comic-gold, #FFC21A); color:#101114; font-weight:700; }
 .st-keep{ margin:0 0 18px; padding:14px 16px; border-radius:14px; background:var(--comic-gold, var(--accent-tint)); color:#101114; }
@@ -2070,7 +2058,6 @@ body.game-page #stFeedback.st-warn{ padding:10px 14px; border-radius:12px; backg
 /* v2.93.0: the clock, the verse and the word bank share the first screen
    (the bank used to start below the fold on a phone, and on a laptop once
    the race was showing). The round bar already names the round. */
-#stLenModes{ flex-wrap:wrap; }   /* four lengths ran past the card on a phone */
 body.game-page.stamp-page.in-round #testPanel > h2{ display:none; }
 body.game-page.stamp-page.in-round #testPanel{ display:flex; flex-direction:column; }
 body.game-page.stamp-page.in-round #testPanel .live-grade{ margin-bottom:8px; }
@@ -2161,17 +2148,6 @@ body.game-page #stClock{ font-family:var(--font-pixel); font-size:.8rem; }
   body.game-page .score-big{ font-size:1.55rem; }
   body.game-page .cd-num{ font-size:3.6rem; }
 }
-
-/* R1 — ONE filled primary per stage: a selected mode segment
-   is a tint chip (the .mode-badge treatment), never a second
-   filled blue. Scoped, so Impostor's segments keep the filled
-   active state they shipped with. The Choose / lobby / chat /
-   invite-panel halves of R1 are markup (the extra primaries
-   lost the class) — see the v2.29.0 changelog. */
-/* v2.114.0: what is picked is solid blue, as in the passage picker and the
-   lobby (it was a pale tint with a blue edge). */
-body.game-page .modes button.active,
-body.game-page .modes button.active:hover{ background:var(--accent); border-color:var(--ink-line, var(--accent)); color:var(--on-accent); }
 
 /* R2 — THE SHARE BLOCK: room code + tap-to-copy + Invite
    friends in one block at the top of the lobby. The code

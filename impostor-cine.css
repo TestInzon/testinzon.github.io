@@ -245,6 +245,8 @@ body.imp-page #impRail .imp-quick button{ border-width:2px; box-shadow:none; }
 /* on a phone the clue's box has the row to itself */
 @media (max-width:640px){ body.imp-page #impClueRow{ flex-wrap:wrap; } body.imp-page #stageMain #impClueRow input{ flex:1 1 100%; } body.imp-page #stageMain #impClueRow button{ flex:1 1 auto; } }
 body.imp-page #impSettings .lv3-set{ flex-wrap:nowrap; }
+/* on the smallest phones the 1 | 2 takes the row under its words, as in the other lobbies */
+@media (max-width:360px){ body.imp-page #impSettings .lv3-set:has(.lv3-seg:not(.hidden)){ flex-wrap:wrap; } body.imp-page #impSettings .lv3-set:has(.lv3-seg) .lv3-set-main{ flex:1 1 60%; } }
 
 /* The narrator's subtitle (v2.140.0, impostor-narrator.js): one low line over
    any scene or board, never in the way of a tap. */

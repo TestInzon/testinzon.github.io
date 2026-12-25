@@ -24,7 +24,7 @@ const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", 
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
 await new Promise(f => srv.listen(0, "127.0.0.1", f)); const base = "http://127.0.0.1:" + srv.address().port;
 const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", args: ["--no-sandbox", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
-const pages = fs.readdirSync(root).filter(f => f.endsWith(".html") && !/^showdown|404/.test(f)), jobs = [], off = new Map(); let signs = 0, seen = 0;
+const pages = fs.readdirSync(root).filter(f => f.endsWith(".html") && !/^showdown|404/.test(f)), jobs = [], off = new Map(), corner = new Map(); let signs = 0, seen = 0, frames = 0;
 for (const f of pages) for (const v of (process.argv.includes("--all") ? [[390, 844, "en", "light"], [390, 844, "ko", "dark"], [1440, 900, "en", "dark"], [1440, 900, "ko", "light"]] : [[390, 844, "en", "light"], [1440, 900, "ko", "dark"]])) jobs.push([f, ...v]);
 async function one([f, w, h, lang, theme]){
   const ctx = await b.createBrowserContext(), p = await ctx.newPage(), phone = w < 800; await p.setViewport({ width: w, height: h, deviceScaleFactor: 3, isMobile: phone, hasTouch: phone });
@@ -54,7 +54,28 @@ async function one([f, w, h, lang, theme]){
         return r < 0 ? null : { dx: ((l + r + 1) / 2 / w - .5) * o.w, dy: ((t + u + 1) / 2 / h - .5) * o.h, full: (r - l) / w > .9 && (u - t) / h > .9 }; }, A, B, o).catch(e => null);
       if (g){ seen++; if (!g.full && (Math.abs(g.dx) > lim(o.w) || Math.abs(g.dy) > lim(o.h))) off.set(o.name, `${f} ${w}px ${lang}: ${o.name} (${o.w.toFixed(0)}x${o.h.toFixed(0)}) stands ${g.dx.toFixed(1)} px right, ${g.dy.toFixed(1)} px down of the middle`); if (process.argv.includes("--list")) console.log(f, w, o.name, g.dx.toFixed(2), g.dy.toFixed(2), g.full ? "full" : ""); } }
     await p.evaluate(i => { cnList[i].classList.remove("cn-blank"); document.querySelectorAll(".cn-off").forEach(d => d.classList.remove("cn-off")); for (const [x, s, c, h] of cnUndo.reverse()){ s === null ? x.removeAttribute("style") : x.setAttribute("style", s); x.className = c; x.hidden = h; } }, i);
-  } await ctx.close(); }
+  }
+  // Corners (the owner, 25 December 2026: the chosen side of "1 | 2" left slivers in its frame; "the
+  // cool mathematical matching like we did for the home page pills"): a chosen part in a frame has the
+  // same small gap on every side, and its radius is the frame's less edge and gap. Every selector, each
+  // choice in turn, plus a new one put into each kind of place, so nobody has to remember a radius.
+  await p.evaluate(() => { const b = document.getElementById("profileChipBtn"); if (b) b.click(); }); await new Promise(r => setTimeout(r, 500));
+  await p.evaluate(() => { const b = document.querySelector("#profilePanel [aria-haspopup=menu], #profilePanel [data-status-btn], .pp-status"); if (b) b.click(); }); await new Promise(r => setTimeout(r, 400));
+  const c2 = await p.evaluate(f => { const out = [], nm = e => e.id ? "#" + e.id : e.tagName.toLowerCase() + "." + String(e.className).trim().split(/\s+/).join("."), on = ["active", "on", "sel"];
+    for (const [i, home] of [document.body, ...document.querySelectorAll("#stageMain .panel, .panel, .rv-card, main")].entries()){ if (i > 14) break; const d = document.createElement("div"); d.className = "tp-seg cn-new"; d.innerHTML = "<button type='button' class='active'>One</button><button type='button'>Two</button><button type='button' disabled>Three</button>"; home.append(d); }
+    const show = e => { for (let k = e; k && k !== document.body; k = k.parentElement) if (getComputedStyle(k).display === "none" || k.hidden){ k.hidden = false; k.classList.remove("hidden"); if (getComputedStyle(k).display === "none") k.style.setProperty("display", "block", "important"); } };
+    let n = 0; for (const F of document.querySelectorAll("div,ul,span,nav,fieldset")){ const kids = [...F.children].filter(c => c.matches("button,[role=radio],[role=tab],[role=menuitemradio]")); if (kids.length < 2 || kids.length > 8) continue;
+      if (!kids.some(c => c.matches(".active,.on,.sel,[aria-pressed=true],[aria-checked=true]"))) continue; if (!F.checkVisibility()) show(F);
+      const q = getComputedStyle(F), painted = parseFloat(q.borderTopWidth) > 0 || q.backgroundColor !== "rgba(0, 0, 0, 0)", host = painted ? F : F.parentElement, hq = getComputedStyle(host), H = host.getBoundingClientRect(); if (!H.width || !(parseFloat(hq.borderTopWidth) > 0 || hq.backgroundColor !== "rgba(0, 0, 0, 0)")) continue;
+      const cls = on.find(c => kids.some(k => k.classList.contains(c))) || "active", was = kids.map(k => k.className); let counted = false;
+      kids.forEach((K, i) => { kids.forEach((k, j) => k.classList.toggle(cls, j === i)); const c = K.getBoundingClientRect(), edge = parseFloat(hq.borderTopWidth), eff = (e, r) => Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0, r.height / 2, r.width / 2);
+        const row = kids.length < 2 || Math.abs(kids[0].getBoundingClientRect().top - kids[1].getBoundingClientRect().top) < 2, gaps = row ? [c.top - H.top - edge, H.bottom - c.bottom - edge] : [c.left - H.left - edge, H.right - c.right - edge];
+        if (i === 0) gaps.push(row ? c.left - H.left - edge : c.top - H.top - edge); if (i === kids.length - 1) gaps.push(row ? H.right - c.right - edge : H.bottom - c.bottom - edge);
+        if (Math.max(...gaps) > 10) return; counted = true; const g = gaps[0], want = Math.max(0, eff(host, H) - edge - g), got = eff(K, c), edgeOnly = !row && i > 0 && i < kids.length - 1; if (Math.max(...gaps) - Math.min(...gaps) > .6) out.push(nm(host) + ": the gap round choice " + (i + 1) + " is uneven, " + gaps.map(x => x.toFixed(1)).join(", ")); else if (!edgeOnly && Math.abs(want - got) > .5) out.push(nm(host) + ": choice " + (i + 1) + " has a corner of " + got.toFixed(1) + " px where the frame's " + eff(host, H).toFixed(1) + " less edge and gap is " + want.toFixed(1)); });
+      kids.forEach((k, i) => { k.className = was[i]; }); if (counted) n++; }
+    return { n, out: [...new Set(out)] }; }, f);
+  frames += c2.n; for (const o of c2.out) corner.set(o, `${f} ${w}px ${lang} ${theme}: ${o}`); if (process.argv.includes("--list")) console.log(f, w, "selectors", c2.n);
+  await ctx.close(); }
 let failed = 0; await Promise.all([0, 1, 2, 3].map(async () => { let j; while (j = jobs.shift()) await one(j).catch(e => { failed++; console.log("  ✗ " + j.join(" ") + ": " + e.message.slice(0, 140)); }); }));
 // The sign-in page: every way in stands on the first screen, with the line under the logo whole
 // (the owner, 25 December 2026: "as visible as possible. Regardless of the phone size"). The
@@ -69,5 +90,7 @@ await Promise.all([0, 1, 2, 3].map(async () => { let z; while (z = SIZES.shift()
 console.log(low.length ? "  ✗ " + low.join("\n  ✗ ") : "sign-in: every way in on the first screen at 14 sizes, passed");
 await b.close(); srv.close(); for (const l of off.values()) console.log("  ✗ " + l);
 const few = seen < 60; if (few) console.log("  ✗ only " + seen + " signs measured: the check itself isn't looking any more");
+for (const l of corner.values()) console.log("  ✗ " + l); if (frames < 60) corner.set("few", console.log("  ✗ only " + frames + " selectors measured: the check itself isn't looking any more"));
+console.log(corner.size ? "corners: FAILED" : `corners: ${frames} selectors measured, every chosen part follows its frame, passed`); if (corner.size) failed++;
 if (low.length) failed++;
 console.log(off.size || failed || few ? `center: ${off.size} signs stand off the middle, ${failed} other faults, FAILED` : `center: ${seen} signs measured, all in the middle, passed`); process.exit(off.size || failed || few ? 1 : 0);

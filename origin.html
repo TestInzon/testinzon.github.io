@@ -1802,20 +1802,8 @@ html.sb-resyncing .sidebar { transition: none !important; }
    hub's --inset as literals (#EAF1F8 / #1B2A3A): this page's
    --parchment-dark resolves to #131D27 in dark — the hub's
    --inset-2, not its --inset — the same token trap D6 fixed. */
-.theme-seg { display: inline-flex; gap: 4px; background: #EAF1F8; border: 1px solid var(--rule);
-  border-radius: 999px; padding: 4px; }
-[data-theme="dark"] .theme-seg { background: #1B2A3A; }
-/* v2.8.17 (even spacing): button padding 6px 16px → 8px 16px and
-   the in-panel buttons 6px 0 → 8px 0 — hub v2.5.9's landed values
-   (the container's 4px padding / 4px gap were already even and
-   are unchanged). */
-.theme-seg-btn { border: 1px solid transparent; background: transparent; color: var(--ink-mid);
-  padding: 8px 16px; font-size: .92rem; font-family: inherit; font-weight: 600;
-  letter-spacing: .01em; cursor: pointer; border-radius: 999px; }
-.theme-seg-btn.on { background: var(--gold); border-color: var(--gold); color: #fff; }
-[data-theme="dark"] .theme-seg-btn.on { color: #0D141B; }
-.pp-theme .theme-seg { display: flex; }
-.pp-theme .theme-seg-btn { flex: 1; padding: 8px 0; }
+/* The frame and its corners: .tp-seg in selector.css. */
+.pp-theme .theme-seg { width: 100%; }
 /* The mirrored panel's tracker switches + guest note (hub app.css
    .switch-row / .pp-switch / .note, values verbatim). */
 /* v2.8.17: ASSESSED against hub v2.5.9's landed spacing system
@@ -1929,28 +1917,29 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.232.0">
-<script src="grand.js?v=2.232.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.232.0">
-<link rel="stylesheet" href="icons.css?v=2.232.0">
-<script src="icons.js?v=2.232.0"></script>
-<script src="ach-toast.js?v=2.232.0"></script>
-<script src="nav-groups.js?v=2.232.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.233.0">
+<script src="grand.js?v=2.233.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.233.0">
+<link rel="stylesheet" href="icons.css?v=2.233.0">
+<script src="icons.js?v=2.233.0"></script>
+<script src="ach-toast.js?v=2.233.0"></script>
+<script src="nav-groups.js?v=2.233.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.232.0">
-<link rel="stylesheet" href="status.css?v=2.232.0">
-<link rel="stylesheet" href="motion.css?v=2.232.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.232.0">
-<script src="sfx.js?v=2.232.0"></script>
-<script src="plain.js?v=2.232.0"></script>
-<script src="conn.js?v=2.232.0"></script>
-<script src="leave-seat.js?v=2.232.0"></script>
-<script src="tally.js?v=2.232.0"></script>
-<script src="fresh.js?v=2.232.0"></script>
-<script src="status.js?v=2.232.0"></script>
-<script src="liquid-glass.js?v=2.232.0" defer></script>
-<script src="homescreen.js?v=2.232.0"></script>
-<script src="visits.js?v=2.232.0" async></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.233.0">
+<link rel="stylesheet" href="status.css?v=2.233.0">
+<link rel="stylesheet" href="selector.css?v=2.233.0">
+<link rel="stylesheet" href="motion.css?v=2.233.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.233.0">
+<script src="sfx.js?v=2.233.0"></script>
+<script src="plain.js?v=2.233.0"></script>
+<script src="conn.js?v=2.233.0"></script>
+<script src="leave-seat.js?v=2.233.0"></script>
+<script src="tally.js?v=2.233.0"></script>
+<script src="fresh.js?v=2.233.0"></script>
+<script src="status.js?v=2.233.0"></script>
+<script src="liquid-glass.js?v=2.233.0" defer></script>
+<script src="homescreen.js?v=2.233.0"></script>
+<script src="visits.js?v=2.233.0" async></script>
 </head>
 <body class="grand">
 
@@ -2384,7 +2373,7 @@ var TP_STRINGS = {
     for (i = 0; i < f.length; i++){ el = f[i]; k = el.getAttribute("data-i18n-alt"); if (k) el.setAttribute("alt", tpT(k)); }
   }
   function tpLangSegHTML(){
-    return '<div class="theme-seg lang-seg" role="group" aria-label="' + tpT("lang.label") + '">' +
+    return '<div class="tp-seg theme-seg lang-seg" role="group" aria-label="' + tpT("lang.label") + '">' +
       '<button type="button" class="theme-seg-btn" data-lang-value="en">English</button>' +
       '<button type="button" class="theme-seg-btn" data-lang-value="ko">한국어</button>' +
       "</div>";
@@ -4293,7 +4282,7 @@ init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.232.0"></script>
+<script src="safe.js?v=2.233.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──
@@ -5412,10 +5401,10 @@ init();
   }
   /* The hub's themeSegHTML(), verbatim strings. */
   function tpThemeSegHTML(){
-    return '<div class="theme-seg" role="group" aria-label="' + tpT("theme.label") + '" data-i18n-aria="theme.label">' +
+    return '<div class="tp-seg theme-seg" role="group" aria-label="' + tpT("theme.label") + '" data-i18n-aria="theme.label">' +
       '<button type="button" class="theme-seg-btn" data-theme-value="light" data-i18n="theme.light">' + tpLabel("theme.light") + '</button>' +
       '<button type="button" class="theme-seg-btn" data-theme-value="dark" data-i18n="theme.dark">' + tpLabel("theme.dark") + '</button>' +
-      '<button type="button" class="theme-seg-btn" data-theme-value="auto" data-i18n="theme.auto">Auto</button>' +
+      '<button type="button" class="theme-seg-btn" data-theme-value="auto" data-i18n="theme.auto">' + tpLabel("theme.auto") + '</button>' +
       "</div>";
   }
   /* __TP_THEME_END__ */

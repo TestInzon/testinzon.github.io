@@ -266,11 +266,8 @@ body.game-page #stageMain #lobbyPanel.lv3 .lv3-set-acts button:hover{ background
 #lobbyPanel.lv3 #stLobbyControls:not(.hidden){ display:contents; }
 #lobbyPanel.lv3 #stLobbySettings:has(#stLobbyControls:not(.hidden)) #stLobbySettingsLine{ display:none; }
 #lobbyPanel.lv3 .lv3-summary{ font-size:.98rem; font-weight:600; color:var(--ink); }
-#lobbyPanel.lv3 .lv3-seg{ display:inline-flex; flex:none; flex-wrap:nowrap; white-space:nowrap; gap:0; margin:0; border:2px solid var(--ink-line); border-radius:12px; overflow:hidden; background:var(--comic-paper); }
-body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button{ min-height:40px; padding:4px 14px; border:0; border-radius:0; box-shadow:none; margin:0;
-  font:700 .92rem/1 "Lexend","Noto Sans KR",sans-serif; letter-spacing:0; background:transparent; color:var(--ink-mid); }
-body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button + button{ border-left:1px solid var(--border-strong); }
-body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button.active{ background:var(--comic-blue); color:#fff; }
+/* a selector in a settings card; its frame and corners: .tp-seg in selector.css */
+#lobbyPanel.lv3 .lv3-seg{ flex:none; white-space:nowrap; }
 /* read-only controls read as read-only */
 #lobbyPanel.lv3 .lv3-set input:disabled{ opacity:.55; cursor:default; }
 /* the hide-% block (random-draw rooms) in the same card shape */
@@ -351,7 +348,6 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
   .lv3-setgrid{ grid-template-columns:minmax(0,1fr); }
   .lv3-set.wide{ flex-wrap:wrap; }
   #lobbyPanel.lv3 .lv3-seg{ width:100%; flex:1 1 100%; }
-  body.game-page #stageMain #lobbyPanel.lv3 .lv3-seg button{ flex:1 1 0; min-width:0; padding:4px 6px; }
   .lv3-set.wide .lv3-set-acts{ width:100%; }
   .lv3-set.wide .lv3-set-acts > span{ flex:1 1 0; }
   body.game-page #stageMain #lobbyPanel.lv3 .lv3-set.wide .lv3-set-acts button{ width:100%; }

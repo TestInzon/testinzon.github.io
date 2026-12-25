@@ -4966,7 +4966,7 @@ RRG.applyI18n = rrgApplyI18n;
 // the identical static markup. One delegated click handler
 // (langInit, below) serves both, exactly like the theme control.
 function langSegHTML(){
-  return '<div class="theme-seg lang-seg" role="group" aria-label="' + rrgT("lang.label") + '">' +
+  return '<div class="tp-seg theme-seg lang-seg" role="group" aria-label="' + rrgT("lang.label") + '">' +
     '<button type="button" class="theme-seg-btn" data-lang-value="en">English</button>' +
     '<button type="button" class="theme-seg-btn" data-lang-value="ko">한국어</button>' +
     "</div>";
@@ -5132,10 +5132,10 @@ function themeSyncControls(){
 // the profile panel; settings.html carries the identical static
 // markup. One click handler (delegated, below) serves both.
 function themeSegHTML(){
-  return '<div class="theme-seg" role="group" aria-label="' + rrgT("theme.label") + '">' +
+  return '<div class="tp-seg theme-seg" role="group" aria-label="' + rrgT("theme.label") + '">' +
     '<button type="button" class="theme-seg-btn" data-theme-value="light">' + rrgLabel("theme.light") + '</button>' +
     '<button type="button" class="theme-seg-btn" data-theme-value="dark">' + rrgLabel("theme.dark") + '</button>' +
-    '<button type="button" class="theme-seg-btn" data-theme-value="auto">' + rrgT("theme.auto") + '</button>' +
+    '<button type="button" class="theme-seg-btn" data-theme-value="auto">' + rrgLabel("theme.auto") + '</button>' +
     "</div>";
 }
 let themeWired = false;

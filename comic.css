@@ -221,3 +221,6 @@ body.game-page #stClock, body.game-page #targetElapsed{ font-size:clamp(1.6rem, 
    the dark panel (the game-page selector outranked the dark override). */
 html[data-theme="dark"] body.game-page #stageMain > .panel h2,
 html[data-theme="dark"] .panel h2.px-h{ color:#FFF; }
+
+/* v2.233.0: a choice in a frame (selector.css), in a game's own colours and ink edge */
+body.game-page #stageMain .tp-seg{ --seg-edge:2px; --seg-line:var(--ink-line); --seg-bg:var(--comic-paper); --seg-on:var(--comic-blue); --seg-on-ink:#fff; }

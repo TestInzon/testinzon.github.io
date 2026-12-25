@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.233.0] — 2026-12-25 AEDT — One selector everywhere, its corners worked out like Home's pills
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, on Impostor's "1 | 2": "Selector here doesn't fill in the 1 or it doesn't look clean", "The rounded corner should do the cool mathematical matching like we did for the home page pills". **Files:** selector.css (NEW), comic.css, lobby.css, app.css, status.css, impostor-cine.css, impostor.html, stamp.html, fast-victorious.html, settings.html, origin.html, app-common.js, review-page.js, review.js, tests/check-v22330.js (NEW), tests/center.mjs, tests/run-all.sh
+
+- **Why it looked unclean:** the frame clipped square halves, and a later rule for every button in a game's panel gave each half round corners of its own, so slivers showed between the blue and the frame. Stamp the Word's lobby had the same fault.
+- **Now** the chosen side sits inside its frame with the same 3 px all round, as in Home's pills, and its corner is the frame's radius less the edge and the gap. The sum stands once, in selector.css (`.tp-seg`); nobody types a radius for a selector again.
+- **The same part everywhere:** impostors in the lobby; match and round length in Stamp the Word, set-up and lobby; the passage source in Fast & Victorious; light and dark and the language in Settings and the profile panel; the version in the study plan and on review cards; "Skip them / Learn them again". The chosen row of the status menu follows its menu's corner the same way.
+- **On the smallest phones** the 1 | 2 takes the row under its words, which broke in the middle before.
+- **Check:** tests/center.mjs measures every selector with each choice chosen in turn, in English and Korean, light and dark, phone and computer: the same gap on every side, and the inner corner within half a pixel of the sum. It fails on the old version. check-v22330 keeps selectors from getting a frame of their own.
+
 ## 🚀 [2.232.0] — 2026-12-25 AEDT — Impostor: the last seconds of the vote have a film of their own
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "countdown before the voting finish on imposter should have an epic animation as well !" **Files:** impostor-count.js and impostor-count.css (NEW), impostor.html, impostor-cine.js, still-here.css and still-here.js (a class renamed), app-common.js (one line, EN and KO), tests/check-v22320.js (NEW), tests/beats.mjs. No Firebase change.
