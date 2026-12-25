@@ -85,7 +85,7 @@ const fv = read("fast-victorious.html"), st = read("stamp.html"), o = read("orig
 const pages = ["index.html","home.html","friends.html","profile.html","settings.html","origin.html","fast-victorious.html","stamp.html"];
 check("sfx.js loads on all 8 pages", pages.every(p => /<script src="sfx\.js\?v=[\d.]+"><\/script>/.test(read(p))));
 for (const [n, s] of [["F&V", fv], ["Stamp", st]]){
-  check(n + ": countdown ticks and GO", /numEl\.textContent = String\(n\);\s*(FVCine\.count\([^\n]+\s*)?sfx\("count"\);/.test(s) && /sfx\("go"\);.{0,70} (sdAnnounce|FVCine\.go)\(RRG\.t\("sd\.go"\)/.test(s));
+  check(n + ": countdown ticks and GO", /numEl\.textContent = String\(n\);\s*(FVCine\.count\([^\n]+\s*)?(if \(!cine\) )?sfx\("count"\);/.test(s) && /sfx\("go"\);.{0,70} (sdAnnounce|FVCine\.go)\(RRG\.t\("sd\.go"\)/.test(s));
   check(n + ": lobby joins and leaves", /mpState\.room = room;\s*sfxLobby\(room\);/.test(s));
   check(n + ": chat from others, not history", /chat\.seen\[key\] = true;\s*sfxChat\(msg\);/.test(s) && /now - msg\.at < 6000/.test(s));
   check(n + ": invite copied", /function mpCopyInvite\(\)\{\s*sfx\("copy"\);/.test(s));

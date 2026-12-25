@@ -1,0 +1,189 @@
+/* stamp-cine3d.js: Stamp the Word's opening film in 3D, loaded by stamp-cine.js.
+   The owner, 25 Dec 2026: "epic scenes like both other games, but this time the
+   characters are about to start doing a test", "3D countdown and all. with all
+   the characters present".
+   Up out of the clouds, along the river to the white top of the Mountain, past
+   the tree of life and through the doors; then the hall, everyone at a desk,
+   and a golden stamp that brings down the 3, the 2 and the 1.
+   Every picture is worked out from one number, e: the milliseconds since the
+   film began. All screens show the same moment, a slow one only shows fewer. */
+import { THREE, TAU, clamp, lerp, ease, easeOut, back, rnd, soft } from './podium3d-kit.js?v=1';
+import { mountain, petals, riverAt, H, LIFE, HALL } from './mountain3d.js';
+import { hall, desks, numbers, bigStamp, DESK, ROOM } from './stamp-hall.js';
+import { POSES, KIND_POSES } from './characters3d.js';
+
+/* the film's own marks; stamp-cine.js has the same numbers */
+export const T = { river: 2700, tree: 4900, door: 6400, hall: 7300, desk: 8700, count: 10000, beat: 800, end: 12400 };
+const V = (x, y, z) => new THREE.Vector3(x, y, z), seg = (e, a, b) => clamp((e - a) / (b - a), 0, 1);
+
+/* hands on the desk, and two more ways to sit at a test */
+const W = { a: [.40, -.60, .70], f: [-.42, .02, .90] };
+POSES.desk = { sit: 1, L: { a: [.34, -.70, .62], f: [-.30, .06, .95], curl: .3 }, R: { a: [.34, -.70, .62], f: [-.30, .06, .95], curl: .3 } };
+POSES.deskThink = { sit: 1, L: { a: [.34, -.70, .62], f: [-.30, .06, .95], curl: .3 }, R: { a: [.40, -.45, .80], f: [-.45, .80, .40], curl: .6 } };
+POSES.deskHands = { sit: 1, L: { a: [.75, .10, .45], f: [.20, .95, .25], curl: .1 }, R: { a: [.75, .10, .45], f: [.20, .95, .25], curl: .1 }, fan: 1 };
+POSES.deskPray = { ...POSES.pray, sit: 1 };
+KIND_POSES.wings.desk = { sit: 1, L: { a: [.55, -.72, .42], f: [.30, -.40, .86] }, R: { a: [.55, -.72, .42], f: [.30, -.40, .86] }, fan: .15 };
+KIND_POSES.fins.desk = { sit: 1, L: W, R: W };
+KIND_POSES.wings.deskThink = KIND_POSES.wings.desk; KIND_POSES.fins.deskThink = KIND_POSES.fins.desk;
+KIND_POSES.wings.deskPray = { ...KIND_POSES.wings.pray, sit: 1 }; KIND_POSES.fins.deskPray = { ...KIND_POSES.fins.pray, sit: 1 };
+KIND_POSES.wings.deskHands = { sit: 1, L: { a: [.80, .45, .20], f: [.72, .66, .2] }, R: { a: [.80, .45, .20], f: [.72, .66, .2] }, fan: 1 };
+
+/* who sits where: the players in front, my own character in the middle, then
+   whoever of the ten isn't playing, so the hall is always full */
+export const IDS = ['dolphin', 'wombat', 'turtle', 'cockatoo', 'koala', 'platypus', 'kookaburra', 'kangaroo', 'wallaby', 'magpie'];
+export function seating(people, tall) {
+  const ps = people.slice().sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0)).slice(0, 12), used = new Set(ps.map(p => p.avatarId));
+  for (const id of IDS) if (!used.has(id)) ps.push({ id: 'class-' + id, avatarId: id, name: '', me: false });
+  const n = ps.length, rows = []; let left = n;
+  const plan = tall ? [3, 4, 3, 4, 4, 4] : [5, 6, 5, 6]; for (let i = 0; left > 0; i++) { const k = i === 0 ? Math.min(plan[0], left) : Math.min(plan[i % plan.length], left); rows.push(k); left -= k; }
+  const out = []; let i = 0;
+  rows.forEach((k, r) => { const order = [...Array(k).keys()].sort((a, b) => Math.abs(a - (k - 1) / 2) - Math.abs(b - (k - 1) / 2) || a - b); order.forEach(c => { const gap = tall ? 2.25 : 2.42; out.push({ ...ps[i++], x: (c - (k - 1) / 2) * gap, y: r * (tall ? 0.98 : 0.72), z: -r * 2.75, row: r, col: c }); }); });
+  return { seats: out, rows: rows.length };
+}
+
+/* o: { people: [{ id, name, avatarId, me }], character(id, opt), lite, tall, font,
+   hand (a phone or tablet: the light mountain, everything else in full), rest, gently, keep } */
+export async function make(o) {
+  const lite = !!o.lite, canvas = document.createElement('canvas');
+  const gl = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep });
+  let px = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 2), Wd = 1, Ht = 1, asp = 1.6, dead = false; const cam = new THREE.PerspectiveCamera(45, 1, 0.3, 1400);
+  if (!lite) { gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; }
+  const rest = o.rest || (() => Promise.resolve());
+
+  /* ---------- outside ---------- */
+  let out = null, mt = null;
+  const buildOut = () => { const way = []; for (let i = 0; i <= 24; i++) { const k = i / 24, p = cr(chase, k * 0.97); way.push([p.x + 0.6 * Math.sin(k * 5), p.z + 6.2]); } mt = mountain({ lite: lite || !!o.hand, free: (x, z) => way.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 20) });   // no tree right before the lens
+    const s = new THREE.Scene(), l = mt.light; s.background = new THREE.Color(l.bg); s.fog = new THREE.Fog(...l.fog); s.add(mt, new THREE.HemisphereLight(l.sky, l.ground, l.amb)); const k = new THREE.DirectionalLight(l.key, l.keyK); k.position.set(...l.keyAt); s.add(k); out = s; };
+
+  /* ---------- inside ---------- */
+  const tall = !!o.tall, stoneY = tall ? 5.9 : 3.6, big = tall ? 2.35 : 1.95;                  // on a tall screen the numbers stand higher and larger
+  await rest(); const room = hall({ lite, stoneY }), inn = new THREE.Scene(), li = room.light; if (dead) return null;
+  inn.background = new THREE.Color(li.bg); inn.fog = new THREE.Fog(...li.fog); inn.add(room.group, new THREE.HemisphereLight(li.sky, li.ground, li.amb));
+  const key = new THREE.DirectionalLight(li.key, li.keyK); key.position.set(...li.keyAt); inn.add(key, key.target); const rim = new THREE.DirectionalLight(li.rim, li.rimK); rim.position.set(3, 9, -14); inn.add(rim);
+  if (!lite) { key.castShadow = true; key.shadow.mapSize.set(1024, 1024); const c = key.shadow.camera; c.left = -10; c.right = 10; c.top = 9; c.bottom = -9; c.far = 40; key.shadow.bias = -0.0008; key.shadow.normalBias = 0.05; key.target.position.set(0, 0, -2); }
+  /* everybody at a desk. Called again when somebody joins or leaves before the start: the new ones are ready before the old ones go */
+  let tab = null, actors = [], mine, peek, drop, pray, think, glee, mix = 0;
+  const wipe = q => q.traverse(m => { if (m.geometry) m.geometry.dispose(); [].concat(m.material || []).forEach(x => { for (const k in x) if (x[k] && x[k].isTexture) x[k].dispose(); x.dispose(); }); if (m.isInstancedMesh) m.dispose(); });
+  async function seat(people) {
+  const me = ++mix, seats = seating(people, tall).seats, tab2 = desks(seats, { lite, font: o.font }), hold = new THREE.Group(); hold.add(tab2.group); hold.visible = false; await rest();
+  const list = []; for (let i = 0; i < seats.length; i++) { const s = seats[i]; if (dead || me !== mix) break; list.push(await (async () => { const c = await o.character(s.avatarId, { detail: lite || s.row > 0 ? 'light' : 'full', seed: s.id, shadows: !lite }); const g = new THREE.Group(); g.position.set(s.x, s.y + DESK.seat, s.z); g.add(c.root); hold.add(g); if (!lite) c.root.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } }); return { s, i, c, g, h: c.height || 2, pose: '', face: '', fresh: true }; })()); if (o.gently) await rest(); }
+  if (dead || me !== mix) { list.forEach(a => { try { a.c.dispose(); } catch (x) {} }); wipe(tab2.group); return false; }
+  const old = actors, t0 = tab, h0 = holder; actors = list; tab = tab2; holder = hold; hold.visible = true; inn.add(hold); if (h0) { inn.remove(h0); old.forEach(a => { try { a.c.dispose(); } catch (x) {} }); wipe(t0.group); }
+  roles(); spot = ''; return true; }
+  let holder = null;
+  const num = numbers(lite), press = bigStamp(lite), stage = new THREE.Group(); stage.position.set(0, stoneY + 0.06, room.sz); for (const n in num) { num[n].scale.setScalar(big); stage.add(num[n]); } press.scale.setScalar(big / 1.95); stage.add(press); inn.add(stage);
+  const pet = petals(lite ? 40 : 110, 17, 0.13); inn.add(pet);
+  /* what flies out from under the stamp: gold, and a ring of light */
+  const SN = lite ? 46 : 130, sp = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.1), new THREE.MeshBasicMaterial({ fog: false }), SN), D = new THREE.Object3D(), cc = new THREE.Color(); for (let i = 0; i < SN; i++) sp.setColorAt(i, cc.set(['#ffd24a', '#fff3b8', '#ff8a3c', '#ffffff'][i % 4])); sp.frustumCulled = false; stage.add(sp);
+  const ringM = new THREE.MeshBasicMaterial({ color: '#fff2b0', transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }), ring = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 56).rotateX(-Math.PI / 2), ringM); ring.position.y = 0.05; stage.add(ring);
+  const dustT = soft('rgba(255,247,226,.9)', 0.2), dust = []; for (let i = 0; i < (lite ? 6 : 12); i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: dustT, transparent: true, depthWrite: false, fog: false })); stage.add(m); dust.push(m); }
+
+  /* ---------- the parts people play ----------
+     one looks over at the next desk, one drops a pencil, one prays, one thinks,
+     one can't sit still. Classmates first: a player's own character is only
+     given one of these when nobody else sits in front */
+  function roles() {
+    const front = actors.filter(a => a.s.row === 0), byCol = front.slice().sort((a, b) => a.s.col - b.s.col); mine = actors[0];
+    const pick = (from, not) => from.find(a => !not.includes(a) && !a.s.name) || from.find(a => !not.includes(a) && !a.s.me) || null, near = byCol.filter(a => Math.abs(a.s.col - mine.s.col) === 1), row2 = actors.filter(a => a.s.row > 0);
+    peek = pick(near, []); drop = pick(byCol, [peek, mine]) || pick(actors, [peek, mine]); pray = pick(row2, [drop]); think = pick(row2, [drop, pray]); glee = pick(row2, [drop, pray, think]);
+  }
+
+  const L0 = V(0, 0, 0), L1 = V(0, 0, 0), eye = cam.position;
+  function act(a, e, t, dt) {
+    const h = e - T.hall, n = (e - T.count) / T.beat, u = n >= 0 ? (n - Math.floor(n)) * T.beat / 1000 : 9, nr = n < 0 ? 0 : 3 - Math.floor(n); let pose = 'desk', face = 'smile', look = null, lean = 0, turn = 0, roll = 0, y = 0;
+    const r = rnd(a.i * 3.7 + 1);
+    if (n < 0) {
+      face = r < 0.3 ? 'worried' : r < 0.6 ? 'determined' : r < 0.8 ? 'happy' : 'excited';
+      if (a === peek) { const k = ease((h - 900) / 260) - ease((h - 2250) / 160), side = Math.sign(mine.s.x - a.s.x); look = k > 0.3 ? L1.set(mine.s.x - side * 0.2, mine.s.y + DESK.h - 0.35, mine.s.z + DESK.z + 0.25) : null; roll = -side * 0.16 * k; turn = side * 0.28 * k; face = k > 0.5 ? 'curious' : h > 2250 ? 'oops' : 'smile'; }
+      else if (a === drop) { const d = h - 1050; face = d < 480 ? 'focused' : d < 1100 ? 'surprised' : 'oops'; if (d > 200) look = L1.set(a.s.x + 0.4, a.s.y - 0.6, a.s.z + 1.9); if (d > 520) { lean = 0.1; } }
+      else if (a === pray) { pose = 'deskPray'; face = 'prayerful'; } else if (a === think) { pose = 'deskThink'; face = 'thinking'; }
+      else if (a === glee) { pose = 'deskHands'; face = 'excited'; y = Math.abs(Math.sin(t * 7)) * 0.07; }
+      else if (a === mine) { face = h < 1500 ? 'worried' : 'determined'; lean = 0.05 * ease((h - 1500) / 300); }
+      if (!look && a !== pray && a !== think) { const w = Math.floor(t * 0.8 + r * 5) % 3; look = w === 0 ? L1.copy(eye) : w === 1 ? L1.set(a.s.x * 0.6, a.s.y + DESK.h - 0.2, a.s.z + 1.6) : L1.set(a.s.x + (r - 0.5) * 6, a.s.y + 1.6, a.s.z + 4); }
+      if (a === mine && h > 1300) look = L1.copy(eye);
+    } else {
+      const jolt = Math.exp(-u * 5.5); y = u < 0.36 ? Math.sin(Math.min(1, u / 0.3) * Math.PI) * (0.13 + r * 0.1) : 0; look = L1.copy(eye);
+      if (u < 0.34 && nr === 3) { face = 'surprised'; pose = 'deskHands'; } else if (nr === 3) { face = 'excited'; pose = r > 0.6 ? 'deskHands' : 'desk'; } else if (nr === 2) { face = r > 0.5 ? 'determined' : 'happy'; lean = 0.06; } else { face = r > 0.35 ? 'determined' : 'cheering'; lean = 0.10 + 0.04 * u; }
+      roll = (r - 0.5) * 0.12 * jolt;
+    }
+    const instant = a.fresh || dt > 0.25; a.fresh = false;
+    if (a.pose !== pose || instant) { a.c.pose(pose, { hold: 9e9, instant, speed: 12 }); a.pose = pose; } if (a.face !== face || instant) { a.c.express(face, { hold: 9e9, instant }); a.face = face; }
+    a.g.position.y = a.s.y + DESK.seat + y; a.g.rotation.set(0, turn, roll); const b = a.c.bodyTo; b.lean = lean;
+    a.c.lookAt(look || L1.set(a.s.x, a.s.y + 1.4, a.s.z + 6)); a.c.update(instant ? 0.5 : dt, t);
+  }
+
+  /* ---------- the camera ---------- */
+  const cr = (p, k) => { const c = new THREE.CatmullRomCurve3(p.map(q => V(...q)), false, 'centripetal'); return c.getPoint(clamp(k, 0, 1)); }, fov = f => { if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix(); } };
+  const chase = [62, 52, 43, 35, 28, 22].map(r => { const p = riverAt(r); return [p[0], p[1], p[2]]; });
+  function outside(e) {
+    if (e < T.river) { // up out of the clouds, and there it stands
+      const k = e / T.river, u = easeOut(k); fov(tall ? 52 : 42); const d = tall ? 222 : 196; eye.set(lerp(58, 26, u), lerp(-9, 34, u), lerp(d + 26, d - 26, k)); L0.set(0, lerp(16, tall ? 33 : 29, u), 0); cam.lookAt(L0); cam.rotation.z += 0.02 * (1 - u);
+      return;
+    }
+    if (e < T.tree) { // up the river, close over the water
+      const k = seg(e, T.river, T.tree), u = k * 0.86 + 0.14 * ease(k); fov(tall ? 62 : 52); const p = cr(chase, u * 0.97), q = cr(chase, Math.min(1, u * 0.97 + 0.2)); eye.set(p.x + 0.6 * Math.sin(k * 5), p.y + lerp(3.6, 4.6, k), p.z + 6.2); L0.set(lerp(q.x, -1.5, k * k), q.y + lerp(1.6, 5.5, k * k), q.z - lerp(0, 8, k)); cam.lookAt(L0); cam.rotation.z += 0.05 * Math.sin(k * 6.5);
+      return;
+    }
+    const gy = H - 0.2;
+    if (e < T.door) { // the tree of life beside the spring, its twelve fruits
+      const k = seg(e, T.tree, T.door), u = easeOut(k); fov(tall ? 60 : 42); const far = Math.max(12.6, 2 + 4.05 / (Math.tan(cam.fov * Math.PI / 360) * asp)); eye.set(LIFE.x + lerp(5.2, 1.6, u), gy + lerp(2.2, 4.3, u), LIFE.z + far + lerp(3.2, 0, u)); L0.set(LIFE.x + lerp(1.6, tall ? 0.1 : 0.9, u), gy + 4.75, LIFE.z); cam.lookAt(L0); return;
+    }
+    const k = seg(e, T.door, T.hall), u = k * k; fov(tall ? 56 : 44); eye.set(lerp(-0.4, 0, u), gy + lerp(4.4, 2.7, ease(k)), lerp(17.5, HALL.z + HALL.d / 2 + 1.2, u)); L0.set(0, gy + lerp(4.0, 2.7, ease(k)), HALL.z); cam.lookAt(L0);
+  }
+  const fitH = w => w / (2 * Math.tan(cam.fov * Math.PI / 360) * asp);                 // how far away w fits across
+  const last = { p: V(0, 0, 0), t: V(0, 0, 0) };
+  function countView(k) { // the front row below, the stone and its number above; k: how far it has settled
+    fov(tall ? 50 : 40); const wide = tall ? 6.1 : 12.3, d = tall ? Math.max(fitH(wide), 12.2) : clamp(fitH(wide) + 0.6, 8.6, 18), top = stoneY + 2.06 * big, y = lerp(tall ? 4.4 : 3.1, tall ? 4.0 : 2.95, k), z = d + lerp(1.1, 0, k) + 0.6;
+    last.p.set(lerp(-0.9, 0, k), y, z);
+    /* tilt so that the number's head has room above it; with height to spare, the front desks stand near the lower edge */
+    const vf = cam.fov * Math.PI / 360, head = Math.atan2(top - y, z - room.sz) + 0.08 - vf, foot = Math.atan2(-y, z - DESK.z - 0.5) + Math.atan(Math.tan(vf) * 0.86); last.t.set(0, y + Math.tan(clamp(Math.max(head, foot), -0.12, 0.42)) * z, 0);
+  }
+  function inside(e) {
+    if (e < T.desk) { // over all the desks, down the middle
+      const k = seg(e, T.hall, T.desk), u = easeOut(k); fov(tall ? 60 : 48); eye.set(lerp(3.4, 1.2, u), lerp(8.2, 4.3, u), lerp(17, 10.2, u)); L0.set(0, lerp(3.4, tall ? 4.6 : 2.4, u), -3.5); cam.lookAt(L0); return;
+    }
+    if (e < T.count) { // along the front row, face to face, ending on my own
+      const k = seg(e, T.desk, T.count), u = ease(k * 0.96 + 0.04); fov(tall ? 46 : 34); const side = peek ? Math.sign(peek.s.x - mine.s.x) || 1 : 1, x = lerp(mine.s.x + side * (tall ? 1.35 : 1.9), mine.s.x + side * (tall ? 0.42 : 0.6), u), d = clamp(fitH(tall ? 3.1 : 5.2), 5.0, 8); eye.set(x + side * 0.7 * (1 - u), 2.05 - 0.15 * u, DESK.z + d * lerp(1, 0.88, k)); L0.set(x, 1.62, 0); cam.lookAt(L0); return;
+    }
+    const s = (e - T.count) / 1000, k = easeOut(s / 0.5); countView(ease(k)); eye.copy(last.p); L0.copy(last.t); eye.z -= 0.22 * s;
+    const n = s / (T.beat / 1000), u = (n - Math.floor(n)) * T.beat / 1000, q = Math.exp(-u * 9) * (e < T.end ? 1 : 0); eye.y += Math.sin(u * 70) * 0.11 * q; eye.x += Math.sin(u * 53) * 0.05 * q; cam.lookAt(L0); cam.rotation.z += Math.sin(u * 47) * 0.007 * q;
+  }
+
+  /* ---------- the stamp and the numbers ---------- */
+  function blow(e) {
+    const s = (e - T.count) / 1000, B = T.beat / 1000, hi = tall ? 13 : 10.5, full = 2.06 * big; for (const n in num) num[n].visible = false; sp.visible = ring.visible = false; for (const m of dust) m.visible = false;
+    press.visible = s > -1.2; if (s < -0.16) { press.position.y = lerp(hi + 6, hi, ease((s + 1.2) / 1.0)); press.rotation.y = s * 0.4; return 0; }
+    if (s < 0) { const k = (s + 0.16) / 0.16; press.position.y = hi * (1 - k * k * k); return 0; }
+    const n = Math.min(2, Math.floor(s / B)), u = s - n * B, nr = 3 - n, up = u < 0.09 ? 0 : easeOut((u - 0.09) / 0.42), lastOne = false, down = clamp((u - (B - 0.15)) / 0.15, 0, 1);
+    let y = hi * up; if (down > 0) y = hi * (1 - down * down * down); if (n === 2 && down > 0) y = hi * (1 - down * down * down * 0.0); press.position.y = y; press.rotation.y = 0.3 * n + u * 0.25;
+    const m = num[nr], grow = u < 0.09 ? 0 : clamp(back((u - 0.09) / 0.26), 0, 1.12), room_ = Math.max(0.02, y / full); m.visible = u > 0.085; const sy = Math.min(grow, down > 0 ? room_ : 9); m.scale.set(big * (1 + (1 - Math.min(1, sy)) * 0.35), big * Math.max(0.02, sy), big); m.rotation.set(0, lerp(-0.5, 0.06, easeOut((u - 0.09) / 0.35)) + 0.05 * Math.sin(u * 5), 0);
+    /* sparks, ring, dust */
+    sp.visible = ring.visible = true; const f = (1 - Math.exp(-3 * u)) / 3; for (let i = 0; i < SN; i++) { const a = rnd(i + n * 50) * TAU, v = 9 + rnd(i + n * 31) * 15, w = 3 + rnd(i + n * 17) * 9; D.position.set(Math.cos(a) * (2.3 + v * f), 0.1 + w * f * 1.5 - 5.5 * u * u, Math.sin(a) * (2.3 + v * f)); D.rotation.set(u * 9 + i, u * 7, i); D.scale.setScalar(Math.max(0.001, (0.6 + rnd(i) * 1.1) * (1 - u / 0.72))); D.updateMatrix(); sp.setMatrixAt(i, D.matrix); } sp.instanceMatrix.needsUpdate = true;
+    ring.scale.setScalar(2.4 + 5 * easeOut(u / 0.5)); ringM.opacity = 0.9 * Math.max(0, 1 - u / 0.4); dust.forEach((q, i) => { const a = i / dust.length * TAU + n, k = easeOut(u / 0.7), r = 2.6 + 3.2 * k; q.visible = u < 0.7; q.position.set(Math.cos(a) * r, 0.35 + k * 0.7, Math.sin(a) * r); q.scale.setScalar(1.3 + 2.4 * k); q.quaternion.copy(cam.quaternion); q.material.opacity = 0.55 * (1 - k); });
+    return Math.exp(-u * 6);
+  }
+
+  let was = null, spot = '';
+  function draw(e, still, clean) {   // clean: the hall without the stamp and its numbers, for the still pictures
+    if (dead) return; e = Math.min(e, T.end); const t = 40 + e / 1000, dt = was === null || still ? 1 : clamp((e - was) / 1000, 0, 1); was = e;
+    if (e < T.hall) { if (!out) buildOut(); outside(e); cam.updateMatrixWorld(); mt.tick(t, { eye, doors: ease(seg(e, T.door + 60, T.door + 620)) }); gl.render(out, cam); return; }
+    const cut = e < T.desk ? 'a' : e < T.count ? 'b' : 'c'; if (cut !== spot) { spot = cut; for (const a of actors) a.fresh = a.fresh || cut !== 'c'; }
+    const hit = blow(e); stage.visible = !clean; inside(e); cam.updateMatrixWorld(); for (const a of actors) act(a, e, t, dt);
+    tab.update(t, { jump: e >= T.count ? (() => { const u = ((e - T.count) % T.beat) / 1000; return u < 0.34 ? Math.sin(u / 0.34 * Math.PI) : 0; })() : 0, who: drop ? drop.i : -1, drop: drop ? (e - T.hall - 1050) / 1000 : -1 });
+    room.update(t, { hit }); pet.tick(t, eye); gl.render(inn, cam);
+  }
+  function resize(w, h) { Wd = w; Ht = h; asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix(); gl.setPixelRatio(Math.min(px, Math.sqrt((lite ? 1.1e6 : 2.4e6) / (w * h)))); gl.setSize(w, h, false); }
+  /* everything drawn once ahead, piece by piece, so that nothing is made during the film. Gives back how long one picture takes */
+  async function warm(all) {
+    const lost = 260, g = gl.getContext(), buf = new Uint8Array(4), one = async e => { await rest(); let best = 1e9; for (let i = 0; i < 2; i++) { const a = performance.now(); draw(e, true); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, buf); best = Math.min(best, performance.now() - a); if (best > lost) break; } return best; }, ms = [];
+    if (all) { await rest(); if (!out) buildOut(); await rest(); if (gl.compileAsync) await gl.compileAsync(out, cam); await one(300); ms.push(await one(1500)); if (ms[0] > lost && !o.keep) return ms[0];   // hopeless: no more pictures drawn for nothing
+      ms.push(await one(5600)); await one(6900); }
+    if (gl.compileAsync) await gl.compileAsync(inn, cam); await one(T.count + 300); ms.push(await one(T.hall + 700)); await one(T.desk + 500); ms.push(await one(T.count + 500)); was = null; spot = ''; return Math.max(...ms);
+  }
+  function lighter() { px = Math.max(0.6, Math.min(px, 1) * 0.75); gl.shadowMap.enabled = false; key.castShadow = false; resize(Wd, Ht); }
+  /* the outside is only needed once */
+  function endOut() { if (!out) return; out.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); if (q.uniforms) for (const k in q.uniforms) { const x = q.uniforms[k].value; if (x && x.isTexture) x.dispose(); } q.dispose(); }); if (m.isInstancedMesh) m.dispose(); }); out = mt = null; }
+  function dispose() { if (dead) return; endOut(); dead = true; for (const a of actors) try { a.c.dispose(); } catch (x) {} out = inn; mt = null; const s = inn; s.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); q.dispose(); }); if (m.isInstancedMesh) m.dispose(); }); out = null; gl.dispose(); try { gl.forceContextLoss(); } catch (x) {} }
+  if (!await seat(o.people)) return null;
+  return { canvas, draw, resize, warm, lighter, endOut, dispose, seat, hasOut: () => !!out, tall, lite, info: () => gl.info.render, actors: () => actors, cam };
+}

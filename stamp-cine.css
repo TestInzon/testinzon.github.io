@@ -1,0 +1,56 @@
+/* stamp-cine.css: the frame round Stamp the Word's opening film (stamp-cine.js).
+   Two black bars, the picture between them, the words stamped on it. Only
+   transform and opacity move. */
+.sc{ --scb:44px; position:fixed; inset:0; z-index:1385; background:#05070D; overflow:hidden; contain:strict; box-shadow:0 160px 0 #05070D; animation:scIn .22s ease-out both; user-select:none; -webkit-user-select:none; touch-action:none; }
+.sc[hidden]{ display:none; }
+.sc[data-mode=""], .sc[data-mode="none"]{ background:none; box-shadow:none; pointer-events:none; }
+.sc[data-mode=""] > *, .sc[data-mode="none"] > .sc-view, .sc[data-mode="none"] > .sc-top{ visibility:hidden; }
+.sc[data-mode="none"] > .sc-low{ pointer-events:auto; }
+@keyframes scIn{ from{ opacity:0; } }
+.sc-out{ animation:none; opacity:0; pointer-events:none; transition:opacity .3s ease-out; }
+.sc-out .sc-view{ transform:scale(1.06); transition:transform .3s ease-out; }
+.sc-off{ animation:none; opacity:0; pointer-events:none; transition:opacity .16s; }
+.sc-view{ position:absolute; left:0; right:0; top:var(--scb); bottom:var(--scb); overflow:hidden; background:#cfe9f7; }
+.sc-view > canvas{ position:absolute; left:0; top:0; width:100%; height:100%; display:block; }
+.sc:not([data-mode="film"]) .sc-view > canvas, .sc:not([data-mode="pic"]) .sc-pic, .sc:not([data-mode="pic"]) .sc-num{ display:none; }
+.sc-pic, .sc-pic > img{ position:absolute; inset:0; width:100%; height:100%; }
+.sc-pic > img{ object-fit:cover; object-position:50% 25%; }
+.sc-pic > img.sc-push{ animation:scPush 5.2s linear both; }
+@keyframes scPush{ from{ transform:scale(1.01); } to{ transform:scale(1.09); } }
+.sc-flash{ position:absolute; inset:0; background:#fffdf4; opacity:0; pointer-events:none; }
+.sc-flash.sc-go{ animation:scFlash .5s ease-out both; }
+@keyframes scFlash{ 0%{ opacity:1; } 100%{ opacity:0; } }
+
+/* its own bars take the place of the count's (stamp-film.css) */
+body.sc-live .sf-bar{ visibility:hidden; }
+
+/* the words */
+.sc-top, .sc-low{ position:absolute; left:0; right:0; height:var(--scb); display:flex; align-items:center; padding:0 max(12px, env(safe-area-inset-left)); box-sizing:border-box; }
+.sc-top{ top:0; justify-content:center; } .sc-low{ bottom:0; justify-content:space-between; }
+.sc-line{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:var(--font-comic); font-size:clamp(1rem, .8rem + .8vw, 1.5rem); letter-spacing:.04em; line-height:1.4; color:#FFF; opacity:0; transition:opacity .3s; }
+.sc-line.sc-in{ opacity:1; }
+.sc-card{ position:absolute; left:0; right:0; bottom:7%; display:flex; flex-direction:column; align-items:center; gap:8px; padding:0 4vw; opacity:0; transition:opacity .25s; font-family:var(--font-comic); text-align:center; }
+.sc-card.sc-in{ opacity:1; }
+.sc-card-title{ color:#FFF; font-size:clamp(1.15rem, .9rem + 1.1vw, 1.8rem); letter-spacing:.06em; -webkit-text-stroke:.22em #17335c; paint-order:stroke fill; }
+.sc-card-title:empty{ display:none; }
+.sc-card-ref{ max-width:94%; padding:.14em .5em .08em; box-sizing:border-box; font-size:clamp(1.9rem, 1.1rem + 4vw, 4.2rem); line-height:1.14; letter-spacing:.03em; color:var(--comic-gold); background:#0B0E16; border:.09em solid var(--comic-gold); border-radius:.18em; text-shadow:.05em .05em 0 var(--ink-line); transform:rotate(-3deg); }
+.sc-card.sc-in .sc-card-ref{ animation:sfStampIn .5s cubic-bezier(.2,1.3,.35,1) .34s both; }
+.sc-get{ position:absolute; left:0; right:0; bottom:5%; text-align:center; font-family:var(--font-comic); font-size:clamp(1.5rem, 1.1rem + 2vw, 2.8rem); letter-spacing:.04em; color:#FFF; -webkit-text-stroke:.2em #17335c; paint-order:stroke fill; opacity:0; transform:translateY(8px); transition:opacity .25s, transform .25s; }
+.sc-get.sc-in{ opacity:1; transform:none; }
+.sc-num{ position:absolute; left:0; right:0; top:27%; transform:translateY(-50%); text-align:center; font-family:var(--font-comic); font-size:min(32vh, 44vw); line-height:1; color:var(--comic-gold); -webkit-text-stroke:.07em var(--ink-line); paint-order:stroke fill; text-shadow:.04em .05em 0 var(--comic-red), .07em .08em 0 var(--ink-line); }
+.sc-num.sc-slam{ animation:scSlam .32s cubic-bezier(.2,1.25,.35,1) both; }
+@keyframes scSlam{ 0%{ transform:translateY(-50%) scale(2.6); opacity:0; } 60%{ transform:translateY(-50%) scale(.95); opacity:1; } 100%{ transform:translateY(-50%) scale(1); opacity:1; } }
+
+/* on a tall screen the sky has room for the title; on a wide one it stands on the clouds and leaves the top free */
+@media (max-aspect-ratio:4/5){ .sc-card{ top:9%; bottom:auto; } }
+
+/* the two buttons, in the lower bar */
+.sc-btn{ min-width:64px; min-height:40px; padding:0 16px; border:0; border-radius:999px; background:#2B3447; color:#FFFFFF; font:600 1rem/1.2 var(--font-body, inherit); font-family:inherit; cursor:pointer; touch-action:manipulation; }
+.sc-btn[hidden]{ display:none; }
+.sc-skip{ margin-left:auto; }
+.sc-btn:hover{ background:#3D4963; color:#FFFFFF; } .sc-btn:active{ transform:scale(.96); }
+.sc-btn:focus-visible{ outline:3px solid var(--comic-gold); outline-offset:2px; }
+@media (max-height:520px) and (orientation:landscape){ .sc-card{ bottom:5%; } .sc-card-ref{ font-size:clamp(1.4rem, 9vh, 2.4rem); } }
+
+/* reduced motion: the pictures and the words stand still */
+.sc-calm, .sc-calm *{ animation:none !important; transition:none !important; }

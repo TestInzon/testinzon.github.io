@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.257.0] — 2026-12-25 AEDT — Stamp the Word opens with a film: up the Mountain, into the hall, and a golden stamp for the 3, 2, 1
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "epic scenes like both other games, but this time the characters are about to start doing a test", "3D countdown and all. with all the characters present. sound effects and all". **Files:** stamp-cine.js, stamp-cine.css, stamp-cine3d.js, stamp-hall.js, assets/stamp-film (6), assets/sfx/st-film, st-press, st-press-last, tools/stamp-cine-sounds.py, tests/check-v22570.js (NEW), stamp.html, mountain3d.js, check-v2661.js, check-v2500.js, check-v21730.js, check-v2-scripts.js. EN + KO. No Firebase change.
+
+- A match's first round opens with a film of eight seconds: out of the clouds, up the river to the white top, past the tree of life and its twelve fruits, through the doors. In the hall everybody sits at a desk, the players in front with their names, the rest of the ten characters behind them. Then the count: a golden stamp comes down and leaves a 3, a 2 and a 1. Later rounds have the hall and the count only.
+- Everybody's typing opens at the same moment, as before: the film is drawn from the time left until the room's start and never writes to the room. A late page comes in at the right picture.
+- The host and co-hosts can skip it for the whole room, or cancel the start; alone you can do both yourself.
+- A device that can't draw it, is too slow or saves data is shown three pictures from it, and without those the count as it was. With reduced motion the pictures stand still. Nothing of it is loaded with the page, and nothing is worked on while somebody types.
+- Its sound: wind and a choir-like air, the river, birds, a harp for the fruits, steps and paper in the hall, one heavy stamp for each number. Recorded steps, paper and wood by Kenney (CC0), the rest made for it; no voices.
+
 ## 🚀 [2.256.0] — 2026-12-25 AEDT — The lobby chat reads in the order it was said
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "stress test Teams mode in multiplayer mode"; both faults were seen in a team match on Test itself. **Files:** fast-victorious.html, stamp.html, tests/check-v22480.js. EN + KO. No Firebase change.
