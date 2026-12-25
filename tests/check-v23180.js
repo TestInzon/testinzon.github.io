@@ -23,9 +23,9 @@ check("invites, requests, shells, reviews, achievements, in that order", kinds(l
 check("the newest invite first", l[0].id === "BBBBBB" && l[1].who === "Ben" && l[1].game === "stamp"); check("an invite without a game is the first game's", l[0].game === "showdown");
 check("an achievement of last week isn't news", l[5].of.length === 1 && l[5].of[0].id === "st_first");
 check("the number is people who wait, nothing else", C.count(l).people === 3 && C.count(l).any);
-check("nobody waits: a dot, no number", (c => c.people === 0 && c.any)(C.count(C.items(s({ gift })))));
+check("nobody waits: a dot, no number", (c => c.people === 0 && c.any)(C.count(C.items(s({ due: 3 })))));
 check("nothing: neither", (c => c.people === 0 && !c.any)(C.count(C.items(s({})))));
-check("today's shells taken, or not known yet whether they are: they stand there without a dot", [{ open: false, taken: true, known: true }, { open: true, known: false }].every(g => { const x = C.items(s({ gift: g })); return kinds(x) === "shells" && !C.count(x).any; }));
+check("today's shells never make a dot: they come by themselves (v2.399.0)", [gift, { open: false, taken: true, known: true }, { open: true, known: false }].every(g => { const x = C.items(s({ gift: g })); return kinds(x) === "shells" && !C.count(x).any; }));
 check("a guest has no invites, requests or achievements", kinds(C.items(Object.assign({}, full, { account: false }))) === "shells review");
 check("a request withdrawn and an invite whose room has closed are gone", kinds(C.items(s({ invites: null, requests: null }))) === "");
 const five = Object.fromEntries([1, 2, 3, 4, 5].map(i => ["a" + i, { ts: NOW - 6 * D + i * D, program: "stamp" }]));

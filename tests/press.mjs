@@ -5,6 +5,7 @@
 // hand, a finger that scrolls past flashes, a quick tap isn't seen, or the keyboard's ring goes away.
 // A NEW PAGE is found by itself. Lobbies and rounds need the server: tests/check-v22520.js holds what they share.
 // "node tests/press.mjs review" looks at one page. tests/run-all.sh runs it; without a browser it says NOT RUN.
+// (v2.399.0) Its guest has met shells and has today's: the first ones ever bring a pop-up over the page (tests/bell.mjs looks at how they come).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { before, press } from "./press-kit.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FINE = [/SPAN\.blank not-hidden/ /* Origin's words that aren't hidden: there to read */, /DIV\.rs-cal#/ /* the calendar's frame: its days are the buttons */];
@@ -20,7 +21,7 @@ const b = await puppeteer.launch({ executablePath: await chromium.executablePath
 let pass = 0; const bad = [], check = (n, ok, x) => { if (ok) pass++; else bad.push(n + (x === undefined ? "" : " " + JSON.stringify(x))); }, sleep = ms => new Promise(r => setTimeout(r, ms));
 async function open(url, o, steps){
   const c = await b.createBrowserContext(), p = await c.newPage(); p.shut = () => c.close().catch(() => 0); await p.setViewport({ width: o.w, height: o.h, isMobile: true, hasTouch: true }); if (o.calm) await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-  await p.evaluateOnNewDocument(before); await p.evaluateOnNewDocument((l, t, guest) => { try { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); if (guest) localStorage.setItem("rrgGuestProfile", '{"name":"Guest","avatarId":"turtle","description":""}'); } catch (e){} }, o.ko ? "ko" : "en", o.dark ? "dark" : "light", !/index/.test(url));
+  await p.evaluateOnNewDocument(before); await p.evaluateOnNewDocument((l, t, guest) => { try { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); if (guest) localStorage.getItem("tp_house_guest") || localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })), localStorage.setItem("rrgGuestProfile", '{"name":"Guest","avatarId":"turtle","description":""}'); } catch (e){} }, o.ko ? "ko" : "en", o.dark ? "dark" : "light", !/index/.test(url));
   await p.goto(base + "/" + url, { waitUntil: "load" }); await sleep(900); for (const s of steps || []){ await p.evaluate(q => document.querySelector(q).click(), s); await sleep(700); } return p;
 }
 const only = process.argv[2], G = ["stamp.html", "fast-victorious.html"], pages = fs.readdirSync(root).filter(f => /\.html$/.test(f) && f !== "showdown.html");

@@ -5,6 +5,7 @@
 // buttons, panels that vanish, the title landing twice), the page stays hidden afterwards,
 // a script that never comes leaves the page hidden, or an invite link does.
 // tests/run-all.sh runs it; without a browser it says NOT RUN (see center.mjs).
+// (v2.399.0) Its guest has met shells and has today's: the first ones ever bring a pop-up over the page (tests/bell.mjs looks at how they come).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 let puppeteer, chromium;
@@ -23,7 +24,7 @@ const seen = () => [...document.querySelectorAll("body *")].filter(e => { if (e.
 const watch = () => { window.TPO = { early: [], n: 0 }; const look = () => { if (document.body && document.readyState === "loading"){ TPO.n++; const s = window.__seen(); if (s.length) TPO.early.push(...s); } if (document.readyState === "loading") setTimeout(look, 40); }; setTimeout(look, 40); };
 async function open(name, url, o){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport(o.phone ? { width: 390, height: 844, isMobile: true, hasTouch: true } : { width: 1280, height: 800 });
-  await p.evaluateOnNewDocument("window.__seen=" + seen + ";(" + watch + ")();try{localStorage.setItem('tp_lang','" + (o.ko ? "ko" : "en") + "');localStorage.setItem('rrgGuestProfile','{\"name\":\"Guest\",\"avatarId\":\"turtle\",\"description\":\"\"}')}catch(e){}");
+  await p.evaluateOnNewDocument("window.__seen=" + seen + ";(" + watch + ")();try{localStorage.setItem('tp_lang','" + (o.ko ? "ko" : "en") + "');localStorage.getItem('tp_house_guest') || localStorage.setItem('tp_house_guest', JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })), localStorage.setItem('rrgGuestProfile','{\"name\":\"Guest\",\"avatarId\":\"turtle\",\"description\":\"\"}')}catch(e){}");
   await p.goto(base + url, { waitUntil: "load" }); await new Promise(r => setTimeout(r, 700));
   const s = await p.evaluate(() => ({ early: TPO.early.slice(0, 5), looks: TPO.n, on: document.documentElement.classList.contains("game-opening"), now: window.__seen().length }));
   if (!o.dead) check(name + ": only the backdrop until its code has run", !s.early.length && s.looks > 3, s);

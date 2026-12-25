@@ -8,6 +8,7 @@
 //  · changing it again and again leaves nothing behind in memory;
 //  · without the vehicles' file, or without 3D, the flat road is there and shows them.
 //   node tests/vehicles.mjs [ko]   Needs a browser, as tests/center.mjs does.
+// (v2.399.0) Its guest has met shells and has today's: the first ones ever bring a pop-up over the page (tests/bell.mjs looks at how they come).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs";
 const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), LANG = process.argv.includes("ko") ? "ko" : "en";
 let puppeteer, chromium;
@@ -25,7 +26,7 @@ async function page(o = {}){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({ width: 1200, height: 800 }); p.errs = []; p.on("pageerror", e => p.errs.push(e.message.slice(0, 200)));
   if (o.miss){ await p.setRequestInterception(true); p.on("request", q => o.miss.test(q.url()) ? q.abort() : q.continue()); }
   await p.evaluateOnNewDocument(pretendFirebase);
-  await p.evaluateOnNewDocument((lang, o) => { localStorage.setItem("tp_lang", lang); localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "turtle", description: "" }));
+  await p.evaluateOnNewDocument((lang, o) => { localStorage.setItem("tp_lang", lang); localStorage.getItem("tp_house_guest") || localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })), localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "turtle", description: "" }));
     for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"].forEach(f => { C.prototype[f] = function(){}; });
     if (o.flat){ const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function(k){ return /webgl/.test(k) ? null : g.apply(this, arguments); }; } }, LANG, o);
   await p.goto(base + "/fast-victorious.html?3d=always", { waitUntil: "load" });

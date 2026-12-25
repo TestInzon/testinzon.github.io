@@ -7,6 +7,7 @@
 // card does more than fade and settle in its own place; Play or a page change does more than
 // the plain fade; a tap on the new page is lost while the old one fades; or less motion gets it.
 // tests/run-all.sh runs it; without a browser it says NOT RUN (see center.mjs).
+// (v2.399.0) Its guest has met shells and has today's: the first ones ever bring a pop-up over the page (tests/bell.mjs looks at how they come).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 let puppeteer, chromium;
@@ -23,7 +24,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function home(o){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({ width: o.w, height: o.h, isMobile: o.w < 800, hasTouch: o.w < 800 });
   if (o.calm) await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-  await p.evaluateOnNewDocument((l, t) => { try { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); localStorage.setItem("rrgGuestProfile", '{"name":"Guest","avatarId":"turtle","description":""}'); } catch (e){}
+  await p.evaluateOnNewDocument((l, t) => { try { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); localStorage.getItem("tp_house_guest") || localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })), localStorage.setItem("rrgGuestProfile", '{"name":"Guest","avatarId":"turtle","description":""}'); } catch (e){}
     addEventListener("pagereveal", e => { window.TPV = { ran: !!e.viewTransition }; if (e.viewTransition) e.viewTransition.ready.then(() => { TPV.ready = true; TPV.parts = [...new Set(document.getAnimations().map(a => a.effect && a.effect.pseudoElement).filter(x => x && /view-transition/.test(x)))]; }, x => { TPV.skip = String(x); }); });
     addEventListener("click", e => { window.TPC = e.target.tagName + "." + e.target.className; if (sessionStorage.tpOnlyLook){ e.preventDefault(); e.stopImmediatePropagation(); } }, true); }, o.ko ? "ko" : "en", o.dark ? "dark" : "light");
   await p.goto(base + "/home.html", { waitUntil: "load" }); await sleep(900); return p;

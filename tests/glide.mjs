@@ -7,6 +7,7 @@
 // animation is left behind, the page scrolls by itself, typing or a second press during
 // the movement is lost, or a person who asked for less motion gets any.
 // tests/run-all.sh runs it; without a browser it says NOT RUN (see center.mjs).
+// (v2.399.0) Its guest has met shells and has today's: the first ones ever bring a pop-up over the page (tests/bell.mjs looks at how they come).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 let puppeteer, chromium;
@@ -55,7 +56,7 @@ function judge(name, f, dir){
 async function open(w, h, lang, theme, hash = "", calm = false){
   const ctx = await b.createBrowserContext(), p = await ctx.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(String(e).slice(0, 160)));
   await p.setViewport({ width: w, height: h, deviceScaleFactor: 1, isMobile: w < 800, hasTouch: w < 800 }); if (calm) await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-  await p.evaluateOnNewDocument((l, t) => { localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace of long names", avatarId: "koala", description: "Reads before sunrise, and once more after the last bus home, most days of the week" })); localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); }, lang, theme);
+  await p.evaluateOnNewDocument((l, t) => { localStorage.getItem("tp_house_guest") || localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })), localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace of long names", avatarId: "koala", description: "Reads before sunrise, and once more after the last bus home, most days of the week" })); localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); }, lang, theme);
   await p.goto(base + "/profile.html" + hash, { waitUntil: "domcontentloaded" }); await p.waitForFunction(() => typeof CARD_PARTS !== "undefined" && document.getElementById("profileName").textContent !== "Player", { timeout: 9000, polling: 100 }); await sleep(500); await p.evaluate(kit); return p;
 }
 async function walk(w, h, lang, theme){

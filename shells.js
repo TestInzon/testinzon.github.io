@@ -25,6 +25,9 @@
      chapter hidden and revealed, the daily gift from 5. Every number a player
      reads comes from P below: never write one into a text (the check looks).
 
+   · v2.399.0, the owner: "Maybe shells can be automatically collected when they open up 13 pages", and seen as they come:
+     "it flies over to their shells area", "increases the shells like one by one". No gift waits for a press any more.
+
      TPShells.round(o), verses(keys), review(o), chapter(c), badge(id), gift()
      TPShells.have(), owned(id), buy(id), wear(...), TPShells.line(el) and the news
    A page without app-common.js (Origin) hands in what is needed: TPShells.use(). */
@@ -245,7 +248,8 @@
       mark(h, c.day, 1);
     }
     else if (ev.type === "guest"){                     // what a guest had, brought along at sign-up
-      if (!first || !(num(ev.n) > 0)) return null;
+      if (!(num(ev.n) > 0)) return null;
+      if (!first) return joined(h, ev, c);
       ["gift", "rev", "wk", "week", "v", "ch", "keys", "told", "day"].forEach(function(k){ if (ev.house && ev.house[k] != null) h[k] = JSON.parse(JSON.stringify(ev.house[k])); });
       if (h.gift && ahead(h.gift.k, c.day)) h.gift = giftOf(h, c.day);
       if (h.gift) h.gift.at = c.stamp;
@@ -259,6 +263,9 @@
       if (h.gift && h.gift.k === c.day && !h.gift.x){ h.gift.x = 1; add("double", num(h.gift.a)); }
     }
     if (first && ev.type !== "guest" && parts.length) add("welcome", P.welcome);
+    return into(h, parts, note, first, c);
+  }
+  function into(h, parts, note, first, c){
     // Into the purse, never more than a day's worth; the rest comes with the next ones.
     var p = h.purse || { earned: 0, spent: 0, today: 0, dayAt: 0 };
     var newDay = first || (typeof p.dayAt === "number" && (c.now - p.dayAt > NEW_DAY + 5000 || p.dayAt - c.now > DAY));
@@ -271,6 +278,31 @@
     }
     if (want > got) h.owe = want - got; else delete h.owe;
     return { h: h, parts: parts, got: got, note: note, first: first };
+  }
+  /* v2.399.0: a guest who signs in to an account that has shells of its own keeps what they earned as well ("Sign in to
+     keep them", the page says, and until now they were dropped without a word). Nothing counts twice: no second
+     welcome, no second gift for a day, no verse the account was paid for, no more than a day allows. */
+  function joined(h, ev, c){
+    var g = ev.house || {}, key = "guest|" + num(g.born), n = num(ev.n) - P.welcome, d = h.day, gd = g.day && g.day.k === d.k ? g.day : {}, gg = g.gift || {}, mine = h.gift || {};
+    h.keys = Array.isArray(h.keys) ? h.keys : [];
+    if (h.keys.indexOf(key) >= 0) return null;
+    h.keys = h.keys.concat(key).slice(-20);
+    if (num(gg.k) && !ahead(gg.k, c.day)){
+      if (num(gg.k) === num(mine.k)) n -= num(gg.a) * (gg.x ? 2 : 1);
+      else if (num(gg.k) > num(mine.k)) h.gift = Object.assign({ n: giftStep(mine, gg.k), k: gg.k, at: c.stamp, a: num(gg.a) }, gg.x ? { x: 1 } : {});
+    }
+    h.v = h.v || {};
+    Object.keys(g.v || {}).forEach(function(k){
+      for (var i = 0; i < 40; i++){ var bit = Math.pow(2, i), has = Math.floor(num(h.v[k]) / bit) % 2 === 1; if (Math.floor(num(g.v[k]) / bit) % 2 !== 1) continue; if (has) n -= P.verse; else h.v[k] = num(h.v[k]) + bit; }
+    });
+    var top = function(x){ return Math.min(P.reviewMax, P.review * x); };
+    n -= P.solo * Math.max(0, num(d.solo) + num(gd.solo) - P.soloDay) + top(num(d.rv)) + top(num(gd.rv)) - top(num(d.rv) + num(gd.rv));
+    ["solo", "tog", "verse", "rv"].forEach(function(k){ if (num(gd[k])) d[k] = num(d[k]) + num(gd[k]); });
+    if (gd.done) d.done = 1;
+    Object.keys(g.week || {}).forEach(function(k){ mark(h, +k, num(g.week[k])); });
+    if (!h.rev && g.rev && !ahead(g.rev.d, c.day)) h.rev = copy(g.rev);
+    n = Math.max(0, Math.min(P.dayCap, n));
+    return into(h, n ? [{ k: "guest", n: n }] : [], "", false, c);
   }
   function buyCore(was, item, wear){
     var h = copy(was), cost = price(item), owned = h.owned = h.owned || {};
@@ -421,8 +453,7 @@
     popFoot: { en: "You can read this again in My house.", ko: "내 집에서 다시 읽을 수 있어요." },
     popRoom: { en: "My house is in the menu.", ko: "내 집은 메뉴에 있어요." },
     gToday: { en: "{n} shells for today", ko: "오늘의 조가비 {n}개" }, gTaken: { en: "{n} shells today", ko: "오늘 조가비 {n}개" },
-    gGet: { en: "Collect", ko: "받기" },
-    gHint: { en: "Finish a round today and it doubles.", ko: "오늘 라운드를 하나 끝내면 두 배가 돼요." },
+    gName: { en: "Daily gift", ko: "오늘의 선물" }, gWait: { en: "They come by themselves in a moment.", ko: "곧 저절로 들어와요." },
     gHintTaken: { en: "Finish a round today and get {n} more.", ko: "오늘 라운드를 하나 끝내면 {n}개를 더 받아요." },
     gWas2: { en: "Doubled, because you finished a round.", ko: "라운드를 끝내서 두 배가 됐어요." },
     gNext: { en: "Tomorrow: {n}.", ko: "내일은 {n}개예요." }, gSoon: { en: "Today's gift opens a little later.", ko: "오늘의 선물은 조금 뒤에 열려요." },
@@ -439,7 +470,7 @@
     h3: { en: "Get a new verse all right in a game, every word hidden", ko: "게임에서 모든 단어를 가리고 새 구절 다 맞히기" }, h3n: { en: "{verse} a verse", ko: "구절마다 {verse}개" },
     h6: { en: "Hide every word of a chapter in Origin, then reveal them all", ko: "Origin에서 한 장의 단어를 모두 가리고 전부 드러내기" }, h6n: { en: "{chapter}, once for each chapter", ko: "{chapter}개, 장마다 한 번" },
     h5: { en: "Earn an achievement, Origin's aside", ko: "업적 얻기 (Origin 업적은 빼고)" }, h5n: { en: "{badge}, and {one} for “We are one!”", ko: "{badge}개, “우리는 하나!”는 {one}개" },
-    h8: { en: "Open 13 Pages each day", ko: "매일 13 Pages 열기" }, h8n: { en: "{gift1}, up to {giftTop} for days in a row. A finished round doubles it", ko: "{gift1}개, 여러 날 이어 오면 {giftTop}개까지. 라운드를 끝내면 두 배" },
+    h8: { en: "Open 13 Pages each day", ko: "매일 13 Pages 열기" }, h8n: { en: "{gift1} by themselves, up to {giftTop} for days in a row. A finished round doubles them", ko: "{gift1}개가 저절로, 여러 날 이어 오면 {giftTop}개까지. 라운드를 끝내면 두 배" },
     hWin: { en: "Bots don't count as people, and winning gives nothing extra. In the typing games a round counts from {pct}% right.", ko: "봇은 사람 수에 들어가지 않고, 이겨도 더 받지 않아요. 말씀 게임에서는 {pct}% 이상 맞혀야 해요." },
     tryT: { en: "{n} shells to test with. They go before 13 Pages opens.", ko: "테스트용 조가비 {n}개예요. 13 Pages를 열기 전에 사라져요." },
     hRow: { en: "The week: a shell on each day you opened 13 Pages, a blue ring when you did your Reviews.", ko: "이번 주 표시: 13 Pages를 연 날은 조가비, 복습한 날은 파란 고리예요." },
@@ -465,7 +496,6 @@
     var bands = [.2, .36, .52, .68, .84].map(function(u){ return "M" + f(pt(T * u, .92)) + "Q" + f(pt(T * u - .2, .8)) + " " + f(pt(T * u - .26, .56)); }).join("");
     return '<g stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="' + outer + '" fill="#ff8a73"/><path d="' + bands + '" stroke="#ffe0cb" stroke-width="4.6"/><circle cx="' + (cx - 1) + '" cy="' + cy + '" r="11" fill="#ffb59f"/><path d="M' + line(-T * 1.45, 0) + '" stroke="#74283a" stroke-width="3.2"/><path d="' + mouth + '" fill="#fff3e4" stroke="#74283a" stroke-width="3"/><path d="' + outer + '" stroke="#74283a" stroke-width="3.6"/></g>';
   })();
-  if (root.document && document.documentElement.style.setProperty) document.documentElement.style.setProperty("--sh-pic", "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="5.5 -1 64 64">' + ICON + "</svg>") + "\")");
   function icon(cls){ return '<svg class="sh-ic' + (cls ? " " + cls : "") + '" viewBox="5.5 -1 64 64" aria-hidden="true">' + ICON + "</svg>"; }
 
   // ── Whose shells ──
@@ -495,22 +525,27 @@
     me = uid; heard = true; house = v || {}; write(CACHE + uid, house);
     var g = read(GUEST);
     tryShells(uid);
-    if (!house.purse && g && g.purse && onTest() && !hear.asked){ hear.asked = true; testing().then(function(f){   // a guest from before the reset brings nothing along
+    if (g && g.purse && onTest() && !hear.asked){ hear.asked = true; testing().then(function(f){   // a guest from before the reset brings nothing along
       if (!f) return; if (num(f.closed) && !(num(g.born) > num(f.closed))) write(GUEST, null); hear.sure = true; if (me === uid) hear(uid, house); }); }
-    else if (!house.purse && g && g.purse && !hear.moved && (hear.sure || !onTest())){ hear.moved = true; run({ type: "guest", n: balance(g), house: g }).then(function(r){ if (r){ write(GUEST, null); told(r); } }); }
-    else if (g && house.purse) write(GUEST, null);   // an account with shells of its own keeps those
+    else if (g && g.purse && !hear.moved && (hear.sure || !onTest())){
+      hear.moved = true; run({ type: "guest", n: balance(g), house: g }).then(function(r){
+        if (r || (me === uid && (house.keys || []).indexOf("guest|" + num(g.born)) >= 0)) write(GUEST, null);      // also when it had come along already and the page was left before this
+        if (r) told(r);
+      });
+    }
     waits.splice(0).forEach(function(f){ f(); });
     if (hear.due !== uid){ hear.due = uid; dueSend(uid); }
     if (house.purse && !house.told && !first) first = num(house.purse.earned);   // earned before, and never told what shells are
-    tell(); newsSoon();
+    tell(); newsSoon(); unseen(); come();
   }
   function known(){ mine(); return heard ? Promise.resolve() : new Promise(function(ok){ waits.push(ok); setTimeout(ok, 8000); }); }
 
   // ── 7,000 to test with (see mayTry) ──
   function testing(){ return fetch("testing.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }
+  function hub(){ return /(^|\/)(|(home|house|profile|friends|settings|account)\.html)$/.test(root.location.pathname); }   // not over a game or a sign-in
   function tryShells(uid){
-    var page = /(^|\/)(|(home|house|profile|friends|settings|account)\.html)$/.test(root.location.pathname), p = who();   // not over a game or a sign-in
-    if (!page || !onTest() || (house && house.test) || tryShells.at === uid || !p || !p.db) return;
+    var p = who();
+    if (!hub() || !onTest() || (house && house.test) || tryShells.at === uid || !p || !p.db) return;
     tryShells.at = uid;
     Promise.all([testing(), p.db.ref("users/" + uid + "/freshStart").once("value")]).then(function(a){
       var n = mayTry(a[0]);
@@ -563,7 +598,7 @@
     return chain;
   }
   /* the change itself; when the count grew, it comes out at the top right */
-  function pay(ev, u, answered){ var was = 0; return change(function(h, c){ was = balance(h); return apply(h, ev, c); }, u, answered).then(function(r){ if (r && r.got) drop(was, balance(r.h)); return r; }); }
+  function pay(ev, u, answered){ var was = 0; return change(function(h, c){ was = balance(h); return apply(h, ev, c); }, u, answered).then(function(r){ if (r && r.got) drop(was, balance(r.h), ev.type === "gift" ? r.got : 0); return r; }); }
   function run(ev){
     var p = who(), c = clock();
     if (!p || !p.uid || /^(gift|guest)$/.test(ev.type)) return pay(ev);
@@ -577,33 +612,107 @@
   // ── The count at the top right ──
   // v2.367.0: shells earned: the total comes out under the pill for a moment, counts up and goes back in. Its home is the
   // pill's window. Once for each time, together what came together; never over a round, typing, or anything that is open.
-  var due = null, dropT = 0, dropAt = null;
-  function drop(from, to){
-    if (from === to || document.body.classList.contains("house-page")) return;      // there the count stands in the room
-    due = { from: due ? due.from : from, to: to }; if (dropAt) return; clearTimeout(dropT); dropT = setTimeout(dropTick, 1100);
+  var due = null, dropT = 0, dropAt = null, UNSEEN_KEY = "tp_shells_unseen";
+  function atHome(){ return document.body.classList.contains("house-page"); }      // there the count stands in the room
+  function drop(from, to, gift){
+    if (from === to || (atHome() && !gift)) return;
+    due = { from: due ? due.from : from, to: to, gift: gift || (due ? due.gift : 0) };
+    if (due.gift && !atHome()) seen({ who: me, at: Date.now(), from: due.from, to: to, gift: due.gift });
+    if (dropAt) return; clearTimeout(dropT); dropT = setTimeout(dropTick, gift ? 500 : 1100);
   }
+  // The gift is in the account at once. Whoever goes on to another page before it was shown sees it there.
+  function seen(v){ try { if (v) sessionStorage.setItem(UNSEEN_KEY, JSON.stringify(v)); else sessionStorage.removeItem(UNSEEN_KEY); } catch(e){} }
+  function unseen(){
+    var v = null; try { v = JSON.parse(sessionStorage.getItem(UNSEEN_KEY) || "null"); } catch(e){}
+    if (!v || due || dropAt) return;
+    if (v.who !== me || atHome() || Date.now() - num(v.at) > 600000 || balance(mine()) < v.to) return seen(null);
+    due = { from: balance(mine()) - (v.to - v.from), to: balance(mine()), gift: v.gift }; clearTimeout(dropT); dropT = setTimeout(dropTick, 1100);
+  }
+  function windowOpen(){ return !!document.querySelector("#characterSheet:not([hidden]), .pp-panel.pp-open:not(.hidden), .tc-open, body.sb-drawer-open"); }
   function notNow(p){
-    var a = document.activeElement, open = "#characterSheet:not([hidden]), .pp-panel.pp-open:not(.hidden), .bell-pop, .tc-open";
+    var a = document.activeElement;     // the bell's list is a pp-panel too, and stays on the page when closed
     return document.hidden || !p || !p.getClientRects().length || busy() || (first && !(house || {}).told) || !!(root.TPBell && root.TPBell.quiet()) ||
-      !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !a.readOnly && !/^(checkbox|radio|range|button)$/.test(a.type)) || !!document.querySelector(open);
+      !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !a.readOnly && !/^(checkbox|radio|range|button)$/.test(a.type)) || windowOpen();
   }
   function still(){ try { return !Element.prototype.animate || root.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return true; } }
   function dropTick(){
     var p = document.getElementById("profileChipBtn"), d = due; if (!d) return;
-    if (first && !(house || {}).told){ due = null; return; }      // the one pop-up says it
-    if (notNow(p)){ dropT = setTimeout(dropTick, 700); return; }
-    due = null; var r = p.getBoundingClientRect(), box = document.createElement("div"), up = d.to >= d.from;
-    box.className = "sh-drop"; box.setAttribute("aria-hidden", "true");      // the line on the screen has said it already
-    box.innerHTML = "<div>" + icon() + "<b>" + fmt(still() ? d.to : d.from) + "</b><i>" + (up ? "+" : "\u2212") + fmt(Math.abs(d.to - d.from)) + "</i></div>";
-    box.style.top = Math.round(r.bottom + 4) + "px"; box.style.left = "0";
-    document.body.appendChild(box); box.style.left = Math.round(r.right + 12 - box.offsetWidth) + "px"; dropAt = box; var one = box.firstChild, away = function(){ box.remove(); dropAt = null; if (due) dropT = setTimeout(dropTick, 500); };
-    if (still()){ setTimeout(away, 3000); return; }
-    one.animate([{ transform: "translateY(-115%)" }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(.22,.61,.21,1)" });
-    count(one.querySelector("b"), d.from, d.to, 420);
-    setTimeout(function(){ one.animate([{ transform: "none" }, { transform: "translateY(-115%)" }], { duration: 240, easing: "cubic-bezier(.4,0,.7,.2)", fill: "forwards" }).onfinish = away; setTimeout(function(){ if (dropAt === box) away(); }, 600); }, 3000);
+    if (first && !(house || {}).told){ due = null; seen(null); letGo(); return; }      // the one pop-up says it
+    if (notNow(p)){ if (atHome()){ due = null; letGo(); } else dropT = setTimeout(dropTick, 700); return; }
+    due = null; seen(null);
+    if (d.gift) return giftComes(p, d);
+    var box = slideOut(p, d, still() ? d.to : d.from);
+    if (!still()) count(box.querySelector("b"), d.from, d.to, 420);
+    setTimeout(function(){ tuckIn(box); }, 3000);
   }
+  // The count, out from under the pill and back in. One at a time: dropAt
+  function slideOut(p, d, n){
+    var r = p.getBoundingClientRect(), box = document.createElement("div"), up = d.to >= d.from;
+    box.className = "sh-drop"; box.setAttribute("aria-hidden", "true");      // the line on the screen has said it already
+    box.innerHTML = "<div>" + icon() + "<b>" + fmt(n) + "</b><i>" + (up ? "+" : "\u2212") + fmt(Math.abs(d.to - d.from)) + "</i></div>";
+    box.style.top = Math.round(r.bottom + 4) + "px"; box.style.left = "0";
+    document.body.appendChild(box); box.style.left = Math.round(r.right + 12 - box.offsetWidth) + "px"; dropAt = box;
+    if (!still()) box.firstChild.animate([{ transform: "translateY(-115%)" }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(.22,.61,.21,1)" });
+    return box;
+  }
+  function tuckIn(box){
+    var away = function(){ if (!box.parentNode) return; box.remove(); if (dropAt === box) dropAt = null; if (due) dropT = setTimeout(dropTick, 500); };
+    if (still()) return away();
+    box.firstChild.animate([{ transform: "none" }, { transform: "translateY(-115%)" }], { duration: 240, easing: "cubic-bezier(.4,0,.7,.2)", fill: "forwards" }).onfinish = away; setTimeout(away, 600);
+  }
+  /* v2.399.0: the day's gift as it comes. A small shell with the amount shows itself, the count slides out, the shells
+     fly into it one after the other and each one makes it one more, quickly. In My house they fly into the count that
+     stands there. Nothing here can be pressed or is in the way of a press; whatever opens meanwhile ends it. */
+  var FLY = 460, held = null;
+  function giftComes(p, d){
+    var home = atHome(), token = document.createElement("div"), box = null, flying = [], over = false, calmly = still(), n = Math.max(1, Math.min(24, d.gift)), gap = Math.max(30, Math.min(75, 800 / n));
+    var goal = function(){ return home ? document.getElementById("hsHave") : box; };
+    var show = function(v){ var b = goal() && goal().querySelector("b"); if (b) b.textContent = fmt(v); };
+    var end = function(){ if (over) return; over = true; held = null; flying.forEach(function(f){ f.remove(); }); token.remove(); show(d.to); if (dropAt === token) dropAt = null; if (box) tuckIn(box); else if (due) dropT = setTimeout(dropTick, 500); };
+    var next = function(ms, f){ setTimeout(function(){ if (over) return; if (notNow(p)) return end(); f(); }, ms); };
+    token.className = "sh-token"; token.setAttribute("aria-hidden", "true"); token.innerHTML = icon() + "<b>+" + fmt(d.gift) + "</b><span>" + esc(w("gName")) + "</span>";
+    document.body.appendChild(token); dropAt = token; place(token, p); announce(w("gTaken", { n: d.gift }));
+    if (calmly){ if (!home) box = slideOut(p, d, d.to); else letGo(); sound(); setTimeout(end, 3000); return; }
+    token.animate([{ opacity: 0, transform: "translateY(12px) scale(.7)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: "cubic-bezier(.2,1.25,.35,1)" });
+    if (home) show(d.from);
+    next(620, function(){ if (!home) box = slideOut(p, d, d.from); });
+    next(1080, function(){
+      var to = goal() && goal().querySelector(".sh-ic"), a = token.querySelector(".sh-ic").getBoundingClientRect(), b = to && to.getBoundingClientRect(), landed = 0;
+      if (!b || !b.width || b.bottom < 0 || b.top > innerHeight) return end();      // the room has been scrolled away
+      var x = b.left + b.width / 2 - a.left - a.width / 2, y = b.top + b.height / 2 - a.top - a.height / 2;
+      var land = function(f){
+        f.remove(); if (over) return; if (notNow(p)) return end(); landed++; show(Math.round(d.from + (d.to - d.from) * landed / n)); if (landed === 1) sound();
+        to.animate([{ transform: "scale(1)" }, { transform: "scale(1.22)" }, { transform: "none" }], { duration: 150 });
+        if (landed === n) setTimeout(end, 1500);
+      };
+      for (var i = 0; i < n; i++) (function(i){
+        var f = document.createElement("div"), path = [], cx = x * (.12 + (i % 3) * .12), cy = y - 14;      // first up, clear of the amount, then across
+        for (var k = 0; k <= 8; k++){ var t = k / 8, u = 1 - t; path.push({ transform: "translate(" + (cx * 2 * u * t + x * t * t).toFixed(1) + "px," + (cy * 2 * u * t + y * t * t).toFixed(1) + "px) scale(" + (1 - .2 * t).toFixed(2) + ")", opacity: k ? 1 : 0 }); }
+        f.className = "sh-fly"; f.setAttribute("aria-hidden", "true"); f.innerHTML = icon(); f.style.left = a.left + "px"; f.style.top = a.top + "px"; f.style.width = f.style.height = a.width + "px";
+        flying.push(f); document.body.appendChild(f);
+        f.animate(path, { duration: FLY, delay: i * gap, easing: "cubic-bezier(.45,.05,.5,.95)", fill: "both" }).onfinish = function(){ land(f); };
+      })(i);
+      token.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.8)" }], { duration: 220, delay: (n - 1) * gap, fill: "forwards", easing: "ease-in" });
+      setTimeout(end, n * gap + FLY + 2600);      // whatever happens: nothing stays behind
+    });
+  }
+  // Under the count it flies to, in the middle, and where no button, link or field stands
+  function place(el, p){
+    var room = atHome() && document.getElementById("hsView"), v = room && room.getBoundingClientRect(), top = v && v.height ? v.top + v.height * .54 : /* over the room, clear of the face */ p.getBoundingClientRect().bottom + 56, W = el.offsetWidth, H = el.offsetHeight, x = Math.round((innerWidth - W) / 2), y = top, free = function(y){
+      return [[0, 0], [.5, 0], [1, 0], [0, 1], [.5, 1], [1, 1], [.5, .5]].every(function(q){ return !document.elementsFromPoint(x + W * q[0], y + H * q[1]).some(function(e){ return e.closest && e.closest("button, a, input, select, textarea, label, [role=button]"); }); }); };
+    for (var i = 0; i < 16 && y + H < innerHeight * .8; i++, y += 24) if (free(y)) break;
+    if (!free(y)) y = top;
+    el.style.left = x + "px"; el.style.top = Math.round(y) + "px";
+  }
+  function announce(text){
+    var el = document.getElementById("shSay"); if (!el){ el = document.createElement("div"); el.id = "shSay"; el.className = "sh-only"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.textContent = ""; setTimeout(function(){ el.textContent = text; }, 80);
+  }
+  // My house's own count waits until the shells are there
+  function letGo(){ var l = held; held = null; (l || []).forEach(function(x){ count(x[0], x[1], x[2], 0); }); }
   // a number on its way to another one
   function count(el, from, to, wait){
+    if (held && el.closest("#hsHave")){ held.push([el, from, to]); el.textContent = fmt(from); return; }
     if (still() || from === to){ el.textContent = fmt(to); return; }
     var ms = Math.min(900, 420 + Math.abs(to - from) * 6), at = 0, mine = el._go = {};
     el.textContent = fmt(from);
@@ -652,6 +761,7 @@
   // the two typing games: a new round, an empty line
   document.addEventListener("DOMContentLoaded", function(){
     paintGift();   // from what this device remembers, before the account has loaded
+    come();
     var st = document.getElementById("stageRoot");
     if (st && root.MutationObserver) new MutationObserver(function(m){ var s = st.dataset.stage || ""; if (/round|countdown/.test(s) && m[0].oldValue !== s) clear(); }).observe(st, { attributes: true, attributeOldValue: true, attributeFilter: ["data-stage"] });
   });
@@ -674,7 +784,7 @@
   function popTick(){
     if (pop){ if (root.TPBackdrop && root.TPBackdrop.gone()) popClose(false); return; }
     if (!first || (house || {}).told){ clearInterval(popTimer); popTimer = null; return; }
-    if (busy()){ calm = 0; return; }
+    if (busy() || windowOpen()){ calm = 0; return; }      // v2.399.0: nor over a window somebody has just opened
     if (!calm){ calm = Date.now(); return; }
     if (Date.now() - calm >= 1600) popShow();
   }
@@ -724,14 +834,14 @@
   }
   function giftHTML(){
     var h = mine(), c = clock(), g = giftNow(h, c), next = P.gift[Math.min(P.gift.length - 1, g.step)], title, hint;
-    if (g.open){ title = w("gToday", { n: g.n }); hint = g.done ? w("gWas2") : w("gHint"); }
+    if (g.open){ title = w("gToday", { n: g.n }); hint = w("gWait"); }
     else if (g.taken){
       title = w("gTaken", { n: g.a * (g.doubled ? 2 : 1) });
       hint = g.doubled ? w("gWas2") + " " + w("gNext", { n: next }) : w("gHintTaken", { n: g.a });
     } else { title = w("gToday", { n: g.n }); hint = w("gSoon"); }
     if (g.taken){ var up = giftStep(h.gift, c.day + 1); if (g.doubled) hint = w("gWas2") + " " + w("gNext", { n: P.gift[up] }); }
     return '<div class="sh-gift">' + icon("sh-mid") + '<div class="sh-gift-t"><h2>' + esc(title) + "</h2>" + "<p>" + esc(hint) + "</p>" + "</div>" +
-      (g.open ? '<button type="button" class="primary" data-shells-get>' + esc(w("gGet")) + "</button>" : '<span class="sh-done tp-ic tp-ic-check" aria-hidden="true"' + (g.taken ? "" : " hidden") + "></span>") + "</div>" + weekHTML(h, c);
+      '<span class="sh-done tp-ic tp-ic-check" aria-hidden="true"' + (g.taken ? "" : " hidden") + "></span></div>" + weekHTML(h, c);
   }
   // The room on the door: the picture My house took last, as long as it still shows what is worn; else the room as it came
   var PIC = "tp_house_pic";
@@ -746,16 +856,14 @@
      Home, "a notification area that can be expanded to see this interactive view"):
        <div data-shells-day></div>          today's gift and the week
        <div data-shells-day="door"></div>   the same with My house's door: in the bell's list (bell.js, v2.318.0),
-     where today's shells are said and collected on every page. <html data-gift> while
-     they can be: My house in the menu shows a shell (shells.css). */
+     where today's shells are said on every page. They come by themselves (v2.399.0). */
   function dayHTML(kind){
     var day = '<div class="sh-day">' + giftHTML() + "</div>";
     return kind === "door" ? day + doorHTML() : day;
   }
   function paintGift(){
     if (taking) return;
-    var p = who(), boot = root.__rrgBoot || {}, on = !!(p && (p.uid || p.guest)) || !!(boot.account || boot.guest), d = document.documentElement;
-    if (on && (heard || house) && giftNow(mine(), clock()).open) d.setAttribute("data-gift", ""); else d.removeAttribute("data-gift");
+    var p = who(), boot = root.__rrgBoot || {}, on = !!(p && (p.uid || p.guest)) || !!(boot.account || boot.guest);
     [].forEach.call(document.querySelectorAll("[data-shells-day]"), function(el){
       var html = on ? dayHTML(el.getAttribute("data-shells-day")) : "";
       if (el._sh !== html){ el._sh = html; el.innerHTML = html; }
@@ -763,17 +871,29 @@
     });
     [].forEach.call(document.querySelectorAll("[data-shells-count]"), function(el){ var n = fmt(balance(mine())); if (el.textContent !== n) el.textContent = n; });
   }
-  function take(btn){
-    if (taking) return; taking = true;
-    btn.disabled = true;
-    var el = btn.closest("[data-shells-day]"), again = btn === document.activeElement;
+  /* v2.399.0, the owner: "automatically collected when they open up 13 pages in case they forget to like click on the
+     notification and press collect". As soon as the account's own data is there (never from what the device remembers,
+     so a slow line or a second device cannot pay twice or lose the days in a row), the page is looked at and nobody is
+     in a round. The very first one brings the pop-up that explains shells, so that one comes on Home and the pages around it, never into a game. */
+  var tries = 0, triedAt = 0, comeT = 0;
+  function canCome(){
+    var p = document.getElementById("profileChipBtn");
+    return heard && !document.hidden && !document.prerendering && !!p && p.getClientRects().length > 0 && !(root.TPBell && root.TPBell.quiet()) && (!!(house || {}).purse || hub());
+  }
+  function come(){
+    clearTimeout(comeT); if (taking) return;
+    var p = who(), some = !!(p && (p.uid || p.guest)), h = mine();
+    if (some && heard && !giftNow(h, clock()).open){ tries = 0; return; }      // here already, or not yet open: newDay looks again
+    if (!some || !canCome() || Date.now() - triedAt < 20000){ if (some || ++tries < 60) comeT = setTimeout(come, 1000); return; }
+    taking = true; triedAt = Date.now(); if (atHome() && !still()) held = [];
     run({ type: "gift" }).then(function(r){
-      var today = (el || document).querySelector(".sh-week .today i");
-      if (r){ sound(); if (r.first && r.got) first = r.got; if (today) today.classList.add("sh-land"); }
-      setTimeout(function(){ taking = false; paintGift(); newsSoon(); if (again && el && document.contains(el)){ el.tabIndex = -1; el.focus({ preventScroll: true }); } }, r ? 420 : 0);
+      taking = false;
+      if (!r || r.first || !r.got) letGo();
+      if (r && r.first && r.got) first = r.got;
+      tell(); newsSoon();
+      if (r) [].forEach.call(document.querySelectorAll(".sh-week .today i"), function(i){ i.classList.add("sh-land"); }); else come();
     });
   }
-  document.addEventListener("click", function(ev){ var b = ev.target.closest && ev.target.closest("[data-shells-get]"); if (b) take(b); });
   document.addEventListener("tp-lang-change", function(){ paintLines(); paintGift(); });
   // a new day under an open page: also when the page has been in front all along (v2.374.0)
   var wasOpen = null;
@@ -781,7 +901,7 @@
     if (document.hidden || taking) return;
     var p = who(), now = !!(p && (p.uid || p.guest)) && (heard || !!house) && giftNow(mine(), clock()).open;
     if (wasOpen !== null && wasOpen !== now) tell(); else paintGift();
-    wasOpen = now;
+    wasOpen = now; come();
   }
   document.addEventListener("visibilitychange", newDay);
   setInterval(newDay, 30000);

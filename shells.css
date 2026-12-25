@@ -32,20 +32,15 @@
 .sh-pop .note{ margin:12px 0 0; text-align:center; }
 
 /* ── Today's gift and the week: My house, the bell's list ── */
-:root{ --sh-pic:none; }   /* the drawing itself: shells.js */
 [data-shells-day][hidden]{ display:none; }
 [data-shells-day]:focus{ outline:none; }
 [data-shells-day="door"]{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:16px 20px; align-items:center; }
-/* a gift is waiting: a shell on My house in the menu */
-.sb-item[href$="house.html"]::after{ content:""; display:none; flex:none; background:var(--sh-pic) center / contain no-repeat; }
-html[data-gift] .sb-item[href$="house.html"]::after{ display:block; width:24px; height:24px; margin-left:auto; }
 html .pp-house{ display:flex; align-items:center; } .pp-house .sh-count{ margin-left:auto; }
 .sh-day{ min-width:0; }
 .sh-gift{ display:flex; align-items:center; gap:12px; }
 .sh-gift-t{ flex:1; min-width:0; }
 .panel .sh-gift h2, .sh-gift h2{ margin:0; font-size:1.12rem; line-height:1.3; }
 .sh-gift p{ margin:2px 0 0; font-size:.9rem; line-height:1.4; color:var(--ink-mid); text-wrap:pretty; }
-.sh-gift button{ flex:none; min-width:86px; }
 .sh-done{ flex:none; width:26px; height:26px; }
 .sh-week{ list-style:none; display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px; margin:14px 0 0; padding:0; text-align:center; }
 .sh-week li{ display:flex; flex-direction:column; align-items:center; gap:4px; font-size:.78rem; font-weight:600; color:var(--ink-light); }
@@ -84,3 +79,13 @@ img[src*="#wear="]{ visibility:hidden; }
 .sh-drop .sh-ic{ width:25px; height:25px; }
 .sh-drop i{ font-style:normal; font-weight:700; font-size:.88rem; color:#17775A; }
 html[data-theme="dark"] .sh-drop i{ color:#5FD3A8; }
+/* v2.399.0: the day's gift as it comes (shells.js, giftComes): a small shell with the amount, then its shells on their way into the count. Never in the way of a press */
+.sh-token, .sh-fly{ position:fixed; z-index:70; pointer-events:none; }
+.sh-token{ display:flex; align-items:center; gap:8px; width:max-content; max-width:calc(100vw - 24px); box-sizing:border-box; min-height:48px; padding:0 18px 0 13px; border-radius:999px; background:var(--pill-bg, #fff); color:var(--ink, #101418); box-shadow:0 2px 5px rgba(16,42,80,.14), 0 8px 22px rgba(16,42,80,.2); font-weight:700; white-space:nowrap; }
+.sh-token .sh-ic{ width:32px; height:32px; }
+[data-theme="dark"] .sh-token{ box-shadow:0 0 0 1px var(--border-strong), 0 8px 22px rgba(0,0,0,.4); }
+.sh-token b{ font-size:1.2rem; font-variant-numeric:tabular-nums; }
+.sh-token span{ font-size:.92rem; font-weight:600; color:var(--ink-mid, #3D4C5C); }
+.sh-fly{ will-change:transform; }
+.sh-fly .sh-ic{ display:block; width:100%; height:100%; }
+.sh-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

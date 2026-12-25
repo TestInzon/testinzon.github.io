@@ -16,6 +16,7 @@
 // movement would be wrong there, add a line to ALLOWED with the reason.
 // Not reached here: signed-in views and lobbies (they need the server); check-v22280 holds their
 // marks. "node tests/swaps.mjs review" looks at one page, "all" at every size. tests/run-all.sh runs it; without a browser it says NOT RUN (see center.mjs).
+// (v2.399.0) Its guest has met shells and has today's: the first ones ever bring a pop-up over the page (tests/bell.mjs looks at how they come).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { kit } from "./swap-kit.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ALLOWED = [
@@ -44,7 +45,7 @@ const PLAN = { rrgGuestReview: JSON.stringify({ v: 1, r: { "1:1": { b: 1, d: day
 async function open(url, o, steps, ls){
   const c = await b.createBrowserContext(), p = await c.newPage(); p.shut = () => c.close().catch(() => 0); await p.setViewport({ width: o.w, height: o.h, isMobile: o.w < 800, hasTouch: o.w < 800 });
   if (o.calm) await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-  await p.evaluateOnNewDocument((l, t, ls, guest) => { try { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); if (guest) localStorage.setItem("rrgGuestProfile", '{"name":"Guest","avatarId":"turtle","description":""}'); for (const k in ls) localStorage.setItem(k, ls[k]); } catch (e){}
+  await p.evaluateOnNewDocument((l, t, ls, guest) => { try { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); if (guest) localStorage.getItem("tp_house_guest") || localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })), localStorage.setItem("rrgGuestProfile", '{"name":"Guest","avatarId":"turtle","description":""}'); for (const k in ls) localStorage.setItem(k, ls[k]); } catch (e){}
     addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[href]"); if (a && !/^#/.test(a.getAttribute("href"))) e.preventDefault(); }, true); }, o.ko ? "ko" : "en", o.dark ? "dark" : "light", ls || {}, !/index/.test(url));
   await p.goto(base + url, { waitUntil: "load" }); await sleep(500); for (const s of steps || []){ await p.evaluate(q => /^js:/.test(q) ? (0, eval)(q.slice(3)) : document.querySelector(q).click(), s); await sleep(650); } await p.evaluate(kit); return p;
 }

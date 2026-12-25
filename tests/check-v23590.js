@@ -51,9 +51,9 @@ check("...and the room gives way only once that face is there", /f\._ready = key
 // v2.367.0: the count under the pill
 {
   const d = sh.slice(sh.indexOf("  function drop("), sh.indexOf("  // a number on its way"));
-  check("the count waits for a round, typing, windows and the one pop-up", ["document.hidden", "busy()", "TPBell.quiet()", "INPUT|TEXTAREA", ".pp-panel.pp-open", ".bell-pop", "#characterSheet", "(house || {}).told"].every(x => d.includes(x)));
-  check("not in My house, where the count stands in the room", /classList\.contains\("house-page"\)\) return/.test(d) && /T\.count\(/.test(ho));
-  check("still for whoever asked for less movement, and said only once to a screen reader", /if \(still\(\)\)\{ setTimeout\(away, 3000\)/.test(d) && /aria-hidden", "true"/.test(d));
+  check("the count waits for a round, typing, windows and the one pop-up", ["document.hidden", "busy()", "TPBell.quiet()", "INPUT|TEXTAREA", ".pp-panel.pp-open", "#characterSheet", "(house || {}).told"].every(x => d.includes(x)) && !/pp-open[^"]*\.bell-pop/.test(d));
+  check("not in My house, where the count stands in the room", /\(atHome\(\) && !gift\)\) return/.test(d) && /T\.count\(/.test(ho));
+  check("still for whoever asked for less movement, and said only once to a screen reader", /slideOut\(p, d, still\(\) \? d\.to : d\.from\)/.test(d) && /if \(!still\(\)\) count\(/.test(d) && /aria-hidden", "true"/.test(d));
 }
 
 // 5. In 3D: all twenty, worn by the same rules, light enough for ten in a race

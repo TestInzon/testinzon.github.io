@@ -4,6 +4,7 @@
 // RRG.showEnding do its work and measures. Fails if the podium or its last line lies under the bar at the top, the
 // Leave button, the chat button or the edge of the screen; if somebody who scrolls is pulled back; or if a page opens
 // a podium without RRG.showEnding. tests/run-all.sh runs it; without a browser it says NOT RUN.
+// (v2.399.0) Its guest has met shells and has today's: the first ones ever bring a pop-up over the page (tests/bell.mjs looks at how they come).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 let puppeteer, chromium;
@@ -35,7 +36,7 @@ const look = () => { const B = e => { const r = e.getBoundingClientRect(); retur
   return { stage: s, line: l, over, out: s[1] < 0 || s[3] > innerHeight, floats: document.querySelectorAll(".leave-wrap:not([hidden]), .sd-chat-pill:not([hidden]), .rd-bar:not([hidden])").length }; };
 const jobs = []; for (const f of ["fast-victorious.html", "stamp.html", "impostor.html"]) for (const solid of f[0] === "i" ? [true] : [true, false]) for (const lang of ["en", "ko"]) jobs.push([f, solid, lang]);
 await Promise.all([...Array(4)].map(async () => { let j; while ((j = jobs.shift())){ const [f, solid, lang] = j, c = await b.createBrowserContext(), p = await c.newPage(); 
-  await p.evaluateOnNewDocument(l => { localStorage.setItem("tp_lang", l); localStorage.setItem("rrgGuestProfile", '{"name":"Guest","avatarId":"turtle","description":""}'); }, lang);
+  await p.evaluateOnNewDocument(l => { localStorage.setItem("tp_lang", l); localStorage.getItem("tp_house_guest") || localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })), localStorage.setItem("rrgGuestProfile", '{"name":"Guest","avatarId":"turtle","description":""}'); }, lang);
   await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]); await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true }); await p.goto(base + "/" + f, { waitUntil: "load" }); await sleep(900);
   for (const [w, h] of SIZES){ await p.setViewport({ width: w, height: h, isMobile: w < 1100, hasTouch: w < 1100 }); await p.evaluate(stand, solid); await sleep(850); const r = await p.evaluate(look), n = f + " " + lang + (solid ? " 3D " : " drawn ") + w + "x" + h; check(n, !r.over.length && !r.out, r); if (f[0] !== "i") check(n + ": the floating buttons were there", r.floats >= 1, r.floats); }
   // turned while it stands; and a hand that has scrolled is left alone

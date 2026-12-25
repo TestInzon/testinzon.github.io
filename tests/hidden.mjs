@@ -10,6 +10,7 @@
 // page is taller, if those words have another size, weight, color or number of lines, if a
 // tab's title differs, or if a card or a name stays in view when the round moves on.
 // node tests/hidden.mjs [--all] [--save dir]. Needs a browser, as tests/center.mjs does.
+// (v2.399.0) Its guest has met shells and has today's: the first ones ever bring a pop-up over the page (tests/bell.mjs looks at how they come).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), ALL = process.argv.includes("--all"), SAVE = process.argv.includes("--save") ? process.argv[process.argv.indexOf("--save") + 1] : "";
 let puppeteer, chromium;
@@ -32,7 +33,7 @@ async function open(o, card){
   await p.evaluateOnNewDocument(o => { const gc = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function(k){ return /webgl/.test(k) ? null : gc.apply(this, arguments); };   // the 3D film knows no role (check-v22210)
     const into = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function(x){ into.call(this, Object.assign({}, x, { behavior: "instant" })); };
     const at = 1798200000000; Date.now = () => at; let s = 7; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647;
-    localStorage.setItem("tp_lang", o.lang); localStorage.setItem("tp_theme", o.theme); localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Mia", avatarId: "turtle", description: "" })); }, o);
+    localStorage.setItem("tp_lang", o.lang); localStorage.setItem("tp_theme", o.theme); localStorage.getItem("tp_house_guest") || localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })), localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Mia", avatarId: "turtle", description: "" })); }, o);
   await p.goto(base + "/impostor.html", { waitUntil: "load" }); await sleep(700);
   await p.evaluate((o, card, css) => {
     const s = document.createElement("style"); s.textContent = css; document.head.appendChild(s);

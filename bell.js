@@ -45,7 +45,7 @@
     var out = [], seen = s.seen || {}, add = function(o){ o.fresh = o.keys.some(function(k){ return !seen[k]; }) && !o.calm; out.push(o); };
     if (s.account) latest(s.invites).forEach(function(p){ add({ kind: "invite", id: p[0], keys: [key("i", p[0], p[1].ts)], who: p[1].from || "", game: p[1].game || "showdown", ts: num(p[1].ts), people: true }); });
     if (s.account) latest(s.requests).forEach(function(p){ add({ kind: "request", id: p[0], keys: [key("f", p[0], p[1].ts)], who: p[1].name || "", info: p[1].info, ts: num(p[1].ts), people: true }); });
-    if (s.gift) add({ kind: "shells", id: "shells", keys: [key("g", s.day)], gift: s.gift, calm: !s.gift.open || !s.gift.known });
+    if (s.gift) add({ kind: "shells", id: "shells", keys: [key("g", s.day)], gift: s.gift, calm: true });      // v2.399.0: they come by themselves and show it: no dot
     if (s.due > 0) add({ kind: "review", id: "review", keys: [key("r", s.day)], n: s.due });
     if (s.account && s.ach){
       var got = latest(s.ach).filter(function(p){ return p[1].ts && s.now - p[1].ts < KEEP; });
@@ -256,7 +256,7 @@
     // the line is the head of the card that opens under it, in the card's own words (shells.js), so nothing stands there twice
     var card = rows.shellsshells && rows.shellsshells.li.querySelector(".sh-gift"), say = function(q){ var e = card && card.querySelector(q); return e ? esc(e.textContent) : ""; };
     return '<button type="button" class="bell-go" data-bell="fold" aria-expanded="' + unfolded + '" aria-controls="bellShells">' + pic(i) + text((say("h2") || w("shells")) + ic("right"), say("p")) + "</button>" +
-      (i.gift.open ? '<button type="button" class="primary bell-get" data-shells-get>' + esc(root.TPShells.words("gGet")) + "</button>" : i.gift.taken ? '<span class="sh-done tp-ic tp-ic-check" aria-hidden="true"></span>' : "");
+      (i.gift.taken ? '<span class="sh-done tp-ic tp-ic-check" aria-hidden="true"></span>' : "");
   }
   function link(href, i, a, b){ return '<a class="bell-go" href="' + href + '">' + pic(i) + text(a, b) + ic("right") + "</a>"; }
   // Rows keep their place while the list is open: what is answered or gone says so where it stood, so nothing moves under a finger.

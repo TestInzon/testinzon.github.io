@@ -5,6 +5,7 @@
 // times a second (somebody's line drops, a note is written, the points arrive late), and
 // fails when anything that lands does so twice, or when somebody's badge doesn't land at all.
 // tests/run-all.sh runs it. Needs a browser like tests/center.mjs; says NOT RUN without one.
+// (v2.399.0) Its guest has met shells and has today's: the first ones ever bring a pop-up over the page (tests/bell.mjs looks at how they come).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 let puppeteer, chromium;
@@ -18,7 +19,7 @@ await new Promise(f => srv.listen(0, "127.0.0.1", f)); const base = "http://127.
 const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", args: ["--no-sandbox", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
 let pass = 0, fail = 0; const check = (n, ok, x = "") => { if (ok) pass++; else { fail++; console.log("  ✗ " + n + " " + x); } };
 const open = async (f, w, still) => { const c = await b.createBrowserContext(), p = await c.newPage(); await p.setViewport({ width: w, height: 844, isMobile: w < 800, hasTouch: w < 800 }); if (still) await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-  await p.evaluateOnNewDocument(() => { localStorage.setItem("tp_lang", "en"); localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "dolphin", description: "" })); });
+  await p.evaluateOnNewDocument(() => { localStorage.setItem("tp_lang", "en"); localStorage.getItem("tp_house_guest") || localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })), localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "dolphin", description: "" })); });
   await p.goto(base + "/" + f, { waitUntil: "load" }); await new Promise(r => setTimeout(r, 1500));
   await p.evaluate(() => { window.__l = {}; document.addEventListener("animationstart", e => { const a = e.target.getAnimations({ subtree: true }).find(a => a.animationName === e.animationName); if (a && a.effect.getTiming().iterations === Infinity) return;
       const o = e.target.closest("[data-title-for],[data-pid],[data-player-row],[title],tr,[id]"), at = o && (o.getAttribute("data-title-for") || o.getAttribute("data-pid") || o.getAttribute("data-player-row") || o.title || (o.tagName === "TR" ? "row" + o.rowIndex + e.target.cellIndex : o.id)), k = e.animationName + " on " + (o && o.closest("#recapYou") ? "you:" : "") + at; __l[k] = (__l[k] || 0) + 1; }, true);

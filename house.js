@@ -178,9 +178,7 @@
   function paint(){
     if (!RRG.identity() && !rrgCachedIdentity()) return;
     if (avatar() !== who){ who = avatar(); pick = { garage: "", wardrobe: "", col: "" }; asking = ""; }
-    // a shell to collect comes first; else what stands in the room
-    if (!tab) T.repaint();
-    if (!tab) tab = /^#(garage|wardrobe|badges|shells)$/.test(location.hash) ? location.hash.slice(1) : document.documentElement.hasAttribute("data-gift") ? "shells" : "garage";
+    if (!tab) tab = /^#(garage|wardrobe|badges|shells)$/.test(location.hash) ? location.hash.slice(1) : "garage";
     if (!pick.garage) pick.garage = wornRide();
     if (!pick.wardrobe) hold(top());
     $("houseLoading").classList.add("hidden"); $("houseWrap").classList.remove("hidden");

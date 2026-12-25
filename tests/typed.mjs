@@ -5,6 +5,7 @@
 // spoken word stays in the box, or when a typed one is stopped or remarked on. The rules themselves are
 // tried with invented hands in tests/check-v23690.js; what a real phone's voice sends, only a phone shows.
 //   node tests/typed.mjs [ko]   Needs a browser, as tests/center.mjs does.
+// (v2.399.0) Its guest has met shells and has today's: the first ones ever bring a pop-up over the page (tests/bell.mjs looks at how they come).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs";
 const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 let puppeteer, chromium;
@@ -23,7 +24,7 @@ let queue = Promise.resolve(); const alone = f => { const turn = queue.then(f); 
 async function round(lang, view, name){
   const ctx = await b.createBrowserContext(); await ctx.overridePermissions(base, ["clipboard-read", "clipboard-write", "clipboard-sanitized-write"]).catch(() => {});
   const p = await ctx.newPage(), errs = []; await p.setViewport(view); p.on("pageerror", e => errs.push(e.message.slice(0, 160))); await p.evaluateOnNewDocument(pretendFirebase);
-  await p.evaluateOnNewDocument(l => { try { localStorage.setItem("tp_lang", l); localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "turtle", description: "" })); } catch(e){} }, lang);
+  await p.evaluateOnNewDocument(l => { try { localStorage.setItem("tp_lang", l); localStorage.getItem("tp_house_guest") || localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })), localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "turtle", description: "" })); } catch(e){} }, lang);
   await p.goto(base + "/fast-victorious.html", { waitUntil: "load" }); const say = lang + " " + name + ": ";
   await p.waitForFunction(() => typeof sdSoloStart === "function" && typeof mpState !== "undefined", { timeout: 20000 }); await sleep(800);
   await p.evaluate(() => { const s = document.createElement("style"); s.textContent = "html{scroll-behavior:auto!important}"; document.head.append(s); RRG.toast = (f => function(m){ (window.__said = window.__said || []).push(m); return f.apply(this, arguments); })(RRG.toast); });

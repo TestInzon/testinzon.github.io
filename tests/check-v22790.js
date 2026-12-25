@@ -49,7 +49,7 @@ let k = 0; const round = (o = {}) => Object.assign({ type: "round", key: "r" + +
 // 4. A day's limit, and the very first time
 { let h = old(), r, sum = 0; for (let i = 0; i < 30; i++){ r = go(h, { type: "badge", id: "b" + i }, D0); h = r.h; sum += r.got; } check("never more than " + P.dayCap + " a day", sum === P.dayCap, sum); check("what is over comes the next day", h.owe === 200 && go(h, round(), D0 + 1).got === 205, h.owe);
   r = go({}, { type: "gift" }, D0); check("a welcome gift the first time, once", r.got === 5 + P.welcome && r.first && !go(r.h, round(), D0).first);
-  const guest = go(go({}, { type: "gift" }, D0).h, round(), D0).h; r = go({}, { type: "guest", n: C.balance(guest), house: guest }, D0); check("a guest's shells come along, no second welcome", r.got === C.balance(guest), r.got); check("only to an account that has none", go(old(), { type: "guest", n: 50, house: guest }, D0).none); }
+  const guest = go(go({}, { type: "gift" }, D0).h, round(), D0).h; r = go({}, { type: "guest", n: C.balance(guest), house: guest }, D0); check("a guest's shells come along, no second welcome", r.got === C.balance(guest), r.got); const late = go(old(), { type: "guest", n: C.balance(guest), house: guest }, D0); check("also to an account that has shells already, without a second welcome (v2.399.0)", late.got === C.balance(guest) - P.welcome && late.parts.every(p => p.k === "guest"), late.parts); }
 // 5. Spending
 { check("prices as agreed", ["v-skateboard", "v-hoverboard", "v-motorbike", "v-glider"].map(C.price).join() === "300,600,600,1200" && C.price("c-koala-sun") === 40);
   check("nothing else can be bought", ["v-car", "c-koala-lav", "c-chick-sun", "v-glider-x", "", "x-1", "__proto__"].every(x => C.price(x) === 0));
@@ -80,7 +80,7 @@ check("a line of its own for each vehicle", Object.keys(C.RIDES).concat("car").e
 check("the way in: the menu (Origin's too), the window at the top right, the bell, the profile", !/shellsPanel|data-shells-day/.test(read("home.html")) && /item\("house\.html"/.test(app) && /class="sb-item" href="house\.html"/.test(read("origin.html")) && /data-shells-day="door"/.test(read("bell.js")) && /house\.html/.test(read("profile.html")) && /href="house\.html"/.test(app));
 check("bots are never company", /!ps\[id\]\.isBot/.test(read("fast-victorious.html")) && /isBot\); \}\) \}\)|isBot; \}\) \}\)/.test(read("impostor.html")));
 // 8. The one pop-up
-check("once for the account, never over a round", /if \(!first \|\| \(house \|\| \{\}\)\.told\)/.test(sh) && /if \(busy\(\)\)/.test(sh) && /told = 1|told: 1/.test(sh));
+check("once for the account, never over a round", /if \(!first \|\| \(house \|\| \{\}\)\.told\)/.test(sh) && /if \(busy\(\) \|\| windowOpen\(\)\)/.test(sh) && /told = 1|told: 1/.test(sh));
 // v2.296.0: the eyes, free: every picture there, the same six everywhere, kept by the person and never by the house
 const ch3 = read("characters3d.js"), eyes = C.EYES, gone = [];
 IDS.forEach(id => [""].concat(C.COLS[id].map(c => "-" + c)).forEach(c => eyes.forEach(e => { if (!has(`avatars/looks/${id}${c}-${e}.webp`)) gone.push(id + c + "-" + e); }))); check("a picture for each character, colour and eye", eyes.length === 6 && !gone.length, gone.slice(0, 5));

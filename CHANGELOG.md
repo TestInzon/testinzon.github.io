@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.399.0] — 2026-12-26 AEDT — The day's shells come by themselves
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "Maybe shells can be automatically collected when they open up 13 pages in case they forget to like click on the notification and press collect", "it flies over to their shells area", "increases the shells like one by one", "it should rapidly count up". **Files:** shells.js, shells.css, bell.js, bell.css, house.js, SHELL-SPEC.md, tests/check-v23990.js, tests/bell.mjs, tests/check-v22790.js, tests/check-v23180.js, tests/check-v23590.js, leave-seat.js, and the guests of the other browser checks, who now have met shells already. No Firebase change.
+
+- **No press any more.** The first time somebody opens 13 Pages each day, the day's shells come by themselves, on every page with the photo at the top right, for accounts and guests. Same amounts as before, and a finished round still doubles them.
+- **Seen as they come.** A small shell with the amount shows itself, the count slides out from under the photo, the shells fly into it and each makes the number one more, quickly; then it tucks away. In My house they fly into the count that stands in the room. Nothing of it can be pressed or stops a press, it keeps clear of buttons, and whatever is opened meanwhile ends it. With less movement asked for, it stands still for three seconds. A screen reader hears it once. No sound before the first touch.
+- **When.** Only once the account's own data has come (never from what the device remembers, so a slow line or a second device can't pay twice or lose the days in a row), only on a page somebody looks at, never in a round (then with the results), and also at midnight under an open page. Whoever goes on to another page before it was shown sees it there. The very first one brings the pop-up that explains shells: on Home and the pages around it, never in a game, and never over a window that is open.
+- **The bell** shows today's shells as received, with the week to open. The Collect button, its dot and the shell on My house in the menu are gone. "How shells work" says they come by themselves, in English and Korean.
+- **Nothing else waits for a press.** Rounds, verses, Reviews, chapters and achievements were already paid by themselves. One thing was lost: a guest who signed in to an account that had shells already lost theirs without a word, though the page says "Sign in to keep them". Now they come along: no second welcome, no second gift for a day, no verse paid twice, no more than a day allows.
+- **Also fixed:** once the bell's list had been open, the count never slid out again on that page (since v2.367.0): the closed list still counted as open.
+- Tried on a private copy: two devices at once, nine reloads, a slow line, a line that drops, midnight, a hidden page, a round alone in Stamp the Word and in Fast & Victorious, the first time ever, a guest who signs in to an old and to a new account.
+
 ## 🚀 [2.398.0] — 2026-12-26 AEDT — Bots in single player
 
 - **Asked by:** the owner, 26 Dec 2026: "Can they still do single player things

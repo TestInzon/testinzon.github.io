@@ -67,7 +67,7 @@ Implementations of this spec:
    - otherwise (and not on the sign-in page): `a.tb-signin` "Sign in" → sign-in page.
 
 Sidebar markup (hub `renderShell()`): `aside.sidebar#projSidebar` → `nav.sb-nav` with seven `a.sb-item` in this order:
-🏠 Home · 👥 Friends · My house (v2.307.0, `garage` icon; a shell stands at its end while the daily gift waits, `html[data-gift]`, shells.css) · 📖 Origin · 🎮 Fast & Victorious · 🖊 Stamp the Word · ⚙️ Settings
+🏠 Home · 👥 Friends · My house (v2.307.0, `garage` icon) · 📖 Origin · 🎮 Fast & Victorious · 🖊 Stamp the Word · ⚙️ Settings
 (the two game labels lost their "13 Pages" prefix in v2.12.0 — the owner: the apps can just be "Origin" and "Showdown")
 (each = `span.sb-icon` + `span.sb-label`). **No sidebar head/logo block**
 (v2.2.6 declutter — the bar carries the brand). **No backdrop element**

@@ -4,6 +4,7 @@
 // Fails if: the photo in the panel at the top right doesn't open the window; the window is cut off or its button out of
 // reach; closing or looking changes anything; choosing doesn't change the picture at the top right; the close look isn't
 // sharp, shows another colour or stays in the way; a tap on Profile doesn't land on what was tapped; marking words counts as a tap.
+// (v2.399.0) Its guest has met shells and has today's: the first ones ever bring a pop-up over the page (tests/bell.mjs looks at how they come).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."); let puppeteer, chromium;
 for (const dir of [process.env.TP_BROWSER, root, path.join(root, ".."), "/home/claude/rig"].filter(Boolean)){
@@ -18,7 +19,7 @@ let pass = 0; const bad = [], sleep = ms => new Promise(r => setTimeout(r, ms));
 async function open(url, o){
   const c = await b.createBrowserContext(), p = await c.newPage(); p.shut = () => c.close().catch(() => 0); p.errs = []; p.on("pageerror", e => p.errs.push(String(e).slice(0, 160)));
   await p.setViewport({ width: o.w, height: o.h, isMobile: o.w < 900, hasTouch: o.w < 900 }); if (o.calm) await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-  await p.evaluateOnNewDocument((l, t, a) => { try { if (localStorage.seeded) return; localStorage.seeded = 1; localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Guest", avatarId: a, description: "" })); } catch (e){} }, o.ko ? "ko" : "en", o.dark ? "dark" : "light", o.is || "turtle");
+  await p.evaluateOnNewDocument((l, t, a) => { try { if (localStorage.seeded) return; localStorage.seeded = 1; localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); localStorage.getItem("tp_house_guest") || localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })), localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Guest", avatarId: a, description: "" })); } catch (e){} }, o.ko ? "ko" : "en", o.dark ? "dark" : "light", o.is || "turtle");
   await p.goto(base + "/" + url, { waitUntil: "load" }); await p.waitForFunction(() => { const c = document.getElementById("profileChipBtn"); return c && c.getClientRects().length && window.TPCharacter; }, { timeout: 20000 }); await sleep(700);
   p.hit = async s => { const at = await p.evaluate(async s => {   // a finger waits until the thing stands still, however busy the computer
     const place = () => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, till = performance.now() + 5000; let was = place(), same = 0;

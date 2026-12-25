@@ -35,11 +35,10 @@
 .bell-go .bell-l{ font-weight:600; }
 .bell-s{ font-size:.86rem; line-height:1.35; color:var(--ink-mid, #3D4C5C); }
 .bell-do{ flex:none; width:100%; display:flex; gap:8px; padding-left:56px; box-sizing:border-box; }
-.bell-pop .bell-do button, .bell-pop .bell-get{ min-height:40px; padding:0 18px; border-radius:999px; font-family:inherit; font-size:.93rem; font-weight:600; line-height:1.2; cursor:pointer; }
+.bell-pop .bell-do button{ min-height:40px; padding:0 18px; border-radius:999px; font-family:inherit; font-size:.93rem; font-weight:600; line-height:1.2; cursor:pointer; }
 .bell-pop .bell-row .primary{ border:1px solid var(--accent, #0064D1); background:var(--accent, #0064D1); color:#fff; box-shadow:none; }
 [data-theme="dark"] .bell-pop .bell-row .primary{ color:#0D141B; }
 .bell-pop .bell-row .bell-no{ border:1px solid var(--border-strong, #C9D6E4); background:var(--panel, #fff); color:var(--ink, #101418); box-shadow:none; }
-.bell-get{ flex:none; position:relative; }
 .bell-note{ width:100%; margin:4px 0 0; padding-left:56px; box-sizing:border-box; font-size:.86rem; color:#A3260F; }
 [data-theme="dark"] .bell-note{ color:#FFB4A8; }
 /* new since the list was last opened */

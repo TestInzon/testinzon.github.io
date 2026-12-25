@@ -6,6 +6,7 @@
 // Fails if: a sound's hit comes more than 50 ms before or 80 ms after the landing (outside
 // that an eye and an ear begin to notice), or a shake or ring more than 60 ms after it.
 // tests/run-all.sh runs it; without a browser it says NOT RUN (see center.mjs).
+// (v2.399.0) Its guest has met shells and has today's: the first ones ever bring a pop-up over the page (tests/bell.mjs looks at how they come).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 let puppeteer, chromium;
@@ -33,7 +34,7 @@ const kit = () => {
 };
 async function page(url){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({ width: 1280, height: 800 });
-  await p.evaluateOnNewDocument("(" + kit + ")();try{localStorage.setItem('tp_lang','en');localStorage.setItem('rrgGuestProfile','{\"name\":\"Guest\",\"avatarId\":\"turtle\",\"description\":\"\"}')}catch(e){}");
+  await p.evaluateOnNewDocument("(" + kit + ")();try{localStorage.setItem('tp_lang','en');localStorage.getItem('tp_house_guest') || localStorage.setItem('tp_house_guest', JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })), localStorage.setItem('rrgGuestProfile','{\"name\":\"Guest\",\"avatarId\":\"turtle\",\"description\":\"\"}')}catch(e){}");
   await p.goto(base + url, { waitUntil: "load" }); await p.mouse.click(5, 400); await sleep(1800); return p;
 }
 // play one moment: do() starts it, el is what lands (looked for at once, or when it comes)

@@ -5,6 +5,7 @@
 // More than 1 px or 3 % off, whichever is larger, fails; in a shape of 20 px or less, .45 px. tests/run-all.sh runs it.
 // Needs puppeteer-core and @sparticuz/chromium beside the repository or in TP_BROWSER
 // (npm i puppeteer-core @sparticuz/chromium). Without them it says NOT RUN, loudly.
+// (v2.399.0) Its guest has met shells and has today's: the first ones ever bring a pop-up over the page (tests/bell.mjs looks at how they come).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 // In the middle only by eye, or not meant to be, each with its reason:
@@ -28,7 +29,7 @@ const pages = fs.readdirSync(root).filter(f => f.endsWith(".html") && !/^showdow
 for (const f of pages) for (const v of (process.argv.includes("--all") ? [[390, 844, "en", "light"], [390, 844, "ko", "dark"], [1440, 900, "en", "dark"], [1440, 900, "ko", "light"]] : [[390, 844, "en", "light"], [1440, 900, "ko", "dark"]])) jobs.push([f, ...v]);
 async function one([f, w, h, lang, theme]){
   const ctx = await b.createBrowserContext(); try { const p = await ctx.newPage(), phone = w < 800; await p.setViewport({ width: w, height: h, deviceScaleFactor: 3, isMobile: phone, hasTouch: phone });
-  await p.evaluateOnNewDocument((l, t, first) => { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); if (!first) localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "dolphin", description: "" })); }, lang, theme, f === "index.html");
+  await p.evaluateOnNewDocument((l, t, first) => { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); if (!first) localStorage.getItem("tp_house_guest") || localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })), localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "dolphin", description: "" })); }, lang, theme, f === "index.html");
   await p.goto(base + "/" + f, { waitUntil: "load" }); await new Promise(r => setTimeout(r, 1500));
   const n = await p.evaluate(not => {
     const s = document.createElement("style"); s.textContent = "html *,html *::before,html *::after{ animation:none !important; transition:none !important; } canvas,video{ visibility:hidden !important; } .cn-off{ visibility:hidden !important; } .cn-blank{ color:transparent !important; text-shadow:none !important; } .cn-blank *{ visibility:hidden !important; } .cn-blank::before,.cn-blank::after{ opacity:0 !important; }"; document.head.append(s);

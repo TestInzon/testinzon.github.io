@@ -15,6 +15,7 @@
 //     fifteen lines of six letters. Home gets two pretend invites, the lobbies their longest notes.
 //     The two answers to a question stay side by side: "Cancel" dropped down alone.
 // tests/run-all.sh runs it. Needs a browser like tests/center.mjs; says NOT RUN without one.
+// (v2.399.0) Its guest has met shells and has today's: the first ones ever bring a pop-up over the page (tests/bell.mjs looks at how they come).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 // Quiet for a reason, each with it:
@@ -94,7 +95,7 @@ const b = await puppeteer.launch({ executablePath: await chromium.executablePath
 const jobs = [], bad = new Map(); let n = 0, failed = 0, looked = 0;
 for (const f of fs.readdirSync(root).filter(f => f.endsWith(".html") && !/^showdown|404/.test(f))) for (const v of [[390, 844, "en", "light"], [390, 844, "ko", "dark"], [1440, 900, "en", "dark"], [1440, 900, "ko", "light"]]) jobs.push([f, ...v]);
 await Promise.all([0, 1, 2, 3].map(async () => { let j; while (j = jobs.shift()) try { const [f, w, h, lang, theme] = j, ctx = await b.createBrowserContext(), p = await ctx.newPage(); await p.setViewport({ width: w, height: h, isMobile: w < 800, hasTouch: w < 800 });
-  await p.evaluateOnNewDocument((l, t, first) => { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); if (!first) localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Bartholomew", avatarId: "dolphin", description: "" })); }, lang, theme, f === "index.html");
+  await p.evaluateOnNewDocument((l, t, first) => { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); if (!first) localStorage.getItem("tp_house_guest") || localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })), localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Bartholomew", avatarId: "dolphin", description: "" })); }, lang, theme, f === "index.html");
   await p.goto(base + "/" + f, { waitUntil: "load" }); await new Promise(r => setTimeout(r, 1500));
   await p.evaluate(() => { const c = document.getElementById("profileChipBtn"); if (c) c.click(); }); await new Promise(r => setTimeout(r, 500));
   for (const [e, why] of await p.evaluate(() => { const c = document.getElementById("profileChipBtn"); if (c && !document.querySelector(".tb-friends")){ const f = document.createElement("button"); f.className = "tb-friends"; f.innerHTML = '<span style="width:30px;height:30px"></span><span>12</span>'; c.before(f); } }).then(() => p.evaluate(cut))) bad.set(e + why, `${f} ${w}px ${lang} ${theme}: ${e}: ${why}`);
