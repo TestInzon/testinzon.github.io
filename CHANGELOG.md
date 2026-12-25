@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.402.0] — 2026-12-26 AEDT — Single player without the line under Players
+
+- **Asked by:** the owner, 26 Dec 2026: "Ww dont need "Play alone or add bots.
+  To play with friends, go back and choose Multiplayer.""
+- 🗑️ The line is gone in Fast & Victorious and Stamp the Word, in English and
+  Korean, and its gap with it. With nine bots the line about a full room is gone
+  too: the count says 10 / 10.
+- Alone with bots nobody is called the host any more.
+- No Firebase change. Revert point: v2.401.0.
+- **Checks:** check-v23980, tests/alone.mjs.
+
 ## 🚀 [2.401.0] — 2026-12-26 AEDT — Bots neither too easy nor too hard
 
 - **Asked by:** the owner, 26 Dec 2026: "tailor the difficulties of the bots so

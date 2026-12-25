@@ -156,7 +156,6 @@ function paint(){
   list.hidden = !bots.length;
   $("soloCount").textContent = (bots.length + 1) + " / " + MAX;
   $("soloAddBot").hidden = full;
-  $("soloNote").textContent = full ? t("sd.roomFullNote", { max: MAX }) : t("al.note");
   var go = $("soloBtn"), key = bots.length ? "sd.lv.start" : "sd.playSolo";
   if (go.getAttribute("data-i18n") !== key){ go.setAttribute("data-i18n", key); go.textContent = t(key); }
 }

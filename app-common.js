@@ -4109,7 +4109,6 @@ const RRG_STRINGS = {
   "sd.hostChangeFailed": { en: "The host change could not be saved just then. Please check your connection.", ko: "호스트 변경을 저장하지 못했어요. 연결을 확인해 주세요." },
   "sd.removePlayerFailed": { en: "That player could not be removed just then. Please check your connection.", ko: "그 플레이어를 내보내지 못했어요. 연결을 확인해 주세요." },
   "sd.roomFullNote":   { en: "The room is full — {max} players is the limit.", ko: "방이 가득 찼어요 — {max}명이 한계예요." },
-  "al.note":          { en: "Play alone or add bots. To play with friends, go back and choose Multiplayer.", ko: "혼자 하거나 봇을 추가하세요. 친구와 하려면 뒤로 가서 멀티플레이를 고르세요." },   // v2.398.0: Players, in the set-up of single player (alone.js)
   "sd.botNote":        { en: "Bots join as players with a Bible name, a character picture and a small robot beside the name. Pick a difficulty for each one.", ko: "봇은 성경 이름과 캐릭터 사진으로 들어오고, 이름 옆에 작은 로봇이 있어요. 봇마다 난이도를 고르세요." },
   "sd.botInRoom":      { en: "{name} ({label}) is in the room.", ko: "{name} ({label})이(가) 방에 들어왔어요." },
   "sd.diff.easy":      { en: "Easy", ko: "쉬움" },

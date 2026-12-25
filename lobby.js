@@ -25,6 +25,7 @@
   }
   function badgeHTML(player){
     if (!player) return "";
+    if (typeof mpState !== "undefined" && mpState.alone) return "";   // v2.402.0: alone with bots there is nobody to be the host of
     if (player.isHost) return ' <span class="seat-badge is-host">' + t("sd.lv.host") + "</span>";
     if (player.isCoHost) return ' <span class="seat-badge is-cohost">' + t("sd.lv.cohost") + "</span>";
     return "";

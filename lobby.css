@@ -400,7 +400,6 @@ body:has(#lvInvitePop:not([hidden])) .sd-chat-pill{ display:none; }
    are one's own. No code, no seats to fill, no chat. */
 #soloPlayers.lv3{ margin:14px 0 22px; padding:0; }
 #soloPlayers.lv3 .lv3-sec-head{ margin-bottom:0; }
-#soloPlayers.lv3 #soloNote{ margin:8px 0 0; }
 #soloPlayers.lv3 #soloSeats[hidden], #soloPlayers.lv3 #soloAddBot[hidden]{ display:none; }
 #soloPlayers.lv3 #soloSeats{ margin-top:14px; }
 body.game-page #soloPlayers.lv3 #soloSeats li.seat-card{ cursor:default; }
