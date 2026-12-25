@@ -12,6 +12,7 @@
    have landed as they stand, and no redraw can play one again. No other list plays a landing.
      TPBadges.make(o) with o = { def(key) = { art, key } or null, text(key), me(), now(),
        still(), plan() = the board now on the page, key(room, id) }
+     In teams plan.one is the badge everybody gets: it lands once, in plan.els["*"].
      gives { times, frame, tag, line }. Checked by tests/check-v22730.js, tests/lands.mjs. */
 (function(root){
 "use strict";
@@ -24,7 +25,7 @@ function make(o){
   function inner(def){ return RRG.badge(def.art) + "<span class=\"bdg-w\">" + esc(o.text(def.key)) + "</span>"; }
   /* The badges' part of the board's time: the points first, then these. none: a round that gives none. */
   function times(plan, from, until, none){
-    plan.badges = none ? [] : plan.newOrder.filter(function(r){ return !!r.titleKey && !!o.def(r.titleKey); }).reverse();
+    plan.badges = plan.one ? [{ id: "*", titleKey: plan.one }] : none ? [] : plan.newOrder.filter(function(r){ return !!r.titleKey && !!o.def(r.titleKey); }).reverse();
     var n = plan.badges.length, each = n ? Math.min(EACH, MOST / n, (until - from) / (n + 1)) : 0;
     return { at: until - n * each, each: each };
   }
@@ -46,7 +47,7 @@ function make(o){
       }
     }
     (plan.badges || []).forEach(function(r, i){
-      var el = plan.els && plan.els[r.id], at = sched.badgeAt + i * sched.badgeEach, me = r.id === o.me();
+      var el = plan.els && plan.els[r.id], at = sched.badgeAt + i * sched.badgeEach, me = r.id === o.me() || r.id === "*";
       if (!el || !el.title || el.landed) return;
       if (still || e >= at + 900){ el.landed = true; el.li.classList.remove("bdg-on"); el.title.classList.remove("land"); el.title.classList.add("in"); out(r.id); if (me && plan.you) plan.you.className = "title-line bdg in"; return; }
       if (e >= at && !el.landing){

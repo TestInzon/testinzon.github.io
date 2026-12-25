@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.331.0] — 2026-12-26 AEDT — Stamp the Word: two teams
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "can we put team mode in stamp as well?" **Files:** teams.js, teams.css, stamp.html, fast-victorious.html, round-badges.js, stamp-cine.js, stamp-cine3d.js, stamp-hall.js, app-common.js, app.css, tests/check-v23310.js (NEW) and the checks of the teams. No Firebase change.
+
+- **Blue and Gold in Stamp the Word**, as in Fast & Victorious and from the same code: the switch in the lobby's settings, Switch team, Even up the teams, the host and co-hosts moving anybody (computer players too).
+- **A round is the average points of a team**, so three can play two, and the match the average of its rounds. Level is a true draw. A team that has left is never crowned over those who stayed.
+- **United:** no points, places, badges or board per player while there are teams, on no page and at no time; your own points on your own page only. The first stamp of a verse is the team's. After each round one badge lands for everybody, and the last word is "We are one!".
+- **Everywhere:** the seats, the race (names on the team's plate, how far we are ahead on the whole), the results in the winning team's colour, the podium flat and in 3D, and the hall in the opening and the ending, where each team sits together with its colour on the desks.
+- A win is kept for everybody in the winning team; a best score stays one's own points.
+- The lobby's team parts of Fast & Victorious moved into teams.js; nothing changes there.
+
 ## 🚀 [2.330.0] — 2026-12-26 AEDT — Change your character from the top right, see the face close, tap your profile to edit it
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "clicking on the profile photo or name or description automatically turns on Edit mode. also clicking on the profile photo in the modal after pressing the top right pill initiates a carousel to quickly change character"; "suggest a way to have a closer preview of avatar face when most desired, e.g. when clicking again on the avatar when they're already selected in the carousel". **Files:** character.js, character.css (new), avatars/big/ (new), app-common.js, app.css, profile.html, origin.html, the three games, shells.js, soft.js, motion.css, every page's head, tests/character.mjs, tests/check-v23300.js (new) and nine older checks. No Firebase change.

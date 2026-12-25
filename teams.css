@@ -1,4 +1,4 @@
-/* teams.css — v2.138.0 · two teams (teams.js): Blue in the site's blue, Gold in
+/* teams.css — v2.138.0 · two teams (teams.js), in both games: Blue in the site's blue, Gold in
    the comic gold. Every place that shows a team also says its name in words. */
 .tm-chip{ display:inline-flex; align-items:center; gap:5px; padding:2px 9px; border-radius:var(--radius-pill); border:2px solid var(--ink-line);
   font:700 .78rem/1.35 "Lexend","Noto Sans KR",sans-serif; white-space:nowrap; vertical-align:middle; }
@@ -41,21 +41,25 @@ body.game-page .rb-marker.tm-2 .rb-name, body.game-page .rb-marker.tm-2.is-me .r
 body.game-page .rb-marker.is-me.tm-2 .rb-name::before{ border-left-color:#101318; }
 .wb-name .tm-chip{ margin-left:7px; font-size:.68rem; padding:1px 7px; border-width:1.5px; }
 .recap-runners .tm-one{ font-family:var(--font-comic); font-size:1.4rem; line-height:1.2; letter-spacing:.02em; color:var(--comic-gold); text-align:center; }
+body.stamp-page .recap-runners .tm-one{ color:var(--ink); }   /* on paper there, not on a dark stage */
 /* v2.248.0: between rounds the winner's line stands in the recap, and with no
    table of players only this card's heading was left: an empty box */
 #leaderboardPanel:has(table.leaderboard[hidden]):not(:has(#winnerBanner)){ display:none; }
 /* the podium */
-body.fv-page .podium-block.tm-pod{ flex:0 1 270px; }
+body:is(.fv-page, .stamp-page) .podium-block.tm-pod{ flex:0 1 270px; }
+/* v2.331.0: in Stamp the Word too a big team stands in rows, as in Fast & Victorious (fv-cine.css): in one line six faces ran off a phone and over the other team */
+body.stamp-page .podium-block.tm-pod .podium-avatars{ flex-wrap:wrap; }
+body.stamp-page .podium-block.tm-pod .podium-avatars img:not(:only-child){ width:clamp(38px, 10vw, 60px) !important; height:clamp(38px, 10vw, 60px) !important; border-width:3px !important; }
 /* v2.266.0 (the owner, 25 Dec 2026, a thumbs-up on "in the winning team's colour, since it's gold even when Blue wins"):
    whatever names a winning team wears that team's colour: the line over the results, the strip that flies
    across, the name on the drawn podium, the card on the 3D one (podium3d.css). Nobody won: neither colour. */
-body.fv-page .winner-banner.tm-0{ background:#FFFDF4; color:#101318; }
-body.fv-page .winner-banner.tm-1{ background:var(--comic-blue); color:#FFF; }
-body.fv-page .winner-banner.tm-2{ background:var(--comic-gold); color:#101318; }
-body.fv-page .podium-block.tm-pod .podium-names{ align-self:center; margin:2px 0; padding:1px 12px 2px; border:3px solid var(--ink-line); border-radius:10px; }
-body.fv-page .podium-block.tm-pod.tm-1 .podium-names{ background:var(--comic-blue); color:#FFF; }
-body.fv-page .podium-block.tm-pod.tm-2 .podium-names{ background:var(--comic-gold); color:#101318; }
-body.fv-page .podium-block.tm-pod.tm-3 .podium-names{ background:#FFFDF4; color:#101318; }
+body:is(.fv-page, .stamp-page) .winner-banner.tm-0{ background:#FFFDF4; color:#101318; }
+body:is(.fv-page, .stamp-page) .winner-banner.tm-1{ background:var(--comic-blue); color:#FFF; }
+body:is(.fv-page, .stamp-page) .winner-banner.tm-2{ background:var(--comic-gold); color:#101318; }
+body:is(.fv-page, .stamp-page) .podium-block.tm-pod .podium-names{ align-self:center; margin:2px 0; padding:1px 12px 2px; border:3px solid var(--ink-line); border-radius:10px; }
+body:is(.fv-page, .stamp-page) .podium-block.tm-pod.tm-1 .podium-names{ background:var(--comic-blue); color:#FFF; }
+body:is(.fv-page, .stamp-page) .podium-block.tm-pod.tm-2 .podium-names{ background:var(--comic-gold); color:#101318; }
+body:is(.fv-page, .stamp-page) .podium-block.tm-pod.tm-3 .podium-names{ background:#FFFDF4; color:#101318; }
 .cn-slash.tm-2{ background:var(--comic-gold); }
 .cn-words.tm-1 .cn-who .cn-pre{ color:#FFF; }
 /* the round winner's scene, with a whole team */

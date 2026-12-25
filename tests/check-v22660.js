@@ -4,14 +4,14 @@
 // or writes on a colour it can't be read on. node tests/check-v22660.js
 const fs = require("fs"), path = require("path"), vm = require("vm"), read = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 let pass = 0, fail = 0; const check = (n, ok) => { if (ok) pass++; else { fail++; console.log("FAIL  " + n); } };
-const T = {}; { const m = { exports: {} }; new Function("module", read("teams.js"))(m); Object.assign(T, m.exports.TPTeams); }
+const T = {}; { const m = { exports: {} }; new Function("module", "RRG", "document", read("teams.js"))(m, { t: k => k }, undefined); Object.assign(T, m.exports.TPTeams); }
 const fv = read("fast-victorious.html"), comic = read("comic.css"), css = read("teams.css") + read("fv-cine.css") + read("podium3d.css").replace(/, #[0-9A-F]{6}\)/g, ")");
 const fn = (s, n) => { const i = s.indexOf("\nfunction " + n + "("); return s.slice(i, s.indexOf("\n}", i) + 2); };
 // the line itself, through the page's own function
 const line = (a, b, gone) => { const els = {}, $ = id => els[id] || (els[id] = { cls: "winner-banner", hidden: false, textContent: "", innerHTML: "", get className(){ return this.cls; }, set className(v){ this.cls = v; }, classList: { add(){}, remove(){}, toggle(){}, contains: () => false }, querySelector: () => null });
   const e = (id, pct) => ({ playerId: id, name: id, pct, correct: pct, total: 100, durationMs: 1000 }), subs = { a: e("a", a), b: e("b", b) }, r = { teams: true, status: "finished", round: 1, matchRound: 1, matchRounds: 2, players: { a: { name: "a", team: 1, online: true, joinedAt: 1 }, b: { name: "b", team: 2, online: true, joinedAt: 2 }, c: { name: "c", team: 1, online: true, joinedAt: 3 } }, submissions: subs };
   if (gone) delete r.players.b; r.session = T.award({ lastRound: 1, players: {} }, r, Object.values(subs), null);
-  const c = { $, document: { querySelector: () => $("t") }, RRG: { t: k => k, ic: () => "", badge: () => "" }, TPTeams: Object.assign({}, T, { name: k => "T" + k, chip: () => "" }), mpState: { playerId: "a" }, avatarHTML: () => "", escapeHTML: String, sdNum: String, sdTitleText: String, titleDef: () => null, targetTimeMs: () => 0, isRealAttempt: () => true, acctAddButtonHTML: () => "", mpFormatDuration: String, mpBankOwnTitle(){}, sdRoomShells(){}, mpSortSubmissions: s => Object.values(s).sort((x, y) => y.pct - x.pct) };
+  const c = { $, document: { querySelector: () => $("t") }, RRG: { t: k => k, ic: () => "", badge: () => "" }, TPTeams: T, mpState: { playerId: "a" }, avatarHTML: () => "", escapeHTML: String, sdNum: String, sdTitleText: String, titleDef: () => null, targetTimeMs: () => 0, isRealAttempt: () => true, acctAddButtonHTML: () => "", mpFormatDuration: String, mpBankOwnTitle(){}, sdRoomShells(){}, mpSortSubmissions: s => Object.values(s).sort((x, y) => y.pct - x.pct) };
   vm.createContext(c); vm.runInContext(fn(fv, "mpRenderLeaderboard"), c); c.mpRenderLeaderboard(r); return els.winnerBanner.cls; };
 check("Blue wins: the line is Blue's", / tm-1$/.test(line(90, 50))); check("Gold wins: Gold's", / tm-2$/.test(line(50, 90)));
 check("a draw is neither's", / tm-0$/.test(line(70, 70))); check("nor is a team that was alone at the end", / tm-0$/.test(line(90, 50, true)));

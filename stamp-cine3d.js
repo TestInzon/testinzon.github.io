@@ -41,8 +41,15 @@ export function seating(people, tall) {
   for (const id of IDS) if (!used.has(id)) ps.push({ id: 'class-' + id, avatarId: id, name: '', me: false });
   const n = ps.length, rows = []; let left = n;
   const plan = tall ? [3, 4, 3, 4, 4, 4] : [5, 6, 5, 6]; for (let i = 0; left > 0; i++) { const k = i === 0 ? Math.min(plan[0], left) : Math.min(plan[i % plan.length], left); rows.push(k); left -= k; }
-  const out = []; let i = 0;
-  rows.forEach((k, r) => { const order = [...Array(k).keys()].sort((a, b) => Math.abs(a - (k - 1) / 2) - Math.abs(b - (k - 1) / 2) || a - b); order.forEach(c => { const gap = tall ? 2.25 : 2.42; out.push({ ...ps[i++], x: (c - (k - 1) / 2) * gap, y: r * (tall ? 0.98 : 0.72), z: -r * 2.75, row: r, col: c }); }); });
+  const at = [], gap = tall ? 2.25 : 2.42;
+  rows.forEach((k, r) => { const order = [...Array(k).keys()].sort((a, b) => Math.abs(a - (k - 1) / 2) - Math.abs(b - (k - 1) / 2) || a - b); order.forEach(c => { at.push({ x: (c - (k - 1) / 2) * gap, y: r * (tall ? 0.98 : 0.72), z: -r * 2.75, row: r, col: c }); }); });
+  /* v2.331.0: in teams mine is beside me: Blue on the left, Gold on the right, on every screen */
+  const m = ps.filter(p => p.name || !String(p.id).startsWith('class-')).length;
+  if (ps.slice(0, m).some(p => p.team)) {
+    const me = ps[0].me ? 1 : 0, rest = ps.slice(me, m).sort((a, b) => (a.team || 3) - (b.team || 3)), left2 = at.slice(me, m).map((s, k) => ({ k: k + me, x: s.x, row: s.row })).sort((a, b) => a.x - b.x || a.row - b.row);
+    left2.forEach((s, k) => { ps[s.k] = rest[k]; });
+  }
+  const out = at.map((s, k) => ({ ...ps[k], ...s }));
   return { seats: out, rows: rows.length };
 }
 

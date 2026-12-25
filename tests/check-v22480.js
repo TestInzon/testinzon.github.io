@@ -14,7 +14,9 @@ const root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(r
 let pass = 0, fail = 0;
 function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n); } }
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const T = {}; { const m = { exports: {} }; new Function("module", read("teams.js"))(m); Object.assign(T, m.exports.TPTeams); }
+// teams.js as a page has it: g holds that page's own names (since v2.331.0 the lobby's part lives there too, for both games)
+const load = g => { const m = { exports: {} }, k = ["RRG", "mpState", "mpCanManage", "mpSetGameStatus", "chatPushEventT", "escapeHTML", "document"]; new Function("module", ...k, read("teams.js").replace("if (typeof document !== \"undefined\") wire();", ""))(m, ...k.map(x => g[x])); return m.exports.TPTeams; };
+const lang0 = { t: k => k }, T = load({ RRG: { t: (k, v) => lang0.t(k, v) }, escapeHTML: String });
 const fv = read("fast-victorious.html"), app = read("app-common.js");
 const fn = (src, name) => { const i = src.search(new RegExp("\\n(?:async )?function " + name + "\\(")); if (i < 0) return ""; return src.slice(i, src.indexOf("\n}", i) + 2); };
 const e = (id, pct, correct) => ({ playerId: id, name: id.toUpperCase(), pct, correct: correct === undefined ? pct : correct, wrong: 0, misspelt: 0, total: 100, durationMs: 1000 });
@@ -45,8 +47,8 @@ for (const w in ways){
 // the page's own lines for it, in both languages
 const words = lang => (k, v) => { const m = app.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":\\s*\\{ en: "((?:[^"\\\\]|\\\\.)*)", ko: "([^"]*)"')); let s = m ? m[lang === "ko" ? 2 : 1] : "??" + k; Object.keys(v || {}).forEach(x => s = s.split("{" + x + "}").join(v[x])); return s; };
 for (const lang of ["en", "ko"]){
-  const t = words(lang), els = {}, $ = id => els[id] || (els[id] = { h: "", get textContent(){ return this.h; }, set textContent(v){ this.h = v; }, get innerHTML(){ return this.h; }, set innerHTML(v){ this.h = v; }, hidden: false, classList: { add(){}, remove(){}, toggle(){}, contains: () => false }, querySelector: () => null });
-  const c = { $, document: { querySelector: () => $("table") }, RRG: { t, ic: () => "", badge: () => "" }, TPTeams: Object.assign({}, T, { name: k => t(k === 2 ? "tm.gold" : "tm.blue"), chip: () => "" }), mpState: { playerId: "a" }, avatarHTML: () => "", escapeHTML: x => String(x), sdNum: String, sdTitleText: String, titleDef: () => null, targetTimeMs: () => 0, isRealAttempt: () => true, acctAddButtonHTML: () => "", mpFormatDuration: String, mpBankOwnTitle(){}, sdRoomShells(){}, mpSortSubmissions: s => Object.values(s).sort((x, y) => y.pct - x.pct) };
+  const t = lang0.t = words(lang), els = {}, $ = id => els[id] || (els[id] = { h: "", get textContent(){ return this.h; }, set textContent(v){ this.h = v; }, get innerHTML(){ return this.h; }, set innerHTML(v){ this.h = v; }, hidden: false, classList: { add(){}, remove(){}, toggle(){}, contains: () => false }, querySelector: () => null });
+  const c = { $, document: { querySelector: () => $("table") }, RRG: { t, ic: () => "", badge: () => "" }, TPTeams: T, mpState: { playerId: "a" }, avatarHTML: () => "", escapeHTML: x => String(x), sdNum: String, sdTitleText: String, titleDef: () => null, targetTimeMs: () => 0, isRealAttempt: () => true, acctAddButtonHTML: () => "", mpFormatDuration: String, mpBankOwnTitle(){}, sdRoomShells(){}, mpSortSubmissions: s => Object.values(s).sort((x, y) => y.pct - x.pct) };
   vm.createContext(c); vm.runInContext(fn(fv, "mpRenderLeaderboard") + fn(fv, "sdMatchWinnerLine"), c);
   for (const w in ways){ const r = room({ submissions: subs([e("a", 100), e("b", 80), e("c", 60), e("d", 0, 0)]), status: "finished" }); ways[w](r); r.session = { lastRound: 1, players: {} };
     els.winnerBanner = undefined; $("winnerBanner"); c.mpRenderLeaderboard(r); const said = els.winnerBanner.h + els.leaderboardBody.h + c.sdMatchWinnerLine(r);
@@ -76,10 +78,11 @@ check("the card with only a heading is gone between rounds", /#leaderboardPanel:
   const o = room(); "bcde".split("").forEach(id => o.players[id].online = false); o.status = "starting"; check("one person alone is left where they are", eq(T.need(o), {})); }
 
 // ── 4 · moves ──
-{ const run = (team, want) => { let wrote = null; const r = room({ status: "lobby" }); r.players.b.team = team; const c = { TPTeams: Object.assign({}, T, { name: String }), RRG: { t: k => k }, $: () => ({}), mpCanManage: () => true, mpTeamMine: 0, mpState: { playerId: "a", room: r, roomRef: { update(){ return { catch(){} }; } } }, mpTeamSet: (id, t) => { wrote = id + t; } }; vm.createContext(c); vm.runInContext(fn(fv, "mpTeamMove"), c); c.mpTeamMove("b", want); return wrote; };
+{ const run = (team, want) => { let wrote = null; const r = room({ status: "lobby" }); r.players.b.team = team; const P = load({ RRG: { t: k => k }, document: { getElementById: () => ({}) }, mpCanManage: () => true, mpState: { playerId: "a", room: r, roomRef: { update: () => Promise.resolve(), child: p => ({ set: t => { wrote = p.split("/")[1] + t; return Promise.resolve(); } }) } } }); P.move("b", want); return wrote; };
   check("Move to Gold moves to Gold", run(1, 2) === "b2"); check("Move to Gold does nothing when somebody was quicker", run(2, 2) === null); check("Switch team switches", run(2) === "b1"); }
-check("the menu keeps the team it named", /playerMenu\.moveTo = TPTeams\.of\(room, playerId\) === 1 \? 2 : 1;/.test(fn(fv, "mpOpenPlayerMenu")) && /const moveTo = playerMenu\.moveTo;\s*mpClosePlayerMenu\(\);/.test(fn(fv, "mpMenuDispatch")) && /mpTeamMove\(playerId, moveTo\)/.test(fn(fv, "mpMenuDispatch")));
-check("whoever was moved is told", /RRG\.toast\(RRG\.t\("tm\.now"/.test(fn(fv, "mpTeamsPaint")));
+const sw = read("stamp.html");
+check("the menu keeps the team it named, in both games", [fv, sw].every(fv => /playerMenu\.moveTo = TPTeams\.of\(room, playerId\) === 1 \? 2 : 1;/.test(fn(fv, "mpOpenPlayerMenu")) && /const moveTo = playerMenu\.moveTo;\s*mpClosePlayerMenu\(\);/.test(fn(fv, "mpMenuDispatch")) && /TPTeams\.move\(playerId, moveTo\)/.test(fn(fv, "mpMenuDispatch"))));
+check("whoever was moved is told", /RRG\.toast\(t\("tm\.now"/.test(read("teams.js")) && [fv, sw].every(s => /TPTeams\.paint\(room, canManage\);/.test(s)));
 
 // ── 5 · a setting shows the room ──
 ["fast-victorious.html", "stamp.html", "impostor.html"].forEach(f => { const s = read(f), bad = [...s.matchAll(/document\.activeElement !== (\w+)[^\n]*(?:\n[^\n]*){0,2}?\b\1\.(?:value|checked) = [^\n]*\broom\b|document\.activeElement !== (\w+)[^\n]*(?:\n[^\n]*){0,2}?\b\2\.(?:value|checked) = (?:String\()?s\./g)].map(m => m[0].slice(0, 60)); check(f + ": no lobby setting waits for the focus to go " + bad, !bad.length); });

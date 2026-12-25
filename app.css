@@ -1866,12 +1866,17 @@ html.sd-guest-setup #sdHold{ display:none; }
 /* v2.273.0 · a badge lands under a name: once, on the round's board (sdBadgeFrame).
    --bs the words' size at the start, --bi the badge's, --bd how far in it already is. */
 .title-line.bdg .tp-badge, .title-line.bdg .bdg-w{ display:inline-block; }
-.recap-board .title-line.bdg:not(.land):not(.in), .title-line.bdg.wait{ visibility:hidden; }
+.recap-board .title-line.bdg:not(.land):not(.in), .bdg-one .title-line.bdg:not(.land):not(.in), .title-line.bdg.wait{ visibility:hidden; }
 .title-line.bdg.land .bdg-w{ transform-origin:left center; animation:bdgWords .52s var(--bd, 0ms) both; }
 .title-line.bdg.land .tp-badge{ animation:bdgSign .52s var(--bd, 0ms) both; }
 @keyframes bdgWords{ 0%{ opacity:0; transform:scale(var(--bs, 1.3)); animation-timing-function:ease-out; } 18%{ opacity:1; transform:scale(var(--bs, 1.3)); animation-timing-function:cubic-bezier(.55,0,.8,.45); } 50%{ transform:scale(.97); animation-timing-function:ease-out; } 100%{ opacity:1; transform:none; } }
 @keyframes bdgSign{ 0%{ opacity:0; transform:scale(calc(var(--bi, 1.9) * .8)); animation-timing-function:ease-out; } 18%{ opacity:1; transform:scale(var(--bi, 1.9)); animation-timing-function:cubic-bezier(.55,0,.8,.45); } 50%{ transform:scale(.86); animation-timing-function:ease-out; } 74%{ transform:scale(1.06); } 100%{ opacity:1; transform:none; } }
 /* the row lights up with it, and a glint runs over it once it has touched down */
+/* v2.331.0: in teams one badge is everybody's; it lands in the middle of the results */
+.bdg-one{ margin:14px 0 4px; min-height:52px; display:flex; justify-content:center; align-items:center; text-align:center; }
+.bdg-one[hidden]{ display:none; }
+.bdg-one .title-line.bdg{ display:inline-flex; align-items:center; gap:10px; margin:0; font-size:1.1rem; font-weight:700; color:var(--ink); }
+.bdg-one .title-line.bdg .tp-badge{ width:48px; height:48px; }
 /* v2.304.0: alone in Stamp the Word it is the only badge there is, so it is larger; its place is kept while the score counts up */
 .st-solo-badge{ min-height:46px; margin:4px 0 2px; display:flex; align-items:center; justify-content:center; }
 .st-solo-badge .title-line.bdg{ display:inline-flex; align-items:center; gap:9px; margin:0; font-size:1.05rem; font-weight:700; color:var(--ink); }
