@@ -14,10 +14,17 @@
        one group picture, side by side in the order of their seats. */
 import { THREE, TAU, HP, P, merge, slab, box, ball, cyl, paint, glow, tex, soft, beam, rnd, clamp, lerp, ease, easeOut, back } from './podium3d-kit.js?v=1';
 
-const GAP = 1.62, RISE = 0.5, HEIGHTS = { 1: 2.05, 2: 1.4, 3: 0.95 };
+const GAP = 1.62, RISE = 0.5, BENCH = 0.85, HEIGHTS = { 1: 2.05, 2: 1.4, 3: 0.95 };
 const TOP = { 1: '#ffd65c', 2: '#e3ebf5', 3: '#eba873' }, SIDE = { 1: '#e39a00', 2: '#93a4ba', 3: '#a85c2c' };
 
 /* ---------- where everybody stands ---------- */
+/* how far each row is moved sideways (in gaps), so that nobody stands right
+   behind somebody: rows of an even split would line up without it */
+function stagger(lens) {
+  const s = []; let was = null;
+  lens.forEach(n => { const half = ((n - 1) % 2) / 2, k = was !== null && half === was ? 0.5 : 0; s.push(k); was = (half + k) % 1; });
+  const m = Math.max(...s) / 2; return s.map(k => k - m);
+}
 export function plan(groups, others, team, narrow, order) {
   const steps = [], spots = {};
   const size = n => { const cols = n <= 5 ? n : Math.ceil(n / 2), rows = n <= 5 ? 1 : 2; return { cols, rows, w: Math.max(2.5, cols * GAP + 0.75), d: rows === 1 ? 2.3 : 3.9 }; };
@@ -25,10 +32,11 @@ export function plan(groups, others, team, narrow, order) {
   const one = find(1), s1 = size(one ? one.ids.length : 1);
   const add = (g, x, z, s) => {
     const h = team && g.place === 1 ? 2.5 : team ? 0.55 : HEIGHTS[g.place]; steps.push({ place: g.place, x, z, w: s.w, d: s.d, h, rows: s.rows });
+    const sh = stagger(s.rows > 1 ? [s.cols, g.ids.length - s.cols] : [1]);
     g.ids.forEach((id, i) => {
       const r = Math.floor(i / s.cols), inRow = r === 0 ? Math.min(s.cols, g.ids.length) : g.ids.length - s.cols, c = i % s.cols;
       /* the row behind stands in the gaps of the row in front */
-      spots[id] = { place: g.place, x: x + (c - (inRow - 1) / 2) * GAP, y: h + (s.rows > 1 ? r * RISE : 0), z: z + (s.rows === 1 ? 0.1 : r === 0 ? s.d / 2 - 1.1 : -s.d / 2 + 0.95), i, n: g.ids.length, lift: r };
+      spots[id] = { place: g.place, x: x + (c - (inRow - 1) / 2 + sh[r]) * GAP, y: h + (s.rows > 1 ? r * RISE : 0), z: z + (s.rows === 1 ? 0.1 : r === 0 ? s.d / 2 - 1.1 : -s.d / 2 + 0.95), i, n: g.ids.length, lift: r };
     });
   };
   if (one) add(one, 0, 0, s1);
@@ -40,10 +48,10 @@ export function plan(groups, others, team, narrow, order) {
   /* the group picture: rows by seat, the row behind in the gaps */
   const all = order || Object.keys(spots), per = all.length <= 5 ? all.length : narrow && all.length > 6 ? 4 : Math.ceil(all.length / 2), rows = [];
   for (let i = 0; i < all.length; i += per) rows.push(all.slice(i, i + per));
-  const one_ = {}; let ow = 0;
-  rows.forEach((r, j) => r.forEach((id, i) => { const x = (i - (r.length - 1) / 2) * 1.5; ow = Math.max(ow, Math.abs(x)); one_[id] = { x, z: (rows.length - 1) * 0.75 - j * 1.5 - (rows.length === 1 ? 0.07 * x * x : 0) + 0.6, y: j * 0.55 }; }));
+  const one_ = {}, shift = stagger(rows.map(r => r.length)); let ow = 0;
+  rows.forEach((r, j) => r.forEach((id, i) => { const x = (i - (r.length - 1) / 2 + shift[j]) * 1.5; ow = Math.max(ow, Math.abs(x)); one_[id] = { x, z: (rows.length - 1) * 0.75 - j * 1.5 - (rows.length === 1 ? 0.07 * x * x : 0) + 0.6, y: j * BENCH }; }));
   let a = x0, b = x1; for (const id in spots) { a = Math.min(a, spots[id].x - 0.9); b = Math.max(b, spots[id].x + 0.9); }
-  return { steps, spots, x0, x1, front, a, b, mid: (x0 + x1) / 2, one: one_, ow: ow * 2 + 1.9, rows: rows.length };
+  return { steps, spots, x0, x1, front, a, b, mid: (x0 + x1) / 2, one: one_, ow: ow * 2 + (rows.length > 1 ? 2.6 : 1.9), rows: rows.length };
 }
 
 /* ---------- each character's own way to celebrate ----------
@@ -135,7 +143,7 @@ export async function make(o) {
 
   /* low benches for the picture, so the rows behind can be seen */
   const bench = new THREE.Group(); scene.add(bench); bench.visible = false;
-  if (lay.rows > 1) { const L = []; for (let j = 1; j < lay.rows; j++) P(L, slab(lay.ow - 0.3, 0.55 * j, 1.45, 0.14), v => v.y > 0.55 * j - 0.07 ? '#fff3d8' : '#d9b88a', [0, 0, (lay.rows - 1) * 0.75 - j * 1.5 + 0.55]); const m = new THREE.Mesh(merge(L), paint()); m.receiveShadow = !lite; bench.add(m); }
+  if (lay.rows > 1) { const L = []; for (let j = 1; j < lay.rows; j++) P(L, slab(lay.ow - 0.6, BENCH * j, 1.45, 0.14), v => v.y > BENCH * j - 0.07 ? '#fff3d8' : '#d9b88a', [0, 0, (lay.rows - 1) * 0.75 - j * 1.5 + 0.55]); const m = new THREE.Mesh(merge(L), paint()); m.receiveShadow = !lite; bench.add(m); }
 
   /* the people */
   const actors = [], everyone = [];
@@ -187,7 +195,7 @@ export async function make(o) {
       return p === 1 ? aim(out, V.set(s.x, s.h + 1.35, s.z), far * (1 + 0.03 * Math.max(0, u)), lerp(-0.42, 0.3, ease(clamp(u / 3.4, 0, 1))), o.team ? 0.16 : lerp(-0.1, 0.04, ease(clamp(u / 3, 0, 1)))) : aim(out, V.set(s.x, s.h + 0.95, s.z), far, side * lerp(0.42, 0.2, clamp(u / 2.4, -0.4, 1)), 0.0); } });
   });
   shots.push({ at: first + 1900, blend: 1100, f: (e, out) => { const u = (e - first) / 1000; const w = o.others.length ? total + 0.4 : lay.x1 - lay.x0 + 2; return aim(out, V.set((lay.a + lay.b) / 2, o.team ? 2.3 : 2.05, o.team ? 1 : 0.4), fit(w, 6.4, asp) + 1.2, calm ? 0.1 : 0.3 * Math.sin((u - 1.6) * 0.42), 0.13); } });
-  shots.push({ at: oneAt + 150, blend: 1300, f: (e, out) => { const u = (e - oneAt) / 1000; return aim(out, V.set(0, 1.12 + (lay.rows - 1) * 0.34, 0), Math.max(fit(lay.ow, 3.5 + (lay.rows - 1) * 0.75, asp), 6.5) * (1 + 0.1 * Math.exp(-u)), calm ? 0 : 0.13 * Math.sin(Math.max(0, u - 3) * 0.4), 0.07 + (lay.rows - 1) * 0.09); } });
+  shots.push({ at: oneAt + 150, blend: 1300, f: (e, out) => { const u = (e - oneAt) / 1000; return aim(out, V.set(0, 1.12 + (lay.rows - 1) * 0.42, 0), Math.max(fit(lay.ow, 3.5 + (lay.rows - 1) * 0.95, asp), 6.5) * (1 + 0.1 * Math.exp(-u)), calm ? 0 : 0.13 * Math.sin(Math.max(0, u - 3) * 0.4), 0.07 + (lay.rows - 1) * 0.09); } });
   function camera(e) {
     let i = 0; while (i + 1 < shots.length && e >= shots[i + 1].at) i++;
     const s = shots[i]; s.f(e, shot);
@@ -242,7 +250,7 @@ export async function make(o) {
     if (calm) e = e >= oneAt ? photoAt + 900 : oneAt - 900;
     const T = calm ? 12 : (o.epoch || 0) + e / 1000, dt = lastE === null ? 0.016 : clamp((e - lastE) / 1000, 0, 0.1); lastE = e;
     for (const p in steps) { const S = steps[p], k = e / 620 - (3 - p) * 0.16; S.g.position.y = lerp(calm ? 0 : lerp(-S.s.h - 0.3, 0, back(k)), -S.s.h - 0.4, ease((e - oneAt - 200) / 750)); S.g.visible = S.g.position.y > -S.s.h - 0.35; const u = (e - at(p) - (p === '1' ? LAND : 0)) / 1000; S.ring.visible = !calm && u > 0 && u < 0.7; if (S.ring.visible) { S.ring.scale.set(1 + u * S.s.w * 1.1, 1, 1 + u * S.s.w * 1.1); S.ring.material.opacity = 0.95 * (1 - u / 0.7); } }
-    { const k = ease((e - oneAt - 350) / 700); bench.visible = lay.rows > 1 && k > 0; bench.position.y = -0.56 * (lay.rows - 1) * (1 - k); }
+    { const k = ease((e - oneAt - 350) / 700); bench.visible = lay.rows > 1 && k > 0; bench.position.y = -(BENCH + 0.01) * (lay.rows - 1) * (1 - k); }
     camera(e); cam.updateMatrixWorld();
     for (const a of actors) actor(a, e, T, dt);
     const won = e > first, joy = clamp((e - at(marks[0])) / 600, 0, 1) * (won ? 1 : 0.35);

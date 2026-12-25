@@ -58,6 +58,12 @@ check("podium3d-kit.js: its number was raised with its last change (now " + sum 
       const a = one([{ place: 1, ids: [o[0]] }, { place: 2, ids: [o[1]] }]), b = one([{ place: 1, ids: [o[1]] }, { place: 2, ids: [o[0]] }]), t = one([{ place: 1, ids: o }]);
       check(n + " people: the group picture doesn't know who won", a === b && a === t && Object.keys(JSON.parse(a)).length === n);
     }
+    // nobody stands right behind somebody: with five and five the back row's faces were hidden (v2.161.0)
+    const hidden = (o, at) => o.filter(p => o.some(q => { const a = at[p], b = at[q]; return b.z > a.z + 0.3 && b.z < a.z + 2.6 && Math.abs(a.x - b.x) < 0.7; })).length;
+    for (const narrow of [false, true]) for (let n = 2; n <= 10; n++){
+      const o = ids(n), l = plan([{ place: 1, ids: o }], [], false, narrow, o);
+      check(n + " people" + (narrow ? " on a phone" : "") + ": every face is free in the group picture and on one shared step", hidden(o, l.one) === 0 && hidden(o, l.spots) === 0);
+    }
   }
   console.log((fail ? "FAILED" : "OK") + " check-v21520: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
 })();

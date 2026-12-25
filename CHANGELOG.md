@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.161.0] — 2026-12-25 AEDT — Every face is free in the group picture
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** follow-up to the winner podium, whose last picture shows everybody together. **Files:** podium3d-scene.js, tests/check-v21520.js, CHANGELOG.md
+
+- **Fixed (all three games):** with 6, 8 or 10 people the back row of the group picture stood exactly behind the front row, so some faces were hidden. Each row now stands in the gaps of the row in front, and a little higher, and the camera leaves room at the sides. The same for six or more people on one step.
+- **Cause:** the rows only fell into the gaps when one row was a person longer than the other.
+- **Check:** `tests/check-v21520.js` now goes through 2 to 10 people, on a wide screen and on a phone, and fails if anybody stands right behind somebody.
+
+---
+
 ## 🚀 [2.160.0] — 2026-12-25 AEDT — One quiet place for every credit
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "make all our attributions as discreet as possible", in Settings "at the very bottom". **Files:** settings.html, impostor.html, stamp.html, fast-victorious.html, app-common.js, app.css, game-frame.css, tests/check-v21600.js (NEW), tests/check-v21400.js, tests/check-v2420.js. EN + KO. No Firebase change.
