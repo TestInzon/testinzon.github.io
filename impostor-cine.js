@@ -56,7 +56,7 @@
     if (!S || !S.bed) return;
     const room = impState.room, phase = room && room.status === "playing" ? (room.imp || {}).phase : "";
     const name = ["night", "clues", "reveal", "debate"].indexOf(phase) !== -1 ? "imp-bed" : phase === "vote" || phase === "steal" ? "imp-bed-vote" : "";
-    S.bed(name, muted ? 0 : musicPrefVolume() * (now && !now.soft ? .12 : .35), BEDS[name]);
+    S.bed(name, muted ? 0 : musicPrefVolume() * ((now && !now.soft) || (window.ImpNarrator && ImpNarrator.speaking()) ? .12 : .35), BEDS[name]);
   }
   function t(key, p){ return RRG.t(key, p); }
   function esc(s){ return escapeHTML(s); }

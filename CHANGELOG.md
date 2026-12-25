@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.140.0] — 2026-12-25 AEDT — Impostor has a narrator
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.139.0). **Asked by:** the owner, 25 Dec 2026: "a night and day system with like a narration… a really nice voice narration… like a mafia voice narration", with "silenced" and "banished", and the voice "Warm storyteller". **Files:** impostor-narrator.js (NEW), assets/sfx/nar-*.mp3 (NEW, 90), impostor.html, impostor-cine.js/.css, sfx.js, app-common.js, settings.html, stamp.html, fast-victorious.html, tests/check-v21400.js (NEW). EN + KO.
+
+- **Ninety recorded lines, 47 English and 43 Korean,** for the night, the impostors' choice, the morning, the clues, the debate, the vote, a tie, someone banished, the verdict and the end. Two to four versions of each, so it isn't the same every round.
+- **Cinematic mode only.** It follows the page's "imp:moment" events; fast mode has no narrator.
+- **The game never waits for it.** A new screen cuts a line off, and only the morning, the verdict and the end may finish theirs first. The music steps back while it speaks.
+- **Everyone hears the same version at the same moment,** in their own language, with a subtitle that shows whatever the sound does. Sound effects' own switch and volume hold.
+- **Nothing is given away:** no line has a name, a clue or the word, and none before a verdict says who.
+- **Downloads:** only the lines the day can use, about half a megabyte the first time; a whole language is 1.2 MB.
+- **Credit:** the voices were made on elevenlabs.io's free plan (George and JaySeok here, David and Junho for the race announcer), which is for non-commercial use and asks for its name to be shown: on Impostor's, Stamp's and Fast & Victorious's first screens and in Settings. If the site ever earns money, they need a paid plan's recordings.
+- **Not known:** how it sounds to a person, and on a real phone.
+- **Check:** `check-v21400`: 25 checks, playing whole rounds through the narrator's own code.
+
+---
+
 ## 🚀 [2.139.0] — 2026-12-25 AEDT — In the race, the drivers' faces can be seen
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.138.0). **Found by:** playing v2.136.0's race on both real pages at phone and computer size: the road is seen from high up, so the new faces pointed away. **Files:** race3d.js, tests/check-v21360.js. No words on the pages. No Firebase change.

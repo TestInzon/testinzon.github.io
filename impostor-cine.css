@@ -209,3 +209,11 @@
 @media (prefers-reduced-motion: reduce){
   .imp-seat.done, .imp-spot .cine-in, .cine-mood, #impClueRow.cine-spot, #impClueList li.cine-land, .cine-pop, .cine-rise .imp-res-list li{ animation:none !important; }
 }
+
+/* The narrator's subtitle (v2.140.0, impostor-narrator.js): one low line over
+   any scene or board, never in the way of a tap. */
+.imp-narrator{ position:fixed; z-index:1510; left:50%; bottom:calc(clamp(34px, 7vh, 72px) + env(safe-area-inset-bottom, 0px) + 12px); transform:translateX(-50%);
+  box-sizing:border-box; width:max-content; max-width:min(92vw, 640px); margin:0; padding:9px 16px; border-radius:12px; background:rgba(3,8,20,.86); color:#F4F7FC;
+  font-size:clamp(1rem, 4.2vw, 1.2rem); font-weight:600; line-height:1.4; text-align:center; text-wrap:balance; word-break:keep-all; pointer-events:none; }
+.imp-narrator[hidden]{ display:none; }
+.imp-narrator.on{ animation:cineFade .25s ease-out; }

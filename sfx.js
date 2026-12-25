@@ -295,7 +295,7 @@
      name: all). Same switch, volume, first-touch and hidden-tab rules as the
      rest, and switching effects off or leaving the tab stops a clip midway. A
      clip that isn't ready within a quarter second is skipped, never late. */
-  var CLIP_V = "2.130.0", clipOn = [];
+  var CLIP_V = "2.140.0", clipOn = [];
   function clipKey(name){ return "sfx/" + name; }
   function preloadClips(names){ (names || []).forEach(function(n){ if (/^[a-z0-9-]+$/.test(n)) voiceFetch(clipKey(n)); }); }
   function clipStart(name, buf, o){

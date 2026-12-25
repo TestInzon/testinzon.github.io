@@ -3450,6 +3450,10 @@ const RRG_STRINGS = {
   "set.volume":        { en: "Volume", ko: "음량" },
   "set.musicOnOff":    { en: "Music on/off", ko: "음악 켜기/끄기" },
   "set.musicOnOffSub": { en: "Turn all background music off, everywhere in the game.", ko: "게임 전체의 배경 음악을 꺼요." },
+  // v2.140.0: the recorded voices' credit, asked for by the plan they were made on
+  "credit.narrator":   { en: "Narrator's voice: elevenlabs.io", ko: "내레이션 음성: elevenlabs.io" },
+  "credit.announcer":  { en: "Race announcer's voice: elevenlabs.io", ko: "레이스 안내 음성: elevenlabs.io" },
+  "credit.voices":     { en: "Narrator and race announcer voices: elevenlabs.io", ko: "내레이션과 레이스 안내 음성: elevenlabs.io" },
   "set.sfxH":          { en: "Sound effects", ko: "효과음" },
   "set.sfxNote": { en: "Taps, the countdown, right and wrong words, results. Separate from the music.", ko: "탭, 카운트다운, 맞고 틀린 단어, 결과 소리예요. 음악과는 따로예요." },
   "set.sfxVolume":     { en: "Effects volume", ko: "효과음 볼륨" },
