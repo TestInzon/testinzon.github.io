@@ -14,6 +14,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.270.0] — 2026-12-25 AEDT — The race track also when you play alone; cars that keep rolling between words; a sprint to the line for whoever finishes first
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.269.0). **Asked by:** the owner, 25 Dec 2026: "when playing multiplayer but Im actually playing alone, suddenly I can't see the live race track", "yes please single player too", "make the animation smoother on the vehicles, if they have to go slower to not look like they're constantly stopping waiting for the finished word", and "if a person is really slow in the beginning but then suddenly picks up at the end and his car is lagging … but they actually finished first, animate their car like zooming past". **Files:** race-motion.js (new), race-bar.js, app-common.js, race3d.js, app.css, sfx.js, fast-victorious.html, stamp.html. EN + KO. No Firebase change.
+
+- **A car drives at its player's own pace.** Before, it was sent to the newest word and stood there until the next one. Now it rolls on at the speed of the last few words while the next is being typed, eases off when a word is late, and comes to a standstill only when somebody has really stopped. Your own car also counts the letters inside a word.
+- **Measured** on whole passages in both languages, how much of the time a car stands still: 55% before, 4% at most now, at 20 words a minute; 27% and 3% at 40; 5% and 2% at 80.
+- **It stays honest:** a car is never much more than a word off its player, and whoever is a word ahead is ahead on the road.
+- **The line:** whoever finishes drives to it at once, in about half a second, with lines of wind, a wobble and an engine, however far back the car was. Cars cross in the order their players finished (the room's own time in Fast & Victorious), on every screen; until then they wait right before the line, also with every word typed. The crown is the first one's.
+- **The same wind, softer,** for any car with a lot to catch up, after a skipped verse or a line that dropped. No push, smoke or jolt at every word any more. With reduced motion: no wind and no wobble.
+- **Drivers look ahead** (the owner: "probably best they look forward while travelling"): on the road body, head and eyes go the way the car goes, into the bend and up the hill, chin up so the camera sees a face and not a hat. On the start line and once over the finish they turn to the screen, softly.
+- **Where a car is** has a file of its own, race-motion.js, the same sum for the 3D and the flat road; where the road goes is up to them.
+- **Check:** check-v22700 types passages at 20, 40 and 80 words a minute in both languages and races ten to the line, with a photo finish in every race.
+- **Fast & Victorious and Stamp the Word** show the road with your own character on it when nobody else is in the room, and in single player: every round, Retry this round and Retry from beginning too, 3D and flat as in a room.
+- **The line above it** speaks of the finish when there is nobody to chase: "And you're off!", "40 words to the finish", "You're at the line!" (출발했어요!, 결승선까지 40단어, 결승선 앞이에요!).
+- **When the others leave during a round** the road stays and your car keeps its lane. Lanes went by the order of the seats, so a player who left moved the cars behind them across the road.
+- **Typing:** the road was drawn again at every key; now only when the count of words has changed.
+- **Check:** check-v22700-alone: one racer in both games, the line above the road from start to finish in both languages, lanes when others leave.
+
 ## 🚀 [2.269.0] — 2026-12-26 AEDT — Stamp the Word: a match ends back in the hall, papers marked, everyone celebrating
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, yes to "Should the ending go back to this hall too, with papers marked and everyone celebrating?". **Files:** stamp-cine.js, stamp-cine.css, stamp-cine3d.js, stamp-hall.js, stamp.html, ready.js, podium3d.js, assets/stamp-film (four pictures), assets/sfx/st-end.mp3, tools/stamp-cine-sounds.py, tests/check-v22690.js. No Firebase change.

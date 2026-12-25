@@ -8,8 +8,8 @@ const css = fs.readFileSync(path.join(root, "app.css"), "utf8");
 const AV = ["dolphin","wombat","turtle","cockatoo","koala","platypus","kookaburra","magpie","kangaroo","wallaby"];
 ["fast-victorious.html", "stamp.html"].forEach(function(f){
   const h = fs.readFileSync(path.join(root, f), "utf8");
-  const ac = h.indexOf('<script src="app-common.js'), rbi = h.indexOf('<script src="race-bar.js');
-  check(f + " loads race-bar.js right after app-common.js", ac > -1 && rbi > ac && rbi - ac < 120);
+  const ac = h.indexOf('<script src="app-common.js'), rbi = h.indexOf('<script src="race-bar.js'), rmi = h.indexOf('<script src="race-motion.js');
+  check(f + " loads race-bar.js right after app-common.js, its motion in between", ac > -1 && rmi > ac && rmi - ac < 120 && rbi > rmi && rbi - rmi < 120);
   check(f + " paints its bar with the shared painter", /rrgRacePaint\(/.test(h) && /rrgRaceBarPaint\(shell, rows\)/.test(rb.slice(rb.indexOf("function rrgRacePaint("))));
   check(f + " has no race-car or truck emoji left", !/rb-veh|🏎️<\/span>|🚚<\/span>/.test(h));
 });
@@ -20,7 +20,7 @@ check("every vehicle is drawn (back, cowl, wheels)", kinds.concat(["kart"]).ever
 check("an unknown avatar gets the plain kart", /SD_VEHICLE_OF\[r\.avatarId\] \|\| "kart"/.test(rb));
 check("wheels turn exactly with the distance travelled (d / r)", /--k:' \+ \(57\.3 \/ r\)/.test(rb) && /"rotate\(" \+ \(s\.rot \* m\._pc\.ks\[i\]\)/.test(rb));
 check("wheels never hop (no vertical wheel offset)", !/wy1|wy2/.test(rb + css));
-check("the body carries the inertia (lean, squash, suspension)", /"px," \+ \(s\.by[^;]*rotate\(" \+ \(s\.lean[^;]*s\.sq/.test(rb));
+check("the body carries the inertia (lean, squash, suspension)", /\+ \(s\.by[^;]*rotate\(" \+ \(s\.lean[^;]*s\.sq/.test(rb));
 check("the body stays on its wheels", /if \(s\.by < -1\.2\)/.test(rb));
 check("reduced motion: no animation loop, racers jump to place", /prefers-reduced-motion: reduce/.test(rb) && /if \(reduce\) return;/.test(rb));
 check("reduced motion: CSS drops the body and wheel transforms", /@media \(prefers-reduced-motion: reduce\)\{ body\.game-page \.rb-body, body\.game-page \.rb-w\{ transform:none; \} \}/.test(css));

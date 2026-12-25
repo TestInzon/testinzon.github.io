@@ -77,35 +77,7 @@ function sdVehicleHTML(k){
    prefers-reduced-motion: no wobble, lean or hops; racers jump straight to
    their progress. One rAF loop for every visible race bar, stopped when none
    is showing. */
-/* v2.131.0 (the owner, 25 Dec 2026: the 3D race and the flat one have to
-   match in timing). Where a racer is, for both of them: one spring, worked
-   out from the moment itself and never added up frame by frame. The flat
-   road and race3d.js each had their own motion, and both lost time whenever
-   a device dropped frames; now a phone at 10 frames a second and a computer
-   at 120 put a car in the same place at the same moment. p is 0 at the
-   start line and 1 at the finish. */
-const RaceMotion = (function(){
-  const W = 4.6, all = {};
-  function at(id, now){
-    const s = all[id];
-    if (!s) return { x: 0, v: 0, a: 0, born: now };
-    const t = Math.max(0, (now - s.t) / 1000), A = s.x - s.tgt, B = s.v + W * A, e = Math.exp(-W * t);
-    const x = s.tgt + (A + B * t) * e, v = (B - W * (A + B * t)) * e;
-    if (Math.abs(x - s.tgt) < 0.000002 && Math.abs(v) < 0.000004)   /* finer than a word of the longest passage */
-      return { x: s.tgt, v: 0, a: 0, born: s.born };
-    return { x: x, v: v, a: W * W * (s.tgt - x) - 2 * W * v, born: s.born };
-  }
-  function set(id, p, now){
-    p = Math.max(0, Math.min(1, p || 0));
-    const s = all[id];
-    if (s && s.tgt === p) return;
-    // v2.94.2: a new round starts on the line, never by rolling back to it.
-    if (!s || (p === 0 && s.tgt > 0.1)){ all[id] = { x: s ? 0 : p, v: 0, tgt: p, t: now, born: now }; return; }
-    const m = at(id, now);
-    s.x = m.x; s.v = m.v; s.t = now; s.tgt = p;
-  }
-  return { set: set, at: at, drop: function(id){ delete all[id]; } };
-})();
+/* Where a racer is, for both roads: race-motion.js. */
 /* v2.151.0 (the owner, 25 Dec 2026: "when I'm typing the words, I don't see the
    character models moving forward … it didn't move at all"; and of a bot 200
    words ahead, "his car's not moving"). Two causes, both roads:
@@ -157,9 +129,7 @@ const sdRaceAnim = (function(){
   }
   function set(m, p){
     const s = st(m);
-    if (p > s.tgt + 1e-6 && s.x !== null) s.kick = 1;   // v2.151.0: every word gives the car a push, however long the passage
     s.tgt = Math.max(0, Math.min(1, p));
-    RaceMotion.set(m._id, s.tgt, performance.now());
     if (s.x === null || reduce){ s.x = reduce ? s.tgt : RaceMotion.at(m._id, performance.now()).x; m.style.setProperty("--p", String(Math.round(s.x * 1000) / 1000)); }
     if (!reduce) m.classList.add("rb-phys");
   }
@@ -187,7 +157,7 @@ const sdRaceAnim = (function(){
     const byT = Math.min(1.5, Math.abs(apx) * 0.0016);           // suspension sinks under load
     const ba = 260 * (byT - s.by) - 10 * s.byV; s.byV += ba * dt; s.by += s.byV * dt;
     if (s.by < -1.2){ s.by = -1.2; s.byV = 0; }                  // the body stays on its wheels
-    s.kick = Math.max(0, (s.kick || 0) - dt * 3.2);
+    s.rush = at.rush || 0; s.t += dt;
     draw(m, s);
   }
   // v2.93.1: straight onto the pieces that move, and only when they moved.
@@ -206,8 +176,14 @@ const sdRaceAnim = (function(){
     const at = cam ? (s.x - cam.a) / (cam.b - cam.a) : s.x, off = !!cam && (at < -0.03 || at > 1.04);
     if (m._off !== off){ m._off = off; m.style.visibility = off ? "hidden" : ""; }
     put(m, "translateX(" + ((off ? 0 : at) * 100).toFixed(2) + "%)");
-    const kick = Math.sin((s.kick || 0) * Math.PI);
-    put(m._pc.body, "translate(" + (kick * 4).toFixed(1) + "px," + (s.by - kick * 1.5).toFixed(1) + "px) rotate(" + (s.lean - kick * 5).toFixed(1) + "deg) scale(" +
+    // v2.270.0: who has a lot to catch up streaks past, with a small wobble
+    const rush = s.rush || 0, shake = rush > 0.05 ? Math.sin(s.t * 38) * rush : 0;
+    if (rush > 0.05 || m._lines){
+      if (!m._lines && rig){ m._lines = document.createElement("i"); m._lines.className = "rb-lines"; rig.insertBefore(m._lines, rig.firstChild); }
+      const o = rush < 0.05 ? "0" : rush.toFixed(2);
+      if (m._lines && m._lines._o !== o){ m._lines._o = o; m._lines.style.opacity = o; put(m._lines, "scaleX(" + (0.3 + rush * 0.7).toFixed(2) + ")"); }
+    }
+    put(m._pc.body, "translate(0," + (s.by - Math.abs(shake) * 0.8).toFixed(1) + "px) rotate(" + (s.lean - rush * 5 + shake * 2.5).toFixed(1) + "deg) scale(" +
       (1 + s.sq * 0.45).toFixed(2) + "," + (1 - s.sq * 0.6).toFixed(2) + ")");
     m._pc.wheels.forEach(function(w, i){ put(w, "rotate(" + (s.rot * m._pc.ks[i]).toFixed(0) + "deg)"); });
   }
@@ -374,7 +350,7 @@ function rrgRaceBarPaint(shell, rows){
   // (rows arrive in seat order, so ties keep the crown
   // with the earlier seat — stable, no flicker).
   let leader = null;
-  rows.forEach(function(r){ if (!leader || r.p > leader.p) leader = r; });
+  rows.forEach(function(r){ if (!leader || r.p > leader.p || (r.p === leader.p && r.done && r.done < (leader.done || Infinity))) leader = r; });   // v2.270.0: of those who are home, the first
   rows.forEach(function(r){
     seen[r.id] = true;
     let m = shell._markers[r.id];
@@ -419,6 +395,39 @@ function rrgRaceBarPaint(shell, rows){
    are chasing. A phone in the middle of a Stamp the Word round has no room
    for the big race, so there it is a slim road above the verse (.rb-slim).
    total = how many words the road is long. */
+const RB_SLOTS = { key: "", n: 0, of: {}, home: {}, zoom: {} };
+/* v2.270.0: tells the cars where their players are, also while no road shows.
+   Who finished when: the room's own time where it is kept (Fast & Victorious),
+   else the moment it was seen here. */
+function rrgRaceMove(rows, total){
+  const key = rrgRaceKey(), now = performance.now();
+  if (RB_SLOTS.key !== key){ RB_SLOTS.key = key; RB_SLOTS.n = 0; RB_SLOTS.of = {}; RB_SLOTS.home = {}; RB_SLOTS.zoom = {}; RaceMotion.clear(); }
+  rows.forEach(function(r){
+    const o = { word: 1 / (r.road || total || 50) };
+    if (r.finished){
+      o.done = (r.sub && r.sub.submittedAt) || r.homeAt || RB_SLOTS.home[r.id] || (RB_SLOTS.home[r.id] = (typeof mpServerNow === "function" && mpServerNow()) || Date.now());
+      if (!RB_SLOTS.zoom[r.id]){
+        RB_SLOTS.zoom[r.id] = 1;
+        if (RB_SLOTS.of[r.id] !== undefined && 1 - RaceMotion.at(r.id, now).x > 0.08) try { if (window.TPSfx) window.TPSfx.play("raceZoom"); } catch(e){}
+      }
+    }
+    r.done = o.done || 0;
+    RaceMotion.set(r.id, r.finished ? 1 : r.p, now, o);
+  });
+}
+/* Which round is on: the room's, or the one you play by yourself. */
+function rrgSoloRound(){ return typeof stSolo !== "undefined" ? stSolo : typeof soloMatch !== "undefined" ? soloMatch : null; }
+function rrgRaceKey(){
+  const room = typeof mpState === "undefined" ? null : mpState.room, solo = room ? null : rrgSoloRound();
+  return room ? String(room.startedAt) : solo && solo.startAt ? "solo" + solo.startAt : "";
+}
+/* v2.270.0 (the owner, 25 Dec 2026: "I still want to see my character", then
+   "yes please single player too"): alone, your own character has the road. */
+function rrgSoloRacer(){
+  let me = null;
+  try { me = RRG.identity() || (typeof rrgCachedIdentity === "function" ? rrgCachedIdentity() : null); } catch(e){}
+  return { id: "solo", name: (me && (me.name || me.username)) || RRG.t("race.you"), avatarId: (me && me.avatarId) || "", me: true, team: 0 };
+}
 const RB_PHONE = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(max-width:600px)") : null;
 function rbPhone(){ return RB_PHONE ? RB_PHONE.matches : window.innerWidth <= 600; }
 function rrgRacePaint(shell, rows, total){
@@ -427,6 +436,7 @@ function rrgRacePaint(shell, rows, total){
   if (window.RaceTrack){ const k = RaceTrack.now().id; if (shell.dataset.track !== k) shell.dataset.track = k; }
   if (!rows){ shell.hidden = true; return; }
   if (shell.hidden){ shell.hidden = false; shell._seen = shell._ro ? !!shell.offsetParent : shell._seen; }
+  rrgRaceMove(rows, total);
   if (!rbSeen(shell)){ shell._round = ""; return; }
   if (!shell.firstChild){
     shell.innerHTML = '<div class="rb-title">' + RRG.ic("flag") + escapeHTML(RRG.t("sd.raceH")) + '</div>' +
@@ -441,10 +451,14 @@ function rrgRacePaint(shell, rows, total){
   rrgChase(shell, rows, total);
   const slim = shell.hasAttribute("data-slim") && rbPhone();
   shell.classList.toggle("rb-slim", slim);
+  /* v2.270.0: a lane is yours for the whole round. It went by the order of the
+     seats, so a player who left moved the cars behind them across the road. */
+  const key = RB_SLOTS.key;
+  rows.forEach(function(r){ if (RB_SLOTS.of[r.id] === undefined) RB_SLOTS.of[r.id] = RB_SLOTS.n++; });
+  rows.forEach(function(r){ r.slot = RB_SLOTS.of[r.id]; r.lane = r.slot % 2; r.lanes = RB_SLOTS.n; });
   // v2.143.0: 3D or flat is settled once, when a round's road first shows, and
   // 3D only when all of it is ready. Nobody waits for a car.
-  const room = typeof mpState === "undefined" ? null : mpState.room, round = room ? String(room.startedAt) : "";
-  if (shell._round !== round){ shell._round = round; shell._deep = !!(window.Race3D && window.Race3D.ok && window.Race3D.ready(rows)); }
+  if (shell._round !== key){ shell._round = key; shell._deep = !!(window.Race3D && window.Race3D.ok && window.Race3D.ready(rows)); }
   if (!slim && shell._round && shell._deep && window.Race3D.ok && window.Race3D.paint(shell, rows, total)) return;
   shell.classList.remove("r3d");
   rrgRaceBarPaint(shell, rows);
@@ -457,13 +471,18 @@ const RB_VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScri
 /* Between rounds, and while the count is still far from its end: get the 3D
    race ready for the people in the room (race3d.js, warm). */
 function rrgRaceRow(room, p){
-  return { id: p.playerId, name: p.name || RRG.t("shell.player"), avatarId: p.avatarId || "", me: p.playerId === mpState.playerId, team: typeof TPTeams !== "undefined" && TPTeams.on(room) ? TPTeams.of(room, p.playerId) : 0 };
+  return { id: p.playerId, name: p.name || RRG.t("shell.player"), avatarId: p.avatarId || "", me: p.playerId === mpState.playerId, team: typeof TPTeams !== "undefined" && TPTeams.live(room) ? TPTeams.of(room, p.playerId) : 0 };
 }
-/* Alone in Fast & Victorious there is no race, but the 3, 2, 1 has your own car. */
+/* Alone: the same road, with your own car on it (Fast & Victorious' 3, 2, 1 too).
+   Stamp the Word on a phone has the slim road, so it fetches nothing for it. */
 function rrgSoloWarm(){
-  if (typeof sdSoloRacer !== "function" || !window.Race3D || !window.Race3D.ok) return;
-  const stage = document.getElementById("stageRoot"), free = function(){ return !document.hidden && !mpState.active && !!stage && sdWantsSolo() && (stage.dataset.stage === "countdown" ? !!soloMatch && soloMatch.startAt - Date.now() > 2500 : !/round|recite/.test(stage.dataset.stage || "")); };
-  if (free()){ if (window.RaceTrack) RaceTrack.want(); window.Race3D.warm([sdSoloRacer()], free, 0); }
+  if (typeof sdStage === "undefined" || !(sdStage.chooseStep === "solo" || (sdStage.soloPhase && sdStage.soloPhase !== "choose"))) return;
+  if (document.querySelector(".racebar[data-slim]")){ if (rbPhone()) return; if (!document.hidden) rrgRace3DLoad(); }
+  if (!window.Race3D || !window.Race3D.ok) return;
+  const stage = document.getElementById("stageRoot"), free = function(){ return !document.hidden && !mpState.active && !!stage && (stage.dataset.stage === "countdown" ? !!rrgSoloRound() && rrgSoloRound().startAt - Date.now() > 2500 : !/round|recite/.test(stage.dataset.stage || "")); };
+  // the length of a drawn passage is known once it is drawn, at the count
+  const known = typeof sdRaceTotal === "function" && (stage.dataset.stage === "countdown" || typeof passageSource === "undefined" || passageSource !== "random");
+  if (free()){ if (window.RaceTrack) RaceTrack.want(); window.Race3D.warm([rrgSoloRacer()], free, known ? sdRaceTotal() : 0); }
 }
 function rrgRaceWarm(room){
   if (!room || !window.Race3D || !window.Race3D.ok || typeof mpPlayerEntries !== "function") return;
@@ -477,14 +496,14 @@ function rrgRaceWarm(room){
   if (!free()) return;
   if (window.RaceTrack) RaceTrack.want();   // the track that is voted for, or the next stretch of it
   const rows = mpPlayerEntries(room).filter(function(p){ return !p.heldOut; }).map(function(p){ return rrgRaceRow(room, p); });
-  if (rows.length >= (typeof sdSoloRacer === "function" ? 1 : 2)) window.Race3D.warm(rows, free, typeof stRaceTotal === "function" ? stRaceTotal(room) : typeof sdRaceTotal === "function" ? sdRaceTotal() : 0);
+  if (rows.length) window.Race3D.warm(rows, free, typeof stRaceTotal === "function" ? stRaceTotal(room) : typeof sdRaceTotal === "function" ? sdRaceTotal() : 0);
 }
 if (typeof document !== "undefined" && document.addEventListener) setInterval(function(){
   if (typeof mpState === "undefined") return;
   if (mpState.active) rrgRaceWarm(mpState.room); else rrgSoloWarm(); }, 1500);
 // The 3D race gave up on this device (too slow): the flat road takes over at once.
 if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("race3d-off", function(){
-  if (typeof mpState === "undefined" || !mpState.room) return;
+  if (typeof mpState === "undefined") return;
   if (typeof stRenderRace === "function") stRenderRace(mpState.room); else if (typeof sdRenderRace === "function") sdRenderRace();
 });
 function rrgRace3DLoad(){
@@ -503,6 +522,10 @@ function rrgChase(shell, rows, total){
     const w = function(r){ return r.finished ? total : Math.round(r.p * total); };
     const mine = w(me), rest = rows.filter(function(r){ return !r.me; });
     if (me.finished){ txt = RRG.t("race.over"); kind = "lead"; c.ahead = null; }
+    else if (!rest.length){   // v2.270.0: nobody to chase: how far the flag is
+      txt = !mine ? RRG.t("race.offYou") : mine < total ? RRG.t("race.toGo", { n: total - mine }) : RRG.t("race.atLine");
+      c.ahead = null; c.till = 0;
+    }
     else if (me.team){
       // v2.138.0: two teams: how far mine is on the whole, against theirs
       const of = function(us){ const l = rows.filter(function(r){ return !r.offline && (r.team === me.team) === us; }); return l.length ? l.reduce(function(n, r){ return n + w(r); }, 0) / l.length : 0; };

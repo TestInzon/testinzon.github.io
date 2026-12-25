@@ -35,7 +35,7 @@ const body = (s, name) => { const i = s.indexOf("function " + name + "("); retur
 
   // ── the same racers, the same moment ──
   check("the count, the race and what is got ready use one row of a racer", /racers\.push\(rrgRaceRow\(room, p\)\)/.test(fv) && /map\(function\(p\)\{ return rrgRaceRow\(room, p\); \}\)/.test(rb));
-  check("alone, your own car is on the line too", /else racers = \[sdSoloRacer\(\)\]/.test(fv) && /warm\(\[sdSoloRacer\(\)\]/.test(rb));
+  check("alone, your own car is on the line too", /else racers = \[sdSoloRacer\(\)\]/.test(fv) && /warm\(\[rrgSoloRacer\(\)\]/.test(rb) && /function sdSoloRacer\(\)\{ return rrgSoloRacer\(\); \}/.test(fv));
   check("3D is there only when it was ready before and quick to draw; else the flat grid", /warming \|\| !line \|\| !gridOk \|\| !ready\(rows\)\) return false/.test(r3) && /gridOk = times\[1\] <= SLOW_MS \|\| ALWAYS/.test(r3) && /if \(!deep\) rs\.forEach/.test(cine));
   check("the count's length and the start are not touched by it", !/setTimeout|mpServerNow|startAt/.test(body(r3, "startGrid") + body(r3, "beat") + body(r3, "launchGrid")) && /const MP_COUNTDOWN_READY_MS = 2100;/.test(fv));
   check("the picture is gone, and the race has its canvas back, within 0.4 s of GO", /Race3D\.lineEnd\(\); \} catch\(e\)\{\} \} \}, 380\)/.test(cine) && /duration: 360/.test(cine));

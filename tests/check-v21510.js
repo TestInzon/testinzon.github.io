@@ -61,8 +61,7 @@ check("the long road is built from whole pieces", [67, 300, 2004, 11409].every(t
 check("both roads take their picture from the same place", (rb.match(/rrgRaceFrame\(/g) || []).length === 2 && /rrgRaceFrame\(frame, /.test(r3));
 check("the 3D race is told how long the passage is, also while it gets ready", /Race3D\.paint\(shell, rows, total\)/.test(rb) && /Race3D\.warm\(rows, free, /.test(rb) && /function paint\(shell, rows, total\)/.test(r3));
 check("no car is placed by the old fixed length", !/\* TRACK_LEN/.test(r3) && /TRACK_START \+ m\.x \* LEN/.test(r3));
-check("the spring settles on less than a word of the longest passage", (m => m && +m[1] < 1 / 11409 / 4)(/Math\.abs\(x - s\.tgt\) < ([\d.]+)/.exec(rb)));
-check("every word gives the car a push, whatever the passage", /if \(p > s\.tgt \+ 1e-6 && s\.x !== null\) s\.kick = 1;/.test(rb) && /kick/.test(r3));
+check("the smallest word the cars know is less than one of the longest passage", (m => m && +m[1] < 1 / 11409 / 4)(/clamp\(o\.word [^;]*, ([\de.-]+), 1\)/.exec(read("race-motion.js"))));
 check("whoever is out of the picture has a tag at its edge, in both races", /rrgEdges\(track, shell\._rows/.test(rb) && /rrgEdges\(host, rowsNow/.test(r3) && /\.rb-edge\{/.test(live));
 
 // ── every name in one style, a small mark on one's own ──

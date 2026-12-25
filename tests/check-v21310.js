@@ -27,10 +27,10 @@ check("pointers wait while a host is being replaced", /r\.players \|\| \{\}\)\[r
 check("with reduced motion nothing glides", /prefers-reduced-motion/.test(css));
 
 // ── one race ──
-const m = { window: {} }; vm.runInNewContext(rb.slice(rb.indexOf("const RaceMotion"), rb.indexOf("const sdRaceAnim")) + ";this.M = RaceMotion", m);
-const run = (id, fps) => { m.M.set(id, 0, 0); m.M.set(id, .4, 100); for (let t = 100; t < 700; t += 1000 / fps) m.M.at(id, t); m.M.set(id, 1, 700); for (let t = 700; t < 1000; t += 1000 / fps) m.M.at(id, t); return m.M.at(id, 1000).x; };
-check("ten frames a second or 120: the same place at the same moment", Math.abs(run("x", 10) - run("y", 120)) < 1e-9);
-check("a car never runs backwards or past its mark", (() => { m.M.set("z", 0, 0); m.M.set("z", .5, 0); let was = 0; for (let t = 0; t < 4000; t += 16){ const x = m.M.at("z", t).x; if (x < was - 1e-9 || x > .5 + 1e-9) return false; was = x; } return Math.abs(was - .5) < .001; })());
+const rm = fs.readFileSync(path.join(__dirname, "../race-motion.js"), "utf8"), motion = () => { const m = { window: {} }; vm.runInNewContext(rm + ";this.M = RaceMotion", m); return m.M; };
+const run = fps => { const M = motion(), o = { word: .1 }; M.set("x", 0, 0, o); M.set("x", .4, 100, o); for (let t = 100; t < 700; t += 1000 / fps) M.at("x", t); M.set("x", .9, 700, o); for (let t = 700; t < 1000; t += 1000 / fps) M.at("x", t); return M.at("x", 1000).x; };
+check("ten frames a second or 120: the same place at the same moment", Math.abs(run(10) - run(120)) < 1e-9);
+check("a car never runs backwards, nor much more than a word past its mark, also after a jump", (() => { const M = motion(); M.set("z", 0, 0, { word: .1 }); M.set("z", .5, 0, { word: .1 }); let was = 0; for (let t = 0; t < 9000; t += 16){ const x = M.at("z", t).x; if (x < was - 1e-9 || x > .62) return false; was = x; } return was >= .5; })());
 check("both roads ask the same motion", /RaceMotion\.at\(/.test(rb.slice(rb.indexOf("const sdRaceAnim"))) && /motion\(\)/.test(r3) && /typeof RaceMotion/.test(r3));
 pages.forEach(([f, s]) => {
   check(f + ": your own car stands where the room was told you are", f[0] === "f" ? /sdToldWords\(room, p\) \/ total/.test(fn(s, "sdRaceRows")) && !/sdLocalAttempted/.test(fn(s, "sdRaceRows")) : /stPlay\.told === undefined \? stPlay\.words : stPlay\.told/.test(fn(s, "stRaceRows")) && /play\.told = play\.words;/.test(fn(s, "stWriteProgress")));

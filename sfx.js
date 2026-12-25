@@ -152,6 +152,8 @@
     finish:   [800, function(t, j){ tone(N.G4, t, 0.16, { type: "triangle", gain: 0.13 }); tone(N.C5, t + 0.13, 0.16, { type: "triangle", gain: 0.13 }); tone(N.E5, t + 0.26, 0.34, { type: "triangle", gain: 0.12 }); }],
     /* v2.131.0: passing someone on the road, and being passed */
     racePass: [1500, function(t, j){ noise(t, 0.26, { freq: 500, to: 3200, gain: 0.07, q: 0.8, attack: 0.05 }); tone(N.E5 * j, t + 0.1, 0.09, { type: "triangle", gain: 0.08 }); tone(N.A5 * j, t + 0.18, 0.13, { type: "triangle", gain: 0.08 }); }],
+    /* v2.270.0: somebody finishes from far back and their car shoots to the line */
+    raceZoom: [600, function(t, j){ noise(t, 0.62, { freq: 320, to: 3400, gain: 0.12, q: 0.7, attack: 0.3 }); tone(N.C3, t, 0.6, { type: "sawtooth", gain: 0.07, to: 262, filter: 700 }); }],
     racePassed:[1500,function(t, j){ noise(t, 0.3, { freq: 2600, to: 420, gain: 0.07, q: 0.8, attack: 0.05 }); }],
     /* Stamp the Word */
     stamp:    [60,  function(t, j){ noise(t, 0.07, { kind: "lowpass", freq: 900, gain: 0.3 }); tone(N.G5 * j, t + 0.01, 0.09, { type: "triangle", gain: 0.1 }); }],

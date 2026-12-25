@@ -7,9 +7,9 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.269.0';
-import { makeRoad } from './race-road.js?v=2.269.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.269.0';
+import { loadCharacter } from './characters3d.js?v=2.270.0';
+import { makeRoad } from './race-road.js?v=2.270.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.270.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -608,7 +608,7 @@ const pMat = new THREE.ShaderMaterial({
   vec3 col=mix(vec3(0.5,0.53,0.58),vec3(0.98,0.98,0.99),vS);col*=0.9+0.12*(1.0-gl_PointCoord.y);gl_FragColor=vec4(col,a);}`
 });
 const smoke = new THREE.Points(pGeo, pMat); smoke.frustumCulled = false; scene.add(smoke);
-const vP = new THREE.Vector3(), vV = new THREE.Vector3(), qM = new THREE.Quaternion();
+const vP = new THREE.Vector3(), vS = new THREE.Vector3(), vV = new THREE.Vector3(), qM = new THREE.Quaternion();
 function emit(x, y, z, vx, vy, vz, size, grow, life, a0, shade) {
   const i = pNext; pNext = (pNext + 1) % NP;
   pPos[i * 3] = x; pPos[i * 3 + 1] = y; pPos[i * 3 + 2] = z;
@@ -753,7 +753,7 @@ function bubbleTex(kind) {
   else { x.font = '900 64px system-ui, sans-serif'; x.fillText(kind === 'slip' ? '!' : 'zz', 80, 46); }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return bubbles[kind] = t;
 }
-const motion = () => typeof RaceMotion === "undefined" ? null : RaceMotion;   // a top-level const of race-bar.js, which loads first
+const motion = () => typeof RaceMotion === "undefined" ? null : RaceMotion;   // a top-level const of race-motion.js, which loads first
 /* ---------- a car with its driver and real-feeling motion ---------- */
 class Car {
   constructor(ch, lane, label, me, id, team) {
@@ -816,7 +816,7 @@ class Car {
     this.p = 0; this.x = GARAGE_X; this.v = 0; this.a = 0; this.dist = 0; this.spin = 0;
     this.pitch = 0; this.pitchV = 0; this.bob = 0; this.bobV = 0; this.yaw = 0; this.yawV = 0;
     this.tilt = 0; this.tiltV = 0; this.shake = 0; this.shakeV = 0; this.cheer = 0; this.cheerT = 0;
-    this.skidT = 0; this.burnT = 0; this.puff = 0; this.lastSkidX = null; this.done = false;
+    this.fwd = 0; this.skidT = 0; this.burnT = 0; this.puff = 0; this.lastSkidX = null; this.done = false;
     this.stand();
   }
   /* on the road, or in its box on the start line (grid), where the road is straight */
@@ -830,6 +830,13 @@ class Car {
     vP.set(x, y, z).applyQuaternion(this.root.quaternion).add(this.root.position); vV.set(vx, vy, vz).applyQuaternion(this.root.quaternion);
     emit(vP.x, vP.y, vP.z, vV.x, vV.y, vV.z, size, grow, life, a0, shade);
   }
+  /* where the driver looks: a few metres on along the road, or at the screen (off = 1) */
+  sight(cam, off) {
+    if (off > 0.99) return cam;
+    if (road && !grid) road.at(this.x + 9, latOf(this.lane), 5, vS, true); else vS.set(this.x + 9, 5, this.z);   // chin up, or the camera, high above, sees hats
+    if (off < 0.01) return vS;
+    vP.copy(cam).sub(this.root.position).setLength(9).add(this.root.position); return vS.lerp(vP, off);
+  }
   // v2.131.0: what the player is doing, in a bubble over their car (live.js)
   say(kind) {
     if (kind === (this.said || '')) return;
@@ -839,10 +846,9 @@ class Car {
     if (kind) { this.bubble.material.map = bubbleTex(kind); this.bubble.material.needsUpdate = true; }
   }
   setProgress(p) {
-    p = clamp(p, 0, 1); motion().set(this.id, p, performance.now());
+    p = clamp(p, 0, 1);   // where the car is: race-motion.js
     if (p < this.p - 0.001) { this.feel('wordWrong'); this.shakeV += 6; this.yawV += (Math.random() < .5 ? -1 : 1) * 0.5; }
-    if (p > this.p + 1e-6) { this.kick = 1; this.puff = (this.puff || 0) + 2; }   // v2.151.0: every word gives the car a push, however long the passage
-    if (p >= 1 && this.p < 1) { this.cheerT = 2.6; SOUND.finish(this); this.feel('finish'); }
+    if (p < 1) this.home = false;
     this.p = p;
   }
   // the faces come from the one shared list, and only from what the whole room can see
@@ -850,9 +856,18 @@ class Car {
     const n = performance.now(); if (!this.who || (n < (this.feltTill || 0) && moment !== 'finish')) return;
     this.feltTill = n + 1200; this.hop = 1; this.who.react(moment);
   }
+  // v2.270.0: lines of wind behind a car that has a lot to catch up
+  streak(k) {
+    if (!this.lines) {
+      if (k < 0.05) return; const L = [];
+      [[0.35, 0.5, 3.4], [0.8, -0.35, 4.6], [1.25, 0.2, 3]].forEach(([y, z, l]) => P(L, new THREE.BoxGeometry(l, 0.12, 0.12), '#ffffff', [-1.7 - l / 2, y, z]));
+      this.lines = new THREE.Mesh(merge(L), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); this.root.add(this.lines);
+    }
+    this.lines.visible = k > 0.04; this.lines.material.opacity = k * 0.9; this.lines.scale.x = 0.4 + k * 0.6;
+  }
   leave() { this.gone = true; this.root.removeFromParent(); if (this.who) this.who.dispose(); }
   update(dt, t) {
-    // v2.131.0: where a car is comes from RaceMotion (race-bar.js), the same
+    // v2.131.0: where a car is comes from RaceMotion (race-motion.js), the same
     // sum the flat road uses, for this very moment: both races agree, and a
     // slow device skips frames, not metres. The roll out of the garage is only
     // for show and runs out on its own.
@@ -861,6 +876,8 @@ class Car {
     const vPrev = this.v, was = this.x;
     this.x = TRACK_START + m.x * LEN + garage;
     this.v = go ? go.v : clamp(m.v * LEN + (garage && sec > 0 ? 5 * (1 - sec / 0.9) : 0), -9, 12);
+    const rush = this.rush = go || CALM ? 0 : m.rush || 0;
+    if (!go && !this.home && this.p >= 1 && m.x > 0.999) { this.home = true; this.cheerT = 2.6; SOUND.finish(this); this.feel('finish'); }   // over the line, not before
     let a = go ? go.a : clamp(m.a * LEN * 0.22, -15, 7.5);
     const braking = this.v * a < 0 && Math.abs(this.v) > 0.4;
     if (!braking) a = Math.max(a, -5.5);
@@ -888,19 +905,23 @@ class Car {
     this.yawV += -this.yaw * 30 * dt - this.yawV * 5 * dt; this.yaw += this.yawV * dt;
     this.tiltV += (this.pitch * 1.6 - this.tilt) * 60 * dt - this.tiltV * 6 * dt; this.tilt += this.tiltV * dt;
     this.shakeV += -this.shake * 90 * dt - this.shakeV * 7 * dt; this.shake += this.shakeV * dt;
-    this.kick = CALM ? 0 : Math.max(0, (this.kick || 0) - dt * 3.2); const push = Math.sin(this.kick * Math.PI);
-    this.body.position.x = push * 0.45; this.body.position.y = this.bob + push * 0.06; this.body.rotation.z = this.pitch + push * 0.07;
+    this.body.position.y = this.bob; this.body.rotation.z = this.pitch + rush * (0.06 + Math.sin(t * 38) * 0.03);
+    this.streak(rush);
     this.yawG.rotation.y = this.yaw;
     for (const f of this.front) f.rotation.y = -this.yaw * 1.4;
-    this.head.rotation.y = -0.42 + this.shake * 0.1; this.head.rotation.z = this.tilt * 0.6 + Math.sin(t * 2 + this.lane) * 0.015;
+    // v2.270.0 (the owner, 25 Dec 2026: "probably best they look forward while travelling"): on the road a driver's body,
+    // head and eyes go the way the car goes, into the bend and up the hill; on the start line and once over the finish
+    // they turn to the screen. A soft turn between the two.
+    const to = go || this.home ? 0 : 1; this.fwd += (to - this.fwd) * (1 - Math.exp(-dt * (to ? 5 : 3.5))); const off = 1 - this.fwd;
+    this.head.rotation.y = -0.42 * off + this.shake * 0.1; this.head.rotation.z = this.tilt * 0.6 + Math.sin(t * 2 + this.lane) * 0.015;
     if (this.who) {
-      // the road is seen from high up: drivers lean back and turn towards the
-      // screen, and grow a little for a moment, so their faces can be seen
+      // the road is seen from high up: whoever faces the screen leans back
+      // for it, and a face grows a little for a moment when it has something to say
       if (go) this.ride.rotation.set(0, grid.turn(this), this.head.rotation.z + 0.1);
-      else this.ride.rotation.set(0, this.head.rotation.y - 0.3, this.head.rotation.z + 0.26);
+      else this.ride.rotation.set(0, this.head.rotation.y - 0.3 * off, this.head.rotation.z + 0.18 + 0.08 * off);
       this.hop = Math.max(0, (this.hop || 0) - dt * 3); this.ride.position.y = CALM ? 0 : Math.sin(this.hop * Math.PI) * 0.35;
       this.grow = (this.grow || 0) + ((performance.now() < (this.feltTill || 0) + 500 ? 1 : 0) - (this.grow || 0)) * Math.min(1, dt * 9); this.ride.scale.setScalar(1 + this.grow * 0.22);
-      this.who.lookAt((grid ? gcam : camera).position); this.who.update(dt, t);
+      this.who.lookAt(this.sight((grid ? gcam : camera).position, off)); this.who.update(dt, t);
     }
     this.cheerT -= dt; const ch = this.cheerT > 0 ? 1 : 0;
     this.cheer += (ch - this.cheer) * Math.min(1, dt * 6);
@@ -1081,18 +1102,21 @@ function newCar(r, i) {
   const c = new Car(charFor(r.avatarId), i, r.name, !!r.me, r.id, r.team);
   c.team = r.team || 0; c.label = r.name; c.avatarId = r.avatarId; c.me = !!r.me; c.lang = lang(); return c;
 }
+// v2.270.0: a lane is a racer's own for the round, also when somebody leaves
+const slotOf = (r, i) => r.slot === undefined ? i : r.slot, lanesFor = rows => rows.length ? rows[0].lanes || rows.length : 0;
 const spare = new Map();   // cars built ahead, in the lobby (warm)
 function syncField(rows, total) {
   if (grid) return;   // the cars are on the start line; the race takes them over a moment later
-  const s = fieldSig(rows), long = total ? lenFor(total) : LEN;
+  const n = lanesFor(rows), s = fieldSig(rows) + '/' + n, long = total ? lenFor(total) : LEN;
   if (total) words = total;
   if (long !== LEN) { LEN = long; lanesBuilt = 0; } else if (road && !running && road.words !== words) lanesBuilt = 0;
   if (s === sig && lanesBuilt) return;
   const keep = new Map(byId); sig = s;
-  if (rows.length !== lanesBuilt || lang() !== langBuilt) { trackD = buildTrack(rows.length); lanesBuilt = rows.length; langBuilt = lang(); camSpan.ready = false; frame = null; }
+  if (n !== lanesBuilt || lang() !== langBuilt) { trackD = buildTrack(n); lanesBuilt = n; langBuilt = lang(); camSpan.ready = false; frame = null; }
   byId.clear();
   rows.forEach((r, i) => {
     let c = keep.get(r.id);
+    i = slotOf(r, i);
     if (sameCar(c, r, i)) { keep.delete(r.id); byId.set(r.id, c); return; }
     c = spare.get(r.id); spare.delete(r.id);
     if (!sameCar(c, r, i)) { if (c) c.leave(); c = newCar(r, i); }
@@ -1314,10 +1338,10 @@ function paint(shell, rows, total) {
   // race, and the race keeps its height when the keyboard shrinks the window.
   if (innerWidth !== tallW) { tallW = innerWidth; tallH = 0; } tallH = Math.max(tallH, innerHeight);
   const share = innerWidth < 700 && shell.id === 'raceBarRound' ? 0.3 : 0.42;
-  const hh = Math.round(Math.min(Math.max(200, 200 + (rows.length - 4) * 20), Math.max(200, tallH * share)));
+  const hh = Math.round(Math.min(Math.max(200, 200 + (lanesFor(rows) - 4) * 20), Math.max(200, tallH * share)));
   if (host.style.height !== hh + 'px') { host.style.height = hh + 'px'; if (!grid) resize(); }
   syncField(rows, total); rowsNow = rows;
-  for (const r of rows) { const c = byId.get(r.id); if (c) { c.setProgress(r.finished ? 1 : r.p); c.say(window.TPLive ? window.TPLive.over(r.id) : ''); } }
+  for (const r of rows) { const c = byId.get(r.id); if (c) { c.setProgress(r.finished ? 1 : Math.min(r.p, 0.9999)); c.say(window.TPLive ? window.TPLive.over(r.id) : ''); } }
   // passed, or passed by: the same face for the same moment in every game
   const order = rows.slice().sort((a, b) => b.p - a.p).map(r => r.id);
   order.forEach((id, i) => { const c = byId.get(id); if (!c) return; if (c.rank !== undefined && c.p > 0 && c.p < 1 && c.rank !== i) c.feel(i < c.rank ? 'overtake' : 'overtaken'); c.rank = i; });
