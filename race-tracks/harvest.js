@@ -1,7 +1,7 @@
 /* race-tracks/harvest.js: wheat to both sides, wind in it, people bringing in
    the sheaves, a windmill, a river with a mill wheel. Late sun all day long. */
-import { THREE, P, merge, rnd, clamp, lerp, HP, TAU, C, box, ball, rock, cyl, cone, pole, mix, speck, slopes, gully, bendsOf, order, DEEP, bridge, gallery, parting, leaves, startPlace, puffs, beside } from '../race-works.js?v=2.378.0';
-import { bird } from '../race-life.js?v=2.378.0';
+import { THREE, P, merge, rnd, clamp, lerp, HP, TAU, C, box, ball, rock, cyl, cone, pole, mix, speck, slopes, gully, bendsOf, order, DEEP, bridge, gallery, parting, leaves, startPlace, puffs, beside } from '../race-works.js?v=2.380.0';
+import { bird } from '../race-life.js?v=2.380.0';
 const WHEAT = mix('#d99a2b', '#f7d46a'), STUB = mix('#d9b25e', '#ecd08a'), GRASS = mix('#7fae45', '#a3c75a'), late = f => clamp((f - 0.4) / 0.5, 0, 1);
 const sheaf = (L, x, y, z, k, tilt = 0) => { P(L, cone, '#e0a838', [x, y + 0.42 * k, z], [Math.PI, 0, tilt], [0.34 * k, 0.8 * k, 0.34 * k]); P(L, cone, '#f3cb5c', [x, y + 0.4 * k, z], [0, 0, tilt], [0.42 * k, 0.85 * k, 0.42 * k]); for (let i = 0; i < 5; i++) P(L, cone, i % 2 ? '#f7d97c' : '#ffe9a0', [x - Math.sin(tilt) * 0.85 * k + Math.cos(i * 1.26) * 0.2 * k, y + 1.02 * k, z + Math.sin(i * 1.26) * 0.2 * k], [Math.sin(i * 1.26) * 0.5, 0, tilt - Math.cos(i * 1.26) * 0.5], [0.13 * k, 0.6 * k, 0.13 * k]); P(L, cyl, '#a8622c', [x, y + 0.5 * k, z], [0, 0, tilt], [0.25 * k, 0.12 * k, 0.25 * k]); };
 /* the people of the harvest: fox, rabbit, badger and mouse in straw hats, a sheaf in their arms */

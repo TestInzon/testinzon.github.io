@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.380.0] — 2026-12-26 AEDT — Impostor's preview: everybody waves, with sound
+
+- **Asked by:** the owner, 26 Dec 2026 (yes to the idea): Impostor's place
+  preview with the room's own characters and sound, as in Fast & Victorious.
+- The room already sat at the table. Now the picture also goes close to one
+  after the other, who waves, with their name in the corner: everybody gets a
+  turn, bots with their looks too. Whoever comes in is greeted right away.
+- Each cut has a soft sound: what one hears in the place when the place is
+  seen, a turn of the camera when it goes to somebody. A tap on a place answers
+  at once. Quiet while the narrator talks, and only before a match.
+- Nothing in it can tell a role: before a match there are none.
+- Found on the way: bots' names over their heads were empty since v2.361.0; a
+  new hat wasn't seen until somebody came or went; a name was cut at the left
+  edge; with eight or more a hat filled one of the pictures. The place's name
+  stands at the bottom left, as in Fast & Victorious.
+- **Checks:** check-v23950.js (new).
+
 ## 🚀 [2.379.0] — 2026-12-26 AEDT — A match no longer hangs when a phone loses its line
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, "do a stress test on functions we haven't done it on yet or you feel like has changed enough to stress test again". **Files:** live.js, conn.js, fast-victorious.html, stamp.html, impostor.html, tests/check-v23790.js. No Firebase change.

@@ -62,7 +62,7 @@ export function makeFilm(canvas, opt) {
      { k: kind, at: second, … }. A moment runs until the next one starts, however long that is, so the
      film can follow real people: a clue that takes four seconds or forty.
      lobby · open · deal · write { who? } · clue { seat, text } · debate · say { seat, talk } · choose ·
-     count { votes: { seat: seat } } · tie { tied, win } · accused { seat } · reveal { seat, wolf, d } · hunt ·
+     hello { seat } (somebody has just come into the lobby) · count { votes: { seat: seat } } · tie { tied, win } · accused { seat } · reveal { seat, wolf, d } · hunt ·
      guess { seat } · after { win: 'town' | 'wolf', wolf: [seats] } · sleep · wake · silenced { seat } · leave { seat }
      Any moment may say how light it is: day 0 (night) to 1. */
   let marks = [];
@@ -112,8 +112,13 @@ export function makeFilm(canvas, opt) {
     const per = 4.4 + r(8) * 2, u = (t - m.at - 1.2 - r(8) * 1.6) / per, k = Math.floor(u), s = (u - k) * per, g = k < 0 ? 0 : ease(s / 0.3) - ease((s - 0.9) / 0.3); // a thought: eyes up, then back
     p.pitch += g * 0.5; p.gy += g * 1.5; p.gx += g * (rnd(i * 5 + k) > 0.5 ? 0.8 : -0.8);
   };
+  // a wave to whoever is watching, the same for all: one arm up, the other hand stays on the table
+  const wave = (p, i, t, at, len, c) => { const k = ease((t - at - 0.2) / 0.4) * (1 - ease((t - at - len + 0.7) / 0.5)); if (k <= 0) return; mixPose(p, { ...REST, ...look(i, c, c.y), brow: 0.45, lid: 0.02, smile: 1.1, mouth: 0.55, lean: 0.04, tilt: 0.08 * Math.sin((t - at) * 2.2), ay: -0.55 + 0.22 * Math.sin((t - at) * 8.5), az: 0.95 }, k); p.bob += 0.02 * k * Math.abs(Math.sin((t - at) * 4.2)); };
+  const turnTo = (p, i, t, at, len, seat) => { if (rnd(i * 5.9 + seat) > 0.7) return; const a = at + 0.35 + rnd(i * 2.3 + seat) * 0.6; mixPose(p, { ...REST, ...look(i, hd(seat)), brow: 0.2, smile: 1 }, ease((t - a) / 0.45) * (1 - ease((t - at - len + 0.4) / 0.5))); };
   const ACT = {
-    lobby: (p, i, t, m) => about(p, i, t, m, 'easy'),
+    // before a match everybody is at ease; when the picture comes close, that one waves
+    lobby(p, i, t, m) { about(p, i, t, m, 'easy'); const s = slot('lobby', t - m.at, m.i + (opt.seed || 0)); if (s.what !== 'meet') return; const e = met(s); if (e === i) wave(p, i, t, t - s.x, s.len, eyeOf(e, s.id)); else turnTo(p, i, t, t - s.x, s.len, e); },
+    hello(p, i, t, m) { about(p, i, t, m, 'easy'); if (m.seat === i) wave(p, i, t, m.at, 4.2, eyeOf(i, m.i)); else turnTo(p, i, t, m.at, 4.2, m.seat); },
     open(p, i, t, m, r, hit) { hit(m.at + 0.4 + r(1), 0.7, { ...look(i, hd((i + 1) % N)), brow: 0.3 }); hit(m.at + 2.6 + r(2), 0.7, { ...look(i, V(0, 0, 3)), brow: 0 }); },
     // the deal: follow the card, take it, look, look up without a flicker
     deal(p, i, t, m, r, hit) {
@@ -233,13 +238,21 @@ export function makeFilm(canvas, opt) {
     low(u, tall) { const o = orbit(HP + 0.85 - u * 0.55, Rt * 0.72, 0.62 + u * 0.12, 0.62); o[1] = V(Math.cos(-HP + 0.35) * Rs * 0.7, 0.72, Math.sin(-HP + 0.35) * Rs * 0.7); return { p: o[0], q: o[1], w: tall ? 2.3 : 4.6, h: 2.2, hand: 0.6, cut: 1, drop: 0.02 }; }
   };
   const solo = (i, u, n) => { const m = near(i, 2.75 - u * 0.35, [0.5, -0.45][n % 2] * (1 - u * 0.5), 1.35, 0.95); return { p: m[0], q: m[1], w: 2.2, h: 2.2, hand: 0.5, cut: 1 }; };
+  const close = (i, u, n) => ({ ...solo(i, u, n), w: 2.5, h: 2.75, drop: -0.04, who: i });   // before a match: whole, hat and ears too, and the name beside
   const scenery = (n, inside) => { const all = Object.keys(room.broll).filter(k => !inside || !room.broll[k].out), k = all.length; return all[Math.floor(rnd(n * 3.7 + (opt.seed || 1)) * k) % k]; };
-  // the long waits: one slow shot after another, never the same run twice
-  const RUN = { lobby: ['front', 9, '*', 6.5, 'side', 8, '*', 6.5, 'faces', 9, '*', 6.5], write: ['high', 8, 'faces', 9, 'side', 8, '*', 6], debate: ['side', 6, 'two', 5, 'faces', 8, 'high', 6], choose: ['front', 7, 'side', 7, 'high', 7, 'faces', 9], sleep: ['*', 6.5, 'high', 7, '*', 6.5, 'front', 7], after: ['front', 8, '*', 6.5, 'faces', 9, '*', 6.5] };
+  // the long waits: one slow shot after another, never the same run twice. meet: close to one after the other, until everybody has had a turn
+  const RUN = { lobby: ['front', 8, '*', 6, 'meet', 4.6, 'meet', 4.6, 'side', 7, '*', 6, 'meet', 4.6, 'faces', 9, '*', 6, 'meet', 4.6], write: ['high', 8, 'faces', 9, 'side', 8, '*', 6], debate: ['side', 6, 'two', 5, 'faces', 8, 'high', 6], choose: ['front', 7, 'side', 7, 'high', 7, 'faces', 9], sleep: ['*', 6.5, 'high', 7, '*', 6.5, 'front', 7], after: ['front', 8, '*', 6.5, 'faces', 9, '*', 6.5] };
   if (opt.fast) for (const k in RUN) if (k !== 'lobby') RUN[k] = RUN[k].filter((v, i, R) => (i % 2 ? R[i - 1] : v) !== '*').map(v => typeof v === 'number' ? v * 0.6 : v);
-  function running(kind, u, tall, n) {
+  function slot(kind, u, n) {
     const R = RUN[kind], total = R.reduce((s, v, i) => s + (i % 2 ? v : 0), 0), lap = Math.floor(u / total); let x = u - lap * total, i = 0; while (x >= R[i + 1]) { x -= R[i + 1]; i += 2; }
-    const k = x / R[i + 1], id = n * 31 + lap * 13 + i; return R[i] === '*' ? { br: scenery(id, kind === 'write'), k, cut: 1, id: kind + id } : { ...SHOT[R[i]](k, tall, id), id: kind + id };
+    return { what: R[i], x, len: R[i + 1], lap, i, id: n * 31 + lap * 13 + i };
+  }
+  function met(s) { const R = RUN.lobby; let c = 0, all = 0; for (let j = 0; j < R.length; j += 2) if (R[j] === 'meet') { if (j < s.i) c++; all++; } const e = (s.lap * all + c) % N; return e < 0 ? e + N : e; }
+  function eyeOf(i, n) { return near(i, 2.6, [0.5, -0.45][Math.abs(n) % 2] * 0.75, 1.35)[0]; }   // where the lens is while it is close to somebody
+  function running(kind, u, tall, n) {
+    const s = slot(kind, u, n), k = s.x / s.len, id = s.id; if (s.what === 'meet') return { ...close(met(s), k, Math.abs(id)), id: kind + id };
+    if (kind === 'lobby' && s.what === 'side' && N > 7) s.what = 'high';   // so many that the nearest hat would fill the picture
+    return s.what === '*' ? { br: scenery(id, kind === 'write'), k, cut: 1, id: kind + id } : { ...SHOT[s.what](k, tall, id), id: kind + id };
   }
   const LENS = {
     sleep(u, m, tall) { return u < 4.5 ? { ...SHOT.front(u / 4.5, tall), tag: 0 } : running('sleep', u - 4.5, tall, m.i); },
@@ -247,6 +260,7 @@ export function makeFilm(canvas, opt) {
     silenced(u, m, tall) { if (u < 1.8) return SHOT.front(u / 6, tall); const k = easeOut(Math.min(1, (u - 1.8) / 2.4)), c = near(m.seat, lerp(3.0, 2.3, k), 0.25 * (1 - k), 1.2, 1.02); return { p: c[0], q: c[1], w: tall ? 2.3 : 3.2, h: 2.5, drop: -0.1, hand: 0.5, cut: 1, id: 'hush' + m.i }; },
     leave(u, m, tall) { const c = near(m.seat, 3.3, 0.3, 1.6, 0.85); return { p: c[0], q: c[1], w: tall ? 2.4 : 4, h: 2.9, hand: 0.4, cut: 1 }; },
     lobby: (u, m, tall) => running('lobby', u, tall, m.i + (opt.seed || 0)),
+    hello: (u, m) => ({ ...close(m.seat, Math.min(1, u / 4.6), m.i), id: 'hello' + m.i }),
     open(u, m, tall) { if (m.sky && u < m.sky) return { br: 'sky', k: 0.25 + 0.75 * u / Math.max(m.sky, 3), cut: 1, id: 'sky' + m.i }; u -= m.sky || 0; const L = Math.min(5, m.end - m.at - (m.sky || 0)), k = ease(clamp((u + 0.4) / (L + 0.2), 0, 1)), c = mix([V(3.6, 4.6, 5.6), V(-0.6, 3.1, -7)], [V(0, tall ? 4.3 : 3.1, 7.4), V(0, tall ? 0.75 : 0.7, -0.6)], k); return { p: c[0], q: c[1], w: lerp(4.2, WW * (tall ? 0.92 : 1.2), k), h: lerp(4.6, 4.2, k), hand: 0.5, drop: 0.03 }; },
     deal(u, m, tall) { return u < 2.35 ? SHOT.low(u / 2.35, tall) : u < 7.4 ? SHOT.faces(Math.min(1, (u - 2.35) / 5), tall) : running('write', u - 7.4, tall, m.i); },
     write(u, m, tall) { return m.who !== undefined && u < 6 ? { ...solo(m.who, u / 6, m.i), id: 'solo' + m.i } : running('write', m.who !== undefined ? u - 6 : u, tall, m.i); },
@@ -331,7 +345,7 @@ export function makeFilm(canvas, opt) {
     room.update(t, { still, calm: CALM[m.k], dim, day, bt: br && br.walk !== undefined ? br.walk + s.k * br.d : strollT(t), out: br && br.out, cam: cam.position, k: br ? s.k : 0, door: br && br.door ? s.k * br.d : undefined, cuckoo: br && br.cuckoo, ski: br && br.ski || undefined, show: br && br.show ? s.k * br.d : undefined, bush: br && br.bush ? s.k * br.d : undefined, bird: br && br.bird ? 3.4 + s.k * br.d : undefined });
     mute.quaternion.copy(cam.quaternion); frame(asp); renderer.render(scene, cam);
     if (br) for (const c of scene.children) if (c.userData.set) c.visible = c.userData.was;
-    F.last = { k: m.k, m, shot: s.id || m.k + m.i, br: s.br, tag: !!s.tag, whip: still ? 0 : s.whip || 0, bad, pop: still ? 0 : pop, dim, hush };
+    F.last = { k: m.k, m, shot: s.id || m.k + m.i, br: s.br, who: s.who, tag: !!s.tag, whip: still ? 0 : s.whip || 0, bad, pop: still ? 0 : pop, dim, hush };
   };
   const v3 = V(0, 0, 0);
   F.head = (i, dy = 0.78) => { v3.set(seats[i].x, 1.12 + dy, seats[i].z).project(cam); return [(v3.x + 1) / 2, (1 - v3.y) / 2, v3.z < 1]; };
