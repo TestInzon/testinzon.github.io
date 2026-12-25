@@ -35,6 +35,9 @@
     up = null; freeAt = t + ms;
     if (waiting.length) arm(ms + GAP);
   }
+  // v2.308.0: something else is said on the same line for ms (Impostor's narrator):
+  // what waits comes after it, what is up already stays.
+  function hold(ms){ freeAt = Math.max(freeAt, Date.now() + ms); }
   // The words for a list: t(key, params) is the page's own string table.
   function words(list, t){
     var names = list.map(function(x){ return x.name; });
@@ -56,5 +59,5 @@
     push({ name: name, art: art, line: t("ach.guest", { label: name }) });
     return true;
   }
-  root.TPAch = { setup: function(fn){ show = fn; }, push: push, covered: covered, busy: function(){ return waiting.length > 0 || Date.now() < freeAt; }, words: words, paint: paint, guest: guest };
+  root.TPAch = { setup: function(fn){ show = fn; }, push: push, covered: covered, hold: hold, busy: function(){ return waiting.length > 0 || Date.now() < freeAt; }, words: words, paint: paint, guest: guest };
 })(typeof window !== "undefined" ? window : this);

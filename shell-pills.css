@@ -300,6 +300,7 @@ html:not([data-theme="dark"]) .tb-session{ color:#A8380A; border-color:rgba(168,
 
 /* v2.97.0: a long unbroken name (20 letters are allowed, and Korean ones are
    twice as wide) pushed this pill past the edge of a phone. It now stays in
-   the bar: two lines at most, then …. */
+   the bar. v2.308.0: on one line, then …. With two lines, a name of nine
+   letters beside the friends count was cut in two ("Anna0990 / 4"). */
 html .tb-chip{ min-width:0; }
-html .tb-chip > span:last-child{ min-width:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; line-height:1.25; }
+html .tb-chip > span:last-child{ min-width:0; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25; }

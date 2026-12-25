@@ -27,7 +27,7 @@ const b = await puppeteer.launch({ executablePath: await chromium.executablePath
 const pages = fs.readdirSync(root).filter(f => f.endsWith(".html") && !/^showdown|404/.test(f)), jobs = [], off = new Map(), corner = new Map(); let signs = 0, seen = 0, frames = 0;
 for (const f of pages) for (const v of (process.argv.includes("--all") ? [[390, 844, "en", "light"], [390, 844, "ko", "dark"], [1440, 900, "en", "dark"], [1440, 900, "ko", "light"]] : [[390, 844, "en", "light"], [1440, 900, "ko", "dark"]])) jobs.push([f, ...v]);
 async function one([f, w, h, lang, theme]){
-  const ctx = await b.createBrowserContext(), p = await ctx.newPage(), phone = w < 800; await p.setViewport({ width: w, height: h, deviceScaleFactor: 3, isMobile: phone, hasTouch: phone });
+  const ctx = await b.createBrowserContext(); try { const p = await ctx.newPage(), phone = w < 800; await p.setViewport({ width: w, height: h, deviceScaleFactor: 3, isMobile: phone, hasTouch: phone });
   await p.evaluateOnNewDocument((l, t, first) => { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); if (!first) localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "dolphin", description: "" })); }, lang, theme, f === "index.html");
   await p.goto(base + "/" + f, { waitUntil: "load" }); await new Promise(r => setTimeout(r, 1500));
   const n = await p.evaluate(not => {
@@ -75,8 +75,10 @@ async function one([f, w, h, lang, theme]){
       kids.forEach((k, i) => { k.className = was[i]; }); if (counted) n++; }
     return { n, out: [...new Set(out)] }; }, f);
   frames += c2.n; for (const o of c2.out) corner.set(o, `${f} ${w}px ${lang} ${theme}: ${o}`); if (process.argv.includes("--list")) console.log(f, w, "selectors", c2.n);
-  await ctx.close(); }
-let failed = 0; await Promise.all([0, 1, 2, 3].map(async () => { let j; while (j = jobs.shift()) await one(j).catch(e => { failed++; console.log("  ✗ " + j.join(" ") + ": " + e.message.slice(0, 140)); }); }));
+  } finally { await ctx.close().catch(() => 0); } }
+// v2.308.0: a page that didn't open or broke off gets one more turn, alone at the end: four at three times the size can keep the computer too busy for one
+const again = []; await Promise.all([0, 1, 2, 3].map(async () => { let j; while (j = jobs.shift()) await one(j).catch(() => again.push(j)); }));
+let failed = 0; for (const j of again) await one(j).catch(e => { failed++; console.log("  ✗ " + j.join(" ") + ": " + e.message.slice(0, 140)); });
 // The sign-in page: every way in stands on the first screen, with the line under the logo whole
 // (the owner, 25 December 2026: "as visible as possible. Regardless of the phone size"). The
 // heights are what a phone shows while its browser's bars are there.

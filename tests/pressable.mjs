@@ -5,6 +5,8 @@
 //  1. what can be pressed never has the switched-off look: no see-through button, no grey
 //     words or sign on a colourless ground (at least 7 to 1 against what is behind);
 //  2. switched off, every one of them looks the same: the one opacity in app.css, --off.
+//  3. (v2.308.0) no ordinary word or name is cut in two by the end of a line: beside the
+//     friends count, "Bartholomew" read "Barth / olo…" in the top bar of a phone.
 // tests/run-all.sh runs it. Needs a browser like tests/center.mjs; says NOT RUN without one.
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -42,6 +44,11 @@ export const measure = (not, MIN, OFF, reveal, live) => {
       if (!live && e.matches("button,select")){ const was = e.disabled; e.disabled = true; const o = parseFloat(getComputedStyle(e).opacity); if (o > .05 && Math.abs(o - OFF) > .001) off.push([name(e), `switched off at opacity ${o}, the others at ${OFF}`]); e.disabled = was; } }
     for (const [x, st, c, h] of undo.reverse()){ st === null ? x.removeAttribute("style") : x.setAttribute("style", st); x.className = c; x.hidden = h; } }
   s.remove(); return { n, out, off }; };
+export const cut = () => { const out = new Set(), W = document.createTreeWalker(document.body, 4); let n;
+  while (n = W.nextNode()){ const e = n.parentElement; if (!e || !n.data.trim() || e.closest("script,style,.sr-only,textarea,code") || !e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+    for (const m of n.data.matchAll(/[A-Za-z0-9'’]+|[가-힣]+/g)){ if (m[0].length < 2 || m[0].length > 14) continue; const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+      if (new Set([...r.getClientRects()].filter(q => q.width > 1).map(q => Math.round(q.top / 6))).size > 1) out.add([e.id ? "#" + e.id : e.tagName.toLowerCase() + " in #" + ((e.closest("[id]") || {}).id || "?"), `"${m[0]}" is cut in two by the end of a line`].join("|")); } }
+  return [...out].map(x => x.split("|")); };
 if (path.resolve(process.argv[1] || "") === fileURLToPath(import.meta.url)){
 let puppeteer, chromium;
 for (const dir of [process.env.TP_BROWSER, root, path.join(root, ".."), "/home/claude/rig"].filter(Boolean)){
@@ -55,11 +62,12 @@ const b = await puppeteer.launch({ executablePath: await chromium.executablePath
 const jobs = [], bad = new Map(); let n = 0, failed = 0;
 for (const f of fs.readdirSync(root).filter(f => f.endsWith(".html") && !/^showdown|404/.test(f))) for (const v of [[390, 844, "en", "light"], [390, 844, "ko", "dark"], [1440, 900, "en", "dark"], [1440, 900, "ko", "light"]]) jobs.push([f, ...v]);
 await Promise.all([0, 1, 2, 3].map(async () => { let j; while (j = jobs.shift()) try { const [f, w, h, lang, theme] = j, ctx = await b.createBrowserContext(), p = await ctx.newPage(); await p.setViewport({ width: w, height: h, isMobile: w < 800, hasTouch: w < 800 });
-  await p.evaluateOnNewDocument((l, t, first) => { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); if (!first) localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "dolphin", description: "" })); }, lang, theme, f === "index.html");
+  await p.evaluateOnNewDocument((l, t, first) => { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); if (!first) localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Bartholomew", avatarId: "dolphin", description: "" })); }, lang, theme, f === "index.html");
   await p.goto(base + "/" + f, { waitUntil: "load" }); await new Promise(r => setTimeout(r, 1500));
   await p.evaluate(() => { const c = document.getElementById("profileChipBtn"); if (c) c.click(); }); await new Promise(r => setTimeout(r, 500));
+  for (const [e, why] of await p.evaluate(() => { const c = document.getElementById("profileChipBtn"); if (c && !document.querySelector(".tb-friends")){ const f = document.createElement("button"); f.className = "tb-friends"; f.innerHTML = '<span style="width:30px;height:30px"></span><span>12</span>'; c.before(f); } }).then(() => p.evaluate(cut))) bad.set(e + why, `${f} ${w}px ${lang} ${theme}: ${e}: ${why}`);
   const m = await p.evaluate(measure, Object.keys(NOT).join(), MIN, OFF, true); n += m.n; for (const [e, why] of m.out.concat(m.off)) bad.set(e + why.replace(/[\d.]+ to 1/, ""), `${f} ${w}px ${lang} ${theme}: ${e}: ${why}`); await ctx.close(); } catch (e){ failed++; console.log("  ✗ " + j.join(" ") + ": " + e.message.slice(0, 140)); } }));
 await b.close(); srv.close(); for (const l of [...bad.values()].sort()) console.log("  ✗ " + l);
 const few = n < 800; if (few) console.log("  ✗ only " + n + " looked at: the check itself isn't looking any more");
-console.log(bad.size || failed || few ? `pressable: ${bad.size} look switched off or differ, ${failed} pages not opened, FAILED` : `pressable: ${n} buttons and links, none looks switched off, passed`); process.exit(bad.size || failed || few ? 1 : 0);
+console.log(bad.size || failed || few ? `pressable: ${bad.size} look switched off, differ or are cut in two, ${failed} pages not opened, FAILED` : `pressable: ${n} buttons and links, none looks switched off, no word cut in two, passed`); process.exit(bad.size || failed || few ? 1 : 0);
 }

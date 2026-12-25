@@ -60,7 +60,11 @@
     var w = pop.offsetWidth, need = pop.scrollHeight + pop.offsetHeight - pop.clientHeight, below = bottom - b.bottom - GAP, above = b.top - GAP - top;
     var under = below >= need || below >= above, room = Math.max(under ? below : above, Math.min(need, 220, bottom - top)), hgt = Math.min(need, room);
     var y = under ? Math.min(b.bottom + GAP, bottom - hgt) : Math.max(b.top - GAP - hgt, top);
-    var x = Math.max(EDGE, Math.min(b.left + b.width / 2 - w / 2, vw - EDGE - w));
+    // v2.308.0: and inside the card its button is on, in line with what the card holds: the bot list hung over the card's edge.
+    var card = by.closest ? by.closest(".panel") : null, l = EDGE, r = vw - EDGE;
+    if (card){ var c = card.getBoundingClientRect(), cs = getComputedStyle(card), cl = c.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft), cr = c.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
+      if (cr - cl >= w){ l = Math.max(l, cl); r = Math.min(r, cr); } }
+    var x = Math.max(l, Math.min(b.left + b.width / 2 - w / 2, r - w));
     pop.style.maxHeight = room + "px";
     pop.style.left = (x - h.left - home.clientLeft) + "px"; pop.style.top = (y - h.top - home.clientTop) + "px";
     pop.style.setProperty("--pop-from", (b.left + b.width / 2 - x) + "px " + (under ? "0" : "100%"));

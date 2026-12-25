@@ -79,6 +79,7 @@
   }
   function speak(x){
     quiet(); show(x);
+    if (window.TPAch) TPAch.hold(x.ms + TAIL_MS);   // v2.308.0: on a phone the last line lay on "Achievement unlocked"
     now = { clip: x.clip, until: Date.now() + x.ms, timer: setTimeout(quiet, x.ms + TAIL_MS) };
     if (x.voiced && window.TPSfx) TPSfx.clip(x.clip, { gain: GAIN });
     if (!watch) watch = setInterval(function(){ if (gone()) stop(); else if (!now && !queued){ clearInterval(watch); watch = null; } }, 250);

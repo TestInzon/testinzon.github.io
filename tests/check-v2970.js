@@ -55,7 +55,7 @@ for (const [f, act] of [["profile.html", '$("edSaveBtn").click()'], ["fast-victo
   // 6. Long names stay in their boxes.
   const css = read("app.css"), pills = read("shell-pills.css"), race = read("race3d.js");
   check("a word wider than its box breaks", /\nbody\{ overflow-wrap:break-word; \}/.test(css) && /\.imp-vote-btn\{ max-width:100%; overflow-wrap:anywhere; \}/.test(css));
-  check("the top bar's name keeps to the bar", /html \.tb-chip\{ min-width:0; \}/.test(pills) && /html \.tb-chip > span:last-child\{ min-width:0;[^}]*line-clamp:2;[^}]*overflow-wrap:anywhere/.test(pills));
+  check("the top bar's name keeps to the bar", /html \.tb-chip\{ min-width:0; \}/.test(pills) && /html \.tb-chip > span:last-child\{ min-width:0;[^}]*white-space:nowrap;[^}]*text-overflow:ellipsis/.test(pills));
   let drawn = "";
   const g = { measureText: s => ({ width: s.length * parseInt(g.font.match(/(\d+)px/)[1], 10) }), strokeText(){}, fillText(s){ drawn = s; } };
   const r = vm.createContext({ document: { createElement: () => ({ getContext: () => g }) }, THREE: { CanvasTexture: function(){} } });

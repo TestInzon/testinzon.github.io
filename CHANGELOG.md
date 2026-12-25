@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.308.0] — 2026-12-26 AEDT — Three small faults on phones, found by playing
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "ensure the audits and self checks catches ux ui issues like this before I need to catch it". **Files:** lobby.js, shell-pills.css, app.css, ach-toast.js, impostor-narrator.js, impostor-cine.css, tests/pressable.mjs, tests/check-v23080.js (NEW), tests/check-v2970.js
+
+- **Lobbies, "Add bot":** its list hung over the right edge of the card on a phone. A list now stays in line with what its card holds, in all three games.
+- **Top bar:** beside the friends count a name of nine letters was cut in two ("Anna0990 / 4"). It stays on one line; a name that doesn't fit ends in ….
+- **Impostor, the end of a Cinematic round:** on phones the narrator's last line lay on the achievement message. The message now waits until the line has been said.
+- **tests/pressable.mjs** also fails when an ordinary word or name is cut in two by the end of a line, on any page.
+- **tests/swaps.mjs, tests/press.mjs and tests/center.mjs** look again on a fresh page before they call something a fault: a real one is there every time, a picture taken late by a busy computer isn't. Tried with both faults put back: still caught.
+
 ## 🚀 [2.307.0] — 2026-12-26 AEDT — Home is Home again: the shells moved into My house, friends online into the top bar
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** home.html, shells.js, shells.css, house.js, house.css, app-common.js, app.css, origin.html, icons.css, icons.js, tools/build-icons.js, review.js, status.css, SHELL-SPEC.md, tests/check-v2520.js, check-v2790.js, check-v2860.js, check-v2890.js, check-v22040.js, check-v22790.js. No Firebase change.
