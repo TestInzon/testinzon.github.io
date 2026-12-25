@@ -71,6 +71,7 @@ const files = fs.readdirSync(path.join(root, "impostor-3d")).filter(f => /\.js$/
   check("leaving the room frees it all", /if \(!k\) \{ roundKey = [^}]*rest\(\); \}/.test(game));
   check("less movement when asked for: no ride, no clash, still words", /tied && !still\(\)/.test(game) && /show\(t, \{ still: still\(\)/.test(game) && /prefers-reduced-motion/.test(css));
   check("the card can be opened without waiting for the opening", /run\(scene, 0\); run\(scene, 1\); schedule\(scene, wait\)/.test(cine));
+  check("the place steps back while the narrator talks: softer, and no small sounds", /\* \(told\(\) \? 0\.35 : 1\)/.test(game) && /impState\.room \|\| told\(\)\) return/.test(game) && /ImpNarrator\.speaking\(\)/.test(game));
   check("the place's sound follows the effects' switch, not the music's", /ambLoop = loop\(true\)/.test(sfx) && /S\.amb\(/.test(game));
   check("only the vote is written, as this player", [...game.matchAll(/\.set\(/g)].length >= 1 && (game.match(/roomRef\.child\(/g) || []).length === 1 && /child\('imp\/placeVotes\/' \+ impState\.playerId\)/.test(game));
   console.log("check-v21490: " + pass + "/" + (pass + fail));

@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.176.0] — 2026-12-25 AEDT — Impostor: the place's sound steps back while the narrator talks
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: a narrator, and sounds of the place; found by us that only the music made room. **Files:** impostor-3d/game.js, tests/check-v21490.js. No words changed. No Firebase change.
+
+- **While the narrator talks,** the train, the wind or the traffic drops to about a third and rises again after, and no small sound (a horn, an owl) starts over the voice.
+
 ## 🚀 [2.174.0] — 2026-12-25 AEDT — The status light fades, the tick is centred, two rows of five
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: the light on the picture "fades into that color", "the tick mark on that available status doesn't look centered in the circle", and the ten on the sign-in page as "two rows of 5 characters each". **Files:** status.js, status.css, app-common.js, app.css, origin.html, friends.html, profile.html, impostor.html, tests/check-v21740.js. No Firebase change.

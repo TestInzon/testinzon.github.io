@@ -254,12 +254,14 @@ const LIFE = { study: [['tick', 0.35], ['train', 0.3], ['thunder', 0.35], ['tick
   bridge: [['gull', 0.4], ['rails', 0.45], ['horn', 0.35], ['gull', 0.3]] };
 function play(n, g = 0.6, wait = 0) { const S = window.TPSfx; if (!S || !S.clip) return; const go = () => S.clip('i3-' + n, { gain: g }); if (wait) setTimeout(() => { if (F) go(); }, wait * 1000); else go(); }
 function amb(id, v = 0) { const S = window.TPSfx; if (S && S.amb) S.amb(id && v ? 'i3-bed-' + id : '', v, BED); bedOn = id; }
+const told = () => !!(window.ImpNarrator && ImpNarrator.speaking()); // the narrator is talking: the place steps back so every word is heard
+let hush = false; setInterval(() => { const h = told(); if (h !== hush) { hush = h; if (F && want) sound(); } }, 200);
 function sound() {
-  const r = impState.room, S = window.TPSfx; if (!S || !want || !r) return; const p = (r.imp || {}).phase, calm = r.status === 'playing' && (p === 'clues' || p === 'debate' || p === 'vote'); amb(want.place, r.status === 'lobby' ? 0.3 : calm ? 0.16 : 0.34);
+  const r = impState.room, S = window.TPSfx; if (!S || !want || !r) return; const p = (r.imp || {}).phase, calm = r.status === 'playing' && (p === 'clues' || p === 'debate' || p === 'vote'); amb(want.place, (r.status === 'lobby' ? 0.3 : calm ? 0.16 : 0.34) * (told() ? 0.35 : 1));
   if (S.preloadClips && want.place !== sound.of) { sound.of = want.place; S.preloadClips([...new Set(LIFE[want.place].map(x => x[0]))].concat(['whip', 'pencils', 'string', 'rise', 'cheeky', 'ending', 'sting2', 'boom']).map(n => 'i3-' + n)); }
 }
 setInterval(() => { // small sounds of the place, at uneven gaps; fewer and softer while people think
-  if (!F || !want || document.hidden || !impState.room) return; const t = Date.now(); if (t < nextLife) return; const r = impState.room, p = (r.imp || {}).phase, calm = r.status === 'playing' && (p === 'clues' || p === 'debate' || p === 'vote'); const first = !nextLife; nextLife = t + (calm ? 14000 : 7000) + Math.random() * 9000; if (first) return;
+  if (!F || !want || document.hidden || !impState.room || told()) return; const t = Date.now(); if (t < nextLife) return; const r = impState.room, p = (r.imp || {}).phase, calm = r.status === 'playing' && (p === 'clues' || p === 'debate' || p === 'vote'); const first = !nextLife; nextLife = t + (calm ? 14000 : 7000) + Math.random() * 9000; if (first) return;
   const L = LIFE[want.place], x = L[(lifeN += 1 + Math.floor(Math.random() * (L.length - 1))) % L.length]; play(x[0], x[1] * (calm ? 0.5 : 1));
 }, 900);
 
