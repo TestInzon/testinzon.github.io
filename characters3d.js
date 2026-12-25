@@ -130,6 +130,12 @@ function bytes(key) {
     return h[0] === 0x67 && h[1] === 0x6c ? b : new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   }).catch(plain);
 }
+/* only brings the files into the browser's own store, without making anything
+   from them: safe while somebody types. The podium asks for its larger models so. */
+export function prefetch(id, light) {
+  const key = (CHARACTER_IDS.includes(id) ? id : AVATAR_TO_CHARACTER[id] || 'finn') + (light ? '-lite' : ''), get = u => fetch(BASE + key + u + version).then(r => r.arrayBuffer());
+  return Promise.all([get(SQUEEZED ? '.glb.gz' : '.glb'), get('.webp')]).then(() => true, () => false);
+}
 const cache = new Map();
 const TYPES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
 function parse(buf) {

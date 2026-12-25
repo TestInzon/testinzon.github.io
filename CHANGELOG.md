@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.152.0] — 2026-12-25 AEDT — The winner podium comes to life
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "make it like a scene where the models are animated and celebrated", with "a environment behind it"; "Let's not highlight star players"; "Everything about teams is to be united … we are one". **Files:** podium3d.js, podium3d-scene.js, podium3d-places.js, podium3d-kit.js, podium3d.css (NEW), fast-victorious.html, stamp.html, app-common.js, race3d.js, characters3d.js, tests/check-v21520.js (NEW), check-v2-scripts. EN + KO. No Firebase change.
+
+- **New (Fast & Victorious, Stamp the Word):** the end of a match is a 3D scene. Third, second and first step up in turn, each of the ten characters celebrates in a way of its own, confetti falls, the camera swings round slowly and everybody else claps. Ties share a step.
+- **Where it happens:** Fast & Victorious at the finish line, with full stands, flags and the racers' own cars parked behind them. Stamp the Word on the stage of a festival at dusk, with a big wheel, lanterns and giant stamps that thump down.
+- **Teams:** the whole winning team stands together on one wide step and the other team claps from the step in front. A draw puts both on the top step. No player of a team is placed, lit or named apart.
+- **Every match ends on one group picture:** all the players, bots too, run in side by side, in the order of their seats, under "We are one" / "우리는 하나".
+- **Skip** goes straight to the group picture and the full results. "Play again" and the results wait for nothing.
+- **The ceremony takes 13.2 seconds** (it was 10.5), the same in both games and on every device.
+- **Slow devices** get a simpler scene, then the flat podium as before. With less movement asked for, it is two still pictures. While somebody types, only files are fetched; nothing is made (the lesson of v2.143.0).
+- **Not known:** how it runs on real phones, and how it sounds to a person.
+- **Check:** `tests/check-v21520.js`: 33 checks.
+
+---
+
 ## 🚀 [2.151.0] — 2026-12-25 AEDT — Every word moves your car, on the screen
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.150.0). **Asked by:** the owner, 25 Dec 2026: "when I'm typing the words, I don't see the character models moving forward", "it didn't move at all, even though I can see that it got me at 17 correct words so far", "Apollos is 200 words ahead of you, but his car's not moving", and "the name formatting behind the car models are differently formatted between myself and the bot". **Files:** race-bar.js, race3d.js, app.css, live.css, fv-cine.css, teams.css, tests/check-v21510.js (NEW), check-v2540, check-v2592, check-v2621, check-v2920. EN + KO, Fast & Victorious and Stamp the Word, 3D and flat.

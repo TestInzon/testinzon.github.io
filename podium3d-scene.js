@@ -1,0 +1,263 @@
+/* podium3d-scene.js: the winner podium as a 3D scene (loaded by podium3d.js).
+   The owner, 25 Dec 2026: "make it like a scene where the models are animated
+   and celebrated", with "a environment behind it".
+
+   One podium, camera and timing for all three games; only the place behind it
+   changes (podium3d-places.js). Rules it keeps:
+     · everything is a function of the ceremony's own clock (e, in
+       milliseconds), so every screen shows the same moment, a late joiner
+       lands in the right one and a slow phone skips frames, not time;
+     · people who share a place share a step, and in a team game nobody is
+       singled out: no light, camera, size or place of their own;
+     · nobody looks sad: everyone who isn't on a step comes to clap;
+     · it ends on everybody: the steps sink away and all of them run in for
+       one group picture, side by side in the order of their seats. */
+import { THREE, TAU, HP, P, merge, slab, box, ball, cyl, paint, glow, tex, soft, beam, rnd, clamp, lerp, ease, easeOut, back } from './podium3d-kit.js?v=1';
+
+const GAP = 1.62, RISE = 0.5, HEIGHTS = { 1: 2.05, 2: 1.4, 3: 0.95 };
+const TOP = { 1: '#ffd65c', 2: '#e3ebf5', 3: '#eba873' }, SIDE = { 1: '#e39a00', 2: '#93a4ba', 3: '#a85c2c' };
+
+/* ---------- where everybody stands ---------- */
+export function plan(groups, others, team, narrow, order) {
+  const steps = [], spots = {};
+  const size = n => { const cols = n <= 5 ? n : Math.ceil(n / 2), rows = n <= 5 ? 1 : 2; return { cols, rows, w: Math.max(2.5, cols * GAP + 0.75), d: rows === 1 ? 2.3 : 3.9 }; };
+  const find = p => groups.filter(g => g.place === p)[0];
+  const one = find(1), s1 = size(one ? one.ids.length : 1);
+  const add = (g, x, z, s) => {
+    const h = team && g.place === 1 ? 2.5 : team ? 0.55 : HEIGHTS[g.place]; steps.push({ place: g.place, x, z, w: s.w, d: s.d, h, rows: s.rows });
+    g.ids.forEach((id, i) => {
+      const r = Math.floor(i / s.cols), inRow = r === 0 ? Math.min(s.cols, g.ids.length) : g.ids.length - s.cols, c = i % s.cols;
+      /* the row behind stands in the gaps of the row in front */
+      spots[id] = { place: g.place, x: x + (c - (inRow - 1) / 2) * GAP, y: h + (s.rows > 1 ? r * RISE : 0), z: z + (s.rows === 1 ? 0.1 : r === 0 ? s.d / 2 - 1.1 : -s.d / 2 + 0.95), i, n: g.ids.length, lift: r };
+    });
+  };
+  if (one) add(one, 0, 0, s1);
+  if (team) { const g = find(2); if (g) { const s = size(g.ids.length); add(g, 0, s1.d / 2 + s.d / 2 + 0.05, s); } }
+  else { const a = find(2), b = find(3); if (a) { const s = size(a.ids.length); add(a, -(s1.w + s.w) / 2, 0, s); } if (b) { const s = size(b.ids.length); add(b, (s1.w + s.w) / 2, 0, s); } }
+  let x0 = Infinity, x1 = -Infinity, front = 0;
+  for (const s of steps) { x0 = Math.min(x0, s.x - s.w / 2); x1 = Math.max(x1, s.x + s.w / 2); front = Math.max(front, s.z + s.d / 2); }
+  others.forEach((id, i) => { const side = i % 2 ? 1 : -1, k = Math.floor(i / 2); spots[id] = { place: 0, x: side > 0 ? x1 + 1.0 + k * (narrow ? 0.45 : 1.05) : x0 - 1.0 - k * (narrow ? 0.45 : 1.05), y: 0, z: 1.5 + k * (narrow ? 1.75 : 1.3), side, i, n: others.length, turn: -side * 0.85 }; });
+  /* the group picture: rows by seat, the row behind in the gaps */
+  const all = order || Object.keys(spots), per = all.length <= 5 ? all.length : narrow && all.length > 6 ? 4 : Math.ceil(all.length / 2), rows = [];
+  for (let i = 0; i < all.length; i += per) rows.push(all.slice(i, i + per));
+  const one_ = {}; let ow = 0;
+  rows.forEach((r, j) => r.forEach((id, i) => { const x = (i - (r.length - 1) / 2) * 1.5; ow = Math.max(ow, Math.abs(x)); one_[id] = { x, z: (rows.length - 1) * 0.75 - j * 1.5 - (rows.length === 1 ? 0.07 * x * x : 0) + 0.6, y: j * 0.55 }; }));
+  let a = x0, b = x1; for (const id in spots) { a = Math.min(a, spots[id].x - 0.9); b = Math.max(b, spots[id].x + 0.9); }
+  return { steps, spots, x0, x1, front, a, b, mid: (x0 + x1) / 2, one: one_, ow: ow * 2 + 1.9, rows: rows.length };
+}
+
+/* ---------- each character's own way to celebrate ----------
+   u = seconds since they landed. Feet stay the origin, except where the move
+   turns the whole body: then it turns about the body's middle (rx, ry, rz).
+   Returned pose and face go to the character itself. Each one is a loop, so
+   the party goes on for as long as the page does. */
+const hop = (u, len, h) => { const k = (u % len) / len; return h * 4 * k * (1 - k); };
+const seg = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
+export const PARTY = {
+  dolphin: { len: 4, at(u) { // Finn: a high backflip, then a sway on his tail
+    if (u < 1.1) { const k = u / 1.1; return { y: 2.5 * 4 * k * (1 - k) * 0.82, rx: -TAU * ease(seg(u, 0.1, 1.0)), pose: 'cheer', face: 'excited', splash: u > 0.95 || u < 0.12 }; }
+    return { y: Math.abs(Math.sin((u - 1.1) * 5.4)) * 0.18, rz: Math.sin((u - 1.1) * 5.4) * 0.16, ry: Math.sin((u - 1.1) * 2.7) * 0.35, pose: u < 2.7 ? 'wave' : 'cheer', face: 'laughing' }; } },
+  wombat: { len: 4, at(u) { // Wommy: a stomping hip dance and one proud spin
+    if (u < 1.7 || u > 2.8) { const s = Math.sin(u * 7.5); return { y: Math.abs(s) * 0.22, x: s * 0.2, rz: -s * 0.2, ry: s * 0.3, pose: 'cheer', face: 'happy' }; }
+    const k = seg(u, 1.7, 2.8); return { y: 0.9 * 4 * k * (1 - k), ry: TAU * ease(k), pose: 'jump', face: 'excited' }; } },
+  turtle: { len: 4.6, at(u) { // Lumi: spins on her shell, legs in the air, and springs up
+    const down = ease(seg(u, 0.1, 0.6)) - ease(seg(u, 2.3, 2.8)), sp = ease(seg(u, 0.4, 2.5));
+    return { rx: -1.35 * down, y: -0.42 * down + hop(clamp(u - 2.4, 0, 0.7), 0.7001, 1.1), spin: TAU * 3 * sp, pose: 'cheer', face: u < 2.6 ? 'laughing' : 'happy', rz: u > 3.1 ? Math.sin(u * 6) * 0.1 : 0 }; } },
+  cockatoo: { len: 4, at(u) { // Koki: flutters up, bobbing his crest to the beat
+    const up = ease(seg(u, 0, 0.7)) - ease(seg(u, 2.3, 3)); return { y: up * (1.25 + 0.18 * Math.sin(u * 9)), x: up * Math.sin(u * 3.1) * 0.3, rz: Math.sin(u * 3.1) * -0.18, rx: up ? 0.12 * Math.sin(u * 9) : 0.1 * Math.sin(u * 11), pose: u % 0.36 < 0.18 && up > 0.1 ? 'cheer' : up > 0.1 ? 'present' : 'cheer', face: 'excited', quick: true }; } },
+  koala: { len: 4, at(u) { // Koda: a slow sway that bursts into a star jump
+    if (u < 0.75) return { rz: Math.sin(u * 4.2) * 0.2, x: Math.sin(u * 4.2) * 0.12, pose: 'wave', face: 'happy' };
+    const v = u - 0.75; return { y: hop(Math.min(v, 3.19), 0.8, 1.15), ry: Math.sin(v * 3.9) * 0.3, pose: 'jump', face: 'laughing' }; } },
+  platypus: { len: 4, at(u) { // Paddy: turns round to drum his flat tail, then a jump back
+    const a = ease(seg(u, 0.1, 0.5)) - ease(seg(u, 2, 2.5)), dr = Math.abs(Math.sin(u * 11)); return { ry: Math.PI * 0.78 * a, rx: a * (0.2 + 0.14 * dr), y: a * dr * 0.12 + hop(clamp(u - 2, 0, 0.7), 0.7001, 1.0) + (u > 2.8 ? Math.abs(Math.sin(u * 6)) * 0.22 : 0), pose: 'cheer', face: 'laughing' }; } },
+  kookaburra: { len: 4, at(u) { // Kiki: laughs with her whole body, then flaps a turn
+    if (u < 1.6 || u > 2.9) return { rx: -0.32 - 0.07 * Math.sin(u * 24), y: 0.06 * Math.abs(Math.sin(u * 12)), rz: Math.sin(u * 2.2) * 0.12, pose: 'present', face: 'laughing' };
+    const k = seg(u, 1.6, 2.9); return { y: 1.0 * 4 * k * (1 - k), ry: TAU * ease(k), pose: 'cheer', face: 'excited' }; } },
+  magpie: { len: 4.4, at(u) { // Maggie: one swoop round over the step, and a bow
+    const k = ease(seg(u, 0, 2.1)), up = Math.sin(Math.PI * seg(u, 0, 2.1)); if (u < 2.1) return { x: Math.sin(TAU * k) * 1.0, z: (Math.cos(TAU * k) - 1) * 0.55, y: up * 1.7, ry: TAU * k, rz: -0.35 * up, rx: 0.3 * up, pose: 'cheer', face: 'excited' };
+    const bow = ease(seg(u, 2.2, 2.6)) - ease(seg(u, 3.1, 3.5)); return { rx: 0.62 * bow, y: u > 3.5 ? Math.abs(Math.sin(u * 7)) * 0.2 : 0, pose: bow > 0.2 ? 'present' : 'wave', face: 'proud' }; } },
+  kangaroo: { len: 4, at(u) { // Roo: three bounds, each higher, the last with a full turn
+    const h = [0.8, 1.4, 2.3], d = [0.62, 0.78, 1.0]; let a = 0; for (let i = 0; i < 3; i++) { if (u < a + d[i]) { const k = (u - a) / d[i]; return { y: h[i] * 4 * k * (1 - k), ry: i === 2 ? TAU * ease(k) : (i ? -0.25 : 0.25), rx: -0.1, pose: 'jump', face: 'excited' }; } a += d[i]; }
+    return { rz: Math.sin(u * 7) * 0.12, y: Math.abs(Math.sin(u * 7)) * 0.16, pose: 'cheer', face: 'laughing' }; } },
+  wallaby: { len: 3.6, at(u) { // Wally: a quick hop dance, side, side, spin
+    const b = 0.45, i = Math.floor(u / b), k = (u % b) / b, xs = [0, -0.34, 0.34, 0, 0, 0, -0.34, 0.34, 0]; const spin = i === 3 || i === 4;
+    return { x: lerp(xs[i] || 0, xs[i + 1] || 0, ease(k)), y: 0.5 * 4 * k * (1 - k) * (spin ? 1.5 : 1), ry: spin ? TAU * ease((u - 3 * b) / (2 * b)) : ((xs[i + 1] || 0) - (xs[i] || 0)) * 0.7, pose: i % 2 ? 'jump' : 'cheer', face: 'happy' }; } }
+};
+const KNOWN = id => PARTY[id] ? id : 'dolphin';
+
+/* ---------- the camera ---------- */
+const FOV = 34, TAN = Math.tan(FOV * Math.PI / 360);
+function fit(w, h, asp) { return Math.max(h / 2 / TAN, w / 2 / (TAN * asp)); }
+function aim(out, at, dist, yaw, rise) { out.t.copy(at); out.p.set(at.x + Math.sin(yaw) * dist * Math.cos(rise), at.y + Math.sin(rise) * dist, at.z + Math.cos(yaw) * dist * Math.cos(rise)); return out; }
+
+/* after the winner lands (ms): the others come, everyone runs in, the picture */
+export const CROWD = 700, ONE = 3000, PHOTO = 4400;
+
+export async function make(o) {
+  const calm = !!o.calm, lite = !!o.lite;
+  const canvas = document.createElement('canvas');
+  const gl = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' });
+  let px = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 2);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(FOV, 1, 0.3, 220);
+  if (!lite) { gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; }
+  let W = 1, H = 1, asp = 1.6, dead = false;
+
+  const first = o.sched.revealAt[1], marks = Object.keys(o.sched.revealAt).map(Number).sort((a, b) => o.sched.revealAt[a] - o.sched.revealAt[b]);
+  const lay = plan(o.groups, o.others, !!o.team, o.narrow, o.order);
+  const crowdAt = first + CROWD, oneAt = first + ONE, photoAt = first + PHOTO;
+  const total = lay.b - lay.a;
+
+  /* the place */
+  const place = await o.place({ lite, calm, span: lay.x1 - lay.x0, half: Math.max(lay.x1, -lay.x0), front: lay.front, first, marks: o.sched.revealAt, cars: o.cars || [], sign: o.sign || '' });
+  if (dead) return null;
+  scene.add(place.group);
+  const li = place.light;
+  scene.background = new THREE.Color(li.bg); if (li.fog) scene.fog = new THREE.Fog(li.fog[0], li.fog[1], li.fog[2]);
+  scene.add(new THREE.HemisphereLight(li.sky, li.ground, li.amb));
+  const key = new THREE.DirectionalLight(li.key, li.keyK); key.position.set(...li.keyAt); scene.add(key, key.target);
+  const rim = new THREE.DirectionalLight(li.rim, li.rimK); rim.position.set(-li.keyAt[0] * 0.8, 7, -9); scene.add(rim);
+  if (!lite) { key.castShadow = true; key.shadow.mapSize.set(1024, 1024); const s = key.shadow.camera, r = Math.max(8, total / 2 + 2); s.left = -r; s.right = r; s.top = r; s.bottom = -r; s.far = 50; key.shadow.bias = -0.0008; key.shadow.normalBias = 0.05; }
+
+  /* the steps, each with its number and a laurel of its colour */
+  const steps = {};
+  for (const s of lay.steps) {
+    const g = new THREE.Group(), L = [], c = s.place;
+    P(L, slab(s.w - 0.04, s.h, s.d, 0.16), v => v.y > s.h - 0.07 ? TOP[c] : new THREE.Color(SIDE[c]).lerp(new THREE.Color(TOP[c]), clamp(v.y / s.h, 0, 1) * 0.55));
+    P(L, slab(s.w - 0.04, 0.12, s.d + 0.1, 0.18), '#fff6dc', [0, s.h - 0.2, 0]);
+    if (s.rows > 1) P(L, slab(s.w - 0.3, RISE, s.d / 2 - 0.12, 0.14), v => v.y > s.h + RISE - 0.07 ? TOP[c] : SIDE[c], [0, s.h, -s.d / 4]);
+    const nh = Math.min(1.25, s.h * 0.74), nt = tex(256, 256, (x, w) => { x.font = '400 220px Bangers, "Black Han Sans", Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 26; x.strokeStyle = '#101318'; x.strokeText(String(c), 122, 138); x.fillStyle = '#fffdf4'; x.fillText(String(c), 122, 138); });
+    const m = new THREE.Mesh(merge(L), paint()); m.castShadow = m.receiveShadow = !lite; g.add(m);
+    if (s.h > 0.7) { const n = new THREE.Mesh(new THREE.PlaneGeometry(nh, nh), new THREE.MeshBasicMaterial({ map: nt, transparent: true })); n.position.set(0, (s.h - 0.2) / 2, s.d / 2 + 0.035); g.add(n); }
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 48).rotateX(-HP), new THREE.MeshBasicMaterial({ color: c === 1 ? '#fff0a8' : '#ffffff', transparent: true, depthWrite: false })); ring.position.y = s.h + 0.04; g.add(ring);
+    g.position.set(s.x, 0, s.z); scene.add(g); steps[c] = { g, ring, s };
+  }
+
+  /* low benches for the picture, so the rows behind can be seen */
+  const bench = new THREE.Group(); scene.add(bench); bench.visible = false;
+  if (lay.rows > 1) { const L = []; for (let j = 1; j < lay.rows; j++) P(L, slab(lay.ow - 0.3, 0.55 * j, 1.45, 0.14), v => v.y > 0.55 * j - 0.07 ? '#fff3d8' : '#d9b88a', [0, 0, (lay.rows - 1) * 0.75 - j * 1.5 + 0.55]); const m = new THREE.Mesh(merge(L), paint()); m.receiveShadow = !lite; bench.add(m); }
+
+  /* the people */
+  const actors = [], everyone = [];
+  o.groups.forEach(g => g.ids.forEach(id => everyone.push(id))); o.others.forEach(id => everyone.push(id));
+  const shadowT = soft('rgba(8,10,24,.6)', 0.1), shadowM = new THREE.MeshBasicMaterial({ map: shadowT, transparent: true, depthWrite: false }), shadowG = new THREE.PlaneGeometry(2, 1.7).rotateX(-HP);
+  await Promise.all(everyone.map(async (id, i) => {
+    const who = o.people[id], sp = lay.spots[id];
+    const c = await o.character(who.avatarId, { detail: lite || everyone.length > 6 && sp.place === 0 ? 'light' : 'full', seed: id, calm, shadows: !lite });
+    if (dead) { c.dispose && c.dispose(); return; }
+    const out = new THREE.Group(), turn = new THREE.Group(), inn = new THREE.Group(), blob = new THREE.Mesh(shadowG, shadowM);
+    out.add(turn); turn.position.y = 0.95; turn.add(inn); inn.position.y = -0.95; inn.add(c.root); scene.add(out, blob);
+    if (!lite) c.root.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } });
+    actors.push({ id, c, sp, out, turn, inn, blob, kind: KNOWN(who.avatarId), pose: '', face: '', i, h: c.height || 2, at: new THREE.Vector3() });
+  }));
+  if (dead) return null;
+  actors.sort((a, b) => a.i - b.i);
+
+  /* lights that search, then find the winners */
+  const spots = [-1, 1].map(k => { const b = beam(0.12, 1.5, 11, li.beam || '#fff3cc', 0); b.position.set(k * 6.5, 10, 2.5); scene.add(b); return b; });
+  /* confetti: thrown up from both sides, then drifting down */
+  const CN = calm ? 0 : lite ? 90 : 260, cols = ['#ffd24a', '#1fa2f5', '#ffffff', '#e8372a', '#7de0b1', '#ff8ac0'];
+  const conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.13, 0.2), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), Math.max(1, CN)), dm = new THREE.Object3D(), cc = new THREE.Color();
+  conf.frustumCulled = false; conf.visible = false; for (let i = 0; i < CN; i++) conf.setColorAt(i, cc.set(cols[i % 6])); scene.add(conf);
+  function confetti(u) { // u = seconds since the winner landed
+    conf.visible = CN > 0 && u > 0; if (!conf.visible) return;
+    for (let i = 0; i < CN; i++) {
+      const s = i % 2 ? 1 : -1, d = rnd(i) * 0.25, late = i % 3 === 0; let x, y, z;
+      if (!late && u < 7) { const v = Math.max(0, u - d), k = 1.5, f = (1 - Math.exp(-k * v)) / k; x = s * (lay.x1 - lay.mid + 1.6) + lay.mid - s * f * (3 + rnd(i + 5) * 10); y = 0.4 + f * (12 + rnd(i + 9) * 11) - v * v * 0.16 - v * 1.5; z = 1.5 + f * (rnd(i + 3) - 0.6) * 9; if (y < 0.05) y = -5; }
+      else { const len = 6 + rnd(i) * 3, v = (u + rnd(i + 2) * len) % len; x = lay.mid + (rnd(i + 4) - 0.5) * (total + 8); y = 10 - v * 1.75; z = (rnd(i + 6) - 0.55) * 11 + 2; if (y < 0.03 || v > u + 0.01) y = -5; }
+      dm.position.set(x + Math.sin(u * 2 + i) * 0.18, y, z); dm.rotation.set(u * (2 + rnd(i) * 4) + i, u * 1.7 + i, i); dm.updateMatrix(); conf.setMatrixAt(i, dm.matrix);
+    }
+    conf.instanceMatrix.needsUpdate = true;
+  }
+  /* droplets for a dolphin's landing */
+  const dropN = actors.some(a => a.kind === 'dolphin' && a.sp.place === 1) && !calm ? 26 : 0, drops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.07, 6, 5), new THREE.MeshBasicMaterial({ color: '#c9f1ff' }), Math.max(1, dropN)); drops.frustumCulled = false; drops.visible = false; scene.add(drops);
+
+  const at = p => o.sched.revealAt[p], V = new THREE.Vector3(), W1 = new THREE.Vector3(), shot = { p: new THREE.Vector3(), t: new THREE.Vector3() }, prev = { p: new THREE.Vector3(), t: new THREE.Vector3() }, EYE = new THREE.Vector3();
+  const topOf = p => { const s = steps[p] && steps[p].s; return s ? s : { x: 0, h: 1.5, w: 3, z: 0, d: 2 }; };
+  W1.set(topOf(1).x, topOf(1).h + 1.3, topOf(1).z);
+
+  /* the shots, in order; each blends out of the one before */
+  const shots = [{ at: -1e9, blend: 0, f: (e, out) => { const k = easeOut(e / Math.max(1200, at(marks[0]))); return aim(out, V.set(lay.mid, lerp(3.4, 2.1, k), 0), fit(Math.min(total, lay.x1 - lay.x0 + 3) + 1.2, 6, asp) * lerp(1.75, 1.0, k), lerp(0.75, 0.12, k), lerp(0.52, 0.1, k)); } }];
+  marks.forEach(p => {
+    const s = topOf(p), t0 = at(p);
+    if (p === 1 && marks.length > 1) shots.push({ at: t0 - 1150, blend: 500, f: (e, out) => { const k = (e - t0 + 1150) / 1150; return aim(out, V.set(lay.mid, 2.15, 0), fit(lay.x1 - lay.x0 + 1, 5.6, asp) * lerp(1.06, 0.92, k), -0.05 * k, 0.03); } });
+    shots.push({ at: p === 1 ? t0 - 60 : t0 - 750, blend: p === 1 ? 300 : 520, f: (e, out) => { const u = (e - t0) / 1000, sd = p === 2 ? 1 : p === 3 ? -1 : 0;
+      const far = fit(s.w + 1.0, p === 1 ? 5.1 : 4.3, asp), side = o.team ? 0 : sd;
+      return p === 1 ? aim(out, V.set(s.x, s.h + 1.35, s.z), far * (1 + 0.03 * Math.max(0, u)), lerp(-0.42, 0.3, ease(clamp(u / 3.4, 0, 1))), o.team ? 0.16 : lerp(-0.1, 0.04, ease(clamp(u / 3, 0, 1)))) : aim(out, V.set(s.x, s.h + 0.95, s.z), far, side * lerp(0.42, 0.2, clamp(u / 2.4, -0.4, 1)), 0.0); } });
+  });
+  shots.push({ at: first + 1900, blend: 1100, f: (e, out) => { const u = (e - first) / 1000; const w = o.others.length ? total + 0.4 : lay.x1 - lay.x0 + 2; return aim(out, V.set((lay.a + lay.b) / 2, o.team ? 2.3 : 2.05, o.team ? 1 : 0.4), fit(w, 6.4, asp) + 1.2, calm ? 0.1 : 0.3 * Math.sin((u - 1.6) * 0.42), 0.13); } });
+  shots.push({ at: oneAt + 150, blend: 1300, f: (e, out) => { const u = (e - oneAt) / 1000; return aim(out, V.set(0, 1.12 + (lay.rows - 1) * 0.34, 0), Math.max(fit(lay.ow, 3.5 + (lay.rows - 1) * 0.75, asp), 6.5) * (1 + 0.1 * Math.exp(-u)), calm ? 0 : 0.13 * Math.sin(Math.max(0, u - 3) * 0.4), 0.07 + (lay.rows - 1) * 0.09); } });
+  function camera(e) {
+    let i = 0; while (i + 1 < shots.length && e >= shots[i + 1].at) i++;
+    const s = shots[i]; s.f(e, shot);
+    if (i && e < s.at + s.blend && !calm) { shots[i - 1].f(e, prev); const k = ease((e - s.at) / s.blend); shot.p.lerpVectors(prev.p, shot.p, k); shot.t.lerpVectors(prev.t, shot.t, k); }
+    shot.p.y = Math.max(0.5, shot.p.y); cam.position.copy(shot.p); if (!calm) { const u = e - first; if (u > 100 && u < 520) cam.position.y += Math.sin(u * 0.09) * 0.07 * (1 - u / 520); }   // the landing shakes the ground
+    cam.lookAt(shot.t);
+  }
+
+  const TQ = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), LAND = 170; // the winner lands a breath after the drum roll ends
+  function actor(a, e, T, dt) {
+    const s = a.sp, t0 = s.place ? at(s.place) : crowdAt + 900 + a.sp.i * 80; let x = s.x, y = s.y, z = s.z, rx = 0, ry = s.turn || 0, rz = 0, spin = 0, sq = 1, pose = 'cheer', face = 'happy', on = true, wet = false;
+    const stag = s.n > 1 ? s.i * Math.min(90, 420 / s.n) : 0;   // a group runs up together, a beat apart
+    if (s.place === 1) {
+      const land = t0 + LAND + stag - (s.n > 1 ? 200 : 0), k = (e - land + 620) / 620; on = k > 0;
+      if (k < 1) { const q = Math.max(0, k); y = lerp(-0.6, s.y, ease(q * 1.6)) + 2.0 * 4 * q * (1 - q) * 0.8; ry = -1.6 * (1 - ease(q)); pose = 'jump'; face = 'excited'; }
+      else { const u = (e - land) / 1000, pt = PARTY[a.kind], v = u % (pt.len + 0.0001), room = s.n > 1 ? 0.35 : 1; let m;
+        if (u < 0.35) m = { pose: 'cheer', face: 'excited' }; else m = pt.at(clamp(v, 0, pt.len));
+        x += (m.x || 0) * room; z += (m.z || 0) * room; y += (m.y || 0) * (s.n > 1 ? 0.72 : 1); rx = m.rx || 0; ry += m.ry || 0; rz = m.rz || 0; spin = m.spin || 0; pose = m.pose; face = m.face; wet = m.splash; a.u = u;
+        sq = 1 - 0.24 * Math.exp(-7 * u) * Math.cos(u * 17); }
+    } else {
+      const land = t0 + stag, k = (e - land + 900) / 900, from = s.place === 2 ? -1 : s.place === 3 ? 1 : s.side; on = k > 0;
+      if (k < 1) { const q = Math.max(0, k); face = 'excited';
+        if (s.place) { const X0 = s.x + from * 5.5, Xm = s.x + from * 2.1; if (q < 0.42) { const v = q / 0.42; x = lerp(X0, Xm, v); y = 0.8 * 4 * v * (1 - v); } else { const v = (q - 0.42) / 0.58; x = lerp(Xm, s.x, v); y = lerp(0, s.y, v) + (0.9 + s.y * 0.3) * 4 * v * (1 - v); } ry = -from * 1.1 * (1 - ease((q - 0.6) / 0.4)); z += (1 - q) * 1.1; pose = 'jump'; }
+        else { x = lerp(s.x + from * 5, s.x, q); y = Math.abs(Math.sin(q * Math.PI * 3)) * 0.4; pose = 'cheer'; } }
+      else { const u = (e - land) / 1000, r = rnd(a.i + 3), won = e > first + LAND; sq = 1 - 0.22 * Math.exp(-7 * u) * Math.cos(u * 17);
+        /* clapping for whoever has just come up, a hop now and then */
+        const w = (u * 0.9 + r * 4) % 4; if (u < 1.1 && s.place) { y += Math.abs(Math.sin(u * 5.8)) * 0.3 * (1 - u / 1.1); pose = 'cheer'; face = 'excited'; }
+        else if (w < 1.2 && (won || !s.place)) { y += hop(w, 0.6, 0.42); pose = 'cheer'; face = 'laughing'; } else { pose = 'clap'; face = won && r > 0.5 ? 'excited' : 'happy'; rz = Math.sin(T * 3 + r * 6) * 0.05; }
+        if (s.place && won) ry = (W1.x - s.x) * (o.team ? 0 : 0.09); }
+    }
+    const go = oneAt + (a.i % 5) * 70, k1 = (e - go) / 1150;
+    if (k1 > 0) { /* everybody, whatever their place: run in, stand together, move as one */
+      const p = lay.one[a.id], q = clamp(k1, 0, 1); on = true; spin = 0; sq = 1; wet = false; rx = rz = 0;
+      if (q < 1) { const b = q < 0.5 ? q * 2 : (q - 0.5) * 2, fx = lerp(x, p.x, ease(q)), fz = lerp(z, p.z, ease(q)); ry = Math.atan2(p.x - x, p.z - z + 0.01) * Math.sin(Math.PI * q) * 0.8; if (Math.abs(ry) > 2) ry = 0; y = lerp(y, p.y, ease(Math.min(1, q * 1.7))) + 0.55 * 4 * b * (1 - b); x = fx; z = fz; pose = 'jump'; face = 'excited'; }
+      else { x = p.x; z = p.z; ry = -p.x * 0.05; const u = (e - photoAt) / 1000, w = u % 3.6;
+        if (u < 0) { y = p.y; pose = 'wave'; face = 'happy'; } else if (w < 1.3) { y = p.y + hop(w, 0.65, 0.75); pose = 'cheer'; face = 'laughing'; } else { y = p.y; rz = Math.sin((w - 1.3) * TAU / 1.15) * 0.1; pose = w < 2.5 ? 'cheer' : 'wave'; face = 'happy'; } }
+    }
+    a.out.visible = on; a.blob.visible = on && lite; if (!on) { a.fresh = true; return; }
+    a.out.position.set(x, y, z); a.turn.rotation.set(rx, ry, rz, 'YXZ'); a.inn.rotation.y = spin; a.out.scale.set(1 + (1 - sq) * 0.5, sq, 1 + (1 - sq) * 0.5);
+    const floor = k1 > 0.3 ? lay.one[a.id].y : s.y; a.blob.position.set(x, floor + 0.05, z); a.blob.scale.setScalar(clamp(1.1 - (y - floor) * 0.25, 0.35, 1.1));
+    if (a.pose !== pose) { a.c.pose(pose === 'clap' ? 'pray' : pose, { hold: 9e9, instant: !!a.fresh || calm }); a.pose = pose; }
+    if (a.face !== face) { a.c.express(face, { hold: 9e9, instant: !!a.fresh || calm }); a.face = face; }
+    if (s.place !== 1 && e > first - 200 && k1 <= 0) a.c.lookAt(a.at.copy(W1).setX(lerp(W1.x, cam.position.x, 0.3))); else a.c.lookAt(a.at.copy(cam.position));
+    a.c.update(calm ? 0.0001 : dt, T); if (a.fresh || calm) a.c.update(0.4, T); a.fresh = false;
+    if (pose === 'clap' && !calm && a.c.bones) { const q = Math.pow(Math.abs(Math.sin(T * 7.4 + a.i * 0.9)), 0.8) * 0.42; for (const [n, g] of [['armL', 1], ['armR', -1]]) a.c.bones[n].quaternion.premultiply(TQ.setFromAxisAngle(UP, q * g)); }
+    a.wet = wet; a.e1 = k1 >= 1; a.run = k1 > 0 && k1 < 1;
+  }
+
+  let lastE = null;
+  function draw(e) {
+    if (dead) return;
+    if (calm) e = e >= oneAt ? photoAt + 900 : oneAt - 900;
+    const T = calm ? 12 : (o.epoch || 0) + e / 1000, dt = lastE === null ? 0.016 : clamp((e - lastE) / 1000, 0, 0.1); lastE = e;
+    for (const p in steps) { const S = steps[p], k = e / 620 - (3 - p) * 0.16; S.g.position.y = lerp(calm ? 0 : lerp(-S.s.h - 0.3, 0, back(k)), -S.s.h - 0.4, ease((e - oneAt - 200) / 750)); S.g.visible = S.g.position.y > -S.s.h - 0.35; const u = (e - at(p) - (p === '1' ? LAND : 0)) / 1000; S.ring.visible = !calm && u > 0 && u < 0.7; if (S.ring.visible) { S.ring.scale.set(1 + u * S.s.w * 1.1, 1, 1 + u * S.s.w * 1.1); S.ring.material.opacity = 0.95 * (1 - u / 0.7); } }
+    { const k = ease((e - oneAt - 350) / 700); bench.visible = lay.rows > 1 && k > 0; bench.position.y = -0.56 * (lay.rows - 1) * (1 - k); }
+    camera(e); cam.updateMatrixWorld();
+    for (const a of actors) actor(a, e, T, dt);
+    const won = e > first, joy = clamp((e - at(marks[0])) / 600, 0, 1) * (won ? 1 : 0.35);
+    spots.forEach((b, i) => { const k = i ? 1 : -1, s = topOf(1), f = ease((e - first + 150) / 350), g = ease((e - oneAt) / 900), sx = Math.sin(e * 0.0021 + i * 2.4) * 6, tx = lerp(lerp(sx, s.x, f), k * lay.ow * 0.2, g), tz = lerp(Math.cos(e * 0.0017 + i) * 1.5, s.z, f), dx = tx - b.position.x, dz = tz - b.position.z, dy = -(b.position.y - (won ? s.h * (1 - g) : 0)); b.visible = !calm || true; b.rotation.set(0, 0, 0); b.quaternion.setFromUnitVectors(V.set(0, -1, 0), new THREE.Vector3(dx, dy, dz).normalize()); b.material.uniforms.a.value = (li.beamK || 0.5) * clamp(e / 700, 0, 1) * (1 - 0.45 * clamp((e - first - 3500) / 1500, 0, 1)); });
+    confetti(calm ? 0 : (e - first - LAND) / 1000);
+    if (dropN) { const f = actors.filter(a => a.kind === 'dolphin' && a.sp.place === 1)[0], v = f && f.u !== undefined && e > first + LAND && e < oneAt ? f.u % 4 : 9, u = v - 1.05; drops.visible = u > 0 && u < 0.8; if (drops.visible) { for (let i = 0; i < dropN; i++) { const q = i / dropN * TAU; dm.position.set(f.sp.x + Math.cos(q) * u * (1.6 + rnd(i) * 1.6), f.sp.y + 0.15 + u * (3.4 + rnd(i + 4) * 2) - u * u * 7.5, f.sp.z + Math.sin(q) * u * 1.8); dm.rotation.set(0, 0, 0); dm.scale.setScalar(1.3 - u); dm.updateMatrix(); drops.setMatrixAt(i, dm.matrix); } dm.scale.setScalar(1); drops.instanceMatrix.needsUpdate = true; } }
+    place.update(T, { e, joy, won, calm, cam });
+    gl.render(scene, cam);
+  }
+  function resize(w, h) { W = w; H = h; asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix(); gl.setPixelRatio(px); gl.setSize(w, h, false); }
+  /* where a person's name goes on the screen: just over their head */
+  function heads() { return actors.map(a => { if (!a.out.visible || a.run) return { id: a.id, on: false }; { const q = a.out.position; V.set(q.x, q.y + a.h + (a.kind === 'cockatoo' ? 0.5 : 0.2), q.z); } V.project(cam); return { id: a.id, on: V.z < 1, x: (V.x + 1) / 2 * W, y: (1 - V.y) / 2 * H, place: a.sp.place }; }); }
+  function lighter() { if (px > 0.7) { px = Math.max(0.7, px * 0.7); gl.setPixelRatio(px); gl.setSize(W, H, false); } gl.shadowMap.enabled = false; key.castShadow = false; if (place.lighter) place.lighter(); }
+  function dispose() {
+    dead = true; for (const a of actors) { try { a.c.dispose && a.c.dispose(); } catch (e) {} }
+    scene.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); q.dispose(); }); if (m.isInstancedMesh) m.dispose(); });
+    gl.dispose(); try { gl.forceContextLoss(); } catch (e) {}
+  }
+  return { canvas, draw, resize, heads, lighter, dispose, info: () => gl.info.render };
+}

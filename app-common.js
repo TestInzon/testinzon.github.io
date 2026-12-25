@@ -2689,7 +2689,15 @@ RRG.beatMs = function(playerCount){
 // deadline every client derives the sequence from, never
 // a host's click (the brief's flagged Kahoot conflict:
 // Kahoot paces by hand; this site never has).
-RRG.recapMs = 10500;
+// v2.152.0: 13.2 s, because it ends on everybody together (podium3d.js: "We
+// are one"). podiumAt says when each place is shown, the same in every game:
+// 3rd, 2nd, then 1st, assigned from the end; a place alone comes sooner.
+RRG.recapMs = 13200;
+RRG.podiumAt = function(places){
+  const down = places.slice().sort(function(a, b){ return b - a; }), slots = [1900, 3700, 6100], at = {};
+  down.forEach(function(p, i){ at[p] = down.length === 1 ? 3300 : slots[i + 3 - down.length]; });
+  return at;
+};
 // v2.61.1: a passage reference as the page language shows it.
 // Labels are made and STORED in English ("Revelation 1:1–3": rooms,
 // game history, Fast & Victorious's word-order seed), so the stored

@@ -7,7 +7,7 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.151.0';
+import { loadCharacter } from './characters3d.js?v=2.152.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -1200,5 +1200,15 @@ function paint(shell, rows, total) {
 }
 for (const ch of CHARS) build(ch);
 window.Race3D = { ok: !!renderer, paint, warm, ready, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / LEN : null; }, seen: id => { const c = byId.get(id); return c ? (new THREE.Vector3(c.x, 0.5, c.z).project(camera).x + 1) / 2 * host.clientWidth : null; } };
+/* a racer's own car, parked: for the winner podium (podium3d-places.js) */
+function parked(id) {
+  const G = build(charFor(id)), sp = G.spec, w = sp.w, g = new THREE.Group();
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+  add(SHADOW_GEO, SHADOW_MAT, 0, 0.03, 0); add(G.body, MAT, 0, 0, 0);
+  for (const s of [1, -1]) { add(G.wf, MAT, w.fx, w.fr, w.z * s); add(G.wr, MAT, w.rx, w.rr, w.z * s); }
+  if (G.paddle) add(G.paddle, MAT, sp.paddle[0], sp.paddle[1], 0);
+  return g;
+}
+window.Race3D.parked = parked;
 document.dispatchEvent(new CustomEvent('race3d-ready'));
 if (typeof window.sdRenderRace === 'function') { try { window.sdRenderRace(); } catch (e) {} }
