@@ -283,23 +283,24 @@ function sdRaceLabels(track, rows, markers){
       const flip = at > 0.8;
       nm.style.left = flip ? "auto" : "0"; nm.style.right = flip ? "0" : "auto";
       const x0 = flip ? mx + 48 - w : mx;
-      const dir = at > 0.5 ? -1 : 1;
-      const cols = [0, dir, 2 * dir, -dir, -2 * dir];
+      // v2.197.0: a name steps just clear of the one in its way, or takes the row beside it, whichever keeps it
+      // nearer its car. It used to step by its own width, so a short name next to a long one vanished as they passed.
       let best = null;
-      for (let row = 0; row < 3 && !(best && best.over === 0); row++){
-        for (let c = 0; c < cols.length; c++){
-          const dx = cols[c] * (w + GAP + 2), left = x0 + dx, right = left + w;
-          if (left < 0 || right > W) continue;
+      const far = Math.max(w * 1.6, 72), was = +nm.dataset.row;
+      for (let row = 0; row < 3; row++){
+        const steps = [Math.min(0, W - w - x0)];
+        placed.forEach(function(q){ if (q.row === row) steps.push(q.right + GAP - x0, q.left - GAP - w - x0); });
+        steps.forEach(function(dx){
+          const left = x0 + dx, right = left + w;
+          if (left < 0 || right > W || Math.abs(dx) > far) return;
           let over = 0;
-          placed.forEach(function(q){
-            if (q.row !== row) return;
-            over += Math.max(0, Math.min(right + GAP, q.right) - Math.max(left - GAP, q.left));
-          });
-          if (!best || over < best.over) best = { row: row, dx: dx, left: left, right: right, over: over };
-          if (over === 0) break;
-        }
+          placed.forEach(function(q){ if (q.row === row) over += Math.max(0, Math.min(right, q.right) - Math.max(left, q.left) + GAP); });
+          over = over < 0.5 ? 0 : over;
+          const cost = over * 1000 + Math.abs(dx) + [0, 26, 400][row] - (row === was ? 10 : 0);
+          if (!best || cost < best.cost) best = { row: row, dx: dx, left: left, right: right, over: over, cost: cost };
+        });
       }
-      if (!best) best = { row: 0, dx: 0, left: x0, right: x0 + w, over: 0 };
+      if (!best) best = { row: 0, dx: 0, left: x0, right: x0 + w, over: 1 };
       placed.push(best);
       // row 1 steps away from the road (lane A up, lane B down) into the
       // track's wider margin; row 2, the last resort, steps in over the road.
@@ -314,7 +315,7 @@ function sdRaceLabels(track, rows, markers){
         const ox = 2 + Math.max(0, Math.min(1, rrgSeenAt(markers[o.id], o.p))) * road;
         return best.left < ox + 50 && best.right > ox + 2; });
       // Two label-widths off, a slow starter's name stood by the finish line.
-      const hide = !r.me && (cars || best.over > 0 || Math.abs(best.dx) > w * 1.6);
+      const hide = !r.me && (cars || best.over > 0);
       if (hide) placed.pop();
       nm.style.visibility = hide ? "hidden" : "";
     });

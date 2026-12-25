@@ -15,9 +15,9 @@ const fvPaint = fv.slice(fv.indexOf("function sdPaintRace("), fv.indexOf("functi
 check("sdPaintRace hands label placement to sdRaceLabels after painting", /sdRaceLabels\(track, rows, shell\._markers\);/.test(paint));
 check("the old 11%-gap rule is gone", !/>= 0\.11/.test(paint) && !/dy\[r\.id\]/.test(paint));
 check("labels are measured, not guessed from progress", /offsetWidth/.test(lab));
-check("a spot must clear every label in its row (pixel overlap)", /Math\.min\(right \+ GAP, q\.right\) - Math\.max\(left - GAP, q\.left\)/.test(lab));
+check("a spot must clear every label in its row (pixel overlap)", /Math\.min\(right, q\.right\) - Math\.max\(left, q\.left\) \+ GAP/.test(lab));
 check("labels stay on the road", /left < 0 \|\| right > W/.test(lab));
-check("columns try both directions (middle of a narrow road)", /const cols = \[0, dir, 2 \* dir, -dir, -2 \* dir\];/.test(lab));
+check("a name steps clear on either side (middle of a narrow road)", /steps\.push\(q\.right \+ GAP - x0, q\.left - GAP - w - x0\)/.test(lab));   // v2.197.0
 check("second row steps away from the road, not over the pictures", /best\.row === 1 \? out/.test(lab));
 check("the track's margin holds two label rows", /body\.game-page \.rb-track\{ position:relative; height:106px; margin:30px 0;/.test(css));
 check("the 3D race still comes first", /rrgRacePaint\(/.test(fvPaint) && (x => x.indexOf("Race3D.paint(shell, rows, total)") > -1 && x.indexOf("Race3D.paint(shell, rows, total)") < x.indexOf("rrgRaceBarPaint("))(rb.slice(rb.indexOf("function rrgRacePaint("))));

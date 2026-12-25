@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.197.0] — 2026-12-25 AEDT — A name stays with its car while two cars pass
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.196.0). **Asked by:** the owner, 25 Dec 2026: to be "visible to each other", and to stress test the games "as much as we can". Found in a real room of four on Test. **Files:** race-bar.js, tests/check-v21970.js (NEW), check-v2592. No Firebase change.
+
+- **Fixed:** on the flat road, in Fast & Victorious and Stamp the Word, the name of a car next to yours disappeared just as one of you passed the other. With four players a name was missing 12 to 20% of the time, with ten a third of the time. Now never with four, and 2 to 10% with ten, where the road is simply full.
+- A name moves just clear of its neighbour, or to the row beside it, whichever keeps it nearer its car, and stays there rather than hopping between the two.
+
 ## 🚀 [2.196.0] — 2026-12-25 AEDT — The welcome line is gone
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026 ("we don't need [that] line anywhere"). **Files:** index.html, app-common.js, tests/check-v21960.js. EN + KO.
