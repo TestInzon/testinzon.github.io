@@ -8258,11 +8258,54 @@ function rrgGameCardEl(){
       if (el._gameKey === "showdown" || el._gameKey === "stamp")
         window.sessionStorage.setItem("rrgMusicPlayNow", "1");
     } catch(e){}
+    // v2.212.0: the cover is named for this one step, so the next page
+    // opens through it (motion.css); coming back it is a plain card.
+    rrgCoverLand();
+    el.classList.add("tc-going");
     window.location.href = def.url;
   });
+  window.addEventListener("pageshow", function(){ el.classList.remove("tc-going"); });
   return el;
 }
-RRG.openGameCard = function(key){
+// v2.212.0 (the owner, 25 Dec 2026, on a video about animation): one picture,
+// two places. A tap on a Home tile sends the tile's own picture into the
+// card, and closing sends it home. Both boxes are 16:9, so it only moves and
+// grows. No tile in sight, a cropped card (a very short screen) or less
+// motion: the card fades, as before. `from` is what was tapped.
+let rrgFlyer = null;
+function rrgCoverLand(){
+  if (!rrgFlyer) return;
+  const f = rrgFlyer; rrgFlyer = null;
+  try { f.move.cancel(); } catch(e){}
+  if (f.img.parentNode) f.img.parentNode.removeChild(f.img);
+  f.el.classList.remove("tc-flying");
+}
+function rrgCoverTile(from){
+  const tile = from && from.closest ? from.closest(".game-tile.has-cover") : null;
+  const pic = tile && tile.isConnected ? tile.querySelector(".tile-visual") : null;
+  return pic || null;
+}
+function rrgCoverFly(el, from, back){
+  rrgCoverLand();
+  const pic = rrgCoverTile(from), cover = el.querySelector("#tcCover");
+  if (!pic || !cover.animate || !cover.complete || !cover.naturalWidth) return false;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  el.classList.add("tc-flying");
+  const a = pic.getBoundingClientRect(), b = cover.getBoundingClientRect();
+  const seen = Math.min(a.bottom, window.innerHeight) - Math.max(a.top, 0);
+  if (!a.width || !b.width || seen < a.height * 0.35 || Math.abs((a.width / a.height) / (b.width / b.height) - 1) > 0.04){ el.classList.remove("tc-flying"); return false; }
+  const img = document.createElement("img");
+  img.className = "tc-flyer"; img.alt = ""; img.setAttribute("aria-hidden", "true"); img.src = cover.src;
+  img.style.cssText = "left:" + b.left + "px;top:" + b.top + "px;width:" + b.width + "px;height:" + b.height + "px;border-radius:" + window.getComputedStyle(el.querySelector(".tc-card")).borderTopLeftRadius;
+  document.body.appendChild(img);
+  const small = "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px) scale(" + (a.width / b.width) + ")";
+  const move = img.animate(back ? [{ transform: "none" }, { transform: small }] : [{ transform: small }, { transform: "none" }],
+    { duration: back ? 240 : 340, easing: "cubic-bezier(.22,.61,.21,1)", fill: "both" });
+  rrgFlyer = { img: img, move: move, el: el };
+  move.onfinish = function(){ if (rrgFlyer && rrgFlyer.move === move) rrgCoverLand(); };
+  return true;
+}
+RRG.openGameCard = function(key, from){
   const def = GAME_CARDS[key];
   if (!def) return false;
   const el = rrgGameCardEl();
@@ -8287,13 +8330,17 @@ RRG.openGameCard = function(key){
   el.hidden = false;
   void el.offsetWidth; // let the fade start from the hidden state
   el.classList.add("show");
+  el._from = from || null;
+  rrgCoverFly(el, from, false);
   const play = el.querySelector("#tcPlay");
   try { (def.url ? play : el.querySelector("#tcClose")).focus({ preventScroll: true }); } catch(e){}
   return true;
 };
 RRG.closeGameCard = function(){
   const el = document.getElementById("gameCard");
-  if (!el || el.hidden) return;
+  if (!el || el.hidden || !el.classList.contains("show")) return;
+  rrgCoverFly(el, el._from, true);
+  el._from = null;
   el.classList.remove("show");
   if (rrgGameCardTimer) clearTimeout(rrgGameCardTimer);
   rrgGameCardTimer = setTimeout(function(){
@@ -8364,7 +8411,7 @@ function rrgWireGameCards(){
     const key = rrgGameKeyForLink(a);
     if (!key) return;
     ev.preventDefault();
-    RRG.openGameCard(key);
+    RRG.openGameCard(key, a);
   });
   // A data-game tile that is not a link
   // still answers the keyboard like a button.
@@ -8374,7 +8421,7 @@ function rrgWireGameCards(){
     const t = ev.target;
     if (!t || !t.getAttribute || t.tagName === "A" || t.tagName === "BUTTON") return;
     const key = t.getAttribute("data-game");
-    if (key && GAME_CARDS[key]){ ev.preventDefault(); RRG.openGameCard(key); }
+    if (key && GAME_CARDS[key]){ ev.preventDefault(); RRG.openGameCard(key, t); }
   });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", rrgWireGameCards);

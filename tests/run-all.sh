@@ -13,5 +13,7 @@ node tests/center.mjs 2>&1 || fail=1
 node tests/glide.mjs 2>&1 || fail=1
 # a game opens whole, never half built (needs a browser too)
 node tests/opening.mjs 2>&1 || fail=1
+# covers that fly, pages that fade (needs a browser too)
+node tests/moves.mjs 2>&1 || fail=1
 [ $fail -eq 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit $fail

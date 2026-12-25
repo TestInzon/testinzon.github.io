@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.212.0] — 2026-12-25 AEDT — A game's cover flies into its card, and pages fade into each other
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.211.0). **Asked by:** the owner, 25 Dec 2026, with a video on animating with Claude: "see what you can learn from here and implement to 13 pages and projects moving forward". **Files:** motion.css, app-common.js, tests/moves.mjs (NEW), tests/check-v22120.js (NEW), tests/run-all.sh. EN + KO. No Firebase change.
+
+- **Home:** a tap on a game used to fade a card in over the page, with the same picture in both places. **Now** the picture itself flies from the tile into the card (a third of a second) and back home when the card closes. **Play now** goes in through the cover, with the game behind it.
+- **Every page:** a step to another page was a hard cut. **Now** the old page fades into the new one in a fifth of a second; what stands in the same place on both, like the menu, doesn't move.
+- **Nothing waits for it.** Play can be pressed in the middle of the flight, and a tap reaches the new page while the old one still fades. With less motion on the device none of it runs. A browser that can't fade pages changes them as before.
+- On a very small phone a panel that is about to be hidden made Impostor's page too wide for a moment as it opened; it no longer does.
+- **Check:** tests/moves.mjs taps every tile at three sizes, holds the flight still every 20 ms both ways, and fails on a jump, a leftover, a hard cut or a lost tap.
+
 ## 🚀 [2.211.0] — 2026-12-25 AEDT — A game opens whole
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.210.0). **Asked by:** the owner, 25 Dec 2026, with a video on animating with Claude: "see what you can learn from here and implement to 13 pages and projects moving forward". **Files:** motion.css (NEW), stamp.html, fast-victorious.html, impostor.html and one line in every page with the menu, tests/opening.mjs (NEW), tests/check-v22110.js (NEW), tests/run-all.sh. EN + KO. No Firebase change.
