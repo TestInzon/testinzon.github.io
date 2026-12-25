@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.150.0] — 2026-12-25 AEDT — Invite friends stays inside its card
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.149.0). **Found by:** a match with two guests on Test: on a window about 1100 wide, "Invite friends" stuck out of the room code's card. **Files:** lobby.css, tests/check-v21500.js (NEW). No Firebase change.
+
+- **Fixed (the lobby of all three games):** Copy invite and Invite friends sit side by side where both fit, and one above the other where they don't.
+
+---
+
 ## 🚀 [2.149.0] — 2026-12-25 AEDT — Impostor in 3D: vote on the place, and a camera that directs the round
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "a 3D camera direction, so it feels like you're watching like a proper game, like a directed TV show", players "vote which environment", with "a live preview", places that are "very lively", clothes "themed to the environments" and to the character, a "clash" for a tie, and "let's place everything straight away into the test GitHub". **Files:** impostor-3d/ (NEW: nine files), impostor-3d.css (NEW), assets/places/ (NEW), assets/sfx/i3-*.mp3 (NEW, 18), tools/impostor-3d-sounds.py (NEW), impostor.html, impostor-cine.js, sfx.js, app-common.js, tests/check-v21490.js (NEW), check-v2-consistency, check-v21300. EN + KO. No Firebase change.

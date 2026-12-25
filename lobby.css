@@ -130,9 +130,10 @@ body.game-page #stageMain #lobbyPanel.lv3 .share-code::after{ content:""; width:
 body.game-page #stageMain #lobbyPanel.lv3 .share-code:hover{ background:color-mix(in srgb, var(--accent) 10%, transparent); color:var(--ink); }
 body.game-page #lobbyPanel.lv3 .share-block.copied .share-code{ color:var(--green-text); }
 body.game-page #lobbyPanel.lv3 .share-caption{ grid-column:1 / -1; margin:0 0 10px; min-height:1.4em; font-size:.9rem; color:var(--ink-mid); }
-.lv3-code-btns{ grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+/* side by side where both fit, else one above the other (v2.150.0) */
+.lv3-code-btns{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:10px; }
+.lv3-code-btns > button{ flex:1 1 auto; }
 /* only a signed-in player has friends to invite */
-.lv3-code-btns:has(+ .lv3-pop #lobbyInviteArea.hidden){ grid-template-columns:1fr; }
 .lv3-code-btns:has(+ .lv3-pop #lobbyInviteArea.hidden) #lvInviteBtn{ display:none; }
 body.game-page #stageMain #lobbyPanel.lv3 .lv3-code-btns button{ min-height:46px; padding:8px 12px; font-size:.95rem; font-family:"Lexend","Noto Sans KR",sans-serif;
   font-weight:700; letter-spacing:0; border-width:2px; border-radius:14px; box-shadow:var(--comic-shadow-sm);
