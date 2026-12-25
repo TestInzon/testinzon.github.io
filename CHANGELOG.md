@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.117.0] — 2026-12-25 AEDT — Whole passage: the setup says how a room ends
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.116.0). **Files:** stamp.html, verse-picker.css, tests/check-v21140.js. EN + KO.
+
+- **Fixed:** in the multiplayer setup, Whole passage said it ends "when you finish the last one". In a room it ends when everyone has finished, and the setup now says so, as the lobby does.
+- Seen on Test with the new database rules in force: a room with a bot played a whole passage to its podium.
+
 ## 🚀 [2.116.0] — 2026-12-25 AEDT — A first-time visitor finds the way
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.115.0). **Asked by:** the owner, 25 Dec 2026: "ensure the audits and self checks catches ux ui issues like this before I need to catch it", and "elements that can be the same … should be the same between the relevant parts of the site". **Files:** app-common.js, stamp.html, fast-victorious.html, impostor.html, account.html, friends.html, settings.html, profile.html, home.html, index.html, origin.html, app.css, game-frame.css, stamp-film.css, tests/check-v21160.js (NEW), check-v2566, check-v2660, check-v2740, check-v2890. EN + KO.

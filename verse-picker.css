@@ -31,19 +31,19 @@ html[lang="ko"] :is(body.game-page, .rv-card) .vp-ref{ letter-spacing:0; }
 :is(body.game-page, .rv-card) .vp-verses{ display:grid; grid-template-columns:repeat(auto-fill, minmax(46px, 1fr)); gap:8px; }
 /* #stageMain in the button rules (v2.89.0): the frame's
    `#stageMain button` padding (10px 20px) outranks them otherwise. */
-:is(:is(body.game-page, .rv-card) #stageMain, .rv-card) .vp-chapters .vp-ch,
-:is(:is(body.game-page, .rv-card) #stageMain, .rv-card) .vp-verses .vp-v{ min-width:0; min-height:48px; padding:0; margin:0; font-size:1.05rem; }
-:is(:is(body.game-page, .rv-card) #stageMain, .rv-card) .vp-ch.in-sel,
-:is(:is(body.game-page, .rv-card) #stageMain, .rv-card) .vp-v.in-sel{ background:color-mix(in srgb, var(--accent) 30%, var(--comic-paper)); }
-:is(:is(body.game-page, .rv-card) #stageMain, .rv-card) .vp-ch.is-full,
-:is(:is(body.game-page, .rv-card) #stageMain, .rv-card) .vp-v.is-edge{ background:var(--accent); color:var(--on-accent); }
+:is(body.game-page #stageMain, .rv-card) .vp-chapters .vp-ch,
+:is(body.game-page #stageMain, .rv-card) .vp-verses .vp-v{ min-width:0; min-height:48px; padding:0; margin:0; font-size:1.05rem; }
+:is(body.game-page #stageMain, .rv-card) .vp-ch.in-sel,
+:is(body.game-page #stageMain, .rv-card) .vp-v.in-sel{ background:color-mix(in srgb, var(--accent) 30%, var(--comic-paper)); }
+:is(body.game-page #stageMain, .rv-card) .vp-ch.is-full,
+:is(body.game-page #stageMain, .rv-card) .vp-v.is-edge{ background:var(--accent); color:var(--on-accent); }
 :is(body.game-page, .rv-card) .vp-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-top:16px; }
 /* The one you tapped first, while the picker waits for the last. */
-:is(:is(body.game-page, .rv-card) #stageMain, .rv-card) .vp button.is-from{ outline:3px solid var(--comic-gold); outline-offset:1px; }
-:is(:is(body.game-page, .rv-card) #stageMain, .rv-card) .vp button.vp-more{ margin:0; min-height:46px; padding:0 14px; font-size:.95rem; }
-:is(:is(body.game-page, .rv-card) #stageMain, .rv-card) .vp button.vp-again{ min-height:44px; margin:0; padding:0 4px; background:none; border:0; box-shadow:none; color:var(--ink);
+:is(body.game-page #stageMain, .rv-card) .vp button.is-from{ outline:3px solid var(--comic-gold); outline-offset:1px; }
+:is(body.game-page #stageMain, .rv-card) .vp button.vp-more{ margin:0; min-height:46px; padding:0 14px; font-size:.95rem; }
+:is(body.game-page #stageMain, .rv-card) .vp button.vp-again{ min-height:44px; margin:0; padding:0 4px; background:none; border:0; box-shadow:none; color:var(--ink);
   font-size:.95rem; font-weight:700; text-decoration:underline; text-underline-offset:4px; }
-:is(:is(body.game-page, .rv-card) #stageMain, .rv-card) .vp button.vp-again.is-off{ visibility:hidden; }
+:is(body.game-page #stageMain, .rv-card) .vp button.vp-again.is-off{ visibility:hidden; }
 :is(body.game-page, .rv-card) .vp-more::after{ content:""; display:inline-block; width:.5em; height:.5em; margin-left:.7em; vertical-align:.18em;
   border:solid currentColor; border-width:0 3px 3px 0; transform:rotate(45deg); }
 :is(body.game-page, .rv-card) .vp-more[aria-expanded="true"]::after{ transform:rotate(225deg); vertical-align:-.06em; }
