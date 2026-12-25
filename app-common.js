@@ -4074,6 +4074,7 @@ const RRG_STRINGS = {
   "imp.codeTaken":     { en: "That room code just got taken — tap Create a match again for a new one.", ko: "그 방 코드를 방금 누가 썼어요 — 만들기를 다시 눌러 새 코드를 받으세요." },
   "imp.codeFormat":    { en: "Room codes are six letters and numbers — check the code and try again.", ko: "방 코드는 여섯 자리 영문과 숫자예요 — 코드를 확인하고 다시 시도하세요." },
   "imp.looking":       { en: "Looking for room {code}…", ko: "{code} 방을 찾는 중…" },
+  "imp.linkName":      { en: "You're invited to room {code}. Type your name, then press Join with code.", ko: "{code} 방에 초대받았어요. 이름을 쓰고 '코드로 참가'를 누르세요." },
   "imp.noRoom":        { en: "No room with that code — check it and try again.", ko: "그 코드의 방이 없어요 — 확인하고 다시 시도하세요." },
   "imp.wrongGame":     { en: "That code belongs to a different game room — this is the Impostor page.", ko: "그 코드는 다른 게임 방의 것이에요 — 여기는 임포스터 페이지예요." },
   "imp.roomClosed":    { en: "That room has closed.", ko: "그 방은 닫혔어요." },

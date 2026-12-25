@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.121.0] — 2026-12-25 AEDT — An Impostor invite link opens the room
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.120.0). **Found by:** the last round on Test after the new Firebase rules went in. **Files:** impostor.html, app-common.js, tests/check-v21210.js (NEW). EN + KO.
+
+- **Fixed:** Copy invite in Impostor gives a link since v2.116.0, but only the other two games read it. Whoever tapped it landed on Impostor's front page with an empty code box. Now it opens the room.
+- **Fixed:** somebody without a name yet finds the code filled in and is asked for the name.
+- Leaving takes the code out of the address, so a refresh doesn't walk back in.
+- **Why it slipped through:** the check read the words of the invite and never followed the link. `tests/check-v21210.js` follows it, for every game that has one.
+- No Firebase rules change.
+
+---
+
 ## 🚀 [2.120.0] — 2026-12-25 AEDT — Emailed sign-in links are gone
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.119.0). **Asked by:** the owner, 25 Dec 2026, on five links a day for everybody: "Should we remove it actually?", "In case people think that it's bugged", then "Yes, please". **Files:** app-common.js, index.html, account.html, app.css, icons.js, tests/check-v21190.js, check-v21070, check-v2731. EN + KO.
