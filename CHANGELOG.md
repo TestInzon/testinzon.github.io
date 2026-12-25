@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.332.0] — 2026-12-26 AEDT — Commits: 🎨 stands for looks, 🐨 for characters
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "change in looks can be 🎨". **Follows:** 2.321.0. **Files:** docs/COMMITS.md, .gitmessage.
+
+- Looks, layout and movement open with 🎨, characters, pictures and 3D with 🐨. 💅 is gone. Nothing on the site changes.
+
 ## 🚀 [2.331.0] — 2026-12-26 AEDT — Stamp the Word: two teams
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "can we put team mode in stamp as well?" **Files:** teams.js, teams.css, stamp.html, fast-victorious.html, round-badges.js, stamp-cine.js, stamp-cine3d.js, stamp-hall.js, app-common.js, app.css, tests/check-v23310.js (NEW) and the checks of the teams. No Firebase change.

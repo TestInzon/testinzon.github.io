@@ -35,8 +35,8 @@ The first line opens with one that says the kind of change, always the same for 
 |---|---|
 | ✨ | something new |
 | 🐛 | a fault fixed |
-| 💅 | looks, layout, movement |
-| 🎨 | pictures, characters, 3D |
+| 🎨 | looks, layout, movement |
+| 🐨 | characters, pictures, 3D |
 | 🔊 | sound, music, voices |
 | ⚡ | faster or lighter |
 | 🌏 | words and Korean |
