@@ -509,7 +509,7 @@ function rvRenderCard(){
   if (owner !== rv.owner){
     // A different player: never show the last one's numbers.
     rv.store = null; rv.saveFails = 0; rv.goal = null; rv.goalHTML = "";
-    panel.innerHTML = '<h2>' + rvIc("calendar") + esc(rvT("todayH")) + '</h2><p class="rv-counts">' + esc(rvT("loadingCard")) + '</p>';
+    panel.innerHTML = '<h2>' + rvIc("calendar") + esc(rvT("todayH")) + '</h2><p class="rv-counts" data-tp-loading>' + esc(rvT("loadingCard")) + '</p>';
     panel.classList.remove("hidden");
   }
   return rvLoad().then(function(res){
@@ -819,7 +819,7 @@ function rvBoot(){
   if (!rvHasRRG() || typeof RRG.onChange !== "function") return;
   var held = document.getElementById("todayPanel");
   if (held && held.classList.contains("is-held") && !held.innerHTML)
-    held.innerHTML = '<h2>' + rvIc("calendar") + esc(rvT("todayH")) + '</h2><p class="rv-counts">' + esc(rvT("loadingCard")) + '</p>';
+    held.innerHTML = '<h2>' + rvIc("calendar") + esc(rvT("todayH")) + '</h2><p class="rv-counts" data-tp-loading>' + esc(rvT("loadingCard")) + '</p>';
   // v2.70.2: RRG.onChange also fires for presence, friends and invites;
   // redraw only when the player or whether reviews apply changes (the
   // same fix as the summary page's in v2.70.1). Reviews, the day and

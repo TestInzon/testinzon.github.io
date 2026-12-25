@@ -104,8 +104,8 @@ grandPages.forEach(f => {
   check(f + ": its hero text was found", seen > 0);
 });
 // Lines that scripts write onto the hero (the review page's loading line).
-check("the review page's loading line is a chip", /main\.innerHTML = '<p class="note u-center grand-chip">' \+ esc\(T\("loading"\)\)/.test(read("review-page.js")));
-check("the review page's first paint is a chip", /<div id="rsMain" class="rs-main"><p class="note u-center grand-chip">/.test(read("review.html")));
+check("the review page's loading line is a chip", /main\.innerHTML = '<p class="note u-center grand-chip" data-tp-loading>' \+ esc\(T\("loading"\)\)/.test(read("review-page.js")));
+check("the review page's first paint is a chip", /<div id="rsMain" class="rs-main"><p class="note u-center grand-chip" data-tp-loading>/.test(read("review.html")));
 check("Home's loading line is a chip", /<p class="note u-center grand-chip" id="homeLoading"/.test(read("home.html")));
 check("a hidden chip still hides (.hidden beats display:table)", /\.hidden\{ display:none !important; \}/.test(app));
 

@@ -3678,6 +3678,7 @@ const RRG_STRINGS = {
   "sd.mpNotOn":        { en: "Multiplayer isn’t switched on yet — solo play works as normal.", ko: "멀티플레이가 아직 켜지지 않았어요 — 혼자 플레이는 평소처럼 돼요." },
   "sd.enterName":      { en: "Please enter your display name first.", ko: "먼저 표시 이름을 입력해 주세요." },
   "sd.nameNotAllowed": { en: "That name isn’t allowed — please choose another.", ko: "쓸 수 없는 이름이에요 — 다른 이름을 정해 주세요." },
+  "sd.connecting":     { en: "Connecting…", ko: "연결하는 중…" },
   "sd.createFailed":   { en: "A room could not be created just then. Please check your connection and try again.", ko: "방금 방을 만들지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
   "sd.leaveRoundAsk": { en: "Leave this round? What you've done in it won't be kept.", ko: "이 라운드에서 나갈까요? 지금까지 한 것은 저장되지 않아요." },
   "sd.leaveRoundYes": { en: "Leave", ko: "나가기" },
@@ -5433,6 +5434,19 @@ RRG.askLeaveRound = function(onLeave){
 };
 // Why a room could not be opened or joined: the page's own words, unless this
 // guest got no id because the network has used up its new ones for the hour.
+// v2.134.0: asked before a room is made or joined. No connection within 12
+// seconds: the page says why beside the button (conn.js), and nothing is left
+// waiting that would make the room minutes later.
+RRG.roomsOpen = async function(say, btn){
+  if (!window.TPConn || !TPConn.open || TPConn.state().connected){ if (window.TPConn) TPConn.need(60000); return true; }
+  const slow = setTimeout(function(){ say(rrgT("sd.connecting")); }, 700);
+  if (btn) btn.disabled = true;
+  const ok = await TPConn.open();
+  clearTimeout(slow);
+  if (btn) btn.disabled = false;
+  say(ok ? "" : TPConn.says());
+  return ok;
+};
 RRG.seatFail = function(key){ return RRG.t(RRG.guestLimit && !RRG.user ? "sd.guestLimit" : key); };
 // A seat named after an id can only be played by whoever holds that id: a
 // guest who signed in since then has a new one. Seats with an id the game

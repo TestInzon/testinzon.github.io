@@ -35,12 +35,12 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=2.133.0">
-<link rel="stylesheet" href="status.css?v=2.133.0">
-<link rel="stylesheet" href="icons.css?v=2.133.0">
-<link rel="stylesheet" href="logo-shine.css?v=2.133.0">
-<script src="icons.js?v=2.133.0"></script>
-<script src="ach-toast.js?v=2.133.0"></script>
+<link rel="stylesheet" href="app.css?v=2.134.0">
+<link rel="stylesheet" href="status.css?v=2.134.0">
+<link rel="stylesheet" href="icons.css?v=2.134.0">
+<link rel="stylesheet" href="logo-shine.css?v=2.134.0">
+<script src="icons.js?v=2.134.0"></script>
+<script src="ach-toast.js?v=2.134.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -93,14 +93,14 @@
 })();
 </script>
 <!-- v2.94.0: the shared menu, pills, sounds and connection care, as on every page. -->
-<link rel="stylesheet" href="nav-groups.css?v=2.133.0">
-<script src="nav-groups.js?v=2.133.0" defer></script>
-<link rel="stylesheet" href="shell-pills.css?v=2.133.0">
-<link rel="stylesheet" href="impostor-cine.css?v=2.133.0">
-<link rel="stylesheet" href="still-here.css?v=2.133.0">
-<script src="sfx.js?v=2.133.0"></script>
-<script src="conn.js?v=2.133.0"></script>
-<script src="liquid-glass.js?v=2.133.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.134.0">
+<script src="nav-groups.js?v=2.134.0" defer></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.134.0">
+<link rel="stylesheet" href="impostor-cine.css?v=2.134.0">
+<link rel="stylesheet" href="still-here.css?v=2.134.0">
+<script src="sfx.js?v=2.134.0"></script>
+<script src="conn.js?v=2.134.0"></script>
+<script src="liquid-glass.js?v=2.134.0" defer></script>
 </head>
 <body class="narrow menu-drawer">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -348,17 +348,17 @@
 </div>
 <div id="impPlayerMenu" class="player-menu hidden" role="menu"></div>
 
-<script src="firebase-config.js?v=2.133.0"></script>
-<script src="status.js?v=2.133.0"></script>
-<script src="app-common.js?v=2.133.0"></script>
-<script src="still-here.js?v=2.133.0"></script>
-<script src="impostor-bank.js?v=2.133.0"></script>
-<script src="impostor-rounds.js?v=2.133.0"></script>
+<script src="firebase-config.js?v=2.134.0"></script>
+<script src="status.js?v=2.134.0"></script>
+<script src="app-common.js?v=2.134.0"></script>
+<script src="still-here.js?v=2.134.0"></script>
+<script src="impostor-bank.js?v=2.134.0"></script>
+<script src="impostor-rounds.js?v=2.134.0"></script>
 <!-- the film: scenes and sound, told by the page what is true -->
-<script src="impostor-cine.js?v=2.133.0"></script>
+<script src="impostor-cine.js?v=2.134.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.133.0"></script>
+<script src="safe.js?v=2.134.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 "use strict";
@@ -1513,7 +1513,7 @@ function impOnAccountChange(){
   impRestoreSession();
   impRefreshInviteUI();
 }
-function impCreateRoom(onCreated){
+async function impCreateRoom(onCreated){
   if (!impState.db){ impSetStatus(RRG.t("imp.unavailable")); return; }
   const name = impCleanName($("impNameInput").value);
   if (!name){ impSetStatus(RRG.t("imp.giveName")); return; }
@@ -1523,7 +1523,7 @@ function impCreateRoom(onCreated){
   // this tab's live room through the normal Leave path, or a
   // room only the stored session record remembers through the
   // remote departure.
-  impNeedConn();
+  if (!(await RRG.roomsOpen(impSetStatus, $("impCreateBtn")))) return;
   if (impState.code) impLeaveRoom();
   impDepartOtherRoom(null).then(function(){ impCreateRoomNow(name, onCreated); });
 }
@@ -1559,13 +1559,14 @@ async function impCreateRoomNow(name, onCreated){
     if (typeof onCreated === "function") onCreated(code);
   });
 }
-function impJoinRoom(){
+async function impJoinRoom(){
   if (!impState.db){ impSetStatus(RRG.t("imp.unavailable")); return; }
   const name = impCleanName($("impNameInput").value);
   if (!name){ impSetStatus(RRG.t("imp.giveName")); return; }
   if (containsProfanity(name)){ impSetStatus(RRG.t("imp.nameKinder")); return; }
   const code = String($("impRoomCodeInput").value || "").trim().toUpperCase();
   if (!/^[A-Z0-9]{6}$/.test(code)){ impSetStatus(RRG.t("imp.codeFormat")); return; }
+  if (!(await RRG.roomsOpen(impSetStatus, $("impJoinBtn")))) return;
   // v2.23.0 (the owner's lobby-switching rule): joining from inside
   // a live room of this tab first leaves that room properly;
   // then the stored-record departure runs (a seat held from
@@ -1574,7 +1575,6 @@ function impJoinRoom(){
     if (impState.code === code){ impSetStatus(RRG.t("imp.looking", { code: code })); return; }
     impLeaveRoom();
   }
-  impNeedConn();
   return impDepartOtherRoom(code).then(function(){ return impJoinRoomNow(name, code); });
 }
 function impJoinRoomNow(name, code){

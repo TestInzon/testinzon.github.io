@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.134.0] — 2026-12-25 AEDT — When playing together can't be opened, the page says why
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.133.0). **Asked by:** the owner, 25 Dec 2026, on staying with the free plan: solo play has to go on when the 100 places are taken or the month's downloads are used up. **Found by:** a private copy with the database full, and switched off. **Files:** conn.js, app-common.js, stamp.html, fast-victorious.html, impostor.html, origin.html, friends.html, profile.html, home.html, review.html, review.js, review-page.js, tests/check-v21340.js (NEW), tests/check-v2530.js, tests/limits.js. EN + KO. No Firebase change.
+
+- **What already held:** every page opens, and solo rounds of Stamp the Word and Fast & Victorious run to their result. (Impostor has no solo play: even with bots it needs a room.)
+- **Fixed, the reason:** with the allowance used up, the note said "busy, trying again" for the rest of the month. It says now that playing together is closed until early next month, what still works, and for somebody signed in that results until then can't be saved. OK puts it away.
+- **Fixed, making or joining a room:** Impostor stood at "Creating your room…" for ever, the other two said "Multiplayer is ready", and a room could appear minutes later on its own. All three say "Connecting…" and then why it didn't work.
+- **Fixed, signed in:** Friends, Profile, Your reviews and Home's Today card kept "Loading…" for ever. They say it can't load and that what is saved is safe. Origin showed "Sign in"; it shows their name.
+- **Not known:** the exact answer Google gives when the allowance is gone; its pages don't show it. Any other refusal reads "isn't available right now".
+- **Check:** `check-v21340` runs conn.js against each answer, in both languages.
+
+---
+
 ## 🚀 [2.133.0] — 2026-12-25 AEDT — Impostor: clues all at once, nights, a second impostor, and ties drawn
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.132.0). **Asked by:** the owner, 25 Dec 2026: everyone writes at once and the clues are shown one by one; "a night and day system"; a second impostor from seven players; "cinematic mode … if you turn it off, it's fast mode"; and a tie picked "at random between the tied ones". **Files:** impostor.html, impostor-rounds.js (NEW: the days), impostor-cine.js/.css, app-common.js, stamp.html and fast-victorious.html (the name box, sooner), tests/check-v21330.js (NEW), seven older checks. EN + KO.

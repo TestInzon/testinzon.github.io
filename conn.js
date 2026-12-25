@@ -31,6 +31,13 @@
      tab of the same account in this browser is connected, and comes back
      if that one closes. Two windows side by side: the one in use keeps
      it. A tab in a lobby or match always keeps its own.
+   · v2.134.0: the note says which it is. A plain web request, which needs no
+     place, still gets an answer when the site is only full. When it says the
+     free allowance is used up (then the database is off until next month) or
+     is down, the note says that instead of "busy", and "Try now" opens the
+     page afresh: after such an answer Firebase's code never tries again by
+     itself. Making or joining a room asks TPConn.open() first, so nobody is
+     left at "Creating your room…" and no room appears minutes later.
    · If a connection is wanted but hasn't come within 12 seconds while
      the device is online, a small note says 13 Pages is busy and that
      it's trying again (and that solo practice and Origin still work).
@@ -126,8 +133,31 @@
       if ((res.status !== 401 && res.status !== 403) || place + 1 === PLACES.length) return res;
     }
   }
+  /* Why can't we get in? "" = full or not known yet, "off" = this month's free
+     allowance is gone, "down" = the database itself says it can't. */
+  var why = "", whyAt = 0, turnedAway = false;
+  var asking = Promise.resolve();
+  function findWhy(){
+    if (now() - whyAt < 10000 || navigator.onLine === false) return asking;
+    whyAt = now();
+    asking = Promise.race([look(), new Promise(function(r){ setTimeout(r, 5000); })]);
+    return asking;
+  }
+  async function look(){
+    var w = "";
+    try {
+      var res = await ask("", {});
+      if (res.status >= 400 && res.status !== 401 && res.status !== 403){
+        var said = ""; try { said = await res.text(); } catch(e){}
+        w = res.status === 402 || /exceed|quota|over.{0,12}limit|bandwidth/i.test(said) ? "off" : "down";
+      }
+    } catch(e){}
+    if (connected) w = "";
+    if (w) turnedAway = true;
+    if (w !== why){ why = w; setBusyText(); }
+  }
   async function leaveNote(){
-    if (hidden || navigator.onLine === false || now() - lastInput >= AWAY_MS) return;
+    if (why || hidden || navigator.onLine === false || now() - lastInput >= AWAY_MS) return;
     noteAt = now();
     try {
       var first = slot === null;
@@ -239,7 +269,7 @@
   function retryNow(){
     clearRetry();
     if (!online || connected) return;
-    if (busyShown) leaveNote();
+    if (busyShown){ findWhy(); leaveNote(); }
     dbs.forEach(function(d){ try { d.db.goOffline(); d.db.goOnline(); } catch(e){} });
     wantedSince = now();
     setBusyText();
@@ -251,33 +281,54 @@
     if (navigator.onLine === false) return ko
       ? { t: "지금 오프라인이에요.", s: "혼자 연습과 Origin은 계속 할 수 있어요. 다시 연결되면 바로 이어져요." }
       : { t: "You're offline right now.", s: "Solo practice and Origin still work. Everything picks up again when you're back online." };
+    var solo = { en: "Solo practice in Stamp the Word and Fast & Victorious still works, and so does Origin.", ko: "말씀 도장과 빠른 승리의 혼자 연습, 그리고 Origin은 계속 할 수 있어요." };
+    var alone = ko ? solo.ko : solo.en;
+    /* Signed in: solo results go to the account, and can't get there. */
+    var acct = !who() ? "" : ko ? "계정은 안전하지만, 그때까지의 결과와 변경은 저장되지 않아요. " : "Your account is safe, but results and changes until then won't be saved. ";
+    if (why === "off") return ko
+      ? { t: "이번 달에는 함께 플레이할 수 없어요. 다음 달 초에 다시 열려요.", s: "사이트가 이번 달 무료 사용량을 다 썼어요. " + acct + alone, b: "알겠어요" }
+      : { t: "Playing together is closed until early next month.", s: "The site has used up this month's free allowance. " + acct + alone, b: "OK" };
+    if (why === "down") return ko
+      ? { t: "지금은 함께 플레이할 수 없어요. 조금 뒤에 다시 시도해 주세요.", s: acct + alone, b: "지금 다시 시도" }
+      : { t: "Playing together isn't available right now. Please try again later.", s: acct + alone, b: "Try now" };
     return ko
-      ? { t: "13 Pages가 지금 붐벼요. 다시 연결하는 중…", s: "혼자 연습과 Origin은 계속 할 수 있어요.", b: "지금 다시 시도" }
-      : { t: "13 Pages is busy right now. Trying again…", s: "Solo practice and Origin still work while you wait.", b: "Try now" };
+      ? { t: "13 Pages가 지금 붐벼요. 다시 연결하는 중…", s: alone, b: "지금 다시 시도" }
+      : { t: "13 Pages is busy right now. Trying again…", s: alone, b: "Try now" };
   }
+  function put(el, t){ if (el && el.textContent !== t) el.textContent = t; }
   function setBusyText(){
     if (!note) return;
     var x = texts();
-    note.querySelector(".tpc-t").textContent = x.t;
-    note.querySelector(".tpc-s").textContent = x.s;
+    put(note.querySelector(".tpc-t"), x.t);
+    put(note.querySelector(".tpc-s"), x.s);
+    /* A page's own "Loading your friends…" would stand there for ever. */
+    if (busyShown && document.querySelectorAll){
+      var cant = (document.documentElement.lang || "").indexOf("ko") === 0 ? "지금은 불러올 수 없어요. 저장한 내용은 그대로 있어요." : "This can't load right now. What you've saved is safe.";
+      Array.prototype.forEach.call(document.querySelectorAll("[data-tp-loading]"), function(el){ put(el, cant); });
+    }
     var b = note.querySelector(".tpc-b");
     b.hidden = !x.b; if (x.b) b.textContent = x.b;
   }
+  /* Closed for weeks: OK puts the note away until this tab is closed, or until
+     they press something that needs a room. */
+  function fold(on){ try { if (on === undefined) return sessionStorage.getItem("tpcFolded") === "1"; if (on) sessionStorage.setItem("tpcFolded", "1"); else sessionStorage.removeItem("tpcFolded"); } catch(e){} return false; }
+  function unfold(){ fold(false); if (busyShown && note) note.classList.add("on"); }
   function showBusy(){
     if (busyShown || !document.body) return;
     busyShown = true;
-    leaveNote(); tell();
+    findWhy(); leaveNote(); tell();
     if (!note){
       note = document.createElement("div");
       note.className = "tpc-note"; note.setAttribute("role", "status"); note.setAttribute("aria-live", "polite");
       note.innerHTML = '<span class="tpc-dot" aria-hidden="true"></span><span class="tpc-txt"><b class="tpc-t"></b><span class="tpc-s"></span></span><button type="button" class="tpc-b"></button>';
-      note.querySelector(".tpc-b").addEventListener("click", function(){ retryStep = 0; retryNow(); });
+      note.querySelector(".tpc-b").addEventListener("click", function(){ if (why === "off"){ fold(true); note.classList.remove("on"); return; } if (turnedAway){ location.reload(); return; } retryStep = 0; retryNow(); });
       document.body.appendChild(note);
     }
     setBusyText();
-    note.classList.add("on");
+    if (!fold()) note.classList.add("on");
+    else findWhy().then(function(){ if (why !== "off") unfold(); });
   }
-  function hideBusy(){ busyShown = false; takeNoteBack(); if (note) note.classList.remove("on"); }
+  function hideBusy(){ busyShown = false; why = ""; whyAt = 0; takeNoteBack(); if (note) note.classList.remove("on"); }
 
   /* v2.111.0: did this page's own connection go for a while? A locked phone
      stops the clock here too, so a long gap between ticks counts. */
@@ -289,7 +340,7 @@
     setOnline(on);
     if (on && !connected && dbs.length){
       if (now() - wantedSince >= BUSY_AFTER_MS){ showBusy(); scheduleRetry(); }
-      if (busyShown && now() - noteAt >= 20000) leaveNote();
+      if (busyShown){ setBusyText(); if (now() - noteAt >= 20000) leaveNote(); }
     }
     listen(away() >= AWAY_MS);
     if (notesRef && notes && !serving && !turnTimer && pick()) onNotes({ val: function(){ return notes; } });
@@ -349,6 +400,21 @@
     },
     need: function(ms){ gaveWay = false; needUntil = Math.max(needUntil, now() + (ms || 60000)); tick(); },
     lastInput: function(){ return lastInput; },
+    /* For a press that needs the database: true once we're in, false after
+       BUSY_AFTER_MS without (the note is up by then, and says why). */
+    open: function(){
+      var until = now() + BUSY_AFTER_MS;
+      this.need(60000);
+      return new Promise(function(done){
+        (function wait(){
+          if (connected) return done(true);
+          if (now() < until && navigator.onLine !== false) return setTimeout(wait, 150);
+          showBusy(); unfold(); findWhy().then(function(){ done(false); });
+        })();
+      });
+    },
+    /* The note's own first line, for the page's status line. */
+    says: function(){ return texts().t; },
     /* Just back after being cut off long enough for a room to clear the seat?
        Then a missing seat means that, and not the host. Says so once. */
     cutOff: function(){ var y = now() - backAt < 60000; backAt = 0; return y; },

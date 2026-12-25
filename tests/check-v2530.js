@@ -103,7 +103,8 @@ check("hub pages: connected only while signed in", /TPConn\.attach\(RRG\._db, \{
 check("Origin: connected only for a signed-in reader", /TPConn\.attach\(tpDB\(\), \{ wanted: function\(\)\{ return !tpAuthKnown \|\| !!uid; \}, who: function\(\)\{ return uid; \}, token:/.test(o));
 for (const [n, s] of [["F&V", fv], ["Stamp", st]]){
   check(n + ": a match or lobby holds the connection", /window\.__tpConnHold = function\(\)\{ return !!\(mpState && mpState\.active\); \};/.test(s));
-  check(n + ": create, join and restore ask for it", /async function mpCreateRoom\(\)\{\s*if \(window\.TPConn\) window\.TPConn\.need\(60000\);/.test(s) && /async function mpJoinRoom\(\)\{\s*if \(window\.TPConn\) window\.TPConn\.need\(60000\);/.test(s) && /rrgSessionGet\(\) \|\| window\.sessionStorage\.getItem\("rrgCreateInvite"\)/.test(s));
+  // v2.134.0: they ask through RRG.roomsOpen (TPConn.open), which also says why when there is no way in.
+  check(n + ": create, join and restore ask for it", /async function mpCreateRoom\(\)\{[\s\S]{0,700}await RRG\.roomsOpen\(mpSetStatus, \$\("mpCreateBtn"\)\)/.test(s) && /async function mpJoinRoom\(\)\{[\s\S]{0,900}await RRG\.roomsOpen\(mpSetStatus, \$\("mpJoinBtn"\)\)/.test(s) && /rrgSessionGet\(\) \|\| window\.sessionStorage\.getItem\("rrgCreateInvite"\)/.test(s));
 }
 // v2.110.0: its one kind of write is the waiting note.
 check("no Firebase rules or settings touched by conn.js", /var PLACES = \["waiting", "rooms\/-waiting"\]/.test(src) && !/ref\((?!PLACES\[place\] \+)[^)]*\)\s*\.\s*(set|update|remove|push|transaction)\(/.test(src.replace(/\/\*[\s\S]*?\*\//g, "")) && !/rules/i.test(src.replace(/\/\*[\s\S]*?\*\//g, "")));
