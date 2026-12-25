@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.225.0] — 2026-12-25 AEDT — The 3D characters wear their accessories
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version just below). **Asked by:** the owner, 25 Dec 2026: "Yes, add those into test the accessories as well. In the 3D." **Files:** characters3d-own.js (new), characters3d.js, characters3d/API.md, impostor-3d/wardrobe.js, tests/check-v22250.js (new), tests/check-v21360.js. No words changed. No Firebase change.
+
+- Seven new pieces, shaped and coloured from the character sheets in force: Koda's purple bucket hat, Paddy's turquoise goggles, Kiki's red bow tie with dots, Roo's orange headband, Wally's sprig of wattle, Finn's yellow neckerchief, Maggie's red beret. Wommy's leaf, Lumi's hibiscus and Sunny's scarf were there already.
+- They are on wherever the 3D characters are: both races, the 3, 2, 1, the podium and the group picture, and Impostor's seven places.
+- In Impostor a place's own hat, tie or scarf comes first: the everyday piece steps aside where the clothes sit on the same spot. Only the character and the place decide, so it says nothing about the impostor.
+- A light version for slow phones: about 6,300 triangles for all seven, eight more things to draw in a full race. On our slow test computer a picture of the race with ten cars took about 5% longer.
+- Kiki and Finn look down a little less far, so the beak and the chin stay off the bow tie and the neckerchief.
+- check-v22250: the pieces are on, fit the skin, leave eyes and brows clear (from above too, as in the race), no hand, wing or beak goes through them in any pose, no hat of Impostor's touches them.
+
 ## 🚀 [2.223.0] — 2026-12-25 AEDT — Impostor: Word of God is no longer one of the words
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, on the list of words, about number 11 of Names & Titles of Jesus: "let's remove #11 from this one". **Files:** impostor-bank.js, app-common.js (one line of text), impostor.html (a comment), tests/check-v2940.js, tests/check-v22230.js (NEW). EN + KO. No Firebase change.

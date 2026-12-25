@@ -22,6 +22,8 @@ Use these three, so nothing breaks when a model changes:
 2. `c.wear(object3D, socket)`: things that sit on the body and move with it. Sockets: `hat` (top of head), `face` (between the eyes, for glasses), `neck`, `chest`, `back`, `waist`, `handL`, `handR`. Socket axes: x left, y up, z forward.
 3. `c.info.head` = `{ w, front, back, top }` (half-width, front z, back z, top y) and `c.info.neckR` = `[half-width, half-depth]` to size hats and collars. `characters3d/fit.json` has the same, plus the torso outline by height: `[y, halfWidth, front z, back z]`.
 Bones, same names in all ten: root hips chest neck head jaw armL/R foreL/R handL/R legL/R footL/R, plus earL/R, tail1, tail2, crest, fingers and wing feathers where the animal has them. Finn has no legs; Finn, Sunny, Kiki and Maggie have no fingers.
+## What each always wears
+Wommy's leaf, Lumi's hibiscus and Sunny's scarf are part of their models. The other seven pieces come from `characters3d-own.js`, put on by `loadCharacter` by itself, so every game has them: Koda's bucket hat, Paddy's goggles, Roo's headband, Maggie's beret (spot `head`), Wally's wattle (`ear`), Kiki's bow tie, Finn's neckerchief (`neck`). Clothes on the same spot: `c.stepAside(['head', 'neck'])` hides the piece, `c.stepAside([])` brings it back; Impostor's wardrobe does this by itself. Shape or colour changed? Raise the `?v=` where characters3d.js imports it. Model changed? Measure the skin again (13pages/characters3d/own-build/).
 Keep free: Wommy's leaf (left ear), Lumi's hibiscus (left of head) and shell, Sunny's crest and scarf, Kiki's crest.
 
 ## Fairness and the impostor

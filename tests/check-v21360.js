@@ -10,7 +10,7 @@ const src = read("characters3d.js"), code = bare(src), r3 = read("race3d.js");
 // ── the lists, run as shipped (the 3D library is only stood in for) ──
 const box = { URL, performance: { now: () => 0 }, Map, Math };
 box.THREE = new Proxy(function(){}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : box.THREE, construct: () => ({}), apply: () => box.THREE });
-vm.runInNewContext(src.replace(/^import .*$/m, "").replace(/import\.meta\.url/g, '"https://x/characters3d.js"').replace(/^export /gm, "") +
+vm.runInNewContext(src.replace(/^import .*$/gm, "").replace(/import\.meta\.url/g, '"https://x/characters3d.js"').replace(/^export /gm, "") +
   "\n;this.o = { CHARACTER_IDS, AVATAR_TO_CHARACTER, EXPRESSIONS, POSES, KIND_POSES, REACTIONS };", box);
 const O = box.o, TEN = ["finn", "wommy", "lumi", "koki", "koda", "paddy", "kiki", "roo", "wally", "maggie"];
 check("the ten characters, and no other", O.CHARACTER_IDS.join() === TEN.join() && Object.values(O.AVATAR_TO_CHARACTER).sort().join() === TEN.slice().sort().join());
@@ -53,6 +53,7 @@ TEN.forEach(id => ["", "-lite"].forEach(l => { const r = skin(fs.readFileSync(pa
 // ── the impostor stays hidden ──
 const WORDS = /impost|\brole|secret|isImp|\bspy|guilty|culprit|traitor|villain/i, SHORT = /\bimp[A-Z_]/, SECRET = { test: s => WORDS.test(s) || SHORT.test(s) };
 check("the characters' code knows no role", !SECRET.test(code));
+check("nor does what they always wear (characters3d-own.js)", !SECRET.test(bare(read("characters3d-own.js"))) && !/Math\.random|Date\.now|\bwindow\b|document\./.test(bare(read("characters3d-own.js"))));
 check("nor does the list of moments", !SECRET.test(JSON.stringify(O.REACTIONS)));
 check("it asks nobody: no room, no database, no storage, no other script's data", !/firebase|localStorage|sessionStorage|\broom\b|\bwindow\b|document\.|globalThis|postMessage|addEventListener/.test(code));
 check("chance comes from the player's id and the clock only", !/Math\.random|Date\.now|crypto/.test(code));

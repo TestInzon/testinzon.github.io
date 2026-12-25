@@ -6,6 +6,7 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
+import { putOn } from './characters3d-own.js?v=1';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
 /* the site's avatar ids */
@@ -307,6 +308,7 @@ class Character {
     this.face = { ...FACE0 }; this.faceTo = { ...FACE0 }; this.expression = 'smile';
     this.body = this.flat(POSES.stand); this.bodyTo = this.flat(POSES.stand); this.poseName = 'stand'; this.anim = ''; this.animOld = ''; this.animW = 0;
     this.talking = 0; this.talkTo = 0; this.lookTarget = null; this.look = { x: 0, y: 0 }; this.after = []; this.poseAt = 0; this.now = 0; this.speed = 9;
+    this.own = putOn(this, o); // what this character always wears, or null when it is part of the model
     this.update(0, 0);
   }
   flat(p) {
@@ -344,6 +346,8 @@ class Character {
   talk(on) { this.talkTo = on ? 1 : 0; return this; }
   lookAt(v) { this.lookTarget = v ? v.clone() : null; return this; }
   wear(obj, socket) { (this.sockets[socket] || this.bones[socket] || this.root).add(obj); return obj; }
+  /* the character's own piece makes way where a game's clothes sit on the same spot. spots: a list of 'head', 'ear', 'neck' */
+  stepAside(spots) { if (this.own) this.own.visible = !spots.includes(this.own.userData.spot); return this; }
   /* a fitted garment: the body's own surface, pushed out by `offset`, wherever keep(x, y, z, bone) is true.
      It bends with the body and needs no fitting. */
   garment(keep, offset, material) {
@@ -387,7 +391,7 @@ class Character {
     B.neck.scale.set(1 / cs, 1, 1 / cs);
     /* head: expression, look target, small life */
     let yaw = 0, pit = 0;
-    if (this.lookTarget) { this.root.updateWorldMatrix(true, false); vb.copy(this.lookTarget); this.root.worldToLocal(vb); vb.y -= 1.4; yaw = clamp(Math.atan2(vb.x, vb.z), -1.15, 1.15); pit = clamp(-Math.atan2(vb.y, Math.hypot(vb.x, vb.z)), -.5, .5); }
+    if (this.lookTarget) { this.root.updateWorldMatrix(true, false); vb.copy(this.lookTarget); this.root.worldToLocal(vb); vb.y -= 1.4; yaw = clamp(Math.atan2(vb.x, vb.z), -1.15, 1.15); pit = clamp(-Math.atan2(vb.y, Math.hypot(vb.x, vb.z)), -.5, this.own && this.own.visible && this.own.userData.spot === 'neck' ? .16 : .5); } // a chin stays off a bow tie
     const lk = 1 - Math.exp(-(dt || 0) * 7); this.look.x += (yaw - this.look.x) * lk; this.look.y += (pit - this.look.y) * lk;
     const hx = this.face.hx + nod + this.look.y * .75 - b.chest * .4, hy = this.face.hy + this.look.x * .72 + Math.sin(t * .37) * .03 * life, hz = this.face.hz - sway * .5;
     B.head.rotation.set(hx, hy, hz, 'YXZ');

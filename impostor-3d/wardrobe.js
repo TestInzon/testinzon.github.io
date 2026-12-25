@@ -90,9 +90,9 @@ function tailor(C, fit, kit) {
   const made = [], B = C.bones, at = n => B[n].getWorldPosition(V(0, 0, 0));
   const solid = L => { const g = merge(L), m = new THREE.Mesh(g, kit.cloth); m.castShadow = m.receiveShadow = !kit.light; made.push(() => g.dispose()); return m; };
   const T = {
-    C, fit, made,
+    C, fit, made, onHead: [],
     /* a piece fixed to a bone, at a point of the standing body; pieces are built looking along x */
-    pin(bone, L, p, rot = [0, 0, 0], k = 1) { const m = solid(L), g = new THREE.Group(), q = new THREE.Group(); q.rotation.y = -HP; m.rotation.set(...rot); m.scale.setScalar(k); q.add(m); g.add(q); g.position.copy(p).sub(at(bone)); B[bone].add(g); return g; },
+    pin(bone, L, p, rot = [0, 0, 0], k = 1) { const m = solid(L), g = new THREE.Group(), q = new THREE.Group(); q.rotation.y = -HP; m.rotation.set(...rot); m.scale.setScalar(k); q.add(m); g.add(q); g.position.copy(p).sub(at(bone)); B[bone].add(g); if (bone === 'head') T.onHead.push(g); return g; },
     hat(L, up = 0, o = {}) { const h = C.info.head, s = C.info.sockets.hat[1], r = o.r || 1; return T.pin('head', L, V((o.side || 0), s[1] + up, s[2] + (o.z || 0)), [o.roll || 0, 0, o.nod ?? -0.1], r); },
     /* a band of cloth round the body at one height */
     ring(v, r, col, o = {}) { const a0 = o.from ?? -180, a1 = o.to ?? 180, full = a1 - a0 >= 360, N = 30, pts = []; for (let i = 0; i < (full ? N : N + 1); i++) { const q = fit.at(v + (o.dip || 0) * Math.pow(Math.max(0, Math.cos((a0 + (a1 - a0) * i / N) / 360 * TAU)), 2), a0 + (a1 - a0) * i / N, o.out ?? 0.03); pts.push(q); } const L = []; P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, full), 60, r, 10, full), col); const m = solid(L), g = new THREE.Group(), b = o.bone || 'chest'; if (o.flat) m.scale.y = 1; g.add(m); g.position.copy(at(b)).negate(); B[b].add(g); return g; },
@@ -184,4 +184,13 @@ export function visor(T, band, green) { const h = T.C.info.head, L = [], p = [];
 export function crown(T) { const h = T.C.info.head, L = []; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, z = Math.sin(a) * h.w * 0.78; if (z < -h.w * 0.2 && Math.cos(a) > -0.3) continue; flower(L, [Math.cos(a) * 0.36, 0, z], ['#ffffff', '#ffd76a', '#ff9db5'][i % 3], 0.075); } return T.pin('head', L, V(0, h.top - 0.13, (h.front + h.back) / 2 + 0.02), [0, 0, 0.06]); }
 export function cape(T, c, edge) { T.wear(p => { p.all(c); p.stripes(dark(c, 0.92), 16, 10, 0.7); p.hem(edge, 0, 0.06); p.open(20, 62, edge); p.sleeve(c, edge); }, { sleeve: 0.5, off: 0.06, flare: 0.08 }); T.ring(0.97, 0.05, edge, { out: 0.04 }); }
 
-export function dress(C, place, kit) { const fit = measure(C), T = tailor(C, fit, kit), on = WEAR[place] && WEAR[place][C.id]; if (on) on(T); return T.made; }
+/* What a character always wears (characters3d-own.js) makes way for the clothes of the place: something round the neck
+   for any clothes at all, a hat, goggles or band for anything that goes over the brow, the wattle for a hat that touches it.
+   Only the character and the place decide, so it says nothing about anybody. */
+function covered(C, T) {
+  const spots = ['neck'], box = o => new THREE.Box3().setFromObject(o); C.root.updateMatrixWorld(true);
+  const up = T.onHead.map(box).filter(b => b.max.y > C.info.face.eye.y + C.info.face.eye.ry + 0.2); if (up.length) spots.push('head');
+  if (C.own && C.own.userData.spot === 'ear') { const b = box(C.own); if (up.some(h => h.intersectsBox(b))) spots.push('ear'); }
+  return spots;
+}
+export function dress(C, place, kit) { const fit = measure(C), T = tailor(C, fit, kit), on = WEAR[place] && WEAR[place][C.id]; if (on) { on(T); C.stepAside(covered(C, T)); } else C.stepAside([]); return T.made; }
