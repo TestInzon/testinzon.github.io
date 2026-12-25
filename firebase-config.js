@@ -22,12 +22,3 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "103761977063",
   appId: "1:103761977063:web:5a6e32ca23cef592194c42"
 };
-
-// Optional visitor analytics (GoatCounter).
-//
-// This game's OWN GoatCounter site code, added to the owner's GoatCounter account
-// on 15 Dec 2026 as a second, separate site. Do NOT replace this with the
-// 13 Pages code: this game's statistics must stay separate from the live
-// 13 Pages dashboard. Dashboard:
-// https://revelation-reciting-game.goatcounter.com/
-window.GOATCOUNTER_CODE = "revelation-reciting-game";

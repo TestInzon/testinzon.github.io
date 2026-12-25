@@ -1,0 +1,45 @@
+// ── Counts visits (v2.169.0), so the owner sees how many come each day and
+// from which countries. GoatCounter does the counting: free, no cookies, and
+// it works the country out from the connection without keeping the address.
+//
+// Every page loads this file once. It sends ONE small request per opening,
+// straight to GoatCounter's own address for it (goatcounter.com/help/pixel),
+// so no outside script runs on our pages. All it can ever say:
+//   p, t   the page, by the name in the list below; never the address bar,
+//          which can hold a room code or verses
+//   r      the site a visitor came from, its name only; never a page of ours
+//   s      how wide the screen is        b   opened by a test robot
+// Test and Live are counted apart, by the address the page is opened at.
+// Anywhere else (a computer of our own, a copy) nothing is sent.
+// A new page: add its name here, or tests/check-v21690.js fails.
+(function(){
+  "use strict";
+  var PAGES = {
+    index: "Sign in", home: "Home", origin: "Origin", stamp: "Stamp the Word",
+    "fast-victorious": "Fast & Victorious", impostor: "Impostor", friends: "Friends",
+    profile: "Profile", review: "Reviews", settings: "Settings", account: "Account"
+  };
+  try {
+    if (window.tpVisit || window.tpLeaving) return;   // counted already, or on the way to another page
+    var host = window.location.hostname;
+    var site = host === "13pages.github.io" ? "13pages" : /^[a-z0-9-]+\.github\.io$/.test(host) ? "revelation-reciting-game" : "";
+    var m = /^\/([a-z-]*)(?:\.html)?$/.exec(window.location.pathname), page = m && (m[1] || "index");
+    if (!site || !page || !Object.prototype.hasOwnProperty.call(PAGES, page) || window.top !== window) return;
+    window.tpVisit = true;
+    try { if (window.localStorage.getItem("skipgc") === "t") return; } catch(e){}   // this browser asked GoatCounter not to be counted
+    var from = "";
+    try { var u = new URL(document.referrer); if (/^https?:$/.test(u.protocol) && u.hostname !== host) from = u.origin; } catch(e){}
+    var url = "https://" + site + ".goatcounter.com/count?p=" + encodeURIComponent(page === "index" ? "/" : "/" + page + ".html") +
+      "&t=" + encodeURIComponent(PAGES[page]) + (from ? "&r=" + encodeURIComponent(from) : "") +
+      "&s=" + (Number(window.screen && window.screen.width) || 0) + (navigator.webdriver ? "&b=153" : "") +
+      "&rnd=" + Math.random().toString(36).slice(2, 7);
+    var send = function(){
+      // no cookies, no address of ours; blocked or down: the page never knows
+      try { window.fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", keepalive: true, priority: "low" }).catch(function(){}); } catch(e){}
+    };
+    if (document.visibilityState !== "hidden") return send();
+    // opened in a tab nobody has looked at yet: count it when they do
+    var seen = function(){ if (document.visibilityState === "hidden") return; document.removeEventListener("visibilitychange", seen); send(); };
+    document.addEventListener("visibilitychange", seen);
+  } catch(e){}
+})();

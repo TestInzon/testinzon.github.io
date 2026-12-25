@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- For us only (v2.169.0): opens every page of the site in turn, in a small
+     second window, and lists the visit each one sent and GoatCounter's answer.
+     Reads the browser's own record of the page's requests. Not linked. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+// ── Clean start on Live (v2.106.0) ──
+// The site that stood at 13pages.github.io before this one kept its
+// saves in the browser under the three keys below, and nothing else.
+// A visitor's first page here clears them, once, before any other
+// script reads storage; everything they do afterwards stays. It does
+// nothing at any other address, Test included. A sign-in is never
+// touched, nor a save this site made (only ours carries "nl"). The
+// snippet is identical in every page and stays the first script:
+// tests/check-v21060.js.
+(function(){
+  if (window.location.hostname !== "13pages.github.io") return;
+  try {
+    var ls = window.localStorage, done = "tp_clean_start";
+    if (ls.getItem(done)) return;
+    try { ls.setItem(done, "1"); } catch(e){}
+    if ((ls.getItem("thirteenPages") || "").indexOf('"nl":') < 0) ls.removeItem("thirteenPages");
+    ls.removeItem("thirteenPagesKbHint");
+    ls.removeItem("heavenlyExamBuddy");
+    if (!ls.getItem(done)) ls.setItem(done, "1"); // full storage: there is room now
+  } catch(e){} // storage blocked: nothing was saved, nothing to clear
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tool · Visits</title>
+<style>body{font:16px/1.5 system-ui;margin:24px;max-width:900px}td,th{padding:4px 10px;text-align:left;border-bottom:1px solid #9995;overflow-wrap:anywhere}</style>
+</head>
+<body>
+<button id="go">Open every page</button> <span id="s"></span>
+<table><thead><tr><th>Opened</th><th>Visits</th><th>Sent to and what</th><th>Answer</th></tr></thead><tbody id="t"></tbody></table>
+<script>
+// Each with something private in its address: none of it may show under "Sent".
+var LIST = ["index.html", "home.html", "origin.html?verse=3", "stamp.html?code=ZZZZZZ", "fast-victorious.html?code=ZZZZZZ", "showdown.html?code=ZZZZZZ", "impostor.html?code=ZZZZZZ", "friends.html", "profile.html#edit", "review.html", "settings.html", "settings.html#account", "account.html"];
+var wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+document.getElementById("go").addEventListener("click", async function(){
+  var w = window.open("about:blank", "tpVisitsWatch", "width=420,height=760"), say = document.getElementById("s"), body = document.getElementById("t");
+  if (!w){ say.textContent = "The browser stopped the second window."; return; }
+  body.textContent = "";
+  for (var i = 0; i < LIST.length; i++){
+    say.textContent = (i + 1) + " of " + LIST.length;
+    var seen = {};
+    w.location.replace("about:blank"); await wait(300);
+    w.location.replace(new URL("../" + LIST[i], location.href).href);
+    for (var n = 0; n < 32; n++){   // eight seconds, whatever page it ends on
+      await wait(250);
+      try { w.performance.getEntriesByType("resource").forEach(function(e){ if (/goatcounter|zgo\.at/.test(e.name)) seen[e.name] = e.responseStatus; }); } catch(e){}
+    }
+    var keys = Object.keys(seen), tr = document.createElement("tr");
+    [LIST[i], keys.length, keys.map(decodeURIComponent).join("  +  ") || "nothing", keys.map(function(k){ return seen[k] || "none"; }).join(", ")].forEach(function(x){ var td = document.createElement("td"); td.textContent = x; tr.appendChild(td); });
+    body.appendChild(tr);
+  }
+  w.close(); say.textContent = "Done";
+});
+</script>
+</body>
+</html>

@@ -18,7 +18,7 @@ const fv = read("fast-victorious.html"), st = read("stamp.html"), org = read("or
 const strip = s => s.replace(/<!--[\s\S]*?-->/g, "");
 
 // 1. Study plan → solo setup with the verses named.
-const hand = fv.slice(fv.indexOf('sessionStorage.getItem("tpStudyPassage")'), fv.indexOf("initAnalytics();"));
+const hand = fv.slice(fv.indexOf('sessionStorage.getItem("tpStudyPassage")'), fv.indexOf('\nRRG.nameField($("mpNameInput")'));
 check("study plan hand-over opens the solo setup", /sdSetChooseStep\("solo"\)/.test(hand));
 check("study plan hand-over names the verses", /planPick = d;\s*planPickPaint\(\);/.test(hand));
 check("setup panel has the plan line under its title", /data-i18n="sd\.setupH"[^\n]*\n[\s\S]{0,400}<p class="plan-pick" id="planPickNote" hidden><\/p>/.test(fv));

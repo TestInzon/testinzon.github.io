@@ -321,7 +321,7 @@ function avatarPresenceHTML(record, online){
     '<span class="pdot' + (online ? " on" : "") + '"></span></span>';
 }
 
-// ── Firebase config check & analytics ──
+// ── Firebase config check ──
 function isFirebaseConfigured(cfg){
   if (!cfg) return false;
   const required = ["apiKey", "authDomain", "databaseURL", "projectId", "appId"];
@@ -330,15 +330,6 @@ function isFirebaseConfigured(cfg){
     return typeof value === "string" && value.trim().length > 0 &&
       value.indexOf("YOUR_") === -1 && value.indexOf("example") === -1;
   }) && /^https:\/\//.test(cfg.databaseURL);
-}
-function initAnalytics(){
-  const code = typeof window.GOATCOUNTER_CODE === "string" ? window.GOATCOUNTER_CODE.trim() : "";
-  if (!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(code)) return;
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = "https://gc.zgo.at/count.js";
-  script.setAttribute("data-goatcounter", "https://" + code + ".goatcounter.com/count");
-  document.head.appendChild(script);
 }
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 function makeCode(){

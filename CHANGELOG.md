@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.169.0] — 2026-12-25 AEDT — Every page counts its visits, with countries, and says nothing private
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.168.0). **Asked by:** the owner, 25 Dec 2026: to see each day "which country every person is coming from", for free, on "all the pages from home to the child pages", without an email in the code, and kept longer than six months: "let's do goat counter then". **Files:** visits.js (NEW), all pages, app-common.js, firebase-config.js, tools/visits.html (NEW, for us only), tests/check-v21690.js (NEW), tests/limits.js, check-v2-scripts.js, check-v2581.js, check-v2680.js, check-v2731.js, check-v2780.js. No words or looks changed. **No Firebase change.**
+
+- **Impostor and Origin are counted now,** like the other nine pages. One opening is one request. The old showdown.html link and the jumps from Sign in and Settings only pass people on, so they aren't counted.
+- **Fixed: the count carried the whole address,** so an invite link's room code went to GoatCounter with it. Now it says the page's name from a list, the name of the site a visitor came from, and the screen's width. Never the address bar, a room code, verses, a name or an account.
+- **No outside script any more.** visits.js calls GoatCounter's own address for this itself, as its help page allows, so nothing of theirs runs on the sign-in page and there is one file less to fetch.
+- **Live and Test are counted apart,** by the address the page is opened at: 13pages.github.io counts to "13pages", Test to "revelation-reciting-game". Our own computers and test robots don't count.
+- **The policy line** names just those two counters. GoatCounter's script address and Umami (never used) are out.
+- **Blocked or down:** the pages go on as before.
+- **Good to know:** a person who opens four pages is four visits, and coming back to the same page within eight hours isn't counted again. Two people behind one address with the same browser look like one.
+- **Check:** `tests/check-v21690.js` fails when a page isn't counted, counts twice or could send anything private. `tools/visits.html` shows it for real.
+
 ## 🚀 [2.168.0] — 2026-12-25 AEDT — Impostor's seventh place: the Sydney Harbour Bridge
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "Let's do the bridge instead then", on its footpath, "it'd be good if they can also see the cars", with a "sky high look at the bridge like slowly panning in". **Files:** impostor-3d/place-bridge.js (NEW), places.js, film.js, game.js, scenery.js, podium3d-impostor.js, impostor.html, app-common.js, assets/places/bridge.webp, assets/sfx/i3-bed-bridge, rails, horn, gull (NEW, drawn by our own code), tools/impostor-3d-sounds.py, tests/check-v21490.js. EN + KO. **No Firebase change.**

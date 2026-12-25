@@ -69,10 +69,11 @@ check("Origin has the Stamp session-waiting string", ORG["org.sessionWaitingStam
 // 4. Sweep: no game name as fixed English in code. Allowed: an `en:` value,
 // a line whose markup carries data-i18n, the achievement defs (their English
 // is the source the table is checked against), GAME_CARDS titles (data only),
-// and the showdown.html redirect stub.
+// the showdown.html redirect stub, and visits.js (labels on the owner's own
+// figures, which no visitor sees).
 const NAME = /Stamp the Word|Fast &(?:amp;)? Victorious/;
 const bad = [];
-fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f) && f !== "showdown.html").forEach(f => {
+fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f) && f !== "showdown.html" && f !== "visits.js").forEach(f => {
   const s = read(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/<!--[\s\S]*?-->/g, "");
   s.split("\n").forEach((l, i) => {
     const line = l.replace(/(^|[^:\\])\/\/.*$/, "$1");
