@@ -38,11 +38,11 @@ const mirror = s => {
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSkin;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSkin.x;')
     .replace('#include <opaque_fragment>', `{ vec3 vv = normalize(vViewPosition), rr = inverseTransformDirection(reflect(-vv, normal), viewMatrix); float fr = pow(1. - clamp(dot(vv, normal), 0., 1.), 4.), soft = .04 + vSkin.x * .5, up = rr.y;
       vec3 sky = mix(vec3(.93, .97, 1.), vec3(.42, .62, .86), smoothstep(0., .9, up)), low = mix(vec3(.50, .50, .50), vec3(.16, .17, .19), smoothstep(0., -.7, up)), env = mix(low, sky, smoothstep(-soft, soft, up)); env += smoothstep(.80 - soft * .3, .90 + soft * .2, dot(rr, normalize(vec3(.35, .8, .48)))) * (1. - vSkin.x) * .9;
-      float m = vSkin.y; outgoingLight = mix(outgoingLight, env * mix(vec3(1.), diffuseColor.rgb, step(.6, m) * .55), clamp(m > .6 ? .82 : m * (.16 + .84 * fr), 0., 1.) * mix(.25, 1., vSkin.w)); }
+      float m = vSkin.y; outgoingLight = mix(outgoingLight, env * mix(vec3(1.), diffuseColor.rgb, step(.6, m) * .55), clamp(m > .6 ? .82 : m * (.03 + .97 * fr * fr), 0., 1.) * mix(.25, 1., vSkin.w)); }
     #include <opaque_fragment>`);
 };
-COAT.onBeforeCompile = mirror; COAT.customProgramCacheKey = () => 'coat1';
-export const PANE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, transparent: true, opacity: .42, side: THREE.DoubleSide, depthWrite: false }); PANE.onBeforeCompile = mirror; PANE.customProgramCacheKey = () => 'coat1';
+COAT.onBeforeCompile = mirror; COAT.customProgramCacheKey = () => 'coat2';
+export const PANE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, transparent: true, opacity: .42, side: THREE.DoubleSide, depthWrite: false }); PANE.onBeforeCompile = mirror; PANE.customProgramCacheKey = () => 'coat2';
 const NONE = new THREE.BufferGeometry(); NONE.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); NONE.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(9), 3)); NONE.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .6, 0), .1);
 /* a mesh drawn by code becomes the model from the file: at once if the file is here, else as soon as it is. If it can't be
    had, or takes long, the drawn one shows. size: a wheel's own size beside the file's (the same wheel, larger) */

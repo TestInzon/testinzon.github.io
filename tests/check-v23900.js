@@ -30,6 +30,8 @@ globalThis.fetch = async u => { if (miss) return { ok: false }; const b = fs.rea
   check("two of a kind share their points, each in their own colours", a.geometry.attributes.position === b.geometry.attributes.position && a.geometry !== b.geometry && a.geometry === d.geometry && a.material === b.material);
   miss = true; const drawn = mesh(), g = drawn.geometry; M.fit(drawn, "nothing", "body", c1); await new Promise(r => setTimeout(r, 30)); check("without the file the drawn one shows", drawn.geometry === g);
   const js = read("models3d.js").replace(/\/\*[\s\S]*?\*\//g, ""); check("it knows no role, no room, no chance", !/impost|\brole|\broom\b|firebase|Math\.random/i.test(js));
+  /* seen straight on, paint mirrored 5 % of a white sky: orange cars looked salmon (corrected after v2.390.0) */
+  const share = +(js.match(/m \* \((\.\d+) \+ \.\d+ \* fr \* fr\)/) || [])[1] * .30; check("paint keeps its own colour seen straight on (" + share.toFixed(3) + " of the sky in it)", share < .012);
   const used = (read("vehicles3d.js") + src).match(/models3d\.js\?v=[\d.]+/g); check("the race and the vehicles ask for the same copy of it", used.length === 2 && used[0] === used[1]);
   check("the race uses the light ones, My house the full ones", /near \? ink : tiny/.test(src) && /G\.wear\(m, part, near\)/.test(src) && /parked\(AVATAR\[id\], '', true\)/.test(read("house3d.js")) && /trim: t\.trim, small: true/.test(src));
   console.log((fail ? "FAILED" : "OK") + " check-v23900: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

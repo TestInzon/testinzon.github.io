@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.391.0] — 2026-12-26 AEDT — The new vehicles in every picture, and stronger paint
+
+- **Asked by:** the owner, 25 Dec 2026: use Blender overnight to recreate our
+  3D things, starting from the avatars; since the models change, the
+  previews change too.
+- 🎨 The colours of the new cars are as strong as before: the paint
+  mirrored a little white sky even seen straight on, so Roo's orange car
+  looked salmon.
+- 🖼️ My house's hundred pictures and the pictures of all seven race tracks
+  show the new vehicles, and arms that no longer sink into the body.
+- 🗂️ The scripts that draw the ten faces in Blender are in
+  tools/blender/faces. The faces on the site are still the ones of before:
+  the owner chooses first.
+- No Firebase change. Revert point: v2.390.0.
+- **Checks:** check-v23900.js (now also the paint), every picture looked at
+  beside the old one. Real phones unchecked.
+
 ## 🚀 [2.390.0] — 2026-12-26 AEDT — Every car and vehicle built anew in Blender
 
 - **Asked by:** the owner, 25 Dec 2026: use Blender overnight to recreate our
