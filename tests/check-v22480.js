@@ -93,4 +93,15 @@ check("whoever was moved is told", /RRG\.toast\(RRG\.t\("tm\.now"/.test(fn(fv, "
   check(f + ": every way in by itself does (" + told.length + " of " + joins.length + ")", joins.length >= 4 && told.length === joins.length); });
 ["tm.alone", "tm.together", "tm.now", "tm.oneDraw"].forEach(k => check(k + " in English and Korean", !/\?\?/.test(words("en")(k)) && /[가-힣]/.test(words("ko")(k))));
 
+// ── 7 · the chat, in the order it was said, open at its newest line ──
+["fast-victorious.html", "stamp.html"].forEach(f => { const s = read(f), kids = [];
+  const box = { scrollTop: 0, scrollHeight: 99, get firstChild(){ return kids[0] || null; }, get lastElementChild(){ return kids[kids.length - 1] || null; }, insertBefore(d, b){ kids.splice(b ? kids.indexOf(b) : kids.length, 0, d); } };
+  const c = { $: () => box, chat: { seen: {}, countFrom: Infinity }, sfxChat(){}, chatEventLine: m => m.text, Date, requestAnimationFrame: g => g(), sdChatVisible: () => true,
+    document: { createElement: () => ({ get previousElementSibling(){ return kids[kids.indexOf(this) - 1] || null; }, get nextSibling(){ return kids[kids.indexOf(this) + 1] || null; } }) } };
+  vm.createContext(c); vm.runInContext(fn(s, "chatRender") + fn(s, "chatToEnd"), c);
+  ["-c", "-a", "-b", "-d", "-a"].forEach(k => c.chatRender(k, { kind: "event", text: k }));
+  check(f + ": a line stands where it was said (" + kids.map(k => k.textContent) + ")", kids.map(k => k.textContent).join("") === "-a-b-c-d" && box.scrollTop === 99);
+  check(f + ": moving the chat keeps it at the newest line", /\n  chatToEnd\(\);/.test(fn(s, "sdApplyStage")) && /if \(id === "chatWrap"\) chatToEnd\(\);/.test(fn(s, "sdRestoreAnchor"))); });
+{ const s = read("impostor.html"); check("impostor.html: the same", /\.sort\(function\(a, b\)\{\s*return \(chat\[a\]\.at \|\| 0\) - \(chat\[b\]\.at \|\| 0\);/.test(fn(s, "impChatRender")) && /log\.scrollTop = log\.scrollHeight/.test(s)); }
+
 console.log("check-v22480: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

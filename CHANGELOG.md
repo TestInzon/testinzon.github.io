@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.256.0] — 2026-12-25 AEDT — The lobby chat reads in the order it was said
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "stress test Teams mode in multiplayer mode"; both faults were seen in a team match on Test itself. **Files:** fast-victorious.html, stamp.html, tests/check-v22480.js. EN + KO. No Firebase change.
+
+- **Whoever joined last stood first:** on the newcomer's own page "... joined the room" was above everything said before. Every line now stands where it was said.
+- **Back in the lobby after a match, or just in it,** the chat stood at its oldest line. Moving it (lobby, side panel, sheet) or joining now leaves it at its newest. Impostor did both right already.
 ## 🚀 [2.255.0] — 2026-12-25 AEDT — Impostor: nobody can tell from a screen who the impostor is
 **Status:** on Test. The owner, 25 Dec 2026: "prioritise the impostors being able to keep their identity hidden".
 - **One card for everyone.** The impostor's card was a picture on a dark red page, with more text under it. Now every card is the same blue card with one small block of text, about as long whether the word is short, a whole phrase, or not known. The role is the first sentence. A tap turns the card face down again.
