@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.313.0] — 2026-12-26 AEDT — The doves are whole on Android's home screen
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, with a picture of his phone: "Not sure if on android the logos can be made smaller within the white background so they can at least not have the edges cropped out by being too zoomed in". **Follows:** 2.306.0. **Files:** tools/build-app-icons.py, assets/homescreen/*-android-*.png (NEW, in place of *-maskable-*.png), the eight manifests, tests/check-v22950.js.
+
+- **Cause:** the pictures kept to the web's rule for icons that a phone may cut (a circle of 80 % stays). Android cuts a home screen shortcut harder: the middle 72 of 108 is seen, and only a circle of 66 of 108 is sure to stay. So the dove filled nine tenths of the icon.
+- **Now:** the solid dove is 45 % of the picture's height and the line dove 48 % (both were 60 %), which is about 68 % and 72 % of the icon after that cut. Where less is cut, they are smaller but still clear. The iPhone's pictures and the ones in Settings are not cut and stay as they were.
+- The pictures have new addresses, so adding the icon again gets the new ones. The check now measures the pictures themselves.
+
 ## 🚀 [2.312.0] — 2026-12-26 AEDT — Maggie in 3D: softer, finer feathers
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "this is the updated character sheet for Maggie where her feathers are softened and more natural". **Follows:** 2.303.0, her head picture. **Files:** characters3d/maggie.* and maggie-lite.*, characters3d.js (?v=6). No Firebase change.

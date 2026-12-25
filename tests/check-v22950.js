@@ -5,6 +5,7 @@
 //   · the first icon isn't the black line dove, or a pick isn't what gets installed (Android, iPhone, Test, Live)
 //   · Chrome's offer for the icon before is still used after another is picked, or the button goes grey meanwhile
 //   · an iPhone shows the steps on a page that came with another icon
+//   · a dove is cut off by a phone's icon shape, or lost in the white
 //   · the pick doesn't follow the account, or stays for the next person
 //   · a drawing leaves its picture, a thing's name or a line is missing in either language
 // node tests/check-v22950.js
@@ -34,6 +35,25 @@ for (const [f, n] of [["dove-line.svg", 3], ["dove-solid.svg", 2]]){ const d = (
 check("the tab draws the same dove as the app icon", read("tools/dove-solid.svg").match(/d="[^"]+"/g).every(d => tab.includes(d)));
 
 check("no TEST band: Test and Live share the pictures, the name tells them apart", !fs.readdirSync(path.join(root, "assets/homescreen")).some(f => /test/.test(f)) && !/band/.test(read("tools/build-app-icons.py")));
+
+// ── nothing cut off on a phone ──
+// v2.313.0, the owner's phone, 26 Dec 2026: "so they can at least not have the edges cropped out by being
+// too zoomed in". Android cuts a home screen shortcut's picture to the middle 72 of 108 and only a circle
+// of 66 of 108 (radius 0.305) is sure to stay. Measured in the pictures themselves.
+const inkOf = f => {
+  const b = fs.readFileSync(path.join(root, f)), n = b.readUInt32BE(16), bits = b[24], kind = b[25]; let i = 8, pal = null; const idat = [];
+  while (i < b.length){ const len = b.readUInt32BE(i), t = b.toString("latin1", i + 4, i + 8), dta = b.subarray(i + 8, i + 8 + len); if (t === "PLTE") pal = dta; if (t === "IDAT") idat.push(dta); i += 12 + len; }
+  const raw = require("zlib").inflateSync(Buffer.concat(idat)), many = kind === 2 ? 3 : 1, bpp = Math.max(1, many * bits >> 3), row = Math.ceil(n * many * bits / 8); let up = Buffer.alloc(row), far = 0, x0 = n, x1 = 0, y0 = n, y1 = 0;
+  for (let y = 0; y < n; y++){ const how = raw[y * (row + 1)], cur = Buffer.from(raw.subarray(y * (row + 1) + 1, (y + 1) * (row + 1)));
+    for (let k = 0; k < row; k++){ const l = k < bpp ? 0 : cur[k - bpp], u = up[k], c = k < bpp ? 0 : up[k - bpp], p = l + u - c, pa = Math.abs(p - l), pb = Math.abs(p - u), pc = Math.abs(p - c); cur[k] += [0, l, u, (l + u) >> 1, pa <= pb && pa <= pc ? l : pb <= pc ? u : c][how]; }
+    for (let x = 0; x < n; x++){ const red = kind === 2 ? cur[3 * x] : pal[3 * ((cur[x * bits >> 3] >> (8 - bits - (x * bits & 7))) & ((1 << bits) - 1))]; if (red < 200){ far = Math.max(far, Math.hypot(x + .5 - n / 2, y + .5 - n / 2)); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+    up = cur; }
+  return { far: far / n, off: Math.max(Math.abs(x0 + x1 + 1 - n), Math.abs(y0 + y1 + 1 - n)) / 2 / n, tall: (y1 - y0 + 1) / n };
+};
+for (const v of ["line-black", "line-blue", "solid-black", "solid-blue"]) for (const [w, least, most] of [["android-192", .24, .295], ["android-512", .24, .295], ["icon-192", .38, .47], ["icon-512", .38, .47], ["apple", .38, .47]]){
+  const m = inkOf("assets/homescreen/" + v + "-" + w + ".png"); check(v + "-" + w + ": the dove whole after the phone's cut, not lost either, in the middle", m.far >= least && m.far <= most && m.off < .01, m);
+}
+for (const f of fs.readdirSync(root).filter(f => /webmanifest$/.test(f))) check(f + ": the picture that Android cuts is the one made for it", JSON.parse(read(f)).icons.every(i => (i.purpose === "maskable") === /-android-\d+\.png$/.test(i.src)));
 
 // ── what gets installed ──
 const IOS = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1", DROID = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36";

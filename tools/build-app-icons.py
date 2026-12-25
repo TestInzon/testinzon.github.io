@@ -4,8 +4,11 @@
 # (nowhere more than 2 of 1600 px beside his line). To change a picture, change those.
 # · The tab icon is the solid dove in blue on a white circle, for everybody and every tab.
 # · App icons: line or solid, black or blue (homescreen.js, "ICONS"), on plain white, a full
-#   square: the phone rounds it. "maskable" ones, which Android may cut to any shape, keep
-#   the dove inside the middle circle of 80 %.
+#   square: the phone rounds it. The "android" ones are for Android, which cuts them. The web's
+#   own rule keeps a circle of 80 % free, but a home screen shortcut is cut like
+#   an app's icon: the middle 72 of 108 is seen and only 66 of 108, a circle of radius 0.305, is
+#   sure to stay (the owner's phone, 26 Dec 2026). The dove stays inside that, with some air, and
+#   is still large enough where the picture is cut less, as in an app from Chrome.
 # · His line is 14 of 1600 wide and fades to grey on a phone, so the icons draw it twice as
 #   wide; the 1 then starts a little lower, to keep the gap under the dove's neck.
 # · Test and Live share the pictures; only the name under them differs.
@@ -58,8 +61,8 @@ def save(im, n, name): im.resize((n, n), Image.LANCZOS).quantize(64, dither=Imag
 
 for kind in ("line", "solid"):
     for tone, colour in (("black", BLACK), ("blue", BLUE)):
-        plain, mask = dove(kind, colour, .74 if kind == "line" else .72, .5), dove(kind, colour, .60, .5)
-        for name, im, n in (("icon-192", plain, 192), ("icon-512", plain, 512), ("maskable-192", mask, 192), ("maskable-512", mask, 512), ("apple", plain, 180)):
+        plain, mask = dove(kind, colour, .74 if kind == "line" else .72, .5), dove(kind, colour, .48 if kind == "line" else .45, .5)
+        for name, im, n in (("icon-192", plain, 192), ("icon-512", plain, 512), ("android-192", mask, 192), ("android-512", mask, 512), ("apple", plain, 180)):
             save(im, n, "homescreen/%s-%s-%s.png" % (kind, tone, name))
         for tag in ("", "-test"):
             file = lambda k, t, g: "manifest%s%s.webmanifest" % ("" if (k, t) == ("line", "black") else "-" + k + "-" + t, g)
@@ -67,7 +70,7 @@ for kind in ("line", "solid"):
             json.dump({
                 "name": name, "short_name": name, "description": "A community page for sealing the Word.",
                 "id": "/", "start_url": "home.html", "scope": "./", "display": "standalone", "background_color": "#FFFFFF", "theme_color": "#194990",
-                "icons": [{"src": "assets/homescreen/%s-%s-%s-%d.png" % (kind, tone, w, n), "sizes": "%dx%d" % (n, n), "type": "image/png", "purpose": p} for w, p in (("icon", "any"), ("maskable", "maskable")) for n in (192, 512)],
+                "icons": [{"src": "assets/homescreen/%s-%s-%s-%d.png" % (kind, tone, w, n), "sizes": "%dx%d" % (n, n), "type": "image/png", "purpose": p} for w, p in (("icon", "any"), ("android", "maskable")) for n in (192, 512)],
                 # any of the four may be the one on the phone, so Chrome is asked about all of them
                 "related_applications": [{"platform": "webapp", "url": file(k, t, tag)} for k in ("line", "solid") for t in ("black", "blue")]
             }, open(os.path.join(root, file(kind, tone, tag)), "w"), indent=2); open(os.path.join(root, file(kind, tone, tag)), "a").write("\n")
