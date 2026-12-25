@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.375.0] — 2026-12-26 AEDT — A room no longer stands still when everybody loses the line at once
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "do a stress test on functions we haven't done it on yet". **Files:** impostor.html, fast-victorious.html, stamp.html, tests/check-v23750.js (new). No Firebase change.
+
+- **Found** by taking the database away for a minute while a hundred people played: all came back, but one Impostor room stood at the vote for good, with every vote in.
+- **Why:** a new host first claims the place and does the rest once the server says yes. The line dropped between the two, so the new host never heard the yes: host on paper, but the round had not gone back to the lobby, and the word was on nobody's device.
+- Now whoever finds themselves host without having finished the handover finishes it. The same in Fast & Victorious and Stamp the Word, where the old host kept the name of host.
+- The same for an Impostor host who comes back in a new tab without the round's cards: after three seconds the room is in the lobby again, points kept, instead of waiting for good.
+
 ## 🚀 [2.374.0] — 2026-12-26 AEDT — Shells: what is earned arrives, also when the line is bad or the player is gone
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.279.0, 2.296.0; the owner, 25 Dec 2026: "do a stress test on functions we haven't done it on yet", "focus on accessory and shell and achievements functionalities". **Files:** shells.js, app-common.js, fast-victorious.html, stamp.html, race3d.js, tests/check-v23740.js, tests/vehicles.mjs. No Firebase change.

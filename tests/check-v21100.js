@@ -30,7 +30,7 @@ for (const f of GAMES){
         // v2.203.0: the claim is on the host's place alone, and the page mustn't believe it before the server does
         child: at => ({ transaction: async (u, done, locally) => { quiet = at === "hostId" && locally === false; const v = u(room[at]); if (v === undefined) return { committed: false }; room[at] = v; out = room; return { committed: true }; } }),
         update: async ups => { for (const x in ups){ const way = x.split("/"), last = way.pop(), o = way.reduce((r, q) => r[q], room); if (ups[x] === null) delete o[last]; else o[last] = ups[x]; } } } } });
-    vm.runInContext(fn(s, "mpPickHeir") + "\n" + fn(s, "mpSweepHostGone"), k);
+    vm.runInContext(["mpPickHeir", "mpSweepHostGone", "mpSettleHost"].map(n => fn(s, n)).join("\n"), k);
     await k.mpSweepHostGone(status === "lobby");
     if (me === "a") check(f + " " + status + ": only the heir takes over", !out);
     else check(f + " " + status + ": the room passes on and stays open", out && out.hostId === "b" && out.status === status && out.players.b.isHost && !out.players.b.isCoHost && said[0] === "sd.nowHost" && quiet &&
