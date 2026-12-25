@@ -38,11 +38,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="13 Pages">
 <meta name="theme-color" content="#F7FAFC" data-light="#F7FAFC" data-dark="#0D141B">
-<link rel="stylesheet" href="app.css?v=2.209.0">
-<link rel="stylesheet" href="status.css?v=2.209.0">
-<link rel="stylesheet" href="icons.css?v=2.209.0">
-<script src="icons.js?v=2.209.0"></script>
-<script src="ach-toast.js?v=2.209.0"></script>
+<link rel="stylesheet" href="app.css?v=2.210.0">
+<link rel="stylesheet" href="status.css?v=2.210.0">
+<link rel="stylesheet" href="icons.css?v=2.210.0">
+<script src="icons.js?v=2.210.0"></script>
+<script src="ach-toast.js?v=2.210.0"></script>
 <script>
 // ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
 // The Project theme preference (localStorage tp_theme:
@@ -130,19 +130,19 @@
   } catch(e){ document.documentElement.classList.add("sb-expanded"); }
 })();
 </script>
-<link rel="stylesheet" href="nav-groups.css?v=2.209.0">
-<script src="nav-groups.js?v=2.209.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.210.0">
+<script src="nav-groups.js?v=2.210.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="shell-pills.css?v=2.209.0">
-<script src="sfx.js?v=2.209.0"></script>
-<script src="plain.js?v=2.209.0"></script>
-<script src="conn.js?v=2.209.0"></script>
-<script src="leave-seat.js?v=2.209.0"></script>
-<script src="tally.js?v=2.209.0"></script>
-<script src="fresh.js?v=2.209.0"></script>
-<script src="liquid-glass.js?v=2.209.0" defer></script>
-<script src="homescreen.js?v=2.209.0"></script>
-<script src="visits.js?v=2.209.0" async></script>
+<link rel="stylesheet" href="shell-pills.css?v=2.210.0">
+<script src="sfx.js?v=2.210.0"></script>
+<script src="plain.js?v=2.210.0"></script>
+<script src="conn.js?v=2.210.0"></script>
+<script src="leave-seat.js?v=2.210.0"></script>
+<script src="tally.js?v=2.210.0"></script>
+<script src="fresh.js?v=2.210.0"></script>
+<script src="liquid-glass.js?v=2.210.0" defer></script>
+<script src="homescreen.js?v=2.210.0"></script>
+<script src="visits.js?v=2.210.0" async></script>
 </head>
 <body class="narrow">
 <canvas id="projBg" aria-hidden="true"></canvas>
@@ -202,14 +202,14 @@
           <!-- v2.204.0 (the owner): "Also allow changing status in the Profile page". -->
           <div class="profile-status hidden" id="profileStatusLine"></div>
           <div class="ed-field hidden" id="edNameWrap">
-            <label for="edNameInput" data-i18n="home.username">Username</label>
+            <label for="edNameInput" id="edNameLabel" data-i18n="home.username">Username</label>
             <input type="text" id="edNameInput" maxlength="20" placeholder="e.g. Grace" data-i18n-ph="signin.namePh" autocomplete="off">
             <p class="avail-note" id="edNameAvail"></p>
             <p class="field-error" id="edNameError"></p>
           </div>
           <span class="desc-line" id="profileDesc" style="white-space:normal;"></span>
           <div class="ed-field hidden" id="edDescWrap">
-            <label for="edDescInput" data-i18n="signin.descLabel">Description</label>
+            <label for="edDescInput" id="edDescLabel" data-i18n="signin.descLabel">Description</label>
             <textarea id="edDescInput" class="small-area" placeholder="One short line under your name" data-i18n-ph="home.descPh"></textarea>
             <div class="counter" id="edDescCount">0 / 100</div>
             <p class="field-error" id="edDescError"></p>
@@ -269,13 +269,14 @@
   </div>
 </div>
 
-<script src="firebase-config.js?v=2.209.0"></script>
+<script src="firebase-config.js?v=2.210.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.209.0"></script>
+<script src="safe.js?v=2.210.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.209.0"></script>
-<script src="app-common.js?v=2.209.0"></script>
+<script src="status.js?v=2.210.0"></script>
+<script src="app-common.js?v=2.210.0"></script>
+<script src="glide.js?v=2.210.0"></script>
 <script>
 "use strict";
 // ── Profile & stats page ──
@@ -291,7 +292,7 @@
 // before that by its Profile & stats row, with Edit profile
 // landing here at #edit — the sidebar keeps its six items
 // by design.
-const prof = { routed: false, editing: false, carousel: null, bootMode: false, editRoutePending: false, hashHandled: false };
+const prof = { routed: false, editing: false, carousel: null, achDrawn: "", bootMode: false, editRoutePending: false, hashHandled: false };
 function setProfileStatus(msg){ $("profileStatus").textContent = msg || ""; }
 function guardRoute(){
   if (!RRG.ready || prof.routed) return true;
@@ -330,10 +331,16 @@ function renderProfile(){
     $("cementBox").classList.add("hidden");
     // v2.9.0: the owner always sees their own achievements,
     // whatever the public-visibility switch says.
-    $("profileAchievements").innerHTML = RRG.achievementsHTML(RRG.achievements);
-    // v2.12.0: collapse each achievements group to two rows,
-    // with a Show more button only where a group overflows.
-    if (RRG.enhanceAchievements) RRG.enhanceAchievements($("profileAchievements"));
+    // v2.210.0: drawn again only when they changed, so closing
+    // Edit mode neither blinks nor folds a group left open.
+    const ach = RRG.achievementsHTML(RRG.achievements);
+    if (ach !== prof.achDrawn){
+      prof.achDrawn = ach;
+      $("profileAchievements").innerHTML = ach;
+      // v2.12.0: collapse each achievements group to two rows,
+      // with a Show more button only where a group overflows.
+      if (RRG.enhanceAchievements) RRG.enhanceAchievements($("profileAchievements"));
+    }
   } else {
     $("profileCounters").innerHTML = RRG.label("home.guestCounters", { n: RRG.fmtNum(guestVersesCount()) }) +
       // v2.63.0: holding strong, from this device's review store.
@@ -344,7 +351,7 @@ function renderProfile(){
     $("guestLeaveBtn").classList.remove("hidden");
     // v2.41.0: the cement path stands for guests only.
     $("cementBox").classList.remove("hidden");
-    $("profileAchievements").innerHTML = "";
+    $("profileAchievements").innerHTML = prof.achDrawn = "";
   }
   // v2.54.0: the Settings link for who-sees-my-trackers stands
   // for accounts only (friends never see a guest's trackers).
@@ -457,7 +464,7 @@ function scrollToEditProfile(behavior){
   // handleProfileHash runs from renderAll the moment the page
   // is revealed, with the hash still reading #edit.
   if ($("profileWrap").classList.contains("hidden")){ prof.editRoutePending = true; return false; }
-  if (!prof.editing) openEditor();
+  if (!prof.editing){ if (behavior === "smooth") moveCard("down", openEditor); else openEditor(); }
   // openEditor() no-ops without an identity — the editor then
   // stays hidden, and the intent stays pending for the next
   // render instead of being consumed half-done.
@@ -585,6 +592,39 @@ function applyEditMode(){
   const idn = RRG.identity();
   if (!idn || idn.guest) $("profileStatusLine").classList.add("hidden");   // a guest has no friends to be seen by
 }
+// ── One movement (v2.210.0, the owner, 25 Dec 2026) ──
+// Whoever presses sees the card turn into its editor and back: what
+// stays glides, the name and description become their fields, the rest
+// fades downwards on the way in and upwards on the way out. The swap
+// itself (openEditor, closeEditor) is whole and at once; glide.js only
+// lays the movement over it. An arrival at #edit doesn't move: it lands.
+const CARD_PARTS = [
+  { id: "editHint" },
+  { id: "profileAvatar" }, { id: "edCharBtn", ride: "profileAvatar" },
+  { id: "profileName", with: "edNameInput", text: true }, { id: "edNameInput", with: "profileName", wide: true },
+  { id: "profileStatusLine", ride: "profileName" },
+  { id: "edNameLabel", ride: "edNameInput" }, { id: "edNameAvail", ride: "edNameInput" }, { id: "edNameError", ride: "edNameInput" },
+  { id: "profileDesc", with: "edDescInput", text: true }, { id: "edDescInput", with: "profileDesc", wide: true },
+  { id: "edDescLabel", ride: "edDescInput" }, { id: "edDescCount", ride: "edDescInput", wide: true }, { id: "edDescError", ride: "edDescInput" },
+  { id: "profileCounters" }, { id: "trackerLink", ride: "profileCounters", clip: true }, { id: "profileCodeWrap", ride: "profileCounters" }, { id: "profileGuestNote" },
+  { id: "edCharWrap", ride: "profileCodeWrap", clip: true, drawer: true },
+  { id: "profileButtons", with: "profileEditor", box: true }, { id: "profileEditor", with: "profileButtons", box: true },
+  { id: "profileStatus", ride: "profileEditor" }, { id: "cementBox", ride: "profileButtons" },
+  { id: "profileAchievements", solid: true }
+];
+function moveCard(dir, change){
+  return TPGlide.run({ dir: dir, box: $("profilePanel"), wrap: $("profileWrap"), parts: CARD_PARTS }, change);
+}
+// Back to the card. Pressed far down (the picker makes the editor
+// long), the shorter card would end above the screen, its "saved"
+// line too: then the page goes up to it in the same movement.
+function backToCard(then){
+  moveCard("up", function(){
+    closeEditor();
+    if (then) then();
+    if ($("profileButtons").getBoundingClientRect().top < 80) $("profilePanel").scrollIntoView({ behavior: TPGlide.still() ? "auto" : "smooth", block: "start" });
+  });
+}
 function updateEdDescCount(){
   const len = $("edDescInput").value.trim().replace(/\s+/g, " ").length;
   const el = $("edDescCount");
@@ -637,27 +677,29 @@ function closeEditor(){
 // still lands arrivals on the open editor.)
 $("editModeToggle").addEventListener("change", function(){
   if (this.checked){
-    openEditor();
+    moveCard("down", openEditor);
     // openEditor no-ops without an identity — never let the
     // switch claim a mode the page is not in.
     this.checked = prof.editing;
   } else {
-    closeEditor();
+    backToCard();
   }
 });
 // v2.54.0: the tracker switches left this page — Settings is
 // their one home (Profile's copy saved showVerses/showWords but
 // not showCounters, so the two pages could disagree).
-$("edCancelBtn").addEventListener("click", closeEditor);
+$("edCancelBtn").addEventListener("click", function(){ backToCard(); });
 // The character picker opens right under the card, on demand,
 // so Save stays in view on a phone.
 $("edCharBtn").addEventListener("click", function(){
   const wrap = $("edCharWrap");
-  const open = wrap.classList.contains("hidden");
-  wrap.classList.toggle("hidden", !open);
-  this.setAttribute("aria-expanded", open ? "true" : "false");
-  this.textContent = RRG.t(open ? "profile.closeChar" : "profile.changeChar");
-  if (open) wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  const open = wrap.classList.contains("hidden"), btn = this;
+  moveCard(open ? "down" : "up", function(){
+    wrap.classList.toggle("hidden", !open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.textContent = RRG.t(open ? "profile.closeChar" : "profile.changeChar");
+    if (open) wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
 });
 // Keyboard: Enter in the name saves, Escape anywhere in the
 // card cancels.
@@ -665,7 +707,7 @@ $("edNameInput").addEventListener("keydown", function(ev){
   if (ev.key === "Enter" && !rrgComposing(ev)){ ev.preventDefault(); $("edSaveBtn").click(); }
 });
 $("profilePanel").addEventListener("keydown", function(ev){
-  if (ev.key === "Escape" && prof.editing){ ev.preventDefault(); closeEditor(); }
+  if (ev.key === "Escape" && prof.editing){ ev.preventDefault(); backToCard(); }
 });
 // Live username-availability check (v2.0.4): advisory while typing — the
 // save-time claim in RRG.saveProfile is the enforcement.
@@ -703,8 +745,7 @@ $("edSaveBtn").addEventListener("click", async function(){
     description: descCheck.description
   });
   if (saved){
-    closeEditor();
-    setProfileStatus(RRG.t("home.profileSaved"));
+    backToCard(function(){ setProfileStatus(RRG.t("home.profileSaved")); });
   } else if (RRG.saveError){
     $("edNameError").textContent = RRG.saveError;
     setProfileStatus(RRG.saveError);

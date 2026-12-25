@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.210.0] — 2026-12-25 AEDT — Edit mode opens and closes in one movement
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.209.0). **Asked by:** the owner, 25 Dec 2026: "smoothen the transition when clicking Edit mode so as if the elements move to their new spots and other elements fade out or fade in from or to a certain direction". **Files:** glide.js (NEW), profile.html, tests/glide.mjs (NEW), tests/check-v22100.js (NEW), tests/run-all.sh, tests/check-v2-scripts.js. EN + KO. No Firebase change.
+
+- **Before,** the card on My profile swapped to its editor at once. **Now** the picture, the counts, the friend code and everything below glide to their new places; the name and the description travel into their fields; Sign out and Settings make way for Save and Cancel; the rest fades. Down on the way in, up on the way out, just under half a second.
+- The same for Save, Cancel, Escape, the switch, and the character picker, which opens like a drawer.
+- **The page never waits for it:** the change is made whole and at once, the movement is only laid over it. Typing, Save or the switch count from the first moment; turned back half-way, it goes on from what is on screen.
+- An arrival at profile.html#edit lands without moving, and so does everything for people who ask their device for less motion.
+- **Also:** after Save or Cancel far down the page, the page goes up to the card, whose "Profile saved." used to end above the screen. An opened group of achievements no longer folds when Edit mode closes.
+- **Check:** tests/glide.mjs holds the movement still every 20 ms at four sizes and fails on any jump, blink, leftover or lost press.
+
 ## 🚀 [2.209.0] — 2026-12-25 AEDT — Koda, Paddy, Kiki, Roo and Wally look as they did before
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.208.0). **Asked by:** the owner, 25 Dec 2026: "for Koda, Paddy, Kiki, Roo and Wally, lets also use their original sheets before today". **Files:** avatars/ (koala, platypus, kookaburra, kangaroo, wallaby), app-common.js, index.html, origin.html, stamp.html, fast-victorious.html, tests/check-v22080.js.

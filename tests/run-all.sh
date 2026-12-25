@@ -9,5 +9,7 @@ for f in tests/check-v2*.js; do
 done
 # every sign in its button, measured as painted (needs a browser; says NOT RUN without one)
 node tests/center.mjs 2>&1 || fail=1
+# Edit mode on Profile, held still at every moment (needs a browser too)
+node tests/glide.mjs 2>&1 || fail=1
 [ $fail -eq 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit $fail
