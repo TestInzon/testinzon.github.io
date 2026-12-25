@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.312.0] — 2026-12-26 AEDT — Maggie in 3D: softer, finer feathers
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "this is the updated character sheet for Maggie where her feathers are softened and more natural". **Follows:** 2.303.0, her head picture. **Files:** characters3d/maggie.* and maggie-lite.*, characters3d.js (?v=6). No Firebase change.
+
+- Her feathers are fine, short hairs that lie the way they do on the new sheet: outwards from the beak over the head, down and outwards on the chest. The long stripes, the drawn feather edges on the shoulders and the dark line at the throat are gone; the bib, the cheeks and the rings around the eyes end in soft tufts.
+- Her black is black, no longer blue, measured against the sheet. The back has the sheet's black mantle and a white wedge above the tail, where two hard stripes used to stand.
+- Shape, bones and beret are the same to the last point, and so is the number of triangles and the size of the picture on the graphics chip, so she costs a phone the same to draw. Her picture is 24 KB larger to load, 3 KB in the light version.
+
 ## 🚀 [2.310.0] — 2026-12-26 AEDT — Stamp the Word: taps only
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "the point of stamp is to also help people who are a bit slower to memorise revelation by using the word bank maybe we remove the ability to type altogether", "yes taps only", "remove the option to select whether it's word bank on or off", "no need to add similar words that don't belong", "wrong consecutive taps lead to a longer pause", "we have to scale the bot speed as well". **Files:** stamp.html, app-common.js, stamp-words.js, icons.js, app.css, tests/check-v23100.js (NEW) and the checks that spoke of typing. No Firebase change.
