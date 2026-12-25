@@ -6,7 +6,7 @@
    game; showdown.html until v2.31.0) and settings.html. Holds the helpers every page needs: the profanity filter
    and name/description validation, the five character avatars, guest
    profiles, music preferences, the 3D character carousel, and the RRG
-   account core (Firebase email-link auth, profiles, presence, friends,
+   account core (Firebase sign-in, profiles, presence, friends,
    stats) that used to live inside the single game page. */
 
 // ── Tiny helpers ──
@@ -839,7 +839,7 @@ function createCarousel(container, options){
 }
 
 // ── RRG account core ──
-// Email-link sign-in, saved stats and friends (Firebase Auth + RTDB).
+// Sign-in, saved stats and friends (Firebase Auth + RTDB).
 // Guests can do everything without an account; sign-in only adds saved
 // stats, a friends list and the counters. Emails are NEVER written to the
 // database or shown to other players. If Firebase is unconfigured or fails
@@ -2989,7 +2989,6 @@ const RRG_STRINGS = {
   "common.close":    { en: "Close", ko: "닫기" },
   "common.cancel":   { en: "Cancel", ko: "취소" },
   "common.back":       { en: "← Back", ko: "← 뒤로" },
-  "common.backCancel": { en: "← Cancel", ko: "← 취소" },
   "common.yourName": { en: "Your name", ko: "내 이름" },
   "common.noDesc":   { en: "No description yet", ko: "아직 소개가 없어요" },
   "common.copyThis": { en: "Copy this:", ko: "복사하세요:" },
@@ -3164,23 +3163,6 @@ const RRG_STRINGS = {
   "del.reauth":      { en: "For safety, Firebase needs a fresh sign-in before deleting. Sign out, sign in again, then delete straight away.", ko: "안전을 위해 삭제 전에 새 로그인이 필요해요. 로그아웃했다가 다시 로그인한 뒤 바로 삭제해 주세요." },
   "del.failed":      { en: "The account couldn't be fully deleted just then ({err}). Some data may already have been removed.", ko: "계정을 완전히 삭제하지 못했어요 ({err}). 일부 데이터는 이미 지워졌을 수 있어요." },
   "del.done":        { en: "Account deleted.", ko: "계정을 삭제했어요." },
-  /* ── email-link errors (v2.15.0) + hand-off (v2.18.0) ── */
-  "linkErr.generic.title": { en: "That sign-in link didn't work", ko: "로그인 링크가 작동하지 않았어요" },
-  "linkErr.generic.body": { en: "Something went wrong while finishing your sign-in. Send yourself a fresh link below and try again.", ko: "로그인을 마치는 중에 문제가 생겼어요. 아래에서 새 링크를 받아 다시 시도해 주세요." },
-  "linkErr.expired.title": { en: "That sign-in link has expired", ko: "로그인 링크가 만료됐어요" },
-  "linkErr.expired.body": { en: "Sign-in links only stay valid for a while, and this one has run out of time. Send yourself a fresh link below — and open it soon after it arrives.", ko: "로그인 링크는 잠시만 유효한데, 이 링크는 시간이 지났어요. 아래에서 새 링크를 받고, 도착하면 바로 열어 주세요." },
-  "linkErr.invalid.title": { en: "That sign-in link can't be used", ko: "이 로그인 링크는 쓸 수 없어요" },
-  "linkErr.invalid.body": { en: "This link has already been used, or it didn't arrive complete (some email apps change or shorten long links). Send yourself a fresh link below and open the new one instead.", ko: "이미 사용된 링크이거나, 도착할 때 온전하지 않았어요 (일부 메일 앱이 긴 링크를 바꾸거나 줄이기도 해요). 아래에서 새 링크를 받아 새 링크를 열어 주세요." },
-  "linkErr.mismatch.title": { en: "That email doesn't match this link", ko: "이메일이 이 링크와 맞지 않아요" },
-  "linkErr.mismatch.body": { en: "The email address doesn't match the one this sign-in link was sent to, so it can't finish the sign-in. Check the address for typos — or, if the link went to a different address, use “Use a different email” below to start again with the right one.", ko: "이메일 주소가 이 로그인 링크를 받은 주소와 달라서 로그인을 마칠 수 없어요. 오타가 없는지 확인하세요 — 다른 주소로 링크를 받았다면 아래의 '다른 이메일 사용하기'로 맞는 주소로 다시 시작하세요." },
-  "linkErr.network.title": { en: "The connection dropped", ko: "연결이 끊겼어요" },
-  "linkErr.network.body": { en: "Your sign-in couldn't be finished because the connection failed. Check you're online, then send yourself a fresh link below and try again.", ko: "연결에 실패해서 로그인을 마칠 수 없었어요. 온라인인지 확인하고, 아래에서 새 링크를 받아 다시 시도해 주세요." },
-  "linkErr.disabled.title": { en: "This account has been disabled", ko: "이 계정은 비활성화됐어요" },
-  "linkErr.disabled.body": { en: "The account for that email address has been disabled, so it can't sign in. Please get in touch if you think this is a mistake.", ko: "그 이메일 주소의 계정이 비활성화되어 로그인할 수 없어요. 잘못된 것 같으면 문의해 주세요." },
-  "linkErr.tooMany.title": { en: "Too many attempts just now", ko: "방금 시도가 너무 많았어요" },
-  "linkErr.tooMany.body": { en: "There have been a lot of sign-in attempts in a short time, so new ones are paused briefly. Wait a few minutes, then send yourself a fresh link below.", ko: "짧은 시간에 로그인 시도가 많아서 새 시도가 잠시 멈췄어요. 몇 분 기다린 뒤 아래에서 새 링크를 받아 주세요." },
-  "linkErr.handoff.title": { en: "That hand-off took too long", ko: "기기 간 연결이 너무 오래 걸렸어요" },
-  "linkErr.handoff.body": { en: "Your other device verified the link, but more than 10 minutes had passed by the time this device came to use it, so the hand-off was dropped. Send yourself a fresh link below and open it sooner.", ko: "다른 기기에서 링크를 확인했지만, 이 기기가 사용하러 왔을 때는 이미 10분이 지나 연결이 취소됐어요. 아래에서 새 링크를 받고 더 빨리 열어 주세요." },
   "google.failed":   { en: "Google sign-in didn't work just then. Please try again, or use your email and a password.", ko: "Google 로그인이 방금 실패했어요. 다시 시도하거나 이메일과 비밀번호로 들어와 주세요." },
   /* ── game title cards ── */
   "game.origin.desc": { en: "Read the words of Revelation, hide them, and let them rise back to you.", ko: "계시록의 말씀을 읽고, 숨기고, 다시 떠오르게 하세요." },
@@ -3202,7 +3184,6 @@ const RRG_STRINGS = {
   "signin.benefit2":   { en: "<b>Your personal trackers</b> — verses memorised and words revealed, growing with you", ko: "<b>나만의 진도표</b> — 외운 구절과 드러낸 단어가 나와 함께 자라요" },
   "signin.benefit3":   { en: "<b>Keep your friends</b> — add them once, play together any time", ko: "<b>친구 유지</b> — 한 번 추가하면 언제든 함께 플레이" },
   "signin.benefit4":   { en: "<b>Your name & character</b> — recognised everywhere in the project", ko: "<b>내 이름과 캐릭터</b> — 프로젝트 어디서든 알아볼 수 있어요" },
-  "signin.signInCreate": { en: "Sign in / Create account", ko: "로그인 / 계정 만들기" },
   "signin.guest":      { en: "Continue as guest", ko: "게스트로 계속하기" },
   "signin.guestNote":  { en: "Guests play in full — just no saved stats, friends or personal trackers. You can sign in any time.", ko: "게스트도 온전히 플레이할 수 있어요 — 다만 기록, 친구, 진도표는 저장되지 않아요. 언제든 로그인할 수 있어요." },
   "signin.cementNote": { en: "Making your guest profile into an account: sign in or create your account below, and your name, character and description carry across. Your stats start fresh.", ko: "게스트 프로필을 계정으로 만드는 중이에요: 아래에서 로그인하거나 계정을 만들면 이름, 캐릭터, 설명이 그대로 이어져요. 기록은 새로 시작해요." },
@@ -3212,33 +3193,7 @@ const RRG_STRINGS = {
   "signin.google":     { en: "Continue with Google", ko: "Google로 계속하기" },
   "signin.orEmail":    { en: "or use your email", ko: "또는 이메일로" },
   "signin.email":      { en: "Email", ko: "이메일" },
-  "signin.sendLink":   { en: "Email me a sign-in link", ko: "로그인 링크 받기" },
-  "signin.spamNote":   { en: "The link is emailed from noreply@thirteen-pages-project.firebaseapp.com — if it isn't in your inbox, please check your spam folder.", ko: "링크는 noreply@thirteen-pages-project.firebaseapp.com에서 발송돼요 — 받은편지함에 없으면 스팸함을 확인해 주세요." },
-  "signin.checkEmail": { en: "Check your email", ko: "이메일을 확인하세요" },
-  "signin.sentToPre":  { en: "We sent a sign-in link to ", ko: "로그인 링크를 " },
-  "signin.sentToPost": { en: ".", ko: "로 보냈어요." },
-  "signin.openAnyDevice": { en: "Open it on any device. On a different one, type the number below there, and <b>this screen will sign you in</b>.", ko: "아무 기기에서나 열어도 돼요. 다른 기기라면 거기에 아래 숫자를 입력하세요. <b>로그인은 이 화면에서 돼요</b>." },
-  "signin.pairLabel":  { en: "Your number", ko: "내 숫자" },
-  "signin.pairH":      { en: "Signing in on another device?", ko: "다른 기기에서 로그인하는 중인가요?" },
-  "signin.pairSub":    { en: "Type the number shown there. Didn't ask to sign in? Close this page: someone else typed your email, and nothing happens without the number.", ko: "그 기기에 보이는 숫자를 입력하세요. 로그인을 요청하지 않았다면 이 페이지를 닫으세요. 다른 사람이 내 이메일을 입력한 거예요. 숫자가 없으면 아무 일도 일어나지 않아요." },
-  "signin.pairField":  { en: "Number", ko: "숫자" },
-  "signin.pairBtn":    { en: "Finish signing in", ko: "로그인 완료하기" },
-  "signin.pairWrong":  { en: "That isn't the number. Check the screen you're signing in on.", ko: "숫자가 달라요. 로그인하려는 화면을 확인하세요." },
-  "signin.pairStop":   { en: "That's three tries. Send a fresh link from the device you're signing in on.", ko: "세 번 틀렸어요. 로그인하려는 기기에서 새 링크를 보내세요." },
-  "signin.waiting":    { en: "Waiting for you to open the link…", ko: "링크를 열기를 기다리는 중…" },
-  "signin.plainNote":  { en: "Open it — on this device, if you can — to finish signing in.", ko: "로그인을 마치려면, 가능하면 이 기기에서 여세요." },
-  "signin.resend":     { en: "↻ Resend the link", ko: "↻ 링크 다시 보내기" },
-  "signin.diffEmail":  { en: "Use a different email", ko: "다른 이메일 사용하기" },
-  "signin.verifiedH":  { en: "Verified!", ko: "인증 완료!" },
-  "signin.verifiedSub": { en: "You may now close this tab — your other device is being signed in.", ko: "이 탭을 닫으셔도 돼요 — 다른 기기가 로그인 중이에요." },
-  "signin.sendFresh":  { en: "Send a fresh link", ko: "새 링크 보내기" },
-  "signin.freshPre":   { en: "The fresh link goes to ", ko: "새 링크는 " },
-  "signin.freshPost":  { en: ". Open it in this browser if you can — it finishes here, with no extra step.", ko: "로 가요. 가능하면 이 브라우저에서 여세요 — 추가 단계 없이 여기서 끝나요." },
-  "signin.confirmH":   { en: "Confirm your email", ko: "이메일 확인" },
-  "signin.confirmSub": { en: "You opened your sign-in link in a different browser or app than the one you asked for it in — that's normal on a phone. Type the email address the link was sent to, and we'll finish signing you in.", ko: "로그인 링크를 요청한 브라우저나 앱이 아닌 곳에서 여셨네요 — 휴대폰에서는 흔한 일이에요. 링크를 받은 이메일 주소를 입력하면 로그인을 마쳐 드릴게요." },
   "signin.continue":   { en: "Continue", ko: "계속" },
-  "signin.problemH":   { en: "That sign-in link didn't work", ko: "로그인 링크가 안 됐어요" },
-  "signin.errorCode":  { en: "Error code: {code}", ko: "오류 코드: {code}" },
   "signin.chooseName": { en: "Choose your name", ko: "이름 정하기" },
   "signin.nameSub":    { en: "This is the name other players will see in matches, leaderboards and friends lists.", ko: "다른 플레이어가 경기, 순위표, 친구 목록에서 보게 될 이름이에요." },
   "signin.yourName":   { en: "Your name", ko: "내 이름" },
@@ -3264,16 +3219,10 @@ const RRG_STRINGS = {
   "signin.doneGuestNote": { en: "You're playing as a guest — this profile lives on this device only. Sign in any time to save it forever.", ko: "게스트로 플레이 중이에요 — 이 프로필은 이 기기에만 있어요. 언제든 로그인하면 영원히 저장돼요." },
   "signin.goHome":     { en: "Go to your homepage", ko: "홈으로 가기" },
   "signin.enterEmail": { en: "Please enter your email address.", ko: "이메일 주소를 입력해 주세요." },
-  "signin.enterEmailSentTo": { en: "Please enter the email address the link was sent to.", ko: "링크를 받은 이메일 주소를 입력해 주세요." },
-  "signin.sendFailed": { en: "The sign-in email couldn't be sent just then. Please check the address and try again.", ko: "방금 로그인 이메일을 보내지 못했어요. 주소를 확인하고 다시 시도해 주세요." },
-  "signin.freshFailed": { en: "The fresh link couldn't be sent just then — please check your connection and try again.", ko: "새 링크를 보내지 못했어요 — 연결을 확인하고 다시 시도해 주세요." },
   "signin.profileSaveFailed": { en: "Your profile couldn't be saved just then. Please check your connection and try again.", ko: "프로필을 저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
-  "signin.completing": { en: "Completing your sign-in…", ko: "로그인 완료 중…" },
-  "signin.verifying":  { en: "Verifying your link…", ko: "링크 확인 중…" },
   "signin.googleLinked": { en: "✓ Google is now connected to your account — from here on, either way in works.", ko: "✓ Google이 계정에 연결됐어요 — 이제 어느 쪽으로 들어와도 돼요." },
   "signin.googleLinkFailed": { en: "You're signed in ✓ — Google couldn't be connected this time, but nothing is lost: you can try connecting it again from this page whenever you like.", ko: "로그인됐어요 ✓ — 이번에는 Google을 연결하지 못했지만, 잃은 것은 없어요. 이 페이지에서 언제든 다시 연결할 수 있어요." },
   "signin.googleDidntFinish": { en: "Google sign-in didn't finish. Please try again, or use your email and a password.", ko: "Google 로그인이 끝나지 않았어요. 다시 시도하거나 이메일과 비밀번호로 들어와 주세요." },
-  "signin.stillWaiting": { en: "Still waiting — the link doesn't seem to have been opened yet. If you did open it and saw “Verified!”, give this screen a moment. Otherwise, check your email and open the link, or send a fresh one.", ko: "아직 기다리는 중이에요 — 링크가 아직 열리지 않은 것 같아요. 열었는데 “인증 완료!”가 보였다면, 이 화면에 잠시 시간을 주세요. 아니라면 이메일을 확인해 링크를 열거나, 새 링크를 보내세요." },
   /* ── email and password (v2.119.0) ── */
   "pw.createH":     { en: "Create your account", ko: "계정 만들기" },
   "pw.password":    { en: "Password", ko: "비밀번호" },
@@ -3294,6 +3243,8 @@ const RRG_STRINGS = {
   "pw.errManyTries": { en: "Too many tries. Wait a few minutes, or set a new password.", ko: "시도가 너무 많았어요. 몇 분 기다리거나 새 비밀번호를 정해 주세요." },
   "pw.errManyNew":  { en: "Many people on this network have just joined, so new accounts are paused for a while. Turn off Wi-Fi to use mobile data, or try again in an hour.", ko: "이 네트워크에서 방금 많은 분이 가입해서 새 계정이 잠시 멈췄어요. Wi-Fi를 끄고 모바일 데이터로 해 보거나, 한 시간 뒤에 다시 시도해 주세요." },
   "pw.errManyMail": { en: "No more of these emails can go out for now. Try again tomorrow, or use the Google button if your address is a Google one.", ko: "지금은 이 이메일을 더 보낼 수 없어요. 내일 다시 시도하거나, Google 주소라면 Google 버튼을 써 주세요." },
+  "pw.errDisabled": { en: "This account has been disabled. Please get in touch if you think that's a mistake.", ko: "비활성화된 계정이에요. 잘못된 것 같으면 문의해 주세요." },
+  "pw.oldLink":     { en: "Sign-in links by email have ended. Your account is still here: use the Google button, or set a password with the link below.", ko: "이메일 로그인 링크는 이제 쓰지 않아요. 계정은 그대로 있어요. Google 버튼을 쓰거나 아래 링크로 비밀번호를 정해 주세요." },
   "pw.errNetwork":  { en: "The connection dropped. Check you're online and try again.", ko: "연결이 끊겼어요. 온라인인지 확인하고 다시 시도해 주세요." },
   "pw.errOther":    { en: "That didn't work just then. Please try again.", ko: "방금은 안 됐어요. 다시 시도해 주세요." },
   "pw.errCurrent":  { en: "That isn't your current password.", ko: "현재 비밀번호가 아니에요." },
@@ -3522,13 +3473,6 @@ const RRG_STRINGS = {
   "set.removeArm":     { en: "Remove? Tap again", ko: "제거할까요? 다시 누르세요" },
   "set.removedOk":     { en: "Account removed from this device.", ko: "이 기기에서 계정을 제거했어요." },
   "set.removedFail":   { en: "That account is still signed in on this device, so it hasn't been removed — please try again.", ko: "그 계정이 아직 이 기기에 로그인되어 있어 제거되지 않았어요 — 다시 시도해 주세요." },
-  "set.switchH":       { en: "Switch by email link", ko: "이메일 링크로 전환" },
-  "set.switchNote":    { en: "Enter another email address and we'll send it a sign-in link. Opening that link switches this device to that account — it replaces the account above as the active one. To keep both accounts on this device instead, use Add account.", ko: "다른 이메일 주소를 입력하면 로그인 링크를 보내요. 그 링크를 열면 이 기기가 그 계정으로 전환돼요 — 위의 계정을 대신해 활성 계정이 돼요. 두 계정을 모두 이 기기에 두려면 계정 추가를 쓰세요." },
-  "set.anotherEmail":  { en: "Another email", ko: "다른 이메일" },
-  "set.emailLinkBtn":  { en: "Email a sign-in link", ko: "로그인 링크 보내기" },
-  "set.enterOtherEmail": { en: "Please enter the other email address first.", ko: "먼저 다른 이메일 주소를 입력해 주세요." },
-  "set.linkSentTo":    { en: "Sign-in link sent to {email}. Open it on this device to switch to that account.", ko: "{email}로 로그인 링크를 보냈어요. 이 기기에서 열면 그 계정으로 전환돼요." },
-  "set.sendFailed":    { en: "The sign-in email couldn't be sent just then. Please try again.", ko: "방금 로그인 이메일을 보내지 못했어요. 다시 시도해 주세요." },
   "set.dangerH":       { en: "Danger zone — delete account", ko: "위험 구역 — 계정 삭제" },
   "set.dangerNote":    { en: "Deleting your account removes your profile, stats, personal trackers and friend code, and takes you out of every friend's list. This cannot be undone. To confirm, type <b>DELETE</b> below.", ko: "계정을 삭제하면 프로필, 기록, 개인 진도표, 친구 코드가 사라지고 모든 친구의 목록에서도 빠져요. 되돌릴 수 없어요. 확인하려면 아래에 <b>DELETE</b>를 입력하세요." },
   "set.typeDelete":    { en: "Type DELETE to confirm", ko: "확인하려면 DELETE를 입력하세요" },
@@ -5162,23 +5106,13 @@ RRG.init = function(){
     rrgEmit();
     return;
   }
-  // An email sign-in link that lands on any page other than the sign-in
-  // page is handed to index.html to complete (same origin, so the query
-  // string carries everything Firebase needs).
-  try {
-    if (RRG._auth.isSignInWithEmailLink(window.location.href) && !rrgIsSigninPage()){
-      rrgGo("index.html" + window.location.search);
-      return;
-    }
-  } catch(e){}
   // v2.71.1: an Add account must never boot an account that is
   // already on this device in another slot. Known at boot, before
   // the sign-in page's Google-redirect check clears its flag: did a
-  // sign-in start on THIS visit (an email link in the address, or a
-  // Google redirect coming back)?
+  // sign-in start on THIS visit (a Google redirect coming back)?
   const addBoot = rrgIsSigninPage() && RRG.addSlot() === RRG._slot && RRG._slot !== rrgActiveSlot();
   let signInArriving = false;
-  try { signInArriving = RRG._auth.isSignInWithEmailLink(window.location.href) || !!lsGet(GOOGLE_REDIRECT_KEY); } catch(e){}
+  try { signInArriving = !!lsGet(GOOGLE_REDIRECT_KEY); } catch(e){}
   let firstAuthFire = true;
   RRG._auth.onAuthStateChanged(function(user){
     const wasFirst = firstAuthFire;
@@ -5509,81 +5443,7 @@ RRG.saveProfile = async function(data){
   rrgEmit();
   return true;
 };
-RRG.sendLink = async function(email, returnUrl){
-  if (!RRG._auth) throw new Error(rrgT("common.accountsUnavailable"));
-  const url = returnUrl || window.location.href.split(/[?#]/)[0];
-  await RRG._auth.sendSignInLinkToEmail(email, { url: url, handleCodeInApp: true });
-  lsSet("rrgSignInEmail", email);
-  return true;
-};
 RRG.validEmail = function(email){ return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email); };
-RRG.isEmailLink = function(){
-  try { return !!(RRG._auth && RRG._auth.isSignInWithEmailLink(window.location.href)); }
-  catch(e){ return false; }
-};
-// ── Email-link completion (v2.15.0 — the owner's report, 19 Dec 2026) ──
-// The old version fell back to a native prompt dialog for the email when
-// the stored one was missing — the normal phone case, where the
-// mail app opens the link in its own browser, so this device never
-// stored it — and a failure dropped the player back on the sign-up
-// choices with the real Firebase error swallowed by the caller's
-// catch, so the player saw "nothing happen". Now the contract is:
-//   stored email present  → complete silently, exactly as before;
-//   no email anywhere     → { status: "needs-email" }, NOTHING is
-//     consumed, and the sign-in page shows its in-page
-//     Confirm-your-email step and calls back with the typed email;
-//   Firebase refuses      → the error THROWS with the attempted
-//     email attached (err.linkEmail), so the page lands on its
-//     recovery step with the real reason (RRG.emailLinkErrorInfo)
-//     and a one-tap fresh link to that same email.
-RRG.completeEmailLink = async function(confirmedEmail){
-  if (!RRG.isEmailLink()) return { status: "not-a-link" };
-  let email = lsGet("rrgSignInEmail");
-  if (!email && confirmedEmail) email = String(confirmedEmail).trim();
-  if (!email) return { status: "needs-email" };
-  try {
-    await RRG._auth.signInWithEmailLink(email, window.location.href);
-  } catch(e){
-    if (e && typeof e === "object") e.linkEmail = email;
-    throw e;
-  }
-  lsSet("rrgSignInEmail", "");
-  return { status: "signed-in", email: email };
-};
-// The friendly face of a Firebase email-link error: a plain-words
-// title + explanation for every code the completion can realistically
-// throw, and a fallback that still names the raw code (the recovery
-// step shows it in small text) instead of swallowing it.
-RRG.emailLinkErrorInfo = function(err){
-  const code = (err && err.code) || "";
-  let title = rrgT("linkErr.generic.title");
-  let message = rrgT("linkErr.generic.body");
-  if (code === "auth/expired-action-code"){
-    title = rrgT("linkErr.expired.title");
-    message = rrgT("linkErr.expired.body");
-  } else if (code === "auth/invalid-action-code"){
-    title = rrgT("linkErr.invalid.title");
-    message = rrgT("linkErr.invalid.body");
-  } else if (code === "auth/invalid-email" || code === "auth/user-mismatch" || code === "auth/invalid-credential"){
-    title = rrgT("linkErr.mismatch.title");
-    message = rrgT("linkErr.mismatch.body");
-  } else if (code === "auth/network-request-failed"){
-    title = rrgT("linkErr.network.title");
-    message = rrgT("linkErr.network.body");
-  } else if (code === "auth/user-disabled"){
-    title = rrgT("linkErr.disabled.title");
-    message = rrgT("linkErr.disabled.body");
-  } else if (code === "auth/too-many-requests"){
-    title = rrgT("linkErr.tooMany.title");
-    message = rrgT("linkErr.tooMany.body");
-  } else if (code === "handoff/expired"){
-    // v2.18.0: not a Firebase code — the sign-in page raises it when
-    // a cross-device hand-off record arrives too stale to claim.
-    title = rrgT("linkErr.handoff.title");
-    message = rrgT("linkErr.handoff.body");
-  }
-  return { title: title, message: message, code: code };
-};
 // ── Email and password (v2.119.0) ──
 // The owner, 25 Dec 2026: "set up a password way to get in" without Google.
 // Firebase's free plan sends five sign-in links a day for the whole site, so
@@ -5612,7 +5472,7 @@ RRG.passwordErrorKey = function(err, doing){
   if (/network-request-failed/.test(code)) return "pw.errNetwork";
   if (/invalid-email|missing-email/.test(code)) return "signin.enterEmail";
   if (/weak-password|password-does-not-meet/.test(code)) return "pw.errShort";
-  if (/user-disabled/.test(code)) return "linkErr.disabled.body";
+  if (/user-disabled/.test(code)) return "pw.errDisabled";
   if (/too-many|quota|exceed/i.test(text)) return doing === "create" ? "pw.errManyNew" : doing === "reset" ? "pw.errManyMail" : "pw.errManyTries";
   if (/invalid-credential|invalid-login|wrong-password|user-not-found|user-mismatch/i.test(text)) return doing === "change" ? "pw.errCurrent" : "pw.errMismatch";
   return "pw.errOther";
@@ -5700,155 +5560,17 @@ RRG.wirePasswordShow = function(btn, input){
   paint();
   return { hide: function(){ input.type = "password"; paint(); } };
 };
-// ── Cross-device email-link hand-off (v2.18.0 — the owner, 19 Dec 2026) ──
-// The owner's ask: "sign in via email on desktop but verify using a
-// different device that has that email." An email link signs in
-// whichever device OPENS it — so the requesting device now plants a
-// long random hand-off ID in the link's continue URL, and the device
-// that opens the link (the owner's simplification: it ONLY verifies — it
-// never signs in there and is never offered a choice) writes the
-// full link URL to linkHandoffs/<id> in the database and shows a
-// dead-end "Verified!" page. The requesting device polls that key;
-// when the record lands it completes the sign-in LOCALLY with the
-// stored link, deletes the record, and routes as normal. The ID is
-// the secret: 24 characters from the friend-code alphabet (~119
-// bits), never listed (the rules grant access by exact key only).
-// A link with NO handoff parameter — every link sent before this
-// version, and every plain RRG.sendLink send (Settings' switch-by-
-// email, the recovery resend) — behaves exactly as v2.15.0.
-RRG.HANDOFF_TTL_MS = 10 * 60 * 1000;
-RRG.makeHandoffId = function(){
-  let id = "";
-  const values = new Uint32Array(24);
-  if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(values);
-  for (let i = 0; i < 24; i++){
-    const n = window.crypto && window.crypto.getRandomValues ? values[i] : Math.floor(Math.random() * 4294967296);
-    id += CODE_CHARS[n % CODE_CHARS.length];
-  }
-  return id;
-};
-RRG.validHandoffId = function(id){
-  return typeof id === "string" && /^[A-Z2-9]{20,}$/.test(id) &&
-    id.split("").every(function(ch){ return CODE_CHARS.indexOf(ch) !== -1; });
-};
-// v2.107.0: the two-digit number that ties the two devices together. The
-// device asking to sign in shows it, and the one that opens the link has to
-// type it. Without this, anybody could ask for a link to somebody else's
-// email and be signed in as them the moment they opened it.
-RRG.handoffNumber = function(id){
-  let h = 7;
-  String(id || "").split("").forEach(function(ch){ h = (h * 31 + ch.charCodeAt(0)) % 1000003; });
-  return String(10 + h % 90);
-};
-RRG.handoffIdFromUrl = function(url){
-  const m = /[?&]handoff=([A-Za-z0-9]+)/.exec(String(url || ""));
-  return m && RRG.validHandoffId(m[1]) ? m[1] : "";
-};
-// The requesting device's local note of the hand-off it is waiting
-// on. Its presence (with a matching ID) is also how a device knows a
-// landing link is its OWN request — the same-browser open keeps the
-// v2.15.0 silent completion — while a landing link whose ID matches
-// no local pending record belongs to another device's request and
-// takes the verify-only path.
-RRG.handoffPendingGet = function(){
-  try {
-    const raw = lsGet("rrgPendingHandoff");
-    const rec = raw ? JSON.parse(raw) : null;
-    if (!rec || typeof rec !== "object") return null;
-    if (!RRG.validHandoffId(rec.id) || typeof rec.email !== "string" || typeof rec.ts !== "number") return null;
-    return rec;
-  } catch(e){ return null; }
-};
-RRG.handoffPendingSet = function(rec){
-  try { lsSet("rrgPendingHandoff", JSON.stringify(rec || {})); } catch(e){}
-};
-RRG.handoffPendingClear = function(){ lsSet("rrgPendingHandoff", ""); };
-// Send a sign-in link whose continue URL carries a fresh hand-off
-// ID, and remember the pending hand-off locally. RRG.sendLink itself
-// is untouched (it also stores the email, which is what keeps the
-// same-browser open silent). The pending record is written only
-// after the send succeeds — a failed send leaves nothing waiting.
-RRG.sendLinkHandoff = async function(email){
-  const id = RRG.makeHandoffId();
-  const base = window.location.href.split(/[?#]/)[0];
-  await RRG.sendLink(email, base + "?handoff=" + id);
-  RRG.handoffPendingSet({ id: id, email: email, ts: Date.now() });
-  return id;
-};
-// The opening device's whole job: hand the link back, unconsumed.
-// Deliberately NO signInWithEmailLink here — the link stays live
-// for the requesting device to use.
-RRG.handoffVerify = async function(handoffId){
-  if (!RRG._db) throw new Error(rrgT("common.accountsUnavailable"));
-  await RRG._db.ref("linkHandoffs/" + handoffId).set({
-    link: window.location.href,
-    ts: firebase.database.ServerValue.TIMESTAMP
-  });
-  return true;
-};
-RRG.handoffFetch = async function(handoffId){
-  if (!RRG._db) return null;
-  const snap = await RRG._db.ref("linkHandoffs/" + handoffId).once("value");
-  return snap && typeof snap.val === "function" ? snap.val() : null;
-};
-RRG.handoffDelete = async function(handoffId){
-  try { if (RRG._db) await RRG._db.ref("linkHandoffs/" + handoffId).remove(); } catch(e){}
-  return true;
-};
-// Fresh = a real record whose server timestamp is at most the TTL
-// old. A small negative age is allowed for estimation slack.
-// v2.22.2: the caller (index.html's poller) passes SERVER time
-// (RRG.serverNow) as nowMs — the record's ts is a server stamp, so
-// it is judged on the server's clock, not the device's (the
-// clock-skew rule); the local clock is only the stand-in while
-// the offset is unknown. This function stays a pure check on the
-// two numbers it is handed.
-RRG.handoffRecordFresh = function(rec, nowMs){
-  if (!rec || typeof rec !== "object") return false;
-  if (typeof rec.link !== "string" || !rec.link) return false;
-  if (typeof rec.ts !== "number") return false;
-  const age = nowMs - rec.ts;
-  return age <= RRG.HANDOFF_TTL_MS && age >= -60000;
-};
-// The requesting device completes the sign-in with the handed-back
-// link. Same failure contract as completeEmailLink: a refusal
-// throws with the attempted email attached (err.linkEmail) so the
-// page lands on its recovery step with the real reason.
-RRG.completeHandoffLink = async function(email, linkUrl){
-  if (!RRG._auth) throw new Error(rrgT("common.accountsUnavailable"));
-  try {
-    await RRG._auth.signInWithEmailLink(email, linkUrl);
-  } catch(e){
-    if (e && typeof e === "object") e.linkEmail = email;
-    throw e;
-  }
-  lsSet("rrgSignInEmail", "");
-  RRG.handoffPendingClear();
-  return { status: "signed-in", email: email };
-};
 // ── Google sign-in (v2.5.16 — the owner, 17 Dec 2026) ──
-// A second way in beside the email link, added after the 16–17 Dec
-// lockout: the sign-in emails landed in spam, the retries tripped
-// Firebase's send limit, and sends were refused outright. Google
-// sign-in has no email to send and nothing to throttle. It hands off
-// to the EXACT same post-sign-in path as every other method —
-// onAuthStateChanged → rrgLoadAccount → the page's route() — so there
-// is no parallel logic anywhere: a Google user with a complete
-// profile goes home, a Google user without one gets the same
-// name + character flow an email user gets (that flow keys off
-// "signed in but no profile", never off how the player arrived).
+// It hands off to the same post-sign-in path as a password:
+// onAuthStateChanged → rrgLoadAccount → the page's route(). A Google
+// user without a profile gets the same name + character flow.
 //
-// The account-exists case is the one that needs care. The project
-// keeps Firebase's "one account per email" ON, and the owner's real
-// account is an email-link account — so his first Google attempt
-// answers auth/account-exists-with-different-credential. The Google
-// credential from that error is stashed (below); the sign-in page
-// explains the situation and sends him an email link instead; and
-// the moment that email-link sign-in completes, the stash is linked
-// onto the SAME account with linkWithCredential. His uid — and
-// therefore his profile, stats, friends and name claim — never
-// changes, and from then on either way in works. Linking is a
-// courtesy, never a gate: any failure is reported and entry proceeds.
+// "One account per email" is on in Firebase. When an address already has an
+// account that Google can't be added to by itself, the attempt answers
+// auth/account-exists-with-different-credential. The Google credential from
+// that error is put aside (below), the sign-in page asks for the account's
+// password once, and then links it onto the SAME account: same uid, so the
+// same profile, stats, friends and name. Linking is a courtesy, never a gate.
 const GOOGLE_LINK_KEY = "rrgPendingGoogleLink";
 const GOOGLE_REDIRECT_KEY = "rrgGoogleRedirect";
 // Set by RRG.consumePendingGoogleLink: "" | "linked" | "failed".
@@ -5901,7 +5623,7 @@ RRG.signInWithGoogle = async function(){
   try {
     await RRG._auth.signInWithPopup(provider);
     // Success needs nothing here: onAuthStateChanged loads the
-    // account and the page routes — the same path as an email link.
+    // account and the page routes — the same path as a password.
     return { status: "signed-in" };
   } catch(e){
     const code = e && e.code ? e.code : "";
@@ -5952,7 +5674,7 @@ RRG.resolveGoogleRedirect = async function(){
   }
 };
 RRG.consumePendingGoogleLink = async function(){
-  // After an email-link sign-in completes: if a Google credential is
+  // After a password sign-in completes: if a Google credential is
   // stashed, link it onto this (same) account. The stash is cleared
   // in every terminal case — linked, failed, or unusable — so a
   // stale stash can never retry-loop; it is KEPT only when nobody is

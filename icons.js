@@ -15,11 +15,11 @@
     "ach.title": "medal", "set.appearanceH": "contrast", "set.musicH": "music", "set.sfxH": "sound", "set.stop": "stop",
     "set.privacyH": "chart", "set.versesT": "book", "set.wordsT": "search", "set.achT": "medal",
     "set.statusT": "online", "set.notifyH": "bell", "set.notifyT": "bell",
-    "set.accountH": "user", "acct.youH": "key", "acct.statusH": "online", "status.section": "online", "fo.title": "users", "fo.all": "users", "fo.invite": "plus", "fo.addFriend": "plus", "acct.signOutH": "signout", "set.openAccount": "user", "set.devicesH": "users", "set.addAccount": "plus", "set.switchH": "mail", "set.emailLinkBtn": "mail",
+    "set.accountH": "user", "acct.youH": "key", "acct.statusH": "online", "status.section": "online", "fo.title": "users", "fo.all": "users", "fo.invite": "plus", "fo.addFriend": "plus", "acct.signOutH": "signout", "set.openAccount": "user", "set.devicesH": "users", "set.addAccount": "plus",
     "set.dangerH": "warn", "set.deleteBtn": "trash",
     // sign-in
     "signin.benefit1": "chart", "signin.benefit2": "book", "signin.benefit3": "users", "signin.benefit4": "star",
-    "signin.signInCreate": "key", "pw.resetBtn": "mail", "pw.panelH": "lock", "pw.setBtn": "lock", "pw.changeBtn": "lock", "signin.sendLink": "mail", "signin.sendFresh": "mail", "signin.goHome": "home",
+    "pw.resetBtn": "mail", "pw.panelH": "lock", "pw.setBtn": "lock", "pw.changeBtn": "lock", "signin.goHome": "home",
     // Home, Friends, Profile
     "home.studyH": "book", "home.gamesH": "gamepad", "home.openOrigin": "book", "home.planNew": "plus", "home.planOpen": "flag", "home.play": "play", "home.profileH": "user",
     "home.copy": "copy", "home.signOut": "signout", "home.settings": "gear", "home.saveProfile": "save", "home.statsH": "chart",

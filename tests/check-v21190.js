@@ -50,6 +50,12 @@ const no = code => async () => { throw { code }; };
   check("Enter sends the form, once", /"pwForm"\)\.addEventListener\("submit", submitPassword\)/.test(ix) && /if \(pwBusy\) return;/.test(ix));
   check("a password is never kept or put in an address", !/(lsSet|setItem)\([^)]*(pw|password)/i.test(ix + ac + src) && !/[?&]password=/.test(ix + ac + src));
   check("Google is connected only to the account with its own address", /stash\.email && String\(user\.email \|\| ""\)\.toLowerCase\(\) !== stash\.email\.toLowerCase\(\)/.test(app));
+  // v2.120.0: the emailed sign-in links are gone. Five a day for everybody.
+  const files = fs.readdirSync(root).filter(f => /\.(html|js)$/.test(f)).map(f => [f, read(f)]);
+  check("nothing sends or takes a sign-in link", !files.some(([, s]) => /sendSignInLinkToEmail|signInWithEmailLink|linkHandoffs|RRG\.sendLink|handoff/i.test(s)));
+  const asks = files.map(([, s]) => s.match(/\{ en: "(?:[^"\\]|\\.)*", ko: "(?:[^"\\]|\\.)*"/g) || []).flat().filter(s => /email link|magic|이메일 링크/i.test(s));
+  check("and no words offer one" + asks.join(" | "), !asks.length);
+  check("an old one is told so, never used", /const OLD_LINK = /.test(ix) && /tellEmail\(OLD_LINK \? "pw\.oldLink" : "pw\.useNew"\)/.test(ix) && /pw=new\|mode=signIn/.test(ix));
   const used = [...new Set([...(ix + ac + src + app.slice(app.indexOf("RRG.wirePasswordShow"), app.indexOf("RRG.wirePasswordShow") + 900)).matchAll(/"(pw\.[A-Za-z]+)"/g)].map(m => m[1]))];
   const lacks = used.filter(k => !new RegExp('"' + k.replace(".", "\\.") + '":\\s*\\{ en: "[^"]+", ko: "[^"]*[가-힣]').test(app));
   check(used.length + " messages, each in English and Korean" + (lacks.length ? ": " + lacks : ""), used.length > 30 && !lacks.length);

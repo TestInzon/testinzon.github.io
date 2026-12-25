@@ -36,11 +36,4 @@ const fv = read("fast-victorious.html"), st = read("stamp.html");
 check("Fast & Victorious: board figures are numbers", !/\+ (top|entry)\.(pct|correct|total) \+/.test(fv.replace(/textContent = .*/g, "")) && !/data-(points|wins)=\\"" \+ \(r\.rec/.test(fv) && /function sdNum\(v\)\{ return Number\(v\) \|\| 0; \}/.test(fv));
 check("Stamp the Word: board figures are numbers", !/<b>" \+ r\.total \+/.test(st) && !/data-points="' \+ r\.total/.test(st) && /function stNum\(v\)\{ return Number\(v\) \|\| 0; \}/.test(st));
 check("account ids are escaped in the friends list", !/="' \+ [fr]uid \+ '"/.test(read("friends.html") + read("app-common.js")));
-// the second sign-in device
-const ix = read("index.html"), ac = read("app-common.js"), drv = fn(ix, "attemptHandoffVerify");
-const cx = vm.createContext({ RRG: {} }); vm.runInContext(ac.slice(ac.indexOf("RRG.handoffNumber = "), ac.indexOf("RRG.handoffIdFromUrl = ")), cx);
-const ids = [...Array(400)].map((_, i) => "ABCDEFGHJKMNPQRSTUVW" + i.toString(36).toUpperCase() + "XYZ");
-check("two digits, the same on both devices, spread out", ids.every(i => /^\d\d$/.test(cx.RRG.handoffNumber(i)) && cx.RRG.handoffNumber(i) === cx.RRG.handoffNumber(i)) && new Set(ids.map(i => cx.RRG.handoffNumber(i))).size > 60);
-check("the link is handed over only after the number matches", drv.indexOf("RRG.handoffNumber(handoffId)") > -1 && drv.indexOf("RRG.handoffNumber(handoffId)") < drv.indexOf("RRG.handoffVerify(handoffId)") && (ix.match(/handoffVerify\(/g) || []).length === 1 && /tries >= 3/.test(drv));
-["pairLabel", "pairH", "pairSub", "pairField", "pairBtn", "pairWrong", "pairStop"].forEach(k => check("signin." + k + " in both languages", new RegExp('"signin\\.' + k + '":\\s*\\{ en: "[^"]+", ko: "[^"]*[가-힣]').test(ac)));
 console.log("check-v21070: " + (fail ? fail + " failed, " : "") + pass + " passed"); process.exit(fail ? 1 : 0);

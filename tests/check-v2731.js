@@ -3,8 +3,8 @@
 // Approved layout: reached from the player's picture (profile panel),
 // with a link from Settings; it holds who you are signed in as, what
 // follows you across devices, online status (the shared picker, once
-// present), accounts on this device (add / switch / remove / switch by
-// email link), sign out, and delete account at the bottom. Settings
+// present), accounts on this device (add / switch / remove), password
+// (v2.119.0), sign out, and delete account at the bottom. Settings
 // keeps appearance, music, sound, privacy and notifications.
 // Fails if: a section is missing or out of order; Settings still holds
 // an account control; any link still points at settings.html#account;
@@ -28,12 +28,11 @@ check("v2.73.2: signed-in sections paint at once from the device's account list 
 check("v2.75.1: the sections show before the shared scripts load", (function(){ const i = acc.indexOf('document.getElementById("acctMain").classList.remove("hidden")'); return i > 0 && i < acc.indexOf('<script src="firebase-config.js'); })());
 check("v2.73.2: delete is its own danger panel, last", /<div class="panel panel-danger" id="delete">/.test(acc) && /\.panel\.panel-danger\{/.test(read("app.css")));
 check("guest and accounts-off notes exist", /id="acctGuestPanel"/.test(acc) && /id="acctOffPanel"/.test(acc));
-["signOutBtn", "deleteBtn", "deleteConfirmInput", "addAccountBtn", "deviceAccountsList", "switchSendBtn", "switchEmailInput", "acctEmailText"].forEach(id => {
+["signOutBtn", "deleteBtn", "deleteConfirmInput", "addAccountBtn", "deviceAccountsList", "pwPanelForm", "pwPanelMailBtn", "acctEmailText"].forEach(id => {
   check("Account page has #" + id + " and wires it", acc.indexOf('id="' + id + '"') > 0 && acc.indexOf('$("' + id + '")') > 0);
   check("Settings no longer has #" + id, set.indexOf('id="' + id + '"') === -1 && set.indexOf('$("' + id + '")') === -1);
 });
 check("what follows you across devices is on the Account page", /data-i18n="set\.followNote"/.test(acc) && !/set\.followNote/.test(set));
-check("Switch by email link sends the link to the sign-in page", /replace\(\/account\\\.html\$\/, "index\.html"\)/.test(acc));
 
 // Online status: the shared picker, mounted when present; never an empty box.
 // v2.89.0: it stands from the first paint, so nothing below it moves.

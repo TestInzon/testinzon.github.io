@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.120.0] — 2026-12-25 AEDT — Emailed sign-in links are gone
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.119.0). **Asked by:** the owner, 25 Dec 2026, on five links a day for everybody: "Should we remove it actually?", "In case people think that it's bugged", then "Yes, please". **Files:** app-common.js, index.html, account.html, app.css, icons.js, tests/check-v21190.js, check-v21070, check-v2731. EN + KO.
+
+- **Removed:** the emailed sign-in link from the sign-in page, and "Switch by email link" from Account (Add account does that, with Google or a password). The two-device hand-over with its two-digit number went with it.
+- An account that came by link stays: "Forgot or never set a password?" gives it one. Tried on the private copy: same account, name, friends and progress.
+- Somebody who opens an old link is told so and lands on the sign-in form. The link isn't used.
+- **Check:** `tests/check-v21190.js` fails if a sign-in link comes back.
+- No Firebase change. The link setting is still on there, and the `linkHandoffs` place in the rules is no longer used by any page.
+
 ## 🚀 [2.119.0] — 2026-12-25 AEDT — Sign in with an email and a password
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.118.0). **Asked by:** the owner, 25 Dec 2026: "let's also set up a password way to get in … without Google login". **Files:** app-common.js, index.html, account.html, app.css, icons.js, tests/check-v21190.js (NEW). EN + KO.
