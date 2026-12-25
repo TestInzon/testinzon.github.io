@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.182.0] — 2026-12-25 AEDT — Busy times: when 25, 50, 75 and 100 places are taken
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.181.0). **Asked by:** the owner, 25 Dec 2026: to "check for patterns when the 100 limit is being hit", with "the time and date", and nothing sent. **Files:** tally.js (NEW), busy.html (NEW), conn.js, database.rules.json, every page's script tag, tests/check-v21820.js (NEW), check-v2-scripts, limits.js, visits.js. EN + KO.
+
+- **A note for each climb.** The moment 25, 50, 75 or 100 of Firebase's 100 places are taken, the page that came in notes the mark and the server's time. One note for a busy spell, not one for each person, and nothing about who.
+- **It counts what Firebase counts:** everybody signed in, and guests in rooms. Each open connection holds one of 120 numbered seats, which Firebase empties itself when the connection ends, so there is no counter that can go wrong. No extra connection; about 4.5 KB for a page opened on a full site.
+- **A full site is noted too,** by a page that can't get in, with a plain web request.
+- **busy.html** shows the marks by day of the week and time of day and as a list, in Sydney time. The rule lets only the owner's account read them; everybody else sees "This page is private."
+- **Waits for one added Firebase rule** (`tally`, in database.rules.json; `OWNER_ID` stands for the owner's account, never written here). Until it's in, the count stops at the first refusal and nothing changes for anybody.
+- **Tried on a private copy:** up to 100 real connections rising and falling twice, 101 attempts to fake or read what they shouldn't, the earlier security checks again, English and Korean, light and dark, phone and computer. Not on a real phone. Known: several made-up guest IDs can fake a mark; visitors who are just opening a page aren't counted.
+
+---
+
 ## 🚀 [2.181.0] — 2026-12-25 AEDT — The busy times get their place in the database
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below; the rules before it are the ones of 2.144.0). **Asked by:** the owner, 25 Dec 2026, with a yes to this Firebase change. **Files:** database.rules.json, tests/check-v21150.js. Nothing on the pages changes yet.

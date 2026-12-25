@@ -32,7 +32,8 @@ const limits = [
     // Measured Dec 25, 2026, with ten players in Fast & Victorious: 0.057 MB in each page for a lobby and a round, 0.087 with what travels around it.
     // v2.131.0, seeing each other live (live.js), measured the same day in a full room, seven people pointing a third of the time: a round
     // goes from 24.0 to 25.4 KB in 30 s (Stamp 30.5 to 33.5), so 10% more at most; a lobby adds 24 KB a minute, two minutes for every five rounds.
-    need: c => c.inOneDay * c.nightsInMonth * c.roundsEach * (0.087 * 1.1 + 0.024 * 2 / 5) / 1000, source: PLAN, read: R, says: "Playing together is closed until early next month" },
+    // v2.182.0, counting the places taken (tally.js): 4.5 KB for each page opened with 99 others there, measured; ten pages each.
+    need: c => c.inOneDay * c.nightsInMonth * c.roundsEach * (0.087 * 1.1 + 0.024 * 2 / 5) / 1000 + c.inOneDay * c.nightsInMonth * 10 * 0.0045 / 1000, source: PLAN, read: R, says: "Playing together is closed until early next month" },
   { id: "stored", what: "Database size, GB", max: 1, need: c => c.inOneDay * 0.0001, source: PLAN, read: R, quiet: "Rooms are cleared after a day; an account is a few KB (0.1 MB allowed for here)." },
   { id: "writes", what: "Database writes a second", max: 1000, need: c => c.atOnce / 10 * 6, source: RTDB, read: R, quiet: "Slowed down for a moment, not refused. A ten-player room writes 4 to 6 a second." },
   { id: "new-ids", what: "New accounts and new guests an hour from one network address", max: 100, need: c => c.inOneHour, source: AUTH, read: R,

@@ -146,6 +146,12 @@
       if ((res.status !== 401 && res.status !== 403) || place + 1 === PLACES.length) return res;
     }
   }
+  /* The same plain web request to any path (tally.js notes a full site with it). */
+  async function web(path, o){
+    var u = new URL(dbs[0].db.ref(path).toString()), tok = await dbs[0].opts.token();
+    u.pathname += ".json"; u.searchParams.set("auth", tok);
+    return fetch(u.href, o);
+  }
   /* Why can't we get in? "" = full or not known yet, "off" = this month's free
      allowance is gone, "down" = the database itself says it can't. */
   var why = "", whyAt = 0, turnedAway = false;
@@ -183,6 +189,7 @@
         slot = free[Math.floor(Math.random() * free.length)];
       }
       await ask("/" + slot, { method: first ? "PUT" : "PATCH", body: '{"t":{".sv":"timestamp"}}' });
+      if (first && window.TPTally && slot !== null) TPTally.full(web, slot);
     } catch(e){}
   }
   function takeNoteBack(){
@@ -399,6 +406,8 @@
       if (!db) return;
       for (var i = 0; i < dbs.length; i++) if (dbs[i].db === db) return;
       dbs.push({ db: db, opts: opts || {} });
+      /* The places taken, and when 25, 50, 75 and 100 are reached (tally.js). */
+      if (window.TPTally && dbs.length === 1){ try { TPTally.attach(db); } catch(e){} }
       if (window.TPPlain) TPPlain.attach(db, {
         token: (opts || {}).token, feeds: function(){ return !plainPage(); }, only: plainPage,
         connected: function(){ return connected; }, ever: function(){ return everConnected; }, since: function(){ return offSince; },

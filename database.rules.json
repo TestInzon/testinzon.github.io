@@ -332,6 +332,7 @@
         }
       },
       "marks": {
+        ".read": "auth != null && auth.uid === 'OWNER_ID'",
         "$id": {
           ".write": "auth != null && !data.exists() && newData.child('m').isString() && !root.child('tally').child('c/up').child(newData.child('m').val()).exists() && newData.parent().parent().child('c/up').child(newData.child('m').val()).val() === $id",
           ".validate": "newData.hasChildren(['m', 't']) && $id.matches(/^[A-Za-z0-9]{20}$/)",
@@ -347,8 +348,7 @@
           "$other": {
             ".validate": false
           }
-        },
-        ".read": "auth != null && auth.uid === 'OWNER_ID'"
+        }
       }
     }
   }
