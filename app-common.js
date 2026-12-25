@@ -3763,7 +3763,6 @@ const RRG_STRINGS = {
   "sd.thTime":         { en: "Time", ko: "시간" },
   "sd.hidePre":        { en: "Hide while reciting: ", ko: "암송할 때 숨기기: " },
   "sd.hidePost":       { en: " of the words", ko: "의 단어" },
-  "sd.hideNote":       { en: "The scaffold level for the round — lower it while a passage is being learned. 100% hides everything, as usual.", ko: "이 라운드의 도움 수준 — 본문을 익히는 동안 낮춰 보세요. 100%는 평소처럼 전부 숨겨요." },
   "sd.hideNoteRoom":   { en: "The host or a co-host sets this for everyone.", ko: "호스트나 공동 호스트가 모두를 위해 정해요." },
   "sd.testH":          { en: "3 · Recite from memory", ko: "3 · 기억해서 암송하기" },
   "sd.targetTime":     { en: "Target time {t}", ko: "목표 시간 {t}" },

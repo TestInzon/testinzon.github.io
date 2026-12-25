@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.234.0] — 2026-12-25 AEDT — One note less under the hide percentage, and Impostor's 1 | 2 keeps its width
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, on the same selector ("it doesn't look clean"); seen while pressing it on Test. **Files:** impostor-cine.css, fast-victorious.html, app-common.js, tests/check-v22330.js, tests/check-v2890.js
+
+- **Fast & Victorious, random draw:** the note about the "scaffold level" is gone in both languages, on the owner's word ("no need to say"). In a room the line that the host or a co-host sets it stays; alone nothing stands there. check-v2890 fails if the note comes back.
+- On a phone the selector took whatever room the words beside it left, so choosing 2 made it a little narrower and 1 wider again. It has one width now, and the words have more room.
+- **Check:** check-v22330 holds it.
+
 ## 🚀 [2.233.0] — 2026-12-25 AEDT — One selector everywhere, its corners worked out like Home's pills
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026, on Impostor's "1 | 2": "Selector here doesn't fill in the 1 or it doesn't look clean", "The rounded corner should do the cool mathematical matching like we did for the home page pills". **Files:** selector.css (NEW), comic.css, lobby.css, app.css, status.css, impostor-cine.css, impostor.html, stamp.html, fast-victorious.html, settings.html, origin.html, app-common.js, review-page.js, review.js, tests/check-v22330.js (NEW), tests/center.mjs, tests/run-all.sh
