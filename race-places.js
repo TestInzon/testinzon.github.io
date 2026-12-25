@@ -6,7 +6,8 @@
      RacePlaces.now({ map, part })  every time something may have changed; null = silence
         map   RaceTrack.now().id, a file in race-tracks/; an id without a sound gets the circuit's, as
               the picture does
-        part  count · race · last (the last stretch: calmer, the race has the floor) · film
+        part  count · race · last (the last stretch: calmer, the race has the floor) · film ·
+              look (the moving picture where the track is picked) · fly (the flight before the race)
      RacePlaces.ready(map)          fetch it ahead (the lobby, once the map is known)
      RacePlaces.has(map), ids       which maps have a sound
    Files: assets/sfx/rp-<id>.mp3, 28 s, no seam; drawn by tools/race-places.py.
@@ -18,7 +19,7 @@
   /* how loud each one stands beside the others; the files are all about as loud on paper,
      but a hum is heard less than a gull */
   var MAPS = { circuit: 1.3, mountain: 1, outback: .9, beach: .95, harvest: 1, city: 1.4, blossom: .95 };
-  var PART = { count: .2, race: .32, last: .2, film: .14 };
+  var PART = { count: .2, race: .32, last: .2, film: .14, look: .16, fly: .3 };
   function has(id){ return Object.prototype.hasOwnProperty.call(MAPS, id); }
   function pick(id){ return has(id) ? id : "circuit"; }
   function now(w){

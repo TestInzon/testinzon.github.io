@@ -40,13 +40,14 @@
   }
   function cut(){
     if (deep){ deep = false; try { Race3D.lineEnd(); } catch(e){} }
+    if (scene === "fly") RaceTrack.land();
     timers.forEach(clearTimeout); timers = [];
     anims.forEach(function(a){ try { a.cancel(); } catch(e){} }); anims = [];
     if (root){ root.innerHTML = ""; root.removeAttribute("data-deep"); root.removeAttribute("data-on"); root.removeAttribute("data-scene"); }
     scene = "";
   }
   function open(name, html){
-    cut(); el().innerHTML = html; root.setAttribute("data-on", ""); root.setAttribute("data-scene", name); scene = name;
+    cut(); el().innerHTML = html; root.setAttribute("aria-hidden", "true"); root.setAttribute("data-on", ""); root.setAttribute("data-scene", name); scene = name;
   }
   /* What must not talk over a scene waits for it (the winner after your own
      finish line). */
@@ -60,6 +61,25 @@
     return '<span class="rb-rig">' + html.replace('<img class="rb-av" alt="">', '<img class="rb-av" alt="" src="' + (rec ? avatarSrc(r) : "") + '">') + "</span>";
   }
   function spin(k, ms){ Array.prototype.forEach.call(k.querySelectorAll(".rb-w"), function(w){ move(w, [{ transform: "rotate(0)" }, { transform: "rotate(1440deg)" }], { duration: ms, easing: "ease-in" }); }); }
+
+  /* ── The flight ──
+     v2.290.0 (the owner, 25 Dec 2026: "B rolls with the map", "dramatic camera
+     angles"): before a match's first race, a few seconds over the track that is
+     about to be raced on. race-track.js flies it (land() ends it); here are its
+     name, the bars and Skip. o = { id, name, left(), long, may(), skip() } */
+  function fly(o){
+    open("fly", '<div class="cn-cam"><div class="cn-fly"></div></div><div class="cn-bar t"></div><div class="cn-bar b"></div><div class="cn-title"><span>' + esc(o.ask) + "</span><b>" + esc(o.name) + "</b></div>");
+    var b = document.createElement("button"); b.type = "button"; b.className = "cn-skip"; b.textContent = o.skipText; b.addEventListener("click", o.skip); root.appendChild(b);
+    root.removeAttribute("aria-hidden"); root.querySelectorAll(":scope > :not(.cn-skip)").forEach(function(n){ n.setAttribute("aria-hidden", "true"); });
+    (function may(){ if (scene !== "fly") return; b.hidden = !(o.may() && o.left() > 700); later(may, 200); })();
+    RaceTrack.fly(q(".cn-fly"), o.id, o.left, o.long);
+    if (still()) root.querySelectorAll(".cn-bar").forEach(function(x){ x.style.transform = "none"; });
+    move(q(".cn-bar.t"), [{ transform: "translateY(-101%)" }, { transform: "none" }], { duration: 420 });
+    move(q(".cn-bar.b"), [{ transform: "translateY(101%)" }, { transform: "none" }], { duration: 420 });
+    move(q(".cn-title span"), [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: 120 });
+    move(q(".cn-title b"), [{ transform: "scale(1.9)", opacity: 0, easing: SLAM }, { transform: "scale(.95)", opacity: 1, offset: .5 }, { transform: "scale(1)", opacity: 1 }], { duration: 420, delay: 330 });
+    if (o.long - o.left() < 700) later(function(){ snd("clip", "boom", { gain: .5 }); }, 380);
+  }
 
   /* ── The grid ── */
   /* The real cars, if they are ready. If they only become ready while "Get
@@ -264,6 +284,6 @@
     if (tag){ clearTimeout(tagT); tag.style.visibility = "hidden"; }
     snd("stopClip");
   }
-  window.FVCine = { count: count, go: go, cross: cross, winner: winner, score: score, scoreStop: scoreStop, lastStretch: lastStretch, edge: edge, rain: rain, after: after, clear: clear, scene: function(){ return scene; },
-    CLIPS: ["grid", "boom", "launch", "stretch", "cross", "roll", "fanfare", "cheer"] };
+  window.FVCine = { fly: fly, count: count, go: go, cross: cross, winner: winner, score: score, scoreStop: scoreStop, lastStretch: lastStretch, edge: edge, rain: rain, after: after, clear: clear, scene: function(){ return scene; },
+    CLIPS: ["grid", "boom", "launch", "stretch", "cross", "roll", "fanfare", "cheer", "fly-sweep", "fly-pass-1"] };
 })();

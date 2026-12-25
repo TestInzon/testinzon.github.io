@@ -14,7 +14,7 @@ const lead = Array.from((sfx.match(/var LEAD = \{([^}]*)\}/) || ["", ""])[1].mat
 check("only recordings the games use are started later (" + lead.length + ")", lead.length >= 4 && lead.every(m => sfx.includes('"' + m[1] + '"', sfx.indexOf("var KEN")) && fs.existsSync(path.join(root, "assets/sfx/" + m[1] + ".mp3"))));
 check("never more than a quarter of a second of one", lead.every(m => +m[2] <= .25));
 check("the start goes to both ways a recording is played", (sfx.match(/kenLead/g) || []).length === 4 && /at: kenLead \}\);/.test(sfx) && /at: \(o\.at \|\| 0\) \+ kenLead \}\);/.test(sfx));
-check("Fast & Victorious slams as Stamp the Word does", /var SLAM = "cubic-bezier\(\.2,1\.25,\.35,1\)"/.test(cine) && (cine.match(/easing: SLAM/g) || []).length === 2);
+check("Fast & Victorious slams as Stamp the Word does", /var SLAM = "cubic-bezier\(\.2,1\.25,\.35,1\)"/.test(cine) && (cine.match(/easing: SLAM/g) || []).length === 3);
 ["go(", "over(", "sealed(", "best(", "score(", "count(", "title("].forEach(f => check("Stamp's " + f.slice(0, -1) + " is measured", beats.includes("StampFilm." + f)));
 check("so are F&V's count and score, and the page turns", /FVCine\.count\(/.test(beats) && /FVCine\.score\(/.test(beats) && /stPage/.test(beats));
 check("run-all.sh runs the measurement", /node tests\/beats\.mjs/.test(run));

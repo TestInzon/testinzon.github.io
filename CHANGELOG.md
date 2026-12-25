@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.290.0] — 2026-12-26 AEDT — Fast & Victorious: see each race track move before you pick it, and fly over it before the start
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026 ("can we optimise where the race track selection can go and with previews like the imposter one? in the selection and B rolls with the map", "dramatic camera angles", "the characters in the room can also be featured in the preview. the cover arts can be stills of the overview of the map", "with sounds as well in the preview"). **Files:** race-fly.js (NEW), race-track.js, race-track.css, race3d.js, race-road.js, race-life.js, fv-cine.js, race-places.js, fast-victorious.html, app-common.js, assets/tracks, assets/sfx/fly-*.mp3, tools/race-fly-sounds.py (NEW), tests/check-v22900.js (NEW). No Firebase change.
+
+- **The track has a part of its own:** at the top of the lobby, and above the rounds when you play alone. A big window, seven pictures of the whole map under it, and the faces of who voted for what.
+- **The window is a film:** each track in the round, cut like a race on television: six shots a loop, three of the place and three of the cars, from six views of each map, so the next loop looks different.
+- **Everybody in the room drives in it,** in their own vehicle and what they wear. Who joins or changes shows.
+- **Sound:** the place itself, cars rushing past and a sweep, on the cuts. It starts with the first tap on a track and follows the sound effects switch.
+- **Before a match's first race everybody flies over the track** for five seconds, then Get ready, 3, 2, 1. It is part of the count, so typing opens at the same moment for all, whatever a device can show. The host or a co-host can skip it for the room.
+- **Light on slow devices:** fewer cars, a smaller picture, then still pictures; the same three stills without 3D and with less motion.
 ## 🚀 [2.289.0] — 2026-12-26 AEDT — Preview passage opens softly, and the chosen side of a selector slides
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "pressing Preview passage can be animated or have a softer transition into it", and "transitioning from Timed rounds to Whole passage can be a smoother transition rather than instant". **Files:** soft.js (NEW), motion.css, glide.js, lobby.css, review.css, review.js, review-page.js, app-common.js, friends.html, stamp.html, fast-victorious.html, impostor.html, every page with a selector (one script line), tests/swaps.mjs, tests/swap-kit.mjs, tests/check-v22890.js (NEW). EN + KO. No Firebase change.

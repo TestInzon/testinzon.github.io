@@ -9,7 +9,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm"), url = require("url"), root = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0; const check = (n, ok) => { ok ? pass++ : (fail++, console.log("FAIL  " + n)); };
-const box = { document: { currentScript: { src: "race-track.js?v=1" }, getElementById: () => null }, RRG: { t: k => k }, Math, Object, setTimeout }; box.window = box;
+const box = { document: { currentScript: { src: "race-track.js?v=1" }, getElementById: () => null }, RRG: { t: k => k }, Math, Object, setTimeout, setInterval: () => 0, clearTimeout }; box.window = box;
 vm.createContext(box); vm.runInContext(read("race-track.js"), box);
 const T = box.RaceTrack, LIST = [...T.LIST], app = read("app-common.js"), css = read("race-track.css"), r3 = read("race3d.js"), fv = read("fast-victorious.html");
 const room = (votes, more) => Object.assign({ status: "lobby", players: { a: {}, b: {}, c: {}, z: { isBot: true } }, trackVotes: votes }, more);
@@ -26,7 +26,7 @@ for (const id of LIST) for (const rounds of [1, 2, 3, 5, 10]) for (const words o
 for (const id of LIST){ const m = new RegExp('"trk\\.' + id + '"\\s*:\\s*\\{\\s*en:\\s*"([^"]+)",\\s*ko:\\s*"([^"]+)"').exec(app); check(id + " has a name in both languages", !!m && /[A-Za-z]/.test(m[1]) && /[가-힣]/.test(m[2]));
   const f = path.join(root, "assets/tracks/" + id + ".webp"); check(id + " has its picture, under 60 KB", fs.existsSync(f) && fs.statSync(f).size < 60000); check(id + " has its flat road's colours", id === "circuit" || css.includes('.racebar[data-track="' + id + '"]')); check(id + " has its file", fs.existsSync(path.join(root, "race-tracks/" + id + ".js"))); }
 check("only the circuit comes with the page, a chosen track by itself", (r3.match(/from '\.\/race-tracks\/[^']+'/g) || []).length === 1 && /import CIRCUIT from '\.\/race-tracks\/circuit\.js/.test(r3) && /import\(`?'?\.\/race-tracks\//.test(r3));
-check("the page has the choice alone and in a room", ["soloTrackRow", "soloTrackPick", "lobbyTrackRow", "lobbyTrackPick"].every(i => fv.includes('id="' + i + '"')) && /RaceTrack\.lobby\(room\)/.test(fv));
+check("the page has the choice alone and in a room", ["soloTrack", "lobbyTrack"].every(i => fv.includes('id="' + i + '"')) && /RaceTrack\.lobby\(room\)/.test(fv));
 check("whoever starts writes the track with the start itself", /status: "starting", startAt: startAt, track: RaceTrack\.start\(/.test(fv));
 (async () => {
   const ctx = new Proxy({}, { get: (o, k) => k in o ? o[k] : k === "createRadialGradient" || k === "createLinearGradient" ? () => ({ addColorStop(){} }) : k === "measureText" ? () => ({ width: 10 }) : () => {}, set: (o, k, v) => (o[k] = v, true) });

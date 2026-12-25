@@ -53,7 +53,7 @@ function typist(W, wpm, own){
 check("the words move the cars from one place, also while no road shows", /rrgRaceMove\(rows, total\);\n\s+if \(!rbSeen/.test(rb) && !/RaceMotion\.set/.test(r3) && !/motion\(\)\.set/.test(r3));
 check("no push, puff or jolt at every word", !/kick/.test(rb) && !/this\.kick/.test(r3));
 check("in 3D the cheer comes over the line", /this\.p >= 1 && m\.x > 0\.999/.test(r3) && /Math\.min\(r\.p, 0\.9999\)/.test(r3));
-check("drivers look along the road, and at the screen only on the start line and once home", /const to = go \|\| this\.home \? 0 : 1;/.test(r3) && /this\.who\.lookAt\(this\.sight\(/.test(r3) && /road\.at\(this\.x \+ 9/.test(r3) && !/lookAt\(\(grid \? gcam : camera\)\.position\)/.test(r3));
+check("drivers look along the road, and at the screen only on the start line and once home", /const to = film \|\| !go && !this\.home \? 1 : 0;/.test(r3) && /if \(film\) film\.eyes\(this\); else this\.who\.lookAt\(this\.sight\(/.test(r3) && /road\.at\(this\.x \+ 9/.test(r3) && !/lookAt\(\(grid \? gcam : camera\)\.position\)/.test(r3));
 check("with reduced motion no streaks and no wobble", /CALM \? 0 : m\.rush/.test(r3) && /if \(reduce\) return;/.test(rb));
 check("your own letters count in both games", /RaceMotion\.type\(/.test(fv) && /RaceMotion\.type\(/.test(st) && /addEventListener\("input", stRaceType\)/.test(st));
 ["fast-victorious.html", "stamp.html"].forEach((f, i) => check(f + " loads race-motion.js before race-bar.js", (s => s.indexOf('src="race-motion.js') > 0 && s.indexOf('src="race-motion.js') < s.indexOf('src="race-bar.js'))([fv, st][i])));

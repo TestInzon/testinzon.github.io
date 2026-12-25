@@ -20,7 +20,7 @@ export function bird(body, wing, tail = body, span = 1) {
   return merge(L);
 }
 export function makeLife(o) {
-  const { track, group, lite } = o, kinds = { ...FOLK, ...(track.kinds || {}) }, skin = paint({ side: THREE.DoubleSide }), lamp = glow({ side: THREE.DoubleSide }), pools = new Map(), here = new Map(), cap = lite ? 14 : 26;
+  const { track, group, lite } = o, kinds = { ...FOLK, ...(track.kinds || {}) }, skin = paint({ side: THREE.DoubleSide }), lamp = glow({ side: THREE.DoubleSide }), pools = new Map(), here = new Map(), cap = o.crowd || (lite ? 14 : 26);   // crowd: the whole map is in the picture at once (race-fly.js)
   const d = new THREE.Object3D(), q = new THREE.Quaternion(), e = new THREE.Euler(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
   function pool(kind) { let p = pools.get(kind); if (!p) { const m = new THREE.InstancedMesh(kinds[kind].make(), kinds[kind].glow ? lamp : skin, cap); m.frustumCulled = false; m.count = 0; group.add(m); p = { m, list: [], move: kinds[kind].move || 'stand' }; pools.set(kind, p); } return p; }
   function sort() { for (const p of pools.values()) p.list = []; for (const l of here.values()) for (const b of l) { const p = pool(b.kind); if (p.list.length < cap) p.list.push(b); } for (const p of pools.values()) p.m.count = p.list.length; }

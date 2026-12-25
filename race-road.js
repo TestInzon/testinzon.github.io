@@ -21,7 +21,7 @@
        R.tick(t)                 what moves by itself (water, flags)
        R.group, R.width, R.dispose() */
 import { THREE, P, merge, paint, glow, rnd, clamp, lerp, HP } from './podium3d-kit.js?v=2';
-import { makeLife } from './race-life.js?v=2.270.0';
+import { makeLife } from './race-life.js?v=2.290.0';
 
 export const PIECE = 24, BEFORE = 60, AFTER = 90, STEP = 1;
 const smooth = (x, a, b) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
@@ -30,6 +30,7 @@ export const bump = (s, c, half, soft) => smooth(s, c - half - soft, c - half) *
 
 export function makeRoad(o) {
   const { len, lanes, laneW, track } = o, W = lanes * laneW + 1.2, H = W / 2, S0 = -BEFORE, S1 = len + AFTER, N = Math.ceil((S1 - S0) / STEP) + 1;
+  const deep = -(o.inside || 1e6);
   const from = o.from || 0, to = o.to === undefined ? 1 : o.to;
   const way = s => from + (to - from) * s / len;                      // how far on the map this is, 0 to 1
   const c = { len, lanes, W, H, way, from, to, rnd, clamp, lerp, smooth, bump, lite: o.lite, long: len > 60 };
@@ -47,6 +48,7 @@ export function makeRoad(o) {
   const read = (A, s) => { const u = clamp((s - S0) / STEP, 0, N - 1.001), i = Math.floor(u), k = u - i; return A[i] + (A[i + 1] - A[i]) * k; };
   /* lat is where it would be on the closed road; the parting moves it aside. free: no parting, for land and scenery. */
   function at(s, lat, y, out, free) {
+    if (lat < deep) lat = deep;                                         // laid round in a ring (race-fly.js) nothing reaches past its middle
     const a = read(th, s), far = lat < mid, g = free ? 0 : gapAt(s) / 2, l = lat + (g ? (far ? -g : g) : 0);
     return out.set(read(px, s) + Math.sin(a) * l, read(py, s) + (free ? 0 : liftAt(s, far)) + y, read(pz, s) + Math.cos(a) * l);
   }
@@ -56,7 +58,7 @@ export function makeRoad(o) {
 
   /* ---------- one piece ---------- */
   const group = new THREE.Group(), solid = paint(), lit = glow(), live = new Map(), ticks = new Set(), v = new THREE.Vector3();
-  const life = makeLife({ track, group, lite: o.lite }), V = { look: new THREE.Vector3(), X: new THREE.Vector3(1, 0, 0), F: new THREE.Vector3(0, 0, 1), d: 40, wide: 40, on: false };
+  const life = makeLife({ track, group, lite: o.lite, crowd: o.crowd }), V = { look: new THREE.Vector3(), X: new THREE.Vector3(1, 0, 0), F: new THREE.Vector3(0, 0, 1), d: 40, wide: 40, on: false };
   const m0 = 12.4, m1 = m0 + Math.floor((len - 6 - m0) / 2.4 + 1e-6) * 2.4, mats = {};
   const roadMat = k => mats[k] || (mats[k] = new THREE.MeshLambertMaterial({ map: k === 'start' ? o.tex(-14, m0, { start: true }) : k === 'finish' ? o.tex(m1, len + 12, { finish: true }) : (() => { const t = o.tex(0, 24, {}); t.wrapS = THREE.RepeatWrapping; return t; })() }));
   const plain = track.road.base;
@@ -123,7 +125,9 @@ export function makeRoad(o) {
     if (foot) look.addScaledVector(Y, -foot * vt * d);
     cam.position.copy(look).addScaledVector(F, d); cam.up.copy(UP); cam.lookAt(look); V.look.copy(look); V.X.copy(X); V.F.set(-X.z, 0, X.x); V.d = d; V.wide = 2 * d * hf; V.on = true; return { d, rise };
   }
-  return { group, width: W, len, words: o.words, at, stand, show, view, marks: c.marks, way, gapAt, mid,
+  /* the film's camera (race-fly.js) isn't view()'s: it says itself where what flies and drifts belongs */
+  function eye(at3, x, f, d, wide) { V.look.copy(at3); V.X.copy(x); V.F.copy(f); V.d = d; V.wide = wide; V.on = true; }
+  return { group, width: W, len, words: o.words, at, stand, show, view, eye, marks: c.marks, way, gapAt, mid,
     tick(t, s) { for (const f of ticks) f(t); life.tick(t, s || { joy: 0.5, calm: 0 }, V.on ? V : null); },
     dispose() { for (const k of [...live.keys()]) drop(k); life.dispose(); for (const k in mats) { mats[k].map.dispose(); mats[k].dispose(); } solid.dispose(); lit.dispose(); box.dispose(); group.removeFromParent(); } };
 }
