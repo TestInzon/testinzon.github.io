@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.139.0] — 2026-12-25 AEDT — In the race, the drivers' faces can be seen
+
+**Status: 🚀 DEPLOYED to Test** (revert point: v2.138.0). **Found by:** playing v2.136.0's race on both real pages at phone and computer size: the road is seen from high up, so the new faces pointed away. **Files:** race3d.js, tests/check-v21360.js. No words on the pages. No Firebase change.
+
+- **Fixed:** drivers lean back and turn towards the screen, and grow by a fifth for the second that something happens to them. Where a car is, and when, is untouched.
+
+---
+
 ## 🚀 [2.138.0] — 2026-12-25 AEDT — Two teams in Fast & Victorious, and winning back your words in Stamp the Word
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.137.0). **Asked by:** the owner, 25 Dec 2026: make the games more fun, "cashing in on familiarity"; then "Let's do those" to these two; and teams united, no star players. **Files:** teams.js, teams.css (new), fast-victorious.html, fv-cine.js, live.js, race-bar.js, race3d.js, lobby.js, stamp.html, fair.js, app.css, app-common.js, tests/check-v21380.js (new), check-v2-scripts, check-v2567, check-v2901, check-v21110. EN + KO.

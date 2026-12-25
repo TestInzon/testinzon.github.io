@@ -117,7 +117,7 @@ function fakePage(opts){
   const panel = El("div"); panel.id = "todayPanel"; panel.classList.add("hidden"); els.todayPanel = panel;
   const docEl = El("html");
   const document = { readyState: "complete", documentElement: docEl, hidden: false, body: El("body"), head: El("head"),
-    getElementById: id => els[id] || null, createElement: t => El(t), querySelector: () => ({ getAttribute: () => "review.js?v=2.51.0" }),
+    getElementById: id => els[id] || null, createElement: t => El(t), querySelector: () => ({ getAttribute: () => "review.js?v=2.139.0" }),
     addEventListener(){} };
   const window = { location: { search: "" }, localStorage: { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)) },
     addEventListener(){}, __TRANS_PARTS: opts.trans || { niv2011: [{ chapter: 3, verses: [[20, verse]] }, { chapter: 1, verses: [[3, "Blessed is the one who reads aloud the words of this prophecy"]] }] } };

@@ -51,5 +51,6 @@ check("these checks would catch one", SECRET.test("c.react(isImpostor ? 'accused
 check("light or full, the clock is the same", !/detail/.test(code.replace(/o\.detail === 'light'/, "")));
 const V = (read("CHANGELOG.md").match(/^## .*?\[(\d+\.\d+\.\d+)\]/m) || [])[1];
 check("the race loads this version's file", new RegExp("from './characters3d\\.js\\?v=" + V.replace(/\./g, "\\.") + "'").test(r3));
+check("drivers face the screen, so their faces can be seen", /this\.who\.lookAt\(camera\.position\)/.test(r3));
 check("the simple figure stands in when a file can't come", /setTimeout\(plain, 6000\)/.test(r3) && /\}, plain\);/.test(r3));
 console.log((fail ? "FAILED" : "OK") + " check-v21360: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

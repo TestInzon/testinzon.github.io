@@ -7,7 +7,7 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.138.0';
+import { loadCharacter } from './characters3d.js?v=2.139.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -821,7 +821,7 @@ class Car {
   // the faces come from the one shared list, and only from what the whole room can see
   feel(moment) {
     const n = performance.now(); if (!this.who || (n < (this.feltTill || 0) && moment !== 'finish')) return;
-    this.feltTill = n + 1200; this.who.react(moment);
+    this.feltTill = n + 1200; this.hop = 1; this.who.react(moment);
   }
   leave() { this.gone = true; scene.remove(this.root); if (this.who) this.who.dispose(); }
   update(dt, t) {
@@ -866,8 +866,12 @@ class Car {
     for (const f of this.front) f.rotation.y = -this.yaw * 1.4;
     this.head.rotation.y = -0.42 + this.shake * 0.1; this.head.rotation.z = this.tilt * 0.6 + Math.sin(t * 2 + this.lane) * 0.015;
     if (this.who) {
-      this.ride.rotation.copy(this.head.rotation); this.hop = Math.max(0, (this.hop || 0) - dt * 3); this.ride.position.y = Math.sin(this.hop * Math.PI) * 0.35;
-      this.who.update(dt, t);
+      // the road is seen from high up: drivers lean back and turn towards the
+      // screen, and grow a little for a moment, so their faces can be seen
+      this.ride.rotation.set(0, this.head.rotation.y - 0.3, this.head.rotation.z + 0.26);
+      this.hop = Math.max(0, (this.hop || 0) - dt * 3); this.ride.position.y = CALM ? 0 : Math.sin(this.hop * Math.PI) * 0.35;
+      this.grow = (this.grow || 0) + ((performance.now() < (this.feltTill || 0) + 500 ? 1 : 0) - (this.grow || 0)) * Math.min(1, dt * 9); this.ride.scale.setScalar(1 + this.grow * 0.22);
+      this.who.lookAt(camera.position); this.who.update(dt, t);
     }
     this.cheerT -= dt; const ch = this.cheerT > 0 ? 1 : 0;
     this.cheer += (ch - this.cheer) * Math.min(1, dt * 6);
@@ -1071,6 +1075,6 @@ function paint(shell, rows) {
   return true;
 }
 for (const ch of CHARS) build(ch);
-window.Race3D = { ok: !!renderer, paint, version: '2.136.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / TRACK_LEN : null; } };
+window.Race3D = { ok: !!renderer, paint, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / TRACK_LEN : null; } };
 document.dispatchEvent(new CustomEvent('race3d-ready'));
 if (typeof window.sdRenderRace === 'function') { try { window.sdRenderRace(); } catch (e) {} }
