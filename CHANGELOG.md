@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.314.0] — 2026-12-26 AEDT — Every bot rides something of its own
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** shells.js, fast-victorious.html, stamp.html, impostor.html, tests/check-v22790.js. No Firebase change.
+
+- **Each bot gets its own vehicle when it is added** (the owner: "make bots have varied accessories, eye colours, and vehicles", "prioritise the bots having unique vehicles"): one that no other bot in the room rides while there is one left, and the one the fewest people ride. With more bots than vehicles they are shared out evenly, and two of a kind still differ, because a vehicle wears its character's colours.
+- **Eye colours too**, some bots keep their own.
+- Picked once and saved with the bot's seat: the same on every screen, after a refresh and when the host changes. It says nothing about the level, and in Impostor nothing about the part. Looks only, never faster.
+- New vehicles and accessories join by themselves when they are ready.
+- The first pop-up about shells, read in a room, said My house waits on Home; it is in the menu now.
+
 ## 🚀 [2.313.0] — 2026-12-26 AEDT — The doves are whole on Android's home screen
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, with a picture of his phone: "Not sure if on android the logos can be made smaller within the white background so they can at least not have the edges cropped out by being too zoomed in". **Follows:** 2.306.0. **Files:** tools/build-app-icons.py, assets/homescreen/*-android-*.png (NEW, in place of *-maskable-*.png), the eight manifests, tests/check-v22950.js.

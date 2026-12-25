@@ -238,7 +238,28 @@
   function mayTry(file){ return onTest() && !!file && !num(file.closed) && num(file.shells) > 0 ? Math.floor(num(file.shells)) : 0; }
   function giveTest(was, n){ if (!(n > 0) || (was && was.test)) return null; var h = copy(was); h.test = { had: n, left: n }; return h; }
 
-  root.TPShellsCore = { mayTry: mayTry, giveTest: giveTest, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, price: price, apply: apply, buy: buyCore, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
+  /* A bot's own look (v2.314.0, the owner: "make bots have varied accessories, eye
+     colours, and vehicles", "prioritise the bots having unique vehicles"). Picked
+     once, when it is added, and kept beside its seat, so every screen shows the
+     same. Each bot rides something no other bot rides while there is something
+     left, and the least ridden first; eyes the same way, some keep their own.
+     Told nothing of its level or part, so nothing can be read from it.
+     players: who sits in the room already. New vehicles join by themselves. */
+  function botLook(players, rand){
+    rand = rand || Math.random;
+    var all = Object.keys(players || {}).map(function(k){ return players[k]; }).filter(Boolean), look = {};
+    var least = function(list, of){
+      var worth = function(x){ var n = x ? 0 : 10; all.forEach(function(p){ if (of(p) === x) n += p.isBot ? 100 : 1; }); return n; };
+      var low = Math.min.apply(null, list.map(worth)), best = list.filter(function(x){ return worth(x) === low; });
+      return best[Math.floor(rand() * best.length)];
+    };
+    var ride = least([""].concat(Object.keys(RIDES).map(function(r){ return "v-" + r; })), function(p){ return (p.look || {}).ride || ""; });
+    if (ride) look.ride = ride;
+    if (rand() < .65) look.eye = least(EYES, function(p){ return eyeOf(p.look); });
+    return look;
+  }
+
+  root.TPShellsCore = { botLook: botLook, mayTry: mayTry, giveTest: giveTest, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, price: price, apply: apply, buy: buyCore, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   // ── Words ──
@@ -260,7 +281,7 @@
     pop2: { en: "Spend them in My house on new vehicles, accessories and colours.", ko: "내 집에서 새 탈것, 소품, 색깔로 바꿀 수 있어요." },
     popGo: { en: "See My house", ko: "내 집 보기" }, popLater: { en: "Later", ko: "나중에" }, popOk: { en: "Got it", ko: "알겠어요" },
     popFoot: { en: "You can read this again in My house.", ko: "내 집에서 다시 읽을 수 있어요." },
-    popRoom: { en: "My house waits for you on Home.", ko: "내 집은 홈에 있어요." },
+    popRoom: { en: "My house is in the menu.", ko: "내 집은 메뉴에 있어요." },
     gToday: { en: "{n} shells for today", ko: "오늘의 조가비 {n}개" }, gTaken: { en: "{n} shells today", ko: "오늘 조가비 {n}개" },
     gGet: { en: "Collect", ko: "받기" },
     gHint: { en: "Finish a round today and it doubles.", ko: "오늘 라운드를 하나 끝내면 두 배가 돼요." },
