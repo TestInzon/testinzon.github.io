@@ -18,7 +18,7 @@
 
      TPBackdrop.count(of), open(of), choice(of), choose(of, "soft" | "")
      TPBackdrop.panelHTML()          the choice, for Settings
-     TPBackdrop.picture(of, look, small), way(of), stepsHTML(n)   for backdrop-view.js
+     TPBackdrop.picture(of, look, small), way(of), stepsHTML(n), now(of)   for backdrop-view.js
      TPBackdrop.sync(), hear(uid)  called by app-common.js
      TPBackdrop.gone(), waiting()    for the shells' own card (shells.js)
      window.__tpPrizeWait            a game page's "not now", if it has one   */
@@ -186,7 +186,7 @@
   // earn (a guest: the sign-in page). Once earned, the colour comes back in, once,
   // when the player has it in view: MARK_KEY is who saw which one grey on this device.
   var MARK_KEY = "tp_bd_grey";
-  function marks(){ try { var m = JSON.parse(localStorage.getItem(MARK_KEY) || "null"); return m && R().user && m.uid === R().user.uid ? m : { of: {} }; } catch(e){ return { of: {} }; } }
+  function marks(){ try { var m = JSON.parse(localStorage.getItem(MARK_KEY) || "null"); return m && (!R().user || m.uid === R().user.uid) ? m : { of: {} }; } catch(e){ return { of: {} }; } }
   function mark(of, on){
     var m = marks(); if (!known() || !!m.of[of] === on) return;
     m.uid = R().user.uid; if (on) m.of[of] = 1; else delete m.of[of];
@@ -196,7 +196,7 @@
     [].forEach.call(box.querySelectorAll("[data-bd-back]"), function(e){
       var of = e.getAttribute("data-bd-back"), seen = false, done = function(){
         if (!document.contains(e)) return io && io.disconnect();
-        if (!seen || document.hidden || card || fresh().length) return setTimeout(done, 400);   // the news first
+        if (!seen || !known() || document.hidden || card || fresh().length) return setTimeout(done, 400);   // the news first
         if (io) io.disconnect();
         mark(of, false); e.removeAttribute("data-bd-back"); e.classList.remove("bd-grey");
       }, io = window.IntersectionObserver ? new IntersectionObserver(function(l){ var was = seen; seen = l[l.length - 1].isIntersecting; if (seen && !was) setTimeout(done, 350); }, { threshold: .7 }) : null;
@@ -205,16 +205,23 @@
   }
   function way(of){ return R().user ? "profile.html#ach-" + of : "index.html"; }
   function stepsHTML(n){ return '<span class="bd-steps" aria-hidden="true">' + [0, 1, 2, 3, 4].map(function(i){ return "<i" + (i < n ? ' class="got"' : "") + "></i>"; }).join("") + "</span>"; }
+  // Until the account is here, what this device last knew stands: nothing somebody
+  // has earned turns up grey, or "2D" as chosen, for the first second of a page.
+  function now(of){
+    var r = R(), v = read(), wait = !r._authResolved || !!(r.user && !r.achievements);
+    return wait ? { wait: true, open: v[of] === "soft" || !!(v.told && v.told[of]), look: v[of] === "soft" ? "soft" : "" } : { wait: false, open: open(of), look: choice(of) };
+  }
   function tile(of, soft){
-    var r = R(), has = open(of), on = soft ? choice(of) === "soft" : choice(of) !== "soft", n = Math.min(NEED, count(of)), look = soft ? "3D" : "2D", who = escapeHTML(name(of) + ", " + look);
-    if (soft && r.user && r.achievements && !has) mark(of, true);
-    var grey = soft && !has && (!r.user || r.achievements), back = soft && has && marks().of[of];
+    var r = R(), at = now(of), has = at.open, on = soft ? at.look === "soft" : at.look !== "soft", n = Math.min(NEED, count(of)), look = soft ? "3D" : "2D", who = escapeHTML(name(of) + ", " + look);
+    if (soft && !at.wait && !has) mark(of, true);
+    var grey = soft && !has, back = soft && has && marks().of[of];
+    if (back && on){ if (!at.wait) mark(of, false); back = false; }   // picked from the news: nothing left to reveal
     var top = '<button type="button" class="bd-see" data-bd-see="' + of + '" data-bd-pic="' + (soft ? "soft" : "") + '" aria-haspopup="dialog" aria-label="' + escapeHTML(t("bd.see", { game: name(of), look: look })) + '">' +
       '<span class="bd-pic' + (grey || back ? " bd-grey" : "") + '"' + (back ? ' data-bd-back="' + of + '"' : "") + '><img src="' + small(of, soft) + '" alt="" loading="lazy"></span><span class="bd-grow" aria-hidden="true"><span class="tp-ic tp-ic-expand"></span></span></button>';
     if (!soft || has)
       return '<div class="bd-tile' + (on ? " on" : "") + '">' + top + '<div class="bd-words"><b>' + look + '</b><button type="button" class="bd-use" data-bd-of="' + of + '" data-bd-look="' + (soft ? "soft" : "") + '" aria-pressed="' + on + '" aria-label="' + who + ": " + escapeHTML(on ? t("bd.on") : t("set.use")) + '">' +
         (on ? '<span class="tp-ic tp-ic-check" aria-hidden="true"></span>' : "") + escapeHTML(on ? t("bd.on") : t("set.use")) + "</button></div></div>";
-    if (r.user && !r.achievements) return '<div class="bd-tile" aria-busy="true">' + top + '<div class="bd-words"><b>3D</b><span>&nbsp;</span></div></div>';
+    if (at.wait) return '<div class="bd-tile" aria-busy="true">' + top + '<div class="bd-words bd-wait"><b>3D<span class="tp-ic tp-ic-lock" aria-hidden="true"></span></b><span>&nbsp;</span>' + stepsHTML(0) + "</div></div>";
     var line = r.user ? t("bd.progress", { n: n, of: NEED }) : t("bd.guest");
     return '<div class="bd-tile">' + top + '<a class="bd-words bd-locked" href="' + way(of) + '" aria-label="' + escapeHTML(name(of) + ", 3D. " + (r.user ? t("bd.progressIn", { n: n, of: NEED, game: name(of) }) + " " + t("bd.how") : line)) + '">' +
       '<b>3D<span class="tp-ic tp-ic-lock" aria-hidden="true"></span></b><span>' + escapeHTML(line) + "</span>" + stepsHTML(n) + "</a></div>";
@@ -233,5 +240,5 @@
     paint();
     if (!timer && fresh().length) timer = setInterval(tick, 300);
   }
-  window.TPBackdrop = { NEED: NEED, GAMES: GAMES, count: count, open: open, choice: choice, choose: choose, panelHTML: panelHTML, colour: colour, stepsHTML: stepsHTML, picture: picture, way: way, hear: hear, sync: sync, busy: busy, gone: gone, waiting: function(){ return !!card || fresh().length > 0; } };
+  window.TPBackdrop = { NEED: NEED, GAMES: GAMES, count: count, open: open, choice: choice, choose: choose, panelHTML: panelHTML, now: now, colour: colour, stepsHTML: stepsHTML, picture: picture, way: way, hear: hear, sync: sync, busy: busy, gone: gone, waiting: function(){ return !!card || fresh().length > 0; } };
 })();

@@ -54,15 +54,15 @@ body.game-page .game-bg.bd-was.go{ opacity:0; }
 .bd-grow .tp-ic{ width:16px; height:16px; margin:0; }
 .bd-words{ display:flex; flex:1; padding:8px 5px 5px 7px; line-height:1.35; color:var(--ink); text-decoration:none; }
 .bd-words b{ font-weight:600; }
-div.bd-words{ align-items:center; justify-content:space-between; gap:6px; }
+div.bd-words:not(.bd-wait){ align-items:center; justify-content:space-between; gap:6px; }
 .bd-words .bd-use{ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:0; min-height:40px; margin:0; padding:4px 14px; border:1px solid var(--accent); border-radius:999px; background:var(--panel); color:var(--accent); font:600 .88rem/1.2 "Lexend","Noto Sans KR",sans-serif; box-shadow:none; cursor:pointer; }
 .bd-words .bd-use:hover{ background:var(--accent); color:var(--on-accent); }
 .bd-tile.on .bd-use, .bd-tile.on .bd-use:hover{ padding:4px 6px; border-color:transparent; background:none; color:var(--accent); }
 .bd-words .bd-use .tp-ic{ width:15px; height:15px; margin:0; }
 @media (max-width:480px){ .bd-grow{ width:26px; height:26px; right:5px; bottom:5px; } .bd-grow .tp-ic{ width:14px; height:14px; } }
-a.bd-words{ flex-direction:column; border-radius:calc(var(--radius-4) - 6px); }
+a.bd-words, .bd-wait{ flex-direction:column; border-radius:calc(var(--radius-4) - 6px); }
 a.bd-words:hover{ color:var(--ink); } a.bd-words:hover > span{ text-decoration:underline; }
-a.bd-words > span{ font-size:.83rem; font-weight:400; color:var(--ink-light); }
+a.bd-words > span, .bd-wait > span{ font-size:.83rem; font-weight:400; color:var(--ink-light); }
 .bd-words b .tp-ic{ width:15px; height:15px; margin:0 0 0 6px; vertical-align:-2px; }
 .bd-steps{ display:flex; gap:4px; margin-top:auto; padding-top:7px; }
 .bd-steps i{ flex:1; height:5px; border-radius:3px; background:var(--border); }

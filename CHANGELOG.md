@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.298.0] — 2026-12-26 AEDT — Settings, Backgrounds: what is earned never turns up grey while the page opens
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.291.0, seen when it was opened on Test. **Files:** backdrop.js, backdrop-view.js, backdrop.css, tests/check-v22910.js. EN + KO. No Firebase change.
+
+- For the first second, until the account had arrived, a signed-in player's own 3D backgrounds stood grey with "Sign in to earn achievements" and 2D as chosen. Now what the device last knew stands until then, and a tile about which nothing is known says nothing it might have to take back.
+
 ## 🚀 [2.297.0] — 2026-12-26 AEDT — Fast & Victorious alone on a computer: the tracks beside the verses
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Follows:** 2.290.0, found while playing it on Test. **Files:** fast-victorious.html, race-track.css. No Firebase change.

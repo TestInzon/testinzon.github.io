@@ -74,7 +74,7 @@
   function label(it){ return RRG.gameName(it.of) + ", " + (it.look ? "3D" : "2D"); }
   function dress(){
     if (!view) return;
-    var it = LIST[view.i], has = !it.look || B.open(it.of), on = has && B.choice(it.of) === it.look, me = RRG.user, n = Math.min(B.NEED, B.count(it.of)), wait = it.look && me && !RRG.achievements;
+    var it = LIST[view.i], st = B.now(it.of), has = !it.look || st.open, on = has && st.look === it.look, me = RRG.user, n = Math.min(B.NEED, B.count(it.of)), wait = st.wait && !has;
     var name = esc(RRG.gameName(it.of)) + ' <span class="bdv-look"><b>' + (it.look ? "3D" : "2D") + "</b>" + (has || wait ? "" : '<span class="tp-ic tp-ic-lock" aria-hidden="true"></span>') + "</span>";
     var act = wait ? "" : has
       ? '<button type="button" class="bdv-use' + (on ? " on" : "") + '" data-bdv="use" aria-pressed="' + on + '">' + (on ? '<span class="tp-ic tp-ic-check" aria-hidden="true"></span>' : "") + esc(t(on ? "bd.on" : "bd.useThis")) + "</button>"

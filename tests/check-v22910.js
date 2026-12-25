@@ -20,18 +20,24 @@ function panel(got, o){
   const w = { document: { documentElement: { getAttribute: () => "en", setAttribute(){}, removeAttribute(){}, classList: cl }, currentScript: { getAttribute: () => "" }, addEventListener(){}, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null },
     localStorage: { getItem: k => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = v; } }, setInterval: () => 1, clearInterval(){}, setTimeout(){}, escapeHTML: s => String(s), JSON, Object, Date, Math };
   w.window = w; vm.createContext(w); vm.runInContext(bd, w);
-  w.RRG = { user: o.guest ? null : { uid: o.uid || "me" }, _authResolved: true, achievements: o.wait ? null : Object.fromEntries(got.map(i => [i, 1])), ACHIEVEMENT_DEFS: DEFS, t: (k, p) => k + (p ? JSON.stringify(p) : ""), ic: () => "" };
+  w.RRG = { user: o.guest ? null : { uid: o.uid || "me" }, _authResolved: o.wait !== "sign-in", achievements: o.wait ? null : Object.fromEntries(got.map(i => [i, 1])), ACHIEVEMENT_DEFS: DEFS, t: (k, p) => k + (p ? JSON.stringify(p) : ""), ic: () => "" };
   const h = w.TPBackdrop.panelHTML(), tiles = h.split('<div class="bd-tile').slice(1);
   return { h, ls, grey: tiles.map(x => +/bd-pic bd-grey/.test(x)).join(""), back: tiles.map(x => +/data-bd-back/.test(x)).join(""), tiles };
 }
 const st = ids("stamp"), five = st.slice(0, 5);
 check("five in Stamp: the other two 3D ones are grey, nothing else", panel(five).grey === "010001");
 check("a guest: all three 3D ones are grey", panel([], { guest: true }).grey === "010101");
-check("not known yet: nothing goes grey and back", panel([], { wait: true }).grey === "000000");
+// (v2.298.0: on Test, unlocked ones stood grey as "sign in" for a second, then turned)
+["sign-in", "badges"].forEach(wait => { const user = { guest: wait === "sign-in", wait }, had = v => Object.assign({ ls: { tp_acct_backdrop: JSON.stringify(v) } }, user), a = panel([], had({ stamp: "soft", told: { stamp: true, impostor: true } }));
+  check("waiting for the " + wait + ": what this device knows as earned is in colour, the pick on it", a.grey === "010000" && /bd-tile on"|^ on"/.test(a.tiles[3].slice(0, 4)) && !/^ on"/.test(a.tiles[2]) && !a.h.includes("bd.guest"));
+  check("waiting for the " + wait + ": nothing known, grey and no word that may be wrong", panel([], user).grey === "010101" && !/bd\.guest|bd\.progress/.test(panel([], user).h) && !user.ls); });
 { const ls = {}; panel(st.slice(0, 4), { ls }); const a = panel(five, { ls });
   check("seen grey, then earned: it starts grey so its colour can come back", a.grey === "010101" && a.back === "000100");
   check("not for the next person on this device", panel(five, { ls, uid: "you" }).back === "000000");
   check("earned before it was ever seen: in colour at once", panel(five).back === "000000"); }
+{ const ls = {}; panel(st.slice(0, 4), { ls }); ls.tp_acct_backdrop = JSON.stringify({ stamp: "soft", told: { stamp: true } });
+  const w = panel([], { ls, wait: "sign-in", guest: true }), a = panel(five, { ls }); check("picked from the news: in colour from the first moment, nothing left to reveal", w.grey[3] === "0" && a.grey[3] === "0" && !JSON.parse(ls.tp_bd_grey).of.stamp);
+  const l2 = {}; panel(st.slice(0, 4), { ls: l2 }); l2.tp_acct_backdrop = JSON.stringify({ told: { stamp: true } }); check("told, not picked: grey from the first moment until it is in view", panel([], { ls: l2, wait: "sign-in", guest: true }).grey[3] === "1" && panel(five, { ls: l2 }).back === "000100"); }
 check("the colour comes back once: the mark goes first, and after the news", /mark\(of, false\); e\.removeAttribute\("data-bd-back"\); e\.classList\.remove\("bd-grey"\)/.test(bd) && /document\.hidden \|\| card \|\| fresh\(\)\.length\) return setTimeout/.test(bd));
 check("each picture opens, and says so in words and with a sign", panel(five).tiles.length === 6 && panel(five).tiles.every(x => /^[^>]*><button type="button" class="bd-see" data-bd-see="\w+" data-bd-pic="(soft)?" aria-haspopup="dialog" aria-label="bd\.see/.test(x) && x.includes("tp-ic-expand")));
 check("the picture carries no choice: that is a button of its own", panel(five).tiles.every(x => !/bd-see[^>]*data-bd-of/.test(x)) && panel(five).tiles.filter(x => /<button type="button" class="bd-use" data-bd-of=/.test(x)).length === 4);
