@@ -1,6 +1,6 @@
-// check-v22600: the sound of each race map (race-places.js; the owner, 25 Dec 2026: "in the maps it must be immersive",
+// check-v22610: the sound of each race map (race-places.js; the owner, 25 Dec 2026: "in the maps it must be immersive",
 // "in the Mountain maybe no animals"). Names, files and moments, without a loudspeaker.
-//   node tests/check-v22600.js
+//   node tests/check-v22610.js
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, "..");
 let pass = 0, fail = 0; const check = (n, ok, x) => { if (ok) pass++; else { fail++; console.log("FAIL  " + n + (x === undefined ? "" : "  " + JSON.stringify(x))); } };
@@ -28,8 +28,8 @@ for (const id of RP.ids){ RP.now({ map: id, part: "race" }); check(id + ": well 
 RP.ready("city"); check("fetched ahead: only the one map", fetched.join() === "rp-city", fetched); check("nothing fetches them all", !/RacePlaces\.ids/.test(page));
 
 // 3. The page: the map is the room's, and the music's own switch and pick have no say in it
-const i = page.indexOf("function racePlace(){"), fn = page.slice(i, page.indexOf("\n}", i)); check("the page asks race-track.js which place it is", i > 0 && /map = RaceTrack\.now\(\)\.id/.test(fn)); check("no word of the music switch or pick", !/musicPref|TPMusic|musicFor/.test(fn)); check("called whenever the music is looked at", /RacePlaces\.now\(on \? racePlace\(\) : null\)/.test(page) && page.indexOf('src="race-places.js') < page.indexOf("function musicApply"));
+const i = page.indexOf("function racePlace(){"), fn = page.slice(i, page.indexOf("\n}", i)); check("the page asks race-track.js which place it is", i > 0 && /map = RaceTrack\.now\(\)\.id/.test(fn)); check("no word of the music switch or pick", !/musicPref|TPMusic|musicFor/.test(fn)); check("alone without a race on the page: silence", /track \|\| \(room && mpPlayerEntries\(room\)\.length > 1\)/.test(fn)); check("called whenever the music is looked at", /RacePlaces\.now\(on \? racePlace\(\) : null\)/.test(page) && page.indexOf('src="race-places.js') < page.indexOf("function musicApply"));
 
 // 4. The Mountain has no animal, by the owner's word: nothing in it that draws a call, a voice or a cheer
 const j = tool.indexOf("def mountain():"), mt = tool.slice(j, tool.indexOf("@place", j)); check("the Mountain has no animal and nobody calling", j > 0 && !/chirp\(|voices\(|cheer\(/.test(mt)); check("nor does its note say so by mistake", /rp-mountain[\s\S]{0,140}No animal/.test(tool));
-console.log(`check-v22600: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
+console.log(`check-v22610: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

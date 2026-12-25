@@ -14,6 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.262.0] — 2026-12-25 AEDT — Alone in a room, the race map is silent
+**Status:** on Test. Found on Test itself, minutes after v2.261.0: with nobody else in the room there is no race on the page, but the map's sound played. It now needs two or more players, or a race that shows. **Files:** fast-victorious.html, tests/check-v22610.js. No Firebase change.
+
 ## 🚀 [2.261.0] — 2026-12-25 AEDT — Fast & Victorious: every race map gets the sound of its place
 **Status:** on Test (revert point: the version before). The owner, 25 Dec 2026: "in the maps it must be immersive". **Files:** race-places.js (new), fast-victorious.html, assets/sfx/rp-*.mp3 (seven, about 200 KB each), tools/race-places.py, tools/race-day-maps.py (a sample, not in the game), tests/check-v22610.js. No words on the page, so nothing to translate. No Firebase change.
 - **Seven places:** Circuit (the stands, cheers, flags, an airship), Mountain (a waterfall, a brook, wind in the leaves, fruit dropping in the grass; no animal), Outback (dry wind, cicadas, cockatoos far off), Beach road (surf, gulls), Harvest (wheat in the wind, sparrows, people calling far off), Night city (streets, cars, a train), Blossom valley (a stream, a wooden wind chime, magpies). All drawn by code, no credit needed.

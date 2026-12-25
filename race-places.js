@@ -1,4 +1,4 @@
-/* race-places.js: the sound of the place a race runs through (v2.260.0, the owner, 25 Dec 2026:
+/* race-places.js: the sound of the place a race runs through (v2.261.0, the owner, 25 Dec 2026:
    "in the maps it must be immersive"). One quiet loop per map, under the music: the crowd,
    the surf, a train, a stream. It is a sound effect, not music: it follows the effects
    switch and volume, and it is the same whichever track a player picked.
@@ -11,7 +11,7 @@
      RacePlaces.has(map), ids       which maps have a sound
    Files: assets/sfx/rp-<id>.mp3, 28 s, no seam; drawn by tools/race-places.py.
    A new map: draw it there, name it here. On the Mountain there is no animal, by the
-   owner's own word; tests/check-v22600.js looks. */
+   owner's own word; tests/check-v22610.js looks. */
 (function(){
   "use strict";
   var SEC = 28;
