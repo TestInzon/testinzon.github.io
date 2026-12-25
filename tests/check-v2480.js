@@ -22,7 +22,7 @@ function world(){
         LS_PENDING_PREFIX = "tpWordsPending:", LS_ALIVE_PREFIX = "tpWordsAlive:", WR_OWNER_KEY = "tpWordsOwner", WR_STALE_MS = 12000;
     var wrTabId = "tA", LS_MY_PENDING = LS_PENDING_PREFIX + wrTabId, LS_MY_ALIVE = LS_ALIVE_PREFIX + wrTabId;
     var wrOwner = "guest", wrServerRead = false, wrGen = 0, inFlight = { stats: 0, trackers: 0 };
-    var pending = { stats: 0, trackers: 0 }, flying = { stats: false, trackers: false };
+    var pending = { stats: 0, trackers: 0 }, pendingAt = 0, flying = { stats: false, trackers: false };
     var serverKnown = 0, total = 0, wrLastSum = 0;
     function renderCount(){}
   ` + ["wrOutboxOwner","wrPark","persistLocal","persistPending","wrPendingSum","wrRefreshTotal","wrAdoptOrphans","wrSeedKnown","wrSetOwner"].map(n => fn(o, n)).join("\n"), ctx);

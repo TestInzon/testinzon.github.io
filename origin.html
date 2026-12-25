@@ -1925,25 +1925,26 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.198.0">
-<script src="grand.js?v=2.198.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.198.0">
-<link rel="stylesheet" href="icons.css?v=2.198.0">
-<script src="icons.js?v=2.198.0"></script>
-<script src="ach-toast.js?v=2.198.0"></script>
-<script src="nav-groups.js?v=2.198.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.200.0">
+<script src="grand.js?v=2.200.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.200.0">
+<link rel="stylesheet" href="icons.css?v=2.200.0">
+<script src="icons.js?v=2.200.0"></script>
+<script src="ach-toast.js?v=2.200.0"></script>
+<script src="nav-groups.js?v=2.200.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.198.0">
-<link rel="stylesheet" href="status.css?v=2.198.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.198.0">
-<script src="sfx.js?v=2.198.0"></script>
-<script src="plain.js?v=2.198.0"></script>
-<script src="conn.js?v=2.198.0"></script>
-<script src="leave-seat.js?v=2.198.0"></script>
-<script src="tally.js?v=2.198.0"></script>
-<script src="status.js?v=2.198.0"></script>
-<script src="liquid-glass.js?v=2.198.0" defer></script>
-<script src="visits.js?v=2.198.0" async></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.200.0">
+<link rel="stylesheet" href="status.css?v=2.200.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.200.0">
+<script src="sfx.js?v=2.200.0"></script>
+<script src="plain.js?v=2.200.0"></script>
+<script src="conn.js?v=2.200.0"></script>
+<script src="leave-seat.js?v=2.200.0"></script>
+<script src="tally.js?v=2.200.0"></script>
+<script src="fresh.js?v=2.200.0"></script>
+<script src="status.js?v=2.200.0"></script>
+<script src="liquid-glass.js?v=2.200.0" defer></script>
+<script src="visits.js?v=2.200.0" async></script>
 </head>
 <body class="grand">
 
@@ -2748,7 +2749,7 @@ function buildAllChapters(){
   const bookName=orgBookName();
   chs().forEach((ch,ci)=>{
     // Ensure state
-    if(!st()[ci]){const h=selectHidden(ci,globalPct);st()[ci]={hiddenSet:h,revealedSet:new Set()};lastPct[currentTranslation]=globalPct;}
+    if(!st()[ci]){const h=selectHidden(ci,globalPct);st()[ci]={hiddenSet:h,revealedSet:new Set(),at:Date.now()};lastPct[currentTranslation]=globalPct;}
     const panel=document.createElement('div');
     panel.className='chapter-panel';
     panel.id='panel-'+ci;
@@ -3029,6 +3030,7 @@ function onBlankClick(e){
   const keys=sp.dataset.words?sp.dataset.words.split(','):[sp.dataset.v+'-'+sp.dataset.w];
   if(!sp.classList.contains('revealed')){sp.classList.add('revealed');keys.forEach(k=>s.revealedSet.add(k));}
   else{sp.classList.remove('revealed');keys.forEach(k=>s.revealedSet.delete(k));}
+  s.at=Date.now(); /* when this chapter was last touched, on this device (fresh.js) */
   updateScore(ci,sp.closest('.chapter-panel'));
   updateLevelScores(ci);
   debounceSave();
@@ -3238,7 +3240,7 @@ function resetZoom(){setZoom(1,'force');}
 
 function randomiseCh(ci,silent){
   const h=selectHidden(ci,globalPct);
-  st()[ci]={hiddenSet:h,revealedSet:new Set()};
+  st()[ci]={hiddenSet:h,revealedSet:new Set(),at:Date.now()};
   lastPct[currentTranslation]=globalPct;
   // Rebuild that panel
   const panel=panels[ci];
@@ -3478,7 +3480,7 @@ function init(){
       preSealedPct=globalPct;
       applySealedMode();
     }
-    chs().forEach((_,ci)=>{const h=selectHidden(ci,globalPct);st()[ci]={hiddenSet:h,revealedSet:new Set()};});
+    chs().forEach((_,ci)=>{const h=selectHidden(ci,globalPct);st()[ci]={hiddenSet:h,revealedSet:new Set(),at:Date.now()};});
     lastPct[currentTranslation]=globalPct;
     releaseFocus(e.target);
     updateLevelNote();
@@ -3544,7 +3546,7 @@ function init(){
       document.getElementById('globalPct').value=globalPct;
     }
     // Re-randomise all chapters at new percentage
-    chs().forEach((_,ci)=>{const h=selectHidden(ci,globalPct);st()[ci]={hiddenSet:h,revealedSet:new Set()};});
+    chs().forEach((_,ci)=>{const h=selectHidden(ci,globalPct);st()[ci]={hiddenSet:h,revealedSet:new Set(),at:Date.now()};});
     lastPct[currentTranslation]=globalPct;
     updateLevelNote();
     applyWordCount();
@@ -4207,7 +4209,7 @@ function saveState(showIndicator){
   if(saveOff)return;
   try{
     const d={v:4,o:TPSeat.who(),t:currentTranslation,p:globalPct,dk:darkMode,ci:currentChapterIdx,lp:lastPct,wc:wordCountOn,sm:sealedMode,sp:preSealedPct,sw:preSealedWc,rs:readScale,el:examLevel,nl:normalLayout,s:{}};
-    for(const tk in allStates){d.s[tk]={};for(const ci in allStates[tk]){d.s[tk][ci]={h:Array.from(allStates[tk][ci].hiddenSet),r:Array.from(allStates[tk][ci].revealedSet)};}}
+    for(const tk in allStates){d.s[tk]={};for(const ci in allStates[tk]){d.s[tk][ci]={h:Array.from(allStates[tk][ci].hiddenSet),r:Array.from(allStates[tk][ci].revealedSet),a:allStates[tk][ci].at};}}
     localStorage.setItem('thirteenPages',JSON.stringify(d));
     /* v2.68.0: a signed-in reader's Origin follows them (tpOriginSync, below). */
     if(window.tpOriginSync)window.tpOriginSync(d);
@@ -4234,7 +4236,7 @@ function loadState(){
       normalLayout=!!d.nl;
       if(d.rs!==undefined)readScale=Math.min(ZMAX,Math.max(ZMIN,d.rs));
       if(d.el)examLevel=d.el;
-      if(d.s)for(const tk in d.s){if(!allStates[tk])allStates[tk]={};for(const ci in d.s[tk]){allStates[tk][parseInt(ci)]={hiddenSet:new Set(d.s[tk][ci].h),revealedSet:new Set(d.s[tk][ci].r)};}}
+      if(d.s)for(const tk in d.s){if(!allStates[tk])allStates[tk]={};for(const ci in d.s[tk]){allStates[tk][parseInt(ci)]={hiddenSet:new Set(d.s[tk][ci].h),revealedSet:new Set(d.s[tk][ci].r),at:d.s[tk][ci].a};}}
     }else if(d.v===2){
       if(d.translation)currentTranslation=d.translation;
       if(d.pct)globalPct=d.pct;
@@ -4285,7 +4287,7 @@ init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.198.0"></script>
+<script src="safe.js?v=2.200.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──
@@ -4347,7 +4349,7 @@ init();
     if (!(stats > 0) && !(trackers > 0)) return;
     try {
       localStorage.setItem(LS_PENDING_PREFIX + wrTabId + "~" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        JSON.stringify({ stats: Math.max(0, stats), trackers: Math.max(0, trackers), owner: owner }));
+        JSON.stringify({ stats: Math.max(0, stats), trackers: Math.max(0, trackers), owner: owner, at: pendingAt }));
     } catch(e){}
   }
   function wrOutboxOwner(o){ return (o && typeof o.owner === "string" && o.owner) ? o.owner : "guest"; }
@@ -4430,7 +4432,7 @@ init();
   }
   var LS_MY_PENDING = LS_PENDING_PREFIX + wrTabId;
   var LS_MY_ALIVE = LS_ALIVE_PREFIX + wrTabId;
-  var pending = { stats: 0, trackers: 0 };
+  var pending = { stats: 0, trackers: 0 }, pendingAt = 0;   /* pendingAt: the newest word in it (fresh.js) */
   var flying = { stats: false, trackers: false };
   /* This tab's knowledge of the server-acknowledged count,
      seeded at boot from the persisted display total minus every
@@ -4449,6 +4451,7 @@ init();
     if (savedOutbox && wrOutboxOwner(savedOutbox) === wrOwner) {
       if (typeof savedOutbox.stats === "number" && savedOutbox.stats > 0) pending.stats = Math.floor(savedOutbox.stats);
       if (typeof savedOutbox.trackers === "number" && savedOutbox.trackers > 0) pending.trackers = Math.floor(savedOutbox.trackers);
+      pendingAt = savedOutbox.at || 0;
     }
   } catch(e){}
   var countEl = document.getElementById("wrCount");
@@ -4456,7 +4459,7 @@ init();
   var syncHideTimer = null;
   function renderCount(){ if (countEl) countEl.textContent = total; }
   function persistLocal(){ try { localStorage.setItem(LS_TOTAL_PREFIX + wrOwner, String(total)); } catch(e){} }
-  function persistPending(){ try { localStorage.setItem(LS_MY_PENDING, JSON.stringify({ stats: pending.stats, trackers: pending.trackers, owner: wrOwner })); } catch(e){} }
+  function persistPending(){ try { localStorage.setItem(LS_MY_PENDING, JSON.stringify({ stats: pending.stats, trackers: pending.trackers, owner: wrOwner, at: pendingAt })); } catch(e){} }
   function wrBeat(){ try { localStorage.setItem(LS_MY_ALIVE, String(Date.now())); } catch(e){} }
   function wrPendingSum(){
     var sum = 0;
@@ -4507,6 +4510,7 @@ init();
         if (o && ((typeof o.stats === "number" && o.stats > 0) || (typeof o.trackers === "number" && o.trackers > 0))){
           pending.stats += Math.floor(o.stats || 0);
           pending.trackers += Math.floor(o.trackers || 0);
+          pendingAt = Math.max(pendingAt, o.at || 0);
           adopted = true;
         }
       });
@@ -4548,7 +4552,7 @@ init();
     wrPark(wrOwner, pending.stats - inFlight.stats, pending.trackers - inFlight.trackers);
     try { sessionStorage.setItem(WR_OWNER_KEY, next); } catch(e){}
     wrGen++;
-    pending.stats = 0; pending.trackers = 0;
+    pending.stats = 0; pending.trackers = 0; pendingAt = 0;
     flying.stats = false; flying.trackers = false;
     wrOwner = next;
     wrServerRead = false;
@@ -4670,7 +4674,7 @@ init();
     flushTarget("trackers");
   }
   function addReveals(n){
-    pending.stats += n; pending.trackers += n;
+    pending.stats += n; pending.trackers += n; pendingAt = Date.now();
     persistPending(); wrRefreshTotal(); renderSync(); scheduleFlush();
   }
   var track = document.getElementById("swipeTrack");
@@ -4771,6 +4775,27 @@ init();
   var tpRecited = {}, tpRecitedRef = null, tpRecitedCb = null;   /* v2.190.0: verses recited with every word right */
   var tpProgressRef = null, tpProgressCb = null, tpProgressLoaded = false;
   var tpAchTimer = null, tpToastTimer = null;
+  /* The fresh start before Live (fresh.js). Nothing kept here is offered to the
+     account until this browser has asked whether the account was reset since. When
+     it happens under this open page, the badges and progress can vanish a moment
+     before the news of why: hold every badge until it is in. */
+  var tpFreshKnown = false, tpFreshAsk = 0, tpFreshRef = null, tpFreshCb = null, tpHoldTill = 0;
+  function tpGone(had, now){
+    if (!Object.keys(had || {}).length || Object.keys(now || {}).length) return;
+    tpHoldTill = Date.now() + 4000;
+    setTimeout(function(){ if (uid) { tpCheckWordAchievements(); tpSyncChapterFacts(); } }, 4100);
+  }
+  /* What this page still holds in memory from before goes the way of the
+     browser's copies: saved first, cleaned there, read back. */
+  function tpFreshHere(){
+    try { saveState(); } catch(e){}
+    TPFresh.clean();
+    clearTimeout(tpOrgTimer);
+    tpOrgSynced = {}; tpProgress = { chapters: {}, blackout: {} }; tpAchPending = {};
+    if (TPFresh.old(pendingAt)) { pending.stats = 0; pending.trackers = 0; persistPending(); }
+    serverKnown = 0; wrRefreshTotal();
+    if (window.tpOriginReapply) { try { window.tpOriginReapply(); } catch(e){} }
+  }
   /* v2.118.0: unlocks are shown by the queue in ach-toast.js, as on the hub. */
   function tpToast(msg, arts, ms){
     var el = document.getElementById("achToast");
@@ -4792,7 +4817,7 @@ init();
   });
   function tpAchLabel(def){ return tpT("ach." + def.id + ".name") + (def.detail ? " (" + tpT("ach." + def.id + ".detail") + ")" : ""); }
   function tpUnlock(id){
-    if (!uid || tpAchHeld[id] || tpAchPending[id]) return;
+    if (!uid || tpAchHeld[id] || tpAchPending[id] || Date.now() < tpHoldTill) return;
     var def = null;
     for (var i = 0; i < TP_ACHIEVEMENTS.length; i++) if (TP_ACHIEVEMENTS[i].id === id) def = TP_ACHIEVEMENTS[i];
     if (!def) return;
@@ -4895,7 +4920,7 @@ init();
     if (!uid && wrOwner === "guest" && Object.keys(tpDeriveChapterFacts().chapters).length){   /* v2.118.0: as RRG.unlockAchievement does for guests */
       TPAch.guest(tpT("ach.origin_first_chapter.name"), "first_chapter", tpT); return;
     }
-    if (!uid || !tpProgressRef || !tpProgressLoaded) return;
+    if (!uid || !tpProgressRef || !tpProgressLoaded || Date.now() < tpHoldTill) return;
     var before = JSON.stringify(tpProgress);
     tpMergeFacts(tpProgress, tpDeriveChapterFacts());
     if (JSON.stringify(tpProgress) !== before) { try { tpProgressRef.set(tpProgress); } catch(e){} }
@@ -5258,7 +5283,7 @@ init();
     try { tpDB().ref("users/" + uid + "/prefs/origin").update(upd).catch(function(){}); } catch(e){}
   }
   window.tpOriginSync = function(d){
-    if (!uid) return;
+    if (!uid || !tpFreshKnown) return;
     tpOrgPending = d;
     clearTimeout(tpOrgTimer);
     tpOrgTimer = setTimeout(function(){ tpOrgWrite(tpOrgParts(tpOrgPending), false); }, 2000);
@@ -6577,11 +6602,6 @@ init();
                pages. */
             tpSetPresence();
             var db = tpDB();
-            statsRef = db.ref("users/" + uid + "/stats");
-            trackersRef = db.ref("users/" + uid + "/trackers");
-            /* v2.8.9: re-flush any outbox a previous dropped session
-               left in localStorage — those reveals were never acked. */
-            if (pending.stats || pending.trackers) scheduleFlush(0);
             /* v2.8.15: the profile read is a LIVE listener now (the
                hub's rrgAttachUserListeners pattern) — a rename, a new
                description or a tracker switch flipped over on the hub
@@ -6606,25 +6626,42 @@ init();
             tpAdoptAccountTheme();
             tpAdoptAccountLang();
             tpAdoptAccountSound();   /* v2.65.0 */
-            tpAdoptAccountOrigin();  /* v2.68.0 */
             badgesAttach();
+            /* fresh.js: whatever this browser keeps for the account waits
+               until it has asked about the fresh start before Live. */
+            var forUid = uid, ask = ++tpFreshAsk;
+            tpFreshKnown = false;
+            TPFresh.check(db, uid).then(function(cleaned){
+            if (uid !== forUid || ask !== tpFreshAsk) return;
+            tpFreshKnown = true;
+            if (cleaned) tpFreshHere();
+            statsRef = db.ref("users/" + uid + "/stats");
+            trackersRef = db.ref("users/" + uid + "/trackers");
+            tpFreshRef = db.ref("users/" + uid + "/freshStart");
+            tpFreshCb = function(snap){ if (TPFresh.hear(uid, snap.val())) tpFreshHere(); };
+            tpFreshRef.on("value", tpFreshCb, function(){});
+            /* v2.8.9: re-flush any outbox a previous dropped session
+               left in localStorage — those reveals were never acked. */
+            if (pending.stats || pending.trackers) scheduleFlush(0);
+            tpAdoptAccountOrigin();  /* v2.68.0 */
             /* v2.9.0: my achievements (the idempotent unlock check)
                and my Origin progress (chapter facts) — live
                listeners, detached on sign-out below. */
             tpAchRef = db.ref("users/" + uid + "/achievements");
-            tpAchCb = function(snap){ tpAchHeld = snap.val() || {}; tpCheckWordAchievements(); };
+            tpAchCb = function(snap){ var v = snap.val() || {}; tpGone(tpAchHeld, v); tpAchHeld = v; tpCheckWordAchievements(); };
             tpAchRef.on("value", tpAchCb, function(){});
             tpProgressRef = db.ref("users/" + uid + "/originProgress");
             tpProgressLoaded = false;
             tpProgressCb = function(snap){
               var v = snap.val() || {};
+              tpGone(tpProgress.chapters, v.chapters);
               tpMergeFacts(tpProgress, { chapters: v.chapters || {}, blackout: v.blackout || {} });
               tpProgressLoaded = true;
               tpSyncChapterFacts();
             };
             tpProgressRef.on("value", tpProgressCb, function(){});
             tpRecitedRef = statsRef.child("versesMemorised");
-            tpRecitedCb = function(snap){ tpRecited = snap.val() || {}; if (tpProgressLoaded) tpEvaluateChapterAchievements(); };
+            tpRecitedCb = function(snap){ tpGone(tpRecited, snap.val()); tpRecited = snap.val() || {}; if (tpProgressLoaded) tpEvaluateChapterAchievements(); };
             tpRecitedRef.on("value", tpRecitedCb, function(){});
             statsRef.child("wordsRevealed").once("value").then(function(snap){
               var v = snap.val();
@@ -6645,6 +6682,7 @@ init();
               tpCheckWordAchievements();
               if (pending.stats || pending.trackers) scheduleFlush(0);
             }).catch(function(){});
+            });
           } else {
             /* Signed out (or never signed in): drop the account
                listeners and the badge machinery, clear the counter's
@@ -6657,6 +6695,8 @@ init();
             if (tpProgressRef && tpProgressCb) { try { tpProgressRef.off("value", tpProgressCb); } catch(e){} }
             tpProgressRef = null; tpProgressCb = null; tpProgressLoaded = false;
             tpProgress = { chapters: {}, blackout: {} };
+            if (tpFreshRef && tpFreshCb) { try { tpFreshRef.off("value", tpFreshCb); } catch(e){} }
+            tpFreshRef = null; tpFreshCb = null; tpFreshKnown = false; tpFreshAsk++; tpHoldTill = 0;
             if (tpRecitedRef && tpRecitedCb) { try { tpRecitedRef.off("value", tpRecitedCb); } catch(e){} }
             tpRecitedRef = null; tpRecitedCb = null; tpRecited = {};
             badgesDetach();

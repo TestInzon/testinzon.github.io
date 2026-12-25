@@ -1372,6 +1372,14 @@ function rrgAttachUserListeners(){
     const value = snapshot.val();
     if (value){ RRG.profile = value; rrgEmit(); }
   });
+  // The fresh start before Live (fresh.js), heard on an open page: badges can be
+  // earned again here, and a page that shows progress is drawn again from nothing.
+  // A game is left alone: it reads the account's own numbers as it saves.
+  if (window.TPFresh) rrgListen(db.ref("users/" + uid + "/freshStart"), function(snapshot){
+    if (!TPFresh.hear(uid, snapshot.val())) return;
+    RRG._achPending = {};
+    if (!/(stamp|fast-victorious|impostor)\.html$/.test(window.location.pathname)) setTimeout(function(){ window.location.reload(); }, 1500);
+  });
   rrgListen(db.ref("users/" + uid + "/stats"), function(snapshot){
     RRG.stats = snapshot.val();
     rrgEmit();
@@ -5100,6 +5108,7 @@ function rrgThemeAdoptAccount(value){
 async function rrgLoadAccount(user){
   RRG.user = user;
   const db = RRG._db, uid = user.uid;
+  const fresh = window.TPFresh ? TPFresh.check(db, uid) : null;   // fresh.js
   try {
     const profileRef = db.ref("users/" + uid + "/profile");
     const snapshot = await profileRef.once("value");
@@ -5130,6 +5139,7 @@ async function rrgLoadAccount(user){
   } catch(e){
     if (!RRG.profile) RRG.profile = {};
   }
+  await fresh;   // before any copy on this device is offered to the account
   rrgSetPresence();
   rrgAttachUserListeners();
 }

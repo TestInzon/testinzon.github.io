@@ -1,0 +1,87 @@
+/* fresh.js — v2.200.0 · the fresh start before Live
+   ─────────────────────────────────────────────────────────────────
+   The owner, 25 Dec 2026: "before we do go live, let's ensure to reset
+   everyone's achievements", and the saved progress behind them.
+   SWITCHED OFF until that is done: it acts only for an account that holds
+   users/<uid>/freshStart (the moment of the reset, server time in ms).
+   No account has one yet, and one made after the reset never gets one.
+
+   The reset clears the accounts in one go. This file keeps the past from
+   coming back out of a browser: Origin's chapters, words not yet sent,
+   personal bests, a half-played passage. The first time a browser meets the
+   moment, what it kept from before goes, whoever's it is. Whatever carries a
+   later time stays, so nothing earned after the reset is ever cleared. What
+   a guest made stays too, unless an account takes it over (Origin's chapters).
+   A page that stands open hears of it at once (hear), and lets go of what
+   it holds in memory.
+
+     TPFresh.check(db, uid)      before a page uses its copies; a promise
+     TPFresh.hear(uid, value)    the account's freshStart, listened to
+     TPFresh.old(time)           is this from before the reset?           */
+(function(){
+  "use strict";
+  var MET_KEY = "tp_fresh", WAIT_MS = 6000;
+  var known = {}, offset = 0, at = 0, timed = false;
+
+  function moment(v){ return typeof v === "number" && isFinite(v) && v > 0 ? v : 0; }
+  // Times on this device's things are by its own clock: so is the comparison.
+  function old(t){ return !!at && !(moment(t) >= at - offset); }
+  function read(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } }
+  function write(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function each(prefix, f){
+    var ks = [];
+    try { for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (k && k.indexOf(prefix) === 0) ks.push(k); } } catch(e){}
+    ks.forEach(f);
+  }
+  function drop(k){ try { localStorage.removeItem(k); } catch(e){} }
+
+  // Origin's place: the chapters' blanks and reveals go, the reading settings stay.
+  function origin(k){
+    var d = read(k), cut = false;
+    if (!d || typeof d !== "object") return;
+    ["states", "chapters"].forEach(function(f){ if (d[f]){ delete d[f]; cut = true; } });
+    Object.keys(d.s || {}).forEach(function(tk){
+      Object.keys(d.s[tk] || {}).forEach(function(c){ if (old((d.s[tk][c] || {}).a)){ delete d.s[tk][c]; cut = true; } });
+    });
+    if (cut) write(k, d);
+  }
+  function clean(){
+    origin("thirteenPages"); origin("heavenlyExamBuddy");
+    each("tpWordsPending", function(k){ var o = read(k); if (o && typeof o.owner === "string" && o.owner !== "guest" && old(o.at)) drop(k); });
+    each("tpWordsRevealed:", function(k){ if (k !== "tpWordsRevealed:guest") drop(k); });
+    each("tp_pb|", function(k){ if (old((read(k) || {}).at)) drop(k); });
+    var half = read("stWholeKeep"); if (half && half.o && old(half.at)) drop("stWholeKeep");
+    each("rrgAccountCache", function(k){ var c = read(k); if (c && c.stats && old(c.savedAt)){ c.stats = null; write(k, c); } });
+    try { localStorage.setItem(MET_KEY, String(at)); } catch(e){}
+  }
+  function met(){ try { return Number(localStorage.getItem(MET_KEY)) || 0; } catch(e){ return 0; } }
+
+  window.TPFresh = {
+    // Resolves to the moment if something had to be cleaned here, else 0.
+    check: function(db, uid){
+      if (!timed){ timed = true; try { db.ref(".info/serverTimeOffset").on("value", function(s){ offset = Number(s.val()) || 0; }); } catch(e){} }
+      var asked, late = false;
+      try { asked = db.ref("users/" + uid + "/freshStart").once("value"); } catch(e){ return Promise.resolve(0); }
+      asked = asked.then(function(s){
+        if (late) return 0;   // the page went on without the answer: hear() has it now
+        var t = known[uid] = moment(s.val());
+        if (!t) return 0;
+        at = t;
+        if (met() === t) return 0;
+        clean();
+        return t;
+      }).catch(function(){ return 0; });
+      return Promise.race([asked, new Promise(function(r){ setTimeout(function(){ late = true; r(0); }, WAIT_MS); })]);
+    },
+    // True when the reset has just happened under this page.
+    hear: function(uid, value){
+      var t = moment(value);
+      if (!t || known[uid] === t) return false;
+      var news = known[uid] === 0 || met() !== t;
+      known[uid] = t; at = t;
+      if (news) clean();
+      return news;
+    },
+    old: old, clean: clean
+  };
+})();

@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.200.0] — 2026-12-25 AEDT — The fresh start before Live, ready and switched off
+
+**Status: 🚀 DEPLOYED to Test, SWITCHED OFF** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: "before we do go live, let's ensure to reset everyone's achievements", and yes to clearing the saved progress behind them. **Files:** fresh.js (NEW, on every page with a sign-in), origin.html, app-common.js, stamp.html, fast-victorious.html, tests/check-v22000.js (NEW), check-v2-scripts.js, check-v21730.js, check-v2480.js. No words on screen, so nothing to translate. No Firebase change.
+
+- **Nothing changes for anybody now.** No badge and no progress has been cleared. This only prepares the day; the reset itself is run by hand, on the owner's yes.
+- **Why it is needed:** a browser keeps copies: Origin's chapters, words not yet sent, personal bests, a half-played passage. On a private copy, clearing only the accounts brought six old badges back within seconds from an open Origin page.
+- **How:** the reset will mark each account with its moment (users/<uid>/freshStart). A browser that meets the mark lets go, once, of what it kept from before that moment. A page that stands open hears of it at once. No mark, no action; an account made after the reset never gets one.
+- **Nothing new is ever lost:** chapters, unsent words and bests now carry the time they were made on, corrected for a device whose clock is wrong. Anything later than the reset stays, a guest's chapter that joins an account included.
+- **Origin asks first:** it offers its copies to the account only once it has the answer.
+- **The check** also stops a new kind of account data from being forgotten: each must be sorted into "goes" or "stays".
+
 ## 🚀 [2.198.0] — 2026-12-25 AEDT — Signing up sends no email; it shows your address back instead
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: the confirmation landed in spam again, under the new name too, and nobody needs it to play. **Files:** index.html, account.html, app-common.js, app.css, tests/limits.js, tests/check-v21980.js (new), check-v21190.js, check-v21770.js. EN + KO. No Firebase change.
