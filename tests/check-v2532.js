@@ -30,6 +30,26 @@ check("F&V Korean: the owner's original kept byte for byte", fs.existsSync(origK
 const sk = fs.existsSync(optKo) && webpSize(optKo);
 check("F&V Korean: optimised copy 1280x720 under 400 KB", sk && sk[0] === 1280 && sk[1] === 720 && fs.statSync(optKo).size < 400 * 1024);
 check("F&V: the retired running-animals art is gone and nothing asks for it", !fs.existsSync(path.join(root, "assets/backdrops/bg-fv.webp")) && !/bg-fv\.webp/.test(css));
+// v2.184.0 (the owner: "a background photo" for Impostor): a moonlit village, English and Korean.
+[["en", "5134a22a"], ["ko", "354f75f1"]].forEach(([l, sha]) => {
+  const o = path.join(root, "assets/backdrops/source/bg-impostor-" + l + "-original.webp"), f = path.join(root, "assets/backdrops/bg-impostor-" + l + ".webp"), z = fs.existsSync(f) && webpSize(f);
+  check("Impostor " + l + ": the full-size drawing is kept", fs.existsSync(o) && crypto.createHash("sha256").update(fs.readFileSync(o)).digest("hex").startsWith(sha));
+  check("Impostor " + l + ": optimised copy 1280x720 under 250 KB", z && z[0] === 1280 && z[1] === 720 && fs.statSync(f).size < 250 * 1024);
+});
+check("Impostor: Korean by default, every other language the English", /\nbody\.imp-page \.game-bg\{ background-image:url\("assets\/backdrops\/bg-impostor-ko\.webp"\); \}/.test(css) && /html:not\(\[lang\^="ko"\]\) body\.imp-page \.game-bg\{ background-image:url\("assets\/backdrops\/bg-impostor-en\.webp"\); \}/.test(css));
+const imp = fs.readFileSync(path.join(root, "impostor.html"), "utf8"), cine = fs.readFileSync(path.join(root, "impostor-cine.css"), "utf8");
+check("Impostor sets <html lang> before first paint and has the backdrop", /if \(v === "ko"\) document\.documentElement\.setAttribute\("lang", "ko"\);/.test(imp) && /<div class="game-bg" aria-hidden="true">/.test(imp));
+check("Impostor: nothing paints over its picture (no background shorthand; the wash is a see-through one)", !/body\.imp-page \.game-bg\{[^}]*background:/.test(cine) && [...cine.matchAll(/\.imp-page \.game-bg::after\{([^}]*)\}/g)].every(m => /^ background:linear-gradient\((180deg|rgba\([\d,.]+\)|[\d%, ])+\); $/.test(m[1])));
+// On no shape of screen is a face cut in two. Faces, in the 1280x720 picture (left, right): Lumi, Koda, Kiki, Roo.
+const FACES = [[88, 222], [332, 492], [748, 868], [1030, 1140]], cutAt = [];
+const parts = [...cine.matchAll(/@media ([^{]*aspect-ratio[^{]*)\{ body\.imp-page \.game-bg\{([^}]*)\}/g)].map(m => ({ lo: +(m[1].match(/min-aspect-ratio:(\d+)/) || [0, 0])[1] / 100, hi: +(m[1].match(/max-aspect-ratio:(\d+)/) || [0, 999])[1] / 100, size: +(m[2].match(/background-size:auto (\d+)lvh/) || [0, 100])[1] / 100, pos: m[2].match(/background-position:(\S+)/)[1] }));
+for (let ar = 0.42; ar < 3; ar += 0.005){
+  const r = parts.filter(p => ar >= p.lo && ar <= p.hi).pop(), k = Math.max((r ? r.size : 1), r && r.size > 1 ? 0 : ar * 720 / 1280), seen = ar * 720 / k;   // k: how much larger than "as high as the screen"
+  const from = !r ? (1280 - seen) / 2 : /lvh/.test(r.pos) ? -parseFloat(r.pos) * 7.2 / k : (1280 - seen) * parseFloat(r.pos) / 100, to = from + seen;
+  if (from < -1 || to > 1281 || FACES.some(([a, b]) => (from > a && from < b) || (to > a && to < b))) cutAt.push(ar.toFixed(3));
+}
+check("Impostor: seven shapes of screen have their own part of the picture", parts.length === 7);
+check("Impostor: no face is cut on any shape of screen (" + cutAt.join(", ") + ")", !cutAt.length);
 // Guard: every backdrop app.css asks for exists, and every backdrop on disk is used (no broken or orphaned art).
 const asked = [...css.matchAll(/assets\/backdrops\/([\w.-]+\.webp)/g)].map(m => m[1]);
 const onDisk = fs.readdirSync(path.join(root, "assets/backdrops")).filter(f => f.endsWith(".webp"));

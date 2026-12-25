@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.184.0] — 2026-12-25 AEDT — Impostor has its own background: a moonlit village
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: Impostor needs "a background photo"; then, on the draft, the koala's moustache off, both his eyes the same way, and the wolf's arm kept but "more obvious that he's going shh". **Files:** assets/backdrops/ (four new), app.css, impostor-cine.css, tests/check-v2532.js. No Firebase change.
+
+- **New:** behind Impostor stand Lumi, Koda, Kiki and Roo with lanterns in a village at night, each eyeing the next, while the shadow of the wolf on the wall holds a finger to its lips. SHH... and WHO? in English, 쉿... and 누구? in Korean; the rest of the picture is the same in both. None of the four is marked as the impostor.
+- **New:** every shape of screen shows a part where no face is cut in two; the check measures it from narrow phones to very wide screens. 160 KB each, less than half of the other games' pictures.
+- The film and the 3D places keep their own backgrounds.
+
 ## 🚀 [2.182.0] — 2026-12-25 AEDT — Busy times: when 25, 50, 75 and 100 places are taken
 
 **Status: 🚀 DEPLOYED to Test** (revert point: v2.181.0). **Asked by:** the owner, 25 Dec 2026: to "check for patterns when the 100 limit is being hit", with "the time and date", and nothing sent. **Files:** tally.js (NEW), busy.html (NEW), conn.js, database.rules.json, every page's script tag, tests/check-v21820.js (NEW), check-v2-scripts, limits.js, visits.js. EN + KO.

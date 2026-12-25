@@ -206,10 +206,23 @@ body.imp-page #lobbyPanel .imp-set-name{ color:var(--ink); font-weight:700; }
   .imp-seat.done, .imp-spot .cine-in, .cine-mood, #impClueRow.cine-spot, #impClueList li.cine-land, .cine-pop, .cine-rise .imp-res-list li{ animation:none !important; }
 }
 
-/* v2.141.0: the frame of the other two games around Impostor. Its stage is
-   the film's own midnight blue (no new picture). */
-body.imp-page .game-bg{ background:radial-gradient(circle at 50% 34%, #1B4688 0%, #0B1F47 46%, #040B1C 100%); }
-body.imp-page .game-bg::after{ opacity:0; }
+/* v2.141.0: the frame of the other two games around Impostor.
+   v2.184.0: its own picture behind it (app.css names the two files). The
+   picture is wide and four friends stand across it, so each shape of
+   screen gets the part where no face is cut in two: a phone sees Roo and
+   WHO?, a tablet the wolf and Kiki, a square window Koda to Kiki. 1lvh of
+   screen is 7.2 px of the picture, times the size. check-v2532 measures
+   it on every shape. */
+body.imp-page .game-bg{ background-color:#0B1433; }
+@media (max-aspect-ratio:57/100){ body.imp-page .game-bg{ background-position:100% 35%; } }
+/* on a phone the game's name stands over WHO?: the sky goes darker there */
+@media (max-aspect-ratio:57/100){ body.imp-page .game-bg::after, html[data-theme] body.imp-page .game-bg::after{ background:linear-gradient(180deg, rgba(5,9,22,.8) 0%, rgba(5,9,22,.7) 17%, rgba(5,9,22,.2) 36%, rgba(5,9,22,.3) 60%, rgba(5,9,22,.72) 100%); } }
+@media (min-aspect-ratio:57/100) and (max-aspect-ratio:74/100){ body.imp-page .game-bg{ background-position:-68.7lvh 35%; } }
+@media (min-aspect-ratio:74/100) and (max-aspect-ratio:87/100){ body.imp-page .game-bg{ background-size:auto 118lvh; background-position:-81lvh 35%; } }
+@media (min-aspect-ratio:87/100) and (max-aspect-ratio:106/100){ body.imp-page .game-bg{ background-position:-36.4lvh 35%; } }
+@media (min-aspect-ratio:106/100) and (max-aspect-ratio:124/100){ body.imp-page .game-bg{ background-size:auto 118lvh; background-position:-42.9lvh 35%; } }
+@media (min-aspect-ratio:124/100) and (max-aspect-ratio:142/100){ body.imp-page .game-bg{ background-position:0 35%; } }
+@media (min-aspect-ratio:142/100) and (max-aspect-ratio:156/100){ body.imp-page .game-bg{ background-size:auto 110lvh; background-position:0 35%; } }
 body.imp-page:has(#stageRoot:is([data-stage="pregame"], [data-stage="round"])) #sdHero{ display:none; }
 body.imp-page #impSetupPanel{ max-width:720px; margin:0 auto; }
 body.imp-page #joinFirst #impStatus{ margin:8px 0 0; }

@@ -2341,6 +2341,7 @@ body.game-page .game-bg{ position:fixed; inset:0; z-index:-2; pointer-events:non
    English art; the old running-animals file is retired. */
 body.fv-page .game-bg{ background-image:url("assets/backdrops/bg-fv-ko.webp"); }
 body.stamp-page .game-bg{ background-image:url("assets/backdrops/bg-stamp.webp"); }
+body.imp-page .game-bg{ background-image:url("assets/backdrops/bg-impostor-ko.webp"); }
 /* v2.53.2 (the owner, 23 Dec 2026: "Stamp the Word English Game Background",
    "when english version"): the same scene with English sound words
    (BANG! BANG! / RUMBLE!) whenever the game is in English. Korean
@@ -2351,6 +2352,10 @@ html:not([lang^="ko"]) body.stamp-page .game-bg{ background-image:url("assets/ba
 /* v2.53.4 (the owner: "fast and victorious background for english"): the same
    rule for Fast & Victorious. */
 html:not([lang^="ko"]) body.fv-page .game-bg{ background-image:url("assets/backdrops/bg-fv-en.webp"); }
+/* v2.184.0 (the owner: "we need to make ... a background photo" for
+   Impostor): a moonlit village, SHH... / WHO? and 쉿... / 누구?, by the
+   same rule. Which part shows on which screen: impostor-cine.css. */
+html:not([lang^="ko"]) body.imp-page .game-bg{ background-image:url("assets/backdrops/bg-impostor-en.webp"); }
 body.game-page .game-bg::after{ content:""; position:absolute; inset:0; background:var(--paper); opacity:.85; }
 html[data-theme="dark"] body.game-page .game-bg::after{ opacity:.88; }
 @keyframes gameBgIn{ from{ opacity:0; } to{ opacity:1; } }
