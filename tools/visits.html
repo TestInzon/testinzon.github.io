@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!-- For us only (v2.169.0): opens every page of the site in turn, in a small
      second window, and lists the visit each one sent and GoatCounter's answer.
-     Reads the browser's own record of the page's requests. Not linked. -->
+     Listens in on the page's own requests: the browser's record leaves out
+     requests that may outlive a page (keepalive), as ours do. Not linked. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -46,6 +47,14 @@ function look(w){
   try { skip = w.localStorage.getItem("skipgc") === "t" ? ", this browser is left out of the count" : ""; } catch(e){}
   return (file ? file.name.split("?")[1] : "no visits.js: an older copy") + ", " + w.document.visibilityState + (w.tpVisit ? "" : ", not counted") + (w.navigator.webdriver ? ", robot" : "") + skip;
 }
+function listen(w, seen){
+  var real = w.fetch;
+  w.fetch = function(u){
+    var asked = real.apply(w, arguments), name = String(u && u.url || u);
+    if (/goatcounter|zgo\.at/.test(name)){ seen[name] = "none"; asked.then(function(a){ seen[name] = a.status; }, function(e){ seen[name] = String(e); }); }
+    return asked;
+  };
+}
 document.getElementById("go").addEventListener("click", async function(){
   var w = window.open("about:blank", "tpVisitsWatch", "width=420,height=760"), say = document.getElementById("s"), body = document.getElementById("t");
   if (!w){ say.textContent = "The browser stopped the second window."; return; }
@@ -55,9 +64,11 @@ document.getElementById("go").addEventListener("click", async function(){
     var seen = {}, page = "";
     w.location.replace("about:blank"); await wait(300);
     w.location.replace(new URL("../" + LIST[i], location.href).href);
-    for (var n = 0; n < 32; n++){   // eight seconds, whatever page it ends on
-      await wait(250);
-      try { w.performance.getEntriesByType("resource").forEach(function(e){ if (/goatcounter|zgo\.at/.test(e.name)) seen[e.name] = e.responseStatus; }); page = look(w); } catch(e){ page = String(e); }
+    for (var until = Date.now() + 8000, heard = null; Date.now() < until;){   // eight seconds, whatever page it ends on
+      try { if (w.location.href !== "about:blank" && w.document !== heard){ heard = w.document; listen(w, seen); } } catch(e){}
+      await wait(heard && heard.readyState === "complete" ? 250 : 4);
+      if (!heard || heard.readyState !== "complete") continue;
+      try { w.performance.getEntriesByType("resource").forEach(function(e){ if (/goatcounter|zgo\.at/.test(e.name)) if (!(e.name in seen)) seen[e.name] = e.responseStatus; }); page = look(w); } catch(e){ page = String(e); }
     }
     var keys = Object.keys(seen), tr = document.createElement("tr");
     [LIST[i], keys.length, keys.map(decodeURIComponent).join("  +  ") || "nothing", keys.map(function(k){ return seen[k] || "none"; }).join(", "), page].forEach(function(x){ var td = document.createElement("td"); td.textContent = x; tr.appendChild(td); });
