@@ -743,10 +743,15 @@ function rvMarksHTML(targetTokens, grade){
 // first in case another tab reviewed. Signed in: a transaction on that
 // one verse's record; if it fails, the card says so and the verse stays
 // as it was on the server, so it simply comes back.
+// v2.358.0: answered today already, in another tab or on another device: that
+// answer stands. The second one used to move the verse up once more, so it
+// came back in 7 days after one good day in place of 3.
+function rvAnswered(r, today){ return !!r && typeof r.d === "number" && r.d > today && !!r.t && rvDay(r.t) === today; }
 function rvSave(key, ok, tr){
   var today = rvDay(Date.now()), now = Date.now();
   if (!RRG.user){
     rv.store = rvGuestLoad();
+    if (rvAnswered(rv.store.r[key], today)) return rv.store.r[key];
     var rg = rvApply(rv.store, key, ok, today, now, tr);
     rvGuestSave(rv.store);
     if (window.TPBell) TPBell.dues(rv.store);
@@ -758,6 +763,7 @@ function rvSave(key, ok, tr){
   try {
     rvStatsRef(uid).child("review/" + key).transaction(function(cur){
       var one = rvEmpty();
+      if (rvAnswered(cur, today)) return cur;
       if (cur && typeof cur === "object") one.r[key] = cur;
       return rvApply(one, key, ok, today, now, tr);
     }).then(function(res){

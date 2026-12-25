@@ -54,7 +54,7 @@ check("writes under users/<uid> are still the owner's only", rules[".write"].ind
   c.adopt("music", null); c.adopt("sfx", "junk");
   check("a missing or malformed account value changes nothing", ls.rrgMusicEnabled === "0" && ls.tpSfxVol === "0.3");
 }
-check("hub listens to prefs/music and prefs/sfx on sign-in", /prefs\/music"\), function\(snapshot\)\{ rrgSoundAdoptAccount\("music"/.test(app) && /prefs\/sfx"\), function\(snapshot\)\{ rrgSoundAdoptAccount\("sfx"/.test(app));
+check("hub listens to prefs/music and prefs/sfx on sign-in", /prefs\/music"\), function\(snapshot\)\{ if \(!rrgPrefOwed\("music", snapshot\.val\(\)\)\) rrgSoundAdoptAccount\("music"/.test(app) && /prefs\/sfx"\), function\(snapshot\)\{ if \(!rrgPrefOwed\("sfx", snapshot\.val\(\)\)\) rrgSoundAdoptAccount\("sfx"/.test(app));
 
 // ── sfx.js: saves, but never writes back what came from the account ──
 {
@@ -70,7 +70,7 @@ check("hub listens to prefs/music and prefs/sfx on sign-in", /prefs\/music"\), f
 }
 
 // ── Origin's half ──
-check("Origin saves through tpSavePref to users/<uid>/prefs/<key>", /window\.tpSavePref = function\(key, value\)\{\s*if \(uid && window\.firebase\) \{ try \{ tpDB\(\)\.ref\("users\/" \+ uid \+ "\/prefs\/" \+ key\)\.set\(value\)/.test(org));
+check("Origin saves through tpSavePref to users/<uid>/prefs/<key>", /window\.tpSavePref = function\(key, value\)\{\s*TPSeat\.owe\(key, value\);[^\n]*\n\s*if \(uid && window\.firebase\) \{ try \{ tpDB\(\)\.ref\("users\/" \+ uid \+ "\/prefs\/" \+ key\)\.set\(value\)/.test(org));
 check("Origin's music switch saves the music choice", /ppMusicEnabled[\s\S]{0,300}window\.tpSavePref\("music", tpMusicPrefNow\(\)\)/.test(org));
 check("Origin adopts music and sound on sign-in, beside theme and language", /tpAdoptAccountLang\(\);\s*tpAdoptAccountSound\(\);/.test(org) && /prefs\/music"\)\.once\("value"\)/.test(org) && /prefs\/sfx"\)\.once\("value"\)[\s\S]{0,400}TPSfx\.set\(patch, true\)/.test(org));
 

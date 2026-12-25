@@ -62,7 +62,7 @@ Object.keys(GAMES).forEach(g => {
 ["fast-victorious.html", "stamp.html"].forEach(f => check(f + " says when not: counts, rounds, films, podium, between rounds", /__tpPrizeWait = function\(\)\{\n  const d = mpDeriveStage\(\), p = musicPart\(\);\n  return p\.scene !== "calm" \|\| p\.behind \|\| d\.stage === "holding" \|\| \(d\.stage === "results" && d\.beat === "beat"\);/.test(read(f))));
 { const s = read("impostor-cine.js"), i = s.indexOf("__tpPrizeWait = function"), f = s.slice(i, s.indexOf("\n  };", i)); check("Impostor says when not, from what everybody sees and never from a role", i > 0 && /phase !== "results"/.test(f) && !/role|impostorId|myReveal|deal/.test(f)); }
 check("the achievement on its way is counted up and down", (app.match(/_achOnWay\+\+/g) || []).length === 1 && (app.match(/_achOnWay--/g) || []).length === 3);
-check("nothing on the account: nothing kept here, and nothing sent back", /if \(v == null\)\{ rrgPrefSetLocal\("backdrop", \{\}\); \} else rrgPrefAdopt\("backdrop", v\);/.test(app));
+check("nothing on the account: nothing kept here, and nothing sent back", /if \(v == null && !rrgPrefOwed\("backdrop", v\)\)\{ rrgPrefSetLocal\("backdrop", \{\}\); \} else if \(v != null\) rrgPrefAdopt\("backdrop", v\);/.test(app));
 check("the fresh start before Live clears the device's pick", /drop\("tp_acct_backdrop"\)/.test(read("fresh.js")));
 // Pages and words
 ["home.html", "profile.html", "settings.html"].concat(Object.values(GAMES)).forEach(f => { const h = read(f); check(f + " loads both files before app-common.js", /backdrop\.css\?v=/.test(h) && h.indexOf('src="backdrop.js') > 0 && h.indexOf('src="backdrop.js') < h.indexOf('src="app-common.js')); });

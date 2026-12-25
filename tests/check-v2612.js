@@ -73,7 +73,7 @@ const pieces = [
 check("found the language engine pieces", /rrgLangDrawn/.test(pieces) && /addEventListener\("storage"/.test(pieces) && /RRG\.setLang/.test(pieces));
 function engine(){
   const store = {}; const events = []; const listeners = {};
-  const ctx = { RRG: { user: null }, rrgLangHeldAs: null, rrgEmit(){}, langSyncControls(){}, rrgApplyI18n(){ ctx.applied++; }, applied: 0,
+  const ctx = { RRG: { user: null }, rrgLangHeldAs: null, rrgSavePref(){}, rrgEmit(){}, langSyncControls(){}, rrgApplyI18n(){ ctx.applied++; }, applied: 0,
     CustomEvent: function(type, o){ this.type = type; this.detail = o.detail; },
     document: { documentElement: { setAttribute(){}, getAttribute(){ return null; } }, dispatchEvent(e){ events.push(e.detail.lang); } },
     window: { localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } }, navigator: { language: "en-AU" },

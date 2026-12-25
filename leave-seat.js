@@ -39,8 +39,9 @@
     // invites on their way in or out, the passage they came to study, a guest on the way to an account (this tab)
     tab: ["rrgCreateInvite", "rrgJoinInvite", "tpStudyPassage", "tpStampPractice", "rrgCementGuest", "rrgNoAutoHome"],
     // the device: the invites they sent, a half-made Google link, switches whose account copy comes back on sign-in, and which 3D pictures they saw locked, and what the bell has shown them
-    device: ["tp_app_seat", "rrgSentInvites", "rrgPendingGoogleLink", "tp_show_achievements", "tp_show_status", "tp_device_notifications", "tp_bd_grey", "tp_bell", "tp_bell_due"]
+    device: ["tp_app_seat", "rrgSentInvites", "rrgPendingGoogleLink", "tp_show_achievements", "tp_show_status", "tp_device_notifications", "tp_owed", "tp_bd_grey", "tp_bell", "tp_bell_due"]
   };
+  // A choice made here that the account has not confirmed yet (OWED below) is theirs too.
   // Copies of what the account keeps: "tp_of|<name>" says whose each is.
   var COPIES = { fvBest: ["tp_pb|*"], "*": ["tp_acct_{}"] };
   var ORIGIN = "thirteenPages";   // Origin's reading place says whose it is itself (o)
@@ -113,6 +114,35 @@
     var me = who(), was = get(OF + name);
     if (was && was !== me) copies(function(uid){ return uid === was; });
     put(OF + name, me);
+  }
+  // ── Chosen here, not yet in the account ──
+  // "The account's copy wins" took a choice back whenever the account hadn't
+  // heard of it: a theme picked while the account was still loading (5 of 5), a
+  // game's setting changed just before leaving the page (7 of 8), blanks opened
+  // in Origin's last two seconds. So each choice is noted here until the account
+  // confirms it, and for an hour the note wins over an older copy.
+  var OWED = "tp_owed", OWED_MS = 3600000;
+  function plain(v){   // the database gives keys back sorted, and leaves out what is empty
+    if (v === null || v === undefined || typeof v !== "object") return v === undefined ? null : v;
+    if (Array.isArray(v)) return v.map(plain);
+    var o = {}; Object.keys(v).sort().forEach(function(k){ var x = plain(v[k]); if (x !== null && !(typeof x === "object" && !Object.keys(x).length)) o[k] = x; });
+    return o;
+  }
+  function same(a, b){ return JSON.stringify(plain(a)) === JSON.stringify(plain(b)); }
+  function owe(key, value){
+    var me = who(); if (!me) return;   // a guest's choices stay on the device
+    var m = json(OWED) || {};
+    Object.keys(m).forEach(function(k){ if (!m[k] || Date.now() - m[k].at > 24 * OWED_MS) delete m[k]; });
+    m[key] = { v: value, u: me, at: Date.now() };
+    put(OWED, JSON.stringify(m));
+  }
+  function owed(key, ms){
+    var m = json(OWED), o = m && m[key];
+    return o && o.u === who() && Math.abs(Date.now() - o.at) < (ms || OWED_MS) ? o : null;
+  }
+  function paid(key, value){
+    var m = json(OWED); if (!m || !m[key] || (value !== undefined && !same(m[key].v, value))) return;
+    delete m[key]; put(OWED, Object.keys(m).length ? JSON.stringify(m) : "");
   }
   function forget(uid, why){
     drop(sessionStorage, THEIRS.room);
@@ -242,7 +272,8 @@
     var u = auth && auth.currentUser, left = seen && seen.token ? expires(seen.token) - Date.now() : Infinity;
     if (!u || (!now && left > 4 * 60000)) return Promise.resolve(false);
     return u.getIdToken(true).then(function(){ return false; }, function(e){
-      if (["auth/user-disabled", "auth/user-token-expired"].indexOf(e && e.code) < 0 || auth.currentUser !== u) return false;
+      // user-not-found, invalid-refresh-token: the account was deleted on another device
+      if (["auth/user-disabled", "auth/user-token-expired", "auth/user-not-found", "auth/invalid-refresh-token", "auth/invalid-user-token"].indexOf(e && e.code) < 0 || auth.currentUser !== u) return false;
       return auth.signOut().then(function(){ return true; });
     });
   }
@@ -274,6 +305,7 @@
     },
     page: function(o){ page = o; },
     leave: leave, mine: mine, who: who, settled: settled, claim: claim, clear: clear,
+    owe: owe, owed: owed, paid: paid, same: same,
     leaving: function(){ return onWay; },   // a seat being given up: the page moves on after it
     ofOther: function(name){ var w = get(OF + name); return !!w && w !== who(); },
     shows: function(){ return !!mine(); },

@@ -35,7 +35,7 @@ const app = read("app-common.js"), fv = read("fast-victorious.html"), st = read(
     lsGet: k => (k in ls ? ls[k] : null), lsSet: (k, v) => { ls[k] = v; },
     LANG_KEY: "tp_lang", LANG_VALUES: ["en", "ko"],
     STR: { "lang.heldNote": { en: "You can change language after this round.", ko: "이번 라운드가 끝나면 언어를 바꿀 수 있어요." }, "lang.label": { en: "Language", ko: "언어" } },
-    RRG: { user: null, toast: m => toasts.push(m) }, rrgEmit(){}, rrgApplyI18n(){}
+    RRG: { user: null, toast: m => toasts.push(m) }, rrgSavePref(){}, rrgEmit(){}, rrgApplyI18n(){}
   };
   const i0 = app.indexOf("var rrgLangHeldAs = null;");
   const src = "var rrgLangHeldAs = null;\n" + fn(app, "langPref") + "\n" +

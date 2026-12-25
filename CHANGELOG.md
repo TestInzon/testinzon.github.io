@@ -14,6 +14,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.358.0] — 2026-12-26 AEDT — What you did stays done: Origin, settings, accounts
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: a stress test of "everything else we haven't done". **Files:** app-common.js, origin.html, leave-seat.js, review.js, home.html, fresh.js, tests/check-v23580.js. No Firebase change.
+
+- Origin joins the progress of your devices chapter by chapter, and a touch alone no longer changes anything.
+- Words opened in Origin in the last two seconds before leaving the page stay open (before, 8 of 8 times they were hidden again).
+- Dark or light, language, sound and a game's settings stay as chosen, also when chosen before the account has loaded or just before leaving (before, 5 of 5 and 7 of 8 times they went back).
+- "Delete my account" asks for a fresh sign-in first and clears after. It used to clear everything and then say "sign in again first".
+- An account deleted on one device is signed out on the others too.
+- Signing out works without a connection. It used to wait for ever.
+- Saving a profile and friend requests say so at once when you are offline, in place of standing still.
+- A new account starts with the look, language and sound chosen as a guest.
+- With a hundred friends the Friends page does a third of the work it did on a slow phone.
+- Pressing Join twice on an Impostor invite no longer opens Fast & Victorious.
+- A cancelled friend request says so truthfully if the other person had just said yes, and a friend you remove takes their invites along.
+- A verse answered in two tabs on one day moves up once, not twice.
+- Two devices renamed at the same moment no longer keep both names taken.
+- **Why:** "the account's copy wins on sign-in" had no way to know that a newer choice stood on this device. Every choice is now noted on the device until the account confirms it (leave-seat.js, "Chosen here").
+
 ## 🚀 [2.357.0] — 2026-12-26 AEDT — The 13 stands in the middle of every icon, and a tip for an icon without the browser's logo
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "For the logos, if it can actually prioritise putting 13 in the middle"; "can the webapp installations hide the browser icon on it?", and on the question whether Settings should tell people: "Yes, add the tip". **Follows:** 2.321.0. **Files:** tools/build-app-icons.py, assets/homescreen/*.png, assets/favicon.svg, favicon.ico, favicon-192.png, the eight manifests, homescreen.js, settings.html, app-common.js, app.css, origin.html, the icon lines in every page, tests/check-v22950.js, check-v22050.js.

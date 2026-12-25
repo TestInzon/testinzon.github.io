@@ -47,7 +47,7 @@ function hub(){
     JSON, Array, String, Object
   };
   const src = app.slice(app.indexOf("const RRG_PREF_WATCH"), app.indexOf("// The account's stored music / sound-effect choices"));
-  vm.runInNewContext(src + "\n" + fn(app, "rrgSavePref") + ";this.W=RRG_PREF_WATCH;this.mem=rrgSetupMemory;this.get=rrgPrefGet;this.attach=rrgPrefAttachAll;", c);
+  vm.runInNewContext(src + "\n" + fn(app, "rrgSavePref") + "\n" + fn(app, "rrgPrefOwed") + ";this.W=RRG_PREF_WATCH;this.mem=rrgSetupMemory;this.get=rrgPrefGet;this.attach=rrgPrefAttachAll;", c);
   return { c, ls, writes };
 }
 {
@@ -136,7 +136,7 @@ check("a new best is saved to the account", /localStorage\.setItem\(pbKey,[^\n]*
 }
 check("Origin saves to the account after every save on the device", /localStorage\.setItem\('thirteenPages',JSON\.stringify\(d\)\);\n[^\n]*\n\s*if\(window\.tpOriginSync\)window\.tpOriginSync\(d\);/.test(org));
 check("Origin adopts the account copy on sign-in", /tpAdoptAccountOrigin\(\);  \/\* v2\.68\.0 \*\//.test(org));
-check("Origin keeps what the reader changed on this visit", /if \(!v \|\| !v\.set \|\| tpOrgTouched\)/.test(org));
+check("Origin keeps what the reader changed on this visit", /owes\.forEach\(function\(k\)\{/.test(org) && /if \(!v \|\| !v\.set\)/.test(org));
 check("Origin redraws from the adopted copy", /window\.tpOriginReapply=function\(\)\{/.test(org) && /buildAllChapters\(\);\n  positionTrack\(\);updateArrows\(\);updateNav\(\);\n\};/.test(org));
 
 // ── Settings says what follows the account ──

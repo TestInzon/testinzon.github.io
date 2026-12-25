@@ -640,8 +640,25 @@ function musicPrefSet(patch){
 // v2.65.0: write one account preference (users/<uid>/prefs/<key>);
 // a guest's choices stay on the device. Called at run time only, so
 // it may name RRG although it sits above the declaration.
+// v2.358.0: noted on the device until the account has confirmed it, also while
+// the account is still loading (leave-seat.js, "Chosen here").
 function rrgSavePref(key, value){
-  try { if (typeof RRG !== "undefined" && RRG.user && RRG._db) RRG._db.ref("users/" + RRG.user.uid + "/prefs/" + key).set(value).catch(function(){}); } catch(e){}
+  try { if (typeof TPSeat !== "undefined") TPSeat.owe(key, value); } catch(e){}
+  try {
+    if (typeof RRG === "undefined" || !RRG.user || !RRG._db) return;
+    const onWay = rrgSavePref.onWay = rrgSavePref.onWay || {}, mark = onWay[key] = {};
+    const done = function(ok){ if (onWay[key] === mark) delete onWay[key]; if (ok && typeof TPSeat !== "undefined") TPSeat.paid(key, value); };
+    RRG._db.ref("users/" + RRG.user.uid + "/prefs/" + key).set(value).then(function(){ done(true); }, function(){ done(false); });
+  } catch(e){}
+}
+// The account has just said what it holds for key. True = a newer choice made
+// on this device hadn't reached it: that one stands, and is sent now.
+function rrgPrefOwed(key, value){
+  const o = typeof TPSeat !== "undefined" ? TPSeat.owed(key) : null, onWay = rrgSavePref.onWay || {};
+  if (!o) return false;
+  if (TPSeat.same(o.v, value)){ if (!onWay[key]) TPSeat.paid(key); return false; }
+  if (!onWay[key]) rrgSavePref(key, o.v);
+  return true;
 }
 // ── Choices that follow a signed-in player (v2.68.0) ──
 // The owner, 23 Dec 2026: "the user's settings and account preferences
@@ -684,6 +701,7 @@ function rrgPrefAttachAll(db, uid){
 // the device's copy (a player's first sign-in keeps their setup).
 function rrgPrefAdopt(key, value){
   if (typeof TPSeat !== "undefined") TPSeat.claim(key);   // v2.173.0: never another account's copy
+  if (rrgPrefOwed(key, value)) return false;
   if (value == null){
     const local = rrgPrefGet(key, null);
     if (local != null) rrgSavePref(key, local);
@@ -704,7 +722,7 @@ rrgWatchPref("appIcon", function(v){ rrgPrefAdopt("appIcon", v); if (window.TPHo
 rrgWatchPref("backdrop", function(v){
   // Nothing on the account means nothing here either: a guest earns no picture,
   // so a copy left on the device is from before the badges were cleared.
-  if (v == null){ rrgPrefSetLocal("backdrop", {}); } else rrgPrefAdopt("backdrop", v);
+  if (v == null && !rrgPrefOwed("backdrop", v)){ rrgPrefSetLocal("backdrop", {}); } else if (v != null) rrgPrefAdopt("backdrop", v);
   if (window.TPBackdrop) TPBackdrop.hear(rrgPrefWatchUid);
 });
 // The last game setup on a game's Choose stage (v2.68.0). opts:
@@ -716,15 +734,19 @@ rrgWatchPref("backdrop", function(v){
 // arrives unless the player has already changed something on this
 // visit.
 function rrgSetupMemory(key, opts){
-  let applying = false, touched = false, timer = null;
+  let applying = false, touched = false, timer = null, waiting = null;
   function save(){
     const v = opts.read(); if (!v) return;
     rrgPrefSetLocal(key, v);
+    if (typeof TPSeat !== "undefined") TPSeat.owe(key, v);
+    waiting = v;
     if (timer) clearTimeout(timer);
     // v2.94.4: what the player set, not what the controls hold when the timer
     // fires: a random draw in between saved the drawn verses as their pick.
-    timer = setTimeout(function(){ timer = null; rrgSavePref(key, v); }, 600);
+    timer = setTimeout(send, 600);
   }
+  function send(){ if (waiting === null) return; const v = waiting; waiting = null; clearTimeout(timer); rrgSavePref(key, v); }
+  if (typeof window !== "undefined") window.addEventListener("pagehide", send);   // left within that moment: it goes now
   function restore(){
     const v = rrgPrefGet(key, null);
     if (!v || typeof v !== "object" || !opts.canApply()) return;
@@ -813,6 +835,14 @@ function rrgEmit(){
   rrgCacheAccount();
   RRG._cbs.slice().forEach(function(cb){ try { cb(RRG); } catch(e){} });
   rrgBell();
+}
+// v2.358.0: each friend answers four times as a page opens, and every answer
+// drew the whole page again: with a hundred friends 15 seconds of work on a slow
+// phone. What friends say is drawn together, a moment later.
+let rrgEmitTimer = null;
+function rrgEmitSoon(){
+  if (rrgEmitTimer) return;
+  rrgEmitTimer = setTimeout(function(){ rrgEmitTimer = null; rrgEmit(); }, 120);
 }
 // ── Local account cache (smooth loading, the owner's standing rule, v2.0.4) ──
 // The signed-in profile, stats and friends are mirrored into localStorage
@@ -1142,7 +1172,7 @@ function rrgOnlineStatusApply(st){
 // one wins), and the public presence mirror follows it.
 const rrgStatusSeen = { uid: null, online: undefined, show: undefined };
 function rrgOnlineStatusAdopt(which, value){
-  if (!RRG.user) return;
+  if (!RRG.user || RRG._gone) return;
   if (rrgStatusSeen.uid !== RRG.user.uid){ rrgStatusSeen.uid = RRG.user.uid; rrgStatusSeen.online = undefined; rrgStatusSeen.show = undefined; }
   rrgStatusSeen[which] = value === undefined ? null : value;
   if (rrgStatusSeen.online === undefined || rrgStatusSeen.show === undefined) return;
@@ -1258,26 +1288,26 @@ function rrgSyncFriendListeners(){
       info.showWords = value.showWords;
       info.showAchievements = value.showAchievements;
       info.showStatus = value.showStatus;
-      rrgEmit();
+      rrgEmitSoon();
     };
     const presenceCb = function(snapshot){
       const info = RRG.friendInfo[fuid] || (RRG.friendInfo[fuid] = {});
       // v2.24.1: store the NORMALISED presence (the reader
       // rule lives in rrgPresenceOnline), never the raw record.
       info.presence = rrgNormalizePresence(snapshot.val());
-      rrgEmit();
+      rrgEmitSoon();
     };
     const trackersCb = function(snapshot){
       const info = RRG.friendInfo[fuid] || (RRG.friendInfo[fuid] = {});
       const value = snapshot.val() || {};
       info.trackers = { verses: value.verses || 0, words: value.words || 0 };
       if (typeof value.holding === "number") info.trackers.holding = value.holding;
-      rrgEmit();
+      rrgEmitSoon();
     };
     const achievementsCb = function(snapshot){
       const info = RRG.friendInfo[fuid] || (RRG.friendInfo[fuid] = {});
       info.achievements = snapshot.val() || {};
-      rrgEmit();
+      rrgEmitSoon();
     };
     RRG._friendRefs[fuid] = { profileRef: profileRef, profileCb: profileCb, presenceRef: presenceRef, presenceCb: presenceCb, trackersRef: trackersRef, trackersCb: trackersCb, achievementsRef: achievementsRef, achievementsCb: achievementsCb };
     profileRef.on("value", profileCb, function(){});
@@ -1311,7 +1341,7 @@ function rrgSyncRequestListeners(){
       const cb = function(snapshot){
         const info = RRG.friendReqInfo[ruid] || (RRG.friendReqInfo[ruid] = {});
         if (snapshot.val()) info[f[1]] = snapshot.val();
-        rrgEmit();
+        rrgEmitSoon();
       };
       ref.on("value", cb, function(){});
       return { ref: ref, cb: cb };
@@ -1329,7 +1359,14 @@ function rrgAttachUserListeners(){
   const db = RRG._db, uid = RRG.user.uid;
   rrgListen(db.ref("users/" + uid + "/profile"), function(snapshot){
     const value = snapshot.val();
-    if (value){ RRG.profile = value; rrgEmit(); }
+    if (value){ RRG.profile = value; rrgNamesTidy(value.username); rrgEmit(); }
+    // v2.358.0: all gone? The account may have been deleted on another device. Then
+    // this page isn't that person any more; it stayed signed in, and wrote to it.
+    else if (RRG.username() && !RRG._gone){
+      RRG._gone = RRG._presenceOff = true;   // and nothing of theirs is written again
+      try { if (RRG._presenceRef) RRG._presenceRef.onDisconnect().cancel(); if (RRG._presenceConnRef) RRG._presenceConnRef.onDisconnect().cancel(); } catch(e){}
+      if (!RRG._leaving && window.TPSeat) [1500, 8000].forEach(function(ms){ setTimeout(function(){ if (RRG.user && RRG.user.uid === uid) TPSeat._ended(true); }, ms); });
+    }
   });
   // The fresh start before Live (fresh.js), heard on an open page: badges can be
   // earned again here, and a page that shows progress is drawn again from nothing.
@@ -1397,13 +1434,13 @@ function rrgAttachUserListeners(){
   // prefs node — users/<uid> is already owner-write in
   // database.rules.json, and prefs is never read by other players.
   rrgListen(db.ref("users/" + uid + "/prefs/theme"), function(snapshot){
-    rrgThemeAdoptAccount(snapshot.val());
+    if (!rrgPrefOwed("theme", snapshot.val())) rrgThemeAdoptAccount(snapshot.val());
   });
   // Language sync (v2.21.0): the theme pattern again — the
   // account's stored language wins on sign-in (see
   // rrgLangAdoptAccount). Same prefs node, no rules change.
   rrgListen(db.ref("users/" + uid + "/prefs/lang"), function(snapshot){
-    rrgLangAdoptAccount(snapshot.val());
+    if (!rrgPrefOwed("lang", snapshot.val())) rrgLangAdoptAccount(snapshot.val());
   });
   // v2.59.0: the Live score counter is a Fast & Victorious game
   // setting now (room field showLiveCounter, or the solo setup
@@ -1418,7 +1455,7 @@ function rrgAttachUserListeners(){
     rrgEmit();
   });
   rrgListen(db.ref("users/" + uid + "/prefs/showAchievements"), function(snapshot){
-    rrgAchievementsAdoptAccount(snapshot.val());
+    if (!rrgPrefOwed("showAchievements", snapshot.val())) rrgAchievementsAdoptAccount(snapshot.val());
   });
   // Online-status visibility preference (v2.21.1): same prefs
   // node, same pattern (see rrgStatusAdoptAccount).
@@ -1434,11 +1471,11 @@ function rrgAttachUserListeners(){
   // same pattern — the account's stored value wins on sign-in
   // and is mirrored into localStorage (see rrgNotifyAdoptAccount).
   rrgListen(db.ref("users/" + uid + "/prefs/deviceNotifications"), function(snapshot){
-    rrgNotifyAdoptAccount(snapshot.val());
+    if (!rrgPrefOwed("deviceNotifications", snapshot.val())) rrgNotifyAdoptAccount(snapshot.val());
   });
   // v2.65.0: music and sound effects follow the player too.
-  rrgListen(db.ref("users/" + uid + "/prefs/music"), function(snapshot){ rrgSoundAdoptAccount("music", snapshot.val()); });
-  rrgListen(db.ref("users/" + uid + "/prefs/sfx"), function(snapshot){ rrgSoundAdoptAccount("sfx", snapshot.val()); });
+  rrgListen(db.ref("users/" + uid + "/prefs/music"), function(snapshot){ if (!rrgPrefOwed("music", snapshot.val())) rrgSoundAdoptAccount("music", snapshot.val()); });
+  rrgListen(db.ref("users/" + uid + "/prefs/sfx"), function(snapshot){ if (!rrgPrefOwed("sfx", snapshot.val())) rrgSoundAdoptAccount("sfx", snapshot.val()); });
   // v2.68.0: the choices pages asked to follow the player
   // (game setups, Fast & Victorious personal bests, Origin).
   rrgPrefAttachAll(db, uid);
@@ -2123,8 +2160,8 @@ function achievementsPref(){ return lsGet(ACH_VIS_KEY) !== "off"; }
 RRG.achievementsPref = achievementsPref;
 RRG.setAchievementsVisible = function(on){
   lsSet(ACH_VIS_KEY, on ? "on" : "off");
+  rrgSavePref("showAchievements", !!on);
   if (RRG.user && RRG._db){
-    try { RRG._db.ref("users/" + RRG.user.uid + "/prefs/showAchievements").set(!!on); } catch(e){}
     try { RRG._db.ref("users/" + RRG.user.uid + "/profile/showAchievements").set(!!on); } catch(e){}
   }
   rrgEmit();
@@ -2246,9 +2283,7 @@ function notifyPref(){ return lsGet(NOTIFY_KEY) === "on"; }
 RRG.notifyPref = notifyPref;
 RRG.setDeviceNotifications = function(on){
   lsSet(NOTIFY_KEY, on ? "on" : "off");
-  if (RRG.user && RRG._db){
-    try { RRG._db.ref("users/" + RRG.user.uid + "/prefs/deviceNotifications").set(!!on); } catch(e){}
-  }
+  rrgSavePref("deviceNotifications", !!on);
   return true;
 };
 // The account's stored value wins on sign-in (the prefs listener
@@ -2928,7 +2963,10 @@ RRG.roomLinkDone = function(){
 };
 function rrgInviteBannerJoin(code){
   const st = inviteBannerState;
-  const inv = (RRG.invites || {})[code] || {};
+  const inv = (RRG.invites || {})[code];
+  // v2.358.0: the first press takes the invite away, so a second one no longer
+  // knew which game it was for and opened Fast & Victorious with an Impostor code.
+  if (!inv) return;
   st.queue = st.queue.filter(function(c){ return c !== code; });
   if (st.shown === code) st.shown = null;
   // The invites panel card's Join path, verbatim in effect:
@@ -3342,6 +3380,8 @@ const RRG_STRINGS = {
   "acct.maxReached": { en: "This device already has {n} accounts — remove one before adding another.", ko: "이 기기에는 이미 계정이 {n}개 있어요 — 추가하려면 하나를 먼저 제거해 주세요." },
   "del.signInFirst": { en: "You need to be signed in to delete an account.", ko: "계정을 삭제하려면 로그인해야 해요." },
   "del.typeDelete":  { en: "Type DELETE to confirm first.", ko: "먼저 확인을 위해 DELETE라고 입력해 주세요." },
+  "common.offlineNow": { en: "You're offline, so nothing was changed. Try again when you're back online.", ko: "오프라인이라 아무것도 바뀌지 않았어요. 다시 연결되면 해 주세요." },
+  "del.notNow":      { en: "That didn't work just now, and nothing was deleted. Please try again.", ko: "지금은 할 수 없었고, 아무것도 삭제되지 않았어요. 다시 시도해 주세요." },
   "del.reauth":      { en: "For safety, Firebase needs a fresh sign-in before deleting. Sign out, sign in again, then delete straight away.", ko: "안전을 위해 삭제 전에 새 로그인이 필요해요. 로그아웃했다가 다시 로그인한 뒤 바로 삭제해 주세요." },
   "del.failed":      { en: "The account couldn't be fully deleted just then ({err}). Some data may already have been removed.", ko: "계정을 완전히 삭제하지 못했어요 ({err}). 일부 데이터는 이미 지워졌을 수 있어요." },
   "del.done":        { en: "Account deleted.", ko: "계정을 삭제했어요." },
@@ -5293,9 +5333,7 @@ RRG.setLang = function(value){
   };
   RRG.langTurning = value;   // chosen here a moment ago, its words are on their way
   langSyncControls();
-  if (RRG.user && RRG._db){
-    try { RRG._db.ref("users/" + RRG.user.uid + "/prefs/lang").set(value); } catch(e){}
-  }
+  rrgSavePref("lang", value);
   if (window.TPSoft) TPSoft.after(".lang-seg", draw); else draw();
   return true;
 };
@@ -5419,9 +5457,7 @@ RRG.setTheme = function(value){
   if (THEME_VALUES.indexOf(value) < 0) return false;
   lsSet(THEME_KEY, value);
   themeApply();
-  if (RRG.user && RRG._db){
-    try { RRG._db.ref("users/" + RRG.user.uid + "/prefs/theme").set(value); } catch(e){}
-  }
+  rrgSavePref("theme", value);
   return true;
 };
 // The account's stored theme wins on sign-in: the prefs listener in
@@ -5821,6 +5857,8 @@ RRG.init = function(){
       RRG.friends = {}; RRG.friendInfo = {}; RRG.invites = {}; RRG._presenceRef = null;
       RRG._presenceConnRef = null;
       if (window.TPStatus) TPStatus.setChosen(null);
+      RRG._gone = RRG._leaving = false;
+      RRG.achievements = null; RRG._achPending = {}; RRG._achWait = [];   // v2.358.0: the next person here earns their own
       RRG.friendRequests = { in: {}, out: {} }; RRG.friendReqInfo = {};
       RRG.ready = true;
       rrgEmit();
@@ -6051,6 +6089,19 @@ RRG.claimUsername = async function(name){
     return { ok: true, taken: false };
   }
 };
+// v2.358.0: names taken by this page that the account doesn't carry (two devices
+// renamed at once, or the profile couldn't be saved) are given back, or nobody
+// could ever use them.
+const RRG_NAMES_TAKEN = {};
+let rrgNaming = 0;
+function rrgNamesTidy(current){
+  if (rrgNaming || !current) return;
+  Object.keys(RRG_NAMES_TAKEN).forEach(function(k){
+    if (k === usernameKey(current)) return;
+    delete RRG_NAMES_TAKEN[k];
+    RRG.releaseUsername(k);
+  });
+}
 RRG.releaseUsername = async function(name){
   if (!RRG.user || !RRG._db || !name) return;
   const uid = RRG.user.uid;
@@ -6066,7 +6117,7 @@ RRG.releaseUsername = async function(name){
 // Advisory live check: true = another account owns the name, false =
 // free (or my own), null = couldn't check (offline / accounts off).
 RRG.usernameTakenByOther = async function(name){
-  if (!RRG._db) return null;
+  if (!RRG._db || rrgOffline()) return null;
   try {
     const snapshot = await RRG._db.ref("usernames/" + usernameKey(name)).once("value");
     const value = snapshot.val();
@@ -6102,8 +6153,24 @@ function createUsernameAvailabilityChecker(onResult){
     cancel: function(){ if (timer) clearTimeout(timer); seq++; }
   };
 }
+// v2.358.0: a new account begins with how this device is set (theme, language,
+// sound), so the next device it opens on looks the same.
+function rrgFirstPrefs(uid){
+  RRG._db.ref("users/" + uid + "/prefs").once("value").then(function(s){
+    const has = s.val() || {};
+    if (!RRG.user || RRG.user.uid !== uid) return;
+    if (!has.theme && THEME_VALUES.indexOf(lsGet(THEME_KEY)) >= 0) rrgSavePref("theme", lsGet(THEME_KEY));
+    if (!has.lang && LANG_VALUES.indexOf(lsGet(LANG_KEY)) >= 0) rrgSavePref("lang", lsGet(LANG_KEY));
+    if (!has.sfx && (lsGet("tpSfxEnabled") !== null || lsGet("tpSfxVol") !== null) && window.TPSfx) rrgSavePref("sfx", { enabled: TPSfx.enabled(), volume: TPSfx.volume() });
+    if (!has.music && (lsGet("rrgMusicEnabled") !== null || lsGet("rrgMusicVol") !== null)) rrgSavePref("music", { enabled: musicPrefEnabled(), track: musicPrefTrack(), volume: musicPrefVolume() });
+  }).catch(function(){});
+}
+// v2.358.0: without a line Firebase keeps a change and gives no answer, so the
+// button that asked for it stood still for ever. Say it instead, change nothing.
+function rrgOffline(){ return typeof navigator !== "undefined" && navigator.onLine === false; }
 RRG.saveProfile = async function(data){
   RRG.saveError = "";
+  if (rrgOffline()){ RRG.saveError = rrgT("common.offlineNow"); return false; }
   const updates = {};
   if (data.username !== undefined){
     const check = validateUsername(data.username);
@@ -6127,21 +6194,28 @@ RRG.saveProfile = async function(data){
     // index for profiles created before the index existed); claiming a
     // new name that another account holds blocks the whole save.
     const oldName = RRG.username();
-    if (updates.username){
-      const claim = await RRG.claimUsername(updates.username);
-      if (!claim.ok){
-        RRG.saveError = rrgT("val.taken");
-        return false;
-      }
-    }
+    const uid = RRG.user.uid;
+    rrgNaming++;
     try {
-      await RRG._db.ref("users/" + RRG.user.uid + "/profile").update(updates);
+      if (updates.username){
+        const claim = await RRG.claimUsername(updates.username);
+        if (!claim.ok){
+          RRG.saveError = rrgT("val.taken");
+          return false;
+        }
+        RRG_NAMES_TAKEN[usernameKey(updates.username)] = true;
+      }
+      await RRG._db.ref("users/" + uid + "/profile").update(updates);
     } catch(e){ return false; }
+    finally { rrgNaming--; }
+    if (updates.username && !oldName) rrgFirstPrefs(uid);
     RRG.profile = Object.assign({}, RRG.profile || {}, updates);
     // A successful rename frees the old name for someone else.
     if (updates.username && oldName && usernameKey(oldName) !== usernameKey(updates.username)){
       RRG.releaseUsername(oldName);
     }
+    // Another device may have renamed at the same moment: only the name that stands is kept.
+    if (updates.username) RRG._db.ref("users/" + uid + "/profile/username").once("value").then(function(s){ rrgNamesTidy(s.val()); }).catch(function(){});
     rrgEmit();
     return true;
   }
@@ -6505,7 +6579,9 @@ RRG.signOut = async function(){
   // is still authed and allowed to write its own node. The
   // old line wrote { online: false } from whichever tab
   // signed out — F7's bug in its purest form.
-  try { await rrgPresenceLeave(); } catch(e){}
+  // v2.358.0: 3 seconds at most: without a line these writes never answer, and
+  // nobody could sign out while offline.
+  try { await Promise.race([rrgPresenceLeave(), new Promise(function(r){ setTimeout(r, rrgOffline() ? 300 : 3000); })]); } catch(e){}
   try { await RRG._auth.signOut(); } catch(e){}
 };
 // v2.173.0: the one way out of guest mode, for every page. A guest in a room
@@ -6602,6 +6678,7 @@ RRG.acceptFriendRequest = async function(theirUid){
   const req = RRG.friendRequests || { in: {}, out: {} };
   const entry = (req.in || {})[theirUid] || (req.out || {})[theirUid];
   if (!entry) return { ok: false, msg: rrgT("fr.requestGone") };
+  if (rrgOffline()) return { ok: false, msg: rrgT("common.offlineNow") };
   const info = RRG.friendReqInfo[theirUid] || {};
   const name = info.name || entry.name || "Player";
   try {
@@ -6611,6 +6688,11 @@ RRG.acceptFriendRequest = async function(theirUid){
     await RRG._db.ref().update(updates);
     return { ok: true, msg: rrgT("fr.nowFriends", { name: name }), name: name };
   } catch(e){
+    // They took it back in the same moment, or it was accepted in another tab.
+    try {
+      if ((await RRG._db.ref("users/" + RRG.user.uid + "/friends/" + theirUid).once("value")).exists()) return { ok: true, msg: rrgT("fr.nowFriends", { name: name }), name: name };
+      if (!(await RRG._db.ref("users/" + RRG.user.uid + "/friendRequests/in/" + theirUid).once("value")).exists()) return { ok: false, msg: rrgT("fr.requestGone"), name: name };
+    } catch(e2){}
     return { ok: false, msg: rrgT("fr.acceptFailed"), name: name };
   }
 };
@@ -6618,6 +6700,7 @@ RRG.declineFriendRequest = async function(theirUid){
   // Silent by design (Facebook/Discord semantics): deletions only,
   // no message to the sender — their Sent row simply disappears.
   if (!RRG.user || !theirUid) return { ok: false };
+  if (rrgOffline()) return { ok: false, msg: rrgT("common.offlineNow") };
   try {
     const updates = {};
     updates["users/" + RRG.user.uid + "/friendRequests/in/" + theirUid] = null;
@@ -6651,11 +6734,14 @@ RRG.cancelFriendRequest = async function(theirUid){
   const entry = ((RRG.friendRequests || {}).out || {})[theirUid] || {};
   const info = RRG.friendReqInfo[theirUid] || {};
   const name = info.name || entry.name || "Player";
+  if (rrgOffline()) return { ok: false, msg: rrgT("common.offlineNow"), name: name };
   try {
     const updates = {};
     updates["users/" + RRG.user.uid + "/friendRequests/out/" + theirUid] = null;
     updates["users/" + theirUid + "/friendRequests/in/" + RRG.user.uid] = null;
     await RRG._db.ref().update(updates);
+    // They had said yes a moment before: then it isn't cancelled, you are friends.
+    if ((await RRG._db.ref("users/" + RRG.user.uid + "/friends/" + theirUid).once("value")).exists()) return { ok: true, msg: rrgT("fr.nowFriends", { name: name }), name: name };
     return { ok: true, msg: rrgT("fr.cancelled", { name: name }), name: name };
   } catch(e){
     return { ok: false, msg: rrgT("fr.cancelFailed"), name: name };
@@ -6700,6 +6786,7 @@ RRG.sendFriendRequest = async function(codeRaw){
   if (RRG.profile && code === RRG.profile.friendCode){
     return { ok: false, msg: rrgT("fr.ownCode") };
   }
+  if (rrgOffline()) return { ok: false, msg: rrgT("common.offlineNow") };
   try {
     const db = RRG._db;
     const snapshot = await db.ref("friendCodes/" + code).once("value");
@@ -6746,6 +6833,7 @@ RRG.removeFriend = async function(friendUid){
   const info = RRG.friendInfo[friendUid] || {};
   const entry = (RRG.friends || {})[friendUid] || {};
   const name = info.name || entry.name || "Player";
+  if (rrgOffline()) return { ok: false, msg: rrgT("common.offlineNow"), name: name };
   try {
     const updates = {};
     // Mutual removal: clear my entry in their list and their entry in mine.
@@ -6758,6 +6846,8 @@ RRG.removeFriend = async function(friendUid){
     updates["users/" + RRG.user.uid + "/friendRequests/out/" + friendUid] = null;
     updates["users/" + friendUid + "/friendRequests/in/" + RRG.user.uid] = null;
     updates["users/" + friendUid + "/friendRequests/out/" + RRG.user.uid] = null;
+    // v2.358.0: and no invite from them stays standing here
+    Object.keys(RRG.invites || {}).forEach(function(code){ if ((RRG.invites[code] || {}).fromUid === friendUid) updates["users/" + RRG.user.uid + "/invites/" + code] = null; });
     await RRG._db.ref().update(updates);
     return { ok: true, msg: rrgT("fr.removed", { name: name }), name: name };
   } catch(e){
@@ -6851,6 +6941,16 @@ RRG.deleteAccount = async function(typed){
   if (typed !== "DELETE") return { ok: false, msg: rrgT("del.typeDelete") };
   const user = RRG.user, uid = user.uid, db = RRG._db;
   const myCode = RRG.profile && RRG.profile.friendCode;
+  if (rrgOffline()) return { ok: false, msg: rrgT("common.offlineNow") };
+  // v2.358.0: Firebase deletes a sign-in only within five minutes of signing in.
+  // That was asked last, after everything had been cleared: whoever was told
+  // "sign in again first" had already lost all of it, and the account stood empty.
+  // So it is asked first. Both times are the server's own.
+  try {
+    const t = await user.getIdTokenResult(true);
+    if (!(Date.parse(t.issuedAtTime) - Date.parse(t.authTime) < 4 * 60000)) return { ok: false, msg: rrgT("del.reauth") };
+  } catch(e){ return { ok: false, msg: rrgT(e && e.code === "auth/requires-recent-login" ? "del.reauth" : "del.notNow") }; }
+  RRG._leaving = true;   // the emptied profile is this page's own doing
   if (window.TPSeat) await TPSeat.leave(RRG._auth.currentUser, "signedOut");   // v2.173.0
   try {
     // Remove me from every friend's list first — the rules allow writing
@@ -6874,10 +6974,13 @@ RRG.deleteAccount = async function(typed){
     if (myCode){ try { await db.ref("friendCodes/" + myCode).remove(); } catch(e){} }
     // Free the username so someone else can take it later.
     await RRG.releaseUsername(RRG.username());
-    try { await db.ref("presence/" + uid).remove(); } catch(e){}
     try { await db.ref("users/" + uid).remove(); } catch(e){}
+    // Last, and after a breath: their other pages have heard by then and let go.
+    await new Promise(function(r){ setTimeout(r, 700); });
+    try { await db.ref("presence/" + uid).remove(); } catch(e){}
     await user.delete();
   } catch(e){
+    RRG._leaving = false;
     if (e && e.code === "auth/requires-recent-login"){
       return { ok: false, msg: rrgT("del.reauth") };
     }
