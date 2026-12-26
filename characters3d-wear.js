@@ -10,8 +10,8 @@ export const LIST = {
   'dolphin-coral': 'head', 'dolphin-fishhat': 'head', 'dolphin-net': 'body', 'dolphin-lifevest': 'body', 'dolphin-starfish': 'ear', 'dolphin-headphones': 'ear',
   'wombat-clover': 'neck', 'wombat-key': 'neck', 'wombat-dungarees': 'body', 'wombat-builder': 'body', 'wombat-ladybird': 'ear', 'wombat-pencil': 'ear',
   'turtle-teacup': 'head', 'turtle-watch': 'neck', 'turtle-apron': 'body', 'turtle-satchel': 'body', 'turtle-pearl': 'ear', 'turtle-snail': 'ear',
-  'cockatoo-star': 'head', 'cockatoo-rollers': 'head', 'cockatoo-ruff': 'neck', 'cockatoo-jumper': 'body', 'cockatoo-sunflower': 'ear', 'cockatoo-comb': 'ear',
-  'koala-moon': 'neck', 'koala-pillow': 'neck', 'koala-blanket': 'body', 'koala-pyjamas': 'body', 'koala-gumflower': 'ear', 'koala-sign': 'ear',
+  'turtle-sunhat': 'head', 'cockatoo-star': 'head', 'cockatoo-rollers': 'head', 'cockatoo-ruff': 'neck', 'cockatoo-jumper': 'body', 'cockatoo-raincoat': 'body', 'cockatoo-sunflower': 'ear', 'cockatoo-comb': 'ear',
+  'koala-crown': 'head', 'koala-beanie': 'head', 'koala-moon': 'neck', 'koala-pillow': 'neck', 'koala-blanket': 'body', 'koala-pyjamas': 'body', 'koala-gumflower': 'ear', 'koala-sign': 'ear',
   'platypus-duck': 'head', 'platypus-stones': 'neck', 'platypus-whistle': 'neck', 'platypus-fishvest': 'body', 'platypus-wetsuit': 'body', 'platypus-dragonfly': 'ear',
   'kookaburra-tophat': 'head', 'kookaburra-partyhat': 'head', 'kookaburra-waistcoat': 'body', 'kookaburra-sash': 'body', 'kookaburra-butterfly': 'ear', 'kookaburra-mic': 'ear',
   'kangaroo-laurel': 'head', 'kangaroo-towel': 'neck', 'kangaroo-robe': 'body', 'kangaroo-pouch': 'body', 'kangaroo-desertpea': 'ear', 'kangaroo-plaster': 'ear',
@@ -44,6 +44,8 @@ function file(name) {
 export const here = new Map();      // what has arrived: 'koala-moon' or 'koala-moon-lite'
 /* clothes with legs or sleeves show round the edges of a flying jacket; anything else on the body would only press through it, so it waits inside */
 export const LEGS = ['wombat-dungarees', 'koala-pyjamas', 'platypus-wetsuit'];
+/* what leaves no room for a character's own piece on another place, and hats that ears come through: under those an ear only stirs */
+export const ALONE = ['cockatoo-raincoat'], EARS = ['koala-beanie'];
 export const knows = key => Object.hasOwn(LIST, key);
 /* fetches what somebody wears; one that can't be had is simply not worn */
 export function fetchAll(keys, light) { return Promise.all(keys.filter(knows).map(k => { const n = k + (light ? '-lite' : ''); return here.has(n) ? null : file(n).then(m => { here.set(n, m); }, () => {}); })); }

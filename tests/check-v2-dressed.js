@@ -18,7 +18,7 @@ const WEARS = { dolphin: "finn", wombat: "wommy", turtle: "lumi", cockatoo: "kok
   const C3 = await import(url("characters3d.js")), vOwn = read("characters3d.js").match(/characters3d-own\.js(\?v=\d+)/)[1], O = await import(url("characters3d-own.js") + vOwn);
   const { THREE } = await import(url("impostor-3d/stage.js")), { cast } = await import(url("impostor-3d/actor.js")), { dress } = await import(url("impostor-3d/wardrobe.js")), { ready } = await import(url("impostor-3d/places.js")), { makeFilm } = await import(url("impostor-3d/film.js"));
   const V = (...a) => new THREE.Vector3(...a), ORDER = C3.CHARACTER_IDS, places = eval(read("impostor-3d/game.js").match(/const PLACES = ([^;]+);/)[1]);
-  await O.needs({ acc: { "a-koala-crown": "own" } }); let keys = Object.keys(O.MORE);
+  await O.needs({ acc: { "a-dolphin-necklace": "own" } }); let keys = Object.keys(O.MORE);
   const wear = read("characters3d-own.js").match(/characters3d-wear\.js(\?v=\d+)/); if (wear) keys = keys.concat(Object.keys((await import(url("characters3d-wear.js") + wear[1])).LIST));
   const of = id => keys.filter(k => WEARS[k.split("-")[0]] === id), look = (id, set, off) => ({ acc: Object.fromEntries(set.map(k => ["a-" + k, "own"])), ...(off ? { off: Object.keys(WEARS).find(k => WEARS[k] === id) } : {}) });
   check("there are accessories for all ten to try (" + keys.length + ")", ORDER.every(id => of(id).length >= 2));

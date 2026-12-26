@@ -4,7 +4,7 @@
    dyes: the colours that change with a colour from My house, the first is the middle one; everything else keeps its own.
    Like characters3d.js, this file is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { Model, Frame, SKIN, dark, at } from './characters3d-own.js?v=12';
+import { Model, Frame, SKIN, dark, at } from './characters3d-own.js?v=13';
 
 const TAU = Math.PI * 2, D = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -21,17 +21,6 @@ const MORE_SKIN = {
     [160,176,183,192,204,217,229,237,259,288,316,376,385,372,415,443,450,455,454],
     [149,152,149,150,153,155,158,162,165,171,267,320,340,339,333,376,413,417,417],
     [193,193,188,184,178,174,173,176,176,179,190,247,287,291,279,299,321,346,348]] },
-  lumiH: { c: [0,1.76,-0.02], tilt: -0.34, roll: 0, half: true, y: [-0.16,-0.12,-0.08,-0.04,0,0.04,0.08,0.12,0.16,0.2], rows: [
-    [319,322,330,344,371,391,395,412,436,460,486,513,539,562,579,588,595,598,598],
-    [308,311,319,330,346,364,383,405,428,453,480,504,531,554,572,584,591,593,594],
-    [293,297,304,316,331,349,372,394,417,443,469,495,521,543,561,576,583,587,588],
-    [274,278,286,297,313,332,355,380,404,430,454,481,505,529,548,562,571,576,577],
-    [251,254,262,274,290,311,334,360,384,410,437,462,487,510,531,545,555,560,561],
-    [224,228,235,247,264,284,308,335,361,387,413,439,464,486,507,522,533,539,541],
-    [194,196,203,214,230,250,274,303,330,357,383,407,432,454,474,491,503,509,510],
-    [158,160,166,177,192,211,236,263,292,319,343,369,391,411,432,449,460,466,468],
-    [116,118,123,131,143,162,186,210,241,269,293,316,338,356,374,388,399,406,406],
-    [69,71,74,77,88,99,117,143,170,194,219,241,260,276,291,302,311,317,318]] },
   wommyH: { c: [0,1.7,0], tilt: -0.4, roll: 0, half: true, y: [-0.12,-0.08,-0.04,0,0.04,0.08,0.12,0.16,0.2], rows: [
     [258,263,272,285,307,334,366,402,444,484,523,564,598,622,638,645,646,646,644],
     [251,255,265,278,298,326,357,392,431,469,510,547,581,605,618,625,627,626,624],
@@ -132,18 +121,6 @@ export const PIECES = {
       if (!M.light || i % 2) for (const s of [1, -1]) leaf(M, mul(on(f, a + s * 9, y(a) - .01, out(a) + .012, { up: 10 }), RZ((s > 0 ? -1 : 1) * 125 * D)), .10, .030, '#5aa845');
       flower(M, m, .098, i % 2 ? '#fff4ec' : '#f0708f', { cr: .2 }); }
   } },
-  /* a round woven sun hat, tipped back a little, with a coral band */
-  'turtle-sunhat': { bone: 'head', spot: 'head', place: 'head', dyes: ['#f0695a', '#c94f43'], make(M) {
-    const f = F('lumiH'), c = '#e5bd72', d = '#c4974e', n = M.light ? 30 : 56, y0 = .015, base = a => f.r(a, y0) + .018;
-    /* the brim leaves room for the hibiscus over the ear */
-    const brim = (t, z = 0) => u => { const a = u * 360, w = mix(.235, .20, soft(30, 160, side(a))) * (1 - .94 * soft(46, 22, Math.abs(a - 85))) * t; return f.p(a, base(a) + w, y0 - w * .34 - .02 * t * t + z + .008 * t * Math.sin(a * 3 * D)); };
-    const crown = (y, k) => u => { const a = u * 360; return f.p(a, Math.max(base(a) * k, y < .2 ? f.r(a, y) + .02 : 0), y); };
-    const R = [[brim(0, -.012), d], [brim(1, -.012)], [brim(1.03, 0), d]]; for (const t of M.light ? [.96, .5] : [.98, .84, .7, .56, .42, .28, .14]) R.push([brim(t, .008), c], [brim(t - .015, .002), d]);
-    R.push([brim(.02, .008), c], [crown(y0 + .012, 1.0), '#c94f43'], [crown(y0 + .018, 1.012), '#f0695a'], [crown(y0 + .075, .985), '#c94f43'], [crown(y0 + .08, .96), c]);
-    const top = M.light ? [[.14, .90], [.22, .74], [.29, .45], [.31, .2]] : [[.12, .93], [.16, .87], [.20, .79], [.235, .69], [.265, .57], [.288, .43], [.303, .28], [.31, .13]];
-    for (const [y, k] of top) R.push([crown(y, k), c], ...(M.light ? [] : [[crown(y + .006, k - .015), d]])); R.push([crown(.315, 0), c]);
-    M.rows(R, n, true);
-  } },
   /* Wommy: a gumnut, worn as a cap */
   'wombat-cap': { bone: 'head', spot: 'head', place: 'head', dyes: ['#7f946c', '#5f7250'], make(M) {
     const c = '#7f946c', d = '#5f7250', m = at(V(0, 1.80, -.015), 0, -4 * D, 0, 1), P = p => p.map(([r, y]) => new THREE.Vector2(r, y));
@@ -171,36 +148,6 @@ export const PIECES = {
       M.geo(new THREE.LatheGeometry(L([[.045, .046], [.02, .052], [.0001, .054]]), sg), q, '#23313a', .9);
       ball(M, mul(q, T(-.014, .054, -.014), S3(1, .3, 1)), .009, '#dfeef2', .9, .6); }
     M.geo(new THREE.BoxGeometry(.055, .038, .085), mul(m, RX(24 * D), T(0, 0, -.025)), d, .35);
-  } },
-  /* a red raincoat, short, with a soft collar and two buttons */
-  'cockatoo-raincoat': { bone: 'chest', spot: 'neck', place: 'body', alone: true, dyes: ['#d8322a', '#a8231d'], make(M) {
-    const f = F('sunnyN'), c = '#d8322a', d = '#a8231d', n = M.light ? 32 : 60, bump = a => .045 * soft(50, 95, side(a)) * (1 - soft(125, 160, side(a)));
-    const C = (y, o) => u => { const a = u * 360, open = 1 - soft(0, 7, side(a)), q = f.r(a, Math.max(y, -.24)); return f.p(a, q + o + bump(a) * clamp(-y / .16) * .5 + .004 * Math.sin(a * 6 * D) * clamp(-y / .2), y - .015 * open * clamp(-y / .1)); };
-    const R = [[C(-.27, .012), d], [C(-.275, .040)], [C(-.262, .046), c]]; for (const [y, o] of M.light ? [[-.14, .038], [-.03, .024]] : [[-.22, .044], [-.17, .040], [-.12, .036], [-.075, .032], [-.035, .026]]) R.push([C(y, o)]); R.push([C(.0, .020)]);
-    M.rows(R, n, true, .55);
-    /* the collar lies open in front, a folded roll round the neck */
-    const K = (t, o) => u => { const a = mix(8, 352, u), k = 1 - soft(0, 42, side(a)); return f.p(a, f.r(a, 0) + o, mix(.022, -.062 - .055 * k, t)); };
-    M.rows([[K(.02, .004), d], [K(0, .030), c], [K(.2, .046)], [K(.5, .056)], [K(.82, .058)], [K(1, .050), d], [K(1, .034)]], n, false, .55);
-    for (const y of [-.135, -.215]) { const m = on(f, 0, y, y < -.2 ? .047 : .04, { up: -6 }); M.geo(new THREE.CylinderGeometry(.024, .026, .014, M.light ? 10 : 18), mul(m, RX(Math.PI / 2)), '#f6e3b8', .5); if (!M.light) for (const s of [1, -1]) ball(M, mul(m, T(s * .007, 0, .008)), .0035, '#b89a62', 0, .5); }
-  } },
-  /* Koda: gum leaves between the ears, with a few small blossoms */
-  'koala-crown': { bone: 'head', spot: 'head', place: 'head', dyes: ['#fff3da', '#f3d9a0'], make(M) {
-    const f = F('koda'), y = a => mix(.085, .05, soft(40, 120, side(a))), g = ['#5f9a4a', '#4c8440', '#74ad58'];
-    loop(M, f, { y, out: .012, r: .013, c: '#6b5a36' });
-    const list = M.light ? [-62, -40, -20, 20, 40, 62, 165, 195] : [-72, -58, -45, -33, -21, -10, 10, 21, 33, 45, 58, 72, 150, 168, 186, 204];
-    list.forEach((a, i) => { const k = a > 180 ? a - 360 : a, s = Math.sign(k) || 1, back = Math.abs(k) > 90; for (const [r, l, up] of M.light ? [[58, .22, 10]] : [[mix(28, 62, Math.abs(k) / 75), .22, 4], [mix(74, 116, Math.abs(k) / 75), .19, 20]]) leaf(M, mul(on(f, a, y(a), .02, { up: back ? 4 : up }), RZ((back ? s * (70 + r * .3) : -s * r) * D)), back ? l * .8 : l, .036, g[(i + (up > 8 ? 1 : 0)) % 3], { bend: .02 }); });
-    for (const [a, h, r] of [[-6, .0, .036], [5.5, -.006, .042], [0, .044, .030]]) { const m = on(f, a, y(a) + h, .035); ball(M, m, r, '#fff3da'); if (!M.light) for (let i = 0; i < 12; i++) { const t = i * 2.4, q = Math.sqrt((i + .5) / 12) * r; ball(M, mul(m, T(Math.cos(t) * q, Math.sin(t) * q, Math.sqrt(Math.max(0, r * r - q * q)))), .006, '#f3d9a0', 0, .4); } }
-  } },
-  /* a knitted beanie with one big pompom */
-  'koala-beanie': { bone: 'head', spot: 'head', place: 'head', through: { to: { ear: [[0, -.2, 0]] } }, dyes: ['#5ea6dc', '#3f83b8', '#79b9e8'], make(M) {
-    const f = F('koda'), c = '#5ea6dc', d = '#3f83b8', e = '#79b9e8', n = M.light ? 36 : 96, rib = (a, k) => k * (M.light ? 0 : 1) * Math.cos(a * 32 * D);
-    const S = (y, o, k = 1) => u => { const a = u * 360; return f.p(a, Math.max(f.r(a, y) * k + o, 0) + rib(a, .0045), y); };
-    const R = [[S(-.055, -.002), d], [S(-.06, .022)], [S(-.045, .038), c], [S(0, .044)], [S(.045, .040)], [S(.055, .026), d], [S(.06, .018)]], P = (y, k) => u => { const a = u * 360; return f.p(a, (f.r(a, .06) + .02) * k + rib(a, .006 * k), y); };
-    for (const [y, k] of M.light ? [[.14, .97], [.24, .82], [.32, .55], [.36, .2]] : [[.08, 1], [.13, .985], [.18, .94], [.23, .86], [.27, .765], [.305, .65], [.335, .50], [.355, .34], [.365, .18]]) R.push([P(y, k), c]); R.push([P(.368, 0)]);
-    M.rows(R, n, true);
-    const o = f.p(0, 0, .455), G = new THREE.IcosahedronGeometry(.13, M.light ? 2 : 4), p = G.attributes.position, H = new Map(); let s = 5;
-    for (let i = 0; i < p.count; i++) { const q = V(p.getX(i), p.getY(i), p.getZ(i)), k = q.toArray().map(x => x.toFixed(3)).join(); if (!H.has(k)) { s = (s * 16807 + 11) % 2147483647; H.set(k, .90 + .2 * (s % 1000) / 1000); } q.multiplyScalar(H.get(k)); p.setXYZ(i, q.x, q.y, q.z); }
-    G.computeVertexNormals(); M.geo(G, new THREE.Matrix4().setPosition(o), '#f2e3c9');
   } },
   /* Paddy: a flat straw boater with a plain ribbon */
   'platypus-boater': { bone: 'head', spot: 'head', place: 'head', through: { to: { ear: [[0, -.2, 0]] } }, dyes: ['#2456b8', '#183f8c'], make(M) {

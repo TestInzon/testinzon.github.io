@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.554.0] — 2026-12-26 AEDT — Koda's beanie, leaf crown, Sunny's raincoat and Lumi's sun hat look like their pictures
+
+- Four of the first accessories had another shape in 3D than in the wardrobe:
+  a flat cap instead of a knitted beanie, a thin wreath instead of long gum
+  leaves, a cape instead of a coat, a shallow hat with a stiff brim. They are
+  built again in Blender after their own pictures.
+- 🧶 Koda's beanie is ribbed, with a turned-up edge and a fluffy pompom, and
+  has openings for the ears. 🌿 The crown has long leaves and pale blossoms.
+- 🧥 Sunny's raincoat is a coat with a wide collar and two buttons; the
+  binoculars hang over the collar by their strap. 👒 Lumi's sun hat is round
+  and woven, its brim short over the hibiscus.
+- The pictures, prices and what somebody owns stay as they are.
+- **Check:** `tests/check-v25200.js` (nothing on a head touches an ear),
+  `tests/check-v23590.js`. Workshop: `tools/blender/wear/pieces_twin.py`. No
+  Firebase change. Revert point: v2.553.0.
+
 ## 🧪 [2.553.0] — 2026-12-27 AEDT — The 3D character can be tried on a computer without a graphics chip
 
 - `?3d=always` at the end of an address, known from the games, now also brings

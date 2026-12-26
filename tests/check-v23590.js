@@ -76,7 +76,7 @@ globalThis.document = { createElement: element, createElementNS: element }; glob
   const keys = all.map(a => a.join("-")), drawn = keys.filter(k => M.PIECES[k]), built = keys.filter(k => W.LIST[k]);
   check("each of them in 3D once, and no others", keys.every(k => !!M.PIECES[k] !== !!W.LIST[k]) && drawn.length === Object.keys(M.PIECES).length && built.length === Object.keys(W.LIST).length, keys.filter(k => !!M.PIECES[k] === !!W.LIST[k]));
   check("the same place in 3D as in the shop", built.every(k => W.LIST[k] === C.at(...k.split("-"))), built.filter(k => W.LIST[k] !== C.at(...k.split("-"))));
-  await O.needs({ acc: { "a-koala-crown": "own" } }); const NAME = Object.fromEntries([...o3.matchAll(/\b([a-z]+): '([a-z]+)'/g)].map(m => [m[1], m[2]]));
+  await O.needs({ acc: { "a-dolphin-necklace": "own" } }); const NAME = Object.fromEntries([...o3.matchAll(/\b([a-z]+): '([a-z]+)'/g)].map(m => [m[1], m[2]]));
   const odd = []; for (const id of IDS) for (const l of combos(id)) { const a = C.wearing(id, l).map(q => q[0]), b = O.wearing(NAME[id], l); if (a.includes("own") !== b.own || a.length !== b.acc.length + (b.own ? 1 : 0)) odd.push([id, l, a, b.own, b.acc.length]); }
   check("the same pieces on in the picture and in 3D", !odd.length, odd[0]);
   const heavy = []; let sum = 0; for (const k of drawn) for (const light of [false, true]) { const B = new O.Model(light); M.PIECES[k].make(B); const n = B.done().index.count / 3; if (light) sum += n; if (n > (light ? 2600 : 11000) || n < 60) heavy.push([k, light, n]); }

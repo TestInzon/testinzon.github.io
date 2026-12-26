@@ -6,7 +6,7 @@
    where a game's own clothes sit on the same spot (Character.stepAside).
    Like characters3d.js, this file is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import * as Wear from './characters3d-wear.js?v=1';
+import * as Wear from './characters3d-wear.js?v=2';
 
 const TAU = Math.PI * 2, D = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -268,11 +268,11 @@ let more = null;
 /* Those built in Blender are small files of their own (characters3d-wear.js); the first twenty are drawn by characters3d-more.js. Only what is worn is fetched */
 export function needs(look, light) {
   const keys = Object.keys(look && look.acc || {}).map(k => k.replace(/^a-/, '')); if (!keys.length) return null;
-  const old = keys.some(k => !Wear.knows(k)) && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=8').then(m => Object.assign(MORE, m.PIECES))) : null, list = keys.some(Wear.knows) ? Wear.fetchAll(keys, light) : null;
+  const old = keys.some(k => !Wear.knows(k)) && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=9').then(m => Object.assign(MORE, m.PIECES))) : null, list = keys.some(Wear.knows) ? Wear.fetchAll(keys, light) : null;
   return old || list ? Promise.all([old, list]) : null;
 }
 const PLACE = {};      // what the rest needs to know of a file: its place, and which clothes in Impostor it makes way for
-const pieceOf = key => MORE[key] || (Wear.knows(key) ? PLACE[key] = PLACE[key] || { file: true, place: Wear.LIST[key], spot: Wear.LIST[key] === 'body' ? 'neck' : Wear.LIST[key] } : null);
+const pieceOf = key => MORE[key] || (Wear.knows(key) ? PLACE[key] = PLACE[key] || { file: true, alone: Wear.ALONE.includes(key), place: Wear.LIST[key], spot: Wear.LIST[key] === 'body' ? 'neck' : Wear.LIST[key] } : null);
 export function wearing(id, look) {
   const acc = Object.entries(look && look.acc || {}).map(([k, c]) => { const m = /^a-([a-z]+)-([a-z]+)$/.exec(k), P = m && WEARS[m[1]] === id && pieceOf(m[1] + '-' + m[2]); return P ? { P, key: m[1] + '-' + m[2], hex: DYES[c] || null } : null; }).filter((a, i, A) => a && A.findIndex(x => x && x.P.place === a.P.place) === i);      // one for each place
   const spot = (PIECES[id] || IN_SKIN[id]).spot, off = acc.length && (WEARS[look.off] === id || acc.some(a => a.P.place === spot || a.P.alone));
@@ -400,7 +400,7 @@ function piece(C, key, P, hex, o) {
 }
 /* one from a file: on its bone like the others, or, on the body, following the same bones as the skin under it */
 function built(C, key, P, hex, o) {
-  const w = Wear.mesh(C, key, hex, o.detail === 'light'), q = new THREE.Group(), b = w && w.bone ? C.bones[w.bone] : C.root; q.name = C.id + '-own'; q.userData.spot = P.spot; q.userData.thick = P.place === 'body' && w ? w.thick || .024 : 0; q.userData.legs = Wear.LEGS.includes(key);
+  const w = Wear.mesh(C, key, hex, o.detail === 'light'), q = new THREE.Group(), b = w && w.bone ? C.bones[w.bone] : C.root; q.name = C.id + '-own'; q.userData.spot = P.spot; q.userData.thick = P.place === 'body' && w ? w.thick || .024 : 0; q.userData.legs = Wear.LEGS.includes(key); if (w && Wear.EARS.includes(key)) C.earsHeld = true;
   if (w && w.bone) { const r = V(0, 0, 0); for (let n = b; n && n.isBone; n = n.parent) r.add(n.userData.rest); q.position.copy(r).negate(); }
   if (w && w.crest && C.bones.crest) C.bones.crest.scale.setScalar(q.userData.crest = w.crest);      // a hat presses the crest down
   if (w) { w.mesh.castShadow = w.mesh.receiveShadow = !!o.shadows; w.mesh.frustumCulled = o.cull !== false; q.add(w.mesh); }

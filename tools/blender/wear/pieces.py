@@ -241,4 +241,4 @@ def spoon(K):
     for s in (1,-1): K.blade(q@R('z',s*-72)@R('x',-14),.088,.034,'ribbon',.018,-.2,.35,.30,(8,6)); K.blade(q@R('z',s*-152)@R('x',-6),.115,.019,'ribbon',.006,.1,.2,.22,(7,5))
     K.ball(q@T(0,0,.008)@S(1,1,.7),.021,'ribbon',12)
 
-import importlib; [importlib.import_module(m) for m in ('pieces_body','pieces_ear')]      # the other two places
+import importlib; [importlib.import_module(m) for m in ('pieces_body','pieces_ear','pieces_twin')]      # the other two places
