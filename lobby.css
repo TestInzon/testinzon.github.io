@@ -311,6 +311,7 @@ body.game-page .pg-bar #mpStartBtn.lv3-ic{ gap:12px; }
 #stageRoot[data-stage="pregame"] ~ #impSheet #impSheetTabPlayers{ display:none; }
 /* the chat button has a place of its own and lies on nothing (the owner's picture, 26 Dec 2026: it covered "Add bot"): in a lobby it stands
    in the bar at the bottom, beside the speaker; in a round of Impostor where the bell stood (lobby.js puts it there) */
+html body.game-page .pg-bar .mute-btn.lv3-ic{ width:44px; min-width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; box-shadow:none; }   /* the speaker beside it: a twin, not an egg */
 .pg-bar .sd-chat-pill{ position:relative; right:auto; bottom:auto; z-index:1; flex:none; width:44px; height:44px; }
 .sd-chat-pill.at-bell{ right:auto; bottom:auto; left:var(--cb-x, 0); top:var(--cb-y, 0); width:40px; height:40px; z-index:71; }
 

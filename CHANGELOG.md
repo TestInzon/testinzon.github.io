@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.532.0] — 2026-12-26 AEDT — Nothing players use disappears unnoticed
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "the lobby chat disappeared. how can we prevent that for next time? It was there before you touched the impostor UI". **Files:** tests/kept.mjs, tests/kept.json (new), tests/run-all.sh, tests/chat-button.mjs, lobby.css, impostor.html. No Firebase change.
+
+- 🧪 A list of everything a player can press or read in every moment of all three games, on a phone and on a computer: first page, lobby as host and as guest, each step of a round, results. When one of them is missing the check fails. Taking one off the list is the owner's decision.
+- 🔊 The speaker in a phone's lobby bar is a circle, like the chat button beside it, in all three games. It was an egg.
+- 🗳️ In Impostor's vote nothing moves any more when a name is picked.
+- **Checks:** the new one was tried by hiding Impostor's chat on purpose: it named the box and its Send button in every moment.
+
 ## 🐛 [2.531.0] — 2026-12-26 AEDT — Korean in Impostor: your own clue's line, and chat lines that break between words
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Seen by:** us, in a round on Test after v2.525.0. **Files:** app-common.js, app.css, tests/check-v2-bot-talk.js. No Firebase change.
