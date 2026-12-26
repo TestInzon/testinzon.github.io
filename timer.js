@@ -89,7 +89,7 @@
     else { at = "own"; x0 = 12; x1 = q.W - 12; h = q.W < 700 ? 50 : 60; y = q.B + h * .17 + 4; }
     el.dataset.place = at; s.left = x0 + "px"; s.width = (x1 - x0) + "px"; s.top = y + "px";
     s.setProperty("--tth", h + "px"); s.setProperty("--ttb", (at === "slim" ? 9 : Math.round(h * .42)) + "px"); s.setProperty("--ttgap", (at === "slim" ? 0 : Math.round(h * 1.24)) + "px");   // the bar ends where the clock begins, also once that has grown
-    doc().classList.toggle("tt-own", at === "own"); doc().style.setProperty("--tt-foot", Math.ceil(y + h * 1.14) + "px");
+    doc().classList.add("tt-on"); doc().classList.toggle("tt-own", at === "own"); doc().style.setProperty("--tt-foot", Math.ceil(y + h * 1.14) + "px");
     make(at === "slim" ? 0 : y + h + 12);
   }
   // the room the page makes: only what is missing between the clock and the first thing on the page
@@ -195,7 +195,7 @@
     o = null; key = ""; closing = true; if (!opts || !opts.stay) make(0);
     clearTimeout(shutT); shutT = setTimeout(function(){ el.classList.add("gone"); shutT = setTimeout(function(){ rest(); shutT = setTimeout(stop, 1500); }, 220); }, 1150);
   }
-  function rest(){ closing = false; doc().classList.remove("tt-own"); anims.forEach(function(a){ a.cancel(); }); anims = []; el.hidden = true; el.className = "tt"; if (edge) edge.style.opacity = 0; say.textContent = ""; }
+  function rest(){ closing = false; doc().classList.remove("tt-on", "tt-own"); anims.forEach(function(a){ a.cancel(); }); anims = []; el.hidden = true; el.className = "tt"; if (edge) edge.style.opacity = 0; say.textContent = ""; }
   function stop(){
     clearTimeout(tickT); clearTimeout(shutT); clearTimeout(introT); introT = 0; o = null; key = ""; sec = heat = -1;
     if (el){ rest(); make(0); }

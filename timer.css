@@ -52,6 +52,7 @@
 .tt[data-place="slim"] .tt-clock{ left:var(--ttx); } .tt[data-place="slim"]:is(.in, .up) .tt-clock{ left:var(--ttx); right:auto; margin-left:0; transform:translateX(-50%); }
 /* its own room at the top of the page, for as long as a round has a timer from its start */
 /* what else stays at the top of the page while it scrolls stands under the clock's strip */
+html.tt-on body.in-round .rrg-toast{ top:max(64px, var(--tt-foot) + 8px); }   /* "Grace finished first!" under the clock, not over it */
 html.tt-own body.game-page.stamp-page.in-round .st-verse{ top:calc(var(--tt-foot) + 4px); }
 html.tt-own #stageRoot[data-beat="debate"] #imp3d{ top:var(--tt-foot); }
 html.tt-room #stageRoot{ margin-top:var(--tt-room, 0px); } html.tt-room{ scroll-padding-top:var(--tt-room, 0px); }   /* and what a page scrolls to stops under it */

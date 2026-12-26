@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.479.0] — 2026-12-26 AEDT — "Finished first!" stands under the big clock
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). Found while playing a race on Test. **Files:** timer.js, timer.css, tests/timer.mjs, tests/hidden.mjs. No Firebase change.
+
+- **Before:** in Fast & Victorious the big clock comes in the moment somebody finishes first, and the short message with that person's name lay right over it.
+- **Now:** every short message during a timed moment stands just below the clock, on phones and computers.
+- **Checks:** tests/timer.mjs measures it, and fails if it was given nothing to check. tests/hidden.mjs measures the clock's bar instead of comparing it dot by dot, so a slow computer no longer reports a difference nobody could see.
+
 ## 🩹 [2.478.0] — 2026-12-26 AEDT — My profile fills both columns, and Reviews loads in the middle
 
 - **Seen on Test** right after v2.476.0, on a computer.
