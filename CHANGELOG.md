@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.548.0] — 2026-12-27 AEDT — Impostor: more of the hat in the picture on the stand
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-3d/film.js
+
+- 🎨 On a phone held upright the camera came so near to whoever stands in the light that half of a tall hat was gone. It keeps a little more room now; faces and words stay where they were.
+- **Checks:** tests/flights.mjs, tests/check-v2-stand.js. No Firebase change. The stand waits for the new votes, real phones not checked.
+
 ## 🐨 [2.547.0] — 2026-12-26 AEDT — Fifty-four more accessories: two for every place, for everybody
 
 - **Asked by:** the owner, 26 Dec 2026: "we better ensure that everyone has the
