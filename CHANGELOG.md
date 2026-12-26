@@ -14,7 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## ✨ [2.426.0] — 2026-12-26 AEDT — The handbook can be played: words to stamp, words to uncover, buttons to choose
+## ✨ [2.427.0] — 2026-12-26 AEDT — The handbook can be played: words to stamp, words to uncover, buttons to choose
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). Files: handbook-try.js (new), handbook-book.js, handbook.js, handbook.css, shells.js, shells.css, selector.css, house.js, house.css, tools/handbook.js, tests. No Firebase change.
 
@@ -23,6 +23,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - Shells: five buttons (Stamp the Word, Fast & Victorious, Impostor, Origin, Reviews) show what pays in each, in the handbook and under How shells work in My house. The daily shells and the achievements stand below for all. New on the page, true before: the limits a day and a week count all games together.
 - Impostor: Civilian and Impostor, each with its own steps and points; below them what is the same for everyone. It opens with the civilian for everybody.
 - The site's selector can have two lines of buttons: class "tp-seg rows".
+- This release went up as 2.426.0 for a few minutes, a number another release had. 2.427.0 is the same with a number of its own, so no browser mixes the two.
 
 ## 🎨 [2.426.0] — 2026-12-26 AEDT — Paint for every vehicle
 
