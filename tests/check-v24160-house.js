@@ -33,6 +33,7 @@ check("a second press right after it doesn't end the show, any later one does; s
   check("three lengths, the dearer the longer, and none over six seconds or so", js.col[1] < js.acc[1] && js.acc[1] < js.ride[1] && js.col[1] >= 3 && js.ride[1] <= 6.2, js); check("picture and page keep the same time", ["col", "acc", "ride"].every(k => Math.abs(js[k][0] - d[k].land) < 1e-9 && js[k][1] === d[k].end)); check("the last bow comes before the end", ["col", "acc", "ride"].every(k => d[k].bow + .5 < d[k].end)); }
 check("the house waits until the show is over, then looks at everything again", /if \(!H3 \|\| key === shown \|\| TPHouseShow\.on\(\)\) return;/.test(H) && /if \(opening === who \|\| TPHouseShow\.on\(\)\) return;/.test(H) && /var after = function\(\)\{ size\(\); shown = "-"; paint\(\);/.test(H));
 check("other news waits too", /html\.hs-showing"/.test(read("shells.js")));
+check("the show covers the strip that the page keeps free for a scroll bar (seen on Test, at the right on a computer)", /html\.hs-showing\{[^}]*overflow:hidden;[^}]*scrollbar-gutter:auto;/.test(read("house-show.css")));
 check("less motion: no flash, no paper, nothing turning", /prefers-reduced-motion: reduce[\s\S]*\.lit \.hs-show-flash, \.hs-snap\.on\{ animation:none; \} \.lit \.hs-flat i\{ display:none; \}/.test(css) && /if \(calm\) return; n = Math/.test(D));
 
 // 3. The poses

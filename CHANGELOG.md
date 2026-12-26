@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.419.0] — 2026-12-26 AEDT — The purchase show fills the whole window on computers
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** found while buying a hang glider on Test. **Files:** house-show.css, tests/check-v24160-house.js. No Firebase change.
+
+- **No pale strip at the right.** Every page keeps a narrow strip free for a scroll bar, so that nothing moves when one appears. The show in My house stopped at that strip, and 8 pixels of the bright page stood beside the dark show. It takes the strip while it is on and gives it back at its end. Phones never had it.
+- **Checked:** with real scroll bars at three window sizes: the show is as wide as the window, and afterwards the page is as wide, as far scrolled and in the same place as before. A new line in the check keeps it so.
+
 ## 🚀 [2.418.0] — 2026-12-26 AEDT — A handbook with every rule, and a quiet tip as a game opens
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "how the points are counted can be an inconspicuous hint during the cutscene which can be tapped away? like click to hide with a toggle to hide forever. but maybe for rules like these there can be a handbook somewhere in the game that is constantly updated depending on the changes?" **Files:** handbook.js, handbook.css, handbook-book.js, handbook-numbers.js, tips.js, tips.css, tools/handbook.js, tests/check-v2-handbook.js, tests/handbook.mjs, tests/handbook-read.json (all new), stamp-cine.js, fv-cine.js, impostor-cine.js, every page's head, app-common.js, origin.html, settings.html, the three games, motion.css, soft.js. No Firebase change: the choice is stored with the player's other choices.
