@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.534.0] — 2026-12-26 AEDT — The clock's check knows Impostor's shorter last guess
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** tests/timer.mjs. Nothing a player sees changed.
+
+- Since v2.515.0 the caught impostor has 20 seconds for the last guess, not 60. tests/timer.mjs still asked for 60 and called the clock missing; in the game it was there all along. A short time also starts anew once the film before it is over, so the clock isn't already red when it is measured.
+
 ## 🐛 [2.533.0] — 2026-12-27 AEDT — The new endings fetch each file once, before the match
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Found by our own full check after v2.524.0.** **Files:** ahead.js, impostor-3d/game.js
