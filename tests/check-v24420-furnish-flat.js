@@ -10,4 +10,7 @@ check("Vehicles | Furnishings doesn't touch the row above: its margin outweighs 
 // the whole kind: a margin written for a selector with less weight than selector.css does nothing at all
 const lost = fs.readdirSync(path.join(__dirname, "..")).filter(f => /\.css$/.test(f) && f !== "selector.css").flatMap(f => read(f).split("\n").filter(l => /^\s*(\.[\w-]+ )?\.hs-part[^{]*\{[^}]*margin/.test(l)).map(l => f + ": " + l.slice(0, 80)));
 check("no margin of it is written too light to count: " + lost.join(), !lost.length);
+// a ::before laid out absolutely needs its own element to hold on to: a static one lets it cover the page and push it wider than the screen
+const statics = [...C.matchAll(/([.][\w-]+)\{[^}]*position:static/g)].map(m => m[1]).filter(c => !new RegExp("\\" + c + "::before\\{ display:none").test(C));
+check("no fade without an element to hold on to, on a friend's garage: " + statics.join(), /\.hs-go\.vs-go::before\{ display:none/.test(C) && !statics.length);
 console.log((bad ? "FAIL" : "PASS") + " check-v24420-furnish-flat: " + ok + " passed, " + bad + " failed"); process.exit(bad ? 1 : 0);

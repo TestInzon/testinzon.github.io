@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.444.0] — 2026-12-26 AEDT — A friend's garage has its background back
+
+- **Seen on Test** (v2.441.0) on a visit: the dotted background was gone and the
+  page could be pushed sideways a little.
+- Cause: the button row stands still there, so the soft fade behind it had
+  nothing to hold on to and lay over the whole page. It is gone there now.
+- Check: one more in the check for furnishings without 3D.
+
 ## 🐨 [2.443.0] — 2026-12-26 AEDT — Impostor's forest camp lies by a real lake, in a valley of its own
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "like this is a whole world somehow. And I'm just entering into that one spot"; his thumbs-up of 26 Dec on rebuilding the other six places like the village square. No Firebase change.

@@ -98,6 +98,8 @@
 .hs-held{ position:absolute; z-index:1; right:5%; bottom:24%; width:min(44%, 230px); height:auto; padding:8px 12px; box-sizing:border-box; border-radius:18px; background:var(--surface); box-shadow:0 10px 26px rgba(0,0,0,.32); opacity:0; transform:translateY(10px) scale(.94); pointer-events:none; }
 .no-3d .hs-held.on{ opacity:1; transform:none; transition:opacity .2s, transform .35s cubic-bezier(.2,1.4,.4,1); }
 /* A friend's garage (garage-visit.js): the wave across, and under it what you'd like for yourself */
+/* it stands still here, so no fade under it: with nothing to hold on to, that fade lay over the whole page (v2.442.0) */
 .vs-go{ position:static; flex-direction:column-reverse; }
+.hs-go.vs-go::before{ display:none; }
 .vs-go button.primary, .vs-go button:not(.primary), .vs-go .hs-now{ flex:none; width:100%; }
 .is-visit .hs-note{ margin-top:4px; }
