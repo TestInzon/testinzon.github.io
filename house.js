@@ -22,6 +22,8 @@
     ownP: ["Together since the very first day.", "처음 만난 날부터 늘 함께였어요."],
     paintP: ["For this vehicle, whichever character rides it. Its usual colours are always free.", "이 탈것에 칠해요. 어느 캐릭터가 타도 그대로예요. 원래 색은 언제나 무료예요."],
     carPaintP: ["For the car of every character you play. The usual colours are always free.", "내 캐릭터 모두의 자동차에 칠해요. 원래 색은 언제나 무료예요."],
+    rides: ["Vehicles", "탈것"], things: ["Furnishings", "꾸미기"], look: ["Make it yours", "나만의 차고로"], lookP: ["Tap a thing to see it in your garage. Drag the picture to look around.", "물건을 누르면 차고에 놓인 모습이 보여요. 그림을 밀면 둘러볼 수 있어요."],
+    put: ["Put it here", "여기에 두기"], stands: ["In your garage", "차고에 있어요"], away: ["Put it away", "치우기"], thingP: ["For your garage, whichever character you play.", "어느 캐릭터를 고르든 내 차고에 있어요."], swap: ["It takes the place of: {what}.", "{what} 자리에 놓여요."], lookL: ["Furnishings", "차고 꾸미기"],
     usePaint: ["Use this colour", "이 색으로 바꾸기"],
     offT: ["Take it off", "벗기"], getCol: ["Get this colour, {n}", "{n}개로 이 색 받기"], colours: ["Colour", "색깔"],
     ride: ["Ride this", "이걸 타기"], wear: ["Wear this", "이걸로 하기"],
@@ -72,7 +74,33 @@
     mint: ["Mint", "민트색"], midnight: ["Midnight blue", "밤하늘색"], grape: ["Grape", "포도색"], bubblegum: ["Bubblegum pink", "풍선껌색"] };
   // the usual colours, as each character has them (race3d.js, house3d.js)
   var USUAL = { dolphin: "#2fa8ec", wombat: "#3f7d3a", turtle: "#27b3a6", cockatoo: "#2d92ce", koala: "#7aa37a", platypus: "#3b7fa6", kookaburra: "#a0522d", kangaroo: "#c8552b", wallaby: "#e2a33b", magpie: "#c22f2a" };
+  // v2.441.0: what can stand in the garage. The name, and a line of its own
+  var THING = {
+    beanbag: ["Beanbag", "빈백", "Easy to get into. Nobody has ever got out in one go.", "앉기는 쉬워요. 한 번에 일어난 사람은 아직 없어요."],
+    bath: ["Bathtub sofa", "욕조 소파", "The water is a cushion and the foam is a cushion. The duck is a duck.", "물도 쿠션, 거품도 쿠션이에요. 오리만 진짜 오리예요."],
+    alarm: ["Giant alarm clock", "커다란 자명종", "As tall as a wardrobe, and fast asleep itself.", "옷장만큼 큰데, 정작 시계가 자고 있어요."],
+    lampstand: ["Golden lampstand", "금 등잔대", "Seven lamps on one stand. It makes the whole garage glow.", "한 등잔대에 등불이 일곱 개. 차고가 환해져요."],
+    cloud: ["Sleeping cloud rug", "잠든 구름 러그", "Walk softly, it has only just dropped off.", "살살 걸어요. 이제 막 잠들었거든요."],
+    wave: ["Wave rug", "물결 러그", "The sea, without the sand between your toes.", "발가락 사이에 모래가 안 끼는 바다예요."],
+    australia: ["Map of Australia", "호주 지도", "The kangaroo knows the way. Nobody else does.", "길은 캥거루만 알아요."],
+    singer: ["Singing fish", "노래하는 물고기", "It knows one song. Give it a tap.", "아는 노래가 딱 하나예요. 톡 건드려 보세요."],
+    biscuit: ["Biscuit clock", "비스킷 시계", "Always right about snack time. Something bit off one o'clock.", "간식 시간만큼은 정확해요. 한 시는 누가 베어 먹었어요."],
+    rainbow: ["Rainbow over the sea", "바다 위 무지개", "A calm sea, and every colour above it.", "잔잔한 바다 위에 모든 색이 떴어요."],
+    goldfish: ["Goldfish with a snorkel", "스노클 쓴 금붕어", "It lives underwater. The snorkel is for the look.", "원래 물속에 살아요. 스노클은 멋으로 썼어요."],
+    fruit: ["Bowl of twelve fruits", "열두 과일 그릇", "Twelve fruits, and no two the same.", "과일이 열두 가지, 같은 건 하나도 없어요."],
+    finder: ["Pizza finder", "피자 탐지기", "It was built to find fish. It found something better.", "물고기를 찾는 기계였는데, 더 좋은 걸 찾았어요."],
+    books: ["Books and a cup", "책과 찻잔", "One more chapter. The tea can wait.", "딱 한 장만 더요. 차는 기다려 줄 거예요."],
+    star: ["Morning star lamp", "샛별 등", "The first light of the day, hung from the ceiling.", "하루의 첫 빛을 천장에 달았어요."],
+    doves: ["Doves", "비둘기 모빌", "Four doves, always about to land.", "네 마리 모두 늘 막 내려앉으려는 참이에요."],
+    lights: ["String of lights", "꼬마전구", "Every evening looks like a party now.", "이제 저녁마다 잔칫날 같아요."],
+    flags: ["Flags", "깃발 장식", "For no reason. That is the best reason.", "이유는 없어요. 그게 제일 좋은 이유예요."]
+  };
   var RIDES = ["car", "skateboard", "hoverboard", "motorbike", "glider"];
+  // A friend's garage stands on this page too: garage-visit.js shows it, with these words
+  window.TPVisit = /^#visit$/.test(location.hash) ? (function(){ try { return sessionStorage.getItem("tp_visit") || ""; } catch(e){ return ""; } })() : "";
+  function thingSound(k){ return k === "alarm" ? "bell" : k === "singer" ? "shell" : "tap"; }
+  window.TPHouseNames = { home: HOME, thing: THING, sound: thingSound, ver: (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })() };
+  if (window.TPVisit) return;
   var $ = function(id){ return document.getElementById(id); }, C = window.TPShellsCore, T = window.TPShells;
   var VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })();
   function ko(){ return RRG.langPref() === "ko"; }
@@ -80,7 +108,7 @@
   function t(k, p){ var s = l(W[k]); return p ? s.replace(/\{(\w+)\}/g, function(m, x){ return p[x] == null ? "" : p[x]; }) : s; }
   var esc = escapeHTML;
 
-  var tab = "", who = "", pick = { garage: "", wardrobe: "", col: "", paint: "" }, asking = "", said = "", painted = "", routed = false, H3 = null, opening = "", shown = "", still = false;
+  var tab = "", who = "", pick = { garage: "", wardrobe: "", col: "", paint: "", thing: "" }, part = "rides", asking = "", said = "", painted = "", routed = false, H3 = null, opening = "", shown = "", still = false;
   function me(){ return RRG.identity() || rrgCachedIdentity() || {}; }
   function avatar(){ var a = avatarById(me().avatarId); return a ? a.id : DEFAULT_AVATAR_ID; }
   function name(){ return RRG.t("avatar." + who); }
@@ -88,6 +116,9 @@
   function wornRide(){ return (look().ride || "").slice(2) || "car"; }
   // The garage: pick.garage is what they would ride, pick.paint its colour
   function paintOn(ride){ var p = (T.house().paint || {})[ride]; return p && T.owned("p-" + ride + "-" + p) && C.PAINTS[p] ? p : "own"; }
+  function furn(){ return tab === "garage" && part === "things"; }
+  function placeOf(k){ return C.THINGS[k][0]; }
+  function home(k){ var h = Object.assign({}, T.home()); if (k) h[placeOf(k)] = k; return h; }      // what stands there, with this one tried
   function roll(ride){ pick.garage = ride; pick.paint = paintOn(ride); }
   // The wardrobe: pick.wardrobe is the piece in the hand, pick.col its colour. On at once in the picture and in the room; bought or put on by the button.
   function wornCol(p){ return C.wearing(who, look()).reduce(function(c, q){ return q[0] === p ? q[1] || "own" : c; }, ""); }      // "" when it isn't on
@@ -105,17 +136,18 @@
   function comes(id){ var r = wornRide(); return l(HOME[id]) + (r === "car" ? "" : ". " + t("comes", { what: t(r).toLowerCase() })); }
   function pieceName(p){ return p === "own" ? l(PIECE[who]) : l(ACC[p]); }
   function item(){
+    if (furn()) return pick.thing ? "h-" + pick.thing : "";
     if (tab !== "wardrobe") return pick.garage !== "car" && !T.owned("v-" + pick.garage) ? "v-" + pick.garage : pick.paint === "own" ? "" : "p-" + pick.garage + "-" + pick.paint;
     return !mineP(pick.wardrobe) ? "a-" + who + "-" + pick.wardrobe : pick.col === "own" ? "" : "c-" + who + "-" + pick.col;
   }
 
   // ── What stands in the room now: what is being tried ──
   function scene(){
-    var g = tab === "garage", ride = g ? pick.garage : wornRide(), coat = C.PAINTS[g ? pick.paint : paintOn(ride)];
-    return { ride: ride, paint: coat || "", look: tab === "wardrobe" ? tried(pick.wardrobe, pick.col) : Object.assign({}, look(), { eye: (me().look || {}).eye || "" }), close: tab === "wardrobe" || tab === "badges" };
+    var f = furn(), g = tab === "garage" && !f, ride = g ? pick.garage : wornRide(), coat = C.PAINTS[g ? pick.paint : paintOn(ride)];
+    return { ride: ride, paint: coat || "", home: home(f && pick.thing), at: f ? (pick.thing ? placeOf(pick.thing) : "") : undefined, fresh: f ? pick.thing : "", look: tab === "wardrobe" ? tried(pick.wardrobe, pick.col) : Object.assign({}, look(), { eye: (me().look || {}).eye || "" }), close: tab === "wardrobe" || tab === "badges" };
   }
   function show(){
-    var s = scene(), key = who + JSON.stringify(s), st = $("hsStill"), src = "assets/house/" + who + ((tab === "garage" || tab === "shells") && s.ride !== "car" ? "-on-" + s.ride : "") + ".webp";   // for a device without 3D
+    var s = scene(), key = who + JSON.stringify(s), st = $("hsStill"), src = "assets/house/" + who + ((tab === "garage" && !furn() || tab === "shells") && s.ride !== "car" ? "-on-" + s.ride : "") + ".webp";   // for a device without 3D
     if (st.getAttribute("src") !== src) st.setAttribute("src", src);
     face(s.look);
     if (!H3 || key === shown || TPHouseShow.on()) return;      // the show has the room: afterwards everything is looked at again
@@ -149,20 +181,25 @@
   function snap(){
     clearTimeout(snapT);
     snapT = setTimeout(function(){
-      if (!H3 || (tab !== "garage" && tab !== "shells") || pick.garage !== wornRide() || pick.paint !== paintOn(pick.garage) || document.hidden) return;
+      if (!H3 || (tab !== "garage" && tab !== "shells") || furn() || pick.garage !== wornRide() || pick.paint !== paintOn(pick.garage) || document.hidden) return;
       T.picture(H3.picture());
     }, 3600);
   }
   function lite(){ return Math.min(window.innerWidth, window.innerHeight) < 700 && (navigator.hardwareConcurrency || 4) <= 4; }
   function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
   function size(){ var v = $("hsView"); if (H3 && !TPHouseShow.on()) H3.size(v.clientWidth, v.clientHeight); }
+  // a finger on a thing in the room: it answers, and while furnishing the shelf goes to it
+  function touched(k){
+    if (window.TPSfx) TPSfx.play(thingSound(k));
+    if (furn() && pick.thing !== k){ pick.thing = k; asking = said = ""; paint(); }
+  }
   function open(){
     if (opening === who || TPHouseShow.on()) return;
     opening = who; shown = "";
     if (H3){ H3.end(); H3 = null; var c = $("hsCanvas"), n = c.cloneNode(); c.replaceWith(n); }
     $("hsView").classList.remove("is-3d", "no-3d");
     var mine = who;
-    import("./house3d.js" + VER).then(function(m){ return m.open($("hsCanvas"), { id: mine, calm: calm(), lite: lite(), badges: Math.min(5, Object.keys(RRG.achievements || {}).length) }); }).then(function(h){
+    import("./house3d.js" + VER).then(function(m){ return m.open($("hsCanvas"), { id: mine, calm: calm(), lite: lite(), badges: Math.min(5, Object.keys(RRG.achievements || {}).length), touched: touched }); }).then(function(h){
       if (who !== mine){ h.end(); return; }
       H3 = h; size(); shown = JSON.stringify(who + JSON.stringify(scene())); var s = scene(); shown = who + JSON.stringify(s);
       return h.show(s).then(function(){ if (H3 !== h) return; size(); h.start(); snap(); requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("hsView").classList.add("is-3d"); }); }); setTimeout(function(){ if (H3 === h) TPHouseShow.ready(h).catch(function(){}); }, 1600); });
@@ -185,7 +222,31 @@
   function bodyHTML(){
     if (tab === "shells") return '<div class="hs-day" data-shells-day></div><h2 class="hs-how">' + esc(t("howT")) + "</h2>" + T.howHTML();
     if (tab === "badges") return RRG.user ? '<div id="hsBadges"></div>' : '<p class="hs-line">' + esc(t("guestB")) + '</p><div class="hs-go"><button type="button" class="primary" data-hs="signin">' + RRG.label("panel.signin") + "</button></div>";
-    var g = tab === "garage", on = pick[tab], it = item(), owned = !it || T.owned(it), worn = g ? on === wornRide() && pick.paint === paintOn(on) : pick.col === wornCol(on), cost = C.price(it), have = T.have(), h;
+    if (tab === "garage") return '<div class="tp-seg wide hs-part" role="tablist" aria-label="' + esc(t("garage")) + '">' + ["rides", "things"].map(function(k){ return '<button type="button" role="tab" aria-selected="' + (k === part) + '" class="' + (k === part ? "active" : "") + '" data-hs-part="' + k + '">' + esc(t(k)) + "</button>"; }).join("") + "</div>" + (furn() ? thingsHTML() : shopHTML());
+    return shopHTML();
+  }
+  function goHTML(it, cost, label){      // what the button at the foot says for something not yet owned: enough shells, a guest, the second press
+    var have = T.have(), h = "", go;
+    if (have < cost){
+      h = '<div class="hs-bar"><i style="width:' + Math.round(1000 * have / cost) / 10 + '%"></i></div><p>' + esc(t("need", { a: T.fmt(have), b: T.fmt(cost) })) + "</p>";
+      go = '<button type="button" class="primary" data-hs="how">' + esc(t("how")) + "</button>";
+    }
+    else if (T.guest()){ h = "<p>" + esc(t("guestP")) + "</p>"; go = '<button type="button" class="primary" data-hs="signin">' + esc(t("guest")) + "</button>"; }
+    else if (asking === it) go = '<p class="hs-ask"><b>' + esc(t("ask", { n: T.fmt(cost) })) + "</b> " + esc(t("left", { n: T.fmt(have - cost) })) + "</p>" + '<button type="button" data-hs="no">' + esc(t("no")) + '</button><button type="button" class="primary" data-hs="yes">' + T.icon() + esc(t("yes", { n: T.fmt(cost) })) + "</button>";
+    else go = '<button type="button" class="primary" data-hs="get">' + T.icon() + esc(label) + "</button>";
+    return [h, go];
+  }
+  function thingsHTML(){
+    var k = pick.thing, it = item(), have = T.home(), owned = k && T.owned(it), stands = k && have[placeOf(k)] === k, other = k && !stands && have[placeOf(k)], cost = C.price(it), go = ["", ""];
+    var h = cards(Object.keys(C.THINGS), k, function(x){ return '<img src="assets/house/things/' + x + '.webp" alt="" width="130" height="95">'; }, function(x){ return l(THING[x]); }, function(x){ return have[placeOf(x)] === x ? esc(t("stands")) : T.owned("h-" + x) ? esc(t("yours")) : costHTML(C.price("h-" + x)); });
+    if (k){
+      if (!owned) go = goHTML(it, cost, t("get", { n: T.fmt(cost) }));
+      else go[1] = stands ? '<p class="hs-now">' + RRG.ic("check") + esc(t("stands")) + '</p><button type="button" data-hs="off">' + esc(t("away")) + "</button>" : '<button type="button" class="primary" data-hs="use">' + esc(t("put")) + "</button>";
+    }
+    return h + '<div class="hs-info" aria-live="polite"><h2>' + esc(k ? l(THING[k]) : t("look")) + "</h2>" + (asking !== it || !it ? "<p>" + esc(k ? THING[k][ko() ? 3 : 2] : t("lookP")) + "</p>" : "") + go[0] + "</div>" + (go[1] ? '<div class="hs-go">' + go[1] + "</div>" : "") + '<p class="hs-said" role="status">' + esc(said) + "</p>" + (k && !said ? '<p class="hs-note">' + esc(other ? t("swap", { what: l(THING[other]) }) : t("thingP")) + "</p>" : "");
+  }
+  function shopHTML(){
+    var g = tab === "garage", on = pick[tab], it = item(), owned = !it || T.owned(it), worn = g ? on === wornRide() && pick.paint === paintOn(on) : pick.col === wornCol(on), cost = C.price(it), h;
     h = g ? cards(RIDES, on, function(k){ return '<img src="' + small(k, k === on ? pick.paint : paintOn(k)) + '" alt="" width="130" height="95">'; }, function(k){ return t(k); }, function(k){ return k === wornRide() ? esc(t("on")) : k === "car" || T.owned("v-" + k) ? esc(t("yours")) : costHTML(C.price("v-" + k)); })
           : cards(["own"].concat(C.pieces(who)), on, function(k){ return '<img class="round" src="' + avatarSrc({ avatarId: who, look: tried(k, k === on ? pick.col : lastCol(k)) }) + '" alt="" width="74" height="74">'; },
               pieceName, function(k){ return wornCol(k) ? esc(t("onWear")) : mineP(k) ? esc(t("yours")) : costHTML(C.price("a-" + who + "-" + k)); });
@@ -196,22 +257,15 @@
     if (asking !== it || !it) h += "<p>" + esc(g ? t(on + "P", { who: name() }) : on === "own" ? t("ownP") : ACC[on][ko() ? 3 : 2]) + "</p>";
     var go = "";
     if (owned) go = worn ? '<p class="hs-now">' + RRG.ic("check") + esc(t(g ? "on" : "onWear")) + "</p>" + (!g && C.wearing(who, look()).length > (on === "own" ? 1 : 0) ? '<button type="button" data-hs="off">' + esc(t("offT")) + "</button>" : "") : '<button type="button" class="primary" data-hs="use">' + esc(t(!g ? "wear" : on === wornRide() ? "usePaint" : "ride")) + "</button>";
-    else if (have < cost){
-      h += '<div class="hs-bar"><i style="width:' + Math.round(1000 * have / cost) / 10 + '%"></i></div><p>' + esc(t("need", { a: T.fmt(have), b: T.fmt(cost) })) + "</p>";
-      go = '<button type="button" class="primary" data-hs="how">' + esc(t("how")) + "</button>";
-    }
-    else if (T.guest()){ h += "<p>" + esc(t("guestP")) + "</p>"; go = '<button type="button" class="primary" data-hs="signin">' + esc(t("guest")) + "</button>"; }
-    else if (asking === it){
-      go = '<p class="hs-ask"><b>' + esc(t("ask", { n: T.fmt(cost) })) + "</b> " + esc(t("left", { n: T.fmt(have - cost) })) + "</p>" + '<button type="button" data-hs="no">' + esc(t("no")) + '</button><button type="button" class="primary" data-hs="yes">' + T.icon() + esc(t("yes", { n: T.fmt(cost) })) + "</button>";
-    }
-    else go = '<button type="button" class="primary" data-hs="get">' + T.icon() + esc(t(/^[cp]-/.test(it) ? "getCol" : g ? "get" : "getFor", { n: T.fmt(cost), who: name() })) + "</button>";
+    else { var gh = goHTML(it, cost, t(/^[cp]-/.test(it) ? "getCol" : g ? "get" : "getFor", { n: T.fmt(cost), who: name() })); h += gh[0]; go = gh[1]; }
     return h + '</div><div class="hs-go">' + go + '</div><p class="hs-said" role="status">' + esc(said) + '</p>' + (it && !owned && !said ? '<p class="hs-note">' + esc(t(!g ? "wearP" : !/^p-/.test(it) ? "allP" : on === "car" ? "carPaintP" : "paintP", { who: name() })) + "</p>" : "");
   }
   function paint(){
     if (!RRG.identity() && !rrgCachedIdentity()) return;
-    if (avatar() !== who){ who = avatar(); pick = { garage: "", wardrobe: "", col: "", paint: "" }; asking = ""; }
+    if (avatar() !== who){ who = avatar(); pick = { garage: "", wardrobe: "", col: "", paint: "", thing: "" }; asking = ""; }
     if (!tab) tab = /^#(garage|wardrobe|badges|shells)$/.test(location.hash) ? location.hash.slice(1) : "garage";
     if (!pick.garage) roll(wornRide());
+    var wish = /^#thing-([a-z]+)$/.exec(location.hash); if (wish){ if (C.THINGS[wish[1]]){ tab = "garage"; part = "things"; pick.thing = wish[1]; } history.replaceState(history.state, "", location.pathname + location.search); }      // seen at a friend's
     if (!pick.wardrobe) hold(top());
     $("houseLoading").classList.add("hidden"); $("houseWrap").classList.remove("hidden");
     $("hsName").textContent = l(HOME[who]);
@@ -236,9 +290,10 @@
 
   // What was in the hand when the button was pressed. The answer may come a moment later, when the finger is on something else already.
   function press(){
-    var p = { tab: tab, who: who, ride: pick.garage, piece: pick.wardrobe, col: pick.col, paint: pick.paint, item: item(), key: hand() };
+    var p = { tab: tab, who: who, ride: pick.garage, piece: pick.wardrobe, col: pick.col, paint: pick.paint, thing: furn() ? pick.thing : "", item: item(), key: hand() };
     var put = function(h, w){ h.worn = h.worn || {}; if (Object.keys(w).length) h.worn[p.who] = w; else delete h.worn[p.who]; };
     p.on = function(h){
+      if (p.thing){ h.home = h.home || {}; h.home[placeOf(p.thing)] = p.thing; return; }
       if (p.tab === "garage"){
         if (p.ride === "car") delete h.ride; else h.ride = p.ride;
         h.paint = h.paint || {}; if (p.paint === "own") delete h.paint[p.ride]; else if ((h.owned || {})["p-" + p.ride + "-" + p.paint]) h.paint[p.ride] = p.paint;
@@ -246,11 +301,11 @@
       }
       else put(h, C.dress((h.worn || {})[p.who], p.who, p.piece, p.col === "own" || !(h.owned || {})["c-" + p.who + "-" + p.col] ? "" : p.col));
     };
-    p.off = function(h){ put(h, C.undress((h.worn || {})[p.who], p.who, p.piece)); };
+    p.off = function(h){ if (p.thing){ if (h.home) delete h.home[placeOf(p.thing)]; return; } put(h, C.undress((h.worn || {})[p.who], p.who, p.piece)); };
     p.still = function(){ return hand() === p.key; };
     return p;
   }
-  function hand(){ return [tab, who, pick.garage, pick.wardrobe, pick.col, pick.paint].join("|"); }
+  function hand(){ return [tab, who, pick.garage, pick.wardrobe, pick.col, pick.paint, part, pick.thing].join("|"); }
   function failed(p){
     if (p.item && T.owned(p.item)){ if (p.still()) asking = ""; paint(); return; }      // pressed twice on a slow line: the first press got it
     if (p.still()) asking = ""; said = t("fail"); paint();
@@ -263,19 +318,21 @@
   }
   // v2.416.0: it is theirs now, so it gets its moment (house-show.js). The account has it already; the show can be left, missed or closed.
   function showOff(p){
-    var coat = p.item.charAt(0) === "p", kind = coat || p.item.charAt(0) === "v" ? "ride" : p.item.charAt(0) === "c" ? "col" : "acc", here = p.who === who && !!H3, L = T.look(p.who), dye = kind === "col" ? DYE[p.item.split("-")[2]] : "", accs = Object.keys(L.acc || {}), at = accs.indexOf(kind === "acc" ? p.item : "a-" + p.who + "-" + p.piece), lv = kind === "ride" && !coat ? C.RIDES[p.ride].level : "";
+    var coat = p.item.charAt(0) === "p", kind = p.thing ? "thing" : coat || p.item.charAt(0) === "v" ? "ride" : p.item.charAt(0) === "c" ? "col" : "acc", here = p.who === who && !!H3, L = T.look(p.who), dye = kind === "col" ? DYE[p.item.split("-")[2]] : "", accs = Object.keys(L.acc || {}), at = accs.indexOf(kind === "acc" ? p.item : "a-" + p.who + "-" + p.piece), lv = kind === "ride" && !coat ? C.RIDES[p.ride].level : "";
     var after = function(){ size(); shown = "-"; paint(); var v = $("hsView"); v.classList.remove("hs-hooray"); void v.offsetWidth; v.classList.add("hs-hooray"); var f = document.querySelector('.hs-side [aria-selected="true"]'); if (f) f.focus({ preventScroll: true }); };
-    if (here){ var on = kind === "ride" ? p.ride : wornRide(), s = { ride: on, paint: C.PAINTS[paintOn(on)] || "", look: Object.assign({}, L, { eye: (me().look || {}).eye || "" }), close: kind !== "ride" }, k = who + JSON.stringify(s); if (k !== shown){ shown = k; H3.show(s); } }
+    if (here){ var on = kind === "ride" ? p.ride : wornRide(), s = p.thing ? scene() : { ride: on, paint: C.PAINTS[paintOn(on)] || "", home: home(), look: Object.assign({}, L, { eye: (me().look || {}).eye || "" }), close: kind !== "ride" }, k = who + JSON.stringify(s); if (k !== shown){ shown = k; H3.show(s); } }
     hush(true);
-    TPHouseShow.play({ who: p.who, kind: kind, say: t("got"), name: coat ? t(p.ride) + ", " + l(COAT[p.paint]) : kind === "ride" ? t(p.ride) : kind === "col" ? l(COLOUR[p.col]) : pieceName(p.piece), tag: lv ? [lv, t(lv)] : null, dye: dye, big: lv === "epic" ? 3 : lv === "wow" ? 2 : 1, go: t("on2"), h3: here ? H3 : null, canvas: $("hsCanvas"),
-      piece: at >= 0 ? { i: at } : null, still: coat ? [small(p.ride, p.paint)] : kind === "ride" ? ["assets/house/" + p.who + "-on-" + p.ride + ".webp"] : TPWear.large(p.who, L), done: function(ms){ hush(false, ms); after(); } });
+    TPHouseShow.play({ who: p.who, kind: kind, say: t("got"), name: p.thing ? l(THING[p.thing]) : coat ? t(p.ride) + ", " + l(COAT[p.paint]) : kind === "ride" ? t(p.ride) : kind === "col" ? l(COLOUR[p.col]) : pieceName(p.piece), tag: lv ? [lv, t(lv)] : null, dye: dye, big: lv === "epic" ? 3 : lv === "wow" ? 2 : 1, go: t("on2"), h3: here ? H3 : null, canvas: $("hsCanvas"),
+      piece: at >= 0 ? { i: at } : null, place: p.thing ? placeOf(p.thing) : "", still: p.thing ? ["assets/house/things/" + p.thing + ".webp"] : coat ? [small(p.ride, p.paint)] : kind === "ride" ? ["assets/house/" + p.who + "-on-" + p.ride + ".webp"] : TPWear.large(p.who, L), done: function(ms){ hush(false, ms); after(); } });
   }
   document.addEventListener("click", function(ev){
     var q = function(s){ return ev.target.closest && ev.target.closest(s); }, b;
     if ((b = q("[data-hs-tab]"))){ tab = b.getAttribute("data-hs-tab"); asking = said = ""; roll(wornRide()); hold(top()); paint(); return; }
+    if ((b = q("[data-hs-part]"))){ part = b.getAttribute("data-hs-part"); asking = said = ""; pick.thing = ""; roll(wornRide()); paint(); return; }
     if ((b = q("[data-hs-col]"))){ pick[tab === "garage" ? "paint" : "col"] = b.getAttribute("data-hs-col"); asking = said = ""; paint(); return; }
     if ((b = q("[data-hs-pick]"))){
       var k = b.getAttribute("data-hs-pick"), other = pick[tab] !== k;
+      if (furn()){ pick.thing = pick.thing === k ? "" : k; asking = said = ""; paint(); return; }
       if (tab === "garage"){ if (other) roll(k); } else if (other) hold(k); asking = said = ""; paint();
       if (tab === "garage" && other && window.TPSfx) TPSfx.play("ride" + k.charAt(0).toUpperCase() + k.slice(1));   // heard as well as seen, before anything is spent
       return;
@@ -288,7 +345,7 @@
     else if (a === "signin") RRG.goSignIn();
     else if (a === "get"){ asking = it; said = ""; paint(); }
     else if (a === "no"){ asking = ""; paint(); }
-    else if (a === "off") { let p = press(); p.item = ""; T.wear(p.off).then(function(r){ if (!r) return failed(p); if (p.still()){ hold(top()); p.key = hand(); } done(false, p); }); }
+    else if (a === "off") { let p = press(); p.item = ""; T.wear(p.off).then(function(r){ if (!r) return failed(p); if (p.still()){ if (p.thing) pick.thing = ""; else hold(top()); p.key = hand(); } done(false, p); }); }
     else if (a === "use") { let p = press(); p.item = ""; T.wear(p.on).then(function(r){ if (r) done(false, p); else failed(p); }); }
     else if (a === "yes"){
       if (asking !== it) return; b.disabled = true; let p = press();

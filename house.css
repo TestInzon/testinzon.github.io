@@ -89,3 +89,8 @@
   .hs-side{ display:flex; flex-direction:column; min-width:0; min-height:100%; }
   .hs-side #hsBody{ flex:1; }
 }
+.hs-side .hs-part.wide{ margin:12px 0 2px; --seg-h:36px; --seg-size:.88rem; }
+/* A friend's garage (garage-visit.js): the wave across, and under it what you'd like for yourself */
+.vs-go{ position:static; flex-direction:column-reverse; }
+.vs-go button.primary, .vs-go button:not(.primary), .vs-go .hs-now{ flex:none; width:100%; }
+.is-visit .hs-note{ margin-top:4px; }

@@ -35,7 +35,7 @@ check("bots wear them too, only their own and only what exists", bots.every(([id
 // 4. The press: tab, character, piece and colour are taken when the button is pressed
 {
   const src = ho.slice(ho.indexOf("  function press(){"), ho.indexOf("  function failed("));
-  const run = Function("C", `let tab = "garage", who = "turtle", pick = { garage: "glider", wardrobe: "sunhat", col: "own" }; function item(){ return "x"; }\n${src}\nreturn { press, to: (t, w, g, p, c) => { tab = t; who = w; pick = { garage: g, wardrobe: p, col: c }; } };`)(C);
+  const run = Function("C", `let tab = "garage", who = "turtle", pick = { garage: "glider", wardrobe: "sunhat", col: "own" }; function item(){ return "x"; } function furn(){ return false; } function placeOf(){ return ""; } let part = "rides";\n${src}\nreturn { press, to: (t, w, g, p, c) => { tab = t; who = w; pick = { garage: g, wardrobe: p, col: c }; } };`)(C);
   let p = run.press(), h = {}; run.to("wardrobe", "koala", "car", "crown", "sun"); p.on(h); check("a late answer: the vehicle that was bought is the one that is ridden", h.ride === "glider" && Object.keys(h.worn || {}).length === 0 && !p.still(), h);
   run.to("wardrobe", "turtle", "car", "sunhat", "sky"); p = run.press(); h = { owned: { "c-turtle-sky": 40 } }; run.to("wardrobe", "turtle", "car", "garland", "lav"); p.on(h); check("a late answer: the piece and the colour of the press", JSON.stringify(h.worn) === '{"turtle":{"acc":{"sunhat":"sky"}}}', h);
   run.to("wardrobe", "turtle", "car", "sunhat", "own"); p = run.press(); run.to("garage", "koala", "car", "crown", "own"); p.off(h); check("a late answer: the piece of the press comes off", Object.keys(h.worn).length === 0, h); 

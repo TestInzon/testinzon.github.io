@@ -14,6 +14,33 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.441.0] — 2026-12-26 AEDT — Furnish your garage, and visit your friends'
+
+- **Asked by:** the owner, 26 Dec 2026: "a feature to decorate the house,
+  purchase items for the house", "a feature to look around the house, and see
+  friend's houses by viewing their profiles"; "just furnishing the garage
+  first", "at least 10 items"; "a picture of australia". Then "yes" to building.
+- My house, Garage, has two pages: Vehicles and Furnishings. Eighteen things for
+  seven places (rug, seat, corner, wall, table, ceiling, door), 40 to 160
+  shells: beanbag, bathtub sofa, giant alarm clock, golden lampstand, sleeping
+  cloud rug, wave rug, map of Australia, singing fish, biscuit clock, rainbow,
+  goldfish with a snorkel, twelve fruits, old books, pizza radio, star, doves,
+  string lights, bunting. Trying one is free. They stand in the garage of every
+  character; one thing to a place, the others wait in "yours".
+- Look round: drag the picture, pinch to come closer, tap a thing and it
+  answers. The character sits down on a seat it has. The view outside goes on
+  to both sides now. A thing that was bought gets the show, with its own light.
+- A friend's garage: "Visit their garage" on their profile, `house.html#visit`.
+  Their character, vehicle, paint, things and badges (if shown). "Wave" once a
+  day; it shows in their bell for three days and leads back to yours.
+- In the account: `house/owned/h-<thing>`, `house/home`; for friends to read
+  `profile/home`, `profile/waves/<friend>` (on your own profile; nobody writes
+  into anybody else's account). **No Firebase change.**
+- Files: furnish3d.js and furnish/ (built in Blender, tools/blender/furnish/),
+  garage-visit.js, assets/house/things/. Prices and places: shells.js, THINGS.
+- **Checks:** check-v24410-furnish; two accounts on the private copy, English and
+  Korean, phone and computer. ⚠️ Not on a real phone.
+
 ## 🎨 [2.440.0] — 2026-12-26 AEDT — Impostor's clothes hang in a straight hem
 
 - **Asked by:** the owner, 26 Dec 2026: "no bikini's in 13 Pages". Looking over

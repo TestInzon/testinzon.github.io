@@ -1663,6 +1663,7 @@ body.game-page #stSettings .st-kind{ margin-bottom:12px; }   /* no line under it
    .tc-play, unmodified. */
 .fp-invite{ margin-top:10px; }
 .fp-back{ margin-top:10px; }
+.fp-visit{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:12px; }
 .fp-choose-note{ margin:0 0 2px; }
 /* v2.400.0: Block, quiet under the person; its question opens in its place */
 .fp-block-btn{ min-height:44px; min-width:88px; margin:4px auto 0; color:var(--ink-light); }

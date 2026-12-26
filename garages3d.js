@@ -94,11 +94,15 @@ export function garage(id, o = {}) {
   if (h.thatch) for (let i = 0; i < 46; i++) { const x = -X - .3 + (2 * X + .6) * i / 45; P(L, new THREE.CylinderGeometry(.09, .05, .62 + .2 * rnd(i), 6), shade('#d8b26a', .85 + .3 * rnd(i * 3)), [x, H - .22 - .06 * rnd(i * 5), Z + .42], [.25, 0, .1 * (rnd(i * 7) - .5)]); }
   if (h.leaves) T.sprig(L, .1, H - .02, Z + .36, 30, h.leaves, h.bloom);
   for (const x of [-2.4, 2.0]) T.lamp(L, G, x, 3.1, -1.0, h.d);
-  h.put(L, G); shelf(L, -2.62, 2.78, Z + .06, 1.55, h.d === '#ffffff' ? '#c9975c' : h.d === '#2F353D' ? '#a9784a' : shade(h.d, 1.25), o.badges ?? 5);
+  const n0 = L.length, g0 = G.length; h.put(L, G); const left = [L.splice(n0), G.splice(g0)].map((Q, i) => Q.filter(p => { p.g.computeBoundingBox(); const b = p.g.boundingBox, own = (b.min.x + b.max.x) / 2 < -2.2 && b.max.y < 2.1 && b.max.z > Z + .45; if (!own) (i ? G : L).push(p); return own; }));   // what stands on the left makes room for what was bought (furnish3d.js)
+  shelf(L, -2.62, 2.78, Z + .06, 1.55, h.d === '#ffffff' ? '#c9975c' : h.d === '#2F353D' ? '#a9784a' : shade(h.d, 1.25), o.badges ?? 5);
   const U = []; T.rug(U, -1.55, .85, h.r === '#2F353D' ? '#4aa8ec' : h.r, '#fff6e4', 1.05); const rug = new THREE.Mesh(merge(U), MAT); rug.receiveShadow = true; g.add(rug);
   // the round plate the vehicle turns on
   const plate = new THREE.Group(), K = []; P(K, new THREE.CylinderGeometry(1.95, 2.0, .09, 56), '#e9edf2', [0, .045, 0]); P(K, new THREE.CylinderGeometry(1.86, 1.86, .1, 56), '#cfd6de', [0, .05, 0]); for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; P(K, new THREE.BoxGeometry(.16, .012, .05), '#f7c531', [Math.cos(a) * 1.76, .104, Math.sin(a) * 1.76], [0, -a, 0]); } plate.add(new THREE.Mesh(merge(K), MAT)); plate.position.set(1.12, 0, -.35); g.add(plate);
   const m = new THREE.Mesh(merge(L), MAT); m.castShadow = m.receiveShadow = true; g.add(m, new THREE.Mesh(merge(G), GLOW)); plate.children[0].receiveShadow = true;
   const view = new THREE.Mesh(new THREE.PlaneGeometry(14, 7.8), new THREE.MeshBasicMaterial({ map: tex(1024, 568, VIEW[h.view]), fog: false })); view.position.set(.2, 1.35, Z - 3.6); g.add(view);
-  return { group: g, plate, rug, home: h };
+  { const mirror = new THREE.PlaneGeometry(14, 7.8), u = mirror.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, 1 - u.getX(i)); for (const q of [-14, 14]) { const m = new THREE.Mesh(mirror, view.material); m.position.set(.2 + q, 1.35, Z - 3.6); g.add(m); }
+    const px = view.material.map.image.getContext('2d').getImageData(6, view.material.map.image.height - 3, 1, 1).data, land = new THREE.Mesh(new THREE.PlaneGeometry(42, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(px[0] / 255, px[1] / 255, px[2] / 255, THREE.SRGBColorSpace) })); land.position.set(.2, -2.54, Z + 2.4); g.add(land); }      // whoever looks round never comes to the end of the world
+  const pieces = {}; if (left[0].length) { const q = pieces.left = new THREE.Group(), a = new THREE.Mesh(merge(left[0]), MAT); a.castShadow = a.receiveShadow = true; q.add(a); if (left[1].length) q.add(new THREE.Mesh(merge(left[1]), GLOW)); g.add(q); }
+  return { group: g, plate, rug, home: h, pieces };
 }

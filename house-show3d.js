@@ -2,7 +2,7 @@
    The owner, 25 Dec 2026: "an animation where it showcases and celebrates the new purchase? with music and all",
    "a funny showcase button where the user poses with their new stuff?"
      const G = stage(H)              H: what house3d.js open() gave
-     G.show({ kind, col, piece, big })   kind: col, acc or ride; the moments below lie on the music (tools/house-tune.py)
+     G.show({ kind, col, piece, big })   kind: col, acc, ride or thing (place: where it stands); the moments below lie on the music (tools/house-tune.py)
      G.pose(not)                     another silly pose than the one named; gives its name
      G.stop()                        the room as it stands, at once
    It only moves what stands in the room already: the character, what it wears and rides, the lamps and the camera. The lamps are
@@ -16,7 +16,7 @@ const ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, out = k =
 const spring = t => t <= 0 ? 0 : Math.exp(-t * 5.5) * Math.sin(t * 17);      // what a landing leaves behind
 export const BEAT = 60 / 104;
 /* when the music lands, when it makes its last bow, when the home's own joke sounds, and when the house comes back (seconds) */
-export const WHEN = { col: { land: BEAT, bow: 2 * BEAT, tag: 3.6 * BEAT, end: 3.3 }, acc: { land: 2 * BEAT, bow: 6 * BEAT, tag: 7.6 * BEAT, end: 4.9 }, ride: { land: 3 * BEAT, bow: 9 * BEAT, tag: 10.6 * BEAT, end: 6.1 }, pose: { land: BEAT / 2, tag: 1.8 * BEAT, end: 2.7 } };
+export const WHEN = { col: { land: BEAT, bow: 2 * BEAT, tag: 3.6 * BEAT, end: 3.3 }, acc: { land: 2 * BEAT, bow: 6 * BEAT, tag: 7.6 * BEAT, end: 4.9 }, thing: { land: 2 * BEAT, bow: 6 * BEAT, tag: 7.6 * BEAT, end: 4.9 }, ride: { land: 3 * BEAT, bow: 9 * BEAT, tag: 10.6 * BEAT, end: 6.1 }, pose: { land: BEAT / 2, tag: 1.8 * BEAT, end: 2.7 } };
 
 /* ---------- the poses: arms from the directions the characters know already, so nothing goes through anything ---------- */
 const up = { a: [.75, .6, .15], f: [.6, .8, .1], curl: 0 }, fist = { a: [.95, .02, .20], f: [.42, .90, .10], curl: 1 }, hip = { a: [.80, -.58, -.02], f: [.02, -.78, .62], curl: .8 }, wide = { a: [.96, .06, .22], f: [.96, .12, .20], curl: 0 }, low = { a: [.62, -.76, .16], f: [.62, -.76, .18], curl: 1 };
@@ -73,7 +73,7 @@ export function stage(H) {
   /* room: how bright the walls are; soft: the light all round, front: the lamp on whoever is in it; back: a lamp from behind, for the shape alone */
   let lamps = null;
   function light(roomK, soft, front, back) {
-    for (const [m, c] of mats) m.color.copy(c).multiplyScalar(roomK);
+    for (const [m, c] of mats) m.color.copy(c).multiplyScalar(roomK); for (const h of Object.values(H.stage().things.here)) h.mat.color.setScalar(roomK);      // the things carry their own light: theirs goes down with the room's
     S.background.copy(WAS.bg).lerp(dark.set(home.d === '#ffffff' ? home.r : home.d).multiplyScalar(roomK < .2 ? .05 : .22), clamp((1 - roomK) * 2, 0, 1)); amb.intensity = WAS.amb * soft; sun.intensity = WAS.sun * (front || back); lamps = null;
     amb.position.copy(WAS.up); amb.groundColor.copy(WAS.low); sun.position.copy(WAS.at); sun.color.copy(WAS.col); if (!front) { sun.position.set(1.5, 4.5, -7); sun.color.set('#bcd6ff'); }
   }
@@ -127,6 +127,7 @@ export function stage(H) {
     const a = now; if (!a) return false; const s = H.stage(); if (!s.who || s.who !== a.who || s.car !== a.car) { stop(); return false; }
     const t = a.t = a.at != null ? a.at : (performance.now() - a.t0) / 1000; own = a.dt = Math.min(dt, .05);
     if (a.end && t >= a.end) { const f = a.done; stop(); if (f) f(); return false; }
+    s.things.update(a.dt, clock);
     const once = (k, at, f) => { if (t >= at && !a.marks[k]) { a.marks[k] = 1; f(); } };
     a.f(t, a.dt, once, s); deep((performance.now() - (a.was || 0)) / 1000 * (a.was ? 1 : 0)); a.was = performance.now();
     s.who.lookAt(a.look ? a.look(t) : C.position); s.who.update(a.dt * (a.slow ? a.slow(t) : 1), a.who.now + a.dt * (a.slow ? a.slow(t) : 1)); if (a.over) a.over(t, s.who);
@@ -145,7 +146,7 @@ export function stage(H) {
     const s = H.stage(), w = s.who, W = WHEN[o.kind], a = Object.assign(base(s), { end: calm ? 0 : W.end, done: o.done }), cols = o.col ? [o.col, '#ffffff', o.col, '#ffe9a8'] : ['#ffd36b', '#ffffff', gold[0], '#ffe9a8'];
     const lift = C.aspect < .8 ? .03 : .10; rays.visible = true; rays.material.uniforms.c.value.set(o.col || (o.big > 1 ? '#ffd36b' : '#ffe2a0'));
     if (calm) { a.t0 = 0; a.at = W.bow + .4; }      // less motion: one still, bright picture of the last bow
-    if (o.kind === 'ride') ride(a, o, lift); else dress(a, o, cols, lift);
+    if (o.kind === 'ride') ride(a, o, lift); else if (o.kind === 'thing') thing(a, o, lift); else dress(a, o, cols, lift);
     const S0 = s.spin; run(Object.assign(a, { S0 })); focus = { behind: 1.6, open: .3 }; S.fog = haze; if (glass) H.glass(through); if (a.first) a.first(); H.step(.016, w.now + .016); H.draw(); return W;
   }
   function dress(a, o, cols, lift) {
@@ -175,6 +176,31 @@ export function stage(H) {
       sharp(1.2, t < T ? .2 : t < poseAt || colour ? .2 : .3); if (t < T) shoot(colour ? { at: [at[0], 1.15, at[2]], h: 2.5, w: 2.3, yaw: -.25, pitch: .02, lift } : { at: [at[0], top + .52 - .1 * out(t / T), at[2]], h: 2.35 - .15 * t, w: 2.0, yaw: -.42 + .3 * t / T, pitch: -.12, lift });
       else if (t < poseAt || colour) { const u = part(t, T, colour ? W.end : poseAt); shoot({ at: [at[0], mix(colour ? 1.05 : mid, 1.12, colour ? out(u * 1.6) : 0), at[2]], h: (colour ? mix(1.9, 3.05, out(u * 1.5)) : high ? mix(1.95, 1.7, ease(u)) : mix(2.75, 2.5, ease(u))) - .3 * Math.exp(-hit * 6), w: colour ? 2.5 : 1.75, yaw: colour ? mix(-.34, .22, ease(u)) : mix(-.52, .42, ease(u)), pitch: colour ? .02 : -.06, lift, roll: sp * .02 }); }
       else { const u = part(t, poseAt, W.end); shoot({ at: [at[0], 1.18, at[2]], h: mix(3.35, 3.05, out(u * 1.4)), w: 2.9, yaw: mix(-.26, -.12, u), pitch: -.10, lift }); }
+    };
+  }
+  /* something for the garage: it hangs or falls in its own light in the dark, lands on the music, and its owner is the first to try it */
+  function thing(a, o, lift) {
+    const w = a.who, W = WHEN.thing, T = W.land, h = H.stage().things.here[o.place]; if (!h) throw new Error('nothing stands there');
+    const c = h.box.getCenter(V(0, 0, 0)), z = h.box.getSize(V(0, 0, 0)), I = h.inner, hangs = /wall|lamp|door/.test(o.place), sits = o.place === 'seat', seated = !!H.stage().things.sits, flat = o.place === 'rug', side0 = { rug: .1, seat: .3, corner: .14, wall: .62, table: .42, lamp: .1, door: .04 }[o.place] || 0, back = o.place === 'wall' && !h.g.rotation.y, side = back ? .1 : side0, aside = back ? .85 : o.place === 'corner' ? .75 : 0, P0 = w.root.position.clone(), q0 = w.root.rotation.y, tall = clamp(Math.max(z.y, flat ? 1.5 : 0) * 1.5, 1.25, 3), broad = clamp((o.place === 'wall' && !back ? z.z * .75 : z.x) * 1.3, 1.2, 4.4), mid = flat ? .6 : c.y;
+    a.first = () => { h.in = 0; w.express('curious', { instant: true }); w.root.visible = calm; };      // whose it is comes into the picture afterwards, never before the thing
+    a.undo = () => { I.position.y = 0; I.scale.setScalar(1); w.root.visible = true; w.root.position.copy(P0); w.root.rotation.y = q0; for (const e of Object.values(H.stage().things.here)) e.mat.color.setScalar(1); };
+    a.look = t => t < W.bow - .3 && !(sits || flat) ? c : C.position;
+    a.f = (t, dt, once) => {
+      const hit = t - T, f = 1 - part(t, T - .34, T), sp = spring(hit);
+      if (hit < 0) set(.05, .46 + .10 * part(t, 0, T), 0, .9, .5); else set(mix(.6, .48, ease(hit / .5)), mix(1.08, 1, ease(hit / .4)), mix(1.3, 1.2, ease(hit / .4)), 0, 1.6);
+      if (t > W.bow) { const k = ease((t - W.bow) / .5); set(mix(.48, .8, k), 1, 1.18, 0, 1.4); }
+      h.mat.color.setScalar(hit < 0 ? .55 + .45 * part(t, 0, .4) : 1 + .35 * Math.exp(-hit * 5));      // its own light stays on it
+      if (!calm) { if (hangs) I.scale.setScalar(hit < 0 ? mix(.01, .82, out(t / .5)) : 1 + sp * .16); else { I.position.y = hit < 0 ? (.16 + .34 * out(1 - t / T)) * (1 - (1 - f) * (1 - f)) * Math.max(.8, z.y) : 0; I.rotation.y = hit < 0 ? -1.6 * (1 - out(t / T)) : 0; I.scale.set(1 + Math.max(0, sp) * .08, 1 - sp * .13, 1 + Math.max(0, sp) * .08); } }
+      rays.position.set(c.x * .92, mid, Math.max(-1.9, c.z - .8)); rays.scale.setScalar(hit < 0 ? 3.4 : 6); rays.material.uniforms.a.value = o.place === 'wall' && !back ? 0 : hit < 0 ? .3 * part(t, .05, T) : mix(.45, .28, ease(hit / .7)); rays.material.uniforms.r.value = hit < 0 ? 0 : 1; if (!(sits || flat)) w.root.visible = calm || t > W.bow;
+      if (hit < 0 && Math.random() < .5 && !calm) spark.add({ x: c.x + (Math.random() - .5) * z.x * 1.2, y: mid + (Math.random() - .3) * z.y, z: c.z + z.z / 2 + .1, size: .2, life: .5, vy: .3 }, '#ffe9a8');
+      if ((sits || flat) && !calm) { const at = T + .9, g = 1 - part(t, at - .34, at); w.root.visible = t > at - .34; w.root.position.y = P0.y + 2.3 * g * g - spring(t - at) * .05; if (t > at) I.scale.y = 1 - spring(t - at) * .16; once('on', at, () => { w.express('laughing', { instant: true }); burst(V(P0.x, P0.y + .3, P0.z + .3), lite ? 8 : 16, ['#ffd36b', '#ffffff'], 3, .16); }); }
+      once('land', T, () => { if (!(sits || flat)) { w.express('excited', { instant: true }); if (!seated) w.pose('cheer', { speed: 14 }); } burst(V(c.x + .1, mid, c.z + z.z / 2), lite ? 10 : 18, ['#ffd36b', '#ffffff', gold[0], '#ffe9a8'], 3.4, .17); confetti(70, clamp(c.x, -1.6, 1), .2); });
+      once('bow', W.bow, () => { if (aside && !seated) w.root.position.x = P0.x + aside; if (!seated) w.pose(flat ? 'hsHero' : 'hsModel', { speed: 13 }); w.express('laughing'); confetti(70, -1, .4); });
+      once('tag', W.tag, () => w.express('happy'));
+      sharp(t < W.bow ? z.z / 2 + .6 : Math.max(1.6, .6 - h.box.min.z), .3);      // the thing itself is always sharp, the wall behind it may soften
+      const near = (h_, y_, u) => shoot({ at: [c.x, mid + (sits || flat ? .25 * ease(u) : 0), c.z + (hangs ? 0 : .1)], h: h_, w: broad * h_ / tall, yaw: y_, pitch: hangs && c.y > 2.6 ? -.10 : .06, lift, roll: sp * .02 });
+      if (t < T) near(tall * mix(1.12, 1, t / T), side - .22 + .16 * t / T, 0); else if (t < W.bow) { const u = part(t, T, W.bow); near(tall * mix(1.0, sits || flat ? 1.5 : 1.12, ease(u)), mix(side - .06, side + .12, ease(u)), u); }
+      else { const u = part(t, W.bow, W.end), x0 = Math.min(P0.x - .5, h.box.min.x - (o.place === 'wall' ? .1 : .05)), x1 = Math.max(P0.x + (aside ? 1.45 : .6), Math.min(h.box.max.x, 1.4)), y1 = Math.max(1.9, h.box.max.y); shoot({ at: [(x0 + x1) / 2, y1 / 2 + .1, .1], h: y1 + 1.0 - .2 * out(u), w: (x1 - x0) * 1.12, yaw: mix(.1, .22, ease(u)), pitch: .02, lift }); }
     };
   }
   /* what each vehicle does for its bow, and in its poses: the whole of it moves, with whoever is on it, so everything stays where it belongs */

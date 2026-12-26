@@ -57,6 +57,11 @@
      character's own car. Body, darker parts, and the thin lines. A vehicle's usual colours never cost a thing. */
   var PAINT = 60, PAINTS = { cherry: ["#d8323c", "#8e1c2a", "#fff1e0"], tangerine: ["#f5822a", "#a94d12", "#fff3dc"], sunshine: ["#f7c531", "#b07f12", "#3a3f4b"], meadow: ["#4fb24f", "#2a7034", "#fdf6e0"],
     mint: ["#43cdb4", "#1f8577", "#ffffff"], midnight: ["#27407c", "#16244a", "#f7c531"], grape: ["#7d55c7", "#4a2e86", "#ffd6ef"], bubblegum: ["#f27bb0", "#b54079", "#fff6fb"] };
+  /* For the garage (the owner, 25 Dec 2026: "purchase items for the house", "at least 10 items they can start to purchase
+     for their garage"). Seven places, one thing to a place; what is bought comes along into every character's garage.
+     The shapes: furnish3d.js. house/home keeps what stands where: { rug: "cloud" } */
+  var THINGS = { beanbag: ["seat", 80], bath: ["seat", 160], alarm: ["corner", 160], lampstand: ["corner", 160], cloud: ["rug", 80], wave: ["rug", 40], australia: ["wall", 80], singer: ["wall", 80], biscuit: ["wall", 40], rainbow: ["wall", 40],
+    goldfish: ["table", 40], fruit: ["table", 40], finder: ["table", 80], books: ["table", 40], star: ["lamp", 160], doves: ["lamp", 80], lights: ["door", 40], flags: ["door", 40] };
   /* The accessories (v2.359.0, the owner: "allow them to have multiple accessories because some accessories take up only
      a portion of their face", "by code rather than me getting every combination possible"). Each has a place, and a
      place holds one: what sits on another place stays on. What a character always had comes back when nothing else
@@ -70,9 +75,10 @@
   function pieces(id){ return Object.keys(ACC[id] || {}); }
   function knows(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
   function price(item){
-    var m = /^([acpv])-([a-z]+)(?:-([a-z]+))?$/.exec(String(item)) || [];
+    var m = /^([achpv])-([a-z]+)(?:-([a-z]+))?$/.exec(String(item)) || [];
     if (m[1] === "a" && at(m[2], m[3]) && m[3] !== "own") return 120;
     if (m[1] === "v" && !m[3]) return RIDES[m[2]] ? RIDES[m[2]].price : 0;
+    if (m[1] === "h" && !m[3]) return knows(THINGS, m[2]) ? THINGS[m[2]][1] : 0;
     if (m[1] === "p") return (m[2] === "car" || knows(RIDES, m[2])) && knows(PAINTS, m[3]) ? PAINT : 0;
     if (m[1] === "c" && COLS[m[2]] && COLS[m[2]].indexOf(m[3]) >= 0) return 40;
     return 0;
@@ -361,6 +367,13 @@
     return look;
   }
 
+  // What stands in the garage: { seat: "bath" }, only what is owned and in its own place. The same for a friend's (all: nothing is asked about owning)
+  function homeOf(h, all){
+    var o = {}, own = (h && h.owned) || {}, home = all ? h : (h && h.home);
+    Object.keys(THINGS).forEach(function(k){ var p = THINGS[k][0]; if (home && home[p] === k && (all || own["h-" + k])) o[p] = k; });
+    return o;
+  }
+
   /* The owner, 25 Dec 2026: "on the accounts before we go live, give us 7000
      shells to test with. obviously part of the full reset before go live".
      Test and Live share the accounts, so three locks: the shells exist at the
@@ -418,7 +431,7 @@
     return out.map(function(f){ return "avatars" + "/" + f + ".webp"; });
   }
 
-  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, botLook: botLook, mayTry: mayTry, giveTest: giveTest, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, PAINTS: PAINTS, paintOf: paintOf, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
+  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, botLook: botLook, mayTry: mayTry, giveTest: giveTest, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, homeOf: homeOf, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   /* Two pieces, or another than the usual one: such a face is put together here, once, from the pictures in
@@ -516,7 +529,7 @@
     tryT: { en: "{n} shells to test with. They go before 13 Pages opens.", ko: "테스트용 조가비 {n}개예요. 13 Pages를 열기 전에 사라져요." },
     hRow: { en: "The week: a shell on each day you opened 13 Pages, a blue ring when you did your Reviews.", ko: "이번 주 표시: 13 Pages를 연 날은 조가비, 복습한 날은 파란 고리예요." },
     hTry: { en: "Your {n} shells for testing go before 13 Pages opens, and so does everything you got here.", ko: "테스트용 조가비 {n}개와 여기서 받은 것은 13 Pages를 열기 전에 모두 사라져요." },
-    hUse: { en: "A colour belongs to one character. A vehicle and its paint are for all your characters, and every vehicle goes the same speed.", ko: "소품 색깔은 한 캐릭터의 것이에요. 탈것과 탈것의 색은 내 캐릭터 모두의 것이고, 속도는 모두 같아요." }
+    hUse: { en: "A colour belongs to one character. A vehicle, its paint and what stands in your garage are for all your characters, and every vehicle goes the same speed.", ko: "소품 색깔은 한 캐릭터의 것이에요. 탈것과 그 색, 차고에 둔 물건은 내 캐릭터 모두의 것이고, 탈것의 속도는 모두 같아요." }
   };
   // Every figure a text can name, by its name in P: a price changed there is changed in every text
   var NUM = { gift1: P.gift[0], giftTop: P.gift[P.gift.length - 1] };
@@ -1029,6 +1042,7 @@
     worth: function(n){ return reviewWorth(mine(), clock().day, n); },
     buy: function(item, wear){ return change(function(h){ var n = buyCore(h, item, wear); return n ? { h: n } : null; }); },
     wear: function(fn){ return change(function(h){ h = copy(h); fn(h); return { h: h }; }); },
+    home: function(){ return homeOf(mine()); },
     look: function(avatarId){ return lookOf(mine(), avatarId); },
     count: count, howHTML: howHTML, waysHTML: waysHTML, pays: PAYS, every: EVERY, repaint: function(){ mine(); paintLines(); paintGift(); }
   };

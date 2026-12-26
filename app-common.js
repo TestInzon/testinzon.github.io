@@ -389,11 +389,17 @@ window.TPLook = {
   some: function(l){ return l && TPShellsCore.lookKey(l) ? l : null; },
   sync: function(){
     if (!RRG.user || !RRG.profile || !RRG.profile.avatarId || !window.TPShells || !TPShells.known()) return;
-    const want = TPLook.now();
+    TPLook.home(); const want = TPLook.now();
     if (TPLook.same(RRG.profile.look, want)) return;
     RRG.profile.look = want;
     RRG._db.ref("users/" + RRG.user.uid + "/profile/look").set(TPLook.some(want)).catch(function(){});
     rrgEmit();
+  },
+  // what stands in the garage, for friends who come by: beside the look, on the profile (v2.415.0)
+  home: function(){
+    const now = TPShells.home(), had = TPShellsCore.homeOf(RRG.profile.home, true), key = function(o){ return Object.keys(o).sort().map(function(k){ return k + o[k]; }).join(); };
+    if (key(now) === key(had)) return;
+    RRG.profile.home = now; RRG._db.ref("users/" + RRG.user.uid + "/profile/home").set(Object.keys(now).length ? now : null).catch(function(){});
   },
   told: {},
   // each game hands in its own seat whenever the room changes
@@ -1351,6 +1357,28 @@ function rrgDetachUserListeners(){
   // v2.14.0: the request-counterparty hydration listeners go too.
   Object.keys(RRG._reqRefs).forEach(rrgDropRequestListeners);
 }
+RRG.friendMore = rrgFriendMore;
+/* v2.441.0 (the owner, 25 Dec 2026: "see friend's houses by viewing their profiles"): a friend's garage is house.html#visit,
+   and whoever comes by can wave, once a day. The wave stands on the visitor's own profile, which friends read; nobody can
+   write into anybody else's account, so there is no Firebase rule to change. */
+RRG.visit = function(uid){
+  if (!RRG.friends[uid]) return;
+  try { sessionStorage.setItem("tp_visit", uid); } catch(e){ return; }
+  if (/(^|\/)house\.html$/.test(location.pathname)){ location.hash = "visit"; location.reload(); } else rrgGo("house.html#visit");
+};
+RRG.wavedToday = function(uid){ const at = (((RRG.profile || {}).waves) || {})[uid], now = RRG.serverNow(); return typeof at === "number" && at <= now + 60000 && new Date(at).toDateString() === new Date(now).toDateString(); };
+RRG.wave = function(uid){
+  if (!RRG.user || !RRG.profile || !RRG.friends[uid]) return Promise.resolve(false);
+  if (RRG.wavedToday(uid)) return Promise.resolve(true);
+  const had = RRG.profile.waves || {}, up = {}, now = RRG.serverNow(); up[uid] = firebase.database.ServerValue.TIMESTAMP;
+  Object.keys(had).forEach(function(k){ if (k !== uid && !(now - had[k] < 14 * 86400000)) up[k] = null; });      // old ones go
+  return Promise.race([RRG._db.ref("users/" + RRG.user.uid + "/profile/waves").update(up).then(function(){ return true; }), new Promise(function(ok){ setTimeout(ok, 9000, false); })]).then(function(ok){
+    if (ok){ const w = Object.assign({}, had); Object.keys(up).forEach(function(k){ if (up[k] === null) delete w[k]; else w[k] = now; }); RRG.profile.waves = w; rrgEmit(); } return ok;
+  }).catch(function(){ return false; });
+};
+// Friends who waved lately, for the bell: { uid: { name, ts, info } }
+RRG.waves = function(){ const o = {}, now = RRG.serverNow(); Object.keys(RRG.friends || {}).forEach(function(u){ const i = RRG.friendInfo[u] || {}; if (i.waved > 0 && now - i.waved < 3 * 86400000 && i.waved < now + 600000) o[u] = { name: i.name, ts: i.waved, info: i }; }); return o; };
+document.addEventListener("click", function(ev){ const b = ev.target.closest && ev.target.closest("[data-visit]"); if (b){ ev.preventDefault(); RRG.visit(b.getAttribute("data-visit")); } });
 function rrgSyncFriendListeners(){
   const db = RRG._db;
   Object.keys(RRG._friendRefs).forEach(function(fuid){
@@ -1373,7 +1401,7 @@ function rrgSyncFriendListeners(){
       const info = RRG.friendInfo[fuid] || (RRG.friendInfo[fuid] = {});
       info.name = value.username || value.displayName || info.name || "Player";
       if (value.avatarId) info.avatarId = value.avatarId;
-      info.look = value.look || null;
+      info.look = value.look || null; info.home = value.home || null; info.waved = ((value.waves || {})[(RRG.user || {}).uid]) || 0;      // v2.441.0: what stands in their garage; when they last waved at mine
       info.description = value.description || "";
       info.showCounters = value.showCounters;
       info.showVerses = value.showVerses;
@@ -3735,6 +3763,7 @@ const RRG_STRINGS = {
   "home.removeQ":      { en: "Remove {name}? You'll both disappear from each other's lists.", ko: "{name}님을 삭제할까요? 서로의 목록에서 사라져요." },
   "home.remove":       { en: "Remove", ko: "삭제" },
   "home.friendOptions": { en: "Friend options", ko: "친구 옵션" },
+  "fp.visit": { en: "Visit their garage", ko: "차고에 놀러 가기" },
   "home.inviteToGame": { en: "Invite to a game", ko: "게임에 초대" },
   "home.viewProfile":  { en: "View profile", ko: "프로필 보기" },
   "home.removeFriend": { en: "Remove friend", ko: "친구 삭제" },
@@ -8746,7 +8775,7 @@ function rrgFpHTML(fuid){
   return profilePreviewHTML(
     { name: info.name || (fb && fb.name) || RRG.t("shell.player"), avatarId: info.avatarId || (fb && fb.avatarId) || "", look: info.look || (fb && fb.look) || null, description: info.description || ((RRG.friendReqInfo || {})[fuid] || {}).description || (fb && fb.description) || "", badge: (fb && fb.badge) || "", badgeIc: (fb && fb.badgeIc) || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
     { trackers: info.trackers || (hydrated ? { verses: 0, words: 0, coming: true } : null), online: online, doing: hydrated ? RRG.doingOf(info) : null }
-  ) + (choosing ? "" : rrgFpBlockHTML(fuid, info.name || (fb && fb.name) || RRG.t("shell.player"))) + achHTML + actions;
+  ) + (RRG.friends[fuid] && info.avatarId && !rrgFp.blockAsk ? '<button type="button" class="fp-visit" data-visit="' + escapeHTML(fuid) + '">' + RRG.ic("garage") + "<span>" + rrgT("fp.visit") + "</span></button>" : "") + (choosing ? "" : rrgFpBlockHTML(fuid, info.name || (fb && fb.name) || RRG.t("shell.player"))) + achHTML + actions;
 }
 function rrgFpRender(){
   const fuid = rrgFp.uid;

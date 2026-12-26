@@ -158,6 +158,8 @@ var PARTS = [
       { h: ["How to get shells", "조가비 모으는 방법"], shells: 1 },
       { h: ["What they're for", "어디에 쓰나요"], rows: [
         ["garage", ["Vehicles", "탈것"], ["For all your characters. They look different and go the same speed. Each has more colours to buy.", "내 캐릭터 모두가 탈 수 있어요. 모습은 달라도 속도는 같아요. 저마다 다른 색도 살 수 있어요."]],
+        ["home", ["Furnishings", "꾸미기"], ["A rug, a beanbag, lights over the door. They stand in the garage of every character you play.", "러그, 빈백, 문 위의 전구. 어느 캐릭터를 고르든 그 차고에 놓여요."]],
+        ["users", ["Friends' garages", "친구의 차고"], ["Open a friend's profile and visit their garage. If you wave, it shows up in their bell.", "친구 프로필을 열고 차고에 놀러 가 보세요. 손을 흔들면 친구 알림에 보여요."]],
         ["heart", ["Accessories and colours", "소품과 색깔"], ["These belong to one character. Several can be worn at once.", "한 캐릭터의 것이에요. 여러 개를 함께 할 수 있어요."]],
         ["users", ["Change character", "캐릭터 바꾸기"], ["Tap your picture at the top right, then tap it once more. All {cast} are free.", "오른쪽 위 내 사진을 누르고, 한 번 더 누르세요. {cast}명 모두 무료예요."]] ] }
     ] },

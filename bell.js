@@ -45,6 +45,7 @@
     var out = [], seen = s.seen || {}, add = function(o){ o.fresh = o.keys.some(function(k){ return !seen[k]; }) && !o.calm; out.push(o); };
     if (s.account) latest(s.invites).forEach(function(p){ add({ kind: "invite", id: p[0], keys: [key("i", p[0], p[1].ts)], who: p[1].from || "", game: p[1].game || "showdown", ts: num(p[1].ts), people: true }); });
     if (s.account) latest(s.requests).forEach(function(p){ add({ kind: "request", id: p[0], keys: [key("f", p[0], p[1].ts)], who: p[1].name || "", info: p[1].info, ts: num(p[1].ts), people: true }); });
+    if (s.account) latest(s.waves).forEach(function(p){ add({ kind: "wave", id: p[0], keys: [key("w", p[0], p[1].ts)], who: p[1].name || "", info: p[1].info, ts: num(p[1].ts) }); });      // v2.441.0: a friend came by
     if (s.gift) add({ kind: "shells", id: "shells", keys: [key("g", s.day)], gift: s.gift, calm: true });      // v2.399.0: they come by themselves and show it: no dot
     if (s.desk && s.desk.admin && s.desk.made !== null) add({ kind: "desk", id: "desk", keys: ["q:" + s.desk.made], n: s.desk.fresh, calm: !s.desk.fresh });   // an admin's inbox (desk.js)
     if (s.desk) s.desk.mine.slice(0, 3).forEach(function(r){ add({ kind: "answer", id: r.id, keys: [key("o", r.id, r.at)], name: r.name, fixed: r.st === "fixed", text: r.text || "" }); });   // what became of my own report
@@ -79,6 +80,7 @@
     invite: { en: "<b>{name}</b> invited you to {game}", ko: "<b>{name}</b>님이 {game}에 초대했어요" }, friend: { en: "A friend", ko: "친구" },
     join: { en: "Join", ko: "참가" }, dismiss: { en: "Dismiss", ko: "닫기" }, gameOver: { en: "That game has ended", ko: "그 게임은 종료됐어요" },
     request: { en: "<b>{name}</b> sent you a friend request", ko: "<b>{name}</b>님이 친구 요청을 보냈어요" }, someone: { en: "Someone", ko: "누군가" },
+    wave: { en: "<b>{name}</b> came by your garage and waved", ko: "<b>{name}</b>님이 차고에 와서 손을 흔들었어요" }, waveD: { en: "See theirs and wave back", ko: "놀러 가서 나도 인사하기" },
     accept: { en: "Accept", ko: "수락" }, decline: { en: "Decline", ko: "거절" }, friends: { en: "You and <b>{name}</b> are now friends", ko: "<b>{name}</b>님과 친구가 됐어요" }, gone: { en: "This request isn't there any more", ko: "이 요청은 더 이상 없어요" },
     failed: { en: "That didn't go through. Please try again.", ko: "처리하지 못했어요. 다시 시도해 주세요." }, offline: { en: "You're offline. Try again once you're back online.", ko: "오프라인이에요. 다시 연결되면 눌러 주세요." },
     all: { en: "Show {n} more", ko: "{n}개 더 보기" },
@@ -108,6 +110,7 @@
     me: function(){ var r = R(); if (!r) return null; var idn = r.identity ? r.identity() : null; return { uid: r.user ? r.user.uid : "", guest: !r.user && !!(idn && idn.guest), db: r._db, now: r.serverNow && r.serverNow() }; },
     invites: function(){ return R().invites || {}; },
     requests: function(){ var r = R(), m = (r.friendRequests || {}).in || {}, out = {}; Object.keys(m).forEach(function(u){ var i = (r.friendReqInfo || {})[u] || {}; out[u] = { name: i.name || (m[u] || {}).name, ts: (m[u] || {}).ts, info: i }; }); return out; },
+    waves: function(){ return R().waves ? R().waves() : {}; },
     ach: function(){ return R().achievements || null; },
     face: function(info){ return typeof avatarHTML === "function" ? avatarHTML(info || {}) : ""; },
     badge: function(id){ var r = R(), d = (r.ACHIEVEMENT_DEFS || []).filter(function(x){ return x.id === id; })[0]; return d ? { name: r.achName ? r.achName(d) : "", art: d.art } : null; },
@@ -144,7 +147,7 @@
   }
   function saw(keys){
     var p = follow(); if (!who) return;
-    var l = list(), g = l.gift, up = marks(seen, l, [].concat(keys), { i: p.guest || loaded.i, f: p.guest || loaded.f, g: !!g, r: l.dueKnown, o: l.deskKnown, a: !!src().ach && (p.guest || !!src().ach()), b: !!src().ach && (p.guest || !!src().ach()) });
+    var l = list(), g = l.gift, up = marks(seen, l, [].concat(keys), { i: p.guest || loaded.i, f: p.guest || loaded.f, w: !!src().waves && (p.guest || loaded.f), g: !!g, r: l.dueKnown, o: l.deskKnown, a: !!src().ach && (p.guest || !!src().ach()), b: !!src().ach && (p.guest || !!src().ach()) });
     var ks = Object.keys(up); if (!ks.length) return;
     if (ks.some(function(k){ return k.indexOf("q:") === 0; })) Object.keys(seen).forEach(function(k){ if (k.indexOf("q:") === 0 && !up[k]) up[k] = null; });   // the inbox keeps one mark: how far it was read
     ks = Object.keys(up);
@@ -176,7 +179,7 @@
     var p = me(), x = src(), sh = root.TPShells, day = today(), d = dueStore(), gift = sh && sh.gift ? sh.gift() : null, h = sh ? sh.house() : null;
     var due = d ? dueNow(d.h, day) : 0; if (h && h.rev && h.rev.d === day) due = 0;     // done on another device
     var desk = root.TPDesk ? TPDesk.news(seen, now()) : null; if (desk){ deskNew = openAt ? Math.max(deskNew, desk.fresh) : 0; if (openAt) desk.fresh = deskNew; }   // read while the list is open: it still says how many
-    var l = items({ now: now(), day: day, account: !!p.uid, invites: p.uid ? x.invites() : {}, requests: p.uid ? x.requests() : {}, ach: p.uid ? x.ach() : {}, told: told(), card: !!root.TPBackdrop /* there its own card comes first */, gift: gift, due: due, desk: desk, seen: seen });
+    var l = items({ now: now(), day: day, account: !!p.uid, invites: p.uid ? x.invites() : {}, requests: p.uid ? x.requests() : {}, waves: p.uid && x.waves ? x.waves() : {}, ach: p.uid ? x.ach() : {}, told: told(), card: !!root.TPBackdrop /* there its own card comes first */, gift: gift, due: due, desk: desk, seen: seen });
     l.deskKnown = !!(desk && desk.known); l.gift = gift; l.dueKnown = !!d; return l;
   }
 
@@ -239,7 +242,7 @@
   function pic(i){ return '<span class="bell-p">' + face(i) + "</span>"; }
   function face(i){
     if (i.kind === "invite") return '<img class="bell-pic" src="assets/icons/icon-' + ({ stamp: "stamp", impostor: "impostor" }[i.game] || "showdown") + '.webp" alt="" width="44" height="44">';
-    if (i.kind === "request") return '<span class="bell-pic bell-face">' + src().face(i.info) + "</span>";
+    if (i.kind === "request" || i.kind === "wave") return '<span class="bell-pic bell-face">' + src().face(i.info) + "</span>";
     if (i.kind === "backdrop") return '<img class="bell-pic" src="assets/backdrops/small/bg-' + { showdown: "fv", stamp: "stamp", impostor: "impostor" }[i.of[0]] + "-soft-" + lang() + '.webp" alt="" width="44" height="44">';
     var art = i.kind === "badges" ? badgePic(i) : "";
     return '<span class="bell-pic ' + (art ? "bell-art" : "bell-sign") + '">' + (i.kind === "shells" ? root.TPShells.icon() : art || ic({ badges: "trophy", desk: "inbox", answer: i.fixed ? "check" : "chat" }[i.kind] || "calendar")) + "</span>";
@@ -254,6 +257,7 @@
       t = inv ? w("invite", { name: name, game: src().game(i.game) }) : w("request", { name: name });
       return pic(i) + text(t, esc(ago(i.ts))) + '<span class="bell-do"><button type="button" class="primary" data-bell="' + (inv ? "join" : "accept") + '"' + (k && k.busy ? " disabled" : "") + ">" + w(inv ? "join" : "accept") + '</button><button type="button" class="bell-no" data-bell="' + (inv ? "dismiss" : "decline") + '"' + (k && k.busy ? " disabled" : "") + ">" + w(inv ? "dismiss" : "decline") + "</button></span>" + note;
     }
+    if (i.kind === "wave") return '<button type="button" class="bell-go" data-visit="' + esc(i.id) + '">' + pic(i) + text(w("wave", { name: i.who || w("friend") }), w("waveD")) + ic("right") + "</button>";
     if (i.kind === "desk") return link("admin.html", i, w("desk"), i.n ? w(i.n === 1 ? "desk1" : "deskN", { n: i.n }) : w("desk0"));
     if (i.kind === "answer") return link("settings.html#reportPanel", i, w(i.fixed ? "fixed" : "answer", { name: i.name }), i.text ? esc(i.text) : w("fixedD"));
     if (i.kind === "review") return link("review.html", i, w(i.n === 1 ? "due1" : "dueN", { n: i.n }), w("dueD"));
