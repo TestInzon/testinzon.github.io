@@ -37,7 +37,7 @@ await Promise.all([0, 1, 2].map(async lane => { for (const pg of pages.filter((_
       // an account's rows too: other people on this device, as the panel draws them
       if (first) e.insertAdjacentHTML("beforeend", '<button type="button" class="pp-action pp-acct">Another</button>');
       e.insertAdjacentHTML("beforeend", '<div id="scTall" style="height:900px;flex:none"></div>');
-      const st = document.createElement("style"); st.textContent = "#sbHide,*{animation:none!important;transition:none!important;caret-color:transparent!important}"; document.head.appendChild(st);
+      const st = document.createElement("style"); st.textContent = "#sbHide,*{animation:none!important;transition:none!important;caret-color:transparent!important}#hsCanvas{visibility:hidden}"; /* who lives in the room behind moves by itself */ document.head.appendChild(st);
       const q = e.getBoundingClientRect(), k = {}, odd = [];
       e.querySelectorAll("a[class],button[class]").forEach(x => { if (!x.checkVisibility()) return; const g = getComputedStyle(x), n = x.classList[0], v = [g.boxShadow, g.borderTopWidth, g.fontWeight, g.borderRadius].join(" / "); if (k[n] === undefined) k[n] = v; else if (k[n] !== v) odd.push(n + " " + x.textContent.trim().slice(0, 20) + ": " + v + ", not " + k[n]); });
       return { r: parseFloat(getComputedStyle(e).borderTopRightRadius), box: [q.left, q.top, q.right, q.bottom], bar: e.offsetWidth - e.clientWidth - 2 * parseFloat(getComputedStyle(e).borderTopWidth), odd }; }, win, name === "the panel");

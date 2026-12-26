@@ -777,7 +777,7 @@
   }
   // Under the count it flies to, in the middle, and where no button, link or field stands
   function place(el, p){
-    var room = atHome() && document.getElementById("hsView"), v = room && room.getBoundingClientRect(), top = v && v.height ? v.top + v.height * .54 : /* over the room, clear of the face */ p.getBoundingClientRect().bottom + 56, W = el.offsetWidth, H = el.offsetHeight, x = Math.round((innerWidth - W) / 2), y = top, free = function(y){
+    var room = atHome() && document.getElementById("hsOver"), v = room && room.getBoundingClientRect(), mid = v && v.width ? v.left + v.width / 2 : innerWidth / 2, top = v && v.height ? v.top + v.height * .54 : /* over the room, clear of the face */ p.getBoundingClientRect().bottom + 56, W = el.offsetWidth, H = el.offsetHeight, x = Math.round(mid - W / 2), y = top, free = function(y){
       return [[0, 0], [.5, 0], [1, 0], [0, 1], [.5, 1], [1, 1], [.5, .5]].every(function(q){ return !document.elementsFromPoint(x + W * q[0], y + H * q[1]).some(function(e){ return e.closest && e.closest("button, a, input, select, textarea, label, [role=button]"); }); }); };
     for (var i = 0; i < 16 && y + H < innerHeight * .8; i++, y += 24) if (free(y)) break;
     if (!free(y)) y = top;

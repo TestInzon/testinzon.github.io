@@ -14,6 +14,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.463.0] — 2026-12-26 AEDT — My house fills the whole screen, the garage always in sight
+
+- **Asked by:** the owner, 26 Dec 2026: "how about make the UI use the whole
+  screen from home page to the my house, just everything, like the games", "I
+  want to see the garage the whole time"; "I can't see all of wommys face in the
+  garage. a large pane for the garage people will like ... and maybe a resizable
+  pane?".
+- The garage fills the window from edge to edge and never scrolls away. The shop
+  lies over it: at the side on a computer, as a sheet from below on a phone or an
+  open Fold. Only the shop's own list scrolls. An arrow, or a pull on the sheet's
+  handle, puts it away for the whole garage.
+- The camera measures who stands there, from the wheels to the tip of a crest, and
+  steps back or aside until all of it is in the part that is left free, at any
+  shape of window and clear of the name and the shells in the corners.
+- The shop's edge can be pulled, with a finger, the mouse or the arrow keys: up to
+  three sizes, kept with the account (prefs/housePane), one for the panel at the
+  side and one for the sheet. Pulled in further, it is away.
+- The menu is a drawer there, as in the games.
+- A friend's garage uses the same screen. Without 3D there are fifty larger
+  pictures of the ten homes (60 to 86 KB, one is fetched at a time).
+- A slow device draws the larger picture with fewer dots, before it stutters.
+- No Firebase change. Revert point: the version before.
+- **Checks:** tests/whole-screen.mjs, in run-all: twelve window shapes, every tab
+  and size of the panel, EN + KO; all ten characters in 3D, fourteen views at seven
+  shapes, whole and clear of the panel. Real phones unchecked.
+
 ## 🚀 [2.462.0] — 2026-12-26 AEDT — The hard bot in Fast & Victorious types as fast as the owner
 
 - **Asked by:** the owner, 26 Dec 2026, who had Rev 1:1-3 in 57 seconds without a mistake: "match the hard bot to my timing."

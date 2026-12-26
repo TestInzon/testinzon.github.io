@@ -23,7 +23,7 @@
   function ride(i){ return avatarRide({ look: i.look || {} }) || "car"; }
   function scene(){ var i = info(), k = pick; return { ride: ride(i), paint: avatarPaint({ look: i.look || {} }) || "", look: i.look || {}, home: home(i), at: k ? C.THINGS[k][0] : "" }; }
   function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
-  function size(){ var v = $("hsView"); if (H3) H3.size(v.clientWidth, v.clientHeight); }
+  function size(){ var v = $("hsView"), f = TPHouseFrame.set(); if (H3) H3.size(v.clientWidth, v.clientHeight, f); }
   function show(){ if (!H3 || !info()) return; var s = scene(), k = JSON.stringify(s); if (k === shown) return; shown = k; H3.show(s); }
   function open(){
     var i = info(), who = avatar(i), badge = RRG.achievementsVisibleFor(i);
@@ -33,7 +33,7 @@
     import("./house3d.js" + VER).then(function(m){ return m.open($("hsCanvas"), { id: who, calm: calm(), lite: lite, badges: badge ? Math.min(5, Object.keys(i.achievements || {}).length) : 0, touched: touched }); }).then(function(h){
       if (room !== who){ h.end(); return; } H3 = h; size(); shown = JSON.stringify(scene());
       return h.show(scene()).then(function(){ if (H3 !== h) return; size(); h.start(); h.react("hello"); requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("hsView").classList.add("is-3d"); }); }); });
-    }).catch(function(e){ console.warn("visit", e); $("hsView").classList.add("no-3d"); });
+    }).catch(function(e){ console.warn("visit", e); $("hsView").classList.add("no-3d"); paint(); });
   }
   // the tune of whoever lives here, as in your own (house.js)
   var heard = "";
@@ -48,7 +48,7 @@
   function body(i, name){
     var have = home(i), L = Object.keys(C.THINGS).filter(function(k){ return have[C.THINGS[k][0]] === k; }), waved = RRG.wavedToday(uid), h = "", r = ride(i);
     if (pick && L.indexOf(pick) < 0) pick = "";
-    if (L.length) h += '<div class="hs-shelf' + (L.length < 4 ? " few" : "") + '" role="group" aria-label="' + esc(t("shelf")) + '">' + L.map(function(k){ return '<button type="button" class="hs-card' + (k === pick ? " on" : "") + '" aria-pressed="' + (k === pick) + '" data-vs-pick="' + k + '"><img src="assets/house/things/' + k + '.webp" alt="" width="130" height="95"><b>' + esc(l(N.thing[k])) + "</b></button>"; }).join("") + "</div>";
+    if (L.length) h += '<div class="hs-roll"><div class="hs-shelf' + (L.length < 4 ? " few" : "") + '" role="group" aria-label="' + esc(t("shelf")) + '">' + L.map(function(k){ return '<button type="button" class="hs-card' + (k === pick ? " on" : "") + '" aria-pressed="' + (k === pick) + '" data-vs-pick="' + k + '"><img src="assets/house/things/' + k + '.webp" alt="" width="130" height="95"><b>' + esc(l(N.thing[k])) + "</b></button>"; }).join("") + "</div></div>";
     h += '<div class="hs-info" aria-live="polite"><h2>' + esc(pick ? l(N.thing[pick]) : i.name || name) + "</h2><p>" + esc(pick ? N.thing[pick][ko() ? 3 : 2] : L.length ? t("look") : t("bare", { name: name })) + "</p></div>";
     var own = pick && TPShells.owned("h-" + pick);
     h += '<div class="hs-go vs-go">' + (pick && !own ? '<button type="button" data-vs="get">' + TPShells.icon() + esc(t("get", { n: C.price("h-" + pick) })) + "</button>" : "") +
@@ -64,8 +64,8 @@
     }
     $("hsView").classList.remove("hidden"); $("houseLoading").classList.add("hidden"); $("houseWrap").classList.remove("hidden");
     var name = i.name, who = avatar(i), title = t("of", { name: name }), h1 = document.querySelector(".house-page h1"); if (h1.textContent !== title) h1.textContent = title;
-    document.title = title; $("hsName").textContent = l(N.home[who]); $("hsView").setAttribute("role", "img"); $("hsView").setAttribute("aria-label", title);
-    var st = $("hsStill"), src = "assets/house/" + who + (ride(i) !== "car" ? "-on-" + ride(i) : "") + ".webp"; if (st.getAttribute("src") !== src) st.setAttribute("src", src);
+    document.title = title; $("hsName").textContent = title; $("hsView").setAttribute("role", "img"); $("hsView").setAttribute("aria-label", title);
+    var src = "assets/house/" + who + (ride(i) !== "car" ? "-on-" + ride(i) : "") + ".webp"; TPHouseFrame.still(src);
     RRG.friendMore(uid); var b = $("hsBody"), h = body(i, name), sh = b.querySelector(".hs-shelf"), at = sh ? sh.scrollLeft : 0, f = document.activeElement, keep = f && b.contains(f) ? f.getAttribute("data-vs-pick") || f.getAttribute("data-vs") : "";
     if (h !== html){ html = h; b.innerHTML = h; sh = b.querySelector(".hs-shelf"); if (sh){ sh.scrollLeft = at; var on = sh.querySelector(".on"); if (on) sh.scrollTo({ left: on.offsetLeft - sh.clientWidth / 2 + on.offsetWidth / 2, behavior: calm() ? "auto" : "smooth" }); }
       if (keep){ var to = b.querySelector('[data-vs-pick="' + keep + '"], [data-vs="' + keep + '"]'); if (to) to.focus({ preventScroll: true }); } }
@@ -79,7 +79,7 @@
     if (a === "wave"){ busy = true; paint(); RRG.wave(uid).then(function(ok){ busy = false; said = ok ? t("told", { name: (info() || {}).name || "" }) : t("fail"); if (ok && H3) H3.react("got"); if (ok && window.TPSfx) TPSfx.play("reveal"); paint(); }); }
   });
   document.documentElement.classList.add("is-visit"); $("hsTabs").remove(); $("hsHave").remove(); $("hsChange").remove(); $("hsPose").remove();
-  if (window.ResizeObserver) new ResizeObserver(size).observe($("hsView"));
+  if (window.ResizeObserver) new ResizeObserver(size).observe($("hsView")); TPHouseFrame.onChange(size);
   document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); html = ""; paint(); });
   renderShell(); RRG.applyI18n(document); RRG.init(); RRG.onChange(function(){ renderShell(); paint(); }); setTimeout(paint, 6500); paint();
   window.TPVisiting = { state: function(){ return { uid: uid, three: !!H3, pick: pick, h3: H3 }; } };

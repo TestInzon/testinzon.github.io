@@ -99,6 +99,73 @@
   // A friend's garage stands on this page too: garage-visit.js shows it, with these words
   window.TPVisit = /^#visit$/.test(location.hash) ? (function(){ try { return sessionStorage.getItem("tp_visit") || ""; } catch(e){ return ""; } })() : "";
   function thingSound(k){ return k === "alarm" ? "bell" : k === "singer" ? "shell" : "tap"; }
+  /* v2.463.0: the room fills the window, the choices lie over it. This measures which part stays free (for the camera and for what stands on the
+     picture), and folds the choices away for a look at the whole garage. A friend's garage uses the same. */
+  window.TPHouseFrame = (function(){
+    var $ = function(id){ return document.getElementById(id); }, side = document.querySelector(".hs-side"), folded = false, told = function(){}, drag = null, shift = 0;
+    if (!side || !$("hsFold")) return { set: function(){}, still: function(){}, fold: function(){}, sheet: function(){ return false; }, onChange: function(){} };
+    function sheet(){ return getComputedStyle(side).getPropertyValue("--lay").trim() === "sheet"; }
+    function say(){ var k = RRG.langPref() === "ko" ? 1 : 0, b = $("hsFold"), t = folded ? ["Open the panel", "창 열기"][k] : ["See the whole garage", "차고 전체 보기"][k], h = RRG.ic(folded ? "left" : "right") + "<i></i>"; if (b._h !== h){ b._h = h; b.innerHTML = h; } b.setAttribute("aria-label", t); b.title = t; b.setAttribute("aria-expanded", String(!folded)); if ($("hsGrip")) $("hsGrip").setAttribute("aria-label", ["How wide the panel is", "창의 너비"][k]); }
+    function peek(){ return sheet() ? parseFloat(getComputedStyle(side).getPropertyValue("--peek")) || 84 : 0; }
+    function free(){
+      var W = innerWidth, H = $("hsView").clientHeight, low = Math.min(H, innerHeight), s = sheet(), w = side.offsetWidth, h = side.offsetHeight, gap = parseFloat(getComputedStyle(side).right) || 0, f = { l: 0, t: 58, r: 0, b: H - low };
+      if (folded && !(drag && drag.on)){ if (s) f.b += peek(); } else if (s) f.b += h - shift; else f.r = Math.max(0, w + gap - shift);
+      return f;
+    }
+    // what stands on the picture keeps to the free part; the camera leaves a little more, for the buttons below the feet
+    function set(){
+      var f = free(), o = $("hsOver").style, s = sheet(); o.left = f.l + "px"; o.top = f.t + "px"; o.right = f.r + "px"; o.bottom = f.b + "px";
+      var p = $("hsStill").style; p.left = f.l + "px"; p.width = innerWidth - f.l - f.r + "px"; p.height = $("hsView").clientHeight - (s && !folded ? f.b - 24 : 0) + "px";
+      $("hsOver").classList.toggle("low", $("hsView").clientHeight - f.t - f.b < 230);      // little of the garage left: the character matters more than the name on the door
+      var n = $("hsName"), v = $("hsHave"); return { l: f.l, r: f.r, t: f.t, b: f.b + (s ? $("hsOver").classList.contains("low") ? 26 : 42 : 46), nl: n && n.offsetWidth ? n.offsetWidth + 24 : 0, nr: v && v.offsetWidth ? v.offsetWidth + 24 : 0 };      // and no head stands behind the name or the shells
+    }
+    // the picture while the 3D is on its way, and in its place where there is none: then the large one (assets/house/big). Softly behind it, the same
+    function still(src){
+      var st = $("hsStill"), bk = $("hsBack"), go = $("hsView").classList.contains("no-3d") ? src.replace("house/", "house/big/") : src;
+      if (st.getAttribute("src") !== go) st.setAttribute("src", go); if (bk.getAttribute("src") !== src) bk.setAttribute("src", src);
+    }
+    function fold(on){ if (folded === on) return; folded = on; document.body.classList.toggle("hs-folded", on); $("hsBody").inert = on; if ($("hsTabs")) $("hsTabs").inert = on && !sheet(); say(); told(); if (window.TPSfx) TPSfx.play("tap"); }
+    /* As large as somebody likes it (the owner, 26 Dec 2026: "maybe a resizable pane? like if they want it smaller"): the edge goes with the
+       finger or the mouse and settles at the nearest of up to three sizes; pulled in further than the smallest, the panel is away. Arrow keys do
+       the same. The size stays with the account, one for windows with the panel at the side and one for the sheet. The garage always keeps its part. */
+    var grip = $("hsGrip"), hold = $("hsFold"), size = {};
+    function sizes(){
+      var s = sheet(), W = innerWidth, H = innerHeight, c = function(a, x, b){ return Math.round(Math.max(a, Math.min(x, b))); }, m = s ? c(246, H * .54, 460) : c(300, W * .33, 460), l = Math.round(s ? Math.min(H * .74, H - 58 - 170, H - 58 - H * .28) : Math.min(W * .5, W - 344, 660)), a = [["m", m]];
+      if (m - (s ? 246 : 300) >= 36) a.unshift(["s", s ? 246 : 300]); if (l - m >= 36) a.push(["l", l]); return a;
+    }
+    function stop(){ var k = size[sheet() ? "sheet" : "side"], a = sizes(); return a.filter(function(q){ return q[0] === k; })[0] || a.filter(function(q){ return q[0] === "m"; })[0]; }
+    function put(v){      // v: how large just now, under a finger; without it, the size that was chosen
+      var s = sheet(), a = sizes(), o = side.style, at = v === undefined ? stop()[1] : Math.max(a[0][1], Math.min(v, a[a.length - 1][1])), m = a.filter(function(q){ return q[0] === "m"; })[0][1];
+      o.width = s ? "" : at + "px"; o.height = s ? at + "px" : ""; shift = v !== undefined && v < a[0][1] ? a[0][1] - v : 0; o.transform = drag ? "translate" + (s ? "Y(" : "X(") + shift + "px)" : "";
+      side.classList.toggle("hs-tall", s && at > m + 30); say();
+      if (grip){ grip.hidden = s; grip.setAttribute("aria-valuemin", a[0][1]); grip.setAttribute("aria-valuemax", a[a.length - 1][1]); grip.setAttribute("aria-valuenow", at); }
+    }
+    function choose(k){ size[sheet() ? "sheet" : "side"] = k; put(); told(); if (typeof rrgPrefSet === "function") rrgPrefSet("housePane", { side: size.side || "m", sheet: size.sheet || "m" }); }
+    function by(n){ var a = sizes(), i = a.map(function(q){ return q[0]; }).indexOf(stop()[0]) + n; if (folded){ if (n > 0) fold(false); return; } if (i < 0) fold(true); else if (a[i]) choose(a[i][0]); }
+    function pull(el){
+      el.addEventListener("pointerdown", function(e){ if (el === hold && !sheet() || e.button) return; drag = { s: sheet(), at: sheet() ? e.clientY : e.clientX, from: folded ? peek() : sheet() ? side.offsetHeight : side.offsetWidth, now: 0, el: el }; try { el.setPointerCapture(e.pointerId); } catch(x){} });
+      el.addEventListener("pointermove", function(e){ if (!drag || drag.el !== el) return; var d = drag.at - (drag.s ? e.clientY : e.clientX); if (!drag.on && Math.abs(d) < 6) return; if (!drag.on){ drag.on = true; document.body.classList.add("hs-pulling"); } drag.now = Math.max(drag.s ? peek() : 0, drag.from + d); put(drag.now); told(); });
+      function drop(e){
+        if (!drag || drag.el !== el) return; var d = drag; drag = null; document.body.classList.remove("hs-pulling"); if (!d.on) return; hold._moved = Date.now();
+        var a = sizes(), least = a[0][1], away = e.type === "pointercancel" ? folded : folded ? d.now < peek() + 34 : d.now < least - Math.min(70, (least - peek()) / 2);
+        if (away) put(); else choose(a.reduce(function(b, q){ return Math.abs(q[1] - d.now) < Math.abs(b[1] - d.now) ? q : b; })[0]);
+        if (away === folded) told(); else fold(away);
+      }
+      el.addEventListener("pointerup", drop); el.addEventListener("pointercancel", drop);
+      ["mousedown", "dragstart"].forEach(function(n){ el.addEventListener(n, function(e){ e.preventDefault(); }); });      // no text is marked and nothing is dragged along: the browser would take the finger away
+      el.addEventListener("keydown", function(e){ var n = sheet() ? { ArrowUp: 1, ArrowDown: -1 }[e.key] : { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (n){ e.preventDefault(); by(n); } else if (el === grip && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); fold(!folded); hold.focus(); } });
+    }
+    pull(hold); if (grip){ pull(grip); grip.addEventListener("dblclick", function(){ choose("m"); }); }
+    hold.addEventListener("click", function(){ if (Date.now() - (hold._moved || 0) > 120) fold(!folded); });
+    function took(){ size = Object.assign({}, typeof rrgPrefGet === "function" ? rrgPrefGet("housePane", null) : null); if (!drag){ put(); told(); } }
+    if (typeof rrgWatchPref === "function") rrgWatchPref("housePane", function(v){ if (rrgPrefAdopt("housePane", v)) took(); });
+    took();
+    if ($("hsTabs")) $("hsTabs").addEventListener("click", function(){ fold(false); });
+    document.addEventListener("tp-lang-change", say);
+    if (window.ResizeObserver) new ResizeObserver(function(){ told(); }).observe(side);
+    window.addEventListener("resize", function(){ put(); told(); });
+    return { set: set, still: still, fold: fold, sheet: sheet, sizes: sizes, choose: choose, onChange: function(f){ told = f; } };
+  })();
   window.TPHouseNames = { home: HOME, thing: THING, sound: thingSound, ver: (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })() };
   if (window.TPVisit) return;
   var $ = function(id){ return document.getElementById(id); }, C = window.TPShellsCore, T = window.TPShells;
@@ -147,9 +214,8 @@
     return { ride: ride, paint: coat || "", home: home(f && pick.thing), at: f ? (pick.thing ? placeOf(pick.thing) : "") : undefined, fresh: f ? pick.thing : "", look: tab === "wardrobe" ? tried(pick.wardrobe, pick.col) : Object.assign({}, look(), { eye: (me().look || {}).eye || "" }), close: tab === "wardrobe" || tab === "badges" };
   }
   function show(){
-    var s = scene(), key = who + JSON.stringify(s), st = $("hsStill"), src = "assets/house/" + who + ((tab === "garage" && !furn() || tab === "shells") && s.ride !== "car" ? "-on-" + s.ride : "") + ".webp";   // for a device without 3D
-    if (st.getAttribute("src") !== src) st.setAttribute("src", src);
-    face(s.look);
+    var s = scene(), key = who + JSON.stringify(s), src = "assets/house/" + who + ((tab === "garage" && !furn() || tab === "shells") && s.ride !== "car" ? "-on-" + s.ride : "") + ".webp";   // for a device without 3D
+    TPHouseFrame.still(src); face(s.look);
     if (!H3 || key === shown || TPHouseShow.on()) return;      // the show has the room: afterwards everything is looked at again
     TPHouseShow.poseEnd(); shown = key; H3.show(s); snap();
   }
@@ -187,7 +253,7 @@
   }
   function lite(){ return Math.min(window.innerWidth, window.innerHeight) < 700 && (navigator.hardwareConcurrency || 4) <= 4; }
   function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
-  function size(){ var v = $("hsView"); if (H3 && !TPHouseShow.on()) H3.size(v.clientWidth, v.clientHeight); }
+  function size(){ var v = $("hsView"), f = TPHouseFrame.set(); if (H3 && !TPHouseShow.on()) H3.size(v.clientWidth, v.clientHeight, f); }
   // a finger on a thing in the room: it answers, and while furnishing the shelf goes to it
   function flat(){ return $("hsView").classList.contains("no-3d"); }
   function touched(k){
@@ -204,14 +270,14 @@
       if (who !== mine){ h.end(); return; }
       H3 = h; size(); shown = JSON.stringify(who + JSON.stringify(scene())); var s = scene(); shown = who + JSON.stringify(s);
       return h.show(s).then(function(){ if (H3 !== h) return; size(); h.start(); snap(); requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("hsView").classList.add("is-3d"); }); }); setTimeout(function(){ if (H3 === h) TPHouseShow.ready(h).catch(function(){}); }, 1600); });
-    }).catch(function(e){ console.warn("house", e); if (who === mine){ $("hsView").classList.add("no-3d"); face(scene().look); if (furn()) paint(); } });   // no 3D here: the picture of the garage stays
+    }).catch(function(e){ console.warn("house", e); if (who === mine){ $("hsView").classList.add("no-3d"); TPHouseFrame.still($("hsBack").getAttribute("src") || ""); face(scene().look); if (furn()) paint(); } });   // no 3D here: the picture of the garage stays
   }
-  if (window.ResizeObserver) new ResizeObserver(size).observe($("hsView"));
+  if (window.ResizeObserver) new ResizeObserver(size).observe($("hsView")); TPHouseFrame.onChange(size);
 
   // ── The page ──
   function cards(list, on, pic, label, sub){
-    return '<div class="hs-shelf' + (list.length < 4 ? " few" : "") + '" role="listbox" aria-label="' + esc(t(tab)) + '">' + list.map(function(k){
-      return '<button type="button" class="hs-card' + (k === on ? " on" : "") + '" role="option" aria-selected="' + (k === on) + '" data-hs-pick="' + k + '">' + pic(k) + "<b>" + esc(label(k)) + "</b><span>" + sub(k) + "</span></button>"; }).join("") + "</div>";
+    return '<div class="hs-roll"><div class="hs-shelf' + (list.length < 4 ? " few" : "") + '" role="listbox" aria-label="' + esc(t(tab)) + '">' + list.map(function(k){
+      return '<button type="button" class="hs-card' + (k === on ? " on" : "") + '" role="option" aria-selected="' + (k === on) + '" data-hs-pick="' + k + '">' + pic(k) + "<b>" + esc(label(k)) + "</b><span>" + sub(k) + "</span></button>"; }).join("") + "</div></div>";
   }
   // The colours of the piece or the vehicle in the hand; a shell stands by those not yet bought
   function dots(list, on, called, has, colour, cost){
@@ -221,8 +287,8 @@
   function small(ride, coat){ return "assets/house/" + (coat === "own" ? who + "-" + ride : "paint/" + (ride === "car" ? who + "-" : "") + ride + "-" + coat) + ".webp"; }
   function costHTML(n){ return T.icon() + T.fmt(n); }
   function bodyHTML(){
-    if (tab === "shells") return '<div class="hs-day" data-shells-day></div><h2 class="hs-how">' + esc(t("howT")) + "</h2>" + T.howHTML();
-    if (tab === "badges") return RRG.user ? '<div id="hsBadges"></div>' : '<p class="hs-line">' + esc(t("guestB")) + '</p><div class="hs-go"><button type="button" class="primary" data-hs="signin">' + RRG.label("panel.signin") + "</button></div>";
+    if (tab === "shells") return '<div class="hs-roll"><div class="hs-day" data-shells-day></div><h2 class="hs-how">' + esc(t("howT")) + "</h2>" + T.howHTML() + "</div>";
+    if (tab === "badges") return RRG.user ? '<div class="hs-roll"><div id="hsBadges"></div></div>' : '<p class="hs-line">' + esc(t("guestB")) + '</p><div class="hs-go"><button type="button" class="primary" data-hs="signin">' + RRG.label("panel.signin") + "</button></div>";
     if (tab === "garage") return '<div class="tp-seg wide hs-part" role="tablist" aria-label="' + esc(t("garage")) + '">' + ["rides", "things"].map(function(k){ return '<button type="button" role="tab" aria-selected="' + (k === part) + '" class="' + (k === part ? "active" : "") + '" data-hs-part="' + k + '">' + esc(t(k)) + "</button>"; }).join("") + "</div>" + (furn() ? thingsHTML() : shopHTML());
     return shopHTML();
   }
@@ -280,10 +346,11 @@
     if ($("hsTabs")._h !== tabs){ $("hsTabs")._h = tabs; $("hsTabs").innerHTML = tabs; }
     var html = bodyHTML(), b = $("hsBody"), f = document.activeElement, keep = f && b.contains(f) ? f.getAttribute("data-hs-pick") || f.getAttribute("data-hs-col") || f.getAttribute("data-hs") || f.getAttribute("data-sh-act") : "";
     if (painted !== html){
-      var sh = b.querySelector(".hs-shelf"), at = sh && sh._tab === tab ? sh.scrollLeft : null;
+      var sh = b.querySelector(".hs-shelf"), at = sh && sh._tab === tab ? sh.scrollLeft : null, list = b.querySelector(".hs-roll"), down = list && b._of === tab + part ? [list.scrollTop, b.scrollTop] : [0, 0]; b._of = tab + part;
       painted = html; b.innerHTML = html; if (tab === "shells") T.repaint(); sh = b.querySelector(".hs-shelf");
       if (sh){ sh._tab = tab; var c = sh.querySelector(".on"); var mid = c ? c.offsetLeft - sh.clientWidth / 2 + c.offsetWidth / 2 : 0;
         sh.scrollLeft = at != null ? at : mid; if (at != null) sh.scrollTo({ left: mid, behavior: calm() ? "auto" : "smooth" }); }
+      if ((list = b.querySelector(".hs-roll"))){ list.scrollTop = down[0]; b.scrollTop = down[1]; var on = list.querySelector(".hs-card.on"); if (on && list.scrollHeight > list.clientHeight + 4){ var y = on.offsetTop, far = y + on.offsetHeight - list.clientHeight; if (list.scrollTop > y || list.scrollTop < far) list.scrollTo({ top: Math.max(0, y - (list.clientHeight - on.offsetHeight) / 2), behavior: calm() || !down[0] ? "auto" : "smooth" }); } }
       if (keep){ var n2 = b.querySelector('[data-hs-pick="' + keep + '"]') || b.querySelector('[data-hs-col="' + keep + '"]') || b.querySelector('[data-hs="' + keep + '"]') || b.querySelector('[data-sh-act="' + keep + '"]') || b.querySelector(".hs-go button:not(:disabled)"); if (n2) n2.focus({ preventScroll: true }); }
     }
     if (tab === "badges" && $("hsBadges")){ var a = RRG.achievementsHTML(RRG.achievements); if ($("hsBadges")._h !== a){ $("hsBadges")._h = a; $("hsBadges").innerHTML = a; if (RRG.enhanceAchievements) RRG.enhanceAchievements($("hsBadges")); } }

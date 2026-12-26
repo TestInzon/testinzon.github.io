@@ -47,6 +47,9 @@ wait
 ( one node tests/house-light.mjs ) &
 ( one node tests/furnish-fit.mjs ) &
 wait
+# every page uses the whole window, and the garage is in view the whole time, whoever stands in it clear of the panel
+( one node tests/whole-screen.mjs ) &
+wait
 # every one started above is told about, and a new one needs nothing here (two had been left out of a list kept by hand)
 want=$(grep '^( one' tests/run-all.sh | grep -o 'one node tests/[a-z0-9-]*' | sed 's/.*\///' | sort -u)
 for n in $want; do

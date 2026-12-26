@@ -1,50 +1,116 @@
-/* house.css — v2.279.0 · My house (house.html, house.js). Rounded inside rounded:
-   inner radius = outer radius minus the gap. */
-.house-panel{ --hs-pad:14px; padding:var(--hs-pad); }
-.hs-view{ position:relative; overflow:hidden; height:clamp(190px, 33vh, 400px); height:clamp(190px, 33svh, 400px); margin-bottom:12px; border-radius:calc(var(--radius-5) - 6px); background:var(--inset); }
-.hs-still, .hs-canvas{ position:absolute; inset:0; display:block; width:100%; height:100%; }
-.hs-still{ object-fit:cover; object-position:20% 50%; }
-.hs-face{ position:absolute; top:50%; left:50%; height:min(78%, 340px); aspect-ratio:1; transform:translate(-50%, -43%) scale(.94); overflow:hidden; border:5px solid #fff; border-radius:50%; background:#EEF0F5; box-shadow:0 10px 30px rgba(16,20,24,.28); opacity:0; visibility:hidden; transition:opacity .22s ease, transform .28s cubic-bezier(.2,1.2,.4,1), visibility 0s .22s; }
-.hs-face.on{ opacity:1; visibility:visible; transform:translate(-50%, -43%); transition:opacity .22s ease, transform .28s cubic-bezier(.2,1.2,.4,1); }
-.hs-view:has(.hs-face.on) .hs-still{ filter:blur(7px) brightness(.93); transform:scale(1.05); }
-.hs-face img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.hs-canvas{ opacity:0; transition:opacity .35s ease; touch-action:pan-y; cursor:grab; }
+/* house.css — v2.463.0 · My house (house.html, house.js).
+   The owner, 26 Dec 2026: "make the UI use the whole screen … like the games", "I want to see the garage the whole time".
+   The room fills the window behind everything and never scrolls. What there is to choose lies over it: at the side where the
+   window is wide, as a sheet from below where it is tall; only the list in it scrolls. TPHouseFrame (house.js) measures what
+   is left free and the camera keeps to that. tests/whole-screen.mjs fails if the garage leaves the view.
+   Rounded inside rounded: inner radius = outer radius minus the gap. */
+html:has(body.house-page){ overflow:hidden; scrollbar-gutter:auto; background:#cfdbe6; }
+[data-theme="dark"]:has(body.house-page){ background:#1a2733; }
+body.house-page{ width:auto; max-width:none; margin:0; padding:0; overflow:hidden; }
+body.house-page #projBg{ display:none; }
+.house-page header{ position:absolute; width:1px; height:1px; margin:0; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+#houseLoading{ position:fixed; left:16px; right:16px; top:45%; margin:0; }
+.hs-view{ position:fixed; top:0; left:0; z-index:0; width:100%; height:100vh; height:100lvh; overflow:hidden; background:#cfdbe6; }
+.hs-back, .hs-canvas{ position:absolute; inset:0; display:block; width:100%; height:100%; }
+/* before the 3D is there, a soft picture of the room; where there is no 3D, the picture itself, sharp, in the free part, and the soft one behind it */
+.hs-back{ object-fit:cover; object-position:30% 50%; filter:blur(16px) brightness(.96); transform:scale(1.08); }
+.hs-still{ position:absolute; top:0; left:0; display:block; object-fit:cover; object-position:34% 62%; filter:blur(7px); }
+.no-3d .hs-still{ filter:none; -webkit-mask-image:linear-gradient(to left, transparent, #000 70px); mask-image:linear-gradient(to left, transparent, #000 70px); }
+@media (max-aspect-ratio:5/6), (max-width:639px){ .no-3d .hs-still{ -webkit-mask-image:none; mask-image:none; } }
+.hs-canvas{ opacity:0; transition:opacity .45s ease; touch-action:none; cursor:grab; }
 .hs-canvas:active{ cursor:grabbing; }
 .is-3d .hs-canvas{ opacity:1; }
-.hs-pill{ position:absolute; top:10px; display:inline-flex; align-items:center; gap:6px; min-height:40px; max-width:calc(100% - 140px); box-sizing:border-box; padding:0 15px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-weight:600; pointer-events:none; }
-#hsName{ left:10px; max-width:calc(100% - 118px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-@media (max-width:480px){ .hs-pill{ font-size:.9rem; padding-left:12px; padding-right:12px; } }
-.hs-have{ right:10px; }
-:is(#hs#hs#hs, .hs-view) > .hs-change{ top:auto; right:10px; bottom:10px; min-height:44px; max-width:calc(100% - 20px); margin:0; border:0; border-radius:999px; background:var(--pill-bg); color:var(--ink); font-family:inherit; pointer-events:auto; cursor:pointer; }
-:is(#hs#hs#hs, .hs-view) > .hs-change:hover{ background:var(--pill-bg); color:var(--accent); }
+/* a quiet shade along the top and the foot of the room, so that whatever stands on it can be read in every home */
+.hs-view::before{ content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(rgba(12,24,44,.26), transparent 110px), linear-gradient(transparent 62%, rgba(12,24,44,.20)); }
+/* the part of the window nothing lies over: house.js sets its four edges */
+.hs-over{ container-type:inline-size; position:absolute; inset:58px 0 0; z-index:2; pointer-events:none; transition:right .34s cubic-bezier(.22,.61,.21,1), bottom .34s cubic-bezier(.22,.61,.21,1); }
+.hs-face{ position:absolute; top:50%; left:50%; height:min(74%, 96vw, 460px); aspect-ratio:1; transform:translate(-50%, -43%) scale(.94); overflow:hidden; border:5px solid #fff; border-radius:50%; background:#EEF0F5; box-shadow:0 10px 30px rgba(16,20,24,.28); opacity:0; visibility:hidden; transition:opacity .22s ease, transform .28s cubic-bezier(.2,1.2,.4,1), visibility 0s .22s; }
+.hs-face.on{ opacity:1; visibility:visible; transform:translate(-50%, -43%); transition:opacity .22s ease, transform .28s cubic-bezier(.2,1.2,.4,1); }
+.hs-view:has(.hs-face.on) .hs-still{ filter:blur(9px) brightness(.93); }
+.hs-face img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.hs-pill{ position:absolute; top:12px; display:inline-flex; align-items:center; gap:6px; min-height:40px; max-width:calc(100% - 140px); box-sizing:border-box; padding:0 15px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-weight:600; pointer-events:none; }
+#hsName{ left:12px; max-width:calc(100% - 122px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hs-over.low #hsName{ display:none; }
+.is-visit #hsName{ max-width:calc(100% - 24px); }
+@container (max-width:480px){ .hs-pill{ top:10px; font-size:.9rem; padding-left:12px; padding-right:12px; } }
+.hs-have{ right:12px; }
+:is(#hs#hs#hs, .hs-over) > .hs-change{ top:auto; right:12px; bottom:12px; min-height:44px; max-width:calc(100% - 20px); margin:0; border:0; border-radius:999px; background:var(--pill-bg); color:var(--ink); font-family:inherit; pointer-events:auto; cursor:pointer; }
+:is(#hs#hs#hs, .hs-over) > .hs-change:hover{ background:var(--pill-bg); color:var(--accent); }
 .hs-change .tp-ic{ color:var(--accent); }
 .hs-have .sh-ic{ width:26px; height:26px; margin-left:-4px; }
 .hs-hooray .hs-have .sh-ic{ animation:shLand .5s cubic-bezier(.2,1.3,.4,1) both; }
-.hs-view::after{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; box-shadow:inset 0 0 0 4px #FFC93C, inset 0 0 60px rgba(255,201,60,.75); }
+.hs-view::after{ content:""; position:absolute; inset:0; z-index:3; pointer-events:none; opacity:0; box-shadow:inset 0 0 0 4px #FFC93C, inset 0 0 90px rgba(255,201,60,.75); }
 .hs-hooray::after{ animation:hsHooray 1.1s ease-out both; }
 @keyframes hsHooray{ 0%{ opacity:0; } 18%{ opacity:1; } to{ opacity:0; } }
 
-.hs-shelf{ display:flex; gap:10px; margin:12px calc(-1 * var(--hs-pad)) 0; padding:2px var(--hs-pad) 6px; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:none; position:relative; }
-.hs-shelf::-webkit-scrollbar{ display:none; }
-:is(#hs#hs#hs, .hs-shelf) > .hs-card{ flex:0 0 104px; display:flex; flex-direction:column; align-items:center; min-width:0; margin:0; padding:7px 5px 8px; border:2px solid transparent; border-radius:var(--radius-4); background:var(--inset-2); color:var(--ink); box-shadow:none; font:inherit; text-align:center; cursor:pointer; scroll-snap-align:center; transform:none; }
+/* ── what there is to choose ── */
+/* a wide window: beside the character, from under the pills to the foot of the window */
+.hs-side{ --lay:side; --hs-pad:12px; --hs-r:var(--radius-5); position:fixed; z-index:2; top:72px; right:12px; bottom:12px; width:clamp(300px, 33vw, 460px); box-sizing:border-box; display:flex; flex-direction:column; container-type:inline-size;
+  padding:var(--hs-pad); border:1px solid var(--border); border-radius:var(--hs-r); background:var(--surface); box-shadow:var(--window-shadow, var(--shadow-3)); transition:transform .34s cubic-bezier(.22,.61,.21,1), width .24s cubic-bezier(.22,.61,.21,1), height .24s cubic-bezier(.22,.61,.21,1); }
+#hsBody{ position:relative; flex:1; min-height:0; display:flex; flex-direction:column; transition:opacity .2s ease; }
+.hs-roll{ position:relative; flex:1 1 auto; min-height:104px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; --scroll-in:6px; margin:0 calc(-1 * var(--hs-pad)); padding:0 var(--hs-pad); }
+.hs-fold{ position:absolute; z-index:3; }
+.hs-side > button.hs-fold{ top:46px; left:-60px; width:48px; height:48px; min-height:0; margin:0; padding:0; display:flex; align-items:center; justify-content:center; border:0; border-radius:50%; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); }
+.hs-side > button.hs-fold:hover{ background:var(--pill-bg); color:var(--accent); }
+.hs-fold .tp-ic{ width:20px; height:20px; margin:0; } .hs-fold i{ display:none; }
+/* its edge can be pulled: the same small bar as on the sheet, standing */
+.hs-grip{ position:absolute; z-index:3; top:0; bottom:0; left:-12px; width:22px; display:flex; align-items:center; justify-content:flex-end; box-sizing:border-box; padding-right:4px; border-radius:11px; cursor:ew-resize; touch-action:none; }
+.hs-grip[hidden], .hs-folded:not(.hs-pulling) .hs-grip{ display:none; }
+.hs-grip i{ display:block; width:4px; height:40px; border-radius:2px; background:var(--ink-light); transition:height .18s ease, background .18s ease; } .hs-grip:hover i, .hs-pulling .hs-grip i{ height:56px; background:var(--accent); }
+.hs-pulling, .hs-pulling *{ cursor:inherit !important; user-select:none; -webkit-user-select:none; } .hs-pulling{ cursor:ew-resize; }
+.hs-folded .hs-side{ transform:translateX(calc(100% + 12px)); box-shadow:none; }
+.hs-folded:not(.hs-pulling) :is(#hsBody, #hsTabs){ opacity:0; }
+.hs-pulling :is(.hs-side, .hs-over){ transition:none; }
+/* a tall window: a sheet from below, the same bar on it as on the study plan's sheet */
+@media (max-aspect-ratio:5/6), (max-width:639px){
+  .hs-side{ --lay:sheet; --peek:calc(76px + env(safe-area-inset-bottom)); top:auto; left:0; right:0; bottom:0; width:auto; max-width:760px; height:clamp(246px, 54vh, 460px); height:clamp(246px, 54svh, 460px); margin:0 auto; padding:22px var(--hs-pad) max(10px, env(safe-area-inset-bottom)); border-width:1px 0 0; border-radius:var(--hs-r) var(--hs-r) 0 0; box-shadow:0 -10px 34px rgba(12,28,60,.20); }
+  /* nothing bare below it while a phone's own bar slides away */
+  .hs-side::after{ content:""; position:absolute; left:0; right:0; top:100%; height:140px; background:var(--surface); }
+  .hs-side > button.hs-fold{ top:0; left:50%; width:120px; height:24px; margin:0 0 0 -60px; border-radius:12px; background:none; box-shadow:none; touch-action:none; }
+  .hs-side > button.hs-fold::before{ content:""; position:absolute; inset:-14px -40px 0; }      /* a finger's width to take hold of */
+  .hs-side > button.hs-fold:hover{ background:none; }
+  .hs-fold .tp-ic{ display:none; } .hs-fold i{ display:block; width:40px; height:5px; border-radius:3px; background:var(--ink-light); }
+  .hs-folded .hs-side{ transform:translateY(calc(100% - var(--peek))); }
+  .hs-folded:not(.hs-pulling) #hsTabs{ opacity:1; }
+}
+@media (min-width:761px) and (max-aspect-ratio:5/6){ .hs-side{ border-width:1px 1px 0; } }
+@media (prefers-reduced-motion: reduce){ .hs-side, .hs-over, #hsBody{ transition:none; } }
+
+.hs-shelf{ display:grid; grid-template-columns:repeat(auto-fill, minmax(98px, 1fr)); gap:10px; margin:0; padding:10px 0 8px; position:relative; }
+:is(#hs#hs#hs, .hs-shelf) > .hs-card{ display:flex; flex-direction:column; align-items:center; min-width:0; margin:0; padding:7px 5px 8px; border:2px solid transparent; border-radius:var(--radius-4); background:var(--inset-2); color:var(--ink); box-shadow:none; font:inherit; text-align:center; cursor:pointer; scroll-snap-align:center; transform:none; }
 :is(#hs#hs#hs, .hs-shelf) > .hs-card:hover{ background:var(--inset); color:var(--ink); }
 :is(#hs#hs#hs, .hs-shelf) > .hs-card.on{ border-color:var(--accent); background:var(--accent-tint); }
-.hs-card img{ display:block; width:92px; height:67px; object-fit:contain; margin-bottom:5px; }
+.hs-card img{ display:block; width:92px; max-width:100%; height:67px; object-fit:contain; margin-bottom:5px; }
 .hs-card img.round{ width:67px; height:67px; border-radius:50%; object-fit:cover; }
-:is(#hs#hs#hs, .hs-shelf.few) > .hs-card{ flex:1 1 0; }
 .few .hs-card img.round{ width:78px; height:78px; }
 .hs-card b{ display:flex; align-items:center; flex:1 0 auto; font-size:.88rem; font-weight:600; line-height:1.15; text-wrap:balance; }
 .hs-card span{ display:inline-flex; align-items:center; gap:3px; margin-top:3px; font-size:.86rem; font-weight:600; color:var(--ink-mid); }
 .hs-card .sh-ic{ width:19px; height:19px; }
 .hs-card.on span{ color:var(--accent); }
+@media (min-aspect-ratio:5/6) and (min-width:1100px) and (min-height:880px){      /* a big window: bigger to look at */
+  .hs-shelf{ grid-template-columns:repeat(auto-fill, minmax(122px, 1fr)); }
+  .hs-card img{ width:118px; height:86px; } .hs-card img.round, .few .hs-card img.round{ width:92px; height:92px; }
+}
+@media (max-aspect-ratio:5/6), (max-width:639px), (max-height:640px){      /* one row to push along with a thumb */
+  .hs-roll:has(.hs-shelf){ flex:none; min-height:0; overflow:visible; margin:0; padding:0; }
+  .hs-shelf{ display:flex; margin:0 calc(-1 * var(--hs-pad)); padding:8px var(--hs-pad) 4px; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:none; }
+  .hs-shelf::-webkit-scrollbar{ display:none; }
+  :is(#hs#hs#hs, .hs-shelf) > .hs-card{ flex:0 0 100px; padding:4px 5px 6px; } :is(#hs#hs#hs, .hs-shelf.few) > .hs-card{ flex:1 1 0; }
+  .hs-card b{ font-size:.82rem; letter-spacing:-.01em; } .hs-card span{ font-size:.82rem; margin-top:1px; }
+  .hs-card img{ height:52px; margin-bottom:2px; } .hs-card img.round, .few .hs-card img.round{ width:54px; height:54px; }
+}
+/* the sheet pulled up high has room for all of them at once */
+.hs-side.hs-tall .hs-shelf{ display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); overflow:visible; }
 
 /* the colours of the piece in the hand */
-.hs-dots{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin:8px 0 0 -6px; }
-:is(#hs#hs#hs, .hs-dots) > .hs-dot{ position:relative; flex:none; width:46px; height:46px; min-height:0; margin:0; padding:0; border:0; border-radius:50%; background:none; box-shadow:none; }
-.hs-dot i{ position:absolute; inset:7px; border-radius:50%; box-shadow:inset 0 0 0 1.5px rgba(16,20,24,.22), inset 0 5px 7px rgba(255,255,255,.28); transition:transform .18s ease; }
-.hs-dot::after{ content:""; position:absolute; inset:2px; border:3px solid transparent; border-radius:50%; }
+.hs-dots{ display:grid; grid-template-columns:repeat(9, minmax(0, 46px)); margin:8px -6px 0; }
+@container (max-width:345px){ .hs-dots{ grid-template-columns:repeat(auto-fill, 44px); } }
+:is(#hs#hs#hs, .hs-dots) > .hs-dot{ position:relative; width:auto; height:46px; min-height:0; margin:0; padding:0; border:0; border-radius:23px; background:none; box-shadow:none; }
+.hs-dot i{ position:absolute; left:50%; top:50%; width:32px; height:32px; margin:-16px; border-radius:50%; box-shadow:inset 0 0 0 1.5px rgba(16,20,24,.22), inset 0 5px 7px rgba(255,255,255,.28); transition:transform .18s ease; }
+.hs-dot::after{ content:""; position:absolute; left:50%; top:50%; width:42px; height:42px; margin:-21px; box-sizing:border-box; border:3px solid transparent; border-radius:50%; }
 .hs-dot.on::after{ border-color:var(--accent); }
-.hs-dot .sh-ic{ position:absolute; right:-1px; bottom:-1px; width:20px; height:20px; }
+.hs-dot[data-held] i{ transform:scale(.8); }
+.hs-dot .sh-ic{ position:absolute; left:calc(50% + 4px); bottom:-1px; width:20px; height:20px; }
 .hs-info{ padding:10px 4px 0; }
 .hs-info h2 small{ font-size:.95rem; font-weight:600; color:var(--ink-mid); }
 .hs-info h2{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 9px; margin:0; font-size:1.25rem; line-height:1.3; }
@@ -53,9 +119,18 @@
 .hs-tag.wow{ background:#6B45C2; } .hs-tag.epic{ background:#B8324F; }
 .hs-bar{ height:10px; margin-top:10px; overflow:hidden; border-radius:5px; background:var(--inset); }
 .hs-bar i{ display:block; height:100%; min-width:5px; border-radius:5px; background:#FF8A73; }
-/* the button stays in reach, however short the screen */
-.hs-go{ position:sticky; bottom:10px; z-index:2; display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
-.hs-go::before{ content:""; position:absolute; z-index:-1; inset:-16px -4px -10px; background:linear-gradient(transparent, var(--surface) 14px); pointer-events:none; }
+.hs-foot, .hs-info, .hs-go, .hs-said, .hs-note{ flex:none; }
+.hs-go{ position:relative; z-index:2; display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+/* a tall sheet or a low window hasn't the height for all of it: the panel's inside scrolls and the button stays in reach */
+@media (max-aspect-ratio:5/6), (max-width:639px), (max-height:640px){
+  #hsBody{ overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; margin:0 calc(-1 * var(--hs-pad)); padding:0 var(--hs-pad); } #hsBody::-webkit-scrollbar{ display:none; }
+  .hs-roll{ flex:none; min-height:0; overflow:visible; margin:0; padding:0; }
+  .hs-foot{ display:contents; }
+  .hs-info{ display:flex; flex-direction:column; padding-top:6px; } .hs-info > .hs-dots{ order:-1; margin-top:0; margin-bottom:4px; }   /* the colours come first: they are what gets pressed */
+  .hs-go button, .hs-now{ min-height:44px; }
+  .hs-go{ position:sticky; bottom:0; margin-top:auto; padding-top:8px; }
+  .hs-go::before{ content:""; position:absolute; z-index:-1; inset:-8px -12px 0; background:linear-gradient(transparent, var(--surface) 12px); pointer-events:none; }
+}
 .hs-go .hs-ask{ flex:1 0 100%; margin:0; padding:0 4px; line-height:1.45; text-align:center; }
 .hs-go button{ flex:1 1 0; min-width:0; min-height:50px; margin:0; display:inline-flex; align-items:center; justify-content:center; gap:7px; }
 .hs-go button:not(.primary){ flex:0 1 auto; }
@@ -66,40 +141,18 @@
 .hs-note{ margin:8px 0 0; text-align:center; font-size:.9rem; color:var(--ink-mid); }
 .hs-line{ margin:18px 4px 0; text-align:center; }
 #hsBadges{ margin-top:12px; }
-.house-page #hsTabs{ --seg-pad:9px; }
-@media (max-width:379px){ .house-page #hsTabs{ --seg-pad:8px; --seg-size:.86rem; } }
-@media (max-width:359px){ .house-page #hsTabs{ --seg-pad:7px; --seg-size:.82rem; } }
-@media (max-width:339px){ .house-page #hsTabs{ --seg-pad:5px; --seg-size:.8rem; } }
+.house-page #hsTabs{ flex:none; --seg-pad:9px; }
+@container (max-width:349px){ .house-page #hsTabs{ --seg-pad:7px; --seg-size:.84rem; } }
+@container (max-width:319px){ .house-page #hsTabs{ --seg-pad:5px; --seg-size:.8rem; } }
 .hs-day{ margin:16px 4px 0; }
 .hs-how{ margin:22px 4px 0; font-size:1.12rem; }
 #hsBody .sh-say, #hsBody .sh-ways, #hsBody .sh-ways ~ .note{ margin-left:4px; margin-right:4px; }
-@media (max-width:640px){ .house-page header{ padding-top:0; padding-bottom:6px; margin-bottom:8px; } }
-/* a short phone: the room has its name in the picture, so the heading makes way */
-@media (max-width:640px) and (max-height:800px){ .house-page header{ position:absolute; width:1px; height:1px; margin:0; padding:0; overflow:hidden; clip-path:inset(50%); } .hs-view{ height:clamp(190px, 31svh, 400px); } .hs-info p{ font-size:.93rem; } }
-@media (max-height:480px) and (min-width:700px){ .hs-view{ height:250px; } }
 @media (prefers-reduced-motion: reduce){ .hs-canvas, .hs-face{ transition:none; } .hs-hooray .hs-have .sh-ic, .hs-hooray::after{ animation:none; } }
-/* a computer: as tall as leaves the name and the price in sight above the button */
-@media (min-width:641px) and (min-height:700px){ .hs-view{ height:clamp(205px, calc(100vh - 560px), 430px); height:clamp(205px, calc(100svh - 560px), 430px); } }
-/* v2.359.0: a wide window: the room on the left, tall, and everything to press beside it, so nothing lies under the button */
-@media (min-width:1400px) and (min-height:560px){
-  body.house-page{ max-width:min(1040px, 100vw - 600px); --cw:min(1040px, 100vw - 600px); }
-  .house-panel{ display:grid; grid-template-columns:minmax(0, 1.12fr) minmax(0, 1fr); gap:0 22px; align-items:start; }
-  .hs-view{ position:sticky; top:84px; height:auto; aspect-ratio:1 / 1.08; max-height:calc(100vh - 200px); max-height:calc(100svh - 200px); margin:0; }
-  .hs-side .hs-shelf:not(.few){ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); margin:12px 0 0; padding:2px 0 6px; }
-  .hs-side{ display:flex; flex-direction:column; min-width:0; min-height:100%; }
-  .hs-side #hsBody{ flex:1; }
-  /* eighteen things are taller than the screen: what the chosen one is called stays beside its button */
-  .hs-foot{ position:sticky; bottom:0; z-index:2; padding-bottom:10px; } .hs-foot::before{ content:""; position:absolute; z-index:-1; inset:-14px -4px 0; background:linear-gradient(transparent, var(--surface) 16px); pointer-events:none; }
-  .hs-foot .hs-go{ position:relative; bottom:auto; } .hs-foot .hs-go::before{ display:none; }
-}
 /* selector.css sets every selector's margin with the weight of three ids: this one needs the same and a class more */
-:is(#hs#hs#hs, .hs-part).hs-part{ margin:12px 0 2px; --seg-h:36px; --seg-size:.88rem; }
-@media (max-width:640px){ :is(#hs#hs#hs, .hs-part).hs-part{ margin-top:8px; } }
+:is(#hs#hs#hs, .hs-part).hs-part{ margin:8px 0 2px; flex:none; --seg-h:36px; --seg-size:.88rem; }
 .hs-held{ position:absolute; z-index:1; right:5%; bottom:24%; width:min(44%, 230px); height:auto; padding:8px 12px; box-sizing:border-box; border-radius:18px; background:var(--surface); box-shadow:0 10px 26px rgba(0,0,0,.32); opacity:0; transform:translateY(10px) scale(.94); pointer-events:none; }
 .no-3d .hs-held.on{ opacity:1; transform:none; transition:opacity .2s, transform .35s cubic-bezier(.2,1.4,.4,1); }
 /* A friend's garage (garage-visit.js): the wave across, and under it what you'd like for yourself */
-/* it stands still here, so no fade under it: with nothing to hold on to, that fade lay over the whole page (v2.442.0) */
-.vs-go{ position:static; flex-direction:column-reverse; }
-.hs-go.vs-go::before{ display:none; }
+.vs-go{ flex-direction:column-reverse; }      /* never static: its ::before would lay itself over the whole panel (v2.442.0) */
 .vs-go button.primary, .vs-go button:not(.primary), .vs-go .hs-now{ flex:none; width:100%; }
 .is-visit .hs-note{ margin-top:4px; }

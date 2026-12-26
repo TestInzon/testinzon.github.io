@@ -108,8 +108,8 @@ export function stage(H) {
   const headAt = V(0, 0, 0), ndc = V(0, 0, 0);
   /* is that point before the character's face, as the camera sees it? */
   function faces() {
-    const w = H.stage().who, b = w.bones.head; b.updateWorldMatrix(true, false); headAt.set(0, .32, .1).applyMatrix4(b.matrixWorld); const hd = headAt.distanceTo(C.position); ndc.copy(headAt).project(C); const nx = ndc.x, ny = ndc.y, r = .62 / (hd * Math.tan(C.fov * Math.PI / 360));
-    return p => { if (p.distanceTo(C.position) > hd + .35) return false; ndc.copy(p).project(C); return Math.hypot((ndc.x - nx) * C.aspect, ndc.y - ny) < r; };
+    const w = H.stage().who, b = w.bones.head; b.updateWorldMatrix(true, false); headAt.set(0, .32, .1).applyMatrix4(b.matrixWorld); const hd = headAt.distanceTo(C.position); ndc.copy(headAt).project(C); const nx = ndc.x, ny = ndc.y, r = .62 / (hd * Math.tan(C.fov * Math.PI / 360)), q = C.view && C.view.enabled ? C.view : null, kx = C.aspect * (q ? q.width / q.fullWidth : 1), ky = q ? q.height / q.fullHeight : 1;      // in the house the picture goes on past the part the camera is set for
+    return p => { if (p.distanceTo(C.position) > hd + .35) return false; ndc.copy(p).project(C); return Math.hypot((ndc.x - nx) * kx, (ndc.y - ny) * ky) < r; };
   }
   const gold = [home.r === '#2F353D' ? '#4aa8ec' : home.r, home.w, '#ffd23f', '#ffffff', '#f4695c', '#4fcfa0', '#4aa8ec'];
   function confetti(n, x, z, cols = gold) {      // two fountains beside, and a rain behind

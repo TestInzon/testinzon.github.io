@@ -4,13 +4,14 @@
      H.show({ ride: 'glider' or 'car', look, close })   something else to ride, another colour, closer to the character
      H.show({ ..., home: { rug: 'cloud', seat: 'bath' }, fresh: 'bath', at: 'seat' })   what stands in the garage (furnish3d.js), what of it is new, and which place to look at:
                                                       '' the whole room. With at, a finger looks round the room instead of turning the plate
-     H.size(w, h)   H.react('happy')   H.end()
+     H.size(w, h, free)   the canvas, and the part of it nothing lies over: { l, t, r, b } from its edges. The room fills all of it, whoever stands in it keeps to the free part
+     H.react('happy')   H.end()
      H.stage()   H.act(f)   all that stands here, and somebody else moving it: the show for something new and the silly poses (house-show3d.js)
    Nothing here knows about shells or accounts. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.462.0';
+import { model } from './models3d.js?v=2.463.0';
 import { spotOf, furnish } from './furnish3d.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
 
@@ -20,6 +21,8 @@ const TINT = { finn: ['#2FA8EC', '#1874B4', '#ffffff'], wommy: ['#3f7d3a', '#8A5
 const AVATAR = Object.fromEntries(Object.entries(AVATAR_TO_CHARACTER).map(([a, c]) => [c, a]));
 /* where the camera stands: how wide and tall it must see, and what it looks at */
 const SHOT = { ride: { cx: .15, cy: 1.62, wide: 5.0, tall: 5.1 }, car: { cx: -.05, cy: 1.34, wide: 5.9, tall: 4.4 }, close: { cx: -1.35, cy: 1.36, wide: 3.1, tall: 3.4 } };
+/* the painted floor's colour at its front edge (measured): the floor that goes on from there has the same, so no line shows across a tall window */
+const EDGE = { dolphin: [226, 202, 157], wombat: [224, 167, 116], turtle: [254, 216, 140], cockatoo: [235, 210, 161], koala: [214, 160, 107], platypus: [188, 146, 104], kookaburra: [208, 151, 98], magpie: [214, 135, 80], kangaroo: [209, 136, 95], wallaby: [209, 181, 134] };
 /* and for each place of the garage: yaw turns the eye round the room, to the left wall */
 const LOOK = { '': { cx: -.55, cy: 1.62, wide: 6.6, tall: 4.7, yaw: .16 }, rug: { cx: -1.35, cy: .55, wide: 4.5, tall: 4.1, yaw: .12 }, seat: { cx: -2.15, cy: 1.22, wide: 4.2, tall: 3.8, yaw: .34 }, corner: { cx: -2.0, cy: 1.3, wide: 4.0, tall: 3.4, yaw: .10 }, wall: { cx: -2.7, cy: 2.0, wide: 3.7, tall: 3.1, yaw: .42 },
   shelf: { cx: -2.3, cy: 1.8, wide: 3.7, tall: 3.1, yaw: .02 }, table: { cx: -2.6, cy: .95, wide: 3.0, tall: 2.5, yaw: .30 }, lamp: { cx: -2.4, cy: 2.35, wide: 4.2, tall: 3.4, yaw: .16 }, door: { cx: -.1, cy: 2.2, wide: 5.6, tall: 3.8, yaw: .04 } }, ROUND = .44;
@@ -40,7 +43,7 @@ export async function open(canvas, o) {
   let room; try { room = id === 'wally' ? await old(id, o) : await home(AVATAR[id], o); } catch (e) { R.dispose(); window.TPGL.free(R); throw e; }
   R.shadowMap.enabled = !o.lite; R.shadowMap.type = THREE.PCFSoftShadowMap;
   const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(30, 1, .1, 60); S.background = new THREE.Color('#dfeaf3'); S.add(room.group);
-  const apron = new THREE.Mesh(new THREE.PlaneGeometry(30, 12).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: room.floor, roughness: .85 })); apron.position.set(0, room.first ? -.012 : -.06, 9.6); S.add(apron);   // the floor goes on towards whoever looks in
+  const apron = new THREE.Mesh(new THREE.PlaneGeometry(30, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: `rgb(${EDGE[AVATAR[id]].join()})` })); apron.position.set(0, room.first ? -.012 : -.06, 9.6); S.add(apron);   // the floor goes on towards whoever looks in
   const amb = new THREE.HemisphereLight('#fff8ee', '#c9b8a4', 1.55); S.add(amb); const d = new THREE.DirectionalLight('#fff3dc', 2.1); d.position.set(-3.5, 7.5, 6.5); d.target.position.set(0, 0, -1); S.add(d, d.target);
   if (!o.lite) { d.castShadow = true; d.shadow.mapSize.set(1024, 1024); Object.assign(d.shadow.camera, { left: -5, right: 5, top: 5, bottom: -4, near: 1, far: 20 }); d.shadow.bias = -.0012; d.shadow.normalBias = .03; d.shadow.radius = 5; }
   const plate = room.plate, rug = room.rug, had = new Map(), things = furnish(S, room, { id: o.id, calm: o.calm }); let round = 0, roundTo = 0, near = 0, sat = false;   // where a finger has turned the eye, and how close
@@ -59,7 +62,7 @@ export async function open(canvas, o) {
     else if (sits) { const s = sits, k = 1.02 * s.k / 1.5; who.hold(null); S.add(who.root); who.root.scale.setScalar(k); who.root.position.copy(s.at).y -= (who.info.sitDrop ?? .16) * k * .55; who.root.rotation.set(0, s.q, 0); who.pose('sit', { instant: true }); who.express('happy', { instant: true }); }
     else { who.hold(null); S.add(who.root); who.root.scale.setScalar(1.02); if (things.here.corner) who.root.position.set(-1.12 - aside, .02, 1.12); else who.root.position.set(-1.5 - aside, .02, .95); /* a step aside for what stands in the corner */ who.root.rotation.set(0, .22, 0); who.pose(want.close ? 'stand' : 'present', { instant: true }); who.express('smile', { instant: true }); }
     plate.position.set(riding ? .2 : 1.12, 0, riding ? .35 : -.35); if (rug) rug.visible = !riding && !things.rug; things.root.visible = true; sat = !!sits; camTo = { yaw: 0, ...(want.at !== undefined ? (want.at === 'wall' && id === 'koda' ? LOOK.shelf : LOOK[want.at]) || LOOK[''] : want.close ? SHOT.close : riding ? SHOT.ride : SHOT.car) }; turnTo = riding ? -.5 : -.62;
-    car.g.position.y = car.v && !riding ? (car.ride === 'hoverboard' ? .34 : .1) : .1 + (car.v && car.v.fly || 0) * .94; if (!cam) { cam = { ...camTo }; turn = turnTo; }
+    car.g.position.y = car.v && !riding ? (car.ride === 'hoverboard' ? .34 : .1) : .1 + (car.v && car.v.fly || 0) * .94; stale = true; if (!cam) { cam = { ...camTo }; turn = turnTo; }
   };
   const shed = () => { for (const [k, c] of had) if (c !== car) { had.delete(k); if (c.v && c.v.dispose) c.v.dispose(); break; } };   // tried on many colours: the oldest goes
   const show = w => busy = busy.then(async () => {
@@ -74,20 +77,45 @@ export async function open(canvas, o) {
   let party = 0;   // something new: the camera comes round it once, low and close
   const aim = () => {
     // a wide window sees no further than the walls: it comes closer, and looks a little lower
-    const vf = Math.tan(C.fov * Math.PI / 360), all = Math.max(cam.wide * (1 - .42 * near) / 2 / (vf * C.aspect), cam.tall * (1 - .42 * near) / 2 / vf), dist = Math.min(all, 6.5 / 2 / (vf * C.aspect)), low = (1 - dist / all) * 1.1;
-    const u = 1 - party, w = party > 0 ? Math.sin(Math.PI * Math.min(1, u * 1.02)) : 0, r = dist * (1 - .2 * w), a = .42 * Math.sin(Math.PI * 2 * u) * w + clamp(cam.yaw + round, -.3, ROUND);
-    C.position.set(cam.cx + Math.sin(a) * r, 1.55 - low * .6 + dist * .16 - .75 * w, Math.cos(a) * r); C.lookAt(cam.cx, cam.cy - low - .12 * w, -.4);
+    const flat = clamp(C.aspect - 2, 0, 1) * clamp(1 - 6 * cam.yaw, 0, 1), cx = cam.cx * (1 - .5 * flat), cy = cam.cy - .24 * flat, vf = Math.tan(C.fov * Math.PI / 360), all = Math.max(cam.wide * (C.aspect < .9 ? .92 : 1) / 2 / (vf * C.aspect), cam.tall / 2 / vf), dist = Math.min(all, (6.5 + 1.9 * flat) / 2 / (vf * C.aspect)), low = (1 - dist / all) * 1.1;
+    const u = 1 - party, w = party > 0 ? Math.sin(Math.PI * Math.min(1, u * 1.02)) : 0, a = clamp(cam.yaw + round, -.3, ROUND);
+    const stand = (f, a, w, n) => { const r = dist * f.k * (1 - .2 * w) * (1 - .42 * n), x = cx + f.x * Math.cos(a), z = -.4 - f.x * Math.sin(a), y = f.y; C.position.set(x + Math.sin(a) * r, 1.55 + y - low * .6 + dist * .16 - .75 * w, z + .4 + Math.cos(a) * r); C.lookAt(x, cy + y - low - .12 * w, z); };
+    if (marks.length) fitTo(f => stand(f, a, 0, 0), vf);
+    stand(fit, a + .42 * Math.sin(Math.PI * 2 * u) * w, w, near);
   };
-  const size = (w, h) => { if (!w || !h) return; W = w; H = h; R.setPixelRatio(Math.min(window.devicePixelRatio || 1, o.lite ? 1.5 : 2)); R.setSize(w, h, false); C.aspect = w / h; C.updateProjectionMatrix(); if (cam) aim(); };
+  /* Whoever stands there is measured, and the eye steps back or aside until all of them is in the free part, from the wheels to the
+     tip of a crest, at any shape of window (the owner, 26 Dec 2026: "I can't see all of wommys face in the garage"). near: a pinch may come closer */
+  let marks = [], stale = false, fit = { k: 1, x: 0, y: 0 }, goal = fit, first = true; const SIDE = .95, CREST = .93, FOOT = .95, eye = new THREE.Vector3(), face = new THREE.Vector3(0, 1.3, 0);
+  const fitTo = (stand, vf) => { const f = { k: 1, x: 0, y: 0 }, wide = W - free.l - free.r, high = H - free.t - free.b, seen = m => { eye.copy(m).applyMatrix4(C.matrixWorldInverse); return [eye.x / -eye.z / (vf * C.aspect), eye.y / -eye.z / vf]; }; let top = CREST;
+    for (let n = 0; n < 6; n++) { stand(f); C.updateMatrixWorld(); const far = C.position.distanceTo(face), L = marks.map(seen), X = L.map(p => p[0]), Y = L.map(p => p[1]), fx = seen(face)[0];
+      if (fx < 2 * free.nl / wide - 1 || fx > 1 - 2 * free.nr / wide) top = CREST - Math.min(.8, 104 / high);      // under the name or the shells in a corner a head stays lower
+      const k = Math.max(1, (Math.max(...X) - Math.min(...X)) / 2 / SIDE, (Math.max(...Y) - Math.min(...Y)) / (top + FOOT)), x0 = Math.min(...X) / k, x1 = Math.max(...X) / k, y0 = Math.min(...Y) / k, y1 = Math.max(...Y) / k;
+      const sx = x0 < -SIDE ? x0 + SIDE : x1 > SIDE ? x1 - SIDE : 0, sy = y1 > top ? y1 - top : y0 < -FOOT ? y0 + FOOT : 0; f.k *= k; f.x += sx * far * k * vf * C.aspect; f.y += sy * far * k * vf; if (k < 1.004 && !sx && !sy) break; }
+    goal = f; if (first || o.calm) { fit = { ...f }; first = false; } return f; };
+  const WAYS = [0, .6, -.4].flatMap(z => [...Array(16)].map((x, i) => [Math.cos(i * Math.PI / 8), Math.sin(i * Math.PI / 8), z]));      // what is nearer the eye reaches lower
+  const measure = () => { stale = false; const t = plate.rotation.y, best = WAYS.map(() => [-1e9, null]), v = new THREE.Vector3(); plate.rotation.y = turnTo; S.updateMatrixWorld(true);
+    const take = g => g.traverseVisible(m => { if (!m.isMesh || m.isInstancedMesh || m.material.transparent || !m.geometry.attributes.position) return; const P = m.geometry.attributes.position, st = Math.max(1, P.count / 700 | 0);
+      for (let i = 0; i < P.count; i += st) { if (m.isSkinnedMesh) m.getVertexPosition(i, v); else v.fromBufferAttribute(P, i); v.applyMatrix4(m.matrixWorld); WAYS.forEach((w, n) => { const d = v.x * w[0] + v.y * w[1] + v.z * w[2]; if (d > best[n][0]) best[n] = [d, v.clone()]; }); } });
+    take(who.root); if (!want.close && !want.at) take(car.g); marks = best.map(b => b[1]).filter(Boolean); face.set(0, .3, .1).applyMatrix4(who.bones.head.matrixWorld); plate.rotation.y = t; S.updateMatrixWorld(true); };
+  /* the whole window is the room; the shop lies over a part of it. The camera is set for the part left free, and sees on past its edges (v2.463.0) */
+  const FULL = { l: 0, t: 0, r: 0, b: 0, nl: 0, nr: 0 }; let free = { ...FULL }, freeTo = FULL, framed = false, dots = 0, slow = 0, seen = 0;
+  const frame = () => { const w = Math.max(60, W - free.l - free.r), h = Math.max(60, H - free.t - free.b); C.aspect = w / h; if (free.l || free.t || free.r || free.b) C.setViewOffset(w, h, -free.l, -free.t, W, H); else C.clearViewOffset(); C.updateProjectionMatrix(); if (cam) aim(); };
+  /* no more dots than a slow phone can paint: a full window has about three times those of the small picture it was */
+  const sharp = () => Math.min(window.devicePixelRatio || 1, o.lite ? 1.5 : 2, Math.sqrt((o.lite ? 1.1e6 : 4.2e6) / (W * H))) * (1 - .18 * dots);
+  const size = (w, h, f) => { if (!w || !h) return; const same = w === W && h === H; W = w; H = h; if (!same) { R.setPixelRatio(sharp()); R.setSize(w, h, false); } freeTo = { ...FULL, ...f }; if (!framed || !f || !same || o.calm) free = { ...freeTo }; framed = !!f; frame(); };
+  const glideOver = dt => { let far = 0; const k = 1 - Math.exp(-dt * 9); for (const q in free) { free[q] += (freeTo[q] - free[q]) * k; far = Math.max(far, Math.abs(freeTo[q] - free[q])); } if (far < .5) free = { ...freeTo }; return far > 0; };      // the shop folds away or comes back: the eye follows
   function step(dt, now) {
     ground(); if (!who || !car || !cam || act && act(dt, now)) return; if (party > 0) party = Math.max(0, party - dt / 2.6);
-    const k = o.calm ? 1 : Math.min(1, dt * 6); for (const q in cam) cam[q] += (camTo[q] - cam[q]) * k; round += (roundTo - round) * (o.calm ? 1 : Math.min(1, dt * 9)); aim(); things.update(dt, now);
+    const k = o.calm ? 1 : Math.min(1, dt * 6); for (const q in cam) cam[q] += (camTo[q] - cam[q]) * k; round += (roundTo - round) * (o.calm ? 1 : Math.min(1, dt * 9)); glideOver(dt) ? frame() : aim(); things.update(dt, now);
     if (!drag) moved *= Math.pow(.02, dt * .5); spun *= Math.pow(.01, dt); turn += (turnTo - turn) * k; plate.rotation.y = turn + spun + (want.close || want.at !== undefined ? 0 : moved);
     if (!spin && !sat) who.root.rotation.y = .22 + (want.close ? moved : 0);
     if (!o.calm) room.live(now); who.lookAt(C.position); who.update(dt, now); if (car.v) car.v.update({ dt, t: now, v: spin ? 4 : 0, calm: !!o.calm });
+    if (stale) { measure(); aim(); } const g = o.calm ? 1 : Math.min(1, dt * 7); for (const q in fit) fit[q] += (goal[q] - fit[q]) * g;
   }
   let glass = null; const draw = () => { if (!W || !who) return; if (glass) glass(S, C); else R.render(S, C); };
-  const loop = t => { if (dead) return; raf = requestAnimationFrame(loop); if (document.hidden || t - last < (o.lite ? 30 : 14) || window.TPGL.awake && !window.TPGL.awake(R)) return; const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; at += dt; step(dt, at); draw(); };
+  const loop = t => { if (dead) return; raf = requestAnimationFrame(loop); if (document.hidden || t - last < (o.lite ? 30 : 14) || window.TPGL.awake && !window.TPGL.awake(R)) return; const gone = t - last, dt = Math.min(.05, gone / 1000 || .016); last = t; at += dt; step(dt, at); draw(); pace(gone); };
+  /* measured while it runs: under 24 pictures a second for a second and a half, and it is drawn a little coarser, twice at most */
+  const pace = ms => { if (act || dots > 1 || ms > 400) return; seen++; if (seen < 20) return; slow = slow * .95 + ms * .05; if (seen > 60 && slow > 42) { dots++; seen = slow = 0; R.setPixelRatio(sharp()); R.setSize(W, H, false); } };
   /* a finger turns the plate; a tap on the character gets a wave */
   const fingers = new Map(), gap = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   const down = e => { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 2) { drag = null; fingers.was = gap(); fingers.near = near; return; } drag = { r: roundTo, x: e.clientX, y: e.clientY, m: moved, t: performance.now() }; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} };
@@ -99,8 +127,8 @@ export async function open(canvas, o) {
   function react(kind) { if (!who || act) return; if (kind === 'got' && !o.calm) party = 1; who.express(kind === 'got' ? 'cheering' : 'laughing', { hold: 1.8 }); if (!spin && !sat) who.pose(kind === 'got' ? 'cheer' : 'wave', { hold: 1.8 }); }
   /* the room as it stands now, twice as wide as high: Home's door shows it */
   function picture() {
-    if (!W || !who || act || party > 0) return ''; draw(); const c = document.createElement('canvas'), s = canvas, w = Math.min(s.width, s.height * 2), h = w / 2; c.width = 640; c.height = 320;
-    c.getContext('2d').drawImage(s, (s.width - w) / 2, Math.min(s.height - h, (s.height - h) * .52), w, h, 0, 0, 640, 320); return c.toDataURL('image/jpeg', .84);
+    if (!W || !who || act || party > 0) return ''; draw(); const c = document.createElement('canvas'), s = canvas, k = s.width / W, x = free.l * k, y = free.t * k, sw = s.width - x - free.r * k, sh = s.height - y - free.b * k, w = Math.min(sw, sh * 2), h = w / 2; c.width = 640; c.height = 320;
+    c.getContext('2d').drawImage(s, x + (sw - w) / 2, y + (sh - h) * .52, w, h, 0, 0, 640, 320); return c.toDataURL('image/jpeg', .84);
   }
   return { show, size, react, step, draw, picture, start() { if (!raf) raf = requestAnimationFrame(loop); },
     awake: () => !!who && who.material.userData.u.uLidL.value.x < .02 && who.material.userData.u.uLidR.value.x < .02,
