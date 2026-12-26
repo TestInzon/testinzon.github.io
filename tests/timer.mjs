@@ -67,6 +67,13 @@ async function moment(o, what, open, set, total, end){
 async function typing(o, what, open, set){ const p = await open(o); await p.evaluate(() => document.documentElement.classList.add("kb-open")); await p.evaluate(set, 25000); await nap(2300); await p.evaluate(() => window.dispatchEvent(new Event("resize"))); await nap(200); const s = await seen(p); if (SAVE) await p.screenshot({ path: path.join(SAVE, what + "-typing.png") });
   check(what + ", keyboard up: in the bar, whole, over nothing to press", !!s && s.place === "slim" && inside(s, o) && s.box[3] <= 64 && !s.over.length, s); await p.close(); }
 
+// somebody opens the page again in the middle of a round: the first page's title still stands above, and the panel slides in, while the clock looks for its room
+async function refreshed(o, title, slides){ const p = await impostor(o), name = `the page opened again mid round, ${o.w}x${o.h}, ${o.lang}${title ? ", a title above that goes" : ""}${slides ? ", the panel slides in" : ""}`;
+  await p.evaluate((title, slides, end) => { const r = document.getElementById("stageRoot"), d = document.createElement("div"); d.style.height = title + "px"; if (title) r.before(d); if (slides) for (const e of [r, r.firstElementChild]) e.animate([{ transform: "translateY(24px)" }, { transform: "none" }], { duration: 900 });
+    TM("clues", { turnEndsAt: Date.now() + end, clues: {} }); setTimeout(() => d.remove(), 400); }, title, slides, 60000); await nap(3200);
+  const m = await p.evaluate(() => { const c = document.querySelector("#tpTimer .tt-plate").getBoundingClientRect(), h = document.querySelector(".imp-head").getBoundingClientRect(), s = document.querySelector("#stageMain").getBoundingClientRect(); return { clock: Math.round(c.bottom), panel: Math.round(s.top + scrollY), heading: Math.round(h.top + scrollY), place: document.getElementById("tpTimer").dataset.place }; });
+  if (SAVE) await p.screenshot({ path: path.join(SAVE, name.replace(/\W+/g, "-") + ".png") }); check(name + ": the clock lies over no heading", m.place === "slim" || m.panel >= m.clock && m.heading >= m.clock, m); await p.close(); }
+
 const vote = (ms) => TM("vote", { votes: {}, voteEndsAt: Date.now() + ms }), SIZES = [{ w: 390, h: 844, lang: "en", theme: "light", n: 10 }, { w: 320, h: 568, lang: "ko", theme: "dark", n: 5 }, { w: 844, h: 390, lang: "en", theme: "dark", n: 5 }, { w: 1280, h: 800, lang: "ko", theme: "light", n: 10 }, { w: 720, h: 780, lang: "en", theme: "light", n: 7, still: true }, { w: 1920, h: 1000, lang: "en", theme: "dark", n: 5 }];
 const IMP = { "vote": [vote, 90000],
   "night": [ms => TM("night", { quiet: false, nightFrom: Date.now() - 1000, nightEndsAt: Date.now() + ms }), 20000],
@@ -76,8 +83,10 @@ const IMP = { "vote": [vote, 90000],
 const RACE = { "Fast & Victorious": ["fast-victorious", ms => mpState.roomRef.child("graceEndsAt").set((mpServerNow() || Date.now()) + ms), 0, () => mpState.roomRef.child("status").set("results")],
   "Stamp the Word": ["stamp", ms => mpState.roomRef.child("stampRound/endsAt").set((mpServerNow() || Date.now()) + ms), 90000, () => mpState.roomRef.child("stampRound/endsAt").set((mpServerNow() || Date.now()) + 1200)] };
 const JOBS = [[390, 844], [320, 568], [844, 390], [1280, 800], [390, 844, 1]].map(([w, h, kb]) => () => lengths({ w, h, kb, lang: "en", theme: "light", n: 5 })).concat(SIZES.flatMap((o, i) => Object.keys(IMP).filter((k, j) => k === "vote" || (i + j) % 2 === 0).map(k => () => moment(o, "Impostor, " + k, impostor, ...IMP[k]))));
+[[500, 900, "ko"], [390, 844, "en"], [1280, 800, "en"]].forEach(([w, h, lang]) => [[60, false], [0, true], [60, true]].forEach(([title, slides]) => JOBS.push(() => refreshed({ w, h, lang, theme: "dark", n: 5 }, title, slides))));
 Object.keys(RACE).forEach((k, j) => { const [g, set, total, end] = RACE[k]; SIZES.forEach((o, i) => { if (i < 2 || (i + j) % 2) JOBS.push(() => moment(o, k, race(g), set, total, end)); }); if (!j) JOBS.push(() => typing(SIZES[0], k, race(g), set)); });
-if (process.argv[2]){ const [n, of] = process.argv[2].split("/").map(Number); JOBS.splice(0, JOBS.length, ...JOBS.filter((x, i) => i % of === n)); }   // "0/2" and "1/2": half of it each
+if (process.argv[2] === "again") JOBS.splice(0, JOBS.length, ...JOBS.filter(j => /refreshed/.test(j)));   // only this one
+else if (process.argv[2]){ const [n, of] = process.argv[2].split("/").map(Number); JOBS.splice(0, JOBS.length, ...JOBS.filter((x, i) => i % of === n)); }   // "0/2" and "1/2": half of it each
 await Promise.all([0, 1, 2].map(async () => { while (JOBS.length) await JOBS.shift()().catch(e => bad.push("broke: " + e.message)); }));
 if (!pass) bad.push("nothing was checked: the halves are 0/2 and 1/2");
 await b.close(); console.log(bad.length ? bad.map(x => "  ✗ " + x).join("\n") + `\ntimer: ${pass} passed, ${bad.length} failed, FAILED` : `timer: ${pass} checks, big and right in every timed moment`); process.exit(bad.length ? 1 : 0);

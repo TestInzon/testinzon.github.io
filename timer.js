@@ -107,9 +107,10 @@
   function make(foot){
     var root = document.getElementById("stageRoot"), on = !!(o && o.room && root && foot), h = doc();
     if (!on){ if (h.classList.contains("tt-room")){ h.classList.remove("tt-room"); h.style.removeProperty("--tt-room"); } return; }
-    var size = key + "|" + h.clientWidth + "x" + window.innerHeight; if (size === roomFor && h.classList.contains("tt-room")) return;   // once made it stays: the words below may not move
+    var size = key + "|" + h.clientWidth + "x" + window.innerHeight, up = 0; for (var e = root; e; e = e.offsetParent) up += e.offsetTop;   // where it rests, not where it is while it slides in
+    if (size === roomFor && h.classList.contains("tt-room") && up >= foot - 1) return;   // once made it stays: the words below may not move. Unless what stood above them has gone, as the first page does after a refresh, and the clock would lie on them
     roomFor = size;
-    var had = h.classList.contains("tt-room") ? parseFloat(h.style.getPropertyValue("--tt-room")) || 0 : 0, need = Math.max(0, Math.ceil(foot - (root.getBoundingClientRect().top + window.pageYOffset - had)));
+    var had = h.classList.contains("tt-room") ? parseFloat(h.style.getPropertyValue("--tt-room")) || 0 : 0, need = Math.max(0, Math.ceil(foot - (up - had)));
     if (need !== had || !h.classList.contains("tt-room")){ h.style.setProperty("--tt-room", need + "px"); h.classList.add("tt-room"); }
   }
   var laying = 0;
@@ -189,7 +190,7 @@
     if (wider && !fresh) place();
     if (fresh){
       clearTimeout(shutT); looks = 0; key = opts.key; full = opts.ends - opts.now(); sec = heat = -1; struck = []; el.className = "tt"; el.hidden = false;
-      el.classList.toggle("still", still()); el.classList.toggle("lit", opts.edge === false); el.classList.toggle("calm", !!opts.calm); place(); follow();
+      el.classList.toggle("still", still()); el.classList.toggle("lit", opts.edge === false); el.classList.toggle("calm", !!opts.calm); place(); follow(); again();   // and once more before anything is drawn: what stands beside it is often written in the same moment
       if (!still() && el.animate) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240 }), clock.animate && inner.animate([{ transform: "translateY(-60px)" }, { transform: "translateY(4px)", offset: .6 }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.8,.3,1)" });
       tell("tm.left", { n: Math.ceil(left() / 1000) }); clearTimeout(introT); introT = 0;
       if (opts.intro && left() > 12000){ el.classList.add("say"); words(t(opts.intro)); introT = setTimeout(function(){ introT = 0; el.classList.remove("say", "tt-words"); if (o){ figures(sec); kick(1.3); } }, 1700); }

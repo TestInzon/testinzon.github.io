@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.518.0] — 2026-12-26 AEDT — The clock never lies over a heading
+
+- 🐛 Opening the page again in the middle of an Impostor round put the big clock over
+  "Write your clue" and the speaker. The panel now always starts under the clock.
+- 🐛 The same in Stamp the Word on small phones, where the clock covered the top line by a
+  few pixels. Both are right from the first picture on, so no word moves.
+- 🧪 `node tests/timer.mjs again` opens a round again in nine ways and measures it.
+
 ## ✨ [2.517.0] — 2026-12-27 AEDT — The last guess builds up and says which side won
 
 - 🎯 The last guess in Impostor has tension now: what is at stake, their word,
