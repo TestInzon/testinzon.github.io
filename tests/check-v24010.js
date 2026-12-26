@@ -111,7 +111,7 @@ const down = (k, by) => imp[0][k] - by >= imp[1][k] && imp[1][k] - by >= imp[2][
 check("Impostor: people find an Easy impostor bot most often, a Hard one least (" + say("found") + ")", down("found", 4) && imp[0].found >= 60 && imp[2].found <= 55);
 check("Impostor: Easy slips, Hard hardly ever says something plainly about another word (" + say("wrong") + ")", down("wrong", 10) && imp[2].wrong <= 20);
 check("Impostor: a person who is the impostor is found by Easy bots least, by Hard ones most (" + say("me") + ")", up("me", 5) && imp[0].me <= 40 && imp[2].me <= 68);
-check("Impostor: with bots at every other seat the innocent side can still win, less often at each level (" + say("won") + ")", down("won", 4) && imp[2].won >= 10);
+check("Impostor: with bots at every other seat both sides win about as often, at every level, now that the last guess decides (" + say("won") + ")", imp.every(o => o.won >= 28 && o.won <= 60));
 check("Impostor: an honest person in their own words is rarely blamed (" + say("blamed") + ")", imp.every(o => o.blamed <= 33));
 // nothing a bot does in the talk depends on its side but whom it names
 const lines = from(im, "impBotDebateLines");

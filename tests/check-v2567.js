@@ -27,7 +27,6 @@ const NEVER_ONE = {
   "val.descMax": "the description limit, 100 characters",
   "imp.clueTooLong": "the clue word limit, a constant above 1",
   "org.noteExam": "an exam level always hides EXAM_PER_LEVEL = 100 words",
-  "imp.stealGuessesN": "only called when the allowance is above 1 (imp.stealGuessOne covers 1)",
   "imp.lobbyNeed": "the minimum, IMP_MIN_PLAYERS = 3",
   "dueMany": "only called when more than 1 verse is due (dueOne covers 1)",
   "sd.roomPassage": "a seats ratio (\"1 / 10 players\")",
@@ -50,7 +49,6 @@ const NEVER_ONE = {
   "bd.oneD": "a 3D background takes TPBackdrop.NEED = 5"
 };
 check("MAX_ACCOUNTS is still above 1", /const MAX_ACCOUNTS = ([2-9]|\d\d)/.test(read("app-common.js")));
-check("the Stealing guess line still has its own one-guess string", /allowance > 1 \? RRG\.t\("imp\.stealGuessesN"/.test(read("impostor.html")));
 check("Impostor's minimum is still above 1", /const IMP_MIN_PLAYERS = ([2-9]|\d\d)/.test(read("impostor.html")));
 check("dueMany is still only used for more than one", /c\.due === 1 \? rvT\("dueOne"\) : rvT\("dueMany"/.test(read("review.js")));
 // A count followed by a plural noun (or "need") is a singular/plural spot.

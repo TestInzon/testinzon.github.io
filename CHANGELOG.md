@@ -14,6 +14,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.515.0] — 26 December 2026 — Impostor is won together
+
+### No points, for nobody (the owner: "there are no points between civilians, it's a game where either the impostors win or the civilians win")
+- Points, places and the tally per player are gone from the round, the results, the lobby, the chat, the podium and the
+  handbook, in both languages. `impWinners(result)` is the one place that says which side won.
+- The results open on the side that won and one line about how, then who was who, the winners first, in the order of the
+  seats, with everybody's clues and votes. Nobody is named as best or blamed.
+- The lobby counts the rounds each side has won, with no names. A room from before keeps going; its points go with the next round.
+
+### The last guess decides
+- An impostor found last wins the round for the impostors by naming the word, and loses it otherwise: one guess (three
+  players had two), 20 seconds (30 with every topic) from when the film is over, without the clues on the screen.
+- Simulated with the bots' own code: the civilians win 41 to 52 of 100 with three to eight players, 36 with nine and 33
+  with ten. The bots' guess was set for that; it named the word up to 9 times in 10.
+
+- Checks: tests/check-v2-together.js (new).
+- No Firebase change.
+
 ## 🎨 [2.514.0] — 2026-12-26 AEDT — Impostor's round headings in the comic letters
 
 - 🎨 "Write your clue", "Talk it over", "Who is the impostor?" and every other heading

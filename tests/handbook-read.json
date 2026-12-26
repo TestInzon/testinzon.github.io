@@ -18,8 +18,7 @@
   "fast-victorious.html gradeRecitation": "d779c67e7c"
  },
  "imp": {
-  "impostor.html impScoreRound": "b9fbfbead7",
-  "impostor.html impStealAllowance": "ed3ccc87c0",
+  "impostor.html impWinners": "71b70b6ee2",
   "impostor.html impClueError": "5a4bc1948c",
   "impostor-rounds.js impSilenced": "5fe3807a25",
   "impostor-rounds.js impVoterIds": "3e3c335535"

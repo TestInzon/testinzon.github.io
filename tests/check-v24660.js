@@ -26,6 +26,6 @@ check("what the other impostor does stands in the small line alone, and the tick
 
 const clue = fn(rounds, "impSubmitClue");
 check("a clue that is turned down makes no sound, whatever is wrong with it", !/sfx\(/.test(clue) && /impClueErrText\(err\)/.test(clue));
-check("the last note of a round goes by how it ended, not by who hears it", /sfx\(r\.caught && !r\.stealSuccess \? "win" : "finish"\)/.test(cine) && !/sfx\([^)]*\b(won|seat|me)\b/.test(cine.slice(cine.indexOf("function results("), cine.indexOf("function confetti("))));
+check("the last note of a round goes by how it ended, not by who hears it", /sfx\(side === "civilians" \? "win" : "finish"\)/.test(cine) && !/sfx\([^)]*\b(won|seat|me)\b/.test(cine.slice(cine.indexOf("function results("), cine.indexOf("function confetti("))));
 check("the browser listens to whole rounds with the others", /one node tests\/heard\.mjs/.test(read("tests/run-all.sh")));
 console.log(bad ? bad + " of " + n + " FAILED" : "all " + n + " checks passed"); process.exit(bad ? 1 : 0);

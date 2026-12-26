@@ -44,10 +44,10 @@ function numbers(){
   steps.forEach((n, i) => { N["fv.p" + (i + 1)] = n; });
   Object.assign(N, { "fv.rest": fv("SESSION_FINISH_POINTS"), "fv.perfect": fv("SESSION_BONUS_PERFECT"), "fv.under": fv("SESSION_BONUS_UNDER_TARGET"), "fv.wpm": fv("TARGET_TIME_WPM").typing, "fv.grace": fv("MP_GRACE_MIN_MS") / 1000,
     "fv.rounds": fv("SD_ROUNDS_START"), "fv.tracks": fs.readdirSync(path.join(root, "race-tracks")).filter(f => f.endsWith(".js")).length, "room.max": fv("MP_MAX_PLAYERS") });
-  const deb = imp("IMP_DEBATE_MS"), pts = imp("IMP_SCORES"), few = new Function("return " + body("impostor.html", "impStealAllowance"))();
+  const deb = imp("IMP_DEBATE_MS");
   Object.assign(N, { "imp.min": imp("IMP_MIN_PLAYERS"), "imp.words": imp("IMP_MAX_CLUE_WORDS"), "imp.clue": imp("IMP_CLUE_MS") / 1000, "imp.debate": deb / 1000, "imp.vote": imp("IMP_VOTE_MS", { IMP_DEBATE_MS: deb }) / 1000,
-    "imp.catch": pts.faithfulCatch, "imp.right": pts.correctVote, "imp.away": pts.impostorEscape, "imp.steal": pts.steal, "imp.two": rounds("IMP_TWO_MIN"), "imp.days": rounds("IMP_DAYS"), "imp.hush": rounds("IMP_SILENCE_MIN"),
-    "imp.guess": few(8), "imp.guess3": few(3) });
+    "imp.two": rounds("IMP_TWO_MIN"), "imp.days": rounds("IMP_DAYS"), "imp.hush": rounds("IMP_SILENCE_MIN"),
+    "imp.guess": imp("IMP_STEAL_MS") / 1000 });
   value("review.js", "RV_GAPS").forEach((n, i) => { N["rv.g" + (i + 1)] = n; });
   const all = [N["room.max"], st("MP_MAX_PLAYERS"), imp("IMP_MAX_PLAYERS")];
   if (new Set(all).size !== 1) throw new Error("The games hold different numbers of players now (" + all + "): the handbook says one for all");
@@ -76,7 +76,7 @@ function body(name, fn){
 const RULES = {
   stamp: { "stamp.html": ["stWordPoints", "stStreakExtra", "stPauseMs", "stNextStart", "stClaimFirst", "stCompleteVerse", "stSkipVerse"] },
   fv: { "fast-victorious.html": ["mpSortSubmissions", "graceMsFor", "isRealAttempt", "sessionComparePlayers", "sessionAwardRound", "sdMatchWinnerLine", "gradeRecitation"] },
-  imp: { "impostor.html": ["impScoreRound", "impStealAllowance", "impClueError"], "impostor-rounds.js": ["impSilenced", "impVoterIds"] },
+  imp: { "impostor.html": ["impWinners", "impClueError"], "impostor-rounds.js": ["impSilenced", "impVoterIds"] },
   together: { "teams.js": ["match"], "late.js": ["seat"], "fast-victorious.html": ["mpPickHeir"], "leave-seat.js": ["stage", "quietAt"] },
   review: { "review.js": ["rvPassed", "rvTried", "rvApply"] },
   badges: { "backdrop.js": ["count", "open"] },

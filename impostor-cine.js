@@ -15,7 +15,7 @@
      a tied vote      → the clash: the tied players face off, and the draw
      the vote is over → the count, then the verdict: the room's choice, the wolf
      a last guess     → the guess, then the word
-     the results      → the points count up
+     the results      → who was who comes up, side by side
    Rules it keeps:
      · it never starts on a first draw (a refresh or a late joiner lands
        straight on the board), and a round is never held up by it: the
@@ -490,49 +490,35 @@
       { at: 1500, fn: function(){ sfx("heart"); } },
       { at: 2300, key: true, fn: function(){
         const g = part("cine-guess"); if (r.stealSuccess) impMoment("guess-right");
-        if (r.stealSuccess){ g.classList.add("right"); root.classList.add("danger"); say("cine-line", t("imp.cineRight"), "hot"); again(part("cine-flash"), "on"); sfx("unmask"); }
+        if (r.stealSuccess){ g.classList.add("right"); root.classList.add("danger"); say("cine-line", t("imp.cineRight"), "hot"); say("cine-sub", t(impImpostorIds(r).length > 1 ? "imp.impostorsWin" : "imp.impostorWins")); again(part("cine-flash"), "on"); sfx("unmask"); }
         else { g.classList.add(picks.length ? "wrong" : "gone"); again(sceneEl(), "shake"); say("cine-line", t(picks.length ? "imp.cineWrong" : "imp.cineNoGuess"), "good"); sfx("stampBad"); }
       } }
     ];
     if (r.stealSuccess) steps.push({ at: 4300, key: true, fn: function(){ close(); } });
     else {
       steps.push({ at: 3300, key: true, fn: function(){ say("cine-line", t("imp.cineWordWas")); say("cine-word", word, impWordSize(word).trim()); sfx("caught"); impMoment("guess-wrong"); } });
-      steps.push({ at: 5200, key: true, fn: function(){ close(); } });
+      steps.push({ at: 4300, fn: function(){ say("cine-sub", t("imp.civiliansWin")); } });
+      steps.push({ at: 5800, key: true, fn: function(){ close(); } });
     }
     play({
       restUntil: performance.now() + 500, done: done, steps: steps,
       html: '<div class="cine-plate">' + plateHTML(who) + '</div><p class="cine-line cine-in">' + botWords(t("imp.cineGuess", { name: name })) + "</p>" +
-        '<p class="cine-guess"></p><p class="cine-word"></p>'
+        '<p class="cine-guess"></p><p class="cine-word"></p><p class="cine-sub"></p>'
     });
   }
 
-  // ── 6. The results: rows rise, points count, then the last note ──
+  // ── 6. The results: rows rise, then the last note ──
   function results(room){
     const r = (room.imp || {}).result || {}, area = document.getElementById("impResultArea");
     if (!area || r.voided) return;
-    const me = impState.playerId, won = impImpostorIds(r).indexOf(me) !== -1 ? (!r.caught || r.stealSuccess) : r.caught && !r.stealSuccess;
-    const rows = area.querySelectorAll(".imp-res-pts");
-    const seat = (r.points || {})[me] !== undefined;
+    const side = impWinners(r), won = side === (impImpostorIds(r).indexOf(impState.playerId) !== -1 ? "impostors" : "civilians");
+    const rows = area.querySelectorAll(".imp-res-list li"), seat = impSeatedIds(room).indexOf(impState.playerId) !== -1;
     if (!still()) again(area, "cine-rise");
-    rows.forEach(function(n, i){
-      const to = Number(n.getAttribute("data-pts")) || 0, final = n.textContent;
-      if (still() || !to) return;
-      const begin = performance.now() + 250 + i * 110, len = 520;
-      n.textContent = t("imp.resultPts", { n: 0 });
-      const step = function(at){
-        if (!n.isConnected) return;
-        const k = Math.min(1, Math.max(0, (at - begin) / len));
-        if (k >= 1){ n.textContent = final; again(n, "cine-pop"); sfx("tick"); return; }
-        n.textContent = t("imp.resultPts", { n: Math.round(to * (1 - Math.pow(1 - k, 3))) });
-        requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    });
     const banner = document.getElementById("impResultBanner");
     setTimeout(function(){
       if (!impState.room || (impState.room.imp || {}).phase !== "results") return;
-      sfx(r.caught && !r.stealSuccess ? "win" : "finish");   // v2.466.0: how the round ended, the same on every phone. It went by who had won, and whoever tapped the film away first was heard before the others had seen it.
-      if (r.caught) impMoment("innocents-win");
+      sfx(side === "civilians" ? "win" : "finish");   // v2.466.0: how the round ended, the same on every phone. It went by who had won, and whoever tapped the film away first was heard before the others had seen it.
+      if (side === "civilians") impMoment("innocents-win");
       if (won && seat && !still()){ again(banner, "burst"); confetti(banner); }
     }, still() ? 0 : 420 + rows.length * 110 + 380);
   }
@@ -647,7 +633,7 @@
     else if (is.phase === "results"){
       const r = imp.result || {}, two = impImpostorIds(r).length > 1;
       if (r.voided){ reset(true); sfx("leave"); return; }
-      // Points wait under the film, and count once it has gone.
+      // The results wait under the film.
       const show = function(){ if (impState.room && (impState.room.imp || {}).phase === "results") results(impState.room); };
       if (was.phase === "steal") lastGuess(room, show);
       else if (r.caught) show();   // both gone without a guess: the last one left

@@ -55,7 +55,7 @@ const fv = read("fast-victorious.html");
 ok(fv.indexOf('" · " + RRG.ic("trophy") + sdNum(r.rec.wins)') !== -1, "F&V session wins tail has its gap and trophy icon (same as the count-up)");
 ok(fv.indexOf('" ·" + r.rec.wins') === -1, "F&V wins tail no longer glues the dot to the number");
 const imp = read("impostor.html");
-ok(imp.indexOf('<li><span class="note">\' + escapeHTML(RRG.t("imp.tallyEmpty"))') !== -1, "Impostor empty tally reads as a small note, like F&V and Stamp");
+ok(/sessionBoardWrap"\)\.classList\.toggle\("hidden", !any\)/.test(imp), "Impostor's tally stays away until a round is won");
 ok(/"theme\.auto":\s*"contrast"/.test(read("icons.js")), "Auto theme button has an icon like Light and Dark");
 
 // 4. Runtime: the Impostor seat line reads "Name · Host · You".

@@ -21,9 +21,9 @@ check("everybody is in the group picture, in the order of the seats", go([0, 1, 
 // 2. it gives nothing away and holds nobody up
 const pod = fn(html, "impPodium");
 check("it waits until the film is over, and stays with its own round", /ImpCine\.busy\(\)\)\{ setTimeout\(go, 200\)/.test(pod) && /r\.round === key/.test(pod));
-check("only for a round seen to its end here; none after a round that was called off", /impState\.podiumKey !== key\) return/.test(pod) && /if \(r\.voided\) return/.test(pod));
+check("only for a round seen to its end here; none after a round that was called off", /impState\.podiumKey !== key\) return/.test(pod) && /if \(!side\) return/.test(pod));
 check("it never writes to the room", !/roomRef|\.set\(|\.update\(/.test(pod));
-check("the podium is told points, never who the impostor was", !/impostorId|impImpostorIds|deal|role/i.test(pod) && !/impostorId|isImpostor|\brole\b/.test(I + fn(P, "round")));
+check("the winning side shares one step, and the podium is never told who the impostor was", /points: side === [^;]*\? 1 : 0 \}/.test(pod) && !/impostorId|isImpostor|\brole\b/.test(I + fn(P, "round")));
 check("before the results only files are fetched", /"vote"[^\n]*Podium3D\.warm\([^\n]*return false/.test(pod));
 check("it goes when the next round starts, and when somebody leaves", /if \(!on\)\{\s*if \(!host\.hidden\)\{ Podium3D\.close\(\)/.test(pod) && /Podium3D\.close\(\)/.test(fn(html, "impLeaveLocal")));
 check("the results and Play again stand under it", html.indexOf('id="impPodium"') < html.indexOf('id="impResultBody"') && html.indexOf('id="impPodium"') < html.indexOf('id="impAgainBtn"'));

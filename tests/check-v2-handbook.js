@@ -65,7 +65,7 @@ for (const [k, key] of [["in_stamp", "nav.stamp"], ["in_fv", "nav.showdown"], ["
 { const at = shells.indexOf("var S = {"), keys = [...shells.slice(at, shells.indexOf("\n  };", at)).matchAll(/(?:^\s+|\}, )(\w+): \{ en:/gm)].map(m => m[1]), twice = keys.filter((k, i) => keys.indexOf(k) !== i); check("no text of the shells is there twice", keys.length > 60 && !twice.length, twice); }
 // 5d. Impostor's two sides
 const imp1 = win.TPBook.part("impostor").blocks[0].sides; check("Impostor opens with a side for whoever knows the word and one for the impostor", !!imp1 && imp1.map(x => x.id).join() === "civilian,impostor");
-{ const say = i => JSON.stringify(imp1[i]); check("catching and the right vote stand with the civilians, getting away and the last guess with the impostor", ["imp.catch", "imp.right"].every(k => say(0).includes(k) && !say(1).includes(k)) && ["imp.away", "imp.steal", "imp.guess3"].every(k => say(1).includes(k) && !say(0).includes(k)));
+{ const say = i => JSON.stringify(imp1[i]); check("both sides read that they win together, and the last guess stands with the impostor", /win together/.test(say(0)) && /win together/.test(say(1)) && say(1).includes("imp.guess") && !say(0).includes("{imp."));
   const k = win.TPBook.html("impostor", false); check("it opens on the same side for everybody", /data-hb-side="civilian" aria-pressed="true" class="active"/.test(k) && /data-hb-of="impostor" hidden/.test(k) && !/myReveal|impState/.test(read("handbook-book.js"))); check("and the handbook asks nobody who they are", !/myReveal|isImp|impostorId/.test(read("handbook.js"))); }
 // 6. the ways in
 const pages = fs.readdirSync(root).filter(f => f.endsWith(".html") && /character\.js\?v=/.test(read(f)));

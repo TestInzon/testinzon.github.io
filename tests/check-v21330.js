@@ -8,7 +8,7 @@ const html = read("impostor.html"), rounds = read("impostor-rounds.js"), app = r
 const pure = html.split("//__IMPOSTOR_PURE_START__")[1].split("//__IMPOSTOR_PURE_END__")[0];
 const fn = (src, name) => { const i = src.search(new RegExp("(async )?function " + name + "\\(")); if (i < 0) throw new Error("no " + name); return src.slice(i, src.indexOf("\n}", i) + 2); };
 const P = vm.createContext({ window: {}, console });
-vm.runInContext(bank + "\n" + pure + "\nthis.G = { BANK: window.IMPOSTOR_BANK, impRoundOver, impScoreRound, impNightChoice, impBotNightPick, impBotDaysVote, impBotFaithfulClue, impMakeImpostorBrain, impPickRandom, impClueSuspicion };", P);
+vm.runInContext(bank + "\n" + pure + "\nthis.G = { BANK: window.IMPOSTOR_BANK, impRoundOver, impWinners, impNightChoice, impBotNightPick, impBotDaysVote, impBotFaithfulClue, impMakeImpostorBrain, impPickRandom, impClueSuspicion };", P);
 const G = P.G, ids = n => [...Array(n).keys()].map(i => "p" + i);
 
 // 1. When a round is over
@@ -16,14 +16,9 @@ const I = ["p0", "p1"], over = (alive, day) => G.impRoundOver(alive, I, day || 1
 check("one impostor: one vote, whoever goes", G.impRoundOver(["p0", "p2", "p3"], ["p0"], 1, 1) === "votes" && G.impRoundOver(["p2", "p3"], ["p0"], 1, 1) === "caught");
 check("two: the round goes on after the first is found, and after an innocent goes", over(["p1", "p2", "p3", "p4"]) === "" && over(["p0", "p1", "p2", "p3", "p4"]) === "");
 check("two: over when both are found, when they equal the others, and after the fourth vote", over(["p2", "p3"]) === "caught" && over(["p0", "p1", "p2", "p3"]) === "equal" && over(["p1", "p2"]) === "equal" && over(ids(8), 4) === "votes" && over(ids(8), 3) === "");
-// 2. Points
-const S = o => G.impScoreRound(Object.assign({ seatedIds: ids(6), impostorIds: I }, o)).points;
-const a = S({ caught: true, stealSuccess: false, days: [{ p2: "p0", p3: "p4" }, { p2: "p0", p3: "p1" }, { p2: "p1", p3: "p1" }] });
-check("a right vote pays once for each impostor, finding both pays everyone, out or not", a.p2 === 50 && a.p3 === 40 && a.p5 === 30 && a.p0 === 0 && a.p1 === 0);
-const b = S({ caught: false, days: [{ p2: "p0" }] });
-check("either one gets away: both are paid", b.p0 === 60 && b.p1 === 60 && b.p2 === 10 && b.p5 === 0);
-check("the last guess pays both", S({ caught: true, stealSuccess: true, days: [{}] }).p0 === 30 && S({ caught: true, stealSuccess: true, days: [{}] }).p1 === 30);
-check("one impostor: the points are as they were", (r => r.points.a === 60 && r.points.b === 10 && !r.caught)(G.impScoreRound({ seatedIds: ["a", "b", "c"], impostorId: "a", accusedId: "c", votes: { b: "a", c: "b" } })) && G.impScoreRound({ seatedIds: ["a", "b"], impostorId: "a", accusedId: "a", votes: { b: "a" } }).points.b === 40);
+// 2. Who won: a side, never a player
+const W = o => G.impWinners(Object.assign({ impostorIds: I, impostorId: "p0", caught: true, stealSuccess: false }, o));
+check("found and guessed wrong: the civilians; anything else: the impostors; a round called off: nobody", W() === "civilians" && W({ stealSuccess: true }) === "impostors" && W({ caught: false }) === "impostors" && W({ voided: "few" }) === "" && G.impWinners({ accusedId: "p0" }) === "");
 // 3. The night
 const last = () => .999, first = () => 0;
 check("a person's pick goes before a bot's, two people's differ: one of theirs, nobody's: nobody", G.impNightChoice([{ to: "x", bot: true }, { to: "y" }], ["x", "y"], first) === "y" && ["x", "y"].includes(G.impNightChoice([{ to: "x" }, { to: "y" }], ["x", "y"], last)) && G.impNightChoice([], ["x"], first) === null);
