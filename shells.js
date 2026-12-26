@@ -970,7 +970,7 @@
   document.addEventListener("visibilitychange", newDay);
   setInterval(newDay, 30000);
 
-  /* How shells work, by activity (v2.426.0, the owner: "have buttons to select which activity so they can see how they
+  /* How shells work, by activity (v2.427.0, the owner: "have buttons to select which activity so they can see how they
      can get shells for that activity"). The same buttons in My house and in the handbook (handbook-book.js). Each names
      only what that activity really pays: tests/check-v2-handbook.js holds PAYS against what the pages ask to be paid. */
   var PAYS = { stamp: ["h1", "h7", "h4", "h3"], fv: ["h1", "h7", "h4", "h3"], impostor: ["h1", "h7", "h4b"], origin: ["h6"], review: ["h2"] }, EVERY = ["h8", "h5"];

@@ -40,7 +40,7 @@
 :is(#seg#seg#seg, .tp-seg){ display:inline-grid; grid-auto-flow:column; grid-auto-columns:minmax(min-content, 1fr); gap:var(--seg-gap); box-sizing:border-box; min-width:108px; max-width:100%; margin:0; padding:var(--seg-gap);
   border:var(--seg-edge) solid var(--seg-line); border-radius:var(--seg-r); background:var(--seg-bg); overflow:visible; }
 :is(#seg#seg#seg, .tp-seg).wide{ display:grid; width:100%; }
-/* Too many names for one line: two of them above, the rest below. The pill slides across both (v2.426.0) */
+/* Too many names for one line: two of them above, the rest below. The pill slides across both (v2.427.0) */
 :is(#seg#seg#seg, .tp-seg).rows{ --seg-pad:6px; display:grid; width:100%; grid-auto-flow:row; grid-template-columns:repeat(6, minmax(0, 1fr)); }
 :is(#seg#seg#seg, .tp-seg).rows > button{ grid-column:span 2; } :is(#seg#seg#seg, .tp-seg).rows > button:nth-child(-n+2){ grid-column:span 3; }
 /* what belongs to the choice, right below: it comes in softly */
