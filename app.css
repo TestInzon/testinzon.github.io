@@ -679,7 +679,7 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
   border-radius:var(--radius-3); padding:10px var(--space-3); display:flex; flex-direction:column; gap:7px; }
 /* one layout for a line: the words run on right after the name. Name, robot and ":" never part (the owner, 26 Dec 2026: "the “:” after the names
    are in weird spots?"); only a name wider than the whole line is cut. Notes about the lobby stand in the middle. tests/chat.mjs */
-.chat-msg{ font-size:.95rem; overflow-wrap:anywhere; }
+.chat-msg{ font-size:.95rem; word-break:keep-all; overflow-wrap:anywhere; }
 .chat-msg.has-face{ display:flex; gap:var(--space-2); align-items:flex-start; } .chat-msg.has-face > span:last-child{ flex:1; min-width:0; }
 .chat-msg .avatar-img{ width:24px; height:24px; vertical-align:middle; }
 .tp-keep{ white-space:nowrap; }   /* a bot's name and what follows it without a space (app-common.js, botWords) */

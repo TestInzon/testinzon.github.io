@@ -4890,7 +4890,7 @@ const RRG_STRINGS = {
   "imp.ghostSees": { en: "The impostors are <b>{names}</b>. The word is <b>{word}</b>.", ko: "임포스터는 <b>{names}</b>님이고, 단어는 <b>{word}</b>예요." },
   "imp.ghostSeesOne": { en: "The impostor is <b>{names}</b>. The word is <b>{word}</b>.", ko: "임포스터는 <b>{names}</b>님이고, 단어는 <b>{word}</b>예요." },
   "imp.chatGhost": { en: "Only players who are out can read this chat.", ko: "이 채팅은 탈락한 사람만 볼 수 있어요." },
-  "imp.wroteMine": { en: "You wrote “{clue}”.", ko: "“{clue}”라고 썼어요." },
+  "imp.wroteMine": { en: "You wrote “{clue}”.", ko: "내가 쓴 단서: “{clue}”" },
   "imp.wroteMark": { en: "done", ko: "완료" },
   "imp.clueRetry": { en: "That didn't go through. Try again.", ko: "전달되지 않았어요. 다시 해 보세요." },
   "imp.clueOf": { en: "Clue {n} of {total}", ko: "단서 {n}/{total}" },

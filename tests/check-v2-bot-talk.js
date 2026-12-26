@@ -133,6 +133,9 @@ const said = (k, c) => after.exec(G.ImpTalk.tidy(LINES[k][1].replace(/\{(clue|mi
 check("the lines are written with the ending after a vowel, tidy() does the rest", !ends.written && Object.keys(ends).length >= 5, JSON.stringify(ends));
 const want = { "가": "이", "는": "은", "를": "을", "와": "과", "로": "으로", "라고": "이라고" }, wrong = Object.keys(ends).filter(j => said(ends[j], "머리") !== j || said(ends[j], "왕관") !== want[j] || said(ends[j], "별") !== (j === "로" ? "로" : want[j]));
 check("“머리”가 but “왕관”이, in every line", !wrong.length, wrong.join());
+const loose = read("app-common.js").split("\n").filter(l => /[}]”(가|는|를|와|로|라고)(?=[\s,.?!])/.test(l));
+check("no other line quotes a player's clue with a fixed ending", !loose.length, (loose[0] || "").slice(0, 120));
+check("a chat line never breaks inside a Korean word", /\.chat-msg\{[^}]*word-break:keep-all/.test(read("app.css")));
 check("the page sends every line through it", /ImpTalk\.tidy\(RRG\.t\(key, ImpTalk\.fill\(p\)\)\)/.test(html));
 vm.runInContext("LANG = 'en'", G);
 

@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.531.0] — 2026-12-26 AEDT — Korean in Impostor: your own clue's line, and chat lines that break between words
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Seen by:** us, in a round on Test after v2.525.0. **Files:** app-common.js, app.css, tests/check-v2-bot-talk.js. No Firebase change.
+
+- **The line under your own clue** said “귀한 이름”라고, with the wrong ending after a consonant. It now reads 내가 쓴 단서: “귀한 이름”, which fits every clue. English stays as it was.
+- **Chat lines in all three games** no longer break inside a Korean word (the 이 after a quoted clue stood alone on the next line). A very long word still breaks.
+- **Checks:** both in tests/check-v2-bot-talk.js. All other Korean lines were looked through for the same fault, none left.
+
 ## 🎨 [2.530.0] — 2026-12-27 AEDT — The menu on "Return to Session" hangs under its button
 
 - 🎨 On a computer the new menu lay over a part of the menu on the left. It starts at the left
