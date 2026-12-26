@@ -445,7 +445,7 @@ class Character {
       if (this.thumbRest[s]) this.thumbUp(s, g, qb, b); else if (b['palm' + s]) qb.premultiply(qc.setFromAxisAngle(va.set(f[0] * g, f[1], f[2]).normalize(), b['palm' + s] * g));
       qa.copy(B['arm' + s].quaternion).invert().multiply(qb); B['fore' + s].quaternion.copy(qa);
       if (cl) this.clapHand(s, g, b.clap, qb);
-      const held = this.grips && this.grips[s] ? this.gripArm(s, g, this.grips[s]) : this.letGo(s), c = mix(b['curl' + s], .95, held), pt = b['point' + s] * (1 - held);
+      const held = this.grips && this.grips[s] ? this.gripArm(s, g, this.grips[s]) : this.letGo(s), c = mix(b['curl' + s], held ? this.grips[s].userData.curl ?? .95 : .95, held), pt = b['point' + s] * (1 - held);
       if (B['fingers' + s]) this.curl(s, c, pt, g);
       if (B['fan1' + s]) this.fan(s, b['fan' + s] * (1 - held), g, t, an, w, held ? mix(1, this.palm(s).fold, held) : 1);
     }

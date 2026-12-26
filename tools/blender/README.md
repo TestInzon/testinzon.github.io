@@ -30,3 +30,28 @@ for every combination. Its colours are worked out from a black and a grey versio
     python tools/blender/faces/compare.py beside.png . new kangaroo     # today's beside the new one, also at small sizes
 
 Then copy `new/avatars` over `avatars`, run `tools/heads.py` and `tools/looks.py`, and raise the `?v=` numbers of the heads.
+
+# The Mountain and the hall
+
+`mountain/` builds the world of Stamp the Word's opening and ending films and writes it to `places3d/mountain/`. Nothing there
+is lit by the phone: Blender works out all light and shade and stores it in the points and pictures, so a place can be rich
+and still quick to draw.
+
+- `land.py` with `rain.c`: the ground out to the horizon. Drops of rain carve it, then the river gets its bed and seven falls.
+- `grow.py`: eight kinds of trees, grown leaf by leaf, each made into one small picture. `light.py` plants 94,000 of them and
+  photographs the ground from above in the sun. `sky.py`, `skin.py`: clouds, grass and rock.
+- `temple.py`: the hall from outside, with the spring and the doors. `life.py`: the trunk of the tree with the twelve fruits.
+  `room.py`: the hall inside, one for wide and one for tall screens; its plain walls and floor are pictures. `desk.py`: desk,
+  stamp and pencil. `stone.py`: what these share. `pack.py`: writes the files.
+
+To build it all (about 40 minutes on four cores): `pip install bpy pillow numpy scipy`, fetch these free files (CC0) from
+polyhaven.com into `poly/`: `hdri/kloofendal_48d_partly_cloudy_puresky_4k.hdr`, `tex/cliff_side_Diffuse_1k.jpg` and
+`tex/rock_face_03_Diffuse_1k.jpg`, and run in that folder
+
+    POLY=poly sh PATH/tools/blender/mountain/all.sh PATH
+
+To look at one part first: `python room.py wide look`, `python temple.py look`, `python desk.py look`. The view through the hall's
+windows (`view.webp`) is a picture of the finished world, taken from the top. Afterwards raise `version` in `place-kit.js` and run
+`node tests/check-v2-mountain.js`: it plays both films, measures every hand on desk, stamp and paper, and adds up what a phone has
+to fetch. The five still pictures in `assets/stamp-film/` come from the film itself (`marked` and `cheer` from the ending); when a
+character changes, they are drawn again and `PV` in `stamp-cine.js` goes up.

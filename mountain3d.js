@@ -1,5 +1,6 @@
-/* mountain3d.js: the Mountain. The first half of Stamp the Word's opening film
-   (stamp-cine3d.js), and a place any other game can load.
+/* mountain3d.js: the Mountain. The first one Stamp the Word's opening film had.
+   Since v2.415.0 the film flies over mountain-world.js; the clouds and petals are still drawn here, and the
+   Mountain race track takes its tree with the twelve fruits from here (race-tracks/mountain.js).
    The owner, 25 Dec 2026: "very tall Mt. Fuji style", "lush and green
    mountain, but the top greenery is just coloured white", "nice fading from
    green to a white capped top", "with a river flowing through it", "a tree of

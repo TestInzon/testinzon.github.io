@@ -14,6 +14,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.415.0] — 2026-12-26 AEDT — Stamp the Word's Mountain stands in a whole world
+
+- **Asked by:** the owner, 26 Dec 2026: recreate the scenes with the new
+  models; it should feel "like this is a whole world somehow. And I'm just
+  entering into that one spot"; hands must attach properly to what they hold.
+- 🗻 The opening film flies over a lake that mirrors the Mountain, up the river
+  past seven falls, to the tree of life and through the hall's doors. Forest,
+  valley and ranges reach the horizon. Built in Blender, light and all.
+- 🍎 The tree has leaves, and each of the twelve fruits shows whole.
+- 🏛️ The hall is new inside and out: marble floor, columns, a blue roof with
+  golden stars, sunlight through the windows. New desks, stamps and pencils.
+- 🐨 The ten new characters: hands lie on the desk, close round their stamp,
+  and hold the paper up. No belly goes into a desk any more.
+- 📸 The ten still pictures for devices without 3D are drawn anew.
+- To fetch: 1.3 MB on a phone, 2.2 MB on a computer, in quiet time on the
+  set-up page and in the lobby; nothing on mobile data, which shows pictures.
+- **Files:** mountain-world.js, mountain-top.js, place-kit.js, places3d/,
+  stamp-cine3d.js, stamp-cine.js, stamp-hall.js, characters3d.js (a grip may say
+  how far the fingers close), tools/blender/mountain/.
+- No Firebase change. Revert point: v2.411.0.
+- **Checks:** check-v2-mountain (new: plays both films and measures all hands),
+  22570, 22670, 22690, 23160. Real phones unchecked.
+
 ## 🚀 [2.414.0] — 2026-12-26 AEDT — "10 in a row!" now really comes in Fast & Victorious
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner's standing rule that clear faults are fixed, found while the verse in Stamp the Word was made to stand still. **Files:** fast-victorious.html, app.css, live.css, tests/check-v24140.js (new), tests/still.mjs. No Firebase change.

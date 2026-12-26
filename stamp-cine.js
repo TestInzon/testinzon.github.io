@@ -29,7 +29,7 @@
 "use strict";
 if (typeof document === "undefined" || !document.createElement) return;
 var V = (function(){ var s = document.currentScript, m = s && /\?v=[\d.]+/.exec(s.src || ""); return m ? m[0] : ""; })();
-var PV = "?v=2";                                                                    // the pictures' own number
+var PV = "?v=3";                                                                    // the pictures' own number
 var T = { river: 2700, tree: 4900, door: 6400, hall: 7300, desk: 8700, count: 10000, beat: 800, end: 12400 };   // as in stamp-cine3d.js
 var E = { mark: 0, up: 2000, all: 3700, blow: 4150, end: 6000 };                                               // the ending's, as in stamp-cine3d.js
 var SOUNDS = ["st-end", "st-film", "st-press", "st-press-last"];
@@ -49,7 +49,7 @@ var can = null, flat = false;
 function ok(){
   if (flat || calm() || (thrifty() && !forced())) return false;
   if (can !== null) return can;
-  try { var c = document.createElement("canvas"), g = c.getContext("webgl2", forced() ? {} : { failIfMajorPerformanceCaveat: true }); can = !!g && "noModule" in HTMLScriptElement.prototype; var x = g && g.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } catch(e){ can = false; }
+  try { var c = document.createElement("canvas"), g = c.getContext("webgl2", forced() ? {} : { failIfMajorPerformanceCaveat: true }); can = !!g && "noModule" in HTMLScriptElement.prototype && typeof DecompressionStream === "function"; var x = g && g.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } catch(e){ can = false; }
   try { if (can && !forced() && sessionStorage.getItem("tp_cine_flat")) can = false; } catch(e){}
   return can;
 }
@@ -252,7 +252,8 @@ var Cine = window.StampCine = {
     pictures(); pictures(true);
     if (!ok()) return;
     var mods = function(){ return Promise.all([import("./characters3d.js" + V), import("./stamp-cine3d.js" + V)]); };
-    add(function(){ return mods().then(function(){ return []; }); });
+    if (slim === null) slim = lite();
+    add(function(){ return mods().then(function(m){ return m[1].places({ lite: slim, hand: media("(pointer: coarse)"), tall: tall() }); }); });   // the Mountain and the hall
     ["finn", "wommy", "lumi", "koki", "koda", "paddy", "kiki", "roo", "wally", "maggie"].forEach(function(id){ add(function(){ return mods().then(function(m){ return m[0].prefetch(id, true); }).then(function(){ return []; }); }); });
   },
   near: near, show: show, end: end, finale: finale, ENDING: E.end, closing: function(){ return !!now && !!now.fin; },
