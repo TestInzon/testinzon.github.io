@@ -67,7 +67,7 @@
     document.title = title; $("hsName").textContent = title; $("hsView").setAttribute("role", "img"); $("hsView").setAttribute("aria-label", title);
     var src = "assets/house/" + who + (ride(i) !== "car" ? "-on-" + ride(i) : "") + ".webp"; TPHouseFrame.still(src);
     RRG.friendMore(uid); var b = $("hsBody"), h = body(i, name), sh = b.querySelector(".hs-shelf"), at = sh ? sh.scrollLeft : 0, f = document.activeElement, keep = f && b.contains(f) ? f.getAttribute("data-vs-pick") || f.getAttribute("data-vs") : "";
-    if (h !== html){ html = h; b.innerHTML = h; sh = b.querySelector(".hs-shelf"); if (sh){ sh.scrollLeft = at; var on = sh.querySelector(".on"); if (on) sh.scrollTo({ left: on.offsetLeft - sh.clientWidth / 2 + on.offsetWidth / 2, behavior: calm() ? "auto" : "smooth" }); }
+    if (h !== html){ html = h; b.innerHTML = h; sh = b.querySelector(".hs-shelf"); if (sh){ if (window.TPRow) TPRow.mind(sh, { on: ".on", all: 84, min: 92 }); sh.scrollLeft = at; var on = sh.querySelector(".on"); if (on && b._on !== pick) sh.scrollTo({ left: on.offsetLeft - sh.clientWidth / 2 + on.offsetWidth / 2, behavior: calm() ? "auto" : "smooth" }); b._on = pick; }
       if (keep){ var to = b.querySelector('[data-vs-pick="' + keep + '"], [data-vs="' + keep + '"]'); if (to) to.focus({ preventScroll: true }); } }
     show(); open(); music(); if (room !== who) setTimeout(paint, 500);
   }

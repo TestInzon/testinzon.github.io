@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.513.0] — 2026-12-26 AEDT — You see when more places follow to the side
+
+- 🎨 Impostor's places on a phone: the next one always looks in, and a round button
+  stands on the right while more follow, on the left once some lie behind (the owner:
+  "should we have an indicator showing there's more maps to the right?"). A press goes
+  on by what is in view, a swipe works as before, the chosen place is always in view.
+- 🎨 The same in My house and in a friend's garage, and on a computer whose window is
+  too narrow for all seven places.
+- 🐛 No thin dark lines in the round corners of the chosen place's gold frame.
+- 🧪 tests/rows.mjs tries every such row from 320 to 1920 wide; tests/pressable.mjs
+  and tests/inside.mjs find a new one that says nothing.
+
 ## 🎨 [2.512.0] — 2026-12-26 AEDT — Both bells of the alarm clock stand whole on top of it
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). The owner, with pictures from a Fold: "Maybe the alarm clocks bells can at least completely show? Rather than partly missing", and "52" touched the top of the clock's white face.

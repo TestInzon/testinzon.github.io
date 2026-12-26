@@ -348,8 +348,9 @@
     if (painted !== html){
       var sh = b.querySelector(".hs-shelf"), at = sh && sh._tab === tab ? sh.scrollLeft : null, list = b.querySelector(".hs-roll"), down = list && b._of === tab + part ? [list.scrollTop, b.scrollTop] : [0, 0]; b._of = tab + part;
       painted = html; b.innerHTML = html; if (tab === "shells") T.repaint(); sh = b.querySelector(".hs-shelf");
-      if (sh){ sh._tab = tab; var c = sh.querySelector(".on"); var mid = c ? c.offsetLeft - sh.clientWidth / 2 + c.offsetWidth / 2 : 0;
-        sh.scrollLeft = at != null ? at : mid; if (at != null) sh.scrollTo({ left: mid, behavior: calm() ? "auto" : "smooth" }); }
+      if (sh){ sh._tab = tab; if (window.TPRow) TPRow.mind(sh, { on: ".on", all: 84, min: 92 }); var c = sh.querySelector(".on"); var mid = c ? c.offsetLeft - sh.clientWidth / 2 + c.offsetWidth / 2 : 0;
+        var of_ = tab + part + (c ? c.getAttribute("data-hs-pick") : ""), other = b._on !== of_; b._on = of_;      // painted again for another reason: the row stays where it was pushed
+        sh.scrollLeft = at != null ? at : mid; if (at != null && other) sh.scrollTo({ left: mid, behavior: calm() ? "auto" : "smooth" }); }
       if ((list = b.querySelector(".hs-roll"))){ list.scrollTop = down[0]; b.scrollTop = down[1]; var on = list.querySelector(".hs-card.on"); if (on && list.scrollHeight > list.clientHeight + 4){ var y = on.offsetTop, far = y + on.offsetHeight - list.clientHeight; if (list.scrollTop > y || list.scrollTop < far) list.scrollTo({ top: Math.max(0, y - (list.clientHeight - on.offsetHeight) / 2), behavior: calm() || !down[0] ? "auto" : "smooth" }); } }
       if (keep){ var n2 = b.querySelector('[data-hs-pick="' + keep + '"]') || b.querySelector('[data-hs-col="' + keep + '"]') || b.querySelector('[data-hs="' + keep + '"]') || b.querySelector('[data-sh-act="' + keep + '"]') || b.querySelector(".hs-go button:not(:disabled)"); if (n2) n2.focus({ preventScroll: true }); }
     }

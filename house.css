@@ -65,7 +65,7 @@ body.house-page #projBg{ display:none; }
 @media (prefers-reduced-motion: reduce){ .hs-side, .hs-over, #hsBody{ transition:none; } }
 
 .hs-shelf{ display:grid; grid-template-columns:repeat(auto-fill, minmax(98px, 1fr)); gap:10px; margin:0; padding:10px 0 8px; position:relative; }
-:is(#hs#hs#hs, .hs-shelf) > .hs-card{ display:flex; flex-direction:column; align-items:center; min-width:0; margin:0; padding:7px 5px 8px; border:2px solid transparent; border-radius:var(--radius-4); background:var(--inset-2); color:var(--ink); box-shadow:none; font:inherit; text-align:center; cursor:pointer; scroll-snap-align:center; transform:none; }
+:is(#hs#hs#hs, .hs-shelf) > .hs-card{ display:flex; flex-direction:column; align-items:center; min-width:0; margin:0; padding:7px 5px 8px; border:2px solid transparent; border-radius:var(--radius-4); background:var(--inset-2); color:var(--ink); box-shadow:none; font:inherit; text-align:center; cursor:pointer; transform:none; }
 :is(#hs#hs#hs, .hs-shelf) > .hs-card:hover{ background:var(--inset); color:var(--ink); }
 :is(#hs#hs#hs, .hs-shelf) > .hs-card.on{ border-color:var(--accent); background:var(--accent-tint); }
 .hs-card img{ display:block; width:92px; max-width:100%; height:67px; object-fit:contain; margin-bottom:5px; }
@@ -81,9 +81,10 @@ body.house-page #projBg{ display:none; }
 }
 @media (max-aspect-ratio:5/6), (max-width:639px), (max-height:640px){      /* one row to push along with a thumb */
   .hs-roll:has(.hs-shelf){ flex:none; min-height:0; overflow:visible; margin:0; padding:0; }
-  .hs-shelf{ display:flex; margin:0 calc(-1 * var(--hs-pad)); padding:8px var(--hs-pad) 4px; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:none; }
+  .hs-shelf{ display:flex; margin:0 calc(-1 * var(--hs-pad)); padding:8px var(--hs-pad) 4px; overflow-x:auto; scrollbar-width:none; }
+  .hs-roll > .tp-row{ --row-out:calc(var(--hs-pad) - 4px); --row-mid:40px; }
   .hs-shelf::-webkit-scrollbar{ display:none; }
-  :is(#hs#hs#hs, .hs-shelf) > .hs-card{ flex:0 0 100px; padding:4px 5px 6px; } :is(#hs#hs#hs, .hs-shelf.few) > .hs-card{ flex:1 1 0; }
+  :is(#hs#hs#hs, .hs-shelf) > .hs-card{ flex:0 0 var(--row-tile, 100px); padding:4px 5px 6px; } :is(#hs#hs#hs, .hs-shelf.few) > .hs-card{ flex:1 1 0; }
   .hs-card b{ font-size:.82rem; letter-spacing:-.01em; } .hs-card span{ font-size:.82rem; margin-top:1px; }
   .hs-card img{ height:52px; margin-bottom:2px; } .hs-card img.round, .few .hs-card img.round{ width:54px; height:54px; }
 }

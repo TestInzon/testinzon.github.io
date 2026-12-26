@@ -3899,6 +3899,8 @@ const RRG_STRINGS = {
   "bd.viewPic": { en: "Picture", ko: "그림" },
   "bd.viewGame": { en: "In the game", ko: "게임 화면" },
   "bd.useThis": { en: "Use this one", ko: "이걸로 사용하기" },
+  "row.left": { en: "Show more on the left", ko: "왼쪽 더 보기" },   // a row of tiles that goes on (row.js)
+  "row.right": { en: "Show more on the right", ko: "오른쪽 더 보기" },
   "bd.prev": { en: "Previous picture", ko: "이전 그림" },
   "bd.next": { en: "Next picture", ko: "다음 그림" },
   "bd.left": { en: "{n} more achievements to go", ko: "업적 {n}개를 더 얻으면 열려요" },

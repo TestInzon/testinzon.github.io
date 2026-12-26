@@ -168,15 +168,16 @@ body.imp-page.game-page :is(.sd-rail-players, #impSheetPlayersSlot) #mpPlayerLis
 #impNightState{ margin:8px 0 22px; }
 
 /* ═══ THE LOBBY (v2.487.0): who is here, where, which words. The rest behind one line. ═══ */
-/* every place in one row: a computer shows all seven, a phone slides them along, the next one half in sight */
-#lobbyPanel .i3-places{ display:flex; gap:8px; margin:0 -4px; padding:2px 4px 8px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scroll-padding:4px; scrollbar-width:none; }
+/* every place in one row (row.js): all seven where there is room; else the next one looks in and a round button leads on */
+#lobbyPanel .tp-row{ margin:0 -4px; --row-out:4px; --row-mid:calc(43% - 3px); }
+#lobbyPanel .i3-places{ display:flex; gap:8px; padding:2px 4px 8px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; }
 #lobbyPanel .i3-places::-webkit-scrollbar{ display:none; }
-body.imp-page.gs #stageMain #lobbyPanel .i3-places .i3-place, body.imp-page.gs #stageMain #lobbyPanel .i3-places .i3-place:hover{ flex:1 0 132px; min-width:0; aspect-ratio:1 / .92; scroll-snap-align:start; border:3px solid #0A0D16; border-radius:14px; background:var(--gs-sink); }
-#lobbyPanel .i3-place > img{ position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; object-fit:cover; }
+body.imp-page.gs #stageMain #lobbyPanel .i3-places .i3-place, body.imp-page.gs #stageMain #lobbyPanel .i3-places .i3-place:hover{ flex:0 0 var(--row-tile, 132px); min-width:0; aspect-ratio:1 / .84; border:3px solid #0A0D16; border-radius:14px; background:#0A0D16; }
+/* the picture ends above the lower corners and the ground has the frame's colour: a picture under the name shone through as a hairline in the round corners (the owner's phone, 26 Dec 2026) */
+#lobbyPanel .i3-place > img{ position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; object-fit:cover; -webkit-mask-image:linear-gradient(0deg, transparent 14px, #000 34px); mask-image:linear-gradient(0deg, transparent 14px, #000 34px); }
 #lobbyPanel .i3-place b{ position:absolute; left:0; right:0; bottom:0; flex:none; padding:22px 9px 8px; font-size:.86rem; line-height:1.18; color:#FFF; text-wrap:balance; background:linear-gradient(180deg, rgba(8,13,30,0), rgba(8,13,30,.86) 46%); }
-body.imp-page.gs #stageMain #lobbyPanel .i3-places .i3-place.mine{ border-color:var(--gs-act); box-shadow:0 0 0 1px var(--gs-act); }
+body.imp-page.gs #stageMain #lobbyPanel .i3-places .i3-place.mine{ border-color:var(--gs-act); background:var(--gs-act); box-shadow:0 0 0 1px var(--gs-act); }
 #lobbyPanel .i3-place.mine b{ color:#17130A; background:var(--gs-act); padding-top:7px; }
-@media (min-width:1000px){ body.imp-page.gs #stageMain #lobbyPanel .i3-places .i3-place, body.imp-page.gs #stageMain #lobbyPanel .i3-places .i3-place:hover{ flex:1 1 0; } }
 /* one line that says how the round is set, and opens */
 .imp-more{ grid-column:1 / -1; }
 .imp-more > summary{ list-style:none; cursor:pointer; user-select:none; -webkit-user-select:none; } .imp-more > summary::-webkit-details-marker{ display:none; }

@@ -54,6 +54,7 @@ function dom() {
   [, bands, tags, plate, cap] = holder.children; win.querySelector('.i3-view').appendChild(holder);
   if (window.ResizeObserver) new ResizeObserver(boxed).observe(holder);
   win.querySelector('.i3-places').addEventListener('click', e => { const b = e.target.closest('[data-place]'); if (b) vote(b.dataset.place); });
+  if (window.TPRow) TPRow.mind(win.querySelector('.i3-places'), { on: '.mine, .leads' }); // seven of them: on a phone the row goes on to the side
   if (window.IntersectionObserver) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; }, { rootMargin: '80px' }).observe(win.querySelector('.i3-win'));
 }
 /* in the lobby it stands between the title and the players, in a round at the top of the round */
@@ -69,8 +70,9 @@ let mine = '';
 function drawVotes(room) {
   const lob = room.status === 'lobby', box = win.querySelector('.i3-vote'); box.hidden = !lob; if (!lob) return;
   const by = countPlaces((room.imp || {}).placeVotes, inRoom(room)), my = ((room.imp || {}).placeVotes || {})[impState.playerId] || mine;
+  const top = PLACES.slice().sort((a, b) => by[b].length - by[a].length).find(id => by[id].length); // nothing chosen yet: the one most people want is in view
   $('imp3dAsk').textContent = T(my ? 'imp3d.voted' : 'imp3d.ask');
-  const html = PLACES.map(id => `<button type="button" data-place="${id}" class="i3-place${id === my ? ' mine' : ''}" aria-pressed="${id === my}"><img src="${thumb(id)}" width="320" height="180" alt="" loading="lazy" decoding="async"><b>${esc(T('imp3d.' + id))}</b><span class="i3-n" aria-label="${esc(T('imp3d.votes', { n: by[id].length }))}">${by[id].slice(0, 3).map(pid => avatarHTML(room.players[pid])).join('')}${by[id].length ? `<i>${by[id].length}</i>` : ''}</span></button>`).join('');
+  const html = PLACES.map(id => `<button type="button" data-place="${id}" class="i3-place${id === my ? ' mine' : !my && id === top ? ' leads' : ''}" aria-pressed="${id === my}"><img src="${thumb(id)}" width="320" height="180" alt="" loading="lazy" decoding="async"><b>${esc(T('imp3d.' + id))}</b><span class="i3-n" aria-label="${esc(T('imp3d.votes', { n: by[id].length }))}">${by[id].slice(0, 3).map(pid => avatarHTML(room.players[pid])).join('')}${by[id].length ? `<i>${by[id].length}</i>` : ''}</span></button>`).join('');
   const g = win.querySelector('.i3-places'); if (g.dataset.html !== html) { const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.place; g.innerHTML = html; g.dataset.html = html; if (f) { const b = g.querySelector(`[data-place="${f}"]`); if (b) b.focus({ preventScroll: true }); } }
 }
 

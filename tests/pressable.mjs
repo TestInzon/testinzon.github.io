@@ -16,9 +16,10 @@
 //     The two answers to a question stay side by side: "Cancel" dropped down alone.
 //  6. (26 Dec 2026) a round button is as wide as it is high, and what is "hidden" doesn't show (tests/round-kit.mjs).
 //  7. (26 Dec 2026) no words and no number are wider than the badge, box or button that holds them (tests/fits-kit.mjs).
+//  8. (26 Dec 2026) what goes on to the side says so: a round button, and the next tile looking in (tests/rows-kit.mjs).
 // tests/run-all.sh runs it. Needs a browser like tests/center.mjs; says NOT RUN without one.
 // (v2.399.0) Its guest has met shells and has today's: the first ones ever bring a pop-up over the page (tests/bell.mjs looks at how they come).
-import { ROUND } from "./round-kit.mjs"; import { FITS } from "./fits-kit.mjs"; import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
+import { ROUND } from "./round-kit.mjs"; import { FITS } from "./fits-kit.mjs"; import { ROWS } from "./rows-kit.mjs"; import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 // Quiet for a reason, each with it:
 export const NOT = {
@@ -102,6 +103,7 @@ await Promise.all([0, 1, 2, 3].map(async () => { let j; while (j = jobs.shift())
   await p.evaluate(() => { const c = document.getElementById("profileChipBtn"); if (c) c.click(); }); await new Promise(r => setTimeout(r, 500));
   for (const [e, why] of await p.evaluate(() => { const c = document.getElementById("profileChipBtn"); if (c && !document.querySelector(".tb-friends")){ const f = document.createElement("button"); f.className = "tb-friends"; f.innerHTML = '<span style="width:30px;height:30px"></span><span>12</span>'; c.before(f); } }).then(() => p.evaluate(cut))) bad.set(e + why, `${f} ${w}px ${lang} ${theme}: ${e}: ${why}`);
   for (const why of await p.evaluate(ROUND)) bad.set("round " + f + why, `${f} ${w}px ${lang} ${theme}: ${why}`);
+  for (const why of await p.evaluate(ROWS)) bad.set("rows " + f + why, `${f} ${w}px ${lang} ${theme}: ${why}`);
   for (const why of await p.evaluate(FITS)) bad.set("fits " + f + why, `${f} ${w}px ${lang} ${theme}: too wide: ${why}`);
   for (const [e, why] of await p.evaluate(glass)) bad.set(e + why.replace(/[\d.]+ to 1/, ""), `${f} ${w}px ${lang} ${theme}: ${e}: ${why}`);
   for (const [e, why] of await p.evaluate(tight)) bad.set("tight " + f + e + why.slice(0, 12), `${f} ${w}px ${lang}: ${e}: ${why}`);

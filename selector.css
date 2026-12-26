@@ -20,6 +20,23 @@
 :is(.topbar, .sidebar, .pp-panel, .status-menu, .cp-card, .tc-card, .rv-card){ font-size:16px; }
 :is(.tc-close, .sd-sheet-close, .rv-close, .cp-x, .hm-x, .lv3-pop-x) .tp-ic{ width:17px; height:17px; margin:0; color:var(--ink); }
 
+/* v2.513.0 · a row that goes on to the side (.tp-row, row.js; the owner, 26 Dec 2026: "should we have an indicator showing there's
+   more maps to the right?"). The next tile always looks in, fading, and a round button stands where something follows. row.js
+   gives the width of a tile and the stops. A row sets --row-mid (where the button stands) and --row-out (how far over the edge). */
+.tp-row{ --row-stop:0px; --row-mid:50%; --row-out:6px; position:relative; min-width:0; }
+.tp-row > :not(.tp-row-go){ scroll-snap-type:x mandatory; scroll-padding-left:var(--row-stop); }
+.tp-row > :not(.tp-row-go) > *{ scroll-snap-align:start; }
+.tp-row.more-right > :not(.tp-row-go){ --row-r:rgba(0,0,0,.3); } .tp-row.more-left > :not(.tp-row-go){ --row-l:rgba(0,0,0,.3); }
+.tp-row:is(.more-left, .more-right) > :not(.tp-row-go){ -webkit-mask-image:linear-gradient(90deg, var(--row-l, #000), #000 64px, #000 calc(100% - 64px), var(--row-r, #000)); mask-image:linear-gradient(90deg, var(--row-l, #000), #000 64px, #000 calc(100% - 64px), var(--row-r, #000)); }
+html body :is(#tr#tr#tr, .tp-row) > button.tp-row-go{ position:absolute; z-index:2; top:var(--row-mid); display:flex; align-items:center; justify-content:center; box-sizing:border-box; width:44px; height:44px; min-width:0; min-height:0; margin:-22px 0 0; padding:0; border-width:1px; border-radius:50%; opacity:0; visibility:hidden; pointer-events:none; transition:opacity .18s ease, visibility 0s linear .18s; }
+html body:not(.game-page) :is(#tr#tr#tr, .tp-row) > button.tp-row-go{ border:1px solid var(--border-strong); background:var(--panel); color:var(--ink); box-shadow:0 2px 10px rgba(12,28,60,.18); }
+html body.game-page :is(#tr#tr#tr, .tp-row) > button.tp-row-go{ border-width:2px; box-shadow:0 2px 8px rgba(0,0,0,.35); }
+html body :is(#tr#tr#tr, .tp-row) > button.tp-row-go.is-left{ left:calc(-1 * var(--row-out)); } html body :is(#tr#tr#tr, .tp-row) > button.tp-row-go.is-right{ right:calc(-1 * var(--row-out)); }
+html body :is(#tr#tr#tr, .tp-row.more-left) > button.is-left, html body :is(#tr#tr#tr, .tp-row.more-right) > button.is-right{ visibility:visible; pointer-events:auto; transition-delay:0s; }
+.tp-row-go .tp-ic{ width:20px; height:20px; margin:0; }
+html body :is(#tr#tr#tr, .tp-row.more-left) > button.is-left:not(:disabled), html body :is(#tr#tr#tr, .tp-row.more-right) > button.is-right:not(:disabled){ opacity:1; }
+@media (prefers-reduced-motion:reduce){ html body :is(#tr#tr#tr, .tp-row) > button.tp-row-go{ transition:none; } }
+
 /* v2.453.0: under an open window the shine on the pills and the logo waits (soft.js says when; the dots do too) */
 html.is-veiled :is(.tb-bell, .tb-pill-left, .tb-chip, .tb-session, .logo-shine)::after{ animation-play-state:paused !important; }
 

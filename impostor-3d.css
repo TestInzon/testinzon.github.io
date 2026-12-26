@@ -43,7 +43,7 @@ html[data-theme="dark"] .i3-win{ border-color:#000; }
 .i3-ask{ margin:0 0 8px; font-weight:700; }
 .i3-places{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }
 body.imp-page #stageMain .i3-places .i3-place, body.imp-page #stageMain .i3-places .i3-place:hover{ position:relative; display:flex; flex-direction:column; align-items:stretch; padding:0; margin:0; min-height:0; overflow:hidden; border-radius:16px; border:3px solid var(--border-strong); background:var(--inset); color:var(--ink); text-align:left; }
-body.imp-page #stageMain .i3-places .i3-place.mine{ border-color:var(--accent); }
+body.imp-page #stageMain .i3-places .i3-place.mine{ border-color:var(--accent); background:var(--accent); }
 .i3-place img{ display:block; } .i3-place > img{ width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
 .i3-place b{ flex:1; padding:7px 10px 8px; font-size:.92rem; line-height:1.25; }
 .i3-place.mine b{ background:var(--accent); color:var(--on-accent); }
