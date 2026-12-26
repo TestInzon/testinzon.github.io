@@ -26,6 +26,7 @@
     put: ["Put it here", "여기에 두기"], stands: ["In your garage", "차고에 있어요"], away: ["Put it away", "치우기"], thingP: ["For your garage, whichever character you play.", "어느 캐릭터를 고르든 내 차고에 있어요."], swap: ["It takes the place of: {what}.", "{what} 자리에 놓여요."], lookL: ["Furnishings", "차고 꾸미기"],
     usePaint: ["Use this colour", "이 색으로 바꾸기"],
     offT: ["Take it off", "벗기"], getCol: ["Get this colour, {n}", "{n}개로 이 색 받기"], colours: ["Colour", "색깔"],
+    head: ["Head", "머리"], neck: ["Neck", "목"], body: ["Body", "몸"], ear: ["Ear", "귀"], side: ["Side", "머리 옆"], sideL: ["Beside the head", "머리 옆"], where: ["Where it goes", "어디에 할까요"], onHere: ["wearing something", "쓰는 중"],
     ride: ["Ride this", "이걸 타기"], wear: ["Wear this", "이걸로 하기"],
     get: ["Get it for {n}", "{n}개로 받기"], getFor: ["Get for {who}, {n}", "{n}개로 {who}에게 주기"],
     ask: ["Spend {n} shells?", "조가비 {n}개를 쓸까요?"], yes: ["Yes, spend {n}", "네, {n}개 쓰기"], no: ["Not yet", "아직이요"],
@@ -63,10 +64,66 @@
     bottlebrush: ["Bottlebrush crown", "병솔꽃 화관", "A few bottlebrush flowers and one jealous bee.", "병솔꽃 몇 송이에, 부러워하는 꿀벌 한 마리."],
     daisy: ["Daisy chain", "데이지 목걸이", "Made one daisy at a time, on a very good day.", "아주 좋은 날, 데이지를 한 송이씩 엮었어요."],
     paperhat: ["Folded paper hat", "종이접기 모자", "Folded from yesterday's sketch. It was a good sketch.", "어제 그린 그림으로 접었어요. 꽤 잘 그린 그림이었는데요."],
-    scarf: ["Artist's scarf", "화가 목도리", "Long enough to wipe a brush on. Don't tell anyone.", "붓을 닦아도 될 만큼 길어요. 비밀이에요."]
+    scarf: ["Artist's scarf", "화가 목도리", "Long enough to wipe a brush on. Don't tell anyone.", "붓을 닦아도 될 만큼 길어요. 비밀이에요."],
+    // v2.547.0: fifty-four more, built in Blender: two for each place, but for Wally, who waits for a new sheet
+    coral: ["Coral crown", "산호 왕관", "It grew by itself. Finn only had to hold still for a while.", "저절로 자랐어요. 핀은 한참 가만히 있기만 했어요."],
+    fishhat: ["Fish hat", "물고기 모자", "Lunch got its own back.", "점심거리의 귀여운 복수예요."],
+    net: ["Fisher's net", "어부의 그물", "Cast it on the other side of the boat, and see.", "배 오른편에 던져 보세요. 놀라운 일이 생길 거예요."],
+    lifevest: ["Life vest", "구명조끼", "The best swimmer in the bay. Safety first, though.", "바다에서 수영을 제일 잘하지만, 안전이 먼저예요."],
+    starfish: ["Starfish clip", "불가사리 핀", "It holds on very, very well.", "한번 붙으면 절대 안 떨어져요."],
+    headphones: ["Sonar headphones", "음파 헤드폰", "Finn can hear a sandwich from two bays away.", "바다 건너 샌드위치 소리도 들려요."],
+    clover: ["Clover necklace", "토끼풀 목걸이", "Four leaves on every one. It took all spring.", "전부 네잎클로버예요. 봄 내내 찾았어요."],
+    key: ["Burrow key", "굴집 열쇠", "It opens every room in the burrow.", "굴집의 모든 방을 열 수 있는 열쇠예요."],
+    dungarees: ["Dungarees", "멜빵바지", "The front pocket is for biscuits.", "앞주머니는 과자 자리예요."],
+    builder: ["Builder's vest", "공사 조끼", "Three garages are planned. The digging is going very well.", "차고를 세 개나 지을 계획이에요. 땅은 벌써 다 팠어요."],
+    ladybird: ["Ladybird", "무당벌레", "It moved in last spring. Nobody minds.", "지난봄에 이사 왔어요. 다들 반가워해요."],
+    pencil: ["Builder's pencil", "귀에 꽂은 연필", "Wommy has been looking for it all day.", "워미가 하루 종일 찾던 바로 그 연필이에요."],
+    teacup: ["Teacup hat", "찻잔 모자", "Tea is always on.", "언제든 차 한 잔 하실래요?"],
+    watch: ["Pocket watch", "회중시계 목걸이", "It runs a little slow. So does Lumi.", "조금 느리게 가요. 루미처럼요."],
+    apron: ["Tea-time apron", "티타임 앞치마", "There is always room for one more guest.", "손님이 한 분 더 오셔도 괜찮아요."],
+    satchel: ["Biscuit bag", "과자 가방", "The house is on the back already. The bag is for biscuits.", "집은 벌써 등에 있으니, 가방에는 과자만 넣었어요."],
+    pearl: ["Pearl shell", "진주조개 핀", "One pearl, worth everything you have.", "가진 것을 다 주어도 아깝지 않은 진주 하나예요."],
+    snail: ["Little snail", "꼬마 달팽이", "They race sometimes. It's always very close.", "가끔 달리기 시합을 해요. 늘 막상막하예요."],
+    star: ["Morning star band", "샛별 머리띠", "The star that shines when the night is almost over.", "밤이 거의 끝날 때 가장 밝게 빛나는 별이에요."],
+    rollers: ["Hair rollers", "헤어롤", "The crest takes forty minutes. Every morning.", "볏 손질에는 아침마다 사십 분이 걸려요."],
+    ruff: ["Grand ruffled collar", "주름 깃", "This is what Sunny wears on ordinary days.", "써니는 평범한 날에도 이렇게 입어요."],
+    jumper: ["Seaside jumper", "바닷가 스웨터", "Ships have started to wave.", "지나가는 배들이 손을 흔들기 시작했어요."],
+    sunflower: ["Sunflower clip", "해바라기 핀", "It always turns towards the light.", "언제나 빛을 향해 고개를 돌려요."],
+    comb: ["Golden comb", "금빛 빗", "Never more than a wing away.", "언제나 날개 닿는 곳에 있어요."],
+    moon: ["Sleepy moon necklace", "잠자는 달 목걸이", "It comes up whenever Koda lies down.", "코다가 누우면 달이 떠요."],
+    pillow: ["Travel pillow", "목베개", "Ready for any flight, any train and any chair.", "비행기든 기차든 의자든, 언제라도 잘 수 있어요."],
+    blanket: ["Patchwork cape", "조각보 망토", "One square from every friend.", "친구마다 한 조각씩 보태 주었어요."],
+    pyjamas: ["Day pyjamas", "낮에 입는 잠옷", "The night ones are in the wash.", "밤에 입는 잠옷은 지금 빨래 중이에요."],
+    gumflower: ["Gum blossom", "유칼립투스 꽃", "It opened while Koda was asleep. Most things do.", "코다가 자는 동안 피었어요. 늘 그렇지만요."],
+    sign: ["Do-not-disturb sign", "깨우지 마세요", "Nobody has dared to test it yet.", "아직 아무도 깨워 볼 용기를 못 냈어요."],
+    duck: ["Rubber duck", "고무 오리", "The duck thinks Paddy is the boat.", "오리는 패디가 배인 줄 알아요."],
+    stones: ["Five smooth stones", "매끄러운 돌 다섯 개", "From the stream. One was enough.", "시냇가에서 골랐어요. 하나면 충분했지요."],
+    whistle: ["Lifeguard's whistle", "안전요원 호루라기", "No running by the river, please.", "강가에서는 뛰지 말아 주세요."],
+    fishvest: ["Fishing vest", "낚시 조끼", "A snack in every pocket. The fish are quite safe.", "주머니마다 간식이 들었어요. 물고기는 안심해도 돼요."],
+    wetsuit: ["Diver's suit", "잠수복", "Paddy is waterproof already. This is just to be sure.", "털도 물에 안 젖지만, 혹시 모르니까요."],
+    dragonfly: ["Dragonfly", "잠자리", "It only stopped for a second. That was in March.", "잠깐 앉은 줄 알았는데, 벌써 몇 달째예요."],
+    tophat: ["Top hat", "신사 모자", "It holds exactly one joke.", "농담이 딱 하나 들어가요."],
+    partyhat: ["Party hat", "고깔모자", "Whose birthday is it? Doesn't matter.", "누구 생일이냐고요? 그건 중요하지 않아요."],
+    waistcoat: ["Showtime waistcoat", "무대 조끼", "The buttons are polished before every show.", "공연 전마다 단추를 반짝반짝 닦아요."],
+    sash: ["Sash of smiles", "웃음 어깨띠", "First prize for laughing, every single year.", "해마다 웃기 대회 일등이에요."],
+    butterfly: ["Butterfly", "나비", "It came for one joke and stayed for all of them.", "농담 하나 들으러 왔다가 눌러앉았어요."],
+    mic: ["Stage microphone", "무대 마이크", "As if Kiki needed one.", "사실 키키한테는 필요 없지만요."],
+    laurel: ["Runner's wreath", "승리의 월계관", "For those who run to win the crown that lasts for ever.", "영원히 시들지 않는 관을 바라보며 달려요."],
+    towel: ["Corner towel", "수건", "Round two starts right after a snack.", "간식 먹고 바로 2라운드예요."],
+    robe: ["Champion's robe", "챔피언 가운", "It goes swoosh. That is half the match.", "펄럭 소리가 나요. 그걸로 절반은 이긴 거예요."],
+    pouch: ["Spare pouch", "예비 주머니", "One pouch is never enough.", "주머니 하나로는 늘 모자라요."],
+    desertpea: ["Desert flower", "사막 꽃", "The first one after the rain.", "비가 온 뒤 제일 먼저 피었어요."],
+    plaster: ["Sticking plaster", "반창고", "You should see the punching bag.", "샌드백은 더 많이 다쳤어요."],
+    helmet: ["Bicycle helmet", "자전거 헬멧", "In spring, everybody needs one. Maggie knows why.", "봄이 오면 다들 써야 해요. 이유는 매기가 잘 알아요."],
+    spoon: ["Silver spoon necklace", "은수저 목걸이", "On loan from the museum.", "박물관에서 잠깐 빌려 왔어요."],
+    smock: ["Painter's smock", "화가 작업복", "The spots are part of the work.", "물감 자국까지 작품이에요."],
+    buttons: ["Button waistcoat", "단추 조끼", "Everybody is missing one button. Nobody knows why.", "다들 단추가 하나씩 없어졌대요. 이상한 일이지요."],
+    jewels: ["Jewel clip", "보석 핀", "Jasper, sapphire, emerald. Maggie knows all twelve by heart.", "벽옥, 남보석, 녹보석. 매기는 열두 보석을 다 외워요."],
+    ticket: ["Museum ticket", "박물관 입장권", "Admits one. Maggie checks it twice.", "한 분 입장이요. 매기가 두 번 확인해요."]
   };
   var OWN = { own: { dolphin: "#f2c743", wombat: "#8cc63a", turtle: "#f0507c", cockatoo: "#2f86d0", koala: "#a88dbd", platypus: "#1fb0a8", kookaburra: "#d2391f", kangaroo: "#fb7220", wallaby: "#f0b41e", magpie: "#bb2a22" },
-    necklace: "#f2938a", ring: "#e2342b", cap: "#7f946c", lamp: "#2fb7c6", garland: "#f0708f", sunhat: "#f0695a", binoculars: "#1f7f93", raincoat: "#d8322a", crown: "#fff3da", beanie: "#5ea6dc", boater: "#2456b8", lily: "#f59bb0", flyscarf: "#7db9e2", bell: "#cf3a24", bushhat: "#2f6b45", bandana: "#c8281f", bottlebrush: "#ee6a86", daisy: "#fffaf0", paperhat: "#a9cfe4", scarf: "#dfa02a" };
+    necklace: "#f2938a", ring: "#e2342b", cap: "#7f946c", lamp: "#2fb7c6", garland: "#f0708f", sunhat: "#f0695a", binoculars: "#1f7f93", raincoat: "#d8322a", crown: "#fff3da", beanie: "#5ea6dc", boater: "#2456b8", lily: "#f59bb0", flyscarf: "#7db9e2", bell: "#cf3a24", bushhat: "#2f6b45", bandana: "#c8281f", bottlebrush: "#ee6a86", daisy: "#fffaf0", paperhat: "#a9cfe4", scarf: "#dfa02a",
+    coral: "#f2776b", fishhat: "#f59042", net: "#4fbfa8", lifevest: "#ff8a34", starfish: "#ff8f6b", headphones: "#3d6fd1", clover: "#63b14b", key: "#c9453c", dungarees: "#5b86c4", builder: "#f6e04a", ladybird: "#ee4b3c", pencil: "#f6b63c", teacup: "#6fb7e0", watch: "#2f9c8d", apron: "#f7a8b8", satchel: "#c98a4e", pearl: "#f7b7c2", snail: "#f2a65a", star: "#3d5fa8", rollers: "#ee7fae", ruff: "#e2564c", jumper: "#3f5f96", sunflower: "#ffc531", comb: "#f291b8", moon: "#f7d46a", pillow: "#7f93d6", blanket: "#5b86b8", pyjamas: "#a9c8f0", gumflower: "#ff7f8e", sign: "#4c78c4", duck: "#f8cd35", stones: "#8a5a34", whistle: "#e0493b", fishvest: "#b9a36c", wetsuit: "#22b8a6", dragonfly: "#2aa7c9", tophat: "#d8453a", partyhat: "#4aa3df", waistcoat: "#7d4fb0", sash: "#f8c640", butterfly: "#ff9f43", mic: "#3a4050", laurel: "#8fae45", towel: "#3f8fd6", robe: "#d9443c", pouch: "#57b38c", desertpea: "#f0413a", plaster: "#f7c9a0", helmet: "#36a3d9", spoon: "#2f8fa8", smock: "#f6ead6", buttons: "#3f8f94", jewels: "#3f74d8", ticket: "#ffe3a6" };
   var DYE = { sky: "#4aa8ec", mint: "#4fcfa0", sun: "#f7c531", coral: "#f4695c", rose: "#f291b8", lav: "#9d84d8", navy: "#33508f", cream: "#f6ead6" };
   var COLOUR = { own: ["Its own colour", "원래 색"], sky: ["Sky blue", "하늘색"], mint: ["Mint", "민트색"], sun: ["Sunny yellow", "노란색"], coral: ["Coral", "산호색"], rose: ["Rose pink", "분홍색"], lav: ["Lavender", "연보라색"], navy: ["Navy", "남색"], cream: ["Cream", "크림색"] };
   /* v2.411.0: paint for what they ride (the owner: "custom colours on the vehicles should be purchaseable"). Its colours: shells.js, PAINTS */
@@ -193,6 +250,11 @@
   function top(){ return C.wearing(who, look()).map(function(q){ return q[0]; }).pop(); }
   function kept(){ return (T.house().worn || {})[who] || {}; }
   function hold(p, c){ pick.wardrobe = p; pick.col = c || lastCol(p); }
+  // v2.547.0: with eight for each, the wardrobe goes by where a piece sits. Whoever has no ears to see has a "side" of the head
+  var NO_EARS = { dolphin: 1, turtle: 1, cockatoo: 1, kookaburra: 1, magpie: 1 };
+  function spotOf(p){ return C.at(who, p) || "head"; }
+  function wornAt(pl){ return C.wearing(who, look()).reduce(function(c, q){ return spotOf(q[0]) === pl ? q[0] : c; }, ""); }
+  function inPlace(pl){ return ["own"].concat(C.pieces(who)).filter(function(p){ return spotOf(p) === pl; }); }
   function mineP(p){ return p === "own" || T.owned("a-" + who + "-" + p); }
   function tried(p, c){      // the character with that piece on, beside what it wears anyway
     var w = C.dress(kept(), who, p, c === "own" ? "" : c), l = { eye: look().eye || "", col: w.col ? "c-" + who + "-" + w.col : "" };
@@ -210,7 +272,7 @@
 
   // ── What stands in the room now: what is being tried ──
   function scene(){
-    var f = furn(), g = tab === "garage" && !f, x = { close: tab === "wardrobe" || tab === "badges" };
+    var f = furn(), g = tab === "garage" && !f, x = { close: tab === "wardrobe" || tab === "badges", low: tab === "wardrobe" && spotOf(pick.wardrobe) === "body", side: tab === "wardrobe" && spotOf(pick.wardrobe) === "ear" };
     if (g){ x.ride = pick.garage; x.paint = C.PAINTS[pick.paint] || ""; } if (f){ x.home = home(pick.thing); x.at = pick.thing ? placeOf(pick.thing) : ""; x.fresh = pick.thing; } if (tab === "wardrobe") x.look = tried(pick.wardrobe, pick.col);
     return TPGarage.scene(who, x);      // the same as on Home, but for what is being tried (garage-room.js)
   }
@@ -285,6 +347,11 @@
       return '<button type="button" class="hs-dot' + (k === on ? " on" : "") + '" role="option" aria-selected="' + (k === on) + '" data-hs-col="' + k + '" aria-label="' + esc(called(k) + (has(k) ? "" : ", " + T.amount(cost))) + '" title="' + esc(called(k)) + '"><i style="background:' + colour(k) + '"></i>' + (has(k) ? "" : T.icon()) + "</button>"; }).join("") + "</div>";
   }
   function small(ride, coat){ return "assets/house/" + (coat === "own" ? who + "-" + ride : "paint/" + (ride === "car" ? who + "-" : "") + ride + "-" + coat) + ".webp"; }
+  function placesHTML(on){
+    return '<div class="tp-seg wide hs-places" role="tablist" aria-label="' + esc(t("where")) + '">' + C.places(who).map(function(pl){
+      var side = pl === "ear" && NO_EARS[who], w = wornAt(pl);
+      return '<button type="button" role="tab" aria-selected="' + (pl === on) + '" class="' + (pl === on ? "active" : "") + '" data-hs-place="' + pl + '" aria-label="' + esc(t(side ? "sideL" : pl) + (w ? ", " + t("onHere") : "")) + '">' + esc(t(side ? "side" : pl)) + (w ? '<i class="hs-wears"></i>' : "") + "</button>"; }).join("") + "</div>";
+  }
   function costHTML(n){ return T.icon() + T.fmt(n); }
   function bodyHTML(){
     if (tab === "shells") return '<div class="hs-roll"><div class="hs-day" data-shells-day></div><h2 class="hs-how">' + esc(t("howT")) + "</h2>" + T.howHTML() + "</div>";
@@ -315,7 +382,7 @@
   function shopHTML(){
     var g = tab === "garage", on = pick[tab], it = item(), owned = !it || T.owned(it), worn = g ? on === wornRide() && pick.paint === paintOn(on) : pick.col === wornCol(on), cost = C.price(it), h;
     h = g ? cards(RIDES, on, function(k){ return '<img src="' + small(k, k === on ? pick.paint : paintOn(k)) + '" alt="" width="130" height="95">'; }, function(k){ return t(k); }, function(k){ return k === wornRide() ? esc(t("on")) : k === "car" || T.owned("v-" + k) ? esc(t("yours")) : costHTML(C.price("v-" + k)); })
-          : cards(["own"].concat(C.pieces(who)), on, function(k){ return '<img class="round" src="' + avatarSrc({ avatarId: who, look: tried(k, k === on ? pick.col : lastCol(k)) }) + '" alt="" width="74" height="74">'; },
+          : placesHTML(spotOf(on)) + cards(inPlace(spotOf(on)), on, function(k){ return '<img class="round" src="' + avatarSrc({ avatarId: who, look: tried(k, k === on ? pick.col : lastCol(k)) }) + '" alt="" width="74" height="74">'; },
               pieceName, function(k){ return wornCol(k) ? esc(t("onWear")) : mineP(k) ? esc(t("yours")) : costHTML(C.price("a-" + who + "-" + k)); });
     var lv = g && C.RIDES[on] ? C.RIDES[on].level : "";
     h += '<div class="hs-info" aria-live="polite"><h2>' + esc(g ? t(on) : pieceName(on)) + (!g && pick.col !== "own" ? " <small>" + esc(l(COLOUR[pick.col])) + "</small>" : g && pick.paint !== "own" ? " <small>" + esc(l(COAT[pick.paint])) + "</small>" : "") + (lv ? ' <span class="hs-tag ' + lv + '">' + esc(t(lv)) + "</span>" : "") + "</h2>";
@@ -344,15 +411,15 @@
     var cb = $("hsChange"), ct = RRG.ic("users") + "<span>" + esc(t("change")) + "</span>"; if (cb._h !== ct){ cb._h = ct; cb.innerHTML = ct; }
     var tabs = ["garage", "wardrobe", "badges", "shells"].map(function(k){ return '<button type="button" role="tab" aria-selected="' + (k === tab) + '" class="' + (k === tab ? "active" : "") + '" data-hs-tab="' + k + '">' + esc(t(k)) + "</button>"; }).join("");
     if ($("hsTabs")._h !== tabs){ $("hsTabs")._h = tabs; $("hsTabs").innerHTML = tabs; }
-    var html = bodyHTML(), b = $("hsBody"), f = document.activeElement, keep = f && b.contains(f) ? f.getAttribute("data-hs-pick") || f.getAttribute("data-hs-col") || f.getAttribute("data-hs") || f.getAttribute("data-sh-act") : "";
+    var html = bodyHTML(), b = $("hsBody"), f = document.activeElement, keep = f && b.contains(f) ? f.getAttribute("data-hs-pick") || f.getAttribute("data-hs-place") || f.getAttribute("data-hs-col") || f.getAttribute("data-hs") || f.getAttribute("data-sh-act") : "";
     if (painted !== html){
-      var sh = b.querySelector(".hs-shelf"), at = sh && sh._tab === tab ? sh.scrollLeft : null, list = b.querySelector(".hs-roll"), down = list && b._of === tab + part ? [list.scrollTop, b.scrollTop] : [0, 0]; b._of = tab + part;
+      var sh = b.querySelector(".hs-shelf"), at = sh && sh._tab === tab + (tab === "wardrobe" ? spotOf(pick.wardrobe) : "") ? sh.scrollLeft : null, list = b.querySelector(".hs-roll"), down = list && b._of === tab + part ? [list.scrollTop, b.scrollTop] : [0, 0]; b._of = tab + part;
       painted = html; b.innerHTML = html; if (tab === "shells") T.repaint(); sh = b.querySelector(".hs-shelf");
-      if (sh){ sh._tab = tab; if (window.TPRow) TPRow.mind(sh, { on: ".on", all: 84, min: 92 }); var c = sh.querySelector(".on"); var mid = c ? c.offsetLeft - sh.clientWidth / 2 + c.offsetWidth / 2 : 0;
-        var of_ = tab + part + (c ? c.getAttribute("data-hs-pick") : ""), other = b._on !== of_; b._on = of_;      // painted again for another reason: the row stays where it was pushed
+      if (sh){ sh._tab = tab + (tab === "wardrobe" ? spotOf(pick.wardrobe) : ""); if (window.TPRow) TPRow.mind(sh, { on: ".on", all: 84, min: 92 }); var c = sh.querySelector(".on"); var mid = c ? c.offsetLeft - sh.clientWidth / 2 + c.offsetWidth / 2 : 0;
+        var of_ = sh._tab + part + (c ? c.getAttribute("data-hs-pick") : ""), other = b._on !== of_; b._on = of_;      // painted again for another reason: the row stays where it was pushed
         sh.scrollLeft = at != null ? at : mid; if (at != null && other) sh.scrollTo({ left: mid, behavior: calm() ? "auto" : "smooth" }); }
       if ((list = b.querySelector(".hs-roll"))){ list.scrollTop = down[0]; b.scrollTop = down[1]; var on = list.querySelector(".hs-card.on"); if (on && list.scrollHeight > list.clientHeight + 4){ var y = on.offsetTop, far = y + on.offsetHeight - list.clientHeight; if (list.scrollTop > y || list.scrollTop < far) list.scrollTo({ top: Math.max(0, y - (list.clientHeight - on.offsetHeight) / 2), behavior: calm() || !down[0] ? "auto" : "smooth" }); } }
-      if (keep){ var n2 = b.querySelector('[data-hs-pick="' + keep + '"]') || b.querySelector('[data-hs-col="' + keep + '"]') || b.querySelector('[data-hs="' + keep + '"]') || b.querySelector('[data-sh-act="' + keep + '"]') || b.querySelector(".hs-go button:not(:disabled)"); if (n2) n2.focus({ preventScroll: true }); }
+      if (keep){ var n2 = b.querySelector('[data-hs-pick="' + keep + '"]') || b.querySelector('[data-hs-place="' + keep + '"]') || b.querySelector('[data-hs-col="' + keep + '"]') || b.querySelector('[data-hs="' + keep + '"]') || b.querySelector('[data-sh-act="' + keep + '"]') || b.querySelector(".hs-go button:not(:disabled)"); if (n2) n2.focus({ preventScroll: true }); }
     }
     if (tab === "badges" && $("hsBadges")){ var a = RRG.achievementsHTML(RRG.achievements); if ($("hsBadges")._h !== a){ $("hsBadges")._h = a; $("hsBadges").innerHTML = a; if (RRG.enhanceAchievements) RRG.enhanceAchievements($("hsBadges")); } }
     show(); open(); music();
@@ -399,6 +466,7 @@
     var q = function(s){ return ev.target.closest && ev.target.closest(s); }, b;
     if ((b = q("[data-hs-tab]"))){ tab = b.getAttribute("data-hs-tab"); asking = said = ""; roll(wornRide()); hold(top()); paint(); return; }
     if ((b = q("[data-hs-part]"))){ part = b.getAttribute("data-hs-part"); asking = said = ""; pick.thing = ""; roll(wornRide()); paint(); return; }
+    if ((b = q("[data-hs-place]"))){ var pl = b.getAttribute("data-hs-place"); if (pl !== spotOf(pick.wardrobe)){ hold(wornAt(pl) || inPlace(pl)[0]); asking = said = ""; paint(); } return; }
     if ((b = q("[data-hs-col]"))){ pick[tab === "garage" ? "paint" : "col"] = b.getAttribute("data-hs-col"); asking = said = ""; paint(); return; }
     if ((b = q("[data-hs-pick]"))){
       var k = b.getAttribute("data-hs-pick"), other = pick[tab] !== k;

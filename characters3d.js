@@ -6,8 +6,8 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn, dyeOf, needs } from './characters3d-own.js?v=11';
-import { Coat, HAIR } from './characters3d-fur.js?v=3';
+import { putOn, dyeOf, needs } from './characters3d-own.js?v=12';
+import { Coat, HAIR } from './characters3d-fur.js?v=4';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
 /* the site's avatar ids */
@@ -136,7 +136,7 @@ export const REACTIONS = {
 
 /* ---------- files ---------- */
 const BASE = new URL('./characters3d/', import.meta.url).href;
-const version = '?v=9'; // raise this number whenever a file in characters3d/ changes
+const version = '?v=10'; // raise this number whenever a file in characters3d/ changes
 /* files are stored squeezed (.glb.gz); a browser that can't unsqueeze them takes the plain one */
 const SQUEEZED = typeof DecompressionStream === 'function';
 function bytes(key) {
@@ -149,6 +149,8 @@ function bytes(key) {
 }
 /* only brings the files into the browser's own store, without making anything
    from them: safe while somebody types. The podium asks for its larger models so. */
+/* the same for what people wear: looks as they stand beside a seat */
+export const bring = (looks, light) => Promise.all((looks || []).filter(Boolean).map(l => needs(l, light))).then(() => true, () => false);
 export function prefetch(id, light) {
   const key = (CHARACTER_IDS.includes(id) ? id : AVATAR_TO_CHARACTER[id] || 'finn') + (light ? '-lite' : ''), get = u => fetch(BASE + key + u + version).then(r => r.arrayBuffer());
   return Promise.all([get(SQUEEZED ? '.glb.gz' : '.glb'), get('.webp')]).then(() => true, () => false);
@@ -390,7 +392,7 @@ class Character {
   lookAt(v) { this.lookTarget = v ? v.clone() : null; return this; }
   wear(obj, socket) { (this.sockets[socket] || this.bones[socket] || this.root).add(obj); if (this.coat) { this.coat.on.push(obj); this.coat.stale = true; } return obj; }
   /* what is worn makes way where a game's clothes sit on the same spot. spots: a list of 'head', 'ear', 'neck', or the very pieces */
-  stepAside(spots) { for (const q of [this.own, ...this.acc]) if (q) q.visible = !spots.includes(q.userData.spot) && !spots.includes(q); if (this.coat) this.coat.stale = true; return this; }
+  stepAside(spots) { for (const q of [this.own, ...this.acc]) if (q) { q.visible = !spots.includes(q.userData.spot) && !spots.includes(q); if (q.userData.crest) this.bones.crest.scale.setScalar(q.visible ? q.userData.crest : 1); } if (this.coat) this.coat.stale = true; return this; }
   /* a fitted garment: the body's own surface, pushed out by `offset`, wherever keep(x, y, z, bone) is true.
      It bends with the body and needs no fitting. */
   garment(keep, offset, material) {
@@ -458,6 +460,7 @@ class Character {
       if (B['fingers' + s]) this.curl(s, c, pt, g);
       if (B['fan1' + s]) this.fan(s, b['fan' + s] * (1 - held), g, t, an, w, held ? mix(1, this.palm(s).fold, held) : 1);
     }
+    if (this.acc.some(q => q.userData.thick)) { const on = !!this.straps && this.straps.some(m => m.userData.cloth); if (on !== !!this.inside) { this.inside = on; for (const q of this.acc) if (q.userData.thick && !q.userData.legs) q.visible = !on; if (this.coat) this.coat.stale = true; } }      // under a flying jacket
     for (const q of [this.own, ...this.acc]) if (q && q.userData.spot === 'neck') { const u = q.userData, k = this.straps && this.straps.some(m => m.userData.cloth) ? u.place === 'body' ? 1.34 : 1.17 : 1; if (!u.size) u.size = q.scale.clone(); if (u.over !== k) { u.over = k; q.scale.set(u.size.x * k, u.size.y, u.size.z * k); } } // what goes round a neck lies over a jacket's collar
     /* legs, ears, tail */
     for (const s of ['L', 'R']) { const g = s === 'L' ? 1 : -1, L = B['leg' + s], Ft = B['foot' + s]; if (L) { const lg = -(sit * (info.sitLeg ?? 1.35)) - (s === 'L' ? b.legL : b.legR) - legK * .35; L.rotation.set(lg, sit * .22 * g, sit * .10 * g); if (Ft) Ft.rotation.x = sit * (info.sitFoot ?? .1) + legK * .5; }
@@ -618,6 +621,6 @@ class Character {
         look: what the player wears ({ col: 'c-koala-sky', eye: 'hazel' }, shells.js); one that isn't this character's is left out } */
 export async function loadCharacter(id, o = {}) {
   id = AVATAR_TO_CHARACTER[id] || id; if (!CHARACTER_IDS.includes(id)) id = CHARACTER_IDS[0];
-  const e = fetchModel(id, o.detail === 'light'); e.users++;
-  try { const m = await e.ready; await needs(o.look); return new Character(e, m, o); } catch (x) { e.users--; throw x; }
+  const light = o.detail === 'light', e = fetchModel(id, light); e.users++;
+  try { const m = await e.ready; await needs(o.look, light); return new Character(e, m, o); } catch (x) { e.users--; throw x; }
 }

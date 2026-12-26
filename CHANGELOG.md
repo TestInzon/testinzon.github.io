@@ -14,6 +14,33 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐨 [2.547.0] — 2026-12-26 AEDT — Fifty-four more accessories: two for every place, for everybody
+
+- **Asked by:** the owner, 26 Dec 2026: "we better ensure that everyone has the
+  same amount of available accessories to purchase", "maybe we can give
+  everyone at least 2 accessories per category?"
+- Nine characters have eight to choose from: two for the head, the neck, the
+  body and the ear (beside the head for those who have no ears to see). Wally
+  keeps two until there is a new character sheet. 120 shells each, as before.
+- All 54 are built in Blender: small files that are only fetched when somebody
+  wears them, a light one for races and phones. In five colours each, small and
+  large, like the first twenty, and worn together one for each place.
+- The wardrobe goes by place now: Head, Neck, Body, Ear. A dot shows where
+  something is worn, and the character turns or steps back to show it.
+- Straps, sashes and necklaces go over the shoulders, beside the neck, never
+  under an arm or through it.
+- Clothes lie under necklaces and scarves, and under the glider's jacket. At
+  Impostor's table hands stay clear of a necklace they can't reach round.
+- Paddy's forehead no longer keeps the shadow of goggles that aren't worn.
+- The close look at a face knows how far each new hat reaches.
+- The wardrobe shows Maggie's paper hat as it is worn, folded, with its brim.
+- Shells: everything in the wardrobe costs 8,880 (it was 2,400).
+- No Firebase change. Revert point: v2.546.0.
+- Impostor's glasses lie on the skin, and what is pinned beside the head sits
+  on their arms, as with real ones.
+- **Checks:** tests/check-v23590.js fails when a character has fewer than two
+  for a place, or when the numbers differ. Real phones unchecked.
+
 ## 🎨 [2.546.0] — 2026-12-26 AEDT — Impostor's speaker clear of the clue box, and the music lines whole
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). Found by us in a round on Test, after the sweep in 2.539.0. No Firebase change.

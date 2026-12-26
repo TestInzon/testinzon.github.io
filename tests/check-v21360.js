@@ -29,7 +29,7 @@ TEN.forEach(id => ["", "-lite"].forEach(l => {
   l ? light += gz.length + pic.length : full += gz.length + pic.length;
 }));
 check("all ten light ones stay under 1.1 MB, all ten full ones under 3 MB (" + (light >> 10) + " and " + (full >> 10) + " KB)", light < 1.1 * 1048576 && full < 3 * 1048576);
-check("no other animal is in the folder", fs.readdirSync(dir).every(f => TEN.includes(f.split(/[-.]/)[0]) || ["fit.json", "API.md"].includes(f)));
+check("no other animal is in the folder", fs.readdirSync(dir).every(f => TEN.includes(f.split(/[-.]/)[0]) || ["fit.json", "API.md", "wear"].includes(f)));
 
 // ── no seams, no loose pieces (the first round had a jagged ring round Finn's neck and tails that hung in the air) ──
 function skin(glb){

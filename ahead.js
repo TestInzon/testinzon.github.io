@@ -185,9 +185,10 @@
   }
   function clips(l){ if (window.TPSfx && TPSfx.preloadClips) TPSfx.preloadClips(l); }
   /* the files alone: the characters for the podium are made between rounds, as before */
-  function podium(ids){ if (window.Podium3D && ids.length > 1) once("podium " + ids.join(), function(){ Podium3D.warm(ids, function(){ return false; }); }); }
+  function podium(ids, looks){ if (window.Podium3D && ids.length > 1) once("podium " + ids.join() + JSON.stringify(looks), function(){ Podium3D.warm(ids, function(){ return false; }, looks); }); }
+  function looks(room){ var p = room.players || {}; return Object.keys(p).sort().map(function(k){ return p[k].look || null; }); }      // v2.547.0: what each wears is a file of its own
   /* somebody here wears an accessory of the other thirteen: the file they are in, before the match (its address: characters3d-own.js) */
-  function worn(room){ var p = (room && room.players) || {}; if (Object.keys(p).some(function(k){ return p[k].look && p[k].look.acc && Object.keys(p[k].look.acc).length; })) once("worn", function(){ add(["characters3d-more.js?v=7"]); }); }
+  function worn(room){ var p = (room && room.players) || {}; if (Object.keys(p).some(function(k){ return p[k].look && p[k].look.acc && Object.keys(p[k].look.acc).length; })) once("worn", function(){ add(["characters3d-more.js?v=8"]); }); }
   function faces(room){ var p = room.players || {}; return Object.keys(p).sort().map(function(k){ return p[k].avatarId; }); }
   /* the track's own world, where the race is drawn in 3D: on a busy device the race asked for it only as the match began */
   function ground(id){ var R = window.Race3D, k = window.RaceTrack && RaceTrack.now(); return R && R.ok && R.want && k && k.id === id ? Promise.resolve(R.want(id, k.from, k.to)).then(function(){ return []; }) : []; }
@@ -201,7 +202,7 @@
     if (of === "stamp" && window.StampCine && StampCine.fetch) once("film", function(){ StampCine.fetch(add); });
     /* with others: the podium's scripts and sounds, whoever stands on it; then its characters, once the room has settled */
     if ((mpState.enabled || room) && window.Podium3D && Podium3D.ok()) once("stand", function(){ add(function(){ var map = readMap(); return imports("podium3d-scene.js" + VER, map).then(function(){ return imports("podium3d-places.js" + VER, map); }).then(function(){ clips(["roll", "boom", "fanfare", "cheer"]); }); }); });
-    if (room && room.status === "lobby") podium(faces(room));
+    if (room && room.status === "lobby") podium(faces(room), looks(room));
     if (window.Podium3D && Podium3D.ok()) worn(room);
     badges(of);
     if (window.TPMusic && !track) once("last", function(){ TPMusic.ready(of, "last"); });   // Race Day has a version for every track: it comes with the place
@@ -213,7 +214,7 @@
     if (!room || room.status !== "lobby") return;
     if (window.Imp3D && Imp3D.ahead) Imp3D.ahead(room);
     if (window.ImpNarrator && ImpNarrator.ahead) ImpNarrator.ahead(room);
-    badges("impostor"); podium(faces(room)); if (window.Podium3D && Podium3D.ok()) worn(room); once("podium", function(){ if (window.Podium3D && Podium3D.ok()) add(function(){ return imports("podium3d-impostor.js" + VER, map).then(function(){ return imports("podium3d-side.js" + VER, map); }); }); });
+    badges("impostor"); podium(faces(room), looks(room)); if (window.Podium3D && Podium3D.ok()) worn(room); once("podium", function(){ if (window.Podium3D && Podium3D.ok()) add(function(){ return imports("podium3d-impostor.js" + VER, map).then(function(){ return imports("podium3d-side.js" + VER, map); }); }); });
   }
   function readMap(){ var e = document.querySelector('script[type="importmap"]'), map = {}; if (e) try { var q = JSON.parse(e.textContent).imports; Object.keys(q).forEach(function(k){ map[full(k)] = full(q[k]); }); } catch(x){} return map; }
   function roomNow(){ return typeof impState !== "undefined" ? impState.room : mpState.active ? mpState.room : window.TPAlone ? TPAlone.crowd() : null; }

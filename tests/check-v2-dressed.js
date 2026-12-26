@@ -43,7 +43,7 @@ const WEARS = { dolphin: "finn", wombat: "wommy", turtle: "lumi", cockatoo: "kok
         const [C] = await cast([ORDER.indexOf(id)], true, [look(id, set, off)]); C.root.removeFromParent(); for (const b of Object.values(C.bones)) { b.quaternion.identity(); b.scale.setScalar(1); b.position.copy(b.userData.rest); } C.root.updateMatrixWorld(true);
         const worn = [C.own, ...C.acc].filter(Boolean), sig = worn.map(q => q.children.map(m => m.geometry.uuid).join()).join(); if (seen.has(sig)) { C.dispose(); continue; } seen.add(sig); looks++;
         const before = new Set(); C.root.traverse(o => before.add(o)); const made = dress(C, place, { light: true, cloth: new THREE.MeshStandardMaterial({ vertexColors: true }) }); C.root.updateMatrixWorld(true);
-        const kept = worn.filter(q => q.visible), n = id + " " + (set.join("+") || "as they are"), solid = [], cloth = []; C.root.traverseVisible(o => { if (o.isMesh && !before.has(o)) (o.isSkinnedMesh ? cloth : solid).push(o); });
+        const kept = worn.filter(q => q.visible), n = id + " " + (set.join("+") || "as they are"), solid = [], cloth = []; C.root.traverseVisible(o => { if (o.isMesh && !before.has(o) && !o.userData.under) (o.isSkinnedMesh ? cloth : solid).push(o); });  // under: the thin arms of glasses lie on the skin, and what is pinned there sits on them, as with real ones
         if (worn.length && !kept.length) bare.push(n); if (C.acc.length && !C.acc.some(q => q.visible)) lost.push(n);
         const S = solid.flatMap(m => faces(m, spot)), skin = nearest([C.mesh]), top = cloth.length && nearest(cloth);
         for (const q of kept) {

@@ -64,9 +64,10 @@ var rest = function(){ return new Promise(function(go){ if (window.requestIdleCa
 /* Getting ready must never slow anybody's typing (v2.143.0). So while a round
    is on, only the files are brought in; the characters are made between rounds
    and on the results page, one at a time, whenever `free` says nobody types. */
-function warm(ids, free){
+function warm(ids, free, looks){
   if (!ok() || !ids || ids.length < 2) return;
-  var d = detail(ids.length), todo = ids.filter(function(id, i){ return ids.indexOf(id) === i && warmed[d + id] !== 2; });
+  var d = detail(ids.length); if (looks) load().then(function(m){ return m[2].bring(looks, d === "light"); }).catch(function(){});      // v2.547.0: what they wear, too
+  var todo = ids.filter(function(id, i){ return ids.indexOf(id) === i && warmed[d + id] !== 2; });
   if (!todo.length || warming) return;
   warming = true;
   var S = sfx(); if (S && S.preloadClips) S.preloadClips(["roll", "boom", "fanfare", "cheer", "i3-win-end"]);
@@ -85,7 +86,7 @@ function warmRoom(){
   var typing = function(){ return !stage || stage.dataset.stage === "round"; };
   // the first seconds of a match belong to the start itself
   since = since || Date.now(); if (Date.now() - since < 6000) return;
-  var p = room.players || {}; warm(Object.keys(p).map(function(k){ return p[k].avatarId; }), function(){ return !typing(); });
+  var p = room.players || {}; warm(Object.keys(p).map(function(k){ return p[k].avatarId; }), function(){ return !typing(); }, Object.keys(p).map(function(k){ return p[k].look; }));
 }
 var warming = false, since = 0;
 var keep = [];   // holds the files in memory until the podium has used them

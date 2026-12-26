@@ -69,10 +69,20 @@
   /* The accessories (v2.359.0, the owner: "allow them to have multiple accessories because some accessories take up only
      a portion of their face", "by code rather than me getting every combination possible"). Each has a place, and a
      place holds one: what sits on another place stays on. What a character always had comes back when nothing else
-     is on it. In 3D they are in characters3d-more.js, in the pictures avatars/wear/. */
-  var ACC = { dolphin: { necklace: "neck", ring: "neck" }, wombat: { cap: "head", lamp: "head" }, turtle: { garland: "neck", sunhat: "head" }, cockatoo: { binoculars: "neck", raincoat: "body" }, koala: { crown: "head", beanie: "head" },
-    platypus: { boater: "head", lily: "ear" }, kookaburra: { flyscarf: "neck", bell: "neck" }, kangaroo: { bushhat: "head", bandana: "neck" }, wallaby: { bottlebrush: "head", daisy: "neck" }, magpie: { paperhat: "head", scarf: "neck" } };
-  var OWN_AT = { dolphin: "neck", wombat: "ear", turtle: "ear", cockatoo: "neck", kookaburra: "neck" }, PLACES = ["body", "neck", "head", "ear"];
+     is on it. In 3D they are in characters3d-more.js and characters3d-wear.js, in the pictures avatars/wear/. */
+  // v2.547.0, the owner: "maybe we can give everyone at least 2 accessories per category?" (Wally waits for a new character sheet.)
+  var ACC = {
+    dolphin: { coral: "head", fishhat: "head", necklace: "neck", ring: "neck", net: "body", lifevest: "body", starfish: "ear", headphones: "ear" },
+    wombat: { cap: "head", lamp: "head", clover: "neck", key: "neck", dungarees: "body", builder: "body", ladybird: "ear", pencil: "ear" },
+    turtle: { sunhat: "head", teacup: "head", garland: "neck", watch: "neck", apron: "body", satchel: "body", pearl: "ear", snail: "ear" },
+    cockatoo: { star: "head", rollers: "head", binoculars: "neck", ruff: "neck", raincoat: "body", jumper: "body", sunflower: "ear", comb: "ear" },
+    koala: { crown: "head", beanie: "head", moon: "neck", pillow: "neck", blanket: "body", pyjamas: "body", gumflower: "ear", sign: "ear" },
+    platypus: { boater: "head", duck: "head", stones: "neck", whistle: "neck", fishvest: "body", wetsuit: "body", lily: "ear", dragonfly: "ear" },
+    kookaburra: { tophat: "head", partyhat: "head", flyscarf: "neck", bell: "neck", waistcoat: "body", sash: "body", butterfly: "ear", mic: "ear" },
+    kangaroo: { bushhat: "head", laurel: "head", bandana: "neck", towel: "neck", robe: "body", pouch: "body", desertpea: "ear", plaster: "ear" },
+    wallaby: { bottlebrush: "head", daisy: "neck" },
+    magpie: { paperhat: "head", helmet: "head", scarf: "neck", spoon: "neck", smock: "body", buttons: "body", jewels: "ear", ticket: "ear" } };
+  var OWN_AT = { dolphin: "neck", wombat: "ear", turtle: "ear", cockatoo: "neck", kookaburra: "neck" }, PLACES = ["body", "neck", "head", "ear"], SHOWN = ["head", "neck", "body", "ear"];      // from the inside out; and as the wardrobe has them
   var CLASH = { platypus: ["own", "lily"], cockatoo: ["own", "raincoat"] };      // two places, and still one in the other's way
   function at(id, p){ return p === "own" ? OWN_AT[id] || "head" : (ACC[id] || {})[p] || ""; }
   function apart(id, p, q){ var c = CLASH[id] || []; return at(id, p) !== at(id, q) && !(c.indexOf(p) >= 0 && c.indexOf(q) >= 0); }
@@ -413,7 +423,7 @@
     if (have.length && rand() < .75){
       var worn = function(p){ return all.filter(function(q){ return q.avatarId === id && ((q.look || {}).acc || {})["a-" + id + "-" + p]; }).length; }, first = have.sort(function(a, b){ return worn(a) - worn(b) || rand() - .5; })[0];
       w = dress(w, id, first, dye()); if (rand() < .4) w = undress(w, id, "own");
-      have.forEach(function(p){ if (p !== first && apart(id, p, first) && rand() < .5) w = dress(w, id, p, dye()); });
+      have.forEach(function(p){ if (p !== first && apart(id, p, first) && Object.keys(w.acc).length < 2 && rand() < .2) w = dress(w, id, p, dye()); });      // two at most, so a full room stays quick to fetch
     }
     if (rand() < .4) w.col = any(COLS[id] || [""]);
     if (w.col) look.col = "c-" + id + "-" + w.col;
@@ -437,14 +447,14 @@
     return out.map(function(f){ return "avatars" + "/" + f + ".webp"; });
   }
 
-  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, botLook: botLook, mayTry: mayTry, giveTest: giveTest, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, homeOf: homeOf, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
+  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, botLook: botLook, mayTry: mayTry, giveTest: giveTest, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, homeOf: homeOf, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   /* Two pieces, or another than the usual one: such a face is put together here, once, from the pictures in
      avatars/wear/ (the bare character, each piece in each colour, each colour of eyes), and kept on this device. Until it
      is there the <img> asks for an address that ends in #wear=..., which shells.css keeps unseen: never a bare head. */
   root.TPWear = (function(){
-    var FACE_KEEP = "tp_face|3|", MOST = 40, V = "?v=3", known = {}, asked = {};
+    var FACE_KEEP = "tp_face|3|", MOST = 40, V = "?v=4", known = {}, asked = {};
     function get(k){ try { return localStorage.getItem(FACE_KEEP + k); } catch(e){ return null; } }
     function put(k, v){
       for (var tries = 0; tries < 3; tries++) try {

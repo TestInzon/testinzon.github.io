@@ -32,7 +32,8 @@ function points(C, list) {
     }
   };
   for (const root of list) {
-    if (!root || !root.visible || !root.parent) continue; const M = new THREE.Matrix4(); let b = root;
+    if (!root || !root.visible || !root.parent) continue; for (const k of root.children) if (k.isSkinnedMesh) add(k.geometry, m.makeScale(2.2, 2.2, 2.2).clone());      // cloth from My house that follows the skin (v2.409.0)
+    const M = new THREE.Matrix4(); let b = root;
     for (; b && !b.isBone; b = b.parent) { b.updateMatrix(); M.premultiply(b.matrix); }
     if (!b || /^(hand|fore|arm|fingers|index|thumb|leg|foot|tail)/.test(b.name)) continue;
     w.set(0, 0, 0); for (let n = b; n && n.isBone; n = n.parent) w.add(n.userData.rest); M.premultiply(m.makeTranslation(w.x, w.y, w.z));

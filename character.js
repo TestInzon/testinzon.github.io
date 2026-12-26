@@ -74,7 +74,14 @@ window.TPCharacter = (function(){
   // Wally's ears and the outer fur of Koda's may run out of the frame, or their faces would stay small. Then what pieces reach beyond the head.
   // A new head or piece: python3 tools/close.py measures it, tests/check-v2-close.js says where one is missing (a hat that is, is shown with room to spare).
   var HEAD = { dolphin: [158, 154, 610, 598], wombat: [146, 194, 614, 612], turtle: [166, 194, 600, 590], cockatoo: [196, 140, 625, 621], koala: [88, 198, 676, 590], platypus: [148, 160, 625, 561], kookaburra: [166, 142, 598, 600], kangaroo: [140, 172, 640, 654], wallaby: [122, 132, 646, 607], magpie: [160, 208, 608, 606] };
-  var WORN = { "wombat-own": [478, 214, 616], "wombat-cap": [258, 128, 516], "wombat-lamp": [180, 230, 580], "turtle-own": [380, 194, 662], "turtle-sunhat": [104, 94, 662], "koala-own": [88, 116, 676], "koala-beanie": [88, 0, 690], "koala-crown": [122, 78, 688], "platypus-own": [180, 160, 620], "platypus-boater": [140, 146, 630], "platypus-lily": [370, 140, 622], "kangaroo-own": [184, 284, 580], "kangaroo-bushhat": [68, 160, 696], "wallaby-own": [434, 144, 664], "wallaby-bottlebrush": [220, 110, 564], "magpie-own": [202, 118, 624], "magpie-paperhat": [190, 17, 594] };
+  var WORN = { "dolphin-coral": [183, 146, 585], "dolphin-fishhat": [131, 138, 636], "dolphin-headphones": [130, 321, 638], "dolphin-starfish": [481, 263, 579], "wombat-cap": [289, 130, 478], "wombat-ladybird": [496, 186, 586],
+    "wombat-lamp": [180, 238, 578], "wombat-own": [498, 231, 617], "wombat-pencil": [501, 246, 610], "turtle-own": [481, 198, 660], "turtle-pearl": [472, 272, 587], "turtle-snail": [514, 302, 608],
+    "turtle-sunhat": [103, 96, 661], "turtle-teacup": [251, 83, 500], "cockatoo-comb": [497, 343, 560], "cockatoo-rollers": [235, 261, 542], "cockatoo-star": [206, 270, 566], "cockatoo-sunflower": [481, 351, 564],
+    "koala-beanie": [84, 0, 659], "koala-crown": [138, 81, 623], "koala-gumflower": [575, 351, 706], "koala-own": [116, 115, 667], "koala-sign": [577, 372, 671], "platypus-boater": [139, 147, 632],
+    "platypus-dragonfly": [541, 189, 652], "platypus-duck": [302, 33, 462], "platypus-lily": [388, 142, 563], "platypus-own": [184, 182, 600], "kookaburra-butterfly": [487, 250, 608], "kookaburra-mic": [168, 394, 607],
+    "kookaburra-partyhat": [248, 0, 496], "kookaburra-tophat": [185, 51, 620], "kangaroo-bushhat": [68, 199, 696], "kangaroo-desertpea": [517, 174, 673], "kangaroo-laurel": [160, 264, 605], "kangaroo-own": [191, 307, 573],
+    "kangaroo-plaster": [545, 188, 648], "wallaby-bottlebrush": [217, 110, 566], "wallaby-own": [433, 144, 667], "magpie-helmet": [112, 0, 632], "magpie-jewels": [501, 284, 604], "magpie-own": [206, 123, 621],
+    "magpie-paperhat": [181, 15, 598], "magpie-ticket": [475, 278, 616] };
   var FAN = [[0, 0, 0, 1, 1], [56, 38, 78, .86, 1], [90, 44, 84, .72, .72], [104, 46, 88, .62, 0], [104, 47, 88, .6, 0], [104, 48, 88, .59, 0]];
   function carousel(box, o){
     o = o || {};
