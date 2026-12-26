@@ -908,7 +908,8 @@
   }
   // The room on the door: the picture My house took last, as long as it still shows what is worn; else the room as it came
   var PIC = "tp_house_pic";
-  function picKey(){ var p = who() || {}; return [p.uid || "guest", p.avatarId, JSON.stringify(lookOf(mine(), p.avatarId)) + eyeOf(p.look)].join("|"); }
+  // (home2: a picture kept from before the new homes gives way to the new one)
+  function picKey(){ var p = who() || {}; return ["home2", p.uid || "guest", p.avatarId, JSON.stringify(lookOf(mine(), p.avatarId)) + eyeOf(p.look)].join("|"); }
   function picture(src){ if (/^data:image/.test(src || "")) write(PIC, { k: picKey(), src: src }); }
   function doorHTML(){
     var h = mine(), p = who() || {}, id = COLS[p.avatarId] ? p.avatarId : "dolphin", own = read(PIC);

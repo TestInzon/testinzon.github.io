@@ -37,8 +37,8 @@
     have: ["You have {n} shells", "조가비 {n}개가 있어요"], close: ["Close", "닫기"],
     pose: ["Strike a pose!", "포즈 잡기"], poseS: ["Pose!", "포즈 잡기"], on2: ["Tap to go on", "눌러서 계속하기"]
   };
-  var HOME = { dolphin: ["Finn's boathouse", "핀의 보트 창고"], wombat: ["Wommy's burrow", "워미의 굴집"], turtle: ["Lumi's lagoon hut", "루미의 바닷가 오두막"], cockatoo: ["Sunny's lighthouse", "써니의 등대"], koala: ["Koda's tree house", "코다의 나무집"],
-    platypus: ["Paddy's river shed", "패디의 강가 창고"], kookaburra: ["Kiki's little hangar", "키키의 작은 격납고"], kangaroo: ["Roo's outback garage", "루의 아웃백 차고"], wallaby: ["Wally's wattle greenhouse", "월리의 온실"], magpie: ["Maggie's art studio", "매기의 화실"] };
+  var HOME = { dolphin: ["Finn's boathouse", "핀의 보트 창고"], wombat: ["Wommy's dig site", "워미의 땅굴 공사장"], turtle: ["Lumi's tea hut", "루미의 찻집"], cockatoo: ["Sunny's crest salon", "써니의 볏 미용실"], koala: ["Koda's tree house", "코다의 나무집"],
+    platypus: ["Paddy's dive shop", "패디의 다이빙 가게"], kookaburra: ["Kiki's comedy box", "키키의 웃음 극장"], kangaroo: ["Roo's boxing shed", "루의 복싱 체육관"], wallaby: ["Wally's wattle greenhouse", "월리의 온실"], magpie: ["Maggie's shiny museum", "매기의 반짝이 박물관"] };
   var PIECE = { dolphin: ["Neckerchief", "스카프"], wombat: ["Leaf", "나뭇잎"], turtle: ["Hibiscus", "히비스커스 꽃"], cockatoo: ["Scarf", "스카프"], koala: ["Bucket hat", "벙거지 모자"], platypus: ["Goggles", "물안경"], kookaburra: ["Bow tie", "나비넥타이"], kangaroo: ["Headband", "머리띠"], wallaby: ["Wattle flower", "와틀 꽃"], magpie: ["Beret", "베레모"] };
   // v2.359.0: the twenty the owner agreed and drew ("alternate accessories", two for each), and a line of their own for each
   var ACC = {
@@ -49,7 +49,7 @@
     garland: ["Flower garland", "꽃목걸이", "It smells of the whole island. The bees come along.", "섬 전체의 향기가 나요. 꿀벌들이 졸졸 따라다녀요."],
     sunhat: ["Woven sun hat", "밀짚 햇빛 모자", "Shade for one turtle, or for two very good friends.", "거북이 한 마리가 쉴 그늘이에요. 친한 친구라면 둘도 돼요."],
     binoculars: ["Binoculars", "쌍안경", "Sunny saw you coming an hour ago.", "써니는 한 시간 전부터 다 보고 있었어요."],
-    raincoat: ["Raincoat", "비옷", "Rain on the lighthouse sounds lovely from in here.", "등대에 비가 와도 좋아요. 빗소리가 더 예쁘게 들려요."],
+    raincoat: ["Raincoat", "비옷", "Rain on the birdhouse roof sounds lovely from in here.", "새집 지붕에 떨어지는 빗소리가 참 예뻐요."],
     crown: ["Gum-leaf crown", "유칼립투스 잎 왕관", "Half crown, half snack.", "반은 왕관, 반은 간식이에요."],
     beanie: ["Pompom beanie", "방울 털모자", "There was wool left over, so it got a pompom.", "털실이 조금 남아서 방울까지 달았어요."],
     boater: ["Boater hat", "납작 밀짚모자", "For long, slow afternoons on the river.", "강물 위의 느긋한 오후를 위한 모자예요."],

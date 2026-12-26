@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🏡 [2.430.0] — 2026-12-26 AEDT — Nine homes that fit their characters
+
+- My house: nine characters have a new home, built the way a person would live who does what that animal does. Koda sleeps in a hammock up in a gum tree through four alarm clocks, Sunny, Kiki and Maggie live in nesting boxes with a round door (a salon for the crest, a comedy stage, a museum of shiny things), Paddy runs a dive shop, Lumi has tea on and a cake for very many candles, Finn finds lunch by sonar, Wommy digs a tunnel and plans three garages, and Roo has a boxing gym. Wally keeps his greenhouse until his new character sheet is here.
+- One thing in each home is alive: a clock rings, tea steams, a punch bag sways. With calm movement they rest.
+- The homes are built in Blender (`tools/blender/homes/`), with their light painted in. Only the home you look at is fetched (`homes3d/`), and every vehicle turns freely in it.
+- New names in English and Korean, and new pictures of the nine homes with every vehicle on Home and in the character window.
+- Maggie and Kiki stand a little further from their cars, so that a wing never goes through one.
+- Sixteen things in the homes are separate pieces now (Kiki's popcorn, Lumi's armchair, Wommy's barrow), so that furnishings can come and go later.
+- The show for something new and the silly poses play in the new homes from every camera angle: no gaps in the walls, and the land outside goes on past the door.
+- "Strike a pose!" with Wally: his joke pose waits for his new sheet too, so he is no longer asked for one that isn't there.
+
 ## 🚀 [2.429.0] — 2026-12-26 AEDT — A player's own accessories show in Impostor's seven places
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "the scenes in the games should reflect the user's accessories on their avatars. but if the map calls for a specific clothing then it can replace that piece! But have at least some of the accessories visible if possible". No Firebase change.
