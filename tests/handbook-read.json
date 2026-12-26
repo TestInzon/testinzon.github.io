@@ -31,6 +31,7 @@
  },
  "review": {
   "review.js rvPassed": "c969faa729",
+  "review.js rvTried": "833d815484",
   "review.js rvApply": "0c00e1eb1a"
  },
  "badges": {
@@ -38,12 +39,12 @@
   "backdrop.js open": "2d153c7a36"
  },
  "shells": {
-  "shells.js apply": "44b20ba70e",
+  "shells.js apply": "254ad5d556",
   "shells.js togPays": "132245801a",
   "shells.js newToday": "cb05bb794d",
   "shells.js price": "f3007059e1",
   "stamp.html stShells": "e3f76ac2af",
   "fast-victorious.html sdRoomShells": "f6c211de93",
-  "review.js rvPay": "3a4a225523"
+  "review.js rvPay": "e6ed93a743"
  }
 }

@@ -78,7 +78,7 @@ const RULES = {
   fv: { "fast-victorious.html": ["mpSortSubmissions", "graceMsFor", "isRealAttempt", "sessionComparePlayers", "sessionAwardRound", "sdMatchWinnerLine", "gradeRecitation"] },
   imp: { "impostor.html": ["impScoreRound", "impStealAllowance", "impClueError"], "impostor-rounds.js": ["impSilenced", "impVoterIds"] },
   together: { "teams.js": ["match"], "late.js": ["seat"], "fast-victorious.html": ["mpPickHeir"] },
-  review: { "review.js": ["rvPassed", "rvApply"] },
+  review: { "review.js": ["rvPassed", "rvTried", "rvApply"] },
   badges: { "backdrop.js": ["count", "open"] },
   shells: { "shells.js": ["apply", "togPays", "newToday", "price"], "stamp.html": ["stShells"], "fast-victorious.html": ["sdRoomShells"], "review.js": ["rvPay"] }
 };

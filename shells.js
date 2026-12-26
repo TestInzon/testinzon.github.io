@@ -249,18 +249,20 @@
       add("verse", fresh * P.verse, { count: fresh });
     }
     else if (ev.type === "review"){
-      // n: the verses of this sitting. all: nothing is left for today, and only then do days in a row count
+      // n: the verses of this sitting with a real try. all: nothing is left for today, and only then do days in a row count.
+      // v2.459.0 (the owner, 26 Dec 2026): "I don't remember" pays nothing. seen: every verse answered, those included. The day
+      // still counts and the row goes on, but it pays its extra, and doubles the gift, only with a real try among them.
       h.keys = Array.isArray(h.keys) ? h.keys : [];
       if (ev.key && h.keys.indexOf(ev.key) >= 0) return null;      // sent twice over a bad line
-      var rev = h.rev || {}, count = Math.max(0, Math.floor(num(ev.n))), pays = versesWorth(d.rv, count), s = streakAfter(rev, c.day), done = !!ev.all && count > 0 && rev.d !== c.day;
+      var rev = h.rev || {}, count = Math.max(0, Math.floor(num(ev.n))), pays = versesWorth(d.rv, count), s = streakAfter(rev, c.day), done = !!ev.all && (count > 0 || num(ev.seen) > 0) && rev.d !== c.day, tried = num(d.rv) + count > 0;
       if (!done && !pays) return null;
       if (ev.key) h.keys = h.keys.concat(ev.key).slice(-20);
       if (count) d.rv = num(d.rv) + count;
       add("review", pays, { count: count });
       if (done){
-        add("streak", Math.min(s.n, P.streak), { days: s.n + 1 });
+        if (tried) add("streak", Math.min(s.n, P.streak), { days: s.n + 1 });
         h.rev = { n: s.n + 1, d: c.day, nx: num(ev.next) > c.day ? ev.next : c.day + 1, w: s.w, u: s.u };
-        mark(h, c.day, 2); finished = true;
+        mark(h, c.day, 2); finished = tried;
       }
     }
     else if (ev.type === "chapter"){
@@ -516,7 +518,7 @@
     h1: { en: "Finish a round together", ko: "함께 라운드 끝내기" }, h1n: { en: "{tog1} each with one other person, {tog2} with two, {tog3} with three, {tog4} with four or more", ko: "나 말고 한 명이면 {tog1}개씩, 두 명 {tog2}개, 세 명 {tog3}개, 네 명부터 {tog4}개" },
     h7: { en: "First round with a friend each week", ko: "매주 친구와 첫 라운드" }, h7n: { en: "{friend} more, for up to {friendWeek} friends", ko: "{friend}개 더, 친구 {friendWeek}명까지" },
     h4: { en: "Finish a round alone", ko: "혼자 라운드 끝내기" }, h4n: { en: "{solo}, up to {soloDay} times a day. The same verses count once a day", ko: "{solo}개, 하루 {soloDay}번까지. 같은 구절은 하루 한 번만" },
-    h2: { en: "Do today's Reviews", ko: "오늘의 복습 하기" }, h2n: { en: "{review} a verse, up to {reviewMax}. Finish them days in a row for up to {streak} more", ko: "구절마다 {review}개, {reviewMax}개까지. 여러 날 이어서 다 끝내면 {streak}개까지 더" },
+    h2: { en: "Do today's Reviews", ko: "오늘의 복습 하기" }, h2n: { en: "{review} for each verse you try to type, up to {reviewMax}. Finish them days in a row for up to {streak} more", ko: "기억해서 써 본 구절마다 {review}개, {reviewMax}개까지. 여러 날 이어서 다 끝내면 {streak}개까지 더" },
     h3: { en: "Get a new verse all right in a game, every word hidden", ko: "게임에서 모든 단어를 가리고 새 구절 다 맞히기" }, h3n: { en: "{verse} a verse", ko: "구절마다 {verse}개" },
     h6: { en: "Hide every word of a chapter in Origin, then reveal them all", ko: "Origin에서 한 장의 단어를 모두 가리고 전부 드러내기" }, h6n: { en: "{chapter}, once for each chapter", ko: "{chapter}개, 장마다 한 번" },
     h5: { en: "Earn an achievement, Origin's aside", ko: "업적 얻기 (Origin 업적은 빼고)" }, h5n: { en: "{badge}, and {one} for “We are one!”", ko: "{badge}개, “우리는 하나!”는 {one}개" },
@@ -1025,7 +1027,7 @@
       return run(Object.assign({ type: "round", friends: p.friends || [] }, o)).then(told);
     },
     verses: function(keys){ return keys && keys.length ? run({ type: "verses", verses: keys }).then(told) : Promise.resolve(null); },
-    // o: { n: verses of this sitting, all: nothing left for today, next: the next day with reviews }
+    // o: { n: verses of this sitting with a real try, seen: all of them, all: nothing left for today, next: the next day with reviews }
     review: function(o){ line = null; return run(Object.assign({ type: "review" }, o)).then(told); },
     chapter: function(c){ return run({ type: "chapter", c: String(c) }).then(told); },
     badge: function(id){ return run({ type: "badge", id: id }).then(told); },

@@ -32,6 +32,7 @@ html.rv-open .rrg-toast{ z-index:1700; top:var(--rv-say, calc(10px + env(safe-ar
 .rv-verdict{ font-weight:700; margin:0 0 8px; }
 .rv-pass{ color:var(--green); }
 .rv-miss{ color:var(--red); }
+.rv-here{ color:inherit; }
 .rv-text{ line-height:1.75; font-size:1.02rem; margin:0; }
 .rv-legend{ margin-top:8px; }
 .rv-actions button{ min-height:44px; }

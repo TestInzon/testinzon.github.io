@@ -174,8 +174,8 @@ function fakePage(opts){
   p.els.rvNext.click();
   check("verse 2 of 2 is Revelation 3:20", /2 of 2/.test(sheet().innerHTML) && /Revelation 3:20/.test(sheet().innerHTML));
   p.els.rvDontKnow.click();
-  check("I don't remember: needs review, back tomorrow", /needs review\. It comes back tomorrow/.test(p.els.rvResult.innerHTML));
-  check("and it shows the verse in red", /w-missed/.test(p.els.rvResult.innerHTML));
+  check("I don't remember: here it is, back tomorrow", /Here it is\. .*comes back tomorrow/.test(p.els.rvResult.innerHTML));
+  check("and it shows the verse plainly, not in red (v2-realtry)", !/w-missed|rv-miss/.test(p.els.rvResult.innerHTML) && /rv-text/.test(p.els.rvResult.innerHTML));
   p.els.rvNext.click();
   check("results: 1 passed, 1 needs review", /1 passed · 1 needs review/.test(sheet().innerHTML));
   const after = JSON.parse(p.store.get("rrgGuestReview"));

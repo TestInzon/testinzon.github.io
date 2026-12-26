@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.459.0] — 2026-12-26 AEDT — In Reviews, trying is what earns shells
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, a thumbs-up to: should "I don't know" in Reviews stop paying shells? **Files:** review.js, review.css, shells.js, handbook-book.js, handbook-numbers.js, tools/handbook.js, tests/check-v2-realtry.js, tests/handbook-read.json. No Firebase change.
+
+- **What was open.** Pressing "I don't remember" ten times paid up to 30 shells a day, without a word typed.
+- **Now.** A verse pays once three of its words are right (half of a very short one), passed or not; small slips count. "I don't remember", an empty box and a word or two pay nothing. With no real try all day, the extra for days in a row and the doubled gift wait too.
+- **Nobody is told off.** The day still counts: the row of days goes on, and the blue ring is there. The verse is shown plainly, without red and without the sound of a mistake: "Here it is. Read it once more, and it comes back tomorrow."
+- **Words.** "How shells work" and the handbook say that trying is what earns shells, English and Korean.
+
 ## 🚀 [2.458.0] — 2026-12-26 AEDT — The hard bot in Fast & Victorious is faster
 
 - **Asked by:** the owner, 26 Dec 2026, after a round of Rev 1:1-3 in 0:57 with no mistake, the hard bot 51 seconds behind: "hard bot in fast & victorious can be slightly harder?"

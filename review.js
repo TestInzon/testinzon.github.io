@@ -219,6 +219,13 @@ function rvNextDay(store, today){
 function rvPassed(grade){
   return !!grade && grade.total > 0 && grade.wrong === 0 && grade.missed === 0;
 }
+// v2.459.0: was it a real try? Three words of the verse, or half of a very short one; a small slip counts as right. Only a
+// real try pays shells, and pressing "I don't remember", or Check on an empty box, isn't one. It costs nothing either.
+function rvTried(grade){
+  if (!grade || !(grade.total > 0)) return false;
+  var right = grade.marks.filter(function(m){ return m.status === "correct" || m.status === "misspelt"; }).length;
+  return right >= Math.min(3, Math.ceil(grade.total / 2));
+}
 // v2.70.0 (the owner, 23 Dec 2026: the Today card opens a summary of how
 // reviews went in the past): each record keeps its recent results as
 // h, a short string of entries "<day><p|m><version>" joined by commas
@@ -319,6 +326,7 @@ var RV_STR = {
   next:        { en: "Next verse", ko: "다음 구절" },
   finish:      { en: "See results", ko: "결과 보기" },
   passed:      { en: "Passed. It comes back in {n} days.", ko: "통과했어요. {n}일 뒤에 다시 나와요.", one: "Passed. It comes back in {n} day." },
+  hereItIs:    { en: "Here it is. Read it once more, and it comes back tomorrow.", ko: "이 구절이에요. 한 번 더 읽어 보세요. 내일 다시 나와요." },
   missedV:     { en: "This one needs review. It comes back tomorrow.", ko: "이 구절은 복습이 필요해요. 내일 다시 나와요." },
   doneH:       { en: "Review done", ko: "복습 완료" },
   doneLine:    { en: "{p} passed · {r} need review", ko: "통과 {p}개 · 복습 필요 {r}개", one: "{p} passed · {r} needs review", count: "r" },
@@ -424,7 +432,7 @@ function rvVerseText(chapters, key){
 // v2.65.4: drawn icons from the site's kit (RRG.ic) in place of the
 // 📅 and 💪 emoji; nothing if an older shared script lacks the kit.
 function rvIc(name){ return rvHasRRG() && typeof RRG.ic === "function" ? RRG.ic(name) : ""; }
-var rv = { goal: null, goalHTML: "", store: null, today: 0, queue: [], i: 0, passed: 0, failed: 0, paid: 0, texts: {}, trSel: {}, checked: false, owner: null, gen: 0, saveFails: 0 };
+var rv = { goal: null, goalHTML: "", store: null, today: 0, queue: [], i: 0, passed: 0, failed: 0, tried: 0, paid: 0, told: 0, texts: {}, trSel: {}, checked: false, owner: null, gen: 0, saveFails: 0 };
 // The version this verse is reviewed in: the player's pick in this
 // sitting, else the version on its record, else the site language's.
 function rvTrOf(key){
@@ -654,7 +662,7 @@ function rvOpen(){
   rv.today = rvDay(Date.now());
   rv.queue = rvDueKeys(rv.store, rv.today);
   if (!rv.queue.length) return;
-  rv.i = 0; rv.passed = 0; rv.failed = 0; rv.paid = 0; rv.checked = false; rv.trSel = {};
+  rv.i = 0; rv.passed = 0; rv.failed = 0; rv.tried = 0; rv.paid = 0; rv.told = 0; rv.checked = false; rv.trSel = {};
   var el = rvSheet();
   rvFill(el, '<div class="rv-card"><p class="rv-loading">…</p></div>');
   el.classList.remove("hidden");
@@ -808,14 +816,15 @@ function rvGrade(key, tr, gaveUp){
   var ok = !gaveUp && rvPassed(grade);
   var rec = rvSave(key, ok, tr);
   if (ok) rv.passed++; else rv.failed++;
-  sfx(ok ? "correct" : "wrong");
+  if (!gaveUp && (ok || rvTried(grade))) rv.tried++;
+  sfx(ok ? "correct" : gaveUp ? "flick" : "wrong");   // v2.459.0: not remembering is no mistake: no buzz, no red, the verse as it is
   if (input) input.readOnly = true;
   RV_VERSIONS.forEach(function(u){ var x = document.getElementById("rvVer_" + u); if (x) x.disabled = true; });
   var res = document.getElementById("rvResult");
-  res.innerHTML = '<p class="rv-verdict ' + (ok ? "rv-pass" : "rv-miss") + '">' +
-      esc(ok ? rvT("passed", { n: RV_GAPS[rec.b - 1] }) : rvT("missedV")) + '</p>' +
-    '<p class="rv-text">' + rvMarksHTML(target, grade) + '</p>' +
-    (ok && !grade.misspelt ? '' : '<p class="note rv-legend">' + esc(rvT("legend")) + '</p>');
+  res.innerHTML = '<p class="rv-verdict ' + (ok ? "rv-pass" : gaveUp ? "rv-here" : "rv-miss") + '">' +
+      esc(ok ? rvT("passed", { n: RV_GAPS[rec.b - 1] }) : rvT(gaveUp ? "hereItIs" : "missedV")) + '</p>' +
+    '<p class="rv-text">' + (gaveUp ? esc(target.map(function(t){ return t.raw; }).join(" ")) : rvMarksHTML(target, grade)) + '</p>' +
+    (gaveUp || (ok && !grade.misspelt) ? '' : '<p class="note rv-legend">' + esc(rvT("legend")) + '</p>');
   res.classList.remove("hidden");
   var last = rv.i >= rv.queue.length - 1;
   document.getElementById("rvActions").innerHTML =
@@ -847,9 +856,9 @@ function rvDone(){
 // Shells by the verse (shells.js): a sitting closed half way pays for what was
 // done, the rest pays when it is done, and nothing is counted twice.
 function rvPay(all, next){
-  var n = rv.passed + rv.failed - rv.paid;
-  if (!window.TPShells || n < 1) return;
-  rv.paid += n; TPShells.review({ n: n, all: all, next: next });
+  var seen = rv.passed + rv.failed - rv.told, n = rv.tried - rv.paid;
+  if (!window.TPShells || seen < 1) return;
+  rv.told += seen; rv.paid += n; TPShells.review({ n: n, seen: seen, all: all, next: next });
 }
 function rvClose(){
   rvPay(false, null);
