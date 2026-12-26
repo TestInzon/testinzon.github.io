@@ -78,7 +78,7 @@
     if (RRG.musicTop) RRG.musicTop(plays());
     if (!window.TPMusic) return;
     const room = impState.room, phase = room && room.status === "playing" ? (room.imp || {}).phase : "";
-    const part = ["night", "clues", "reveal", "debate"].indexOf(phase) !== -1 ? "play" : phase === "vote" || phase === "steal" ? "vote" : plays() ? "calm" : "";
+    const part = ["night", "clues", "reveal", "debate"].indexOf(phase) !== -1 ? "play" : /^(vote|stand|decide|steal)$/.test(phase) ? "vote" : plays() ? "calm" : "";
     const behind = (now && !now.soft) || !!(window.ImpNarrator && ImpNarrator.speaking()) || podium();
     TPMusic.now(part ? { of: "impostor", scene: part, behind: behind } : null);
   }
@@ -298,9 +298,9 @@
     scene.done = function(){
       if (impCanWrite(impState.room)) yourTurn(0);
     };
-    // the first round of a room begins with a line on how it is played, the second with the private marks: the same for everybody
+    // the first round of a room begins with a line on how it is played, the second with the private marks, the third with the last note: the same for everybody
     const turn = tipped.indexOf(impState.code) === 0 ? tipped.slice(impState.code.length) : "";
-    if (turn.length < 2 && window.TPTips){ tipped = impState.code + turn + "1"; TPTips.show("impostor", { two: imp.count > 1, again: turn === "1" }); }
+    if (turn.length < 3 && window.TPTips){ tipped = impState.code + turn + "1"; TPTips.show("impostor", { two: imp.count > 1, again: turn.length }); }
     play(scene);
   }
 
@@ -318,7 +318,7 @@
   // never who the Guardian is.
   function morning(room, imp, done){
     const pid = imp.taken || imp.saved;
-    ImpScenes.morning(room, { pid: pid, kind: imp.taken ? "taken" : pid ? "saved" : "quiet", first: (imp.day || 1) === 1 }, done);
+    ImpScenes.morning(room, { pid: pid, kind: imp.taken ? "taken" : pid ? "saved" : "quiet", note: imp.taken ? impNoteLine((imp.notes || {})[pid]) : "", blank: !!imp.taken && !(imp.notes || {})[pid], first: (imp.day || 1) === 1 }, done);
   }
 
   // ── 3. The count: who voted for whom, one face at a time ──
@@ -613,8 +613,22 @@
   function lasts(go){ dry = 1; try { go(); return dry + 700; } finally { dry = 0; } }
   function dayEnds(room){ return lasts(function(){ endOfDay(room); if (room.imp.phase === "night") nightfall(room); }); }
   function dawns(room, imp){ return lasts(function(){ morning(room, imp); }); }
+  // The vote is over and somebody takes the stand: the count, and the draw if two or more were level.
+  function counted(room){
+    const s = (room.imp || {}).stand || {};
+    tally(Object.assign({}, room, { imp: Object.assign({}, room.imp, { result: { accusedId: s.pid, tied: s.tied || null } }) }));
+  }
+  function called(room){ return lasts(function(){ counted(room); }); }
+  // What everybody answered, one by one; then they walk off, or take their place again.
+  function answered(room, said, wolf, sub){
+    ImpScenes.verdict(room, said);
+    if (said.away) ImpScenes.away(room, { pid: said.pid, wolf: wolf, note: impNoteOf(room, said.pid), blank: !impNoteOf(room, said.pid), sub: sub ? [sub] : null }); else ImpScenes.stays(room, { pid: said.pid });
+  }
+  function goneSub(room, wolf){ const out = (room.imp || {}).out || {}; return wolf ? "imp.cineOutImpSub" : Object.keys(out).some(function(o){ return out[o].role === "impostor"; }) || (room.imp || {}).count < 2 ? "imp.cineOutInnocentSub1" : "imp.cineOutInnocentSub"; }
+  function guessOpens(room){ return lasts(function(){ answered(room, room.imp.result.said, true, "imp.cineLast"); }); }
   // How the last day ended: the count, and whoever is sent away.
   function endOfDay(room){
+    if (room.imp.last.said){ answered(room, room.imp.last.said, room.imp.last.role === "impostor", goneSub(room, room.imp.last.role === "impostor")); return; }
     const imp = room.imp, past = Object.assign({}, room, { imp: Object.assign({}, imp, { day: imp.last.day, votes: imp.last.votes || {}, result: { accusedId: imp.last.accusedId, tied: imp.last.tied || null } }) });
     tally(past);
     if (imp.last.accusedId) banish(room, imp.last); else title(["imp.cineNobodyOut"], null, "hush");
@@ -627,10 +641,10 @@
     const was = last && last.code === impState.code ? last : null, is = last = snap(room), imp = room.imp || {};
     if (window.ImpCount && was && was.phase === "vote" && is.phase !== "vote") ImpCount.over();
     // the timer of a moment that is over closes before the next scene begins
-    if (window.TPTimer && was && (was.phase !== is.phase || was.day !== is.day || was.round !== is.round)) TPTimer.over({ key: [was.code, was.round, was.day, was.phase].join(":"), stay: /^(night|clues|debate|vote|steal)$/.test(is.phase) });
+    if (window.TPTimer && was && (was.phase !== is.phase || was.day !== is.day || was.round !== is.round)) TPTimer.over({ key: [was.code, was.round, was.day, was.phase].join(":"), stay: /^(night|clues|debate|vote|stand|decide|steal)$/.test(is.phase) });
     setMood(is.phase === "night" ? "night" : is.phase === "vote" ? "vote" : is.phase === "steal" ? "steal" : "");
     if (now && now.refresh) now.refresh();
-    if (!was) return;   // the first draw is never a scene
+    if (!was){ if (/^(stand|decide)$/.test(is.phase) && window.ImpScenes) ImpScenes.stand({ pid: impStandPid(room) }); return; }   // the first draw is never a scene
     // who came and went
     const joined = is.players.filter(function(id){ return was.players.indexOf(id) < 0 && id !== impState.playerId; });
     const left = was.players.some(function(id){ return is.players.indexOf(id) < 0; });
@@ -654,7 +668,7 @@
     endTitle();
     // A new day in a round with two impostors: first how the last one ended.
     if (is.day !== was.day && imp.last){
-      if (imp.last.accusedId) impMoment("banished", { pid: imp.last.accusedId });
+      if (imp.last.accusedId && !imp.last.said) impMoment("banished", { pid: imp.last.accusedId });
       endOfDay(room);
       if (is.phase === "night") nightfall(room); else cue(function(){ impMoment("clues"); });
       return;
@@ -665,6 +679,12 @@
     }
     else if (is.phase === "debate"){ impMoment("debate"); title(["imp.cineDebate"], ["imp.cineDebateSub"], "debate"); }
     else if (is.phase === "vote"){ impMoment(is.day > 1 && is.day === imp.days ? "vote-last" : "vote"); title([impTwoHidden(imp) ? "imp.voteH2" : "imp.voteH"], ["imp.cineVoteSub"], "sting", "danger", [["imp.cineVoteSub"]]); }
+    else if (is.phase === "stand" || is.phase === "decide"){
+      const pid = impStandPid(room);
+      if (was.phase === "vote"){ counted(room); cue(function(){ impMoment("stand", { pid: pid }); sfx("sting"); }); }
+      if (is.phase === "decide") cue(function(){ impMoment("decide", { pid: pid }); sfx("sus"); });
+    }
+    else if (is.phase === "steal" && (imp.result || {}).said){ answered(room, imp.result.said, true, "imp.cineLast"); cue(function(){ impMoment("guess"); }); }
     else if (is.phase === "steal"){ impMoment("banished", { pid: (imp.result || {}).accusedId }); if (was.phase === "vote") tally(room); verdict(room); cue(function(){ impMoment("guess"); }); }
     else if (is.phase === "results"){
       const r = imp.result || {}, two = impImpostorIds(r).length > 1;
@@ -673,6 +693,7 @@
       const show = function(){ if (impState.room && (impState.room.imp || {}).phase === "results") results(impState.room); };
       if (was.phase === "night"){ if (imp.taken) morning(room, imp); theyWin(room, show); }   // the night left as many impostors as others
       else if (was.phase === "steal") lastGuess(room, show);
+      else if (r.said){ answered(room, r.said, impImpostorIds(r).indexOf(r.said.pid) !== -1, null); theyWin(room, show); }
       else if (r.caught) show();   // both gone without a guess: the last one left
       else {
         if (was.phase === "vote" && r.accusedId){ impMoment("banished", { pid: r.accusedId }); }
@@ -722,5 +743,5 @@
   }
   // What the scenes in impostor-scenes.js are made with: the same stage, the same reading times, the same sounds.
   const kit = { play: play, close: close, say: say, again: again, part: part, sfx: sfx, flip: flip, cardHTML: cardHTML, wolfHTML: wolfHTML, untilFlip: untilFlip, lasts: lasts, title: title, dry: function(){ return !!dry; }, el: el, root: function(){ return el(); } };
-  window.ImpCine = { kit: kit, sync: sync, tiePlan: tiePlan, dayEnds: dayEnds, dawns: dawns, clue: clue, reset: reset, chat: chat, sfx: sfx, bed: bed, arrive: arrive, busy: function(){ return !!now && !now.soft; } };
+  window.ImpCine = { kit: kit, sync: sync, called: called, guessOpens: guessOpens, tiePlan: tiePlan, dayEnds: dayEnds, dawns: dawns, clue: clue, reset: reset, chat: chat, sfx: sfx, bed: bed, arrive: arrive, busy: function(){ return !!now && !now.soft; } };
 })();

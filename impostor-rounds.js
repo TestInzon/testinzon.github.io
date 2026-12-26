@@ -4,7 +4,7 @@
    then shown one by one; "a night and day system"; a second impostor from
    seven players; whoever is voted out watches and sees everything.
 
-   One day:   night (Cinematic mode) → clues → reveal → debate → vote
+   One day:   night (Cinematic mode) → clues → reveal → debate → vote → stand (Cinematic mode) → decide
    One impostor: one day. Two: up to IMP_DAYS votes, a player out each time.
 
    Who may know what (every client downloads the whole room, so nothing
@@ -25,17 +25,20 @@
 // TUNABLE, all of them:
 const IMP_TWO_MIN = 7;                  // a second impostor needs this many players
 const IMP_TWO_PEOPLE = 3;               // and this many people, when bots can't be impostors: with two, both would be known
-const IMP_DAYS = 5, IMP_DAYS_ONE = 2;   // votes in a round with two impostors, and with one
+const IMP_DAYS = 3, IMP_DAYS_ONE = 2;   // votes in a round with two impostors, and with one
 const IMP_GUARD_MIN = 4;                // from here on, by who started the round, the night takes somebody out and one civilian is the Guardian
 const IMP_WATCH_MIN = 7;                // and from here on another one is the Watchman
 const IMP_NIGHT_MS = 15 * 1000, IMP_NIGHT_WATCH_MS = 20 * 1000;   // choosing in the night: always as long, so nothing tells who was quick
 const IMP_BEAT_MS = 5000, IMP_BEAT_LAST_MS = 1200, IMP_BEAT_LATE_MS = 1500;   // when everybody's box is sent: every five seconds, just before the end; and what may still arrive
+// The stand ("make it epic!"): whoever has the most votes speaks, then the others choose, all at once: Send away or Stay. More than half must send them away.
+const IMP_STAND_MS = 15 * 1000, IMP_STAND_BOT_MS = 9 * 1000, IMP_DECIDE_MS = 10 * 1000;
+const IMP_CHOICE_BYTES = 32, IMP_CHOICE_IN_MS = 1500;   // a choice, locked for the host; and the moment to change one's mind once everybody has chosen
 const IMP_NIGHT_QUIET_MS = 4 * 1000;    // the night that is only a scene
 const IMP_FALL_MS = 3500;               // room for: the first night falls. Every other scene says itself how long it lasts (ImpCine.dayEnds, dawns)
 const IMP_CLUE_LATE_MS = 1500;          // a clue sent on the last second still arrives
-const IMP_CLUE_BYTES = 180, IMP_PICK_BYTES = 64, IMP_NEWS_BYTES = 96, IMP_GHOST_BYTES = 512, IMP_GCHAT_BYTES = 1200;   // padding: a length says nothing
-const IMP_DAY_FIELDS = ["clues", "open", "revealOrder", "revealAt", "votes", "tie", "tiePick", "ready", "result", "stealPicks", "debateEndsAt", "voteEndsAt", "turnEndsAt", "stealEndsAt", "night", "gnight", "nightFrom", "nightEndsAt", "quiet", "taken", "saved", "morning"];
-const IMP_ROUND_FIELDS = ["day", "days", "count", "size", "nights", "past", "last", "out", "ghost", "gchat", "turnPid", "clueNudge", "lastImpostorId"];
+const IMP_CLUE_BYTES = 180, IMP_PICK_BYTES = 640, IMP_NEWS_BYTES = 96, IMP_GHOST_BYTES = 512, IMP_GCHAT_BYTES = 1200;   // padding: a length says nothing
+const IMP_DAY_FIELDS = ["clues", "open", "revealOrder", "revealAt", "votes", "tie", "tiePick", "ready", "result", "stealPicks", "debateEndsAt", "voteEndsAt", "turnEndsAt", "stealEndsAt", "night", "gnight", "nightFrom", "nightEndsAt", "quiet", "taken", "saved", "morning", "stand", "standFrom", "standEndsAt", "decideFrom", "decideEndsAt", "choice", "will"];
+const IMP_ROUND_FIELDS = ["day", "days", "count", "size", "nights", "past", "last", "out", "ghost", "gchat", "notes", "turnPid", "clueNudge", "lastImpostorId"];
 function impClears(fields){ const u = {}; fields.forEach(function(f){ u["imp/" + f] = null; }); return u; }
 
 // ── Who is in, who is out ──
@@ -83,7 +86,7 @@ async function impHand(room, to){
   if (!impSubtle() || !pk || !ref) return;
   const on = room.status === "playing", keys = impOldKeys(me), deal = on && impIsHost() ? impHostDeal() : null;
   try { const k = JSON.parse(sessionStorage.getItem(IMP_KEY_STORE + me)); if (k) keys.unshift(k); } catch(e){}
-  const what = { keys: keys.slice(0, 4), clue: on && impMyClue(room) ? impState.myClue : null, deal: deal && deal.round === room.round ? deal : null };
+  const what = { keys: keys.slice(0, 4), clue: on && impMyClue(room) ? impState.myClue : null, deal: deal && deal.round === room.round ? deal : null, note: on ? impNotes(room).last || "" : "" };
   const size = new TextEncoder().encode(JSON.stringify(what)).length, s = await impSeal(what, Math.ceil(size / IMP_HAND_BYTES) * IMP_HAND_BYTES, [pk]);
   ref.child("players/" + me + "/hand").set({ to: to, p: s.p, i: s.i, box: s.boxes[0] }).catch(function(){});
 }
@@ -114,6 +117,7 @@ function impTakeHand(room){
     impState.handBy = 0;
     impKeepKeys(me, v.keys || []);
     if (v.clue && v.clue.key){ impState.myClue = v.clue; try { sessionStorage.setItem("impMyClue", JSON.stringify(v.clue)); } catch(e){} }
+    if (v.note && impState.room && !impNotes(impState.room).last){ impNotes(impState.room).last = v.note; impNotesKeep(); }
     if (v.deal && v.deal.round === (impState.room || {}).round){ impState.deal = v.deal; impSaveDeal(); }
     ref.child("players/" + me + "/hand").remove().catch(function(){});
     impState.ghost = null; impState.news = null;   // tried before the key was here
@@ -298,8 +302,10 @@ function impVoteOver(room, imp, deal, accusedId, tied){
   deal.votes.push(Object.assign({}, imp.votes || {}));
   const left = impAliveIds(room).filter(function(pid){ return pid !== accusedId; });
   const over = impRoundOver(left, deal.impostorIds, day, imp.days);
-  if (over === "caught"){ impSaveDeal(); impOpenGuess(room, accusedId, tied); return; }   // still in: the word must not reach them before their guess
-  const updates = {};
+  const said = deal.said && deal.said.day === day ? deal.said : null;   // who stood there, and what everybody answered
+  const note = said && said.also || {}; if (said) delete said.also;
+  if (over === "caught"){ impSaveDeal(); impOpenGuess(room, accusedId, tied, said, note); return; }   // still in: the word must not reach them before their guess
+  const updates = Object.assign({}, note);
   if (accusedId){
     deal.out[accusedId] = { day: day, role: isImp ? "impostor" : "innocent" };
     updates["imp/out/" + accusedId] = deal.out[accusedId];
@@ -313,9 +319,9 @@ function impVoteOver(room, imp, deal, accusedId, tied){
   Object.keys(imp.clues || {}).forEach(function(pid){ if (imp.clues[pid].text) clues[pid] = { text: imp.clues[pid].text, ko: imp.clues[pid].ko || "" }; });
   Object.assign(updates, impClears(IMP_DAY_FIELDS));
   updates["imp/past/" + day] = { clues: clues, votes: imp.votes || {} };
-  updates["imp/last"] = { day: day, votes: imp.votes || {}, accusedId: accusedId || null, role: accusedId ? deal.out[accusedId].role : null, tied: tied || null };
+  updates["imp/last"] = { day: day, votes: imp.votes || {}, accusedId: accusedId || null, role: accusedId ? deal.out[accusedId].role : null, tied: tied || null, said: said };
   updates["imp/day"] = day + 1;
-  const cine = impCinematic(room), next = Object.assign({}, room, { imp: Object.assign({}, imp, { day: day + 1, last: updates["imp/last"], out: deal.out, taken: null, saved: null, phase: cine ? "night" : "clues" }) }), lead = ImpCine.dayEnds(next);
+  const cine = impCinematic(room), next = Object.assign({}, room, { imp: Object.assign({}, imp, { day: day + 1, last: updates["imp/last"], out: deal.out, taken: null, saved: null, stand: null, phase: cine ? "night" : "clues" }) }), lead = ImpCine.dayEnds(next);
   impState.roomRef.update(cine ? impDusk(updates, lead, imp.size || 0, day + 1) : impDawn(updates, lead));
 }
 // Someone left in the middle of a round. Returns true when
@@ -341,6 +347,146 @@ function impLeavers(room, imp, deal){
   return true;
 }
 
+// ── On the stand (the owner, 26 Dec 2026, from two ideas: "Let's do first two but make it epic!") ──
+// Whoever the vote chose stands in the light and speaks; what they write shows large on every screen. Then everybody else
+// still in chooses, at once, and nobody sees a choice before all are in: each one is locked for the host's page. In Fast
+// mode there is no speech. Nothing here looks at a role.
+function impStandPid(room){ return (((room && room.imp) || {}).stand || {}).pid || ""; }
+function impDeciders(room){ const pid = impStandPid(room); return impAliveIds(room).filter(function(x){ return x !== pid; }); }
+function impCallStand(room, accusedId, tied){
+  const cine = impCinematic(room), bot = !!(room.players[accusedId] || {}).isBot, imp = Object.assign({}, room.imp, { phase: cine ? "stand" : "decide", stand: { pid: accusedId, tied: tied || null } });
+  const from = impNowMs() + ImpCine.called(Object.assign({}, room, { imp: imp }));
+  const u = { "imp/phase": imp.phase, "imp/stand": imp.stand, "imp/voteEndsAt": null };
+  if (cine){ u["imp/standFrom"] = from; u["imp/standEndsAt"] = from + (bot ? IMP_STAND_BOT_MS : IMP_STAND_MS); }
+  else { u["imp/decideFrom"] = from; u["imp/decideEndsAt"] = from + IMP_DECIDE_MS; }
+  impState.roomRef.update(u);
+  impChatPushEventT("imp.eventStand", { name: impPlayerName(room, accusedId) });
+}
+// The host's page while somebody stands there.
+function impStandHost(room, deal){
+  const imp = room.imp, pid = impStandPid(room), p = room.players[pid], key = impDayKey(room), now = impNowMs();
+  // They left the room: nobody to answer for. The vote is used up, the round goes on.
+  if (!p || deal.out[pid]){ if (impOnce("stood:" + key)) impVoteOver(room, imp, deal, null, null); return; }
+  if (imp.phase === "stand"){
+    if (p.isBot && now >= imp.standFrom + 1500 && impOnce("speech:" + key)) impBotSpeaks(room, pid);
+    if ((now >= imp.standEndsAt || imp.stand.done && now >= imp.standFrom) && impOnce("decide:" + key)) impState.roomRef.update({ "imp/phase": "decide", "imp/decideFrom": now + 600, "imp/decideEndsAt": now + 600 + IMP_DECIDE_MS });
+    return;
+  }
+  const who = impDeciders(room), choice = imp.choice || {};
+  who.forEach(function(x){ if ((room.players[x] || {}).isBot && !choice[x] && impOnce("botchoice:" + key + ":" + x)) impBotChooses(room, deal, x); });
+  const all = impVoteRequiredIds(room, who, impServerNow()).every(function(x){ return !!choice[x]; });
+  if (!all) impState.choseAt = 0; else if (!impState.choseAt) impState.choseAt = now;
+  if ((all && now >= impState.choseAt + IMP_CHOICE_IN_MS || now >= imp.decideEndsAt + IMP_BEAT_LATE_MS) && impOnce("stood:" + key))
+    impDecided(room, deal).catch(function(){ impState.hostProcessed["stood:" + key] = false; });
+}
+// The answers, in the order they turn over: the one that settles it as late as it can be. Whoever didn't answer, or whose
+// line is gone, said Stay.
+function impAnswersInOrder(answers, away){
+  const mix = function(l){ for (let i = l.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x; } return l; };
+  const won = mix(answers.filter(function(a){ return a.away === away; })), rest = mix(answers.filter(function(a){ return a.away !== away; })), out = [], last = won.pop();
+  while (won.length || rest.length) out.push(rest.length && (!won.length || Math.random() < rest.length / (rest.length + won.length)) ? rest.pop() : won.pop());
+  return last ? out.concat(last) : out;
+}
+async function impDecided(room, deal){
+  const pid = impStandPid(room), choice = room.imp.choice || {}, now = impServerNow(), answers = [];
+  for (const x of impDeciders(room)){
+    const p = room.players[x], c = choice[x];
+    if (!c && impAbsentPastGrace(p, now)) continue;   // gone: they no longer count
+    const v = p.isBot ? { v: ((deal.choice || {}).day === (room.imp.day || 1) && deal.choice[x]) ? 1 : 0 } : c && c.a ? await impUnseal(c.p, c.i, c.a) : c;
+    answers.push({ pid: x, away: !!(v && v.v) });
+  }
+  const w = room.imp.will, will = w && !(room.players[pid] || {}).isBot ? await impUnseal(w.p, w.i, w.a) : null, at = impState.room;
+  if (!at || !impIsHost() || !at.imp || at.imp.phase !== "decide" || impDayKey(at) !== impDayKey(room)) return;
+  const away = answers.filter(function(a){ return a.away; }).length * 2 > answers.length;
+  deal.said = { day: room.imp.day || 1, pid: pid, away: away, order: impAnswersInOrder(answers, away) };
+  if (away){ deal.said.also = {}; at.imp.notes = Object.assign({}, at.imp.notes, { [pid]: impNoteOpens(deal.said.also, at, pid, will && will.n) }); }
+  if (!away) impChatPushEventT("imp.eventStays", { name: impPlayerName(at, pid) });
+  impVoteOver(at, at.imp, deal, away ? pid : null, null);
+}
+// My own answer. It can be changed until everybody has given theirs.
+function impMyChoice(room){
+  const key = impState.code + ":" + impDayKey(room); let c = impState.choice;
+  if (!c || c.key !== key){ try { c = JSON.parse(sessionStorage.getItem("impChoice") || "null"); } catch(e){} impState.choice = c = c && c.key === key ? c : null; }
+  return c;
+}
+function impChoose(away){
+  const room = impState.room, imp = (room && room.imp) || {}, me = impState.playerId, mine = room && impMyChoice(room);
+  if (!room || imp.phase !== "decide" || impNowMs() < imp.decideFrom || impDeciders(room).indexOf(me) === -1 || mine && mine.away === away) return;
+  impState.choice = { key: impState.code + ":" + impDayKey(room), away: away };
+  try { sessionStorage.setItem("impChoice", JSON.stringify(impState.choice)); } catch(e){}
+  ImpCine.sfx("stamp");
+  impChoiceWrite(away, 0); impRenderStand(room, imp, "decide");
+}
+function impChoiceWrite(away, tries){
+  const ref = impState.roomRef, room = impState.room, me = impState.playerId, key = impDayKey(room), pk = (room.players[room.hostId] || {}).cardKey;
+  const box = impSubtle() && pk ? impSeal({ v: away ? 1 : 0 }, IMP_CHOICE_BYTES, [pk]).then(function(s){ return { p: s.p, i: s.i, a: s.boxes[0] }; }) : Promise.resolve({ v: away ? 1 : 0 });
+  const still = function(){ const now = impState.room, c = now && impMyChoice(now); return impState.roomRef === ref && !!now && (now.imp || {}).phase === "decide" && impDayKey(now) === key && !!c && c.away === away; };
+  box.then(function(b){ if (still()) return ref.child("imp/choice/" + me).set(b); }).catch(function(){ if (tries < 4) setTimeout(function(){ if (still()) impChoiceWrite(away, tries + 1); }, 1200); });
+}
+// The words of whoever stands there: the last line they sent since the light came on.
+function impStandSays(room){
+  const imp = room.imp || {}, pid = impStandPid(room), chat = room.chat || {}; let best = null;
+  Object.keys(chat).forEach(function(id){ const m = chat[id]; if (!m.event && m.from === pid && m.at >= (imp.standFrom || Infinity) - 1500 && (!best || m.at >= best.at)) best = m; });
+  const line = best ? impChatLine(best) : ""; return best && best.key ? line.charAt(0).toUpperCase() + line.slice(1) : line;   // a bot types small in the chat; large on the screen its sentence begins like one
+}
+function impSpeak(){
+  const room = impState.room, box = $("impStandInput"), text = box.value.trim().replace(/\s+/g, " ").slice(0, 120), say = function(k){ $("impStandNote").textContent = RRG.t(k); impState.standNote = performance.now(); };
+  if (!room || !text || (room.imp || {}).phase !== "stand" || impStandPid(room) !== impState.playerId || impNowMs() < room.imp.standFrom) return;
+  if (containsProfanity(text)) return say("imp.chatKind");
+  if (impChatNamesWord(room, text)) return say("imp.chatWord");   // what was typed stays in the box
+  impChatPush(impState.roomRef, { from: impState.playerId, name: impPlayerName(room, impState.playerId), text: text, event: false });
+  box.value = ""; box.focus({ preventScroll: true });
+}
+function impSpoken(){ const room = impState.room; if (room && (room.imp || {}).phase === "stand" && impStandPid(room) === impState.playerId && impNowMs() >= room.imp.standFrom) impState.roomRef.child("imp/stand/done").set(true).catch(function(){}); }
+// The bots speak and answer from what everybody can see. When they do it says nothing about who they are.
+function impBotSpeaks(room, pid){
+  const day = impDayKey(room), lines = (ImpTalk.speech && ImpTalk.speech(room, pid)) || [{ key: "imp.qNotMe" }, { key: "imp.standClue" }];
+  lines.slice(0, 2).forEach(function(l, i){ setTimeout(function(){ const now = impState.room; if (now && impIsHost() && (now.imp || {}).phase === "stand" && impDayKey(now) === day && now.players[pid]) impBotSays(pid, impPlayerName(now, pid), l.key, l.params); }, i * 3600); });
+}
+function impBotChooses(room, deal, pid){
+  const day = room.imp.day || 1, kept = deal.choice = deal.choice && deal.choice.day === day ? deal.choice : { day: day }, on = impStandPid(room), stay = ImpTalk.stay ? ImpTalk.stay(room, pid, on) : null;
+  if (!(pid in kept)) kept[pid] = typeof stay === "boolean" ? !stay : impBotSendsAway(room, deal, pid, on);
+  impSaveDeal();
+  setTimeout(function(){ const now = impState.room; if (now && impIsHost() && (now.imp || {}).phase === "decide" && impDayKey(now) === impDayKey(room)) impState.roomRef.child("imp/choice/" + pid).set({ d: 1 }).catch(function(){}); }, Math.max(0, room.imp.decideFrom - impNowMs()) + 1200 + Math.random() * 4300);
+}
+
+// ── The last note (the owner, 26 Dec 2026: "make it epic!") ──
+// One small private note for everybody, all round long. It stays on this device: writing it sends nothing and shows
+// nowhere. It leaves, locked for the host's page, only when it may be needed, and with everybody else's: in the box each
+// player sends at night anyway, and when somebody stands there, note or not, always the same size. It opens for all when
+// its writer is out, and everybody's at the results. Keyed by player, so it is there for whoever comes in later too.
+const IMP_NOTE_MAX = 140;
+function impNoteMine(room){ const s = impNotes(room).last || ""; return typeof s === "string" && s && !impNoteWrong(room, s) ? s.slice(0, IMP_NOTE_MAX) : ""; }
+// The chat's own two rules: kind words, and none of the words on the board.
+function impNoteWrong(room, text){ return containsProfanity(text) ? "imp.chatKind" : impChatNamesWord(room, text) ? "imp.chatWord" : ""; }
+function impNoteLine(n){ return !n ? "" : n.key ? impChatText(n.key, n.params) : String(n.text || "").slice(0, IMP_NOTE_MAX); }
+// What a scene is told: the words, "" for none.
+function impNoteOf(room, pid){ return impNoteLine((((room && room.imp) || {}).notes || {})[pid]); }
+// Out: the host puts it in the room, in the same piece as everything else that says so.
+function impNoteOpens(updates, room, pid, text){
+  const p = room.players[pid] || {}, bot = p.isBot ? (ImpTalk.note ? ImpTalk.note(room, pid) : { key: impPickRandom(["imp.botNote1", "imp.botNote2", "imp.botNote3", "imp.botNote4"], Math.random) }) : null;
+  const n = bot ? { key: bot.key, params: bot.params || {} } : text && !p.isBot ? { text: String(text).slice(0, IMP_NOTE_MAX) } : null;
+  updates["imp/notes/" + pid] = n; return n;
+}
+// Whoever stands there sends theirs twice, as everybody would: when the choosing opens and just before it ends.
+function impWillBeat(room){
+  const imp = room.imp || {}, me = impState.playerId, ref = impState.roomRef, key = impDayKey(room), now = impNowMs();
+  if (imp.phase !== "decide" || impStandPid(room) !== me || !impSubtle() || !ref) return;
+  const beat = now >= imp.decideEndsAt - 1500 ? 2 : 1;
+  if ((impState.willSent || {}).key === key && impState.willSent.beat >= beat) return;
+  impState.willSent = { key: key, beat: beat };
+  impSeal({ n: impNoteMine(room) }, IMP_PICK_BYTES, [(room.players[room.hostId] || {}).cardKey]).then(function(s){ if (impState.roomRef === ref && ((impState.room || {}).imp || {}).phase === "decide") return ref.child("imp/will").set({ p: s.p, i: s.i, a: s.boxes[0] }); }).catch(function(){});
+}
+// The round is over: every note may be read. Each player's page puts its own there, the host's the bots'.
+function impNotesOpenAll(room){
+  const imp = room.imp || {}, me = impState.playerId, have = imp.notes || {}, key = "notes:" + impState.code + ":" + room.round, u = {};
+  if (imp.phase !== "results" || !imp.result || imp.result.voided || impState.notesSent === key) return;
+  impState.notesSent = key;
+  const mine = impNotes(room).last || "";
+  if (mine && !have[me] && impSeatedIds(room).indexOf(me) !== -1 && !containsProfanity(mine)) u["imp/notes/" + me] = { text: mine.slice(0, IMP_NOTE_MAX) };
+  if (Object.keys(u).length) impState.roomRef.update(u).catch(function(){ impState.notesSent = ""; });
+}
+
 // ── Night ──
 // Everybody still in, me too: only the Guardian has a use for their own picture, so on every other
 // screen it means "nobody tonight" and stands in the same place.
@@ -363,7 +509,7 @@ function impNotesKeep(){ try { sessionStorage.setItem("impNotes", JSON.stringify
 function impNoteDown(room, pid){ impNotes(room).day[(room.imp || {}).day || 1] = pid; impNotesKeep(); }
 function impMarkable(room, pid){
   const phase = room && room.status === "playing" && (room.imp || {}).phase, me = impState.playerId;
-  return !!phase && phase !== "results" && phase !== "night" && pid !== me && !impWatching(room, me) && impAliveIds(room).indexOf(pid) !== -1;
+  return !!phase && phase !== "results" && pid !== me && !impWatching(room, me) && impAliveIds(room).indexOf(pid) !== -1;
 }
 function impMarkSet(pid, sign){
   const room = impState.room;
@@ -410,7 +556,7 @@ function impNightBeat(room){
   if (!beat || (impState.nightSent || {}).key === key && impState.nightSent.beat >= beat) return;
   impState.nightSent = { key: key, beat: beat };
   const pick = impState.nightPick && impState.nightPick.key === key ? impState.nightPick.pid : impNotes(room).day[imp.day || 1] || "";   // the note, after a refresh
-  impSeal({ to: pick }, IMP_PICK_BYTES, [(room.players[room.hostId] || {}).cardKey]).then(function(s){
+  impSeal({ to: pick, n: impNoteMine(room) }, IMP_PICK_BYTES, [(room.players[room.hostId] || {}).cardKey]).then(function(s){
     if (impState.roomRef === ref && ((impState.room || {}).imp || {}).phase === "night") return ref.child("imp/night/" + me).set({ p: s.p, i: s.i, a: s.boxes[0] });
   }).catch(function(){});
 }
@@ -451,9 +597,13 @@ async function impNightOver(room, deal){
   const alive = impAliveIds(now), may = alive.filter(function(pid){ return deal.impostorIds.indexOf(pid) === -1; }), bots = function(pid){ return !!(room.players[pid] || {}).isBot; };
   const aim = day === 1 ? null : impNightChoice(deal.impostorIds.filter(function(pid){ return picks[pid]; }).map(function(pid){ return { to: picks[pid], bot: bots(pid) }; }), may, Math.random);   // an own picture, or the other impostor's: nobody
   const saved = aim && picks[deal.guardianId] === aim ? aim : null, taken = aim && !saved ? aim : null, seen = picks[deal.watchmanId];
-  const updates = impClears(["night", "gnight", "nightFrom", "nightEndsAt"]), after = Object.assign({}, now.imp);
+  const night = room.imp.night || {}, updates = impClears(["night", "gnight", "nightFrom", "nightEndsAt"]), after = Object.assign({}, now.imp);
   if (saved && (deal.saved = deal.saved || []).indexOf(saved) === -1) deal.saved.push(saved);
   if (seen && seen !== deal.watchmanId && alive.indexOf(seen) !== -1) (deal.known = deal.known || {})[seen] = deal.impostorIds.indexOf(seen) !== -1;
+  if (taken){
+    const n = night[taken], v = !(room.players[taken] || {}).isBot && n ? await impUnseal(n.p, n.i, n.a) : null;
+    after.notes = Object.assign({}, now.imp.notes, { [taken]: impNoteOpens(updates, now, taken, v && v.n) });
+  }
   if (taken){ deal.out[taken] = { day: day, role: "innocent", night: true }; updates["imp/out/" + taken] = deal.out[taken]; after.out = Object.assign(impOutLine(now.imp), { [taken]: deal.out[taken] }); }
   impSaveDeal();
   updates["imp/taken"] = after.taken = taken; updates["imp/saved"] = after.saved = saved;

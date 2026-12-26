@@ -14,6 +14,34 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.559.0] — 27 December 2026 AEDT — On the stand, and a last note
+
+### The owner, about two ideas: "Let's do first two but make it epic!"
+- **On the stand**: whoever has the most votes steps into the light and has 15 seconds to speak. Their words stand large on every screen;
+  the others listen, and the chat stays open. "That's all" ends it early.
+- **Send away or Stay**: then everybody else chooses, at once, in 10 seconds. Nobody can see an answer before all are in, not in the
+  room's data either. They turn over one by one, the one that settles it last. It takes more than half to send somebody away; a draw, or no
+  answer, is Stay. Then the round goes on, and one vote is used up.
+- **A last note**: everybody has one small private note, one tap away, all round. It stays on the player's own device while it is written, and
+  nothing shows that somebody writes one. When its writer is out, by the vote or at night, everybody reads it before their card turns over.
+  Whoever left none gets a kind line. At the results every note can be read.
+- The words on the board stay out of a note and off the stand, as in the chat.
+- **Bots** speak, choose and leave a note, from what everybody can see.
+- **Fast mode**: no speech, just the choice.
+
+### Shorter and fairer
+- **Three votes** with two impostors (it was up to five). Simulated: 7 players 49 to 58 wins in 100 for the civilians, 8 players 50 to 59, 9 players
+  40 to 58, 10 players 35 to 55; with five votes it went up to 77. A round is one to two minutes shorter, and whoever is out first waits less.
+
+### Around it
+- First page, handbook (On the stand, Your last note), a tip in the third round of a room, the narrator's lines, the big clock, the reminder to do
+  one's part, what goes at sign-out and what a round leaves behind when its host goes.
+- Beside the night on a wide screen, players can be marked again (lost in v2.552.0; found by tests/kept.mjs).
+- **Checks:** tests/check-v2-stand-round.js (new) goes through every number of players and votes; tests/people.mjs has a second way to play
+  (`stand`): a new page while choosing, the accused leaving on the stand, the host leaving while they choose; tests/still-round.mjs,
+  tests/words.mjs and tests/heard.mjs know the stand.
+- No Firebase change.
+
 ## ✨ [2.558.0] — 27 December 2026 AEDT — Arrange your garage
 
 ### My house (the owner, 26 Dec 2026: "allowing the users a way to adjust where the furnishings go")

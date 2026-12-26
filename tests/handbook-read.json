@@ -21,7 +21,9 @@
   "impostor.html impWinners": "71b70b6ee2",
   "impostor.html impClueError": "5a4bc1948c",
   "impostor-rounds.js impNightCalls": "4451dc0af5",
-  "impostor-rounds.js impNightOver": "70e7ff8348"
+  "impostor-rounds.js impNightOver": "d07942dba4",
+  "impostor-rounds.js impDecided": "7bef464c9f",
+  "impostor-rounds.js impNoteOpens": "f6aa4d1d37"
  },
  "together": {
   "teams.js match": "bf4d763ba2",

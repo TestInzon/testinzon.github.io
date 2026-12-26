@@ -140,6 +140,11 @@ async function round(o){
   await both(p => p.evaluate(() => impClosePlayerMenu())); await list(false);
   await draw("vote", Object.assign({ votes: {} }, said)); await shut("the vote"); await filmOver(); await step("the vote");
   await both(p => p.evaluate(() => { impState.votePick = "p3"; impRenderRound(); })); await step("the vote, a player picked"); await draw("vote", Object.assign({ votes: { p0: "p3", p4: "p1" } }, said)); await step("the vote, in");
+  // the stand: the other one there, then me; my answer; and the note, open and written
+  for (const who of ["p3", "p0"]){ const on = Object.assign({ stand: { pid: who } }, said);
+    if (!o.fast){ await draw("stand", Object.assign({ standFrom: 1798199996000, standEndsAt: 1798200011000 }, on)); await sleep(200); await filmOver(); await step(who + " on the stand"); await both(p => p.evaluate(w => { ImpScenes.stand({ pid: w, text: "I do know it, truly" }); }, who)); await step(who + " speaks"); }
+    await draw("decide", Object.assign({ decideFrom: 1798199996000, decideEndsAt: 1798200006000 }, on)); await sleep(200); await filmOver(); await step(who + ": send away or stay"); if (who === "p3"){ await both(p => tap(p, "#impSendBtn")); await step("chosen"); await both(p => tap(p, "#impStayBtn")); await step("changed"); } }
+  await both(p => tap(p, "#impNoteBtn")); await both(p => p.evaluate(() => { document.activeElement.blur(); const e = document.getElementById("impNoteInput"); e.value = "Farewell, friends"; e.dispatchEvent(new Event("input", { bubbles: true })); })); await step("my note, open");
   await both(p => p.close());
 }
 // somebody who is out sees everything: only when they ask to

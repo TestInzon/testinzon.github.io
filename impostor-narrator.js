@@ -137,8 +137,6 @@
   function guarded(d, imp){
     return (d.calls || []).indexOf("guardian") !== -1 || (imp.size || 0) >= (typeof IMP_GUARD_MIN === "number" ? IMP_GUARD_MIN : 4);
   }
-  // "One of them takes the stand" waits for the stand: until then the line after it is said.
-  function tied(o){ const x = line("tied", o); return /-2b?$/.test(x.clip) ? line("tied", Object.assign({}, o, { turn: o.turn + 1 })) : x; }
   function onMoment(e){
     const d = e.detail || {}, name = d.name;
     if (!d.cinematic){ if (now || queued) stop(); return; }
@@ -168,7 +166,7 @@
     else if (name === "morning-quiet" || name === "stand" || name === "decide" || name === "stays" || name === "note") say(get(name));
     else if (name === "clues"){ if ((d.day || 1) === 1) say(get("clues")); }   // the first day only: after that they know
     else if (name === "debate" || name === "vote" || name === "vote-last" || name === "banished") say(get(name));
-    else if (name === "tie") say(tied(o));
+    else if (name === "tie") say(get("tied"));
     else if (name === "was-impostor") say(get(imp.phase === "steal" || imp.phase === "results" ? "was-impostor" : "one-more"));
     else if (name === "was-innocent") say(get("was-innocent"));
     else if (name === "impostors-win") say(get(d.impostors > 1 ? "impostors-win" : "impostors-win-one"));
@@ -187,7 +185,7 @@
     const next = Object.assign({}, o, { turn: o.turn + 1 });
     const other = o.watch === undefined ? /^$/ : o.watch ? /^(tonight|night-first)$/ : /-watch$/;   // the other size's nights
     TPSfx.preloadClips(Object.keys(LINES).filter(function(m){ return !other.test(m); }).map(function(m){ return line(m, o); })
-      .concat(tied(next), ["stand", "decide", "stays", "banished", "note", "was-impostor", "was-innocent", "one-more"].map(function(m){ return line(m, next); }))
+      .concat(["tied", "stand", "decide", "stays", "banished", "note", "was-impostor", "was-innocent", "one-more"].map(function(m){ return line(m, next); }))
       .filter(function(x){ return x.voiced; }).map(function(x){ return x.clip; }));
   }
   function big(room){ return Object.keys((room || {}).players || {}).length >= 7; }   // a guess, for fetching only: the night says which roles there are

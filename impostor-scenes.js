@@ -8,7 +8,7 @@
      · The way out is the same for everybody, step by step and second by second, until the card itself turns.
      · A village that decides together: no punishment is ever shown. They get up and go; a friend's chair stays empty.
    verdict(room, { pid, order: [{ pid, away }], away }, done) · stays(room, { pid }, done) ·
-   away(room, { pid, wolf, note, last, sub }, done) ·
+   away(room, { pid, wolf, note, blank, sub }, done) ·
    morning(room, { pid, kind: "taken" | "saved" | "quiet", note, first }, done) · lasts(name, room, d) → milliseconds, for the room's clock */
 (function(){
   "use strict";
@@ -61,13 +61,14 @@
   /* ── 3. Sent away: they walk out of the light, their note opens on the empty place, their card turns over ──
      The same steps and the same times for everybody, whoever they were, up to the turn of the card. */
   function away(room, d, done){
-    const who = name(room, d.pid), go = ["imp.scGoes", { name: who }], left = ["imp.scNote", { name: who }], card = ["imp.scCard", { name: who }], was = [d.wolf ? "imp.cineOutImp" : "imp.cineInnocent", { name: who }];
+    const who = name(room, d.pid), go = ["imp.scGoes", { name: who }], left = ["imp.scNote", { name: who }], none = ["imp.scNoNote", { name: who }], card = ["imp.scCard", { name: who }], was = [d.wolf ? "imp.cineOutImp" : "imp.cineInnocent", { name: who }];
     let at = 0; const steps = [], add = function(ms, o){ o.at = at; steps.push(o); at += ms; };
     add(WALK, { turn: true, words: [go], fn: function(){ impMoment("banished", { pid: d.pid }); impMoment("out", { pid: d.pid }); K.sfx("away"); K.root().classList.add("sc-go"); } });
     if (d.note){
       add(OPEN, { key: true, turn: true, words: [left], fn: function(){ K.root().classList.add("sc-empty"); K.say("cine-line", t(left[0], left[1])); impMoment("note", { pid: d.pid, open: OPEN / 1000 }); K.sfx("hush"); } });
       add(2600, { key: true, words: [d.note], air: 900, fn: function(){ const n = K.part("sc-note"); if (n){ n.hidden = false; K.again(n, "open"); } K.sfx("clue"); } });
     }
+    else if (d.blank) add(1500, { key: true, turn: true, words: [none], fn: function(){ K.root().classList.add("sc-empty"); K.say("cine-line", t(none[0], none[1])); K.sfx("hush"); } });
     add(1700, { key: true, turn: true, words: [card], fn: function(){ const n = K.part("sc-note"); if (n) n.hidden = true; K.root().classList.add("sc-empty", "sc-card"); K.say("cine-line", t(card[0], card[1])); K.sfx("heart"); const c = K.part("cine-card"); if (c) c.classList.add("tremble"); impMoment("card", { pid: d.pid, ms: K.untilFlip() }); } });
     add(1500, { key: true, flip: true, turn: true, words: [was], fn: function(){
       impMoment(d.wolf ? "was-impostor" : "was-innocent", { pid: d.pid });
@@ -101,6 +102,7 @@
       steps.push({ at: at, turn: true, words: [left], fn: function(){ K.root().classList.add("sc-empty"); K.say("cine-line", t(left[0], left[1])); K.say("cine-sub", ""); impMoment("note", { pid: d.pid, open: OPEN / 1000 }); K.sfx("hush"); } }); at += OPEN;
       steps.push({ at: at, turn: true, words: [d.note], air: 900, fn: function(){ const n = K.part("sc-note"); if (n){ n.hidden = false; K.again(n, "open"); } K.sfx("clue"); } }); at += 2600;
     }
+    if (d.blank && !d.note && !saved){ steps.push({ at: at, turn: true, words: [["imp.scNoNote", who]], fn: function(){ K.root().classList.add("sc-empty"); K.say("cine-line", t("imp.scNoNote", who)); K.say("cine-sub", ""); K.sfx("hush"); } }); at += 1700; }
     steps.push({ at: at, fn: function(){ K.close(); } });
     K.play({ soft: true, tone: "sc-early", done: done, steps: steps, words: [["imp.cineDawnComes"], ["imp.scNight"]],
       html: '<i class="sc-lid top" aria-hidden="true"></i><i class="sc-lid low" aria-hidden="true"></i><p class="cine-line cine-in">' + esc(t("imp.cineDawnComes")) + "</p>" + light(room, d.pid, "bed") +
@@ -108,13 +110,14 @@
   }
 
   /* ── The stand without the film: the page's own picture of it, in the place of the film's window ── */
+  // While the film is still on its way, too: nobody misses a word.
   let box = null, on = "";
   function drawStand(d){
-    const live = !!(window.Imp3D && window.Imp3D.live()), room = impState.room, p = document.getElementById("impRoundPanel"); if (live || !room || !p){ if (box) box.remove(); return; }
+    const I = window.Imp3D, live = !!(I && I.live() && (I.film === undefined || I.film && I.film.last)), room = impState.room, p = document.getElementById("impRoundPanel"); if (live || !room || !p){ if (box) box.remove(); return; }
     if (!box){ box = document.createElement("div"); box.className = "sc-stage"; }
     if (on !== d.pid){ on = d.pid; box.innerHTML = light(room, d.pid) + '<p class="sc-says" aria-live="polite"></p>'; }
     if (box.parentNode !== p) p.prepend(box);
-    if (d.text !== undefined) box.lastChild.textContent = d.text ? "“" + d.text + "”" : "";
+    if (d.text !== undefined){ box.lastChild.textContent = d.text ? "“" + d.text + "”" : ""; box.lastChild.toggleAttribute("data-long", (d.text || "").length > (/[가-힣]/.test(d.text || "") ? 34 : 62)); }
   }
   document.addEventListener("imp:moment", function(e){
     const d = e.detail; if (d.name === "stand" || d.name === "decide" || d.name === "says") drawStand(d);
@@ -122,5 +125,7 @@
   });
 
   const all = { verdict: verdict, stays: stays, away: away, morning: morning };
-  window.ImpScenes = { verdict: verdict, stays: stays, away: away, morning: morning, turnAt: turnAt, lasts: function(n, room, d){ return K.lasts(function(){ all[n](room, d); }); } };
+  // The same two signs on the buttons (impostor.html), and the picture again for whoever opens the page while somebody stands there.
+  function sign(away){ return away ? DOOR : CHAIR; }
+  window.ImpScenes = { sign: sign, stand: drawStand, verdict: verdict, stays: stays, away: away, morning: morning, turnAt: turnAt, lasts: function(n, room, d){ return K.lasts(function(){ all[n](room, d); }); } };
 })();

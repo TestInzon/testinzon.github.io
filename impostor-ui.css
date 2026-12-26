@@ -30,6 +30,7 @@ html body.imp-page.gs.game-page #stageMain #impRoundPanel > button#impMuteBtn.ro
 #impRoundArea > .imp-head{ order:0; }
 #stageRoot #impRoundArea > #impGhostBox{ order:1; }
 #stageRoot #impRoundArea > :is(#impNightArea, #impDebateArea, #impVoteArea, #impStealArea, #impResultArea){ order:3; }
+#stageRoot #impRoundArea > #impStandArea{ order:1; }
 #stageRoot[data-beat="debate"] #impRoundArea > #impClueArea{ order:2; }
 #stageRoot #impRoundArea > #impBoard{ order:6; }
 #stageRoot #impRoundArea > #impRevealBox{ order:7; }
@@ -47,10 +48,10 @@ html body.imp-page.gs.game-page #stageMain #impRoundPanel > button#impMuteBtn.ro
 .imp-board .imp-grid{ margin:10px 0 0; }
 .imp-board .imp-chip{ border:0; background:var(--gs-tile, var(--inset)); padding:8px 13px; }
 /* once the clue is written the words are for looking up: small, no tiles, still in sight for everybody */
-#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-board{ margin:18px 0 12px; }
-#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-board .imp-topic{ font-size:.95rem; color:var(--ink-mid); }
-#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-board .imp-grid{ gap:2px 16px; margin-top:4px; }
-#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-board .imp-chip{ background:none; padding:2px 0; font-size:.95rem; font-weight:500; border-radius:0; color:var(--ink); }
+#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="stand"], [data-beat="decide"], [data-beat="steal"]) .imp-board{ margin:18px 0 12px; }
+#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="stand"], [data-beat="decide"], [data-beat="steal"]) .imp-board .imp-topic{ font-size:.95rem; color:var(--ink-mid); }
+#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="stand"], [data-beat="decide"], [data-beat="steal"]) .imp-board .imp-grid{ gap:2px 16px; margin-top:4px; }
+#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="stand"], [data-beat="decide"], [data-beat="steal"]) .imp-board .imp-chip{ background:none; padding:2px 0; font-size:.95rem; font-weight:500; border-radius:0; color:var(--ink); }
 
 /* ── your card: the back of a real one, and what it says beside it ── */
 .imp-reveal{ border:0; background:none; padding:0; margin:0 0 16px; }
@@ -86,14 +87,14 @@ body.imp-page #stageMain #impClueRow :is(input, button){ height:auto; min-height
 #stageRoot[data-stage="round"][data-beat="debate"] .i3-win{ height:var(--talk-pic); }
 /* a phone after its vote or while the caught one guesses: the same two to a row */
 @media (max-width:699px){
-  #stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-clue-list{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
-  #stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-clue-list li{ grid-template-columns:30px minmax(0, 1fr); column-gap:8px; padding:7px 9px 8px; align-content:center; }
-  #stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-clue-list .avatar-img{ width:30px; height:30px; }
-  #stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-cl-text{ font-size:1rem; }
+  #stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="stand"], [data-beat="decide"], [data-beat="steal"]) .imp-clue-list{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+  #stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="stand"], [data-beat="decide"], [data-beat="steal"]) .imp-clue-list li{ grid-template-columns:30px minmax(0, 1fr); column-gap:8px; padding:7px 9px 8px; align-content:center; }
+  #stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="stand"], [data-beat="decide"], [data-beat="steal"]) .imp-clue-list .avatar-img{ width:30px; height:30px; }
+  #stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="stand"], [data-beat="decide"], [data-beat="steal"]) .imp-cl-text{ font-size:1rem; }
 }
 
 @media (max-width:379px){ .imp-cl-who{ font-size:.8rem; } }
-@media (max-width:345px){ #stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-clue-list{ grid-template-columns:minmax(0, 1fr); } }   /* no room for two: a clue isn't cut in two either */
+@media (max-width:345px){ #stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="stand"], [data-beat="decide"], [data-beat="steal"]) .imp-clue-list{ grid-template-columns:minmax(0, 1fr); } }   /* no room for two: a clue isn't cut in two either */
 
 /* ── ready ── */
 #impReadyRow{ margin:0; align-items:center; gap:12px 16px; }

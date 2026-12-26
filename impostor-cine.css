@@ -101,10 +101,10 @@
 @keyframes cineLand{ 0%{ transform:translateX(-26px); opacity:0; } 70%{ transform:translateX(4px); opacity:1; } 100%{ transform:none; opacity:1; } }
 /* what the moment asks for comes first: the vote, the last guess and the
    results sit at the top, with the clues to judge by right under them */
-#stageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) #impRoundArea:not(.hidden){ display:flex; flex-direction:column; }
-#stageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impCategoryLine, #impTopic, #impGrid, #impRevealBox){ order:5; }
-#stageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impClueArea, #impChatInline){ order:3; }
-#stageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) #impGhostBox{ order:0; }
+#stageRoot:is([data-beat="vote"],[data-beat="stand"],[data-beat="decide"],[data-beat="steal"],[data-beat="results"]) #impRoundArea:not(.hidden){ display:flex; flex-direction:column; }
+#stageRoot:is([data-beat="vote"],[data-beat="stand"],[data-beat="decide"],[data-beat="steal"],[data-beat="results"]) :is(#impCategoryLine, #impTopic, #impGrid, #impRevealBox){ order:5; }
+#stageRoot:is([data-beat="vote"],[data-beat="stand"],[data-beat="decide"],[data-beat="steal"],[data-beat="results"]) :is(#impClueArea, #impChatInline){ order:3; }
+#stageRoot:is([data-beat="vote"],[data-beat="stand"],[data-beat="decide"],[data-beat="steal"],[data-beat="results"]) #impGhostBox{ order:0; }
 #stageRoot[data-beat="results"] :is(#impCategoryLine, #impTopic, #impGrid, #impRevealBox){ display:none; }
 /* v2.130.0: ready, voted, the phrases, and who voted for whom */
 #impRoundPanel{ position:relative; }
@@ -313,10 +313,10 @@ body.imp-page #impSettings .lv3-set:has(.imp-cats){ flex-wrap:wrap; }
 #impGrid .imp-group .imp-chip:is(.long, .xlong){ border-radius:14px; }
 @media (max-width:699px){ #impGrid.imp-groups{ grid-template-columns:minmax(0, 1fr); gap:10px; } }
 #stageRoot #impGrid.imp-groups{ gap:12px 22px; }
-#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) #impGrid .imp-group h4{ margin-bottom:1px; }
-#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) #impGrid .imp-group .imp-grid{ gap:0 7px; margin:0; }
-#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) #impGrid .imp-group .imp-chip{ padding:0; font-size:.86rem; line-height:1.5; }
-#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) #impGrid .imp-group .imp-chip:not(:last-child)::after{ content:"\00B7"; margin-left:7px; color:var(--ink-mid); font-weight:700; }
+#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="stand"], [data-beat="decide"], [data-beat="steal"]) #impGrid .imp-group h4{ margin-bottom:1px; }
+#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="stand"], [data-beat="decide"], [data-beat="steal"]) #impGrid .imp-group .imp-grid{ gap:0 7px; margin:0; }
+#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="stand"], [data-beat="decide"], [data-beat="steal"]) #impGrid .imp-group .imp-chip{ padding:0; font-size:.86rem; line-height:1.5; }
+#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="stand"], [data-beat="decide"], [data-beat="steal"]) #impGrid .imp-group .imp-chip:not(:last-child)::after{ content:"\00B7"; margin-left:7px; color:var(--ink-mid); font-weight:700; }
 @media (max-width:699px){
   #impGrid .imp-group h4{ margin-bottom:1px; font-size:.86rem; }
   #impGrid .imp-group .imp-grid{ gap:0 7px; }

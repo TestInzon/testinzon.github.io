@@ -36,7 +36,8 @@ async function round(p, fast){
   await p.evaluate(fast => { for (let i = 0; i < 6; i++) impAddBot("easy"); impState.roomRef.update({ "imp/impostors": 2, "imp/cinematic": !fast, ["imp/placeVotes/" + impState.playerId]: "village" }); }, fast);
   await until(p, () => Imp3D.film && !Imp3D.film.cold && Imp3D.film.N === 7, 60000); await p.evaluate(() => document.getElementById("mpStartBtn").click());
   const ok = await until(p, () => impState.room.status === "playing" && impHostDeal() && impState.room.imp.phase && PICS.length && PICS[PICS.length - 1].k === "write", 60000);   // past the dealing
-  return ok && p.evaluate(() => { window.CAST = impPlayerOrder(impState.room); const d = impHostDeal(); window.impBotCastVote = () => {}; return { me: impState.playerId, ids: CAST, wolves: d.impostorIds, two: d.impostorIds.length }; });
+  return ok && p.evaluate(() => { window.CAST = impPlayerOrder(impState.room); const d = impHostDeal(); window.impBotCastVote = () => {}; window.impBotSendsAway = () => true; ImpTalk.stay = () => null; ImpTalk.speech = () => [];   // whoever is voted for is sent away: that is what this looks at
+    setInterval(() => { const r = impState.room, i = (r && r.imp) || {}; if (i.phase === "stand" && impNowMs() >= i.standFrom && impOnce("ENOUGH" + impDayKey(r))) impState.roomRef.child("imp/stand/done").set(true); if (i.phase === "decide" && impStandPid(r) !== impState.playerId && !impMyChoice(r)) impChoose(true); }, 200); return { me: impState.playerId, ids: CAST, wolves: d.impostorIds, two: d.impostorIds.length }; });
 }
 const skip = p => p.evaluate(() => { ImpCine.reset(true); });
 // straight to the vote, and everybody votes for the same one; the room itself counts, decides and goes on
@@ -60,7 +61,7 @@ async function story(){
   await p.evaluate(id => { window.PICS = []; impState.roomRef.child("players/" + id).remove(); }, town[1]); await until(p, id => !impState.room.players[id] && PICS.length > 3, 20000, town[1]); check("whoever leaves is gone with the next picture", await p.evaluate(g => { const a = PICS.map(x => x.in.includes(g)); return a.indexOf(false) > -1 && a.indexOf(false) < 4 && !a.slice(a.indexOf(false)).includes(true); }, town[1]));
   // an impostor goes the same way, tapped through
   const still2 = await p.evaluate(() => impState.room.status === "playing" && impState.room.imp.phase !== "results"); if (still2 && wolf){
-    await send(p, wolf); await until(p, () => PICS.some(x => x.k === "accused"), 30000); await p.evaluate(() => { window.TAP = setInterval(() => document.getElementById("impCine").click(), 520); }); await until(p, () => PICS.some(x => x.k === "sleep" && x.u > 2 || x.k === "after"), 60000); await p.evaluate(() => clearInterval(window.TAP));
+    await send(p, wolf); await until(p, () => PICS.some(x => x.k === "accused" || x.k === "stand"), 30000); await p.evaluate(() => { window.TAP = setInterval(() => document.getElementById("impCine").click(), 520); }); await until(p, () => PICS.some(x => x.k === "sleep" && x.u > 2 || x.k === "after"), 60000); await p.evaluate(() => clearInterval(window.TAP));
     await look(p, "an impostor, tapped through: ", wolf, []); check("the one before is in none of it", (await pics(p, town[0])).filter(x => !["hunt", "after"].includes(x.k)).every(x => !x.in || x.k === "hunt")); }
   check("no fault on the way", !p.errs.length, p.errs.join("; ").slice(0, 400)); await p.close();
 }

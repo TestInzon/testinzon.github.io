@@ -37,7 +37,7 @@
   // What belongs to the person, by where it is kept. "x*" = every key that starts with x.
   var THEIRS = {
     // the room and the round they were in (this tab)
-    room: ["rrgSeatToken", "impKey:*", "impDeal:*", "impTalk", "impMyClue", "impNotes", "sdRoundDraft", "sdSavedRooms", "stRoundLog", "stMatchLog"],
+    room: ["rrgSeatToken", "impKey:*", "impDeal:*", "impTalk", "impMyClue", "impChoice", "impNotes", "sdRoundDraft", "sdSavedRooms", "stRoundLog", "stMatchLog"],
     // a match alone with bots (alone.js), invites on their way in or out, the passage they came to study, a guest on the way to an account (this tab)
     tab: ["rrgCreateInvite", "rrgJoinInvite", "tpStudyPassage", "tpStampPractice", "rrgCementGuest", "rrgNoAutoHome", "tpAlone:*", "tpAloneBots:*", "tp_shells_unseen", "tpRoomAgreed", "tp_report_draft", "tp_errs", "tp_visit"],
     // the device: the invites they sent, a half-made Google link, switches whose account copy comes back on sign-in, and which 3D pictures they saw locked, and what the bell has shown them
@@ -169,8 +169,8 @@
   }
   // Impostor's round lives on its host's device, so it ends with them and
   // counts for nobody (impLobbyUpdates: the round's fields, cleared).
-  var ROUND = ["clues", "open", "revealOrder", "revealAt", "votes", "tie", "tiePick", "ready", "result", "stealPicks", "debateEndsAt", "voteEndsAt", "turnEndsAt", "stealEndsAt", "night", "gnight", "nightFrom", "nightEndsAt", "quiet", "taken", "saved", "morning",
-    "day", "days", "count", "size", "nights", "past", "last", "out", "ghost", "gchat", "turnPid", "clueNudge", "lastImpostorId", "categoryId", "categoryName", "grid", "turnOrder", "names"];
+  var ROUND = ["clues", "open", "revealOrder", "revealAt", "votes", "tie", "tiePick", "ready", "result", "stealPicks", "debateEndsAt", "voteEndsAt", "turnEndsAt", "stealEndsAt", "night", "gnight", "nightFrom", "nightEndsAt", "quiet", "taken", "saved", "morning", "stand", "standFrom", "standEndsAt", "decideFrom", "decideEndsAt", "choice", "will",
+    "day", "days", "count", "size", "nights", "past", "last", "out", "ghost", "gchat", "notes", "turnPid", "clueNudge", "lastImpostorId", "categoryId", "categoryName", "grid", "turnOrder", "names"];
   function changes(room, id){
     var ps = room.players || {}, imp = room.game === "impostor", up = {}, lines = [], name = String((ps[id] || {}).name || "");
     lines.push([imp ? "imp.eventLeft" : "sd.leftRoom", { name: name }, name + " left the room"]);
