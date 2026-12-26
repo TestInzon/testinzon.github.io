@@ -187,7 +187,7 @@
   /* the files alone: the characters for the podium are made between rounds, as before */
   function podium(ids){ if (window.Podium3D && ids.length > 1) once("podium " + ids.join(), function(){ Podium3D.warm(ids, function(){ return false; }); }); }
   /* somebody here wears an accessory of the other thirteen: the file they are in, before the match (its address: characters3d-own.js) */
-  function worn(room){ var p = (room && room.players) || {}; if (Object.keys(p).some(function(k){ return p[k].look && p[k].look.acc && Object.keys(p[k].look.acc).length; })) once("worn", function(){ add(["characters3d-more.js?v=4"]); }); }
+  function worn(room){ var p = (room && room.players) || {}; if (Object.keys(p).some(function(k){ return p[k].look && p[k].look.acc && Object.keys(p[k].look.acc).length; })) once("worn", function(){ add(["characters3d-more.js?v=5"]); }); }
   function faces(room){ var p = room.players || {}; return Object.keys(p).sort().map(function(k){ return p[k].avatarId; }); }
   /* the track's own world, where the race is drawn in 3D: on a busy device the race asked for it only as the match began */
   function ground(id){ var R = window.Race3D, k = window.RaceTrack && RaceTrack.now(); return R && R.ok && R.want && k && k.id === id ? Promise.resolve(R.want(id, k.from, k.to)).then(function(){ return []; }) : []; }

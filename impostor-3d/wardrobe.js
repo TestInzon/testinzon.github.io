@@ -76,7 +76,7 @@ function painter(c, W, H) {
 }
 
 /* ---------- small solid pieces, built looking along x ---------- */
-function brim(L, c, r, up = 0.04) { lathe(L, [[0.001, 0.02], [r * 0.55, 0.018], [r * 0.85, 0.008], [r, up], [r * 1.01, up - 0.022], [r * 0.85, -0.02], [r * 0.5, -0.012], [0.001, -0.012]], c); }
+function brim(L, c, r, up = 0.04) { lathe(L, [[0.001, 0.02], [r * 0.55, 0.018], [r * 0.85, 0.008], [r, up], [r * 1.01, up - 0.022], [r * 0.85, -0.02], [r * 0.68, -0.02], [r * 0.4, -0.014], [0.001, -0.012]], c); }
 export const HATS = {
   fedora(c, band, r = 0.46) { const L = []; brim(L, c, r); lathe(L, [[r * 0.62, 0], [r * 0.61, 0.1], [r * 0.56, 0.22], [r * 0.46, 0.29], [r * 0.2, 0.25], [0.001, 0.24]], c, [0, 0, 0], [1.08, 1, 0.94]); lathe(L, [[r * 0.6, 0.015], [r * 0.645, 0.02], [r * 0.64, 0.085], [r * 0.6, 0.09]], band, [0, 0, 0], [1.08, 1, 0.94]); return L; },
   bowler(c, band, r = 0.34) { const L = []; lathe(L, [[r, 0], [r * 1.02, 0.08], [r * 0.95, 0.2], [r * 0.7, 0.31], [r * 0.35, 0.35], [0.001, 0.355]], c); P(L, new THREE.TorusGeometry(r * 1.12, 0.045, 10, 36), c, [0, 0.01, 0], [HP, 0, 0]); lathe(L, [[r * 0.98, 0.03], [r * 1.05, 0.035], [r * 1.05, 0.095], [r * 0.98, 0.1]], band); return L; },
@@ -89,24 +89,59 @@ export const HATS = {
 const bow = (c, knot, k = 1) => { const L = []; for (const s of [1, -1]) P(L, new THREE.ConeGeometry(0.1 * k, 0.2 * k, 18), c, [0, 0, 0.1 * k * s], [HP * -s, 0, 0], [0.45, 1, 1]); P(L, S(0.045 * k, 12, 10), knot, [0.012, 0, 0]); return L; };
 export const flower = (L, at, c, r = 0.05) => { for (let i = 0; i < 5; i++) P(L, S(r * 0.62, 10, 8), c, [at[0] + Math.cos(i / 5 * TAU) * r * 0.75, at[1], at[2] + Math.sin(i / 5 * TAU) * r * 0.75], [0, 0, 0], [1, 0.55, 1]); P(L, S(r * 0.42, 10, 8), '#f2a93b', [at[0], at[1] + r * 0.25, at[2]]); };
 
+/* Finn's fin grows out of the top of the head, just behind a hat, and leans back. So a hat for Finn is turned up behind: its brim or
+   its cuff rises in a soft curve and passes over the front of the fin, a finger's breadth clear of it, on the way round. Nothing is cut */
+/* where a hat is turned up, one looks into it: there it has an inside, darker than the outside. A hat with a flat brim all through is shut below */
+function lined(g) {
+  const A = ['position', 'normal', 'color'].map(k => g.attributes[k].array), P = A[0], more = []; for (let i = 0; i < P.length; i += 9) { if (A[1][i + 1] < -0.9 && Math.hypot(P[i], P[i + 2]) < 0.1) return g; more.push(i); }
+  const O = A.map((a, k) => { const o = new Float32Array(a.length + more.length * 9); o.set(a); let j = a.length; for (const i of more) for (const c of [0, 6, 3]) for (let e = 0; e < 3; e++) o[j++] = k === 0 ? P[i + c + e] - A[1][i + c + e] * 0.006 : k === 1 ? -a[i + c + e] : a[i + c + e] * 0.45; return o; });
+  const G = new THREE.BufferGeometry(); ['position', 'normal', 'color'].forEach((k, i) => G.setAttribute(k, new THREE.BufferAttribute(O[i], 3))); g.dispose(); return G;
+}
+const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+function overFin(C, g) {
+  if (C.info.kind !== 'fins') return g; const p = C.mesh.geometry.attributes.position, si = C.mesh.geometry.attributes.skinIndex, names = C.skeleton.bones.map(b => b.name), fin = [];
+  for (let i = 0; i < p.count; i++) if (names[si.getX(i)] === 'head' && p.getZ(i) * 2.2 < -0.08 && p.getY(i) * 2.2 > C.info.head.top + 0.004) fin.push(V(p.getX(i) * 2.2, p.getY(i) * 2.2, p.getZ(i) * 2.2));
+  C.root.updateMatrixWorld(true); g.traverse(m => { if (!m.isMesh) return; const q = m.geometry.attributes.position, back = m.matrixWorld.clone().invert(), F = fin.map(v => v.clone().applyMatrix4(back)), up = r => { let u = -9; for (const v of F) if (-v.x < r + 0.025 && -v.x > 0.1) u = Math.max(u, v.y); return u; };
+    const N = 24, R = 0.6, low = new Float32Array(N).fill(9), need = []; for (let i = 0; i < q.count; i++) if (q.getX(i) < 0 && Math.abs(q.getZ(i)) < 0.1) { const k = Math.min(N - 1, Math.floor(-q.getX(i) / R * N)); low[k] = Math.min(low[k], q.getY(i)); }
+    for (let k = 0; k < N; k++) need.push(low[k] > 8 ? 0 : Math.max(0, up((k + 1) / N * R) + 0.024 - low[k])); for (let k = 1; k < N; k++) need[k] = Math.max(need[k], need[k - 1]);
+    const lift = r => { const t = clamp(r / R * N - 0.5, 0, N - 1), k = Math.floor(t); return need[k] + (need[Math.min(k + 1, N - 1)] - need[k]) * (t - k); }, y0 = Math.min(...low), n = m.geometry.attributes.normal, rise = (x, y, z) => lift(Math.hypot(x, z)) * (1 - smooth((Math.abs(Math.atan2(z, -x)) - 0.36) / 0.8)) * (1 - 0.8 * smooth((y - y0 - 0.06) / 0.3));
+    for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), y = q.getY(i), h = rise(x, y, z); if (x >= 0) continue; const e = 0.004, gx = (rise(x + e, y, z) - rise(x - e, y, z)) / (2 * e), gz = (rise(x, y, z + e) - rise(x, y, z - e)) / (2 * e), gy = 1 + (rise(x, y + e, z) - rise(x, y - e, z)) / (2 * e);
+      q.setY(i, y + h); const a = n.getX(i), b = n.getY(i) / gy, c = n.getZ(i), u = a - gx * b, v = c - gz * b, l = Math.hypot(u, b, v) || 1; n.setXYZ(i, u / l, b / l, v / l); }
+    m.geometry = lined(m.geometry); m.geometry.computeBoundingSphere(); }); return g;
+}
 /* ---------- putting things on ---------- */
 function tailor(C, fit, kit) {
   const made = [], B = C.bones, at = n => B[n].getWorldPosition(V(0, 0, 0));
-  const solid = L => { const g = merge(L), m = new THREE.Mesh(g, kit.cloth); m.castShadow = m.receiveShadow = !kit.light; made.push(() => g.dispose()); return m; };
+  const solid = L => { const g = merge(L), m = new THREE.Mesh(g, kit.cloth); m.castShadow = m.receiveShadow = !kit.light; made.push(() => m.geometry.dispose()); return m; };
   const T = {
-    C, fit, made, onHead: [], onNeck: [], small: [], cloths: [], need: {},
+    C, fit, kit, made, thick: 0, later: [], onHead: [], onNeck: [], small: [], cloths: [], need: {},
     /* a piece fixed to a bone, at a point of the standing body; pieces are built looking along x */
     pin(bone, L, p, rot = [0, 0, 0], k = 1) { const m = solid(L), g = new THREE.Group(), q = new THREE.Group(); q.rotation.y = -HP; m.rotation.set(...rot); m.scale.setScalar(k); q.add(m); g.add(q); g.position.copy(p).sub(at(bone)); B[bone].add(g); (bone === 'head' ? T.onHead : T.small).push(g); return g; },
     neck(g) { T.small = T.small.filter(x => x !== g); T.onNeck.push(g); return g; },
-    hat(L, up = 0, o = {}) { const h = C.info.head, s = C.info.sockets.hat[1], r = o.r || 1; return T.pin('head', L, V((o.side || 0), s[1] + up, s[2] + (o.z || 0)), [o.roll || 0, 0, o.nod ?? -0.1], r); },
+    hat(L, up = 0, o = {}) { const s = C.info.sockets.hat[1], r = o.r || 1; return overFin(C, T.pin('head', L, V((o.side || 0), s[1] + up, s[2] + (o.z || 0)), [o.roll || 0, 0, o.nod ?? -0.1], r)); },
     /* a band of cloth round the body at one height */
     ring(v, r, col, o = {}) { const a0 = o.from ?? -180, a1 = o.to ?? 180, full = a1 - a0 >= 360, N = 30, pts = []; for (let i = 0; i < (full ? N : N + 1); i++) { const q = fit.at(v + (o.dip || 0) * Math.pow(Math.max(0, Math.cos((a0 + (a1 - a0) * i / N) / 360 * TAU)), 2), a0 + (a1 - a0) * i / N, o.out ?? 0.03); pts.push(q); } const L = []; P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, full), 60, r, 10, full), col); const m = solid(L), g = new THREE.Group(), b = o.bone || 'chest'; if (o.flat) m.scale.y = 1; g.add(m); g.position.copy(at(b)).negate(); B[b].add(g); T.onNeck.push(g); return g; },
     front(L, v, out = 0.05, o = {}) { return T.pin(o.bone || 'chest', L, fit.at(v, o.deg || 0, out), o.rot, o.k); },
+    /* something that hangs in front of the chest hangs on something: a strap from its two sides up over the shoulders and round the neck */
+    hung(L, v, out, k, col, half) {
+      const o = fit.at(v, 0, out), q = [[half, v, 0]]; for (const [d, w] of [[40, (v + 0.985) / 2], [72, 0.965], [110, 0.985], [150, 0.985], [180, 0.985]]) q.push([null, w, d]); const p = q.map(([x, w, d]) => x !== null ? V(x, o.y, o.z - 0.02) : fit.at(w, d, 0.06)), all = [...p, ...p.slice(0, -1).reverse().map(a => V(-a.x, a.y, a.z))];
+      P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(all.map(a => V((a.z - o.z) / k, (a.y - o.y) / k, -a.x / k)), false, 'centripetal'), kit.light ? 40 : 80, 0.014 / k, 6), col); return T.front(L, v, out, { k });
+    },
     bow(c, knot, v = 0.95, k = 1) { return T.neck(T.front(bow(c, knot, k), v, 0.07)); },
     tie(c, v = 0.96) { const L = []; P(L, S(0.055, 12, 10), c, [0, 0, 0], [0, 0, 0], [0.7, 0.9, 1]); const o = fit.at(v, 0, 0.055); for (let i = 1; i <= 26; i++) { const f = i / 26, q = fit.at(v - f * 0.5, 0, 0), a = fit.at(v - f * 0.5 - 0.05, 0, 0), b = fit.at(v - f * 0.5 + 0.05, 0, 0); q.z = (q.z + a.z + b.z) / 3 + 0.055; P(L, S(f > 0.93 ? 0.05 : 0.028 + f * 0.036, 12, 8), c, [q.z - o.z, q.y - o.y, 0], [0, 0, 0], [0.4, 0.8, 1]); } return T.neck(T.pin('chest', L, o)); },
-    kerchief(c, v = 0.96) { T.ring(v, 0.055, c, { out: 0.02 }); const L = [], q = new THREE.Shape(); q.moveTo(-0.17, 0.06); q.quadraticCurveTo(0, 0.02, 0.17, 0.06); q.quadraticCurveTo(0.09, -0.12, 0, -0.22); q.quadraticCurveTo(-0.09, -0.12, -0.17, 0.06); P(L, extrude(q, 0.02, 0.022), c, [0, -0.06, 0], [0, HP, 0.12]); P(L, S(0.05, 12, 10), dark(c, 0.88), [0.03, -0.01, 0]); return T.neck(T.front(L, v, 0.05)); },
+    /* loose cloth that hangs down from the neck: it lies on the chest as the chest goes, over whatever is worn there, with a turned edge.
+       from, len: heights in the body's own size; half(f): half its width, col(f): its colour, f from 0 (the top) to 1 */
+    drape(v, deg, from, len, half, col, wave = 0.01) {
+      const h = fit.y1 - fit.y0, r0 = fit.at(v, deg), r1 = fit.at(v - 0.2, deg), out = T.thick + 0.02, R0 = Math.max(Math.hypot(r0.x, r0.z), Math.hypot(r1.x, r1.z)), NU = kit.light ? 8 : 16, NT = kit.light ? 10 : 20, L = [], r = (w, d) => { const k = clamp(w, 0, 1) * 21, i = Math.floor(k), q = j => { const b = fit.at(Math.min(j, 21) / 21, d); return Math.hypot(b.x, b.z); }; return q(i) + (q(i + 1) - q(i)) * (k - i); };
+      const spot = (f, u) => { const e = clamp(u / NU, 0, 1) * 2 - 1, w = v - (from + len * Math.min(f, 1)) / h, d = deg + e * half(Math.min(f, 1)) / R0 / TAU * 360, R = Math.max(r(w, d), r(w + 0.03, d), r(w - 0.03, d)) + out + wave * (1 + Math.cos(e * 7)) * (1 - f) - (u < 0 || u > NU || f > 1 ? 0.05 : 0), a = d / 360 * TAU; return V(Math.sin(a) * R, fit.y0 + w * h, Math.cos(a) * R); };
+      for (let t = 0; t <= NT; t++) for (let u = -1; u <= NU; u++) { const f = t / NT, g = (t + 1) / NT, q = [spot(f, u), spot(g, u), spot(f, u + 1), spot(g, u + 1)], pos = [], nor = []; const nn = (f, u) => { const k = clamp(u, 0.6, NU - 0.6), i = clamp(f, 0.03, 0.97), x = spot(i, k + 0.5).sub(spot(i, k - 0.5)).normalize(), y = spot(i - 0.02, k).sub(spot(i + 0.02, k)).normalize(), n = x.clone().cross(y); if (u < 0 || u > NU) n.addScaledVector(x, u < 0 ? -2 : 2); if (f > 1) n.addScaledVector(y, -2); return n.normalize(); }, n = [nn(f, u), nn(g, u), nn(f, u + 1), nn(g, u + 1)]; for (const i of [0, 1, 2, 2, 1, 3]) { pos.push(q[i].x, q[i].y, q[i].z); nor.push(n[i].x, n[i].y, n[i].z); } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); L.push({ g: G, col: col(Math.min((f + g) / 2, 0.99)) }); }
+      const m = solid(L), g = new THREE.Group(); g.add(m); g.position.copy(at('chest')).negate(); B.chest.add(g); T.onNeck.push(g); return g;
+    },
+    /* a neckerchief: a roll round the neck and the corner of the cloth */
+    kerchief(c, v = 0.96) { T.drape(v, 0, 0.035, 0.25, f => 0.175 * Math.pow(1 - f, 0.85) + 0.012, () => c); return T.ring(v, 0.055, c, { out: 0.02 }); },
     /* painted cloth over the trunk and arms */
     wear(paint, o = {}) {
+      T.thick = Math.max(T.thick, (o.off || 0.03) + (o.flare || 0) * 0.3);
       const W = kit.light ? 512 : 1024, H = W * 0.56, g = cloth(C, fit, o), tex = canvasTex(W, H, c => { const p = painter(c, W, H); paint(p); p.weave(C.id.length * 7 + C.id.charCodeAt(0)); const h = H * TRUNK; c.clearRect(0, 0, W, h - h * (neckline(fit, o.cut) - fit.y0) / (fit.y1 - fit.y0)); c.clearRect(W * SLEEVE, h, W, H); }); tex.wrapS = THREE.RepeatWrapping;
       const m = new THREE.SkinnedMesh(g, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.86, alphaTest: 0.35, alphaToCoverage: true, side: THREE.DoubleSide })); m.bind(C.skeleton, new THREE.Matrix4()); m.castShadow = m.receiveShadow = !kit.light; m.frustumCulled = false; C.root.add(m); T.cloths.push(m); made.push(() => { g.dispose(); tex.dispose(); m.material.dispose(); }); return m;
     }
@@ -128,7 +163,7 @@ export function knit(T, o) { T.wear(p => { p.all(o.c); const c = p.c, U = 1024 *
     else for (let d = -180; d < 180; d += 30) { p.shape([[d - 12, 0.45], [d, 0.62], [d + 12, 0.45], [d, 0.28]], o.c2); p.shape([[d - 6, 0.45], [d, 0.535], [d + 6, 0.45], [d, 0.365]], o.cuff); }
     if (o.on) o.on(p); p.hem(o.cuff, 0, 0.07); p.hem(o.cuff, 0.93, 0.08); p.sleeve(o.c, o.cuff); }, { sleeve: wingy(T.C) ? 0.42 : 0.66, off: 0.046, cut: o.cut }); }
 /* a scarf wound round the neck, one end hanging */
-export function scarf(T, c, c2, v = 0.95) { T.ring(v, 0.075, c, { out: 0.02 }); T.ring(v - 0.045, 0.065, dark(c, 0.92), { out: 0.045 }); const o = T.fit.at(v - 0.04, 28, 0.06), L = []; for (let i = 0; i < 7; i++) { const q = T.fit.at(v - 0.06 - i * 0.055, 28, 0.06); P(L, RB(0.055, 0.075, 0.17, 0.02), i % 2 ? c2 : c, [q.z - o.z, q.y - o.y, 0]); } return T.neck(T.pin('chest', L, o, [0, -28 / 360 * TAU, 0])); }
+export function scarf(T, c, c2, v = 0.95) { T.ring(v, 0.075, c, { out: 0.02 }); T.ring(v - 0.045, 0.065, dark(c, 0.92), { out: 0.045 }); return T.drape(v, 28, 0.07, 0.36, f => 0.072 + 0.018 * f, f => Math.floor(f * 6.99) % 2 ? c2 : c, 0.006); }
 /* a long gown with a band down each side of the front */
 export function robe(T, o) { T.wear(p => { p.all(o.c); p.open(16, 4, o.edge); for (const s of [1, -1]) p.shape([[s * 4, -0.02], [s * 13, -0.02], [s * 27, 1.02], [s * 16, 1.02]], o.edge); p.hem(o.edge, 0, 0.05); if (o.on) o.on(p); p.sleeve(o.c, o.edge); }, { sleeve: wingy(T.C) ? 0.42 : 0.72, off: 0.05, flare: 0.07, cut: o.cut }); }
 /* a lamp on a strap round the brow */
@@ -209,7 +244,33 @@ export function glasses(T, c) {
 export function monocle(T) {
   const f = T.C.info.face.eye, L = [], r = Math.max(f.rx, f.ry) * 1.25, a0 = eyeSkin(T, 1).a, c = V(f.x, f.y, leaves(T, V(f.x, f.y, 0), V(0, 0, 1)) ?? 0); let best = null;
   for (let k = 0.2; k < 1.15; k += 0.1) { const a = a0 * k, n = V(Math.sin(a), 0, Math.cos(a)), t = Array.from({ length: 16 }, (_, i) => { const b = i / 16 * TAU, q = leaves(T, c.clone().add(V(n.z * Math.cos(b) * r, Math.sin(b) * r, -n.x * Math.cos(b) * r)).addScaledVector(n, -0.3), n); return q === null ? -0.3 : q - 0.3; }), up = Math.max(...t), off = up - Math.min(...t); if (!best || off < best.off) best = { off, up, a, n }; }
-  P(L, new THREE.TorusGeometry(r, 0.016, 8, 34), '#e4b63c', [0, 0, 0], [0, HP + best.a, 0]); return T.pin('head', L, c.addScaledVector(best.n, best.up + 0.008));
+  P(L, new THREE.TorusGeometry(r, 0.016, 8, 34), '#e4b63c', [0, 0, 0], [0, HP + best.a, 0]); c.addScaledVector(best.n, best.up + 0.008); const g = T.pin('head', L, c), b = -1.65, at = c.clone().add(V(best.n.z * Math.cos(b) * r, Math.sin(b) * r, -best.n.x * Math.cos(b) * r)); T.later.push(() => { if (g.parent) chain(T, at); }); return g;
+}
+/* what tells a monocle from half a pair of glasses (the owner, 26 Dec 2026): a fine gold chain. It hangs from the ring down over the cheek to a
+   button on the coat, in one soft loop, always outside of the skin, the coat and whatever is worn round the neck. It is one mesh of its own,
+   carried by the head above and the chest below; in between it swings after every move. No picture and no program of its own: it is cloth, too */
+function chain(T, from) {
+  const C = T.C, fit = T.fit, B = C.bones, neck = B.neck.getWorldPosition(V(0, 0, 0)).y, deg = clamp(Math.atan2(from.x, from.z) / TAU * 360 * 0.9, 22, 32), end = fit.at(0.77, deg, 0.085), low = fit.at(0.68, deg - 6, 0.095), N = 72, K = 6, k = N / 6, M = 96;
+  /* how far out one has to stay, by height and direction: skin without the arms, and what is worn there */
+  const skin = new Map(), key = (y, a) => Math.round(y / 0.03) * 1000 + Math.round(a / 0.07), add = (x, y, z, o) => { if (z < 0) return; const i = key(y, Math.atan2(x, z)); skin.set(i, Math.max(skin.get(i) || 0, Math.hypot(x, z) + o)); }, p = C.mesh.geometry.attributes.position, si = C.mesh.geometry.attributes.skinIndex, names = C.skeleton.bones.map(b => b.name);
+  for (let i = 0; i < p.count; i++) if (/^(head|jaw|neck|chest|hips|root)$/.test(names[si.getX(i)])) add(p.getX(i) * 2.2, p.getY(i) * 2.2, p.getZ(i) * 2.2, p.getY(i) * 2.2 < neck ? 0.075 : 0.028);
+  for (const q of [C.own, ...C.acc, ...T.onNeck]) if (q && q.visible && q.parent) dots(q, v => { if (v.y < from.y - 0.1) add(v.x, v.y, v.z, 0.03); });
+  const clear = v => { let R = 0; const a = Math.atan2(v.x, v.z); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) R = Math.max(R, skin.get(key(v.y + i * 0.03, a + j * 0.07)) || 0); return R; };
+  const way = new THREE.CatmullRomCurve3([from, V(from.x * 0.98, from.y - 0.16, from.z), V((from.x + low.x) / 2, (from.y + low.y) / 2 - 0.06, Math.max(from.z, low.z)), low, V((low.x + end.x) / 2 + 0.012, low.y + 0.012, low.z), end], false, 'centripetal').getSpacedPoints(M);
+  let out = way.map((v, i) => i < 3 ? 0 : Math.max(0, clear(v) - Math.hypot(v.x, v.z))); for (let n = 0; n < 10; n++) out = out.map((o, i) => i < 1 ? 0 : Math.max(o * 0.999, ((out[i - 1] ?? o) + o + (out[i + 1] ?? o)) / 3)); way.forEach((v, i) => { const r = Math.hypot(v.x, v.z); v.multiply(V((r + out[i]) / r, 1, (r + out[i]) / r)); });
+  const curve = new THREE.CatmullRomCurve3(way), len = curve.getLength(), n = Math.round(T.kit.light ? N : N * 2), links = Math.round(len / 0.042), g = new THREE.TubeGeometry(curve, n, 1, T.kit.light ? 5 : K, false), P0 = g.attributes.position, uv = g.attributes.uv, J = new Uint16Array(P0.count * 4), W = new Float32Array(P0.count * 4);
+  for (let i = 0; i < P0.count; i++) { const u = uv.getX(i), c = curve.getPointAt(clamp(u, 0, 1)), r = 0.0075 + 0.0065 * Math.abs(Math.sin(u * links * Math.PI)); P0.setXYZ(i, (c.x + (P0.getX(i) - c.x) * r) / 2.2, (c.y + (P0.getY(i) - c.y) * r) / 2.2, (c.z + (P0.getZ(i) - c.z) * r) / 2.2); const h = smooth((c.y - neck + 0.04) / 0.2), s = (1 - h) * smooth(u / 0.4) * smooth((1 - u) / 0.22); J.set([0, 1, 2, 0], i * 4); W.set([h, 1 - h - s, s, 0], i * 4); }
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(J, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4)); g.computeBoundingSphere();
+  /* the swing: a weight on a spring that follows the middle of the chain, by the character's own clock */
+  const sway = new THREE.Bone(), inv = b => C.skeleton.boneInverses[C.skeleton.bones.indexOf(b)], sk = new THREE.Skeleton([B.head, B.chest, sway], [inv(B.head), inv(B.chest), inv(B.chest).clone()]), mid = V(0, 0, 0), at = V(0, 0, 0), go = V(0, 0, 0), mine = way[Math.round(M * 0.6)].clone().sub(B.chest.getWorldPosition(V(0, 0, 0))), q = new THREE.Quaternion(); let last = null; sway.name = 'chain'; B.chest.add(sway);
+  sk.update = function () {
+    const now = C.now || 0, dt = last === null ? 9 : now - last; last = now; B.chest.updateWorldMatrix(true, false); mid.copy(mine).applyMatrix4(B.chest.matrixWorld);
+    if (dt < 0 || dt > 0.4) { at.copy(mid); go.set(0, 0, 0); } else for (let t = dt; t > 1e-6; t -= 0.02) { const d = Math.min(t, 0.02); go.addScaledVector(mid, 90 * d).addScaledVector(at, -90 * d).multiplyScalar(1 - 5 * d); at.addScaledVector(go, d); }
+    sway.position.copy(at).sub(mid).applyQuaternion(B.chest.getWorldQuaternion(q).invert()).clampLength(0, 0.055); sway.position.z = Math.max(0, sway.position.z); sway.updateMatrixWorld(true); THREE.Skeleton.prototype.update.call(this);
+  };
+  const tex = canvasTex(8, 8, c => { c.fillStyle = '#e4b63c'; c.fillRect(0, 0, 8, 8); }), m = new THREE.SkinnedMesh(g, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, alphaTest: 0.35, alphaToCoverage: true, side: THREE.DoubleSide }));
+  m.bind(sk, new THREE.Matrix4()); m.castShadow = !T.kit.light; m.frustumCulled = false; m.name = 'chain'; C.root.add(m); const L = []; P(L, S(0.024, 12, 8), '#e4b63c'); T.pin('chest', L, way[M]);
+  T.made.push(() => { g.dispose(); tex.dispose(); m.material.dispose(); sk.dispose(); });
 }
 export function visor(T, band, green) { const L = [], h = T.C.info.head, b = strapped(T, L, h.top - 0.15, 0.03, band); P(L, S(1, 26, 12), green, [b.x + 0.07, -0.01, 0], [0, 0, -0.3], [0.17, 0.022, 0.28]); return T.pin('head', L, b.o, [0, 0, LEAN]); }
 export function crown(T) {
@@ -249,7 +310,7 @@ function settle(C, T, place) {
   const over = mine.filter(q => !away.has(q) && q.userData.place === 'neck'); if (over.length) for (const m of T.cloths) tuck(m, over);
   return [...away];
 }
-export function dress(C, place, kit) { const fit = measure(C), T = tailor(C, fit, kit), on = WEAR[place] && WEAR[place][C.id]; C.stepAside([]); if (on) { on(T); C.stepAside(settle(C, T, place)); } return T.made; }
+export function dress(C, place, kit) { const fit = measure(C), T = tailor(C, fit, kit), on = WEAR[place] && WEAR[place][C.id]; C.stepAside([]); if (on) { on(T); C.stepAside(settle(C, T, place)); C.root.updateMatrixWorld(true); for (const f of T.later) f(); } return T.made; }
 /* the room that is left with something of one's own round the neck: how far a chin or a beak can come down before it would go in (a little
    always, or a head would look stiff), and, for each direction, where hands have to stay: in front of a scarf, below a ring that stands
    out all round. Measured standing up, once dressed */

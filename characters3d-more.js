@@ -4,7 +4,7 @@
    dyes: the colours that change with a colour from My house, the first is the middle one; everything else keeps its own.
    Like characters3d.js, this file is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { Model, Frame, SKIN, dark, at } from './characters3d-own.js?v=8';
+import { Model, Frame, SKIN, dark, at } from './characters3d-own.js?v=9';
 
 const TAU = Math.PI * 2, D = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -135,7 +135,8 @@ export const PIECES = {
   /* a round woven sun hat, tipped back a little, with a coral band */
   'turtle-sunhat': { bone: 'head', spot: 'head', place: 'head', dyes: ['#f0695a', '#c94f43'], make(M) {
     const f = F('lumiH'), c = '#e5bd72', d = '#c4974e', n = M.light ? 30 : 56, y0 = .015, base = a => f.r(a, y0) + .018;
-    const brim = (t, z = 0) => u => { const a = u * 360, w = mix(.235, .20, soft(30, 160, side(a))) * t; return f.p(a, base(a) + w, y0 - w * .34 - .02 * t * t + z + .008 * t * Math.sin(a * 3 * D)); };
+    /* the brim leaves room for the hibiscus over the ear */
+    const brim = (t, z = 0) => u => { const a = u * 360, w = mix(.235, .20, soft(30, 160, side(a))) * (1 - .94 * soft(46, 22, Math.abs(a - 85))) * t; return f.p(a, base(a) + w, y0 - w * .34 - .02 * t * t + z + .008 * t * Math.sin(a * 3 * D)); };
     const crown = (y, k) => u => { const a = u * 360; return f.p(a, Math.max(base(a) * k, y < .2 ? f.r(a, y) + .02 : 0), y); };
     const R = [[brim(0, -.012), d], [brim(1, -.012)], [brim(1.03, 0), d]]; for (const t of M.light ? [.96, .5] : [.98, .84, .7, .56, .42, .28, .14]) R.push([brim(t, .008), c], [brim(t - .015, .002), d]);
     R.push([brim(.02, .008), c], [crown(y0 + .012, 1.0), '#c94f43'], [crown(y0 + .018, 1.012), '#f0695a'], [crown(y0 + .075, .985), '#c94f43'], [crown(y0 + .08, .96), c]);
@@ -203,9 +204,9 @@ export const PIECES = {
   } },
   /* Paddy: a flat straw boater with a plain ribbon */
   'platypus-boater': { bone: 'head', spot: 'head', place: 'head', dyes: ['#2456b8', '#183f8c'], make(M) {
-    const m = at(V(0, 1.858, .0), 0, 13 * D, 0, 1), c = '#e8c07a', d = '#c99a52', L = p => p.map(([r, y]) => new THREE.Vector2(r, y)), n = M.light ? 26 : 52, oval = S3(1.06, 1, 1);
+    const m = at(V(0, 1.890, .035), 0, 7 * D, 0, 1), c = '#e8c07a', d = '#c99a52', L = p => p.map(([r, y]) => new THREE.Vector2(r, y)), n = M.light ? 26 : 52, oval = S3(1.06, 1, 1);
     const cols = (i, p, lo) => c, lathe = (P, col, g) => M.geo(new THREE.LatheGeometry(L(P), n), mul(m, oval), col, g);
-    lathe([[.30, -.015], [.50, -.032], [.515, -.022], [.50, -.008]], d); lathe([[.50, -.010], [.42, .002], [.41, -.002], [.36, .006], [.345, .002], [.318, .008]], c);
+    lathe([[.28, -.010], [.392, -.024], [.405, -.015], [.392, -.002]], d); lathe([[.392, -.004], [.366, .002], [.361, -.001], [.340, .005], [.333, .002], [.316, .008]], c); // narrow enough to stay between the ears
     lathe([[.318, .004], [.316, .02]], c); lathe([[.314, .012], [.323, .016], [.322, .088], [.312, .092]], '#2456b8'); lathe([[.313, .012], [.324, .014], [.324, .022]], '#183f8c');
     lathe([[.313, .086], [.311, .150], [.300, .163], [.25, .167], [.24, .163], [.17, .169], [.16, .165], [.08, .170], [.0001, .170]], c);
   } },
@@ -220,19 +221,19 @@ export const PIECES = {
   /* Kiki: a striped scarf, one end always flying */
   'kookaburra-flyscarf': { bone: 'chest', spot: 'neck', place: 'neck', dyes: ['#5ea9dc'], make(M) {
     const f = F('kiki'), w = '#f5e6c8', b = '#5ea9dc', st = a => Math.floor(((a % 360) + 360) % 360 / 24) % 2 ? b : w, n = M.light ? 30 : 75;
-    loop(M, f, { y: a => mix(-.05, -.01, soft(10, 120, side(a))), out: .030, r: .036, h: .05, c: st, n, k: M.light ? 6 : 10 });
-    loop(M, f, { y: a => mix(-.005, .025, soft(10, 120, side(a))), out: .022, r: .030, h: .03, c: a => st(a + 12), n, k: M.light ? 6 : 10 });
+    loop(M, f, { y: a => mix(-.085, .010, soft(10, 80, side(a))), out: .030, r: .036, h: .046, c: st, n, k: M.light ? 6 : 10 });
+    loop(M, f, { y: a => mix(-.040, .048, soft(10, 80, side(a))), out: .022, r: .030, h: .03, c: a => st(a + 12), n, k: M.light ? 6 : 10 });
     /* the end: out to the side and back, wide and waving */
-    const o = f.p(112, f.r(112, 0) + .03, -.01), L = .42, P = (t, e, z) => { const k = mix(.035, .085, soft(0, .7, t)); return V(o.x + L * t * .92, o.y + .05 * Math.sin(t * 5) + .10 * t + e * k, o.z - .16 * t + .035 * Math.sin(t * 7 + 1) + z * (1 - .3 * t) - .012 * e * e); };
+    const o = f.p(118, f.r(118, 0) + .03, .010), L = .42, P = (t, e, z) => { const k = mix(.035, .085, soft(0, .7, t)); return V(o.x + L * t * .92, o.y + .05 * Math.sin(t * 5) + .10 * t + e * k, o.z - .16 * t + .035 * Math.sin(t * 7 + 1) + z * (1 - .3 * t) - .012 * e * e); };
     const cuts = M.light ? 5 : 7; for (let i = 0; i < cuts; i++) { const a = i / cuts, e = (i + 1) / cuts, c = i % 2 ? w : b, q = z => k => u => { const t = mix(a, e, u); return P(t, k, z); }; M.rows([[q(.012)(-1), c], [q(-.012)(-1)], [q(-.014)(0)], [q(-.012)(1)], [q(.012)(1)], [q(.014)(0)], [q(.012)(-1)]], M.light ? 2 : 4, false); }
     for (let i = 0; i < (M.light ? 3 : 6); i++) { const e = mix(-.85, .85, i / (M.light ? 2 : 5)), p = P(1, e, 0), q = P(1.12, e * 1.06, 0); M.geo(new THREE.TubeGeometry(new THREE.LineCurve3(p, q), 1, .009, 5), null, w); }
     ball(M, at(V(o.x + .01, o.y, o.z), 60 * D, 0, 0, [1, 1.15, .9]), .058, w);
   } },
   /* a golden bell on a red ribbon */
   'kookaburra-bell': { bone: 'chest', spot: 'neck', place: 'neck', dyes: ['#cf3a24', '#a3260f'], make(M) {
-    const f = F('kiki'), y = a => mix(-.045, .0, soft(5, 100, side(a)));
-    loop(M, f, { y, out: .008, r: .009, h: .024, c: '#cf3a24' });
-    const m = mul(on(f, 0, -.135, .062), S3(1.25, 1.25, 1.25)), g = '#e9ad2f', L = p => p.map(([r, q]) => new THREE.Vector2(r, q)), sg = M.light ? 14 : 28;
+    const f = F('kiki'), y = a => mix(-.080, .016, soft(5, 66, side(a)));
+    loop(M, f, { y, out: .008, r: .009, h: .022, c: '#cf3a24' });
+    const m = mul(on(f, 0, -.170, .062), S3(1.25, 1.25, 1.25)), g = '#e9ad2f', L = p => p.map(([r, q]) => new THREE.Vector2(r, q)), sg = M.light ? 14 : 28;
     M.geo(new THREE.LatheGeometry(L([[.0001, -.066], [.03, -.060], [.052, -.040], [.064, -.012], [.066, -.006], [.072, -.004], [.072, .006], [.066, .008], [.063, .016], [.048, .042], [.026, .058], [.0001, .063]]), sg), m, g, .75);
     M.geo(new THREE.TorusGeometry(.016, .006, 6, M.light ? 8 : 14), mul(m, T(0, .072, 0)), '#c98d1c', .7);
     M.geo(new THREE.BoxGeometry(.06, .008, .02), mul(m, T(0, -.030, .052), RX(.5)), '#7a4c0c', .1); ball(M, mul(m, T(0, -.030, .052)), .011, '#7a4c0c', .1, .7);
@@ -295,12 +296,13 @@ export const PIECES = {
   } },
   /* Finn: shells on a cord */
   'dolphin-necklace': { bone: 'chest', spot: 'neck', place: 'neck', dyes: ['#f2938a', '#d8736b'], make(M) {
-    const f = F('finn'), y = a => mix(-.105, .0, soft(5, 120, side(a)));
-    loop(M, f, { y, out: .009, r: .008, c: '#f0e2c4' });
+    const f = F('finn'), y = a => mix(-.088, .070, Math.pow(Math.sin(clamp(side(a) / 84) * Math.PI / 2), 1.25)), out = a => .009 + .014 * soft(60, 84, side(a)) * (1 - soft(104, 126, side(a)));
+    loop(M, f, { y, out, r: .0095, c: '#f0e2c4' });
     const shell = (m, r) => { const K = 6, nx = M.light ? 12 : 36, P = (t, u, b = 1) => { const an = mix(-1.18, 1.18, u), w = Math.cos(u * K * TAU), q = r * 1.5 * t * (1 + .022 * w) * (1 - .10 * Math.pow(u * 2 - 1, 2)); return V(Math.sin(an) * q * .80, r * .62 - Math.cos(an) * q, b * (.42 * r * Math.sin(Math.PI * Math.pow(t, .85) * .94) * (1 - .55 * Math.pow(u * 2 - 1, 2)) + .035 * r * t * w)).applyMatrix4(m); };
       M.rows([[u => P(1, u, -.1), '#d8736b'], [u => P(1, u)], ...(M.light ? [.7, .35] : [.94, .8, .64, .48, .32, .16]).map((t, i) => [u => P(t, u), i ? undefined : '#f2938a']), [u => P(.02, u)]].reverse().map(([q, c], i, A) => [q, i ? c : '#f2938a']), nx, false, .28);
       for (const s of [1, -1]) ball(M, mul(m, T(s * r * .20, r * .56, .006), S3(1.4, .8, .6)), r * .17, '#d8736b', .2, .7); };
-    for (const [a, r] of [[0, .125], [-32, .092], [32, .092], [-59, .078], [59, .078]]) shell(on(f, a, y(a) - r * .42, .016, { up: -4 }), r);
+    for (const [a, r] of [[0, .098], [-24, .060], [24, .060], [-43, .046], [43, .046]]) shell(on(f, a, y(a) - r * .50, .016, { up: -4, roll: a * .5 }), r);
+    for (const a of [12, 34, 52, 60, 68]) for (const s of [1, -1]) ball(M, on(f, s * a, y(a), out(a) + .004), .0165, '#fff3dc', .5, .8); // beads between them
   } },
   /* a little swim ring round the neck */
   'dolphin-ring': { bone: 'chest', spot: 'neck', place: 'neck', dyes: ['#e2342b'], make(M) {

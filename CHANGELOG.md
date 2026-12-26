@@ -14,6 +14,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.520.0] — 2026-12-27 AEDT — Necklaces, scarves, bow ties and hats sit where they belong
+
+- **Asked by:** the owner, 26 Dec 2026: "finn's hat here is clipping through
+  his top fin. his necklace also doesn't look like a necklace if it's under
+  both his arms", "Kiki's bow is also under both his wings", "monocles
+  typically have a string or chain dangling from it".
+- 🐛 What Finn and Kiki wear round the neck follows the neck now and lies
+  above flippers and wings, as on their character sheets: neckerchief, shell
+  necklace, bow tie, bell and flying scarf.
+- 🎨 The shell necklace is a cord with beads and small shells in a V.
+- 🐛 Finn's six hats in Impostor turn up behind and pass over the fin. The
+  ranger's hat, Paddy's boater and Lumi's sun hat leave ears and flower free.
+- 🎨 Impostor's scarves and neckerchiefs lie on the chest instead of sinking
+  into it. The monocles of Finn and Kiki hang on a fine gold chain that
+  swings a little. Lumi's camera and Sunny's field glasses have a strap,
+  Koda's leaves face forward.
+- 🎨 My house's pictures of Finn and Kiki are drawn again.
+- No Firebase change. Revert point: v2.519.0.
+- **Checks:** check-v25200 (every neck piece, hat and monocle on all ten, in
+  all seven places).
+
 ## 🩹 [2.519.0] — 2026-12-27 AEDT — Your character keeps the eyes you chose, on Home too
 
 - **The owner, Dec 26:** "Also the new eyes are meant to be green but not showing in the homepage".

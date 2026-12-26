@@ -1,7 +1,7 @@
 /* The village square, in a valley of its own: houses and streets down the hill, a river with a stone bridge, a mill, farms, a castle
    and the mountains behind. Built and lit in Blender (tools/blender/village.py and props.py → places3d/); what moves is added here. */
 import { THREE, P, S, RB, rod, TAU, HP, specks, rnd, ease, clamp } from './stage.js';
-import { lathe, leaf } from './kit.js';
+import { lathe, leaf, xf } from './kit.js';
 import { FLOOR, B } from './places.js';
 import { person, folkReady, way, walk, shades } from './folk.js';
 import { flock } from './scenery.js';
@@ -55,11 +55,11 @@ export default Object.assign(village, {
   lamp(kit) { const g = new THREE.Group(); g.position.y = 4.25; const f = new THREE.Mesh(shape(Q, ['flame']), kit.flame || (kit.flame = new THREE.MeshBasicMaterial({ color: '#ffe2a6' }))), h = halos([[0, 0.3, 0, 1.5]]); h.tick(0, { day: 0.25 }); h.always = 1; g.add(new THREE.Mesh(shape(Q, ['lantern']), PROP), f, h.points); return g; } },
   /* what each of the ten wears here */
   wear: {
-    finn(T) { coat(T, { c: '#f2b632', edge: '#d18f16', lapel: '#d9a022', btn: '#1874b4', top: 26, bottom: 14 }); T.hat(HATS.sou('#f2b632', '#1874b4', 0.37), -0.09, { z: 0.1, nod: -0.24 }); }, // the fisherman
+    finn(T) { coat(T, { c: '#f2b632', edge: '#d18f16', lapel: '#d9a022', btn: '#1874b4', top: 26, bottom: 14 }); T.hat(HATS.sou('#f2b632', '#1874b4', 0.33), -0.075, { z: 0.14, nod: -0.36 }); }, // the fisherman
     wommy(T) { shirt(T, { c: '#b43c2e', cuff: '#7d2419', on: p => { p.check('#7d2419', 22, 0.55); p.apron('#8a5a34', '#5f3b1f', 0.74); } }); T.kerchief('#6fae45'); }, // the woodcutter
     lumi(T) { shirt(T, { c: '#fff3df', cuff: '#ff7aa2', on: p => { p.apron('#ff9db5', '#e8658a', 0.7, 54); only(94, '#e8658a')(p); } }); T.bow('#e8658a', '#d81b60', 0.93, 1.1); crown(T); }, // the flower seller
     koki(T) { coat(T, { c: '#1f5f94', edge: '#fee23d', lapel: '#174a75', btn: '#fee23d', belt: '#8a6010', buckle: '#fee23d', cut: 0.15 }); const L = []; lathe(L, [[0.001, 0.1], [0.05, 0.09], [0.075, 0.0], [0.115, -0.08], [0.1, -0.085], [0.001, -0.06]], '#f0b92c'); P(L, S(0.03, 10, 8), '#8a6010', [0, -0.09, 0]); T.front(L, 0.5, 0.1, { k: 0.8 }); }, // the town crier, with his bell
-    koda(T) { cape(T, '#6f8f5f', '#4d6e4b'); const L = []; for (const s of [1, 0, -1]) leaf(L, [0.02, -0.05 - (s ? 0 : 0.03), 0.07 * s], [HP, 0, 0], 0.1, '#a9cf8f', '#5f8a4c'); P(L, S(0.035, 10, 8), '#e4c15a', [0.05, 0, 0]); T.front(L, 0.9, 0.09); }, // the herbalist
+    koda(T) { cape(T, '#6f8f5f', '#4d6e4b'); const L = []; for (const s of [1, 0, -1]) { const F = [], H = []; leaf(F, [0, -0.1, 0], [HP, 0, 0], 0.1, '#a9cf8f', '#5f8a4c'); xf(H, F, [0, 0, 0], [0, HP, 0]); xf(L, H, [s ? 0.012 : 0.03, 0, 0], [-s * 0.55, 0, 0]); } P(L, S(0.035, 10, 8), '#e4c15a', [0.05, 0, 0]); T.front(L, 0.9, 0.09); }, // the herbalist
     paddy(T) { vest(T, { c: '#3b7fa6', edge: '#275c7a', btn: '#f2c230', shirt: '#f1e6d2', cuff: '#d9c6a2' }); T.kerchief('#c0392b'); T.hat(HATS.boater('#e8cd8a', '#c0392b', 0.42), -0.03); }, // the ferryman
     kiki(T) { coat(T, { c: '#2d5f9e', edge: '#f1d9a0', lapel: '#224a7d', btn: '#ffd76a', on: p => p.line([[-70, 1], [52, 0.2]], '#7a4a26', 26) }); const L = []; P(L, RB(0.12, 0.24, 0.3, 0.04), '#8f5a30'); P(L, RB(0.13, 0.1, 0.31, 0.04), '#7a4a26', [0, 0.07, 0]); P(L, RB(0.05, 0.05, 0.06, 0.012), '#ffd76a', [0.06, 0.03, 0]); T.pin('hips', L, T.fit.at(0.26, 56, 0.1), [0, -56 / 360 * TAU, 0]); T.bow('#f1d9a0', '#d8b46a', 0.95, 0.9); }, // the night post, with a satchel
     roo(T) { shirt(T, { c: '#d9b98a', cuff: '#a8652f', on: p => p.apron('#5b4030', '#3c2a1f', 0.76, 56) }); T.kerchief('#c8552b'); }, // the blacksmith
