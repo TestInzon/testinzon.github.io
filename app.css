@@ -1555,7 +1555,6 @@ button.imp-chip:hover{ border-color:var(--accent); }
 .imp-reveal{ border:1px solid var(--border); border-radius:var(--radius-4); background:var(--inset);
   padding:var(--space-3) 14px; margin:14px 0; }
 .imp-reveal-body{ text-align:center; padding:10px var(--space-1) 2px; }
-.imp-role{ font-size:1.05rem; margin:var(--space-1) 0; }
 /* v2.255.0: one size for every card, the impostor's too, small enough not to be read from across a table */
 .imp-card-text{ font-size:1.05rem; line-height:1.4; text-wrap:balance; margin:2px 0 6px; color:var(--ink); } .imp-card-text b{ font-weight:700; }
 .imp-same{ display:grid; } .imp-same > *{ grid-area:1 / 1; align-self:center; } .imp-same > [aria-hidden]{ visibility:hidden; }

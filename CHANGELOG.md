@@ -14,6 +14,36 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚪 [2.485.0] — 2026-12-26 AEDT — Impostor: being voted out has a lead up, an exit and a mark of its own
+
+- **Asked by:** the owner, 26 Dec 2026: "being out should also have a dramatic
+  lead up, and end, and also should reflect in its style in the ui".
+- **Where it fell flat:** the scene ended right after the result. Without the 3D
+  nobody was seen to go, and afterwards "Out" was a small pale pill in the middle
+  of the list.
+- **The scene, one arc:** the count, the chosen one, two heartbeats, then half a
+  second in which nothing is heard and the light draws in on them; the card
+  turns; they leave through a door; their place stays empty, and OUT (탈락) is
+  stamped on it. In 3D they hop off their seat and go, and the word lands on the
+  empty place between the two beside them. It is about half a second longer than
+  before; Fast mode has the same arc in 3.6 seconds.
+- **For whoever is out:** "Now you'll see everything." in the scene, and on their
+  page "Well played!", with what they see from here.
+- **One mark for good:** an empty, dashed frame, an open door and OUT in red ink,
+  always at the end of the list. In the players' list, the closed side panel, the
+  chat, their own page and the results. Silenced is the opposite: night, gold and
+  a crossed bubble, for a day. Somebody who is out and closes the page still
+  reads as out, not as offline.
+- **Nothing tells early:** up to the turn of the card the pictures, the sounds and
+  the times are the same for an impostor and for a civilian, and so is the mark.
+- **Also:** a round's last scene has the same hush before the turn, and a wrongly
+  chosen player gets the stamp there too. "Typing" can be read on a silenced
+  player's row, and without the 3D nothing shines through any more before the
+  morning says who was silenced.
+- **Files:** impostor.html, impostor-rounds.js, impostor-cine.js/.css, impostor-ui.css,
+  impostor-3d/film.js, app-common.js, app.css, tests/check-v2-out.js. No Firebase
+  change.
+
 ## 🧪 [2.484.0] — 2026-12-26 AEDT — The check for Impostor's secrets really looks at the big clock
 
 **Status: 🧪 Tests only** (nothing a player sees). **Files:** tests/hidden.mjs. No Firebase change.

@@ -193,7 +193,7 @@ export function makeFilm(canvas, opt) {
       if (i === m.seat) hit(a, 0.35, { ...REST, lid: 0, brow: 0.8, worry: 0.5, mouth: 0.3, oh: 1, ay: 1.0, az: 0.78, by: 1.0, bz: 0.78 }); // both hands at the mouth: not a word today
       else hit(a + r(48) * 0.4, 0.4, { ...REST, ...look(i, hd(m.seat)), brow: 0.5, lid: 0.03 });
     },
-    leave(p, i, t, m, r, hit) { if (i === m.seat) { hit(m.at, 0.4, { ...REST, brow: 0.3, tilt: 0.12 }); const u = Math.max(0, t - m.at - 0.5); p.bob += Math.abs(Math.sin(u * 6.5)) * 0.16 * ease((u - 0.12) / 0.45); } else hit(m.at + r(49) * 0.4, 0.5, { ...REST, ...look(i, V(seats[m.seat].x * 1.6, 0, seats[m.seat].z * 1.6)), brow: 0.35, ay: 0.2, az: 0.8 }); }
+    leave(p, i, t, m, r, hit) { if (i === m.seat) { hit(m.at, 0.4, { ...REST, brow: 0.3, tilt: 0.12 }); const u = Math.max(0, t - m.at - 0.15); p.bob += Math.abs(Math.sin(u * 6.5)) * 0.16 * ease((u - 0.12) / 0.45); } else hit(m.at + r(49) * 0.4, 0.5, { ...REST, ...look(i, V(seats[m.seat].x * 1.6, 0, seats[m.seat].z * 1.6)), brow: 0.35, ay: 0.2, az: 0.8 }); }
   };
   function act(i, t) {
     const p = { ...REST }, r = n => rnd(i * 17.3 + n), hit = (at, d, b) => { if (t > at) mixPose(p, b, ease((t - at) / d)); };
@@ -317,10 +317,10 @@ export function makeFilm(canvas, opt) {
     let s = LENS[m.k](t - m.at, m, tall); if (still) { const held = F.held && F.held.id === (s.id || m.k + m.i) ? F.held : { id: s.id || m.k + m.i, s: LENS[m.k](Math.min(t - m.at + 2.5, Math.max(0, m.end - m.at - 0.01)), m, tall) }; F.held = held; if ((held.s.id || held.id) === held.id) s = held.s; }
     const br = s.br ? room.broll[s.br] : null, inside = !br || !br.out;
     for (const a of A) {
-      const s0 = seats[a.seat], lv = m.k === 'leave' && m.seat === a.seat ? Math.max(0, t - m.at - 0.5) : 0, far = 1 + (ease(lv / 2.6) * 1.9 + ease(lv / 0.3) * 0.45) / Rs; a.root.visible = !F.gone.has(a.seat) && lv < 2.7;
-      if (room.exit && lv) { const e = s0.x < 0 ? -1 : 1, b = 1 + ease(lv / 0.35) * 0.5 / Rs; a.root.position.set(s0.x * b + e * ease(lv / 2.7) * 4.6, 0, s0.z * b); a.root.rotation.y = lerp(s0.ry, e > 0 ? (s0.ry > Math.PI ? TAU : 0) : Math.PI, ease(lv / 0.5)); } // a step back, then along the path, behind the others
+      const s0 = seats[a.seat], lv = m.k === 'leave' && m.seat === a.seat ? Math.max(0, t - m.at - 0.15) : 0, far = 1 + (ease(lv / 1.7) * 1.9 + ease(lv / 0.3) * 0.45) / Rs; a.root.visible = !F.gone.has(a.seat) && lv < 1.75;   /* gone just before OUT comes down on the empty place (impostor-cine.js: 1.9 s) */
+      if (room.exit && lv) { const e = s0.x < 0 ? -1 : 1, b = 1 + ease(lv / 0.35) * 0.5 / Rs; a.root.position.set(s0.x * b + e * ease(lv / 1.75) * 4.6, 0, s0.z * b); a.root.rotation.y = lerp(s0.ry, e > 0 ? (s0.ry > Math.PI ? TAU : 0) : Math.PI, ease(lv / 0.5)); } // a step back, then along the path, behind the others
       else { a.root.position.set(s0.x * far, 0, s0.z * far); a.root.rotation.y = s0.ry + ease(lv / 0.5) * Math.PI; } if (!a.root.visible) continue; // hops away from the table, back to the room
-      if (lv) a.root.position.y = 0.2 * ease(lv / 0.15) * (1 - ease((lv - 0.6) / 0.35)); // up off the stool first, so no tail is dragged through it
+      if (lv) a.root.position.y = 0.24 * ease(lv / 0.12) * (1 - ease((lv - 0.9) / 0.35)); // up off the stool first, so no tail is dragged through it
       a.pose(act(a.seat, t), t); cardAt(a, t); slipAt(a, t); if (lv) { a.card.visible = false; slips[a.seat].g.visible = false; }
     }
 

@@ -12,7 +12,7 @@ function page(lang, me){
     TPLobby: { badgeHTML: () => "", setCount(){}, openSeatsHTML: () => "" }, IMP_MAX_PLAYERS: 10, impPlayerOrder: r => Object.keys(r.players), impPlayerName: (r, p) => r.players[p].name, impNameHTML: (r, p) => r.players[p].name, impWatching: (r, p) => !!(r.imp.out || {})[p],
     impReadyState: () => ({ ready: [] }), impVoterIds: r => Object.keys(r.players), impServerNow: () => 0, impCanManage: () => false, impPaint: (id, h) => { S.painted[id] = h; }, impSeatedIds: r => Object.keys(r.players), performance, console };
   vm.createContext(S);
-  vm.runInContext(["impDayKey", "impIsOut", "impAliveIds", "impSilenced", "impHushed", "impFace", "impHushStamp"].map(n => fn(rounds, n)).join("\n") + "\n" + ["impBareTag", "impRenderPlayers", "impWithHushed", "impSeatsHTML"].map(n => fn(html, n)).join("\n"), S);
+  vm.runInContext(["impDayKey", "impIsOut", "impAliveIds", "impSilenced", "impHushed", "impGone", "impFace", "impHushStamp", "impOutStamp", "impInFirst"].map(n => fn(rounds, n)).join("\n") + "\n" + ["impBareTag", "impRenderPlayers", "impWithHushed", "impSeatsHTML"].map(n => fn(html, n)).join("\n"), S);
   return S;
 }
 const room = (phase, extra) => ({ status: "playing", round: 1, players: { a: { name: "Ann" }, b: { name: "Ben" }, c: { name: "Cy" }, d: { name: "Di" } }, imp: Object.assign({ phase, day: 2, silenced: "b", out: { d: { day: 1 } } }, extra) });
@@ -20,7 +20,7 @@ for (const lang of ["en", "ko"]){
   const S = page(lang, "a"), word = lang === "ko" ? "침묵" : "Silenced", rows = (r, lobby) => { S.impRenderPlayers(r, r.imp, lobby); return S.painted.mpPlayerList.split("<li ").slice(1); };
   const day = rows(room("debate"), false);
   check(lang + ": the silenced row has the night, the sign over the face and the stamped word", /is-hushed/.test(day[1]) && /hush-face.*hush-sign/.test(day[1]) && day[1].includes('hush-stamp">' + word + "<") && day[1].includes("Ben"));
-  check(lang + ": nobody else has any of it, and Out keeps its own look", [0, 2, 3].every(i => !/hush/.test(day[i])) && /is-out/.test(day[3]) && /seat-pill/.test(day[3]) && !/is-out/.test(day[1]));
+  check(lang + ": nobody else has any of it, and Out keeps its own look", [0, 2, 3].every(i => !/hush/.test(day[i])) && /is-out/.test(day[3]) && /out-stamp/.test(day[3]) && !/is-out/.test(day[1]));
   check(lang + ": it is gone at night, in the results and in the lobby", ["night", "results"].every(p => !rows(room(p), false).join("").includes("hush")) && !rows(Object.assign(room("debate"), { status: "lobby" }), true).join("").includes("hush"));
   const off = room("debate"); off.players.b.online = false; const l = rows(off, false)[1];
   check(lang + ": someone who lost the connection reads as offline, once", !/hush-stamp/.test(l) && /pill-off/.test(l));

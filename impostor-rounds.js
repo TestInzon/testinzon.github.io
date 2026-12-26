@@ -49,7 +49,12 @@ function impSilenced(room, pid){ const imp = (room && room.imp) || {}; return !!
 // with the crossed speech bubble (the 3D film hangs the same one over their seat), and the word as a
 // stamp. impostor-cine.css draws both. Made anew with each list, so it is gone when the next night falls.
 function impHushed(img){ return '<span class="hush-face">' + img + '<i class="hush-sign" aria-hidden="true"></i></span>'; }
-function impFace(room, pid){ const img = avatarHTML(((room && room.players) || {})[pid] || {}); return impSilenced(room, pid) ? impHushed(img) : img; }
+// Out, for good (v2.485.0): the frame they stood in is empty, a door stands open on it, and OUT is stamped on.
+function impGone(img){ return '<span class="out-face">' + img + '<i class="out-sign" aria-hidden="true"></i></span>'; }
+function impOutStamp(){ return '<span class="out-stamp">' + escapeHTML(RRG.t("imp.outTag").replace(/^[ ·]+/, "")) + "</span>"; }
+function impFace(room, pid){ const img = avatarHTML(((room && room.players) || {})[pid] || {}); return impIsOut(room, pid) ? impGone(img) : impSilenced(room, pid) ? impHushed(img) : img; }
+// Whoever is out stands after everybody still in, in the order they went.
+function impInFirst(room, ids){ const out = (room && room.status === "playing" && (room.imp || {}).out) || {}; return ids.filter(function(p){ return !out[p]; }).concat(ids.filter(function(p){ return out[p]; }).sort(function(a, b){ return out[a].day - out[b].day; })); }
 function impHushStamp(){ return '<span class="hush-stamp">' + escapeHTML(RRG.t("imp.silencedTag").replace(/^[ ·]+/, "")) + "</span>"; }
 function impVoterIds(room){ return impAliveIds(room).filter(function(pid){ return !impSilenced(room, pid); }); }
 function impSaveDeal(){ try { sessionStorage.setItem("impDeal:" + impState.code, JSON.stringify(impState.deal)); } catch(e){} }

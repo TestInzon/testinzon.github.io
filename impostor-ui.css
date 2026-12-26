@@ -141,5 +141,5 @@ html body.imp-page.gs.game-page #stageMain .imp-round-leave #impRoundLeaveBtn, h
 @media (min-width:1100px){ #stageRoot[data-layout="rail"][data-rail="open"] :is(#impClueSeats, #impReadySeats, #impVoteSeats){ display:none; } }   /* the same ticks stand beside every name */
 #impRail:not(:has(.chat-wrap:not(.is-resting))) #impRailPlayersSlot{ max-height:none; flex:0 1 auto; }
 body.imp-page.game-page :is(.sd-rail-players, #impSheetPlayersSlot) #mpPlayerList li.seat-card.is-hushed{ border:0; }
-body.imp-page.game-page :is(.sd-rail-players, #impSheetPlayersSlot) #mpPlayerList li.seat-card:not(.is-hushed){ border:0; background:var(--gs-tile, var(--inset)); }
+body.imp-page.game-page :is(.sd-rail-players, #impSheetPlayersSlot) #mpPlayerList li.seat-card:not(.is-hushed, .is-out){ border:0; background:var(--gs-tile, var(--inset)); }
 #impNightState{ margin:8px 0 22px; }
