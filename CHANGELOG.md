@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.464.0] — 2026-12-26 AEDT — Night city lies in a whole city, with a harbour, a great tower and lit windows to the horizon
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 and 26 Dec 2026 ("this is a whole world somehow, and I'm just entering into that one spot"; yes to the other five on 26 Dec; this one keeps its real road). With it all seven tracks lie in a world. **Files:** race-tracks/city.js, race-world.js, race-fly.js, assets/worlds/city*, assets/worlds/kit-city*, assets/tracks/city*, tests/check-v23980-worlds.js. No Firebase change.
+
+- **The city:** streets with lamps and crossings, towers whose windows are lit, shops, gardens with lights in the trees, a harbour with boats and arched bridges, a great tower, and lights up to the mountains. In the preview, the flight and behind the start line, which stands on an avenue that leads to the tower.
+- **It lives:** cars with white and red lights, a train over the streets, boats, now and then fireworks over the harbour.
+- **The road** stays high above the streets on its pillars, with its neon kerbs, cables and crossing. In the race there are lamps and trees below it now.
+- **The windows** are drawn by the chip, so a whole city weighs less than one picture.
+- **Same as before:** the outline, the length, the lanes, the speed of every racer.
+
 ## 🎨 [2.463.0] — 2026-12-26 AEDT — My house fills the whole screen, the garage always in sight
 
 - **Asked by:** the owner, 26 Dec 2026: "how about make the UI use the whole

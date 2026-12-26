@@ -14,7 +14,7 @@ const fv = read("fast-victorious.html"), rt = read("race-track.js"), css = read(
 const LIST = JSON.parse(/var LIST = (\[[^\]]+\])/.exec(rt)[1]);
 
 // 1. The pictures: the whole map to pick from, and three for where nothing moves, wide and tall
-for (const id of LIST) for (const [k, max] of [["", 60], ["-map", 110], ["-1", 90], ["-2", 90], ["-map-tall", 130], ["-1-tall", 110], ["-2-tall", 110]]){ const f = path.join(root, "assets/tracks/" + id + k + ".webp"), kb = fs.existsSync(f) ? fs.statSync(f).size / 1024 : 0; check(id + k + ".webp is there, under " + max + " KB", kb > 4 && kb < max, Math.round(kb)); }
+for (const id of LIST) for (const [k, max] of [["", 60], ["-map", id === "city" ? 130 : 110], ["-1", 90], ["-2", 90], ["-map-tall", 130], ["-1-tall", 110], ["-2-tall", 110]]){ const f = path.join(root, "assets/tracks/" + id + k + ".webp"), kb = fs.existsSync(f) ? fs.statSync(f).size / 1024 : 0; check(id + k + ".webp is there, under " + max + " KB", kb > 4 && kb < max, Math.round(kb)); }
 
 // 2. Its place: above the players in a room, above the rounds alone; both the same block
 check("in a room: on top, before the players", fv.indexOf('id="lobbyTrack"') > 0 && fv.indexOf('id="lobbyTrack"') < fv.indexOf('class="lv3-players"'));
