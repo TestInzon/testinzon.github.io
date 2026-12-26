@@ -79,7 +79,23 @@ async function taps(o){
     }
   } catch (e){ check("broke: " + e.message.slice(0, 160), false); if (p) await p.shut(); }
 }
+/* a piece that lies over another in another colour brings none of the usual colour along (Dec 26: a blue patch round Paddy's water lily on a yellow hat) */
+async function mixed(){
+  const p = await open("home.html", { w: 390, h: 844 });
+  for (const [id, top, low, cols] of [["platypus", "lily2", "boater", "sun coral lav"], ["turtle", "own2", "sunhat", "sun sky lav"], ["cockatoo", "binoculars2", "raincoat2", "sun mint navy"], ["cockatoo", "raincoat2", "binoculars2", "sun mint navy"]]) for (const c of cols.split(" ")){
+    const n = await p.evaluate(async (id, top, low, c) => {
+      const S = 384, D = "avatars/wear/big/" + id, get = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = f + ".webp?v=5"; });
+      const px = async L => { const k = document.createElement("canvas"); k.width = k.height = S; const g = k.getContext("2d", { willReadFrequently: true }); for (const f of L) g.drawImage(await get(f), 0, 0, S, S); return g.getImageData(0, 0, S, S).data; };
+      const a = await px([D, D + "-" + low]), z = await px([D, D + "-" + low + "-" + c]), A = await px([D, D + "-" + low, D + "-" + top]), Z = await px([D, D + "-" + low + "-" + c, D + "-" + top]), t = await px([D + "-" + top]); let n = 0;
+      for (let i = 0; i < a.length; i += 4){
+        const far = (u, v) => Math.max(Math.abs(u[i] - v[i]), Math.abs(u[i + 1] - v[i + 1]), Math.abs(u[i + 2] - v[i + 2])); if (t[i + 3] < 40 || far(a, z) < 60) continue;
+        const k = (A[i] * a[i] + A[i + 1] * a[i + 1] + A[i + 2] * a[i + 2]) / Math.max(1, a[i] ** 2 + a[i + 1] ** 2 + a[i + 2] ** 2); if (Math.max(...[0, 1, 2].map(j => Math.abs(A[i + j] - k * a[i + j]))) < 14 && far(A, Z) < .5 * far(a, z) * Math.min(1, k)) n++;
+      } return n; }, id, top, low, c);
+    if (n < 120) pass++; else bad.push("mixed colours: " + id + ", " + top + " on " + low + " in " + c + " keeps " + n + " dots of the usual colour");
+  } await p.shut();
+}
 const only = process.argv[2], jobs = [["home.html", { w: 390, h: 844 }], ["home.html", { w: 320, h: 568, ko: 1, dark: 1, is: "koala" }], ["origin.html", { w: 1440, h: 900, ko: 1, is: "cockatoo" }], ["origin.html", { w: 360, h: 640, dark: 1, is: "dolphin" }], ["stamp.html", { w: 884, h: 1104, ko: 1, is: "magpie" }], ["friends.html", { w: 667, h: 375, dark: 1, is: "wallaby" }], ["house.html", { w: 800, h: 360, ko: 1 }], ["settings.html", { w: 390, h: 844, ko: 1, calm: 1, is: "kangaroo" }]].filter(j => !only || j[0].startsWith(only)).map(j => () => quick(...j));
+if (!only || only === "mixed") jobs.push(mixed);
 if (!only || /^profile/.test(only)) jobs.push(() => taps({ w: 390, h: 844 }), () => taps({ w: 1440, h: 900, ko: 1 }));
 await Promise.all([...Array(+process.env.CH_N || 3)].map(async () => { let j; while ((j = jobs.shift())) await j(); }));
 bad.slice(0, 25).forEach(x => console.log("FAIL  character: " + x)); console.log("character: " + pass + "/" + (pass + bad.length));

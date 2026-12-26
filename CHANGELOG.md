@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.550.0] — 2026-12-26 AEDT — Pieces worn together keep their own colours
+
+- Paddy's water lily brought a patch of blue along onto a straw hat whose
+  ribbon had another colour, and Sunny's binoculars a red collar onto a
+  raincoat in another colour. Both were drawn over the usual colour once, and
+  that colour had stuck to them. Now only the piece itself and its shadow lie
+  over what is underneath, on profile pictures and in the wardrobe.
+- Pictures that were put together before are made again by themselves.
+- **Check:** `tests/character.mjs` lays these pairs on each other in other
+  colours and looks for dots of the usual one. Tool:
+  `tools/blender/wear/portraits_over.py`. No Firebase change. Revert point: v2.549.0.
+
 ## 🎨 [2.549.0] — 2026-12-27 AEDT — Impostor: no flicker of light in the new scenes, and the Guardian leaves softly
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Found by our own look at the finished clip, picture by picture.** **Files:** impostor-3d/film.js

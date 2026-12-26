@@ -454,7 +454,7 @@
      avatars/wear/ (the bare character, each piece in each colour, each colour of eyes), and kept on this device. Until it
      is there the <img> asks for an address that ends in #wear=..., which shells.css keeps unseen: never a bare head. */
   root.TPWear = (function(){
-    var FACE_KEEP = "tp_face|3|", MOST = 40, V = "?v=4", known = {}, asked = {};
+    var FACE_KEEP = "tp_face|4|", MOST = 40, V = "?v=5", known = {}, asked = {};
     function get(k){ try { return localStorage.getItem(FACE_KEEP + k); } catch(e){ return null; } }
     function put(k, v){
       for (var tries = 0; tries < 3; tries++) try {
