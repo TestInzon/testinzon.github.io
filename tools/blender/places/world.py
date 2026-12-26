@@ -1,4 +1,5 @@
-"""The workshop for whole places (Impostor's village square and those that follow), in Blender.
+"""After write() run calm.py PLACE once: it takes out light finer than the points can hold (tests/check-v2-places-light.js asks for it).
+The workshop for whole places (Impostor's village square and those that follow), in Blender.
 A place is one world: the spot itself, the streets out of it, the land around and the mountains behind. Everything is
 given the way the game uses it (x right, y up, z towards the viewer) as plain points and faces; Blender's own light
 is then worked out once for the night and once for the day and kept in the points, so a phone has no light to work out."""

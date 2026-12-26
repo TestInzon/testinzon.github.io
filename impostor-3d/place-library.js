@@ -11,7 +11,7 @@ import { world, makeWorld, halos, smoke, shape, PROP } from './world.js';
 const WARM = PROP.clone(); WARM.onBeforeCompile = PROP.onBeforeCompile; WARM.customProgramCacheKey = PROP.customProgramCacheKey; WARM.color.set('#ffcf9a').multiplyScalar(1.6); WARM.dispose = PROP.dispose; // what stands among the shelves has their lamp light
 let W = null, Q = null; const A = 8.6, G2 = 5.25, OUT = FLOOR - 1.1, PARK = { fog: [80, 600] };
 const BROLL = {
-  sky: B(5, [-31, 25, 58], [-13, 9, 36], [1, 5, 0], [0, 4.6, 6], 46, 42, PARK),
+  sky: B(5, [-25, 20.5, 50], [-13, 9, 36], [-1.5, 5.6, 0], [0, 4.6, 6], 42, 38, PARK),
   walk: B(4.2, [-11.5, -1.5, 31], [-9.2, -1.4, 30.4], [2, 1.4, 14], [4, 2.0, 12], 50, 46, { fog: [80, 600], walk: 4 }),
   lake: B(4.4, [17, -3.4, -67], [12.5, -3.0, -62], [1, 3.6, -9], [0.4, 4.2, -9], 44, 36, PARK),
   bird: B(4.4, [-3.6, 9.0, 2.2], [1.6, 9.0, 2.2], [-3.2, -1.9, -1.6], [2.0, -1.9, -1.6], 62, 62),

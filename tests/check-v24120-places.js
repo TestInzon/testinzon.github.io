@@ -7,7 +7,7 @@ const fs = require("fs"), path = require("path"), url = require("url"), zlib = r
 let pass = 0, fail = 0; const check = (n, ok, x) => { if (ok) pass++; else { fail++; console.log("FAIL ", n, x === undefined ? "" : " " + JSON.stringify(x)); } };
 const read = f => fs.readFileSync(path.join(root, f), "utf8"), files = fs.readdirSync(dir);
 // 1. The files. A browser keeps them for good, so whoever changes one raises VER in world.js and writes the new number and mark here.
-const MARK = ["4", "0f9da5ee2915"];
+const MARK = ["5", "c6dd7696e9c1"];
 const mark = crypto.createHash("sha1"); for (const f of files.filter(f => /\.w3d$/.test(f)).sort()) mark.update(fs.readFileSync(path.join(dir, f)));
 const now = [/VER = '\?v=(\d+)'/.exec(read("impostor-3d/world.js"))[1], mark.digest("hex").slice(0, 12)]; check("a changed file in places3d/ raises VER in world.js (then write both here)", now.join() === MARK.join(), now);
 for (const f of files.filter(f => /\.w3d$/.test(f))) { const raw = fs.readFileSync(path.join(dir, f)), z = fs.readFileSync(path.join(dir, f + ".gz")); check(f + ": the squeezed one is the same", zlib.gunzipSync(z).equals(raw)); check(f + ": light enough to fetch", z.length < 1.2e6, z.length); }

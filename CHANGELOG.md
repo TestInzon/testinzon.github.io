@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.523.0] — 2026-12-27 AEDT — Impostor's places look calm and clear on a phone
+
+- 🌿 No more long light and dark streaks over the ground, in all seven places:
+  light is only as fine as the ground can hold it.
+- 🌊 Water seen from afar is calm, without hard white dots.
+- 🎥 The flights to the library and the detective's street begin with a free view.
+- 🧪 tests/check-v2-places-light.js keeps it so. The files are 7% smaller.
+
 ## ✨ [2.522.0] — 26 December 2026 — The winner podium stands in the place you raced, as a film
 
 ### Fast & Victorious (the owner's yes to "should it stand in the place you just raced, like on the beach or in the city?")
