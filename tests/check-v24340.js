@@ -1,0 +1,35 @@
+// check-v24340 — v2.434.0 · under the glider everybody wears one flying jacket, closed all round from the hips to the neck (the owner: nothing a character
+// wears may look like swimwear, from any side); what goes round a neck lies over it; arms at rest hang easy; Koda's cheeks stay round; no picture is empty.   node tests/check-v24340.js
+const fs = require("fs"), path = require("path"), { pathToFileURL } = require("url"), { registerHooks } = require("module"), root = path.join(__dirname, "..");
+let pass = 0, fail = 0; const check = (n, ok) => { ok ? pass++ : (fail++, console.log("FAIL  " + n)); };
+registerHooks({ resolve: (s, c, next) => s === "three" ? { url: pathToFileURL(path.join(root, "vendor/three-0.160.0.module.min.js")).href, shortCircuit: true } : next(s, c) });
+const quiet = () => new Proxy(function(){}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === "width" ? 10 : quiet(), apply: () => quiet(), set: () => true });
+const element = () => ({ width: 1, height: 1, style: {}, getContext: quiet, addEventListener(k, f){ if (k === "load") setTimeout(() => f.call(this)); }, removeEventListener(){} });
+globalThis.document = { createElement: element, createElementNS: element }; globalThis.self = globalThis;
+globalThis.fetch = async u => { const b = fs.readFileSync(new URL(String(u).split("?")[0])); return { ok: true, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
+const empty = []; (function walk(d){ for (const f of fs.readdirSync(d, { withFileTypes: true })) { if (f.name === ".git" || f.name === "node_modules") continue; const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (/\.(webp|png|jpe?g|svg|gif|ico)$/i.test(f.name) && fs.statSync(p).size < 60) empty.push(path.relative(root, p)); } })(root);
+check("no picture is an empty file: " + empty.join(", "), !empty.length);
+(async () => {
+  const load = f => import(pathToFileURL(path.join(root, f)).href), T = await load("vendor/three-0.160.0.module.min.js"), C3 = await load("characters3d.js"), VH = await load("vehicles3d.js"), v = new T.Vector3();
+  VH.VEHICLES.glider.make({ main: "#aa3333", dark: "#333333", trim: "#eeeeee" }); await new Promise(r => setTimeout(r, 400));
+  const PIECE = { finn: "a-dolphin-ring", lumi: "a-turtle-garland", koki: "a-cockatoo-raincoat", kiki: "a-kookaburra-flyscarf", roo: "a-kangaroo-bandana", wally: "a-wallaby-daisy", maggie: "a-magpie-scarf" };
+  for (const k of ["finn", "wommy", "lumi", "koki", "koda", "paddy", "kiki", "roo", "wally", "maggie"]) for (const detail of ["light", "full"]) {
+    const who = await C3.loadCharacter(k, { detail, seed: "x", look: PIECE[k] && { acc: { [PIECE[k]]: "own" } } }), V = VH.VEHICLES.glider.make({ main: "#aa3333", dark: "#333333", trim: "#eeeeee" }), sc = new T.Scene(), m = VH.mount(V, who); V.root.add(m.g); sc.add(V.root); for (let i = 0; i < 4; i++) who.update(.1, 2 + i * .1); sc.updateMatrixWorld(true);
+    const S = (who.straps || []).filter(q => q.userData.cloth), n = `${k}, ${detail}`; check(`${n}: one jacket, not pieces (${S.length})`, S.length === 1); if (!S.length) continue;
+    const P = S[0].geometry.attributes.position, B = who.bones, hips = -B.chest.userData.rest.y, neck = B.neck.userData.rest.y, H = B.hips.userData.rest.y, rows = 12, seen = Array.from({ length: rows }, () => new Set()), lo = Math.max(hips, .33 - H + hips), hi = neck - .10;
+    const chest = [0, 1, 2].map(i => { let s = 0; for (let b = B.chest; b && b.isBone; b = b.parent) s += b.userData.rest.getComponent(i); return s; }), rest = P.getY && (() => { let min = 9; for (let i = 0; i < P.count; i++) min = Math.min(min, P.getY(i)); return min > .1 ? chest[1] : 0; })();
+    for (let i = 0; i < P.count; i++) { const y = P.getY(i) - rest, r = Math.floor((y - lo) / (hi - lo) * rows); if (r >= 0 && r < rows) seen[r].add(Math.floor((Math.atan2(P.getX(i), P.getZ(i)) + Math.PI) / (Math.PI * 2) * 12 - 1e-6)); }
+    if (process.env.SHOW) console.log(n, "rows", seen.map(s => s.size).join(" ")); check(`${n}: closed all round, from the hips to the neck, no bare gap (${seen.map(s => s.size).join(" ")})`, seen.every(s => s.size >= 11));
+    { const G = who.mesh.geometry.attributes, N = who.skeleton.bones.map(b => /^(root|hips|chest)$/.test(b.name)), Y0 = chest[1] + lo, Y1 = chest[1] + hi, ring = {}; let out = 0, all = 0; // the body never comes through it
+      const F = who.mesh.geometry.index, torso = [], pts = []; for (let i = 0; i < G.position.count; i++) { let q = 0; for (let j = 1; j < 4; j++) if (G.skinWeight.getComponent(i, j) > G.skinWeight.getComponent(i, q)) q = j; torso.push(N[G.skinIndex.getComponent(i, q)]); }
+      for (let i = 0; i < F.count; i += 3) { const t = [0, 1, 2].map(j => F.getX(i + j)); if (!t.every(j => torso[j])) continue; const p = t.map(j => [G.position.getX(j) * 2.2, G.position.getY(j) * 2.2, G.position.getZ(j) * 2.2]); pts.push(p[0], [0, 1, 2].map(k => (p[0][k] + p[1][k] + p[2][k]) / 3), [0, 1, 2].map(k => (p[1][k] + p[2][k]) / 2)); }
+      for (const [x, y, z] of pts) { if (y < Y0 || y > Y1) continue; all++;
+        const r = Math.round(y / .01), R = ring[r] || (ring[r] = Array.from({ length: 72 }, (_, d) => { const p = who.skinAt(r * .01, d * 5 - 180, .03, new T.Vector3()); return [p.x + chest[0], p.z + chest[2]]; })); let best = 9, at = R[0]; const a = Math.atan2(x, z); for (const p of R) { const e = Math.abs(Math.atan2(Math.sin(a - Math.atan2(p[0], p[1])), Math.cos(a - Math.atan2(p[0], p[1])))); if (e < best) { best = e; at = p; } } if (Math.hypot(x, z) > Math.hypot(...at) + .012) out++; }
+      if (process.env.SHOW) console.log(n, "comes through", out, "of", all); check(`${n}: the body stays inside it (${out} of ${all})`, all > 50 && out / all < .01); }
+    const over = who.acc.filter(q => q.userData.spot === "neck"); for (const q of over) check(`${n}: ${q.userData.place} piece lies over the jacket`, q.scale.x > 1.1);
+    who.hold(null); who.update(.1, 3); check(`${n}: the jacket goes with the glider`, !who.straps.length && over.every(q => Math.abs(q.scale.x - 1) < 1e-6));
+    if (k === "koda") { const G = who.mesh.geometry.attributes.position; let w = 0, c = 0; for (let i = 0; i < G.count; i++) { who.mesh.getVertexPosition; const s = G.array.BYTES_PER_ELEMENT < 4 ? 2.2 : 1, x = Math.abs(G.getX(i)) * s, y = G.getY(i) * s; if (y > 1.08 && y < 1.13) w = Math.max(w, x); if (y > 1.36 && y < 1.44) c = Math.max(c, Math.min(x, .55)); } if (process.env.SHOW) console.log("koda", w, c); check(`${n}: round cheeks low down (${w.toFixed(3)} of ${c.toFixed(3)})`, w > .455); }
+  }
+  for (const [k, down] of [["koda", .6], ["wommy", .6], ["paddy", .6], ["lumi", .5]]) { const who = await C3.loadCharacter(k, { detail: "light", seed: "x" }); for (let i = 0; i < 30; i++) who.update(.1, i * .1); if (process.env.SHOW) console.log(k, who.hang); check(`${k}: the arms hang easy, a little out from the body`, who.hang.a[0] > .3 && who.hang.a[1] < -down); }
+  console.log((fail ? "FAILED" : "OK") + " check-v24340: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
+})().catch(e => { console.log("FAIL  " + (e && e.stack || e)); process.exit(1); });

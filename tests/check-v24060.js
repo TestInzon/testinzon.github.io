@@ -17,7 +17,7 @@ globalThis.fetch = async u => { if (miss) return { ok: false }; const b = fs.rea
       const wing = box(V.root.children[0]), rider = box(who.mesh), wide = wing.max.z - wing.min.z, mid = (rider.min.x + rider.max.x) / 2, t = small ? "in a race" : "at home";
       if (process.env.SHOW) console.log(k, t, "wing", wing.min.x.toFixed(2), wing.max.x.toFixed(2), "wide", wide.toFixed(2), "rider", rider.min.x.toFixed(2), rider.max.x.toFixed(2), "high", (wing.max.y - rider.max.y).toFixed(2), "straps", who.straps.length);
       check(`${k}, ${t}: the wing is wide (${wide.toFixed(2)})`, wide > 2.5); check(`${k}, ${t}: and above the back`, wing.max.y > rider.max.y - .05 && wing.min.x < mid && wing.max.x > mid - .35);
-      check(`${k}, ${t}: a harness holds the pilot`, who.straps.length >= 3 && who.straps.every(x => x.parent));
+      check(`${k}, ${t}: a jacket and its lines hold the pilot`, who.straps.length === 2 && who.straps.every(x => x.parent));
       if (small) { const eye = new T.Vector3(0, 7.5, 9), ray = new T.Raycaster(), h = who.bones.head.getWorldPosition(new T.Vector3()); h.y += .1; let hit = 0; for (const [dx, dy] of [[.25, .1], [.3, .25], [.35, 0], [.2, -.05]]) { const p = h.clone().add(new T.Vector3(dx, dy, 0)), d = p.clone().sub(eye); ray.set(eye, d.clone().normalize()); ray.far = d.length() - .3; if (ray.intersectObject(V.root.children[0], true).length) hit++; } check(`${k}, ${t}: the wing doesn't hide the face (${hit} of 4)`, hit <= 1); }
       who.hold(null); check(`${k}, ${t}: getting off takes the harness off`, !who.straps || !who.straps.some(x => x.parent));
     }

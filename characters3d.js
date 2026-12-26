@@ -52,6 +52,8 @@ export const EXPRESSIONS = {
    hangs under a closed hand reads as a thumbs down, and nobody in these games does that (check-v22760).
    clap: both palms meet in front of the chest, again and again. fan: how far wings open. leg: legs swung forward (radians). y: body height change. lean/turn/roll: whole body. */
 const HANG = { a: null, f: null, palm: 0, curl: .12, thumb: [-.6, .8, -.1] }; // null: hanging just as the sheet draws it
+/* arms at rest are easy, never at attention: a little away from the body and a little forward, the fingers loose (Koda and Lumi hang so as drawn) */
+const IDLE = { wommy: { a: [.64, -.77, -.01], f: [.57, -.81, .15], curl: .3 } };
 const P0 = { L: HANG, R: HANG, point: 0, fan: 0, legL: 0, legR: 0, y: 0, lean: 0, turn: 0, roll: 0, chest: 0, sit: 0, tail: 0, clap: 0 };
 export const POSES = {
   stand: {},
@@ -134,7 +136,7 @@ export const REACTIONS = {
 
 /* ---------- files ---------- */
 const BASE = new URL('./characters3d/', import.meta.url).href;
-const version = '?v=8'; // raise this number whenever a file in characters3d/ changes
+const version = '?v=9'; // raise this number whenever a file in characters3d/ changes
 /* files are stored squeezed (.glb.gz); a browser that can't unsqueeze them takes the plain one */
 const SQUEEZED = typeof DecompressionStream === 'function';
 function bytes(key) {
@@ -330,7 +332,7 @@ class Character {
     this.root.updateMatrixWorld(true);
     const wp = n => this.bones[n].getWorldPosition(V(0, 0, 0));
     this.armRest = {}; for (const s of ['L', 'R']) this.armRest[s] = { a: wp('fore' + s).sub(wp('arm' + s)).normalize(), f: wp('hand' + s).sub(wp('fore' + s)).normalize() };
-    const ra = m.info.restArm || 0, dn = v => { const w = v.clone().applyAxisAngle(V(0, 0, 1), -ra); return [w.x, w.y, w.z]; }; this.hang = { a: dn(this.armRest.L.a), f: dn(this.armRest.L.f) };
+    const ra = m.info.restArm || 0, dn = v => { const w = v.clone().applyAxisAngle(V(0, 0, 1), -ra); return [w.x, w.y, w.z]; }; const I = this.idle = IDLE[this.id] || {}; this.hang = { a: I.a || dn(this.armRest.L.a), f: I.f || dn(this.armRest.L.f) };
     /* where a thumb points while the arm hangs, square to the hand; wings, fins and mittens without a thumb have none */
     this.armAt = { L: wp('armL'), R: wp('armR') }; this.handAt = { L: wp('handL'), R: wp('handR') };
     this.thumbRest = {}; for (const s of ['L', 'R']) if (this.bones['thumb' + s]) { const f = this.armRest[s].f, t = wp('thumb' + s).sub(wp('fingers' + s).add(wp('index' + s)).multiplyScalar(.5)); this.thumbRest[s] = t.addScaledVector(f, -t.dot(f)).normalize(); }
@@ -350,7 +352,7 @@ class Character {
   }
   flat(p) {
     const q = { ...P0, ...p }, o = {};
-    for (const s of ['L', 'R']) { const h = { ...HANG, ...(q[s] || {}) }, skip = q.only && q.only !== s; o['a' + s] = (h.a || this.hang.a).slice(); o['f' + s] = (h.f || this.hang.f).slice(); o['palm' + s] = h.palm; o['thumb' + s] = h.thumb.slice(); o['up' + s] = h.f ? 1 : 0; o['curl' + s] = h.curl; o['fan' + s] = skip ? 0 : q.fan; o['point' + s] = skip ? 0 : q.point; }
+    for (const s of ['L', 'R']) { const h = { ...HANG, curl: this.idle.curl ?? HANG.curl, ...(q[s] || {}) }, skip = q.only && q.only !== s; o['a' + s] = (h.a || this.hang.a).slice(); o['f' + s] = (h.f || this.hang.f).slice(); o['palm' + s] = h.palm; o['thumb' + s] = h.thumb.slice(); o['up' + s] = h.f ? 1 : 0; o['curl' + s] = h.curl; o['fan' + s] = skip ? 0 : q.fan; o['point' + s] = skip ? 0 : q.point; }
     for (const k of ['legL', 'legR', 'y', 'lean', 'turn', 'roll', 'chest', 'sit', 'tail', 'clap']) o[k] = q[k];
     return o;
   }
@@ -449,6 +451,7 @@ class Character {
       if (B['fingers' + s]) this.curl(s, c, pt, g);
       if (B['fan1' + s]) this.fan(s, b['fan' + s] * (1 - held), g, t, an, w, held ? mix(1, this.palm(s).fold, held) : 1);
     }
+    for (const q of [this.own, ...this.acc]) if (q && q.userData.spot === 'neck') { const u = q.userData, k = this.straps && this.straps.some(m => m.userData.cloth) ? u.place === 'body' ? 1.34 : 1.17 : 1; if (!u.size) u.size = q.scale.clone(); if (u.over !== k) { u.over = k; q.scale.set(u.size.x * k, u.size.y, u.size.z * k); } } // what goes round a neck lies over a jacket's collar
     /* legs, ears, tail */
     for (const s of ['L', 'R']) { const g = s === 'L' ? 1 : -1, L = B['leg' + s], Ft = B['foot' + s]; if (L) { const lg = -(sit * (info.sitLeg ?? 1.35)) - (s === 'L' ? b.legL : b.legR) - legK * .35; L.rotation.set(lg, sit * .22 * g, sit * .10 * g); if (Ft) Ft.rotation.x = sit * (info.sitFoot ?? .1) + legK * .5; }
       const E = B['ear' + s]; if (E) { const fl = Math.pow(Math.max(0, Math.sin(t * .9 + g * 1.3)), 40) * .22 * life; E.rotation.set(-this.face.up * .10 + this.face.hx * .3, 0, (-this.face.up * .08 + (this.faceTo.tilt > .5 ? -.22 : 0) + fl) * g); } }
@@ -483,13 +486,34 @@ class Character {
      place to hold: its x runs along the bar, its y points from the bar to the back of the hand, userData.r is the bar's
      half thickness. The palm lies on the bar and never in it; the wheel turns, the hands go with it. null lets go */
   hold(g) { this.grips = g; this.aside = null; for (const m of this.straps || []) { m.removeFromParent(); m.geometry.dispose(); const i = this.coat ? this.coat.on.indexOf(m) : -1; if (i >= 0) { this.coat.on.splice(i, 1); this.coat.stale = true; } } this.straps = []; return this; }
-  /* a band round the body at a height (a harness): lies on the skin, moves with the chest; the fur is pressed flat under it. make: turns a shape into a mesh */
-  band(y, h, make, bone = 'chest') {
-    const t = this.girth(), n = 40, P = [], N = [], I = [], at = V(0, 0, 0); for (let b = this.bones[bone]; b && b.isBone; b = b.parent) at.add(b.userData.rest);
-    for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, x = Math.sin(a), z = Math.cos(a); for (const [d, o] of [[-.5, -.012], [-.42, .014], [.42, .014], [.5, -.012]]) { const q = clamp((y + d * h) / .05 - .5, 0, t.length - 1.001), k = Math.floor(q), u = q - k, r = [0, 1, 2].map(j => mix(t[k][j], t[k + 1][j], u)), c = (r[1] + r[2]) / 2; P.push(x * (r[0] + o) - at.x, y + d * h - at.y, c + z * ((r[1] - r[2]) / 2 + o) - at.z); N.push(x, d * .6, z); } }
-    for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const a = i * 4 + j, b = a + 4; I.push(a, b, a + 1, b, b + 1, a + 1); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); const m = make(g); this.bones[bone].add(m); if (this.coat) { this.coat.on.push(m); this.coat.stale = true; } this.straps.push(m); return m;
+  /* the body's girth for clothes: read along every edge of the skin, not only at its corners (a light figure has few), and
+     wide enough for the places between front and side that stand out of an oval */
+  bulk() {
+    const G = this.mesh.geometry, P = G.attributes.position, F = G.index, I = G.attributes.skinIndex, W = G.attributes.skinWeight, N = this.skeleton.bones.map(b => /^(root|hips|chest)$/.test(b.name)), t = this.girth().map(r => r.slice()), n = t.length, on = [], C = [];
+    for (let i = 0; i < P.count; i++) { let k = 0; for (let q = 1; q < 4; q++) if (W.getComponent(i, q) > W.getComponent(i, k)) k = q; on.push(N[I.getComponent(i, k)]); }
+    for (let i = 0; i < F.count; i += 3) for (let q = 0; q < 3; q++) { const a = F.getX(i + q), b = F.getX(i + (q + 1) % 3); if (a > b || !on[a] || !on[b]) continue; const k = Math.max(1, Math.ceil(Math.abs(P.getY(a) - P.getY(b)) * 2.2 / .025)); for (let j = 0; j <= k; j++) C.push([mix(P.getX(a), P.getX(b), j / k) * 2.2, mix(P.getY(a), P.getY(b), j / k) * 2.2, mix(P.getZ(a), P.getZ(b), j / k) * 2.2]); }
+    const row = y => t[clamp(Math.floor(y / .05), 0, n - 1)]; for (const [x, y, z] of C) { const r = row(y); r[0] = Math.max(r[0], Math.abs(x)); r[1] = Math.max(r[1], z); r[2] = Math.min(r[2], z); }
+    const k = t.map(() => 1); for (const [x, y, z] of C) { const r = row(y), i = t.indexOf(r); k[i] = Math.max(k[i], Math.hypot(x / r[0], (z - (r[1] + r[2]) / 2) / ((r[1] - r[2]) / 2))); }
+    return t.map((r, i) => { const q = Math.min(k[i], 1.1), c = (r[1] + r[2]) / 2, d = (r[1] - r[2]) / 2 * q; return [r[0] * q, c + d, c - d]; });
   }
+  /* a place on the skin of the body, in the chest's own space: y high, deg from the front, out above the skin */
+  skinAt(y, deg, out, to = V(0, 0, 0)) {
+    const m = this.entry; if (!m.hangs) { const g = this.bulk(), t = m.hangs = g.map(r => r.slice()); let w = 0; g.forEach((r, i) => { if (i * .05 < 1.1 && r[0] > g[w][0]) w = i; }); for (let i = w - 1; i >= 0; i--) t[i] = [Math.max(t[i][0], t[i + 1][0] * .962), Math.max(t[i][1], t[i + 1][1] * .962), Math.min(t[i][2], t[i + 1][2] * .962)]; } // below the widest place cloth hangs down, it doesn't follow the legs
+    const t = m.hangs, q = clamp(y / .05 - .5, 0, t.length - 1.001), k = Math.floor(q), u = q - k, X = mix(t[k][0], t[k + 1][0], u), F = mix(t[k][1], t[k + 1][1], u), R = mix(t[k][2], t[k + 1][2], u), a = deg * Math.PI / 180, z = Math.cos(a), r = this.bones.chest.userData.rest, h = this.bones.hips.userData.rest;
+    return to.set(Math.sin(a) * (X + out) - r.x - h.x, y - r.y - h.y, (F + R) / 2 + z * ((F - R) / 2 + out) - r.z - h.z);
+  }
+  /* cloth round the body (the flying jacket of a glider's pilot): lies on the skin and moves with the chest; the fur is pressed flat under it.
+     rows: [height, how far off the skin], from the hem up; from, to: degrees from the front, all round unless said */
+  wrap(rows, from = -180, to = 180) {
+    const n = Math.max(1, Math.round((to - from) / (this.info.lite ? 12 : 8))), P = [], I = [], w = rows.length, v = V(0, 0, 0);
+    for (let i = 0; i <= n; i++) for (const [y, o] of rows) { this.skinAt(y, from + (to - from) * i / n, o, v); P.push(v.x, v.y, v.z); }
+    for (let i = 0; i < n; i++) for (let j = 0; j < w - 1; j++) { const a = i * w + j, b = a + w; I.push(a, b, a + 1, b, b + 1, a + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(I); g.computeVertexNormals();
+    if (to - from > 359) { const N = g.attributes.normal; for (let j = 0; j < w; j++) { v.fromBufferAttribute(N, j).add(V(N.getX(n * w + j), N.getY(n * w + j), N.getZ(n * w + j))).normalize(); N.setXYZ(j, v.x, v.y, v.z); N.setXYZ(n * w + j, v.x, v.y, v.z); } }
+    return g;
+  }
+  /* puts such a piece on: it goes with the chest until the hands let go */
+  strap(m) { m.userData.cloth = true; this.bones.chest.add(m); if (this.coat) { this.coat.on.push(m); this.coat.stale = true; } this.straps.push(m); return m; }
   /* where the bar lies in a hand, read from the model once: how far from the wrist, and how far the palm's skin is from the bone */
   palm(s) {
     const m = this.entry, all = m.palms || (m.palms = {}); const key = s + (this.grips && this.grips.kind || ''); if (all[key]) return all[key]; const g = this.mesh.geometry, P = g.attributes.position, I = g.attributes.skinIndex, W = g.attributes.skinWeight, N = this.skeleton.bones.map(b => /^(hand|fingers|index|thumb|fan\d)/.test(b.name) && b.name.endsWith(s)), f = this.armRest[s].f, H = this.handAt[s], sg = s === 'L' ? 1 : -1;

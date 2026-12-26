@@ -14,6 +14,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.434.0] — 2026-12-26 AEDT — A flying jacket under the glider, rounder cheeks for Koda
+
+- **Asked by:** the owner, 26 Dec 2026: "why does it look like koda is wearing
+  a green bikini? no bikini's in 13 Pages"; "kodas jawline looks too
+  pronounced"; "wommy needs to be more relaxed", "maybe can match to koda".
+- 🪂 Under the hang glider all ten wear one closed, quilted flying jacket from
+  the neck to the hips, in place of two bands. The lines to the wing hang
+  from its back. Scarves, garlands and the raincoat lie over it.
+- 🐨 Koda's chin stood out by its shape, not by the open mouth: the cheeks and
+  chin are one round line now, like on the character sheet.
+- 🐻 Wommy's arms hang at Koda's easy angle; Paddy's fingers are shorter,
+  closer together and slightly curled. Koda and Lumi stand as they did.
+- 🖼️ My house's pictures that show any of this are drawn anew. One of Roo's
+  bush hat pictures was an empty file since v2.393.0: it's back.
+- No Firebase change. Revert point: v2.433.0.
+- **Checks:** check-v24340 (one jacket, closed all round, nothing comes
+  through, easy arms, round cheeks, no empty picture). Real phones unchecked.
+
 ## 🎨 [2.433.0] — 2026-12-26 AEDT — Every face is well lit in its show, and never darker than what stands behind it
 
 **Status: 🎨 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, on a picture of the hang glider's show: "koda looks dark in the 3rd and 4th photos". **Files:** house-show3d.js, tests/house-light.mjs (new), tests/run-all.sh, tests/check-v24160-house.js. No Firebase change.

@@ -3,7 +3,7 @@
    They take the colours of the character's own car, so everybody's looks like theirs. */
 import { THREE, P, merge, rod, box, cyl, ball, cone, put, HP, TAU, clamp } from './podium3d-kit.js?v=2';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { fit, coated } from './models3d.js?v=2.433.0';
+import { fit, coated } from './models3d.js?v=2.434.0';
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: 0 }), TWO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: THREE.DoubleSide });
 const RB = (L, w, h, d, r, c, p, q) => P(L, new RoundedBoxGeometry(w, h, d, 4, r), c, p, q);
 const mesh = (L, m = MAT) => new THREE.Mesh(merge(L), m);
@@ -72,13 +72,24 @@ const HOLDS = {
   }
 };
 function bars(r, kind, c) { let o = null; const put = who => { if (o) { r.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); }); } o = new THREE.Group(); r.add(o); return HOLDS[kind](o, who, c); }; put(); return put; }
-/* the pilot hangs in it: two bands round the body, four straps to one ring, one strap to the wing */
+/* the pilot hangs in it: a quilted flying jacket from the collar to below the hips, closed all round, with webbing over the shoulders, a zip and
+   a buckle (the owner, 26 Dec 2026: two narrow bands looked like swimwear; so never bands, nor bare skin between two pieces), and four lines
+   from the webbing on the back to one ring under the wing */
+const JACKET = { cloth: '#56687f', edge: '#36445a', web: '#262f3d', zip: '#cdd5de' };
 function harness(r, who, c) {
-  const cloth = g => { g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return coated([[g, c.dark, 'cloth']]); };
-  const Y = who.bones.chest.userData.rest.y + who.bones.hips.userData.rest.y, A = who.band(Y + .10, .11, cloth), B = who.band(Math.max(.22, Y - .30), .11, cloth, 'hips'); r.updateMatrixWorld(true);
-  const inv = r.matrixWorld.clone().invert(), at = m => { const P = m.geometry.attributes.position, L = V3(0, 0, 0), R = V3(0, 0, 0), v = V3(0, 0, 0); let a = 9, b = 9; for (let i = 1; i < P.count; i += 4) { v.fromBufferAttribute(P, i).lerp(V3(P.getX(i + 1), P.getY(i + 1), P.getZ(i + 1)), .5).applyMatrix4(m.matrixWorld).applyMatrix4(inv); const l = Math.abs(v.z - .16) - v.y * .8, q = Math.abs(v.z + .16) - v.y * .8; if (l < a) { a = l; L.copy(v); } if (q < b) { b = q; R.copy(v); } } return [L, R]; };
-  const ends = [...at(A), ...at(B)], ring = V3(HANG[0], Math.min(HANG[1] - .22, Math.max(...ends.map(e => e.y)) + .34), 0), L = ends.map(e => [way(e.toArray(), ring.toArray(), .014, 7), c.dark, 'cloth']); L.push([way(ring.toArray(), [HANG[0], HANG[1], 0], .020, 8), c.dark, 'cloth'], [new THREE.TorusGeometry(.04, .012, 6, 16).translate(...ring.toArray()), '#dfe4ea', 'chrome']);
-  const m = coated(L); r.add(m); who.straps.push(m);
+  const B = who.bones, H = B.hips.userData.rest.y, Y = H + B.chest.userData.rest.y, top = Y + B.neck.userData.rest.y - .05, hem = Math.max(.27, Y - .40), J = JACKET, L = [], Q = Math.max(4, Math.round((top - hem) / .105)), rows = [], n = Q * 6;
+  const off = y => { const u = clamp((y - hem) / (top - hem), 0, 1) * Q; return .024 + .026 * Math.sqrt(Math.abs(Math.sin(u * Math.PI))); }, at = (y, d, o) => who.skinAt(y, d, off(y) + o);
+  for (let k = 0; k <= n; k++) { const y = hem + (top - hem) * k / n; rows.push([y, off(y)]); }
+  const roll = (y, h, o, i = -.01) => [[y - h / 2, i], [y - h / 2, o * .6], [y - h * .3, o * .94], [y, o], [y + h * .3, o * .94], [y + h / 2, o * .6], [y + h / 2, i]], web = (a, b, y0, y1, o) => who.wrap(rows.filter(q => q[0] >= y0 && q[0] <= y1).map(q => [q[0], .052 + o]), a, b);
+  L.push([who.wrap(rows), J.cloth, 'cloth'], [who.wrap(roll(hem, .055, .062, -.10)), J.edge, 'cloth'], [who.wrap(roll(top, .07, .056)), J.edge, 'cloth'], [web(-2.6, 2.6, hem, top, .004), J.zip, 'metal']);
+  for (const s of [-1, 1]) for (const [a, b] of [[24, 33], [146, 157]]) L.push([web(Math.min(a * s, b * s), Math.max(a * s, b * s), hem + .02, top - .02, .003), c.main, 'cloth']);
+  const by = Y + .02; L.push([who.wrap([[by - .024, .058], [by + .024, .058]], -28, 28), J.web, 'cloth']); { const p = at(by, 0, .02); L.push([new THREE.BoxGeometry(.10, .075, .03).translate(p.x, p.y, Math.max(p.z, who.skinAt(by, 0, .068).z)), '#dfe4ea', 'chrome']); }
+  const suit = who.strap(coated(L)); r.updateMatrixWorld(true); const inv = r.matrixWorld.clone().invert(), out = v => v.applyMatrix4(suit.matrixWorld).applyMatrix4(inv);
+  const ends = [top - .08, hem + .10].flatMap(y => [-151, 151].map(d => out(who.skinAt(y, d, .055)))), high = Math.max(...ends.map(e => e.y)), ring = V3(HANG[0], Math.min(HANG[1] - .22, high + .34), 0), hd = B.head, hr = [0, 1, 2].reduce((v, k) => { let b = hd; for (let i = 0; i < 9 && b && b.isBone; i++) { v[k] += b.userData.rest.getComponent(k); b = b.parent; } return v; }, [0, 0, 0]);
+  /* a big head has no line through it: the line goes up behind it */
+  let back = HANG[0]; for (let y = hr[1]; y <= who.info.head.top; y += .06) { const q = hd.localToWorld(V3(0, y - hr[1], who.info.head.back * Math.sqrt(1 - clamp((y - (hr[1] + who.info.head.top) / 2) / ((who.info.head.top - hr[1]) / 2), 0, 1) ** 2) - .08 - hr[2])).applyMatrix4(inv); if (q.y > high - .1) back = Math.min(back, q.x); } ring.x = back; const wing = V3(back, HANG[1], 0), W = ends.map(e => [way(e.toArray(), ring.toArray(), .014, 7), J.web, 'cloth']);
+  W.push([way(ring.toArray(), wing.toArray(), .020, 8), J.web, 'cloth'], [new THREE.TorusGeometry(.04, .012, 6, 16).translate(...ring.toArray()), '#dfe4ea', 'chrome']);
+  const m = coated(W); r.add(m); who.straps.push(m);
 }
 export const VEHICLES = {
   glider: { air: 'over', make(c) {
