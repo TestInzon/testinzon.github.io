@@ -55,8 +55,9 @@ const meet = (ax, ay, bx, by, cx, cy, dx, dy) => { const o = (px, py, qx, qy, rx
 function smoothed(p) { const l = []; for (let i = 0; i + 1 < p.length; i++) { const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)]; for (let j = 0; j < 12; j++) { const t = j / 12, f = q => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t); l.push([f(0), f(1)]); } } l.push(p[p.length - 1]); return l; }
 /* Bridges, tunnels, partings and humps on the whole map: bridges where the river is, the others one after
    another wherever the road is straight enough. make: how long each is (race-tracks/<id>.js). */
+/* a ford: where the water is shallow enough, the road goes through it instead of over it */
 export function marksOf(S, kinds, make) {
-  const l = S.bridges.map(s => ({ kind: 'bridge', s, ...make.bridge })).concat((S.falls || []).map(s => ({ kind: 'fall', s, ...make.fall }))), n = S.ring, rest = kinds.filter(k => k !== 'bridge' || !S.river && !S.cross).sort((a, b) => make[b].half - make[a].half);   // the long ones first, while there is room
+  const over = make.ford ? 'ford' : 'bridge', l = S.bridges.map(s => ({ kind: over, s, ...make[over] })).concat((S.falls || []).map(s => ({ kind: 'fall', s, ...make.fall }))), n = S.ring, rest = kinds.filter(k => k !== 'ford' && (k !== 'bridge' || !S.river && !S.cross)).sort((a, b) => make[b].half - make[a].half);   // the long ones first, while there is room
   if (S.cross) l.push({ kind: 'bridge', s: S.cross[1], ...make.bridge, over: S.cross[0] });
   const bend = (a, b) => { let m = 0; for (let i = Math.floor(a); i <= b; i++) m = Math.max(m, Math.abs(S.k[((i % n) + n) % n])); return m; };
   const free = (s, h) => s - h > 15 && s + h < n - 14 && !(S.cross && S.cross.some(q => Math.abs(q - s) < h + 14)) && !l.some(m => Math.abs(m.s - s) < m.half + h + 7);

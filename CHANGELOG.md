@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.445.0] — 2026-12-26 AEDT — The Beach on sand, with water to splash through
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 and 26 Dec 2026 ("let it be like shallow enough that they're like just splashing the water and going over it", "they can ride on the ground itself based on the theme"; yes to the other five on 26 Dec). **Files:** race-tracks/beach.js, race-world.js, race-works.js, race-shapes.js, race-fly.js, race3d.js, assets/worlds/beach*, assets/worlds/kit-beach*, assets/tracks/beach*, tests/check-v23980-worlds.js. No Firebase change.
+
+- **The road** is packed sand between posts and painted stones. The blue patches that looked like a flooded road are gone, and so is the asphalt.
+- **Two shallow crossings:** a clear stream, 7 cm deep, runs over the road to the sea. Wheels throw up water and leave spray, and there is a splash to hear. Nobody sinks in, and the names on the road stay easy to read.
+- **A real coast:** surf that rolls in and runs up the sand, turquoise shallows, islands on the horizon, boats, paddlers, kites, gulls, a lighthouse, a pier, huts, parasols with loungers, dunes, palms and green hills with a village. In the preview, the flight, the race and behind the start line.
+- **Preview:** a new view low behind the water, with everybody driving out of it at the camera, and one along the surf.
+- **On every track:** clouds are soft instead of a row of ovals; names no longer sink into the road on a slope; tyre marks on dirt have the colour of the dirt, not black.
+- **Same as before:** the outline, the length, the lanes and the speed of every racer.
+
 ## 🐛 [2.444.0] — 2026-12-26 AEDT — A friend's garage has its background back
 
 - **Seen on Test** (v2.441.0) on a visit: the dotted background was gone and the

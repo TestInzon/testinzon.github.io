@@ -2,8 +2,8 @@
    bridge, a gallery, the ramp where the lanes part, trees, houses, and the
    place behind the cars at the 3, 2, 1. Only the tracks that use it load it. */
 import { THREE, P, merge, paint, glow, sky, tex, rnd, clamp, lerp, HP, TAU } from './podium3d-kit.js?v=2';
-import { cascade, thing, water, loadWorld, wind } from './race-world.js?v=2.444.0';
-export { bendsOf } from './race-shapes.js?v=2.444.0';
+import { cascade, thing, water, ford as ford_, loadWorld, wind } from './race-world.js?v=2.445.0';
+export { bendsOf } from './race-shapes.js?v=2.445.0';
 export { THREE, P, merge, paint, glow, sky, tex, rnd, clamp, lerp, HP, TAU };
 export const C = h => new THREE.Color(h);
 export const box = new THREE.BoxGeometry(1, 1, 1), ball = new THREE.IcosahedronGeometry(1, 1), rock = new THREE.IcosahedronGeometry(1, 0), cyl = new THREE.CylinderGeometry(1, 1, 1, 10), cone = new THREE.ConeGeometry(1, 1, 8), bead = new THREE.OctahedronGeometry(1, 1), pole = new THREE.CylinderGeometry(0.5, 0.5, 1, 6);
@@ -65,7 +65,9 @@ export function startPlace(o, p, dress) {
   const moves = dress(L, g, S) || (() => {}); g.add(new THREE.Mesh(merge(L), paint())); if (S.length) g.add(new THREE.Mesh(merge(S), glow({ fog: false })));
   return { group: g, light: p.light, update(t, s) { moves(s && s.calm ? 0 : t); } };
 }
-export const puffs = (col, n, y0, y1) => (c, W, H) => { for (let i = 0; i < n; i++) { c.fillStyle = col; const x = rnd(i) * W, y = H * (y0 + rnd(i + 20) * (y1 - y0)), k = 0.5 + rnd(i + 40); for (let j = 0; j < 6; j++) { c.beginPath(); c.ellipse(x + (j - 2.5) * 17 * k, y - Math.sin(j / 5 * Math.PI) * 9 * k, 19 * k, 9 * k, 0, 0, TAU); c.fill(); } } };
+/* clouds: each of many soft puffs, white on top and a little blue below, so that no rim shows */
+export const puffs = (col, n, y0, y1) => (c, W, H) => { const [r, g, b, o] = col.match(/[\d.]+/g).map(Number), soft = (x, y, w, h, q, a) => { c.save(); c.translate(x, y); c.scale(w, h); const e = c.createRadialGradient(0, 0, 0, 0, 0, 1); for (const [t, k] of [[0, 1], [0.35, 0.82], [0.7, 0.3], [1, 0]]) e.addColorStop(t, `rgba(${q},${a * k})`); c.fillStyle = e; c.fillRect(-1, -1, 2, 2); c.restore(); };
+  for (let i = 0; i < n; i++) { const x = rnd(i) * W, y = H * (y0 + rnd(i + 20) * (y1 - y0)), k = 0.55 + rnd(i + 40) * 0.9, q = 9 + Math.floor(rnd(i + 60) * 7); for (const X of [x - W, x, x + W]) { if (X < -90 * k || X > W + 90 * k) continue; soft(X, y + 4 * k, 62 * k, 7 * k, `${Math.round(r * 0.86)},${Math.round(g * 0.91)},${Math.round(b * 0.96)}`, o * 0.55); for (let j = 0; j < q; j++) { const e = (j + 0.5) / q * 2 - 1, w = (1 - e * e); soft(X + e * 50 * k + (rnd(i * 9 + j) - 0.5) * 8 * k, y - w * (4 + rnd(i * 7 + j) * 12) * k, (13 + 13 * w) * k, (6 + 7 * w) * k, `${r},${g},${b}`, Math.min(1, o * 0.8)); } } } };
 /* side by side at the start line: n things on either side of the road */
 export const beside = (n, near, far, f) => { for (let i = 0; i < n; i++) f(i, (i % 2 ? 1 : -1) * lerp(near, far, rnd(i)), -26 + rnd(i + 60) * 36, 0.9 + rnd(i + 30) * 0.8); };
 /* a value that wanders softly over the land, 0 to 1, about size metres from one to the next */
@@ -119,8 +121,13 @@ export async function worldPlace(o, id, p, dress) {
 /* a ledge of rock over the first lanes, open towards the camera: a tunnel that the mountain has made itself */
 export function ledge(c, m, o) { const { H, a, b } = c, u0 = Math.max(a, m.s - m.half), u1 = Math.min(b, m.s + m.half); if (u1 <= u0) return;
   c.raw(() => { c.veil(u0, u1, o.shade || '#0d1524', 0.26); if (m.s >= a && m.s < b) c.kit(o.kit || 'ledge', m.s, -H + Math.min(3, H * 0.5), 6.5, Math.PI, [m.half / 8, 1, 1], false, o.white || 0); }); }
+/* a ford: clear, shallow water over the road itself, its edge ragged, the ground dark with wet beside it. In a whole world the water is the world's own */
+export const FORD = 0.07;   // how deep, in metres: it wets the wheels and nobody sinks in
+let shoal = null; const shallow = half => shoal || (shoal = ford_(half));
+/* o.sea: how far below the road the sea lies, which it runs down to on the far side */
+export function ford(c, m, o = {}) { if (c.world || m.s < c.a || m.s >= c.b) return; const down = d => clamp((-d - c.H - 5.4) / 14, 0, 1); stream(c, m.s, 0, -c.H - (o.far || 22), c.H + (o.near || 24), m.half + 2.6, d => FORD - down(d) * (o.sea ? o.sea + FORD - 0.04 : 0), shallow(m.half), [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1], 26); }
 let runnel = null; const running = () => runnel || (runnel = water({ color: '#58aec6', run: 0.16, opacity: 0.92 }));
 /* f: 0 straight across under a bridge, d counted from the middle.
    a river across the slope beside the road, from d0 to d1 metres off its edge; f: -1 the far side, 1 the near one */
-export function stream(c, s, f, d0, d1, w, y) { const n = 12, pos = [], fl = [], ix = [], v = new THREE.Vector3(); for (let i = 0; i <= n; i++) { const d = lerp(d0, d1, i / n), z = Math.sin(d * 0.35) * 0.5; for (const e of [-1, 1]) { c.at(s + z + e * w, f ? f * (c.H + d) : d, y(d), v, !f); v.toArray(pos, pos.length); fl.push(e * w, (f || 1) * d); } if (i < n) { const j = i * 2; if (f < 0) ix.push(j, j + 1, j + 2, j + 2, j + 1, j + 3); else ix.push(j, j + 2, j + 1, j + 1, j + 2, j + 3); } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('flow', new THREE.Float32BufferAttribute(fl, 2)); g.setIndex(ix); const q = c.add(g, running()); q.renderOrder = 1; q.castShadow = false; }
+export function stream(c, s, f, d0, d1, w, y, mat, wide = [-1, 1], n = 12) { const pos = [], fl = [], ix = [], v = new THREE.Vector3(), W = wide.length; for (let i = 0; i <= n; i++) { const d = lerp(d0, d1, i / n), z = Math.sin(d * 0.35) * 0.5; for (const e of wide) { c.at(s + z + e * w, f ? f * (c.H + d) : d, y(d), v, !f); v.toArray(pos, pos.length); fl.push(e * w, (f || 1) * d); } if (i < n) for (let k = 0; k + 1 < W; k++) { const j = i * W + k; if (f < 0) ix.push(j, j + 1, j + W, j + W, j + 1, j + W + 1); else ix.push(j, j + W, j + 1, j + 1, j + W, j + W + 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('flow', new THREE.Float32BufferAttribute(fl, 2)); g.setIndex(ix); const q = c.add(g, mat || running()); q.renderOrder = 1; q.castShadow = false; }

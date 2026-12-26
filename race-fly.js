@@ -13,9 +13,9 @@
        F.roll(W), F.trip(W, ms)   which shots: the loop in the lobby, the flight before a race
        F.stop()             gives the canvas and the cars back
        F.still(o)           one frame, for the pictures (tools) */
-import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves } from './race-works.js?v=2.444.0';
-import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.444.0';
-import { loadWorld, wind } from './race-world.js?v=2.444.0';
+import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.445.0';
+import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.445.0';
+import { loadWorld, wind } from './race-world.js?v=2.445.0';
 import { makeRoad } from './race-road.js';
 
 const LANES = 4, LW = 2.5, LAP = 312, SPEED = 12.5, H = (LANES * LW + 1.2) / 2;
@@ -64,11 +64,7 @@ const PLACES = {
     strew(16, 130, 420, (i, x, z) => hill(L, i % 2 ? '#79bd66' : '#6fb48a', x, z, 45 + rnd(i) * 40, 12 + rnd(i + 3) * 16, -2), 70); } },
   mountain: { sky: [[0, '#4fa8e8'], [0.55, '#a9dcf6'], [0.9, '#e4f3f7'], [1, '#e9f4f0']], haze: '#dcebee', reach: [160, 5600], base: ['#58b04a', -14] },
   outback: { sky: [[0, '#3f8fd2'], [0.5, '#9fc6dc'], [0.86, '#f3d6b2'], [1, '#efc79c']], haze: '#eccba6', reach: [150, 4800], base: ['#c96a34', -3.6], river: '#4f9c92' },
-  beach: { sky: [[0, '#3fa3ea'], [0.55, '#9fdcf8'], [1, '#e6f8fd']], base: ['#2aa9cf', -6], river: '#2aa9cf', deep: -5.86, shore: '#6cbb5c', far: 20, near: 18, rise: 5.2, big: 15, grand(L, S) {
-    P(L, disc, '#2fb1d6', [0, -5.6, 0], undefined, [15, 1, 15]); for (let i = 0; i < 9; i++) P(L, rock, i % 2 ? '#8d8f94' : '#a9abae', [Math.cos(i * 0.7) * 3.6, -5.4, Math.sin(i * 0.7) * 3.6], [i, i, 0], [2, 1.4, 1.7]); hill(L, '#6fbf5c', 0, 0, 3.8, 1.2, -4.9);
-    for (let i = 0; i < 6; i++) P(L, cyl, i % 2 ? '#e8414f' : '#ffffff', [0, -3 + i * 1.9, 0], undefined, [1.75 - i * 0.12, 1.9, 1.75 - i * 0.12]); P(L, cyl, '#39424f', [0, 7.6, 0], undefined, [1.5, 0.3, 1.5]); P(S, cyl, '#fff3b0', [0, 8.5, 0], undefined, [0.85, 1.6, 0.85]); P(L, cone, '#e8414f', [0, 10, 0], undefined, [1.3, 1.5, 1.3]); }, round(L) {
-    strew(18, 42, 230, (i, x, z) => { P(L, box, '#ffffff', [x, -5.4, z], [0, i, 0], [4.4, 1.1, 1.5]); P(L, cone, ['#ffffff', '#e8414f', '#ffd24a', '#2f8fe0'][i % 4], [x, -1.6, z], [0, i, 0], [2.1, 6, 0.2]); });
-    strew(11, 78, 300, (i, x, z) => { hill(L, '#f0dca0', x, z, 17 + rnd(i) * 8, 1.6, -6.3); hill(L, '#5fb457', x, z, 12 + rnd(i) * 7, 6 + rnd(i) * 9, -6); }, 50); } },
+  beach: { sky: [[0, '#2f93e2'], [0.5, '#8fd2f4'], [0.86, '#dcf2fa'], [1, '#e4f4f8']], haze: '#d9eff6', reach: [220, 5200], base: ['#2aa9cf', -6], river: '#7fd0d6' },
   harvest: { sky: [[0, '#6fb4e2'], [0.5, '#c4e2ee'], [1, '#fdeec2']], base: ['#d9b45c', -3.7], river: '#49b3dc', haze: '#f3e6c4', reach: [120, 4600], far: 24, near: 20, big: 21, grand(L, S, whole) {
     // a great windmill on the hill in the middle
     if (!whole) hill(L, '#a3c75a', 0, 0, 21, 6.6, 0); P(L, new THREE.CylinderGeometry(2.4, 3.8, 11, 12), '#f7efe0', [0, 11, 0]); P(L, cone, '#b8473f', [0, 18.4, 0], undefined, [3.5, 4, 3.5]); P(L, box, '#7a5638', [0, 7.6, 3.4], [-0.12, 0, 0], [1.6, 3.2, 0.3]);
@@ -101,7 +97,7 @@ async function makeWorld(S, T, lite, alive) {
   const dome = new THREE.HemisphereLight(L.sky, Z.ground || L.ground, L.amb), sun = new THREE.DirectionalLight(L.sun, L.sunK); sun.position.set(...L.at); scene.add(dome, sun);
   scene.fog = new THREE.Fog(fog[0], fog[1], fog[2]); const here = land && land.use(); if (land) { scene.add(here.group); scene.fog.color.set(Z.haze); }
   const air = sky(Z.sky, (c, w, h) => { if (T.id === 'city') { for (let i = 0; i < 160; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.3 + rnd(i) * 0.6) + ')'; c.beginPath(); c.arc(rnd(i + 9) * w, rnd(i + 3) * h * 0.4, 0.7 + rnd(i + 5), 0, TAU); c.fill(); } return; }
-    for (let i = 0; i < 12; i++) { c.fillStyle = 'rgba(255,255,255,.7)'; const x = w * (0.1 + 0.8 * rnd(i)), y = h * (0.3 + rnd(i + 20) * 0.13), k = 0.5 + rnd(i + 40); for (let j = 0; j < 6; j++) { c.beginPath(); c.ellipse(x + (j - 2.5) * 17 * k, y - Math.sin(j / 5 * Math.PI) * 9 * k, 19 * k, 9 * k, 0, 0, TAU); c.fill(); } } });
+    puffs('rgba(255,255,255,.8)', 14, 0.3, 0.44)(c, w, h); });
   air.scale.setScalar(land ? 70 : 9); scene.add(air);
   const road = makeRoad({ len: ring - 5.6, lanes: LANES, laneW: LW, track, from: 0, to: 1, words: 0, lite, path, map: land ? { ground: land.height, uv: land.uv, soil: land.ground, river: land.wet, taken: taken(path, Z, bank) } : path && { base: Z.base[1], far: Z.far, near: Z.near, from: Z.from, hue: T.id === 'city' ? null : Z.base[0], shore: Z.shore, rise: Z.rise, river: bank, taken: taken(path, Z, bank) }, marks: path && marksOf(path, T.marks.plan.kinds, T.marks.plan.make), crowd: 90, tex: (u0, u1, q) => S.paper(T, u0, u1, LANES * LW + 1.2, LANES, LW, q) });
   scene.add(road.group);
@@ -111,7 +107,7 @@ async function makeWorld(S, T, lite, alive) {
   mid.set((X[0] + X[1]) / 2, mid.y / n, (X[2] + X[3]) / 2); W.half = [(X[1] - X[0]) / 2 + H + 3, (X[3] - X[2]) / 2 + H + 3]; W.out = Math.hypot(...W.half);
   W.heart = path ? new THREE.Vector3(path.heart[0], 0, path.heart[1]) : mid.clone(); if (path && path.river) for (const p of path.river) way.push(p);
   clearOf = (x, z, gap = 0) => { let d = 1e9; for (const p of way) d = Math.min(d, Math.hypot(p[0] - mid.x - x, p[1] - mid.z - z)); return Math.min(d - H, Z.grand ? Math.hypot(W.heart.x - mid.x - x, W.heart.z - mid.z - z) - Z.big + 12 : 1e9); };
-  if (land && T.over) { const g = T.over(path.heart, land.height, lite); scene.add(g); own.push(g, g.geometry, g.material); W.move = g.userData.tick; }   // what flies round the whole map
+  if (land && T.over) { const g = T.over(path.heart, land.height, lite); scene.add(g); own.push({ dispose() { g.traverse(x => { if (x.isMesh) { x.geometry.dispose(); x.material.dispose(); if (x.isInstancedMesh) x.dispose(); } }); } }); W.move = g.userData.tick; }   // what flies round the whole map
   if (land && land.sway) { const g = land.sway((x, z) => !road.people.some(p => Math.hypot(p[0] - x, p[1] - z) < 2.4)); scene.add(g); own.push(g); }
   if (!land) { const g = new THREE.CircleGeometry(700, 48).rotateX(-Math.PI / 2), m = new THREE.MeshLambertMaterial({ color: Z.base[0] }), q = new THREE.Mesh(g, m); q.position.set(mid.x, Math.min(Z.base[1], low - 0.4), mid.z); scene.add(q); own.push(g, m); }
   if (T.id !== 'city') { // the sun's shadows, laid once: nothing here moves but the cars, which bring their own
@@ -182,7 +178,7 @@ export function makeFilm(S) {
     const same = on && on.taken && on.box === o.box; if (same) cancelAnimationFrame(ask); else stop();
     const G = on = { ...o, i: -1, few: thin, last: 0, w: 0, h: 0, n: 0, sum: 0, slow: 0, sum0: 0, taken: false }; film.t = 0; if (same) take(); ask = requestAnimationFrame(loop); return G;
   }
-  function take() { on.taken = true; film.scene = on.W.scene; film.dust = on.W.dust; S.take(film); field(); on.box.appendChild(S.renderer.domElement); on.w = 0; on.last = 0; }
+  function take() { on.taken = true; film.scene = on.W.scene; film.dust = on.W.dust; film.marks = on.W.marks; S.take(film); field(); on.box.appendChild(S.renderer.domElement); on.w = 0; on.last = 0; }
   /* the race needs its things for a moment (somebody came in, another track): the last picture stands */
   function hold() {
     if (!on || !on.taken) return; const c = S.renderer.domElement; on.taken = false;
@@ -215,7 +211,7 @@ export function makeFilm(S) {
   /* the flight before a race: the whole map, its heart, and the cars burst past */
   function trip(W, ms) { const c = cast(W, 1), k = ms / 5200, l = [{ ...W.views[0], T: 2 * k }, { ...W.views[1], T: 1.5 * k }, { ...c[0], T: 1.7 * k, at: c[0].at + 9 }]; if (l[1].at !== undefined) l[1].at += 12; return i => l[i]; }
   function still(o) {   // one frame, t seconds into a shot
-    on = { W: o.W, few: false }; film.scene = o.W.scene; film.shot = o.shot; film.t = o.t; if (still.on !== o.W) { S.take(film); still.on = o.W; } field(); o.box.appendChild(S.renderer.domElement);
+    on = { W: o.W, few: false }; film.scene = o.W.scene; film.dust = o.W.dust; film.marks = o.W.marks; film.shot = o.shot; film.t = o.t; if (still.on !== o.W) { S.take(film); still.on = o.W; } field(); o.box.appendChild(S.renderer.domElement);
     S.renderer.setPixelRatio(o.ratio || 1); S.renderer.setSize(o.w, o.h, false); S.pMat.uniforms.uScale.value = S.renderer.domElement.height / 0.72; aim(o.W, o.shot, o.t, o.w, o.h); S.drive(0.04, performance.now() / 1000); aim(o.W, o.shot, o.t, o.w, o.h); tick(o.W, o.clock || 12); S.renderer.render(o.W.scene, cam);
   }
   return { ready, still, worlds, cast, cam, play, stop, hold, roll, trip, has: id => worlds.has(id), busy: () => !!on, get on() { return on; } };
@@ -245,7 +241,9 @@ const leaping = (s, e = 1) => ({ name: 'fall', T: 4.4, from: [s - 17 * e, H + 13
 const behind = s => ({ name: 'behind', T: 4, from: [s - 17, -3.4, 2.3], to: [s + 6, -4.4, 2.1], look: [s + 4, 2.6, 2.2], look2: [s + 17, 5.4, 1.4], fov: 58, at: s - 6, few: 1 });
 VIEWS.mountain = (m, W) => { const f = all(m, 'fall'), top = W.ring - 3.1; return [over(0.22, 26, 12, 0.96, 15), leaping(f[0]), { name: 'summit', T: 4.4, from: [top - 14, 2.4, 2.2], to: [top - 7, 0.8, 3.6], look: [top - 1, -H - 3.4, 3.4], look2: [top - 1, -H - 3.6, 5], fov: 50 }, behind(f[1]), parted(all(m, 'split')[0]), rise(0.3, 230)]; };
 VIEWS.outback = (m, W) => [over(0.25, 34, 16, 1.02, 5), heart(W, 7), folk(W, 0), bridge(W, all(m, 'bridge')[0]), through(all(m, 'tunnel')[0]), rise(0.35)];
-VIEWS.beach = (m, W) => { const [s, d, y] = W.road.scenes[Math.floor(W.road.scenes.length * 0.6)]; return [over(), heart(W, 3), { name: 'surf', T: 4.4, from: [s - 4, d - 14, -4.4], to: [s + 3, d - 11, -3.6], look: [s, d, y], look2: [s + 4, d + 8, -1.4], fov: 46, at: s - 12 }, bridge(W, all(m, 'bridge')[1], -1), parted(all(m, 'split')[0]), rise(0.3)]; };
+/* through the ford: low over the road just past the water, the cars come through it at the eye */
+const wade = f => ({ name: 'ford', T: 4.6, from: [f + 11.5, -0.6, 0.62], to: [f + 13.5, -1.2, 1.15], look: [f - 4, 0.3, 1.1], look2: [f + 2, 0.2, 0.9], fov: 44, at: f - 36, by: f - 10 });
+VIEWS.beach = (m, W) => { const f = all(m, 'ford'), s = 316; return [over(0.25, 34, 17, 1.04, 0), heart(W, 5), wade(f[0]), { name: 'surf', T: 4.4, from: [s - 18, -H - 25, 1.2], to: [s - 11, -H - 23.5, 1.5], look: [s + 10, -H - 12, -0.2], look2: [s + 18, -H - 11, 0.2], fov: 50, at: s - 30 }, parted(all(m, 'split')[0]), rise(0.27, 74)]; };
 VIEWS.harvest = (m, W) => [over(0.25, 36, 17, 1.05, 4), heart(W, 9), folk(W, 1), bridge(W, all(m, 'bridge')[0]), parted(all(m, 'split')[0]), rise(0.35)];
 VIEWS.city = (m, W) => { const x = m.find(q => q.over); return [over(), heart(W, 12), folk(W, 1), { name: 'cross', T: 4.4, from: [x.over - 34, H + 1.4, 2.2], to: [x.over - 22, H - 0.4, 3.4], look: [x.over, 0, 4.6], look2: [x.over + 4, 0, 5], fov: 54, at: x.over - 40, by: x.over - 24 }, through(all(m, 'tunnel')[0]), rise(0.35)]; };
 VIEWS.blossom = (m, W) => [over(), heart(W, 8), folk(W, 1), bridge(W, all(m, 'bridge')[1]), through(all(m, 'tunnel')[0]), rise(0.35)];

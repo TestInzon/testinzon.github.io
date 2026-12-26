@@ -7,11 +7,11 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.444.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.444.0';
-import { fit, model } from './models3d.js?v=2.444.0';
-import { makeRoad, bump } from './race-road.js?v=2.444.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.444.0';
+import { loadCharacter } from './characters3d.js?v=2.445.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.445.0';
+import { fit, model } from './models3d.js?v=2.445.0';
+import { makeRoad, bump } from './race-road.js?v=2.445.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.445.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -614,10 +614,10 @@ const pMat = new THREE.ShaderMaterial({
   vertexShader: `uniform float uScale;attribute float aSize;attribute float aAlpha;attribute float aShade;varying float vA;varying float vS;
   void main(){vA=aAlpha;vS=aShade;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=aSize*uScale/-mv.z;gl_Position=projectionMatrix*mv;}`,
   fragmentShader: `uniform vec3 uDust;varying float vA;varying float vS;
-  void main(){vec2 c=gl_PointCoord-0.5;float d=length(c);if(d>0.5)discard;float a=smoothstep(0.5,0.08,d)*vA;
-  vec3 col=mix(vec3(0.5,0.53,0.58),vec3(0.98,0.98,0.99),min(vS,1.0));if(vS>1.5)col=uDust;col*=0.9+0.12*(1.0-gl_PointCoord.y);gl_FragColor=vec4(col,a);}`
+  void main(){vec2 c=gl_PointCoord-0.5;float d=length(c);if(d>0.5)discard;float a=smoothstep(0.5,vS>2.5&&vS<3.5?0.24:0.04,d)*vA;
+  vec3 col=mix(vec3(0.5,0.53,0.58),vec3(0.98,0.98,0.99),min(vS,1.0));if(vS>1.5)col=uDust;if(vS>2.5)col=vec3(0.88,0.965,1.0);col*=0.9+0.12*(1.0-gl_PointCoord.y);gl_FragColor=vec4(col,a);}`
 });
-const smoke = new THREE.Points(pGeo, pMat); smoke.frustumCulled = false; scene.add(smoke);
+const smoke = new THREE.Points(pGeo, pMat); smoke.frustumCulled = false; smoke.renderOrder = 2; scene.add(smoke);   // over the water of a ford, as the names are
 const vP = new THREE.Vector3(), vS = new THREE.Vector3(), vV = new THREE.Vector3(), qM = new THREE.Quaternion();
 function emit(x, y, z, vx, vy, vz, size, grow, life, a0, shade) {
   const i = pNext; pNext = (pNext + 1) % NP;
@@ -631,10 +631,11 @@ function updateSmoke(dt) {
     if (pLife[i] <= 0) { pAlpha[i] = 0; continue; }
     pLife[i] -= dt;
     const k = Math.max(0, pLife[i] / pMax[i]);
-    pVel[i * 3] *= drag; pVel[i * 3 + 2] *= drag; pVel[i * 3 + 1] = pVel[i * 3 + 1] * drag + 0.9 * dt;
+    if (pShade[i] > 2.5) pVel[i * 3 + 1] -= 9.5 * dt;   // water falls back
+    else { pVel[i * 3] *= drag; pVel[i * 3 + 2] *= drag; pVel[i * 3 + 1] = pVel[i * 3 + 1] * drag + 0.9 * dt; }
     pPos[i * 3] += pVel[i * 3] * dt; pPos[i * 3 + 1] += pVel[i * 3 + 1] * dt; pPos[i * 3 + 2] += pVel[i * 3 + 2] * dt;
     pSize[i] += pGrow[i] * dt;
-    pAlpha[i] = pA0[i] * k * Math.min(1, (1 - k) * 8);
+    pAlpha[i] = pA0[i] * (pShade[i] > 2.5 ? Math.min(1, k * 2.4) : k * Math.min(1, (1 - k) * 8));
   }
   for (const n of ['position', 'aSize', 'aAlpha', 'aShade']) pGeo.attributes[n].needsUpdate = true;
 }
@@ -728,7 +729,7 @@ function buildTrack(lanes) {
   if (road) { road.dispose(); scene.remove(trackGroup); trackGroup.traverse(o => { o.geometry?.dispose?.(); if (o.material?.map) o.material.map.dispose(); }); }
   RW = laneFor(lanes); const g = new THREE.Group(), D = lanes * RW + 1.2, now = x => typeof x === 'function' ? x(stretch[0]) : x, L = now(place.light), fog = now(place.fog);   // a place may change with how far on its map the race is: a day goes by
   scene.background.set(now(place.sky)); scene.fog.color.set(fog[0]); scene.fog.near = fog[1]; scene.fog.far = fog[2];
-  dome.color.set(L.sky); dome.groundColor.set(L.ground); dome.intensity = L.amb; sun.color.set(L.sun); sun.intensity = L.sunK; sun.position.set(...L.at); shadeSun(); ROAD.set(place.road.base); if (place.road.dust) pMat.uniforms.uDust.value.set(place.road.dust);
+  dome.color.set(L.sky); dome.groundColor.set(L.ground); dome.intensity = L.amb; sun.color.set(L.sun); sun.intensity = L.sunK; sun.position.set(...L.at); shadeSun(); ROAD.set(place.road.base); MARK.set(place.road.dirt ? place.road.rut : '#1f2228'); if (place.road.dirt) MARK.multiplyScalar(0.55); if (place.road.dust) pMat.uniforms.uDust.value.set(place.road.dust);
   road = makeRoad({ len: LEN, lanes, laneW: RW, track: place, from: stretch[0], to: stretch[1], words, lite: innerWidth < 700, tex: (u0, u1, o) => paintRoad(u0, u1, D, lanes, o) });
   scene.add(road.group); g.position.z = 0.6 - D / 2;   // the garages stand where the road is still straight
   // pit garages: back wall, bay dividers, a canopy at the back
@@ -844,7 +845,7 @@ class Car {
     const nt = nameTex(label || ch.name, ch.tag, me, team, typeof isBotSeat === 'function' && isBotSeat(id)), wide = nt.image.width / 640;
     const nm = new THREE.Mesh(new THREE.PlaneGeometry(3.7 * wide, 1.16).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ map: nt, transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
-    this.nameAt = 5 + 3.7 * (wide - 1) / 2 + (wide > 1 ? 0.25 : 0); this.nameWide = wide; nm.position.set(-this.nameAt, 0.03, 0); this.root.add(nm); this.label3 = nm;
+    this.nameAt = 5 + 3.7 * (wide - 1) / 2 + (wide > 1 ? 0.25 : 0); this.nameWide = wide; nm.position.set(-this.nameAt, 0.03, 0); nm.renderOrder = 2; this.root.add(nm); this.label3 = nm;
     this.reset();
   }
   /* another vehicle in place of the car: the car's own parts are put away, its wheels and smoke replaced */
@@ -876,7 +877,7 @@ class Car {
     else if (grid || !road) { this.root.position.set(this.x, 0, this.z); this.root.quaternion.identity(); } else { road.stand(this.root, this.x, latOf(this.lane)); this.lieDown(); }
   }
   /* the name lies on the road behind the car, also where the road bends or climbs */
-  lieDown(on = road, lat = latOf(this.lane)) { const n = this.label3; if (!n) return; on.stand(n, this.x - this.nameAt, lat, 0.05); qM.copy(this.root.quaternion).invert(); n.position.sub(this.root.position).applyQuaternion(qM); n.quaternion.premultiply(qM); }
+  lieDown(on = road, lat = latOf(this.lane)) { const n = this.label3; if (!n) return; on.stand(n, this.x - this.nameAt, lat, 0.15); qM.copy(this.root.quaternion).invert(); n.position.sub(this.root.position).applyQuaternion(qM); n.quaternion.premultiply(qM); }
   /* smoke from a place on the car: it leaves where the car really is, on a bend or a climb */
   puffAt(x, y, z, vx, vy, vz, size, grow, life, a0, shade) {
     vP.set(x, y, z).applyQuaternion(this.root.quaternion).add(this.root.position); vV.set(vx, vy, vz).applyQuaternion(this.root.quaternion);
@@ -927,6 +928,17 @@ class Car {
     const n = this.label3; n.material.map.dispose(); free(n); for (const d of this.stick) d.geometry.dispose(); this.stick[0].material.dispose();
     if (this.lines) free(this.lines); if (this.bubble) this.bubble.material.dispose();
     if (this.V) { if (this.V.dispose) this.V.dispose(); else this.V.root.traverse(free); }
+  }
+  splash(dt) {
+    const l = film ? film.marks : road && road.marks; let wet = false; if (l) for (const m of l) if (m.kind === 'ford' && Math.abs(this.x - m.s) < m.half * 0.92) wet = true;
+    if (!wet) { this.wetT = 0; return this.wasWet = false; } if (this.V && !this.wheels.length) return true;
+    const v = Math.abs(this.v), w = this.sp.w; if (v < 0.4) return true; if (!this.wasWet) { this.wasWet = true; if (!film) SOUND.splash(this); }
+    // drops thrown out in a fan beside every wheel, spray that rises behind them and hangs for a moment, and the white wake they leave
+    this.wetT = (this.wetT || 0) + dt * Math.min(CALM ? 10 : 110, 16 + v * 11); const k = Math.min(1, v / 7), R = Math.random; while (this.wetT > 1) { this.wetT -= 1; const s = R() < 0.5 ? 1 : -1, front = R() < 0.55, x = (front ? w.fx : w.rx) + (R() - 0.5) * 0.3, z = w.z * s, q = R();
+      if (q < 0.2) this.puffAt(x - 0.35, 0.45, z, this.v * 0.25, (1.8 + R()) * k, s * (0.4 + R() * 0.7) * k, 0.7, 2.6, 0.45 + R() * 0.25, 0.62, 4);
+      else if (q < 0.4) this.puffAt(x - 0.2, 0.3, z, -0.3, 1, s * 0.5, 0.6, 1.2, 0.35 + R() * 0.3, 0.6, 4);
+      else this.puffAt(x, 0.15, z, this.v * (front ? 0.4 : 0.1) + (R() - 0.5) * 1.4, (1.6 + R() * 2.6) * (0.4 + 0.75 * k), s * (0.7 + R() * 2.3) * (0.35 + k), 0.2 + R() * 0.26, 0.05, 0.4 + R() * 0.35, 1, 3); }
+    return true;
   }
   update(dt, t) {
     // v2.131.0: where a car is comes from RaceMotion (race-motion.js), the same
@@ -999,10 +1011,10 @@ class Car {
         const back = this.v < 0 ? this.sp.w.fx : this.sp.w.rx, wz = this.sp.w.z;
         this.puffAt(back + (Math.random() - .5) * 0.4, 0.25, wz * s + (Math.random() - .5) * 0.3,
           -this.v * 0.25 + (Math.random() - .5) * 1.2, 0.6 + Math.random() * 0.8, (Math.random() - .5) * 1.4 + s * 0.5,
-          0.45, 1.5, 0.8 + Math.random() * 0.5, 0.38, 1);
+          0.45, 1.5, 0.8 + Math.random() * 0.5, 0.38, place.road.dust ? 2 : 1);
       }
       const cur = this.x;
-      if (this.lastSkidX !== null && Math.abs(cur - this.lastSkidX) > 0.05) {
+      if (!this.wasWet && this.lastSkidX !== null && Math.abs(cur - this.lastSkidX) > 0.05) {
         for (const s of [1, -1]) {
           const w = this.sp.w;
           addMark(this, this.lastSkidX - cur + w.rx, w.rx, w.z * s, this.yaw);
@@ -1012,7 +1024,9 @@ class Car {
       this.lastSkidX = cur;
     } else this.lastSkidX = null;
     // dust behind the wheels where the track is the ground itself; a shade over 1.5 is dust
-    const dust = !grid && (film ? film.dust : place.road.dust); if (dust && !(this.V && !this.wheels.length) && Math.abs(this.v) > 1.2) { this.dustT = (this.dustT || 0) + dt * Math.min(9, 1.5 + Math.abs(this.v) * 0.8); while (this.dustT > 1) { this.dustT -= 1; const w = this.sp.w; this.puffAt(w.rx - 0.2, 0.14, w.z * (Math.random() < 0.5 ? 1 : -1), -this.v * 0.12, 0.25 + Math.random() * 0.35, (Math.random() - 0.5) * 0.7, 0.3, 1.25, 0.9 + Math.random() * 0.4, 0.3, 2); } }
+    // through a ford (race-works.js): water flies from every wheel, a fan to either side, and a car that comes in fast is heard
+    const wet = !grid && this.splash(dt);
+    const dust = !grid && !wet && (film ? film.dust : place.road.dust); if (dust && !(this.V && !this.wheels.length) && Math.abs(this.v) > 1.2) { this.dustT = (this.dustT || 0) + dt * Math.min(9, 1.5 + Math.abs(this.v) * 0.8); while (this.dustT > 1) { this.dustT -= 1; const w = this.sp.w; this.puffAt(w.rx - 0.2, 0.14, w.z * (Math.random() < 0.5 ? 1 : -1), -this.v * 0.12, 0.25 + Math.random() * 0.35, (Math.random() - 0.5) * 0.7, 0.3, 1.25, 0.9 + Math.random() * 0.4, 0.3, 2); } }
     if (this.name3) this.name3.visible = !!grid;
     this.puff += dt * (2.5 + Math.max(0, a) * 1.6 + Math.abs(this.v) * 0.3);
     while (this.puff > 1) {
@@ -1062,6 +1076,7 @@ function hiss(start, dur, o = {}) {
 const BOOK = {
   screech: [180, (t, o) => { const v = o.loud ? 0.2 : 0.07; hiss(t, 0.42, { freq: 2900, to: 2100, gain: v, q: 9 }); hiss(t, 0.42, { freq: 1900, to: 1500, gain: v * 0.7, q: 7 }); }],
   launch: [300, (t, o) => hiss(t, 0.8, { freq: 2600, to: 700, gain: o.loud ? 0.18 : 0.06, q: 0.9 })],
+  splash: [700, (t, o) => { const v = o.loud ? 0.3 : 0.09; hiss(t, 0.5, { freq: 1500, to: 520, gain: v, q: 0.6, attack: 0.02 }); hiss(t + 0.07, 0.75, { freq: 3800, to: 1700, gain: v * 0.45, q: 0.7, attack: 0.05 }); if (o.loud) for (let i = 0; i < 4; i++) tone(520 + Math.random() * 700, t + 0.22 + i * 0.09, 0.07, { to: 1100 + Math.random() * 600, gain: 0.03 }); }],
   cheer: [600, (t, o) => {
     const v = o.loud ? 0.16 : 0.07;
     for (let i = 0; i < 6; i++) hiss(t + i * 0.07, 1.3 - i * 0.08, { freq: 700 + Math.random() * 900, to: 1100 + Math.random() * 700, gain: v, q: 2.5, attack: 0.18 });
@@ -1127,6 +1142,7 @@ function windVoice(vol, tone) {
 const SOUND = {
   skid(c) { play('screech', { key: c.lane, loud: !!c.me }); },
   launch(c) { play('launch', { key: c.lane, loud: !!c.me }); },
+  splash(c) { play('splash', { key: c.lane, loud: !!c.me }); },
   finish(c) { play('cheer', { key: c.lane, loud: !!c.me }); }
 };
 /* ---------- the game's side: one scene, painted into whichever race shell is showing ---------- */
