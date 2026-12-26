@@ -17,7 +17,7 @@ check("css: static grid kept only as the fallback", /body\.grand\.grand-dots-on:
 // Stub walk
 function run(opts){
   const calls = { raf: 0, arcs: 0, cleared: 0 };
-  const ctx2d = { setTransform(){}, clearRect(){ calls.cleared++; }, beginPath(){}, arc(){ calls.arcs++; }, fill(){}, set fillStyle(v){} };
+  const ctx2d = { setTransform(){}, clearRect(){ calls.cleared++; }, beginPath(){}, moveTo(){}, arc(){ calls.arcs++; }, fill(){}, set fillStyle(v){} };
   const canvas = { className: "", clientWidth: 400, clientHeight: 300, width: 0, height: 0, setAttribute(){}, getContext(){ return ctx2d; } };
   const classes = new Set(opts.grand ? ["grand"] : []);
   const body = { classList: { contains: c => classes.has(c), add: c => classes.add(c) }, insertBefore(){}, firstChild: null };

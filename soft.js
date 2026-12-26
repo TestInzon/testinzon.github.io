@@ -14,6 +14,11 @@
       taken out of the page; fill(), when an open sheet gets another card.
    3. A phone's back button closes the sheet that is open, not the page, in
       browsers that can tell us (CloseWatcher: Chrome, Brave, Edge, Samsung).
+   4. With a window open over the whole page the page's own endless movement rests
+      (html.is-veiled: the dots, the shine on the pills). Behind the blur nobody sees
+      it, but each move made the browser blur the whole screen anew, and everything in
+      the window stuttered, a hover colour first (the owner, 26 Dec 2026, on Reviews).
+      A new window over the whole page: its class goes into VEIL.
    Fewer movements asked for, or a page out of sight: only the change. */
 window.TPSoft = (function(){
   "use strict";
@@ -49,7 +54,7 @@ window.TPSoft = (function(){
     var t = Array.prototype.filter.call(document.querySelectorAll(".tp-seg"), function(e){ var q = e.getBoundingClientRect(); return e.className === name && sides(e).length === n && q.width && Math.abs(q.left - box.left) < 40 && Math.abs(q.top - box.top) < 160; })[0];
     if (t && chosen(t) && !still()) slide(watch(t, true), null, chosen(t), at, Math.max(120, left));
   }
-  function end(st){ if (!st.over) return; clearTimeout(st.timer); live = live.filter(function(x){ return x !== st; }); st.anims.forEach(function(a){ a.cancel(); }); st.over.remove(); st.over = null; st.seg.style.position = ""; }
+  function end(st){ if (!st.over) return; clearTimeout(st.timer); live = live.filter(function(x){ return x !== st; }); st.anims.forEach(function(a){ a.cancel(); }); st.over.remove(); st.over = null; st.seg.style.position = ""; if (st.t >= st.ms) st.held = null; }
   // Something big that belongs to the choice (all words of the page, another language) waits until the pill is there,
   // so the press answers at once. The last choice counts; nothing to slide, nothing to wait for.
   var later = null;
@@ -75,8 +80,10 @@ window.TPSoft = (function(){
     });
     var goal = hole(seg, to), o = { duration: ms || MS, easing: SOFT, fill: "forwards" };
     seg.style.position = "relative"; seg.appendChild(over); st.over = over;
-    var plain = { backgroundColor: "transparent", color: off };
-    st.anims = all.map(function(b){ return b.animate([plain, plain], o); });   // under the picture nothing is chosen yet
+    // Under the picture nothing is chosen yet. Only what the pill leaves and reaches (and, on a quick second press, what it was still leaving):
+    // held plain, any other side lost its hover colour under the mouse and got it back at a stroke when the pill had arrived.
+    var plain = { backgroundColor: "transparent", color: off }, held = [from, to].concat(st.held || []).filter(function(b, i, l){ return b && l.indexOf(b) === i; }); st.held = held;
+    st.anims = held.map(function(b){ return b.animate([plain, plain], o); });
     st.anims.push(over.animate([{ clipPath: start }, { clipPath: goal }], o)); st.anims.forEach(function(a){ a.pause(); a.currentTime = 0; });
     st.ms = o.duration; st.t = 0; st.now = 0; st.box = seg.getBoundingClientRect(); st.hole = start; live.push(st); go();
     st.timer = setTimeout(function(){ end(st); }, 2500);   // a page out of sight draws nothing
@@ -197,7 +204,15 @@ window.TPSoft = (function(){
     new MutationObserver(look).observe(el, { attributes: true, attributeFilter: ["hidden", "class"] }); look();
   }
   function backs(){ BACK.forEach(function(b){ Array.prototype.forEach.call(document.querySelectorAll(b[0]), function(e){ back(e, b[1]); }); }); }
-  function start(){ all(); backs(); new MutationObserver(function(){ backs(); }).observe(document.body, { childList: true }); }   // cards made when first needed
+  // ── what moves behind a window rests ──
+  var VEIL = ".tc-backdrop, .peek-overlay, .rv-sheet, .cp-sheet, .hb-sheet, .still-ask, .bdv", veils = [];
+  function veiled(){
+    veils = veils.filter(function(e){ return e.isConnected; });
+    document.documentElement.classList.toggle("is-veiled", veils.some(function(e){ return !e.hidden && !e.classList.contains("hidden") && (!e.classList.contains("tc-backdrop") || e.classList.contains("show")); }));
+  }
+  var veilEye = null;
+  function lookVeils(){ if (!veilEye) veilEye = new MutationObserver(veiled); Array.prototype.forEach.call(document.querySelectorAll(VEIL), function(e){ if (veils.indexOf(e) < 0){ veils.push(e); veilEye.observe(e, { attributes: true, attributeFilter: ["hidden", "class"] }); } }); veiled(); }
+  function start(){ all(); backs(); lookVeils(); new MutationObserver(function(){ backs(); lookVeils(); }).observe(document.body, { childList: true }); }   // cards made when first needed
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   return { MS: MS, after: after, gone: gone, fill: fill, steady: steady, watch: watch };
 })();

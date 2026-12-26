@@ -25,8 +25,9 @@ done
 ( one node tests/ending.mjs; one node tests/press.mjs; one node tests/bell.mjs ) &
 wait
 # Then what moves:
-# nothing within a page changes at once: presses everything a guest can reach; two of one kind look the same on every page
-( one node tests/swaps.mjs; one node tests/alike.mjs ) &
+# nothing within a page changes at once: presses everything a guest can reach; two of one kind look the same on every page;
+# the colour under the mouse comes one way, without a stutter, and nothing moves behind an open window
+( one node tests/swaps.mjs; one node tests/alike.mjs; one node tests/hover.mjs ) &
 # Edit mode on Profile, held still at every moment; a game opens whole, never half built; cards that stay in place, pages that fade
 ( one node tests/glide.mjs; one node tests/opening.mjs; one node tests/moves.mjs; one node tests/flights.mjs ) &
 # what lands, lands once, however often the room changes; each recorded hit against what lands on screen; the quick change of character, its close look, the taps into Edit mode

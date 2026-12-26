@@ -8462,7 +8462,7 @@ function initProjectBackground(){
        settled wave. */
     const parOff = reduced() ? 0 : (((parCur % spacing) + spacing) % spacing);
     const rgb = isDark() ? "76,154,255" : "0,100,209"; /* #4C9AFF dark / #0064D1 light */
-    ctx.fillStyle = "#000";
+    const shades = [];   /* v2.453.0: dots of one shade in one go, a quarter of the work */
     for (let i = 0; i < dots.length; i++) {
       const d = dots[i];
       /* One travelling wave, sampled at three phases. Size and opacity
@@ -8480,16 +8480,24 @@ function initProjectBackground(){
       if (a <= 0.004) continue;
       const dy = ampY * (0.55 * sD + 0.45 * sA);   /* |dy| ≤ ampY = 0.18 × spacing */
       const dx = ampX * Math.sin(phB + 1.3);       /* |dx| ≤ ampX = 0.09 × spacing */
-      ctx.beginPath();
-      ctx.fillStyle = "rgba(" + rgb + "," + a.toFixed(3) + ")";
-      ctx.arc(d.x + dx, d.y + dy - parOff, 0.7 + n * 1.5, 0, 6.2831853);
-      ctx.fill();
+      const k = Math.round(a * 250);
+      (shades[k] || (shades[k] = [])).push(d.x + dx, d.y + dy - parOff, 0.7 + n * 1.5);
     }
+    shades.forEach(function(p, k){
+      ctx.beginPath();
+      for (let i = 0; i < p.length; i += 3){ ctx.moveTo(p[i] + p[i + 2], p[i + 1]); ctx.arc(p[i], p[i + 1], p[i + 2], 0, 6.2831853); }
+      ctx.fillStyle = "rgba(" + rgb + "," + k / 250 + ")";
+      ctx.fill();
+    });
   }
 
   function frame(now){
     if (!running) return;
     if (!startT) startT = now;
+    /* v2.453.0: with a window open over the page (soft.js marks it) the dots rest where they are. Nobody sees
+       them through the blur, but every move made the browser blur the whole screen again, and the colour under
+       the mouse stuttered (the owner, on Reviews). They go on from the same place. */
+    if (document.documentElement.classList.contains("is-veiled")){ startT += now - (lastFrame || now); lastFrame = now; raf = window.requestAnimationFrame(frame); return; }
     /* Glide the parallax offset toward its target every frame (the
        draw itself stays throttled to ~30 fps below). */
     parCur += (scrollPos() * PARALLAX - parCur) * PAR_LERP;

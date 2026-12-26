@@ -14,6 +14,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.453.0] — 2026-12-26 AEDT — The hover colour no longer stutters
+
+- **Why:** the owner saw "some stuttering on the hover colour when hovering over
+  the buttons on Review page".
+- 🔎 **Root cause:** behind an open window the page's dots and the shine on the
+  pills kept moving. Nobody sees them through the blur, but each move made the
+  browser blur the whole screen again, so the window itself was drawn in jerks.
+- 🐛 With a window open over the page, that movement now rests on every page, and
+  goes on from the same place once the window closes. Measured with the study
+  plan's window open: about a tenth of the work each second.
+- 🐛 In the study plan's window, a choice moved the pressed row away from under
+  the mouse: the window was built anew and scrolled back. Now only the choice
+  moves.
+- 🐛 Where one of a few is chosen: no gap between two sides, the next side
+  colours at once after a press, and on Origin the colour comes softly too.
+- ⚡ The dots themselves take about half the work.
+- 🧪 tests/hover.mjs, with a real mouse, light and dark: the colour goes one way,
+  picture by picture, and nothing moves behind a window.
+
 ## 🐨 [2.452.0] — 2026-12-26 AEDT — Impostor's harbour bridge and snowy lodge, each in a whole world
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "like this is a whole world somehow. And I'm just entering into that one spot"; his thumbs-up of 26 Dec on rebuilding the other six places like the village square. No Firebase change.

@@ -20,6 +20,9 @@
 :is(.topbar, .sidebar, .pp-panel, .status-menu, .cp-card, .tc-card, .rv-card){ font-size:16px; }
 :is(.tc-close, .sd-sheet-close, .rv-close, .cp-x, .lv3-pop-x) .tp-ic{ width:17px; height:17px; margin:0; color:var(--ink); }
 
+/* v2.453.0: under an open window the shine on the pills and the logo waits (soft.js says when; the dots do too) */
+html.is-veiled :is(.tb-bell, .tb-pill-left, .tb-chip, .tb-session, .logo-shine)::after{ animation-play-state:paused !important; }
+
 /* v2.233.0 · one choice out of a few, in a frame (.tp-seg)
    The owner, 25 Dec 2026: the chosen side of Impostor's "1 | 2" didn't fill its
    half, and "the rounded corner should do the cool mathematical matching like we
@@ -51,5 +54,8 @@
   font:600 var(--seg-size)/1.2 "Lexend","Noto Sans KR",sans-serif; letter-spacing:0; text-align:center; white-space:normal; }
 :is(#seg#seg#seg, .tp-seg) > button:is(.active, .on), :is(#seg#seg#seg, .tp-seg) > button:is(.active, .on):hover{ background:var(--seg-on); color:var(--seg-on-ink); }
 :is(#seg#seg#seg, .tp-seg) > button:not(.active):not(.on):not(:disabled):hover{ background:color-mix(in srgb, var(--seg-on) 12%, transparent); }
+/* v2.453.0: the 3px between two sides belong to the one on their right (reaching right or down would count as text cut off), so the hover goes from one to the next without a gap;
+   and it comes softly on Origin too, whose buttons had no such rule */
+:is(#seg#seg#seg, .tp-seg) > button{ position:relative; transition:background-color .15s, color .15s; } :is(#seg#seg#seg, .tp-seg) > button::after{ content:""; position:absolute; inset:0 0 0 calc(var(--seg-gap) * -1); }
 :is(#seg#seg#seg, .tp-seg) > button:focus-visible{ outline:2px solid var(--seg-on); outline-offset:1px; }
 @media (max-width:640px){ .tp-seg{ --seg-pad:10px; } .tp-seg:is(.wide, .lv3-seg){ --seg-pad:5px; } }

@@ -845,6 +845,9 @@ function edWords(){
 }
 function drawEditor(){
   var e = pg.ed;
+  // v2.453.0: drawn again, the picker's place stays as tall and the window where it was scrolled to: it was measured without the picker
+  // for a moment, so the row somebody had just pressed jumped away from under the mouse.
+  var was = $("rsSheet"), open = !!was && !was.classList.contains("hidden") && !!$("edVp"), at = open ? was.scrollTop : 0, vpTall = open ? $("edVp").offsetHeight : 0;
   var seg = function(id, items){ return '<div class="' + (id === "wd" ? "rv-ver-seg" : "tp-seg wide") + '" role="group">' + items.map(function(it){
     return '<button type="button" class="rv-ver-btn' + (it.on ? " on" : "") + '" data-' + id + '="' + it.v + '" aria-pressed="' + !!it.on + '">' + esc(it.label) + '</button>';
   }).join("") + '</div>'; };
@@ -852,7 +855,7 @@ function drawEditor(){
     '<span class="rv-label">' + esc(T("edVer")) + '</span>' + seg("tr", R.VERSIONS.map(function(t){ return { v: t, label: R.verName(t), on: t === e.tr }; })) +
     '<span class="rv-label rs-ed-gap">' + esc(T("edPassage")) + '</span>' +
     '<button type="button" class="rv-ver-btn rs-ed-whole' + (edWhole() ? " on" : "") + '" id="edWhole" aria-pressed="' + edWhole() + '">' + esc(T("edWhole")) + '</button>' +
-    '<div id="edVp"></div>' +
+    '<div id="edVp"' + (vpTall ? ' style="min-height:' + vpTall + 'px"' : '') + '></div>' +
     '<label class="rv-label rs-ed-gap" for="edEnd">' + esc(T("edBy")) + '</label>' +
     '<input type="date" id="edEnd" value="' + (e.end === null ? "" : dayToISO(e.end)) + '" min="' + dayToISO(pg.today + 1) + '" max="' + dayToISO(pg.today + G.FAR) + '" aria-describedby="edEndWhy">' +
     '<p class="rs-ed-why hidden" id="edEndWhy"></p>' +
@@ -872,10 +875,13 @@ function drawEditor(){
   edPicker();
   edPreview();
   var el = sheet();
+  $("edVp").style.minHeight = ""; if (open && el.scrollTop !== at) el.scrollTop = at;
   el.querySelectorAll("[data-tr]").forEach(function(b){ b.onclick = function(){ e.tr = this.getAttribute("data-tr"); e.chapters = null; loadEdText(); }; });
   el.querySelectorAll("[data-mock]").forEach(function(b){ b.onclick = function(){
-    var v = this.getAttribute("data-mock");
+    var v = this.getAttribute("data-mock"), had = e.custom, me = this;
     if (v === "c"){ e.custom = true; } else { e.custom = false; e.mock = parseInt(v, 10); }
+    // v2.453.0: only the choice moves, as with the days; the window is built anew only when the field for another number comes or goes
+    if (had === e.custom){ el.querySelectorAll("[data-mock]").forEach(function(o){ o.classList.toggle("on", o === me); o.setAttribute("aria-pressed", String(o === me)); }); edPreview(); return; }
     drawEditor();
     if (e.custom && $("edMockN")) $("edMockN").focus();
   }; });

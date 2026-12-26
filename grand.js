@@ -38,7 +38,7 @@
   function isDark(){ return document.documentElement.getAttribute("data-theme") === "dark"; }
 
   var W = 0, H = 0, spacing = 24, ampY = 0, ampX = 0, dots = [];
-  var raf = null, running = false, startT = 0, lastDraw = -100, visible = true;
+  var raf = null, running = false, startT = 0, lastDraw = -100, lastSeen = 0, visible = true;
   var PARALLAX = 0.15, lastScroll = -1;
   function scrollPos(){
     var y = window.scrollY || window.pageYOffset || 0;
@@ -74,6 +74,7 @@
     ctx.clearRect(0, 0, W, H);
     var off = parOffset();
     var base = isDark() ? 0.16 : 0.24;   // white over the blue, as the v2.46.4 grid
+    var shades = [];   // dots of one shade in one go
     for (var i = 0; i < dots.length; i++){
       var d = dots[i];
       var phA = d.x * 0.011 - t * 0.00042;
@@ -84,16 +85,23 @@
       var a = base * (0.45 + 0.55 * n);
       var dy = ampY * (0.55 * sD + 0.45 * sA);      // |dy| ≤ 0.18 × spacing
       var dx = ampX * Math.sin(phB + 1.3);          // |dx| ≤ 0.09 × spacing
-      ctx.beginPath();
-      ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
-      ctx.arc(d.x + dx, d.y + dy + off, 0.7 + n * 1.5, 0, 6.2831853);
-      ctx.fill();
+      var k = Math.round(a * 250);
+      (shades[k] || (shades[k] = [])).push(d.x + dx, d.y + dy + off, 0.7 + n * 1.5);
     }
+    shades.forEach(function(p, k){
+      ctx.beginPath();
+      for (var i = 0; i < p.length; i += 3){ ctx.moveTo(p[i] + p[i + 2], p[i + 1]); ctx.arc(p[i], p[i + 1], p[i + 2], 0, 6.2831853); }
+      ctx.fillStyle = "rgba(255,255,255," + k / 250 + ")";
+      ctx.fill();
+    });
   }
 
   function frame(now){
     if (!running) return;
     if (!startT) startT = now;
+    // v2.453.0: under an open window the dots rest where they are, as the page's own do (app-common.js)
+    if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains("is-veiled")){ startT += now - (lastSeen || now); lastSeen = now; raf = window.requestAnimationFrame(frame); return; }
+    lastSeen = now;
     // ~30 fps for the wave; every frame while the page scrolls, so the
     // parallax stays glued to the scroll.
     var sy = scrollPos();
