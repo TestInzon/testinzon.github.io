@@ -39,4 +39,5 @@ check("the choice counts at once: soft.js never stops or delays a press", !/prev
 check("a change by another host never carries off what is being touched (Stamp's lobby)", /TPSoft\.steady\(seg, paint\)/.test(read("stamp.html")));
 check("what soft.js asks of glide.js is there", [...soft.matchAll(/TPGlide\.(\w+)\(/g)].every(m => new RegExp("return \\{[^\\n]*\\b" + m[1] + ":").test(read("glide.js"))));
 check("nothing flies into a layer", !/view-transition-name/.test(motion.replace(/\/\*[\s\S]*?\*\//g, "")));
+check("the words on the moving pill have their button's own size, not a rounded one (a word broke onto a second line on the way)", /width:" \+ c\.width/.test(soft) && !/b\.offsetWidth/.test(soft));
 console.log("v22890: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

@@ -68,7 +68,8 @@ window.TPSoft = (function(){
     all.forEach(function(b){
       var c = getComputedStyle(b), t = document.createElement("span"); t.innerHTML = b.innerHTML;
       Array.prototype.forEach.call(t.querySelectorAll("[id]"), function(e){ e.removeAttribute("id"); });
-      t.style.cssText = "position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0;left:" + (b.offsetLeft - (seg.offsetParent === b.offsetParent ? seg.offsetLeft + seg.clientLeft : 0)) + "px;top:" + (b.offsetTop - (seg.offsetParent === b.offsetParent ? seg.offsetTop + seg.clientTop : 0)) + "px;width:" + b.offsetWidth + "px;height:" + b.offsetHeight + "px;color:" + ink + ";";
+      // the computed size, not offsetWidth: rounded down by half a pixel, a word broke onto a second line on the way
+      t.style.cssText = "position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0;left:" + (b.offsetLeft - (seg.offsetParent === b.offsetParent ? seg.offsetLeft + seg.clientLeft : 0)) + "px;top:" + (b.offsetTop - (seg.offsetParent === b.offsetParent ? seg.offsetTop + seg.clientTop : 0)) + "px;width:" + c.width + ";height:" + c.height + ";color:" + ink + ";";
       ["font", "letterSpacing", "textAlign", "textTransform", "whiteSpace", "wordBreak", "padding", "gap", "opacity"].forEach(function(k){ t.style[k] = c[k]; });
       over.appendChild(t);
     });

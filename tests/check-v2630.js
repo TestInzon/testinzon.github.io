@@ -76,7 +76,7 @@ check("solo list is exactly the round-only titles", /const SOLO_TITLES = \["perf
   check("solo under 70%: Sowed in tears + Pressed on", k({ pct: 50, total: 10, marks: [] }, "niv2011", true) === "pressed,sowed");
   check("Korean run of 15 earns Tongue of fire, NIV needs 25", k({ pct: 90, total: 40, marks: marks(15) }, "korean", true) === "pressed,tongue" && k({ pct: 90, total: 40, marks: marks(15) }, "niv2011", true) === "pressed");
 }
-check("a saved solo game banks them (signed in, same account)", /saved && modePlayed === "solo" && RRG\.user && RRG\.user\.uid === uidAtHandIn\)\{\s*try \{ sdBankSoloAchievements\(grade, passageInfo\)/.test(fn(fv, "recordStats")));
+check("a solo game handed in while signed in banks them, same account only", /if \(!RRG\.user \|\| RRG\.user\.uid !== uidAtHandIn\) return;[\s\S]*if \(modePlayed === "solo"\) sdBankSoloAchievements\(grade, passageInfo\)/.test(fn(fv, "recordStats")));
 const dict = {};
 const S = '"((?:[^"\\\\]|\\\\.)*)"';
 const dre = new RegExp('^\\s*"([a-zA-Z0-9_.]+)":\\s*\\{\\s*en:\\s*' + S + '\\s*,\\s*ko:\\s*' + S, "gm");

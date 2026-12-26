@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.413.0] — 2026-12-26 AEDT — Achievements earned without a connection still count
+
+- **Asked by:** the owner, 26 Dec 2026: "Stress test those single player bots. As
+  soon as they land."
+- 🐛 An achievement earned while the connection was down, on a page that was then
+  closed, was lost. It now waits on the device like the round's result (v2.407.0)
+  and is earned, with its message, on the next page that reaches the account.
+- Fast & Victorious banks what a round earned as soon as it is handed in, not
+  after the account's answer; that answer may never come on a dead line.
+- 🐛 While the blue pill of a selector slides, a word on it could jump onto a second
+  line for a moment ("랜덤 뽑기" on a computer). The moving words now have exactly
+  their button's size, on every selector of the site.
+- No Firebase change. Revert point: v2.412.0.
+- **Checks:** check-v2-kept, check-v22890; in a browser the line was dropped at the
+  end of a round and the page left, both games, alone and with bots.
+
 ## 🚀 [2.412.0] — 2026-12-26 AEDT — The Mountain is lush again, and its river whole
 
 - **Why:** the owner's Mountain is "lush and green" with "just many fruitful

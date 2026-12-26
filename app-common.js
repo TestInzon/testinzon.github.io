@@ -1535,7 +1535,9 @@ function rrgAttachUserListeners(){
     const firstSeen = !RRG.achievements;
     RRG.achievements = snapshot.val() || {};
     if (firstSeen && window.TPShells) TPShells.badges(RRG.achievements);   // v2.374.0: the shells of one that was never paid
-    const late = RRG._achWait; RRG._achWait = [];
+    var late = RRG._achWait; RRG._achWait = [];
+    // one that was earned on a page whose line was down waits on this device (RRG.kept): it is earned now, with its message
+    if (firstSeen) RRG.kept.of(uid, "ach").forEach(function(x){ if (RRG.achievements[x.data.id]) RRG.kept.done(uid, x.ref); else if (late.indexOf(x.data.id) < 0) late.push(x.data.id); });
     late.forEach(function(id){ RRG.unlockAchievement(id); });
     rrgEmit();
   });
@@ -2146,20 +2148,22 @@ RRG.unlockAchievement = function(id){
   }
   // v2.132.0: until my saved ones have arrived, wait: a refresh on a results
   // screen used to earn an old one again, with today's date.
+  const uid = RRG.user.uid, kept = "ach|" + id;
+  if (!(RRG.achievements || {})[id] && !RRG._achPending[id]) RRG.kept.keep(uid, "ach", kept, { id: id });   // until the account has it
   if (!RRG.achievements){ if (RRG._achWait.indexOf(id) < 0) RRG._achWait.push(id); return false; }
   if (RRG.achievements[id]) return false;
   if (RRG._achPending[id]) return false;
   RRG._achPending[id] = true;
   RRG._achOnWay++;   // saved here already, its message still to come (backdrop.js waits for it)
   try {
-    RRG._db.ref("users/" + RRG.user.uid + "/achievements/" + id)
+    RRG._db.ref("users/" + uid + "/achievements/" + id)
       .set({ ts: firebase.database.ServerValue.TIMESTAMP, program: def.program })
       .then(function(){
-        RRG._achOnWay--;
+        RRG._achOnWay--; RRG.kept.done(uid, kept);
         if (window.TPShells) TPShells.badge(id);
         TPAch.push({ name: achName(def) + (def.detail ? " (" + achDetail(def) + ")" : ""), art: def.art, id: id, first: def.program === "together" });   // v2.118.0: queued (ach-toast.js)
       })
-      .catch(function(){ delete RRG._achPending[id]; RRG._achOnWay--; });
+      .catch(function(e){ delete RRG._achPending[id]; RRG._achOnWay--; if (/permission/i.test((e && (e.code || e.message)) || "")) RRG.kept.done(uid, kept); });
   } catch(e){ delete RRG._achPending[id]; RRG._achOnWay--; return false; }
   return true;
 };
@@ -7080,6 +7084,8 @@ RRG.kept = (function(){
     done: function(uid, ref){ delete going[ref]; write(uid, read(uid).filter(function(x){ return x.ref !== ref; })); },
     // no answer: the next word from the account sends it again
     later: function(ref){ delete going[ref]; },
+    // what waits of one kind, for a page that sends it its own way (achievements)
+    of: function(uid, kind){ return read(uid).filter(function(x){ return x.kind === kind; }); },
     // how a kind is sent: f(uid, data, ref) answers with a promise and calls done itself
     kind: function(kind, f){ send[kind] = f; },
     due: function(uid){
