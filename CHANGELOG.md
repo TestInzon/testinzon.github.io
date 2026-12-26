@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.531.0] — 2026-12-27 AEDT — The check on 3D pictures knows Impostor's new ending
+
+- 🧪 tests/shape.mjs stops at every new 3D picture until somebody has said who keeps it in the shape of its box. Impostor's ending (podium3d-side.js, v2.521.0) wasn't on its list; podium3d.js watches its box, as it does for the other podium. Nothing changes for players. No Firebase change.
+
 ## ✨ [2.536.0] — 2026-12-27 AEDT — From Home straight into your garage, without a cut
 
 - **The owner, Dec 26:** "make home match the garage so that when entering garage it's a

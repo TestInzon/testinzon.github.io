@@ -18,7 +18,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)), bad = []; let pass = 0;
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 for (const [file, what] of [["impostor-3d/game.js", /new ResizeObserver\([^\n]*holder/], ["podium3d.js", /new ResizeObserver\(function\(\)\{ size\(S\)/], ["race3d.js", /new ResizeObserver\(resize\)\.observe\(host\)/], ["race-fly.js", /w !== on\.w \|\| h !== on\.h/], ["house.js", /new ResizeObserver\(size\)\.observe\(\$\("hsView"\)\)/], ["garage-visit.js", /new ResizeObserver\(size\)\.observe\(\$\("hsView"\)\)/]]) check(file + " watches the box its picture stands in", what.test(read(file)));
 const draws = fs.readdirSync(root).concat(fs.readdirSync(path.join(root, "impostor-3d")).map(f => "impostor-3d/" + f)).filter(f => /\.js$/.test(f) && /setSize\(|setDrawingBufferSize\(|TPGL\.size\(/.test(read(f)));
-const KNOWN = ["app-common.js", "house3d.js", "podium3d-scene.js", "race-fly.js", "race3d.js", "stamp-cine3d.js", "impostor-3d/film.js"]; // sized by the files above; Stamp's film fills the window and goes by its size
+const KNOWN = ["app-common.js", "house3d.js", "podium3d-scene.js", "podium3d-side.js", "race-fly.js", "race3d.js", "stamp-cine3d.js", "impostor-3d/film.js"]; // sized by the files above; Stamp's film fills the window and goes by its size
 check("no new 3D picture that this check doesn't know (add it here, with who watches its box)", draws.every(f => KNOWN.includes(f)), draws.filter(f => !KNOWN.includes(f)).join());
 
 let puppeteer, chromium;
