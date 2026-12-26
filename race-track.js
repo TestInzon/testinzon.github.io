@@ -64,6 +64,8 @@ window.RaceTrack = (function(){
     if (room.status === "finished" && k && (room.matchRound || 1) < (room.matchRounds || 1)) return part(k, (room.matchRound || 1) + 1, room.matchRounds);
     return part(plan(room, mpState.roomCode, (room.round || 1) + (room.status === "finished" ? 1 : 0), words(), room.status === "finished" && (room.matchRounds || 1) > 1), 1, room.matchRounds);
   }
+  /* what has just been raced: now() is the coming one as soon as a race is over (v2.523.0: the podium asked it and stood in the next place) */
+  function raced(room){ var k = valid(room && room.track); return k && part(k, room.matchRound, room.matchRounds); }
   function want(){ var k = now(); if (window.Race3D && Race3D.want) Race3D.want(k.id, k.from, k.to); }
   /* what the starter writes: with a new match, and with "from the beginning" */
   function start(room, round, anew){ return plan(room, mpState.roomCode, round, words(), anew); }
@@ -224,6 +226,6 @@ window.RaceTrack = (function(){
   }
   /* what the vote, the count and the flight show and play on this screen, for ahead.js (v2.316.0): the pictures' addresses, the sounds' names */
   function needs(id){ return { pics: [picture(id), shots(id)[0]].concat(above(id)), clips: HEARD }; }
-  return { LIST: LIST, needs: needs, count: count, draw: draw, goOn: goOn, part: part, now: now, want: want, start: start, soloStart: soloStart, lobby: lobby, solo: alonePaint, wire: wire,
+  return { LIST: LIST, needs: needs, count: count, draw: draw, goOn: goOn, part: part, now: now, raced: raced, want: want, start: start, soloStart: soloStart, lobby: lobby, solo: alonePaint, wire: wire,
     pick: pick, picked: function(){ return alone; }, leave: function(){ mine = ""; }, FLY: FLY, fly: aloft, land: land, looking: looking, shown: function(){ return [up.id, !!(fly && fly.on), up.ids.length]; } };
 })();

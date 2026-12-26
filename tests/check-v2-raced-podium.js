@@ -35,11 +35,15 @@ const c = { RRG: {} }; vm.createContext(c); vm.runInContext(app.slice(app.indexO
   /* the place that was raced */
   const ids7 = eval((/for \(const id of (\["circuit"[^\]]*\])/.exec(read("tests/flights.mjs")) || [])[1] || "[]"), R = L.slice(L.indexOf("export async function raced("), L.indexOf("/* ---------- Stamp the Word"));
   check("all seven tracks are there, each with its own start line", ids7.length === 7 && ids7.every(id => /\bline\(o\)/.test(read("race-tracks/" + id + ".js"))));
-  check("it stands in the track's own world, in the light in which the race ended", /T\.line\(\{[^}]*from: to, to,/.test(R) && /Race3D\.place\(\)/.test(P) && /raced\(R\[0\], R\[2\], V\)/.test(P) && /place: raced \|\| /.test(P));
-  check("only where that race was drawn in 3D; a small device keeps the simple finish line", /R = o\.place === "finish" && !slim && !S\.calm && window\.Race3D && Race3D\.ok/.test(P));
+  check("it stands in the track's own world, in the light in which the race ended", /T\.line\(\{[^}]*from: to, to,/.test(R) && /raced\(R\.id, R\.to, V\)/.test(P) && /place: raced \|\| /.test(P));
+  check("only where that race was drawn in 3D; a small device keeps the simple finish line", /R = o\.place === "finish" && !slim && !S\.calm && window\.Race3D && Race3D\.ok && o\.track && Race3D\.drawn && Race3D\.drawn\(o\.track\.id\)/.test(P) && /drawn = id => !!defs\[id\] && !defs\[id\]\.then && !heavy\.has\(id\)/.test(race));
   check("the podium never waits for it: until shortly before it has to begin", /Promise\.race\(\[Promise\.resolve\(world\), new Promise\(function\(go\)\{ setTimeout\(go, Math\.max\(400, S\.until - o\.clock\(\) - 2200\)\); \}\)\]\)/.test(P));
   check("the race's land goes back when the podium does, also when nobody waits for it any more", /dead = true; if \(place\.end\) try \{ place\.end\(\); \}/.test(S) && /if \(gone\(\)\) \{ if \(place\.end\) place\.end\(\); window\.TPGL\.free\(gl\); return null; \}/.test(S));
-  check("the road under it is the raced one, painted by the race itself", /window\.Race3D\.paper = id => id === place\.id/.test(race) && /Race3D\.paper\(id\)/.test(R));
+  check("the road under it is the raced one, painted by the race itself", /window\.Race3D\.paper = road => paintRoad\(/.test(race) && /Race3D\.paper\(T\.road\)/.test(R));
+  /* v2.522.0 asked for the place while the page was already getting the next race ready, and stood there: the last race's own track counts */
+  const tr = read("race-track.js"), v = { known: () => true }; vm.createContext(v); vm.runInContext(["valid", "part", "raced"].map(n => (new RegExp("function " + n + "\\([^\\n]*").exec(tr) || [""])[0]).join("\n"), v);
+  const last = v.raced({ status: "finished", track: { id: "beach", from: 0.5, to: 1 }, matchRound: 2, matchRounds: 2 });
+  check("it is the place that was raced, not the one that comes next", last && last.id === "beach" && last.from === 0.75 && last.to === 1 && /place: "finish", track: RaceTrack\.raced\(room\)/.test(read("fast-victorious.html")) && !/Race3D\.place\(\)/.test(P), JSON.stringify(last));
   check("the Mountain's only animals are its white doves", /wild: id === 'mountain'/.test(R) && /if \(o\.wild\) \{ people\.length = 0;/.test(L) && L.indexOf("if (o.wild)") > L.lastIndexOf("people.push", L.indexOf("crowd(o.lite ? people.filter((p, i) => i % 3")));
   check("names stand over heads, but not when the whole place is seen from far", /lastShot && lastShot\.party\) return \{ id: a\.id, on: false \}/.test(S));
   console.log((fail ? "FAILED" : "OK") + " check-v2-raced-podium: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

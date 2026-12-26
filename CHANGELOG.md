@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.524.0] — 26 December 2026 — The podium stands in the race that just ended, never in the next one
+
+- As soon as a race is over, `RaceTrack.now()` and `Race3D.place()` are the coming one, so the podium of v2.522.0 could
+  stand on the next track or in the light of the next stretch. It goes by the match's own `track` now
+  (`RaceTrack.raced(room)`); found by playing a whole match on the private copy.
+- The road under it is that track's own (`Race3D.paper(road)`), and a track that was too heavy for a device is not
+  tried again for the podium (`Race3D.drawn(id)`).
+
 ## 🎨 [2.523.0] — 2026-12-27 AEDT — Impostor's places look calm and clear on a phone
 
 - 🌿 No more long light and dark streaks over the ground, in all seven places:

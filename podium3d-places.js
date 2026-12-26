@@ -74,7 +74,7 @@ export async function finish(o) {
 export async function raced(id, to, V) {
   const T = (await import('./race-tracks/' + id + '.js' + V)).default, { airOf } = await import('./race-air.js' + V); if (!await (await import('./race-world.js' + V)).loadWorld(id, false)) return null;   // it has to be here before the podium is made
   return async o => {
-    const road = window.Race3D && Race3D.paper ? () => Race3D.paper(id) : undefined, at = await T.line({ grid: true, lite: o.lite, half: 13, front: o.front + 1.2, from: to, to, cars: [], sign: '', paper: road }), day = await finish({ ...o, world: true, wild: id === 'mountain' }), g = new THREE.Group(), l = at.light, night = new THREE.Color(l.bg).getHSL({}).l < 0.45;
+    const road = window.Race3D && Race3D.paper && T.road ? () => Race3D.paper(T.road) : undefined, at = await T.line({ grid: true, lite: o.lite, half: 13, front: o.front + 1.2, from: to, to, cars: [], sign: '', paper: road }), day = await finish({ ...o, world: true, wild: id === 'mountain' }), g = new THREE.Group(), l = at.light, night = new THREE.Color(l.bg).getHSL({}).l < 0.45;
     g.add(at.group, day.group); at.group.traverse(m => { if (m.isMesh && m.renderOrder === -1) m.receiveShadow = !o.lite; });   // the road takes the podium's shadow, or it seems to float
     const F = 40, [from, to_] = { city: [[-13, 9, 31], [13, 8.5, 29]], beach: [[-19, 10.5, 37], [17, 9.5, 33]] }[id] || [[-21, 12, 43], [19, 11, 37]];   // how far away the lens may go: no tower and no palm in its way
     return { group: g, air: s => airOf(s, at.air), end() { if (at.end) at.end(); }, night, raced: id,

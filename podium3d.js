@@ -142,10 +142,10 @@ function steps(S, slim, n){
   var o = S.o, rect = S.view.getBoundingClientRect();
   /* Fast & Victorious: in the world of the track that was raced. It has until shortly before the podium must begin; a small device,
      or one whose race was drawn flat, keeps the finish line it had */
-  var R = o.place === "finish" && !slim && !S.calm && window.Race3D && Race3D.ok && Race3D.place && !(Race3D.bare && Race3D.bare()) ? Race3D.place() : null, raced = null;
+  var R = o.place === "finish" && !slim && !S.calm && window.Race3D && Race3D.ok && o.track && Race3D.drawn && Race3D.drawn(o.track.id) ? o.track : null, raced = null;
   return load().then(function(m){
     if (S.dead) return null;
-    var world = R ? m[1].raced(R[0], R[2], V).then(function(f){ raced = f; }, function(e){ if (window.console && console.warn) console.warn("podium3d", e); }) : null;
+    var world = R ? m[1].raced(R.id, R.to, V).then(function(f){ raced = f; }, function(e){ if (window.console && console.warn) console.warn("podium3d", e); }) : null;
     return Promise.race([Promise.resolve(world), new Promise(function(go){ setTimeout(go, Math.max(400, S.until - o.clock() - 2200)); })]).then(function(){ return m; });
   }).then(function(m){
     if (!m || S.dead) return null;
@@ -316,7 +316,7 @@ function recap(host, plan, x){
   var bySeat = function(rows){ return order.filter(function(id){ return rows.some(function(r){ return r.id === id; }); }); };
   return open(host, { key: x.key, groups: top.map(function(g){ return { place: g.place, ids: bySeat(g.rows), team: g.team, rows: g.rows, total: x.total(g), title: x.title ? x.title(g) : "" }; }),
     others: bySeat(plan.groups.filter(function(g){ return g.place > 3; }).reduce(function(a, g){ return a.concat(g.rows); }, [])),
-    order: order, people: people, at: plan.sched.revealAt, clock: function(){ return x.now() - plan.startAt; }, place: x.place, team: !!plan.teams, teamName: x.teamName, sign: x.sign || "", sounds: x.sounds, onSkip: x.onSkip, onFlat: x.onFlat });
+    order: order, people: people, at: plan.sched.revealAt, clock: function(){ return x.now() - plan.startAt; }, place: x.place, track: x.track, team: !!plan.teams, teamName: x.teamName, sign: x.sign || "", sounds: x.sounds, onSkip: x.onSkip, onFlat: x.onFlat });
 }
 /* Impostor: the end of a round (podium3d-side.js). No points and no ranks: one side has won, and all of it stands together.
    x: { key, win: "town" or "wolf", how: "caught", "back" (caught, but the word was guessed) or "hidden", place,
