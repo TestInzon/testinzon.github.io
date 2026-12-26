@@ -186,7 +186,7 @@ window.TPSoft = (function(){
   }
 
   // ── a phone's back ──
-  var BACK = [["#characterSheet", ".cp-x"], ["#peekOverlay", "#peekCloseBtn"], [".rv-sheet", ".rv-close"], ["#gameCard", "#tcClose"], ["#friendProfileModal", "#fpClose"], ["#flSheet", "#flClose"], ["#sdSheet", "#sheetCloseBtn"], ["#impSheet", "#impSheetCloseBtn"], ["#lvInvitePop", "#lvInviteClose"]];
+  var BACK = [["#characterSheet", ".cp-x"], ["#handbookSheet", ".hb-x"], ["#peekOverlay", "#peekCloseBtn"], [".rv-sheet", ".rv-close"], ["#gameCard", "#tcClose"], ["#friendProfileModal", "#fpClose"], ["#flSheet", "#flClose"], ["#sdSheet", "#sheetCloseBtn"], ["#impSheet", "#impSheetCloseBtn"], ["#lvInvitePop", "#lvInviteClose"]];
   function back(el, btn){
     if (!window.CloseWatcher || el.__tpBack) return; el.__tpBack = true;
     var w = null, open = function(){ return el.isConnected && !el.hidden && !el.classList.contains("hidden"); };

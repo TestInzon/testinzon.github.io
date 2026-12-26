@@ -72,6 +72,7 @@
     var b = document.createElement("button"); b.type = "button"; b.className = "cn-skip"; b.textContent = o.skipText; b.addEventListener("click", o.skip); root.appendChild(b);
     root.removeAttribute("aria-hidden"); root.querySelectorAll(":scope > :not(.cn-skip)").forEach(function(n){ n.setAttribute("aria-hidden", "true"); });
     (function may(){ if (scene !== "fly") return; b.hidden = !(o.may() && o.left() > 700); later(may, 200); })();
+    if (window.TPTips && o.tip) TPTips.show("fv", o.tip);
     RaceTrack.fly(q(".cn-fly"), o.id, o.left, o.long);
     if (still()) root.querySelectorAll(".cn-bar").forEach(function(x){ x.style.transform = "none"; });
     move(q(".cn-bar.t"), [{ transform: "translateY(-101%)" }, { transform: "none" }], { duration: 420 });
@@ -138,6 +139,7 @@
   function count(n, o){
     if (scene !== "count") grid(o);
     if (n === "ready") return;
+    if (window.TPTips) TPTips.leave();
     root.querySelectorAll(".cn-lights i").forEach(function(l, i){ l.classList.toggle("on", i < 4 - n); });
     q(".cn-num").innerHTML = "<span>" + n + "</span>";
     if (deep) try { Race3D.beat(n); } catch(e){}
@@ -152,6 +154,7 @@
     });
   }
   function go(text){
+    if (window.TPTips) TPTips.over();
     snd("stopClip", "grid"); snd("clip", "launch", { gain: .75 });
     if (scene !== "count"){ open("count", '<div class="cn-cam"><div class="cn-lines"></div></div><div class="cn-stack"><div class="cn-num"></div></div><div class="cn-flash"></div>'); }
     root.setAttribute("data-scene", "go"); scene = "go";
@@ -280,6 +283,7 @@
   function rainStop(){ rainRun++; var cv = document.getElementById("fvConfetti"); if (cv) cv.remove(); }
 
   function clear(){
+    if (window.TPTips) TPTips.over();
     cut(); scoreStop(); rainStop(); edge(""); waiting = []; busyUntil = 0;
     if (tag){ clearTimeout(tagT); tag.style.visibility = "hidden"; }
     snd("stopClip");

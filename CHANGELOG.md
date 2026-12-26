@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.418.0] — 2026-12-26 AEDT — A handbook with every rule, and a quiet tip as a game opens
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "how the points are counted can be an inconspicuous hint during the cutscene which can be tapped away? like click to hide with a toggle to hide forever. but maybe for rules like these there can be a handbook somewhere in the game that is constantly updated depending on the changes?" **Files:** handbook.js, handbook.css, handbook-book.js, handbook-numbers.js, tips.js, tips.css, tools/handbook.js, tests/check-v2-handbook.js, tests/handbook.mjs, tests/handbook-read.json (all new), stamp-cine.js, fv-cine.js, impostor-cine.js, every page's head, app-common.js, origin.html, settings.html, the three games, motion.css, soft.js. No Firebase change: the choice is stored with the player's other choices.
+
+- **The handbook:** ten short parts in English and Korean, with pictures: where to start, the three games, Origin, playing together, bots, reviews and study plan, shells and My house, badges. It lies over the page, so nobody leaves a lobby to read it, and it makes way when the match begins.
+- **Where it opens:** the menu on every page, Settings, "How to play" on each game's first page, the question mark in each lobby, and the tip. It opens at the game you are in.
+- **The tip:** one or two short lines in the black bar under each game's opening. It never lies on the picture. A tap hides it and doesn't skip the film, "Don't show again" turns tips off on every device, and Settings turns them on again. It is gone before 3, 2, 1. In Impostor everybody reads the same words.
+- **Stamp the Word:** the line on points left the settings. It stands in the tip and the handbook.
+- **It can't fall behind:** no number is typed into a text. tools/handbook.js reads them out of the games, and knows which code each part speaks about. When a number or that code changes, tests/check-v2-handbook.js fails until the part has been read again.
+
 ## 🚀 [2.417.0] — 2026-12-26 AEDT — Impostor's village square lies in a valley of its own
 
 - **Asked by:** the owner, 26 Dec 2026, on the 3D scenes: "like this is a

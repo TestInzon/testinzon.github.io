@@ -12,7 +12,8 @@ vm.runInContext(st.slice(st.indexOf("//__ST_PURE_START__"), st.indexOf("//__ST_P
 
 // 1 — points
 check("words in a row: 10 a word, 15 from the 5th, 20 from the 10th", [1, 4, 5, 9, 10, 40].map(c.pts).join() === "10,10,15,15,20,20");
-check("the rules line says what the numbers are", ["10 points a word", "30 a verse", "5 more from the 5th", "10 more from the 10th"].every(t => app.includes(t)) && c.S.word === 10 && c.S.verse === 30);
+const N = {}; new Function("window", fs.readFileSync(path.join(__dirname, "..", "handbook-numbers.js"), "utf8"))(N);   // the tip and the handbook say them since they left the settings (check-v2-handbook.js)
+check("what the tip and the handbook count is what the game counts", N.TPNumbers["st.word"] === c.S.word && N.TPNumbers["st.verse"] === c.S.verse && c.pts(N.TPNumbers["st.row1"]) === c.S.word + N.TPNumbers["st.row1x"] && c.pts(N.TPNumbers["st.row2"]) === c.S.word + N.TPNumbers["st.row2x"]);
 check("bots earn the same way", /sim\.points \+= stWordPoints\(sim\.run\)/.test(fn("botStep")) && /else \{ sim\.run = 0;/.test(fn("botStep")));
 check("no word is scored outside the one function", !/\+= ST_SCORES\.word/.test(st));
 

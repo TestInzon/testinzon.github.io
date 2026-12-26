@@ -3149,6 +3149,13 @@ const RRG_STRINGS = {
   "nav.impostor":    { en: "Impostor", ko: "임포스터" },   // v2.94.0: was English on Korean screens
   "nav.stamp":       { en: "Stamp the Word", ko: "말씀 도장" },   // v2.58.1: the owner chose 말씀 도장 (23 Dec 2026)
   "nav.settings":    { en: "Settings", ko: "설정" },
+  "nav.handbook":    { en: "Handbook", ko: "안내서" },
+  "hb.how":          { en: "How to play", ko: "게임 방법" },
+  "set.hbH":         { en: "Handbook and tips", ko: "안내서와 도움말" },
+  "set.hbNote":      { en: "The rules of every game, how points are counted and what everything is for.", ko: "모든 게임의 규칙, 점수 세는 법, 그리고 무엇이 어디에 쓰이는지 있어요." },
+  "set.hbOpen":      { en: "Open the handbook", ko: "안내서 열기" },
+  "set.tipsT":       { en: "Tips before a game", ko: "게임 시작 전 도움말" },
+  "set.tipsSub":     { en: "A short line about the points or the rules while a game opens.", ko: "게임이 시작되는 장면에서 점수나 규칙을 한 줄로 알려 줘요." },
   "nav.study":       { en: "Study", ko: "공부" },
   "nav.games":       { en: "Games", ko: "게임" },
   "shell.signin":    { en: "Sign in", ko: "로그인" },
@@ -4516,7 +4523,6 @@ const RRG_STRINGS = {
   "st.soloRoundScore": { en: "Round {x} of {n} — {pts} pts", ko: "{n}라운드 중 {x}라운드 — {pts}점", one: "Round {x} of {n} — {pts} pt", count: "pts" },
   /* v2.98.0 (the owner, 24 Dec 2026: build the ideas): rounds carry on, runs
      earn extra, the first-letter hint, missed words, saved results. */
-  "st.pointsNote":     { en: "10 points a word, 30 a verse. In a row, each word earns 5 more from the 5th and 10 more from the 10th.", ko: "단어마다 10점, 구절마다 30점이에요. 연속으로 맞히면 5번째부터 5점, 10번째부터 10점을 더 받아요." },
   "st.liveStreakBonus": { en: "{n} in a row! +{x} a word", ko: "{n}연속 정답! 단어마다 +{x}점" },
   "st.carryOn":        { en: "Carrying on from {ref}.", ko: "{ref}부터 이어서 해요." },
   "st.wordsH":         { en: "{n} words to look at again", ko: "다시 볼 단어 {n}개", one: "{n} word to look at again" },
@@ -7626,6 +7632,8 @@ function renderShell(){
             item("impostor.html", rrgIc("mask"), rrgT("nav.impostor"), "impostor")) +
           '<div class="sb-divider" role="separator"></div>' +
           item("settings.html", rrgIc("gear"), rrgT("nav.settings"), "settings") +
+          // the rules of everything, over the page (handbook.js)
+          '<button type="button" class="sb-item" data-handbook=""><span class="sb-icon">' + rrgIc("help") + '</span><span class="sb-label">' + rrgT("nav.handbook") + "</span></button>" +
         "</nav>" +
       "</aside>";
     // v2.2.2: the sidebar carries no buttons of its own (the owner: "i dont

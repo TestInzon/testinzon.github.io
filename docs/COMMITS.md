@@ -59,6 +59,7 @@ The parts keep theirs: 💡 Why, 🔧 What changed, 🔒 What stays the same, �
 7. English, wrapped at about 72 letters. Write "the owner", never a name or an email. The words that must not stand on the site must not stand here either.
 8. The attribution line stays last.
 9. CHANGELOG.md goes on as before; the commit is the short version of the same thing.
+10. Changed a rule, a number, a time or a button's name in a game, in reviews, shells or badges? Then the handbook says it in the same commit: numbers follow with `node tools/handbook.js`, words stand in handbook-book.js (English and Korean) and tips.js, and `node tools/handbook.js read <part>` notes that the part was read again. `tests/check-v2-handbook.js` fails until that is done.
 
 Commits already on GitHub stay as they are: rewriting them would break every copy. CHANGELOG.md explains them.
 

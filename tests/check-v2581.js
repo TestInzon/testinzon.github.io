@@ -80,6 +80,7 @@ fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f) && f !== "showdown.html"
     if (!NAME.test(line)) return;
     if (/en:\s*"[^"]*(Stamp the Word|Fast & Victorious)/.test(line)) return;
     if (/data-i18n/.test(line)) return;
+    if (f === "handbook-book.js" && /[가-힣]/.test(line)) return;   // both languages stand side by side there; check-v2-handbook.js holds the names to the site's
     if (/^\s*\{ id: "(showdown|st|origin)_/.test(line)) return;
     if (/^\s*title: "(Stamp the Word|Fast & Victorious)",$/.test(line)) return;
     bad.push(f + ": " + line.trim().slice(0, 80));

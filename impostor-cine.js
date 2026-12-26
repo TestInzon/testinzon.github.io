@@ -169,6 +169,7 @@
     if (!scene) return;
     scene.timers.forEach(clearTimeout);
     now = null;
+    if (scene.tone === "deal" && window.TPTips) TPTips.over();
     // Straight into the next film: the board between them would give it away.
     if (!quick && waiting.some(function(s){ return !s.cue; })){ after(scene, false); return; }
     if (quick || still()){ root.hidden = true; after(scene, quick); return; }
@@ -198,6 +199,7 @@
   function untilFlip(){ const s = now && now.steps.filter(function(x){ return x.flip && x.at > now.at; })[0]; return s ? s.at - now.at : 0; }
 
   // ── 1. The deal ──
+  let tipped = "";
   function deal(room){
     const imp = room.imp || {}, open3d = film() ? window.Imp3D.opens() : null, wait = open3d ? open3d.ms : 0;
     const scene = {
@@ -263,6 +265,8 @@
     scene.done = function(){
       if (impCanWrite(impState.room)) yourTurn(0);
     };
+    // the first round of a room begins with a line on how it is played, the same for everybody
+    if (tipped !== impState.code && window.TPTips){ tipped = impState.code; TPTips.show("impostor", { two: imp.count > 1 }); }
     play(scene);
   }
 

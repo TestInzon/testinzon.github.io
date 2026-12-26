@@ -62,6 +62,8 @@ function lite(){
 /* ---------- getting it ready ---------- */
 var endSoon = 0, F = null, fKey = "", slim = null, making = null, wish = null, wishAt = 0, timer = 0;
 function box(){ var w = window.innerWidth, h = window.innerHeight; return { w: w, h: Math.max(160, h - 2 * bar(h)) }; }
+/* what a tip under the picture (tips.js) needs beyond the bar: above the two buttons on a phone, between them on a wide screen */
+function tip(){ var h = now && !now.fin && window.TPTips ? TPTips.height() : 0; return h ? TPTips.wide() ? Math.max(0, h - bar(window.innerHeight)) : h : 0; }
 function bar(h){ return Math.max(44, Math.round(h * 0.065)); }
 function tall(){ var b = box(); return b.w / b.h < 1; }
 function keyOf(p){ return p.map(function(q){ return [q.id, q.name, q.avatarId, q.me ? 1 : 0, q.team || 0, TPShellsCore.lookKey(q.look)].join(":"); }).sort().join("|"); }
@@ -147,11 +149,13 @@ function show(o){
   now = { o: o, heard: {}, mode: "", shot: -1, lang: "", at: 0, n: 0, sum: 0, eased: false, lastCard: "" };
   dom.root.className = "sc" + (calm() ? " sc-calm" : ""); dom.root.hidden = false; dom.root.setAttribute("data-mode", "");
   var p = o.people(); if (p && p.length){ if (o.first) near(p); else if (ok() && !making && F && fKey !== keyOf(p)) { wish = p; } }
+  if (o.first && window.TPTips) TPTips.show("stamp");
   size(); tick(); }
-function size(){ if (!now) return; var b = box(); dom.root.style.setProperty("--scb", bar(window.innerHeight) + "px"); if (F && (now.w !== b.w || now.h !== b.h || now.f !== F)){ now.w = b.w; now.h = b.h; now.f = F; F.resize(b.w, b.h); } }
+function size(){ if (!now) return; var b = box(), x = tip(); b.h = Math.max(160, b.h - x); dom.root.style.setProperty("--sct", x + "px"); document.documentElement.style.setProperty("--scb", bar(window.innerHeight) + "px"); if (F && (now.w !== b.w || now.h !== b.h || now.f !== F)){ now.w = b.w; now.h = b.h; now.f = F; F.resize(b.w, b.h); } }
 function text(e){
   var L = lang(), o = now.o, a = o.title() || "", b = o.ref() || "", k = L + a + "|" + b;
   if (k !== now.lastCard){ now.lastCard = k; dom.cardTitle.textContent = a; dom.cardRef.textContent = b; dom.line.textContent = a && b ? a + " · " + b : a || b; dom.get.textContent = t("ready"); dom.skip.textContent = t("skip"); dom.cancel.textContent = t("cancel"); }
+  if (window.TPTips && e >= T.count - 500) TPTips.leave();   // the count needs every eye
   on(dom.card, "sc-in", e >= 700 && e < T.tree - 250); on(dom.line, "sc-in", e >= T.tree); on(dom.get, "sc-in", e >= T.end - 4500 && e < T.count - 120);
   var may = o.may(), left = o.left(); dom.skip.hidden = !(o.skip && may && left > 3600); dom.cancel.hidden = !(o.cancel && may && left > 1700);
 }
@@ -190,14 +194,14 @@ function tick(){
 function flash(){ dom.flash.classList.remove("sc-go"); void dom.flash.offsetWidth; dom.flash.classList.add("sc-go"); }
 function slam(){ dom.num.classList.remove("sc-slam"); void dom.num.offsetWidth; dom.num.classList.add("sc-slam"); }
 function end(go){
-  if (!now) return; var S = now; now = null; if (S.raf) cancelAnimationFrame(S.raf); document.body.classList.remove("sc-live");
+  if (!now) return; var S = now; now = null; if (S.raf) cancelAnimationFrame(S.raf); document.body.classList.remove("sc-live"); if (window.TPTips) TPTips.over();
   if (!go && window.TPSfx && TPSfx.stopClip) SOUNDS.concat("stOpen").forEach(function(n){ TPSfx.stopClip(n); });
   if (S.fin && S.o.done) setTimeout(S.o.done, 0);
   dom.root.classList.add(go ? "sc-out" : "sc-off");
   dom.bye = setTimeout(function(){ if (now) return; dom.root.hidden = true; dom.pic.textContent = ""; if (F && F.canvas.parentNode) F.canvas.parentNode.removeChild(F.canvas); }, go && !calm() ? 380 : 200);
 }
 document.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && now && dom && !dom.skip.hidden) dom.skip.click(); });
-window.addEventListener("resize", function(){ if (now) size(); });
+["resize", "tp-tip"].forEach(function(e){ window.addEventListener(e, function(){ if (now) size(); }); });
 
 /* ---------- the ending ---------- */
 function finale(o){

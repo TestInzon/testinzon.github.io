@@ -1,0 +1,30 @@
+/* tips.css · the quiet line in the lower black bar of a game's opening (tips.js) */
+.tip{ --fg:#C6D0DE; position:fixed; z-index:1510; left:0; right:0; bottom:0; box-sizing:border-box; display:grid; grid-template-columns:44px minmax(0, 1fr); align-items:center; padding:2px max(8px, env(safe-area-inset-right)) calc(2px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  background:#05070C; color:var(--fg); font:400 .92rem/1.35 'Lexend','Noto Sans KR',sans-serif; letter-spacing:0; text-align:left; animation:tipIn .4s ease-out .35s both; }
+:lang(ko) .tip{ word-break:keep-all; }
+@keyframes tipIn{ from{ opacity:0; } }
+.tip[hidden]{ display:none; }
+.tip.is-out{ animation:none; opacity:0; visibility:hidden; transition:opacity .22s ease, visibility 0s .22s; }
+.tip[data-game="impostor"]{ background:#000; }
+.tip:not(#tp#tp#tp) button{ min-width:0; min-height:44px; margin:0; padding:0; border:0; border-radius:12px; background:none; box-shadow:none; color:inherit; font:inherit; letter-spacing:inherit; text-align:left; text-transform:none; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.tip:not(#tp#tp#tp) .tip-book{ width:44px; display:flex; align-items:center; justify-content:center; color:var(--comic-gold, #FFD24A); } .tip-book .tp-ic{ margin:0; width:22px; height:22px; }
+.tip:not(#tp#tp#tp) .tip-say{ display:flex; align-items:center; gap:10px; padding:4px 10px 4px 2px; }
+.tip-words{ flex:1; min-width:0; text-wrap:pretty; } .tip-x{ flex:none; margin:0; width:16px; height:16px; opacity:.8; }
+.tip-live{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.tip-never{ grid-column:2; justify-self:start; display:flex; align-items:center; gap:9px; min-height:40px; margin:0; padding:0 12px 0 2px; color:inherit; font:inherit; cursor:pointer; white-space:nowrap; touch-action:manipulation; }
+.tip-never input{ position:absolute; opacity:0; width:1px; height:1px; margin:0; appearance:none; }
+.tip-never i{ flex:none; position:relative; width:36px; height:20px; border-radius:999px; background:#4A566B; box-shadow:inset 0 0 0 1px #8494AC; transition:background-color .16s; } .tip-never i::after{ content:""; position:absolute; left:3px; top:3px; width:14px; height:14px; border-radius:50%; background:#fff; transition:transform .16s; }
+.tip-never input:checked + i{ background:#1557B8; color:#fff; } .tip-never input:checked + i::after{ transform:translateX(16px); }
+.tip button:focus-visible, .tip-never input:focus-visible + i{ outline:3px solid var(--comic-gold, #FFD24A); outline-offset:1px; }
+@media (hover:hover){ .tip button:hover, .tip-never:hover{ color:#fff; } }
+/* wide: everything in one row, in the middle of the bar */
+@media (min-width:760px){
+  .tip{ left:50%; right:auto; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 24px); grid-template-columns:44px minmax(0, max-content) auto; gap:4px; padding-left:0; padding-right:0; } .tip-never{ grid-column:auto; min-height:44px; }
+  .tip[data-game="stamp"]{ max-width:calc(100vw - 260px); }   /* between Cancel and Skip */
+}
+/* the films give it room */
+@media (max-width:759.98px){ .tip[data-game="stamp"]{ bottom:var(--scb, 44px); padding-bottom:0; } }
+#fvCine .cn-bar.b{ height:max(clamp(34px, 7.5vh, 76px), var(--tip-h, 0px)); } #fvCine[data-scene="fly"] .cn-title{ margin-bottom:max(0px, var(--tip-h, 0px) - clamp(34px, 7.5vh, 76px)); }
+.cine-bar.bottom{ height:max(clamp(34px, 7vh, 72px), var(--tip-h, 0px)); } .cine.deal{ padding-bottom:max(0px, var(--tip-h, 0px) - clamp(34px, 7vh, 72px)); box-sizing:border-box; }
+.cine.deal .cine-scene{ max-height:calc(100dvh - clamp(34px, 7vh, 72px) - max(clamp(34px, 7vh, 72px), var(--tip-h, 0px))); }
+@media (prefers-reduced-motion:reduce){ .tip, .tip.is-out, .tip-never i, .tip-never i::after{ animation:none; transition:none; } }

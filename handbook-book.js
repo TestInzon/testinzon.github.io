@@ -1,0 +1,210 @@
+/* handbook-book.js: what the handbook says. Fetched when somebody first opens it (handbook.js).
+   ─────────────────────────────────────────────────────────────────────────────
+   Written for somebody of any age who has never played: short sentences, one
+   thing in each, English and Korean with the same meaning.
+   · NO NUMBER IS TYPED INTO A TEXT. {st.word} and the like come from
+     handbook-numbers.js, which tools/handbook.js reads out of the games.
+   · What a part says about shells is shells.js's own "How shells work".
+   · Changed a rule? Change its part here in the same commit, then run
+     node tools/handbook.js read <part>. tests/check-v2-handbook.js asks for it.
+   A part: { id, icon, name, pic, lead, blocks }. Blocks:
+     steps  numbered, one after another      tiles  a big number and what it is for
+     rows   a sign, a bold name, a line      show   a small picture of the real thing
+     doors  into other parts                 shells the lines of shells.js
+   **bold** is the one mark a text may use. */
+window.TPBook = (function(){
+"use strict";
+var COVER = function(n){ return function(ko){ return "assets/covers/cover-" + n + "-accessories" + (ko ? "" : "-en") + ".webp"; }; };
+var PARTS = [
+  { id: "start", icon: "home", name: ["Where to start", "어디서 시작할까요"],
+    lead: ["Four ways into the book of Revelation. Begin with the one that looks fun.", "요한계시록으로 들어가는 네 가지 길이에요. 재미있어 보이는 것부터 해 보세요."],
+    blocks: [
+      { doors: [
+        ["impostor", ["Find who doesn't know the word. There's nothing to learn first.", "단어를 모르는 사람을 찾아요. 미리 외울 것은 없어요."]],
+        ["stamp", ["Tap the words that are missing from a verse.", "구절에서 빠진 단어를 눌러요."]],
+        ["fv", ["Type verses by heart and race the others.", "외운 구절을 입력하며 함께 달려요."]],
+        ["origin", ["Read, hide words and learn at your own pace.", "읽고, 단어를 가리며 내 속도로 익혀요."]] ] },
+      { h: ["Good to know", "알아 두면 좋아요"], rows: [
+        ["user", ["Guests can play", "게스트도 할 수 있어요"], ["With an account, what you learn and earn follows you to every device.", "계정이 있으면 외운 것과 모은 것이 어느 기기에서나 이어져요."]],
+        ["globe", ["Two languages", "두 가지 언어"], ["Change the language in the window behind your picture. The Bible version is picked in each game.", "언어는 내 사진을 누르면 나오는 창에서 바꿔요. 번역본은 게임마다 따로 골라요."]] ] }
+    ] },
+  { id: "impostor", icon: "mask", name: ["Impostor", "임포스터"], pic: COVER("impostor"), go: "impostor.html",
+    lead: ["Everyone knows the secret word but the impostor. Find who's pretending.", "임포스터만 비밀 단어를 몰라요. 아는 척하는 사람을 찾아내세요."],
+    blocks: [
+      { h: ["A round", "한 라운드"], steps: [
+        [["Look at your card", "카드를 보세요"], ["It shows the word, or says that you're the impostor. Keep it to yourself. The list it comes from is there for all to see.", "단어가 나오거나, 내가 임포스터라고 알려 줘요. 나만 보세요. 단어가 들어 있는 목록은 모두에게 보여요."]],
+        [["Write a clue", "단서를 쓰세요"], ["Up to {imp.words} words, in {imp.clue} seconds. Show that you know the word, but never write it or a part of it.", "{imp.clue}초 안에 {imp.words}단어까지 써요. 단어를 안다는 걸 보여 주되, 단어나 그 일부는 쓰지 마세요."]],
+        [["Talk it over", "이야기하세요"], ["Everyone's clues come up one by one. Then you have up to {imp.debate} seconds to ask whose clue didn't fit.", "모두의 단서가 하나씩 나와요. 그다음 최대 {imp.debate}초 동안 누구의 단서가 어색했는지 이야기해요."]],
+        [["Vote", "투표하세요"], ["Whoever gets the most votes is out. If it's a tie, one of them is drawn at random.", "표를 가장 많이 받은 사람이 탈락해요. 동점이면 그중 한 명을 무작위로 뽑아요."]],
+        [["A last guess", "마지막 기회"], ["A caught impostor may still guess the word, once. With only {imp.min} players there are {imp.guess3} guesses.", "잡힌 임포스터는 단어를 한 번 맞혀 볼 수 있어요. {imp.min}명이 할 때는 {imp.guess3}번이에요."]] ] },
+      { h: ["Points", "점수"], tiles: [
+        ["{imp.catch}", ["each, when the impostor is caught", "임포스터를 잡으면 각자"]],
+        ["{imp.right}", ["more if you voted for the impostor", "임포스터에게 투표했다면 더"]],
+        ["{imp.away}", ["for an impostor who gets away", "빠져나간 임포스터에게"]],
+        ["{imp.steal}", ["for a caught impostor who guesses the word", "잡혔지만 단어를 맞힌 임포스터에게"]] ] },
+      { h: ["More ways to play", "다르게 즐기기"], rows: [
+        ["moon", ["Cinematic mode", "시네마틱 모드"], ["Each day begins with a night. With {imp.hush} or more players, somebody can be silenced: they still write a clue, but can't talk or vote that day.", "하루가 밤으로 시작해요. {imp.hush}명 이상이면 누군가 침묵에 빠질 수 있어요. 단서는 쓰지만 그날은 말도 투표도 못 해요."]],
+        ["users", ["Two impostors", "임포스터 두 명"], ["From {imp.two} players. The two know each other, and there are up to {imp.days} votes. They win if one stays hidden or if they match the others in number.", "{imp.two}명부터예요. 두 사람은 서로를 알고, 투표는 최대 {imp.days}번이에요. 한 명이라도 끝까지 숨거나 나머지와 수가 같아지면 임포스터가 이겨요."]],
+        ["eye", ["If you're out", "탈락했다면"], ["You watch, you can see who the impostors are, and you chat with the others who are out.", "지켜보면서 임포스터가 누구인지 볼 수 있고, 탈락한 사람끼리 채팅해요."]] ] }
+    ] },
+  { id: "stamp", icon: "stamp", name: ["Stamp the Word", "말씀 도장"], pic: COVER("stamp"), go: "stamp.html",
+    lead: ["A verse has gaps. Tap the missing words in order, before the time is up.", "구절에 빈칸이 있어요. 시간이 끝나기 전에 빠진 단어를 순서대로 누르세요."],
+    blocks: [
+      { show: "stamp" },
+      { h: ["How it goes", "이렇게 해요"], steps: [
+        [["Find the gap that's lit", "불이 켜진 빈칸을 찾으세요"], ["The words around it help you.", "앞뒤 단어가 힌트가 돼요."]],
+        [["Tap the word that belongs there", "알맞은 단어를 누르세요"], ["It's stamped in, and the next gap lights up.", "도장이 찍히고 다음 빈칸에 불이 켜져요."]],
+        [["Finish the verse", "구절을 끝내세요"], ["It's sealed, and the next verse comes up.", "인이 쳐지고 다음 구절이 나와요."]] ] },
+      { h: ["Points", "점수"], tiles: [
+        ["{st.word}", ["for each word", "단어마다"]],
+        ["{st.verse}", ["for a finished verse", "끝낸 구절마다"]],
+        ["+{st.row1x}", ["a word, from {st.row1} right in a row", "연속 {st.row1}번째부터 단어마다 더"]],
+        ["+{st.row2x}", ["a word, from {st.row2} in a row, instead of {st.row1x}", "연속 {st.row2}번째부터는 {st.row1x}점 대신"]],
+        ["{st.first}", ["for the first in the room to finish a verse", "방에서 그 구절을 가장 먼저 끝내면"]] ] },
+      { rows: [
+        ["hourglass", ["A wrong tap", "잘못 누르면"], ["Your streak ends, and the words rest for {st.rest} second. Each wrong tap in a row makes the rest longer, {st.restTop} seconds at most.", "연속 기록이 끊기고, 단어가 {st.rest}초 쉬어요. 잇달아 틀릴수록 더 오래 쉬지만 길어도 {st.restTop}초예요."]],
+        ["right", ["Skip verse", "구절 건너뛰기"], ["You move on. The words you left count as missed, and your streak ends.", "다음 구절로 가요. 남긴 단어는 놓친 단어가 되고, 연속 기록도 끊겨요."]] ] },
+      { h: ["Two kinds of match", "두 가지 경기"], rows: [
+        ["clock", ["Timed rounds", "시간 제한"], ["Each round goes on where the last one stopped. The last round begins with the words you missed. The most points over all rounds wins.", "라운드마다 지난번에 멈춘 곳에서 이어져요. 마지막 라운드는 놓친 단어부터 시작해요. 모든 라운드의 점수를 더해 가장 많은 사람이 이겨요."]],
+        ["book", ["Whole passage", "본문 전체"], ["Every verse once, with no time limit.", "시간 제한 없이 모든 구절을 한 번씩 해요."]] ] }
+    ] },
+  { id: "fv", icon: "gamepad", name: ["Fast & Victorious", "빠른 승리"], pic: COVER("showdown"), go: "fast-victorious.html",
+    lead: ["Type the verses by heart. Every right word drives you forward.", "외운 구절을 입력하세요. 단어를 맞힐 때마다 앞으로 달려요."],
+    blocks: [
+      { show: "fv" },
+      { h: ["How it goes", "이렇게 해요"], steps: [
+        [["Choose your verses", "구절을 고르세요"], ["Read them once more under Preview passage.", "본문 미리보기에서 한 번 더 읽어 보세요."]],
+        [["Type from GO", "시작하면 입력하세요"], ["Commas and capital letters don't matter. Only typed words count.", "쉼표나 대소문자는 상관없어요. 직접 입력한 말만 인정돼요."]],
+        [["Reach the finish", "결승선까지"], ["Once every word is right, your round ends by itself. You can also press Finish and hand it in as it is.", "모든 단어가 맞으면 라운드가 저절로 끝나요. 완료를 누르면 지금 그대로 낼 수도 있어요."]] ] },
+      { h: ["Who wins", "누가 이기나요"], rows: [
+        ["check", ["Right words come first", "정확한 단어가 먼저예요"], ["The most words right wins the round. Speed only decides when two players are level.", "가장 많이 맞힌 사람이 라운드에서 이겨요. 똑같이 맞혔을 때만 빠르기로 정해요."]],
+        ["clock", ["Nobody is cut off", "모두 끝까지 할 수 있어요"], ["When the first player hands in, the others still get at least {fv.grace} seconds, and always until the target time.", "첫 사람이 낸 뒤에도 나머지는 적어도 {fv.grace}초, 그리고 목표 시간까지는 계속할 수 있어요."]] ] },
+      { h: ["Points for each round", "라운드 점수"], tiles: [
+        ["{fv.p1}", ["for 1st place", "1등"]], ["{fv.p2}", ["for 2nd", "2등"]], ["{fv.p3}", ["for 3rd", "3등"]], ["{fv.p4}", ["for 4th", "4등"]], ["{fv.p5}", ["for 5th", "5등"]], ["{fv.rest}", ["for everyone else", "그다음 모두"]],
+        ["+{fv.perfect}", ["with every word right", "모든 단어를 맞히면"]], ["+{fv.under}", ["for beating the target time", "목표 시간보다 빠르면"]] ],
+        foot: ["The most points after the last round wins the match.", "마지막 라운드까지 점수가 가장 많은 사람이 경기에서 이겨요."] },
+      { h: ["The race", "경주"], rows: [
+        ["flag", ["{fv.tracks} tracks", "트랙 {fv.tracks}개"], ["Everyone in the room votes for one. Every lane is the same length.", "방에 있는 모두가 투표해요. 모든 레인의 길이는 같아요."]],
+        ["garage", ["Any vehicle", "어떤 탈것이든"], ["A car, a skateboard or a hang glider: they all go the same speed. Only your typing moves you.", "자동차든 스케이트보드든 행글라이더든 속도는 같아요. 내가 입력한 만큼만 움직여요."]] ] }
+    ] },
+  { id: "origin", icon: "book", name: ["Origin", "Origin"], pic: COVER("origin"), go: "origin.html",
+    lead: ["All of Revelation, to read and to learn. No clock, no points, no hurry.", "요한계시록 전체를 읽고 익히는 곳이에요. 시간도 점수도 없으니 천천히 하세요."],
+    blocks: [
+      { show: "origin" },
+      { h: ["How it goes", "이렇게 해요"], steps: [
+        [["Pick a chapter and a version", "장과 번역본을 고르세요"], ["You can change them at any time.", "언제든지 바꿀 수 있어요."]],
+        [["Choose how much is hidden", "얼마나 가릴지 고르세요"], ["At 0% you read. At 100% every word is covered. Levels A to G are exams on a group of chapters.", "0%는 그대로 읽기, 100%는 모든 단어를 가려요. 레벨 A부터 G까지는 여러 장을 묶은 시험이에요."]],
+        [["Say it, then look", "말해 보고 확인하세요"], ["Say the covered word to yourself, then tap it to see if you were right.", "가려진 단어를 속으로 말해 본 다음, 눌러서 맞는지 보세요."]] ] },
+      { h: ["The buttons", "버튼"], rows: [
+        ["lock", ["Sealed", "Sealed"], ["Covers every word.", "모든 단어를 가려요."]],
+        ["dice", ["Randomise", "무작위"], ["Covers other words.", "다른 단어를 가려요."]],
+        ["chart", ["Word Count", "단어 수"], ["Shows how many words are under each cover.", "가려진 곳마다 단어가 몇 개인지 보여 줘요."]] ] }
+    ] },
+  { id: "together", icon: "users", name: ["Playing together", "함께하기"],
+    lead: ["Up to {room.max} players in a room. We are one, whoever wins.", "한 방에 {room.max}명까지 할 수 있어요. 누가 이겨도 우리는 하나예요."],
+    blocks: [
+      { show: "cast" },
+      { h: ["Getting everyone in", "모두 모이기"], steps: [
+        [["Make a room", "방을 만드세요"], ["Choose Multiplayer, then Create a match. In Impostor it's Create a room.", "멀티플레이에서 경기 만들기를 누르세요. 임포스터에서는 방 만들기예요."]],
+        [["Invite", "초대하세요"], ["Send the invite, or tell friends the six letters and numbers of the room code.", "초대를 보내거나 여섯 자리 방 코드를 알려 주세요."]],
+        [["Start", "시작하세요"], ["The host or a co-host starts when everyone is in.", "모두 들어오면 호스트나 공동 호스트가 시작해요."]] ] },
+      { h: ["In the room", "방에서"], rows: [
+        ["crown", ["Host and co-hosts", "호스트와 공동 호스트"], ["They choose the settings. If the host leaves, a co-host takes over, or else whoever has been there longest.", "설정을 정해요. 호스트가 나가면 공동 호스트가, 없으면 가장 오래 있던 사람이 이어받아요."]],
+        ["hourglass", ["Coming in late", "늦게 왔다면"], ["You take a seat and watch. You play from the next match, and in Impostor from the next round.", "자리에 앉아 지켜보다가 다음 경기부터 함께해요. 임포스터는 다음 라운드부터예요."]],
+        ["check", ["After a round", "라운드가 끝나면"], ["In Stamp and Fast & Victorious the results stay until everyone is ready, or the host goes on.", "말씀 도장과 빠른 승리에서는 모두 준비되거나 호스트가 넘길 때까지 결과가 그대로 있어요."]] ] },
+      { h: ["Two teams", "두 팀"], rows: [
+        ["heart", ["Blue and Gold", "파랑 팀과 노랑 팀"], ["In Stamp and Fast & Victorious. The better average wins, so everybody's words count and teams needn't be the same size. A team wins or loses as one.", "말씀 도장과 빠른 승리에서 할 수 있어요. 평균이 높은 팀이 이기니까 모두의 단어가 중요하고, 인원이 달라도 괜찮아요. 팀은 하나로 이기고 하나로 져요."]] ] }
+    ] },
+  { id: "bots", icon: "bot", name: ["Bots", "봇"],
+    lead: ["Company when friends are busy. A small robot stands beside every bot's name.", "친구들이 바쁠 때 함께해 줘요. 봇의 이름 옆에는 작은 로봇이 있어요."],
+    blocks: [
+      { h: ["Three levels", "세 가지 난이도"], rows: [
+        ["dot d-easy", ["Easy", "쉬움"], ["A good match if you're just starting.", "이제 막 시작했다면 알맞아요."]],
+        ["dot d-medium", ["Medium", "보통"], ["Plays about like an average player.", "보통 사람만큼 해요."]],
+        ["dot d-hard", ["Hard", "어려움"], ["Plays about like a strong player.", "잘하는 사람만큼 해요."]] ] },
+      { h: ["Good to know", "알아 두면 좋아요"], rows: [
+        ["user", ["When you're alone", "혼자일 때"], ["Add up to {room.bots} bots in Stamp and Fast & Victorious, without a room.", "말씀 도장과 빠른 승리에서는 방을 만들지 않고도 봇을 {room.bots}명까지 넣을 수 있어요."]],
+        ["users", ["In a room", "방에서"], ["The host or a co-host adds them. In Impostor they can fill up a small group: a round needs {imp.min} players.", "호스트나 공동 호스트가 넣어요. 임포스터는 {imp.min}명부터라서 사람이 적을 때 도움이 돼요."]],
+        ["check", ["They play by the same rules", "규칙은 똑같아요"], ["They count as players, but not as people when shells are given out.", "플레이어로는 세지만, 조가비를 줄 때 사람 수에는 들어가지 않아요."]] ] }
+    ] },
+  { id: "review", icon: "calendar", name: ["Reviews and study plan", "복습과 공부 계획"], go: "review.html", there: ["Reviews", "복습"],
+    lead: ["A verse you know by heart comes back, just before you'd forget it.", "외운 구절이 잊을 때쯤 다시 나와요."],
+    blocks: [
+      { h: ["Reviews", "복습"], steps: [
+        [["Learn a verse", "구절을 외우세요"], ["Get it all right in Fast & Victorious with every word hidden.", "빠른 승리에서 모든 단어를 가린 채 전부 맞히세요."]],
+        [["It comes back", "다시 나와요"], ["Type it once more on the day it's due. Small spelling slips are fine, missing words aren't.", "정해진 날에 한 번 더 입력해요. 작은 철자 실수는 괜찮지만, 빠진 단어는 안 돼요."]],
+        [["If you miss it", "틀렸다면"], ["No harm done. It simply comes back the next day.", "괜찮아요. 다음 날 다시 나올 뿐이에요."]] ] },
+      { h: ["Days until the next time", "다음 복습까지"], tiles: [
+        ["{rv.g1}", ["day at first", "일, 처음에는"]], ["{rv.g2}", ["days", "일"]], ["{rv.g3}", ["days", "일"]], ["{rv.g4}", ["days", "일"]], ["{rv.g5}", ["days from then on", "일, 그 뒤로 계속"]] ], arrows: 1 },
+      { h: ["Study plan", "공부 계획"], rows: [
+        ["flag", ["You name the passage and the date", "본문과 날짜를 정하세요"], ["The plan shares out the verses over the days you can study. Miss a day, and it works itself out again.", "공부할 수 있는 날에 맞춰 구절을 나눠 줘요. 하루 빠져도 다시 맞춰 줘요."]],
+        ["trophy", ["Mock tests at the end", "마지막은 모의시험"], ["In the last days you type the whole passage from memory.", "마지막 며칠은 본문 전체를 기억나는 대로 입력해요."]] ] }
+    ] },
+  { id: "shells", icon: "garage", name: ["Shells and My house", "조가비와 내 집"], go: "house.html", there: ["My house", "내 집"],
+    lead: ["You get shells for playing, learning and coming back. Spend them in My house.", "게임하고, 배우고, 다시 오면 조가비를 모아요. 내 집에서 쓸 수 있어요."],
+    blocks: [
+      { show: "house" },
+      { h: ["How to get shells", "조가비 모으는 방법"], shells: 1 },
+      { h: ["What they're for", "어디에 쓰나요"], rows: [
+        ["garage", ["Vehicles", "탈것"], ["For all your characters. They look different and go the same speed.", "내 캐릭터 모두가 탈 수 있어요. 모습은 달라도 속도는 같아요."]],
+        ["heart", ["Accessories and colours", "소품과 색깔"], ["These belong to one character. Several can be worn at once.", "한 캐릭터의 것이에요. 여러 개를 함께 할 수 있어요."]],
+        ["users", ["Change character", "캐릭터 바꾸기"], ["Tap your picture at the top right, then tap it once more. All {cast} are free.", "오른쪽 위 내 사진을 누르고, 한 번 더 누르세요. {cast}명 모두 무료예요."]] ] }
+    ] },
+  { id: "badges", icon: "medal", name: ["Badges", "배지"], go: "profile.html", there: ["your profile", "내 프로필"],
+    lead: ["Small milestones for playing, learning and being together.", "게임하고, 배우고, 함께한 걸음마다 받는 작은 표시예요."],
+    blocks: [
+      { show: "badges" },
+      { rows: [
+        ["trophy", ["Achievements", "업적"], ["You earn each one once, and it stays on your profile. Hold a finger or rest the mouse on one to see how to get it.", "하나씩 한 번만 받고, 프로필에 계속 남아요. 길게 누르거나 마우스를 올리면 받는 방법이 나와요."]],
+        ["medal", ["After a round", "라운드가 끝나면"], ["In Stamp and Fast & Victorious everybody gets a badge for that round, not only the winner. In a team it's the same one for all.", "말씀 도장과 빠른 승리에서는 이긴 사람만이 아니라 모두가 그 라운드의 배지를 받아요. 팀은 모두 같은 배지예요."]],
+        ["star", ["A 3D background", "3D 배경"], ["Earn {bd.need} of a game's own achievements to open its 3D background. Choose it in Settings.", "게임마다 그 게임의 업적 {bd.need}개를 얻으면 3D 배경이 열려요. 설정에서 고르세요."]],
+        ["heart", ["We are one!", "우리는 하나!"], ["The rarest one: finish any game with {room.max} people and no bots.", "가장 귀한 배지예요. 어떤 게임이든 봇 없이 {room.max}명이 함께 끝까지 하세요."]] ] }
+    ] }
+];
+
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+var ko = false;
+function say(p){ return esc(p[ko ? 1 : 0]).replace(/\{([\w.]+)\}/g, function(m, k){ var n = (window.TPNumbers || {})[k]; return n === undefined ? m : n; }).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
+function num(s){ return say([s, s]); }
+function ic(n){ var c = n.split(" "); return '<span class="hb-ic' + (c[1] ? " " + c[1] : "") + '"><span class="tp-ic tp-ic-' + c[0] + '" aria-hidden="true"></span></span>'; }
+function part(id){ return PARTS.filter(function(p){ return p.id === id; })[0] || PARTS[0]; }
+
+/* small pictures, made of what the games themselves show */
+var SHOW = {
+  stamp: function(){
+    var w = ko ? ["이 예언의", "말씀을", "읽는 자와", "듣는", "자들과"] : ["Blessed is", "the", "one who reads", "aloud", "the words"];
+    return '<div class="hb-verse"><small>' + (ko ? "계시록 1:3" : "Revelation 1:3") + "</small><p>" + esc(w[0]) + ' <i class="done">' + esc(w[1]) + "</i> " + esc(w[2]) + ' <i class="now"></i> ' + esc(w[4]) + "…</p></div>" +
+      '<div class="hb-chips"><span>' + esc(ko ? "보라" : "holy") + '</span><span class="tap">' + esc(w[3]) + "</span><span>" + esc(ko ? "일곱" : "seven") + "</span></div>";
+  },
+  fv: function(){
+    return '<div class="hb-road">' + [["kangaroo", "motorbike", 60], ["turtle", "car", 32], ["koala", "skateboard", 6]].map(function(r){ return '<div><span style="left:' + r[2] + '%"><img src="avatars/' + r[0] + '.webp?v=8" alt="" loading="lazy"><img src="assets/house/' + r[0] + "-" + r[1] + '.webp" alt="" loading="lazy"></span></div>'; }).join("") + "</div>";
+  },
+  origin: function(){
+    var a = ko ? ["나는", "알파와", "오메가라"] : ["I am the", "Alpha", "and the", "Omega"];
+    return '<div class="hb-verse hb-cover"><small>' + (ko ? "계시록 1:8" : "Revelation 1:8") + "</small><p>" + (ko ? a[0] + ' <i class="bar">' + a[1] + '</i> <i class="seen">' + a[2] + "</i>" : a[0] + ' <i class="bar">' + a[1] + "</i> " + a[2] + ' <i class="seen">' + a[3] + "</i>") + "</p></div>";
+  },
+  cast: function(){ return '<div class="hb-cast">' + ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "kangaroo", "wallaby", "magpie"].map(function(a){ return '<img src="avatars/' + a + '.webp?v=8" alt="" loading="lazy">'; }).join("") + "</div>"; },
+  house: function(){ return '<div class="hb-rooms">' + ["dolphin-on-skateboard", "kangaroo-on-motorbike"].map(function(a){ return '<img src="assets/house/' + a + '.webp" alt="" loading="lazy">'; }).join("") + "</div>"; },
+  badges: function(){ return '<div class="hb-line hb-badges">' + ["st_first", "perfect", "imp_catch", "first_light", "all_one"].map(function(a){ return '<img src="badges/' + a + '.svg" alt="" loading="lazy">'; }).join("") + "</div>"; }
+};
+function block(b){
+  var h = b.h ? "<h3>" + say(b.h) + "</h3>" : "";
+  if (b.show) h += '<div class="hb-show" aria-hidden="true">' + SHOW[b.show]() + "</div>";
+  if (b.steps) h += '<ol class="hb-steps">' + b.steps.map(function(s){ return "<li><b>" + say(s[0]) + "</b><span>" + say(s[1]) + "</span></li>"; }).join("") + "</ol>";
+  if (b.tiles) h += '<ul class="hb-tiles' + (b.arrows ? " hb-arrows" : "") + '">' + b.tiles.map(function(t){ return "<li><b>" + num(t[0]) + "</b> <span>" + say(t[1]) + "</span></li>"; }).join("") + "</ul>";
+  if (b.rows) h += '<ul class="hb-rows">' + b.rows.map(function(r){ return "<li>" + ic(r[0]) + "<div><b>" + say(r[1]) + "</b><span>" + say(r[2]) + "</span></div></li>"; }).join("") + "</ul>";
+  if (b.doors) h += '<ul class="hb-doors">' + b.doors.map(function(d){ var p = part(d[0]); return '<li><button type="button" data-hb-part="' + p.id + '"><img src="' + p.pic(ko) + '" alt="" loading="lazy" width="1280" height="720"><span><b>' + say(p.name) + "</b><span>" + say(d[1]) + "</span></span></button></li>"; }).join("") + "</ul>";
+  if (b.shells && window.TPShells) h += '<ul class="hb-pays">' + [1, 7, 4, 2, 3, 6, 5, 8].map(function(i){ return "<li><span>" + esc(window.TPShells.words("h" + i)) + "</span><b>" + esc(window.TPShells.words("h" + i + "n")) + "</b></li>"; }).join("") + "</ul><p>" + esc(window.TPShells.words("hWin")) + "</p>";
+  if (b.foot) h += "<p>" + say(b.foot) + "</p>";
+  return '<section class="hb-block">' + h + "</section>";
+}
+return {
+  PARTS: PARTS, part: part,
+  list: function(k){ ko = k; return PARTS.map(function(p){ return { id: p.id, name: say(p.name), icon: ic(p.icon) }; }); },
+  html: function(id, k){
+    ko = k; var p = part(id);
+    return (p.pic ? '<div class="hb-pic"><img src="' + p.pic(ko) + '" alt="" width="1280" height="720"></div>' : "") + '<p class="hb-lead">' + say(p.lead) + "</p>" + p.blocks.map(block).join("");
+  },
+  there: function(id, k){ ko = k; return say(part(id).there || part(id).name); }
+};
+})();

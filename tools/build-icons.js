@@ -66,6 +66,7 @@ const ICONS = {
   medal:    "<circle cx='12' cy='15' r='6'/><path d='M8.5 3l2.5 6.3M15.5 3L13 9.3'/><path d='M12 12.3l.9 1.8 2 .3-1.4 1.4.3 2L12 16.9l-1.8.9.3-2-1.4-1.4 2-.3z'/>",
   chat:     "<path d='M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z'/>",
   mail:     "<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3.5 6.5l8.5 6.5 8.5-6.5'/>",
+  help:     "<circle cx='12' cy='12' r='9'/><path d='M9.6 9.6a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.8h.01'/>",
   warn:     "<path d='M12 3.5l9.5 16.5h-19z'/><path d='M12 10v4.5M12 17.5h.01'/>",
   dice:     "<rect x='3.5' y='3.5' width='17' height='17' rx='3.5'/><path d='M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01'/>",
   bot:      "<rect x='3' y='9' width='18' height='12' rx='3'/><path d='M12 9V5'/><circle cx='12' cy='4' r='1'/><path d='M8.5 15h.01M15.5 15h.01' stroke-width='3.2'/>",   // the robot on the lobby's Add bot button (lobby.css); botSignDraw (app-common.js) draws the same one on a canvas

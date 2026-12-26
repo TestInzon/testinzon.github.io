@@ -39,7 +39,7 @@ wait
 # and matches alone with bots, which never reach Firebase
 ( one node tests/typed.mjs; one node tests/alone.mjs; one node tests/hint.mjs ) &
 # every vehicle on every track, as everybody sees it, and fair
-( one node tests/vehicles.mjs ) &
+( one node tests/vehicles.mjs; one node tests/handbook.mjs ) &   # and the handbook from every place that offers it, and the tips in the openings
 wait
 # every one started above is told about, and a new one needs nothing here (two had been left out of a list kept by hand)
 want=$(grep '^( one' tests/run-all.sh | grep -o 'one node tests/[a-z0-9-]*' | sed 's/.*\///' | sort -u)

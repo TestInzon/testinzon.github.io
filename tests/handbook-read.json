@@ -1,0 +1,40 @@
+{
+ "stamp": {
+  "stamp.html stWordPoints": "c2d4ae69ee",
+  "stamp.html stStreakExtra": "8b4903f97c",
+  "stamp.html stPauseMs": "954570907c",
+  "stamp.html stNextStart": "cac3d9bfc6",
+  "stamp.html stClaimFirst": "88e1d7e967",
+  "stamp.html stCompleteVerse": "ba86574d68",
+  "stamp.html stSkipVerse": "6f67452e0f"
+ },
+ "fv": {
+  "fast-victorious.html mpSortSubmissions": "3399df8660",
+  "fast-victorious.html graceMsFor": "c07d317111",
+  "fast-victorious.html isRealAttempt": "ab43f3110f",
+  "fast-victorious.html sessionComparePlayers": "abbf2f03dd",
+  "fast-victorious.html sessionAwardRound": "0163c7709e",
+  "fast-victorious.html sdMatchWinnerLine": "a097fd69fb",
+  "fast-victorious.html gradeRecitation": "d779c67e7c"
+ },
+ "imp": {
+  "impostor.html impScoreRound": "b9fbfbead7",
+  "impostor.html impStealAllowance": "ed3ccc87c0",
+  "impostor.html impClueError": "5a4bc1948c",
+  "impostor-rounds.js impSilenced": "3e3202419f",
+  "impostor-rounds.js impVoterIds": "3e3c335535"
+ },
+ "together": {
+  "teams.js match": "bf4d763ba2",
+  "late.js seat": "a8c63b0328",
+  "fast-victorious.html mpPickHeir": "435a476b86"
+ },
+ "review": {
+  "review.js rvPassed": "c969faa729",
+  "review.js rvApply": "0c00e1eb1a"
+ },
+ "badges": {
+  "backdrop.js count": "98927f825c",
+  "backdrop.js open": "2d153c7a36"
+ }
+}
