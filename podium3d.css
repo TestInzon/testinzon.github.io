@@ -51,6 +51,13 @@ body .p3-on#gameRecap:not([hidden]), .p3-on{ padding:0 !important; border:0 !imp
 .p3-flash{ position:absolute; inset:0; background:#FFF; opacity:0; pointer-events:none; }
 .p3-flash.on{ animation:p3Flash .7s ease-out both; }
 @keyframes p3Flash{ 0%{ opacity:.72; } 100%{ opacity:0; } }
+/* Impostor: which side won, and under the last picture how it happened */
+.p3-side{ height:clamp(340px, 68vh, 760px); }
+@media (max-width:699px){ .p3-side{ height:min(124vw, 64vh); } }
+.p3-head{ display:block; }
+.p3-how{ display:block; margin-top:.18em; font-family:var(--font-body, inherit); font-weight:800; font-size:clamp(1rem, .8rem + 1vw, 1.5rem); line-height:1.25; letter-spacing:0; color:#FFFDF4; -webkit-text-stroke:5px #101114; paint-order:stroke fill; }
+.p3-side[data-win="wolf"] .p3-one{ color:#FFB13A; }
+
 .p3-skip{ position:absolute; top:10px; right:10px; min-height:44px; margin:0; padding:0 16px; font:700 .9rem var(--font-body, inherit); color:#FFF; background:rgba(16,17,20,.72); border:2px solid rgba(255,255,255,.75); border-radius:999px; box-shadow:none; cursor:pointer; transition:opacity .25s ease; }
 .p3-skip:hover, .p3-skip:focus-visible{ background:#101114; }
 .p3-skip.off{ opacity:0; visibility:hidden; }

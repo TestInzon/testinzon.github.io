@@ -336,7 +336,7 @@ const LIFE = { study: [['tick', 0.35], ['train', 0.3], ['thunder', 0.35], ['tick
   train: [['whistle', 0.4], ['cups', 0.4], ['pass', 0.4], ['cups', 0.3]],
   camp: [['frog', 0.35], ['owl', 0.3], ['rustle', 0.4], ['splash', 0.4]],
   bridge: [['gull', 0.4], ['rails', 0.45], ['horn', 0.35], ['gull', 0.3]] };
-const CUES = ['whip', 'pencils', 'string', 'rise', 'cheeky', 'ending', 'boom', 'sneak'];   // the film's own, wherever it plays (tests/check-v23160.js: whatever play() names is here or in LIFE)
+const CUES = ['whip', 'pencils', 'string', 'rise', 'cheeky', 'ending', 'boom', 'sneak', 'win-wait', 'win-town', 'win-wolf', 'win-end'];   // the film's own, and the ending's (podium3d.js), wherever it plays (tests/check-v23160.js: whatever play() names is here or in LIFE)
 function play(n, g = 0.6, wait = 0) { const S = window.TPSfx; if (!S || !S.clip) return; const go = () => S.clip('i3-' + n, { gain: g }); if (wait) setTimeout(() => { if (F) go(); }, wait * 1000); else go(); }
 function amb(id, v = 0) { const S = window.TPSfx; if (S && S.amb) S.amb(id && v ? 'i3-bed-' + id : '', v, BED); bedOn = id; }
 const told = () => !!(window.ImpNarrator && ImpNarrator.speaking()); // the narrator is talking: the place steps back so every word is heard

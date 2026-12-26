@@ -64,20 +64,20 @@ const quietly = ms => new Promise(f => setTimeout(f, ms));
   const files = [].concat(fs.readdirSync(root).filter(f => /\.js$/.test(f)), ...["race-tracks", "impostor-3d", "vendor"].map(d => fs.readdirSync(path.join(root, d)).filter(f => /\.js$/.test(f)).map(f => d + "/" + f))), by = {};
   files.forEach(f => { for (const m of read(f).matchAll(/(?:^|[;\n])\s*(?:import|export)\s[^;'"]*?from\s*['"](\.[^'"?]+)(\?v=[\d.]+)?['"]/g)){ const t = path.posix.join(path.posix.dirname(f), m[1]); (by[t] = by[t] || []).push([f, m[2] || ""]); } });
   Object.keys(by).forEach(t => { const own = [...new Set(by[t].map(x => x[1]).filter(v => v))]; check(t + " is imported under one number", own.length < 2, by[t].map(x => x[0] + " " + x[1]).join(", ")); });
-  check("no address with a number that a merge left as X", !files.concat(pages).some(f => /\?v=2.515.0/.test(read(f))));
+  check("no address with a number that a merge left as X", !files.concat(pages).some(f => /\?v=X/.test(read(f))));
   // a release renumbers the pages, race3d.js AND the lists in the pages: one line left behind fetches that file twice, in the middle of a match
   const now = (/ahead\.js\?v=([\d.]+)/.exec(read("home.html")) || [])[1], behind = [];
   ["race3d.js"].concat(fs.readdirSync(root).filter(f => /\.html$/.test(f) && /importmap/.test(read(f)))).forEach(f => (read(f).match(/\.js\?v=2\.[\d.]+\d/g) || []).forEach(u => { if (u.split("=")[1] !== now) behind.push(f + " " + u); }));
   check("race3d.js and the pages' lists carry this release's number, every line", !!now && !behind.length, behind.join(", "));
   // without a number: only where the page's own list (importmap) gives it one
   const maps = {}; fs.readdirSync(root).filter(f => /\.html$/.test(f)).forEach(f => { const m = /<script type="importmap">([\s\S]*?)<\/script>/.exec(read(f)); if (m){ const i = JSON.parse(m[1]).imports; maps[f] = Object.keys(i).map(k => k.replace("./", "")); Object.keys(i).forEach(k => check(f + ": " + k + " in its list exists, with a number", there(i[k]) && i[k].startsWith(k + "?v="))); } });
-  const where = { "race-fly": ["fast-victorious.html"], "stamp-": ["stamp.html"], "mountain-": ["stamp.html"], "place-kit": ["stamp.html"], "house3d": ["house.html", "home.html"], "house-show3d": ["house.html"], "homes3d": ["house.html", "home.html"], "garages3d": ["house.html", "home.html"], "impostor-3d/": ["impostor.html"], "podium3d-impostor": ["impostor.html"] };
+  const where = { "race-fly": ["fast-victorious.html"], "stamp-": ["stamp.html"], "mountain-": ["stamp.html"], "place-kit": ["stamp.html"], "house3d": ["house.html", "home.html"], "house-show3d": ["house.html"], "homes3d": ["house.html", "home.html"], "garages3d": ["house.html", "home.html"], "impostor-3d/": ["impostor.html"], "podium3d-impostor": ["impostor.html"], "podium3d-side": ["impostor.html"] };
   Object.keys(by).filter(t => !/^vendor\//.test(t)).forEach(t => by[t].filter(x => !x[1]).forEach(([f]) => { const w = Object.keys(where).filter(k => f.startsWith(k))[0]; check(f + " imports " + t + " without a number: its page gives it one", w && where[w].every(p => (maps[p] || []).includes(t)), w ? where[w].join() : "add the page here"); }));
   // every page is walked as a browser does it: its scripts, whatever they load later, each name looked up in the page's own list
   // (26 Dec 2026: Home got the garage without the list, so it fetched the characters and the vehicles twice)
   const say = /(?:^|[;\n])\s*(?:import|export)\s[^;'"]*?from\s*['"](\.[^'"?]+)(\?v=[\d.]+)?['"]|\bimport\(\s*['"](\.[^'"?]+\.js)(\?v=[\d.]+)?['"]\s*(\+)?/g;
   // asked for by nobody there: the garage only takes the cars out of race3d.js, never its flights; the podium opens Impostor's stage for Impostor alone
-  const never = { "race-fly.js": ["home.html", "house.html"], "podium3d-impostor.js": ["fast-victorious.html", "stamp.html"] };
+  const never = { "race-fly.js": ["home.html", "house.html"], "podium3d-impostor.js": ["fast-victorious.html", "stamp.html"], "podium3d-side.js": ["fast-victorious.html", "stamp.html"] };
   let walked = 0; fs.readdirSync(root).filter(f => /\.html$/.test(f)).forEach(page => {
     const html = read(page).replace(/<!--[\s\S]*?-->/g, ""), m = /<script type="importmap">([\s\S]*?)<\/script>/.exec(html), list = m ? JSON.parse(m[1]).imports : {}, at = {}, todo = [], seen = new Set();
     const go = (u, from) => { const [f, v] = u.split("?v="); if (!there(f) || (never[f] || []).includes(page)) return; (at[f] = at[f] || {})[v || "no number"] = from; if (!seen.has(u)){ seen.add(u); todo.push([f, v || ""]); } };

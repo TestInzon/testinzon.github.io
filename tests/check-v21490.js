@@ -58,7 +58,7 @@ const files = fs.readdirSync(path.join(root, "impostor-3d")).filter(f => /\.js$/
   { const size = id => { const b = fs.readFileSync(path.join(root, "assets/places", id + ".webp")), k = b.toString("latin1", 12, 16); return k === "VP8 " ? [b.readUInt16LE(26) & 16383, b.readUInt16LE(28) & 16383].join("x") : k; }, sum = ids.map(id => require("crypto").createHash("md5").update(fs.readFileSync(path.join(root, "assets/places", id + ".webp"))).digest("hex"));
     check("the pictures of the vote are one size and seven different ones", ids.every(id => size(id) === "640x360") && new Set(sum).size === ids.length); }
   check("both words of the vote, EN and KO", ["ask", "voted", "votes"].every(k => new RegExp('"imp3d\\.' + k + '":\\s*\\{ en: "[^"]+", ko: "[^"]*[가-힣]').test(app)));
-  const clips = [...new Set([...game.matchAll(/play\('([\w-]+)'/g)].map(m => m[1]).concat([...game.match(/const LIFE = [\s\S]*? \};/)[0].matchAll(/\['([\w-]+)'/g)].map(m => m[1])))];
+  const clips = [...new Set([...game.matchAll(/play\('([\w-]+)'/g)].map(m => m[1]).concat([...game.match(/const LIFE = [\s\S]*? \};/)[0].matchAll(/\['([\w-]+)'/g)].map(m => m[1])).concat([...fs.readFileSync(path.join(root, "podium3d.js"), "utf8").matchAll(/"i3-([\w-]+)"/g)].map(m => m[1])))];
   check("every sound it plays has its file (" + clips.length + ")", clips.length > 12 && clips.every(c => fs.existsSync(path.join(root, "assets/sfx/i3-" + c + ".mp3"))));
   check("no sound lies there unused", fs.readdirSync(path.join(root, "assets/sfx")).filter(f => /^i3-/.test(f) && !/^i3-bed-/.test(f)).every(f => clips.includes(f.slice(3, -4))));
 
@@ -75,7 +75,7 @@ const files = fs.readdirSync(path.join(root, "impostor-3d")).filter(f => /\.js$/
     check("whoever left the game is gone at once, to the end, but for a scene about them", ["write", "debate", "choose", "hunt", "after"].every(k => who({ phase: "debate", day: 1 }, at(k), 10, ["c"]) === "c") && who({ phase: "reveal", day: 1 }, at("clue", { seat: 2 }), 10, ["c"]) === "" && who({ phase: "vote", day: 1, out: { c: { day: 1, left: true, role: "impostor" } } }, at("choose")) === "c");
     check("asked before every picture, never only when the room sends something", /empty = out\(t\);/.test(game) && (game.match(/F\.gone\.add/g) || []).length === 1 && !/F\.gone\.clear\(\)/.test(game.replace(/function out\(t\)[^\n]*/, ""))); }
   { const b = fs.readFileSync(path.join(__dirname, "..", "impostor-3d/place-bridge.js"), "utf8"), pod = fs.readFileSync(path.join(__dirname, "..", "podium3d-impostor.js"), "utf8");
-    check("the bridge: nobody leaves over the edge, no open edge on the podium (the high fence: check-v24120-places.js)", /exit: 1,/.test(b) && /\bapron\(\) \{/.test(b) && /if \(p\.apron\) p\.group\.add\(p\.apron\(\)\)/.test(pod) && /room\.exit && lv/.test(film)); }
+    check("the bridge: nobody leaves over the edge, no open edge on the podium (the high fence: check-v24120-places.js)", /exit: 1,/.test(b) && /\bapron\(\) \{/.test(b) && /paving = p\.apron \? p\.apron\(\) : null; if \(paving\) p\.group\.add\(paving\)/.test(pod) && /room\.exit && lv/.test(film)); }
   check("one picture at a time: the last place is thrown away before the next is made", /if \(F\) \{ F\.dispose\(true\); F = null; \}/.test(game));
   check("leaving the room frees it all", /if \(!k\) \{ roundKey = [^}]*rest\(\); \}/.test(game));
   check("less movement when asked for: no ride, no clash, still words", /tied && !still\(\)/.test(game) && /show\(t, \{ still: still\(\)/.test(game) && /prefers-reduced-motion/.test(css));

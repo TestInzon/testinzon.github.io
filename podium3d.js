@@ -19,9 +19,17 @@
 if (typeof document === "undefined" || !document.createElement) return;
 var V = (function(){ var s = document.currentScript, m = s && /\?v=[\d.]+/.exec(s.src || ""); return m ? m[0] : ""; })();
 var CROWD = 700, ONE = 3000, PHOTO = 4400;   // the same marks as in podium3d-scene.js
+/* Impostor: when each shot of its ending begins, in ms (podium3d-side.js). Two bars to four in its music, 144 beats a minute:
+   every cut falls on a bar (tools/win-music.py). first: they are there; the last picture is held as long as anybody looks. */
+var BAR = 5000 / 3;
+function beats(win){
+  var T = { open: 0, walk: 2600, wait: 5200, first: 7200 }, at = function(n){ return Math.round(T.first + n * BAR); };
+  T.behind = at(2); T.faces = at(3); if (win === "wolf"){ T.bow = at(5); T.party = at(6); T.one = at(8); T.photo = at(9); } else { T.party = at(5); T.one = at(7); T.photo = at(8); }
+  return T;
+}
 var TX = {
-  en: { p1: "1st place", p2: "2nd place", p3: "3rd place", w1: "Winner", w1s: "Winners", t1: "Winning team", soon: "And the winner is…", skip: "Skip", one: "We are one", alt: "Winner podium", and: " & ", more: "+{n}" },
-  ko: { p1: "1위", p2: "2위", p3: "3위", w1: "우승", w1s: "공동 우승", t1: "우승 팀", soon: "우승자는 바로…", skip: "건너뛰기", one: "우리는 하나", alt: "시상대", and: " & ", more: "외 {n}명" }
+  en: { p1: "1st place", p2: "2nd place", p3: "3rd place", w1: "Winner", w1s: "Winners", t1: "Winning team", soon: "And the winner is…", skip: "Skip", one: "We are one", alt: "Winner podium", town: "The civilians win!", wolf: "The impostor wins!", wolves: "The impostors win!", caught: "Together, they found the truth.", back: "Caught, and still one step ahead.", hidden: "Nobody saw it coming.", side: "How it ended", dark: "And the winners are…", and: " & ", more: "+{n}" },
+  ko: { p1: "1위", p2: "2위", p3: "3위", w1: "우승", w1s: "공동 우승", t1: "우승 팀", soon: "우승자는 바로…", skip: "건너뛰기", one: "우리는 하나", alt: "시상대", town: "시민의 승리!", wolf: "임포스터의 승리!", wolves: "임포스터의 승리!", caught: "함께 진실을 찾아냈어요.", back: "잡혔지만 한 수 위였어요.", hidden: "아무도 눈치채지 못했어요.", side: "라운드의 끝", dark: "승리한 쪽은 바로…", and: " & ", more: "외 {n}명" }
 };
 function lang(){ try { return RRG.langPref() === "ko" ? "ko" : "en"; } catch(e){ return "en"; } }
 function t(k){ return TX[lang()][k]; }
@@ -92,12 +100,12 @@ function open(host, o){
   if (now && now.key === o.key && now.host === host) return now;
   close();
   if (!ok() || !host) return null;
-  var S = now = { key: o.key, host: host, o: o, shift: 0, dead: false, heard: {}, calm: calm() || !!o.still, first: o.at[1], frames: 0, slow: 0 };
+  var S = now = { key: o.key, host: host, o: o, shift: 0, dead: false, heard: {}, calm: calm() || !!o.still, first: o.at[1], one: o.side ? o.side.beats.one : o.at[1] + ONE, photo: o.side ? o.side.beats.photo : o.at[1] + PHOTO, frames: 0, slow: 0 };
   var n = o.order.length;
   host.classList.add("p3-on");
   var box = S.box = el("p3" + (S.calm ? " p3-calm" : ""), host); box.setAttribute("data-place", o.place);
-  S.view = el("p3-view", box); S.view.setAttribute("role", "img"); S.label = function(){ S.view.setAttribute("aria-label", t("alt") + ": " + o.groups.map(function(g){ return t("p" + g.place) + " " + (o.team && o.teamName ? o.teamName(g) : g.ids.map(function(id){ return o.people[id].name + (RRG.isBot(id) ? " (" + RRG.t("sd.botSign") + ")" : ""); }).join(", ")); }).join("; ")); };
-  S.curtain = el("p3-curtain", box); S.curtain.setAttribute("aria-hidden", "true"); el("p3-soon", S.curtain, t("soon"));
+  S.view = el("p3-view", box); S.view.setAttribute("role", "img"); S.label = function(){ if (o.side){ S.view.setAttribute("aria-label", t(o.side.head) + " " + t(o.side.how) + " " + o.side.won.map(function(id){ return o.people[id].name; }).join(", ")); return; } S.view.setAttribute("aria-label", t("alt") + ": " + o.groups.map(function(g){ return t("p" + g.place) + " " + (o.team && o.teamName ? o.teamName(g) : g.ids.map(function(id){ return o.people[id].name + (RRG.isBot(id) ? " (" + RRG.t("sd.botSign") + ")" : ""); }).join(", ")); }).join("; ")); };
+  S.curtain = el("p3-curtain", box); S.curtain.setAttribute("aria-hidden", "true"); el("p3-soon", S.curtain, t(o.side ? "dark" : "soon")); if (o.side) box.classList.add("p3-side");
   S.tags = el("p3-tags", box); S.tags.setAttribute("aria-hidden", "true"); S.tag = {};
   o.order.forEach(function(id){ var p = o.people[id], q = el("p3-tag" + (p.me ? " me" : ""), S.tags); q.innerHTML = label(o, id); S.tag[id] = q; });
   S.cap = el("p3-cap", box); S.cap.setAttribute("aria-hidden", "true"); S.one = el("p3-one", box); S.one.setAttribute("aria-hidden", "true");
@@ -105,22 +113,12 @@ function open(host, o){
   if (!S.calm){ S.skip = el("p3-skip", box, t("skip"), "button"); S.skip.type = "button"; S.skip.addEventListener("click", function(){ skip(); }); }
   S.lang = lang(); S.label();
   /* one device's own clock (Impostor, whose film ends at its own moment on each): it starts with the first picture */
-  if (o.local){ S.t0 = 0; o.clock = function(){ return S.t0 ? performance.now() - S.t0 : 0; }; S.wait = performance.now() + 9000; }
+  if (o.local){ S.t0 = 0; o.clock = function(){ return S.t0 ? performance.now() - S.t0 : 0; }; S.wait = performance.now() + 20000; }
   var born = o.clock(), slim = lite();
   // too late for the winner's own moment: the flat podium takes over
   S.until = S.calm ? 1e12 : Math.max(S.first - 900, born + 1600);
-  Promise.all([load(), o.set ? import("./podium3d-impostor.js" + V).then(function(X){ return X.ready(o.set.place).then(function(){ return X; }); }) : null]).then(function(got){
-    var m = got[0], X = got[1], set = X && X.has(o.set.place) ? o.set.place : ""; // its file never came: the fair's own stage
-    if (S.dead) return null;
-    return TPGL.quiet(6000).then(function(free){
-    if (S.dead) return null;
-    if (!free){ flat(S); return null; }   // the chip hangs: the drawn podium
-    var d = detail(n), rect = S.view.getBoundingClientRect();
-    return m[0].make({ groups: o.groups, others: o.others, order: o.order, people: o.people, team: o.team, sched: { revealAt: o.at }, place: set ? X.room(set, o.set.day) : m[1].PLACES[o.place] || m[1].PLACES.festival, dress: set ? function(c){ X.dress(c, set, slim); } : null, gone: function(){ return S.dead; },
-      character: function(id, c){ c.detail = d; return m[2].loadCharacter(id, c); }, lite: slim, calm: S.calm, narrow: rect.width < rect.height * 1.2, sign: o.sign,
-      cars: o.order.map(function(id){ return { id: o.people[id].avatarId, ride: typeof avatarRide === "function" ? avatarRide(o.people[id]) : "", paint: typeof avatarPaint === "function" ? avatarPaint(o.people[id]) : "" }; }), epoch: 0 });
-    });
-  }).then(function(scene){
+  var make = o.side ? side : steps;
+  make(S, slim, n).then(function(scene){
     if (!scene) return;
     if (S.dead){ scene.dispose(); return; }
     // The chip gets its instructions ready by itself; the page stays alive meanwhile, behind the curtain (v2.424.0)
@@ -128,13 +126,50 @@ function open(host, o){
     return new Promise(function(go){ (function look(){ if (S.dead || scene.compiled() || performance.now() > end) go(); else setTimeout(look, 30); })(); }).then(function(){
       if (S.dead){ scene.dispose(); return; }
       if (!scene.compiled()){ scene.dispose(); flat(S); return; }
-      S.scene = scene; S.view.appendChild(scene.canvas); size(S);
-      if (!S.raf) loop(S);
+      return Promise.resolve(scene.ahead && !S.calm ? scene.ahead(S.view.clientWidth, S.view.clientHeight) : 0).then(function(){
+        if (S.dead){ scene.dispose(); return; }
+        S.scene = scene; S.view.appendChild(scene.canvas); size(S);
+        if (!S.raf) loop(S);
+      });
     });
   }).catch(function(e){ if (window.console && console.warn) console.warn("podium3d", e); flat(S); });
   if (window.ResizeObserver){ S.ro = new ResizeObserver(function(){ size(S); }); S.ro.observe(S.view); }
   loop(S);
   return S;
+}
+/* the places on steps: Fast & Victorious and Stamp the Word */
+function steps(S, slim, n){
+  var o = S.o, rect = S.view.getBoundingClientRect();
+  return load().then(function(m){
+    if (S.dead) return null;
+    return TPGL.quiet(6000).then(function(free){
+      if (S.dead) return null;
+      if (!free){ flat(S); return null; }   // the chip hangs: the drawn podium
+      var d = detail(n);
+      return m[0].make({ groups: o.groups, others: o.others, order: o.order, people: o.people, team: o.team, sched: { revealAt: o.at }, place: m[1].PLACES[o.place] || m[1].PLACES.festival, gone: function(){ return S.dead; },
+        character: function(id, c){ c.detail = d; return m[2].loadCharacter(id, c); }, lite: slim, calm: S.calm, narrow: rect.width < rect.height * 1.2, sign: o.sign,
+        cars: o.order.map(function(id){ return { id: o.people[id].avatarId, ride: typeof avatarRide === "function" ? avatarRide(o.people[id]) : "", paint: typeof avatarPaint === "function" ? avatarPaint(o.people[id]) : "" }; }), epoch: 0 });
+    });
+  });
+}
+/* Impostor: the side that won, as one. In the place that was voted for, or not at all: another place never stands in for it
+   (once the fair's stage did, without a word, when the place's file was late). S.why says what went wrong, for the checks. */
+function side(S, slim, n){
+  var o = S.o, d = o.side, rect = S.view.getBoundingClientRect(), get = function(f, k){ return import(f + V).catch(function(e){ if (k > 2 || S.dead) throw e; return new Promise(function(go){ setTimeout(go, 700 * (k + 1)); }).then(function(){ return get(f, k + 1); }); }); };
+  return Promise.all([get("./podium3d-side.js", 0), get("./podium3d-impostor.js", 0), get("./characters3d.js", 0)]).then(function(m){
+    return m[1].ready(d.place).then(function(here){
+      if (S.dead) return null;
+      if (!here){ S.why = "no place"; throw new Error("the place " + d.place + " is not here"); }
+      // the film's last pictures first: it stands still while this is being made. A slow chip gets a second chance, with the simple scene
+      return TPGL.quiet(6000).then(function(free){ if (free || S.dead) return free; slim = true; return TPGL.quiet(9000); });
+    }).then(function(free){
+      if (S.dead || free === null) return null;
+      if (!free){ S.why = "the chip hangs"; flat(S); return null; }
+      S.box.setAttribute("data-place", d.place);
+      return m[0].make({ win: d.win, won: d.won, lost: d.lost, beats: d.beats, order: o.order, people: o.people, place: m[1].room(d.place), dress: function(c){ m[1].dress(c, d.place, slim); }, gone: function(){ return S.dead; },
+        character: function(id, c){ if (slim || n > 6 && c.detail !== "full" || window.innerWidth < 700 && n > 4) c.detail = "light"; return m[2].loadCharacter(id, c); }, lite: slim, calm: S.calm, narrow: rect.width < rect.height * 1.05 });
+    });
+  });
 }
 function size(S){
   if (!S.scene || S.dead) return;
@@ -154,19 +189,20 @@ function loop(S){
 }
 function frame(S, at){
   var e = time(S), o = S.o;
-  if (S.lang !== lang()){ S.lang = lang(); S.label(); S.capKey = ""; S.curtain.firstChild.textContent = t("soon"); if (S.skip) S.skip.textContent = t("skip"); }
+  if (S.lang !== lang()){ S.lang = lang(); S.label(); S.capKey = ""; S.curtain.firstChild.textContent = t(o.side ? "dark" : "soon"); if (S.skip) S.skip.textContent = t("skip"); }
   if (!S.scene){ if (!S.near && (o.local ? at > S.wait : e > S.until) && !S.skipped && !Podium3D.keep) flat(S); else words(S, e); return; }
   if (o.local && !S.t0) S.t0 = at;
   if (!S.shown){ S.shown = true; S.box.classList.add("p3-ready"); S.lastAt = 0; }
   // the results page is gone (back in the lobby): nothing to draw, and soon nothing to keep
   if (S.host.offsetParent === null) { S.lastAt = 0; S.gone = S.gone || at; if (at - S.gone > 2500) close(); return; }
   S.gone = 0;
-  if (S.calm){ var still = e >= S.first + ONE ? "one" : "podium"; if (S.still !== still){ S.still = still; S.scene.draw(e); } }
+  if (S.calm){ var still = e >= S.one ? "one" : "podium"; if (S.still !== still){ S.still = still; S.scene.draw(e); } }
   else S.scene.draw(e);
   words(S, e); if (!S.calm) sounds(S, e); pace(S, at);
 }
 /* the names, in the page's own letters: crisp on every screen, right in both languages */
 function words(S, e){
+  if (S.o.side){ sideWords(S, e); return; }
   var o = S.o, one = e >= S.first + ONE + (S.calm ? 0 : 700), g = null;
   if (S.calm) S.box.classList.toggle("p3-all", !one);
   o.groups.forEach(function(x){ if (e >= o.at[x.place] + (x.place === 1 ? 170 : 0) && (!g || x.place < g.place)) g = x; });
@@ -197,7 +233,26 @@ function words(S, e){
   });
   if (!S.calm && !S.flashed && e >= S.first + PHOTO){ S.flashed = true; if (e < S.first + PHOTO + 400){ S.flash.classList.add("on"); if (S.skip) S.skip.classList.add("off"); } else if (S.skip) S.skip.classList.add("off"); }
 }
+/* Impostor: which side won, when it is there and once more under the last picture, with how it happened. Everybody's name
+   stands over their head in that picture, and nowhere before it: nobody is picked out. */
+function sideWords(S, e){
+  var d = S.o.side, key = S.calm ? (e >= S.one ? "end" : "won") : e >= S.photo - 250 ? "end" : e >= S.first + 260 && e < d.beats.behind - 150 ? "won" : "", id = key + S.lang;
+  if (S.wordKey !== id){
+    S.wordKey = id; S.box.setAttribute("data-win", d.win); S.one.textContent = ""; S.one.classList.toggle("on", !!key);
+    if (key){ el("p3-head", S.one, t(d.head)); if (key === "end") el("p3-how", S.one, t(d.how)); }
+  }
+  if (!S.scene) return;
+  var tags = key === "end"; S.scene.heads().forEach(function(h){ var q = S.tag[h.id]; if (!q) return; var on = tags && h.on; if (q._on !== on){ q._on = on; q.classList.toggle("on", on); } if (on) q.style.transform = "translate(-50%,-100%) translate(" + h.x.toFixed(1) + "px," + Math.max(18, h.y).toFixed(1) + "px)"; });
+  if (S.skip && !S.skipOff && e >= S.photo){ S.skipOff = true; S.skip.classList.add("off"); }
+}
+function sideSounds(S, e){
+  var d = S.o.side, T = d.beats;
+  function cue(k, at, name, gain, late){ if (S.heard[k] || e < at) return; S.heard[k] = true; if (e - at < (late || 400)) clip(name, gain, (e - at) / 1000); }
+  cue("wait", T.first - 5400, "i3-win-wait", .8, 3000);
+  cue("win", T.first, d.win === "wolf" ? "i3-win-wolf" : "i3-win-town", .9, 6000);
+}
 function sounds(S, e){
+  if (S.o.side){ sideSounds(S, e); return; }
   var o = S.o, f = S.first, v = o.loud || 1;
   function cue(k, at, fn){ if (S.heard[k] || e < at) return; S.heard[k] = true; if (e - at < 400) fn((e - at) / 1000); }
   if (o.sounds){
@@ -218,13 +273,14 @@ function pace(S, at){
   if (Podium3D.keep) return;
   if (avg > 48 && !S.lighter){ S.lighter = 1; S.scene.lighter(); }
   else if (avg > 60 && S.lighter === 1){ S.lighter = 2; S.scene.lighter(); }
-  else if (avg > 170 && S.lighter){ if (time(S) < S.first - 300) flat(S); else S.weak = true; }
+  else if (avg > 170 && S.lighter){ if (S.o.side) { S.weak = true; skip(); } else if (time(S) < S.first - 300) flat(S); else S.weak = true; }   // Impostor: straight to everybody together
 }
 function skip(){
   var S = now; if (!S || S.dead || S.skipped) return;
-  S.skipped = true; S.shift = Math.max(0, S.first + PHOTO + 60 - S.o.clock());
-  var T = sfx(); if (T && T.stopClip) try { T.stopClip("roll"); } catch(e){}
-  ["roll", "p2", "p3", "win"].forEach(function(k){ S.heard[k] = true; });
+  S.skipped = true; S.shift = Math.max(0, S.photo + 60 - S.o.clock());
+  var T = sfx(); if (T && T.stopClip) try { T.stopClip("roll"); if (S.o.side) ["i3-win-wait", "i3-win-town", "i3-win-wolf"].forEach(function(n){ T.stopClip(n); }); } catch(e){}
+  if (S.o.side) clip("i3-win-end", .9);   // the last chord alone
+  ["roll", "p2", "p3", "wait", "win"].forEach(function(k){ S.heard[k] = true; });
   S.flashed = true; S.heard.photo = true; if (S.skip) S.skip.classList.add("off");
   if (S.o.onSkip) S.o.onSkip();
 }
@@ -253,19 +309,20 @@ function recap(host, plan, x){
     others: bySeat(plan.groups.filter(function(g){ return g.place > 3; }).reduce(function(a, g){ return a.concat(g.rows); }, [])),
     order: order, people: people, at: plan.sched.revealAt, clock: function(){ return x.now() - plan.startAt; }, place: x.place, team: !!plan.teams, teamName: x.teamName, sign: x.sign || "", sounds: x.sounds, onSkip: x.onSkip, onFlat: x.onFlat });
 }
-/* Impostor: the end of a round. rows: [{ id, name, avatarId, me, points }] in the
-   order of the seats. Points alone decide the steps; level points share one.
-   Whoever has none claps with everyone, and all stand in the group picture. */
+/* Impostor: the end of a round (podium3d-side.js). No points and no ranks: one side has won, and all of it stands together.
+   x: { key, win: "town" or "wolf", how: "caught", "back" (caught, but the word was guessed) or "hidden", place,
+        rows: [{ id, name, avatarId, look, me, won }] in the order of the seats, onEnd } */
 function round(host, x){
-  var got = x.rows.map(function(r){ return r.points; }).filter(function(p, i, a){ return p > 0 && a.indexOf(p) === i; }).sort(function(a, b){ return b - a; }).slice(0, 3);
-  if (x.rows.length < 2 || !got.length) return null;
-  var ids = function(rows){ return rows.map(function(r){ return r.id; }); }, people = {}, places = got.map(function(p, i){ return i + 1; });
-  x.rows.forEach(function(r){ people[r.id] = { name: r.name, avatarId: r.avatarId, look: r.look || null, me: r.me }; });
-  return open(host, { key: x.key, groups: got.map(function(p, i){ return { place: i + 1, ids: ids(x.rows.filter(function(r){ return r.points === p; })), total: x.total(p) }; }),
-    others: ids(x.rows.filter(function(r){ return got.indexOf(r.points) < 0; })), order: ids(x.rows), people: people, at: RRG.podiumAt(places), clock: function(){ return 0; }, local: true, set: { place: x.place, day: x.day }, place: "round",
-    still: !!(window.Imp3D && Imp3D.level === 0) && !Podium3D.keep, sounds: true, loud: .7, onFlat: x.onEnd, onSkip: function(){} });
+  var won = x.rows.filter(function(r){ return r.won; }), lost = x.rows.filter(function(r){ return !r.won; }), ids = function(l){ return l.map(function(r){ return r.id; }); };
+  if (x.rows.length < 2 || !won.length || !x.place) return null;
+  var people = {}, T = beats(x.win); x.rows.forEach(function(r){ people[r.id] = { name: r.name, avatarId: r.avatarId, look: r.look || null, me: r.me }; });
+  return open(host, { key: x.key, groups: [{ place: 1, ids: ids(won) }], others: ids(lost), order: ids(x.rows), people: people, at: { 1: T.first }, clock: function(){ return 0; }, local: true, place: x.place,
+    side: { win: x.win, how: x.how, head: x.win === "town" ? "town" : won.length > 1 ? "wolves" : "wolf", won: ids(won), lost: ids(lost), beats: T, place: x.place },
+    still: !!(window.Imp3D && Imp3D.level === 0) && !Podium3D.keep, sounds: true, onFlat: x.onEnd, onSkip: function(){} });
 }
+/* how long it takes until everybody stands together, for what has to wait for that (achievements) */
+function lasts(win){ return beats(win).photo + 2600; }
 setInterval(warmRoom, 1500);
 /* keep: for tests on a computer without a graphics chip (?3d=always, as in race3d.js) */
-var Podium3D = window.Podium3D = { recap: recap, ok: ok, warm: warm, round: round, open: open, close: close, skip: skip, active: function(){ return !!now; }, building: function(){ return !!now && !now.shown; }, state: function(){ return now; }, keep: /[?&]3d=always/.test(location.search), text: TX };
+var Podium3D = window.Podium3D = { recap: recap, ok: ok, warm: warm, round: round, lasts: lasts, beats: beats, open: open, close: close, skip: skip, active: function(){ return !!now; }, building: function(){ return !!now && !now.shown; }, state: function(){ return now; }, keep: /[?&]3d=always/.test(location.search), text: TX };
 })();

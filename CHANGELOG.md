@@ -14,6 +14,35 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.521.0] — 26 December 2026 — Impostor ends on a film: the side that won, as one
+
+### The ending (the owner, 27 Dec: "more dramatic, triumphant, and longer", "none of the different scenes")
+- Until now: one camera in front of three steps, about three seconds after the winner. Now a film of eight or nine
+  shots with cuts, thirteen to fifteen seconds after they are there: the place from outside, through the crowd to the
+  empty stage, the wait, they are there, the crowd seen from behind them, along the faces, (a bow,) the whole place
+  celebrating, everybody together. In all seven places, each with its own views.
+- No points and no ranks on it ("there are no points between civilians, it's a game where either the impostors win or
+  the civilians win"): the whole side stands on one stage, in the same light, equally long. Then both sides together.
+- The civilians win: it is still dark, all of them leap up, and the morning breaks. Whoever was voted out or
+  silenced is back. The impostors win: it stays night, a curtain opens, and the town has to laugh.
+- It says which side won: "The civilians win!", "The impostor wins!", "The impostors win!", and under the last picture
+  how. Fast & Victorious and Stamp the Word keep "We are one".
+- Trumpets, horns, drums, choir and crowd of its own (`tools/win-music.py`, recordings under CC0, no credit needed).
+  Every cut falls on a bar.
+- Townsfolk from the round's film, haze, a soft background in the close shots, fireworks, lanterns and balloons.
+- Skip stays, for each player alone. The results and Ready never wait. Less movement: two still pictures.
+
+### Fixed with it
+- When a place's file came late, the fair's stage stood there instead, without a word. Now it is asked for again, and
+  no other place ever stands in. A slow graphics chip gets a second try with the simple scene.
+- Achievements wait until the last picture has been seen.
+
+### New files
+- `podium3d-side.js` (the ending), `podium3d-show.js` (shots, fireworks, lanterns, smoke), `tests/check-v2-side.js`;
+  `tests/flights.mjs podium` flies all of it.
+
+---
+
 ## 🎨 [2.520.0] — 2026-12-27 AEDT — Necklaces, scarves, bow ties and hats sit where they belong
 
 - **Asked by:** the owner, 26 Dec 2026: "finn's hat here is clipping through

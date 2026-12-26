@@ -213,7 +213,7 @@
     if (!room || room.status !== "lobby") return;
     if (window.Imp3D && Imp3D.ahead) Imp3D.ahead(room);
     if (window.ImpNarrator && ImpNarrator.ahead) ImpNarrator.ahead(room);
-    badges("impostor"); podium(faces(room)); if (window.Podium3D && Podium3D.ok()) worn(room); once("podium", function(){ if (window.Podium3D && Podium3D.ok()) add(function(){ return imports("podium3d-impostor.js" + VER, map); }); });
+    badges("impostor"); podium(faces(room)); if (window.Podium3D && Podium3D.ok()) worn(room); once("podium", function(){ if (window.Podium3D && Podium3D.ok()) add(function(){ return imports("podium3d-impostor.js" + VER, map).then(function(){ return imports("podium3d-side.js" + VER, map); }); }); });
   }
   function readMap(){ var e = document.querySelector('script[type="importmap"]'), map = {}; if (e) try { var q = JSON.parse(e.textContent).imports; Object.keys(q).forEach(function(k){ map[full(k)] = full(q[k]); }); } catch(x){} return map; }
   function roomNow(){ return typeof impState !== "undefined" ? impState.room : mpState.active ? mpState.room : window.TPAlone ? TPAlone.crowd() : null; }

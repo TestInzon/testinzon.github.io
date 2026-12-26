@@ -40,7 +40,7 @@ function bridge(kit) {
   // gulls in the air, one on the wires
   const gulls = flock(g, kit.light ? 6 : 10, { col: '#f4f6fa', wing: '#c4ccd8', beak: '#e8903a', k: 1.25, glide: 1, beat: 6 }), gull = put('gull', 6.0, F0 + 3.99, 8.38), head = put('gullhead', 0.22, 0.40, 0, gull); gull.rotation.y = 2.2; gull.scale.setScalar(1.1);
   const who = [], folk = WALK.slice(0, kit.light ? 5 : 6).map(([k, o, a, inside, b, side, laps, from]) => { const p = person(kit, k, o); g.add(p.g); who.push(p); return walk(p, way(W.roads, a, inside, b, side, F0), LAP / laps, from); }), feet = shades(who); g.add(feet.mesh);
-  return { group: g, wall: 7.4, floor: F0, broll: BROLL, far: 1100, exit: 1, cull: w.cull, clear() { w.clear(); gull.visible = false; },
+  return { group: g, wall: 7.4, floor: F0, broll: BROLL, far: 1100, exit: 1, cull: w.cull, clear(how = 1) { w.clear(how); gull.visible = how !== 1; },
     apron() { const m = new THREE.InstancedMesh(shape(Q, ['paving']), PROP, 60), o = new THREE.Object3D(); for (let i = 0; i < 60; i++) { o.position.set(-27 + (i % 10) * 6, F0 - 0.012, 12 + Math.floor(i / 10) * 6.08); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } m.frustumCulled = false; return m; }, // for the winners' stage the paving runs on towards the camera, so nobody ever stands by an open edge
     light: { sky: '#94a0ee', ground: '#5f5a70', amb: 1.0, key: '#ffcf8a', keyK: 34, moon: '#a9b8ff', moonK: 1.15, moonAt: [5, 9, -9], fog: ['#4a4a86', 60, 900], rim: '#b9c6ff', bg: '#363c84' }, day: { sky: '#eaf4ff', ground: '#c0b8ac', amb: 1.5, moon: '#ffecc4', moonK: 2.4, at: [-10, 12, 7.5], fog: '#cfe3ee', bg: '#a6d6f1', lamp: 0.25 },
     update(t, o) {

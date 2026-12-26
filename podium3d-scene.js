@@ -14,7 +14,8 @@
        one group picture, side by side in the order of their seats. */
 import { THREE, TAU, HP, P, merge, slab, box, ball, cyl, paint, glow, tex, soft, beam, rnd, clamp, lerp, ease, easeOut, back, clearOf } from './podium3d-kit.js?v=2';
 
-const GAP = 1.62, RISE = 0.5, BENCH = 0.85, HEIGHTS = { 1: 2.05, 2: 1.4, 3: 0.95 };
+export const RISE = 0.5, BENCH = 0.85;
+const GAP = 1.62, HEIGHTS = { 1: 2.05, 2: 1.4, 3: 0.95 };
 const TOP = { 1: '#ffd65c', 2: '#e3ebf5', 3: '#eba873' }, SIDE = { 1: '#e39a00', 2: '#93a4ba', 3: '#a85c2c' };
 
 /* ---------- where everybody stands ---------- */
@@ -27,10 +28,10 @@ function stagger(lens) {
 }
 /* The chip's instructions are ready, and all it knows about them is asked now, while it answers: whatever shows only later
    (rain outside a window) would ask at its first picture, and a chip that is stuck by then would hold the whole page */
-const asked = all => { all = all || []; if (!all.every(p => p.isReady())) return false; for (const p of all) { p.getUniforms(); p.getAttributes(); } return true; };
-export function plan(groups, others, team, narrow, order) {
+export const asked = all => { all = all || []; if (!all.every(p => p.isReady())) return false; for (const p of all) { p.getUniforms(); p.getAttributes(); } return true; };
+export function plan(groups, others, team, narrow, order, most = 5) { // most: how many side by side before a second row begins
   const steps = [], spots = {};
-  const size = n => { const cols = n <= 5 ? n : Math.ceil(n / 2), rows = n <= 5 ? 1 : 2; return { cols, rows, w: Math.max(2.5, cols * GAP + 0.75), d: rows === 1 ? 2.3 : 3.9 }; };
+  const size = n => { const cols = n <= most ? n : Math.ceil(n / 2), rows = n <= most ? 1 : 2; return { cols, rows, w: Math.max(2.5, cols * GAP + 0.75), d: rows === 1 ? 2.3 : 3.9 }; };
   const find = p => groups.filter(g => g.place === p)[0];
   const one = find(1), s1 = size(one ? one.ids.length : 1);
   const add = (g, x, z, s) => {
@@ -49,7 +50,7 @@ export function plan(groups, others, team, narrow, order) {
   for (const s of steps) { x0 = Math.min(x0, s.x - s.w / 2); x1 = Math.max(x1, s.x + s.w / 2); front = Math.max(front, s.z + s.d / 2); }
   others.forEach((id, i) => { const side = i % 2 ? 1 : -1, k = Math.floor(i / 2); spots[id] = { place: 0, x: side > 0 ? x1 + 1.0 + k * (narrow ? 0.45 : 1.05) : x0 - 1.0 - k * (narrow ? 0.45 : 1.05), y: 0, z: 1.5 + k * (narrow ? 1.75 : 1.3), side, i, n: others.length, turn: -side * 0.85 }; });
   /* the group picture: rows by seat, the row behind in the gaps */
-  const all = order || Object.keys(spots), per = all.length <= 5 ? all.length : narrow && all.length > 6 ? 4 : Math.ceil(all.length / 2), rows = [];
+  const all = order || Object.keys(spots), per = all.length <= most ? all.length : narrow && all.length > 6 ? 4 : Math.ceil(all.length / 2), rows = [];
   for (let i = 0; i < all.length; i += per) rows.push(all.slice(i, i + per));
   const one_ = {}, shift = stagger(rows.map(r => r.length)); let ow = 0;
   rows.forEach((r, j) => r.forEach((id, i) => { const x = (i - (r.length - 1) / 2 + shift[j]) * 1.5; ow = Math.max(ow, Math.abs(x)); one_[id] = { x, z: (rows.length - 1) * 0.75 - j * 1.5 - (rows.length === 1 ? 0.07 * x * x : 0) + 0.6, y: j * BENCH }; }));

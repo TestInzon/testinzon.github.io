@@ -43,6 +43,13 @@ const inPage = async (which, VER, tall, PL) => {
     for (const id of ids){ await F.ready(id); const W = F.worlds.get(id); if (!W) throw new Error("no world " + id); const add = (n, q) => { if (q) shots.push({ rides: !!q.car, name: id + ", " + n + " " + (q.name || ""), T: Math.min(q.T, 9), at: t => { F.still({ W, shot: q, t, w, h, box: document.body }); F.cam.updateMatrixWorld(); return F.cam; } }); };
       const trip = F.trip(W, 5200); for (let i = 0; i < 3; i++) add("before the race", trip(i)); const roll = F.roll(W); for (let i = 0; i < 12; i++) add("in the lobby", roll(i)); }
   }
+  if (which === "podium"){ // Impostor's ending: both sides, a small and a full stage, in all seven places
+    const D = await import("/podium3d-side.js"), I = await import("/podium3d-impostor.js"), { plan } = await import("/podium3d-scene.js"), cam = new THREE.PerspectiveCamera(), BAR = 5000 / 3;
+    for (const id of PL){ await I.ready(id); const room = await I.room(id)({ lite: true, half: 4, front: 1.6, back: -1.6, aisle: 1.7 });
+      for (const win of ["town", "wolf"]) for (const n of [2, 8]){ const f = 7200, at = k => Math.round(f + k * BAR), Q = { open: 0, walk: 2600, wait: 5200, first: f, behind: at(2), faces: at(3), bow: at(5), party: at(win === "wolf" ? 6 : 5), one: at(win === "wolf" ? 8 : 7), photo: at(win === "wolf" ? 9 : 8) };
+        const who = Array.from({ length: n }, (_, i) => "p" + i), lay = plan([{ place: 1, ids: who }], [], true, tall, who, tall ? 3 : 5), st = lay.steps[0], L = { w: Math.max(st.w, 3.2) + .5, h: 1, back: -st.d / 2 - .35, front: st.d / 2 + .35, rows: st.rows, n, lose: 2, arc: 1.2, ow: lay.ow, many: lay.rows }, film = D.shots(Q, L, asp, room, win, false);
+        film.forEach((s, i) => { const T = (s.d || film[i + 1].at - s.at) / 1000; shots.push({ name: `${id}, ${win} ${n}, ${s.name}`, T: T - .001, at: t => { const c = s.f(t / T); cam.position.set(...c.p); cam.fov = c.f; cam.lookAt(...c.q); cam.updateMatrixWorld(); return cam; } }); }); } }
+  }
   const S0 = 1 / 60, out = [];
   if (which === "impostor"){ // one whole round at the table, then the scenery shots of all seven places
     const M = await import("/impostor-3d/film.js"), cast = [2, 3, 0, 5, 1], people = await M.cast(cast, true), cam = new THREE.PerspectiveCamera(), made = {}, keep = (o, name, t, c, free) => { const m = c.matrixWorld.elements; o.p.push([t - o.t0, m[8], m[9], m[10], m[1], m[5], m[12], m[13], m[14], c.fov]); if (free) o.skip.push([t - o.t0 - S0, t - o.t0 + S0]); };
@@ -78,7 +85,7 @@ function judge(s){
   if (long < .88) bad.push(`it is over after ${long.toFixed(2)} s`);
   return { bad, note: `${A}/${B}/${C} turns, jerk ${most.toFixed(1)}, speed ${(mv * 100).toFixed(0)} %` };
 }
-const FILMS = ["stamp", "race", "impostor"].filter(f => !only.length || only.includes(f)); let pass = 0; const wrong = [];
+const FILMS = ["stamp", "race", "impostor", "podium"].filter(f => !only.length || only.includes(f)); let pass = 0; const wrong = [];
 await Promise.all(FILMS.flatMap(f => [false, true].map(async tall => {
   const p = await (await b.createBrowserContext()).newPage(), errs = []; p.on("pageerror", e => errs.push(e.message.slice(0, 200)));
   await p.goto(base + "/__fly.html"); let l = []; try { l = await p.evaluate(inPage, f, VER, tall, PL); } catch (e){ wrong.push(`${f}${tall ? " (tall)" : ""}: can't be flown: ${String(e.message).slice(0, 300)}`); }

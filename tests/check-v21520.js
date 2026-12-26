@@ -27,7 +27,7 @@ check("less movement asked for: still pictures", /prefers-reduced-motion/.test(P
 // 3. words: English and Korean alike
 const tx = vm.runInNewContext("(" + P.slice(P.indexOf("{", P.indexOf("var TX = ")), P.indexOf("};", P.indexOf("var TX = ")) + 1) + ")");
 check("the same words in English and Korean", Object.keys(tx.en).join() === Object.keys(tx.ko).join() && Object.keys(tx.ko).every(k => k === "and" || /[가-힣]/.test(tx.ko[k])));
-check("every game ends on the same line", tx.en.one === "We are one" && tx.ko.one === "우리는 하나");
+check("the two word games end on the same line (Impostor says which side won: check-v2-side.js)", tx.en.one === "We are one" && tx.ko.one === "우리는 하나");
 
 // 4. who is in it
 const ten = ["finn", "wommy", "lumi", "sunny", "koda", "paddy", "kiki", "roo", "wally", "maggie"], party = S.slice(S.indexOf("PARTY = {"), S.indexOf("\n};", S.indexOf("PARTY = {")));
