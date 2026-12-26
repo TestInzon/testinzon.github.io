@@ -34,8 +34,8 @@ uses.forEach(u => check(u[0] + " show the mark", /impHushStamp\(\)/.test(fn(html
 check("the names to suspect, the closed panel, the chat and the results too", /impFace\(room, pid\)/.test(fn(html, "impRenderQuick")) && /impFace\(impState\.room, pid\)/.test(html) && /from-hushed/.test(fn(html, "impMarkChat")) && /impMarkChat\(\)/.test(fn(html, "impRenderChatGate")) && /hush-sign/.test(fn(html, "impVotedForHTML")));
 check("a mark in the page never moves: only the morning's scene does", !/\.hush-(stamp|sign|face)[^{]*\{[^}]*animation/.test(css.replace(/\.cine-hush[^}]*\}/g, "")) && /\.cine-hush \.hush-stamp\{[^}]*hushSlam/.test(css));
 // The morning: one beat, one sound, for everyone.
-const dawn = cine.slice(cine.indexOf("const DAWN_HIT"), cine.indexOf("// ── 3. The count")), hit = +(dawn.match(/DAWN_HIT = (\d+)/) || [])[1];
-check("the word lands with the bubble of the 3D film", hit === 2100 && /t - hq\.at - 2\.1/.test(film));
+const dawn = cine.slice(cine.indexOf("const DAWN_ASKS"), cine.indexOf("// ── 3. The count"));
+check("the word lands with the bubble of the 3D film, whenever the words before it have been read", /hit: dawnHit\(\)/.test(cine) && /const DAWN_HIT = dawnHit\(\)/.test(dawn) && /hit: \(d\.hit \|\| 2100\) \/ 1000/.test(game) && /hh = hq \? hq\.at \+ \(hq\.hit \|\| 2\.1\)/.test(film));
 check("one sound, on that beat, and none from the film", (dawn.match(/sfx\(/g) || []).length === 1 && dawn.indexOf('sfx("sus")') > dawn.indexOf("at: DAWN_HIT") && !/play\(/.test((game.match(/\n  morning\(d\)[^\n]*/) || [""])[0]));
 check("nothing in the mark or the morning asks for a role", ![dawn, fn(rounds, "impFace"), fn(rounds, "impHushed"), fn(rounds, "impHushStamp"), fn(html, "impWithHushed")].some(s => /role|myReveal|impostorId|partners/.test(s.replace(/\/\/[^\n]*/g, "").replace(/role="/g, ""))));
 check("whoever comes in later sees the bubble too", /quiet >= 0\) l\.push\(\{ k: 'silenced'/.test(game));
@@ -43,7 +43,7 @@ check("each scene starts clean, so an opening left early never hides the words o
 // Only impostors silence (the owner, 26 Dec 2026): the page's own night, many times over, with everybody picking.
 (async () => {
   const pure = html.split("//__IMPOSTOR_PURE_START__")[1].split("//__IMPOSTOR_PURE_END__")[0];
-  const S = { console, Math, window: {}, impState: {}, impIsHost: () => true, impSaveDeal(){}, impSeatedIds: r => Object.keys(r.players), impDawn: u => u, IMP_DAWN_MS: 0, impPlayerName: (r, p) => p, impUnseal: async (p, i, box) => box, TWO: 0 };
+  const S = { console, Math, window: {}, impState: {}, impIsHost: () => true, impSaveDeal(){}, impSeatedIds: r => Object.keys(r.players), impDawn: u => u, ImpCine: { dawns: () => 0 }, impPlayerName: (r, p) => p, impUnseal: async (p, i, box) => box, TWO: 0 };
   vm.createContext(S);
   vm.runInContext(read("impostor-bank.js") + "\n" + pure + "\n" + ["impTwoHidden", "impByWhom", "impClears", "impDayKey", "impIsOut", "impAliveIds"].map(n => fn(rounds, n)).join("\n") + "\nasync " + fn(rounds, "impNightPicks") + "\nasync " + fn(rounds, "impNightOver"), S);
   const n = { nights: 0, silenced: 0, own: 0, nobody: 0, wrong: 0, imp: 0, late: 0, words: 0 }, any = a => a[Math.floor(Math.random() * a.length)];

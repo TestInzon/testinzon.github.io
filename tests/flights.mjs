@@ -4,6 +4,7 @@
 //   · swings to and fro: more than one change of direction left and right, or up and down, or leaning over
 //     (what a hand would do, under 1.5 degrees, doesn't count). A long flight may turn once every two seconds,
 //     and a camera that rides along with a car goes where the road goes;
+//   · stays with a shot for less than nine tenths of a second ("it too fast… when it changes camera angle between characters");
 //   · starts, stops or changes its turning with a jerk, or its speed over the ground in the picture.
 // A shake that belongs to a blow (a stamp comes down, a winner lands) is named here and left out.
 //   node tests/flights.mjs [stamp] [podium] [race] [impostor]   Needs a browser, as tests/center.mjs does.
@@ -74,6 +75,7 @@ function judge(s){
   /* and its speed: a jump against the speed it flies at */
   let mv = 0, top = 0, a2 = 0; const v = i => [6, 7, 8].map(k => (s.p[i][k] - s.p[i - 1][k]) * 60); for (let i = 1; i < n; i++) top = Math.max(top, Math.hypot(...v(i))); for (let i = 3; i < n; i++){ const t = s.p[i][0]; if (free(t) || free(s.p[i - 3][0])) continue; const q = v(i), r = v(i - 2), d = Math.hypot(q[0] - r[0], q[1] - r[1], q[2] - r[2]) / Math.max(top, 1); if (d > mv){ mv = d; a2 = t; } }
   if (mv > .25) bad.push(`its speed jumps by ${(mv * 100).toFixed(0)} % at ${a2.toFixed(2)} s`);
+  if (long < .88) bad.push(`it is over after ${long.toFixed(2)} s`);
   return { bad, note: `${A}/${B}/${C} turns, jerk ${most.toFixed(1)}, speed ${(mv * 100).toFixed(0)} %` };
 }
 const FILMS = ["stamp", "race", "impostor"].filter(f => !only.length || only.includes(f)); let pass = 0; const wrong = [];

@@ -40,5 +40,5 @@ check("in 3D the place is empty when the word lands on it", lv + gone <= 1.9 && 
 check("one sound for the word, for all", (b.match(/sfx\("out"\)/g) || []).length === 1);
 check("without 3D nothing shines through before the morning names somebody", /tone: "sealed"/.test(cine) && /\.cine\.sealed:not\(\.film\)\{ background:#030814; animation:none; \}/.test(css) && /classList\.remove\("sealed"\)/.test(cine));
 check("the stamped letters are fetched before the first one falls", /warmStamps\(\);/.test(cine));
-check("no word about dying", !/\b(dead|killed|die[ds]?|murder)\b|죽|살해|사망/i.test([..."en,ko".split(",")].map(l => ["imp.outYou", "imp.cineOutYou", "imp.outTag", "imp.eventOutImp", "imp.eventOutInnocent"].map(k => words(l)(k)).join(" ")).join(" ")));
+check("no word about dying", !/\b(dead|killed|die[ds]?|murder)\b|죽|살해|사망/i.test([..."en,ko".split(",")].map(l => ["imp.outYou", "imp.outTag", "imp.eventOutImp", "imp.eventOutInnocent"].map(k => words(l)(k)).join(" ")).join(" ")));
 console.log("check-v2-out: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

@@ -133,23 +133,45 @@
 
   // ── A scene: steps on a timeline. A tap runs on to the next key
   // step at once; a tap on the last one closes it. ──
-  let now = null, waiting = [];
+  let now = null, waiting = [], dry = 0;   // dry: not played, only timed (lasts)
   function play(scene){
     // A game ended early or a fast bot can bring the next scene while one
     // is on: it waits its turn.
+    if (dry){ pace(scene); dry += scene.steps[scene.steps.length - 1].at + 260; return; }
     if (now){ waiting.push(scene); return; }
     el();
     now = scene;
     scene.timers = []; scene.next = 0;
-    // Fast mode: the same scenes, cut quicker. The card still waits for its tap.
-    if (!scene.paced && scene.tone !== "deal" && impState.room && !impCinematic(impState.room)) scene.steps.forEach(function(st){ st.at = Math.round(st.at * .62); });
-    scene.paced = true;
+    pace(scene);
     root.className = "cine" + (scene.soft ? " soft" : " solid") + (scene.tone ? " " + scene.tone : "") + (still() ? " still" : "");
     sceneEl().className = "cine-scene";   // an opening left early must not hide the next scene's words
     sceneEl().innerHTML = scene.html;
     root.hidden = false;
     if (!scene.soft && document.activeElement && document.activeElement.blur && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) document.activeElement.blur();
     schedule(scene, 0);
+  }
+  // ── Time to read ──
+  // The owner, 26 December 2026: "can remain for a tad longer so people can register what just happened". Every step says
+  // which words it brings (words: the texts' names), and nothing takes words away before somebody who sees this game for the
+  // first time has read them: half a second to look there, then 16 signs a second in English (about 160 words a minute), 10 in
+  // Korean, where a space or a full stop counts half (subtitles: 12 for grown-ups, 9 for children). It counts the slower of the two languages and never the one on this screen, so every device in a room, with the
+  // film or without it, moves on together. Fast mode cuts the waits between the words, never the words. (tests/check-v2-read.js)
+  const LOOK = 500, EN = 16, KO = 10, LEAST = 1200;
+  function needs(words){
+    let en = 0, ko = 0;
+    words.forEach(function(w){ const b = typeof w === "string" ? [w, w] : RRG.both(w[0], w[1]); en += b[0].length; ko += b[1].length - (b[1].match(/[\s.,!?…'"]/g) || []).length / 2; });
+    return words.length ? Math.max(LEAST, Math.round(LOOK + 1000 * Math.max(en / EN, ko / KO))) : 0;
+  }
+  function pace(scene){
+    if (scene.paced) return; scene.paced = true;
+    if (scene.tone === "deal") return;   // it waits for its tap
+    const fast = !scene.exact && !!impState.room && !impCinematic(impState.room); let late = 0, read = scene.words ? needs(scene.words) : 0;
+    scene.steps.forEach(function(st, i){
+      st.at = (fast ? Math.round(st.at * .62) : st.at) + late;
+      const least = st.turn || i === scene.steps.length - 1 ? read + (st.air || 0) : 0;
+      if (st.at < least){ late += least - st.at; st.at = least; }
+      if (st.words) read = Math.max(read, st.at) + needs(st.words);
+    });
   }
   function schedule(scene, from){
     scene.timers.forEach(clearTimeout); scene.timers = [];
@@ -202,11 +224,11 @@
     while (waiting.length && !now){ const s = waiting.shift(); if (s.cue) s.cue(); else play(s); }
   }
   // Something for the moment the films before it are over.
-  function cue(fn){ if (!now && !waiting.length) fn(); else waiting.push({ cue: fn }); }
+  function cue(fn){ if (dry) return; if (!now && !waiting.length) fn(); else waiting.push({ cue: fn }); }
 
   // The 3D film (impostor-3d/game.js), when this device shows it, plays behind
   // these scenes. They leave it a little more time, and tell it what is next.
-  function film(){ return !still() && window.Imp3D && window.Imp3D.live() ? window.Imp3D : null; }
+  function film(){ return dry || !still() && window.Imp3D && window.Imp3D.live() ? window.Imp3D : null; }
   function untilFlip(){ const s = now && now.steps.filter(function(x){ return x.flip && x.at > now.at; })[0]; return s ? s.at - now.at : 0; }
 
   // ── 1. The deal ──
@@ -283,29 +305,30 @@
   }
 
   // ── 2. Title cards: over the board, never in the way of a tap ──
-  function title(line, sub, sound, tone){
-    impRestTaps(1400);   // a vote locks at once, so no tap lands on a board nobody can see
-    play({
-      soft: true, tone: tone,
-      html: '<p class="cine-line big cine-in">' + botWords(line) + '</p><p class="cine-sub cine-in">' + esc(sub) + "</p>",
-      steps: [ { at: 0, fn: function(){ sfx(sound); } }, { at: 1500, key: true, fn: function(){ close(); } } ]
-    });
+  // line, sub: a text's name, with what goes into it. read: what has to be read here, where the board underneath goes on saying the rest.
+  function title(line, sub, sound, tone, read, done){
+    const say2 = function(w){ return typeof w === "string" ? w : t(w[0], w[1]); }, s = { soft: true, tone: tone, done: done, words: read || [line].concat(sub ? [sub] : []),
+      html: '<p class="cine-line big cine-in">' + botWords(say2(line)) + '</p><p class="cine-sub cine-in">' + (sub ? esc(say2(sub)) : "") + "</p>",
+      steps: [ { at: 0, fn: function(){ sfx(sound); impRestTaps(s.steps[1].at - 100); } }, { at: 1500, key: true, fn: function(){ close(); } } ] };   // a vote locks at once, so no tap lands on a board nobody can see
+    play(s);
   }
 
   // ── 2a. Morning: who was silenced (v2.471.0) ──
   // Nothing says who until the film's camera is on them (impostor-3d/film.js hangs its bubble up
   // 2.1 s in); then the night falls on their face and the word comes down like a stamp. One sound,
   // on that beat, on every device. The same for every role: an impostor is never the one.
-  const DAWN_HIT = 2100;
+  const DAWN_ASKS = [["imp.cineDawnComes"], ["imp.cineDawnMissing"]];
+  function dawnHit(){ return Math.max(2100, needs(DAWN_ASKS)); }   // the film is told too: it hangs up its bubble on the same beat
   function dawn(room, pid){
-    impRestTaps(DAWN_HIT + 1500);
+    const DAWN_HIT = dawnHit(), who2 = [impByWhom(room.imp, "imp.cineDawnWho", "imp.cineDawnWhoOne"), { name: impPlayerName(room, pid) }];
+    if (!dry) impRestTaps(DAWN_HIT + needs([who2, ["imp.cineDawnSub"]]) - 100);
     play({
-      soft: true, tone: "sealed",   // the board underneath already knows who: nothing shines through before the hit
+      soft: true, tone: "sealed", words: DAWN_ASKS, done: function(){ if (impCanWrite(impState.room)) yourTurn(0); },   // the board underneath already knows who: nothing shines through before the hit
       html: '<p class="cine-line big cine-in">' + esc(t("imp.cineDawnComes")) + '</p><div class="cine-hush" hidden>' + impHushed(avatarHTML((room.players || {})[pid] || {})) + impHushStamp() + '</div><p class="cine-sub cine-in">' + esc(t("imp.cineDawnMissing")) + "</p>",
       steps: [
-        { at: DAWN_HIT, key: true, fn: function(){
+        { at: DAWN_HIT, key: true, turn: true, words: [who2, ["imp.cineDawnSub"]], fn: function(){
           root.classList.remove("sealed");
-          const who = part("cine-line"); who.innerHTML = botWords(t(impByWhom(room.imp, "imp.cineDawnWho", "imp.cineDawnWhoOne"), { name: impPlayerName(room, pid) })); who.classList.remove("big"); part("cine-hush").hidden = false;
+          const who = part("cine-line"); who.innerHTML = botWords(t(who2[0], who2[1])); who.classList.remove("big"); part("cine-hush").hidden = false;
           sfx("sus"); again(sceneEl(), "shake"); say("cine-sub", t("imp.cineDawnSub"));
         } },
         { at: DAWN_HIT + 1900, key: true, fn: function(){ close(); } }
@@ -330,45 +353,52 @@
       } });
     });
     const end = 500 + cast * gap + 250;
-    steps.push({ at: end, key: true, fn: function(){
+    const none = cast < owed ? ["imp.cineTallyNone", { n: owed - cast }] : null, most = tied || [accused || rows[0]];
+    steps.push({ at: end, key: true, words: most.map(function(id){ return impPlayerName(room, id); }).concat(none ? [none] : []), fn: function(){
       const box = part("cine-tally");
       if (box) box.classList.add("settled");
       el().querySelectorAll(".is-accused").forEach(function(top){ top.classList.add("top"); });
       sfx("sus");
     } });
-    steps.push({ at: end + 1000, key: true, fn: function(){ close(); } });
+    steps.push({ at: end + 1600, key: true, fn: function(){ close(); } });
     play({
-      restUntil: performance.now() + 700, steps: steps,
+      restUntil: performance.now() + 700, steps: steps, words: [["imp.cineVoteIn"]],
       html: '<p class="cine-line cine-in">' + esc(t("imp.cineVoteIn")) + '</p><div class="cine-tally">' + rows.map(function(id){
         return '<div class="cine-tally-row' + ((tied ? tied.indexOf(id) !== -1 : id === accused) ? " is-accused" : "") + '">' + avatarHTML((room.players || {})[id] || {}) + "<b>" + impNameHTML(room, id) + '</b><span class="cine-tally-votes">' +
           by[id].map(function(v){ return '<span data-voter="' + order.indexOf(v) + '" role="img" aria-label="' + esc(impPlayerName(room, v) + (isBotSeat(v) ? ", " + t("sd.botSign") : "")) + '">' + avatarHTML((room.players || {})[v] || {}) + "</span>"; }).join("") + "</span></div>";
-      }).join("") + "</div>" + (cast < owed ? '<p class="cine-sub">' + esc(t("imp.cineTallyNone", { n: owed - cast })) + "</p>" : "")
+      }).join("") + "</div>" + (none ? '<p class="cine-sub">' + esc(t(none[0], none[1])) + "</p>" : "")
     });
     if (tied) clash(room, tied, accused);
   }
-  // ── 3a. A tie: they face off, the light jumps between them, and stops on
-  // one. The draw was made before this started and is the same everywhere;
-  // both sides look alike, so nothing here says who they are. The 3D scene can
-  // take its place: it gets the same three things from the "tie" moment.
+  // ── 3a. A tie: they face off, the light goes from one to the next, rests, and falls on one. The draw was made before this
+  // started and is the same everywhere; both sides look alike, so nothing here says who they are. The 3D scene can take its
+  // place: the "tie" moment gives it the same people and the same turns.
+  // The turns, in seconds: one each, two when only two are tied, and the second one longer, as a wheel slows down. Nobody's is
+  // under 0.9 s and everybody's is the same, whoever is drawn; from six on, neighbours share one, so it never takes for ever.
+  // from: who begins, the same on every screen. quick: Fast mode, and the vote on the places.
+  function tiePlan(n, from, quick){
+    const order = Array.from({ length: n }, function(_, i){ return (from + i) % n; }), turns = [], each = Math.ceil(n / (quick ? 3 : 5));
+    let at = .9;
+    for (let lap = 0; lap < (n === 2 && !quick ? 2 : 1); lap++) for (let i = 0; i < n; i += each){ const len = (quick ? .9 : 1) + lap * .25; turns.push({ at: at, len: len, who: order.slice(i, i + each) }); at += len; }
+    const hit = at + (quick ? .45 : .8);   // everybody level again, not a sound: the breath before one breaks through
+    return { turns: turns, hit: hit, end: hit + .6 };
+  }
   function clash(room, tied, pick){
-    const n = tied.length, order = tied.slice(), base = Math.max(8, n * 3), hops = base - base % n + order.indexOf(pick), steps = [];
-    const light = function(i){ el().querySelectorAll(".cine-duel > span").forEach(function(x, k){ x.classList.toggle("lit", k === i); }); };
-    let at = 950;
-    steps.push({ at: 0, fn: function(){ sfx("sting"); impMoment("tie", { pids: order, pick: pick, ms: untilFlip() }); } });
-    for (let i = 0; i <= hops; i++){
-      const k = i % n;
-      steps.push({ at: Math.round(at), fn: function(){ light(k); sfx("tick"); } });
-      at += 70 + 210 * Math.pow(i / hops, 2.4);
-    }
-    steps.push({ at: Math.round(at + 80), key: true, flip: true, fn: function(){
-      light(order.indexOf(pick)); const d = part("cine-duel"); if (d) d.classList.add("done");
+    const order = tied.slice(), fast = !impCinematic(room), plan = tiePlan(order.length, ((room.round || 0) + ((room.imp || {}).day || 1)) % order.length, fast), steps = [];
+    const light = function(who){ el().querySelectorAll(".cine-duel > span").forEach(function(x, k){ x.classList.toggle("lit", who.indexOf(k) !== -1); }); };
+    const at = plan.hit * 1000;
+    steps.push({ at: 0, fn: function(){ sfx("sting"); impMoment("tie", { pids: order, pick: pick, plan: plan }); } });
+    plan.turns.forEach(function(q){ steps.push({ at: Math.round(q.at * 1000), fn: function(){ light(q.who); sfx("heart"); } }); });
+    const lull = plan.turns[plan.turns.length - 1]; steps.push({ at: Math.round((lull.at + lull.len) * 1000), fn: function(){ light([]); } });
+    steps.push({ at: Math.round(at), key: true, flip: true, turn: true, words: [["imp.cineDrawn", { name: impPlayerName(room, pick) }]], fn: function(){
+      light([order.indexOf(pick)]); const d = part("cine-duel"); if (d) d.classList.add("done");
       again(part("cine-flash"), "on"); again(sceneEl(), "shake"); sfx("unmask");
       say("cine-sub", t("imp.cineDrawn", { name: impPlayerName(room, pick) }));
     } });
     steps.push({ at: Math.round(at + 1300), key: true, fn: function(){ close(); } });
     play({
-      restUntil: performance.now() + 700, steps: steps,
-      html: '<p class="cine-line cine-in">' + esc(t("imp.cineTie")) + '</p><div class="cine-duel' + (n === 2 ? " two" : "") + '">' + order.map(function(pid){
+      restUntil: performance.now() + 700, steps: steps, words: [["imp.cineTie"]], exact: true,   // Fast mode has fewer turns, not quicker ones
+      html: '<p class="cine-line cine-in">' + esc(t("imp.cineTie")) + '</p><div class="cine-duel' + (order.length === 2 ? " two" : "") + '">' + order.map(function(pid){
         return "<span>" + avatarHTML((room.players || {})[pid] || {}) + "<b>" + impNameHTML(room, pid) + "</b></span>";
       }).join("") + '</div><p class="cine-sub"></p>'
     });
@@ -380,39 +410,44 @@
   // ── 3b. Someone is out, and the round goes on (two impostors) ──
   function banish(room, last){
     const more = film() ? 900 : 0, pid = last.accusedId, name = impPlayerName(room, pid), wolf = last.role === "impostor", left = (room.imp || {}).phase !== "results";
-    const beat = function(){ sfx("heart"); again(part("cine-card"), "beat"); }, wait = more ? 1900 : 750;   // until the seat is empty
+    const beat = function(){ sfx("heart"); again(part("cine-card"), "beat"); }, wait = more ? 1900 : 750,   // until the seat is empty
+      still2 = wolf ? "imp.cineOutImpSub" : Object.keys((room.imp || {}).out || {}).some(function(o){ return room.imp.out[o].role === "impostor"; }) ? "imp.cineOutInnocentSub1" : "imp.cineOutInnocentSub";
     play({
       restUntil: performance.now() + 700,
       html: '<p class="cine-line cine-in"></p>' + cardHTML(wolf ? wolfHTML() : '<div class="cine-role cine-clear">' + avatarHTML((room.players || {})[pid] || {}) + "</div>", wolf ? "" : "role") + '<div class="cine-plate"></div><div class="cine-exit" hidden>' + impGone(avatarHTML((room.players || {})[pid] || {})) + impOutStamp() + '</div><p class="cine-sub"></p>',
       steps: [
         { at: 0, fn: function(){ sfx("hush"); } },
-        { at: 60, fn: function(){ say("cine-line", t("imp.cineChose", { name: name })); part("cine-plate").innerHTML = plateHTML(pid); again(part("cine-plate"), "cine-pop"); beat(); impMoment("chosen", { pid: pid, ms: untilFlip() }); } },
+        { at: 60, words: [["imp.cineChose", { name: name }]], fn: function(){ say("cine-line", t("imp.cineChose", { name: name })); part("cine-plate").innerHTML = plateHTML(pid); again(part("cine-plate"), "cine-pop"); beat(); impMoment("chosen", { pid: pid, ms: untilFlip() }); } },
         { at: 1000, fn: function(){ part("cine-card").classList.add("tremble"); beat(); } },
         { at: 1500 + more, fn: hold },
-        { at: 2100 + more, key: true, flip: true, fn: function(){
+        { at: 2100 + more, key: true, flip: true, turn: true, words: [[wolf ? "imp.cineOutImp" : "imp.cineInnocent", { name: name }]], fn: function(){
           root.classList.remove("held"); impMoment(wolf ? "was-impostor" : "was-innocent", { pid: pid });
           if (wolf) flip(t("imp.cineOutImp", { name: name }), "hot");
           else { const c = part("cine-card"); c.classList.remove("tremble"); c.classList.add("is-open"); sfx("flip"); setTimeout(function(){ sfx("away"); }, 300); say("cine-line", t("imp.cineInnocent", { name: name }), "cold"); }
         } },
         // The exit: they get up and go, the seat stays empty, and the word comes down on it.
-        { at: 3300 + more, key: true, fn: function(){ if (!left) return; root.classList.add("exit"); part("cine-exit").hidden = false; if (more) impMoment("out", { pid: pid }); say("cine-sub", t(wolf ? "imp.cineOutImpSub" : (Object.keys((room.imp || {}).out || {}).some(function(o){ return room.imp.out[o].role === "impostor"; }) ? "imp.cineOutInnocentSub1" : "imp.cineOutInnocentSub"))); } },
-        { at: 3300 + more + wait, key: true, fn: function(){ if (!left) return; part("cine-exit").classList.add("hit"); sfx("out"); again(sceneEl(), "shake"); if (pid === impState.playerId) say("cine-sub", t("imp.cineOutYou")); } },
+        { at: 3300 + more, key: true, words: left ? [[still2]] : [], fn: function(){ if (!left) return; root.classList.add("exit"); part("cine-exit").hidden = false; if (more) impMoment("out", { pid: pid }); say("cine-sub", t(still2)); } },
+        { at: 3300 + more + wait, key: true, fn: function(){ if (!left) return; part("cine-exit").classList.add("hit"); sfx("out"); again(sceneEl(), "shake"); } },
         { at: 3300 + more + (left ? wait + 1400 : 1400), key: true, fn: function(){ close(); } }
       ]
     });
   }
+  // Impostor has two sides and no points: every ending says which side won, large, and leaves it standing while the
+  // picture goes over to them (the owner, 26 December 2026: "either the impostors win or the civilians win").
+  const SETTLE = 1600;
+  function winners(room, town){ return town ? "imp.civiliansWin" : impImpostorIds((room.imp || {}).result || {}).length > 1 ? "imp.impostorsWin" : "imp.impostorWins"; }
   // The end of a round the impostors won: both faces.
   function theyWin(room, done){
     const r = (room.imp || {}).result || {}, ids = impImpostorIds(r), names = ids.map(function(p){ return impPlayerName(room, p); }).join(t("imp.nameAnd"));
     play({
-      restUntil: performance.now() + 700, done: done,
+      restUntil: performance.now() + 700, done: done, words: [["imp.cineTheyWere"]],
       html: '<p class="cine-line cine-in">' + esc(t("imp.cineTheyWere")) + "</p>" + cardHTML(wolfHTML()) + '<div class="cine-plate"></div><p class="cine-sub"></p>',
       steps: [
         { at: 0, fn: function(){ sfx("hush"); impMoment("hunt"); } },
         { at: 900, fn: function(){ part("cine-card").classList.add("tremble"); sfx("heart"); } },
-        { at: 1900, key: true, fn: function(){ impMoment("unmasked", { pids: ids }); part("cine-plate").innerHTML = ids.map(plateHTML).join(""); again(part("cine-plate"), "cine-pop"); flip(names, "hot"); } },
-        { at: 3000, fn: function(){ say("cine-sub", t("imp.cineAway")); sfx("away"); impMoment("impostors-win"); } },
-        { at: film() ? 6400 : 4800, key: true, fn: function(){ close(); } }
+        { at: 1900, key: true, turn: true, words: ids.map(function(p){ return impPlayerName(room, p); }), fn: function(){ impMoment("unmasked", { pids: ids }); part("cine-plate").innerHTML = ids.map(plateHTML).join(""); again(part("cine-plate"), "cine-pop"); flip(names, "hot"); } },
+        { at: 3000, words: [[winners(room)]], air: 0, fn: function(){ say("cine-sub", t(winners(room)), "big"); sfx("away"); impMoment("impostors-win"); } },
+        { at: 6900, air: SETTLE, key: true, fn: function(){ close(); } }
       ]
     });
   }
@@ -435,26 +470,26 @@
   function verdict(room, done){
     const r = (room.imp || {}).result || {}, away = !!r.impostorId && r.impostorId !== r.accusedId;
     const two = (room.imp || {}).count > 1, impId = r.impostorId || r.accusedId, name = impPlayerName(room, impId);
-    const steps = [{ at: 0, fn: function(){ sfx("hush"); } }];
+    const steps = [{ at: 0, fn: function(){ sfx("hush"); } }], chose = ["imp.cineChose", { name: impPlayerName(room, r.accusedId) }], inno = ["imp.cineInnocent", chose[1]], was = [two ? "imp.cineOutImp" : "imp.cineWas", { name: name }];
     // The count has just been shown: straight to the name.
     const counted = !!r.accusedId && Object.keys((room.imp || {}).votes || {}).length > 0;
     let at = counted ? 60 : 900;
     const beat = function(){ sfx("heart"); again(part("cine-card"), "beat"); };
     if (r.accusedId){
-      steps.push({ at: at, fn: function(){
-        say("cine-line", t("imp.cineChose", { name: impPlayerName(room, r.accusedId) }));
+      steps.push({ at: at, turn: true, words: [chose], fn: function(){
+        say("cine-line", t(chose[0], chose[1]));
         part("cine-plate").innerHTML = plateHTML(r.accusedId); again(part("cine-plate"), "cine-pop"); beat(); impMoment("chosen", { pid: r.accusedId, ms: untilFlip() });
       } });
       at += 1100 + (film() ? 1500 : 0);
       if (away){
         steps.push({ at: at - 550, fn: hold });
-        steps.push({ at: at, key: true, flip: true, fn: function(){
-          root.classList.remove("held"); say("cine-line", t("imp.cineInnocent", { name: impPlayerName(room, r.accusedId) }), "cold");
+        steps.push({ at: at, key: true, flip: true, turn: true, words: [inno], fn: function(){
+          root.classList.remove("held"); say("cine-line", t(inno[0], inno[1]), "cold");
           part("cine-plate").classList.add("gone"); sfx("streakLost"); impMoment("was-innocent", { pid: r.accusedId });
         } });
         steps.push({ at: at + 650, fn: function(){ part("cine-plate").insertAdjacentHTML("beforeend", impOutStamp()); sfx("out"); } });
         at += 1700;
-        steps.push({ at: at, fn: function(){ say("cine-line", t("imp.cineImpWas")); beat(); impMoment("hunt"); } });
+        steps.push({ at: at, turn: true, words: [["imp.cineImpWas"]], fn: function(){ say("cine-line", t("imp.cineImpWas")); beat(); impMoment("hunt"); } });
         at += 1000;
       } else {
         steps.push({ at: at, fn: function(){ part("cine-card").classList.add("tremble"); beat(); } });
@@ -462,48 +497,57 @@
         at += 1000;
       }
     }
-    steps.push({ at: at, key: true, flip: true, fn: function(){
+    steps.push({ at: at, key: true, flip: true, turn: true, words: [was], fn: function(){
       root.classList.remove("held");
       if (away){ part("cine-plate").innerHTML = plateHTML(impId); again(part("cine-plate"), "cine-pop"); }
-      flip(t(two ? "imp.cineOutImp" : "imp.cineWas", { name: name }), "hot");
+      flip(t(was[0], was[1]), "hot");
       impMoment(away ? "impostors-win" : "was-impostor", { pid: impId });
     } });
-    steps.push({ at: at + 1100, fn: function(){ say("cine-sub", t(away ? "imp.cineAway" : "imp.cineLast", { name: name })); if (away) sfx("away"); } });
-    steps.push({ at: at + (away && film() ? 5400 : 2700), key: true, fn: function(){ close(); } });
+    const then = away ? winners(room) : "imp.cineLast";
+    steps.push({ at: at + 1100, words: [[then]], fn: function(){ say("cine-sub", t(then), away ? "big" : ""); if (away) sfx("away"); } });
+    steps.push({ at: at + (away ? 5400 : 2700), air: away ? SETTLE : 0, key: true, fn: function(){ close(); } });
     play({
-      restUntil: performance.now() + 700, done: done, steps: steps,
+      restUntil: performance.now() + 700, done: done, steps: steps, words: counted ? [] : [["imp.cineVoteIn"]],
       html: '<p class="cine-line cine-in">' + (counted ? "" : esc(t("imp.cineVoteIn"))) + "</p>" + cardHTML(wolfHTML()) +
         '<div class="cine-plate"></div><p class="cine-sub"></p>'
     });
   }
 
   // ── 5. The last guess ──
+  // What is at stake, their word, a breath, right or wrong, and then the side that won: it stands while the picture rises to
+  // them, and the celebration takes over from there.
   function lastGuess(room, done){
-    const r = room.imp.result, picks = (r.stealPicks || []).map(impWordLabel), who = r.accusedId || r.impostorId, name = impPlayerName(room, who);
-    const word = impWordLabel(r.word);
+    const r = room.imp.result, picks = (r.stealPicks || []).map(impWordLabel), pid = r.accusedId || r.impostorId, name = impPlayerName(room, pid), right = !!r.stealSuccess;
+    const word = impWordLabel(r.word), whose = ["imp.cineGuess", { name: name }], stake = [impImpostorIds(r).length > 1 ? "imp.cineStake2" : "imp.cineStake"];
+    const beat = function(n){ return function(){ sfx("heart"); again(part("cine-guess"), "beat"); if (n) root.classList.add("held"); }; };
     const steps = [
       { at: 0, fn: function(){ sfx("hush"); } },
-      { at: 700, fn: function(){ 
+      { at: 1500, key: true, turn: true, words: picks.length ? r.stealPicks : [["imp.cineNoGuess"]], fn: function(){
         const g = part("cine-guess");
-        g.innerHTML = picks.length ? picks.map(function(p, i){ return '<span class="' + (p === word ? "is-it" : "") + impWordSize(p) + '">' + esc(p) + "</span>"; }).join("") : "<span>" + esc(t("imp.cineNoGuess")) + "</span>";
-        again(g, "cine-in"); sfx("stamp"); } },
-      { at: 1500, fn: function(){ sfx("heart"); } },
-      { at: 2300, key: true, fn: function(){
-        const g = part("cine-guess"); if (r.stealSuccess) impMoment("guess-right");
-        if (r.stealSuccess){ g.classList.add("right"); root.classList.add("danger"); say("cine-line", t("imp.cineRight"), "hot"); say("cine-sub", t(impImpostorIds(r).length > 1 ? "imp.impostorsWin" : "imp.impostorWins")); again(part("cine-flash"), "on"); sfx("unmask"); }
-        else { g.classList.add(picks.length ? "wrong" : "gone"); again(sceneEl(), "shake"); say("cine-line", t(picks.length ? "imp.cineWrong" : "imp.cineNoGuess"), "good"); sfx("stampBad"); }
-      } }
+        g.innerHTML = picks.length ? picks.map(function(p){ return '<span class="' + (p === word ? "is-it" : "") + impWordSize(p) + '">' + esc(p) + "</span>"; }).join("") : "<span>" + esc(t("imp.cineNoGuess")) + "</span>";
+        again(g, "cine-in"); sfx("stamp"); } }
     ];
-    if (r.stealSuccess) steps.push({ at: 4300, key: true, fn: function(){ close(); } });
-    else {
-      steps.push({ at: 3300, key: true, fn: function(){ say("cine-line", t("imp.cineWordWas")); say("cine-word", word, impWordSize(word).trim()); sfx("caught"); impMoment("guess-wrong"); } });
-      steps.push({ at: 4300, fn: function(){ say("cine-sub", t("imp.civiliansWin")); } });
-      steps.push({ at: 5800, key: true, fn: function(){ close(); } });
+    let at = 1500;
+    if (picks.length){
+      steps.push({ at: at + 700, fn: beat() }, { at: at + 1350, fn: beat() }, { at: at + 1900, fn: beat(true) });
+      at += 2500;
+      steps.push({ at: at, key: true, turn: true, words: [[right ? "imp.cineRight" : "imp.cineWrong"]], fn: function(){
+        const g = part("cine-guess"); root.classList.remove("held"); say("cine-sub", "");
+        if (right){ g.classList.add("right"); root.classList.add("danger"); say("cine-line", t("imp.cineRight"), "hot"); again(part("cine-flash"), "on"); sfx("unmask"); }
+        else { g.classList.add("wrong"); again(sceneEl(), "shake"); say("cine-line", t("imp.cineWrong"), "good"); sfx("stampBad"); }
+      } });
+      at += 1500;
+    } else at += 1200;
+    if (!right){
+      steps.push({ at: at, key: true, turn: true, words: [["imp.cineWordWas"], r.word], fn: function(){ part("cine-guess").classList.add("gone"); say("cine-sub", ""); say("cine-line", t("imp.cineWordWas")); say("cine-word", word, impWordSize(word).trim()); sfx("stamp"); } });
+      at += 1700;
     }
+    steps.push({ at: at, key: true, words: [[winners(room, !right)]], fn: function(){ say("cine-sub", t(winners(room, !right)), "big " + (right ? "hot" : "good")); sfx(right ? "away" : "caught"); impMoment(right ? "guess-right" : "guess-wrong"); } });
+    steps.push({ at: at + 3900, air: SETTLE, key: true, fn: function(){ close(); } });
     play({
-      restUntil: performance.now() + 500, done: done, steps: steps,
-      html: '<div class="cine-plate">' + plateHTML(who) + '</div><p class="cine-line cine-in">' + botWords(t("imp.cineGuess", { name: name })) + "</p>" +
-        '<p class="cine-guess"></p><p class="cine-word"></p><p class="cine-sub"></p>'
+      restUntil: performance.now() + 500, done: done, steps: steps, words: [whose, stake],
+      html: '<div class="cine-plate">' + plateHTML(pid) + '</div><p class="cine-line cine-in">' + botWords(t(whose[0], whose[1])) + "</p>" +
+        '<p class="cine-guess"></p><p class="cine-word"></p><p class="cine-sub cine-in">' + esc(t(stake[0])) + "</p>"
     });
   }
 
@@ -579,6 +623,17 @@
       clues: lobby ? 0 : Object.keys(imp.clues || {}).length, votes: lobby ? 0 : Object.keys(imp.votes || {}).length,
       myVote: !lobby && !!(imp.votes || {})[impState.playerId], ready: lobby ? 0 : Object.keys(imp.ready || {}).length };
   }
+  // How long the scenes between two moments last, for the host's page: the room waits exactly that long before the next clock
+  // starts, so nobody loses time to write or to choose, and nobody waits for nothing. On the device with the longest version.
+  function lasts(go){ dry = 1; try { go(); return dry + 700; } finally { dry = 0; } }
+  function dayEnds(room){ return lasts(function(){ endOfDay(room); if (room.imp.phase === "night") nightfall(room); }); }
+  function dawns(room, pid){ return lasts(function(){ if (pid) dawn(room, pid); else title(["imp.cineDawnQuiet"], ["imp.cineDawnQuietSub"], "reveal"); }); }
+  // How the last day ended: the count, and whoever is sent away.
+  function endOfDay(room){
+    const imp = room.imp, past = Object.assign({}, room, { imp: Object.assign({}, imp, { day: imp.last.day, silenced: imp.last.silenced || null, votes: imp.last.votes || {}, result: { accusedId: imp.last.accusedId, tied: imp.last.tied || null } }) });
+    tally(past);
+    if (imp.last.accusedId) banish(room, imp.last); else title(["imp.cineNobodyOut"], null, "hush");
+  }
   function sync(room){
     if (!room || room.status === "closed") return;
     if (!ticking) ticking = setInterval(tick, 125);
@@ -606,7 +661,7 @@
     if (is.round !== was.round || was.lobby){
       waiting = [];
       impMoment("deal");
-      if (impWatching(room, impState.playerId)) title(t("imp.cineRoundOnly", { round: room.round }), impCategoryLabel(imp.categoryId, imp.categoryName), "deal");
+      if (impWatching(room, impState.playerId)) title(["imp.cineRoundOnly", { round: room.round }], impCategoryLabel(imp.categoryId, imp.categoryName), "deal");
       else deal(room);
       if (is.phase === "night") nightfall(room, true);
       return;
@@ -614,21 +669,19 @@
     endTitle();
     // A new day in a round with two impostors: first how the last one ended.
     if (is.day !== was.day && imp.last){
-      const past = Object.assign({}, room, { imp: Object.assign({}, imp, { day: imp.last.day, silenced: imp.last.silenced || null, votes: imp.last.votes || {}, result: { accusedId: imp.last.accusedId, tied: imp.last.tied || null } }) });
-      tally(past);
-      if (imp.last.accusedId){ impMoment("banished", { pid: imp.last.accusedId }); banish(room, imp.last); } else title(t("imp.cineNobodyOut"), "", "hush");
+      if (imp.last.accusedId) impMoment("banished", { pid: imp.last.accusedId });
+      endOfDay(room);
       if (is.phase === "night") nightfall(room); else cue(function(){ impMoment("clues"); });
       return;
     }
     if (is.phase === "clues"){
       const pid = imp.silenced;
-      impMoment(pid ? "morning" : "morning-quiet", pid ? { pid: pid } : {});
-      if (pid) dawn(room, pid); else title(t("imp.cineDawnQuiet"), t("imp.cineDawnQuietSub"), "reveal");
+      impMoment(pid ? "morning" : "morning-quiet", pid ? { pid: pid, hit: dawnHit() } : {});
+      if (pid) dawn(room, pid); else title(["imp.cineDawnQuiet"], ["imp.cineDawnQuietSub"], "reveal", "", null, function(){ if (impCanWrite(impState.room)) yourTurn(0); });
       cue(function(){ impMoment("clues"); });
-      if (impCanWrite(room)) yourTurn(pid ? DAWN_HIT + 1700 : 1700);
     }
-    else if (is.phase === "debate"){ impMoment("debate"); title(t("imp.cineDebate"), t("imp.cineDebateSub"), "debate"); }
-    else if (is.phase === "vote"){ impMoment(is.day > 1 && is.day === imp.days ? "vote-last" : "vote"); title(t(impTwoHidden(imp) ? "imp.voteH2" : "imp.voteH"), t("imp.cineVoteSub"), "sting", "danger"); }
+    else if (is.phase === "debate"){ impMoment("debate"); title(["imp.cineDebate"], ["imp.cineDebateSub"], "debate"); }
+    else if (is.phase === "vote"){ impMoment(is.day > 1 && is.day === imp.days ? "vote-last" : "vote"); title([impTwoHidden(imp) ? "imp.voteH2" : "imp.voteH"], ["imp.cineVoteSub"], "sting", "danger", [["imp.cineVoteSub"]]); }
     else if (is.phase === "steal"){ impMoment("banished", { pid: (imp.result || {}).accusedId }); if (was.phase === "vote") tally(room); verdict(room); cue(function(){ impMoment("guess"); }); }
     else if (is.phase === "results"){
       const r = imp.result || {}, two = impImpostorIds(r).length > 1;
@@ -648,7 +701,7 @@
   function nightfall(room, first){
     const imp = room.imp || {};
     cue(function(){ impMoment("night", { quiet: !!imp.quiet, first: !!first, from: imp.nightFrom || 0 }); });
-    title(t("imp.cineNight"), t(imp.quiet ? "imp.nightQuiet" : "imp.cineNightSub", { min: IMP_SILENCE_MIN }), "debate");
+    title(["imp.cineNight"], imp.quiet ? ["imp.nightQuiet", { min: IMP_SILENCE_MIN }] : ["imp.cineNightSub"], "debate", "", [["imp.cineNight"], ["imp.cineNightSub"]]);   // why a night is quiet stays on the board
   }
   function endTitle(){
     waiting = waiting.filter(function(s){ return !s.soft; });   // a title for a screen that is already gone
@@ -683,5 +736,5 @@
     const li = document.querySelectorAll("#impClueList li"); if (li.length) again(li[li.length - 1], "cine-land");
     impMoment("clue", { pid: pid, n: n, total: total });
   }
-  window.ImpCine = { sync: sync, clue: clue, reset: reset, chat: chat, sfx: sfx, bed: bed, arrive: arrive, busy: function(){ return !!now && !now.soft; } };
+  window.ImpCine = { sync: sync, tiePlan: tiePlan, dayEnds: dayEnds, dawns: dawns, clue: clue, reset: reset, chat: chat, sfx: sfx, bed: bed, arrive: arrive, busy: function(){ return !!now && !now.soft; } };
 })();

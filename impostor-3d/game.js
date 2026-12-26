@@ -182,7 +182,7 @@ function draw(ts, first) {
   if (level === STILLS && !first) { // one picture a shot, and one more when something has just happened
     const m = marks.filter(x => x.at <= t).pop() || { at: 0 }, k = Math.min(3, Math.floor((t - m.at) / 1.3)), lap = Math.floor((t - m.at) / 8), id = m.k + m.at + ':' + k + ':' + lap + ':' + empty; if (id === drawn) { drew = a; return; } drawn = id;
   }
-  const c = !inFull && (F.last || {}).k === 'clue' ? 0.055 : inFull ? lift : 0; F.lift = c; F.near = c && !inFull ? 1.46 : 1; // whole heads, ears and crests too, and room for the words under the slip
+  const B = inFull ? band() : null; F.band = B; const c = !inFull && (F.last || {}).k === 'clue' ? 0.055 : B ? 0.5 - (B[0] + B[1]) / 2 : inFull ? lift : 0; F.lift = c; F.near = c && !inFull ? 1.46 : 1; // whole heads, ears and crests too, and room for the words under the slip
   try { F.show(t, { still: still() || level === STILLS }); words(t); } catch (e) { fault(e); return; } drew = a; stuck = 0;
   if (first || F.last.shot !== cutWas) { cutWas = F.last.shot; onCut(first); }
   if (level === STILLS && performance.now() - a > 350 && forced === undefined && !first) stop();
@@ -214,6 +214,16 @@ function stage() {
   if (live !== c.classList.contains('film')) c.classList.toggle('film', live);
   if (live === inFull) { const l = liftOf(c); if (l !== lift) { lift = l; if (F) F.lift = l; } return; }
   inFull = live; full.hidden = !live; if (live) full.querySelector('.i3-still').src = thumb(want.place); (live ? full : win).querySelector('.i3-view').appendChild(holder); lift = live ? liftOf(c) : 0; size(); warm = 0; if (F) { draw(performance.now(), true); run(); }
+}
+/* While the card waits to be tapped, on an upright screen: the words above, the card below, and the faces in the room left between
+   them, whole (the owner's phone, 26 December 2026: the words lay across a forehead, and the card over the card that player held).
+   Measured from the page itself, so a second line, another language, a tip or a small screen all count. Shares of the height. */
+let free = null;
+function band() {
+  const c = $('impCine'), card = c && c.querySelector('.cine-deal'); if (!card || !(H > W)) { free = null; return null; }
+  let a = 0, z = card.offsetTop; for (const e of c.querySelectorAll('.cine-title, .cine-kicker, .cine-line')) if (e.offsetHeight) a = Math.max(a, e.offsetTop + e.offsetHeight);
+  const y = c.querySelector('.cine-scene').offsetTop, to = [(y + a) / H, (y + z) / H]; if (to[1] - to[0] < 0.12) to[0] = to[1] - 0.12;
+  free = free && !still() ? free.map((v, i) => v + (to[i] - v) * 0.18) : to; return free;
 }
 const liftOf = c => c.querySelector('.cine-deal') ? 0.2 : c.querySelector('.cine-tally') ? 0.2 : 0; // the picture moves up to make room for a card or a list below
 
@@ -268,7 +278,7 @@ function playing(room, fresh) {
   if (phase === 'results' && (imp.result || {}).voided && !marks.some(m => m.k === 'after')) push(end(room, now()));
   texts(room);
 }
-function opening(tied, fast) { const clash = tied && !still() ? 2.3 : 0; return { clash, wait: clash + (fast ? 1.4 : 3.4) }; }
+function opening(tied, fast) { const clash = tied && !still() ? ImpCine.tiePlan(tied.length, 0, true).end + 0.1 : 0; return { clash, wait: clash + (fast ? 1.4 : 3.4) }; }
 /* somebody who joins or refreshes in the middle lands where the others are */
 function joined(room, t) {
   const imp = room.imp, l = [], p = imp.phase, at = t - 30; const says = k => light(room, k);
@@ -286,7 +296,7 @@ let lastFace = 0;
 const ON = {
   deal() {}, // playing() has opened the round
   night(d) { cut(now()); if (F) F.setMarks(marks); push({ k: 'sleep', at: now(), day: 0 }); },
-  morning(d) { push({ k: 'silenced', at: now(), seat: seat(d.pid), day: 1, dawn: 2 }); },   // its sound is the page's own, on the beat of the stamp, so a room hears one (v2.471.0)
+  morning(d) { push({ k: 'silenced', at: now(), seat: seat(d.pid), day: 1, dawn: 2, hit: (d.hit || 2100) / 1000 }); },   // its sound is the page's own, on the beat of the stamp, so a room hears one (v2.471.0)
   'morning-quiet'() { push({ k: 'wake', at: now(), day: 1, dawn: 2 }); },
   clues() { const r = impState.room; marks = marks.filter(m => m.k === 'deal' || m.k === 'silenced' && now() - m.at < 30); const last = F && F.last ? F.last : null; push({ k: 'write', at: now(), ...light(r, 'clues'), dawn: last && last.k === 'wake' ? 0.01 : 3 }); play('pencils', 0.5); },
   clue(d) { const r = impState.room, s = seat(d.pid); if (s < 0) return; if (!marks.some(m => m.k === 'write' && m.at <= now())) { marks = marks.filter(m => m.k !== 'write'); marks.push({ k: 'write', at: now() - 0.5 }); } push({ k: 'clue', at: now(), seat: s, pid: d.pid, n: d.n, total: d.total, ...light(r, 'reveal') }); texts(r); play('whip', 0.35); },
@@ -294,13 +304,13 @@ const ON = {
   vote() { cut(now()); push({ k: 'choose', at: now(), ...light(impState.room, 'vote'), dawn: 6 }); },
   'vote-last'() { ON.vote(); },
   count(d) { const v = {}; for (const pid in d.votes || {}) { const a = seat(pid), b = seat(d.votes[pid]); if (a >= 0 && b >= 0) v[a] = b; } push({ k: 'count', at: now(), votes: v, day: 0 }); play('whip', 0.35); Object.keys(v).forEach((_, i) => setTimeout(() => play('string', 0.35), 600 + i * 120)); },
-  tie(d) { const s = d.pids.map(seat); if (s.some(x => x < 0)) return; push({ k: 'tie', at: now(), tied: s, win: d.pids.indexOf(d.pick), pids: d.pids, seed: hash(roundKey + d.day) % 97, speed: 3.7 / Math.max(1.2, (d.ms || 3700) / 1000) }); },
+  tie(d) { const s = d.pids.map(seat); if (s.some(x => x < 0)) return; push({ k: 'tie', at: now(), tied: s, win: d.pids.indexOf(d.pick), pids: d.pids, plan: d.plan }); },
   chosen(d) { const s = seat(d.pid), t = now(), L = Math.max(0.6, (d.ms || 2000) / 1000 + 0.33); if (s < 0) return; push({ k: 'accused', at: t, seat: s, day: 0 }); if (L > 2.2) { const a = Math.min(2.2, L - 1.1); push({ k: 'reveal', at: t + L - a, seat: s, wolf: false, d: a, plan: 1 }); play('rise', 0.5, Math.max(0, L - 2.4)); } },
   hunt() { cut(now()); push({ k: 'hunt', at: now() }); },
   'was-impostor'(d) { turned(d.pid, true); },
   'was-innocent'(d) { turned(d.pid, false); },
   // one face after the other, and only then the last scene: in Fast mode it began before the second face, which then stayed on to the end
-  unmasked(d) { const gap = want.fast ? 800 : 1300; lastFace = now() + (d.pids.length - 1) * gap / 1000; d.pids.forEach((p, i) => { if (i) setTimeout(() => turned(p, true), i * gap); else turned(p, true); }); },
+  unmasked(d) { const gap = 1300; lastFace = now() + (d.pids.length - 1) * gap / 1000; d.pids.forEach((p, i) => { if (i) setTimeout(() => turned(p, true), i * gap); else turned(p, true); }); },
   'impostors-win'(d) { if (d.pid) turned(d.pid, true); setTimeout(() => finish(), d.pid ? 2600 : Math.max(400, (lastFace + 1.1 - now()) * 1000)); },
   out(d) { const s = seat(d.pid); if (s >= 0) push({ k: 'leave', at: now(), seat: s }); },
   guess() { const r = (impState.room.imp || {}).result || {}, s = seat(r.accusedId); if (s >= 0) push({ k: 'guess', at: now(), seat: s }); },
@@ -315,7 +325,7 @@ function finish() { const r = impState.room; if (!r || (r.imp || {}).phase !== '
 /* people talk: the camera turns to them. Only what the whole room can read. */
 function chat(msgs) {
   const r = impState.room, imp = (r && r.imp) || {}; if (!F || !r || r.status !== 'playing' || imp.phase !== 'debate') return; const t = now(), m = msgs.filter(x => !x.event && x.from && !x.ghost && impNowMs() - x.at < 6000 && seat(x.from) >= 0 && !impIsOut(r, x.from)).pop(); if (!m) return;
-  const last = marks.filter(x => x.k === 'say').pop(); if (last && t - last.at < 1.8) return; const line = impChatLine(m); cut(t);
+  const last = marks.filter(x => x.k === 'say').pop(); if (last && t - last.at < 2.4) return; const line = impChatLine(m); cut(t);
   push({ k: 'say', at: t, seat: seat(m.from), pid: m.from, text: line.length > 70 ? line.slice(0, 68) + '…' : line, talk: Math.min(3, 0.6 + line.length * 0.06) }); push({ k: 'debate', at: t + 4.2 });
 }
 
@@ -355,9 +365,9 @@ setInterval(() => { // small sounds of the place, at uneven gaps; fewer and soft
 /* ---------- joining the page ---------- */
 /* the places clash when their votes are level, and one breaks through */
 function placeClash(tied, id) {
-  const box = document.createElement('div'); box.className = 'i3-clash'; box.innerHTML = tied.map(p => `<div><img src="${thumb(p)}" alt=""><b>${esc(T('imp3d.' + p))}</b></div>`).join(''); document.body.appendChild(box); const w = tied.indexOf(id), a = performance.now(), seed = hash(roundKey) % 97; let hits = 0;
-  import('./tie.js').then(({ tieBands }) => { const go = ts => { const s = (ts - a) / 1000, t = s * 1.95, B = tieBands(t, tied.length, w, seed); let y = 0; [...box.children].forEach((e, k) => { e.style.transform = `translate(${(B.x[k] * 100).toFixed(2)}%,${(y * 100).toFixed(2)}%)`; e.style.clipPath = `inset(0 0 ${(100 - B.h[k] * 100).toFixed(2)}% 0)`; e.firstChild.style.transform = `translateY(${((B.h[k] - 1) * 50).toFixed(2)}%) scale(${(1.04 + B.hit * 0.03).toFixed(3)})`; e.lastChild.style.transform = `translate(-50%,${(B.h[k] * box.clientHeight / 2).toFixed(1)}px) translateY(-50%)`; e.lastChild.style.opacity = B.h[k] > 0.12 ? 1 : 0; y += B.h[k]; }); if (B.hit > 0.8 && t - hits > 0.3) { hits = t; play('boom', t > 3.6 ? 0.7 : 0.4); } if (s < 2.35 && document.contains(box)) requestAnimationFrame(go); else { box.classList.add('out'); setTimeout(() => box.remove(), 260); } }; requestAnimationFrame(go); }).catch(() => box.remove());
-  setTimeout(() => box.remove(), 3200);
+  const box = document.createElement('div'); box.className = 'i3-clash'; box.innerHTML = tied.map(p => `<div><img src="${thumb(p)}" alt=""><b>${esc(T('imp3d.' + p))}</b></div>`).join(''); document.body.appendChild(box); const w = tied.indexOf(id), a = performance.now(), plan = ImpCine.tiePlan(tied.length, hash(roundKey) % tied.length, true); let hits = -1;
+  import('./tie.js').then(({ tieBands }) => { const go = ts => { const t = (ts - a) / 1000, B = tieBands(t, tied.length, w, plan); let y = 0; [...box.children].forEach((e, k) => { e.style.transform = `translate(${(B.x[k] * 100).toFixed(2)}%,${(y * 100).toFixed(2)}%)`; e.style.clipPath = `inset(0 0 ${(100 - B.h[k] * 100).toFixed(2)}% 0)`; e.firstChild.style.transform = `translateY(${((B.h[k] - 1) * 50).toFixed(2)}%) scale(${(1.04 + B.hit * 0.03).toFixed(3)})`; e.lastChild.style.transform = `translate(-50%,${(B.h[k] * box.clientHeight / 2).toFixed(1)}px) translateY(-50%)`; e.lastChild.style.opacity = B.h[k] > 0.12 ? 1 : 0; y += B.h[k]; }); const beat = t >= plan.hit ? 9 : t > 0.45 ? plan.turns.filter(q => t >= q.at).length : -1; if (beat > hits) { hits = beat; play('boom', beat === 9 ? 0.7 : 0.3); } if (t < plan.end + 0.1 && document.contains(box)) requestAnimationFrame(go); else { box.classList.add('out'); setTimeout(() => box.remove(), 260); } }; requestAnimationFrame(go); }).catch(() => box.remove());
+  setTimeout(() => box.remove(), plan.end * 1000 + 900);
 }
 let started = '';
 export function opens() { // impostor-cine.js asks how long the opening is before the card is thrown in

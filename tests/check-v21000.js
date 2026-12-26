@@ -42,7 +42,7 @@ function stage(lang, opt){
     Image: function(){}, window: {}, 
     document: { hidden: false, activeElement: null, createElement: () => node("root"), body: { appendChild: n => body.push(n) }, addEventListener: (e, f) => { handlers[e] = f; },
       getElementById: i => els[i] || (els[i] = node(i)), querySelectorAll: () => [] },
-    RRG: { t: (k, p) => word(k, lang, p), ic: () => "" }, escapeHTML: s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"),
+    RRG: { t: (k, p) => word(k, lang, p), both: (k, p) => [word(k, "en", p), word(k, "ko", p)], ic: () => "" }, escapeHTML: s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"),
     $: i => els[i] || (els[i] = node(i)), avatarHTML: p => "<img " + (p.name || "") + ">",
     impReducedMotion: () => !!opt.still, impIsDesktop: () => false, impNowMs: () => clock, impServerNow: () => clock, impRestTaps: ms => { ctx.rested = ms; }, musicPrefMuted: () => !!opt.muted, musicPrefEnabled: () => true, musicPrefVolume: () => .5,
     impSeatedIds: r => Object.keys(r.players), encodeURIComponent, botWords: s => ctx.escapeHTML(s), isBotSeat: () => false, impNameHTML: (r, pid) => ctx.escapeHTML(ctx.impPlayerName(r, pid)),
@@ -94,35 +94,35 @@ for (const lang of ["en", "ko"]){
   // titles
   s = stage(lang); s.draw(at("debate")); s.draw(at("vote")); s.run(100);
   check(L + "the vote's title rests taps for as long as it hides the board", s.root.cls.has("soft") && s.ctx.rested >= 1400);
-  s.run(2000); check(L + "and leaves by itself", s.root.hidden);
+  s.run(3500); check(L + "and leaves by itself", s.root.hidden);
 
   // caught
-  s = stage(lang); s.draw(at("vote")); s.draw(at("steal", { result: { accusedId: "a" } })); s.run(1000);
+  s = stage(lang); s.draw(at("vote")); s.draw(at("steal", { result: { accusedId: "a" } })); s.run(2200);
   const order = () => ["cineChose", "cineInnocent", "cineImpWas", "cineWas"].map(k => s.lines().findIndex(x => x === T("imp." + k, { name: k === "cineInnocent" ? "Joel" : "Nathan" }) || x === T("imp." + k, { name: "Joel" })));
   check(L + "caught: the choice shows before the wolf", order()[0] >= 0 && !s.root.parts[".cine-card"].cls.has("is-open"));
-  s.run(2600);
+  s.run(3400);
   check(L + "caught: then the wolf, with its hit", s.root.parts[".cine-card"].cls.has("is-open") && order()[3] > order()[0] && order()[1] < 0 && s.sounds.some(x => x.n === "unmask"));
   // a bot guesses while the verdict is still on
   s.draw(at("results", { result: RES({ stealPicks: ["Veil"] }) }));
   check(L + "a fast guess waits for the verdict to end", !s.shown().includes("cine-guess"));
-  s.run(3500);
+  s.run(8500);
   check(L + "then the guess plays, with no look at the board between", s.shown().includes(">Veil<") && !s.root.hidden);
-  s.run(9000);
+  s.run(16000);
   const sh = s.shown(), g = sh.indexOf(">Veil<"), w = sh.indexOf(T("imp.cineWrong"), g);
   check(L + "a wrong guess, then the word", g > 0 && w > g && sh.indexOf("Immanuel", w) > w);
   check(L + "it ends on the results, with the winner's sound", s.root.hidden && s.sounds.some(x => x.n === "win"));
-  s = stage(lang); s.draw(at("steal", { result: { accusedId: "a" } })); s.draw(at("results", { result: RES({ stealPicks: ["Immanuel"], stealSuccess: true }) })); s.run(9000);
+  s = stage(lang); s.draw(at("steal", { result: { accusedId: "a" } })); s.draw(at("results", { result: RES({ stealPicks: ["Immanuel"], stealSuccess: true }) })); s.run(15000);
   check(L + "a right guess says so, and the room doesn't win", s.lines().includes(T("imp.cineRight")) && s.sounds.some(x => x.n === "finish") && !s.sounds.some(x => x.n === "win"));
 
   // not caught
-  s = stage(lang); s.draw(at("vote")); s.draw(at("results", { result: RES({ accusedId: "b", caught: false }) })); s.run(1200);
+  s = stage(lang); s.draw(at("vote")); s.draw(at("results", { result: RES({ accusedId: "b", caught: false }) })); s.run(2400);
   check(L + "an innocent is named first, not unmasked", order()[0] >= 0 && !s.root.parts[".cine-card"].cls.has("is-open"));
-  s.run(12000); const o = order();
-  check(L + "not caught: chosen, innocent, the impostor is, the wolf", o[0] < o[1] && o[1] < o[2] && o[2] < o[3] && s.lines().includes(T("imp.cineAway", { name: "Nathan" })));
+  s.run(20000); const o = order();
+  check(L + "not caught: chosen, innocent, the impostor is, the wolf", o[0] < o[1] && o[1] < o[2] && o[2] < o[3] && s.lines().includes(T("imp.impostorWins")));
   // v2.133.0: a tie is drawn, and shown as a clash between the count and the verdict
   for (const [pick, ends] of [["a", "steal"], ["b", "results"]]){
     const r = ends === "steal" ? { accusedId: "a", tied: ["a", "b"] } : RES({ accusedId: "b", caught: false, tied: ["a", "b"] });
-    s = stage(lang); s.draw(at("vote", { votes: { me: "a", a: "b" } })); s.draw(at(ends, { votes: { me: "a", a: "b" }, result: r })); s.run(15000);
+    s = stage(lang); s.draw(at("vote", { votes: { me: "a", a: "b" } })); s.draw(at(ends, { votes: { me: "a", a: "b" }, result: r })); s.run(26000);
     const say = [T("imp.cineTie"), T("imp.cineDrawn", { name: P[pick].name }), T("imp.cineChose", { name: P[pick].name })].map(x => s.shown().indexOf(x));
     check(L + "a tie: the clash, the draw, then the verdict (" + ends + ")", say.every(x => x >= 0) && say[0] < say[1] && say[1] < say[2] && s.moments.indexOf("tie") >= 0);
     check(L + "the clash never says who the impostor is (" + ends + ")", !/back-wolf|impostor/i.test(s.shown().slice(say[0], say[1]).replace(/임포스터/g, "impostor")));
@@ -135,7 +135,7 @@ for (const lang of ["en", "ko"]){
   // void and reduced motion
   s = stage(lang); s.draw(at("clues")); s.draw(at("results", { result: { voided: "few" } })); s.run(3000);
   check(L + "a round that doesn't count has no film", !s.root || s.root.hidden);
-  s = stage(lang, { still: true }); s.draw(at("vote")); s.draw(at("steal", { result: { accusedId: "a" } })); s.run(3000);
+  s = stage(lang, { still: true }); s.draw(at("vote")); s.draw(at("steal", { result: { accusedId: "a" } })); s.run(6500);
   check(L + "reduced motion: the wolf still comes", s.root.cls.has("still") && s.root.parts[".cine-card"].cls.has("is-open"));
   check(L + "every line it asks for exists", !s.shown().includes("MISSING") && [...new Set([...code.matchAll(/"(imp\.[A-Za-z0-9]+)"/g)].map(m => m[1]))].every(k => !word(k, lang).startsWith("MISSING")));
 }

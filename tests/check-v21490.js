@@ -24,10 +24,10 @@ const files = fs.readdirSync(path.join(root, "impostor-3d")).filter(f => /\.js$/
 
   // 2. The clash of a tie: every tied one looks alike until one breaks through
   const { tieBands } = await import("data:text/javascript," + encodeURIComponent(read("impostor-3d/ease.js") + read("impostor-3d/tie.js").replace(/^import .*$/m, "")));
-  let ok = true, end = true;
-  for (let n = 2; n <= 6; n++) for (let s = 0; s < 6; s++){
-    for (let t = 0; t < 3.6; t += 0.2){ const a = JSON.stringify(tieBands(t, n, 0, s)); for (let w = 1; w < n; w++) if (JSON.stringify(tieBands(t, n, w, s)) !== a) ok = false; }
-    for (let w = 0; w < n; w++){ const h = tieBands(4.4, n, w, s).h; if (h.indexOf(Math.max(...h)) !== w || h[w] < 0.98) end = false; }
+  let ok = true, end = true; const tiePlan = new Function(cine.slice(cine.indexOf("  function tiePlan("), cine.indexOf("  function clash(")) + "\nreturn tiePlan;")();
+  for (let n = 2; n <= 6; n++) for (let s = 0; s < n; s++) for (const quick of [false, true]){ const p = tiePlan(n, s, quick);
+    for (let t = 0; t < p.hit; t += 0.1){ const a = JSON.stringify(tieBands(t, n, 0, p)); for (let w = 1; w < n; w++) if (JSON.stringify(tieBands(t, n, w, p)) !== a) ok = false; }
+    for (let w = 0; w < n; w++){ const h = tieBands(p.end, n, w, p).h; if (h.indexOf(Math.max(...h)) !== w || h[w] < 0.98) end = false; }
   }
   check("until it breaks, a clash looks the same whoever will win it (2 to 6 tied)", ok);
   check("then the one drawn fills the picture", end);

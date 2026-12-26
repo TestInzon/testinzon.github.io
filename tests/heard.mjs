@@ -92,7 +92,7 @@ async function open(o, card){
     const cat = window.IMPOSTOR_BANK.categories.slice().sort((a, b) => b.words.length - a.words.length)[0], grid = cat.words.map(w => w.w || w.word || w), word = o.long ? grid.slice().sort((a, b) => b.length - a.length)[0] : grid[1];
     Object.assign(impState, { code: "ABCD", playerId: "p0", playerName: "Mia", roomRef: ref, serverOffsetMs: 0 });
     window.HID = { word, half: word.slice(0, Math.max(3, word.length - 1)), card: Object.assign({ round: 1 }, card, card.role === "faithful" ? { word } : {}), chat: {},
-      say(from, more){ HID.chat["m" + Object.keys(HID.chat).length] = Object.assign({ from, name: players[from].name, at: Date.now() }, more); HID.draw(...HID.last); },
+      players, say(from, more){ HID.chat["m" + Object.keys(HID.chat).length] = Object.assign({ from, name: players[from].name, at: Date.now() }, more); HID.draw(...HID.last); },
       draw(phase, more, lobby){
         HID.last = [phase, more, lobby]; const now = Date.now(); HID.begun = HID.begun || now;
         const room = { status: lobby ? "lobby" : "playing", round: lobby ? 0 : 1, hostId: "p1", host: "p1", players, createdAt: HID.begun - 9e5, chat: Object.assign({}, HID.chat), imp: lobby ? { cinematic: !o.fast } : Object.assign({ phase, categoryId: cat.id, grid, turnOrder: Object.keys(players), count: o.two ? 2 : 1, days: o.two ? 4 : 1, day: 1, cinematic: !o.fast }, more) };
@@ -162,7 +162,7 @@ async function round(o){
   // everybody knows who it was, and that takes as long as it takes (v2.471.0: 75 ms apart, now and then). They are
   // counted, and every other sound is still compared to the millisecond.
   await both(() => { HEAR.over = true; HEAR.shells = 0; const play = TPSfx.play; TPSfx.play = function(what){ if (what !== "shell") return play.apply(this, arguments); HEAR.shells++; HEAR.on = false; try { return play.apply(this, arguments); } finally { HEAR.on = true; } }; });
-  await both(two => { const me = HID.card.role === "impostor", ids = two ? [me ? "p0" : "p6", "p3"] : [me ? "p0" : "p3"]; HID.draw("results", { day: two ? 2 : 1, votes: { p1: "p2", p4: "p2" }, clues: {}, out: two ? { p2: { day: 2, role: "innocent" } } : null, result: { accusedId: "p2", impostorId: ids[0], impostorIds: ids, caught: false, stealSuccess: false, word: HID.word, points: { p0: 1, p1: 1, p2: 1, p3: 1 } } }); }, !!o.two);
+  await both(two => { const me = HID.card.role === "impostor", ids = two ? [me ? "p0" : "p6", "p3"] : [me ? "p0" : "p3"]; /* a scene waits until its names can be read, and here each page names somebody else */ ["p0", "p3", "p6"].forEach(p => { HID.players[p].name = "Miriam"; }); HID.draw("results", { day: two ? 2 : 1, votes: { p1: "p2", p4: "p2" }, clues: {}, out: two ? { p2: { day: 2, role: "innocent" } } : null, result: { accusedId: "p2", impostorId: ids[0], impostorIds: ids, caught: false, stealSuccess: false, word: HID.word, points: { p0: 1, p1: 1, p2: 1, p3: 1 } } }); }, !!o.two);
   if (o.skip) for (let i = 0; i < 7; i++){ await run(900); await both(() => { const c = document.querySelector(".cine"); if (c && !c.hidden) c.click(); }); }
   await film(); await run(5000); await mark("the results");
   const shells = await both(() => HEAR.shells); if (shells[0] !== shells[1]) bad.push(`${name}: shells come down ${shells[0]} times with a word, ${shells[1]} times for the impostor`);

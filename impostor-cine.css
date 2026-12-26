@@ -43,6 +43,7 @@
 .cine-line.big{ font-size:clamp(2rem, 9vw, 3.6rem); }
 .cine-line.hot{ color:#FFD24A; } .cine-line.good{ color:#7DE0B1; } .cine-line.cold{ color:#CFE2FF; }
 .cine-sub{ font-size:1.05rem; font-weight:500; color:#D5E1F5; min-height:1.5em; }
+.cine-sub.big{ font-size:clamp(1.9rem, 8.6vw, 3.4rem); font-weight:800; line-height:1.15; letter-spacing:-.01em; text-wrap:balance; color:#F4F7FC; animation:cinePop .5s cubic-bezier(.2,1.3,.4,1) both; } .cine-sub.hot{ color:#FFD24A; } .cine-sub.good{ color:#7DE0B1; }   /* which side won: the last thing said, and the largest */
 .cine-in{ animation:cineRise .42s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes cineRise{ from{ opacity:0; transform:translateY(16px) scale(.97); } to{ opacity:1; transform:none; } }
 .cine-pop{ animation:cinePop .42s cubic-bezier(.2,1.3,.4,1) both; }
@@ -142,7 +143,7 @@
 #stageRoot[data-beat="debate"] #impRail .chat-wrap{ margin-top:8px; padding-top:8px; }
 /* a tie: the faces come at each other, and the light hops between them */
 .cine-duel{ display:flex; flex-wrap:wrap; justify-content:center; gap:18px 26px; padding:14px 0; }
-.cine-duel > span{ display:flex; flex-direction:column; align-items:center; gap:8px; width:112px; opacity:.5; transform:scale(.92); transition:transform .12s ease, opacity .12s ease; }
+.cine-duel > span{ display:flex; flex-direction:column; align-items:center; gap:8px; width:112px; opacity:.5; transform:scale(.92); transition:transform .42s cubic-bezier(.45,.05,.4,1), opacity .42s cubic-bezier(.45,.05,.4,1); }
 .cine-duel .avatar-img{ width:92px; height:92px; border-radius:50%; border:4px solid #FFF; }
 .cine-duel b{ font-size:1.05rem; max-width:100%; overflow-wrap:anywhere; }
 .cine-duel > span.lit{ opacity:1; transform:scale(1.12); }

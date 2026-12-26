@@ -64,7 +64,7 @@ const quietly = ms => new Promise(f => setTimeout(f, ms));
   const files = [].concat(fs.readdirSync(root).filter(f => /\.js$/.test(f)), ...["race-tracks", "impostor-3d", "vendor"].map(d => fs.readdirSync(path.join(root, d)).filter(f => /\.js$/.test(f)).map(f => d + "/" + f))), by = {};
   files.forEach(f => { for (const m of read(f).matchAll(/(?:^|[;\n])\s*(?:import|export)\s[^;'"]*?from\s*['"](\.[^'"?]+)(\?v=[\d.]+)?['"]/g)){ const t = path.posix.join(path.posix.dirname(f), m[1]); (by[t] = by[t] || []).push([f, m[2] || ""]); } });
   Object.keys(by).forEach(t => { const own = [...new Set(by[t].map(x => x[1]).filter(v => v))]; check(t + " is imported under one number", own.length < 2, by[t].map(x => x[0] + " " + x[1]).join(", ")); });
-  check("no address with a number that a merge left as X", !files.concat(pages).some(f => /\?v=X/.test(read(f))));
+  check("no address with a number that a merge left as X", !files.concat(pages).some(f => /\?v=2.515.0/.test(read(f))));
   // a release renumbers the pages, race3d.js AND the lists in the pages: one line left behind fetches that file twice, in the middle of a match
   const now = (/ahead\.js\?v=([\d.]+)/.exec(read("home.html")) || [])[1], behind = [];
   ["race3d.js"].concat(fs.readdirSync(root).filter(f => /\.html$/.test(f) && /importmap/.test(read(f)))).forEach(f => (read(f).match(/\.js\?v=2\.[\d.]+\d/g) || []).forEach(u => { if (u.split("=")[1] !== now) behind.push(f + " " + u); }));

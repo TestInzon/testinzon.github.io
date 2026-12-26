@@ -4751,12 +4751,13 @@ const RRG_STRINGS = {
   "imp.cineInnocent":  { en: "{name} is innocent.", ko: "{name}님은 임포스터가 아니에요." },
   "imp.cineImpWas":    { en: "The impostor is…", ko: "임포스터는…" },
   "imp.cineWas":       { en: "{name} was the impostor!", ko: "{name}님이 임포스터였어요!" },
-  "imp.cineAway":      { en: "And got away with it.", ko: "그리고 빠져나갔어요." },
-  "imp.cineLast": { en: "One last guess decides the round.", ko: "마지막 추측 한 번에 승부가 달렸어요." },
+  "imp.cineStake":     { en: "If it's right, the impostor wins.", ko: "맞히면 임포스터가 이겨요." },
+  "imp.cineStake2":    { en: "If it's right, the impostors win.", ko: "맞히면 임포스터가 이겨요." },
+  "imp.cineLast":      { en: "One last guess decides the round.", ko: "마지막 추측 한 번에 승부가 달렸어요." },
   "imp.cineGuess":     { en: "{name}'s guess", ko: "{name}님의 추측" },
   "imp.cineNoGuess":   { en: "No guess", ko: "추측하지 못했어요" },
-  "imp.cineRight": { en: "That's the word!", ko: "정답이에요!" },
-  "imp.cineWrong":     { en: "Wrong!", ko: "틀렸어요!" },
+  "imp.cineRight":     { en: "That's the word!", ko: "정답이에요!" },
+  "imp.cineWrong":     { en: "That's not the word!", ko: "정답이 아니에요!" },
   "imp.cineWordWas":   { en: "The word was", ko: "정답은" },
   "imp.sessionTally": { en: "Rounds won", ko: "이긴 라운드" },
   "imp.botsCanImp":    { en: "Bots can be impostors", ko: "봇도 임포스터가 될 수 있어요" },
@@ -4862,7 +4863,6 @@ const RRG_STRINGS = {
   "imp.silencedTag": { en: " · Silenced", ko: " · 침묵" },
   "imp.outTag": { en: " · Out", ko: " · 탈락" },
   "imp.outYou": { en: "Well played! From here you see everything: the impostors, the word and every night. Don't give it away.", ko: "수고했어요! 이제 임포스터도, 단어도, 매일 밤도 다 볼 수 있어요. 비밀은 지켜 주세요." },
-  "imp.cineOutYou": { en: "Now you'll see everything.", ko: "이제부터 모든 걸 볼 수 있어요." },
   "imp.ghostShow": { en: "Show who it is", ko: "누구인지 보기" },
   "imp.ghostHide": { en: "Hide who it is", ko: "다시 가리기" },
   "imp.ghostSees": { en: "The impostors are <b>{names}</b>. The word is <b>{word}</b>.", ko: "임포스터는 <b>{names}</b>님이고, 단어는 <b>{word}</b>예요." },
@@ -5091,6 +5091,11 @@ function rrgIsOne(params, countKey){
   const v = params[countKey || "n"];
   return v !== undefined && v !== null && Number(String(v).replace(/,/g, "")) === 1;
 }
+// The same text in both languages, [English, Korean]: for whatever must take the same time on every device in a room.
+function rrgBoth(key, params){
+  const e = RRG_STRINGS[key] || {}, fill = function(s){ Object.keys(params || {}).forEach(function(k){ s = s.split("{" + k + "}").join(String(params[k])); }); return s; };
+  return [fill(e.en || key), fill(e.ko || e.en || key)];
+}
 function rrgT(key, params){
   const entry = RRG_STRINGS[key];
   let s = entry ? (entry[langPref()] || entry.en || "") : key;
@@ -5106,7 +5111,7 @@ function rrgT(key, params){
   }
   return s;
 }
-RRG.t = rrgT;
+RRG.t = rrgT; RRG.both = rrgBoth;
 // v2.65.4: a drawn label icon from the site's icon kit (tp-icons in
 // app.css, built by tools/build-icons.js). Labels never carry emoji:
 // they draw differently on every device.

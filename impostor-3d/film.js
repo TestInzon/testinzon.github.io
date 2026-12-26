@@ -193,7 +193,7 @@ export function makeFilm(canvas, opt) {
     sleep(p, i, t, m, r, hit) { hit(m.at + 0.3 + r(45) * 0.7, 1.1, { ...REST, lid: 1, brow: 0.15, pitch: -0.42, gy: -0.6, tilt: r(46) > 0.5 ? 0.16 : -0.16, lean: 0.1, ay: 0.7, az: -0.35, by: 0.7, bz: -0.35 }); const k = ease((t - m.at - 1.4) / 0.8); p.bob += Math.sin(t * 1.25 + i) * 0.018 * k; p.pitch += Math.sin(t * 1.25 + i) * 0.03 * k; },
     wake(p, i, t, m, r, hit) { const a = m.at + 0.5 + r(47) * 0.7; hit(m.at - 1, 0.1, { ...REST, lid: 1, pitch: -0.4, tilt: r(46) > 0.5 ? 0.16 : -0.16 }); hit(a, 0.5, { ...REST, lid: 0.45, mouth: 0.7, pitch: 0.12, ay: 0.2, az: 0.9, by: 0.2, bz: 0.9 }); hit(a + 1.1, 0.5, { ...REST, lid: 0.06, brow: 0.35 }); if (t > a + 1.8) about(p, i, t, { at: a + 1.8 }, 'easy'); },
     silenced(p, i, t, m, r, hit) {
-      ACT.wake(p, i, t, m, r, hit); const a = m.at + 1.9;
+      ACT.wake(p, i, t, m, r, hit); const a = m.at + (m.hit || 2.1) - 0.2;
       if (i === m.seat) hit(a, 0.35, { ...REST, lid: 0, brow: 0.8, worry: 0.5, mouth: 0.3, oh: 1, ay: 1.0, az: 0.78, by: 1.0, bz: 0.78 }); // both hands at the mouth: not a word today
       else hit(a + r(48) * 0.4, 0.4, { ...REST, ...look(i, hd(m.seat)), brow: 0.5, lid: 0.03 });
     },
@@ -273,7 +273,7 @@ export function makeFilm(canvas, opt) {
   const LENS = {
     sleep(u, m, tall) { return u < 4.5 ? { ...SHOT.front(u / 4.5, tall), tag: 0 } : running('sleep', u - 4.5, tall, m.i); },
     wake: (u, m, tall) => SHOT.front(Math.min(1, u / 6), tall),
-    silenced(u, m, tall) { if (u < 1.8) return SHOT.front(u / 6, tall); const k = easeOut(Math.min(1, (u - 1.8) / 2.4)), c = near(m.seat, lerp(3.0, 2.3, k), 0.25 * (1 - k), 1.2, 0.74); return { p: c[0], q: c[1], w: tall ? 2.5 : 3.4, h: 3.2, drop: -0.1, hand: 0.5, cut: 1, id: 'hush' + m.i }; }, // room under the chin for the page's stamp, and over the head for the bubble
+    silenced(u, m, tall) { const h = (m.hit || 2.1) - 0.3; if (u < h) return SHOT.front(u / 6, tall); const k = easeOut(Math.min(1, (u - h) / 2.4)), c = near(m.seat, lerp(3.0, 2.3, k), 0.25 * (1 - k), 1.2, 0.74); return { p: c[0], q: c[1], w: tall ? 2.5 : 3.4, h: 3.2, drop: -0.1, hand: 0.5, cut: 1, id: 'hush' + m.i }; }, // room under the chin for the page's stamp, and over the head for the bubble
     leave(u, m, tall) { const c = near(m.seat, 3.3, 0.3, 1.6, 0.85); return { p: c[0], q: c[1], w: tall ? 2.4 : 4, h: 2.9, hand: 0.4, cut: 1 }; },
     lobby: (u, m, tall) => running('lobby', u, tall, m.i + (opt.seed || 0)),
     hello: (u, m) => ({ ...close(m.seat, Math.min(1, u / 4.6), m.i), id: 'hello' + m.i }),
@@ -297,7 +297,7 @@ export function makeFilm(canvas, opt) {
       const u = clamp(v / (m.d + 0.25), 0, 1), z = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, a = m.d < 1.5 ? 0.5 * (1 - z) : Math.PI * (1 - z) * 0.97, s = clamp((v - m.d - 0.3) / 4.6, 0, 1), pb = m.wolf ? ease(clamp((v - m.d - 0.15) / 1.5, 0, 1)) : 0;
       const c = near(m.seat, lerp(2.7, 2.3, z) + pb * 1.75 - s * 0.2, a, lerp(1.75, 0.9, z) + (m.d < 1.5 ? 0 : 2.1 * Math.pow(Math.sin(Math.PI * Math.pow(z, 0.85)), 0.8)), lerp(0.9, 1.05, z) + pb * 0.42); return { p: c[0], q: c[1], w: lerp(2.6, tall ? 1.75 : 3.2, z) + pb * 0.75, h: lerp(2.6, 2.5, z) + pb * 1.75, hand: 0.4, cut: 1, roll: 0.085 * (1 - z) };
     },
-    hunt(u, m, tall) { return { ...SHOT.faces(0.5 - 0.5 * Math.cos(u * 2.4), tall), whip: 0.35 }; },
+    hunt(u, m, tall) { return { ...SHOT.faces(0.5 - 0.5 * Math.cos(u * 1.6), tall), whip: 0.2 }; },
     guess(v, m, tall) { const k = easeOut(Math.min(1, v / 5)), c = near(m.seat, lerp(3.0, 2.2, k), 0.35 * (1 - k), 1.2, 1.08); return { p: c[0], q: c[1], w: tall ? 1.9 : 3, h: 2.1, hand: 0.5, cut: 1, roll: 0.05 * k }; },
     after(v, m, tall) { if (v > 5.4) return running('after', v - 5.4, tall, m.i); const u = ease(clamp(v / 4.4, 0, 1)), c = mix([V(0, 1.5, Rs + 2.6), V(0, 0.95, -0.4)], [V(0, tall ? 4.4 : 2.9, 7.4), V(0, tall ? 1.15 : 1.0, -0.6)], u); return { p: c[0], q: c[1], w: WW * (tall ? 0.94 : 1.2), h: 4.2, hand: 0.3, cut: 1, drop: -0.02 }; }
   };
@@ -319,9 +319,10 @@ export function makeFilm(canvas, opt) {
   F.lens = glass;
 
   F.show = (t, o = {}) => {
-    const m = nowAt(t); if (m.k === 'tie') { F.tie((t - m.at) * (m.speed || 1), m.tied, m.win, { seed: m.seed }); F.last.m = m; return; }
+    const m = nowAt(t); if (m.k === 'tie') { F.tie(t - m.at, m.tied, m.win, m.plan); F.last.m = m; return; }
     const still = o.still, asp = F.w / F.h, tall = asp < 0.9;
     let s = LENS[m.k](t - m.at, m, tall); if (still) { const held = F.held && F.held.id === (s.id || m.k + m.i) ? F.held : { id: s.id || m.k + m.i, s: LENS[m.k](Math.min(t - m.at + 2.5, Math.max(0, m.end - m.at - 0.01)), m, tall) }; F.held = held; if ((held.s.id || held.id) === held.id) s = held.s; }
+    if (F.band && !s.br) { const q = s.q.clone(); q.y = Math.max(q.y, 1.2); s = { ...s, q, drop: 0, h: Math.max(s.h, 1.55 / (F.band[1] - F.band[0])) }; } // heads whole in the room between the words and the card
     const br = s.br ? room.broll[s.br] : null, inside = !br || !br.out;
     for (const a of A) {
       const s0 = seats[a.seat], lv = m.k === 'leave' && m.seat === a.seat ? Math.max(0, t - m.at - 0.15) : 0, far = 1 + (ease(lv / 1.7) * 1.9 + ease(lv / 0.3) * 0.45) / Rs; a.root.visible = !F.gone.has(a.seat) && lv < 1.75;   /* gone just before OUT comes down on the empty place (impostor-cine.js: 1.9 s) */
@@ -352,7 +353,7 @@ export function makeFilm(canvas, opt) {
     const sw = still ? 0 : Math.sin(t * 1.15) * 0.018 + (rv && t > rv.at ? Math.sin((t - rv.at) * 3.1) * 0.1 * Math.exp(-(t - rv.at) * 0.45) : 0); lamp.rotation.z = beam.rotation.z = sw; key.position.x = Math.sin(sw) * 1.2;
 
     // not a word today
-    const hq = lastOf(t, 'silenced'), hk2 = hq ? back((t - hq.at - 2.1) / 0.4) : 0; mute.visible = !!hq && t > hq.at + 2.1 && !F.gone.has(hq.seat) && (m === hq || m.k === 'debate' || m.k === 'choose' || m.k === 'write' || m.k === 'say' && m.seat !== hq.seat); if (mute.visible) { if (m === hq) { o3.position.setFromMatrixColumn(cam.matrixWorld, 0); mute.position.set(seats[hq.seat].x * 0.98 + o3.position.x * (asp > 1 ? 0.62 : 0.5), asp > 1 ? 1.62 : 1.9, seats[hq.seat].z * 0.98 + o3.position.z * (asp > 1 ? 0.62 : 0.5)); } else mute.position.set(seats[hq.seat].x * 0.98 + 0.62, 2.12, seats[hq.seat].z * 0.98); mute.scale.setScalar(Math.max(0.01, hk2) * (m === hq ? 0.66 : 0.95)); }
+    const hq = lastOf(t, 'silenced'), hh = hq ? hq.at + (hq.hit || 2.1) : 0, hk2 = hq ? back((t - hh) / 0.4) : 0; mute.visible = !!hq && t > hh && !F.gone.has(hq.seat) && (m === hq || m.k === 'debate' || m.k === 'choose' || m.k === 'write' || m.k === 'say' && m.seat !== hq.seat); if (mute.visible) { if (m === hq) { o3.position.setFromMatrixColumn(cam.matrixWorld, 0); mute.position.set(seats[hq.seat].x * 0.98 + o3.position.x * (asp > 1 ? 0.62 : 0.5), asp > 1 ? 1.62 : 1.9, seats[hq.seat].z * 0.98 + o3.position.z * (asp > 1 ? 0.62 : 0.5)); } else mute.position.set(seats[hq.seat].x * 0.98 + 0.62, 2.12, seats[hq.seat].z * 0.98); mute.scale.setScalar(Math.max(0.01, hk2) * (m === hq ? 0.66 : 0.95)); }
 
     // the shadow on the wall behind the one who was caught
     wolfS.visible = bad > 0.01; if (wolfS.visible) { const e = seats[rv.seat], l = Math.hypot(e.x, e.z), g = back((t - T - 0.1) / 0.7); wolfS.position.set(e.x / l * room.wall, 3.0, e.z / l * room.wall); wolfS.lookAt(0, 3.0, 0); wolfS.scale.setScalar(Math.max(0.01, 0.35 + 0.65 * g)); wolfS.scale.x *= 1 + 0.02 * Math.sin(t * 3); wm.opacity = 0.94 * bad; wb.opacity = 0.75 * bad * (0.94 + 0.06 * Math.sin(t * 5)); we.opacity = bad * ease((t - T - 0.45) / 0.2); }
@@ -376,11 +377,11 @@ export function makeFilm(canvas, opt) {
   F.head = (i, dy = 0.78) => { if (!seats[i]) return null; v3.set(seats[i].x, 1.12 + dy, seats[i].z).project(cam); return [(v3.x + 1) / 2, (1 - v3.y) / 2, v3.z < 1]; };
 
   /* a tied vote: every tied player gets the same stare, the same light and the same turns; only the draw decides */
-  const stare = t => { const b = Math.max(0, Math.sin(t * 5.2)) * 0.03, p = { ...REST, ay: 0.6, az: -0.42, by: 0.6, bz: -0.42, brow: -0.55, lid: 0.1, smile: 0.3, lean: 0.05 + b, bob: b * 0.6, tilt: Math.sin(t * 5.2) * 0.04 }, q = ease((t - 3.75) / 0.3); if (q > 0) { p.brow = lerp(p.brow, 0.8, q); p.lid = lerp(p.lid, 0, q); p.lean = 0; } p.armA = [p.ay, p.az]; p.armB = [p.by, p.bz]; return p; };
-  F.tie = (t, tied, win, o = {}) => {
-    const n = tied.length, W = tieBands(t, n, win, o.seed || 1), H = F.h, w = F.w; let y = 0;
+  const stare = (t, hit) => { const b = Math.max(0, Math.sin(t * 2.6)) * 0.03, p = { ...REST, ay: 0.6, az: -0.42, by: 0.6, bz: -0.42, brow: -0.55, lid: 0.1, smile: 0.3, lean: 0.05 + b, bob: b * 0.6, tilt: Math.sin(t * 2.6) * 0.04 }, q = ease((t - hit - 0.05) / 0.3); if (q > 0) { p.brow = lerp(p.brow, 0.8, q); p.lid = lerp(p.lid, 0, q); p.lean = 0; } p.armA = [p.ay, p.az]; p.armB = [p.by, p.bz]; return p; };
+  F.tie = (t, tied, win, plan) => {
+    const n = tied.length, W = tieBands(t, n, win, plan), H = F.h, w = F.w; let y = 0;
     key.intensity = Lt.keyK; hemi.intensity = Lt.amb; moon.intensity = Lt.moonK; fill.intensity = 0.55; face.intensity = 1.9; wolfS.visible = conf.visible = mute.visible = false; strings.forEach(s => { s.m.visible = s.h.visible = false; });
-    for (const a of A) { a.card.visible = false; slips[a.seat].g.visible = slips[a.seat].p.visible = false; a.root.position.set(seats[a.seat].x, 0, seats[a.seat].z); a.root.rotation.y = seats[a.seat].ry; if (tied.includes(a.seat)) a.pose(stare(t), t); }
+    for (const a of A) { a.card.visible = false; slips[a.seat].g.visible = slips[a.seat].p.visible = false; a.root.position.set(seats[a.seat].x, 0, seats[a.seat].z); a.root.rotation.y = seats[a.seat].ry; if (tied.includes(a.seat)) a.pose(stare(t, plan.hit), t); }
     room.update(80 + t, { bt: 80 + t }); renderer.setScissorTest(true); if (cam.view) cam.clearViewOffset(); renderer.setClearColor('#0d0918', 1); renderer.setScissor(0, 0, w, H); renderer.clear();
     for (let k = 0; k < n; k++) {
       const h = W.h[k] * H, big = W.h[k], gap = n > 1 ? 3 * (1 - big) : 0; if (h < 2 + gap) { y += h; continue; }

@@ -27,7 +27,7 @@ const IMP_SILENCE_MIN = 5;              // with fewer still in, a night is only 
 const IMP_NIGHT_MS = 20 * 1000;         // choosing in the night
 const IMP_NIGHT_LEAST_MS = 6 * 1000;    // it never ends sooner, however fast everyone picks
 const IMP_NIGHT_QUIET_MS = 4 * 1000;    // the night that is only a scene
-const IMP_FALL_MS = 3500, IMP_DAWN_MS = 4500, IMP_OUT_MS = 9500, IMP_CLASH_MS = 4000;   // room for: night falls, morning, someone is out, a tie's clash
+const IMP_FALL_MS = 3500;               // room for: the first night falls. Every other scene says itself how long it lasts (ImpCine.dayEnds, dawns)
 const IMP_CLUE_LATE_MS = 1500;          // a clue sent on the last second still arrives
 const IMP_CLUE_BYTES = 180, IMP_PICK_BYTES = 64, IMP_GHOST_BYTES = 512, IMP_GCHAT_BYTES = 1200;   // padding: a length says nothing
 const IMP_DAY_FIELDS = ["clues", "open", "revealOrder", "revealAt", "votes", "tie", "tiePick", "ready", "result", "stealPicks", "debateEndsAt", "voteEndsAt", "turnEndsAt", "stealEndsAt", "silenced", "night", "gnight", "nightFrom", "nightEndsAt", "quiet"];
@@ -308,7 +308,8 @@ function impVoteOver(room, imp, deal, accusedId, tied){
   updates["imp/past/" + day] = { clues: clues, votes: imp.votes || {} };
   updates["imp/last"] = { day: day, votes: imp.votes || {}, accusedId: accusedId || null, role: accusedId ? deal.out[accusedId].role : null, tied: tied || null, silenced: imp.silenced || null };
   updates["imp/day"] = day + 1;
-  impState.roomRef.update(impDayOpen(updates, room, accusedId ? ((tied ? IMP_CLASH_MS : 0) + IMP_OUT_MS) * (impCinematic(room) ? 1 : .7) : 1500, left.length));
+  const next = Object.assign({}, room, { imp: Object.assign({}, imp, { day: day + 1, last: updates["imp/last"], out: deal.out, phase: impCinematic(room) ? "night" : "clues" }) }), lead = ImpCine.dayEnds(next);
+  impState.roomRef.update(impCinematic(room) ? impDusk(updates, lead, left.length) : impDawn(updates, lead));
 }
 // Someone left in the middle of a round with two impostors. Returns true when
 // that ended it.
@@ -439,7 +440,7 @@ async function impNightOver(room, deal){
   impSaveDeal();
   const updates = impClears(["night", "gnight", "nightFrom", "nightEndsAt"]);
   updates["imp/silenced"] = to || null;
-  impState.roomRef.update(impDawn(updates, IMP_DAWN_MS));
+  impState.roomRef.update(impDawn(updates, ImpCine.dawns(now, to)));
   if (to) impChatPushEventT(impByWhom(now.imp, "imp.eventSilenced", "imp.eventSilencedOne"), { name: impPlayerName(room, to) });
 }
 // The host's page in the night: the bots send what everyone sends, and those

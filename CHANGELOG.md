@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.517.0] — 2026-12-27 AEDT — The last guess builds up and says which side won
+
+- 🎯 The last guess in Impostor has tension now: what is at stake, their word,
+  heartbeats, a held breath, right or wrong, and then, largest of all, "The
+  impostors win!" or "The civilians win!".
+- 📖 Every line of every scene stays until somebody new to the game has read it,
+  in English and in Korean. In all 15 scenes at least one had left too soon.
+- 🤝 A tie turns calmly from face to face, about a second for each and the same
+  for everybody, then a breath, then the draw. The clash of two places too.
+- 📱 The card scene on a phone: the words above, the card below, whole heads in
+  between. On its side, a phone shows the three guesses beside each other.
+- 🧪 tests/check-v2-read.js, tests/check-v2-calm.js and tests/words.mjs keep it so.
+
 ## ✨ [2.516.0] — 2026-12-26 AEDT — Impostor's bots answer the chat
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "should we let bots to respond to the chat in impostor, responses depend on what was said in the chat". **Files:** impostor-ears.js and impostor-talk.js (new), impostor.html, impostor-cine.js, live.js, leave-seat.js, homescreen.js, app-common.js, handbook-book.js, tests/check-v2-bot-talk.js, tests/impostor-lines.json, tests/check-v24010.js, check-v21420.js, check-v2940.js. No Firebase change, no AI service.
