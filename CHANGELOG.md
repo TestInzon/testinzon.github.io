@@ -14,6 +14,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.535.0] — 26 December 2026 — The goldfish is whole from every side, and every foot stands on the rug
+
+### My house (the owner: "Goldfish in the bowl looks like disappearing when he gets to this point of swimming")
+- The far half of the fish had never been made: the tool that shapes the furnishings leaves out what nobody can see, and it
+  had only looked at the fish standing still. The hanging doves and the star had the same fault. All eighteen shapes are
+  made anew and whole from all the way round; what turns by itself has its light painted from four quarters.
+- The bowl is round (it had seven corners), the water in the bathtub no longer comes through its side.
+- New small pictures of everything that stands on the little table, closer, and of the cloud.
+
+### Feet (the owner: "1 foot is clipping through the cloud rug. How can we prevent this from happening moving forward?")
+- A character stood at the height of the bare floor, whatever lay on it. `furnish()` now measures how high a rug is at any
+  point from its own shape, and `settle()` in house3d.js sets the feet on it once a frame, whatever moved the character:
+  at rest, in poses and jumps, in the show, in a friend's garage. Who leans or bows no longer presses a toe into the ground.
+- The cloud is one soft pillow now, lower and without gaps. On the beanbag and in the tub both feet are seen.
+- Now that the things have a back, a few stood in a wall with it: the seats at Paddy's and in the greenhouse, the pictures
+  in Lumi's hut and the cloud beside the turning plate are moved.
+
+### Checks
+- `tests/holes.mjs`: everything is drawn black outside and red inside and turned all the way round, 18 furnishings, 14
+  vehicles, 30 looks with accessories: no red may show. `tests/feet.mjs`: all ten characters, both rugs, every pose, both
+  seats, and beside their car. Both are in run-all, so new things are looked at by themselves.
+
 ## 🧪 [2.534.0] — 2026-12-26 AEDT — The clock's check knows Impostor's shorter last guess
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** tests/timer.mjs. Nothing a player sees changed.

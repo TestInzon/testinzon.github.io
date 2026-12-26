@@ -25,8 +25,10 @@ check("somebody else's garage takes only what this page knows", JSON.stringify(a
 const list = (/export const THINGS = \{([\s\S]*?)\n?\};/.exec(f3) || [])[1] || "", there = {}; for (const m of list.matchAll(/(\w+): \{ at: '(\w+)'/g)) there[m[1]] = m[2];
 check("the shop and the 3D agree on every thing and its place", K.length === Object.keys(there).length && K.every(k => there[k] === T[k][0]), K.filter(k => there[k] !== T[k][0]));
 check("every place has its spot, its look and its side in the show", PLACES.every(p => new RegExp("\\b" + p + ": \\{ at: \\[").test(f3) && new RegExp("\\b" + p + ": \\{ cx:").test(h3) && new RegExp("side0 = \\{[^}]*\\b" + p + ":").test(show)));
-const bad = K.filter(k => !(kb(`furnish/${k}.thing`) > 1 && kb(`furnish/${k}.thing`) < 80 && kb(`furnish/${k}.thing.gz`) > .5 && kb(`furnish/${k}.thing.gz`) < 25 && kb(`furnish/${k}.webp`) > 1 && kb(`furnish/${k}.webp`) < 60 && kb(`assets/house/things/${k}.webp`) > 1 && kb(`assets/house/things/${k}.webp`) < 40));
+const bad = K.filter(k => !(kb(`furnish/${k}.thing`) > 1 && kb(`furnish/${k}.thing`) < 125 && kb(`furnish/${k}.thing.gz`) > .5 && kb(`furnish/${k}.thing.gz`) < 42 && kb(`furnish/${k}.webp`) > 1 && kb(`furnish/${k}.webp`) < 60 && kb(`assets/house/things/${k}.webp`) > 1 && kb(`assets/house/things/${k}.webp`) < 40));
 check("a shape, its paint and a picture for each, none of them heavy", !bad.length, bad.map(k => [k, kb(`furnish/${k}.thing`), kb(`furnish/${k}.thing.gz`), kb(`furnish/${k}.webp`), kb(`assets/house/things/${k}.webp`)]));
+check("whoever stands or sits on a thing is set on its real height, in the house and in the show", /high: \/rug\|seat\/\.test\(place\)/.test(f3) && /who\.update\(dt, now\); settle\(\)/.test(h3) && /s\.settle\(a\.digs\)/.test(show));
+check("and the browser checks for holes and feet are in the full run", /tests\/holes\.mjs/.test(read("tests/run-all.sh")) && /tests\/feet\.mjs/.test(read("tests/run-all.sh")));
 check("nothing in furnish/ that nobody sells", fs.readdirSync(path.join(root, "furnish")).every(f => K.includes(f.split(".")[0])));
 check("the badges keep their shelf: the lamp hangs left of it", (() => { const m = /lamp: \{ at: \[([-\d.]+)/.exec(f3); return m && +m[1] <= -2.4; })());
 // 4. The words

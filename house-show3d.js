@@ -130,7 +130,7 @@ export function stage(H) {
     s.things.update(a.dt, clock);
     const once = (k, at, f) => { if (t >= at && !a.marks[k]) { a.marks[k] = 1; f(); } };
     a.f(t, a.dt, once, s); deep((performance.now() - (a.was || 0)) / 1000 * (a.was ? 1 : 0)); a.was = performance.now();
-    s.who.lookAt(a.look ? a.look(t) : C.position); s.who.update(a.dt * (a.slow ? a.slow(t) : 1), a.who.now + a.dt * (a.slow ? a.slow(t) : 1)); if (a.over) a.over(t, s.who);
+    s.who.lookAt(a.look ? a.look(t) : C.position); s.who.update(a.dt * (a.slow ? a.slow(t) : 1), a.who.now + a.dt * (a.slow ? a.slow(t) : 1)); if (a.over) a.over(t, s.who); s.settle(a.digs);
     if (s.car.v) s.car.v.update({ dt: a.dt, t: clock, v: s.spin ? 4 : 0, calm });
     if (rays.visible) { rays.quaternion.copy(C.quaternion); rays.material.uniforms.t.value = calm ? 1 : t; }
     const keep = faces(); paper.step(a.dt, C, keep); spark.step(a.dt, C, a.near ? null : keep); drops.step(a.dt, C, keep); return true;
@@ -265,7 +265,7 @@ export function stage(H) {
   const shine = new THREE.Mesh(new THREE.OctahedronGeometry(.11), new THREE.MeshBasicMaterial({ color: '#fff4c2' })), hole = new THREE.Mesh(new THREE.TorusGeometry(.62, .22, 10, 28).rotateX(Math.PI / 2).scale(1, .55, 1), new THREE.MeshStandardMaterial({ color: '#8a5a34', roughness: 1 })); shine.visible = hole.visible = false; S.add(shine, hole);
   function pose(want) {
     const key = POSE[want] ? want : next(last), p = POSE[key]; last = key; stop();
-    const s = H.stage(), w = s.who, W = WHEN.pose, a = Object.assign(base(s), { end: calm ? 2.4 : W.end, near: p.near, slow: calm ? null : p.slow }), riding = !!s.spin; let x = 0, y = 0, z = 0;
+    const s = H.stage(), w = s.who, W = WHEN.pose, a = Object.assign(base(s), { end: calm ? 2.4 : W.end, near: p.near, digs: p.dirt, slow: calm ? null : p.slow }), riding = !!s.spin; let x = 0, y = 0, z = 0;
     if (riding && !p.on) { s.place(true); }      // off the board for a moment: the flash hides the step
     s.aim(); const p0 = C.position.clone(), q0 = C.quaternion.clone(), turn0 = plate.rotation.y, ry = w.root.rotation.y, moveCar = riding && !p.on;
     x = w.root.position.x; y = w.root.position.y; z = w.root.position.z; w.userX = x; const on = H.stage().spin;

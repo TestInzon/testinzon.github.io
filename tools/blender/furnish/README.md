@@ -9,3 +9,11 @@ Eighteen things to buy in My house, shaped and lit like the homes (`../homes/`),
 Run `python shop.py all 24` in a folder that also holds the rest of `../homes/` (about 13 s a thing on four cores; needs `bpy`,
 `numpy`, `pillow`). Copy `out/` to `/furnish/`, raise `version` in `furnish3d.js`, and run `node tests/check-v2*-furnish.js`.
 Prices and places: `THINGS` in `shells.js`. Where a home puts them elsewhere: `HOMES` in `furnish3d.js`.
+
+**Whole from every side.** Only what nobody can ever see is left out: `eyes()` looks from all the way round (a wall piece from all of its
+front), and an open sheet gets a second face. The first version looked from the usual place only, at things standing still, so the
+goldfish had half a body and vanished as it swam round. What turns by itself stands in `TURNS`: its light is painted from four quarters.
+Then `node tests/holes.mjs`.
+
+**Somebody stands or sits on it.** A rug is one skin without steps; whatever is sewn on it is as flat as thread. `furnish3d.js`
+measures its height by itself and `house3d.js` sets the feet on it. Then `node tests/feet.mjs`.

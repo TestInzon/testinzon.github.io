@@ -11,10 +11,30 @@ def wob(R,fn,seg=40,rows=8): pass
 def rug_plain(a,b,c,r=1.3):
     for i,(k0,k1,col) in enumerate([(1,.82,a),(.82,.64,b),(.64,.42,c),(.42,.2,b),(.2,0,a)]): lathe(mat(col,'knit',.95),[(r*k0,.012),(r*k0-.02,.026),(r*k1,.026)],seg=48,along=0,sharp=0)
 def rug_cloud():
-    m=mat('#e9eff8','knit',1); r=random.Random(5)
-    for x,z,s in ((0,0,.95),(-.8,.1,.62),(.8,.05,.66),(-.35,-.42,.62),(.4,-.45,.6),(-.45,.42,.58),(.38,.42,.62),(-1.15,.0,.36),(1.2,.1,.36)): ball(m,s,(x,.0,z),(1,.13,.92),u=30,v=12,cut=0,vary=.03)
-    # it has fallen asleep
-    k=mat('#5b7fa8',None,.7); [ring(k,.13,.018,(s*.3,.128-.02*0,.28),(HP,0,0),u=12,v=5,arc=math.pi,scl=(1,1,1)) for s in (-1,1)]; [ball(mat('#ffc4cf',None,.8),.1,(s*.52,.105,.47),(1,.25,.8),u=12,v=6) for s in (-1,1)]; ring(k,.06,.015,(0,.135,.42),(HP,0,0),u=10,v=5,arc=math.pi)
+    """one soft pillow in the shape of a cloud: low and even where somebody stands, round at the rim, without a gap between its puffs"""
+    L=((0,0,.95),(-.8,.1,.62),(.8,.05,.66),(-.35,-.42,.62),(.4,-.45,.6),(-.45,.42,.58),(.38,.42,.62),(-1.15,.0,.36),(1.2,.1,.36)); q=.92; top=.095
+    def rim(a):
+        R=0; c,s=math.cos(a),math.sin(a)/q
+        for x,z,r in L: z/=q; A=c*c+s*s; b=c*x+s*z; d=b*b-A*(x*x+z*z-r*r); R=max(R,(b+math.sqrt(d))/A) if d>0 else R
+        return R
+    n=132; rims=[rim(i*TAU/n) for i in range(n)]
+    def high(x,z,d):
+        h=sum(max(0,1-((x-a)**2+((z-b)/q)**2)/(r*r))**5 for a,b,r in L)**(1/9)      # the puffs, melted into one
+        return top*math.sqrt(max(0,1-(1-min(1,d/.17))**2))*(.30+.70*min(1,h*1.04))
+    def near(x,z): a=math.atan2(z,x)%TAU/TAU*n; k=int(a); R=rims[k%n]+(rims[(k+1)%n]-rims[k%n])*(a-k); return R-math.hypot(x,z)
+    D=(0,.006,.02,.045,.08,.125,.18); T_=(.80,.6,.4,.2); bm=bmesh.new(); rows=[]
+    for d in D: rows.append([(math.cos(i*TAU/n)*(rims[i]-d),math.sin(i*TAU/n)*(rims[i]-d),d) for i in range(n)])
+    for t in T_: rows.append([(math.cos(i*TAU/n)*(rims[i]-.18)*t,math.sin(i*TAU/n)*(rims[i]-.18)*t,rims[i]-(rims[i]-.18)*t) for i in range(n)])
+    V=[[bm.verts.new((x,high(x,z,d),z)) for x,z,d in r] for r in rows]; mid=bm.verts.new((0,high(0,0,1),0))
+    for A,B in zip(V,V[1:]):
+        for i in range(n): j=(i+1)%n; bm.faces.new((A[j],A[i],B[i],B[j]))
+    for i in range(n): bm.faces.new((V[-1][(i+1)%n],V[-1][i],mid))
+    pour(bm,mat('#dde7f6','knit',1),uv=lambda c,f:(c.x,c.z),vary=0)
+    # it has fallen asleep: sewn on, as flat as thread, so that no foot stumbles over its face
+    on=lambda x,z:high(x,z,near(x,z)); k=mat('#5b7fa8',None,.7); pk=mat('#ffc4cf',None,.8)
+    def line(cx,cz,r,w,u=14): sheet(k,lambda a,b:(lambda x,z:(x,on(x,z)+.004,z))(cx+math.cos(math.pi*a)*(r+(b-.5)*w),cz+math.sin(math.pi*a)*(r+(b-.5)*w)),u,1,vary=0)
+    [line(s*.3,.55,.13,.04) for s in (-1,1)]; line(0,.66,.06,.034,10)
+    [sheet(pk,lambda a,b,s=s:(lambda x,z:(x,on(x,z)+.003,z))(s*.54+math.cos(TAU*a)*.1*b,.67+math.sin(TAU*a)*.08*b),20,2,vary=0) for s in (-1,1)]
 def rug_wave():
     A=mat('#2f7fc2','knit',.95); B=mat('#fffaf0','knit',.95); D=mat('#6bc1e6','knit',.95); n=9; w=3.0; h=2.1
     for i in range(n):
@@ -46,7 +66,7 @@ def seat_bath():
     lathe(o,[(.0,.2),(.42,.2),(.62,.34),(.74,.62),(.78,.8)],seg=48,scl=S,sharp=0); ring(w,.79,.055,(0,.81,0),(HP,0,0),scl=(1.28,.76,1),u=52,v=10); lathe(w,[(.74,.8),(.7,.55),(.6,.4),(0,.36)],seg=44,scl=S,sharp=0)
     for a in (.75,-.75,math.pi-.75,math.pi+.75): x,z=math.sin(a)*.62,math.cos(a)*.40; ball(g,.09,(x,.07,z),(1,.75,1.2),u=12,v=8); tube(g,[(x,.1,z),(x*1.12,.2,z*1.12),(x*.95,.33,z*.95)],lambda t:.045-.01*t,7,4)
     # the water is cushions, the foam is cushions
-    pillow(mat('#7fcbe8','linen',.95),1.62,.92,.36,(0,.74,.02),(HP,0,0)); f=mat('#fdfdff','knit',1); r=random.Random(3); [ball(f,s,(x,y,z),u=16,v=11,vary=.04) for x,y,z,s in ((-.78,1.0,-.22,.24),(-.5,1.08,-.36,.27),(-.14,1.02,-.42,.24),(.18,1.08,-.4,.25),(-.92,.92,.04,.17),(.5,1.0,-.34,.2),(-.3,1.3,-.38,.16),(-.62,1.3,-.28,.13))]
+    ball(mat('#7fcbe8','linen',.95),1,(0,.76,0),(.95,.17,.55),u=40,v=14,cut=0,vary=0); f=mat('#fdfdff','knit',1); r=random.Random(3); [ball(f,s,(x,y,z),u=16,v=11,vary=.04) for x,y,z,s in ((-.78,1.0,-.22,.24),(-.5,1.08,-.36,.27),(-.14,1.02,-.42,.24),(.18,1.08,-.4,.25),(-.92,.92,.04,.17),(.5,1.0,-.34,.2),(-.3,1.3,-.38,.16),(-.62,1.3,-.28,.13))]
     tube(g,[(1.12,.35,0),(1.16,.95,0),(1.08,1.3,0),(.9,1.34,0),(.8,1.2,0)],.045,9,6); [ball(mat(c,rough=.3,coat=.5),.055,(1.14,1.02,s*.13),u=10,v=8) for s,c in ((1,'#ee5f52'),(-1,'#3f9fe6'))]; [rod(g,(1.14,1.02,0),(1.14,1.02,s*.1),.022,6) for s in (-1,1)]
     d=mat('#f7c531',rough=.35,coat=.5); x,y,z=.42,.98,.12; ball(d,.12,(x,y,z),(1.25,.85,1),u=16,v=11); ball(d,.082,(x+.07,y+.13,z+.03),u=14,v=10); ball(mat('#f08a2b',rough=.4),.035,(x+.15,y+.12,z+.05),(1.4,.5,1),u=9,v=7); [ball(mat('#23303c',rough=.3),.013,(x+.125,y+.155,z+.03+s*.045),u=8,v=6) for s in (-1,1)]
 # ---- corners ----
@@ -145,6 +165,7 @@ def hang_star():
     k=mat('#8a6a3a',rough=.5); rod(k,(0,0,0),(0,-.45,0),.012,6); g=mat('#ffe6a3',glow=3.2); y=-.88; bm=bmesh.new(); D=[(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)]
     import itertools
     for d in D: d=Vector(d); L=.42; q=d.to_track_quat('Y','Z').to_euler(); lathe(g,[(.11,.0),(.0,L)],(0,y,0),(q.x,q.y,q.z),seg=4,vary=0,sharp=0) if False else spike(g,Vector((0,y,0)),d,L,.105)
+    ball(g,.122,(0,y,0),u=16,v=10,vary=0)      # a heart, or one looks into the hollow rays
     for s in itertools.product((-1,1),repeat=3): spike(mat('#ffd36b',glow=2.4),Vector((0,y,0)),Vector(s).normalized(),.27,.09)
 def spike(m,p,d,L,r):
     u=d.cross(Vector((.3,.9,.2))).normalized(); v=d.cross(u); bm=bmesh.new(); a=[bm.verts.new(p+(u*math.cos(k*HP)+v*math.sin(k*HP))*r+d*r*.7) for k in range(4)]; t=bm.verts.new(p+d*L)

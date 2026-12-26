@@ -11,7 +11,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.534.0';
+import { model } from './models3d.js?v=2.535.0';
 import { spotOf, furnish } from './furnish3d.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
 
@@ -53,6 +53,25 @@ export async function open(canvas, o) {
   const ground = () => { if (!feet) return; feet.visible = !act && !!who && !spin && !sat; if (feet.visible) feet.position.set(who.root.position.x - .02, .034, who.root.position.z + .04); const w = car && (WIDE[car.ride] || (car.v ? null : WIDE.car)); under.visible = !!w && !act; if (w) under.scale.set(w[0], 1, w[1]); };
   let who = null, dressed = '', car = null, spin = null, want = null, turn = 0, turnTo = 0, spun = 0, cam = null, camTo = SHOT.car, W = 0, H = 0, dead = false, at = 0, last = 0, raf = 0, busy = Promise.resolve(), seq = 0, drag = null, moved = 0, act = null;
 
+  /* Every foot stands ON what lies there (the owner, 26 Dec 2026: "1 foot is clipping through the cloud rug. How can we prevent this from
+     happening moving forward?"). The whole body goes up by the highest ground under it, and a foot beside the rug's edge reaches down to
+     its own. Once a frame, after the character has moved, whatever moved it: rest, poses, jumps, the show (house-show3d.js calls it too) */
+  const BARE = .02, p = new THREE.Vector3(), qi = new THREE.Quaternion(); let risen = 0;
+  const soles = w => { if (w.soles) return w.soles; const G = w.mesh.geometry, P = G.attributes.position, I = G.attributes.skinIndex, K = G.attributes.skinWeight, N = w.skeleton.bones.map(b => (/^(?:leg|foot)([LR])$/.exec(b.name) || [])[1] || 'M'), by = { L: [], R: [], M: [] }; let low = 9; for (let i = 0; i < P.count; i++) low = Math.min(low, P.getY(i));
+    for (let i = 0; i < P.count; i++) if (P.getY(i) < low + .09) { let k = 0; for (let j = 1; j < 4; j++) if (K.getComponent(i, j) > K.getComponent(i, k)) k = j; by[N[I.getComponent(i, k)]].push(i); }
+    const low1 = (L, c, z, k) => L.reduce((a, b) => P.getX(b) * c + P.getZ(b) * z - P.getY(b) * k > P.getX(a) * c + P.getZ(a) * z - P.getY(a) * k ? b : a);      // what comes down first when the body leans that way, a little, more, a lot
+    const far = L => [...new Set([.4, 1.6, 5].flatMap(k => [...Array(10)].map((x, n) => low1(L, Math.cos(n * Math.PI / 5), Math.sin(n * Math.PI / 5), k))).concat(L.filter((x, n) => n % Math.max(1, L.length / 6 | 0) === 0)))];
+    return w.soles = Object.entries(by).filter(e => e[1].length > 3).map(([k, L]) => [k, far(L)]); };
+  const settle = digs => {
+    risen = 0; if (!who) return; const B = who.bones, at0 = who.stood = who.stood || { x: B.root.position.x, z: B.root.position.z, L: B.footL && B.footL.position.y, R: B.footR && B.footR.position.y }; B.root.position.x = at0.x; B.root.position.z = at0.z; for (const k of ['L', 'R']) if (B['foot' + k]) B['foot' + k].position.y = at0[k];
+    if (sat && !digs) { const s = things.here.seat; if (!s || who.root.parent !== S) return; who.root.updateMatrixWorld(true); let up = 0;      // its feet lie on the cushion, whoever's legs are too short to hang down
+      for (const [k, I] of soles(who)) if (k !== 'M') { let d = 0; for (const i of I) { who.mesh.getVertexPosition(i, p); p.applyMatrix4(who.mesh.matrixWorld); d += things.floor(p.x, p.z, 'seat') - p.y; } up = Math.max(up, d / I.length - .02); }
+      if (up > 0) { p.set(0, Math.min(.17, up) / who.root.scale.y, 0).applyQuaternion(qi.copy(who.root.quaternion).invert()); B.root.position.add(p); } return; }
+    if (digs || spin || sat || !things.root.visible || who.root.parent !== S) return; who.root.updateMatrixWorld(true); let top = 0, deep = 0; const L = soles(who).map(([k, I]) => { let h = 0; for (const i of I) { who.mesh.getVertexPosition(i, p); p.applyMatrix4(who.mesh.matrixWorld); const y = things.floor(p.x, p.z); h = Math.max(h, y); deep = Math.max(deep, y + .004 - p.y); } top = Math.max(top, h); return [k, h]; });
+    risen = Math.max(0, top - BARE + .004, deep); /* deep: somebody who leans, turns or bows would press a toe into the ground */ const s = who.root.scale.y; if (risen) { p.set(0, risen / s, 0).applyQuaternion(qi.copy(who.root.quaternion).invert()); B.root.position.add(p); }
+    for (const [k, h] of L) if (B['foot' + k] && top - h > .003) B['foot' + k].position.y -= Math.min(.07, top - Math.max(h, BARE - .004)) / s;
+    if (feet) feet.position.y = .034 + Math.max(0, top - BARE + .004);
+  };
   const place = afoot => { // the character on what they try, or beside their own car (afoot: beside this one too)
     if (!who || !car) return;
     if (spin) { spin.parent.removeFromParent(); spin = null; }
@@ -60,7 +79,7 @@ export async function open(canvas, o) {
     const riding = !!(car.v && !want.close && want.at === undefined && !afoot), sits = want.at !== undefined && !afoot && things.sits;
     if (riding) { const m = mount(car.v, who); spin = m.spin; car.v.root.add(m.g); spin.rotation.set(0, car.v.seat.stand ? 0 : -(car.v.seat.turn || 0) * .75, car.v.seat.lean || 0); who.express('happy', { instant: true }); }
     else if (sits) { const s = sits, k = 1.02 * s.k / 1.5; who.hold(null); S.add(who.root); who.root.scale.setScalar(k); who.root.position.copy(s.at).y -= (who.info.sitDrop ?? .16) * k * .55; who.root.rotation.set(0, s.q, 0); who.pose('sit', { instant: true }); who.express('happy', { instant: true }); }
-    else { who.hold(null); S.add(who.root); who.root.scale.setScalar(1.02); if (things.here.corner) who.root.position.set(-1.12 - aside, .02, 1.12); else who.root.position.set(-1.5 - aside, .02, .95); /* a step aside for what stands in the corner */ who.root.rotation.set(0, .22, 0); who.pose(want.close ? 'stand' : 'present', { instant: true }); who.express('smile', { instant: true }); }
+    else { who.hold(null); S.add(who.root); who.root.scale.setScalar(1.02); if (things.here.corner || id === 'paddy' && things.here.seat) who.root.position.set(-1.12 - aside, .02, 1.12); else who.root.position.set(-1.5 - aside, .02, .95); /* a step aside for what stands in the corner; a wide tail needs the room beside a beanbag too */ who.root.rotation.set(0, .22, 0); who.pose(want.close ? 'stand' : 'present', { instant: true }); who.express('smile', { instant: true }); }
     plate.position.set(riding ? .2 : 1.12, 0, riding ? .35 : -.35); if (rug) rug.visible = !riding && !things.rug; things.root.visible = true; sat = !!sits; camTo = { yaw: 0, ...(want.at !== undefined ? (want.at === 'wall' && id === 'koda' ? LOOK.shelf : LOOK[want.at]) || LOOK[''] : want.close ? SHOT.close : riding ? SHOT.ride : SHOT.car) }; turnTo = riding ? -.5 : -.62;
     car.g.position.y = car.v && !riding ? (car.ride === 'hoverboard' ? .34 : .1) : .1 + (car.v && car.v.fly || 0) * .94; stale = true; if (!cam) { cam = { ...camTo }; turn = turnTo; }
   };
@@ -109,7 +128,7 @@ export async function open(canvas, o) {
     const k = o.calm ? 1 : Math.min(1, dt * 6); for (const q in cam) cam[q] += (camTo[q] - cam[q]) * k; round += (roundTo - round) * (o.calm ? 1 : Math.min(1, dt * 9)); glideOver(dt) ? frame() : aim(); things.update(dt, now);
     if (!drag) moved *= Math.pow(.02, dt * .5); spun *= Math.pow(.01, dt); turn += (turnTo - turn) * k; plate.rotation.y = turn + spun + (want.close || want.at !== undefined ? 0 : moved);
     if (!spin && !sat) who.root.rotation.y = .22 + (want.close ? moved : 0);
-    if (!o.calm) room.live(now); who.lookAt(C.position); who.update(dt, now); if (car.v) car.v.update({ dt, t: now, v: spin ? 4 : 0, calm: !!o.calm });
+    if (!o.calm) room.live(now); who.lookAt(C.position); who.update(dt, now); settle(); if (car.v) car.v.update({ dt, t: now, v: spin ? 4 : 0, calm: !!o.calm });
     if (stale) { measure(); aim(); } const g = o.calm ? 1 : Math.min(1, dt * 7); for (const q in fit) fit[q] += (goal[q] - fit[q]) * g;
   }
   let glass = null; const draw = () => { if (!W || !who) return; if (glass) glass(S, C); else R.render(S, C); };
@@ -135,7 +154,7 @@ export async function open(canvas, o) {
   function shot(wide) { if (!W || !who || act) return ''; draw(); const c = document.createElement('canvas'), k = Math.min(1, wide / canvas.width); c.width = Math.round(canvas.width * k); c.height = Math.round(canvas.height * k); c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .82); }
   return { shot, show, size, react, step, draw, picture, start() { if (!raf) raf = requestAnimationFrame(loop); }, rest(on) { resting = on; },
     awake: () => !!who && who.material.userData.u.uLidL.value.x < .02 && who.material.userData.u.uLidR.value.x < .02,
-    act(f) { act = f; }, glass(f) { glass = f; }, stage: () => ({ S, C, R, plate, rug, room, apron, amb, sun: d, id, calm: !!o.calm, lite: !!o.lite, who, car, spin, want, things, place, aim, draw, ready: busy }),
+    act(f) { act = f; }, glass(f) { glass = f; }, stage: () => ({ S, C, R, plate, rug, room, apron, amb, sun: d, id, calm: !!o.calm, lite: !!o.lite, who, car, spin, want, things, place, settle, aim, draw, ready: busy }),
     info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles }),
     things, end() { dead = true; things.end(); cancelAnimationFrame(raf); if (who) who.dispose(); S.traverse(m => { if (m.geometry) m.geometry.dispose(); }); R.dispose(); window.TPGL.free(R); } };
 }
