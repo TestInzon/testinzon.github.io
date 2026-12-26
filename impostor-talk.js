@@ -27,7 +27,7 @@
 (function(root){
 "use strict";
 /* TUNABLE */
-var FLOOD = 14, MINE = 5, WINDOW_MS = 20000;            /* lines by all bots in one debate; by one bot of its own accord (4 more when it is named); how long a line counts as "just now" */
+var FLOOD = 14, ASKED = 4, MINE = 5, WINDOW_MS = 20000; /* lines by all bots in one debate; this many more when a person asks; by one bot of its own accord (4 more when it is named); how long a line counts as "just now" */
 var THINK = [900, 2300], PER_LETTER = 36, TYPE_TOP = 3600, APART = 1500;
 var QUIET = { clues: "Clues", reveal: "Clues", vote: "Vote", steal: "Steal", night: "Night", stand: "Stand", decide: "Stand" }, SOFT = 4;   /* moments in which a bot only answers whoever speaks to it, and how many lines all bots have in one of them */
 var TELLS = 0.3, STAND_TELLS = 0.5, SEES_BAD = 1.55;       /* how often whoever has a part, real or made up, is ready to tell: on a day, on the stand; how often a made-up night finds an impostor after the first one, against pure chance: the Watchman's bot does so 45 times in 100, chance 29 (check-v2-bot-roles.js) */
@@ -428,9 +428,11 @@ function plan(T, h, m, rnd){
   return out;
 }
 /* Is there room for one more bot line? People come first. */
-function room4(T, now, named){
+function room4(T, now, named, asked){
+  if (T.phase !== "debate" && QUIET[T.phase] && T.lines >= SOFT) return false;
+  if (asked) return T.lines < FLOOD + ASKED || T.phase !== "debate";   /* a person has asked a bot, or everybody: that gets its answer, however much the bots have just talked among themselves */
   var lately = T.log.filter(function(x){ return now - x.at < WINDOW_MS; }), bots = lately.filter(function(x){ return x.bot; }).length, people = lately.length - bots;
-  if (T.lines >= (T.phase === "debate" ? FLOOD : QUIET[T.phase] ? SOFT : 1e9)) return false;
+  if (T.phase === "debate" && T.lines >= FLOOD) return false;
   return bots < Math.max(2, people + 1) + (named ? 2 : 0);
 }
 
@@ -522,7 +524,7 @@ function mind(o, rnd){
   row.forEach(function(r, i){ views[r.id] = i < bad ? "doubt" : i >= row.length - good ? "fine" : "unsure"; });   /* by rank, so both roles doubt and trust as many */
   return { target: o.target, second: (row[1] || {}).id || null, views: views, level: o.level, said: null };
 }
-var api = { plan: plan, line: line, mind: mind, moved: moved, pause: pause, room4: room4, LINES: LINES, eachLine: eachLine, KEY: KEY, FLOOD: FLOOD, MINE: MINE, SOFT: SOFT, QUIET: QUIET, APART: APART, OPEN: OPEN };
+var api = { plan: plan, line: line, mind: mind, moved: moved, pause: pause, room4: room4, LINES: LINES, eachLine: eachLine, KEY: KEY, FLOOD: FLOOD, ASKED: ASKED, MINE: MINE, SOFT: SOFT, QUIET: QUIET, APART: APART, OPEN: OPEN };
 if (typeof module === "object" && module.exports) module.exports = api; else root.ImpTalkCore = api;
 if (typeof document === "undefined" || typeof RRG === "undefined") return;
 

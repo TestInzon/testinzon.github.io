@@ -157,6 +157,6 @@ check("no bot ever says the word, whoever asks", !leaked.length, leaked[0]);
 check("no line has a hole in it", !empty, String(empty));
 check("whoever is out says nothing", !wrongMouth, String(wrongMouth));
 check("nothing is said twice in a round", !twice, String(twice));
-check("a debate never fills up with bots", most <= T.FLOOD + 2 && mostSoft <= T.SOFT, most + ", " + mostSoft);
+check("a debate never fills up with bots", most <= T.FLOOD + T.ASKED + 2 && mostSoft <= T.SOFT, most + ", " + mostSoft);
 check("a bot votes for whom it blamed last", votes > 100 && agreed / votes >= 0.9, agreed + " of " + votes);
 console.log("check-v2-bot-talk: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

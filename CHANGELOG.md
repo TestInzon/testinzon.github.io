@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.557.0] — 2026-12-27 AEDT — Whoever asks a bot in Impostor always gets an answer
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-talk.js, impostor.html, tests/check-v2-bot-roles.js, tests/check-v2-bot-talk.js.
+
+- **Seen while playing v2.555.0 on Test:** at the start of a second day the bots had said five lines, and then two questions stayed without an answer. The rule that keeps bots from crowding people out counted answers too. Now a person's question gets its answer, up to 18 lines by bots in a debate; what bots say of their own accord is limited as before.
+- **The chat's newest line stays in sight** when the box gets smaller, for example after a refresh in the middle of a debate. Whoever has scrolled up stays where they are.
+
 ## ✨ [2.556.0] — 2026-12-27 AEDT — Every home has land round it, your character looks at you, and there is an eye to look around
 
 - **The owner, Dec 26,** on two pictures from an open folding phone: "On tall screens the

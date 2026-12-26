@@ -34,6 +34,10 @@ check("nine lines in ten about the parts are understood", got.filter(Boolean).le
 const off = ["ezra is sus", "who do you suspect", "에스라 수상해", "what does your clue mean ezra", "hi everyone", "단서 봤는데 이상해"].filter(x => G.ImpEars.hear(x, { me: "Mia", players: cast, clues: {}, words: [], phase: "debate", roles: true }).act !== G.ImpEars.hear(x, { me: "Mia", players: cast, clues: {}, words: [], phase: "debate" }).act);
 check("a line without a part in it is read as before", !off.length, off.join("; "));
 
+// ── Somebody who asks gets an answer, also when the bots have just talked a lot (v2.555.0 kept still after five lines of theirs) ──
+{ const core = G.ImpTalkCore, log = [1, 2, 3, 4, 5].map(i => ({ at: 1000 + i, from: "b" + i, bot: true })).concat({ at: 1010, from: "Mia", bot: false }), T0 = { phase: "debate", log, lines: 5 };
+  check("a question gets its answer after five lines by bots, a line of their own accord doesn't come", core.room4(T0, 1020, true, true) && !core.room4(T0, 1020, false, false) && !core.room4(Object.assign({}, T0, { lines: core.FLOOD + core.ASKED }), 1020, true, true) && !core.room4(Object.assign({}, T0, { phase: "vote", lines: core.SOFT }), 1020, true, true)); }
+
 // ── A round too small for a Watchman, and the round's end ──
 { const core = G.ImpTalkCore, T0 = { bots: ["Ezra", "Lydia"], people: 2, phase: "debate", log: [], spoke: {}, once: {}, roles: true, watch: false, saved: [], tell: {}, was: {}, lines: 0 }, ask = (T, text) => { const h = G.ImpEars.hear(text, { me: "Mia", players: cast, clues: {}, words: [], phase: T.phase, roles: true }); return core.plan(T, h, { from: "Mia", at: 1, bot: false }, R).map(s => s.kind + " " + s.pid + " " + s.about); };
   const none = ["watchman, who did you see?", "파수꾼 누구 봤어?", "Ezra are you the Watchman?", "Ezra 파수꾼이야?", "I'm the Watchman and it's Ezra"].map(t => [t, ask(T0, t).join()]).filter(x => !/^noWatch/.test(x[1])); check("with too few for a Watchman, a bot says so", !none.length, JSON.stringify(none));
