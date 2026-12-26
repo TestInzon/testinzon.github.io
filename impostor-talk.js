@@ -431,7 +431,7 @@ if (typeof document === "undefined" || typeof RRG === "undefined") return;
 
 /* ── On the page ── the room's own names (impState, impAliveIds, ...) come from impostor.html and impostor-rounds.js. */
 eachLine(function(k, l){ RRG.strings[k] = { en: l[0], ko: l[1] }; });
-var S = { round: "", day: "", minds: {}, mindsOf: "", used: {}, once: {}, denied: {}, voices: {}, pushed: {}, spoke: {}, lines: 0, log: [], last: null, nextAt: 0 };
+var S = { round: "", day: "", minds: {}, mindsOf: "", used: {}, once: {}, denied: {}, voices: {}, pushed: {}, spoke: {}, lines: 0, log: [], last: null, claim: null, nextAt: 0 };
 var rnd = Math.random;
 function phaseOf(room){ return room.status === "lobby" ? "lobby" : (room.imp || {}).phase; }
 function dayOf(room){ return impState.code + ":" + impDayKey(room); }
@@ -517,12 +517,12 @@ function send(step, room, how, wait){
 /* The ready-made lines need no reading. */
 var READY = { "imp.qSuspect": "accuse", "imp.qWhy": "askclue", "imp.qTrust": "trust", "imp.qNotMe": "selfdefend", "imp.qAgree": "agree", "imp.qVote": "vote", "imp.qPlayed": "praise", "imp.qFooled": "praise", "imp.qMore": "again" };
 var BLAMES = /^imp\.tk\.(doubt(Odd|Loose|Pass|Vote)|who|whoOpen|sameDoubt|change|voteYes|voteOther|denyBack)\./;
-function heard(room, m){
+function heard(room, m, prior){
   var to = m.params && m.params.pid ? [m.params.pid] : [];
   if (m.key) return { act: BLAMES.test(m.key) ? "accuse" : READY[m.key] || "none", who: to, by: "name", human: [], named: to, reason: false, q: m.key === "imp.qWhy" };
   var p = room.players || {}, imp = room.imp || {}, clues = {}, on = room.status !== "lobby";
   if (on) Object.keys(imp.clues || {}).forEach(function(id){ var c = imp.clues[id]; if (c && c.text) clues[id] = [c.text].concat(c.ko ? [c.ko] : []); });
-  var last = S.last && Date.now() - S.last.at < WINDOW_MS * 1.5 ? S.last : null;
+  var last = prior && Date.now() - prior.at < WINDOW_MS * 1.5 ? prior : null;
   return root.ImpEars.hear(m.text, { me: m.from, players: Object.keys(p).map(function(id){ return { id: id, name: p[id].name, bot: !!p[id].isBot }; }), clues: clues, words: on ? [].concat.apply([], impGridEntries(imp).map(impWordForms)) : [], last: last, phase: phaseOf(room) });
 }
 function hear(msgs){
@@ -532,14 +532,18 @@ function hear(msgs){
   if (phase === "debate" && !minds(room)) return;
   msgs.forEach(function(m){
     if (!m || m.event || m.ghost || !m.from || !(room.players || {})[m.from]) return;
-    var bot = !!room.players[m.from].isBot, now = Date.now(), h = heard(room, m);
+    var bot = !!room.players[m.from].isBot, now = Date.now(), h = heard(room, m, S.last), claim = null;
+    /* "why?", "yes", "no": about the last thing a bot claimed, not about the one who only said "not me" */
+    if (!bot && S.claim && S.claim !== S.last && /^(why|agree|disagree)$/.test(h.act) && !(h.named || []).length && now - S.claim.at < WINDOW_MS){ claim = S.claim; h = heard(room, m, claim); }
     S.log = S.log.filter(function(x){ return now - x.at < 60000; }); S.log.push({ at: now, from: m.from, bot: bot });
     var about = h.who[0], blame = h.act === "accuse" || h.act === "vote";
     if (blame && about && phase === "debate"){ S.voices[about] = S.voices[about] || {}; S.voices[about][m.from] = 1; }
     var push = m.from + ">" + about, spent = blame && (S.pushed[push] || 0) >= (h.reason ? 2 : 1);
     if (blame && about) S.pushed[push] = (S.pushed[push] || 0) + 1;
-    var steps = speakers(room).length ? plan(busyTable(room), h, { from: m.from, at: now, bot: bot, answer: /denyBack/.test(m.key || "") }, rnd) : [];
-    if (bot) S.last = { id: m.from, about: about || null, at: now };
+    var T = busyTable(room);
+    if (claim){ T.last = claim.id; T.lastAt = claim.at; }
+    var steps = speakers(room).length ? plan(T, h, { from: m.from, at: now, bot: bot, answer: /denyBack/.test(m.key || "") }, rnd) : [];
+    if (bot){ S.last = { id: m.from, about: about || null, at: now }; if (blame || h.act === "trust") S.claim = S.last; }
     var how = function(pid){ return { denied: S.denied[pid] || 0, voices: Object.keys(S.voices[about] || {}).length, reason: h.reason, spent: spent, bot: bot }; };
     steps.forEach(function(s){ send(s, room, how(s.pid)); });
     /* those who say nothing have heard it too */
@@ -572,6 +576,11 @@ function vote(room, pid){
   return M && M.target && M.target !== pid && impAliveIds(room).indexOf(M.target) !== -1 ? M.target : null;
 }
 /* A clue inside a line, in the reader's language. */
+/* Korean: the ending of the word after a quoted clue goes by the clue's last sound ("왕관"이, "머리"가). */
+var PAIR = { "가": "이", "는": "은", "를": "을", "와": "과", "로": "으로" };
+function tidy(s){
+  return impKo() ? s.replace(/([가-힣])”(가|는|를|와|로|라고)(?=[\s,.?!는])/g, function(m, end, j){ var n = (end.charCodeAt(0) - 0xAC00) % 28; return !n || j === "로" && n === 8 ? m : end + "”" + (j === "라고" ? "이라고" : PAIR[j]); }) : s;
+}
 function fill(p){ var ko = impKo(); if (p.clueT) p.clue = ko && p.clueK || p.clueT; if (p.mineT) p.mine = ko && p.mineK || p.mineT; return p; }
-root.ImpTalk = { hear: hear, open: open, vote: vote, fill: fill, blames: function(k){ return BLAMES.test(k || ""); }, _state: S };
+root.ImpTalk = { hear: hear, open: open, vote: vote, fill: fill, tidy: tidy, blames: function(k){ return BLAMES.test(k || ""); }, _state: S };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.525.0] — 2026-12-26 AEDT — Impostor's bots: "why?" reaches the right one, and Korean endings fit
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Seen by:** us, in the first round on Test after v2.516.0. **Files:** impostor-talk.js, impostor.html, tests/check-v2-bot-talk.js. No Firebase change.
+
+- **"Why?" goes to whoever made the claim.** One bot blamed another, the other said "why me?", and a player's "why?" was then answered by the one who had blamed nobody. A bare "why?", "yes" or "no" now belongs to the last bot that blamed or trusted somebody.
+- **Korean endings after a quoted clue** go by its last sound: “왕관”이, “머리”가. The lines are written with the ending after a vowel; tidy() in impostor-talk.js does the rest, for new lines too.
+- **Checks:** both are in tests/check-v2-bot-talk.js, the endings for every line there is.
+
 ## 🐛 [2.524.0] — 26 December 2026 — The podium stands in the race that just ended, never in the next one
 
 - As soon as a race is over, `RaceTrack.now()` and `Race3D.place()` are the coming one, so the podium of v2.522.0 could

@@ -110,6 +110,32 @@ if (table) console.log("  a question to everybody in a busy debate is answered "
 check("a question to everybody is answered, in a busy debate too", told / asked >= 0.85, told + " of " + asked);
 check("nobody wins the bots over by saying the same thing twelve times", led / heads >= 0.25 && led / heads <= 0.6, led + " of " + heads);
 
+// ── "Why?" goes to the bot that blamed somebody, not to the one that only said "not me" (seen on Test) ──
+let whyRight = 0, whyAll = 0;
+for (let i = 0; i < 120; i++){
+  kept = {}; queue = []; now += 1e7; const cat = G.IMPOSTOR_BANK.categories[i % 4], word = pick(cat.words), ids = ["Mia"].concat(BOTS.slice(0, 3)), players = {}, clues = {};
+  ids.forEach((id, k) => { players[id] = { name: id, joinedAt: k + 1, isBot: k > 0, difficulty: "medium" }; const c = G.impBotFaithfulClue(word, "medium", Object.values(clues), R, cat.words); clues[id] = { text: c.t, ko: c.k }; });
+  const room = { status: "playing", round: 5e6 + i, hostId: "Mia", players, imp: { phase: "debate", day: 1, days: 1, categoryId: cat.id, grid: cat.words.map(e => e.w), turnOrder: ids, clues } }, [a, b] = ids.slice(1);
+  Object.assign(G.state, { room, playerId: "Mia", deal: { round: 5e6 + i, word: word.w, impostorIds: [b], impostorId: b }, botBrains: {} }); G.say(() => {});
+  const doubt = Object.keys(LINES).find(k => /^imp\.tk\.doubtOdd\./.test(k)), no = Object.keys(LINES).find(k => /^imp\.tk\.deny\./.test(k));
+  G.ImpTalk.hear([{ from: a, name: a, key: doubt, params: { pid: b }, event: false, at: now }]); queue = []; now += 2000;
+  G.ImpTalk.hear([{ from: b, name: b, key: no, params: {}, event: false, at: now }]); queue = []; now += 2000;
+  let who = null; G.say(m => { who = who || m.from; }); G.ImpTalk.hear([{ from: "Mia", name: "Mia", text: i % 2 ? "why?" : "왜?", event: false, at: now }]); run(now + 9000);
+  if (who){ whyAll++; if (who === a) whyRight++; }
+}
+check("why? is answered by whoever blamed somebody", whyAll >= 80 && whyRight / whyAll >= 0.9, whyRight + " of " + whyAll + " answers, 120 asked");
+
+// ── Korean: the ending after a quoted clue goes by the clue's last sound ──
+vm.runInContext("LANG = 'ko'", G);
+const after = /”(가|이|는|은|를|을|와|과|로|으로|라고|이라고)(?=[\s,.?!는])/, ends = {};
+all.forEach(([k, l]) => { const j = /[}]”(가|는|를|와|로|라고)(?=[\s,.?!는])/.exec(l[1]); if (j) ends[j[1]] = k; if (/[}]”(이|은|을|과|으로|이라고)(?=[\s,.?!])/.test(l[1])) ends.written = k; });
+const said = (k, c) => after.exec(G.ImpTalk.tidy(LINES[k][1].replace(/\{(clue|mine|other)\}/g, c)) || "")[1];
+check("the lines are written with the ending after a vowel, tidy() does the rest", !ends.written && Object.keys(ends).length >= 5, JSON.stringify(ends));
+const want = { "가": "이", "는": "은", "를": "을", "와": "과", "로": "으로", "라고": "이라고" }, wrong = Object.keys(ends).filter(j => said(ends[j], "머리") !== j || said(ends[j], "왕관") !== want[j] || said(ends[j], "별") !== (j === "로" ? "로" : want[j]));
+check("“머리”가 but “왕관”이, in every line", !wrong.length, wrong.join());
+check("the page sends every line through it", /ImpTalk\.tidy\(RRG\.t\(key, ImpTalk\.fill\(p\)\)\)/.test(html));
+vm.runInContext("LANG = 'en'", G);
+
 // ── The two parts side by side ──
 const mean = x => x[1] / x[0], z = k => { const [c, w] = tally[k], v = x => Math.max(1e-9, x[2] / x[0] - mean(x) ** 2) / x[0]; return (mean(w) - mean(c)) / Math.sqrt(v(c) + v(w)); };
 const show = k => `${k}: civilian ${mean(tally[k][0]).toFixed(3)}, impostor ${mean(tally[k][1]).toFixed(3)} (z ${z(k).toFixed(1)}, n ${tally[k][0][0]} and ${tally[k][1][0]})`;
