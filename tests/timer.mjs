@@ -76,7 +76,7 @@ async function refreshed(o, title, slides, phase = "clues"){ const p = await imp
 
 const vote = (ms) => TM("vote", { votes: {}, voteEndsAt: Date.now() + ms }), SIZES = [{ w: 390, h: 844, lang: "en", theme: "light", n: 10 }, { w: 320, h: 568, lang: "ko", theme: "dark", n: 5 }, { w: 844, h: 390, lang: "en", theme: "dark", n: 5 }, { w: 1280, h: 800, lang: "ko", theme: "light", n: 10 }, { w: 720, h: 780, lang: "en", theme: "light", n: 7, still: true }, { w: 1920, h: 1000, lang: "en", theme: "dark", n: 5 }];
 const IMP = { "vote": [vote, 90000],
-  "night": [ms => TM("night", { quiet: false, nightFrom: Date.now() - 1000, nightEndsAt: Date.now() + ms }), 20000],
+  "night": [ms => TM("night", { quiet: false, size: 7, nightFrom: Date.now() - 1000, nightEndsAt: Date.now() + ms }), 20000],
   "clues": [ms => TM("clues", { turnEndsAt: Date.now() + ms, clues: {} }), 60000],
   "talk": [ms => TM("debate", { debateEndsAt: Date.now() + ms }), 90000],
   "last guess": [ms => TM("steal", { stealEndsAt: Date.now() + ms, result: { accusedId: "p1", impostorId: "p1", caught: true } }), 20000] };

@@ -336,7 +336,9 @@ function impLeavers(room, imp, deal){
   });
   const gone = Object.keys(updates).length > 0;
   if (gone){ impSaveDeal(); impState.roomRef.update(updates); }
-  const alive = impSeatedIds(room).filter(function(pid){ return !deal.out[pid]; }), left = alive.filter(function(pid){ return deal.impostorIds.indexOf(pid) !== -1; }).length;
+  // Whoever a vote or the night has just sent out counts as in until the room says so: the round's own end is on its way
+  // then, with who it was in it, and a second end from here wrote over that and told the lobby the result twice.
+  const shown = imp.out || {}, alive = impSeatedIds(room).filter(function(pid){ return !deal.out[pid] || !(deal.out[pid].left || shown[pid]); }), left = alive.filter(function(pid){ return deal.impostorIds.indexOf(pid) !== -1; }).length;
   const over = !left ? "caught" : left >= alive.length - left ? "equal" : "";
   if (!over || !impOnce("leavers:" + room.round)) return !!over;
   const caughtByVote = deal.impostorIds.filter(function(pid){ return deal.out[pid] && !deal.out[pid].left; });

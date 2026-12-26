@@ -204,13 +204,14 @@
     gone = key; goneEnds = ends; clearTimeout(introT); introT = 0; el.classList.remove("say", "tt-words");
     if (document.hidden || (film && !early)){ var slam = o.slam; o = null; key = ""; rest(); if (slam) shutT = setTimeout(stop, 2500); else make(0); return; }   // under the page's own hit nothing moves yet
 
+    doc().classList.add("tt-shut");   // a film's title waits this second under the clock's last word
     snapShut(); sec = -1; el.dataset.heat = 0; el.classList.add(early ? "in" : "up");
     words(text, early); say.textContent = text;
     kick(1.35); wave(); if (!watch || early) sound(early ? "ready" : "stTime");
     o = null; key = ""; closing = true; if (!opts || !opts.stay) make(0);
     clearTimeout(shutT); shutT = setTimeout(function(){ el.classList.add("gone"); shutT = setTimeout(function(){ rest(); shutT = setTimeout(stop, 1500); }, 220); }, 1150);
   }
-  function rest(){ closing = false; doc().classList.remove("tt-on", "tt-own"); anims.forEach(function(a){ a.cancel(); }); anims = []; el.hidden = true; el.className = "tt"; if (edge) edge.style.opacity = 0; say.textContent = ""; }
+  function rest(){ closing = false; doc().classList.remove("tt-on", "tt-own", "tt-shut"); anims.forEach(function(a){ a.cancel(); }); anims = []; el.hidden = true; el.className = "tt"; if (edge) edge.style.opacity = 0; say.textContent = ""; }
   function stop(){
     if (window.TPTurn) TPTurn.done(); clearTimeout(tickT); clearTimeout(shutT); clearTimeout(introT); introT = 0; o = null; key = ""; sec = heat = -1;
     if (el){ rest(); make(0); }

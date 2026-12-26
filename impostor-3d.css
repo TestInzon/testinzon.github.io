@@ -74,6 +74,8 @@ body.imp-page #stageMain .i3-places .i3-place.mine{ border-color:var(--accent); 
 .cine.film .cine-under{ min-height:0; padding:10px 16px; border-radius:18px; background:rgba(8,5,20,.72); }
 .cine.film .cine-guess:not(:empty), .cine.film .cine-scene > .cine-word:not(:empty){ padding:4px 18px 6px; border-radius:16px; background:rgba(8,5,20,.76); }
 .cine-title{ margin:auto 0 !important; } .cine-scene.is-title > :not(.cine-title){ display:none; } .cine-scene:not(.is-title) > .cine-title{ display:none; }
+/* the clock's last word ("All chosen!") stands at the top for a second: the scene's line there comes when it has gone */
+.cine.film .cine-scene > :is(.cine-line, .cine-kicker):not(.cine-title){ transition:opacity .3s ease; } html.tt-shut .cine.film .cine-scene > :is(.cine-line, .cine-kicker):not(.cine-title){ opacity:0 !important; }
 .cine.film .cine-title{ animation:cineRise .5s cubic-bezier(.2,.8,.2,1) both; }
 /* the places' clash when their votes are level */
 .i3-clash{ position:fixed; inset:0; box-shadow:0 160px 0 #0D0918; z-index:1502; overflow:hidden; background:#0D0918; transition:opacity .24s ease; } .i3-clash.out{ opacity:0; }

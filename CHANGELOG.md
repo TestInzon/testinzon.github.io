@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.563.0] — 27 December 2026 AEDT — A round's end is told once, with who left in it
+
+- **Impostor's results**: when a vote or a night ended the round by even numbers, the host's page finished the round twice: once with the
+  whole story, and a moment later from the watch for people who leave, which took the one just sent away for somebody gone. The lobby read
+  "The impostors win!" two times, and the second result had forgotten who was sent away. Found while playing a round with 7 on Test.
+  Whoever has just been sent out now counts as in until the room itself says so.
+- **The clock and a film's title**: on phones "All chosen!" and "Everyone voted!" stood for a second over the scene's first words. The words
+  come when the clock has gone.
+- **Checks:** tests/people.mjs: the end is told once, and it keeps who was sent away; check-v2-stand-round.js calls the watch for leavers itself. tests/timer.mjs measures the night with 7, 20 seconds.
+
 ## 🎨 [2.562.0] — 27 December 2026 AEDT — "Send away" keeps its colour, and a note isn't interrupted
 
 - **Send away / Stay**: under a mouse the chosen button turned blue like any other (the pages' own hover colour). It keeps its orange or

@@ -74,6 +74,11 @@ const V = (S, k) => vm.runInContext(k, S);
 
   // 6. Kind words, both languages.
   const keys = [...new Set([...app.matchAll(/"(imp\.(?:stand|decide|note|hStand|botNote|sc|event(?:Stand|Stays))[A-Za-z0-9]*)":/g)].map(m => m[1]))]; check("there are words for it", keys.length > 25, keys.length);
+  // 4. The one just sent away hasn't left: the round's end comes from the vote, once, with who it was in it.
+  { const S = world("p1", true); S.ends = []; vm.runInContext("impFinishRound = function(){ ends.push([].slice.call(arguments, 3)); }", S); const at = out => ({ round: 1, players: { p0: {}, p1: {}, p2: {}, p3: {} }, imp: { phase: "decide", day: 2, days: 3, out } }), deal = { impostorIds: ["p1"], out: { p2: { day: 1, role: "innocent", night: true }, p0: { day: 2, role: "innocent" } }, votes: [] };
+    let r = at({ p2: deal.out.p2 }); check("sent away a moment ago and not yet in the room: the watch for leavers keeps still", S.impLeavers(r, r.imp, deal) === false && !S.ends.length, S.ends);
+    r = at({ p2: deal.out.p2 }); delete r.players.p3; check("but somebody who really leaves ends it", S.impLeavers(r, r.imp, { impostorIds: ["p1"], out: { p2: deal.out.p2 }, votes: [] }) === true && S.ends.length === 1 && S.ends[0][2] === "equal", S.ends); }
+
   const harsh = keys.filter(k => /\b(kill|dead|die|trial|guilty|execut|hang|murder)/i.test(word(k, "en")) || /죽|처형|유죄|살인|사형/.test(word(k, "ko"))); check("nobody is killed, tried or hanged", !harsh.length, harsh);
   check("each in both languages", keys.every(k => word(k, "en") && /[가-힣]/.test(word(k, "ko"))), keys.filter(k => !/[가-힣]/.test(word(k, "ko"))));
   check("a missing note has its own kind line", !!word("imp.scNoNote", "en"));
