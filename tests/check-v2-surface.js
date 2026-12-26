@@ -19,6 +19,11 @@ for (const [n, v] of Object.entries(looks)){ const low = [], grounds = ["top", "
   if (con(rgb(v["--gs-act-ink"]), rgb(v["--gs-act"])) < 7) low.push("the gold button"); if (con(rgb(v["--gs-ink-3"]), rgb(v["--gs-sink"])) < 4.5) low.push("the hint in a box");
   check(n + ": every word at least 4.5 to 1", !low.length, low); }
 
+// ── a missed word stands out from a right one, and from a misspelt one ──
+{ const m = /#resultText\{ --red:(#\w{6}); --orange:(#\w{6}); --orange-text:\2; background:var\(--gs-sink\)/.exec(css) || [], sat = c => Math.max(...rgb(c).slice(0, 3)) - Math.min(...rgb(c).slice(0, 3)), mm = m[1] && ["Fast & Victorious, light", "Fast & Victorious, dark"].map(n => [con(rgb(m[1]), rgb(looks[n]["--gs-sink"])), con(rgb(m[2]), rgb(looks[n]["--gs-sink"]))]);
+  check("missed and misspelt words are strong colours on the sunk verse, easy to read", !!mm && mm.flat().every(c => c >= 6) && sat(m[1]) > 120 && sat(m[2]) > 120 && Math.abs(rgb(m[1])[1] - rgb(m[2])[1]) > 30, mm);
+  check("the dots under the verse wear the same two colours", css.includes(`.legend .tp-c-red{ background:${m[1]}`) && css.includes(`.legend .tp-c-orange{ background:${m[2]}`)); }
+
 // ── one surface ──
 check("all three games wear it, after every other sheet of their page (the owner's yes, 26 Dec 2026)", /<body class="game-page imp-page gs">/.test(html) && [["fast-victorious.html", "fv-page"], ["stamp.html", "stamp-page"]].every(([f, c]) => read(f).includes(`<body class="game-page ${c} gs">`) && /game-surface\.css\?v=[\d.]+">\s*<\/head>/.test(read(f))));
 const links = [...html.matchAll(/<link rel="stylesheet" href="([\w-]+)\.css/g)].map(m => m[1]); check("it comes after every other sheet, the round's own layout last", links.slice(-2).join() === "game-surface,impostor-ui", links.slice(-3));

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.542.0] — 2026-12-26 AEDT — Missed words stand out again in Fast & Victorious's result
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Seen by:** us, in a round on Test after v2.540.0. **Files:** game-surface.css, tests/check-v2-surface.js. No Firebase change.
+
+- 🔴 On the new red earth a missed word was a pale pink, hard to tell from a right one. The recited verse now lies on a dark ground, missed words are a strong red and misspelt ones orange, and the dots that explain them wear the same two colours.
+- **Checks:** both colours at least 6 to 1 on that ground, in the evening and at midnight, and clearly apart.
+
 ## 🎨 [2.541.0] — 2026-12-27 AEDT — Hats fit the head and let fin and ears through
 
 - **Asked by:** the owner, 26 Dec 2026: hats should "keep it looking nice and

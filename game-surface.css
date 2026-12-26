@@ -150,3 +150,6 @@ body.gs :is(.lv-say[data-k="done"], .rb-chase > span[data-k="up"]){ color:var(--
 /* back into a round that is going on: the one thing to do there */
 html body.gs.game-page .pg-bar #mpRejoinBtn{ background:var(--gs-act); color:var(--gs-act-ink); }
 @media (hover:hover){ html body.gs.game-page .pg-bar #mpRejoinBtn:hover{ background:var(--gs-act-2); } }
+/* what was missed must stand out from what was right: strong red and orange need a dark ground, so the recited verse is sunk; the dots under it say the same two colours */
+body.gs.game-page #stageMain #resultText{ --red:#FF8A7E; --orange:#FFB13D; --orange-text:#FFB13D; background:var(--gs-sink); }
+body.gs.game-page .legend .tp-c-red{ background:#FF8A7E !important; } body.gs.game-page .legend .tp-c-orange{ background:#FFB13D !important; }
