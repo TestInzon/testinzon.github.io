@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.446.0] — 2026-12-26 AEDT — Settings waits with "Sign in" until it knows who you are
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** found while sending the first report on Test. **Files:** report.js, tests/check-v2-reports.js. No Firebase change.
+
+- Under "Found a bug?", somebody with an account read "Sign in or create an account" for a moment while Settings opened. Now nothing is said until it is known who is there; after six seconds without an answer the way to sign in shows.
+- **Cause:** report.js asked for "known: no", but until it is known there is no answer at all. The check now holds report.js to it.
+
 ## 🚀 [2.445.0] — 2026-12-26 AEDT — The Beach on sand, with water to splash through
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 and 26 Dec 2026 ("let it be like shallow enough that they're like just splashing the water and going over it", "they can ride on the ground itself based on the theme"; yes to the other five on 26 Dec). **Files:** race-tracks/beach.js, race-world.js, race-works.js, race-shapes.js, race-fly.js, race3d.js, assets/worlds/beach*, assets/worlds/kit-beach*, assets/tracks/beach*, tests/check-v23980-worlds.js. No Firebase change.

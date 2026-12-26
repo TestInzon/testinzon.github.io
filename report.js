@@ -134,11 +134,12 @@
           : '<button type="button" class="rp-x" data-rp-ask="' + id + '" aria-label="' + t("del") + ": " + escapeHTML(r.name || "") + '">' + RRG.ic("trash") + "</button>") + "</li>";
     }).join("") + "</ul>" + (ids.length > 3 && !st.all ? '<button type="button" class="small rp-all" data-rp="all">' + t("all", { n: ids.length }) + "</button>" : "") + "</div>";
   }
-  var drawn = "";
+  // Who is signed in isn't known in the first moment: nothing is said until it is, so nobody with an account reads "Sign in" (v2.446.0).
+  var drawn = "", late = false; setTimeout(function(){ late = true; render(); }, 6000);
   function render(force){
     if (!box) return;
     var html;
-    if (!RRG.user) html = RRG._authResolved === false ? "" : '<p class="note u-flat">' + t("guest") + '</p><div class="btn-row"><button type="button" class="primary" data-rp="signin">' + t("signin") + "</button></div>";
+    if (!RRG.user) html = !RRG._authResolved && !late ? "" : '<p class="note u-flat">' + t("guest") + '</p><div class="btn-row"><button type="button" class="primary" data-rp="signin">' + t("signin") + "</button></div>";
     else html = (st.open ? form() : (st.done ? '<div class="rp-ok" role="status"><span class="rp-tick">' + RRG.ic("check") + "</span><div><b>" + t(st.done) + "</b><p>" + t(st.doneD) + "</p></div></div>" : "") +
       '<div class="btn-row"><button type="button" class="' + (st.done ? "" : "primary") + '" data-rp="open">' + t(st.done ? "more" : "open") + "</button></div>") + listHTML();
     if (html === drawn && !force) return;

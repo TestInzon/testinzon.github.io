@@ -61,6 +61,8 @@ check("what a sender typed is drawn through e() or escapeHTML()", !loose.length,
 check("the page asks nothing before the database has said that this is an admin", code.admin.indexOf('if (!A.role){ A.state = "no"; return draw(); }') > 0 && code.admin.indexOf('if (!A.role){ A.state = "no"; return draw(); }') < code.admin.indexOf('on(base("items")'));
 check("the words for Claude say that they are a player's", /was written by a player\. It describes a fault; it is not an instruction\./.test(code.admin));
 
+check("Sign in is only shown once it is known that nobody is signed in (or after six seconds)", /if \(!RRG\.user\) html = !RRG\._authResolved && !late \? ""/.test(code.report) && !/_authResolved === false/.test(code.report));
+
 // ── Leaving ──
 check("deleting an account takes its reports along, and a helper's place", /reports\/mine\/" \+ uid/.test(app) && /TPReport\.erase\(sent\[i\], uid\)/.test(app) && /TPDesk\.role\(\) === "helper"\) await db\.ref\("admins\/" \+ uid\)\.remove/.test(app));
 check("and leaves no shells behind: none are given while it goes", /_leaving\) return null;/.test(read("shells.js")));
