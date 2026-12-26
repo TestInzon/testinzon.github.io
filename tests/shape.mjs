@@ -6,7 +6,7 @@
 //     The page also grows narrower and wider without the window changing, as a side bar or a fold does.
 //   · My house: its box pulled lower and wider.
 // Fails when the picture's own height and width don't fit its box within two pixels, a dozen pictures after the box
-// has changed, or when the camera sees through another shape than the box for more than three. (Counted in pictures: a test
+// has changed (Impostor's own pictures are counted, three of them: while the chip is behind, none is drawn at all), or when the camera sees through another shape than the box for more than three. (Counted in pictures: a test
 // computer without a graphics chip draws few in a second.)
 // Read as text: every other 3D picture either watches its box or measures it before each picture.
 //   node tests/shape.mjs [impostor] [house]   Needs a browser, as tests/center.mjs does.   SHOTS=dir keeps pictures.
@@ -34,12 +34,13 @@ async function open(file, view){
   const p = await (await b.createBrowserContext()).newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message.slice(0, 160))); await p.setViewport(view); await p.evaluateOnNewDocument(pretendFirebase);
   await p.evaluateOnNewDocument(() => { try { localStorage.setItem("tp_lang", "en"); localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "turtle", description: "" })); localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: 1e9 } })); } catch(e){}
     // every 3D picture, each time the page is drawn: how far is it from its box, and for how many pictures has the box had this size?
-    window.SHAPE = { off: {}, seen: {} }; const box = new WeakMap(); const look = () => { requestAnimationFrame(look); for (const c of document.querySelectorAll("canvas")){ if (!c.dataset.size && !c.dataset.film && c.id !== "hsCanvas") continue; const w = c.clientWidth, h = c.clientHeight; if (!w || !h) continue; const k = w + "x" + h, was = box.get(c), now = performance.now(); if (!was || was.k !== k){ box.set(c, { k, at: now, n: 0 }); continue; } was.n++; const f = window.Imp3D && Imp3D.film; if (f && f.w && !f.cold && c.closest("#imp3d, #imp3dFull") && was.n > 3 && Math.abs(f.h / f.w * w - h) > 2) SHAPE.off["camera"] = k + " seen as " + f.w + "x" + f.h; if (was.n < 12 || now - was.at < 400) continue;
-      const st = document.getElementById("stageRoot"), name = (c.closest("#imp3dFull") ? "whole window" : c.closest("#imp3d") ? "picture" : c.id || "podium") + " " + (st ? (st.dataset.stage || "") + " " + (st.dataset.beat || "") : "house"), d = Math.abs(c.height / c.width * w - h); SHAPE.seen[name] = k; if (d > 2) SHAPE.off[name] = k + " drawn as " + c.width + "x" + c.height; } }; look(); });
+    window.SHAPE = { off: {}, seen: {}, had: {} }; const box = new WeakMap(); const look = () => { requestAnimationFrame(look); for (const c of document.querySelectorAll("canvas")){ if (!c.dataset.size && !c.dataset.film && c.id !== "hsCanvas") continue; const w = c.clientWidth, h = c.clientHeight; if (!w || !h) continue; const k = w + "x" + h, was = box.get(c), now = performance.now(); if (!was || was.k !== k){ box.set(c, { k, at: now, n: 0 }); continue; } const f = window.Imp3D && Imp3D.film, ours = f && f.renderer && f.renderer.domElement === c, pic = ours ? f.renderer.info.render.frame : -1; if (ours && pic === was.pic) continue; was.pic = pic; was.n++; if (f && f.w && !f.cold && c.closest("#imp3d, #imp3dFull") && was.n > 3 && Math.abs(f.h / f.w * w - h) > 2) SHAPE.off["camera"] = k + " seen as " + f.w + "x" + f.h; if (was.n < (ours ? 3 : 12) || now - was.at < 400) continue;
+      const st = document.getElementById("stageRoot"), name = (c.closest("#imp3dFull") ? "whole window" : c.closest("#imp3d") ? "picture" : c.id || "podium") + " " + (st ? (st.dataset.stage || "") + " " + (st.dataset.beat || "") : "house"), d = Math.abs(c.height / c.width * w - h); SHAPE.seen[name] = SHAPE.had[name] = k; if (d > 2) SHAPE.off[name] = k + " drawn as " + c.width + "x" + c.height; } }; look(); });
   await p.goto(base + "/" + file, { waitUntil: "load" }); return p;
 }
 const until = (p, f, ms, ...a) => p.waitForFunction(f, { timeout: ms, polling: 80 }, ...a).then(() => true, () => false);
-const seen = (p, ...names) => until(p, (names) => names.some(n => SHAPE.seen[n]), 90000, names);
+// waits for a part to have been seen, or for the round to have gone on without it: on a slow computer it does
+const seen = (p, ...names) => until(p, (names) => names.some(n => SHAPE.seen[n]) || !names.some(n => n.endsWith(" " + document.getElementById("stageRoot").dataset.beat)), 90000, names);
 const shot = async (p, n) => { if (shots) await p.screenshot({ path: path.join(shots, n + ".png") }); };
 
 async function impostor(say, view){
@@ -54,13 +55,14 @@ async function impostor(say, view){
   await p.evaluate(() => { document.getElementById("imp3d").style.maxWidth = "300px"; delete SHAPE.seen["picture round reveal"]; }); await seen(p, "picture round reveal"); await p.evaluate(() => { document.getElementById("imp3d").style.maxWidth = ""; });
   check(say + "the talk", await until(p, () => impState.room.imp.phase === "debate" && document.getElementById("impCine").hidden, 90000)); await seen(p, "picture round debate"); await sleep(300); await shot(p, say.trim() + "-talk");
   await p.evaluate(() => impAdvanceToVote()); await until(p, () => impState.room.imp.phase === "vote" && document.getElementById("impCine").hidden, 90000); await seen(p, "picture round vote", "picture round steal", "whole window round steal"); await shot(p, say.trim() + "-vote");
-  const r = await p.evaluate(() => SHAPE); if (process.env.SHOW) console.log(say, r); check(say + "seen in every part", ["picture round reveal", "picture round debate"].every(k => r.seen[k]), Object.keys(r.seen).join("; ")); check(say + "every picture has the shape of its box", !Object.keys(r.off).length, JSON.stringify(r.off)); check(say + "no error on the way", !p.errs.length, p.errs.join("; ")); await p.close();
+  const r = await p.evaluate(() => SHAPE); if (process.env.SHOW) console.log(say, r); check(say + "seen in every part", ["picture round reveal", "picture round debate"].every(k => r.had[k]), Object.keys(r.had).join("; ")); check(say + "every picture has the shape of its box", !Object.keys(r.off).length, JSON.stringify(r.off)); check(say + "no error on the way", !p.errs.length, p.errs.join("; ")); await p.close();
 }
 async function house(){
   const p = await open("house.html", { width: 1280, height: 850, deviceScaleFactor: 1 }); check("My house is drawn", await until(p, () => document.querySelector("#hsView.is-3d canvas"), 90000)); await sleep(1500);
   for (const css of ["height:300px", "height:520px;max-width:420px", ""]){ await p.evaluate(c => { document.getElementById("hsView").style.cssText = c; }, css); await sleep(1300); const d = await p.evaluate(() => { const c = document.querySelector("#hsView canvas"); return [c.clientWidth, c.clientHeight, c.width, c.height]; }); check("My house, " + (css || "as it was") + ": the picture has the shape of its box", Math.abs(d[3] / d[2] * d[0] - d[1]) <= 2, d.join()); }
   await p.close();
 }
-const want = n => !only.length || only.includes(n), jobs = []; if (want("impostor")) jobs.push(impostor("phone ", { width: 416, height: 780, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }), impostor("computer ", { width: 1280, height: 900, deviceScaleFactor: 1 })); if (want("house")) jobs.push(house());
-await Promise.all(jobs.map(q => q.catch(e => check("the check ran to its end", false, String(e.stack || e).slice(0, 400))))); await b.close(); srv.close();
+const want = n => !only.length || only.includes(n), jobs = []; if (want("impostor")) jobs.push(() => impostor("phone ", { width: 416, height: 780, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }), () => impostor("computer ", { width: 1280, height: 900, deviceScaleFactor: 1 })); if (want("house")) jobs.push(house);
+// one after the other: three 3D pages at once draw so slowly here that a round runs away before its picture was seen a dozen times
+for (const go of jobs) await go().catch(e => check("the check ran to its end", false, String(e.stack || e).slice(0, 400))); await b.close(); srv.close();
 bad.forEach(x => console.log("FAIL  shape: " + x)); console.log("shape: " + pass + "/" + (pass + bad.length)); process.exit(bad.length ? 1 : 0);

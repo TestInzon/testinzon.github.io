@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.490.0] — 2026-12-26 AEDT — Two checks of Impostor no longer fail by luck
+
+- 🧪 tests/heard.mjs: the shells somebody earns come down their own screen a while
+  after the last note, when everybody knows who the impostor was. They are counted;
+  every other sound is still compared to the millisecond.
+- 🧪 tests/shape.mjs: one 3D page after the other instead of three at once, and the
+  pictures that were really drawn are counted.
+
 ## 🚀 [2.489.0] — 2026-12-26 AEDT — No page stands still any more because of the dots that move behind it
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). Found while every vehicle was tried on every track: that check no longer came to an end. **Files:** app-common.js, grand.js, origin.html, tests/check-v2-dots.js (new). No Firebase change.

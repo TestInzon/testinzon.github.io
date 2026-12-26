@@ -158,10 +158,14 @@ async function round(o){
   const no = steps.filter(s => /^(an empty clue|a clue too long|half of the word|the word itself), Send$/.test(s[0])).map(([what, [x]]) => [what, x[0].filter(e => /^PLAY/.test(e[1])).map(e => e[1]).join(" | ")]);
   no.forEach(([what, x]) => { if (x !== no[0][1]) bad.push(`${name}: ${what}: turned down with "${x}", and ${no[0][0]} with "${no[0][1]}"`); }); if (no.length !== 4) bad.push(name + ": not every wrong clue was tried");
   // the end, the same for whoever won: the impostors got away
-  await both(() => { HEAR.over = true; });
+  // Somebody's own shells come down their screen a while after the last note, once their account has them: by then
+  // everybody knows who it was, and that takes as long as it takes (v2.471.0: 75 ms apart, now and then). They are
+  // counted, and every other sound is still compared to the millisecond.
+  await both(() => { HEAR.over = true; HEAR.shells = 0; const play = TPSfx.play; TPSfx.play = function(what){ if (what !== "shell") return play.apply(this, arguments); HEAR.shells++; HEAR.on = false; try { return play.apply(this, arguments); } finally { HEAR.on = true; } }; });
   await both(two => { const me = HID.card.role === "impostor", ids = two ? [me ? "p0" : "p6", "p3"] : [me ? "p0" : "p3"]; HID.draw("results", { day: two ? 2 : 1, votes: { p1: "p2", p4: "p2" }, clues: {}, out: two ? { p2: { day: 2, role: "innocent" } } : null, result: { accusedId: "p2", impostorId: ids[0], impostorIds: ids, caught: false, stealSuccess: false, word: HID.word, points: { p0: 1, p1: 1, p2: 1, p3: 1 } } }); }, !!o.two);
   if (o.skip) for (let i = 0; i < 7; i++){ await run(900); await both(() => { const c = document.querySelector(".cine"); if (c && !c.hidden) c.click(); }); }
   await film(); await run(5000); await mark("the results");
+  const shells = await both(() => HEAR.shells); if (shells[0] !== shells[1]) bad.push(`${name}: shells come down ${shells[0]} times with a word, ${shells[1]} times for the impostor`);
 
   rounds++;
   for (const [what, [x, y]] of steps){
