@@ -14,6 +14,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.541.0] — 2026-12-27 AEDT — Hats fit the head and let fin and ears through
+
+- **Asked by:** the owner, 26 Dec 2026: hats should "keep it looking nice and
+  in the right ratio against the body, may just need to be cut to let the fin
+  and ears through", and "the bottom part of the monocle chain should connect
+  somewhere? Like at least attach to the body".
+- 🎨 Finn's six hats and Wommy's four in Impostor are as wide as the head asks
+  for again and sit down on it. A clean opening with a rolled hem lets the fin
+  or the ears through. The same for the hats of Paddy, Koda and Roo, the ones
+  in the wardrobe too.
+- 🎨 Every opening ends in one clean hem, crown and band together, and a hat is
+  dark inside, so nobody looks into an empty shell.
+- 🐛 Nothing of a hat touches a fin or an ear any more, not even while the ears
+  turn. Under a hat the ears move a little less.
+- 🐛 The wide brims in Impostor were inside out and looked too dark on top.
+- 🎨 The gold chain of a monocle ends in a small round pin on Kiki's lapel and
+  on Finn's coat, below scarf, bow tie or swim ring.
+- 🎨 My house's pictures of Koda are drawn again.
+- No Firebase change. Revert point: v2.540.0.
+- **Checks:** check-v25200 (stricter: no hat touches fin or ears, in five turns
+  of the ears, with and without somebody's own things), check-v22250.
+
 ## 🎨 [2.540.0] — 2026-12-26 AEDT — Fast & Victorious and Stamp the Word get panels of their own world
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "make the whitebackground more game like? make it also consistent", and "Yes" to calm panels for the other two games as well. **Files:** game-surface.css, fast-victorious.html, stamp.html, backdrop-view.js, tests/night.mjs, tests/check-v2-surface.js. No Firebase change.

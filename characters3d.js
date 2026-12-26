@@ -6,7 +6,7 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn, dyeOf, needs } from './characters3d-own.js?v=9';
+import { putOn, dyeOf, needs } from './characters3d-own.js?v=10';
 import { Coat, HAIR } from './characters3d-fur.js?v=3';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
@@ -461,7 +461,7 @@ class Character {
     for (const q of [this.own, ...this.acc]) if (q && q.userData.spot === 'neck') { const u = q.userData, k = this.straps && this.straps.some(m => m.userData.cloth) ? u.place === 'body' ? 1.34 : 1.17 : 1; if (!u.size) u.size = q.scale.clone(); if (u.over !== k) { u.over = k; q.scale.set(u.size.x * k, u.size.y, u.size.z * k); } } // what goes round a neck lies over a jacket's collar
     /* legs, ears, tail */
     for (const s of ['L', 'R']) { const g = s === 'L' ? 1 : -1, L = B['leg' + s], Ft = B['foot' + s]; if (L) { const lg = -(sit * (info.sitLeg ?? 1.35)) - (s === 'L' ? b.legL : b.legR) - legK * .35; L.rotation.set(lg, sit * .22 * g, sit * .10 * g); if (Ft) Ft.rotation.x = sit * (info.sitFoot ?? .1) + legK * .5; }
-      const E = B['ear' + s]; if (E) { const fl = Math.pow(Math.max(0, Math.sin(t * .9 + g * 1.3)), 40) * .22 * life; E.rotation.set(-this.face.up * .10 + this.face.hx * .3, 0, (-this.face.up * .08 + (this.faceTo.tilt > .5 ? -.22 : 0) + fl) * g); } }
+      const E = B['ear' + s]; if (E) { const fl = Math.pow(Math.max(0, Math.sin(t * .9 + g * 1.3)), 40) * .22 * life; const k = this.earsHeld ? .3 : 1; /* in a hat's opening they move less */ E.rotation.set((-this.face.up * .10 + this.face.hx * .3) * k, 0, (-this.face.up * .08 + (this.faceTo.tilt > .5 ? -.22 : 0) + fl) * g * k); } }
     if (B.tail1) { const sw = Math.sin(t * 1.4) * (kind === 'fins' ? .02 : .10) * life + (an === 'cheer' ? Math.sin(t * 9) * .2 * w : 0);
       if (kind === 'fins' && this.aside) { B.tail1.rotation.set(this.aside[0], this.aside[1], this.aside[2] + sw); if (B.tail2) B.tail2.rotation.set(this.aside[3], 0, this.aside[4] + sw); } // the tail lies along a seat
       else if (kind === 'fins') { B.tail1.rotation.set(-sit * 1.15 + up * .9, 0, sw); if (B.tail2) B.tail2.rotation.set(-sit * .35 + up * 1.2, 0, sw); }

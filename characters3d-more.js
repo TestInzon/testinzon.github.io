@@ -4,7 +4,7 @@
    dyes: the colours that change with a colour from My house, the first is the middle one; everything else keeps its own.
    Like characters3d.js, this file is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { Model, Frame, SKIN, dark, at } from './characters3d-own.js?v=9';
+import { Model, Frame, SKIN, dark, at } from './characters3d-own.js?v=10';
 
 const TAU = Math.PI * 2, D = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -192,7 +192,7 @@ export const PIECES = {
     for (const [a, h, r] of [[-6, .0, .036], [5.5, -.006, .042], [0, .044, .030]]) { const m = on(f, a, y(a) + h, .035); ball(M, m, r, '#fff3da'); if (!M.light) for (let i = 0; i < 12; i++) { const t = i * 2.4, q = Math.sqrt((i + .5) / 12) * r; ball(M, mul(m, T(Math.cos(t) * q, Math.sin(t) * q, Math.sqrt(Math.max(0, r * r - q * q)))), .006, '#f3d9a0', 0, .4); } }
   } },
   /* a knitted beanie with one big pompom */
-  'koala-beanie': { bone: 'head', spot: 'head', place: 'head', dyes: ['#5ea6dc', '#3f83b8', '#79b9e8'], make(M) {
+  'koala-beanie': { bone: 'head', spot: 'head', place: 'head', through: { to: { ear: [[0, -.2, 0]] } }, dyes: ['#5ea6dc', '#3f83b8', '#79b9e8'], make(M) {
     const f = F('koda'), c = '#5ea6dc', d = '#3f83b8', e = '#79b9e8', n = M.light ? 36 : 96, rib = (a, k) => k * (M.light ? 0 : 1) * Math.cos(a * 32 * D);
     const S = (y, o, k = 1) => u => { const a = u * 360; return f.p(a, Math.max(f.r(a, y) * k + o, 0) + rib(a, .0045), y); };
     const R = [[S(-.055, -.002), d], [S(-.06, .022)], [S(-.045, .038), c], [S(0, .044)], [S(.045, .040)], [S(.055, .026), d], [S(.06, .018)]], P = (y, k) => u => { const a = u * 360; return f.p(a, (f.r(a, .06) + .02) * k + rib(a, .006 * k), y); };
@@ -203,10 +203,10 @@ export const PIECES = {
     G.computeVertexNormals(); M.geo(G, new THREE.Matrix4().setPosition(o), '#f2e3c9');
   } },
   /* Paddy: a flat straw boater with a plain ribbon */
-  'platypus-boater': { bone: 'head', spot: 'head', place: 'head', dyes: ['#2456b8', '#183f8c'], make(M) {
-    const m = at(V(0, 1.890, .035), 0, 7 * D, 0, 1), c = '#e8c07a', d = '#c99a52', L = p => p.map(([r, y]) => new THREE.Vector2(r, y)), n = M.light ? 26 : 52, oval = S3(1.06, 1, 1);
+  'platypus-boater': { bone: 'head', spot: 'head', place: 'head', through: { to: { ear: [[0, -.2, 0]] } }, dyes: ['#2456b8', '#183f8c'], make(M) {
+    const m = at(V(0, 1.872, .0), 0, 12 * D, 0, 1), c = '#e8c07a', d = '#c99a52', L = p => p.map(([r, y]) => new THREE.Vector2(r, y)), n = M.light ? 26 : 52, oval = S3(1.06, 1, 1);
     const cols = (i, p, lo) => c, lathe = (P, col, g) => M.geo(new THREE.LatheGeometry(L(P), n), mul(m, oval), col, g);
-    lathe([[.28, -.010], [.392, -.024], [.405, -.015], [.392, -.002]], d); lathe([[.392, -.004], [.366, .002], [.361, -.001], [.340, .005], [.333, .002], [.316, .008]], c); // narrow enough to stay between the ears
+    lathe([[.30, -.015], [.50, -.032], [.515, -.022], [.50, -.008]], d); lathe([[.50, -.010], [.42, .002], [.41, -.002], [.36, .006], [.345, .002], [.318, .008]], c); // as wide as the head asks for; the ears come through it
     lathe([[.318, .004], [.316, .02]], c); lathe([[.314, .012], [.323, .016], [.322, .088], [.312, .092]], '#2456b8'); lathe([[.313, .012], [.324, .014], [.324, .022]], '#183f8c');
     lathe([[.313, .086], [.311, .150], [.300, .163], [.25, .167], [.24, .163], [.17, .169], [.16, .165], [.08, .170], [.0001, .170]], c);
   } },
@@ -240,7 +240,7 @@ export const PIECES = {
     ball(M, mul(m, T(-.024, .022, .050), S3(1, 1.5, .4)), .009, '#fff2c4', .9, .6);
   } },
   /* Roo: a wide bush hat; the ears come through the crown's sides */
-  'kangaroo-bushhat': { bone: 'head', spot: 'head', place: 'head', dyes: ['#2f6b45', '#204c31'], make(M) {
+  'kangaroo-bushhat': { bone: 'head', spot: 'head', place: 'head', through: {}, dyes: ['#2f6b45', '#204c31'], make(M) {
     const f = F('roo'), c = '#2f6b45', d = '#204c31', n = M.light ? 30 : 56, y0 = -.005, ear = a => soft(62, 92, side(a)) * (1 - soft(150, 175, side(a))), base = a => f.r(a, y0) + .018;
     const brim = (t, z = 0) => u => { const a = u * 360, w = mix(.225, .20, soft(0, 90, side(a))) * t; return f.p(a, base(a) + w, y0 - .035 * Math.sin(t * Math.PI * .5) + .05 * t * t * soft(35, 90, side(a)) * (1 - soft(120, 170, side(a))) + z); };
     const crown = (y, k) => u => { const a = u * 360; return f.p(a, base(a) * k * (1 - .10 * ear(a) * clamp(y / .15)), y - .035 * clamp((y - .16) / .08) * Math.exp(-Math.pow(side(a) / 40, 2)) ); };

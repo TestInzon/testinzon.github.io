@@ -55,7 +55,7 @@ export default Object.assign(village, {
   lamp(kit) { const g = new THREE.Group(); g.position.y = 4.25; const f = new THREE.Mesh(shape(Q, ['flame']), kit.flame || (kit.flame = new THREE.MeshBasicMaterial({ color: '#ffe2a6' }))), h = halos([[0, 0.3, 0, 1.5]]); h.tick(0, { day: 0.25 }); h.always = 1; g.add(new THREE.Mesh(shape(Q, ['lantern']), PROP), f, h.points); return g; } },
   /* what each of the ten wears here */
   wear: {
-    finn(T) { coat(T, { c: '#f2b632', edge: '#d18f16', lapel: '#d9a022', btn: '#1874b4', top: 26, bottom: 14 }); T.hat(HATS.sou('#f2b632', '#1874b4', 0.33), -0.075, { z: 0.14, nod: -0.36 }); }, // the fisherman
+    finn(T) { coat(T, { c: '#f2b632', edge: '#d18f16', lapel: '#d9a022', btn: '#1874b4', top: 26, bottom: 14 }); T.hat(HATS.sou('#f2b632', '#1874b4', 0.33)); }, // the fisherman
     wommy(T) { shirt(T, { c: '#b43c2e', cuff: '#7d2419', on: p => { p.check('#7d2419', 22, 0.55); p.apron('#8a5a34', '#5f3b1f', 0.74); } }); T.kerchief('#6fae45'); }, // the woodcutter
     lumi(T) { shirt(T, { c: '#fff3df', cuff: '#ff7aa2', on: p => { p.apron('#ff9db5', '#e8658a', 0.7, 54); only(94, '#e8658a')(p); } }); T.bow('#e8658a', '#d81b60', 0.93, 1.1); crown(T); }, // the flower seller
     koki(T) { coat(T, { c: '#1f5f94', edge: '#fee23d', lapel: '#174a75', btn: '#fee23d', belt: '#8a6010', buckle: '#fee23d', cut: 0.15 }); const L = []; lathe(L, [[0.001, 0.1], [0.05, 0.09], [0.075, 0.0], [0.115, -0.08], [0.1, -0.085], [0.001, -0.06]], '#f0b92c'); P(L, S(0.03, 10, 8), '#8a6010', [0, -0.09, 0]); T.front(L, 0.5, 0.1, { k: 0.8 }); }, // the town crier, with his bell

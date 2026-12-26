@@ -65,7 +65,7 @@ export default Object.assign(lodge, {
   stools(kit, at) { const m = new THREE.InstancedMesh(shape(Q, ['stool']), PROP, at.length), o = new THREE.Object3D(); at.forEach(([x, z], i) => { o.position.set(x, 0, z); o.rotation.y = i * 1.3; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = m.receiveShadow = !kit.light; m.frustumCulled = false; return m; },
   lamp(kit) { const g = new THREE.Group(); g.position.y = 4.25; const L = []; for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + 0.26; L.push([Math.cos(a) * 0.98, 0.08, Math.sin(a) * 0.98, 0.55]); } const f = new THREE.Mesh(shape(Q, ['flame']), kit.flame || (kit.flame = new THREE.MeshBasicMaterial({ color: '#ffe2a6' }))), h = halos(L); h.tick(0, { day: 0.25 }); h.always = 1; g.add(new THREE.Mesh(shape(Q, ['lantern']), PROP), f, h.points); return g; } },
   wear: {
-    finn(T) { puffer(T, { c: '#e8573f', c2: '#f3f6fb', edge: '#1f4e86' }); beanie(T, '#1f4e86', '#f3f6fb', '#ffd76a', 0.27, { z: 0.135, nod: -0.34, up: -0.075 }); }, // the ice swimmer, warm again
+    finn(T) { puffer(T, { c: '#e8573f', c2: '#f3f6fb', edge: '#1f4e86' }); beanie(T, '#1f4e86', '#f3f6fb', '#ffd76a', 0.27); }, // the ice swimmer, warm again
     wommy(T) { knit(T, { c: '#b43c2e', c2: '#f3ead6', cuff: '#7d2419', pat: 'tree' }); scarf(T, '#4f6b3a', '#e8dcb8'); }, // the tree-planter's jumper
     lumi(T) { vest(T, { c: '#e98bb0', edge: '#fdf3f6', btn: '#fdf3f6', shirt: '#fdf3f6', cuff: '#e98bb0', span: 94, side: 64 }); scarf(T, '#fdf3f6', '#e98bb0'); }, // the ice skater
     koki(T) { knit(T, { c: '#2f6ea8', c2: '#fdf8e6', cuff: '#fee23d', pat: 'snow', cut: 0.15 }); }, // the ski-school teacher, the crest left free
