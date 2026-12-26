@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.545.0] — 2026-12-27 AEDT — Clean edges at the back of every hat
+
+- **Asked by:** the owner, 26 Dec 2026: a hat may be cut for a fin or ears "if
+  it looks right".
+- 🐛 In Impostor the end of a wide brim beside Finn's fin and Paddy's ears is
+  one smooth edge now; loose corners are gone.
+- 🎨 Finn's captain's cap is a little taller, so the opening stays below its
+  flat top. Finn's camp hat and three of Paddy's hats sit a finger higher, so
+  the head doesn't show through the brim.
+- 🎨 The hem goes down to the lower edge of a cap or a woolly hat.
+- No Firebase change. Revert point: v2.544.0.
+- **Checks:** check-v25200, check-v22250.
+
 ## 🐛 [2.544.0] — 2026-12-26 AEDT — "Leave this room?" is easy to read over the results
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Seen by:** us, in a Stamp match on Test after v2.540.0. **Files:** game-surface.css, app.css, tests/night.mjs. No Firebase change.
